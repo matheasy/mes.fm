@@ -18,6 +18,10 @@
 	#nt .nt-pen {width:2.4em;}
 	#nt .nt-pen i {display:block; width:1.5em; height:1.5em; border-radius:50%; border:2px solid rgba(0,0,0,0.15); box-sizing:border-box;}
 	#nt .nt-pen.is-hl i {border-radius:0.25em; opacity:0.75;}
+	#nt .nt-pen.is-hl {margin-left:0.25em; border-left:1px solid var(--nt-line); border-radius:0 0.4em 0.4em 0; padding-left:0.3em;}
+	#nt .nt-pen.is-hl + .nt-pen.is-hl {margin-left:0; border-left:0; padding-left:0;}
+	#nt .nt-hlico {display:block; line-height:0;}
+	#nt .nt-pen.is-hl.is-on .nt-hlico {outline:2px solid var(--nt-acc); outline-offset:2px; border-radius:0.3em;}
 	#nt .nt-pen.is-on i {box-shadow:0 0 0 2px var(--nt-bar), 0 0 0 4px var(--nt-acc);}
 	#nt .nt-swatches {display:inline-flex; gap:0.15em; flex-wrap:wrap;}
 	#nt .nt-sw {width:1.4em; height:1.4em; border-radius:50%; border:2px solid rgba(0,0,0,0.2); padding:0; cursor:pointer;}

@@ -505,8 +505,15 @@
 	/* ---------- tools ---------- */
 	var INK = { pen: 1, eraser: 1, lasso: 1, laser: 1 };
 	function curPen() { return ui.pens[ui.pen] || ui.pens[0]; }
+	/* pens first, highlighters after them (a highlighter first in the row looked like the only pen) */
+	function sortPens() {
+		var cur = ui.pens[ui.pen], a = ui.pens.filter(function (p) { return p.k !== "hl"; }).concat(ui.pens.filter(function (p) { return p.k === "hl"; }));
+		ui.pens = a; var i = a.indexOf(cur); ui.pen = i < 0 ? 0 : i;
+	}
+	sortPens();
+	var HL_ICO = '<svg viewBox="0 0 24 24" width="1.55em" height="1.55em" aria-hidden="true"><path d="M14.5 3.5l6 6-8.2 8.2-6-6z" fill="currentColor"/><path d="M6.3 11.7l6 6-2.3 2.3H5.5l-1.8-1.8v-4.2z" fill="currentColor" opacity=".7"/><path d="M14.5 3.5l6 6-8.2 8.2-6-6zM6.3 11.7l6 6-2.3 2.3H5.5l-1.8-1.8v-4.2z" fill="none" stroke="rgba(0,0,0,.45)" stroke-width="1.2" stroke-linejoin="round"/><path d="M3 21.5h8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" opacity=".55"/></svg>';
 	function paintTools() {
-		$("nt-pens").innerHTML = ui.pens.map(function (p, i) { return '<button type="button" class="nt-b nt-pen' + (p.k === "hl" ? " is-hl" : "") + (ui.tool === "pen" && ui.pen === i ? " is-on" : "") + '" data-pen="' + i + '" title="' + (p.k === "hl" ? "Highlighter" : "Pen") + " " + (i + 1) + ' (double-click to change)"><i style="background:' + esc(inkColor(p.c)) + '"></i></button>'; }).join("") + '<button type="button" class="nt-b" id="nt-addpen" title="Add a pen">＋</button>';
+		$("nt-pens").innerHTML = ui.pens.map(function (p, i) { return '<button type="button" class="nt-b nt-pen' + (p.k === "hl" ? " is-hl" : "") + (ui.tool === "pen" && ui.pen === i ? " is-on" : "") + '" data-pen="' + i + '" title="' + (p.k === "hl" ? "Highlighter" : "Pen") + " " + (i + 1) + ' (double-click to change)">' + (p.k === "hl" ? '<b class="nt-hlico" style="color:' + esc(inkColor(p.c)) + '">' + HL_ICO + '</b>' : '<i style="background:' + esc(inkColor(p.c)) + '"></i>') + '</button>'; }).join("") + '<button type="button" class="nt-b" id="nt-addpen" title="Add a pen">＋</button>';
 		root.querySelectorAll(".nt-tool").forEach(function (b) { b.classList.toggle("is-on", b.dataset.tool === ui.tool); });
 		var showOpt = ui.tool === "pen" && ui.popt !== false; $("nt-penopt").hidden = !showOpt;
 		if (showOpt) {
@@ -536,12 +543,12 @@
 		var b = e.target.closest("button"); if (!b) return;
 		if (b.dataset.tool) setTool(b.dataset.tool);
 		else if (b.dataset.pen != null) { var i = +b.dataset.pen; if (ui.tool === "pen" && ui.pen === i) { ui.popt = ui.popt === false; $("nt-o-popt").checked = ui.popt; saveUi(); paintTools(); return; } setTool("pen", i); }
-		else if (b.id === "nt-addpen") { ui.pens.push({ c: "#1e6fd9", s: 2.2, k: "pen" }); setTool("pen", ui.pens.length - 1); }
+		else if (b.id === "nt-addpen") { ui.pens.push({ c: "#1e6fd9", s: 2.2, k: "pen" }); var np = ui.pens[ui.pens.length - 1]; ui.pen = ui.pens.length - 1; sortPens(); setTool("pen", ui.pens.indexOf(np)); }
 	});
 	$("nt-penopt").addEventListener("click", function (e) {
 		var b = e.target.closest("button"); if (!b) return; var p = curPen();
 		if (b.id === "nt-pohide") { ui.popt = false; $("nt-o-popt").checked = false; saveUi(); paintTools(); toast("Colour strip hidden. Click the pen you are using to show it again."); return; }
-		if (b.dataset.c) { p.c = b.dataset.c; } else if (b.id === "nt-pkind") { p.k = p.k === "hl" ? "pen" : "hl"; p.s = p.k === "hl" ? Math.max(p.s, 10) : Math.min(p.s, 4); } else if (b.id === "nt-pdel") { ui.pens.splice(ui.pen, 1); ui.pen = 0; }
+		if (b.dataset.c) { p.c = b.dataset.c; } else if (b.id === "nt-pkind") { p.k = p.k === "hl" ? "pen" : "hl"; p.s = p.k === "hl" ? Math.max(p.s, 10) : Math.min(p.s, 4); sortPens(); } else if (b.id === "nt-pdel") { ui.pens.splice(ui.pen, 1); ui.pen = 0; }
 		saveUi(); paintTools();
 	});
 	$("nt-penopt").addEventListener("input", function (e) { if (e.target.id === "nt-anyc") { curPen().c = e.target.value; saveUi(); var pb = root.querySelector(".nt-pen.is-on i"); if (pb) pb.style.background = e.target.value; } });
@@ -620,6 +627,7 @@
 		/* the text box being typed in is left to the pen too, so a tap there puts the cursor in the text */
 		if (e.pointerType === "pen" && !INK[tool] && ui.autopen !== false && !e.target.closest(".nt-bh, [data-h], button, a, iframe, video, input, select, textarea, label, [contenteditable]:focus, .nt-tx:focus-within")) { setTool("pen", ui.pens[ui.pen] ? ui.pen : 0); tool = "pen"; autoPen = true; }
 		if (isEraserEnd(e)) tool = "eraser";
+		if (holdKey) holdKey.used = true;
 		var touchNoDraw = e.pointerType === "touch" && (!ui.finger || now() - penSeen < 3000);
 		if (tool === "hand" || (INK[tool] && touchNoDraw)) {
 			if (Object.keys(pointers).length > 1 && panning) return;
@@ -1417,10 +1425,20 @@
 		}
 		if (keyWait) return;
 		var k = e.key.toLowerCase(), act = keyAction(k);
-		if (act) { e.preventDefault(); KEY_RUN[act](); }
-		else if (/^[1-9]$/.test(k) && ui.pens[+k - 1]) setTool("pen", +k - 1);
+		var before = { tool: ui.tool, pen: ui.pen };
+		if (act) { e.preventDefault(); if (e.repeat) return; KEY_RUN[act](); }
+		else if (/^[1-9]$/.test(k) && ui.pens[+k - 1]) { if (e.repeat) return; setTool("pen", +k - 1); }
+		/* a tool key held down is only for as long as it is held (like a pen's side button, which drivers such as Huion's
+		   often send as a key press: the eraser used to stay on after the button was let go). A quick tap still switches. */
+		if (ui.tool !== before.tool || ui.pen !== before.pen) holdKey = { code: e.code || k, at: now(), back: before, used: false };
 	});
-	document.addEventListener("keyup", function (e) { if (e.key === " ") spaceHand = false; });
+	var holdKey = null;
+	document.addEventListener("keyup", function (e) {
+		if (e.key === " ") spaceHand = false;
+		if (!holdKey || (e.code || e.key.toLowerCase()) !== holdKey.code) return;
+		var h = holdKey; holdKey = null;
+		if (h.used || now() - h.at > 350) { if (h.back.tool === "pen") setTool("pen", h.back.pen); else setTool(h.back.tool); }
+	});
 
 	/* ---------- save menu ---------- */
 	/* The toolbar button says where the notes are: "Open / Save" (highlighted) until a notes file in OneDrive, Dropbox,

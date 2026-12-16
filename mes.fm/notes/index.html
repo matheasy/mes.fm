@@ -325,6 +325,10 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#nt .nt-pen {width:2.4em;}
 	#nt .nt-pen i {display:block; width:1.5em; height:1.5em; border-radius:50%; border:2px solid rgba(0,0,0,0.15); box-sizing:border-box;}
 	#nt .nt-pen.is-hl i {border-radius:0.25em; opacity:0.75;}
+	#nt .nt-pen.is-hl {margin-left:0.25em; border-left:1px solid var(--nt-line); border-radius:0 0.4em 0.4em 0; padding-left:0.3em;}
+	#nt .nt-pen.is-hl + .nt-pen.is-hl {margin-left:0; border-left:0; padding-left:0;}
+	#nt .nt-hlico {display:block; line-height:0;}
+	#nt .nt-pen.is-hl.is-on .nt-hlico {outline:2px solid var(--nt-acc); outline-offset:2px; border-radius:0.3em;}
 	#nt .nt-pen.is-on i {box-shadow:0 0 0 2px var(--nt-bar), 0 0 0 4px var(--nt-acc);}
 	#nt .nt-swatches {display:inline-flex; gap:0.15em; flex-wrap:wrap;}
 	#nt .nt-sw {width:1.4em; height:1.4em; border-radius:50%; border:2px solid rgba(0,0,0,0.2); padding:0; cursor:pointer;}
@@ -1302,7 +1306,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/cloud-files.js?v=3" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/main_js/select-search.js?v=1" defer></script><script src="/main_js/mini-player.js?v=2" defer></script><script src="/notes/js/notes.js?v=13" defer></script>
+	<script src="/main_js/cloud-files.js?v=3" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/main_js/select-search.js?v=1" defer></script><script src="/main_js/mini-player.js?v=2" defer></script><script src="/notes/js/notes.js?v=14" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit
