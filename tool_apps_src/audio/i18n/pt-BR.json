@@ -13,6 +13,12 @@
 		"lang_label": "Idioma"
 	},
 	"s": {
+		"Nothing to save yet": "Ainda não há nada para salvar",
+		"Open a project file…": "Abrir um arquivo de projeto…",
+		"Project downloaded. This browser can't keep writing into a file, so each save is a new download.": "Projeto baixado. Este navegador não consegue continuar gravando em um arquivo, então cada vez que você salva é um novo download.",
+		"Replace the project that is open now? (Undo can bring it back)": "Substituir o projeto aberto agora? (Desfazer pode trazê-lo de volta)",
+		"Save project": "Salvar projeto",
+		"Save project (.mesaudio)": "Salvar projeto (.mesaudio)",
 		"+ Marker at cursor (M)": "+ Marcador no cursor (M)",
 		"+ Track": "+ Faixa",
 		"32-bit float": "32 bits float",

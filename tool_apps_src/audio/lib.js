@@ -400,6 +400,34 @@
 			.filter(Boolean).sort(function (a, b) { return b.sc - a.sc; }).map(function (x) { return x.it; });
 	};
 
+	/* ---------- project file .mesaudio (2026-12-15): "MESAUDIO1" + uint32 LE header length + JSON header + padding to 4 + raw Float32 samples
+	   (every clip channel, in order), so a project reopens fully editable. Float32 keeps the sound exactly (also above 0 dBFS). ---------- */
+	var MAGIC = "MESAUDIO1";
+	A.packProject = function (st) {
+		var chans = [], off = 0;
+		var head = { v: 1, sr: st.sr, name: st.name || "", markers: (st.markers || []).map(function (m) { return { id: m.id, t: m.t, name: m.name }; }),
+			tracks: st.tracks.map(function (t) { return { id: t.id, name: t.name, nch: t.nch, gain: t.gain, pan: t.pan, mute: !!t.mute, solo: !!t.solo,
+				clips: t.clips.map(function (c) { return { id: c.id, start: c.start, n: c.ch[0].length, ch: c.ch.map(function (a) { chans.push(a); var o = off; off += a.length * 4; return o; }) }; }) }; }) };
+		var hj = new TextEncoder().encode(JSON.stringify(head)), pre = MAGIC.length + 4 + hj.length, pad = (4 - pre % 4) % 4, start = pre + pad;
+		var out = new Uint8Array(start + off), i;
+		for (i = 0; i < MAGIC.length; i++) out[i] = MAGIC.charCodeAt(i);
+		new DataView(out.buffer).setUint32(MAGIC.length, hj.length, true);
+		out.set(hj, MAGIC.length + 4);
+		var f = new Float32Array(out.buffer, start, off / 4), at = 0;
+		chans.forEach(function (a) { f.set(a, at); at += a.length; });
+		return out;
+	};
+	A.isProject = function (u8) { if (!u8 || u8.length < MAGIC.length + 4) return false; for (var i = 0; i < MAGIC.length; i++) if (u8[i] !== MAGIC.charCodeAt(i)) return false; return true; };
+	A.unpackProject = function (u8) {
+		if (!A.isProject(u8)) throw new Error("This is not a MES Audio project file.");
+		var dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength), hl = dv.getUint32(MAGIC.length, true), pre = MAGIC.length + 4 + hl, start = pre + (4 - pre % 4) % 4;
+		var head = JSON.parse(new TextDecoder().decode(u8.subarray(MAGIC.length + 4, pre)));
+		var data = u8.slice(start).buffer;   // a copy, aligned to 4
+		return { sr: head.sr || 48000, name: head.name || "", markers: head.markers || [],
+			tracks: head.tracks.map(function (t) { return A.track({ id: t.id, name: t.name, nch: t.nch, gain: t.gain, pan: t.pan, mute: t.mute, solo: t.solo,
+				clips: t.clips.map(function (c) { return { id: c.id, start: c.start, ch: c.ch.map(function (o) { return new Float32Array(data, o, c.n); }) }; }) }); }) };
+	};
+
 	if (typeof module === "object" && module.exports) module.exports = A;
 	else root.MESAudio = A;
 })(typeof window !== "undefined" ? window : this);

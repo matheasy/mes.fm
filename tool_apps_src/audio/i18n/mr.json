@@ -13,6 +13,12 @@
 		"lang_label": "भाषा"
 	},
 	"s": {
+		"Nothing to save yet": "अजून जतन करण्यासारखे काही नाही",
+		"Open a project file…": "प्रोजेक्ट फाइल उघडा…",
+		"Project downloaded. This browser can't keep writing into a file, so each save is a new download.": "प्रोजेक्ट डाउनलोड झाला. हा ब्राउझर एकाच फाइलमध्ये पुन्हा पुन्हा लिहू शकत नाही, म्हणून प्रत्येक वेळी जतन केल्यावर नवीन डाउनलोड होतो.",
+		"Replace the project that is open now? (Undo can bring it back)": "आत्ता उघडलेला प्रोजेक्ट बदलायचा? (Undo ने परत आणता येतो)",
+		"Save project": "प्रोजेक्ट जतन करा",
+		"Save project (.mesaudio)": "प्रोजेक्ट जतन करा (.mesaudio)",
 		"+ Marker at cursor (M)": "+ कर्सरवर मार्कर (M)",
 		"+ Track": "+ ट्रॅक",
 		"32-bit float": "32-बिट फ्लोट",

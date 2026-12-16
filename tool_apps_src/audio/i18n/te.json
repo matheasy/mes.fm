@@ -13,6 +13,12 @@
 		"lang_label": "భాష"
 	},
 	"s": {
+		"Nothing to save yet": "ఇంకా సేవ్ చేయడానికి ఏమీ లేదు",
+		"Open a project file…": "ప్రాజెక్ట్ ఫైల్ తెరవండి…",
+		"Project downloaded. This browser can't keep writing into a file, so each save is a new download.": "ప్రాజెక్ట్ డౌన్‌లోడ్ అయింది. ఈ బ్రౌజర్ ఒకే ఫైల్‌లో మళ్లీ మళ్లీ రాయలేదు, కాబట్టి ప్రతి సేవ్ కొత్త డౌన్‌లోడ్ అవుతుంది.",
+		"Replace the project that is open now? (Undo can bring it back)": "ఇప్పుడు తెరిచి ఉన్న ప్రాజెక్ట్‌ను మార్చాలా? (Undo తో తిరిగి తేవచ్చు)",
+		"Save project": "ప్రాజెక్ట్ సేవ్ చేయండి",
+		"Save project (.mesaudio)": "ప్రాజెక్ట్ సేవ్ చేయండి (.mesaudio)",
 		"+ Marker at cursor (M)": "+ కర్సర్ వద్ద మార్కర్ (M)",
 		"+ Track": "+ ట్రాక్",
 		"32-bit float": "32-bit float",

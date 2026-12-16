@@ -13,6 +13,12 @@
 		"lang_label": "மொழி"
 	},
 	"s": {
+		"Nothing to save yet": "இன்னும் சேமிக்க எதுவும் இல்லை",
+		"Open a project file…": "ப்ராஜெக்ட் கோப்பைத் திற…",
+		"Project downloaded. This browser can't keep writing into a file, so each save is a new download.": "ப்ராஜெக்ட் பதிவிறக்கப்பட்டது. இந்த உலாவி ஒரே கோப்பில் மீண்டும் மீண்டும் எழுத முடியாது, அதனால் ஒவ்வொரு சேமிப்பும் புதிய பதிவிறக்கம்.",
+		"Replace the project that is open now? (Undo can bring it back)": "இப்போது திறந்துள்ள ப்ராஜெக்ட்டை மாற்றவா? (Undo மூலம் திரும்பப் பெறலாம்)",
+		"Save project": "ப்ராஜெக்ட்டைச் சேமி",
+		"Save project (.mesaudio)": "ப்ராஜெக்ட்டைச் சேமி (.mesaudio)",
 		"+ Marker at cursor (M)": "+ கர்சரில் மார்க்கர் (M)",
 		"+ Track": "+ டிராக்",
 		"32-bit float": "32-bit float",

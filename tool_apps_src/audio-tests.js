@@ -4,6 +4,11 @@
 var path = require("path"), DN = require(path.join(__dirname, "../mes.fm/main_js/denoise.js")), D = DN.dsp, A = require(path.join(__dirname, "audio/lib.js"));
 var pass = 0, fail = 0;
 function ok(c, m) { if (c) pass++; else { fail++; console.log("FAIL: " + m); } }
+// .mesaudio project file round trip (2026-12-15)
+(function () { var a = new Float32Array([0.1, -2.5, 3]), st = { sr: 44100, name: "x é", markers: [{ id: "m", t: 5, name: "hi" }], tracks: [A.track({ name: "T", nch: 2, gain: -3, mute: true, clips: [{ id: "c1", start: 10, ch: [a, new Float32Array([4, 5, 6])] }] })] };
+	var u = A.packProject(st), o = A.unpackProject(u); ok(A.isProject(u) && !A.isProject(new Uint8Array(20)), "mesaudio magic");
+	ok(o.sr === 44100 && o.name === "x é" && o.markers[0].name === "hi" && o.tracks[0].mute && o.tracks[0].gain === -3, "mesaudio header round trip");
+	ok(o.tracks[0].clips[0].start === 10 && o.tracks[0].clips[0].ch[0][1] === -2.5 && o.tracks[0].clips[0].ch[1][2] === 6, "mesaudio samples round trip"); })();
 function near(a, b, tol, m) { ok(Math.abs(a - b) <= tol, m + " (got " + a + ", want " + b + ")"); }
 function rng(seed) { var s = seed || 1; return function () { s = (s * 16807) % 2147483647; return s / 2147483647 * 2 - 1; }; }
 function tone(sr, sec, f, amp) { var n = Math.round(sr * sec), x = new Float32Array(n), i; for (i = 0; i < n; i++) x[i] = (amp || 0.5) * Math.sin(2 * Math.PI * f * i / sr); return x; }

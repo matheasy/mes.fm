@@ -13,6 +13,12 @@
 		"lang_label": "Bahasa"
 	},
 	"s": {
+		"Nothing to save yet": "Belum ada yang perlu disimpan",
+		"Open a project file…": "Buka file proyek…",
+		"Project downloaded. This browser can't keep writing into a file, so each save is a new download.": "Proyek diunduh. Browser ini tidak bisa terus menulis ke satu file, jadi setiap kali menyimpan menjadi unduhan baru.",
+		"Replace the project that is open now? (Undo can bring it back)": "Ganti proyek yang sedang terbuka? (Urungkan bisa mengembalikannya)",
+		"Save project": "Simpan proyek",
+		"Save project (.mesaudio)": "Simpan proyek (.mesaudio)",
 		"+ Marker at cursor (M)": "+ Penanda di kursor (M)",
 		"+ Track": "+ Track",
 		"32-bit float": "32-bit float",

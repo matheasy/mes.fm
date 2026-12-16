@@ -13,6 +13,12 @@
 		"lang_label": "भाषा"
 	},
 	"s": {
+		"Nothing to save yet": "अभी सहेजने को कुछ नहीं है",
+		"Open a project file…": "प्रोजेक्ट फ़ाइल खोलें…",
+		"Project downloaded. This browser can't keep writing into a file, so each save is a new download.": "प्रोजेक्ट डाउनलोड हो गया। यह ब्राउज़र किसी फ़ाइल में बार-बार नहीं लिख सकता, इसलिए हर बार सहेजने पर नया डाउनलोड होता है।",
+		"Replace the project that is open now? (Undo can bring it back)": "अभी खुला प्रोजेक्ट बदल दें? (Undo से वापस आ सकता है)",
+		"Save project": "प्रोजेक्ट सहेजें",
+		"Save project (.mesaudio)": "प्रोजेक्ट सहेजें (.mesaudio)",
 		"+ Marker at cursor (M)": "+ कर्सर पर मार्कर (M)",
 		"+ Track": "+ ट्रैक",
 		"32-bit float": "32-bit float",

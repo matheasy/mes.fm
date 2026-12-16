@@ -13,6 +13,12 @@
 		"lang_label": "ভাষা"
 	},
 	"s": {
+		"Nothing to save yet": "এখনও সেভ করার কিছু নেই",
+		"Open a project file…": "প্রজেক্ট ফাইল খুলুন…",
+		"Project downloaded. This browser can't keep writing into a file, so each save is a new download.": "প্রজেক্ট ডাউনলোড হয়েছে। এই ব্রাউজার একটি ফাইলে বারবার লিখতে পারে না, তাই প্রতিবার সেভ করলে নতুন ডাউনলোড হয়।",
+		"Replace the project that is open now? (Undo can bring it back)": "এখন খোলা প্রজেক্টটি বদলে দেবেন? (Undo দিয়ে ফেরত আনা যায়)",
+		"Save project": "প্রজেক্ট সেভ করুন",
+		"Save project (.mesaudio)": "প্রজেক্ট সেভ করুন (.mesaudio)",
 		"+ Marker at cursor (M)": "+ কার্সরে মার্কার (M)",
 		"+ Track": "+ ট্র্যাক",
 		"32-bit float": "32-বিট ফ্লোট",

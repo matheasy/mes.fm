@@ -793,6 +793,34 @@
 			.filter(Boolean).sort(function (a, b) { return b.sc - a.sc; }).map(function (x) { return x.it; });
 	};
 
+	/* ---------- project file .mesaudio (2026-12-15): "MESAUDIO1" + uint32 LE header length + JSON header + padding to 4 + raw Float32 samples
+	   (every clip channel, in order), so a project reopens fully editable. Float32 keeps the sound exactly (also above 0 dBFS). ---------- */
+	var MAGIC = "MESAUDIO1";
+	A.packProject = function (st) {
+		var chans = [], off = 0;
+		var head = { v: 1, sr: st.sr, name: st.name || "", markers: (st.markers || []).map(function (m) { return { id: m.id, t: m.t, name: m.name }; }),
+			tracks: st.tracks.map(function (t) { return { id: t.id, name: t.name, nch: t.nch, gain: t.gain, pan: t.pan, mute: !!t.mute, solo: !!t.solo,
+				clips: t.clips.map(function (c) { return { id: c.id, start: c.start, n: c.ch[0].length, ch: c.ch.map(function (a) { chans.push(a); var o = off; off += a.length * 4; return o; }) }; }) }; }) };
+		var hj = new TextEncoder().encode(JSON.stringify(head)), pre = MAGIC.length + 4 + hj.length, pad = (4 - pre % 4) % 4, start = pre + pad;
+		var out = new Uint8Array(start + off), i;
+		for (i = 0; i < MAGIC.length; i++) out[i] = MAGIC.charCodeAt(i);
+		new DataView(out.buffer).setUint32(MAGIC.length, hj.length, true);
+		out.set(hj, MAGIC.length + 4);
+		var f = new Float32Array(out.buffer, start, off / 4), at = 0;
+		chans.forEach(function (a) { f.set(a, at); at += a.length; });
+		return out;
+	};
+	A.isProject = function (u8) { if (!u8 || u8.length < MAGIC.length + 4) return false; for (var i = 0; i < MAGIC.length; i++) if (u8[i] !== MAGIC.charCodeAt(i)) return false; return true; };
+	A.unpackProject = function (u8) {
+		if (!A.isProject(u8)) throw new Error("This is not a MES Audio project file.");
+		var dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength), hl = dv.getUint32(MAGIC.length, true), pre = MAGIC.length + 4 + hl, start = pre + (4 - pre % 4) % 4;
+		var head = JSON.parse(new TextDecoder().decode(u8.subarray(MAGIC.length + 4, pre)));
+		var data = u8.slice(start).buffer;   // a copy, aligned to 4
+		return { sr: head.sr || 48000, name: head.name || "", markers: head.markers || [],
+			tracks: head.tracks.map(function (t) { return A.track({ id: t.id, name: t.name, nch: t.nch, gain: t.gain, pan: t.pan, mute: t.mute, solo: t.solo,
+				clips: t.clips.map(function (c) { return { id: c.id, start: c.start, ch: c.ch.map(function (o) { return new Float32Array(data, o, c.n); }) }; }) }); }) };
+	};
+
 	if (typeof module === "object" && module.exports) module.exports = A;
 	else root.MESAudio = A;
 })(typeof window !== "undefined" ? window : this);
@@ -1161,8 +1189,8 @@
 	var S = { sr: 48000, tracks: [], markers: [], sel: null, selT: [], cursor: 0, start: 0, spp: 400, spec: false, name: "", laneH: 112 };
 	var H = new A.History(1.5e9), clipboard = null, dirty = false;
 	function snap() { return A.snapshot(S); }
-	function commit(label) { if (cmp) endCompare(true); H.push(label, snap()); dirty = true; afterChange(); schedSave(); }
-	function restore(e) { S.tracks = e.snap.tracks.map(function (t) { var o = {}, k; for (k in t) o[k] = t[k]; o.clips = t.clips.slice(); return o; }); S.markers = e.snap.markers.map(function (m) { return { id: m.id, t: m.t, name: m.name }; }); S.selT = S.selT.filter(function (id) { return trackById(id); }); afterChange(); schedSave(); }
+	function commit(label) { if (cmp) endCompare(true); H.push(label, snap()); dirty = true; afterChange(); schedSave(); projChanged(); }
+	function restore(e) { S.tracks = e.snap.tracks.map(function (t) { var o = {}, k; for (k in t) o[k] = t[k]; o.clips = t.clips.slice(); return o; }); S.markers = e.snap.markers.map(function (m) { return { id: m.id, t: m.t, name: m.name }; }); S.selT = S.selT.filter(function (id) { return trackById(id); }); afterChange(); schedSave(); projChanged(); }
 	function undo() { stopAll(); endCompare(true); var e = H.undo(); if (e) { restore(e); toast(T("Undid {what}", { what: H.stack[H.pos + 1].label })); var r = $("au-result"); if (r && !r.hidden) { r.innerHTML = '<span class="au-ok">' + T("↶ Undone: the track is back to how it was.") + '</span>'; } } else toast(T("Nothing to undo")); }
 	function redo() { stopAll(); endCompare(true); var e = H.redo(); if (e) { restore(e); toast(T("Redid {what}", { what: e.label })); } else toast(T("Nothing to redo")); }
 	function trackById(id) { for (var i = 0; i < S.tracks.length; i++) if (S.tracks[i].id === id) return S.tracks[i]; return null; }
@@ -1284,7 +1312,7 @@
 				return;
 			}
 			var f = files[i++]; b.set((i - 1) / files.length, T("Decoding {name}", { name: f.name }));
-			if (/\.mesaudio$|\.json$/i.test(f.name)) { toast(T("Project files are not supported yet: the project is kept in this browser automatically")); return next(); }
+			if (/\.mesaudio$/i.test(f.name)) { b.done(); i = files.length; return f.arrayBuffer().then(function (ab) { openProject(new Uint8Array(ab), f.name); }).catch(function (e) { toast(e.message || String(e)); }); }
 			var viaConv = /\.(avi|mkv|wmv|asf|flv|mpg|mpeg|vob|ts|mts|m2ts|3gp|3g2|divx|xvid|rm|rmvb|ogv|dv)$/i.test(f.name);
 			return (viaConv ? Promise.reject(new Error("container")) : f.arrayBuffer().then(decode).then(abToCh)).catch(function (e0) {
 				/* the browser cannot read it (AVI, MKV, WMV, FLV ... or an odd codec): the Video Converter's engine pulls the sound out */
@@ -1981,7 +2009,7 @@
 		{ id: "cut", name: T("Cut"), keys: ["Mod+X"], fn: doCut }, { id: "copy", name: T("Copy"), keys: ["Mod+C"], fn: doCopy }, { id: "paste", name: T("Paste"), keys: ["Mod+V"], fn: doPaste },
 		{ id: "split", name: T("Split"), keys: ["Mod+I"], fn: doSplit }, { id: "trim", name: T("Trim to selection"), keys: ["Mod+T"], fn: doTrim },
 		{ id: "silence", name: T("Silence selection"), keys: ["Mod+L"], fn: doSilence }, { id: "dup", name: T("Duplicate to new track"), keys: ["Mod+D"], fn: doDuplicate },
-		{ id: "selall", name: T("Select all"), keys: ["Mod+A"], fn: selectAll },
+		{ id: "selall", name: T("Select all"), keys: ["Mod+A"], fn: selectAll }, { id: "saveproj", name: T("Save project"), keys: ["Mod+S"], fn: saveProjectNow, any: 1 },
 		{ id: "home", name: T("Go to start"), keys: ["Home"], fn: function () { setCursor(0); S.start = 0; if (playing) playFrom(0); draw(); } },
 		{ id: "end", name: T("Go to end"), keys: ["End"], fn: function () { setCursor(projEnd()); S.start = projEnd() - W * S.spp * 0.9; draw(); } },
 		{ id: "scrolll", name: T("Scroll left"), keys: ["PageUp"], fn: function () { hScroll(-W * 0.8); } }, { id: "scrollr", name: T("Scroll right"), keys: ["PageDown"], fn: function () { hScroll(W * 0.8); } },
@@ -2309,11 +2337,61 @@
 	}
 	window.addEventListener("beforeunload", function () { if (dirty) save(); });
 
+	/* ---------------- project file + AutoSave (2026-12-15) ----------------
+	   File > Save project (.mesaudio) / Ctrl+S: the whole project (tracks, clips, markers, the sound itself as Float32) in one file that
+	   reopens editable. Through cloud-files.js (MESCloud): the AutoSave switch keeps it saved to a file on this computer (e.g. in the
+	   OneDrive folder) or a cloud account a few seconds after each change, with the same conflict check as /excel. The browser copy
+	   (IndexedDB above) stays as it was. Big projects make big files: ~23 MB a minute of stereo. */
+	var adoc = { name: "" }, aRev = 0, aSaved = 0, ACKEY = "mes-audio:cloud";
+	function projChanged() { aRev++; if (cloud && cloud.linked(adoc)) cloud.changed(adoc); else if (cloud) cloud.refresh(); }
+	function projName() { return ((S.name || "audio").replace(/[\\/:*?"<>|]+/g, "-").replace(/(\.mesaudio)+$/i, "")) + ".mesaudio"; }
+	function aKeep() { var l = cloud && cloud.link(adoc); try { if (!l) localStorage.removeItem(ACKEY); else localStorage.setItem(ACKEY, JSON.stringify({ p: l.p, ref: l.p === "file" ? null : l.ref, hid: l.hid || null, name: l.name, ver: l.ver, dir: l.dir })); } catch (e) { /* ignore */ } }
+	function openProject(u8, name) {
+		var o; try { o = A.unpackProject(u8); } catch (e) { toast(e.message); return null; }
+		if (S.tracks.length && dirty && !(cloud && cloud.linked(adoc)) && !confirm(T("Replace the project that is open now? (Undo can bring it back)"))) return null;
+		stopAll(); S.sr = o.sr; S.name = o.name || String(name || "").replace(/\.mesaudio$/i, ""); S.markers = o.markers; S.tracks = o.tracks; S.sel = null; S.selT = []; S.cursor = 0;
+		H.push(T("Open {name}", { name: name }), snap()); afterChange(); zoomFit(); schedSave();
+		adoc = { name: name }; aSaved = aRev;
+		return adoc;
+	}
+	var cloud = window.MESCloud && $("au-export") ? window.MESCloud.attach({
+		app: "audio", folder: "MES Apps/Audio", what: "audio project", title: "Audio", defExt: "mesaudio", btnClass: "au-ib", before: $("au-export"), replaces: true,
+		toast: function (m) { toast(m); },
+		exts: [".mesaudio"], accept: [{ description: "MES Audio project", accept: { "application/octet-stream": [".mesaudio"] } }],
+		doc: function () { return S.tracks.length || adoc.__mcl ? adoc : null; },
+		name: function (d) { return d.name || projName(); },
+		writeName: function (n) { return /\.mesaudio$/i.test(n || "") ? n : String(n || "audio").replace(/\.[A-Za-z0-9]{1,8}$/, "") + ".mesaudio"; },
+		bytes: function (d) { d.__try = aRev; return Promise.resolve(A.packProject(S)); },
+		open: function (u8, name) { var d = openProject(u8, name); if (d) setTimeout(aKeep, 0); return d; },
+		dirty: function () { return aRev !== aSaved; },
+		markDirty: function () { aSaved = -1; },
+		saved: function (d, name) { d.name = name; aSaved = d.__try != null ? d.__try : aRev; aKeep(); },
+		busy: function () { return !!rec || !!document.querySelector(".au-busy"); }
+	}) : null;
+	(function relink() {
+		var k = null; try { k = JSON.parse(localStorage.getItem(ACKEY) || "null"); } catch (e) { /* ignore */ }
+		if (!k || !cloud) return;
+		function put(ref) { adoc = { name: k.name, __mcl: { p: k.p, ref: ref, name: k.name, ver: k.ver, at: Date.now(), hid: k.hid || undefined, dir: k.dir } }; aSaved = aRev; cloud.refresh(); }
+		if (k.p !== "file") return put(k.ref);
+		if (!k.hid || !window.indexedDB) return;
+		var q = indexedDB.open("mes-cloud", 1); q.onupgradeneeded = function () { q.result.createObjectStore("h"); };
+		q.onsuccess = function () { try { var r = q.result.transaction("h").objectStore("h").get(k.hid); r.onsuccess = function () { if (r.result) { r.result.__mclId = k.hid; put(r.result); } }; } catch (e) { /* ignore */ } };
+	})();
+	function saveProjectNow() {
+		if (!S.tracks.length) { toast(T("Nothing to save yet")); return; }
+		if (cloud && cloud.save(adoc)) return;
+		if (cloud && window.showSaveFilePicker) { cloud.keep(); return; }
+		var b = new Blob([A.packProject(S)], { type: "application/octet-stream" }), a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = projName(); document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+		aSaved = aRev; toast(T("Project downloaded. This browser can't keep writing into a file, so each save is a new download."));
+	}
+
 	/* ---------------- menus + command search ---------------- */
 	var CMDS = [
 		{ m: "File", name: T("Open audio or video…"), kid: "open", fn: function () { $("au-file").click(); } },
 		{ m: "File", name: T("Record from microphone"), kid: "rec", fn: toggleRec },
 		{ m: "File", name: T("Export…"), kid: "export", fn: openExport },
+		{ m: "File", name: T("Save project (.mesaudio)"), kid: "saveproj", keys: "save project file autosave", fn: saveProjectNow },
+		{ m: "File", name: T("Open a project file…"), keys: "open project mesaudio", fn: function () { $("au-file").click(); } },
 		{ m: "File", name: T("Export markers as labels (.txt)"), fn: exportLabels },
 		{ m: "File", name: T("Find free sounds and music (Openverse)…"), keys: "openverse sound effects music free library", fn: openSounds },
 		{ m: "File", name: T("Load the noisy test clip"), fn: testClip },
