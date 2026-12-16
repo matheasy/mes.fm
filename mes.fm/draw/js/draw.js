@@ -292,9 +292,9 @@ var MESImg = (function () {
 		var d = "M " + P(L[0][0], L[0][1]);
 		for (i = 1; i < n; i++) d += " L " + P(L[i][0], L[i][1]);
 		var re = r[n - 1], rs = r[0];
-		d += " A " + r2(re) + " " + r2(re) + " 0 0 1 " + P(R[n - 1][0], R[n - 1][1]);
+		d += " A " + r2(re) + " " + r2(re) + " 0 0 0 " + P(R[n - 1][0], R[n - 1][1]);
 		for (i = n - 2; i >= 0; i--) d += " L " + P(R[i][0], R[i][1]);
-		d += " A " + r2(rs) + " " + r2(rs) + " 0 0 1 " + P(L[0][0], L[0][1]) + " Z";
+		d += " A " + r2(rs) + " " + r2(rs) + " 0 0 0 " + P(L[0][0], L[0][1]) + " Z";
 		return d;
 	}
 	/* spray: deterministic dots around every point (the seed is stored, so the dots are the same every time it is drawn) */
