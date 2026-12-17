@@ -857,7 +857,7 @@ Ahhh the 6's and 5's make an appearance…
 	
 And now for what arguably may be the most telling symbolism of all… is the Biblical Name of God!
 
-The "Tetragrammaton" (Greek for "4-Letter" [Word]) is the 4-Letter Name of God in the Hebrew Bible/Torah/Old Testament, ????? in Modern Hebrew or YHWH or YHVH in Latin/English and arguably pronounced Yahweh or Jehovah, although its true pronuncition is (at least publically) lost since the letters represent consonants and with no vowels.
+The "Tetragrammaton" (Greek for "4-Letter" [Word]) is the 4-Letter Name of God in the Hebrew Bible/Torah/Old Testament, יהוה in Modern Hebrew or YHWH or YHVH in Latin/English and arguably pronounced Yahweh or Jehovah, although its true pronuncition is (at least publically) lost since the letters represent consonants and with no vowels.
 
 ![](https://steemitimages.com/DQmcbCBbwArSssFF48aRmNuFwNLq39mtYiBT3AhRZb9n21X/image.png)	
 	

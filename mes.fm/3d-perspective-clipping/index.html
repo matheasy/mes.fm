@@ -715,9 +715,8 @@
 </blockquote>
 <p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t8D6MsrmvuBxwL1DcidkH1Q8M17NmCSKDumwmKi2i5bJwhW1pNfwRTVH7qpzNCLoknd.png" alt="image.png"></p>
 <p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/EouEUAKNb9E6B5hh9aNyoGGQZ1RaGt4R3ZxJBQ2R8ksdDfTjigeQPoejDbr2wcwXKtt.png" alt="image.png"></p>
-<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23uFsHgnYDiJ1ijJ8pN1KkvLPUJB1aSMk1Z9LhUWVwGGex8rwQcUc2adUVqF7tdQju7Nm.png" alt="image.png">
-	
-Thus we need to determine the points on L which are beyond the projected planes from the camera to the edges of the screen, and hence need to be &quot;clipped&quot; out.</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23uFsHgnYDiJ1ijJ8pN1KkvLPUJB1aSMk1Z9LhUWVwGGex8rwQcUc2adUVqF7tdQju7Nm.png" alt="image.png"></p>
+<p>Thus we need to determine the points on L which are beyond the projected planes from the camera to the edges of the screen, and hence need to be &quot;clipped&quot; out.</p>
 <p>This means we need to determine the 4 clipping planes, which we can see below.</p>
 <p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/EopygrbheUAHx2zRsZoQngLNNEJ8oJG6VrMyfxCruLvagmLg1JiB5KwDbzByQvAzxr5.png" alt="image.png"></p>
 <p>Next, we will need to determine the equations of the Line and the Clipping Planes.</p>
@@ -734,9 +733,8 @@ Thus we need to determine the points on L which are beyond the projected planes 
 <p>Now we can plug in the normal vector and a point on the plane into the vector equation of a plane to determine the linear equation of the right clipping plane.</p>
 <p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tHbKgySHhQFkzPCwdYcgMYBX7WJUzN7AwcaaP4fNYWiVLWzayUgVQemxEk7Zpk8MKtZ.png" alt="image.png"></p>
 <p>Now we need to determine if the line L crosses the right clipping plane by plugging in our parametric equations of a line into the linear equation of a plane and solving for the parameter t.</p>
-<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSyz4YwzMNJrJMV3kyZY9CPcBHa4jgVVyVqWvnCLm7d2eL1HZikzXT7uXw29y879gJD.png" alt="image.png">
-	
-<strong>Calculation Check:</strong> </p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSyz4YwzMNJrJMV3kyZY9CPcBHa4jgVVyVqWvnCLm7d2eL1HZikzXT7uXw29y879gJD.png" alt="image.png"></p>
+<p><strong>Calculation Check:</strong></p>
 <blockquote>
 <p><a target="_blank" rel="noopener" href="https://www.wolframalpha.com/input?i=solve+for+t%3A+2%28230%2B630t%29+%2B5%28-285%2B390t%29%3D2000">https://www.wolframalpha.com/input?i=solve+for+t%3A+2%28230%2B630t%29+%2B5%28-285%2B390t%29%3D2000</a></p>
 </blockquote>
@@ -780,9 +778,8 @@ z = 102 + 162 * 2/3 = 210 </p>
 <p><a target="_blank" rel="noopener" href="https://www.geogebra.org/calculator/twezjbu5">https://www.geogebra.org/calculator/twezjbu5</a></p>
 </blockquote>
 <p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23t8CfKPvXY7yfLZ7txhzjLCgzdvhQoMVGhPZSnBrbFkKSuRxRwH4ytFD72FwScHUT1hc.png" alt="image.png"></p>
-<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23zkyRAGML5Z29954oVnMHsWoRfodSDsKssZ1XEAEsoH4RmvjfzBpkQnvBM96gqnhsyMB.png" alt="image.png">
-	
-Note that clipping at the top plane (A) means we don&#39;t need to clip again at the right clipping plane (B).</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23zkyRAGML5Z29954oVnMHsWoRfodSDsKssZ1XEAEsoH4RmvjfzBpkQnvBM96gqnhsyMB.png" alt="image.png"></p>
+<p>Note that clipping at the top plane (A) means we don&#39;t need to clip again at the right clipping plane (B).</p>
 <h2>Equation of the Left Clipping Plane</h2>
 <p>By symmetry, the left clipping plane is the same as the right clipping plane but every y is replaced by -y. </p>
 <p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23tSym8QDWfrwa6cG3ga9As5AfMdyshmsBAUHekRpRqmmfbeGb1szx7iAASRNwo3okCFd.png" alt="image.png"></p>
@@ -834,9 +831,8 @@ z = 102 + 162 * (-51/81) = 0 </p>
 <blockquote>
 <p><a target="_blank" rel="noopener" href="https://www.geogebra.org/calculator/twezjbu5">https://www.geogebra.org/calculator/twezjbu5</a></p>
 </blockquote>
-<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23x1KnfGKiUtbm34yt9EquCQvQcmsREzPWReWsMiJgNdoM92vp7KXo4RJAXtrJC1HFQM2.png" alt="image.png">
-	
-Thus the line gets clipped at the points:</p>
+<p><img loading="lazy" src="https://files.peakd.com/file/peakd-hive/mes/23x1KnfGKiUtbm34yt9EquCQvQcmsREzPWReWsMiJgNdoM92vp7KXo4RJAXtrJC1HFQM2.png" alt="image.png"></p>
+<p>Thus the line gets clipped at the points:</p>
 <blockquote>
 <p>On the Top Clipping Plane at the point (650, -25, 210).</p>
 <p>On the Left Clipping Plane at the point (125, -350, 75).</p>

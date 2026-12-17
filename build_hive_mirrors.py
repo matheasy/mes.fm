@@ -186,6 +186,10 @@ def build(page, items, brands, today):
     poster = re.sub(r"^https://images\.hive\.blog/\d+x\d+/", "", poster)
     peakd = f'https://peakd.com/{meta["category"]}/@{meta["author"]}/{meta["permlink"]}'
     md_body, extra = clean_head(md)
+    # old Steemit-era posts separate their lines with tab-only lines ("\t\n\t\n"): PeakD shows a break there, `marked`
+    # (CommonMark) only breaks on a truly empty line, so the text and pictures ran together in one paragraph
+    md_body = re.sub(r"(?m)^[ \t]+$", "", md_body)
+    md_body = md_body.replace("Old Testament, ?????", "Old Testament, \u05d9\u05d4\u05d5\u05d4")   # Hebrew lost on chain (#AntiGravity Part 1)
     body = M.postprocess(M.md_to_html(M.preprocess(md_body, speak, yt)), speak, yt)
     if speak or yt:
         body = link_timestamps(body, yt)
@@ -275,7 +279,8 @@ def build(page, items, brands, today):
 
 CSS = """
     /* build_hive_mirrors.py */
-    .hive-notes img { max-width: 100%; height: auto; border-radius: 4px; }
+    .hive-notes img { max-width: 100%; height: auto; border-radius: 4px; display: block; margin: 0.8em 0; }
+    .hive-notes td img, .hive-notes th img { display: inline-block; margin: 0.2em; }
     .hive-notes table { display: block; max-width: 100%; overflow-x: auto; }
     .hive-notes blockquote { margin: 1em 0; padding: 0.4em 1em; border-left: 4px solid #277bb6; background: rgba(39,123,182,0.07); }
     body.dark .hive-notes blockquote { border-left-color: #6cb6f5; background: rgba(108,182,245,0.08); }

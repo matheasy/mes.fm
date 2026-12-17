@@ -435,6 +435,8 @@ def notes_for(md, heads, idx, scores, i, slug, cut, titles):
 
 # ---------------------------------------------------------------- main page
 def preprocess(md, speak, yt):
+    # Steemit-era posts separate lines with tab-only lines: PeakD breaks there, `marked` only on a truly empty line
+    md = re.sub(r"(?m)^[ \t]+$", "", md)
     lines = md.split("\n")
     out = []
     for l in lines[:12]:
