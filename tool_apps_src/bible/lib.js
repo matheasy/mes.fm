@@ -543,12 +543,95 @@
       r: "Matthew 7:1-5; Luke 6:37; Romans 2:1; James 4:11-12; John 7:24; Romans 14:10-13; John 8:7; 1 Corinthians 4:5; Galatians 6:1; Matthew 23:27-28" }
   ];
 
+  // ---------- the name of God (YHWH, the Tetragrammaton) and the name of Jesus ----------
+  // Each version marks the Tetragrammaton in its own way, so it can be told apart from "Lord" (Hebrew Adonai) and "God" (Elohim):
+  //  KJV, BSB: LORD (printed in small capitals), GOD after "Lord" (Adonai YHWH), JEHOVAH (KJV 4 times), Jah (Psalm 68:4)
+  //  WEB: Yahweh, Yah · ASV, YLT, Darby: Jehovah, JEHOVAH, Jah / JAH.  NT quotes of the Old Testament keep the version's marking.
+  //  Left alone: "LORD OF LORDS" (Revelation 19:16, a title), "UNKNOWN GOD" (Acts 17:23) and GOD = Elohim in capital-letter
+  //  titles ("THE LORD THY GOD", Deuteronomy 28:58). KJV Isaiah 12:2 / 26:4 "LORD JEHOVAH" = Hebrew Yah YHWH, so that LORD is the short form.
+  var GOD_OPTS = [
+    { id: "", n: "As printed (LORD, Yahweh, Jehovah…)" }, { id: "lord", n: "LORD (small capitals)", full: "LORD", short: "LORD", say: "Lord" },
+    { id: "yhwh", n: "YHWH", full: "YHWH", short: "YAH", say: "Yahweh" }, { id: "yhvh", n: "YHVH", full: "YHVH", short: "YAH", say: "Yahweh" },
+    { id: "heb", n: "יהוה (Hebrew letters)", full: "יהוה", short: "יה", say: "Yahweh" }, { id: "yahweh", n: "Yahweh", full: "Yahweh", short: "Yah", say: "Yahweh" },
+    { id: "jehovah", n: "Jehovah", full: "Jehovah", short: "Jah", say: "Jehovah" }, { id: "iam", n: "I AM (the meaning)", full: "I AM", short: "I AM", say: "I am" }
+  ];
+  var JESUS_OPTS = [
+    { id: "", n: "Jesus (as printed)" }, { id: "yeshua", n: "Yeshua", full: "Yeshua", say: "Yeshua" }, { id: "yehoshua", n: "Yehoshua", full: "Yehoshua", say: "Yehoshua" },
+    { id: "heb", n: "ישוע (Hebrew letters)", full: "ישוע", say: "Yeshua" }, { id: "saves", n: "YHWH Saves (the meaning)", full: "YHWH Saves", say: "Yahweh saves" },
+    { id: "iamsaves", n: "I AM Saves", full: "I AM Saves", say: "I am saves" }
+  ];
+  var NAME_WORDS = {
+    kjv: { LORD: "f", GOD: "f", JEHOVAH: "f", Jehovah: "f", Jah: "s", JAH: "s" }, bsb: { LORD: "f", GOD: "f" },
+    web: { Yahweh: "f", Yah: "s" }, asv: { Jehovah: "f", JEHOVAH: "f", Jah: "s", JAH: "s" },
+    ylt: { Jehovah: "f", JEHOVAH: "f", Jah: "s", JAH: "s" }, dby: { Jehovah: "f", JEHOVAH: "f", Jah: "s", JAH: "s" }
+  };
+  function optOf(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return list[0]; }
+  // split a verse into [{t}] text pieces and [{t, k: "god"|"jesus", f: full/short, w: original word}] name pieces
+  function names(text, ver) {
+    var map = NAME_WORDS[ver] || NAME_WORDS.kjv, out = [], last = 0, m;
+    var re = /\b(LORD|GOD|JEHOVAH|Jehovah|Yahweh|Yah|Jah|JAH|Jesus|JESUS)\b/g;
+    text = String(text || "");
+    while ((m = re.exec(text))) {
+      var w = m[1], k = null, f = "";
+      if (w === "Jesus" || w === "JESUS") k = "jesus";
+      else if (map[w]) {
+        var after = text.slice(re.lastIndex, re.lastIndex + 10), before = text.slice(Math.max(0, m.index - 8), m.index);
+        if (w === "LORD" && /^ OF LORDS/.test(after)) continue;
+        if (w === "GOD" && /(UNKNOWN|THY|YOUR|OUR|MY) $/.test(before)) continue;
+        k = "god"; f = map[w];
+        if (w === "LORD" && /^ JEHOVAH/.test(after)) f = "s";
+      }
+      if (!k) continue;
+      if (m.index > last) out.push({ t: text.slice(last, m.index) });
+      out.push({ t: w, k: k, f: f, w: w });
+      last = re.lastIndex;
+    }
+    if (last < text.length) out.push({ t: text.slice(last) });
+    return out;
+  }
+  // what a name piece becomes with the reader's choice (god / jesus option ids); "" = as printed
+  function nameShown(p, godId, jesusId, say) {
+    if (!p.k) return p.t;
+    var o = p.k === "god" ? optOf(GOD_OPTS, godId) : optOf(JESUS_OPTS, jesusId);
+    if (!o.id) return p.w;
+    if (say) return p.k === "god" && p.f === "s" && o.id !== "lord" && o.id !== "iam" ? (o.id === "jehovah" ? "Jah" : "Yah") : o.say;
+    var r = p.k === "god" ? (p.f === "s" ? o.short : o.full) : o.full;
+    if (p.k === "jesus" && p.w === "JESUS" && !/[^\x00-\x7f]/.test(r)) r = r.toUpperCase();
+    return r;
+  }
+  // pieces with the reader's choice applied: {t, k?, w?, s (shown text)}; "the LORD" -> "YHWH" (the "the" is dropped for a name)
+  function nameParts(text, ver, godId, jesusId, say) {
+    var ps = names(text, ver);
+    ps.forEach(function (p, i) {
+      p.s = nameShown(p, godId, jesusId, say);
+      if (p.k === "god" && godId && godId !== "lord" && (p.w === "LORD" || p.w === "GOD") && i && !ps[i - 1].k)
+        ps[i - 1].t = ps[i - 1].t.replace(/\b[Tt]he $/, "");
+    });
+    ps.forEach(function (p) { if (!p.k) p.s = p.t; });
+    return ps;
+  }
+  function nameText(text, ver, godId, jesusId, say) {
+    if (!godId && !jesusId) return String(text || "");
+    return nameParts(text, ver, godId, jesusId, say).map(function (p) { return p.s; }).join("");
+  }
+  // how many times the name pieces occur in one version ([book][chapter][verse] array): {god, godShort, jesus, byWord}
+  function nameCounts(bible, ver) {
+    var c = { god: 0, godShort: 0, jesus: 0, byWord: {} };
+    bible.forEach(function (bk) { bk.forEach(function (ch) { ch.forEach(function (v) { names(v, ver).forEach(function (p) {
+      if (!p.k) return;
+      if (p.k === "jesus") c.jesus++; else if (p.f === "s") c.godShort++; else c.god++;
+      c.byWord[p.w] = (c.byWord[p.w] || 0) + 1;
+    }); }); }); });
+    return c;
+  }
+
   var api = {
     setIndex: setIndex, books: function () { return BOOKS; }, index: function () { return IDX; },
     bookAt: bookAt, chapters: chapters, verses: verses, parseRefs: parseRefs, parseOne: parseOne, refText: refText, expand: expand,
     refKey: refKey, keyRef: keyRef, xrefs: xrefs, stem: stem, words: words, plain: plain, understand: understand, topicText: topicText,
     findTopic: findTopic, Searcher: Searcher, marks: marks, scopeBooks: scopeBooks, SCOPES: SCOPES,
-    aiRefs: aiRefs, AI_SYS: AI_SYS, promptExplain: promptExplain, promptFind: promptFind, votd: votd, VOTD: VOTD, TOPICS: TOPICS
+    aiRefs: aiRefs, AI_SYS: AI_SYS, promptExplain: promptExplain, promptFind: promptFind, votd: votd, VOTD: VOTD, TOPICS: TOPICS,
+    GOD_OPTS: GOD_OPTS, JESUS_OPTS: JESUS_OPTS, NAME_WORDS: NAME_WORDS, names: names, nameShown: nameShown, nameParts: nameParts, nameText: nameText, nameCounts: nameCounts
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.MESBible = api;

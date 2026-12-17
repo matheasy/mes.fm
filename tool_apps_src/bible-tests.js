@@ -97,5 +97,33 @@ eq(B.aiRefs("Read John 3:16 and also (Rom. 8:28). Then 1 Corinthians 13:4-7 and 
 eq(B.aiRefs("In the beginning... nothing here 12:3").length, 0, "no false refs");
 ok(/Explain John 3:16/.test(B.promptExplain("John 3:16", "x", "KJV")), "prompt");
 
+// ---- the name of God (YHWH) / Jesus ----
+const nt = (v, b, c, n, g, j, say) => B.nameText(V[v][b][c - 1][n - 1], v, g, j, say);
+eq(nt("kjv", 18, 23, 1, "yhwh"), "A Psalm of David. YHWH [is] my shepherd; I shall not want.", "Ps 23:1 YHWH (the dropped)");
+eq(nt("kjv", 18, 23, 1, "heb"), "A Psalm of David. יהוה [is] my shepherd; I shall not want.", "Ps 23:1 Hebrew");
+ok(/Lord YHVH, what wilt/.test(nt("kjv", 0, 15, 2, "yhvh")), "Gen 15:2 Lord GOD -> Lord YHVH (Adonai kept)");
+ok(/the LORD/.test(nt("kjv", 18, 23, 1, "lord")) || /LORD \[is\]/.test(nt("kjv", 18, 23, 1, "lord")), "lord option keeps LORD");
+ok(/KING OF KINGS, AND LORD OF LORDS/.test(nt("kjv", 65, 19, 16, "yhwh")), "Rev 19:16 title untouched");
+ok(/UNKNOWN GOD/.test(nt("kjv", 43, 17, 23, "yhwh")), "Acts 17:23 untouched");
+ok(/YHWH THY GOD/.test(nt("kjv", 4, 28, 58, "yhwh")), "Deut 28:58 GOD = Elohim kept");
+ok(/YAH YHWH/.test(nt("kjv", 22, 12, 2, "yhwh")), "Isa 12:2 LORD JEHOVAH = Yah YHWH");
+ok(/Yahweh God of your fathers/.test(nt("kjv", 1, 3, 15, "yahweh")), "Ex 3:15 Yahweh");
+ok(/Jehovah God of your fathers/.test(nt("bsb", 1, 3, 15, "jehovah")) || /Jehovah, the God of your fathers/.test(nt("bsb", 1, 3, 15, "jehovah")), "BSB Ex 3:15 Jehovah");
+ok(/YHWH/.test(nt("web", 1, 3, 15, "yhwh")) && !/Yahweh/.test(nt("web", 1, 3, 15, "yhwh")), "WEB Yahweh -> YHWH");
+ok(/I AM/.test(nt("asv", 18, 23, 1, "iam")) && !/Jehovah/.test(nt("asv", 18, 23, 1, "iam")), "ASV Jehovah -> I AM");
+ok(/to YAH, his name/.test(nt("web", 18, 68, 4, "yhwh")), "WEB Ps 68:4 Yah short form");
+ok(/Jah/.test(nt("ylt", 18, 68, 4, "jehovah")), "YLT short form -> Jah");
+ok(/Yeshua/.test(nt("kjv", 42, 11, 35, "", "yeshua")), "John 11:35 Yeshua");
+ok(/THIS IS YESHUA THE KING/.test(nt("kjv", 39, 27, 37, "", "yeshua")), "all-caps JESUS -> YESHUA");
+ok(/ישוע/.test(nt("kjv", 42, 11, 35, "", "heb")), "Jesus Hebrew");
+eq(nt("kjv", 18, 23, 1, "heb", "", true), "A Psalm of David. Yahweh [is] my shepherd; I shall not want.", "spoken form of Hebrew");
+eq(nt("kjv", 18, 23, 1, "", ""), V.kjv[18][22][0], "no choice = unchanged");
+ok(!/Lord God|LORD/.test(nt("kjv", 0, 1, 1, "yhwh")), "Gen 1:1 has no name");
+const cnt = {}; ["kjv", "bsb", "web", "asv", "ylt", "dby"].forEach(v => cnt[v] = B.nameCounts(V[v], v));
+eq([cnt.kjv.god, cnt.kjv.godShort, cnt.kjv.jesus], [6882, 3, 983], "KJV name counts");
+eq(cnt.kjv.byWord.JEHOVAH, 4, "KJV prints JEHOVAH 4 times");
+eq([cnt.web.god, cnt.web.godShort], [6836, 48], "WEB Yahweh / Yah counts");
+["kjv", "bsb", "web", "asv", "ylt", "dby"].forEach(v => ok(cnt[v].god > 6700 && cnt[v].god < 6950, v + " about 6,800 names " + cnt[v].god));
+
 console.log(bad ? bad + " of " + n + " checks failed" : "all " + n + " checks passed");
 process.exit(bad ? 1 : 0);

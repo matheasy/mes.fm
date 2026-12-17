@@ -4,6 +4,7 @@
   "redirects": [
     { "source": "/:k(spooks-calculator|shill-calculator|bot-calculator|spook-meter|spook-test)", "destination": "/spook-calculator", "permanent": true },
     { "source": "/:k(dogs-look-like-owners|pet-owner-match|lookalike|pet-lookalike-game|do-dogs-look-like-their-owners|pets-look-like-owners|pet-owner-lookalike|dog-owner-lookalike)", "destination": "/pet-lookalike", "permanent": true },
+    { "source": "/:k(yhwh|yhvh|jhvh|name-of-god|names-of-god|divine-name|jehovah|yahweh|i-am-that-i-am|yeshua|yehoshua|tetragram)", "destination": "/tetragrammaton", "permanent": true },
     { "source": "/:k(bible-search|bible-verses|scripture|scriptures|verses|verse|bible-verse-search|kjv|kjv-bible|bible-app|online-bible|bible-reader|bible-study|cross-references|verse-of-the-day|bible-topics|holy-bible|bible-verse-finder|verse-finder|bible-concordance|concordance)", "destination": "/bible", "permanent": true },
     { "source": "/:k(x-archive|twitter-archive|tweets|my-tweets|x-posts|matheasysolns)", "destination": "/x", "permanent": true },
     { "source": "/:k(allen-forrest|artgrafiken|allenforrest|forrest-art)", "destination": "/art", "permanent": true },

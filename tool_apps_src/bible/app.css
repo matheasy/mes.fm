@@ -161,6 +161,13 @@ html body.dark-mode #bb.bb { --bb-ink: #ece6de; --bb-soft: #b9aea2; --bb-line: #
   --bb-hl-yellow: #4d4419; --bb-hl-green: #23442a; --bb-hl-blue: #1f3854; --bb-hl-pink: #522539; --bb-sel: #3b2d20; --bb-read: #5a4714; }
 html body.dark-mode #bb .bb-tab.is-on, html body.dark-mode #bb .bb-ref, html body.dark-mode #bb .bb-vn, html body.dark-mode #bb .bb-votdref,
 html body.dark-mode #bb .bb-link, html body.dark-mode #bb .bb-ex, html body.dark-mode #bb .bb-vmk, html body.dark-mode #bb .bb-ctxv sup, html body.dark-mode #bb .bb-key li sup { color: #f1b16e; }
+#bb .bb-names .bb-namenote { flex-basis: 100%; margin: .2em 0 0; }
+#bb .bb-nm small { display: inline; font-size: .78em; letter-spacing: .03em; }
+#bb .bb-nm.is-on { color: #8a3a0a; font-weight: 600; text-decoration: underline dotted rgba(138, 58, 10, .45); text-underline-offset: .18em; }
+#bb .bb-nm.is-on[lang="he"] { font-size: 1.12em; font-family: "SBL Hebrew", "Ezra SIL", "Times New Roman", serif; }
+#bb .bb-nm.bb-nm--j.is-on { color: #1e5a8a; text-decoration-color: rgba(30, 90, 138, .45); }
+html body.dark-mode #bb .bb-nm.is-on { color: #f1b16e; text-decoration-color: rgba(241, 177, 110, .5); }
+html body.dark-mode #bb .bb-nm.bb-nm--j.is-on { color: #8cc4f0; text-decoration-color: rgba(140, 196, 240, .5); }
 html body.dark-mode #bb .bb-tb[aria-pressed="true"] { background: #f1b16e; color: #1d1209; border-color: #f1b16e; }
 html body.dark-mode #bb .bb-tb { color: #ece6de; }
 html body.dark-mode #bb .bb-err { color: #ff8a80; }

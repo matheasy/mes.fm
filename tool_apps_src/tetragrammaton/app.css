@@ -1,0 +1,41 @@
+/* Tetragrammaton article (sub-page of MES Bible). Hand-written dark rules use the html body.dark-mode #tg prefix. */
+#tg .tg-body h2 {margin:1.8em 0 .5em;font-size:1.45em;font-weight:800;line-height:1.25;border-bottom:2px solid var(--tint);padding-bottom:.2em;}
+#tg .tg-body p, #tg .tg-body li, #tg .tg-intro p {line-height:1.7;font-size:1.03em;}
+#tg .tg-hero {display:flex;flex-wrap:wrap;gap:1em 1.4em;align-items:center;}
+#tg .tg-hero p {flex:1 1 22em;margin:0;}
+#tg .tg-flat {width:min(306px,100%);height:auto;flex:0 0 auto;}
+#tg .tg-cta {display:flex;flex-wrap:wrap;gap:.5em;margin:1em 0 0;}
+#tg .tg-cta .tu-btn {min-height:42px;text-decoration:none;}
+#tg .tg-he, #tg [lang="he"] {font-family:"SBL Hebrew","Ezra SIL","Times New Roman",serif;font-size:1.15em;}
+#tg .tg-letters {display:flex;flex-direction:row-reverse;flex-wrap:wrap;gap:.6em;margin:.8em 0;}
+#tg .tg-l {flex:1 1 8em;border:1px solid #e3d4c4;border-radius:.6em;padding:.7em;text-align:center;background:#fffaf5;line-height:1.4;font-size:.95em;}
+#tg .tg-lh {display:block;font-size:2.6em;line-height:1.1;color:var(--accent);margin-bottom:.15em;}
+#tg .tg-man {display:flex;gap:1.6em;align-items:flex-start;flex-wrap:wrap;}
+#tg .tg-man > div {flex:1 1 20em;}
+#tg .tg-fig {margin:0 auto;text-align:center;flex:0 0 auto;}
+#tg .tg-vert {width:120px;height:auto;display:block;margin:0 auto;}
+#tg .tg-fig figcaption {font-size:.85em;color:#6b5a4a;margin-top:.4em;}
+#tg ul.tg-list {list-style:disc;margin:.5em 0 .8em 1.4em;} #tg .tg-list li {margin-bottom:.35em;}
+#tg .tg-q {margin:1em 0;padding:.8em 1em;border-left:5px solid var(--accent);background:#fbf3ea;border-radius:.3em;line-height:1.7;font-style:italic;}
+#tg .tg-q cite {display:block;font-style:normal;font-size:.9em;margin-top:.3em;color:#6b5a4a;}
+#tg .tg-tbl th[scope=row] {text-align:left;text-transform:none;letter-spacing:0;font-size:inherit;}
+#tg .tg-num td:nth-child(3), #tg .tg-num td:nth-child(4) {font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;}
+#tg .tg-note {font-size:.9em;color:#5e5246;}
+#tg .tg-widget {margin:1em 0;padding:.9em 1em;border:1px solid #e3d4c4;border-radius:.6em;background:#fffaf5;}
+#tg .tg-wrow {display:flex;flex-wrap:wrap;gap:.6em 1em;}
+#tg .tg-wrow label {display:flex;flex-direction:column;gap:.25em;font-size:.9em;flex:1 1 14em;}
+#tg .tg-wrow select {min-height:40px;}
+#tg .tg-v {margin:.6em 0;line-height:1.75;}
+#tg .tg-v b {margin-right:.3em;}
+#tg small {display:inline;font-size:.78em;letter-spacing:.03em;}
+#tg .tg-nm.is-on {color:#8a3a0a;font-weight:600;text-decoration:underline dotted rgba(138,58,10,.45);text-underline-offset:.18em;}
+#tg .tg-nm--j.is-on {color:#1e5a8a;text-decoration-color:rgba(30,90,138,.45);}
+html body.dark-mode #tg .tg-flat, html body.dark-mode #tg .tg-vert {filter:invert(1);}
+html body.dark-mode #tg .tg-l, html body.dark-mode #tg .tg-widget {background:#2a221c;border-color:#4a3a2d;}
+html body.dark-mode #tg .tg-lh {color:#f1b16e;}
+html body.dark-mode #tg .tg-q {background:#2a221c;}
+html body.dark-mode #tg .tg-q cite, html body.dark-mode #tg .tg-fig figcaption, html body.dark-mode #tg .tg-note {color:#cbbfb2;}
+html body.dark-mode #tg .tg-nm.is-on {color:#f1b16e;text-decoration-color:rgba(241,177,110,.5);}
+html body.dark-mode #tg .tg-nm--j.is-on {color:#8cc4f0;text-decoration-color:rgba(140,196,240,.5);}
+#tg .tg-tbl td, #tg .tg-tbl th {white-space:normal;vertical-align:top;}
+#tg .tg-num td:nth-child(3), #tg .tg-num td:nth-child(4) {white-space:nowrap;}

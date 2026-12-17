@@ -5,13 +5,22 @@
   <link>https://mes.fm</link>
   <description>New calculators, tools, posts, livestreams and videos from MES.</description>
   <language>en</language>
-  <lastBuildDate>Thu, 17 Dec 2026 05:48:24 GMT</lastBuildDate>
+  <lastBuildDate>Thu, 17 Dec 2026 21:48:35 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/everything.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>Everything new on MES</title><link>https://mes.fm</link></image>
   <podcast:guid>03507b1a-39b2-589d-a981-78282814b3f3</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Jerm Warfare says he&#x27;s not a 9/11 spook (he is)</title>
+    <link>https://mes.fm/jerm-warfare-911-spook</link>
+    <guid isPermaLink="true">https://mes.fm/jerm-warfare-911-spook</guid>
+    <pubDate>Thu, 17 Dec 2026 21:48:35 GMT</pubDate>
+    <category>9/11 Spooks</category>
+    <description>Jerm Warfare comments on Andrew Johnson&#x27;s Substack to argue he&#x27;s not a spook and that Dr. Judy Wood calls him names. Mirrored from Hive.</description>
+    <media:thumbnail url="https://mes.fm/jerm-warfare-911-spook/img/og.jpg"/>
+  </item>
   <item>
     <title>Pet &amp; Owner Lookalike</title>
     <link>https://mes.fm/pet-lookalike</link>
@@ -722,15 +731,6 @@
     <category>Science</category>
     <description>In this video I show that the magnetic field resembles the electric field of 2 &quot;bound&quot; or very closely together charges.</description>
     <media:thumbnail url="https://i.ytimg.com/vi/0c0k3MgFYcQ/maxresdefault.jpg"/>
-  </item>
-  <item>
-    <title>Magnetic Isopotentials Explain the Faraday Paradox, Stern-Gerlach Experiment, and Atomic Orbitals</title>
-    <link>https://mes.fm/isopotentials-faraday-stern-gerlach</link>
-    <guid isPermaLink="true">https://mes.fm/isopotentials-faraday-stern-gerlach</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>Science</category>
-    <description>In this video I summarize the very important work of FractalWoman and Michael Snyder on Isopotentials, which are contours of equal magnetic field strength.</description>
-    <media:thumbnail url="https://i.ytimg.com/vi/NOG9VOBtpY4/maxresdefault.jpg"/>
   </item>
 </channel>
 </rss>

@@ -9,9 +9,14 @@
    "group": "site",
    "url": "https://mes.fm/feeds/everything.xml",
    "count": 80,
-   "updated": "2026-12-16T22:48:24-07:00",
-   "newest": "Pet & Owner Lookalike",
+   "updated": "2026-12-17T14:48:35-07:00",
+   "newest": "Jerm Warfare says he's not a 9/11 spook (he is)",
    "latest": [
+    {
+     "t": "Jerm Warfare says he's not a 9/11 spook (he is)",
+     "l": "https://mes.fm/jerm-warfare-911-spook",
+     "d": "2026-12-17"
+    },
     {
      "t": "Pet & Owner Lookalike",
      "l": "https://mes.fm/pet-lookalike",
@@ -30,11 +35,6 @@
     {
      "t": "GPS Camera",
      "l": "https://mes.fm/gps-camera",
-     "d": "2026-12-14"
-    },
-    {
-     "t": "Multibody Dynamics Simulator",
-     "l": "https://mes.fm/multibody-simulator",
      "d": "2026-12-14"
     }
    ]
@@ -87,9 +87,14 @@
    "group": "site",
    "url": "https://mes.fm/feeds/posts.xml",
    "count": 50,
-   "updated": "2026-12-14T00:19:20-07:00",
-   "newest": "Part 36: Dr. Judy 2007 Lecture - 9/11: The New Hiroshima",
+   "updated": "2026-12-17T14:48:35-07:00",
+   "newest": "Jerm Warfare says he's not a 9/11 spook (he is)",
    "latest": [
+    {
+     "t": "Jerm Warfare says he's not a 9/11 spook (he is)",
+     "l": "https://mes.fm/jerm-warfare-911-spook",
+     "d": "2026-12-17"
+    },
     {
      "t": "Part 36: Dr. Judy 2007 Lecture - 9/11: The New Hiroshima",
      "l": "https://mes.fm/911truth-36-judy-wood-2007-new-hiroshima",
@@ -108,11 +113,6 @@
     {
      "t": "Part 32: 3D Volumetric Image Projection on 9/11 (Clip from Censored Documentary)",
      "l": "https://mes.fm/911truth-32-3d-volumetric-image-projection",
-     "d": "2026-12-14"
-    },
-    {
-     "t": "Part 31: Feature Documentary: 9/11 Alchemy - A Big Idea by Wolf Clan Media",
-     "l": "https://mes.fm/911truth-31-alchemy-big-idea",
      "d": "2026-12-14"
     }
    ]
@@ -281,10 +281,15 @@
    "medium": "blog",
    "group": "hub",
    "url": "https://mes.fm/feeds/911spooks.xml",
-   "count": 22,
-   "updated": "2026-12-05T22:31:43-07:00",
-   "newest": "Richard Gage chose 9/11 disinfo over his marriage",
+   "count": 23,
+   "updated": "2026-12-17T14:48:35-07:00",
+   "newest": "Jerm Warfare says he's not a 9/11 spook (he is)",
    "latest": [
+    {
+     "t": "Jerm Warfare says he's not a 9/11 spook (he is)",
+     "l": "https://mes.fm/jerm-warfare-911-spook",
+     "d": "2026-12-17"
+    },
     {
      "t": "Richard Gage chose 9/11 disinfo over his marriage",
      "l": "https://mes.fm/richard-gage-lost-family",
@@ -304,11 +309,6 @@
      "t": "James Corbett dodging questions about Dr. Judy Wood 🤡😤",
      "l": "https://mes.fm/james-corbett-judy-wood-questions",
      "d": "2026-11-19"
-    },
-    {
-     "t": "Rolling Stone Wrote an Article on Ashton Forbes 😅",
-     "l": "https://mes.fm/ashton-forbes-rolling-stone",
-     "d": "2026-11-12"
     }
    ]
   },

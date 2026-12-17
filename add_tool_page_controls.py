@@ -301,6 +301,7 @@ TOOLS = [  # (directory, compact-bar title[, home path of the site the page belo
     ("pronounce", "Pronounce"),
     ("define", "Dictionary"),
     ("bible", "Bible"),
+    ("tetragrammaton", "MES Bible", "/bible"),   # article: a sub-page of the Bible brand
     ("sum-of-integers-calculator", "Sum of Integers Calculator"),   # also built by build_tool_apps.py
     ("reynolds-number-calculator", "Reynolds Number Calculator"),   # also built by build_tool_apps.py
     ("photoelectric-effect-simulator", "Photoelectric Effect"),   # also built by build_tool_apps.py (wide page, dark apparatus stage)

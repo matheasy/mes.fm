@@ -5,13 +5,22 @@
   <link>https://mes.fm/feeds</link>
   <description>Every new post on mes.fm: 9/11, Hutchison Effect, conspiracy, science and crypto.</description>
   <language>en</language>
-  <lastBuildDate>Mon, 14 Dec 2026 07:19:20 GMT</lastBuildDate>
+  <lastBuildDate>Thu, 17 Dec 2026 21:48:35 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/posts.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>MES Posts</title><link>https://mes.fm/feeds</link></image>
   <podcast:guid>3b3fc869-e01c-5372-a1c0-dd48025d2f57</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Jerm Warfare says he&#x27;s not a 9/11 spook (he is)</title>
+    <link>https://mes.fm/jerm-warfare-911-spook</link>
+    <guid isPermaLink="true">https://mes.fm/jerm-warfare-911-spook</guid>
+    <pubDate>Thu, 17 Dec 2026 21:48:35 GMT</pubDate>
+    <category>9/11 Spooks</category>
+    <description>Jerm Warfare comments on Andrew Johnson&#x27;s Substack to argue he&#x27;s not a spook and that Dr. Judy Wood calls him names. Mirrored from Hive.</description>
+    <media:thumbnail url="https://mes.fm/jerm-warfare-911-spook/img/og.jpg"/>
+  </item>
   <item>
     <title>Part 36: Dr. Judy 2007 Lecture - 9/11: The New Hiroshima</title>
     <link>https://mes.fm/911truth-36-judy-wood-2007-new-hiroshima</link>
@@ -452,15 +461,6 @@
     <category>Hutchison Effect</category>
     <description>In this video I have uploaded a very rare April 6, 1993 TV Asahi UFO Special in Japan covering the Hutchison Effect.</description>
     <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23xATtygCai5N7PHru9VAwE1QuA4TwpZEymHPaXWyRAJHoJn19h8jdfj2KxWhpBfNZnHm.jpeg"/>
-  </item>
-  <item>
-    <title>Hutchison Effect featured on Japanese TV News (1994)</title>
-    <link>https://mes.fm/hutchison-japanese-tv-1994</link>
-    <guid isPermaLink="true">https://mes.fm/hutchison-japanese-tv-1994</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>Hutchison Effect</category>
-    <description>In this video I have uploaded rare 1994 Japanese news coverage of the Hutchison Effect, including footage of a seminar that John Hutchison gave in Hiroshima…</description>
-    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23wCJNGynEWvNECQihzX8JX5bUtmJZWter8Mo9LMbf2RusyadPcVPtFnHNAQJxN5KVRFQ.jpeg"/>
   </item>
 </channel>
 </rss>
