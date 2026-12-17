@@ -24,9 +24,12 @@ REPO = APP.parent
 SRC = REPO / "mes.fm" / "gradecalculator"
 WA_SRC = REPO / "mes.fm" / "weighted-average-calculator.html"
 WA_JS = REPO / "mes.fm" / "gradecalculator" / "js" / "weighted-average-calculator.js"
+MT_SRC = REPO / "mes.fm" / "midterm-grade-calculator" / "index.html"
+MT_JS = REPO / "mes.fm" / "midterm-grade-calculator" / "js" / "midterm-grade-calculator.js"
+DRAG_JS = REPO / "mes.fm" / "main_js" / "meter-drag.js"
 WWW = APP / "www"
 EXT = "https://mes.fm"
-VERSION = "1.1"
+VERSION = "1.2"
 
 
 def balanced(fragment: str) -> str:
@@ -63,7 +66,17 @@ def extract_wa(html: str):
     return "\n".join(styles[:2]), balanced(html[start:end].rstrip())
 
 
+def extract_mt(html: str):
+    html = re.sub(r"\s*<!-- ANDROID-TESTERS-BANNER -->.*?<!-- /ANDROID-TESTERS-BANNER -->", "", html, flags=re.S)
+    head = html.split("<body", 1)[0]
+    styles = re.findall(r"<style>(.*?)</style>", head, flags=re.S)
+    start = html.index('<div class="tu" id="mt"')
+    end = html.index("<!-- PC (Responsive/Rectangle)", start)
+    return "\n".join(styles[:2]), balanced(html[start:end].rstrip())
+
+
 def rewrite_links(tool: str) -> str:
+    tool = re.sub(r'\s*<script src="/main_js/calc-dash\.js"[^>]*></script>', "", tool)   # web-only dashboard view
     # site-relative links -> the real site, opened in the system browser
     tool = re.sub(r'href="/([^"]*)"', r'href="%s/\1" target="_blank" rel="noopener"' % EXT, tool)
     tool = re.sub(r"href='/([^']*)'", r'href="%s/\1" target="_blank" rel="noopener"' % EXT, tool)
@@ -146,8 +159,12 @@ body.dark-mode #app-foot a{color:#aab0ee;}
    :where() keeps this at type-selector specificity so any class that sets its own colour (category colours, chips) still wins */
 :where(body.dark-mode #gc) :is(div,span,b,strong,p,li,small,label,td,th){color:#e6e6e6;}
 :where(body.dark-mode #wa) :is(div,span,b,strong,p,li,small,label,td,th){color:#e6e6e6;}
+:where(body.dark-mode #mt) :is(div,span,b,strong,p,li,small,label,td,th){color:#e6e6e6;}
+/* the midterm page's 'Open in the Final Grade Calculator' link goes to the website; in the app the Final grade tab is one tap away */
+#mt-final{display:none !important;}
 /* Final grade | Weighted average switch */
 #tabs{display:flex;gap:.4em;margin:0 0 1em 0;}
+#tabs button{font-size:.9em !important;padding:.65em .3em !important;}
 #tabs button{all:unset;cursor:pointer;flex:1;text-align:center;box-sizing:border-box;padding:.65em .5em;border:1.5px solid #575fab;border-radius:999px;color:#3f4690;font-weight:700;font-size:.95em;touch-action:manipulation;}
 #tabs button[aria-selected=true]{background:#575fab;color:#fff;}
 body.dark-mode #tabs button{border-color:#aab0ee;color:#aab0ee;}
@@ -184,10 +201,11 @@ CONTROLS_JS = """
   scrim.addEventListener("click",function(){ toggleMenu(false); });
   menu.addEventListener("click",function(ev){ if(ev.target.tagName==="A") toggleMenu(false); });
   var KP="mes-grade-app:tab";
-  function showTab(t){ ["gc","wa"].forEach(function(k){ document.getElementById("pane-"+k).hidden=(k!==t); document.getElementById("tab-"+k).setAttribute("aria-selected",k===t?"true":"false"); }); try{localStorage.setItem(KP,t);}catch(e){} }
+  function showTab(t){ ["gc","mt","wa"].forEach(function(k){ document.getElementById("pane-"+k).hidden=(k!==t); document.getElementById("tab-"+k).setAttribute("aria-selected",k===t?"true":"false"); }); try{localStorage.setItem(KP,t);}catch(e){} }
   document.getElementById("tab-gc").addEventListener("click",function(){ showTab("gc"); });
   document.getElementById("tab-wa").addEventListener("click",function(){ showTab("wa"); });
-  try{ if(localStorage.getItem(KP)==="wa") showTab("wa"); }catch(e){}
+  document.getElementById("tab-mt").addEventListener("click",function(){ showTab("mt"); });
+  try{ var kp=localStorage.getItem(KP); if(kp==="wa"||kp==="mt") showTab(kp); }catch(e){}
   var cbar=document.getElementById("cbar"), bar=document.getElementById("app-bar");
   try{ if(localStorage.getItem(KH)==="1") b.classList.add("cbar-hidden"); }catch(e){}
   document.getElementById("cbar-hide").addEventListener("click",function(){ b.classList.add("cbar-hidden"); try{localStorage.setItem(KH,"1");}catch(e){} });
@@ -198,7 +216,7 @@ CONTROLS_JS = """
 """
 
 
-def page(css: str, tool: str, wa_tool: str) -> str:
+def page(css: str, tool: str, wa_tool: str, mt_tool: str) -> str:
     return """<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -213,7 +231,7 @@ def page(css: str, tool: str, wa_tool: str) -> str:
 <div id="status-cover"></div>
 <header id="app-bar" role="banner">
   <img src="img/logo.png" alt="" width="64" height="64">
-  <div class="t"><div class="name">Grade Calculator</div><div class="tag">What do I need on the final? Plus a weighted average calculator. Free, private, works offline.</div></div>
+  <div class="t"><div class="name">Grade Calculator</div><div class="tag">What do I need on the final or the midterm? Plus a weighted average calculator. Free, private, works offline.</div></div>
   <button id="menu-btn" class="hb js-menu" type="button" aria-label="Menu">%(burger)s</button>
 </header>
 <div id="cbar" role="toolbar" aria-label="Quick controls">
@@ -233,6 +251,7 @@ def page(css: str, tool: str, wa_tool: str) -> str:
   <div class="sec">Learn more</div>
   <a href="%(ext)s/gradecalculator/tutorial" target="_blank" rel="noopener">How to calculate your grade</a>
   <a href="%(ext)s/gradecalculator/study-tips" target="_blank" rel="noopener">Study tips</a>
+  <a href="%(ext)s/midterm-grade-calculator" target="_blank" rel="noopener">How midterms affect your grade</a>
   <a href="%(ext)s/gradecalculator/weighted-average-tutorial" target="_blank" rel="noopener">How a weighted average works</a>
   <a href="%(ext)s/gpacalculator" target="_blank" rel="noopener">GPA calculator</a>
   <div class="sec">About</div>
@@ -241,9 +260,12 @@ def page(css: str, tool: str, wa_tool: str) -> str:
   <a href="%(ext)s/contact" target="_blank" rel="noopener">Contact us</a>
 </nav>
 <main id="app-main">
-<div id="tabs" role="tablist"><button type="button" role="tab" id="tab-gc" aria-selected="true" aria-controls="pane-gc">Final grade</button><button type="button" role="tab" id="tab-wa" aria-selected="false" aria-controls="pane-wa">Weighted average</button></div>
+<div id="tabs" role="tablist"><button type="button" role="tab" id="tab-gc" aria-selected="true" aria-controls="pane-gc">Final grade</button><button type="button" role="tab" id="tab-mt" aria-selected="false" aria-controls="pane-mt">Midterm</button><button type="button" role="tab" id="tab-wa" aria-selected="false" aria-controls="pane-wa">Weighted average</button></div>
 <div id="pane-gc" class="pane" role="tabpanel">
 %(tool)s
+</div>
+<div id="pane-mt" class="pane" role="tabpanel" hidden>
+%(mt_tool)s
 </div>
 <div id="pane-wa" class="pane" role="tabpanel" hidden>
 %(wa_tool)s
@@ -252,17 +274,20 @@ def page(css: str, tool: str, wa_tool: str) -> str:
 <div id="app-foot">
   <p><strong>Estimates only.</strong> Results are calculated from the grades, weights and targets you type in. Your school&rsquo;s syllabus decides how grades are weighted, rounded and dropped, so check it (or ask your teacher) before relying on a number. Letter labels use a common US scale and are only a guide.</p>
   <p><strong>How it is calculated.</strong> Grade needed on the final = (target &minus; current grade &times; (100 &minus; final weight) &divide; 100) &divide; final weight &times; 100. With individual assignments, each score (points earned &divide; points possible) is multiplied by its weight, the graded weights are added up, and the remaining weight is what is left to earn.</p>
+  <p><strong>Midterm.</strong> Score needed on the midterm = (target &minus; grade now &times; (100 &minus; midterm weight) &divide; 100) &divide; midterm weight &times; 100. A high school semester grade is quarter 1, quarter 2 and the midterm exam, each times its share (for example 40/40/20).</p>
   <p><strong>Weighted average.</strong> Weighted average = &Sigma;(grade &times; weight) &divide; &Sigma;weight. Only the weights relative to each other matter, so credits, hours, points or percentages all work.</p>
   <p><strong>Your data stays on this device.</strong> Courses, grades and targets are stored only on this device, inside the app. There are no accounts, no ads and no tracking, and nothing you enter is sent anywhere.</p>
   <p class="links"><a href="%(ext)s/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a><a href="%(ext)s/contact" target="_blank" rel="noopener">Contact</a><a href="%(ext)s/gradecalculator" target="_blank" rel="noopener">Website</a></p>
   <p>Version %(version)s &middot; Math Easy Solutions &middot; mes.fm</p>
 </div>
+<script src="js/meter-drag.js"></script>
 <script src="js/gradecalculator.js"></script>
+<script src="js/midterm-grade-calculator.js"></script>
 <script src="js/weighted-average-calculator.js"></script>
 <script>%(controls)s</script>
 </body>
 </html>
-""" % dict(css=css, app_css=APP_CSS, tool=tool, wa_tool=wa_tool, ext=EXT, version=VERSION, controls=CONTROLS_JS, burger=BURGER, theme_btn=THEME_BTN)
+""" % dict(css=css, app_css=APP_CSS, tool=tool, wa_tool=wa_tool, mt_tool=mt_tool, ext=EXT, version=VERSION, controls=CONTROLS_JS, burger=BURGER, theme_btn=THEME_BTN)
 
 
 def main() -> None:
@@ -275,7 +300,9 @@ def main() -> None:
 
     css, tool = extract((SRC / "index.html").read_text(encoding="utf-8"))
     wa_css, wa_tool = extract_wa(WA_SRC.read_text(encoding="utf-8"))
-    css = css + "\n" + wa_css
+    mt_css, mt_tool = extract_mt(MT_SRC.read_text(encoding="utf-8"))
+    css = css + "\n" + wa_css + "\n" + mt_css
+    mt_tool = rewrite_links(mt_tool)
     wa_tool = rewrite_links(wa_tool)
     wa_tool, n_wp = re.subn(r'<button[^>]*\bwa-print\b[^>]*>Print</button>', '<button type="button" class="tu-btn tu-btn--ghost" id="wa-import">Open a copied link&hellip;</button>', wa_tool)
     assert n_wp == 1, "weighted average Print button not found"
@@ -291,7 +318,7 @@ def main() -> None:
     tool = tool.replace("saved in this browser automatically", "saved on this device automatically").replace("so use a backup or a link if they matter", "so copy a link if they matter").replace("Clearing your browser&rsquo;s site data", "Deleting the app or clearing its data").replace("Everything stays in your browser (localStorage)", "Everything stays on this device")
     tool, n_fi = re.subn(r'\s*<input type="file" id="gc-file"[^>]*>', "", tool)
     assert n_fi == 1, "file input not found"
-    (WWW / "index.html").write_text(page(css, tool, wa_tool), encoding="utf-8")
+    (WWW / "index.html").write_text(page(css, tool, wa_tool, mt_tool), encoding="utf-8")
 
     js = (SRC / "js" / "gradecalculator.js").read_text(encoding="utf-8")
     # share links must point at the website (the app's own origin is capacitor://localhost)
@@ -332,6 +359,15 @@ def main() -> None:
     wjs = wjs.replace("It is saved in this browser now.", "It is saved on this device now.").replace("Your browser is blocking storage, so this list will be lost when you close the tab.", "Storage is unavailable, so this list will be lost when you close the app.")
     assert "wa-print" not in wjs
     (WWW / "js" / "weighted-average-calculator.js").write_text(wjs, encoding="utf-8")
+
+    mjs = MT_JS.read_text(encoding="utf-8")
+    # copied links must open the website page, not capacitor://localhost/
+    nm = mjs.count("location.origin + location.pathname")
+    assert nm == 2, "midterm script link code changed (%d)" % nm
+    mjs = mjs.replace("location.origin + location.pathname", '"%s/midterm-grade-calculator"' % EXT)
+    mjs = mjs.replace("saved in this browser", "saved on this device")
+    (WWW / "js" / "midterm-grade-calculator.js").write_text(mjs, encoding="utf-8")
+    shutil.copy(DRAG_JS, WWW / "js" / "meter-drag.js")   # drag the goal / now / what-if lines on the meters (both tabs)
 
     # logo-512.png has white rounded-corner padding; the app icon master is the same art cropped full-bleed
     from PIL import Image

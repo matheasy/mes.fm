@@ -225,6 +225,8 @@
 		last.rows.forEach(function (r) { lines.push((st.rows[r.i].n || "") + "\t" + r.v + "\t" + r.w); });
 		lines.push("Weighted average\t" + WA.fix(last.avg, st.dec) + "\t" + WA.fix(last.sumW, 4, true)); copy(lines.join("\n"), "Copied: paste it into a spreadsheet");
 	};
+	// "Share your result" in the Comments box (main_js/mes-comments.js) asks the page for its share link
+	window.MESShareLink = function () { return last && last.avg != null ? { url: "https://mes.fm" + "/weighted-average-calculator?s=" + WA.encode(st.rows, st.title), text: "My weighted average:" } : null; };
 	$("wa-link").onclick = function () {
 		var url = "https://mes.fm" + "/weighted-average-calculator?s=" + WA.encode(st.rows, st.title);
 		copy(url, "Link copied: paste it on any device"); notice(url.length > 6000 ? "That link is " + url.length.toLocaleString() + " characters long; a few chat apps cut long links." : "");
