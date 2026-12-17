@@ -345,7 +345,7 @@
     tb.innerHTML = '<table class="dh-gtbl tb-rich"><thead><tr><th>Hour</th><th>Conditions</th><th>Temp</th><th>Feels</th><th>Rain</th><th>Cloud</th><th>Wind</th></tr></thead><tbody>' + rows + '</tbody></table>';
   }
 
-  // 7-day forecast: one row a day (day, icon, rain chance, low, a bar from low to high on the week's scale, high) + its table form
+  // 7-day forecast: one column a day, side by side (day, icon, rain chance, high, an up-down bar from low to high on the week's scale, low) + its table form
   function dayName(iso, i) {
     if (i === 0) return 'Today';
     var d = new Date(iso + 'T12:00:00Z');
@@ -370,16 +370,16 @@
       var bar = '';
       if (l != null && h != null) {
         var a = (l - lo) / (hi - lo) * 100, b = (h - lo) / (hi - lo) * 100;
-        bar = '<i style="left:' + a.toFixed(1) + '%;width:' + Math.max(2, b - a).toFixed(1) + '%;background:linear-gradient(90deg,' + tempColF(l) + ',' + tempColF(h) + ')"></i>';
-        if (i === 0 && cur != null) bar += '<u style="left:' + (clamp01((cur - lo) / (hi - lo)) * 100).toFixed(1) + '%" title="Now ' + tSU(cur) + '"></u>';
+        bar = '<i style="bottom:' + a.toFixed(1) + '%;height:' + Math.max(3, b - a).toFixed(1) + '%;background:linear-gradient(0deg,' + tempColF(l) + ',' + tempColF(h) + ')"></i>';
+        if (i === 0 && cur != null) bar += '<u style="bottom:' + (clamp01((cur - lo) / (hi - lo)) * 100).toFixed(1) + '%" title="Now ' + tSU(cur) + '"></u>';
       }
       rows += '<div class="dh-wrow' + (i === 0 ? ' dh-wtoday' : '') + '" title="' + esc(wText(code)) + '">' +
         '<span class="dh-wday"><b>' + dayName(d.time[i], i) + '</b><small>' + dayDate(d.time[i]) + '</small></span>' +
         '<span class="dh-wic" aria-hidden="true">' + wIcon(code, true) + '</span>' +
-        '<span class="dh-wpop">' + (p != null && p >= 10 ? '💧' + Math.round(p) + '%' : '') + '</span>' +
-        '<span class="dh-wlo">' + tS(l) + '</span>' +
-        '<span class="dh-wbar" aria-hidden="true">' + bar + '</span>' +
+        '<span class="dh-wpop">' + (p != null && p >= 10 ? '💧' + Math.round(p) + '%' : '&nbsp;') + '</span>' +
         '<span class="dh-whi">' + tS(h) + '</span>' +
+        '<span class="dh-wbar" aria-hidden="true">' + bar + '</span>' +
+        '<span class="dh-wlo">' + tS(l) + '</span>' +
         '<span class="dh-vis">' + esc(wText(code)) + ', high ' + tSU(h) + ', low ' + tSU(l) + (p != null ? ', ' + Math.round(p) + '% chance of rain' : '') + '</span>' +
         '</div>';
       var uv = d.uv ? d.uv[i] : null, pr = d.precip ? d.precip[i] : null, wv = d.wind ? d.wind[i] : null;
