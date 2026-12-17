@@ -36,18 +36,18 @@
   "credit": "John Hyams, CC BY-SA 4.0, via Wikimedia Commons",
   "credit_url": "https://commons.wikimedia.org/wiki/File:Bart_Sibrel_in_February_2014.jpg"
  },
- "Bret Weinstein": {
-  "group": "media",
-  "img": "bret-weinstein.jpg",
-  "credit": "Gage Skidmore, CC BY-SA 3.0, via Wikimedia Commons",
-  "credit_url": "https://commons.wikimedia.org/wiki/File:Bret_Weinstein_by_Gage_Skidmore.jpg"
- },
  "Bob Greenyer": {
   "group": "science",
   "aka": "greenyer|\\bbg\\b",
   "img": "bob-greenyer.jpg",
   "credit": "YouTube channel picture (@magnetsandmushrooms)",
   "credit_url": "https://www.youtube.com/@magnetsandmushrooms"
+ },
+ "Bret Weinstein": {
+  "group": "media",
+  "img": "bret-weinstein.jpg",
+  "credit": "Gage Skidmore, CC BY-SA 3.0, via Wikimedia Commons",
+  "credit_url": "https://commons.wikimedia.org/wiki/File:Bret_Weinstein_by_Gage_Skidmore.jpg"
  },
  "Casey Pfeifer": {
   "group": "ae911"
@@ -84,12 +84,6 @@
   "img": "dane-wigington.jpg",
   "credit": "YouTube channel picture (@DaneWigington)",
   "credit_url": "https://www.youtube.com/@DaneWigington"
- },
- "Flat Earth Dave": {
-  "group": "flat",
-  "img": "flat-earth-dave.jpg",
-  "credit": "YouTube channel picture (@flatearthdave)",
-  "credit_url": "https://www.youtube.com/@flatearthdave"
  },
  "Dave McKeegan": {
   "group": "debunk",
@@ -146,8 +140,21 @@
   "credit": "YouTube channel picture (@FlatEarthEric)",
   "credit_url": "https://www.youtube.com/@FlatEarthEric"
  },
+ "Flat Earth Dave": {
+  "group": "flat",
+  "img": "flat-earth-dave.jpg",
+  "credit": "YouTube channel picture (@flatearthdave)",
+  "credit_url": "https://www.youtube.com/@flatearthdave"
+ },
  "Francis O'Neill": {
   "group": "truth"
+ },
+ "Fully Charged Zone": {
+  "group": "science",
+  "aka": "fully charged|dallas gier",
+  "img": "fully-charged-zone.jpg",
+  "credit": "YouTube channel picture (@FullyChargedZone)",
+  "credit_url": "https://www.youtube.com/@FullyChargedZone"
  },
  "Gail Gage": {
   "group": "ae911"
@@ -185,6 +192,13 @@
  },
  "Jeremy Rys": {
   "group": "science"
+ },
+ "Jerm Warfare": {
+  "group": "truth",
+  "aka": "jerm",
+  "img": "jerm-warfare.jpg",
+  "credit": "X profile picture (@RealJermWarfare)",
+  "credit_url": "https://x.com/RealJermWarfare"
  },
  "Jim Fetzer": {
   "group": "truth",
@@ -314,6 +328,12 @@
  "Ryan Dawson": {
   "group": "truth"
  },
+ "SGT Report": {
+  "group": "media",
+  "img": "sgt-report.jpg",
+  "credit": "YouTube channel picture (@SGTreport-p7l)",
+  "credit_url": "https://www.youtube.com/@SGTreport-p7l"
+ },
  "Sabin Mathew": {
   "group": "debunk",
   "img": "sabin-mathew.jpg",
@@ -328,12 +348,6 @@
  },
  "Samuel William": {
   "group": "truth"
- },
- "SGT Report": {
-  "group": "media",
-  "img": "sgt-report.jpg",
-  "credit": "YouTube channel picture (@SGTreport-p7l)",
-  "credit_url": "https://www.youtube.com/@SGTreport-p7l"
  },
  "Simon Holl": {
   "group": "truth"
@@ -370,12 +384,6 @@
   "credit": "Gage Skidmore from Surprise, AZ, United States of America, CC BY-SA 4.0, via Wikimedia Commons",
   "credit_url": "https://commons.wikimedia.org/wiki/File:Tucker_Carlson_(54670577849)_(cropped_2).jpg"
  },
- "valued-customer": {
-  "group": "online",
-  "img": "valued-customer.jpg",
-  "credit": "Hive profile picture",
-  "credit_url": "https://peakd.com/@valued-customer"
- },
  "Wayne Coste": {
   "group": "ae911",
   "img": "wayne-coste.jpg",
@@ -395,11 +403,10 @@
   "credit": "YouTube channel picture (@UnlimitedHangoutPodcast)",
   "credit_url": "https://www.youtube.com/@UnlimitedHangoutPodcast"
  },
- "Fully Charged Zone": {
-  "group": "science",
-  "aka": "fully charged|dallas gier",
-  "img": "fully-charged-zone.jpg",
-  "credit": "YouTube channel picture (@FullyChargedZone)",
-  "credit_url": "https://www.youtube.com/@FullyChargedZone"
+ "valued-customer": {
+  "group": "online",
+  "img": "valued-customer.jpg",
+  "credit": "Hive profile picture",
+  "credit_url": "https://peakd.com/@valued-customer"
  }
 }

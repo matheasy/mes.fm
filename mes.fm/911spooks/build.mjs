@@ -80,6 +80,11 @@ const HUB_FILTERS = {
         "corbett",
         "James Corbett",
         "corbett"
+      ],
+      [
+        "jerm",
+        "Jerm Warfare",
+        "jerm"
       ]
     ]
   },
@@ -140,6 +145,11 @@ const HUB_FILTERS = {
         "corbett",
         "James Corbett",
         "corbett"
+      ],
+      [
+        "jerm",
+        "Jerm Warfare",
+        "jerm"
       ]
     ]
   }
@@ -174,7 +184,7 @@ const PAGES = [
     slug: "911spooks-posts",
     sectionId: "911spooks-posts",
     tileLabel: "Posts",
-    iconVersion: 12, // icon = crop of the newest post's thumbnail (img/911spooks-posts-icon.jpg); bump when refreshed
+    iconVersion: 13, // icon = crop of the newest post's thumbnail (img/911spooks-posts-icon.jpg); bump when refreshed
     title: "9/11 Spooks: Posts",
     description:
       "9/11 disinfo spooks and spammers exposed by MES: 9/11 Revisionist, Ryan Banister, David Hughes, Bob Greenyer, the OffGuardian account, Andrew Mason and more, newest first.",

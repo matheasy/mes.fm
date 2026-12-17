@@ -5,13 +5,22 @@
   <link>https://mes.fm/tools</link>
   <description>New free calculators and tools on mes.fm.</description>
   <language>en</language>
-  <lastBuildDate>Thu, 17 Dec 2026 05:41:24 GMT</lastBuildDate>
+  <lastBuildDate>Thu, 17 Dec 2026 05:48:24 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/tools.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>New MES Calculators &amp; Tools</title><link>https://mes.fm/tools</link></image>
   <podcast:guid>d20538e6-7ed6-5439-8d17-06a28a7778f2</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Pet &amp; Owner Lookalike</title>
+    <link>https://mes.fm/pet-lookalike</link>
+    <guid isPermaLink="true">https://mes.fm/pet-lookalike</guid>
+    <pubDate>Thu, 17 Dec 2026 05:48:24 GMT</pubDate>
+    <category>Tools</category>
+    <description>Do pets look like their owners? Match owners to their pets like the studies did, try eyes only, and score you and your pet.</description>
+    <media:thumbnail url="https://mes.fm/img/pet-lookalike-logo.png"/>
+  </item>
   <item>
     <title>Spook Calculator</title>
     <link>https://mes.fm/spook-calculator</link>
@@ -452,15 +461,6 @@
     <category>Tools</category>
     <description>Open .txt, .md, .rtf, .csv, .json, .html and code files: a formatted reading view or a code view with line numbers, read aloud, edit and save. Nothing is uploaded.</description>
     <media:thumbnail url="https://mes.fm/img/text-logo.png"/>
-  </item>
-  <item>
-    <title>Narration</title>
-    <link>https://mes.fm/narration</link>
-    <guid isPermaLink="true">https://mes.fm/narration</guid>
-    <pubDate>Thu, 12 Nov 2026 22:26:31 GMT</pubDate>
-    <category>Tools</category>
-    <description>Type a script, get a voice-over: 28 natural voices or your own voice from a 15-second sample. MP3, M4A or WAV, or straight into the Video Editor.</description>
-    <media:thumbnail url="https://mes.fm/img/narration-logo.png"/>
   </item>
 </channel>
 </rss>

@@ -9,6 +9,7 @@ export const SECTIONS = [
     id: "911spooks-posts",
     title: "Posts",
     items: [
+      { href: "https://mes.fm/jerm-warfare-911-spook", title: "Jerm Warfare says he's not a 9/11 spook (he is)", who: "jerm revisionist" },
       { href: "https://mes.fm/richard-gage-lost-family", title: "Richard Gage chose 9/11 disinfo over his marriage", who: "gage" },
       { href: "https://mes.fm/david-hughes-ai-ambulance", title: "David Hughes fake 9/11 response with fake AI images", who: "hughes offguardian revisionist bob" },
       { href: "https://mes.fm/stew-peters-domestic-abuse", title: "Stew Peters Troubled Past, including Domestic Abuse" },

@@ -1,8 +1,8 @@
 {
  "title": "9/11 Spooks Database",
- "updated": "2026-12-05",
+ "updated": "2026-12-17",
  "source": "https://docs.google.com/spreadsheets/d/1-pBVHR4KCT2nVngaWkUhjpHOw0KoJIqehDT3ah5yCSk/edit?gid=686862064",
- "count": 81,
+ "count": 82,
  "groups": {
   "ae911": "AE911Truth & thermite",
   "truth": "9/11 Truth circles",
@@ -63,13 +63,14 @@
    "group": "media",
    "note": "Info Wars",
    "links": [
+    "https://mes.fm/911truth-21-liars-for-truth",
     "https://peakd.com/hive-113182/@mes/yaiugjff"
    ],
    "img": "/911spooks-database/img/alex-jones.jpg",
    "posts": [
     {
      "title": "Part 7: How Controlled Opposition Works: Alex Jones, Cali DEW Fires, Flat Earth + MORE",
-     "href": "https://peakd.com/terrorism/@mes/911truth-part-7-how-controlled-opposition-works-alex-jones-cali-dew-fires-flat-earth-more"
+     "href": "https://mes.fm/911truth-7-controlled-opposition-alex-jones"
     },
     {
      "title": "Alex Jones Teams Up with UFO Expert Steven Greer",
@@ -151,35 +152,35 @@
     },
     {
      "title": "Bob Greenyer \"analyzing\" MH370 cartoons vs MES analyzing MH370 cartoons",
-     "href": "https://www.youtube.com/watch?v=FKKwdsbacQ8"
+     "href": "https://mes.fm/bg-mh370-cartoons-vs-mes"
     },
     {
      "title": "Bob Greenyer says steel firetruck is made of aluminum",
-     "href": "https://www.youtube.com/watch?v=DjkS-1Yo12Q"
+     "href": "https://mes.fm/bg-steel-firetruck-aluminum"
     },
     {
      "title": "Bob Greenyer makes a complete clown of himself as he tries to \"explain\" Dr. Judy Wood's book cover 🤡",
-     "href": "https://www.youtube.com/watch?v=m5PK60A2ztA"
+     "href": "https://mes.fm/bg-judy-wood-book-cover"
     },
     {
      "title": "Bob Greenyer says if Germany won WW2, we would have time distortion ⏳ anti-gravity 🛸  free energy 🔋",
-     "href": "https://www.youtube.com/watch?v=2r32XRWxcoQ"
+     "href": "https://mes.fm/bg-germany-ww2-anti-gravity"
     },
     {
      "title": "Bob Greenyer says the yoga pose creates micro-ball lightning 💥🧘💥",
-     "href": "https://www.youtube.com/watch?v=l4nigZVgchQ"
+     "href": "https://mes.fm/bg-yoga-ball-lightning"
     },
     {
      "title": "Bob Greenyer makin' stuff up about atomic clocks and the Global Consciousness Project on 9/11...",
-     "href": "https://www.youtube.com/watch?v=TEKiweBqQRo"
+     "href": "https://mes.fm/bg-atomic-clocks-gcp-911"
     },
     {
      "title": "Bob Greenyer discussin' his high level Freemason father and grandfather",
-     "href": "https://www.youtube.com/watch?v=uIRTb4p3vuo"
+     "href": "https://mes.fm/bg-freemason-father"
     },
     {
      "title": "Bob Greenyer discussin' the MH370 teleportation cartoons...",
-     "href": "https://www.youtube.com/watch?v=958uIfIgjQY"
+     "href": "https://mes.fm/bg-mh370-teleportation-cartoons"
     }
    ]
   },
@@ -451,6 +452,7 @@
    "group": "media",
    "note": "The Corbett Report",
    "links": [
+    "https://mes.fm/911truth-21-liars-for-truth",
     "https://peakd.com/hive-113182/@mes/yaiugjff"
    ],
    "img": "/911spooks-database/img/james-corbett.jpg",
@@ -486,6 +488,7 @@
    "group": "science",
    "note": "Alien Scientist",
    "links": [
+    "https://mes.fm/911truth-21-liars-for-truth",
     "https://peakd.com/hive-113182/@mes/yaiugjff"
    ],
    "img": null,
@@ -657,6 +660,7 @@
    "group": "debunk",
    "note": "Mainstream debunker",
    "links": [
+    "https://mes.fm/911truth-21-liars-for-truth",
     "https://peakd.com/hive-113182/@mes/yaiugjff"
    ],
    "img": "/911spooks-database/img/michael-shermer.jpg",
@@ -677,6 +681,7 @@
    "group": "debunk",
    "note": "Mainstream debunker",
    "links": [
+    "https://mes.fm/911truth-21-liars-for-truth",
     "https://peakd.com/hive-113182/@mes/yaiugjff"
    ],
    "img": "/911spooks-database/img/myles-power.jpg",
@@ -702,6 +707,10 @@
    ],
    "img": null,
    "posts": [
+    {
+     "title": "Jerm Warfare says he's not a 9/11 spook (he is)",
+     "href": "https://mes.fm/jerm-warfare-911-spook"
+    },
     {
      "title": "David Hughes fake 9/11 response with fake AI images",
      "href": "https://mes.fm/david-hughes-ai-ambulance"
@@ -906,6 +915,7 @@
    "group": "media",
    "note": "",
    "links": [
+    "https://mes.fm/911truth-6-controlled-opposition-mini-nukes",
     "https://peakd.com/conspiracy/@mes/911truth-part-6-controlled-opposition-mini-nukes-building-7-ae911truth-hoax"
    ],
    "img": "/911spooks-database/img/sgt-report.jpg",
@@ -971,6 +981,7 @@
    "group": "ae911",
    "note": "AE911Truth",
    "links": [
+    "https://mes.fm/911truth-21-liars-for-truth",
     "https://peakd.com/hive-113182/@mes/yaiugjff"
    ],
    "img": null,
@@ -1030,6 +1041,21 @@
    ],
    "img": "/911spooks-database/img/webster-tarpley.jpg",
    "posts": []
+  },
+  {
+   "name": "Jerm Warfare",
+   "group": "truth",
+   "note": "Argues on Andrew Johnson's Substack that he is not a spook",
+   "links": [
+    "https://mes.fm/jerm-warfare-911-spook"
+   ],
+   "img": "/911spooks-database/img/jerm-warfare.jpg",
+   "posts": [
+    {
+     "title": "Jerm Warfare says he's not a 9/11 spook (he is)",
+     "href": "https://mes.fm/jerm-warfare-911-spook"
+    }
+   ]
   },
   {
    "name": "Witney Webb",

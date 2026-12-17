@@ -4,13 +4,13 @@
 
 </center>
 
-The MES list of 9/11 disinfo agents, spooks and controlled opposition: **80+ and counting** (81 as of December 5, 2026), with notes and links. Search their names in the [MES Links Telegram](https://t.me/meslinks) for many more posts.
+The MES list of 9/11 disinfo agents, spooks and controlled opposition: **80+ and counting** (82 as of December 17, 2026), with notes and links. Search their names in the [MES Links Telegram](https://t.me/meslinks) for many more posts.
 
 **Searchable version with filters, pictures and the MES posts about each person:** https://mes.fm/911spooks-database
 
 Kept in: [Google Sheet](https://docs.google.com/spreadsheets/d/1-pBVHR4KCT2nVngaWkUhjpHOw0KoJIqehDT3ah5yCSk/edit?gid=686862064) · [Excel (OneDrive)](https://1drv.ms/x/s!As32ynv0LoaIi6UOFw7QTWr1sVrCtA) · [mes.fm](https://mes.fm/911spooks-database) · [Hive](https://peakd.com/hive-113182/@mestruth/911-spooks-database-ayc) · Download: [CSV](https://mes.fm/911spooks-database/spooks.csv) · [JSON](https://mes.fm/911spooks-database/spooks.json)
 
-First shown on [MES Livestream 112: 9/11 Spooks Database](https://mes.fm/livestream-112-911-spooks). Last updated: December 5, 2026.
+First shown on [MES Livestream 112: 9/11 Spooks Database](https://mes.fm/livestream-112-911-spooks). Last updated: December 17, 2026.
 
 
 ## AE911Truth & thermite (14)
@@ -28,12 +28,12 @@ First shown on [MES Livestream 112: 9/11 Spooks Database](https://mes.fm/livestr
 | **Richard Gage** | AE911Truth | [Telegram](https://t.me/meslinks/31553) · [MES posts (3)](https://mes.fm/911spooks-database#richard-gage) |
 | **Richard Wallace** | AE911Truth | [Telegram](https://t.me/meslinks/32410) |
 | **Steven Dusterwald** | AE911Truth | [Telegram](https://t.me/meslinks/32410) |
-| **Steven Jones** | AE911Truth | [Hive](https://peakd.com/hive-113182/@mes/yaiugjff) |
+| **Steven Jones** | AE911Truth | [MES.fm](https://mes.fm/911truth-21-liars-for-truth) · [Hive](https://peakd.com/hive-113182/@mes/yaiugjff) |
 | **Ted Walter** |  | [Telegram](https://t.me/meslinks/31868) |
 | **Wayne Coste** | Boston 9/11 Truth | [Telegram](https://t.me/meslinks/27460) |
 
 
-## 9/11 Truth circles (28)
+## 9/11 Truth circles (29)
 
 | Name | Notes | Links |
 |---|---|---|
@@ -48,6 +48,7 @@ First shown on [MES Livestream 112: 9/11 Spooks Database](https://mes.fm/livestr
 | **Francis O'Neill** |  | [Telegram](https://t.me/meslinks/32134) |
 | **Gene Laratonda** | 9/11 War Room | [Telegram](https://t.me/meslinks/31161) |
 | **Greg Jenkins** | Ambush interview | [Telegram](https://t.me/meslinks/24621) |
+| **Jerm Warfare** | Argues on Andrew Johnson's Substack that he is not a spook | [MES.fm](https://mes.fm/jerm-warfare-911-spook) · [MES posts (1)](https://mes.fm/911spooks-database#jerm-warfare) |
 | **Jim Fetzer** |  | [Telegram](https://t.me/meslinks/31553) · [MES posts (1)](https://mes.fm/911spooks-database#jim-fetzer) |
 | **John Olooney** |  | [Telegram](https://t.me/meslinks/32464) |
 | **Kevin Barrett** |  | [Telegram](https://t.me/meslinks/32464) |
@@ -55,7 +56,7 @@ First shown on [MES Livestream 112: 9/11 Spooks Database](https://mes.fm/livestr
 | **Massimo Mazzucco** | The New Pearl Harbor, American Moon | [Telegram](https://t.me/meslinks/29650) |
 | **Matt Campbell** | Brother of Geophrey that died on 9/11. Krusty the Clown. | [Telegram](https://t.me/meslinks/17479) |
 | **Miles Mathis** |  | [Telegram](https://t.me/meslinks/32026) |
-| **Norman Swaneopoel** | 9/11 Revisionist | [MES.fm](https://mes.fm/norman-patricia-ai-email) · [Hive](https://peakd.com/hive-113182/@mestruth/911-jersey-girl-patricia-casazzas-bizarre-ai-email-ddr) · [MES posts (12)](https://mes.fm/911spooks-database#norman-swaneopoel) |
+| **Norman Swaneopoel** | 9/11 Revisionist | [MES.fm](https://mes.fm/norman-patricia-ai-email) · [Hive](https://peakd.com/hive-113182/@mestruth/911-jersey-girl-patricia-casazzas-bizarre-ai-email-ddr) · [MES posts (13)](https://mes.fm/911spooks-database#norman-swaneopoel) |
 | **Peggy Carter?** | Mark Conlin mentioned this I think? | [Wikipedia](https://en.wikipedia.org/wiki/Peggy_Carter) |
 | **Petra Liverani** | Psyop Detective | [Substack](https://substack.com/@petraliverani/p-150440529) |
 | **Rebekah Roth** | Methodical Deception | [Telegram](https://t.me/meslinks/26647) |
@@ -72,7 +73,7 @@ First shown on [MES Livestream 112: 9/11 Spooks Database](https://mes.fm/livestr
 | Name | Notes | Links |
 |---|---|---|
 | **Abby Martin** |  | [MES.fm](https://mes.fm/abby-martin-911-spook) · [MES posts (1)](https://mes.fm/911spooks-database#abby-martin) |
-| **Alex Jones** | Info Wars | [Hive](https://peakd.com/hive-113182/@mes/yaiugjff) · [MES posts (3)](https://mes.fm/911spooks-database#alex-jones) |
+| **Alex Jones** | Info Wars | [MES.fm](https://mes.fm/911truth-21-liars-for-truth) · [Hive](https://peakd.com/hive-113182/@mes/yaiugjff) · [MES posts (3)](https://mes.fm/911spooks-database#alex-jones) |
 | **Bret Weinstein** |  | [Telegram](https://t.me/meslinks/32596) |
 | **Catherine Austin Fitts** |  | [Telegram](https://t.me/meslinks/29630) |
 | **Charlie Sheen** | Tiger Blood | [Telegram](https://t.me/meslinks/31890) |
@@ -81,7 +82,7 @@ First shown on [MES Livestream 112: 9/11 Spooks Database](https://mes.fm/livestr
 | **Dollar Vigilante** |  | [Telegram](https://t.me/meslinks/32060) |
 | **Eddie Bravo** |  | [Telegram](https://t.me/meslinks/10630) |
 | **Ian Carroll** |  | [Telegram](https://t.me/meslinks/32060) |
-| **James Corbett** | The Corbett Report | [Hive](https://peakd.com/hive-113182/@mes/yaiugjff) · [MES posts (1)](https://mes.fm/911spooks-database#james-corbett) |
+| **James Corbett** | The Corbett Report | [MES.fm](https://mes.fm/911truth-21-liars-for-truth) · [Hive](https://peakd.com/hive-113182/@mes/yaiugjff) · [MES posts (1)](https://mes.fm/911spooks-database#james-corbett) |
 | **James Feulner** | Blue Bacon | [Telegram](https://t.me/meslinks/28608) |
 | **Jamie Andrews** | Anti-virologist | [Telegram](https://t.me/meslinks/30969) |
 | **Jimmy Dore** | The Jimmy Dore Show | [Telegram](https://t.me/meslinks/29703) · [MES posts (1)](https://mes.fm/911spooks-database#jimmy-dore) |
@@ -92,7 +93,7 @@ First shown on [MES Livestream 112: 9/11 Spooks Database](https://mes.fm/livestr
 | **ReallyGraceful** | Avoids discussing 9/11 DEW but is made aware of it. | [Telegram](https://t.me/meslinks/19193) · [Telegram](https://t.me/meslinks/13843) |
 | **Ryan Christian** | Last American Vagabond | [Telegram chat](https://t.me/meslinkschat/46375) |
 | **Sam Tripoli** | Tin Foil Hat Podcast | [Telegram](https://t.me/meslinks/29714) |
-| **SGT Report** |  | [Hive](https://peakd.com/conspiracy/@mes/911truth-part-6-controlled-opposition-mini-nukes-building-7-ae911truth-hoax) |
+| **SGT Report** |  | [MES.fm](https://mes.fm/911truth-6-controlled-opposition-mini-nukes) · [Hive](https://peakd.com/conspiracy/@mes/911truth-part-6-controlled-opposition-mini-nukes-building-7-ae911truth-hoax) |
 | **Tucker Carlson** |  | [Telegram](https://t.me/meslinks/31817) · [MES posts (1)](https://mes.fm/911spooks-database#tucker-carlson) |
 | **Witney Webb** |  | [Telegram chat](https://t.me/meslinkschat/46701) |
 
@@ -105,7 +106,7 @@ First shown on [MES Livestream 112: 9/11 Spooks Database](https://mes.fm/livestr
 | **Bob Greenyer** | "Cold Fusion Engineer" | [MES.fm](https://mes.fm/bg-wildin) · [MES posts (10)](https://mes.fm/911spooks-database#bob-greenyer) |
 | **Chuck Huber** | Agent 17 Voice Actor | [X](https://x.com/MathEasySolns/status/1997454968316661774) |
 | **Fully Charged Zone** | Dallas Gier, pretended to befriend MES and John Hutchison to upload Hutchison Videos, but his plan was to distance the Hutchison Effect from 9/11 dustification. | [MES.fm](https://mes.fm/livestream-143-911-spooks) |
-| **Jeremy Rys** | Alien Scientist | [Hive](https://peakd.com/hive-113182/@mes/yaiugjff) |
+| **Jeremy Rys** | Alien Scientist | [MES.fm](https://mes.fm/911truth-21-liars-for-truth) · [Hive](https://peakd.com/hive-113182/@mes/yaiugjff) |
 | **Robert Murray Smith** | Covers up Hutchison Effect | [Telegram](https://t.me/meslinks/26237) |
 | **Steven Greer** |  | [Telegram](https://t.me/meslinks/24558) · [MES posts (1)](https://mes.fm/911spooks-database#steven-greer) |
 
@@ -124,8 +125,8 @@ First shown on [MES Livestream 112: 9/11 Spooks Database](https://mes.fm/livestr
 | Name | Notes | Links |
 |---|---|---|
 | **Dave McKeegan** | Flat Earth Debunker | [Telegram](https://t.me/meslinks/32207) |
-| **Michael Shermer** | Mainstream debunker | [Hive](https://peakd.com/hive-113182/@mes/yaiugjff) |
-| **Myles Power** | Mainstream debunker | [Hive](https://peakd.com/hive-113182/@mes/yaiugjff) |
+| **Michael Shermer** | Mainstream debunker | [MES.fm](https://mes.fm/911truth-21-liars-for-truth) · [Hive](https://peakd.com/hive-113182/@mes/yaiugjff) |
+| **Myles Power** | Mainstream debunker | [MES.fm](https://mes.fm/911truth-21-liars-for-truth) · [Hive](https://peakd.com/hive-113182/@mes/yaiugjff) |
 | **Sabin Mathew** | Sabin Civil Engineering | [Telegram](https://t.me/meslinks/30369) |
 
 

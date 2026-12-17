@@ -31,6 +31,7 @@ SPOOK_CHIPS = [
     ("gage", "Richard Gage", r"richard gage"),
     ("ashton", "Ashton Forbes", r"ashton forbes"),
     ("corbett", "James Corbett", r"corbett"),
+    ("jerm", "Jerm Warfare", r"jerm"),
 ]
 
 HUB_FILTERS = {
