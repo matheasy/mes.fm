@@ -29,3 +29,9 @@ Bump versionCode / versionName (android/app/build.gradle) and MARKETING_VERSION 
 - Left after approval: links (mobile-apps.html card, android-testers.js, APP_STORE in build_tool_apps.py for "bible", installs lib I.APPS).
 - Watch-out: Apple sometimes rejects plain Bible readers under 4.3 (spam / saturated category). If so, answer with what is unique here:
   verses by topic in plain words, six versions side by side, cross references with text, offline, no ads / accounts.
+
+## 1.1 (2026-12-17, /edits 6d4df75eb730)
+Names option (show the name of God as YHWH / Yahweh / Hebrew ... and Jesus as Yeshua ...). iOS 1.0 was live on the App Store by then
+(id6847975052, links added to mobile-apps.html, android-testers.js, APP_STORE, installs). iOS 1.1 build 3 submitted (Waiting for Review,
+automatic release, done with the ASC API: create version, whatsNew, attach build, reviewSubmissions). Android 1.1 code 3 sent for review in
+closed testing Alpha (bundle over 10 MB: uploaded in two parts joined in the page). latest.json bible android -> 3 once Play approves it.
