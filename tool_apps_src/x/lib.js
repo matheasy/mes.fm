@@ -76,7 +76,7 @@
 		if (/^RT @\w+:/.test(String(raw || ''))) p.k = 's';
 		else if (rs && String(rs).toLowerCase() === user.toLowerCase()) p.k = 't';
 		else if (rs) p.k = 'r';
-		else if (o.quoted_tweet || o.is_quote_status === true || o.is_quote_status === 'true' || (o.quoted_status_id_str && o.quoted_status_id_str !== id)) p.k = 'q';
+		else if (o.quoted_tweet || quoteLink(raw, o.entities) || o.is_quote_status === true || o.is_quote_status === 'true' || (o.quoted_status_id_str && o.quoted_status_id_str !== id)) p.k = 'q';
 		else p.k = 'p';
 		if (rs) p.to = String(rs).slice(0, 40);
 		if (o.in_reply_to_status_id_str && /^\d+$/.test(o.in_reply_to_status_id_str)) p.ri = o.in_reply_to_status_id_str;
@@ -90,6 +90,33 @@
 		if (l) p.l = l; if (r) p.rp = r;
 		p.src = o.full_text != null ? 'a' : 's';
 		return p;
+	}
+	// Archive posts carry no quote fields: a quote post ends with a link to the quoted post.
+	function quoteLink(raw, ent) {
+		var us = (ent && ent.urls) || [], last = us[us.length - 1];
+		if (!last || !/^https?:\/\/(www\.|mobile\.)?(twitter|x)\.com\/\w+\/status\/\d+/i.test(last.expanded_url || '')) return false;
+		return String(raw || '').trim().slice(-String(last.url || '~').length) === last.url;
+	}
+	// note-tweet.js (long posts): the post in tweets.js is cut at ~280 characters; put the whole text back.
+	// A note has no post id, so it is matched by creation time (same second) and the start of the text.
+	function applyNotes(posts, text) {
+		var s = String(text || ''), at = s.indexOf('['), arr;
+		if (at < 0) return 0;
+		try { arr = JSON.parse(s.slice(at)); } catch (e) { return 0; }
+		var byTime = {};
+		(arr || []).forEach(function (x) {
+			var n = x && x.noteTweet, c = n && n.core; if (!c || !c.text) return;
+			var t = Math.round(Date.parse(n.createdAt) / 1000); if (isNaN(t)) return;
+			var full = decode(String(c.text));
+			(c.urls || []).forEach(function (u) { if (u.shortUrl && isHttp(u.expandedUrl || '')) full = full.split(u.shortUrl).join(u.expandedUrl); });
+			(byTime[t] = byTime[t] || []).push(full.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim());
+		});
+		var key = function (x) { return String(x || '').replace(/\s+/g, ' ').slice(0, 40); }, done = 0;
+		posts.forEach(function (p) {
+			var c = byTime[p.d] || byTime[p.d - 1] || byTime[p.d + 1]; if (!c || !p.t) return;
+			for (var i = 0; i < c.length; i++) if (c[i].length > p.t.length && key(c[i]) === key(p.t)) { p.t = c[i]; done++; break; }
+		});
+		return done;
 	}
 	// window.YTD.tweets.part0 = [ ... ]  ->  posts
 	function parseArchiveJs(text, user) {
@@ -289,7 +316,7 @@
 
 	return {
 		USER: USER, CHUNK: CHUNK, CATS: CATS, SITES: SITES, KINDS: KINDS, MEDIA: MEDIA, OWN: OWN,
-		decode: decode, idCmp: idCmp, idTime: idTime, expandText: expandText, normalize: normalize, parseArchiveJs: parseArchiveJs, archiveUser: archiveUser, picUrl: picUrl,
+		decode: decode, idCmp: idCmp, idTime: idTime, expandText: expandText, normalize: normalize, parseArchiveJs: parseArchiveJs, applyNotes: applyNotes, quoteLink: quoteLink, archiveUser: archiveUser, picUrl: picUrl,
 		links: links, siteOf: siteOf, sitesOf: sitesOf, ytId: ytId, firstYt: firstYt, postUrl: postUrl,
 		catMask: catMask, kindOf: kindOf, mediaKey: mediaKey, yearOf: yearOf, clean: clean, merge: merge, buildData: buildData,
 		norm: norm, parseQuery: parseQuery, toQuery: toQuery, needsAll: needsAll, filter: filter, sortPosts: sortPosts, counts: counts,

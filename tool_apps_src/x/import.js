@@ -83,10 +83,11 @@ function zipEntries(file) {
 // ---------- archive -> posts ----------
 const TWEETS_RE = /(^|\/)data\/tweets(-part\d+)?\.js$|(^|\/)tweets(-part\d+)?\.js$/;
 function fromArchive(input) {
-	const posts = [], users = [];
+	const posts = [], users = [], notes = [];
 	const st = fs.statSync(input);
 	const take = (name, text) => {
 		if (/(^|\/)account\.js$/.test(name)) users.push(X.archiveUser(text));
+		else if (/(^|\/)note-tweet\.js$/.test(name)) notes.push(text);
 		else if (TWEETS_RE.test(name)) { const p = X.parseArchiveJs(text); posts.push(...p); console.log(`  ${name}: ${p.length} posts`); }
 	};
 	if (st.isDirectory()) {
@@ -98,9 +99,11 @@ function fromArchive(input) {
 		walk(input);
 	} else if (/\.zip$/i.test(input)) {
 		const z = zipEntries(input);
-		z.list.filter((e) => TWEETS_RE.test(e.name) || /(^|\/)data\/account\.js$/.test(e.name)).forEach((e) => take(e.name, z.read(e).toString('utf8')));
+		z.list.filter((e) => TWEETS_RE.test(e.name) || /(^|\/)data\/(account|note-tweet)\.js$/.test(e.name)).forEach((e) => take(e.name, z.read(e).toString('utf8')));
 		z.close();
 	} else take(path.basename(input), fs.readFileSync(input, 'utf8'));
+	const full = notes.reduce((a, t) => a + X.applyNotes(posts, t), 0);
+	if (notes.length) console.log(`  note-tweet.js: whole text put back on ${full} long posts`);
 	const u = users.filter(Boolean)[0];
 	if (u && u.toLowerCase() !== X.USER.toLowerCase()) throw new Error(`This archive is @${u}'s, not @${X.USER}'s.`);
 	return posts;
