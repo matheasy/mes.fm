@@ -1512,7 +1512,7 @@
 				'<div class="xl-pwrow"><input id="xl-pwin" type="password" autocomplete="off" spellcheck="false"><button type="button" class="xl-pweye" aria-pressed="false" title="Show the password">Show</button></div>' +
 				'<p class="xl-pwmsg" aria-live="polite"></p>' +
 				'<p class="xl-pwhelp">The file is unlocked here in your browser: the password and the file never leave this computer. ' +
-				'When you save, the copy is saved <b>without</b> a password (add it again in Excel: File &rarr; Info &rarr; Protect Workbook).</p>' +
+				'When you save as .xlsx, the file keeps this password (you can remove it in Save &#9662;).</p>' +
 				'<div class="xl-pwbtns"><button type="button" class="xl-btn" data-pw="no">Cancel</button><button type="submit" class="xl-btn xl-btn--primary">Open</button></div></form>';
 			$("xl").appendChild(d);
 			var form = d.querySelector("form"), inp = d.querySelector("#xl-pwin"), msg = d.querySelector(".xl-pwmsg"), ok = form.querySelector("[type=submit]"), busy = false;
@@ -1526,7 +1526,7 @@
 				if (!inp.value) { msg.textContent = "Type the password first."; msg.className = "xl-pwmsg is-err"; inp.focus(); return; }
 				busy = true; ok.disabled = true; inp.disabled = true; msg.className = "xl-pwmsg"; msg.textContent = "Unlocking…";
 				window.MESXLCrypt.decrypt(u8, inp.value, function (f) { msg.textContent = "Unlocking… " + Math.round(f * 100) + "%"; }).then(function (plain) {
-					close(plain);
+					close({ plain: plain, pw: inp.value });
 				}, function (err) {
 					busy = false; ok.disabled = false; inp.disabled = false;
 					msg.className = "xl-pwmsg is-err";
@@ -1537,10 +1537,55 @@
 			setTimeout(function () { inp.focus(); }, 30);
 		});
 	}
+	// .xlsx / .xlsm bytes -> the same file locked with the workbook's password (Agile encryption, like Excel 2010+), when it has one
+	function lockOut(f, bytes) {
+		if (!f || !f.pw || !f.keepPw || !window.MESXLCrypt) return Promise.resolve(bytes);
+		var u = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+		if (!f.__enc || f.__encPw !== f.pw) { f.__encPw = f.pw; f.__enc = window.MESXLCrypt.encryptor(f.pw); }
+		return f.__enc.then(function (e) { return e.encrypt(u); }, function (err) { f.__enc = null; throw err; });
+	}
+	function pwPaint() {
+		var on = !!(file && file.pw && file.keepPw), l = $("xl-pwlab"), s2 = $("xl-pwsub");
+		if (!l) return;
+		l.textContent = on ? "Password: on" : "Add a password";
+		s2.textContent = on ? ".xlsx files you save need it to open. Change or remove it" : ".xlsx files you save then ask for it to open, in Excel too";
+	}
+	// Save ▾ → Password: add, change or remove the password the saved .xlsx is locked with
+	function pwDialog() {
+		if (!wb || !file || !window.MESXLCrypt) return;
+		var f = file, has = !!(f.pw && f.keepPw);
+		var d = document.createElement("div"); d.className = "xl-pwbg"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-labelledby", "xl-pwt");
+		d.innerHTML = '<span class="mes-ptheme" hidden></span><form class="xl-pw" autocomplete="off"><h3 id="xl-pwt">&#128274;&#xFE0E; ' + (has ? "Change or remove the password" : "Lock this workbook with a password") + '</h3>' +
+			'<p class="xl-pwf">' + esc(f.name) + '</p>' +
+			'<label for="xl-pwin">' + (has ? "New password" : "Password") + '</label><div class="xl-pwrow"><input id="xl-pwin" type="password" autocomplete="new-password" spellcheck="false"><button type="button" class="xl-pweye" aria-pressed="false" title="Show the password">Show</button></div>' +
+			'<label for="xl-pwin2">Type it again</label><div class="xl-pwrow"><input id="xl-pwin2" type="password" autocomplete="new-password" spellcheck="false"></div>' +
+			'<p class="xl-pwmsg" aria-live="polite"></p>' +
+			'<p class="xl-pwhelp">Every .xlsx you save from here (download, a kept file or &#9729;&#xFE0E; Cloud) is then locked with it, the same encryption Excel uses: it opens in Excel, here and in other apps that know the password. ' +
+			'<b>Write it down</b>: a forgotten password cannot be recovered. CSV and .ods files cannot carry a password.</p>' +
+			'<div class="xl-pwbtns">' + (has ? '<button type="button" class="xl-btn" data-pw="off">Remove the password</button>' : "") + '<button type="button" class="xl-btn" data-pw="no">Cancel</button><button type="submit" class="xl-btn xl-btn--primary">' + (has ? "Change" : "Lock it") + '</button></div></form>';
+		$("xl").appendChild(d);
+		var inp = d.querySelector("#xl-pwin"), inp2 = d.querySelector("#xl-pwin2"), msg = d.querySelector(".xl-pwmsg");
+		function close() { d.remove(); document.removeEventListener("keydown", k, true); }
+		function k(e) { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); } }
+		document.addEventListener("keydown", k, true);
+		function done(t) { f.__enc = null; if (f === file) { f.dirty = true; f.saved = false; renderName(); pwPaint(); if (cloud) cloud.changed(f); } close(); toast(t); }
+		d.querySelector("[data-pw=no]").onclick = close;
+		if (has) d.querySelector("[data-pw=off]").onclick = function () { f.keepPw = false; done("Password removed: files you save now open without one"); };
+		d.querySelector(".xl-pweye").onclick = function () { var sh = inp.type === "password"; inp.type = inp2.type = sh ? "text" : "password"; this.textContent = sh ? "Hide" : "Show"; this.setAttribute("aria-pressed", String(sh)); inp.focus(); };
+		d.querySelector("form").onsubmit = function (e) {
+			e.preventDefault(); msg.className = "xl-pwmsg is-err";
+			if (!inp.value) { msg.textContent = "Type a password first."; inp.focus(); return; }
+			if (inp.value !== inp2.value) { msg.textContent = "The two passwords are not the same."; inp2.select(); inp2.focus(); return; }
+			if (inp.value.length > 255) { msg.textContent = "Excel allows at most 255 characters."; return; }
+			f.pw = inp.value; f.keepPw = true;
+			done("Password set: .xlsx files you save are now locked with it");
+		};
+		setTimeout(function () { inp.focus(); }, 30);
+	}
 	// after opening: say that a password file is saved without its password, and that protected sheets can be edited here
 	function lockNotes(book, u8, kind, opt) {
 		var parts = [];
-		if (opt.locked) parts.push("&#128275;&#xFE0E; Unlocked with your password. Saving makes a copy <b>without</b> a password (add it again in Excel: File &rarr; Info &rarr; Protect Workbook). This browser keeps only the locked copy, so it asks for the password again next time.");
+		if (opt.locked) parts.push("&#128275;&#xFE0E; Unlocked with your password. Saving as .xlsx keeps the same password (change or remove it in <b>Save &#9662; &rarr; Password</b>). This browser keeps only the locked copy, so it asks for the password again next time.");
 		var prot = book.SheetNames.filter(function (n) { return book.Sheets[n] && book.Sheets[n]["!protect"]; });
 		var show = function (structure) {
 			if (prot.length) parts.push("Protected in Excel: " + (prot.length === book.SheetNames.length ? (prot.length > 1 ? "every sheet" : "this sheet") : prot.map(esc).join(", ")) + ". You can still edit it here (the copy you save here may not keep that protection).");
@@ -1573,7 +1618,7 @@
 		if (!opt.key) { var same = tabs.find(function (t) { var f = t === cur ? file : t.file; return f ? f.name === name && f.size === u8.length && !f.dirty : t.name === name && t.size === u8.length; }); if (same) { switchTab(same); toast(name + " is already open"); return Promise.resolve(); } }
 		var enc = window.MESXLCrypt && !opt.locked ? window.MESXLCrypt.kind(u8) : null;
 		if (enc === "xls") { note(esc(name) + ": this older .xls file has a password, which can only be opened here as .xlsx. In Excel: File &rarr; Save As &rarr; Excel Workbook (.xlsx) (the password can stay), then open that file here.", true); return Promise.resolve(); }
-		if (enc) return unlock(u8, name, enc).then(function (plain) { if (plain) return openBytes(plain, name, Object.assign({}, opt, { locked: u8 })); });
+		if (enc) return unlock(u8, name, enc).then(function (r) { if (r) return openBytes(r.plain, name, Object.assign({}, opt, { locked: u8, pw: r.pw })); });
 		var kind = X.kindOf(name, u8);
 		if (kind === "pdf") { note(esc(name) + ' is a PDF. <a href="/pdf">Open it in the PDF Editor</a>.', true); return Promise.resolve(); }
 		if (/\.(docx|docm|dotx|doc)$/i.test(name)) { note(esc(name) + ' is a Word document. <a href="/docx">Open it in the Word Viewer</a>.', true); return Promise.resolve(); }
@@ -1651,6 +1696,8 @@
 		wb = book; file = f; si = 0; calc = null; views = {}; stale = {}; undo = []; redo = []; undoBtns();
 		if (opt.fromDraft && opt.orig) file.bytes = opt.orig;
 		if (opt.locked) file.locked = opt.locked;
+		if (opt.pw) { file.pw = opt.pw; file.keepPw = true; }   // kept in memory only, to lock the file again when it is saved
+		pwPaint();
 		var first = 0; if (wb.Workbook && wb.Workbook.Sheets) for (var i = 0; i < wb.SheetNames.length; i++) { var s = wb.Workbook.Sheets[i]; if (!(s && s.Hidden)) { first = i; break; } }
 		si = first;
 		emptyEl.hidden = true;
@@ -1689,6 +1736,7 @@
 		if (window.showSaveFilePicker) linkToFile(); else cloud.open();
 	};
 	function renderName() {
+		pwPaint();
 		autoPaint();
 		var n = $("xl-fname");
 		if (!file) { n.textContent = "No file open"; document.title = "MES Spreadsheet Viewer"; tabsPaintSoon(); return; }
@@ -1723,7 +1771,7 @@
 		return store("readwrite", function (st) { st.put(rec); }).then(function () {
 			return recentList().then(function (all) {          // keep the 10 newest and at most ~120 MB
 				var total = 0, drop = [], seen = {};
-				var open = openKeys();
+				var open = openTabKeys();
 				all.forEach(function (r, i) {
 					if (open[r.key]) { total += (r.bytes ? r.bytes.byteLength : 0) + (r.draft ? r.draft.byteLength : 0); return; }
 					var id = r.name + "|" + r.size;
@@ -1754,7 +1802,7 @@
 	var jReplaying = false;
 	function jKey(f) { return "mes-excel:j:" + f.key; }
 	function jGet(f) { try { return JSON.parse(localStorage.getItem(jKey(f)) || "null"); } catch (e) { return null; } }
-	function jPut(f, j) { if (f && f.locked && j) return; try { if (j && j.ops.length) localStorage.setItem(jKey(f), JSON.stringify(j)); else localStorage.removeItem(jKey(f)); } catch (e) { /* storage full: the autosave still runs */ } }
+	function jPut(f, j) { if (f && (f.locked || f.pw) && j) return; try { if (j && j.ops.length) localStorage.setItem(jKey(f), JSON.stringify(j)); else localStorage.removeItem(jKey(f)); } catch (e) { /* storage full: the autosave still runs */ } }
 	function jLen(f) { var j = f && jGet(f); return j ? j.ops.length : 0; }
 	function jAdd(sheet, list, which) {
 		if (!file || !S.remember || list.length > 5000) return;
@@ -1778,7 +1826,7 @@
 	function flushAutosave() { if (asT) { clearTimeout(asT); doAutosave(); } }
 	function doAutosave() {
 			asT = 0;
-			if (!wb || !window.XLSX || !S.remember || file.locked) return;
+			if (!wb || !window.XLSX || !S.remember || file.locked || file.pw) return;
 			var cellsN = 0; wb.SheetNames.forEach(function (n) { var d = wb.Sheets[n]["!data"] || []; cellsN += d.length * 12; });
 			if (cellsN > 3e6) { file.autosaveSkipped = true; return; }
 			var f = file, gen = f.asGen, jn = jLen(f);
@@ -1814,7 +1862,7 @@
 	   IndexedDB (original bytes + the autosaved edits), so they come back after the computer was turned off. Tabs not looked at yet
 	   after a restart are "lazy": they are read from IndexedDB when clicked. */
 	var SKEY = "mes-excel:session", tabs = [], cur = null, sesT = 0, tpT = 0;
-	function openKeys() { var o = {}; tabs.forEach(function (t) { o[t.key] = 1; }); return o; }
+	function openTabKeys() { var o = {}; tabs.forEach(function (t) { o[t.key] = 1; }); return o; }
 	function tabFile(t) { return t === cur ? file : t.file; }
 	function livePos() { var ar = actualRow(sel.ar); return { si: si, ar: Math.max(0, ar == null ? 0 : ar), ac: sel.ac, st: scroll.scrollTop, sl: scroll.scrollLeft }; }
 	function snap() {
@@ -2083,7 +2131,7 @@
 	menu($("xl-editm"), $("xl-editmenu")); $("xl-editmenu").addEventListener("click", function (e) { var b = e.target.closest("[data-ca]"); if (!b) return; closeMenus(); cellAct(b.getAttribute("data-ca")); });
 	menu($("xl-rcbtn"), $("xl-rcmenu")); menu($("xl-insbtn"), $("xl-insmenu")); menu($("xl-save"), $("xl-savemenu")); menu($("xl-hdr"), $("xl-frzmenu"));
 	$("xl-rcmenu").addEventListener("click", function (e) { var b = e.target.closest("[data-rc]"); if (!b) return; closeMenus(); rowsCols(b.getAttribute("data-rc")); });
-	$("xl-savemenu").addEventListener("click", function (e) { var b = e.target.closest("[data-save]"); if (!b) return; closeMenus(); if (b.getAttribute("data-save") === "link") linkToFile(); else saveAs(b.getAttribute("data-save")); });
+	$("xl-savemenu").addEventListener("click", function (e) { var b = e.target.closest("[data-save]"); if (!b) return; closeMenus(); var sv = b.getAttribute("data-save"); if (sv === "link") linkToFile(); else if (sv === "pw") pwDialog(); else saveAs(sv); });
 	$("xl-undo").onclick = function () { doUndo(false); };
 	$("xl-redo").onclick = function () { doUndo(true); };
 
@@ -2103,12 +2151,14 @@
 			var bt = kind === "xlsm" ? "xlsm" : kind === "ods" ? "ods" : "xlsx";
 			var mime = bt === "ods" ? "application/vnd.oasis.opendocument.spreadsheet" : bt === "xlsm" ? "application/vnd.ms-excel.sheet.macroEnabled.12" : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 			var f = file;
-			(bt === "ods" ? (prepWrite(), Promise.resolve({ bytes: window.XLSX.write(wb, { bookType: "ods", type: "array", compression: true }) })) : xlsxBytes(bt)).then(function (res) {
+			(bt === "ods" ? (prepWrite(), Promise.resolve({ bytes: window.XLSX.write(wb, { bookType: "ods", type: "array", compression: true }) })) : xlsxBytes(bt).then(function (res) {
+				return lockOut(f, res.bytes).then(function (b) { res.pw = b !== res.bytes; res.bytes = b; return res; });
+			})).then(function (res) {
 				download(new Blob([res.bytes], { type: mime }), b + "." + bt);
 				if (f === file) { file.saved = true; file.dirty = false; renderName(); }
 				var lost = res.lost && res.lost.length ? " Not kept, because rows, columns or sheets were changed: " + res.lost.join(", ") + ". (Save the Original file to keep them as they were.)" : "";
 				if (lost) note(esc(lost.trim()));
-				toast("Saved " + b + "." + bt + (f.locked ? " (without a password)" : ""));
+				toast("Saved " + b + "." + bt + (res.pw ? " (locked with its password)" : f.locked || (f.pw && bt === "ods") ? " (without a password)" : ""));
 			}).catch(function (err) { note("Could not save: " + esc(err && err.message || err), true); });
 		} catch (err) { note("Could not save: " + esc(err.message || err), true); }
 	}
@@ -2118,13 +2168,19 @@
 	// what was just written to the linked file becomes the copy kept in this browser, so a refresh reopens the saved version
 	// (it used to reopen the bytes first opened, losing everything saved since); the edit log up to now is no longer needed
 	function keepSaved(f) {
-		var b = f.__lastSaved, n = jLen(f); f.__lastSaved = null;
-		recentUpdate(f.key, function (r) { delete r.draft; delete r.draftTime; r.name = f.name; if (b) { r.bytes = b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); r.size = b.byteLength; } }).then(function () { jDrop(f, n); });
-		if (b) { f.bytes = b; f.size = b.byteLength; f.locked = null; }
+		var b = f.__lastSaved, lk = f.__lastLocked, n = jLen(f), kb = lk || b; f.__lastSaved = null; f.__lastLocked = null;
+		// a file saved with its password is kept here locked (the browser never stores the unlocked copy)
+		recentUpdate(f.key, function (r) { delete r.draft; delete r.draftTime; r.name = f.name; if (kb) { r.bytes = kb.buffer.slice(kb.byteOffset, kb.byteOffset + kb.byteLength); r.size = kb.byteLength; } }).then(function () { jDrop(f, n); });
+		if (b) { f.bytes = b; f.size = b.byteLength; f.locked = lk || null; }
 	}
 	function cloudBytes(f, name) {
 		var e0 = ((/\.([a-z0-9]+)$/i.exec(name) || [])[1] || "xlsx").toLowerCase();
-		return cloudBytes0(f, name).then(function (b) { f.__lastSaved = (e0 === "xlsx" || e0 === "xlsm") && b ? (b instanceof Uint8Array ? b : new Uint8Array(b)) : null; return b; });
+		return cloudBytes0(f, name).then(function (b) {
+			var x = e0 === "xlsx" || e0 === "xlsm";
+			f.__lastSaved = x && b ? (b instanceof Uint8Array ? b : new Uint8Array(b)) : null; f.__lastLocked = null;
+			if (!x || !b) return b;
+			return lockOut(f, f.__lastSaved).then(function (enc) { if (enc !== f.__lastSaved) f.__lastLocked = enc; return enc; });
+		});
 	}
 	function cloudBytes0(f, name) {
 		var e = ((/\.([a-z0-9]+)$/i.exec(name) || [])[1] || "xlsx").toLowerCase();

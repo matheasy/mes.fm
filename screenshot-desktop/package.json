@@ -11,7 +11,7 @@
     "start": "electron .",
     "test": "node test/core-tests.js",
     "www": "python3 build-www.py",
-    "dist:mac": "python3 build-www.py && electron-builder --mac --arm64 --x64",
+    "dist:mac": "python3 build-www.py && CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --mac --arm64 --x64",
     "dist:win": "python3 build-www.py && electron-builder --win --x64",
     "dist:mas": "python3 build-www.py && electron-builder --mac mas --universal"
   },
@@ -40,20 +40,17 @@
         }
       ],
       "icon": "build/icon.png",
-      "hardenedRuntime": true,
+      "hardenedRuntime": false,
       "entitlements": "build/entitlements.mac.plist",
       "entitlementsInherit": "build/entitlements.mac.plist",
       "extendInfo": {
         "LSUIElement": false,
         "NSScreenCaptureUsageDescription": "MES Screenshot takes pictures of your screen when you ask it to."
       },
-      "identity": "Mathiew Estepho (BS5YQPDA5X)",
-      "gatekeeperAssess": false,
-      "notarize": true
+      "identity": "-"
     },
     "dmg": {
-      "artifactName": "MES-Screenshot-${version}-mac-${arch}.dmg",
-      "sign": true
+      "artifactName": "MES-Screenshot-${version}-mac-${arch}.dmg"
     },
     "win": {
       "target": [

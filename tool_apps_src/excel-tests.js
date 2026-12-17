@@ -365,8 +365,25 @@ eq(O.lookCss({ fill: { c: "C8D3CC" } }, false).css, "background:#C8D3CC;color:#1
 			});
 		});
 	}, Promise.resolve()).then(function () {
+		// writing: our own Agile encryption, read back by our reader (msoffcrypto-tool and Microsoft Excel open it too: checked by hand 2026-12-16)
+		return K.encryptor("Pässwörd 1").then(function (E) {
+			return Promise.all([E.encrypt(sample), E.encrypt(new Uint8Array(0))]);
+		}).then(function (r) {
+			eq(K.kind(r[0]), "agile", "crypt: written file is Agile");
+			var cf = K.readCfb(r[0]);
+			eq(["EncryptionInfo", "EncryptedPackage", "Version", "DataSpaceMap", "StrongEncryptionDataSpace", "\u0006Primary"].every(function (n) { return !!cf.get(n); }), true, "crypt: written file has every stream Office expects");
+			return K.decrypt(r[0], "Pässwörd 1").then(function (back) {
+				eq(Buffer.compare(Buffer.from(back), Buffer.from(sample)), 0, "crypt: encrypt -> decrypt round trip");
+				return K.decrypt(r[0], "Passwörd 1").then(function () { eq(1, 0, "crypt: wrong password on our own file"); }, function (e) { eq(e.code, "password", "crypt: wrong password on our own file"); });
+			}).then(function () { return K.decrypt(r[1], "Pässwörd 1"); }).then(function (z) { eq(z.length, 0, "crypt: empty package"); });
+		}).then(function () {
+			var big = []; for (var i = 0; i < 300; i++) big.push({ path: ["s" + i], data: new Uint8Array(i * 37 % 5000).fill(i & 255) });
+			var cf = K.readCfb(K.writeCfb(big));
+			eq(big.every(function (b) { var g = cf.get(b.path[0]); return g && g.length === b.data.length && (!g.length || g[g.length - 1] === b.data[0]); }), true, "crypt: compound file writer, 300 streams big and small");
+		}).then(function () {
 		var pn = K.protectionNote({ A: '<sheetProtection sheet="1" objects="1"/>', B: "<sheetData/>" }, '<workbookProtection lockStructure="1"/>');
 		eq(pn, { sheets: ["A"], structure: true }, "crypt: sheet / workbook protection note");
+		});
 	});
 }).catch(function (e) { fail++; console.log("FAIL package tests threw: " + (e && e.stack || e)); }).then(function () {
 	console.log(pass + " passed, " + fail + " failed");
