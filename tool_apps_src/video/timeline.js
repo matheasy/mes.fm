@@ -51,7 +51,7 @@
 				html += '<div class="vd-clip vd-clip--' + c.type + (sel[c.id] ? " is-sel" : "") + (m && m.state === "missing" ? " is-missing" : "") + (c.grp ? " is-grp" : "") + '" data-id="' + c.id + '" style="left:' + x + "px;width:" + w + 'px" title="' + VE.esc(label) + " · " + V.short(V.dur(c)) + (V.isGroup(c) ? " · double-click to open it" : "") + (V.hasSource(c) ? " · from " + VE.esc(V.srcText(c, p.fps)) + " of the file" : "") + '">' +
 					(c.xin > 0 ? '<i class="vd-xf" style="width:' + c.xin * VE.pps + 'px"></i>' : "") +
 					'<canvas class="vd-cc" data-h="' + (h - 4) + '"></canvas><span class="vd-cl">' + VE.esc(badges + label) + "</span>" + (V.hasSource(c) && w >= 150 && h >= 40 ? '<span class="vd-cst">' + VE.esc(V.srcText(c, p.fps)) + "</span>" : "") +
-					(V.isGroup(c) && w >= 46 ? '<button type="button" class="vd-gopen" data-gopen="' + c.id + '" title="Open this group to edit what is inside (or double-click it)">Open &#9656;</button>' : "") + (c.fin > 0 ? '<i class="vd-fade vd-fade--in" style="width:' + c.fin * VE.pps + 'px"></i>' : "") + (c.fout > 0 ? '<i class="vd-fade vd-fade--out" style="width:' + c.fout * VE.pps + 'px"></i>' : "") + animMarks(c, w) + "</div>";
+					(V.isGroup(c) && w >= 46 ? '<button type="button" class="vd-gopen" data-gopen="' + c.id + '" title="Open this group to edit what is inside (or double-click it)">Open &#9656;</button>' : "") + (c.fin > 0 ? '<i class="vd-fade vd-fade--in" style="width:' + c.fin * VE.pps + 'px"></i>' : "") + (c.fout > 0 ? '<i class="vd-fade vd-fade--out" style="width:' + c.fout * VE.pps + 'px"></i>' : "") + animMarks(c, w) + busyMark(c) + "</div>";
 			});
 			html += '</div><i class="vd-rgrip" data-rgrip="' + tr.id + '" title="Drag the top edge to make this layer taller or shorter (double-click: normal height)"></i></div>';
 		});
@@ -62,6 +62,8 @@
 		else markEl.hidden = true;
 		drawRuler(); T.playhead();
 	};
+	// a clip whose sound is being cleaned right now: striped overlay + how far it is (VE.cleanBusy[id] = 0..1, kept up to date by app.js)
+	function busyMark(c) { var f = VE.cleanBusy && VE.cleanBusy[c.id]; if (f == null) return ""; var pc = Math.round(f * 100); return '<i class="vd-busy" style="--p:' + pc + '%" title="Removing background noise from this clip"><s></s><b>Removing noise ' + pc + '%</b></i>'; }
 	// each animation is an arrow across the middle of its clip: a dot at its start, an arrowhead at its end
 	function animMarks(c, w) {
 		if (!c.anims || c.type === "audio") return "";

@@ -3786,7 +3786,7 @@
 				html += '<div class="vd-clip vd-clip--' + c.type + (sel[c.id] ? " is-sel" : "") + (m && m.state === "missing" ? " is-missing" : "") + (c.grp ? " is-grp" : "") + '" data-id="' + c.id + '" style="left:' + x + "px;width:" + w + 'px" title="' + VE.esc(label) + " · " + V.short(V.dur(c)) + (V.isGroup(c) ? " · double-click to open it" : "") + (V.hasSource(c) ? " · from " + VE.esc(V.srcText(c, p.fps)) + " of the file" : "") + '">' +
 					(c.xin > 0 ? '<i class="vd-xf" style="width:' + c.xin * VE.pps + 'px"></i>' : "") +
 					'<canvas class="vd-cc" data-h="' + (h - 4) + '"></canvas><span class="vd-cl">' + VE.esc(badges + label) + "</span>" + (V.hasSource(c) && w >= 150 && h >= 40 ? '<span class="vd-cst">' + VE.esc(V.srcText(c, p.fps)) + "</span>" : "") +
-					(V.isGroup(c) && w >= 46 ? '<button type="button" class="vd-gopen" data-gopen="' + c.id + '" title="Open this group to edit what is inside (or double-click it)">Open &#9656;</button>' : "") + (c.fin > 0 ? '<i class="vd-fade vd-fade--in" style="width:' + c.fin * VE.pps + 'px"></i>' : "") + (c.fout > 0 ? '<i class="vd-fade vd-fade--out" style="width:' + c.fout * VE.pps + 'px"></i>' : "") + animMarks(c, w) + "</div>";
+					(V.isGroup(c) && w >= 46 ? '<button type="button" class="vd-gopen" data-gopen="' + c.id + '" title="Open this group to edit what is inside (or double-click it)">Open &#9656;</button>' : "") + (c.fin > 0 ? '<i class="vd-fade vd-fade--in" style="width:' + c.fin * VE.pps + 'px"></i>' : "") + (c.fout > 0 ? '<i class="vd-fade vd-fade--out" style="width:' + c.fout * VE.pps + 'px"></i>' : "") + animMarks(c, w) + busyMark(c) + "</div>";
 			});
 			html += '</div><i class="vd-rgrip" data-rgrip="' + tr.id + '" title="Drag the top edge to make this layer taller or shorter (double-click: normal height)"></i></div>';
 		});
@@ -3797,6 +3797,8 @@
 		else markEl.hidden = true;
 		drawRuler(); T.playhead();
 	};
+	// a clip whose sound is being cleaned right now: striped overlay + how far it is (VE.cleanBusy[id] = 0..1, kept up to date by app.js)
+	function busyMark(c) { var f = VE.cleanBusy && VE.cleanBusy[c.id]; if (f == null) return ""; var pc = Math.round(f * 100); return '<i class="vd-busy" style="--p:' + pc + '%" title="Removing background noise from this clip"><s></s><b>Removing noise ' + pc + '%</b></i>'; }
 	// each animation is an arrow across the middle of its clip: a dot at its start, an arrowhead at its end
 	function animMarks(c, w) {
 		if (!c.anims || c.type === "audio") return "";
@@ -5960,7 +5962,7 @@
 		h += "</div>" + fxSection(list) + '<div class="vd-sec"><b>Clean up</b>';
 		var cleaned = list.filter(function (x) { return x.clean && x.clean.key; }).length;
 		h += '<div class="vd-clean"><div class="vd-grid"><label class="vd-f"><span>Noise removal</span><select id="vd-dn-model"><option value="auto">Automatic (best available)</option><option value="deepfilter">DeepFilterNet (AI, best)</option><option value="rnnoise">RNNoise (AI, fast)</option><option value="spectral">Spectral (no download)</option></select></label>' + "</div>" + sld("vd-dn-str", "Strength", Math.round((UI.dnStr == null ? 1 : UI.dnStr) * 100), 5, 0, 100, "%") + "<label class=\"vd-f\" title=\"Voice sounds thin or muffled after cleaning? (Common when the person is far from the microphone.) This mixes some of the original sound back in, only while someone is talking. The quiet gaps between words stay clean.\"><span>Mix the original voice back in</span><select id=\"vd-dn-keep\">" + V.KEEP_VOICE.map(function (q) { return "<option value=\"" + q[0] + "\"" + ((UI.dnKeep || 0) === q[0] ? " selected" : "") + ">" + q[1] + "</option>"; }).join("") + "</select></label>" +
-			'<div class="vd-row"><button type="button" class="vd-btn vd-sm' + (cleaning ? "" : " vd-primary") + '" id="vd-dn-go" data-label="Remove noise' + (list.length > 1 ? " (" + list.length + " clips)" : "") + '">' + (cleaning ? "Cancel" : "Remove noise" + (list.length > 1 ? " (" + list.length + " clips)" : "")) + "</button>" + (cleaned ? '<button type="button" class="vd-btn vd-sm" id="vd-dn-off">Use the original sound</button>' : "") + '</div><p class="vd-sub" id="vd-dn-st">' + (cleaned ? (list.length > 1 ? cleaned + " of " + list.length + " clips have" : "This clip has") + " noise removed (" + esc((c.clean && c.clean.model) || "") + ")." : "Takes out hum, hiss and room noise. The first time, the AI model downloads (a few MB).") + "</p></div>";
+			'<div class="vd-row"><button type="button" class="vd-btn vd-sm' + (cleaning ? "" : " vd-primary") + '" id="vd-dn-go" data-label="Remove noise' + (list.length > 1 ? " (" + list.length + " clips)" : "") + '">' + (cleaning ? "Cancel" : "Remove noise" + (list.length > 1 ? " (" + list.length + " clips)" : "")) + "</button>" + (cleaned ? '<button type="button" class="vd-btn vd-sm" id="vd-dn-off">Use the original sound</button>' : "") + '</div><p class="vd-sub" id="vd-dn-st">' + (cleaning && dnLastSt ? esc(dnLastSt) : cleaned ? (list.length > 1 ? cleaned + " of " + list.length + " clips have" : "This clip has") + " noise removed (" + esc((c.clean && c.clean.model) || "") + ")." : "Takes out hum, hiss and room noise. The first time, the AI model downloads (a few MB).") + "</p></div>";
 		h += '<div class="vd-clean"><div class="vd-grid"><label class="vd-f"><span>Normalize loudness to</span><select id="vd-ln-tgt">' + [[-14, "-14 LUFS (YouTube, loud)"], [-16, "-16 LUFS (videos, podcasts)"], [-19, "-19 LUFS (quieter)"], [-23, "-23 LUFS (TV, EBU R128)"]].map(function (q) { return '<option value="' + q[0] + '"' + ((UI.lnTgt || -16) === q[0] ? " selected" : "") + ">" + q[1] + "</option>"; }).join("") + '</select></label></div><div class="vd-row"><button type="button" class="vd-btn vd-sm" id="vd-ln-go">Normalize loudness' + (list.length > 1 ? " (" + list.length + " clips)" : "") + '</button></div><p class="vd-sub" id="vd-ln-st">' + (c.lufs != null ? "Set to " + c.lufs + " LUFS." : "Sets the volume so the clip is as loud as the target, never clipping.") + "</p></div>" + (list.length === 1 ? '<div class="vd-row"><button type="button" class="vd-btn vd-sm" id="vd-cmp-go" title="See and hear the original and the edited sound one above the other">&#8645; Compare before / after</button></div>' : "") + "</div>";
 		return h;
 	}
@@ -5968,7 +5970,7 @@
 		var cleaned = list.filter(function (x) { return x.clean && x.clean.key; }).length, n = list.length, what = n + " sound clip" + (n === 1 ? "" : "s") + " inside";
 		var h = fxSection(list).replace("<b>Audio effects</b>", "<b>Audio effects for the group&rsquo;s sound</b>").replace("your files are not changed.</p>", "your files are not changed. Set here, they go on each of the " + what + " " + esc(g.name || "the group") + ", so each voice is evened out on its own.</p>") + '<div class="vd-sec"><b>Clean up the group&rsquo;s sound</b><p class="vd-sub">Works on the ' + what + " " + esc(g.name || "the group") + ". Each one is cleaned on its own, so every voice and room gets its own noise profile.</p>";
 		h += '<div class="vd-clean"><div class="vd-grid"><label class="vd-f"><span>Noise removal</span><select id="vd-dn-model"><option value="auto">Automatic (best available)</option><option value="deepfilter">DeepFilterNet (AI, best)</option><option value="rnnoise">RNNoise (AI, fast)</option><option value="spectral">Spectral (no download)</option></select></label></div>' + sld("vd-dn-str", "Strength", Math.round((UI.dnStr == null ? 1 : UI.dnStr) * 100), 5, 0, 100, "%") + "<label class=\"vd-f\" title=\"Voice sounds thin or muffled after cleaning? (Common when the person is far from the microphone.) This mixes some of the original sound back in, only while someone is talking. The quiet gaps between words stay clean.\"><span>Mix the original voice back in</span><select id=\"vd-dn-keep\">" + V.KEEP_VOICE.map(function (q) { return "<option value=\"" + q[0] + "\"" + ((UI.dnKeep || 0) === q[0] ? " selected" : "") + ">" + q[1] + "</option>"; }).join("") + "</select></label>" +
-			'<div class="vd-row"><button type="button" class="vd-btn vd-sm' + (cleaning ? "" : " vd-primary") + '" id="vd-dn-go" data-label="Remove noise (' + what + ')">' + (cleaning ? "Cancel" : "Remove noise (" + what + ")") + "</button>" + (cleaned ? '<button type="button" class="vd-btn vd-sm" id="vd-dn-off">Use the original sound</button>' : "") + '</div><p class="vd-sub" id="vd-dn-st">' + (cleaned ? cleaned + " of " + n + " have noise removed." : "Takes out hum, hiss and room noise. The first time, the AI model downloads (a few MB).") + "</p></div>";
+			'<div class="vd-row"><button type="button" class="vd-btn vd-sm' + (cleaning ? "" : " vd-primary") + '" id="vd-dn-go" data-label="Remove noise (' + what + ')">' + (cleaning ? "Cancel" : "Remove noise (" + what + ")") + "</button>" + (cleaned ? '<button type="button" class="vd-btn vd-sm" id="vd-dn-off">Use the original sound</button>' : "") + '</div><p class="vd-sub" id="vd-dn-st">' + (cleaning && dnLastSt ? esc(dnLastSt) : cleaned ? cleaned + " of " + n + " have noise removed." : "Takes out hum, hiss and room noise. The first time, the AI model downloads (a few MB).") + "</p></div>";
 		h += '<div class="vd-clean"><div class="vd-grid"><label class="vd-f"><span>Normalize loudness to</span><select id="vd-ln-tgt">' + [[-14, "-14 LUFS (YouTube, loud)"], [-16, "-16 LUFS (videos, podcasts)"], [-19, "-19 LUFS (quieter)"], [-23, "-23 LUFS (TV, EBU R128)"]].map(function (q) { return '<option value="' + q[0] + '"' + ((UI.lnTgt || -16) === q[0] ? " selected" : "") + ">" + q[1] + "</option>"; }).join("") + '</select></label></div><div class="vd-row"><button type="button" class="vd-btn vd-sm" id="vd-ln-go">Normalize loudness (' + what + ')</button></div><p class="vd-sub" id="vd-ln-st">Sets each clip inside to the target loudness, never clipping. The group&rsquo;s own volume still applies on top.</p></div></div>';
 		return h;
 	}
@@ -6217,7 +6219,9 @@
 	// cleaned + a little of the original mixed back (V.dnBlend: 100% = none, 50% = the noise 20 dB down, 0% = the original).
 	// Long clips go through in 5-minute pieces (V.dnPieces): only one piece of the original is in memory at a time, the AI model never sees
 	// an hour at once, and the result is stored in pieces too (VE.cleanStore). Identical channels are kept once.
-	async function cleanClip(c, strength, D, stEl, onFrac, signal) {
+	function blockMs(x, i0, i1, out) { var blk = 2400; for (var i = i0; i < i1; i += blk) { var e = 0, je = Math.min(i1, i + blk); for (var j = i; j < je; j++) e += x[j] * x[j]; if (je > i) out.push(e / (je - i)); } }
+	function floorDb(arr) { if (!arr.length) return NaN; var s2 = arr.slice().sort(function (a, b) { return a - b; }); var v = s2[Math.floor(s2.length * 0.1)]; return v > 0 ? 10 * Math.log10(v) : -120; }
+	async function cleanClip(c, strength, D, stEl, onFrac, signal, meas) {
 		var m = VE.media(c.media); if (!m) return false;
 		var a = c.clean && c.clean.full ? c.clean.a : Math.max(0, c.in - (c.xin || 0) * (c.speed || 1) - 0.25), b = c.clean && c.clean.full ? c.clean.b : Math.min(m.dur, c.out + 0.25);
 		if (c.clean && c.clean.full && (a > c.in - (c.xin || 0) * (c.speed || 1) + 0.01 || b < c.out - 0.01)) { a = Math.max(0, c.in - (c.xin || 0) * (c.speed || 1) - 0.25); b = Math.min(m.dur, c.out + 0.25); }
@@ -6243,10 +6247,11 @@
 				for (var k = 0; k < wetOut.length; k++) if (k === 0 || wetOut[k] !== wetOut[0]) put(wetOut, k, out[k] || out[0], p);
 				wp = out;
 			} else wp = wetOut.map(function (w) { return w.subarray(p.r0, p.r1); });
+			if (meas) blockMs(dry[0], p.i0 - p.r0, p.i1 - p.r0, meas.b);
 			if (mixing) {
 				if (!mixOut) mixOut = alloc(wetOut, wetOut.length > 1 && wetOut[1] === wetOut[0]); else if (wetOut.length > 1 && wetOut[1] !== wetOut[0]) unshare(mixOut);
-				for (var k2 = 0; k2 < mixOut.length; k2++) if (k2 === 0 || mixOut[k2] !== mixOut[0]) put(mixOut, k2, V.dnKeepVoice(V.dnBlend(wp[k2] || wp[0], dry[k2] || dry[0], strength), dry[k2] || dry[0], keep, RATE), p);
-			}
+				for (var k2 = 0; k2 < mixOut.length; k2++) if (k2 === 0 || mixOut[k2] !== mixOut[0]) { var res = V.dnKeepVoice(V.dnBlend(wp[k2] || wp[0], dry[k2] || dry[0], strength), dry[k2] || dry[0], keep, RATE); if (k2 === 0 && meas) blockMs(res, p.i0 - p.r0, p.i1 - p.r0, meas.a); put(mixOut, k2, res, p); }
+			} else if (meas) blockMs(wp[0], p.i0 - p.r0, p.i1 - p.r0, meas.a);
 			dry = null; wp = null;
 			if (onFrac) onFrac((j + 1) / np);
 		}
@@ -6265,30 +6270,103 @@
 		var msg = e && (e.name === "QuotaExceededError" || /quota|space|too large/i.test(e.message || "")) ? "it ran out of the storage this window allows" : (e && e.message || String(e));
 		return " This browser would not keep the cleaned sound for next time (" + msg + "): it plays and exports until you close this tab. Private windows only let a page keep a little; open mes.fm/video in a normal window to have it remembered.";
 	}
+	// While a clean-up runs it shows everywhere: a banner over the preview (percent + Cancel + Show), a striped bar with the percent on each
+	// clip being cleaned (VE.cleanBusy, drawn by timeline.js), a pill in the top bar, a badge on the Audio effects tab, the browser tab
+	// (MESTabProgress), and the properties section is scrolled into view and flashes. At the end: a toast with how much quieter the
+	// background got, plus Compare and Undo.
+	VE.cleanBusy = {};
+	var dnLastSt = "";
+	function jobEls() {
+		var j = $("vd-job");
+		if (!j) {
+			j = document.createElement("div"); j.className = "vd-job"; j.id = "vd-job"; j.setAttribute("role", "status"); j.setAttribute("aria-live", "polite"); j.hidden = true;
+			j.innerHTML = '<span class="vd-job-ic" aria-hidden="true">&#128266;</span><div class="vd-job-m"><b id="vd-job-t"></b><span class="vd-job-s" id="vd-job-s"></span><div class="vd-bar"><i id="vd-job-bar"></i></div></div><button type="button" class="vd-btn vd-sm" id="vd-job-show" title="Show the clip and its Clean up settings">Show</button><button type="button" class="vd-btn vd-sm" id="vd-job-x">Cancel</button>';
+			$("vd-toast").parentNode.appendChild(j);
+			$("vd-job-x").onclick = function () { if (dnAbort) dnAbort.abort(); };
+			$("vd-job-show").onclick = function () { var ids = Object.keys(VE.cleanBusy); if (ids.length) { VE.sel = ids; VE.emit("select"); var c = V.clip(VE.P, ids[0]); if (c && VE.tl.reveal) VE.tl.reveal(c.start); } setTimeout(flashClean, 60); };
+		}
+		var pill = $("vd-busyp");
+		if (!pill) {
+			pill = document.createElement("button"); pill.type = "button"; pill.className = "vd-busyp"; pill.id = "vd-busyp"; pill.hidden = true; pill.title = "Noise removal is running: click to see it";
+			var sv = $("vd-saved"); sv.parentNode.insertBefore(pill, sv.nextSibling);
+			pill.onclick = function () { $("vd-job-show").click(); };
+		}
+		return j;
+	}
+	function flashClean() {
+		var tg = $("vd-tgl-right"); if (tg && tg.getAttribute("aria-pressed") === "false") tg.click();
+		var st = $("vd-dn-st"), box = st && st.closest(".vd-clean"); if (!box) return;
+		box.scrollIntoView({ block: "nearest", behavior: "smooth" });
+		box.classList.remove("vd-flash"); void box.offsetWidth; box.classList.add("vd-flash");
+	}
+	function jobSet(title, sub, frac) {
+		var j = jobEls(); j.hidden = false; j.classList.add("is-on");
+		$("vd-job-t").textContent = title; $("vd-job-s").textContent = sub || "";
+		var pc = frac == null ? null : Math.max(0, Math.min(100, Math.round(frac * 100)));
+		$("vd-job-bar").style.width = (pc == null ? 0 : pc) + "%"; j.classList.toggle("is-ind", pc == null);
+		var pill = $("vd-busyp"); pill.hidden = false; pill.textContent = "\u27F3 Removing noise" + (pc == null ? "" : " " + pc + "%");
+		var tab = document.querySelector('#vd-rail [data-cat="afx"]'); if (tab) { tab.classList.add("is-busy"); tab.setAttribute("data-busy", pc == null ? "\u2026" : pc + "%"); }
+	}
+	function jobEnd() {
+		var j = $("vd-job"); if (j) { j.hidden = true; j.classList.remove("is-on"); }
+		var pill = $("vd-busyp"); if (pill) pill.hidden = true;
+		var tab = document.querySelector('#vd-rail [data-cat="afx"]'); if (tab) { tab.classList.remove("is-busy"); tab.removeAttribute("data-busy"); }
+		VE.cleanBusy = {}; document.querySelectorAll("#vd .vd-busy").forEach(function (e) { e.remove(); });
+	}
+	function busyClip(id, f) {
+		VE.cleanBusy[id] = f; var pc = Math.round(f * 100);
+		document.querySelectorAll('#vd .vd-clip[data-id="' + id + '"]').forEach(function (el) {
+			var b = el.querySelector(".vd-busy");
+			if (!b) { b = document.createElement("i"); b.className = "vd-busy"; b.title = "Removing background noise from this clip"; b.innerHTML = "<s></s><b></b>"; el.appendChild(b); }
+			b.style.setProperty("--p", pc + "%"); b.querySelector("b").textContent = "Removing noise " + pc + "%";
+		});
+	}
+	function clipName(c) { var m = VE.media(c.media); return m ? m.name : "this clip"; }
+	function toastActs(msg, acts, ms) {
+		var t = $("vd-toast"); clearTimeout(toastT); t.textContent = ""; t.hidden = false;
+		var sp = document.createElement("span"); sp.textContent = msg; t.appendChild(sp);
+		if (acts && acts.length) { var row = document.createElement("span"); row.className = "vd-toast-acts"; acts.forEach(function (a) { var b = document.createElement("button"); b.type = "button"; b.className = "vd-btn vd-sm" + (a.primary ? " vd-primary" : ""); b.textContent = a.label; b.onclick = function () { t.hidden = true; a.fn(); }; row.appendChild(b); }); t.appendChild(row); }
+		var x = document.createElement("button"); x.type = "button"; x.className = "vd-toast-x"; x.setAttribute("aria-label", "Close"); x.innerHTML = "&times;"; x.onclick = function () { t.hidden = true; }; t.appendChild(x);
+		var hold = false; t.onmouseenter = function () { hold = true; }; t.onmouseleave = function () { hold = false; };
+		(function wait(left) { toastT = setTimeout(function () { if (hold) wait(1500); else t.hidden = true; }, left); })(ms || 14000);
+	}
 	async function denoise(list) {
 		if (cleaning) { if (dnAbort) dnAbort.abort(); return; }
-		var stEl = function (t) { var e = $("vd-dn-st"); if (e) e.textContent = t; };
+		var stEl = function (t) { dnLastSt = t; var e = $("vd-dn-st"); if (e) e.textContent = t; };
+		var first = list[0], what = list.length > 1 ? list.length + " clips" : "\u201C" + clipName(first) + "\u201D";
+		jobSet("Removing background noise from " + what, "Getting ready\u2026", null); list.forEach(function (c) { busyClip(c.id, 0); });
+		setTimeout(flashClean, 80);
 		var D = await loadDenoise();
-		if (!D || typeof D.process !== "function") { stEl("Noise removal could not load. Check your connection and try again."); return; }
+		if (!D || typeof D.process !== "function") { jobEnd(); stEl("Noise removal could not load. Check your connection and try again."); toast("Noise removal could not load. Check your connection and try again.", 7000); return; }
 		cleaning = true; dnAbort = new AbortController(); dnStoreErr = null; dnGoLabel();
-		var strength = UI.dnStr == null ? 1 : UI.dnStr, done = 0; var tp = tabTask("Removing noise" + (list.length > 1 ? " from " + list.length + " clips" : ""));
+		var strength = UI.dnStr == null ? 1 : UI.dnStr, done = 0, meas = { b: [], a: [] }, curJ = 0; var tp = tabTask("Removing noise" + (list.length > 1 ? " from " + list.length + " clips" : ""));
+		var lastPaint = 0;
+		function prog(frac, sub) {
+			var now = Date.now(); if (now - lastPaint < 150 && frac < 1) return; lastPaint = now;
+			jobSet("Removing background noise from " + what + "\u2026 " + Math.round(frac * 100) + "%", sub, frac);
+		}
 		try {
-			if (D.load) { stEl("Loading the noise-removal model..."); await D.load({ model: UI.dnModel || "auto", onProgress: function (x) { stEl("Loading the noise-removal model... " + Math.round((x && x.progress != null ? x.progress : x) * 100) + "%"); } }); }
+			if (D.load) { stEl("Loading the noise-removal model..."); jobSet("Removing background noise from " + what, "Loading the noise-removal model (first time only)\u2026", null); await D.load({ model: UI.dnModel || "auto", onProgress: function (x) { var f = x && x.progress != null ? x.progress : x; stEl("Loading the noise-removal model... " + Math.round(f * 100) + "%"); jobSet("Removing background noise from " + what, "Loading the noise-removal model\u2026 " + Math.round(f * 100) + "%", f); } }); }
 			for (var j = 0; j < list.length; j++) {
+				curJ = j;
 				var tag = list.length > 1 ? "Clip " + (j + 1) + " of " + list.length + ": " : "";
-				if (await cleanClip(list[j], strength, D, function (t) { stEl(tag + t); }, function (fx) { tp.set((j + fx) / list.length); }, dnAbort.signal)) done++;
+				if (await cleanClip(list[j], strength, D, function (t) { stEl(tag + t); }, function (fx) { var f = (curJ + fx) / list.length; tp.set(f); busyClip(list[curJ].id, fx); prog(f, (list.length > 1 ? tag + clipName(list[curJ]) + " \u00B7 " : "") + "You can keep editing while it works."); }, dnAbort.signal, meas)) done++;
+				busyClip(list[j].id, 1);
 			}
-			tp.done(); cleaning = false; dnAbort = null; VE.commit("Remove noise");
+			tp.done(); cleaning = false; dnAbort = null; jobEnd(); VE.commit("Remove noise");
 			var note = dnStoreErr ? storeNote(dnStoreErr) : "";
-			toast("Noise removed from " + done + " clip" + (done > 1 ? "s" : "") + "." + (note || " Press Play to hear it, or Compare before / after to hear exactly what was taken out."));
-			if (note) stEl("Noise removed." + note);
+			var fb = floorDb(meas.b), fa = floorDb(meas.a), drop = isFinite(fb) && isFinite(fa) ? fb - fa : NaN;
+			var msg = "Done: noise removed from " + (list.length > 1 ? done + " clip" + (done > 1 ? "s" : "") : what) + (isFinite(drop) && drop > 0.5 ? " (background \u2212" + drop.toFixed(1) + " dB quieter)" : "") + "." + (note || "");
+			stEl("Done: noise removed" + (isFinite(drop) && drop > 0.5 ? ", background " + drop.toFixed(1) + " dB quieter" : "") + "." + note);
+			var acts = [{ label: "Compare before / after", primary: true, fn: function () { var c = V.clip(VE.P, first.id); if (c) VE.compareSound(c); } }, { label: "Undo", fn: function () { if (/noise/i.test(VE.hist.undoLabel() || "")) VE.undo(); } }];
+			toastActs(msg, acts, note ? 20000 : 14000);
 		} catch (e) {
 			var aborted = e && e.name === "AbortError";
-			tp.fail(aborted ? "Cancelled" : "Failed");
-			if (aborted) { if (done) VE.commit("Remove noise"); stEl("Cancelled." + (done ? " " + done + " clip" + (done > 1 ? "s were" : " was") + " already done." : " Nothing was changed.")); }
-			else { stEl("Noise removal failed: " + (e && e.message || e) + (/memory|allocation|array buffer/i.test(e && e.message || "") ? ". The browser ran out of memory: close other tabs, or split the clip (S) and clean the parts one at a time." : "")); if (window.console) console.error(e); }
+			tp.fail(aborted ? "Cancelled" : "Failed"); jobEnd();
+			if (aborted) { if (done) VE.commit("Remove noise"); stEl("Cancelled." + (done ? " " + done + " clip" + (done > 1 ? "s were" : " was") + " already done." : " Nothing was changed.")); toast("Noise removal cancelled." + (done ? " " + done + " clip" + (done > 1 ? "s were" : " was") + " already done." : " Nothing was changed."), 5000); }
+			else { var em = "Noise removal failed: " + (e && e.message || e) + (/memory|allocation|array buffer/i.test(e && e.message || "") ? ". The browser ran out of memory: close other tabs, or split the clip (S) and clean the parts one at a time." : ""); stEl(em); toast(em, 12000); if (window.console) console.error(e); }
 		}
-		cleaning = false; dnAbort = null; dnGoLabel();
+		cleaning = false; dnAbort = null; jobEnd(); dnGoLabel();
 	}
 	function dnGoLabel() { var go = $("vd-dn-go"); if (go) { go.textContent = cleaning ? "Cancel" : go.getAttribute("data-label") || go.textContent; go.classList.toggle("vd-primary", !cleaning); } }
 	async function normalize(list) {
