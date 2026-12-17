@@ -842,6 +842,13 @@
         var s = document.createElement("script"); s.id = "mes-hgrip-js"; s.src = "/main_js/height-grip.js?v=2"; s.async = true; document.head.appendChild(s);
     }
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", gripLoader); else gripLoader();
+    /* Masonry (2026-12-17): card grids with uneven heights pack upward with no holes (main_js/masonry.js). Keep this list in step with SEL there. */
+    function masonryLoader() {
+        var sel = "[data-masonry],.hx-cols,.hx-eqgrid,.sx-cols,.sx-tables,.gj-cols,.cr-cols,.md-cols,.bz-cols,.em-mgx,.em-tables,.pe-lab-grid,.pe-graphs,.gr-ugrid,#px .px-cols,.so-grid,#si .si-cols,#si .si-tgrid,#sg .sg-markets,#sg .sg-two,.bh-tables,.mt-tables,.or-tables,.or-calc,.mb-tables,.up-grid,.ftl-grid,#sx .sx-groups,.ps-grid,#hr .hr-rgrid,#wm .wm-out,.bs-guide,.iv-wcards,.aid-checks,.gm-games,#ms .ms-sgrid,.gn-gl";
+        if (window.MESMasonry || !document.querySelector(sel) || document.getElementById("mes-masonry-js")) return;
+        var s = document.createElement("script"); s.id = "mes-masonry-js"; s.src = "/main_js/masonry.js?v=1"; s.async = true; document.head.appendChild(s);
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", masonryLoader); else masonryLoader();
     /* Fill window / Full screen for a whole tool that has no own fill mode (2026-12-12): data-mes-panel on the tool's root element
        puts a right-aligned bar at its top with main_js/panel-view.js's buttons (Esc closes, light / dark switch inside). */
     function panelLoader() {

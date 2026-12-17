@@ -934,9 +934,9 @@ $(document).ready(function(){
 				others.forEach(function (id) {
 					var o = el(id), t = layoutTop(o), l = layoutLeft(o);   // untransformed layout, so cards still gliding don't confuse the slot choice
 					if (!multi) { if (y > t + o.offsetHeight / 2) idx++; return; }
-					// columns: a card comes before the pointer when its row is above it, or it is on the pointer's row and to its left
-					if (y > t + o.offsetHeight) idx++;
-					else if (y >= t && x > l + o.offsetWidth / 2) idx++;
+					// columns (masonry): a card comes before the pointer when the pointer is past it
+					// (masonry places cards in order of their tops, so "before" = its middle is above the pointer, or it starts above and the pointer is right of its centre)
+					if (y > t + o.offsetHeight / 2 || (y >= t && x > l + o.offsetWidth / 2)) idx++;
 				});
 				var next = others.slice();
 				next.splice(idx, 0, eq.id);
@@ -1092,6 +1092,7 @@ $(document).ready(function(){
 			'.pc-eqs.pc-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.pc-eqs.pc-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}' +
 			'@media (max-width:700px){.pc-eqs.pc-eqs{grid-template-columns:minmax(0,1fr)}}' +
 			'.pc-eqs.pc-multi>.equation{container-type:inline-size;min-width:0}' +
+			'.pc-eqs.pc-masonry{grid-auto-rows:2px;row-gap:0;grid-auto-flow:row}' +
 			'@container (max-width:36em){.input-container{flex:0 0 100%;margin-left:0;padding-left:0}}' +
 			'.pc-toolbar-view{display:inline-flex}.pc-vwpop{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0.55em 0.8em;align-items:center;margin:0 0 0.8em auto;max-width:30em;padding:0.8em 0.9em;border:1px solid #cbcbcb;border-radius:0.6em;background:#f7f9fb;font-size:0.95em}' +
 			'.pc-vwpop[hidden]{display:none}.pc-vw-l{font-weight:700;color:#333}.pc-vw-seg{display:inline-flex;flex-wrap:wrap;gap:0.3em}' +
@@ -1125,7 +1126,33 @@ $(document).ready(function(){
 		}
 		// .pc-multi = the calculations really are side by side now (drag-to-reorder then works in two directions)
 		// count with .pc-multi off: its 'wide' spans (grid-column: span 2) add an implicit column in a 1-column grid, so 4 -> 1 stayed side by side (2026-12-13)
-		function multi() { var had = grid.classList.contains('pc-multi'); if (had) grid.classList.remove('pc-multi'); var n = getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length; grid.classList.toggle('pc-multi', n > 1); }
+		function multi() { var had = grid.classList.contains('pc-multi'); if (had) grid.classList.remove('pc-multi'); var n = getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length; grid.classList.toggle('pc-multi', n > 1); pack(); }
+		/* Masonry (2026-12-17): side by side, a grid row used to be as tall as its tallest calculation, leaving holes under the short ones.
+		   Now the grid has 2px rows and each box spans as many rows as it is tall (+ its bottom margin), so grid auto-placement drops every
+		   next box into the column that ends highest: no holes, DOM order kept (reading order, drag-to-reorder, saves unchanged), 'wide' spans still work.
+		   Each box is watched with a ResizeObserver (collapse, charts, "+" rows, text size, width), new boxes with a MutationObserver. */
+		var ROW = 2, packRO = window.ResizeObserver ? new ResizeObserver(function (es) { es.forEach(function (e) { span(e.target); }); }) : null, watched = [];
+		function items() { var out = []; Array.prototype.forEach.call(grid.children, function (c) { if (getComputedStyle(c).display === 'contents') Array.prototype.forEach.call(c.children, function (k) { out.push(k); }); else out.push(c); }); return out; }
+		function on() { return grid.classList.contains('pc-masonry'); }
+		function span(c) {
+			if (!on()) { c.style.gridRowEnd = ''; return; }
+			var h = c.offsetHeight; if (!h) { c.style.gridRowEnd = ''; return; }
+			var cs = getComputedStyle(c), m = (parseFloat(cs.marginTop) || 0) + (parseFloat(cs.marginBottom) || 0);
+			c.style.gridRowEnd = 'span ' + Math.max(1, Math.ceil((h + m) / ROW));
+		}
+		function pack() {
+			var want = grid.classList.contains('pc-multi') && !grid.classList.contains('pc-big');
+			if (on() !== want) grid.classList.toggle('pc-masonry', want);
+			var its = items();
+			watched.forEach(function (c) { if (its.indexOf(c) < 0) { if (packRO) packRO.unobserve(c); c.style.gridRowEnd = ''; } });
+			its.forEach(function (c) { if (packRO && watched.indexOf(c) < 0) packRO.observe(c); span(c); });
+			watched = its;
+		}
+		if (window.MutationObserver) {
+			new MutationObserver(function (ms) { if (ms.some(function (m) { return m.target === grid || (m.type === 'childList' && m.target.parentNode === grid); })) pack(); })
+				.observe(grid, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+		}
+		window.PCMasonry = { pack: pack };
 		if (window.ResizeObserver) new ResizeObserver(function () { multi(); }).observe(grid); else $(window).on('resize', multi);
 		function saveView() { var o = {}; if (V.c !== 'a') o.c = V.c; if (V.s === 0) o.s = 0; if (V.w && Object.keys(V.w).length) o.w = V.w; if (Object.keys(o).length) CALCULATOR.writeJ(VKEY, o); else try { localStorage.removeItem(VKEY); } catch (e) {} }
 		var pop = null;
