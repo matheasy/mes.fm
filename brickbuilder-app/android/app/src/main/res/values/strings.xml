@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Brick Builder</string>
+    <string name="title_activity_main">MES Brick Builder</string>
+    <string name="package_name">fm.mes.brickbuilder</string>
+    <string name="custom_url_scheme">fm.mes.brickbuilder</string>
+</resources>

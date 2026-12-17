@@ -762,11 +762,14 @@
 		var BALLS = { s: { name: 'small', m: 60, R: 20 }, m: { name: 'big', m: 250, R: 32 }, l: { name: 'huge', m: 900, R: 48 } };
 		var TARGETS = [['mine', '🧱 My build'], ['house', '🏠 Little house'], ['castle', '🏰 Castle tower'], ['robot', '🤖 Robot'], ['brick-wall', '🧱 Brick wall'], ['pyramid', '🔺 Pyramid'], ['snowman', '⛄ Snowman'], ['rocket', '🚀 Rocket'], ['tree', '🌳 Tree']];
 		var RAMS = [['truck', '🚚 Dump truck'], ['car', '🏎️ Race car'], ['sturdy-car', '🚗 Sturdy car'], ['flimsy-car', '🚙 Flimsy car']];
-		var D = { cmode: '', ctar: 'mine', cram: 'truck', cload: 200, cball: 'm', cswing: 55, cdrop: 150, cveh: 'flimsy-car', ctgt: 'concrete', cspd: 20, cgrip: 'normal', cslow: 0.25, ccam: 'follow', csnd: true, crot: 0 };
+		var D = { cmode: '', ctar: 'mine', cram: 'truck', cload: 200, cball: 'm', cswing: 55, cdrop: 150, cveh: 'flimsy-car', ctgt: 'concrete', cspd: 20, cgrip: 'normal', cslow: 0.25, ccam: 'follow', csnd: true, crot: 0, cauto: true };
 		for (var k in D) if (S[k] === undefined) S[k] = D[k];
 		var root = new T.Group(); root.visible = false; scene.add(root);
 		var env = new T.Group(); root.add(env);
 		var bodies = [], spawned = [], wall = null, ball = null, active = false, running = false, simT = 0, accT = 0, lastFrame = 0, rngS = 1, plane = null, stats = null, shake = 0, done = false;
+		/* video controls (2026-12-16): pause, speed, automatic slow motion at the impact, replay with a scrub bar.
+		   rec = what every shown frame looked like (body transforms, ball angle) + when wall parts came off, so a replay is exact. */
+		var paused = false, rec = { frames: [], all: [], wallOut: [] }, rp = null;
 		var XW = 0, WALL_H = 130, WALL_W = 640;
 		function ex(id) { return EX.filter(function (e) { return e.id === id; })[0]; }
 		function hasWheels(list) { return list.some(function (p) { return M.BY[p.t].shape === 'wheel'; }); }
@@ -869,6 +872,7 @@
 			H = S.cmode === 'hit' || S.cmode === 'drive' && S.ctgt === 'bricks' ? 1 / 2400 : 1 / 900;
 			running = false; done = false; simT = 0; accT = 0; plane = null; shake = 0; rngS = 12345;
 			bodies.concat(spawned).forEach(function (b) { root.remove(b.g); }); bodies = []; spawned = [];
+			rec.all.forEach(function (g) { root.remove(g); }); rec = { frames: [], all: [], wallOut: [] }; rp = null; paused = false; vctl();
 			if (!S.cmode) S.cmode = defMode();
 			buildEnv();
 			var sp = S.cspd / 3.6 * 1000;
@@ -996,7 +1000,7 @@
 			r.groups.forEach(function (g) {
 				if (g.held) return;
 				var list = g.parts.map(function (u) { return wall.w.byU[u]; }).map(function (p) { return { u: p.u, t: p.t, x: p.x, y: p.y, z: p.z, r: p.r, c: p.c }; });
-				list.forEach(function (p) { wall.g.remove(wall.meshes[p.u]); wall.w.remove(p.u); mass += M.BY[p.t].mass; });
+				list.forEach(function (p) { rec.wallOut.push({ t: simT, me: wall.meshes[p.u] }); wall.g.remove(wall.meshes[p.u]); wall.w.remove(p.u); mass += M.BY[p.t].mass; });
 				out += list.length;
 				var fake = { q: new T.Quaternion(), com: V(0, 0, 0), pos: V(wall.ox, 0, wall.oz), v: V(0, 0, 0), om: V(0, 0, 0), side: 1 };
 				var nb = makeBody(list, fake, 'wall'), hitIt = list.some(function (p) { return hit[p.u]; }), f = hitIt ? 0.55 + rng() * 0.3 : 0.15 + rng() * 0.25;
@@ -1135,6 +1139,7 @@
 				else if (S.ccam === 'top') { tgt = V(XW - sz * 1.2, 0, 0); pos = V(XW - sz * 1.2, sz * 5.5, 1); }
 				else { if (!jump) return; tgt = V(XW - sz, sz * 0.25, 0); pos = V(XW - sz * 3, sz * 1.6, sz * 2.6); }
 			}
+			var k = A.camScale ? A.camScale() : 1; if (k > 1.01) pos = tgt.clone().add(pos.clone().sub(tgt).multiplyScalar(k));   // narrow / partly covered views (phones) step back
 			if (jump) { orbit.target.copy(tgt); camera.position.copy(pos); }
 			else { orbit.target.lerp(tgt, 0.12); camera.position.lerp(pos, 0.12); }
 			orbit.update();
@@ -1188,6 +1193,92 @@
 			var msg = $('bb-smsg'); if (msg) { msg.textContent = vd && done ? vd[1] : ''; msg.className = 'bb-smsg' + (vd && done ? ' bb-smsg--' + vd[0] : ''); }
 		}
 
+		// ---------- speed, pause, replay ----------
+		var SPEEDS = [[1, '1×'], [0.5, '½×'], [0.25, '¼×'], [0.125, '⅛×'], [0.05, '1/20×']];
+		function speedName(v) { return v >= 1 ? 'real speed' : 'at ' + (SPEEDS.filter(function (x) { return x[0] === v; })[0] || [0, v + '×'])[1] + ' speed'; }
+		/* bullet time: from the first hit the clock drops to 1/20 (or the chosen speed if slower) for 0.35 s of sim time, then eases back */
+		function liveSpeed() {
+			var v = S.cslow;
+			if (S.cauto && stats && stats.impact) {
+				var a = simT - (stats.hitT || 0), slow = Math.min(v, 0.05);
+				if (a < 0.35) v = slow; else if (a < 0.9) v = slow + (v - slow) * (a - 0.35) / 0.55;
+			}
+			return v;
+		}
+		function record() {
+			var f = { t: simT, b: [], th: ball ? ball.th : null };
+			bodies.forEach(function (b) {
+				if (rec.all.indexOf(b.g) < 0) rec.all.push(b.g);
+				f.b.push([b.g, b.pos.x, b.pos.y, b.pos.z, b.q.x, b.q.y, b.q.z, b.q.w, b.roll ? b.dist : null]);
+			});
+			var last = rec.frames[rec.frames.length - 1];
+			if (last && last.t === f.t) rec.frames[rec.frames.length - 1] = f; else rec.frames.push(f);
+		}
+		function endT() { var l = rec.frames[rec.frames.length - 1]; return l ? l.t : 0; }
+		function applyAt(t) {
+			var fr = rec.frames, lo = 0, hi = fr.length - 1; if (hi < 0) return;
+			while (lo < hi) { var mid = (lo + hi + 1) >> 1; if (fr[mid].t <= t) lo = mid; else hi = mid - 1; }
+			var f = fr[lo], on = [];
+			f.b.forEach(function (x) {
+				var g = x[0]; on.push(g); if (!g.parent) root.add(g); g.visible = true;
+				g.position.set(x[1], x[2], x[3]); g.quaternion.set(x[4], x[5], x[6], x[7]);
+				if (x[8] != null) g.children.forEach(function (me) { if (me.userData.wheelR) me.rotation.x = -x[8] / me.userData.wheelR; });
+			});
+			rec.all.forEach(function (g) { if (on.indexOf(g) < 0) g.visible = false; });
+			if (wall) rec.wallOut.forEach(function (e) { if (e.t > t) { if (e.me.parent !== wall.g) wall.g.add(e.me); } else if (e.me.parent) e.me.parent.remove(e.me); });
+			if (ball && f.th != null) { ball.th = f.th; ballPos(ball); }
+			A.dirty();
+		}
+		function replay(fromT) {
+			if (!done || !rec.frames.length) return;
+			rp = { t: fromT == null ? 0 : fromT, playing: true }; lastFrame = 0; applyAt(rp.t); vctl();
+		}
+		function replayFrame(t) {
+			var dtr = lastFrame ? Math.min(0.05, (t - lastFrame) / 1000) : 1 / 60; lastFrame = t;
+			if (rp.playing) {
+				var v = S.cslow;
+				if (S.cauto && stats && stats.impact) { var a = rp.t - (stats.hitT || 0), slow = Math.min(v, 0.05); if (a >= 0 && a < 0.35) v = slow; else if (a >= 0.35 && a < 0.9) v = slow + (v - slow) * (a - 0.35) / 0.55; }
+				rp.t += dtr * v;
+				if (rp.t >= endT()) { rp.t = endT(); rp.playing = false; }
+				applyAt(rp.t); vctl();
+			}
+			return true;
+		}
+		function vctlTime() { var r = $('bb-vscrub'); if (r && !rp) { r.value = String(Math.round(1000 * (done ? 1 : 0))); } var tt = $('bb-vtime'); if (tt) tt.textContent = (rp ? rp.t : simT).toFixed(2) + ' s'; }
+		function vctl() {
+			var box = $('bb-vctl'); if (!box) return;
+			box.hidden = !(running || done);
+			var pp = $('bb-vplay');
+			if (rp) pp.textContent = rp.playing ? '❚❚' : '▶'; else if (running) pp.textContent = paused ? '▶' : '❚❚'; else pp.textContent = '▶';
+			pp.title = rp ? (rp.playing ? 'Pause the replay' : 'Play the replay') : running ? (paused ? 'Carry on' : 'Pause') : 'Replay';
+			$('bb-vrep').hidden = !done; $('bb-vscrub').disabled = !done;
+			if (rp) $('bb-vscrub').value = String(Math.round(1000 * rp.t / Math.max(1e-6, endT())));
+			var sp = SPEEDS.filter(function (x) { return x[0] === S.cslow; })[0]; $('bb-vspd').textContent = (sp ? sp[1] : S.cslow + '×') + ' ▾';
+			$('bb-vauto').setAttribute('aria-pressed', S.cauto ? 'true' : 'false');
+			$('bb-vrec').hidden = !(rp);
+			vctlTime();
+		}
+		function vctlWire() {
+			var box = $('bb-vctl'); if (!box) return;
+			box.innerHTML = '<button type="button" class="bb-vbtn" id="bb-vplay">▶</button>' +
+				'<button type="button" class="bb-vbtn" id="bb-vrep" title="Replay from the start">⏮ Replay</button>' +
+				'<input type="range" id="bb-vscrub" min="0" max="1000" value="0" aria-label="Scrub through the crash">' +
+				'<span class="bb-vtime" id="bb-vtime">0.00 s</span>' +
+				'<button type="button" class="bb-vbtn bb-vspd" id="bb-vspd" title="Playback speed (tap to change)">¼×</button>' +
+				'<button type="button" class="bb-vbtn" id="bb-vauto" title="Slow motion by itself at the moment of the hit">✨ Slow-mo</button>' +
+				'<span class="bb-vrec" id="bb-vrec" hidden>REPLAY</span>';
+			$('bb-vplay').onclick = function () {
+				if (rp) { if (!rp.playing && rp.t >= endT()) rp.t = 0; rp.playing = !rp.playing; lastFrame = 0; }
+				else if (running) { paused = !paused; lastFrame = 0; }
+				else if (done) replay(0);
+				vctl(); A.dirty();
+			};
+			$('bb-vrep').onclick = function () { replay(0); };
+			$('bb-vscrub').oninput = function () { if (!done) return; if (!rp) replay(0); rp.playing = false; rp.t = endT() * (+this.value) / 1000; applyAt(rp.t); vctl(); };
+			$('bb-vspd').onclick = function () { var i = SPEEDS.map(function (x) { return x[0]; }).indexOf(S.cslow); S.cslow = SPEEDS[(i + 1) % SPEEDS.length][0]; var sel = $('bb-cslow'); if (sel) sel.value = String(S.cslow); A.save(); vctl(); };
+			$('bb-vauto').onclick = function () { S.cauto = !S.cauto; A.save(); vctl(); };
+		}
+
 		// ---------- controls ----------
 		function opt(arr) { return arr.map(function (o) { return '<option value="' + o[0] + '">' + o[1] + '</option>'; }).join(''); }
 		function fillTargets() {
@@ -1207,6 +1298,7 @@
 			$('bb-cram').value = S.cram; $('bb-ctgt').value = S.ctgt; $('bb-cspd').value = S.cspd; $('bb-cgrip').value = S.cgrip; $('bb-cslow').value = String(S.cslow); $('bb-ccam').value = S.ccam; $('bb-csnd').checked = S.csnd;
 			$('bb-cball').value = S.cball; $('bb-cload').value = String(S.cload); $('bb-cswing').value = S.cswing; $('bb-cdrop').value = S.cdrop;
 			function ch(id, key, num, again) { $(id).onchange = function () { S[key] = num ? +this.value : this.value; A.save(); if (again) reset(); }; }
+			vctlWire(); $('bb-cslow').addEventListener('change', vctl);
 			ch('bb-ctar', 'ctar', false, true); ch('bb-cram', 'cram', false, true); ch('bb-cveh', 'cveh', false, true); ch('bb-ctgt', 'ctgt', false, true); ch('bb-cgrip', 'cgrip', false, true); ch('bb-cslow', 'cslow', true); ch('bb-ccam', 'ccam', false); ch('bb-cball', 'cball', false, true); ch('bb-cload', 'cload', true, true);
 			$('bb-ccam').addEventListener('change', function () { setCam(true); A.dirty(); });
 			[['bb-cspd', 'cspd'], ['bb-cswing', 'cswing'], ['bb-cdrop', 'cdrop']].forEach(function (x) {
@@ -1222,18 +1314,20 @@
 			if (running || done) reset();
 			if (!bodies.length && !ball) return;
 			if (S.csnd) sound(0.001, 0.01);
-			running = true; lastFrame = 0; status('Smashing… (' + (S.cslow < 1 ? 'slow motion' : 'real speed') + ')');
+			running = true; paused = false; lastFrame = 0; record(); vctl(); status('Smashing… (' + speedName(S.cslow) + (S.cauto ? ', slow motion at the hit' : '') + ')');
 			$('bb-sgo').textContent = '💥 Smashing…'; results();
 		}
-		function finish() { running = false; done = true; status('Done. Press 💥 Smash it! to do it again, or change something.'); $('bb-sgo').textContent = '💥 Again!'; }
+		function finish() { running = false; done = true; record(); vctl(); status('Done. ▶ Replay it from any moment with the bar, or press 💥 Again!'); $('bb-sgo').textContent = '💥 Again!'; }
 		function frame(t) {
 			if (!active) return false;
+			if (rp) return replayFrame(t);
 			if (!running) return false;
 			var dtr = lastFrame ? Math.min(0.05, (t - lastFrame) / 1000) : 1 / 60; lastFrame = t;
-			accT += dtr * S.cslow;
+			if (paused) return false;
+			accT += dtr * liveSpeed();
 			var n = 0;
 			while (accT >= H && n < 1200) { step(H); accT -= H; n++; }
-			sync(); setCam(false);
+			sync(); setCam(false); record(); vctlTime();
 			if (shake > 0.01) { camera.position.x += (Math.random() - 0.5) * shake * 6; camera.position.y += (Math.random() - 0.5) * shake * 6; shake *= 0.85; }
 			if (isDone()) finish();
 			results();
@@ -1250,11 +1344,11 @@
 			$('bb-status').textContent = 'Smash mode: drag to look around, scroll to zoom. Space bar = smash.';
 		}
 		function exit() {
-			active = false; running = false; root.visible = false; A.setBuildVisible(true); A.sunTo(null); $('bb-status').textContent = '';
+			active = false; running = false; rp = null; paused = false; root.visible = false; A.setBuildVisible(true); A.sunTo(null); $('bb-status').textContent = '';
 		}
 		fill();
-		return { enter: enter, exit: exit, frame: frame, active: function () { return active; }, go: go, reset: reset, debug: function () { return { mode: S.cmode, bodies: bodies.map(function (b) { return [b.kind, b.parts.length, Math.round(b.pos.x), Math.round(b.pos.y), Math.round(b.v.x)]; }), wall: wall && wall.w.parts.length, ball: ball && { th: ball.th, om: ball.om, hits: ball.hits }, stats: stats, simT: simT, running: running, done: done }; },
-			run: function (sec) { if (!running) go(); var steps = Math.round(sec / H); for (var i = 0; i < steps && running; i++) { step(H); if (i % 90 === 0 && isDone()) finish(); } sync(); results(); setCam(true); A.dirty(); return { bodies: bodies.length, stats: stats }; } };
+		return { enter: enter, exit: exit, frame: frame, active: function () { return active; }, go: go, reset: reset, replay: replay, rec: function () { return { frames: rec.frames.length, end: endT(), rp: rp, all: rec.all.length, wallOut: rec.wallOut.length }; }, debug: function () { return { mode: S.cmode, bodies: bodies.map(function (b) { return [b.kind, b.parts.length, Math.round(b.pos.x), Math.round(b.pos.y), Math.round(b.v.x)]; }), wall: wall && wall.w.parts.length, ball: ball && { th: ball.th, om: ball.om, hits: ball.hits }, stats: stats, simT: simT, running: running, done: done }; },
+			run: function (sec) { if (!running) go(); var steps = Math.round(sec / H); var every = Math.max(1, Math.round(1 / 60 / H)); for (var i = 0; i < steps && running; i++) { step(H); if (i % every === 0) { sync(); record(); } if (i % 90 === 0 && isDone()) finish(); } sync(); results(); setCam(true); A.dirty(); return { bodies: bodies.length, stats: stats }; } };
 	};
 })();
 
@@ -1347,12 +1441,14 @@
 		$('bb-cname').textContent = M.COLORS[S.color][0];
 		if (markPalette._c !== S.color) { markPalette._c = S.color; Array.prototype.forEach.call($('bb-parts').querySelectorAll('[data-part]'), function (b) { b.firstChild.outerHTML = partIcon(M.BY[b.dataset.part]); }); }
 	}
+	function buildTip() { return matchMedia('(pointer: coarse)').matches ? 'Tap where the ' + M.BY[S.part].name + ' should go, then tap Place here (or the same spot again).' : 'Click to add a ' + M.BY[S.part].name + '. Shift-click removes. R turns it.'; }
 	function setTool(t) {
 		S.tool = t; saveS();
 		Array.prototype.forEach.call(root.querySelectorAll('.bb-tool'), function (b) { b.setAttribute('aria-pressed', b.dataset.tool === t ? 'true' : 'false'); });
 		view.dataset.tool = t;
 		if (ghost) ghost.visible = false;
-		var tip = { build: 'Click to add a ' + M.BY[S.part].name + '. Shift-click removes. R turns it.', paint: 'Click a brick to paint it ' + M.COLORS[S.color][0].toLowerCase() + '.', remove: 'Click a brick to take it off.', pick: 'Click a brick to copy its part and colour.', load: 'Click a brick to put ' + M.fmtG(S.lw) + ' on it (click again to take it off).' };
+		if ($('bb-tplace')) tpEnd();
+		var tip = { build: buildTip(), paint: 'Click a brick to paint it ' + M.COLORS[S.color][0].toLowerCase() + '.', remove: 'Click a brick to take it off.', pick: 'Click a brick to copy its part and colour.', load: 'Click a brick to put ' + M.fmtG(S.lw) + ' on it (click again to take it off).' };
 		status(tip[t]);
 	}
 
@@ -1429,7 +1525,18 @@
 		pointerSetup();
 		requestAnimationFrame(loop);
 	}
-	function resize() { var w = Math.max(60, view.clientWidth), h = Math.max(60, view.clientHeight); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); dirty = true; }
+	function resize() {
+		if (!renderer) return; var w = Math.max(60, view.clientWidth), h = Math.max(60, view.clientHeight); renderer.setSize(w, h, false);
+		/* phone Fill window: the bottom sheet covers the lower part of the view, so centre the picture in the part above it */
+		var sh = 0;
+		if (typeof phoneFill === 'function' && phoneFill() && !root.classList.contains('bb-nopan')) {
+			var pn = root.querySelector(root.classList.contains('bb-shmore') || root.classList.contains('bb-smash') ? '.bb-right' : '.bb-left');
+			if (pn && pn.offsetParent) sh = Math.min(h * 0.6, pn.offsetHeight);
+		}
+		if (sh > 0) { camera.aspect = w / (h + sh); camera.setViewOffset(w, h + sh, 0, sh, w, h); }
+		else { camera.clearViewOffset(); camera.aspect = w / h; }
+		camera.updateProjectionMatrix(); dirty = true;
+	}
 	function buildBase() {
 		while (baseGroup.children.length) { var c = baseGroup.children.pop(); if (c.geometry && c.geometry !== GEO._stud) c.geometry.dispose(); }
 		var N = S.size, L = N * PX, col = new T.Color(colHex(S.bcol));
@@ -1486,7 +1593,7 @@
 		if (ghost) scene.remove(ghost);
 		ghost = new T.Mesh(geoFor(S.part), new T.MeshStandardMaterial({ color: new T.Color(colHex(S.color)), transparent: true, opacity: 0.55, depthWrite: false, emissive: new T.Color('#ffffff'), emissiveIntensity: 0.15 }));
 		ghost.visible = false; ghost.renderOrder = 2; scene.add(ghost); dirty = true;
-		status(S.tool === 'build' ? 'Click to add a ' + M.BY[S.part].name + '. Shift-click removes. R turns it.' : $('bb-status').textContent);
+		status(S.tool === 'build' ? buildTip() : $('bb-status').textContent);
 	}
 	function updateGhostMat() { if (ghost) { ghost.material.color.set(colHex(S.color)); dirty = true; } }
 
@@ -1521,7 +1628,8 @@
 	}
 	function showGhost(ev) {
 		if (!ghost) return;
-		if (S.tool !== 'build' || stepN != null || !S.ghost || ev.pointerType === 'touch' || (crash && crash.active())) { if (ghost.visible) { ghost.visible = false; dirty = true; } hover = null; return; }
+		if (ev.pointerType === 'touch' && !ev.__tp) return;
+		if (S.tool !== 'build' || stepN != null || (!S.ghost && !ev.__tp) || (crash && crash.active())) { if (ghost.visible) { ghost.visible = false; dirty = true; } hover = null; return; }
 		var h = hitAt(ev); if (!h) { ghost.visible = false; dirty = true; hover = null; return; }
 		var s = spot(h); hover = s;
 		placeMesh(ghost, { t: S.part, x: s.x, y: s.y, z: s.z, r: S.rot }); ghost.visible = true; dirty = true;
@@ -1533,8 +1641,14 @@
 		var h = hitAt(ev);
 		if (stepN != null) { toast('Showing building steps. Press "Show all" to build again.'); return; }
 		if (S.tool === 'build' && !ev.shiftKey) {
-			if (!h) return;
+			if (!h) { if (ev.pointerType === 'touch') tpEnd(); return; }
 			var s = spot(h);
+			/* Touch (2026-12-16): a finger has no hover preview, so the first tap shows where the part will go (ghost + "Place here");
+			   tapping the same spot again or the button places it, tapping elsewhere moves the preview. */
+			if (ev.pointerType === 'touch' && !ev.__place) {
+				if (!(tpPend && tpPend.x === s.x && tpPend.y === s.y && tpPend.z === s.z)) { tpShow(ev, s); return; }
+			}
+			tpEnd();
 			if (!W.fits({ u: -1, t: S.part, x: s.x, y: s.y, z: s.z, r: S.rot })) return toast('That spot is taken.');
 			W.add({ t: S.part, x: s.x, y: s.y, z: s.z, r: S.rot, c: S.color });
 			if (s.y > 300) toast('That is very high!');
@@ -1548,12 +1662,21 @@
 		if (S.tool === 'pick') { S.part = q.t; S.color = q.c; S.rot = q.r; S.cat = M.BY[q.t].cat; saveS(); drawParts(); setTool('build'); rebuildGhost(); toast('Picked ' + partLabel(q)); return; }
 		if (S.tool === 'load') { testU = q.u; if (loads[q.u]) delete loads[q.u]; else loads[q.u] = S.lw; commit(); return; }
 	}
+	var tpPend = null, tpEv = null;
+	function tpShow(ev, s) {
+		tpPend = s; tpEv = { clientX: ev.clientX, clientY: ev.clientY, pointerType: 'touch', __tp: 1 };
+		showGhost(tpEv); $('bb-tplace').hidden = false;
+	}
+	function tpEnd() { tpPend = null; tpEv = null; var b = $('bb-tplace'); if (b) b.hidden = true; if ($('bb-chip')) $('bb-chip').textContent = ''; if (ghost && ghost.visible) { ghost.visible = false; dirty = true; } }
 	function pointerSetup() {
+		$('bb-tpok').onclick = function () { if (!tpEv) return; var e = { clientX: tpEv.clientX, clientY: tpEv.clientY, pointerType: 'touch', __place: 1 }; clickAt(e); };
+		$('bb-tpno').onclick = tpEnd;
+		$('bb-tpturn').onclick = function () { if (!tpEv) return; S.rot = (S.rot + 1) % 4; saveS(); rebuildGhost(); var e = tpEv; tpPend = null; var h = hitAt(e); if (h) tpShow(e, spot(h)); else tpEnd(); };
 		ray = new T.Raycaster(); ndc = new T.Vector2();
 		var el = renderer.domElement, down = null;
 		el.addEventListener('pointerdown', function (e) { down = { x: e.clientX, y: e.clientY, b: e.button, t: Date.now(), touches: 1 }; view.focus({ preventScroll: true }); });
 		el.addEventListener('pointermove', function (e) { if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) down.moved = true; if (!down) showGhost(e); else if (!down.moved) showGhost(e); });
-		el.addEventListener('pointerleave', function () { if (ghost) { ghost.visible = false; dirty = true; } $('bb-chip').textContent = ''; });
+		el.addEventListener('pointerleave', function (e) { if (e.pointerType === 'touch') return; if (ghost) { ghost.visible = false; dirty = true; } $('bb-chip').textContent = ''; });
 		el.addEventListener('pointerup', function (e) {
 			var d = down; down = null; if (!d || d.moved || d.b !== 0) return;
 			if (e.pointerType === 'touch' && Date.now() - d.t > 650) return;
@@ -1570,9 +1693,16 @@
 		if (b.isEmpty()) b.set(new T.Vector3(0, 0, 0), new T.Vector3(S.size * PX, 40, S.size * PX));
 		return b;
 	}
+	/* distance that fits a sphere of radius r into the visible part of the view: the narrower of the vertical and horizontal angle,
+	   and with a phone bottom sheet only the part above it (camera.view offset, see resize) */
+	function fitDist(r) {
+		var t = Math.tan(camera.fov * Math.PI / 360), tv = t, th = t * camera.aspect, vw = camera.view;
+		if (vw && vw.enabled) tv = t * (vw.height - vw.offsetY) / vw.fullHeight;
+		return r / Math.sin(Math.atan(Math.min(tv, th))) * 0.95;
+	}
 	function setView(v, instant) {
 		var b = v === 'fit' ? bounds() : (function () { var bb = bounds(), L = S.size * PX; bb.expandByPoint(new T.Vector3(0, 0, 0)); bb.expandByPoint(new T.Vector3(L, 0, L)); return bb; })();
-		var c = b.getCenter(new T.Vector3()), r = b.getSize(new T.Vector3()).length() / 2, dist = r / Math.sin(camera.fov * Math.PI / 360) * 0.95;
+		var c = b.getCenter(new T.Vector3()), r = b.getSize(new T.Vector3()).length() / 2, dist = fitDist(r);
 		var dir = v === 'top' ? new T.Vector3(0, 1, 0.0001) : v === 'front' ? new T.Vector3(0, 0.12, 1) : v === 'side' ? new T.Vector3(1, 0.12, 0) : new T.Vector3(0.75, 0.75, 1.05);
 		if (v === 'fit') dir = camera.position.clone().sub(orbit.target).normalize();
 		camera.position.copy(c).add(dir.normalize().multiplyScalar(Math.max(60, dist)));
@@ -1835,8 +1965,12 @@
 		on = on == null ? !root.classList.contains('bb-fill') : on;
 		root.classList.toggle('bb-fill', on); document.documentElement.classList.toggle('bb-fill-on', on);
 		$('bb-fillbtn').setAttribute('aria-pressed', on ? 'true' : 'false'); $('bb-fillbtn').textContent = on ? '✕ Close' : '⤢ Fill window';
-		setTimeout(resize, 30);
+		setTimeout(function () { resize(); if (phoneFill()) setView('fit', true); }, 60);
 	}
+	/* phones (2026-12-16): in Fill window the 3D view fills the whole screen; the tool bar floats over its top and the parts or the
+	   "More" panel (strength, steps, list, settings) is a bottom sheet over it. ☰ Menus / ◧ Panel / ⚙ More show and hide them. */
+	function phoneFill() { return root.classList.contains('bb-fill') && matchMedia('(max-width:700px)').matches; }
+	function sheetMore(on) { root.classList.toggle('bb-shmore', !!on); var b = $('bb-fmore'); if (b) b.setAttribute('aria-pressed', on ? 'true' : 'false'); setTimeout(resize, 30); }
 	function menus(bar, pan) {
 		S.hbar = !!bar; S.hpan = !!pan; saveS();
 		root.classList.toggle('bb-nobar', S.hbar); root.classList.toggle('bb-nopan', S.hpan);
@@ -1878,6 +2012,7 @@
 		if (sm) { if (stepN != null) { if (playT) play(); setStep(null); } tab('crash'); }
 		else tab(S.btab && S.btab !== 'crash' && S.btab !== 'steps' ? S.btab : 'test');
 		if (sm && window.innerWidth < 700) $('bb-view').scrollIntoView({ block: 'nearest' });
+		setTimeout(resize, 30);
 	}
 	function syncControls() {
 		$('bb-stress').checked = S.stress; $('bb-anch').checked = S.anchored; $('bb-grip').value = S.grip; $('bb-lw').value = String(S.lw);
@@ -1895,7 +2030,9 @@
 		$('bb-empty').addEventListener('click', function (e) { if (e.target.closest('[data-act=examples]')) examplesDlg(); });
 		root.querySelector('.bb-ftools').addEventListener('click', function (e) {
 			var b = e.target.closest('[data-fm]'); if (!b) return; var f = b.dataset.fm;
-			if (f === 'menus') menus(false, false); else if (f === 'panel') menus(S.hbar, !S.hpan);
+			if (f === 'menus') { if (phoneFill()) menus(!S.hbar, S.hpan); else menus(false, false); }
+			else if (f === 'panel') menus(S.hbar, !S.hpan);
+			else if (f === 'more') { var on = !root.classList.contains('bb-shmore'); sheetMore(on); if (S.hpan) menus(S.hbar, false); }
 			else { if (document.fullscreenElement || document.webkitFullscreenElement) full(); else fill(false); }
 		});
 		root.querySelector('.bb-vtools').addEventListener('click', function (e) { var b = e.target.closest('[data-view]'); if (b && T) setView(b.dataset.view); });
@@ -1978,7 +2115,8 @@
 					try { initScene(); } catch (e) { $('bb-loading').innerHTML = '<div>The 3D view could not start (WebGL is off or not supported): ' + esc(e.message) + '</div>'; return; }
 					$('bb-loading').hidden = true; rebuildGhost(); refresh(); setView(W.parts.length ? 'fit' : 'iso', true);
 					if (window.BBCrash) crash = window.BBCrash({ T: T, M: M, S: S, scene: scene, camera: camera, orbit: orbit, geoFor: geoFor, matFor: matFor, placeMesh: placeMesh,
-						world: function () { return W; }, setBuildVisible: setBuildVisible, sunTo: sunTo, dirty: function () { dirty = true; }, save: saveS });
+						world: function () { return W; }, setBuildVisible: setBuildVisible, sunTo: sunTo, dirty: function () { dirty = true; }, save: saveS,
+						camScale: function () { var t = Math.tan(camera.fov * Math.PI / 360); return Math.min(3, fitDist(1) / (0.95 / Math.sin(Math.atan(t)))); } });
 					if (wantCrash || S.tab === 'crash') tab('crash');
 				})
 				.catch(function (e) { $('bb-loading').innerHTML = '<div>Could not load the 3D engine (' + esc(e.message) + '). Check the connection and reload.</div>'; });

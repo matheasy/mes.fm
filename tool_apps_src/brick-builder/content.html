@@ -55,6 +55,7 @@
 					<div class="bb-ftools" role="group" aria-label="Menus">
 						<button type="button" class="bb-vb" data-fm="menus" title="Show the menus again (H)">☰ Menus</button>
 						<button type="button" class="bb-vb" data-fm="panel" id="bb-fpanel" title="Show or hide the side panel (parts, colours, smash settings)">◧ Panel</button>
+						<button type="button" class="bb-vb bb-ponly" data-fm="more" id="bb-fmore" aria-pressed="false" title="Strength test, steps, parts list and settings">⚙ More</button>
 						<button type="button" class="bb-vb" data-fm="close" title="Leave full screen (Esc)">✕</button>
 					</div>
 					<div class="bb-vtools" role="group" aria-label="Views">
@@ -65,7 +66,9 @@
 						<button type="button" class="bb-vb" data-view="fit" title="Zoom to the build (.)">⌖ Fit</button>
 					</div>
 					<div class="bb-chip" id="bb-chip" aria-live="polite"></div>
+					<div class="bb-tplace" id="bb-tplace" role="group" aria-label="Place the part" hidden><button type="button" class="bb-b bb-b--pri" id="bb-tpok">✓ Place here</button><button type="button" class="bb-b" id="bb-tpturn" title="Turn the part">⟳ Turn</button><button type="button" class="bb-b" id="bb-tpno" aria-label="Cancel">✕</button></div>
 					<div class="bb-smsg" id="bb-smsg" aria-live="polite"></div>
+					<div class="bb-vctl" id="bb-vctl" role="group" aria-label="Playback" hidden></div>
 					<div class="bb-sbar" role="group" aria-label="Smash">
 						<button type="button" class="bb-b bb-b--pri bb-b--go" id="bb-sgo">💥 Smash it!</button>
 						<button type="button" class="bb-b" id="bb-sagain">↺ Put it back</button>
@@ -156,7 +159,7 @@
 					<div id="bb-cres"></div>
 					<details class="bb-how"><summary>More options</summary>
 						<label class="bb-row">Stud grip <select id="bb-cgrip"><option value="loose">Loose (old bricks)</option><option value="normal">Normal</option><option value="tight">Tight (new bricks)</option></select></label>
-						<label class="bb-row">Play it <select id="bb-cslow"><option value="1">at real speed</option><option value="0.25">in slow motion</option><option value="0.08">in super slow motion</option></select></label>
+						<label class="bb-row">Play it <select id="bb-cslow"><option value="1">at real speed</option><option value="0.5">at half speed</option><option value="0.25">in slow motion (¼)</option><option value="0.125">in slower motion (⅛)</option><option value="0.05">in super slow motion (1/20)</option></select></label>
 						<label class="bb-row">Camera <select id="bb-ccam"><option value="follow">Automatic</option><option value="side">From the side</option><option value="top">From above</option><option value="free">Free (drag to turn)</option></select></label>
 						<label class="bb-ck"><input type="checkbox" id="bb-csnd"> Crash sounds</label>
 					</details>

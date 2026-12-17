@@ -1,0 +1,12 @@
+{
+  "appId": "fm.mes.brickbuilder",
+  "appName": "MES Brick Builder",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#4c1d95"
+  },
+  "android": {
+    "backgroundColor": "#14161b"
+  }
+}

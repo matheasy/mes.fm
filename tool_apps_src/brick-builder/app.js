@@ -87,12 +87,14 @@
 		$('bb-cname').textContent = M.COLORS[S.color][0];
 		if (markPalette._c !== S.color) { markPalette._c = S.color; Array.prototype.forEach.call($('bb-parts').querySelectorAll('[data-part]'), function (b) { b.firstChild.outerHTML = partIcon(M.BY[b.dataset.part]); }); }
 	}
+	function buildTip() { return matchMedia('(pointer: coarse)').matches ? 'Tap where the ' + M.BY[S.part].name + ' should go, then tap Place here (or the same spot again).' : 'Click to add a ' + M.BY[S.part].name + '. Shift-click removes. R turns it.'; }
 	function setTool(t) {
 		S.tool = t; saveS();
 		Array.prototype.forEach.call(root.querySelectorAll('.bb-tool'), function (b) { b.setAttribute('aria-pressed', b.dataset.tool === t ? 'true' : 'false'); });
 		view.dataset.tool = t;
 		if (ghost) ghost.visible = false;
-		var tip = { build: 'Click to add a ' + M.BY[S.part].name + '. Shift-click removes. R turns it.', paint: 'Click a brick to paint it ' + M.COLORS[S.color][0].toLowerCase() + '.', remove: 'Click a brick to take it off.', pick: 'Click a brick to copy its part and colour.', load: 'Click a brick to put ' + M.fmtG(S.lw) + ' on it (click again to take it off).' };
+		if ($('bb-tplace')) tpEnd();
+		var tip = { build: buildTip(), paint: 'Click a brick to paint it ' + M.COLORS[S.color][0].toLowerCase() + '.', remove: 'Click a brick to take it off.', pick: 'Click a brick to copy its part and colour.', load: 'Click a brick to put ' + M.fmtG(S.lw) + ' on it (click again to take it off).' };
 		status(tip[t]);
 	}
 
@@ -169,7 +171,18 @@
 		pointerSetup();
 		requestAnimationFrame(loop);
 	}
-	function resize() { var w = Math.max(60, view.clientWidth), h = Math.max(60, view.clientHeight); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); dirty = true; }
+	function resize() {
+		if (!renderer) return; var w = Math.max(60, view.clientWidth), h = Math.max(60, view.clientHeight); renderer.setSize(w, h, false);
+		/* phone Fill window: the bottom sheet covers the lower part of the view, so centre the picture in the part above it */
+		var sh = 0;
+		if (typeof phoneFill === 'function' && phoneFill() && !root.classList.contains('bb-nopan')) {
+			var pn = root.querySelector(root.classList.contains('bb-shmore') || root.classList.contains('bb-smash') ? '.bb-right' : '.bb-left');
+			if (pn && pn.offsetParent) sh = Math.min(h * 0.6, pn.offsetHeight);
+		}
+		if (sh > 0) { camera.aspect = w / (h + sh); camera.setViewOffset(w, h + sh, 0, sh, w, h); }
+		else { camera.clearViewOffset(); camera.aspect = w / h; }
+		camera.updateProjectionMatrix(); dirty = true;
+	}
 	function buildBase() {
 		while (baseGroup.children.length) { var c = baseGroup.children.pop(); if (c.geometry && c.geometry !== GEO._stud) c.geometry.dispose(); }
 		var N = S.size, L = N * PX, col = new T.Color(colHex(S.bcol));
@@ -226,7 +239,7 @@
 		if (ghost) scene.remove(ghost);
 		ghost = new T.Mesh(geoFor(S.part), new T.MeshStandardMaterial({ color: new T.Color(colHex(S.color)), transparent: true, opacity: 0.55, depthWrite: false, emissive: new T.Color('#ffffff'), emissiveIntensity: 0.15 }));
 		ghost.visible = false; ghost.renderOrder = 2; scene.add(ghost); dirty = true;
-		status(S.tool === 'build' ? 'Click to add a ' + M.BY[S.part].name + '. Shift-click removes. R turns it.' : $('bb-status').textContent);
+		status(S.tool === 'build' ? buildTip() : $('bb-status').textContent);
 	}
 	function updateGhostMat() { if (ghost) { ghost.material.color.set(colHex(S.color)); dirty = true; } }
 
@@ -261,7 +274,8 @@
 	}
 	function showGhost(ev) {
 		if (!ghost) return;
-		if (S.tool !== 'build' || stepN != null || !S.ghost || ev.pointerType === 'touch' || (crash && crash.active())) { if (ghost.visible) { ghost.visible = false; dirty = true; } hover = null; return; }
+		if (ev.pointerType === 'touch' && !ev.__tp) return;
+		if (S.tool !== 'build' || stepN != null || (!S.ghost && !ev.__tp) || (crash && crash.active())) { if (ghost.visible) { ghost.visible = false; dirty = true; } hover = null; return; }
 		var h = hitAt(ev); if (!h) { ghost.visible = false; dirty = true; hover = null; return; }
 		var s = spot(h); hover = s;
 		placeMesh(ghost, { t: S.part, x: s.x, y: s.y, z: s.z, r: S.rot }); ghost.visible = true; dirty = true;
@@ -273,8 +287,14 @@
 		var h = hitAt(ev);
 		if (stepN != null) { toast('Showing building steps. Press "Show all" to build again.'); return; }
 		if (S.tool === 'build' && !ev.shiftKey) {
-			if (!h) return;
+			if (!h) { if (ev.pointerType === 'touch') tpEnd(); return; }
 			var s = spot(h);
+			/* Touch (2026-12-16): a finger has no hover preview, so the first tap shows where the part will go (ghost + "Place here");
+			   tapping the same spot again or the button places it, tapping elsewhere moves the preview. */
+			if (ev.pointerType === 'touch' && !ev.__place) {
+				if (!(tpPend && tpPend.x === s.x && tpPend.y === s.y && tpPend.z === s.z)) { tpShow(ev, s); return; }
+			}
+			tpEnd();
 			if (!W.fits({ u: -1, t: S.part, x: s.x, y: s.y, z: s.z, r: S.rot })) return toast('That spot is taken.');
 			W.add({ t: S.part, x: s.x, y: s.y, z: s.z, r: S.rot, c: S.color });
 			if (s.y > 300) toast('That is very high!');
@@ -288,12 +308,21 @@
 		if (S.tool === 'pick') { S.part = q.t; S.color = q.c; S.rot = q.r; S.cat = M.BY[q.t].cat; saveS(); drawParts(); setTool('build'); rebuildGhost(); toast('Picked ' + partLabel(q)); return; }
 		if (S.tool === 'load') { testU = q.u; if (loads[q.u]) delete loads[q.u]; else loads[q.u] = S.lw; commit(); return; }
 	}
+	var tpPend = null, tpEv = null;
+	function tpShow(ev, s) {
+		tpPend = s; tpEv = { clientX: ev.clientX, clientY: ev.clientY, pointerType: 'touch', __tp: 1 };
+		showGhost(tpEv); $('bb-tplace').hidden = false;
+	}
+	function tpEnd() { tpPend = null; tpEv = null; var b = $('bb-tplace'); if (b) b.hidden = true; if ($('bb-chip')) $('bb-chip').textContent = ''; if (ghost && ghost.visible) { ghost.visible = false; dirty = true; } }
 	function pointerSetup() {
+		$('bb-tpok').onclick = function () { if (!tpEv) return; var e = { clientX: tpEv.clientX, clientY: tpEv.clientY, pointerType: 'touch', __place: 1 }; clickAt(e); };
+		$('bb-tpno').onclick = tpEnd;
+		$('bb-tpturn').onclick = function () { if (!tpEv) return; S.rot = (S.rot + 1) % 4; saveS(); rebuildGhost(); var e = tpEv; tpPend = null; var h = hitAt(e); if (h) tpShow(e, spot(h)); else tpEnd(); };
 		ray = new T.Raycaster(); ndc = new T.Vector2();
 		var el = renderer.domElement, down = null;
 		el.addEventListener('pointerdown', function (e) { down = { x: e.clientX, y: e.clientY, b: e.button, t: Date.now(), touches: 1 }; view.focus({ preventScroll: true }); });
 		el.addEventListener('pointermove', function (e) { if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) down.moved = true; if (!down) showGhost(e); else if (!down.moved) showGhost(e); });
-		el.addEventListener('pointerleave', function () { if (ghost) { ghost.visible = false; dirty = true; } $('bb-chip').textContent = ''; });
+		el.addEventListener('pointerleave', function (e) { if (e.pointerType === 'touch') return; if (ghost) { ghost.visible = false; dirty = true; } $('bb-chip').textContent = ''; });
 		el.addEventListener('pointerup', function (e) {
 			var d = down; down = null; if (!d || d.moved || d.b !== 0) return;
 			if (e.pointerType === 'touch' && Date.now() - d.t > 650) return;
@@ -310,9 +339,16 @@
 		if (b.isEmpty()) b.set(new T.Vector3(0, 0, 0), new T.Vector3(S.size * PX, 40, S.size * PX));
 		return b;
 	}
+	/* distance that fits a sphere of radius r into the visible part of the view: the narrower of the vertical and horizontal angle,
+	   and with a phone bottom sheet only the part above it (camera.view offset, see resize) */
+	function fitDist(r) {
+		var t = Math.tan(camera.fov * Math.PI / 360), tv = t, th = t * camera.aspect, vw = camera.view;
+		if (vw && vw.enabled) tv = t * (vw.height - vw.offsetY) / vw.fullHeight;
+		return r / Math.sin(Math.atan(Math.min(tv, th))) * 0.95;
+	}
 	function setView(v, instant) {
 		var b = v === 'fit' ? bounds() : (function () { var bb = bounds(), L = S.size * PX; bb.expandByPoint(new T.Vector3(0, 0, 0)); bb.expandByPoint(new T.Vector3(L, 0, L)); return bb; })();
-		var c = b.getCenter(new T.Vector3()), r = b.getSize(new T.Vector3()).length() / 2, dist = r / Math.sin(camera.fov * Math.PI / 360) * 0.95;
+		var c = b.getCenter(new T.Vector3()), r = b.getSize(new T.Vector3()).length() / 2, dist = fitDist(r);
 		var dir = v === 'top' ? new T.Vector3(0, 1, 0.0001) : v === 'front' ? new T.Vector3(0, 0.12, 1) : v === 'side' ? new T.Vector3(1, 0.12, 0) : new T.Vector3(0.75, 0.75, 1.05);
 		if (v === 'fit') dir = camera.position.clone().sub(orbit.target).normalize();
 		camera.position.copy(c).add(dir.normalize().multiplyScalar(Math.max(60, dist)));
@@ -575,8 +611,12 @@
 		on = on == null ? !root.classList.contains('bb-fill') : on;
 		root.classList.toggle('bb-fill', on); document.documentElement.classList.toggle('bb-fill-on', on);
 		$('bb-fillbtn').setAttribute('aria-pressed', on ? 'true' : 'false'); $('bb-fillbtn').textContent = on ? '✕ Close' : '⤢ Fill window';
-		setTimeout(resize, 30);
+		setTimeout(function () { resize(); if (phoneFill()) setView('fit', true); }, 60);
 	}
+	/* phones (2026-12-16): in Fill window the 3D view fills the whole screen; the tool bar floats over its top and the parts or the
+	   "More" panel (strength, steps, list, settings) is a bottom sheet over it. ☰ Menus / ◧ Panel / ⚙ More show and hide them. */
+	function phoneFill() { return root.classList.contains('bb-fill') && matchMedia('(max-width:700px)').matches; }
+	function sheetMore(on) { root.classList.toggle('bb-shmore', !!on); var b = $('bb-fmore'); if (b) b.setAttribute('aria-pressed', on ? 'true' : 'false'); setTimeout(resize, 30); }
 	function menus(bar, pan) {
 		S.hbar = !!bar; S.hpan = !!pan; saveS();
 		root.classList.toggle('bb-nobar', S.hbar); root.classList.toggle('bb-nopan', S.hpan);
@@ -618,6 +658,7 @@
 		if (sm) { if (stepN != null) { if (playT) play(); setStep(null); } tab('crash'); }
 		else tab(S.btab && S.btab !== 'crash' && S.btab !== 'steps' ? S.btab : 'test');
 		if (sm && window.innerWidth < 700) $('bb-view').scrollIntoView({ block: 'nearest' });
+		setTimeout(resize, 30);
 	}
 	function syncControls() {
 		$('bb-stress').checked = S.stress; $('bb-anch').checked = S.anchored; $('bb-grip').value = S.grip; $('bb-lw').value = String(S.lw);
@@ -635,7 +676,9 @@
 		$('bb-empty').addEventListener('click', function (e) { if (e.target.closest('[data-act=examples]')) examplesDlg(); });
 		root.querySelector('.bb-ftools').addEventListener('click', function (e) {
 			var b = e.target.closest('[data-fm]'); if (!b) return; var f = b.dataset.fm;
-			if (f === 'menus') menus(false, false); else if (f === 'panel') menus(S.hbar, !S.hpan);
+			if (f === 'menus') { if (phoneFill()) menus(!S.hbar, S.hpan); else menus(false, false); }
+			else if (f === 'panel') menus(S.hbar, !S.hpan);
+			else if (f === 'more') { var on = !root.classList.contains('bb-shmore'); sheetMore(on); if (S.hpan) menus(S.hbar, false); }
 			else { if (document.fullscreenElement || document.webkitFullscreenElement) full(); else fill(false); }
 		});
 		root.querySelector('.bb-vtools').addEventListener('click', function (e) { var b = e.target.closest('[data-view]'); if (b && T) setView(b.dataset.view); });
@@ -718,7 +761,8 @@
 					try { initScene(); } catch (e) { $('bb-loading').innerHTML = '<div>The 3D view could not start (WebGL is off or not supported): ' + esc(e.message) + '</div>'; return; }
 					$('bb-loading').hidden = true; rebuildGhost(); refresh(); setView(W.parts.length ? 'fit' : 'iso', true);
 					if (window.BBCrash) crash = window.BBCrash({ T: T, M: M, S: S, scene: scene, camera: camera, orbit: orbit, geoFor: geoFor, matFor: matFor, placeMesh: placeMesh,
-						world: function () { return W; }, setBuildVisible: setBuildVisible, sunTo: sunTo, dirty: function () { dirty = true; }, save: saveS });
+						world: function () { return W; }, setBuildVisible: setBuildVisible, sunTo: sunTo, dirty: function () { dirty = true; }, save: saveS,
+						camScale: function () { var t = Math.tan(camera.fov * Math.PI / 360); return Math.min(3, fitDist(1) / (0.95 / Math.sin(Math.atan(t)))); } });
 					if (wantCrash || S.tab === 'crash') tab('crash');
 				})
 				.catch(function (e) { $('bb-loading').innerHTML = '<div>Could not load the 3D engine (' + esc(e.message) + '). Check the connection and reload.</div>'; });

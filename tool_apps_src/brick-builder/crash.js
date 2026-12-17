@@ -13,11 +13,14 @@
 		var BALLS = { s: { name: 'small', m: 60, R: 20 }, m: { name: 'big', m: 250, R: 32 }, l: { name: 'huge', m: 900, R: 48 } };
 		var TARGETS = [['mine', '🧱 My build'], ['house', '🏠 Little house'], ['castle', '🏰 Castle tower'], ['robot', '🤖 Robot'], ['brick-wall', '🧱 Brick wall'], ['pyramid', '🔺 Pyramid'], ['snowman', '⛄ Snowman'], ['rocket', '🚀 Rocket'], ['tree', '🌳 Tree']];
 		var RAMS = [['truck', '🚚 Dump truck'], ['car', '🏎️ Race car'], ['sturdy-car', '🚗 Sturdy car'], ['flimsy-car', '🚙 Flimsy car']];
-		var D = { cmode: '', ctar: 'mine', cram: 'truck', cload: 200, cball: 'm', cswing: 55, cdrop: 150, cveh: 'flimsy-car', ctgt: 'concrete', cspd: 20, cgrip: 'normal', cslow: 0.25, ccam: 'follow', csnd: true, crot: 0 };
+		var D = { cmode: '', ctar: 'mine', cram: 'truck', cload: 200, cball: 'm', cswing: 55, cdrop: 150, cveh: 'flimsy-car', ctgt: 'concrete', cspd: 20, cgrip: 'normal', cslow: 0.25, ccam: 'follow', csnd: true, crot: 0, cauto: true };
 		for (var k in D) if (S[k] === undefined) S[k] = D[k];
 		var root = new T.Group(); root.visible = false; scene.add(root);
 		var env = new T.Group(); root.add(env);
 		var bodies = [], spawned = [], wall = null, ball = null, active = false, running = false, simT = 0, accT = 0, lastFrame = 0, rngS = 1, plane = null, stats = null, shake = 0, done = false;
+		/* video controls (2026-12-16): pause, speed, automatic slow motion at the impact, replay with a scrub bar.
+		   rec = what every shown frame looked like (body transforms, ball angle) + when wall parts came off, so a replay is exact. */
+		var paused = false, rec = { frames: [], all: [], wallOut: [] }, rp = null;
 		var XW = 0, WALL_H = 130, WALL_W = 640;
 		function ex(id) { return EX.filter(function (e) { return e.id === id; })[0]; }
 		function hasWheels(list) { return list.some(function (p) { return M.BY[p.t].shape === 'wheel'; }); }
@@ -120,6 +123,7 @@
 			H = S.cmode === 'hit' || S.cmode === 'drive' && S.ctgt === 'bricks' ? 1 / 2400 : 1 / 900;
 			running = false; done = false; simT = 0; accT = 0; plane = null; shake = 0; rngS = 12345;
 			bodies.concat(spawned).forEach(function (b) { root.remove(b.g); }); bodies = []; spawned = [];
+			rec.all.forEach(function (g) { root.remove(g); }); rec = { frames: [], all: [], wallOut: [] }; rp = null; paused = false; vctl();
 			if (!S.cmode) S.cmode = defMode();
 			buildEnv();
 			var sp = S.cspd / 3.6 * 1000;
@@ -247,7 +251,7 @@
 			r.groups.forEach(function (g) {
 				if (g.held) return;
 				var list = g.parts.map(function (u) { return wall.w.byU[u]; }).map(function (p) { return { u: p.u, t: p.t, x: p.x, y: p.y, z: p.z, r: p.r, c: p.c }; });
-				list.forEach(function (p) { wall.g.remove(wall.meshes[p.u]); wall.w.remove(p.u); mass += M.BY[p.t].mass; });
+				list.forEach(function (p) { rec.wallOut.push({ t: simT, me: wall.meshes[p.u] }); wall.g.remove(wall.meshes[p.u]); wall.w.remove(p.u); mass += M.BY[p.t].mass; });
 				out += list.length;
 				var fake = { q: new T.Quaternion(), com: V(0, 0, 0), pos: V(wall.ox, 0, wall.oz), v: V(0, 0, 0), om: V(0, 0, 0), side: 1 };
 				var nb = makeBody(list, fake, 'wall'), hitIt = list.some(function (p) { return hit[p.u]; }), f = hitIt ? 0.55 + rng() * 0.3 : 0.15 + rng() * 0.25;
@@ -386,6 +390,7 @@
 				else if (S.ccam === 'top') { tgt = V(XW - sz * 1.2, 0, 0); pos = V(XW - sz * 1.2, sz * 5.5, 1); }
 				else { if (!jump) return; tgt = V(XW - sz, sz * 0.25, 0); pos = V(XW - sz * 3, sz * 1.6, sz * 2.6); }
 			}
+			var k = A.camScale ? A.camScale() : 1; if (k > 1.01) pos = tgt.clone().add(pos.clone().sub(tgt).multiplyScalar(k));   // narrow / partly covered views (phones) step back
 			if (jump) { orbit.target.copy(tgt); camera.position.copy(pos); }
 			else { orbit.target.lerp(tgt, 0.12); camera.position.lerp(pos, 0.12); }
 			orbit.update();
@@ -439,6 +444,92 @@
 			var msg = $('bb-smsg'); if (msg) { msg.textContent = vd && done ? vd[1] : ''; msg.className = 'bb-smsg' + (vd && done ? ' bb-smsg--' + vd[0] : ''); }
 		}
 
+		// ---------- speed, pause, replay ----------
+		var SPEEDS = [[1, '1×'], [0.5, '½×'], [0.25, '¼×'], [0.125, '⅛×'], [0.05, '1/20×']];
+		function speedName(v) { return v >= 1 ? 'real speed' : 'at ' + (SPEEDS.filter(function (x) { return x[0] === v; })[0] || [0, v + '×'])[1] + ' speed'; }
+		/* bullet time: from the first hit the clock drops to 1/20 (or the chosen speed if slower) for 0.35 s of sim time, then eases back */
+		function liveSpeed() {
+			var v = S.cslow;
+			if (S.cauto && stats && stats.impact) {
+				var a = simT - (stats.hitT || 0), slow = Math.min(v, 0.05);
+				if (a < 0.35) v = slow; else if (a < 0.9) v = slow + (v - slow) * (a - 0.35) / 0.55;
+			}
+			return v;
+		}
+		function record() {
+			var f = { t: simT, b: [], th: ball ? ball.th : null };
+			bodies.forEach(function (b) {
+				if (rec.all.indexOf(b.g) < 0) rec.all.push(b.g);
+				f.b.push([b.g, b.pos.x, b.pos.y, b.pos.z, b.q.x, b.q.y, b.q.z, b.q.w, b.roll ? b.dist : null]);
+			});
+			var last = rec.frames[rec.frames.length - 1];
+			if (last && last.t === f.t) rec.frames[rec.frames.length - 1] = f; else rec.frames.push(f);
+		}
+		function endT() { var l = rec.frames[rec.frames.length - 1]; return l ? l.t : 0; }
+		function applyAt(t) {
+			var fr = rec.frames, lo = 0, hi = fr.length - 1; if (hi < 0) return;
+			while (lo < hi) { var mid = (lo + hi + 1) >> 1; if (fr[mid].t <= t) lo = mid; else hi = mid - 1; }
+			var f = fr[lo], on = [];
+			f.b.forEach(function (x) {
+				var g = x[0]; on.push(g); if (!g.parent) root.add(g); g.visible = true;
+				g.position.set(x[1], x[2], x[3]); g.quaternion.set(x[4], x[5], x[6], x[7]);
+				if (x[8] != null) g.children.forEach(function (me) { if (me.userData.wheelR) me.rotation.x = -x[8] / me.userData.wheelR; });
+			});
+			rec.all.forEach(function (g) { if (on.indexOf(g) < 0) g.visible = false; });
+			if (wall) rec.wallOut.forEach(function (e) { if (e.t > t) { if (e.me.parent !== wall.g) wall.g.add(e.me); } else if (e.me.parent) e.me.parent.remove(e.me); });
+			if (ball && f.th != null) { ball.th = f.th; ballPos(ball); }
+			A.dirty();
+		}
+		function replay(fromT) {
+			if (!done || !rec.frames.length) return;
+			rp = { t: fromT == null ? 0 : fromT, playing: true }; lastFrame = 0; applyAt(rp.t); vctl();
+		}
+		function replayFrame(t) {
+			var dtr = lastFrame ? Math.min(0.05, (t - lastFrame) / 1000) : 1 / 60; lastFrame = t;
+			if (rp.playing) {
+				var v = S.cslow;
+				if (S.cauto && stats && stats.impact) { var a = rp.t - (stats.hitT || 0), slow = Math.min(v, 0.05); if (a >= 0 && a < 0.35) v = slow; else if (a >= 0.35 && a < 0.9) v = slow + (v - slow) * (a - 0.35) / 0.55; }
+				rp.t += dtr * v;
+				if (rp.t >= endT()) { rp.t = endT(); rp.playing = false; }
+				applyAt(rp.t); vctl();
+			}
+			return true;
+		}
+		function vctlTime() { var r = $('bb-vscrub'); if (r && !rp) { r.value = String(Math.round(1000 * (done ? 1 : 0))); } var tt = $('bb-vtime'); if (tt) tt.textContent = (rp ? rp.t : simT).toFixed(2) + ' s'; }
+		function vctl() {
+			var box = $('bb-vctl'); if (!box) return;
+			box.hidden = !(running || done);
+			var pp = $('bb-vplay');
+			if (rp) pp.textContent = rp.playing ? '❚❚' : '▶'; else if (running) pp.textContent = paused ? '▶' : '❚❚'; else pp.textContent = '▶';
+			pp.title = rp ? (rp.playing ? 'Pause the replay' : 'Play the replay') : running ? (paused ? 'Carry on' : 'Pause') : 'Replay';
+			$('bb-vrep').hidden = !done; $('bb-vscrub').disabled = !done;
+			if (rp) $('bb-vscrub').value = String(Math.round(1000 * rp.t / Math.max(1e-6, endT())));
+			var sp = SPEEDS.filter(function (x) { return x[0] === S.cslow; })[0]; $('bb-vspd').textContent = (sp ? sp[1] : S.cslow + '×') + ' ▾';
+			$('bb-vauto').setAttribute('aria-pressed', S.cauto ? 'true' : 'false');
+			$('bb-vrec').hidden = !(rp);
+			vctlTime();
+		}
+		function vctlWire() {
+			var box = $('bb-vctl'); if (!box) return;
+			box.innerHTML = '<button type="button" class="bb-vbtn" id="bb-vplay">▶</button>' +
+				'<button type="button" class="bb-vbtn" id="bb-vrep" title="Replay from the start">⏮ Replay</button>' +
+				'<input type="range" id="bb-vscrub" min="0" max="1000" value="0" aria-label="Scrub through the crash">' +
+				'<span class="bb-vtime" id="bb-vtime">0.00 s</span>' +
+				'<button type="button" class="bb-vbtn bb-vspd" id="bb-vspd" title="Playback speed (tap to change)">¼×</button>' +
+				'<button type="button" class="bb-vbtn" id="bb-vauto" title="Slow motion by itself at the moment of the hit">✨ Slow-mo</button>' +
+				'<span class="bb-vrec" id="bb-vrec" hidden>REPLAY</span>';
+			$('bb-vplay').onclick = function () {
+				if (rp) { if (!rp.playing && rp.t >= endT()) rp.t = 0; rp.playing = !rp.playing; lastFrame = 0; }
+				else if (running) { paused = !paused; lastFrame = 0; }
+				else if (done) replay(0);
+				vctl(); A.dirty();
+			};
+			$('bb-vrep').onclick = function () { replay(0); };
+			$('bb-vscrub').oninput = function () { if (!done) return; if (!rp) replay(0); rp.playing = false; rp.t = endT() * (+this.value) / 1000; applyAt(rp.t); vctl(); };
+			$('bb-vspd').onclick = function () { var i = SPEEDS.map(function (x) { return x[0]; }).indexOf(S.cslow); S.cslow = SPEEDS[(i + 1) % SPEEDS.length][0]; var sel = $('bb-cslow'); if (sel) sel.value = String(S.cslow); A.save(); vctl(); };
+			$('bb-vauto').onclick = function () { S.cauto = !S.cauto; A.save(); vctl(); };
+		}
+
 		// ---------- controls ----------
 		function opt(arr) { return arr.map(function (o) { return '<option value="' + o[0] + '">' + o[1] + '</option>'; }).join(''); }
 		function fillTargets() {
@@ -458,6 +549,7 @@
 			$('bb-cram').value = S.cram; $('bb-ctgt').value = S.ctgt; $('bb-cspd').value = S.cspd; $('bb-cgrip').value = S.cgrip; $('bb-cslow').value = String(S.cslow); $('bb-ccam').value = S.ccam; $('bb-csnd').checked = S.csnd;
 			$('bb-cball').value = S.cball; $('bb-cload').value = String(S.cload); $('bb-cswing').value = S.cswing; $('bb-cdrop').value = S.cdrop;
 			function ch(id, key, num, again) { $(id).onchange = function () { S[key] = num ? +this.value : this.value; A.save(); if (again) reset(); }; }
+			vctlWire(); $('bb-cslow').addEventListener('change', vctl);
 			ch('bb-ctar', 'ctar', false, true); ch('bb-cram', 'cram', false, true); ch('bb-cveh', 'cveh', false, true); ch('bb-ctgt', 'ctgt', false, true); ch('bb-cgrip', 'cgrip', false, true); ch('bb-cslow', 'cslow', true); ch('bb-ccam', 'ccam', false); ch('bb-cball', 'cball', false, true); ch('bb-cload', 'cload', true, true);
 			$('bb-ccam').addEventListener('change', function () { setCam(true); A.dirty(); });
 			[['bb-cspd', 'cspd'], ['bb-cswing', 'cswing'], ['bb-cdrop', 'cdrop']].forEach(function (x) {
@@ -473,18 +565,20 @@
 			if (running || done) reset();
 			if (!bodies.length && !ball) return;
 			if (S.csnd) sound(0.001, 0.01);
-			running = true; lastFrame = 0; status('Smashing… (' + (S.cslow < 1 ? 'slow motion' : 'real speed') + ')');
+			running = true; paused = false; lastFrame = 0; record(); vctl(); status('Smashing… (' + speedName(S.cslow) + (S.cauto ? ', slow motion at the hit' : '') + ')');
 			$('bb-sgo').textContent = '💥 Smashing…'; results();
 		}
-		function finish() { running = false; done = true; status('Done. Press 💥 Smash it! to do it again, or change something.'); $('bb-sgo').textContent = '💥 Again!'; }
+		function finish() { running = false; done = true; record(); vctl(); status('Done. ▶ Replay it from any moment with the bar, or press 💥 Again!'); $('bb-sgo').textContent = '💥 Again!'; }
 		function frame(t) {
 			if (!active) return false;
+			if (rp) return replayFrame(t);
 			if (!running) return false;
 			var dtr = lastFrame ? Math.min(0.05, (t - lastFrame) / 1000) : 1 / 60; lastFrame = t;
-			accT += dtr * S.cslow;
+			if (paused) return false;
+			accT += dtr * liveSpeed();
 			var n = 0;
 			while (accT >= H && n < 1200) { step(H); accT -= H; n++; }
-			sync(); setCam(false);
+			sync(); setCam(false); record(); vctlTime();
 			if (shake > 0.01) { camera.position.x += (Math.random() - 0.5) * shake * 6; camera.position.y += (Math.random() - 0.5) * shake * 6; shake *= 0.85; }
 			if (isDone()) finish();
 			results();
@@ -501,10 +595,10 @@
 			$('bb-status').textContent = 'Smash mode: drag to look around, scroll to zoom. Space bar = smash.';
 		}
 		function exit() {
-			active = false; running = false; root.visible = false; A.setBuildVisible(true); A.sunTo(null); $('bb-status').textContent = '';
+			active = false; running = false; rp = null; paused = false; root.visible = false; A.setBuildVisible(true); A.sunTo(null); $('bb-status').textContent = '';
 		}
 		fill();
-		return { enter: enter, exit: exit, frame: frame, active: function () { return active; }, go: go, reset: reset, debug: function () { return { mode: S.cmode, bodies: bodies.map(function (b) { return [b.kind, b.parts.length, Math.round(b.pos.x), Math.round(b.pos.y), Math.round(b.v.x)]; }), wall: wall && wall.w.parts.length, ball: ball && { th: ball.th, om: ball.om, hits: ball.hits }, stats: stats, simT: simT, running: running, done: done }; },
-			run: function (sec) { if (!running) go(); var steps = Math.round(sec / H); for (var i = 0; i < steps && running; i++) { step(H); if (i % 90 === 0 && isDone()) finish(); } sync(); results(); setCam(true); A.dirty(); return { bodies: bodies.length, stats: stats }; } };
+		return { enter: enter, exit: exit, frame: frame, active: function () { return active; }, go: go, reset: reset, replay: replay, rec: function () { return { frames: rec.frames.length, end: endT(), rp: rp, all: rec.all.length, wallOut: rec.wallOut.length }; }, debug: function () { return { mode: S.cmode, bodies: bodies.map(function (b) { return [b.kind, b.parts.length, Math.round(b.pos.x), Math.round(b.pos.y), Math.round(b.v.x)]; }), wall: wall && wall.w.parts.length, ball: ball && { th: ball.th, om: ball.om, hits: ball.hits }, stats: stats, simT: simT, running: running, done: done }; },
+			run: function (sec) { if (!running) go(); var steps = Math.round(sec / H); var every = Math.max(1, Math.round(1 / 60 / H)); for (var i = 0; i < steps && running; i++) { step(H); if (i % every === 0) { sync(); record(); } if (i % 90 === 0 && isDone()) finish(); } sync(); results(); setCam(true); A.dirty(); return { bodies: bodies.length, stats: stats }; } };
 	};
 })();
