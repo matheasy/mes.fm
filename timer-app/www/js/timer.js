@@ -103,7 +103,7 @@
 	function newSw() { return { id: uid(), label: "", st: "idle", startAt: 0, base: 0, laps: [] }; }
 	function newAlarm() { return { id: uid(), time: "", label: "", say: "", daily: false, cd: false, on: false, at: 0, snooze: 0 }; }
 	var S = {
-		show: ["cd", "sw", "al"], display: null, muted: [], order: ["cd", "sw", "al", "po", "iv", "ev"], layout: "auto", zoom: 1, fit: false, win: false, nobar: false, fs: "win", collapsed: {}, sound: "friendly", vol: 80, repeat: 1, optTitle: true, compact: false, titleSrc: "auto", optAwake: true, optNotify: false, optTenths: false, optSpeak: true, optSpeakAll: false, optLeave: true, voice: "", face: "digital", dpFace: "digital", headTimes: true,
+		show: ["cd", "sw", "al"], display: null, muted: [], nosb: [], order: ["cd", "sw", "al", "po", "iv", "ev"], layout: "auto", zoom: 1, fit: false, win: false, nobar: false, fs: "win", collapsed: {}, sound: "friendly", vol: 80, repeat: 1, optTitle: true, compact: false, titleSrc: "auto", optAwake: true, optNotify: false, optTenths: false, optSpeak: true, optSpeakAll: false, optLeave: true, voice: "", face: "digital", dpFace: "digital", headTimes: true,
 		timers: [newTimer(300000)], sws: [newSw()], alarms: [newAlarm()],
 		po: { label: "", focus: 25, short: 5, long: 15, rounds: 4, auto: true, phase: "focus", round: 1, st: "idle", end: 0, rem: 25 * 60000, day: "", done: 0 },
 		iv: { label: "", prep: 10, work: 20, rest: 10, rounds: 8, st: "idle", startAt: 0, base: 0 },
@@ -126,6 +126,7 @@
 			S.zoom = num(s.zoom, 1, 0.4, 2.5); S.fit = !!s.fit; S.win = !!s.win; S.nobar = !!s.nobar; if (s.fs === "screen") S.fs = "screen";
 			if (s.collapsed && typeof s.collapsed === "object") S.collapsed = s.collapsed;
 			if (Array.isArray(s.muted)) S.muted = s.muted.filter(function (k) { return typeof k === "string"; }).slice(0, 60);
+			if (Array.isArray(s.nosb)) S.nosb = s.nosb.filter(function (k) { return typeof k === "string"; }).slice(0, 60);
 			if (Array.isArray(s.display)) S.display = s.display.filter(function (k) { return typeof k === "string"; }).slice(0, 60);
 			if (Array.isArray(s.timers) && s.timers.length) S.timers = s.timers.slice(0, 8).map(function (t) { return { id: String(t.id || uid()), label: String(t.label || "").slice(0, 60), say: String(t.say || "").slice(0, 240), total: +t.total > 0 ? +t.total : 300000, rem: +t.rem >= 0 ? +t.rem : (+t.total || 300000), end: +t.end || 0, st: /^(idle|run|pause|done)$/.test(t.st) ? t.st : "idle" }; });
 			var swl = Array.isArray(s.sws) ? s.sws : (s.sw && typeof s.sw === "object" ? [s.sw] : []);
@@ -172,12 +173,26 @@
 		g.gain.setValueAtTime(0.0001, c.currentTime + start); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, (peak || 0.5) * vol()), c.currentTime + start + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + start + dur);
 		o.connect(g); g.connect(c.destination); o.start(c.currentTime + start); o.stop(c.currentTime + start + dur + 0.05); live.push(o); o.onended = function () { var k = live.indexOf(o); if (k >= 0) live.splice(k, 1); };
 	}
+	/* a tone that glides from f0 to f1 (bird chirps) */
+	function sweep(f0, f1, start, dur, peak) {
+		var c = snd.ctx; if (!c || S.sound === "off") return;
+		var o = c.createOscillator(), g = c.createGain(), t = c.currentTime + start; o.type = "sine";
+		o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+		g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, (peak || 0.3) * vol()), t + dur * 0.25); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+		o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + dur + 0.05); live.push(o); o.onended = function () { var k = live.indexOf(o); if (k >= 0) live.splice(k, 1); };
+	}
+	/* struck metal: a few inharmonic partials that ring out (bell, gong) */
+	function strike(base, ratios, start, dur, peak) { ratios.forEach(function (r, i) { tone(base * r, start, dur / (1 + i * 0.35), "sine", peak / (1 + i * 0.6)); }); }
 	function cue(freq, dur) { unlock(); tone(freq, 0, dur || 0.18, "sine", 0.5); }   // short cue beeps (interval timer, pomodoro phase change)
 	function playOnce(kind) {
 		unlock();
 		if (kind === "off") return 0;
 		if (kind === "beep") { for (var i = 0; i < 3; i++) tone(880, i * 0.28, 0.16, "square", 0.25); return 1300; }
 		if (kind === "chime") { [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) { tone(f, i * 0.32, 1.2, "sine", 0.45); }); return 2600; }
+		if (kind === "bell") { strike(880, [1, 2.76, 5.4, 8.93], 0, 2.6, 0.4); strike(880, [1, 2.76, 5.4], 1.1, 2.4, 0.3); return 3700; }
+		if (kind === "birds") { [[2600, 4200, 0, 0.09], [2800, 4400, 0.13, 0.09], [4300, 2500, 0.32, 0.14], [3000, 4600, 0.75, 0.08], [3100, 4700, 0.86, 0.08], [3200, 4800, 0.97, 0.08], [4500, 2900, 1.12, 0.18], [2400, 3600, 1.6, 0.1], [3800, 2300, 1.74, 0.16]].forEach(function (b) { sweep(b[0], b[1], b[2], b[3], 0.25); }); return 2200; }
+		if (kind === "digital") { for (var j = 0; j < 4; j++) { tone(4000, j * 0.5, 0.07, "square", 0.12); tone(4000, j * 0.5 + 0.12, 0.07, "square", 0.12); } return 2100; }
+		if (kind === "gong") { strike(110, [1, 1.47, 2.09, 2.56, 3.18, 4.3], 0, 6, 0.55); return 6000; }
 		var a = snd.audio[kind]; if (!a) return 0;
 		try { a.volume = vol(); a.currentTime = 0; var p = a.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
 		return (isFinite(a.duration) && a.duration > 0 ? a.duration * 1000 : 6000) + 400;
@@ -427,7 +442,17 @@
 	var PIN_SVG = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M3 11h18M3 7l2-3h6l2 3"/></svg>';
 	function pinBtn(key) { var on = S.optTitle && S.titleSrc === key; return '<button type="button" class="tm-icon tm-tabpin" data-tabpin="' + esc(key) + '" aria-pressed="' + on + '" title="' + (on ? "Showing in the browser tab. Click to go back to automatic." : "Show this one in the browser tab") + '" aria-label="Show in the browser tab">' + PIN_SVG + (on ? "<b>✓</b>" : "") + "</button>"; }
 	var PIN_SVG = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M3 11h18M3 7l2-3h6l2 3"/></svg>';
-	function pinBtn(key, cls) { var on = S.optTitle && S.titleSrc === key; return '<button type="button" class="tm-icon tm-tabpin ' + (cls || "") + '" data-tabpin="' + esc(key) + '" aria-pressed="' + on + '" title="' + (on ? "Showing in the browser tab. Click to go back to automatic." : "Show this one in the browser tab") + '" aria-label="Show in the browser tab">' + PIN_SVG + (on ? "<b>✓</b>" : "") + "</button>"; }
+	function pinBtn(key, cls) { var on = S.optTitle && S.titleSrc === key; return '<button type="button" class="tm-icon tm-tabpin ' + (cls || "") + '" data-tabpin="' + esc(key) + '" aria-pressed="' + on + '" title="' + (on ? "Showing in the browser tab. Click to go back to automatic." : "Show this one in the browser tab") + '" aria-label="Show in the browser tab">' + PIN_SVG + (on ? "<b>✓</b>" : "") + "</button>" + (cls === "tm-tabpin--dp" ? "" : sbBtn(key, cls === "tm-tabpin--al" ? "tm-sbpin--al" : "")); }
+	/* per-item "Show in the status bar" switch: only in the MES Timer phone app (native.js leaves keys in S.nosb out of the
+	   Android status-bar chip / notification and the iPhone Live Activity). The app's global setting stays the master switch. */
+	var APP = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+	var SB_SVG = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M6 6.5h12"/><path d="M9 4.3h2"/></svg>';
+	function sbOn(key) { return S.nosb.indexOf(key) < 0; }
+	function sbInner(on) { return SB_SVG + "<span>" + (on ? "Status bar" : "Not in status bar") + "</span>"; }
+	function sbTitle(on) { return on ? "Shown in the status bar while it runs. Tap to keep this one out of the status bar." : "Kept out of the status bar. Tap to show it there again."; }
+	function sbBtn(key, cls) { if (!APP) return ""; var on = sbOn(key); return '<button type="button" class="tm-icon tm-sbpin ' + (cls || "") + '" data-sbpin="' + esc(key) + '" aria-pressed="' + on + '" title="' + sbTitle(on) + '" aria-label="Show in the status bar">' + sbInner(on) + "</button>"; }
+	function refreshSb() { [].forEach.call(document.querySelectorAll("[data-sbpin]"), function (b) { var on = sbOn(b.dataset.sbpin); b.setAttribute("aria-pressed", String(on)); b.title = sbTitle(on); b.innerHTML = sbInner(on); }); }
+	document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-sbpin]"); if (!b) return; e.stopPropagation(); var k = b.dataset.sbpin, on = sbOn(k); S.nosb = S.nosb.filter(function (x) { return x !== k; }); if (on) S.nosb.push(k); save(); refreshSb(); toast(on ? "This one stays out of the status bar" : "Shown in the status bar"); }, true);
 	function alarmCds() {
 		var box = $("tm-al-cds"); if (!box) return;
 		var l = S.alarms.filter(function (a) { return a.cd && a.on && alarmNext(a); }).sort(function (a, b) { return alarmNext(a) - alarmNext(b); });

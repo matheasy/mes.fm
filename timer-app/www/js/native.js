@@ -11,6 +11,8 @@
  *    sound repeats until stopped). iPhone 26+: AlarmKit system alarms (ring like the Clock app, even on silent); older
  *    iPhones: time-sensitive notifications with the alarm sound.
  *  - Settings (in the page's Sound and options card): live status on/off, alerts on/off, "ring like an alarm" on/off.
+ *    Each countdown / stopwatch / alarm / Pomodoro / interval also has its own "Status bar" switch (page state S.nosb).
+ *    Only running items show; pausing, stopping, resetting or turning one off takes it out at once.
  *  - Keeps the screen awake while something runs (the page's own setting).
  */
 (function () {
@@ -81,27 +83,35 @@
 	/* ---------- what is running or paused (live status) ----------
 	   Android: TimerLive / TimerService keep these as notifications with the time as the big line and Pause / Resume, Cancel and
 	   Sound buttons (paused ones stay until swiped away). iPhone: the Live Activity gets the running ones (title / end / start). */
-	function runningItems(withPaused) {
-		var S = state(), now = Date.now(), out = [], muted = S.muted || [];
+	/* Paused, stopped, reset, finished or turned-off items leave the status bar at once, even while another one runs. The one
+	   exception: an item paused with the Pause button ON the Android notification stays there (with Resume) until it is resumed,
+	   cancelled or changed in the app (keys in "keep"). Items whose own "Status bar" switch is off (S.nosb) never show. */
+	var KKEY = "mes-timer-app:keep", keep = {};
+	try { keep = JSON.parse(localStorage.getItem(KKEY) || "{}") || {}; } catch (e) { keep = {}; }
+	function saveKeep() { try { localStorage.setItem(KKEY, JSON.stringify(keep)); } catch (e) {} }
+	function runningItems(withPaused, forBar) {
+		var S = state(), now = Date.now(), out = [], muted = S.muted || [], nosb = S.nosb || [];
 		function mu(k) { return muted.indexOf(k) >= 0; }
+		var kept = {};
+		function kp(k, paused) { if (paused && keep[k]) { kept[k] = 1; return true; } return false; }
 		(S.timers || []).forEach(function (t, i) {
-			var run = t.st === "run" && t.end > now, pz = withPaused && t.st === "pause" && t.rem > 0;
+			var run = t.st === "run" && t.end > now, pz = withPaused && kp("t:" + t.id, t.st === "pause" && t.rem > 0);
 			if (run || pz) out.push({ key: "t:" + t.id, kind: "t", label: t.label || (S.timers.length > 1 ? "Timer " + (i + 1) : ""), st: run ? "run" : "pause", end: t.end, rem: t.rem, total: t.total, mute: mu("t:" + t.id), title: t.label || "Countdown", text: "Countdown of " + fmtDur(t.total || 0) });
 		});
 		var po = S.po;
-		if (po && ((po.st === "run" && po.end > now) || (withPaused && po.st === "pause" && po.rem > 0))) {
+		if (po && ((po.st === "run" && po.end > now) || (withPaused && kp("po", po.st === "pause" && po.rem > 0)))) {
 			var pt = (po.label ? po.label + " · " : "") + (PO_NAME[po.phase] || "Pomodoro");
 			out.push({ key: "po", kind: "po", label: pt, st: po.st, end: po.end, rem: po.rem, mute: mu("po"), title: pt, text: "Pomodoro round " + (po.round || 1) });
 		}
 		var iv = S.iv;
-		if (iv && (iv.st === "run" || (withPaused && iv.st === "pause"))) {
+		if (iv && (iv.st === "run" || (withPaused && kp("iv", iv.st === "pause")))) {
 			var pl = ivSegs(iv), el = (iv.base || 0) + (iv.st === "run" ? now - iv.startAt : 0), acc = 0, segs = [], cur = null;
 			pl.segs.forEach(function (sg) { segs.push([(sg[0] === "work" ? "WORK" : sg[0] === "rest" ? "REST" : "Get ready") + (sg[1] ? " – round " + sg[1] + " of " + pl.rounds : ""), sg[2]]); });
 			for (var k = 0; k < pl.segs.length; k++) { acc += pl.segs[k][2]; if (el < acc) { cur = { title: segs[k][0], end: iv.startAt - (iv.base || 0) + acc }; break; } }
 			if (cur) out.push({ key: "iv", kind: "iv", label: iv.label || "", st: iv.st, startAt: iv.startAt, base: iv.base || 0, segs: segs, mute: mu("iv"), title: cur.title, end: cur.end, text: iv.label || "Interval workout" });
 		}
 		(S.sws || []).forEach(function (w, i) {
-			if (w.st === "run" || (withPaused && w.st === "pause" && w.base > 0)) out.push({ key: "s:" + w.id, kind: "s", label: w.label || (S.sws.length > 1 ? "Stopwatch " + (i + 1) : ""), st: w.st, startAt: w.startAt, base: w.base || 0, title: w.label || "Stopwatch", start: w.startAt - (w.base || 0), text: "Stopwatch running" });
+			if (w.st === "run" || (withPaused && kp("s:" + w.id, w.st === "pause" && w.base > 0))) out.push({ key: "s:" + w.id, kind: "s", label: w.label || (S.sws.length > 1 ? "Stopwatch " + (i + 1) : ""), st: w.st, startAt: w.startAt, base: w.base || 0, title: w.label || "Stopwatch", start: w.startAt - (w.base || 0), text: "Stopwatch running" });
 		});
 		// alarms that are on: shown as a countdown to the ring ("12h" = when it rings within 12 hours, or its Countdown box is ticked)
 		if (O.alarms !== "off") (S.alarms || []).forEach(function (a, i) {
@@ -112,6 +122,9 @@
 			var d = new Date(at), hh = d.getHours(), when = (hh % 12 || 12) + ":" + (d.getMinutes() < 10 ? "0" : "") + d.getMinutes() + (hh < 12 ? " a.m." : " p.m."), nm = (a.snooze > now ? "Snoozed" : "Alarm") + " " + when + (a.label ? " · " + a.label : "");
 			out.push({ key: "a:" + a.id, kind: "a", label: nm, st: "run", end: at, mute: mu("a:" + a.id), title: nm, text: "Alarm" });
 		});
+		// a kept key whose item is no longer paused (resumed / reset / removed) is forgotten
+		if (withPaused) { var gone = Object.keys(keep).filter(function (k) { return !kept[k]; }); if (gone.length) { gone.forEach(function (k) { delete keep[k]; }); saveKeep(); } }
+		if (forBar) out = out.filter(function (x) { return nosb.indexOf(x.key) < 0; });
 		out.sort(function (a, b) { return (a.st === "run" ? 0 : 1) - (b.st === "run" ? 0 : 1) || (a.end || 9e15) - (b.end || 9e15); });
 		return out.slice(0, 6);
 	}
@@ -143,9 +156,11 @@
 							["end", "rem", "startAt", "base"].forEach(function (f) { if (typeof c[f] === "number" && f in x) x[f] = c[f]; });
 						}
 					}
+					if (c.st === "pause") keep[key] = 1; else delete keep[key];
 					var i = S.muted.indexOf(key);
 					if (c.mute && i < 0) S.muted.push(key); else if (!c.mute && i >= 0) S.muted.splice(i, 1);
 				});
+				saveKeep();
 			}
 			if (window.MESTimerHook) window.MESTimerHook.apply(patch);
 			else { var S = state(); patch(S); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} location.reload(); return; }
@@ -199,7 +214,7 @@
 	var liveSig = "", bg = false;
 	function liveUpdate(force) {
 		if (!TS) return;
-		var items = O.live ? runningItems(android) : [];
+		var items = O.live ? runningItems(android, true) : [];
 		if (android) {
 			// Posted while the app is open too (like the phone's own Clock app): the system hides the chip of the app on screen, and
 			// some phones (Samsung) freeze the page as soon as it leaves the screen, so a notification first posted on "pause"
@@ -211,7 +226,7 @@
 		}
 		// iPhone: Live Activities can only be started while the app is open, so keep it current from here. Paused timers stay
 		// on the lock screen with the time they stopped at.
-		items = O.live ? runningItems(true).map(function (x) {
+		items = O.live ? runningItems(true, true).map(function (x) {
 			if (x.st !== "pause") return x;
 			var ms = x.kind === "s" ? x.base : x.kind === "iv" ? ivLeft(x) : x.rem, sec = Math.ceil(ms / 1000), h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), r = sec % 60;
 			function p2(n) { return (n < 10 ? "0" : "") + n; }
@@ -237,7 +252,7 @@
 	document.addEventListener("click", function (e) {
 		var b = e.target.closest && e.target.closest("button");
 		if (!b || !b.closest("#tm")) return;
-		setTimeout(function () { liveUpdate(); if (!asked && (upcoming().length || (O.live && runningItems().length))) askOnce(); }, 400);
+		setTimeout(function () { liveUpdate(); if (!asked && (upcoming().length || (O.live && runningItems(false, true).length))) askOnce(); }, 400);
 	}, true);
 
 	/* ---------- background / foreground ---------- */
@@ -321,6 +336,8 @@
 	}
 	if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", buildUI); else buildUI();
 	setTimeout(buildUI, 800);
+
+	window.MESTimerNative = { runningItems: runningItems, keep: function () { return keep; }, applyChanges: applyChanges };   // for tests
 
 	/* ---------- tick: live status + keep awake ---------- */
 	var awake = false;

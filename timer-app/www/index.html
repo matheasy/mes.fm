@@ -523,6 +523,10 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 
 	.tu .tm-tabpin {display:inline-flex;align-items:center;gap:0.15em;} .tu .tm-tabpin b {font-size:0.85em;line-height:1;}
 	.tu .tm-tabpin[aria-pressed="true"] {background:var(--accent);border-color:var(--accent);color:#fff;}
+	.tu .tm-sbpin {display:inline-flex;align-items:center;gap:0.3em;font-size:0.8em;white-space:nowrap;} .tu .tm-sbpin span {line-height:1;}
+	.tu .tm-sbpin[aria-pressed="true"] {border-color:var(--accent);color:var(--accent);} .tu .tm-sbpin[aria-pressed="false"] {opacity:0.7;text-decoration:line-through;}
+	.tu .tm-sbpin--al {position:absolute;right:0.5em;bottom:0.45em;} .tu .tm-alarm:has(.tm-sbpin--al) .tm-alarm__st {padding-right:10em;}
+	body.dark-mode #tm .tm-sbpin[aria-pressed="true"] {color:#f0b45a;border-color:#f0b45a;}
 	.tu .tm-alarm {position:relative;} .tu .tm-tabpin--al {position:absolute;right:0.5em;bottom:0.45em;}
 	.tm-dp .tm-tabpin {position:absolute;top:0.6vmin;right:0.8vmin;display:inline-flex;align-items:center;gap:0.2em;cursor:pointer;border:1px solid transparent;border-radius:0.5em;background:transparent;color:var(--dp9);padding:0.7vmin 0.9vmin;font:inherit;font-size:2.2vmin;opacity:0.75;} .tm-dp .tm-tabpin:hover {opacity:1;color:var(--dp17);border-color:var(--dp4);} .tm-dp .tm-tabpin svg {width:1em;height:1em;} .tm-dp .tm-tabpin[aria-pressed="true"] {opacity:1;color:var(--dp17);background:var(--dp16);border-color:var(--dp3);}
 	body.dark-mode #tm .tm-tabpin[aria-pressed="true"] {color:#0b1416;}
@@ -931,6 +935,7 @@ body.dark-mode #app-foot a{color:#f0c27a;}
 
 		<div class="tu-card tm-settings" id="tm-settings">
 			<div class="tu-label">Sound and options</div>
+			<p class="tu-note" style="margin-top:0;">Works the same on laptops, phones and tablets, and keeps counting in a background tab: it reads your device&rsquo;s clock instead of counting ticks, so it never drifts.</p>
 			<div class="tu-row" style="align-items:flex-end;">
 				<div class="tu-field" style="flex:1 1 13em;"><label for="tm-sound">When time is up</label>
 					<select id="tm-sound" class="tu-select">
@@ -938,6 +943,10 @@ body.dark-mode #app-foot a{color:#f0c27a;}
 						<option value="annoying">Annoying (alarm clock)</option>
 						<option value="beep">Beeps</option>
 						<option value="chime">Chime</option>
+						<option value="bell">Soft bell</option>
+						<option value="birds">Birds</option>
+						<option value="digital">Digital watch</option>
+						<option value="gong">Gong</option>
 						<option value="off">Silent</option>
 					</select></div>
 				<div class="tu-field" style="flex:1 1 9em;"><label for="tm-repeat">Repeat</label>
@@ -988,6 +997,8 @@ body.dark-mode #app-foot a{color:#f0c27a;}
 				<li><strong>Share a timer.</strong> <code>mes.fm/timer?t=25m&amp;label=Focus</code> opens a ready-to-start 25-minute timer; add <code>&amp;start=1</code> to start it at once.</li>
 			</ul>
 			<h3>Questions</h3>
+			<h4>Can I trust it on a laptop or phone?</h4>
+			<p>Yes. It works in any modern browser on laptops, desktops, phones and tablets. Keep the tab open (it can be in the background) and the computer awake; a sleeping laptop or a locked phone may hold the sound until you come back, but the time shown is always right.</p>
 			<h4>Will the timer still work if I switch tabs?</h4>
 			<p>Yes. It measures time from your computer&rsquo;s clock instead of counting ticks, so it stays accurate in a background tab. Browsers may delay the alert by up to a second or so when a tab is hidden.</p>
 			<h4>Why did I not hear the sound?</h4>
@@ -1039,6 +1050,6 @@ body.dark-mode #app-foot a{color:#f0c27a;}
 })();
 </script>
 <script src="js/native.js"></script>
-<script src="js/app-update.js" data-app="timer" data-ios="6833587925" data-android="fm.mes.timer" data-v-ios="1.0.8" data-v-android="1.0.9" data-code-android="11"></script>
+<script src="js/app-update.js" data-app="timer" data-ios="6833587925" data-android="fm.mes.timer" data-v-ios="1.0.9" data-v-android="1.0.10" data-code-android="12"></script>
 </body>
 </html>

@@ -23,7 +23,7 @@
 	function newSw() { return { id: uid(), label: "", st: "idle", startAt: 0, base: 0, laps: [] }; }
 	function newAlarm() { return { id: uid(), time: "", label: "", say: "", daily: false, cd: false, on: false, at: 0, snooze: 0 }; }
 	var S = {
-		show: ["cd", "sw", "al"], display: null, muted: [], order: ["cd", "sw", "al", "po", "iv", "ev"], layout: "auto", zoom: 1, fit: false, win: false, nobar: false, fs: "win", collapsed: {}, sound: "friendly", vol: 80, repeat: 1, optTitle: true, compact: false, titleSrc: "auto", optAwake: true, optNotify: false, optTenths: false, optSpeak: true, optSpeakAll: false, optLeave: true, voice: "", face: "digital", dpFace: "digital", headTimes: true,
+		show: ["cd", "sw", "al"], display: null, muted: [], nosb: [], order: ["cd", "sw", "al", "po", "iv", "ev"], layout: "auto", zoom: 1, fit: false, win: false, nobar: false, fs: "win", collapsed: {}, sound: "friendly", vol: 80, repeat: 1, optTitle: true, compact: false, titleSrc: "auto", optAwake: true, optNotify: false, optTenths: false, optSpeak: true, optSpeakAll: false, optLeave: true, voice: "", face: "digital", dpFace: "digital", headTimes: true,
 		timers: [newTimer(300000)], sws: [newSw()], alarms: [newAlarm()],
 		po: { label: "", focus: 25, short: 5, long: 15, rounds: 4, auto: true, phase: "focus", round: 1, st: "idle", end: 0, rem: 25 * 60000, day: "", done: 0 },
 		iv: { label: "", prep: 10, work: 20, rest: 10, rounds: 8, st: "idle", startAt: 0, base: 0 },
@@ -46,6 +46,7 @@
 			S.zoom = num(s.zoom, 1, 0.4, 2.5); S.fit = !!s.fit; S.win = !!s.win; S.nobar = !!s.nobar; if (s.fs === "screen") S.fs = "screen";
 			if (s.collapsed && typeof s.collapsed === "object") S.collapsed = s.collapsed;
 			if (Array.isArray(s.muted)) S.muted = s.muted.filter(function (k) { return typeof k === "string"; }).slice(0, 60);
+			if (Array.isArray(s.nosb)) S.nosb = s.nosb.filter(function (k) { return typeof k === "string"; }).slice(0, 60);
 			if (Array.isArray(s.display)) S.display = s.display.filter(function (k) { return typeof k === "string"; }).slice(0, 60);
 			if (Array.isArray(s.timers) && s.timers.length) S.timers = s.timers.slice(0, 8).map(function (t) { return { id: String(t.id || uid()), label: String(t.label || "").slice(0, 60), say: String(t.say || "").slice(0, 240), total: +t.total > 0 ? +t.total : 300000, rem: +t.rem >= 0 ? +t.rem : (+t.total || 300000), end: +t.end || 0, st: /^(idle|run|pause|done)$/.test(t.st) ? t.st : "idle" }; });
 			var swl = Array.isArray(s.sws) ? s.sws : (s.sw && typeof s.sw === "object" ? [s.sw] : []);
@@ -361,7 +362,17 @@
 	var PIN_SVG = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M3 11h18M3 7l2-3h6l2 3"/></svg>';
 	function pinBtn(key) { var on = S.optTitle && S.titleSrc === key; return '<button type="button" class="tm-icon tm-tabpin" data-tabpin="' + esc(key) + '" aria-pressed="' + on + '" title="' + (on ? "Showing in the browser tab. Click to go back to automatic." : "Show this one in the browser tab") + '" aria-label="Show in the browser tab">' + PIN_SVG + (on ? "<b>✓</b>" : "") + "</button>"; }
 	var PIN_SVG = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M3 11h18M3 7l2-3h6l2 3"/></svg>';
-	function pinBtn(key, cls) { var on = S.optTitle && S.titleSrc === key; return '<button type="button" class="tm-icon tm-tabpin ' + (cls || "") + '" data-tabpin="' + esc(key) + '" aria-pressed="' + on + '" title="' + (on ? "Showing in the browser tab. Click to go back to automatic." : "Show this one in the browser tab") + '" aria-label="Show in the browser tab">' + PIN_SVG + (on ? "<b>✓</b>" : "") + "</button>"; }
+	function pinBtn(key, cls) { var on = S.optTitle && S.titleSrc === key; return '<button type="button" class="tm-icon tm-tabpin ' + (cls || "") + '" data-tabpin="' + esc(key) + '" aria-pressed="' + on + '" title="' + (on ? "Showing in the browser tab. Click to go back to automatic." : "Show this one in the browser tab") + '" aria-label="Show in the browser tab">' + PIN_SVG + (on ? "<b>✓</b>" : "") + "</button>" + (cls === "tm-tabpin--dp" ? "" : sbBtn(key, cls === "tm-tabpin--al" ? "tm-sbpin--al" : "")); }
+	/* per-item "Show in the status bar" switch: only in the MES Timer phone app (native.js leaves keys in S.nosb out of the
+	   Android status-bar chip / notification and the iPhone Live Activity). The app's global setting stays the master switch. */
+	var APP = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+	var SB_SVG = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M6 6.5h12"/><path d="M9 4.3h2"/></svg>';
+	function sbOn(key) { return S.nosb.indexOf(key) < 0; }
+	function sbInner(on) { return SB_SVG + "<span>" + (on ? "Status bar" : "Not in status bar") + "</span>"; }
+	function sbTitle(on) { return on ? "Shown in the status bar while it runs. Tap to keep this one out of the status bar." : "Kept out of the status bar. Tap to show it there again."; }
+	function sbBtn(key, cls) { if (!APP) return ""; var on = sbOn(key); return '<button type="button" class="tm-icon tm-sbpin ' + (cls || "") + '" data-sbpin="' + esc(key) + '" aria-pressed="' + on + '" title="' + sbTitle(on) + '" aria-label="Show in the status bar">' + sbInner(on) + "</button>"; }
+	function refreshSb() { [].forEach.call(document.querySelectorAll("[data-sbpin]"), function (b) { var on = sbOn(b.dataset.sbpin); b.setAttribute("aria-pressed", String(on)); b.title = sbTitle(on); b.innerHTML = sbInner(on); }); }
+	document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-sbpin]"); if (!b) return; e.stopPropagation(); var k = b.dataset.sbpin, on = sbOn(k); S.nosb = S.nosb.filter(function (x) { return x !== k; }); if (on) S.nosb.push(k); save(); refreshSb(); toast(on ? "This one stays out of the status bar" : "Shown in the status bar"); }, true);
 	function alarmCds() {
 		var box = $("tm-al-cds"); if (!box) return;
 		var l = S.alarms.filter(function (a) { return a.cd && a.on && alarmNext(a); }).sort(function (a, b) { return alarmNext(a) - alarmNext(b); });
