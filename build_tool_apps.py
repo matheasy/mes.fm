@@ -1047,13 +1047,6 @@ APPS = {
                 meta_desc="Do pets look like their owners? Match AI-illustrated owners to their pets, try the eyes-only test from the studies, and score you and your pet. Nothing uploaded.",
                 js_v="1"),
     # MES Sound Effect Maker (2026-11-28): retro game sounds, a port of sfxr / jsfxr (Unlicense). lib.js = MESSfx (synth, presets, mutate, share code, WAV; node: tool_apps_src/sfx-tests.js).
-    "sfx": dict(title="MES Sound Effect Maker", page_title="Sound Effect Maker: Retro 8-Bit Game Sounds",
-                tag="Make retro game sound effects and download them as WAV.", accent="#7c3aed", dark="#5b21b6", tint="#efe9fb",
-                desc="Free sound effect maker for games and videos: make 8-bit coin, laser, explosion, jump, power up and hit sounds, change every setting with sliders, see the waveform and pitch, and download a WAV file. Runs in your browser, nothing is uploaded.",
-                meta_desc="Free 8-bit sound effect maker: coin, laser, explosion, jump and power up sounds, every setting on a slider, download WAV. Runs in your browser.",
-                js_v="1", lib_from=["image-converter"]),
-    # MES 3D Photo & Parallax (2026-12-12, /edits c8d2d750c1f0): flat pictures as cards at different distances + a moving camera (parallax, the
-    # MH370 "3D cards" trick), AI depth (Depth Anything V2 Small) splits one photo into cards or bends it, MP4 via WebCodecs, hand-off to /video.
     # MES Spook Calculator (2026-12-16, /edits 1be77b7fc7fa): followers vs active chatters, the user's own spook / bot / AI shares, the chart
     # from the owner's picture drawn live (SVG), real people per 100 comments; a spook-signs checklist that scores an account and links the
     # 9/11 Spooks Database (spooks.json, fetched by the page). lib.js = MESSpook (node: tool_apps_src/spook-calculator-tests.js).
@@ -1063,6 +1056,13 @@ APPS = {
                 meta_desc="How many of your followers are spooks, bots or AI? Live chart, real people per 100 comments, and a spook-signs checklist linked to the 9/11 Spooks Database.",
                 js_v="1", nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/911spooks'>9/11 Spooks</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/911spooks-database'>Database</a></li>",
                 menu_extra='<li class="navbar__item"><a class="navbar__link" href="/911spooks">9/11 Spooks</a></li><li class="navbar__item"><a class="navbar__link" href="/911spooks-database">9/11 Spooks Database</a></li>'),
+    "sfx": dict(title="MES Sound Effect Maker", page_title="Sound Effect Maker: Retro 8-Bit Game Sounds",
+                tag="Make retro game sound effects and download them as WAV.", accent="#7c3aed", dark="#5b21b6", tint="#efe9fb",
+                desc="Free sound effect maker for games and videos: make 8-bit coin, laser, explosion, jump, power up and hit sounds, change every setting with sliders, see the waveform and pitch, and download a WAV file. Runs in your browser, nothing is uploaded.",
+                meta_desc="Free 8-bit sound effect maker: coin, laser, explosion, jump and power up sounds, every setting on a slider, download WAV. Runs in your browser.",
+                js_v="1", lib_from=["image-converter"]),
+    # MES 3D Photo & Parallax (2026-12-12, /edits c8d2d750c1f0): flat pictures as cards at different distances + a moving camera (parallax, the
+    # MH370 "3D cards" trick), AI depth (Depth Anything V2 Small) splits one photo into cards or bends it, MP4 via WebCodecs, hand-off to /video.
     # lib.js = MESPar (node: tool_apps_src/parallax-tests.js).
     "parallax": dict(title="MES 3D Photo &amp; Parallax", page_title="3D Photo &amp; Parallax Maker: Fake 3D Camera Moves from Flat Pictures",
                      tag="Turn flat pictures into a 3D camera move. Free, in your browser.", accent="#0e7490", dark="#155e75", tint="#e0f2f7",
