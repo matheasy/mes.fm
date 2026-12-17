@@ -848,6 +848,64 @@
             return change({ op: "update", id: it.id, t: t }).then(function (x) { if (x) toast("Picture saved", function () { change({ op: "update", id: it.id, t: old }); }); });
         });
     }
+    /* Pictures open in the site's usual picture viewer (like the mirror pages: zoom 10-800%, wheel / pinch, drag,
+       ‹ › and arrow keys through the item's pictures, Esc closes) with ✂ Edit and Open in a new tab.
+       Ctrl / Cmd / Shift / middle click still opens the picture in a new tab. */
+    var LB = null;
+    function lbBuild() {
+        if (LB) return LB;
+        var css = document.createElement("style"); css.id = "ed-lb-css";
+        css.textContent = ".lightbox-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.96);z-index:2147483647;align-items:center;justify-content:center;padding-bottom:110px}"
+            + ".lightbox-overlay.open{display:flex}.lightbox-image{width:100vw;max-width:100vw;max-height:calc(100vh - 110px);object-fit:contain;display:block}"
+            + ".lightbox-controls{position:fixed;left:50%;bottom:36px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center}"
+            + ".lightbox-counter{background:rgba(0,0,0,.7);color:#fff;font-size:.85em;padding:5px 12px;border-radius:999px}"
+            + ".lightbox-close,.lightbox-prev,.lightbox-next,.lightbox-zoom-btn,.ed-lb-act{display:inline-flex;align-items:center;justify-content:center;background:rgba(0,0,0,.7);color:#fff;border:1px solid rgba(255,255,255,.25);cursor:pointer;font:inherit}"
+            + ".lightbox-close:hover,.lightbox-prev:hover,.lightbox-next:hover,.lightbox-zoom-btn:hover,.ed-lb-act:hover{background:rgba(40,40,40,.95)}"
+            + ".lightbox-close{position:fixed;top:16px;right:16px;width:40px;height:40px;border-radius:50%;font-size:1.3em;z-index:2147483647}"
+            + ".lightbox-prev,.lightbox-next{width:44px;height:44px;border-radius:50%;font-size:1.4em}"
+            + ".ed-lb-act{padding:.45em 1em;border-radius:999px;font-size:.95em;text-decoration:none;gap:.35em}.ed-lb-act--edit{background:#b4234f;border-color:#b4234f}.ed-lb-act--edit:hover{background:#951c41}"
+            + ".lightbox-zoom-controls{position:fixed;top:16px;left:16px;display:flex;align-items:center;gap:6px;z-index:2147483647}"
+            + ".lightbox-zoom-btn{width:40px;height:40px;border-radius:50%;font-size:1.2em;font-weight:700}.lightbox-zoom-level{min-width:3.4em;text-align:center;background:rgba(0,0,0,.7);color:#fff;font-size:.8em;padding:5px 8px;border-radius:999px}"
+            + "#lightboxImage.zoomed{cursor:grab}#lightboxImage.dragging{cursor:grabbing}"
+            + "@media (max-width:600px){.lightbox-prev,.lightbox-next{width:38px;height:38px}.lightbox-close,.lightbox-zoom-btn{width:36px;height:36px}}";
+        document.head.appendChild(css);
+        var o = document.createElement("div"); o.className = "lightbox-overlay"; o.id = "lightboxOverlay"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", "Picture viewer");
+        o.innerHTML = '<div class="lightbox-zoom-controls"><button class="lightbox-zoom-btn" id="lightboxZoomOut" type="button" aria-label="Zoom out">&minus;</button><span class="lightbox-zoom-level" id="lightboxZoomLevel">100%</span><button class="lightbox-zoom-btn" id="lightboxZoomIn" type="button" aria-label="Zoom in">+</button></div>'
+            + '<button class="lightbox-close" type="button" aria-label="Close the picture">&times;</button>'
+            + '<img class="lightbox-image" id="lightboxImage" src="" alt="" referrerpolicy="no-referrer">'
+            + '<div class="lightbox-controls"><button class="lightbox-prev" type="button" aria-label="Previous picture">&#8249;</button><span class="lightbox-counter"></span><button class="lightbox-next" type="button" aria-label="Next picture">&#8250;</button>'
+            + '<button class="ed-lb-act ed-lb-act--edit" type="button" title="Crop, turn or mark up this picture (E)">✂ Edit</button><a class="ed-lb-act ed-lb-new" target="_blank" rel="noopener" title="Open the picture in a new tab">↗ New tab</a></div>';
+        document.body.appendChild(o);
+        var img = o.querySelector("#lightboxImage"), cnt = o.querySelector(".lightbox-counter"), prev = o.querySelector(".lightbox-prev"), next = o.querySelector(".lightbox-next"), ed = o.querySelector(".ed-lb-act--edit"), nw = o.querySelector(".ed-lb-new");
+        LB = { o: o, list: [], i: 0 };
+        LB.show = function (i) {
+            var L = LB.list; LB.i = (i + L.length) % L.length; var a = L[LB.i]; img.src = a.href; nw.href = a.href;
+            cnt.textContent = (LB.i + 1) + " / " + L.length; prev.hidden = next.hidden = cnt.hidden = L.length < 2;
+            var b = a.parentNode && a.parentNode.querySelector(".ed-picedit"); ed.hidden = !b;
+        };
+        LB.close = function () { o.classList.remove("open"); document.body.style.overflow = ""; };
+        o.querySelector(".lightbox-close").onclick = LB.close;
+        prev.onclick = function () { LB.show(LB.i - 1); }; next.onclick = function () { LB.show(LB.i + 1); };
+        ed.onclick = function () { var a = LB.list[LB.i], b = a && a.parentNode.querySelector(".ed-picedit"); LB.close(); if (b) b.click(); };
+        o.addEventListener("click", function (e) { if (e.target === o) LB.close(); });
+        document.addEventListener("keydown", function (e) {
+            if (!o.classList.contains("open")) return;
+            if (e.key === "Escape") { e.preventDefault(); LB.close(); }
+            else if (e.key === "ArrowLeft") LB.show(LB.i - 1); else if (e.key === "ArrowRight") LB.show(LB.i + 1);
+            else if ((e.key === "e" || e.key === "E") && !ed.hidden) ed.click();
+        });
+        var sc = document.createElement("script"); sc.src = "/main_js/lightbox-zoom.js"; document.head.appendChild(sc);
+        return LB;
+    }
+    document.addEventListener("click", function (e) {
+        var a = e.target.closest && e.target.closest("#ed a.ed-pic"); if (!a) return;
+        if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        var lb = lbBuild(), box = a.closest(".ed-pics, .ed-live, li") || a.parentNode;
+        lb.list = Array.prototype.filter.call(box.querySelectorAll("a.ed-pic"), function (x) { return !x.closest("[hidden]"); });
+        if (lb.list.indexOf(a) < 0) lb.list = [a];
+        lb.show(lb.list.indexOf(a)); lb.o.classList.add("open"); document.body.style.overflow = "hidden";
+    });
     /* ✂ Edit on a picture in a text box still being typed: swap the link in that box (saved with the item / reply as usual). */
     root.addEventListener("click", function (e) {
         var b = e.target.closest('.ed-live [data-a="picedit"]'); if (!b) return;
