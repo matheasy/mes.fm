@@ -3500,9 +3500,16 @@ var MESPixel = (function () {
 		PE.modal({ title: "Image size", body: wrap, buttons: [{ label: "Cancel", act: function (m) { m.close(); } }, { label: "Resize", primary: true, act: function (m) { var v = f.get(); m.close(); PE.resizeImage(Math.round(v.w), Math.round(v.h)); } }] });
 	};
 	/* Image → Fit to visible layers: the canvas becomes the box around every visible layer, in one step (same as the Canvas size dialog's quick size) */
+	/* the box a layer really shows: a cropped layer (Crop Layer tool) counts only its crop box, not the hidden parts */
+	PE.shownBounds = function (L) {
+		var cr = L.crop; if (!cr || PE.isGroup(L)) return PE.bounds(L);
+		var W = L.canvas.width, H = L.canvas.height, c = Math.cos(L.rot || 0), s = Math.sin(L.rot || 0), x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+		[[cr.x, cr.y], [cr.x + cr.w, cr.y], [cr.x + cr.w, cr.y + cr.h], [cr.x, cr.y + cr.h]].forEach(function (q) { var lx = (q[0] - W / 2) * L.sx, ly = (q[1] - H / 2) * L.sy, x = L.cx + c * lx - s * ly, y = L.cy + s * lx + c * ly; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); });
+		return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+	};
 	PE.visibleRect = function () {
 		var d = PE.doc; if (!d) return null; var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-		d.layers.forEach(function (L) { if (PE.isGroup(L) || !PE.effVisible(L)) return; var b = PE.bounds(L); x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y); x1 = Math.max(x1, b.x + b.w); y1 = Math.max(y1, b.y + b.h); });
+		d.layers.forEach(function (L) { if (PE.isGroup(L) || !PE.effVisible(L)) return; var b = PE.shownBounds(L); x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y); x1 = Math.max(x1, b.x + b.w); y1 = Math.max(y1, b.y + b.h); });
 		return x1 > x0 && y1 > y0 ? { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } : null;
 	};
 	PE.fitCanvasToVisible = function () {
@@ -3523,7 +3530,7 @@ var MESPixel = (function () {
 		var chips = el("div", "pe-cs-chips"); chips.appendChild(el("span", "pe-row-l", "Quick sizes")); chips.appendChild(PE.helpBtn("Quick sizes", "One click to make the canvas exactly as big as: all the visible layers together, just the selected layer, or the current selection. Handy after pasting a picture bigger than the canvas."));
 		function chip(label, fn, tip) { var b = el("button", "pe-btn pe-btn--sm", esc(label)); b.type = "button"; b.title = tip; b.addEventListener("click", fn); chips.appendChild(b); }
 		function setRect(r) { R = { x: Math.round(r.x), y: Math.round(r.y), w: Math.max(1, Math.round(r.w)), h: Math.max(1, Math.round(r.h)) }; sync(); draw(); }
-		function union(list) { var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; list.forEach(function (L) { var b = PE.bounds(L); x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y); x1 = Math.max(x1, b.x + b.w); y1 = Math.max(y1, b.y + b.h); }); return x1 > x0 ? { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } : null; }
+		function union(list) { var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; list.forEach(function (L) { var b = PE.shownBounds(L); x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y); x1 = Math.max(x1, b.x + b.w); y1 = Math.max(y1, b.y + b.h); }); return x1 > x0 ? { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } : null; }
 		chip("Fit all visible layers", function () { var r = union(d.layers.filter(function (L) { return !PE.isGroup(L) && PE.effVisible(L); })); if (r) setRect(r); else PE.toast("No visible layers"); }, "Canvas = the box around everything you can see");
 		chip("Fit selected layer", function () { var L = PE.active(), r = L && !PE.isGroup(L) ? union([L]) : null; if (r) setRect(r); else PE.toast("Select a layer first"); }, "Canvas = the box around the selected layer");
 		chip("Fit selection", function () { var b = PE.selBounds && PE.selBounds(); if (b) setRect(b); else PE.toast("Make a selection first"); }, "Canvas = the box around the current selection");
