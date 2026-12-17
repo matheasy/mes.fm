@@ -323,6 +323,8 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	.tu .mt-range {position:absolute;top:0;bottom:0;background:var(--accent);opacity:0.55;border-radius:0.85em;}
 	.tu .mt-mark {position:absolute;top:-0.45em;bottom:-0.45em;width:0.26em;margin-left:-0.13em;background:#1e2733;border-radius:0.13em;}
 	.tu .mt-mark span {position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:0.92em;margin-bottom:0.15em;font-weight:700;white-space:nowrap;color:#1e2733;}
+	.tu .mt-mark.mt-lab-l span {left:auto;right:calc(100% + 0.2em);transform:none;}
+	.tu .mt-mark.mt-lab-r span {left:calc(100% + 0.2em);transform:none;}
 	.tu .mt-mark--tgt {background:#d1453b;} .tu .mt-mark--tgt span {color:#d1453b;}
 	.tu .mt-scale {display:flex;justify-content:space-between;font-size:0.88em;color:#6a7280;margin:0.3em 0.4em 0;}
 	.tu .mt-wi-out {margin:0.5em 0 0;}
@@ -749,7 +751,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<div class="tu-suffix"><input id="mt-q2" class="tu-input" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 91"><span>%</span></div>
 					<div class="tu-suffix"><input id="mt-w2" class="tu-input" type="text" inputmode="decimal" autocomplete="off" placeholder="40" aria-label="2nd quarter counts for"><span>%</span></div>
 					<label for="mt-ex">Midterm exam</label>
-					<div class="tu-suffix"><input id="mt-ex" class="tu-input" type="text" inputmode="decimal" autocomplete="off" placeholder="leave blank"><span>%</span></div>
+					<div class="tu-suffix"><input id="mt-ex" class="tu-input" type="text" inputmode="decimal" autocomplete="off" placeholder="?" title="Leave blank to see the score you need"><span>%</span></div>
 					<div class="tu-suffix"><input id="mt-w3" class="tu-input" type="text" inputmode="decimal" autocomplete="off" placeholder="20" aria-label="Midterm exam counts for"><span>%</span></div>
 				</div>
 				<div class="tu-chips" id="mt-splits" role="group" aria-label="Common splits" style="margin-top:0.6em;"></div>
@@ -890,7 +892,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:2
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/meter-drag.js?v=4" defer></script><script src="/midterm-grade-calculator/js/midterm-grade-calculator.js?v=6" defer></script>
+	<script src="/main_js/meter-drag.js?v=4" defer></script><script src="/midterm-grade-calculator/js/midterm-grade-calculator.js?v=7" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

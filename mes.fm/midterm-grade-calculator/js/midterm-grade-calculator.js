@@ -308,7 +308,12 @@
 	/* ---------- output ---------- */
 	function meter(min, max, marks) {
 		var h = '<div class="mt-range" style="left:' + Math.max(0, Math.min(100, min)) + "%;width:" + Math.max(0, Math.min(100, max) - Math.max(0, min)) + '%"></div>';
-		marks.forEach(function (m) { if (m[0] == null || !isFinite(m[0])) return; h += '<div class="mt-mark' + (m[2] ? " " + m[2] : "") + '"' + (m[3] ? ' data-input="' + m[3] + '" aria-label="' + esc(m[1]) + '"' : "") + ' style="left:' + Math.max(0, Math.min(100, m[0])) + '%"><span>' + esc(m[1]) + "</span></div>"; });
+		// two labels close together (e.g. now 84% / want 85%) would print on top of each other: put the lower one's label
+		// to the left of its line and the higher one's to the right
+		var vis = marks.filter(function (m) { return m[0] != null && isFinite(m[0]); }).map(function (m) { return { m: m, x: Math.max(0, Math.min(100, m[0])), c: "" }; });
+		vis.sort(function (a, b) { return a.x - b.x; });
+		for (var i = 1; i < vis.length; i++) if (vis[i].x - vis[i - 1].x < 24) { vis[i - 1].c = vis[i - 1].c || " mt-lab-l"; vis[i].c = " mt-lab-r"; }
+		marks.forEach(function (m) { if (m[0] == null || !isFinite(m[0])) return; var lab = vis.filter(function (v) { return v.m === m; })[0].c; h += '<div class="mt-mark' + lab + (m[2] ? " " + m[2] : "") + '"' + (m[3] ? ' data-input="' + m[3] + '" aria-label="' + esc(m[1]) + '"' : "") + ' style="left:' + Math.max(0, Math.min(100, m[0])) + '%"><span>' + esc(m[1]) + "</span></div>"; });
 		$("mt-meter").innerHTML = h;
 		$("mt-meter-hint").hidden = !marks.some(function (m) { return m[3]; });
 		if (window.MESMeterDrag) MESMeterDrag.attach($("mt-meter"), { track: "self" });
