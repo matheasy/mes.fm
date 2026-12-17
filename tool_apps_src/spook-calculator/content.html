@@ -1,0 +1,81 @@
+	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<div class="tu sk" id="sk">
+		<div class="tu-card sk-in" data-dash="in">
+			<span class="tu-label">Start from</span>
+			<div class="sk-pre" id="sk-pre"></div>
+			<div class="sk-fields">
+				<label class="tu-field"><span class="tu-label">Followers</span>
+					<input type="text" inputmode="numeric" class="tu-input" id="sk-f" value="10,000" aria-describedby="sk-fn"></label>
+				<div class="sk-sl" data-k="active">
+					<label for="sk-a" class="tu-label">Active chatters (% of followers)</label>
+					<div class="sk-slr"><input type="range" id="sk-a" min="0" max="100" step="0.5" value="5"><input type="text" inputmode="decimal" class="tu-input sk-num" id="sk-an" value="5" aria-label="Active chatters, percent"><span>%</span></div>
+				</div>
+				<div class="sk-sl" data-k="spookFollow">
+					<label for="sk-s" class="tu-label">Spooks / bots / AI among followers</label>
+					<div class="sk-slr"><input type="range" id="sk-s" min="0" max="100" step="1" value="70"><input type="text" inputmode="decimal" class="tu-input sk-num" id="sk-sn" value="70" aria-label="Spooks among followers, percent"><span>%</span></div>
+				</div>
+				<div class="sk-sl" data-k="spookChat">
+					<label for="sk-c" class="tu-label">Spooks / bots / AI among active chatters</label>
+					<div class="sk-slr"><input type="range" id="sk-c" min="0" max="100" step="1" value="99"><input type="text" inputmode="decimal" class="tu-input sk-num" id="sk-cn" value="99" aria-label="Spooks among chatters, percent"><span>%</span></div>
+				</div>
+			</div>
+			<p class="tu-note" id="sk-fn">Your own estimates. The chart, the counts and the "real people per 100 comments" follow as you move the sliders.</p>
+		</div>
+
+		<div class="tu-card sk-chartcard" id="sk-view">
+			<div class="sk-vbar"><b class="sk-vt">Your audience</b><span id="sk-vbtns"></span></div>
+			<div class="sk-stage"><svg id="sk-svg" viewBox="0 0 1280 640" role="img" aria-label="Chart of spooks and real people among followers and active chatters"></svg></div>
+			<p class="sk-warn" id="sk-warn" hidden></p>
+		</div>
+
+		<div class="tu-card">
+			<div class="tu-stats sk-stats" id="sk-stats"></div>
+			<p class="sk-sent" id="sk-sent"></p>
+			<div class="sk-comm">
+				<label for="sk-cm">In</label> <input type="text" inputmode="numeric" class="tu-input sk-num" id="sk-cm" value="300" aria-label="Number of comments"> <span>comments, about <b id="sk-cmr">3</b> come from real people.</span>
+			</div>
+			<div class="sk-act">
+				<button type="button" class="tu-btn" id="sk-copy">📋 Copy the result</button>
+				<button type="button" class="tu-btn" id="sk-link">🔗 Copy share link</button>
+				<button type="button" class="tu-btn tu-btn--ghost" id="sk-png">⬇ Chart as PNG</button>
+			</div>
+		</div>
+
+		<div class="tu-card sk-check" id="sk-check">
+			<h2 class="sk-h">Check an account</h2>
+			<p class="tu-note">Type a name or handle, then tick the spook signs you have seen. The signs come from what MES documents on <a href="/911spooks">MES 9/11 Spooks</a> and in the <a href="/911spooks-database">9/11 Spooks Database</a>.</p>
+			<div class="sk-name">
+				<input type="text" class="tu-input" id="sk-name" maxlength="60" placeholder="Name or @handle, e.g. Richard Gage" aria-label="Name or handle of the account" autocomplete="off">
+				<button type="button" class="tu-btn tu-btn--ghost" id="sk-clear">Clear ticks</button>
+			</div>
+			<div class="sk-found" id="sk-found" aria-live="polite"></div>
+			<ul class="sk-signs" id="sk-signs"></ul>
+			<div class="sk-res" id="sk-res">
+				<div class="sk-gauge"><div class="sk-gbar"><i id="sk-gfill"></i></div><div class="sk-gnum"><b id="sk-gscore">0</b><span>/100</span></div></div>
+				<div class="sk-lvl" id="sk-lvl">No spook signs ticked</div>
+				<div class="sk-groups" id="sk-groups"></div>
+			</div>
+		</div>
+
+		<div class="tu-seo">
+			<h2>How many of your followers are spooks?</h2>
+			<p>The Spook Calculator turns your own estimates into the chart people keep sharing: most followers are spooks, bots or AI, and almost everyone talking in the chat is too. Put in your follower count, how many of them chat, and how many of each group you think are not real people. It shows how many real people you have, how many are in the chat, and how few of every 100 comments come from a real person.</p>
+			<h3>How it works</h3>
+			<ol>
+				<li><b>Spooks among followers</b> times your followers gives the spook and bot followers. The rest are real.</li>
+				<li><b>Active chatters</b> is the share of followers who comment. <b>Spooks among chatters</b> splits them the same way.</li>
+				<li><b>Real people per 100 comments</b> assumes every chatter writes about the same number of comments. Bots and paid accounts usually write more, so the real number is often lower.</li>
+				<li>If the chatters would hold more spooks than all your followers do, the page warns you: the chatters are part of the followers.</li>
+			</ol>
+			<h3>Spook signs</h3>
+			<p>The checklist scores one account from 0 to 100. Each sign has a weight: attacking Dr. Judy Wood instead of her evidence, avoiding the 9/11 dustification evidence after being shown it, and befriending a researcher to split the evidence apart weigh the most. Ticking about a third of the weight already gives "Likely a spook": nobody shows every sign. The groups the ticked signs point to link the matching people in the 9/11 Spooks Database, and a name that is already in the database shows its card.</p>
+			<h3>Questions</h3>
+			<dl>
+				<dt>Is this a joke?</dt><dd>Half. The chart started as a joke, but the problem is real: spooks, paid shills, bots and now AI fill comment sections, especially under 9/11 DEW and Hutchison Effect content. Knowing how few real people you are talking to changes how you spend your time.</dd>
+				<dt>Where do the spook signs come from?</dt><dd>From the patterns MES has documented on the <a href="/911spooks-posts">9/11 Spooks posts</a>, the <a href="/911spooks-videos">videos</a> and the <a href="/911spooks-database">9/11 Spooks Database</a>, plus <a href="/livestream-112-911-spooks">MES Livestream 112</a> and <a href="/livestream-143-911-spooks">Livestream 143</a>.</dd>
+				<dt>Is the name I type sent anywhere?</dt><dd>No. The database is a public file the page downloads once, and the lookup and the score are worked out in your browser. Nothing you type is saved, except your slider settings in this browser.</dd>
+				<dt>How do I get someone added to the 9/11 Spooks Database?</dt><dd>Send the name and your evidence through <a href="/contact?subject=9%2F11%20Spooks%20Database">Contact</a>, or post it in the Comments below.</dd>
+			</dl>
+		</div>
+	</div>
+	<script src="/main_js/panel-view.js?v=1" defer></script>

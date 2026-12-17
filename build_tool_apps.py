@@ -1047,6 +1047,15 @@ APPS = {
                 js_v="1", lib_from=["image-converter"]),
     # MES 3D Photo & Parallax (2026-12-12, /edits c8d2d750c1f0): flat pictures as cards at different distances + a moving camera (parallax, the
     # MH370 "3D cards" trick), AI depth (Depth Anything V2 Small) splits one photo into cards or bends it, MP4 via WebCodecs, hand-off to /video.
+    # MES Spook Calculator (2026-12-16, /edits 1be77b7fc7fa): followers vs active chatters, the user's own spook / bot / AI shares, the chart
+    # from the owner's picture drawn live (SVG), real people per 100 comments; a spook-signs checklist that scores an account and links the
+    # 9/11 Spooks Database (spooks.json, fetched by the page). lib.js = MESSpook (node: tool_apps_src/spook-calculator-tests.js).
+    "spook-calculator": dict(title="MES Spook Calculator", page_title="Spook Calculator: How Many of Your Followers Are Spooks, Bots or AI?",
+                tag="How many of your followers and chatters are real people?", accent="#be123c", dark="#9f1239", tint="#fde8ec",
+                desc="Spook Calculator: put in your followers, how many of them chat, and how many you think are spooks, bots or AI. See the chart, how many real people you have and how few of every 100 comments come from a real person. Plus a spook-signs checklist that scores an account against the 9/11 Spooks Database.",
+                meta_desc="How many of your followers are spooks, bots or AI? Live chart, real people per 100 comments, and a spook-signs checklist linked to the 9/11 Spooks Database.",
+                js_v="1", nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/911spooks'>9/11 Spooks</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/911spooks-database'>Database</a></li>",
+                menu_extra='<li class="navbar__item"><a class="navbar__link" href="/911spooks">9/11 Spooks</a></li><li class="navbar__item"><a class="navbar__link" href="/911spooks-database">9/11 Spooks Database</a></li>'),
     # lib.js = MESPar (node: tool_apps_src/parallax-tests.js).
     "parallax": dict(title="MES 3D Photo &amp; Parallax", page_title="3D Photo &amp; Parallax Maker: Fake 3D Camera Moves from Flat Pictures",
                      tag="Turn flat pictures into a 3D camera move. Free, in your browser.", accent="#0e7490", dark="#155e75", tint="#e0f2f7",

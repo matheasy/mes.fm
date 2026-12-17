@@ -339,6 +339,8 @@ TOOLS = [  # (directory, compact-bar title[, home path of the site the page belo
     ("ascii", "ASCII Camera"),
     ("parallax", "3D Photo &amp; Parallax"),
     ("sfx", "Sound Effect Maker"),
+    ("pet-lookalike", "Pet & Owner Lookalike"),
+    ("spook-calculator", "Spook Calculator"),
     ("record", "Screen Recorder"),
     ("screenshot", "Screenshot"),
     ("3d-fluid-simulator", "3D Fluid Simulator"),   # also built by build_tool_apps.py (wide page, WebGL2 smoke)

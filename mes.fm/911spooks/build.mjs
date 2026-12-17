@@ -198,6 +198,15 @@ const PAGES = [
     tileLabel: "Spooks Database",
   },
   {
+    // Tile only: the Spook Calculator (mes.fm/spook-calculator, a build_tool_apps.py tool). Icon = img/spook-calculator-icon.jpg
+    // (900x600); bump iconVersion if replaced.
+    slug: "spook-calculator",
+    href: "/spook-calculator",
+    iconVersion: 1,
+    tileOnly: true,
+    tileLabel: "Spook Calculator",
+  },
+  {
     // Tile only: Dr. Judy Wood's rebuttal page (hand-made, 9/11 Truth theme, also listed in 911-posts). Icon =
     // img/judy-wood-rebuttal-icon.jpg, the page's share card fitted to 900x600; bump iconVersion if replaced.
     slug: "judy-wood-rebuttal",
