@@ -1349,7 +1349,7 @@
 	$("nt-title").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); var s = { x: 54, y: 110 }; var first = page.blocks.filter(function (b) { return b.t === "text"; }).sort(function (a, b) { return a.y - b.y; })[0]; if (first) blockEl(first.id).querySelector(".nt-tx").focus(); else newTextAt(s); } });
 
 	/* ---------- one-key shortcuts you can change (Keyboard shortcuts window); saved in ui.keys = {action: key} ---------- */
-	var KEY_DEF = [["type", "Type tool", "t"], ["pen", "Pen (the last one used)", "p"], ["eraser", "Eraser", "e"], ["lasso", "Lasso", "l"], ["laser", "Laser pointer", "k"], ["hand", "Move the page", "h"],
+	var KEY_DEF = [["type", "Type tool", "t"], ["pen", "Pen (the last one used)", "p"], ["eraser", "Eraser (while held)", "e"], ["lasso", "Lasso", "l"], ["laser", "Laser pointer", "k"], ["hand", "Move the page", "h"],
 		["bar", "Hide / show the toolbar", "b"], ["panes", "Notebook and page lists", "\\"], ["toc", "Contents of this page", "o"], ["help", "How Notes works", "?"], ["keys", "Keyboard shortcuts", "/"]];
 	var KEY_RUN = {
 		type: function () { setTool("type"); }, pen: function () { setTool("pen", ui.pens[ui.pen] && ui.pens[ui.pen].k === "pen" ? ui.pen : 0); },
@@ -1437,7 +1437,9 @@
 		if (e.key === " ") spaceHand = false;
 		if (!holdKey || (e.code || e.key.toLowerCase()) !== holdKey.code) return;
 		var h = holdKey; holdKey = null;
-		if (h.used || now() - h.at > 350) { if (h.back.tool === "pen") setTool("pen", h.back.pen); else setTool(h.back.tool); }
+		/* the eraser key works only while held: a quick press of a pen button mapped to it (Huion) used to leave the eraser
+		   on. To keep the eraser on, click its button on the toolbar. */
+		if (h.used || now() - h.at > 350 || ui.tool === "eraser") { if (h.back.tool === "pen") setTool("pen", h.back.pen); else setTool(h.back.tool); }
 	});
 
 	/* ---------- save menu ---------- */
