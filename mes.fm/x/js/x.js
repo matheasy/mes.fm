@@ -76,7 +76,7 @@
 		if (/^RT @\w+:/.test(String(raw || ''))) p.k = 's';
 		else if (rs && String(rs).toLowerCase() === user.toLowerCase()) p.k = 't';
 		else if (rs) p.k = 'r';
-		else if (o.quoted_tweet || o.is_quote_status === true || o.is_quote_status === 'true' || (o.quoted_status_id_str && o.quoted_status_id_str !== id)) p.k = 'q';
+		else if (o.quoted_tweet || quoteLink(raw, o.entities) || o.is_quote_status === true || o.is_quote_status === 'true' || (o.quoted_status_id_str && o.quoted_status_id_str !== id)) p.k = 'q';
 		else p.k = 'p';
 		if (rs) p.to = String(rs).slice(0, 40);
 		if (o.in_reply_to_status_id_str && /^\d+$/.test(o.in_reply_to_status_id_str)) p.ri = o.in_reply_to_status_id_str;
@@ -91,6 +91,33 @@
 		p.src = o.full_text != null ? 'a' : 's';
 		return p;
 	}
+	// Archive posts carry no quote fields: a quote post ends with a link to the quoted post.
+	function quoteLink(raw, ent) {
+		var us = (ent && ent.urls) || [], last = us[us.length - 1];
+		if (!last || !/^https?:\/\/(www\.|mobile\.)?(twitter|x)\.com\/\w+\/status\/\d+/i.test(last.expanded_url || '')) return false;
+		return String(raw || '').trim().slice(-String(last.url || '~').length) === last.url;
+	}
+	// note-tweet.js (long posts): the post in tweets.js is cut at ~280 characters; put the whole text back.
+	// A note has no post id, so it is matched by creation time (same second) and the start of the text.
+	function applyNotes(posts, text) {
+		var s = String(text || ''), at = s.indexOf('['), arr;
+		if (at < 0) return 0;
+		try { arr = JSON.parse(s.slice(at)); } catch (e) { return 0; }
+		var byTime = {};
+		(arr || []).forEach(function (x) {
+			var n = x && x.noteTweet, c = n && n.core; if (!c || !c.text) return;
+			var t = Math.round(Date.parse(n.createdAt) / 1000); if (isNaN(t)) return;
+			var full = decode(String(c.text));
+			(c.urls || []).forEach(function (u) { if (u.shortUrl && isHttp(u.expandedUrl || '')) full = full.split(u.shortUrl).join(u.expandedUrl); });
+			(byTime[t] = byTime[t] || []).push(full.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim());
+		});
+		var key = function (x) { return String(x || '').replace(/\s+/g, ' ').slice(0, 40); }, done = 0;
+		posts.forEach(function (p) {
+			var c = byTime[p.d] || byTime[p.d - 1] || byTime[p.d + 1]; if (!c || !p.t) return;
+			for (var i = 0; i < c.length; i++) if (c[i].length > p.t.length && key(c[i]) === key(p.t)) { p.t = c[i]; done++; break; }
+		});
+		return done;
+	}
 	// window.YTD.tweets.part0 = [ ... ]  ->  posts
 	function parseArchiveJs(text, user) {
 		var s = String(text || ''), at = s.indexOf('['), arr;
@@ -100,7 +127,7 @@
 	}
 	// data/account.js -> username (to check the archive is the right account)
 	function archiveUser(text) { var m = /"username"\s*:\s*"([^"]+)"/.exec(String(text || '')); return m ? m[1] : ''; }
-	function picUrl(p, size) { return p.mu ? p.mu.replace(/\.(jpe?g|png|webp)$/i, '') + '?format=' + (/png$/i.test(p.mu) ? 'png' : 'jpg') + '&name=' + (size || 'small') : ''; }
+	function picUrl(p, size) { if (p.th && (!size || size === 'small')) return '/x/thumbs/' + p.i + '.webp'; return p.mu ? p.mu.replace(/\.(jpe?g|png|webp)$/i, '') + '?format=' + (/png$/i.test(p.mu) ? 'png' : 'jpg') + '&name=' + (size || 'small') : ''; }
 
 	// ---------- links ----------
 	var SITES = [
@@ -165,7 +192,7 @@
 	// ---------- data files ----------
 	function clean(p) {
 		var o = { i: String(p.i) };
-		['d', 't', 'k', 'to', 'ri', 'm', 'n', 'mu', 'l', 'rp', 'src'].forEach(function (k) { if (p[k] != null && p[k] !== '') o[k] = p[k]; });
+		['d', 't', 'k', 'to', 'ri', 'm', 'n', 'mu', 'th', 'l', 'rp', 'src'].forEach(function (k) { if (p[k] != null && p[k] !== '') o[k] = p[k]; });
 		if (o.k === 'p' && o.t && /^@\w{1,15}\b/.test(o.t)) { var lm = /^@(\w{1,15})/.exec(o.t)[1]; o.k = lm.toLowerCase() === USER.toLowerCase() ? 't' : 'r'; o.to = lm; }   // older data saved before that rule
 		o.c = catMask(o);
 		return o;
@@ -289,7 +316,7 @@
 
 	return {
 		USER: USER, CHUNK: CHUNK, CATS: CATS, SITES: SITES, KINDS: KINDS, MEDIA: MEDIA, OWN: OWN,
-		decode: decode, idCmp: idCmp, idTime: idTime, expandText: expandText, normalize: normalize, parseArchiveJs: parseArchiveJs, archiveUser: archiveUser, picUrl: picUrl,
+		decode: decode, idCmp: idCmp, idTime: idTime, expandText: expandText, normalize: normalize, parseArchiveJs: parseArchiveJs, applyNotes: applyNotes, quoteLink: quoteLink, archiveUser: archiveUser, picUrl: picUrl,
 		links: links, siteOf: siteOf, sitesOf: sitesOf, ytId: ytId, firstYt: firstYt, postUrl: postUrl,
 		catMask: catMask, kindOf: kindOf, mediaKey: mediaKey, yearOf: yearOf, clean: clean, merge: merge, buildData: buildData,
 		norm: norm, parseQuery: parseQuery, toQuery: toQuery, needsAll: needsAll, filter: filter, sortPosts: sortPosts, counts: counts,
@@ -395,11 +422,11 @@
 	}
 	function thumb(p) {
 		var src = '', yt = null;
-		if (p.mu) src = T.picUrl(p, 'small');
+		if (p.mu || p.th) src = T.picUrl(p, 'small');
 		else if ((yt = T.firstYt(p))) src = 'https://i.ytimg.com/vi/' + yt + '/mqdefault.jpg';
 		var label = MEDIA_NAME[p.m] ? MEDIA_NAME[p.m] + (p.n > 1 ? ' · ' + p.n : '') : '';
 		if (!src && !label) return '';
-		var inner = src ? '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"' + (yt ? ' width="320" height="180"' : '') + '>' : '<span class="xa-noimg">' + esc(label) + '<small>open on X</small></span>';
+		var inner = src ? '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"' + (yt ? ' width="320" height="180"' : '') + (p.th && p.mu ? ' data-alt="' + esc(T.picUrl({ mu: p.mu }, 'small')) + '" onerror="if(this.dataset.alt){this.src=this.dataset.alt;this.dataset.alt=\'\'}"' : '') + '>' : '<span class="xa-noimg">' + esc(label) + '<small>open on X</small></span>';
 		return '<a class="xa-th' + (yt && !p.mu ? ' xa-th--yt' : '') + '" href="' + esc(T.postUrl(p)) + '" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">' + inner + (src && label && !yt ? '<span class="xa-mt">' + esc(label) + '</span>' : '') + '</a>';
 	}
 	function pills(p) {
@@ -495,7 +522,7 @@
 		$('xa-pager').innerHTML = pg;
 		var all = idx.count;
 		$('xa-sum').innerHTML = (T.needsAll(st) ? '<b>' + (partial ? '…' : total.toLocaleString('en-US')) + '</b> of ' : '<b>' + all.toLocaleString('en-US') + '</b> posts · ') +
-			(T.needsAll(st) ? all.toLocaleString('en-US') + ' posts · ' : '') + 'from <a href="https://x.com/MathEasySolns" target="_blank" rel="noopener">x.com/MathEasySolns</a> · <span class="xa-upd">archive updated ' + esc(T.fmtDate(Date.parse(idx.generated) / 1000)) + '</span>';
+			(T.needsAll(st) ? all.toLocaleString('en-US') + ' posts · ' : '') + 'from <a href="https://x.com/MathEasySolns" target="_blank" rel="noopener">x.com/MathEasySolns</a> · <span class="xa-upd">' + (idx.archiveDate ? 'Last X archive uploaded ' + esc(T.fmtDate(Date.parse(idx.archiveDate) / 1000)) : 'updated ' + esc(T.fmtDate(Date.parse(idx.generated) / 1000))) + '</span>';
 		if (document.activeElement !== $('xa-q') && $('xa-q').value !== st.q) $('xa-q').value = st.q;
 		$('xa-sort').value = st.sort;
 		[].forEach.call($('xa-views').children, function (b) { b.setAttribute('aria-pressed', b.dataset.v === st.view ? 'true' : 'false'); });

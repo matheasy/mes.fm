@@ -96,11 +96,11 @@
 	}
 	function thumb(p) {
 		var src = '', yt = null;
-		if (p.mu) src = T.picUrl(p, 'small');
+		if (p.mu || p.th) src = T.picUrl(p, 'small');
 		else if ((yt = T.firstYt(p))) src = 'https://i.ytimg.com/vi/' + yt + '/mqdefault.jpg';
 		var label = MEDIA_NAME[p.m] ? MEDIA_NAME[p.m] + (p.n > 1 ? ' · ' + p.n : '') : '';
 		if (!src && !label) return '';
-		var inner = src ? '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"' + (yt ? ' width="320" height="180"' : '') + '>' : '<span class="xa-noimg">' + esc(label) + '<small>open on X</small></span>';
+		var inner = src ? '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"' + (yt ? ' width="320" height="180"' : '') + (p.th && p.mu ? ' data-alt="' + esc(T.picUrl({ mu: p.mu }, 'small')) + '" onerror="if(this.dataset.alt){this.src=this.dataset.alt;this.dataset.alt=\'\'}"' : '') + '>' : '<span class="xa-noimg">' + esc(label) + '<small>open on X</small></span>';
 		return '<a class="xa-th' + (yt && !p.mu ? ' xa-th--yt' : '') + '" href="' + esc(T.postUrl(p)) + '" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">' + inner + (src && label && !yt ? '<span class="xa-mt">' + esc(label) + '</span>' : '') + '</a>';
 	}
 	function pills(p) {
@@ -196,7 +196,7 @@
 		$('xa-pager').innerHTML = pg;
 		var all = idx.count;
 		$('xa-sum').innerHTML = (T.needsAll(st) ? '<b>' + (partial ? '…' : total.toLocaleString('en-US')) + '</b> of ' : '<b>' + all.toLocaleString('en-US') + '</b> posts · ') +
-			(T.needsAll(st) ? all.toLocaleString('en-US') + ' posts · ' : '') + 'from <a href="https://x.com/MathEasySolns" target="_blank" rel="noopener">x.com/MathEasySolns</a> · <span class="xa-upd">archive updated ' + esc(T.fmtDate(Date.parse(idx.generated) / 1000)) + '</span>';
+			(T.needsAll(st) ? all.toLocaleString('en-US') + ' posts · ' : '') + 'from <a href="https://x.com/MathEasySolns" target="_blank" rel="noopener">x.com/MathEasySolns</a> · <span class="xa-upd">' + (idx.archiveDate ? 'Last X archive uploaded ' + esc(T.fmtDate(Date.parse(idx.archiveDate) / 1000)) : 'updated ' + esc(T.fmtDate(Date.parse(idx.generated) / 1000))) + '</span>';
 		if (document.activeElement !== $('xa-q') && $('xa-q').value !== st.q) $('xa-q').value = st.q;
 		$('xa-sort').value = st.sort;
 		[].forEach.call($('xa-views').children, function (b) { b.setAttribute('aria-pressed', b.dataset.v === st.view ? 'true' : 'false'); });

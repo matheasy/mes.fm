@@ -127,7 +127,7 @@
 	}
 	// data/account.js -> username (to check the archive is the right account)
 	function archiveUser(text) { var m = /"username"\s*:\s*"([^"]+)"/.exec(String(text || '')); return m ? m[1] : ''; }
-	function picUrl(p, size) { return p.mu ? p.mu.replace(/\.(jpe?g|png|webp)$/i, '') + '?format=' + (/png$/i.test(p.mu) ? 'png' : 'jpg') + '&name=' + (size || 'small') : ''; }
+	function picUrl(p, size) { if (p.th && (!size || size === 'small')) return '/x/thumbs/' + p.i + '.webp'; return p.mu ? p.mu.replace(/\.(jpe?g|png|webp)$/i, '') + '?format=' + (/png$/i.test(p.mu) ? 'png' : 'jpg') + '&name=' + (size || 'small') : ''; }
 
 	// ---------- links ----------
 	var SITES = [
@@ -192,7 +192,7 @@
 	// ---------- data files ----------
 	function clean(p) {
 		var o = { i: String(p.i) };
-		['d', 't', 'k', 'to', 'ri', 'm', 'n', 'mu', 'l', 'rp', 'src'].forEach(function (k) { if (p[k] != null && p[k] !== '') o[k] = p[k]; });
+		['d', 't', 'k', 'to', 'ri', 'm', 'n', 'mu', 'th', 'l', 'rp', 'src'].forEach(function (k) { if (p[k] != null && p[k] !== '') o[k] = p[k]; });
 		if (o.k === 'p' && o.t && /^@\w{1,15}\b/.test(o.t)) { var lm = /^@(\w{1,15})/.exec(o.t)[1]; o.k = lm.toLowerCase() === USER.toLowerCase() ? 't' : 'r'; o.to = lm; }   // older data saved before that rule
 		o.c = catMask(o);
 		return o;

@@ -84,10 +84,12 @@ function zipEntries(file) {
 const TWEETS_RE = /(^|\/)data\/tweets(-part\d+)?\.js$|(^|\/)tweets(-part\d+)?\.js$/;
 function fromArchive(input) {
 	const posts = [], users = [], notes = [];
+	let genDate = '';
 	const st = fs.statSync(input);
 	const take = (name, text) => {
 		if (/(^|\/)account\.js$/.test(name)) users.push(X.archiveUser(text));
 		else if (/(^|\/)note-tweet\.js$/.test(name)) notes.push(text);
+		else if (/(^|\/)manifest\.js$/.test(name)) { const m = /"generationDate"\s*:\s*"([^"]+)"/.exec(text); if (m && !isNaN(Date.parse(m[1]))) genDate = m[1]; }
 		else if (TWEETS_RE.test(name)) { const p = X.parseArchiveJs(text); posts.push(...p); console.log(`  ${name}: ${p.length} posts`); }
 	};
 	if (st.isDirectory()) {
@@ -99,13 +101,14 @@ function fromArchive(input) {
 		walk(input);
 	} else if (/\.zip$/i.test(input)) {
 		const z = zipEntries(input);
-		z.list.filter((e) => TWEETS_RE.test(e.name) || /(^|\/)data\/(account|note-tweet)\.js$/.test(e.name)).forEach((e) => take(e.name, z.read(e).toString('utf8')));
+		z.list.filter((e) => TWEETS_RE.test(e.name) || /(^|\/)data\/(account|note-tweet|manifest)\.js$/.test(e.name)).forEach((e) => take(e.name, z.read(e).toString('utf8')));
 		z.close();
 	} else take(path.basename(input), fs.readFileSync(input, 'utf8'));
 	const full = notes.reduce((a, t) => a + X.applyNotes(posts, t), 0);
 	if (notes.length) console.log(`  note-tweet.js: whole text put back on ${full} long posts`);
 	const u = users.filter(Boolean)[0];
 	if (u && u.toLowerCase() !== X.USER.toLowerCase()) throw new Error(`This archive is @${u}'s, not @${X.USER}'s.`);
+	posts.archiveDate = genDate;
 	return posts;
 }
 
@@ -141,9 +144,11 @@ function repoIds() {
 }
 
 // ---------- existing data ----------
+let oldArchiveDate = '';
 function existing() {
 	try {
 		const idx = JSON.parse(fs.readFileSync(path.join(OUT, 'index.json'), 'utf8'));
+		oldArchiveDate = idx.archiveDate || '';
 		return idx.chunks.flatMap((c) => JSON.parse(fs.readFileSync(path.join(OUT, c.f), 'utf8')).posts);
 	} catch (e) { return []; }
 }
@@ -151,7 +156,15 @@ function existing() {
 (async () => {
 	const old = existing(), have = new Map(old.map((p) => [p.i, p]));
 	let add = [];
-	for (const inp of inputs) { console.log('Reading ' + inp); add.push(...fromArchive(inp)); }
+	// When the archive was made (data/manifest.js generationDate, or the newest archive post): shown on the page as "Last X archive uploaded".
+	// Kept as it was when only --seed / --id add single posts.
+	let archiveDate = oldArchiveDate;
+	for (const inp of inputs) {
+		console.log('Reading ' + inp);
+		const got = fromArchive(inp); add.push(...got);
+		const d = got.archiveDate || (got.length ? new Date(Math.max(...got.map((p) => p.d || 0)) * 1000).toISOString() : '');
+		if (d && (!archiveDate || d > archiveDate)) archiveDate = d;
+	}
 	let ids = idsArg.slice();
 	if (SEED) ids.push(...repoIds());
 	ids = [...new Set(ids)].filter((id) => !have.has(id) && !add.some((p) => p.i === id));
@@ -164,7 +177,12 @@ function existing() {
 	}
 	if (gone) console.log(`  ${gone} not available (deleted, private or another account's)`);
 	const newIds = add.filter((p) => !have.has(p.i)).length;
-	const out = X.buildData(old.concat(add));
+	// Our own small copies of post pictures (mes.fm/x/thumbs/<id>.webp, made from the archive's tweets_media by make_x_thumbs.py).
+	const TH = path.join(OUT, '..', 'thumbs'), thumbs = new Set(fs.existsSync(TH) ? fs.readdirSync(TH).filter((f) => /^\d+\.webp$/.test(f)).map((f) => f.slice(0, -5)) : []);
+	const all = old.concat(add); all.forEach((p) => { if (thumbs.has(p.i)) p.th = 1; else delete p.th; });
+	if (thumbs.size) console.log(`  ${thumbs.size} picture thumbnails on mes.fm`);
+	const out = X.buildData(all);
+	if (archiveDate) { out.index.archiveDate = archiveDate; console.log('  archive made ' + archiveDate); }
 	console.log(`Data now: ${out.index.count} posts (${newIds} new, ${out.index.fromArchive} from an archive), ${out.chunks.length} chunk file(s).`);
 	console.log('  kinds:', JSON.stringify(out.index.kinds), ' years:', JSON.stringify(out.index.years));
 	if (!APPLY) { console.log('Dry run: add --apply to write ' + path.relative(ROOT, OUT)); return; }
