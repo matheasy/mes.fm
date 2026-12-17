@@ -337,3 +337,20 @@ body.dark-mode #xl .xl-pvt.is-on { background: #2e8b57; border-color: #2e8b57; c
 #xl .xl-menu.xl-chfmtm .xl-cfdk { display: flex; flex-wrap: wrap; padding: 0; font-size: 13px; gap: 6px; cursor: pointer; }
 #xl .xl-chfmtm .xl-cfdk small { color: var(--xl-mute); }
 #xl .xl-chfmtm .xl-cfnote { margin: 6px 0 0; font-size: 12px; color: var(--xl-mute); }
+/* password dialog (unlock) and the + menu after the file tabs */
+#xl .xl-pwbg { position: fixed; inset: 0; z-index: 2147483000; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; padding: 16px; }
+#xl .xl-pw { background: var(--xl-panel); color: var(--xl-ink); border: 1px solid var(--xl-line); border-radius: 12px; box-shadow: 0 16px 48px rgba(0,0,0,.35); padding: 18px 20px; width: min(430px, 100%); }
+#xl .xl-pw h3 { margin: 0 0 4px; font-size: 18px; color: var(--xl-ink); }
+#xl .xl-pw label { display: block; font-size: 14px; font-weight: 600; margin: 10px 0 5px; color: var(--xl-ink); }
+#xl .xl-pwf { margin: 0; color: var(--xl-mute); font-size: 13.5px; word-break: break-all; }
+#xl .xl-pwrow { display: flex; gap: 6px; }
+#xl .xl-pwrow input { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 8px 10px; border: 1px solid var(--xl-line); border-radius: 7px; background: var(--xl-bg); color: var(--xl-ink); }
+#xl .xl-pwrow input:focus { outline: 2px solid var(--xl-acc); outline-offset: 0; }
+#xl .xl-pweye { font: inherit; font-size: 13px; padding: 0 10px; border: 1px solid var(--xl-line); border-radius: 7px; background: var(--xl-bg); color: var(--xl-ink); cursor: pointer; }
+#xl .xl-pwmsg { min-height: 1.3em; margin: 8px 0 0; font-size: 14px; color: var(--xl-mute); }
+#xl .xl-pwmsg.is-err { color: #c0392b; }
+html body.dark-mode #xl .xl-pwmsg.is-err { color: #ff8a80; }
+#xl .xl-pwhelp { font-size: 13px; color: var(--xl-mute); margin: 8px 0 14px; line-height: 1.45; }
+#xl .xl-pwhelp b { color: var(--xl-ink); }
+#xl .xl-pwbtns { display: flex; justify-content: flex-end; gap: 8px; }
+#xl .xl-addmenu { z-index: 2147482000; width: 290px; }

@@ -4132,6 +4132,260 @@
 	root.MESPivot = api;
 })(typeof window !== "undefined" ? window : this);
 
+/* MESXLCrypt: opens password-protected Office files (.xlsx / .xlsm / .docx ...) in the browser.
+   An encrypted Office file is an OLE "compound file" (CFB) holding EncryptionInfo + EncryptedPackage; inside is the normal zip.
+   Agile encryption (Excel 2010 and later): SHA-512 (or the hash the file names), spin count 100,000, AES-CBC per 4096-byte segment.
+   Standard encryption (Excel 2007): SHA-1, 50,000 spins, AES-ECB.
+   Web Crypto only: AES-CBC always strips padding, so rawCbc() adds one extra block that decrypts to valid padding,
+   and ECB is CBC with IV 0, then each block XORed back with the ciphertext block before it.
+   Works in the page and in node (globalThis.crypto). Tests: node tool_apps_src/excel-tests.js */
+(function (root, factory) {
+	if (typeof module === "object" && module.exports) module.exports = factory();
+	else root.MESXLCrypt = factory();
+}(typeof self !== "undefined" ? self : this, function () {
+	"use strict";
+	var C = typeof crypto !== "undefined" ? crypto : (typeof globalThis !== "undefined" && globalThis.crypto) || null;
+	var SIG = [0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1];
+
+	function isCfb(u8) { for (var i = 0; i < 8; i++) if (u8[i] !== SIG[i]) return false; return u8.length >= 512; }
+
+	/* ---------- compound file (CFB) reader: just enough to get streams by name ---------- */
+	function readCfb(u8) {
+		if (!isCfb(u8)) throw new Error("not a compound file");
+		var dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+		var u16 = function (o) { return dv.getUint16(o, true); }, u32 = function (o) { return dv.getUint32(o, true); };
+		var ss = 1 << u16(30), mss = 1 << u16(32), nFat = u32(44), dir0 = u32(48), cutoff = u32(56) || 4096, mfat0 = u32(60), difat0 = u32(68);
+		var sec = function (n) { return 512 + n * ss; };   // v3 (512) and v4 (4096): header occupies sector -1
+		if (ss === 4096) sec = function (n) { return (n + 1) * ss; };
+		var END = 0xFFFFFFFE, FREE = 0xFFFFFFFF;
+		// FAT sector list from the header DIFAT and its chain
+		var fatSecs = [];
+		for (var i = 0; i < 109 && fatSecs.length < nFat; i++) { var s = u32(76 + i * 4); if (s !== FREE) fatSecs.push(s); }
+		var d = difat0, guard = 0;
+		while (d !== END && d !== FREE && fatSecs.length < nFat && guard++ < 100000) {
+			var per = ss / 4 - 1;
+			for (var j = 0; j < per && fatSecs.length < nFat; j++) { var v = u32(sec(d) + j * 4); if (v !== FREE) fatSecs.push(v); }
+			d = u32(sec(d) + per * 4);
+		}
+		var fat = [];
+		fatSecs.forEach(function (fs) { var o = sec(fs); for (var k = 0; k < ss / 4 && o + k * 4 + 4 <= u8.length; k++) fat.push(u32(o + k * 4)); });
+		function chain(start, table) {
+			var out = [], n = start, g = 0;
+			while (n !== END && n !== FREE && n < table.length + 1 && g++ < 10000000) { out.push(n); n = table[n]; if (n === undefined) break; }
+			return out;
+		}
+		function readChain(start, size) {
+			var ids = chain(start, fat), buf = new Uint8Array(ids.length * ss), p = 0;
+			ids.forEach(function (id) { var o = sec(id); buf.set(u8.subarray(o, Math.min(o + ss, u8.length)), p); p += ss; });
+			return size == null ? buf : buf.subarray(0, size);
+		}
+		// directory
+		var dir = readChain(dir0), ents = [];
+		var ddv = new DataView(dir.buffer, dir.byteOffset, dir.byteLength);
+		for (var e = 0; e + 128 <= dir.length; e += 128) {
+			var nl = ddv.getUint16(e + 64, true), type = dir[e + 66];
+			if (!type || nl < 2) { ents.push(null); continue; }
+			var name = ""; for (var c = 0; c < nl / 2 - 1; c++) name += String.fromCharCode(ddv.getUint16(e + c * 2, true));
+			ents.push({ name: name, type: type, start: ddv.getUint32(e + 116, true), size: ddv.getUint32(e + 120, true) });
+		}
+		var rootEnt = ents[0], mini = null, mfat = null;
+		function miniStream() {
+			if (mini) return;
+			mini = readChain(rootEnt.start, rootEnt.size);
+			mfat = []; var mb = readChain(mfat0), md = new DataView(mb.buffer, mb.byteOffset, mb.byteLength);
+			for (var q = 0; q + 4 <= mb.length; q += 4) mfat.push(md.getUint32(q, true));
+		}
+		return {
+			names: ents.filter(Boolean).map(function (x) { return x.name; }),
+			get: function (nm) {
+				var en = ents.find(function (x) { return x && x.type === 2 && x.name === nm; });
+				if (!en) return null;
+				if (en.size < cutoff) {
+					miniStream();
+					var ids = chain(en.start, mfat), out = new Uint8Array(ids.length * mss);
+					ids.forEach(function (id, k) { out.set(mini.subarray(id * mss, id * mss + mss), k * mss); });
+					return out.subarray(0, en.size);
+				}
+				return readChain(en.start, en.size);
+			}
+		};
+	}
+
+	/* what kind of file: "agile" / "standard" / "xls" (old binary workbook, password not supported) / null */
+	function kind(u8) {
+		if (!u8 || !isCfb(u8)) return null;
+		var cf; try { cf = readCfb(u8); } catch (e) { return null; }
+		var info = cf.get("EncryptionInfo");
+		if (info && cf.get("EncryptedPackage")) {
+			var maj = info[0] | info[1] << 8, min = info[2] | info[3] << 8;
+			if (maj === 4 && min === 4) return "agile";
+			if (min === 2 && (maj === 2 || maj === 3 || maj === 4)) return "standard";
+			return "unknown";
+		}
+		var wbk = cf.get("Workbook") || cf.get("Book");
+		if (wbk && xlsHasPassword(wbk)) return "xls";
+		return null;
+	}
+	// BIFF8: a FILEPASS record (0x002F) in the globals before the first BOUNDSHEET / EOF
+	function xlsHasPassword(b) {
+		for (var p = 0, n = 0; p + 4 <= b.length && n < 400; n++) {
+			var t = b[p] | b[p + 1] << 8, l = b[p + 2] | b[p + 3] << 8;
+			if (t === 0x2F) return true;
+			if (t === 0x0A || t === 0x85) return false;
+			p += 4 + l;
+		}
+		return false;
+	}
+
+	/* ---------- helpers ---------- */
+	function cat() { var n = 0, a = arguments, i; for (i = 0; i < a.length; i++) n += a[i].length; var o = new Uint8Array(n), p = 0; for (i = 0; i < a.length; i++) { o.set(a[i], p); p += a[i].length; } return o; }
+	function le32(n) { return new Uint8Array([n & 255, n >>> 8 & 255, n >>> 16 & 255, n >>> 24 & 255]); }
+	function utf16(s) { var o = new Uint8Array(s.length * 2); for (var i = 0; i < s.length; i++) { o[i * 2] = s.charCodeAt(i) & 255; o[i * 2 + 1] = s.charCodeAt(i) >> 8; } return o; }
+	function b64(s) {
+		if (typeof atob === "function") { var bin = atob(s), o = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) o[i] = bin.charCodeAt(i); return o; }
+		return new Uint8Array(Buffer.from(s, "base64"));
+	}
+	function fit(h, n, padByte) { if (h.length >= n) return h.subarray(0, n); var o = new Uint8Array(n).fill(padByte); o.set(h); return o; }
+	function same(a, b) { if (a.length !== b.length) return false; for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return false; return true; }
+	var HASH = { SHA1: "SHA-1", "SHA-1": "SHA-1", SHA256: "SHA-256", "SHA-256": "SHA-256", SHA384: "SHA-384", "SHA-384": "SHA-384", SHA512: "SHA-512", "SHA-512": "SHA-512" };
+	function digest(alg, data) { return C.subtle.digest(alg, data).then(function (b) { return new Uint8Array(b); }); }
+	function spin(alg, h, count, onTick) {
+		// H(i || H) count times; resolved in batches so the page stays responsive and can show progress
+		var buf = new Uint8Array(4 + h.length), i = 0;
+		return new Promise(function (resolve, reject) {
+			function step() {
+				var stop = Math.min(count, i + 2000), p = Promise.resolve(h);
+				function one() {
+					if (i >= stop) return p;
+					var k = i++;
+					p = p.then(function (cur) { if (buf.length !== 4 + cur.length) buf = new Uint8Array(4 + cur.length); buf[0] = k & 255; buf[1] = k >>> 8 & 255; buf[2] = k >>> 16 & 255; buf[3] = k >>> 24 & 255; buf.set(cur, 4); return digest(alg, buf); });
+					return one();
+				}
+				one().then(function (cur) { h = cur; if (onTick) onTick(i / count); if (i >= count) resolve(h); else setTimeout(step, 0); }, reject);
+			}
+			step();
+		});
+	}
+	function aesKey(raw) { return C.subtle.importKey("raw", raw, { name: "AES-CBC" }, false, ["encrypt", "decrypt"]); }
+	// AES-CBC without padding
+	function rawCbc(key, iv, data) {
+		var n = data.length - data.length % 16;
+		if (!n) return Promise.resolve(new Uint8Array(0));
+		data = data.subarray(0, n);
+		var last = data.subarray(n - 16, n), pad = new Uint8Array(16).fill(16);
+		return C.subtle.encrypt({ name: "AES-CBC", iv: last }, key, pad).then(function (x) {
+			return C.subtle.decrypt({ name: "AES-CBC", iv: iv }, key, cat(data, new Uint8Array(x).subarray(0, 16)));
+		}).then(function (b) { return new Uint8Array(b); });
+	}
+	function rawEcb(key, data) {
+		return rawCbc(key, new Uint8Array(16), data).then(function (p) {
+			for (var i = 16; i < p.length; i++) p[i] ^= data[i - 16];
+			return p;
+		});
+	}
+	function wrong() { var e = new Error("wrong password"); e.code = "password"; return e; }
+	function pkgSize(pkg) { return pkg[0] + pkg[1] * 256 + pkg[2] * 65536 + pkg[3] * 16777216 + (pkg[4] + pkg[5] * 256) * 4294967296; }
+
+	/* ---------- Agile ---------- */
+	function attrs(xml, tag) {
+		var m = new RegExp("<(?:[\\w]+:)?" + tag + "\\b([^>]*)>").exec(xml); if (!m) return null;
+		var o = {}, re = /([\w:]+)\s*=\s*"([^"]*)"/g, a;
+		while ((a = re.exec(m[1]))) o[a[1].replace(/^\w+:/, "")] = a[2];
+		return o;
+	}
+	function agileInfo(info) {
+		var xml = new TextDecoder("utf-8").decode(info.subarray(8)).replace(/^﻿/, "");
+		var kd = attrs(xml, "keyData"), ek = attrs(xml, "encryptedKey");
+		if (!kd || !ek) throw new Error("this file's encryption is not supported.");
+		if (!/^AES$/i.test(ek.cipherAlgorithm || "AES") || !/CBC/i.test(ek.cipherChaining || "ChainingModeCBC")) throw new Error("this file's encryption (" + ek.cipherAlgorithm + ") is not supported.");
+		return {
+			kd: { salt: b64(kd.saltValue), hash: HASH[kd.hashAlgorithm] || "SHA-512", bs: +kd.blockSize || 16, bits: +kd.keyBits || 256 },
+			ek: { salt: b64(ek.saltValue), hash: HASH[ek.hashAlgorithm] || "SHA-512", bs: +ek.blockSize || 16, bits: +ek.keyBits || 256, spin: +ek.spinCount || 100000,
+				vin: b64(ek.encryptedVerifierHashInput), vhash: b64(ek.encryptedVerifierHashValue), key: b64(ek.encryptedKeyValue) }
+		};
+	}
+	var BK_VIN = new Uint8Array([0xfe, 0xa7, 0xd2, 0x76, 0x3b, 0x4b, 0x9e, 0x79]), BK_VHASH = new Uint8Array([0xd7, 0xaa, 0x0f, 0x6d, 0x30, 0x61, 0x34, 0x4e]), BK_KEY = new Uint8Array([0x14, 0x6e, 0x0b, 0xe7, 0xab, 0xac, 0xd0, 0xd6]);
+	function agile(cf, info, password, onProgress) {
+		var I = agileInfo(info), ek = I.ek, kd = I.kd, nk = ek.bits / 8, H;
+		return digest(ek.hash, cat(ek.salt, utf16(password))).then(function (h0) {
+			return spin(ek.hash, h0, ek.spin, function (f) { if (onProgress) onProgress(f * 0.85); });
+		}).then(function (h) {
+			H = h;
+			return Promise.all([BK_VIN, BK_VHASH, BK_KEY].map(function (bk) { return digest(ek.hash, cat(H, bk)).then(function (x) { return aesKey(fit(x, nk, 0x36)); }); }));
+		}).then(function (keys) {
+			var iv = fit(ek.salt, ek.bs, 0x36);
+			return Promise.all([rawCbc(keys[0], iv, ek.vin), rawCbc(keys[1], iv, ek.vhash), rawCbc(keys[2], iv, ek.key)]);
+		}).then(function (r) {
+			var vin = r[0].subarray(0, ek.salt.length);
+			return digest(ek.hash, vin).then(function (hv) {
+				if (!same(hv, r[1].subarray(0, hv.length))) throw wrong();
+				return aesKey(r[2].subarray(0, kd.bits / 8));
+			});
+		}).then(function (key) {
+			var pkg = cf.get("EncryptedPackage"), size = pkgSize(pkg), data = pkg.subarray(8), SEG = 4096, segs = Math.ceil(data.length / SEG);
+			var out = new Uint8Array(segs * SEG), done = 0;
+			function seg(i) {
+				var part = data.subarray(i * SEG, Math.min((i + 1) * SEG, data.length));
+				return digest(kd.hash, cat(kd.salt, le32(i))).then(function (h) { return rawCbc(key, fit(h, kd.bs, 0x36), part); })
+					.then(function (p) { out.set(p, i * SEG); done++; if (onProgress && done % 64 === 0) onProgress(0.85 + 0.15 * done / segs); });
+			}
+			// a few segments at a time
+			var next = 0;
+			function worker() { if (next >= segs) return Promise.resolve(); var i = next++; return seg(i).then(worker); }
+			var ws = []; for (var w = 0; w < 8; w++) ws.push(worker());
+			return Promise.all(ws).then(function () { return out.subarray(0, Math.min(size, out.length)); });
+		});
+	}
+
+	/* ---------- Standard ---------- */
+	function standard(cf, info, password, onProgress) {
+		var dv = new DataView(info.buffer, info.byteOffset, info.byteLength);
+		var hsz = dv.getUint32(8, true), h = 12, alg = dv.getUint32(h + 8, true), bits = dv.getUint32(h + 16, true);
+		if (alg && alg !== 0x660E && alg !== 0x660F && alg !== 0x6610) throw new Error("this file uses RC4 encryption, which is not supported. In Excel, save it again with a password (AES).");
+		if (!bits) bits = 128;
+		var v = h + hsz, saltSize = dv.getUint32(v, true), salt = info.subarray(v + 4, v + 4 + saltSize);
+		var ever = info.subarray(v + 4 + saltSize, v + 20 + saltSize), evhash = info.subarray(v + 24 + saltSize, v + 56 + saltSize);
+		var key;
+		return digest("SHA-1", cat(salt, utf16(password))).then(function (h0) {
+			return spin("SHA-1", h0, 50000, function (f) { if (onProgress) onProgress(f * 0.85); });
+		}).then(function (hh) { return digest("SHA-1", cat(hh, le32(0))); }).then(function (hf) {
+			var b1 = new Uint8Array(64).fill(0x36), b2 = new Uint8Array(64).fill(0x5c);
+			for (var i = 0; i < hf.length; i++) { b1[i] ^= hf[i]; b2[i] ^= hf[i]; }
+			return Promise.all([digest("SHA-1", b1), digest("SHA-1", b2)]);
+		}).then(function (x) { return aesKey(cat(x[0], x[1]).subarray(0, bits / 8)); }).then(function (k) {
+			key = k;
+			return Promise.all([rawEcb(key, ever), rawEcb(key, evhash)]);
+		}).then(function (r) {
+			return digest("SHA-1", r[0]).then(function (hv) { if (!same(hv, r[1].subarray(0, 20))) throw wrong(); });
+		}).then(function () {
+			var pkg = cf.get("EncryptedPackage"), size = pkgSize(pkg);
+			return rawEcb(key, pkg.subarray(8)).then(function (p) { if (onProgress) onProgress(1); return p.subarray(0, Math.min(size, p.length)); });
+		});
+	}
+
+	/* decrypt(bytes, password, onProgress(0..1)) -> Promise<zip bytes>; a wrong password rejects with err.code === "password" */
+	function decrypt(u8, password, onProgress) {
+		return Promise.resolve().then(function () {
+			if (!C || !C.subtle) throw new Error("this browser cannot decrypt files (no Web Crypto; the page must be opened over https).");
+			var cf = readCfb(u8), info = cf.get("EncryptionInfo");
+			if (!info || !cf.get("EncryptedPackage")) throw new Error("this file is not password-protected.");
+			var k = kind(u8);
+			if (k === "agile") return agile(cf, info, String(password), onProgress);
+			if (k === "standard") return standard(cf, info, String(password), onProgress);
+			throw new Error("this file's encryption is not supported.");
+		});
+	}
+
+	/* sheet / workbook protection (no password needed to open): which sheets, read from the plain zip's XML text */
+	function protectionNote(xmlBySheet, workbookXml) {
+		var locked = [];
+		Object.keys(xmlBySheet || {}).forEach(function (n) { if (/<sheetProtection\b[^>]*\bsheet="(1|true)"/.test(xmlBySheet[n])) locked.push(n); });
+		return { sheets: locked, structure: !!(workbookXml && /<workbookProtection\b[^>]*\block(Structure|Windows)="(1|true)"/.test(workbookXml)) };
+	}
+
+	return { isCfb: isCfb, readCfb: readCfb, kind: kind, decrypt: decrypt, protectionNote: protectionNote, _rawCbc: rawCbc, _rawEcb: rawEcb };
+}));
+
 /* MES Spreadsheet Viewer & Editor (mes.fm/excel): open .xlsx / .xlsm / .xls / .ods / .csv / .tsv in the browser, view them in a
  * virtualised grid (only the cells on screen exist in the page, so 100k-row files scroll smoothly), edit values and simple formulas
  * (our own evaluator in lib.js = MESXL; formulas with other functions keep the value saved in the file), find, sort / filter as a
@@ -5637,9 +5891,77 @@
 		X2.utils.book_append_sheet(book, { "!data": d, "!ref": "A1" }, X.safeSheetName(X.baseName(name)));
 		return book;
 	}
+	/* ---------- password-protected files (crypt.js = MESXLCrypt): ask for the password, decrypt here, then open as normal ---------- */
+	function unlock(u8, name, enc) {
+		return new Promise(function (resolve) {
+			var d = document.createElement("div"); d.className = "xl-pwbg"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-labelledby", "xl-pwt");
+			d.innerHTML = '<span class="mes-ptheme" hidden></span><form class="xl-pw" autocomplete="off"><h3 id="xl-pwt">&#128274;&#xFE0E; This file has a password</h3>' +
+				'<p class="xl-pwf">' + esc(name) + '</p><label for="xl-pwin">Password to open it</label>' +
+				'<div class="xl-pwrow"><input id="xl-pwin" type="password" autocomplete="off" spellcheck="false"><button type="button" class="xl-pweye" aria-pressed="false" title="Show the password">Show</button></div>' +
+				'<p class="xl-pwmsg" aria-live="polite"></p>' +
+				'<p class="xl-pwhelp">The file is unlocked here in your browser: the password and the file never leave this computer. ' +
+				'When you save, the copy is saved <b>without</b> a password (add it again in Excel: File &rarr; Info &rarr; Protect Workbook).</p>' +
+				'<div class="xl-pwbtns"><button type="button" class="xl-btn" data-pw="no">Cancel</button><button type="submit" class="xl-btn xl-btn--primary">Open</button></div></form>';
+			$("xl").appendChild(d);
+			var form = d.querySelector("form"), inp = d.querySelector("#xl-pwin"), msg = d.querySelector(".xl-pwmsg"), ok = form.querySelector("[type=submit]"), busy = false;
+			function close(v) { d.remove(); document.removeEventListener("keydown", esc2, true); resolve(v); }
+			function esc2(e) { if (e.key === "Escape" && !busy) { e.preventDefault(); e.stopPropagation(); close(null); } }
+			document.addEventListener("keydown", esc2, true);
+			d.querySelector("[data-pw=no]").onclick = function () { if (!busy) close(null); };
+			d.querySelector(".xl-pweye").onclick = function () { var sh = inp.type === "password"; inp.type = sh ? "text" : "password"; this.textContent = sh ? "Hide" : "Show"; this.setAttribute("aria-pressed", String(sh)); inp.focus(); };
+			form.onsubmit = function (e) {
+				e.preventDefault(); if (busy) return;
+				if (!inp.value) { msg.textContent = "Type the password first."; msg.className = "xl-pwmsg is-err"; inp.focus(); return; }
+				busy = true; ok.disabled = true; inp.disabled = true; msg.className = "xl-pwmsg"; msg.textContent = "Unlocking…";
+				window.MESXLCrypt.decrypt(u8, inp.value, function (f) { msg.textContent = "Unlocking… " + Math.round(f * 100) + "%"; }).then(function (plain) {
+					close(plain);
+				}, function (err) {
+					busy = false; ok.disabled = false; inp.disabled = false;
+					msg.className = "xl-pwmsg is-err";
+					msg.textContent = err && err.code === "password" ? "That password is not right. Passwords are case-sensitive: check Caps Lock and try again." : String(err && err.message || err);
+					inp.select(); inp.focus();
+				});
+			};
+			setTimeout(function () { inp.focus(); }, 30);
+		});
+	}
+	// after opening: say that a password file is saved without its password, and that protected sheets can be edited here
+	function lockNotes(book, u8, kind, opt) {
+		var parts = [];
+		if (opt.locked) parts.push("&#128275;&#xFE0E; Unlocked with your password. Saving makes a copy <b>without</b> a password (add it again in Excel: File &rarr; Info &rarr; Protect Workbook). This browser keeps only the locked copy, so it asks for the password again next time.");
+		var prot = book.SheetNames.filter(function (n) { return book.Sheets[n] && book.Sheets[n]["!protect"]; });
+		var show = function (structure) {
+			if (prot.length) parts.push("Protected in Excel: " + (prot.length === book.SheetNames.length ? (prot.length > 1 ? "every sheet" : "this sheet") : prot.map(esc).join(", ")) + ". You can still edit it here (the copy you save here may not keep that protection).");
+			if (structure) parts.push("The workbook's structure is protected in Excel (sheets cannot be added or renamed there).");
+			if (parts.length && (wb === book)) note(parts.join(" "));
+		};
+		if (O && canGraft() && /^(zip|xlsx|xlsm|xltx|xltm)$/.test(kind)) {
+			// which sheets carry <sheetProtection>: workbook.xml names -> rels -> sheet parts
+			try {
+				var z = O.unzip(u8), txt = function (n) { return O.entryText(z, n, inflateRaw).catch(function () { return ""; }); };
+				Promise.all([txt("xl/workbook.xml"), txt("xl/_rels/workbook.xml.rels")]).then(function (r) {
+					var rel = {}, re = /<Relationship\b[^>]*>/g, m;
+					while ((m = re.exec(r[1]))) { var id = /\bId="([^"]+)"/.exec(m[0]), tg = /\bTarget="([^"]+)"/.exec(m[0]); if (id && tg) rel[id[1]] = tg[1].replace(/^\/?(xl\/)?/, "xl/"); }
+					var sh = [], rs = /<sheet\b[^>]*>/g;
+					while ((m = rs.exec(r[0]))) { var nm = /\bname="([^"]*)"/.exec(m[0]), rid = /\br:id="([^"]+)"/.exec(m[0]); if (nm && rid && rel[rid[1]]) sh.push({ n: nm[1].replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&"), p: rel[rid[1]] }); }
+					return Promise.all(sh.slice(0, 200).map(function (x) { return txt(x.p).then(function (t) { return [x.n, t]; }); })).then(function (list) {
+						var by = {}; list.forEach(function (x) { by[x[0]] = x[1].slice(0, 400000); });
+						var pn = window.MESXLCrypt.protectionNote(by, r[0]);
+						pn.sheets.forEach(function (n) { if (prot.indexOf(n) < 0) prot.push(n); });
+						show(pn.structure);
+					});
+				}).catch(function () { show(false); });
+				return;
+			} catch (e) { /* fall through */ }
+		}
+		show(false);
+	}
 	function openBytes(u8, name, opt) {
 		opt = opt || {};
 		if (!opt.key) { var same = tabs.find(function (t) { var f = t === cur ? file : t.file; return f ? f.name === name && f.size === u8.length && !f.dirty : t.name === name && t.size === u8.length; }); if (same) { switchTab(same); toast(name + " is already open"); return Promise.resolve(); } }
+		var enc = window.MESXLCrypt && !opt.locked ? window.MESXLCrypt.kind(u8) : null;
+		if (enc === "xls") { note(esc(name) + ": this older .xls file has a password, which can only be opened here as .xlsx. In Excel: File &rarr; Save As &rarr; Excel Workbook (.xlsx) (the password can stay), then open that file here.", true); return Promise.resolve(); }
+		if (enc) return unlock(u8, name, enc).then(function (plain) { if (plain) return openBytes(plain, name, Object.assign({}, opt, { locked: u8 })); });
 		var kind = X.kindOf(name, u8);
 		if (kind === "pdf") { note(esc(name) + ' is a PDF. <a href="/pdf">Open it in the PDF Editor</a>.', true); return Promise.resolve(); }
 		if (/\.(docx|docm|dotx|doc)$/i.test(name)) { note(esc(name) + ' is a Word document. <a href="/docx">Open it in the Word Viewer</a>.', true); return Promise.resolve(); }
@@ -5658,6 +5980,7 @@
 			if (missing.length) { var res = ensureCalc().recalc(missing); res.stale.forEach(function (p) { stale[p.si + ":" + p.r + ":" + p.c] = p.unknown; }); dims(); layout(); showActive(); render(); }
 			var ms = Math.round(performance.now() - t0);
 			if (!opt.quiet) note("");
+			lockNotes(book, u8, kind, opt);
 			if (opt.draft) {
 				note('This file has edits from earlier that you did not save. <button type="button" class="xl-link" id="xl-draftgo">Continue with my edits</button> <button type="button" class="xl-link" id="xl-draftno">Discard them</button>');
 				$("xl-draftgo").onclick = function () { note(""); var keep = file; openBytes(new Uint8Array(opt.draft), name, { key: keep.key, fromDraft: true, orig: keep.bytes }).then(function () { file.dirty = true; file.autosaved = true; renderName(); jReplay(); }); };
@@ -5667,7 +5990,7 @@
 			if (window.console) console.info("[excel] opened " + name + " in " + ms + " ms");
 		}).catch(function (err) {
 			var m = String(err && err.message || err || "");
-			var msg = /password|encrypt/i.test(m) ? "this file is protected with a password. Remove the password in Excel first (File → Info → Protect Workbook)." :
+			var msg = /password|encrypt/i.test(m) ? "this file is protected with a password in a way this page cannot open. In Excel, save it again as .xlsx with a password (File → Info → Protect Workbook → Encrypt with Password), then open that." :
 				/Unsupported ZIP|zip|central|end of data|corrupt/i.test(m) ? "this file is damaged or is not a spreadsheet." : (m || "could not be opened.");
 			note(esc(name) + ": " + esc(msg), true);
 		});
@@ -5715,6 +6038,7 @@
 		tabFor(f, opt);
 		wb = book; file = f; si = 0; calc = null; views = {}; stale = {}; undo = []; redo = []; undoBtns();
 		if (opt.fromDraft && opt.orig) file.bytes = opt.orig;
+		if (opt.locked) file.locked = opt.locked;
 		var first = 0; if (wb.Workbook && wb.Workbook.Sheets) for (var i = 0; i < wb.SheetNames.length; i++) { var s = wb.Workbook.Sheets[i]; if (!(s && s.Hidden)) { first = i; break; } }
 		si = first;
 		emptyEl.hidden = true;
@@ -5726,7 +6050,8 @@
 		scroll.focus({ preventScroll: true });
 		clip = null; bookNamesCache = null; cssCache = {}; dver++;
 		tabsAfterLoad(opt);
-		if (!opt.key && f.bytes) recentPut({ key: f.key, name: f.name, size: f.size, time: Date.now(), bytes: f.bytes.buffer.slice(f.bytes.byteOffset, f.bytes.byteOffset + f.bytes.byteLength) });
+		var kb = f.locked || f.bytes;   // a password file is kept locked: reopening asks for the password again
+		if (!opt.key && kb) recentPut({ key: f.key, name: f.name, size: f.size, time: Date.now(), bytes: kb.buffer.slice(kb.byteOffset, kb.byteOffset + kb.byteLength) });
 		else if (opt.key) recentUpdate(opt.key, function (r) { r.time = Date.now(); });
 	}
 	function newBook() {
@@ -5817,7 +6142,7 @@
 	var jReplaying = false;
 	function jKey(f) { return "mes-excel:j:" + f.key; }
 	function jGet(f) { try { return JSON.parse(localStorage.getItem(jKey(f)) || "null"); } catch (e) { return null; } }
-	function jPut(f, j) { try { if (j && j.ops.length) localStorage.setItem(jKey(f), JSON.stringify(j)); else localStorage.removeItem(jKey(f)); } catch (e) { /* storage full: the autosave still runs */ } }
+	function jPut(f, j) { if (f && f.locked && j) return; try { if (j && j.ops.length) localStorage.setItem(jKey(f), JSON.stringify(j)); else localStorage.removeItem(jKey(f)); } catch (e) { /* storage full: the autosave still runs */ } }
 	function jLen(f) { var j = f && jGet(f); return j ? j.ops.length : 0; }
 	function jAdd(sheet, list, which) {
 		if (!file || !S.remember || list.length > 5000) return;
@@ -5841,7 +6166,7 @@
 	function flushAutosave() { if (asT) { clearTimeout(asT); doAutosave(); } }
 	function doAutosave() {
 			asT = 0;
-			if (!wb || !window.XLSX || !S.remember) return;
+			if (!wb || !window.XLSX || !S.remember || file.locked) return;
 			var cellsN = 0; wb.SheetNames.forEach(function (n) { var d = wb.Sheets[n]["!data"] || []; cellsN += d.length * 12; });
 			if (cellsN > 3e6) { file.autosaveSkipped = true; return; }
 			var f = file, gen = f.asGen, jn = jLen(f);
@@ -5948,7 +6273,7 @@
 				if (!file || file.key !== t.key) return;
 				if (r.bytes) file.size = r.size || r.bytes.byteLength;
 				if (r.draft) { file.dirty = true; file.autosaved = true; renderName(); if (cloud) cloud.changed(file); }
-				note(""); jReplay();
+				if (!file.locked) note(""); jReplay();
 			});
 		}).catch(function (e) { note("Could not reopen " + esc(t.name || "the file") + ": " + esc(e && e.message || e), true); });
 	}
@@ -5984,8 +6309,32 @@
 			return '<div class="xl-ftab' + (on ? " is-on" : "") + '" draggable="true" data-ti="' + i + '"><button type="button" role="tab" class="xl-ftab-b" aria-selected="' + on + '" data-ti="' + i + '" title="' + esc(name) + (ln ? " · kept saved to " + esc(ln.name) : "") + '">' +
 				(ln ? '<span class="xl-ftab-ln" aria-hidden="true">&#9729;&#xFE0E;</span>' : "") + '<span class="xl-ftab-n">' + esc(name) + "</span>" + (dirty ? '<span class="xl-dot" title="Edited">&bull;</span>' : "") +
 				'</button><button type="button" class="xl-ftab-x" data-tx="' + i + '" aria-label="Close ' + esc(name) + '" title="Close (middle-click also closes)">&times;</button></div>';
-		}).join("") + '<button type="button" class="xl-ftab-add" data-tadd="1" title="New blank sheet" aria-label="New blank sheet">+</button>';
+		}).join("") + '<button type="button" class="xl-ftab-add" data-tadd="1" title="New or open a spreadsheet" aria-label="New or open a spreadsheet" aria-haspopup="menu" aria-expanded="false">+</button>';
 		var on = box.querySelector(".is-on"); if (on && on.scrollIntoView) on.scrollIntoView({ block: "nearest", inline: "nearest" });
+	}
+	// the + after the file tabs: a new blank workbook or open a file (dropping a file anywhere also opens it)
+	function addMenu(btn) {
+		var m = $("xl-addmenu");
+		if (m) { m.remove(); btn.setAttribute("aria-expanded", "false"); return; }
+		m = document.createElement("div"); m.id = "xl-addmenu"; m.className = "xl-menu xl-addmenu"; m.setAttribute("role", "menu");
+		m.innerHTML = '<button type="button" role="menuitem" data-am="new">&#65291; New blank workbook</button>' +
+			'<button type="button" role="menuitem" data-am="open">&#128194;&#xFE0E; Open a file&hellip;<small>.xlsx, .xls, .ods, .csv (with a password too). Or drop a file anywhere on the page.</small></button>';
+		$("xl").appendChild(m); btn.setAttribute("aria-expanded", "true");
+		var r = btn.getBoundingClientRect(), w = m.offsetWidth;
+		var want = { x: Math.max(6, Math.min(r.left, window.innerWidth - w - 6)), y: r.bottom + 4 };
+		m.style.position = "fixed"; m.style.top = Math.round(want.y) + "px"; m.style.left = Math.round(want.x) + "px";
+		// a transformed ancestor (Fill window) makes "fixed" relative to it: correct by what actually happened
+		var got = m.getBoundingClientRect(); m.style.left = Math.round(2 * want.x - got.left) + "px"; m.style.top = Math.round(2 * want.y - got.top) + "px";
+		function shut() { m.remove(); btn.setAttribute("aria-expanded", "false"); document.removeEventListener("pointerdown", out, true); document.removeEventListener("keydown", key, true); window.removeEventListener("scroll", shut, true); }
+		function out(e) { if (!m.contains(e.target) && e.target !== btn) shut(); }
+		function key(e) {
+			var bs = [].slice.call(m.querySelectorAll("button")), i = bs.indexOf(document.activeElement);
+			if (e.key === "Escape") { e.preventDefault(); shut(); btn.focus(); }
+			else if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); bs[(i + (e.key === "ArrowDown" ? 1 : bs.length - 1)) % bs.length].focus(); }
+		}
+		document.addEventListener("pointerdown", out, true); document.addEventListener("keydown", key, true); window.addEventListener("scroll", shut, true);
+		m.addEventListener("click", function (e) { var b = e.target.closest("[data-am]"); if (!b) return; shut(); if (b.getAttribute("data-am") === "new") newBook(); else pick(); });
+		m.querySelector("button").focus();
 	}
 	function tabsPaintSoon() { if (!tpT) tpT = requestAnimationFrame(function () { tpT = 0; renderTabs(); }); }
 	(function () {
@@ -5993,7 +6342,7 @@
 		box.addEventListener("click", function (e) {
 			var x = e.target.closest("[data-tx]"), a = e.target.closest("[data-tadd]"), b = e.target.closest("[data-ti]");
 			if (x) { closeTab(tabs[+x.getAttribute("data-tx")]); return; }
-			if (a) { newBook(); return; }
+			if (a) { addMenu(a); return; }
 			if (b) switchTab(tabs[+b.getAttribute("data-ti")]);
 		});
 		box.addEventListener("auxclick", function (e) { var b = e.target.closest("[data-ti]"); if (b && e.button === 1) { e.preventDefault(); closeTab(tabs[+b.getAttribute("data-ti")]); } });
@@ -6133,7 +6482,7 @@
 		if (editing && !commitEdit()) return;
 		var b = X.baseName(file.name);
 		try {
-			if (kind === "orig") { if (file.bytes) download(new Blob([file.bytes]), file.name); return; }
+			if (kind === "orig") { var ob = file.locked || file.bytes; if (ob) download(new Blob([ob]), file.name); return; }
 			if (kind === "csv" || kind === "tsv") {
 				var txt = X.toDelimited(sheetRows(), kind === "csv" ? "," : "\t");
 				download(new Blob(["﻿" + txt], { type: kind === "csv" ? "text/csv;charset=utf-8" : "text/tab-separated-values;charset=utf-8" }), b + (wb.SheetNames.length > 1 ? " - " + wb.SheetNames[si] : "") + "." + kind);
@@ -6147,7 +6496,7 @@
 				if (f === file) { file.saved = true; file.dirty = false; renderName(); }
 				var lost = res.lost && res.lost.length ? " Not kept, because rows, columns or sheets were changed: " + res.lost.join(", ") + ". (Save the Original file to keep them as they were.)" : "";
 				if (lost) note(esc(lost.trim()));
-				toast("Saved " + b + "." + bt);
+				toast("Saved " + b + "." + bt + (f.locked ? " (without a password)" : ""));
 			}).catch(function (err) { note("Could not save: " + esc(err && err.message || err), true); });
 		} catch (err) { note("Could not save: " + esc(err.message || err), true); }
 	}
@@ -6159,7 +6508,7 @@
 	function keepSaved(f) {
 		var b = f.__lastSaved, n = jLen(f); f.__lastSaved = null;
 		recentUpdate(f.key, function (r) { delete r.draft; delete r.draftTime; r.name = f.name; if (b) { r.bytes = b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); r.size = b.byteLength; } }).then(function () { jDrop(f, n); });
-		if (b) { f.bytes = b; f.size = b.byteLength; }
+		if (b) { f.bytes = b; f.size = b.byteLength; f.locked = null; }
 	}
 	function cloudBytes(f, name) {
 		var e0 = ((/\.([a-z0-9]+)$/i.exec(name) || [])[1] || "xlsx").toLowerCase();

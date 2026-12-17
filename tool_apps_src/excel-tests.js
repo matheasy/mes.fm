@@ -350,6 +350,24 @@ eq(O.lookCss({ fill: { c: "C8D3CC" }, color: "000000" }, true).css, "background:
 eq(O.lookCss({ fill: { c: "FFFF00" } }, true).css, "background:#FFFF00;color:#111111;", "dark mode: strong colours kept");
 eq(O.lookCss({ fill: { c: "C8D3CC" } }, false).css, "background:#C8D3CC;color:#111111;", "light mode unchanged");
 
+}).then(function () {
+	/* password-protected files (crypt.js); fixtures from excel/fixtures/make_encrypted.py */
+	var K = require("./excel/crypt.js"), fx = function (n) { return new Uint8Array(fs.readFileSync(__dirname + "/excel/fixtures/" + n)); };
+	var cases = [["agile.xlsx", "Secret-123", "agile"], ["standard.docx", "Password1234_", "standard"]];
+	eq(K.kind(sample), null, "crypt: a plain xlsx is not encrypted");
+	return cases.reduce(function (p, cs) {
+		return p.then(function () {
+			var u = fx(cs[0]), want = fx(cs[0] + ".plain");
+			eq(K.kind(u), cs[2], "crypt: " + cs[0] + " kind");
+			return K.decrypt(u, cs[1]).then(function (out) {
+				eq(out.length === want.length && Buffer.compare(Buffer.from(out), Buffer.from(want)) === 0, true, "crypt: " + cs[0] + " decrypts to the same bytes as msoffcrypto-tool");
+				return K.decrypt(u, cs[1] + "x").then(function () { eq("opened", "refused", "crypt: wrong password refused"); }, function (e) { eq(e.code, "password", "crypt: " + cs[0] + " wrong password"); });
+			});
+		});
+	}, Promise.resolve()).then(function () {
+		var pn = K.protectionNote({ A: '<sheetProtection sheet="1" objects="1"/>', B: "<sheetData/>" }, '<workbookProtection lockStructure="1"/>');
+		eq(pn, { sheets: ["A"], structure: true }, "crypt: sheet / workbook protection note");
+	});
 }).catch(function (e) { fail++; console.log("FAIL package tests threw: " + (e && e.stack || e)); }).then(function () {
 	console.log(pass + " passed, " + fail + " failed");
 	process.exit(fail ? 1 : 0);
