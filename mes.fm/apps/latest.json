@@ -17,6 +17,6 @@
   "blocks":  { "android": 1,  "name": "1.0" },
   "scan":    { "android": 1,  "name": "1.0" },
   "storage": { "android": 2,  "name": "1.0" },
-  "bible":   { "android": 1,  "name": "1.0" },
+  "bible":   { "android": 2,  "name": "1.0" },
   "gpscamera": { "android": 1, "name": "1.0" }
 }

@@ -1363,12 +1363,95 @@
       r: "Matthew 7:1-5; Luke 6:37; Romans 2:1; James 4:11-12; John 7:24; Romans 14:10-13; John 8:7; 1 Corinthians 4:5; Galatians 6:1; Matthew 23:27-28" }
   ];
 
+  // ---------- the name of God (YHWH, the Tetragrammaton) and the name of Jesus ----------
+  // Each version marks the Tetragrammaton in its own way, so it can be told apart from "Lord" (Hebrew Adonai) and "God" (Elohim):
+  //  KJV, BSB: LORD (printed in small capitals), GOD after "Lord" (Adonai YHWH), JEHOVAH (KJV 4 times), Jah (Psalm 68:4)
+  //  WEB: Yahweh, Yah · ASV, YLT, Darby: Jehovah, JEHOVAH, Jah / JAH.  NT quotes of the Old Testament keep the version's marking.
+  //  Left alone: "LORD OF LORDS" (Revelation 19:16, a title), "UNKNOWN GOD" (Acts 17:23) and GOD = Elohim in capital-letter
+  //  titles ("THE LORD THY GOD", Deuteronomy 28:58). KJV Isaiah 12:2 / 26:4 "LORD JEHOVAH" = Hebrew Yah YHWH, so that LORD is the short form.
+  var GOD_OPTS = [
+    { id: "", n: "As printed (LORD, Yahweh, Jehovah…)" }, { id: "lord", n: "LORD (small capitals)", full: "LORD", short: "LORD", say: "Lord" },
+    { id: "yhwh", n: "YHWH", full: "YHWH", short: "YAH", say: "Yahweh" }, { id: "yhvh", n: "YHVH", full: "YHVH", short: "YAH", say: "Yahweh" },
+    { id: "heb", n: "יהוה (Hebrew letters)", full: "יהוה", short: "יה", say: "Yahweh" }, { id: "yahweh", n: "Yahweh", full: "Yahweh", short: "Yah", say: "Yahweh" },
+    { id: "jehovah", n: "Jehovah", full: "Jehovah", short: "Jah", say: "Jehovah" }, { id: "iam", n: "I AM (the meaning)", full: "I AM", short: "I AM", say: "I am" }
+  ];
+  var JESUS_OPTS = [
+    { id: "", n: "Jesus (as printed)" }, { id: "yeshua", n: "Yeshua", full: "Yeshua", say: "Yeshua" }, { id: "yehoshua", n: "Yehoshua", full: "Yehoshua", say: "Yehoshua" },
+    { id: "heb", n: "ישוע (Hebrew letters)", full: "ישוע", say: "Yeshua" }, { id: "saves", n: "YHWH Saves (the meaning)", full: "YHWH Saves", say: "Yahweh saves" },
+    { id: "iamsaves", n: "I AM Saves", full: "I AM Saves", say: "I am saves" }
+  ];
+  var NAME_WORDS = {
+    kjv: { LORD: "f", GOD: "f", JEHOVAH: "f", Jehovah: "f", Jah: "s", JAH: "s" }, bsb: { LORD: "f", GOD: "f" },
+    web: { Yahweh: "f", Yah: "s" }, asv: { Jehovah: "f", JEHOVAH: "f", Jah: "s", JAH: "s" },
+    ylt: { Jehovah: "f", JEHOVAH: "f", Jah: "s", JAH: "s" }, dby: { Jehovah: "f", JEHOVAH: "f", Jah: "s", JAH: "s" }
+  };
+  function optOf(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return list[0]; }
+  // split a verse into [{t}] text pieces and [{t, k: "god"|"jesus", f: full/short, w: original word}] name pieces
+  function names(text, ver) {
+    var map = NAME_WORDS[ver] || NAME_WORDS.kjv, out = [], last = 0, m;
+    var re = /\b(LORD|GOD|JEHOVAH|Jehovah|Yahweh|Yah|Jah|JAH|Jesus|JESUS)\b/g;
+    text = String(text || "");
+    while ((m = re.exec(text))) {
+      var w = m[1], k = null, f = "";
+      if (w === "Jesus" || w === "JESUS") k = "jesus";
+      else if (map[w]) {
+        var after = text.slice(re.lastIndex, re.lastIndex + 10), before = text.slice(Math.max(0, m.index - 8), m.index);
+        if (w === "LORD" && /^ OF LORDS/.test(after)) continue;
+        if (w === "GOD" && /(UNKNOWN|THY|YOUR|OUR|MY) $/.test(before)) continue;
+        k = "god"; f = map[w];
+        if (w === "LORD" && /^ JEHOVAH/.test(after)) f = "s";
+      }
+      if (!k) continue;
+      if (m.index > last) out.push({ t: text.slice(last, m.index) });
+      out.push({ t: w, k: k, f: f, w: w });
+      last = re.lastIndex;
+    }
+    if (last < text.length) out.push({ t: text.slice(last) });
+    return out;
+  }
+  // what a name piece becomes with the reader's choice (god / jesus option ids); "" = as printed
+  function nameShown(p, godId, jesusId, say) {
+    if (!p.k) return p.t;
+    var o = p.k === "god" ? optOf(GOD_OPTS, godId) : optOf(JESUS_OPTS, jesusId);
+    if (!o.id) return p.w;
+    if (say) return p.k === "god" && p.f === "s" && o.id !== "lord" && o.id !== "iam" ? (o.id === "jehovah" ? "Jah" : "Yah") : o.say;
+    var r = p.k === "god" ? (p.f === "s" ? o.short : o.full) : o.full;
+    if (p.k === "jesus" && p.w === "JESUS" && !/[^\x00-\x7f]/.test(r)) r = r.toUpperCase();
+    return r;
+  }
+  // pieces with the reader's choice applied: {t, k?, w?, s (shown text)}; "the LORD" -> "YHWH" (the "the" is dropped for a name)
+  function nameParts(text, ver, godId, jesusId, say) {
+    var ps = names(text, ver);
+    ps.forEach(function (p, i) {
+      p.s = nameShown(p, godId, jesusId, say);
+      if (p.k === "god" && godId && godId !== "lord" && (p.w === "LORD" || p.w === "GOD") && i && !ps[i - 1].k)
+        ps[i - 1].t = ps[i - 1].t.replace(/\b[Tt]he $/, "");
+    });
+    ps.forEach(function (p) { if (!p.k) p.s = p.t; });
+    return ps;
+  }
+  function nameText(text, ver, godId, jesusId, say) {
+    if (!godId && !jesusId) return String(text || "");
+    return nameParts(text, ver, godId, jesusId, say).map(function (p) { return p.s; }).join("");
+  }
+  // how many times the name pieces occur in one version ([book][chapter][verse] array): {god, godShort, jesus, byWord}
+  function nameCounts(bible, ver) {
+    var c = { god: 0, godShort: 0, jesus: 0, byWord: {} };
+    bible.forEach(function (bk) { bk.forEach(function (ch) { ch.forEach(function (v) { names(v, ver).forEach(function (p) {
+      if (!p.k) return;
+      if (p.k === "jesus") c.jesus++; else if (p.f === "s") c.godShort++; else c.god++;
+      c.byWord[p.w] = (c.byWord[p.w] || 0) + 1;
+    }); }); }); });
+    return c;
+  }
+
   var api = {
     setIndex: setIndex, books: function () { return BOOKS; }, index: function () { return IDX; },
     bookAt: bookAt, chapters: chapters, verses: verses, parseRefs: parseRefs, parseOne: parseOne, refText: refText, expand: expand,
     refKey: refKey, keyRef: keyRef, xrefs: xrefs, stem: stem, words: words, plain: plain, understand: understand, topicText: topicText,
     findTopic: findTopic, Searcher: Searcher, marks: marks, scopeBooks: scopeBooks, SCOPES: SCOPES,
-    aiRefs: aiRefs, AI_SYS: AI_SYS, promptExplain: promptExplain, promptFind: promptFind, votd: votd, VOTD: VOTD, TOPICS: TOPICS
+    aiRefs: aiRefs, AI_SYS: AI_SYS, promptExplain: promptExplain, promptFind: promptFind, votd: votd, VOTD: VOTD, TOPICS: TOPICS,
+    GOD_OPTS: GOD_OPTS, JESUS_OPTS: JESUS_OPTS, NAME_WORDS: NAME_WORDS, names: names, nameShown: nameShown, nameParts: nameParts, nameText: nameText, nameCounts: nameCounts
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.MESBible = api;
@@ -1518,7 +1601,7 @@
   var DATA = window.MES_BIBLE_DATA || "/bible/data/", DV = "1";
   var $ = function (id) { return document.getElementById(id); };
   var KEY = "mes-bible:v1";
-  var S = { ver: "kjv", cmp: "", b: 42, c: 3, lines: false, hl: {}, bm: [], notes: {}, hist: [], ai: "", aim: "find", rate: 1, voice: "" };
+  var S = { ver: "kjv", cmp: "", b: 42, c: 3, lines: false, hl: {}, bm: [], notes: {}, hist: [], ai: "", aim: "find", rate: 1, voice: "", gname: "", jname: "" };
   try { var saved = JSON.parse(localStorage.getItem(KEY) || "null"); if (saved) for (var k in saved) S[k] = saved[k]; } catch (e) {}
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   var isApp = !!window.Capacitor;
@@ -1538,13 +1621,26 @@
   }
   function vname(v) { var x = INDEX.versions.filter(function (y) { return y.id === v; })[0]; return x ? x.s : v.toUpperCase(); }
   function verseText(v, b, c, n) { var d = BIBLES[v]; return d && d[b] && d[b][c - 1] && d[b][c - 1][n - 1] || ""; }
-  function html(text, stems, phrases) {
+  function html(text, stems, phrases, ver) {
+    if (ver) {  // the name of God / Jesus: own span (small capitals, or the reader's chosen form with a tooltip)
+      return B.nameParts(text, ver, S.gname, S.jname).map(function (p) { return p.k ? nameHtml(p, ver) : html(p.t, stems, phrases); }).join("");
+    }
     return B.marks(text, stems || [], phrases || []).map(function (m) {
       var t = esc(m.t);
       if (m.hit) t = "<mark>" + t + "</mark>";
       return m.i ? "<i>" + t + "</i>" : t;
     }).join("");
   }
+  function nameHtml(p, ver) {
+    var on = p.k === "god" ? !!S.gname : !!S.jname, s = p.s, heb = /[\u0590-\u05ff]/.test(s), t;
+    if (p.k === "god" && (!S.gname || S.gname === "lord") && /^[A-Z]{3,}$/.test(s)) t = esc(s[0]) + '<small>' + esc(s.slice(1)) + "</small>";
+    else t = esc(s);
+    var tip = p.k === "god" ? "The name of God, YHWH (the Tetragrammaton). " + vname(ver) + " prints it: " + p.w + (p.f === "s" ? " (the short form, Yah)" : "") :
+      "Jesus = Yeshua, from Yehoshua: \u201cYHWH saves\u201d. " + vname(ver) + " prints: " + p.w;
+    return '<span class="bb-nm' + (on ? " is-on" : "") + (p.k === "jesus" ? " bb-nm--j" : "") + '"' + (heb ? ' lang="he" dir="rtl"' : "") + ' title="' + esc(tip) + '">' + t + "</span>";
+  }
+  // a verse as shown (chosen names), without KJV's [ ] marks; say = the spoken form (for Listen)
+  function vt(v, b, c, n, say) { return B.plain(B.nameText(verseText(v, b, c, n), v, S.gname, S.jname, say)); }
   function refOf(b, c, v, v2) { var r = { b: b, c: c, v: v }; if (v2 && v2 > v) r.v2 = v2; return r; }
   function rt(r) { return B.refText(r); }
   function esvUrl(r) { return "https://www.esv.org/" + encodeURIComponent(rt(r)).replace(/%20/g, "+") + "/"; }
@@ -1609,7 +1705,7 @@
   $("bb-ver").addEventListener("change", function () {
     var v = this.value;
     if (v === "esv") { window.open(esvUrl(sel || { b: S.b, c: S.c }), "_blank", "noopener"); this.value = S.ver; return; }
-    S.ver = v; save(); verNote();
+    S.ver = v; save(); verNote(); if (!$("bb-names").hidden) nameNote();
     renderChapter();
     if (lastQuery) runSearch(lastQuery, true);
     if (sel) renderStudy();
@@ -1641,7 +1737,7 @@
   }
   function verseHtml(v, b, c, n) {
     var t = verseText(v, b, c, n);
-    return t ? html(t) : '<span class="bb-missing">(not in this version)</span>';
+    return t ? html(t, null, null, v) : '<span class="bb-missing">(not in this version)</span>';
   }
   function renderChapter() {
     var vers = [S.ver].concat(S.cmp && S.cmp !== S.ver ? [S.cmp] : []);
@@ -1692,16 +1788,18 @@
   $("bb-lines").addEventListener("click", function () { S.lines = !S.lines; save(); this.setAttribute("aria-pressed", S.lines); renderChapter(); });
   $("bb-copych").addEventListener("click", function () {
     var bk = INDEX.books[S.b], nv = bk.v[S.c - 1], out = [];
-    for (var n = 1; n <= nv; n++) out.push(n + " " + B.plain(verseText(S.ver, S.b, S.c, n)));
+    for (var n = 1; n <= nv; n++) out.push(n + " " + vt(S.ver, S.b, S.c, n));
     copy(rt({ b: S.b, c: S.c }) + " (" + vname(S.ver) + ")\n" + out.join("\n"));
   });
   $("bb-print").addEventListener("click", function () { document.documentElement.classList.add("bb-printing"); setTimeout(function () { window.print(); }, 50); });
   window.addEventListener("afterprint", function () { document.documentElement.classList.remove("bb-printing"); });
 
   // ---------- verse study ----------
+  var selSay = false;
+  function selSay2(v) { selSay = true; try { return selText(v); } finally { selSay = false; } }
   function selText(v) {
     var out = [];
-    for (var n = sel.v; n <= (sel.v2 || sel.v); n++) out.push(B.plain(verseText(v, sel.b, sel.c, n)));
+    for (var n = sel.v; n <= (sel.v2 || sel.v); n++) out.push(vt(v, sel.b, sel.c, n, selSay));
     return out.join(" ");
   }
   function renderStudy() {
@@ -1745,14 +1843,15 @@
     // all versions
     Promise.all(INDEX.versions.map(function (v) { return bible(v.id); })).then(function () {
       $("bb-allv").innerHTML = INDEX.versions.map(function (v) {
-        return '<p class="bb-pv' + (v.id === S.ver ? " is-cur" : "") + '"><b>' + esc(v.s) + ":</b> " + html(selText(v.id)) + "</p>";
+        var hs = []; for (var n = r.v; n <= (r.v2 || r.v); n++) hs.push(html(verseText(v.id, r.b, r.c, n), null, null, v.id));
+        return '<p class="bb-pv' + (v.id === S.ver ? " is-cur" : "") + '"><b>' + esc(v.s) + ":</b> " + hs.join(" ") + "</p>";
       }).join("");
     });
     // context: 4 verses before and after
     var nv = INDEX.books[r.b].v[r.c - 1], a = Math.max(1, r.v - 4), z = Math.min(nv, (r.v2 || r.v) + 4), ch = "";
     for (var n = a; n <= z; n++) {
       var on = n >= r.v && n <= (r.v2 || r.v);
-      ch += '<p class="bb-ctxv' + (on ? " is-on" : "") + '"><sup>' + n + "</sup> " + html(verseText(S.ver, r.b, r.c, n)) + "</p>";
+      ch += '<p class="bb-ctxv' + (on ? " is-on" : "") + '"><sup>' + n + "</sup> " + html(verseText(S.ver, r.b, r.c, n), null, null, S.ver) + "</p>";
     }
     $("bb-ctx").innerHTML = ch + '<p class="bb-mini">' + esc(rt({ b: r.b, c: r.c, v: a, v2: z })) + " · " + '<button type="button" class="bb-link" id="bb-readch">Read the whole chapter</button></p>';
     $("bb-readch").onclick = function () { $("bb-text").scrollIntoView({ behavior: "smooth" }); };
@@ -1763,7 +1862,7 @@
       $("bb-xn").textContent = list.length ? "(" + list.length + ")" : "";
       if (!list.length) { $("bb-xr").innerHTML = '<p class="bb-mini">No cross references for this verse.</p>'; return; }
       $("bb-xr").innerHTML = '<ul class="bb-xlist">' + list.map(function (q) {
-        var vs = B.expand(q, 6), txt = vs.map(function (p) { return B.plain(verseText(S.ver, p[0], p[1], p[2])); }).join(" ");
+        var vs = B.expand(q, 6), txt = vs.map(function (p) { return vt(S.ver, p[0], p[1], p[2]); }).join(" ");
         if (B.expand(q, 7).length > 6) txt += " …";
         return '<li><button type="button" class="bb-ref" data-go="' + q.b + "." + q.c + "." + q.v + "." + (q.v2 && !q.c2 ? q.v2 : 0) + '">' + esc(rt(q)) + "</button> " + esc(txt) + "</li>";
       }).join("") + '</ul><p class="bb-mini">Cross references: OpenBible.info (CC BY), most useful first.</p>';
@@ -1775,7 +1874,7 @@
     if (a === "copy") copy("“" + txt + "” " + ref + " (" + vname(S.ver) + ")");
     if (a === "share") share(ref, "“" + txt + "” " + ref, shareUrl({ r: ref, v: S.ver }));
     if (a === "bm") { var i = S.bm.indexOf(k); if (i >= 0) S.bm.splice(i, 1); else S.bm.unshift(k); if (r.v2) S["bmr_" + k] = r.v2; save(); paintMarks(); renderStudy(); savedCount(); }
-    if (a === "listen") speakList([{ k: k, t: ref + ". " + txt }]);
+    if (a === "listen") speakList([{ k: k, t: ref + ". " + selSay2(S.ver) }]);
     if (a === "translate") window.open("https://mes.fm/translate?from=en&q=" + encodeURIComponent(txt + " (" + ref + ")"), "_blank", "noopener");
   }
   root.addEventListener("click", function (e) {
@@ -1783,6 +1882,29 @@
     e.preventDefault();
     var p = g.getAttribute("data-go").split(".").map(Number);
     go(p[0], p[1], p[2] || 0, p[3] || 0);
+  });
+
+  // ---------- the name of God / Jesus ----------
+  var NCOUNT = {};
+  function fillNames() {
+    $("bb-gname").innerHTML = B.GOD_OPTS.map(function (o) { return '<option value="' + o.id + '">' + esc(o.n) + "</option>"; }).join("");
+    $("bb-jname").innerHTML = B.JESUS_OPTS.map(function (o) { return '<option value="' + o.id + '">' + esc(o.n) + "</option>"; }).join("");
+    $("bb-gname").value = S.gname || ""; $("bb-jname").value = S.jname || "";
+    $("bb-namebtn").setAttribute("aria-pressed", !!(S.gname || S.jname));
+  }
+  function nameNote() {
+    var v = S.ver, show = function () {
+      var c = NCOUNT[v], w = c.byWord, how = Object.keys(w).filter(function (k) { return !/^jesus$/i.test(k); }).map(function (k) { return k + " " + w[k].toLocaleString("en"); }).join(", ");
+      $("bb-namenote").innerHTML = "In the " + esc(vname(v)) + " the name YHWH is printed " + esc(how) + " (" + (c.god + c.godShort).toLocaleString("en") + " in all" +
+        (c.godShort ? ", " + c.godShort + " of them the short form Yah" : "") + "); \u201cJesus\u201d " + c.jesus.toLocaleString("en") + " times. Only these words are changed, never \u201cLord\u201d (Hebrew Adonai) or \u201cGod\u201d (Elohim). " +
+        '<a href="' + (isApp ? "https://mes.fm" : "") + '/tetragrammaton"' + (isApp ? ' target="_blank" rel="noopener"' : "") + '>About the name</a>';
+    };
+    if (NCOUNT[v]) show(); else bible(v).then(function (d) { NCOUNT[v] = B.nameCounts(d, v); if (v === S.ver) show(); });
+  }
+  fillNames();
+  $("bb-namebtn").addEventListener("click", function () { var p = $("bb-names"); p.hidden = !p.hidden; if (!p.hidden) nameNote(); });
+  ["bb-gname", "bb-jname"].forEach(function (id) {
+    $(id).addEventListener("change", function () { S[id === "bb-gname" ? "gname" : "jname"] = this.value; save(); fillNames(); renderChapter(); if (sel) renderStudy(); });
   });
 
   // ---------- listening ----------
@@ -1840,7 +1962,7 @@
     var bk = INDEX.books[S.b], nv = bk.v[S.c - 1], list = [{ k: "", t: (bk.n === "Psalms" ? "Psalm " : bk.n + ", chapter ") + S.c + "." }];
     var start = sel && sel.b === S.b && sel.c === S.c ? sel.v : 1;
     if (start > 1) list = [];
-    for (var n = start; n <= nv; n++) list.push({ k: B.refKey(S.b, S.c, n), t: B.plain(verseText(S.ver, S.b, S.c, n)) });
+    for (var n = start; n <= nv; n++) list.push({ k: B.refKey(S.b, S.c, n), t: vt(S.ver, S.b, S.c, n, true) });
     speakList(list);
   });
 
@@ -1892,7 +2014,7 @@
   }
   function keyVerses(refs) {
     return '<ol class="bb-key">' + refs.map(function (r) {
-      var vs = B.expand(r, 8), txt = vs.map(function (p, i) { return (vs.length > 1 ? "<sup>" + p[2] + "</sup>\u00a0" : "") + html(verseText(S.ver, p[0], p[1], p[2])); }).join(" ");
+      var vs = B.expand(r, 8), txt = vs.map(function (p, i) { return (vs.length > 1 ? "<sup>" + p[2] + "</sup>\u00a0" : "") + html(verseText(S.ver, p[0], p[1], p[2]), null, null, S.ver); }).join(" ");
       if (B.expand(r, 9).length > 8) txt += ' <button type="button" class="bb-link" data-go="' + r.b + "." + r.c + "." + (r.v || 1) + '.0">… read on</button>';
       return '<li><button type="button" class="bb-ref" data-go="' + r.b + "." + r.c + "." + (r.v || 0) + "." + (r.v2 && !r.c2 ? r.v2 : 0) + '">' + esc(rt(r)) + "</button> " + txt + "</li>";
     }).join("") + "</ol>";
@@ -1945,7 +2067,7 @@
     var list = $("bb-hits"), end = Math.min(hits.length, shown + 50), h = "";
     for (var i = shown; i < end; i++) {
       var x = hits[i];
-      h += '<li><button type="button" class="bb-ref" data-go="' + x.b + "." + x.c + "." + x.v + '.0">' + esc(rt(x)) + "</button> " + html(verseText(S.ver, x.b, x.c, x.v), stems, phr) + "</li>";
+      h += '<li><button type="button" class="bb-ref" data-go="' + x.b + "." + x.c + "." + x.v + '.0">' + esc(rt(x)) + "</button> " + html(verseText(S.ver, x.b, x.c, x.v), stems, phr, S.ver) + "</li>";
     }
     list.insertAdjacentHTML("beforeend", h); shown = end;
     var box = $("bb-morebox");
@@ -2004,7 +2126,7 @@
     if (mode === "explain") {
       var refs = B.parseRefs(q);
       if (refs && BIBLES[S.ver]) {
-        var r = refs[0], vs = B.expand(r, 30), txt = vs.map(function (p) { return B.plain(verseText(S.ver, p[0], p[1], p[2])); }).join(" ");
+        var r = refs[0], vs = B.expand(r, 30), txt = vs.map(function (p) { return vt(S.ver, p[0], p[1], p[2]); }).join(" ");
         return B.promptExplain(rt(r), txt, vname(S.ver));
       }
       return "Explain this Bible passage in plain, simple modern English, with its context and one or two related verses (with references). Under 200 words:\n\n" + q;
@@ -2057,7 +2179,7 @@
   function explain() {
     var r = sel, out = $("bb-explout"), st = $("bb-explst");
     var nv = INDEX.books[r.b].v[r.c - 1], a = Math.max(1, r.v - 3), z = Math.min(nv, (r.v2 || r.v) + 3), ctx = [];
-    for (var n = a; n <= z; n++) ctx.push(n + " " + B.plain(verseText(S.ver, r.b, r.c, n)));
+    for (var n = a; n <= z; n++) ctx.push(n + " " + vt(S.ver, r.b, r.c, n));
     var prompt = B.promptExplain(rt(r), selText(S.ver), vname(S.ver), ctx.join("\n"));
     if (engine() !== "local" || !localOk) { openMesAi(prompt); st.textContent = " Opened MES AI in a new tab."; return; }
     runLocal(prompt, out, st, function () {});
@@ -2074,7 +2196,7 @@
       box.innerHTML = '<ul class="bb-savedul">' + list.map(function (r) {
         var k = B.refKey(r.b, r.c, r.v);
         return '<li data-hl="' + (S.hl[k] || "") + '"><button type="button" class="bb-ref" data-go="' + r.b + "." + r.c + "." + r.v + '.0">' + esc(rt(r)) + "</button>" +
-          (S.bm.indexOf(k) >= 0 ? ' <span title="Saved">&#9733;&#65038;</span>' : "") + " " + html(verseText(S.ver, r.b, r.c, r.v)) +
+          (S.bm.indexOf(k) >= 0 ? ' <span title="Saved">&#9733;&#65038;</span>' : "") + " " + html(verseText(S.ver, r.b, r.c, r.v), null, null, S.ver) +
           (S.notes[k] ? '<p class="bb-savednote">✎ ' + esc(S.notes[k]) + "</p>" : "") + "</li>";
       }).join("") + "</ul>" + histHtml();
       bindHist();
@@ -2101,7 +2223,7 @@
     bible(S.ver).then(function () {
       var keys = {}; S.bm.forEach(function (k) { keys[k] = 1; }); Object.keys(S.hl).forEach(function (k) { keys[k] = 1; }); Object.keys(S.notes).forEach(function (k) { keys[k] = 1; });
       copy(Object.keys(keys).map(B.keyRef).sort(function (a, b) { return a.b - b.b || a.c - b.c || a.v - b.v; }).map(function (r) {
-        var k = B.refKey(r.b, r.c, r.v); return rt(r) + " " + B.plain(verseText(S.ver, r.b, r.c, r.v)) + (S.notes[k] ? "\n  Note: " + S.notes[k] : "");
+        var k = B.refKey(r.b, r.c, r.v); return rt(r) + " " + vt(S.ver, r.b, r.c, r.v) + (S.notes[k] ? "\n  Note: " + S.notes[k] : "");
       }).join("\n\n"));
     });
   });
@@ -2120,7 +2242,7 @@
   function votdShow() {
     var ref = B.votd(new Date()), r = B.parseRefs(ref)[0];
     bible(S.ver).then(function () {
-      var vs = B.expand(r), txt = vs.map(function (p) { return B.plain(verseText(S.ver, p[0], p[1], p[2])); }).join(" ");
+      var vs = B.expand(r), txt = vs.map(function (p) { return vt(S.ver, p[0], p[1], p[2]); }).join(" ");
       $("bb-votdref").textContent = rt(r) + " (" + vname(S.ver) + ")";
       $("bb-votdref").setAttribute("data-go", r.b + "." + r.c + "." + r.v + "." + (r.v2 || 0));
       $("bb-votdtext").textContent = txt;
@@ -2134,6 +2256,8 @@
     if (window.MESTextSize) try { MESTextSize.add({ key: "mes-bible:fz", into: $("bb-tsz"), label: "Text size of the Bible text", apply: function (s) { root.style.setProperty("--bb-fz", s); } }); } catch (e) {}
     var p = new URLSearchParams(location.search);
     if (p.get("v") && INDEX.versions.some(function (v) { return v.id === p.get("v"); })) { S.ver = p.get("v"); $("bb-ver").value = S.ver; verNote(); }
+    if (p.has("name") && B.GOD_OPTS.some(function (o) { return o.id === p.get("name"); })) { S.gname = p.get("name"); save(); fillNames(); }
+    if (p.has("jname") && B.JESUS_OPTS.some(function (o) { return o.id === p.get("jname"); })) { S.jname = p.get("jname"); save(); fillNames(); }
     var q = p.get("q") || p.get("r") || (p.get("t") ? "verses about " + p.get("t") : "");
     if (p.get("tab")) showTab(p.get("tab"));
     if (q) { $("bb-q").value = q; runSearch(q); }

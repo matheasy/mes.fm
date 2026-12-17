@@ -1897,7 +1897,7 @@
       var c = NCOUNT[v], w = c.byWord, how = Object.keys(w).filter(function (k) { return !/^jesus$/i.test(k); }).map(function (k) { return k + " " + w[k].toLocaleString("en"); }).join(", ");
       $("bb-namenote").innerHTML = "In the " + esc(vname(v)) + " the name YHWH is printed " + esc(how) + " (" + (c.god + c.godShort).toLocaleString("en") + " in all" +
         (c.godShort ? ", " + c.godShort + " of them the short form Yah" : "") + "); \u201cJesus\u201d " + c.jesus.toLocaleString("en") + " times. Only these words are changed, never \u201cLord\u201d (Hebrew Adonai) or \u201cGod\u201d (Elohim). " +
-        '<a href="/tetragrammaton">About the name</a>';
+        '<a href="' + (isApp ? "https://mes.fm" : "") + '/tetragrammaton"' + (isApp ? ' target="_blank" rel="noopener"' : "") + '>About the name</a>';
     };
     if (NCOUNT[v]) show(); else bible(v).then(function (d) { NCOUNT[v] = B.nameCounts(d, v); if (v === S.ver) show(); });
   }

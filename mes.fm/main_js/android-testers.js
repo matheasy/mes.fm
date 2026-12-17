@@ -56,7 +56,9 @@
     storage: { name: "MES Storage", pkg: "fm.mes.storage", key: "storageAppBannerHidden",
       ios: "https://apps.apple.com/us/app/id6846637645", extra: " (see what fills a folder: sunburst, treemap, biggest files, free space)" },
     gpscamera: { name: "MES GPS Map Camera", pkg: "fm.mes.gpscamera", key: "gpscameraAppBannerHidden",
-      ios: "https://apps.apple.com/us/app/id6847478686", extra: " (stamp address, GPS coordinates, map, date and time on photos)" }
+      ios: "https://apps.apple.com/us/app/id6847478686", extra: " (stamp address, GPS coordinates, map, date and time on photos)" },
+    bible: { name: "MES Bible", pkg: "fm.mes.bible", key: "bibleAppBannerHidden",
+      ios: "https://apps.apple.com/us/app/id6847975052", extra: " (verses by topic, six versions side by side, cross references, offline)" }
   };
   function joinUrl(a) { return "https://play.google.com/apps/testing/" + a.pkg; }   // "Join on the web" (Play Console)
   function storeUrl(a) { return "https://play.google.com/store/apps/details?id=" + a.pkg; }   // "Join on Android" (Play Console)

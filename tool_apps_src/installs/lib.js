@@ -28,7 +28,8 @@
     { k: 'car', name: 'Car Sandbox', bundle: 'fm.mes.carsandbox', ios: '6841189194', android: 'fm.mes.carsandbox', title: /car sandbox/i, web: '/car-sandbox' },
     { k: 'blocks', name: 'Falling Blocks', bundle: 'fm.mes.blocks', ios: '6845909584', android: 'fm.mes.blocks', title: /falling blocks/i, web: '/blocks' },
     { k: 'storage', name: 'Storage', bundle: 'fm.mes.storage', ios: '6846637645', android: 'fm.mes.storage', title: /mes storage/i, web: '/storage' },
-    { k: 'gpscamera', name: 'GPS Map Camera', bundle: 'fm.mes.gpscamera', ios: '6847478686', android: 'fm.mes.gpscamera', title: /gps map camera/i, web: '/gps-camera' }
+    { k: 'gpscamera', name: 'GPS Map Camera', bundle: 'fm.mes.gpscamera', ios: '6847478686', android: 'fm.mes.gpscamera', title: /gps map camera/i, web: '/gps-camera' },
+    { k: 'bible', name: 'Bible', bundle: 'fm.mes.bible', ios: '6847975052', android: 'fm.mes.bible', title: /mes bible/i, web: '/bible' }
   ];
   I.appByKey = function (k) { for (var i = 0; i < I.APPS.length; i++) if (I.APPS[i].k === k) return I.APPS[i]; return null; };
 
