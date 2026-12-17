@@ -23,6 +23,7 @@
     '.ns-b:hover{background:rgba(20,121,199,.13);color:#0d5ea3}.ns-b:active,.ns-b.is-on{background:rgba(20,121,199,.26)}' +
     'body.dark-mode .ns-b{color:#9cc8f0}body.dark-mode .ns-b:hover{background:rgba(110,180,240,.18);color:#cfe6fb}body.dark-mode .ns-b:active,body.dark-mode .ns-b.is-on{background:rgba(110,180,240,.32)}body.dark-mode .ns-st{border-left-color:rgba(160,175,190,.3)}' +
     '@media (pointer:coarse){.ns-st{width:1.75em}.ns-w>input.ns-in{padding-right:2em!important}.tu-suffix.ns-suf>input.ns-in{padding-right:4.7em!important}.tu-suffix.ns-suf>span:not(.ns-st){right:2.35em!important}.ns-b svg{width:.75em;height:.55em}}' +
+    '.tu-field--sm:has(.ns-suf){flex-basis:10.5em}.tu-field--sm:has(.ns-suf) input.ns-in{min-width:8.5em}' +   /* small fields lose ~2em to the arrows: keep room for the 'e.g. 82' hint */
     'input.ns-in[type=number]{-moz-appearance:textfield}input.ns-in[type=number]::-webkit-inner-spin-button,input.ns-in[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}';
   var st = document.createElement('style'); st.id = 'mes-numstep-css'; st.textContent = css; document.head.appendChild(st);
 

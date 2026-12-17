@@ -5,7 +5,7 @@
 	.tu .mt-tchips {margin-top:0.5em;}
 	.tu .mt-more {margin-top:0.8em;}
 	.tu .mt-more summary {cursor:pointer;color:var(--accent);font-weight:700;}
-	.tu .mt-hsgrid {display:grid;max-width:30em;grid-template-columns:auto minmax(6em,10em) minmax(5em,8em);gap:0.45em 0.7em;align-items:center;}
+	.tu .mt-hsgrid {display:grid;max-width:34em;grid-template-columns:auto minmax(8.5em,11em) minmax(7.5em,9em);gap:0.45em 0.7em;align-items:center;}
 	.tu .mt-hsgrid > label {font-weight:700;}
 	.tu .mt-hsgrid .tu-input {text-align:center;}
 	.tu .mt-verdict {font-size:1.05em;line-height:1.5;border-left:5px solid #aab2bd;}
