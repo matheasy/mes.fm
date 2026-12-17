@@ -2477,6 +2477,7 @@ APP_STORE = {
     "car-sandbox": ("MES Car Sandbox", "https://apps.apple.com/us/app/id6841189194"),
     "blocks": ("MES Falling Blocks", "https://apps.apple.com/us/app/id6845909584"),
     "storage": ("MES Storage", "https://apps.apple.com/us/app/id6846637645"),
+    "gps-camera": ("MES GPS Map Camera", "https://apps.apple.com/us/app/id6847478686"),
     **{s: ("MES PDF", "https://apps.apple.com/us/app/id6840862916") for s in ("pdf", "pdf-tools", "merge-pdf", "split-pdf", "organize-pdf",
                                                                        "jpg-to-pdf", "pdf-to-jpg", "compress-pdf")},
     **{s: ("MES Timer", "https://apps.apple.com/us/app/id6833587925") for s in ("timer", "countdown-timer", "stopwatch", "alarm-clock",

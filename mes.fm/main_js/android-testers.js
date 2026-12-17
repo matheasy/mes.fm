@@ -54,7 +54,9 @@
     blocks: { name: "MES Falling Blocks", pkg: "fm.mes.blocks", key: "blocksAppBannerHidden",
       ios: "https://apps.apple.com/us/app/id6845909584", extra: " (falling-block puzzle game: Marathon, Sprint, Ultra, races and a Hive leaderboard)" },
     storage: { name: "MES Storage", pkg: "fm.mes.storage", key: "storageAppBannerHidden",
-      ios: "https://apps.apple.com/us/app/id6846637645", extra: " (see what fills a folder: sunburst, treemap, biggest files, free space)" }
+      ios: "https://apps.apple.com/us/app/id6846637645", extra: " (see what fills a folder: sunburst, treemap, biggest files, free space)" },
+    gpscamera: { name: "MES GPS Map Camera", pkg: "fm.mes.gpscamera", key: "gpscameraAppBannerHidden",
+      ios: "https://apps.apple.com/us/app/id6847478686", extra: " (stamp address, GPS coordinates, map, date and time on photos)" }
   };
   function joinUrl(a) { return "https://play.google.com/apps/testing/" + a.pkg; }   // "Join on the web" (Play Console)
   function storeUrl(a) { return "https://play.google.com/store/apps/details?id=" + a.pkg; }   // "Join on Android" (Play Console)
