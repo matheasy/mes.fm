@@ -1,5 +1,5 @@
 {
-"generated":"2026-12-16",
+"generated":"2026-12-17",
 "pages":{
 "/2d-graphing-calculator":{
 "added":"2026-10-02",
@@ -138,7 +138,7 @@
 },
 "/brick-builder":{
 "added":"2026-11-10",
-"updated":"2026-11-16",
+"updated":"2026-12-16",
 "type":"Simulation"
 },
 "/bridge-builder":{
