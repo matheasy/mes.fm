@@ -1,0 +1,127 @@
+	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<div class="tu pl" id="pl">
+		<div class="pl-tabs" role="tablist" aria-label="Parts of the page">
+			<button type="button" role="tab" id="pl-t-game" aria-controls="pl-game" aria-selected="true">🐶 Match game</button>
+			<button type="button" role="tab" id="pl-t-mine" aria-controls="pl-mine" aria-selected="false">📷 Compare your own</button>
+			<button type="button" role="tab" id="pl-t-all" aria-controls="pl-all" aria-selected="false">🖼️ All pairs</button>
+			<button type="button" role="tab" id="pl-t-sci" aria-controls="pl-sci" aria-selected="false">🔬 The research</button>
+		</div>
+
+		<!-- ============ GAME ============ -->
+		<section id="pl-game" role="tabpanel" aria-labelledby="pl-t-game">
+			<div class="tu-card">
+				<div class="pl-modes" role="group" aria-label="Game">
+					<button type="button" data-m="pick" aria-pressed="true"><b>Which pet is theirs?</b><small>One owner, two pets. Like the studies.</small></button>
+					<button type="button" data-m="match" aria-pressed="false"><b>Match them up</b><small>Several owners and pets, all mixed.</small></button>
+					<button type="button" data-m="eyes" aria-pressed="false"><b>Eyes only</b><small>Just the eyes, like the 2013 study.</small></button>
+				</div>
+				<div class="pl-nrow" id="pl-nrow" hidden>
+					<span class="tu-label">Pairs per round</span>
+					<div class="tu-seg" id="pl-n"><button type="button" data-n="2" aria-pressed="false">2</button><button type="button" data-n="3" aria-pressed="true">3</button><button type="button" data-n="4" aria-pressed="false">4</button></div>
+				</div>
+				<p class="pl-ask" id="pl-ask" aria-live="polite"></p>
+				<div class="pl-board" id="pl-board"></div>
+				<div class="pl-act">
+					<button type="button" class="tu-btn tu-btn--primary" id="pl-check" hidden>Check my matches</button>
+					<button type="button" class="tu-btn tu-btn--primary" id="pl-next" hidden>Next round ›</button>
+					<span class="pl-res" id="pl-res" aria-live="polite"></span>
+				</div>
+				<p class="tu-note">All the people and pets here are made-up illustrations drawn by AI (Google Gemini) for this page, not photos of real people. Each pet was drawn to look like its owner on purpose, so this is easier than the real studies.</p>
+			</div>
+
+			<div class="tu-card pl-score">
+				<h3 class="pl-h">Your score</h3>
+				<div class="pl-bars" id="pl-bars"></div>
+				<p class="pl-verdict" id="pl-verdict"></p>
+				<button type="button" class="tu-btn tu-btn--ghost" id="pl-reset">Reset my score</button>
+			</div>
+		</section>
+
+		<!-- ============ YOUR OWN ============ -->
+		<section id="pl-mine" role="tabpanel" aria-labelledby="pl-t-mine" hidden>
+			<div class="tu-card">
+				<p class="pl-lead">Add a photo of a person and a photo of their pet. The pictures are measured right here in your browser: <b>nothing is uploaded</b>.</p>
+				<div class="pl-drops">
+					<div class="pl-drop" id="pl-d-o" data-k="o">
+						<span class="tu-label">The owner</span>
+						<div class="pl-dz" tabindex="0" role="button" aria-label="Add the owner's photo"><canvas width="10" height="10" hidden></canvas><span class="pl-dzt">🧑 Drop, paste or <u>choose a photo</u></span></div>
+						<input type="file" accept="image/*" hidden>
+						<p class="pl-eyehint" hidden>Drag the two blue dots onto the eyes.</p>
+					</div>
+					<div class="pl-drop" id="pl-d-p" data-k="p">
+						<span class="tu-label">The pet</span>
+						<div class="pl-dz" tabindex="0" role="button" aria-label="Add the pet's photo"><canvas width="10" height="10" hidden></canvas><span class="pl-dzt">🐾 Drop, paste or <u>choose a photo</u></span></div>
+						<input type="file" accept="image/*" hidden>
+						<p class="pl-eyehint" hidden>Drag the two blue dots onto the eyes.</p>
+					</div>
+				</div>
+				<p class="tu-note">Best: both faces looking at the camera, filling most of the picture, on a plain background. <button type="button" class="pl-link" id="pl-try">Try it with one of our pairs</button></p>
+			</div>
+
+			<div class="tu-card pl-out" id="pl-out" hidden>
+				<div class="pl-hero">
+					<div class="pl-ring" id="pl-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="pl-rbg"/><circle cx="60" cy="60" r="52" class="pl-rfg" id="pl-rfg"/></svg><b id="pl-pct">0%</b></div>
+					<div>
+						<h3 class="pl-band" id="pl-band"></h3>
+						<p class="pl-sub">Lookalike score, for fun. It measures colours, light, texture and the eye region of the two pictures, not who really looks alike.</p>
+						<button type="button" class="tu-btn" id="pl-card">⬇ Save as a picture</button>
+					</div>
+				</div>
+				<div class="pl-parts" id="pl-parts"></div>
+				<div class="pl-vis">
+					<div><span class="tu-label">Main colours</span><div class="pl-pal" id="pl-pal"></div></div>
+					<div><span class="tu-label">Hair and fur</span><div class="pl-hair" id="pl-hair"></div></div>
+					<div><span class="tu-label">The eye strips that were compared</span><div class="pl-strips" id="pl-strips"></div></div>
+				</div>
+			</div>
+		</section>
+
+		<!-- ============ ALL PAIRS ============ -->
+		<section id="pl-all" role="tabpanel" aria-labelledby="pl-t-all" hidden>
+			<div class="tu-card">
+				<p class="pl-lead">Every pair in the game, with what was matched. Tap a pair to see how our picture maths scores it.</p>
+				<p class="pl-machine" id="pl-machine"></p>
+				<div class="pl-grid" id="pl-grid"></div>
+			</div>
+		</section>
+
+		<!-- ============ RESEARCH ============ -->
+		<section id="pl-sci" role="tabpanel" aria-labelledby="pl-t-sci" hidden>
+			<div class="tu-card pl-sci">
+				<h3 class="pl-h">Do dogs really look like their owners?</h3>
+				<p>Surprisingly, yes, at least for some dogs. Several studies showed strangers photos of an owner and two dogs (the owner's dog and another one) and asked which dog belongs to that person. People picked the right dog more often than guessing would.</p>
+				<div class="pl-bars pl-studybars" id="pl-studybars"></div>
+				<ul class="pl-cites">
+					<li><b>Roy &amp; Christenfeld (2004)</b>, &ldquo;Do dogs resemble their owners?&rdquo;, <i>Psychological Science</i> 15(5). Judges matched purebred dogs to their owners about two times out of three (well above the 50% of guessing), but not mixed-breed dogs. The authors' explanation: people choose a dog that looks like them, because a purebred puppy shows what it will look like as an adult. How long people had owned the dog made no difference, so they do not grow alike.</li>
+					<li><b>Roy &amp; Christenfeld (2005)</b>, &ldquo;Dogs still do resemble their owners&rdquo;, <i>Psychological Science</i> 16(9): a reply to critics, with the result holding up.</li>
+					<li><b>Coren (1999)</b>, &ldquo;Do people look like their dogs?&rdquo;, <i>Anthrozo&ouml;s</i> 12(2). Women with long hair covering their ears tended to like long-eared dogs such as spaniels and beagles; women with short hair liked pointy-eared dogs such as huskies.</li>
+					<li><b>Nakajima, Yamamoto &amp; Yoshimoto (2009)</b>, <i>Anthrozo&ouml;s</i> 22(2): Japanese judges matched dogs to owners about 80% of the time.</li>
+					<li><b>Nakajima (2013)</b>, &ldquo;Dogs and owners resemble each other in the eye region&rdquo;, <i>Anthrozo&ouml;s</i> 26(4). Covering the owner's mouth did not stop people matching, covering the eyes did, and showing <i>only</i> the eyes still worked. That is why this page has an &ldquo;Eyes only&rdquo; game and gives the eyes a big part of the score.</li>
+				</ul>
+				<h3 class="pl-h">Why would this happen?</h3>
+				<p>The usual explanation is familiarity. People tend to like faces and things that look like what they already know, including their own face (psychologists call related ideas the &ldquo;mere-exposure effect&rdquo;). So when choosing a puppy, a person may feel drawn to one whose look feels familiar. Couples who look alike have been studied for the same reason.</p>
+				<h3 class="pl-h">What our score measures (and what it does not)</h3>
+				<p>The &ldquo;Compare your own&rdquo; score is simple picture maths, not face recognition and not AI. It compares the main colours (with the background left out), the colour above the eyes (hair against fur), how light or dark each picture is, how smooth or busy the edges are, the pattern of edges in a strip around the eyes, and how wide the face is at eye level. Lighting, background and camera angle change it a lot, so it is for fun. In the <a href="#" id="pl-goall">All pairs</a> tab you can see how often the maths would pick the right pet.</p>
+			</div>
+		</section>
+
+		<div class="tu-seo">
+			<h2>Do pets look like their owners?</h2>
+			<p>People often say dogs look like their owners, and studies agree that strangers can match some dogs to their owners from photos better than guessing. Play the matching game with illustrated pairs, try the eyes-only version from the 2013 study, or compare a photo of yourself with your own pet and get a lookalike score worked out in your browser.</p>
+			<h3>Questions</h3>
+			<dl>
+				<dt>Are these real people and their pets?</dt>
+				<dd>No. Every person and pet in the game is an illustration made with AI for this page, drawn on purpose so each pet looks like its owner. No real person's photo is used.</dd>
+				<dt>Are my photos uploaded?</dt>
+				<dd>No. In &ldquo;Compare your own&rdquo; the photos are read and measured by your own browser and never leave your device. Only your game score is saved, in this browser.</dd>
+				<dt>How accurate is the lookalike score?</dt>
+				<dd>It is a game. It compares colours, light, texture and the eye region with simple maths. Two photos taken in different light can score very differently, and it knows nothing about faces beyond the eye dots you place.</dd>
+				<dt>What did the studies find?</dt>
+				<dd>Judges matched purebred dogs to their owners about two times in three (Roy &amp; Christenfeld 2004), Japanese judges about 80% (Nakajima and colleagues 2009), and the eye region alone was enough (Nakajima 2013). Mixed-breed dogs were not matched better than chance.</dd>
+				<dt>Does it work with cats?</dt>
+				<dd>The studies were about dogs, but the game includes cats and other pets for fun, and you can compare any pet in &ldquo;Compare your own&rdquo;.</dd>
+			</dl>
+			<h4>Related</h4>
+			<p>Find out which animal matches your personality with the <a href="/animal-personality">Animal Personality Test</a>, or play more on the <a href="/games">games page</a>.</p>
+		</div>
+	</div>

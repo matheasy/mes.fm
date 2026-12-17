@@ -1039,6 +1039,13 @@ APPS = {
                     js_v="1", lib_from=["image-converter"],
                     nav_extra="".join("<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/%s'>%s</a></li>" % x for x in [("photo", "Photo Editor"), ("upscale", "Upscale"), ("image-converter", "Image Converter")]),
                     menu_extra="".join('<li class="navbar__item"><a class="navbar__link" href="/%s">%s</a></li>' % x for x in [("photo", "Photo Editor"), ("upscale", "Upscale"), ("image-converter", "Image Converter")])),
+    # MES Pet & Owner Lookalike (2026-12-16, /edits 27d5dbef496f): match AI-illustrated owners to their pets (like Roy & Christenfeld 2004,
+    # Nakajima 2013 eyes-only), and a for-fun in-browser lookalike score for your own two photos. lib.js = MESLook (node: tool_apps_src/pet-lookalike-tests.js).
+    "pet-lookalike": dict(title="MES Pet &amp; Owner Lookalike", page_title="Do Pets Look Like Their Owners? Pet &amp; Owner Lookalike Game",
+                tag="Match pets to their owners, and score your own lookalike.", accent="#c2410c", dark="#9a3412", tint="#fdece1",
+                desc="Do dogs look like their owners? Play the matching game the studies used (pick which pet belongs to which person, or match only the eyes), compare your score with guessing and with the research, and get a for-fun lookalike score for a photo of you and your pet, worked out in your browser. Nothing is uploaded.",
+                meta_desc="Do pets look like their owners? Match AI-illustrated owners to their pets, try the eyes-only test from the studies, and score you and your pet. Nothing uploaded.",
+                js_v="1"),
     # MES Sound Effect Maker (2026-11-28): retro game sounds, a port of sfxr / jsfxr (Unlicense). lib.js = MESSfx (synth, presets, mutate, share code, WAV; node: tool_apps_src/sfx-tests.js).
     "sfx": dict(title="MES Sound Effect Maker", page_title="Sound Effect Maker: Retro 8-Bit Game Sounds",
                 tag="Make retro game sound effects and download them as WAV.", accent="#7c3aed", dark="#5b21b6", tint="#efe9fb",

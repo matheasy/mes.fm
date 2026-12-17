@@ -5,13 +5,22 @@
   <link>https://mes.fm</link>
   <description>New calculators, tools, posts, livestreams and videos from MES.</description>
   <language>en</language>
-  <lastBuildDate>Wed, 16 Dec 2026 05:40:49 GMT</lastBuildDate>
+  <lastBuildDate>Thu, 17 Dec 2026 05:41:24 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/everything.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>Everything new on MES</title><link>https://mes.fm</link></image>
   <podcast:guid>03507b1a-39b2-589d-a981-78282814b3f3</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Spook Calculator</title>
+    <link>https://mes.fm/spook-calculator</link>
+    <guid isPermaLink="true">https://mes.fm/spook-calculator</guid>
+    <pubDate>Thu, 17 Dec 2026 05:41:24 GMT</pubDate>
+    <category>Tools</category>
+    <description>How many of your followers and chatters are spooks, bots or AI? Live chart, real people per 100 comments, and a spook-signs checklist linked to the 9/11 Spooks Database.</description>
+    <media:thumbnail url="https://mes.fm/img/spook-calculator-logo.png"/>
+  </item>
   <item>
     <title>Bible</title>
     <link>https://mes.fm/bible</link>
@@ -722,15 +731,6 @@
     <category>Science</category>
     <description>In MESExperiments 35 I demonstrate Faraday&#x27;s Paradox by showing that iron filings behave the same whether a magnet is rotating about its polar axis or not…</description>
     <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/243ztv47rgsMVPUJUPJjdXUzeY28FTsYNYcBbEGMwXqmaBYcUjQHndZivVnj4PB7NqZaj.jpeg"/>
-  </item>
-  <item>
-    <title>🔬#MESExperiments 36: Faraday&#x27;s Paradox using Ferrofluid (and Iron Filings)</title>
-    <link>https://mes.fm/experiments-36-faradays-paradox-ferrofluid</link>
-    <guid isPermaLink="true">https://mes.fm/experiments-36-faradays-paradox-ferrofluid</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>Science</category>
-    <description>In MESExperiments 36 I further demonstrate Faraday&#x27;s Paradox, this time using Ferrofluid and showing that a magnet rotating about its polar axis has no…</description>
-    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/241tbMDbKrMv2X45pwSoxK5eTU1zXxK8mwv4tdLV4GuQTHoNb6KumdG3be5cb575nUDsj.jpeg"/>
   </item>
 </channel>
 </rss>

@@ -5,13 +5,22 @@
   <link>https://mes.fm/tools</link>
   <description>New free calculators and tools on mes.fm.</description>
   <language>en</language>
-  <lastBuildDate>Wed, 16 Dec 2026 05:40:49 GMT</lastBuildDate>
+  <lastBuildDate>Thu, 17 Dec 2026 05:41:24 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/tools.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>New MES Calculators &amp; Tools</title><link>https://mes.fm/tools</link></image>
   <podcast:guid>d20538e6-7ed6-5439-8d17-06a28a7778f2</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Spook Calculator</title>
+    <link>https://mes.fm/spook-calculator</link>
+    <guid isPermaLink="true">https://mes.fm/spook-calculator</guid>
+    <pubDate>Thu, 17 Dec 2026 05:41:24 GMT</pubDate>
+    <category>Tools</category>
+    <description>How many of your followers and chatters are spooks, bots or AI? Live chart, real people per 100 comments, and a spook-signs checklist linked to the 9/11 Spooks Database.</description>
+    <media:thumbnail url="https://mes.fm/img/spook-calculator-logo.png"/>
+  </item>
   <item>
     <title>Bible</title>
     <link>https://mes.fm/bible</link>
@@ -452,15 +461,6 @@
     <category>Tools</category>
     <description>Type a script, get a voice-over: 28 natural voices or your own voice from a 15-second sample. MP3, M4A or WAV, or straight into the Video Editor.</description>
     <media:thumbnail url="https://mes.fm/img/narration-logo.png"/>
-  </item>
-  <item>
-    <title>Car Sandbox</title>
-    <link>https://mes.fm/car-sandbox</link>
-    <guid isPermaLink="true">https://mes.fm/car-sandbox</guid>
-    <pubDate>Thu, 12 Nov 2026 18:41:17 GMT</pubDate>
-    <category>Tools</category>
-    <description>Drive cars, trucks and a lunar rover in 3D on a test track, the Moon, Mars or Ceres: jumps, a loop, crashes, computer cars, loose objects and any gravity you like.</description>
-    <media:thumbnail url="https://mes.fm/img/car-sandbox-logo.png"/>
   </item>
 </channel>
 </rss>

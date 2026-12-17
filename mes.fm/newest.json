@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-15",
+ "generated": "2026-12-16",
  "calculators": [
   {
    "href": "/midterm-grade-calculator",
@@ -100,6 +100,22 @@
  ],
  "tools": [
   {
+   "href": "/pet-lookalike",
+   "title": "Pet & Owner Lookalike",
+   "icon": "/img/pet-lookalike-logo.png",
+   "desc": "Do pets look like their owners? Match owners to their pets like the studies did, try eyes only, and score you and your pet.",
+   "added": "2026-12-16",
+   "kind": "tool"
+  },
+  {
+   "href": "/spook-calculator",
+   "title": "Spook Calculator",
+   "icon": "/img/spook-calculator-logo.png",
+   "desc": "How many of your followers and chatters are spooks, bots or AI? Live chart, real people per 100 comments, and a spook-signs checklist linked to the 9/11 Spooks Database.",
+   "added": "2026-12-16",
+   "kind": "tool"
+  },
+  {
    "href": "/bible",
    "title": "Bible",
    "icon": "/img/bible-logo.png",
@@ -178,25 +194,25 @@
    "desc": "What prediction markets pay on Taiwan, NATO and Russia, nuclear tests and other big-power clashes, a calculator to combine them yourself, and the Doomsday Clock.",
    "added": "2026-12-11",
    "kind": "tool"
-  },
-  {
-   "href": "/flight-simulator",
-   "title": "Flight Simulator",
-   "icon": "/img/flight-simulator-logo.png",
-   "desc": "Fly a light plane or a stunt jet in 3D: take off, race through ring courses and dogfight computer planes or friends online. Easy or realistic controls.",
-   "added": "2026-12-11",
-   "kind": "tool"
-  },
-  {
-   "href": "/iran-war-tracker",
-   "title": "Iran War Tracker",
-   "icon": "/img/iran-war-tracker-logo.png",
-   "desc": "A map of reported strikes both ways, each with its source, ships through the Strait of Hormuz each day, energy damage, oil prices, war costs, odds and news. In 13 languages.",
-   "added": "2026-12-10",
-   "kind": "tool"
   }
  ],
  "latest": [
+  {
+   "href": "/pet-lookalike",
+   "title": "Pet & Owner Lookalike",
+   "icon": "/img/pet-lookalike-logo.png",
+   "desc": "Do pets look like their owners? Match owners to their pets like the studies did, try eyes only, and score you and your pet.",
+   "added": "2026-12-16",
+   "kind": "tool"
+  },
+  {
+   "href": "/spook-calculator",
+   "title": "Spook Calculator",
+   "icon": "/img/spook-calculator-logo.png",
+   "desc": "How many of your followers and chatters are spooks, bots or AI? Live chart, real people per 100 comments, and a spook-signs checklist linked to the 9/11 Spooks Database.",
+   "added": "2026-12-16",
+   "kind": "tool"
+  },
   {
    "href": "/bible",
    "title": "Bible",
@@ -243,22 +259,6 @@
    "icon": "/img/screenshot-logo.png",
    "desc": "Capture your screen, a window or a tab, or paste a screenshot. Crop it, add arrows, boxes, text and numbered steps, blur private parts, copy or download.",
    "added": "2026-12-13",
-   "kind": "tool"
-  },
-  {
-   "href": "/solstice",
-   "title": "Solstice & Seasons",
-   "icon": "/img/solstice-logo.png",
-   "desc": "Earth's tilt in 3D: why we have seasons, this year's solstices and equinoxes, day length and the sun's path where you live.",
-   "added": "2026-12-12",
-   "kind": "tool"
-  },
-  {
-   "href": "/scan",
-   "title": "Document Scanner",
-   "icon": "/img/scan-logo.png",
-   "desc": "Scan pages to PDF with your phone or webcam: finds the edges, flattens, removes shadows, black and white, searchable text. Nothing is uploaded.",
-   "added": "2026-12-12",
    "kind": "tool"
   }
  ]
