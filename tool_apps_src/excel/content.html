@@ -101,6 +101,64 @@
 					</div>
 				</div>
 			</div>
+			<div class="xl-bar xl-fbar" id="xl-fbar" role="toolbar" aria-label="Cell formatting">
+				<button type="button" class="xl-ib xl-painter" id="xl-painter" aria-pressed="false" title="Format Painter: copy the formatting of the selected cells, then click or drag over other cells. Double-click to keep it on for several places (Esc stops)." aria-label="Format Painter">&#128396;&#xFE0E;</button>
+				<span class="xl-sep"></span>
+				<select class="xl-in xl-ffont" id="xl-ffont" aria-label="Font" title="Font"></select>
+				<input type="text" class="xl-in xl-fsz" id="xl-fsz" list="xl-fszl" inputmode="decimal" aria-label="Font size" title="Font size" autocomplete="off">
+				<datalist id="xl-fszl"><option value="8"><option value="9"><option value="10"><option value="11"><option value="12"><option value="14"><option value="16"><option value="18"><option value="20"><option value="24"><option value="28"><option value="36"></datalist>
+				<button type="button" class="xl-ib" data-fx="szup" title="Bigger text" aria-label="Bigger text">A<sup>+</sup></button>
+				<button type="button" class="xl-ib" data-fx="szdn" title="Smaller text" aria-label="Smaller text">A<sup>&minus;</sup></button>
+				<span class="xl-sep"></span>
+				<button type="button" class="xl-ib xl-fb" data-fx="b" aria-pressed="false" title="Bold (Ctrl+B)" aria-label="Bold"><b>B</b></button>
+				<button type="button" class="xl-ib xl-fb" data-fx="i" aria-pressed="false" title="Italic (Ctrl+I)" aria-label="Italic"><i>I</i></button>
+				<button type="button" class="xl-ib xl-fb" data-fx="u" aria-pressed="false" title="Underline (Ctrl+U)" aria-label="Underline"><u>U</u></button>
+				<button type="button" class="xl-ib xl-fb" data-fx="s" aria-pressed="false" title="Strikethrough" aria-label="Strikethrough"><s>S</s></button>
+				<div class="xl-dd xl-split">
+					<button type="button" class="xl-ib xl-cbtn" data-fx="color" title="Font colour" aria-label="Font colour"><span class="xl-cA">A</span><span class="xl-cbar" id="xl-fcolbar"></span></button><button type="button" class="xl-ib xl-cdd" data-pal="color" aria-haspopup="true" aria-expanded="false" title="Choose the font colour" aria-label="Choose the font colour">&#9662;</button>
+				</div>
+				<div class="xl-dd xl-split">
+					<button type="button" class="xl-ib xl-cbtn" data-fx="fill" title="Fill colour" aria-label="Fill colour"><span class="xl-cA">&#9638;&#xFE0E;</span><span class="xl-cbar" id="xl-fillbar"></span></button><button type="button" class="xl-ib xl-cdd" data-pal="fill" aria-haspopup="true" aria-expanded="false" title="Choose the fill colour" aria-label="Choose the fill colour">&#9662;</button>
+				</div>
+				<div class="xl-dd">
+					<button type="button" class="xl-ib" id="xl-bdbtn" aria-haspopup="true" aria-expanded="false" title="Borders" aria-label="Borders"><span class="xl-bdico"></span>&#9662;</button>
+					<div class="xl-menu" id="xl-bdmenu" hidden role="menu">
+						<button type="button" role="menuitem" data-bd="bottom"><b>Bottom border</b></button>
+						<button type="button" role="menuitem" data-bd="top"><b>Top border</b></button>
+						<button type="button" role="menuitem" data-bd="left"><b>Left border</b></button>
+						<button type="button" role="menuitem" data-bd="right"><b>Right border</b></button>
+						<button type="button" role="menuitem" data-bd="all"><b>All borders</b></button>
+						<button type="button" role="menuitem" data-bd="outside"><b>Outside borders</b></button>
+						<button type="button" role="menuitem" data-bd="thick"><b>Thick outside borders</b></button>
+						<button type="button" role="menuitem" data-bd="dbottom"><b>Double bottom border</b></button>
+						<button type="button" role="menuitem" data-bd="tbottom"><b>Thick bottom border</b></button>
+						<button type="button" role="menuitem" data-bd="none"><b>No border</b></button>
+					</div>
+				</div>
+				<span class="xl-sep"></span>
+				<button type="button" class="xl-ib xl-fb" data-fx="ha:left" aria-pressed="false" title="Align left" aria-label="Align left"><span class="xl-al xl-al--l"></span></button>
+				<button type="button" class="xl-ib xl-fb" data-fx="ha:center" aria-pressed="false" title="Centre" aria-label="Centre"><span class="xl-al xl-al--c"></span></button>
+				<button type="button" class="xl-ib xl-fb" data-fx="ha:right" aria-pressed="false" title="Align right" aria-label="Align right"><span class="xl-al xl-al--r"></span></button>
+				<button type="button" class="xl-ib xl-fb" data-fx="va:top" aria-pressed="false" title="Top align" aria-label="Top align"><span class="xl-va xl-va--t"></span></button>
+				<button type="button" class="xl-ib xl-fb" data-fx="va:center" aria-pressed="false" title="Middle align" aria-label="Middle align"><span class="xl-va xl-va--m"></span></button>
+				<button type="button" class="xl-ib xl-fb" data-fx="va:bottom" aria-pressed="false" title="Bottom align" aria-label="Bottom align"><span class="xl-va xl-va--b"></span></button>
+				<button type="button" class="xl-ib xl-ib--txt xl-fb" data-fx="wrap" aria-pressed="false" title="Wrap text: show long text on several lines in the cell">&#8629;&#xFE0E; <span class="xl-lbl">Wrap</span></button>
+				<button type="button" class="xl-ib xl-ib--txt xl-fb" data-fx="merge" aria-pressed="false" title="Merge &amp; Centre: join the selected cells into one (click again to unmerge)">&#8676;&#8677; <span class="xl-lbl">Merge</span></button>
+				<span class="xl-sep"></span>
+				<select class="xl-in xl-fnf" id="xl-fnf" aria-label="Number format" title="Number format">
+					<option value="General">General</option><option value="#,##0.00">Number</option><option value="&quot;$&quot;#,##0.00">Currency</option><option value="_(&quot;$&quot;* #,##0.00_);_(&quot;$&quot;* (#,##0.00);_(&quot;$&quot;* &quot;-&quot;??_);_(@_)">Accounting</option>
+					<option value="m/d/yyyy">Short date</option><option value="dddd, mmmm d, yyyy">Long date</option><option value="d-mmm-yy">Date 15-Jun-26</option><option value="d-mmm-yyyy">Date 15-Jun-2026</option><option value="yyyy-mm-dd">Date 2026-06-15</option>
+					<option value="h:mm:ss AM/PM">Time</option><option value="h:mm">Time 13:30</option><option value="0.00%">Percentage</option><option value="# ?/?">Fraction</option><option value="0.00E+00">Scientific</option><option value="@">Text</option>
+				</select>
+				<button type="button" class="xl-ib" data-fx="cur" title="Currency format" aria-label="Currency format">$</button>
+				<button type="button" class="xl-ib" data-fx="pct" title="Percent format" aria-label="Percent format">%</button>
+				<button type="button" class="xl-ib" data-fx="comma" title="Thousands separator" aria-label="Thousands separator">,</button>
+				<button type="button" class="xl-ib xl-ib--txt" data-fx="dec+" title="More decimals" aria-label="More decimals">.0&#8594;.00</button>
+				<button type="button" class="xl-ib xl-ib--txt" data-fx="dec-" title="Fewer decimals" aria-label="Fewer decimals">.00&#8594;.0</button>
+				<span class="xl-sep"></span>
+				<button type="button" class="xl-ib xl-ib--txt" data-fx="clear" title="Clear formats: back to plain cells (the values stay)">&#10006;&#xFE0E; <span class="xl-lbl">Clear formats</span></button>
+				<div class="xl-menu xl-pal" id="xl-pal" hidden role="dialog" aria-label="Colours"></div>
+			</div>
 			<div class="xl-filter" id="xl-filterbar" hidden>
 				<span class="xl-ftitle">Filter</span>
 				<select class="xl-in xl-sel" id="xl-fcol" aria-label="Column to filter"></select>

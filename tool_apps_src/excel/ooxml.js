@@ -707,7 +707,7 @@
 		if (L.b) css += "font-weight:700;";
 		if (L.i) css += "font-style:italic;";
 		if (L.u || L.s) css += "text-decoration:" + (L.u ? "underline " : "") + (L.s ? "line-through" : "") + ";";
-		if (L.sz && L.sz !== 11) css += "font-size:calc(" + Math.max(7, Math.min(20, L.sz * 96 / 72 * 0.92)).toFixed(1) + "px * var(--xl-z, 1));";
+		if (L.sz && L.sz !== 11) css += "font-size:calc(" + Math.max(7, Math.min(64, L.sz * 96 / 72 * 0.92)).toFixed(1) + "px * var(--xl-z, 1));";
 		if (L.font && !/^(Calibri|Aptos( Narrow)?|Arial)$/i.test(L.font)) css += "font-family:'" + L.font.replace(/'/g, "") + "',Calibri,Carlito,sans-serif;";
 		if (L.ha) { var ha = { center: "center", centerContinuous: "center", right: "right", left: "left", justify: "justify", distributed: "center", fill: "left" }[L.ha]; if (ha) css += "text-align:" + ha + ";"; }
 		if (L.indent) css += "padding-left:" + (4 + L.indent * 9) + "px;";
@@ -1142,9 +1142,11 @@
 		extra.forEach(function (e) { if (e.newFmt) fmts.push('<numFmt numFmtId="' + e.fmtId + '" formatCode="' + escX(e.code) + '"/>'); xfs.push(e.xml); });
 		var s = raw;
 		if (fmts.length) {
-			if (/<numFmts\b[^>]*\/>/.test(s)) s = s.replace(/<numFmts\b[^>]*\/>/, "<numFmts>" + fmts.join("") + "</numFmts>");
-			else if (/<numFmts\b/.test(s)) s = s.replace(/<\/numFmts>/, fmts.join("") + "</numFmts>");
-			else s = s.replace(/(<styleSheet\b[^>]*>)/, "$1<numFmts>" + fmts.join("") + "</numFmts>");
+			// replacements are functions: a format code such as "$"#,##0.00 is written &quot;$&quot;, and "$&" in a replacement string means "the matched text"
+			var add = fmts.join("");
+			if (/<numFmts\b[^>]*\/>/.test(s)) s = s.replace(/<numFmts\b[^>]*\/>/, function () { return "<numFmts>" + add + "</numFmts>"; });
+			else if (/<numFmts\b/.test(s)) s = s.replace(/<\/numFmts>/, function () { return add + "</numFmts>"; });
+			else s = s.replace(/(<styleSheet\b[^>]*>)/, function (m) { return m + "<numFmts>" + add + "</numFmts>"; });
 			s = s.replace(/<numFmts\b[^>]*>([\s\S]*?)<\/numFmts>/, function (m, inner) { var n = (inner.match(/<numFmt\b/g) || []).length; return "<numFmts count=\"" + n + "\">" + inner + "</numFmts>"; });
 		}
 		s = s.replace(/<cellXfs\b[^>]*>([\s\S]*?)<\/cellXfs>/, function (m, inner) { var n = (inner.match(/<xf\b/g) || []).length + xfs.length; return '<cellXfs count="' + n + '">' + inner + xfs.join("") + "</cellXfs>"; });
@@ -1236,6 +1238,7 @@
 			var jobs = [];
 			// styles + theme
 			if (model && model.styles.raw && stylesPart) write[stylesPart] = enc(stylesAdd(stylesWithXfs(model.styles.raw, info.extraXfs || []), info.moreStyles));
+			else if (info.baseStyles && stylesPart) write[stylesPart] = enc(stylesAdd(stylesWithXfs(info.baseStyles, info.extraXfs || []), info.moreStyles));   // a book made here with formatting: our own styles.xml
 			if (model && model.themeRaw && themePart) write[themePart] = enc(model.themeRaw);
 			// charts formatted here (bold / size / legend place): their part from the file, changed
 			(info.chartFmt || []).forEach(function (cf) { if (!model) return; jobs.push(entryText(model.zip, cf.target, inflate).then(function (x) { if (x) write[cf.target] = enc(patchChartXml(x, cf.fmt)); })); });

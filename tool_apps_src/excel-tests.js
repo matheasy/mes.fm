@@ -300,6 +300,8 @@ O.readPackage(sample, inflate).then(function (pkg) {
 		});
 	}).then(function () {
 		eq(O.stylesWithXfs('<styleSheet><cellXfs count="1"><xf numFmtId="0"/></cellXfs></styleSheet>', [{ fmtId: 164, code: "0.000", newFmt: true, xml: '<xf numFmtId="164"/>' }]), '<styleSheet><numFmts count="1"><numFmt numFmtId="164" formatCode="0.000"/></numFmts><cellXfs count="2"><xf numFmtId="0"/><xf numFmtId="164"/></cellXfs></styleSheet>', "extra xf with a new number format");
+		eq(O.stylesWithXfs('<styleSheet><numFmts count="1"><numFmt numFmtId="164" formatCode="0.0"/></numFmts><cellXfs count="1"><xf numFmtId="0"/></cellXfs></styleSheet>', [{ fmtId: 165, code: '"$"#,##0.00', newFmt: true, xml: '<xf numFmtId="165"/>' }]), '<styleSheet><numFmts count="2"><numFmt numFmtId="164" formatCode="0.0"/><numFmt numFmtId="165" formatCode="&quot;$&quot;#,##0.00"/></numFmts><cellXfs count="2"><xf numFmtId="0"/><xf numFmtId="165"/></cellXfs></styleSheet>', "a currency format code with $ is written as it is (no $& replacement)");
+		eq(O.stylesAdd('<styleSheet><fonts count="1"><font/></fonts><fills count="1"><fill/></fills><borders count="1"><border/></borders></styleSheet>', { fonts: ["<font><b/></font>"], fills: [], borders: ["<border><left/></border>"] }), '<styleSheet><fonts count="2"><font/><font><b/></font></fonts><fills count="1"><fill/></fills><borders count="2"><border/><border><left/></border></borders></styleSheet>', "stylesAdd: new fonts and borders for formats made in the editor");
 	});
 }).then(function () {
 /* pivot tables (pivot.js) */
