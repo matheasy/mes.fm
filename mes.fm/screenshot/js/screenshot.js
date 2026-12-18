@@ -747,7 +747,7 @@ var MESShot = (function () {
 	$("ss-pin").onclick = function () { if (cur && D && D.pin) outBlob(cur, "image/png").then(function (b) { return b.arrayBuffer(); }).then(function (ab) { D.pin(ab, cur.name); }); };
 	/* desktop downloads (filled in desktop.json once the builds are uploaded) */
 	if (!D) fetch("/screenshot/desktop.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
-		if (!j) return; var row = $("ss-dlrow"), list = [["mac", "⬇ Mac (Apple chip)"], ["macIntel", "⬇ Mac (Intel)"], ["win", "⬇ Windows"]].filter(function (x) { return j[x[0]]; });
+		if (!j) return; var row = $("ss-dlrow"), list = [["mac", "⬇ Mac (Apple chip)"], ["macIntel", "⬇ Mac (Intel)"], ["msstore", "Microsoft Store"], ["win", "⬇ Windows"]].filter(function (x) { return j[x[0]]; });
 		if (!list.length) return; row.innerHTML = list.map(function (x) { return '<a class="tu-btn tu-btn--primary" href="' + String(j[x[0]]).replace(/"/g, "") + '" rel="nofollow">' + x[1] + "</a>"; }).join("") + (j.version ? '<span class="tu-note">Version ' + String(j.version).replace(/[<>&]/g, "") + "</span>" : "");
 	}).catch(function () {});
 	if (D) {

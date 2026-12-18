@@ -24,7 +24,7 @@ APPLY = "--apply" in sys.argv
 APPS = [
     dict(id="screenshot", name="MES Screenshot", color="#2563eb", icon="/screenshot/img/logo.png", web="/screenshot", version="1.0.0", new=True,
          desc="Take a screenshot of any part of the screen with one shortcut (Cmd+Option+A on a Mac, Ctrl+Alt+A on Windows), then mark it up: arrows, boxes, text, numbered steps, blur. Every screenshot opens in its own tab, and you can copy it, save it into a folder by itself, or pin it on top of every window.",
-         mac="/download/screenshot-mac", macIntel="/download/screenshot-mac-intel", win="/download/screenshot-windows",
+         mac="/download/screenshot-mac", macIntel="/download/screenshot-mac-intel", win="/download/screenshot-windows", msstore="https://apps.microsoft.com/detail/9MX7005GD2K9",
          release="https://github.com/matheasy/mes.fm/releases/tag/screenshot-v1.0.0"),
 ]
 
@@ -47,7 +47,8 @@ HELP = """
 		<details class="dk-help" id="install-windows">
 			<summary>How to install on Windows</summary>
 			<ol>
-				<li>Run the downloaded <b>Setup .exe</b>.</li>
+				<li>Easiest: get it from the <b>Microsoft Store</b> (button above). It installs and updates by itself, with no warning box.</li>
+				<li>Or run the downloaded <b>Setup .exe</b>.</li>
 				<li>If a blue box says <b>Windows protected your PC</b>, click <b>More info</b>, then <b>Run anyway</b>. (It appears for new apps without a paid publisher certificate.)</li>
 				<li>Pick where to install it and finish. MES Screenshot then waits in the tray (bottom right, next to the clock): press <b>Ctrl+Alt+A</b> anywhere to take a screenshot.</li>
 			</ol>
@@ -56,7 +57,7 @@ HELP = """
 			<summary>Questions</summary>
 			<dl>
 				<dt>Is it free?</dt><dd>Yes. No account, no ads, and your screenshots never leave your computer.</dd>
-				<dt>Why not the Mac App Store or Microsoft Store?</dt><dd>They are coming. Until then the apps are downloaded from here; the files are kept on GitHub, where MES keeps its code.</dd>
+				<dt>Is it in the app stores?</dt><dd>MES Screenshot is in the <a href="https://apps.microsoft.com/detail/9MX7005GD2K9" target="_blank" rel="noopener">Microsoft Store</a>; the Mac App Store version is waiting for Apple's review. The downloads here are the same apps, kept on GitHub, where MES keeps its code.</dd>
 				<dt>Can I use it without installing anything?</dt><dd>Yes: the same editor runs in your browser at <a href="/screenshot">mes.fm/screenshot</a>. The desktop app adds the shortcuts, the area picker, the folder and the pins.</dd>
 			</dl>
 		</details>"""
@@ -105,12 +106,13 @@ def card(a):
             '\t\t\t<img src="%s" alt="%s icon" width="96" height="96" loading="lazy">\n'
             '\t\t\t<div style="flex:1 1 16em;min-width:0;">\n'
             '\t\t\t\t<h2>%s%s</h2>\n\t\t\t\t<p>%s</p>\n'
-            '\t\t\t\t<div class="dk-dl">%s%s%s<a class="dk-btn dk-btn--ghost" href="%s"><span>Use it in the browser</span></a></div>\n'
+            '\t\t\t\t<div class="dk-dl">%s%s%s%s<a class="dk-btn dk-btn--ghost" href="%s"><span>Use it in the browser</span></a></div>\n'
             '\t\t\t\t<p class="dk-meta">Version %s · free · <a href="%s" target="_blank" rel="noopener">all files</a> · <a href="#install-mac">install help</a></p>\n'
             '\t\t\t</div>\n\t\t</div>\n') % (
         e(a["id"]), e(a["color"]), e(a["icon"]), e(a["name"]), e(a["name"]), new, e(a["desc"]),
         btn("mac", a["mac"], "Mac", "Apple chip") if a.get("mac") else "",
         btn("macIntel", a["macIntel"], "Mac", "Intel") if a.get("macIntel") else "",
+        ('<a class="dk-btn" data-os="win" href="%s" target="_blank" rel="noopener"><span>Microsoft Store</span><small>Windows 10 / 11</small></a>' % e(a["msstore"])) if a.get("msstore") else "",
         btn("win", a["win"], "Windows", "10 / 11") if a.get("win") else "",
         e(a["web"]), e(a["version"]), e(a["release"]))
 
