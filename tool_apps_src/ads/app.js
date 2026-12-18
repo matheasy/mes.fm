@@ -449,6 +449,8 @@
     paintSeoT(); if (DATA) render();
   };
   // ---- picking a day: dashed crosshair + dots on the chart, numbers in the readout line ABOVE the plot (a finger never hides them)
+  // the readout shows the day of the week too ("Tue 2026-10-13"): traffic and ad money depend a lot on the weekday
+  var wdDay = function (d) { try { return new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' }) + ' ' + d; } catch (e) { return d; } };
   var SEL = -1, VSEL = -1;
   function chartPick(o) {   // o: box, n, cx(i), y0, y1, dots(i) -> [[y, colour]], read(i) -> html, sel, setSel(i), days(i) -> date
     var mark = function (i) {
@@ -558,7 +560,7 @@
       },
       read: function (i) {
         var x = days[i], gx = gmap[x.d], showB = SEOL.some(function (k) { return k.charAt(0) === 'b'; });
-        var h = '<b>' + esc(x.d) + (x.d === DATA.today ? ' (today, so far)' : '') + '</b>' +
+        var h = '<b>' + esc(wdDay(x.d)) + (x.d === DATA.today ? ' (today, so far)' : '') + '</b>' +
           '<span class="ad-read__s">Earned <b>' + R(money(x.revRaw)) + '</b>' + (x.premRaw ? '+ Premium <b>' + PM(money(x.premRaw)) + '</b>' : '') + (x.aiRaw ? '+ AI <b>' + AI(money(x.aiRaw)) + '</b>' : '') + '</span>' +
           '<span class="ad-read__s">Spent <b>' + C(money(x.spend)) + '</b></span>' +
           '<span class="ad-read__s ad-read__m">' + int(x.pv) + ' views · ' + int(x.clicks) + ' ad clicks</span>';
@@ -701,7 +703,7 @@
       dots: function (i) { return [[sh.adClicks && ser.adClicks[i] != null ? yc(ser.adClicks[i]) : null, cv('--ad-cost')], [sh.oc && ser.oc[i] != null ? yc(ser.oc[i]) : null, cv('--ad-gc')], [sh.oi && ser.oi[i] != null ? yi(ser.oi[i]) : null, cv('--ad-gi')]]; },
       read: function (i) {
         var r = rows[i];
-        return '<b>' + esc(r.d) + '</b><span class="ad-read__s">Spent <b>' + C(money(r.spend)) + '</b></span><span class="ad-read__s ad-read__m">' + int(r.adClicks) + ' ad clicks</span>' +
+        return '<b>' + esc(wdDay(r.d)) + '</b><span class="ad-read__s">Spent <b>' + C(money(r.spend)) + '</b></span><span class="ad-read__s ad-read__m">' + int(r.adClicks) + ' ad clicks</span>' +
           '<span class="ad-read__s">Organic: ' + (r.oc == null ? '<span class="ad-read__m">no data yet</span>' : '<span style="color:var(--ad-gc)">' + int(r.oc) + ' clicks</span><span class="ad-read__m">' + int(r.oi) + ' impr.' + (r.of ? ' (fresh)' : '') + '</span>') + '</span>' +
           (sh.avg && ser.oc[i] != null ? '<span class="ad-read__s ad-read__m">7-day avg: ' + (+ser.oc[i].toFixed(1)) + ' clicks, ' + int(Math.round(ser.oi[i] || 0)) + ' impr.</span>' : '');
       } });

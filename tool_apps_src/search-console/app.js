@@ -46,7 +46,9 @@
   var short = function (v) { return v >= 1e6 ? +(v / 1e6).toFixed(1) + 'M' : v >= 1e4 ? Math.round(v / 1e3) + 'k' : v >= 1e3 ? +(v / 1e3).toFixed(1) + 'k' : String(Math.round(v)); };
   var addDays = function (s, n) { return new Date(Date.parse(s + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10); };
   var daysBetween = function (a, b) { return Math.round((Date.parse(b) - Date.parse(a)) / 864e5); };
-  var fmtD = function (s, noYear) { if (!s) return '?'; try { return new Date(s + 'T12:00:00Z').toLocaleDateString([], noYear ? { month: 'short', day: 'numeric', timeZone: 'UTC' } : { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }); } catch (e) { return s; } };
+  var fmtD = function (s, noYear, wd) { if (!s) return '?'; try { var o = noYear ? { month: 'short', day: 'numeric', timeZone: 'UTC' } : { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }; if (wd) o.weekday = 'short'; return new Date(s + 'T12:00:00Z').toLocaleDateString([], o); } catch (e) { return s; } };
+  // with the day of the week (chart readouts: traffic depends a lot on the weekday)
+  var fmtDW = function (s, noYear) { return fmtD(s, noYear, true); };
   var fmtH = function (h) { var d = new Date(Date.UTC(2020, 0, 1, h)); try { return d.toLocaleTimeString([], { hour: 'numeric', timeZone: 'UTC' }); } catch (e) { return h + ':00'; } };
   var isDay = function () { return RANGE === 'today' || RANGE === 'yesterday'; };
   var rangeName = function (r) { return r === 'today' ? 'today' : r === 'yesterday' ? 'yesterday' : r + ' days'; };
@@ -616,7 +618,7 @@
         });
       });
       var narrow = W < 560;
-      var lab = model.hourly ? fmtH(k) + (DATA.google.cur ? ', ' + fmtD(DATA.google.cur.start, true) : '') : fmtD(k, narrow);
+      var lab = model.hourly ? fmtH(k) + (DATA.google.cur ? ', ' + fmtD(DATA.google.cur.start, true) : '') : fmtDW(k, narrow);
       var html = '<b class="gs-read__d">' + esc(lab) + '</b>';
       if (stackOn) {   // dots on each band's top edge; the readout lists the bands top to bottom with their share, then the total
         out = out.replace(/<circle[^>]*>/g, '');
@@ -627,7 +629,7 @@
           html += '<span class="gs-read__s gs-read__l"><i class="gs-dot" style="background:' + b.color + (b.rest ? ';opacity:0.55' : '') + '"></i><span class="gs-read__ln">' + esc(b.name) + '</span> <span class="gs-read__m on" style="--mc:var(' + q0[2] + ')">' + (m0 === 'i' && narrow ? short(v) : int(v)) + '<small> ' + unit + (tot > 0 && bands.length > 1 ? ' · ' + Math.round(v / tot * 100) + '%' : '') + '</small></span></span>';
         });
         if (bands.length > 1) html += '<span class="gs-read__s"><b>Total ' + (m0 === 'i' && narrow ? short(tot) : int(tot)) + '</b><small> ' + unit + '</small></span>';
-        if (prevTot && prevTot[i] != null) html += '<span class="gs-read__s gs-read__p">vs ' + (model.hourly ? 'the day before' : esc(fmtD(series[0].prevKey ? series[0].prevKey(k) : k, true))) + ': ' + int(prevTot[i]) + '<small> ' + unit + '</small></span>';
+        if (prevTot && prevTot[i] != null) html += '<span class="gs-read__s gs-read__p">vs ' + (model.hourly ? 'the day before' : esc(fmtDW(series[0].prevKey ? series[0].prevKey(k) : k, true))) + ': ' + int(prevTot[i]) + '<small> ' + unit + '</small></span>';
       }
       g.innerHTML = out;
       if (!stackOn) series.forEach(function (sr) {
@@ -644,7 +646,7 @@
         html += '<span class="gs-read__s"><i class="gs-dot gs-dot--' + sr.src.id + '"></i>' + part(x2) + '</span>';
         if (CMP && showTot) {
           var pk = sr.prevKey ? sr.prevKey(k) : null;
-          html += '<span class="gs-read__s gs-read__p">vs ' + (model.hourly ? 'the day before' : esc(fmtD(pk, true))) + ': ' + part(sr.prev(k)) + '</span>';
+          html += '<span class="gs-read__s gs-read__p">vs ' + (model.hourly ? 'the day before' : esc(fmtDW(pk, true))) + ': ' + part(sr.prev(k)) + '</span>';
         }
       });
       if (!stackOn) lseries.forEach(function (sr) {
@@ -1077,13 +1079,13 @@
     function mark(i) {
       AISEL = i;
       var k = xs[i], x = X(i), out = '<line x1="' + x.toFixed(1) + '" x2="' + x.toFixed(1) + '" y1="' + padT + '" y2="' + (padT + ih) + '" stroke="' + cMuted + '" stroke-dasharray="3 3"/>';
-      var html = '<b class="gs-read__d">' + esc(fmtD(k, W < 560)) + '</b>';
+      var html = '<b class="gs-read__d">' + esc(fmtDW(k, W < 560)) + '</b>';
       mets.forEach(function (m, mi) {
         var v = at(k, m[0]);
         if (v != null) out += '<circle cx="' + x.toFixed(1) + '" cy="' + scales[mi].y(v).toFixed(1) + '" r="4.5" fill="' + cssv(m[2]) + '" stroke="' + cssv('--gs-card') + '" stroke-width="2"/>';
         var pv = showPrev ? at(addDays(k, -off), m[0]) : null;
         html += '<span class="gs-read__m on" style="--mc:var(' + m[2] + ')">' + (v == null ? '–' : int(v)) + '<small> ' + (m[0] === 0 && AISRC === 'google' ? 'AI impressions' : m[1].toLowerCase()) + '</small></span>' +
-          (showPrev ? '<span class="gs-read__p">vs ' + esc(fmtD(addDays(k, -off), true)) + ': ' + (pv == null ? '–' : int(pv)) + '</span>' : '');
+          (showPrev ? '<span class="gs-read__p">vs ' + esc(fmtDW(addDays(k, -off), true)) + ': ' + (pv == null ? '–' : int(pv)) + '</span>' : '');
       });
       $('gs-aimark').innerHTML = out; $('gs-airead').innerHTML = html;
     }
