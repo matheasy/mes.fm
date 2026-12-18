@@ -173,7 +173,7 @@
 },
 "/calories-burned-calculator":{
 "added":"2026-10-14",
-"updated":"2026-12-06",
+"updated":"2026-12-18",
 "type":"Calculator"
 },
 "/car-sandbox":{
@@ -523,7 +523,7 @@
 },
 "/heart-rate-zone-calculator":{
 "added":"2026-10-14",
-"updated":"2026-12-06",
+"updated":"2026-12-18",
 "type":"Calculator"
 },
 "/heart-simulator":{
@@ -563,7 +563,7 @@
 },
 "/ideal-weight-calculator":{
 "added":"2026-10-14",
-"updated":"2026-12-06",
+"updated":"2026-12-18",
 "type":"Calculator"
 },
 "/image-converter":{
@@ -783,7 +783,7 @@
 },
 "/one-rep-max-calculator":{
 "added":"2026-10-15",
-"updated":"2026-12-06",
+"updated":"2026-12-18",
 "type":"Calculator"
 },
 "/orbit-simulator":{
@@ -798,7 +798,7 @@
 },
 "/pace-calculator":{
 "added":"2026-10-14",
-"updated":"2026-12-06",
+"updated":"2026-12-18",
 "type":"Calculator"
 },
 "/parallax":{
@@ -908,7 +908,7 @@
 },
 "/protein-intake-calculator":{
 "added":"2026-10-14",
-"updated":"2026-12-06",
+"updated":"2026-12-18",
 "type":"Calculator"
 },
 "/quantum":{
@@ -1038,7 +1038,7 @@
 },
 "/site-index":{
 "added":"2026-10-03",
-"updated":"2026-12-12",
+"updated":"2026-12-18",
 "type":"Tool"
 },
 "/site-traffic":{
@@ -1048,7 +1048,7 @@
 },
 "/sleep-calculator":{
 "added":"2026-10-14",
-"updated":"2026-12-06",
+"updated":"2026-12-18",
 "type":"Calculator"
 },
 "/solar-system-today":{
@@ -1258,7 +1258,7 @@
 },
 "/water-intake-calculator":{
 "added":"2026-10-14",
-"updated":"2026-12-06",
+"updated":"2026-12-18",
 "type":"Calculator"
 },
 "/watermark-remover":{
