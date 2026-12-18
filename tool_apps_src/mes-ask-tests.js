@@ -207,4 +207,29 @@ eq('bmi stone', pick(A.bmi('6 ft, 12 stone 4'), ['kg', 'cm']), { kg: 78.02, cm: 
 eq('bmi words', pick(A.bmi('I am five feet four inches and weigh one hundred thirty'), ['kg', 'cm']), { kg: 58.97, cm: 162.6 });
 eq('bmi bare weight', pick(A.bmi('height 160cm weight 55'), ['kg', 'cm']), { kg: 55, cm: 160 });
 eq('bmi nothing', A.bmi('hello'), null);
+// every example chip of every language page must read fully (the chips are MESAsk.TEXT, shown on the GPA / BMI pages)
+var LCODE = { pt: 'pt-BR', zh: 'zh-CN' };
+Object.keys(A.TEXT.bmi).forEach(function (l) { A.TEXT.bmi[l].ex.forEach(function (t) { var r = A.bmi(t, LCODE[l] || l); eq('bmi chip ' + l + ': ' + t, !!(r && r.kg > 30 && r.kg < 120 && r.cm > 140 && r.cm < 200), true); }); });
+Object.keys(A.TEXT.gpa).forEach(function (l) {
+	var ex = A.TEXT.gpa[l].ex, lg = LCODE[l] || l;
+	eq('gpa chip ' + l + ' courses', A.gpa(ex[0], lg).courses.map(function (c) { return c.g + '/' + c.c; }), ['A/4', 'B+/3', '87/3']);
+	eq('gpa chip ' + l + ' plan', pick(A.gpa(ex[1], lg), ['prior', 'plan']), { prior: { gpa: 3.2, credits: 60 }, plan: { target: 3.3, credits: 15 } });
+	eq('gpa chip ' + l + ' conv', A.gpa(ex[2], lg).conv, '87%');
+});
+eq('gpa es names keep accents', A.gpa('A en Química 3 créditos', 'es').courses[0].n, 'Química');
+eq('bmi es bare metric', pick(A.bmi('mido 1,75 y peso 70', 'es'), ['kg', 'cm']), { kg: 70, cm: 175 });
+eq('bmi fr 1m75', A.bmi('1m75 70 kg', 'fr').cm, 175);
+eq('bmi vi 1m7', A.bmi('cao 1m7 nặng 60 kg', 'vi').cm, 170);
+eq('bmi es imperial', A.bmi('5 pies 7 pulgadas, 150 libras', 'es').imperial, true);
+Object.keys(A.BOX_UI).forEach(function (l) { eq('box words ' + l, A.BOX_UI[l].length, 4); });
+// body details (BMR / TDEE / Macro Calculator chips)
+function bd(t, want) { gr2(t, A.body(t), want); }
+function gr2(t, r, want) { if (!r) { fail++; console.log('FAIL (null)', t); return; } eq('body: ' + t, pick(r, Object.keys(want)), want); }
+bd("30 year old man, 5'10, 180 lbs, moderately active", { age: 30, sex: 'm', act: 'mod', kg: 81.65, cm: 177.8 });
+bd('45 year old woman, 165 cm, 68 kg, desk job', { age: 45, sex: 'f', act: 'sed', kg: 68, cm: 165 });
+bd("I'm a 25 year old guy, 6 foot, 200 pounds, I lift 5 days a week", { age: 25, sex: 'm', act: 'mod', kg: 90.72 });
+bd("30 yo male 5'10 180 lbs moderately active, want to lose weight", { goal: -0.5, act: 'mod' });
+bd('I am 52, female, 5 ft 4, 150 lb, sedentary, maintain', { age: 52, sex: 'f', act: 'sed', goal: 0, kg: 68.04 });
+bd('28-year-old woman 170cm 60kg very active want to build muscle', { age: 28, act: 'very', goal: 0.5, cm: 170 });
+eq('body nothing', A.body('hello'), null);
 console.log(pass + ' passed, ' + fail + ' failed'); if (fail) process.exit(1);

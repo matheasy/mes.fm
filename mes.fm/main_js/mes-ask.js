@@ -639,6 +639,50 @@
 		return r;
 	}
 
+	/* ---------- other languages for gpa() / bmi(): words are mapped to the English ones the readers know (case and accents kept, so course names stay as typed) ---------- */
+	function code2(lang) { return String(lang || 'en').toLowerCase().slice(0, 2); }
+	function prepLang(text, lang) {
+		var L = code2(lang), s = asciiDigits(String(text || '')).replace(/[。．]/g, '. ').replace(/[，、]/g, ', ').replace(/[；]/g, '; ').replace(/[।॥]/g, '. ').replace(/[¿¡؟]/g, ' ').replace(/،/g, ', ');
+		s = s.replace(/([\u3400-\u9fff])(?=[A-Za-z0-9%])/g, '$1 ').replace(/([A-Za-z0-9%+])(?=[\u3400-\u9fff])/g, '$1 ');   // 修15学分 -> 修 15 学分
+		if (!DOTDEC[L]) s = s.replace(/(\d),(\d)/g, '$1.$2');                                   // 1,75 m -> 1.75 m (Hindi / Arabic write 1,200 for thousands)
+		s = s.replace(/\b([12])\s?m\s?(\d{1,2})\b/g, function (m, a, b) { return a + '.' + (b.length === 1 ? b + '0' : b) + ' m'; });   // 1m75 / 1m7 -> 1.75 m / 1.70 m
+		return ' ' + s + ' ';
+	}
+	function wmap(s, list) {
+		list.forEach(function (x) {   // Chinese words have no spaces round them: replace those anywhere
+			if (typeof x[0] === 'string') x[0].split('|').forEach(function (w) { if (/[\u3400-\u9fff]/.test(w)) s = s.split(w).join(' ' + x[1] + ' '); });
+		});
+		list.forEach(function (x) { s = s.replace(typeof x[0] === 'string' ? new RegExp('(^|[\\s,.;:(])(?:' + x[0] + ')(?=[\\s,.;:)!?]|$)', 'gi') : x[0], typeof x[0] === 'string' ? '$1' + x[1] : x[1]); });
+		return s;
+	}
+	var BMI_WORDS = [
+		['kil[oó]gram(?:os?|mes?|my?|[oó]w|as?|m)|quilogramas?|quilos?|chilogrammi|chili|kilos?|kgs?|كيلوغرام|كيلو|كغ|كجم|किलोग्राम|किलो|किग्रा', 'kg'],
+		['cent[ií]m[eé]tr(?:os?|es?|i)|zentimeter|sentimeter|santimetre|santim|centymetr(?:ów|ow|y)|سنتيمتر|سنتي|سم|सेंटीमीटर|सेमी', 'cm'],
+		['m[eé]tr(?:os?|es?|i|y)|meter|metre|metr|mét|متر|मीटर', 'm'],
+		['libras?|livres?|libbre|funt(?:ów|ow|y)|pon|رطل|باوند|पाउंड', 'lb'],
+		['pi[eé]s|pie|pés|pieds?|piedi|fu(?:ss|ß)|stop[ay]?|kaki|قدم|اقدام|फुट|फीट', 'ft'],
+		['pulgadas?|polegadas?|pouces?|pollici|zoll|cali|inci|بوصة|بوصه|انش|इंच', 'in']
+	];
+	var GPA_WORDS = [
+		['cr[eé]ditos?|cr[eé]dits?|学分|क्रेडिट|unidades', 'credits'],
+		['promedio|moyenne|m[eé]dia|绩点|平均绩点|जीपीए', 'GPA'],
+		['pr[oó]xim[oa]|prochaine?|siguiente|अगले|अगला', 'next'], ['下学期|下个学期', 'next semester'],
+		['semestres?|trimestres?|सेमेस्टर|学期', 'semester'],
+		['llegar a|alcanzar|obtener|subir a|atteindre|obtenir|chegar a|alcançar|conseguir|达到|提高到|获得', 'get'],
+		['cu[aá]nto es|cu[aá]nto vale|combien fait|combien vaut|quanto [eé]|quanto vale', 'what is'],
+		['换算成|का', 'to'], ['convertir|convertis|converter|换算|बदलें', 'convert'],
+		['qu[eé] necesito|que me faut-il|o que preciso|需要多少|क्या चाहिए', 'what need'],
+		['mi|ma|mon|meu|minha|我的|मेरा|मेरी', 'my'], ['con|avec|com|已修', 'with'],
+		['y|et|和|及|और|तथा', 'and'], ['en|em|dans', 'in'],
+		['es de|est de|es|est|é|है|हैं|是多少|是|हो चुके हैं|कितना है|में', '']
+	];
+	function bmiLang(text, lang) { return wmap(prepLang(text, lang), BMI_WORDS); }
+	function gpaLang(text, lang) {
+		var s = wmap(prepLang(text, lang), GPA_WORDS);
+		s = s.replace(/(\d+(?:\.\d+)?)\s*(?:पाने|लाने|तक पहुँचने|तक पहुंचने)/g, 'get $1').replace(/\ba\s+(?=GPA\b)/gi, 'to ');   // Hindi: 3.3 पाने = get 3.3; es: 87% a GPA
+		return s.replace(/\s+/g, ' ').trim();
+	}
+
 	/* ---------- lists in words: "A in calculus 4 credits, B+ in history 3 credits" / "quizzes 88 worth 20%, final 81 worth 30%" ---------- */
 	function listPrep(text) {
 		var s = clean(text).replace(/\b(?:per ?cent|pct)\b/gi, '%').replace(/(\d)\s+%/g, '$1%').replace(/\bi'?m\b/gi, 'i am').replace(/\bit'?s\b/gi, 'it is').replace(/\bwhat'?s\b/gi, 'what is');
@@ -664,7 +708,8 @@
 	 *   "A in calculus 4 credits, B+ in history 3 credits, 87% in chem 3 credits"
 	 *   "my GPA is 3.2 with 60 credits, what do I need next semester with 15 credits to get a 3.5"
 	 *   "what is 87% as a GPA" / "what GPA is a B+" */
-	function gpa(text) {
+	function gpa(text, lang) {
+		if (lang && code2(lang) !== 'en') text = gpaLang(text, lang);
 		var s = listPrep(text); if (!s) return null;
 		var low = s.toLowerCase(), r = { courses: [], prior: { gpa: null, credits: null }, plan: { target: null, credits: null }, conv: null, said: '' }, m;
 		// converting one grade
@@ -680,7 +725,8 @@
 		var credRe = /(\d+(?:\.\d+)?)\s?(?:credits?(?:\shours?)?|credit-hours?|units?|hours?|hrs?)\b/gi, before;
 		while ((m = credRe.exec(s))) {
 			before = low.slice(Math.max(0, m.index - 45), m.index + m[0].length + 30);
-			var nextish = /\b(?:next|taking|take|will|going to|upcoming|this (?:semester|term|year)|coming)\b/.test(low.slice(Math.max(0, m.index - 30), m.index + m[0].length + 12));
+			var bcl = low.slice(Math.max(0, m.index - 30), m.index).split(/[,.;]/).pop(), acl = low.slice(m.index + m[0].length, m.index + m[0].length + 15).split(/[,.;]/)[0];
+			var nextish = /\b(?:next|taking|take|will|going to|upcoming|this (?:semester|term|year)|coming)\b/.test(bcl + ' ' + m[0] + ' ' + acl);
 			var afterTxt = low.slice(m.index + m[0].length, m.index + m[0].length + 25);
 			if (/^\s*(?:in|for)\s|\bin\s[a-z]/.test(afterTxt) && !/(?:so far|done|completed|earned|taken)/.test(afterTxt)) continue;   // a course's own credits
 			if (nextish && r.plan.credits == null) r.plan.credits = n(m[1]);
@@ -726,12 +772,16 @@
 	}
 
 	/* MESAsk.bmi(text) -> {kg, cm, said}: "I'm 5 foot 10 and 180 pounds", "5'10 180lbs", "175 cm 70 kg", "1.75 m and 70 kilos", "6 ft, 12 stone 4" */
-	function bmi(text) {
+	function bmi(text, lang) {
+		var other = lang && code2(lang) !== 'en';
+		if (other) text = bmiLang(text, lang);
 		var s = clean(text).toLowerCase().replace(/[’′]/g, "'").replace(/[”″]/g, '"').replace(/\bi'?m\b/g, 'i am'), m, cm = null, kg = null, imp = false;
 		if ((m = /(\d)\s?(?:'|ft\b|foot\b|feet\b)\s?(?:(\d{1,2}(?:\.\d+)?)\s?(?:"|''|in\b|inch(?:es)?\b)?)?/.exec(s))) { cm = (n(m[1]) * 12 + (m[2] ? n(m[2]) : 0)) * 2.54; imp = true; s = s.replace(m[0], ' '); }
 		else if ((m = /(\d{2,3}(?:\.\d+)?)\s?(?:in\b|inch(?:es)?\b|")/.exec(s))) { cm = n(m[1]) * 2.54; imp = true; s = s.replace(m[0], ' '); }
 		else if ((m = /(\d{3}(?:\.\d+)?|\d{2}\.\d+)\s?(?:cm\b|centimet(?:er|re)s?\b)/.exec(s))) { cm = n(m[1]); s = s.replace(m[0], ' '); }
 		else if ((m = /\b([12](?:\.\d+)?)\s?(?:m\b|met(?:er|re)s?\b)(?:\s?(\d{1,2})\b(?!\s?(?:kg|kilo|lb|pound|st)))?/.exec(s))) { cm = n(m[1]) * 100 + (m[2] ? n(m[2]) : 0); s = s.replace(m[0], ' '); }
+		if (cm == null && other && (m = /(?:^|\s)(1\.\d{1,2}|2\.[0-2]\d?)(?=\s|$)/.exec(s))) { cm = n(m[1]) * 100; s = s.replace(m[0], ' '); }       // "mido 1.75 y peso 70"
+		if (cm == null && other && (m = /(?:^|\s)(1[2-9]\d|2[0-2]\d)(?=\s|$)/.exec(s))) { cm = n(m[1]); s = s.replace(m[0], ' '); }
 		if ((m = /(\d{1,2})\s?(?:st\b|stone\b)\s?(?:(\d{1,2}(?:\.\d+)?)\s?(?:lbs?\b|pounds?\b)?)?/.exec(s))) { kg = (n(m[1]) * 14 + (m[2] ? n(m[2]) : 0)) * 0.45359237; imp = true; }
 		else if ((m = /(\d{2,3}(?:\.\d+)?)\s?(?:lbs?\b|pounds?\b)/.exec(s))) { kg = n(m[1]) * 0.45359237; imp = true; }
 		else if ((m = /(\d{2,3}(?:\.\d+)?)\s?(?:kgs?\b|kilos?\b|kilograms?\b)/.exec(s))) kg = n(m[1]);
@@ -744,6 +794,69 @@
 		if (kg != null) bits.push('weight <b>' + (imp ? fmtN(Math.round(kg / 0.45359237 * 10) / 10) + ' lb' : fmtN(Math.round(kg * 10) / 10) + ' kg') + '</b>');
 		return { kg: kg == null ? null : Math.round(kg * 100) / 100, cm: cm == null ? null : Math.round(cm * 10) / 10, imperial: imp, said: bits.join(' &middot; ') };
 	}
+
+	/* MESAsk.body(text) -> {kg, cm, imperial, age, sex: 'm'|'f', act: sed|light|mod|very|extra, goal: kg a week (-1 .. 0.5), said} for BMR / TDEE / macros:
+	 *   "30 year old man, 5'10, 180 lbs, moderately active" / "45 year old woman, 165 cm, 68 kg, desk job, want to lose weight" */
+	function body(text) {
+		var s = clean(text).replace(/[’′]/g, "'"), low, m, r = { kg: null, cm: null, imperial: false, age: null, sex: null, act: null, goal: null, said: '' };
+		if ((m = /\b(\d{1,2})[\s-]?(?:years?|yrs?|y)[\s-]?(?:old\b|o\b)|\b(\d{1,2})\s?(?:yo|y\/o)\b|\b(?:age|aged|i am|i'm)\s(\d{1,2})(?=\s|,|$)(?!\s?(?:'|ft|foot|feet|cm|kg|lb|pounds?|st|m\b))/i.exec(s))) {
+			var a = n(m[1] || m[2] || m[3]); if (a >= 10 && a <= 100) { r.age = a; s = s.slice(0, m.index) + ' , ' + s.slice(m.index + m[0].length); }
+		}
+		if ((m = /\b(?:man|male|guy|boy|gentleman|he|husband|father|dad)\b/i.exec(s))) r.sex = 'm';
+		if ((m = /\b(?:woman|female|girl|lady|she|wife|mother|mom|mum)\b/i.exec(s))) r.sex = r.sex ? null : 'f';
+		low = s.toLowerCase();
+		r.act = /\b(?:extra(?:emely)? active|athlete|physical job|manual (?:job|labou?r)|twice a day|training twice)\b/.test(low) ? 'extra'
+			: /\b(?:very active|6[\s-]?(?:to|-)?\s?7 days|every day|daily exercise|exercise daily|train(?:ing)? daily)\b/.test(low) ? 'very'
+			: /\b(?:moderate(?:ly)?(?: active)?|3[\s-]?(?:to|-)?\s?5 days|[345] (?:days|times) a week)\b/.test(low) ? 'mod'
+			: /\b(?:light(?:ly)?(?: active)?|1[\s-]?(?:to|-)?\s?3 days|[12] (?:days|times) a week|walk(?:s|ing)? a bit)\b/.test(low) ? 'light'
+			: /\b(?:sedentary|desk job|office job|no exercise|don'?t exercise|do not exercise|inactive|sit(?:ting)? all day)\b/.test(low) ? 'sed' : null;
+		r.goal = /\blose (?:weight )?fast\b|\bcut hard\b/.test(low) ? -1 : /\blose (?:weight )?slowly\b/.test(low) ? -0.25 : /\b(?:lose|cut|cutting|slim down|drop)\b/.test(low) ? -0.5
+			: /\bgain (?:weight )?slowly\b|\blean bulk\b/.test(low) ? 0.25 : /\b(?:gain|bulk|bulking|build muscle|put on)\b/.test(low) ? 0.5 : /\b(?:maintain|keep my weight|stay the same)\b/.test(low) ? 0 : null;
+		var b = bmi(s.replace(/\b\d+[\s-]?(?:to|-)?\s?\d* (?:days|times) a week\b/gi, ' '));
+		if (b) { r.kg = b.kg; r.cm = b.cm; r.imperial = b.imperial; }
+		if (r.kg == null && r.cm == null && r.age == null && r.sex == null && r.act == null && r.goal == null) return null;
+		var bits = [], ACT = { sed: 'sedentary', light: 'lightly active', mod: 'moderately active', very: 'very active', extra: 'extra active' };
+		if (r.sex) bits.push(r.sex === 'm' ? 'male' : 'female');
+		if (r.age != null) bits.push('<b>' + r.age + '</b> years');
+		if (b && b.said) bits.push(b.said.replace(/height |weight /g, ''));
+		if (r.act) bits.push(ACT[r.act]);
+		if (r.goal != null) bits.push(r.goal < 0 ? 'lose ' + (-r.goal) + ' kg a week' : r.goal > 0 ? 'gain ' + r.goal + ' kg a week' : 'keep your weight');
+		r.said = bits.join(' &middot; ');
+		return r;
+	}
+
+	/* ---------- words for the boxes on the translated pages (examples are checked by tool_apps_src/mes-ask-tests.js) ---------- */
+	var BOX_UI = {
+		en: ['Fill in', 'Reads as:', 'press Enter', 'Try:'], es: ['Rellenar', 'Entendido:', 'pulsa Intro', 'Prueba:'], pt: ['Preencher', 'Entendi:', 'tecle Enter', 'Experimente:'],
+		id: ['Isi', 'Terbaca:', 'tekan Enter', 'Coba:'], fr: ['Remplir', 'Compris :', 'appuyez sur Entrée', 'Essayez :'], de: ['Ausfüllen', 'Verstanden:', 'Enter drücken', 'Beispiele:'],
+		it: ['Compila', 'Ho capito:', 'premi Invio', 'Prova:'], tr: ['Doldur', 'Anlaşılan:', 'Enter\u2019a basın', 'Deneyin:'], vi: ['Điền', 'Đã hiểu:', 'nhấn Enter', 'Thử:'],
+		pl: ['Uzupełnij', 'Rozumiem:', 'naciśnij Enter', 'Spróbuj:'], ar: ['املأ', 'فهمت:', 'اضغط Enter', 'جرّب:'], hi: ['भरें', 'समझा गया:', 'Enter दबाएँ', 'आज़माएँ:'], zh: ['填入', '理解为：', '按回车', '试试：']
+	};
+	var TEXT = {
+		bmi: {
+			en: { label: 'Say it in words', ph: "e.g. I'm 5 foot 10 and 180 pounds", ex: ["I'm 5 foot 10 and 180 pounds", '175 cm and 70 kg', "5'4 and 130 lbs"], hint: 'Say your height and weight, e.g. &ldquo;5 foot 10, 180 pounds&rdquo; or &ldquo;175 cm, 70 kg&rdquo;.', done: 'Your BMI is <b>{v}</b>. Details below.', noW: 'Now add your weight.', noH: 'Now add your height.' },
+			es: { label: 'Dilo con palabras', ph: 'p. ej. mido 1,75 m y peso 70 kilos', ex: ['Mido 1,75 m y peso 70 kilos', '170 cm y 65 kg', '5 pies 7 pulgadas, 150 libras'], hint: 'Escribe tu altura y tu peso.', done: 'Tu IMC es <b>{v}</b>. Más detalles abajo.', noW: 'Falta tu peso.', noH: 'Falta tu altura.' },
+			pt: { label: 'Diga com palavras', ph: 'ex. tenho 1,75 m e peso 70 quilos', ex: ['Tenho 1,75 m e peso 70 quilos', '170 cm e 65 kg', '1,62 m, 58 kg'], hint: 'Escreva sua altura e seu peso.', done: 'Seu IMC é <b>{v}</b>. Detalhes abaixo.', noW: 'Falta o seu peso.', noH: 'Falta a sua altura.' },
+			id: { label: 'Tulis dengan kata-kata', ph: 'mis. tinggi 170 cm, berat 65 kg', ex: ['Tinggi 170 cm, berat 65 kg', 'Tinggi 1,60 m berat 52 kilo', '158 cm 50 kg'], hint: 'Tulis tinggi dan berat badan Anda.', done: 'BMI Anda <b>{v}</b>. Detailnya di bawah.', noW: 'Tambahkan berat badan Anda.', noH: 'Tambahkan tinggi badan Anda.' },
+			fr: { label: 'Dites-le avec des mots', ph: 'ex. je mesure 1m75 et je pèse 70 kilos', ex: ['Je mesure 1m75 et je pèse 70 kilos', '170 cm et 65 kg', '1,62 m, 58 kg'], hint: 'Écrivez votre taille et votre poids.', done: 'Votre IMC est de <b>{v}</b>. Détails ci-dessous.', noW: 'Ajoutez votre poids.', noH: 'Ajoutez votre taille.' },
+			de: { label: 'In Worten sagen', ph: 'z. B. ich bin 1,80 m groß und wiege 80 Kilo', ex: ['Ich bin 1,80 m groß und wiege 80 Kilo', '170 cm und 65 kg', '1,65 m, 60 kg'], hint: 'Schreiben Sie Größe und Gewicht.', done: 'Ihr BMI ist <b>{v}</b>. Details unten.', noW: 'Fehlt noch: Ihr Gewicht.', noH: 'Fehlt noch: Ihre Größe.' },
+			it: { label: 'Dillo a parole', ph: 'es. sono alto 1,75 m e peso 70 chili', ex: ['Sono alto 1,75 m e peso 70 chili', '170 cm e 65 kg', '1,60 m, 55 kg'], hint: 'Scrivi altezza e peso.', done: 'Il tuo BMI è <b>{v}</b>. Dettagli qui sotto.', noW: 'Manca il peso.', noH: 'Manca l\u2019altezza.' },
+			tr: { label: 'Kelimelerle yazın', ph: '\u00f6rn. boyum 1,75 m, kilom 70', ex: ['Boyum 1,75 m, kilom 70', '170 cm 65 kg', 'boy 160 santim, 55 kilo'], hint: 'Boyunuzu ve kilonuzu yazın.', done: 'Vücut kitle indeksiniz <b>{v}</b>. Ayrıntılar aşağıda.', noW: 'Kilonuzu da yazın.', noH: 'Boyunuzu da yazın.' },
+			vi: { label: 'Nói bằng lời', ph: 'vd. tôi cao 1m70 nặng 65 kg', ex: ['Tôi cao 1m70 nặng 65 kg', 'cao 1m58 nặng 50 kg', '165 cm 60 kg'], hint: 'Viết chiều cao và cân nặng của bạn.', done: 'Chỉ số BMI của bạn là <b>{v}</b>. Chi tiết bên dưới.', noW: 'Thêm cân nặng của bạn.', noH: 'Thêm chiều cao của bạn.' },
+			pl: { label: 'Powiedz słowami', ph: 'np. mam 1,80 m wzrostu i ważę 80 kg', ex: ['Mam 1,80 m wzrostu i ważę 80 kg', '170 cm i 65 kg', '1,65 m, 60 kg'], hint: 'Wpisz wzrost i wagę.', done: 'Twoje BMI wynosi <b>{v}</b>. Szczegóły poniżej.', noW: 'Dodaj swoją wagę.', noH: 'Dodaj swój wzrost.' },
+			ar: { label: 'قلها بالكلمات', ph: 'مثلاً: طولي 175 سم ووزني 70 كيلو', ex: ['طولي 175 سم ووزني 70 كيلو', '170 سم و 65 كغ', '160 سم و 55 كيلو'], hint: 'اكتب طولك ووزنك.', done: 'مؤشر كتلة جسمك <b>{v}</b>. التفاصيل بالأسفل.', noW: 'أضف وزنك.', noH: 'أضف طولك.' },
+			hi: { label: 'शब्दों में बताएँ', ph: 'जैसे मेरी लंबाई 5 फुट 6 इंच और वज़न 65 किलो है', ex: ['मेरी लंबाई 5 फुट 6 इंच और वज़न 65 किलो है', '170 सेमी और 65 किलो', '5 फीट 2 इंच, 50 किलो'], hint: 'अपनी लंबाई और वज़न लिखें।', done: 'आपका BMI <b>{v}</b> है। पूरी जानकारी नीचे।', noW: 'अब अपना वज़न लिखें।', noH: 'अब अपनी लंबाई लिखें।' }
+		},
+		gpa: {
+			en: { label: 'Ask in words', ph: 'e.g. A in calculus 4 credits, B+ in history 3 credits', ex: ['A in calculus 4 credits, B+ in history 3 credits, 87% in chem 3 credits', 'My GPA is 3.2 with 60 credits. What do I need next semester with 15 credits to get a 3.3?', 'What is 87% as a GPA?'], hint: 'List your courses with a grade and credits, ask what you need next term, or ask what a grade is in GPA points.', added: 'Added {n} course(s): term GPA <b>{g}</b>.', still: 'Still to fill in:' },
+			es: { label: 'Pregunta con palabras', ph: 'p. ej. A en Cálculo 4 créditos, B+ en Historia 3 créditos', ex: ['A en Cálculo 4 créditos, B+ en Historia 3 créditos, 87% en Química 3 créditos', 'Mi promedio es 3,2 con 60 créditos. ¿Qué necesito el próximo semestre con 15 créditos para llegar a 3,3?', '¿Cuánto es 87% en GPA?'], hint: 'Escribe tus materias con nota y créditos, pregunta qué necesitas el próximo semestre o cuánto es una nota en GPA.', added: '{n} materia(s) añadida(s): GPA del periodo <b>{g}</b>.', still: 'Falta:' },
+			fr: { label: 'Demandez avec des mots', ph: 'ex. A en Calcul 4 crédits, B+ en Histoire 3 crédits', ex: ['A en Calcul 4 crédits, B+ en Histoire 3 crédits, 87% en Chimie 3 crédits', 'Ma moyenne est de 3,2 avec 60 crédits. Que me faut-il le prochain semestre avec 15 crédits pour atteindre 3,3 ?', 'Combien fait 87% en GPA ?'], hint: 'Listez vos cours avec note et crédits, demandez ce qu\u2019il vous faut le prochain semestre ou ce que vaut une note en GPA.', added: '{n} cours ajouté(s) : GPA du semestre <b>{g}</b>.', still: 'À remplir :' },
+			pt: { label: 'Pergunte com palavras', ph: 'ex. A em Cálculo 4 créditos, B+ em História 3 créditos', ex: ['A em Cálculo 4 créditos, B+ em História 3 créditos, 87% em Química 3 créditos', 'Meu GPA é 3,2 com 60 créditos. O que preciso no próximo semestre com 15 créditos para chegar a 3,3?', 'Quanto é 87% em GPA?'], hint: 'Liste suas matérias com nota e créditos, pergunte o que precisa no próximo semestre ou quanto vale uma nota em GPA.', added: '{n} matéria(s) adicionada(s): GPA do período <b>{g}</b>.', still: 'Falta preencher:' },
+			zh: { label: '用文字提问', ph: '例如：微积分 A 4学分，历史 B+ 3学分', ex: ['微积分 A 4学分，历史 B+ 3学分，化学 87% 3学分', '我的GPA是3.2，已修60学分。下学期修15学分，要达到3.3需要多少？', '87%换算成GPA是多少？'], hint: '列出课程、成绩和学分，或问下学期需要多少，或问某个成绩换算成多少GPA。', added: '已添加 {n} 门课程：本学期 GPA <b>{g}</b>。', still: '还需填写：' },
+			hi: { label: 'शब्दों में पूछें', ph: 'जैसे गणित में A 4 क्रेडिट, इतिहास में B+ 3 क्रेडिट', ex: ['गणित में A 4 क्रेडिट, इतिहास में B+ 3 क्रेडिट, रसायन में 87% 3 क्रेडिट', 'मेरा GPA 3.2 है और 60 क्रेडिट हो चुके हैं। अगले सेमेस्टर 15 क्रेडिट में 3.3 पाने के लिए क्या चाहिए?', '87% का GPA कितना है?'], hint: 'अपने विषय ग्रेड और क्रेडिट के साथ लिखें, पूछें कि अगले सेमेस्टर में क्या चाहिए, या कोई ग्रेड GPA में कितना है।', added: '{n} विषय जोड़े गए: इस सत्र का GPA <b>{g}</b>।', still: 'अभी भरना है:' }
+		}
+	};
+	function text(page, lang) { var t = TEXT[page] || {}; return t[code2(lang)] || t.en; }
 
 	/* A small "Ask in words" box for a page (browser only): MESAsk.box({into, before, id, label, placeholder, examples: [text...],
 	 *   parse(text) -> result or null, preview(result) -> html (what it read), fill(result) -> html (what was done), hint: html when nothing was read})
@@ -766,19 +879,19 @@
 	function box(o) {
 		if (typeof document === 'undefined') return null;
 		if (!document.getElementById('mes-askbox-css')) { var st = document.createElement('style'); st.id = 'mes-askbox-css'; st.textContent = BOX_CSS; document.head.appendChild(st); }
-		var id = o.id || 'mes-ask', el = document.createElement('div');
+		var id = o.id || 'mes-ask', el = document.createElement('div'), U = BOX_UI[code2(o.lang)] || BOX_UI.en;
 		el.className = 'mes-askbox'; el.id = id; if (o.attrs) Object.keys(o.attrs).forEach(function (k) { el.setAttribute(k, o.attrs[k]); });
 		var esc = function (x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
 		el.innerHTML = '<label class="mes-askbox__l" for="' + id + '-in">' + esc(o.label || 'Ask in words') + '</label>' +
-			'<div class="mes-askbox__row"><input id="' + id + '-in" class="mes-askbox__in" type="text" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="' + esc(o.placeholder || '') + '" aria-describedby="' + id + '-out"><button type="button" class="mes-askbox__go">Fill in</button></div>' +
+			'<div class="mes-askbox__row"><input id="' + id + '-in" class="mes-askbox__in" type="text" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="' + esc(o.placeholder || '') + '" aria-describedby="' + id + '-out"><button type="button" class="mes-askbox__go">' + esc(U[0]) + '</button></div>' +
 			'<p class="mes-askbox__out" id="' + id + '-out" aria-live="polite"></p>' +
-			((o.examples || []).length ? '<div class="mes-askbox__ex"><span>Try:</span>' + o.examples.map(function (x, i) { return '<button type="button" data-i="' + i + '">' + esc(x) + '</button>'; }).join('') + '</div>' : '');
+			((o.examples || []).length ? '<div class="mes-askbox__ex"><span>' + esc(U[3]) + '</span>' + o.examples.map(function (x, i) { return '<button type="button" data-i="' + i + '">' + esc(x) + '</button>'; }).join('') + '</div>' : '');
 		if (o.before) o.before.parentNode.insertBefore(el, o.before); else o.into.appendChild(el);
 		var inp = el.querySelector('input'), out = el.querySelector('.mes-askbox__out'), t = 0;
 		function look() {
 			var v = inp.value.trim(); if (!v) { out.innerHTML = ''; return null; }
 			var r = o.parse(v);
-			out.innerHTML = r ? 'Reads as: ' + o.preview(r) + ' <span style="opacity:0.75">&mdash; press Enter</span>' : (o.hint || 'Say what you have, how much the exam counts and the grade you want.');
+			out.innerHTML = r ? esc(U[1]) + ' ' + o.preview(r) + ' <span style="opacity:0.75">&mdash; ' + esc(U[2]) + '</span>' : (o.hint || 'Say what you have, how much the exam counts and the grade you want.');
 			return r;
 		}
 		function go() { var r = look(); if (r) out.innerHTML = o.fill(r); }
@@ -786,7 +899,7 @@
 		inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); go(); } });
 		el.querySelector('.mes-askbox__go').addEventListener('click', go);
 		el.addEventListener('click', function (e) { var b = e.target.closest('.mes-askbox__ex button'); if (!b) return; inp.value = o.examples[+b.dataset.i]; go(); });
-		mic(inp, { after: inp });
+		mic(inp, { after: inp, lang: o.lang });
 		return el;
 	}
 
@@ -802,6 +915,6 @@
 		document.head.appendChild(s);
 	}
 
-	var API = { mic: mic, box: box, grade: grade, gpa: gpa, wavg: wavg, bmi: bmi, clean: clean, wordsToNumbers: wordsToNumbers, calc: calc, percent: percent, normLang: normLang, LANGS: Object.keys(LRULES), graph: graph, cas: cas };
+	var API = { mic: mic, box: box, body: body, text: text, TEXT: TEXT, BOX_UI: BOX_UI, gpaLang: gpaLang, bmiLang: bmiLang, grade: grade, gpa: gpa, wavg: wavg, bmi: bmi, clean: clean, wordsToNumbers: wordsToNumbers, calc: calc, percent: percent, normLang: normLang, LANGS: Object.keys(LRULES), graph: graph, cas: cas };
 	if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.MESAsk = API;
 })(this);

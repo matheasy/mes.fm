@@ -905,27 +905,31 @@
 	}
 	$("bm-scale").value = st.scale; showUnits(); showOpts(); fillOthers(); save(); update();
 	if (m && !q.get("s")) loadOld(m[1]);
-	/* ---------- ask in words: "I'm 5 foot 10 and 180 pounds" (English page only; main_js/mes-ask.js is loaded here, not in the app) ---------- */
-	if (EN_PAGE && !window.Capacitor) (function () {
+	/* ---------- ask in words: "I'm 5 foot 10 and 180 pounds" / "mido 1,75 m y peso 70 kilos" (every language page; main_js/mes-ask.js is loaded here, never in the app) ---------- */
+	if (!window.Capacitor) (function () {
+		var lang = root.getAttribute("data-lang") || "en";
 		function go() {
-			if (!window.MESAsk || !MESAsk.bmi || !MESAsk.box) return;
+			if (!window.MESAsk || !MESAsk.bmi || !MESAsk.box || !MESAsk.text) return;
+			var X = MESAsk.text("bmi", lang);
 			MESAsk.box({
-				before: $("bm-setup"), id: "bm-ask", label: "Say it in words", attrs: { "data-dash": "top" },
-				placeholder: "e.g. I'm 5 foot 10 and 180 pounds",
-				examples: ["I'm 5 foot 10 and 180 pounds", "175 cm and 70 kg", "5'4 and 130 lbs"],
-				hint: "Say your height and weight, e.g. &ldquo;5 foot 10, 180 pounds&rdquo; or &ldquo;175 cm, 70 kg&rdquo;.",
-				parse: MESAsk.bmi,
-				preview: function (r) { return r.said; },
+				before: $("bm-setup"), id: "bm-ask", lang: lang, label: X.label, attrs: { "data-dash": "top" },
+				placeholder: X.ph, examples: X.ex, hint: X.hint,
+				parse: function (t) { return MESAsk.bmi(t, lang); },
+				preview: function (r) {   // no words: units and numbers in this page's own number style
+					var b = [];
+					if (r.cm != null) { if (r.imperial) { var ti = r.cm / 2.54, ft = Math.floor(ti / 12 + 1e-9); b.push("&#8597; <b>" + ft + " ft " + tr(ti - ft * 12, 1) + " in</b>"); } else b.push("&#8597; <b>" + tr(r.cm, 1) + " cm</b>"); }
+					if (r.kg != null) b.push("&#9878; <b>" + (r.imperial ? tr(r.kg / 0.45359237, 1) + " lb" : tr(r.kg, 1) + " kg") + "</b>");
+					return b.join(" &middot; ");
+				},
 				fill: function (r) {
 					if (r.kg != null) st.kg = String(r.kg); if (r.cm != null) st.cm = String(r.cm);
 					fillOthers(); save(); update();
-					var v = ($("bm-hero").querySelector(".tu-stat__value") || {}).textContent;
-					var miss = r.kg == null ? "your weight" : r.cm == null ? "your height" : "";
-					return miss ? "Filled in. Still to fill in: " + miss + "." : "&#10003; Your BMI is <b>" + esc(v || "") + "</b>. Details below.";
+					var v = ($("bm-hero").querySelector(".tu-stat__value") || {}).textContent || "";
+					return r.kg == null ? X.noW : r.cm == null ? X.noH : "&#10003; " + X.done.replace("{v}", esc(v));
 				}
 			});
 		}
-		if (window.MESAsk && MESAsk.bmi) go(); else { var sc = document.createElement("script"); sc.src = "/main_js/mes-ask.js?v=3"; sc.onload = go; document.head.appendChild(sc); }
+		if (window.MESAsk && MESAsk.text) go(); else { var sc = document.createElement("script"); sc.src = "/main_js/mes-ask.js?v=4"; sc.onload = go; document.head.appendChild(sc); }
 	})();
 	// the reference table
 	(function () { var ref = $("bm-ref"); if (!ref) return;

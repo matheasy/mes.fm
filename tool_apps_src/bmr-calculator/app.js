@@ -220,6 +220,28 @@
 	$("br-copy").onclick = function () { if (!cur) return; copy("BMR " + BR.group(cur.bmr) + " kcal/day, maintenance (TDEE) " + BR.group(cur.tdee) + " kcal/day (" + BR.activity(st.act).name + ", " + BR.FORMULAS[cur.id].name + "). " + shareUrl(), "Summary copied"); };
 	$("br-print").onclick = function () { window.print(); };
 
+	/* ---------- ask in words: "30 year old man, 5'10, 180 lbs, moderately active" (main_js/mes-ask.js, loaded on demand; not in the app) ---------- */
+	if (!window.Capacitor) (function () {
+		function go() {
+			if (!window.MESAsk || !MESAsk.body || !MESAsk.box) return;
+			MESAsk.box({
+				before: $("br-setup"), id: "br-ask", label: "Ask in words", attrs: { "data-dash": "top" },
+				placeholder: "e.g. 30 year old man, 5'10, 180 lbs, moderately active",
+				examples: ["30 year old man, 5'10, 180 lbs, moderately active", "45 year old woman, 165 cm, 68 kg, desk job", "I'm a 25 year old guy, 6 foot, 200 pounds, I lift 5 days a week"],
+				hint: "Say your age, sex, height, weight and how active you are.",
+				parse: MESAsk.body,
+				preview: function (r) { return r.said; },
+				fill: function (r) {
+					if (r.kg != null) st.kg = String(r.kg); if (r.cm != null) st.cm = String(r.cm); if (r.age != null) st.age = String(r.age); if (r.sex) st.sex = r.sex; if (r.act) st.act = r.act;
+					syncAll(); save(); update();
+					var miss = []; if (!st.sex) miss.push("male or female"); if (!st.age) miss.push("your age"); if (!st.kg) miss.push("your weight"); if (!st.cm) miss.push("your height");
+					var v = (function () { var h = $("br-hero").querySelectorAll(".tu-stat"); return [].slice.call(h, 0, 2).map(function (x) { return esc(x.querySelector(".tu-stat__label").textContent) + ": <b>" + esc(x.querySelector(".tu-stat__value").textContent) + "</b>"; }).join(" &middot; "); })();
+					return (miss.length ? "Filled in. Still to fill in: " + miss.join(", ") + "." : "&#10003; " + v);
+				}
+			});
+		}
+		if (window.MESAsk && MESAsk.body) go(); else { var sc = document.createElement("script"); sc.src = "/main_js/mes-ask.js?v=4"; sc.onload = go; document.head.appendChild(sc); }
+	})();
 	load(); var fromLink = fromUrl(); if (fromLink) { save(); try { history.replaceState(null, "", location.pathname); } catch (e) {} }
 	syncAll(); update();
 })();

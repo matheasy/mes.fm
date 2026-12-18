@@ -654,44 +654,50 @@
 	var q = new URLSearchParams(location.search), m = location.pathname.match(/^\/gpacalculator\/s\/([A-Za-z0-9]+)\/?$/);
 	if (q.get("s")) { var d = GP.decode(q.get("s")); if (d) { normalise(d); notice(T("Opened a shared GPA sheet. It is saved in this browser now.")); } else notice(T("That link could not be read.")); history.replaceState(null, "", location.pathname); }
 	renderAll();
-	/* ---------- ask in words (English page only; main_js/mes-ask.js is loaded here, so the language pages never download it) ---------- */
-	if (!L && !window.Capacitor) (function () {
+	/* ---------- ask in words (every language page; main_js/mes-ask.js is loaded here, so the app never downloads it) ---------- */
+	if (!window.Capacitor) (function () {
+		var lang = L && L.code || "en";
 		function go() {
-			if (!window.MESAsk || !MESAsk.gpa || !MESAsk.box) return;
+			if (!window.MESAsk || !MESAsk.gpa || !MESAsk.box || !MESAsk.text) return;
+			var X = MESAsk.text("gpa", lang);
 			MESAsk.box({
-				before: $("gp-opts"), id: "gp-ask", label: "Ask in words", attrs: { "data-dash": "top" },
-				placeholder: "e.g. A in calculus 4 credits, B+ in history 3 credits",
-				examples: ["A in calculus 4 credits, B+ in history 3 credits, 87% in chem 3 credits", "My GPA is 3.2 with 60 credits. What do I need next semester with 15 credits to get a 3.3?", "What is 87% as a GPA?"],
-				hint: "List your courses with a grade and credits, ask what you need next term, or ask what a grade is in GPA points.",
-				parse: MESAsk.gpa,
-				preview: function (r) { return r.said; },
+				before: $("gp-opts"), id: "gp-ask", lang: lang, label: X.label, attrs: { "data-dash": "top" },
+				placeholder: X.ph, examples: X.ex, hint: X.hint,
+				parse: function (t) { return MESAsk.gpa(t, lang); },
+				preview: function (r) {   // the page's own (translated) field names, no new words
+					if (r.conv) return "<b>" + esc(r.conv) + "</b> &rarr; GPA";
+					var b = [];
+					if (r.courses.length) b.push(r.courses.slice(0, 4).map(function (c) { return (c.n ? esc(c.n) + " " : "") + "<b>" + esc(c.g) + (/^\d/.test(c.g) ? "%" : "") + "</b>" + (c.c ? " (" + esc(c.c) + ")" : ""); }).join(", ") + (r.courses.length > 4 ? ", &hellip;" : ""));
+					[[r.prior.gpa, "Current cumulative GPA"], [r.prior.credits, "Credits earned so far"], [r.plan.target, "Cumulative GPA I want"], [r.plan.credits, "Credits I will take next"]].forEach(function (x) { if (x[0] != null) b.push(esc(T(x[1])) + ": <b>" + fc(x[0]) + "</b>"); });
+					return b.join(" &middot; ");
+				},
 				fill: function (r) {
 					if (r.conv) {
 						var cv = $("gp-conv"); cv.value = r.conv; cv.dispatchEvent(new Event("input", { bubbles: true }));
 						var g = GP.parseGrade(r.conv, ws.scale);
-						return g ? "&#10003; <b>" + esc(r.conv) + "</b> = <b>" + esc(g.label) + "</b> = <b>" + f2(g.pts) + "</b> points on the " + esc(sname(ws.scale)) + " scale. See the converter below." : "That is not a grade on the " + esc(sname(ws.scale)) + " scale.";
+						return g ? "&#10003; <b>" + esc(r.conv) + "</b> = <b>" + esc(g.label) + "</b> = <b>" + f2(g.pts) + "</b> (" + esc(sname(ws.scale)) + ")" : esc(T("Not a grade on this scale."));
 					}
 					var msg = [];
 					if (r.courses.length) {
 						var t = term(), kept = t.courses.filter(function (c) { return (c.g || "").trim() || (c.n || "").trim(); });
 						t.courses = kept.concat(r.courses.map(function (c) { return { n: c.n, g: c.g, c: c.c, l: "r" }; }));
 						var tg = GP.term(t.courses, ws.scale, ws.weighted);
-						msg.push("&#10003; Added " + r.courses.length + (r.courses.length === 1 ? " course" : " courses") + (kept.length ? " to " + esc(t.name) : "") + (tg.gpa != null ? ": term GPA <b>" + f2(tg.gpa) + "</b>." : "."));
+						msg.push("&#10003; " + X.added.replace("{n}", r.courses.length).replace("{g}", tg.gpa != null ? f2(tg.gpa) : "&ndash;"));
 					}
 					if (r.prior.gpa != null) ws.prior.gpa = String(r.prior.gpa); if (r.prior.credits != null) ws.prior.credits = String(r.prior.credits);
 					if (r.plan.target != null) ws.plan.target = String(r.plan.target); if (r.plan.credits != null) ws.plan.credits = String(r.plan.credits);
 					save(); renderAll();
 					if (r.prior.gpa != null || r.plan.target != null || r.plan.credits != null) {
 						var po = ($("gp-plan-out").textContent || "").trim();
-						msg.push(po ? "&#10003; " + esc(po) : "Filled in the planner below.");
-						var miss = []; if (!ws.prior.gpa) miss.push("your GPA so far"); if (!ws.prior.credits) miss.push("credits so far"); if (!ws.plan.target) miss.push("the GPA you want"); if (!ws.plan.credits) miss.push("credits next term");
-						if (miss.length) msg.push("Still to fill in: " + miss.join(", ") + ".");
+						if (po) msg.push("&#10003; " + esc(po));
+						var miss = []; if (!ws.prior.gpa) miss.push(T("Current cumulative GPA")); if (!ws.prior.credits) miss.push(T("Credits earned so far")); if (!ws.plan.target) miss.push(T("Cumulative GPA I want")); if (!ws.plan.credits) miss.push(T("Credits I will take next"));
+						if (miss.length) msg.push(X.still + " " + esc(miss.join(", ")) + ".");
 					}
 					return msg.join(" ");
 				}
 			});
 		}
-		if (window.MESAsk && MESAsk.gpa) go(); else { var sc = document.createElement("script"); sc.src = "/main_js/mes-ask.js?v=3"; sc.onload = go; document.head.appendChild(sc); }
+		if (window.MESAsk && MESAsk.text) go(); else { var sc = document.createElement("script"); sc.src = "/main_js/mes-ask.js?v=4"; sc.onload = go; document.head.appendChild(sc); }
 	})();
 	if (m && !q.get("s")) loadOld(m[1]);
 	window.addEventListener("storage", function (e) { if (e.key !== KEY || (document.activeElement && root.contains(document.activeElement) && /INPUT|SELECT/.test(document.activeElement.tagName))) return; try { var s = JSON.parse(e.newValue); if (s && Array.isArray(s.terms)) { normalise(s); renderAll(); } } catch (x) {} });
