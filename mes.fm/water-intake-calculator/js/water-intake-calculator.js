@@ -135,6 +135,24 @@
 	}
 	$("wi-link").onclick = function () { if (cur) copy(location.origin + "/water-intake-calculator?sex=" + st.sex + "&kg=" + WI.trim(WI.num(st.kg), 2) + "&ex=" + st.ex + "&cl=" + st.cl + (st.sex === "f" && st.stt !== "none" ? "&stt=" + st.stt : ""), "Link copied"); };
 	$("wi-print").onclick = function () { window.print(); };
+	/* ---------- ask in words (main_js/mes-ask.js, loaded on demand; not in the app) ---------- */
+	if (!window.Capacitor) (function () {
+		function go() {
+			if (!window.MESAsk || !MESAsk.water || !MESAsk.box) return;
+			MESAsk.box({
+				before: $("wi-setup"), id: "wi-ask", label: "Ask in words", attrs: { "data-dash": "top" },
+				placeholder: "e.g. woman, 140 lbs, exercise 45 minutes a day, hot weather", examples: ["30 year old woman, 140 lbs, I exercise 45 minutes a day in hot weather", "80 kg man, work out for an hour", "Pregnant, 65 kg, mild weather"], hint: "Say your weight, how long you exercise and the weather.",
+				parse: MESAsk.water,
+				preview: function (r) { return r.said; },
+				fill: function (r) {
+					if (r.sex) st.sex = r.sex; if (r.kg != null) st.kg = String(r.kg); if (r.ex != null) st.ex = r.ex; if (r.cl) st.cl = r.cl; if (r.st) st.stt = r.st;
+					syncAll(); save(); update();
+					return st.kg ? "&#10003; " + (function () { var h = $("wi-hero"); if (!h) return ""; return [].slice.call(h.querySelectorAll(".tu-stat"), 0, 2).map(function (x) { var l = x.querySelector(".tu-stat__label"), v = x.querySelector(".tu-stat__value"); return l && v ? esc(l.textContent) + ": <b>" + esc(v.textContent) + "</b>" : ""; }).filter(Boolean).join(" &middot; "); })() : "Now add your weight.";
+				}
+			});
+		}
+		if (window.MESAsk && MESAsk.water) go(); else { var sc = document.createElement("script"); sc.src = "/main_js/mes-ask.js?v=5"; sc.onload = go; document.head.appendChild(sc); }
+	})();
 	load(); if (fromUrl()) { save(); try { history.replaceState(null, "", location.pathname); } catch (e) {} }
 	syncAll(); update();
 })();

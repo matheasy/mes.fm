@@ -232,4 +232,36 @@ bd("30 yo male 5'10 180 lbs moderately active, want to lose weight", { goal: -0.
 bd('I am 52, female, 5 ft 4, 150 lb, sedentary, maintain', { age: 52, sex: 'f', act: 'sed', goal: 0, kg: 68.04 });
 bd('28-year-old woman 170cm 60kg very active want to build muscle', { age: 28, act: 'very', goal: 0.5, cm: 170 });
 eq('body nothing', A.body('hello'), null);
+// fitness readers (every example chip on those pages is here)
+function fx(name, r, want) { if (!r) { fail++; console.log('FAIL (null)', name); return; } eq(name, pick(r, Object.keys(want)), want); }
+fx('lift 1', A.lift('I benched 225 for 5 reps'), { w: 225, r: 5, lift: 'bench' });
+fx('lift chip', A.lift('I benched 225 lbs for 5 reps'), { w: 225, u: 'lb', r: 5 });
+fx('lift 2', A.lift('Squat 100 kg x 8, I weigh 80 kg'), { w: 100, u: 'kg', r: 8, lift: 'squat', bw: 80 });
+fx('lift 3', A.lift('Deadlift 315 lbs for 3 reps, male, I weigh 180 lbs'), { w: 315, u: 'lb', r: 3, lift: 'deadlift', bw: 180, sex: 'm' });
+fx('lift 4', A.lift('5x135 overhead press'), { w: 135, r: 5, lift: 'ohp' });
+fx('pace 1', A.pace('I ran a 5k in 25 minutes'), { d: 5, du: 'km', t: '25:00', p: null });
+fx('pace 2', A.pace('What pace for a sub 2 hour half marathon?'), { d: 21.0975, t: '2:00:00' });
+fx('pace 3', A.pace('10 miles at 8 minute pace'), { d: 10, du: 'mi', p: '8:00', pu: 'mi', t: null });
+fx('pace 4', A.pace('How long to run 10 km at 5:30 per km?'), { d: 10, p: '5:30', pu: 'km' });
+fx('pace 5', A.pace('I ran 6.2 miles in 52 minutes 30 seconds'), { d: 6.2, du: 'mi', t: '52:30' });
+fx('burn 1', A.burn('I ran 30 minutes at 6 mph and lifted weights for 45 minutes, I weigh 180 lbs'), { kg: 81.65, items: [{ id: 'run-6', min: 30, days: 1 }, { id: 'weights-v', min: 45, days: 1 }] });
+fx('burn 2', A.burn('Swimming for an hour 3 times a week, 70 kg'), { kg: 70, items: [{ id: 'swim-l', min: 60, days: 3 }] });
+fx('burn 3', A.burn('Walked the dog 40 minutes every day and did yoga for 1 hour'), { items: [{ id: 'dog', min: 40, days: 7 }, { id: 'yoga', min: 60, days: 1 }] });
+fx('burn pace', A.burn('ran 45 minutes at 8 minute miles, 75 kg'), { items: [{ id: 'run-8', min: 45, days: 1 }] });
+fx('sleep 1', A.sleep('I need to wake up at 6:30'), { mode: 'wake', time: '06:30' });
+fx('sleep 2', A.sleep('What time should I go to bed if I wake up at 7am?'), { mode: 'wake', time: '07:00' });
+fx('sleep 3', A.sleep('I want to go to bed at 11pm'), { mode: 'bed', time: '23:00' });
+fx('sleep 4', A.sleep('Going to sleep now'), { mode: 'now' });
+fx('sleep 5', A.sleep('alarm for 5:45'), { mode: 'wake', time: '05:45' });
+fx('heart 1', A.heart('I am 40 and my resting heart rate is 60'), { age: 40, rest: 60, max: null });
+fx('heart 2', A.heart('35 years old, resting hr 52, max heart rate 188'), { age: 35, rest: 52, max: 188 });
+fx('heart 3', A.heart('55 year old, resting pulse 70'), { age: 55, rest: 70 });
+fx('protein 1', A.protein('I weigh 180 lbs and want to build muscle'), { kg: 81.65, goal: 'muscle' });
+fx('protein 2', A.protein('70 kg vegan runner'), { kg: 70, goal: 'endurance', diet: 'vegan' });
+fx('protein 3', A.protein('68 year old woman, 150 pounds'), { goal: 'older', kg: 68.04 });
+fx('water 1', A.water('30 year old woman, 140 lbs, I exercise 45 minutes a day in hot weather'), { sex: 'f', kg: 63.5, ex: 45, cl: 'hot' });
+fx('water 2', A.water('80 kg man, work out for an hour'), { sex: 'm', kg: 80, ex: 60 });
+fx('water 3', A.water('Pregnant, 65 kg, mild weather'), { sex: 'f', kg: 65, st: 'preg', cl: 'temp' });
+fx('ideal 1', A.body("Woman, 5'6"), { sex: 'f', cm: 167.6 });
+fx('ideal 2', A.body('man 180 cm'), { sex: 'm', cm: 180 });
 console.log(pass + ' passed, ' + fail + ' failed'); if (fail) process.exit(1);

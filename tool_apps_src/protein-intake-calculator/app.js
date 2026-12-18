@@ -68,6 +68,24 @@
 	}
 	$("pi-link").onclick = function () { if (cur) copy(location.origin + "/protein-intake-calculator?kg=" + PI.trim(cur.kg, 2) + "&goal=" + st.goal + (+st.meals ? "&meals=" + st.meals : "") + (st.kcal ? "&kcal=" + st.kcal : "") + (st.diet !== "all" ? "&diet=" + st.diet : ""), "Link copied"); };
 	$("pi-print").onclick = function () { window.print(); };
+	/* ---------- ask in words (main_js/mes-ask.js, loaded on demand; not in the app) ---------- */
+	if (!window.Capacitor) (function () {
+		function go() {
+			if (!window.MESAsk || !MESAsk.protein || !MESAsk.box) return;
+			MESAsk.box({
+				before: $("pi-setup"), id: "pi-ask", label: "Ask in words", attrs: { "data-dash": "top" },
+				placeholder: "e.g. I weigh 180 lbs and want to build muscle", examples: ["I weigh 180 lbs and want to build muscle", "70 kg vegan runner", "68 year old woman, 150 pounds"], hint: "Say your weight and your goal, e.g. &ldquo;80 kg, lose fat&rdquo;.",
+				parse: MESAsk.protein,
+				preview: function (r) { return r.said; },
+				fill: function (r) {
+					if (r.kg != null) st.kg = String(r.kg); if (r.goal) st.goal = r.goal; if (r.diet) st.diet = r.diet;
+					syncAll(); save(); update();
+					return st.kg ? "&#10003; " + (function () { var h = $("pi-hero"); if (!h) return ""; return [].slice.call(h.querySelectorAll(".tu-stat"), 0, 2).map(function (x) { var l = x.querySelector(".tu-stat__label"), v = x.querySelector(".tu-stat__value"); return l && v ? esc(l.textContent) + ": <b>" + esc(v.textContent) + "</b>" : ""; }).filter(Boolean).join(" &middot; "); })() : "Now add your weight.";
+				}
+			});
+		}
+		if (window.MESAsk && MESAsk.protein) go(); else { var sc = document.createElement("script"); sc.src = "/main_js/mes-ask.js?v=5"; sc.onload = go; document.head.appendChild(sc); }
+	})();
 	load(); if (fromUrl()) { save(); try { history.replaceState(null, "", location.pathname); } catch (e) {} }
 	syncAll(); update();
 })();

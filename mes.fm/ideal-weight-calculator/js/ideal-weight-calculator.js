@@ -115,6 +115,25 @@
 	$("iw-height").addEventListener("mousemove", hover); $("iw-height").addEventListener("touchmove", function (e) { if (e.touches[0]) hover(e.touches[0]); }, { passive: true });
 	$("iw-link").onclick = function () { if (cur) copy(location.origin + "/ideal-weight-calculator?sex=" + st.sex + "&cm=" + IW.trim(cur.cm, 1) + (cur.kg ? "&kg=" + IW.trim(cur.kg, 2) : ""), "Link copied"); };
 	$("iw-print").onclick = function () { window.print(); };
+	/* ---------- ask in words (main_js/mes-ask.js, loaded on demand; not in the app) ---------- */
+	if (!window.Capacitor) (function () {
+		function go() {
+			if (!window.MESAsk || !MESAsk.body || !MESAsk.box) return;
+			MESAsk.box({
+				before: $("iw-setup"), id: "iw-ask", label: "Ask in words", attrs: { "data-dash": "top" },
+				placeholder: "e.g. woman, 5'6, 150 lbs", examples: ["Woman, 5'6, 150 lbs", "Man, 180 cm", "I am a man, 6 foot 1"], hint: "Say male or female and your height (and your weight to compare).",
+				parse: MESAsk.body,
+				preview: function (r) { return r.said; },
+				fill: function (r) {
+					if (r.sex) st.sex = r.sex; if (r.cm != null) st.cm = String(r.cm); if (r.kg != null) st.kg = String(r.kg);
+					syncAll(); save(); update();
+					var miss = []; if (!st.sex) miss.push("male or female"); if (!st.cm) miss.push("your height");
+					return miss.length ? "Still to fill in: " + miss.join(", ") + "." : "&#10003; " + (function () { var h = $("iw-hero"); if (!h) return ""; return [].slice.call(h.querySelectorAll(".tu-stat"), 0, 2).map(function (x) { var l = x.querySelector(".tu-stat__label"), v = x.querySelector(".tu-stat__value"); return l && v ? esc(l.textContent) + ": <b>" + esc(v.textContent) + "</b>" : ""; }).filter(Boolean).join(" &middot; "); })();
+				}
+			});
+		}
+		if (window.MESAsk && MESAsk.body) go(); else { var sc = document.createElement("script"); sc.src = "/main_js/mes-ask.js?v=5"; sc.onload = go; document.head.appendChild(sc); }
+	})();
 	load(); if (fromUrl()) { save(); try { history.replaceState(null, "", location.pathname); } catch (e) {} }
 	syncAll(); update();
 })();

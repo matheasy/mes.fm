@@ -73,6 +73,25 @@
 	$("pc-copysplits").onclick = function () { if (!cur || !cur.S) return; copy(["Split\tTime\tPace\tTotal"].concat(cur.S.map(function (x) { return [x.n, PC.fmt(x.time, true), PC.fmt(x.pace), PC.fmt(x.cum)].join("\t"); })).join("\n"), "Copied: paste it into a spreadsheet"); };
 	$("pc-link").onclick = function () { if (!cur) return; copy(location.origin + "/pace-calculator?d=" + encodeURIComponent(st.d) + "&du=" + st.du + "&t=" + encodeURIComponent(PC.fmt(cur.t)), "Link copied"); };
 	$("pc-print").onclick = function () { window.print(); };
+	/* ---------- ask in words (main_js/mes-ask.js, loaded on demand; not in the app) ---------- */
+	if (!window.Capacitor) (function () {
+		function go() {
+			if (!window.MESAsk || !MESAsk.pace || !MESAsk.box) return;
+			MESAsk.box({
+				before: $("pc-setup"), id: "pc-ask", label: "Ask in words", attrs: { "data-dash": "top" },
+				placeholder: "e.g. I ran a 5k in 25 minutes", examples: ["I ran a 5k in 25 minutes", "What pace for a sub 2 hour half marathon?", "10 miles at 8 minute pace"], hint: "Give two of: the distance, the time and the pace, e.g. &ldquo;5k in 25 minutes&rdquo;.",
+				parse: MESAsk.pace,
+				preview: function (r) { return r.said; },
+				fill: function (r) {
+					var got = []; if (r.d != null) { st.du = r.du; st.d = String(Math.round(r.d * 1000) / 1000); got.push("d"); } if (r.t) { st.t = r.t; got.push("t"); } if (r.p) { st.pu = r.pu; st.p = r.p; got.push("p"); }
+					if (got.length < 2) { st.edits = got.slice(); save(); render(); return "Now add " + (got[0] === "d" ? "a time or a pace" : got[0] === "t" ? "the distance" : "the distance or the time") + "."; }
+					st.edits = got.slice(0, 2); recompute();
+					return "&#10003; " + (function () { var h = $("pc-hero"); if (!h) return ""; return [].slice.call(h.querySelectorAll(".tu-stat"), 0, 2).map(function (x) { var l = x.querySelector(".tu-stat__label"), v = x.querySelector(".tu-stat__value"); return l && v ? esc(l.textContent) + ": <b>" + esc(v.textContent) + "</b>" : ""; }).filter(Boolean).join(" &middot; "); })();
+				}
+			});
+		}
+		if (window.MESAsk && MESAsk.pace) go(); else { var sc = document.createElement("script"); sc.src = "/main_js/mes-ask.js?v=5"; sc.onload = go; document.head.appendChild(sc); }
+	})();
 	load(); if (fromUrl()) { save(); try { history.replaceState(null, "", location.pathname); } catch (e) {} }
 	recompute();
 })();

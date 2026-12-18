@@ -825,6 +825,162 @@
 		return r;
 	}
 
+	/* ---------- fitness readers (English): one-rep max, pace, calories burned, sleep, heart rate, protein, water ---------- */
+	function prepFit(text) { return clean(text).replace(/[’′]/g, "'").replace(/\bi'?m\b/gi, 'i am').replace(/\bit'?s\b/gi, 'it is').replace(/\bmins?\b/gi, 'minutes').replace(/\bhrs?\b/gi, 'hours'); }
+	function weightIn(s) {   // "180 lbs" / "80 kg" / "weigh 180 pounds" -> {kg, lb: true|false, at, len} (a unit is needed)
+		var m = /(\d{2,3}(?:\.\d+)?)\s?(lbs?|pounds?|kgs?|kilos?|kilograms?)\b/i.exec(s); if (!m) return null;
+		var lb = /^l|^p/i.test(m[2]), v = n(m[1]);
+		return { kg: Math.round((lb ? v * 0.45359237 : v) * 100) / 100, v: v, lb: lb, at: m.index, len: m[0].length };
+	}
+	function hhmm(h, mi) { return (h < 10 ? '0' : '') + h + ':' + (mi < 10 ? '0' : '') + mi; }
+	function clock(x) {      // "7", "7am", "6:30", "11 pm", "23:00", "noon", "midnight" -> "HH:MM"
+		if (/^noon$/i.test(x)) return '12:00'; if (/^midnight$/i.test(x)) return '00:00';
+		var m = /^(\d{1,2})(?:[:.](\d{2}))?\s?(a\.?m\.?|p\.?m\.?)?$/i.exec(x.trim()); if (!m) return null;
+		var h = +m[1], mi = +(m[2] || 0); if (h > 23 || mi > 59) return null;
+		if (m[3]) { var pm = /^p/i.test(m[3]); if (h === 12) h = pm ? 12 : 0; else if (pm) h += 12; }
+		return hhmm(h, mi);
+	}
+	var TIME_RE = '(\\d{1,2}(?:[:.]\\d{2})?\\s?(?:a\\.?m\\.?|p\\.?m\\.?)?|noon|midnight)';
+
+	/* MESAsk.lift("I benched 225 for 5 reps, I weigh 180 lbs") -> {w, u: 'kg'|'lb'|null, r, lift: bench|squat|deadlift|ohp|null, bw (in u), sex} */
+	function lift(text) {
+		var s = prepFit(text), low = s.toLowerCase(), m, r = { w: null, u: null, r: null, lift: null, bw: null, sex: null, said: '' };
+		if ((m = /\b(?:i\s)?(?:weigh|bodyweight|body weight|bw)\s(?:is\s)?(?:about\s)?(\d{2,3}(?:\.\d+)?)\s?(lbs?|pounds?|kgs?|kilos?)?/i.exec(s))) { r.bw = n(m[1]); if (m[2]) r.u = /^l|^p/i.test(m[2]) ? 'lb' : 'kg'; s = s.replace(m[0], ' '); }
+		r.lift = /\bbench(?:ed|ing)?\b/i.test(low) ? 'bench' : /\bsquat/i.test(low) ? 'squat' : /\bdead ?lift/i.test(low) ? 'deadlift' : /\b(?:overhead|military|shoulder) press|\bohp\b/i.test(low) ? 'ohp' : null;
+		if ((m = /(\d{1,3}(?:\.\d+)?)\s?(lbs?|pounds?|kgs?|kilos?)?\s?(?:x|×|for|times)\s?(\d{1,2})\b(?:\s?reps?)?/i.exec(s))) { r.w = n(m[1]); r.r = n(m[3]); if (m[2]) r.u = /^l|^p/i.test(m[2]) ? 'lb' : 'kg'; }
+		else if ((m = /\b(\d{1,2})\s?(?:x|×)\s?(\d{2,3}(?:\.\d+)?)\s?(lbs?|pounds?|kgs?|kilos?)?/i.exec(s))) { r.r = n(m[1]); r.w = n(m[2]); if (m[3]) r.u = /^l|^p/i.test(m[3]) ? 'lb' : 'kg'; }
+		else {
+			if ((m = /(\d{2,3}(?:\.\d+)?)\s?(lbs?|pounds?|kgs?|kilos?)\b/i.exec(s))) { r.w = n(m[1]); r.u = /^l|^p/i.test(m[2]) ? 'lb' : 'kg'; }
+			if ((m = /\b(\d{1,2})\s?(?:reps?|repetitions|times)\b/i.exec(s))) r.r = n(m[1]);
+		}
+		if (/\b(?:man|male|guy)\b/i.test(low)) r.sex = 'm'; else if (/\b(?:woman|female|girl|lady)\b/i.test(low)) r.sex = 'f';
+		if (r.w == null && r.r == null) return null;
+		var u = r.u || '';
+		r.said = [r.lift ? { bench: 'bench press', squat: 'squat', deadlift: 'deadlift', ohp: 'overhead press' }[r.lift] : '', r.w != null ? '<b>' + fmtN(r.w) + (u ? ' ' + u : '') + '</b>' : '', r.r != null ? '&times; <b>' + r.r + '</b> reps' : '', r.bw != null ? 'body weight ' + fmtN(r.bw) + (u ? ' ' + u : '') : ''].filter(Boolean).join(' &middot; ');
+		return r;
+	}
+
+	/* MESAsk.pace("I ran a 5k in 25 minutes") -> {d, du: km|mi, t: "h:mm:ss" | null, p: "m:ss" | null, pu: km|mi} (two of d / t / p) */
+	var RACE_M = [[/\bhalf[\s-]?marathon\b/i, 21.0975, 'km'], [/\bmarathon\b/i, 42.195, 'km'], [/\b(\d{1,3})\s?k\b/i, null, 'km'], [/\b(?:a|one)\s?mile\b/i, 1, 'mi']];
+	function dur(x) {   // "25 minutes", "1 hour 45 minutes", "1:45:30", "2 hours", "1h45", "25:30" -> seconds
+		var m;
+		if ((m = /^(\d{1,2}):(\d{2}):(\d{2})$/.exec(x))) return +m[1] * 3600 + +m[2] * 60 + +m[3];
+		if ((m = /^(\d{1,3}):(\d{2})$/.exec(x))) return +m[1] * 60 + +m[2];
+		var t = 0, any = false;
+		x.replace(/(\d+(?:\.\d+)?)\s?(hours?|h|minutes?|m|seconds?|secs?|s)\b/gi, function (_, v, u) { any = true; t += n(v) * (/^h/i.test(u) ? 3600 : /^m/i.test(u) ? 60 : 1); });
+		if ((m = /\b(\d+)\s?h\s?(\d{1,2})\b(?!\s?(?:m|s))/i.exec(x))) { any = true; t = +m[1] * 3600 + +m[2] * 60; }
+		return any ? Math.round(t) : null;
+	}
+	function hms(sec, short) { var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), ss = Math.round(sec % 60); return (h || !short ? h + ':' + (m < 10 ? '0' : '') : '') + m + ':' + (ss < 10 ? '0' : '') + ss; }
+	function pace(text) {
+		var s = prepFit(text).replace(/\bkilomet(?:er|re)s?\b/gi, 'km').replace(/\bmiles?\b/gi, 'mi').replace(/\bmetres?\b|\bmeters?\b/gi, 'm'), m, r = { d: null, du: 'km', t: null, p: null, pu: 'km', said: '' };
+		// pace first: "8 minute miles", "8:00 per mile", "5:30/km", "at 8 minute pace", "pace of 9:30"
+		if ((m = /(\d{1,2}(?::\d{2})?)\s?(?:minutes?\s)?(?:per|\/|a)\s?(km|mi)\b/i.exec(s)) || (m = /\b(\d{1,2}(?::\d{2})?)[\s-]?minutes?[\s-](km|mi)\b/i.exec(s))) {
+			r.p = /:/.test(m[1]) ? m[1] : m[1] + ':00'; r.pu = m[2].toLowerCase(); s = s.replace(m[0], ' ');
+		} else if ((m = /\b(?:at\s(?:an?\s)?|pace\s(?:of\s)?)(\d{1,2}(?::\d{2})?)\s?(?:minutes?\s)?pace\b|\bpace\s(?:of\s|is\s)?(\d{1,2}:\d{2})\b/i.exec(s))) { r.p = m[1] || m[2]; if (!/:/.test(r.p)) r.p += ':00'; r.pfree = true; s = s.replace(m[0], ' '); }
+		// distance
+		for (var i = 0; i < RACE_M.length && r.d == null; i++) if ((m = RACE_M[i][0].exec(s))) { r.d = RACE_M[i][1] != null ? RACE_M[i][1] : n(m[1]); r.du = RACE_M[i][2]; s = s.replace(m[0], ' '); }
+		if (r.d == null && (m = /(\d+(?:\.\d+)?)\s?(km|mi|m)\b(?!\s?(?:\/|per))/i.exec(s))) { var u = m[2].toLowerCase(); r.d = u === 'm' ? n(m[1]) / 1000 : n(m[1]); r.du = u === 'mi' ? 'mi' : 'km'; s = s.replace(m[0], ' '); }
+		if (r.pfree) r.pu = r.du;   // "10 miles at 8 minute pace" = 8 minutes a mile
+		delete r.pfree;
+		// time: "in 25 minutes", "in 1:45:30", "sub 2 hours", "under 4 hours", "finish in 3:30"
+		if ((m = /\b(?:in|under|sub|below|within|finish(?:ed)? in|time of|took)\s(?:about\s|a\s)?((?:\d+(?:\.\d+)?\s?(?:hours?|h|minutes?|m|seconds?|secs?|s)\b\s?(?:and\s)?)+|\d{1,2}:\d{2}(?::\d{2})?|\d+\s?h\s?\d{1,2})/i.exec(s))) { var sec = dur(m[1].replace(/\band\b/gi, ' ').trim()); if (sec) r.t = hms(sec, true); }
+		else if ((m = /\b(\d{1,2}:\d{2}:\d{2})\b/.exec(s))) r.t = m[1];
+		var have = (r.d != null) + (r.t != null) + (r.p != null);
+		if (!have) return null;
+		var dd = r.d != null ? fmtN(Math.round(r.d * 1000) / 1000) + ' ' + r.du : '';
+		r.said = [dd ? 'distance <b>' + dd + '</b>' : '', r.t ? 'time <b>' + r.t + '</b>' : '', r.p ? 'pace <b>' + r.p + ' / ' + r.pu + '</b>' : ''].filter(Boolean).join(' &middot; ');
+		return r;
+	}
+
+	/* MESAsk.burn("I ran 30 minutes at 6 mph and lifted weights for 45 minutes, I weigh 180 lbs") -> {kg, items: [{id, min, days}]} (ids of mes.fm/calories-burned-calculator) */
+	var BURN = [
+		[/\btrail run/, 'trail'], [/\bjog/, 'jog'], [/\b(?:ran|run|runs|running)\b/, 'run'], [/\bwalk(?:ed|ing)?\s(?:the\s|my\s)?dog/, 'dog'], [/\b(?:brisk(?:ly)?|power)\s?walk/, 'walk-4'], [/\bwalk/, 'walk'],
+		[/\bhik/, 'hike'], [/\bstair ?master|stair[\s-]climber/, 'stairm'], [/\b(?:climbed|climbing) stairs|\bstairs\b/, 'stairs'], [/\bspin(?:ning)?\b/, 'spin'], [/\b(?:stationary|exercise) bike|\bpeloton/, 'bike-stat'], [/\bmountain bik/, 'mtb'],
+		[/\b(?:bik|cycl|rode)/, 'bike-mod'], [/\bcrossfit/, 'crossfit'], [/\bhiit\b|\bbootcamp/, 'hiit'], [/\bcircuit/, 'circuit'], [/\bpush-?ups|\bsit-?ups|\bcalisthenics/, 'calis'],
+		[/\b(?:lift(?:ed|ing)?|weights?|weight training|strength training|gym)\b/, 'weights-v'], [/\belliptical/, 'elliptical'], [/\brow(?:ed|ing|er)\b/, 'row-mod'], [/\bzumba/, 'zumba'], [/\bdanc/, 'dance'],
+		[/\baerobics/, 'aerobics'], [/\bjump(?:ing|ed)? rope|\bskipping/, 'jump'], [/\bswim/, 'swim-l'], [/\bkayak/, 'kayak'], [/\bpaddle ?board/, 'sup'], [/\bski(?:ing|ed)?\b/, 'ski-dh'], [/\bsnowboard/, 'snow'],
+		[/\bskat/, 'skate-ice'], [/\bbasketball/, 'basket'], [/\b(?:soccer|football)/, 'soccer'], [/\b(?:table tennis|ping pong)/, 'tt'], [/\btennis/, 'tennis-s'], [/\bbadminton/, 'bad'], [/\bvolleyball/, 'vball'],
+		[/\bgolf/, 'golf-w'], [/\bbox(?:ing|ed)\b/, 'box'], [/\b(?:karate|judo|taekwondo|martial arts)/, 'martial'], [/\bclimb/, 'climb'], [/\bpickleball/, 'pickle'], [/\b(?:baseball|softball)/, 'baseball'],
+		[/\brugby/, 'rugby'], [/\bhockey/, 'hockey'], [/\b(?:squash|racquetball)/, 'squash'], [/\bvacuum/, 'vac'], [/\b(?:clean|housework)/, 'clean'], [/\bgarden/, 'garden'], [/\bmow/, 'mow'], [/\bshovel/, 'shovel'],
+		[/\bcook/, 'cook'], [/\b(?:power|vinyasa) yoga|\byoga (?:power|vinyasa)/, 'yoga-p'], [/\byoga/, 'yoga'], [/\bpilates/, 'pilates'], [/\bstretch/, 'stretch'], [/\btai chi/, 'taichi'], [/\bmeditat/, 'med']
+	];
+	function burn(text) {
+		var s = prepFit(text), w = weightIn(s), items = [];
+		if (w) s = s.slice(0, w.at) + ' , ' + s.slice(w.at + w.len);
+		s.split(/\s*(?:,|;|\band then\b|\bthen\b|\band\b|\bplus\b)\s*/i).forEach(function (part) {
+			var low = part.toLowerCase(), id = null, m, k;
+			for (k = 0; k < BURN.length; k++) if (BURN[k][0].test(low)) { id = BURN[k][1]; break; }
+			var mn = null;
+			if ((m = /(\d+(?:\.\d+)?)\s?(hours?|h|minutes?)\b/.exec(low))) mn = n(m[1]) * (/^h/.test(m[2]) ? 60 : 1);
+			else if (/\bhalf an hour\b/.test(low)) mn = 30; else if (/\ban hour\b/.test(low)) mn = 60;
+			if ((m = /(\d+(?:\.\d+)?)\s?minutes? and (\d+)/.exec(low))) mn = mn;
+			if (!id) { if (mn != null && items.length && items[items.length - 1].min == null) items[items.length - 1].min = mn; return; }
+			if (id === 'run' || id === 'walk') {
+				var sp = null;
+				if ((m = /(\d+(?:\.\d+)?)\s?(?:mph|miles? (?:an|per) hour)/.exec(low))) sp = n(m[1]);
+				else if ((m = /(\d+(?:\.\d+)?)\s?(?:km\/h|kph|kmh|km per hour)/.exec(low))) sp = n(m[1]) / 1.609344;
+				else if ((m = /(\d{1,2})(?::(\d{2}))?[\s-]?(?:minutes?[\s-])?(?:per |\/|a )?miles?\b/.exec(low)) && id === 'run') sp = 60 / (+m[1] + (+m[2] || 0) / 60);
+				if (id === 'run') { var R = [5, 6, 7, 8, 10], best = 6; if (sp) R.forEach(function (x) { if (Math.abs(60 / x - 60 / sp) < Math.abs(60 / best - 60 / sp)) best = x; });  id = 'run-' + best; }
+				else id = sp == null ? 'walk-3' : sp < 2.5 ? 'walk-slow' : sp < 3.5 ? 'walk-3' : 'walk-4';
+			}
+			var days = /\bevery ?day\b|\bdaily\b|\b7 days\b/.test(low) ? 7 : (m = /(\d)\s?(?:times|days|x)\s?(?:a|per)\s?week/.exec(low)) ? +m[1] : /\btwice a week\b/.test(low) ? 2 : /\bonce a week\b/.test(low) ? 1 : 1;
+			items.push({ id: id, min: mn, days: days });
+		});
+		items.forEach(function (x) { if (x.min == null) x.min = 30; x.min = Math.max(1, Math.min(1440, Math.round(x.min))); });
+		if (!items.length && !w) return null;
+		return { kg: w ? w.kg : null, lb: w ? w.lb : false, items: items };
+	}
+
+	/* MESAsk.sleep("I need to wake up at 6:30") -> {mode: wake|bed|now, time: "HH:MM"} */
+	function sleep(text) {
+		var s = prepFit(text).toLowerCase(), m;
+		if (/\b(?:going to (?:bed|sleep)|go to (?:bed|sleep)|fall asleep|sleep|bed)\s(?:right\s)?now\b|\bif i (?:sleep|go to bed) now\b/.test(s)) return { mode: 'now', time: null, said: 'going to bed <b>now</b>' };
+		var bed = /\b(?:bed|bedtime|go to sleep|going to sleep|fall asleep|sleep at|asleep at|sleep by|in bed by|turn in)\b/.test(s), wake = /\b(?:wake|waking|get up|getting up|alarm|be up|up at|up by)\b/.test(s);
+		if ((m = new RegExp('\\b(?:wake(?: up)?|waking(?: up)?|get(?:ting)? up|alarm(?: is)?(?: set)?(?: for)?|be up|up)\\s(?:at|by|for)?\\s?' + TIME_RE, 'i').exec(s)) && clock(m[1])) return { mode: 'wake', time: clock(m[1]), said: 'wake up at <b>' + clock(m[1]) + '</b>' };
+		if ((m = new RegExp('\\b(?:bed|bedtime(?: is)?|sleep|asleep|turn in)\\s(?:at|by|around)?\\s?' + TIME_RE, 'i').exec(s)) && clock(m[1])) return { mode: 'bed', time: clock(m[1]), said: 'bedtime <b>' + clock(m[1]) + '</b>' };
+		if ((m = new RegExp('\\b(?:at|by)\\s' + TIME_RE, 'i').exec(s)) && clock(m[1]) && (bed || wake)) return { mode: wake && !bed ? 'wake' : 'bed', time: clock(m[1]), said: (wake && !bed ? 'wake up at <b>' : 'bedtime <b>') + clock(m[1]) + '</b>' };
+		return null;
+	}
+
+	/* MESAsk.heart("I am 40 and my resting heart rate is 60") -> {age, rest, max} */
+	function heart(text) {
+		var s = clean(text), r = { age: null, rest: null, max: null }, m;
+		if ((m = /\b(?:max(?:imum)?|peak)\s(?:heart rate|hr|pulse)?\s?(?:is|of)?\s?(\d{3})\b|\b(\d{3})\s?(?:bpm)?\s?(?:max|maximum)\b/i.exec(s))) { r.max = n(m[1] || m[2]); s = s.replace(m[0], ' '); }
+		if ((m = /\b(?:resting|rhr|rest)\s(?:heart rate|hr|pulse)?\s?(?:is|of|at)?\s?(?:about\s)?(\d{2,3})\b|\b(\d{2,3})\s?(?:bpm)?\s?(?:resting|at rest)\b/i.exec(s))) { r.rest = n(m[1] || m[2]); s = s.replace(m[0], ' '); }
+		if ((m = /\b(\d{2})[\s-]?(?:years?|yrs?)[\s-]?old\b|\b(\d{2})\s?yo\b|\b(?:age|aged|i am)\s(\d{2})\b/i.exec(s))) r.age = n(m[1] || m[2] || m[3]);
+		if (r.rest != null && !(r.rest >= 30 && r.rest <= 120)) r.rest = null;
+		if (r.max != null && !(r.max >= 120 && r.max <= 230)) r.max = null;
+		if (r.age == null && r.rest == null && r.max == null) return null;
+		r.said = [r.age != null ? 'age <b>' + r.age + '</b>' : '', r.rest != null ? 'resting <b>' + r.rest + '</b> bpm' : '', r.max != null ? 'max <b>' + r.max + '</b> bpm' : ''].filter(Boolean).join(' &middot; ');
+		return r;
+	}
+
+	/* MESAsk.protein / water = body() + their own extras */
+	function protein(text) {
+		var r = body(text), low = clean(text).toLowerCase(), g = null, d = null;
+		g = /\bbreast ?feeding|\bnursing\b/.test(low) ? 'bf' : /\bpregnan/.test(low) ? 'preg' : /\b(?:build|gain|put on) (?:some )?muscle|\bbulk|\bbodybuild/.test(low) ? 'muscle'
+			: /\b(?:lose|cut|cutting|lose fat|drop)\b/.test(low) ? 'cut' : /\b(?:runner|cyclist|marathon|triathl|endurance|swimmer)/.test(low) ? 'endurance' : r && r.age >= 65 ? 'older' : /\b(?:exercise|work out|workout|active|gym|train)/.test(low) ? 'active' : null;
+		d = /\bvegan\b/.test(low) ? 'vegan' : /\bvegetarian\b/.test(low) ? 'veg' : null;
+		if (!r && !g && !d) return null;
+		r = r || { kg: null, cm: null, said: '' }; r.goal = g; r.diet = d;
+		r.said = [r.kg != null ? '<b>' + fmtN(r.imperial ? Math.round(r.kg / 0.45359237) : r.kg) + (r.imperial ? ' lb' : ' kg') + '</b>' : '', g ? { bf: 'breastfeeding', preg: 'pregnant', muscle: 'build muscle', cut: 'lose fat', endurance: 'endurance', older: 'over 65', active: 'active' }[g] : '', d ? (d === 'veg' ? 'vegetarian' : 'vegan') : ''].filter(Boolean).join(' &middot; ');
+		return r;
+	}
+	function water(text) {
+		var r = body(text), low = prepFit(text).toLowerCase(), m, ex = null, cl = null, st = null;
+		if ((m = /\b(?:exercise|work out|workout|train|run|walk|gym|play)\w*\s(?:for\s)?(?:about\s)?(\d+(?:\.\d+)?)\s?(hours?|minutes?)/.exec(low)) || (m = /(\d+(?:\.\d+)?)\s?(hours?|minutes?)\s(?:of\s)?(?:exercise|workout|training|running|sport)/.exec(low))) ex = Math.round(n(m[1]) * (/^h/.test(m[2]) ? 60 : 1));
+		else if (/\b(?:exercise|work out)\s(?:for\s)?an hour\b|\ban hour of exercise\b/.test(low)) ex = 60;
+		else if (/\bdon'?t exercise\b|\bno exercise\b|\bsedentary\b/.test(low)) ex = 0;
+		cl = /\bvery hot|\bhumid|\bscorching|\btropical/.test(low) ? 'vhot' : /\bhot\b/.test(low) ? 'hot' : /\bwarm\b/.test(low) ? 'warm' : /\b(?:cool|cold|air[\s-]?condition)/.test(low) ? 'cool' : /\bmild\b|\btemperate\b/.test(low) ? 'temp' : null;
+		st = /\bbreast ?feeding|\bnursing\b/.test(low) ? 'bf' : /\bpregnan/.test(low) ? 'preg' : null;
+		if (st && r && !r.sex) r.sex = 'f';
+		if (!r && ex == null && !cl && !st) return null;
+		r = r || { kg: null, sex: st ? 'f' : null }; r.ex = ex; r.cl = cl; r.st = st;
+		r.said = [r.sex ? (r.sex === 'm' ? 'male' : 'female') : '', r.kg != null ? '<b>' + fmtN(r.imperial ? Math.round(r.kg / 0.45359237) : r.kg) + (r.imperial ? ' lb' : ' kg') + '</b>' : '', ex != null ? '<b>' + ex + '</b> minutes of exercise' : '', cl ? { vhot: 'very hot', hot: 'hot', warm: 'warm', cool: 'cool', temp: 'mild' }[cl] + ' weather' : '', st ? (st === 'bf' ? 'breastfeeding' : 'pregnant') : ''].filter(Boolean).join(' &middot; ');
+		return r;
+	}
+
 	/* ---------- words for the boxes on the translated pages (examples are checked by tool_apps_src/mes-ask-tests.js) ---------- */
 	var BOX_UI = {
 		en: ['Fill in', 'Reads as:', 'press Enter', 'Try:'], es: ['Rellenar', 'Entendido:', 'pulsa Intro', 'Prueba:'], pt: ['Preencher', 'Entendi:', 'tecle Enter', 'Experimente:'],
@@ -915,6 +1071,6 @@
 		document.head.appendChild(s);
 	}
 
-	var API = { mic: mic, box: box, body: body, text: text, TEXT: TEXT, BOX_UI: BOX_UI, gpaLang: gpaLang, bmiLang: bmiLang, grade: grade, gpa: gpa, wavg: wavg, bmi: bmi, clean: clean, wordsToNumbers: wordsToNumbers, calc: calc, percent: percent, normLang: normLang, LANGS: Object.keys(LRULES), graph: graph, cas: cas };
+	var API = { mic: mic, box: box, body: body, lift: lift, pace: pace, burn: burn, sleep: sleep, heart: heart, protein: protein, water: water, text: text, TEXT: TEXT, BOX_UI: BOX_UI, gpaLang: gpaLang, bmiLang: bmiLang, grade: grade, gpa: gpa, wavg: wavg, bmi: bmi, clean: clean, wordsToNumbers: wordsToNumbers, calc: calc, percent: percent, normLang: normLang, LANGS: Object.keys(LRULES), graph: graph, cas: cas };
 	if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.MESAsk = API;
 })(this);
