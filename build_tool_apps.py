@@ -1265,7 +1265,7 @@ APPS = {
                   title="Weighted Average Calculator", page_title="Weighted Average Calculator",
                             tag="Average grades that count for different amounts.", accent="#575fab", dark="#434a8a", tint="#e9eaf6",
                             desc="Free weighted average calculator: enter grades with their weights, credits or percentages and get the weighted average, the plain average and a step-by-step table. Paste from a spreadsheet, save your list and open it on any device with a link.",
-                            js_v="4", url="weighted-average-calculator", out="weighted-average-calculator.html",
+                            js_v="5", url="weighted-average-calculator", out="weighted-average-calculator.html",
                             js_path="gradecalculator/js/weighted-average-calculator.js", tab=1,
                             brand=dict(slug="gradecalculator", title="Grade Calculator", tag="What do you need on your final exam?"),
                             nav_extra=GC_NAV_INFO,
@@ -1292,7 +1292,7 @@ APPS = {
                   title="GPA Calculator", page_title="GPA Calculator",
                           tag="Grade point average, term by term.", accent="#5a812d", dark="#436022", tint="#edf3dc",
                           desc="Free GPA calculator: enter letter grades or percentages with credits and get your GPA on the 4.0, 4.33, 5.0 or 10-point scale (or your school's own). Charts of your grades, weighted GPA for honors and AP, a cumulative GPA across terms, a what-GPA-do-I-need-next planner, and links to save your work on any device.",
-                          js_v="11",
+                          js_v="12",
                           nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/cwa-calculator'>CWA</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/gpacalculator/tutorial'>Tutorial</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/gpacalculator/grade-point-average'>What is GPA?</a></li>",
                           menu_extra="<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/cwa-calculator\">CWA / WAM Calculator</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/gpacalculator/tutorial\">Tutorial</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/gpacalculator/grade-point-average\">What is GPA?</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/gpacalculator/gpa-scale-4\">4.0 GPA Scale</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/gpacalculator/gpa-scale-433\">4.33 GPA Scale</a></li>"),
     # CWA / WAM Calculator (2026-12-03, /edits 161ea237d0b2: Search Console showed "cwa calculator" landing on the weighted-average page from AU / UK / Ghana): a sub-page of the
@@ -1312,7 +1312,7 @@ APPS = {
                   title="BMI Calculator", page_title="BMI Calculator",
                           tag="Body mass index, healthy weight range and progress.", accent="#b3529d", dark="#8a3d79", tint="#f8e2ed",
                           desc="Free BMI calculator: enter your weight and height in kg/cm or lb/ft/in to get your body mass index, your category, your healthy weight range and how much to gain or lose. WHO or Asian cut-offs, a gauge, and saved measurements with a BMI-over-time chart.",
-                          js_v="14", js_parts=["i18n.js"],
+                          js_v="15", js_parts=["i18n.js"],
                           nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/bmi-calculator-kids'>Kids &amp; Teens</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/bmicalculator/health-tips'>Health Tips</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/bmicalculator/memes'>Memes</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/bmicalculator/body-mass-index'>What is BMI?</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/bmicalculator/bmi-chart'>BMI Chart</a></li>",
                           menu_extra="<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/bmi-calculator-kids\">BMI for Kids &amp; Teens</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/bmicalculator/health-tips\">Health Tips</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/bmicalculator/memes\">Memes</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/bmicalculator/body-mass-index\">What is BMI?</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/bmicalculator/bmi-chart\">BMI Chart</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/bmicalculator/bmi-formula\">BMI Formula</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/bmicalculator/sports\">Sports Articles</a></li>"),
     # BMI Calculator for Kids and Teens (2026-10-27): BMI-for-age percentiles from the CDC 2000 growth charts (LMS, data.js from build_cdc_bmi_data.py) + the CDC 2022 extended

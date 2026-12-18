@@ -170,6 +170,29 @@
 	};
 	document.querySelector("#wa .wa-print").onclick = function () { window.print(); };
 
+	/* ---------- ask in words (main_js/mes-ask.js, loaded on demand; not in the app) ---------- */
+	if (!window.Capacitor) (function () {
+		function go() {
+			if (!window.MESAsk || !MESAsk.wavg || !MESAsk.box) return;
+			MESAsk.box({
+				before: $("wa-setup"), id: "wa-ask", label: "Ask in words", attrs: { "data-dash": "top" },
+				placeholder: "e.g. quizzes 88 worth 20%, labs 92 worth 25%, final 81 worth 55%",
+				examples: ["Quizzes 88 worth 20%, labs 92 worth 25%, midterm 76 worth 25%, final 81 worth 30%", "Calculus 91 4 credits, Physics 84 4 credits, History 78 3 credits", "average of 85, 90 and 72"],
+				hint: "List each grade with its weight: &ldquo;88 worth 20%&rdquo;, &ldquo;91 4 credits&rdquo; or &ldquo;85 with weight 2&rdquo;.",
+				parse: MESAsk.wavg,
+				preview: function (r) { return r.said; },
+				fill: function (r) {
+					var snap = JSON.stringify(st);
+					st.rows = r.rows.map(function (x) { return { n: x.n, v: x.v, w: x.w }; }); pad(); save(); renderRows(); update();
+					notice('Your list was replaced. <button type="button" class="tu-chip" id="wa-undo3">Undo</button>');
+					$("wa-undo3").onclick = function () { st = JSON.parse(snap); save(); fillTitle(); renderRows(); update(); notice(""); };
+					var res = ($("wa-hero") && $("wa-hero").querySelector(".tu-stat__value") || {}).textContent;
+					return "&#10003; Filled in " + r.rows.length + (r.rows.length === 1 ? " row" : " rows") + (res ? ": weighted average <b>" + esc(res) + "</b>." : ".");
+				}
+			});
+		}
+		if (window.MESAsk && MESAsk.wavg) go(); else { var sc = document.createElement("script"); sc.src = "/main_js/mes-ask.js?v=3"; sc.onload = go; document.head.appendChild(sc); }
+	})();
 	load(); fillTitle();
 	var q = new URLSearchParams(location.search);
 	if (q.get("s")) { var d = WA.decode(q.get("s")); if (d) { st.title = d.title; st.rows = d.rows; save(); notice("Opened a shared list. It is saved in this browser now."); } else notice("That link could not be read."); history.replaceState(null, "", location.pathname); }

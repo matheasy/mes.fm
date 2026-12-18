@@ -905,6 +905,28 @@
 	}
 	$("bm-scale").value = st.scale; showUnits(); showOpts(); fillOthers(); save(); update();
 	if (m && !q.get("s")) loadOld(m[1]);
+	/* ---------- ask in words: "I'm 5 foot 10 and 180 pounds" (English page only; main_js/mes-ask.js is loaded here, not in the app) ---------- */
+	if (EN_PAGE && !window.Capacitor) (function () {
+		function go() {
+			if (!window.MESAsk || !MESAsk.bmi || !MESAsk.box) return;
+			MESAsk.box({
+				before: $("bm-setup"), id: "bm-ask", label: "Say it in words", attrs: { "data-dash": "top" },
+				placeholder: "e.g. I'm 5 foot 10 and 180 pounds",
+				examples: ["I'm 5 foot 10 and 180 pounds", "175 cm and 70 kg", "5'4 and 130 lbs"],
+				hint: "Say your height and weight, e.g. &ldquo;5 foot 10, 180 pounds&rdquo; or &ldquo;175 cm, 70 kg&rdquo;.",
+				parse: MESAsk.bmi,
+				preview: function (r) { return r.said; },
+				fill: function (r) {
+					if (r.kg != null) st.kg = String(r.kg); if (r.cm != null) st.cm = String(r.cm);
+					fillOthers(); save(); update();
+					var v = ($("bm-hero").querySelector(".tu-stat__value") || {}).textContent;
+					var miss = r.kg == null ? "your weight" : r.cm == null ? "your height" : "";
+					return miss ? "Filled in. Still to fill in: " + miss + "." : "&#10003; Your BMI is <b>" + esc(v || "") + "</b>. Details below.";
+				}
+			});
+		}
+		if (window.MESAsk && MESAsk.bmi) go(); else { var sc = document.createElement("script"); sc.src = "/main_js/mes-ask.js?v=3"; sc.onload = go; document.head.appendChild(sc); }
+	})();
 	// the reference table
 	(function () { var ref = $("bm-ref"); if (!ref) return;
 		var rg = function (a, b) { return tr(a, 1) + " &ndash; " + tr(b, 1); }, ov = function (n) { return t("refAndOver", { n: tr(n, 1) }); };

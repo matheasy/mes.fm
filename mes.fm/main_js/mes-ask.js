@@ -639,6 +639,112 @@
 		return r;
 	}
 
+	/* ---------- lists in words: "A in calculus 4 credits, B+ in history 3 credits" / "quizzes 88 worth 20%, final 81 worth 30%" ---------- */
+	function listPrep(text) {
+		var s = clean(text).replace(/\b(?:per ?cent|pct)\b/gi, '%').replace(/(\d)\s+%/g, '$1%').replace(/\bi'?m\b/gi, 'i am').replace(/\bit'?s\b/gi, 'it is').replace(/\bwhat'?s\b/gi, 'what is');
+		return s.replace(/[()]/g, ' ').replace(/\s+/g, ' ').trim();
+	}
+	function listItems(s) { return s.split(/\s*(?:[,;\n]|\band\b|\bthen\b|\bplus\b)\s*/i).map(function (x) { return x.trim(); }).filter(Boolean); }
+	var LETTER_TOK = /(?:^|\s)([A-Fa-f])(\+|-|\s?plus\b|\s?minus\b)?(?=\s|$)/;
+	function letterIn(x) {   // the letter grade in one list item ("an A in calc", "B+ in history", "a in calc")
+		x = x.replace(/\b(?:i got|got|i have|i had|with|had|earned)\s/gi, ' ').replace(/(?:^|\s)an?\s(?=[A-Fa-f](?:\+|-|\s?plus\b|\s?minus\b)?(?:\s|$))/gi, ' ');
+		var m = LETTER_TOK.exec(x); if (!m) return null;
+		if (m[1] === 'a' && !/^\s*(?:in|for|on)\s/i.test(x.slice(m.index + m[0].length))) return null;   // a lone lowercase "a" is the word, not an A (unless "a in calc")
+		var sign = m[2] ? (/\+|plus/i.test(m[2]) ? '+' : '-') : '';
+		return { g: m[1].toUpperCase() + (m[1].toUpperCase() === 'F' ? '' : sign), at: m.index, len: m[0].length };
+	}
+	var CRED = /(\d+(?:\.\d+)?)\s?(?:credits?(?:\s(?:hours?|points?|units?))?|credit-hours?|cr\b|crs\b|hours?\b|hrs?\b|units?\b|ects\b|sch\b)/i;
+	function nameOf(x) {
+		var m = /\b(?:in|for|on)\s+(?:the\s|my\s)?([a-z][\w&'. -]*?)\s*$/i.exec(x);
+		var nm = (m ? m[1] : x).replace(/\b(?:worth|weight(?:ed)?|counts?|credits?|units?|hours?|got|i|have|a|an|the|my|with|grade|score|of|is|was|at|in|for)\b/gi, ' ').replace(/[%\d.:=+-]+/g, ' ').replace(/\s+/g, ' ').trim();
+		return nm.length > 40 ? nm.slice(0, 40) : nm.replace(/^./, function (c) { return c.toUpperCase(); });
+	}
+
+	/* MESAsk.gpa(text) -> {courses: [{n, g, c}], prior: {gpa, credits}, plan: {target, credits}, conv, said} (fields null / [] when not said)
+	 *   "A in calculus 4 credits, B+ in history 3 credits, 87% in chem 3 credits"
+	 *   "my GPA is 3.2 with 60 credits, what do I need next semester with 15 credits to get a 3.5"
+	 *   "what is 87% as a GPA" / "what GPA is a B+" */
+	function gpa(text) {
+		var s = listPrep(text); if (!s) return null;
+		var low = s.toLowerCase(), r = { courses: [], prior: { gpa: null, credits: null }, plan: { target: null, credits: null }, conv: null, said: '' }, m;
+		// converting one grade
+		if ((m = /^(?:what(?: is)?|convert|turn|change|how much is)?\s*(?:an?\s)?(\d+(?:\.\d+)?%?|[A-Fa-f][+-]?)\s(?:as an?|in|to|into|on the|on a|equals?|is what)\s(?:gpa|grade points?|4\.0(?: scale)?|points)$/i.exec(s)) ||
+			(m = /^what (?:gpa|grade point|grade points) (?:is|does|do)?\s?(?:an?\s)?(\d+(?:\.\d+)?%?|[A-Fa-f][+-]?)(?:\s(?:give|get|equal|count as)(?:\s(?:me|you))?)?$/i.exec(s))) {
+			r.conv = /^[a-f]/i.test(m[1]) ? m[1].toUpperCase() : m[1]; r.said = 'convert <b>' + r.conv + '</b> to grade points'; return r;
+		}
+		// cumulative GPA so far, the GPA wanted, credits so far / next
+		if ((m = /\b(?:(?:my\s)?(?:current\s|cumulative\s|overall\s|cum\s)?gpa\s(?:is\s|of\s|was\s|=\s?)?(?:a\s)?|i (?:have|am at|got) an?\s)(\d{1,2}(?:\.\d+)?)/i.exec(s)) && +m[1] <= 10 && (/gpa/i.test(m[0]) || /gpa/i.test(low))) r.prior.gpa = n(m[1]);
+		else if ((m = /\b(\d{1,2}\.\d+)\s(?:cumulative\s|overall\s|current\s)?gpa\b/i.exec(s))) r.prior.gpa = n(m[1]);
+		var tre = /\b(?:get|raise|bring|pull|push|reach|to have|end(?: up)? with|graduate with|target(?: is| of)?|want|aim for|hit|keep|stay (?:at|above))\s(?:(?:it|my gpa|my cumulative gpa|my cum|my overall gpa|that)\s)?(?:up\s|back\s)?(?:to\s)?(?:an?\s|at least\s)?(\d{1,2}(?:\.\d+)?)(?![\d.]|\s?%|\s?credits?|\s(?:cumulative\s|current\s)?gpa\b)/gi;
+		while ((m = tre.exec(s))) if (+m[1] <= 10 && +m[1] !== r.prior.gpa) { r.plan.target = n(m[1]); break; }
+		var credRe = /(\d+(?:\.\d+)?)\s?(?:credits?(?:\shours?)?|credit-hours?|units?|hours?|hrs?)\b/gi, before;
+		while ((m = credRe.exec(s))) {
+			before = low.slice(Math.max(0, m.index - 45), m.index + m[0].length + 30);
+			var nextish = /\b(?:next|taking|take|will|going to|upcoming|this (?:semester|term|year)|coming)\b/.test(low.slice(Math.max(0, m.index - 30), m.index + m[0].length + 12));
+			var afterTxt = low.slice(m.index + m[0].length, m.index + m[0].length + 25);
+			if (/^\s*(?:in|for)\s|\bin\s[a-z]/.test(afterTxt) && !/(?:so far|done|completed|earned|taken)/.test(afterTxt)) continue;   // a course's own credits
+			if (nextish && r.plan.credits == null) r.plan.credits = n(m[1]);
+			else if (r.prior.credits == null && /\b(?:gpa|so far|completed|done|earned|taken|have|with|over|after|across)\b/.test(before)) r.prior.credits = n(m[1]);
+		}
+		// course list (items with a letter or a % grade)
+		listItems(s).forEach(function (x) {
+			if ((/\bgpa\b/i.test(x) && !/\b(?:in|for)\s[a-z]/i.test(x)) || /\b(?:what|how|need|want|raise|next|semester|term)\b/i.test(x)) return;
+			var L = letterIn(x), c = CRED.exec(x), g = null, rest = x;
+			if (L) { g = L.g; rest = x.slice(0, L.at) + ' ' + x.slice(L.at + L.len); }
+			else { var p = /(\d+(?:\.\d+)?)\s?%/.exec(x); if (p) { g = p[1]; rest = x.replace(p[0], ' '); } else if (c) { var q = /(?:^|\s)(\d{2,3}(?:\.\d+)?)(?=\s|$)/.exec(x.replace(c[0], ' ')); if (q && +q[1] <= 100) { g = q[1]; rest = x.replace(q[1], ' '); } } }
+			if (!g) return;
+			if (c) rest = rest.replace(c[0], ' ');
+			r.courses.push({ n: nameOf(rest), g: g, c: c ? c[1] : '' });
+		});
+		if (!r.courses.length && r.prior.gpa == null && r.plan.target == null && r.prior.credits == null && r.plan.credits == null) return null;
+		var bits = [];
+		if (r.courses.length) bits.push('<b>' + r.courses.length + '</b> ' + (r.courses.length === 1 ? 'course' : 'courses') + ': ' + r.courses.slice(0, 4).map(function (c) { return (c.n ? c.n + ' ' : '') + '<b>' + c.g + (/^\d/.test(c.g) ? '%' : '') + '</b>' + (c.c ? ' (' + c.c + ' cr)' : ''); }).join(', ') + (r.courses.length > 4 ? ', &hellip;' : ''));
+		if (r.prior.gpa != null) bits.push('GPA so far <b>' + fmtN(r.prior.gpa) + '</b>');
+		if (r.prior.credits != null) bits.push('<b>' + fmtN(r.prior.credits) + '</b> credits so far');
+		if (r.plan.target != null) bits.push('want <b>' + fmtN(r.plan.target) + '</b>');
+		if (r.plan.credits != null) bits.push('<b>' + fmtN(r.plan.credits) + '</b> credits next');
+		r.said = bits.join(' &middot; ');
+		return r;
+	}
+
+	/* MESAsk.wavg(text) -> {rows: [{n, v, w}], said}: "quizzes 88 worth 20%, labs 92 worth 25%" / "85 with weight 2 and 90 with weight 3" /
+	 *   "average of 85, 90 and 72" (equal weights) */
+	function wavg(text) {
+		var s = listPrep(text).replace(/^(?:what is |find |calculate |work out )?(?:the )?(?:weighted )?(?:average|mean) of\s/i, ''); if (!s) return null;
+		var rows = [];
+		listItems(s).forEach(function (x) {
+			var w = null, m, rest = x;
+			if ((m = /\b(?:worth|weight(?:ed)?(?:\s(?:of|is|=))?|counts?(?:\sfor)?|at|x|times)\s(\d+(?:\.\d+)?)\s?%?/i.exec(rest)) || (m = /(\d+(?:\.\d+)?)\s?%\s?(?:of the (?:grade|course|class|total|mark))?(?=\s|$)/i.exec(rest)) || (m = CRED.exec(rest))) { w = m[1]; rest = rest.replace(m[0], ' '); }
+			var v = /(?:^|\s)(-?\d+(?:\.\d+)?)(?=\s|$|%)/.exec(rest);
+			if (!v) return;
+			rows.push({ n: nameOf(rest.replace(v[1], ' ')), v: v[1], w: w == null ? '' : w });
+		});
+		if (!rows.length || (rows.length === 1 && rows[0].w === '')) return null;
+		var any = rows.some(function (x) { return x.w !== ''; });
+		if (!any) rows.forEach(function (x) { x.w = '1'; });
+		return { rows: rows, said: '<b>' + rows.length + '</b> ' + (rows.length === 1 ? 'row' : 'rows') + ': ' + rows.slice(0, 5).map(function (x) { return (x.n ? x.n + ' ' : '') + '<b>' + x.v + '</b>' + (x.w !== '' ? ' &times; ' + x.w : ''); }).join(', ') + (rows.length > 5 ? ', &hellip;' : '') + (any ? '' : ' (equal weights)') };
+	}
+
+	/* MESAsk.bmi(text) -> {kg, cm, said}: "I'm 5 foot 10 and 180 pounds", "5'10 180lbs", "175 cm 70 kg", "1.75 m and 70 kilos", "6 ft, 12 stone 4" */
+	function bmi(text) {
+		var s = clean(text).toLowerCase().replace(/[’′]/g, "'").replace(/[”″]/g, '"').replace(/\bi'?m\b/g, 'i am'), m, cm = null, kg = null, imp = false;
+		if ((m = /(\d)\s?(?:'|ft\b|foot\b|feet\b)\s?(?:(\d{1,2}(?:\.\d+)?)\s?(?:"|''|in\b|inch(?:es)?\b)?)?/.exec(s))) { cm = (n(m[1]) * 12 + (m[2] ? n(m[2]) : 0)) * 2.54; imp = true; s = s.replace(m[0], ' '); }
+		else if ((m = /(\d{2,3}(?:\.\d+)?)\s?(?:in\b|inch(?:es)?\b|")/.exec(s))) { cm = n(m[1]) * 2.54; imp = true; s = s.replace(m[0], ' '); }
+		else if ((m = /(\d{3}(?:\.\d+)?|\d{2}\.\d+)\s?(?:cm\b|centimet(?:er|re)s?\b)/.exec(s))) { cm = n(m[1]); s = s.replace(m[0], ' '); }
+		else if ((m = /\b([12](?:\.\d+)?)\s?(?:m\b|met(?:er|re)s?\b)(?:\s?(\d{1,2})\b(?!\s?(?:kg|kilo|lb|pound|st)))?/.exec(s))) { cm = n(m[1]) * 100 + (m[2] ? n(m[2]) : 0); s = s.replace(m[0], ' '); }
+		if ((m = /(\d{1,2})\s?(?:st\b|stone\b)\s?(?:(\d{1,2}(?:\.\d+)?)\s?(?:lbs?\b|pounds?\b)?)?/.exec(s))) { kg = (n(m[1]) * 14 + (m[2] ? n(m[2]) : 0)) * 0.45359237; imp = true; }
+		else if ((m = /(\d{2,3}(?:\.\d+)?)\s?(?:lbs?\b|pounds?\b)/.exec(s))) { kg = n(m[1]) * 0.45359237; imp = true; }
+		else if ((m = /(\d{2,3}(?:\.\d+)?)\s?(?:kgs?\b|kilos?\b|kilograms?\b)/.exec(s))) kg = n(m[1]);
+		else if ((m = /\b(?:weigh(?:s|ing)?|weight(?: is)?|at)\s(?:about\s)?(\d{2,3}(?:\.\d+)?)\b/.exec(s)) || (cm != null && (m = /(?:^|\s)(\d{2,3}(?:\.\d+)?)(?=\s|$)/.exec(s)))) kg = imp ? n(m[1]) * 0.45359237 : n(m[1]);
+		if (cm != null && !(cm > 50 && cm < 260)) cm = null;
+		if (kg != null && !(kg > 10 && kg < 400)) kg = null;
+		if (cm == null && kg == null) return null;
+		var bits = [];
+		if (cm != null) bits.push('height <b>' + (imp ? Math.floor(cm / 30.48 + 1e-9) + ' ft ' + fmtN(Math.round((cm / 2.54 - Math.floor(cm / 30.48 + 1e-9) * 12) * 10) / 10) + ' in' : fmtN(Math.round(cm * 10) / 10) + ' cm') + '</b>');
+		if (kg != null) bits.push('weight <b>' + (imp ? fmtN(Math.round(kg / 0.45359237 * 10) / 10) + ' lb' : fmtN(Math.round(kg * 10) / 10) + ' kg') + '</b>');
+		return { kg: kg == null ? null : Math.round(kg * 100) / 100, cm: cm == null ? null : Math.round(cm * 10) / 10, imperial: imp, said: bits.join(' &middot; ') };
+	}
+
 	/* A small "Ask in words" box for a page (browser only): MESAsk.box({into, before, id, label, placeholder, examples: [text...],
 	 *   parse(text) -> result or null, preview(result) -> html (what it read), fill(result) -> html (what was done), hint: html when nothing was read})
 	 * Live preview while typing, Enter / the button fills the page, three example chips, a microphone where the browser can do it. */
@@ -696,6 +802,6 @@
 		document.head.appendChild(s);
 	}
 
-	var API = { mic: mic, box: box, grade: grade, clean: clean, wordsToNumbers: wordsToNumbers, calc: calc, percent: percent, normLang: normLang, LANGS: Object.keys(LRULES), graph: graph, cas: cas };
+	var API = { mic: mic, box: box, grade: grade, gpa: gpa, wavg: wavg, bmi: bmi, clean: clean, wordsToNumbers: wordsToNumbers, calc: calc, percent: percent, normLang: normLang, LANGS: Object.keys(LRULES), graph: graph, cas: cas };
 	if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.MESAsk = API;
 })(this);
