@@ -5,7 +5,7 @@
 	"slides": [
 		{ "file": "raw/1-result.png", "head": "MES BMI Calculator", "sub": "Your BMI, clear", "layout": "top" },
 		{ "file": "raw/2-gauge.png", "head": "See where you land", "sub": "Gauge, range, and gap", "layout": "pano" },
-		{ "file": "raw/3-chart.png", "head": "Try other numbers", "sub": "Drag the point on the chart", "layout": "top" },
+		{ "file": "raw/3-chart.png", "head": "Try other numbers", "sub": "Drag the point", "layout": "top" },
 		{ "file": "raw/4-history.png", "head": "Keep results to revisit", "sub": "Saved on your phone only", "layout": "tilt" },
 		{ "file": "raw/5-dark.png", "head": "Easy on the eyes", "sub": "Bigger text, dark mode", "layout": "top", "dark": true }
 	]

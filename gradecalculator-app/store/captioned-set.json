@@ -1,0 +1,12 @@
+{
+	"name": "MES Grade Calculator",
+	"sizes": ["ios69", "ios65", "play", "feature"],
+	"style": { "bg": "blobs", "frame": "iphone", "autoBrand": false, "brand": "#575fab", "bold": 800, "statusBar": true },
+	"slides": [
+		{ "file": "raw/1-course.png", "head": "MES Grade Calculator", "sub": "What do I need on the final?", "layout": "top" },
+		{ "file": "raw/2-result.png", "head": "Know your number", "sub": "Needed, current, range", "layout": "pano" },
+		{ "file": "raw/3-meter.png", "head": "What if?", "sub": "Drag the goal line", "layout": "top" },
+		{ "file": "raw/4-table.png", "head": "Every target at a glance", "sub": "From F to A+", "layout": "tilt" },
+		{ "file": "raw/5-dark.png", "head": "Easy on the eyes", "sub": "Dark mode, saved courses", "layout": "top", "dark": true }
+	]
+}

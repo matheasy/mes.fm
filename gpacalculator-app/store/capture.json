@@ -1,0 +1,10 @@
+{ "url": "http://127.0.0.1:8473/index.html",
+  "seed": "try{localStorage.clear();}catch(e){}",
+  "prep": "var st=document.createElement(\"style\"); st.textContent=\"#ctab,#cbar{display:none!important}\"; document.head.appendChild(st); document.querySelectorAll('#gp-examples button')[2].click();",
+  "shots": [
+    { "name": "1-courses", "sel": "" },
+    { "name": "2-result", "sel": "#gp-hero", "offset": 24 },
+    { "name": "3-donut", "sel": "#gp-donutcard", "offset": 24 },
+    { "name": "4-plan", "sel": "#gp-termsum-card", "offset": 24 },
+    { "name": "5-dark", "sel": "", "dark": true }
+  ] }

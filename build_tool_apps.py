@@ -1085,7 +1085,7 @@ APPS = {
                             tag="Turn plain app screenshots into store-ready pictures. Free, in your browser.", accent="#4338ca", dark="#3730a3", tint="#e8e7fb",
                             desc="Free App Store and Google Play screenshot maker: drop your app's screenshots, add a headline and a pill caption, put each one in an iPhone, Android or tablet frame on a gradient or soft-blob background in your app's colour, and download every size the stores ask for (iPhone 6.9\" and 6.5\", iPad 13\", Google Play phone and feature graphic) as one ZIP. Nothing is uploaded.",
                             meta_desc="Free App Store and Google Play screenshot maker: headline, pill caption, phone frames and brand-coloured backgrounds, every store size as one ZIP. Nothing uploaded.",
-                            js_v="1", lib_from=["image-converter"]),
+                            js_v="2", lib_from=["image-converter"]),
     # MES ASCII Camera (2026-11-28): webcam / photo / video / pasted picture -> live ASCII art with /main_js/ascii-art.js (MESAscii). Copy text / HTML, PNG, .txt, WebM recording.
     "ascii": dict(title="MES ASCII Camera", page_title="ASCII Art Camera: Turn Your Webcam or a Photo into Text Art",
                   tag="Live ASCII art from your camera, a photo or a video.", accent="#15803d", dark="#166534", tint="#e3f4e8",

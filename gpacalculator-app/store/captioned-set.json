@@ -1,0 +1,12 @@
+{
+	"name": "MES GPA Calculator",
+	"sizes": ["ios69", "ios65", "play", "feature"],
+	"style": { "bg": "blobs", "frame": "iphone", "autoBrand": false, "brand": "#5a812d", "bold": 800, "statusBar": true },
+	"slides": [
+		{ "file": "raw/1-courses.png", "head": "MES GPA Calculator", "sub": "Letters or percentages", "layout": "top" },
+		{ "file": "raw/2-result.png", "head": "Your GPA, term and overall", "sub": "Cumulative in one tap", "layout": "pano" },
+		{ "file": "raw/3-donut.png", "head": "What lifts it", "sub": "Effect per course", "layout": "top" },
+		{ "file": "raw/4-plan.png", "head": "Every term in one place", "sub": "Track your progress", "layout": "tilt" },
+		{ "file": "raw/5-dark.png", "head": "Easy on the eyes", "sub": "4.0, 4.33, 5.0 or 10 scale", "layout": "top", "dark": true }
+	]
+}

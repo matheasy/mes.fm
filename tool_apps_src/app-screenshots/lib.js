@@ -224,6 +224,7 @@
 				out.phones.push({ x: x1 - RW * 0.06 - g2.w, y: top, w: g2.w, h: g2.h, rot: 3, g: g2, img: 0 });
 			} else {
 				var wMax = kind === "big" ? 0.92 : kind === "tilt" ? 0.86 : 0.8, wMin = kind === "big" ? 0.82 : 0.62;
+				if (region && region.x0 > 0) { wMax = 0.96; wMin = 0.86; } /* a neighbour's phone spills in: use the space that is left */
 				fw = fitFrame(frame, a1, RW * wMax, room);
 				if (fw < RW * wMin) fw = RW * wMin; /* too tall to fit: let it run off the bottom */
 				g = frameGeom(frame, fw, a1);

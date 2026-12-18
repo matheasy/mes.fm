@@ -1,0 +1,10 @@
+{ "url": "http://127.0.0.1:8459/index.html",
+  "seed": "try{localStorage.clear();}catch(e){}",
+  "prep": "var st=document.createElement(\"style\"); st.textContent=\"#ctab,#cbar{display:none!important}\"; document.head.appendChild(st); document.querySelectorAll('#gc-examples button')[1].click();",
+  "shots": [
+    { "name": "1-course", "sel": "" },
+    { "name": "2-result", "sel": "#gc-hero", "offset": 24 },
+    { "name": "3-meter", "sel": "#gc-verdict", "offset": 24 },
+    { "name": "4-table", "sel": "#gc-table-card", "offset": 80 },
+    { "name": "5-dark", "sel": "", "dark": true }
+  ] }
