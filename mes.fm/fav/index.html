@@ -470,6 +470,13 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	body.dark-mode #fv .fv-hv-msg.is-ok {color:#8fe0a8;} body.dark-mode #fv .fv-hv-msg.is-err {color:#ff9a8f;}
 	body.dark-mode #fv .fv-hb-new {background:#3d2e10;color:#f5d58a;}
 	body.dark-mode #fv .fv-hive .mh-help {background:#2b2412;border-color:#c99100;}
+	/* search in the side column (main_js/list-dash.js, 2026-12-18) */
+	#fv .mld-cols.is-dash .fv-res {grid-template-columns:minmax(0,1fr);}
+	#fv .mld-cols.is-dash .fv-qrow .tu-input {flex:1 1 100%;}
+	#fv .mld-cols.is-dash .fv-to select {max-width:none;flex:1 1 auto;}
+	#fv .mld-cols.is-dash .fv-to {display:flex;width:100%;}
+	#fv .fv-dash {--mld-sw:26em;}
+	#fv .mld-cols.is-dash .fv-rt {white-space:normal;overflow-wrap:anywhere;}
 
 
 	@media print {
@@ -665,7 +672,8 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
                             <div class="page-content" role="main">                                    <div class="color-box"></div>
                                     <h1 class="page-title">MES Favourites: Your Own Calculators and Tools Page</h1>                                        <p class="page-description">Make your own start page of favourite mes.fm calculators, tools and tutorials: search to add, drag tiles into groups you name and fold, and take the whole list to another browser or computer with one link or an encrypted Hive backup. Private: it stays in your browser.</p>                                    	<div id="main-content" data-tool data-text-scale>
 	<div class="tu fv" id="fv">
-		<div class="tu-card fv-find">
+		<div class="fv-dash" id="fv-dash" data-mes-listdash="Search in a column at the side, your favourites beside it">
+		<div class="tu-card fv-find" data-ld-side>
 			<label class="tu-label" for="fv-q">Search mes.fm to add pages, or to filter the favourites below</label>
 			<div class="fv-qrow">
 				<input id="fv-q" type="search" class="tu-input tu-input--big" placeholder="e.g. percentage, timer, cubic formula, moon" autocomplete="off" spellcheck="false">
@@ -695,6 +703,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 		</div>
 		<div class="tu-card tu-card--tint fv-notice" id="fv-notice" role="status" hidden></div>
 		<div class="fv-groups" id="fv-groups"></div>
+		</div>
 
 		<div class="tu-card fv-sync" id="fv-sync">
 			<h2>Take your favourites with you</h2>

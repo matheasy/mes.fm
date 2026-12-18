@@ -4,7 +4,9 @@
    55em wide (Wide / Theatre, or Fill window) the filter bar moves into a sticky column on the left and the cards / list fill the rest.
    Nothing is cloned: the filter bar and the views are moved inside the same section, so the page's own scripts (which find things by id
    or inside the section) keep working. The switch is one shared choice: localStorage mes-listdash = {on: 0|1}.
-   Loaded by site-search.js (listDashLoader) on any page with `.section-body > .ls-filter`. */
+   Other pages (2026-12-18, /go, /fav): put data-mes-listdash on a wrapper; its children with data-ld-side make the side column, the
+   rest the main column (a tool page's own cards, no extra frame: .mld-side--plain).
+   Loaded by site-search.js (listDashLoader) on any page with `.section-body > .ls-filter` or `[data-mes-listdash]`. */
 (function () {
     "use strict";
     if (window.MESListDash) return;
@@ -28,6 +30,11 @@
         ".mld-cols.is-dash .ls-sort{display:block}.mld-cols.is-dash .ls-sort select{display:block;width:100%;margin:.3em 0 0!important;box-sizing:border-box}" +
         ".mld-cols.is-dash>.mld-main>.view-toggle:first-child,.mld-cols.is-dash>.mld-main>.ls-empty:first-child{margin-top:0}" +
         ".mld-cols.is-dash .card-grid{grid-template-columns:repeat(auto-fill,minmax(var(--mld-cw,15em),1fr))!important}" +
+        ".mld-cols.is-dash>.mld-side--plain{padding:0;border:0;border-radius:0}" +
+        ".mld-cols.is-dash>.mld-side>*+*{margin-top:.8em}" +
+        ".mld-cols.is-dash>.mld-side .tu-row{flex-direction:column;align-items:stretch!important}" +
+        ".mld-cols.is-dash>.mld-side .tu-row>.tu-field{flex:0 0 auto!important;width:100%}" +
+        ".mld-cols.is-dash>.mld-main>:first-child{margin-top:0}" +
         ".mes-pfill.mld-sec{--mld-st:0px}" +
         ".mes-pfill.mld-sec>.mld-cols{flex:1 0 auto}" +
         ".mes-pfill.mld-sec>.mld-cols.is-dash>.mld-side{max-height:calc(100vh - 80px)}" +
@@ -44,34 +51,28 @@
         s.cols.classList.toggle("mld-nofilter", noFilter);
     }
     function applyAll() { all.forEach(apply); }
-    function setup(sec) {
-        var filter = null;
-        for (var i = 0; i < sec.children.length; i++) if (sec.children[i].classList.contains("ls-filter")) { filter = sec.children[i]; break; }
-        if (!filter || sec.__mld) return;
-        var n = sec.querySelectorAll(".card-grid > *, .list-view > .list-row").length;
-        if (sec.querySelectorAll(".card-grid > *").length < 24 && n < 48) return;
+    // sides = elements for the side column; before = where the bar + columns go; rest = what follows them (moved into the main column)
+    function build(sec, sides, before, rest, o) {
         sec.__mld = 1;
         var bar = document.createElement("div"); bar.className = "mld-bar";
         var btn = document.createElement("button"); btn.type = "button"; btn.className = "mld-dbtn"; btn.textContent = "▦ Filters at the side";
-        btn.title = "Search and filters in a column at the side, the videos beside them";
+        btn.title = o.title || "Search and filters in a column at the side, the results beside them";
         bar.appendChild(btn);
         var cols = document.createElement("div"); cols.className = "mld-cols";
-        var side = document.createElement("div"); side.className = "mld-side";
+        var side = document.createElement("div"); side.className = "mld-side" + (o.plain ? " mld-side--plain" : "");
         var main = document.createElement("div"); main.className = "mld-main";
-        sec.insertBefore(bar, filter);
-        sec.insertBefore(cols, filter);
+        sec.insertBefore(bar, before);
+        sec.insertBefore(cols, before);
         cols.appendChild(side); cols.appendChild(main);
-        var rest = [], el = cols.nextSibling;
-        while (el) { rest.push(el); el = el.nextSibling; }
-        side.appendChild(filter);
-        rest.forEach(function (x) { if (x !== filter) main.appendChild(x); });
+        sides.forEach(function (x) { side.appendChild(x); });
+        rest.forEach(function (x) { if (sides.indexOf(x) < 0) main.appendChild(x); });
         sec.classList.add("mld-sec");
-        var s = { sec: sec, filter: filter, cols: cols, btn: btn };
+        var s = { sec: sec, filter: sides[0], cols: cols, btn: btn };
         all.push(s);
         btn.addEventListener("click", function () { pref.on = pref.on === 0 ? 1 : 0; save(); applyAll(); });
         if (window.ResizeObserver) new ResizeObserver(function () { apply(s); }).observe(sec);
         else window.addEventListener("resize", function () { apply(s); });
-        if (window.MutationObserver) new MutationObserver(function () { apply(s); }).observe(filter, { attributes: true, attributeFilter: ["hidden", "style", "class"] });
+        if (window.MutationObserver) new MutationObserver(function () { apply(s); }).observe(s.filter, { attributes: true, attributeFilter: ["hidden", "style", "class"] });
         apply(s);
         var name = sec.id ? sec.id : "list";
         function panel() {
@@ -88,10 +89,29 @@
             var tries = 0, t = setInterval(function () { if (panel() || ++tries > 100) clearInterval(t); }, 100);
         }
     }
+    // Grid / List hub sections built by the build.mjs generators
+    function setup(sec) {
+        var filter = null;
+        for (var i = 0; i < sec.children.length; i++) if (sec.children[i].classList.contains("ls-filter")) { filter = sec.children[i]; break; }
+        if (!filter || sec.__mld) return;
+        var n = sec.querySelectorAll(".card-grid > *, .list-view > .list-row").length;
+        if (sec.querySelectorAll(".card-grid > *").length < 24 && n < 48) return;
+        var rest = [], el = filter.nextSibling;
+        while (el) { rest.push(el); el = el.nextSibling; }
+        build(sec, [filter], filter, rest, { title: "Search and filters in a column at the side, the videos beside them" });
+    }
+    // Any other page: a root with data-mes-listdash; its children with data-ld-side go to the side column, the others to the main one
+    function setupAttr(root) {
+        if (root.__mld) return;
+        var kids = Array.prototype.slice.call(root.children), sides = kids.filter(function (k) { return k.hasAttribute("data-ld-side"); });
+        if (!sides.length) return;
+        build(root, sides, kids[0], kids, { plain: true, title: root.getAttribute("data-mes-listdash") || "" });
+    }
     function init() {
         var st = document.createElement("style"); st.id = "mes-listdash-css"; st.textContent = css; document.head.appendChild(st);
         Array.prototype.forEach.call(document.querySelectorAll(".section-body"), setup);
+        Array.prototype.forEach.call(document.querySelectorAll("[data-mes-listdash]"), setupAttr);
     }
-    window.MESListDash = { setup: setup, refresh: applyAll };
+    window.MESListDash = { setup: setup, setupAttr: setupAttr, refresh: applyAll };
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();

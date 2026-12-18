@@ -41,6 +41,11 @@
 "updated":"2026-12-16",
 "type":"Tool"
 },
+"/app-screenshots":{
+"added":"2026-12-18",
+"updated":"2026-12-18",
+"type":"Tool"
+},
 "/archive":{
 "added":"2026-10-14",
 "updated":"2026-11-08",
@@ -118,7 +123,7 @@
 },
 "/bmicalculator":{
 "added":"2026-09-01",
-"updated":"2026-12-13",
+"updated":"2026-12-18",
 "type":"Calculator"
 },
 "/bmr-calculator":{
@@ -393,7 +398,7 @@
 },
 "/fav":{
 "added":"2026-10-15",
-"updated":"2026-11-13",
+"updated":"2026-12-18",
 "type":"Tool"
 },
 "/feeds":{
@@ -468,12 +473,12 @@
 },
 "/go":{
 "added":"2026-10-06",
-"updated":"2026-12-11",
+"updated":"2026-12-18",
 "type":"Tool"
 },
 "/gpacalculator":{
 "added":"2026-08-31",
-"updated":"2026-12-13",
+"updated":"2026-12-18",
 "type":"Calculator"
 },
 "/gps-camera":{
@@ -1268,7 +1273,7 @@
 },
 "/weighted-average-calculator":{
 "added":"2026-10-07",
-"updated":"2026-12-13",
+"updated":"2026-12-18",
 "type":"Calculator"
 },
 "/workout-planner":{

@@ -3,7 +3,8 @@
 
 		<div class="tu-stats" id="go-stats" aria-live="polite"></div>
 
-		<div class="tu-card" id="go-filters">
+		<div class="go-dash" id="go-dash" data-mes-listdash="Search and filters in a column at the side, the short links beside them">
+		<div class="tu-card" id="go-filters" data-ld-side>
 			<div class="tu-row" style="align-items:flex-end;">
 				<div class="tu-field" style="flex:3 1 16em;"><label for="go-q">Search short links</label><input id="go-q" class="tu-input tu-input--big" type="search" autocomplete="off" placeholder="Type a short name, a page, a playlist, a topic…" spellcheck="false"></div>
 				<div class="tu-field" style="flex:1 1 10em;"><label for="go-t">Topic</label><select id="go-t" class="tu-select"><option value="">All topics</option></select></div>
@@ -16,6 +17,7 @@
 		<div class="go-count" id="go-count" aria-live="polite"></div>
 		<div class="tu-card go-list-card"><div id="go-list"></div></div>
 		<div class="go-btns"><button type="button" class="tu-btn tu-btn--ghost" id="go-export-md">Copy this list (Markdown)</button><button type="button" class="tu-btn tu-btn--ghost" id="go-export-csv">Copy as a spreadsheet table</button></div>
+		</div>
 
 		<h2 id="go-add-h">Add a short link</h2>
 		<div class="tu-card" id="go-add">

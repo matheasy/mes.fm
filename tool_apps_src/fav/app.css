@@ -163,3 +163,10 @@
 	body.dark-mode #fv .fv-hv-msg.is-ok {color:#8fe0a8;} body.dark-mode #fv .fv-hv-msg.is-err {color:#ff9a8f;}
 	body.dark-mode #fv .fv-hb-new {background:#3d2e10;color:#f5d58a;}
 	body.dark-mode #fv .fv-hive .mh-help {background:#2b2412;border-color:#c99100;}
+	/* search in the side column (main_js/list-dash.js, 2026-12-18) */
+	#fv .mld-cols.is-dash .fv-res {grid-template-columns:minmax(0,1fr);}
+	#fv .mld-cols.is-dash .fv-qrow .tu-input {flex:1 1 100%;}
+	#fv .mld-cols.is-dash .fv-to select {max-width:none;flex:1 1 auto;}
+	#fv .mld-cols.is-dash .fv-to {display:flex;width:100%;}
+	#fv .fv-dash {--mld-sw:26em;}
+	#fv .mld-cols.is-dash .fv-rt {white-space:normal;overflow-wrap:anywhere;}
