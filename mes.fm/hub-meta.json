@@ -128,7 +128,7 @@
 },
 "/bmr-calculator":{
 "added":"2026-10-14",
-"updated":"2026-12-06",
+"updated":"2026-12-18",
 "type":"Calculator"
 },
 "/body-fat-calculator":{
@@ -653,7 +653,7 @@
 },
 "/macro-calculator":{
 "added":"2026-10-14",
-"updated":"2026-12-06",
+"updated":"2026-12-18",
 "type":"Calculator"
 },
 "/magnetic-isopotentials":{
@@ -1133,7 +1133,7 @@
 },
 "/tdee-calculator":{
 "added":"2026-10-14",
-"updated":"2026-12-06",
+"updated":"2026-12-18",
 "type":"Calculator"
 },
 "/tensile-test-simulator":{
