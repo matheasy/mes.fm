@@ -314,6 +314,11 @@
   try { localStorage.setItem('mes-owner', '1'); } catch (e) {} // this page is behind the password: /stats and /seo then show the private links
   var LS = function (k, d, re) { var v = d; try { v = localStorage.getItem('mes-gsc:' + k) || d; } catch (e) {} return re && !re.test(v) ? d : v; };
   var SAVE = function (k, v) { try { localStorage.setItem('mes-gsc:' + k, v); } catch (e) {} };
+  // Search Console property shown: '' = mes.fm, 'awc' = alpinewestcreative.com, else a slug the props script sent (YouTube /
+  // TikTok / Instagram / X creator profiles ...). ?prop= in the address wins over the saved choice.
+  var PROP = (function () { var m = location.search.match(/[?&]prop=([a-z0-9-]{2,41})/); return m ? m[1] : LS('prop', '', /^[a-z0-9-]{0,41}$/); })();
+  var PROPS = null;
+  var withProp = function (url) { return PROP ? url + (url.indexOf('?') === -1 ? '?' : '&') + 'prop=' + encodeURIComponent(PROP) : url; };
   var RANGES = [['today', 'Today'], ['yesterday', 'Yesterday'], ['7', '7 days'], ['28', '28 days'], ['90', '90 days'], ['365', '365 days']];
   var RANGE = LS('range', '28', /^(today|yesterday|7|28|90|365)$/);
   var CMP = LS('cmp', '1') === '1';
@@ -328,15 +333,15 @@
   // ticked table rows drawn as their own lines in the Day by day chart (like /stats): at most 8, colour = the tick box
   var LCOL = ['#e8710a', '#d01884', '#188038', '#b06000', '#c5221f', '#6d4c41', '#7a7f86', '#00a3a3'];
   var MAXL = 8, LINES = [], LDATA = {}, LERR = '';
-  try { LINES = JSON.parse(LS('lines', '[]')); } catch (e) { LINES = []; }
+  try { LINES = JSON.parse(LS('lines' + (PROP ? ':' + PROP : ''), '[]')); } catch (e) { LINES = []; }
   if (!Array.isArray(LINES)) LINES = [];
   LINES = LINES.filter(function (l) { return l && /^(query|page|country|device)$/.test(l.dim) && typeof l.v === 'string' && typeof l.k === 'string' && typeof l.c === 'string'; }).slice(0, MAXL);
   var HIDETOT = LS('hidetot', '0') === '1';
   // Lines | Stacked (clicks or impressions only) and the "rest of the site" band under / above the ticked rows
   var STACK = LS('stack', 'lines', /^(lines|stack)$/), REST = LS('rest', '1') === '1';
   var lkey = function (l) { return l.dim + '\u0001' + l.k; };
-  var ctxKey = function () { return RANGE + '|' + JSON.stringify(FILTERS); };
-  function saveLines() { SAVE('lines', JSON.stringify(LINES)); }
+  var ctxKey = function () { return PROP + '|' + RANGE + '|' + JSON.stringify(FILTERS); };
+  function saveLines() { SAVE('lines' + (PROP ? ':' + PROP : ''), JSON.stringify(LINES)); }
   function freeColor() { var used = LINES.map(function (l) { return l.c; }); return LCOL.filter(function (c) { return used.indexOf(c) === -1; })[0] || LCOL[0]; }
   var MOCK = /^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname);
   var $ = function (id) { return document.getElementById(id); };
@@ -348,7 +353,9 @@
   var short = function (v) { return v >= 1e6 ? +(v / 1e6).toFixed(1) + 'M' : v >= 1e4 ? Math.round(v / 1e3) + 'k' : v >= 1e3 ? +(v / 1e3).toFixed(1) + 'k' : String(Math.round(v)); };
   var addDays = function (s, n) { return new Date(Date.parse(s + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10); };
   var daysBetween = function (a, b) { return Math.round((Date.parse(b) - Date.parse(a)) / 864e5); };
-  var fmtD = function (s, noYear) { if (!s) return '?'; try { return new Date(s + 'T12:00:00Z').toLocaleDateString([], noYear ? { month: 'short', day: 'numeric', timeZone: 'UTC' } : { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }); } catch (e) { return s; } };
+  var fmtD = function (s, noYear, wd) { if (!s) return '?'; try { var o = noYear ? { month: 'short', day: 'numeric', timeZone: 'UTC' } : { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }; if (wd) o.weekday = 'short'; return new Date(s + 'T12:00:00Z').toLocaleDateString([], o); } catch (e) { return s; } };
+  // with the day of the week (chart readouts: traffic depends a lot on the weekday)
+  var fmtDW = function (s, noYear) { return fmtD(s, noYear, true); };
   var fmtH = function (h) { var d = new Date(Date.UTC(2020, 0, 1, h)); try { return d.toLocaleTimeString([], { hour: 'numeric', timeZone: 'UTC' }); } catch (e) { return h + ':00'; } };
   var isDay = function () { return RANGE === 'today' || RANGE === 'yesterday'; };
   var rangeName = function (r) { return r === 'today' ? 'today' : r === 'yesterday' ? 'yesterday' : r + ' days'; };
@@ -523,7 +530,7 @@
     var seq = ++loadSeq;
     $('gs-meta').textContent = 'Loading…';
     var url = '/api/awc/search-console?range=' + RANGE + (FILTERS.length ? '&f=' + encodeURIComponent(JSON.stringify(FILTERS)) : '');
-    getJSON(url).then(function (d) { if (seq !== loadSeq) return; DATA = d; render(); loadLines(); })
+    getJSON(withProp(url)).then(function (d) { if (seq !== loadSeq) return; DATA = d; render(); loadLines(); })
       .catch(function (e) { if (seq === loadSeq) $('gs-meta').textContent = 'Could not load the data (' + e.message + ').'; });
   }
   // per-row lines: only the ones not loaded yet for this range + filters are asked for
@@ -535,7 +542,7 @@
     var seq = ++lineSeq;
     var url = '/api/awc/search-console?range=' + RANGE + (FILTERS.length ? '&f=' + encodeURIComponent(JSON.stringify(FILTERS)) : '') +
       '&lines=' + encodeURIComponent(JSON.stringify(miss.map(function (l) { return { dim: l.dim, v: l.v }; })));
-    getJSON(url).then(function (d) {
+    getJSON(withProp(url)).then(function (d) {
       if (seq !== lineSeq || ctx !== ctxKey()) return;
       LERR = d.error || '';
       (d.lines || []).forEach(function (x, j) { var l = miss[j]; if (l) LDATA[ctx + '|' + lkey(l)] = { daily: x.daily || [], basis: x.basis }; });
@@ -562,9 +569,15 @@
   // ---- setup / not set up yet
   function setupHtml() {
     var g = DATA.google || {}, b = DATA.bing || {}, out = '';
-    if (!g.setup) out += '<div class="tu-card gs-setup"><h2>Google: numbers on the way</h2><p>Google Search Console is being connected for this site. Its numbers appear here within a day of that, with up to 16 months of history.</p></div>';
+    if (!g.setup && PROP && PROP !== 'awc') out += '<div class="tu-card gs-setup"><h2>No numbers for this property yet</h2><p>They come from the second Apps Script, ' +
+      '<code>google-ads/search-console-props-script.js</code> (steps at its top): it sends every Search Console property of the account except mes.fm and alpinewestcreative.com. ' +
+      'Google only has numbers from the day a profile was verified in Search Console.</p></div>';
+    else if (!g.setup) out += '<div class="tu-card gs-setup"><h2>Google: numbers on the way</h2><p>Google Search Console is being connected for this site. Its numbers appear here within a day of that, with up to 16 months of history.</p></div>';
     else if (g.error) out += '<div class="tu-card gs-setup"><h2>Google</h2><p>' + esc(g.error) + '</p></div>';
-    if (!b.setup) out += '<div class="tu-card gs-setup"><h2>Bing: numbers on the way</h2><p>Bing Webmaster Tools is being connected for this site.</p></div>';
+    if (!b.setup && !b.none) out += '<div class="tu-card gs-setup"><h2>Bing Webmaster Tools: not set up yet</h2><ol>' +
+      '<li>Open <a href="https://www.bing.com/webmasters" target="_blank" rel="noopener">Bing Webmaster Tools</a> → Settings (gear) → API access → API Key → Generate.</li>' +
+      '<li>Vercel → the mes.fm project → Settings → Environment Variables → add <code>BING_WEBMASTER_KEY</code> (plain project-level variable, Production). Optional: <code>BING_SITE_URL</code> if the site is not registered as <code>https://mes.fm/</code>.</li>' +
+      '<li>Redeploy. Bing’s numbers are then read live (cached for 6 hours).</li></ol></div>';
     else if (b.error) out += '<div class="tu-card gs-setup"><h2>Bing</h2><p>' + esc(b.error) + ' Check the key in Vercel and that <code>BING_SITE_URL</code> matches the site as Bing lists it.</p></div>';
     return out;
   }
@@ -648,6 +661,8 @@
     }
     $('gs-fnote').hidden = !fn.length; $('gs-fnote').textContent = fn.join(' ');
     $('gs-setup').innerHTML = setupHtml();
+    $('gs').classList.toggle('gs-nobing', !!(b && b.none));
+    if (b && b.none && CSRC === 'bing') { CSRC = 'google'; setCsrc('google'); }
     tiles('gs-tiles-g', g); tiles('gs-tiles-b', b, bingFiltered() || b.empty);
     var bn = bingNote(); $('gs-bnote').hidden = !bn; $('gs-bnote').textContent = bn;
     if (TSRC === 'bing' && !bOk() && g.setup) { TSRC = 'google'; setSrc('google'); }
@@ -905,7 +920,7 @@
         });
       });
       var narrow = W < 560;
-      var lab = model.hourly ? fmtH(k) + (DATA.google.cur ? ', ' + fmtD(DATA.google.cur.start, true) : '') : fmtD(k, narrow);
+      var lab = model.hourly ? fmtH(k) + (DATA.google.cur ? ', ' + fmtD(DATA.google.cur.start, true) : '') : fmtDW(k, narrow);
       var html = '<b class="gs-read__d">' + esc(lab) + '</b>';
       if (stackOn) {   // dots on each band's top edge; the readout lists the bands top to bottom with their share, then the total
         out = out.replace(/<circle[^>]*>/g, '');
@@ -916,7 +931,7 @@
           html += '<span class="gs-read__s gs-read__l"><i class="gs-dot" style="background:' + b.color + (b.rest ? ';opacity:0.55' : '') + '"></i><span class="gs-read__ln">' + esc(b.name) + '</span> <span class="gs-read__m on" style="--mc:var(' + q0[2] + ')">' + (m0 === 'i' && narrow ? short(v) : int(v)) + '<small> ' + unit + (tot > 0 && bands.length > 1 ? ' · ' + Math.round(v / tot * 100) + '%' : '') + '</small></span></span>';
         });
         if (bands.length > 1) html += '<span class="gs-read__s"><b>Total ' + (m0 === 'i' && narrow ? short(tot) : int(tot)) + '</b><small> ' + unit + '</small></span>';
-        if (prevTot && prevTot[i] != null) html += '<span class="gs-read__s gs-read__p">vs ' + (model.hourly ? 'the day before' : esc(fmtD(series[0].prevKey ? series[0].prevKey(k) : k, true))) + ': ' + int(prevTot[i]) + '<small> ' + unit + '</small></span>';
+        if (prevTot && prevTot[i] != null) html += '<span class="gs-read__s gs-read__p">vs ' + (model.hourly ? 'the day before' : esc(fmtDW(series[0].prevKey ? series[0].prevKey(k) : k, true))) + ': ' + int(prevTot[i]) + '<small> ' + unit + '</small></span>';
       }
       g.innerHTML = out;
       if (!stackOn) series.forEach(function (sr) {
@@ -933,7 +948,7 @@
         html += '<span class="gs-read__s"><i class="gs-dot gs-dot--' + sr.src.id + '"></i>' + part(x2) + '</span>';
         if (CMP && showTot) {
           var pk = sr.prevKey ? sr.prevKey(k) : null;
-          html += '<span class="gs-read__s gs-read__p">vs ' + (model.hourly ? 'the day before' : esc(fmtD(pk, true))) + ': ' + part(sr.prev(k)) + '</span>';
+          html += '<span class="gs-read__s gs-read__p">vs ' + (model.hourly ? 'the day before' : esc(fmtDW(pk, true))) + ': ' + part(sr.prev(k)) + '</span>';
         }
       });
       if (!stackOn) lseries.forEach(function (sr) {
@@ -1366,13 +1381,13 @@
     function mark(i) {
       AISEL = i;
       var k = xs[i], x = X(i), out = '<line x1="' + x.toFixed(1) + '" x2="' + x.toFixed(1) + '" y1="' + padT + '" y2="' + (padT + ih) + '" stroke="' + cMuted + '" stroke-dasharray="3 3"/>';
-      var html = '<b class="gs-read__d">' + esc(fmtD(k, W < 560)) + '</b>';
+      var html = '<b class="gs-read__d">' + esc(fmtDW(k, W < 560)) + '</b>';
       mets.forEach(function (m, mi) {
         var v = at(k, m[0]);
         if (v != null) out += '<circle cx="' + x.toFixed(1) + '" cy="' + scales[mi].y(v).toFixed(1) + '" r="4.5" fill="' + cssv(m[2]) + '" stroke="' + cssv('--gs-card') + '" stroke-width="2"/>';
         var pv = showPrev ? at(addDays(k, -off), m[0]) : null;
         html += '<span class="gs-read__m on" style="--mc:var(' + m[2] + ')">' + (v == null ? '–' : int(v)) + '<small> ' + (m[0] === 0 && AISRC === 'google' ? 'AI impressions' : m[1].toLowerCase()) + '</small></span>' +
-          (showPrev ? '<span class="gs-read__p">vs ' + esc(fmtD(addDays(k, -off), true)) + ': ' + (pv == null ? '–' : int(pv)) + '</span>' : '');
+          (showPrev ? '<span class="gs-read__p">vs ' + esc(fmtDW(addDays(k, -off), true)) + ': ' + (pv == null ? '–' : int(pv)) + '</span>' : '');
       });
       $('gs-aimark').innerHTML = out; $('gs-airead').innerHTML = html;
     }
@@ -1432,6 +1447,43 @@
   }
 
   if (FILTERS.length && RANGE === '365') { RANGE = '90'; paintRange(); }
+  // ---- property tabs (mes.fm, Karo's site, YouTube / TikTok / Instagram / X profiles ...)
+  var PLAT = { youtube: 'YouTube', tiktok: 'TikTok', instagram: 'Instagram', x: 'X', site: '' };
+  function paintProps() {
+    var el = $('gs-props'); if (!el) return;
+    var list = PROPS || [];
+    $('gs').classList.toggle('gs-prop', !!PROP);
+    if (list.length < 2) { el.hidden = true; return; }
+    el.hidden = false;
+    el.innerHTML = list.map(function (p) {
+      var on = (p.id || '') === PROP, plat = PLAT[p.platform] || '';
+      var name = p.handle ? (p.handle.charAt(0) === '@' ? p.handle : '@' + p.handle) : p.name;
+      return '<button type="button" class="tu-chip gs-prop gs-prop--' + esc(p.platform || 'site') + '" role="tab" data-p="' + esc(p.id || '') + '" aria-selected="' + on + '" aria-pressed="' + on + '"' +
+        (p.url ? ' title="' + esc(p.url) + '"' : '') + '>' + (plat ? '<span class="gs-plat">' + plat + '</span> ' : '') + esc(name) + '</button>';
+    }).join('');
+  }
+  $('gs-props').onclick = function (e) {
+    var b = e.target.closest('button[data-p]'); if (!b || b.dataset.p === PROP) return;
+    PROP = b.dataset.p; SAVE('prop', PROP);
+    if (/[?&]prop=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash);
+    FILTERS = []; try { sessionStorage.removeItem('mes-gsc:filters'); } catch (e2) {} paintFilters();
+    try { LINES = JSON.parse(LS('lines' + (PROP ? ':' + PROP : ''), '[]')); } catch (e3) { LINES = []; }
+    if (!Array.isArray(LINES)) LINES = [];
+    DATA = null; paintProps(); load();
+  };
+  paintProps();
+  (MOCK ? Promise.resolve({ props: [{ id: '', name: 'mes.fm', platform: 'site' }, { id: 'awc', name: 'alpinewestcreative.com', platform: 'site' },
+    { id: 'youtube-mes', name: '@mes', platform: 'youtube', handle: '@mes' }, { id: 'youtube-mestruth', name: '@mestruth', platform: 'youtube', handle: '@mestruth' },
+    { id: 'youtube-hutchisoneffect', name: '@HutchisonEffect', platform: 'youtube', handle: '@HutchisonEffect' },
+    { id: 'tiktok-matheasysolutions', name: '@matheasysolutions', platform: 'tiktok', handle: '@matheasysolutions' },
+    { id: 'instagram-matheasysolutions', name: '@matheasysolutions', platform: 'instagram', handle: '@matheasysolutions' },
+    { id: 'x-matheasysolns', name: '@MathEasySolns', platform: 'x', handle: '@MathEasySolns' }] })
+    : fetch('/api/awc/search-console?props=1', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : {}; }))
+    .then(function (d) {
+      PROPS = d && Array.isArray(d.props) ? d.props : null;
+      if (PROPS && PROP && !PROPS.some(function (p) { return (p.id || '') === PROP; })) { PROP = ''; SAVE('prop', ''); DATA = null; load(); }
+      paintProps();
+    }).catch(function () {});
   load();
   loadAi();
 })();

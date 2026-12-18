@@ -10,7 +10,8 @@
    Pages with their own Fill window can use the same layout: MESPanel.side(section, {stage, open: fn, onChange, close}).
    Stepping (2026-11-28): while a card is open and the page has 2+ cards on show, its bar also has "‹ Prev", a "3 / 9 · title" list
    and "Next ›" to go to the page's other cards without leaving Fill window / full screen (Alt+← / Alt+→; PageUp / PageDown once the
-   card is scrolled to its top / bottom). Titles = opts.title, else the card's first heading. opts.step: false leaves a card out. */
+   card is scrolled to its top / bottom). Titles = opts.title, else the card's first heading. opts.step: false leaves a card out.
+   opts.remember = a name: a refresh of the tab while the card fills the window opens it filled again (sessionStorage mes-panel:fill:<name>). */
 (function () {
   'use strict';
   if (window.MESPanel) return;
@@ -53,7 +54,7 @@
     '.mes-pmini.mes-pright>.mes-ptools .mes-ptb{border-radius:9px 0 0 9px;border-left:1px solid #b9c2cc;border-right:0}' +
     '.mes-ptools>.mes-pgo{display:none}' +
     '.mes-pgone>.mes-ptools{display:none!important}' +
-    '.mes-ptools .mes-ptb{background:rgba(255,255,255,.92);min-height:34px}' +
+    '.mes-ptools .mes-ptb{background:rgba(255,255,255,.92);color:#1f2933;min-height:34px}' +
     'body.dark-mode .mes-ptools .mes-ptb{background:rgba(30,32,36,.92);color:#e3e7ec;border-color:#555}' +
     '.mes-pgrip{display:none}' +
     '.mes-pside:not(.mes-pmini)>.mes-pgrip{display:block;position:absolute;grid-column:auto!important;grid-row:auto!important;top:0;bottom:0;width:14px;margin:0!important;z-index:25;cursor:col-resize;touch-action:none;background:transparent;border:0;padding:0}' +
@@ -276,6 +277,8 @@
     if (on && open && open !== p) setFill(open, false);
     p.sec.classList.toggle('mes-pfill', on);
     document.documentElement.classList.toggle('mes-pfill-on', on);
+    // opts.remember (a name): a refresh of this browser tab comes back in Fill window (sessionStorage, so a new visit starts on the page)
+    if (p.opts.remember) { try { if (on) sessionStorage.setItem('mes-panel:fill:' + p.opts.remember, '1'); else sessionStorage.removeItem('mes-panel:fill:' + p.opts.remember); } catch (e) {} }
     open = on ? p : null;
     paint(p); changed(p);
     if (on) { try { p.sec.focus({ preventScroll: true }); } catch (e) {} }
@@ -383,6 +386,7 @@
     sec.__mesPanel = p; all.push(p);
     bar.appendChild(g);
     paint(p);
+    if (opts.remember) { var was = null; try { was = sessionStorage.getItem('mes-panel:fill:' + opts.remember); } catch (e) {} if (was && !open) setTimeout(function () { if (!open) setFill(p, true); }, 0); }
     if (opts.stage) side(sec, { stage: opts.stage, open: function () { return sec.classList.contains('mes-pfill'); },
       onChange: function (on) { try { if (opts.onChange) opts.onChange(true, on); } catch (e) {} try { window.dispatchEvent(new Event('resize')); } catch (e) {} },
       close: function () { if (fsEl() === sec) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else setFill(p, false); } });

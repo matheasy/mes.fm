@@ -852,6 +852,13 @@ function fmtPoint(key) {
   const h12 = hh % 12 === 0 ? 12 : hh % 12;
   return h12 + (hh < 12 ? 'am' : 'pm');
 }
+// Tooltip label: the same plus the day of the week ("Tue, Oct 13" / "Tue 2pm"): traffic depends a lot on the weekday.
+const WDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+function fmtPointTip(key) {
+  const p = key.split('-').map(function (x) { return parseInt(x, 10); });
+  const wd = WDAYS[new Date(Date.UTC(p[0], p[1] - 1, p[2])).getUTCDay()];
+  return key.indexOf('T') === -1 ? wd + ', ' + fmtPoint(key) : wd + ' ' + fmtPoint(key);
+}
 function fmtDate(iso) {
   const p = iso.split('-');
   return MONTHS[parseInt(p[1], 10) - 1] + ' ' + parseInt(p[2], 10);
@@ -978,7 +985,7 @@ function showTsHover(clientX) {
   c.cross.style.display = 'block';
   c.cross.style.left = pct + '%';
   const d = c.series[0].points[i];
-  let html = '<strong>' + escapeHtml(d.tipLabel || fmtPoint(d.key)) + '</strong>' + (d.partialLabel ? escapeHtml(d.partialLabel) : (i === c.n - 1 ? ' (partial, so far)' : ''));
+  let html = '<strong>' + escapeHtml(d.tipLabel || fmtPointTip(d.key)) + '</strong>' + (d.partialLabel ? escapeHtml(d.partialLabel) : (i === c.n - 1 ? ' (partial, so far)' : ''));
   c.series.forEach(function (x) {
     html += '<br><i style="background:' + x.color + '"></i>' + x.points[i].views.toLocaleString() + ' &middot; ' + escapeHtml(x.label);
   });

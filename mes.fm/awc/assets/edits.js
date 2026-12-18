@@ -23,11 +23,12 @@
     function kindName(k, names) { if (names && typeof names[k] === "string" && names[k]) return names[k]; if (KIND_NAME[k]) return KIND_NAME[k]; var s = String(k).replace(/-/g, " "); return s.charAt(0).toUpperCase() + s.slice(1); }
     function kindOne(k, names) { return (names && names[k]) || KIND_ONE[k] || kindName(k); }
     /* Tab settings kept on the server (edits:meta), so every device shows the same: names, pinned lists, order mode (custom = dragged, az = A-Z). */
+    /* Built-in lists (fix, app, mirror, other) keep their slug but may show any name the user picks (2026-12-12). */
     function cleanName(name) { return String(name || "").replace(/[\u0000-\u001f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 40); }
     function cleanMeta(m) {
         m = m && typeof m === "object" ? m : {};
         var names = {}, pins = [];
-        if (m.names && typeof m.names === "object") Object.keys(m.names).slice(0, 300).forEach(function (k) { var n = cleanName(m.names[k]); if (okKind(k) && n && kindSlug(n) === k) names[k] = n; });
+        if (m.names && typeof m.names === "object") Object.keys(m.names).slice(0, 300).forEach(function (k) { var n = cleanName(m.names[k]); if (okKind(k) && n && (kindSlug(n) === k || KINDS.indexOf(k) >= 0)) names[k] = n; });
         if (Array.isArray(m.pins)) m.pins.slice(0, 100).forEach(function (k) { if (typeof k === "string" && (okKind(k) || k === "all" || k === "queue") && pins.indexOf(k) < 0) pins.push(k); });
         var icons = {};
         if (m.icons && typeof m.icons === "object") Object.keys(m.icons).slice(0, 300).forEach(function (k) { var ic = cleanIcon(m.icons[k]); if ((okKind(k) || k === "all" || k === "queue") && ic) icons[k] = ic; });
@@ -57,7 +58,10 @@
                 return byName(a, b);
             }));
         } else rest = orderTabs(rest, order);
-        return pinned.concat(rest);
+        var out = pinned.concat(rest);
+        /* 2026-12-13 (owner): All is always the first tab, before the pinned lists, and nothing can be moved in front of it */
+        if (out.indexOf("all") > 0) { out.splice(out.indexOf("all"), 1); out.unshift("all"); }
+        return out;
     }
     function okOrder(v) { return typeof v === "number" ? isFinite(v) && Math.abs(v) < 1e15 : false; }
     var STATE_NAME = { todo: "To do", doing: "Doing", done: "Done", wont: "Won't do" };
@@ -693,27 +697,41 @@
     }
     var qPos = {};
     function queueList() { return items.filter(function (x) { return x.qo && (x.st === "todo" || x.st === "doing"); }).sort(function (a, b) { return a.qo - b.qo; }); }
+    /* #mh370, #new-apps, #queue, #all in the address opens that list (slug or shown name); the hash follows the list you pick, so it can be bookmarked / shared (2026-12-12). */
+    var hashK = hashNow();
+    function hashNow() { try { return decodeURIComponent(location.hash.slice(1)).trim(); } catch (e) { return ""; } }
+    function hashMatch(h, kinds) {
+        var low = h.toLowerCase(), sl = E.kindSlug(h);
+        if (low === "all" || low === "queue") return low;
+        if (kinds.indexOf(h) >= 0) return h;
+        if (kinds.indexOf(sl) >= 0) return sl;
+        return kinds.filter(function (k) { return KN(k).toLowerCase() === low || E.kindSlug(KN(k)) === sl; })[0] || "";
+    }
+    function setHash(k) { var want = k ? "#" + k : ""; if (location.hash !== want && history.replaceState) history.replaceState(null, "", location.pathname + location.search + want); }
+    window.addEventListener("hashchange", function () { var h = hashNow(); if (h && h !== pref.k) { hashK = h; render(); } });
     function render() {
         pendingRender = false;
         qPos = {}; queueList().forEach(function (x, i) { qPos[x.id] = i + 1; });
         $("ed-qnote").hidden = pref.k !== "queue";
         var c = E.counts(items, hideKs()), kinds = E.kindsOf(items, userKinds());
+        if (hashK) { var hk = hashMatch(hashK, kinds); if (hk) { pref.k = hk; pref.tool = ""; hashK = ""; savePref(); setTimeout(syncKind, 0); } }
         if (pref.k !== "all" && pref.k !== "queue" && kinds.indexOf(pref.k) < 0) pref.k = "fix";
+        if (!hashK) setHash(pref.k);
         paintTabs(kinds, c);
         var ks = $("ed-kind"), kh = kinds.slice().sort(byName).map(function (k) { return '<option value="' + esc(k) + '">' + esc(KN(k)) + "</option>"; }).join("");
         if (ks.__html !== kh) { var kv = ks.value; ks.innerHTML = kh; ks.__html = kh; if (kv) ks.value = kv; }
         if (window.MESSelect && !ks.__ss && ks.options.length >= 10) MESSelect.enhance(ks, { placeholder: "Find a list…", noun: "lists" });
         root.querySelectorAll(".ed-chip").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.st === pref.st ? "true" : "false"); });
-        $("ed-addlbl").textContent = pref.k === "app" ? "New idea" : pref.k === "fix" ? "New edit" : pref.k === "mirror" ? "New mirror to make" : pref.k === "all" || pref.k === "queue" ? "New item" : "New item in " + KN(pref.k);
-        $("ed-listact").hidden = !isUserList(pref.k);
+        $("ed-addlbl").textContent = meta.names[pref.k] && E.KINDS.indexOf(pref.k) >= 0 ? "New item in " + KN(pref.k) : pref.k === "app" ? "New idea" : pref.k === "fix" ? "New edit" : pref.k === "mirror" ? "New mirror to make" : pref.k === "all" || pref.k === "queue" ? "New item" : "New item in " + KN(pref.k);
+        $("ed-listact").hidden = pref.k === "all" || pref.k === "queue"; $("ed-dellist").hidden = !isUserList(pref.k);
         $("ed-fstar").checked = !!pref.star; $("ed-sort").value = pref.sort; $("ed-sort").disabled = pref.k === "queue";
-        $("ed-cols").value = String(pref.cols || 1); $("ed-picedit-on").checked = pref.picEdit !== false; $("ed-pvon").checked = pref.pv !== false; $("ed-liveon").checked = pref.live !== false; $("ed-clon").checked = pref.cl !== false; $("ed-rallon").checked = !!pref.rall;
+        $("ed-cols").value = String(pref.cols == null ? 1 : pref.cols); $("ed-picedit-on").checked = pref.picEdit !== false; $("ed-pvon").checked = pref.pv !== false; $("ed-liveon").checked = pref.live !== false; $("ed-clon").checked = pref.cl !== false; $("ed-rallon").checked = !!pref.rall;
         paintTools();
         var f = { k: pref.k, st: pref.st, sort: pref.sort, star: pref.star, tool: pref.tool, q: $("ed-q").value, hide: hideKs() };
         var list = E.filter(items, f);
         var L = $("ed-list");
         L.innerHTML = list.map(itemHtml).join("");
-        L.className = "ed-list cols-" + (pref.cols || 1);
+        L.className = "ed-list cols-" + (pref.cols == null ? 1 : pref.cols);   // 0 = Auto (as many ~28em columns as fit)
         L.querySelectorAll("textarea.ed-ta").forEach(livePaint);
         pvNext();
         paintMore();
@@ -830,6 +848,64 @@
             return change({ op: "update", id: it.id, t: t }).then(function (x) { if (x) toast("Picture saved", function () { change({ op: "update", id: it.id, t: old }); }); });
         });
     }
+    /* Pictures open in the site's usual picture viewer (like the mirror pages: zoom 10-800%, wheel / pinch, drag,
+       ‹ › and arrow keys through the item's pictures, Esc closes) with ✂ Edit and Open in a new tab.
+       Ctrl / Cmd / Shift / middle click still opens the picture in a new tab. */
+    var LB = null;
+    function lbBuild() {
+        if (LB) return LB;
+        var css = document.createElement("style"); css.id = "ed-lb-css";
+        css.textContent = ".lightbox-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.96);z-index:2147483647;align-items:center;justify-content:center;padding-bottom:110px}"
+            + ".lightbox-overlay.open{display:flex}.lightbox-image{width:100vw;max-width:100vw;max-height:calc(100vh - 110px);object-fit:contain;display:block}"
+            + ".lightbox-controls{position:fixed;left:50%;bottom:36px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center}"
+            + ".lightbox-counter{background:rgba(0,0,0,.7);color:#fff;font-size:.85em;padding:5px 12px;border-radius:999px}"
+            + ".lightbox-close,.lightbox-prev,.lightbox-next,.lightbox-zoom-btn,.ed-lb-act{display:inline-flex;align-items:center;justify-content:center;background:rgba(0,0,0,.7);color:#fff;border:1px solid rgba(255,255,255,.25);cursor:pointer;font:inherit}"
+            + ".lightbox-close:hover,.lightbox-prev:hover,.lightbox-next:hover,.lightbox-zoom-btn:hover,.ed-lb-act:hover{background:rgba(40,40,40,.95)}"
+            + ".lightbox-close{position:fixed;top:16px;right:16px;width:40px;height:40px;border-radius:50%;font-size:1.3em;z-index:2147483647}"
+            + ".lightbox-prev,.lightbox-next{width:44px;height:44px;border-radius:50%;font-size:1.4em}"
+            + ".ed-lb-act{padding:.45em 1em;border-radius:999px;font-size:.95em;text-decoration:none;gap:.35em}.ed-lb-act--edit{background:#b4234f;border-color:#b4234f}.ed-lb-act--edit:hover{background:#951c41}"
+            + ".lightbox-zoom-controls{position:fixed;top:16px;left:16px;display:flex;align-items:center;gap:6px;z-index:2147483647}"
+            + ".lightbox-zoom-btn{width:40px;height:40px;border-radius:50%;font-size:1.2em;font-weight:700}.lightbox-zoom-level{min-width:3.4em;text-align:center;background:rgba(0,0,0,.7);color:#fff;font-size:.8em;padding:5px 8px;border-radius:999px}"
+            + "#lightboxImage.zoomed{cursor:grab}#lightboxImage.dragging{cursor:grabbing}"
+            + "@media (max-width:600px){.lightbox-prev,.lightbox-next{width:38px;height:38px}.lightbox-close,.lightbox-zoom-btn{width:36px;height:36px}}";
+        document.head.appendChild(css);
+        var o = document.createElement("div"); o.className = "lightbox-overlay"; o.id = "lightboxOverlay"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", "Picture viewer");
+        o.innerHTML = '<div class="lightbox-zoom-controls"><button class="lightbox-zoom-btn" id="lightboxZoomOut" type="button" aria-label="Zoom out">&minus;</button><span class="lightbox-zoom-level" id="lightboxZoomLevel">100%</span><button class="lightbox-zoom-btn" id="lightboxZoomIn" type="button" aria-label="Zoom in">+</button></div>'
+            + '<button class="lightbox-close" type="button" aria-label="Close the picture">&times;</button>'
+            + '<img class="lightbox-image" id="lightboxImage" src="" alt="" referrerpolicy="no-referrer">'
+            + '<div class="lightbox-controls"><button class="lightbox-prev" type="button" aria-label="Previous picture">&#8249;</button><span class="lightbox-counter"></span><button class="lightbox-next" type="button" aria-label="Next picture">&#8250;</button>'
+            + '<button class="ed-lb-act ed-lb-act--edit" type="button" title="Crop, turn or mark up this picture (E)">✂ Edit</button><a class="ed-lb-act ed-lb-new" target="_blank" rel="noopener" title="Open the picture in a new tab">↗ New tab</a></div>';
+        document.body.appendChild(o);
+        var img = o.querySelector("#lightboxImage"), cnt = o.querySelector(".lightbox-counter"), prev = o.querySelector(".lightbox-prev"), next = o.querySelector(".lightbox-next"), ed = o.querySelector(".ed-lb-act--edit"), nw = o.querySelector(".ed-lb-new");
+        LB = { o: o, list: [], i: 0 };
+        LB.show = function (i) {
+            var L = LB.list; LB.i = (i + L.length) % L.length; var a = L[LB.i]; img.src = a.href; nw.href = a.href;
+            cnt.textContent = (LB.i + 1) + " / " + L.length; prev.hidden = next.hidden = cnt.hidden = L.length < 2;
+            var b = a.parentNode && a.parentNode.querySelector(".ed-picedit"); ed.hidden = !b;
+        };
+        LB.close = function () { o.classList.remove("open"); document.body.style.overflow = ""; };
+        o.querySelector(".lightbox-close").onclick = LB.close;
+        prev.onclick = function () { LB.show(LB.i - 1); }; next.onclick = function () { LB.show(LB.i + 1); };
+        ed.onclick = function () { var a = LB.list[LB.i], b = a && a.parentNode.querySelector(".ed-picedit"); LB.close(); if (b) b.click(); };
+        o.addEventListener("click", function (e) { if (e.target === o) LB.close(); });
+        document.addEventListener("keydown", function (e) {
+            if (!o.classList.contains("open")) return;
+            if (e.key === "Escape") { e.preventDefault(); LB.close(); }
+            else if (e.key === "ArrowLeft") LB.show(LB.i - 1); else if (e.key === "ArrowRight") LB.show(LB.i + 1);
+            else if ((e.key === "e" || e.key === "E") && !ed.hidden) ed.click();
+        });
+        var sc = document.createElement("script"); sc.src = "/main_js/lightbox-zoom.js"; document.head.appendChild(sc);
+        return LB;
+    }
+    document.addEventListener("click", function (e) {
+        var a = e.target.closest && e.target.closest("#ed a.ed-pic"); if (!a) return;
+        if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        var lb = lbBuild(), box = a.closest(".ed-pics, .ed-live, li") || a.parentNode;
+        lb.list = Array.prototype.filter.call(box.querySelectorAll("a.ed-pic"), function (x) { return !x.closest("[hidden]"); });
+        if (lb.list.indexOf(a) < 0) lb.list = [a];
+        lb.show(lb.list.indexOf(a)); lb.o.classList.add("open"); document.body.style.overflow = "hidden";
+    });
     /* ✂ Edit on a picture in a text box still being typed: swap the link in that box (saved with the item / reply as usual). */
     root.addEventListener("click", function (e) {
         var b = e.target.closest('.ed-live [data-a="picedit"]'); if (!b) return;
@@ -877,7 +953,7 @@
        end the drag (the tabs wrap onto several rows, so moving one means moving up / down too, which pan-y gave to the page). */
     function liftTab(d) { d.on = true; d.b.classList.add("ed-tabdrag"); try { d.b.setPointerCapture(d.id); } catch (er) {} }
     $("ed-tablist").addEventListener("pointerdown", function (e) {
-        var b = e.target.closest(".ed-tab[data-k]"); if (!b || e.button > 0) return;
+        var b = e.target.closest(".ed-tab[data-k]"); if (!b || e.button > 0 || b.dataset.k === "all") return;   // All stays first
         if (tabDrag && tabDrag.hold) clearTimeout(tabDrag.hold);
         var r = tabBox(b), touch = e.pointerType === "touch";
         var d = tabDrag = { b: b, x: e.clientX, y: e.clientY, ox: e.clientX - r.l, oy: e.clientY - r.t, on: false, id: e.pointerId, touch: touch };
@@ -901,7 +977,7 @@
         }
         e.preventDefault();
         var box = $("ed-tablist"), tabs = [].slice.call(box.querySelectorAll(".ed-tab[data-k]")), best = null, bd = 1e9, cx = e.clientX - d.ox + d.b.offsetWidth / 2, cy = e.clientY - d.oy + d.b.offsetHeight / 2;
-        tabs.forEach(function (t) { if (t === d.b) return; var r = tabBox(t); var dist = Math.hypot(cx - (r.l + r.w / 2), (cy - (r.t + r.h / 2)) * 2); if (dist < bd) { bd = dist; best = t; } });
+        tabs.forEach(function (t) { if (t === d.b || t.dataset.k === "all") return; var r = tabBox(t); var dist = Math.hypot(cx - (r.l + r.w / 2), (cy - (r.t + r.h / 2)) * 2); if (dist < bd) { bd = dist; best = t; } });
         if (best) {
             var r = tabBox(best), after = cx > r.l + r.w / 2, ref = after ? best.nextSibling : best;
             if (after ? best.nextElementSibling !== d.b : best.previousElementSibling !== d.b) {
@@ -927,7 +1003,13 @@
             setTimeout(function () { d.b.style.transition = ""; }, 200);
             tabDragged = Date.now(); saveTabOrder();
             var dom = [].map.call($("ed-tablist").querySelectorAll(".ed-tab[data-k]"), function (b) { return b.dataset.k; });
-            meta.pins = dom.filter(function (k) { return meta.pins.indexOf(k) >= 0; });
+            /* 2026-12-13: pinned lists always come first, so a list dropped in among / in front of them becomes pinned there, and a pinned
+               list dropped after an unpinned one is unpinned (otherwise it snapped back and Queue could never reach the front) */
+            var dk = d.b.dataset.k, di = dom.indexOf(dk), isPin = function (k) { return meta.pins.indexOf(k) >= 0; };
+            var pinAfter = dom.slice(di + 1).some(isPin), freeBefore = dom.slice(0, di).some(function (k) { return k !== "all" && !isPin(k); });
+            if (!isPin(dk) && pinAfter) { meta.pins.push(dk); toast("Pinned “" + (dk === "queue" ? "Queue" : KN(dk)) + "” there (pinned lists come first)."); }
+            else if (isPin(dk) && freeBefore) meta.pins = meta.pins.filter(function (k) { return k !== dk; });
+            meta.pins = dom.filter(function (k) { return k !== "all" && meta.pins.indexOf(k) >= 0; });
             if (meta.mode !== "custom") { meta.mode = "custom"; saveMeta("Switched to your own order: tab order saved."); } else if (meta.pins.length) saveMeta("Tab order saved."); else toast("Tab order saved (in this browser).");
         }
         if (pendingRender && !drag && !Object.keys(open).length) load(true);
@@ -935,14 +1017,14 @@
     document.addEventListener("pointerup", endTabDrag); document.addEventListener("pointercancel", endTabDrag);
     $("ed-tablist").addEventListener("keydown", function (e) {
         var b = e.target.closest(".ed-tab[data-k]"); if (!b || !e.altKey || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
-        e.preventDefault(); var box = $("ed-tablist"), tabs = [].slice.call(box.querySelectorAll(".ed-tab[data-k]")), i = tabs.indexOf(b);
+        e.preventDefault(); if (b.dataset.k === "all") return; var box = $("ed-tablist"), tabs = [].slice.call(box.querySelectorAll(".ed-tab[data-k]:not([data-k='all'])")), i = tabs.indexOf(b);
         if (e.key === "ArrowLeft" && i > 0) box.insertBefore(b, tabs[i - 1]); else if (e.key === "ArrowRight" && i < tabs.length - 1) box.insertBefore(b, tabs[i + 1].nextSibling);
         b.focus(); saveTabOrder();
     });
     root.querySelector(".ed-tabs").addEventListener("click", function (e) {
         if (Date.now() - tabDragged < 400) { e.preventDefault(); return; }
         if (e.target.closest("#ed-newlist")) { newList(); return; }
-        var b = e.target.closest(".ed-tab"); if (!b) return; pref.k = b.dataset.k; pref.tool = ""; savePref(); render(); syncKind();
+        var b = e.target.closest(".ed-tab"); if (!b) return; hashK = ""; pref.k = b.dataset.k; pref.tool = ""; savePref(); render(); syncKind();
     });
     function paintTabs(kinds, c) {
         var box = $("ed-tablist"), many = kinds.length + 2 > 9, find = $("ed-tfind"), q = many ? E.kindSlug(find.value).replace(/-/g, "") : "";
@@ -956,7 +1038,7 @@
         if (pref.hideEmpty) keys = keys.filter(function (k) { var keep = k === "all" || k === "queue" || k === pref.k || c[k] > 0; if (!keep) hidden++; return keep; });
         if (q) keys = keys.filter(function (k) { var n = k === "all" ? "all" : k === "queue" ? "queue" : KN(k); return k === pref.k || E.kindSlug(n).replace(/-/g, "").indexOf(q) >= 0 || k.replace(/[-\/]/g, "").indexOf(q) >= 0; });
         var own = meta.icons || {}, ic = function (k, d) { return own[k] ? esc(own[k]) + " " : d; };
-        var h = keys.map(function (k) { return k === "all" ? tab("all", ic("all", "") + "All") : k === "queue" ? tab("queue", ic("queue", "📋 ") + "Queue") : tab(k, ic(k, meta.pins.indexOf(k) >= 0 ? "" : ICON[k] || "🗂 ") + esc(KN(k))); }).join("")
+        var h = keys.map(function (k) { return k === "all" ? tab("all", ic("all", "★ ") + "All") : k === "queue" ? tab("queue", ic("queue", "📋 ") + "Queue") : tab(k, ic(k, meta.pins.indexOf(k) >= 0 ? "" : ICON[k] || "🗂 ") + esc(KN(k))); }).join("")
             + '<button type="button" class="ed-tab ed-tabnew" id="ed-newlist" title="Make a list of your own">＋ List</button>';
         if (box.__html !== h) { box.innerHTML = h; box.__html = h; }
         var pb = $("ed-tpin"), on = meta.pins.indexOf(pref.k) >= 0;
@@ -992,14 +1074,25 @@
             .catch(function (e) { toast(e.message || "Couldn't save the list settings"); });
     }
     /* What the user typed as a list name, kept when it differs from the plain one made from the slug (so "AI" stays "AI", not "Ai"). */
-    function keepName(k, typed) { var n = E.cleanName(typed); if (n && E.kindSlug(n) === k && n !== E.kindName(k)) meta.names[k] = n; else delete meta.names[k]; }
+    function keepName(k, typed) { var n = E.cleanName(typed); if (n && (E.kindSlug(n) === k || E.KINDS.indexOf(k) >= 0) && n !== E.KIND_NAME[k] && n !== E.kindName(k, {})) meta.names[k] = n; else delete meta.names[k]; }
     $("ed-tpin").onclick = function () {
         var k = pref.k, i = meta.pins.indexOf(k);
+        if (k === "all") { toast("All is always first; it doesn't need a pin."); return; }
         if (i >= 0) meta.pins.splice(i, 1); else meta.pins.push(k);
         saveMeta(i >= 0 ? "Unpinned" : "Pinned: it now comes first");
     };
     /* List icon: pick an emoji (or type one) for the list you are on; kept in meta.icons on the server. */
     var ICON_CHOICES = ["🔧","🛠️","💡","🪞","🗒","🗂","📋","⭐","🔥","✅","📌","🚀","🎨","🎮","🧮","📈","💰","🪙","🐝","🎬","🎵","📷","📝","📚","🧪","⚛️","🌍","🗺️","🏠","🚗","❤️","🤖","🔍","📣","🧹","⏰"];
+    var emojiP = null;
+    function emojiList() {
+        if (!emojiP) emojiP = fetch("/emoji/js/emoji.js").then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.text(); }).then(function (t) {
+            var out = [], seen = {}, re = /\{ c: "([^"]+)", n: "([^"]*)"(?:, k: "([^"]*)")?/g, m;
+            while ((m = re.exec(t))) if (!seen[m[1]]) { seen[m[1]] = 1; out.push({ c: m[1], n: m[2].toLowerCase(), k: (m[3] || "").toLowerCase() }); }
+            if (!out.length) throw new Error("no emoji");
+            return out;
+        }).catch(function (e) { emojiP = null; throw e; });
+        return emojiP;
+    }
     $("ed-ticon").onclick = function (e) {
         e.stopPropagation();
         var old = $("ed-iconpop"); if (old) { old.remove(); return; }
@@ -1007,7 +1100,8 @@
         var pop = document.createElement("div"); pop.id = "ed-iconpop"; pop.className = "ed-iconpop"; pop.setAttribute("role", "dialog"); pop.setAttribute("aria-label", "Icon for this list");
         pop.innerHTML = '<div class="ed-iconhd">Icon for “' + esc(k === "all" ? "All" : k === "queue" ? "Queue" : KN(k)) + '”</div><div class="ed-icongrid">'
             + ICON_CHOICES.map(function (c) { return '<button type="button" class="ed-iconbtn' + (c === cur ? " is-on" : "") + '" data-ic="' + c + '" aria-label="' + c + '">' + c + "</button>"; }).join("")
-            + '</div><div class="ed-iconrow"><input type="text" id="ed-iconown" maxlength="8" placeholder="Or type / paste one" aria-label="Your own icon" value="' + esc(cur) + '"><button type="button" class="ed-tctl" id="ed-iconok">Use</button><button type="button" class="ed-tctl" id="ed-icondef">Default</button></div>';
+            + '</div><div class="ed-iconrow"><input type="search" id="ed-iconq" placeholder="Search all emoji…" aria-label="Search all emoji (from the MES Emoji Copier)"></div><div class="ed-icongrid" id="ed-iconres" hidden></div>'
+            + '<div class="ed-iconrow"><input type="text" id="ed-iconown" maxlength="8" placeholder="Or type / paste one" aria-label="Your own icon" value="' + esc(cur) + '"><button type="button" class="ed-tctl" id="ed-iconok">Use</button><button type="button" class="ed-tctl" id="ed-icondef">Default</button></div>';
         this.parentNode.appendChild(pop);
         var set = function (v) {
             var c = E.cleanIcon(v); meta.icons = meta.icons || {};
@@ -1015,6 +1109,23 @@
             pop.remove(); saveMeta(c ? "Icon set" : "Icon back to the default");
         };
         pop.addEventListener("click", function (ev) { ev.stopPropagation(); var b = ev.target.closest("[data-ic]"); if (b) set(b.getAttribute("data-ic")); });
+        /* Search every emoji of mes.fm/emoji: its list (c = emoji, n = name, k = keywords) is read from the page's own script the first time you type. */
+        var qT = 0;
+        $("ed-iconq").oninput = function () {
+            var q = this.value.trim().toLowerCase(), res = $("ed-iconres");
+            clearTimeout(qT);
+            qT = setTimeout(function () {
+                if (!q) { res.hidden = true; res.innerHTML = ""; return; }
+                emojiList().then(function (list) {
+                    var words = q.split(/\s+/), hits = list.filter(function (e) { var t = e.n + " " + e.k; return words.every(function (w) { return t.indexOf(w) >= 0; }); }).slice(0, 56);
+                    res.hidden = false;
+                    res.innerHTML = hits.length ? hits.map(function (e) { return '<button type="button" class="ed-iconbtn" data-ic="' + esc(e.c) + '" title="' + esc(e.n) + '" aria-label="' + esc(e.n) + '">' + esc(e.c) + "</button>"; }).join("")
+                        : '<span class="ed-note" style="grid-column:1/-1">No emoji called that.</span>';
+                    res.insertAdjacentHTML("beforeend", '<a class="ed-note" style="grid-column:1/-1" href="/emoji?q=' + encodeURIComponent(q) + '" target="_blank" rel="noopener">More on the Emoji Copier ↗</a>');
+                }, function () { res.hidden = false; res.innerHTML = '<a class="ed-note" style="grid-column:1/-1" href="/emoji?q=' + encodeURIComponent(q) + '" target="_blank" rel="noopener">Search on the Emoji Copier ↗</a>'; });
+            }, 150);
+        };
+        $("ed-iconq").onkeydown = function (ev) { if (ev.key === "Enter") { var b = $("ed-iconres").querySelector("[data-ic]"); if (b) set(b.getAttribute("data-ic")); } };
         $("ed-iconok").onclick = function () { set($("ed-iconown").value); };
         $("ed-icondef").onclick = function () { set(""); };
         $("ed-iconown").onkeydown = function (ev) { if (ev.key === "Enter") set(this.value); if (ev.key === "Escape") pop.remove(); };
@@ -1036,9 +1147,15 @@
     function saveKinds(a) { lsSet(KINDS_KEY, JSON.stringify(a)); }
     /* Rename: every item moves to the new list slug (the name shown is made from it). */
     $("ed-rename").onclick = function () {
-        var old = pref.k; if (!isUserList(old)) return;
+        var old = pref.k; if (old === "all" || old === "queue") return;
         var name = prompt("New name for the list “" + KN(old) + "” (letters, digits, spaces and / are fine, e.g. 9/11):", KN(old));
         if (name == null) return;
+        if (!isUserList(old)) {
+            /* Built-in list (Fixes, New apps, Mirrors, Other): only the name shown changes; its items stay where they are. Empty = the default name. */
+            var nm = E.cleanName(name), sl = E.kindSlug(nm);
+            if (nm && sl !== old && E.kindsOf(items, userKinds()).indexOf(sl) >= 0) { toast("There is already a list called “" + KN(sl) + "”."); return; }
+            keepName(old, nm); saveMeta(nm ? "Renamed to “" + KN(old) + "”" : "Name back to “" + KN(old) + "”"); return;
+        }
         var k = E.kindSlug(name);
         if (!E.okKind(k)) { toast("Use at least two characters for the name."); return; }
         if (k === old) { if (E.cleanName(name) !== KN(old)) { keepName(k, name); saveMeta("Renamed to “" + KN(k) + "”"); } else toast("That is already its name."); return; }
@@ -1082,7 +1199,9 @@
         e.preventDefault(); MESSelect.enhance(sel, { placeholder: "Find a list…", noun: "lists" });
         var b = sel.parentNode.querySelector(".ss-btn"); if (b) setTimeout(function () { b.click(); }, 0);
     });
-    $("ed-cols").onchange = function () { pref.cols = +this.value || 1; savePref(); render(); };
+    $("ed-cols").onchange = function () { var v = +this.value; pref.cols = isFinite(v) ? v : 1; savePref(); render(); };
+    /* Fill window / Full screen of the whole list (2026-12-13: a dashboard on a very wide screen, with Auto or 4-6 columns) */
+    if (window.MESPanel && $("ed-fillbar")) window.MESPanel.add(root, { bar: $("ed-fillbar"), step: false, title: "MES Edits" });
     $("ed-picedit-on").onchange = function () { pref.picEdit = this.checked; savePref(); };
     $("ed-clon").onchange = function () { pref.cl = this.checked; rShowCl = {}; savePref(); render(); };
     $("ed-rallon").onchange = function () { pref.rall = this.checked; rAll = {}; savePref(); render(); };
