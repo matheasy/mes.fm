@@ -3537,5 +3537,18 @@
       }
     ],
     "namedLinks": []
+  },
+  "https://mes.fm/huion-tablet-mac": {
+    "image": "https://mes.fm/huion-tablet-mac/img/share.jpg",
+    "watchLinks": [
+      {
+        "label": "YouTube",
+        "href": "https://youtube.com/shorts/M5OTaUjatA0"
+      },
+      {
+        "label": "Telegram",
+        "href": "https://t.me/meslinks/35776"
+      }
+    ]
   }
 }

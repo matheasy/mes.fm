@@ -95,6 +95,15 @@ const PAGES = [
     description: "Dr. Judy Wood's EM 304 exam problem from February 6, 2003: the Space Shuttle Columbia disaster as a thermal expansion problem.",
   },
   {
+    // mes.fm/math-shorts: MES's short videos (newest first, sectionId mathShorts). Tile icon img/math-shorts-icon.jpg =
+    // 900x600 frame of the NEWEST short: remake it and bump iconVersion when a new short goes at the top.
+    slug: "math-shorts",
+    sectionId: "mathShorts",
+    iconVersion: 1,
+    tileLabel: "MES Math Shorts",
+    description: "Short MES videos: quick looks at math, the tools MES uses to make the tutorials, and the free MES apps.",
+  },
+  {
     slug: "youtube",
     sectionId: "mathYoutube",
     tileLabel: "MES YouTube: All Videos",
@@ -371,6 +380,14 @@ const SECTIONS = [
       { href: "https://mes.fm/keplers-laws", title: "Applied Project: Kepler's Laws of Planetary Motion", playlistHref: "https://www.youtube.com/playlist?list=PLai3U8-WIK0FSh63mgXOKLQ41H4dkzbaY" },
       { href: "https://mes.fm/vector-functions-review", title: "Review: Concept Check & True-False Quiz", playlistHref: "https://www.youtube.com/playlist?list=PLAsz0y2lc-c4" },
       { href: "https://mes.fm/vector-functions-problems-plus", title: "Problems Plus", playlistHref: "https://www.youtube.com/playlist?list=PLHNdnBXVWSlo" },
+    ],
+  },
+  {
+    // mes.fm/math-shorts: newest first (add new shorts at the TOP, seed link-meta.json while the page is undeployed).
+    id: "mathShorts",
+    title: "MES Math Shorts",
+    items: [
+      { href: "https://mes.fm/huion-tablet-mac", title: "New Huion Writing Screen on a Mac + MES Notes App" },
     ],
   },
 ];
