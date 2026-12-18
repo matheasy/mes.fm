@@ -23,7 +23,7 @@
         Array.prototype.forEach.call(g.children, function (c) {
             var d = getComputedStyle(c).display;
             if (d === "contents") Array.prototype.forEach.call(c.children, function (k) { out.push(k); });
-            else if (d !== "none" && getComputedStyle(c).position !== "absolute") out.push(c);
+            else if (d !== "none" && !/^(absolute|fixed)$/.test(getComputedStyle(c).position)) out.push(c);   // a card being dragged (fixed) takes no slot
         });
         return out;
     }
