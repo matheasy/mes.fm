@@ -3542,8 +3542,20 @@
     "image": "https://mes.fm/huion-tablet-mac/img/share.jpg",
     "watchLinks": [
       {
+        "label": "3Speak",
+        "href": "https://3speak.tv/shorts?v=mes/new-huion-writing-screen-on-463"
+      },
+      {
         "label": "YouTube",
         "href": "https://youtube.com/shorts/M5OTaUjatA0"
+      },
+      {
+        "label": "Rumble",
+        "href": "https://rumble.com/v7k46f0-new-huion-writing-screen-on-a-mac-mes-notes-app-.html"
+      },
+      {
+        "label": "Hive",
+        "href": "https://peakd.com/hive-124838/@mes/new-huion-writing-screen-on-463"
       },
       {
         "label": "Telegram",
