@@ -3388,6 +3388,7 @@
 										tx = tx.replace(/(<(?:\w+:)?table\b[^>]*?\sref=")[^"]*(")/, "$1" + tr.ref + "$2").replace(/(<(?:\w+:)?autoFilter\b[^>]*?\sref=")[^"]*(")/, "$1" + tr.af + "$2");
 										tx = tx.replace(/<(?:\w+:)?sortState\b[\s\S]*?<\/(?:\w+:)?sortState>|<(?:\w+:)?sortState\b[^>]*\/>/g, "");
 									}
+									if (info.tableUnfilter && info.tableUnfilter[t.part]) tx = tx.replace(/<(?:\w+:)?filterColumn\b[\s\S]*?<\/(?:\w+:)?filterColumn>|<(?:\w+:)?filterColumn\b[^>]*\/>/g, "").replace(/<(?:\w+:)?sortState\b[\s\S]*?<\/(?:\w+:)?sortState>|<(?:\w+:)?sortState\b[^>]*\/>/g, "");   // its filter was cleared here
 									// a header that still says the same keeps its name as written (Excel codes line breaks as _x000a_; a raw line break
 									// in the attribute reads back as a space and Excel "repairs" the file)
 									if (names) tx = tx.replace(/(<(?:\w+:)?tableColumn\b[^>]*?\bname=")([^"]*)(")/g, function (m, a, nm, c) { var n = names[k2++]; if (n == null || n === "" || colNameEq(unescName(nm), n)) return m; return a + escName(n) + c; });
@@ -5291,9 +5292,9 @@
 			var f = op.ch[0], dr = f ? displayRow(f.r) : null;
 			if (dr != null) { sel.ar = sel.fr = dr; sel.ac = sel.fc = f.c; }
 		} else if (op.k === "struct") {
-			restore(isRedo ? op.after : op.before);
+			var oldV = views; restore(isRedo ? op.after : op.before);
 			if (op.si != null && op.si < wb.SheetNames.length) si = op.si;
-			afterStruct();
+			afterStruct(oldV);
 		}
 		to.push(op); undoBtns();
 		afterChange(true);
@@ -5331,10 +5332,20 @@
 	// what ooxml.js read for a sheet and that moves with inserted / deleted rows: tables, conditional formatting, row styles
 	function modelSnap(w) { var x = sx(w); if (!x) return null; return { tables: x.tables.map(function (t) { return [t, t.g, t.ref]; }), cf: x.cf.map(function (r) { return [r, r.ranges, r.formulas]; }), cfRaw: x.cfRaw.slice(), rowXf: x.rowXf }; }
 	function modelRestore(w, m) { var x = sx(w); if (!x || !m) return; x.tables = m.tables.map(function (a) { a[0].g = a[1]; a[0].ref = a[2]; return a[0]; }); x.cf = m.cf.map(function (a) { a[0].ranges = a[1]; a[0].formulas = a[2]; a[0].__v = -1; return a[0]; }); x.cfRaw = m.cfRaw.slice(); x.rowXf = m.rowXf; }
-	function afterStruct() { resetCalc(); views = {}; si = Math.min(si, wb.SheetNames.length - 1); dims(); layout(); ensureView(); renderSheets(); clampSel(); }
+	// a table whose file filter was changed / cleared here (view.tov) stays that way after rows or columns change: otherwise the
+	// rows Excel saved as hidden came back hidden, which looked like the file had gone back to its saved filter
+	function keepTov(old) {
+		Object.keys(old || {}).forEach(function (n) {
+			var o = old[n], w = wb.Sheets[n], x = w && sx(w); if (!o || !o.tov || !x || !x.tables) return;
+			var tov = {}, any = false;
+			Object.keys(o.tov).forEach(function (name) { x.tables.forEach(function (t) { if (t.name === name && t.g) { tov[name] = [t.g.s.r + (t.header ? 1 : 0), t.g.e.r - (t.totals ? 1 : 0)]; any = true; } }); });
+			if (any) views[n] = { sort: null, filters: [], rows: null, tov: tov };
+		});
+	}
+	function afterStruct(old) { resetCalc(); views = {}; keepTov(old); si = Math.min(si, wb.SheetNames.length - 1); dims(); layout(); ensureView(); renderSheets(); clampSel(); }
 	function struct(label, fn, soft) {
 		if (editing) commitEdit();
-		var hadView = isSF();
+		var hadView = isSF(), oldViews = Object.assign({}, views);
 		if (view()) { views[wb.SheetNames[si]] = null; layout(); }
 		if (file && soft === "rows") file.rowStructN = (file.rowStructN || 0) + 1;
 		else if (file && !soft) file.structN = (file.structN || 0) + 1;
@@ -5344,7 +5355,7 @@
 		resetCalc();
 		if (changedF && changedF.length) { var C = ensureCalc(), res = C.recalc(changedF); res.stale.forEach(function (p) { stale[p.si + ":" + p.r + ":" + p.c] = p.unknown; }); }
 		pushUndo({ k: "struct", before: before, after: after, si: s0, label: label });
-		afterStruct(); jStruct();
+		afterStruct(oldViews); jStruct();
 		afterChange(true);
 		if (hadView) note("The sort / filter view was cleared before changing rows or columns.");
 	}
@@ -6458,7 +6469,7 @@
 		cur.key = file.key; cur.lazy = false; cur.name = file.name; cur.size = file.size; cur.wb = wb; cur.file = file;
 		if (opt && opt.pos) { restorePos(opt.pos); if (file.kind !== "text") wb.__pos = opt.pos; }
 		if (opt && opt.link) relink(file, opt.link);
-		renderTabs(); sessionSoon();
+		renderTabs(); sessionSoon(); lockPaint(false);
 	}
 	function restorePos(p) {
 		if (p.si > 0 && p.si < wb.SheetNames.length && p.si !== si) showSheet(p.si);
@@ -6480,7 +6491,7 @@
 		if ($("xl-q").value) runFind(true);
 		if (cloud) { cloud.refresh(); if (file.dirty) cloud.changed(file); }
 		scroll.focus({ preventScroll: true });
-		renderTabs(); sessionSoon();
+		renderTabs(); sessionSoon(); lockPaint();
 	}
 	// a cloud link can only save the workbook on screen, so a pending save goes out before switching
 	function leaveCur() {
@@ -6531,17 +6542,78 @@
 		if (editing) cancelEdit();
 		wb = null; file = null; cur = null; calc = null; views = {}; stale = {}; undo = []; redo = []; undoBtns(); clip = null;
 		emptyEl.hidden = false; $("xl-stabs").innerHTML = ""; cellsEl.innerHTML = ""; $("xl-objs").innerHTML = ""; $("xl-filterbar").hidden = true;
-		fxin.value = ""; nameBox.value = ""; renderName(); status(); showRecent();
+		fxin.value = ""; nameBox.value = ""; renderName(); status(); showRecent(); lockPaint(false);
 		if (cloud) cloud.refresh();
 	}
+	/* ---------- lock a tab of a password file ----------
+	   🔒 on the tab (or "Lock all" / Lock by itself after N minutes doing nothing): the tab's sheets, formula bar, tools and
+	   any open dialog are hidden and it needs the file's password to show again. The workbook stays in this page's memory
+	   (closing the tab or the browser tab drops it; after a refresh the file asks for its password anyway), so unsaved
+	   edits and undo are kept. Keys and pastes do nothing to a locked tab. */
+	function canLock(t) { var f = tabFile(t); return !!(f && f.pw && f.keepPw); }
+	function curLocked() { return !!(cur && cur.lk && wb); }
+	function lockTab(t, quiet) {
+		if (!t || !canLock(t) || t.lk) return;
+		if (t === cur) { if (editing && !commitEdit()) cancelEdit(); flushAutosave(); clip = null; closeTf(); pvClose(); document.querySelectorAll("#xl .xl-pwbg, #xl .xl-menu:not([hidden])").forEach(function (el) { if (el.classList.contains("xl-pwbg")) el.remove(); else el.hidden = true; }); }
+		t.lk = true; renderTabs(); lockPaint();
+		if (!quiet) toast("Locked: it needs the password to show again");
+	}
+	function lockAll(auto) {
+		var n = 0; tabs.forEach(function (t) { if (!t.lk && canLock(t)) { lockTab(t, true); n++; } });
+		if (n && !auto) toast(n === 1 ? "1 password file locked" : n + " password files locked");
+		else if (!n && !auto) toast("No open password file to lock");
+	}
+	function lockPaint(focus) {
+		var on = curLocked(), ov = $("xl-lockov");
+		$("xl").classList.toggle("xl-tablocked", on);
+		if (!ov) return;
+		ov.hidden = !on; if (!on) return;
+		ov.querySelector(".xl-pwf").textContent = file ? file.name : "";
+		var inp = ov.querySelector("#xl-lkin"); inp.value = ""; ov.querySelector(".xl-pwmsg").textContent = "";
+		ov.querySelector("#xl-lkauto").value = String(S.autoLock || 0);
+		if (focus !== false) setTimeout(function () { if (curLocked()) inp.focus(); }, 30);
+	}
+	(function () {
+		var ov = document.createElement("div"); ov.className = "xl-lockov"; ov.id = "xl-lockov"; ov.hidden = true;
+		ov.innerHTML = '<form class="xl-pw" autocomplete="off"><h3>&#128274;&#xFE0E; This tab is locked</h3><p class="xl-pwf"></p>' +
+			'<label for="xl-lkin">Password of the file</label><div class="xl-pwrow"><input id="xl-lkin" type="password" autocomplete="off" spellcheck="false"><button type="button" class="xl-pweye" aria-pressed="false" title="Show the password">Show</button></div>' +
+			'<p class="xl-pwmsg" aria-live="polite"></p>' +
+			'<p class="xl-pwhelp">The other tabs still work. Your unsaved edits are kept. Closing the browser tab, or a refresh, drops the unlocked copy: the file then asks for its password when it opens.</p>' +
+			'<label for="xl-lkauto">Lock password files by themselves</label><div class="xl-pwrow"><select id="xl-lkauto" class="xl-in"><option value="0">Only when I click &#128275;&#xFE0E;</option><option value="2">after 2 minutes doing nothing</option><option value="5">after 5 minutes doing nothing</option><option value="15">after 15 minutes doing nothing</option><option value="30">after 30 minutes doing nothing</option><option value="60">after 1 hour doing nothing</option></select></div>' +
+			'<div class="xl-pwbtns" style="margin-top:14px"><button type="submit" class="xl-btn xl-btn--primary">Unlock</button></div></form>';
+		var app = $("xl-app"), top = app.querySelector(".xl-top"); app.insertBefore(ov, top ? top.nextSibling : app.firstChild);
+		var inp = ov.querySelector("#xl-lkin"), msg = ov.querySelector(".xl-pwmsg"), eye = ov.querySelector(".xl-pweye");
+		eye.onclick = function () { var sh = inp.type === "password"; inp.type = sh ? "text" : "password"; eye.textContent = sh ? "Hide" : "Show"; eye.setAttribute("aria-pressed", String(sh)); inp.focus(); };
+		ov.querySelector("#xl-lkauto").onchange = function () { S.autoLock = +this.value || 0; save(); };
+		ov.querySelector("form").onsubmit = function (e) {
+			e.preventDefault(); if (!curLocked()) return;
+			if (inp.value !== file.pw) { msg.className = "xl-pwmsg is-err"; msg.textContent = inp.value ? "That is not the password of this file." : "Type the password first."; inp.select(); return; }
+			cur.lk = false; inp.value = ""; inp.type = "password"; eye.textContent = "Show"; lockPaint(); renderTabs();
+			render(); drawObjects(true); scroll.focus({ preventScroll: true });
+		};
+		// a locked tab takes no keys, pastes or drops of cells (the lock form and the file tabs still work)
+		var guard = function (e) {
+			if (!curLocked()) return;
+			var t = e.target; if (t && t.closest && (t.closest("#xl-lockov") || t.closest("#xl-ftabs") || t.closest("#xl-addmenu"))) return;
+			if (e.type === "keydown" && e.altKey && (e.key === "PageUp" || e.key === "PageDown")) return;
+			if (e.type === "keydown" && t && t.closest && !t.closest("#xl")) return;   // keys elsewhere on the page
+			e.stopPropagation(); if (e.type !== "keydown" || e.key !== "Tab") e.preventDefault();
+		};
+		window.addEventListener("keydown", guard, true); window.addEventListener("paste", guard, true); window.addEventListener("cut", guard, true); window.addEventListener("copy", guard, true);
+		// lock by itself after a while with nothing done on the page
+		var last = Date.now(), bump = function () { last = Date.now(); };
+		["pointerdown", "keydown", "wheel"].forEach(function (ev) { window.addEventListener(ev, bump, { capture: true, passive: true }); });
+		setInterval(function () { var m = +S.autoLock || 0; if (m && Date.now() - last > m * 60000 && tabs.some(function (t) { return !t.lk && canLock(t); })) lockAll(true); }, 15000);
+	})();
 	function renderTabs() {
 		var box = $("xl-ftabs"); if (!box) return;
 		box.hidden = !tabs.length; $("xl").classList.toggle("xl-hastabs", !!tabs.length);
 		box.innerHTML = tabs.map(function (t, i) {
-			var f = tabFile(t), name = f ? f.name : t.name || "Spreadsheet", dirty = f ? f.dirty : false, on = t === cur, ln = f && f.__mcl;
-			return '<div class="xl-ftab' + (on ? " is-on" : "") + '" draggable="true" data-ti="' + i + '"><button type="button" role="tab" class="xl-ftab-b" aria-selected="' + on + '" data-ti="' + i + '" title="' + esc(name) + (ln ? " · kept saved to " + esc(ln.name) : "") + '">' +
+			var f = tabFile(t), name = f ? f.name : t.name || "Spreadsheet", dirty = f ? f.dirty : false, on = t === cur, ln = f && f.__mcl, pw = canLock(t), lk = !!t.lk;
+			return '<div class="xl-ftab' + (on ? " is-on" : "") + (lk ? " is-lk" : "") + '" draggable="true" data-ti="' + i + '"><button type="button" role="tab" class="xl-ftab-b" aria-selected="' + on + '" data-ti="' + i + '" title="' + esc(name) + (lk ? " · locked: needs the password to show" : "") + (ln ? " · kept saved to " + esc(ln.name) : "") + '">' +
 				(ln ? '<span class="xl-ftab-ln" aria-hidden="true">&#9729;&#xFE0E;</span>' : "") + '<span class="xl-ftab-n">' + esc(name) + "</span>" + (dirty ? '<span class="xl-dot" title="Edited">&bull;</span>' : "") +
-				'</button><button type="button" class="xl-ftab-x" data-tx="' + i + '" aria-label="Close ' + esc(name) + '" title="Close (middle-click also closes)">&times;</button></div>';
+				"</button>" + (pw ? '<button type="button" class="xl-ftab-lk" data-tl="' + i + '" aria-pressed="' + lk + '" aria-label="' + (lk ? "Unlock " : "Lock ") + esc(name) + '" title="' + (lk ? "Locked: click to unlock with the password" : "Lock this tab: it then needs the password to show again (right-click: lock all)") + '">' + (lk ? "&#128274;&#xFE0E;" : "&#128275;&#xFE0E;") + "</button>" : "") +
+				'<button type="button" class="xl-ftab-x" data-tx="' + i + '" aria-label="Close ' + esc(name) + '" title="Close (middle-click also closes)">&times;</button></div>';
 		}).join("") + '<button type="button" class="xl-ftab-add" data-tadd="1" title="New or open a spreadsheet" aria-label="New or open a spreadsheet" aria-haspopup="menu" aria-expanded="false">+</button>';
 		var on = box.querySelector(".is-on"); if (on && on.scrollIntoView) on.scrollIntoView({ block: "nearest", inline: "nearest" });
 	}
@@ -6573,11 +6645,13 @@
 	(function () {
 		var box = $("xl-ftabs"); if (!box) return;
 		box.addEventListener("click", function (e) {
-			var x = e.target.closest("[data-tx]"), a = e.target.closest("[data-tadd]"), b = e.target.closest("[data-ti]");
+			var x = e.target.closest("[data-tx]"), a = e.target.closest("[data-tadd]"), b = e.target.closest("[data-ti]"), l = e.target.closest("[data-tl]");
 			if (x) { closeTab(tabs[+x.getAttribute("data-tx")]); return; }
+			if (l) { var tl = tabs[+l.getAttribute("data-tl")]; if (tl.lk) { if (tl !== cur) switchTab(tl); else lockPaint(true); } else lockTab(tl); return; }
 			if (a) { addMenu(a); return; }
 			if (b) switchTab(tabs[+b.getAttribute("data-ti")]);
 		});
+		box.addEventListener("contextmenu", function (e) { if (!e.target.closest("[data-tl]")) return; e.preventDefault(); lockAll(); });
 		box.addEventListener("auxclick", function (e) { var b = e.target.closest("[data-ti]"); if (b && e.button === 1) { e.preventDefault(); closeTab(tabs[+b.getAttribute("data-ti")]); } });
 		box.addEventListener("mousedown", function (e) { if (e.button === 1 && e.target.closest("[data-ti]")) e.preventDefault(); });
 		var from = -1;
@@ -6827,6 +6901,7 @@
 			}
 			if (pkg) {
 				if (sm && sm.tables) sm.tables.forEach(function (t) { if (!t.header) return; var row0 = d[t.g.s.r] || [], names = []; for (var c2 = t.g.s.c; c2 <= t.g.e.c; c2++) names.push(row0[c2] ? disp(row0[c2]) : null); info.tableHeaders[t.part] = names; });
+				if (sm && sm.tables && views[n] && views[n].tov) sm.tables.forEach(function (t) { if (views[n].tov[t.name] && t.part) (info.tableUnfilter || (info.tableUnfilter = {}))[t.part] = 1; });
 				if (sm && sm.tables) sm.tables.forEach(function (t) { var af = { s: t.g.s, e: { r: t.g.e.r - (t.totals ? 1 : 0), c: t.g.e.c } }; info.tableRefs[t.part] = { ref: X.rangeA1(t.g), af: X.rangeA1(af) }; });
 				if (sm && !info.structOk) { if (sm.objects && sm.objects.some(function (o) { return o.type === "chart"; })) lost.charts = 1; if (sm.objects && sm.objects.some(function (o) { return o.type === "pic"; })) lost.pictures = 1; }
 				if (sm && !info.rowsOk) { if (sm.tables && sm.tables.length) lost["table formats"] = 1; if (sm.cfRaw && sm.cfRaw.length) lost["conditional formatting"] = 1; }
@@ -6858,7 +6933,20 @@
 		var side = function (tag, e) { return e ? "<" + tag + ' style="' + (e.st || "thin") + '"><color rgb="FF' + String(e.c || "000000").toUpperCase() + '"/></' + tag + ">" : "<" + tag + "/>"; };
 		return "<border>" + side("left", b.l) + side("right", b.r) + side("top", b.t) + side("bottom", b.b) + "<diagonal/></border>";
 	}
-	function prepWrite() { if (!wb.Workbook) wb.Workbook = {}; var wv = Object.assign({}, (wb.Workbook.Views || [])[0] || {}); wv.activeTab = si; if (wv.firstSheet != null && wv.firstSheet > si) wv.firstSheet = si; wb.Workbook.Views = [wv].concat((wb.Workbook.Views || []).slice(1)); wb.SheetNames.forEach(function (n) { var w = wb.Sheets[n], d = w["!data"]; if (!d) return; if (!d.length) d.push([]); fitRef(w); var g = w["!ref"] ? X.parseRange(String(w["!ref"]).replace(/\$/g, "")) : null, end = Math.max(d.length, g ? Math.min(g.e.r + 1, 1048576) : 0); if (end - d.length > 2e5) end = d.length; for (var r = 0; r < end; r++) if (!d[r]) d[r] = []; }); }
+	// a table whose saved filter was cleared / changed here (view.tov) is saved unfiltered, like Excel saves the filter you set:
+	// its rows lose the hidden flag Excel gave them, and ooxml.js drops the table's <filterColumn>s (info.tableUnfilter).
+	// Filters set here stay a view (they are not written), so the saved file opens showing every row of that table.
+	function unfilterTables() {
+		wb.SheetNames.forEach(function (n) {
+			var v = views[n], w = wb.Sheets[n], x = w && sx(w); if (!v || !v.tov || !x || !x.tables) return;
+			x.tables.forEach(function (t) {
+				var tr = v.tov[t.name]; if (!tr) return;
+				var m = w["!rows"]; if (m) for (var r = tr[0]; r <= tr[1]; r++) if (m[r] && m[r].hidden) { m[r] = Object.assign({}, m[r]); delete m[r].hidden; }
+				t.fcols = [];
+			});
+		});
+	}
+	function prepWrite() { unfilterTables(); if (!wb.Workbook) wb.Workbook = {}; var wv = Object.assign({}, (wb.Workbook.Views || [])[0] || {}); wv.activeTab = si; if (wv.firstSheet != null && wv.firstSheet > si) wv.firstSheet = si; wb.Workbook.Views = [wv].concat((wb.Workbook.Views || []).slice(1)); wb.SheetNames.forEach(function (n) { var w = wb.Sheets[n], d = w["!data"]; if (!d) return; if (!d.length) d.push([]); fitRef(w); var g = w["!ref"] ? X.parseRange(String(w["!ref"]).replace(/\$/g, "")) : null, end = Math.max(d.length, g ? Math.min(g.e.r + 1, 1048576) : 0); if (end - d.length > 2e5) end = d.length; for (var r = 0; r < end; r++) if (!d[r]) d[r] = []; }); }
 	function fitRef(w) {
 		var d = w["!data"] || [], mr = 0, mc = 0;
 		for (var r = 0; r < d.length; r++) { var row = d[r]; if (!row) continue; for (var c = row.length - 1; c >= 0; c--) if (row[c]) { if (c + 1 > mc) mc = c + 1; mr = r + 1; break; } }
@@ -8655,6 +8743,6 @@
 		paint(); srch.focus();
 	}
 	$("xl-keys").onclick = openKeys;
-	window.MESExcelDebug = { get wb() { return wb; }, xlsxBytes: function (bt) { return xlsxBytes(bt || "xlsx"); }, painterPick: painterPick, stepSheet: stepSheet, get tabs() { return tabs; }, switchTab: switchTab, closeTab: closeTab, sessionSave: sessionSave, flushAutosave: flushAutosave, get sel() { return sel; }, openBytes: openBytes, setCells: setCells, pasteText: pasteText, get stale() { return stale; }, select: select, actualRow: actualRow,
+	window.MESExcelDebug = { get wb() { return wb; }, get views() { return views; }, insertRows: insertRows, lockTab: function (i) { lockTab(tabs[i || 0]); }, lockAll: lockAll, xlsxBytes: function (bt) { return xlsxBytes(bt || "xlsx"); }, painterPick: painterPick, stepSheet: stepSheet, get tabs() { return tabs; }, switchTab: switchTab, closeTab: closeTab, sessionSave: sessionSave, flushAutosave: flushAutosave, get sel() { return sel; }, openBytes: openBytes, setCells: setCells, pasteText: pasteText, get stale() { return stale; }, select: select, actualRow: actualRow,
 		xlsxBytes: xlsxBytes, setFreeze: setFreeze, showSheet: showSheet, drawObjects: drawObjects, draw: draw };
 })();

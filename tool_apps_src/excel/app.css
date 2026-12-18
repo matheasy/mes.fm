@@ -214,6 +214,15 @@ html body.dark-mode #xl .xl-edhl span { filter: brightness(1.45); }
 #xl .xl-ftab .xl-dot { color: var(--xl-acc); }
 #xl .xl-ftab-x { font: inherit; font-size: 15px; line-height: 1; color: inherit; background: none; border: 0; border-radius: 5px; width: 24px; height: 24px; margin-right: 4px; cursor: pointer; flex: none; }
 #xl .xl-ftab-x:hover, #xl .xl-ftab-add:hover { background: var(--xl-grid); color: var(--xl-ink); }
+#xl .xl-ftab-lk { font: inherit; font-size: 13px; line-height: 1; color: inherit; background: none; border: 0; border-radius: 5px; width: 24px; height: 24px; cursor: pointer; flex: none; opacity: .65; }
+#xl .xl-ftab-lk:hover { opacity: 1; background: var(--xl-grid); color: var(--xl-ink); }
+#xl .xl-ftab.is-lk .xl-ftab-lk { opacity: 1; color: var(--xl-acc); }
+#xl .xl-ftab.is-lk .xl-ftab-n { font-style: italic; }
+#xl .xl-ftab-lk:focus-visible { outline: 2px solid var(--xl-acc); outline-offset: -2px; }
+#xl .xl-lockov[hidden] { display: none; }
+#xl .xl-lockov { display: flex; justify-content: center; align-items: flex-start; padding: 40px 16px 60px; min-height: 360px; background: var(--xl-bg); }
+#xl .xl-lockov select { flex: 1; min-width: 0; font: inherit; font-size: 15px; padding: 7px 8px; border: 1px solid var(--xl-line); border-radius: 7px; background: var(--xl-bg); color: var(--xl-ink); }
+#xl.xl-tablocked .xl-app > :not(.xl-top):not(.xl-lockov), #xl.xl-tablocked .xl-top > :not(.xl-ftabs):not(.xl-theme), #xl.xl-tablocked > :not(.xl-app):not(.xl-cross):not(.tu-seo):not(script):not(style) { display: none !important; }
 #xl .xl-ftab-add { font: inherit; font-size: 18px; line-height: 1; color: var(--xl-mute); background: none; border: 0; border-radius: 6px; width: 30px; height: 30px; margin: 0 0 0 2px; cursor: pointer; flex: none; }
 #xl .xl-ftab-b:focus-visible, #xl .xl-ftab-x:focus-visible, #xl .xl-ftab-add:focus-visible { outline: 2px solid var(--xl-acc); outline-offset: -2px; }
 

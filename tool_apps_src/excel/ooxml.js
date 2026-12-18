@@ -1278,6 +1278,7 @@
 										tx = tx.replace(/(<(?:\w+:)?table\b[^>]*?\sref=")[^"]*(")/, "$1" + tr.ref + "$2").replace(/(<(?:\w+:)?autoFilter\b[^>]*?\sref=")[^"]*(")/, "$1" + tr.af + "$2");
 										tx = tx.replace(/<(?:\w+:)?sortState\b[\s\S]*?<\/(?:\w+:)?sortState>|<(?:\w+:)?sortState\b[^>]*\/>/g, "");
 									}
+									if (info.tableUnfilter && info.tableUnfilter[t.part]) tx = tx.replace(/<(?:\w+:)?filterColumn\b[\s\S]*?<\/(?:\w+:)?filterColumn>|<(?:\w+:)?filterColumn\b[^>]*\/>/g, "").replace(/<(?:\w+:)?sortState\b[\s\S]*?<\/(?:\w+:)?sortState>|<(?:\w+:)?sortState\b[^>]*\/>/g, "");   // its filter was cleared here
 									// a header that still says the same keeps its name as written (Excel codes line breaks as _x000a_; a raw line break
 									// in the attribute reads back as a space and Excel "repairs" the file)
 									if (names) tx = tx.replace(/(<(?:\w+:)?tableColumn\b[^>]*?\bname=")([^"]*)(")/g, function (m, a, nm, c) { var n = names[k2++]; if (n == null || n === "" || colNameEq(unescName(nm), n)) return m; return a + escName(n) + c; });
