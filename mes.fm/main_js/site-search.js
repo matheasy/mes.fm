@@ -842,6 +842,12 @@
         var s = document.createElement("script"); s.id = "mes-hgrip-js"; s.src = "/main_js/height-grip.js?v=2"; s.async = true; document.head.appendChild(s);
     }
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", gripLoader); else gripLoader();
+    /* Grid / List hub sections with a search + filter bar (/youtube, /livestreams, /math-qa ...): filters in a side column + Fill window (2026-12-18) */
+    function listDashLoader() {
+        if (window.MESListDash || !document.querySelector(".section-body > .ls-filter") || document.getElementById("mes-listdash-js")) return;
+        var s = document.createElement("script"); s.id = "mes-listdash-js"; s.src = "/main_js/list-dash.js?v=1"; s.async = true; document.head.appendChild(s);
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", listDashLoader); else listDashLoader();
     /* Masonry (2026-12-17): card grids with uneven heights pack upward with no holes (main_js/masonry.js). Keep this list in step with SEL there. */
     function masonryLoader() {
         var sel = "[data-masonry],.hx-cols,.hx-eqgrid,.sx-cols,.sx-tables,.gj-cols,.cr-cols,.md-cols,.bz-cols,.em-mgx,.em-tables,.pe-lab-grid,.pe-graphs,.gr-ugrid,#px .px-cols,.so-grid,#si .si-cols,#si .si-tgrid,#sg .sg-markets,#sg .sg-two,.bh-tables,.mt-tables,.or-tables,.or-calc,.mb-tables,.up-grid,.ftl-grid,#sx .sx-groups,.ps-grid,#hr .hr-rgrid,#wm .wm-out,.bs-guide,.iv-wcards,.aid-checks,.gm-games,#ms .ms-sgrid,.gn-gl";
