@@ -5557,12 +5557,19 @@
 	document.addEventListener("pointerdown", function (e) { if (shMenuEl && !e.target.closest(".xl-shmenu") && !e.target.closest("#xl-shid")) closeShMenu(); }, true);
 	function showSheet(i, keepEdit) {
 		if (editing && !keepEdit) commitEdit();
-		if (wb.SheetNames[si]) views["@" + wb.SheetNames[si]] = { st: scroll.scrollTop, sl: scroll.scrollLeft, sel: Object.assign({}, sel) };
+		if (wb.SheetNames[si]) { var ar0 = actualRow(sel.ar); views["@" + wb.SheetNames[si]] = { st: scroll.scrollTop, sl: scroll.scrollLeft, sel: Object.assign({}, sel), ar: ar0 == null ? 0 : ar0, ac: sel.ac, vis: !restoring }; }
 		si = i; hits = []; hitSet = null; hitIx = -1; $("xl-qn").textContent = "";
 		dims(); layout(); renderSheets();
 		var back = views["@" + wb.SheetNames[si]];
-		if (back) { sel = back.sel; scroll.scrollTop = back.st; scroll.scrollLeft = back.sl; } else { sel = { ar: 0, ac: 0, fr: 0, fc: 0, mode: "" }; scroll.scrollTop = 0; scroll.scrollLeft = 0; }
+		if (back && back.sel) { sel = back.sel; scroll.scrollTop = back.st; scroll.scrollLeft = back.sl; }
+		else if (back) {   // a place kept from before a refresh: an actual row, turned into this sheet's display row
+			var dr = displayRow(back.ar | 0); if (dr == null) dr = drNear(back.ar | 0); if (dr == null) dr = 0;
+			sel = { ar: dr, ac: back.ac | 0, fr: dr, fc: back.ac | 0, mode: "" }; scroll.scrollTop = back.st || 0; scroll.scrollLeft = back.sl || 0;
+		}
+		else { sel = { ar: 0, ac: 0, fr: 0, fc: 0, mode: "" }; scroll.scrollTop = 0; scroll.scrollLeft = 0; }
+		var st0 = scroll.scrollTop, sl0 = scroll.scrollLeft;
 		ensureView();
+		if (back) { scroll.scrollTop = st0; scroll.scrollLeft = sl0; }
 		clampSel(); showActive(); renderFilterBar(); render(); drawObjects();
 		var hs = wb.Workbook && wb.Workbook.Sheets && wb.Workbook.Sheets[si];
 		if (hs && hs.Hidden) note("“" + esc(wb.SheetNames[si]) + "” is a " + (hs.Hidden === 2 ? "very hidden" : "hidden") + " sheet: Excel does not show its tab. <button type=\"button\" class=\"xl-link\" id=\"xl-unhide\">Unhide it in the saved file</button>");
@@ -5753,6 +5760,52 @@
 		if (!e.shiftKey && openLinkAt(p.dr, p.c)) return;
 		startEdit();
 	});
+	/* table columns, like Excel: point at the top edge of a table's header cell (the pointer turns into a black down arrow) and click
+	   to select that column's data; click again for the whole column with its header and total row. Ctrl+Space in a table does the same
+	   (outside a table it selects the sheet column). Works for the file's own tables and tables made here. */
+	function tcolHit(e, el) {
+		if (!wb || editing) return null;
+		var r = el.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, ar, c, off;
+		if (el === scroll) {
+			if (x > scroll.clientWidth || y > scroll.clientHeight) return null;
+			var I = scrollInfo(), yy = y + I.P, dr = drAt(yy); off = yy - YD(dr); ar = actualRow(dr); c = Math.max(FC, colAt(x + I.sl + FW));
+		} else {
+			if (el.id === "xl-fcols") return null;
+			var f = frAt(y); off = y - fY[f]; ar = f; c = el.id === "xl-frzc" ? Math.min(FC - 1, colAt(x)) : Math.max(FC, colAt(x + scroll.scrollLeft + FW));
+		}
+		if (ar == null || off < 0 || off > 6 * Math.max(1, ZM)) return null;
+		var t = tableAt(ar, c); if (!t || !t.header || ar !== t.g.s.r) return null;
+		if (e.target && e.target.closest && e.target.closest(".xl-tfb")) return null;
+		return { t: t, c: c };
+	}
+	function tcolRows(t, whole) {
+		var r1 = whole ? t.g.s.r : t.g.s.r + (t.header ? 1 : 0), r2 = whole ? t.g.e.r : t.g.e.r - (t.totals ? 1 : 0);
+		if (r2 < r1) r2 = r1;
+		var d1 = displayRow(r1); if (d1 == null) d1 = drNear(r1, r2);
+		var d2 = null; for (var r = r2; r >= r1 && d2 == null; r--) d2 = displayRow(r);
+		if (d1 == null || d2 == null) return null;
+		return [d1, d2];
+	}
+	// select the data of table column c (again: with the header and total row; with sheetToo, a third time: the sheet column)
+	function selectTableCol(t, c, sheetToo) {
+		var R = selRect(), data1 = tcolRows(t, false), all = tcolRows(t, true), on = function (q) { return q && R.c1 === c && R.c2 === c && R.r1 === q[0] && R.r2 === q[1]; };
+		if (sheetToo && on(all)) { sel = { ar: minRow(), ac: c, fr: Math.max(minRow(), dataN() - 1), fc: c, mode: "col" }; clampSel(); showActive(); render(); return; }
+		var q = on(data1) && !on(all) ? all : data1 || all; if (!q) return;
+		sel = { ar: q[0], ac: c, fr: q[1], fc: c, mode: "" }; clampSel(); reveal(q[0], c); showActive(); render();
+	}
+	function tcolCursor(e) { if (drag || rz) return; var h = tcolHit(e, this); this.classList.toggle("xl-tcolcur", !!h); }
+	function tcolDown(e) {
+		if (e.button > 0 || e.shiftKey || e.ctrlKey || e.metaKey || painter || (e.pointerType && e.pointerType !== "mouse")) return false;
+		var h = tcolHit(e, this); if (!h) return false;
+		e.preventDefault(); e.stopImmediatePropagation(); scroll.focus({ preventScroll: true });
+		selectTableCol(h.t, h.c);
+		return true;
+	}
+	[scroll, $("xl-frz"), $("xl-frzc")].forEach(function (el) {
+		el.addEventListener("pointermove", tcolCursor);
+		el.addEventListener("pointerleave", function () { this.classList.remove("xl-tcolcur"); });
+		el.addEventListener("pointerdown", tcolDown, true);
+	});
 	// clicks in the frozen parts: frozen rows (xl-frz), the corner block (xl-frzc) and frozen columns (xl-fcols)
 	function frozenDown(e) {
 		if (!wb || e.button > 0) return;
@@ -5930,6 +5983,11 @@
 		if (mod && k.toLowerCase() === "d") { e.preventDefault(); fillDown(); return; }
 		if (mod && k.toLowerCase() === "r") { e.preventDefault(); fillRight(); return; }
 		if (k === "Delete" || k === "Backspace") { e.preventDefault(); clearSel(); return; }
+		if (e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && (k === " " || k === "Spacebar")) {
+			e.preventDefault(); var tt = tableAt(actualRow(sel.ar), sel.ac);
+			if (tt) selectTableCol(tt, sel.ac, true); else { sel = { ar: minRow(), ac: sel.ac, fr: Math.max(minRow(), dataN() - 1), fc: sel.ac, mode: "col" }; clampSel(); showActive(); render(); }
+			return;
+		}
 		if (mod && k.toLowerCase() === "a") { e.preventDefault(); $("xl-corner").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })); return; }
 		if (mod && (k === "-" )) { e.preventDefault(); rowsCols(sel.mode === "col" ? "col-del" : "row-del"); return; }
 		if (mod && e.shiftKey && (k === "+" || k === "=")) { e.preventDefault(); rowsCols(sel.mode === "col" ? "col-left" : "row-above"); return; }
@@ -6448,7 +6506,26 @@
 	var SKEY = "mes-excel:session", tabs = [], cur = null, sesT = 0, tpT = 0;
 	function openTabKeys() { var o = {}; tabs.forEach(function (t) { o[t.key] = 1; }); return o; }
 	function tabFile(t) { return t === cur ? file : t.file; }
-	function livePos() { var ar = actualRow(sel.ar); return { si: si, ar: Math.max(0, ar == null ? 0 : ar), ac: sel.ac, st: scroll.scrollTop, sl: scroll.scrollLeft }; }
+	// the place in every sheet looked at (s: sheet name -> actual row, column, scroll), so a refresh brings each one back
+	function livePos() {
+		var ar = actualRow(sel.ar), sh = {}, cn = wb.SheetNames[si];
+		Object.keys(views).forEach(function (k) {
+			if (k.charAt(0) !== "@") return; var n = k.slice(1), v = views[k];
+			if (n === cn || wb.SheetNames.indexOf(n) < 0 || !v) return;
+			if (!(v.ar > 0 || v.ac > 0 || v.st > 0 || v.sl > 0)) return;
+			sh[n] = { ar: Math.max(0, v.ar | 0), ac: v.ac | 0, st: Math.round(v.st || 0), sl: Math.round(v.sl || 0) };
+		});
+		return { si: si, ar: Math.max(0, ar == null ? 0 : ar), ac: sel.ac, st: scroll.scrollTop, sl: scroll.scrollLeft, s: sh };
+	}
+	// put the kept places of the other sheets back (never over a sheet looked at since the file opened)
+	function seedSheetPos(p) {
+		if (!p || !p.s) return;
+		Object.keys(p.s).forEach(function (n) {
+			var k = "@" + n, e = views[k], q = p.s[n];
+			if (n === wb.SheetNames[si] || wb.SheetNames.indexOf(n) < 0 || (e && e.vis)) return;
+			views[k] = { st: q.st || 0, sl: q.sl || 0, ar: q.ar | 0, ac: q.ac | 0 };
+		});
+	}
 	function snap() {
 		if (!cur || !wb || cur.lazy) return;
 		cur.wb = wb; cur.file = file; cur.si = si; cur.calc = calc; cur.views = views; cur.stale = stale; cur.undo = undo; cur.redo = redo;
@@ -6471,8 +6548,10 @@
 		if (opt && opt.link) relink(file, opt.link);
 		renderTabs(); sessionSoon(); lockPaint(false);
 	}
+	var restoring = false;
 	function restorePos(p) {
-		if (p.si > 0 && p.si < wb.SheetNames.length && p.si !== si) showSheet(p.si);
+		seedSheetPos(p);
+		if (p.si > 0 && p.si < wb.SheetNames.length && p.si !== si) { restoring = true; try { showSheet(p.si); } finally { restoring = false; } seedSheetPos(p); }
 		var dr = displayRow(p.ar); if (dr == null) dr = drNear(p.ar || 0); if (dr == null) dr = 0;
 		sel = { ar: dr, ac: p.ac | 0, fr: dr, fc: p.ac | 0, mode: "" }; clampSel();
 		scroll.scrollTop = p.st || 0; scroll.scrollLeft = p.sl || 0;
