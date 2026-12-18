@@ -15,6 +15,8 @@
 	// lw = line width and px = pixel size, both fractions of the frame height
 	V.SHAPE_DEFAULT = { k: "arrow", w: 0.25, h: 0.12, color: "#e11d48", lw: 0.008, fillOn: false, fill: "#e11d48", fillOp: 0.3, heads: "end", head: 1, dash: false, shadow: true, round: 0.12, oval: false, dark: 0.6, px: 0.025, n: 1, ncolor: "#ffffff" };
 	V.SHAPE_KINDS = [["arrow", "Arrow"], ["line", "Line"], ["rect", "Box"], ["ellipse", "Circle / oval"], ["highlight", "Highlight"], ["spotlight", "Spotlight"], ["pixelate", "Hide (pixelate)"], ["badge", "Number badge"]];
+	// a shape clip's name; k "fx" = an effect clip (lightning, rain ...: /main_js/vfx.js), shape.fx = which, shape.p = its settings, shape.seed
+	V.shapeName = function (c) { var S = c && c.shape || {}; if (S.k === "fx") { var X = typeof window !== "undefined" && window.MESVfx, K = X && X.kind(S.fx); return K ? K.name : "Effect"; } return (V.SHAPE_KINDS.filter(function (q) { return q[0] === S.k; })[0] || [0, "Shape"])[1]; };
 	V.isGfx = function (c) { return !!c && (c.type === "text" || c.type === "shape"); };   // made in the editor: no media file
 	V.TEXT_DEFAULT = { s: "Your title", font: "Arial, Helvetica, sans-serif", size: 0.09, color: "#ffffff", bgOn: true, bg: "#000000", bgOp: 0.55, bold: true, italic: false, align: "center", shadow: true, outline: 0, ocolor: "#000000", wrap: 0.8, ls: 0, lh: 1.22, boxH: 0, valign: "middle" };
 	// timers: a title whose text is a running clock. mode up = counts up from "from"; down = counts down (fit: from the clip length, so it reaches 0

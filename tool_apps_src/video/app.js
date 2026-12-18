@@ -634,9 +634,24 @@
 		if (!tr) tr = VE.addTrack("v");
 		var S = JSON.parse(JSON.stringify(pr.shape || {}));
 		if (S.k === "badge") { var ns = VE.P.clips.filter(function (q) { return q.type === "shape" && q.shape && q.shape.k === "badge"; }).map(function (q) { return parseInt(q.shape.n, 10) || 0; }); S.n = ns.length ? Math.max.apply(null, ns) + 1 : 1; }
-		var c = V.clipDefaults({ id: V.uid("c"), type: "shape", track: tr.id, start: t0, in: 0, out: dur, fin: 0.2, fout: 0.2, x: pr.x != null ? pr.x : 0.5, y: pr.y != null ? pr.y : 0.5, rot: pr.rot || 0, shape: S });
+		var c = V.clipDefaults({ id: V.uid("c"), type: "shape", track: tr.id, start: t0, in: 0, out: dur, fin: pr.fin != null ? pr.fin : 0.2, fout: pr.fout != null ? pr.fout : 0.2, x: pr.x != null ? pr.x : 0.5, y: pr.y != null ? pr.y : 0.5, rot: pr.rot || 0, shape: S });
 		VE.P.clips.push(c); if (tr.mag) V.magnetInsert(VE.P, tr.id, c.id, t0);
 		VE.sel = [c.id]; VE.commit("Add " + (pr.name || "shape").toLowerCase());
+	};
+	// an effect clip (lightning, rain, snow ...) over the whole frame at the playhead; with "Add the matching sound" ticked its sound comes too
+	VE.addEffect = function (kind, at, trackId) {
+		var X = window.MESVfx, K = X && X.kind(kind); if (!K) { toast("The effects could not load: reload the page."); return; }
+		var dur = kind === "flash" ? 1 : kind === "lightning" ? 6 : 8;
+		VE.addShape({ name: K.name, dur: dur, x: 0.5, y: 0.5, fin: kind === "flash" || kind === "lightning" ? 0 : 0.4, fout: kind === "flash" ? 0 : 0.4, shape: { k: "fx", fx: kind, p: X.norm(kind), seed: 1 + Math.floor(Math.random() * 1e6), w: 1, h: 1, shadow: false } }, at, trackId);
+		var c = VE.selected()[0]; if (!c) return;
+		if (K.snd && UI.fxSnd !== false) VE.addFxSound(c);
+	};
+	// the sound that goes with an effect clip, made in the browser (thunder at the same moments as the bolts), as a WAV in Media and a sound clip
+	VE.addFxSound = function (c) {
+		var X = window.MESVfx, S = c && c.shape; if (!X || !S || S.k !== "fx") return;
+		var snd = X.soundFor(S.fx, S.p, V.dur(c), S.seed || 1, 48000); if (!snd) { toast("This effect has no sound."); return; }
+		var nm = X.sound1(snd.kind).name, f = new File([X.wav(snd.ch, snd.sr)], nm + ".wav", { type: "audio/wav" }), t0 = c.start;
+		VE.addFiles([f]).then(function (out) { var m = out && out[0]; if (!m) return; (function w(n) { if (m.state === "ready") { VE.tl.placeMedia(m, null, null, t0); toast(nm + " sound added under the effect."); } else if (m.state === "error" || n > 600) toast("Could not make the sound."); else setTimeout(function () { w(n + 1); }, 100); })(0); });
 	};
 	function mark(which) {
 		VE.P.marks = VE.P.marks || {}; VE.P.marks[which] = VE.t;
@@ -1276,6 +1291,33 @@
 		rmin = rmin == null ? min : rmin; rmax = rmax == null ? max : rmax; var v = val === "" ? rmin : Math.min(rmax, Math.max(rmin, +val || 0));
 		return '<div class="vd-f vd-sl" title="' + esc(title || "") + '"><span>' + label + '</span><div class="vd-slrow"><input type="range" class="vd-rng" data-for="' + id + '" aria-label="' + esc(label) + '" min="' + rmin + '" max="' + rmax + '" step="' + step + '" value="' + v + '"><span class="vd-slnum"><input type="number" id="' + id + '" value="' + val + '" step="' + step + '"' + (min != null ? ' min="' + min + '"' : "") + (max != null ? ' max="' + max + '"' : "") + ' aria-label="' + esc(label) + '">' + (unit ? "<em>" + unit + "</em>" : "") + "</span></div></div>";
 	}
+	// an effect clip's settings (lightning, rain, snow ...: MESVfx.PARAMS); the dots of the bolt / light as % sliders
+	function vfxSection(c) {
+		var X = window.MESVfx, S = c.shape, K = X && X.kind(S.fx); if (!K) return "";
+		var p = X.norm(S.fx, S.p), h = '<div class="vd-sec"><b>Effect: ' + esc(K.name) + '</b><p class="vd-sub">Drawn fresh for every frame (nothing to download). Drag its box in the preview to move or size it: the box is the area it covers.</p><div class="vd-grid">';
+		(X.PARAMS[S.fx] || []).forEach(function (q) {
+			var id = "vd-fx-" + q[0], lab = q[1].replace(" (video)", "");
+			if (q[2] === "color") h += '<label class="vd-f"><span>' + esc(lab) + '</span><input type="color" id="' + id + '" value="' + esc(p[q[0]]) + '"></label>';
+			else if (q[2] === "check") h += '<label class="vd-chk"><input type="checkbox" id="' + id + '"' + (p[q[0]] ? " checked" : "") + "> " + esc(lab) + "</label>";
+			else h += sld(id, esc(lab), p[q[0]], q[5], q[3], q[4], "", "", q[3], q[4]);
+		});
+		(K.pts || []).forEach(function (q) { h += sld("vd-fx-" + q[0], esc(q[2]) + ": left / right", Math.round(p[q[0]] * 100), 1, -50, 150, "%", "", 0, 100) + sld("vd-fx-" + q[1], esc(q[2]) + ": up / down", Math.round(p[q[1]] * 100), 1, -50, 150, "%", "", 0, 100); });
+		h += '</div><div class="vd-row"><button type="button" class="vd-btn vd-sm" id="vd-fx-seed" title="Another random bolt / pattern with the same settings">&#127922; New shape</button>' + (K.snd ? '<button type="button" class="vd-btn vd-sm" id="vd-fx-snd" title="Makes the sound (' + esc(K.snd) + ') as a sound clip under this effect, as long as it">&#128266; Add the matching sound</button>' : "") + "</div></div>";
+		return h;
+	}
+	function bindVfx(c, setNum, on) {
+		var X = window.MESVfx, S = c.shape; if (!X || !X.kind(S.fx)) return;
+		S.p = X.norm(S.fx, S.p); var K = X.kind(S.fx);
+		(X.PARAMS[S.fx] || []).forEach(function (q) {
+			var id = "vd-fx-" + q[0];
+			if (q[2] === "color") { on(id, "input", function () { S.p[q[0]] = this.value; VE.preview.draw(); }); on(id, "change", function () { VE.commit("Effect colour"); }); }
+			else if (q[2] === "check") on(id, "change", function () { S.p[q[0]] = this.checked; VE.commit("Effect"); });
+			else setNum(id, function (v) { S.p[q[0]] = V.clamp(v, q[3], q[4]); }, K.name);
+		});
+		(K.pts || []).forEach(function (q) { [q[0], q[1]].forEach(function (k) { setNum("vd-fx-" + k, function (v) { S.p[k] = V.clamp(v / 100, -0.5, 1.5); }, K.name); }); });
+		on("vd-fx-seed", "click", function () { S.seed = 1 + Math.floor(Math.random() * 1e6); VE.commit("New effect shape"); });
+		on("vd-fx-snd", "click", function () { VE.addFxSound(c); });
+	}
 	// 3D parallax look of a picture clip (fake 3D: AI depth cards + a camera move over the clip, drawn by MESParallax in the compositor)
 	function isPic(c) { var m = c && c.media && VE.media(c.media); return !!(m && m.kind === "image" && !V.isGroup(c)); }
 	function pxSection(c) {
@@ -1408,7 +1450,7 @@
 		var sel = VE.selected();
 		if (!sel.length) return renderProject();
 		if (sel.length > 1) return renderMulti(sel);
-		var c = sel[0], m = VE.media(c.media), skind = c.type === "shape" ? (V.SHAPE_KINDS.filter(function (q) { return q[0] === c.shape.k; })[0] || [0, "Shape"])[1] : "", h = '<h3>' + esc(c.type === "text" ? "Title" : c.type === "shape" ? skind : V.isGroup(c) ? c.name || "Group" : m ? m.name : "Clip") + '</h3><p class="vd-sub">' + ({ video: "Video clip", audio: "Sound clip", image: "Picture", text: "Title", shape: "Shape / annotation", group: "Group of " + (c.sub ? c.sub.clips.length : 0) + " clip" + (c.sub && c.sub.clips.length === 1 ? "" : "s") })[c.type] + " · " + V.short(V.dur(c)) + "</p>";
+		var c = sel[0], m = VE.media(c.media), skind = c.type === "shape" ? V.shapeName(c) : "", h = '<h3>' + esc(c.type === "text" ? "Title" : c.type === "shape" ? skind : V.isGroup(c) ? c.name || "Group" : m ? m.name : "Clip") + '</h3><p class="vd-sub">' + ({ video: "Video clip", audio: "Sound clip", image: "Picture", text: "Title", shape: c.shape && c.shape.k === "fx" ? "Effect" : "Shape / annotation", group: "Group of " + (c.sub ? c.sub.clips.length : 0) + " clip" + (c.sub && c.sub.clips.length === 1 ? "" : "s") })[c.type] + " · " + V.short(V.dur(c)) + "</p>";
 		if (V.isGroup(c)) h += groupSection(c);
 		h += '<div class="vd-sec"><b>Time</b><div class="vd-grid">' + num("vd-i-start", "Starts at", r1(c.start), 0.01, 0, null, "s") + num("vd-i-dur", "Length", r1(V.dur(c)), 0.01, 0.05, null, "s") + "</div>";
 		if (V.hasSource(c)) h += '<div class="vd-src"><b class="vd-srch">Source times <small>(where this clip is in its file)</small></b><div class="vd-grid">' + tcBox("vd-i-sin", "Begins at", c.in, "Where the clip begins in " + (m ? m.name : "its file") + ". Type a time (1:02:03;15, 263, 4m23s) and press Enter to trim the start.") + tcBox("vd-i-sout", "Ends at", c.out, "Where the clip ends in its file. Type a time and press Enter to trim the end.") + '</div><div class="vd-row"><button type="button" class="vd-btn vd-sm" id="vd-i-scopy" title="Copy the begin and end times in the file">Copy source times</button>' + (VE.P.clips.filter(V.hasSource).length > 1 ? '<button type="button" class="vd-btn vd-sm" id="vd-i-scopyall" title="Copy the source times of every video and sound clip, in timeline order">Copy for all clips</button>' : "") + "</div></div>";
@@ -1443,7 +1485,8 @@
 				'<label class="vd-chk"><input type="checkbox" id="vd-t-wrapon"' + (T.wrap > 0 ? " checked" : "") + '> Wrap long lines</label>' +
 				(T.wrap > 0 ? sld("vd-t-wrap", "Box width", Math.round(T.wrap * 1000) / 10, 1, 5, 400, "%", "Lines wrap at this width (a share of the picture width). You can also drag the white side handles in the preview.", 10, 100) : "") + "</details></div>";
 		}
-		if (c.type === "shape") {
+		if (c.type === "shape" && c.shape.k === "fx") h += vfxSection(c);
+		else if (c.type === "shape") {
 			var S = c.shape, k = S.k, isLine = k === "arrow" || k === "line", col = function (id, label, v) { return '<label class="vd-f"><span>' + label + '</span><input type="color" id="' + id + '" value="' + esc(v) + '"></label>'; };
 			h += '<div class="vd-sec"><b>Shape</b><p class="vd-sub">Drag it in the preview: the white side handles change ' + (isLine ? "its length" : "its width and height") + ', a corner makes it bigger, the round handle turns it' + (isLine ? " (to point the arrow)" : "") + '.</p><div class="vd-grid"><label class="vd-f"><span>Kind</span><select id="vd-s-k">' + V.SHAPE_KINDS.map(function (q) { return '<option value="' + q[0] + '"' + (q[0] === k ? " selected" : "") + ">" + q[1] + "</option>"; }).join("") + "</select></label>";
 			if (k === "badge") h += '<label class="vd-f"><span>Number or text</span><input type="text" id="vd-s-n" maxlength="4" value="' + esc(String(S.n)) + '"></label>' + sld("vd-s-h", "Size", Math.round(S.h * 1000) / 10, 0.5, 2, 80, "%", "Diameter as a share of the picture height", 2, 150) + col("vd-s-fill", "Circle colour", S.fill || S.color) + col("vd-s-ncolor", "Number colour", S.ncolor || "#ffffff");
@@ -1673,7 +1716,8 @@
 		["l", "r", "t", "b"].forEach(function (k) { setNum("vd-i-c" + k, function (v) { setP("c" + k, V.clamp(v / 100, 0, 0.95)); }, "Crop"); });
 		bindAscii(c); bindPx(c); bindCursor(c);
 		insp.querySelectorAll("[data-pos]").forEach(function (b) { b.onclick = function () { var a = b.getAttribute("data-pos"), m = VE.media(c.media); c.x = 0.5; c.y = 0.5; if (a === "fit") c.scale = 1; if (a === "fill" && m && m.w) c.scale = Math.max(VE.P.w / m.w, VE.P.h / m.h) / Math.min(VE.P.w / m.w, VE.P.h / m.h); if (a === "pip") { c.scale = 0.3; c.x = 0.82; c.y = 0.8; } if (a === "center" && c.type === "text") c.y = 0.5; VE.commit("Position"); }; });
-		if (c.type === "shape") {
+		if (c.type === "shape" && c.shape.k === "fx") bindVfx(c, setNum, on);
+		else if (c.type === "shape") {
 			var S = c.shape, sl = function () { VE.preview.draw(); };
 			on("vd-s-k", "change", function () { S.k = this.value; if (S.k === "badge" && !S.fill) S.fill = S.color; VE.commit("Shape kind"); });
 			setNum("vd-s-w", function (v) { S.w = V.clamp(v / 100, 0.005, 4); }, "Shape size"); setNum("vd-s-h", function (v) { S.h = V.clamp(v / 100, 0.005, 4); }, "Shape size");
@@ -3205,6 +3249,7 @@
 			{ id: "solid", ico: "&#9679;", name: "Solid", desc: "Opacity 100%" }, { id: "nocrop", ico: "&#8862;", name: "Reset crop", desc: "Show it all again" },
 			{ id: "px3d", ico: "&#9636;", name: "3D parallax", desc: "Fake 3D camera move through a picture (AI depth)" }, { id: "nopx3d", ico: "&#9634;", name: "No 3D parallax", desc: "Back to the flat picture" }, { id: "ascii", ico: "&#9618;", name: "ASCII art", desc: "The picture made of letters" }, { id: "noascii", ico: "&#9634;", name: "No ASCII look", desc: "Back to the normal picture" }
 		],
+		fx: (window.MESVfx ? window.MESVfx.KINDS : []).map(function (K) { return { id: K.k, name: K.name, desc: K.desc + (K.snd ? " + " + K.snd + " sound" : ""), ico: K.ico, fx: K }; }),
 		anim: V.ANIM_PRESETS.map(function (q) { return { id: q.id, name: q.name, desc: q.desc, ico: ANIM_ICO[q.id] || "&#10148;" }; })
 	};
 	function cardHtml(cat, c) {
@@ -3212,6 +3257,7 @@
 		return '<button type="button" class="vd-card" data-card="' + cat + ":" + c.id + '" title="' + esc(c.desc) + '"><span class="vd-cv" aria-hidden="true">' + vis + "</span><b>" + esc(c.name) + "</b><small>" + esc(c.desc) + "</small></button>";
 	}
 	app.querySelectorAll("[data-cards]").forEach(function (box) { var cat = box.getAttribute("data-cards"); box.innerHTML = CARDS[cat].map(function (c) { return cardHtml(cat, c); }).join(""); });
+	var fxs = $("vd-fxsnd"); if (fxs) { fxs.checked = UI.fxSnd !== false; fxs.onchange = function () { UI.fxSnd = fxs.checked; saveUI(); }; }
 	var trd = $("vd-trdur"); trd.value = String(UI.trDur || 1); trd.onchange = function () { UI.trDur = +trd.value; saveUI(); };
 	function cardOf(key) { var k = key.split(":"); return { cat: k[0], c: CARDS[k[0]].filter(function (x) { return x.id === k[1]; })[0] }; }
 	// use a card on clips (the selected ones, or the clip it was dropped on); a title card makes a title (at the drop place)
@@ -3219,6 +3265,7 @@
 		var q = cardOf(key), cat = q.cat, cd = q.c; if (!cd) return;
 		if (cat === "titles" || cat === "timers") { VE.addTitle(cd.title, drop ? drop.t : null, drop ? drop.track : null); return; }
 		if (cat === "shapes") { VE.addShape(cd.preset, drop ? drop.t : null, drop ? drop.track : null); return; }
+		if (cat === "fx") { VE.addEffect(cd.id, drop ? drop.t : null, drop ? drop.track : null); return; }
 		if (cat === "anim") {
 			var tgt = (clips || VE.selected()).filter(function (c) { var tr = V.track(VE.P, c.track); return c.type !== "audio" && !(tr && tr.lock); })[0];
 			if (!tgt) { toast("Select a video, picture or title first (or drag the animation onto one)."); return; }
@@ -3694,7 +3741,7 @@
 	   files in Media, clips on the timeline and the words of titles / captions. Picking one runs it (a clip: select it, go to it) ---------- */
 	(function () {
 		var inp = $("vd-search"), box = $("vd-sres"), items = [], sel = 0, toks = [];
-		var CATN = { titles: "Title", timers: "Timer", shapes: "Shape", trans: "Transition", afx: "Audio effect", vfx: "Visual effect", anim: "Animation" };
+		var CATN = { titles: "Title", timers: "Timer", shapes: "Shape", fx: "Effect", trans: "Transition", afx: "Audio effect", vfx: "Visual effect", anim: "Animation" };
 		function openCat(c) { UI.cat = c; UI.noLeft = false; relayout(); }
 		function goClip(c) { VE.sel = [c.id]; VE.emit("select"); if (P.playing) P.pause(); P.seek(c.start); VE.tl.reveal(c.start); }
 		function build() {

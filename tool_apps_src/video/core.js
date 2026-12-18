@@ -495,7 +495,7 @@
 		for (var j = 0; j < L.length; j++) {
 			var c = L[j].clip, pos = L[j].pos || V.posAt(c, t); ctx.globalAlpha = L[j].alpha;
 			if (c.type === "text") { if ((VE.editingTextId !== c.id || pre) || opt.export) drawText(ctx, c, W, H, pos, t); continue; }
-			if (c.type === "shape") { drawShape(ctx, c, W, H, pos); continue; }
+			if (c.type === "shape") { drawShape(ctx, c, W, H, pos, t); continue; }
 			var s;
 			if (V.isGroup(c)) {
 				if (depth > 7) continue;
@@ -667,9 +667,13 @@
 		else { var r = Math.min(b.dw, b.dh) / 2 * Math.max(0, Math.min(1, S.round || 0)); if (r > 0.5) roundRect(ctx, b.dx, b.dy, b.dw, b.dh, r); else ctx.rect(b.dx, b.dy, b.dw, b.dh); }
 	}
 	function arrowHead(ctx, x, y, dir, len, wid) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - dir * len, y - wid / 2); ctx.lineTo(x - dir * len * 0.82, y); ctx.lineTo(x - dir * len, y + wid / 2); ctx.closePath(); ctx.fill(); }
-	function drawShape(ctx, c, W, H, pos) {
+	function drawShape(ctx, c, W, H, pos, t) {
 		var b = VE.shapeBox(c, W, H, pos), S = b.S, rot = pos && pos.rot, cx = b.dx + b.dw / 2, cy = b.dy + b.dh / 2;
 		ctx.save();
+		if (S.k === "fx") {   // an effect clip: drawn by MESVfx inside its box, animated by the time since the clip started
+			if (window.MESVfx) { if (rot) { ctx.translate(cx, cy); ctx.rotate(rot * Math.PI / 180); ctx.translate(-cx, -cy); } ctx.translate(b.dx, b.dy); window.MESVfx.draw(ctx, S.fx, S.p, b.dw, b.dh, Math.max(0, (t || 0) - c.start + (c.in || 0)), S.seed || 1); }
+			ctx.restore(); return b;
+		}
 		function turn() { if (rot) { ctx.translate(cx, cy); ctx.rotate(rot * Math.PI / 180); ctx.translate(-cx, -cy); } }
 		if (S.k === "spotlight") {   // darken the whole frame except the shape
 			ctx.beginPath(); ctx.rect(-W, -H, W * 3, H * 3); turn(); shapePath2();

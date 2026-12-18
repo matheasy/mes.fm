@@ -430,3 +430,8 @@ html body.dark-mode #pe .pe-tabs button[aria-pressed="true"] {color:#fff;}
 	#pe .pe-fp-abc button:disabled {opacity:0.3;cursor:default;}
 	#pe .pe-fp-tip {padding:0.45em 0.8em; font-size:0.85em; color:var(--pe-dim); border-bottom:1px solid var(--pe-line, rgba(128,128,128,0.3));}
 	#pe .pe-fp-more {display:block; width:100%; text-align:left; background:none; border:0; border-bottom:1px solid var(--pe-line); color:var(--pe-text); font:inherit; cursor:pointer;} #pe .pe-fp-more:hover {background:var(--pe-hover);}
+
+/* Effects window (effects.js) */
+.pe-fx-kinds {display:flex;flex-wrap:wrap;gap:0.35em;margin:0 0 0.6em;} #pe .pe-fx-kinds .pe-btn[aria-pressed="true"] {background:var(--pe-on);border-color:var(--pe-on);color:var(--pe-onfg);}
+.pe-fx-pv {display:block;max-width:100%;height:auto;margin:0 auto 0.4em;border-radius:0.4em;border:1px solid var(--pe-line);touch-action:none;cursor:crosshair;background:repeating-conic-gradient(#555 0 25%, #444 0 50%) 0 0/16px 16px;}
+.pe-fx-modal {max-width:min(36em, 96vw);}

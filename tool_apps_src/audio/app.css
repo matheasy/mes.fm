@@ -342,3 +342,8 @@ html body.dark-mode .tu-seo a { color: #7cc4ee; }
 	.au-hsb { height: 22px; border-radius: 11px; }
 	.au-hst { border-radius: 10px; }
 }
+
+/* Add a sound effect panel */
+.au-sfx-len { display: block; margin: 0.5em 0; font-size: 0.9em; }
+.au-sfx-row { display: flex; align-items: center; gap: 0.35em; padding: 0.45em 0; border-top: 1px solid var(--au-line); }
+.au-sfx-row > div { flex: 1; min-width: 0; } .au-sfx-row small { display: block; color: var(--au-dim); font-size: 0.8em; }

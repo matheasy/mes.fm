@@ -1332,6 +1332,33 @@
 		next();
 	}
 
+	/* ---------------- sound effects made in the browser (/main_js/vfx.js = MESVfx: thunder, rain, wind ...) ---------------- */
+	var sfxSrc = null;
+	function sfxStop() { if (sfxSrc) { try { sfxSrc.stop(); } catch (e) {} sfxSrc = null; } }
+	function openSfx() {
+		var X = window.MESVfx; if (!X) { toast(T("The sound effects could not load: reload the page.")); return; }
+		stopAll(); var box = el("div", { class: "au-sfx" }), seeds = {};
+		var NAMES = { thunder: [T("Thunder"), T("Crack and long rumble")], rain: [T("Rain"), T("Steady rain with drops")], wind: [T("Wind"), T("Gusty wind")], whoosh: [T("Whoosh"), T("Something flying past")], impact: [T("Impact"), T("Deep hit / boom")], explosion: [T("Explosion"), T("Big blast that fades")], fire: [T("Fire"), T("Crackling fire")], sparkle: [T("Sparkle"), T("Magic twinkle")], riser: [T("Riser"), T("Tension that builds up")], heartbeat: [T("Heartbeat"), T("Slow heartbeat")] };
+		function nmOf(q) { return (NAMES[q.k] || [q.name])[0]; }
+		box.innerHTML = '<p class="au-note">' + esc(T("Made in your browser from scratch (nothing to download, free to use anywhere). Listen first, then add it as a new track at the cursor.")) + "</p>" +
+			'<label class="au-sfx-len">' + esc(T("Length of rain, wind and fire")) + ' <select id="au-sfx-len"><option value="5">5 s</option><option value="10" selected>10 s</option><option value="30">30 s</option><option value="60">1 min</option><option value="300">5 min</option></select></label>' +
+			X.SOUNDS.map(function (q) { return '<div class="au-sfx-row" data-k="' + q.k + '"><div><b>' + esc(nmOf(q)) + "</b><small>" + esc((NAMES[q.k] || [0, q.desc])[1]) + '</small></div><button type="button" class="au-btn au-btn--sm" data-a="play">' + esc(T("▶ Listen")) + '</button><button type="button" class="au-btn au-btn--sm" data-a="new" title="' + esc(T("Another version of this sound")) + '">🎲</button><button type="button" class="au-btn au-btn--sm au-btn--primary" data-a="add">' + esc(T("Add")) + "</button></div>"; }).join("") +
+			'<p class="au-note">' + esc(T("More retro game sounds (lasers, jumps, coins):")) + ' <a href="/sfx" target="_blank" rel="noopener">' + esc(T("MES Sound Effect Maker")) + "</a></p>";
+		openPanel(T("Add a sound effect"), box); panel = "sfx";
+		function make(k) { var q = X.sound1(k), long = /^(rain|wind|fire)$/.test(k), dur = long ? +$("au-sfx-len").value : q.dur; return X.sound(k, { sr: S.sr, dur: dur, seed: seeds[k] || 1 }); }
+		box.addEventListener("click", function (e) {
+			var b = e.target.closest("button[data-a]"); if (!b) return; var k = b.closest("[data-k]").getAttribute("data-k"), a = b.getAttribute("data-a"), q = X.sound1(k);
+			if (a === "new") { seeds[k] = (seeds[k] || 1) + 1; a = "play"; }
+			if (a === "play") {
+				sfxStop(); var ch = make(k), ac = actx(), buf = ac.createBuffer(2, ch[0].length, S.sr); buf.copyToChannel(ch[0], 0); buf.copyToChannel(ch[1], 1);
+				var src = ac.createBufferSource(); src.buffer = buf; src.connect(master); src.start(); sfxSrc = src; return;
+			}
+			sfxStop(); var c2 = make(k), first = !S.tracks.length, nm = nmOf(q); addTrackFrom(c2, nm, first ? 0 : S.cursor || 0);
+			if (first) { S.name = nm; zoomFit(); }
+			commit(T("Add {name}", { name: nm })); tick(); toast(T("{name} added as a new track.", { name: nm }));
+		});
+	}
+
 	/* ---------------- free sounds from Openverse (/main_js/openverse.js = MESOpenverse, loaded the first time) ---------------- */
 	var ovLoad = null;
 	function loadOv() {
@@ -1811,7 +1838,7 @@
 	/* effect panel */
 	var panel = null, curFx = null, vals = {};
 	function openPanel(title, body) { $("au-side").hidden = false; $("au-ptitle").textContent = title; var pb = $("au-pbody"); pb.innerHTML = ""; if (typeof body === "string") pb.innerHTML = body; else pb.appendChild(body); draw(); return pb; }
-	function closePanel() { stopPreview(); $("au-side").hidden = true; panel = null; curFx = null; draw(); }
+	function closePanel() { sfxStop(); stopPreview(); $("au-side").hidden = true; panel = null; curFx = null; draw(); }
 	$("au-pclose").onclick = closePanel;
 	function rangeText() {
 		var tt = targets(); if (!tt.length) return T("Nothing to apply to yet");
@@ -2393,6 +2420,7 @@
 		{ m: "File", name: T("Save project (.mesaudio)"), kid: "saveproj", keys: "save project file autosave", fn: saveProjectNow },
 		{ m: "File", name: T("Open a project file…"), keys: "open project mesaudio", fn: function () { $("au-file").click(); } },
 		{ m: "File", name: T("Export markers as labels (.txt)"), fn: exportLabels },
+		{ m: "File", name: T("Add a sound effect (thunder, rain, whoosh …)…"), keys: "sound effect sfx thunder rain wind whoosh impact explosion fire sparkle riser heartbeat lightning storm", fn: openSfx },
 		{ m: "File", name: T("Find free sounds and music (Openverse)…"), keys: "openverse sound effects music free library", fn: openSounds },
 		{ m: "File", name: T("Load the noisy test clip"), fn: testClip },
 		{ m: "File", name: T("Screen Recorder (record screen, camera, voice)…"), fn: function () { window.open("/record", "_blank", "noopener"); } },
@@ -2517,7 +2545,7 @@
 	root.addEventListener("dragleave", function () { if (--dragDepth <= 0 && dropEl) { dropEl.remove(); dropEl = null; dragDepth = 0; } });
 	root.addEventListener("drop", function (e) { if (!dropEl) return; e.preventDefault(); dropEl.remove(); dropEl = null; dragDepth = 0; openFiles(e.dataTransfer.files); });
 	$("au-file").addEventListener("change", function () { openFiles(this.files); this.value = ""; });
-	$("au-e-open").onclick = function () { $("au-file").click(); }; $("au-e-rec").onclick = toggleRec; $("au-e-tone").onclick = testClip; $("au-e-free").onclick = openSounds;
+	$("au-e-open").onclick = function () { $("au-file").click(); }; $("au-e-rec").onclick = toggleRec; $("au-e-tone").onclick = testClip; $("au-e-free").onclick = openSounds; if ($("au-e-sfx")) $("au-e-sfx").onclick = openSfx;
 	$("au-keysbtn").onclick = showHelp; $("au-undo").onclick = undo; $("au-redo").onclick = redo; $("au-winbtn").onclick = toggleWin; $("au-fsbtn").onclick = toggleFs;
 	$("au-noisebtn").onclick = function () { if (!S.tracks.length) { toast(T("Open, record or load the test clip first")); return; } openFx("noise"); };
 	$("au-export").onclick = openExport;

@@ -47,6 +47,7 @@
 					<button type="button" role="tab" data-cat="timers" aria-selected="false"><i aria-hidden="true">&#9201;</i><span>Timers</span></button>
 					<button type="button" role="tab" data-cat="caps" aria-selected="false"><i aria-hidden="true" class="vd-ri-cc">CC</i><span>Captions</span></button>
 					<button type="button" role="tab" data-cat="shapes" aria-selected="false"><i aria-hidden="true" class="vd-ri-s">&#9650;</i><span>Shapes</span></button>
+					<button type="button" role="tab" data-cat="fx" aria-selected="false"><i aria-hidden="true">&#9889;</i><span>Effects</span></button>
 					<button type="button" role="tab" data-cat="music" aria-selected="false"><i aria-hidden="true">&#127925;</i><span>Music &amp; sounds</span></button>
 					<button type="button" role="tab" data-cat="trans" aria-selected="false"><i aria-hidden="true">&#10697;</i><span>Transitions</span></button>
 					<button type="button" role="tab" data-cat="afx" aria-selected="false"><i aria-hidden="true">&#128266;</i><span>Audio effects</span></button>
@@ -130,6 +131,7 @@
 						</div>
 					</section>
 					<section class="vd-pane" data-pane="shapes" role="tabpanel" aria-label="Shapes" hidden><div class="vd-panehead"><b>Shapes &amp; annotations</b></div><p class="vd-hint">Arrows, boxes, bars, highlights and more. Click to put one at the playhead, or drag it onto the timeline; then drag its handles in the preview to size it.</p><div class="vd-cards" data-cards="shapes"></div></section>
+					<section class="vd-pane" data-pane="fx" role="tabpanel" aria-label="Effects" hidden><div class="vd-panehead"><b>Effects</b><span class="vd-sp"></span><label class="vd-chk"><input type="checkbox" id="vd-fxsnd" checked> Add the matching sound</label></div><p class="vd-hint">Lightning, rain, snow, light rays, a lens flare, sparkles, fire or a flash, drawn fresh for every frame. Click to put one at the playhead (or drag it onto the timeline); lightning comes with thunder at the moments it strikes, rain and snow with rain and wind. Change it in the properties on the right.</p><div class="vd-cards" data-cards="fx"></div></section>
 					<section class="vd-pane vd-music" data-pane="music" role="tabpanel" aria-label="Music and sounds" hidden><div class="vd-panehead"><b>Music, sounds &amp; pictures</b></div>
 						<div class="vd-seg vd-mukind" id="vd-mu-kind" role="group" aria-label="Music or sound effects"><button type="button" data-v="music" aria-pressed="true">&#127925; Music</button><button type="button" data-v="sound_effect" aria-pressed="false">&#128264; Sound effects</button><button type="button" data-v="image" aria-pressed="false">&#128444;&#65038; Pictures</button></div>
 						<form class="vd-musearch" id="vd-mu-form"><input type="search" id="vd-mu-q" placeholder="Search: piano, happy, whoosh…" aria-label="Search free music, sounds and pictures" autocomplete="off"><button type="submit" class="vd-btn vd-primary">Search</button></form>
