@@ -11,7 +11,7 @@
     // id, label, followers, active %, spooks in followers %, spooks in chat %
     ["chart", "The MES chart", 10000, 5, 70, 99],
     ["live", "9/11 Truth livestream", 2500, 8, 60, 90],
-    ["hive", "Hive post about 9/11 DEW", 1200, 3, 50, 80],
+    ["hive", "Hive post about the 9/11 evidence", 1200, 3, 50, 80],
     ["x", "Viral post on X", 50000, 1, 80, 95],
     ["hopeful", "Hopeful (mostly real people)", 5000, 10, 20, 30],
   ];
@@ -20,7 +20,7 @@
   var SIGNS = [
     { id: "djw", w: 3, g: "truth", label: "Attacks or smears Dr. Judy Wood instead of discussing her evidence",
       why: "The clearest tell MES documents: going after the person (\"disinfo\", \"crazy\", \"Dr. Judy WoodS\") instead of the 2,000+ pages of evidence in Where Did the Towers Go?" },
-    { id: "avoid", w: 3, g: "media", label: "Is shown the 9/11 DEW evidence and keeps avoiding it",
+    { id: "avoid", w: 3, g: "media", label: "Is shown the 9/11 dustification evidence and keeps avoiding it",
       why: "Big alt-media names cover everything about 9/11 except the dustification. Being made aware and still never touching it is gatekeeping." },
     { id: "hangout", w: 2, g: "ae911", label: "Pushes a limited hangout (thermite, nukes, \"controlled demolition\") as the whole answer",
       why: "A partial truth that stops people at the point the perpetrators can live with. Thermite cannot turn two 110-story towers to dust in mid-air." },
@@ -42,14 +42,16 @@
       why: "MH370 teleportation, cold fusion \"engineers\", tip-jar gurus: follow where the money goes." },
     { id: "mock", w: 1, g: "debunk", label: "Mocks with \"LOL\", memes or insults but never engages the data",
       why: "The debunker playbook: ridicule works on the audience even when it answers nothing." },
-    { id: "slander", w: 2, g: "truth", label: "Slanders MES or other DEW researchers (\"grifter\", \"agent\", \"con man\")",
+    { id: "slander", w: 2, g: "truth", label: "Slanders MES or others who show the 9/11 evidence (\"grifter\", \"agent\", \"con man\")",
       why: "Projecting: the same labels get thrown at whoever brings up the evidence they are paid to keep out." },
     { id: "mainstream", w: 1, g: "media", label: "Gets a sudden mainstream or big-platform boost",
       why: "Algorithms and big shows choose who becomes the face of a movement. Controlled opposition gets the microphone." },
     { id: "socks", w: 2, g: "online", label: "Runs or is backed by several accounts (sock puppets)",
       why: "One operator, many voices: the same phrasing, the same times, likes from the same few accounts." },
     { id: "pivot", w: 1, g: "truth", label: "Was a \"truther\" for years, then flipped on the evidence",
-      why: "A long, trusted run first makes the later betrayal land harder. Watch what someone does when DEW comes up." },
+      why: "A long, trusted run first makes the later betrayal land harder. Watch what someone does when the dustification evidence comes up." },
+    { id: "label", w: 2, g: "truth", label: "Steers the talk to the \"DEW\" label (or fights over the weapon's name) instead of the evidence",
+      why: "The evidence is what happened: two towers turned to dust in mid-air, toasted cars, jellified steel, the missing rubble. Making it all about a label like \"DEW\" pulls attention off that evidence and onto a name that is easy to mock." },
   ];
   var MAXW = SIGNS.reduce(function (a, s) { return a + s.w; }, 0);
 

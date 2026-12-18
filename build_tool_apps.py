@@ -1056,7 +1056,7 @@ APPS = {
                 tag="How many of your followers and chatters are real people?", accent="#be123c", dark="#9f1239", tint="#fde8ec",
                 desc="Spook Calculator: put in your followers, how many of them chat, and how many you think are spooks, bots or AI. See the chart, how many real people you have and how few of every 100 comments come from a real person. Plus a spook-signs checklist that scores an account against the 9/11 Spooks Database.",
                 meta_desc="How many of your followers are spooks, bots or AI? Live chart, real people per 100 comments, and a spook-signs checklist linked to the 9/11 Spooks Database.",
-                js_v="1", nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/911spooks'>9/11 Spooks</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/911spooks-database'>Database</a></li>",
+                js_v="2", nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/911spooks'>9/11 Spooks</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/911spooks-database'>Database</a></li>",
                 menu_extra='<li class="navbar__item"><a class="navbar__link" href="/911spooks">9/11 Spooks</a></li><li class="navbar__item"><a class="navbar__link" href="/911spooks-database">9/11 Spooks Database</a></li>'),
     "sfx": dict(title="MES Sound Effect Maker", page_title="Sound Effect Maker: Retro 8-Bit Game Sounds",
                 tag="Make retro game sound effects and download them as WAV.", accent="#7c3aed", dark="#5b21b6", tint="#efe9fb",
