@@ -1,0 +1,116 @@
+	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<div class="tu as" id="as">
+		<div class="tu-card as-start" id="as-drop">
+			<div class="as-droptxt">
+				<b>Drop your app's screenshots here</b>
+				<span>or paste them (Ctrl+V). PNG or JPG, straight from the phone or the simulator. Nothing is uploaded.</span>
+			</div>
+			<div class="as-startbtns">
+				<label class="tu-btn tu-btn--primary as-file">📱 Add screenshots<input type="file" id="as-files" accept="image/*" multiple hidden></label>
+				<button type="button" class="tu-btn" id="as-example">Try an example</button>
+			</div>
+		</div>
+
+		<div class="tu-card as-view" id="as-view">
+			<div class="as-vtop">
+				<label class="as-pv">Preview as <select id="as-pvsize" class="tu-input"></select></label>
+				<span class="as-count" id="as-count"></span>
+				<span class="as-vbtns" id="as-vbtns"></span>
+			</div>
+			<div class="as-strip" id="as-strip" tabindex="0" aria-label="All slides side by side. Click one to edit it."></div>
+			<p class="tu-note as-hint" id="as-hint">Click a slide to edit it. Drag slides, or use ◀ ▶, to change the order. Arrows on the keyboard pick the next slide.</p>
+		</div>
+
+		<div class="as-cols">
+			<div class="tu-card as-ed" id="as-ed">
+				<h2 class="as-h">This slide <span id="as-edn"></span></h2>
+				<div class="as-empty" id="as-noslide">Add a screenshot to start.</div>
+				<div id="as-edbox" hidden>
+					<div class="tu-field"><label class="tu-label" for="as-head">Headline</label>
+						<textarea id="as-head" class="tu-input as-head" rows="2" maxlength="160" placeholder="See where you land"></textarea></div>
+					<div class="tu-field"><label class="tu-label" for="as-sub">Small line in the pill</label>
+						<input id="as-sub" class="tu-input" maxlength="160" placeholder="Gauge, range, and gap"></div>
+					<div class="as-starters" id="as-starters" aria-label="Ideas"></div>
+					<div class="tu-field"><span class="tu-label">Layout</span><div class="as-lays" id="as-lays" role="group" aria-label="Layout"></div></div>
+					<div class="as-row2">
+						<label class="as-tick"><input type="checkbox" id="as-dark"> Dark slide</label>
+						<label class="as-tick">Frame <select id="as-sframe" class="tu-input"><option value="">Same as all slides</option></select></label>
+						<label class="as-tick">Colour <input type="color" id="as-scolor" value="#3b6fd8"></label>
+						<button type="button" class="tu-btn tu-btn--ghost as-sm" id="as-scolor0">Use the main colour</button>
+					</div>
+					<div class="as-row2">
+						<label class="tu-btn tu-btn--ghost as-sm">Change screenshot<input type="file" id="as-repl" accept="image/*" hidden></label>
+						<label class="tu-btn tu-btn--ghost as-sm" id="as-img2l">Second screenshot (for two phones)<input type="file" id="as-img2" accept="image/*" hidden></label>
+						<button type="button" class="tu-btn tu-btn--ghost as-sm" id="as-dup">Duplicate</button>
+						<button type="button" class="tu-btn tu-btn--ghost as-sm" id="as-del">Delete slide</button>
+					</div>
+				</div>
+			</div>
+
+			<div class="tu-card as-style" id="as-style">
+				<h2 class="as-h">All slides</h2>
+				<div class="as-row2">
+					<label class="as-tick"><input type="checkbox" id="as-auto" checked> Colour from the screenshot</label>
+					<label class="as-tick">Main colour <input type="color" id="as-brand" value="#3b6fd8"></label>
+				</div>
+				<div class="tu-field"><span class="tu-label">Background</span><div class="tu-seg" id="as-bg" role="group" aria-label="Background"></div></div>
+				<div class="tu-field"><span class="tu-label">Phone frame</span><div class="tu-seg as-seg" id="as-frame" role="group" aria-label="Phone frame"></div></div>
+				<label class="as-tick"><input type="checkbox" id="as-sb"> Add a status bar (9:41, battery) for screenshots taken without one</label>
+				<div class="as-grid2">
+					<label class="tu-field"><span class="tu-label">Font</span><select id="as-font" class="tu-input"></select></label>
+					<label class="tu-field"><span class="tu-label">Headline weight</span><select id="as-bold" class="tu-input"><option value="600">Semi-bold</option><option value="700">Bold</option><option value="800">Extra bold</option><option value="900">Black</option></select></label>
+					<label class="tu-field"><span class="tu-label">Headline size <b id="as-hsv"></b></span><input type="range" id="as-hs" min="0.5" max="1.6" step="0.05"></label>
+					<label class="tu-field"><span class="tu-label">Pill text size <b id="as-ssv"></b></span><input type="range" id="as-ss" min="0.5" max="1.6" step="0.05"></label>
+					<label class="tu-field"><span class="tu-label">Headline colour</span><span class="as-cpair"><input type="color" id="as-hc" value="#1f2937"><button type="button" class="tu-btn tu-btn--ghost as-sm" id="as-hc0">Auto</button></span></label>
+					<label class="tu-field"><span class="tu-label">Pill colour</span><span class="as-cpair"><input type="color" id="as-pc" value="#3b6fd8"><button type="button" class="tu-btn tu-btn--ghost as-sm" id="as-pc0">Auto</button></span></label>
+				</div>
+			</div>
+		</div>
+
+		<div class="tu-card as-exp">
+			<h2 class="as-h">Save the screenshots</h2>
+			<div class="as-sizes" id="as-sizes"></div>
+			<div class="as-row2">
+				<button type="button" class="tu-btn tu-btn--primary" id="as-zip">⬇ Download ZIP of PNGs</button>
+				<button type="button" class="tu-btn" id="as-one">⬇ This slide as PNG</button>
+				<span class="as-prog" id="as-prog" aria-live="polite"></span>
+			</div>
+			<h3 class="as-h3">Project</h3>
+			<div class="as-row2">
+				<label class="as-tick">Name <input id="as-name" class="tu-input" maxlength="80" value="My app"></label>
+				<button type="button" class="tu-btn tu-btn--ghost" id="as-save">Save project (.json)</button>
+				<label class="tu-btn tu-btn--ghost">Open project<input type="file" id="as-open" accept=".json,application/json" hidden></label>
+				<button type="button" class="tu-btn tu-btn--ghost" id="as-new">Start over</button>
+			</div>
+			<p class="tu-note">Your slides and screenshots are kept in this browser, so they are still here next time. The .json file holds everything (screenshots too), for another computer or a backup.</p>
+		</div>
+
+		<div class="tu-seo">
+			<h2>Make App Store and Google Play screenshots</h2>
+			<p>MES App Store Screenshot Maker turns plain screenshots of your app into the kind of pictures the big apps use: a short headline and a coloured pill on a soft background, with the screenshot inside a phone. It makes every size the stores ask for in one go. Everything happens in your browser. Nothing is uploaded.</p>
+			<h3>How to use it</h3>
+			<ol>
+				<li>Take screenshots of your app on a phone or in the simulator, and drop them on the page.</li>
+				<li>Click each slide and type a headline and a short line for the pill. Say what the person gets, not what the button is called: "See where you land", not "Results screen".</li>
+				<li>Pick a layout, a frame and a background. The main colour comes from your screenshots; change it if you like.</li>
+				<li>Tick the sizes you need and press <b>Download ZIP of PNGs</b>. Each size gets its own folder, numbered in order.</li>
+			</ol>
+			<h3>Sizes it makes</h3>
+			<dl>
+				<dt>App Store iPhone 6.9" (1320 × 2868)</dt><dd>The one size Apple requires for iPhone apps. Apple scales it down for smaller iPhones.</dd>
+				<dt>App Store iPhone 6.5" (1284 × 2778)</dt><dd>The older required size. Useful if your listing still has it.</dd>
+				<dt>App Store iPad 13" (2064 × 2752)</dt><dd>Required when your app also runs on iPad.</dd>
+				<dt>Google Play phone (1080 × 1920)</dt><dd>Play wants 2 to 8 phone screenshots, no longer than twice their width.</dd>
+				<dt>Google Play feature graphic (1024 × 500)</dt><dd>The wide banner at the top of a Play listing, made from your first slide.</dd>
+			</dl>
+			<h3>Questions</h3>
+			<dl>
+				<dt>Is it free?</dt><dd>Yes, with no watermark and no account.</dd>
+				<dt>Are my screenshots uploaded?</dt><dd>No. They are drawn in your browser and kept in its storage. Start over removes them.</dd>
+				<dt>What is "Phone across two slides"?</dt><dd>The phone sits on the line between two slides, so in the store the pictures join up into one long picture as people swipe. The next slide makes room for it.</dd>
+				<dt>Does Apple allow frames and captions?</dt><dd>Yes. Apple and Google both allow text and device frames, as long as the screenshots show the real app.</dd>
+				<dt>Which apps was it tested on?</dt><dd>We made it for our own apps, like the MES BMI Calculator, and use it for their store listings.</dd>
+			</dl>
+		</div>
+	</div>
+	<script src="/main_js/panel-view.js?v=1" defer></script>

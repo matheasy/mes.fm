@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-16",
+ "generated": "2026-12-18",
  "calculators": [
   {
    "href": "/midterm-grade-calculator",
@@ -75,9 +75,9 @@
   },
   {
    "href": "/practice-tests",
-   "title": "Practice Tests (FSA Style)",
+   "title": "Practice Tests (Grades 3 to 10)",
    "icon": "/img/practice-tests-logo.png",
-   "desc": "Grade 4 and 7 numeracy and reading practice with new questions every time and every answer explained.",
+   "desc": "Math practice tests for Grades 3, 5, 6 and 8, FSA-style numeracy and reading for Grades 4 and 7, and Grade 10 numeracy (GNA style). New questions every time, every answer explained.",
    "added": "2026-11-02",
    "kind": "calculator"
   },
@@ -99,6 +99,14 @@
   }
  ],
  "tools": [
+  {
+   "href": "/app-screenshots",
+   "title": "App Store Screenshot Maker",
+   "icon": "/img/app-screenshots-logo.png",
+   "desc": "Turn plain app screenshots into store pictures: headline, pill caption, phone frame, brand-coloured background. Every App Store and Google Play size in one ZIP.",
+   "added": "2026-12-18",
+   "kind": "tool"
+  },
   {
    "href": "/pet-lookalike",
    "title": "Pet & Owner Lookalike",
@@ -186,17 +194,17 @@
    "desc": "Fake 3D camera moves from flat pictures: AI splits a photo into depth layers, or use your own cut-outs as cards. Push in, slide, swing round, save an MP4.",
    "added": "2026-12-12",
    "kind": "tool"
-  },
-  {
-   "href": "/world-war-odds",
-   "title": "World War Odds",
-   "icon": "/img/world-war-odds-logo.png",
-   "desc": "What prediction markets pay on Taiwan, NATO and Russia, nuclear tests and other big-power clashes, a calculator to combine them yourself, and the Doomsday Clock.",
-   "added": "2026-12-11",
-   "kind": "tool"
   }
  ],
  "latest": [
+  {
+   "href": "/app-screenshots",
+   "title": "App Store Screenshot Maker",
+   "icon": "/img/app-screenshots-logo.png",
+   "desc": "Turn plain app screenshots into store pictures: headline, pill caption, phone frame, brand-coloured background. Every App Store and Google Play size in one ZIP.",
+   "added": "2026-12-18",
+   "kind": "tool"
+  },
   {
    "href": "/pet-lookalike",
    "title": "Pet & Owner Lookalike",
@@ -250,14 +258,6 @@
    "title": "Hive Security Check",
    "icon": "/img/hive-security-logo.png",
    "desc": "Which apps can sign for a Hive account? Find closed services like @helios.trader, reused keys and power-down routes, and remove them with Keychain.",
-   "added": "2026-12-13",
-   "kind": "tool"
-  },
-  {
-   "href": "/screenshot",
-   "title": "Screenshot",
-   "icon": "/img/screenshot-logo.png",
-   "desc": "Capture your screen, a window or a tab, or paste a screenshot. Crop it, add arrows, boxes, text and numbered steps, blur private parts, copy or download.",
    "added": "2026-12-13",
    "kind": "tool"
   }
