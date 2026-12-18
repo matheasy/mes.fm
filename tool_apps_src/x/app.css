@@ -90,3 +90,36 @@
 	body.dark-mode #xa .xa-p-bc {--pc:#ffb085;--pb:#3a2519;} body.dark-mode #xa .xa-p-tg {--pc:#8fd3f7;--pb:#17303d;}
 	.xa-newt a {color:inherit;}
 	#xa .xa-th img {background:var(--xa-th);}
+
+	/* view bar: count + Filters at the side + Fill window / Full screen (2026-12-18) */
+	.xa-vbar {display:flex;flex-wrap:wrap;gap:0.5em 0.8em;align-items:center;margin:0 0 0.8em;}
+	.xa-vbar .xa-sum {margin:0;flex:1 1 22em;}
+	.xa-vtools {display:inline-flex;flex-wrap:wrap;gap:0.4em;align-items:center;margin-left:auto;}
+	.xa-dbtn {font-size:0.85em;padding:0.3em 0.75em;min-height:0;}
+	.xa-dbtn[hidden] {display:none;}
+	#xa .xa-dbtn[aria-pressed="true"] {background:var(--xa-th);}
+	/* selects size to their longest choice instead of a squeezed 8em (labels / choices were cut off) */
+	.xa-opts .tu-field, .xa-row .tu-field {flex:0 1 auto;max-width:100%;}
+	.xa-opts .tu-select, .xa-row .tu-select {width:auto;max-width:100%;}
+	@media (max-width: 640px) {
+		.xa-opts .tu-field, .xa-row .tu-field {flex:1 1 auto;}
+		.xa-opts .tu-select, .xa-row .tu-select {width:100%;}
+	}
+	/* dashboard: filters in a sticky column at the side, posts (masonry) beside them; on when the page is >= ~880px wide */
+	.xa-cols.is-dash {display:grid;grid-template-columns:var(--xa-sw, 23em) minmax(0, 1fr);gap:1.1em;align-items:start;}
+	.xa-cols.is-dash > .xa-ctl {position:sticky;top:var(--xa-st, 68px);max-height:calc(100vh - var(--xa-st, 68px) - 12px);overflow:auto;margin:0;overscroll-behavior:contain;}
+	.xa-cols.is-dash .xa-q {flex:1 1 100%;}
+	.xa-cols.is-dash .xa-opts .tu-field, .xa-cols.is-dash .xa-row .tu-field {flex:1 1 8.5em;}
+	.xa-cols.is-dash .xa-opts .tu-select, .xa-cols.is-dash .xa-row .tu-select {width:100%;}
+	.xa-cols.is-dash .xa-grow {display:none;}
+	.xa-cols.is-dash .xa-row .tu-btn {flex:1 1 auto;}
+	.xa-cols.is-dash .xa-chipset {flex-direction:column;gap:0.3em;}
+	.xa-cols.is-dash .xa-ct {flex:none;}
+	.xa-cols.is-dash .tu-field:has(#xa-lay, #xa-kind) {flex-basis:100%;}
+	.xa-cols.is-dash .xa-bar {flex:1 1 6em;}
+	.xa-cols.is-dash > .xa-main > .xa-new {margin-top:0;}
+	/* Fill window / Full screen of the whole archive */
+	.xa-dash.mes-pfill {--xa-st:0px;}
+	.xa-dash.mes-pfill > .xa-cols {flex:1 0 auto;}
+	.xa-dash.mes-pfill > .xa-cols.is-dash > .xa-ctl {max-height:calc(100vh - 80px);}
+	body.dark-mode .xa-dash.mes-pfill {color:var(--xa-text);}

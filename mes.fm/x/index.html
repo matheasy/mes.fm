@@ -398,6 +398,39 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	.xa-newt a {color:inherit;}
 	#xa .xa-th img {background:var(--xa-th);}
 
+	/* view bar: count + Filters at the side + Fill window / Full screen (2026-12-18) */
+	.xa-vbar {display:flex;flex-wrap:wrap;gap:0.5em 0.8em;align-items:center;margin:0 0 0.8em;}
+	.xa-vbar .xa-sum {margin:0;flex:1 1 22em;}
+	.xa-vtools {display:inline-flex;flex-wrap:wrap;gap:0.4em;align-items:center;margin-left:auto;}
+	.xa-dbtn {font-size:0.85em;padding:0.3em 0.75em;min-height:0;}
+	.xa-dbtn[hidden] {display:none;}
+	#xa .xa-dbtn[aria-pressed="true"] {background:var(--xa-th);}
+	/* selects size to their longest choice instead of a squeezed 8em (labels / choices were cut off) */
+	.xa-opts .tu-field, .xa-row .tu-field {flex:0 1 auto;max-width:100%;}
+	.xa-opts .tu-select, .xa-row .tu-select {width:auto;max-width:100%;}
+	@media (max-width: 640px) {
+		.xa-opts .tu-field, .xa-row .tu-field {flex:1 1 auto;}
+		.xa-opts .tu-select, .xa-row .tu-select {width:100%;}
+	}
+	/* dashboard: filters in a sticky column at the side, posts (masonry) beside them; on when the page is >= ~880px wide */
+	.xa-cols.is-dash {display:grid;grid-template-columns:var(--xa-sw, 23em) minmax(0, 1fr);gap:1.1em;align-items:start;}
+	.xa-cols.is-dash > .xa-ctl {position:sticky;top:var(--xa-st, 68px);max-height:calc(100vh - var(--xa-st, 68px) - 12px);overflow:auto;margin:0;overscroll-behavior:contain;}
+	.xa-cols.is-dash .xa-q {flex:1 1 100%;}
+	.xa-cols.is-dash .xa-opts .tu-field, .xa-cols.is-dash .xa-row .tu-field {flex:1 1 8.5em;}
+	.xa-cols.is-dash .xa-opts .tu-select, .xa-cols.is-dash .xa-row .tu-select {width:100%;}
+	.xa-cols.is-dash .xa-grow {display:none;}
+	.xa-cols.is-dash .xa-row .tu-btn {flex:1 1 auto;}
+	.xa-cols.is-dash .xa-chipset {flex-direction:column;gap:0.3em;}
+	.xa-cols.is-dash .xa-ct {flex:none;}
+	.xa-cols.is-dash .tu-field:has(#xa-lay, #xa-kind) {flex-basis:100%;}
+	.xa-cols.is-dash .xa-bar {flex:1 1 6em;}
+	.xa-cols.is-dash > .xa-main > .xa-new {margin-top:0;}
+	/* Fill window / Full screen of the whole archive */
+	.xa-dash.mes-pfill {--xa-st:0px;}
+	.xa-dash.mes-pfill > .xa-cols {flex:1 0 auto;}
+	.xa-dash.mes-pfill > .xa-cols.is-dash > .xa-ctl {max-height:calc(100vh - 80px);}
+	body.dark-mode .xa-dash.mes-pfill {color:var(--xa-text);}
+
 
 	@media print {
 		.header, .info-bar-container, .side-bar, #footer, #comments-button, #comments-box, .color-box { display:none !important; }
@@ -744,7 +777,12 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
                                     <h1 class="page-title">MES X Archive: Search Every Post of @MathEasySolns</h1>                                        <p class="page-description">Search the posts of Math Easy Solutions on X (@MathEasySolns): new videos and livestreams, math, #911Truth, the Hutchison Effect, science, crypto and Hive, memes and more. Filter by topic, year, kind of post or the site a post links to.</p>                                    	<div id="main-content" data-tool data-text-scale>
 	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
 	<div class="tu xa" id="xa">
-		<p class="xa-sum" id="xa-sum" aria-live="polite">Loading the archive…</p>
+		<div class="xa-dash" id="xa-dash">
+		<div class="xa-vbar" id="xa-vbar">
+			<p class="xa-sum" id="xa-sum" aria-live="polite">Loading the archive…</p>
+			<span class="xa-vtools" id="xa-vtools"><button type="button" class="tu-btn tu-btn--ghost xa-dbtn" id="xa-dbtn" aria-pressed="true" hidden title="Filters in a column at the side, posts in columns beside them">▦ Filters at the side</button></span>
+		</div>
+		<div class="xa-cols" id="xa-cols">
 		<div class="tu-card xa-ctl">
 			<div class="xa-srow">
 				<label class="xa-sr" for="xa-q">Search the posts</label>
@@ -768,7 +806,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<div class="xa-row">
 				<div class="tu-field tu-field--sm"><label class="tu-label" for="xa-sort">Sort by</label>
 					<select class="tu-select" id="xa-sort"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="likes">Most liked</option></select></div>
-				<div class="tu-field tu-field--sm"><label class="tu-label" for="xa-kind">Show</label><select class="tu-select" id="xa-kind"><option value="own">My posts (no replies or reposts)</option></select></div>
+				<div class="tu-field tu-field--sm"><label class="tu-label" for="xa-kind">Show</label><select class="tu-select" id="xa-kind"><option value="own">My posts, no replies</option></select></div>
 				<div class="tu-field tu-field--sm"><label class="tu-label" for="xa-yr">Year</label><select class="tu-select" id="xa-yr"><option value="">All years</option></select></div>
 				<div class="tu-field tu-field--sm"><label class="tu-label" for="xa-media">Media</label><select class="tu-select" id="xa-media"><option value="">Everything</option></select></div>
 				<span class="xa-grow"></span>
@@ -779,13 +817,16 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<div class="xa-chipset"><div class="xa-ct">Links to</div><div class="tu-chips xa-chips" id="xa-sites" role="group" aria-label="Posts that link to"></div></div>
 			<div class="xa-load" id="xa-load" hidden><div class="xa-bar"><span id="xa-barin"></span></div><span id="xa-loadt">Loading every post…</span></div>
 		</div>
+		<div class="xa-main">
 		<div class="xa-new" id="xa-new">
 			<span class="xa-newt">Newest posts: <a href="https://x.com/MathEasySolns" target="_blank" rel="noopener">x.com/MathEasySolns</a> (this archive is a snapshot; it is brought up to date from time to time).</span>
 		</div>
 		<div class="xa-res" id="xa-res" aria-live="polite"></div>
 		<div class="xa-pager" id="xa-pager"></div>
 		<div class="tu-toast" id="xa-toast" role="status" aria-live="polite"></div>
+		</div></div></div>
 
+		<script src="/main_js/panel-view.js?v=2" defer></script>
 		<div class="tu-seo">
 			<h2>Every post of @MathEasySolns on X</h2>
 			<p><a href="https://x.com/MathEasySolns" target="_blank" rel="noopener">@MathEasySolns</a> is the X (Twitter) account of Math Easy Solutions: new videos and livestreams, math, #911Truth, the Hutchison Effect, science and free energy, crypto and Hive, and whatever else came up since 2012. X's own search is hard to use on an account's older posts, so this page keeps them in one place you can search and filter.</p>
@@ -873,7 +914,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/x/js/x.js?v=2" defer></script>
+	<script src="/x/js/x.js?v=3" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

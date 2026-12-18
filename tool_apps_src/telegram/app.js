@@ -7,7 +7,7 @@
 	function $(id) { return document.getElementById(id); }
 	var esc = T.esc, KEY = 'mes-telegram:v1', LKEY = 'mes-telegram:latest', PER = { grid: 36, list: 60 };
 	// view options (this browser only): layout, columns, card size, text, pictures, compact, per page
-	var opt = { lay: 'mas', cols: 0, size: 'm', txt: 'short', pics: 1, compact: 0, tg: (window.matchMedia && matchMedia('(pointer: fine)').matches ? 'w' : 't'), per: { grid: 36, list: 60 } }, SIZE_EM = { s: 13, m: 17, l: 23 };
+	var opt = { dash: 1, lay: 'mas', cols: 0, size: 'm', txt: 'short', pics: 1, compact: 0, tg: (window.matchMedia && matchMedia('(pointer: fine)').matches ? 'w' : 't'), per: { grid: 36, list: 60 } }, SIZE_EM = { s: 13, m: 17, l: 23 };
 	var idx = null, chunks = {}, posts = [], allLoaded = false, loading = null, fresh = [], st = T.parseQuery(location.search), shown = [], open = {};
 	try { var saved = JSON.parse(localStorage.getItem(KEY) || '{}'); if (!/[?&]view=/.test(location.search) && saved.view) st.view = saved.view;
 		if (saved.o) {
@@ -16,7 +16,7 @@
 			if (o.cols >= 0 && o.cols <= 8) opt.cols = o.cols | 0;
 			if (SIZE_EM[o.size]) opt.size = o.size;
 			if (/^(short|full|none)$/.test(o.txt)) opt.txt = o.txt;
-			opt.pics = o.pics === 0 ? 0 : 1; opt.compact = o.compact ? 1 : 0;
+			opt.dash = o.dash === 0 ? 0 : 1; opt.pics = o.pics === 0 ? 0 : 1; opt.compact = o.compact ? 1 : 0;
 			if (/^(w|t)$/.test(o.tg)) opt.tg = o.tg;
 			if (o.per) ['grid', 'list'].forEach(function (k) { if ([24, 36, 60, 120].indexOf(o.per[k]) >= 0) opt.per[k] = o.per[k]; });
 		}
@@ -156,6 +156,24 @@
 	else window.addEventListener('resize', relayout);
 	$('tga-res').addEventListener('load', function (e) { if (e.target.tagName === 'IMG') relayout(); }, true);
 	if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', relayout);
+	// ---------- dashboard (filters at the side) + Fill window / Full screen ----------
+	var dash = $('tga-dash'), cols = $('tga-cols'), dbtn = $('tga-dbtn');
+	function scrollBox() { return dash.classList.contains('mes-pfill') || document.fullscreenElement === dash ? dash : null; }
+	function applyDash() {
+		var em = parseFloat(getComputedStyle(cols).fontSize) || 16, wide = cols.clientWidth >= 55 * em;
+		dbtn.hidden = !wide; dbtn.setAttribute('aria-pressed', opt.dash ? 'true' : 'false');
+		var on = wide && !!opt.dash;
+		if (cols.classList.contains('is-dash') !== on) { cols.classList.toggle('is-dash', on); relayout(); }
+	}
+	dbtn.addEventListener('click', function () { opt.dash = opt.dash ? 0 : 1; syncUrl(false); applyDash(); });
+	if (window.ResizeObserver) new ResizeObserver(applyDash).observe(cols); else window.addEventListener('resize', applyDash);
+	applyDash();
+	function panel() {
+		if (!window.MESPanel) return false;
+		MESPanel.add(dash, { bar: $('tga-vtools'), remember: 'tga-archive', step: false, onChange: function () { applyDash(); relayout(); } });
+		return true;
+	}
+	if (!panel()) window.addEventListener('load', panel);
 	function drawOpts() {
 		var o = $('tga-opts'); o.dataset.v = st.view; o.dataset.auto = opt.cols ? '0' : '1';
 		$('tga-lay').value = opt.lay; $('tga-cols').value = String(opt.cols); $('tga-size').value = opt.size;
@@ -269,6 +287,8 @@
 	$('tga-pager').addEventListener('click', function (e) {
 		var b = e.target.closest('button[data-pg]'); if (!b || b.disabled) return;
 		st.pg = +b.dataset.pg; update(true, true);
+		var box = scrollBox();
+		if (box) { box.scrollTo({ top: Math.max(0, $('tga-res').getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - 60), behavior: 'smooth' }); return; }
 		var top = $('tga-res').getBoundingClientRect().top + window.scrollY - 90;
 		window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
 	});
@@ -280,7 +300,7 @@
 	$('tga-q').value = st.q;
 	fetch('/telegram/data/index.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) {
 		idx = d;
-		$('tga-q').placeholder = 'Search all ' + d.count.toLocaleString('en-US') + ' posts… (press / to start typing)';
+		$('tga-q').placeholder = 'Search all ' + d.count.toLocaleString('en-US') + ' posts… (press /)';
 		return getChunk(d.chunks.length - 1);
 	}).then(function () {
 		rebuild(); render();

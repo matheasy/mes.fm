@@ -380,7 +380,7 @@ APPS = {
                      tag="Every post of the MES Links channel, searchable.", accent="#0e6f9e", dark="#0b5679", tint="#e1f2fb",
                      desc="Search every post of the MES Links Telegram channel (t.me/meslinks) since 2021: new videos and livestreams, #911Truth, the Hutchison Effect, math, science, crypto and Hive, memes and more. Filter by topic, year, kind of post or the site a post links to.",
                      meta_desc="Search every post of the MES Links Telegram channel (t.me/meslinks): videos, livestreams, 9/11 Truth, Hutchison Effect, math, crypto and memes.",
-                     js_v="3"),
+                     js_v="4"),
     # MES X Archive (2026-12-15, mes.fm/x): every post of x.com/MathEasySolns, cloned from the Telegram Archive page. Data = mes.fm/x/data/index.json +
     # c<k>.json from tool_apps_src/x/import.js (the owner's own X data archive zip, plus single posts from X's syndication answer: --seed / --id);
     # lib.js = MESX. No runtime top-up (X has no keyless feed). Tests: node tool_apps_src/x-tests.js.
@@ -388,7 +388,7 @@ APPS = {
               tag="Every post of @MathEasySolns, searchable.", accent="#1f2937", dark="#111827", tint="#eceef1",
               desc="Search the posts of Math Easy Solutions on X (@MathEasySolns): new videos and livestreams, math, #911Truth, the Hutchison Effect, science, crypto and Hive, memes and more. Filter by topic, year, kind of post or the site a post links to.",
               meta_desc="Search the posts of Math Easy Solutions on X (@MathEasySolns): videos, livestreams, math, 9/11 Truth, Hutchison Effect, science, crypto and memes.",
-              js_v="2"),
+              js_v="3"),
     # MES Storage Analyzer (2026-10-29, mes.fm/storage): WinDirStat / DaisyDisk in the browser. lib.js = MESStorage (scan of a FileSystemDirectoryHandle,
     # also run as a Blob Web Worker from its own source; model in typed arrays, squarify, sunburst, lists, CSV/JSON), tests tool_apps_src/storage-tests.js.
     "storage": dict(title="MES Storage Analyzer", page_title="Storage Analyzer: See What Is Taking Up Space in a Folder",
@@ -1665,7 +1665,7 @@ APPS = {
     "ads": dict(title="MES Ads", page_title="Ads: Earnings vs Spend",
                 tag="AdSense earnings vs Google Ads spend.", accent="#2e7d32", dark="#1b5e20", tint="#e8f5e9",
                 desc="AdSense earnings against Google Ads spend per day, landing page, country, device and campaign, and whether ad visitors come back.",
-                js_v="22", no_ads=True, js_path="earnings/js/earnings.js", logo_from="earnings",
+                js_v="23", no_ads=True, js_path="earnings/js/earnings.js", logo_from="earnings",
                 head_extra='<meta name="robots" content="noindex, nofollow">' + PAGE3_HEAD),
     # MES Search Console (private, mes.fm/search-console, behind the middleware.js password like /ads): Google Search Console
     # (pushed by google-ads/search-console-gsc-script.js -> api/search-console-ingest.js) + Bing Webmaster API (env BING_WEBMASTER_KEY),
@@ -1674,7 +1674,7 @@ APPS = {
     "search-console": dict(title="MES Search Console", page_title="Search Console: Google and Bing Search Performance",
                 tag="Google and Bing search clicks, impressions and positions.", accent="#1a73e8", dark="#1557b0", tint="#e8f0fe",
                 desc="Private dashboard: Google Search Console and Bing Webmaster clicks, impressions, CTR and average position for mes.fm, by day, query, page, country and device.",
-                js_v="11", no_ads=True,
+                js_v="12", no_ads=True,
                 head_extra='<meta name="robots" content="noindex, nofollow">' + PAGE3_HEAD),
     # MES Dashboard (private, mes.fm/dashboard, behind the middleware.js password like /ads): stats, comments and notifications of @mes and
     # @mestruth on YouTube, Rumble, Odysee, BitChute, 3Speak and Hive, read by api/dashboard.js (one adapter per platform; optional env

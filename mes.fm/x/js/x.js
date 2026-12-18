@@ -334,7 +334,7 @@
 	function $(id) { return document.getElementById(id); }
 	var esc = T.esc, KEY = 'mes-x:v1', PER = { grid: 36, list: 60 };
 	// view options (this browser only): layout, columns, card size, text, pictures, compact, per page
-	var opt = { lay: 'mas', cols: 0, size: 'm', txt: 'short', pics: 1, compact: 0, per: { grid: 36, list: 60 } }, SIZE_EM = { s: 13, m: 17, l: 23 };
+	var opt = { dash: 1, lay: 'mas', cols: 0, size: 'm', txt: 'short', pics: 1, compact: 0, per: { grid: 36, list: 60 } }, SIZE_EM = { s: 13, m: 17, l: 23 };
 	var idx = null, chunks = {}, posts = [], allLoaded = false, loading = null, st = T.parseQuery(location.search), shown = [], open = {};
 	try { var saved = JSON.parse(localStorage.getItem(KEY) || '{}'); if (!/[?&]view=/.test(location.search) && saved.view) st.view = saved.view;
 		if (saved.o) {
@@ -343,7 +343,7 @@
 			if (o.cols >= 0 && o.cols <= 8) opt.cols = o.cols | 0;
 			if (SIZE_EM[o.size]) opt.size = o.size;
 			if (/^(short|full|none)$/.test(o.txt)) opt.txt = o.txt;
-			opt.pics = o.pics === 0 ? 0 : 1; opt.compact = o.compact ? 1 : 0;
+			opt.dash = o.dash === 0 ? 0 : 1; opt.pics = o.pics === 0 ? 0 : 1; opt.compact = o.compact ? 1 : 0;
 			if (o.per) ['grid', 'list'].forEach(function (k) { if ([24, 36, 60, 120].indexOf(o.per[k]) >= 0) opt.per[k] = o.per[k]; });
 		}
 	} catch (e) { }
@@ -416,7 +416,7 @@
 		var yrs = Object.keys(c.y).filter(function (y) { return +y; }).sort().reverse();
 		if (st.y && yrs.indexOf(st.y) < 0) yrs.unshift(st.y);
 		$('xa-yr').innerHTML = '<option value="">All years</option>' + yrs.map(function (y) { return '<option value="' + y + '"' + (y === st.y ? ' selected' : '') + '>' + y + ' (' + (c.y[y] || 0).toLocaleString('en-US') + ')</option>'; }).join('');
-		var kopts = [['own', 'My posts (no replies or reposts)'], ['all', 'Everything']].concat(T.KINDS.map(function (k) { return [k.k, k.name]; }));
+		var kopts = [['own', 'My posts, no replies'], ['all', 'Everything']].concat(T.KINDS.map(function (k) { return [k.k, k.name]; }));
 		$('xa-kind').innerHTML = kopts.map(function (o) { var n = c.k[o[0]] || 0; return n || st.k === o[0] || o[0] === 'own' ? '<option value="' + o[0] + '"' + (st.k === o[0] ? ' selected' : '') + '>' + o[1] + ' (' + n.toLocaleString('en-US') + ')</option>' : ''; }).join('');
 		$('xa-media').innerHTML = '<option value="">Everything</option>' + T.MEDIA.map(function (m) { var n = c.m[m.k] || 0; return n || st.m === m.k ? '<option value="' + m.k + '"' + (st.m === m.k ? ' selected' : '') + '>' + m.name + ' (' + n.toLocaleString('en-US') + ')</option>' : ''; }).join('');
 	}
@@ -488,6 +488,24 @@
 	else window.addEventListener('resize', relayout);
 	$('xa-res').addEventListener('load', function (e) { if (e.target.tagName === 'IMG') relayout(); }, true);
 	if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', relayout);
+	// ---------- dashboard (filters at the side) + Fill window / Full screen ----------
+	var dash = $('xa-dash'), cols = $('xa-cols'), dbtn = $('xa-dbtn');
+	function scrollBox() { return dash.classList.contains('mes-pfill') || document.fullscreenElement === dash ? dash : null; }
+	function applyDash() {
+		var em = parseFloat(getComputedStyle(cols).fontSize) || 16, wide = cols.clientWidth >= 55 * em;
+		dbtn.hidden = !wide; dbtn.setAttribute('aria-pressed', opt.dash ? 'true' : 'false');
+		var on = wide && !!opt.dash;
+		if (cols.classList.contains('is-dash') !== on) { cols.classList.toggle('is-dash', on); relayout(); }
+	}
+	dbtn.addEventListener('click', function () { opt.dash = opt.dash ? 0 : 1; syncUrl(false); applyDash(); });
+	if (window.ResizeObserver) new ResizeObserver(applyDash).observe(cols); else window.addEventListener('resize', applyDash);
+	applyDash();
+	function panel() {
+		if (!window.MESPanel) return false;
+		MESPanel.add(dash, { bar: $('xa-vtools'), remember: 'xa-archive', step: false, onChange: function () { applyDash(); relayout(); } });
+		return true;
+	}
+	if (!panel()) window.addEventListener('load', panel);
 	function drawOpts() {
 		var o = $('xa-opts'); o.dataset.v = st.view; o.dataset.auto = opt.cols ? '0' : '1';
 		$('xa-lay').value = opt.lay; $('xa-cols').value = String(opt.cols); $('xa-size').value = opt.size;
@@ -561,6 +579,8 @@
 	$('xa-pager').addEventListener('click', function (e) {
 		var b = e.target.closest('button[data-pg]'); if (!b || b.disabled) return;
 		st.pg = +b.dataset.pg; update(true, true);
+		var box = scrollBox();
+		if (box) { box.scrollTo({ top: Math.max(0, $('xa-res').getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - 60), behavior: 'smooth' }); return; }
 		var top = $('xa-res').getBoundingClientRect().top + window.scrollY - 90;
 		window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
 	});
@@ -572,7 +592,7 @@
 	$('xa-q').value = st.q;
 	fetch('/x/data/index.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) {
 		idx = d;
-		$('xa-q').placeholder = 'Search all ' + d.count.toLocaleString('en-US') + ' posts… (press / to start typing)';
+		$('xa-q').placeholder = 'Search all ' + d.count.toLocaleString('en-US') + ' posts… (press /)';
 		return getChunk(d.chunks.length - 1);
 	}).then(function () {
 		rebuild(); render();

@@ -1,6 +1,11 @@
 	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
 	<div class="tu xa" id="xa">
-		<p class="xa-sum" id="xa-sum" aria-live="polite">Loading the archive…</p>
+		<div class="xa-dash" id="xa-dash">
+		<div class="xa-vbar" id="xa-vbar">
+			<p class="xa-sum" id="xa-sum" aria-live="polite">Loading the archive…</p>
+			<span class="xa-vtools" id="xa-vtools"><button type="button" class="tu-btn tu-btn--ghost xa-dbtn" id="xa-dbtn" aria-pressed="true" hidden title="Filters in a column at the side, posts in columns beside them">▦ Filters at the side</button></span>
+		</div>
+		<div class="xa-cols" id="xa-cols">
 		<div class="tu-card xa-ctl">
 			<div class="xa-srow">
 				<label class="xa-sr" for="xa-q">Search the posts</label>
@@ -24,7 +29,7 @@
 			<div class="xa-row">
 				<div class="tu-field tu-field--sm"><label class="tu-label" for="xa-sort">Sort by</label>
 					<select class="tu-select" id="xa-sort"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="likes">Most liked</option></select></div>
-				<div class="tu-field tu-field--sm"><label class="tu-label" for="xa-kind">Show</label><select class="tu-select" id="xa-kind"><option value="own">My posts (no replies or reposts)</option></select></div>
+				<div class="tu-field tu-field--sm"><label class="tu-label" for="xa-kind">Show</label><select class="tu-select" id="xa-kind"><option value="own">My posts, no replies</option></select></div>
 				<div class="tu-field tu-field--sm"><label class="tu-label" for="xa-yr">Year</label><select class="tu-select" id="xa-yr"><option value="">All years</option></select></div>
 				<div class="tu-field tu-field--sm"><label class="tu-label" for="xa-media">Media</label><select class="tu-select" id="xa-media"><option value="">Everything</option></select></div>
 				<span class="xa-grow"></span>
@@ -35,13 +40,16 @@
 			<div class="xa-chipset"><div class="xa-ct">Links to</div><div class="tu-chips xa-chips" id="xa-sites" role="group" aria-label="Posts that link to"></div></div>
 			<div class="xa-load" id="xa-load" hidden><div class="xa-bar"><span id="xa-barin"></span></div><span id="xa-loadt">Loading every post…</span></div>
 		</div>
+		<div class="xa-main">
 		<div class="xa-new" id="xa-new">
 			<span class="xa-newt">Newest posts: <a href="https://x.com/MathEasySolns" target="_blank" rel="noopener">x.com/MathEasySolns</a> (this archive is a snapshot; it is brought up to date from time to time).</span>
 		</div>
 		<div class="xa-res" id="xa-res" aria-live="polite"></div>
 		<div class="xa-pager" id="xa-pager"></div>
 		<div class="tu-toast" id="xa-toast" role="status" aria-live="polite"></div>
+		</div></div></div>
 
+		<script src="/main_js/panel-view.js?v=2" defer></script>
 		<div class="tu-seo">
 			<h2>Every post of @MathEasySolns on X</h2>
 			<p><a href="https://x.com/MathEasySolns" target="_blank" rel="noopener">@MathEasySolns</a> is the X (Twitter) account of Math Easy Solutions: new videos and livestreams, math, #911Truth, the Hutchison Effect, science and free energy, crypto and Hive, and whatever else came up since 2012. X's own search is hard to use on an account's older posts, so this page keeps them in one place you can search and filter.</p>
