@@ -13,7 +13,7 @@
 	function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
 	var toastT;
 	function toast(msg) { var t = $("pt-toast"); t.textContent = msg; t.classList.add("tu-toast--show"); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove("tu-toast--show"); }, 2400); }
-	var PAGES = { "4-numeracy": ["/fsa-grade-4-numeracy", "Grade 4 Numeracy"], "4-literacy": ["/fsa-grade-4-literacy", "Grade 4 Literacy"], "7-numeracy": ["/fsa-grade-7-numeracy", "Grade 7 Numeracy"], "7-literacy": ["/fsa-grade-7-literacy", "Grade 7 Literacy"] };
+	var PAGES = { "3-numeracy": ["/grade-3-math-practice-test", "Grade 3 Math"], "4-numeracy": ["/fsa-grade-4-numeracy", "Grade 4 Numeracy"], "4-literacy": ["/fsa-grade-4-literacy", "Grade 4 Literacy"], "5-numeracy": ["/grade-5-math-practice-test", "Grade 5 Math"], "6-numeracy": ["/grade-6-math-practice-test", "Grade 6 Math"], "7-numeracy": ["/fsa-grade-7-numeracy", "Grade 7 Numeracy"], "7-literacy": ["/fsa-grade-7-literacy", "Grade 7 Literacy"], "8-numeracy": ["/grade-8-math-practice-test", "Grade 8 Math"], "10-numeracy": ["/grade-10-numeracy-practice-test", "Grade 10 Numeracy"] };
 	var MODE_NAME = { full: "Full test", quick: "Quick 10", topic: "Topic practice" };
 	function histRow(h, withPage) {
 		var p = PAGES[h.p] || ["#", h.p], d = new Date(h.d), pct = h.max ? Math.round(h.got / h.max * 100) : 0;

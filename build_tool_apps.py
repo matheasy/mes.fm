@@ -98,14 +98,22 @@ def _kids(slug, mode, seo, title, page_title, desc, tab, accent, dark, tint):
     return d
 # MES Practice Tests (2026-11-02): one source (tool_apps_src/practice-tests: lib.js = MESPT generators + scoring, passages.js = the literacy bank) for the hub
 # /practice-tests and four FSA-style test pages; data-page / data-grade / data-subject on #pt pick the page. Ads kept. Rebuild all five together, bump js_v on all.
-PT_BRAND = dict(slug="practice-tests", title="MES Practice Tests", tag="FSA-style numeracy and reading practice for Grades 4 and 7.")
-PT_PAGES = [("fsa-grade-4-numeracy", "Gr 4 Numeracy"), ("fsa-grade-4-literacy", "Gr 4 Literacy"), ("fsa-grade-7-numeracy", "Gr 7 Numeracy"), ("fsa-grade-7-literacy", "Gr 7 Literacy")]
+PT_BRAND = dict(slug="practice-tests", title="MES Practice Tests", tag="Free math and reading practice tests for Grades 3 to 10, with FSA-style tests for Grades 4 and 7.")
+PT_PAGES = [("grade-3-math-practice-test", "Gr 3"), ("fsa-grade-4-numeracy", "Gr 4"), ("grade-5-math-practice-test", "Gr 5"), ("grade-6-math-practice-test", "Gr 6"),
+            ("fsa-grade-7-numeracy", "Gr 7"), ("grade-8-math-practice-test", "Gr 8"), ("grade-10-numeracy-practice-test", "Gr 10")]
+PT_MENU = [("grade-3-math-practice-test", "Grade 3 Math"), ("fsa-grade-4-numeracy", "Grade 4 Numeracy (FSA)"), ("fsa-grade-4-literacy", "Grade 4 Literacy (FSA)"), ("grade-5-math-practice-test", "Grade 5 Math"),
+           ("grade-6-math-practice-test", "Grade 6 Math"), ("fsa-grade-7-numeracy", "Grade 7 Numeracy (FSA)"), ("fsa-grade-7-literacy", "Grade 7 Literacy (FSA)"), ("grade-8-math-practice-test", "Grade 8 Math"),
+           ("grade-10-numeracy-practice-test", "Grade 10 Numeracy (GNA style)")]
 PT_NAV_INFO = "".join("<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/%s'>%s</a></li>" % (sl, nm) for sl, nm in PT_PAGES)
-PT_NAV_MENU = "".join('<li class="navbar__item"><a class="navbar__link" href="/%s">%s</a></li>' % (sl, nm.replace("Gr ", "Grade ")) for sl, nm in PT_PAGES)
+PT_NAV_MENU = "".join('<li class="navbar__link-wrap navbar__item"><a class="navbar__link" href="/%s">%s</a></li>' % (sl, nm) for sl, nm in PT_MENU).replace('navbar__link-wrap navbar__item', 'navbar__item')
+PT_FSA = "Practice questions in the style of British Columbia's Foundation Skills Assessment (FSA). Every question was written for MES; this is not the official test and is not connected to the B.C. Ministry of Education."
+PT_GNA = "Practice questions in the style of British Columbia's Graduation Numeracy Assessment (GNA), which students usually write in Grade 10. Every question was written for MES; this is not the official assessment and is not connected to the B.C. Ministry of Education."
 def _pt(slug, grade, subj, title, page_title, desc, tab):
-    d = dict(title=title, page_title=page_title, tag=PT_BRAND["tag"], accent="#0f6e8c", dark="#0b5670", tint="#e0f1f6", desc=desc, js_v="2",
+    disc = PT_GNA if grade == 10 else PT_FSA if grade in (0, 4, 7) else "Practice questions written for MES to match what Grade %d math covers in B.C. and the rest of Canada. Not an official test." % grade
+    if grade == 0: disc = "Free practice tests written for MES. The Grade 4 and 7 tests follow the style of British Columbia's Foundation Skills Assessment (FSA) and the Grade 10 test the Graduation Numeracy Assessment (GNA); none of them is official or connected to the B.C. Ministry of Education."
+    d = dict(title=title, page_title=page_title, tag=PT_BRAND["tag"], accent="#0f6e8c", dark="#0b5670", tint="#e0f1f6", desc=desc, js_v="3",
              src="practice-tests", js_parts=["passages.js"], nav_extra=PT_NAV_INFO, menu_extra=PT_NAV_MENU,
-             vars={"PAGE": "hub" if not grade else "test", "GRADE": str(grade or ""), "SUBJ": subj or "", "BODY": "@hub.html" if not grade else "@test.html",
+             vars={"PAGE": "hub" if not grade else "test", "GRADE": str(grade or ""), "SUBJ": subj or "", "BODY": "@hub.html" if not grade else "@test.html", "DISCLAIM": disc,
                    "SEO": "@seo/%s.html" % ("hub" if not grade else "g%d-%s" % (grade, subj))})
     if slug != "practice-tests":
         d.update(js_path="practice-tests/js/practice-tests.js", brand=PT_BRAND, tab=tab)
@@ -1807,16 +1815,26 @@ APPS = {
     "gta-music": _gta("gta-music", "music", "GTA Radio & Music", "GTA Radio & Music: Copyright-Free GTA Albums, Trailers and Every Game's Stations",
                 "Listen to music for GTA fans: Panda Beats' copyright-free Grand Theft Panda album made for GTA 6 on 3Speak, YouTube or Spotify, the songs in the GTA VI trailers, and the radio stations of every GTA game.", 5,
                 "GTA music: the copyright-free Grand Theft Panda album made for GTA 6 (3Speak, YouTube, Spotify), the GTA VI trailer songs and every GTA game's radio stations."),
-    "practice-tests": _pt("practice-tests", 0, "", "MES Practice Tests", "Free FSA Practice Tests: Grade 4 and 7 Numeracy and Reading (B.C.)",
-                  "Free FSA-style practice tests for B.C. Grade 4 and Grade 7: numeracy with new random numbers every time and reading passages with multiple-choice and written questions. Full test, quick 10 or one topic, results by topic and every answer explained. No sign-up.", 0),
+    "practice-tests": _pt("practice-tests", 0, "", "MES Practice Tests", "Free Math Practice Tests for Grades 3 to 10 + FSA Practice (Grade 4 and 7, B.C.)",
+                  "Free practice tests: math for Grades 3, 5, 6 and 8, FSA-style numeracy and reading for B.C. Grades 4 and 7, and Grade 10 numeracy in the style of the Graduation Numeracy Assessment. New random questions every time, results by topic and every answer explained. No sign-up.", 0),
+    "grade-3-math-practice-test": _pt("grade-3-math-practice-test", 3, "numeracy", "Grade 3 Math Practice Test", "Grade 3 Math Practice Test: Free, New Questions Every Time",
+                  "Free Grade 3 math practice test: place value to 1 000, adding and subtracting, multiplication facts, sharing equally, fractions of a group, money, clocks and calendars, measuring and perimeter, shapes, skip counting, tally charts and pictographs. Easy to hard, worked answers.", 1),
     "fsa-grade-4-numeracy": _pt("fsa-grade-4-numeracy", 4, "numeracy", "Grade 4 Numeracy Practice Test", "Grade 4 Numeracy Practice Test (FSA Style): Free, New Questions Every Time",
-                  "Free Grade 4 numeracy practice test in the style of B.C.'s FSA: place value, money and change, clocks and elapsed time, fractions, number lines, area, shapes, patterns and graphs. Random numbers every time, easy to hard, results by topic and worked answers.", 1),
+                  "Free Grade 4 numeracy practice test in the style of B.C.'s FSA: place value, money and change, clocks and elapsed time, fractions, number lines, area, shapes, patterns and graphs. Random numbers every time, easy to hard, results by topic and worked answers.", 2),
     "fsa-grade-4-literacy": _pt("fsa-grade-4-literacy", 4, "literacy", "Grade 4 Literacy Practice Test", "Grade 4 Reading Practice Test (FSA Style Literacy): Free Passages and Questions",
                   "Free Grade 4 reading practice in the style of B.C.'s FSA literacy test: original stories, information texts, poems and notices with multiple-choice, choose-two, put-in-order and written questions. Results by skill and every answer explained.", 2),
+    "grade-5-math-practice-test": _pt("grade-5-math-practice-test", 5, "numeracy", "Grade 5 Math Practice Test", "Grade 5 Math Practice Test: Free, New Questions Every Time",
+                  "Free Grade 5 math practice test: large numbers and rounding, multiplying 2-digit numbers, long division, factors and primes, mixed numbers, decimals, money, elapsed time, volume, area, triangles, moving shapes on a grid, one-step equations, surveys and chance. Worked answers.", 3),
+    "grade-6-math-practice-test": _pt("grade-6-math-practice-test", 6, "numeracy", "Grade 6 Math Practice Test", "Grade 6 Math Practice Test: Free, New Questions Every Time",
+                  "Free Grade 6 math practice test: factors and multiples, order of operations, integers, multiplying and dividing decimals, percent, fractions of amounts, ratios and unit rates, expressions, angles, area, coordinates, 24-hour time, mean, median, mode and probability. Worked answers.", 4),
     "fsa-grade-7-numeracy": _pt("fsa-grade-7-numeracy", 7, "numeracy", "Grade 7 Numeracy Practice Test", "Grade 7 Numeracy Practice Test (FSA Style): Free, New Questions Every Time",
-                  "Free Grade 7 numeracy practice test in the style of B.C.'s FSA: integers, order of operations, decimals, percent and sales tax, fractions, ratios and rates, equations, area, circles, angles, coordinates, statistics and probability. Worked answers, results by topic.", 3),
+                  "Free Grade 7 numeracy practice test in the style of B.C.'s FSA: integers, order of operations, decimals, percent and sales tax, fractions, ratios and rates, equations, area, circles, angles, coordinates, statistics and probability. Worked answers, results by topic.", 5),
     "fsa-grade-7-literacy": _pt("fsa-grade-7-literacy", 7, "literacy", "Grade 7 Literacy Practice Test", "Grade 7 Reading Practice Test (FSA Style Literacy): Free Passages and Questions",
-                  "Free Grade 7 reading practice in the style of B.C.'s FSA literacy test: original short stories, science articles, poems, a notice and an opinion letter with inference, theme, author's craft and written-response questions. Every answer explained.", 4),
+                  "Free Grade 7 reading practice in the style of B.C.'s FSA literacy test: original short stories, science articles, poems, a notice and an opinion letter with inference, theme, author's craft and written-response questions. Every answer explained.", 5),
+    "grade-8-math-practice-test": _pt("grade-8-math-practice-test", 8, "numeracy", "Grade 8 Math Practice Test", "Grade 8 Math Practice Test: Free, New Questions Every Time",
+                  "Free Grade 8 math practice test: squares and square roots, the Pythagorean theorem, multiplying and dividing fractions and integers, percent problems, two-step equations, linear relations and slope, surface area and volume, circles, angles, rates, statistics and probability.", 6),
+    "grade-10-numeracy-practice-test": _pt("grade-10-numeracy-practice-test", 10, "numeracy", "Grade 10 Numeracy Practice Test", "Grade 10 Numeracy Practice Test (B.C. GNA Style): Free Real-Life Math",
+                  "Free Grade 10 numeracy practice in the style of B.C.'s Graduation Numeracy Assessment: pay and overtime, sales tax and tips, interest, budgets, currency, better buys, maps and scale, percent change, unit conversions, volume, phone plans, travel time, right triangles, two-way tables and averages.", 7),
     "kids-math": _kids("kids-math", "math", "math", "Math for Kids", "Math Games for Kids Ages 2 to 7: Count, Add and Take Away (Free, No Ads)",
                   "Free talking math games for toddlers and young kids: count pictures, which has more, add and take away with pictures, before and after, sums to 20, skip counting and patterns. Pick ages 2-3, 4-5 or 6-7. No ads.",
                   6, "#c2410c", "#9a3412", "#fff0e0"),

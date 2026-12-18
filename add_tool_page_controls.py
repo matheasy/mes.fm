@@ -193,6 +193,11 @@ TOOLS = [  # (directory, compact-bar title[, home path of the site the page belo
     ("fsa-grade-4-literacy", "MES Practice Tests", "/practice-tests"),
     ("fsa-grade-7-numeracy", "MES Practice Tests", "/practice-tests"),
     ("fsa-grade-7-literacy", "MES Practice Tests", "/practice-tests"),
+    ("grade-3-math-practice-test", "MES Practice Tests", "/practice-tests"),
+    ("grade-5-math-practice-test", "MES Practice Tests", "/practice-tests"),
+    ("grade-6-math-practice-test", "MES Practice Tests", "/practice-tests"),
+    ("grade-8-math-practice-test", "MES Practice Tests", "/practice-tests"),
+    ("grade-10-numeracy-practice-test", "MES Practice Tests", "/practice-tests"),
     ("bmi-calculator-kids", "BMI Calculator", "/bmicalculator"),   # 2026-10-27 kids & teens sub-page of the BMI brand (brand option)
     ("calculadora-gpa", "Calculadora de GPA"),   # GPA Calculator in another language (build_tool_apps.py GP_LANG_SLUGS)
     ("calculateur-gpa", "Calculateur de GPA"),   # GPA Calculator in another language (build_tool_apps.py GP_LANG_SLUGS)

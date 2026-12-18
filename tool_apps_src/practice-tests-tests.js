@@ -60,6 +60,73 @@ const V = {
 	"g7-prob": (it, d) => close(fracVal(it.choices[it.answer]) || T.parseNum(strip(it.choices[it.answer])), d.num / d.den)
 };
 
+
+// ---------- checks for the Grade 3 / 5 / 6 / 8 / 10 generators (2026-12-18) ----------
+const mixVal = c => { const w = String(c).match(/pt-mix">(\d+)</), f = String(c).match(/<span>(\d+)<\/span><span>(\d+)<\/span>/); if (!w && !f) return T.parseNum(strip(c)); return (w ? +w[1] : 0) + (f ? f[1] / f[2] : 0); };
+const ch = it => strip(it.choices[it.answer]);
+const ev = (s, x) => eval(String(s).replace(/[−]/g, "-").replace(/×/g, "*").replace(/÷/g, "/").replace(/(\d)\(/g, "$1*(").replace(/(\d)([nx])/g, "$1*$2").replace(/[nx]/g, "(" + x + ")"));
+const pairOf = c => strip(c).replace(/−/g, "-").replace(/[()\s]/g, "").split(",").map(Number);
+const isPr = n => { if (n < 2) return false; for (let i = 2; i * i <= n; i++) if (n % i === 0) return false; return true; };
+const nFac = n => { let k = 0; for (let i = 1; i <= n; i++) if (n % i === 0) k++; return k; };
+const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const triKind = a => Math.max(...a) === 90 ? "Right triangle" : Math.max(...a) > 90 ? "Obtuse triangle" : "Acute triangle";
+const angKind = d => d < 90 ? "Acute" : d === 90 ? "Right" : d < 180 ? "Obtuse" : d === 180 ? "Straight" : "Reflex";
+const pad = n => String(n).padStart(2, "0");
+Object.assign(V, {
+	"g3-place": (it, d) => d.H !== undefined ? it.answer === 100 * d.H + 10 * d.T + d.O : d.tens ? it.answer === Math.floor(d.n / 10) : (() => { const v = T.parseNum(ch(it)), s = String(d.n); return v === d.val && [+s[0] * 100, +s[1] * 10, +s[2]].includes(v) && v > 0; })(),
+	"g3-addsub": (it, d) => it.answer === (d.add ? d.a + d.b : d.a - d.b) && it.answer >= 0 && it.answer <= 999,
+	"g3-mult": (it, d) => d.missing ? it.answer * d.a === d.a * d.b && it.q.includes("= " + d.a * d.b) : it.answer === d.a * d.b,
+	"g3-share": (it, d) => it.answer * d.d === d.n,
+	"g3-fracset": (it, d) => it.answer === d.n / d.d * d.k && d.n % d.d === 0,
+	"g3-calendar": (it, d) => d.w ? it.answer === 7 * d.w : d.len ? it.answer === d.len - d.d1 + d.d2 : ch(it) === DAYS[(d.d0 + d.k) % 7],
+	"g3-skip": (it, d) => { const s = d.seq, st = s[1] - s[0]; return s.every((x, i) => !i || x - s[i - 1] === st) && it.answer === s[3] + st && it.answer >= 0; },
+	"g3-measure": (it, d) => d.u ? ch(it) === d.u[1] : d.sides ? it.answer === d.sides.reduce((a, b) => a + b, 0) : it.answer === 2 * (d.w + d.h),
+	"g3-tally": (it, d) => { const v = d.vals, bars = (it.html.match(/<td><span class="pt-tally">(.*?)<\/span><\/td>/g) || []).map(t => (t.match(/pt-tg/g) || []).length * 5 + (t.replace(/<span class="pt-tg">\|\|\|\|<\/span>/g, "").match(/\|/g) || []).length); if (bars.join() !== v.join()) return false; return d.kind === "one" ? it.answer === v[d.i] : d.kind === "more" ? it.answer === Math.max(...v) - Math.min(...v) : it.answer === v.reduce((a, b) => a + b, 0); },
+	"g5-bignum": (it, d) => d.to ? close(it.answer, Math.round(Math.round(d.x * 1000) / (1000 / d.to)) / d.to, 1e-9) : d.place ? it.answer === Math.round(d.n / d.place) * d.place : T.parseNum(ch(it)) === d.val && +String(d.num)[String(d.num).length - 1 - d.pos] * Math.pow(10, d.pos) === d.val,
+	"g5-mult2": (it, d) => it.answer === d.a * d.b,
+	"g5-longdiv": (it, d) => it.answer === (d.kind === "vans" ? Math.ceil(d.n / d.b) : d.askR ? d.n % d.b : Math.floor(d.n / d.b)),
+	"g5-factors": (it, d) => d.n ? d.n % T.parseNum(ch(it)) === 0 && it.choices.filter(c => d.n % T.parseNum(strip(c)) === 0).length === 1 : d.p ? isPr(T.parseNum(ch(it))) && it.choices.filter(c => isPr(T.parseNum(strip(c)))).length === 1 : it.answer === nFac(d.m),
+	"g5-mixed": (it, d) => close(mixVal(it.choices[it.answer]), d.num / d.d) && it.choices.filter(c => close(mixVal(c), d.num / d.d)).length === 1,
+	"g5-decops": (it, d) => d.items ? close(it.answer * 100, d.pay - d.items.reduce((a, b) => a + b, 0), 1e-6) && it.answer > 0 : close(it.answer, d.add ? d.a + d.b : d.a - d.b, 1e-9) && it.answer > 0,
+	"g5-volume": (it, d) => d.V ? it.answer * d.l * d.w === d.V : it.answer === d.l * d.w * d.h,
+	"g5-onestep": (it, d) => { const [l, r] = d.s.split("="); return close(ev(l, it.answer), ev(r, it.answer)); },
+	"g5-move": (it, d) => { const [a, b] = pairOf(it.choices[it.answer]); return d.k !== undefined && d.dx === undefined ? a === 2 * d.k - d.x && b === d.y : a === d.x + d.dx && b === d.y + (d.dy || 0); },
+	"g5-triangles": (it, d) => d.sides ? ch(it).toLowerCase() === (new Set(d.sides).size === 1 ? "equilateral" : new Set(d.sides).size === 2 ? "isosceles" : "scalene") && d.sides.reduce((a, b) => a + b) > 2 * Math.max(...d.sides) : d.ang ? ch(it) === triKind(d.ang) && d.ang.reduce((a, b) => a + b) === 180 && Math.min(...d.ang) > 0 : it.answer === 180 - d.a - d.b && it.answer > 0,
+	"g5-survey": (it, d) => { const v = d.vals, t = v.reduce((a, b) => a + b, 0); return d.kind === "tot" ? it.answer === t : d.kind === "or" ? it.answer === v[d.i] + v[d.j] && d.i !== d.j : close(fracVal(it.choices[it.answer]), v[d.i] / t); },
+	"g6-gcflcm": (it, d) => d.x ? it.answer === d.x * d.y / gcd(d.x, d.y) : d.kind === "cf" ? (() => { const v = T.parseNum(ch(it)); return d.a % v === 0 && d.b % v === 0 && it.choices.filter(c => { const u = T.parseNum(strip(c)); return d.a % u === 0 && d.b % u === 0; }).length === 1; })() : it.answer === gcd(d.a, d.b),
+	"g6-decmul": (it, d) => close(it.answer, ev(d.s, 0), 1e-9),
+	"g6-percent": (it, d) => d.kind === "grid" ? it.answer === (it.svg.match(/pt-s-fill/g) || []).length : d.kind === "of" ? close(it.answer, d.base * d.p / 100) : close(it.answer, d.part / d.whole * 100),
+	"g6-fracof": (it, d) => d.w ? close(mixVal(it.choices[it.answer]), d.w * d.k / d.d) && it.choices.filter(c => close(mixVal(c), d.w * d.k / d.d)).length === 1 : it.answer === d.n / d.d * d.k,
+	"g6-expr": (it, d) => d.right ? it.choices[it.answer] === d.right : d.c !== undefined ? it.answer === d.a * (d.n + d.b) - d.c && it.answer > 0 : it.answer === (d.br ? d.a * (d.n + d.b) : d.a * d.n + d.b),
+	"g6-angletype": (it, d) => d.b ? it.answer === 360 * d.a / d.b : ch(it) === angKind(d.deg),
+	"g6-time24": (it, d) => d.dur ? it.answer === d.e - d.s && d.e > d.s : d.to12 ? ch(it) === T.hm(d.h * 60 + d.m) : ch(it) === pad(d.h) + ":" + pad(d.m),
+	"g8-roots": (it, d) => d.sq !== undefined ? it.answer === (d.sq ? d.n * d.n : d.n) : it.type === "mc" ? (() => { const [a, b] = ch(it).split(" and ").map(Number); return a * a < d.x && b * b > d.x && b === a + 1; })() : Math.abs(it.answer - Math.sqrt(d.x)) <= 0.05,
+	"g8-pyth": (it, d) => d.find === "c" ? it.answer ** 2 === d.a ** 2 + d.b ** 2 : d.find === "b" ? it.answer ** 2 + d.a ** 2 === d.c ** 2 : Math.abs(it.answer - Math.hypot(d.w, d.h)) <= 0.05,
+	"g8-fracmd": (it, d) => close(mixVal(it.choices[it.answer]), d.div ? d.a / d.b / (d.c / d.d) : d.a / d.b * d.c / d.d, 1e-9) && it.choices.filter(c => close(mixVal(c), d.div ? d.a * d.d / (d.b * d.c) : d.a * d.c / (d.b * d.d), 1e-9)).length === 1,
+	"g8-percent": (it, d) => d.kind === "of" ? close(it.answer, d.base * d.p / 100, 1e-9) : d.kind === "chg" ? close(it.answer, Math.abs(d.nw - d.old) / d.old * 100, 1e-9) && Number.isInteger(d.nw) : close(it.answer, d.price * (1 - d.d1 / 100) * (1 - d.d2 / 100), 0.006),
+	"g8-intmd": (it, d) => close(it.answer, ev(d.s, 0)) && Number.isInteger(it.answer),
+	"g8-eq": (it, d) => { const [l, r] = d.s.split("="); return close(ev(l, it.answer), ev(r, it.answer)); },
+	"g8-graphline": (it, d) => d.x1 !== undefined ? it.answer === (d.y2 - d.y1) / (d.x2 - d.x1) : d.x !== undefined ? it.answer === d.m * d.x + d.b : (() => { const m = ch(it).replace(/−/g, "-").replace(/\s/g, "").match(/^y=(-?\d*)x([+-]\d+)?$/); return m && +(m[1] === "" ? 1 : m[1] === "-" ? -1 : m[1]) === d.m && +(m[2] || 0) === d.b; })(),
+	"g8-solids": (it, d) => d.kind === "sa" ? it.answer === 2 * (d.l * d.w + d.l * d.h + d.w * d.h) : d.kind === "tp" ? it.answer === d.b * d.h / 2 * d.L : Math.abs(it.answer - 3.14 * d.r * d.r * d.H) <= 0.006 && Math.abs(it.alts[0] - Math.PI * d.r * d.r * d.H) <= 0.006,
+	"g8-prob2": (it, d) => d.n ? it.answer === d.n && d.n % 6 === 0 : close(fracVal(it.choices[it.answer]), d.num / d.den),
+	"g10-pay": (it, d) => d.h ? close(it.answer, d.wage * d.h, 0.006) : d.H ? close(it.answer, d.wage * 40 + 1.5 * d.wage * (d.H - 40), 0.006) : it.answer * d.wage >= d.goal - 1e-9 && (it.answer - 1) * d.wage < d.goal,
+	"g10-tax": (it, d) => d.kind === "tax" ? close(it.answer, d.price * 1.12, 0.006) : d.kind === "off" ? close(it.answer, d.price * (1 - d.off / 100) * 1.12, 0.011) : close(it.answer, d.bill * (1.05 + d.tip / 100), 0.021),
+	"g10-interest": (it, d) => d.kind === "si" ? close(it.answer, d.P * d.r * d.t / 100, 0.006) : d.kind === "ci" ? close(it.answer, d.P * (1 + d.r / 100) ** d.t, 0.011) : close(it.answer, d.P * (1 + d.r / 100) ** d.t - d.P - d.P * d.r * d.t / 100, 0.021) && it.answer > 0,
+	"g10-budget": (it, d) => { const sum = [...it.html.matchAll(/\$([\d\s ]+)</g)].reduce((s, m) => s + T.parseNum(m[1]), 0); if (sum !== d.spent) return false; return d.kind === "left" ? it.answer === d.inc - d.spent && it.answer > 0 : d.kind === "pct" ? close(it.answer, d.rent / d.inc * 100, 0.051) : it.answer === Math.ceil(d.goal / (d.inc - d.spent)); },
+	"g10-exchange": (it, d) => d.kind === "to" ? close(it.answer, d.amt * d.rate, 0.006) : d.kind === "from" ? close(it.answer, d.amt / d.rate, 0.006) : close(it.answer, d.amt * d.rate * (1 - d.fee / 100), 0.006),
+	"g10-unitprice": (it, d) => d.per ? close(it.answer, d.p / d.q * d.per, 0.006) : ch(it).startsWith(d.p1 / d.q1 < d.p2 / d.q2 ? "Size A" : "Size B"),
+	"g10-scale": (it, d) => d.kind === "km" ? close(it.answer, d.sc * d.cm) : d.kind === "ratio" ? close(it.answer, d.d * d.S / 100000, 1e-9) : close(it.answer, d.km * 100000 / d.S, 1e-9),
+	"g10-pctchange": (it, d) => d.kind === "new" ? close(it.answer, d.p * (1 + (d.up ? 1 : -1) * d.pc / 100), 1e-9) && Number.isInteger(it.answer) : d.kind === "chg" ? close(it.answer, (d.n - d.o) / d.o * 100, 0.051) : close(it.answer * (1 - d.off / 100), d.sale, 1e-9),
+	"g10-convert": (it, d) => Math.abs(it.answer - d.v * d.f) <= 0.05,
+	"g10-tank": (it, d) => d.l ? it.answer === d.l * d.w * d.h / 1000 : d.r ? Math.abs(it.answer - Math.PI * d.r * d.r * d.H / 1000) <= 0.06 : Math.abs(it.answer - d.vol / d.rate / 60) <= 0.0501,
+	"g10-plans": (it, d) => d.fb === undefined ? close(it.answer, (d.fa * 100 + d.ra * d.g) / 100, 1e-9) : d.g !== undefined ? ch(it) === (d.fa * 100 + d.ra * d.g < d.fb * 100 + d.rb * d.g ? "Plan A" : "Plan B") : (d.fb * 100 + d.rb * it.answer < d.fa * 100 + d.ra * it.answer) && !(d.fb * 100 + d.rb * (it.answer - 1) < d.fa * 100 + d.ra * (it.answer - 1)),
+	"g10-trip": (it, d) => d.dep === undefined ? Math.abs(it.answer - d.d / d.sp * 60) <= 0.5 : ch(it) === T.hm(d.dep + Math.round(d.d / d.sp * 60) + d.stop),
+	"g10-ladder": (it, d) => d.a ? close(it.answer ** 2, d.a ** 2 + d.b ** 2, 1e-9) : d.L ? Math.abs(it.answer - Math.sqrt(d.L ** 2 - d.foot ** 2)) <= 0.05 : Math.abs(it.answer - Math.hypot(d.w, d.h) / 2.54) <= 0.05,
+	"g10-paint": (it, d) => d.W ? close(it.answer, d.W * d.H - d.win, 0.011) && it.answer > 0 : it.answer === Math.ceil(d.area * 2 / d.cov - 1e-9),
+	"g10-twoway": (it, d) => d.kind === "read" ? it.answer === d.c : d.kind === "pct" ? close(it.answer, (d.a + d.c) / (d.a + d.b + d.c + d.d) * 100, 0.051) : close(it.answer, d.a / (d.a + d.b) * 100, 0.051),
+	"g10-average": (it, d) => { const s = d.marks.reduce((a, b) => a + b, 0); return d.kind === "mean" ? close(it.answer, s / d.marks.length, 0.051) : d.kind === "need" ? it.answer === d.target * (d.marks.length + 1) - s && it.answer <= 100 : close(it.answer, d.marks.reduce((a, m, i) => a + m * d.wts[i], 0) / 100, 0.051); }
+});
+
 // ---------- every generator, every difficulty, many seeds ----------
 const inputFor = it => it.type === "mc" ? it.answer : it.type === "multi" ? it.answer : (it.prefix || "") + (it.money ? it.answer.toFixed(2) : T.fmt(it.answer));
 T.GENS.forEach(g => {
@@ -89,9 +156,9 @@ T.GENS.forEach(g => {
 				ok(Math.abs(it.answer * 1e6 - Math.round(it.answer * 1e6)) < 1e-3, "tidy number " + tag + " " + it.answer);
 			}
 			ok(T.checkAnswer(it, inputFor(it)).score === 1, "correct answer scores 1 " + tag + " input " + inputFor(it));
-			if (it.type === "num") ok(T.checkAnswer(it, String(it.answer + 1)).score === 0, "wrong answer scores 0 " + tag);
+			if (it.type === "num" && !(it.alts || []).some(x => Math.abs(x - it.answer - 1) <= (it.tol || 0))) ok(T.checkAnswer(it, String(it.answer + 1)).score === 0, "wrong answer scores 0 " + tag);
 			if (it.type === "mc") ok(T.checkAnswer(it, (it.answer + 1) % it.choices.length).score === 0, "wrong choice scores 0 " + tag);
-			ok(it.fit >= 2 && it.fit <= 8 && T.fitLabel(it.fit).includes("ages"), "fit label " + tag);
+			ok(it.fit >= 2 && it.fit <= 11 && T.fitLabel(it.fit).includes("ages"), "fit label " + tag);
 			if (V[g.id]) { let v = false; try { v = V[g.id](it, it.data || {}); } catch (e) { v = false; } ok(v, "independent answer check " + tag + " :: " + strip(it.q).slice(0, 120) + " => " + (it.type === "mc" ? strip(it.choices[it.answer]) : it.answer)); }
 		}
 		ok(keys.size >= Math.min(4, SEEDS / 20), "variety " + g.id + " " + diff + " (" + keys.size + " different items)");
@@ -126,7 +193,7 @@ P.forEach(p => {
 [4, 7].forEach(g => SK.forEach(s => ok(T.passagesFor(g).some(p => p.qs.some(q => q.skill === s)), "grade " + g + " has skill " + s)));
 
 // ---------- whole tests ----------
-[4, 7].forEach(grade => ["numeracy", "literacy"].forEach(subject => ["full", "quick", "topic"].forEach(mode => ["mixed", "easy", "medium", "hard"].forEach(diff => {
+[3, 4, 5, 6, 7, 8, 10].forEach(grade => ["numeracy", "literacy"].filter(sj => sj === "numeracy" || grade === 4 || grade === 7).forEach(subject => ["full", "quick", "topic"].forEach(mode => ["mixed", "easy", "medium", "hard"].forEach(diff => {
 	for (let s = 1; s <= 60; s++) {
 		const topics = mode === "topic" ? [subject === "numeracy" ? T.TOPICS[grade][s % T.TOPICS[grade].length][0] : T.SKILLS[s % T.SKILLS.length][0]] : [];
 		const cfg = { grade, subject, mode, diff, topics, seed: 1000 + s * 31 };
