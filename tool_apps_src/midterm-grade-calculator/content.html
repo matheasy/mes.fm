@@ -1,5 +1,11 @@
 	<div class="tu" id="mt" data-calc-dash>
+		<div class="mt-courses" id="mt-courses" role="tablist" aria-label="Your courses"></div>
 		<div class="tu-card" id="mt-setup" data-dash="in">
+			<div class="mt-top">
+				<div class="tu-field mt-namef"><label for="mt-name">Course</label>
+					<input id="mt-name" class="tu-input" type="text" maxlength="60" autocomplete="off" placeholder="e.g. Biology"></div>
+				<button type="button" class="tu-btn tu-btn--ghost mt-clear" id="mt-clear" title="Empty every box of this course (Undo stays for a few seconds)">&#8634; Clear</button>
+			</div>
 			<span class="tu-label" id="mt-mode-label">What do you want to know?</span>
 			<div class="tu-seg mt-mode" id="mt-mode" role="group" aria-labelledby="mt-mode-label">
 				<button type="button" data-m="need" aria-pressed="true">What do I need on my midterm?</button>
@@ -95,6 +101,8 @@
 			</div>
 		</div>
 
+		<p class="mt-store"><span id="mt-store-note"></span> <button type="button" class="tu-btn tu-btn--ghost" id="mt-link-all">Copy a link to all my courses</button></p>
+
 		<div class="tu-seo">
 			<h2>Midterm grade calculator: quick answer</h2>
 			<p><b>Needed on the midterm = (target &minus; current grade &times; (100 &minus; midterm weight) &divide; 100) &divide; midterm weight &times; 100.</b> With a grade of 82% now, a midterm worth 25% and a target of 85%: 82 &times; 75 &divide; 100 = 61.5 points are already banked, so you need (85 &minus; 61.5) &divide; 25 &times; 100 = <b>94%</b> on the midterm.</p>
@@ -119,6 +127,10 @@
 			<p>Usually yes: the midterm is one of the graded parts of the course, and the final exam comes later. Use <em>My grade after the midterm</em>, then open <em>Still a final exam to come?</em> to see what you will need on the final, or go on in the <a href="/gradecalculator">Final Grade Calculator</a>.</p>
 			<h4>Is my data private?</h4>
 			<p>Yes. Your numbers stay in this browser and are only shared if you copy a link yourself.</p>
+			<h4>Can I keep several courses?</h4>
+			<p>Yes. Press <b>+ Course</b> for each class; they are saved in this browser. <b>Copy a link to all my courses</b> opens them on your phone or another computer, no account needed. <b>&#8634; Clear</b> empties the open course (with Undo).</p>
+			<h4>Can I just type or say my question?</h4>
+			<p>Yes: write it in the <b>Ask in words</b> box, for example &ldquo;my midterm is 40% of the course and I have 72, what do I need to pass?&rdquo;, or press the microphone. A pass counts as 50% unless you say your pass mark (&ldquo;the pass mark is 60&rdquo;); letters use the common US scale (A = 93%, B = 83%).</p>
 			<h3>Related calculators</h3>
 			<p><a href="/gradecalculator">Final Grade Calculator</a> &middot; <a href="/weighted-average-calculator">Weighted Average Calculator</a> &middot; <a href="/gpacalculator">GPA Calculator</a> &middot; <a href="/cwa-calculator">CWA / WAM Calculator</a> &middot; <a href="/percentagecalculator">Percentage Calculator</a> &middot; <a href="/gradecalculator/study-tips">Study tips</a></p>
 		</div>

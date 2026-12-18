@@ -160,4 +160,25 @@ eq('cas units', A.cas('convert 5 km to miles').op, 'units');
 eq('cas units2', A.cas('60 mph in km/h').q, '60 mph to km/h');
 eq('cas factor', A.cas('factor x^2 - 1').fn, 'factor');
 eq('cas limit', A.cas('limit of sin(x)/x as x goes to 0').q, 'limit(sin(x)/x, x, 0)');
+// grade questions in words (Final + Midterm Grade Calculators): every example chip on those pages is here
+function gr(text, want) { var r = A.grade(text); if (!r) { fail++; console.log('FAIL (null)', text); return; } var got = {}; Object.keys(want).forEach(function (k) { got[k] = r[k]; }); eq('grade: ' + text, got, want); }
+gr('If my midterm is forty percent of the course and I have 72, what do I need on it to pass?', { exam: 'midterm', cur: 72, w: 40, target: 50, tlabel: 'a pass', score: null });
+gr('if my midterm is forty percent of the course what do I need on it to pass', { cur: null, w: 40, target: 50 });
+gr('I have an 84, the midterm is worth 25%, I want an A', { exam: 'midterm', cur: 84, w: 25, target: 93, tlabel: 'an A' });
+gr('I got 65 on a 30% midterm and had 80 before', { exam: 'midterm', cur: 80, w: 30, score: 65, target: null });
+gr('I have a 78 and the final is worth 40%, what do I need for a B?', { exam: 'final', cur: 78, w: 40, target: 83, tlabel: 'a B' });
+gr("What do I need on my final to pass if it's 30% and I'm at 62", { exam: 'final', cur: 62, w: 30, target: 50 });
+gr("If I get 70 on a 25% final and I have 85, what's my grade", { exam: 'final', cur: 85, w: 25, score: 70, target: null });
+gr('my grade is 88 the final counts for 20 percent and I want to keep a B+', { cur: 88, w: 20, target: 87 });
+gr('the pass mark is 60 and my midterm is 35% of my grade, I have 55, can I still pass', { cur: 55, w: 35, target: 60, pass: 60 });
+gr('midterm 40% current 72 want 85', { cur: 72, w: 40, target: 85 });
+gr('72, final 30%, want 80', { cur: 72, w: 30, target: 80 });
+gr("what do I need on the final for an 80 if I'm currently at 75 and it's worth 25%", { cur: 75, w: 25, target: 80 });
+gr('final exam weight 50 current grade 61 target 70', { cur: 61, w: 50, target: 70 });
+gr('I am sitting at a C+ and the final counts for 35 percent, how do I get a B', { cur: 77, w: 35, target: 83 });
+gr('seventy two now, final is worth thirty, need eighty overall', { cur: 72, w: 30, target: 80 });
+gr('what do I need for a pass', { target: 50, tlabel: 'a pass' });
+eq('grade: not a grade question', A.grade('what is 2+2'), null);
+eq('grade: nothing', A.grade('hello there'), null);
+eq('grade: "for a pass" is not an A', A.grade('final is 30% and I have 70, what do I need for a pass').target, 50);
 console.log(pass + ' passed, ' + fail + ' failed'); if (fail) process.exit(1);

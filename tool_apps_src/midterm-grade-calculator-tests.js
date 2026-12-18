@@ -43,5 +43,17 @@ ok(MT.fromQuery("") === null, "empty query");
 ok(MT.toQuery("need", { cur: "78", w: "25", t: "80", x: "1" }) === "?m=need&cur=78&w=25&t=80", "toQuery");
 ok(MT.letter(91) === "A-", "letter");
 
+// saved courses + ?c= links
+var cs = [MT.clean({ name: "Biology ✓", m: "after", acur: "82", aw: "25", as: "70" }), MT.clean({ name: "Math", cur: "78", w: "40", t: "50" }), MT.blank("Empty")];
+var enc = MT.encodeCourses(cs, 1), dec = MT.decodeCourses(enc);
+ok(/^[A-Za-z0-9_-]+$/.test(enc), "encoded is url-safe");
+ok(dec && dec.cur === 1 && dec.courses.length === 3, "decode count + cur");
+ok(dec.courses[0].name === "Biology ✓" && dec.courses[0].m === "after" && dec.courses[0].as === "70", "decode course 1");
+ok(dec.courses[1].t === "50" && dec.courses[1].m === "need", "decode course 2");
+ok(dec.courses[2].w1 === "40" && MT.isBlank(dec.courses[2]), "blank course keeps default split");
+ok(MT.decodeCourses("garbage!!") === null && MT.decodeCourses("") === null, "bad links");
+ok(MT.isBlank(MT.blank()) && !MT.isBlank(cs[1]), "isBlank");
+ok(MT.clean({ m: "evil", cur: "1234567890123456" }).m === "need" && MT.clean({ cur: "1234567890123456" }).cur.length === 12, "clean");
+
 console.log(bad ? bad + " of " + n + " checks FAILED" : "all " + n + " checks passed");
 process.exit(bad ? 1 : 0);

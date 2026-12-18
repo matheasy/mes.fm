@@ -86,6 +86,35 @@
 		return "?m=" + m + keys.filter(function (k) { return o[k] != null && String(o[k]) !== ""; }).map(function (k) { return "&" + k + "=" + encodeURIComponent(o[k]); }).join("");
 	}
 
-	var MT = { need: need, after: after, hs: hs, gradeWith: gradeWith, SPLITS: SPLITS, fromQuery: fromQuery, toQuery: toQuery, num: num, fix: fix, letter: GC.letter };
+	/* ---------- saved courses (the page keeps {courses, cur} in localStorage; ?c= links carry them to another device) ---------- */
+	var FIELDS = ["cur", "w", "t", "acur", "aw", "as", "afw", "at", "q1", "q2", "ex", "w1", "w2", "w3", "ht"];
+	function blank(name) { var c = { name: name == null ? "My course" : String(name), m: "need" }; FIELDS.forEach(function (f) { c[f] = ""; }); c.w1 = "40"; c.w2 = "40"; c.w3 = "20"; return c; }
+	function clean(c) {
+		var o = blank(c && c.name != null ? String(c.name).slice(0, 60) : "My course");
+		if (c) { FIELDS.forEach(function (f) { if (c[f] != null) o[f] = String(c[f]).slice(0, 12); }); if (c.m === "after" || c.m === "hs") o.m = c.m; if (c.id) o.id = String(c.id).slice(0, 20); }
+		return o;
+	}
+	function isBlank(c) { var b = blank(); return FIELDS.every(function (f) { return String(c[f] || "") === b[f]; }); }
+	function b64(str) { return (typeof btoa !== "undefined" ? btoa(unescape(encodeURIComponent(str))) : Buffer.from(str, "utf8").toString("base64")).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+	function unb64(s) { s = String(s).replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; return typeof atob !== "undefined" ? decodeURIComponent(escape(atob(s))) : Buffer.from(s, "base64").toString("utf8"); }
+	// courses -> short text for ?c= : [version, current index, [name, mode, ...FIELDS (blank trailing ones left out)]...]
+	function encodeCourses(list, cur) {
+		var out = [1, cur || 0];
+		list.forEach(function (c) { var a = [c.name || "", c.m === "after" ? 1 : c.m === "hs" ? 2 : 0].concat(FIELDS.map(function (f) { return c[f] || ""; })); while (a.length > 2 && a[a.length - 1] === "") a.pop(); out.push(a); });
+		return b64(JSON.stringify(out));
+	}
+	function decodeCourses(s) {
+		try {
+			var a = JSON.parse(unb64(s)); if (!Array.isArray(a) || a[0] !== 1) return null;
+			var list = a.slice(2, 42).map(function (x) {
+				if (!Array.isArray(x)) throw 0;
+				var c = { name: x[0], m: ["need", "after", "hs"][x[1]] || "need" }; FIELDS.forEach(function (f, i) { c[f] = x[i + 2] == null ? "" : x[i + 2]; });
+				var o = clean(c); FIELDS.forEach(function (f, i) { if (x[i + 2] == null) o[f] = ""; }); return o;
+			});
+			return list.length ? { courses: list, cur: Math.max(0, Math.min(list.length - 1, +a[1] || 0)) } : null;
+		} catch (e) { return null; }
+	}
+
+	var MT = { FIELDS: FIELDS, blank: blank, clean: clean, isBlank: isBlank, encodeCourses: encodeCourses, decodeCourses: decodeCourses, need: need, after: after, hs: hs, gradeWith: gradeWith, SPLITS: SPLITS, fromQuery: fromQuery, toQuery: toQuery, num: num, fix: fix, letter: GC.letter };
 	if (typeof module !== "undefined" && module.exports) module.exports = MT; else root.MT = MT;
 })(typeof window !== "undefined" ? window : globalThis);

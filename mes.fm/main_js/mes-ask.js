@@ -539,6 +539,151 @@
 		return null;
 	}
 
+	/* ---------- grade questions in words (Final / Midterm Grade Calculators) ----------
+	 * MESAsk.grade("if my midterm is forty percent of the course and I have 72 what do I need on it to pass")
+	 *   -> {exam: "midterm", cur: 72, w: 40, target: 50, pass: 50, ...}
+	 * Fields (null when not said): cur = grade now, w = the exam's weight %, weights = {midterm, final, exam}, target = the grade wanted
+	 * (a pass = 50 unless another pass mark is said; letters use the common US scale: A = 93, B+ = 87 ...), score = a score already
+	 * known on the exam ("I got 65 on the midterm" / "if I get 70 on the final"), tlabel = "a pass" / "an A" when the target was a word.
+	 * exam = "midterm" | "final" | "both" | "exam" | null. said = short words for a preview line. null when nothing grade-like was found. */
+	var LETTER_PCT = { 'A+': 97, 'A': 93, 'A-': 90, 'B+': 87, 'B': 83, 'B-': 80, 'C+': 77, 'C': 73, 'C-': 70, 'D+': 67, 'D': 63, 'D-': 60, 'F': 0 };
+	function gLetter(l, sign, art) {
+		var up = l.toUpperCase();
+		if (l !== up) { if (!art) return null; if (up === 'A' && art !== 'an') return null; }   // lowercase letters only after "a / an" ("for a pass" is not an A)
+		var s = !sign ? '' : /\+|plus/.test(sign) ? '+' : '-';
+		if (up === 'F') s = '';
+		return LETTER_PCT.hasOwnProperty(up + s) ? { pct: LETTER_PCT[up + s], label: (up === 'A' || up === 'F' ? 'an ' : 'a ') + up + s } : null;
+	}
+	function grade(text) {
+		var o = clean(text);
+		if (!o) return null;
+		o = o.replace(/\bmid[\s-]?terms?\b/gi, 'midterm').replace(/\b(?:per ?cent(?:age)?|pct)\b/gi, '%').replace(/(\d)\s+%/g, '$1%')
+			.replace(/\bit'?s\b/gi, 'it is').replace(/\bi'?m\b/gi, 'i am').replace(/\bwhat'?s\b/gi, 'what is').replace(/\bi'?ve\b/gi, 'i have').replace(/\bi'?d\b/gi, 'i would')
+			.replace(/\bfinals\b/gi, 'final').replace(/\bfinal exam\b/gi, 'final').replace(/\bmidterm exam\b/gi, 'midterm').replace(/\b(?:out of|\/)\s*100\b/gi, '%')
+			.replace(/[,;:!?]+/g, ' , ').replace(/\s+/g, ' ').trim();
+		var s = o.toLowerCase();
+		if (!/\b(?:midterm|final|exam|test|grade|pass(?:ing)?|course|class|marks?|score|semester|term)\b/.test(s)) return null;
+		var EX = '(midterm|final|exam|test)', N = '(\\d+(?:\\.\\d+)?)(?!\\d|\\.\\d)', P = '\\s?%', A = '(?:(?:an?|the|my)\\s)?';
+		var r = { exam: null, cur: null, w: null, weights: { midterm: null, final: null, exam: null }, target: null, tlabel: '', score: null, pass: null, said: '' };
+		var hasMid = /\bmidterm\b/.test(s), hasFin = /\bfinal\b/.test(s);
+		r.exam = hasMid && hasFin ? 'both' : hasMid ? 'midterm' : hasFin ? 'final' : /\b(?:exam|test)\b/.test(s) ? 'exam' : null;
+		var used = [];   // [start, end] spans already read
+		function free(i, j) { for (var k = 0; k < used.length; k++) if (i < used[k][1] && j > used[k][0]) return false; return true; }
+		function take(re, fn) {          // run a global regex over s, call fn(match) for every match outside used spans; mark the span used when fn returns true
+			re.lastIndex = 0; var m;
+			while ((m = re.exec(s))) { if (free(m.index, m.index + m[0].length) && fn(m) !== false) used.push([m.index, m.index + m[0].length]); if (!m[0].length) re.lastIndex++; }
+		}
+		function exOf(w) { return /midterm/.test(w || '') ? 'midterm' : /final/.test(w || '') ? 'final' : 'exam'; }
+		function setW(ex, v) { v = n(v); if (!(v > 0 && v <= 100)) return false; if (r.weights[ex] == null) r.weights[ex] = v; }
+		// 1. a pass mark: "the pass mark is 60", "passing is 65", "60 is a pass", "you need 55 to pass" (55 = the mark)
+		take(/\bpass(?:ing)?(?: mark| grade| line| score)? (?:is |of |= ?|at )(?:an? )?(\d+(?:\.\d+)?)%?/g, function (m) { r.pass = n(m[1]); });
+		take(/(\d+(?:\.\d+)?)%? (?:is |counts as )(?:a |the )?pass(?:ing)?(?: mark| grade)?\b/g, function (m) { r.pass = n(m[1]); });
+		take(/\b(?:you )?need (?:an? )?(\d+(?:\.\d+)?)%? (?:overall )?to pass\b/g, function (m) { if (s.slice(Math.max(0, m.index - 2), m.index) === 'i ') return false; r.pass = n(m[1]); });
+		// 2. a score already on an exam: "I got 65 on the midterm", "if I get 70 on a 25% final", "my midterm score was 68", "scored 80 in the test"
+		take(new RegExp('\\b(?:got|get|scored?|scoring|getting|made|make|earned?|received?)\\s' + A + N + '(?:' + P + ')?\\s(?:on|in)\\s' + A + '(?:' + N + P + '\\s)?' + EX + '\\b', 'g'), function (m) {
+			r.score = n(m[1]); if (m[2]) setW(exOf(m[3]), m[2]); r.sexam = exOf(m[3]);
+		});
+		take(new RegExp('\\b' + EX + '\\s(?:score|mark|grade|result)\\s(?:was|is|of)\\s' + A + N, 'g'), function (m) { r.score = n(m[2]); r.sexam = exOf(m[1]); });
+		// 3. the weight: "the midterm is 40% of the course", "final is worth 30%", "counts for 25%", "a 30% midterm", "midterm 40%", "it is 30%"
+		take(new RegExp('\\b' + EX + '\\s(?:(?:is|will be|was)\\s)?(?:(?:worth|counts?|counting|weighs?|weighted|makes up|accounts for|carries|takes up)\\s)+(?:for\\s|as\\s|at\\s)?(?:about\\s)?' + N + '(?:' + P + ')?', 'g'), function (m) { return setW(exOf(m[1]), m[2]); });
+		take(new RegExp('\\b' + EX + '\\s(?:(?:is|will be|was)\\s)?(?:about\\s)?' + N + P + '(?:\\s(?:of\\s(?:the|my|our)\\s(?:\\w+\\s)?(?:course|class|grade|mark|total|semester|term)))?', 'g'), function (m) { return setW(exOf(m[1]), m[2]); });
+		take(new RegExp('\\b' + EX + '\\s(?:(?:is|will be|was)\\s)?(?:about\\s)?' + N + '\\sof\\s(?:the|my|our)\\s(?:\\w+\\s)?(?:course|class|grade|mark|total|semester|term)', 'g'), function (m) { return setW(exOf(m[1]), m[2]); });
+		take(new RegExp('\\b' + N + P + '\\s' + EX + '\\b', 'g'), function (m) { return setW(exOf(m[2]), m[1]); });
+		take(new RegExp('\\b' + EX + '\\sweight(?:ing)?\\s(?:is\\s|of\\s|=\\s?)?' + N, 'g'), function (m) { return setW(exOf(m[1]), m[2]); });
+		take(new RegExp('\\bweight(?:ing)?\\s(?:of\\s' + A + EX + '\\s)?(?:is\\s|of\\s|=\\s?)?' + N, 'g'), function (m) { return setW(exOf(m[1]), m[2]); });
+		take(new RegExp('\\b(?:(?:it|which|that)\\s(?:is\\s)?(?:worth|counts?(?:\\sfor)?|weighs|is)|worth|counts?\\sfor|weighs|weighted)\\s(?:about\\s)?' + N + '(?:' + P + ')?(?:\\sof\\s(?:the|my|our)\\s(?:\\w+\\s)?(?:course|class|grade|mark|total|semester|term))?', 'g'), function (m) {
+			if (!/%|of /.test(m[0]) && !/worth|count|weigh/.test(m[0])) return false;
+			return setW(r.exam === 'midterm' || r.exam === 'final' ? r.exam : 'exam', m[1]);
+		});
+		// 4. the grade now: "I have 72", "I have a 72 in the class", "my grade is 72", "I am at 68", "72% now", "currently 80", "had 80 before"
+		take(new RegExp('\\b(?:i\\s(?:have|had|got)(?:\\sgot)?|i\\sam\\s(?:currently\\s|sitting\\s)?(?:at|on)|sitting\\sat|currently(?:\\s(?:have|at|on))?|(?:my\\s)?(?:current|overall|class|course)(?:\\s(?:grade|mark|average|score))?(?:\\s(?:is|of))?|my\\s(?:grade|mark|average|score)(?:\\s(?:so\\sfar|right\\snow|now|currently|going\\sin))?\\s(?:is|was)|grade\\s(?:so\\sfar|right\\snow|now)(?:\\sis)?)\\s(?:an?\\s)?' + N + '(?:' + P + ')?', 'g'), function (m) { var v = n(m[1]); if (v < 0 || v > 150) return false; r.cur = v; });
+		take(new RegExp('\\b' + N + '(?:' + P + ')?\\s(?:right\\snow|now|currently|so\\sfar|at\\sthe\\smoment|before(?:\\sthe\\s' + EX + ')?|going\\sin(?:to)?(?:\\s(?:the|my)\\s' + EX + ')?|in\\sthe\\s(?:class|course))\\b', 'g'), function (m) { if (r.cur != null) return false; r.cur = n(m[1]); });
+		// a letter grade now: "I have a B", "currently a C+"
+		(function () {
+			var re = /\b(?:i (?:have|had)|i am at|currently|i am (?:on|getting)|sitting at)\s(?:(an?)\s)?([A-Fa-f])(\+|-| plus\b| minus\b)?(?![A-Za-z0-9])/gi, m;
+			while (r.cur == null && (m = re.exec(o))) {
+				if (!free(m.index, m.index + m[0].length)) continue;
+				var L = gLetter(m[2], m[3], m[1] && m[1].toLowerCase());
+				if (L) { r.cur = L.pct; used.push([m.index, m.index + m[0].length]); }
+			}
+		})();
+		// 5. the grade wanted: letters ("get an A", "keep a B+"), "to pass", numbers ("want 85", "end with 80", "for an 80", "85 overall")
+		(function () {
+			var re = /\b(?:get|keep|want|for|achieve|aim for|earn|reach|hit|finish with|end (?:up )?with|pull|stay at|bring it up to|raise it to|have|need)\s(?:(an?|the)\s)?([A-Fa-f])(\+|-| plus\b| minus\b)?(?![A-Za-z0-9])/gi, m;
+			while ((m = re.exec(o))) {
+				if (!free(m.index, m.index + m[0].length)) continue;
+				var L = gLetter(m[2], m[3], m[1] && m[1].toLowerCase());
+				if (L) { r.target = L.pct; r.tlabel = L.label; used.push([m.index, m.index + m[0].length]); break; }
+			}
+		})();
+		if (r.target == null) take(new RegExp('\\b(?:get|want|keep(?:\\sit)?(?:\\sat|\\sabove)?|achieve|aim\\sfor|earn|reach|hit|finish(?:\\sthe\\s(?:course|class))?\\s(?:with|at|on)|end(?:\\sup)?\\s(?:with|at|on)|target(?:\\sis|\\sof)?|goal(?:\\sis|\\sof)?|for|stay\\s(?:at|above)|bring\\sit\\sup\\sto|raise\\sit\\sto|to\\shave|need\\s(?:an?\\s)?(?:overall|final\\sgrade\\sof))\\s(?:an?\\s|at\\sleast\\s)?' + N + '(?:' + P + ')?(?!\\s?%?\\s(?:on|in)\\s(?:the|my|a|this)\\s' + EX + ')', 'g'), function (m) {
+			var v = n(m[1]); if (v < 0 || v > 110) return false; r.target = v;
+		});
+		if (r.target == null) take(new RegExp('\\b' + N + '(?:' + P + ')?\\s(?:overall|in\\sthe\\s(?:course|class)|for\\sthe\\s(?:course|class|semester|term)|final\\sgrade)\\b', 'g'), function (m) { r.target = n(m[1]); });
+		if (r.target == null && /\bpass(?:ing|ed)?\b/.test(s)) { r.target = r.pass != null ? r.pass : 50; r.tlabel = 'a pass'; if (r.pass == null) r.pass = 50; }
+		// 6. numbers nobody claimed: "72, final 30%, want 80" style lists
+		take(new RegExp(N + '(' + P + ')?', 'g'), function (m) {
+			var v = n(m[1]); if (v > 100) return false;
+			if (r.cur == null) r.cur = v; else if (r.target == null && r.score == null) r.target = v; else return false;
+		});
+		var ex = r.exam === 'both' ? (r.sexam === 'midterm' ? 'midterm' : 'final') : r.exam || 'exam';
+		r.w = r.weights[ex] != null ? r.weights[ex] : r.weights.exam != null ? r.weights.exam : r.weights.midterm != null ? r.weights.midterm : r.weights.final;
+		if (r.cur == null && r.w == null && r.target == null && r.score == null) return null;
+		var nm = ex === 'exam' ? 'the exam' : 'the ' + ex, bits = [];
+		if (r.cur != null) bits.push('grade now <b>' + fmtN(r.cur) + '%</b>');
+		if (r.w != null) bits.push(nm + ' counts <b>' + fmtN(r.w) + '%</b>');
+		if (r.score != null) bits.push('scored <b>' + fmtN(r.score) + '%</b> on ' + (r.sexam === 'final' ? 'the final' : r.sexam === 'midterm' ? 'the midterm' : nm));
+		if (r.target != null) bits.push('want <b>' + fmtN(r.target) + '%</b>' + (r.tlabel ? ' (' + r.tlabel + ')' : ''));
+		r.said = bits.join(' &middot; ');
+		delete r.sexam;
+		return r;
+	}
+
+	/* A small "Ask in words" box for a page (browser only): MESAsk.box({into, before, id, label, placeholder, examples: [text...],
+	 *   parse(text) -> result or null, preview(result) -> html (what it read), fill(result) -> html (what was done), hint: html when nothing was read})
+	 * Live preview while typing, Enter / the button fills the page, three example chips, a microphone where the browser can do it. */
+	var BOX_CSS = '.mes-askbox{margin:0 0 0.9em;padding:0.5em 0.65em;border:1.5px solid var(--accent,#3b82c4);border-radius:0.6em;background:var(--tint,#f3f8fd);display:flex;flex-wrap:wrap;align-items:center;gap:0.35em 0.7em}' +
+		'.mes-askbox__l{font-weight:700;margin:0;flex:0 0 auto;font-size:0.95em;color:inherit}' +
+		'.mes-askbox__row{display:flex;gap:0.45em;flex:1 1 20em;min-width:0;align-items:center}' +
+		'.mes-askbox__in{flex:1 1 auto;min-width:0;font-size:1.02em;padding:0.42em 0.6em;border:1px solid #9aa3b5;border-radius:0.4em;background:#fff;color:#1e2733}' +
+		'.mes-askbox__go{flex:0 0 auto;cursor:pointer;border:0;border-radius:0.4em;background:var(--accent,#2a6db0);color:#fff;font:inherit;font-weight:700;padding:0.4em 1em;min-height:38px}' +
+		'.mes-askbox__out{flex:1 0 100%;font-size:0.92em;color:#3a4552;margin:0}.mes-askbox__out:empty{display:none}.mes-askbox__out b{color:#1e2733}' +
+		'.mes-askbox__ex{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:0.35em;align-items:center;font-size:0.85em;color:#555d6b}' +
+		'.mes-askbox__ex button{cursor:pointer;border:1px dashed #9aa3b5;background:transparent;color:inherit;border-radius:1em;padding:0.18em 0.7em;font:inherit;text-align:left}' +
+		'.mes-askbox__ex button:hover{border-style:solid;border-color:var(--accent,#2a6db0)}' +
+		'.mes-askbox__out a{font-weight:700}' +
+		'body.dark-mode .mes-askbox{background:rgba(255,255,255,0.05);border-color:#7d86c8}' +
+		'body.dark-mode .mes-askbox__in{background:#141414;color:#eef0f3;border-color:#555}' +
+		'body.dark-mode .mes-askbox__out,body.dark-mode .mes-askbox__ex{color:#b9c0ca}body.dark-mode .mes-askbox__out b{color:#f2f3f5}' +
+		'body.dark-mode .mes-askbox__ex button{border-color:#666}body.dark-mode .mes-askbox__go{background:#5a63c9;color:#fff}' +
+		'@media (max-width:480px){.mes-askbox__ex button{flex:1 1 100%}}';
+	function box(o) {
+		if (typeof document === 'undefined') return null;
+		if (!document.getElementById('mes-askbox-css')) { var st = document.createElement('style'); st.id = 'mes-askbox-css'; st.textContent = BOX_CSS; document.head.appendChild(st); }
+		var id = o.id || 'mes-ask', el = document.createElement('div');
+		el.className = 'mes-askbox'; el.id = id; if (o.attrs) Object.keys(o.attrs).forEach(function (k) { el.setAttribute(k, o.attrs[k]); });
+		var esc = function (x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+		el.innerHTML = '<label class="mes-askbox__l" for="' + id + '-in">' + esc(o.label || 'Ask in words') + '</label>' +
+			'<div class="mes-askbox__row"><input id="' + id + '-in" class="mes-askbox__in" type="text" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="' + esc(o.placeholder || '') + '" aria-describedby="' + id + '-out"><button type="button" class="mes-askbox__go">Fill in</button></div>' +
+			'<p class="mes-askbox__out" id="' + id + '-out" aria-live="polite"></p>' +
+			((o.examples || []).length ? '<div class="mes-askbox__ex"><span>Try:</span>' + o.examples.map(function (x, i) { return '<button type="button" data-i="' + i + '">' + esc(x) + '</button>'; }).join('') + '</div>' : '');
+		if (o.before) o.before.parentNode.insertBefore(el, o.before); else o.into.appendChild(el);
+		var inp = el.querySelector('input'), out = el.querySelector('.mes-askbox__out'), t = 0;
+		function look() {
+			var v = inp.value.trim(); if (!v) { out.innerHTML = ''; return null; }
+			var r = o.parse(v);
+			out.innerHTML = r ? 'Reads as: ' + o.preview(r) + ' <span style="opacity:0.75">&mdash; press Enter</span>' : (o.hint || 'Say what you have, how much the exam counts and the grade you want.');
+			return r;
+		}
+		function go() { var r = look(); if (r) out.innerHTML = o.fill(r); }
+		inp.addEventListener('input', function () { clearTimeout(t); t = setTimeout(look, 120); });
+		inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+		el.querySelector('.mes-askbox__go').addEventListener('click', go);
+		el.addEventListener('click', function (e) { var b = e.target.closest('.mes-askbox__ex button'); if (!b) return; inp.value = o.examples[+b.dataset.i]; go(); });
+		mic(inp, { after: inp });
+		return el;
+	}
+
 	// microphone button for an ask box (main_js/voice-input.js, loaded on first use; nothing shown where speech recognition can't work)
 	function mic(inp, opts) {
 		if (typeof window === 'undefined' || !inp) return;
@@ -551,6 +696,6 @@
 		document.head.appendChild(s);
 	}
 
-	var API = { mic: mic, clean: clean, wordsToNumbers: wordsToNumbers, calc: calc, percent: percent, normLang: normLang, LANGS: Object.keys(LRULES), graph: graph, cas: cas };
+	var API = { mic: mic, box: box, grade: grade, clean: clean, wordsToNumbers: wordsToNumbers, calc: calc, percent: percent, normLang: normLang, LANGS: Object.keys(LRULES), graph: graph, cas: cas };
 	if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.MESAsk = API;
 })(this);

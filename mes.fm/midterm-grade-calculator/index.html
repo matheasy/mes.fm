@@ -347,6 +347,33 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 		.tu .mt-hsgrid {grid-template-columns:auto 1fr 1fr;}
 	}
 	@media print { .tu-seo, .mt-btns, #mt-examples, .mt-tchips, #mt-splits, #mt-wi-card {display:none !important;} }
+	/* courses + clear (2026-12-18) */
+	.tu .mt-courses {display:flex;flex-wrap:wrap;gap:0.4em;align-items:flex-end;margin:0 0 0.8em;padding-bottom:0.2em;border-bottom:2px solid #e9eaf6;}
+	.tu .mt-tab {cursor:pointer;border:1px solid #c3c9d2;border-bottom:0;border-radius:0.5em 0.5em 0 0;background:#fff;color:#444;padding:0.5em 0.9em;font-size:0.92em;margin-bottom:-2px;max-width:14em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+	.tu .mt-tab:hover {border-color:var(--accent);color:var(--accent);}
+	.tu .mt-tab[aria-selected="true"] {background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;}
+	.tu .mt-tab--add {border-style:dashed;color:var(--accent);background:transparent;}
+	.tu .mt-menu {position:relative;margin-left:auto;}
+	.tu .mt-menu summary {list-style:none;padding:0.35em 0.8em;}
+	.tu .mt-menu summary::-webkit-details-marker {display:none;}
+	.tu .mt-menu-box {position:absolute;right:0;top:calc(100% + 0.3em);z-index:30;min-width:14em;display:flex;flex-direction:column;background:#fff;border:1px solid #c3c9d2;border-radius:0.5em;box-shadow:0 0.5em 1.4em rgba(0,0,0,0.2);padding:0.3em;}
+	.tu .mt-menu-box button {cursor:pointer;text-align:left;border:0;background:transparent;padding:0.55em 0.7em;border-radius:0.35em;color:#333;font-size:0.92em;}
+	.tu .mt-menu-box button:hover {background:#e9eaf6;}
+	.tu .mt-menu-box .mt-danger {color:#b3261e;}
+	.tu .mt-top {display:flex;gap:0.6em;align-items:flex-end;flex-wrap:wrap;margin-bottom:0.8em;}
+	.tu .mt-namef {flex:1 1 12em;margin:0;}
+	.tu .mt-clear {flex:0 0 auto;}
+	.tu .mt-store {margin:1em 0 0;font-size:0.92em;color:#555d6b;display:flex;gap:0.6em;align-items:center;flex-wrap:wrap;}
+	.mt-undo {margin-left:0.8em;cursor:pointer;border:0;background:transparent;color:#ffd666;font-weight:700;text-decoration:underline;}
+	body.dark-mode #mt .mt-tab {background:#262626;color:#d1d6dc;border-color:#444;}
+	body.dark-mode #mt .mt-tab[aria-selected="true"] {background:var(--accent);border-color:var(--accent);color:#0b1416;}
+	body.dark-mode #mt .mt-tab--add {background:transparent;color:var(--accent);}
+	body.dark-mode #mt .mt-menu-box {background:#262626;border-color:#555;}
+	body.dark-mode #mt .mt-menu-box button {color:#e4e4e4;}
+	body.dark-mode #mt .mt-menu-box button:hover {background:rgba(255,255,255,0.1);}
+	body.dark-mode #mt .mt-menu-box .mt-danger {color:#ff8a80;}
+	body.dark-mode #mt .mt-store {color:#a0a8b3;}
+	@media print { #mt-courses, .mt-store, #mt-ask, .mt-clear {display:none !important;} }
 
 
 	@media print {
@@ -481,6 +508,13 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .tu #mt-table .mt-safe{color:#7dde9d}
 	body.dark-mode .tu #mt-table .mt-no{color:#e87973}
 	body.dark-mode .tu #mt-table tr.mt-sel td{background:#191a25}
+	body.dark-mode .tu .mt-courses{border-bottom:2px solid #181a3a}
+	body.dark-mode .tu .mt-tab{border:1px solid #3a424d;background:#1a1a1a;color:#bbbbbb}
+	body.dark-mode .tu .mt-menu-box{background:#1a1a1a;border:1px solid #3a424d}
+	body.dark-mode .tu .mt-menu-box button{color:#cccccc}
+	body.dark-mode .tu .mt-menu-box button:hover{background:#191a25}
+	body.dark-mode .tu .mt-menu-box .mt-danger{color:#e87973}
+	body.dark-mode .tu .mt-store{color:#9a9ea4}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
@@ -498,7 +532,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
         {"@context": "https://schema.org", "@type": "WebApplication", "name": "Midterm Grade Calculator", "url": "https://mes.fm/midterm-grade-calculator", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Free midterm grade calculator: see what score you need on your midterm to keep the grade you want, what your grade becomes after the midterm (and what you will then need on the final), or work out a high school semester grade from two quarter grades and a midterm exam."}
     </script>
     <script type="application/ld+json">
-        {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What do I need on my midterm to get an A?", "acceptedAnswer": {"@type": "Answer", "text": "Set the grade you want to 90 (A-) or 93 (A) and read the result. The table lists every target from 50% to 100% at once, so you can see the B and C scores too."}}, {"@type": "Question", "name": "What if the answer is over 100%?", "acceptedAnswer": {"@type": "Answer", "text": "Then that target cannot be reached with the midterm alone. Look at the next target down, or check if there is still homework, a project or a final exam that counts after the midterm."}}, {"@type": "Question", "name": "How much does a midterm affect my grade?", "acceptedAnswer": {"@type": "Answer", "text": "Each point on the midterm moves your grade by the midterm’s weight ÷ 100: on a midterm worth 25%, scoring 10 points higher raises your grade by 2.5 points. Use the What if slider to see it."}}, {"@type": "Question", "name": "Is the midterm counted in my final course grade?", "acceptedAnswer": {"@type": "Answer", "text": "Usually yes: the midterm is one of the graded parts of the course, and the final exam comes later. Use My grade after the midterm, then open Still a final exam to come? to see what you will need on the final, or go on in the Final Grade Calculator."}}, {"@type": "Question", "name": "Is my data private?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Your numbers stay in this browser and are only shared if you copy a link yourself."}}]}
+        {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What do I need on my midterm to get an A?", "acceptedAnswer": {"@type": "Answer", "text": "Set the grade you want to 90 (A-) or 93 (A) and read the result. The table lists every target from 50% to 100% at once, so you can see the B and C scores too."}}, {"@type": "Question", "name": "What if the answer is over 100%?", "acceptedAnswer": {"@type": "Answer", "text": "Then that target cannot be reached with the midterm alone. Look at the next target down, or check if there is still homework, a project or a final exam that counts after the midterm."}}, {"@type": "Question", "name": "How much does a midterm affect my grade?", "acceptedAnswer": {"@type": "Answer", "text": "Each point on the midterm moves your grade by the midterm’s weight ÷ 100: on a midterm worth 25%, scoring 10 points higher raises your grade by 2.5 points. Use the What if slider to see it."}}, {"@type": "Question", "name": "Is the midterm counted in my final course grade?", "acceptedAnswer": {"@type": "Answer", "text": "Usually yes: the midterm is one of the graded parts of the course, and the final exam comes later. Use My grade after the midterm, then open Still a final exam to come? to see what you will need on the final, or go on in the Final Grade Calculator."}}, {"@type": "Question", "name": "Is my data private?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Your numbers stay in this browser and are only shared if you copy a link yourself."}}, {"@type": "Question", "name": "Can I keep several courses?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Press + Course for each class; they are saved in this browser. Copy a link to all my courses opens them on your phone or another computer, no account needed. ↺ Clear empties the open course (with Undo)."}}, {"@type": "Question", "name": "Can I just type or say my question?", "acceptedAnswer": {"@type": "Answer", "text": "Yes: write it in the Ask in words box, for example “my midterm is 40% of the course and I have 72, what do I need to pass?”, or press the microphone. A pass counts as 50% unless you say your pass mark (“the pass mark is 60”); letters use the common US scale (A = 93%, B = 83%)."}}]}
     </script>
     <script type="application/ld+json">
         {"@context": "https://schema.org", "@type": "HowTo", "name": "How to calculate the grade you need on your midterm", "step": [{"@type": "HowToStep", "position": 1, "text": "Find your grade so far as a percentage."}, {"@type": "HowToStep", "position": 2, "text": "Find how much the midterm counts for (its weight in %)."}, {"@type": "HowToStep", "position": 3, "text": "Multiply your grade so far by (100 - midterm weight) / 100: these are the points you already have."}, {"@type": "HowToStep", "position": 4, "text": "Subtract them from the grade you want, divide by the midterm's weight and multiply by 100."}]}
@@ -700,7 +734,13 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
                             <div class="page-content" role="main">                                    <div class="color-box"></div>
                                     <h1 class="page-title">Midterm Grade Calculator</h1>                                        <p class="page-description">Free midterm grade calculator: see what score you need on your midterm to keep the grade you want, what your grade becomes after the midterm (and what you will then need on the final), or work out a high school semester grade from two quarter grades and a midterm exam.</p>                                    	<div id="main-content" data-tool data-text-scale>
 	<div class="tu" id="mt" data-calc-dash>
+		<div class="mt-courses" id="mt-courses" role="tablist" aria-label="Your courses"></div>
 		<div class="tu-card" id="mt-setup" data-dash="in">
+			<div class="mt-top">
+				<div class="tu-field mt-namef"><label for="mt-name">Course</label>
+					<input id="mt-name" class="tu-input" type="text" maxlength="60" autocomplete="off" placeholder="e.g. Biology"></div>
+				<button type="button" class="tu-btn tu-btn--ghost mt-clear" id="mt-clear" title="Empty every box of this course (Undo stays for a few seconds)">&#8634; Clear</button>
+			</div>
 			<span class="tu-label" id="mt-mode-label">What do you want to know?</span>
 			<div class="tu-seg mt-mode" id="mt-mode" role="group" aria-labelledby="mt-mode-label">
 				<button type="button" data-m="need" aria-pressed="true">What do I need on my midterm?</button>
@@ -796,6 +836,8 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			</div>
 		</div>
 
+		<p class="mt-store"><span id="mt-store-note"></span> <button type="button" class="tu-btn tu-btn--ghost" id="mt-link-all">Copy a link to all my courses</button></p>
+
 		<div class="tu-seo">
 			<h2>Midterm grade calculator: quick answer</h2>
 			<p><b>Needed on the midterm = (target &minus; current grade &times; (100 &minus; midterm weight) &divide; 100) &divide; midterm weight &times; 100.</b> With a grade of 82% now, a midterm worth 25% and a target of 85%: 82 &times; 75 &divide; 100 = 61.5 points are already banked, so you need (85 &minus; 61.5) &divide; 25 &times; 100 = <b>94%</b> on the midterm.</p>
@@ -820,6 +862,10 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<p>Usually yes: the midterm is one of the graded parts of the course, and the final exam comes later. Use <em>My grade after the midterm</em>, then open <em>Still a final exam to come?</em> to see what you will need on the final, or go on in the <a href="/gradecalculator">Final Grade Calculator</a>.</p>
 			<h4>Is my data private?</h4>
 			<p>Yes. Your numbers stay in this browser and are only shared if you copy a link yourself.</p>
+			<h4>Can I keep several courses?</h4>
+			<p>Yes. Press <b>+ Course</b> for each class; they are saved in this browser. <b>Copy a link to all my courses</b> opens them on your phone or another computer, no account needed. <b>&#8634; Clear</b> empties the open course (with Undo).</p>
+			<h4>Can I just type or say my question?</h4>
+			<p>Yes: write it in the <b>Ask in words</b> box, for example &ldquo;my midterm is 40% of the course and I have 72, what do I need to pass?&rdquo;, or press the microphone. A pass counts as 50% unless you say your pass mark (&ldquo;the pass mark is 60&rdquo;); letters use the common US scale (A = 93%, B = 83%).</p>
 			<h3>Related calculators</h3>
 			<p><a href="/gradecalculator">Final Grade Calculator</a> &middot; <a href="/weighted-average-calculator">Weighted Average Calculator</a> &middot; <a href="/gpacalculator">GPA Calculator</a> &middot; <a href="/cwa-calculator">CWA / WAM Calculator</a> &middot; <a href="/percentagecalculator">Percentage Calculator</a> &middot; <a href="/gradecalculator/study-tips">Study tips</a></p>
 		</div>
@@ -892,7 +938,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:2
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/meter-drag.js?v=4" defer></script><script src="/midterm-grade-calculator/js/midterm-grade-calculator.js?v=7" defer></script>
+	<script src="/main_js/meter-drag.js?v=4" defer></script><script src="/main_js/mes-ask.js?v=2" defer></script><script src="/midterm-grade-calculator/js/midterm-grade-calculator.js?v=8" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

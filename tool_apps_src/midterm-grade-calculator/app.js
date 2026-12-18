@@ -1,35 +1,98 @@
 /* MES Midterm Grade Calculator -- mes.fm/midterm-grade-calculator (UI; maths in lib.js = global MT, on top of the Grade Calculator's GC).
- * Inputs are kept in localStorage "mes-midterm-grade-calculator:v1". Links: ?m=need&cur=82&w=25&t=85 (see MT.toQuery).
+ * Courses are kept in localStorage "mes-midterm-grade-calculator:v1" as {courses: [...], cur} (the first version kept one flat object: read as one course).
+ * Links: ?m=need&cur=82&w=25&t=85 (one calculation, see MT.toQuery) or ?c=<MT.encodeCourses> (all / one course). "Ask in words" = MESAsk.grade + MESAsk.box.
  */
 (function () {
 	"use strict";
 	var $ = function (id) { return document.getElementById(id); };
 	if (!$("mt") || !window.MT) return;
 	var KEY = "mes-midterm-grade-calculator:v1";
-	var FIELDS = ["cur", "w", "t", "acur", "aw", "as", "afw", "at", "q1", "q2", "ex", "w1", "w2", "w3", "ht"];
+	var FIELDS = MT.FIELDS;
 	var TARGETS = [60, 70, 80, 85, 90, 93];
 	var EXAMPLES = [
 		["82% now, midterm 25%, want 85%", { m: "need", cur: "82", w: "25", t: "85" }],
 		["Got 70% on a 25% midterm", { m: "after", acur: "82", aw: "25", as: "70", afw: "40", at: "80" }],
 		["High school 40/40/20", { m: "hs", q1: "88", q2: "91", ex: "", w1: "40", w2: "40", w3: "20", ht: "90" }]
 	];
-	var S = { m: "need" };
-	FIELDS.forEach(function (f) { S[f] = ""; });
-	S.w1 = "40"; S.w2 = "40"; S.w3 = "20";
+	var ws = null, S = null, memOnly = false;   // ws = {courses, cur}; S = the open course (all the fields below read and write it)
+	function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+	function withId(c) { c = MT.clean(c); c.id = c.id || uid(); return c; }
 
 	function fx(n, d) { return MT.fix(n, d == null ? 1 : d, true) + "%"; }
 	function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-	function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
-	function load() { try { var o = JSON.parse(localStorage.getItem(KEY) || "null"); if (o) Object.keys(S).forEach(function (k) { if (o[k] != null) S[k] = String(o[k]); }); } catch (e) {} }
+	function save() {
+		try { localStorage.setItem(KEY, JSON.stringify(ws)); memOnly = false; } catch (e) { memOnly = true; }
+		var n = $("mt-store-note"); if (!n) return;
+		n.textContent = memOnly ? "Your browser is blocking storage: copy a link to keep your courses." : ws.courses.length + (ws.courses.length === 1 ? " course" : " courses") + " saved in this browser.";
+	}
+	function load() {
+		var o = null; try { o = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { memOnly = true; }
+		if (o && Array.isArray(o.courses) && o.courses.length) ws = { courses: o.courses.slice(0, 40).map(withId), cur: o.cur };
+		else if (o && typeof o === "object") ws = { courses: [withId(o)] };     // the first version: one flat set of fields
+		else ws = { courses: [withId(MT.blank())] };
+		if (!find(ws.cur)) ws.cur = ws.courses[0].id;
+		S = find(ws.cur);
+	}
+	function find(id) { for (var i = 0; i < ws.courses.length; i++) if (ws.courses[i].id === id) return ws.courses[i]; return null; }
 	function toast(msg) {
 		var t = $("mt-toast"); if (!t) { t = document.createElement("div"); t.id = "mt-toast"; t.className = "tu-toast"; document.body.appendChild(t); }
 		t.textContent = msg; t.classList.add("tu-toast--show"); clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove("tu-toast--show"); }, 1700);
+	}
+	function undoToast(msg, snap) {
+		toast(msg); var t = $("mt-toast");
+		t.innerHTML = esc(msg) + ' <button type="button" class="mt-undo">Undo</button>';
+		t.querySelector(".mt-undo").onclick = function () { try { var o = JSON.parse(snap); ws = { courses: o.courses.map(withId), cur: o.cur }; S = find(ws.cur) || ws.courses[0]; } catch (e) {} save(); renderAll(); t.classList.remove("tu-toast--show"); };
+		clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove("tu-toast--show"); }, 6000);
+	}
+
+	/* ---------- courses (tabs like the Grade Calculator's) ---------- */
+	function renderCourses() {
+		$("mt-courses").innerHTML = ws.courses.map(function (c) {
+			return '<button type="button" role="tab" class="mt-tab" data-id="' + c.id + '" aria-selected="' + (c === S) + '">' + esc(c.name || "Untitled") + "</button>";
+		}).join("") + '<button type="button" class="mt-tab mt-tab--add" id="mt-addcourse">+ Course</button>' +
+			'<details class="mt-menu" id="mt-menu"><summary class="tu-btn tu-btn--ghost" aria-label="More for this course">&#8943;</summary><div class="mt-menu-box">' +
+			'<button type="button" data-act="dup">&#10697; Duplicate this course</button>' +
+			'<button type="button" data-act="clear">&#8634; Clear this course</button>' +
+			'<button type="button" data-act="del" class="mt-danger">&#128465; Delete this course</button></div></details>';
+	}
+	function open(c) { S = c; ws.cur = c.id; save(); renderAll(); }
+	function clearCourse() {
+		var snap = JSON.stringify(ws), f = MT.blank(S.name); f.id = S.id; f.m = S.m;
+		ws.courses[ws.courses.indexOf(S)] = f; S = f; save(); renderAll(); undoToast("Cleared", snap);
+	}
+	$("mt-courses").addEventListener("click", function (e) {
+		if (e.target.closest("#mt-addcourse")) { var c = withId(MT.blank("Course " + (ws.courses.length + 1))); ws.courses.push(c); open(c); $("mt-name").select(); return; }
+		var t = e.target.closest(".mt-tab"); if (t && t.dataset.id) { open(find(t.dataset.id)); return; }
+		var b = e.target.closest("button[data-act]"); if (!b) return;
+		$("mt-menu").open = false;
+		if (b.dataset.act === "dup") { var d = withId(JSON.parse(JSON.stringify(S))); d.id = uid(); d.name = (S.name || "Course") + " (copy)"; ws.courses.splice(ws.courses.indexOf(S) + 1, 0, d); open(d); toast("Duplicated"); }
+		else if (b.dataset.act === "clear") clearCourse();
+		else if (b.dataset.act === "del") {
+			var snap = JSON.stringify(ws), i = ws.courses.indexOf(S); ws.courses.splice(i, 1);
+			if (!ws.courses.length) ws.courses.push(withId(MT.blank()));
+			S = ws.courses[Math.min(i, ws.courses.length - 1)]; ws.cur = S.id; save(); renderAll(); undoToast("Course deleted", snap);
+		}
+	});
+	document.addEventListener("click", function (e) { var m = $("mt-menu"); if (m && m.open && !m.contains(e.target)) m.open = false; });
+	$("mt-name").addEventListener("input", function () { S.name = this.value; var t = $("mt-courses").querySelector('.mt-tab[data-id="' + S.id + '"]'); if (t) t.textContent = this.value || "Untitled"; save(); });
+	$("mt-clear").addEventListener("click", clearCourse);
+	// add courses that came by link (exact copies are skipped; a still-blank single starting course is replaced)
+	function addCourses(list, curIdx) {
+		var sig = function (c) { return MT.encodeCourses([c], 0); }, have = {};
+		ws.courses.forEach(function (c) { have[sig(c)] = c; });
+		var fresh = list.filter(function (c) { return !have[sig(c)]; }).map(withId);
+		if (ws.courses.length === 1 && MT.isBlank(ws.courses[0]) && fresh.length) ws.courses = [];
+		fresh.forEach(function (c) { ws.courses.push(c); });
+		S = fresh.length ? fresh[Math.min(curIdx, fresh.length - 1)] : have[sig(list[Math.min(curIdx, list.length - 1)])] || S;
+		ws.cur = S.id;
+		toast(fresh.length ? "Opened " + fresh.length + (fresh.length === 1 ? " course" : " courses") : "Those courses were already here");
 	}
 	function stat(label, value, sub, cls) { return '<div class="tu-stat' + (cls ? " " + cls : "") + '"><div class="tu-stat__label">' + label + '</div><div class="tu-stat__value">' + value + '</div><div class="tu-stat__sub">' + sub + "</div></div>"; }
 	function letterOf(g) { var l = MT.letter(g); return l ? " (" + l + ")" : ""; }
 
 	/* ---------- fields ---------- */
-	function fill() { FIELDS.forEach(function (f) { var el = $("mt-" + f); if (el && el.value !== S[f]) el.value = S[f]; }); }
+	function fill() { FIELDS.forEach(function (f) { var el = $("mt-" + f); if (el && el.value !== S[f]) el.value = S[f]; }); $("mt-name").value = S.name; }
+	function renderAll() { renderCourses(); setMode(S.m); $("mt-more").open = !!(S.afw || S.at); fill(); render(); save(); }
 	FIELDS.forEach(function (f) { var el = $("mt-" + f); if (el) el.addEventListener("input", function () { S[f] = el.value; save(); render(); }); });
 	function setMode(m) {
 		S.m = m;
@@ -177,10 +240,54 @@
 	}
 	$("mt-wi").addEventListener("input", function () { $("mt-wn").value = this.value; wi(); });
 	$("mt-wn").addEventListener("input", function () { var n = MT.num(this.value); if (n != null) $("mt-wi").value = Math.max(0, Math.min(100, n)); wi(); });
+	$("mt-link-all").addEventListener("click", function () {
+		var url = location.origin + location.pathname + "?c=" + MT.encodeCourses(ws.courses, ws.courses.indexOf(S)), what = ws.courses.length === 1 ? "your course" : "all " + ws.courses.length + " courses";
+		if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(url).then(function () { toast("Link copied: " + what); }, function () { prompt("Copy this link:", url); });
+		else prompt("Copy this link:", url);
+	});
 	$("mt-link").addEventListener("click", function () {
 		var url = location.origin + location.pathname + this.dataset.q;
 		if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(url).then(function () { toast("Link copied"); }, function () { prompt("Copy this link:", url); });
 		else prompt("Copy this link:", url);
+	});
+
+	/* ---------- ask in words (main_js/mes-ask.js: MESAsk.grade reads the question, MESAsk.box draws the box + microphone) ---------- */
+	if (window.MESAsk && MESAsk.grade && MESAsk.box) MESAsk.box({
+		before: $("mt-courses"), id: "mt-ask", label: "Ask in words", attrs: { "data-dash": "top" },
+		placeholder: "e.g. my midterm is 40% of the course and I have 72, what do I need to pass?",
+		examples: ["My midterm is forty percent of the course and I have 72. What do I need on it to pass?", "I have an 84, the midterm is worth 25%, I want an A", "I got 65 on a 30% midterm and had 80 before"],
+		hint: "Say your grade now, how much the midterm counts and the grade you want (&ldquo;to pass&rdquo; = 50%).",
+		parse: MESAsk.grade,
+		preview: function (r) { return r.said; },
+		fill: function (r) {
+			var g = function (v) { return v == null ? null : MT.fix(v, 2, true); };
+			if (r.exam === "final" && r.score == null) {
+				var u = "/gradecalculator?target=" + encodeURIComponent(g(r.target) || "") + "&current=" + encodeURIComponent(g(r.cur) || "") + "&weight=" + encodeURIComponent(g(r.w) || "");
+				return 'That sounds like the <b>final</b>: <a href="' + u + '">open it in the Final Grade Calculator</a>.';
+			}
+			var miss = [], msg;
+			if (r.score != null) {
+				var mw = r.weights.midterm != null ? r.weights.midterm : r.weights.exam != null ? r.weights.exam : r.exam === "final" ? null : r.w;
+				if (r.cur != null) S.acur = g(r.cur); if (mw != null) S.aw = g(mw); S.as = g(r.score);
+				if (r.weights.final != null) S.afw = g(r.weights.final); if (r.target != null) S.at = g(r.target);
+				setMode("after"); $("mt-more").open = !!(S.afw || S.at);
+				if (!S.acur) miss.push("your grade before the midterm"); if (!S.aw) miss.push("how much the midterm counts");
+				var a = MT.after({ cur: S.acur, w: S.aw, score: S.as, fw: S.afw, target: S.at });
+				msg = a.status === "ok" ? "&#10003; Your grade becomes <b>" + fx(a.grade, 2) + "</b>." : "";
+			} else {
+				if (r.cur != null) S.cur = g(r.cur); if (r.w != null) S.w = g(r.w); if (r.target != null) S.t = g(r.target);
+				setMode("need");
+				if (!S.cur) miss.push("your grade now"); if (!S.w) miss.push("how much the midterm counts"); if (!S.t) miss.push("the grade you want");
+				var n = MT.need({ cur: S.cur, w: S.w, target: S.t });
+				msg = n.status === "ok" ? "&#10003; You need <b>" + fx(n.needed) + "</b> on the midterm" + (r.tlabel ? " for " + r.tlabel : "") + "."
+					: n.status === "secure" ? "&#10003; You already have it: even 0% on the midterm is enough."
+					: n.status === "impossible" ? "That is out of reach: it would take " + fx(n.needed) + " on the midterm." : "";
+			}
+			fill(); save(); render();
+			var first = miss.length && $(S.m === "after" ? (!S.acur ? "mt-acur" : "mt-aw") : (!S.cur ? "mt-cur" : !S.w ? "mt-w" : "mt-t"));
+			if (first) setTimeout(function () { first.focus(); }, 0);
+			return (msg ? msg + " " : "Filled in. ") + (miss.length ? "Still to fill in: " + miss.join(", ") + "." : "Details below.");
+		}
 	});
 
 	/* ---------- start ---------- */
@@ -194,6 +301,15 @@
 		S.m = q.m; save();
 		try { history.replaceState(null, "", location.pathname); } catch (e) {}
 	}
-	if (S.afw || S.at) $("mt-more").open = true;
-	setMode(S.m); fill(); render();
+	var cq = new URLSearchParams(location.search).get("c");
+	if (cq) {
+		var dec = MT.decodeCourses(cq);
+		if (dec) addCourses(dec.courses, dec.cur); else toast("That link could not be read");
+		try { history.replaceState(null, "", location.pathname); } catch (e) {}
+	}
+	renderAll();
+	window.addEventListener("storage", function (e) {
+		if (e.key !== KEY || (document.activeElement && $("mt").contains(document.activeElement) && /INPUT|TEXTAREA/.test(document.activeElement.tagName))) return;
+		load(); renderAll();
+	});
 })();

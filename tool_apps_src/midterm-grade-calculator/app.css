@@ -40,3 +40,30 @@
 		.tu .mt-hsgrid {grid-template-columns:auto 1fr 1fr;}
 	}
 	@media print { .tu-seo, .mt-btns, #mt-examples, .mt-tchips, #mt-splits, #mt-wi-card {display:none !important;} }
+	/* courses + clear (2026-12-18) */
+	.tu .mt-courses {display:flex;flex-wrap:wrap;gap:0.4em;align-items:flex-end;margin:0 0 0.8em;padding-bottom:0.2em;border-bottom:2px solid var(--tint);}
+	.tu .mt-tab {cursor:pointer;border:1px solid #c3c9d2;border-bottom:0;border-radius:0.5em 0.5em 0 0;background:#fff;color:#444;padding:0.5em 0.9em;font-size:0.92em;margin-bottom:-2px;max-width:14em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+	.tu .mt-tab:hover {border-color:var(--accent);color:var(--accent);}
+	.tu .mt-tab[aria-selected="true"] {background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;}
+	.tu .mt-tab--add {border-style:dashed;color:var(--accent);background:transparent;}
+	.tu .mt-menu {position:relative;margin-left:auto;}
+	.tu .mt-menu summary {list-style:none;padding:0.35em 0.8em;}
+	.tu .mt-menu summary::-webkit-details-marker {display:none;}
+	.tu .mt-menu-box {position:absolute;right:0;top:calc(100% + 0.3em);z-index:30;min-width:14em;display:flex;flex-direction:column;background:#fff;border:1px solid #c3c9d2;border-radius:0.5em;box-shadow:0 0.5em 1.4em rgba(0,0,0,0.2);padding:0.3em;}
+	.tu .mt-menu-box button {cursor:pointer;text-align:left;border:0;background:transparent;padding:0.55em 0.7em;border-radius:0.35em;color:#333;font-size:0.92em;}
+	.tu .mt-menu-box button:hover {background:var(--tint);}
+	.tu .mt-menu-box .mt-danger {color:#b3261e;}
+	.tu .mt-top {display:flex;gap:0.6em;align-items:flex-end;flex-wrap:wrap;margin-bottom:0.8em;}
+	.tu .mt-namef {flex:1 1 12em;margin:0;}
+	.tu .mt-clear {flex:0 0 auto;}
+	.tu .mt-store {margin:1em 0 0;font-size:0.92em;color:#555d6b;display:flex;gap:0.6em;align-items:center;flex-wrap:wrap;}
+	.mt-undo {margin-left:0.8em;cursor:pointer;border:0;background:transparent;color:#ffd666;font-weight:700;text-decoration:underline;}
+	body.dark-mode #mt .mt-tab {background:#262626;color:#d1d6dc;border-color:#444;}
+	body.dark-mode #mt .mt-tab[aria-selected="true"] {background:var(--accent);border-color:var(--accent);color:#0b1416;}
+	body.dark-mode #mt .mt-tab--add {background:transparent;color:var(--accent);}
+	body.dark-mode #mt .mt-menu-box {background:#262626;border-color:#555;}
+	body.dark-mode #mt .mt-menu-box button {color:#e4e4e4;}
+	body.dark-mode #mt .mt-menu-box button:hover {background:rgba(255,255,255,0.1);}
+	body.dark-mode #mt .mt-menu-box .mt-danger {color:#ff8a80;}
+	body.dark-mode #mt .mt-store {color:#a0a8b3;}
+	@media print { #mt-courses, .mt-store, #mt-ask, .mt-clear {display:none !important;} }
