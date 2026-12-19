@@ -51,7 +51,7 @@
 		}, true);
 		function save() { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) { /* ignore */ } }
 		var canShare = !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia);
-		var rec = null, timer = new R.Timer(), tick = 0, last = null, camStream = null, meterStop = null, panesBefore = true;
+		var rec = null, timer = new R.Timer(), tick = 0, camStream = null, meterStop = null, panesBefore = true;
 
 		function paint() {
 			$("nt-rwhat").querySelectorAll("button").forEach(function (b) { b.classList.toggle("is-on", b.dataset.v === o.what); });
@@ -113,7 +113,7 @@
 		$("nt-recbtn").onclick = function () {
 			if (rec) { stop(); return; }
 			if (!canShare) { api.toast("This browser can't record the screen. Use Chrome, Edge or Brave on a computer."); return; }
-			api.openPop("nt-recp"); paint(); listMics(); meter();
+			api.openPop("nt-recp"); paint(); paintRecs(); listMics(); meter();
 		};
 		$("nt-recp").querySelector("[data-close]").addEventListener("click", function () { if (meterStop) meterStop(); });
 		$("nt-rgo").onclick = start;
@@ -253,26 +253,147 @@
 			if (o.what === "page" && o.hide) api.setPanes(panesBefore);
 			mark();
 		}
-		function done(blob, name, ms) {
-			last = { blob: blob, name: name };
-			var v = $("nt-rvideo"); if (v.src) URL.revokeObjectURL(v.src); v.src = URL.createObjectURL(blob);
-			$("nt-rinfo").textContent = name + " · " + R.fmtTime(ms) + " · " + (blob.size / 1048576).toFixed(1) + " MB";
-			$("nt-rdone").hidden = false; api.openPop("nt-recp"); paint();
-			if (window.MESPlayer) window.MESPlayer.add(v, { host: null, wide: function (on) { $("nt-recp").classList.toggle("nt-pop--full", on); } });
+		/* ---------- the recordings: kept in this browser (IndexedDB blobs "rec<id>", list in kv "recs"), named, ordered, shown by page / section /
+		   notebook. A recording is tied to the page that was open when it was made. ---------- */
+		if (o.keep == null) o.keep = true;
+		if (!o.show) o.show = "page";
+		var recs = [], sess = {}, curRec = "", dragRec = null;
+		api.kvGet("recs").then(function (l) { if (Array.isArray(l)) recs = l.filter(function (r) { return r && r.id; }).concat(recs.filter(function (r) { return !l.some(function (x) { return x && x.id === r.id; }); })); paintRecs(); }).catch(function () { /* ignore */ });
+		function saveRecs() { return api.kvPut("recs", recs.filter(function (r) { return !r.mem; })).catch(function (e) { api.toast("Could not save the list of recordings: " + (e.message || e)); }); }
+		function where() {
+			var L = api.lib(), pg = api.page(), m = pg && L && api.N.find(L.pages, pg.id), sec = m ? m.sec : api.cur.sec, sm = L && api.N.find(L.secs, sec);
+			return { page: pg ? pg.id : "", sec: sec || "", book: (sm && sm.book) || api.cur.book || "", pt: m ? api.N.untitled(m) : "" };
 		}
+		function pageName(r) {
+			var L = api.lib(), m = L && r.page && api.N.find(L.pages, r.page);
+			if (m) return api.N.untitled(m);
+			return r.pt ? r.pt + " (page deleted)" : "No page";
+		}
+		function shown() {
+			var w = where(), q = ($("nt-rq").value || "").trim().toLowerCase();
+			return recs.filter(function (r) {
+				if (o.show === "page" && r.page !== w.page) return false;
+				if (o.show === "sec" && r.sec !== w.sec) return false;
+				if (o.show === "book" && r.book !== w.book) return false;
+				return !q || (r.name + " " + pageName(r)).toLowerCase().indexOf(q) >= 0;
+			});
+		}
+		function fmtDate(ms) { var d = api.N.dateText(ms); return d.date + " " + d.time; }
+		function paintRecs() {
+			var box = $("nt-rdone"); if (!box) return;
+			box.hidden = !recs.length; if (!recs.length) return;
+			$("nt-rshow").value = o.show; $("nt-rkeep").checked = o.keep !== false;
+			$("nt-rq").hidden = recs.length < 6;
+			var list = shown(), html = "", lastGrp = null, grp = o.show !== "page";
+			list.forEach(function (r) {
+				if (grp) { var g = r.page || "-"; if (g !== lastGrp) { lastGrp = g; var L = api.lib(), live = L && r.page && api.N.find(L.pages, r.page); html += '<div class="nt-rgrp"><span>' + api.esc(pageName(r)) + "</span>" + (live ? '<button type="button" data-ropen="' + api.esc(r.page) + '">Open page</button>' : "") + "</div>"; } }
+				html += '<div class="nt-ritem' + (r.id === curRec ? " is-on" : "") + '" role="listitem" data-rid="' + api.esc(r.id) + '"><span class="nt-rgrip" title="Drag to change the order" aria-hidden="true">⠿</span>' +
+					'<div class="nt-rmain"><input class="nt-rname" value="' + api.esc(r.name) + '" aria-label="Name of this recording" spellcheck="false"><span class="nt-rmeta">' + api.esc(R.fmtTime(r.ms || 0) + " · " + ((r.size || 0) / 1048576).toFixed(1) + " MB · " + fmtDate(r.at) + (r.mem ? " · this visit only" : "")) + "</span></div>" +
+					'<button type="button" class="nt-b" data-ract="play" title="Play">▶</button><button type="button" class="nt-b" data-ract="up" title="Move up" aria-label="Move up">↑</button><button type="button" class="nt-b" data-ract="down" title="Move down" aria-label="Move down">↓</button><button type="button" class="nt-b" data-ract="del" title="Delete" aria-label="Delete">🗑</button></div>';
+			});
+			if (!list.length) html = '<p class="nt-rempty">No recordings ' + ({ page: "of this page", sec: "in this section", book: "in this notebook", all: "" }[o.show] || "") + ' match. <button type="button" class="nt-b" data-rall="1">Show all ' + recs.length + "</button></p>";
+			$("nt-rlist").innerHTML = html;
+			var pl = $("nt-rplayer"), mn = !!o.minp; pl.hidden = mn || !curRec; $("nt-rmin").hidden = !curRec; $("nt-rmin").textContent = mn ? "▸ Show player" : "▾ Hide player"; $("nt-rmin").setAttribute("aria-expanded", mn ? "false" : "true");
+		}
+		function recById(id) { return recs.filter(function (r) { return r.id === id; })[0]; }
+		function blobOf(r) { return sess[r.id] ? Promise.resolve(sess[r.id]) : api.blobGet("rec" + r.id).then(function (b) { if (!b) throw new Error("This recording's video is no longer in this browser."); sess[r.id] = b; return b; }); }
+		function show(id, play) {
+			var r = recById(id); if (!r) return;
+			blobOf(r).then(function (b) {
+				curRec = id; var v = $("nt-rvideo"); if (v.src) URL.revokeObjectURL(v.src); v.src = URL.createObjectURL(b);
+				$("nt-rnow").textContent = r.name; $("nt-rinfo").textContent = R.fmtTime(r.ms || 0) + " · " + (b.size / 1048576).toFixed(1) + " MB";
+				if (window.MESPlayer && !v.__mp) { v.__mp = 1; window.MESPlayer.add(v, { host: null, wide: function (on) { $("nt-recp").classList.toggle("nt-pop--full", on); } }); }
+				if (play) { o.minp = false; save(); }
+				paintRecs(); if (play) v.play().catch(function () { /* ignore */ });
+			}).catch(function (e) { api.toast(e.message || String(e)); });
+		}
+		function done(blob, name, ms) {
+			var w = where(), id = api.N.uid(10), r = { id: id, name: name.replace(/\.[a-z0-9]+$/i, ""), file: name, size: blob.size, ms: Math.round(ms), type: blob.type, at: Date.now(), page: w.page, sec: w.sec, book: w.book, pt: w.pt };
+			sess[id] = blob; recs.unshift(r); curRec = id;
+			var keep = o.keep !== false ? api.blobPut("rec" + id, blob).then(saveRecs).catch(function (e) { r.mem = true; api.toast("Kept for this visit only (the browser has no room to keep it): " + (e.message || e)); }) : Promise.resolve(r.mem = true);
+			keep.then(paintRecs);
+			if (o.show !== "all" && o.show !== "page") o.show = "page";
+			api.openPop("nt-recp"); paint(); paintRecs(); show(id, false);
+		}
+		function extOf(r) { return (r.file && r.file.split(".").pop()) || R.extOf(r.type || "video/webm"); }
+		function fileName(r) { return (r.name || "Notes recording").replace(/[\\/:*?"<>|]+/g, "-").slice(0, 120) + "." + extOf(r); }
+		function moveRec(id, by) {
+			var vis = shown().map(function (r) { return r.id; }), i = vis.indexOf(id), j = i + by; if (i < 0 || j < 0 || j >= vis.length) return;
+			var a = recs.indexOf(recById(vis[i])), b = recs.indexOf(recById(vis[j])), t = recs[a]; recs[a] = recs[b]; recs[b] = t; saveRecs(); paintRecs();
+			var el = $("nt-rlist").querySelector('[data-rid="' + id + '"] [data-ract="' + (by < 0 ? "up" : "down") + '"]'); if (el) el.focus();
+		}
+		function delRec(id) {
+			var r = recById(id); if (!r) return; var at = recs.indexOf(r), b = sess[id];
+			var gone = (b ? Promise.resolve(b) : api.blobGet("rec" + id).catch(function () { return null; })).then(function (bl) { b = bl; recs.splice(recs.indexOf(r), 1); if (curRec === id) { curRec = ""; var v = $("nt-rvideo"); v.pause(); if (v.src) URL.revokeObjectURL(v.src); v.removeAttribute("src"); v.load(); } delete sess[id]; paintRecs(); return Promise.all([saveRecs(), api.blobDel("rec" + id).catch(function () { /* ignore */ })]); });
+			gone.then(function () {
+				api.toast("Deleted “" + r.name + "”.", function () {
+					recs.splice(Math.min(at, recs.length), 0, r);
+					(b && !r.mem ? api.blobPut("rec" + id, b) : Promise.resolve()).then(saveRecs).then(function () { if (b) sess[id] = b; paintRecs(); });
+				});
+			});
+		}
+		$("nt-rlist").addEventListener("click", function (e) {
+			var ro = e.target.closest("[data-ropen]"); if (ro) { api.openPage(ro.dataset.ropen); return; }
+			if (e.target.closest("[data-rall]")) { o.show = "all"; save(); paintRecs(); return; }
+			var b = e.target.closest("[data-ract]"), it = e.target.closest("[data-rid]"); if (!it) return;
+			var id = it.dataset.rid;
+			if (!b) { if (!e.target.closest("input, .nt-rgrip")) show(id, false); return; }
+			var a = b.dataset.ract;
+			if (a === "play") show(id, true); else if (a === "up") moveRec(id, -1); else if (a === "down") moveRec(id, 1); else if (a === "del") delRec(id);
+		});
+		$("nt-rlist").addEventListener("change", function (e) {
+			var inp = e.target.closest(".nt-rname"), it = e.target.closest("[data-rid]"); if (!inp || !it) return;
+			var r = recById(it.dataset.rid); if (!r) return; var n = inp.value.trim().slice(0, 120);
+			if (!n) { inp.value = r.name; return; }
+			r.name = n; saveRecs(); if (r.id === curRec) $("nt-rnow").textContent = n;
+		});
+		$("nt-rlist").addEventListener("keydown", function (e) {
+			e.stopPropagation();
+			if (e.target.classList.contains("nt-rname") && (e.key === "Enter" || e.key === "Escape")) { if (e.key === "Escape") { var r = recById(e.target.closest("[data-rid]").dataset.rid); if (r) e.target.value = r.name; } e.preventDefault(); e.target.blur(); }
+			if (e.altKey && (e.key === "ArrowUp" || e.key === "ArrowDown")) { var it = e.target.closest("[data-rid]"); if (it) { e.preventDefault(); moveRec(it.dataset.rid, e.key === "ArrowUp" ? -1 : 1); } }
+		});
+		/* drag the ⠿ grip to change the order (mouse, pen or finger) */
+		$("nt-rlist").addEventListener("pointerdown", function (e) {
+			var g = e.target.closest(".nt-rgrip"); if (!g) return; e.preventDefault();
+			var it = g.closest(".nt-ritem"), list = $("nt-rlist"); it.classList.add("is-drag"); g.setPointerCapture(e.pointerId); dragRec = it.dataset.rid;
+			function mv(ev) {
+				var over = document.elementFromPoint(ev.clientX, ev.clientY), t = over && over.closest && over.closest(".nt-ritem"); if (!t || t === it || t.parentNode !== list) return;
+				var r = t.getBoundingClientRect(); list.insertBefore(it, ev.clientY > r.top + r.height / 2 ? t.nextSibling : t);
+			}
+			function up() {
+				g.removeEventListener("pointermove", mv); g.removeEventListener("pointerup", up); g.removeEventListener("pointercancel", up); it.classList.remove("is-drag"); dragRec = null;
+				var order = Array.prototype.map.call(list.querySelectorAll(".nt-ritem"), function (x) { return x.dataset.rid; }), slots = [];
+				recs.forEach(function (r, i) { if (order.indexOf(r.id) >= 0) slots.push(i); });
+				var moved = order.map(recById); slots.forEach(function (s, k) { recs[s] = moved[k]; }); saveRecs(); paintRecs();
+			}
+			g.addEventListener("pointermove", mv); g.addEventListener("pointerup", up); g.addEventListener("pointercancel", up);
+		});
+		$("nt-rshow").onchange = function () { o.show = this.value; save(); paintRecs(); };
+		$("nt-rq").addEventListener("input", paintRecs);
+		$("nt-rq").addEventListener("keydown", function (e) { e.stopPropagation(); });
+		$("nt-rkeep").onchange = function () {
+			o.keep = this.checked; save();
+			if (o.keep) recs.filter(function (r) { return r.mem && sess[r.id]; }).reduce(function (p, r) { return p.then(function () { return api.blobPut("rec" + r.id, sess[r.id]).then(function () { delete r.mem; }); }); }, Promise.resolve()).then(saveRecs).then(paintRecs).catch(function (e) { api.toast("Could not keep them: " + (e.message || e)); });
+			else api.toast("New recordings will be kept for this visit only. Delete the ones you don't want with 🗑.");
+		};
+		$("nt-rmin").onclick = function () { o.minp = !o.minp; save(); if (o.minp) $("nt-rvideo").pause(); paintRecs(); };
+		function current() { var r = recById(curRec); return r ? blobOf(r).then(function (b) { return { blob: b, name: fileName(r) }; }) : Promise.reject(new Error("Pick a recording first.")); }
 		$("nt-rsave").onclick = function () {
-			if (!last) return;
-			if (window.showSaveFilePicker) {
-				var ext = last.name.split(".").pop();
-				window.showSaveFilePicker({ suggestedName: last.name, id: "mes-notes-rec", types: [{ description: "Video", accept: ext === "mp4" ? { "video/mp4": [".mp4"] } : { "video/webm": [".webm"] } }] })
-					.then(function (h) { return h.createWritable().then(function (w) { return w.write(last.blob).then(function () { return w.close(); }); }).then(function () { api.toast("Saved " + h.name + "."); }); })
-					.catch(function (e) { if (e && e.name !== "AbortError") api.download(last.blob, last.name); });
-			} else api.download(last.blob, last.name);
+			current().then(function (last) {
+				if (window.showSaveFilePicker) {
+					var ext = last.name.split(".").pop();
+					return window.showSaveFilePicker({ suggestedName: last.name, id: "mes-notes-rec", types: [{ description: "Video", accept: ext === "mp4" ? { "video/mp4": [".mp4"] } : { "video/webm": [".webm"] } }] })
+						.then(function (h) { return h.createWritable().then(function (w) { return w.write(last.blob).then(function () { return w.close(); }); }).then(function () { api.toast("Saved " + h.name + "."); }); })
+						.catch(function (e) { if (e && e.name !== "AbortError") api.download(last.blob, last.name); });
+				}
+				api.download(last.blob, last.name);
+			}).catch(function (e) { api.toast(e.message || String(e)); });
 		};
 		$("nt-rvideoed").onclick = function () {
-			if (!last) return;
-			var I = window.MESImg; if (!I || !I.handoffSend) { api.download(last.blob, last.name); return; }
-			I.handoffSend("/video", [{ blob: last.blob, name: last.name, type: last.blob.type }], function (u) { api.toast("Allow pop-ups, or open " + u); }).catch(function (e) { api.toast("Could not hand it over: " + (e.message || e)); });
+			current().then(function (last) {
+				var I = window.MESImg; if (!I || !I.handoffSend) { api.download(last.blob, last.name); return; }
+				return I.handoffSend("/video", [{ blob: last.blob, name: last.name, type: last.blob.type }], function (u) { api.toast("Allow pop-ups, or open " + u); });
+			}).catch(function (e) { api.toast("Could not hand it over: " + (e.message || e)); });
 		};
 		/* keys from other apps: MES Recorder Keys (global Ctrl+Shift+8 / 9) and the keyboard's ▶❚❚ media key (a silent sound keeps this tab's media session) */
 		function mark() { document.documentElement.dataset.mesRec = rec ? (rec.mr.state === "paused" ? "paused" : "rec") : ""; mediaKey(); }

@@ -56,7 +56,7 @@
 			<span class="nt-grow"></span>
 			<div class="nt-zoom">
 				<button type="button" class="nt-b" id="nt-zout" title="Zoom out (Ctrl -)">−</button>
-				<button type="button" class="nt-b nt-zv" id="nt-zv" title="100% (Ctrl 0)">100%</button>
+				<input type="text" class="nt-b nt-zv" id="nt-zv" value="100%" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="Zoom (type a size in % and press Enter)" title="Zoom: type a size (25-400) and press Enter. Double-click = 100% (Ctrl 0). Pinch with two fingers or Ctrl + scroll to zoom too.">
 				<button type="button" class="nt-b" id="nt-zin" title="Zoom in (Ctrl +)">+</button>
 			</div>
 			<div class="nt-dd">
@@ -170,8 +170,9 @@
 				<section><h3>✎ Pens</h3><ul>
 					<li>Pick a pen or press <kbd>1</kbd> to <kbd>9</kbd>. Press harder for a thicker line (⚙ View).</li>
 					<li>The back of a pen erases. <b>Lasso</b> circles ink and boxes to move, copy or delete them.</li>
+					<li>Hold the pen's <b>side button</b> (or drag with the right mouse button) to lasso; the next stroke goes back to your pen.</li>
 					<li><b>Laser</b> draws lines that fade: handy while you record.</li>
-					<li>Hold <kbd>Space</kbd> (or ✋) to move the page. A finger scrolls unless "Draw with a finger" is on.</li>
+					<li>Hold <kbd>Space</kbd> (or ✋) to move the page. A finger scrolls unless "Draw with a finger" is on; two fingers pinch to zoom (or <kbd>Ctrl</kbd> + scroll), or type a size in the % box.</li>
 				</ul></section>
 				<section><h3>🖼 Pictures, videos, PDFs</h3><ul>
 					<li>Paste or drop pictures. On a picture: <b>✎ Edit</b> (crop, turn, draw), <b>Copy text</b> (reads the words in it), <b>Photo Editor ↗</b>.</li>
@@ -234,13 +235,23 @@
 			<div class="nt-popacts"><button type="button" class="tu-btn tu-btn--primary" id="nt-rgo">● Start recording</button></div>
 			<p class="tu-note">Nothing is uploaded: the video is made in your browser. From OneNote or any other app: the keyboard's ▶❚❚ media key pauses, and with the tiny <a href="/record/mes-recorder-keys.zip" download>MES Recorder Keys</a> extension <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>8</kbd> pauses and <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>9</kbd> starts / stops (Cmd on a Mac).</p>
 			<div id="nt-rdone" hidden>
-				<h3 class="nt-h3">Your recording</h3>
-				<video id="nt-rvideo" controls playsinline></video>
-				<div class="nt-popacts">
-					<button type="button" class="tu-btn tu-btn--primary" id="nt-rsave">⬇ Save the video</button>
-					<button type="button" class="tu-btn tu-btn--ghost" id="nt-rvideoed">✂ Open in Video Editor</button>
-					<span class="tu-note" id="nt-rinfo"></span>
+				<div class="nt-rhead"><h3 class="nt-h3">Your recordings</h3><button type="button" class="nt-b" id="nt-rmin" aria-expanded="true" title="Show or hide the video player">▾ Hide player</button></div>
+				<div class="nt-rplayer" id="nt-rplayer">
+					<p class="nt-rnow" id="nt-rnow"></p>
+					<video id="nt-rvideo" controls playsinline></video>
+					<div class="nt-popacts">
+						<button type="button" class="tu-btn tu-btn--primary" id="nt-rsave">⬇ Save the video</button>
+						<button type="button" class="tu-btn tu-btn--ghost" id="nt-rvideoed">✂ Open in Video Editor</button>
+						<span class="tu-note" id="nt-rinfo"></span>
+					</div>
 				</div>
+				<div class="nt-rtools">
+					<label class="nt-plab" for="nt-rshow">Show</label>
+					<select id="nt-rshow" class="nt-sel"><option value="page">This page</option><option value="sec">This section</option><option value="book">This notebook</option><option value="all">All recordings</option></select>
+					<input type="search" id="nt-rq" class="nt-rq" placeholder="Find a recording" aria-label="Find a recording" autocomplete="off">
+				</div>
+				<div class="nt-rlist" id="nt-rlist" role="list"></div>
+				<label class="nt-chk"><input type="checkbox" id="nt-rkeep"> Keep my recordings in this browser (so they are still here next time)</label>
 			</div>
 		</div>
 

@@ -42,6 +42,7 @@
 	function blobPut(key, b) { return tx("blobs", "readwrite", function (s) { s.put(b, key); }); }
 	function blobGet(key) { return tx("blobs", "readonly", function (s) { return s.get(key); }); }
 	function blobKeys() { return tx("blobs", "readonly", function (s) { return s.getAllKeys(); }); }
+	function blobDel(key) { return tx("blobs", "readwrite", function (s) { s.delete(key); }); }
 	var urls = {};
 	function blobUrl(key) {
 		if (urls[key]) return Promise.resolve(urls[key]);
@@ -403,6 +404,38 @@
 		t.classList.remove("nt-flash"); void t.offsetWidth; t.classList.add("nt-flash"); setTimeout(function () { t.classList.remove("nt-flash"); }, 1800);
 	}
 	function blockEl(id) { return blocksEl.querySelector('.nt-blk[data-id="' + id + '"]'); }
+	/* the page's date and time (under the title): click it to change it; saved with the page (its "made" time) */
+	function p2(x) { return (x < 10 ? "0" : "") + x; }
+	function paintDate(m, edit) {
+		var box = $("nt-date"), d = N.dateText(m.c);
+		if (!edit) { box.innerHTML = '<button type="button" class="nt-dt nt-dtbtn" title="Change the date and time of this page"><span>' + esc(d.date) + "</span><span>" + esc(d.time) + "</span></button>"; return; }
+		var t = new Date(m.c);
+		box.innerHTML = '<span class="nt-dt nt-dted"><input type="date" class="nt-dtd" aria-label="Date" value="' + t.getFullYear() + "-" + p2(t.getMonth() + 1) + "-" + p2(t.getDate()) + '"><input type="time" class="nt-dtt" aria-label="Time" value="' + p2(t.getHours()) + ":" + p2(t.getMinutes()) + '">' +
+			'<button type="button" class="nt-b" data-dt="now" title="Today\'s date and the time now">Now</button><button type="button" class="nt-b" data-dt="today" title="Today\'s date, keep the time">Today</button><button type="button" class="nt-b" data-dt="done">✓ Done</button></span>';
+		var di = box.querySelector(".nt-dtd"); setTimeout(function () { di.focus(); }, 0);
+	}
+	function setPageTime(ms) { var m = page && N.find(L.pages, page.id); if (!m || !isFinite(ms)) return; m.c = ms; m.u = now(); touchLib(); }
+	$("nt-date").addEventListener("click", function (e) {
+		var m = page && N.find(L.pages, page.id); if (!m) return;
+		if (e.target.closest(".nt-dtbtn")) { paintDate(m, true); return; }
+		var b = e.target.closest("[data-dt]"); if (!b) return;
+		var t = new Date(m.c), n = new Date();
+		if (b.dataset.dt === "now") setPageTime(n.getTime());
+		else if (b.dataset.dt === "today") setPageTime(new Date(n.getFullYear(), n.getMonth(), n.getDate(), t.getHours(), t.getMinutes()).getTime());
+		paintDate(m, b.dataset.dt !== "done");
+		if (b.dataset.dt === "done") $("nt-date").querySelector(".nt-dtbtn").focus();
+	});
+	$("nt-date").addEventListener("change", function () {
+		var m = page && N.find(L.pages, page.id), box = $("nt-date"); if (!m) return;
+		var dv = (box.querySelector(".nt-dtd") || {}).value, tv = (box.querySelector(".nt-dtt") || {}).value || "00:00";
+		var dm = /^(\d{4})-(\d\d)-(\d\d)$/.exec(dv || ""), tm = /^(\d\d):(\d\d)/.exec(tv); if (!dm) return;
+		setPageTime(new Date(+dm[1], +dm[2] - 1, +dm[3], tm ? +tm[1] : 0, tm ? +tm[2] : 0).getTime());
+	});
+	$("nt-date").addEventListener("keydown", function (e) {
+		e.stopPropagation();
+		if (e.key === "Enter" || e.key === "Escape") { var m = page && N.find(L.pages, page.id); if (m && e.target.closest(".nt-dted")) { e.preventDefault(); paintDate(m); $("nt-date").querySelector(".nt-dtbtn").focus(); } }
+	});
+	$("nt-date").addEventListener("focusout", function () { setTimeout(function () { var box = $("nt-date"), m = page && N.find(L.pages, page.id); if (m && box.querySelector(".nt-dted") && !box.contains(document.activeElement)) paintDate(m); }, 150); });
 	function renderPage() {
 		blocksEl.innerHTML = "";
 		var has = !!page;
@@ -410,7 +443,7 @@
 		if (!has) { if (ui.toc) setTimeout(paintToc, 0); blocksEl.innerHTML = '<div style="position:absolute;left:48px;top:40px;color:var(--nt-muted)">' + (cur.sec ? "This section has no pages yet. Press <b>＋ Page</b>." : "Make a section first.") + "</div>"; layout(); drawInk(); return; }
 		var m = N.find(L.pages, page.id) || { title: "", c: now() };
 		$("nt-title").value = m.title || "";
-		var d = N.dateText(m.c); $("nt-date").innerHTML = "<span>" + esc(d.date) + "</span><span>" + esc(d.time) + "</span>";
+		paintDate(m);
 		pg.className = "nt-page bg-" + page.bg;
 		page.blocks.forEach(mountBlock);
 		paintBg(); layout(); drawInk(); if (ui.toc) paintToc();
@@ -422,7 +455,7 @@
 		size.w = Math.max(MINW, vw, b.w + 500); size.h = Math.max(MINH, vh, b.h + 700);
 		pg.style.width = size.w + "px"; pg.style.height = size.h + "px"; pg.style.transform = ui.z === 1 ? "" : "scale(" + ui.z + ")";
 		sizer.style.width = size.w * ui.z + "px"; sizer.style.height = size.h * ui.z + "px";
-		$("nt-zv").textContent = Math.round(ui.z * 100) + "%";
+		var zv = $("nt-zv"); if (document.activeElement !== zv) zv.value = Math.round(ui.z * 100) + "%";
 	}
 	/* ---------- ink drawing ---------- */
 	var dpr = 1;
@@ -538,7 +571,7 @@
 	window.addEventListener("resize", placePenopt); window.addEventListener("scroll", placePenopt, { passive: true });
 	$("nt-bar").addEventListener("scroll", function () { placePenopt(); root.querySelectorAll(".nt-dd > .nt-menu").forEach(function (m) { if (!m.hidden) fitMenu(m, m.parentNode.querySelector("button")); }); }, { passive: true });
 	if (window.ResizeObserver) new ResizeObserver(placePenopt).observe($("nt-bar"));
-	function setTool(t, pen) { autoPen = false; if (pen != null) ui.pen = pen; ui.tool = t; if (t !== "lasso") { sel = null; paintSel(); } saveUi(); paintTools(); if (INK[t] && document.activeElement && document.activeElement.isContentEditable) document.activeElement.blur(); }
+	function setTool(t, pen) { autoPen = false; barrelPrev = null; if (pen != null) ui.pen = pen; ui.tool = t; if (t !== "lasso") { sel = null; paintSel(); } saveUi(); paintTools(); if (INK[t] && document.activeElement && document.activeElement.isContentEditable) document.activeElement.blur(); }
 	root.querySelector(".nt-tools").addEventListener("click", function (e) {
 		var b = e.target.closest("button"); if (!b) return;
 		if (b.dataset.tool) setTool(b.dataset.tool);
@@ -571,7 +604,7 @@
 
 	/* ---------- pointer on the page ---------- */
 	function toPage(e, r) { r = r || pg.getBoundingClientRect(); return { x: (e.clientX - r.left) / ui.z, y: (e.clientY - r.top) / ui.z }; }
-	var live = null, laser = [], pointers = {}, penSeen = 0, panning = null, spaceHand = false;
+	var live = null, laser = [], pointers = {}, penSeen = 0, penDown = 0, panning = null, spaceHand = false, barrelPrev = null;
 	var cursorEl = $("nt-cursor");
 	function showCursor(e, drawing) {
 		var isPen = e.pointerType === "pen";
@@ -616,22 +649,39 @@
 	/* palm rejection: while the pen is writing or hovering over the screen, touches are a hand resting on the glass. They used
 	   to pan the page under the pen, and two of them (a palm and a finger or knuckle) started a pinch, which zoomed and dropped
 	   the stroke being written. */
-	function palm() { return (live && live.pen) || now() - penSeen < 600; }
+	/* Only while the pen is on the glass (and just after) are touches a palm: a pen merely hovering near the screen (in the hand
+	   while a finger of the same hand scrolls, as on a Huion or Wacom pen display) used to block every finger, so nothing
+	   scrolled or pinched. While the pen hovers, only big contacts (a palm, not a fingertip) are ignored. */
+	function palm(e) { return (live && live.pen) || now() - penDown < 450 || !!(e && e.pointerType === "touch" && now() - penSeen < 600 && Math.max(e.width || 0, e.height || 0) >= 40); }
+	/* right-click (the pen's side / barrel button, or the mouse's right button) dragged over the page = lasso, so the page's own menu is not wanted there */
+	stage.addEventListener("contextmenu", function (e) { if (e.target.closest(".nt-blk, input, textarea, select, a, iframe, video, [contenteditable]")) return; if (barrelPrev || now() - penSeen < 1500 || e.target === pg || e.target === blocksEl || e.target.closest("#nt-page")) e.preventDefault(); });
 	pg.addEventListener("pointerdown", function (e) {
 		if (!page) return;
-		if (e.pointerType === "touch" && palm()) { e.preventDefault(); return; }
+		if (e.pointerType === "touch" && palm(e)) { e.preventDefault(); return; }
+		if (e.target.closest(".nt-dt")) return;   /* the page's date / time editor */
 		pointers[e.pointerId] = e;
-		if (e.pointerType === "pen") penSeen = now();
+		if (e.pointerType === "pen") { penSeen = penDown = now(); if (panning && panning.touch) panning = null; }
 		var tool = spaceHand || e.button === 1 ? "hand" : ui.tool;
+		/* the pen's side (barrel) button held while the pen touches = lasso; the next plain pen touch outside the selection goes back to
+		   the tool it had. A right-drag with the mouse on the page does the same. */
+		var barrel = !isEraserEnd(e) && ((e.pointerType === "pen" && (e.button === 2 || (e.buttons & 2))) || (e.pointerType === "mouse" && e.button === 2 && !e.target.closest(".nt-blk")));
+		if (barrel) { if (ui.tool !== "lasso") { var bp = { tool: ui.tool === "hand" ? "type" : ui.tool, pen: ui.pen }; setTool("lasso"); barrelPrev = bp; } tool = "lasso"; }
+		else if (barrelPrev && ui.tool === "lasso" && (e.pointerType === "pen" || e.pointerType === "mouse") && e.button === 0) {
+			var p0 = toPage(e);
+			if (!(sel && (selHandle(p0) || inSelBox(p0)))) { var back = barrelPrev; setTool(back.tool, back.pen); tool = back.tool; }
+		}
 		/* a pen touching the page in Type / Hand mode writes (like OneNote); Esc goes back to Type. Not on a box's bar, handles or buttons. */
 		/* the text box being typed in is left to the pen too, so a tap there puts the cursor in the text */
-		if (e.pointerType === "pen" && !INK[tool] && ui.autopen !== false && !e.target.closest(".nt-bh, [data-h], button, a, iframe, video, input, select, textarea, label, [contenteditable]:focus, .nt-tx:focus-within")) { setTool("pen", ui.pens[ui.pen] ? ui.pen : 0); tool = "pen"; autoPen = true; }
+		if (e.pointerType === "pen" && !barrel && !INK[tool] && ui.autopen !== false && !e.target.closest(".nt-bh, [data-h], button, a, iframe, video, input, select, textarea, label, [contenteditable]:focus, .nt-tx:focus-within")) { setTool("pen", ui.pens[ui.pen] ? ui.pen : 0); tool = "pen"; autoPen = true; }
 		if (isEraserEnd(e)) tool = "eraser";
 		if (holdKey) holdKey.used = true;
-		var touchNoDraw = e.pointerType === "touch" && (!ui.finger || now() - penSeen < 3000);
-		if (tool === "hand" || (INK[tool] && touchNoDraw)) {
+		var touch = e.pointerType === "touch", touchNoDraw = touch && (!ui.finger || now() - penSeen < 3000);
+		/* a finger moves the page: in the pen tools (unless "Draw with a finger"), and in Type mode while the pen is near the screen,
+		   when the page has turned the browser's own finger scrolling off (so the pen writes instead of scrolling). A tap still types. */
+		var hoverOff = touch && !INK[tool] && root.classList.contains("nt-penhover") && !e.target.closest(".nt-bh, [data-h], button, a, iframe, video, input, select, textarea, label, [contenteditable]:focus");
+		if (tool === "hand" || (INK[tool] && touchNoDraw) || hoverOff) {
 			if (Object.keys(pointers).length > 1 && panning) return;
-			panning = { x: e.clientX, y: e.clientY, sl: scroll.scrollLeft, st: scroll.scrollTop, id: e.pointerId };
+			panning = { x: e.clientX, y: e.clientY, sl: scroll.scrollLeft, st: scroll.scrollTop, id: e.pointerId, touch: touch, tap: touch && tool === "type" && (e.target === pg || e.target === blocksEl) ? toPage(e) : null };
 			try { pg.setPointerCapture(e.pointerId); } catch (x) { /* ignore */ }
 			e.preventDefault(); return;
 		}
@@ -639,7 +689,7 @@
 			if (tool === "type" && e.target === pg || e.target === blocksEl) { typeDown = { x: e.clientX, y: e.clientY, p: toPage(e) }; }
 			return;
 		}
-		if (e.button !== 0 && !isEraserEnd(e)) return;
+		if (e.button !== 0 && !isEraserEnd(e) && !barrel) return;
 		e.preventDefault();
 		try { pg.setPointerCapture(e.pointerId); } catch (x) { /* ignore */ }
 		var p = toPage(e), isPen = e.pointerType === "pen";
@@ -690,7 +740,8 @@
 	}
 	function endPointer(e) {
 		delete pointers[e.pointerId];
-		if (panning && e.pointerId === panning.id) { panning = null; return; }
+		if (e.pointerType === "pen") penDown = now();
+		if (panning && e.pointerId === panning.id) { var pn = panning; panning = null; if (pn.tap && e.type === "pointerup" && Math.hypot(e.clientX - pn.x, e.clientY - pn.y) < 8 && ui.tool === "type") newTextAt(pn.tap); return; }
 		if (typeDown && e.type === "pointerup") { var td = typeDown; typeDown = null; if (Math.hypot(e.clientX - td.x, e.clientY - td.y) < 6 && ui.tool === "type") newTextAt(td.p); return; }
 		if (!live || e.pointerId !== live.id) return;
 		if (pinch && e.pointerType === "touch") { live = null; drawLive(); return; }
@@ -1193,7 +1244,17 @@
 		var px = (scroll.scrollLeft + cx) / ui.z, py = (scroll.scrollTop + cy) / ui.z;
 		ui.z = z; saveUi(); layout(); scroll.scrollLeft = px * z - cx; scroll.scrollTop = py * z - cy; drawInkNow(); placeSelbar();
 	}
-	$("nt-zin").onclick = function () { zoomTo(ui.z * 1.2); }; $("nt-zout").onclick = function () { zoomTo(ui.z / 1.2); }; $("nt-zv").onclick = function () { zoomTo(1); };
+	$("nt-zin").onclick = function () { zoomTo(ui.z * 1.2); }; $("nt-zout").onclick = function () { zoomTo(ui.z / 1.2); }; 
+	/* the zoom readout is also a box: type 150 (or 150%) and press Enter */
+	(function () {
+		var zv = $("nt-zv");
+		function apply() { var n = parseFloat(String(zv.value).replace(",", ".")); if (isFinite(n) && n > 0) zoomTo(n / 100); zv.value = Math.round(ui.z * 100) + "%"; }
+		zv.addEventListener("focus", function () { zv.value = String(Math.round(ui.z * 100)); setTimeout(function () { zv.select(); }, 0); });
+		zv.addEventListener("keydown", function (e) { e.stopPropagation(); if (e.key === "Enter") { e.preventDefault(); apply(); zv.blur(); } else if (e.key === "Escape") { e.preventDefault(); zv.value = Math.round(ui.z * 100) + "%"; zv.blur(); } else if (e.key === "ArrowUp" || e.key === "ArrowDown") { e.preventDefault(); zoomTo(ui.z * (e.key === "ArrowUp" ? 1.1 : 1 / 1.1)); zv.value = String(Math.round(ui.z * 100)); zv.select(); } });
+		zv.addEventListener("change", apply);
+		zv.addEventListener("blur", function () { zv.value = Math.round(ui.z * 100) + "%"; });
+		zv.addEventListener("dblclick", function () { zoomTo(1); zv.value = "100"; zv.select(); });
+	})();
 	scroll.addEventListener("wheel", function (e) { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); var r = scroll.getBoundingClientRect(); zoomTo(ui.z * Math.pow(1.0015, -e.deltaY), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
 	/* two fingers on a touch screen (Surface, iPad, phones): pinch to zoom, move to scroll. Touch events, not pointer events, so the
 	   browser's own pinch (which would zoom the whole site) can be stopped. A stroke a first finger had started is dropped. */
@@ -1507,7 +1568,7 @@
 		N: N, root: root, stage: stage, toast: toast, esc: esc, $: $, ui: ui, saveUi: saveUi, download: download,
 		recOn: function (on) { root.classList.toggle("nt-recording", !!on); setTimeout(function () { layout(); drawInkNow(); }, 0); }, showBar: function () { setBar(true); },
 		lib: function () { return L; }, cur: cur, page: function () { return page; }, setPanes: function (on) { ui.panes = on; paintPanes(); }, panesOn: function () { return ui.panes; }, ask: ask,
-		blobPut: blobPut, blobGet: blobGet, blobKeys: blobKeys, addBlob: addBlob, pagePut: pagePut, pageGet: pageGet, pagesAll: pagesAll, pageDel: pageDel, kvPut: kvPut, flushAll: flushAll, sanitize: sanitize, imgSize: imgSize,
+		blobPut: blobPut, blobGet: blobGet, blobKeys: blobKeys, blobDel: blobDel, kvGet: kvGet, addBlob: addBlob, pagePut: pagePut, pageGet: pageGet, pagesAll: pagesAll, pageDel: pageDel, kvPut: kvPut, flushAll: flushAll, sanitize: sanitize, imgSize: imgSize,
 		openPop: openPop, closePop: closePop, newPage: newPage, openPage: openPage, openSec: openSec, openBook: openBook, addBlock: addBlock, layout: layout, touchPage: touchPage, touchLib: touchLib,
 		snap: snap, renderPage: renderPage, localizeAll: localizeAll, onChange: function (f) { changeHooks.push(f); },
 		setLib: function (nl) { L = nl; touchLib(); var b = N.find(L.books, cur.book) ? cur.book : L.books[0].id; cur.book = b; paintBook(); var s = N.find(L.secs, cur.sec) && N.find(L.secs, cur.sec).book === b ? cur.sec : (N.secsOf(L, b)[0] || {}).id; page = null; openSec(s || ""); },

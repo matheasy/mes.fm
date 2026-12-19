@@ -339,6 +339,39 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#nt .nt-mini input[type=range] {width:6em;}
 	#nt .nt-sel {font:inherit; font-size:0.88em; padding:0.25em 0.3em; border:1px solid var(--nt-line); border-radius:0.35em; background:var(--nt-card); color:var(--nt-ink); max-width:9em;}
 	#nt .nt-zv {min-width:3.6em; font-variant-numeric:tabular-nums;}
+	#nt input.nt-zv {width:4.3em; text-align:center; font:inherit; color:var(--nt-ink); background:var(--nt-card); cursor:text;}
+	#nt input.nt-zv:focus {outline:2px solid var(--nt-acc); outline-offset:0;}
+	/* record window: the microphone / file lists show their whole text */
+	#nt .nt-pop .nt-sel {max-width:none; flex:1 1 12em; min-width:0;}
+	#nt .nt-pop .nt-poprow .nt-plab {flex:0 0 auto;}
+	/* the page's date and time: a button that opens date + time boxes */
+	#nt .nt-dtbtn {display:inline-flex; gap:2em; background:none; border:1px solid transparent; border-radius:0.35em; padding:0.1em 0.35em; margin-left:-0.35em; font:inherit; color:inherit; cursor:pointer;}
+	#nt .nt-dtbtn:hover, #nt .nt-dtbtn:focus-visible {border-color:var(--nt-line); background:var(--nt-hov);}
+	#nt .nt-dted {display:inline-flex; flex-wrap:wrap; align-items:center; gap:0.4em;}
+	#nt .nt-dted input {font:inherit; font-size:13px; padding:0.15em 0.3em; border:1px solid var(--nt-line); border-radius:0.35em; background:var(--nt-card); color:var(--nt-ink);}
+	html body.dark-mode #nt .nt-dted input {color-scheme:dark;}
+	#nt .nt-dted .nt-b {font-size:12.5px;}
+	/* recordings list in the record window */
+	#nt .nt-rhead {display:flex; justify-content:space-between; align-items:center; gap:0.5em; margin-top:0.8em;}
+	#nt .nt-rhead .nt-h3 {margin:0;}
+	#nt .nt-rnow {margin:0.4em 0 0.3em; font-weight:600; font-size:0.92em; overflow-wrap:anywhere;}
+	#nt .nt-rplayer[hidden] {display:none;}
+	#nt .nt-rtools {display:flex; flex-wrap:wrap; align-items:center; gap:0.5em; margin:0.8em 0 0.4em;}
+	#nt .nt-rtools .nt-sel {flex:0 1 auto;}
+	#nt .nt-rq {flex:1 1 10em; min-width:0; font:inherit; font-size:0.88em; padding:0.25em 0.45em; border:1px solid var(--nt-line); border-radius:0.35em; background:var(--nt-card); color:var(--nt-ink);}
+	#nt .nt-rlist {display:flex; flex-direction:column; gap:0.3em;}
+	#nt .nt-rgrp {font-size:0.8em; font-weight:600; color:var(--nt-muted); margin:0.6em 0 0.1em; display:flex; gap:0.5em; align-items:baseline;}
+	#nt .nt-rgrp button {background:none; border:0; padding:0; color:var(--nt-acc); cursor:pointer; font:inherit; font-weight:400;}
+	#nt .nt-ritem {display:flex; align-items:center; gap:0.35em; border:1px solid var(--nt-line); border-radius:0.45em; padding:0.3em 0.4em; background:var(--nt-card);}
+	#nt .nt-ritem.is-on {border-color:var(--nt-acc); background:var(--nt-sel);}
+	#nt .nt-ritem.is-drag {opacity:0.55;}
+	#nt .nt-rgrip {cursor:grab; touch-action:none; color:var(--nt-muted); padding:0 0.15em; user-select:none;}
+	#nt .nt-rmain {flex:1; min-width:0; display:flex; flex-direction:column; gap:0.1em;}
+	#nt .nt-rname {font:inherit; font-size:0.9em; border:1px solid transparent; border-radius:0.3em; padding:0.1em 0.3em; background:transparent; color:var(--nt-ink); min-width:0; width:100%;}
+	#nt .nt-rname:hover, #nt .nt-rname:focus {border-color:var(--nt-line); background:var(--nt-paper);}
+	#nt .nt-rmeta {font-size:0.76em; color:var(--nt-muted); padding-left:0.35em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+	#nt .nt-ritem .nt-b {padding:0.15em 0.35em; font-size:0.85em;}
+	#nt .nt-rempty {color:var(--nt-muted); font-size:0.88em; margin:0.3em 0;}
 	#nt .nt-rec {color:#d11d1d; font-weight:600;}
 	#nt .nt-b.nt-needcloud {color:var(--nt-acc); font-weight:600; box-shadow:inset 0 0 0 1.5px var(--nt-acc);}
 	html body.dark-mode #nt .nt-rec {color:#ff6b6b;}
@@ -1004,7 +1037,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<span class="nt-grow"></span>
 			<div class="nt-zoom">
 				<button type="button" class="nt-b" id="nt-zout" title="Zoom out (Ctrl -)">−</button>
-				<button type="button" class="nt-b nt-zv" id="nt-zv" title="100% (Ctrl 0)">100%</button>
+				<input type="text" class="nt-b nt-zv" id="nt-zv" value="100%" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="Zoom (type a size in % and press Enter)" title="Zoom: type a size (25-400) and press Enter. Double-click = 100% (Ctrl 0). Pinch with two fingers or Ctrl + scroll to zoom too.">
 				<button type="button" class="nt-b" id="nt-zin" title="Zoom in (Ctrl +)">+</button>
 			</div>
 			<div class="nt-dd">
@@ -1118,8 +1151,9 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<section><h3>✎ Pens</h3><ul>
 					<li>Pick a pen or press <kbd>1</kbd> to <kbd>9</kbd>. Press harder for a thicker line (⚙ View).</li>
 					<li>The back of a pen erases. <b>Lasso</b> circles ink and boxes to move, copy or delete them.</li>
+					<li>Hold the pen's <b>side button</b> (or drag with the right mouse button) to lasso; the next stroke goes back to your pen.</li>
 					<li><b>Laser</b> draws lines that fade: handy while you record.</li>
-					<li>Hold <kbd>Space</kbd> (or ✋) to move the page. A finger scrolls unless "Draw with a finger" is on.</li>
+					<li>Hold <kbd>Space</kbd> (or ✋) to move the page. A finger scrolls unless "Draw with a finger" is on; two fingers pinch to zoom (or <kbd>Ctrl</kbd> + scroll), or type a size in the % box.</li>
 				</ul></section>
 				<section><h3>🖼 Pictures, videos, PDFs</h3><ul>
 					<li>Paste or drop pictures. On a picture: <b>✎ Edit</b> (crop, turn, draw), <b>Copy text</b> (reads the words in it), <b>Photo Editor ↗</b>.</li>
@@ -1182,13 +1216,23 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<div class="nt-popacts"><button type="button" class="tu-btn tu-btn--primary" id="nt-rgo">● Start recording</button></div>
 			<p class="tu-note">Nothing is uploaded: the video is made in your browser. From OneNote or any other app: the keyboard's ▶❚❚ media key pauses, and with the tiny <a href="/record/mes-recorder-keys.zip" download>MES Recorder Keys</a> extension <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>8</kbd> pauses and <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>9</kbd> starts / stops (Cmd on a Mac).</p>
 			<div id="nt-rdone" hidden>
-				<h3 class="nt-h3">Your recording</h3>
-				<video id="nt-rvideo" controls playsinline></video>
-				<div class="nt-popacts">
-					<button type="button" class="tu-btn tu-btn--primary" id="nt-rsave">⬇ Save the video</button>
-					<button type="button" class="tu-btn tu-btn--ghost" id="nt-rvideoed">✂ Open in Video Editor</button>
-					<span class="tu-note" id="nt-rinfo"></span>
+				<div class="nt-rhead"><h3 class="nt-h3">Your recordings</h3><button type="button" class="nt-b" id="nt-rmin" aria-expanded="true" title="Show or hide the video player">▾ Hide player</button></div>
+				<div class="nt-rplayer" id="nt-rplayer">
+					<p class="nt-rnow" id="nt-rnow"></p>
+					<video id="nt-rvideo" controls playsinline></video>
+					<div class="nt-popacts">
+						<button type="button" class="tu-btn tu-btn--primary" id="nt-rsave">⬇ Save the video</button>
+						<button type="button" class="tu-btn tu-btn--ghost" id="nt-rvideoed">✂ Open in Video Editor</button>
+						<span class="tu-note" id="nt-rinfo"></span>
+					</div>
 				</div>
+				<div class="nt-rtools">
+					<label class="nt-plab" for="nt-rshow">Show</label>
+					<select id="nt-rshow" class="nt-sel"><option value="page">This page</option><option value="sec">This section</option><option value="book">This notebook</option><option value="all">All recordings</option></select>
+					<input type="search" id="nt-rq" class="nt-rq" placeholder="Find a recording" aria-label="Find a recording" autocomplete="off">
+				</div>
+				<div class="nt-rlist" id="nt-rlist" role="list"></div>
+				<label class="nt-chk"><input type="checkbox" id="nt-rkeep"> Keep my recordings in this browser (so they are still here next time)</label>
 			</div>
 		</div>
 
@@ -1306,7 +1350,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/cloud-files.js?v=3" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/main_js/select-search.js?v=1" defer></script><script src="/main_js/mini-player.js?v=2" defer></script><script src="/notes/js/notes.js?v=15" defer></script>
+	<script src="/main_js/cloud-files.js?v=3" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/main_js/select-search.js?v=1" defer></script><script src="/main_js/mini-player.js?v=2" defer></script><script src="/notes/js/notes.js?v=16" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit
