@@ -2498,7 +2498,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MC;
 		}
 		/* a pen touching the page in Type / Hand mode writes (like OneNote); Esc goes back to Type. Not on a box's bar, handles or buttons. */
 		/* the text box being typed in is left to the pen too, so a tap there puts the cursor in the text */
-		if (e.pointerType === "pen" && !barrel && !INK[tool] && ui.autopen !== false && !e.target.closest(".nt-bh, [data-h], button, a, iframe, video, input, select, textarea, label, [contenteditable]:focus, .nt-tx:focus-within")) { setTool("pen", ui.pens[ui.pen] ? ui.pen : 0); tool = "pen"; autoPen = true; }
+		if (e.pointerType === "pen" && !barrel && !spaceHand && !INK[tool] && ui.autopen !== false && !e.target.closest(".nt-bh, [data-h], button, a, iframe, video, input, select, textarea, label, [contenteditable]:focus, .nt-tx:focus-within")) { setTool("pen", ui.pens[ui.pen] ? ui.pen : 0); tool = "pen"; autoPen = true; }
 		if (isEraserEnd(e)) tool = "eraser";
 		if (holdKey) holdKey.used = true;
 		var touch = e.pointerType === "touch", touchNoDraw = touch && (!ui.finger || now() - penSeen < 3000);
@@ -2519,10 +2519,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MC;
 		e.preventDefault();
 		try { pg.setPointerCapture(e.pointerId); } catch (x) { /* ignore */ }
 		var p = toPage(e), isPen = e.pointerType === "pen";
-		if (tool === "lasso" && sel) { var hk = selHandle(p); if (hk) { snap(); live = { tool: "scale", id: e.pointerId, pen: isPen, h: hk, o: selOrig(), moved: false }; return; } }
-		if (tool === "lasso" && sel && inSelBox(p)) { snap(); live = { tool: "move", id: e.pointerId, pen: isPen, x: p.x, y: p.y, moved: false }; return; }
+		if (tool === "lasso" && sel) { var hk = selHandle(p); if (hk) { snap(); live = { tool: "scale", id: e.pointerId, pen: isPen, h: hk, o: selOrig(), moved: false, rb: barrel }; return; } }
+		if (tool === "lasso" && sel && inSelBox(p)) { snap(); live = { tool: "move", id: e.pointerId, pen: isPen, x: p.x, y: p.y, moved: false, rb: barrel }; return; }
 		if (tool === "eraser") { snap(); live = { tool: "eraser", id: e.pointerId, pen: isPen, hit: 0 }; eraseAt(p); return; }
-		if (tool === "lasso") { sel = null; paintSel(); live = { tool: "lasso", id: e.pointerId, pen: isPen, p: [p.x, p.y] }; return; }
+		if (tool === "lasso") { sel = null; paintSel(); live = { tool: "lasso", id: e.pointerId, pen: isPen || barrel, p: [p.x, p.y], rb: barrel }; return; }
 		var pen = curPen(), pr0 = isPen ? Math.max(0.2, e.pressure || 0.5) : 0.5;
 		live = { tool: tool, id: e.pointerId, pen: isPen, f: { x: p.x, y: p.y, pr: pr0 }, raw: null, s: { id: N.uid(), k: tool === "laser" ? "laser" : pen.k, c: tool === "laser" ? "#ff3030" : pen.c, s: tool === "laser" ? 4 : pen.s, p: [p.x, p.y, pr0] } };
 		sizeCanvases(); drawLive(); showCursor(e, true);
@@ -2530,10 +2530,13 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MC;
 	pg.addEventListener("pointermove", function (e) {
 		if (pinch && e.pointerType === "touch") return;
 		if (panning && e.pointerId === panning.id) { scroll.scrollLeft = panning.sl - (e.clientX - panning.x); scroll.scrollTop = panning.st - (e.clientY - panning.y); return; }
-		if (!live || e.pointerId !== live.id) return;
+		/* a Huion on a Mac sends the pen's side button as a mouse right-click, but the path drawn while it is held comes as pen moves
+		   (another pointer, buttons = 2): those moves belong to the lasso the right-click started */
+		if (!live || (e.pointerId !== live.id && !(live.rb && (e.buttons & 2)))) return;
 		var r = pg.getBoundingClientRect(); /* once per move, before anything is written */
 		var evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e]; if (!evs.length) evs = [e];
-		if (live.tool === "eraser") { evs.forEach(function (ev) { eraseAt(toPage(ev, r)); }); showCursor(e, true); return; }
+		/* the eraser checks the whole path between two pen samples, so a quick swipe can't jump over a line */
+		if (live.tool === "eraser") { evs.forEach(function (ev) { var q = toPage(ev, r), lp = live.lp || q, d = Math.hypot(q.x - lp.x, q.y - lp.y), st = 6 / ui.z, n = Math.min(40, Math.ceil(d / st)); for (var k = 1; k <= n; k++) eraseAt({ x: lp.x + (q.x - lp.x) * k / n, y: lp.y + (q.y - lp.y) * k / n }); if (!n) eraseAt(q); live.lp = q; }); showCursor(e, true); return; }
 		if (live.tool === "scale") { scaleSel(live, toPage(e, r)); return; }
 		if (live.tool === "move") { var q = toPage(e, r), dx = q.x - live.x, dy = q.y - live.y; if (dx || dy) { N.moveItems(page, sel, dx, dy); page.ink.forEach(function (s) { if (sel.ink.indexOf(s.id) >= 0) s._b = null; }); sel.blocks.forEach(function (id) { var b = N.find(page.blocks, id), el = blockEl(id); if (b && el) placeBlock(el, b); }); live.x = q.x; live.y = q.y; live.moved = true; drawInkNow(); } return; }
 		if (live.tool === "lasso") { evs.forEach(function (ev) { var q = toPage(ev, r); live.p.push(q.x, q.y); }); drawLive(); return; }
@@ -3287,6 +3290,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MC;
 		if (!root.isConnected || !root.offsetParent && !root.classList.contains("mes-pfill")) return;
 		var t = e.target, typing = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)), mod = e.ctrlKey || e.metaKey;
 		if (e.key === " " && !typing && !spaceHand && INK[ui.tool]) { spaceHand = true; e.preventDefault(); return; }
+		if (e.key === " " && spaceHand) { e.preventDefault(); return; }   /* held Space repeats: don't scroll the window */
 		if (mod && (e.key === "z" || e.key === "Z") && !typing) { e.preventDefault(); if (e.shiftKey) redoIt(); else undo(); return; }
 		if (mod && (e.key === "y" || e.key === "Y") && !typing) { e.preventDefault(); redoIt(); return; }
 		if (mod && (e.key === "e" || e.key === "E")) { e.preventDefault(); if (!ui.panes) setPanes(true); $("nt-q").focus(); return; }
@@ -3318,6 +3322,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MC;
 		/* a tool key held down is only for as long as it is held (like a pen's side button, which drivers such as Huion's
 		   often send as a key press: the eraser used to stay on after the button was let go). A quick tap still switches. */
 		if (ui.tool !== before.tool || ui.pen !== before.pen) holdKey = { code: e.code || k, at: now(), back: before, used: false };
+		/* a pen button sent as the E key can arrive a moment after the pen touched the glass: the line just started becomes erasing */
+		if (ui.tool === "eraser" && live && live.pen && (live.tool === "pen" || live.tool === "laser")) { var lid = live.id; live = null; drawLive(); snap(); live = { tool: "eraser", id: lid, pen: true, hit: 0 }; if (holdKey) holdKey.used = true; }
 	});
 	var holdKey = null;
 	document.addEventListener("keyup", function (e) {
