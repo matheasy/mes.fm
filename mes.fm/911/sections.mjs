@@ -18,6 +18,7 @@ export const SECTIONS = [
     id: "911-posts",
     title: "Posts",
     items: [
+      { href: "https://mes.fm/wesley-clark-ai-911-2027", title: "Gen. Wesley Clark Warns of a \"9/11 of AI\" in 2027 + His 2007 \"7 Countries in 5 Years\" Memo" },
       { href: "https://mes.fm/judy-wood-rebuttal", title: "Dr. Judy Wood's Rebuttal to All the “Debunkers”", who: "judy" },
       { href: "https://mes.fm/david-hughes-fetzer-2.0", title: "Dear Dr. David A. Fetzer...", who: "judy" },
       { href: "https://mes.fm/911planesresearch-telegram", title: "Mark Conlon aka 9/11 Planes Research Is Back with a New Telegram Channel" },
