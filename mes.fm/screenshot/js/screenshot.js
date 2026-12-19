@@ -748,8 +748,20 @@ var MESShot = (function () {
 	/* desktop downloads (filled in desktop.json once the builds are uploaded) */
 	if (!D) fetch("/screenshot/desktop.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
 		if (!j) return; var row = $("ss-dlrow"), list = [["mac", "⬇ Mac (Apple chip)"], ["macIntel", "⬇ Mac (Intel)"], ["msstore", "Microsoft Store"], ["win", "⬇ Windows"]].filter(function (x) { return j[x[0]]; });
-		if (!list.length) return; row.innerHTML = list.map(function (x) { return '<a class="tu-btn tu-btn--primary" href="' + String(j[x[0]]).replace(/"/g, "") + '" rel="nofollow">' + x[1] + "</a>"; }).join("") + (j.version ? '<span class="tu-note">Version ' + String(j.version).replace(/[<>&]/g, "") + "</span>" : "");
+		if (!list.length) return; row.innerHTML = list.map(function (x) { return '<a class="tu-btn tu-btn--primary" data-os="' + x[0] + '" href="' + String(j[x[0]]).replace(/"/g, "") + '" rel="nofollow">' + x[1] + "</a>"; }).join("") + (j.version ? '<span class="tu-note">Version ' + String(j.version).replace(/[<>&]/g, "") + "</span>" : "");
+		markMine(row);
 	}).catch(function () {});
+	/* which download fits this computer: Apple chip or Intel Mac (main_js/mac-chip.js), else the "Which Mac do I have?" help */
+	function markMine(row) {
+		function go() {
+			MESMacChip.detect().then(function (r) {
+				var note = $("ss-macnote"), key = r.os === "win" ? "win" : r.os === "mac" && r.chip ? (r.chip === "arm" ? "mac" : "macIntel") : "";
+				if (key) { var b = row.querySelector('[data-os="' + key + '"]'); if (b) { b.classList.add("ss-mine"); b.title = "This one fits your computer"; b.insertAdjacentHTML("beforeend", ' <small class="ss-minetag">your ' + (r.os === "win" ? "PC" : "Mac") + "</small>"); } }
+				if (note && r.os === "mac") { note.hidden = false; note.innerHTML = r.chip ? "✓ This looks like " + (r.chip === "arm" ? "an <b>Apple-chip Mac</b> (M1, M2, M3, M4…): use <b>Mac (Apple chip)</b>." : "an <b>Intel Mac</b>: use <b>Mac (Intel)</b>.") + " Not sure? See below." : "Your browser doesn't say which kind of Mac this is (Safari hides it). See <b>Which Mac do I have?</b> below."; if (!r.chip) { var h = $("ss-machelp"); if (h) h.open = true; } }
+			});
+		}
+		if (window.MESMacChip) return go(); var sc = document.createElement("script"); sc.src = "/main_js/mac-chip.js?v=1"; sc.onload = go; document.head.appendChild(sc);
+	}
 	if (D) {
 		document.documentElement.classList.add("ss-desktop");
 		var bb = document.querySelector('.ss-bigb[data-surf="browser"]'); if (bb) { bb.querySelector("span").textContent = "✂️"; bb.querySelector("b").textContent = "Drag over an area"; var big = bb.parentNode; big.insertBefore(bb, big.firstChild); }

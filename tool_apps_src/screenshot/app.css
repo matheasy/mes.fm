@@ -99,5 +99,15 @@
 	html.ss-desktop #ss .ss-donly {display:inline-flex;}
 	html.ss-desktop #ss .ss-webonly {display:none;}
 	#ss .ss-dlrow {display:flex;flex-wrap:wrap;gap:0.5em;align-items:center;margin:0.6em 0;}
+	#ss .ss-dlrow .ss-mine {box-shadow:0 0 0 3px #f5b301;}
+	#ss .ss-minetag {background:#f5b301;color:#1d1d1d;border-radius:0.6em;padding:0.05em 0.45em;font-size:0.75em;font-weight:700;margin-left:0.3em;}
+	#ss .ss-macnote {margin:0.3em 0;}
+	#ss .ss-machelp {margin:0.4em 0 0.6em;border:1px solid #cfd6de;border-radius:0.5em;padding:0.4em 0.8em;}
+	#ss .ss-machelp summary {cursor:pointer;font-weight:600;color:#1d5fa8;}
+	#ss .ss-machelp ol {margin:0.5em 0 0.3em 1.2em;padding:0;}
+	#ss .ss-machelp li, #ss .ss-machelp p {margin:0.25em 0;line-height:1.45;}
+	body.dark-mode #ss .ss-machelp {border-color:#3a4656;}
+	body.dark-mode #ss .ss-machelp summary {color:#9fd0f5;}
+	body.dark-mode #ss .ss-machelp li, body.dark-mode #ss .ss-machelp p, body.dark-mode #ss .ss-machelp b, body.dark-mode #ss .ss-macnote, body.dark-mode #ss .ss-macnote b {color:#e6edf3;}
 	#ss .ss-bigb .ss-hk {display:block;font-size:0.7em;font-weight:600;opacity:0.8;margin-top:0.15em;}
 	#ss .ss-bigb b {display:flex;flex-direction:column;align-items:flex-start;}

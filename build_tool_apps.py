@@ -1099,7 +1099,7 @@ APPS = {
                     tag="Capture your screen, crop it, add arrows and text. Nothing uploaded.", accent="#2563eb", dark="#1d4ed8", tint="#e6eefc",
                     desc="Free online screenshot tool: capture your whole screen, one window or a browser tab, or paste a screenshot, then crop it, add arrows, boxes, circles, text and numbered steps, blur or pixelate anything private, and copy or download it as PNG, JPG or WebP. No install, no account, nothing uploaded.",
                     meta_desc="Free online screenshot tool: capture your screen, a window or a tab, crop, add arrows, text and numbered steps, blur private parts, copy or download. Nothing uploaded.",
-                    js_v="3", lib_from=["image-converter"],
+                    js_v="4", lib_from=["image-converter"],
                     nav_extra="".join("<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/%s'>%s</a></li>" % x for x in [("record", "Screen Recorder"), ("photo", "Photo Editor"), ("draw", "Draw")]),
                     menu_extra="".join('<li class="navbar__item"><a class="navbar__link" href="/%s">%s</a></li>' % x for x in [("record", "Screen Recorder"), ("photo", "Photo Editor"), ("draw", "Draw")])),
     # MES Screen Recorder (2026-11-20): screens / windows / tabs + camera + microphones on one picture (canvas, drag / resize boxes), sound mixing, screenshots,

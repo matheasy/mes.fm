@@ -584,10 +584,9 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			body.dark-mode #main-content .dk-help, body.dark-mode #main-content .dk-help li, body.dark-mode #main-content .dk-help dd, body.dark-mode #main-content .dk-help dt, body.dark-mode #main-content .dk-help b { color:#e6edf3; }
 		</style>
 		<script>
-		/* mark the download that fits this computer (a guess: Windows, or a Mac; Apple-chip vs Intel can't always be told apart) */
-		(function(){var u=navigator.userAgent,k=/Windows/.test(u)?"win":/Macintosh|Mac OS X/.test(u)?"mac":"";if(!k)return;
-		function go(arm){var sel=k==="win"?'[data-os="win"]':arm===false?'[data-os="macIntel"]':'[data-os="mac"]';Array.prototype.forEach.call(document.querySelectorAll(".dk-btn"+sel),function(b){b.classList.add("is-you");b.title="This one fits your computer";});}
-		if(k==="mac"&&navigator.userAgentData&&navigator.userAgentData.getHighEntropyValues)navigator.userAgentData.getHighEntropyValues(["architecture"]).then(function(v){go(v.architecture!=="x86");},function(){go(null);});else go(null);})();
+		/* mark the download that fits this computer: Windows, Apple-chip Mac or Intel Mac (main_js/mac-chip.js: browser CPU type, else the graphics name; Safari hides both) */
+		(function(){function go(){MESMacChip.detect().then(function(r){var sel=r.os==="win"?'[data-os="win"]':r.os==="mac"&&r.chip?(r.chip==="arm"?'[data-os="mac"]':'[data-os="macIntel"]'):"";if(!sel)return;Array.prototype.forEach.call(document.querySelectorAll(".dk-btn"+sel),function(b){b.classList.add("is-you");b.title="This one fits your computer";});});}
+		var s=document.createElement("script");s.src="/main_js/mac-chip.js?v=1";s.onload=go;document.head.appendChild(s);})();
 		</script>
 	</div>
                                     <!-- (Responsive) Rectangle Ad -->                                    <!-- PC (Responsive/Rectangle) Matched Content -->                                    <div id="comments-button" class="hide-div-button button">Comments</div>
