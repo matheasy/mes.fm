@@ -43,9 +43,8 @@
 				<select class="nt-sel" id="nt-block" title="Heading or normal text" aria-label="Heading or normal text">
 					<option value="div">Normal</option><option value="h1">Heading 1</option><option value="h2">Heading 2</option><option value="h3">Heading 3</option><option value="pre">Code</option>
 				</select>
-				<select class="nt-sel" id="nt-fs" title="Text size" aria-label="Text size">
-					<option value="">Size</option><option value="2">Small</option><option value="3">Normal</option><option value="4">Large</option><option value="5">Larger</option><option value="6">Huge</option>
-				</select>
+				<button type="button" class="nt-b nt-ffbtn" id="nt-ffbtn" title="Font" aria-label="Font" aria-haspopup="dialog"><span id="nt-ffname">Default font</span><span aria-hidden="true">▾</span></button>
+				<span class="nt-fsz" data-num-step title="Text size in points, like Word and OneNote (type any size, or use ▲ ▼ / the arrow keys)"><input id="nt-fsz" inputmode="decimal" value="12" data-step="1" min="1" aria-label="Text size in points" autocomplete="off"></span>
 				<button type="button" class="nt-b" data-cmd="insertUnorderedList" title="Bullets">•≡</button>
 				<button type="button" class="nt-b" data-cmd="insertOrderedList" title="Numbers">1≡</button>
 				<button type="button" class="nt-b" data-cmd="ntOutdent" title="Move the line left (Shift+Tab)" aria-label="Decrease indent">⇤</button>

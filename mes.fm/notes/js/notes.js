@@ -1106,6 +1106,136 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MC;
 	if (typeof module === "object" && module.exports) module.exports = N;
 })(typeof window !== "undefined" ? window : globalThis);
 
+/* MES Photo Editor round 8 -- the font catalogue (pure, no DOM): browser global `MESFontCat`, node: require('./tool_apps_src/photo-editor/fontcat.js').
+ * LOCAL = font names the page looks for on the visitor's own computer (Windows, Mac, Linux, Office; only the ones the canvas probe finds are listed),
+ * GOOGLE = popular Google Fonts families (loaded one by one, only when they are previewed or picked). Helpers: CSS stacks, the family name inside a
+ * stack, a category guess for names from queryLocalFonts(), search / filter, and the Google Fonts CSS URLs. fontpick.js is the picker UI. */
+(function (root) {
+	"use strict";
+	var CATS = [["all", "All"], ["sans", "Sans-serif"], ["serif", "Serif"], ["display", "Display"], ["hand", "Handwriting"], ["mono", "Monospace"]];
+	var GENERIC = { sans: "sans-serif", serif: "serif", display: "sans-serif", hand: "cursive", mono: "monospace" };
+	function list(cat, s) { return s.split("|").map(function (n) { return [n.trim(), cat]; }).filter(function (x) { return x[0]; }); }
+	var LOCAL = [].concat(
+		list("sans", "Arial|Arial Narrow|Arial Rounded MT Bold|Helvetica|Helvetica Neue|Verdana|Tahoma|Trebuchet MS|Segoe UI|Segoe UI Light|Segoe UI Semibold|Segoe UI Black|Calibri|Calibri Light|Candara|Corbel|Bahnschrift|Aptos|Grandview|Seaford|Tenorite|Gill Sans|Gill Sans MT|Optima|Futura|Avenir|Avenir Next|Avenir Next Condensed|Geneva|Century Gothic|Franklin Gothic Medium|Franklin Gothic Book|Lucida Grande|Lucida Sans|Lucida Sans Unicode|Microsoft Sans Serif|Tw Cen MT|Berlin Sans FB|Eras Medium ITC|Maiandra GD|Myriad Pro|Seravek|Skia|Gisha|Euphemia|Leelawadee UI|Nirmala UI|Gadugi|Ebrima|Malgun Gothic|Microsoft YaHei|Microsoft JhengHei|Yu Gothic|Meiryo|MS Gothic|MS PGothic|SimHei|Dotum|Gulim|Apple SD Gothic Neo|Hiragino Sans|PingFang SC|Arial Hebrew|Damascus|Thonburi|Sukhumvit Set|Kohinoor Devanagari|Dubai|Tajawal|Noto Sans|Ubuntu|Cantarell|DejaVu Sans|Liberation Sans|Droid Sans|FreeSans|Nimbus Sans|URW Gothic|Bitstream Vera Sans|Open Sans|Roboto|Lato|Fira Sans|Source Sans Pro|Carlito|Linux Biolinum O|PT Sans|Nanum Gothic|Montserrat|Poppins|Inter|Raleway"),
+		list("serif", "Times New Roman|Times|Georgia|Cambria|Constantia|Palatino Linotype|Palatino|Book Antiqua|Bookman Old Style|Garamond|Baskerville|Baskerville Old Face|Big Caslon|Bodoni 72|Bodoni MT|Didot|Hoefler Text|Iowan Old Style|Athelas|Charter|Cochin|Century|Century Schoolbook|Californian FB|Calisto MT|Centaur|Goudy Old Style|High Tower Text|Perpetua|Rockwell|Rockwell Condensed|Bell MT|Footlight MT Light|Lucida Bright|Lucida Fax|Modern No. 20|Elephant|Sitka Text|Sylfaen|Superclarendon|Kefa|Marion|SimSun|NSimSun|MS Mincho|Yu Mincho|Batang|Gungsuh|PMingLiU|Songti SC|Hiragino Mincho ProN|David|Miriam|Traditional Arabic|Simplified Arabic|Sakkal Majalla|Angsana New|Noto Serif|DejaVu Serif|Liberation Serif|Droid Serif|FreeSerif|Nimbus Roman|URW Bookman|C059|P052|Caladea|Gentium|Linux Libertine O|PT Serif|Merriweather|Playfair Display|Lora"),
+		list("mono", "Courier New|Courier|Consolas|Lucida Console|Monaco|Menlo|SF Mono|Andale Mono|OCR A Extended|Cascadia Code|Cascadia Mono|Fira Code|Fira Mono|JetBrains Mono|Source Code Pro|Roboto Mono|Inconsolata|Hack|DejaVu Sans Mono|Liberation Mono|Ubuntu Mono|Noto Mono|Droid Sans Mono|FreeMono|Nimbus Mono PS|PT Mono|IBM Plex Mono"),
+		list("display", "Impact|Arial Black|Freelance Kamchatka|Haettenschweiler|Copperplate|Copperplate Gothic Bold|Papyrus|Chalkduster|Marker Felt|Comic Sans MS|Luminari|Phosphate|Herculanum|Trattatello|Party LET|American Typewriter|Stencil|Jokerman|Chiller|Ravie|Showcard Gothic|Algerian|Bauhaus 93|Broadway|Cooper Black|Gill Sans Ultra Bold|Rockwell Extra Bold|Bernard MT Condensed|Britannic Bold|Agency FB|Castellar|Playbill|Snap ITC|Curlz MT|Wide Latin|Goudy Stout|Engravers MT|Felix Titling|Colonna MT|Imprint MT Shadow|Magneto|Niagara Engraved|Niagara Solid|Old English Text MT|Onyx|Poor Richard|Harrington|Juice ITC|Gigi|Forte|Harlow Solid Italic|Elephant|Matura MT Script Capitals|Gloucester MT Extra Condensed|Blackadder ITC|Parchment|Academy Engraved LET|Bodoni 72 Smallcaps|Comfortaa|Webdings|Wingdings|Symbol"),
+		list("hand", "Brush Script MT|Segoe Script|Segoe Print|Lucida Handwriting|Lucida Calligraphy|Bradley Hand|Bradley Hand ITC|Snell Roundhand|Zapfino|Noteworthy|Chalkboard|Chalkboard SE|Ink Free|Mistral|Kristen ITC|Monotype Corsiva|Apple Chancery|Savoye LET|Edwardian Script ITC|Freestyle Script|French Script MT|Kunstler Script|Palace Script MT|Rage Italic|Script MT Bold|Vivaldi|Vladimir Script|Viner Hand ITC|Tempus Sans ITC|Pristina|Informal Roman|Gabriola|MV Boli|Purisa|Z003")
+	);
+	var GOOGLE = [].concat(
+		list("sans", "Roboto|Open Sans|Montserrat|Lato|Poppins|Inter|Noto Sans|Raleway|Nunito|Nunito Sans|Ubuntu|Rubik|Work Sans|Mulish|Kanit|Fira Sans|Quicksand|Barlow|Manrope|DM Sans|Heebo|PT Sans|Source Sans 3|Karla|Josefin Sans|Libre Franklin|Mukta|Hind|Titillium Web|Arimo|Cabin|Oxygen|Outfit|Figtree|Plus Jakarta Sans|Lexend|Inter Tight|Assistant|Prompt|IBM Plex Sans|Exo 2|Exo|Barlow Condensed|Barlow Semi Condensed|Oswald|Archivo|Archivo Narrow|Red Hat Display|Red Hat Text|Public Sans|Sora|Space Grotesk|Urbanist|Jost|Catamaran|Asap|Encode Sans|Overpass|Maven Pro|Signika|Varela Round|Varela|Abel|Dosis|M PLUS Rounded 1c|Questrial|Saira|Saira Condensed|Chivo|Be Vietnam Pro|Lexend Deca|Sarabun|Albert Sans|Onest|Golos Text|Commissioner|Epilogue|Schibsted Grotesk|Instrument Sans|Gothic A1|Noto Sans JP|Noto Sans KR|Yantramanav|Pathway Gothic One|Fjalla One|Teko|Antonio|League Spartan|Rajdhani|Khand|Russo One|Play|Ropa Sans|Cantarell|Didact Gothic|Mada|Tajawal|Cairo|Almarai|Alata|Sen|Kumbh Sans|Atkinson Hyperlegible|Hanken Grotesk|Wix Madefor Display|Readex Pro|Darker Grotesque|Familjen Grotesk|Tenor Sans|Montserrat Alternates|Nanum Gothic|Istok Web|Actor|Gudea|Magra|Armata|Carme|Telex|Average Sans|Belleza|Marvel|Jura|Advent Pro|Monda|Homenaje|Geologica|Unbounded|Bricolage Grotesque|Afacad|Reddit Sans|Noto Sans Display|Spline Sans|Anek Latin|Hind Siliguri|Ruda|Yanone Kaffeesatz|Archivo Black|Sofia Sans|Mona Sans|Geist"),
+		list("serif", "Playfair Display|Merriweather|Lora|Roboto Slab|PT Serif|Noto Serif|Libre Baskerville|EB Garamond|Crimson Text|Crimson Pro|Cormorant Garamond|Cormorant|Source Serif 4|Bitter|Arvo|Zilla Slab|Josefin Slab|Domine|Vollkorn|Alegreya|Spectral|Cardo|Old Standard TT|Libre Caslon Text|DM Serif Display|DM Serif Text|Frank Ruhl Libre|Noticia Text|Slabo 27px|Roboto Serif|IBM Plex Serif|Rokkitt|Tinos|Gelasio|Prata|Cinzel|Marcellus|Bodoni Moda|Abhaya Libre|Literata|Newsreader|Fraunces|Young Serif|Instrument Serif|Gloock|Rozha One|Yeseva One|Rufina|Neuton|Sorts Mill Goudy|Gentium Book Plus|Amiri|Lusitana|Martel|Halant|Kreon|Aleo|Brawler|Unna|Petrona|Trirong|Taviraj|Faustina|Eczar|Libre Bodoni|Bellefair|Quattrocento|Lustria|Ovo|Fanwood Text|Linden Hill|Judson|Esteban|Radley|Podkova|Copse|Sanchez|Glegoo|Crete Round|Alike|Coustard|Arapey|Rasa|Hahmlet|Noto Serif JP|Nanum Myeongjo|Lancelot|Gilda Display|Bentham|Caudex|Forum|Mate|Average|Adamina|Habibi|Kurale|Poly|Junge|Trocchi|Vidaloka|Playfair|Cormorant Infant|Della Respira|Noto Serif Display|Castoro|Brygada 1918|Piazzolla|Besley|Inknut Antiqua|Lustria"),
+		list("mono", "Roboto Mono|Source Code Pro|Fira Code|Fira Mono|JetBrains Mono|IBM Plex Mono|Space Mono|Inconsolata|Ubuntu Mono|PT Mono|Courier Prime|Anonymous Pro|Cousine|DM Mono|Red Hat Mono|Noto Sans Mono|Overpass Mono|Major Mono Display|Share Tech Mono|VT323|Nanum Gothic Coding|Sometype Mono|Martian Mono|Azeret Mono|Spline Sans Mono|Victor Mono|Xanh Mono|Syne Mono|B612 Mono|Cutive Mono|Oxygen Mono|Chivo Mono|Geist Mono|Kode Mono|Sono|Lekton"),
+		list("display", "Bebas Neue|Anton|Lobster|Abril Fatface|Alfa Slab One|Righteous|Bangers|Fredoka|Passion One|Titan One|Bungee|Bungee Inline|Bungee Shade|Bungee Hairline|Monoton|Press Start 2P|Orbitron|Audiowide|Black Ops One|Staatliches|Rubik Mono One|Shrikhand|Fascinate|Fascinate Inline|Chewy|Luckiest Guy|Creepster|Nosifer|Eater|Frijole|Bowlby One SC|Bowlby One|Lilita One|Paytone One|Ultra|Rammetto One|Sigmar One|Holtwood One SC|Bevan|Coda|Changa One|Racing Sans One|Faster One|Codystar|Lobster Two|Cinzel Decorative|Poiret One|Unica One|Limelight|Vast Shadow|Diplomata SC|Megrim|Wallpoet|Zen Dots|Syncopate|Michroma|Gruppo|Quantico|Iceland|Turret Road|Big Shoulders Display|Silkscreen|Rubik Glitch|Rubik Wet Paint|Rubik Puddles|Rubik Bubbles|Rubik Beastly|Rubik Moonrocks|Rubik Vinyl|Rubik Dirt|Climate Crisis|Bagel Fat One|Dela Gothic One|Grandstander|Baloo 2|Concert One|Boogaloo|Bubblegum Sans|Fredericka the Great|Rye|Special Elite|Calistoga|Coiny|Gravitas One|Erica One|Emblema One|Plaster|Sonsie One|Spicy Rice|Kavoon|Knewave|Lemon|Modak|Atomic Age|Monofett|Henny Penny|Butcherman|Metal Mania|New Rocker|UnifrakturMaguntia|Pirata One|Almendra Display|Uncial Antiqua|MedievalSharp|Germania One|Graduate|Squada One|Saira Stencil One|Stardos Stencil|Allerta Stencil|Oi|Tilt Warp|Tilt Prism|Krona One|Comfortaa|Yatra One|Lily Script One|Patua One|Oleo Script|Kumar One|Playfair Display SC|Carter One|Cherry Cream Soda|Fugaz One|Goblin One|Londrina Solid|Londrina Outline|Mystery Quest|Nova Square|Original Surfer|Ranchers|Sniglet|Stalinist One|Train One|Zilla Slab Highlight|Bigshot One|Sixtyfour|Workbench|Zen Tokyo Zoo|Honk|Nabla|Kablammo|Moirai One|Tourney|Bungee Spice|Rubik Maze|Bungee Outline|Tilt Neon|Foldit|Bungee Tint"),
+		list("hand", "Dancing Script|Pacifico|Caveat|Satisfy|Great Vibes|Sacramento|Indie Flower|Shadows Into Light|Amatic SC|Kalam|Patrick Hand|Cookie|Yellowtail|Permanent Marker|Gloria Hallelujah|Courgette|Kaushan Script|Allura|Parisienne|Alex Brush|Tangerine|Pinyon Script|Marck Script|Homemade Apple|Rock Salt|Reenie Beanie|Covered By Your Grace|Architects Daughter|Handlee|Nothing You Could Do|Just Another Hand|Coming Soon|Neucha|Schoolbell|Sue Ellen Francisco|The Girl Next Door|Waiting for the Sunrise|Zeyada|La Belle Aurore|Mrs Saint Delafield|Monsieur La Doulaise|Herr Von Muellerhoff|Petit Formal Script|Mr Dafoe|Italianno|Arizonia|Rochester|Playball|Damion|Leckerli One|Grand Hotel|Merienda|Mali|Gochi Hand|Itim|Sriracha|Nanum Pen Script|Nanum Brush Script|Caveat Brush|Delius|Short Stack|Annie Use Your Telescope|Cedarville Cursive|Dawning of a New Day|Meddon|Over the Rainbow|Swanky and Moo Moo|Loved by the King|Kristi|Qwigley|Ruthie|Vibur|Bad Script|Calligraffitti|Crafty Girls|Mansalva|Square Peg|Birthstone|Ephesis|Imperial Script|Licorice|Love Light|Mea Culpa|Ole|Ms Madi|Corinthia|Water Brush|Whisper|Splash|Send Flowers|Comforter|Gwendolyn|Hurricane|Lavishly Yours|Moon Dance|Updock|Island Moments|Fuggles|Shadows Into Light Two|Bilbo Swash Caps|Charm|Niconne|Norican|Euphoria Script|Clicker Script|Lovers Quarrel|Seaweed Script|Sofia|Felipa|Montez|Engagement|Kalnia Glaze")
+	);
+	function dedupe(a) { var seen = {}; return a.filter(function (x) { var k = x[0].toLowerCase(); if (seen[k]) return false; seen[k] = 1; return true; }); }
+	LOCAL = dedupe(LOCAL); GOOGLE = dedupe(GOOGLE);
+	var GMAP = {}; GOOGLE.forEach(function (x) { GMAP[x[0].toLowerCase()] = x[1]; });
+	var SYMBOL = /^(webdings|wingdings|symbol|marlett)$/i;
+
+	/* "'Roboto', sans-serif" -> "Roboto"; "Arial, Helvetica, sans-serif" -> "Arial" */
+	function familyOf(stack) { var s = String(stack || "").split(",")[0].trim(); return s.replace(/^['"]|['"]$/g, "").trim(); }
+	function quote(name) { return /^[a-z-]+$/i.test(name) && /^(serif|sans-serif|monospace|cursive|fantasy|system-ui)$/i.test(name) ? name : "'" + String(name).replace(/['\\]/g, "") + "'"; }
+	/* the CSS value stored on a text layer (projects keep it, so the family name travels with the file) */
+	function stack(name, cat) { var g = GENERIC[cat] || "sans-serif"; return quote(name) + ", " + g; }
+	function googleCat(name) { return GMAP[String(name || "").toLowerCase()] || null; }
+	/* a category for a font name from queryLocalFonts() (no category comes with it) */
+	function guessCat(name) {
+		var n = String(name || "").toLowerCase(); var k = LOCAL.filter(function (x) { return x[0].toLowerCase() === n; })[0]; if (k) return k[1]; if (GMAP[n]) return GMAP[n];
+		if (/mono|code|console|courier|typewriter|terminal/.test(n)) return "mono";
+		if (/script|hand|brush|marker|chalk|calligraph|signature|pen\b|cursive|kristen|print/.test(n)) return "hand";
+		if (/sans/.test(n)) return "sans";
+		if (/serif|times|garamond|roman|georgia|antiqua|baskerville|bodoni|caslon|mincho|song|ming|batang|didot|slab|book\b|old style|cambria/.test(n)) return "serif";
+		if (/black|poster|display|stencil|shadow|outline|inline|titling|engraved|grunge|decor/.test(n)) return "display";
+		return "sans";
+	}
+	/* filter + order the picker's list: every word of q must be in the name (or the category name); cat "all" / a category; src "all" / "local" / "google" / "recent" */
+	var CATNAME = { sans: "sans serif", serif: "serif", display: "display decorative", hand: "handwriting script", mono: "monospace code" };
+	/* opts.google === false hides the Google Fonts in the "All" view (they are still listed under "Google Fonts"); in "All" the fonts that need
+	 * no download (basic, this computer, your files) come first, Google families after them, unless a search ranks the matches */
+	function filter(fonts, q, cat, src, recent, opts) {
+		var noG = opts && opts.google === false && (src === "all" || !src), words = String(q || "").toLowerCase().split(/\s+/).filter(Boolean), rec = recent || [];
+		var out = fonts.filter(function (f) {
+			if (cat && cat !== "all" && f.cat !== cat) return false;
+			if (src === "recent" && rec.indexOf(f.value) < 0 && rec.indexOf(f.name) < 0) return false;
+			if (noG && f.src === "google") return false;
+			if (src === "local" && f.src !== "local" && f.src !== "basic" && f.src !== "file") return false; if (src === "google" && f.src !== "google") return false;
+			var hay = (f.name + " " + (CATNAME[f.cat] || "")).toLowerCase(); return words.every(function (w) { return hay.indexOf(w) >= 0; });
+		});
+		if (src === "recent") out.sort(function (a, b) { return idx(a) - idx(b); });
+		else if (words.length) out.sort(function (a, b) { return score(b) - score(a) || g(a) - g(b) || a.name.localeCompare(b.name); });
+		else { out = out.map(function (f, i) { return [f, i]; }); out.sort(function (a, b) { return g(a[0]) - g(b[0]) || a[1] - b[1]; }); out = out.map(function (x) { return x[0]; }); }
+		function g(f) { return f.src === "google" ? 1 : 0; }
+		function idx(f) { var i = rec.indexOf(f.value); if (i < 0) i = rec.indexOf(f.name); return i < 0 ? 999 : i; }
+		function score(f) { var n = f.name.toLowerCase(), w = words.join(" "); return (n === w ? 3 : 0) + (n.indexOf(w) === 0 ? 2 : 0) + (n.indexOf(w) >= 0 ? 1 : 0); }
+		return out;
+	}
+	/* order a filtered list: "" = as filter() made it, "az" / "za" = by name, "src" = where it comes from (basic, this computer, your files, Google) then A-Z, "kind" = by category then A-Z */
+	var SRCORD = { basic: 0, local: 1, file: 2, google: 3 }, CATORD = { sans: 0, serif: 1, display: 2, hand: 3, mono: 4 };
+	function sortFonts(list, how) {
+		if (!how) return list; var out = list.slice(), az = function (a, b) { return a.name.localeCompare(b.name, undefined, { sensitivity: "base" }); };
+		if (how === "az") out.sort(az);
+		else if (how === "azl") out.sort(function (a, b) { return (a.src === "google" ? 1 : 0) - (b.src === "google" ? 1 : 0) || az(a, b); });   // fonts you already have A to Z, then Google Fonts A to Z else if (how === "za") out.sort(function (a, b) { return az(b, a); });
+		else if (how === "src") out.sort(function (a, b) { return (SRCORD[a.src] || 0) - (SRCORD[b.src] || 0) || az(a, b); });
+		else if (how === "kind") out.sort(function (a, b) { return (CATORD[a.cat] || 0) - (CATORD[b.cat] || 0) || az(a, b); });
+		return out;
+	}
+	/* the letter a font is filed under in the A-Z jump strip: A-Z, or "#" for digits / symbols / other scripts */
+	function letterOf(name) { var c = String(name || "").trim().charAt(0).toUpperCase(); try { c = c.normalize("NFD").charAt(0); } catch (e) {} return /[A-Z]/.test(c) ? c : "#"; }
+	/* the Google Fonts CSS API: a tiny preview (only the letters of `text`), or the whole family with bold and italic when it has them (try in this order) */
+	function googleUrls(name, text) {
+		var f = encodeURIComponent(name).replace(/%20/g, "+"), b = "https://fonts.googleapis.com/css2?family=";
+		if (text != null) return [b + f + "&text=" + encodeURIComponent(uniqChars(text)) + "&display=block"];
+		return [b + f + ":ital,wght@0,400;0,700;1,400;1,700&display=swap", b + f + ":wght@400;700&display=swap", b + f + "&display=swap"];
+	}
+	/* ---- font strings for canvas (round 10). Firefox (and old Chromium such as Opera on Windows 7) is strict: one bad family name in a stack, e.g.
+	 * an unquoted word that starts with a digit ("Press Start 2P"), makes ctx.font = ... silently do nothing, so the text drew in the previous /
+	 * default font. normStack() rewrites a stack so every family that is not a plain run of CSS identifiers is double-quoted, generic names stay
+	 * bare, broken quotes are repaired; fontShorthand() builds "italic bold 64px <stack>" with a finite size. Both are pure (node-tested). */
+	var GENERICS = /^(serif|sans-serif|monospace|cursive|fantasy|system-ui|ui-serif|ui-sans-serif|ui-monospace|ui-rounded|emoji|math|fangsong|-apple-system|BlinkMacSystemFont)$/i;
+	var CSSWIDE = /^(inherit|initial|unset|revert|revert-layer|default)$/i;
+	var IDENT = /^-?(?:[A-Za-z_]|[^\x00-\x7f])(?:[\w-]|[^\x00-\x7f])*$/;
+	function splitStack(stack) {
+		var out = [], cur = "", q = null, s = String(stack == null ? "" : stack);
+		for (var i = 0; i < s.length; i++) { var c = s[i]; if (q) { if (c === "\\" && i + 1 < s.length) { cur += s[++i]; continue; } if (c === q) { q = null; continue; } cur += c; continue; } if (c === "'" || c === '"') { q = c; continue; } if (c === ",") { out.push(cur); cur = ""; continue; } cur += c; }
+		out.push(cur); return out.map(function (x) { return x.replace(/\s+/g, " ").trim(); }).filter(Boolean);
+	}
+	function famToken(name, wasGeneric) {
+		var n = String(name).replace(/[\u0000-\u001f]/g, "").trim(); if (!n) return "";
+		if (wasGeneric && GENERICS.test(n)) return n.toLowerCase() === "blinkmacsystemfont" ? "BlinkMacSystemFont" : n.toLowerCase() === "-apple-system" ? "-apple-system" : n.toLowerCase();
+		var words = n.split(" "), plain = words.every(function (w) { return IDENT.test(w) && !/^--/.test(w); }) && !(words.length === 1 && (CSSWIDE.test(n) || GENERICS.test(n)));
+		return plain ? n : '"' + n.replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '"';
+	}
+	/* "Arial, 'Press Start 2P', cursive" -> 'Arial, "Press Start 2P", cursive'; a quoted generic ('serif') stays a family name, like CSS */
+	var NSMEMO = {}, NSN = 0;
+	function normStack(stack) { var k = String(stack == null ? "" : stack); if (Object.prototype.hasOwnProperty.call(NSMEMO, k)) return NSMEMO[k]; if (++NSN > 500) { NSMEMO = {}; NSN = 0; } return (NSMEMO[k] = normStack0(k)); }
+	function normStack0(stack) {
+		var raw = String(stack == null ? "" : stack), parts = [], q = false, cur = "", gen = true;
+		for (var i = 0; i < raw.length; i++) { var c = raw[i]; if (c === "'" || c === '"') gen = false; if (c === ",") { parts.push([cur, gen]); cur = ""; gen = true; continue; } cur += c; }
+		parts.push([cur, gen]);
+		var names = splitStack(raw), toks = names.map(function (n, k) { var g = parts[k] ? parts[k][1] : true; return famToken(n, g); }).filter(Boolean);
+		var seen = {}; toks = toks.filter(function (t) { var k = t.toLowerCase(); if (seen[k]) return false; seen[k] = 1; return true; });
+		return toks.length ? toks.join(", ") : "sans-serif";
+	}
+	/* the canvas / CSS font shorthand for a text: style bits (1 bold, 2 italic), size in px (rounded to 1/100, at least 1) */
+	function fontShorthand(bits, size, stack) {
+		var sz = +size; if (!isFinite(sz) || sz <= 0) sz = 16; sz = Math.max(1, Math.round(sz * 100) / 100);
+		return (bits & 2 ? "italic " : "") + (bits & 1 ? "bold " : "") + sz + "px " + normStack(stack);
+	}
+	/* a FontFace family name that every browser accepts (Firefox parses it as CSS: "MESpv Press Start 2P" threw there, so previews failed) */
+	function safeFamily(prefix, name) { var h = 0, s = String(name || ""); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; var l = s.replace(/[^A-Za-z]+/g, ""); return (prefix || "MES") + (l || "Font") + "x" + h.toString(36).replace(/[0-9]/g, function (d) { return "abcdefghij"[+d]; }); }
+	function uniqChars(s) { var seen = {}, o = ""; Array.from(String(s)).forEach(function (c) { if (!seen[c]) { seen[c] = 1; o += c; } }); return o; }
+	/* the first font file url in a Google Fonts CSS answer */
+	function firstFontUrl(css) { var m = /url\((['"]?)(https:\/\/[^)'"]+)\1\)/.exec(String(css || "")); return m ? m[2] : null; }
+	/* most recently used first, no duplicates, at most n */
+	function pushRecent(arr, v, n) { var a = (arr || []).filter(function (x) { return x !== v; }); a.unshift(v); return a.slice(0, n || 10); }
+
+	var api = { CATS: CATS, GENERIC: GENERIC, LOCAL: LOCAL, GOOGLE: GOOGLE, SYMBOL: SYMBOL, familyOf: familyOf, quote: quote, stack: stack, googleCat: googleCat, guessCat: guessCat, filter: filter, sortFonts: sortFonts, letterOf: letterOf, googleUrls: googleUrls, uniqChars: uniqChars, firstFontUrl: firstFontUrl, pushRecent: pushRecent, splitStack: splitStack, normStack: normStack, fontShorthand: fontShorthand, safeFamily: safeFamily };
+	if (typeof module !== "undefined" && module.exports) module.exports = api;
+	if (root) root.MESFontCat = api;
+})(typeof window !== "undefined" ? window : null);
+
 /* MES Notes: record a video (window.NTRecord(api)).
  * "This notes page" = share this tab (getDisplayMedia, preferCurrentTab) cropped to the page area with Region Capture where the browser
  * has it (Chrome / Edge / Brave on a computer), so only the page, the pen dot and the camera circle are filmed.
@@ -2173,7 +2303,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MC;
 		if (b.t === "img") { var im = el.querySelector("img"); if (b.key) blobUrl(b.key).then(function (u) { if (u) im.src = u; }); else if (b.src) im.src = b.src; }
 		if (b.t === "video" && b.key) blobUrl(b.key).then(function (u) { if (u) el.querySelector("video").src = u; });
 		if (b.t === "math") typeset(el.querySelector(".nt-math"), b.tex);
-		if (b.t === "text") inlinePics(el);
+		if (b.t === "text") { inlinePics(el); var tx0 = el.querySelector(".nt-tx"); if (tx0) { if (cleanStyles(tx0)) b.html = tx0.innerHTML; loadUsedFonts(tx0); } }
 		return el;
 	}
 	/* pictures inside a text box keep their file in the blob store (data-key); blob: links die with the tab */
@@ -2699,10 +2829,47 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MC;
 	$("nt-selbar").addEventListener("click", function (e) { var b = e.target.closest("[data-sel]"); if (!b) return; if (b.dataset.sel === "del") delSel(); else if (b.dataset.sel === "copy") copySel(); else if (b.dataset.sel === "dup") { copySel(); pasteClip(30); } });
 
 	/* ---------- blocks ---------- */
+	/* pasted text keeps only formatting that means something: the source page's ordinary text colour (GitHub's #1f2328, Word's black),
+	   white backgrounds and body-size fonts are dropped, so pasted words look like the words you type next to them (and stay readable in
+	   dark mode). Sizes / fonts picked in Notes carry data-fs / data-ff and are kept. */
+	var colCv = null;
+	function rgbOf(v) {
+		if (!colCv) colCv = document.createElement("canvas").getContext("2d");
+		colCv.fillStyle = "#010203"; colCv.fillStyle = v; var f = colCv.fillStyle; if (f === "#010203" && !/010203/.test(v)) return null;
+		var m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(f); if (m) return [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16), 1];
+		m = /rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/.exec(f); return m ? [+m[1], +m[2], +m[3], m[4] == null ? 1 : +m[4]] : null;
+	}
+	function pxOf(v) {
+		var m = /^([\d.]+)(px|pt|em|rem|%)?$/i.exec(String(v).trim()); if (!m) return ({ medium: 16, small: 13, large: 18, "x-small": 10, "x-large": 24, "xx-large": 32, "xx-small": 9, "xxx-large": 48 })[String(v).trim().toLowerCase()] || null;
+		var n = +m[1], u = (m[2] || "px").toLowerCase(); return u === "pt" ? n * 4 / 3 : u === "em" || u === "rem" ? n * 16 : u === "%" ? n * 0.16 : n;
+	}
+	function keepStyle(k, v, own) {
+		v = String(v).trim().toLowerCase();
+		if (/^(inherit|initial|unset|normal|none|400|transparent)$/.test(v) && k !== "text-align") return false;
+		if (k === "font-family") return !!(own && own.ff);
+		if (k === "font-size") { if (own && own.fs) return true; var px = pxOf(v); return !(px && px >= 12.5 && px <= 19.5); }
+		if (k === "color" || k === "background-color") {
+			var c = rgbOf(v); if (!c) return true; if (c[3] < 0.1) return false;
+			var mx = Math.max(c[0], c[1], c[2]), mn = Math.min(c[0], c[1], c[2]), grey = mx - mn <= 40;
+			if (k === "color") return !(grey && (mx < 115 || mn > 215));
+			return !(grey && (mn > 225 || mx < 70));
+		}
+		return true;
+	}
+	/* the same clean-up for text already in a note (pasted before this existed) */
+	function cleanStyles(tx) {
+		var changed = false;
+		tx.querySelectorAll("[style]").forEach(function (el) {
+			var own = { fs: el.getAttribute("data-fs"), ff: el.getAttribute("data-ff") || (el.style.fontFamily ? 1 : null) };
+			["color", "background-color", "font-size"].forEach(function (k) { var v = el.style.getPropertyValue(k); if (v && !keepStyle(k, v, own)) { el.style.removeProperty(k); changed = true; } });
+			if (!el.getAttribute("style")) { el.removeAttribute("style"); if (el.tagName === "SPAN" && !el.attributes.length) { while (el.firstChild) el.parentNode.insertBefore(el.firstChild, el); el.remove(); } }
+		});
+		return changed;
+	}
 	function sanitize(html) {
 		var doc = new DOMParser().parseFromString("<div>" + html + "</div>", "text/html"), out = document.createElement("div");
 		var OK = { B: 1, STRONG: 1, I: 1, EM: 1, U: 1, S: 1, STRIKE: 1, A: 1, UL: 1, OL: 1, LI: 1, P: 1, DIV: 1, BR: 1, H1: 1, H2: 1, H3: 1, H4: 1, SPAN: 1, FONT: 1, SUB: 1, SUP: 1, CODE: 1, PRE: 1, BLOCKQUOTE: 1, TABLE: 1, TBODY: 1, THEAD: 1, TR: 1, TD: 1, TH: 1, IMG: 1, HR: 1 };
-		var STY = /^(color|background-color|font-weight|font-style|text-decoration|text-decoration-line|font-size|text-align|margin-left)$/;
+		var STY = /^(color|background-color|font-weight|font-style|text-decoration|text-decoration-line|font-size|font-family|text-align|margin-left)$/;
 		function walk(src, dst) {
 			src.childNodes.forEach(function (n) {
 				if (n.nodeType === 3) { dst.appendChild(document.createTextNode(n.nodeValue)); return; }
@@ -2716,7 +2883,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MC;
 				var nid = n.getAttribute("id"); if (nid && /^t-[\w-]{1,80}$/.test(nid)) el.setAttribute("id", nid);
 				if (tag === "FONT" && n.getAttribute("color")) el.style.color = n.getAttribute("color");
 				if ((tag === "TD" || tag === "TH") && n.getAttribute("colspan")) el.setAttribute("colspan", n.getAttribute("colspan"));
-				var st = n.getAttribute("style"); if (st) st.split(";").forEach(function (d) { var i = d.indexOf(":"); if (i < 0) return; var k = d.slice(0, i).trim().toLowerCase(), v = d.slice(i + 1).trim(); if (STY.test(k) && !/url\(|expression/i.test(v)) el.style.setProperty(k, v); });
+				var own = { fs: n.getAttribute("data-fs"), ff: n.getAttribute("data-ff") };
+				if (own.fs) el.setAttribute("data-fs", "1"); if (own.ff) el.setAttribute("data-ff", "1");
+				var st = n.getAttribute("style"); if (st) st.split(";").forEach(function (d) { var i = d.indexOf(":"); if (i < 0) return; var k = d.slice(0, i).trim().toLowerCase(), v = d.slice(i + 1).trim(); if (STY.test(k) && !/url\(|expression/i.test(v) && keepStyle(k, v, own)) el.style.setProperty(k, v); });
 				walk(n, el); dst.appendChild(el);
 			});
 		}
@@ -2724,7 +2893,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MC;
 		return out.innerHTML;
 	}
 	function textBlock(id) { return N.find(page.blocks, id); }
-	function syncText(el) { var b = page && textBlock(el.dataset.id), tx = el.querySelector(".nt-tx"); if (b && tx && b.html !== tx.innerHTML) { b.html = tx.innerHTML; return true; } return false; }
+	function syncText(el) { var b = page && textBlock(el.dataset.id), tx = el.querySelector(".nt-tx"), h = tx && tx.innerHTML.replace(/\u200B/g, ""); if (b && tx && b.html !== h) { b.html = h; return true; } return false; }
 	function syncAllText() { if (!page) return; var any = false; blocksEl.querySelectorAll(".nt-t-text").forEach(function (el) { if (syncText(el)) any = true; }); if (any) { page.u = now(); var m = N.find(L.pages, page.id); if (m) { m.u = page.u; dirtyLib = true; } } }
 	function newTextAt(p) {
 		snap(); var x = Math.max(4, p.x - 6), room = (scroll.scrollLeft + scroll.clientWidth) / ui.z - x - 24, b = { id: N.uid(), t: "text", x: x, y: Math.max(4, p.y - 12), w: Math.round(Math.max(220, Math.min(600, room))), html: "" };
@@ -2748,7 +2917,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MC;
 	blocksEl.addEventListener("focusout", function (e) {
 		var el = e.target.closest(".nt-blk"); if (!el) return; el.classList.remove("is-focus"); el.__snapped = 0;
 		var tx = el.querySelector(".nt-tx"); if (!tx) return;
-		linkify(tx);
+		stripZw(tx); linkify(tx); tx.querySelectorAll("a[data-al]").forEach(trimLink);
 		if (!tx.textContent.trim() && !tx.querySelector("img,hr,table")) { var id = el.dataset.id; setTimeout(function () { if (document.activeElement !== tx && el.isConnected && !tx.textContent.trim() && !tx.querySelector("img,hr,table")) { page.blocks = page.blocks.filter(function (b) { return b.id !== id; }); el.remove(); hist.pop(); touchPage(true); } }, 150); return; }
 		if (syncText(el)) touchPage(true);
 	});
@@ -2853,10 +3022,53 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MC;
 		while ((n = w.nextNode())) if (!n.parentNode.closest("a") && /https?:\/\/[^\s<]+/.test(n.nodeValue)) list.push(n);
 		list.forEach(function (t) {
 			var frag = document.createDocumentFragment(), s = t.nodeValue, re = /https?:\/\/[^\s<]+[^\s<.,;:!?)"'\]]/g, last = 0, m;
-			while ((m = re.exec(s))) { frag.appendChild(document.createTextNode(s.slice(last, m.index))); var a = document.createElement("a"); a.href = m[0]; a.target = "_blank"; a.rel = "noopener"; a.textContent = m[0]; frag.appendChild(a); last = m.index + m[0].length; }
+			while ((m = re.exec(s))) { frag.appendChild(document.createTextNode(s.slice(last, m.index))); var a = document.createElement("a"); a.href = m[0]; a.target = "_blank"; a.rel = "noopener"; a.setAttribute("data-al", "1"); a.textContent = m[0]; frag.appendChild(a); last = m.index + m[0].length; }
 			frag.appendChild(document.createTextNode(s.slice(last))); t.parentNode.replaceChild(frag, t);
 		});
 	}
+	/* links made from a typed address (data-al, or any link whose text is its address) keep growing while you go on typing the address
+	   right after them (https://mes.fm then /partialderivatives), and an address becomes a link as soon as a space follows it */
+	var URLCH = /^[^\s<>"]+/, TAILP = /[.,;:!?)"'\]]+$/;
+	function isAuto(a) { if (a.hasAttribute("data-al")) return true; var h = a.getAttribute("href") || ""; if (h && h === a.textContent) { a.setAttribute("data-al", "1"); return true; } return false; }
+	function setCaret(node, off) { var r = document.createRange(); r.setStart(node, off); r.collapse(true); var sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); }
+	function linkHref(a) { var t = a.textContent.replace(/\u200B/g, ""); if (/^https?:\/\/\S+$/.test(t)) a.setAttribute("href", t.replace(TAILP, "") || t); }
+	function trimLink(a) {
+		if (!a.isConnected || !isAuto(a)) return; var t = a.textContent, m = TAILP.exec(t); if (!m || m[0].length >= t.length) return;
+		var last = a.lastChild; if (!last || last.nodeType !== 3 || last.nodeValue.length < m[0].length) return;
+		last.deleteData(last.nodeValue.length - m[0].length, m[0].length); a.parentNode.insertBefore(document.createTextNode(m[0]), a.nextSibling); linkHref(a);
+	}
+	blocksEl.addEventListener("input", function (e) {
+		var tx = e.target.closest && e.target.closest(".nt-tx"); if (!tx || /^(format|history)/.test(e.inputType || "")) return;
+		var sl = getSelection(); if (!sl.rangeCount) return; var r = sl.getRangeAt(0); if (!r.collapsed || !tx.contains(r.startContainer)) return;
+		var n = r.startContainer, off = r.startOffset, inA = (n.nodeType === 1 ? n : n.parentNode).closest("a");
+		if (inA && tx.contains(inA)) {
+			if (!isAuto(inA)) return;
+			var t = inA.textContent, sp = /\s/.exec(t);
+			if (sp && n.nodeType === 3 && n.parentNode === inA && inA.childNodes.length === 1) {   // a space typed inside the end of the link: the link stops there
+				var tail = n.nodeValue.slice(sp.index); n.deleteData(sp.index, tail.length); var tn = document.createTextNode(tail); inA.parentNode.insertBefore(tn, inA.nextSibling);
+				setCaret(tn, Math.max(0, Math.min(tail.length, off - sp.index))); linkHref(inA); trimLink(inA); return;
+			}
+			linkHref(inA); return;
+		}
+		if (n.nodeType !== 3) return;
+		var prev = n.previousSibling;
+		if (prev && prev.nodeType === 1 && prev.tagName === "A" && isAuto(prev) && !/\s$/.test(prev.textContent)) {
+			var run = URLCH.exec(n.nodeValue.replace(/\u200B/g, "")), dl = (e.data || "").length;
+			if (!run && /^\s/.test(n.nodeValue)) { trimLink(prev); return; }   // a space after the address ends it (a full stop before the space stays outside)
+			if (!run || off < 1 || (off > run[0].length && off - dl > 0)) return;
+			n.deleteData(0, run[0].length); var lt = prev.lastChild;
+			if (lt && lt.nodeType === 3) lt.appendData(run[0]); else { lt = document.createTextNode(run[0]); prev.appendChild(lt); }
+			if (off <= run[0].length) setCaret(lt, lt.nodeValue.length - (run[0].length - off)); else setCaret(n, off - run[0].length);
+			linkHref(prev); if (!n.nodeValue) { var nx2 = prev.nextSibling; n.remove(); if (off > run[0].length && nx2) setCaret(nx2, 0); } return;
+		}
+		if (e.inputType === "insertText" && e.data && /\s/.test(e.data) && !(n.parentNode.closest && n.parentNode.closest("a"))) {
+			var before = n.nodeValue.slice(0, off), m = /(https?:\/\/[^\s<>"]+)\s$/.exec(before); if (!m) return;
+			var url = m[1].replace(TAILP, ""); if (url.length < 10) return;
+			var st = off - 1 - m[1].length, rg = document.createRange(); rg.setStart(n, st); rg.setEnd(n, st + url.length);
+			var a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener"; a.setAttribute("data-al", "1"); rg.surroundContents(a);
+			var nx = a.nextSibling; if (nx && nx.nodeType === 3) setCaret(nx, m[1].length - url.length + 1);
+		}
+	});
 	var wasFocused = null;
 	blocksEl.addEventListener("pointerdown", function (e) { wasFocused = document.activeElement; var el = e.target.closest(".nt-blk"); if (el) { var b = N.find(page.blocks, el.dataset.id); if (b) lastSpot = { x: b.x, y: b.y + el.offsetHeight + 16 }; } }, true);
 	blocksEl.addEventListener("click", function (e) {
@@ -2940,6 +3152,24 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MC;
 		else if (b.dataset.cmd === "superscript" || b.dataset.cmd === "subscript") scriptText(b.dataset.cmd);
 		else document.execCommand(b.dataset.cmd, false, null);
 	});
+	/* a zero-width space holds the caret in a new spot (outside a sup, inside a new size / font span) until the next typed character,
+	   which takes its place; syncText never saves it and leaving the box removes any left over */
+	function dropZw(tx, t) {
+		tx.addEventListener("input", function drop(ev) {
+			if (ev && /^format/.test(ev.inputType || "")) return;
+			tx.removeEventListener("input", drop);
+			if (!t.parentNode || t.nodeValue.charAt(0) !== "\u200B") return;
+			var s2 = getSelection(), at = s2.anchorNode === t ? s2.anchorOffset : -1;
+			if (t.nodeValue.length === 1) { if (at < 0) { t.remove(); syncText(tx.closest(".nt-blk")); } return; } t.deleteData(0, 1);
+			if (at > 0) { var r2 = document.createRange(); r2.setStart(t, at - 1); r2.collapse(true); s2.removeAllRanges(); s2.addRange(r2); }
+			syncText(tx.closest(".nt-blk"));
+		});
+	}
+	function stripZw(tx) {
+		var w = document.createTreeWalker(tx, NodeFilter.SHOW_TEXT), n, list = [];
+		while ((n = w.nextNode())) if (n.nodeValue.indexOf("\u200B") >= 0) list.push(n);
+		list.forEach(function (t) { t.nodeValue = t.nodeValue.replace(/\u200B/g, ""); var p = t.parentNode; if (!t.nodeValue) { t.remove(); if (p && p !== tx && p.tagName === "SPAN" && !p.textContent && !p.querySelector("img,br")) p.remove(); } });
+	}
 	/* superscript / subscript: turning one on turns the other off (the browser would nest <sub><sup>) */
 	function scriptText(cmd) {
 		var tx = editing(), r = caretRange(), tag = cmd === "superscript" ? "SUP" : "SUB";
@@ -2954,15 +3184,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MC;
 				var t = document.createTextNode("\u200B"); el.parentNode.insertBefore(t, after);
 				var nr = document.createRange(); nr.setStart(t, 1); nr.collapse(true); var sl = getSelection(); sl.removeAllRanges(); sl.addRange(nr);
 				if (!el.textContent) el.remove();
-				tx.addEventListener("input", function drop(ev) {
-					if (ev && /^format/.test(ev.inputType || "")) return;
-					tx.removeEventListener("input", drop);
-					if (!t.parentNode || t.nodeValue.charAt(0) !== "\u200B") return;
-					var s2 = getSelection(), at = s2.anchorNode === t ? s2.anchorOffset : -1;
-					if (t.nodeValue.length === 1) { if (at < 0) { t.remove(); syncText(tx.closest(".nt-blk")); } return; } t.deleteData(0, 1);
-					if (at > 0) { var r2 = document.createRange(); r2.setStart(t, at - 1); r2.collapse(true); s2.removeAllRanges(); s2.addRange(r2); }
-					syncText(tx.closest(".nt-blk"));
-				});
+				dropZw(tx, t);
 				if (el.tagName !== tag) document.execCommand(cmd, false, null);
 			} else document.execCommand(cmd, false, null);
 		} else {
@@ -2972,6 +3194,144 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MC;
 		}
 		if (tx) { syncText(tx.closest(".nt-blk")); touchPage(true); }
 	}
+	/* ---------- font and exact size (pt, like Word / OneNote; stored as px spans marked data-fs / data-ff) ---------- */
+	var fmtTx = null, fmtRange = null, FC = window.MESFontCat, fontBox = $("nt-fsz"), fontName = $("nt-ffname");
+	document.addEventListener("selectionchange", function () {
+		var tx = editing(); if (!tx) return; var sl = getSelection(); if (!sl.rangeCount) return; var r = sl.getRangeAt(0); if (!tx.contains(r.startContainer)) return;
+		fmtTx = tx; fmtRange = r.cloneRange(); showFmt(r, tx);
+	});
+	function ptOf(px) { return Math.round(px * 0.75 * 2) / 2; }
+	function showFmt(r, tx) {
+		var el = r.startContainer.nodeType === 1 ? r.startContainer : r.startContainer.parentNode; if (!el || !el.isConnected) return;
+		var cs = getComputedStyle(el);
+		if (document.activeElement !== fontBox) fontBox.value = String(ptOf(parseFloat(cs.fontSize) || 16));
+		var own = el.closest("[data-ff]"); fontName.textContent = own && tx.contains(own) && FC ? FC.familyOf(own.style.fontFamily) || "Default font" : "Default font";
+		fontName.style.fontFamily = own && tx.contains(own) ? own.style.fontFamily : "";
+	}
+	function backToText() {
+		if (!fmtTx || !fmtTx.isConnected || !fmtRange) { toast("Click in a text box first."); return null; }
+		var ky = window.scrollY, kt = scroll.scrollTop; fmtTx.focus({ preventScroll: true }); var sl = getSelection(); sl.removeAllRanges(); sl.addRange(fmtRange);
+		window.scrollTo(window.scrollX, ky); scroll.scrollTop = kt; return fmtTx;
+	}
+	function caretSpan(tx, prop, val, mark) {
+		var r = getSelection().getRangeAt(0), here = r.startContainer.nodeType === 3 ? r.startContainer.parentNode : r.startContainer;
+		if (here && here.tagName === "SPAN" && here !== tx && here.textContent === "\u200B") { here.style.setProperty(prop, val); here.setAttribute(mark, "1"); return; }
+		var sp = document.createElement("span"); sp.style.setProperty(prop, val); sp.setAttribute(mark, "1"); var t = document.createTextNode("\u200B"); sp.appendChild(t);
+		r.insertNode(sp); setCaret(t, 1); dropZw(tx, t);
+	}
+	function selectNodes(list) { if (!list.length) return; var r = document.createRange(); r.setStartBefore(list[0]); r.setEndAfter(list[list.length - 1]); var sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); }
+	function afterFmt(tx) { var sl = getSelection(); if (sl.rangeCount) fmtRange = sl.getRangeAt(0).cloneRange(); syncText(tx.closest(".nt-blk")); touchPage(true); layout(); }
+	function applySize(pt) {
+		pt = Math.max(1, Math.min(400, Math.round(pt * 2) / 2)); var tx = backToText(); if (!tx) return; var px = Math.round(pt * 4 / 3 * 100) / 100 + "px";
+		if (getSelection().getRangeAt(0).collapsed) { caretSpan(tx, "font-size", px, "data-fs"); afterFmt(tx); return; }
+		document.execCommand("styleWithCSS", false, false); document.execCommand("fontSize", false, "7");
+		var made = [];
+		tx.querySelectorAll('font[size="7"]').forEach(function (f) {
+			var sp = document.createElement("span"); sp.style.fontSize = px; sp.setAttribute("data-fs", "1"); if (f.getAttribute("face")) { sp.style.fontFamily = f.getAttribute("face"); sp.setAttribute("data-ff", "1"); }
+			if (f.style.cssText) sp.style.cssText += ";" + f.style.cssText.replace(/font-size[^;]*;?/g, ""); if (f.getAttribute("color")) sp.style.color = f.getAttribute("color");
+			while (f.firstChild) sp.appendChild(f.firstChild); f.replaceWith(sp); made.push(sp);
+			sp.querySelectorAll("[style]").forEach(function (d) { d.style.removeProperty("font-size"); d.removeAttribute("data-fs"); if (!d.getAttribute("style")) d.removeAttribute("style"); });
+			sp.querySelectorAll("font[size]").forEach(function (ff) { ff.removeAttribute("size"); });
+		});
+		selectNodes(made); afterFmt(tx);
+	}
+	fontBox.addEventListener("change", function () { var v = parseFloat(String(this.value).replace(",", ".")); if (v > 0) applySize(v); });
+	fontBox.addEventListener("keydown", function (e) { e.stopPropagation(); if (e.key === "Enter") { e.preventDefault(); var v = parseFloat(String(this.value).replace(",", ".")); if (v > 0) applySize(v); } else if (e.key === "Escape") { e.preventDefault(); backToText(); } });
+	/* Google Fonts used in a note are loaded when it shows; the browser keeps them */
+	var gLoaded = {};
+	function loadFont(name) {
+		if (!FC || !name || gLoaded[name] || !FC.googleCat(name)) return; gLoaded[name] = 1;
+		var urls = FC.googleUrls(name), i = 0;
+		(function next() { if (i >= urls.length) return; var l = document.createElement("link"); l.rel = "stylesheet"; l.href = urls[i++]; l.onerror = function () { l.remove(); next(); }; document.head.appendChild(l); })();
+	}
+	function loadUsedFonts(tx) { if (FC) tx.querySelectorAll("[data-ff]").forEach(function (el) { loadFont(FC.familyOf(el.style.fontFamily)); }); }
+	function applyFont(f) {
+		var tx = backToText(); if (!tx) return; var r = getSelection().getRangeAt(0);
+		if (!f) {   // back to the Notes font
+			if (r.collapsed) { caretSpan(tx, "font-family", getComputedStyle(tx).fontFamily, "data-ff"); afterFmt(tx); return; }
+			tx.querySelectorAll("[data-ff]").forEach(function (el) { if (r.intersectsNode(el)) { el.style.removeProperty("font-family"); el.removeAttribute("data-ff"); if (!el.getAttribute("style")) el.removeAttribute("style"); } });
+			afterFmt(tx); return;
+		}
+		var stk = FC.stack(f.name, f.cat); if (f.src === "google") loadFont(f.name);
+		if (r.collapsed) caretSpan(tx, "font-family", stk, "data-ff");
+		else { document.execCommand("styleWithCSS", false, true); document.execCommand("fontName", false, stk); tx.querySelectorAll('[style*="font-family"]').forEach(function (el) { el.setAttribute("data-ff", "1"); }); }
+		fontRecent = FC.pushRecent(fontRecent, f.name, 8); try { localStorage.setItem("mes-notes:fonts", JSON.stringify(fontRecent)); } catch (e) {}
+		afterFmt(tx); fontName.textContent = f.name; fontName.style.fontFamily = stk;
+	}
+	/* the font list: fonts on this computer (found by measuring, like /fonts) + Google Fonts, each drawn in itself */
+	var fontRecent = []; try { fontRecent = JSON.parse(localStorage.getItem("mes-notes:fonts") || "[]") || []; } catch (e) {}
+	var fontAll = null, ffPop = null, ffSrc = "all", ffSel = 0, ffRows = [];
+	function fontList() {
+		if (fontAll) return fontAll; fontAll = [];
+		var c = document.createElement("canvas").getContext("2d"), probe = "mmmmmmmmmmlliWQ@#0123ÆÖ", base = {};
+		["monospace", "serif", "sans-serif"].forEach(function (g) { c.font = "40px " + g; base[g] = c.measureText(probe).width; });
+		FC.LOCAL.forEach(function (x) {
+			if (FC.SYMBOL.test(x[0])) return;
+			var on = ["monospace", "serif", "sans-serif"].some(function (g) { c.font = "40px " + FC.quote(x[0]) + ", " + g; return Math.abs(c.measureText(probe).width - base[g]) > 0.5; });
+			if (on) fontAll.push({ name: x[0], cat: x[1], src: "local" });
+		});
+		var have = {}; fontAll.forEach(function (f) { have[f.name.toLowerCase()] = 1; });
+		FC.GOOGLE.forEach(function (x) { if (!have[x[0].toLowerCase()]) fontAll.push({ name: x[0], cat: x[1], src: "google" }); });
+		return fontAll;
+	}
+	var pvDone = {};
+	function previewRows() {
+		if (!ffPop || ffPop.hidden) return; var list = ffPop.querySelector(".nt-fflist"), lr = list.getBoundingClientRect();
+		ffRows.forEach(function (row) {
+			var f = row.__f; if (!f || f.src !== "google" || pvDone[f.name]) return; var rr = row.getBoundingClientRect(); if (rr.bottom < lr.top - 80 || rr.top > lr.bottom + 80) return;
+			pvDone[f.name] = 1; var alias = FC.safeFamily("MESnt", f.name);
+			fetch(FC.googleUrls(f.name, f.name)[0]).then(function (x) { return x.text(); }).then(function (css) {
+				var u = FC.firstFontUrl(css); if (!u) return; var ff = new FontFace(alias, "url(" + u + ")"); return ff.load().then(function (l) { document.fonts.add(l); ffRows.forEach(function (rw) { if (rw.__f === f) rw.querySelector("b").style.fontFamily = "'" + alias + "', " + (FC.GENERIC[f.cat] || "sans-serif"); }); });
+			}).catch(function () {});
+		});
+	}
+	function paintFonts() {
+		var q = ffPop.querySelector(".nt-ffq").value.trim().toLowerCase(), words = q ? q.split(/\s+/) : [], list = ffPop.querySelector(".nt-fflist"), all = fontList();
+		var pick = all.filter(function (f) { if (ffSrc !== "all" && f.src !== ffSrc) return false; var hay = (f.name + " " + f.cat).toLowerCase(); return words.every(function (w) { return hay.indexOf(w) >= 0; }); });
+		var rec = !words.length && ffSrc === "all" ? fontRecent.map(function (n) { return all.filter(function (f) { return f.name === n; })[0]; }).filter(Boolean) : [];
+		list.innerHTML = ""; ffRows = [];
+		function head(t) { var h = document.createElement("div"); h.className = "nt-ffhead"; h.textContent = t; list.appendChild(h); }
+		function row(f) {
+			var b = document.createElement("button"); b.type = "button"; b.className = "nt-ffrow"; b.__f = f;
+			var nm = document.createElement("b"); nm.textContent = f ? f.name : "Default font (Notes)"; if (f && f.src === "local") nm.style.fontFamily = FC.stack(f.name, f.cat);
+			var sm = document.createElement("small"); sm.textContent = f ? (f.src === "google" ? "Google Fonts" : "on this computer") : ""; b.appendChild(nm); b.appendChild(sm);
+			if (f && fontName.textContent === f.name) b.classList.add("is-on");
+			list.appendChild(b); ffRows.push(b);
+		}
+		if (!words.length) row(null);
+		if (rec.length) { head("Recently used"); rec.forEach(row); head("All fonts"); }
+		pick.forEach(row);
+		if (!pick.length) { var e = document.createElement("div"); e.className = "nt-ffhead"; e.textContent = "No font has that name."; list.appendChild(e); }
+		ffSel = 0; markSel(); requestAnimationFrame(previewRows);
+	}
+	function markSel() { ffRows.forEach(function (r, i) { r.classList.toggle("is-cur", i === ffSel); }); var c = ffRows[ffSel]; if (c) c.scrollIntoView({ block: "nearest" }); }
+	function closeFonts() { if (ffPop) ffPop.hidden = true; }
+	function openFonts() {
+		if (!FC) { toast("The font list did not load."); return; }
+		if (!ffPop) {
+			ffPop = document.createElement("div"); ffPop.className = "nt-ffpop"; ffPop.setAttribute("role", "dialog"); ffPop.setAttribute("aria-label", "Fonts");
+			ffPop.innerHTML = '<input class="nt-ffq" type="search" placeholder="Search fonts…" aria-label="Search fonts"><div class="nt-ffchips"><button type="button" data-src="all" aria-pressed="true">All</button><button type="button" data-src="local" aria-pressed="false">On this computer</button><button type="button" data-src="google" aria-pressed="false">Google Fonts</button></div><div class="nt-fflist" role="listbox"></div><div class="nt-ffnote">Google Fonts load from Google the first time you use one. Fonts on this computer only look the same on computers that have them.</div>';
+			$("nt").appendChild(ffPop);
+			var q = ffPop.querySelector(".nt-ffq"), list = ffPop.querySelector(".nt-fflist"), tm = 0;
+			q.addEventListener("input", function () { clearTimeout(tm); tm = setTimeout(paintFonts, 120); });
+			q.addEventListener("keydown", function (e) {
+				e.stopPropagation();
+				if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); ffSel = Math.max(0, Math.min(ffRows.length - 1, ffSel + (e.key === "ArrowDown" ? 1 : -1))); markSel(); }
+				else if (e.key === "Enter") { e.preventDefault(); var c = ffRows[ffSel]; if (c) { closeFonts(); applyFont(c.__f); } }
+				else if (e.key === "Escape") { e.preventDefault(); closeFonts(); backToText(); }
+			});
+			ffPop.querySelector(".nt-ffchips").addEventListener("click", function (e) { var b = e.target.closest("[data-src]"); if (!b) return; ffSrc = b.dataset.src; this.querySelectorAll("[data-src]").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); }); paintFonts(); });
+			list.addEventListener("mousedown", function (e) { if (e.target.closest(".nt-ffrow")) e.preventDefault(); });
+			list.addEventListener("click", function (e) { var b = e.target.closest(".nt-ffrow"); if (!b) return; closeFonts(); applyFont(b.__f); });
+			list.addEventListener("scroll", function () { requestAnimationFrame(previewRows); });
+			document.addEventListener("pointerdown", function (e) { if (ffPop && !ffPop.hidden && !ffPop.contains(e.target) && !e.target.closest("#nt-ffbtn")) closeFonts(); }, true);
+		}
+		var br = $("nt-ffbtn").getBoundingClientRect(), nr = $("nt").getBoundingClientRect();
+		ffPop.hidden = false; ffPop.style.left = Math.max(4, Math.min(br.left - nr.left, nr.width - ffPop.offsetWidth - 4)) + "px"; ffPop.style.top = (br.bottom - nr.top + 4) + "px";
+		ffPop.querySelector(".nt-ffq").value = ""; paintFonts(); ffPop.querySelector(".nt-ffq").focus();
+	}
+	$("nt-ffbtn").addEventListener("click", function () { if (ffPop && !ffPop.hidden) closeFonts(); else openFonts(); });
+
 	/* indent / outdent like OneNote: list items nest (browser indent), other lines move 30px in or out (margin-left, kept by sanitize) */
 	function topBlocks(tx, r) { return Array.prototype.filter.call(tx.children, function (c) { return !/^(UL|OL)$/.test(c.tagName) && r.intersectsNode(c); }); }
 	function indentText(out) {
@@ -2989,7 +3349,6 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MC;
 		return true;
 	}
 	$("nt-block").addEventListener("change", function () { var tx = editing(); if (tx) document.execCommand("formatBlock", false, this.value); this.value = "div"; });
-	$("nt-fs").addEventListener("change", function () { var tx = editing(); if (tx && this.value) document.execCommand("fontSize", false, this.value); this.value = ""; });
 	var keepRange = null;
 	["nt-fc", "nt-hc"].forEach(function (id) {
 		$(id).addEventListener("pointerdown", function () { var s = getSelection(); keepRange = s.rangeCount ? s.getRangeAt(0).cloneRange() : null; });
