@@ -2250,7 +2250,8 @@
 		m = document.createElement("div"); m.id = "xl-addmenu"; m.className = "xl-menu xl-addmenu"; m.setAttribute("role", "menu");
 		m.innerHTML = '<button type="button" role="menuitem" data-am="new">&#65291; New blank workbook</button>' +
 			'<button type="button" role="menuitem" data-am="open">&#128194;&#xFE0E; Open a file&hellip;<small>.xlsx, .xls, .ods, .csv (with a password too). Or drop a file anywhere on the page.</small></button>';
-		$("xl").appendChild(m); btn.setAttribute("aria-expanded", "true");
+		// inside the Fill-window card (z-index near the max), or the menu opens hidden behind it
+		(btn.closest("#xl-app") || $("xl")).appendChild(m); btn.setAttribute("aria-expanded", "true");
 		var r = btn.getBoundingClientRect(), w = m.offsetWidth;
 		var want = { x: Math.max(6, Math.min(r.left, window.innerWidth - w - 6)), y: r.bottom + 4 };
 		m.style.position = "fixed"; m.style.top = Math.round(want.y) + "px"; m.style.left = Math.round(want.x) + "px";
