@@ -2512,7 +2512,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MC;
 			$("nt-size").value = Math.min(24, p.s); if (document.activeElement !== $("nt-sizev")) $("nt-sizev").value = +(+p.s).toFixed(1);
 			placePenopt();
 		}
-		root.classList.toggle("nt-inking", !!INK[ui.tool]);
+		root.classList.toggle("nt-inking", !!INK[ui.tool]); if (lastDev) setDev(lastDev);
 		root.classList.toggle("nt-hand", ui.tool === "hand");
 	}
 	/* the colour + size strip floats just under the toolbar, lined up with the pens (it used to sit in the toolbar
@@ -2527,7 +2527,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MC;
 	window.addEventListener("resize", placePenopt); window.addEventListener("scroll", placePenopt, { passive: true });
 	$("nt-bar").addEventListener("scroll", function () { placePenopt(); root.querySelectorAll(".nt-dd > .nt-menu").forEach(function (m) { if (!m.hidden) fitMenu(m, m.parentNode.querySelector("button")); }); }, { passive: true });
 	if (window.ResizeObserver) new ResizeObserver(placePenopt).observe($("nt-bar"));
-	function setTool(t, pen) { autoPen = false; barrelPrev = null; if (pen != null) ui.pen = pen; ui.tool = t; if (t !== "lasso") { sel = null; paintSel(); } saveUi(); paintTools(); if (INK[t] && document.activeElement && document.activeElement.isContentEditable) document.activeElement.blur(); }
+	function setTool(t, pen) { autoPen = false; barrelPrev = null; if (pen != null) ui.pen = pen; ui.tool = t; if (t !== "lasso") { sel = null; paintSel(); } saveUi(); paintTools(); if (INK[t] && !(lastDev === "mouse" && devTool("mouse") === "type") && document.activeElement && document.activeElement.isContentEditable) document.activeElement.blur(); }
 	root.querySelector(".nt-tools").addEventListener("click", function (e) {
 		var b = e.target.closest("button"); if (!b) return;
 		if (b.dataset.tool) setTool(b.dataset.tool);
@@ -2562,10 +2562,22 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MC;
 	function toPage(e, r) { r = r || pg.getBoundingClientRect(); return { x: (e.clientX - r.left) / ui.z, y: (e.clientY - r.top) / ui.z }; }
 	var live = null, laser = [], pointers = {}, penSeen = 0, penDown = 0, panning = null, spaceHand = false, barrelPrev = null;
 	var cursorEl = $("nt-cursor");
+	/* Pen tablets (Huion, Wacom, Surface): once a pen has been used here, the pen writes and the mouse / touchpad types, clicks and
+	   selects, whatever tool is picked: no Esc needed to go between writing and typing. The picked pen / eraser / laser stays for
+	   the pen. Lasso and Hand still work with the mouse. Off in the Options ("The mouse draws too") or before any pen is seen. */
+	var lastDev = "";
+	function mouseTypes() { return !!ui.haspen && !ui.mdraw; }
+	function devTool(pt) { return pt === "mouse" && mouseTypes() && /^(pen|eraser|laser)$/.test(ui.tool) ? "type" : ui.tool; }
+	function setDev(d) {
+		if (d === "pen" && !ui.haspen) { ui.haspen = true; saveUi(); }
+		lastDev = d; var m = d === "mouse" && devTool("mouse") === "type" && INK[ui.tool];
+		if (root.classList.contains("nt-mtype") !== !!m) root.classList.toggle("nt-mtype", !!m);
+	}
 	function showCursor(e, drawing) {
 		var isPen = e.pointerType === "pen";
-		var want = (ui.tool === "pen" || ui.tool === "laser" || ui.tool === "eraser") && ((isPen && ui.cur) || (!isPen && e.pointerType === "mouse" && ui.mcur));
-		var big = ui.mcur && e.pointerType === "mouse" && !INK[ui.tool];
+		var et = devTool(e.pointerType);
+		var want = (et === "pen" || et === "laser" || et === "eraser") && ((isPen && ui.cur) || (!isPen && e.pointerType === "mouse" && ui.mcur));
+		var big = ui.mcur && e.pointerType === "mouse" && !INK[et];
 		if (!want && !big) { if (!cursorEl.hidden) cursorEl.hidden = true; root.classList.remove("nt-hidecur"); return; }
 		/* read the layout before writing any style: a read after a write makes the browser lay the page out again on every pen move */
 		var sr = stageRect(), p = curPen(), w;
@@ -2597,8 +2609,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MC;
 	   Moving the mouse or touchpad again after the pen switched itself on goes back to Type, so clicks reach the text. */
 	var autoPen = false, penHoverT = 0;
 	stage.addEventListener("pointermove", function (e) {
+		if (e.pointerType !== lastDev && (e.pointerType === "pen" || e.pointerType === "mouse")) setDev(e.pointerType);
 		if (e.pointerType === "pen") { penSeen = now(); if (!root.classList.contains("nt-penhover")) root.classList.add("nt-penhover"); clearTimeout(penHoverT); penHoverT = setTimeout(function () { if (!live) root.classList.remove("nt-penhover"); }, 2500); return; }
-		if (e.pointerType === "mouse" && !e.buttons && autoPen && !live && ui.tool === "pen" && Math.abs(e.movementX) + Math.abs(e.movementY) > 2) { autoPen = false; setTool("type"); }
+		if (e.pointerType === "mouse" && !mouseTypes() && !e.buttons && autoPen && !live && ui.tool === "pen" && Math.abs(e.movementX) + Math.abs(e.movementY) > 2) { autoPen = false; setTool("type"); }
 	});
 	stage.addEventListener("pointerdown", function (e) { if (e.pointerType === "touch" && root.classList.contains("nt-penhover") && now() - penSeen > 1500) root.classList.remove("nt-penhover"); }, true);
 	function isEraserEnd(e) { return e.pointerType === "pen" && (e.button === 5 || (e.buttons & 32)); }
@@ -2617,7 +2630,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MC;
 		if (e.target.closest(".nt-dt")) return;   /* the page's date / time editor */
 		pointers[e.pointerId] = e;
 		if (e.pointerType === "pen") { penSeen = penDown = now(); if (panning && panning.touch) panning = null; }
-		var tool = spaceHand || e.button === 1 ? "hand" : ui.tool;
+		if ((e.pointerType === "pen" || e.pointerType === "mouse") && e.pointerType !== lastDev) setDev(e.pointerType);
+		var tool = spaceHand || e.button === 1 ? "hand" : devTool(e.pointerType);
 		/* the pen's side (barrel) button held while the pen touches = lasso; the next plain pen touch outside the selection goes back to
 		   the tool it had. A right-drag with the mouse on the page does the same. */
 		var barrel = !isEraserEnd(e) && ((e.pointerType === "pen" && (e.button === 2 || (e.buttons & 2))) || (e.pointerType === "mouse" && e.button === 2 && !e.target.closest(".nt-blk")));
@@ -2630,6 +2644,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MC;
 		/* the text box being typed in is left to the pen too, so a tap there puts the cursor in the text */
 		if (e.pointerType === "pen" && !barrel && !spaceHand && !INK[tool] && ui.autopen !== false && !e.target.closest(".nt-bh, [data-h], button, a, iframe, video, input, select, textarea, label, [contenteditable]:focus, .nt-tx:focus-within")) { setTool("pen", ui.pens[ui.pen] ? ui.pen : 0); tool = "pen"; autoPen = true; }
 		if (isEraserEnd(e)) tool = "eraser";
+		if (e.pointerType === "pen" && INK[tool] && document.activeElement && document.activeElement.isContentEditable && root.contains(document.activeElement)) document.activeElement.blur();
 		if (holdKey) holdKey.used = true;
 		var touch = e.pointerType === "touch", touchNoDraw = touch && (!ui.finger || now() - penSeen < 3000);
 		/* a finger moves the page: in the pen tools (unless "Draw with a finger"), and in Type mode while the pen is near the screen,
@@ -2701,7 +2716,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MC;
 		delete pointers[e.pointerId];
 		if (e.pointerType === "pen") penDown = now();
 		if (panning && e.pointerId === panning.id) { var pn = panning; panning = null; if (pn.tap && e.type === "pointerup" && Math.hypot(e.clientX - pn.x, e.clientY - pn.y) < 8 && ui.tool === "type") newTextAt(pn.tap); return; }
-		if (typeDown && e.type === "pointerup") { var td = typeDown; typeDown = null; if (Math.hypot(e.clientX - td.x, e.clientY - td.y) < 6 && ui.tool === "type") newTextAt(td.p); return; }
+		if (typeDown && e.type === "pointerup") { var td = typeDown; typeDown = null; if (Math.hypot(e.clientX - td.x, e.clientY - td.y) < 6 && devTool(e.pointerType) === "type") newTextAt(td.p); return; }
 		if (!live || e.pointerId !== live.id) return;
 		if (pinch && e.pointerType === "touch") { live = null; drawLive(); return; }
 		var l = live; live = null;
@@ -3455,9 +3470,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MC;
 	/* ---------- view options ---------- */
 	function paintBg() { root.querySelectorAll("#nt-bgseg button").forEach(function (b) { b.classList.toggle("is-on", !!page && b.dataset.bg === page.bg); }); }
 	$("nt-bgseg").onclick = function (e) { var b = e.target.closest("button"); if (!b || !page) return; snap(); page.bg = b.dataset.bg; pg.className = "nt-page bg-" + page.bg; paintBg(); touchPage(true); };
-	[["nt-o-press", "press"], ["nt-o-autopen", "autopen"], ["nt-o-calc", "calc"], ["nt-o-popt", "popt"], ["nt-o-finger", "finger"], ["nt-o-cur", "cur"], ["nt-o-mcur", "mcur"], ["nt-o-light", "light"]].forEach(function (x) {
+	[["nt-o-press", "press"], ["nt-o-autopen", "autopen"], ["nt-o-mdraw", "mdraw"], ["nt-o-calc", "calc"], ["nt-o-popt", "popt"], ["nt-o-finger", "finger"], ["nt-o-cur", "cur"], ["nt-o-mcur", "mcur"], ["nt-o-light", "light"]].forEach(function (x) {
 		$(x[0]).checked = x[1] === "autopen" || x[1] === "popt" || x[1] === "calc" ? ui[x[1]] !== false : !!ui[x[1]];
-		$(x[0]).onchange = function () { ui[x[1]] = this.checked; saveUi(); if (x[1] === "light") { root.classList.toggle("nt-lightpage", ui.light); paintTools(); } if (x[1] === "popt") paintTools(); drawInk(); };
+		$(x[0]).onchange = function () { ui[x[1]] = this.checked; saveUi(); if (x[1] === "mdraw" && lastDev) setDev(lastDev); if (x[1] === "light") { root.classList.toggle("nt-lightpage", ui.light); paintTools(); } if (x[1] === "popt") paintTools(); drawInk(); };
 	});
 	root.classList.toggle("nt-lightpage", !!ui.light);
 	function zoomTo(z, cx, cy) {
@@ -3695,6 +3710,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MC;
 		if (mod && (e.key === "c" || e.key === "C") && sel && !typing) { e.preventDefault(); copySel(); return; }
 		if (mod && (e.key === "s" || e.key === "S")) { e.preventDefault(); flushAll().then(function () { if (api.cloud && api.cloud.linked && api.cloud.linked(api.cloudDoc())) api.cloud.save(api.cloudDoc()); else toast("Saved in this browser."); }); return; }
 		if (e.key === "Escape" && t && t.isContentEditable && t.closest(".nt-tx")) { e.preventDefault(); t.blur(); return; }
+		/* Huion / Wacom buttons send plain key presses (E = eraser while held). With a text box focused those used to type an "e"
+		   (or replace the selected words). While the pen is near the screen the eraser key is the pen button, not a letter. */
+		if (typing && !mod && !e.altKey && t.closest && t.closest(".nt-tx") && (root.classList.contains("nt-penhover") || now() - penSeen < 1200) && e.key.length === 1 && keyAction(e.key.toLowerCase()) === "eraser") { t.blur(); typing = false; }
 		if (typing || mod || e.altKey) return;
 		if ((e.key === "Delete" || e.key === "Backspace") && sel) { e.preventDefault(); delSel(); return; }
 		if (e.key === "Escape") {

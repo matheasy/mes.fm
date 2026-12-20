@@ -342,3 +342,6 @@
 	#nt .nt-ffrow small {font-family:system-ui, sans-serif; font-size:0.72em; color:var(--nt-muted); white-space:nowrap;}
 	#nt .nt-ffhead {padding:0.45em 0.7em 0.2em; font-size:0.75em; color:var(--nt-muted); font-family:system-ui, sans-serif;}
 	#nt .nt-ffnote {padding:0.4em 0.7em; font-size:0.75em; color:var(--nt-muted); border-top:1px solid var(--nt-line);}
+	/* pen tablet: the mouse types and clicks while a pen tool is picked for the pen */
+	#nt.nt-inking.nt-mtype .nt-page {cursor:auto; touch-action:auto;}
+	#nt.nt-inking.nt-mtype .nt-blk, #nt.nt-inking.nt-mtype .nt-head {pointer-events:auto;}
