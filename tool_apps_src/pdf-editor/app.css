@@ -170,3 +170,11 @@ html.pd-win-on #hdrBarTab, html.pd-win-on #compact-nav, html.pd-win-on .mes-bott
 #pd.pd-compact .pd-wsl {display:inline;}
 #pd.pd-compact .pd-top > #pd-winbtn {position:sticky;right:0;z-index:3;flex:none;margin-left:auto;min-width:auto;height:2.3em;padding:0 0.75em;border-radius:999px;border:0;background:#2563eb;color:#fff;font-weight:700;box-shadow:-10px 0 10px var(--pd-panel);}
 #pd.pd-compact.pd-win .pd-top > #pd-winbtn {background:#dc2626;}
+/* right-click menu on items / the page (copy, cut, paste here, duplicate, order, delete) */
+#pd .pd-ctx {position:absolute;z-index:80;min-width:13em;max-width:22em;padding:0.3em;background:var(--pd-panel);border:1px solid var(--pd-line);border-radius:0.5em;box-shadow:0 8px 26px #0009;display:flex;flex-direction:column;}
+#pd .pd-ctx button {display:flex;align-items:center;justify-content:space-between;gap:1.2em;width:100%;text-align:left;background:transparent;border:0;border-radius:0.35em;padding:0.5em 0.75em;color:var(--pd-text);font:inherit;cursor:pointer;}
+#pd .pd-ctx button:hover:not(:disabled), #pd .pd-ctx button:focus-visible {background:var(--pd-hover);outline:none;}
+#pd .pd-ctx button:disabled {opacity:0.5;cursor:default;}
+#pd .pd-ctx kbd {font:inherit;font-size:0.85em;color:var(--pd-dim);background:none;border:0;padding:0;box-shadow:none;}
+#pd .pd-ctx-sep {height:1px;margin:0.25em 0.4em;background:var(--pd-line);}
+.pd-compact #pd .pd-ctx button, #pd.pd-compact .pd-ctx button {padding:0.7em 0.8em;}

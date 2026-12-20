@@ -97,7 +97,7 @@
 			else if (a.t === "stamp") { add(swatches("Colour", COLORS, function () { return a.color; }, binder(a, "color", a), true)); }
 			else if (a.t === "note") { add(button("Edit comment", function () { editNote(PD.page(PD.sel.page), a); })); }
 			else if (a.t === "field") { add(fieldControls(a, a)); }
-			if (editing) return; add(button("Duplicate", function () { duplicateSel(); })); add(button("To front", function () { var p = PD.page(PD.sel.page); p.annots = p.annots.filter(function (x) { return x !== a; }).concat([a]); PD.repaint(p); PD.commit(); })); add(button("Delete", function () { PD.removeSel(); })); return;
+			if (editing) return; add(button("Duplicate", function () { duplicateSel(); })); add(button("Copy", function () { PD.copySel(); })); add(button("To front", function () { PD.orderSel(true); })); add(button("Delete", function () { PD.removeSel(); })); return;
 		}
 		if (t === "select") { add(el('<span class="pd-note">' + (PD.touchUI ? "Tap an item to select it, drag it (or its round handle) to move it, tap a selected text to type in it." : "Click an item to select it. Its options appear here.") + '</span>')); return; }
 		if (t === "text") add(textControls(P.text, null));
@@ -305,11 +305,50 @@
 		return new Promise(function (res) { var fr = new FileReader(); fr.onload = function () { var im = new Image(); im.onload = function () { var id = M.newId("i"); PD.images[id] = { data: fr.result, w: im.naturalWidth, h: im.naturalHeight }; res({ id: id, w: im.naturalWidth, h: im.naturalHeight }); }; im.onerror = function () { PD.toast("That picture could not be read"); res(null); }; im.src = fr.result; }; fr.readAsDataURL(file); });
 	};
 	PD.addImageData = function (data, w, h) { var id = M.newId("i"); PD.images[id] = { data: data, w: w, h: h }; return id; };
-	function duplicateSel() { var a = PD.selAnnot(); if (!a) return; var p = PD.page(PD.sel.page), c = JSON.parse(JSON.stringify(a)); c.id = M.newId("a"); delete c.coverOf; delete c.textId; M.move(c, 12, -12); p.annots.push(c); PD.sel = { page: p.id, id: c.id }; PD.repaint(p); PD.commit(); buildOpts(); }
+	/* ---------- copy / cut / paste / duplicate (+ right-click menu) ----------
+	   The clipboard keeps the item AND its picture data (pictures live in PD.images, which belongs to one tab), and is also kept in
+	   localStorage, so an item copied in one PDF can be pasted into another tab, after a reload, or in another browser tab. */
+	var CLIPKEY = "mes-pdf-editor:clip", pasteN = 0;
+	function cleanCopy(a) { var c = JSON.parse(JSON.stringify(a)); c.id = M.newId("a"); delete c.coverOf; delete c.textId; return c; }
+	function clipOf(a) { var c = { v: 1, a: JSON.parse(JSON.stringify(a)), img: null, t: Date.now() }; if (a.t === "img" && a.img && PD.images[a.img]) { var r = PD.images[a.img]; c.img = { data: r.data, w: r.w, h: r.h }; } return c; }
+	function readClip() { var c = null; try { c = JSON.parse(localStorage.getItem(CLIPKEY) || "null"); } catch (e) {} var m = PD.clip ? JSON.parse(PD.clip) : null; if (m && (!c || (m.t || 0) >= (c.t || 0))) c = m; return c && c.a ? c : null; }
+	function imgFor(c, a) { if (a.t !== "img") return; if (a.img && PD.images[a.img] && (!c.img || PD.images[a.img].data === c.img.data)) return; if (c.img) a.img = PD.addImageData(c.img.data, c.img.w, c.img.h); }
+	function duplicateSel() { var a = PD.selAnnot(); if (!a) return; var p = PD.page(PD.sel.page), c = cleanCopy(a); M.move(c, 12, -12); p.annots.push(c); PD.sel = { page: p.id, id: c.id }; PD.repaint(p); PD.commit(); buildOpts(); PD.emit("sel"); }
 	PD.duplicateSel = duplicateSel;
-	PD.nudge = function (dx, dy) { var a = PD.selAnnot(); if (!a) return false; var p = PD.page(PD.sel.page); M.move(a, dx, dy); PD.repaint(p); clearTimeout(PD._nt); PD._nt = setTimeout(function () { PD.commit(); }, 400); return true; };
-	PD.copySel = function () { var a = PD.selAnnot(); if (!a) return false; PD.clip = JSON.stringify(a); return true; };
-	PD.pasteClip = function () { if (!PD.clip || !PD.doc) return false; var p = PD.doc.pages[PD.cur], a = JSON.parse(PD.clip); a.id = M.newId("a"); delete a.coverOf; delete a.textId; M.move(a, 14, -14); p.annots.push(a); PD.sel = { page: p.id, id: a.id }; PD.repaint(p); PD.commit(); PD.emit("sel"); return true; };
+	PD.hasClip = function () { return !!readClip(); };
+	PD.copySel = function (quiet) { var a = PD.selAnnot(); if (!a) return false; var c = clipOf(a), s = JSON.stringify(c); PD.clip = s; pasteN = 0; try { localStorage.setItem(CLIPKEY, s); } catch (e) { try { localStorage.removeItem(CLIPKEY); } catch (e2) {} } if (!quiet) PD.toast("Copied. Paste with Ctrl+V, or right-click where it should go.", 2200); return true; };
+	PD.cutSel = function () { if (!PD.copySel(true)) return false; PD.removeSel(); PD.toast("Cut. Paste with Ctrl+V, or right-click where it should go.", 2200); return true; };
+	/* at = {page, x, y} (PDF points) puts the item's middle there; without it the copy lands a little down-right of the original, further each time */
+	PD.pasteClip = function (at) {
+		var c = readClip(); if (!c || !PD.doc) return false; var p = at ? at.page : PD.doc.pages[PD.cur], a = cleanCopy(c.a); imgFor(c, a);
+		if (at) { var b = M.bbox(a); M.move(a, at.x - (b.x + b.w / 2), at.y - (b.y + b.h / 2)); pasteN = 0; }
+		else { pasteN++; var b0 = M.bbox(a); if (b0.x > p.x0 + p.W || b0.x + b0.w < p.x0 || b0.y > p.y0 + p.H || b0.y + b0.h < p.y0) M.move(a, p.x0 + p.W / 2 - b0.x - b0.w / 2, p.y0 + p.H / 2 - b0.y - b0.h / 2); else M.move(a, 14 * pasteN, -14 * pasteN); }
+		keepOn(p, a); p.annots.push(a); PD.sel = { page: p.id, id: a.id }; PD.setTool("select"); PD.repaint(p); PD.commit(); buildOpts(); PD.emit("sel"); return true;
+	};
+	PD.orderSel = function (front) { var a = PD.selAnnot(); if (!a) return; var p = PD.page(PD.sel.page), rest = p.annots.filter(function (x) { return x !== a; }); p.annots = front ? rest.concat([a]) : [a].concat(rest); PD.repaint(p); PD.commit(); };
+	var ctxMenu = null;
+	function closeCtx() { if (ctxMenu) { ctxMenu.remove(); ctxMenu = null; } }
+	function openCtx(e, items) {
+		closeCtx(); var root = $("pd"), r = root.getBoundingClientRect(), m = document.createElement("div"); m.className = "pd-ctx"; m.setAttribute("role", "menu");
+		items.forEach(function (it) { if (it === "-") { m.appendChild(el('<div class="pd-ctx-sep"></div>')); return; } var b = el('<button type="button" role="menuitem"><span>' + it[0] + '</span>' + (it[2] ? '<kbd>' + it[2] + '</kbd>' : "") + '</button>'); b.disabled = !!it[3]; b.onclick = function () { closeCtx(); it[1](); }; m.appendChild(b); });
+		root.appendChild(m); var w = m.offsetWidth, h = m.offsetHeight, x = Math.min(e.clientX - r.left, r.width - w - 4), y = e.clientY - r.top; if (y + h > r.height - 4) y = Math.max(4, y - h); m.style.left = Math.max(4, x) + "px"; m.style.top = y + "px"; ctxMenu = m;
+		var f = m.querySelector("button:not(:disabled)"); if (f) f.focus({ preventScroll: true });
+		m.addEventListener("keydown", function (k) { var bs = [].slice.call(m.querySelectorAll("button:not(:disabled)")), i = bs.indexOf(document.activeElement); if (k.key === "Escape") { k.preventDefault(); closeCtx(); } else if (k.key === "ArrowDown" || k.key === "ArrowUp") { k.preventDefault(); var n = bs[(i + (k.key === "ArrowDown" ? 1 : bs.length - 1)) % bs.length]; if (n) n.focus(); } k.stopPropagation(); });
+	}
+	document.addEventListener("pointerdown", function (e) { if (ctxMenu && !ctxMenu.contains(e.target)) closeCtx(); }, true);
+	window.addEventListener("blur", closeCtx); document.addEventListener("scroll", closeCtx, true);
+	var MOD = "Ctrl+";   /* Ctrl works on a Mac too (keys check ctrlKey or metaKey) */
+	function onCtx(e) {
+		if (!PD.doc || editing) return; var c = ctxOf(e); if (!c) return; var a = M.pick(c.p.annots, c.x, c.y, c.tol);
+		if (!a) { var s = window.getSelection && String(window.getSelection() || ""); if (s.trim()) return; }   // right-click on the page's own selected text: the browser's menu (Copy)
+		e.preventDefault(); setCur(c.p); var here = { page: c.p, x: c.x, y: c.y }, has = PD.hasClip();
+		if (a) {
+			if (PD.tool !== "select") PD.setTool("select"); PD.select(c.p, a); buildOpts();
+			openCtx(e, [["Copy", function () { PD.copySel(); }, MOD + "C"], ["Cut", function () { PD.cutSel(); }, MOD + "X"], ["Paste here", function () { PD.pasteClip(here); }, MOD + "V", !has], ["Duplicate", duplicateSel, MOD + "D"], "-",
+				["Bring to front", function () { PD.orderSel(true); }], ["Send to back", function () { PD.orderSel(false); }], "-", ["Delete", function () { PD.removeSel(); }, "Del"]]);
+		} else openCtx(e, [["Paste here", function () { PD.pasteClip(here); }, MOD + "V", !has]].concat(has ? [] : [["Copy an item first (select it, then " + MOD + "C)", function () {}, "", true]]));
+	}
+	$("pd-view").addEventListener("contextmenu", onCtx);
 
 	/* ---------- page list (thumbnails): rotate, delete, duplicate, reorder, add ---------- */
 	var thumbQueue = Promise.resolve();
