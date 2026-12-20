@@ -678,7 +678,7 @@
 						if (!d[0]) return;
 						var objs = parseDrawing(d[0], parseRels(d[1], drel.target));
 						return Promise.all(objs.map(function (o) {
-							if (o.type === "chart") return T(o.target).then(function (cs) { try { o.chart = cs ? parseChart(cs, model.theme) : null; } catch (e) { o.chart = null; } if (o.chart) sh.objects.push(o); });
+							if (o.type === "chart") return T(o.target).then(function (cs) { try { o.chart = cs ? parseChart(cs, model.theme) : null; o.refs = cs ? (cs.match(/<(?:\w+:)?f>[^<]*<\/(?:\w+:)?f>/g) || []).map(function (m) { return m.replace(/<[^>]+>/g, "").replace(/&apos;/g, "'").replace(/&amp;/g, "&"); }).filter(function (f, i, a) { return a.indexOf(f) === i; }).slice(0, 400) : []; } catch (e) { o.chart = null; } if (o.chart) sh.objects.push(o); });
 							if (o.type === "pic") return entryBytes(z, o.target, inflate).then(function (b) { if (b) { o.bytes = b; o.mime = /\.png$/i.test(o.target) ? "image/png" : /\.gif$/i.test(o.target) ? "image/gif" : /\.svg$/i.test(o.target) ? "image/svg+xml" : /\.(jpe?g)$/i.test(o.target) ? "image/jpeg" : /\.emf$/i.test(o.target) ? "" : "image/" + (o.target.split(".").pop() || "png"); if (o.mime) sh.objects.push(o); } });
 						}));
 					})); }
@@ -1261,10 +1261,11 @@
 					if (/<sheetViews>[\s\S]*?<\/sheetViews>|<sheetViews\/>/.test(s)) s = s.replace(/<sheetViews>[\s\S]*?<\/sheetViews>|<sheetViews\/>/, sv);
 					else s = s.replace(/(<sheetFormatPr|<cols|<sheetData)/, sv + "$1");
 					var sm = si.model;
-					if (sm && model && (info.structOk || info.rowsOk)) {
+					var sOk = si.structOk != null ? si.structOk : info.structOk, rOk = si.rowsOk != null ? si.rowsOk : info.rowsOk;
+					if (sm && model && (sOk || rOk)) {
 						if (sm.cfRaw && sm.cfRaw.length) { s = insertBefore(s, AFTER_CF, sm.cfRaw.join("")); report.cf += sm.cfRaw.length; }
 						var relN = 0, rid = function () { var id; do { id = "rIdMes" + (++relN); } while (relsRaw && relsRaw.indexOf('Id="' + id + '"') >= 0); return id; };
-						if (sm.drawingPart && info.structOk) {
+						if (sm.drawingPart && sOk) {
 							var id = rid(); newRels.push('<Relationship Id="' + id + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="' + relRel(part, sm.drawingPart) + '"/>');
 							s = insertBefore(s, AFTER_DRAWING, '<drawing r:id="' + id + '"/>');
 							copyTree(sm.drawingPart);

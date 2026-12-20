@@ -2831,7 +2831,7 @@
 						if (!d[0]) return;
 						var objs = parseDrawing(d[0], parseRels(d[1], drel.target));
 						return Promise.all(objs.map(function (o) {
-							if (o.type === "chart") return T(o.target).then(function (cs) { try { o.chart = cs ? parseChart(cs, model.theme) : null; } catch (e) { o.chart = null; } if (o.chart) sh.objects.push(o); });
+							if (o.type === "chart") return T(o.target).then(function (cs) { try { o.chart = cs ? parseChart(cs, model.theme) : null; o.refs = cs ? (cs.match(/<(?:\w+:)?f>[^<]*<\/(?:\w+:)?f>/g) || []).map(function (m) { return m.replace(/<[^>]+>/g, "").replace(/&apos;/g, "'").replace(/&amp;/g, "&"); }).filter(function (f, i, a) { return a.indexOf(f) === i; }).slice(0, 400) : []; } catch (e) { o.chart = null; } if (o.chart) sh.objects.push(o); });
 							if (o.type === "pic") return entryBytes(z, o.target, inflate).then(function (b) { if (b) { o.bytes = b; o.mime = /\.png$/i.test(o.target) ? "image/png" : /\.gif$/i.test(o.target) ? "image/gif" : /\.svg$/i.test(o.target) ? "image/svg+xml" : /\.(jpe?g)$/i.test(o.target) ? "image/jpeg" : /\.emf$/i.test(o.target) ? "" : "image/" + (o.target.split(".").pop() || "png"); if (o.mime) sh.objects.push(o); } });
 						}));
 					})); }
@@ -3414,10 +3414,11 @@
 					if (/<sheetViews>[\s\S]*?<\/sheetViews>|<sheetViews\/>/.test(s)) s = s.replace(/<sheetViews>[\s\S]*?<\/sheetViews>|<sheetViews\/>/, sv);
 					else s = s.replace(/(<sheetFormatPr|<cols|<sheetData)/, sv + "$1");
 					var sm = si.model;
-					if (sm && model && (info.structOk || info.rowsOk)) {
+					var sOk = si.structOk != null ? si.structOk : info.structOk, rOk = si.rowsOk != null ? si.rowsOk : info.rowsOk;
+					if (sm && model && (sOk || rOk)) {
 						if (sm.cfRaw && sm.cfRaw.length) { s = insertBefore(s, AFTER_CF, sm.cfRaw.join("")); report.cf += sm.cfRaw.length; }
 						var relN = 0, rid = function () { var id; do { id = "rIdMes" + (++relN); } while (relsRaw && relsRaw.indexOf('Id="' + id + '"') >= 0); return id; };
-						if (sm.drawingPart && info.structOk) {
+						if (sm.drawingPart && sOk) {
 							var id = rid(); newRels.push('<Relationship Id="' + id + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="' + relRel(part, sm.drawingPart) + '"/>');
 							s = insertBefore(s, AFTER_DRAWING, '<drawing r:id="' + id + '"/>');
 							copyTree(sm.drawingPart);
@@ -5382,10 +5383,20 @@
 	// rows Excel saved as hidden came back hidden, which looked like the file had gone back to its saved filter
 	function keepTov(old) {
 		Object.keys(old || {}).forEach(function (n) {
-			var o = old[n], w = wb.Sheets[n], x = w && sx(w); if (!o || !o.tov || !x || !x.tables) return;
+			var o = old[n], w = wb.Sheets[n], x = w && sx(w); if (!o || !x) return;
+			var tabs = (x.tables || []).concat(w["!mestables"] || []), byName = {};
+			tabs.forEach(function (t) { if (t && t.g && t.name) byName[t.name] = t; });
 			var tov = {}, any = false;
-			Object.keys(o.tov).forEach(function (name) { x.tables.forEach(function (t) { if (t.name === name && t.g) { tov[name] = [t.g.s.r + (t.header ? 1 : 0), t.g.e.r - (t.totals ? 1 : 0)]; any = true; } }); });
-			if (any) views[n] = { sort: null, filters: [], rows: null, tov: tov };
+			Object.keys(o.tov || {}).forEach(function (name) { var t = byName[name]; if (t) { tov[name] = [t.g.s.r + (t.header ? 1 : 0), t.g.e.r - (t.totals ? 1 : 0)]; any = true; } });
+			// a table's column filters stay too (a sort of the table or a row added to it used to clear every filter of the sheet):
+			// moved with the table's new rows, and with its columns when the filter knows which column of the table it is (tc)
+			var keep = [];
+			(o.filters || []).forEach(function (f) {
+				var t = f.t && byName[f.t]; if (!t) return;
+				var c = f.tc != null ? t.g.s.c + f.tc : f.c; if (c < t.g.s.c || c > t.g.e.c) return;
+				keep.push(Object.assign({}, f, { c: c, r1: t.g.s.r + (t.header ? 1 : 0), r2: t.g.e.r - (t.totals ? 1 : 0) }));
+			});
+			if (any || keep.length) views[n] = { sort: null, filters: keep, rows: null, tov: any ? tov : undefined };
 		});
 	}
 	function afterStruct(old) { resetCalc(); views = {}; keepTov(old); si = Math.min(si, wb.SheetNames.length - 1); dims(); layout(); ensureView(); renderSheets(); clampSel(); }
@@ -5393,17 +5404,22 @@
 		if (editing) commitEdit();
 		var hadView = isSF(), oldViews = Object.assign({}, views);
 		if (view()) { views[wb.SheetNames[si]] = null; layout(); }
-		if (file && soft === "rows") file.rowStructN = (file.rowStructN || 0) + 1;
-		else if (file && !soft) file.structN = (file.structN || 0) + 1;
-		var before = snapshot(), s0 = si;
+		var before = snapshot(), s0 = si, nm0 = wb.SheetNames[si], names0 = wb.SheetNames.join("\u0001");
 		var changedF = fn(); stale = {};
+		// which sheets had rows / columns changed: only charts, pictures, tables and conditional formatting of THOSE sheets (or charts
+		// reading them) can no longer be copied as they were. It used to be the whole workbook: adding a row to a table on one
+		// sheet made every save drop the charts of all the other sheets (a "Sleep Chart" sheet lost its chart that way)
+		if (file && (soft === "rows" || !soft)) {
+			if (wb.SheetNames.join("\u0001") !== names0) file.structN = (file.structN || 0) + 1;   // sheets added / renamed / deleted
+			else { var ch = soft === "rows" ? (file.rowSheets || (file.rowSheets = {})) : (file.colSheets || (file.colSheets = {})); ch[nm0] = 1; if (wb.SheetNames[si] !== nm0) ch[wb.SheetNames[si]] = 1; }
+		}
 		var after = snapshot();
 		resetCalc();
 		if (changedF && changedF.length) { var C = ensureCalc(), res = C.recalc(changedF); res.stale.forEach(function (p) { stale[p.si + ":" + p.r + ":" + p.c] = p.unknown; }); }
 		pushUndo({ k: "struct", before: before, after: after, si: s0, label: label });
 		afterStruct(oldViews); jStruct();
 		afterChange(true);
-		if (hadView) note("The sort / filter view was cleared before changing rows or columns.");
+		if (hadView && !isSF()) note("The sort / filter view was cleared before changing rows or columns.");
 	}
 	function adjustAll(op) {
 		var changed = [];
@@ -7070,7 +7086,14 @@
 	// .xlsx bytes: SheetJS writes the cells, then ooxml.js grafts back the original styles, theme, freeze panes, tables, charts,
 	// pictures and conditional formatting (only the last four need the rows / columns / sheets to be unchanged since opening)
 	function graftInfo() {
-		var pkg = pkgOf(), info = { sheets: [], extraXfs: [], structOk: !!pkg && !(file && (file.structN > 0 || file.rowStructN > 0)), rowsOk: !!pkg && !(file && file.structN > 0), tableHeaders: {}, tableRefs: {}, active: si }, lost = {};
+		var rowCh = file && file.rowSheets || {}, colCh = file && file.colSheets || {}, glob = !!(file && (file.structN > 0 || file.rowStructN > 0));
+		var anyCh = Object.keys(rowCh).concat(Object.keys(colCh));
+		var pkg = pkgOf(), info = { sheets: [], extraXfs: [], structOk: !!pkg && !glob && !anyCh.length, rowsOk: !!pkg && !glob && !Object.keys(colCh).length, tableHeaders: {}, tableRefs: {}, active: si }, lost = {};
+		// per sheet: its drawing (charts, pictures) is kept when neither it nor a sheet its charts read had rows / columns changed;
+		// its tables / conditional formatting when it had no columns changed (rows are followed)
+		var readsChanged = function (sm) { return (sm.objects || []).some(function (o) { return o.type === "chart" && (o.refs || []).some(function (f) { return anyCh.some(function (n) { var q = n.replace(/'/g, "''"); return f.indexOf("'" + q + "'!") >= 0 || f.indexOf(n + "!") === 0 || f.indexOf("," + n + "!") >= 0 || f.indexOf("(" + n + "!") >= 0; }); }); }); };
+		var sheetOk = function (n, sm) { return !!pkg && !glob && !rowCh[n] && !colCh[n] && !(sm && readsChanged(sm)); };
+		var sheetRowsOk = function (n) { return !!pkg && !glob && !colCh[n]; };
 		// a book with no styles.xml of its own (new, CSV...) that has cells formatted here gets a plain one to add the formats to
 		var baseRaw = pkg ? pkg.styles.raw : (anyMl() ? BASE_STYLES : null); if (!pkg && baseRaw) info.baseStyles = baseRaw;
 		var raws = baseRaw ? O.rawXfs(baseRaw) : [], next = raws.length, nextFmt = baseRaw ? O.maxFmtId(baseRaw) + 1 : 164, made = {}, fmtIds = {};
@@ -7118,17 +7141,18 @@
 				if (sm && sm.tables) sm.tables.forEach(function (t) { if (!t.header) return; var row0 = d[t.g.s.r] || [], names = []; for (var c2 = t.g.s.c; c2 <= t.g.e.c; c2++) names.push(row0[c2] ? disp(row0[c2]) : null); info.tableHeaders[t.part] = names; });
 				if (sm && sm.tables && views[n] && views[n].tov) sm.tables.forEach(function (t) { if (views[n].tov[t.name] && t.part) (info.tableUnfilter || (info.tableUnfilter = {}))[t.part] = 1; });
 				if (sm && sm.tables) sm.tables.forEach(function (t) { var af = { s: t.g.s, e: { r: t.g.e.r - (t.totals ? 1 : 0), c: t.g.e.c } }; info.tableRefs[t.part] = { ref: X.rangeA1(t.g), af: X.rangeA1(af) }; });
-				if (sm && !info.structOk) { if (sm.objects && sm.objects.some(function (o) { return o.type === "chart"; })) lost.charts = 1; if (sm.objects && sm.objects.some(function (o) { return o.type === "pic"; })) lost.pictures = 1; }
-				if (sm && !info.rowsOk) { if (sm.tables && sm.tables.length) lost["table formats"] = 1; if (sm.cfRaw && sm.cfRaw.length) lost["conditional formatting"] = 1; }
+				var sOk = sheetOk(n, sm), rOk = sheetRowsOk(n);
+				if (sm && !sOk) { if (sm.objects && sm.objects.some(function (o) { return o.type === "chart"; })) lost.charts = 1; if (sm.objects && sm.objects.some(function (o) { return o.type === "pic"; })) lost.pictures = 1; }
+				if (sm && !rOk) { if (sm.tables && sm.tables.length) lost["table formats"] = 1; if (sm.cfRaw && sm.cfRaw.length) lost["conditional formatting"] = 1; }
 			}
 			var rm = w["!rows"]; if (rm) for (var hr = 0; hr < rm.length; hr++) if (rm[hr] && rm[hr].hidden) (rowAttrs || (rowAttrs = {}))[hr] = ' hidden="1"';
 			var add = mineParts(w, info.sheets.length);
 			if (sm && sm.drawingPart && add.some(function (a) { return a.tag === "drawing"; })) { add = add.filter(function (a) { return a.tag !== "drawing"; }); lost["new charts (this sheet already has a drawing)"] = 1; }
 			var gv = w["!mesgrid"] != null ? Object.assign({}, sm && sm.view, { showGridLines: !!w["!mesgrid"] }) : null;
-			info.sheets.push({ model: sm, view: gv, freeze: w["!mesfrz"] || (sm && sm.pane ? { r: sm.pane.r, c: sm.pane.c } : (!sm && !pkg && S.freeze ? { r: 1, c: 0 } : null)), cells: cells, stubs: stubs, rowAttrs: rowAttrs, add: add });
+			info.sheets.push({ structOk: pkg ? sheetOk(n, sm) : false, rowsOk: pkg ? sheetRowsOk(n) : false, model: sm, view: gv, freeze: w["!mesfrz"] || (sm && sm.pane ? { r: sm.pane.r, c: sm.pane.c } : (!sm && !pkg && S.freeze ? { r: 1, c: 0 } : null)), cells: cells, stubs: stubs, rowAttrs: rowAttrs, add: add });
 		});
 		if (PV && pvSaveInfo(info)) lost["pivot tables (their data was not found)"] = 1;
-		info.chartFmt = []; if (info.structOk) wb.SheetNames.forEach(function (n) { var x2 = sx(wb.Sheets[n]); (x2 && x2.objects || []).forEach(function (o) { if (o.type === "chart" && o.fmt && o.target) info.chartFmt.push({ target: o.target, fmt: o.fmt }); }); });
+		info.chartFmt = []; wb.SheetNames.forEach(function (n) { var x2 = sx(wb.Sheets[n]); if (!x2 || !sheetOk(n, x2)) return; (x2 && x2.objects || []).forEach(function (o) { if (o.type === "chart" && o.fmt && o.target) info.chartFmt.push({ target: o.target, fmt: o.fmt }); }); });
 		info.lost = Object.keys(lost);
 		return info;
 	}
@@ -7908,7 +7932,7 @@
 			if (f.c === c) return;
 			var seen = {}, all = 0, keep = [];
 			for (var r = r1; r <= r2; r++) { var tx = String(disp(d[r] ? d[r][f.c] : undefined)).trim(); if (tx in seen) continue; seen[tx] = 1; all++; if (f.vals.indexOf(tx.toLowerCase()) >= 0 || (tx === "" && f.blank)) keep.push(tx); }
-			vs.filters.push({ c: f.c, op: "in", vals: keep, t: t.name, r1: r1, r2: r2, v: keep.length + " of " + all + " values" });
+			vs.filters.push({ c: f.c, tc: f.c - t.g.s.c, op: "in", vals: keep, t: t.name, r1: r1, r2: r2, v: keep.length + " of " + all + " values" });
 		});
 	}
 	function tableView(t, c) {
@@ -7972,7 +7996,7 @@
 		var apply = function () {
 			var vals = order.filter(function (o) { return tick[o.t]; }).map(function (o) { return o.t; });
 			fileFilters(t, c, r1, r2); var vs = vstate(); vs.filters = vs.filters.filter(function (f) { return !(f.c === c && f.t === t.name); });
-			if (vals.length < order.length) vs.filters.push({ c: c, op: "in", vals: vals, t: t.name, r1: r1, r2: r2, v: vals.length + " of " + order.length + " values" });
+			if (vals.length < order.length) vs.filters.push({ c: c, tc: c - t.g.s.c, op: "in", vals: vals, t: t.name, r1: r1, r2: r2, v: vals.length + " of " + order.length + " values" });
 			tableView(t, c); renderFilterBar(); status();
 		};
 		var r = btn.getBoundingClientRect();
@@ -7984,7 +8008,7 @@
 			if (a === "ok") { closeTf(); apply(); return; }
 			closeTf();
 			if (a === "asc") sortTable(t, c, 1); else if (a === "desc") sortTable(t, c, -1);
-			else if (a === "contains") { var val = window.prompt("Show only the rows where " + cname + " contains:", ""); if (val) { fileFilters(t, c, r1, r2); var vs = vstate(); vs.filters = vs.filters.filter(function (f) { return !(f.c === c && f.t === t.name); }); vs.filters.push({ c: c, op: "contains", v: val, t: t.name, r1: r1, r2: r2 }); tableView(t, c); renderFilterBar(); } }
+			else if (a === "contains") { var val = window.prompt("Show only the rows where " + cname + " contains:", ""); if (val) { fileFilters(t, c, r1, r2); var vs = vstate(); vs.filters = vs.filters.filter(function (f) { return !(f.c === c && f.t === t.name); }); vs.filters.push({ c: c, tc: c - t.g.s.c, op: "contains", v: val, t: t.name, r1: r1, r2: r2 }); tableView(t, c); renderFilterBar(); } }
 			else if (a === "clear") { fileFilters(t, c, r1, r2); var v2 = vstate(); v2.filters = v2.filters.filter(function (f) { return !(f.c === c && f.t === t.name); }); tableView(t, c); renderFilterBar(); }
 		});
 		setTimeout(function () { var f = m.querySelector("button"); if (f) f.focus(); }, 0);
