@@ -949,6 +949,7 @@
 		var empty = value == null || value === "";
 		switch (f.op) {
 			case "in": return (f.vals || []).indexOf(t.trim()) >= 0;   // a ticked-values list (table header menu), by the shown text
+			case "fin": { var tl = lo.trim(); return tl === "" ? !!f.blank : (f.vals || []).indexOf(tl) >= 0; }   // a table filter saved in the file (lower-case values)
 			case "blank": return empty;
 			case "notblank": return !empty;
 			case "contains": return lo.indexOf(ql) >= 0;
@@ -966,6 +967,48 @@
 			}
 		}
 		return true;
+	}
+	// the filters saved with a sheet's tables, as view filters (op "fin"), for tables whose filter the page understands (fok)
+	// and has not been changed here (tov[name]): a row of such a table then shows only if it passes every column's filter,
+	// judged by its values, like Excel, instead of by the hidden flags in the file (out of date once cells change).
+	// Returns {filters, ranges: [[r1, r2]]} (the data rows of those tables: their hidden flags are not used)
+	function tableFileFilters(tables, tov) {
+		var out = { filters: [], ranges: [] };
+		(tables || []).forEach(function (t) {
+			if (!t || !t.g || !t.fcols || !t.fcols.length || t.fok === false || (tov && tov[t.name])) return;
+			var r1 = t.g.s.r + (t.header ? 1 : 0), r2 = t.g.e.r - (t.totals ? 1 : 0); if (r2 < r1) return;
+			out.ranges.push([r1, r2]);
+			t.fcols.forEach(function (f) { out.filters.push({ c: f.c, op: "fin", vals: f.vals, blank: f.blank, t: t.name, r1: r1, r2: r2, file: true }); });
+		});
+		return out;
+	}
+	/* ---------- AutoFit (row heights / column widths from measured text) ---------- */
+	// heights: the measured heights (screen px at zoom zm) of a row's cells. Returns the row height in points to store
+	// (hpt, 1.6 screen px a point at 100%, rounded up to 0.25), or null = the normal height (nothing more than 3 px taller than defPx)
+	function fitRowPt(heights, zm, defPx) {
+		zm = zm || 1; var mx = 0;
+		(heights || []).forEach(function (h) { if (h > mx) mx = h; });
+		if (!(mx > (defPx || 24 * zm) + 3 * zm)) return null;   // one line of wrapped text (2 px padding) still fits the normal row
+		return Math.min(409, Math.ceil(mx / zm / 1.6 * 4 - 1e-6) / 4);
+	}
+	// widths: the measured text widths (screen px at zoom zm) of a column's cells, pad = padding + room for a filter button
+	// (screen px). Returns the width to store in px at 100% (wpx), between min and max (default 24..900)
+	function fitColPx(widths, zm, pad, min, max) {
+		zm = zm || 1; var mx = 0;
+		(widths || []).forEach(function (w) { if (w > mx) mx = w; });
+		return Math.max(min || 24, Math.min(max || 900, Math.ceil((mx + (pad || 0)) / zm)));
+	}
+	// what an AutoFit covers. o: {mode: "row"|"col"|"all"|"" (the selection kind), r1, r2, c1, c2 (the selected actual rows /
+	// columns), table: {r1, r2, c1, c2} | null (the table the cursor is in), whole: true = the whole sheet, nrows, ncols}
+	// -> {rows: [r1, r2], cols: [c1, c2], what: "sheet"|"table"|"selection"}
+	function fitScope(o) {
+		var all = { rows: [0, Math.max(0, (o.nrows || 1) - 1)], cols: [0, Math.max(0, (o.ncols || 1) - 1)], what: "sheet" };
+		if (o.whole || o.mode === "all") return all;
+		var one = o.r1 === o.r2 && o.c1 === o.c2;
+		if (one && o.table) return { rows: [o.table.r1, o.table.r2], cols: [o.table.c1, o.table.c2], what: "table" };
+		if (o.mode === "row") return { rows: [o.r1, o.r2], cols: all.cols, what: "selection" };
+		if (o.mode === "col") return { rows: all.rows, cols: [o.c1, o.c2], what: "selection" };
+		return { rows: [o.r1, o.r2], cols: [o.c1, o.c2], what: "selection" };
 	}
 	// opts: {nrows, header (true = row 0 / a number n = rows 0..n-1 stay first and are never filtered), hidden(r) (rows left out), sort: {c, dir: 1|-1} | null, filters: [{c, op, v}],
 	//        value(r, c), text(r, c)}. Returns the row indexes to show, in order (null when there is nothing to do).
@@ -1025,7 +1068,7 @@
 		fmtGeneral: fmtGeneral, roundHalfAway: roundHalfAway, compare: compare,
 		adjust: adjust, renameSheetRefs: renameSheetRefs, shiftIdx: shiftIdx,
 		cellValue: cellValue, resultCell: resultCell, Calc: Calc, srefRange: srefRange,
-		cmpValues: cmpValues, matchFilter: matchFilter, viewRows: viewRows, FILTER_OPS: FILTER_OPS,
+		cmpValues: cmpValues, matchFilter: matchFilter, viewRows: viewRows, tableFileFilters: tableFileFilters, fitRowPt: fitRowPt, fitColPx: fitColPx, fitScope: fitScope, FILTER_OPS: FILTER_OPS,
 		fmtBytes: fmtBytes, kindOf: kindOf, baseName: baseName, safeSheetName: safeSheetName
 	};
 	if (typeof module === "object" && module.exports) { module.exports = api; require("./formulas.js").install(api); require("./edit.js").install(api); }
@@ -2528,7 +2571,10 @@
 			columns: kids(kid(x, "tableColumns"), "tableColumn").map(function (c) { return c.a.name; }),
 			filter: !!kid(x, "autoFilter"),
 			// the filter saved with the table (Excel hid the other rows): [{c: sheet column, vals: [lower-case texts], blank}]
-			fcols: (function () { var af = kid(x, "autoFilter"); if (!af) return []; return kids(af, "filterColumn").map(function (fc) { var fs = kid(fc, "filters"); if (!fs) return null; return { c: g.s.c + (+fc.a.colId || 0), vals: kids(fs, "filter").map(function (f) { return String(f.a.val || "").trim().toLowerCase(); }), blank: on(fs.a.blank) }; }).filter(Boolean); })()
+			fcols: (function () { var af = kid(x, "autoFilter"); if (!af) return []; return kids(af, "filterColumn").map(function (fc) { var fs = kid(fc, "filters"); if (!fs) return null; return { c: g.s.c + (+fc.a.colId || 0), vals: kids(fs, "filter").map(function (f) { return String(f.a.val || "").trim().toLowerCase(); }), blank: on(fs.a.blank) }; }).filter(Boolean); })(),
+			// true when every filter of the table is a plain list of values (the page can then judge its rows by their values,
+			// not by the hidden flags Excel saved, which go out of date when cells change); false for custom / date / top-10 filters
+			fok: (function () { var af = kid(x, "autoFilter"); if (!af) return true; return kids(af, "filterColumn").every(function (fc) { var fs = kid(fc, "filters"); return !!fs && !kid(fs, "dateGroupItem") && fc.c.length === 1; }); })()
 		};
 	}
 
@@ -4795,7 +4841,7 @@
 		var lo = 0, hi = NR - 1; while (lo < hi) { var mi = (lo + hi + 1) >> 1; if (rY[mi] <= y) lo = mi; else hi = mi - 1; } return lo;
 	}
 	// the drag handle on the line under a row number
-	function rrzHtml(rw, y) { return rw.ar == null ? "" : '<span class="xl-rrz" data-rrz="' + rw.ar + '" data-rd="' + rw.dr + '" title="Drag to change the height (double-click: normal height)" style="top:' + (y - 4) + "px;width:" + HW + 'px"></span>'; }
+	function rrzHtml(rw, y) { return rw.ar == null ? "" : '<span class="xl-rrz" data-rrz="' + rw.ar + '" data-rd="' + rw.dr + '" title="Drag to change the height (double-click: fit the text)" style="top:' + (y - 4) + "px;width:" + HW + 'px"></span>'; }
 	function frAt(y) { for (var f = 0; f < base; f++) if (y < fY[f + 1]) return f; return base - 1; }
 	function colAt(x) { var lo = 0, hi = NC - 1; while (lo < hi) { var m = (lo + hi + 1) >> 1; if (colX[m] <= x) lo = m; else hi = m - 1; } return lo; }
 	function scrollInfo() {
@@ -5287,7 +5333,7 @@
 		if (!op) return;
 		if (op.k === "cells") {
 			if (op.si !== si) showSheet(op.si);
-			if (op.nocalc) { var d0 = wb.Sheets[wb.SheetNames[op.si]]["!data"]; op.ch.forEach(function (x) { if (!d0[x.r]) d0[x.r] = []; d0[x.r][x.c] = isRedo ? x.a : x.b; }); cssCache = {}; if (op.rowsB) { wb.Sheets[wb.SheetNames[op.si]]["!rows"] = (isRedo ? op.rowsA : op.rowsB).slice(); layout(); } }
+			if (op.nocalc) { var d0 = wb.Sheets[wb.SheetNames[op.si]]["!data"]; op.ch.forEach(function (x) { if (!d0[x.r]) d0[x.r] = []; d0[x.r][x.c] = isRedo ? x.a : x.b; }); cssCache = {}; if (op.rowsB) { wb.Sheets[wb.SheetNames[op.si]]["!rows"] = (isRedo ? op.rowsA : op.rowsB).slice(); layout(); } if (op.colsB) { wb.Sheets[wb.SheetNames[op.si]]["!cols"] = (isRedo ? op.colsA : op.colsB).map(function (o) { return o && Object.assign({}, o); }); layout(); } }
 			else writeCells(op.si, op.ch, isRedo ? "a" : "b");
 			var f = op.ch[0], dr = f ? displayRow(f.r) : null;
 			if (dr != null) { sel.ar = sel.fr = dr; sel.ac = sel.fc = f.c; }
@@ -5591,13 +5637,15 @@
 	function computeView(keep) {
 		setFrozen();
 		var v = vstate(), d = data(), hid = !S.showHidden && hiddenCounts().r > 0, ar = keep ? actualRow(sel.ar) : null;
-		var tf = v.tov ? Object.keys(v.tov).map(function (k) { return v.tov[k]; }) : [];
+		// the file's table filters are judged by the rows' values (with the filters set here: a row must pass them all)
+		var ff = fileTableFilters();
+		var tf = (v.tov ? Object.keys(v.tov).map(function (k) { return v.tov[k]; }) : []).concat(ff.ranges);
 		var hidFn = function (r) { if (!rowHid(r)) return false; for (var i = 0; i < tf.length; i++) if (r >= tf[i][0] && r <= tf[i][1]) return false; return true; };
-		var rows = X.viewRows({ nrows: nRows, header: base, sort: v.sort, filters: v.filters, hidden: hid ? hidFn : null,
+		var rows = X.viewRows({ nrows: nRows, header: base, sort: v.sort, filters: v.filters.concat(ff.filters), hidden: hid ? hidFn : null,
 			value: function (r, c) { var row = d[r]; return X.cellValue(row ? row[c] : undefined); },
 			text: function (r, c) { var row = d[r]; return disp(row ? row[c] : undefined); } });
 		if (rows && base) rows.splice(0, base);
-		if (rows) { v.dataN = rows.length; if (!(v.sort || v.filters.length)) for (var r = nRows; r < nRows + 60; r++) rows.push(r); }   // room to type below the data
+		if (rows) { v.dataN = rows.length; if (!(v.sort || v.filters.length || ff.filters.length)) for (var r = nRows; r < nRows + 60; r++) rows.push(r); }   // room to type below the data
 		v.rows = rows; v.inv = null;
 		layout();
 		if (keep) { var dr = ar == null ? null : displayRow(ar); if (dr == null) dr = drNear(ar || 0); sel = { ar: dr == null ? 0 : dr, ac: sel.ac, fr: dr == null ? 0 : dr, fc: sel.ac, mode: "" }; }
@@ -5609,7 +5657,7 @@
 	function ensureView() {
 		if (!wb) return;
 		var v = vstate();
-		if (v.sort || v.filters.length || (!S.showHidden && hiddenCounts().r > 0)) computeView(true);
+		if (v.sort || v.filters.length || (!S.showHidden && hiddenCounts().r > 0) || fileTableFilters().filters.length) computeView(true);
 		else if (v.rows) { var ar = actualRow(sel.ar); v.rows = null; v.inv = null; layout(); var dr = displayRow(ar); sel.ar = sel.fr = dr == null ? 0 : dr; clampSel(); render(); drawObjects(); }
 	}
 	function sortBy(dir) { if (!wb) return; var v = vstate(); v.sort = { c: sel.ac, dir: dir }; computeView(); toast("Sorted by column " + X.colName(sel.ac) + (dir > 0 ? ", A to Z" : ", Z to A") + ". The file itself is not changed."); }
@@ -5854,9 +5902,96 @@
 		};
 		document.addEventListener("pointermove", mv); document.addEventListener("pointerup", up); document.addEventListener("pointercancel", up);
 	}
+	// double-click the line under a row number: AutoFit those rows to their text (like Excel)
 	function rowRzDbl(e) {
 		var h = e.target.closest && e.target.closest("[data-rrz]"); if (!h || !wb) return;
-		e.preventDefault(); setRowPx(rowsToSize(+h.getAttribute("data-rrz")), null); layout(); render(); drawObjects(); file.dirty = true; renderName(); autosave();
+		e.preventDefault(); autoFitRows(rowsToSize(+h.getAttribute("data-rrz")), null, "AutoFit row height");
+	}
+	/* ---------- AutoFit: row heights / column widths from the cells' text, measured with the cells' own font, width and
+	   wrapping at the current zoom (a hidden copy of each cell in the grid). One undo step; only hpt / wpx are stored. ---------- */
+	var FIT_MAX = 60000;   // cells measured at most in one AutoFit
+	function fitTargets(whole) {
+		var R = selRect(), ar = actualRow(sel.ar), T = !whole && ar != null ? anyTableAt(ar, sel.ac) : null;
+		var sc = X.fitScope({ mode: sel.mode, r1: R.r1, r2: R.r2, c1: R.c1, c2: R.c2, whole: whole, nrows: nRows, ncols: nCols,
+			table: T ? { r1: T.g.s.r, r2: T.g.e.r, c1: T.g.s.c, c2: T.g.e.c } : null });
+		var rows = [], r;
+		if (sc.what === "selection" && sel.mode !== "col") { for (var d = R.r1; d <= R.r2; d++) { r = actualRow(d); if (r != null && r < nRows) rows.push(r); } }
+		else for (r = sc.rows[0]; r <= sc.rows[1]; r++) rows.push(r);
+		var cols = []; for (var c = sc.cols[0]; c <= Math.min(sc.cols[1], Math.max(0, nCols - 1)); c++) cols.push(c);
+		return { rows: rows, cols: cols, what: sc.what, table: T };
+	}
+	function fitBox() { var b = document.createElement("div"); b.style.cssText = "position:absolute;left:-100000px;top:0;visibility:hidden;pointer-events:none;"; grid.appendChild(b); return b; }
+	// rows: actual rows; cols: the columns to look at (default: every column of the sheet)
+	function autoFitRows(rows, cols, label) {
+		if (!wb || !rows.length) return;
+		if (editing && !commitEdit()) return;
+		if (!cols) { cols = []; for (var c0 = 0; c0 < nCols; c0++) cols.push(c0); }
+		var w = ws(), m = w["!rows"] || (w["!rows"] = []), M = isSF() ? null : mergeInfo(), box = fitBox(), jobs = [], html = [], n = 0;
+		rows.forEach(function (r) {
+			var row = data()[r]; if (!row || (m[r] && m[r].hidden)) return;
+			cols.forEach(function (c) {
+				var cell = row[c], wd = colW(c); if (!cell || !wd || n > FIT_MAX) return;
+				var t = disp(cell); if (t === "" || (M && M.at.has(r * 16384 + c))) return;
+				var sa = styleAt(r, c, cell), L = sa && sa.css, wrap = !!(L && L.wrap);
+				n++; jobs.push(r);
+				html.push('<div class="xl-c' + (wrap ? " wrap" : "") + '" style="' + (L ? L.css : "") + 'position:relative;left:0;top:0;width:' + wd + 'px;height:auto;' + (wrap ? "" : "line-height:normal;padding-top:2px;padding-bottom:2px;") + '">' + (wrap ? '<span class="xl-ct">' + esc(t) + "</span>" : esc(t)) + "</div>");
+			});
+		});
+		box.innerHTML = html.join("");
+		var hs = {}, kids = box.children;
+		for (var i = 0; i < kids.length; i++) { var r2 = jobs[i]; (hs[r2] || (hs[r2] = [])).push(kids[i].offsetHeight); }
+		box.remove();
+		var before = m.slice(), changed = 0;
+		rows.forEach(function (r) {
+			var o = m[r]; if (o && o.hidden) return;
+			var pt = X.fitRowPt(hs[r] || [], ZM, RH), nw = Object.assign({}, o || {});
+			delete nw.hpx;
+			if (pt == null) { delete nw.hpt; delete nw.customHeight; } else { nw.hpt = pt; nw.customHeight = 1; }
+			var nv = Object.keys(nw).length ? nw : undefined;
+			if ((o && o.hpt) !== (nv && nv.hpt) || (o && o.hpx)) changed++;
+			m[r] = nv;
+		});
+		if (!changed) { toast("The row heights already fit their text."); return; }
+		pushUndo({ k: "cells", si: si, ch: [], nocalc: true, label: label, rowsB: before, rowsA: m.slice() });
+		layout(); afterChange(false);
+		toast(label + ": " + nf(changed) + " row" + (changed > 1 ? "s" : "") + " changed. Ctrl+Z undoes it.");
+	}
+	function autoFitCols(cols, rows, label) {
+		if (!wb || !cols.length) return;
+		if (editing && !commitEdit()) return;
+		if (!rows) { rows = []; for (var r0 = 0; r0 < nRows; r0++) rows.push(r0); }
+		var cs = ws()["!cols"] || (ws()["!cols"] = []), rw = ws()["!rows"], M = isSF() ? null : mergeInfo(), box = fitBox(), jobs = [], html = [], n = 0, d = data();
+		cols.forEach(function (c) {
+			if (!colW(c)) return;
+			rows.forEach(function (r) {
+				var row = d[r], cell = row && row[c]; if (!cell || n > FIT_MAX || (rw && rw[r] && rw[r].hidden)) return;
+				var t = disp(cell); if (t === "" || (M && M.at.has(r * 16384 + c))) return;
+				var sa = styleAt(r, c, cell), L = sa && sa.css, tt = tableAt(r, c), btn = tt && tt.header && tt.filterBtn !== false && r === tt.g.s.r;
+				n++; jobs.push({ c: c, b: btn });
+				html.push('<span class="xl-c" style="' + (L ? L.css : "") + 'position:absolute;left:0;top:0;width:auto;height:auto;white-space:pre;padding:0;border:0;">' + esc(t) + "</span>");
+			});
+		});
+		box.innerHTML = html.join("");
+		var ws2 = {}, pad = {}, kids = box.children;
+		for (var i = 0; i < kids.length; i++) { var j = jobs[i]; (ws2[j.c] || (ws2[j.c] = [])).push(kids[i].getBoundingClientRect().width); if (j.b) pad[j.c] = 1; }
+		box.remove();
+		var before = cs.map(function (o) { return o && Object.assign({}, o); }), changed = 0;
+		cols.forEach(function (c) {
+			if (!ws2[c]) return;
+			var px = X.fitColPx(ws2[c], ZM, 8 * ZM + 4 + (pad[c] ? 20 : 0)), o = cs[c];
+			if (o && o.wpx === px && !o.hidden) return;
+			cs[c] = Object.assign({}, o || {}, { wpx: px, width: +(px / 7.2).toFixed(2) }); delete cs[c].wch; delete cs[c].MDW; changed++;
+		});
+		if (!changed) { toast("The column widths already fit their text."); return; }
+		pushUndo({ k: "cells", si: si, ch: [], nocalc: true, label: label, colsB: before, colsA: cs.map(function (o) { return o && Object.assign({}, o); }) });
+		layout(); afterChange(false);
+		toast(label + ": " + nf(changed) + " column" + (changed > 1 ? "s" : "") + " changed. Ctrl+Z undoes it.");
+	}
+	function autoFit(kind, whole) {
+		if (!wb) return;
+		var T = fitTargets(whole), where = T.what === "table" ? " (" + T.table.name + ")" : T.what === "sheet" ? " (whole sheet)" : "";
+		if (kind === "rows") autoFitRows(T.rows, T.what === "sheet" ? null : T.cols, "AutoFit row height" + where);
+		else autoFitCols(T.cols, T.what === "sheet" || T.what === "selection" && sel.mode === "col" ? null : T.rows, "AutoFit column width" + where);
 	}
 	function rowHeadDown(e) {
 		var hz = e.target.closest("[data-rrz]"); if (hz && wb) { rowRzDown(e, hz); return; }
@@ -5928,11 +6063,11 @@
 	});
 	$("xl-colh").addEventListener("pointerup", function () { if (rz) { rz.h.classList.remove("is-drag"); rz = null; note(""); drawObjects(); file.dirty = true; renderName(); autosave(); } });
 	$("xl-colh").addEventListener("dblclick", function (e) {
-		var h = e.target.closest("[data-rz]"); if (!h) return;
-		var c = +h.getAttribute("data-rz"), d = data(), mx = 4;
-		for (var r = 0; r < Math.min(d.length, 3000); r++) { var row = d[r], cell = row && row[c]; if (cell) mx = Math.max(mx, disp(cell).length); }
-		var cs = ws()["!cols"] || (ws()["!cols"] = []); var pxw = Math.min(600, Math.round(mx * 7.4 + 14)); cs[c] = { wpx: pxw, width: +(pxw / 7.2).toFixed(2) };
-		layout(); render(); drawObjects(); file.dirty = true; renderName();
+		var h = e.target.closest("[data-rz]"); if (!h || !wb) return;
+		var c = +h.getAttribute("data-rz"), R0 = selRect(), cols = [];
+		if (sel.mode === "col" || sel.mode === "all") for (var cc = R0.c1; cc <= R0.c2; cc++) cols.push(cc);
+		if (cols.indexOf(c) < 0) cols = [c];
+		autoFitCols(cols, null, "AutoFit column width");
 	});
 	scroll.addEventListener("scroll", function () { render(); }, { passive: true });
 	if (window.ResizeObserver) new ResizeObserver(function () { render(); }).observe(grid); else window.addEventListener("resize", render);
@@ -7025,7 +7160,23 @@
 			});
 		});
 	}
-	function prepWrite() { unfilterTables(); if (!wb.Workbook) wb.Workbook = {}; var wv = Object.assign({}, (wb.Workbook.Views || [])[0] || {}); wv.activeTab = si; if (wv.firstSheet != null && wv.firstSheet > si) wv.firstSheet = si; wb.Workbook.Views = [wv].concat((wb.Workbook.Views || []).slice(1)); wb.SheetNames.forEach(function (n) { var w = wb.Sheets[n], d = w["!data"]; if (!d) return; if (!d.length) d.push([]); fitRef(w); var g = w["!ref"] ? X.parseRange(String(w["!ref"]).replace(/\$/g, "")) : null, end = Math.max(d.length, g ? Math.min(g.e.r + 1, 1048576) : 0); if (end - d.length > 2e5) end = d.length; for (var r = 0; r < end; r++) if (!d[r]) d[r] = []; }); }
+	// a table still filtered as in the file: its rows' hidden flags are saved to match the filter (what this page shows),
+	// so Excel opens it the same way, even after cells were changed here
+	function syncFileFilterRows() {
+		wb.SheetNames.forEach(function (n) {
+			var w = wb.Sheets[n], x = w && sx(w), v = views[n]; if (!x || !x.tables || !x.tables.length) return;
+			var ff = X.tableFileFilters(x.tables, v && v.tov); if (!ff.filters.length) return;
+			var d = w["!data"] || [], m = w["!rows"] || (w["!rows"] = []);
+			ff.ranges.forEach(function (g) {
+				for (var r = g[0]; r <= g[1]; r++) {
+					var row = d[r], ok = ff.filters.every(function (f) { return r < f.r1 || r > f.r2 || X.matchFilter(X.cellValue(row ? row[f.c] : undefined), disp(row ? row[f.c] : undefined), f); });
+					var o = m[r], was = !!(o && o.hidden); if (was === !ok) continue;
+					o = m[r] = Object.assign({}, o || {}); if (ok) delete o.hidden; else o.hidden = true;
+				}
+			});
+		});
+	}
+	function prepWrite() { unfilterTables(); syncFileFilterRows(); if (!wb.Workbook) wb.Workbook = {}; var wv = Object.assign({}, (wb.Workbook.Views || [])[0] || {}); wv.activeTab = si; if (wv.firstSheet != null && wv.firstSheet > si) wv.firstSheet = si; wb.Workbook.Views = [wv].concat((wb.Workbook.Views || []).slice(1)); wb.SheetNames.forEach(function (n) { var w = wb.Sheets[n], d = w["!data"]; if (!d) return; if (!d.length) d.push([]); fitRef(w); var g = w["!ref"] ? X.parseRange(String(w["!ref"]).replace(/\$/g, "")) : null, end = Math.max(d.length, g ? Math.min(g.e.r + 1, 1048576) : 0); if (end - d.length > 2e5) end = d.length; for (var r = 0; r < end; r++) if (!d[r]) d[r] = []; }); }
 	function fitRef(w) {
 		var d = w["!data"] || [], mr = 0, mc = 0;
 		for (var r = 0; r < d.length; r++) { var row = d[r]; if (!row) continue; for (var c = row.length - 1; c >= 0; c--) if (row[c]) { if (c + 1 > mc) mc = c + 1; mr = r + 1; break; } }
@@ -7748,6 +7899,7 @@
 	// a table filtered in the file: Excel saved those rows as hidden. Once a filter of that table is changed here, the file's
 	// filters of its other columns become filters of this view, and the table's rows are judged by them, not by the hidden flag
 	function tableFiltered(t) { var o = vstate().tov; return !!(o && o[t.name]); }
+	function fileTableFilters() { var x = sx(); return X.tableFileFilters(S.showHidden ? [] : x && x.tables, vstate().tov); }
 	function fileFilters(t, c, r1, r2) {
 		if (tableFiltered(t) || !t.fcols || !t.fcols.length) return;
 		var vs = vstate(), d = data(); (vs.tov || (vs.tov = {}))[t.name] = [r1, r2];
@@ -8580,6 +8732,10 @@
 			case "fval": { var cl = getCell(actualRow(sel.ar), sel.ac), vs = vstate(); vs.filters.push({ c: sel.ac, op: "eq", v: disp(cl) }); computeView(); toast("Showing only the rows where column " + X.colName(sel.ac) + " is “" + disp(cl) + "”. The file itself is not changed."); break; }
 			case "table": insertTable(); break;
 			case "frz": setFreeze("sel"); break;
+			case "fitr": autoFit("rows"); break;
+			case "fitc": autoFit("cols"); break;
+			case "fitrs": autoFit("rows", true); break;
+			case "fitcs": autoFit("cols", true); break;
 			case "trow": { var ar = actualRow(R.r2), T = anyTableAt(ar, sel.ac); if (T) { insertRows(ar + 1, 1, ar === T.g.e.r ? T.t : null); select(displayRow(ar + 1), sel.ac); } break; }
 			case "tsasc": case "tsdesc": { var T2 = anyTableAt(actualRow(sel.ar), sel.ac); if (T2) sortTable(T2.t, sel.ac, a === "tsasc" ? 1 : -1); break; }
 			default: rowsCols(a);
@@ -8604,6 +8760,10 @@
 		if (where !== "col") add("Delete " + rows, "row-del", "Ctrl+-");
 		if (where !== "row") add("Delete " + cols, "col-del");
 		add("Clear contents", "clear", "Delete"); add("Clear formats", "fclear"); add("Format Painter", "painter");
+		hr();
+		var fitOn = where === "cell" && nr === 1 && ncl === 1 && T ? " (" + esc(T.name) + ")" : "";
+		if (where !== "col") add("AutoFit row height" + (where === "row" ? (nr > 1 ? " (" + nr + " rows)" : "") : fitOn), "fitr");
+		if (where !== "row") add("AutoFit column width" + (where === "col" ? (ncl > 1 ? " (" + ncl + " columns)" : "") : fitOn), "fitc");
 		if (where === "cell") {
 			hr(); add("Fill down", "filld", "Ctrl+D"); add("Fill right", "fillr", "Ctrl+R");
 			if (T) { hr(); head("Table " + esc(T.name)); add("Add a table row below", "trow"); add("Sort table A to Z", "tsasc", null, sf); add("Sort table Z to A", "tsdesc", null, sf); }
@@ -8823,5 +8983,5 @@
 	}
 	$("xl-keys").onclick = openKeys;
 	window.MESExcelDebug = { get wb() { return wb; }, get views() { return views; }, insertRows: insertRows, lockTab: function (i) { lockTab(tabs[i || 0]); }, lockAll: lockAll, xlsxBytes: function (bt) { return xlsxBytes(bt || "xlsx"); }, painterPick: painterPick, stepSheet: stepSheet, get tabs() { return tabs; }, switchTab: switchTab, closeTab: closeTab, sessionSave: sessionSave, flushAutosave: flushAutosave, get sel() { return sel; }, openBytes: openBytes, setCells: setCells, pasteText: pasteText, get stale() { return stale; }, select: select, actualRow: actualRow,
-		xlsxBytes: xlsxBytes, setFreeze: setFreeze, showSheet: showSheet, drawObjects: drawObjects, draw: draw };
+		xlsxBytes: xlsxBytes, setFreeze: setFreeze, showSheet: showSheet, drawObjects: drawObjects, draw: draw, autoFit: autoFit, cellAct: cellAct, doUndo: doUndo };
 })();

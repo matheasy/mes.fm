@@ -182,6 +182,35 @@ eq(X.baseName("Budget 2026.xlsx"), "Budget 2026", "baseName");
 eq(X.safeSheetName("a/b:c", ["a b c"]), "a b c (2)", "safeSheetName");
 eq(X.fmtBytes(2048), "2.0 KB", "fmtBytes");
 
+/* a table filtered in the file + a filter set here: a row shows only if it passes both, by its values (not the old hidden flags) */
+(function () {
+	// rows: 0 header, 1..6 data; col 0 = Completed, col 1 = Kind
+	var tb = [["Completed", "Kind"], ["Yes", "A"], ["Periodic", "A"], ["Periodic", "B"], ["No", "B"], ["", "A"], ["periodic", "A"]];
+	var tables = [{ name: "T1", g: { s: { r: 0, c: 0 }, e: { r: 6, c: 1 } }, header: true, totals: false, fok: true, fcols: [{ c: 0, vals: ["periodic"], blank: false }] }];
+	var ff = X.tableFileFilters(tables, null);
+	eq(ff.ranges, [[1, 6]], "tableFileFilters: data rows of the table");
+	eq(ff.filters.map(function (f) { return [f.c, f.op, f.r1, f.r2]; }), [[0, "fin", 1, 6]], "tableFileFilters: the file filter as a view filter");
+	var opts = function (filters) { return { nrows: tb.length, header: 1, sort: null, filters: filters, value: function (r, c) { return tb[r][c]; }, text: function (r, c) { return tb[r][c]; } }; };
+	eq(X.viewRows(opts(ff.filters)), [0, 2, 3, 6], "file filter judged by value (case ignored, like Excel)");
+	eq(X.viewRows(opts(ff.filters.concat([{ c: 1, op: "in", vals: ["A"], t: "T1", r1: 1, r2: 6 }]))), [0, 2, 6], "file filter AND a filter set here");
+	eq(X.tableFileFilters(tables, { T1: [1, 6] }).filters.length, 0, "a table whose filter was changed here: its file filter is no longer used");
+	eq(X.tableFileFilters([Object.assign({}, tables[0], { fok: false })], null).filters.length, 0, "custom / date filters the page can't read: hidden flags still used");
+	eq(X.matchFilter("", "", { op: "fin", vals: [], blank: true }), true, "fin: blanks ticked");
+	eq(X.matchFilter("", "", { op: "fin", vals: ["x"], blank: false }), false, "fin: blanks not ticked");
+})();
+/* AutoFit maths */
+eq(X.fitRowPt([20, 26.6], 1, 24), null, "fitRowPt: one wrapped line = normal height");
+eq(X.fitRowPt([20, 49.6], 1, 24), 31, "fitRowPt: 49.6 px = 31 pt");
+eq(X.fitRowPt([99.2], 2, 48), 31, "fitRowPt: zoom 200% measures twice as tall, same points");
+eq(X.fitRowPt([10000], 1, 24), 409, "fitRowPt: Excel's limit 409 pt");
+eq(X.fitColPx([50, 120.2], 1, 12), 133, "fitColPx: longest text + padding");
+eq(X.fitColPx([240], 2, 24), 132, "fitColPx: zoom 200%");
+eq(X.fitColPx([], 1, 12), 24, "fitColPx: nothing = the narrowest");
+eq(X.fitScope({ mode: "", r1: 5, r2: 5, c1: 2, c2: 2, nrows: 50, ncols: 9, table: { r1: 3, r2: 20, c1: 1, c2: 6 } }), { rows: [3, 20], cols: [1, 6], what: "table" }, "fitScope: cursor in a table = the whole table");
+eq(X.fitScope({ mode: "row", r1: 5, r2: 7, c1: 0, c2: 8, nrows: 50, ncols: 9 }).cols, [0, 8], "fitScope: whole rows look at every column");
+eq(X.fitScope({ mode: "", r1: 5, r2: 5, c1: 2, c2: 2, nrows: 50, ncols: 9, whole: true, table: { r1: 3, r2: 20, c1: 1, c2: 6 } }).what, "sheet", "fitScope: whole sheet");
+eq(X.fitScope({ mode: "", r1: 5, r2: 9, c1: 2, c2: 3, nrows: 50, ncols: 9, table: { r1: 3, r2: 20, c1: 1, c2: 6 } }), { rows: [5, 9], cols: [2, 3], what: "selection" }, "fitScope: a selection of several cells");
+
 /* viewRows: several header rows and hidden rows */
 eq(X.viewRows({ nrows: 6, header: 2, sort: null, filters: [], hidden: function (r) { return r === 3; }, value: function () { return 0; }, text: function () { return ""; } }), [0, 1, 2, 4, 5], "viewRows header 2 + hidden row");
 eq(X.viewRows({ nrows: 4, header: true, sort: null, filters: [], value: function () { return 0; }, text: function () { return ""; } }), null, "viewRows nothing to do");

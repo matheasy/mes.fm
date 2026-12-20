@@ -75,7 +75,8 @@ html body.dark-mode #xl .xl-btn--primary:hover { background: #24834f; }
 #xl .xl-fcol-in { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 #xl .xl-ch.is-hid, #xl .xl-rh.is-hid { background-image: repeating-linear-gradient(135deg, transparent 0 4px, rgba(127,127,127,.22) 4px 7px); font-style: italic; }
 #xl .xl-c.ha { text-overflow: clip; }
-#xl .xl-c.wrap { white-space: normal; line-height: 1.2; overflow-wrap: anywhere; display: flex; align-items: flex-end; padding-top: 2px; padding-bottom: 2px; }
+/* wrapped text: 1.6 lines, so a row height set in Excel (1.6 screen px a point here) shows its lines the way Excel does */
+#xl .xl-c.wrap { white-space: normal; line-height: 1.6; overflow-wrap: anywhere; display: flex; align-items: flex-end; padding-top: 2px; padding-bottom: 2px; }
 #xl .xl-c.tall { display: flex; align-items: flex-end; padding-bottom: 3px; }
 #xl .xl-c.mg { z-index: 1; }
 #xl .xl-nogrid .xl-c { border-right-color: transparent; border-bottom-color: transparent; }

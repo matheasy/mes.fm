@@ -418,7 +418,10 @@
 			columns: kids(kid(x, "tableColumns"), "tableColumn").map(function (c) { return c.a.name; }),
 			filter: !!kid(x, "autoFilter"),
 			// the filter saved with the table (Excel hid the other rows): [{c: sheet column, vals: [lower-case texts], blank}]
-			fcols: (function () { var af = kid(x, "autoFilter"); if (!af) return []; return kids(af, "filterColumn").map(function (fc) { var fs = kid(fc, "filters"); if (!fs) return null; return { c: g.s.c + (+fc.a.colId || 0), vals: kids(fs, "filter").map(function (f) { return String(f.a.val || "").trim().toLowerCase(); }), blank: on(fs.a.blank) }; }).filter(Boolean); })()
+			fcols: (function () { var af = kid(x, "autoFilter"); if (!af) return []; return kids(af, "filterColumn").map(function (fc) { var fs = kid(fc, "filters"); if (!fs) return null; return { c: g.s.c + (+fc.a.colId || 0), vals: kids(fs, "filter").map(function (f) { return String(f.a.val || "").trim().toLowerCase(); }), blank: on(fs.a.blank) }; }).filter(Boolean); })(),
+			// true when every filter of the table is a plain list of values (the page can then judge its rows by their values,
+			// not by the hidden flags Excel saved, which go out of date when cells change); false for custom / date / top-10 filters
+			fok: (function () { var af = kid(x, "autoFilter"); if (!af) return true; return kids(af, "filterColumn").every(function (fc) { var fs = kid(fc, "filters"); return !!fs && !kid(fs, "dateGroupItem") && fc.c.length === 1; }); })()
 		};
 	}
 

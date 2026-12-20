@@ -382,7 +382,8 @@ html body.dark-mode #xl .xl-btn--primary:hover { background: #24834f; }
 #xl .xl-fcol-in { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 #xl .xl-ch.is-hid, #xl .xl-rh.is-hid { background-image: repeating-linear-gradient(135deg, transparent 0 4px, rgba(127,127,127,.22) 4px 7px); font-style: italic; }
 #xl .xl-c.ha { text-overflow: clip; }
-#xl .xl-c.wrap { white-space: normal; line-height: 1.2; overflow-wrap: anywhere; display: flex; align-items: flex-end; padding-top: 2px; padding-bottom: 2px; }
+/* wrapped text: 1.6 lines, so a row height set in Excel (1.6 screen px a point here) shows its lines the way Excel does */
+#xl .xl-c.wrap { white-space: normal; line-height: 1.6; overflow-wrap: anywhere; display: flex; align-items: flex-end; padding-top: 2px; padding-bottom: 2px; }
 #xl .xl-c.tall { display: flex; align-items: flex-end; padding-bottom: 3px; }
 #xl .xl-c.mg { z-index: 1; }
 #xl .xl-nogrid .xl-c { border-right-color: transparent; border-bottom-color: transparent; }
@@ -1085,6 +1086,10 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 						<button type="button" role="menuitem" data-ca="filld"><b>Fill down</b><small>Ctrl+D</small></button>
 						<button type="button" role="menuitem" data-ca="fillr"><b>Fill right</b><small>Ctrl+R</small></button>
 						<button type="button" role="menuitem" data-ca="edit"><b>Edit the cell</b><small>F2 or double-click</small></button>
+						<button type="button" role="menuitem" data-ca="fitr"><b>AutoFit row height</b><small>selected rows, or the whole table the cursor is in</small></button>
+						<button type="button" role="menuitem" data-ca="fitc"><b>AutoFit column width</b><small>selected columns, or the whole table</small></button>
+						<button type="button" role="menuitem" data-ca="fitrs"><b>AutoFit all rows of the sheet</b><small>row heights fit the text</small></button>
+						<button type="button" role="menuitem" data-ca="fitcs"><b>AutoFit all columns of the sheet</b><small>widths fit the longest text</small></button>
 						<button type="button" role="menuitem" data-ca="all"><b>Select all</b><small>Ctrl+A</small></button>
 						<button type="button" role="menuitem" data-ca="find"><b>Find</b><small>Ctrl+F</small></button>
 					</div>
@@ -1371,7 +1376,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/height-grip.js?v=2" defer></script><script src="/main_js/cloud-files.js?v=3" defer></script><script src="/excel/js/excel.js?v=39" defer></script>
+	<script src="/main_js/height-grip.js?v=2" defer></script><script src="/main_js/cloud-files.js?v=3" defer></script><script src="/excel/js/excel.js?v=40" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

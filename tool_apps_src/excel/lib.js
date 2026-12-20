@@ -949,6 +949,7 @@
 		var empty = value == null || value === "";
 		switch (f.op) {
 			case "in": return (f.vals || []).indexOf(t.trim()) >= 0;   // a ticked-values list (table header menu), by the shown text
+			case "fin": { var tl = lo.trim(); return tl === "" ? !!f.blank : (f.vals || []).indexOf(tl) >= 0; }   // a table filter saved in the file (lower-case values)
 			case "blank": return empty;
 			case "notblank": return !empty;
 			case "contains": return lo.indexOf(ql) >= 0;
@@ -966,6 +967,48 @@
 			}
 		}
 		return true;
+	}
+	// the filters saved with a sheet's tables, as view filters (op "fin"), for tables whose filter the page understands (fok)
+	// and has not been changed here (tov[name]): a row of such a table then shows only if it passes every column's filter,
+	// judged by its values, like Excel, instead of by the hidden flags in the file (out of date once cells change).
+	// Returns {filters, ranges: [[r1, r2]]} (the data rows of those tables: their hidden flags are not used)
+	function tableFileFilters(tables, tov) {
+		var out = { filters: [], ranges: [] };
+		(tables || []).forEach(function (t) {
+			if (!t || !t.g || !t.fcols || !t.fcols.length || t.fok === false || (tov && tov[t.name])) return;
+			var r1 = t.g.s.r + (t.header ? 1 : 0), r2 = t.g.e.r - (t.totals ? 1 : 0); if (r2 < r1) return;
+			out.ranges.push([r1, r2]);
+			t.fcols.forEach(function (f) { out.filters.push({ c: f.c, op: "fin", vals: f.vals, blank: f.blank, t: t.name, r1: r1, r2: r2, file: true }); });
+		});
+		return out;
+	}
+	/* ---------- AutoFit (row heights / column widths from measured text) ---------- */
+	// heights: the measured heights (screen px at zoom zm) of a row's cells. Returns the row height in points to store
+	// (hpt, 1.6 screen px a point at 100%, rounded up to 0.25), or null = the normal height (nothing more than 3 px taller than defPx)
+	function fitRowPt(heights, zm, defPx) {
+		zm = zm || 1; var mx = 0;
+		(heights || []).forEach(function (h) { if (h > mx) mx = h; });
+		if (!(mx > (defPx || 24 * zm) + 3 * zm)) return null;   // one line of wrapped text (2 px padding) still fits the normal row
+		return Math.min(409, Math.ceil(mx / zm / 1.6 * 4 - 1e-6) / 4);
+	}
+	// widths: the measured text widths (screen px at zoom zm) of a column's cells, pad = padding + room for a filter button
+	// (screen px). Returns the width to store in px at 100% (wpx), between min and max (default 24..900)
+	function fitColPx(widths, zm, pad, min, max) {
+		zm = zm || 1; var mx = 0;
+		(widths || []).forEach(function (w) { if (w > mx) mx = w; });
+		return Math.max(min || 24, Math.min(max || 900, Math.ceil((mx + (pad || 0)) / zm)));
+	}
+	// what an AutoFit covers. o: {mode: "row"|"col"|"all"|"" (the selection kind), r1, r2, c1, c2 (the selected actual rows /
+	// columns), table: {r1, r2, c1, c2} | null (the table the cursor is in), whole: true = the whole sheet, nrows, ncols}
+	// -> {rows: [r1, r2], cols: [c1, c2], what: "sheet"|"table"|"selection"}
+	function fitScope(o) {
+		var all = { rows: [0, Math.max(0, (o.nrows || 1) - 1)], cols: [0, Math.max(0, (o.ncols || 1) - 1)], what: "sheet" };
+		if (o.whole || o.mode === "all") return all;
+		var one = o.r1 === o.r2 && o.c1 === o.c2;
+		if (one && o.table) return { rows: [o.table.r1, o.table.r2], cols: [o.table.c1, o.table.c2], what: "table" };
+		if (o.mode === "row") return { rows: [o.r1, o.r2], cols: all.cols, what: "selection" };
+		if (o.mode === "col") return { rows: all.rows, cols: [o.c1, o.c2], what: "selection" };
+		return { rows: [o.r1, o.r2], cols: [o.c1, o.c2], what: "selection" };
 	}
 	// opts: {nrows, header (true = row 0 / a number n = rows 0..n-1 stay first and are never filtered), hidden(r) (rows left out), sort: {c, dir: 1|-1} | null, filters: [{c, op, v}],
 	//        value(r, c), text(r, c)}. Returns the row indexes to show, in order (null when there is nothing to do).
@@ -1025,7 +1068,7 @@
 		fmtGeneral: fmtGeneral, roundHalfAway: roundHalfAway, compare: compare,
 		adjust: adjust, renameSheetRefs: renameSheetRefs, shiftIdx: shiftIdx,
 		cellValue: cellValue, resultCell: resultCell, Calc: Calc, srefRange: srefRange,
-		cmpValues: cmpValues, matchFilter: matchFilter, viewRows: viewRows, FILTER_OPS: FILTER_OPS,
+		cmpValues: cmpValues, matchFilter: matchFilter, viewRows: viewRows, tableFileFilters: tableFileFilters, fitRowPt: fitRowPt, fitColPx: fitColPx, fitScope: fitScope, FILTER_OPS: FILTER_OPS,
 		fmtBytes: fmtBytes, kindOf: kindOf, baseName: baseName, safeSheetName: safeSheetName
 	};
 	if (typeof module === "object" && module.exports) { module.exports = api; require("./formulas.js").install(api); require("./edit.js").install(api); }
