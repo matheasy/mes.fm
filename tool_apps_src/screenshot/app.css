@@ -100,6 +100,9 @@
 	html.ss-desktop #ss .ss-webonly {display:none;}
 	#ss .ss-dlrow {display:flex;flex-wrap:wrap;gap:0.5em;align-items:center;margin:0.6em 0;}
 	#ss .ss-dlrow .ss-mine {box-shadow:0 0 0 3px #f5b301;}
+	#ss .ss-dlrow a.tu-btn--primary, #ss .ss-dlrow a.tu-btn--primary:visited {background:#2563eb;border-color:#2563eb;color:#fff !important;text-decoration:none;}
+	html body.dark-mode #ss .ss-dlrow a.tu-btn--primary, html body.dark-mode #ss .ss-dlrow a.tu-btn--primary:visited {background:#1d4ed8;border-color:#3b6fe8;color:#fff !important;}
+	html body.dark-mode #ss .ss-dlrow a.tu-btn--primary:hover {background:#2563eb;}
 	#ss .ss-minetag {background:#f5b301;color:#1d1d1d;border-radius:0.6em;padding:0.05em 0.45em;font-size:0.75em;font-weight:700;margin-left:0.3em;}
 	#ss .ss-macnote {margin:0.3em 0;}
 	#ss .ss-machelp {margin:0.4em 0 0.6em;border:1px solid #cfd6de;border-radius:0.5em;padding:0.4em 0.8em;}
