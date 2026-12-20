@@ -1108,7 +1108,7 @@ APPS = {
                     tag="Record your screen, camera and voice. No install, no upload.", accent="#b91c1c", dark="#991b1b", tint="#fde8e8",
                     desc="Free online screen recorder: record your screen, a window or a browser tab together with your camera and microphone, several at once on one picture you arrange yourself. Mix the sound, take screenshots, pause, and save MP4 or WebM into a folder. No install, no account, no watermark, nothing uploaded.",
                     meta_desc="Free online screen recorder: record screen, window or tab with camera and mic, mix sound, take screenshots, save MP4. No install, no watermark, nothing uploaded.",
-                    js_v="6", lib_from=["image-converter"], pre_js=["/main_js/mini-player.js?v=2"],
+                    js_v="7", lib_from=["image-converter"], pre_js=["/main_js/mini-player.js?v=2"],
                     nav_extra="".join("<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/%s'>%s</a></li>" % x for x in [("video", "Video Editor"), ("audio", "Audio Editor"), ("photo", "Photo Editor")]),
                     menu_extra="".join('<li class="navbar__item"><a class="navbar__link" href="/%s">%s</a></li>' % x for x in [("video", "Video Editor"), ("audio", "Audio Editor"), ("photo", "Photo Editor")])),
     # Atomic Clock Simulator: caesium clock loop (quartz locked to atoms), Ramsey fringes / fountain, clock race, Allan-deviation chart, drift calculator.
@@ -1624,7 +1624,7 @@ APPS = {
     "browser": dict(tools_extra=EXT_TAB, title="MES Browser Extensions", page_title="Browser Extensions",
                     tag="Recommended browser extensions and apps.", accent="#2563a8", dark="#1a4a80", tint="#e3edf8",
                     desc="Recommended free browser extensions for Chrome, Brave and Edge: the MES Video Speed Controller, a volume booster, text to speech (read aloud) and a web page archiver, plus an Android reader app.",
-                    js_v="2"),
+                    js_v="3"),
     # Video Speed Controller: download + install page of MES's own browser extension (source in mes.fm/videospeed/extension/, zipped by
     # build_video_speed_extension.py; tests node tool_apps_src/videospeed-tests.js). app.js only fills in the version from the extension's manifest.
     "videospeed": dict(tools_extra=EXT_TAB, title="MES Video Speed Controller", page_title="Video Speed Controller",
@@ -1892,7 +1892,7 @@ APPS = {
                   tag="Type, write with a pen, add videos and record lessons. Like OneNote, in your browser.", accent="#6d3fc4", dark="#4f2b93", tint="#efe8fb",
                   desc="Free OneNote-style notebook in your browser: notebooks, coloured sections and pages; click anywhere to type, write over it with a pen or tablet (pressure, highlighter, eraser, lasso, laser pointer), add pictures, YouTube and Vimeo videos, video files, PDFs and LaTeX equations. Record the page as a video while you write and talk, import your OneNote notebooks, and keep everything in your own OneDrive, Dropbox or Google Drive. Private: nothing goes through mes.fm.",
                   meta_desc="Free OneNote-style notebook: type anywhere, write with a pen, add pictures, videos and equations, record lessons as video, import OneNote. Private.",
-                  js_v="21", lib_from=["image-converter", "screen-recorder", "calculator"], js_parts=["../photo-editor/fontcat.js", "record.js", "import.js"],
+                  js_v="22", lib_from=["image-converter", "screen-recorder", "calculator"], js_parts=["../photo-editor/fontcat.js", "record.js", "import.js"],
                   pre_js=["/main_js/cloud-files.js?v=3", "/main_js/panel-view.js", "/main_js/select-search.js?v=1", "/main_js/mini-player.js?v=2", "/main_js/num-step.js"]),
     "docx": dict(title="MES Word Viewer", page_title="DOCX Viewer and Editor: Open Word Documents Online, No Upload",
                  tag="Open, read and edit Word documents in your browser.", accent="#2b579a", dark="#1e3f73", tint="#e3ebf7",

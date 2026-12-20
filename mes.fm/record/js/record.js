@@ -398,7 +398,7 @@ var MESRec = (function () {
 	var S = { size: "auto", layout: "pip", bg: "#111111", fmt: "mp4", q: "1", fps: "30", cd: "3", to: "mem", sys: true, clean: true, direct: true, part: false, reg: null, mic: "on", beep: true, kp: "std", kc: { rec: "r", pause: "p", shot: "s", stop: "" }, mkey: true, mk2: 0 };
 	try { var sv = JSON.parse(localStorage.getItem(KEY) || "{}"); for (var k in sv) if (k in S) S[k] = sv[k]; } catch (e) {}
 	if (!S.mk2) { S.mkey = true; S.mk2 = 1; }   /* 2026-12-07: the media key is on by default (it works while OneNote etc. is in front) */
-	function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+	function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} if (typeof pubKeys === "function") pubKeys(); }
 	function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 	function fmtB(n) { return I && I.formatBytes ? I.formatBytes(n) : Math.round(n / 1048576) + " MB"; }
 	function toast(msg, ms) { var t = document.createElement("div"); t.className = "tu-toast tu-toast--show"; t.textContent = msg; document.body.appendChild(t); setTimeout(function () { t.remove(); }, ms || 3600); }
@@ -802,7 +802,9 @@ var MESRec = (function () {
 		if (c === "pause") { if (rec) pauseRec(); }
 		else if (c === "stop") { if (rec || counting) stopRec(); else if (!$("sr-rec").disabled) startRec(); }
 		else if (c === "shot") { if (vids().length) shotAll(); }
+		else if (c === "end") { if (rec || counting) stopRec(); }
 	});
+	pubKeys();
 	var baseTitle = document.title;
 	function tickRec() {
 		var t = R.fmtTime(timer.elapsed(performance.now()));
@@ -920,6 +922,8 @@ var MESRec = (function () {
 	/* keys */
 	/* ---------- keyboard shortcuts: presets "mes" (F4 pause / resume, nothing else), "std", "custom" (S.kc), "off" ---------- */
 	var KACT = [["rec", "Start / stop recording"], ["pause", "Pause / resume"], ["shot", "Screenshot"], ["stop", "Stop recording"]];
+	/* the record keys, on <html> for the MES Recorder Keys extension, which passes them on from other tabs while recording */
+	function pubKeys() { var C = { rec: "stop", pause: "pause", shot: "shot", stop: "end" }, m = keymap(); document.documentElement.dataset.mesRecKeys = JSON.stringify(Object.keys(m).filter(function (a) { return m[a] && C[a]; }).map(function (a) { return { k: m[a], c: C[a] }; })); }
 	function keymap() { return S.kp === "mes" ? { pause: "F4" } : S.kp === "off" ? {} : S.kp === "custom" ? S.kc : { rec: "r", pause: "p", shot: "s" }; }
 	function keyName(e) {
 		var k = e.key; if (!k || /^(Control|Shift|Alt|Meta|OS|Dead|Unidentified)$/.test(k)) return "";

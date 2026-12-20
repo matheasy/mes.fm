@@ -49,7 +49,10 @@
 			e.preventDefault(); e.stopPropagation();
 			if (act === "pause") pause(); else if (act === "start") { if (rec) stop(); else start(); } else if (act === "restart") restart(); else if (act === "shot") shot();
 		}, true);
-		function save() { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) { /* ignore */ } }
+		/* the record keys, on <html> for the MES Recorder Keys extension, which passes them on from other tabs while recording */
+		function pubKeys() { var C = { pause: "pause", start: "stop", restart: "restart", shot: "shot" }; document.documentElement.dataset.mesRecKeys = JSON.stringify(Object.keys(o.keys).filter(function (a) { return o.keys[a] && C[a]; }).map(function (a) { return { k: o.keys[a], c: C[a] }; })); }
+		function save() { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) { /* ignore */ } pubKeys(); }
+		pubKeys();
 		var canShare = !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia);
 		var rec = null, timer = new R.Timer(), tick = 0, camStream = null, meterStop = null, panesBefore = true;
 
@@ -397,7 +400,7 @@
 		};
 		/* keys from other apps: MES Recorder Keys (global Ctrl+Shift+8 / 9) and the keyboard's ▶❚❚ media key (a silent sound keeps this tab's media session) */
 		function mark() { document.documentElement.dataset.mesRec = rec ? (rec.mr.state === "paused" ? "paused" : "rec") : ""; mediaKey(); }
-		window.addEventListener("mes-rec-cmd", function (e) { if (e.detail === "pause") pause(); else if (e.detail === "stop") { if (rec) stop(); else api.toast("Press ● Record on the page to start: the browser asks what to share, so the first start needs a click."); } });
+		window.addEventListener("mes-rec-cmd", function (e) { if (e.detail === "pause") pause(); else if (e.detail === "restart") restart(); else if (e.detail === "shot") { if (rec) shot(); } else if (e.detail === "stop") { if (rec) stop(); else api.toast("Press ● Record on the page to start: the browser asks what to share, so the first start needs a click."); } });
 		var mAudio = null;
 		function mediaKey() {
 			var ms = navigator.mediaSession; if (!ms) return;
