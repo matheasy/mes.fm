@@ -2811,6 +2811,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MC;
 		var tx = e.target.closest && e.target.closest(".nt-tx"); if (!tx || e.isComposing) return;
 		if (lastCalc && (e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key === "z" || e.key === "Z")) { if (undoCalc()) { e.preventDefault(); e.stopPropagation(); return; } }
 		if (!/^(Shift|Control|Alt|Meta)$/.test(e.key)) lastCalc = null;
+		if (e.shiftKey && e.altKey && !e.ctrlKey && !e.metaKey && (e.code === "Equal" || e.code === "Minus" || e.code === "NumpadSubtract" || e.code === "NumpadAdd")) { e.preventDefault(); scriptText(/Equal|Add/.test(e.code) ? "superscript" : "subscript"); return; }
 		if (e.ctrlKey || e.metaKey || e.altKey) return;
 		if ((e.key === " " || (e.key === "Enter" && !e.shiftKey)) && calcOn()) {
 			var rc = caretRange();
@@ -2936,8 +2937,41 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MC;
 			});
 		}
 		else if (b.dataset.cmd === "ntIndent" || b.dataset.cmd === "ntOutdent") indentText(b.dataset.cmd === "ntOutdent");
+		else if (b.dataset.cmd === "superscript" || b.dataset.cmd === "subscript") scriptText(b.dataset.cmd);
 		else document.execCommand(b.dataset.cmd, false, null);
 	});
+	/* superscript / subscript: turning one on turns the other off (the browser would nest <sub><sup>) */
+	function scriptText(cmd) {
+		var tx = editing(), r = caretRange(), tag = cmd === "superscript" ? "SUP" : "SUB";
+		if (tx && r && r.collapsed && tx.contains(r.startContainer)) {
+			/* caret only: Chrome nests tags when toggling here, so step out of a sup / sub by hand */
+			var n = r.startContainer.nodeType === 1 ? r.startContainer : r.startContainer.parentNode, el = null;
+			for (; n && n !== tx; n = n.parentNode) if (n.tagName === "SUP" || n.tagName === "SUB") el = n;
+			if (el) {
+				var rest = document.createRange(); rest.setStart(r.startContainer, r.startOffset); rest.setEnd(el, el.childNodes.length);
+				var frag = rest.extractContents(), after = el.nextSibling;
+				if (frag.textContent) { var cl = el.cloneNode(false); cl.appendChild(frag); el.parentNode.insertBefore(cl, after); after = cl; }
+				var t = document.createTextNode("\u200B"); el.parentNode.insertBefore(t, after);
+				var nr = document.createRange(); nr.setStart(t, 1); nr.collapse(true); var sl = getSelection(); sl.removeAllRanges(); sl.addRange(nr);
+				if (!el.textContent) el.remove();
+				tx.addEventListener("input", function drop(ev) {
+					if (ev && /^format/.test(ev.inputType || "")) return;
+					tx.removeEventListener("input", drop);
+					if (!t.parentNode || t.nodeValue.charAt(0) !== "\u200B") return;
+					var s2 = getSelection(), at = s2.anchorNode === t ? s2.anchorOffset : -1;
+					if (t.nodeValue.length === 1) { if (at < 0) { t.remove(); syncText(tx.closest(".nt-blk")); } return; } t.deleteData(0, 1);
+					if (at > 0) { var r2 = document.createRange(); r2.setStart(t, at - 1); r2.collapse(true); s2.removeAllRanges(); s2.addRange(r2); }
+					syncText(tx.closest(".nt-blk"));
+				});
+				if (el.tagName !== tag) document.execCommand(cmd, false, null);
+			} else document.execCommand(cmd, false, null);
+		} else {
+			var other = cmd === "superscript" ? "subscript" : "superscript";
+			try { if (document.queryCommandState(other)) document.execCommand(other, false, null); } catch (e) {}
+			document.execCommand(cmd, false, null);
+		}
+		if (tx) { syncText(tx.closest(".nt-blk")); touchPage(true); }
+	}
 	/* indent / outdent like OneNote: list items nest (browser indent), other lines move 30px in or out (margin-left, kept by sanitize) */
 	function topBlocks(tx, r) { return Array.prototype.filter.call(tx.children, function (c) { return !/^(UL|OL)$/.test(c.tagName) && r.intersectsNode(c); }); }
 	function indentText(out) {
