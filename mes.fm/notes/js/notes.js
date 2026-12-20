@@ -1412,7 +1412,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MC;
 			var mr;
 			try { mr = new MediaRecorder(stream, pick ? { mimeType: pick.type, videoBitsPerSecond: R.bitrate(w, h, 30, 1), audioBitsPerSecond: 160000 } : {}); }
 			catch (e) { disp.getTracks().forEach(function (t) { t.stop(); }); api.toast("Could not start recording: " + e.message); return; }
-			var chunks = [], again = false;
+			var chunks = [], again = false, self = null;
 			function hook(m) {
 				m.ondataavailable = function (e) { if (e.data && e.data.size && !again) chunks.push(e.data); };
 				m.onstop = function () {
@@ -1430,10 +1430,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MC;
 			function finish() {
 				disp.getTracks().forEach(function (t) { t.stop(); }); if (mic) mic.getTracks().forEach(function (t) { t.stop(); }); if (ac) ac.close();
 				var type = (pick && pick.type) || mr.mimeType || "video/webm", blob = new Blob(chunks, { type: type.split(";")[0] }), ext = R.extOf(type);
-				var log = curStop(); done(blob, R.fileName("Notes recording", new Date(), ext), timer.elapsed(performance.now()));
+				var rec0 = self, log = curStop(); done(blob, R.fileName("Notes recording", new Date(), ext), timer.elapsed(performance.now()));
 				if (log) curSave(blob.size, log);
+				if (rec0 && rec0.pz) savePauses(blob.size, rec0.pz, "notes");
 			}
-			rec = { mr: mr, disp: disp, mic: mic, again: function () { again = true; curLog = curBox ? { p: [], k: [] } : null; try { rec.mr.stop(); } catch (x) { again = false; } } };
+			rec = self = { mr: mr, disp: disp, mic: mic, pz: [], again: function () { again = true; self.pz = []; curLog = curBox ? { p: [], k: [] } : null; try { rec.mr.stop(); } catch (x) { again = false; } } };
 			mr.start(1000); timer.start(performance.now()); curStart();
 			$("nt-recbtn").hidden = true; $("nt-recbar").hidden = false; $("nt-recbar").classList.remove("is-paused"); $("nt-recpause").textContent = "❚❚";
 			clearInterval(tick); tick = setInterval(function () { $("nt-rectime").textContent = R.fmtTime(timer.elapsed(performance.now())); }, 250);
@@ -1460,6 +1461,17 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MC;
 		}
 		function curStart() { curLog = curBox ? { p: [], k: [] } : null; curLast = null; if (!curLog) return; document.addEventListener("pointermove", curOn, { capture: true, passive: true }); document.addEventListener("pointerdown", curOn, { capture: true, passive: true }); }
 		function curStop() { document.removeEventListener("pointermove", curOn, true); document.removeEventListener("pointerdown", curOn, true); var l = curLog; curLog = null; return l && (l.p.length || l.k.length) ? l : null; }
+		function savePauses(size, pz, src) {
+			/* where the recording was paused (ms into the file), for the Video Editor: IndexedDB "mes-recinfo" under the file's size in bytes */
+			if (!window.indexedDB || !pz || !pz.length || !size) return;
+			var r = indexedDB.open("mes-recinfo", 1); r.onupgradeneeded = function () { r.result.createObjectStore("r"); };
+			r.onsuccess = function () {
+				var db = r.result, tx = db.transaction("r", "readwrite"), st = tx.objectStore("r"), now = Date.now(), cr = st.openCursor();
+				cr.onsuccess = function () { var c = cr.result; if (!c) return; if (!c.value || now - c.value.at > 90 * 86400e3) c.delete(); c.continue(); };
+				st.put({ v: 1, at: now, src: src, pz: pz.slice(0, 2000) }, String(size));
+				tx.oncomplete = function () { db.close(); }; tx.onerror = function () { db.close(); };
+			};
+		}
 		function curSave(size, log) {
 			if (!window.indexedDB) return;
 			var r = indexedDB.open("mes-cursor", 1); r.onupgradeneeded = function () { r.result.createObjectStore("c"); };
@@ -1482,7 +1494,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MC;
 		}
 		function pause() {
 			if (!rec) return;
-			if (rec.mr.state === "recording") { rec.mr.pause(); timer.pause(performance.now()); $("nt-recbar").classList.add("is-paused"); $("nt-recpause").textContent = "▶"; }
+			if (rec.mr.state === "recording") { (rec.pz = rec.pz || []).push(Math.round(timer.elapsed(performance.now()))); rec.mr.pause(); timer.pause(performance.now()); $("nt-recbar").classList.add("is-paused"); $("nt-recpause").textContent = "▶"; }
 			else if (rec.mr.state === "paused") { rec.mr.resume(); timer.resume(performance.now()); $("nt-recbar").classList.remove("is-paused"); $("nt-recpause").textContent = "❚❚"; }
 			mark();
 		}

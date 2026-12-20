@@ -104,7 +104,7 @@
 	VE.idbDel = function (store, k) { return tx(store, "readwrite", function (s) { s.delete(k); }); };
 	function binMeta() {
 		return VE.bin.filter(function (m) { return m.state === "ready" || m.state === "working" || m.state === "missing"; }).map(function (m) {   // missing ones too: their names are what relinks them after a reload
-			return { id: m.id, name: m.name, origName: m.origName || "", size: m.size, kind: m.kind, dur: m.dur, w: m.w, h: m.h, fps: m.fps, rot: m.rot || 0, hasAudio: !!m.hasAudio, converted: !!m.converted, note: m.note || "", peaks: m.peaks || null, wave: m.wave || null, thumbTimes: m.thumbTimes || null, thumbW: m.thumbW || 0, thumbH: m.thumbH || 0, origName: m.origName || "", only: !!m.only, cur: m.cur || null };
+			return { id: m.id, name: m.name, origName: m.origName || "", size: m.size, kind: m.kind, dur: m.dur, w: m.w, h: m.h, fps: m.fps, rot: m.rot || 0, hasAudio: !!m.hasAudio, converted: !!m.converted, note: m.note || "", peaks: m.peaks || null, wave: m.wave || null, thumbTimes: m.thumbTimes || null, thumbW: m.thumbW || 0, thumbH: m.thumbH || 0, origName: m.origName || "", only: !!m.only, cur: m.cur || null, pz: m.pz || null };
 		});
 	}
 	var saveTimer = null;
@@ -162,6 +162,10 @@
 			m.url = m.url || URL.createObjectURL(m.file);
 			m.state = "ready"; m.status = ""; delete m.err;
 			VE.emit("binItem", m); VE.emit("mediaReady", m); VE.save();
+			if ((m.kind === "video" || m.kind === "audio") && !m.pz && size0) VE.pausesFor(size0).then(function (pz) {
+				if (!pz || m.pz) return; m.pz = pz; VE.emit("binItem", m); VE.save(); try { VE.tl.render(); } catch (e) { /* not ready */ }
+				VE.emit("notice", (m.origName || m.name) + ": paused " + pz.length + (pz.length === 1 ? " time" : " times") + " while recording. The pauses show as amber lines on its clips; right-click a clip > Split at the pauses, and ↑ / ↓ jump to them.");
+			});
 			if (m.kind === "video" && !m.cur && size0) VE.cursorFor(size0).then(function (d) { if (!d || m.cur) return; m.cur = d; VE.emit("binItem", m); VE.emit("cursor", m); VE.save(); try { VE.preview.draw(); } catch (e) { /* not ready */ } });
 			if (m.kind === "video" && !m.thumbTimes) VE.makeThumbs(m).catch(function () { /* thumbnails are optional */ });
 			else if (m.kind === "video" && m.thumbTimes) VE.loadThumbs(m);
@@ -172,6 +176,15 @@
 		}
 	};
 	// cursor data a MES recorder kept for a file of this many bytes (IndexedDB "mes-cursor", written by MES Notes' recorder) -> cleaned data or null
+	// pause times a MES recorder (/notes, /record) kept for a file of this many bytes (IndexedDB "mes-recinfo") -> seconds or null
+	VE.pausesFor = function (size) {
+		return new Promise(function (res) {
+			if (!window.indexedDB) return res(null);
+			var r = indexedDB.open("mes-recinfo", 1); r.onupgradeneeded = function () { r.result.createObjectStore("r"); };
+			r.onerror = function () { res(null); };
+			r.onsuccess = function () { var db = r.result; try { var g = db.transaction("r").objectStore("r").get(String(size)); g.onsuccess = function () { db.close(); var v = g.result; res(v && v.pz ? V.cleanPauses(v.pz.map(function (x) { return x / 1000; })) : null); }; g.onerror = function () { db.close(); res(null); }; } catch (e) { db.close(); res(null); } };
+		});
+	};
 	VE.cursorFor = function (size) {
 		return new Promise(function (res) {
 			if (!window.indexedDB) return res(null);

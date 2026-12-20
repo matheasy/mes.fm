@@ -1357,15 +1357,26 @@
 		return rel ? (now || 0) + rel * t : t;
 	};
 	// every place something starts or ends (clips on shown tracks: hidden layers are skipped, the I / O marks, 0), sorted: for "previous / next clip"
-	V.editPoints = function (p) {
-		var pts = [0];
+	/* where a MES recording was paused (seconds into its file, written by /notes and /record; m.pz) -> the timeline times inside clip c */
+	V.cleanPauses = function (a) {
+		if (!Array.isArray(a)) return null; var o = a.map(Number).filter(function (x) { return isFinite(x) && x > 0; }).sort(function (x, y) { return x - y; }).slice(0, 2000);
+		return o.length ? o.filter(function (x, i) { return i === 0 || x - o[i - 1] > 1e-3; }) : null;
+	};
+	V.pauseTimes = function (c, pz) {
+		if (!pz || !pz.length || !V.hasSource(c)) return [];
+		var e = V.end(c), out = [];
+		pz.forEach(function (s) { var t = V.timeAtSrc(c, s); if (t > c.start + 0.02 && t < e - 0.02) out.push(t); });
+		return out;
+	};
+	V.editPoints = function (p, extra) {
+		var pts = [0].concat(extra || []);
 		p.clips.forEach(function (c) { var tr = V.track(p, c.track); if (!tr || tr.hide) return; pts.push(c.start, V.end(c)); });
 		if (p.marks) { if (p.marks.in != null) pts.push(p.marks.in); if (p.marks.out != null) pts.push(p.marks.out); }
 		pts.sort(function (a, b) { return a - b; });
 		return pts.filter(function (x, i) { return i === 0 || x - pts[i - 1] > 1e-6; });
 	};
-	V.nextEdit = function (p, t, dir, tol) {
-		var pts = V.editPoints(p), e = tol == null ? 1e-3 : tol;
+	V.nextEdit = function (p, t, dir, tol, extra) {
+		var pts = V.editPoints(p, extra), e = tol == null ? 1e-3 : tol;
 		if (dir > 0) { for (var i = 0; i < pts.length; i++) if (pts[i] > t + e) return pts[i]; return null; }
 		for (var j = pts.length - 1; j >= 0; j--) if (pts[j] < t - e) return pts[j]; return null;
 	};

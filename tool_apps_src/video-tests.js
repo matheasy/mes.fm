@@ -634,4 +634,18 @@ ok(V.customSlot(3, 12, 1, 10) === null && V.customSlot(3, -1, 1, 10) === null, "
 	ok(V.animName(an[0]) === "Auto zoom on clicks", "named");
 }
 console.log(pass + " passed, " + fail + " failed");
+/* pauses of MES recordings (2026-12-19) */
+(function () {
+	var ok = 0, bad = 0;
+	function eq(a, b, m) { if (JSON.stringify(a) === JSON.stringify(b)) ok++; else { bad++; console.log("FAIL pauses:", m, JSON.stringify(a), "!=", JSON.stringify(b)); } }
+	eq(V.cleanPauses([5, "2", -1, NaN, 2, 9]), [2, 5, 9], "clean sorts, drops bad and repeats");
+	eq(V.cleanPauses([]), null, "empty -> null");
+	var c = { id: "c1", type: "video", start: 10, in: 4, out: 20, speed: 1, track: "v1" };
+	eq(V.pauseTimes(c, [2, 6, 12, 19.99, 25]), [12, 18], "only pauses inside the clip, at timeline times");
+	eq(V.pauseTimes({ id: "c2", type: "video", start: 0, in: 0, out: 10, speed: 2, track: "v1" }, [4]), [2], "speed");
+	eq(V.pauseTimes({ id: "t", type: "text", start: 0, in: 0, out: 10 }, [4]), [], "no source = none");
+	eq(V.editPoints({ clips: [], marks: {} }, [3, 1]), [0, 1, 3], "extra edit points");
+	console.log("pauses: " + ok + " passed" + (bad ? ", " + bad + " FAILED" : ""));
+	fail += bad;
+})();
 process.exit(fail ? 1 : 0);

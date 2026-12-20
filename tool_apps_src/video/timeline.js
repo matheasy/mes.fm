@@ -112,6 +112,15 @@
 				paintWave(g, c, m, a, b, top, hh, "ov");
 			}
 		}
+		if (m && m.pz) paintPauses(g, c, m, a, b, H);
+	}
+	// where the recording was paused (MES recorders): an amber dashed line with a small ❚❚ tag at the top
+	function paintPauses(g, c, m, A, B, H) {
+		V.pauseTimes(c, m.pz).forEach(function (t) {
+			var x = Math.round((t - c.start) * VE.pps) + 0.5; if (x < A - 12 || x > B + 12) return;
+			g.save(); g.strokeStyle = "rgba(251,191,36,0.95)"; g.lineWidth = 1.5; g.setLineDash([4, 3]); g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); g.setLineDash([]);
+			g.fillStyle = "#fbbf24"; g.fillRect(x - 7, 1, 14, 11); g.fillStyle = "#1f2937"; g.fillRect(x - 3.5, 3, 2.2, 7); g.fillRect(x + 1.3, 3, 2.2, 7); g.restore();
+		});
 	}
 	// a group: a small bar per clip inside it, one row per layer inside, coloured by kind (what you would see opening it)
 	var GCOL = { video: "#60a5fa", audio: "#6ee7b7", image: "#c4b5fd", text: "#fbbf24", shape: "#fb7185", group: "#e2e8f0" };

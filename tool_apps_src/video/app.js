@@ -487,6 +487,8 @@
 			it("Duplicate", K + "D", VE.duplicate);
 			sep();
 			it("Split at the playhead", "S", VE.split, !(V.active(c, VE.t) && VE.t > c.start));
+			var pzm = VE.media(c.media), pzn = pzm && pzm.pz ? V.pauseTimes(c, pzm.pz).length : 0;
+			if (pzn) it("Split at the pauses (" + pzn + ")", "", function () { VE.splitAtPauses(c); });
 			if (c.type === "video") {
 				var atEnd = Math.abs(VE.t - V.end(c)) <= 1 / VE.P.fps + 1e-6;
 				if (!atEnd) it("Hold this frame (1 s still)", "", function () { VE.holdFrame(c, 1); }, !V.active(c, VE.t));
@@ -558,6 +560,20 @@
 
 	/* ---------- clip operations ---------- */
 	function targets() { var s = VE.selected(); return s; }
+	/* pauses of MES recordings (m.pz): timeline times of every visible clip's pauses, and splitting a clip (and its linked sound) at them */
+	VE.pauseList = function () {
+		var out = []; VE.P.clips.forEach(function (c) { var m = VE.media(c.media), tr = V.track(VE.P, c.track); if (m && m.pz && tr && !tr.hide) out = out.concat(V.pauseTimes(c, m.pz)); });
+		return out;
+	};
+	VE.splitAtPauses = function (c) {
+		var m = VE.media(c.media), ts = m ? V.pauseTimes(c, m.pz) : [];
+		var tr = V.track(VE.P, c.track); if (tr && tr.lock) { toast("That track is locked."); return; }
+		if (!ts.length) { toast("This clip has no pauses inside it."); return; }
+		var made = [c.id];
+		ts.sort(function (a, b) { return b - a; }).forEach(function (t) { var cur = V.clip(VE.P, c.id); if (cur && t > cur.start + 1 / VE.P.fps && t < V.end(cur) - 1 / VE.P.fps) made = made.concat(V.splitAt(VE.P, [c.id], t, function () { return V.uid("c"); }, 1 / VE.P.fps)); });
+		VE.sel = made.filter(function (id) { var x = V.clip(VE.P, id); return x && x.track === c.track; });
+		VE.commit("Split at the pauses"); toast("Split into " + (ts.length + 1) + " parts at the pauses.");
+	};
 	VE.split = function () {
 		var t = VE.t, list = targets().filter(function (c) { return V.active(c, t) && t > c.start; });
 		if (!list.length) list = VE.P.clips.filter(function (c) { var tr = V.track(VE.P, c.track); return tr && !tr.lock && t > c.start && t < V.end(c); });
@@ -743,7 +759,7 @@
 	});
 	VE.on("change", function () { if (P.speed < V.speedMin(VE.P.fps) - 1e-9) P.setSpeed(P.speed); else fillSpeed(); });
 	// previous / next clip edge (Camtasia: Ctrl+Alt+Left / Right)
-	VE.goEdit = function (dir) { if (P.playing) P.pause(); var t = V.nextEdit(VE.P, VE.t, dir, 0.5 / VE.P.fps); if (t == null) t = dir > 0 ? V.duration(VE.P) : 0; P.seek(t); VE.tl.reveal(t); };
+	VE.goEdit = function (dir) { if (P.playing) P.pause(); var t = V.nextEdit(VE.P, VE.t, dir, 0.5 / VE.P.fps, VE.pauseList()); if (t == null) t = dir > 0 ? V.duration(VE.P) : 0; P.seek(t); VE.tl.reveal(t); };
 	// one frame back / forward; pressing and holding keeps stepping, waiting for each frame to show so it never runs ahead of the picture
 	VE.stepFrame = function (dir, big) { if (P.playing) P.pause(); P.seek(VE.t + dir * (big ? 1 : 1 / VE.P.fps)); VE.tl.reveal(VE.t); };
 	// C / the CC button: hide or show the layers that hold captions (a hidden layer is also left out of the exported video)
@@ -960,7 +976,7 @@
 			saveProject(false, true);
 		}, ms || 3000);
 	}   // the autosave coming back is not a new change
-	function projData() { return { format: "mes-video", v: 1, saved: new Date().toISOString(), project: VE.root, media: VE.bin.map(function (m) { return { id: m.id, name: m.name, origName: m.origName || "", size: m.size, kind: m.kind, dur: m.dur, only: !!m.only || undefined, cur: m.cur || undefined }; }) }; }
+	function projData() { return { format: "mes-video", v: 1, saved: new Date().toISOString(), project: VE.root, media: VE.bin.map(function (m) { return { id: m.id, name: m.name, origName: m.origName || "", size: m.size, kind: m.kind, dur: m.dur, only: !!m.only || undefined, cur: m.cur || undefined, pz: m.pz || undefined }; }) }; }
 	function projBlob() { return new Blob([JSON.stringify(projData(), null, 1)], { type: "application/json" }); }
 	function projFileName() { return (VE.P.name || "video").replace(/[\\/:*?"<>|]+/g, "-").replace(/(\.mesvideo)+$/i, "") + ".mesvideo"; }
 	function linkProject(h, lm) {
@@ -1071,7 +1087,7 @@
 				var blob = await VE.idbGet("blobs", "m:" + x.id).catch(function () { return null; });
 				var m = Object.assign({}, x, { state: blob ? "working" : "missing", status: blob ? "Opening..." : "Missing: add " + (x.origName || x.name) + " to relink it." });
 				if (blob) m.file = blob instanceof File ? blob : new File([blob], x.name);
-				m.cur = V.cursorClean(x.cur);
+				m.cur = V.cursorClean(x.cur); m.pz = V.cleanPauses(x.pz);
 				bin.push(m);
 			}
 			VE.bin = bin; VE.leaveGroup(0); VE.root = p; VE.sel = []; VE.hist = new V.History(200); VE.hist.push(JSON.stringify(p));

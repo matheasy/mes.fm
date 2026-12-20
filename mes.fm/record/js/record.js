@@ -816,7 +816,7 @@ var MESRec = (function () {
 	$("sr-pause").onclick = pauseRec;
 	function pauseRec() {
 		if (!rec) return; var now = performance.now();
-		if (rec.state === "recording") { rec.pause(); timer.pause(now); } else if (rec.state === "paused") { rec.resume(); timer.resume(now); }
+		if (rec.state === "recording") { if (recInfo) (recInfo.pz = recInfo.pz || []).push(Math.round(timer.elapsed(now))); rec.pause(); timer.pause(now); } else if (rec.state === "paused") { rec.resume(); timer.resume(now); }
 		tickRec(); state();
 	}
 	var cdLeft = 0, bctx = null;
@@ -897,12 +897,23 @@ var MESRec = (function () {
 		var p = info.writer ? info.wq.then(function () { return info.writer.close(); }).then(function () { out.dir = info.dir; out.fh = info.fh; return info.fh.getFile(); })
 			: Promise.resolve(new File(info.chunks, info.name, { type: info.type.split(";")[0] }));
 		p = p.then(function (file) { return /mp4/.test(info.type) ? fixMp4(file, info, out) : file; });
-		p.then(function (file) { out.file = file; out.size = file.size; addResult(out); toast(out.dir ? "Saved “" + info.name + "” in " + out.dir + "." : "Recording ready below: " + fmtB(file.size) + "."); })
+		p.then(function (file) { out.file = file; out.size = file.size; if (info.video && info.pz) savePauses(file.size, info.pz, "record"); addResult(out); toast(out.dir ? "Saved “" + info.name + "” in " + out.dir + "." : "Recording ready below: " + fmtB(file.size) + "."); })
 			.catch(function (e) { toast("Could not finish the file: " + (e.message || e.name)); if (info.chunks.length) { out.file = new File(info.chunks, info.name, { type: info.type.split(";")[0] }); out.size = out.file.size; addResult(out); } });
 	}
 	// Chrome's MediaRecorder writes fragmented MP4 (no length in the header, frames in small pieces): many players and
 	// editors then show the wrong length or can't seek. Rewrite it as a normal MP4 (same frames, no re-encoding).
 	function loadFix() { return window.MESMp4Fix ? Promise.resolve() : new Promise(function (res, rej) { var s = document.createElement("script"); s.src = "/main_js/mp4-fix.js?v=1"; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+	function savePauses(size, pz, src) {
+		/* where the recording was paused (ms into the file), for the Video Editor: IndexedDB "mes-recinfo" under the file's size in bytes */
+		if (!window.indexedDB || !pz || !pz.length || !size) return;
+		var r = indexedDB.open("mes-recinfo", 1); r.onupgradeneeded = function () { r.result.createObjectStore("r"); };
+		r.onsuccess = function () {
+			var db = r.result, tx = db.transaction("r", "readwrite"), st = tx.objectStore("r"), now = Date.now(), cr = st.openCursor();
+			cr.onsuccess = function () { var c = cr.result; if (!c) return; if (!c.value || now - c.value.at > 90 * 86400e3) c.delete(); c.continue(); };
+			st.put({ v: 1, at: now, src: src, pz: pz.slice(0, 2000) }, String(size));
+			tx.oncomplete = function () { db.close(); }; tx.onerror = function () { db.close(); };
+		};
+	}
 	function fixMp4(file, info, out) {
 		var last = 0;
 		return loadFix().then(function () { return MESMp4Fix.isFragmented(file); }).then(function (frag) {
