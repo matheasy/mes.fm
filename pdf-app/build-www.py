@@ -324,7 +324,7 @@ def build_editor() -> None:
     js = (SITE / "pdf" / "js" / "pdf.js").read_text(encoding="utf-8")
     js = patch(js, VENDOR_PATCH + [
         ('"https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Dancing+Script:wght@600&family=Great+Vibes&family=Homemade+Apple&family=Mrs+Saint+Delafield&family=Sacramento&display=swap"', '"vendor/fonts.css"'),
-        ('function save(bytes, name) { var blob = new Blob([bytes], { type: "application/pdf" }),',
+        ('function save(bytes, name) { if (PD.saveCopy) return PD.saveCopy(bytes, name); var blob = new Blob([bytes], { type: "application/pdf" }),',
          'function save(bytes, name) { if (window.MESAppSave) return window.MESAppSave(new Blob([bytes], { type: "application/pdf" }), name); var blob = new Blob([bytes], { type: "application/pdf" }),'),
         ('PD.toast("Downloaded " + name + " (" + M.formatBytes(r.bytes.length) + ")", 3500);', 'if (!window.MESAppSave) PD.toast("Downloaded " + name + " (" + M.formatBytes(r.bytes.length) + ")", 3500);'),
         ('<h3>Download your PDF</h3>', '<h3>Save your PDF</h3>'),

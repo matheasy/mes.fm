@@ -178,3 +178,4 @@ html.pd-win-on #hdrBarTab, html.pd-win-on #compact-nav, html.pd-win-on .mes-bott
 #pd .pd-ctx kbd {font:inherit;font-size:0.85em;color:var(--pd-dim);background:none;border:0;padding:0;box-shadow:none;}
 #pd .pd-ctx-sep {height:1px;margin:0.25em 0.4em;background:var(--pd-line);}
 .pd-compact #pd .pd-ctx button, #pd.pd-compact .pd-ctx button {padding:0.7em 0.8em;}
+	.tu-seo ol {list-style:decimal;margin:0.3em 0 1em;padding-left:1.7em;} .tu-seo ol li {list-style:decimal;margin:0.3em 0;line-height:1.5;} .tu-seo h2 {margin-top:1.4em;}

@@ -30,7 +30,7 @@
 		}
 		await walk(ol, 0);
 		if (PD.doc !== doc || !out.length) return;
-		doc.bms = out; doc.bmFrom = "pdf"; made = null;
+		doc.bms = out; doc.bmFrom = "pdf"; doc.bm0 = JSON.stringify(out); made = null;
 		PD.hist.reset(PD.snapshot()); render();
 		if (!PD.S.bmAsked && !PD.bmOn() && out.length >= 3) PD.toast("This PDF has " + out.length + " bookmarks: tap 🔖 to see them", 3500);
 	}
@@ -200,8 +200,9 @@
 	PD.renderBookmarks = render;
 
 	/* ---------- writing them into the downloaded PDF (pdf-lib low level: /Outlines with /First /Last /Next /Prev /Parent /Count, /Dest [page /XYZ null top null]) ---------- */
-	PD.writeOutline = function (L, out, destOf) {
-		var list = bms().filter(function (b) { return pageIndex(b.pg) >= 0; }); if (!list.length) return;
+	PD.writeOutline = function (L, out, destOf, inPlace) {
+		if (inPlace && PD.doc.bm0 && JSON.stringify(bms()) === PD.doc.bm0) return;   // the file's own bookmarks, not touched: they are already in it
+		var list = bms().filter(function (b) { return pageIndex(b.pg) >= 0; }); if (!list.length) { if (inPlace && PD.doc.bmFrom) out.catalog.delete(L.PDFName.of("Outlines")); return; }
 		var ctx = out.context, tree = M.bmTree(list), rootRef = ctx.nextRef(), pages = out.getPages();
 		function build(nodes, parentRef) {
 			var refs = nodes.map(function () { return ctx.nextRef(); }), total = 0;

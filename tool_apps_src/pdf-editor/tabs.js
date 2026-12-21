@@ -48,16 +48,21 @@
 		PD.status(); render(); writeMeta();
 	}
 	PD.tabCount = function () { return tabs.length; };
+	PD.openDocs = function () { capture(); return tabs.filter(function (T) { return T.doc; }).map(function (T) { return T.doc; }); };
+	PD.dirtyDocs = function () { capture(); return tabs.filter(function (T) { return T.doc && T.dirty; }).map(function (T) { return T.doc; }); };
+	PD.showDoc = function (d) { var T = tabs.filter(function (x) { return x.doc === d; })[0]; return T ? activate(T) : Promise.resolve(); };
+	PD.closeTab = function () { return act ? close(act) : Promise.resolve(false); };
+	PD.stepTab = function (n) { if (tabs.length > 1) activate(tabs[(tabs.indexOf(act) + n + tabs.length) % tabs.length]); };
 	PD.anyDirty = function () { capture(); return tabs.some(function (T) { return T.dirty; }); };
 
 	/* ---------- keeping it for a refresh ---------- */
 	var saveT;
 	function saveSoon(ms) { clearTimeout(saveT); saveT = setTimeout(saveNow, ms == null ? 700 : ms); }
 	function saveNow() {
-		clearTimeout(saveT); if (!act || !PD.doc || act.doc !== PD.doc) return Promise.resolve(); capture(); var T = act, d = T.doc;
+		clearTimeout(saveT); if (PD.noKeep) return Promise.resolve(); if (!act || !PD.doc || act.doc !== PD.doc) return Promise.resolve(); capture(); var T = act, d = T.doc;
 		var total = d.srcs.reduce(function (a, s) { return a + s.bytes.length; }, 0);
 		if (total > MAXB) { if (!T.noKeep) { T.noKeep = true; writeMeta(); } return Promise.resolve(); }
-		var rec = { id: T.id, t: Date.now(), name: d.name, srcs: d.srcs.map(srcKey), snap: PD.snapshot(), bmFrom: d.bmFrom || null, cur: T.cur, off: T.off, zoom: T.zoom, fit: T.fit, dirty: T.dirty,
+		var rec = { id: T.id, t: Date.now(), name: d.name, srcs: d.srcs.map(srcKey), snap: PD.snapshot(), bmFrom: d.bmFrom || null, bm0: d.bm0 || null, cur: T.cur, off: T.off, zoom: T.zoom, fit: T.fit, dirty: T.dirty,
 			images: Object.keys(T.images).reduce(function (o, k) { var r = T.images[k]; o[k] = { data: r.data, w: r.w, h: r.h }; return o; }, {}) };
 		writeMeta();
 		return tx(["tab", "src"], "readwrite", function (t) { d.srcs.forEach(function (s) { if (!s._stored) { t.objectStore("src").put({ name: s.name, bytes: s.bytes, t: Date.now() }, srcKey(s)); s._stored = true; } }); t.objectStore("tab").put(rec); })
@@ -84,11 +89,12 @@
 			var srcs = [];
 			for (var i = 0; i < rec.srcs.length; i++) { var r = await getOne("src", rec.srcs[i]); if (!r) throw new Error("gone"); var s = await PD.loadSource(r.bytes, r.name); s._key = rec.srcs[i]; s._stored = true; srcs.push(s); }
 			var d = JSON.parse(rec.snap);
-			T.doc = { name: rec.name, srcs: srcs, bms: d.bms || [], bmFrom: rec.bmFrom || undefined, pages: d.pages.map(function (q) { var p = Object.assign({}, q); p.proxy = q.blank ? null : srcs[q.src].proxies[q.index]; return p; }) };
+			T.doc = { name: rec.name, srcs: srcs, bms: d.bms || [], bmFrom: rec.bmFrom || undefined, bm0: rec.bm0 || undefined, pages: d.pages.map(function (q) { var p = Object.assign({}, q); p.proxy = q.blank ? null : srcs[q.src].proxies[q.index]; return p; }) };
 			T.images = rec.images || {}; T.hist = new M.History(80); T.hist.reset(rec.snap); T.cur = rec.cur || 0; T.off = rec.off || 0; T.zoom = rec.zoom || 1; T.fit = rec.fit !== false; T.dirty = !!rec.dirty; T.name = rec.name; T.pend = false;
 		} finally { PD.busy(false); }
 	}
 	async function activate(T) {
+		if (PD.saving) await PD.saving;
 		if (T === act && PD.doc === T.doc) return;
 		if (PD.isEditing && PD.isEditing()) PD.endEdit();
 		capture(); if (act && act !== T) saveNow();
@@ -99,9 +105,13 @@
 		apply(T);
 	}
 	function drop(T) { var i = tabs.indexOf(T); if (i >= 0) tabs.splice(i, 1); render(); writeMeta(); }
-	function close(T) {
+	async function close(T) {
+		if (PD.saving) await PD.saving; if (PD.isEditing && PD.isEditing()) PD.endEdit();
 		if (T === act) capture();
-		if (T.dirty && !window.confirm(T.name + " has unsaved edits. Close it and lose them?")) return;
+		if (T.dirty && PD.pickHome) {   // the desktop app: Save / Don't save / Cancel
+			await activate(T); var a = await PD.ask("Save the changes to " + T.name + "?", "Your changes are lost if you don't save them.", [["save", "Save", 1], ["lose", "Don't save", 0], ["no", "Cancel", 0]]);
+			if (a === "save") { if (!(await PD.saveHome())) return false; } else if (a !== "lose") return false;
+		} else if (T.dirty && !window.confirm(T.name + " has unsaved edits. Close it and lose them?")) return false;
 		var i = tabs.indexOf(T); drop(T); forget(T);
 		if (T !== act) return;
 		var next = tabs[Math.min(i, tabs.length - 1)];
@@ -111,6 +121,7 @@
 	/* ---------- opening: a PDF opened while another is open goes into a new tab ---------- */
 	function wrapOpen(fn) {
 		return async function () {
+			if (PD.saving) await PD.saving;
 			var prev = null; opening++;
 			try {
 				if (PD.doc) { capture(); saveNow(); prev = act; act = newTab(); blank(); render(); } else if (!act) { act = newTab(); }

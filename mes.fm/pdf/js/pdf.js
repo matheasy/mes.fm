@@ -241,6 +241,13 @@
 	function fieldCaption(a) { return fieldLabel(a) + (a.kind === "date" ? " (" + dateFmt(a.fmt)[1] + ")" : ""); }
 	function fieldLabel(a) { var who = String(a.who || "").trim(); return (who ? who + ": " : "") + fieldKind(a.kind)[2]; }
 	// a unique PDF field name ("." means a hierarchy level in AcroForm names, so it is replaced)
+	/* Can the edited pages be written into the opened PDF itself (keeps its form fields, links, title, attachments)? Yes when every page of it
+	   is still there in its own order; added pages go in between. -> [{ own: k } | { blank: 1 } | { copy: 1 }] per page, or null = build a new PDF
+	   (a deleted page must not stay inside the file, so then only the kept pages are copied out). */
+	function inPlacePlan(pages, count) {
+		var next = 0, plan = pages.map(function (p) { if (p.blank) return { blank: 1 }; if (p.src === 0 && p.index === next) return { own: next++ }; return { copy: 1 }; });
+		return count > 0 && next === count ? plan : null;
+	}
 	function fieldName(a, used) { var base = fieldLabel(a).replace(/[.:]+/g, " ").replace(/\s+/g, " ").trim() || "Field", n = 1, name = base; while (used[name]) { n++; name = base + " " + n; } used[name] = 1; return name; }
 
 	/* ---------- bookmarks: find a table of contents or headings in the text of the pages (also used on OCR'd lines) ----------
@@ -348,7 +355,7 @@
 		for (var i = 0; i < starts.length; i++) { var s0 = starts[i], s1 = s0 + lens[i]; if (s1 <= a) continue; if (s0 >= b) break; var x = Math.max(a, s0) - s0, y = Math.min(b, s1) - s0; if (y > x) out.push({ li: i, a: x, b: y }); }
 		return out;
 	}
-	var PDM = { pageText: pageText, lineParts: lineParts, rowsOf: rowsOf, bmNorm: bmNorm, bodySize: bodySize, isScanned: isScanned, findToc: findToc, findHeadings: findHeadings, makeBookmarks: makeBookmarks, bmTree: bmTree, newId: newId, clamp: clamp, esc: esc, Viewport: Viewport, winAnsiOk: winAnsiOk, wrapLines: wrapLines, LINE_H: LINE_H, ASCENT: ASCENT, PAD: PAD, textHeight: textHeight, groupText: groupText, readOrder: readOrder, readLines: readLines, darkCol: darkCol, colRight: colRight, paraOf: paraOf, paperOf: paperOf, inkOf: inkOf, lineAt: lineAt, bbox: bbox, hit: hit, pick: pick, move: move, resizeBox: resizeBox, distToSegment: distToSegment, simplify: simplify, smooth: smooth, alphaBounds: alphaBounds, whiteToAlpha: whiteToAlpha, hexToRgb: hexToRgb, rgbToHex: rgbToHex, editedName: editedName, formatBytes: formatBytes, History: History, SIZES: SIZES, FIELD_KINDS: FIELD_KINDS, fieldKind: fieldKind, fieldSize: fieldSize, fieldLabel: fieldLabel, fieldName: fieldName, DATE_FMTS: DATE_FMTS, dateFmt: dateFmt, fieldCaption: fieldCaption };
+	var PDM = { pageText: pageText, lineParts: lineParts, inPlacePlan: inPlacePlan, rowsOf: rowsOf, bmNorm: bmNorm, bodySize: bodySize, isScanned: isScanned, findToc: findToc, findHeadings: findHeadings, makeBookmarks: makeBookmarks, bmTree: bmTree, newId: newId, clamp: clamp, esc: esc, Viewport: Viewport, winAnsiOk: winAnsiOk, wrapLines: wrapLines, LINE_H: LINE_H, ASCENT: ASCENT, PAD: PAD, textHeight: textHeight, groupText: groupText, readOrder: readOrder, readLines: readLines, darkCol: darkCol, colRight: colRight, paraOf: paraOf, paperOf: paperOf, inkOf: inkOf, lineAt: lineAt, bbox: bbox, hit: hit, pick: pick, move: move, resizeBox: resizeBox, distToSegment: distToSegment, simplify: simplify, smooth: smooth, alphaBounds: alphaBounds, whiteToAlpha: whiteToAlpha, hexToRgb: hexToRgb, rgbToHex: rgbToHex, editedName: editedName, formatBytes: formatBytes, History: History, SIZES: SIZES, FIELD_KINDS: FIELD_KINDS, fieldKind: fieldKind, fieldSize: fieldSize, fieldLabel: fieldLabel, fieldName: fieldName, DATE_FMTS: DATE_FMTS, dateFmt: dateFmt, fieldCaption: fieldCaption };
 	if (typeof module !== "undefined" && module.exports) module.exports = PDM; else root.PDM = PDM;
 })(typeof window !== "undefined" ? window : this);
 
@@ -1192,7 +1199,7 @@
 		}
 		await walk(ol, 0);
 		if (PD.doc !== doc || !out.length) return;
-		doc.bms = out; doc.bmFrom = "pdf"; made = null;
+		doc.bms = out; doc.bmFrom = "pdf"; doc.bm0 = JSON.stringify(out); made = null;
 		PD.hist.reset(PD.snapshot()); render();
 		if (!PD.S.bmAsked && !PD.bmOn() && out.length >= 3) PD.toast("This PDF has " + out.length + " bookmarks: tap 🔖 to see them", 3500);
 	}
@@ -1362,8 +1369,9 @@
 	PD.renderBookmarks = render;
 
 	/* ---------- writing them into the downloaded PDF (pdf-lib low level: /Outlines with /First /Last /Next /Prev /Parent /Count, /Dest [page /XYZ null top null]) ---------- */
-	PD.writeOutline = function (L, out, destOf) {
-		var list = bms().filter(function (b) { return pageIndex(b.pg) >= 0; }); if (!list.length) return;
+	PD.writeOutline = function (L, out, destOf, inPlace) {
+		if (inPlace && PD.doc.bm0 && JSON.stringify(bms()) === PD.doc.bm0) return;   // the file's own bookmarks, not touched: they are already in it
+		var list = bms().filter(function (b) { return pageIndex(b.pg) >= 0; }); if (!list.length) { if (inPlace && PD.doc.bmFrom) out.catalog.delete(L.PDFName.of("Outlines")); return; }
 		var ctx = out.context, tree = M.bmTree(list), rootRef = ctx.nextRef(), pages = out.getPages();
 		function build(nodes, parentRef) {
 			var refs = nodes.map(function () { return ctx.nextRef(); }), total = 0;
@@ -1390,20 +1398,28 @@
 	function dataBytes(url) { var b = atob(url.split(",")[1]), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
 	function col(L, hex) { var c = M.hexToRgb(hex); return L.rgb(c[0], c[1], c[2]); }
 
-	async function vector() {
-		var L = window.PDFLib, out = await L.PDFDocument.create(), src = {}, fonts = {}, imgs = {};
+	// inPlace: the edits are drawn on the opened PDF itself, so its form fields, links, title and attachments stay
+	async function vector(inPlace) {
+		var L = window.PDFLib, s0 = PD.doc.srcs[0], plan = null, out = null;
+		if (inPlace) { if (!s0) return null; plan = M.inPlacePlan(PD.doc.pages, s0.proxies.length); if (!plan) return null; out = await L.PDFDocument.load(s0.bytes, { updateMetadata: false }); if (out.getPageCount() !== s0.proxies.length) return null; }
+		else out = await L.PDFDocument.create();
+		var src = {}, fonts = {}, imgs = {};
 		async function getSrc(i) { if (!src[i]) src[i] = await L.PDFDocument.load(PD.doc.srcs[i].bytes, { updateMetadata: false }); return src[i]; }
 		async function font(a) { var n = PD.fontName(a); if (!fonts[n]) fonts[n] = await out.embedFont(L.StandardFonts[STD[n]]); return fonts[n]; }
 		async function image(id) { if (!imgs[id]) { var d = PD.images[id].data, b = dataBytes(d); imgs[id] = /^data:image\/png/.test(d) ? await out.embedPng(b) : await out.embedJpg(b); } return imgs[id]; }
 		async function pngImage(canvas) { var d = canvas.toDataURL("image/png"); return out.embedPng(dataBytes(d)); }
 		for (var pi = 0; pi < PD.doc.pages.length; pi++) {
 			var p = PD.doc.pages[pi], page;
-			if (p.blank) page = out.addPage([p.W, p.H]); else { var s = await getSrc(p.src), cp = await out.copyPages(s, [p.index]); page = out.addPage(cp[0]); }
+			if (plan) {
+				if (plan[pi].own != null) page = out.getPage(pi);
+				else if (p.blank) page = out.insertPage(pi, [p.W, p.H]);
+				else { var si = await getSrc(p.src), ci = await out.copyPages(si, [p.index]); page = out.insertPage(pi, ci[0]); }
+			} else if (p.blank) page = out.addPage([p.W, p.H]); else { var s = await getSrc(p.src), cp = await out.copyPages(s, [p.index]); page = out.addPage(cp[0]); }
 			if (p.rot) page.setRotation(L.degrees((((page.getRotation().angle + p.rot) % 360) + 360) % 360));
 			for (var ai = 0; ai < p.annots.length; ai++) await draw(L, out, page, p.annots[ai], font, image, pngImage);
 			if (pi % 8 === 7) await new Promise(function (r) { setTimeout(r, 0); });
 		}
-		if (PD.writeOutline) try { PD.writeOutline(L, out, function (pi, y) { var p = PD.doc.pages[pi]; return y == null ? p.y0 + p.H : y; }); } catch (e) { console.error("bookmarks", e); }
+		if (PD.writeOutline) try { PD.writeOutline(L, out, function (pi, y) { var p = PD.doc.pages[pi]; return y == null ? p.y0 + p.H : y; }, !!plan); } catch (e) { console.error("bookmarks", e); }
 		out.setProducer("MES PDF Editor (mes.fm/pdf)"); out.setModificationDate(new Date());
 		return out.save();
 	}
@@ -1434,7 +1450,7 @@
 				page.drawRectangle({ x: a.x, y: a.y, width: a.w, height: a.h, color: blue, opacity: 0.1, borderColor: blue, borderWidth: 0.8, borderOpacity: 1, borderDashArray: [4, 3] });
 				var cap = M.fieldCaption(a) + (a.req !== false ? " *" : ""); if (M.winAnsiOk(cap)) page.drawText(cap, { x: a.x, y: a.y + a.h + 2.5, size: 7, font: hf, color: blue });
 				if (a.kind === "sig" || a.kind === "initials") { var ly = a.y + a.h * 0.26; page.drawLine({ start: { x: a.x + a.h * 0.45, y: ly }, end: { x: a.x + a.w - 6, y: ly }, thickness: 0.8, color: blue }); if (a.kind === "sig") page.drawText("X", { x: a.x + a.h * 0.14, y: ly + 2, size: Math.max(7, a.h * 0.28), font: hf, color: blue }); }
-				var form = out.getForm(), used = out.__mesNames || (out.__mesNames = {}), name = M.fieldName(a, used);
+				var form = out.getForm(), used = out.__mesNames || (out.__mesNames = form.getFields().reduce(function (o, f) { o[f.getName()] = 1; return o; }, {})), name = M.fieldName(a, used);
 				if (a.kind === "sig") {
 					var c2 = out.context, sd = c2.obj({ Type: "Annot", Subtype: "Widget", FT: "Sig", T: L.PDFHexString.fromText(name), TU: L.PDFHexString.fromText(M.fieldLabel(a)), Rect: [a.x, a.y, a.x + a.w, a.y + a.h], F: 4, Ff: a.req !== false ? 2 : 0, P: page.ref }), sref = c2.register(sd), sarr = page.node.Annots();
 					if (sarr) sarr.push(sref); else page.node.set(L.PDFName.of("Annots"), c2.obj([sref])); form.acroForm.addField(sref);
@@ -1465,10 +1481,11 @@
 	}
 	PD.exportBytes = async function (opts, onProgress) {
 		await PD.ensureLibs(); if (opts.flatten) return { bytes: await flatten(opts.dpi || 150, onProgress), flattened: true };
+		try { var same = await vector(true); if (same) return { bytes: same, flattened: false }; } catch (e) { console.warn("not written in place", e); }
 		try { return { bytes: await vector(), flattened: false }; }
 		catch (e) { console.error(e); var enc = /encrypt/i.test(String(e && (e.name + e.message))); PD.toast(enc ? "This PDF is password protected, so the edited copy is saved as flattened pages." : "Could not keep the original page content, so the copy is saved as flattened pages.", 5000); return { bytes: await flatten(opts.dpi || 150, onProgress), flattened: true }; }
 	};
-	function save(bytes, name) { var blob = new Blob([bytes], { type: "application/pdf" }), url = URL.createObjectURL(blob), a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 20000); }
+	function save(bytes, name) { if (PD.saveCopy) return PD.saveCopy(bytes, name); var blob = new Blob([bytes], { type: "application/pdf" }), url = URL.createObjectURL(blob), a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 20000); }
 	PD.exportDialog = function () {
 		if (!PD.doc) return PD.toast("Open a PDF first"); PD.endEdit();
 		var hasBlack = PD.doc.pages.some(function (p) { return p.annots.some(function (a) { return a.t === "rect" && /^#0{6}$/.test(a.fill || "") && !a.alpha; }); }), hasCover = PD.doc.pages.some(function (p) { return p.annots.some(function (a) { return a.t === "rect" && a.fill && !a.alpha && !a.stroke; }); }); var hasField = PD.doc.pages.some(function (p) { return p.annots.some(function (a) { return a.t === "field"; }); });
@@ -1476,13 +1493,107 @@
 		var flat = $("pd-x-flat"); flat.onchange = function () { $("pd-x-q").hidden = !flat.checked; }; $("pd-x-no").onclick = PD.closeDialog;
 		$("pd-x-go").onclick = async function () {
 			var name = ($("pd-x-name").value || "document.pdf").trim(); if (!/\.pdf$/i.test(name)) name += ".pdf"; $("pd-x-go").disabled = true; var st = $("pd-x-st");
-			try { st.textContent = "Building the PDF..."; var r = await PD.exportBytes({ flatten: flat.checked, dpi: +$("pd-x-dpi").value }, function (i, n) { st.textContent = "Rendering page " + i + " of " + n + "..."; }); save(r.bytes, name); PD.dirty = false; PD.status(); PD.closeDialog(); PD.toast("Downloaded " + name + " (" + M.formatBytes(r.bytes.length) + ")", 3500); }
+			try { st.textContent = "Building the PDF..."; var r = await PD.exportBytes({ flatten: flat.checked, dpi: +$("pd-x-dpi").value }, function (i, n) { st.textContent = "Rendering page " + i + " of " + n + "..."; }); if ((await save(r.bytes, name)) === false) { st.textContent = ""; $("pd-x-go").disabled = false; return; } if (!PD.doc.home) PD.dirty = false; PD.status(); PD.closeDialog(); PD.toast("Downloaded " + name + " (" + M.formatBytes(r.bytes.length) + ")", 3500); }
 			catch (e) { console.error(e); st.textContent = "Something went wrong: " + ((e && e.message) || e); $("pd-x-go").disabled = false; }
 		};
 	};
 	PD.printPdf = async function () {
-		if (!PD.doc) return PD.toast("Open a PDF first"); PD.endEdit(); var win = window.open("", "_blank"); try { PD.toast("Preparing to print..."); var r = await PD.exportBytes({ flatten: false }), url = URL.createObjectURL(new Blob([r.bytes], { type: "application/pdf" })); if (win) { win.location.href = url; } else { var a = document.createElement("a"); a.href = url; a.target = "_blank"; document.body.appendChild(a); a.click(); a.remove(); } setTimeout(function () { URL.revokeObjectURL(url); }, 120000); }
+		if (!PD.doc) return PD.toast("Open a PDF first"); PD.endEdit();
+		if (PD.printBytes) { try { PD.toast("Preparing to print..."); return await PD.printBytes((await PD.exportBytes({ flatten: false })).bytes, PD.doc.name); } catch (e) { return PD.toast("Could not print: " + ((e && e.message) || e), 5000); } }
+		var win = window.open("", "_blank"); try { PD.toast("Preparing to print..."); var r = await PD.exportBytes({ flatten: false }), url = URL.createObjectURL(new Blob([r.bytes], { type: "application/pdf" })); if (win) { win.location.href = url; } else { var a = document.createElement("a"); a.href = url; a.target = "_blank"; document.body.appendChild(a); a.click(); a.remove(); } setTimeout(function () { URL.revokeObjectURL(url); }, 120000); }
 		catch (e) { if (win) win.close(); PD.toast("Could not prepare the PDF for printing", 4000); }
+	};
+})();
+
+/* MES PDF Editor: saving back to the file a PDF was opened from. doc.home = where it lives:
+   { name, same(home) -> bool|Promise, ready() (optional: ask for permission inside the key press), changed() -> Promise<bool>, write(Uint8Array) -> Promise }.
+   Made by the installed web app (manifest file_handlers -> launchQueue, below) and by the MES PDF desktop app (pdf-desktop/desktop.js,
+   which also sets PD.pickHome = "Save as" and PD.saveCopy). A PDF opened with the normal file box has no home: Ctrl+S then shows Download. Uses PD. */
+(function () {
+	"use strict";
+	var PD = window.PD, M = PD.M;
+	// a question with buttons [[id, label, primary]] in the page's own dialog -> Promise of the id, or null when it is closed
+	PD.ask = function (title, text, btns) {
+		return new Promise(function (res) {
+			var done = false; function fin(v) { if (done) return; done = true; res(v); }
+			PD.dialog('<h3>' + M.esc(title) + '</h3><p class="pd-note">' + M.esc(text) + '</p><div class="pd-end">' + btns.map(function (b) { return '<button type="button" class="pd-btn' + (b[2] ? " pd-btn--primary" : "") + '" data-ask="' + b[0] + '">' + M.esc(b[1]) + '</button>'; }).join("") + '</div>', function () { fin(null); });
+			var all = document.querySelectorAll("#pd-dlg [data-ask]"); [].forEach.call(all, function (b) { b.onclick = function () { fin(b.getAttribute("data-ask")); PD.closeDialog(); }; if (b.classList.contains("pd-btn--primary")) b.focus(); });
+		});
+	};
+	PD.hasBlack = function () { return PD.doc.pages.some(function (p) { return p.annots.some(function (a) { return a.t === "rect" && /^#0{6}$/.test(a.fill || "") && !a.alpha; }); }); };
+	var OVER = [["copy", "Save a copy instead", 1], ["over", "Save over it", 0], ["no", "Cancel", 0]], ONLY = [["over", "Save", 1], ["no", "Cancel", 0]];
+	function choices() { return PD.pickHome ? OVER : ONLY; }
+	/* Save to doc.home (or, with as = true or no home yet, to a place picked with PD.pickHome). Resolves true when the file was written. */
+	async function run(as) {
+		PD.endEdit(); var d = PD.doc, h = as ? null : d.home, ans;
+		if (h) {
+			if (h.ready) await h.ready();
+			if (await h.changed()) { ans = await PD.ask(h.name + " was changed by another program", "It is not the same as when you opened it here. Saving over it loses those other changes.", choices()); if (ans === "copy") h = null; else if (ans !== "over") return false; }
+		}
+		var flat = PD.hasBlack();
+		if (h && flat && !d.flatOk) {
+			ans = await PD.ask("Save with the black boxes made permanent?", "So nobody can read what is under your black boxes, every page is saved as a picture. The text of " + h.name + " can no longer be selected or searched, and this cannot be undone in the file.", choices());
+			if (ans === "copy") h = null; else if (ans === "over") d.flatOk = true; else return false;
+		}
+		if (!h) { if (!PD.pickHome) return false; h = await PD.pickHome(d.home && !as ? M.editedName(d.name) : d.name, d); if (!h) return false; }
+		var rev = PD.snapshot(), r; PD.busy(true, "Saving " + h.name + "...");
+		try { r = await PD.exportBytes({ flatten: flat, dpi: 150 }); } finally { PD.busy(false); }
+		if (r.flattened && !flat && !d.flatOk && d.home === h) {
+			ans = await PD.ask("Only pictures of the pages can be saved", "This PDF is locked with a password (or built in a way that can't be rewritten), so its pages can only be saved as pictures, without the password. Keep the original and save a copy?", choices());
+			if (ans === "over") d.flatOk = true; else if (ans === "copy" && PD.pickHome) { h = await PD.pickHome(M.editedName(d.name), d); if (!h) return false; } else return false;
+		}
+		await h.write(r.bytes instanceof Uint8Array ? r.bytes : new Uint8Array(r.bytes));
+		var first = !d.savedOnce; d.savedOnce = true; d.home = h; d.name = h.name; PD.dirty = PD.snapshot() !== rev; PD.status(); PD.emit("saved", d);
+		PD.toast("Saved " + h.name + (first ? ". What you added stays editable until you close this PDF." : ""), first ? 4500 : 2000);
+		return true;
+	}
+	PD.saving = null;   // tabs.js waits for it: a save must finish before another PDF is shown
+	PD.saveHome = function (as) {
+		if (!PD.doc) { PD.toast("Open a PDF first"); return Promise.resolve(false); }
+		if (PD.saving) return PD.saving;
+		var p = run(!!as).catch(function (e) { console.error(e); PD.toast("Not saved: " + ((e && e.message) || e), 7000); return false; }).then(function (ok) { PD.saving = null; return ok; });
+		PD.saving = p; return p;
+	};
+	/* open a file that has a home; a PDF that is already open is shown again instead of opened twice */
+	var chain = Promise.resolve();
+	PD.openHome = function (file, home) {
+		chain = chain.then(async function () {
+			var docs = PD.openDocs ? PD.openDocs() : [];
+			for (var i = 0; i < docs.length; i++) if (docs[i].home && await docs[i].home.same(home)) { await PD.showDoc(docs[i]); return true; }
+			var before = PD.doc; await PD.open(file); if (!PD.doc || PD.doc === before) return false;
+			PD.doc.home = home; PD.emit("saved", PD.doc); return true;
+		}).catch(function (e) { console.error(e); PD.toast("Could not open " + home.name, 5000); return false; });
+		return chain;
+	};
+	/* the installed web app: "Open with MES PDF" (mes.fm/pdf/manifest.webmanifest file_handlers) hands over file handles, so Ctrl+S can write back */
+	PD.handleHome = function (h, f) {
+		var lm = f.lastModified;
+		return {
+			name: f.name, handle: h,
+			same: function (o) { return o.handle && h.isSameEntry ? h.isSameEntry(o.handle) : false; },
+			ready: async function () { if (h.requestPermission && (await h.requestPermission({ mode: "readwrite" })) !== "granted") throw new Error("the browser was not allowed to write to " + f.name + ". Use Download PDF for a copy."); },
+			changed: async function () { return (await h.getFile()).lastModified !== lm; },
+			write: async function (u8) { var w = await h.createWritable(); await w.write(u8); await w.close(); lm = (await h.getFile()).lastModified; }
+		};
+	};
+	PD.openHandles = async function (list) { for (var i = 0; i < list.length; i++) { if (list[i].kind === "directory") continue; var f = await list[i].getFile(); await PD.openHome(f, PD.handleHome(list[i], f)); } };
+	PD.homeInit = function () {
+		if (window.MESPdfDesk) return;
+		// the Install button (Chrome / Edge / Brave offer it) and, once the builds are uploaded (desktop.json), the desktop downloads
+		var ib = PD.$("pd-install"), note = PD.$("pd-instnote"), ev = null;
+		if (ib) {
+			window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); ev = e; ib.hidden = false; });
+			ib.onclick = function () { if (!ev) return; ev.prompt(); ev.userChoice.then(function (r) { if (r && r.outcome === "accepted") ib.hidden = true; ev = null; }); };
+			window.addEventListener("appinstalled", function () { ib.hidden = true; note.textContent = "Installed. Now do step 2 below."; });
+			if (window.matchMedia && matchMedia("(display-mode: standalone)").matches) note.textContent = "You are using the installed app: only step 2 is left.";
+			fetch("/pdf/desktop.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+				var list = j ? [["mac", "Mac (Apple chip)"], ["macIntel", "Mac (Intel)"], ["msstore", "Microsoft Store"], ["win", "Windows"]].filter(function (x) { return j[x[0]]; }) : []; if (!list.length) return;
+				PD.$("pd-dlrow").innerHTML = list.map(function (x) { return '<a class="tu-btn tu-btn--primary" href="' + M.esc(j[x[0]]) + '" rel="nofollow">' + x[1] + "</a> "; }).join(""); PD.$("pd-desk").hidden = false;
+			}).catch(function () {});
+		}
+		if ("launchQueue" in window) window.launchQueue.setConsumer(function (lp) {
+			if (lp.files && lp.files.length) PD.openHandles([].slice.call(lp.files)).then(function () { if (PD.doc && PD.doc.home) PD.toast("Ctrl+S (Cmd+S on a Mac) saves back to " + PD.doc.name, 5000); });
+		});
 	};
 })();
 
@@ -1705,16 +1816,21 @@
 		PD.status(); render(); writeMeta();
 	}
 	PD.tabCount = function () { return tabs.length; };
+	PD.openDocs = function () { capture(); return tabs.filter(function (T) { return T.doc; }).map(function (T) { return T.doc; }); };
+	PD.dirtyDocs = function () { capture(); return tabs.filter(function (T) { return T.doc && T.dirty; }).map(function (T) { return T.doc; }); };
+	PD.showDoc = function (d) { var T = tabs.filter(function (x) { return x.doc === d; })[0]; return T ? activate(T) : Promise.resolve(); };
+	PD.closeTab = function () { return act ? close(act) : Promise.resolve(false); };
+	PD.stepTab = function (n) { if (tabs.length > 1) activate(tabs[(tabs.indexOf(act) + n + tabs.length) % tabs.length]); };
 	PD.anyDirty = function () { capture(); return tabs.some(function (T) { return T.dirty; }); };
 
 	/* ---------- keeping it for a refresh ---------- */
 	var saveT;
 	function saveSoon(ms) { clearTimeout(saveT); saveT = setTimeout(saveNow, ms == null ? 700 : ms); }
 	function saveNow() {
-		clearTimeout(saveT); if (!act || !PD.doc || act.doc !== PD.doc) return Promise.resolve(); capture(); var T = act, d = T.doc;
+		clearTimeout(saveT); if (PD.noKeep) return Promise.resolve(); if (!act || !PD.doc || act.doc !== PD.doc) return Promise.resolve(); capture(); var T = act, d = T.doc;
 		var total = d.srcs.reduce(function (a, s) { return a + s.bytes.length; }, 0);
 		if (total > MAXB) { if (!T.noKeep) { T.noKeep = true; writeMeta(); } return Promise.resolve(); }
-		var rec = { id: T.id, t: Date.now(), name: d.name, srcs: d.srcs.map(srcKey), snap: PD.snapshot(), bmFrom: d.bmFrom || null, cur: T.cur, off: T.off, zoom: T.zoom, fit: T.fit, dirty: T.dirty,
+		var rec = { id: T.id, t: Date.now(), name: d.name, srcs: d.srcs.map(srcKey), snap: PD.snapshot(), bmFrom: d.bmFrom || null, bm0: d.bm0 || null, cur: T.cur, off: T.off, zoom: T.zoom, fit: T.fit, dirty: T.dirty,
 			images: Object.keys(T.images).reduce(function (o, k) { var r = T.images[k]; o[k] = { data: r.data, w: r.w, h: r.h }; return o; }, {}) };
 		writeMeta();
 		return tx(["tab", "src"], "readwrite", function (t) { d.srcs.forEach(function (s) { if (!s._stored) { t.objectStore("src").put({ name: s.name, bytes: s.bytes, t: Date.now() }, srcKey(s)); s._stored = true; } }); t.objectStore("tab").put(rec); })
@@ -1741,11 +1857,12 @@
 			var srcs = [];
 			for (var i = 0; i < rec.srcs.length; i++) { var r = await getOne("src", rec.srcs[i]); if (!r) throw new Error("gone"); var s = await PD.loadSource(r.bytes, r.name); s._key = rec.srcs[i]; s._stored = true; srcs.push(s); }
 			var d = JSON.parse(rec.snap);
-			T.doc = { name: rec.name, srcs: srcs, bms: d.bms || [], bmFrom: rec.bmFrom || undefined, pages: d.pages.map(function (q) { var p = Object.assign({}, q); p.proxy = q.blank ? null : srcs[q.src].proxies[q.index]; return p; }) };
+			T.doc = { name: rec.name, srcs: srcs, bms: d.bms || [], bmFrom: rec.bmFrom || undefined, bm0: rec.bm0 || undefined, pages: d.pages.map(function (q) { var p = Object.assign({}, q); p.proxy = q.blank ? null : srcs[q.src].proxies[q.index]; return p; }) };
 			T.images = rec.images || {}; T.hist = new M.History(80); T.hist.reset(rec.snap); T.cur = rec.cur || 0; T.off = rec.off || 0; T.zoom = rec.zoom || 1; T.fit = rec.fit !== false; T.dirty = !!rec.dirty; T.name = rec.name; T.pend = false;
 		} finally { PD.busy(false); }
 	}
 	async function activate(T) {
+		if (PD.saving) await PD.saving;
 		if (T === act && PD.doc === T.doc) return;
 		if (PD.isEditing && PD.isEditing()) PD.endEdit();
 		capture(); if (act && act !== T) saveNow();
@@ -1756,9 +1873,13 @@
 		apply(T);
 	}
 	function drop(T) { var i = tabs.indexOf(T); if (i >= 0) tabs.splice(i, 1); render(); writeMeta(); }
-	function close(T) {
+	async function close(T) {
+		if (PD.saving) await PD.saving; if (PD.isEditing && PD.isEditing()) PD.endEdit();
 		if (T === act) capture();
-		if (T.dirty && !window.confirm(T.name + " has unsaved edits. Close it and lose them?")) return;
+		if (T.dirty && PD.pickHome) {   // the desktop app: Save / Don't save / Cancel
+			await activate(T); var a = await PD.ask("Save the changes to " + T.name + "?", "Your changes are lost if you don't save them.", [["save", "Save", 1], ["lose", "Don't save", 0], ["no", "Cancel", 0]]);
+			if (a === "save") { if (!(await PD.saveHome())) return false; } else if (a !== "lose") return false;
+		} else if (T.dirty && !window.confirm(T.name + " has unsaved edits. Close it and lose them?")) return false;
 		var i = tabs.indexOf(T); drop(T); forget(T);
 		if (T !== act) return;
 		var next = tabs[Math.min(i, tabs.length - 1)];
@@ -1768,6 +1889,7 @@
 	/* ---------- opening: a PDF opened while another is open goes into a new tab ---------- */
 	function wrapOpen(fn) {
 		return async function () {
+			if (PD.saving) await PD.saving;
 			var prev = null; opening++;
 			try {
 				if (PD.doc) { capture(); saveNow(); prev = act; act = newTab(); blank(); render(); } else if (!act) { act = newTab(); }
@@ -1971,7 +2093,7 @@
 		if (!PD.doc && !(e.ctrlKey || e.metaKey)) return; var t = e.target, typing = t && /INPUT|TEXTAREA|SELECT/.test(t.tagName); if (typing || PD.isEditing() || !$("pd-modal").hidden) { if (e.key === "Escape" && !$("pd-modal").hidden) PD.closeDialog(); return; }
 		var k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
 		if (mod && k === "z") { e.preventDefault(); e.shiftKey ? PD.redo() : PD.undo(); return; } if (mod && k === "y") { e.preventDefault(); PD.redo(); return; }
-		if (mod && k === "d") { e.preventDefault(); PD.duplicateSel(); return; } if (mod && k === "c") { if (PD.copySel()) e.preventDefault(); return; } if (mod && k === "x") { if (PD.cutSel()) e.preventDefault(); return; } if (mod && k === "s") { e.preventDefault(); PD.endEdit(); if (!(cloud && cloud.save(PD.doc))) PD.exportDialog(); return; } if (mod && k === "p") { if (PD.doc) { e.preventDefault(); PD.printPdf(); } return; } if (mod && k === "o") { e.preventDefault(); $("pd-file").click(); return; } if (mod) return;
+		if (mod && k === "d") { e.preventDefault(); PD.duplicateSel(); return; } if (mod && k === "c") { if (PD.copySel()) e.preventDefault(); return; } if (mod && k === "x") { if (PD.cutSel()) e.preventDefault(); return; } if (mod && k === "s") { e.preventDefault(); PD.endEdit(); if (cloud && cloud.save(PD.doc)) return; if (PD.doc && (PD.doc.home || PD.pickHome)) { PD.saveHome(); return; } PD.exportDialog(); return; } if (mod && k === "p") { if (PD.doc) { e.preventDefault(); PD.printPdf(); } return; } if (mod && k === "o") { e.preventDefault(); $("pd-file").click(); return; } if (mod) return;
 		if (e.key === "Delete" || e.key === "Backspace") { if (PD.selAnnot()) { e.preventDefault(); PD.removeSel(); } return; }
 		if (e.key === "Escape") { if (PD.selAnnot()) PD.select(null, null); else if (PD.tool !== "select") PD.setTool("select"); else if (root.classList.contains("pd-win")) toggleWin(); return; }
 		var step = e.shiftKey ? 10 : 1, mv = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] }[e.key]; if (mv && PD.nudge(mv[0], mv[1])) { e.preventDefault(); return; }
@@ -2092,7 +2214,6 @@
 	/* ---------- ☁ Cloud: open from / keep saved to OneDrive, Dropbox, Google Drive or a synced folder (/main_js/cloud-files.js) ----------
 	   A save writes the same PDF as Download (annotations drawn into the pages; comments as PDF notes). Black cover boxes always make a
 	   flattened save, like the Download dialog's default, so a redaction never leaves the hidden words in the cloud copy. */
-	function hasBlack() { return PD.doc.pages.some(function (p) { return p.annots.some(function (a) { return a.t === "rect" && /^#0{6}$/.test(a.fill || "") && !a.alpha; }); }); }
 	var cloud = window.MESCloud ? window.MESCloud.attach({
 		app: "pdf", folder: "MES Apps/PDF", what: "PDF", defExt: "pdf", btnClass: "pd-btn", before: $("pd-name"), replaces: true, toast: function (m) { PD.toast(m, 3500); },
 		exts: [".pdf"],
@@ -2103,7 +2224,7 @@
 		bytes: function (d) {
 			if (d !== PD.doc) return Promise.reject(new Error("That PDF is no longer open."));
 			if (PD.isEditing()) PD.endEdit();
-			var flat = hasBlack();
+			var flat = PD.hasBlack();
 			return PD.exportBytes({ flatten: flat, dpi: 150 }).then(function (r) { return r.bytes instanceof Uint8Array ? r.bytes : new Uint8Array(r.bytes); });
 		},
 		open: function (u8, name) { var before = PD.doc; return PD.open(new File([u8], name, { type: "application/pdf" })).then(function () { return PD.doc && PD.doc !== before ? PD.doc : null; }); },
@@ -2151,5 +2272,6 @@
 	grip.addEventListener("dblclick", function () { PD.S[root.classList.contains("pd-compact") ? "hM" : "h"] = 0; PD.saveS(); applyH(); refit(); });
 	grip.addEventListener("keydown", function (e) { var d = e.key === "ArrowDown" ? 40 : e.key === "ArrowUp" ? -40 : 0; if (!d) return; e.preventDefault(); e.stopPropagation(); var key = root.classList.contains("pd-compact") ? "hM" : "h", h = Math.max(320, root.offsetHeight + d); PD.S[key] = h; PD.saveS(); applyH(); });
 	PD.tabsInit({ refit: refit, isWin: function () { return root.classList.contains("pd-win"); }, toggleWin: function (auto) { toggleWin(auto); } });
+	PD.homeInit();
 	PD.status();
 })();

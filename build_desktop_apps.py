@@ -26,11 +26,15 @@ APPS = [
          desc="Take a screenshot of any part of the screen with one shortcut (Cmd+Shift+S on a Mac, Ctrl+Alt+A on Windows), then mark it up: arrows, boxes, text, numbered steps, blur. Every screenshot opens in its own tab, and you can copy it, save it into a folder by itself, or pin it on top of every window.",
          mac="/download/screenshot-mac", macIntel="/download/screenshot-mac-intel", win="/download/screenshot-windows", msstore="https://apps.microsoft.com/detail/9MX7005GD2K9",
          release="https://github.com/matheasy/mes.fm/releases/tag/screenshot-v1.0.0"),
+    # mac / macIntel / win / release stay empty until the builds are uploaded: the card then says "Downloads are being prepared"
+    dict(id="pdf", name="MES PDF", color="#d9363e", icon="/pdf/img/logo.png", web="/pdf", version="1.0.0", new=True,
+         desc="Open PDFs with a double-click and sign, fill in, highlight, comment, edit text, redact, or reorder pages. Every PDF opens in its own tab, and Save writes into the same file. Merge, split, compress and convert too. Works offline.",
+         mac="", macIntel="", win="", release=""),
 ]
 
 TITLE = "Desktop Apps"
 DOC_TITLE = "Desktop Apps for Mac and Windows | Math Easy Solutions"
-DESC = "Free desktop apps from Math Easy Solutions for Mac and Windows, starting with MES Screenshot: capture any part of the screen with a shortcut, mark it up in tabs, copy, save and pin."
+DESC = "Free desktop apps from Math Easy Solutions for Mac and Windows, such as MES Screenshot (capture any part of the screen and mark it up) and MES PDF (open, sign and edit PDFs)."
 INTRO = ('Free apps for your Mac or Windows computer. They do what a web page can\'t, such as keyboard shortcuts that work in every app. '
          'No account, no ads, nothing uploaded. Looking for phone apps? See <a href="/mobile-apps">Mobile Apps</a>.')
 
@@ -51,6 +55,14 @@ HELP = """
 				<li>Or run the downloaded <b>Setup .exe</b>.</li>
 				<li>If a blue box says <b>Windows protected your PC</b>, click <b>More info</b>, then <b>Run anyway</b>. (It appears for new apps without a paid publisher certificate.)</li>
 				<li>Pick where to install it and finish. MES Screenshot then waits in the tray (bottom right, next to the clock): press <b>Ctrl+Alt+A</b> anywhere to take a screenshot.</li>
+			</ol>
+		</details>
+		<details class="dk-help" id="pdf-default">
+			<summary>How to open every PDF with MES PDF</summary>
+			<ol>
+				<li><b>Mac:</b> in Finder, click any PDF once and press <b>Cmd+I</b>. Under <b>Open with</b> choose <b>MES PDF</b>, press <b>Change All&hellip;</b>, then <b>Continue</b>.</li>
+				<li><b>Windows:</b> right-click any PDF &rsaquo; <b>Open with</b> &rsaquo; <b>Choose another app</b> &rsaquo; <b>MES PDF</b> &rsaquo; <b>Always</b>. Or: Settings &rsaquo; Apps &rsaquo; Default apps &rsaquo; <b>MES PDF</b> &rsaquo; <b>.pdf</b>.</li>
+				<li>To go back, do the same and choose Preview (Mac) or Microsoft Edge (Windows).</li>
 			</ol>
 		</details>
 		<details class="dk-help" id="faq">
@@ -97,6 +109,10 @@ CSS = """
 		</script>"""
 
 
+META = 'Version %s · free · <a href="%s" target="_blank" rel="noopener">all files</a> · <a href="#install-mac">install help</a>'
+SOON = 'Free. Downloads are being prepared. Until then you can <a href="%s#default-app">open PDFs with it from your browser</a>.'
+
+
 def card(a):
     e = html.escape
     new = ' <span class="dk-new">New</span>' if a.get("new") else ""
@@ -106,14 +122,14 @@ def card(a):
             '\t\t\t<div style="flex:1 1 16em;min-width:0;">\n'
             '\t\t\t\t<h2>%s%s</h2>\n\t\t\t\t<p>%s</p>\n'
             '\t\t\t\t<div class="dk-dl">%s%s%s%s<a class="dk-btn dk-btn--ghost" href="%s"><span>Use it in the browser</span></a></div>\n'
-            '\t\t\t\t<p class="dk-meta">Version %s · free · <a href="%s" target="_blank" rel="noopener">all files</a> · <a href="#install-mac">install help</a></p>\n'
+            '\t\t\t\t<p class="dk-meta">%s</p>\n'
             '\t\t\t</div>\n\t\t</div>\n') % (
         e(a["id"]), e(a["color"]), e(a["icon"]), e(a["name"]), e(a["name"]), new, e(a["desc"]),
         btn("mac", a["mac"], "Mac", "Apple chip") if a.get("mac") else "",
         btn("macIntel", a["macIntel"], "Mac", "Intel") if a.get("macIntel") else "",
         ('<a class="dk-btn" data-os="win" href="%s" target="_blank" rel="noopener"><span>Microsoft Store</span><small>Windows 10 / 11</small></a>' % e(a["msstore"])) if a.get("msstore") else "",
         btn("win", a["win"], "Windows", "10 / 11") if a.get("win") else "",
-        e(a["web"]), e(a["version"]), e(a["release"]))
+        e(a["web"]), META % (e(a["version"]), e(a["release"])) if a.get("release") else SOON % e(a["web"]))
 
 
 def build():
