@@ -11,5 +11,6 @@ contextBridge.exposeInMainWorld("MESDesktop", {
 	openFolder: () => ipcRenderer.invoke("ed:openFolder"),
 	settings: () => ipcRenderer.invoke("ed:settings"),
 	onShot: cb => ipcRenderer.on("shot", (e, png, name, opts) => cb(png.buffer.slice(png.byteOffset, png.byteOffset + png.byteLength), name, opts || {})),
+	onHotkeys: cb => ipcRenderer.on("hotkeys", (e, labels) => cb(labels || {})),
 	onCommand: cb => ipcRenderer.on("cmd", (e, c) => cb(c))
 });

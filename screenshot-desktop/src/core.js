@@ -11,12 +11,16 @@ const HOTKEYS = {
 	repeat: "CommandOrControl+Alt+R",
 	show: "CommandOrControl+Alt+M"
 };
+/* On a Mac the area shortcut is Cmd+Shift+S (owner, 2026-12-20): the same keys as Windows' own Win+Shift+S on a PC keyboard,
+   and easier than Cmd+Option. Windows keeps Ctrl+Alt+A (Win+Shift+S belongs to Windows' Snipping Tool there). */
+const MAC_AREA = "CommandOrControl+Shift+S", OLD_AREA = "CommandOrControl+Alt+A";
+function hotkeyDefaults(mac) { mac = mac == null ? IS_MAC : mac; return Object.assign({}, HOTKEYS, mac ? { area: MAC_AREA } : {}); }
 const HOTKEY_NAMES = { area: "Drag over an area", screen: "Whole screen", window: "Pick a window", repeat: "Same area again", show: "Show MES Screenshot" };
 
-function defaults(pictures) {
+function defaults(pictures, mac) {
 	return {
-		v: 1,
-		hotkeys: Object.assign({}, HOTKEYS),
+		v: 2,
+		hotkeys: hotkeyDefaults(mac),
 		saveDir: pictures ? joinPath(pictures, "MES Screenshots") : "",
 		autoSave: false,      /* write every capture into saveDir */
 		autoCopy: true,       /* put every capture on the clipboard */
@@ -31,9 +35,12 @@ function defaults(pictures) {
 function joinPath(a, b) { return a.replace(/[\\/]+$/, "") + (a.indexOf("\\") >= 0 && a.indexOf("/") < 0 ? "\\" : "/") + b; }
 
 /* merge saved settings over the defaults: unknown keys dropped, wrong types fall back */
-function merge(saved, pictures) {
-	const d = defaults(pictures), out = Object.assign({}, d);
+function merge(saved, pictures, mac) {
+	mac = mac == null ? IS_MAC : mac;
+	const d = defaults(pictures, mac), out = Object.assign({}, d);
 	if (!saved || typeof saved !== "object") return out;
+	/* settings from v1 on a Mac that still had the old area default move to the new one */
+	if (mac && !(saved.v >= 2) && saved.hotkeys && saved.hotkeys.area === OLD_AREA) saved = Object.assign({}, saved, { hotkeys: Object.assign({}, saved.hotkeys, { area: MAC_AREA }) });
 	for (const k of Object.keys(d)) {
 		if (!(k in saved)) continue;
 		if (k === "hotkeys") { out.hotkeys = Object.assign({}, d.hotkeys); for (const h of Object.keys(d.hotkeys)) if (typeof (saved.hotkeys || {})[h] === "string") out.hotkeys[h] = saved.hotkeys[h]; continue; }
@@ -116,4 +123,4 @@ function displayAt(displays, x, y) {
 }
 function mimeFor(fmt) { return fmt === "jpg" ? "image/jpeg" : fmt === "webp" ? "image/webp" : "image/png"; }
 
-module.exports = { HOTKEYS, HOTKEY_NAMES, defaults, merge, validArea, accelFromKey, accelLabel, fileStamp, safeName, uniqueName, toPixels, pinSize, displayAt, mimeFor, joinPath };
+module.exports = { HOTKEYS, hotkeyDefaults, HOTKEY_NAMES, defaults, merge, validArea, accelFromKey, accelLabel, fileStamp, safeName, uniqueName, toPixels, pinSize, displayAt, mimeFor, joinPath };

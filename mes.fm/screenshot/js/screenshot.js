@@ -765,7 +765,9 @@ var MESShot = (function () {
 	if (D) {
 		document.documentElement.classList.add("ss-desktop");
 		var bb = document.querySelector('.ss-bigb[data-surf="browser"]'); if (bb) { bb.querySelector("span").textContent = "✂️"; bb.querySelector("b").textContent = "Drag over an area"; var big = bb.parentNode; big.insertBefore(bb, big.firstChild); }
-		if (D.info) D.info().then(function (i) { [["browser", "area"], ["monitor", "screen"], ["window", "window"]].forEach(function (p) { var b = document.querySelector('.ss-bigb[data-surf="' + p[0] + '"] b'); if (b && i.labels[p[1]] && i.labels[p[1]] !== "none") b.insertAdjacentHTML("beforeend", '<small class="ss-hk">' + i.labels[p[1]] + "</small>"); }); });
+		var hkLabels = function (labels) { [["browser", "area"], ["monitor", "screen"], ["window", "window"]].forEach(function (p) { var b = document.querySelector('.ss-bigb[data-surf="' + p[0] + '"] b'); if (!b) return; var s = b.querySelector("small.ss-hk"), l = labels[p[1]]; if (!l || l === "none") { if (s) s.remove(); return; } if (!s) { s = document.createElement("small"); s.className = "ss-hk"; b.appendChild(s); } s.textContent = l; }); };
+		if (D.info) D.info().then(function (i) { hkLabels(i.labels || {}); });
+		if (D.onHotkeys) D.onHotkeys(hkLabels);   /* changed in the desktop app's Settings: update at once */
 		if (D.onShot) D.onShot(function (ab, name, opts) { fromBlob(new Blob([ab], { type: "image/png" })).then(function (c) { var s = addShot(c, name || null, !(opts && opts.background)); if (S.snd && !(opts && opts.quiet)) shutter(); if (opts && opts.tool) setTool(opts.tool); }); });
 		if (D.onCommand) D.onCommand(function (c) { if (c === "close-tab") { if (cur) closeTab(cur); } else if (c === "next-tab") stepTab(1); else if (c === "prev-tab") stepTab(-1); else if (c === "copy") doCopy(); else if (c === "save") doSave(); else if (c === "save-as") doSave(true); else if (c === "undo") undo(); else if (c === "redo") redo(); else if (c === "pin") $("ss-pin").click(); else if (c === "noop" && cur) outBlob(cur, "image/png").then(function (b) { return b.arrayBuffer(); }).then(function (ab) { D.pin(ab, cur.name); }); });
 	}

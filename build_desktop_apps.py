@@ -23,7 +23,7 @@ APPLY = "--apply" in sys.argv
 
 APPS = [
     dict(id="screenshot", name="MES Screenshot", color="#2563eb", icon="/screenshot/img/logo.png", web="/screenshot", version="1.0.0", new=True,
-         desc="Take a screenshot of any part of the screen with one shortcut (Cmd+Option+A on a Mac, Ctrl+Alt+A on Windows), then mark it up: arrows, boxes, text, numbered steps, blur. Every screenshot opens in its own tab, and you can copy it, save it into a folder by itself, or pin it on top of every window.",
+         desc="Take a screenshot of any part of the screen with one shortcut (Cmd+Shift+S on a Mac, Ctrl+Alt+A on Windows), then mark it up: arrows, boxes, text, numbered steps, blur. Every screenshot opens in its own tab, and you can copy it, save it into a folder by itself, or pin it on top of every window.",
          mac="/download/screenshot-mac", macIntel="/download/screenshot-mac-intel", win="/download/screenshot-windows", msstore="https://apps.microsoft.com/detail/9MX7005GD2K9",
          release="https://github.com/matheasy/mes.fm/releases/tag/screenshot-v1.0.0"),
 ]

@@ -3,13 +3,18 @@
 const C = require("../src/core.js");
 let n = 0, bad = 0;
 function ok(c, m) { n++; if (!c) { bad++; console.log("FAIL", m); } }
-const d = C.defaults("/Users/x/Pictures");
+const d = C.defaults("/Users/x/Pictures", false);
 ok(d.saveDir === "/Users/x/Pictures/MES Screenshots" && d.autoCopy && !d.autoSave && d.hotkeys.area === "CommandOrControl+Alt+A", "defaults");
 ok(C.joinPath("C:\\Users\\x\\Pictures", "MES Screenshots") === "C:\\Users\\x\\Pictures\\MES Screenshots", "windows path");
-let m = C.merge({ autoSave: true, fmt: "gif", hotkeys: { area: "F9", bogus: "X", screen: 5 }, junk: 1, lastArea: { x: 1, y: 2, w: 1, h: 9 } }, "/p");
+let m = C.merge({ autoSave: true, fmt: "gif", hotkeys: { area: "F9", bogus: "X", screen: 5 }, junk: 1, lastArea: { x: 1, y: 2, w: 1, h: 9 } }, "/p", false);
 ok(m.autoSave === true && m.fmt === "png" && m.hotkeys.area === "F9" && m.hotkeys.screen === C.HOTKEYS.screen && !("bogus" in m.hotkeys) && !("junk" in m) && m.lastArea === null, "merge cleans");
 m = C.merge({ autoCopy: "yes", lastArea: { display: "1", x: 10, y: 10, w: 200, h: 100 } }, "/p"); ok(m.autoCopy === true && m.lastArea.w === 200, "merge types + area");
 ok(C.merge(null, "/p").sound === true, "merge null");
+ok(C.defaults("/p", true).hotkeys.area === "CommandOrControl+Shift+S" && C.defaults("/p", false).hotkeys.area === "CommandOrControl+Alt+A", "mac area default");
+ok(C.merge({ v: 1, hotkeys: { area: "CommandOrControl+Alt+A" } }, "/p", true).hotkeys.area === "CommandOrControl+Shift+S", "mac v1 old default moves");
+ok(C.merge({ v: 2, hotkeys: { area: "CommandOrControl+Alt+A" } }, "/p", true).hotkeys.area === "CommandOrControl+Alt+A", "mac v2 choice kept");
+ok(C.merge({ v: 1, hotkeys: { area: "F9" } }, "/p", true).hotkeys.area === "F9", "mac own choice kept");
+ok(C.merge({ v: 1, hotkeys: { area: "CommandOrControl+Alt+A" } }, "/p", false).hotkeys.area === "CommandOrControl+Alt+A", "windows unchanged");
 ok(C.accelFromKey({ key: "a", code: "KeyA", ctrlKey: true, altKey: true }) === "CommandOrControl+Alt+A", "accel ctrl+alt+a");
 ok(C.accelFromKey({ key: "a", code: "KeyA" }) === "", "accel plain letter refused");
 ok(C.accelFromKey({ key: "A", code: "KeyA", shiftKey: true }) === "", "accel shift+letter refused");

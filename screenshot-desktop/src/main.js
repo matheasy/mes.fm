@@ -118,7 +118,8 @@ function openOverlays(shots, wasVisible) {
 	}, 140);
 }
 function ipcOnce(o) { o.__id = o.webContents.id; }
-function closeOverlays() { overlays.forEach(o => { if (!o.isDestroyed()) o.destroy(); }); overlays = []; capturing = false; }
+/* hide before destroying: a destroyed full-screen window can paint one black frame on a Mac (the "screen flashes black" report) */
+function closeOverlays() { overlays.forEach(o => { if (o.isDestroyed()) return; try { o.setOpacity(0); o.hide(); } catch (e) {} setTimeout(() => { if (!o.isDestroyed()) o.destroy(); }, 400); }); overlays = []; capturing = false; }
 ipcMain.on("ov:done", (e, r) => { try { ovDone(e, r); } catch (er) { console.error("ov:done", er); note("Could not take the screenshot", String(er && er.message || er)); closeOverlays(); } });
 function ovDone(e, r) {
 	const o = overlays.find(x => !x.isDestroyed() && x.webContents.id === e.sender.id); if (!o) return;
@@ -242,12 +243,13 @@ function openSettings() {
 	settingsWin.once("ready-to-show", () => settingsWin.show());
 	settingsWin.on("closed", () => { settingsWin = null; registerHotkeys(); });
 }
-ipcMain.handle("set:get", () => ({ S, names: C.HOTKEY_NAMES, defaults: C.HOTKEYS, mac: IS_MAC, labels: Object.fromEntries(Object.entries(S.hotkeys).map(([k, v]) => [k, C.accelLabel(v)])), failed: hotkeyFailed }));
+ipcMain.handle("set:get", () => ({ S, names: C.HOTKEY_NAMES, defaults: C.hotkeyDefaults(), mac: IS_MAC, labels: Object.fromEntries(Object.entries(S.hotkeys).map(([k, v]) => [k, C.accelLabel(v)])), failed: hotkeyFailed }));
 ipcMain.handle("set:put", (e, patch) => {
 	for (const k of Object.keys(patch || {})) if (k in S && k !== "lastArea") S[k] = k === "hotkeys" ? Object.assign({}, S.hotkeys, patch.hotkeys) : patch[k];
 	S = C.merge(S, app.getPath("pictures")); saveSettings();
 	if ("loginStart" in (patch || {})) try { app.setLoginItemSettings({ openAtLogin: !!S.loginStart, args: ["--hidden"] }); } catch (er) {}
-	registerHotkeys(); updateTray();
+	registerHotkeys(); updateTray(); try { Menu.setApplicationMenu(appMenu()); } catch (er) {} if (tray) tray.setToolTip("MES Screenshot (" + C.accelLabel(S.hotkeys.area) + ")");
+	sendMain("hotkeys", Object.fromEntries(Object.entries(S.hotkeys).map(([k, v]) => [k, C.accelLabel(v)])));
 	return { S, labels: Object.fromEntries(Object.entries(S.hotkeys).map(([k, v]) => [k, C.accelLabel(v)])), failed: hotkeyFailed };
 });
 ipcMain.handle("set:pause", (e, on) => { if (on) globalShortcut.unregisterAll(); else registerHotkeys(); return true; });
@@ -305,7 +307,7 @@ function appMenu() {
 	tpl.push({ label: "File", submenu: [
 		{ label: "Drag over an area", click: () => capture("area", 0) }, { label: "Whole screen", click: () => capture("screen", 0) }, { label: "Pick a window", click: () => capture("window", 0) },
 		{ type: "separator" },
-		{ label: "Save", accelerator: "CmdOrCtrl+S", click: send("save") }, { label: "Save as…", accelerator: "CmdOrCtrl+Shift+S", click: send("save-as") },
+		{ label: "Save", accelerator: "CmdOrCtrl+S", click: send("save") }, { label: "Save as…", accelerator: Object.values(S.hotkeys).includes("CommandOrControl+Shift+S") ? "CmdOrCtrl+Alt+Shift+S" : "CmdOrCtrl+Shift+S", click: send("save-as") },
 		{ label: "Copy picture", accelerator: "CmdOrCtrl+Shift+C", click: send("copy") }, { label: "Pin on screen", accelerator: "CmdOrCtrl+P", click: send("pin") },
 		{ type: "separator" }, { label: "Open the screenshots folder", click: () => { fs.mkdirSync(S.saveDir, { recursive: true }); shell.openPath(S.saveDir); } },
 		{ label: "Close tab", accelerator: "CmdOrCtrl+W", click: send("close-tab") }

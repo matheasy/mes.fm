@@ -110,12 +110,30 @@ canvas{position:fixed;inset:0;}
 	cv.addEventListener("dblclick", function () { if (sel) done("edit"); });
 	addEventListener("contextmenu", function (e) { e.preventDefault(); });
 	bar.addEventListener("click", function (e) { var b = e.target.closest("button[data-a]"); if (b) done(b.getAttribute("data-a"), b.getAttribute("data-tool")); });
+	var finishing = false;
 	function done(a, tool) {
+		if (finishing) return;
 		if (!a || a === "cancel" || !sel) { OV.done({ cancel: true }); return; }
-		OV.done({ x: sel.x, y: sel.y, w: sel.w, h: sel.h, action: a, tool: tool || null });
+		var res = { x: sel.x, y: sel.y, w: sel.w, h: sel.h, action: a, tool: tool || null };
+		if (a === "edit") { OV.done(res); return; }
+		/* copy / save / pin: the screen goes back to normal at once and only the chosen part flashes, then the overlay closes */
+		finishing = true; bar.style.display = "none"; tip.style.display = "none"; cv.style.cursor = "default";
+		cancelAnimationFrame(raf); var t0 = performance.now(), r = sel, word = a === "copy" ? "✓ Copied" : a === "save" ? "✓ Saved" : "📌 Pinned";
+		(function step(now) {
+			var k = Math.min(1, (now - t0) / 320);
+			x.setTransform(dpr, 0, 0, dpr, 0, 0); x.drawImage(img, 0, 0, innerWidth, innerHeight);
+			x.fillStyle = "rgba(255,255,255," + (0.55 * (1 - k)).toFixed(3) + ")"; x.fillRect(r.x, r.y, r.w, r.h);
+			x.strokeStyle = "rgba(37,99,235," + (1 - k * 0.6).toFixed(3) + ")"; x.lineWidth = 3; x.strokeRect(r.x + 1.5, r.y + 1.5, r.w - 3, r.h - 3);
+			x.font = "700 15px -apple-system, Segoe UI, sans-serif"; var tw = x.measureText(word).width + 24, px = r.x + r.w / 2 - tw / 2, py = r.y + r.h / 2 - 16;
+			px = Math.max(6, Math.min(px, innerWidth - tw - 6)); py = Math.max(6, Math.min(py, innerHeight - 38));
+			x.globalAlpha = k < 0.75 ? 1 : (1 - k) * 4; x.fillStyle = "rgba(17,24,39,0.92)"; x.beginPath(); x.roundRect ? x.roundRect(px, py, tw, 32, 16) : x.rect(px, py, tw, 32); x.fill();
+			x.fillStyle = "#fff"; x.fillText(word, px + 12, py + 21); x.globalAlpha = 1;
+			if (k < 1) requestAnimationFrame(step); else OV.done(res);
+		})(t0);
 	}
 	addEventListener("keydown", function (e) {
 		var k = e.key, mod = e.metaKey || e.ctrlKey;
+		if (finishing) { e.preventDefault(); return; }
 		if (k === "Escape") { e.preventDefault(); if (drag) { drag = null; sel = null; paint(); bar.style.display = "none"; } else OV.done({ cancel: true }); return; }
 		if (k === " " && !sel) { e.preventDefault(); sel = { x: 0, y: 0, w: innerWidth, h: innerHeight }; paint(); showBar(); return; }
 		if ((k === "l" || k === "L") && last && !mod) { sel = clampSel({ x: last.x, y: last.y, w: last.w, h: last.h }); paint(); showBar(); return; }

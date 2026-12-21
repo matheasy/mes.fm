@@ -101,7 +101,9 @@ CONTROLS_JS = """
   document.getElementById("ab-window").onclick=function(){ D.capture("window",delay()); };
   document.getElementById("ab-folder").onclick=function(){ D.openFolder(); };
   document.getElementById("ab-set").onclick=function(){ D.settings(); };
-  D.info().then(function(i){ [["area","ab-area"],["screen","ab-screen"],["window","ab-window"]].forEach(function(p){ var l=i.labels[p[0]]; if(l&&l!=="none") document.getElementById(p[1]).insertAdjacentHTML("beforeend","<small>"+l+"</small>"); }); document.getElementById("ver").textContent=i.version; });
+  function hk(labels){ [["area","ab-area"],["screen","ab-screen"],["window","ab-window"]].forEach(function(p){ var b=document.getElementById(p[1]), s=b.querySelector("small.ab-hk"), l=labels[p[0]]; if(!l||l==="none"){ if(s) s.remove(); return; } if(!s){ s=document.createElement("small"); s.className="ab-hk"; b.appendChild(s); } s.textContent=l; }); }
+  D.info().then(function(i){ hk(i.labels); document.getElementById("ver").textContent=i.version; });
+  if(D.onHotkeys) D.onHotkeys(hk);
 })();
 """
 
