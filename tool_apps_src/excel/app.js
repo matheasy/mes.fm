@@ -1837,6 +1837,7 @@
 	}
 	function openBytes(u8, name, opt) {
 		opt = opt || {};
+		if (!u8 || !u8.length) { note(esc(name) + " is empty (0 bytes): there is nothing in it to open. A save may have been cut short. Look for an older copy: <b>Save &#9662; &rarr; Version history</b> here, or the file's version history on OneDrive / Dropbox.", true); return Promise.resolve(); }
 		if (!opt.key) { var same = tabs.find(function (t) { var f = t === cur ? file : t.file; return f ? f.name === name && f.size === u8.length && !f.dirty : t.name === name && t.size === u8.length; }); if (same) { switchTab(same); toast(name + " is already open"); return Promise.resolve(); } }
 		var enc = window.MESXLCrypt && !opt.locked ? window.MESXLCrypt.kind(u8) : null;
 		if (enc === "xls") { note(esc(name) + ": this older .xls file has a password, which can only be opened here as .xlsx. In Excel: File &rarr; Save As &rarr; Excel Workbook (.xlsx) (the password can stay), then open that file here.", true); return Promise.resolve(); }
@@ -2409,14 +2410,14 @@
 		if (piv) name = X.baseName(name) + " (edited)." + ext;
 		var MIME = { xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", xlsm: "application/vnd.ms-excel.sheet.macroEnabled.12", ods: "application/vnd.oasis.opendocument.spreadsheet", csv: "text/csv", tsv: "text/tab-separated-values" };
 		var types = [{ description: "Spreadsheet", accept: {} }]; types[0].accept[MIME[ext] || MIME.xlsx] = ["." + ext];
-		window.showSaveFilePicker({ suggestedName: name, types: types }).then(function (h) {
-			if (f !== file) throw new Error("Switch back to that spreadsheet and try again.");
-			return cloudBytes(f, h.name).then(function (bytes) {
-				return h.createWritable().then(function (w) { return w.write(bytes).then(function () { return w.close(); }); }).then(function () { return h.getFile(); });
-			}).then(function (g) {
+		// the bytes are made BEFORE the Save window: Chrome empties an existing file as soon as it is picked there (MESCloud.saveNewFile)
+		var gen = 0;
+		window.MESCloud.saveNewFile({ opts: { suggestedName: name, types: types }, make: function (n) { if (f !== file) throw new Error("Switch back to that spreadsheet and try again."); gen = f.asGen || 0; return cloudBytes(f, n); } }).then(function (w) {
+			var h = w.h;
+			return Promise.resolve(w.f).then(function (g) {
 				return rememberHandle(h).then(function (id) {
 					f.__mcl = { p: "file", ref: h, name: h.name, ver: g.lastModified + ":" + g.size, at: Date.now(), hid: id };
-					f.name = h.name; f.dirty = false; f.saved = true; renderName();
+					f.name = h.name; f.dirty = (f.asGen || 0) !== gen; f.saved = !f.dirty; renderName(); if (f.dirty && cloud) cloud.changed(f);
 					keepSaved(f);
 					if (cloud) cloud.refresh(); sessionSave();
 					toast("Saved to " + h.name + ". From now on your changes are saved there by themselves.");

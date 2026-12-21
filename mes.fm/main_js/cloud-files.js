@@ -191,10 +191,11 @@
 				return ok.then(function () { return h.getFile(); }).then(function (f) { return f.arrayBuffer().then(function (b) { return { bytes: new Uint8Array(b), ver: P.file.ver(f), name: f.name }; }); });
 			},
 			write: function (h, name, bytes, ver, ask) {
+				if (!bytes || !bytes.length) return Promise.reject(err("other", "There was nothing to write, so " + h.name + " was left as it was."));
 				return P.file.perm(h, ask).then(function () { return h.getFile(); }).then(function (f) {
 					if (ver && P.file.ver(f) !== ver && f.size) throw err("conflict", "changed");
 					return h.createWritable().then(function (w) { return w.write(bytes).then(function () { return w.close(); }); }).then(function () { return h.getFile(); })
-						.then(function (g) { return { ref: h, ver: P.file.ver(g), name: h.name }; });
+						.then(function (g) { if (g.size !== bytes.length) throw err("other", "Only part of " + h.name + " was written: save again."); return { ref: h, ver: P.file.ver(g), name: h.name }; });
 				});
 			}
 		},
@@ -527,6 +528,51 @@
 	var ptrDown = false;
 	window.addEventListener("pointerdown", function () { ptrDown = true; }, true);
 	["pointerup", "pointercancel", "blur"].forEach(function (k) { window.addEventListener(k, function () { ptrDown = false; }, true); });
+	/* Save to a file picked in the browser's Save window (2026-12-21). Chrome / Brave EMPTY an existing file the moment it is picked there,
+	   before the page writes a byte: a save that then failed left a 0-byte file (a password workbook was lost that way). So the bytes are
+	   made FIRST (make(name) -> bytes / Blob; if that fails no window opens and nothing is touched), then the window, then the write, and
+	   the size on disk is checked. o = {opts: showSaveFilePicker options, make, remake(handle) -> new bytes | null (e.g. another id for a
+	   copy)} -> Promise<{h, f (File as written), bytes}>. Use this for every "save as" that builds its data. */
+	function saveNewFile(o) {
+		var name0 = o.opts.suggestedName, size = function (b) { return b == null ? 0 : b.size != null ? b.size : b.byteLength != null ? b.byteLength : b.length; };
+		function pick(opts) {
+			return window.showSaveFilePicker(opts).catch(function (e) {
+				if (e && e.name === "TypeError" && opts.startIn) { var o2 = Object.assign({}, opts); delete o2.startIn; return pick(o2); }
+				// making a big file can outlast the click: the browser then wants a new one
+				if (e && (e.name === "SecurityError" || e.name === "NotAllowedError")) return askClick(name0).then(function () { return pick(opts); });
+				throw e;
+			});
+		}
+		function put(h, b) {
+			return h.createWritable().then(function (w) { return w.write(b).then(function () { return w.close(); }, function (e) { return Promise.resolve(w.abort && w.abort()).catch(function () { }).then(function () { throw e; }); }); })
+				.then(function () { return h.getFile(); }).then(function (f) { if (f.size !== size(b)) throw err("other", "only " + f.size + " of " + size(b) + " bytes were written"); return f; });
+		}
+		return Promise.resolve().then(function () { return o.make(name0); }).then(function (b0) {
+			if (!size(b0)) throw err("other", "there was nothing to save, so no file was touched.");
+			return pick(o.opts).then(function (h) {
+				var other = H.extOf(h.name) !== H.extOf(name0), again = o.remake ? function () { return o.remake(h); } : other ? function () { return o.make(h.name); } : null;
+				return Promise.resolve().then(function () { return again ? again() : null; }).catch(function () { return null; }).then(function (b1) {
+					var b = size(b1) ? b1 : b0;
+					return put(h, b).catch(function () { return put(h, b); }).then(function (f) { return { h: h, f: f, bytes: b }; }, function (e) {
+						throw err("other", h.name + " could not be written (" + (e && e.message || e) + "). That file may be empty now: keep this page open and save again, or download a copy.");
+					});
+				});
+			});
+		});
+	}
+	function askClick(name) {
+		return new Promise(function (res, rej) {
+			var d = document.createElement("div"), dark = document.body.classList.contains("dark-mode");
+			d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-label", "Choose where to save");
+			d.style.cssText = "position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.5)";
+			d.innerHTML = '<div style="max-width:24em;margin:1em;padding:1.2em;border-radius:12px;font:16px/1.4 sans-serif;background:' + (dark ? "#1f262e;color:#e6edf3" : "#fff;color:#1f2a33") + '"><p style="margin:0 0 1em;color:inherit">' + esc(name) + ' is ready to save.</p><button type="button" data-y style="font:inherit;font-weight:700;padding:.5em 1em;border:0;border-radius:8px;background:#1f5fd0;color:#fff;cursor:pointer">Choose where to save it</button> <button type="button" data-n style="font:inherit;padding:.5em 1em;border:1px solid #7a8794;border-radius:8px;background:none;color:inherit;cursor:pointer">Cancel</button></div>';
+			(document.fullscreenElement || document.body).appendChild(d);
+			var end = function (ok) { d.remove(); if (ok) res(); else { var e = new Error("cancelled"); e.name = "AbortError"; rej(e); } };
+			d.querySelector("[data-y]").onclick = function () { end(true); }; d.querySelector("[data-n]").onclick = function () { end(false); };
+			d.addEventListener("keydown", function (e) { if (e.key === "Escape") { e.stopPropagation(); end(false); } });
+			d.querySelector("[data-y]").focus();
+		});
+	}
 	function attach(cfg) {
 		addCss();
 		var PREF = "mes-cloud:" + cfg.app, prefs = Object.assign({ auto: true, tab: "", dirs: {} }, ls(PREF) || {});
@@ -674,16 +720,15 @@
 			var d = cfg.doc(); if (!d) return;
 			if (!window.showSaveFilePicker) { lastErr = noFsText(); paint(); return; }
 			var name = H.safeName(cfg.writeName ? cfg.writeName(cfg.name(d)) : cfg.name(d), cfg.defExt);
-			window.showSaveFilePicker({ suggestedName: name, types: cfg.accept.filter(function (t) { return Object.keys(t.accept).some(function (k) { return t.accept[k].indexOf("." + H.extOf(name)) >= 0; }); }).slice(0, 1).concat([]) }).then(function (h) {
+			busy = "Getting " + name + " ready…"; paint();
+			saveNewFile({ make: function (n) { return Promise.resolve(cfg.bytes(d, n)).then(u8of); }, opts: { suggestedName: name, types: cfg.accept.filter(function (t) { return Object.keys(t.accept).some(function (k) { return t.accept[k].indexOf("." + H.extOf(name)) >= 0; }); }).slice(0, 1).concat([]) } }).then(function (w) {
+				var h = w.h;
 				return rememberHandle(h).then(function (id) {
-					busy = "Saving " + h.name + "…"; paint();
-					return Promise.resolve().then(function () { return cfg.bytes(d, h.name); }).then(function (bytes) { return P.file.write(h, h.name, u8of(bytes), null, true); }).then(function (w) {
-						var l = { p: "file", ref: h, hid: id, name: h.name, ver: w.ver, at: Date.now() };
-						setL(d, l); addRecent(l); cfg.saved(d, h.name);
-						busy = ""; toast("Saved " + h.name + ": every change is now saved there"); paint();
-					});
+					var l = { p: "file", ref: h, hid: id, name: h.name, ver: P.file.ver(w.f), at: Date.now() };
+					setL(d, l); addRecent(l); cfg.saved(d, h.name);
+					busy = ""; toast("Saved " + h.name + ": every change is now saved there"); paint();
 				});
-			}).catch(function (e) { busy = ""; if (e && e.name !== "AbortError") lastErr = e.message || String(e); paint(); });
+			}).catch(function (e) { busy = ""; if (e && e.name !== "AbortError") { lastErr = e.message || String(e); toast("Not saved: " + lastErr); } paint(); });
 		}
 		function noFsText() {
 			var brave = navigator.brave || /Brave/.test(navigator.userAgent);
@@ -964,5 +1009,5 @@
 			providers: P
 		};
 	}
-	window.MESCloud = { attach: attach, H: H, providers: P, signedIn: signedIn };
+	window.MESCloud = { attach: attach, saveNewFile: saveNewFile, H: H, providers: P, signedIn: signedIn };
 })();
