@@ -1027,7 +1027,7 @@ APPS = {
                          tag="Cut, clean and export audio. No upload. No sign-up.", accent="#0369a1", dark="#075985", tint="#e0f2fe",
                          desc="Free online audio editor with AI noise removal: open audio or the sound of a video, remove background noise, hum and clicks, cut, fade and arrange tracks, set the loudness to -14 or -16 LUFS and export WAV, MP3 or M4A. Runs in your browser: nothing is uploaded.",
                          meta_desc="Free online audio editor with AI noise removal. Cut, fade, clean up voice, set LUFS loudness and export WAV, MP3 or M4A. Runs in your browser, nothing uploaded.",
-                         js_v="34", pre_js=["/main_js/tab-progress.js?v=1", "/main_js/denoise.js?v=2", "/main_js/mic-pick.js?v=1", "/main_js/cloud-files.js?v=3", "/main_js/vfx.js?v=1"], lib_from=["convert-video"], js_parts=["../convert-video/engine.js"]),
+                         js_v="35", pre_js=["/main_js/tab-progress.js?v=1", "/main_js/denoise.js?v=2", "/main_js/mic-pick.js?v=1", "/main_js/cloud-files.js?v=3", "/main_js/vfx.js?v=1"], lib_from=["convert-video"], js_parts=["../convert-video/engine.js"]),
     # Bulk Image Converter: PNG / JPEG / WebP in bulk in the browser (canvas), optional resize, ZIP download. lib.js = MESImg (formats, sizes, names, ZIP writer; node-tested: tool_apps_src/image-converter-tests.js), shared with the photo editor.
     "image-converter": dict(title="MES Bulk Image Converter", page_title="Bulk Image Converter: PNG to JPG, JPG to PNG, WebP",
                          tag="Convert many images at once. Nothing is uploaded.", accent="#0f766e", dark="#0b5a54", tint="#e2f3f1",
@@ -1979,7 +1979,7 @@ APPS = {
     "fonts": dict(title="MES Font Preview and Finder", page_title="Font Preview: See Your Text in Every Font, and Find a Font from a Picture",
                   tag="See your text in every font.", accent="#7c2d92", dark="#5f2070", tint="#f3e5f8",
                   desc="Free online font previewer: type your text and see it in every font on your computer at once, with size, colour, shadow, outline, gradient and glow. Make marketing text, download a transparent PNG or copy the CSS, compare fonts side by side, and find a font from a picture. Private: nothing is uploaded.",
-                  js_v="8", js_parts=["../photo-editor/fontcat.js"],
+                  js_v="9", js_parts=["../photo-editor/fontcat.js"],
                   nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/font-finder'>Font Finder</a></li>",
                   menu_extra="<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/font-finder\">Font Finder (from a picture)</a></li>"),
     # MES Font Finder (2026-11-06): find a font from a picture. Letter index = mes.fm/font-finder/data (build_font_finder_data.py); lib = MESFF (tests: node tool_apps_src/font-finder-tests.js); MESFont.LOCAL from the fonts lib
