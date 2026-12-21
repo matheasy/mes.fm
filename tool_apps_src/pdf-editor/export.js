@@ -6,20 +6,28 @@
 	function dataBytes(url) { var b = atob(url.split(",")[1]), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
 	function col(L, hex) { var c = M.hexToRgb(hex); return L.rgb(c[0], c[1], c[2]); }
 
-	async function vector() {
-		var L = window.PDFLib, out = await L.PDFDocument.create(), src = {}, fonts = {}, imgs = {};
+	// inPlace: the edits are drawn on the opened PDF itself, so its form fields, links, title and attachments stay
+	async function vector(inPlace) {
+		var L = window.PDFLib, s0 = PD.doc.srcs[0], plan = null, out = null;
+		if (inPlace) { if (!s0) return null; plan = M.inPlacePlan(PD.doc.pages, s0.proxies.length); if (!plan) return null; out = await L.PDFDocument.load(s0.bytes, { updateMetadata: false }); if (out.getPageCount() !== s0.proxies.length) return null; }
+		else out = await L.PDFDocument.create();
+		var src = {}, fonts = {}, imgs = {};
 		async function getSrc(i) { if (!src[i]) src[i] = await L.PDFDocument.load(PD.doc.srcs[i].bytes, { updateMetadata: false }); return src[i]; }
 		async function font(a) { var n = PD.fontName(a); if (!fonts[n]) fonts[n] = await out.embedFont(L.StandardFonts[STD[n]]); return fonts[n]; }
 		async function image(id) { if (!imgs[id]) { var d = PD.images[id].data, b = dataBytes(d); imgs[id] = /^data:image\/png/.test(d) ? await out.embedPng(b) : await out.embedJpg(b); } return imgs[id]; }
 		async function pngImage(canvas) { var d = canvas.toDataURL("image/png"); return out.embedPng(dataBytes(d)); }
 		for (var pi = 0; pi < PD.doc.pages.length; pi++) {
 			var p = PD.doc.pages[pi], page;
-			if (p.blank) page = out.addPage([p.W, p.H]); else { var s = await getSrc(p.src), cp = await out.copyPages(s, [p.index]); page = out.addPage(cp[0]); }
+			if (plan) {
+				if (plan[pi].own != null) page = out.getPage(pi);
+				else if (p.blank) page = out.insertPage(pi, [p.W, p.H]);
+				else { var si = await getSrc(p.src), ci = await out.copyPages(si, [p.index]); page = out.insertPage(pi, ci[0]); }
+			} else if (p.blank) page = out.addPage([p.W, p.H]); else { var s = await getSrc(p.src), cp = await out.copyPages(s, [p.index]); page = out.addPage(cp[0]); }
 			if (p.rot) page.setRotation(L.degrees((((page.getRotation().angle + p.rot) % 360) + 360) % 360));
 			for (var ai = 0; ai < p.annots.length; ai++) await draw(L, out, page, p.annots[ai], font, image, pngImage);
 			if (pi % 8 === 7) await new Promise(function (r) { setTimeout(r, 0); });
 		}
-		if (PD.writeOutline) try { PD.writeOutline(L, out, function (pi, y) { var p = PD.doc.pages[pi]; return y == null ? p.y0 + p.H : y; }); } catch (e) { console.error("bookmarks", e); }
+		if (PD.writeOutline) try { PD.writeOutline(L, out, function (pi, y) { var p = PD.doc.pages[pi]; return y == null ? p.y0 + p.H : y; }, !!plan); } catch (e) { console.error("bookmarks", e); }
 		out.setProducer("MES PDF Editor (mes.fm/pdf)"); out.setModificationDate(new Date());
 		return out.save();
 	}
@@ -50,7 +58,7 @@
 				page.drawRectangle({ x: a.x, y: a.y, width: a.w, height: a.h, color: blue, opacity: 0.1, borderColor: blue, borderWidth: 0.8, borderOpacity: 1, borderDashArray: [4, 3] });
 				var cap = M.fieldCaption(a) + (a.req !== false ? " *" : ""); if (M.winAnsiOk(cap)) page.drawText(cap, { x: a.x, y: a.y + a.h + 2.5, size: 7, font: hf, color: blue });
 				if (a.kind === "sig" || a.kind === "initials") { var ly = a.y + a.h * 0.26; page.drawLine({ start: { x: a.x + a.h * 0.45, y: ly }, end: { x: a.x + a.w - 6, y: ly }, thickness: 0.8, color: blue }); if (a.kind === "sig") page.drawText("X", { x: a.x + a.h * 0.14, y: ly + 2, size: Math.max(7, a.h * 0.28), font: hf, color: blue }); }
-				var form = out.getForm(), used = out.__mesNames || (out.__mesNames = {}), name = M.fieldName(a, used);
+				var form = out.getForm(), used = out.__mesNames || (out.__mesNames = form.getFields().reduce(function (o, f) { o[f.getName()] = 1; return o; }, {})), name = M.fieldName(a, used);
 				if (a.kind === "sig") {
 					var c2 = out.context, sd = c2.obj({ Type: "Annot", Subtype: "Widget", FT: "Sig", T: L.PDFHexString.fromText(name), TU: L.PDFHexString.fromText(M.fieldLabel(a)), Rect: [a.x, a.y, a.x + a.w, a.y + a.h], F: 4, Ff: a.req !== false ? 2 : 0, P: page.ref }), sref = c2.register(sd), sarr = page.node.Annots();
 					if (sarr) sarr.push(sref); else page.node.set(L.PDFName.of("Annots"), c2.obj([sref])); form.acroForm.addField(sref);
@@ -81,10 +89,11 @@
 	}
 	PD.exportBytes = async function (opts, onProgress) {
 		await PD.ensureLibs(); if (opts.flatten) return { bytes: await flatten(opts.dpi || 150, onProgress), flattened: true };
+		try { var same = await vector(true); if (same) return { bytes: same, flattened: false }; } catch (e) { console.warn("not written in place", e); }
 		try { return { bytes: await vector(), flattened: false }; }
 		catch (e) { console.error(e); var enc = /encrypt/i.test(String(e && (e.name + e.message))); PD.toast(enc ? "This PDF is password protected, so the edited copy is saved as flattened pages." : "Could not keep the original page content, so the copy is saved as flattened pages.", 5000); return { bytes: await flatten(opts.dpi || 150, onProgress), flattened: true }; }
 	};
-	function save(bytes, name) { var blob = new Blob([bytes], { type: "application/pdf" }), url = URL.createObjectURL(blob), a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 20000); }
+	function save(bytes, name) { if (PD.saveCopy) return PD.saveCopy(bytes, name); var blob = new Blob([bytes], { type: "application/pdf" }), url = URL.createObjectURL(blob), a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 20000); }
 	PD.exportDialog = function () {
 		if (!PD.doc) return PD.toast("Open a PDF first"); PD.endEdit();
 		var hasBlack = PD.doc.pages.some(function (p) { return p.annots.some(function (a) { return a.t === "rect" && /^#0{6}$/.test(a.fill || "") && !a.alpha; }); }), hasCover = PD.doc.pages.some(function (p) { return p.annots.some(function (a) { return a.t === "rect" && a.fill && !a.alpha && !a.stroke; }); }); var hasField = PD.doc.pages.some(function (p) { return p.annots.some(function (a) { return a.t === "field"; }); });
@@ -92,12 +101,14 @@
 		var flat = $("pd-x-flat"); flat.onchange = function () { $("pd-x-q").hidden = !flat.checked; }; $("pd-x-no").onclick = PD.closeDialog;
 		$("pd-x-go").onclick = async function () {
 			var name = ($("pd-x-name").value || "document.pdf").trim(); if (!/\.pdf$/i.test(name)) name += ".pdf"; $("pd-x-go").disabled = true; var st = $("pd-x-st");
-			try { st.textContent = "Building the PDF..."; var r = await PD.exportBytes({ flatten: flat.checked, dpi: +$("pd-x-dpi").value }, function (i, n) { st.textContent = "Rendering page " + i + " of " + n + "..."; }); save(r.bytes, name); PD.dirty = false; PD.status(); PD.closeDialog(); PD.toast("Downloaded " + name + " (" + M.formatBytes(r.bytes.length) + ")", 3500); }
+			try { st.textContent = "Building the PDF..."; var r = await PD.exportBytes({ flatten: flat.checked, dpi: +$("pd-x-dpi").value }, function (i, n) { st.textContent = "Rendering page " + i + " of " + n + "..."; }); if ((await save(r.bytes, name)) === false) { st.textContent = ""; $("pd-x-go").disabled = false; return; } if (!PD.doc.home) PD.dirty = false; PD.status(); PD.closeDialog(); PD.toast("Downloaded " + name + " (" + M.formatBytes(r.bytes.length) + ")", 3500); }
 			catch (e) { console.error(e); st.textContent = "Something went wrong: " + ((e && e.message) || e); $("pd-x-go").disabled = false; }
 		};
 	};
 	PD.printPdf = async function () {
-		if (!PD.doc) return PD.toast("Open a PDF first"); PD.endEdit(); var win = window.open("", "_blank"); try { PD.toast("Preparing to print..."); var r = await PD.exportBytes({ flatten: false }), url = URL.createObjectURL(new Blob([r.bytes], { type: "application/pdf" })); if (win) { win.location.href = url; } else { var a = document.createElement("a"); a.href = url; a.target = "_blank"; document.body.appendChild(a); a.click(); a.remove(); } setTimeout(function () { URL.revokeObjectURL(url); }, 120000); }
+		if (!PD.doc) return PD.toast("Open a PDF first"); PD.endEdit();
+		if (PD.printBytes) { try { PD.toast("Preparing to print..."); return await PD.printBytes((await PD.exportBytes({ flatten: false })).bytes, PD.doc.name); } catch (e) { return PD.toast("Could not print: " + ((e && e.message) || e), 5000); } }
+		var win = window.open("", "_blank"); try { PD.toast("Preparing to print..."); var r = await PD.exportBytes({ flatten: false }), url = URL.createObjectURL(new Blob([r.bytes], { type: "application/pdf" })); if (win) { win.location.href = url; } else { var a = document.createElement("a"); a.href = url; a.target = "_blank"; document.body.appendChild(a); a.click(); a.remove(); } setTimeout(function () { URL.revokeObjectURL(url); }, 120000); }
 		catch (e) { if (win) win.close(); PD.toast("Could not prepare the PDF for printing", 4000); }
 	};
 })();

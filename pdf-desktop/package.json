@@ -1,0 +1,119 @@
+{
+  "name": "mes-pdf-desktop",
+  "productName": "MES PDF",
+  "version": "1.0.0",
+  "description": "MES PDF for Mac and Windows: open, sign, fill in, annotate and edit PDFs in tabs, and save into the same file.",
+  "main": "src/main.js",
+  "author": "Math Easy Solutions",
+  "license": "UNLICENSED",
+  "homepage": "https://mes.fm/pdf",
+  "scripts": {
+    "start": "electron .",
+    "test": "node test/core-tests.js",
+    "www": "python3 build-www.py",
+    "dist:mac": "python3 build-www.py && electron-builder --mac --arm64 --x64",
+    "dist:win": "python3 build-www.py && electron-builder --win --x64",
+    "dist:mas": "python3 build-www.py && electron-builder --mac mas --universal",
+    "test:app": "node test/app-test.js && node test/close-test.js",
+    "dist:msix": "python3.14 build-msix.py"
+  },
+  "build": {
+    "appId": "fm.mes.pdfdesktop",
+    "productName": "MES PDF",
+    "copyright": "Math Easy Solutions",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**",
+      "www/**",
+      "build/icon.png",
+      "package.json"
+    ],
+    "mac": {
+      "category": "public.app-category.productivity",
+      "target": [
+        {
+          "target": "dmg"
+        },
+        {
+          "target": "zip"
+        }
+      ],
+      "icon": "build/icon.png",
+      "hardenedRuntime": true,
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.plist",
+      "extendInfo": {
+        "CFBundleDocumentTypes": [
+          {
+            "CFBundleTypeName": "PDF document",
+            "CFBundleTypeRole": "Editor",
+            "LSHandlerRank": "Alternate",
+            "LSItemContentTypes": [
+              "com.adobe.pdf"
+            ]
+          }
+        ]
+      },
+      "identity": "Mathiew Estepho (BS5YQPDA5X)",
+      "gatekeeperAssess": false,
+      "notarize": true
+    },
+    "dmg": {
+      "artifactName": "MES-PDF-${version}-mac-${arch}.dmg",
+      "sign": true
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "signAndEditExecutable": false,
+      "artifactName": "MES-PDF-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "shortcutName": "MES PDF",
+      "include": "build/installer.nsh"
+    },
+    "mas": {
+      "type": "distribution",
+      "category": "public.app-category.productivity",
+      "entitlements": "build/entitlements.mas.plist",
+      "entitlementsInherit": "build/entitlements.mas.inherit.plist",
+      "provisioningProfile": "build/MES_PDF_Mac_App_Store.provisionprofile",
+      "hardenedRuntime": false,
+      "icon": "build/icon.png",
+      "extendInfo": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "CFBundleDocumentTypes": [
+          {
+            "CFBundleTypeName": "PDF document",
+            "CFBundleTypeRole": "Editor",
+            "LSHandlerRank": "Alternate",
+            "LSItemContentTypes": [
+              "com.adobe.pdf"
+            ]
+          }
+        ]
+      },
+      "artifactName": "MES-PDF-${version}-mas-${arch}.${ext}",
+      "identity": "Mathiew Estepho (BS5YQPDA5X)"
+    },
+    "afterPack": "after-pack.js"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  }
+}

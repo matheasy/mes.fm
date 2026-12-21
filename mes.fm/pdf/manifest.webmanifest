@@ -1,0 +1,19 @@
+{
+  "name": "MES PDF",
+  "short_name": "MES PDF",
+  "description": "Open, sign, fill in, annotate and edit PDFs. Nothing is uploaded.",
+  "id": "/pdf",
+  "start_url": "/pdf",
+  "scope": "/pdf",
+  "display": "standalone",
+  "background_color": "#23262b",
+  "theme_color": "#a82a31",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    { "src": "/pdf/img/logo.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ],
+  "file_handlers": [
+    { "action": "/pdf", "accept": { "application/pdf": [".pdf"] }, "launch_type": "single-client" }
+  ],
+  "launch_handler": { "client_mode": "focus-existing" }
+}
