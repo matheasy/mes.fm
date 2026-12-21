@@ -1443,6 +1443,33 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 		.tu .mt-hsgrid {grid-template-columns:auto 1fr 1fr;}
 	}
 	@media print { .tu-seo, .mt-btns, #mt-examples, .mt-tchips, #mt-splits, #mt-wi-card {display:none !important;} }
+	/* courses + clear (2026-12-18) */
+	.tu .mt-courses {display:flex;flex-wrap:wrap;gap:0.4em;align-items:flex-end;margin:0 0 0.8em;padding-bottom:0.2em;border-bottom:2px solid #e9eaf6;}
+	.tu .mt-tab {cursor:pointer;border:1px solid #c3c9d2;border-bottom:0;border-radius:0.5em 0.5em 0 0;background:#fff;color:#444;padding:0.5em 0.9em;font-size:0.92em;margin-bottom:-2px;max-width:14em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+	.tu .mt-tab:hover {border-color:var(--accent);color:var(--accent);}
+	.tu .mt-tab[aria-selected="true"] {background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;}
+	.tu .mt-tab--add {border-style:dashed;color:var(--accent);background:transparent;}
+	.tu .mt-menu {position:relative;margin-left:auto;}
+	.tu .mt-menu summary {list-style:none;padding:0.35em 0.8em;}
+	.tu .mt-menu summary::-webkit-details-marker {display:none;}
+	.tu .mt-menu-box {position:absolute;right:0;top:calc(100% + 0.3em);z-index:30;min-width:14em;display:flex;flex-direction:column;background:#fff;border:1px solid #c3c9d2;border-radius:0.5em;box-shadow:0 0.5em 1.4em rgba(0,0,0,0.2);padding:0.3em;}
+	.tu .mt-menu-box button {cursor:pointer;text-align:left;border:0;background:transparent;padding:0.55em 0.7em;border-radius:0.35em;color:#333;font-size:0.92em;}
+	.tu .mt-menu-box button:hover {background:#e9eaf6;}
+	.tu .mt-menu-box .mt-danger {color:#b3261e;}
+	.tu .mt-top {display:flex;gap:0.6em;align-items:flex-end;flex-wrap:wrap;margin-bottom:0.8em;}
+	.tu .mt-namef {flex:1 1 12em;margin:0;}
+	.tu .mt-clear {flex:0 0 auto;}
+	.tu .mt-store {margin:1em 0 0;font-size:0.92em;color:#555d6b;display:flex;gap:0.6em;align-items:center;flex-wrap:wrap;}
+	.mt-undo {margin-left:0.8em;cursor:pointer;border:0;background:transparent;color:#ffd666;font-weight:700;text-decoration:underline;}
+	body.dark-mode #mt .mt-tab {background:#262626;color:#d1d6dc;border-color:#444;}
+	body.dark-mode #mt .mt-tab[aria-selected="true"] {background:var(--accent);border-color:var(--accent);color:#0b1416;}
+	body.dark-mode #mt .mt-tab--add {background:transparent;color:var(--accent);}
+	body.dark-mode #mt .mt-menu-box {background:#262626;border-color:#555;}
+	body.dark-mode #mt .mt-menu-box button {color:#e4e4e4;}
+	body.dark-mode #mt .mt-menu-box button:hover {background:rgba(255,255,255,0.1);}
+	body.dark-mode #mt .mt-menu-box .mt-danger {color:#ff8a80;}
+	body.dark-mode #mt .mt-store {color:#a0a8b3;}
+	@media print { #mt-courses, .mt-store, #mt-ask, .mt-clear {display:none !important;} }
 
 
 	@media print {
@@ -1577,6 +1604,13 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .tu #mt-table .mt-safe{color:#7dde9d}
 	body.dark-mode .tu #mt-table .mt-no{color:#e87973}
 	body.dark-mode .tu #mt-table tr.mt-sel td{background:#191a25}
+	body.dark-mode .tu .mt-courses{border-bottom:2px solid #181a3a}
+	body.dark-mode .tu .mt-tab{border:1px solid #3a424d;background:#1a1a1a;color:#bbbbbb}
+	body.dark-mode .tu .mt-menu-box{background:#1a1a1a;border:1px solid #3a424d}
+	body.dark-mode .tu .mt-menu-box button{color:#cccccc}
+	body.dark-mode .tu .mt-menu-box button:hover{background:#191a25}
+	body.dark-mode .tu .mt-menu-box .mt-danger{color:#e87973}
+	body.dark-mode .tu .mt-store{color:#9a9ea4}
 	/* TOOL-DARK:END */
 </style>
 <style>
@@ -1881,6 +1915,8 @@ body.dark-mode #tabs button[aria-selected=true]{background:#575fab;color:#fff;}
 			<p>Enter each assignment&rsquo;s points earned and points possible as the score and out-of, and its share of the course as the weight. If every assignment simply counts by its points, use <em>Even weights&hellip;</em> or the <a href="https://mes.fm/weighted-average-calculator" target="_blank" rel="noopener">Weighted Average Calculator</a>.</p>
 			<h4>Can I compare my grade with my class?</h4>
 			<p>Yes, with a <em>class board</em>: one person makes a board, sends its link to the class, and each person who wants to adds their own line (a nickname or nothing, or a Hive account proved with Keychain). The board shows the class average, median, letter spread and each line&rsquo;s grade over time. Only what you post is shared, the maker can hide names for everyone, and you can remove your line any time. Boards are deleted 400 days after their last change.</p>
+			<h4>Can I just type or say my question?</h4>
+			<p>Yes: write it in the <b>Ask in words</b> box, for example &ldquo;I have a 78 and the final is worth 40%, what do I need for a B?&rdquo;, or press the microphone. A pass counts as 50% unless you say your pass mark (&ldquo;the pass mark is 60&rdquo;); letters use the common US scale (A = 93%, B = 83%).</p>
 			<h4>Is my data private?</h4>
 			<p>Yes. Everything stays on this device and only leaves it if you copy a link and share it yourself, or post your line to a class board. Deleting the app or clearing its data deletes your courses, so copy a link if they matter.</p>
 			<h3>Related calculators</h3>
@@ -1891,7 +1927,13 @@ body.dark-mode #tabs button[aria-selected=true]{background:#575fab;color:#fff;}
 </div>
 <div id="pane-mt" class="pane" role="tabpanel" hidden>
 <div class="tu" id="mt" data-calc-dash>
+		<div class="mt-courses" id="mt-courses" role="tablist" aria-label="Your courses"></div>
 		<div class="tu-card" id="mt-setup" data-dash="in">
+			<div class="mt-top">
+				<div class="tu-field mt-namef"><label for="mt-name">Course</label>
+					<input id="mt-name" class="tu-input" type="text" maxlength="60" autocomplete="off" placeholder="e.g. Biology"></div>
+				<button type="button" class="tu-btn tu-btn--ghost mt-clear" id="mt-clear" title="Empty every box of this course (Undo stays for a few seconds)">&#8634; Clear</button>
+			</div>
 			<span class="tu-label" id="mt-mode-label">What do you want to know?</span>
 			<div class="tu-seg mt-mode" id="mt-mode" role="group" aria-labelledby="mt-mode-label">
 				<button type="button" data-m="need" aria-pressed="true">What do I need on my midterm?</button>
@@ -1987,6 +2029,8 @@ body.dark-mode #tabs button[aria-selected=true]{background:#575fab;color:#fff;}
 			</div>
 		</div>
 
+		<p class="mt-store"><span id="mt-store-note"></span> <button type="button" class="tu-btn tu-btn--ghost" id="mt-link-all">Copy a link to all my courses</button></p>
+
 		<div class="tu-seo">
 			<h2>Midterm grade calculator: quick answer</h2>
 			<p><b>Needed on the midterm = (target &minus; current grade &times; (100 &minus; midterm weight) &divide; 100) &divide; midterm weight &times; 100.</b> With a grade of 82% now, a midterm worth 25% and a target of 85%: 82 &times; 75 &divide; 100 = 61.5 points are already banked, so you need (85 &minus; 61.5) &divide; 25 &times; 100 = <b>94%</b> on the midterm.</p>
@@ -2011,6 +2055,10 @@ body.dark-mode #tabs button[aria-selected=true]{background:#575fab;color:#fff;}
 			<p>Usually yes: the midterm is one of the graded parts of the course, and the final exam comes later. Use <em>My grade after the midterm</em>, then open <em>Still a final exam to come?</em> to see what you will need on the final, or go on in the <a href="https://mes.fm/gradecalculator" target="_blank" rel="noopener">Final Grade Calculator</a>.</p>
 			<h4>Is my data private?</h4>
 			<p>Yes. Your numbers stay in this browser and are only shared if you copy a link yourself.</p>
+			<h4>Can I keep several courses?</h4>
+			<p>Yes. Press <b>+ Course</b> for each class; they are saved in this browser. <b>Copy a link to all my courses</b> opens them on your phone or another computer, no account needed. <b>&#8634; Clear</b> empties the open course (with Undo).</p>
+			<h4>Can I just type or say my question?</h4>
+			<p>Yes: write it in the <b>Ask in words</b> box, for example &ldquo;my midterm is 40% of the course and I have 72, what do I need to pass?&rdquo;, or press the microphone. A pass counts as 50% unless you say your pass mark (&ldquo;the pass mark is 60&rdquo;); letters use the common US scale (A = 93%, B = 83%).</p>
 			<h3>Related calculators</h3>
 			<p><a href="https://mes.fm/gradecalculator" target="_blank" rel="noopener">Final Grade Calculator</a> &middot; <a href="https://mes.fm/weighted-average-calculator" target="_blank" rel="noopener">Weighted Average Calculator</a> &middot; <a href="https://mes.fm/gpacalculator" target="_blank" rel="noopener">GPA Calculator</a> &middot; <a href="https://mes.fm/cwa-calculator" target="_blank" rel="noopener">CWA / WAM Calculator</a> &middot; <a href="https://mes.fm/percentagecalculator" target="_blank" rel="noopener">Percentage Calculator</a> &middot; <a href="https://mes.fm/gradecalculator/study-tips" target="_blank" rel="noopener">Study tips</a></p>
 		</div>
@@ -2114,8 +2162,9 @@ body.dark-mode #tabs button[aria-selected=true]{background:#575fab;color:#fff;}
   <p><strong>Weighted average.</strong> Weighted average = &Sigma;(grade &times; weight) &divide; &Sigma;weight. Only the weights relative to each other matter, so credits, hours, points or percentages all work.</p>
   <p><strong>Your data stays on this device.</strong> Courses, grades and targets are stored only on this device, inside the app. There are no accounts, no ads and no tracking, and nothing you enter is sent anywhere.</p>
   <p class="links"><a href="https://mes.fm/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a><a href="https://mes.fm/contact" target="_blank" rel="noopener">Contact</a><a href="https://mes.fm/gradecalculator" target="_blank" rel="noopener">Website</a></p>
-  <p>Version 1.2 &middot; Math Easy Solutions &middot; mes.fm</p>
+  <p>Version 1.3 &middot; Math Easy Solutions &middot; mes.fm</p>
 </div>
+<script src="js/mes-ask.js"></script>
 <script src="js/meter-drag.js"></script>
 <script src="js/gradecalculator.js"></script>
 <script src="js/midterm-grade-calculator.js"></script>
@@ -2156,6 +2205,6 @@ body.dark-mode #tabs button[aria-selected=true]{background:#575fab;color:#fff;}
   window.addEventListener("scroll",onScroll,{passive:true}); onScroll();
 })();
 </script>
-<script src="js/app-update.js" data-app="grade" data-ios="6824035179" data-android="fm.mes.gradecalculator" data-v-ios="1.2" data-v-android="1.2" data-code-android="5"></script>
+<script src="js/app-update.js" data-app="grade" data-ios="6824035179" data-android="fm.mes.gradecalculator" data-v-ios="1.3" data-v-android="1.3" data-code-android="7"></script>
 </body>
 </html>

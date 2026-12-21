@@ -42,7 +42,7 @@
 	}
 	var LINE_H = 1.2, ASCENT = 0.86, PAD = 3;
 	// height of a text annotation holding n lines
-	function textHeight(n, size) { return n * size * LINE_H + PAD * 2; }
+	function textHeight(n, size, lh) { return n * size * (lh || LINE_H) + PAD * 2; }
 	/* ---------- turning a page's text items into editable lines (for the Edit text tool) ----------
 	 * items: [{ str, transform:[a,b,c,d,e,f], width, height, fontName }] in PDF user space; styles[fontName].fontFamily tells serif / monospace / sans */
 	function groupText(items, styles) {
@@ -55,6 +55,106 @@
 		});
 		return lines;
 	}
+	/* reading order (2026-12-07): groupText's lines go top to bottom across the whole page, so Read aloud and Find read a page with
+	   columns or side-by-side cards row by row (one line of each column in turn). readOrder() groups the lines into blocks (lines
+	   stacked closely with overlapping x and a similar size), then orders the blocks by recursive XY-cut: a vertical gap that no block
+	   crosses splits the region into left and right first (columns, cards), else horizontal gaps split it into bands top to bottom.
+	   Returns the same line objects in reading order; a one-column page comes back unchanged. */
+	function readOrder(lines) {
+		if (!lines || lines.length < 3) return lines || [];
+		// top to bottom first (the extension hands lines over in the PDF's own drawing order); lines on one row keep their order
+		lines = lines.slice().sort(function (a, b) { var d = b.y - a.y; return Math.abs(d) < 0.4 * Math.min(a.size, b.size) ? 0 : d; });
+		var blocks = [];
+		lines.forEach(function (l) {
+			var top = l.y + 0.88 * l.size, bot = l.y - 0.22 * l.size, best = null, bd = 1e9;
+			blocks.forEach(function (b) {
+				var last = b.ls[b.ls.length - 1], dy = last.y - l.y;
+				if (dy <= 0.2 * l.size || dy > 2.1 * Math.max(l.size, last.size)) return;
+				var r = l.size / last.size; if (r > 1.6 || r < 0.625) return;
+				var ov = Math.min(b.x1, l.x + l.w) - Math.max(b.x0, l.x); if (ov <= 0.2 * Math.min(l.w, b.x1 - b.x0)) return;
+				if (dy < bd) { bd = dy; best = b; }
+			});
+			if (best) { best.ls.push(l); best.x0 = Math.min(best.x0, l.x); best.x1 = Math.max(best.x1, l.x + l.w); best.y0 = Math.min(best.y0, bot); }
+			else blocks.push({ ls: [l], x0: l.x, x1: l.x + l.w, y0: bot, y1: top });
+		});
+		if (blocks.length < 2) return lines;
+		var out = [];
+		function cut(bs) {
+			if (bs.length === 1) { out.push.apply(out, bs[0].ls); return; }
+			var v = bs.slice().sort(function (a, b) { return a.x0 - b.x0; }), right = v[0].x1, i;
+			for (i = 1; i < v.length; i++) { if (v[i].x0 > right + 2 && !tableCut(v.slice(0, i), v.slice(i))) { cut(v.slice(0, i)); cut(v.slice(i)); return; } right = Math.max(right, v[i].x1); }
+			var h = bs.slice().sort(function (a, b) { return b.y1 - a.y1; }), low = h[0].y0, from = 0, parts = [];
+			for (i = 1; i < h.length; i++) { if (h[i].y1 < low - 0.5) { parts.push(h.slice(from, i)); from = i; } low = Math.min(low, h[i].y0); }
+			parts.push(h.slice(from));
+			// a row of tiles (big numbers over captions, small headings over text) splits into a band of numbers and a band of captions:
+			// join two bands that are both split into the same columns when their text sizes differ (a table's rows have one size, so a
+			// table still reads row by row)
+			for (i = 0; i + 1 < parts.length; i++) {
+				var a = parts[i], b = parts[i + 1], na = vcols(a), nb = vcols(b), sa = medSize(a), sb = medSize(b);
+				if (na > 1 && na === nb && vcols(a.concat(b)) === na && Math.max(sa, sb) > 1.15 * Math.min(sa, sb)) { parts.splice(i, 2, a.concat(b)); i--; }
+			}
+			if (parts.length > 1) { parts.forEach(cut); return; }
+			// overlapping blocks with no clean cut (a table row whose label sits a little lower than its numbers): rows top to bottom,
+			// a block joins the row when its middle falls inside the row's height, each row left to right
+			var rows = [];
+			h.forEach(function (b) { var mid = (b.y0 + b.y1) / 2, r = rows[rows.length - 1]; if (r && mid <= r.y1 && mid >= r.y0) { r.bs.push(b); r.y0 = Math.min(r.y0, b.y0); } else rows.push({ bs: [b], y0: b.y0, y1: b.y1 }); });
+			rows.forEach(function (r) { r.bs.sort(function (a, b) { return a.x0 - b.x0; }).forEach(function (b) { out.push.apply(out, b.ls); }); });
+		}
+		// a table's cells are one-line blocks lined up in rows: don't read it column by column
+		function tableCut(a, b) {
+			var one = function (bs) { return bs.every(function (x) { return x.ls.length === 1; }); };
+			if (!one(a) || !one(b)) return false;
+			var sm = a.length <= b.length ? a : b, other = sm === a ? b : a, hit = 0;
+			sm.forEach(function (x) { var l = x.ls[0]; if (other.some(function (y) { return Math.abs(y.ls[0].y - l.y) < 0.4 * l.size; })) hit++; });
+			return hit >= Math.max(2, 0.6 * sm.length);
+		}
+		function vcols(bs) { var v = bs.slice().sort(function (a, b) { return a.x0 - b.x0; }), right = v[0].x1, n = 1; for (var k = 1; k < v.length; k++) { if (v[k].x0 > right + 2) n++; right = Math.max(right, v[k].x1); } return n; }
+		function medSize(bs) { var z = []; bs.forEach(function (b) { b.ls.forEach(function (l) { z.push(l.size); }); }); z.sort(function (a, b) { return a - b; }); return z[z.length >> 1] || 1; }
+		cut(blocks);
+		return out;
+	}
+	// how a colour looks under the "Dark pages" filter (CSS invert(0.92) hue-rotate(180deg)): things that stand in for the page itself
+	// (an Edit text patch and its text) are shown that way, so they match the flipped page; the file keeps the real colours
+	function darkCol(hex) {
+		var c = hexToRgb(hex), f = function (v) { return v * 0.08 + (1 - v) * 0.92; }, r = f(c[0]), g = f(c[1]), b = f(c[2]), k = function (v) { return clamp(v, 0, 1) * 255; };
+		return rgbToHex(k(-0.574 * r + 1.43 * g + 0.144 * b), k(0.426 * r + 0.43 * g + 0.144 * b), k(0.426 * r + 1.43 * g - 0.856 * b));
+	}
+	// the right edge of the column a line sits in: the lines above and below it of a similar size that overlap it and are close
+	// (an edited line wraps inside its own column instead of running across the next one)
+	function colRight(lines, l) {
+		var set = [l], x0 = l.x, x1 = l.x + l.w, grew = true;
+		while (grew) { grew = false; lines.forEach(function (c) {
+			if (set.indexOf(c) >= 0) return; var r = c.size / l.size; if (r > 1.6 || r < 0.625) return;
+			var ov = Math.min(x1, c.x + c.w) - Math.max(x0, c.x); if (ov <= 0.2 * Math.min(c.w, x1 - x0)) return;
+			var near = set.some(function (m) { var dy = Math.abs(m.y - c.y); return dy > 0.2 * c.size && dy <= 2.1 * Math.max(c.size, m.size); }); if (!near) return;
+			set.push(c); x0 = Math.min(x0, c.x); x1 = Math.max(x1, c.x + c.w); grew = true; }); }
+		return x1;
+	}
+	// the colour of the paper behind something: the most common colour among the samples (text and lines touching the edge are left out);
+	// samples are [r, g, b, a]; transparent ones are skipped
+	function paperOf(samples) {
+		var bins = {}, best = null; samples.forEach(function (d) { if (d[3] < 250) return; var key = (d[0] >> 4) + "," + (d[1] >> 4) + "," + (d[2] >> 4), b = bins[key] || (bins[key] = { n: 0, r: 0, g: 0, b: 0 }); b.n++; b.r += d[0]; b.g += d[1]; b.b += d[2]; if (!best || b.n > best.n) best = b; });
+		return best ? rgbToHex(best.r / best.n, best.g / best.n, best.b / best.n) : null;
+	}
+	// the text colour inside a box: the pixel that differs most from the paper (anti-aliased edges are lighter, the core of a letter is the ink)
+	function inkOf(samples, paper) {
+		var q = hexToRgb(paper || "#ffffff"), p = { r: q[0] * 255, g: q[1] * 255, b: q[2] * 255 }, best = null, bd = -1; samples.forEach(function (d) { if (d[3] < 250) return; var x = Math.abs(d[0] - p.r) + Math.abs(d[1] - p.g) + Math.abs(d[2] - p.b); if (x > bd) { bd = x; best = d; } });
+		return best && bd > 60 ? rgbToHex(best[0], best[1], best[2]) : null;
+	}
+	// the paragraph a line belongs to: the lines just above / below it, of the same size, overlapping it, one line-gap apart,
+	// top to bottom, plus its text joined into one (a word split by a hyphen at a line end is joined again)
+	function paraOf(lines, l) {
+		var set = [l], grew = true;
+		while (grew) { grew = false; lines.forEach(function (c) {
+			if (set.indexOf(c) >= 0) return; var r = c.size / l.size; if (r > 1.12 || r < 0.89) return;
+			var ok = set.some(function (m) { var dy = Math.abs(m.y - c.y), ov = Math.min(m.x + m.w, c.x + c.w) - Math.max(m.x, c.x); return dy > 0.6 * c.size && dy <= 1.75 * c.size && ov > 0.2 * Math.min(m.w, c.w) && Math.abs(m.x - c.x) < 3 * c.size; });
+			if (ok) { set.push(c); grew = true; } }); }
+		set.sort(function (a, b) { return b.y - a.y; });
+		var text = ""; set.forEach(function (m, i) { var t = m.text.trim(); if (!i) text = t; else if (/[a-z]-$/.test(text) && /^[a-z]/.test(t)) text = text.slice(0, -1) + t; else text += " " + t; });
+		var x0 = Math.min.apply(null, set.map(function (m) { return m.x; })), x1 = Math.max.apply(null, set.map(function (m) { return m.x + m.w; }));
+		return { lines: set, text: text, x0: x0, x1: x1, top: set[0].y + 0.95 * l.size, bot: set[set.length - 1].y - 0.28 * l.size, gap: set.length > 1 ? (set[0].y - set[set.length - 1].y) / (set.length - 1) : 0 };
+	}
+	function readLines(items, styles) { return readOrder(groupText(items, styles)); }
 	function familyOf(i, styles) { var f = styles && styles[i.fontName] && styles[i.fontName].fontFamily || "", n = String(i.fontName || "") + " " + f; return /mono|courier|consol/i.test(n) ? "mono" : /serif/i.test(f) && !/sans/i.test(f) || /times|georgia|garamond|minion|palatino|serif/i.test(n) && !/sans/i.test(n) ? "serif" : "sans"; }
 	function lineAt(lines, x, y, pad) {   // pad: also take the nearest line within this distance (a finger is not precise)
 		for (var i = 0; i < lines.length; i++) { var l = lines[i]; if (x >= l.x - 2 && x <= l.x + l.w + 2 && y >= l.y - 0.28 * l.size && y <= l.y + 0.95 * l.size) return l; }
@@ -248,7 +348,7 @@
 		for (var i = 0; i < starts.length; i++) { var s0 = starts[i], s1 = s0 + lens[i]; if (s1 <= a) continue; if (s0 >= b) break; var x = Math.max(a, s0) - s0, y = Math.min(b, s1) - s0; if (y > x) out.push({ li: i, a: x, b: y }); }
 		return out;
 	}
-	var PDM = { pageText: pageText, lineParts: lineParts, rowsOf: rowsOf, bmNorm: bmNorm, bodySize: bodySize, isScanned: isScanned, findToc: findToc, findHeadings: findHeadings, makeBookmarks: makeBookmarks, bmTree: bmTree, newId: newId, clamp: clamp, esc: esc, Viewport: Viewport, winAnsiOk: winAnsiOk, wrapLines: wrapLines, LINE_H: LINE_H, ASCENT: ASCENT, PAD: PAD, textHeight: textHeight, groupText: groupText, lineAt: lineAt, bbox: bbox, hit: hit, pick: pick, move: move, resizeBox: resizeBox, distToSegment: distToSegment, simplify: simplify, smooth: smooth, alphaBounds: alphaBounds, whiteToAlpha: whiteToAlpha, hexToRgb: hexToRgb, rgbToHex: rgbToHex, editedName: editedName, formatBytes: formatBytes, History: History, SIZES: SIZES, FIELD_KINDS: FIELD_KINDS, fieldKind: fieldKind, fieldSize: fieldSize, fieldLabel: fieldLabel, fieldName: fieldName, DATE_FMTS: DATE_FMTS, dateFmt: dateFmt, fieldCaption: fieldCaption };
+	var PDM = { pageText: pageText, lineParts: lineParts, rowsOf: rowsOf, bmNorm: bmNorm, bodySize: bodySize, isScanned: isScanned, findToc: findToc, findHeadings: findHeadings, makeBookmarks: makeBookmarks, bmTree: bmTree, newId: newId, clamp: clamp, esc: esc, Viewport: Viewport, winAnsiOk: winAnsiOk, wrapLines: wrapLines, LINE_H: LINE_H, ASCENT: ASCENT, PAD: PAD, textHeight: textHeight, groupText: groupText, readOrder: readOrder, readLines: readLines, darkCol: darkCol, colRight: colRight, paraOf: paraOf, paperOf: paperOf, inkOf: inkOf, lineAt: lineAt, bbox: bbox, hit: hit, pick: pick, move: move, resizeBox: resizeBox, distToSegment: distToSegment, simplify: simplify, smooth: smooth, alphaBounds: alphaBounds, whiteToAlpha: whiteToAlpha, hexToRgb: hexToRgb, rgbToHex: rgbToHex, editedName: editedName, formatBytes: formatBytes, History: History, SIZES: SIZES, FIELD_KINDS: FIELD_KINDS, fieldKind: fieldKind, fieldSize: fieldSize, fieldLabel: fieldLabel, fieldName: fieldName, DATE_FMTS: DATE_FMTS, dateFmt: dateFmt, fieldCaption: fieldCaption };
 	if (typeof module !== "undefined" && module.exports) module.exports = PDM; else root.PDM = PDM;
 })(typeof window !== "undefined" ? window : this);
 
@@ -338,7 +438,7 @@
 	PD.measure = function (a, str) { mctx.font = PD.cssFont(a, 100); return mctx.measureText(str).width / 100 * (a.size || 12); };   // widths of the standard fonts match their system look-alikes closely; the export wraps with the same function
 	PD.layoutText = function (a) {
 		var raster = !M.winAnsiOk(a.text || ""), inner = Math.max(8, a.w - M.PAD * 2); a.raster = raster; a.lines = M.wrapLines(a.text || "", inner, function (s) { return PD.measure(a, s); });
-		var h = M.textHeight(a.lines.length, a.size); a.y = a.y + a.h - h; a.h = h; return a;   // grows downward: the top edge stays put
+		var h = M.textHeight(a.lines.length, a.size, a.lh); a.y = a.y + a.h - h; a.h = h; return a;   // grows downward: the top edge stays put
 	};
 
 	/* ---------- painting annotations (also used to flatten pages) ---------- */
@@ -347,6 +447,7 @@
 	PD.image = function (id) { var r = PD.images[id]; if (!r) return null; if (!r.el) { r.el = new Image(); r.el.onload = function () { PD.emit("imgload"); }; r.el.src = r.data; } return r.el.complete && r.el.naturalWidth ? r.el : null; };
 	PD.stampPath = function (kind) { return kind === "check" ? [[0.08, 0.55], [0.38, 0.88], [0.94, 0.12]] : kind === "cross" ? null : null; };
 	PD.paintAnnot = function (ctx, vp, a, state) {
+		if (a.pg && state && state.dark) { var d = {}; for (var kk in a) d[kk] = a[kk]; ["fill", "color", "bg", "stroke"].forEach(function (f) { if (d[f]) d[f] = M.darkCol(d[f]); }); a = d; }
 		var s = vp.scale; ctx.save(); ctx.lineCap = "round"; ctx.lineJoin = "round";
 		switch (a.t) {
 			case "pen": ctx.globalAlpha = a.alpha || 1; ctx.strokeStyle = a.color; ctx.lineWidth = Math.max(0.5, vp.len(a.width)); ctx.beginPath(); a.pts.forEach(function (p, i) { var v = vp.toView(p[0], p[1]); if (i) ctx.lineTo(v[0], v[1]); else ctx.moveTo(v[0], v[1]); }); if (a.pts.length === 1) { var v0 = vp.toView(a.pts[0][0], a.pts[0][1]); ctx.lineTo(v0[0] + 0.01, v0[1]); } ctx.stroke(); break;
@@ -380,12 +481,12 @@
 		if (!(a.lines && a.lines.length)) return;
 		if (a.raster) { var cv = PD.rasterText(a, Math.max(2, s * 2)); ctx.translate(origin[0], origin[1]); ctx.rotate(vp.rot * Math.PI / 180); ctx.drawImage(cv, 0, 0, a.w * s, a.h * s); return; }
 		ctx.translate(origin[0], origin[1]); ctx.rotate(vp.rot * Math.PI / 180); ctx.fillStyle = a.color; ctx.font = PD.cssFont(a, a.size * s); ctx.textBaseline = "alphabetic";
-		a.lines.forEach(function (line, i) { var w = PD.measure(a, line), dx = a.align === "center" ? (a.w - w) / 2 : a.align === "right" ? a.w - M.PAD - w : M.PAD; ctx.fillText(line, dx * s, (M.PAD + M.ASCENT * a.size + i * a.size * M.LINE_H) * s); });
+		a.lines.forEach(function (line, i) { var w = PD.measure(a, line), dx = a.align === "center" ? (a.w - w) / 2 : a.align === "right" ? a.w - M.PAD - w : M.PAD; ctx.fillText(line, dx * s, (M.PAD + M.ASCENT * a.size + i * a.size * (a.lh || M.LINE_H)) * s); });
 	}
 	// text with characters the standard PDF fonts cannot show (Cyrillic, Greek, CJK...) is drawn to a picture, in the editor and in the file alike
 	PD.rasterText = function (a, k) {
 		var cv = document.createElement("canvas"); cv.width = Math.ceil(a.w * k); cv.height = Math.ceil(a.h * k); var c = cv.getContext("2d"); c.fillStyle = a.color; c.font = PD.cssFont(a, a.size * k).replace(CSSF[a.font || "sans"], CSSF[a.font || "sans"] + ', "Noto Sans", "Segoe UI", sans-serif'); c.textBaseline = "alphabetic";
-		a.lines.forEach(function (line, i) { var w = c.measureText(line).width / k, dx = a.align === "center" ? (a.w - w) / 2 : a.align === "right" ? a.w - M.PAD - w : M.PAD; c.fillText(line, dx * k, (M.PAD + M.ASCENT * a.size + i * a.size * M.LINE_H) * k); }); return cv;
+		a.lines.forEach(function (line, i) { var w = c.measureText(line).width / k, dx = a.align === "center" ? (a.w - w) / 2 : a.align === "right" ? a.w - M.PAD - w : M.PAD; c.fillText(line, dx * k, (M.PAD + M.ASCENT * a.size + i * a.size * (a.lh || M.LINE_H)) * k); }); return cv;
 	};
 	PD.paintAll = function (ctx, vp, annots, state) { annots.forEach(function (a) { if (a.formKey && a.t !== "img" && state && state.skipForm) return; PD.paintAnnot(ctx, vp, a, state); }); };
 
@@ -454,10 +555,21 @@
 	}
 	PD.on("rendered", readAhead); PD.on("cur", readAhead);
 	// the page's own colour near a point, for the whiteout under edited text
-	PD.sampleColor = function (p, x, y, w, h) {
-		var el = PD.pageEl(p); if (!el || !p._rendered) return "#ffffff"; var cv = el.querySelector(".pd-c"), vp = PD.vp(p), k = cv.width / vp.width, a = vp.toView(x, y), b = vp.toView(x + w, y + h), ctx = cv.getContext("2d"), pts = [[Math.min(a[0], b[0]) - 3, Math.min(a[1], b[1]) - 3], [Math.max(a[0], b[0]) + 3, Math.min(a[1], b[1]) - 3], [Math.min(a[0], b[0]) - 3, Math.max(a[1], b[1]) + 3], [Math.max(a[0], b[0]) + 3, Math.max(a[1], b[1]) + 3]], r = 0, g = 0, bl = 0, n = 0;
-		pts.forEach(function (q) { try { var d = ctx.getImageData(Math.max(0, Math.round(q[0] * k)), Math.max(0, Math.round(q[1] * k)), 1, 1).data; r += d[0]; g += d[1]; bl += d[2]; n++; } catch (e) {} }); return n ? M.rgbToHex(r / n, g / n, bl / n) : "#ffffff";
-	};
+	// pixels of the page's own picture (the PDF's real colours, whatever the Dark pages view shows) in a PDF-space box:
+	// ring = points just outside the box (the paper round it), else a grid inside it
+	function pagePixels(p, x, y, w, h, ring) {
+		var el = PD.pageEl(p); if (!el || !p._rendered) return []; var cv = el.querySelector(".pd-c"); if (!cv || !cv.width) return []; var vp = PD.vp(p), k = cv.width / vp.width, a = vp.toView(x, y), b = vp.toView(x + w, y + h), ctx = cv.getContext("2d"),
+			L = Math.min(a[0], b[0]), R = Math.max(a[0], b[0]), T = Math.min(a[1], b[1]), B = Math.max(a[1], b[1]), pts = [], i, j;
+		if (ring) { var o = 3; for (i = 0; i <= 8; i++) { var px = L - o + (R - L + 2 * o) * i / 8; pts.push([px, T - o], [px, B + o]); } for (i = 1; i < 4; i++) { var py = T + (B - T) * i / 4; pts.push([L - o, py], [R + o, py]); } }
+		else { var nx = Math.max(4, Math.min(80, Math.round((R - L) * k / 2))), ny = Math.max(3, Math.min(20, Math.round((B - T) * k / 2))); for (i = 0; i < nx; i++) for (j = 0; j < ny; j++) pts.push([L + (R - L) * (i + 0.5) / nx, T + (B - T) * (j + 0.5) / ny]); }
+		var out = []; pts.forEach(function (q) { var X = Math.round(q[0] * k), Y = Math.round(q[1] * k); if (X < 0 || Y < 0 || X >= cv.width || Y >= cv.height) return; try { out.push(Array.prototype.slice.call(ctx.getImageData(X, Y, 1, 1).data)); } catch (e) {} }); return out;
+	}
+	PD.sampleColor = function (p, x, y, w, h) { return M.paperOf(pagePixels(p, x, y, w, h, true)) || "#ffffff"; };
+	// the colour of the text inside a box (null when nothing stands out from the paper)
+	PD.sampleInk = function (p, x, y, w, h, paper) { return M.inkOf(pagePixels(p, x, y, w, h, false), paper); };
+	PD.darkPages = function () { var r = document.getElementById("pd"); return !!(r && r.classList.contains("pd-darkpg")); };
+	// how an annotation's colour shows on screen: patches that stand in for the page (pg) follow the Dark pages view
+	PD.showCol = function (a, col) { return col && a && a.pg && PD.darkPages() ? M.darkCol(col) : col; };
 	PD.selAnnot = function () { if (!PD.sel || !PD.doc) return null; var p = PD.page(PD.sel.page); if (!p) return null; for (var i = 0; i < p.annots.length; i++) if (p.annots[i].id === PD.sel.id) return p.annots[i]; return null; };
 	// corner handles of the selected annotation in view pixels: { name: [px, py] }
 	PD.handles = function (p, a, vp) {
@@ -479,7 +591,7 @@
 	function paintOverlay(p) {
 		var el = PD.pageEl(p); if (!el) return; var cv = el.querySelector(".pd-o"); if (!cv.width) return; var k = cv.width / (parseFloat(cv.style.width) || 1) || dpr(), ctx = cv.getContext("2d"), vp = PD.vp(p);
 		ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ctx.setTransform(k, 0, 0, k, 0, 0);
-		PD.paintAll(ctx, vp, p.annots, { skipForm: PD.tool === "form" }); if (p._live) PD.paintAnnot(ctx, vp, p._live);
+		var st = { skipForm: PD.tool === "form", dark: PD.darkPages() }; PD.paintAll(ctx, vp, p.annots, st); if (p._live) PD.paintAnnot(ctx, vp, p._live, st);
 		var a = PD.sel && PD.sel.page === p.id ? PD.selAnnot() : null;
 		if (a && !p._hideSel) {
 			ctx.save(); ctx.strokeStyle = "#2f80ff"; ctx.fillStyle = "#fff"; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]);
@@ -523,7 +635,7 @@
 	var TOOLS = [
 		{ id: "select", name: "Select", icon: "↖", key: "v", hint: "Tap an item to select it. Drag to move, drag a corner to resize. Drag over the page's own text to copy or highlight it." },
 		{ id: "text", name: "Text", icon: "T", key: "t", hint: "Tap the page where the text should start, then type." },
-		{ id: "edittext", name: "Edit text", icon: "✎", key: "e", hint: "Tap a line of existing text to change it." },
+		{ id: "edittext", name: "Edit text", icon: "✎", key: "e", hint: "Tap existing text to change its paragraph." },
 		{ id: "draw", name: "Draw", icon: "✏", key: "p", hint: "Draw freehand with a mouse, finger or pen." },
 		{ id: "highlight", name: "Highlight", icon: "▨", key: "h", hint: "Drag over the text to highlight." },
 		{ id: "shapes", name: "Shapes", icon: "▭", key: "s", hint: "Drag to draw. Hold Shift for a square, circle or straight angle." },
@@ -612,18 +724,18 @@
 			else if (a.t === "stamp") { add(swatches("Colour", COLORS, function () { return a.color; }, binder(a, "color", a), true)); }
 			else if (a.t === "note") { add(button("Edit comment", function () { editNote(PD.page(PD.sel.page), a); })); }
 			else if (a.t === "field") { add(fieldControls(a, a)); }
-			if (editing) return; add(button("Duplicate", function () { duplicateSel(); })); add(button("To front", function () { var p = PD.page(PD.sel.page); p.annots = p.annots.filter(function (x) { return x !== a; }).concat([a]); PD.repaint(p); PD.commit(); })); add(button("Delete", function () { PD.removeSel(); })); return;
+			if (editing) return; add(button("Duplicate", function () { duplicateSel(); })); add(button("Copy", function () { PD.copySel(); })); add(button("To front", function () { PD.orderSel(true); })); add(button("Delete", function () { PD.removeSel(); })); return;
 		}
 		if (t === "select") { add(el('<span class="pd-note">' + (PD.touchUI ? "Tap an item to select it, drag it (or its round handle) to move it, tap a selected text to type in it." : "Click an item to select it. Its options appear here.") + '</span>')); return; }
 		if (t === "text") add(textControls(P.text, null));
 		else if (t === "form") add(el('<span class="pd-note">Click a highlighted field and type. Check boxes and drop-downs work too. What you fill in is saved into the PDF when you download it.</span>'));
-		else if (t === "edittext") add(el('<span class="pd-note">Click a line of text. The old text is covered with a patch in the paper colour and an editable box takes its place.</span>'));
+		else if (t === "edittext") add(el('<span class="pd-note">Tap existing text. Its paragraph is covered with a patch in the paper colour and an editable box in the same colour and spacing takes its place, wrapping inside its column.</span>'));
 		else if (t === "draw") { add(swatches("Colour", COLORS, function () { return P.draw.color; }, binder(P.draw, "color"), true)); add(range("Width", 1, 14, 1, function () { return P.draw.width; }, binder(P.draw, "width"), " pt")); }
 		else if (t === "highlight") { add(seg("", [["box", "Box"], ["free", "Freehand"]], function () { return P.hl.mode; }, binder(P.hl, "mode"))); add(swatches("Colour", HL, function () { return P.hl.color; }, binder(P.hl, "color"), true)); }
 		else if (t === "shapes") { add(seg("", [["rect", "Rectangle"], ["ellipse", "Ellipse"], ["line", "Line"], ["arrow", "Arrow"]], function () { return P.shape.kind; }, binder(P.shape, "kind"))); add(swatches("Line", COLORS, function () { return P.shape.stroke; }, binder(P.shape, "stroke"), true)); add(range("Width", 1, 12, 1, function () { return P.shape.sw; }, binder(P.shape, "sw"), " pt")); add(select("Fill", [["", "None"], ["#ffffff", "White"], ["#ffeb3b", "Yellow"], ["#000000", "Black"]], function () { return P.shape.fill || ""; }, function (v, f) { binder(P.shape, "fill")(v || "", f); })); }
 		else if (t === "cover") { add(seg("", [["paper", "Match paper"], ["white", "White"], ["black", "Black (redact)"]], function () { return P.cover.mode; }, binder(P.cover, "mode"))); add(el('<span class="pd-note">A cover hides what is under it on screen. To remove the hidden text for good, turn on <b>Flatten pages</b> when you download.</span>')); }
 		else if (t === "sign") { add(seg("", [["mine", "✍ My signature"], ["others", "▭ Boxes for others"]], function () { return P.field.mode; }, function (v) { P.field.mode = v; savePrefs(); PD.armed = null; buildOpts(); }));
-			if (P.field.mode === "others") { add(fieldControls(P.field, null)); add(el('<span class="pd-note">Click the page to place the box. In the downloaded PDF it is a real fillable field: signers can sign it in Acrobat, Preview or here with Fill form.</span>')); }
+			if (P.field.mode === "others") { add(fieldControls(P.field, null)); add(el('<span class="pd-note">Tap the page to place the box. In the downloaded PDF it is a real fillable field: signers can sign it in Acrobat, Preview or here with Fill form.</span>')); }
 			else PD.signOptions(o, add, button); }
 		else if (t === "stamp") { add(seg("", [["check", "✔ Check"], ["cross", "✘ Cross"], ["dot", "● Dot"], ["date", "Date"]], function () { return P.stamp.kind; }, binder(P.stamp, "kind"))); add(swatches("Colour", COLORS, function () { return P.stamp.color; }, binder(P.stamp, "color"), true)); add(range("Size", 10, 80, 2, function () { return P.stamp.size; }, binder(P.stamp, "size"), " pt")); add(select("Date format", [["us", "03/27/2026"], ["eu", "27/03/2026"], ["iso", "2026-03-27"], ["long", "March 27, 2026"]], function () { return P.stamp.fmt; }, binder(P.stamp, "fmt"))); }
 		else if (t === "note") { add(swatches("Colour", ["#ffd54f", "#a5d6a7", "#90caf9", "#f48fb1"], function () { return P.note.color; }, binder(P.note, "color"), false)); add(el('<span class="pd-note">Comments are saved as real PDF comment notes, readable in other PDF viewers.</span>')); }
@@ -671,7 +783,7 @@
 		if (tap && e.pointerId === tap.id && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 10) tap = null;
 		if (!drag) return; var c = drag.c, pt = toPdfFrom(c, e);
 		if (drag.kind === "pen") { var l = drag.live, last = l.pts[l.pts.length - 1]; if (Math.hypot(pt[0] - last[0], pt[1] - last[1]) > 0.6 / PD.zoom) { l.pts.push(pt); PD.repaint(c.p); } }
-		else if (drag.kind === "shape") { if (drag.paper == null && PD.tool === "cover") drag.paper = PD.sampleColor(c.p, Math.min(drag.x0, pt[0]), Math.min(drag.y0, pt[1]), Math.abs(pt[0] - drag.x0), Math.abs(pt[1] - drag.y0)); drag.live = shapeFrom(drag, pt[0], pt[1], e.shiftKey); if (drag.paper) drag.live.fill = P.cover.mode === "paper" && PD.tool === "cover" ? PD.sampleColor(c.p, drag.live.x, drag.live.y, drag.live.w, drag.live.h) : drag.live.fill; c.p._live = drag.live; PD.repaint(c.p); }
+		else if (drag.kind === "shape") { if (drag.paper == null && PD.tool === "cover") drag.paper = PD.sampleColor(c.p, Math.min(drag.x0, pt[0]), Math.min(drag.y0, pt[1]), Math.abs(pt[0] - drag.x0), Math.abs(pt[1] - drag.y0)); drag.live = shapeFrom(drag, pt[0], pt[1], e.shiftKey); if (drag.paper && P.cover.mode === "paper" && PD.tool === "cover") { drag.live.fill = PD.sampleColor(c.p, drag.live.x, drag.live.y, drag.live.w, drag.live.h); drag.live.pg = 1; } c.p._live = drag.live; PD.repaint(c.p); }
 		else if (drag.kind === "move") { var dx = pt[0] - drag.last[0], dy = pt[1] - drag.last[1]; if (!drag.moved && Math.hypot(dx, dy) < 1.5 / PD.zoom) return; drag.moved = true; drag.last = pt; M.move(drag.a, dx, dy); keepOn(c.p, drag.a); PD.repaint(c.p); }
 		else if (drag.kind === "resize") { resizeTo(drag, pt, e.shiftKey); PD.repaint(c.p); drag.moved = true; }
 		e.preventDefault();
@@ -710,7 +822,7 @@
 
 	/* ----- text ----- */
 	PD.makeText = function (p, x, top, props, text) {
-		var a = Object.assign({ t: "text", x: x, w: 220, text: text || "", size: 14, font: "sans", bold: false, italic: false, color: "#111111", align: "left", bg: null }, props); a.h = M.textHeight(1, a.size); a.y = top - a.h; var vb = p.W; if (a.x + a.w > p.x0 + p.W) a.x = Math.max(p.x0 + 4, p.x0 + p.W - a.w - 4); PD.layoutText(a); return a;
+		var a = Object.assign({ t: "text", x: x, w: 220, text: text || "", size: 14, font: "sans", bold: false, italic: false, color: "#111111", align: "left", bg: null }, props); a.h = M.textHeight(1, a.size, a.lh); a.y = top - a.h; var vb = p.W; if (a.x + a.w > p.x0 + p.W) a.x = Math.max(p.x0 + 4, p.x0 + p.W - a.w - 4); PD.layoutText(a); return a;
 	};
 	function textDown(c) { var hit = M.pick(c.p.annots, c.x, c.y, c.tol); if (hit && hit.t === "text") { c.e.preventDefault(); return editText(c.p, hit); } var t = P.text, a = PD.makeText(c.p, c.x, c.y, { size: t.size, font: t.font, bold: t.bold, italic: t.italic, color: t.color, align: t.align, bg: t.bg || null }); PD.addAnnot(c.p, a); c.e.preventDefault(); editText(c.p, a, true); }
 	var editing = null, ta = null, tebar = null, tew = null;
@@ -718,7 +830,7 @@
 	function placeTa(p, a) {
 		var pe = PD.pageEl(p); if (!pe) return; var r = pe.getBoundingClientRect(), vp = PD.vp(p), o = vp.toView(a.x, a.y + a.h), s = PD.zoom, fs = a.size * s, f = fs < 16 ? 16 / fs : 1;
 		ta.style.left = (r.left + o[0]) + "px"; ta.style.top = (r.top + o[1]) + "px"; ta.style.width = (a.w * s * f) + "px"; ta.style.height = (a.h * s * f) + "px";
-		ta.style.transformOrigin = "0 0"; ta.style.transform = "rotate(" + vp.rot + "deg)" + (f > 1 ? " scale(" + (1 / f) + ")" : ""); ta.style.font = PD.cssFont(a, fs * f); ta.style.lineHeight = (M.LINE_H * fs * f) + "px"; ta.style.padding = (M.PAD * s * f) + "px"; ta.style.borderWidth = Math.max(1, Math.round(2 * f)) + "px"; ta.style.color = a.color; ta.style.textAlign = a.align || "left"; ta.style.boxSizing = "border-box"; ta.style.background = a.bg || "rgba(255,255,255,0.96)";
+		ta.style.transformOrigin = "0 0"; ta.style.transform = "rotate(" + vp.rot + "deg)" + (f > 1 ? " scale(" + (1 / f) + ")" : ""); ta.style.font = PD.cssFont(a, fs * f); ta.style.lineHeight = ((a.lh || M.LINE_H) * fs * f) + "px"; ta.style.padding = (M.PAD * s * f) + "px"; ta.style.borderWidth = Math.max(1, Math.round(2 * f)) + "px"; ta.style.color = PD.showCol(a, a.color); ta.style.textAlign = a.align || "left"; ta.style.boxSizing = "border-box"; ta.style.background = PD.showCol(a, a.bg || a.pgBg) || "rgba(255,255,255,0.96)";
 		placeBar();
 	}
 	// the little bar under the box: drag ✥ to move the text, ↔ on the right edge for the width, Done, delete
@@ -784,15 +896,24 @@
 	function noteDown(c) { var a = { t: "note", x: c.x, y: c.y, text: "", color: P.note.color }; PD.addAnnot(c.p, a); c.e.preventDefault(); editNote(c.p, a); }
 	/* ----- edit existing text ----- */
 	// read every page's text when the tool is picked, so a tap can open the box at once (a phone only brings up the keyboard for a box opened right in the tap)
-	function preloadLines() { if (!PD.doc) return; PD.doc.pages.forEach(function (p) { if (p.blank || p._lines || p._linesP || !p.proxy) return; p._linesP = p.proxy.getTextContent().then(function (tc) { p._lines = M.groupText(tc.items, tc.styles); }).catch(function () { p._lines = []; }); }); }
+	function preloadLines() { if (!PD.doc) return; PD.doc.pages.forEach(function (p) { if (p.blank || p._lines || p._linesP || !p.proxy) return; p._linesP = p.proxy.getTextContent().then(function (tc) { p._lines = M.readLines(tc.items, tc.styles); }).catch(function () { p._lines = []; }); }); }
 	async function editTextDown(c) {
 		c.e.preventDefault(); var p = c.p; if (p.blank) return PD.toast("This page has no existing text. Use the Text tool.");
-		if (!p._lines) { try { PD.hint("Reading the page's text..."); var tc = await p.proxy.getTextContent(); p._lines = M.groupText(tc.items, tc.styles); } catch (e) { p._lines = []; } PD.hint(byId.edittext.hint); }
-		var l = M.lineAt(p._lines, c.x, c.y, PD.touchUI ? c.tol : 0); if (!l) return PD.toast(p._lines.length ? "No text there. Tap a line of text." : "No selectable text on this page (a scan?). Use Cover and Text instead.", 3500);
-		var already = p.annots.filter(function (x) { return x.coverOf === l.text + "@" + Math.round(l.x) + "," + Math.round(l.y); })[0]; if (already) { var t0 = p.annots.filter(function (x) { return x.id === already.textId; })[0]; if (t0) { PD.select(p, t0); return editText(p, t0); } }
-		var pad = 1.5, bx = l.x - pad, by = l.y - 0.28 * l.size, bw = l.w + pad * 2, bh = l.size * 1.28, fill = PD.sampleColor(p, bx, by, bw, bh);
-		var cover = { id: M.newId("a"), t: "rect", x: bx, y: by, w: bw, h: bh, fill: fill, stroke: null, sw: 0 }, text = PD.makeText(p, l.x - M.PAD, l.y + M.ASCENT * l.size + M.PAD, { size: Math.round(l.size * 10) / 10, font: l.family, color: "#000000", w: Math.max(l.w + M.PAD * 2 + 10, p.x0 + p.W - (l.x - M.PAD) - 18) }, l.text);
-		text.id = M.newId("a"); cover.coverOf = l.text + "@" + Math.round(l.x) + "," + Math.round(l.y); cover.textId = text.id; p.annots.push(cover); PD.addAnnot(p, text); editing = null; editText(p, text, true); editing.cover = true;
+		if (!p._lines) { try { PD.hint("Reading the page's text..."); var tc = await p.proxy.getTextContent(); p._lines = M.readLines(tc.items, tc.styles); } catch (e) { p._lines = []; } PD.hint(byId.edittext.hint); }
+		// a click on text added here (an edited paragraph that grew over the lines below) edits that text, not the page's line under it
+		var mine = M.pick(p.annots, c.x, c.y, c.tol); if (mine && mine.t === "text") { PD.select(p, mine); return editText(p, mine); }
+		var l = M.lineAt(p._lines, c.x, c.y, PD.touchUI ? c.tol : 0); if (!l) return PD.toast(p._lines.length ? "No text there. Tap on a line of text." : "No selectable text on this page (a scan?). Use Cover and Text instead.", 3500);
+		// the whole paragraph the line is in becomes one box, so a longer text re-wraps inside its column; a patch in the paper's colour
+		// covers the old lines, the new text keeps the line's own colour and line spacing (pg: they stand in for the page, so the Dark pages
+		// view shows them flipped like the page; the file keeps the real colours)
+		var para = M.paraOf(p._lines, l), top0 = para.lines[0], key = top0.text + "@" + Math.round(top0.x) + "," + Math.round(top0.y);
+		var already = p.annots.filter(function (x) { return x.coverOf === key || x.coverOf === l.text + "@" + Math.round(l.x) + "," + Math.round(l.y); })[0]; if (already) { var t0 = p.annots.filter(function (x) { return x.id === already.textId; })[0]; if (t0) { PD.select(p, t0); return editText(p, t0); } }   // (no text left: its patch is reused below)
+		var pad = 1.5, bx = para.x0 - pad, by = para.bot, bw = para.x1 - para.x0 + pad * 2, bh = para.top - para.bot, fill = PD.sampleColor(p, bx, by, bw, bh), ink = PD.sampleInk(p, l.x, l.y - 0.2 * l.size, l.w, l.size * 1.05, fill) || "#000000";
+		var right = Math.min(Math.max(M.colRight(p._lines, l), para.x1), p.x0 + p.W - 12), boxW = Math.max(para.x1 - para.x0 + M.PAD * 2 + 4, right - para.x0 + M.PAD * 2 + 2), lh = para.gap ? Math.max(1, Math.min(2.2, para.gap / l.size)) : null;
+		var props = { size: Math.round(l.size * 10) / 10, font: l.family, color: ink, w: boxW }; if (lh) props.lh = Math.round(lh * 100) / 100;
+		var cover = { id: M.newId("a"), t: "rect", x: bx, y: by, w: bw, h: bh, fill: fill, stroke: null, sw: 0, pg: 1 }, text = PD.makeText(p, para.x0 - M.PAD, top0.y + M.ASCENT * l.size + M.PAD, props, para.text);
+		text.pg = 1; text.pgBg = fill;   // the patch goes first in the list (under everything added), so it never hides text typed earlier
+		text.id = M.newId("a"); if (already) { cover = already; } else { cover.coverOf = key; p.annots.unshift(cover); } cover.textId = text.id; PD.addAnnot(p, text); editing = null; editText(p, text, true); editing.cover = true;
 	}
 
 	/* ----- stamps, images, signatures ----- */
@@ -811,11 +932,50 @@
 		return new Promise(function (res) { var fr = new FileReader(); fr.onload = function () { var im = new Image(); im.onload = function () { var id = M.newId("i"); PD.images[id] = { data: fr.result, w: im.naturalWidth, h: im.naturalHeight }; res({ id: id, w: im.naturalWidth, h: im.naturalHeight }); }; im.onerror = function () { PD.toast("That picture could not be read"); res(null); }; im.src = fr.result; }; fr.readAsDataURL(file); });
 	};
 	PD.addImageData = function (data, w, h) { var id = M.newId("i"); PD.images[id] = { data: data, w: w, h: h }; return id; };
-	function duplicateSel() { var a = PD.selAnnot(); if (!a) return; var p = PD.page(PD.sel.page), c = JSON.parse(JSON.stringify(a)); c.id = M.newId("a"); delete c.coverOf; delete c.textId; M.move(c, 12, -12); p.annots.push(c); PD.sel = { page: p.id, id: c.id }; PD.repaint(p); PD.commit(); buildOpts(); }
+	/* ---------- copy / cut / paste / duplicate (+ right-click menu) ----------
+	   The clipboard keeps the item AND its picture data (pictures live in PD.images, which belongs to one tab), and is also kept in
+	   localStorage, so an item copied in one PDF can be pasted into another tab, after a reload, or in another browser tab. */
+	var CLIPKEY = "mes-pdf-editor:clip", pasteN = 0;
+	function cleanCopy(a) { var c = JSON.parse(JSON.stringify(a)); c.id = M.newId("a"); delete c.coverOf; delete c.textId; return c; }
+	function clipOf(a) { var c = { v: 1, a: JSON.parse(JSON.stringify(a)), img: null, t: Date.now() }; if (a.t === "img" && a.img && PD.images[a.img]) { var r = PD.images[a.img]; c.img = { data: r.data, w: r.w, h: r.h }; } return c; }
+	function readClip() { var c = null; try { c = JSON.parse(localStorage.getItem(CLIPKEY) || "null"); } catch (e) {} var m = PD.clip ? JSON.parse(PD.clip) : null; if (m && (!c || (m.t || 0) >= (c.t || 0))) c = m; return c && c.a ? c : null; }
+	function imgFor(c, a) { if (a.t !== "img") return; if (a.img && PD.images[a.img] && (!c.img || PD.images[a.img].data === c.img.data)) return; if (c.img) a.img = PD.addImageData(c.img.data, c.img.w, c.img.h); }
+	function duplicateSel() { var a = PD.selAnnot(); if (!a) return; var p = PD.page(PD.sel.page), c = cleanCopy(a); M.move(c, 12, -12); p.annots.push(c); PD.sel = { page: p.id, id: c.id }; PD.repaint(p); PD.commit(); buildOpts(); PD.emit("sel"); }
 	PD.duplicateSel = duplicateSel;
-	PD.nudge = function (dx, dy) { var a = PD.selAnnot(); if (!a) return false; var p = PD.page(PD.sel.page); M.move(a, dx, dy); PD.repaint(p); clearTimeout(PD._nt); PD._nt = setTimeout(function () { PD.commit(); }, 400); return true; };
-	PD.copySel = function () { var a = PD.selAnnot(); if (!a) return false; PD.clip = JSON.stringify(a); return true; };
-	PD.pasteClip = function () { if (!PD.clip || !PD.doc) return false; var p = PD.doc.pages[PD.cur], a = JSON.parse(PD.clip); a.id = M.newId("a"); delete a.coverOf; delete a.textId; M.move(a, 14, -14); p.annots.push(a); PD.sel = { page: p.id, id: a.id }; PD.repaint(p); PD.commit(); PD.emit("sel"); return true; };
+	PD.hasClip = function () { return !!readClip(); };
+	PD.copySel = function (quiet) { var a = PD.selAnnot(); if (!a) return false; var c = clipOf(a), s = JSON.stringify(c); PD.clip = s; pasteN = 0; try { localStorage.setItem(CLIPKEY, s); } catch (e) { try { localStorage.removeItem(CLIPKEY); } catch (e2) {} } if (!quiet) PD.toast("Copied. Paste with Ctrl+V, or right-click where it should go.", 2200); return true; };
+	PD.cutSel = function () { if (!PD.copySel(true)) return false; PD.removeSel(); PD.toast("Cut. Paste with Ctrl+V, or right-click where it should go.", 2200); return true; };
+	/* at = {page, x, y} (PDF points) puts the item's middle there; without it the copy lands a little down-right of the original, further each time */
+	PD.pasteClip = function (at) {
+		var c = readClip(); if (!c || !PD.doc) return false; var p = at ? at.page : PD.doc.pages[PD.cur], a = cleanCopy(c.a); imgFor(c, a);
+		if (at) { var b = M.bbox(a); M.move(a, at.x - (b.x + b.w / 2), at.y - (b.y + b.h / 2)); pasteN = 0; }
+		else { pasteN++; var b0 = M.bbox(a); if (b0.x > p.x0 + p.W || b0.x + b0.w < p.x0 || b0.y > p.y0 + p.H || b0.y + b0.h < p.y0) M.move(a, p.x0 + p.W / 2 - b0.x - b0.w / 2, p.y0 + p.H / 2 - b0.y - b0.h / 2); else M.move(a, 14 * pasteN, -14 * pasteN); }
+		keepOn(p, a); p.annots.push(a); PD.sel = { page: p.id, id: a.id }; PD.setTool("select"); PD.repaint(p); PD.commit(); buildOpts(); PD.emit("sel"); return true;
+	};
+	PD.orderSel = function (front) { var a = PD.selAnnot(); if (!a) return; var p = PD.page(PD.sel.page), rest = p.annots.filter(function (x) { return x !== a; }); p.annots = front ? rest.concat([a]) : [a].concat(rest); PD.repaint(p); PD.commit(); };
+	var ctxMenu = null;
+	function closeCtx() { if (ctxMenu) { ctxMenu.remove(); ctxMenu = null; } }
+	function openCtx(e, items) {
+		closeCtx(); var root = $("pd"), r = root.getBoundingClientRect(), m = document.createElement("div"); m.className = "pd-ctx"; m.setAttribute("role", "menu");
+		items.forEach(function (it) { if (it === "-") { m.appendChild(el('<div class="pd-ctx-sep"></div>')); return; } var b = el('<button type="button" role="menuitem"><span>' + it[0] + '</span>' + (it[2] ? '<kbd>' + it[2] + '</kbd>' : "") + '</button>'); b.disabled = !!it[3]; b.onclick = function () { closeCtx(); it[1](); }; m.appendChild(b); });
+		root.appendChild(m); var w = m.offsetWidth, h = m.offsetHeight, x = Math.min(e.clientX - r.left, r.width - w - 4), y = e.clientY - r.top; if (y + h > r.height - 4) y = Math.max(4, y - h); m.style.left = Math.max(4, x) + "px"; m.style.top = y + "px"; ctxMenu = m;
+		var f = m.querySelector("button:not(:disabled)"); if (f) f.focus({ preventScroll: true });
+		m.addEventListener("keydown", function (k) { var bs = [].slice.call(m.querySelectorAll("button:not(:disabled)")), i = bs.indexOf(document.activeElement); if (k.key === "Escape") { k.preventDefault(); closeCtx(); } else if (k.key === "ArrowDown" || k.key === "ArrowUp") { k.preventDefault(); var n = bs[(i + (k.key === "ArrowDown" ? 1 : bs.length - 1)) % bs.length]; if (n) n.focus(); } k.stopPropagation(); });
+	}
+	document.addEventListener("pointerdown", function (e) { if (ctxMenu && !ctxMenu.contains(e.target)) closeCtx(); }, true);
+	window.addEventListener("blur", closeCtx); document.addEventListener("scroll", closeCtx, true);
+	var MOD = "Ctrl+";   /* Ctrl works on a Mac too (keys check ctrlKey or metaKey) */
+	function onCtx(e) {
+		if (!PD.doc || editing) return; var c = ctxOf(e); if (!c) return; var a = M.pick(c.p.annots, c.x, c.y, c.tol);
+		if (!a) { var s = window.getSelection && String(window.getSelection() || ""); if (s.trim()) return; }   // right-click on the page's own selected text: the browser's menu (Copy)
+		e.preventDefault(); setCur(c.p); var here = { page: c.p, x: c.x, y: c.y }, has = PD.hasClip();
+		if (a) {
+			if (PD.tool !== "select") PD.setTool("select"); PD.select(c.p, a); buildOpts();
+			openCtx(e, [["Copy", function () { PD.copySel(); }, MOD + "C"], ["Cut", function () { PD.cutSel(); }, MOD + "X"], ["Paste here", function () { PD.pasteClip(here); }, MOD + "V", !has], ["Duplicate", duplicateSel, MOD + "D"], "-",
+				["Bring to front", function () { PD.orderSel(true); }], ["Send to back", function () { PD.orderSel(false); }], "-", ["Delete", function () { PD.removeSel(); }, "Del"]]);
+		} else openCtx(e, [["Paste here", function () { PD.pasteClip(here); }, MOD + "V", !has]].concat(has ? [] : [["Copy an item first (select it, then " + MOD + "C)", function () {}, "", true]]));
+	}
+	$("pd-view").addEventListener("contextmenu", onCtx);
 
 	/* ---------- page list (thumbnails): rotate, delete, duplicate, reorder, add ---------- */
 	var thumbQueue = Promise.resolve();
@@ -892,7 +1052,7 @@
 			var fs = Math.max(7, Math.min(16, r.h * 0.62)) * s, look = "background:rgba(222,234,255,0.9);border:1px solid rgba(26,115,232,0.6);color:#000;font:" + fs + "px Helvetica,Arial,sans-serif;padding:0 2px;outline:none;";
 			if (f.fieldType === "Sig") {   // signature box: click to put a signature in it
 				inp = document.createElement("button"); inp.type = "button"; inp.className = "pd-ffsig" + (cur ? " is-signed" : ""); inp.style.cssText = st + "cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;font:600 " + Math.max(9, Math.min(15, r.h * 0.34)) * s + "px Helvetica,Arial,sans-serif;" + (cur ? "background:transparent;border:1px dashed rgba(26,115,232,0.5);color:transparent;" : "background:rgba(255,236,150,0.92);border:1px solid #e0a800;color:#5d4a00;");
-				inp.textContent = cur ? "" : "✍ Click to sign"; inp.title = cur ? "Click to sign again" : "Put your signature here"; inp.setAttribute("aria-label", (cur ? "Change the signature in " : "Sign ") + (f.alternativeText || f.fieldName || "the signature box"));
+				inp.textContent = cur ? "" : "✍ Tap to sign"; inp.title = cur ? "Tap to sign again" : "Put your signature here"; inp.setAttribute("aria-label", (cur ? "Change the signature in " : "Sign ") + (f.alternativeText || f.fieldName || "the signature box"));
 				inp.addEventListener("click", function () { PD.signInto(p, r, k); });
 			} else if (f.fieldType === "Tx") {
 				inp = document.createElement(f.multiLine ? "textarea" : "input"); if (!f.multiLine) inp.type = f.password ? "password" : "text"; if (f.maxLen) inp.maxLength = f.maxLen; inp.value = cur ? cur.text : (f.fieldValue || ""); var fm = /AFDate_(?:Keystroke|Format)Ex\(\s*["']([^"']+)["']/.exec(Object.keys(f.actions || {}).map(function (n) { return [].concat(f.actions[n]).join(" "); }).join(" ")); if (fm) { inp.placeholder = fm[1].toUpperCase().replace("MMMM", "Month").replace(/^MONTH D,/, "Month D,"); inp.title = "Date, written as " + inp.placeholder; } inp.style.cssText = st + look + (f.multiLine ? "resize:none;padding:2px;line-height:1.15;font-size:" + (11 * s) + "px;" : "");
@@ -911,7 +1071,7 @@
 	}
 	// place a signature image fitted into a signature box (the newest saved signature, or the one just made)
 	PD.signInto = function (p, r, k) {
-		var put = function (sig) { if (!sig) return; var img = PD.sigImage(sig), sc = Math.min(r.w * 0.94 / sig.w, r.h * 0.9 / sig.h), w = sig.w * sc, h = sig.h * sc; drop(p, k); p.annots.push({ id: M.newId("a"), t: "img", img: img, kind: "sig", x: r.x + (r.w - w) / 2, y: r.y + (r.h - h) / 2, w: w, h: h, formKey: k }); PD.repaint(p); PD.commit(); build(p); PD.toast("Signed. Click the box again to use another signature.", 3000); };
+		var put = function (sig) { if (!sig) return; var img = PD.sigImage(sig), sc = Math.min(r.w * 0.94 / sig.w, r.h * 0.9 / sig.h), w = sig.w * sc, h = sig.h * sc; drop(p, k); p.annots.push({ id: M.newId("a"), t: "img", img: img, kind: "sig", x: r.x + (r.w - w) / 2, y: r.y + (r.h - h) / 2, w: w, h: h, formKey: k }); PD.repaint(p); PD.commit(); build(p); PD.toast("Signed. Tap the box again to use another signature.", 3000); };
 		var list = PD.savedSigs(); if (PD.armed && PD.armed.kind === "sig" && PD.armed.sig) return put(PD.armed.sig);
 		if (list.length === 1) return put(list[0]);
 		PD.chooseSig(put);
@@ -947,9 +1107,9 @@
 	PD.signOptions = function (o, add, button) {
 		var list = load(); add(button("Create signature...", function () { sigCb = null; PD.signDialog(); }, true));
 		var wrap = document.createElement("span"); wrap.className = "pd-sigs-bar"; wrap.style.cssText = "display:inline-flex;gap:0.4em;align-items:center;flex-wrap:wrap";
-		list.forEach(function (s, i) { var b = document.createElement("button"); b.type = "button"; b.className = "pd-btn"; b.style.cssText = "background:#fff;padding:0.15em 0.4em;border-radius:0.4em;height:2.4em;" + (PD.armed && PD.armed.sigIndex === i ? "outline:2px solid var(--pd-on);" : ""); b.title = "Use this signature"; b.innerHTML = '<img alt="Saved signature ' + (i + 1) + '" style="height:1.9em;display:block" src="' + s.data + '">'; b.onclick = function () { arm(s); PD.armed.sigIndex = i; PD.toast("Tap the page where the signature should go"); PD.buildOpts(); }; wrap.appendChild(b); });
+		list.forEach(function (s, i) { var b = document.createElement("button"); b.type = "button"; b.className = "pd-btn"; b.style.cssText = "background:#fff;padding:0.15em 0.4em;border-radius:0.4em;height:2.4em;" + (PD.armed && PD.armed.sigIndex === i ? "outline:2px solid var(--pd-on);" : ""); b.title = "Use this signature"; b.innerHTML = '<img alt="Saved signature ' + (i + 1) + '" style="height:1.9em;display:block" src="' + s.data + '">'; b.onclick = function () { arm(s); PD.armed.sigIndex = i; PD.toast("Tap on the page where the signature should go"); PD.buildOpts(); }; wrap.appendChild(b); });
 		add(wrap); if (list.length) add(button("Manage...", function () { PD.manageSigs(); })); else { var n = document.createElement("span"); n.className = "pd-note"; n.textContent = "No saved signatures yet."; add(n); }
-		if (PD.armed && PD.armed.kind === "sig") { var h = document.createElement("span"); h.className = "pd-note pd-warn"; h.textContent = "Tap the page where it should go."; add(h); }
+		if (PD.armed && PD.armed.kind === "sig") { var h = document.createElement("span"); h.className = "pd-note pd-warn"; h.textContent = "Tap on the page where it should go."; add(h); }
 	};
 	PD.manageSigs = function () {
 		var list = load(); PD.dialog('<h3>Saved signatures</h3><p class="pd-note">They are stored only on this phone. Delete any you no longer want.</p><div class="pd-sigs" id="pd-sg"></div><div class="pd-end"><button type="button" class="pd-btn pd-btn--primary" id="pd-sg-done">Done</button></div>', function () { PD.buildOpts(); });
@@ -995,7 +1155,7 @@
 		function render() { if (tab === "type") typeUI(); else if (tab === "draw") drawUI(); else uploadUI(); }
 		[].forEach.call(PD.$("pd-dlg").querySelectorAll(".pd-tabs button"), function (b) { b.onclick = function () { tab = b.dataset.tab; [].forEach.call(b.parentNode.children, function (x) { x.setAttribute("aria-selected", String(x === b)); }); setResult(null); render(); }; });
 		$("pd-sg-save").onchange = function () { saveIt = this.checked; }; $("pd-sg-cancel").onclick = function () { sigCb = null; PD.closeDialog(); };
-		useBtn.onclick = function () { if (!result) return; var s = { id: M.newId("s"), data: result.data, w: result.w, h: result.h }; if (saveIt) { var list = load(); list.unshift({ id: s.id, data: s.data, w: s.w, h: s.h }); save(list); } PD.closeDialog(); if (sigCb) { var cb = sigCb; sigCb = null; cb(s); return; } arm(s); PD.armed.sigIndex = saveIt ? 0 : -1; PD.setTool("sign"); arm(s); PD.buildOpts(); PD.toast("Tap the page where the signature should go", 3500); };
+		useBtn.onclick = function () { if (!result) return; var s = { id: M.newId("s"), data: result.data, w: result.w, h: result.h }; if (saveIt) { var list = load(); list.unshift({ id: s.id, data: s.data, w: s.w, h: s.h }); save(list); } PD.closeDialog(); if (sigCb) { var cb = sigCb; sigCb = null; cb(s); return; } arm(s); PD.armed.sigIndex = saveIt ? 0 : -1; PD.setTool("sign"); arm(s); PD.buildOpts(); PD.toast("Tap on the page where the signature should go", 3500); };
 		drawInk(); render();
 	};
 })();
@@ -1264,7 +1424,7 @@
 				if (!(a.lines && a.lines.length)) break;
 				if (a.raster) { var img = await pngImage(PD.rasterText(a, 3)); page.drawImage(img, { x: a.x, y: a.y, width: a.w, height: a.h }); break; }
 				var f = await font(a), top = a.y + a.h;
-				a.lines.forEach(function (line, i) { var t = line.replace(/\t/g, "    "), w = f.widthOfTextAtSize(t, a.size), dx = a.align === "center" ? (a.w - w) / 2 : a.align === "right" ? a.w - M.PAD - w : M.PAD; if (t) page.drawText(t, { x: a.x + dx, y: top - M.PAD - M.ASCENT * a.size - i * a.size * M.LINE_H, size: a.size, font: f, color: col(L, a.color) }); }); break; }
+				a.lines.forEach(function (line, i) { var t = line.replace(/\t/g, "    "), w = f.widthOfTextAtSize(t, a.size), dx = a.align === "center" ? (a.w - w) / 2 : a.align === "right" ? a.w - M.PAD - w : M.PAD; if (t) page.drawText(t, { x: a.x + dx, y: top - M.PAD - M.ASCENT * a.size - i * a.size * (a.lh || M.LINE_H), size: a.size, font: f, color: col(L, a.color) }); }); break; }
 			case "img": { var im = await image(a.img); page.drawImage(im, { x: a.x, y: a.y, width: a.w, height: a.h }); break; }
 			case "stamp": {
 				var sc = col(L, a.color), th = Math.max(1, a.w * 0.13), P2 = function (u, v) { return { x: a.x + u * a.w, y: a.y + v * a.h }; }, ln = function (p1, p2) { page.drawLine({ start: p1, end: p2, thickness: th, color: sc, lineCap: L.LineCapStyle.Round }); };
@@ -1339,7 +1499,7 @@
 	if (!root || !wrap) return;
 	async function linesOf(p) {
 		if (p.blank || !p.proxy) return [];
-		if (!p._lines) { try { var tc = await p.proxy.getTextContent(); p._lines = M.groupText(tc.items, tc.styles); } catch (e) { p._lines = []; } }
+		if (!p._lines) { try { var tc = await p.proxy.getTextContent(); p._lines = M.readLines(tc.items, tc.styles); } catch (e) { p._lines = []; } }
 		return p._lines;
 	}
 	var shown = [];   // hits currently painted
@@ -1752,7 +1912,7 @@
 	});
 	document.addEventListener("paste", async function (e) {
 		if (!PD.doc || PD.isEditing() || (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName))) return; var cd = e.clipboardData, f = null; if (cd && cd.files) for (var i = 0; i < cd.files.length; i++) if (/^image\//.test(cd.files[i].type)) { f = cd.files[i]; break; }
-		if (f) { e.preventDefault(); var p = PD.doc.pages[PD.cur], im = await PD.loadImageFile(f); if (im) PD.placeImage(p, p.x0 + p.W / 2, p.y0 + p.H / 2, im.id, im.w, im.h, "img"); } else if (PD.clip) { e.preventDefault(); PD.pasteClip(); }
+		if (f) { e.preventDefault(); var p = PD.doc.pages[PD.cur], im = await PD.loadImageFile(f); if (im) PD.placeImage(p, p.x0 + p.W / 2, p.y0 + p.H / 2, im.id, im.w, im.h, "img"); } else if (PD.hasClip()) { e.preventDefault(); PD.pasteClip(); }
 	});
 	/* undo / redo / history */
 	$("pd-undo").onclick = function () { PD.endEdit(); PD.undo(); }; $("pd-redo").onclick = function () { PD.endEdit(); PD.redo(); };
@@ -1768,9 +1928,16 @@
 	function showThumbs() { var on = PD.thumbsOn(); $("pd-thumbbtn").setAttribute("aria-pressed", String(on)); $("pd-thumbs").classList.toggle("is-off", !on || !PD.doc); }
 	// the page list has its own on/off choice on a phone (off by default there, on by default on a computer)
 	$("pd-thumbbtn").onclick = function () { var on = !PD.thumbsOn(); if (root.classList.contains("pd-compact")) PD.S.thumbsM = on; else PD.S.thumbs = on; PD.saveS(); showThumbs(); if (on) PD.layout(); }; showThumbs(); PD.on("open", showThumbs);
-	function winLabel(on) { var b = $("pd-winbtn"); b.innerHTML = on ? '<span aria-hidden="true">&#10005;</span><span class="pd-lbl"> Exit full window</span>' : '<span aria-hidden="true">&#10530;</span><span class="pd-lbl"> Full window</span>'; b.title = on ? "Back to the normal page (F or Esc)" : "Fill the browser window (F)"; }
+	function winLabel(on) { var b = $("pd-winbtn"); b.innerHTML = on ? '<span aria-hidden="true">&#10005;</span><span class="pd-lbl"> Exit full window</span><span class="pd-wsl"> Exit</span>' : '<span aria-hidden="true">&#10530;</span><span class="pd-lbl"> Full window</span><span class="pd-wsl"> Full</span>'; b.title = on ? "Back to the normal page (F or Esc)" : "Fill the browser window (F)"; }
 	function toggleWin(auto) { var on = !root.classList.contains("pd-win"); root.classList.toggle("pd-win", on); document.documentElement.classList.toggle("pd-win-on", on); $("pd-winbtn").setAttribute("aria-pressed", String(on)); winLabel(on); if (!auto) { PD.S.win = on; PD.saveS(); } if (PD.doc) setTimeout(refit, 80); }
-	$("pd-winbtn").onclick = function () { toggleWin(); }; winLabel(false);
+	$("pd-winbtn").onclick = function () { var was = root.classList.contains("pd-win"); toggleWin(); if (was && document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {}); }; winLabel(false);
+	// phones: a big "use the whole screen" bar above the editor (the top row's own button scrolls out of sight); on touch screens it also asks for real full screen so the browser's bars go away
+	$("pd-fullstrip").onclick = function () {
+		if (!root.classList.contains("pd-win")) toggleWin();
+		var touch = window.matchMedia && matchMedia("(pointer: coarse)").matches, el = document.documentElement;
+		if (touch && !document.fullscreenElement && el.requestFullscreen) el.requestFullscreen({ navigationUI: "hide" }).catch(function () {});
+	};
+	document.addEventListener("fullscreenchange", function () { if (!document.fullscreenElement && root.classList.contains("pd-win") && root.classList.contains("pd-compact") && PD.doc) setTimeout(refit, 80); });
 	/* Read mode: the editing tools go away and only the pages are left. A PDF of more than 150 pages opens in it unless you have
 	   chosen otherwise (the button's last choice is remembered). Picking a tool, or pressing M or the button, goes back to editing. */
 	var BIG = 150;
@@ -1793,7 +1960,7 @@
 	// choosing a tool any other way (keyboard, a sign button...) leaves Read mode
 	var setTool0 = PD.setTool; PD.setTool = function (id) { setTool0(id); if (id !== "select" && PD.isReading()) readMode(false); };
 	/* Dark pages (saved with the other settings) */
-	function darkPages(on, save) { root.classList.toggle("pd-darkpg", on); var b = $("pd-darkbtn"); b.setAttribute("aria-pressed", String(on)); b.innerHTML = on ? "&#9680; Light pages" : "&#9680; Dark pages"; if (save) { PD.S.dark = on; PD.saveS(); } }
+	function darkPages(on, save) { root.classList.toggle("pd-darkpg", on); var b = $("pd-darkbtn"); b.setAttribute("aria-pressed", String(on)); b.innerHTML = on ? "&#9680; Light pages" : "&#9680; Dark pages"; if (save) { PD.S.dark = on; PD.saveS(); } if (PD.doc) PD.doc.pages.forEach(function (p) { PD.repaint(p); }); }
 	$("pd-darkbtn").onclick = function () { darkPages(!root.classList.contains("pd-darkpg"), true); }; darkPages(!!PD.S.dark);
 	$("pd-print").onclick = function () { PD.printPdf(); }; $("pd-export").onclick = function () { PD.exportDialog(); };
 	PD.fitMode = true; var oz = PD.setZoom; PD.setZoom = function (z) { PD.fitMode = false; oz.apply(PD, arguments); };
@@ -1804,7 +1971,7 @@
 		if (!PD.doc && !(e.ctrlKey || e.metaKey)) return; var t = e.target, typing = t && /INPUT|TEXTAREA|SELECT/.test(t.tagName); if (typing || PD.isEditing() || !$("pd-modal").hidden) { if (e.key === "Escape" && !$("pd-modal").hidden) PD.closeDialog(); return; }
 		var k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
 		if (mod && k === "z") { e.preventDefault(); e.shiftKey ? PD.redo() : PD.undo(); return; } if (mod && k === "y") { e.preventDefault(); PD.redo(); return; }
-		if (mod && k === "d") { e.preventDefault(); PD.duplicateSel(); return; } if (mod && k === "c") { if (PD.copySel()) e.preventDefault(); return; } if (mod && k === "s") { e.preventDefault(); PD.endEdit(); if (!(cloud && cloud.save(PD.doc))) PD.exportDialog(); return; } if (mod && k === "p") { if (PD.doc) { e.preventDefault(); PD.printPdf(); } return; } if (mod && k === "o") { e.preventDefault(); $("pd-file").click(); return; } if (mod) return;
+		if (mod && k === "d") { e.preventDefault(); PD.duplicateSel(); return; } if (mod && k === "c") { if (PD.copySel()) e.preventDefault(); return; } if (mod && k === "x") { if (PD.cutSel()) e.preventDefault(); return; } if (mod && k === "s") { e.preventDefault(); PD.endEdit(); if (!(cloud && cloud.save(PD.doc))) PD.exportDialog(); return; } if (mod && k === "p") { if (PD.doc) { e.preventDefault(); PD.printPdf(); } return; } if (mod && k === "o") { e.preventDefault(); $("pd-file").click(); return; } if (mod) return;
 		if (e.key === "Delete" || e.key === "Backspace") { if (PD.selAnnot()) { e.preventDefault(); PD.removeSel(); } return; }
 		if (e.key === "Escape") { if (PD.selAnnot()) PD.select(null, null); else if (PD.tool !== "select") PD.setTool("select"); else if (root.classList.contains("pd-win")) toggleWin(); return; }
 		var step = e.shiftKey ? 10 : 1, mv = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] }[e.key]; if (mv && PD.nudge(mv[0], mv[1])) { e.preventDefault(); return; }
@@ -1820,7 +1987,7 @@
 	var measureCtx = document.createElement("canvas").getContext("2d");
 	/* p._lines (pdf.js getTextContent grouped into lines) is kept per page: small, and it saves asking pdf.js again */
 	async function pageLines(p) {
-		if (!p._lines) { if (!p._linesP) p._linesP = p.proxy.getTextContent().then(function (tc) { return M.groupText(tc.items, tc.styles); }, function () { return []; }); p._lines = await p._linesP; p._linesP = null; }
+		if (!p._lines) { if (!p._linesP) p._linesP = p.proxy.getTextContent().then(function (tc) { return M.readLines(tc.items, tc.styles); }, function () { return []; }); p._lines = await p._linesP; p._linesP = null; }
 		return p._lines;
 	}
 	async function textLayer(p) {
@@ -1958,11 +2125,14 @@
 	function setMore(open) { moreBar.hidden = !open; moreBtn.setAttribute("aria-expanded", String(open)); }
 	moreBtn.onclick = function () { setMore(moreBar.hidden); };
 	moreBar.addEventListener("click", function (e) { var b = e.target.closest("button"); if (b && b.id !== "pd-darkbtn" && b.id !== "pd-thumbbtn") setMore(false); });
+	// compact: the Full window button sits at the end of the scrolling top row, pinned to its right edge (position:sticky needs it to be a child of the scrolling row itself)
+	var winHome = null;
+	function placeWin(c) { var b = $("pd-winbtn"), top = root.querySelector(".pd-top"); if (!b || !top) return; if (c) { if (!winHome) winHome = { p: b.parentNode, n: b.nextSibling }; top.appendChild(b); } else if (winHome) { winHome.p.insertBefore(b, winHome.n); } }
 	function applyH() { var h = root.classList.contains("pd-compact") ? PD.S.hM : PD.S.h; root.style.height = h && !root.classList.contains("pd-win") ? h + "px" : ""; }
 	function measure() {
 		var w = root.clientWidth || window.innerWidth, wh = window.innerHeight, c = w < 700 || wh < 560, n = c && w < 620 && wh > w * 0.9;
 		root.classList.toggle("pd-narrow", n);
-		if (c === compact) return; compact = c; root.classList.toggle("pd-compact", c); moveX(c); if (!c) setMore(false);
+		if (c === compact) return; compact = c; root.classList.toggle("pd-compact", c); moveX(c); placeWin(c); if (!c) setMore(false);
 		showThumbs(); applyH(); if (PD.renderBookmarks) PD.renderBookmarks(); if (PD.doc) { PD.layout(); setTimeout(refit, 60); }
 	}
 	// on a phone, bring the whole editor into view right under the site's floating bar when a PDF opens

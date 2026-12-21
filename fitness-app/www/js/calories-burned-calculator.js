@@ -113,6 +113,28 @@
 	}
 	function summary() { return st.items.map(function (it) { var a = CB.byId(it.id); return a[1] + ": " + it.min + " min x " + it.days + "/week = " + CB.group(k(a[2], it.min) * it.days) + " kcal a week"; }).join("\n") + (cur ? "\nTotal: " + CB.group(cur.wk) + " kcal a week (" + CB.trim(CB.kgToLb(kg), 0) + " lb / " + CB.trim(kg, 0) + " kg body weight)" : ""); }
 	function link() { return "https://mes.fm" + "/calories-burned-calculator?kg=" + CB.trim(kg, 2) + (st.net ? "&net=1" : "") + (st.items.length ? "&a=" + st.items.map(function (x) { return x.id + ":" + x.min + ":" + x.days; }).join(",") : ""); }
+	/* ---------- ask in words (main_js/mes-ask.js, loaded on demand; not in the app) ---------- */
+	(function () {
+		function go() {
+			if (!window.MESAsk || !MESAsk.burn || !MESAsk.box) return;
+			MESAsk.box({
+				before: $("cb-setup"), id: "cb-ask", label: "Ask in words", attrs: { "data-dash": "top" },
+				placeholder: "e.g. I ran 30 minutes at 6 mph, I weigh 180 lbs", examples: ["I ran 30 minutes at 6 mph and lifted weights for 45 minutes, I weigh 180 lbs", "Swimming for an hour 3 times a week, 70 kg", "Walked the dog 40 minutes every day and did yoga for 1 hour"], hint: "Say what you did, for how long and your weight, e.g. &ldquo;ran 30 minutes, 180 lbs&rdquo;.",
+				parse: MESAsk.burn,
+				preview: function (r) { var A = r.items.map(function (it) { var a = CB.byId(it.id); return a ? esc(a[1].split(" (")[0]) + " <b>" + it.min + " min</b>" + (it.days > 1 ? " &times; " + it.days + "/week" : "") : ""; }); if (r.kg != null) A.push("<b>" + (r.lb ? CB.trim(r.kg / 0.45359237, 0) + " lb" : CB.trim(r.kg, 1) + " kg") + "</b>"); return A.filter(Boolean).join(" &middot; "); },
+				fill: function (r) {
+					if (r.kg != null) st.kg = String(r.kg);
+					r.items.forEach(function (it) { var ex = st.items.filter(function (x) { return x.id === it.id; })[0]; if (ex) { ex.min = it.min; ex.days = it.days; } else st.items.push({ id: it.id, min: it.min, days: it.days }); });
+					save(); syncAll(); update();
+					var kgv = CB.num(st.kg);
+					if (!CB.valid(kgv)) return "Now add your weight to see the calories.";
+					if (!r.items.length) return "Now say what you did and for how long.";
+					return "&#10003; " + r.items.map(function (it) { var a = CB.byId(it.id); return esc(a[1].split(" (")[0]) + ", " + it.min + " min: <b>" + CB.group(CB.kcal(a[2], kgv, it.min, st.net)) + " kcal</b>"; }).join(" &middot; ");
+				}
+			});
+		}
+		if (window.MESAsk && MESAsk.burn) go(); else { var sc = document.createElement("script"); sc.src = "js/mes-ask.js"; sc.onload = go; document.head.appendChild(sc); }
+	})();
 	load(); if (fromUrl()) { save(); try { history.replaceState(null, "", location.pathname); } catch (e) {} }
 	syncAll(); $("cb-goal").value = st.goal; update();
 })();

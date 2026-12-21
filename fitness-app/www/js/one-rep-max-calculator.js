@@ -139,6 +139,26 @@
 	}
 	$("rm-link").onclick = function () { if (cur) copy("https://mes.fm" + "/one-rep-max-calculator?w=" + encodeURIComponent(st.w) + "&r=" + st.r + "&u=" + st.u + (st.lift ? "&lift=" + st.lift : "") + (RM.num(st.bw) > 0 ? "&bw=" + encodeURIComponent(st.bw) + "&sex=" + st.sex : ""), "Link copied"); };
 	$("rm-copy").onclick = function () { if (!cur) return; var l = ["% of 1RM\tWeight (" + st.u + ")\tReps"]; for (var p = 100; p >= 50; p -= 5) l.push(p + "%\t" + show(R(cur.m * p / 100), 1) + "\t" + (p === 100 ? 1 : Math.round(RM.repsAtPercent(p)))); copy(l.join("\n"), "Copied: paste it into a spreadsheet"); };
+	/* ---------- ask in words (main_js/mes-ask.js, loaded on demand; not in the app) ---------- */
+	(function () {
+		function go() {
+			if (!window.MESAsk || !MESAsk.lift || !MESAsk.box) return;
+			MESAsk.box({
+				before: $("rm-setup"), id: "rm-ask", label: "Ask in words", attrs: { "data-dash": "top" },
+				placeholder: "e.g. I benched 225 lbs for 5 reps", examples: ["I benched 225 lbs for 5 reps", "Squat 100 kg x 8, I weigh 80 kg", "Deadlift 315 lbs for 3 reps, male, I weigh 180 lbs"], hint: "Say the weight and the reps, e.g. &ldquo;225 for 5 reps&rdquo;.",
+				parse: MESAsk.lift,
+				preview: function (r) { return r.said; },
+				fill: function (r) {
+					if (r.u) st.u = r.u; if (r.w != null) st.w = String(r.w); if (r.r != null) st.r = String(r.r); if (r.lift) st.lift = r.lift; if (r.bw != null) st.bw = String(r.bw); if (r.sex) st.sex = r.sex;
+					syncAll(); save(); update();
+					if (r.w == null) return "Now add the weight you lifted.";
+					if (r.r == null) return "Now add how many reps you did.";
+					return "&#10003; " + (function () { var h = $("rm-hero"); if (!h) return ""; return [].slice.call(h.querySelectorAll(".tu-stat"), 0, 2).map(function (x) { var l = x.querySelector(".tu-stat__label"), v = x.querySelector(".tu-stat__value"); return l && v ? esc(l.textContent) + ": <b>" + esc(v.textContent) + "</b>" : ""; }).filter(Boolean).join(" &middot; "); })();
+				}
+			});
+		}
+		if (window.MESAsk && MESAsk.lift) go(); else { var sc = document.createElement("script"); sc.src = "js/mes-ask.js"; sc.onload = go; document.head.appendChild(sc); }
+	})();
 	load(); if (fromUrl()) { save(); try { history.replaceState(null, "", location.pathname); } catch (e) {} }
 	syncAll(); $("rm-tgt").dataset.auto = "1"; update();
 })();

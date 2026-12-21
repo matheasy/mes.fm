@@ -316,6 +316,8 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	.tu .bm-verdict {font-size:1.05em;line-height:1.5;border-left:5px solid #aab2bd;}
 	.tu .bm-verdict.is-normal {border-left-color:#2e9b57;} .tu .bm-verdict.is-under {border-left-color:#e0a21c;} .tu .bm-verdict.is-over {border-left-color:#e07b1c;} .tu .bm-verdict.is-obese {border-left-color:#d1453b;}
 	.tu .bm-small {color:#6a7280;font-size:0.82em;}
+	.tu .bm-small {display:block;margin-top:0.4em;}
+	.tu .bm-muscle {margin:0.5em 0 0;font-size:0.92em;}
 	.tu .bm-gauge {position:relative;margin:2.2em 0.4em 1.8em;}
 	.tu .bm-bar {display:flex;height:1.1em;border-radius:0.6em;overflow:hidden;}
 	.tu .bm-band--under {background:#f0c75e;} .tu .bm-band--normal {background:#5cb87a;} .tu .bm-band--over {background:#ee9a4d;} .tu .bm-band--obese {background:#e0605a;}
@@ -420,6 +422,7 @@ body.dark-mode #bm .bm-yout {fill:#fff;stroke:#1a1a1a;}
 	#bm #bm-hero .tu-stat:nth-child(4) {order:4;grid-column:1/-1;}
 }
 @media (max-width: 300px) { #bm #bm-hero {grid-template-columns:1fr;} }
+	@media (pointer:coarse) {#bm-opttoggle {min-height:36px;padding:0.35em 0.5em;}}
 
 
 	@media print {
@@ -696,7 +699,7 @@ body.dark-mode #app-foot a{color:#e7a5d7;}
   <a href="https://mes.fm/contact" target="_blank" rel="noopener">Contact us</a>
 </nav>
 <main id="app-main">
-<div class="tu" id="bm" data-lang="fr" dir="ltr">
+<div class="tu" id="bm" data-calc-dash data-lang="fr" dir="ltr">
 		<nav class="bm-lang" aria-label="Langue"><details><summary>&#127760; Français</summary><ul><li><a href="index.html" hreflang="en" lang="en">English</a></li><li><a href="es.html" hreflang="es" lang="es">Español</a></li><li><a href="pt-BR.html" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="id.html" hreflang="id" lang="id">Bahasa Indonesia</a></li><li><a href="fr.html" hreflang="fr" lang="fr" aria-current="page">Français</a></li><li><a href="de.html" hreflang="de" lang="de">Deutsch</a></li><li><a href="it.html" hreflang="it" lang="it">Italiano</a></li><li><a href="tr.html" hreflang="tr" lang="tr">Türkçe</a></li><li><a href="vi.html" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="pl.html" hreflang="pl" lang="pl">Polski</a></li><li><a href="ar.html" hreflang="ar" lang="ar">العربية</a></li><li><a href="hi.html" hreflang="hi" lang="hi">हिन्दी</a></li></ul></details></nav>
 		<div id="bm-notice" class="tu-card tu-card--tint" hidden style="margin-bottom:1em;"></div>
 
@@ -730,7 +733,7 @@ body.dark-mode #app-foot a{color:#e7a5d7;}
 
 		<div id="bm-out" hidden>
 			<div class="bm-top"><button type="button" class="tu-btn tu-btn--ghost" id="bm-link-top">&#128279; Copier le lien de ce résultat</button></div>
-			<div class="tu-stats" id="bm-hero" aria-live="polite"></div>
+			<div class="tu-stats" id="bm-hero" data-mes-speak="bmi" data-mes-speak-extra="#bm-verdict" aria-live="polite"></div>
 			<div class="tu-card bm-verdict" id="bm-verdict" aria-live="polite"></div>
 			<div class="tu-card" id="bm-gauge-card">
 				<div class="tu-label">Votre position sur l’échelle</div>
@@ -799,7 +802,7 @@ body.dark-mode #app-foot a{color:#e7a5d7;}
   <p><strong>How it is calculated.</strong> BMI = weight (kg) &divide; height (m)&sup2;. Categories follow the World Health Organization adult classification (underweight below 18.5, normal 18.5&ndash;24.9, overweight 25&ndash;29.9, obese 30 and over) or, if you choose it, the WHO Asia-Pacific cut-offs (overweight from 23, obese from 27.5). Healthy weight range = the weights that give a BMI of 18.5 to 24.9 at your height. Source: <a href="https://www.who.int/data/gho/data/themes/topics/topic-details/GHO/body-mass-index" target="_blank" rel="noopener">WHO Body mass index</a>; <a href="https://www.cdc.gov/bmi/adult-calculator/index.html" target="_blank" rel="noopener">CDC adult BMI</a>.</p>
   <p><strong>Your data stays on this device.</strong> Weight, height and saved measurements are stored only in the app on your phone. There are no accounts, no ads and no tracking, and nothing you enter is sent anywhere.</p>
   <p class="links"><a href="https://mes.fm/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a><a href="https://mes.fm/contact" target="_blank" rel="noopener">Contact</a><a href="https://mes.fm/bmicalculator" target="_blank" rel="noopener">Website</a></p>
-  <p>Version 1.1 &middot; Math Easy Solutions &middot; mes.fm</p>
+  <p>Version 1.2 &middot; Math Easy Solutions &middot; mes.fm</p>
 </div>
 <script src="js/bmicalculator.js"></script>
 <script>

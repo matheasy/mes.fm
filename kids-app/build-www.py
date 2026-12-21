@@ -25,7 +25,7 @@ REPO = APP.parent
 SITE = REPO / "mes.fm"
 WWW = APP / "www"
 EXT = "https://mes.fm"
-VERSION = "1.0"
+VERSION = "1.1"
 NAME = "MES Kids"
 PAGES = [  # (site folder, app file, title)
     ("kids", "index.html", "MES Kids"),

@@ -1060,6 +1060,7 @@
             return true;
         }
         function hint(t) {
+            if (window.innerWidth < 700) return;                         // on a phone the bubble covered the first box of the tool
             try { if (localStorage.getItem("mes-fillhint") === "1") return; } catch (e) { return; }
             if (!vis(t)) return;
             var r = t.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight - 60) return;   /* only when the button is on screen */

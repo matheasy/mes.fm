@@ -30,7 +30,7 @@ SITE = REPO / "mes.fm"
 WWW = APP / "www"
 CACHE = APP / "vendor-cache"
 EXT = "https://mes.fm"
-VERSION = "1.0"
+VERSION = "1.1"
 IOS_ID = "6840862916"   # App Store Connect app id (MES PDF: Edit, Sign & Merge)
 CDN = "https://cdnjs.cloudflare.com/ajax/libs/"
 VENDOR = {
@@ -337,11 +337,10 @@ def build_editor() -> None:
         ("Could not save the signature in this browser", "Could not save the signature on this phone"),
     ], "pdf.js")
     # a phone is tapped, not clicked
-    for a, b in (('"Click a line', '"Tap a line'), ('"Click an item to select it. Drag to move, drag a corner to resize, press Delete to remove. Drag over the page\'s own text (or double-click a word) to copy or highlight it."', '"Tap an item to select it. Drag to move, drag a corner to resize. Drag over the page\'s own text to copy or highlight it."'),
-                 ('"Click on the page', '"Tap the page'), ('"Click the page', '"Tap the page'), ('"Click to add', '"Tap to add'), ('"Click to place', '"Tap to place'),
-                 ('"Click where the picture', '"Tap where the picture'), ("Click on a line of text.", "Tap a line of text.")):
-        assert a in js, "pdf.js changed: " + a[:60]
-        js = js.replace(a, b)
+    js = patch(js, [("Click an item to select it. Drag to move, drag a corner to resize, press Delete to remove. Drag over the page's own text (or double-click a word) to copy or highlight it.",
+                     "Tap an item to select it. Drag to move, drag a corner to resize. Drag over the page's own text to copy or highlight it.")], "pdf.js hints")
+    js, n = re.subn(r"\bClick (?=(?:a line|the page|on the page|on a line|existing text|the box|to (?:add|place|sign)|where (?:the|it)\b))", "Tap ", js)
+    assert n >= 10, "pdf.js hints changed (%d)" % n
     (WWW / "js" / "pdf.js").write_text(js, encoding="utf-8")
     scripts = "\n".join('<script src="js/%s"></script>' % n for n in ("native.js", "link-open.js", "find-bar.js", "pdf.js")) + "\n<script>%s</script>" % EDIT_JS
     (WWW / "edit.html").write_text(page("edit", "Edit & sign PDF", css, tool, scripts), encoding="utf-8")

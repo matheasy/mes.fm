@@ -17,14 +17,18 @@ Idempotent: wipes and regenerates www/ each run. Re-run whenever mes.fm/bmicalcu
 
 import re
 import shutil
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import app_ask  # noqa: E402  ("Ask in words" box, shared by the calculator apps)
 
 APP = Path(__file__).resolve().parent
 REPO = APP.parent
 SRC = REPO / "mes.fm" / "bmicalculator"
 WWW = APP / "www"
 EXT = "https://mes.fm"
-VERSION = "1.1"
+VERSION = "1.2"
 
 
 def balanced(fragment: str) -> str:
@@ -62,6 +66,7 @@ def extract(html: str, rid: str = "bm"):
 
 
 def rewrite_links(tool: str) -> str:
+    tool = re.sub(r'\s*<script src="/main_js/calc-dash\.js[^"]*"[^>]*></script>', "", tool)   # web-only dashboard view
     # the language menu and the Kids & Teens link stay inside the app
     tool = re.sub(r'href="(/[^"?#]*)"', lambda m: 'href="%s"' % LOCAL[m.group(1)] if m.group(1) in LOCAL else m.group(0), tool)
     # site-relative links -> the real site, opened in the system browser
@@ -318,7 +323,8 @@ def main() -> None:
     js = js.replace('document.querySelector("#bm .bm-print").onclick = function () { window.print(); };',
                     'var _pb = document.querySelector("#bm .bm-print"); if (_pb) _pb.onclick = function () { window.print(); };')
     assert "var _pb" in js, "print handler line changed"
-    (WWW / "js" / "bmicalculator.js").write_text(js, encoding="utf-8")
+    (WWW / "js" / "bmicalculator.js").write_text(app_ask.enable(js, "bmicalculator.js"), encoding="utf-8")
+    app_ask.bundle(WWW)
 
     kjs = (REPO / "mes.fm" / "bmi-calculator-kids" / "js" / "bmi-calculator-kids.js").read_text(encoding="utf-8")
     a = "$('kb-print').onclick = function () { window.print(); };"
