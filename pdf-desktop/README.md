@@ -9,7 +9,7 @@ The mes.fm/pdf editor as a desktop app (Electron 45), made the same way as `scre
 ## Build
 
     cp -Rc ../screenshot-desktop/node_modules .   # or: npm install && node node_modules/electron/install.js
-    npm test && npm run www && npm run test:app
+    npm test && npm run www && npm run test:app   # the pure parts, then the real app (opening, tabs, saving, OCR, quitting)
     npm run dist:win                              # dist/MES-PDF-Setup-1.0.0.exe (unsigned, like MES Screenshot)
     APPLE_API_KEY=~/.appstoreconnect/private_keys/AuthKey_PAZX29S7Z3.p8 APPLE_API_KEY_ID=PAZX29S7Z3 APPLE_API_ISSUER=48353edb-bcf4-474b-9942-58d13d645de4 npm run dist:mac
     # then notarize + staple each DMG: xcrun notarytool submit <dmg> --key ... --wait ; xcrun stapler staple <dmg>

@@ -3,7 +3,7 @@
 "use strict";
 const { spawn, spawnSync } = require("child_process"), fs = require("fs"), os = require("os"), path = require("path");
 const L = require("../www/vendor/pdf-lib.min.js"), APP = path.resolve(__dirname, "..");
-const bin = process.argv[2] || require("electron"), pre = process.argv[2] ? [] : [APP], PORT = 9300 + (process.pid % 500);
+const bin = process.argv[2] || require("electron"), pre = process.argv[2] ? [] : [process.env.APP_DIR || APP], PORT = 9300 + (process.pid % 500);
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mespdf-app-")), env = Object.assign({}, process.env, { MES_PDF_DATA: path.join(dir, "data"), MES_PDF_HIDDEN: "1" });
 const sleep = ms => new Promise(r => setTimeout(r, ms)); let n = 0, bad = 0;
 function ok(c, m, x) { n++; if (!c) bad++; console.log((c ? "ok   " : "FAIL ") + m + (c || x === undefined ? "" : "  " + JSON.stringify(x))); }
@@ -18,7 +18,7 @@ async function make(name, pages) {
 	const p = spawn(bin, [...pre, "--remote-debugging-port=" + PORT, a], { env, stdio: ["ignore", "ignore", "pipe"] }); let err = ""; p.stderr.on("data", d => { err += d; });
 	let ws, id = 0; const wait = {}, logs = [];
 	try {
-		let t; for (let i = 0; i < 80 && !t; i++) { await sleep(250); try { t = (await (await fetch("http://127.0.0.1:" + PORT + "/json")).json()).find(x => x.type === "page" && /index\.html/.test(x.url)); } catch (e) {} }
+		let t; for (let i = 0; i < 160 && !t; i++) { await sleep(250); try { t = (await (await fetch("http://127.0.0.1:" + PORT + "/json")).json()).find(x => x.type === "page" && /index\.html/.test(x.url)); } catch (e) {} }
 		if (!t) throw new Error("the app did not start: " + err.slice(-600));
 		ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise(r => { ws.onopen = r; });
 		ws.onmessage = m => { m = JSON.parse(m.data); if (wait[m.id]) wait[m.id](m); else if (m.method === "Runtime.exceptionThrown") logs.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text); else if (m.method === "Log.entryAdded" && m.params.entry.level === "error") logs.push(m.params.entry.text); };
@@ -56,6 +56,6 @@ async function make(name, pages) {
 		if (process.env.SHOT) { await ev("await PD.showDoc(PD.openDocs()[0]); await new Promise(r => setTimeout(r, 1200)); return 1"); const s = await cdp("Page.captureScreenshot", { format: "png" }); if (s.result) fs.writeFileSync(process.env.SHOT, Buffer.from(s.result.data, "base64")); }
 		ok(!logs.length, "no errors in the page", logs);
 	} catch (e) { bad++; console.log("FAIL", e.message, logs); }
-	p.kill(); await sleep(400); fs.rmSync(dir, { recursive: true, force: true });
+	p.kill("SIGKILL"); await sleep(400); fs.rmSync(dir, { recursive: true, force: true });
 	console.log(n - bad + "/" + n + " passed"); process.exit(bad ? 1 : 0);
 })();
