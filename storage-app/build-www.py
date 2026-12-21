@@ -20,7 +20,7 @@ SRC = SITE / "storage"
 WWW = APP / "www"
 CACHE = APP / "vendor-cache"
 EXT = "https://mes.fm"
-VERSION = "1.0"
+VERSION = "1.1"
 NAME = "MES Storage"
 ACCENT = "#0d7a5f"
 IOS_ID = "6846637645"   # App Store Connect app id (MES Storage)
@@ -129,6 +129,7 @@ APP_CSS += """
 html body .mes-pfill{padding-top:calc(env(safe-area-inset-top) + 8px) !important;padding-bottom:calc(env(safe-area-inset-bottom) + 6px) !important;padding-left:max(env(safe-area-inset-left),8px) !important;padding-right:max(env(safe-area-inset-right),8px) !important;}
 #app-main{max-width:none;padding:.5em .4em 0 .4em;}
 #app-bar{background:#0d7a5f;}
+.st-sum,.st-chartcard,.st-tablecard,.st-lists{scroll-margin-top:calc(env(safe-area-inset-top) + 74px) !important;}
 #app-foot a{color:#0d7a5f;}
 body.dark-mode #app-foot a{color:#6ee7b7;}
 #menu a,#menu button.mi{color:#0a5c48;}
@@ -190,7 +191,7 @@ def page(css: str, tool: str) -> str:
 %(tool)s
 </main>
 <div id="app-foot">
-  <p><strong>Private and offline.</strong> No accounts, no ads, no tracking. The app only reads file names, sizes and dates in the folders you pick; it never changes, deletes or uploads anything.</p>
+  <p><strong>Private and offline.</strong> No accounts, no ads, no tracking. The app reads file names, sizes and dates where you allow it. It looks inside a file only to show its small picture, open it, or compare copies when you ask. It never uploads anything, and deletes only what you pick and confirm.</p>
   <p><a href="%(ext)s/privacy-policy#storage-app" target="_blank" rel="noopener">Privacy Policy</a><a href="%(ext)s/contact" target="_blank" rel="noopener">Contact</a><a href="%(ext)s/storage" target="_blank" rel="noopener">Website</a></p>
   <p>Version %(version)s &middot; Math Easy Solutions &middot; mes.fm</p>
 </div>
@@ -220,9 +221,10 @@ def main() -> None:
     css, tool = extract((SRC / "index.html").read_text(encoding="utf-8"))
     css = no_hover_moves(css)
     tool = re.sub(r"\s*<script[^>]*>.*?</script>", "", tool, flags=re.S)
+    # the app says this in its first card and in the footer: people should see what to tap first
+    tool, n = re.subn(r'\s*<p class="st-honest">.*?</p>', '', tool, flags=re.S)
+    assert n == 1, 'private note not found'
     tool = rewrite_links(tool)
-    tool = patch(tool, [("this page looks at a folder (or files) you pick", "this app looks at a folder (or files) you pick"),
-                        ("everything happens in this browser tab.", "everything happens on this phone.")], "storage content")
     (WWW / "index.html").write_text(page(css, tool), encoding="utf-8")
 
     js = (SRC / "js" / "storage.js").read_text(encoding="utf-8")
@@ -232,7 +234,9 @@ def main() -> None:
     (WWW / "js" / "storage.js").write_text(js, encoding="utf-8")
 
     shutil.copy(APP / "native.js", WWW / "js" / "native.js")
-    shutil.copy(SITE / "main_js" / "panel-view.js", WWW / "js" / "panel-view.js")
+    # an app already has the whole screen: no Full screen button (on iPhone it would suggest "Add to Home Screen")
+    pv = patch((SITE / "main_js" / "panel-view.js").read_text(encoding="utf-8"), [("var iosPhone = !canFs && ", "var iosPhone = false && ")], "panel-view.js")
+    (WWW / "js" / "panel-view.js").write_text(pv, encoding="utf-8")
     shutil.copy(SITE / "main_js" / "height-grip.js", WWW / "js" / "height-grip.js")
 
     from PIL import Image
