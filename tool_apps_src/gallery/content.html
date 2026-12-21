@@ -42,7 +42,7 @@
 					</div>
 				</div>
 				<div class="mg-row mg-row2">
-					<div class="mg-search"><input class="tu-input" type="search" id="mg-q" placeholder="Search names and folders…" autocomplete="off" spellcheck="false" aria-label="Search names and folders"></div>
+					<div class="mg-search"><input class="tu-input" type="search" id="mg-q" placeholder="Search: last summer, videos over 2 min, Paris, 4+ stars…" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="Search in plain words: dates, places, tags, cameras, names"><button type="button" class="tu-btn mg-sm" id="mg-filtb" aria-expanded="false" aria-haspopup="true" title="Years, places, tags, cameras… with counts">Filters ▾</button><button type="button" class="tu-btn mg-sm mg-aib" id="mg-ai" aria-pressed="false" title="AI search: find pictures by what they show, on this device">✨ AI</button></div>
 					<div class="tu-seg mg-seg" role="group" aria-label="Show" id="mg-kind">
 						<button type="button" data-kind="all" aria-pressed="true">All</button><button type="button" data-kind="image" aria-pressed="false">Photos</button><button type="button" data-kind="video" aria-pressed="false">Videos</button><button type="button" data-kind="audio" aria-pressed="false" title="Sound files: MP3, M4A, WAV, FLAC, OGG…">Sounds</button><button type="button" data-kind="fav" aria-pressed="false" title="Favourites">♥</button><button type="button" data-kind="dups" aria-pressed="false" title="Pictures that are here more than once" hidden>Copies</button><button type="button" data-kind="hidden" aria-pressed="false" title="Files you hid: open one and press ↺ to show it again" hidden>Hidden</button>
 					</div>
@@ -54,19 +54,34 @@
 					</select></label>
 					<button type="button" class="tu-btn tu-btn--ghost mg-sm mg-dir" id="mg-dir" title="Reverse the order">↓ Newest first</button>
 				</div>
+				<div class="mg-chips" id="mg-chips" hidden aria-label="What the search understood"></div>
+				<div class="mg-filt" id="mg-filt" hidden role="dialog" aria-label="Filters">
+					<div class="mg-fhead"><input class="tu-input" type="search" id="mg-fq" placeholder="Find a year, place, tag, camera…" autocomplete="off" aria-label="Find a filter"><button type="button" class="tu-btn tu-btn--ghost mg-sm" id="mg-fclose">Done</button></div>
+					<div class="mg-fbody" id="mg-fbody"></div>
+				</div>
+				<div class="mg-bar2 mg-aibox" id="mg-aibox" hidden>
+					<div class="mg-aitext"><b>✨ AI search</b> finds pictures by what they show: <i>dog on a beach</i>, <i>birthday cake</i>, <i>red car in the snow</i>. It also adds “More like this” in the viewer. It runs on this device: a model of 86 MB is downloaded once, and <b>your pictures are never uploaded</b>. It then goes through your library once, a few pictures a second.<br><span id="mg-aistate" role="status"></span></div>
+					<span class="mg-bar2-acts">
+						<button type="button" class="tu-btn tu-btn--primary mg-sm" id="mg-aigo">✨ Turn on (86 MB download, once)</button>
+						<button type="button" class="tu-btn tu-btn--ghost mg-sm" id="mg-aioff" hidden>Turn off</button>
+						<button type="button" class="tu-btn tu-btn--ghost mg-sm" id="mg-aiclose">Close</button>
+					</span>
+				</div>
 				<div class="mg-row mg-row3">
 					<div class="tu-seg mg-seg" role="group" aria-label="Layout" id="mg-view">
 						<button type="button" data-view="justified" aria-pressed="true" title="Rows that fill the width (J)">▤ Rows</button><button type="button" data-view="square" aria-pressed="false" title="Square tiles">▦ Squares</button><button type="button" data-view="masonry" aria-pressed="false" title="Columns, whole pictures">▥ Masonry</button><button type="button" data-view="list" aria-pressed="false" title="List with details">☰ List</button>
 					</div>
 					<label class="mg-size" id="mg-sizelab"><span aria-hidden="true">▫</span><input type="range" id="mg-size" min="80" max="440" step="10" value="200" aria-label="Thumbnail size"><span aria-hidden="true">◻</span></label>
 					<label class="mg-chk mg-chk2"><input type="checkbox" id="mg-names"> Names</label>
-					<button type="button" class="tu-btn tu-btn--ghost mg-sm" id="mg-selbtn" aria-pressed="false" title="Pick several files to hide at once (or Ctrl / Cmd-click a picture)">☑ Select</button>
+					<button type="button" class="tu-btn tu-btn--ghost mg-sm" id="mg-selbtn" aria-pressed="false" title="Pick several files to tag, favourite or hide at once (or Ctrl / Cmd-click a picture)">☑ Select</button>
 				</div>
 				<div class="mg-bar2" id="mg-selbar" hidden>
 					<span id="mg-selcount"></span>
 					<span class="mg-bar2-acts">
 						<button type="button" class="tu-btn tu-btn--ghost mg-sm" id="mg-selall">Select all showing</button>
 						<button type="button" class="tu-btn tu-btn--ghost mg-sm" id="mg-selnone">Clear</button>
+						<form class="mg-seltagf" id="mg-seltagform"><input class="tu-input" type="text" id="mg-seltag" list="mg-taglist" data-native-list="1" placeholder="Add a tag…" maxlength="80" autocomplete="off" aria-label="Tag the selected files" disabled><button type="submit" class="tu-btn mg-sm" id="mg-seltagb" disabled>Tag</button></form>
+						<button type="button" class="tu-btn tu-btn--ghost mg-sm" id="mg-selfav" disabled title="Favourite the selected files">♥</button>
 						<button type="button" class="tu-btn tu-btn--primary mg-sm" id="mg-selhide" disabled>✕ Hide selected</button>
 						<button type="button" class="tu-btn tu-btn--ghost mg-sm" id="mg-selcancel">Cancel</button>
 					</span>
@@ -86,6 +101,7 @@
 			</div>
 		</div>
 
+		<datalist id="mg-taglist"></datalist>
 		<input type="file" id="mg-dirinput" webkitdirectory directory multiple hidden>
 		<input type="file" id="mg-fileinput" accept="image/*,video/*,audio/*,.heic,.heif,.mkv,.avi,.mov" multiple hidden>
 
@@ -96,9 +112,21 @@
 			<ol>
 				<li><b>Open a folder</b> (subfolders included) or pick some files. You can also drag a folder or files onto the page.</li>
 				<li>Choose a layout: <b>Rows</b> (every row fills the width, like Google Photos), <b>Squares</b>, <b>Masonry</b> (whole pictures in columns) or <b>List</b> with the details. The slider sets the thumbnail size.</li>
-				<li><b>Group</b> by day, month, year, folder or photos / videos, <b>sort</b> by date, name, size, type, rating or picture size, and <b>search</b> by name or folder (<code>beach -2019</code> leaves out names with 2019, <code>.mp4</code> shows one file type).</li>
+				<li><b>Group</b> by day, month, year, folder or photos / videos, and <b>sort</b> by date, name, size, type, rating or picture size.</li>
+				<li><b>Search in plain words</b> (see below), or press <b>Filters</b> to pick from the years, places, tags and cameras in your own library.</li>
 				<li>Click a picture to open it. Use the arrow keys or swipe, scroll or pinch to zoom, drag to look around, and press <b>P</b> or Space for a slideshow.</li>
 			</ol>
+			<h3>Search your photos in plain words</h3>
+			<p>Type what you remember. Each part the search understands turns into a chip under the box, so you can see how it was read and take one out with a click. All parts have to fit; put <b>or</b> between two for either one, and <b>-</b>, <b>not</b> or <b>without</b> in front to leave something out.</p>
+			<dl>
+				<dt>When</dt><dd><code>last summer</code>, <code>Dec 2024</code>, <code>june 5-12 2023</code>, <code>between 2019 and 2021</code>, <code>before March 2020</code>, <code>last weekend</code>, <code>3 years ago</code>, <code>christmas</code> (every year), <code>sunday mornings</code>, <code>90s</code></dd>
+				<dt>What kind</dt><dd><code>videos</code>, <code>screenshots</code>, <code>selfies</code>, <code>panoramas</code>, <code>portrait</code>, <code>square</code>, <code>.heic</code>, <code>4k</code>, <code>videos over 2 minutes</code>, <code>photos under 1 mb</code>, <code>over 12 mp</code></dd>
+				<dt>Where</dt><dd><code>Vancouver</code>, <code>Italy</code>, <code>near Paris</code>, <code>no location</code>. Photos from a phone usually carry their GPS position; the town is looked up in a list inside this page, so the position is never sent anywhere.</dd>
+				<dt>Camera</dt><dd><code>iPhone</code>, <code>Canon</code>, <code>camera:"EOS R5"</code></dd>
+				<dt>Yours</dt><dd><code>#family</code>, <code>untagged</code>, <code>4+ stars</code>, <code>favourites</code>, <code>folder:holiday</code>. Add tags in the details panel of the viewer (<b>I</b>), or to many files at once with Select. Keywords saved in the files by Lightroom, digiKam and others count too.</dd>
+				<dt>What it shows</dt><dd>With <b>✨ AI</b> on: <code>dog on a beach</code>, <code>birthday cake 2023</code>, <code>sunset -people</code>. It works on your device with a small open model (TinyCLIP, 86 MB, downloaded once) and gets most things right, not all.</dd>
+				<dt>Together</dt><dd><code>beach photos last summer in Vancouver 4+ stars -screenshots</code></dd>
+			</dl>
 			<h3>Keyboard shortcuts in the viewer</h3>
 			<dl>
 				<dt>← → / Home End</dt><dd>Previous / next, first / last</dd>
@@ -120,13 +148,15 @@
 			</dl>
 			<h3>Questions</h3>
 			<h4>Is anything uploaded?</h4>
-			<p>No. The browser reads the files you open directly from your disk. Thumbnails, your favourites and star ratings are stored in this browser only (clear them with "Forget saved thumbnails" in the Open menu, or by clearing the site's data).</p>
+			<p>No. The browser reads the files you open directly from your disk. AI search runs on your device too: it downloads a model, it does not send pictures. Thumbnails, your favourites, tags and star ratings are stored in this browser only (clear them with "Forget saved thumbnails" in the Open menu, or by clearing the site's data).</p>
 			<h4>Which browsers work best?</h4>
 			<p><b>Chrome, Edge and Opera</b> on a computer can open a folder and remember it, so next time one click ("Open … again") brings your photos back. <b>Firefox, Safari and Brave</b> open folders with the browser's own "upload a folder" window instead (nothing is actually uploaded, the word is just the browser's); they have to be picked again on each visit. In Brave you can turn on the better way at <code>brave://flags/#file-system-access-api</code>. On phones, use "Open photos or videos".</p>
 			<h4>Why does a file show a plain tile?</h4>
 			<p>Browsers can only show the picture and video formats they understand. JPEG, PNG, GIF, WebP, AVIF, MP4, MOV (H.264) and WebM work everywhere; HEIC photos only show in Safari, and AVI, WMV or FLV videos need converting first, for example with the <a href="/convert-video">MES Video Converter</a>.</p>
 			<h4>Where does the date come from?</h4>
 			<p>From the "date taken" saved in the photo by the camera (EXIF) when there is one, else a date in the file name (like <code>IMG_20240501_…</code>), else the date the file was last changed.</p>
+			<h4>How does it know the place?</h4>
+			<p>From the GPS position saved in the photo or video. The nearest town comes from a list on this page (<a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a>, CC BY 4.0), so nothing is looked up online.</p>
 			<h4>Can I edit a photo?</h4>
 			<p>Yes: "Edit in Photo Editor" in the viewer copies the photo and opens the <a href="/photo">MES Photo Editor</a> in a new tab; press Ctrl+V (⌘V on a Mac) there to paste it in.</p>
 			<h4>Can I install it like an app?</h4>

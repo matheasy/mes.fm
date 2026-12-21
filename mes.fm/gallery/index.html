@@ -308,7 +308,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	/* MES Gallery. Colours are custom properties (--mg-* on #mg, --mv-* on the viewer #mgv) restated under html body.dark-mode at the end,
 	   because the generated TOOL-DARK block remaps literal colours. The viewer is always dark. */
 	.mg {--mg-fg:#1d2430;--mg-muted:#5d6675;--mg-line:#dde2e8;--mg-card:#fff;--mg-soft:#f3f5f8;--mg-hover:#e9eef6;--mg-tile:#e7ebf0;--mg-drop:#f6f8fc;--mg-dropb:#a9b7d6;
-		--mg-honest:#eef2fb;--mg-honestb:#c9d4ee;--mg-head:#1d2430;--mg-shade:rgba(10,14,22,0.55);--mg-on:#fff;--mg-heart:#e11d48;--mg-sel:#7c3aed;--mg-bar:#ffffff;--mg-prog:#7c3aed;}
+		--mg-honest:#eef2fb;--mg-honestb:#c9d4ee;--mg-head:#1d2430;--mg-shade:rgba(10,14,22,0.55);--mg-on:#fff;--mg-heart:#e11d48;--mg-sel:#7c3aed;--mg-bar:#ffffff;--mg-prog:#7c3aed;--mg-selfg:#ffffff;--mg-chip:#f1ecfd;--mg-chipb:#d3c4f7;}
 	.mg :where(div, span, p, label, dd, dt, td, th, li, ul, ol, b, small, em, i, section, nav, h2, h3, h4, strong, button) {color:inherit;}
 	#mg {color:var(--mg-fg);}
 	#mg .tu-card, #mg .tu-note, #mg .tu-label {color:var(--mg-fg);}
@@ -345,8 +345,44 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	.mg-menu[hidden] {display:none;}
 	.mg-menu button {background:none;border:0;text-align:left;padding:0.6em 0.8em;border-radius:0.4em;cursor:pointer;font:inherit;color:var(--mg-fg);}
 	.mg-menu button:hover, .mg-menu button:focus-visible {background:var(--mg-hover);}
-	.mg-search {flex:1 1 14em;min-width:10em;}
-	.mg-search input {width:100%;min-height:38px;}
+	.mg-search {flex:1 1 24em;min-width:min(100%, 17em);display:flex;gap:0.4em;align-items:stretch;}
+	.mg-search input {flex:1 1 auto;min-width:0;width:auto;min-height:38px;}
+	.mg-search .tu-btn {flex:none;white-space:nowrap;}
+	#mg .mg-aib[aria-pressed="true"] {background:var(--mg-sel);border-color:var(--mg-sel);color:var(--mg-selfg);}
+	#mg .mg-aib.mg-aibusy {animation:mg-pulse 1.4s ease-in-out infinite alternate;}
+	@keyframes mg-pulse {to {opacity:0.55;}}
+	.mg-chips {display:flex;flex-wrap:wrap;gap:0.4em;}
+	.mg-chips[hidden], .mg-filt[hidden] {display:none;}
+	#mg .mg-chip {border:1px solid var(--mg-chipb);background:var(--mg-chip);color:var(--mg-fg);border-radius:2em;padding:0.3em 0.8em;font:inherit;font-size:0.9em;cursor:pointer;min-height:32px;max-width:100%;text-align:left;}
+	#mg .mg-chip i {font-style:normal;color:var(--mg-muted);margin-left:0.25em;font-size:0.85em;}
+	#mg .mg-chip:hover {border-color:var(--mg-sel);}
+	#mg .mg-chipno {border-style:dashed;}
+	#mg .mg-chipai {border-color:var(--mg-sel);}
+	#mg .mg-chipopt {border:0;background:none;color:var(--mg-muted);font:inherit;font-size:0.9em;cursor:pointer;padding:0.3em 0.4em;min-height:32px;}
+	.mg-filt {background:var(--mg-card);border:1px solid var(--mg-line);border-radius:0.7em;padding:0.7em;max-height:min(60vh, 34em);overflow:auto;box-shadow:0 10px 30px rgba(0,0,0,0.16);}
+	.mg-fhead {display:flex;gap:0.5em;margin-bottom:0.5em;}
+	.mg-fhead input {flex:1;min-width:0;min-height:38px;}
+	.mg-fsec {display:flex;gap:0.7em;padding:0.4em 0;border-top:1px solid var(--mg-line);align-items:baseline;}
+	.mg-fsec:first-child {border-top:0;}
+	.mg-fsec > b {flex:0 0 5.2em;font-size:0.9em;color:var(--mg-muted);font-weight:600;}
+	.mg-fopts {display:flex;flex-wrap:wrap;gap:0.35em;}
+	#mg .mg-fopts button {border:1px solid var(--mg-line);background:var(--mg-soft);color:var(--mg-fg);border-radius:2em;padding:0.28em 0.75em;font:inherit;font-size:0.9em;cursor:pointer;min-height:32px;}
+	#mg .mg-fopts button:hover {background:var(--mg-hover);border-color:var(--mg-sel);}
+	#mg .mg-fopts small {color:var(--mg-muted);}
+	#mg .mg-fmore {border-style:dashed !important;}
+	.mg-fnone {margin:0.6em 0;color:var(--mg-muted);}
+	.mg-aitext {flex:1 1 24em;}
+	#mg-aistate {font-weight:600;}
+	.mg-seltagf {display:flex;gap:0.3em;margin:0;}
+	.mg-seltagf input {width:9.5em;min-height:34px;}
+	.mg-empty .tu-btn {margin-top:0.6em;}
+	.mgv-tags {display:flex;flex-wrap:wrap;gap:0.4em;align-items:center;}
+	#mgv .mgv-tag {display:inline-flex;border:1px solid var(--mv-line);border-radius:2em;overflow:hidden;}
+	#mgv .mgv-tag button {background:none;border:0;color:var(--mv-fg);font:inherit;font-size:0.9em;padding:0.3em 0.35em 0.3em 0.75em;cursor:pointer;min-height:32px;}
+	#mgv .mgv-tag button + button {padding:0.3em 0.75em 0.3em 0.35em;color:var(--mv-muted);}
+	#mgv-tagform {display:flex;gap:0.35em;margin:0;flex:1 1 11em;}
+	#mgv #mgv-tagin {flex:1;min-width:0;background:transparent;color:var(--mv-fg);border:1px solid var(--mv-line);border-radius:0.5em;padding:0.4em 0.6em;font:inherit;font-size:16px;}
+	@media (max-width:600px) {.mg-search {flex-wrap:wrap;} .mg-search input {flex:1 1 100%;} .mg-fsec {flex-direction:column;gap:0.3em;} .mg-fsec > b {flex:none;} .mg-filt {max-height:70vh;}}
 	.mg-seg button {min-height:36px;padding:0.35em 0.75em;}
 	.mg-sel {display:inline-flex;align-items:center;gap:0.35em;font-size:0.92em;color:var(--mg-muted);}
 	.mg-sel select {min-height:36px;padding:0.25em 0.4em;}
@@ -595,10 +631,11 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	body.mg-filling ins.adsbygoogle, body.mg-filling .google-auto-placed, body.mg-filling iframe[id^="aswift"], body.mg-filling iframe[id^="google_ads"], body.mg-filling #compact-nav {visibility:hidden !important;}
 	/* dark mode: restate the custom properties (the derived block would remap them) */
 	html body.dark-mode #mg.mg {--mg-fg:#e6e9ee;--mg-muted:#a3abb8;--mg-line:#343b47;--mg-card:#1d222b;--mg-soft:#252b35;--mg-hover:#2a3240;--mg-tile:#2a303b;--mg-drop:#20262f;--mg-dropb:#56607a;
-		--mg-honest:#1f2533;--mg-honestb:#3a4560;--mg-head:#eef0f4;--mg-shade:rgba(0,0,0,0.6);--mg-on:#fff;--mg-heart:#fb7185;--mg-sel:#a78bfa;--mg-bar:#1d222b;--mg-prog:#a78bfa;}
+		--mg-honest:#1f2533;--mg-honestb:#3a4560;--mg-head:#eef0f4;--mg-shade:rgba(0,0,0,0.6);--mg-on:#fff;--mg-heart:#fb7185;--mg-sel:#a78bfa;--mg-bar:#1d222b;--mg-prog:#a78bfa;--mg-selfg:#17131f;--mg-chip:#2b2740;--mg-chipb:#4d4570;}
 	html body.dark-mode #mg .mg-menu {background:#1d222b;}
 	html body.dark-mode #mg .mg-hb.mg-on {background:rgba(0,0,0,0.6);}
 	html body.dark-mode .mg-toast {background:#f3f4f6;color:#111827;}
+	html body.dark-mode .mg-toast button {color:#111827 !important;border-color:#6b7280;}
 	html body.dark-mode #mgv.mgv {--mv-bg:#07090d;--mv-fg:#f2f4f7;--mv-muted:#a2abb8;--mv-panel:rgba(18,22,30,0.86);--mv-panel2:#121722;--mv-line:rgba(255,255,255,0.12);--mv-btn:rgba(255,255,255,0.08);--mv-btnh:rgba(255,255,255,0.18);
 		--mv-acc:#a78bfa;--mv-heart:#fb7185;--mv-star:#fbbf24;--mv-track:rgba(255,255,255,0.22);--mv-loop:rgba(167,139,250,0.45);background:var(--mv-bg);color:var(--mv-fg);}
 	html body.dark-mode #mgv .mgv-nav {background:rgba(0,0,0,0.35);color:#fff;}
@@ -813,15 +850,15 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
         <meta name="author" content="Math Easy Solutions Staff">
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://mes.fm/gallery" />            <meta property="og:title" content="MES Gallery | Math Easy Solutions" />        <meta property="og:image" content="https://mes.fm/gallery/img/logo-big.png" />
-        <meta property="og:description" content="Free photo and video viewer for your own folders: fast thumbnails, rows / masonry / list, slideshow, zoom, video speed 0.25x-4x and A-B loops. Nothing is uploaded." />
+        <meta property="og:description" content="Free photo and video viewer for your folders with plain-words search: dates, places, tags, stars and on-device AI. Slideshow, zoom, video speed. No uploads." />
 
-        <meta name="description" content="Free photo and video viewer for your own folders: fast thumbnails, rows / masonry / list, slideshow, zoom, video speed 0.25x-4x and A-B loops. Nothing is uploaded.">            <meta name="twitter:card" content="summary">        <meta name="twitter:site" content="@MathEasySolns">
+        <meta name="description" content="Free photo and video viewer for your folders with plain-words search: dates, places, tags, stars and on-device AI. Slideshow, zoom, video speed. No uploads.">            <meta name="twitter:card" content="summary">        <meta name="twitter:site" content="@MathEasySolns">
         <meta name="twitter:title" content="MES Gallery">
-        <meta name="twitter:description" content="Free photo and video viewer for your own folders: fast thumbnails, rows / masonry / list, slideshow, zoom, video speed 0.25x-4x and A-B loops. Nothing is uploaded.">
+        <meta name="twitter:description" content="Free photo and video viewer for your folders with plain-words search: dates, places, tags, stars and on-device AI. Slideshow, zoom, video speed. No uploads.">
         <meta name="twitter:image" content="https://mes.fm/gallery/img/logo-big.png">
         <meta name="twitter:image:alt" content="MES Gallery">
         <script type="application/ld+json">
-        {"@context": "https://schema.org", "@type": "WebApplication", "name": "MES Gallery", "url": "https://mes.fm/gallery", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Free photo and video viewer in your browser: open a folder (with subfolders) and see thousands of pictures and videos in rows, squares, masonry or a list, grouped by day, month, folder or type. Big viewer with zoom, slideshow, rotation, favourites and star ratings, and video speed controls from 0.25x to 4x with frame steps and A-B loops. Nothing is uploaded."}
+        {"@context": "https://schema.org", "@type": "WebApplication", "name": "MES Gallery", "url": "https://mes.fm/gallery", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Free photo and video viewer in your browser: open a folder (with subfolders) and see thousands of pictures and videos in rows, squares, masonry or a list, grouped by day, month, folder or type. Search in plain words by date, place, camera, tags and stars, or by what a picture shows with AI that runs on your device. Big viewer with zoom, slideshow, rotation, favourites and star ratings, and video speed controls from 0.25x to 4x with frame steps and A-B loops. Nothing is uploaded."}
         </script>            <!-- Google Tag Manager -->
             <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
             new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
@@ -1018,7 +1055,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
                                                         <!-- (Responsive) Horizontal -->
                                                         <div class="outer-page-content">
                             <div class="page-content" role="main">                                    <div class="color-box"></div>
-                                    <h1 class="page-title">Photo and Video Viewer for Your Folders, Private and Fast</h1>                                        <p class="page-description">Free photo and video viewer in your browser: open a folder (with subfolders) and see thousands of pictures and videos in rows, squares, masonry or a list, grouped by day, month, folder or type. Big viewer with zoom, slideshow, rotation, favourites and star ratings, and video speed controls from 0.25x to 4x with frame steps and A-B loops. Nothing is uploaded.</p>                                    	<div id="main-content" data-tool data-text-scale>
+                                    <h1 class="page-title">Photo and Video Viewer for Your Folders, Private and Fast</h1>                                        <p class="page-description">Free photo and video viewer in your browser: open a folder (with subfolders) and see thousands of pictures and videos in rows, squares, masonry or a list, grouped by day, month, folder or type. Search in plain words by date, place, camera, tags and stars, or by what a picture shows with AI that runs on your device. Big viewer with zoom, slideshow, rotation, favourites and star ratings, and video speed controls from 0.25x to 4x with frame steps and A-B loops. Nothing is uploaded.</p>                                    	<div id="main-content" data-tool data-text-scale>
 	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
 	<div class="tu mg" id="mg">
 		<p class="mg-honest"><b>Private:</b> your photos and videos never leave this computer. The page reads them straight from the folder you open, in this browser tab; small thumbnails are kept in this browser so the next visit is instant. Nothing is uploaded.</p>
@@ -1063,7 +1100,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					</div>
 				</div>
 				<div class="mg-row mg-row2">
-					<div class="mg-search"><input class="tu-input" type="search" id="mg-q" placeholder="Search names and folders…" autocomplete="off" spellcheck="false" aria-label="Search names and folders"></div>
+					<div class="mg-search"><input class="tu-input" type="search" id="mg-q" placeholder="Search: last summer, videos over 2 min, Paris, 4+ stars…" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="Search in plain words: dates, places, tags, cameras, names"><button type="button" class="tu-btn mg-sm" id="mg-filtb" aria-expanded="false" aria-haspopup="true" title="Years, places, tags, cameras… with counts">Filters ▾</button><button type="button" class="tu-btn mg-sm mg-aib" id="mg-ai" aria-pressed="false" title="AI search: find pictures by what they show, on this device">✨ AI</button></div>
 					<div class="tu-seg mg-seg" role="group" aria-label="Show" id="mg-kind">
 						<button type="button" data-kind="all" aria-pressed="true">All</button><button type="button" data-kind="image" aria-pressed="false">Photos</button><button type="button" data-kind="video" aria-pressed="false">Videos</button><button type="button" data-kind="audio" aria-pressed="false" title="Sound files: MP3, M4A, WAV, FLAC, OGG…">Sounds</button><button type="button" data-kind="fav" aria-pressed="false" title="Favourites">♥</button><button type="button" data-kind="dups" aria-pressed="false" title="Pictures that are here more than once" hidden>Copies</button><button type="button" data-kind="hidden" aria-pressed="false" title="Files you hid: open one and press ↺ to show it again" hidden>Hidden</button>
 					</div>
@@ -1075,19 +1112,34 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					</select></label>
 					<button type="button" class="tu-btn tu-btn--ghost mg-sm mg-dir" id="mg-dir" title="Reverse the order">↓ Newest first</button>
 				</div>
+				<div class="mg-chips" id="mg-chips" hidden aria-label="What the search understood"></div>
+				<div class="mg-filt" id="mg-filt" hidden role="dialog" aria-label="Filters">
+					<div class="mg-fhead"><input class="tu-input" type="search" id="mg-fq" placeholder="Find a year, place, tag, camera…" autocomplete="off" aria-label="Find a filter"><button type="button" class="tu-btn tu-btn--ghost mg-sm" id="mg-fclose">Done</button></div>
+					<div class="mg-fbody" id="mg-fbody"></div>
+				</div>
+				<div class="mg-bar2 mg-aibox" id="mg-aibox" hidden>
+					<div class="mg-aitext"><b>✨ AI search</b> finds pictures by what they show: <i>dog on a beach</i>, <i>birthday cake</i>, <i>red car in the snow</i>. It also adds “More like this” in the viewer. It runs on this device: a model of 86 MB is downloaded once, and <b>your pictures are never uploaded</b>. It then goes through your library once, a few pictures a second.<br><span id="mg-aistate" role="status"></span></div>
+					<span class="mg-bar2-acts">
+						<button type="button" class="tu-btn tu-btn--primary mg-sm" id="mg-aigo">✨ Turn on (86 MB download, once)</button>
+						<button type="button" class="tu-btn tu-btn--ghost mg-sm" id="mg-aioff" hidden>Turn off</button>
+						<button type="button" class="tu-btn tu-btn--ghost mg-sm" id="mg-aiclose">Close</button>
+					</span>
+				</div>
 				<div class="mg-row mg-row3">
 					<div class="tu-seg mg-seg" role="group" aria-label="Layout" id="mg-view">
 						<button type="button" data-view="justified" aria-pressed="true" title="Rows that fill the width (J)">▤ Rows</button><button type="button" data-view="square" aria-pressed="false" title="Square tiles">▦ Squares</button><button type="button" data-view="masonry" aria-pressed="false" title="Columns, whole pictures">▥ Masonry</button><button type="button" data-view="list" aria-pressed="false" title="List with details">☰ List</button>
 					</div>
 					<label class="mg-size" id="mg-sizelab"><span aria-hidden="true">▫</span><input type="range" id="mg-size" min="80" max="440" step="10" value="200" aria-label="Thumbnail size"><span aria-hidden="true">◻</span></label>
 					<label class="mg-chk mg-chk2"><input type="checkbox" id="mg-names"> Names</label>
-					<button type="button" class="tu-btn tu-btn--ghost mg-sm" id="mg-selbtn" aria-pressed="false" title="Pick several files to hide at once (or Ctrl / Cmd-click a picture)">☑ Select</button>
+					<button type="button" class="tu-btn tu-btn--ghost mg-sm" id="mg-selbtn" aria-pressed="false" title="Pick several files to tag, favourite or hide at once (or Ctrl / Cmd-click a picture)">☑ Select</button>
 				</div>
 				<div class="mg-bar2" id="mg-selbar" hidden>
 					<span id="mg-selcount"></span>
 					<span class="mg-bar2-acts">
 						<button type="button" class="tu-btn tu-btn--ghost mg-sm" id="mg-selall">Select all showing</button>
 						<button type="button" class="tu-btn tu-btn--ghost mg-sm" id="mg-selnone">Clear</button>
+						<form class="mg-seltagf" id="mg-seltagform"><input class="tu-input" type="text" id="mg-seltag" list="mg-taglist" data-native-list="1" placeholder="Add a tag…" maxlength="80" autocomplete="off" aria-label="Tag the selected files" disabled><button type="submit" class="tu-btn mg-sm" id="mg-seltagb" disabled>Tag</button></form>
+						<button type="button" class="tu-btn tu-btn--ghost mg-sm" id="mg-selfav" disabled title="Favourite the selected files">♥</button>
 						<button type="button" class="tu-btn tu-btn--primary mg-sm" id="mg-selhide" disabled>✕ Hide selected</button>
 						<button type="button" class="tu-btn tu-btn--ghost mg-sm" id="mg-selcancel">Cancel</button>
 					</span>
@@ -1107,6 +1159,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			</div>
 		</div>
 
+		<datalist id="mg-taglist"></datalist>
 		<input type="file" id="mg-dirinput" webkitdirectory directory multiple hidden>
 		<input type="file" id="mg-fileinput" accept="image/*,video/*,audio/*,.heic,.heif,.mkv,.avi,.mov" multiple hidden>
 
@@ -1117,9 +1170,21 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<ol>
 				<li><b>Open a folder</b> (subfolders included) or pick some files. You can also drag a folder or files onto the page.</li>
 				<li>Choose a layout: <b>Rows</b> (every row fills the width, like Google Photos), <b>Squares</b>, <b>Masonry</b> (whole pictures in columns) or <b>List</b> with the details. The slider sets the thumbnail size.</li>
-				<li><b>Group</b> by day, month, year, folder or photos / videos, <b>sort</b> by date, name, size, type, rating or picture size, and <b>search</b> by name or folder (<code>beach -2019</code> leaves out names with 2019, <code>.mp4</code> shows one file type).</li>
+				<li><b>Group</b> by day, month, year, folder or photos / videos, and <b>sort</b> by date, name, size, type, rating or picture size.</li>
+				<li><b>Search in plain words</b> (see below), or press <b>Filters</b> to pick from the years, places, tags and cameras in your own library.</li>
 				<li>Click a picture to open it. Use the arrow keys or swipe, scroll or pinch to zoom, drag to look around, and press <b>P</b> or Space for a slideshow.</li>
 			</ol>
+			<h3>Search your photos in plain words</h3>
+			<p>Type what you remember. Each part the search understands turns into a chip under the box, so you can see how it was read and take one out with a click. All parts have to fit; put <b>or</b> between two for either one, and <b>-</b>, <b>not</b> or <b>without</b> in front to leave something out.</p>
+			<dl>
+				<dt>When</dt><dd><code>last summer</code>, <code>Dec 2024</code>, <code>june 5-12 2023</code>, <code>between 2019 and 2021</code>, <code>before March 2020</code>, <code>last weekend</code>, <code>3 years ago</code>, <code>christmas</code> (every year), <code>sunday mornings</code>, <code>90s</code></dd>
+				<dt>What kind</dt><dd><code>videos</code>, <code>screenshots</code>, <code>selfies</code>, <code>panoramas</code>, <code>portrait</code>, <code>square</code>, <code>.heic</code>, <code>4k</code>, <code>videos over 2 minutes</code>, <code>photos under 1 mb</code>, <code>over 12 mp</code></dd>
+				<dt>Where</dt><dd><code>Vancouver</code>, <code>Italy</code>, <code>near Paris</code>, <code>no location</code>. Photos from a phone usually carry their GPS position; the town is looked up in a list inside this page, so the position is never sent anywhere.</dd>
+				<dt>Camera</dt><dd><code>iPhone</code>, <code>Canon</code>, <code>camera:"EOS R5"</code></dd>
+				<dt>Yours</dt><dd><code>#family</code>, <code>untagged</code>, <code>4+ stars</code>, <code>favourites</code>, <code>folder:holiday</code>. Add tags in the details panel of the viewer (<b>I</b>), or to many files at once with Select. Keywords saved in the files by Lightroom, digiKam and others count too.</dd>
+				<dt>What it shows</dt><dd>With <b>✨ AI</b> on: <code>dog on a beach</code>, <code>birthday cake 2023</code>, <code>sunset -people</code>. It works on your device with a small open model (TinyCLIP, 86 MB, downloaded once) and gets most things right, not all.</dd>
+				<dt>Together</dt><dd><code>beach photos last summer in Vancouver 4+ stars -screenshots</code></dd>
+			</dl>
 			<h3>Keyboard shortcuts in the viewer</h3>
 			<dl>
 				<dt>← → / Home End</dt><dd>Previous / next, first / last</dd>
@@ -1141,13 +1206,15 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			</dl>
 			<h3>Questions</h3>
 			<h4>Is anything uploaded?</h4>
-			<p>No. The browser reads the files you open directly from your disk. Thumbnails, your favourites and star ratings are stored in this browser only (clear them with "Forget saved thumbnails" in the Open menu, or by clearing the site's data).</p>
+			<p>No. The browser reads the files you open directly from your disk. AI search runs on your device too: it downloads a model, it does not send pictures. Thumbnails, your favourites, tags and star ratings are stored in this browser only (clear them with "Forget saved thumbnails" in the Open menu, or by clearing the site's data).</p>
 			<h4>Which browsers work best?</h4>
 			<p><b>Chrome, Edge and Opera</b> on a computer can open a folder and remember it, so next time one click ("Open … again") brings your photos back. <b>Firefox, Safari and Brave</b> open folders with the browser's own "upload a folder" window instead (nothing is actually uploaded, the word is just the browser's); they have to be picked again on each visit. In Brave you can turn on the better way at <code>brave://flags/#file-system-access-api</code>. On phones, use "Open photos or videos".</p>
 			<h4>Why does a file show a plain tile?</h4>
 			<p>Browsers can only show the picture and video formats they understand. JPEG, PNG, GIF, WebP, AVIF, MP4, MOV (H.264) and WebM work everywhere; HEIC photos only show in Safari, and AVI, WMV or FLV videos need converting first, for example with the <a href="/convert-video">MES Video Converter</a>.</p>
 			<h4>Where does the date come from?</h4>
 			<p>From the "date taken" saved in the photo by the camera (EXIF) when there is one, else a date in the file name (like <code>IMG_20240501_…</code>), else the date the file was last changed.</p>
+			<h4>How does it know the place?</h4>
+			<p>From the GPS position saved in the photo or video. The nearest town comes from a list on this page (<a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a>, CC BY 4.0), so nothing is looked up online.</p>
 			<h4>Can I edit a photo?</h4>
 			<p>Yes: "Edit in Photo Editor" in the viewer copies the photo and opens the <a href="/photo">MES Photo Editor</a> in a new tab; press Ctrl+V (⌘V on a Mac) there to paste it in.</p>
 			<h4>Can I install it like an app?</h4>
@@ -1221,7 +1288,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/gallery/js/gallery.js?v=7" defer></script>
+	<script src="/gallery/js/gallery.js?v=8" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

@@ -4,14 +4,16 @@
    thumbnails (createImageBitmap / OffscreenCanvas, video poster frames, cached in IndexedDB), the virtualised grid, and the viewer. */
 (function () {
 	'use strict';
-	var G = window.MESGallery, X = window.MESExif;
+	var G = window.MESGallery, X = window.MESExif, S = window.MESGallerySearch, MT = window.MESGalleryMeta, AI = window.MGAI;
+	/* the desktop and phone apps hand over files that are not File objects (see HOST below) */
+	var HOST = window.MESGalleryHost || null;
 	var root = document.getElementById('mg');
 	if (!root || !G) return;
 	function $(id) { return document.getElementById(id); }
 	function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
 	function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 	var KEY = 'mes-gallery:v1';
-	var P = { view: 'justified', size: 200, group: 'month', sort: 'date', dir: -1, kind: 'all', sub: true, names: false, slide: 4, fit: 'fit', pct: 100, noUp: false, vol: 1, muted: false, strip: true, info: false, loopAll: false, vidFull: true, lastRate: 1.5, fill: false, vbVert: false, vbPos: null, vbHide: false, shotCopy: true, shotSave: true };
+	var P = { view: 'justified', size: 200, group: 'month', sort: 'date', dir: -1, kind: 'all', sub: true, names: false, slide: 4, fit: 'fit', pct: 100, noUp: false, vol: 1, muted: false, strip: true, info: false, loopAll: false, vidFull: true, lastRate: 1.5, fill: false, vbVert: false, vbPos: null, vbHide: false, shotCopy: true, shotSave: true, ai: false, aiSort: true };
 	try { var sv = JSON.parse(localStorage.getItem(KEY) || '{}'); for (var k in sv) if (k in P) P[k] = sv[k]; } catch (e) {}
 	if (P.kind === 'hidden' || P.kind === 'dups') P.kind = 'all';
 	function save() { try { var o = Object.assign({}, P); if (o.kind === 'hidden' || o.kind === 'dups') o.kind = 'all'; localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
@@ -22,9 +24,9 @@
 		if (dbp) return dbp;
 		dbp = new Promise(function (res) {
 			try {
-				var r = indexedDB.open('mes-gallery', 1);
-				r.onupgradeneeded = function () { var d = r.result; ['thumbs', 'meta', 'kv'].forEach(function (s) { if (!d.objectStoreNames.contains(s)) d.createObjectStore(s); }); };
-				r.onsuccess = function () { res(r.result); };
+				var r = indexedDB.open('mes-gallery', 2);
+				r.onupgradeneeded = function () { var d = r.result; ['thumbs', 'meta', 'kv', 'emb'].forEach(function (s) { if (!d.objectStoreNames.contains(s)) d.createObjectStore(s); }); };
+				r.onsuccess = function () { r.result.onversionchange = function () { r.result.close(); dbp = null; }; res(r.result); };
 				r.onerror = r.onblocked = function () { res(null); };
 			} catch (e) { res(null); }
 		});
@@ -45,17 +47,24 @@
 
 	/* ratings / favourites: {rkey: {f: 1, r: 0-5}} keyed by name + size, so they survive moving a file to another folder */
 	var RT = {};
-	iget('kv', 'ratings').then(function (v) { if (v && typeof v === 'object') { RT = v; if (ALL.length) refresh(); } });
+	iget('kv', 'ratings').then(function (v) { if (v && typeof v === 'object') { RT = v; tagCache = null; if (ALL.length) refresh(); } });
 	var rtTimer = 0;
 	function saveRT() { clearTimeout(rtTimer); rtTimer = setTimeout(function () { iput('kv', 'ratings', RT); }, 300); }
 	function rating(it) { return RT[it.rkey] || {}; }
+	/* tags: your own (kept with the stars, so they survive moving the file) + the keywords other photo programs saved inside the file */
+	function tagsOf(it) { var r = RT[it.rkey], a = (r && r.t) || null; if (!it.ftags || !it.ftags.length) return a || []; var no = (r && r.xt) || []; return (a || []).concat(it.ftags.filter(function (t) { return (!a || a.indexOf(t) < 0) && no.indexOf(t) < 0; })); }
+	function starsOf(it) { var r = RT[it.rkey]; return !r ? (it.fr || it.hfav ? { r: it.fr || 0, f: it.hfav ? 1 : 0 } : {}) : it.fr && r.r == null ? Object.assign({}, r, { r: it.fr }) : r; }
 	/* hidden files: {hideKey: time hidden}; the files themselves are never touched */
 	var HID = {}, hidTimer = 0;
 	iget('kv', 'hidden').then(function (v) { if (v && typeof v === 'object') { HID = v; if (ALL.length) refresh(true); } });
 	function saveHID() { clearTimeout(hidTimer); hidTimer = setTimeout(function () { iput('kv', 'hidden', HID); }, 200); }
 	function isHidden(it) { return !!HID[G.hideKey(it)]; }
 	function hiddenCount() { var n = 0; for (var i = 0; i < ALL.length; i++) if (HID[G.hideKey(ALL[i])]) n++; return n; }
-	function setRating(it, patch) { var r = Object.assign({}, RT[it.rkey] || {}, patch); if (!r.f && !r.r) delete RT[it.rkey]; else RT[it.rkey] = r; saveRT(); }
+	function setRating(it, patch) { var r = Object.assign({}, RT[it.rkey] || {}, patch); if (patch.r === 0 && it.fr) r.r = 0; if (!r.f && !r.r && !(r.t && r.t.length) && !(r.xt && r.xt.length) && !it.fr && !it.hfav) delete RT[it.rkey]; else RT[it.rkey] = r; saveRT(); }
+	function addTag(list, t) { t = S.cleanTag(t); if (!t) return ''; var known = allTags().filter(function (x) { return S.fold(x) === S.fold(t); })[0]; t = known || t; list.forEach(function (it) { if (tagsOf(it).indexOf(t) >= 0) return; var r = RT[it.rkey] || {}; setRating(it, { t: (r.t || []).concat([t]), xt: (r.xt || []).filter(function (x) { return x !== t; }) }); }); tagCache = null; return t; }
+	function dropTag(list, t) { list.forEach(function (it) { var r = RT[it.rkey] || {}, p = { t: (r.t || []).filter(function (x) { return x !== t; }) }; if (it.ftags && it.ftags.indexOf(t) >= 0) p.xt = (r.xt || []).concat([t]); setRating(it, p); }); tagCache = null; }
+	var tagCache = null;
+	function allTags() { if (tagCache) return tagCache; var m = {}; ALL.forEach(function (it) { tagsOf(it).forEach(function (t) { m[t] = (m[t] || 0) + 1; }); }); Object.keys(RT).forEach(function (k) { (RT[k].t || []).forEach(function (t) { m[t] = m[t] || 0; }); }); return (tagCache = Object.keys(m).sort(function (a, b) { return m[b] - m[a] || (a < b ? -1 : 1); })); }
 
 	/* ---------------- toast ---------------- */
 	var toastEl = el('div', 'mg-toast'), toastT = 0;
@@ -65,6 +74,14 @@
 		if (action) { var b = el('button', '', esc(action.label)); b.type = 'button'; b.onclick = function () { toastEl.classList.remove('mg-show'); action.fn(); }; toastEl.appendChild(b); }
 		toastEl.classList.add('mg-show'); clearTimeout(toastT); toastT = setTimeout(function () { toastEl.classList.remove('mg-show'); }, ms || (action ? 6000 : 2600));
 	}
+
+	/* ---------------- where a file's bytes come from ----------------
+	   On the web every item has it.file (a File). In the apps window.MESGalleryHost supplies items without one: {name, path, folder, kind, size, mtime,
+	   url (playable address) or host.url(it) -> Promise, host.thumb(it, px) -> Promise<Blob | null>, host.read(it, a, b) -> Promise<ArrayBuffer>}. */
+	function bytesOf(it, a, b) { return it.file ? it.file.slice(a, b).arrayBuffer() : Promise.resolve(HOST.read(it, a, Math.min(b, it.size || b))); }
+	function urlOf(it) { if (it.file) return Promise.resolve(URL.createObjectURL(it.file)); return it.url ? Promise.resolve(it.url) : Promise.resolve(HOST.url(it)); }
+	function freeUrl(u) { if (u && u.slice(0, 5) === 'blob:') URL.revokeObjectURL(u); }
+	function fileOf(it) { return it.file ? Promise.resolve(it.file) : urlOf(it).then(function (u) { return fetch(u); }).then(function (r) { return r.blob(); }).then(function (b) { return new File([b], it.name, { type: G.mimeOf(it.name) || b.type, lastModified: it.mtime || 0 }); }); }
 
 	/* ---------------- opening ---------------- */
 	var ALL = [], VIEW = [], LAY = null, uid = 0, rootName = '', rootHandle = null, scanGen = 0;
@@ -89,9 +106,23 @@
 			named: G.nameDate(name), taken: 0, w: 0, h: 0, dur: 0, ar: 0, rkey: G.rateKey(name, file.size), meta: false };
 		return it;
 	}
+	/* items the app found by itself (window.MESGalleryHost) */
+	function mkHostItem(o) {
+		var kind = o.kind || G.kindOf(o.name, o.mime); if (!kind) return null;
+		return { id: ++uid, file: null, hid: o.id, url: o.url || '', name: o.name, folder: o.folder || '', path: o.path || (o.folder ? o.folder + '/' : '') + o.name, kind: kind, ext: G.ext(o.name) || (o.mime || '').split('/')[1] || '', size: o.size || 0, mtime: o.mtime || 0,
+			named: G.nameDate(o.name), taken: o.taken || 0, w: o.w || 0, h: o.h || 0, dur: o.dur || 0, ar: o.w && o.h ? o.w / o.h : 0, gps: o.gps || null, hfav: !!o.fav, rkey: o.rkey || G.rateKey(o.name, o.size), meta: !!o.meta, full: o.full || '' };
+	}
+	/* open: index of the item to show at once (a file opened from Finder / Explorer / another app), -1 = just the grid */
+	function openHost(list, name, open, append) {
+		var gen = append && ALL.length ? scanGen : begin(name || 'Photos'), items = list.map(mkHostItem);
+		addItems(items, gen);
+		var first = open >= 0 ? items[open] : null; if (first) first = ALL.filter(function (x) { return G.sameFile(x, first); })[0];
+		if (append) { refresh(); metaPass(gen); } else finish(gen);
+		if (first) { if (first.vi == null || VIEW[first.vi] !== first) { P.kind = 'all'; $('mg-q').value = ''; refresh(); } setTimeout(function () { if (VIEW[first.vi] === first) openViewer(first.vi); }, 30); }
+	}
 	function begin(name) {
 		scanGen++; stopQueues(); closeViewer(true);
-		ALL = []; VIEW = []; rootName = name || 'Photos'; seenKeys = new Set(); SEL.clear(); setSelMode(false); DUPN = 0; if (P.kind === 'hidden' || P.kind === 'dups') P.kind = 'all';
+		ALL = []; VIEW = []; tagCache = null; LIKE = null; aiGen++; rootName = name || 'Photos'; seenKeys = new Set(); SEL.clear(); setSelMode(false); DUPN = 0; if (P.kind === 'hidden' || P.kind === 'dups') P.kind = 'all';
 		thumbURL.forEach(function (u) { URL.revokeObjectURL(u); }); thumbURL.clear(); thumbOrder = [];
 		$('mg-start').hidden = true; $('mg-app').hidden = false; $('mg-name').textContent = rootName;
 		$('mg-canvas').innerHTML = ''; rendered.clear(); heads.clear();
@@ -235,7 +266,7 @@
 		else if (a === 'close') { begin(''); $('mg-app').hidden = true; $('mg-start').hidden = false; P.fill = false; applyFill(); }
 		else if (a === 'dups') findDups();
 		else if (a === 'unhideall') { var hs = ALL.filter(isHidden); if (!hs.length) { toast('Nothing is hidden in this folder.'); return; } setHidden(hs, false); }
-		else if (a === 'clearcache') { Promise.all([iclear('thumbs'), iclear('meta')]).then(function () { toast('Saved thumbnails forgotten. Favourites and ratings are kept.'); }); }
+		else if (a === 'clearcache') { Promise.all([iclear('thumbs'), iclear('meta'), iclear('emb')]).then(function () { EMB.clear(); hitCache = {}; toast('Saved thumbnails and AI notes forgotten. Favourites, stars and tags are kept.'); }); }
 	});
 
 	/* ---------------- progress ---------------- */
@@ -248,61 +279,89 @@
 
 	/* ---------------- metadata pass: picture size + orientation from the header, EXIF date. Cached in IndexedDB. ---------------- */
 	function metaKey(it) { return G.thumbKey(it, 0); }
-	function readSlice(f, n) { return f.slice(0, n).arrayBuffer().then(function (b) { return new Uint8Array(b); }); }
+	var MV = 3;   // version of what the pass reads: a higher number reads the files again once (3 = place, camera, keywords, video date)
+	function readSlice(it, n) { return bytesOf(it, 0, n).then(function (b) { return new Uint8Array(b); }); }
 	function metaPass(gen) {
 		var todo = ALL.filter(function (it) { return !it.meta; }), done = 0, total = todo.length, i = 0, active = 0, changed = 0;
-		if (!total) return;
+		if (!total) { placePass(gen); return; }
 		function tick() {
 			if (gen !== scanGen) return;
 			while (active < 8 && i < todo.length) one(todo[i++]);
-			if (!active && i >= todo.length) { progress(null); refresh(true); return; }
+			if (!active && i >= todo.length) { progress(null); placePass(gen); refresh(true); return; }
 		}
 		function one(it) {
 			active++;
 			iget('meta', metaKey(it)).then(function (m) {
-				if (m) { applyMeta(it, m); return; }
-				if (it.kind !== 'image') { it.meta = true; return; }
-				return readSlice(it.file, 65536).then(function (u8) {
-					var s = G.imageSize(u8), ex = null;
-					if (!s && u8[0] === 0xFF && u8[1] === 0xD8 && it.size > 65536) return readSlice(it.file, 524288).then(function (u) { return done2(u); });
-					return done2(u8);
-					function done2(u) {
-						s = G.imageSize(u);
-						try { ex = X ? X.parse(u.buffer.byteLength === u.length ? u.buffer : u.slice().buffer) : null; } catch (e) { ex = null; }
-						var dt = null; if (ex && ex.rows) ex.rows.forEach(function (r) { if (r.name === 'Date taken' && !dt) dt = G.exifDate(r.value); });
-						if (!s) { var sn = G.sniff(u); if (sn && sn.kind !== it.kind) it.kind = sn.kind; }
-						var m2 = { w: s ? s.w : 0, h: s ? s.h : 0, o: s ? s.o : 1, taken: dt || 0 };
-						applyMeta(it, m2); iput('meta', metaKey(it), m2);
-					}
-				});
+				if (m && (m.v >= MV || it.kind === 'audio')) { applyMeta(it, m); return; }
+				if (it.kind === 'audio') { it.meta = true; return; }
+				return readMeta(it, m || {}).then(function (m2) { m2.v = MV; applyMeta(it, m2); iput('meta', metaKey(it), m2); });
 			}).catch(function () { it.meta = true; }).then(function () {
 				active--; done++; changed++;
 				if (changed > 60 || done === total) { changed = 0; relayoutSoon(); }
-				if (done % 25 === 0 || done === total) progress('Reading dates and sizes… ' + done.toLocaleString() + ' of ' + total.toLocaleString(), done / total);
+				if (done % 25 === 0 || done === total) progress('Reading dates, places and sizes… ' + done.toLocaleString() + ' of ' + total.toLocaleString(), done / total);
 				tick();
 			});
 		}
 		tick();
+	}
+	/* what the file itself says: size, date, place, camera, keywords. old = a record from an earlier version (its video length and "can't show" are kept) */
+	function readMeta(it, old) {
+		var m = { w: old.w || 0, h: old.h || 0, taken: 0, dur: old.dur || 0 }; if (old.bad) m.bad = old.bad;
+		if (it.kind === 'video') {
+			if (!/^(mp4|m4v|mov|3gp|qt)$/.test(it.ext)) return Promise.resolve(m);
+			return MT.findMoov(function (a, b) { return bytesOf(it, a, b).then(function (x) { return new Uint8Array(x); }); }, it.size).then(function (u) {
+				if (!u) return m;
+				var v = MT.mp4Meta(u); if (!m.w && v.w) { m.w = v.w; m.h = v.h; } m.taken = v.taken; m.dur = m.dur || v.dur; if (v.gps) m.gps = v.gps; if (v.cam) m.cam = v.cam; return m;
+			}, function () { return m; });
+		}
+		var heic = /^(heic|heif|avif)$/.test(it.ext);
+		return readSlice(it, heic ? 393216 : 65536).then(function (u8) {
+			if (!heic && !G.imageSize(u8) && u8[0] === 0xFF && u8[1] === 0xD8 && it.size > 65536) return readSlice(it, 524288);
+			return u8;
+		}).then(function (u) {
+			var s = heic ? MT.heicSize(u) : G.imageSize(u), ex = null, buf = heic ? MT.heicExif(u) : u.buffer.byteLength === u.length ? u.buffer : u.slice().buffer;
+			try { ex = X && buf ? X.parse(buf) : null; } catch (e) { ex = null; }
+			if (ex && ex.rows) {
+				var by = {}; ex.rows.forEach(function (r) { if (by[r.name] == null) by[r.name] = r.value; });
+				m.taken = G.exifDate(by['Date taken']) || 0;
+				var mk = String(by['Camera make'] || '').trim(), mo = String(by['Camera model'] || '').trim(); if (mk || mo) { mk = mk.replace(/ (corporation|co\.?,? ?ltd\.?|inc\.?|imaging.*|electronics)$/i, ''); m.cam = (mo.toLowerCase().indexOf(mk.toLowerCase().split(' ')[0]) === 0 ? mo : mk + ' ' + mo).trim().slice(0, 60); }
+				if (/front/i.test(by['Lens model'] || '')) m.front = 1;
+				if (by.Description && !/^(olympus|sony|samsung|minolta|digital camera|dcim|default|screenshot)/i.test(by.Description)) m.desc = String(by.Description).slice(0, 200);
+				if (ex.gps && isFinite(ex.gps.lat) && isFinite(ex.gps.lon)) m.gps = [ex.gps.lat, ex.gps.lon];
+			}
+			var xm = MT.xmpInfo(u); if (xm) { if (xm.tags.length) m.ftags = xm.tags; if (xm.r) m.fr = xm.r; }
+			if (!s) { var sn = G.sniff(u); if (sn && sn.kind !== it.kind) it.kind = sn.kind; }
+			if (s) { m.w = s.w; m.h = s.h; m.o = s.o; }
+			return m;
+		});
 	}
 	function applyMeta(it, m) {
 		it.meta = true;
 		if (m.w && m.h) { it.w = m.w; it.h = m.h; it.ar = m.w / m.h; }
 		if (m.taken) it.taken = m.taken;
 		if (m.dur) it.dur = m.dur;
+		if (m.gps) it.gps = m.gps; if (m.cam) it.cam = m.cam; if (m.front) it.front = 1; if (m.desc) it.desc = m.desc; if (m.ftags) { it.ftags = m.ftags; tagCache = null; } if (m.fr) it.fr = m.fr;
+		if (PLACES && it.gps) it.place = PLACES.at(it.gps[0], it.gps[1]);
 		if (m.bad && m.bad !== 'video') it.bad = m.bad;   // 'video' = old thumbnail-only failures (iPhone): try again
 	}
+	/* town names for GPS positions: a list on this page (no position is sent anywhere), loaded only when a photo has a position */
+	var PLACES = null, placesP = null;
+	function loadPlaces() { return placesP || (placesP = fetch((window.MES_GALLERY_DATA || '/gallery/data/') + 'places.json').then(function (r) { return r.json(); }).then(function (j) { PLACES = new MT.Places(j); return PLACES; }, function () { placesP = null; return null; })); }
+	function placePass(gen) { if (!ALL.some(function (it) { return it.gps && !it.place; })) { aiPass(gen); return; } loadPlaces().then(function (p) { if (!p || gen !== scanGen) return; ALL.forEach(function (it) { if (it.gps && !it.place) it.place = p.at(it.gps[0], it.gps[1]); }); refresh(true); }).then(function () { aiPass(gen); }); }
 
 	/* ---------------- filtering, sorting, layout ---------------- */
 	function isAV(it) { return !!it && (it.kind === 'video' || it.kind === 'audio'); }   // plays (video or sound)
 	function aspectOf(it) { return it.ar || (it.kind === 'video' ? 16 / 9 : it.kind === 'audio' ? 1 : 4 / 3); }
+	/* stars and hearts including the ones saved in the files / the phone's own library */
+	function effRT() { if (P.sort !== 'rating' && P.kind !== 'fav') return RT; var o = Object.assign({}, RT); ALL.forEach(function (it) { if (it.fr || it.hfav) o[it.rkey] = starsOf(it); }); return o; }
 	function refresh(keep) {
 		var nh = hiddenCount();
 		if (P.kind === 'dups' && !DUPN) P.kind = 'all';
 		var kb = $('mg-kind').querySelector('[data-kind=hidden]'); kb.hidden = false; kb.textContent = 'Hidden ' + nh;
 		var db2 = $('mg-kind').querySelector('[data-kind=dups]'); db2.hidden = !DUPN; db2.textContent = 'Copies ' + DUPN;
 		syncBar(); syncSel();
-		var list = G.filterItems(ALL, { q: $('mg-q').value, kind: P.kind, hidden: HID }, RT);
-		VIEW = G.sortItems(list, P.sort, P.dir, RT, 7);
+		var list = searchItems(G.filterItems(ALL, { kind: P.kind, hidden: HID }, effRT()));
+		VIEW = BEST ? list.sort(function (a, b) { return (BEST.get(b) || 0) - (BEST.get(a) || 0); }) : G.sortItems(list, P.sort, P.dir, effRT(), 7);
 		if (P.kind === 'dups') VIEW.sort(function (a, b) { return (a._dup - b._dup) || (a._dupI - b._dupI); });
 		VIEW.forEach(function (it, i) { it.vi = i; });
 		var s = G.summary(ALL.filter(function (it) { return !isHidden(it); })), st = [];
@@ -316,8 +375,9 @@
 		$('mg-stats').textContent = '· ' + st.join(' · ');
 		$('mg-dupbar').hidden = P.kind !== 'dups';
 		var em = $('mg-empty');
+		paintChips();
 		if (!ALL.length) { em.hidden = false; em.textContent = scanGen && $('mg-prog').hidden ? 'No photos, videos or sound files here. Try another folder, or tick "Include subfolders".' : ''; }
-		else if (!VIEW.length) { em.hidden = false; em.textContent = P.kind === 'fav' ? 'No favourites yet: tap ♥ on a picture to add it.' : P.kind === 'hidden' ? 'Nothing is hidden. Hide a picture with the ✕ on its thumbnail (or "Hide file" in the viewer) to keep it out of the gallery; the file stays on your computer, and it shows up here.' : ALL.every(isHidden) ? 'Everything here is hidden. Press "Hidden" above to see them again.' : 'Nothing matches your search.'; }
+		else if (!VIEW.length) { em.hidden = false; var et = P.kind === 'fav' ? 'No favourites yet: tap ♥ on a picture to add it.' : P.kind === 'hidden' ? 'Nothing is hidden. Hide a picture with the ✕ on its thumbnail (or "Hide file" in the viewer) to keep it out of the gallery; the file stays on your computer, and it shows up here.' : ALL.every(isHidden) ? 'Everything here is hidden. Press "Hidden" above to see them again.' : emptySearch(em); if (et) em.textContent = et; }
 		else em.hidden = true;
 		if (lastKind !== P.kind) { lastKind = P.kind; rendered.forEach(function (n) { n.remove(); }); rendered.clear(); }
 		relayout(!!keep);
@@ -339,7 +399,7 @@
 			var vis = G.visible(LAY.tiles, vt, vt + 10);
 			if (vis.length) { anchor = LAY.tiles[vis[0]].it; off = LAY.tiles[vis[0]].y - vt; }
 		}
-		var groups = G.groupItems(VIEW, P.kind === 'dups' ? 'dup' : P.group);
+		var groups = G.groupItems(VIEW, P.kind === 'dups' ? 'dup' : BEST ? 'none' : P.group);
 		var gap = P.view === 'list' ? 0 : P.size < 130 ? 3 : 5;
 		LAY = G.layout(groups, { width: scrollW(), size: P.view === 'square' ? P.size * 0.85 : P.size, gap: gap, view: P.view, headH: 44, listH: 56 }, aspectOf);
 		LAY.groups = groups;
@@ -388,7 +448,7 @@
 		pumpThumbs();
 	}
 	function tileInner(it, isList) {
-		var r = rating(it), heart = '<button type="button" class="mg-hb' + (r.f ? ' mg-on' : '') + '" data-fav="1" aria-label="Favourite" aria-pressed="' + (!!r.f) + '" tabindex="-1">♥</button>';
+		var r = starsOf(it), heart = '<button type="button" class="mg-hb' + (r.f ? ' mg-on' : '') + '" data-fav="1" aria-label="Favourite" aria-pressed="' + (!!r.f) + '" tabindex="-1">♥</button>';
 		var hid = isHidden(it), xb = '<button type="button" class="mg-xb" data-hide="1" tabindex="-1" title="' + (hid ? 'Show it again' : 'Hide from the gallery (Delete). The file is not deleted.') + '" aria-label="' + (hid ? 'Show again' : 'Hide') + '">' + (hid ? '↺' : '✕') + '</button>';
 		var keep = P.kind === 'dups' && it._dupI === 0 ? '<span class="mg-keep">Oldest copy</span>' : '';
 		var pick = '<span class="mg-pick" aria-hidden="true">✓</span>';
@@ -420,7 +480,7 @@
 		var t = e.target.closest('.mg-t'); if (!t) return;
 		var it = byId(+t.dataset.id); if (!it) return;
 		if (e.target.closest('[data-hide]')) { setHidden([it], !isHidden(it)); return; }
-		if (e.target.closest('[data-fav]')) { var on = !rating(it).f; setRating(it, { f: on ? 1 : 0 }); updateTile(t, it); if (P.kind === 'fav' || P.sort === 'rating') refresh(); return; }
+		if (e.target.closest('[data-fav]')) { var on = !starsOf(it).f; setRating(it, { f: on ? 1 : 0 }); updateTile(t, it); if (P.kind === 'fav' || P.sort === 'rating') refresh(); return; }
 		if (selMode || e.ctrlKey || e.metaKey || e.shiftKey) { pickClick(it, e.shiftKey); return; }
 		openViewer(it.vi, t);
 	});
@@ -474,17 +534,22 @@
 		var key = G.thumbKey(it, TPX);
 		return iget('thumbs', key).then(function (rec) {
 			if (rec && rec.b) { if (rec.w && !it.ar) { it.w = it.w || rec.w; it.h = it.h || rec.h; it.ar = rec.w / rec.h; relayoutSoon(); } if (rec.dur) it.dur = rec.dur; return URL.createObjectURL(rec.b); }
-			if (it.ext === 'svg') { var u = URL.createObjectURL(it.file); return probeImg(u).then(function (d) { if (d && !it.ar) { it.ar = d.w / d.h; relayoutSoon(); } return u; }); }
+			if (!it.file && HOST && HOST.thumb) return Promise.resolve(HOST.thumb(it, TPX)).catch(function () { return null; }).then(function (r) { return r ? keep(r) : local(); });
+			return local();
+			function local() {
+			if (it.ext === 'svg' && it.file) { var u = URL.createObjectURL(it.file); return probeImg(u).then(function (d) { if (d && !it.ar) { it.ar = d.w / d.h; relayoutSoon(); } return u; }); }
 			var make = it.kind === 'video' ? videoThumb(it) : it.kind === 'audio' ? audioThumb(it) : imageThumb(it);
-			return make.then(function (r) {
+			return make.then(keep, function () { return null; });
+			}
+			function keep(r) {
 				if (!r) return null;
 				var rec2 = { b: r.blob, w: r.w, h: r.h, dur: r.dur || 0 };
 				iput('thumbs', key, rec2);
 				var newAr = r.w && r.h ? r.w / r.h : 0;
 				if (newAr && (!it.ar || Math.abs(newAr - it.ar) > 0.02)) { it.ar = newAr; it.w = it.w || r.w; it.h = it.h || r.h; relayoutSoon(); }
-				if (r.dur) { it.dur = r.dur; iput('meta', metaKey(it), { w: r.w, h: r.h, dur: r.dur }); }
+				if (r.dur) { it.dur = r.dur; saveMeta(it, { w: r.w, h: r.h, dur: r.dur }); }
 				return URL.createObjectURL(r.blob);
-			}, function () { return null; });
+			}
 		});
 	}
 	function probeImg(url) { return new Promise(function (res) { var i = new Image(); i.onload = function () { res({ w: i.naturalWidth || 300, h: i.naturalHeight || 300, img: i }); }; i.onerror = function () { res(null); }; i.src = url; }); }
@@ -506,27 +571,27 @@
 	}
 	function imageThumb(it) {
 		if (typeof createImageBitmap === 'function') {
-			return createImageBitmap(it.file, { imageOrientation: 'from-image' }).then(function (bm) {
+			return fileOf(it).then(function (f) { return createImageBitmap(f, { imageOrientation: 'from-image' }); }).then(function (bm) {
 				return drawThumb(bm, bm.width, bm.height).then(function (r) { bm.close && bm.close(); return r; });
 			}, function () { return imgElThumb(it); });
 		}
 		return imgElThumb(it);
 	}
 	function imgElThumb(it) {
-		var u = URL.createObjectURL(it.file);
-		return probeImg(u).then(function (d) {
-			if (!d) { URL.revokeObjectURL(u); markBad(it, 'image'); return null; }
-			return drawThumb(d.img, d.w, d.h).then(function (r) { URL.revokeObjectURL(u); return r; });
-		});
+		return urlOf(it).then(function (u) { return probeImg(u).then(function (d) {
+			if (!d) { freeUrl(u); markBad(it, 'image'); return null; }
+			return drawThumb(d.img, d.w, d.h).then(function (r) { freeUrl(u); return r; });
+		}); });
 	}
-	function markBad(it, what) { it.bad = what; iput('meta', metaKey(it), { w: it.w, h: it.h, taken: it.taken, bad: what }); var n = rendered.get(it.id); if (n) updateTile(n, it); }
+	function saveMeta(it, patch) { var k = metaKey(it); return iget('meta', k).then(function (m) { return iput('meta', k, Object.assign({ w: it.w, h: it.h, taken: it.taken }, m || {}, patch)); }); }
+	function markBad(it, what) { it.bad = what; saveMeta(it, { bad: what }); var n = rendered.get(it.id); if (n) updateTile(n, it); }
 	function videoThumb(it) {
 		// A failed thumbnail never means "can't play": only a real decode error does (iPhone Safari often won't seek a video that has not played).
-		return new Promise(function (res) {
-			var v = document.createElement('video'), u = URL.createObjectURL(it.file), done = false, kick = 0, to = setTimeout(function () { fin(null); }, 9000);
+		return urlOf(it).then(function (u) { return new Promise(function (res) {
+			var v = document.createElement('video'), done = false, kick = 0, to = setTimeout(function () { fin(null); }, 9000);
 			function fin(r, bad) {
 				if (done) return; done = true; clearTimeout(to); clearTimeout(kick);
-				try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {} if (v.parentNode) v.remove(); URL.revokeObjectURL(u);
+				try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {} if (v.parentNode) v.remove(); freeUrl(u);
 				if (bad) markBad(it, 'video-err'); else if (!r) { it.nothumb = true; var n = rendered.get(it.id); if (n) updateTile(n, it); }
 				res(r);
 			}
@@ -549,16 +614,16 @@
 			v.onerror = function () { fin(null, true); };
 			(document.body || document.documentElement).appendChild(v);
 			v.src = u;
-		});
+		}); });
 	}
 
 	/* sound files: the cover picture inside the file (MP3 ID3 tag) if there is one, else a drawn cover with ♫ and the name; length from the browser */
 	function audioDur(it) {
-		return new Promise(function (res) {
-			var a = document.createElement('audio'), u = URL.createObjectURL(it.file), done = false, to = setTimeout(function () { fin(0); }, 6000);
-			function fin(d) { if (done) return; done = true; clearTimeout(to); try { a.removeAttribute('src'); a.load(); } catch (e) {} URL.revokeObjectURL(u); res(d && isFinite(d) ? d : 0); }
+		return urlOf(it).then(function (u) { return new Promise(function (res) {
+			var a = document.createElement('audio'), done = false, to = setTimeout(function () { fin(0); }, 6000);
+			function fin(d) { if (done) return; done = true; clearTimeout(to); try { a.removeAttribute('src'); a.load(); } catch (e) {} freeUrl(u); res(d && isFinite(d) ? d : 0); }
 			a.preload = 'metadata'; a.onloadedmetadata = function () { fin(a.duration); }; a.onerror = function () { fin(0); }; a.src = u;
-		});
+		}); });
 	}
 	function coverCanvas(it) {
 		var c = canvasOf(512, 512), x = c.getContext('2d'), h = 0, nm = String(it.name || '').replace(/\.[^.]+$/, '');
@@ -577,7 +642,7 @@
 		return c;
 	}
 	function audioThumb(it) {
-		var art = it.file.slice(0, 2 * 1024 * 1024).arrayBuffer().then(function (buf) {
+		var art = bytesOf(it, 0, 2 * 1024 * 1024).then(function (buf) {
 			var pic = G.id3Picture(new Uint8Array(buf));
 			if (!pic || typeof createImageBitmap !== 'function') return null;
 			return createImageBitmap(new Blob([pic.bytes], { type: pic.mime })).then(function (bm) {
@@ -648,6 +713,171 @@
 		else if (e.key === '/' ) { e.preventDefault(); $('mg-q').focus(); }
 	});
 
+	/* ================= search: plain words, chips, the Filters panel, AI ================= */
+	var PQ = null, BEST = null, LIKE = null, CTXC = null, ctxN = -1;
+	(function () { var q = $('mg-q'); if (HOST) q.placeholder = 'Try: last summer, videos over 2 min, Paris…'; })();
+	/* the southern half of the world has its summer in December: judged by the time zone, no location asked */
+	var TZ = ''; try { TZ = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+	var LOC = navigator.language || 'en-US', SOUTH = /^(Australia|Antarctica)|Auckland|Fiji|Johannesburg|Maputo|Harare|Buenos_Aires|Argentina|Sao_Paulo|Santiago|Montevideo|Asuncion|Lima/.test(TZ), CA = /^en-CA|^fr-CA/.test(LOC) || /Vancouver|Toronto|Edmonton|Winnipeg|Halifax|St_Johns|Regina|Montreal/.test(TZ), DMY = false;
+	try { DMY = new Intl.DateTimeFormat(LOC).formatToParts(new Date(2020, 11, 25))[0].type === 'day'; } catch (e) {}
+	function searchCtx() {
+		var n = ALL.length + ':' + ALL.filter(function (it) { return it.place; }).length + ':' + allTags().length + ':' + ALL.filter(function (it) { return it.cam; }).length;
+		if (CTXC && ctxN === n) { CTXC.now = Date.now(); return CTXC; }
+		var cams = {}, pl = {}; ALL.forEach(function (it) { if (it.cam) cams[it.cam] = 1; if (it.place) pl[it.place.city + '|' + it.place.admin + '|' + it.place.cc] = it.place; });
+		ctxN = n; return (CTXC = { now: Date.now(), south: SOUTH, ca: CA, dmy: DMY, ws: 0, tags: allTags(), cams: Object.keys(cams), places: Object.keys(pl).map(function (k) { return pl[k]; }), find: function (v) { return PLACES ? PLACES.find(v) : null; } });
+	}
+	function searchItems(list) {
+		var q = $('mg-q').value; PQ = q.trim() ? S.parse(q, searchCtx()) : null; BEST = null;
+		if (LIKE) { list = list.filter(function (it) { return LIKE.hits.has(it); }); if (P.aiSort) BEST = LIKE.hits; }
+		if (!PQ) return list;
+		var used = [], ctx = { rate: starsOf, tags: tagsOf, ai: aiOn() ? function (ph) { var h = aiHits(ph); if (h) used.push(h); return h; } : null };
+		var out = list.filter(function (it) { return S.match(it, PQ, ctx); });
+		if (used.length && P.aiSort && !BEST && PQ.els.some(function (e) { return e.t === 'text' && !e.neg && !e.exact; })) {
+			var m = new Map(), hs = Array.from(new Set(used)); out.forEach(function (it) { var b = 0; hs.forEach(function (h) { b = Math.max(b, h.get(it) || 0); }); m.set(it, b || (1 + (starsOf(it).r || 0) / 100)); }); BEST = m;   // a name that says it comes before a picture that looks like it
+		}
+		return out;
+	}
+	function setQ(v) { $('mg-q').value = v; refresh(); toTop(); }
+	function addQ(t) { var q = $('mg-q').value.trim(); setQ(q ? q + ' ' + t : t); }
+	function paintChips() {
+		var c = $('mg-chips'), h = '';
+		if (LIKE) h += '<button type="button" class="mg-chip mg-chipai" data-like="1" title="Show everything again">≈ Like “' + esc(LIKE.it.name) + '” <i>✕</i></button>';
+		if (PQ) PQ.els.forEach(function (e, i) {
+			var ai = e.t === 'text' && !e.exact && aiOn();
+			h += '<button type="button" class="mg-chip' + (e.neg ? ' mg-chipno' : '') + (ai ? ' mg-chipai' : '') + '" data-el="' + i + '" title="' + esc((e.neg ? 'Leaves these out' : e.t === 'text' ? 'Looked for in names, folders, tags, places and cameras' + (ai ? ', and in the pictures themselves' : '') : 'Understood from: ' + e.src.trim()) + '. Click to take it out.') + '">' + (e.neg ? 'Not ' : '') + (ai ? '✨ ' : '') + esc(e.label || e.src) + ' <i>✕</i></button>';
+		});
+		if (BEST) h += '<button type="button" class="mg-chipopt" data-order="date" title="Now sorted by how well they fit">Best match first · <u>sort by ' + esc((G.SORTS[P.sort] || 'date').toLowerCase()) + '</u></button>';
+		else if (!P.aiSort && (LIKE || (PQ && aiOn() && PQ.phrases.length))) h += '<button type="button" class="mg-chipopt" data-order="best"><u>Best match first</u></button>';
+		c.innerHTML = h; c.hidden = !h; $('mg-ai').setAttribute('aria-pressed', String(!!P.ai));
+	}
+	$('mg-chips').addEventListener('click', function (e) {
+		var b = e.target.closest('button'); if (!b) return;
+		if (b.dataset.like) { LIKE = null; refresh(); toTop(); }
+		else if (b.dataset.order) { P.aiSort = b.dataset.order === 'best'; save(); refresh(); toTop(); }
+		else if (PQ) setQ(S.without($('mg-q').value, PQ.els[+b.dataset.el]));
+	});
+	function emptySearch(em) {
+		var ph = PQ && PQ.phrases.length ? PQ.phrases.join(', ') : '', tip = '';
+		if (ph && !P.ai && aiCan() && ALL.some(function (it) { return it.kind !== 'audio'; })) tip = '<br>No file is called “' + esc(ph) + '”. AI search can look <b>inside the pictures</b> for it. <button type="button" class="tu-btn mg-sm" data-aiopen="1">✨ Turn on AI search</button>';
+		else if (ph && aiOn() && AIS.busy) tip = '<br>The AI is still looking through your pictures (' + AIS.done.toLocaleString() + ' of ' + AIS.total.toLocaleString() + '); more may show up in a moment.';
+		else if (PQ && PQ.els.length > 1) tip = '<br>Every part has to fit. Take one out by clicking it above.';
+		em.innerHTML = 'Nothing matches your search.' + tip;
+	}
+	$('mg-empty').addEventListener('click', function (e) { if (e.target.closest('[data-aiopen]')) aiBox(true); });
+
+	/* ---- Filters: everything this library can be narrowed by, with counts. A click writes the words into the search box. ---- */
+	function facetRow(title, list, key, max) {
+		if (!list.length) return '';
+		var show = list.slice(0, max || 12), more = list.length - show.length;
+		return '<div class="mg-fsec" data-sec="' + key + '"><b>' + title + '</b><span class="mg-fopts">' + show.map(function (x) { return '<button type="button" data-q="' + esc(x[2] || x[0]) + '">' + esc(x[1]) + (x[3] ? ' <small>' + x[3].toLocaleString() + '</small>' : '') + '</button>'; }).join('') + (more > 0 ? '<button type="button" class="mg-fmore" data-more="' + key + '">+' + more + ' more</button>' : '') + '</span></div>';
+	}
+	var openSec = {};
+	function qv(k, v) { return k + ':' + (/[\s,]/.test(v) ? '"' + v.replace(/"/g, '') + '"' : v); }
+	function paintFilters() {
+		var f = S.facets(ALL.filter(function (it) { return !isHidden(it); }), tagsOf), fq = S.fold($('mg-fq').value.trim());
+		function m(list, fn) { return list.map(function (x) { return [x[0], x[0], fn(x[0]), x[1]]; }).filter(function (x) { return !fq || S.fold(x[1]).indexOf(fq) >= 0; }); }
+		function w(list) { return list.map(function (x) { return [x, x[0].toUpperCase() + x.slice(1), x]; }).filter(function (x) { return !fq || x[0].indexOf(fq) >= 0; }); }
+		var lim = function (k) { return openSec[k] || fq ? 400 : k === 'years' ? 14 : 10; }, h = '';
+		h += facetRow('When', w(['today', 'last weekend', 'last month', 'this year', 'last year', 'last summer', 'last christmas']), 'when');
+		h += facetRow('Year', m(f.years, function (v) { return v; }), 'years', lim('years'));
+		h += facetRow('Tags', m(f.tags, function (v) { return qv('tag', v); }).concat(f.tags.length && !fq ? [['untagged', 'No tags', 'untagged']] : []), 'tags', lim('tags'));
+		h += facetRow('City', m(f.places, function (v) { return qv('place', v); }), 'places', lim('places'));
+		if (f.countries.length > 1 || fq) h += facetRow('Country', m(f.countries, function (v) { return qv('place', v); }), 'countries', lim('countries'));
+		h += facetRow('Camera', m(f.cams, function (v) { return qv('camera', v); }), 'cams', lim('cams'));
+		h += facetRow('Kind', w(['screenshots', 'selfies', 'panoramas', 'portrait', 'landscape', 'square', 'long videos', 'short videos', '4k', 'large files']), 'kind');
+		h += facetRow('File type', m(f.exts, function (v) { return '.' + v; }).map(function (x) { x[1] = x[1].toUpperCase(); return x; }), 'exts', lim('exts'));
+		h += facetRow('Stars', [['', '★★★★★', '5 stars'], ['', '★★★★ or more', '4+ stars'], ['', '★★★ or more', '3+ stars'], ['', 'No stars', 'no stars'], ['', '♥ Favourites', 'favourites']].filter(function (x) { return !fq || S.fold(x[1] + x[2]).indexOf(fq) >= 0; }), 'stars');
+		$('mg-fbody').innerHTML = h || '<p class="mg-fnone">Nothing here is called that.</p>';
+	}
+	function filters(on) { $('mg-filt').hidden = !on; $('mg-filtb').setAttribute('aria-expanded', String(on)); if (on) paintFilters(); }
+	$('mg-filtb').onclick = function (e) { e.stopPropagation(); filters($('mg-filt').hidden); if (!$('mg-filt').hidden && matchMedia('(pointer:fine)').matches) $('mg-fq').focus(); };
+	$('mg-fq').addEventListener('input', paintFilters);
+	$('mg-fclose').onclick = function () { filters(false); $('mg-filtb').focus(); };
+	$('mg-filt').addEventListener('click', function (e) {
+		var b = e.target.closest('button'); if (!b) return;
+		if (b.dataset.more) { openSec[b.dataset.more] = true; paintFilters(); } else if (b.dataset.q) { addQ(b.dataset.q); paintFilters(); }
+	});
+	$('mg-filt').addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.stopPropagation(); filters(false); $('mg-filtb').focus(); } });
+	document.addEventListener('click', function (e) { if (!$('mg-filt').hidden && !$('mg-filt').contains(e.target) && e.target !== $('mg-filtb') && document.contains(e.target)) filters(false); });
+
+	/* ---- AI: the numbers of each picture are made once and kept (IndexedDB store "emb"); words are compared with them ---- */
+	var AIS = { busy: false, done: 0, total: 0, err: '', state: '' }, EMB = new Map(), hitCache = {}, textV = {}, aiGen = 0, aiT = 0;
+	function aiCan() { return !!AI && AI.supported(); }
+	function aiOn() { return !!P.ai && aiCan(); }
+	function embKey(it) { return AI.KEY + '|' + G.thumbKey(it, 0); }
+	function aiHits(ph) {
+		if (hitCache[ph]) return hitCache[ph];
+		if (!textV[ph]) { if (textV[ph] !== 0) { textV[ph] = 0; AI.text(ph).then(function (v) { textV[ph] = v; refresh(); }, function () { delete textV[ph]; }); } return null; }
+		var sc = []; EMB.forEach(function (v, it) { sc.push([it, AI.score(v, textV[ph])]); });
+		return (hitCache[ph] = new Map(S.pickHits(sc)));
+	}
+	function likeThis(it) {
+		if (!aiOn()) { closeViewer(); aiBox(true); toast('“More like this” needs AI search: turn it on first.', 5000); return; }
+		embOf(it).then(function (v) {
+			if (!v) { toast('This picture could not be read.'); return; }
+			var sc = []; EMB.forEach(function (w, x) { sc.push([x, AI.like(v, w)]); }); var hits = S.pickHits(sc, { floor: 0.55, drop: 0.32, max: 200 });
+			closeViewer(); LIKE = { it: it, hits: new Map(hits) }; $('mg-q').value = ''; P.kind = 'all'; refresh(); toTop();
+		}, function (e) { toast('AI search: ' + e.message, 5000); });
+	}
+	function smallPic(it) {
+		return iget('thumbs', G.thumbKey(it, TPX)).then(function (r) {
+			if (r && r.b) return r.b;
+			if (!it.file && HOST && HOST.thumb) return Promise.resolve(HOST.thumb(it, 256)).then(function (x) { return x && x.blob; });
+			return it.kind === 'video' ? getThumb(it).then(function (u) { if (!u) return null; if (!thumbURL.has(it.id)) setThumb(it, u); else URL.revokeObjectURL(u); return iget('thumbs', G.thumbKey(it, TPX)).then(function (q) { return q && q.b; }); }) : fileOf(it);
+		});
+	}
+	function embOf(it) {
+		if (EMB.has(it)) return Promise.resolve(EMB.get(it));
+		return iget('emb', embKey(it)).then(function (v) {
+			if (v) { EMB.set(it, v); return v; }
+			return smallPic(it).then(function (b) { return b ? AI.image(b) : null; }).then(function (v2) { if (v2) { EMB.set(it, v2); iput('emb', embKey(it), v2); } return v2; });
+		});
+	}
+	function aiPass(gen) {
+		if (!aiOn() || AIS.busy) { if (AIS.busy) aiT = 1; return; }
+		var mine = ++aiGen, list = ALL.filter(function (it) { return it.kind !== 'audio' && !EMB.has(it) && !it.aibad; }), i = 0, last = 0, fails = 0;
+		EMB.forEach(function (v, it) { if (seenKeys.has(G.hideKey(it)) === false) EMB.delete(it); });
+		if (!list.length) { aiPaint(); return; }
+		AIS.busy = true; AIS.err = ''; AIS.total = ALL.filter(function (it) { return it.kind !== 'audio'; }).length; AIS.done = AIS.total - list.length; aiPaint();
+		function stop(err) { AIS.busy = false; AIS.err = err || ''; hitCache = {}; aiPaint(); if (PQ && PQ.phrases.length) refresh(true); if (aiT) { aiT = 0; aiPass(scanGen); } }
+		(function step() {
+			if (mine !== aiGen || gen !== scanGen || !P.ai) return stop();
+			if (i >= list.length) return stop();
+			var it = list[i++];
+			embOf(it).then(function (v) { if (!v) it.aibad = 1; }, function (e) { it.aibad = 1; if (!EMB.size && ++fails > 2) throw e; }).then(function () {
+				AIS.done++; if (Date.now() - last > 1500) { last = Date.now(); hitCache = {}; aiPaint(); if (PQ && PQ.phrases.length) refresh(true); }
+				setTimeout(step, V.open ? 30 : 0);
+			}, function (e) { stop(/fetch|network|load/i.test(e.message) ? 'The AI model could not be downloaded. Check the connection and try again.' : e.message); });
+		})();
+	}
+	function aiPaint(prog, mb) {
+		var t = $('mg-aistate'), b = $('mg-ai');
+		b.classList.toggle('mg-aibusy', !!P.ai && (AIS.busy || AIS.state === 'load'));
+		if (!t) return;
+		var on = aiOn();
+		$('mg-aigo').hidden = on && AIS.state !== 'load'; $('mg-aigo').disabled = AIS.state === 'load'; $('mg-aioff').hidden = !on;
+		$('mg-aigo').textContent = AIS.state === 'load' ? 'Getting it ready…' : '✨ Turn on (' + AI.MB + ' MB download, once)';
+		t.textContent = AIS.err ? '⚠ ' + AIS.err : AIS.state === 'load' ? (prog != null ? 'Downloading the AI model: ' + Math.round(prog * 100) + '% of ' + Math.round(mb) + ' MB' : 'Starting…') : !on ? '' : AIS.busy ? 'Looking through your pictures: ' + AIS.done.toLocaleString() + ' of ' + AIS.total.toLocaleString() + '. You can already search.' : ALL.length ? '✓ Ready: ' + EMB.size.toLocaleString() + ' pictures and videos can be searched by what they show.' : '✓ On.';
+	}
+	function aiBox(on) { $('mg-aibox').hidden = !on; if (on) { aiPaint(); if (!aiCan()) { $('mg-aistate').textContent = 'This browser is too old for it. A current Chrome, Edge, Firefox or Safari works.'; $('mg-aigo').hidden = true; } } }
+	$('mg-ai').onclick = function () { aiBox($('mg-aibox').hidden); };
+	$('mg-aiclose').onclick = function () { aiBox(false); };
+	$('mg-aigo').onclick = function () {
+		AIS.state = 'load'; AIS.err = ''; aiPaint();
+		AI.load(function (p, mb) { if (AIS.state === 'load') aiPaint(p, mb); }).then(function () { AIS.state = ''; P.ai = true; save(); aiPaint(); paintChips(); aiPass(scanGen); if ($('mg-q').value) refresh(); }, function (e) { AIS.state = ''; AIS.err = /fetch|network|import|load/i.test(e.message) ? 'The AI model could not be downloaded. Check the connection and try again.' : e.message; aiPaint(); });
+	};
+	$('mg-aioff').onclick = function () { P.ai = false; save(); aiGen++; AIS.busy = false; LIKE = null; hitCache = {}; textV = {}; AI.stop(); aiPaint(); refresh(); };
+
+	/* tags for the picked files */
+	$('mg-seltagform').addEventListener('submit', function (e) {
+		e.preventDefault(); var l = selItems(), v = $('mg-seltag').value; if (!l.length) { toast('Pick some files first.'); return; }
+		var done = v.split(',').map(function (t) { return addTag(l, t); }).filter(Boolean); if (!done.length) return;
+		$('mg-seltag').value = ''; fillTagList(); refresh(true); toast('Tagged ' + G.plural(l.length, 'file') + ': ' + done.join(', '), 0, { label: 'Undo', fn: function () { done.forEach(function (t) { dropTag(l, t); }); refresh(true); } });
+	});
+	function fillTagList() { $('mg-taglist').innerHTML = allTags().slice(0, 300).map(function (t) { return '<option value="' + esc(t) + '">'; }).join(''); }
+	$('mg-seltag').addEventListener('focus', fillTagList);
+	$('mg-selfav').onclick = function () { var l = selItems(); if (!l.length) return; var on = !l.every(function (it) { return starsOf(it).f; }); l.forEach(function (it) { setRating(it, { f: on ? 1 : 0 }); }); refresh(true); rendered.forEach(function (n, id) { var it = byId(id); if (it) updateTile(n, it); }); };
+
 	/* ================= hiding, selecting, duplicates ================= */
 	var SEL = new Set(), selMode = false, lastPick = null, DUPN = 0;
 	function selItems() { return ALL.filter(function (it) { return SEL.has(it.id); }); }
@@ -673,7 +903,7 @@
 		bar.hidden = !selMode;
 		var n = SEL.size;
 		$('mg-selcount').textContent = n ? n.toLocaleString() + ' selected' : 'Click pictures to select them (Shift-click picks a range)';
-		$('mg-selhide').disabled = !n; $('mg-selhide').textContent = P.kind === 'hidden' ? '↺ Show again' : '✕ Hide selected';
+		$('mg-selhide').disabled = !n; $('mg-seltag').disabled = $('mg-seltagb').disabled = $('mg-selfav').disabled = !n; $('mg-selhide').textContent = P.kind === 'hidden' ? '↺ Show again' : '✕ Hide selected';
 	}
 	function pickClick(it, range) {
 		if (!selMode) setSelMode(true);
@@ -701,7 +931,7 @@
 	var dupBusy = false;
 	function hashOf(it) {
 		if (it.hash) return Promise.resolve(it.hash);
-		var f = it.file, M = 4 * 1048576, p = f.size <= 48 * 1048576 ? f.arrayBuffer() : Promise.all([f.slice(0, M).arrayBuffer(), f.slice(f.size - M).arrayBuffer()]).then(function (a) { var u = new Uint8Array(2 * M); u.set(new Uint8Array(a[0]), 0); u.set(new Uint8Array(a[1]), M); return u.buffer; });
+		var M = 4 * 1048576, p = it.size <= 48 * 1048576 ? Promise.resolve(bytesOf(it, 0, it.size)) : Promise.all([bytesOf(it, 0, M), bytesOf(it, it.size - M, it.size)]).then(function (a) { var u = new Uint8Array(2 * M); u.set(new Uint8Array(a[0]), 0); u.set(new Uint8Array(a[1]), M); return u.buffer; });
 		return p.then(function (buf) { return crypto.subtle.digest('SHA-256', buf); }).then(function (h) {
 			var b = new Uint8Array(h), s = ''; for (var i = 0; i < 12; i++) s += (b[i] < 16 ? '0' : '') + b[i].toString(16);
 			it.hash = s; return s;
@@ -866,7 +1096,7 @@
 	window.addEventListener('popstate', function () { if (V.open) closeViewer(true); });
 	function unload() {
 		if (V.media) { if (V.media.tagName === 'VIDEO') { try { V.media.pause(); V.media.removeAttribute('src'); V.media.load(); } catch (e) {} } V.media.remove(); V.media = null; }
-		if (V.url) { URL.revokeObjectURL(V.url); V.url = null; }
+		if (V.url) { freeUrl(V.url); V.url = null; }
 	}
 	var loadGen = 0;
 	function show(i, dir, fromTile) {
@@ -889,17 +1119,16 @@
 			if (prev.tagName === 'VIDEO') try { prev.pause(); } catch (e) {}
 			prev.classList.remove('mgv-anim'); prev.classList.add('mgv-fade'); prev.style.opacity = '0';
 			if (dir) prev.style.transform = prev.style.transform + ' translateX(' + (-dir * 60) + 'px)';
-			setTimeout(function () { prev.remove(); if (prev.tagName === 'VIDEO') { try { prev.removeAttribute('src'); prev.load(); } catch (e) {} } if (prevUrl) URL.revokeObjectURL(prevUrl); }, 320);
+			setTimeout(function () { prev.remove(); if (prev.tagName === 'VIDEO') { try { prev.removeAttribute('src'); prev.load(); } catch (e) {} } if (prevUrl) freeUrl(prevUrl); }, 320);
 		}
 		vq('mgv-spin').classList.remove('mgv-on');
 		var spinT = setTimeout(function () { if (gen === loadGen) vq('mgv-spin').classList.add('mgv-on'); }, 250);
-		var url = URL.createObjectURL(it.file); V.url = url;
-		var m;
+		var url = '', m, setSrc = null;
 		if (isAV(it)) {
 			m = document.createElement('video'); m.className = 'mgv-media' + (it.kind === 'audio' ? ' mgv-audio' : ''); m.playsInline = true; m.preload = 'auto'; m.loop = !!P.loopAll;
 			if (it.kind === 'audio') { var cov = thumbURL.get(it.id); if (cov) m.poster = cov; else audioThumb(it).then(function (r) { if (r && r.blob && m === V.media) { var cu = URL.createObjectURL(r.blob); setThumb(it, cu); m.poster = cu; } }); }
-			m.volume = P.vol; m.muted = !!P.muted; m.src = url;
-			V.wantPlay = true; startPlay(m);
+			m.volume = P.vol; m.muted = !!P.muted;
+			V.wantPlay = true; setSrc = function () { m.src = url; startPlay(m); };
 			m.addEventListener('loadedmetadata', function () {
 				if (gen !== loadGen) return; clearTimeout(spinT); vq('mgv-spin').classList.remove('mgv-on');
 				if (it.kind === 'audio' || !m.videoWidth) { V.natW = m.videoWidth || (it.kind === 'audio' ? 720 : 1280); V.natH = m.videoHeight || 720; } else { V.natW = m.videoWidth; V.natH = m.videoHeight; }
@@ -924,17 +1153,19 @@
 			};
 			full.onload = function () { (full.decode ? full.decode() : Promise.resolve()).then(ready, ready); };
 			full.onerror = function () { if (gen !== loadGen) return; clearTimeout(spinT); vq('mgv-spin').classList.remove('mgv-on'); if (m.parentNode) m.remove(); cantShow(it); };
-			full.src = url;
+			setSrc = function () { full.src = url; };
 			if (th && it.w && it.h) { m.src = th; V.natW = it.w; V.natH = it.h; placeNew(m, dir, fromTile); }
 		}
 		V.media = m;
+		if (it.file) { url = V.url = URL.createObjectURL(it.file); setSrc(); }
+		else urlOf(it).then(function (u) { if (gen !== loadGen) { freeUrl(u); return; } url = V.url = u; setSrc(); }, function (e) { if (gen !== loadGen) return; clearTimeout(spinT); vq('mgv-spin').classList.remove('mgv-on'); cantShow(it, e && e.message); });
 		syncStrip(); fillInfo();
 		if (V.slide) slideTick();
 	}
-	function cantShow(it) {
+	function cantShow(it, why) {
 		var msg = el('div', 'mgv-msg');
 		var heic = /^(heic|heif)$/.test(it.ext), conv = it.kind === 'video', snd = it.kind === 'audio';
-		msg.innerHTML = '<b>' + (conv ? 'This browser can\'t play this video' : snd ? 'This browser can\'t play this sound file' : 'This browser can\'t show this picture') + '</b>' + esc(it.name) + ' · ' + G.fmtBytes(it.size) + '<br>' +
+		msg.innerHTML = '<b>' + (conv ? 'This browser can\'t play this video' : snd ? 'This browser can\'t play this sound file' : 'This browser can\'t show this picture') + '</b>' + esc(it.name) + ' · ' + G.fmtBytes(it.size) + '<br>' + (why ? esc(why) + '<br>' : '') +
 			(heic ? 'HEIC photos open in Safari. Other browsers need them converted to JPEG first.' : snd ? 'Open it in the <a href="/audio" target="_blank" rel="noopener">MES Audio Editor</a>, which reads more formats, or convert it to MP3.' : conv ? 'Convert it to MP4 with the <a href="/convert-video" target="_blank" rel="noopener">MES Video Converter</a>, then open it here.' : 'The file may be damaged or in a format browsers don\'t read.');
 		vq('mgv-stage').appendChild(msg);
 		if (V.slide) slideTick();
@@ -1039,10 +1270,15 @@
 		vq('mgv-speedpop').addEventListener('click', function (e) { var b = e.target.closest('[data-rate]'); if (!b) return; setRate(+b.dataset.rate); vq('mgv-speedpop').hidden = true; });
 		vq('mgv-strip').addEventListener('click', function (e) { var b = e.target.closest('[data-vi]'); if (b) { var j = +b.dataset.vi; show(j, j > V.i ? 1 : -1); } });
 		vq('mgv-info').addEventListener('click', function (e) {
-			var s = e.target.closest('[data-star]'); if (s && V.it) { var n = +s.dataset.star, cur = rating(V.it).r || 0; setRating(V.it, { r: n === cur ? 0 : n }); fillInfo(); refreshTileOf(V.it); return; }
+			var s = e.target.closest('[data-star]'); if (s && V.it) { var n = +s.dataset.star, cur = starsOf(V.it).r || 0; setRating(V.it, { r: n === cur ? 0 : n }); fillInfo(); refreshTileOf(V.it); return; }
 			if (e.target.closest('[data-heart]')) act('fav');
+			var tq0 = e.target.closest('[data-tagq]'), tx = e.target.closest('[data-tagx]');
+			if (tx && V.it) { dropTag([V.it], tx.dataset.tagx); fillInfo(); }
+			else if (tq0) { var tv = tq0.dataset.tagq; closeViewer(); setQ(qv('tag', tv)); }
 		});
 		wireSeek(); wirePointer(); wireCrop();
+		vq('mgv-info').addEventListener('submit', function (e) { e.preventDefault(); var inp = vq('mgv-tagin'), any = false; if (!V.it || !inp) return; inp.value.split(',').forEach(function (t) { if (addTag([V.it], t)) any = true; }); if (any) { fillTagList(); fillInfo(); vq('mgv-tagin').focus(); } });
+		vq('mgv-info').addEventListener('focusin', function (e) { if (e.target.id === 'mgv-tagin') fillTagList(); });
 		document.addEventListener('keydown', onKey, true);
 		var rzT = 0, refit = function () { if (!V.open) return; cancelAnimationFrame(rzT); rzT = requestAnimationFrame(function () { applyVbar(); fitNow(false, true); syncStrip(); }); };
 		window.addEventListener('resize', refit);
@@ -1050,7 +1286,7 @@
 		window.addEventListener('orientationchange', function () { refit(); setTimeout(refit, 350); setTimeout(refit, 800); });
 	}
 	function refreshTileOf(it) { var n = rendered.get(it.id); if (n) updateTile(n, it); }
-	function syncFav() { var b = vw.querySelector('[data-a=fav]'), f = !!rating(V.it).f; b.setAttribute('aria-pressed', String(f)); b.title = f ? 'Remove from favourites (H)' : 'Add to favourites (H)'; }
+	function syncFav() { var b = vw.querySelector('[data-a=fav]'), f = !!starsOf(V.it).f; b.setAttribute('aria-pressed', String(f)); b.title = f ? 'Remove from favourites (H)' : 'Add to favourites (H)'; }
 	function syncSizePop() {
 		vq('mgv-sizepop').querySelectorAll('[data-fit]').forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.fit === P.fit)); });
 		vq('mgv-pct').value = P.pct; vq('mgv-noup').checked = !!P.noUp;
@@ -1084,7 +1320,9 @@
 		else if (a === 'help') { vq('mgv-help').hidden = !vq('mgv-help').hidden; }
 		else if (a === 'edit') editInPhoto();
 		else if (a === 'watch') playInWatch();
-		else if (a === 'opentab') { var u = URL.createObjectURL(V.it.file); window.open(u, '_blank', 'noopener'); setTimeout(function () { URL.revokeObjectURL(u); }, 60000); }
+		else if (a === 'opentab') { if (HOST && HOST.reveal) HOST.reveal(V.it); else urlOf(V.it).then(function (u) { window.open(u, '_blank', 'noopener'); setTimeout(function () { freeUrl(u); }, 60000); }); }
+		else if (a === 'share') HOST.share(V.it);
+		else if (a === 'like') likeThis(V.it);
 		else if (a === 'copyname') { (navigator.clipboard ? navigator.clipboard.writeText(V.it.path) : Promise.reject()).then(function () { osd('Name copied'); }, function () { osd('Could not copy'); }); }
 		else if (!isV) return;
 		else if (a === 'play') { if (m.paused) m.play().catch(function () {}); else m.pause(); }
@@ -1434,7 +1672,7 @@
 	var exifCache = new Map();
 	function fillInfo() {
 		if (!vw || !V.it || !vw.classList.contains('mgv-info-open')) return;
-		var it = V.it, r = rating(it), m = V.media, rows = [];
+		var it = V.it, r = starsOf(it), m = V.media, rows = [];
 		rows.push(['Type', (it.kind === 'video' ? 'Video' : it.kind === 'audio' ? 'Sound' : 'Photo') + ' · ' + (it.ext || '?').toUpperCase()]);
 		rows.push(['Size', G.fmtBytes(it.size)]);
 		var w = it.w || V.natW, h = it.h || V.natH;
@@ -1444,13 +1682,17 @@
 		if (it.kind === 'video' && V.fps) rows.push(['Frame rate', '≈ ' + Math.round(V.fps) + ' fps']);
 		if (it.taken) rows.push(['Taken', G.fmtDate(it.taken, true)]);
 		else if (it.named) rows.push(['Date in name', G.fmtDate(it.named, true)]);
-		rows.push(['Changed', G.fmtDate(it.mtime, true)]);
+		if (it.mtime) rows.push(['Changed', G.fmtDate(it.mtime, true)]);
+		if (it.place) rows.push(['Place', [it.place.city, it.place.admin, it.place.country].filter(Boolean).join(', ')]);
+		if (it.cam && it.kind === 'video') rows.push(['Camera', it.cam]);
 		var stars = '';
 		for (var s = 1; s <= 5; s++) stars += '<button type="button" data-star="' + s + '" class="' + ((r.r || 0) >= s ? 'mgv-lit' : '') + '" aria-label="' + s + ' star' + (s > 1 ? 's' : '') + '">★</button>';
 		var html = '<h3>' + esc(it.name) + '</h3><div class="mgv-path">' + esc((rootName ? rootName + '/' : '') + it.path) + '</div>' +
 			'<div class="mgv-rate">' + stars + '<button type="button" data-heart="1" class="mgv-heart2' + (r.f ? ' mgv-lit' : '') + '" aria-label="Favourite">♥</button></div>' +
 			'<dl>' + rows.map(function (x) { return '<dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('') + '</dl>' +
-			'<div class="mgv-acts">' + (it.kind === 'image' ? '<button type="button" class="mgv-b" data-a="edit">✎ Edit in Photo Editor</button>' : '<button type="button" class="mgv-b" data-a="watch">▶︎ Play in Watch</button>' + (it.kind === 'audio' ? '<a class="mgv-b" href="/audio" target="_blank" rel="noopener" style="text-decoration:none">✂ Audio Editor</a>' : '<a class="mgv-b" href="/video" target="_blank" rel="noopener" style="text-decoration:none">✂ Video Editor</a>')) +
+			'<div class="mgv-sec">Tags</div><div class="mgv-tags">' + tagsOf(it).map(function (t) { return '<span class="mgv-tag"><button type="button" data-tagq="' + esc(t) + '" title="Show everything with this tag">' + esc(t) + '</button><button type="button" data-tagx="' + esc(t) + '" aria-label="Remove the tag ' + esc(t) + '">✕</button></span>'; }).join('') +
+			'<form id="mgv-tagform"><input type="text" id="mgv-tagin" list="mg-taglist" data-native-list="1" placeholder="Add a tag…" maxlength="40" autocomplete="off" aria-label="Add a tag"><button type="submit" class="mgv-b">Add</button></form></div>' +
+			'<div class="mgv-acts">' + (it.kind !== 'audio' ? '<button type="button" class="mgv-b" data-a="like">≈ More like this</button>' : '') + (HOST && HOST.share ? '<button type="button" class="mgv-b" data-a="share">Share</button>' : '') + (it.kind === 'image' ? '<button type="button" class="mgv-b" data-a="edit">✎ Edit in Photo Editor</button>' : '<button type="button" class="mgv-b" data-a="watch">▶︎ Play in Watch</button>' + (it.kind === 'audio' ? '<a class="mgv-b" href="/audio" target="_blank" rel="noopener" style="text-decoration:none">✂ Audio Editor</a>' : '<a class="mgv-b" href="/video" target="_blank" rel="noopener" style="text-decoration:none">✂ Video Editor</a>')) +
 			'<button type="button" class="mgv-b" data-a="opentab">↗ Open in a new tab</button><button type="button" class="mgv-b" data-a="copyname">Copy name</button></div>' +
 			'<div id="mgv-exif"></div>';
 		vq('mgv-info').innerHTML = html;
@@ -1468,7 +1710,7 @@
 			vq('mgv-exif').innerHTML = h;
 		};
 		if (exifCache.has(it.id)) return done(exifCache.get(it.id));
-		it.file.slice(0, 262144).arrayBuffer().then(function (b) { var ex = null; try { ex = X.parse(b); } catch (e) {} exifCache.set(it.id, ex); done(ex); }, function () { done(null); });
+		bytesOf(it, 0, 393216).then(function (b) { var ex = null; try { if (/^(heic|heif)$/.test(it.ext)) b = MT.heicExif(new Uint8Array(b)) || b; ex = X.parse(b); } catch (e) {} exifCache.set(it.id, ex); done(ex); }, function () { done(null); });
 	}
 	/* Play in Watch: opens mes.fm/watch in a new tab and hands it this video plus the videos after it (in the order shown) through a
 	   BroadcastChannel. Files go over as File objects / file handles, which are not copied, so even huge videos open at once. */
@@ -1480,6 +1722,7 @@
 		if (!list.length) list.push({ f: it.file, h: it.fh || null });
 		var m = V.media, at = m && m.tagName === 'VIDEO' ? Math.floor(m.currentTime || 0) : 0;
 		if (m && m.pause) try { m.pause(); } catch (e) {}
+		if (HOST && HOST.watch) { var hl = VIEW.slice(Math.max(0, start)).filter(isAV).slice(0, 200); HOST.watch(hl.length ? hl : [it], at); return; }
 		if (typeof BroadcastChannel === 'undefined') { toast('This browser can\'t hand files to another tab. Open mes.fm/watch and drop the video there.', 6000); return; }
 		var id = Math.random().toString(36).slice(2, 10);
 		watchWait[id] = { list: list, at: at, t: Date.now() };
@@ -1563,6 +1806,6 @@
 	}
 
 	/* debug hook for testing in a hidden pane */
-	if (/[?&]debug=1/.test(location.search)) window.MESGalleryDebug = { all: function () { return ALL; }, view: function () { return VIEW; }, lay: function () { return LAY; }, V: V, P: P, open: openViewer, refresh: refresh, render: render, act: function (a) { act(a); }, urls: function (list) { return Promise.all(list.map(function (u) { return fetch(u).then(function (r) { return r.blob(); }).then(function (b) { return new File([b], u.split('/').pop(), { type: b.type || '', lastModified: Date.now() }); }); })).then(function (fs) { fromFileList(fs, 'Test files'); }); } };
+	if (/[?&]debug=1/.test(location.search)) window.MESGalleryDebug = { all: function () { return ALL; }, view: function () { return VIEW; }, lay: function () { return LAY; }, openHost: openHost, ai: function () { return { s: AIS, n: EMB.size, emb: EMB, text: textV }; }, V: V, P: P, open: openViewer, refresh: refresh, render: render, act: function (a) { act(a); }, urls: function (list) { return Promise.all(list.map(function (u) { return fetch(u).then(function (r) { return r.blob(); }).then(function (b) { return new File([b], u.split('/').pop(), { type: b.type || '', lastModified: Date.now() }); }); })).then(function (fs) { fromFileList(fs, 'Test files'); }); } };
 	if (/[?&]debug=1/.test(location.search) && /[?&]urls=/.test(location.search)) window.MESGalleryDebug.urls(decodeURIComponent(location.search.match(/[?&]urls=([^&]+)/)[1]).split(','));
 })();
