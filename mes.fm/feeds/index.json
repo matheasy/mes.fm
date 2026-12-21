@@ -9,9 +9,14 @@
    "group": "site",
    "url": "https://mes.fm/feeds/everything.xml",
    "count": 80,
-   "updated": "2026-12-18T14:02:19-07:00",
-   "newest": "App Store Screenshot Maker",
+   "updated": "2026-12-18T23:31:15-07:00",
+   "newest": "Gen. Wesley Clark Warns of a \"9/11 of AI\" in 2027 + His 2007 \"7 Countries in 5 Years\" Memo",
    "latest": [
+    {
+     "t": "Gen. Wesley Clark Warns of a \"9/11 of AI\" in 2027 + His 2007 \"7 Countries in 5 Years\" Memo",
+     "l": "https://mes.fm/wesley-clark-ai-911-2027",
+     "d": "2026-12-18"
+    },
     {
      "t": "App Store Screenshot Maker",
      "l": "https://mes.fm/app-screenshots",
@@ -31,11 +36,6 @@
      "t": "Spook Calculator",
      "l": "https://mes.fm/spook-calculator",
      "d": "2026-12-16"
-    },
-    {
-     "t": "Bible",
-     "l": "https://mes.fm/bible",
-     "d": "2026-12-15"
     }
    ]
   },
@@ -87,9 +87,14 @@
    "group": "site",
    "url": "https://mes.fm/feeds/posts.xml",
    "count": 50,
-   "updated": "2026-12-17T14:48:35-07:00",
-   "newest": "Jerm Warfare says he's not a 9/11 spook (he is)",
+   "updated": "2026-12-18T23:31:15-07:00",
+   "newest": "Gen. Wesley Clark Warns of a \"9/11 of AI\" in 2027 + His 2007 \"7 Countries in 5 Years\" Memo",
    "latest": [
+    {
+     "t": "Gen. Wesley Clark Warns of a \"9/11 of AI\" in 2027 + His 2007 \"7 Countries in 5 Years\" Memo",
+     "l": "https://mes.fm/wesley-clark-ai-911-2027",
+     "d": "2026-12-18"
+    },
     {
      "t": "Jerm Warfare says he's not a 9/11 spook (he is)",
      "l": "https://mes.fm/jerm-warfare-911-spook",
@@ -108,11 +113,6 @@
     {
      "t": "Part 34: Electromagnetic Interference during 2nd Impact on 9/11",
      "l": "https://mes.fm/911truth-34-em-interference-2nd-impact",
-     "d": "2026-12-14"
-    },
-    {
-     "t": "Part 32: 3D Volumetric Image Projection on 9/11 (Clip from Censored Documentary)",
-     "l": "https://mes.fm/911truth-32-3d-volumetric-image-projection",
      "d": "2026-12-14"
     }
    ]
@@ -243,9 +243,14 @@
    "group": "hub",
    "url": "https://mes.fm/feeds/911.xml",
    "count": 50,
-   "updated": "2026-12-14T00:19:20-07:00",
-   "newest": "Part 36: Dr. Judy 2007 Lecture - 9/11: The New Hiroshima",
+   "updated": "2026-12-18T23:31:15-07:00",
+   "newest": "Gen. Wesley Clark Warns of a \"9/11 of AI\" in 2027 + His 2007 \"7 Countries in 5 Years\" Memo",
    "latest": [
+    {
+     "t": "Gen. Wesley Clark Warns of a \"9/11 of AI\" in 2027 + His 2007 \"7 Countries in 5 Years\" Memo",
+     "l": "https://mes.fm/wesley-clark-ai-911-2027",
+     "d": "2026-12-18"
+    },
     {
      "t": "Part 36: Dr. Judy 2007 Lecture - 9/11: The New Hiroshima",
      "l": "https://mes.fm/911truth-36-judy-wood-2007-new-hiroshima",
@@ -264,11 +269,6 @@
     {
      "t": "Part 32: 3D Volumetric Image Projection on 9/11 (Clip from Censored Documentary)",
      "l": "https://mes.fm/911truth-32-3d-volumetric-image-projection",
-     "d": "2026-12-14"
-    },
-    {
-     "t": "Part 31: Feature Documentary: 9/11 Alchemy - A Big Idea by Wolf Clan Media",
-     "l": "https://mes.fm/911truth-31-alchemy-big-idea",
      "d": "2026-12-14"
     }
    ]
@@ -359,10 +359,15 @@
    "medium": "blog",
    "group": "hub",
    "url": "https://mes.fm/feeds/conspiracy.xml",
-   "count": 41,
-   "updated": "2026-12-14T00:03:35-07:00",
-   "newest": "Alleged Teen Shooter at a Milwaukee Islamic Center Wore Body Armor with a Swastika and Livestreamed It 🤔",
+   "count": 42,
+   "updated": "2026-12-18T23:31:15-07:00",
+   "newest": "Gen. Wesley Clark Warns of a \"9/11 of AI\" in 2027 + His 2007 \"7 Countries in 5 Years\" Memo",
    "latest": [
+    {
+     "t": "Gen. Wesley Clark Warns of a \"9/11 of AI\" in 2027 + His 2007 \"7 Countries in 5 Years\" Memo",
+     "l": "https://mes.fm/wesley-clark-ai-911-2027",
+     "d": "2026-12-18"
+    },
     {
      "t": "Alleged Teen Shooter at a Milwaukee Islamic Center Wore Body Armor with a Swastika and Livestreamed It 🤔",
      "l": "https://mes.fm/shooter-swastika-islamic-center",
@@ -382,11 +387,6 @@
      "t": "Yuri Bezmenov: the goal of ideological subversion is to change your perception of reality",
      "l": "https://mes.fm/yuri-bezmenov-ideological-subversion-quote",
      "d": "2026-12-05"
-    },
-    {
-     "t": "Dennis Hastert: Child Molester and 2nd in Line to the Presidency",
-     "l": "https://mes.fm/dennis-hastert-pedo-speaker-house",
-     "d": "2026-11-29"
     }
    ]
   },

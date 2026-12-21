@@ -1,0 +1,93 @@
+#w3 { --w3-bef: #3d6ea8; --w3-aft: #a8672c; --w3-line: #ffd400; --w3-bd: #d4dae1; --w3-mut: #5b6573; --w3-chip: #f1f4f7; }
+:where(#w3) :is(div, span, p, b, small, label, h2, h3, h4, dt, dd, a) { color: inherit; }
+#w3 .w3-card { padding: .8em; }
+#w3 [hidden] { display: none !important; }
+#w3 .w3-top, #w3 .w3-bar { display: flex; flex-wrap: wrap; gap: .45em .6em; align-items: center; margin-bottom: .5em; }
+#w3 .w3-f { display: inline-flex; gap: .4em; align-items: center; font-size: .92em; }
+#w3 .w3-f select { font: inherit; padding: .3em .4em; border: 1px solid var(--w3-bd); border-radius: 6px; background: #fff; color: #222; max-width: 21em; }
+#w3 .w3-k { font-weight: 700; padding: .12em .55em; border-radius: 999px; color: #fff; font-size: .85em; }
+#w3 .w3-kb { background: var(--w3-bef); color: #fff; }
+#w3 .w3-ka { background: var(--w3-aft); color: #fff; }
+#w3 b.w3-kb, #w3 b.w3-ka { padding: .05em .5em; border-radius: 999px; font-size: .82em; margin-right: .3em; }
+#w3 .w3-seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--w3-bd); border-radius: 8px; overflow: hidden; }
+#w3 .w3-seg button, #w3 .w3-b { font: inherit; font-size: .86em; padding: .35em .65em; border: 0; background: transparent; color: inherit; cursor: pointer; white-space: nowrap; }
+#w3 .w3-seg button + button { border-left: 1px solid var(--w3-bd); }
+#w3 .w3-seg button[aria-pressed="true"] { background: #b91c1c; color: #fff; font-weight: 700; }
+#w3 .w3-b { border: 1px solid var(--w3-bd); border-radius: 8px; }
+#w3 .w3-b[aria-pressed="true"] { background: #b91c1c; color: #fff; border-color: #b91c1c; }
+#w3 .w3-b:hover, #w3 .w3-seg button:hover { background-color: rgba(128,128,128,.13); }
+#w3 .w3-seg button[aria-pressed="true"]:hover { background: #991b1b; }
+#w3 .w3-ck { font-size: .86em; display: inline-flex; gap: .3em; align-items: center; cursor: pointer; }
+#w3 .w3-vbtns { margin-left: auto; }
+#w3 .w3-stage { position: relative; height: var(--mes-gh, min(72vh, 680px)); min-height: 260px; border-radius: 10px; overflow: hidden; background: #dfe6ee; touch-action: none; user-select: none; -webkit-user-select: none; }
+#w3 .w3-stage canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+#w3 .w3-stage.w3-meas canvas { cursor: crosshair; }
+#w3.mes-pfill .w3-stage { flex: 1 1 auto; height: auto; }
+#w3 .w3-pins { position: absolute; inset: 0; pointer-events: none; }
+#w3 .w3-pin, #w3 .w3-mlab { position: absolute; left: 0; top: 0; white-space: nowrap; font-size: .78em; font-weight: 700; padding: .18em .5em; border-radius: 6px; background: rgba(17,24,39,.82); color: #fff; margin: -2.2em 0 0 -1em; pointer-events: none; }
+#w3 .w3-pin::after { content: ""; position: absolute; left: .9em; bottom: -5px; border: 5px solid transparent; border-bottom: 0; border-top-color: rgba(17,24,39,.82); }
+#w3 .w3-pin--l::after { left: auto; right: .9em; }
+#w3 .w3-mlab { background: #ffd400; color: #111; margin: -1em 0 0 -1.4em; }
+#w3 .w3-wipe { position: absolute; top: 0; bottom: 0; width: 0; border-left: 2px solid var(--w3-line); box-shadow: 0 0 0 1px rgba(0,0,0,.25); cursor: ew-resize; outline: none; }
+#w3 .w3-wipe::before { content: ""; position: absolute; top: 0; bottom: 0; left: -14px; width: 28px; }
+#w3 .w3-wk { position: absolute; top: 50%; left: -17px; width: 32px; height: 32px; margin-top: -16px; border-radius: 50%; background: var(--w3-line); color: #111; font-weight: 700; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 4px rgba(0,0,0,.4); }
+#w3 .w3-wipe:focus-visible .w3-wk { box-shadow: 0 0 0 3px #fff, 0 0 0 5px #111; }
+#w3 .w3-wl, #w3 .w3-wr { position: absolute; top: .6em; font-size: .74em; font-weight: 700; padding: .15em .5em; border-radius: 999px; color: #fff; white-space: nowrap; }
+#w3 .w3-wl { right: 8px; background: var(--w3-bef); }
+#w3 .w3-wr { left: 8px; background: var(--w3-aft); }
+#w3 .w3-sidelab { position: absolute; inset: .6em 0 auto 0; display: flex; pointer-events: none; }
+#w3 .w3-sidelab span { flex: 1; text-align: center; }
+#w3 #w3-sl, #w3 #w3-sr { font-size: .78em; font-weight: 700; color: #fff; }
+#w3 #w3-sl { text-shadow: 0 1px 2px #000, 0 0 6px var(--w3-bef); }
+#w3 #w3-sr { text-shadow: 0 1px 2px #000, 0 0 6px var(--w3-aft); }
+#w3 .w3-note { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: rgba(17,24,39,.85); color: #fff; padding: .6em 1em; border-radius: 8px; font-size: .9em; max-width: 90%; text-align: center; pointer-events: none; }
+#w3 .w3-read { margin: .5em 0 0; font-size: .9em; color: var(--w3-mut); min-height: 1.4em; }
+#w3 .w3-mres { margin: .2em 0 0; font-size: .95em; }
+#w3 .w3-mres:empty { display: none; }
+#w3 .w3-about { font-size: .9em; margin-top: .4em; }
+#w3 .w3-about p { margin: .25em 0; }
+#w3 .w3-h { font-size: 1.25em; margin: .1em 0 .4em; }
+#w3 .w3-p { margin: .3em 0 .7em; }
+#w3 .w3-small { font-size: .88em; color: var(--w3-mut); }
+#w3 .w3-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5em, 1fr)); gap: .45em; }
+#w3 .w3-ph { padding: 0; border: 0; border-radius: 8px; overflow: hidden; cursor: zoom-in; aspect-ratio: 4 / 3; background: #222; }
+#w3 .w3-ph img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .2s; }
+#w3 .w3-ph:hover img { transform: scale(1.05); }
+#w3 .w3-dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(19em, 1fr)); gap: .7em; }
+#w3 .w3-dlc { border: 1px solid var(--w3-bd); border-radius: 10px; padding: .7em .8em; }
+#w3 .w3-dlc h4 { margin: 0 0 .3em; font-size: 1em; }
+#w3 .w3-dlc p { margin: .2em 0; font-size: .88em; }
+#w3 .w3-meta { color: var(--w3-mut); }
+#w3 .w3-tag { font-size: .75em; padding: .1em .5em; border-radius: 999px; color: #fff; vertical-align: .1em; }
+#w3 .w3-tag--before { background: var(--w3-bef); color: #fff; }
+#w3 .w3-tag--after { background: var(--w3-aft); color: #fff; }
+#w3 .w3-dlr { display: flex; flex-wrap: wrap; gap: .35em; margin-top: .5em; }
+#w3 .w3-dlb { font-size: .85em; padding: .3em .7em; border-radius: 8px; background: #b91c1c; color: #fff; text-decoration: none; font-weight: 700; }
+#w3 .w3-dlb small { font-weight: 400; opacity: .85; }
+#w3 .w3-dlb--g { background: #475569; color: #fff; }
+#w3 .w3-dlb--s { background: #2563eb; color: #fff; }
+#w3 .w3-dlb:hover { filter: brightness(1.12); }
+.w3-lb { position: fixed; inset: 0; z-index: 2147483600; background: rgba(0,0,0,.92); display: flex; align-items: center; justify-content: center; }
+.w3-lb[hidden] { display: none; }
+.w3-lb img { max-width: 96vw; max-height: 90vh; object-fit: contain; }
+.w3-lb button { position: absolute; font: inherit; font-size: 2em; line-height: 1; width: 1.6em; height: 1.6em; border: 0; border-radius: 50%; background: rgba(255,255,255,.14); color: #fff; cursor: pointer; }
+.w3-lb button:hover { background: rgba(255,255,255,.28); }
+.w3-lbx { top: 12px; right: 12px; font-size: 1.4em !important; }
+.w3-lbp { left: 12px; top: 50%; margin-top: -.8em; }
+.w3-lbn { right: 12px; top: 50%; margin-top: -.8em; }
+.w3-lbc { position: absolute; bottom: 12px; left: 0; right: 0; text-align: center; color: #ddd; font-size: .9em; }
+html.w3-lbon, html.w3-lbon body { overflow: hidden; }
+@media (max-width: 600px) {
+	#w3 .w3-f { width: 100%; } #w3 .w3-f select { flex: 1; max-width: none; }
+	#w3 .w3-vbtns { margin-left: 0; }
+	#w3 .w3-photos { grid-template-columns: repeat(auto-fill, minmax(7em, 1fr)); }
+}
+html body.dark-mode #w3.w3 { --w3-bd: #3a4250; --w3-mut: #aab3bf; --w3-bef: #3d6ea8; --w3-aft: #a8672c; --w3-line: #ffd400; }
+html body.dark-mode #w3.w3 .w3-stage { background: #10151c; }
+html body.dark-mode #w3.w3 .w3-f select { background: #1f2630; color: #e6e9ee; border-color: #3a4250; }
+html body.dark-mode #w3.w3 .w3-seg button[aria-pressed="true"], html body.dark-mode #w3.w3 .w3-b[aria-pressed="true"], html body.dark-mode #w3.w3 .w3-dlb { background: #b91c1c; color: #fff; }
+html body.dark-mode #w3.w3 .w3-dlb--g { background: #475569; color: #fff; }
+html body.dark-mode #w3.w3 .w3-dlb--s { background: #2563eb; color: #fff; }
+html body.dark-mode #w3.w3 .w3-k, html body.dark-mode #w3.w3 .w3-tag { color: #fff; }
+html body.dark-mode #w3.w3 .w3-kb, html body.dark-mode #w3.w3 .w3-tag--before { background: #3d6ea8; }
+html body.dark-mode #w3.w3 .w3-ka, html body.dark-mode #w3.w3 .w3-tag--after { background: #a8672c; }

@@ -1,0 +1,77 @@
+	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.8.3/build/index.module.js"}}</script>
+	<div class="tu w3" id="w3">
+		<div class="tu-card w3-card">
+			<div class="w3-top">
+				<label class="w3-f"><span class="w3-k w3-kb">Before</span><select id="w3-b" aria-label="Before model"></select></label>
+				<label class="w3-f"><span class="w3-k w3-ka">After</span><select id="w3-a" aria-label="After model"></select></label>
+				<div class="w3-seg" role="group" aria-label="How to show them">
+					<button type="button" data-mode="wipe" aria-pressed="true" title="Before on the left of the line, after on the right: drag the line (W)">⇹ Wipe</button>
+					<button type="button" data-mode="side" aria-pressed="false" title="Before and after side by side, same view">◫ Side by side</button>
+					<button type="button" data-mode="before" aria-pressed="false" title="Only the before model (B switches before / after)">Before</button>
+					<button type="button" data-mode="after" aria-pressed="false" title="Only the after model (B switches before / after)">After</button>
+					<button type="button" data-mode="ghost" aria-pressed="false" title="The after model with the before model as a see-through ghost (G)">👻 Ghost</button>
+				</div>
+			</div>
+			<div class="w3-bar">
+				<div class="w3-seg" role="group" aria-label="Camera">
+					<button type="button" data-view="home" title="Back to the start view (R)">⌂ Start view</button>
+					<button type="button" data-view="top" title="Straight down">⬇ From above</button>
+					<button type="button" data-view="north" title="From the north">From the north</button>
+					<button type="button" data-view="street" title="Low down, like from a nearby roof">🏙 Low view</button>
+				</div>
+				<button type="button" class="w3-b" data-act="measure" aria-pressed="false" title="Click two points to measure between them (M)">📏 Measure</button>
+				<button type="button" class="w3-b" data-act="clear" title="Clear the measurement">✕ Clear</button>
+				<div class="w3-seg" role="group" aria-label="Units"><button type="button" data-u="m" aria-pressed="true">m</button><button type="button" data-u="ft" aria-pressed="false">ft</button></div>
+				<label class="w3-ck"><input type="checkbox" id="w3-lab" checked> Tower labels</label>
+				<label class="w3-ck"><input type="checkbox" id="w3-spin"> Spin</label>
+				<label class="w3-ck"><input type="checkbox" id="w3-sh" checked> Shadows</label>
+				<button type="button" class="w3-b" data-act="png" title="Save the view as a picture">🖼 PNG</button>
+				<button type="button" class="w3-b" data-act="link" title="Copy a link to these two models and this way of showing them">🔗 Link</button>
+				<span class="w3-vbtns" id="w3-vbtns"></span>
+			</div>
+			<div class="w3-stage" id="w3-stage" data-mes-stage data-mes-grip="mes-911-3d:h" data-mes-grip-min="260">
+				<canvas id="w3-cv" aria-label="3D view of the World Trade Center models: drag to turn, scroll or pinch to zoom, right-drag to move"></canvas>
+				<div class="w3-pins" id="w3-pins" aria-hidden="true"></div>
+				<div class="w3-mlab" id="w3-mlab" hidden></div>
+				<div class="w3-wipe" id="w3-wipe" tabindex="0" role="slider" aria-label="Wipe line: before on the left, after on the right" aria-valuemin="0" aria-valuemax="100"><span class="w3-wk">⇔</span><span class="w3-wl" id="w3-wl"></span><span class="w3-wr" id="w3-wr"></span></div>
+				<div class="w3-sidelab" id="w3-sidelab" hidden><span id="w3-sl"></span><span id="w3-sr"></span></div>
+				<div class="w3-note" id="w3-note" hidden></div>
+			</div>
+			<p class="w3-read" id="w3-read" aria-live="polite">Point at a building to see its height. Drag to turn, scroll or pinch to zoom, right-drag (or two fingers) to move.</p>
+			<p class="w3-mres" id="w3-mres" aria-live="polite"></p>
+			<div class="w3-about" id="w3-about"></div>
+		</div>
+
+		<div class="tu-card">
+			<h2 class="w3-h">Photos of the 3D prints</h2>
+			<p class="w3-p">MES's before and after prints, photographed from every side (November 2024, before some pieces got broken). Click a photo to see it big.</p>
+			<div class="w3-photos" id="w3-photos" data-n="29"></div>
+		</div>
+
+		<div class="tu-card">
+			<h2 class="w3-h">Download the models: print them yourself</h2>
+			<p class="w3-p"><b>3MF</b> opens in every slicer (Cura, PrusaSlicer, Bambu Studio, OrcaSlicer) and in the MES 3D Studio. Each print file is 200 mm across; a before and after of the same area share one scale, so they match side by side. Scale them in your slicer for a bigger print. <b>GLB</b> is the lighter web version in real metres for Blender and 3D viewers.</p>
+			<div class="w3-dl" id="w3-dl"></div>
+			<p class="w3-p w3-small">Tips: print in grey PLA at 0.12-0.16 mm layers so the rubble shows; the towers print best standing up with 3 walls. The LiDAR models are surfaces of the ground and rubble, made solid with a base.</p>
+		</div>
+
+		<div class="tu-seo">
+			<h2>About the models</h2>
+			<p>The <b>before</b> models show the World Trade Center complex and the streets around it as they stood before September 11, 2001. The <b>after</b> models show Ground Zero after the attacks: the 2024 ones are made straight from the <b>LiDAR</b> (laser) survey flown over Lower Manhattan on October 1, 2001, which measured the height of everything still standing and of the debris.</p>
+			<p>All the models on this page were lined up with each other by matching the outlines of the buildings that survived, and scaled from the width of the Twin Towers (63.4 m, 208 ft), so you can compare them in one place and measure heights and distances. Expect a few metres of error in the measurements.</p>
+			<h3>Questions</h3>
+			<dl>
+				<dt>Where do the models come from?</dt>
+				<dd>The print files and the LiDAR data were sent to MES by the person who printed MES's models (Munson 3D): the first pair from 2016, updated files from 2017-2018, and new models made from the October 2001 LiDAR in 2024. The photos are of MES's own prints.</dd>
+				<dt>Can I 3D print them?</dt>
+				<dd>Yes. Download the 3MF (or STL) and open it in your slicer, or press "Open in 3D Studio" to look at it, cut it or add text before you print.</dd>
+				<dt>How tall are the buildings in the after model?</dt>
+				<dd>Point at any spot to see its height above the street, or use Measure. Where the towers stood, the LiDAR shows the debris only a few storeys high.</dd>
+				<dt>Why is "north" not quite north?</dt>
+				<dd>The models follow the street grid of Lower Manhattan, which is turned about 29° from true north. "From the north" means from the top of the model.</dd>
+			</dl>
+			<p>More: <a href="/911">MES 9/11 Truth</a> · <a href="/3d-studio">MES 3D Studio</a> · <a href="/911-observable-evidence">Observable evidence</a></p>
+		</div>
+	</div>
+	<script src="/main_js/panel-view.js?v=1" defer></script>

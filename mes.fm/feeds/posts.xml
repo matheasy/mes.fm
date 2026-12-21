@@ -5,13 +5,22 @@
   <link>https://mes.fm/feeds</link>
   <description>Every new post on mes.fm: 9/11, Hutchison Effect, conspiracy, science and crypto.</description>
   <language>en</language>
-  <lastBuildDate>Thu, 17 Dec 2026 21:48:35 GMT</lastBuildDate>
+  <lastBuildDate>Sat, 19 Dec 2026 06:31:15 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/posts.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>MES Posts</title><link>https://mes.fm/feeds</link></image>
   <podcast:guid>3b3fc869-e01c-5372-a1c0-dd48025d2f57</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Gen. Wesley Clark Warns of a &quot;9/11 of AI&quot; in 2027 + His 2007 &quot;7 Countries in 5 Years&quot; Memo</title>
+    <link>https://mes.fm/wesley-clark-ai-911-2027</link>
+    <guid isPermaLink="true">https://mes.fm/wesley-clark-ai-911-2027</guid>
+    <pubDate>Sat, 19 Dec 2026 06:31:15 GMT</pubDate>
+    <category>9/11 Truth</category>
+    <description>Wesley Clark told Piers Morgan &quot;we&#x27;re going to face a 9/11 on AI during 2027&quot;. In 2007 he recalled a Pentagon memo: 7 countries in 5 years, finishing off Iran.</description>
+    <media:thumbnail url="https://mes.fm/wesley-clark-ai-911-2027/img/thumbnail.jpg"/>
+  </item>
   <item>
     <title>Jerm Warfare says he&#x27;s not a 9/11 spook (he is)</title>
     <link>https://mes.fm/jerm-warfare-911-spook</link>
@@ -452,15 +461,6 @@
     <category>Hutchison Effect</category>
     <description>Photos of John Hutchison&#x27;s parents and grandparents!! 👫👼: video with notes by Math Easy Solutions (MES).</description>
     <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23wMYNDAw3oQpaPk3gkp4zyd4mwq6hstkAoZCNUmFUBu9Hpj5CG9ojCpfnNdrmToHHKua.png"/>
-  </item>
-  <item>
-    <title>Hutchison Effect featured on Japanese TV Asahi UFO Special (1993)</title>
-    <link>https://mes.fm/hutchison-tv-asahi-1993</link>
-    <guid isPermaLink="true">https://mes.fm/hutchison-tv-asahi-1993</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>Hutchison Effect</category>
-    <description>In this video I have uploaded a very rare April 6, 1993 TV Asahi UFO Special in Japan covering the Hutchison Effect.</description>
-    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23xATtygCai5N7PHru9VAwE1QuA4TwpZEymHPaXWyRAJHoJn19h8jdfj2KxWhpBfNZnHm.jpeg"/>
   </item>
 </channel>
 </rss>

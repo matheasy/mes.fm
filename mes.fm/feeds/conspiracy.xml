@@ -5,13 +5,22 @@
   <link>https://mes.fm/conspiracy</link>
   <description>New MES Conspiracy posts on mes.fm.</description>
   <language>en</language>
-  <lastBuildDate>Mon, 14 Dec 2026 07:03:35 GMT</lastBuildDate>
+  <lastBuildDate>Sat, 19 Dec 2026 06:31:15 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/conspiracy.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>MES Conspiracy Posts</title><link>https://mes.fm/conspiracy</link></image>
   <podcast:guid>c6365fa1-fb56-5f6b-bd3a-07535c18f2b2</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Gen. Wesley Clark Warns of a &quot;9/11 of AI&quot; in 2027 + His 2007 &quot;7 Countries in 5 Years&quot; Memo</title>
+    <link>https://mes.fm/wesley-clark-ai-911-2027</link>
+    <guid isPermaLink="true">https://mes.fm/wesley-clark-ai-911-2027</guid>
+    <pubDate>Sat, 19 Dec 2026 06:31:15 GMT</pubDate>
+    <category>Conspiracy</category>
+    <description>Wesley Clark told Piers Morgan &quot;we&#x27;re going to face a 9/11 on AI during 2027&quot;. In 2007 he recalled a Pentagon memo: 7 countries in 5 years, finishing off Iran.</description>
+    <media:thumbnail url="https://mes.fm/wesley-clark-ai-911-2027/img/thumbnail.jpg"/>
+  </item>
   <item>
     <title>Alleged Teen Shooter at a Milwaukee Islamic Center Wore Body Armor with a Swastika and Livestreamed It 🤔</title>
     <link>https://mes.fm/shooter-swastika-islamic-center</link>

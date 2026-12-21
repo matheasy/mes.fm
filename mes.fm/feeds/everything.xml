@@ -5,13 +5,22 @@
   <link>https://mes.fm</link>
   <description>New calculators, tools, posts, livestreams and videos from MES.</description>
   <language>en</language>
-  <lastBuildDate>Fri, 18 Dec 2026 21:02:19 GMT</lastBuildDate>
+  <lastBuildDate>Sat, 19 Dec 2026 06:31:15 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/everything.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>Everything new on MES</title><link>https://mes.fm</link></image>
   <podcast:guid>03507b1a-39b2-589d-a981-78282814b3f3</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Gen. Wesley Clark Warns of a &quot;9/11 of AI&quot; in 2027 + His 2007 &quot;7 Countries in 5 Years&quot; Memo</title>
+    <link>https://mes.fm/wesley-clark-ai-911-2027</link>
+    <guid isPermaLink="true">https://mes.fm/wesley-clark-ai-911-2027</guid>
+    <pubDate>Sat, 19 Dec 2026 06:31:15 GMT</pubDate>
+    <category>9/11 Truth</category>
+    <description>Wesley Clark told Piers Morgan &quot;we&#x27;re going to face a 9/11 on AI during 2027&quot;. In 2007 he recalled a Pentagon memo: 7 countries in 5 years, finishing off Iran.</description>
+    <media:thumbnail url="https://mes.fm/wesley-clark-ai-911-2027/img/thumbnail.jpg"/>
+  </item>
   <item>
     <title>App Store Screenshot Maker</title>
     <link>https://mes.fm/app-screenshots</link>
@@ -722,15 +731,6 @@
     <category>Science</category>
     <description>In MESScience 2 I cover a relatively unknown concept called “Vortex Math” or “Vortex Based Mathematics” which was founded by Marko Rodin.</description>
     <media:thumbnail url="https://i.ytimg.com/vi/mTeZD8rsiTs/maxresdefault.jpg"/>
-  </item>
-  <item>
-    <title>🔥#MESScience 1: How Does a Powerball Gyroscope Work? + Gyros Are Inverted Pendulums</title>
-    <link>https://mes.fm/messcience-1-powerball-gyroscope</link>
-    <guid isPermaLink="true">https://mes.fm/messcience-1-powerball-gyroscope</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>Science</category>
-    <description>In MESScience 1, I introduce my latest video series: MES Science Tutorials and continue on my pursuit for understanding true gyroscope physics.</description>
-    <media:thumbnail url="https://i.ytimg.com/vi/6cRkjWN8Uds/maxresdefault.jpg"/>
   </item>
 </channel>
 </rss>

@@ -5,13 +5,22 @@
   <link>https://mes.fm/911</link>
   <description>New MES 9/11 Truth posts on mes.fm.</description>
   <language>en</language>
-  <lastBuildDate>Mon, 14 Dec 2026 07:19:20 GMT</lastBuildDate>
+  <lastBuildDate>Sat, 19 Dec 2026 06:31:15 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/911.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>MES 9/11 Truth Posts</title><link>https://mes.fm/911</link></image>
   <podcast:guid>1512b0cf-a06a-511b-a4f1-a174070666a4</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Gen. Wesley Clark Warns of a &quot;9/11 of AI&quot; in 2027 + His 2007 &quot;7 Countries in 5 Years&quot; Memo</title>
+    <link>https://mes.fm/wesley-clark-ai-911-2027</link>
+    <guid isPermaLink="true">https://mes.fm/wesley-clark-ai-911-2027</guid>
+    <pubDate>Sat, 19 Dec 2026 06:31:15 GMT</pubDate>
+    <category>9/11 Truth</category>
+    <description>Wesley Clark told Piers Morgan &quot;we&#x27;re going to face a 9/11 on AI during 2027&quot;. In 2007 he recalled a Pentagon memo: 7 countries in 5 years, finishing off Iran.</description>
+    <media:thumbnail url="https://mes.fm/wesley-clark-ai-911-2027/img/thumbnail.jpg"/>
+  </item>
   <item>
     <title>Part 36: Dr. Judy 2007 Lecture - 9/11: The New Hiroshima</title>
     <link>https://mes.fm/911truth-36-judy-wood-2007-new-hiroshima</link>
@@ -452,15 +461,6 @@
     <category>9/11 Truth</category>
     <description>YouTube reinstated my edited Curt Weldon 9/11 directed energy video after I muted the &quot;hate speech&quot; part. Mirrored from the Hive blockchain.</description>
     <media:thumbnail url="https://mes.fm/curt-weldon-911-dew-muted/img/youtube-reinstated-email.jpg"/>
-  </item>
-  <item>
-    <title>YouTube Removed My Curt Weldon 9/11 Video for &quot;Hate Speech&quot; (Appeal Rejected)</title>
-    <link>https://mes.fm/youtube-removed-curt-weldon-911</link>
-    <guid isPermaLink="true">https://mes.fm/youtube-removed-curt-weldon-911</guid>
-    <pubDate>Wed, 30 Sep 2026 22:22:34 GMT</pubDate>
-    <category>9/11 Truth</category>
-    <description>YouTube removed the Curt Weldon &amp; Firefighters 9/11 dustification video for &quot;hate speech&quot; and rejected the appeal. Mirrored from the Hive blockchain and Telegram.</description>
-    <media:thumbnail url="https://mes.fm/youtube-removed-curt-weldon-911/img/youtube-removed-curt-weldon-911-1.png"/>
   </item>
 </channel>
 </rss>
