@@ -1,7 +1,7 @@
 	/* MES Storage Analyzer. Colours are custom properties on #st, restated under body.dark-mode #st.st (the generated TOOL-DARK block would otherwise remap literals). */
 	.st {--st-fg:#1f2733;--st-muted:#5b6573;--st-line:#dfe4ea;--st-card:#fff;--st-soft:#f4f6f9;--st-hover:#eef3f9;--st-drop:#f7faf9;--st-dropb:#9fc9bb;--st-bar:#0d7a5f;--st-bartrack:#e6ebf0;--st-tipbg:rgba(17,24,39,0.94);--st-tipfg:#fff;--st-honest:#eaf5f1;--st-honestb:#bfe0d4;--st-sel:#f59e0b;--st-err:#b91c1c;--st-chartbg:#ffffff;--st-tag:#e8eef5;}
 	/* the page's reset paints every div/span/td/aside... #333: inherit instead (0,1,0, so the class colour rules below still win) */
-	.st :where(div, span, p, label, dd, dt, td, th, tr, tbody, thead, table, li, ul, b, small, em, i, aside, section, nav, h2, h3, h4, strong) {color:inherit;}
+	.st :where(div, span, p, label, details, summary, button b, dd, dt, td, th, tr, tbody, thead, table, li, ul, b, small, em, i, aside, section, nav, h2, h3, h4, strong) {color:inherit;}
 	#st .tu-table th {background:var(--st-soft);}
 	#st {color:var(--st-fg);}
 	#st .tu-card, #st .tu-table, #st .tu-table td, #st .tu-table th, #st .tu-note, #st .tu-label {color:var(--st-fg);}
@@ -137,11 +137,47 @@
 	.st-empty {color:var(--st-muted);padding:0.6em 0;}
 	.st-estout {font-variant-numeric:tabular-nums;}
 	.st-quota p {line-height:1.5;}
-	#st input[type=file][hidden] {display:none !important;}
+	#st [hidden] {display:none !important;}
 	#st.st-phone [data-how], #st.st-phone [data-col="where"], #st.st-phone .st-copy {display:none !important;}
-	.st-recent {margin:0.8em 0 0.2em;display:flex;flex-wrap:wrap;gap:0.4em;justify-content:center;align-items:center;}
-	.st-rlab {width:100%;font-size:0.9em;color:var(--st-muted);}
-	.st-rchip {display:inline-flex;align-items:center;}
+	/* first screen of the MES Storage app */
+	.st-home {display:grid;gap:0.9em;text-align:left;}
+	.st-home .st-pickbtns {justify-content:flex-start;}
+	.st-spline {display:flex;flex-wrap:wrap;gap:0.1em 0.5em;align-items:baseline;}
+	.st-spline b {font-size:1.45em;}
+	.st-spline span {color:var(--st-muted);}
+	.st-homespace:empty {display:none;}
+	.st-places {display:grid;gap:0.5em;}
+	.st-place {display:flex;align-items:stretch;border:1px solid var(--st-line);border-radius:0.8em;background:var(--st-soft);overflow:hidden;}
+	.st-place > button:first-child {flex:1;min-width:0;display:flex;align-items:center;gap:0.8em;font:inherit;text-align:left;border:0;background:transparent;color:var(--st-fg);padding:0.65em 0.8em;min-height:58px;cursor:pointer;}
+	.st-pic {font-size:1.6em;line-height:1;}
+	.st-ptx {display:block;min-width:0;}
+	.st-ptx b, .st-ptx small {display:block;overflow-wrap:anywhere;}
+	#st .st-ptx small {color:var(--st-muted);font-size:0.86em;}
+	.st-place .st-rx {min-width:46px;border-left:1px solid var(--st-line);}
+	.st-oknote {margin:0;color:var(--st-muted);font-size:0.92em;line-height:1.45;}
+	.st-can summary {cursor:pointer;font-weight:600;padding:0.5em 0;}
+	.st-can p {margin:0.3em 0 0.6em;line-height:1.5;}
+	#st.st-phone h2.st-h {margin-top:0;margin-bottom:0.4em;}
+	/* phone lists: small picture + name, a tap opens the sheet */
+	.st-item {display:flex;gap:0.65em;align-items:center;width:100%;font:inherit;text-align:left;border:0;background:transparent;color:var(--st-fg);padding:0.1em 0;min-height:44px;cursor:pointer;}
+	.st-th {flex:none;width:44px;height:44px;border-radius:0.45em;background:var(--st-soft) center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:1.3em;}
+	.st-itx {display:block;min-width:0;}
+	.st-inm {display:block;font-weight:600;overflow-wrap:anywhere;line-height:1.25;}
+	#st.st-phone .st-ltbl td {vertical-align:middle;}
+	#st.st-phone .st-panel .tu-table-wrap {max-height:none;}
+	#st.st-phone [data-act="copy"] {display:none;}
+	.st-shtop {display:flex;gap:0.9em;align-items:center;margin-bottom:0.5em;}
+	.st-shtop .st-th {width:96px;height:96px;font-size:2.4em;}
+	.st-dupg ul:has(.st-item) {list-style:none;padding:0;}
+	.st-bcats {margin:0 0 0.7em;}
+	.st-bcats .tu-chip {font-size:0.86em;min-height:36px;}
+	.st-bcats .tu-chip[aria-pressed="true"] {background:var(--accent);border-color:var(--accent);color:#fff;}
+	body.dark-mode #st .st-bcats .tu-chip {background:#1f2329;border-color:#3a414b;color:#cfd6de;}
+	body.dark-mode #st .st-bcats .tu-chip[aria-pressed="true"] {background:#34d399;color:#0b1410;}
+	#st .tu-toast {color:#fff;}
+	#st.st-phone .st-tabs [data-tab="err"].st-none {display:none;}
+	.st-cbtns {display:inline-flex;flex-wrap:wrap;gap:0.35em;align-items:center;}
+	.st-sum, .st-chartcard, .st-tablecard, .st-lists {scroll-margin-top:75px;}
 	.st-rx {font:inherit;border:0;background:transparent;color:var(--st-muted);cursor:pointer;padding:0.2em 0.45em;font-size:1.1em;}
 	.st-sbar {height:14px;border-radius:7px;background:var(--st-bartrack);overflow:hidden;margin:0.4em 0 0.8em;}
 	.st-sbar b {display:block;height:100%;background:var(--st-bar);}
@@ -154,8 +190,16 @@
 	@media (max-width:600px) {
 		.st-pstats {grid-template-columns:repeat(2, minmax(0, 1fr));}
 		.st-chart {height:var(--mes-gh, min(62vh, 26em));}
-		.st-hidesm {display:none;}
-		.st-tree td.st-name {min-width:9em;}
+		.st-hidesm, .st-tree th:nth-child(4), .st-tree td:nth-child(4) {display:none;}
+		.st-dropicon {display:none;}
+		.st-bcats, .st-tabs {flex-wrap:nowrap;overflow-x:auto;padding-bottom:0.2em;max-width:100%;scrollbar-width:none;}
+		.st-bcats .tu-chip, .st-tabs .tu-chip {flex:none;}
+		/* the date is in the sheet: names need the room */
+		#st.st-phone .st-lbig th:nth-child(5), #st.st-phone .st-lbig td:nth-child(5) {display:none;}
+		#st.st-phone .st-sumbtns {width:100%;}
+		#st.st-phone .st-sumbtns .tu-btn {flex:1;}
+		.st-tree td, .st-tree th button {padding-left:0.35em;padding-right:0.35em;}
+		.st-tree td.st-name {min-width:7.5em;}
 		.st-pbarcell {min-width:5.5em;}
 		.st-bar i {min-width:2.5em;}
 		.st-cb {grid-template-columns:minmax(6em, 9em) minmax(0, 1fr);}

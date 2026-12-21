@@ -56,21 +56,30 @@
 })();
 
 /* MES Storage app: the DiskScan plugin behind the page's window.MESStorageNative hook
- * pick() -> {id, name} | {cancelled}; scan(id, onProgress) -> {rows: [[path, size, mtime, isDir]], errors, cancelled};
+ * pick(start) -> {id, name} | {cancelled}; scan([ids], onProgress) -> {rows: [[path, size, mtime, isDir]], errors, cancelled, limited};
+ * thumb(row) -> data URL | ''; open(row); hash(row, quick) -> hex; settings() (Android's storage screen); photos = the id "photos" works (iPhone);
  * cancel(); list() -> [{id, name}]; forget(id); space() -> {free, total}; platform 'android' | 'ios' */
 (function () {
 	var C = window.Capacitor; if (!C || !C.isNativePlatform || !C.isNativePlatform()) return;
 	var D = (C.Plugins && C.Plugins.DiskScan) || (C.registerPlugin && C.registerPlugin("DiskScan")); if (!D) return;
+	/* an app already has the whole screen: Fill window is enough, and iPhone's web full screen puts a browser banner over the buttons */
+	Element.prototype.requestFullscreen = Element.prototype.webkitRequestFullscreen = undefined;
 	window.MESStorageNative = {
 		platform: C.getPlatform && C.getPlatform() === "android" ? "android" : "ios",
-		pick: function () { return D.pick(); },
+		photos: C.getPlatform && C.getPlatform() === "ios",
+		pick: function (start) { return D.pick(start ? { start: start } : {}); },
+		places: C.getPlatform && C.getPlatform() === "android" ? function (names) { return D.places({ names: names }).then(function (r) { return r.names; }, function () { return null; }); } : null,
+		thumb: function (i) { return D.thumb({ i: i, px: 160 }).then(function (r) { return (r && r.data) || ""; }, function () { return ""; }); },
+		open: function (i) { return D.open({ i: i }); },
+		hash: function (i, quick) { return D.hash({ i: i, quick: !!quick }).then(function (r) { return r.hash; }); },
+		settings: C.getPlatform && C.getPlatform() === "android" ? function () { return D.settings(); } : null,
 		cancel: function () { return D.cancel(); },
 		list: function () { return D.list().then(function (r) { return (r && r.folders) || []; }, function () { return []; }); },
 		forget: function (id) { return D.forget({ id: id }); },
 		space: function () { return D.space(); },
-		scan: function (id, onProgress) {
+		scan: function (ids, onProgress) {
 			var sub = null;
-			return Promise.resolve(D.addListener("progress", function (p) { if (onProgress) onProgress(p); })).then(function (h) { sub = h; return D.scan({ id: id }); })
+			return Promise.resolve(D.addListener("progress", function (p) { if (onProgress) onProgress(p); })).then(function (h) { sub = h; return D.scan({ ids: ids }); })
 				.then(function (r) {
 					var rows = [], from = 0;
 					function more() {
@@ -81,7 +90,7 @@
 							if (got.length && from < c.total) return more();
 						});
 					}
-					return more().then(function () { if (sub) sub.remove(); return { rows: rows, errors: r.errors || [], cancelled: !!r.cancelled }; });
+					return more().then(function () { if (sub) sub.remove(); return { rows: rows, errors: r.errors || [], cancelled: !!r.cancelled, limited: !!r.limited }; });
 				}, function (e) { if (sub) sub.remove(); throw e; });
 		}
 	};

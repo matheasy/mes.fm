@@ -196,6 +196,23 @@ function Locked(name) { return { kind: 'directory', name: name, values: function
 	eq(S.macOpenCmd('~/A B/#x $y', false), 'open "$HOME/A B/#x \\$y"', 'terminal open, home + escaping');
 	eq(S.macOpenCmd('/Volumes/X/f.mp4', true), 'open -R "/Volumes/X/f.mp4"', 'terminal reveal file');
 
+	/* phone round: type filter, two-step duplicate check, sunburst rings */
+	(function () {
+		var m = S.build(S.fromPaths([{ path: 'R/a.mp4', size: 900, file: { nid: 0 } }, { path: 'R/b.jpg', size: 500, file: { nid: 1 } }, { path: 'R/x/c.jpg', size: 700, file: { nid: 2 } }, { path: 'R/x/d.txt', size: 500, file: { nid: 3 } }], 'R'));
+		var img = S.catOf('jpg'), nm = function (i) { return m.names[i]; };
+		eq(S.largestFiles(m, 9, 0, img).map(nm).join(), 'c.jpg,b.jpg', 'largest pictures only');
+		eq(S.largestFiles(m, 9, 0, -1).length, 4, '-1 = every type');
+		eq(S.largestFiles(m, 1, 0).map(nm).join(), 'a.mp4', 'no type given');
+		eq(m.fileObj[m.names.indexOf('c.jpg')].nid, 2, 'the native row number survives the build');
+		var g = [{ size: 5, ids: [1, 2, 3], waste: 10 }, { size: 4, ids: [7, 8], waste: 4 }];
+		eq(S.needFull(g, { 1: 'a', 2: 'b', 3: 'a', 7: 'c', 8: 'd' }).join(), '1,3', 'only quick matches are read in full');
+		eq(S.needFull(g, { 1: 'a', 2: null, 7: 'c' }).length, 0, 'unread files are left out');
+		var T = Math.PI * 2, arc = function (r, s) { return { ring: r, a0: 0, a1: s }; };
+		eq(S.sunRings([arc(1, T), arc(2, 3), arc(3, 0.05), arc(4, 0.05)], 6), 2, 'thin deep branch dropped');
+		eq(S.sunRings([arc(1, T), arc(2, 3), arc(3, 2)], 2), 2, 'never more than asked');
+		eq(S.sunRings([], 6), 1, 'empty folder');
+	})();
+
 console.log(pass + ' passed, ' + fail + ' failed');
 	process.exit(fail ? 1 : 0);
 })();

@@ -308,7 +308,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	/* MES Storage Analyzer. Colours are custom properties on #st, restated under body.dark-mode #st.st (the generated TOOL-DARK block would otherwise remap literals). */
 	.st {--st-fg:#1f2733;--st-muted:#5b6573;--st-line:#dfe4ea;--st-card:#fff;--st-soft:#f4f6f9;--st-hover:#eef3f9;--st-drop:#f7faf9;--st-dropb:#9fc9bb;--st-bar:#0d7a5f;--st-bartrack:#e6ebf0;--st-tipbg:rgba(17,24,39,0.94);--st-tipfg:#fff;--st-honest:#eaf5f1;--st-honestb:#bfe0d4;--st-sel:#f59e0b;--st-err:#b91c1c;--st-chartbg:#ffffff;--st-tag:#e8eef5;}
 	/* the page's reset paints every div/span/td/aside... #333: inherit instead (0,1,0, so the class colour rules below still win) */
-	.st :where(div, span, p, label, dd, dt, td, th, tr, tbody, thead, table, li, ul, b, small, em, i, aside, section, nav, h2, h3, h4, strong) {color:inherit;}
+	.st :where(div, span, p, label, details, summary, button b, dd, dt, td, th, tr, tbody, thead, table, li, ul, b, small, em, i, aside, section, nav, h2, h3, h4, strong) {color:inherit;}
 	#st .tu-table th {background:var(--st-soft);}
 	#st {color:var(--st-fg);}
 	#st .tu-card, #st .tu-table, #st .tu-table td, #st .tu-table th, #st .tu-note, #st .tu-label {color:var(--st-fg);}
@@ -444,11 +444,47 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	.st-empty {color:var(--st-muted);padding:0.6em 0;}
 	.st-estout {font-variant-numeric:tabular-nums;}
 	.st-quota p {line-height:1.5;}
-	#st input[type=file][hidden] {display:none !important;}
+	#st [hidden] {display:none !important;}
 	#st.st-phone [data-how], #st.st-phone [data-col="where"], #st.st-phone .st-copy {display:none !important;}
-	.st-recent {margin:0.8em 0 0.2em;display:flex;flex-wrap:wrap;gap:0.4em;justify-content:center;align-items:center;}
-	.st-rlab {width:100%;font-size:0.9em;color:var(--st-muted);}
-	.st-rchip {display:inline-flex;align-items:center;}
+	/* first screen of the MES Storage app */
+	.st-home {display:grid;gap:0.9em;text-align:left;}
+	.st-home .st-pickbtns {justify-content:flex-start;}
+	.st-spline {display:flex;flex-wrap:wrap;gap:0.1em 0.5em;align-items:baseline;}
+	.st-spline b {font-size:1.45em;}
+	.st-spline span {color:var(--st-muted);}
+	.st-homespace:empty {display:none;}
+	.st-places {display:grid;gap:0.5em;}
+	.st-place {display:flex;align-items:stretch;border:1px solid var(--st-line);border-radius:0.8em;background:var(--st-soft);overflow:hidden;}
+	.st-place > button:first-child {flex:1;min-width:0;display:flex;align-items:center;gap:0.8em;font:inherit;text-align:left;border:0;background:transparent;color:var(--st-fg);padding:0.65em 0.8em;min-height:58px;cursor:pointer;}
+	.st-pic {font-size:1.6em;line-height:1;}
+	.st-ptx {display:block;min-width:0;}
+	.st-ptx b, .st-ptx small {display:block;overflow-wrap:anywhere;}
+	#st .st-ptx small {color:var(--st-muted);font-size:0.86em;}
+	.st-place .st-rx {min-width:46px;border-left:1px solid var(--st-line);}
+	.st-oknote {margin:0;color:var(--st-muted);font-size:0.92em;line-height:1.45;}
+	.st-can summary {cursor:pointer;font-weight:600;padding:0.5em 0;}
+	.st-can p {margin:0.3em 0 0.6em;line-height:1.5;}
+	#st.st-phone h2.st-h {margin-top:0;margin-bottom:0.4em;}
+	/* phone lists: small picture + name, a tap opens the sheet */
+	.st-item {display:flex;gap:0.65em;align-items:center;width:100%;font:inherit;text-align:left;border:0;background:transparent;color:var(--st-fg);padding:0.1em 0;min-height:44px;cursor:pointer;}
+	.st-th {flex:none;width:44px;height:44px;border-radius:0.45em;background:var(--st-soft) center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:1.3em;}
+	.st-itx {display:block;min-width:0;}
+	.st-inm {display:block;font-weight:600;overflow-wrap:anywhere;line-height:1.25;}
+	#st.st-phone .st-ltbl td {vertical-align:middle;}
+	#st.st-phone .st-panel .tu-table-wrap {max-height:none;}
+	#st.st-phone [data-act="copy"] {display:none;}
+	.st-shtop {display:flex;gap:0.9em;align-items:center;margin-bottom:0.5em;}
+	.st-shtop .st-th {width:96px;height:96px;font-size:2.4em;}
+	.st-dupg ul:has(.st-item) {list-style:none;padding:0;}
+	.st-bcats {margin:0 0 0.7em;}
+	.st-bcats .tu-chip {font-size:0.86em;min-height:36px;}
+	.st-bcats .tu-chip[aria-pressed="true"] {background:var(--accent);border-color:var(--accent);color:#fff;}
+	body.dark-mode #st .st-bcats .tu-chip {background:#1f2329;border-color:#3a414b;color:#cfd6de;}
+	body.dark-mode #st .st-bcats .tu-chip[aria-pressed="true"] {background:#34d399;color:#0b1410;}
+	#st .tu-toast {color:#fff;}
+	#st.st-phone .st-tabs [data-tab="err"].st-none {display:none;}
+	.st-cbtns {display:inline-flex;flex-wrap:wrap;gap:0.35em;align-items:center;}
+	.st-sum, .st-chartcard, .st-tablecard, .st-lists {scroll-margin-top:75px;}
 	.st-rx {font:inherit;border:0;background:transparent;color:var(--st-muted);cursor:pointer;padding:0.2em 0.45em;font-size:1.1em;}
 	.st-sbar {height:14px;border-radius:7px;background:var(--st-bartrack);overflow:hidden;margin:0.4em 0 0.8em;}
 	.st-sbar b {display:block;height:100%;background:var(--st-bar);}
@@ -461,8 +497,16 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	@media (max-width:600px) {
 		.st-pstats {grid-template-columns:repeat(2, minmax(0, 1fr));}
 		.st-chart {height:var(--mes-gh, min(62vh, 26em));}
-		.st-hidesm {display:none;}
-		.st-tree td.st-name {min-width:9em;}
+		.st-hidesm, .st-tree th:nth-child(4), .st-tree td:nth-child(4) {display:none;}
+		.st-dropicon {display:none;}
+		.st-bcats, .st-tabs {flex-wrap:nowrap;overflow-x:auto;padding-bottom:0.2em;max-width:100%;scrollbar-width:none;}
+		.st-bcats .tu-chip, .st-tabs .tu-chip {flex:none;}
+		/* the date is in the sheet: names need the room */
+		#st.st-phone .st-lbig th:nth-child(5), #st.st-phone .st-lbig td:nth-child(5) {display:none;}
+		#st.st-phone .st-sumbtns {width:100%;}
+		#st.st-phone .st-sumbtns .tu-btn {flex:1;}
+		.st-tree td, .st-tree th button {padding-left:0.35em;padding-right:0.35em;}
+		.st-tree td.st-name {min-width:7.5em;}
 		.st-pbarcell {min-width:5.5em;}
 		.st-bar i {min-width:2.5em;}
 		.st-cb {grid-template-columns:minmax(6em, 9em) minmax(0, 1fr);}
@@ -1059,14 +1103,14 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<dt>No free-space number</dt><dd>The disk's size and free space aren't available to web pages. The storage quota a browser reports is for website data, not your disk.</dd>
 			</dl>
 			<h3>Which browsers work</h3>
-			<p><b>Chrome, Edge, Opera and other Chromium browsers</b> on a computer use the File System Access API: the scan runs in the background (a Web Worker), shows empty folders and works with very large folders. <b>Firefox, Safari and Brave</b> use the browser's "upload a folder" picker instead: nothing is uploaded, but the browser may say "upload" in its window, it shows a list of the files first, and empty folders don't appear. In <b>Brave</b>, the faster way is off by default: type <code>brave://flags/#file-system-access-api</code> in the address bar, set it to Enabled and restart Brave. On <b>iPhone and iPad</b> Safari can't open folders, so use a computer. You can also drag a folder onto this page.</p>
+			<p><b>Chrome, Edge, Opera and other Chromium browsers</b> on a computer use the File System Access API: the scan runs in the background (a Web Worker), shows empty folders and works with very large folders. <b>Firefox, Safari and Brave</b> use the browser's "upload a folder" picker instead: nothing is uploaded, but the browser may say "upload" in its window, it shows a list of the files first, and empty folders don't appear. In <b>Brave</b>, the faster way is off by default: type <code>brave://flags/#file-system-access-api</code> in the address bar, set it to Enabled and restart Brave. On <b>iPhone and Android</b> a web page can't open whole folders: use a computer, or the free <a href="/mobile-apps">MES Storage app</a>, which opens the folders you allow (and your photo library on iPhone). You can also drag a folder onto this page.</p>
 			<h3>Questions</h3>
 			<h4>Why is the total smaller than my file manager says?</h4>
 			<p>This page adds up file sizes. Disks store files in blocks, so a file uses a little more space on disk than its size, especially many small files. Folders you can't read, hidden system files and files in other folders (like caches outside the one you picked) aren't counted either. Sizes use 1 KB = 1,000 bytes, as macOS does; Windows shows 1 KB = 1,024 bytes, so its numbers look about 7% smaller in GB.</p>
 			<h4>What counts as old?</h4>
 			<p>"Last changed" is the date the file was last modified. Web pages can't see when a file was last opened, so an old date means "not changed", not necessarily "not used".</p>
 			<h4>How are duplicates found?</h4>
-			<p>First by size: files with exactly the same number of bytes are possible duplicates, which costs nothing. If you press "Check contents", the page reads those files and compares their SHA-256 fingerprints; files with the same fingerprint have the same contents. Very large files (over 2 GB) are compared by their first and last 8 MB and are marked as "probably the same".</p>
+			<p>First by size: files with exactly the same number of bytes are possible duplicates, which costs nothing. If you press "Find the exact copies", the page first compares a small piece from the start and end of each one, then reads in full only those that still match and compares their SHA-256 fingerprints; files with the same fingerprint have the same contents. Very large files (over 512 MB) are compared by their first and last 8 MB and are marked as "probably the same".</p>
 			<h4>Does it know which OneDrive / iCloud files are only in the cloud?</h4>
 			<p>Yes, with one extra step. Browsers report the full size of a cloud-only file (a "placeholder"), so on its own the page counts everything. Copy the command from the "In the cloud or on this computer?" box into Terminal (Mac) or PowerShell (Windows): it reads each file's cloud flag (macOS marks cloud-only files "dataless"; Windows uses the "recall on data access" attribute) without downloading anything, and saves a list you drop onto the page. The charts can then be coloured by where each file is, and a list shows the biggest files that really take space on your disk.</p>
 			<h4>What about shortcuts and links?</h4>
@@ -1143,7 +1187,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/storage/js/storage.js?v=7" defer></script>
+	<script src="/storage/js/storage.js?v=8" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

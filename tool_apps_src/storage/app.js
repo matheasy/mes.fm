@@ -3,18 +3,18 @@
 (function () {
 	'use strict';
 	var L = MESStorage, $ = function (id) { return document.getElementById(id); }, KEY = 'mes-storage:v1';
-	var P = { view: 'sun', col: 'folder', rings: 6, tab: 'big', sort: 'size', dir: -1, oldMin: 100e6, oldDays: 365, dupMin: 1e6, loc: 'all', bases: {}, how: false };
+	var P = { view: 'sun', col: 'folder', rings: 6, tab: 'big', sort: 'size', dir: -1, oldMin: 100e6, oldDays: 365, dupMin: 1e6, loc: 'all', bases: {}, how: false, photos: false };
 	/* bases = where each picked folder is on the disk (folder name -> location), typed or guessed: the only paths kept, and only in this browser */
 	try { var sv = JSON.parse(localStorage.getItem(KEY) || 'null'); if (sv) for (var k in sv) if (k in P) P[k] = sv[k]; } catch (e) {}
 	function save() { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} }
 	function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 	/* the toast moves into an open dialog or the full-screen element, or it would be hidden behind them */
-	var toastT; function toast(m) {
+	var toastT; function toast(m, ms) {
 		var t = $('st-toast'), st = $('st'); if (!t) return;
 		var fs = document.fullscreenElement, dl = $('st-hdlg');
 		var host = dl && dl.open ? dl : fs && st.contains(fs) ? fs : st;
 		if (t.parentNode !== host) host.appendChild(t);
-		t.textContent = m; t.classList.add('tu-toast--show'); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('tu-toast--show'); }, 3200);
+		t.textContent = m; t.classList.add('tu-toast--show'); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('tu-toast--show'); }, ms || 3200);
 	}
 	function dark() { return document.body.classList.contains('dark-mode'); }
 	var B = L.fmtBytes, N = L.fmtInt;
@@ -37,20 +37,23 @@
 	if (isPhone || NS) $('st').classList.add('st-phone');   /* no Finder / Explorer help, no cloud-or-here colours on phones */
 	var dirOK = !isPhone && ('webkitdirectory' in document.createElement('input') || hasPicker);
 
+	/* places people mean when they ask "what fills my phone": Android opens its picker inside the folder (the top of the storage can't be picked) */
+	var PLACES = [['📷', 'Camera photos & videos', 'DCIM'], ['🖼️', 'Pictures', 'Pictures'], ['🎬', 'Movies', 'Movies'], ['📄', 'Documents', 'Documents'], ['🎵', 'Music', 'Music'],
+		['💬', 'WhatsApp media', 'Android/media/com.whatsapp/WhatsApp/Media']];
+	var known = [], exist = null;   // folders with access (NS.list), and which PLACES are on this phone
+
 	/* ---------- what this browser can do ---------- */
 	(function how() {
 		var t;
-		if (NS) t = NS.platform === 'android' ? 'Pick a folder such as <b>DCIM</b> (camera photos), <b>Pictures</b>, <b>Movies</b>, <b>Music</b> or <b>Documents</b>. Android lets an app read only the folders you pick, and never the top of the storage, <b>Download</b> or other apps\' private data, so pick one folder at a time. The app only <b>views</b> the folder: nothing is changed, deleted or uploaded.'
-			: 'Pick a folder in <b>On My iPhone</b>, <b>iCloud Drive</b> or another place in the Files app. iPhone apps can only see folders you pick: the Photos library, other apps and the system are never visible to any app, so this can\'t show everything on your phone. Phone storage in total is below. Nothing is changed, deleted or uploaded.';
-		else if (hasPicker && isAndroid) t = 'Pick a folder such as <b>DCIM</b> (camera photos), <b>Pictures</b>, <b>Movies</b> or <b>Download</b>. Android doesn\'t let any page or app open the top of the phone\'s storage, so pick one folder at a time. The page only gets permission to <b>view</b> it, for this tab. <b>Choose files</b> picks single files instead.';
+		if (NS) { nativeHome(); return; }
+		if (hasPicker && isAndroid) t = 'Pick a folder such as <b>DCIM</b> (camera photos), <b>Pictures</b>, <b>Movies</b> or <b>Download</b>. Android doesn\'t let any page or app open the top of the phone\'s storage, so pick one folder at a time. The page only gets permission to <b>view</b> it, for this tab. <b>Choose files</b> picks single files instead.';
 		else if (hasPicker) t = 'This browser can open a folder directly: the scan runs in the background, empty folders show up and very big folders work. It only gets permission to <b>view</b> the folder, for this tab.';
 		else if (navigator.brave && !isPhone) t = '<b>Brave</b> has the faster way switched off. This page will use the browser\'s "upload a folder" window instead: nothing is uploaded, but Brave may say "upload" and empty folders won\'t show. To switch the faster way on, open <code>brave://flags/#file-system-access-api</code>, set it to Enabled and restart Brave.';
-		else if (isIOS) t = 'On iPhone and iPad a web page can\'t open a whole folder. Use <b>Choose files</b> to pick photos, videos or files (from Photos or the Files app) and see which are the biggest, try the made-up example, or use a computer for whole folders.';
-		else if (isAndroid) t = 'On Android a web page can\'t open a whole folder. Use <b>Choose files</b> to pick many files at once (photos, videos, downloads) and see which are the biggest, try the made-up example, or use a computer for whole folders.';
+		else if (isIOS) t = 'On iPhone and iPad a web page can\'t open a whole folder. Use <b>Choose files</b> to pick photos, videos or files (from Photos or the Files app) and see which are the biggest, try the made-up example, or use a computer for whole folders. Our free app can: <a href="https://apps.apple.com/app/id6846637645">MES Storage on the App Store</a>.';
+		else if (isAndroid) t = 'On Android a web page can\'t open a whole folder. Use <b>Choose files</b> to pick many files at once (photos, videos, downloads) and see which are the biggest, try the made-up example, or use a computer for whole folders. Our free Android app can open folders: <a href="/mobile-apps#android-storage">get MES Storage</a>.';
 		else t = 'This browser will show its "upload a folder" window. Nothing is uploaded: the page only reads the list of files. The browser may ask you to confirm, and empty folders won\'t show up.';
 		$('st-how').innerHTML = t;
-		if (NS) { $('st-drop').querySelector('.st-droptext').innerHTML = '<b>See what fills a folder</b>'; nativeRecent(); nativeSpace(); }
-		else if (isPhone && !hasPicker) { $('st-choose').hidden = true; $('st-files').classList.remove('tu-btn--ghost'); $('st-files').classList.add('tu-btn--primary', 'st-big'); $('st-drop').querySelector('.st-droptext').innerHTML = '<b>Pick files to see their sizes</b>'; }
+		if (isPhone && !hasPicker) { $('st-choose').hidden = true; $('st-files').classList.remove('tu-btn--ghost'); $('st-files').classList.add('tu-btn--primary', 'st-big'); $('st-drop').querySelector('.st-droptext').innerHTML = '<b>Pick files to see their sizes</b>'; }
 		else if (!dirOK && !hasPicker) $('st-files').hidden = true;
 	})();
 
@@ -91,7 +94,7 @@
 		if (busy) { if (refreshing) busy.cancel(); return; }
 		if (!src || !M) return;
 		if (src.kind === 'demo') { toast('The made-up example has nothing to refresh.'); return; }
-		if (src.kind === 'native') { refreshing = { zoom: L.pathOf(M, zoom), sel: sel >= 0 ? L.pathOf(M, sel) : '', total: M.total[0], files: M.files[0] }; nativeScan(src.id, src.name); return; }
+		if (src.kind === 'native') { refreshing = { zoom: L.pathOf(M, zoom), sel: sel >= 0 ? L.pathOf(M, sel) : '', total: M.total[0], files: M.files[0] }; nativeScan(src.ids, src.name); return; }
 		if (src.kind !== 'handle') { toast('This browser can\'t look at the folder again by itself: pick it again.'); $('st-choose').click(); return; }
 		refreshing = { zoom: L.pathOf(M, zoom), sel: sel >= 0 ? L.pathOf(M, sel) : '', total: M.total[0], files: M.files[0] };
 		var h = src.h, go = function () { scanFromHandle(h); };
@@ -136,7 +139,7 @@
 		} catch (e) { if (w) { w.terminate(); w = null; } mainThread(); }
 	}
 	$('st-choose').onclick = function () {
-		if (NS) { NS.pick().then(function (r) { if (r && r.id) nativeScan(r.id, r.name || 'Folder'); }, function (e) { toast('Could not open the folder picker: ' + (e && e.message || e)); }); return; }
+		if (NS) { nativePick(''); return; }
 		if (!hasPicker) { $('st-dirinput').value = ''; $('st-dirinput').click(); return; }
 		window.showDirectoryPicker({ id: 'mes-storage', mode: 'read' }).then(scanFromHandle, function (e) {
 			if (e && e.name === 'AbortError') return;
@@ -149,45 +152,81 @@
 		src = { kind: 'input' };
 		fromFileList(Array.prototype.slice.call(fl));
 	};
-	/* MES Storage app: the phone's own folder picker and scan */
-	function nativeScan(id, name) {
-		src = { kind: 'native', id: id, name: name };
+	/* ---------- MES Storage app: first screen, folder access and scan ---------- */
+	function nativeHome() {
+		var and = NS.platform === 'android';
+		$('st-drop').innerHTML = '<div class="st-home">' +
+			'<div id="st-space" class="st-homespace"></div>' +
+			'<h2 class="st-h">What should I look at?</h2>' +
+			'<button type="button" class="tu-btn tu-btn--primary st-big" id="st-all" hidden></button><div class="st-places" id="st-places"></div>' +
+			(and ? '<p class="st-oknote">The first time, your phone opens the folder: tap <b>Use this folder</b>, then <b>Allow</b>.</p>' : '') +
+			'<div class="st-pickbtns"><button type="button" class="tu-btn" id="st-choose">📁 ' + (and ? 'Another folder' : 'Choose a folder in Files') + '</button>' +
+			'<button type="button" class="tu-btn tu-btn--ghost" id="st-files">Pick single files</button><button type="button" class="tu-btn tu-btn--ghost" id="st-demo">Try an example</button></div>' +
+			'<input type="file" id="st-dirinput" hidden><input type="file" id="st-fileinput" multiple hidden>' +
+			'<details class="st-can"><summary>What can this app see?</summary><p>' + (and ?
+				'Only the folders you allow. Android doesn\'t let you give any app the whole storage here, the <b>Download</b> folder itself or other apps\' private data. For files in Download, use <b>Pick single files</b>. How much each app takes is in your phone\'s own settings:</p><p><button type="button" class="tu-btn tu-btn--ghost st-small" id="st-set">Open the phone\'s storage settings</button>' :
+				'Your photos and videos if you allow it, and the folders you pick in the Files app. No app can see other apps\' data or the system. iPhone shows those itself: Settings &gt; General &gt; iPhone Storage.') +
+			'</p><p>It only looks: nothing is changed, deleted or uploaded.</p></details></div>';
+		$('st-drop').className = 'st-homewrap';
+		var q = document.querySelector('#st .st-quota'); if (q) q.hidden = true;
+		if ($('st-set')) $('st-set').onclick = function () { NS.settings().catch(function (e) { toast(e && e.message || 'Could not open Settings'); }); };
+		$('st-all').onclick = function () { var ids = allIds(); nativeScan(ids, 'My folders'); };
+		$('st-places').onclick = function (e) {
+			var x = e.target.closest('[data-rx]'), p = e.target.closest('[data-place]'), r = e.target.closest('[data-rk]');
+			if (x) NS.forget(known[+x.getAttribute('data-rx')].id).then(nativeRecent);
+			else if (r) nativeScan([known[+r.getAttribute('data-rk')].id], known[+r.getAttribute('data-rk')].name);
+			else if (p) { if (p.getAttribute('data-place') === 'photos') nativeScan(['photos'], 'Photos library'); else nativePick(p.getAttribute('data-place')); }
+		};
+		nativeRecent(); nativeSpace();
+	}
+	function placeOf(f) { for (var k = 0; k < PLACES.length; k++) if (String(f.id).slice(-(encodeURIComponent(PLACES[k][2]).length + 12)) === '/primary%3A' + encodeURIComponent(PLACES[k][2]) || String(f.id).split('/tree/')[1] === 'primary%3A' + encodeURIComponent(PLACES[k][2])) return k; return -1; }
+	function allIds() { return (NS.photos && P.photos ? ['photos'] : []).concat(known.map(function (f) { return f.id; })); }
+	function nativePick(start) {
+		NS.pick(start).then(function (r) { if (r && r.id) nativeScan([r.id], r.name || 'Folder'); }, function (e) { toast('Could not open the folder picker: ' + (e && e.message || e)); });
+	}
+	function nativeScan(ids, name) {
+		if (busy) return;
+		src = { kind: 'native', ids: ids, name: name, photos: ids.indexOf('photos') >= 0 };
 		showProg(true);
 		var cancelled = false;
 		busy = { cancel: function () { cancelled = true; NS.cancel(); } };
-		NS.scan(id, onProg).then(function (r) {
+		NS.scan(ids, onProg).then(function (r) {
 			busy = null;
+			if (src.photos) { P.photos = true; save(); }
 			if (cancelled || r.cancelled) { refreshing = null; paintRefresh(); showProg(false); toast('Cancelled.'); return; }
-			var items = r.rows.map(function (x) { return { path: name + '/' + x[0], size: x[1], mtime: x[2], dir: !!x[3] }; });
+			src.limited = r.limited;
+			/* file.nid = the row number in the native scan: how thumb / open / hash find the file */
+			var items = r.rows.map(function (x, k) { return { path: name + '/' + x[0], size: x[1], mtime: x[2], dir: !!x[3], file: x[3] ? null : { nid: k } }; });
 			var raw = L.fromPaths(items, name); raw.errors = (r.errors || []).map(function (e) { return { path: e[0] ? name + '/' + e[0] : name, why: e[1] }; });
 			finish(raw, 'paths'); nativeRecent();
-		}, function (e) { busy = null; refreshing = null; paintRefresh(); showProg(false); toast(e && e.message || String(e)); nativeRecent(); });
+		}, function (e) { busy = null; refreshing = null; paintRefresh(); showProg(false); toast(e && e.message || String(e), 6000); nativeRecent(); });
 	}
 	function nativeRecent() {
-		if (!NS) return;
-		var box = $('st-recent');
-		if (!box) { box = document.createElement('div'); box.id = 'st-recent'; box.className = 'st-recent'; $('st-how').parentNode.insertBefore(box, $('st-how')); }
-		NS.list().then(function (l) {
-			if (!l || !l.length) { box.innerHTML = ''; return; }
-			box.innerHTML = '<div class="st-rlab">Folders you picked before:</div>' + l.map(function (f, k) { return '<span class="st-rchip"><button type="button" class="tu-btn tu-btn--ghost st-small" data-rk="' + k + '">' + esc(f.name) + '</button><button type="button" class="st-rx" data-rx="' + k + '" aria-label="Forget ' + esc(f.name) + '">×</button></span>'; }).join('');
-			box.onclick = function (e) {
-				var a = e.target.closest('[data-rk]'), x = e.target.closest('[data-rx]');
-				if (a) nativeScan(l[+a.getAttribute('data-rk')].id, l[+a.getAttribute('data-rk')].name);
-				else if (x) NS.forget(l[+x.getAttribute('data-rx')].id).then(nativeRecent);
-			};
+		if (!NS || !$('st-places')) return;
+		Promise.all([NS.list(), exist || !NS.places ? exist : NS.places(PLACES.map(function (p) { return p[2]; }))]).then(function (a) {
+			known = a[0] || []; exist = a[1];
+			var h = '', done = {};
+			function tile(icon, nm, sub, attr, x) {
+				return '<div class="st-place"><button type="button" ' + attr + '><span class="st-pic" aria-hidden="true">' + icon + '</span><span class="st-ptx"><b>' + esc(nm) + '</b><small>' + sub + '</small></span></button>' +
+					(x != null ? '<button type="button" class="st-rx" data-rx="' + x + '" aria-label="Forget ' + esc(nm) + '">×</button>' : '') + '</div>';
+			}
+			if (NS.photos) h += tile('📷', 'Photos & videos', 'Biggest videos, screenshots, copies', 'data-place="photos"');
+			else PLACES.forEach(function (p, k) {
+				var at = known.findIndex(function (f) { return placeOf(f) === k; });
+				if (at >= 0) { done[at] = 1; h += tile(p[0], p[1], '✓ Allowed: tap to look', 'data-rk="' + at + '"', at); }
+				else if (!exist || exist.indexOf(p[2]) >= 0) h += tile(p[0], p[1], 'Tap, then allow', 'data-place="' + p[2] + '"');
+			});
+			known.forEach(function (f, k) { if (!done[k]) h += tile('📁', f.name, '✓ Allowed: tap to look', 'data-rk="' + k + '"', k); });
+			$('st-places').innerHTML = h;
+			var n = allIds().length; $('st-all').hidden = n < 2; $('st-all').textContent = 'Look at all ' + n + ' together';
 		});
 	}
 	function nativeSpace() {
-		var q = document.querySelector('#st .st-quota'); if (!q) return;
-		q.innerHTML = '<h2 class="st-h">Phone storage</h2><div id="st-space">Checking…</div>' +
-			'<p class="tu-note">' + (NS.platform === 'android' ? 'To see every app\'s size and clean up: Settings &gt; Storage (or Settings &gt; Apps). The Files by Google app can also free space.' : 'To see every app\'s size, and Photos and system data: Settings &gt; General &gt; iPhone Storage. Only that screen can show everything; no app can.') + '</p>';
 		NS.space().then(function (s) {
-			var el = $('st-space'); if (!el) return;
-			if (!s || !(s.total > 0)) { el.textContent = 'The phone didn\'t report its storage.'; return; }
+			var el = $('st-space'); if (!el || !s || !(s.total > 0)) return;
 			var used = s.total - (s.free || 0), pc = L.pct(used, s.total);
-			el.innerHTML = '<div class="st-space"><div class="st-sbar"><b style="width:' + pc.toFixed(1) + '%"></b></div>' +
-				'<div class="st-stats"><div class="st-stat"><b>' + B(s.free || 0) + '</b><span>free</span></div><div class="st-stat"><b>' + B(used) + '</b><span>used (' + L.fmtPct(pc) + ')</span></div><div class="st-stat"><b>' + B(s.total) + '</b><span>in total</span></div></div></div>';
-		}, function () { var el = $('st-space'); if (el) el.textContent = 'The phone didn\'t report its storage.'; });
+			el.innerHTML = '<div class="st-spline"><b>' + B(s.free || 0) + ' free</b><span>of ' + B(s.total) + ' on this phone</span></div><div class="st-sbar"><b style="width:' + pc.toFixed(1) + '%"></b></div>';
+		}, function () {});
 	}
 	/* plain multi-file picker (phones): every picked file sits in one made-up folder */
 	$('st-files').onclick = function () { $('st-fileinput').value = ''; $('st-fileinput').click(); };
@@ -320,7 +359,7 @@
 		if (rf) {
 			clearInterval(progTimer);
 			var keepOpen = new Set(); expanded.forEach(function (i) { keepOpen.add(L.pathOf(M, i)); });
-			mode = how; M = L.build(raw); hover = -1; moreN = new Map(); hashes = {}; hashRun = null;
+			mode = how; M = L.build(raw); hover = -1; moreN = new Map(); hashes = {}; hashRun = null; thumbs = {};
 			if (locParsed && locParsed.root === M.names[0]) L.applyLocation(M, locParsed); else locParsed = null;
 			if (!M.loc && P.col === 'where') P.col = 'folder';
 			if (!M.loc && P.tab === 'local') P.tab = 'big';
@@ -332,17 +371,27 @@
 			return;
 		}
 		showProg(false);
-		mode = how; M = L.build(raw); zoom = 0; sel = -1; hover = -1; expanded = new Set(); moreN = new Map(); focusCat = -1; hashes = {}; hashRun = null;
+		mode = how; M = L.build(raw); zoom = 0; sel = -1; hover = -1; expanded = new Set(); moreN = new Map(); focusCat = -1; hashes = {}; hashRun = null; bigN = 50; bigCat = -1; thumbs = {};
 		if (locParsed && locParsed.root === M.names[0]) L.applyLocation(M, locParsed); else locParsed = null;
 		if (!M.loc && P.col === 'where') P.col = 'folder';
 		if (!M.loc && P.tab === 'local') P.tab = 'big';
 		$('st-pick').hidden = true; $('st-res').hidden = false;
 		if ((isPhone || NS) && !M.loc) $('st-cloudsec').hidden = true;   /* the cloud check needs a Mac / Windows command */
+		if (isPhone || NS) { P.tab = 'big'; $('st-sum').after($('st-listsec')); }   /* phones: the biggest files come first, then the chart */
 		if (M.n < 2) toast('The folder is empty, or the browser showed none of its files.');
 		renderAll();
-		setTimeout(function () { $('st-rootname').scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 30);
+		setTimeout(function () { $('st-sum').scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 30);
 	}
-	$('st-new').onclick = function () { $('st-res').hidden = true; $('st-pick').hidden = false; M = null; $('st-pick').scrollIntoView({ block: 'center' }); };
+	$('st-new').onclick = function () { $('st-res').hidden = true; $('st-pick').hidden = false; M = null; if (NS) { nativeRecent(); nativeSpace(); window.scrollTo(0, 0); } else $('st-pick').scrollIntoView({ block: 'center' }); };
+	/* app (Android): Back closes the sheet or Fill window, then goes up a folder, then back to the first screen. false = nothing to do here, so the
+	   phone leaves the app (MainActivity asks). */
+	if (NS) window.MESBack = function () {
+		var d = $('st-sheet'), fill = document.querySelector('#st .mes-pfill .mes-pbtn[aria-pressed="true"]');
+		if (busy) { busy.cancel(); return true; }
+		if (!M) return false;
+		if (d && d.open) d.close(); else if (fill) fill.click(); else if (zoom > 0) up(); else $('st-new').click();
+		return true;
+	};
 	$('st-again').onclick = function () {
 		if (!src) return;
 		if (src.kind === 'handle' || src.kind === 'native') doRefresh();
@@ -360,7 +409,7 @@
 		$('st-stats').innerHTML = [
 			['<b>' + B(M.total[0]) + '</b><span>in total</span>'],
 			['<b>' + N(M.files[0]) + '</b><span>files</span>'],
-			['<b>' + N(M.dirs[0]) + '</b><span>folders</span>'],
+			[isPhone || NS ? '' : '<b>' + N(M.dirs[0]) + '</b><span>folders</span>'],
 			[cat ? '<b>' + esc(cat.name) + '</b><span>biggest type: ' + B(cat.bytes) + ' (' + L.fmtPct(L.pct(cat.bytes, M.total[0])) + ')</span>' : ''],
 			[big != null ? '<b>' + B(M.size[big]) + '</b><span>largest file: ' + esc(M.names[big]) + '</span>' : '']
 		].concat(M.loc ? [['<b class="st-locv">' + B(M.loc.localB[0]) + '</b><span>💻 on this computer (' + N(M.loc.localN[0]) + ' files)</span>'], ['<b class="st-cldv">' + B(M.loc.cloudB[0]) + '</b><span>☁️ only in the cloud (' + N(M.loc.cloudN[0]) + ' files)</span>']] : [])
@@ -368,6 +417,9 @@
 		var w = $('st-warn');
 		if (M.errors.length) { w.hidden = false; w.innerHTML = N(M.errors.length) + ' item' + (M.errors.length > 1 ? 's' : '') + ' could not be read and ' + (M.errors.length > 1 ? 'are' : 'is') + ' not counted. <button type="button" id="st-goerr">See which</button>'; $('st-goerr').onclick = function () { setTab('err'); $('st-listsec').scrollIntoView({ block: 'start', behavior: 'smooth' }); }; }
 		else w.hidden = true;
+		var pn = $('st-pnote'); if (!pn) { pn = document.createElement('p'); pn.id = 'st-pnote'; pn.className = 'tu-note'; w.after(pn); }
+		pn.hidden = !(src && src.photos);
+		pn.innerHTML = (src && src.limited ? '<b>You allowed only some photos</b>, so only those are counted. To count all: Settings &gt; Apps &gt; MES Storage &gt; Photos &gt; Full Access. ' : '') + 'Photo sizes are the full originals. With "Optimize iPhone Storage" on, some originals are only in iCloud and take less room on this phone.';
 	}
 
 	/* ---------- zoom / select ---------- */
@@ -463,7 +515,7 @@
 		var cx = W / 2, cy = H / 2, R = Math.min(W, H) / 2 - 6, rings = P.rings, r0 = Math.max(26, R * 0.2), dr = (R - r0) / rings;
 		var arcs = L.sunburst(VM(), zoom, rings, Math.max(0.003, 1.2 / R)), byRing = [], bg = cssVar('--st-chartbg');
 		/* a shallow folder uses fewer, wider rings so the chart still fills its circle */
-		var deepest = 1; arcs.forEach(function (a) { if (a.ring > deepest) deepest = a.ring; });
+		var deepest = L.sunRings(arcs, rings); arcs = arcs.filter(function (a) { return a.ring <= deepest; });
 		if (deepest < rings) { rings = deepest; dr = (R - r0) / rings; }
 		for (var k = 0; k <= rings; k++) byRing.push([]);
 		var topIx = new Map(); L.children(M, zoom).forEach(function (c, k2) { topIx.set(c, k2); });
@@ -814,6 +866,8 @@
 	$('st-rings').oninput = function () { P.rings = +this.value; $('st-ringsv').textContent = P.rings; save(); drawChart(); };
 	paintSeg();
 
+	if (isPhone || NS) $('st-chint').textContent = 'Tap a folder to see its size, tap it again to go inside. Tap the middle to go back up.';
+
 	/* ---------- the tree table ---------- */
 	var SORTS = {
 		size: function (a, b) { return M.total[b] - M.total[a]; },
@@ -907,19 +961,58 @@
 	}
 
 	/* ---------- lists ---------- */
-	function setTab(t) { P.tab = t; save(); renderList(); }
+	function setTab(t) { P.tab = t; save(); renderList(); var b = document.querySelector('#st-tabs [data-tab="' + t + '"]'), r = $('st-tabs'); r.scrollLeft = b.offsetLeft - r.offsetLeft - (r.clientWidth - b.offsetWidth) / 2; }
 	$('st-tabs').onclick = function (e) { var b = e.target.closest('[data-tab]'); if (b) setTab(b.getAttribute('data-tab')); };
 	function itemCell(i, base) {
 		var p = M.parent[i];
+		if (isPhone || NS) return '<button type="button" class="st-item" data-item="' + i + '">' + thumbHtml(i) + '<span class="st-itx"><span class="st-inm">' + esc(M.names[i]) + '</span><span class="st-pathsm">' + esc(p >= 0 ? L.pathOf(M, p) : '') + '</span></span></button>';
 		return '<button type="button" class="st-linkbtn" data-reveal="' + i + '">' + (M.isDir[i] ? '📁 ' : fileIcon(i) + ' ') + esc(M.names[i]) + '</button>' + cloudBadge(i) + '<button type="button" class="st-copy" data-copy="' + i + '" title="Copy the full path">Copy path</button><button type="button" class="st-copy" data-how="' + i + '" title="How to open this on my computer">Open…</button>' +
 			'<span class="st-pathsm">' + esc(p >= 0 ? L.pathOf(M, p) : '') + '</span>';
+	}
+	/* phones: small pictures (app only: the website is never given the files' contents), and a sheet with what can be done about a file */
+	var thumbs = {}, bigN = 50, bigCat = -1, thIO = null;
+	function nid(i) { var f = M.fileObj[i]; return f && f.nid != null ? f.nid : -1; }
+	function thumbHtml(i) {
+		var n = nid(i), pic = NS && n >= 0 && (M.cat[i] < 2 || M.exts[M.extId[i]] === 'pdf'), got = pic && thumbs[n];
+		return '<span class="st-th" aria-hidden="true"' + (pic && got == null ? ' data-th="' + n + '"' : '') + (got ? ' style="background-image:url(' + got + ')"' : '') + '>' + (got ? '' : M.isDir[i] ? '📁' : fileIcon(i)) + '</span>';
+	}
+	function loadThumb(el) {
+		var n = +el.getAttribute('data-th'), m = M; el.removeAttribute('data-th');
+		NS.thumb(n).then(function (u) { if (m !== M) return; thumbs[n] = u || ''; if (u) { el.style.backgroundImage = 'url(' + u + ')'; el.textContent = ''; } });
+	}
+	function watchThumbs(root) {
+		if (!NS || !NS.thumb) return;
+		if (!thIO) thIO = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting && e.target.hasAttribute('data-th')) { thIO.unobserve(e.target); loadThumb(e.target); } }); }, { rootMargin: '200px' });
+		[].forEach.call(root.querySelectorAll('[data-th]'), function (el) { thIO.observe(el); });
+	}
+	function openSheet(i) {
+		var d = $('st-sheet'), dir = M.isDir[i], p = M.parent[i];
+		if (!d) {
+			d = document.createElement('dialog'); d.id = 'st-sheet'; d.className = 'st-info st-hdlg'; $('st').appendChild(d);
+			d.addEventListener('click', function (e) {
+				var b = e.target.closest('[data-sh]'), a = b && b.getAttribute('data-sh'), j = +d.getAttribute('data-i');
+				if (e.target === d || a === 'close') d.close();
+				else if (a === 'open') { b.disabled = true; NS.open(nid(j)).then(function () { b.disabled = false; }, function (er) { b.disabled = false; toast(er && er.message || 'Could not open that file'); }); }
+				else if (a === 'chart') { d.close(); reveal(j); $('st-chartsec').scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+			});
+		}
+		d.setAttribute('data-i', i); d.setAttribute('aria-label', M.names[i]);
+		var t = $('st-toast'); if (d.contains(t)) $('st').appendChild(t);
+		d.innerHTML = '<button type="button" class="st-hx" data-sh="close" aria-label="Close">✕</button><div class="st-shtop">' + thumbHtml(i) + '<div><h3>' + esc(M.names[i]) + '</h3><div class="st-ibig">' + B(M.total[i]) + '</div></div></div>' +
+			'<div>' + (dir ? N(M.files[i]) + ' files' : esc(L.CATS[M.cat[i]].name)) + (M.newest[i] > 0 ? ' · ' + L.fmtDate(M.newest[i]) + ' (' + L.ageText(M.newest[i], Date.now()) + ')' : '') + '</div>' +
+			'<div class="st-ipath">' + esc(p >= 0 ? L.pathOf(M, p) : '') + '</div>' +
+			'<div class="tu-row">' + (NS && nid(i) >= 0 ? '<button type="button" class="tu-btn tu-btn--primary" data-sh="open">Open it</button>' : '') + '<button type="button" class="tu-btn tu-btn--ghost" data-sh="chart">Show in the chart</button></div>' +
+			(dir ? '' : '<p class="tu-note">This ' + (NS ? 'app' : 'page') + ' never deletes anything. To free the space, delete it in ' + (src && src.photos && /^Photos library\//.test(L.pathOf(M, i).replace(/^My folders\//, '')) ? 'the Photos app: look for ' + L.fmtDate(M.mtime[i]) + ', then empty Recently Deleted.' : isIOS ? 'the Files app.' : 'your phone\'s Files or Gallery app.') + '</p>');
+		watchThumbs(d);
+		if (d.showModal) d.showModal(); else d.setAttribute('open', '');
 	}
 	function sel_(id, opts, v) { return '<select class="tu-select" id="' + id + '">' + opts.map(function (o) { return '<option value="' + o[0] + '"' + (String(o[0]) === String(v) ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>'; }
 	function renderList() {
 		if (!M) return;
 		[].forEach.call(document.querySelectorAll('#st-tabs [data-tab]'), function (b) { var on = b.getAttribute('data-tab') === P.tab; b.setAttribute('aria-selected', on); b.setAttribute('aria-pressed', on); });
-		var er = document.querySelector('#st-tabs [data-tab="err"]'); er.textContent = 'Couldn\'t read' + (M.errors.length ? ' (' + N(M.errors.length) + ')' : '');
-		$('st-scope').innerHTML = P.tab === 'err' ? 'Whole scan.' : 'Inside <b>' + esc(L.pathOf(M, zoom)) + '</b> (' + B(M.total[zoom]) + '). Zoom the chart into a folder to narrow these lists.';
+		var er = document.querySelector('#st-tabs [data-tab="err"]'); er.textContent = 'Couldn\'t read' + (M.errors.length ? ' (' + N(M.errors.length) + ')' : ''); er.classList.toggle('st-none', !M.errors.length);
+		$('st-scope').innerHTML = P.tab === 'err' ? 'Whole scan.' : 'Inside <b>' + esc(L.pathOf(M, zoom)) + '</b> (' + B(M.total[zoom]) + ').' + (isPhone || NS ? (zoom ? ' <button type="button" class="st-linkbtn" id="st-whole">Show everything</button>' : '') : ' Zoom the chart into a folder to narrow these lists.');
+		if ($('st-whole')) $('st-whole').onclick = function () { setZoom(0); };
 		var el = $('st-panel'), now = Date.now(), tot = M.total[zoom] || 1, h = '';
 		var lt = document.querySelector('#st-tabs [data-tab="local"]'); lt.hidden = !M.loc;
 		if (P.tab === 'local' && M.loc) {
@@ -930,10 +1023,10 @@
 					loc.map(function (i, k) { return '<tr><td>' + (k + 1) + '</td><td>' + (lo.where[i] === 3 ? '📌 ' : '') + itemCell(i) + '</td><td class="st-num">' + B(M.size[i]) + '</td><td class="st-num">' + L.fmtDate(M.mtime[i]) + '</td></tr>'; }).join('') +
 					'</tbody></table></div>' : '<p class="st-empty">Nothing here is downloaded: it is all in the cloud.</p>');
 		} else if (P.tab === 'big') {
-			var big = L.largestFiles(M, 50, zoom);
-			h = big.length ? '<div class="tu-table-wrap"><table class="tu-table st-ltbl st-lbig"><thead><tr><th>#</th><th>File</th><th class="st-num">Size</th><th class="st-num">Share</th><th class="st-num">Last changed</th></tr></thead><tbody>' +
+			var here = L.byType(M, zoom).cats, bc = here.some(function (c) { return c.i === bigCat; }) ? bigCat : -1, big = L.largestFiles(M, bigN + 1, zoom, bc), more = big.length > bigN; if (more) big.pop();
+			h = (here.length > 1 ? '<div class="tu-chips st-bcats" role="group" aria-label="File type">' + [{ i: -1, name: 'All' }].concat(here).map(function (c) { return '<button type="button" class="tu-chip" data-bcat="' + c.i + '" aria-pressed="' + (c.i === bc) + '">' + esc(c.name) + (c.i >= 0 ? ' ' + B(c.bytes) : '') + '</button>'; }).join('') + '</div>' : '') + (big.length ? '<div class="tu-table-wrap"><table class="tu-table st-ltbl st-lbig"><thead><tr><th>#</th><th>File</th><th class="st-num">Size</th><th class="st-num">Share</th><th class="st-num">Last changed</th></tr></thead><tbody>' +
 				big.map(function (i, k) { return '<tr><td>' + (k + 1) + '</td><td>' + itemCell(i) + '</td><td class="st-num">' + B(M.size[i]) + '</td><td class="st-num">' + L.fmtPct(L.pct(M.size[i], tot)) + '</td><td class="st-num">' + L.fmtDate(M.mtime[i]) + '</td></tr>'; }).join('') +
-				'</tbody></table></div>' : '<p class="st-empty">No files here.</p>';
+				'</tbody></table></div>' + (more ? '<div class="tu-row"><button type="button" class="tu-btn tu-btn--ghost" id="st-bmore">Show 100 more</button></div>' : '') : '<p class="st-empty">No files here.</p>');
 		} else if (P.tab === 'types') {
 			var bt = L.byType(M, zoom), mx = bt.cats.length ? bt.cats[0].bytes : 1;
 			h = '<div class="st-stack" role="img" aria-label="Share of each file type">' + bt.cats.map(function (c) { return '<span title="' + esc(c.name) + ' ' + B(c.bytes) + '" style="background:' + c.color + ';width:' + L.pct(c.bytes, tot).toFixed(3) + '%"></span>'; }).join('') + '</div>' +
@@ -948,21 +1041,21 @@
 			var ol = L.oldLarge(M, P.oldMin, P.oldDays, now, 200, zoom);
 			h = '<div class="st-ctl"><div class="tu-field tu-field--sm"><label class="tu-label" for="st-omin">Bigger than</label>' + sel_('st-omin', [[1e6, '1 MB'], [10e6, '10 MB'], [100e6, '100 MB'], [500e6, '500 MB'], [1e9, '1 GB']], P.oldMin) + '</div>' +
 				'<div class="tu-field tu-field--sm"><label class="tu-label" for="st-odays">Not changed for</label>' + sel_('st-odays', [[90, '3 months'], [182, '6 months'], [365, '1 year'], [730, '2 years'], [1826, '5 years']], P.oldDays) + '</div></div>' +
-				'<p><b>' + N(ol.count) + ' files, ' + B(ol.bytes) + '</b> (' + L.fmtPct(L.pct(ol.bytes, tot)) + ' of this folder). "Changed" means modified: browsers can\'t see when a file was last opened.</p>' +
+				'<p><b>' + N(ol.count) + ' files, ' + B(ol.bytes) + '</b> (' + L.fmtPct(L.pct(ol.bytes, tot)) + ' of this folder). ' + (src && src.photos ? 'For Photos this is the day it was taken.' : '"Changed" means modified: ' + (NS ? 'the app' : 'browsers') + ' can\'t see when a file was last opened.') + '</p>' +
 				(ol.top.length ? '<div class="tu-table-wrap"><table class="tu-table st-ltbl"><thead><tr><th>File</th><th class="st-num">Size</th><th class="st-num">Last changed</th></tr></thead><tbody>' +
 					ol.top.map(function (i) { return '<tr><td>' + itemCell(i) + '</td><td class="st-num">' + B(M.size[i]) + '</td><td class="st-num">' + L.fmtDate(M.mtime[i]) + '<span class="st-pathsm">' + L.ageText(M.mtime[i], now) + '</span></td></tr>'; }).join('') +
 					'</tbody></table></div>' + (ol.count > 200 ? '<p class="tu-note">The 200 biggest are shown.</p>' : '') : '<p class="st-empty">None. Try a smaller size or a shorter time.</p>');
 		} else if (P.tab === 'dup') h = dupHtml();
 		else if (P.tab === 'empty') {
 			var em = L.emptyFolders(M, zoom);
-			h = (mode === 'paths' && !(src && src.kind === 'drop') ? '<p class="tu-note">This browser\'s folder picker leaves empty folders out, so none can be listed. Chrome or Edge on a computer, or dragging the folder onto the page, can show them.</p>' : '') +
+			h = (mode === 'paths' && !(src && (src.kind === 'drop' || src.kind === 'native')) ? '<p class="tu-note">This browser\'s folder picker leaves empty folders out, so none can be listed. Chrome or Edge on a computer, or dragging the folder onto the page, can show them.</p>' : '') +
 				(em.length ? '<p>' + N(em.length) + ' folder' + (em.length > 1 ? 's have' : ' has') + ' no files inside (sub-folders included). They take almost no space, but can be clutter.</p><div class="tu-table-wrap"><table class="tu-table st-ltbl"><thead><tr><th>Folder</th><th class="st-num">Folders inside</th></tr></thead><tbody>' +
 					em.slice(0, 500).map(function (i) { return '<tr><td>' + itemCell(i) + '</td><td class="st-num">' + N(M.dirs[i]) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<p class="st-empty">No empty folders found.</p>');
 		} else if (P.tab === 'err') {
 			h = M.errors.length ? '<p>These were skipped and are not in the totals. Folders usually say "no permission" when they belong to the system or another user.</p><div class="tu-table-wrap"><table class="tu-table st-ltbl"><thead><tr><th>Path</th><th>Why</th></tr></thead><tbody>' +
 				M.errors.slice(0, 1000).map(function (x) { return '<tr><td style="word-break:break-all">' + esc(x.path) + '</td><td>' + esc(x.why) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<p class="st-empty">Everything could be read.</p>';
 		}
-		el.innerHTML = h;
+		el.innerHTML = h; watchThumbs(el);
 		var om = $('st-omin'), od = $('st-odays'), dm = $('st-dmin');
 		if (om) om.onchange = function () { P.oldMin = +this.value; save(); renderList(); };
 		if (od) od.onchange = function () { P.oldDays = +this.value; save(); renderList(); };
@@ -970,7 +1063,11 @@
 	}
 	$('st-panel').onclick = function (e) {
 		var rv = e.target.closest('[data-reveal]'), cp = e.target.closest('[data-copy]'), fc = e.target.closest('[data-fcat]'), ex = e.target.closest('[data-ext]'), hb = e.target.closest('#st-hash'), hc = e.target.closest('#st-hashstop');
-		if (rv) { reveal(+rv.getAttribute('data-reveal')); $('st-chartsec').scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+		var it = e.target.closest('[data-item]'), bk = e.target.closest('[data-bcat]');
+		if (it) openSheet(+it.getAttribute('data-item'));
+		else if (bk) { bigCat = +bk.getAttribute('data-bcat'); bigN = 50; renderList(); }
+		else if (e.target.closest('#st-bmore')) { bigN += 100; renderList(); }
+		else if (rv) { reveal(+rv.getAttribute('data-reveal')); $('st-chartsec').scrollIntoView({ block: 'start', behavior: 'smooth' }); }
 		else if (cp) copyPath(+cp.getAttribute('data-copy'));
 		else if (e.target.closest('[data-how]')) openHow(+e.target.closest('[data-how]').getAttribute('data-how'));
 		else if (fc) { focusCat = +fc.getAttribute('data-fcat'); P.col = 'type'; save(); paintSeg(); drawChart(); renderLegend(); $('st-chartsec').scrollIntoView({ block: 'start', behavior: 'smooth' }); }
@@ -986,25 +1083,23 @@
 		var gs = groupsNow(), waste = 0, files = 0;
 		gs.forEach(function (g) { waste += g.waste; files += g.ids.length; });
 		var h = '<div class="st-ctl"><div class="tu-field tu-field--sm"><label class="tu-label" for="st-dmin">Files at least</label>' + sel_('st-dmin', [[1, 'any size'], [100e3, '100 KB'], [1e6, '1 MB'], [10e6, '10 MB'], [100e6, '100 MB']], P.dupMin) + '</div></div>';
-		if (!gs.length) return h + '<p class="st-empty">No two files here have exactly the same size, so there are no duplicates.</p>';
+		if (!gs.length) return h + '<p class="st-empty">No two files here have exactly the same size, so there are no exact copies.</p>';
 		var checked = hashRun && hashRun.done && hashRun.zoom === zoom && hashRun.min === P.dupMin;
 		if (checked) {
 			var conf = [];
 			gs.forEach(function (g) { conf = conf.concat(L.splitByHash(g, hashes)); });
 			conf.sort(function (a, b) { return b.waste - a.waste; });
 			var cw = 0; conf.forEach(function (g) { cw += g.waste; });
-			h += '<p><b>' + N(conf.length) + (conf.length === 1 ? ' set' : ' sets') + ' of identical files</b> (same SHA-256 fingerprint). Keeping one of each would free <b>' + B(cw) + '</b>.' + (hashRun.sampled ? ' Files marked "probably" are over 512 MB and were compared by their size plus first and last 8 MB.' : '') + (hashRun.failed ? ' ' + N(hashRun.failed) + ' files could not be read and were left out.' : '') + '</p>' +
+			h += '<p><b>' + N(conf.length) + (conf.length === 1 ? ' set' : ' sets') + ' of identical files</b> (same SHA-256 fingerprint). Keeping one of each would free <b>' + B(cw) + '</b>.' + (hashRun.sampled ? ' Files marked "probably" are over 512 MB and were compared by their size plus first and last 8 MB.' : '') + (hashRun.failed ? ' ' + N(hashRun.failed) + (NS && isIOS ? ' files are only in iCloud or could not be read, and were left out.' : ' files could not be read and were left out.') : '') + '</p>' +
 				conf.slice(0, 200).map(groupHtml).join('') + (conf.length > 200 ? '<p class="tu-note">The 200 biggest sets are shown.</p>' : '');
 			return h + '<div class="tu-row"><button type="button" class="tu-btn tu-btn--ghost" id="st-hash">Check again</button></div>';
 		}
 		h += '<p><b>' + N(gs.length) + (gs.length === 1 ? ' set</b> of files has' : ' sets</b> of files have') + ' exactly the same size (' + N(files) + ' files). If they are copies, keeping one of each would free up to <b>' + B(waste) + '</b>. Same size doesn\'t prove same contents:</p>';
 		if (hashRun && !hashRun.done) h += '<div class="st-hashbar"><b id="st-hashfill"></b></div><p id="st-hashtxt" class="tu-note">Reading…</p><div class="tu-row"><button type="button" class="tu-btn tu-btn--ghost" id="st-hashstop">Stop</button></div>';
 		else if (mode === 'demo') h += '<p class="tu-note">The made-up example has no real files to read, so contents can\'t be checked. Scan a real folder to try it.</p>';
-		else if (src && src.kind === 'native') h += '<p class="tu-note">The app only reads names and sizes, not what is inside the files, so open two files of a set to see if they really are the same.</p>';
-		else h += '<div class="tu-row"><button type="button" class="tu-btn tu-btn--primary" id="st-hash">Check contents (reads these files)</button></div><p class="tu-note">This reads the ' + N(files) + ' files above (' + B(totalOf(gs)) + ') ' + (isPhone ? 'on this device' : 'on your computer') + ' to compare fingerprints. Nothing is uploaded. Big folders can take a while.</p>';
+		else h += '<div class="tu-row"><button type="button" class="tu-btn tu-btn--primary" id="st-hash">Find the exact copies</button></div><p class="tu-note">This compares a small piece of each of the ' + N(files) + ' files, then reads in full only the ones that still match, ' + (isPhone ? 'on this device' : 'on your computer') + ' and compares their fingerprints. Nothing is uploaded.' + (NS && isIOS ? ' Files that are only in iCloud are skipped, not downloaded.' : '') + '</p>';
 		return h + gs.slice(0, 150).map(groupHtml).join('') + (gs.length > 150 ? '<p class="tu-note">The 150 biggest sets are shown.</p>' : '');
 	}
-	function totalOf(gs) { var t = 0; gs.forEach(function (g) { t += g.size * g.ids.length; }); return t; }
 	function groupHtml(g) {
 		var prob = g.hash && g.hash.indexOf('p:') === 0;
 		return '<div class="st-dupg"><h4>' + N(g.ids.length) + ' × ' + B(g.size) + (g.hash ? ' <span class="st-tag">' + (prob ? 'probably identical' : 'identical') + '</span>' : '') + ' <small class="st-pathsm" style="display:inline">could free ' + B(g.waste) + '</small></h4><ul>' +
@@ -1017,23 +1112,33 @@
 		c.set(a); c.set(b, a.length); new DataView(c.buffer).setFloat64(a.length + b.length, f.size);
 		return 'p:' + hex(await crypto.subtle.digest('SHA-256', c));
 	}
+	/* fingerprint of file i; quick = only a small piece (enough to rule most same-size files out) */
+	async function hashOf(i, quick) {
+		if (nid(i) >= 0) return NS.hash(nid(i), quick);
+		var f = M.fileObj[i]; if (!f) throw new Error('no file');
+		if (!quick) return hashFile(f);
+		if (f.size <= 131072) return hex(await crypto.subtle.digest('SHA-256', await f.arrayBuffer()));
+		return hex(await crypto.subtle.digest('SHA-256', await new Blob([f.slice(0, 65536), f.slice(f.size - 65536)]).arrayBuffer()));
+	}
 	async function startHash() {
-		if (!crypto || !crypto.subtle) { toast('This browser can\'t compute fingerprints here (needs a secure https page).'); return; }
-		var gs = groupsNow(), list = [], total = 0;
-		gs.forEach(function (g) { g.ids.forEach(function (i) { list.push(i); total += Math.min(g.size, g.size > BIG_FILE ? SAMPLE * 2 : g.size); }); });
+		if (!NS && (!window.crypto || !crypto.subtle)) { toast('This browser can\'t compute fingerprints here (needs a secure https page).'); return; }
+		var gs = groupsNow(), first = [], quick = {}, t1 = Date.now();
+		gs.forEach(function (g) { first = first.concat(g.ids); });
 		var run = hashRun = { done: false, stop: false, zoom: zoom, min: P.dupMin, sampled: false, failed: 0 };
 		hashes = {};
 		renderList();
-		var doneB = 0, t1 = Date.now();
-		for (var k = 0; k < list.length; k++) {
-			if (run.stop || hashRun !== run) break;
-			var i = list[k], f = M.fileObj[i];
-			try { if (!f) throw new Error('no file'); hashes[i] = await hashFile(f); if (f.size > BIG_FILE) run.sampled = true; }
-			catch (e) { hashes[i] = null; run.failed++; }
-			doneB += Math.min(M.size[i], M.size[i] > BIG_FILE ? SAMPLE * 2 : M.size[i]);
-			var fill = $('st-hashfill'), txt = $('st-hashtxt');
-			if (fill) fill.style.width = (doneB / (total || 1) * 100).toFixed(1) + '%';
-			if (txt) txt.textContent = 'Read ' + N(k + 1) + ' of ' + N(list.length) + ' files (' + B(doneB) + ' of ' + B(total) + ', ' + Math.round((Date.now() - t1) / 1000) + ' s)…';
+		function show(txt, part) { var f = $('st-hashfill'), t = $('st-hashtxt'); if (f) f.style.width = (part * 100).toFixed(1) + '%'; if (t) t.textContent = txt + ' (' + Math.round((Date.now() - t1) / 1000) + ' s)…'; }
+		for (var k = 0; k < first.length && !run.stop && hashRun === run; k++) {
+			try { quick[first[k]] = await hashOf(first[k], true); } catch (e) { run.failed++; }
+			show('Step 1 of 2: quick look at ' + N(k + 1) + ' of ' + N(first.length) + ' files', (k + 1) / first.length * 0.3);
+		}
+		var full = L.needFull(gs, quick), total = 0, doneB = 0;
+		function cost(i) { return M.size[i] > BIG_FILE && !(NS && isIOS) ? SAMPLE * 2 : M.size[i]; }
+		full.forEach(function (i) { total += cost(i); });
+		for (k = 0; k < full.length && !run.stop && hashRun === run; k++) {
+			try { hashes[full[k]] = await hashOf(full[k], false); if (/^p:/.test(hashes[full[k]])) run.sampled = true; } catch (e) { hashes[full[k]] = null; run.failed++; }
+			doneB += cost(full[k]);
+			show('Step 2 of 2: read ' + N(k + 1) + ' of ' + N(full.length) + ' files, ' + B(doneB) + ' of ' + B(total), 0.3 + 0.7 * doneB / (total || 1));
 		}
 		if (hashRun !== run) return;
 		if (run.stop) { hashRun = null; toast('Stopped. Nothing was compared.'); }
@@ -1157,7 +1262,7 @@
 	$('st-json').onclick = function () { if (M) download(base() + '.json', JSON.stringify(L.toJSON(M, 0, 6, Date.now()), null, 1), 'application/json'); };
 
 	/* ---------- browser quota (NOT disk space) ---------- */
-	$('st-est').onclick = function () {
+	if ($('st-est')) $('st-est').onclick = function () {
 		var o = $('st-estout');
 		if (!navigator.storage || !navigator.storage.estimate) { o.textContent = 'This browser doesn\'t report it.'; return; }
 		navigator.storage.estimate().then(function (e) {
