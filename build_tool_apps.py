@@ -2554,7 +2554,10 @@ _PHONE = ('<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fo
 # The Android key of each app on /mobile-apps (main_js/android-testers.js APPS): the note links /mobile-apps#android-<key>.
 APP_ANDROID = {"MES BMI Calculator": "bmi", "MES Grade Calculator": "grade", "MES GPA Calculator": "gpa", "MES Fitness Calculators": "fitness",
                "MES Polls": "polls", "MES Copy Text": "copytext", "MES Audio Editor & Recorder": "audio", "MES Car Sandbox": "car",
-               "MES PDF": "pdf", "MES Timer": "timer", "MES Falling Blocks": "blocks", "MES Storage": "storage"}
+               "MES PDF": "pdf", "MES Timer": "timer", "MES Falling Blocks": "blocks", "MES Storage": "storage",
+               "MES GPS Map Camera": "gpscamera", "MES Bible": "bible"}
+# every app in APP_STORE is on Android too: a missing one silently lost its "Get on Android" link (GPS Camera and Bible, 2026-12-21)
+assert not {n for n, _ in APP_STORE.values()} - set(APP_ANDROID), "add these to APP_ANDROID: %s" % sorted({n for n, _ in APP_STORE.values()} - set(APP_ANDROID))
 
 APP_NOTE_CSS = ('.mes-apppill{display:flex;align-items:center;flex-wrap:wrap;gap:.3em .9em;width:fit-content;max-width:100%;box-sizing:border-box;margin:.5em 0 .3em;'
                 'padding:.2em .2em .2em .85em;border:1px solid currentColor;border-radius:1.4em;font-size:.95em;line-height:1.35}'
