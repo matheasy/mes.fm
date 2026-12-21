@@ -387,10 +387,10 @@
 						direct.map(function (p) { return '<button type="button" class="tu-btn tu-btn--primary" data-s="c-' + p + '">Connect ' + P[p].name + "</button>"; }).join(" ") + "</div></div>";
 				}
 				h += '<div class="cp-sync-opt"><h3>A file in your OneDrive, Dropbox, Google Drive or iCloud folder</h3>' +
-					"<p>If the service's app is installed on this computer, it has a folder that it keeps in sync (for example <i>OneDrive</i>, <i>Dropbox</i>, <i>Google Drive</i> or <i>iCloud Drive</i> in your Files / Finder). Create the sync file there and the app uploads every change.</p>";
+					"<p>If the service's app is installed on this computer, it has a folder that it keeps in sync (for example <i>OneDrive</i>, <i>Dropbox</i>, <i>Google Drive</i> or <i>iCloud Drive</i> in your Files / Finder). Pick that folder, or one inside it: the page makes the sync file there, or uses the one another computer already put there, and the app uploads every change.</p>";
 				if (P.file.ok()) {
 					any = true;
-					h += '<div class="cp-sync-acts"><button type="button" class="tu-btn tu-btn--primary" data-s="c-new">Create the sync file…</button> <button type="button" class="tu-btn" data-s="c-open">Open an existing sync file…</button></div>';
+					h += '<div class="cp-sync-acts"><button type="button" class="tu-btn tu-btn--primary" data-s="c-new">Pick the folder…</button> <button type="button" class="tu-btn" data-s="c-open">Open an existing sync file…</button></div>';
 				} else {
 					var brave = navigator.brave || /Brave/.test(navigator.userAgent);
 					h += '<p class="cp-hive-warn is-open">' + (brave ? "Brave hides this feature: turn on <b>brave://flags/#file-system-access-api</b> (copy it into the address bar), restart Brave and come back." :
@@ -414,7 +414,11 @@
 		}
 		function connectFile(open) {
 			var pick = open ? window.showOpenFilePicker({ types: [{ description: "Copy Text sync file", accept: { "application/json": [".json"] } }], multiple: false }).then(function (a) { return a[0]; })
-				: window.showSaveFilePicker({ suggestedName: FILE, types: [{ description: "Copy Text sync file", accept: { "application/json": [".json"] } }] });
+				// pick the FOLDER, never a Save window: Chrome empties an existing file as soon as it is picked in a Save window, so choosing the
+				// sync file of another computer there wiped it. Here an existing file is found and combined, else a new one is made.
+				: window.showDirectoryPicker({ id: "mes-sync", mode: "readwrite" }).then(function (d) { return d.getFileHandle(FILE, { create: true }); }).then(function (h) {
+					return h.getFile().then(function (f) { if (f.size) app.toast("Found your sync file there: combining its texts with the ones here"); return h; });
+				});
 			return pick.then(function (h) {
 				var ok = h.requestPermission ? h.requestPermission({ mode: "readwrite" }) : Promise.resolve("granted");
 				return ok.then(function (s) {
