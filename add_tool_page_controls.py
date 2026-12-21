@@ -284,6 +284,7 @@ TOOLS = [  # (directory, compact-bar title[, home path of the site the page belo
     ("convert-video", "MES Video Converter"),
     ("docx", "MES Word Viewer"),
     ("notes", "MES Notes"),
+    ("notes-record", "MES Notes Recordings", "/notes"),   # 2026-12-21 sub-page (brand option)
     ("text", "MES Text Viewer"),
     ("excel", "MES Spreadsheet Viewer"),
     ("fonts", "MES Font Preview and Finder"),

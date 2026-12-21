@@ -8,7 +8,7 @@
 	var R = window.MESRec, I = window.MESImg, $ = function (id) { return document.getElementById(id); };
 	if (!R || !$("sr")) return;
 	var KEY = "mes-screen-recorder:v1";
-	var S = { size: "auto", layout: "pip", bg: "#111111", fmt: "mp4", q: "1", fps: "30", cd: "3", to: "mem", sys: true, clean: true, direct: true, part: false, reg: null, mic: "on", beep: true, kp: "std", kc: { rec: "r", pause: "p", shot: "s", stop: "" }, mkey: true, mk2: 0 };
+	var S = { size: "auto", layout: "pip", bg: "#111111", fmt: "mp4", q: "1", fps: "30", cd: "3", to: "mem", sys: true, clean: true, direct: true, part: false, reg: null, mic: "on", beep: true, kp: "std", kc: { rec: "r", pause: "p", shot: "s", stop: "", sec: "F3" }, mkey: true, mk2: 0 };
 	try { var sv = JSON.parse(localStorage.getItem(KEY) || "{}"); for (var k in sv) if (k in S) S[k] = sv[k]; } catch (e) {}
 	if (!S.mk2) { S.mkey = true; S.mk2 = 1; }   /* 2026-12-07: the media key is on by default (it works while OneNote etc. is in front) */
 	function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} if (typeof pubKeys === "function") pubKeys(); }
@@ -398,6 +398,7 @@
 		var any = srcs.length > 0 || micWanted(), r = !!rec;
 		$("sr-rec").disabled = !caps.rec || (!any && !r) || counting; $("sr-rec").textContent = r ? "■ Stop" : "● Record"; $("sr-rec").classList.toggle("is-on", r);
 		$("sr-pause").disabled = !r; $("sr-pause").textContent = rec && rec.state === "paused" ? "▶ Resume" : "❚❚ Pause";
+		$("sr-sec").disabled = $("sr-fsec").disabled = !secText(); $("sr-sec").textContent = "⚑ " + (secText() && (recInfo.sc || []).length ? "New section (now " + (recInfo.sc.length + 1) + ")" : "New section");
 		$("sr-stop").disabled = !r; $("sr-shot").disabled = !vids().length;
 		$("sr-recdot").hidden = !r; $("sr-recdot").classList.toggle("is-paused", !!(rec && rec.state === "paused"));
 		$("sr-view").classList.toggle("is-rec", r);
@@ -413,6 +414,7 @@
 	window.addEventListener("mes-rec-cmd", function (e) {
 		var c = e.detail;
 		if (c === "pause") { if (rec) pauseRec(); }
+		else if (c === "section") newSec();
 		else if (c === "stop") { if (rec || counting) stopRec(); else if (!$("sr-rec").disabled) startRec(); }
 		else if (c === "shot") { if (vids().length) shotAll(); }
 		else if (c === "end") { if (rec || counting) stopRec(); }
@@ -427,6 +429,16 @@
 	$("sr-rec").onclick = function () { if (rec) stopRec(); else startRec(); };
 	$("sr-stop").onclick = function () { stopRec(); };
 	$("sr-pause").onclick = pauseRec;
+	/* a new section: a mark the Video Editor shows and splits at (pauses are only kept in the background). Works while paused too, without going on */
+	var RL = window.MESNotesRecs;
+	function newSec() {
+		if (!rec || !recInfo || !recInfo.video) return;
+		var t = Math.round(timer.elapsed(performance.now())), a = RL.pure.secAdd(recInfo.sc, t, ""); if (a) recInfo.sc = a.list;
+		var n = (recInfo.sc || []).length + 1;
+		state(); toast(a ? "Section " + n + " starts here (" + R.fmtTime(t) + ")." + (rec.state === "paused" ? " Still paused." : "") : "Section " + n + " already starts here.");
+	}
+	function secText() { return rec && recInfo && recInfo.video ? "Section " + ((recInfo.sc || []).length + 1) : ""; }
+	$("sr-sec").onclick = $("sr-fsec").onclick = newSec;
 	function pauseRec() {
 		if (!rec) return; var now = performance.now();
 		if (rec.state === "recording") { if (recInfo) (recInfo.pz = recInfo.pz || []).push(Math.round(timer.elapsed(now))); rec.pause(); timer.pause(now); } else if (rec.state === "paused") { rec.resume(); timer.resume(now); }
@@ -510,23 +522,12 @@
 		var p = info.writer ? info.wq.then(function () { return info.writer.close(); }).then(function () { out.dir = info.dir; out.fh = info.fh; return info.fh.getFile(); })
 			: Promise.resolve(new File(info.chunks, info.name, { type: info.type.split(";")[0] }));
 		p = p.then(function (file) { return /mp4/.test(info.type) ? fixMp4(file, info, out) : file; });
-		p.then(function (file) { out.file = file; out.size = file.size; if (info.video && info.pz) savePauses(file.size, info.pz, "record"); addResult(out); toast(out.dir ? "Saved “" + info.name + "” in " + out.dir + "." : "Recording ready below: " + fmtB(file.size) + "."); })
+		p.then(function (file) { out.file = file; out.size = file.size; if (info.video) RL.saveInfo(file.size, { pz: info.pz || [], sc: info.sc || [], ms: dur }, "record"); addResult(out); toast(out.dir ? "Saved “" + info.name + "” in " + out.dir + "." : "Recording ready below: " + fmtB(file.size) + "."); })
 			.catch(function (e) { toast("Could not finish the file: " + (e.message || e.name)); if (info.chunks.length) { out.file = new File(info.chunks, info.name, { type: info.type.split(";")[0] }); out.size = out.file.size; addResult(out); } });
 	}
 	// Chrome's MediaRecorder writes fragmented MP4 (no length in the header, frames in small pieces): many players and
 	// editors then show the wrong length or can't seek. Rewrite it as a normal MP4 (same frames, no re-encoding).
 	function loadFix() { return window.MESMp4Fix ? Promise.resolve() : new Promise(function (res, rej) { var s = document.createElement("script"); s.src = "/main_js/mp4-fix.js?v=1"; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
-	function savePauses(size, pz, src) {
-		/* where the recording was paused (ms into the file), for the Video Editor: IndexedDB "mes-recinfo" under the file's size in bytes */
-		if (!window.indexedDB || !pz || !pz.length || !size) return;
-		var r = indexedDB.open("mes-recinfo", 1); r.onupgradeneeded = function () { r.result.createObjectStore("r"); };
-		r.onsuccess = function () {
-			var db = r.result, tx = db.transaction("r", "readwrite"), st = tx.objectStore("r"), now = Date.now(), cr = st.openCursor();
-			cr.onsuccess = function () { var c = cr.result; if (!c) return; if (!c.value || now - c.value.at > 90 * 86400e3) c.delete(); c.continue(); };
-			st.put({ v: 1, at: now, src: src, pz: pz.slice(0, 2000) }, String(size));
-			tx.oncomplete = function () { db.close(); }; tx.onerror = function () { db.close(); };
-		};
-	}
 	function fixMp4(file, info, out) {
 		var last = 0;
 		return loadFix().then(function () { return MESMp4Fix.isFragmented(file); }).then(function (frag) {
@@ -544,11 +545,12 @@
 	/* Esc closes a dialog first (and not the Fill window behind it) */
 	window.addEventListener("keydown", function (e) { if (e.key === "Escape" && (!$("sr-shotm").hidden || !$("sr-cropm").hidden)) { e.preventDefault(); e.stopPropagation(); closeModals(); } }, true);
 	/* keys */
-	/* ---------- keyboard shortcuts: presets "mes" (F4 pause / resume, nothing else), "std", "custom" (S.kc), "off" ---------- */
-	var KACT = [["rec", "Start / stop recording"], ["pause", "Pause / resume"], ["shot", "Screenshot"], ["stop", "Stop recording"]];
+	/* ---------- keyboard shortcuts: presets "mes" (F4 pause / resume, F3 new section, nothing else), "std", "custom" (S.kc), "off" ---------- */
+	var KACT = [["rec", "Start / stop recording"], ["pause", "Pause / resume"], ["sec", "New section"], ["shot", "Screenshot"], ["stop", "Stop recording"]];
+	if (S.kc.sec == null) S.kc.sec = Object.keys(S.kc).some(function (a) { return S.kc[a] === "F3"; }) ? "" : "F3";   // own keys saved before sections existed
 	/* the record keys, on <html> for the MES Recorder Keys extension, which passes them on from other tabs while recording */
-	function pubKeys() { var C = { rec: "stop", pause: "pause", shot: "shot", stop: "end" }, m = keymap(); document.documentElement.dataset.mesRecKeys = JSON.stringify(Object.keys(m).filter(function (a) { return m[a] && C[a]; }).map(function (a) { return { k: m[a], c: C[a] }; })); }
-	function keymap() { return S.kp === "mes" ? { pause: "F4" } : S.kp === "off" ? {} : S.kp === "custom" ? S.kc : { rec: "r", pause: "p", shot: "s" }; }
+	function pubKeys() { var C = { rec: "stop", pause: "pause", sec: "section", shot: "shot", stop: "end" }, m = keymap(); document.documentElement.dataset.mesRecKeys = JSON.stringify(Object.keys(m).filter(function (a) { return m[a] && C[a]; }).map(function (a) { return { k: m[a], c: C[a] }; })); }
+	function keymap() { return S.kp === "mes" ? { pause: "F4", sec: "F3" } : S.kp === "off" ? {} : S.kp === "custom" ? S.kc : { rec: "r", pause: "p", shot: "s", sec: "F3" }; }
 	function keyName(e) {
 		var k = e.key; if (!k || /^(Control|Shift|Alt|Meta|OS|Dead|Unidentified)$/.test(k)) return "";
 		if (k === " ") k = "Space"; else if (k.length === 1) k = k.toLowerCase();
@@ -558,6 +560,7 @@
 	function doAct(a) {
 		if (a === "rec") { if (rec) stopRec(); else if (counting) stopRec(); else startRec(); }
 		else if (a === "pause") { if (rec) pauseRec(); }
+		else if (a === "sec") newSec();
 		else if (a === "shot") { if (vids().length) shotAll(); }
 		else if (a === "stop") stopRec();
 	}
@@ -848,17 +851,17 @@
 	/* ---------- pop-out controls (Document Picture-in-Picture, Chrome / Edge / Brave): buttons, timer, countdown, microphone + level bar, shortcuts ---------- */
 	$("sr-pop").onclick = function () {
 		if (pip) { pip.close(); return; }
-		window.documentPictureInPicture.requestWindow({ width: 380, height: 170 }).then(function (w) {
+		window.documentPictureInPicture.requestWindow({ width: 400, height: 210 }).then(function (w) {
 			pip = w; var d = w.document;
 			d.body.innerHTML = '<style>html,body{height:100%}body{margin:0;font:14px/1.2 system-ui,sans-serif;background:#16181d;color:#eee;padding:8px;box-sizing:border-box;display:flex;flex-direction:column;gap:7px;position:relative;overflow:hidden}' +
 				'.row{display:flex;align-items:center;gap:6px}button{font:inherit;border:0;border-radius:8px;padding:8px 10px;cursor:pointer;background:#2c313a;color:#fff}button:disabled{opacity:.4}#r{font-weight:700}#r.on{background:#dc2626}#t{font-variant-numeric:tabular-nums;font-weight:700;min-width:3.6em;text-align:center;font-size:1.15em}#t.rec{color:#f87171}#t.pz{color:#fbbf24}' +
 				'select{font:inherit;flex:1;min-width:0;background:#2c313a;color:#eee;border:1px solid #444b57;border-radius:6px;padding:4px}canvas{width:100%;height:12px;border-radius:3px;display:block}#k{font-size:12px;color:#9aa3ae}' +
 				'#cd{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(185,28,28,.94);font-weight:800;font-size:64px;line-height:1}#cd small{font-size:14px;font-weight:600;margin-top:6px}#cd[hidden]{display:none}</style>' +
-				'<div class="row"><button id="r">● Rec</button><button id="p" title="Pause / resume">❚❚</button><span id="t">0:00</span><button id="s" title="Screenshot">📸</button></div>' +
+				'<div class="row"><button id="r">● Rec</button><button id="p" title="Pause / resume">❚❚</button><span id="t">0:00</span><button id="s" title="Screenshot">📸</button></div><div class="row"><button id="n" style="flex:1;background:#5b34ad;font-weight:700">⚑ New section</button></div>' +
 				'<div class="row"><span title="Microphone">🎤</span><select id="m" aria-label="Microphone"></select></div><canvas id="lv" width="340" height="12"></canvas><div id="k"></div>' +
 				'<div id="cd" hidden><span id="cdn">3</span><small>Recording starts…</small></div>';
 			d.getElementById("r").onclick = function () { if (rec || counting) stopRec(); else startRec(); };
-			d.getElementById("p").onclick = pauseRec;
+			d.getElementById("p").onclick = pauseRec; d.getElementById("n").onclick = newSec;
 			d.getElementById("s").onclick = function () { if (vids().length) shotAll(); };
 			d.getElementById("m").onchange = function () { setMic(this.value); };
 			d.addEventListener("keydown", onKey);
@@ -874,6 +877,7 @@
 		d.getElementById("p").disabled = !rec; d.getElementById("p").textContent = rec && rec.state === "paused" ? "▶" : "❚❚";
 		var t = d.getElementById("t"); t.textContent = rec ? R.fmtTime(timer.elapsed(performance.now())) : "0:00"; t.className = rec ? (rec.state === "paused" ? "pz" : "rec") : "";
 		d.getElementById("s").disabled = !vids().length;
+		var nb = d.getElementById("n"); nb.disabled = !secText(); nb.textContent = "⚑ New section" + (secText() ? " (now " + ((recInfo.sc || []).length + 1) + ")" : "");
 		fillMicSel(d.getElementById("m"));
 		var cd = d.getElementById("cd"); cd.hidden = !(counting && cdLeft > 0); d.getElementById("cdn").textContent = cdLeft;
 		var map = keymap(), k = KACT.filter(function (x) { return map[x[0]]; }).map(function (x) { return keyLabel(map[x[0]]) + " = " + x[1].toLowerCase(); });

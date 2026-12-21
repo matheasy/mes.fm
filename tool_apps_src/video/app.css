@@ -342,6 +342,11 @@
 	#vd .vd-nbox .vd-ta {min-height:8em;}
 	#vd .vd-nlab {display:flex;flex-direction:column;gap:0.25em;font-size:0.85em;color:var(--vd-fg);}
 	#vd .vd-nlab select {min-height:30px;background:var(--vd-in);color:var(--vd-fg);border:1px solid var(--vd-line);border-radius:0.4em;padding:0.2em 0.4em;font:inherit;}
+	/* sections / pauses of MES recordings, above the timeline */
+	#vd .vd-recmarks {display:inline-flex;flex-wrap:wrap;align-items:center;gap:0.35em;} #vd .vd-recmarks[hidden], #vd .vd-recmarks [hidden] {display:none;}
+	#vd .vd-recmarks .ss {min-width:9em;} #vd .vd-recmarks .ss .ss-btn, #vd #vd-seclist {background:#5b21b6;color:#fff;border-color:#7c3aed;font-size:0.85em;min-height:32px;padding:0.25em 0.6em;border-radius:0.35em;}
+	html body.dark-mode #vd .vd-recmarks .ss .ss-btn {background:#5b21b6;color:#fff;border-color:#7c3aed;}
+	#vd .vd-recmarks .ss .ss-panel {width:min(26em,80vw);}
 	#vd .vd-nlab .ss {min-width:0;width:100%;} #vd .vd-nlab .ss-btn {background:var(--vd-in);color:var(--vd-fg);border-color:var(--vd-line);}
 	#vd .vd-nlab output {color:var(--vd-dim);}
 	#vd .vd-link {background:none;border:0;padding:0;color:#93c5fd;text-decoration:underline;cursor:pointer;font:inherit;}

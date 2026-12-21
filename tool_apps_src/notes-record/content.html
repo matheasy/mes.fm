@@ -1,0 +1,67 @@
+	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<div class="tu nr" id="nr">
+		<div class="nr-bar" id="nr-bar" role="toolbar" aria-label="How this page looks">
+			<button type="button" class="nr-b" id="nr-dash" aria-pressed="true" title="Filters, list and player side by side">▦ Dashboard</button>
+			<span class="nr-seg" id="nr-look" role="group" aria-label="How recordings are shown"><button type="button" data-v="list">List</button><button type="button" data-v="cards">Cards</button><button type="button" data-v="mini">Compact</button></span>
+			<button type="button" class="nr-b" id="nr-hf" aria-pressed="false" title="Show or hide the search and filters">Hide filters</button>
+			<button type="button" class="nr-b" id="nr-hp" aria-pressed="false" title="Show or hide the player">Hide player</button>
+			<span class="nr-grow"></span>
+			<a class="nr-b nr-go" href="/notes" title="Recordings are made in MES Notes: ● Record">● Record in Notes</a>
+			<span id="nr-pbtns"></span>
+		</div>
+		<div class="nr-stats" id="nr-stats" aria-live="polite"></div>
+		<div class="nr-trash" id="nr-trash" hidden></div>
+		<div class="nr-grid" id="nr-grid">
+			<section class="nr-side" id="nr-side" aria-label="Find and sort">
+				<input type="search" id="nr-q" class="nr-in" placeholder="Search names, sections, pages…" aria-label="Search the recordings" autocomplete="off">
+				<label class="nr-f"><span>Notebook</span><select id="nr-book" class="nr-in"></select></label>
+				<label class="nr-f"><span>Section of the notebook</span><select id="nr-sec" class="nr-in"></select></label>
+				<label class="nr-f"><span>Page</span><select id="nr-page" class="nr-in"></select></label>
+				<label class="nr-f"><span>Sort</span><select id="nr-sort" class="nr-in"><option value="mine">My order (drag to change)</option><option value="new">Newest first</option><option value="old">Oldest first</option><option value="name">Name A to Z</option><option value="long">Longest first</option><option value="short">Shortest first</option><option value="big">Biggest file first</option></select></label>
+				<label class="nr-f"><span>Group by</span><select id="nr-group" class="nr-in"><option value="none">No groups</option><option value="book">Notebook</option><option value="sec">Notebook section</option><option value="page">Page</option></select></label>
+				<div class="nr-sideb"><button type="button" class="nr-b" id="nr-mine" hidden title="Keep the order you see now as My order">Make this my order</button><button type="button" class="nr-b" id="nr-clear" hidden>✕ Clear search and filters</button></div>
+				<div class="nr-room" id="nr-room"></div>
+			</section>
+			<div class="nr-grip" id="nr-g1" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Width of the filters" title="Drag to resize (double-click = normal)"></div>
+			<section class="nr-main" id="nr-main" aria-label="Recordings">
+				<div class="nr-selbar" id="nr-selbar">
+					<label class="nr-chk"><input type="checkbox" id="nr-all"> <span id="nr-selt">Select all</span></label>
+					<span class="nr-grow"></span>
+					<button type="button" class="nr-b nr-pri" id="nr-ed" disabled title="Puts them at the end of the timeline, in the order shown here, with their section marks">✂ Open in Video Editor</button>
+					<button type="button" class="nr-b" id="nr-dl" disabled>⬇ Download</button>
+					<button type="button" class="nr-b" id="nr-del" disabled>🗑 Delete</button>
+				</div>
+				<div class="nr-list" id="nr-list" role="list"></div>
+			</section>
+			<div class="nr-grip" id="nr-g2" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Width of the player" title="Drag to resize (double-click = normal)"></div>
+			<section class="nr-play" id="nr-play" aria-label="Player">
+				<p class="nr-none" id="nr-none">Press ▶ on a recording to play it here.</p>
+				<div id="nr-pl" hidden>
+					<h2 class="nr-now" id="nr-now"></h2>
+					<video id="nr-v" controls playsinline preload="metadata"></video>
+					<div class="nr-pbar">
+						<button type="button" class="nr-b" id="nr-prev" title="Start of this section, then the one before">⏮ Section</button>
+						<button type="button" class="nr-b" id="nr-next" title="Next section">Section ⏭</button>
+						<button type="button" class="nr-b" id="nr-mark" title="Mark a new section where the video is now">⚑ New section here</button>
+						<label class="nr-chk"><input type="checkbox" id="nr-auto"> Then play the next one</label>
+					</div>
+					<ol class="nr-secs" id="nr-secs"></ol>
+					<details class="nr-pz" id="nr-pz" hidden><summary id="nr-pzs"></summary><p class="tu-note">Where the recording was paused. Click a time to go there, or ⚑ to make it a section.</p><div class="nr-pzl" id="nr-pzl"></div></details>
+				</div>
+			</section>
+		</div>
+		<div class="nr-toast" id="nr-toast" role="status" hidden></div>
+	</div>
+	<div class="tu-seo">
+		<h2>All your MES Notes recordings in one place</h2>
+		<p>This page shows every video you recorded in <a href="/notes">MES Notes</a>, from the same storage in your browser: nothing is copied or uploaded. Search, sort and group them, put them in order, play them section by section, and send one or many to the <a href="/video">MES Video Editor</a> in the order you see.</p>
+		<h3>Sections: the marks that matter</h3>
+		<p>While you record, press <b>⚑ New section</b> (or <b>F3</b>) when a new part starts, or when you try a part again after a mistake. Pausing with F4 does not make a section. Each section gets a number, and here you can name it, jump to it, remove it or add one you forgot. The Video Editor shows the sections as flags on the timeline and can split the video at all of them in one go.</p>
+		<h3>Questions</h3>
+		<dl>
+			<dt>Where are my recordings kept?</dt><dd>In this browser on this computer, in the storage of mes.fm. Another browser or computer does not have them. Clearing the site's data removes them, so download the ones you want to keep for good.</dd>
+			<dt>What happens if the browser closes while I record?</dt><dd>The video is written to the browser's storage every few seconds. Open MES Notes or this page again and what was filmed until then is in the list, marked “recovered”.</dd>
+			<dt>How much can I record?</dt><dd>It depends on the free space the browser gives a website. This page and the recorder show about how many more minutes fit, and warn you before it runs out.</dd>
+			<dt>I deleted the wrong one. Can I get it back?</dt><dd>Yes, for a day: press Undo, or “Put back” above the list. Deleted videos still use space until then, unless you press “Free the space now”.</dd>
+		</dl>
+	</div>

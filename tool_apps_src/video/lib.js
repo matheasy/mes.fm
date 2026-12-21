@@ -1368,6 +1368,33 @@
 		pz.forEach(function (s) { var t = V.timeAtSrc(c, s); if (t > c.start + 0.02 && t < e - 0.02) out.push(t); });
 		return out;
 	};
+	/* sections of a MES recording (m.sc): [{t: seconds into the file, n: name}], one per section start after the first. "" = no name of its own */
+	V.cleanSections = function (a) {
+		if (!Array.isArray(a)) return null;
+		var o = a.map(function (x) { return x && typeof x === "object" ? { t: +x.t, n: String(x.n || "").slice(0, 80) } : null; }).filter(function (x) { return x && isFinite(x.t) && x.t > 0; })
+			.sort(function (x, y) { return x.t - y.t; }).filter(function (x, i, l) { return i === 0 || x.t - l[i - 1].t > 1e-3; }).slice(0, 2000);
+		return o.length ? o : null;
+	};
+	/* where the sections start inside clip c: [{t (timeline), k (section number, 2 = the first mark), n (name shown)}] */
+	V.sectionTimes = function (c, sc) {
+		var out = []; (sc || []).forEach(function (s, i) { var t = V.pauseTimes(c, [s.t])[0]; if (t != null) out.push({ t: t, k: i + 2, n: s.n || "Section " + (i + 2) }); });
+		return out;
+	};
+	/* the section of the recording that source time s falls in: {k, n} */
+	V.sectionAt = function (sc, s1, s) { var k = 0; (sc || []).forEach(function (x, i) { if (s >= x.t - 1e-3) k = i + 1; }); return { k: k + 1, n: (k ? sc[k - 1].n : s1) || "Section " + (k + 1) }; };
+	/* every section on the shown layers in time order, for the "Sections" list: [{t, k, n, m (media id), clip}]. A clip gives the section it opens
+	 * in and the ones that start inside it; the same section carrying on in the next piece of the same recording is listed once. media(id) -> bin item */
+	V.sectionList = function (p, media) {
+		var out = [];
+		p.clips.forEach(function (c) {
+			var m = media(c.media), tr = V.track(p, c.track); if (!m || !m.sc || !tr || tr.hide || !V.hasSource(c)) return;
+			var a = V.sectionAt(m.sc, m.s1, V.srcAt(c, c.start) + 0.03); out.push({ t: c.start, k: a.k, n: a.n, m: c.media, clip: c.id });
+			V.sectionTimes(c, m.sc).forEach(function (s) { if (s.k !== a.k) out.push({ t: s.t, k: s.k, n: s.n, m: c.media, clip: c.id }); });
+		});
+		out.sort(function (x, y) { return x.t - y.t || x.k - y.k; });
+		var last = {};
+		return out.filter(function (x) { var same = last[x.m] === x.k; last[x.m] = x.k; return !same; });
+	};
 	V.editPoints = function (p, extra) {
 		var pts = [0].concat(extra || []);
 		p.clips.forEach(function (c) { var tr = V.track(p, c.track); if (!tr || tr.hide) return; pts.push(c.start, V.end(c)); });

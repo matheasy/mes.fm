@@ -1870,6 +1870,10 @@
 		var fresh = !r[0];
 		L = N.normalize(r[0] || null);
 		try { var c = JSON.parse(localStorage.getItem("mes-notes:cur") || "null"); if (c) cur = Object.assign(cur, c); api.cur = cur; } catch (e) { /* ignore */ }
+		/* ?page=<id> (links on mes.fm/notes-record): open that page */
+		var pm = /[?&]page=([\w-]+)/.exec(location.search), pp = pm && N.find(L.pages, pm[1]), ps = pp && N.find(L.secs, pp.sec);
+		if (pm) { try { history.replaceState(history.state, "", location.pathname + location.hash); } catch (e) { /* ignore */ } }
+		if (ps) { cur.page = pp.id; cur.sec = ps.id; cur.book = ps.book; }
 		if (!N.find(L.books, cur.book)) cur.book = L.books[0].id;
 		if (!N.find(L.secs, cur.sec) || N.find(L.secs, cur.sec).book !== cur.book) cur.sec = (N.secsOf(L, cur.book)[0] || {}).id || "";
 		paintBook(); paintSecs();
