@@ -23,7 +23,7 @@ function send(cmd) {
 chrome.commands.onCommand.addListener(send);
 chrome.runtime.onMessage.addListener(function (m, sender) {
   if (!m) return;
-  if (m.t === "cmd" && typeof m.c === "string" && /^(pause|stop|end|restart|shot)$/.test(m.c)) send(m.c);
+  if (m.t === "cmd" && typeof m.c === "string" && /^(pause|section|stop|end|restart|shot)$/.test(m.c)) send(m.c);
   else if (m.t === "state" && sender.tab) {
     chrome.storage.local.get("mesrk", function (o) {
       var cur = (o && o.mesrk) || {};

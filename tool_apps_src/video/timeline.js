@@ -46,7 +46,7 @@
 				(canDel ? '<button type="button" data-tact="del" title="Delete this empty layer">&times;</button>' : "") + "</span>" + (h >= 70 && hasSnd ? '<span class="vd-tsub">' + (T.wave === "db" ? "dB scale" : "linear scale") + "</span>" : "") +
 				(h >= 52 && hasVsnd(p, tr) ? '<label class="vd-twh" title="How much of the video clips the sound covers: drag left for a thinner band (see the pictures better), right to cover the whole clip. Double-click: back to normal."><span aria-hidden="true">&#8597;</span><input type="range" min="15" max="100" step="5" value="' + (tr.wh || 60) + '" data-twh="' + tr.id + '" aria-label="Sound height over the video clips on ' + VE.esc(tr.name) + '"></label>' : "") + "</div><div class=\"vd-lane\">";
 			V.onTrack(p, tr.id).forEach(function (c) {
-				var m = VE.media(c.media), x = c.start * VE.pps, w = Math.max(4, V.dur(c) * VE.pps), label = c.type === "text" ? (c.text && c.text.cap ? "CC  " + (c.text.s || "") : c.text && c.text.tm ? "\u23F1  " + V.titleStr(c, c.start) + (c.text.tm.mode === "down" ? " \u2192 0" : " \u2192") : "T  " + (c.text && c.text.s || "").split("\n")[0]) : V.isGroup(c) ? "\u25A3  " + (c.name || "Group") + " \u00B7 " + c.sub.clips.length + " clip" + (c.sub.clips.length === 1 ? "" : "s") : c.type === "shape" ? (c.shape && c.shape.k === "fx" ? "\u26A1  " : "\u25B2  ") + V.shapeName(c) + (c.shape && c.shape.k === "badge" ? " " + c.shape.n : "") : m && m.state !== "missing" ? m.name : "⚠ missing file (fix it in Media)";
+				var m = VE.media(c.media), x = c.start * VE.pps, w = Math.max(4, V.dur(c) * VE.pps), label = c.type === "text" ? (c.text && c.text.cap ? "CC  " + (c.text.s || "") : c.text && c.text.tm ? "\u23F1  " + V.titleStr(c, c.start) + (c.text.tm.mode === "down" ? " \u2192 0" : " \u2192") : "T  " + (c.text && c.text.s || "").split("\n")[0]) : V.isGroup(c) ? "\u25A3  " + (c.name || "Group") + " \u00B7 " + c.sub.clips.length + " clip" + (c.sub.clips.length === 1 ? "" : "s") : c.type === "shape" ? (c.shape && c.shape.k === "fx" ? "\u26A1  " : "\u25B2  ") + V.shapeName(c) + (c.shape && c.shape.k === "badge" ? " " + c.shape.n : "") : m && m.state !== "missing" ? (m.sc ? "\u2691 " + V.sectionAt(m.sc, m.s1, c.in + 0.03).n + " \u00B7 " : "") + m.name : "⚠ missing file (fix it in Media)";
 				var badges = (c.link ? "🔗 " : "") + (c.grp ? "📎 " : "") + (c.speed && c.speed !== 1 ? c.speed + "×  " : "") + (c.clean && c.clean.key ? "✓ clean  " : "") + (V.afxOn(c) ? "fx  " : "") + (c.mute ? "muted  " : "") + (c.type === "video" && c.noAudio ? "no sound  " : "");
 				html += '<div class="vd-clip vd-clip--' + c.type + (sel[c.id] ? " is-sel" : "") + (m && m.state === "missing" ? " is-missing" : "") + (c.grp ? " is-grp" : "") + '" data-id="' + c.id + '" style="left:' + x + "px;width:" + w + 'px" title="' + VE.esc(label) + " · " + V.short(V.dur(c)) + (V.isGroup(c) ? " · double-click to open it" : "") + (V.hasSource(c) ? " · from " + VE.esc(V.srcText(c, p.fps)) + " of the file" : "") + '">' +
 					(c.xin > 0 ? '<i class="vd-xf" style="width:' + c.xin * VE.pps + 'px"></i>' : "") +
@@ -112,7 +112,21 @@
 				paintWave(g, c, m, a, b, top, hh, "ov");
 			}
 		}
-		if (m && m.pz) paintPauses(g, c, m, a, b, H);
+		if (m && m.pz && VE.showPauses) paintPauses(g, c, m, a, b, H);
+		if (m && m.sc) paintSections(g, c, m, a, b, H);
+	}
+	// where a section of the recording starts (MES recorders): a solid violet line with a flag, the section's number and name when there is room
+	function paintSections(g, c, m, A, B, H) {
+		var l = V.sectionTimes(c, m.sc), y = H >= 44 ? 16 : 0; if (!l.length) return;   // under the name of the clip when there is room
+		g.save(); g.font = "bold 10px system-ui,sans-serif"; g.textBaseline = "middle";
+		l.forEach(function (s, i) {
+			var x = Math.round((s.t - c.start) * VE.pps) + 0.5, next = i + 1 < l.length ? (l[i + 1].t - c.start) * VE.pps : B; if (x < A - 160 || x > B + 12) return;
+			var full = s.k + (s.n === "Section " + s.k ? "" : " · " + s.n), room = Math.min(150, next - x - 4), txt = g.measureText(full).width + 9 <= room ? full : String(s.k), w = g.measureText(txt).width + 9;
+			if (txt !== full && room > 60) { var cut = full; while (cut.length > 4 && g.measureText(cut + "…").width + 9 > room) cut = cut.slice(0, -1); txt = cut + "…"; w = g.measureText(txt).width + 9; }
+			g.fillStyle = "#7c3aed"; g.fillRect(x - 1, 0, 2, H); g.fillStyle = "rgba(255,255,255,0.85)"; g.fillRect(x - 2, 0, 1, H); g.fillStyle = "#7c3aed"; g.fillRect(x - 1, y, w, 14);
+			g.fillStyle = "#fff"; g.fillText(txt, x + 4, y + 7.5);
+		});
+		g.restore();
 	}
 	// where the recording was paused (MES recorders): an amber dashed line with a small ❚❚ tag at the top
 	function paintPauses(g, c, m, A, B, H) {

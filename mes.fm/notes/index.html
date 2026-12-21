@@ -532,6 +532,37 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#nt .nt-pop .nt-seg {margin:0;}
 	#nt .nt-meter {border-radius:4px; background:var(--nt-side2);}
 	#nt .nt-popacts {display:flex; flex-wrap:wrap; align-items:center; gap:0.5em; margin-top:0.7em;}
+	/* the recording window: its size is the person's (drag an edge), two columns when wide, or the whole browser window */
+	#nt .nt-recp {width:min(var(--nt-rw, 30em), calc(100% - 1.2em)); height:var(--nt-rh, auto); padding:0; overflow:hidden; display:flex; flex-direction:column;}
+	#nt .nt-recp.nt-pop--full {width:calc(100% - 1.2em);}
+	#nt .nt-recp.nt-pop--max {position:fixed; inset:0; width:auto; height:auto; max-height:none; border:0; border-radius:0; z-index:2147483000;}
+	#nt .nt-recscroll {flex:1 1 auto; min-height:0; overflow:auto; padding:0.8em 1em 1em;}
+	#nt .nt-recheadb {display:inline-flex; flex-wrap:wrap; justify-content:flex-end; align-items:center; gap:0.2em;}
+	#nt .nt-recheadb .nt-b {font-size:0.85em; border-color:var(--nt-line); text-decoration:none !important; color:var(--nt-ink);}
+	#nt .nt-recp.is-wide .nt-reccols {display:grid; grid-template-columns:minmax(20em, 2fr) minmax(0, 3fr); gap:1.6em; align-items:start;}
+	#nt .nt-recp.is-wide .nt-rhead {margin-top:0;}
+	#nt .nt-reccol {min-width:0;}
+	#nt .nt-rz {position:absolute; z-index:3; touch-action:none;}
+	#nt .nt-rz--l {left:0; top:0; bottom:14px; width:8px; cursor:ew-resize;}
+	#nt .nt-rz--b {left:14px; right:0; bottom:0; height:8px; cursor:ns-resize;}
+	#nt .nt-rz--c {left:0; bottom:0; width:20px; height:20px; cursor:nesw-resize; background:linear-gradient(45deg, var(--nt-muted) 0 2px, transparent 2px 5px, var(--nt-muted) 5px 7px, transparent 7px 10px, var(--nt-muted) 10px 12px, transparent 12px); opacity:0.7; border-radius:0 0 0 0.6em;}
+	#nt .nt-rz--l:hover, #nt .nt-rz--b:hover {background:var(--nt-acc); opacity:0.45;}
+	#nt .nt-rz--c:hover, #nt .nt-rz--c:focus-visible {opacity:1; outline:2px solid var(--nt-acc); outline-offset:-2px;}
+	#nt .nt-pop--max .nt-rz {display:none;}
+	#nt .nt-rroom.is-low {color:#a33a00; font-weight:600;}
+	html body.dark-mode #nt .nt-rroom.is-low {color:#ffb27a;}
+	#nt .nt-recsecn {font-size:0.85em; font-variant-numeric:tabular-nums; white-space:nowrap;}
+	#nt .nt-recbar.is-new .nt-recsecn {animation:ntsec 1.1s ease-out;}
+	@keyframes ntsec {0% {background:#5b34ad; color:#fff; box-shadow:0 0 0 5px #5b34ad; border-radius:3px;}}
+	/* fixed heights and widths: a bar that grows or wraps would change the size of the filmed page */
+	#nt .nt-recbar .nt-b {height:2.2em; line-height:1; overflow:hidden;} #nt #nt-recpause {width:2.6em;} #nt #nt-rectime {min-width:3.4em; text-align:right; font-variant-numeric:tabular-nums;} #nt .nt-recsecn {min-width:9.5em;}
+	#nt .nt-recbar .nt-recsecb {background:#5b34ad; color:#fff;}
+	#nt .nt-recbar .nt-recsecb:hover, #nt .nt-recbar .nt-recsecb:focus-visible {background:#4a2894;}
+	#nt .nt-recwarn {font-size:0.82em; font-weight:700; background:#ffd27a; color:#4a2b00; border-radius:0.3em; padding:0.15em 0.4em; white-space:nowrap;}
+	html body.dark-mode #nt .nt-recbar .nt-recsecb {background:#5b34ad; color:#fff;}
+	html body.dark-mode #nt .nt-recwarn {background:#ffd27a; color:#4a2b00;}
+	@media (max-width:700px) {#nt .nt-recbar {flex-wrap:wrap;} #nt .nt-recsecb .nt-lbl {display:inline;}}
+	#nt .is-wide #nt-rvideo {max-height:min(60vh, 34em);}
 	#nt #nt-rvideo {width:100%; max-height:16em; background:#000; border-radius:0.4em;}
 	#nt .nt-impgrid {display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 19em), 1fr)); gap:1em;}
 	#nt .nt-impblk {border:1px solid var(--nt-line); border-radius:0.6em; padding:0.6em 0.8em; background:var(--nt-side);}
@@ -788,6 +819,8 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode #nt .nt-cursor.is-big{border-color:rgba(204,136,0,0.90)}
 	body.dark-mode #nt .nt-cam{border:3px solid #333333}
 	body.dark-mode #nt .nt-count{background:rgba(82,82,82,0.18)}
+	body.dark-mode #nt .nt-rroom.is-low{color:#ff965c}
+	body.dark-mode #nt .nt-recwarn{background:#594622;color:#ffbb5c}
 	body.dark-mode #nt #nt-rvideo{background:#525252}
 	body.dark-mode #nt .nt-toast{background:#525252}
 	/* TOOL-DARK:END */
@@ -994,7 +1027,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
     <li class="social__logo social__telegram"><a class="social__link" href="https://t.me/meslinks" target="_blank"></a></li></a></li></ul><a class="info-bar__logo-container" href="https://mes.fm/" title="Math Easy Solutions"><img id="mes-logo" class="info-bar__logo lazyload" alt="math easy solutions logo" height="29" width="126" data-src="https://mes.fm/main_img/mes-logo-small.png"></a>                            </div>                                                        </div>
                         <div class="info-bar-container" role="navigation" aria-label="Primary">
                             <ul id="info-bar" class="info-bar shadow">
-                                <li class="info-bar__item"><a class="info-bar__item__text" href='/notes'>Home</a></li>                                    <li class="info-bar__item"><a class="info-bar__item__text" href='https://mes.fm/calculators'>Calculators</a></li><li class="info-bar__item"><a class="info-bar__item__text" href='https://mes.fm/tools'>Tools</a></li>                                    <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" href='/contact'>Contact Us</a></li>
+                                <li class="info-bar__item"><a class="info-bar__item__text" href='/notes'>Home</a></li><li class="info-bar__item"><a class="info-bar__item__text" href='/notes-record'>Recordings</a></li>                                    <li class="info-bar__item"><a class="info-bar__item__text" href='https://mes.fm/calculators'>Calculators</a></li><li class="info-bar__item"><a class="info-bar__item__text" href='https://mes.fm/tools'>Tools</a></li>                                    <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" href='/contact'>Contact Us</a></li>
                                     <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target='_blank' href='https://mes.fm/donate.html'>Donate</a></li><li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target='_blank' rel="nofollow" href='https://matheasy.substack.com/'>Subscribe</a></li>
                                     <li class="info-bar__item info-bar__item--mes"><a class="info-bar__item__text" href="/" style="font-weight:bold;">MES.fm</a></li></ul>
                         </div>
@@ -1083,7 +1116,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				</div>
 			</div>
 			<button type="button" class="nt-b nt-rec" id="nt-recbtn" title="Record your notes as a video (R)">● <span class="nt-lbl">Record</span></button>
-			<span class="nt-recbar" id="nt-recbar" hidden><span class="nt-recdot"></span><b id="nt-rectime">0:00</b><button type="button" class="nt-b" id="nt-recpause">❚❚</button><button type="button" class="nt-b nt-stop" id="nt-recstop">■ Stop</button><button type="button" class="nt-b nt-recshow" id="nt-recshow" title="Show the whole toolbar (B)">⌄ <span class="nt-lbl">Toolbar</span></button></span>
+			<span class="nt-recbar" id="nt-recbar" hidden><span class="nt-recdot"></span><b id="nt-rectime">0:00</b><span class="nt-recsecn" id="nt-recsecn">Section 1</span><button type="button" class="nt-b" id="nt-recpause" title="Pause / resume">❚❚</button><button type="button" class="nt-b nt-recsecb" id="nt-recsec" title="New section: marks where a new part, or a re-recorded one, starts (F3 unless you changed the key)">⚑ <span class="nt-lbl">New section</span></button><button type="button" class="nt-b nt-stop" id="nt-recstop">■ Stop</button><button type="button" class="nt-b" id="nt-recpip" aria-pressed="false" title="Small always-on-top window with the time, section and buttons">⧉</button><span class="nt-recwarn" id="nt-recwarn" role="status" hidden></span><button type="button" class="nt-b nt-recshow" id="nt-recshow" title="Show the whole toolbar (B)">⌄ <span class="nt-lbl">Toolbar</span></button></span>
 			<button type="button" class="nt-b" id="nt-keysbtn" title="Keyboard shortcuts: see them and change them (/)" aria-label="Keyboard shortcuts">⌨</button>
 			<button type="button" class="nt-b" id="nt-helpbtn" title="How Notes works: equations, headings, pens and more (?)" aria-label="Help">?</button>
 			<button type="button" class="nt-b" id="nt-hidebar" title="Hide this toolbar (B). Bring it back with the ⌄ tab at the top of the page, or B.">⌃</button>
@@ -1193,6 +1226,8 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				</ul></section>
 				<section><h3>● Recording and saving</h3><ul>
 					<li><b>● Record</b> makes a video of the page with your voice, the pen and a camera circle.</li>
+					<li><b>⚑ New section</b> (<b>F3</b>) while recording marks where a new part, or a second try at one, starts. The <a href="/video">Video Editor</a> splits there. Pauses (<b>F4</b>) stay out of the way.</li>
+					<li><a href="/notes-record">All recordings</a>: a full page to sort, play and send them to the Video Editor.</li>
 					<li>Notes are kept in this browser. <b>📂 Open / Save</b> keeps them in OneDrive, Dropbox, Google Drive or a file, and brings in OneNote notebooks.</li>
 				</ul></section>
 			</div>
@@ -1223,8 +1258,11 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			</tbody></table>
 			<p class="tu-note">Recording keys (pause, start, screenshot) are set in the <b>● Record</b> window.</p>
 		</div>
-		<div class="nt-pop" id="nt-recp" hidden role="dialog" aria-labelledby="nt-rech">
-			<div class="nt-pophead"><h2 id="nt-rech">● Record a video</h2><button type="button" class="nt-b" data-close aria-label="Close">✕</button></div>
+		<div class="nt-pop nt-recp" id="nt-recp" hidden role="dialog" aria-labelledby="nt-rech">
+			<div class="nt-rz nt-rz--l" data-rz="l" title="Drag to make this window wider (double-click = normal)"></div><div class="nt-rz nt-rz--b" data-rz="b" title="Drag to make this window taller (double-click = normal)"></div><div class="nt-rz nt-rz--c" data-rz="c" tabindex="0" role="separator" aria-label="Size of this window: arrow keys" title="Drag to resize (double-click = normal)"></div>
+			<div class="nt-recscroll">
+			<div class="nt-pophead"><h2 id="nt-rech">● Record a video</h2><span class="nt-recheadb"><a class="nt-b" id="nt-rall" href="/notes-record" target="_blank" title="All your recordings on their own page: sort, search, play by section, open several in the Video Editor">▦ Recordings page ↗</a><button type="button" class="nt-b" id="nt-rmax" aria-pressed="false">⤢ Fill window</button><button type="button" class="nt-b" data-close aria-label="Close">✕</button></span></div>
+			<div class="nt-reccols"><div class="nt-reccol">
 			<div class="nt-poprow">
 				<span class="nt-plab">What to record</span>
 				<div class="nt-seg" id="nt-rwhat"><button type="button" data-v="page">This notes page</button><button type="button" data-v="screen">A screen or window</button></div>
@@ -1235,14 +1273,17 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<label class="nt-chk"><input type="checkbox" id="nt-rcam"> Show my camera in a small circle</label>
 			<label class="nt-chk"><input type="checkbox" id="nt-rhide"> Hide the notebook and page lists while recording</label>
 			<label class="nt-chk"><input type="checkbox" id="nt-rcount"> Count down 3, 2, 1 before it starts</label>
+			<label class="nt-chk"><input type="checkbox" id="nt-rsecgo"> ⚑ New section while paused also starts recording again</label>
 			<div class="nt-poprow"><label class="nt-plab" for="nt-rfmt">File</label><select id="nt-rfmt" class="nt-sel"><option value="mp4">MP4 (works everywhere)</option><option value="webm">WebM</option></select></div>
 			<details class="nt-keys" id="nt-rkeysbox"><summary>⌨ Keyboard shortcuts for recording</summary>
 				<p class="tu-note">Press <b>Change</b>, then the key (or key combination) you want. Function keys such as <kbd>F4</kbd> also work while you type in a text box.</p>
 				<div class="nt-keylist" id="nt-rkeys"></div>
 			</details>
 			<div class="nt-popacts"><button type="button" class="tu-btn tu-btn--primary" id="nt-rgo">● Start recording</button></div>
-			<p class="tu-note">Nothing is uploaded: the video is made in your browser. Your keys here (F4 = pause) work in every tab with the tiny <a href="/record/mes-recorder-keys.zip" download>MES Recorder Keys</a> extension (its button: <b>Turn on keys in every tab</b>). From OneNote or any other app: the keyboard's ▶❚❚ media key pauses, and with the extension <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>8</kbd> pauses and <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>9</kbd> starts / stops (Cmd on a Mac).</p>
-			<div id="nt-rdone" hidden>
+			<p class="tu-note nt-rroom" id="nt-rroom" role="status"></p>
+			<p class="tu-note">While recording, <b>⚑ New section</b> (F3) marks where a new part or a second try starts: the Video Editor shows and splits at these marks.</p>
+			<p class="tu-note">Nothing is uploaded: the video is made in your browser. Your keys here (F4 = pause, F3 = new section) work in every tab with the tiny <a href="/record/mes-recorder-keys.zip" download>MES Recorder Keys</a> extension (its button: <b>Turn on keys in every tab</b>). From OneNote or any other app: the keyboard's ▶❚❚ media key pauses, and with the extension <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>8</kbd> pauses and <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>6</kbd> starts a new section, <kbd>9</kbd> starts / stops (Cmd on a Mac).</p>
+			</div><div class="nt-reccol" id="nt-rdone" hidden>
 				<div class="nt-rhead"><h3 class="nt-h3">Your recordings</h3><button type="button" class="nt-b" id="nt-rmin" aria-expanded="true" title="Show or hide the video player">▾ Hide player</button></div>
 				<div class="nt-rplayer" id="nt-rplayer">
 					<p class="nt-rnow" id="nt-rnow"></p>
@@ -1255,12 +1296,12 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				</div>
 				<div class="nt-rtools">
 					<label class="nt-plab" for="nt-rshow">Show</label>
-					<select id="nt-rshow" class="nt-sel"><option value="page">This page</option><option value="sec">This section</option><option value="book">This notebook</option><option value="all">All recordings</option></select>
+					<select id="nt-rshow" class="nt-sel"><option value="page">This page</option><option value="sec">This notebook section</option><option value="book">This notebook</option><option value="all">All recordings</option></select>
 					<input type="search" id="nt-rq" class="nt-rq" placeholder="Find a recording" aria-label="Find a recording" autocomplete="off">
 				</div>
 				<div class="nt-rlist" id="nt-rlist" role="list"></div>
 				<label class="nt-chk"><input type="checkbox" id="nt-rkeep"> Keep my recordings in this browser (so they are still here next time)</label>
-			</div>
+			</div></div></div>
 		</div>
 
 		<div class="nt-pop nt-pop--wide" id="nt-impp" hidden role="dialog" aria-labelledby="nt-imph">
@@ -1327,7 +1368,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
                                         <div class="button button--navbar" id="navbar-button" style="position:relative;">Site Navigation<span class="dropdown-symbol dropdown-symbol--dark" style="position:absolute;right:0.75em;top:50%;transform:translateY(-50%);margin-left:0;">&#9660;</span></div>    <ul id="navbar" class="navbar">
     <li class="navbar__item navbar__item--social"><div class="social-container social-container--navbar"><ul class="social">	<li class="social__logo social__hive"><a class="social__link" href="https://peakd.com/@mes" target="_blank"></a></li>
     <li class="social__logo social__telegram"><a class="social__link" href="https://t.me/meslinks" target="_blank"></a></li></ul><a class="info-bar__logo-container" href="https://mes.fm/" title="Math Easy Solutions"><img id="mes-logo" class="info-bar__logo lazyload" alt="math easy solutions logo" height="29" width="126" data-src="https://mes.fm/main_img/mes-logo-small.png"></a></div></li>
-        <li class="navbar__item"><a class="navbar__link navbar__link--first" href="/notes">Home</a></li>    <li class="navbar__item"><a class="navbar__link" href="/calculators">Calculators</a></li>
+        <li class="navbar__item"><a class="navbar__link navbar__link--first" href="/notes">Home</a></li><li class="navbar__item"><a class="navbar__link" href="/notes-record">MES Notes Recordings</a></li>    <li class="navbar__item"><a class="navbar__link" href="/calculators">Calculators</a></li>
     <li class="navbar__item"><a class="navbar__link" href="/tools">Tools</a></li>
     <li class="navbar__item"><a class="navbar__link" href="/browser">Browser Extensions</a></li>
     <!-- MOBILE-APPS-DROPDOWN-REMOVED: every linked app was a dead App Store / Play Store listing (lapsed developer account) -- add an entry back here for each app once it is relaunched -->
@@ -1377,7 +1418,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/cloud-files.js?v=3" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/main_js/select-search.js?v=1" defer></script><script src="/main_js/mini-player.js?v=2" defer></script><script src="/main_js/num-step.js" defer></script><script src="/notes/js/notes.js?v=23" defer></script>
+	<script src="/main_js/cloud-files.js?v=3" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/main_js/select-search.js?v=1" defer></script><script src="/main_js/mini-player.js?v=2" defer></script><script src="/main_js/num-step.js" defer></script><script src="/notes/js/notes.js?v=24" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit
