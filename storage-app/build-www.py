@@ -191,7 +191,7 @@ def page(css: str, tool: str) -> str:
 %(tool)s
 </main>
 <div id="app-foot">
-  <p><strong>Private and offline.</strong> No accounts, no ads, no tracking. The app reads file names, sizes and dates where you allow it. It looks inside a file only to show its small picture, open it, or compare copies when you ask. It never changes, deletes or uploads anything.</p>
+  <p><strong>Private and offline.</strong> No accounts, no ads, no tracking. The app reads file names, sizes and dates where you allow it. It looks inside a file only to show its small picture, open it, or compare copies when you ask. It never uploads anything, and deletes only what you pick and confirm.</p>
   <p><a href="%(ext)s/privacy-policy#storage-app" target="_blank" rel="noopener">Privacy Policy</a><a href="%(ext)s/contact" target="_blank" rel="noopener">Contact</a><a href="%(ext)s/storage" target="_blank" rel="noopener">Website</a></p>
   <p>Version %(version)s &middot; Math Easy Solutions &middot; mes.fm</p>
 </div>

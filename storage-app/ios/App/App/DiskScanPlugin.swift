@@ -16,6 +16,9 @@ import Capacitor
 ///  thumb({i}), open({i}), hash({i, quick}) = one scanned file (its row number): small picture, show it, its SHA-256 (quick = the first
 ///                     64 KB: Photos hands its data over from the start, so files do the same and the two can be compared). thumb and hash never download from iCloud.
 ///  chunk({from, n}) = scanned items as [path, size, mtime ms, isDir] rows.
+///  remove({rows, forever}) = delete the rows the person picked. Photos: iOS asks by itself, they go to Recently Deleted (30 days). Files: moved to
+///                     the Files app's Recently Deleted; where there is none they come back in noBin, untouched. forever = true deletes files
+///                     for good (the page asks first). A file whose size changed since the scan is never deleted.
 ///  cancel(), list(), forget({id}), space() = the phone's free / total space (the same numbers Settings > General > Storage uses).
 ///  iOS never lets an app look at other apps' data or the whole phone, so people pick folders (and Photos, with permission).
 @objc(DiskScanPlugin)
@@ -29,6 +32,7 @@ public class DiskScanPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDelega
         CAPPluginMethod(name: "thumb", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "open", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "hash", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "remove", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "cancel", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "list", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "forget", returnType: CAPPluginReturnPromise),
@@ -244,6 +248,44 @@ public class DiskScanPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDelega
                 let q = QLThumbnailGenerator.Request(fileAt: u, size: CGSize(width: px, height: px), scale: 1, representationTypes: .thumbnail)
                 QLThumbnailGenerator.shared.generateBestRepresentation(for: q) { t, _ in done(t?.uiImage) }
             case .none: done(nil)
+            }
+        }
+    }
+
+    @objc func remove(_ call: CAPPluginCall) {
+        let rows = (call.getArray("rows") ?? []).compactMap { ($0 as? NSNumber)?.intValue }, forever = call.getBool("forever") ?? false
+        if running || rows.isEmpty { call.reject("Nothing to delete"); return }
+        reader.async {
+            var done: [Int] = [], noBin: [Int] = [], failed: [[Any]] = [], assets: [Int: PHAsset] = [:]
+            for i in rows {
+                guard i >= 0, i < self.refs.count else { failed.append([i, "Not in the last scan"]); continue }
+                switch self.refs[i] {
+                case .none: failed.append([i, "That can't be deleted"])
+                case .asset(let id):
+                    if let a = self.asset(id) { assets[i] = a } else { failed.append([i, "It is no longer in Photos"]) }
+                case .file(let u):
+                    var fresh = u; fresh.removeAllCachedResourceValues()
+                    guard let v = try? fresh.resourceValues(forKeys: [.fileSizeKey]) else { failed.append([i, "It is no longer there"]); continue }
+                    if Int64(v.fileSize ?? 0) != (self.items[i][1] as? NSNumber)?.int64Value { failed.append([i, "It changed since the scan: scan again first"]); continue }
+                    var cerr: NSError?, err: Error?
+                    if forever {
+                        NSFileCoordinator().coordinate(writingItemAt: u, options: .forDeleting, error: &cerr) { w in
+                            do { try FileManager.default.removeItem(at: w) } catch let e { err = e }
+                        }
+                    } else {      // trashItem coordinates by itself: inside our own coordinate() it waits for us for ever
+                        do { try FileManager.default.trashItem(at: u, resultingItemURL: nil) } catch let e { err = e }
+                    }
+                    if cerr == nil && err == nil { done.append(i) }
+                    else if !forever && ((err as? CocoaError)?.code == .featureUnsupported || (err as? CocoaError)?.code == .fileWriteNoPermission) { noBin.append(i) }
+                    else { failed.append([i, ((err ?? cerr)! as NSError).localizedDescription]) }
+                }
+            }
+            if assets.isEmpty { call.resolve(["done": done, "noBin": noBin, "failed": failed]); return }
+            PHPhotoLibrary.shared().performChanges({ PHAssetChangeRequest.deleteAssets(Array(assets.values) as NSArray) }) { ok, err in
+                if ok { done += assets.keys }
+                else if (err as? PHPhotosError)?.code == .userCancelled { call.resolve(["done": done, "noBin": noBin, "failed": failed, "cancelled": true]); return }
+                else { failed += assets.keys.map { [$0, err?.localizedDescription ?? "Photos did not delete it"] } }
+                call.resolve(["done": done, "noBin": noBin, "failed": failed])
             }
         }
     }

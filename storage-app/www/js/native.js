@@ -57,7 +57,7 @@
 
 /* MES Storage app: the DiskScan plugin behind the page's window.MESStorageNative hook
  * pick(start) -> {id, name} | {cancelled}; scan([ids], onProgress) -> {rows: [[path, size, mtime, isDir]], errors, cancelled, limited};
- * thumb(row) -> data URL | ''; open(row); hash(row, quick) -> hex; settings() (Android's storage screen); photos = the id "photos" works (iPhone);
+ * thumb(row) -> data URL | ''; open(row); hash(row, quick) -> hex; remove(rows, forever); apps = {usage, allow, list, icon, info} (Android); settings() (Android's storage screen); photos = the id "photos" works (iPhone);
  * cancel(); list() -> [{id, name}]; forget(id); space() -> {free, total}; platform 'android' | 'ios' */
 (function () {
 	var C = window.Capacitor; if (!C || !C.isNativePlatform || !C.isNativePlatform()) return;
@@ -72,6 +72,13 @@
 		thumb: function (i) { return D.thumb({ i: i, px: 160 }).then(function (r) { return (r && r.data) || ""; }, function () { return ""; }); },
 		open: function (i) { return D.open({ i: i }); },
 		hash: function (i, quick) { return D.hash({ i: i, quick: !!quick }).then(function (r) { return r.hash; }); },
+		/* rows the person picked -> {done, noBin, failed: [[row, why]], cancelled}; forever = no bin */
+		remove: function (rows, forever) { return D.remove({ rows: rows, forever: !!forever }); },
+		/* Android: how much each app takes (needs Usage access) */
+		apps: C.getPlatform && C.getPlatform() === "android" ? {
+			usage: function () { return D.usage(); }, allow: function () { return D.usageSettings(); }, info: function (p) { return D.appInfo({ pkg: p }); },
+			list: function () { return D.apps().then(function (r) { return r.apps || []; }); }, icon: function (p) { return D.appIcon({ pkg: p }).then(function (r) { return r.data || ""; }, function () { return ""; }); }
+		} : null,
 		settings: C.getPlatform && C.getPlatform() === "android" ? function () { return D.settings(); } : null,
 		cancel: function () { return D.cancel(); },
 		list: function () { return D.list().then(function (r) { return (r && r.folders) || []; }, function () { return []; }); },

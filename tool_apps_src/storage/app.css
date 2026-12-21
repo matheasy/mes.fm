@@ -158,6 +158,34 @@
 	.st-can summary {cursor:pointer;font-weight:600;padding:0.5em 0;}
 	.st-can p {margin:0.3em 0 0.6em;line-height:1.5;}
 	#st.st-phone h2.st-h {margin-top:0;margin-bottom:0.4em;}
+	/* app: the phone in groups, the apps list, picking and deleting */
+	#st.st-phone .tu-toast {width:max-content;max-width:calc(100vw - 2em);box-sizing:border-box;border-radius:1em;line-height:1.4;}
+	#st.st-phone section[tabindex="-1"]:focus {outline:none;}
+	.st-nobar .st-sbar {display:none;}
+	.st-groups .st-stack {margin:0 0 0.5em;background:var(--st-bartrack);}
+	.st-glist {display:flex;flex-wrap:wrap;gap:0.25em 0.9em;font-size:0.9em;}
+	.st-app {display:flex;gap:0.75em;align-items:center;width:100%;font:inherit;text-align:left;border:0;border-bottom:1px solid var(--st-line);background:transparent;color:var(--st-fg);padding:0.6em 0;min-height:60px;cursor:pointer;}
+	.st-app .st-th {background-size:contain;background-color:transparent;}
+	.st-apt {flex:1;min-width:0;}
+	.st-apn {display:flex;justify-content:space-between;gap:0.8em;overflow-wrap:anywhere;}
+	.st-apn b:last-child {flex:none;font-variant-numeric:tabular-nums;}
+	.st-apbar {display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--st-bartrack);margin:0.35em 0;}
+	.st-apbar i {display:block;height:100%;}
+	#st-appq {width:100%;box-sizing:border-box;margin:0.6em 0;}
+	.st-pickrow {margin:0 0 0.6em;}
+	.st-ck {flex:none;width:26px;height:26px;border:2px solid var(--st-muted);border-radius:50%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-weight:700;line-height:1;}
+	.st-item[aria-pressed="true"] .st-ck {background:#b91c1c;border-color:#b91c1c;color:#fff;}
+	.st-item[aria-pressed="true"] .st-ck::after {content:"✓";}
+	.st-pickbar {position:fixed;left:0;right:0;bottom:0;z-index:2147483500;display:flex;align-items:center;gap:0.6em;background:var(--st-card);color:var(--st-fg);border-top:1px solid var(--st-line);box-shadow:0 -4px 16px rgba(0,0,0,0.2);padding:0.7em 0.9em calc(env(safe-area-inset-bottom) + 0.7em);}
+	.st-pickbar span {flex:1;min-width:0;}
+	#st .tu-btn.st-danger, html body.dark-mode #st .tu-btn.st-danger.st-danger.st-danger {background:#b91c1c;border-color:#b91c1c;color:#fff;}
+	#st .tu-btn.st-danger[disabled] {opacity:0.45;}
+	#st .st-dangerlink {color:#b91c1c;}
+	body.dark-mode #st .st-dangerlink {color:#fca5a5;}
+	.st-asklist {margin:0.5em 0;padding-left:1.2em;overflow-wrap:anywhere;}
+	.st-askrow {justify-content:flex-end;}
+	.st-askrow .tu-btn {min-height:44px;}
+	.st-warnbox {border:1px solid #b91c1c;border-radius:0.5em;padding:0.5em 0.7em;}
 	/* phone lists: small picture + name, a tap opens the sheet */
 	.st-item {display:flex;gap:0.65em;align-items:center;width:100%;font:inherit;text-align:left;border:0;background:transparent;color:var(--st-fg);padding:0.1em 0;min-height:44px;cursor:pointer;}
 	.st-th {flex:none;width:44px;height:44px;border-radius:0.45em;background:var(--st-soft) center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:1.3em;}

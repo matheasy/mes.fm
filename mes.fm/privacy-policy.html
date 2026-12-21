@@ -916,7 +916,11 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 	The MES Storage app shows what takes up space in folders on your phone. It can only see the folders you pick in your phone's own
 	folder picker and, on iPhone, your photo library if you tap "Photos &amp; videos" and allow it. It reads file names, sizes and dates to
 	add them up. It looks inside a file only on your phone and only to show its small picture in a list, to open it when you tap "Open
-	it", or to find exact copies when you ask for that. It never changes, deletes or uploads your files. The folders you picked are remembered on your phone so you can scan them again; remove one with its &times;
+	it", or to find exact copies when you ask for that. It never uploads your files, and it deletes a file only
+	when you pick it and confirm: photos, videos and other files go to your phone's own trash or Recently Deleted where there is one, and
+	anything without one is deleted for good only after a separate question. On Android you can also turn on Usage access to see how much
+	each app takes: the app then reads the size, cache size and last-opened date of the apps on your phone, shows them to you, and does not
+	store or send them; turn it off any time in Android's settings. The folders you picked are remembered on your phone so you can scan them again; remove one with its &times;
 	button. The free and total storage numbers come from your phone. Nothing is sent to mes.fm or anyone else, there is no account,
 	no ads and no tracking. Reports you save (CSV or JSON) go where you choose to save or share them.
 	</p>

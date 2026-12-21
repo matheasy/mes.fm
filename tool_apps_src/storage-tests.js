@@ -213,6 +213,19 @@ function Locked(name) { return { kind: 'directory', name: name, values: function
 		eq(S.sunRings([], 6), 1, 'empty folder');
 	})();
 
+	/* deleting: which copy stays, every-copy warning, files in Android's bin */
+	(function () {
+		var m = S.build(S.fromPaths([{ path: 'R/a (1).jpg', size: 5, mtime: 100 }, { path: 'R/a.jpg', size: 5, mtime: 900 }, { path: 'R/x/deep/a.jpg', size: 5, mtime: 900 }, { path: 'R/.trashed-1737000000-a.jpg', size: 5, mtime: 50 }], 'R'));
+		var at = function (p) { for (var i = 0; i < m.n; i++) if (S.pathOf(m, i) === p) return i; return -1; };
+		var a1 = at('R/a (1).jpg'), a = at('R/a.jpg'), d = at('R/x/deep/a.jpg'), t = at('R/.trashed-1737000000-a.jpg');
+		eq(S.keepOne(m, [a1, d, a]), a, 'keeps the one not named like a copy, then the shorter path');
+		m.mtime[d] = 10; eq(S.keepOne(m, [a1, a, d]), d, 'the oldest original stays');
+		m.mtime[a] = 0; eq(S.keepOne(m, [a, d]), d, 'no date counts as newest');
+		var g = S.sameSizeGroups(m, 1, 0); eq(g.length, 1, 'one set'); eq(g[0].ids.indexOf(t), -1, 'a binned file is not a copy');
+		eq(JSON.stringify(S.binned('.trashed-1737000000-a b.jpg')), '{"name":"a b.jpg","until":1737000000000}', 'bin name read'); eq(S.binned('a.jpg'), null, 'normal name');
+		eq(S.setsAllPicked(g, new Set([a, d])).length, 0, 'one copy left'); eq(S.setsAllPicked(g, new Set([a, d, a1])).length, 1, 'every copy picked');
+	})();
+
 console.log(pass + ' passed, ' + fail + ' failed');
 	process.exit(fail ? 1 : 0);
 })();

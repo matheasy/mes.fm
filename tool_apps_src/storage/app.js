@@ -40,6 +40,7 @@
 	/* places people mean when they ask "what fills my phone": Android opens its picker inside the folder (the top of the storage can't be picked) */
 	var PLACES = [['📷', 'Camera photos & videos', 'DCIM'], ['🖼️', 'Pictures', 'Pictures'], ['🎬', 'Movies', 'Movies'], ['📄', 'Documents', 'Documents'], ['🎵', 'Music', 'Music'],
 		['💬', 'WhatsApp media', 'Android/media/com.whatsapp/WhatsApp/Media']];
+	var usageState = null, spaceNow = null;   // Android: {can, on, apps, images, videos, audio, files}; {free, total}
 	var known = [], exist = null;   // folders with access (NS.list), and which PLACES are on this phone
 
 	/* ---------- what this browser can do ---------- */
@@ -157,16 +158,16 @@
 		var and = NS.platform === 'android';
 		$('st-drop').innerHTML = '<div class="st-home">' +
 			'<div id="st-space" class="st-homespace"></div>' +
-			'<h2 class="st-h">What should I look at?</h2>' +
+			'<div id="st-groups" class="st-groups" hidden></div><h2 class="st-h">What should I look at?</h2>' +
 			'<button type="button" class="tu-btn tu-btn--primary st-big" id="st-all" hidden></button><div class="st-places" id="st-places"></div>' +
 			(and ? '<p class="st-oknote">The first time, your phone opens the folder: tap <b>Use this folder</b>, then <b>Allow</b>.</p>' : '') +
 			'<div class="st-pickbtns"><button type="button" class="tu-btn" id="st-choose">📁 ' + (and ? 'Another folder' : 'Choose a folder in Files') + '</button>' +
 			'<button type="button" class="tu-btn tu-btn--ghost" id="st-files">Pick single files</button><button type="button" class="tu-btn tu-btn--ghost" id="st-demo">Try an example</button></div>' +
 			'<input type="file" id="st-dirinput" hidden><input type="file" id="st-fileinput" multiple hidden>' +
 			'<details class="st-can"><summary>What can this app see?</summary><p>' + (and ?
-				'Only the folders you allow. Android doesn\'t let you give any app the whole storage here, the <b>Download</b> folder itself or other apps\' private data. For files in Download, use <b>Pick single files</b>. How much each app takes is in your phone\'s own settings:</p><p><button type="button" class="tu-btn tu-btn--ghost st-small" id="st-set">Open the phone\'s storage settings</button>' :
+				'The folders you allow, and the size of each app if you turn that on. Android doesn\'t let you give this app the whole storage, the <b>Download</b> folder itself or what is inside other apps. For files in Download, use <b>Pick single files</b>. Your phone\'s own overview:</p><p><button type="button" class="tu-btn tu-btn--ghost st-small" id="st-set">Open the phone\'s storage settings</button>' :
 				'Your photos and videos if you allow it, and the folders you pick in the Files app. No app can see other apps\' data or the system. iPhone shows those itself: Settings &gt; General &gt; iPhone Storage.') +
-			'</p><p>It only looks: nothing is changed, deleted or uploaded.</p></details></div>';
+			'</p><p>Nothing is uploaded, and nothing is deleted unless you pick it and confirm.</p></details></div>';
 		$('st-drop').className = 'st-homewrap';
 		var q = document.querySelector('#st .st-quota'); if (q) q.hidden = true;
 		if ($('st-set')) $('st-set').onclick = function () { NS.settings().catch(function (e) { toast(e && e.message || 'Could not open Settings'); }); };
@@ -175,7 +176,7 @@
 			var x = e.target.closest('[data-rx]'), p = e.target.closest('[data-place]'), r = e.target.closest('[data-rk]');
 			if (x) NS.forget(known[+x.getAttribute('data-rx')].id).then(nativeRecent);
 			else if (r) nativeScan([known[+r.getAttribute('data-rk')].id], known[+r.getAttribute('data-rk')].name);
-			else if (p) { if (p.getAttribute('data-place') === 'photos') nativeScan(['photos'], 'Photos library'); else nativePick(p.getAttribute('data-place')); }
+			else if (p) { if (p.getAttribute('data-place') === 'apps') openApps(); else if (p.getAttribute('data-place') === 'photos') nativeScan(['photos'], 'Photos library'); else nativePick(p.getAttribute('data-place')); }
 		};
 		nativeRecent(); nativeSpace();
 	}
@@ -197,19 +198,22 @@
 			src.limited = r.limited;
 			/* file.nid = the row number in the native scan: how thumb / open / hash find the file */
 			var items = r.rows.map(function (x, k) { return { path: name + '/' + x[0], size: x[1], mtime: x[2], dir: !!x[3], file: x[3] ? null : { nid: k } }; });
-			var raw = L.fromPaths(items, name); raw.errors = (r.errors || []).map(function (e) { return { path: e[0] ? name + '/' + e[0] : name, why: e[1] }; });
+			nat = { name: name, items: items };
+			var raw = L.fromPaths(items, name); raw.errors = nat.errors = (r.errors || []).map(function (e) { return { path: e[0] ? name + '/' + e[0] : name, why: e[1] }; });
 			finish(raw, 'paths'); nativeRecent();
 		}, function (e) { busy = null; refreshing = null; paintRefresh(); showProg(false); toast(e && e.message || String(e), 6000); nativeRecent(); });
 	}
 	function nativeRecent() {
 		if (!NS || !$('st-places')) return;
-		Promise.all([NS.list(), exist || !NS.places ? exist : NS.places(PLACES.map(function (p) { return p[2]; }))]).then(function (a) {
+		Promise.all([NS.list(), exist || !NS.places ? exist : NS.places(PLACES.map(function (p) { return p[2]; })), NS.apps ? NS.apps.usage().catch(function () { return null; }) : null]).then(function (a) {
+			usageState = a[2]; paintGroups();
 			known = a[0] || []; exist = a[1];
 			var h = '', done = {};
 			function tile(icon, nm, sub, attr, x) {
 				return '<div class="st-place"><button type="button" ' + attr + '><span class="st-pic" aria-hidden="true">' + icon + '</span><span class="st-ptx"><b>' + esc(nm) + '</b><small>' + sub + '</small></span></button>' +
 					(x != null ? '<button type="button" class="st-rx" data-rx="' + x + '" aria-label="Forget ' + esc(nm) + '">×</button>' : '') + '</div>';
 			}
+			if (NS.apps && usageState && usageState.can) h += tile('📱', 'Apps', usageState.on ? 'The biggest, their cache, not opened lately' : 'See how much each app takes', 'data-place="apps"');
 			if (NS.photos) h += tile('📷', 'Photos & videos', 'Biggest videos, screenshots, copies', 'data-place="photos"');
 			else PLACES.forEach(function (p, k) {
 				var at = known.findIndex(function (f) { return placeOf(f) === k; });
@@ -223,11 +227,155 @@
 	}
 	function nativeSpace() {
 		NS.space().then(function (s) {
+			spaceNow = s; paintGroups();
 			var el = $('st-space'); if (!el || !s || !(s.total > 0)) return;
 			var used = s.total - (s.free || 0), pc = L.pct(used, s.total);
 			el.innerHTML = '<div class="st-spline"><b>' + B(s.free || 0) + ' free</b><span>of ' + B(s.total) + ' on this phone</span></div><div class="st-sbar"><b style="width:' + pc.toFixed(1) + '%"></b></div>';
 		}, function () {});
 	}
+	/* the whole phone in groups (Android, once Usage access is on) */
+	function paintGroups() {
+		var el = $('st-groups'), u = usageState, s = spaceNow; if (!el) return;
+		el.hidden = !(u && u.on && u.apps > 0 && s && s.total > 0); if (el.hidden) return;
+		var used = s.total - s.free, g = [['Apps & system', u.apps, '#ea580c'], ['Videos', u.videos, '#e11d48'], ['Pictures', u.images, '#2563eb'], ['Audio', u.audio, '#9333ea'], ['Other files', u.files, '#16a34a']];
+		var sum = 0; g.forEach(function (x) { sum += x[1] || 0; }); if (used > sum) g[0][1] += used - sum;
+		el.innerHTML = '<div class="st-stack" role="img" aria-label="What fills this phone">' + g.map(function (x) { return '<span style="background:' + x[2] + ';width:' + L.pct(x[1], s.total).toFixed(2) + '%"></span>'; }).join('') + '</div><div class="st-glist">' +
+			g.map(function (x) { return '<span><i class="st-sw" style="background:' + x[2] + '"></i> ' + esc(x[0]) + ' <b>' + B(x[1] || 0) + '</b></span>'; }).join('') + '</div>';
+		$('st-space').classList.add('st-nobar');
+	}
+
+	/* ---------- app: how much each app takes (Android) ---------- */
+	var appList = null, appSort = 'size', appIcons = {};
+	function openApps() {
+		if (usageState && usageState.on) { showApps(); return; }
+		var d = ask('See how much each app takes?', '<p>Android shares app sizes only if you turn on <b>Usage access</b> for MES Storage. The app then reads how big each app is, its cache, and when you last opened it.</p><p>This stays on your phone: it is never uploaded or shared. You can turn it off again in the same place.</p>',
+			'Open Settings', function () { waitUsage = true; NS.apps.allow().catch(function (e) { toast(e && e.message || 'Could not open Settings'); }); });
+		d.setAttribute('data-kind', 'usage');
+	}
+	var waitUsage = false;
+	if (NS && NS.apps) document.addEventListener('visibilitychange', function () {
+		if (document.visibilityState !== 'visible') return;
+		if (waitUsage || ($('st-apps') && !$('st-apps').hidden)) NS.apps.usage().then(function (u) { usageState = u; if (u.on) { waitUsage = false; showApps(true); } });
+		else if (!$('st-pick').hidden) { nativeRecent(); nativeSpace(); }
+	});
+	function showApps(keep) {
+		var s = $('st-apps');
+		if (!s) {
+			s = document.createElement('section'); s.id = 'st-apps'; s.className = 'tu-card'; $('st-pick').after(s);
+			s.onclick = function (e) {
+				var b = e.target.closest('[data-pkg]'), o = e.target.closest('[data-as]');
+				if (b) NS.apps.info(b.getAttribute('data-pkg')).catch(function (er) { toast(er && er.message || 'Could not open that app'); });
+				else if (o) { appSort = o.getAttribute('data-as'); paintApps(); }
+				else if (e.target.closest('#st-appback')) closeApps();
+			};
+			s.oninput = function (e) { if (e.target.id === 'st-appq') paintAppRows(); };
+		}
+		$('st-pick').hidden = true; s.hidden = false;
+		if (!keep || !appList) { s.innerHTML = '<p>Adding up your apps…</p>'; window.scrollTo(0, 0); }
+		NS.apps.list().then(function (l) { appList = l; paintApps(); }, function (e) { closeApps(); toast(e && e.message || 'Could not read the app sizes', 5000); });
+	}
+	function closeApps() { $('st-apps').hidden = true; $('st-pick').hidden = false; nativeRecent(); nativeSpace(); window.scrollTo(0, 0); }
+	function appTotal(a) { return a.app + a.data + a.cache; }
+	function paintApps() {
+		var q = $('st-appq') ? $('st-appq').value : '', all = 0, cache = 0;
+		appList.forEach(function (a) { all += appTotal(a); cache += a.cache; });
+		$('st-apps').innerHTML = '<div class="st-sumhead"><h2 class="st-h">Apps</h2><button type="button" class="tu-btn tu-btn--ghost" id="st-appback">‹ Back</button></div>' +
+			'<div class="st-stats"><div class="st-stat"><b>' + B(all) + '</b><span>' + N(appList.length) + ' apps</span></div><div class="st-stat"><b>' + B(cache) + '</b><span>of it is cache (safe to clear)</span></div></div>' +
+			'<p class="tu-note">Tap an app to open its settings: clear its cache there, or uninstall it.</p>' +
+			'<input class="tu-input" id="st-appq" type="search" placeholder="Find an app" aria-label="Find an app" autocomplete="off">' +
+			'<div class="tu-chips st-bcats">' + [['size', 'Biggest'], ['cache', 'Most cache'], ['last', 'Not opened lately']].map(function (x) { return '<button type="button" class="tu-chip" data-as="' + x[0] + '" aria-pressed="' + (appSort === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div><div id="st-approws"></div>';
+		$('st-appq').value = q; paintAppRows();
+	}
+	function paintAppRows() {
+		var f = L.fold($('st-appq').value.trim()), now = Date.now(), l = appList.filter(function (a) { return !f || L.fold(a.n).indexOf(f) >= 0; });
+		if (appSort === 'last') l = l.filter(function (a) { return a.last > 0 && now - a.last > 30 * 864e5; });
+		l.sort(appSort === 'cache' ? function (a, b) { return b.cache - a.cache; } : appSort === 'last' ? function (a, b) { return a.last - b.last; } : function (a, b) { return appTotal(b) - appTotal(a); });
+		var mx = 1; l.forEach(function (a) { mx = Math.max(mx, appTotal(a)); });
+		$('st-approws').innerHTML = l.length ? l.map(function (a) {
+			var w = function (v) { return (v / mx * 100).toFixed(2) + '%'; };
+			return '<button type="button" class="st-app" data-pkg="' + esc(a.p) + '"><span class="st-th" data-ic="' + esc(a.p) + '"' + (appIcons[a.p] ? ' style="background-image:url(' + appIcons[a.p] + ')"' : '') + ' aria-hidden="true"></span><span class="st-apt"><span class="st-apn"><b>' + esc(a.n) + '</b><b>' + B(appSort === 'cache' ? a.cache : appTotal(a)) + '</b></span>' +
+				'<span class="st-apbar" aria-hidden="true"><i style="width:' + w(a.app) + ';background:#0d9488"></i><i style="width:' + w(a.data) + ';background:#ea580c"></i><i style="width:' + w(a.cache) + ';background:#94a3b8"></i></span>' +
+				'<span class="st-pathsm">App ' + B(a.app) + ' · data ' + B(a.data) + ' · cache ' + B(a.cache) + (a.last > 0 && now - a.last > 30 * 864e5 ? ' · last opened ' + L.ageText(a.last, now) : '') + '</span></span></button>';
+		}).join('') : '<p class="st-empty">' + (f ? 'No app with that name.' : 'None: you opened every app in the last month, or Android kept no record.') + '</p>';
+		[].forEach.call($('st-approws').querySelectorAll('[data-ic]'), function (el) {
+			var p = el.getAttribute('data-ic'); if (appIcons[p]) return;
+			NS.apps.icon(p).then(function (u) { appIcons[p] = u; if (u) el.style.backgroundImage = 'url(' + u + ')'; });
+		});
+	}
+
+	/* ---------- app: a question in the app's own look -> the dialog; ok runs only on the button ---------- */
+	function ask(title, html, okText, ok, danger) {
+		var d = $('st-ask');
+		if (!d) { d = document.createElement('dialog'); d.id = 'st-ask'; d.className = 'st-info st-hdlg'; $('st').appendChild(d); d.addEventListener('click', function (e) { if (e.target === d) d.close(); }); }
+		d.removeAttribute('data-kind'); d.setAttribute('aria-label', title);
+		d.innerHTML = '<h3>' + title + '</h3>' + html + '<div class="tu-row st-askrow"><button type="button" class="tu-btn tu-btn--ghost" id="st-askno">Cancel</button><button type="button" class="tu-btn tu-btn--primary' + (danger ? ' st-danger' : '') + '" id="st-askok">' + okText + '</button></div>';
+		$('st-askno').onclick = function () { d.close(); }; $('st-askok').onclick = function () { d.close(); ok(); };
+		d.showModal(); return d;
+	}
+
+	/* ---------- app: picking files and deleting them ---------- */
+	/* the phone's bin first (Photos: Recently Deleted; Android: its media bin); what has no bin is only deleted after a second, separate question */
+	var picking = false, picked = new Set(), nat = null, deleting = false;   // nat = {name, items, errors}: the last scan, to redraw without the deleted files
+	function pickBar() {
+		var b = $('st-pickbar'), n = picked.size, t = 0; picked.forEach(function (i) { t += M.size[i]; });
+		if (!b) {
+			b = document.createElement('div'); b.id = 'st-pickbar'; b.className = 'st-pickbar'; $('st').appendChild(b);
+			b.onclick = function (e) { if (e.target.closest('#st-pkx')) stopPick(); else if (e.target.closest('#st-pkd')) startDelete(Array.from(picked)); };
+		}
+		b.hidden = !picking || !M;
+		b.innerHTML = '<span><b>' + (n ? N(n) + (n === 1 ? ' file' : ' files') + ' · ' + B(t) : 'Tap the files to delete') + '</b></span><button type="button" class="tu-btn tu-btn--ghost" id="st-pkx">Cancel</button><button type="button" class="tu-btn st-danger" id="st-pkd"' + (n ? '' : ' disabled') + '>Delete…</button>';
+	}
+	function stopPick() { picking = false; picked.clear(); renderList(); pickBar(); }
+	function inPhotos(i) { return !!(src && src.photos) && (/^Photos library\//.test(L.pathOf(M, i).replace(/^My folders\//, ''))); }
+	function names(ids) { return '<ul class="st-asklist">' + ids.slice(0, 5).map(function (i) { return '<li>' + esc(showName(i)) + ' <small>' + B(M.size[i]) + '</small></li>'; }).join('') + (ids.length > 5 ? '<li>and ' + N(ids.length - 5) + ' more</li>' : '') + '</ul>'; }
+	function sizeOf(ids) { var t = 0; ids.forEach(function (i) { t += M.size[i]; }); return t; }
+	function startDelete(ids) {
+		if (deleting || !ids.length) return;
+		if (ids.length > 1000) { toast('That is a lot at once: pick up to 1,000 files.', 5000); return; }
+		var all = confirmedSets ? L.setsAllPicked(confirmedSets, new Set(ids)) : [], inBin = ids.filter(function (i) { return L.binned(M.names[i]); });
+		if (inBin.length === ids.length) { askForever(ids, 'already in your phone\'s trash'); return; }
+		var warn = all.length ? '<p class="st-warnbox"><b>Careful:</b> this includes every copy of ' + (all.length === 1 ? 'one file' : N(all.length) + ' files') + ', so none would be left.</p>' : '';
+		/* Android and iPhone Photos ask by themselves; the app asks first when they would not, or when every copy is picked */
+		var own = warn || (isIOS && ids.some(function (i) { return !inPhotos(i); }));
+		if (!own) { doDelete(ids, false); return; }
+		ask('Delete ' + (ids.length === 1 ? 'this file' : N(ids.length) + ' files') + '?', names(ids) + warn + '<p>' + B(sizeOf(ids)) + (!isIOS ? ' will go to your phone\'s trash where there is one.' : ids.some(inPhotos) ? ' will go to Recently Deleted, in Photos and in Files.' : ' will go to Recently Deleted in the Files app, if this place has one.') + '</p>', 'Delete', function () { doDelete(ids, false); }, true);
+	}
+	function askForever(ids, why) {
+		ask('Delete for good?', names(ids) + '<p>' + (ids.length === 1 ? 'This file is ' : 'These ' + N(ids.length) + ' files are ') + why + '. Deleting frees ' + B(sizeOf(ids)) + ' now and <b>can\'t be undone</b>.</p>', 'Delete for good', function () { doDelete(ids, true); }, true);
+	}
+	function doDelete(ids, forever) {
+		var by = {}, m = M; ids.forEach(function (i) { by[nid(i)] = i; });
+		var app = !isIOS ? 'your Gallery or Files app' : ids.every(inPhotos) ? 'Photos' : ids.some(inPhotos) ? 'Photos and Files' : 'the Files app';
+		deleting = true; if (!isIOS || !ids.every(inPhotos)) toast('Deleting…', 60000);
+		NS.remove(Object.keys(by).map(Number), forever).then(function (r) {
+			deleting = false; if (m !== M) return;
+			var bytes = 0, done = r.done || []; done.forEach(function (k) { bytes += M.size[by[k]]; });
+			var left = (r.noBin || []).map(function (k) { return by[k]; }), fail = r.failed || [];
+			var sz = left.map(function (i) { return nid(i); });
+			if (done.length) { dropRows(done); }
+			var msg = !done.length ? '' : forever ? 'Deleted ' + N(done.length) + (done.length === 1 ? ' file. ' : ' files. ') + B(bytes) + ' is free again.' :
+				'Moved ' + N(done.length) + (done.length === 1 ? ' file' : ' files') + ' to ' + (isIOS ? 'Recently Deleted' : 'your phone\'s trash') + '. The ' + B(bytes) + ' comes back after 30 days, or now if you empty it in ' + app + '.';
+			if (fail.length) msg += (msg ? ' ' : '') + N(fail.length) + (fail.length === 1 ? ' file was' : ' files were') + ' not deleted: ' + fail[0][1] + '.';
+			if (msg) toast(msg, 9000); else if (r.cancelled) toast('Nothing was deleted.'); else toast('', 1);
+			if (left.length && !r.cancelled) {
+				var back = {}; for (var i = 0; i < M.n; i++) if (nid(i) >= 0) back[nid(i)] = i;
+				askForever(sz.map(function (k) { return back[k]; }), (isIOS ? 'in a folder' : 'of a kind your phone') + (isIOS ? ' without a Recently Deleted' : ' has no trash for'));
+			}
+		}, function (e) { deleting = false; toast(e && e.message || 'Nothing was deleted.', 6000); });
+	}
+	/* redraw without the deleted files, keeping the open folder, tab and the finished copy check */
+	function dropRows(rows) {
+		var gone = new Set(rows), zp = L.pathOf(M, zoom), oldH = {}, run = hashRun, k, i, oz = zoom;
+		for (k in hashes) if (nid(+k) >= 0) oldH[nid(+k)] = hashes[k];
+		nat.items = nat.items.filter(function (x) { return !x.file || !gone.has(x.file.nid); });
+		var raw = L.fromPaths(nat.items, nat.name); raw.errors = nat.errors;
+		M = L.build(raw); sel = -1; hover = -1; expanded = new Set(); moreN = new Map(); picked.clear(); picking = false;
+		zoom = findPath(zp); if (zoom < 0) zoom = 0;
+		hashes = {}; for (i = 0; i < M.n; i++) if (oldH[nid(i)]) hashes[i] = oldH[nid(i)];
+		hashRun = run && run.done && run.zoom === oz ? Object.assign({}, run, { zoom: zoom }) : null;
+		renderAll(); pickBar(); nativeSpace();
+	}
+
 	/* plain multi-file picker (phones): every picked file sits in one made-up folder */
 	$('st-files').onclick = function () { $('st-fileinput').value = ''; $('st-fileinput').click(); };
 	$('st-fileinput').onchange = function () {
@@ -359,7 +507,7 @@
 		if (rf) {
 			clearInterval(progTimer);
 			var keepOpen = new Set(); expanded.forEach(function (i) { keepOpen.add(L.pathOf(M, i)); });
-			mode = how; M = L.build(raw); hover = -1; moreN = new Map(); hashes = {}; hashRun = null; thumbs = {};
+			mode = how; M = L.build(raw); hover = -1; moreN = new Map(); hashes = {}; hashRun = null; thumbs = {}; picking = false; picked.clear(); pickBar();
 			if (locParsed && locParsed.root === M.names[0]) L.applyLocation(M, locParsed); else locParsed = null;
 			if (!M.loc && P.col === 'where') P.col = 'folder';
 			if (!M.loc && P.tab === 'local') P.tab = 'big';
@@ -371,7 +519,7 @@
 			return;
 		}
 		showProg(false);
-		mode = how; M = L.build(raw); zoom = 0; sel = -1; hover = -1; expanded = new Set(); moreN = new Map(); focusCat = -1; hashes = {}; hashRun = null; bigN = 50; bigCat = -1; thumbs = {};
+		mode = how; M = L.build(raw); zoom = 0; sel = -1; hover = -1; expanded = new Set(); moreN = new Map(); focusCat = -1; hashes = {}; hashRun = null; bigN = 50; bigCat = -1; thumbs = {}; picking = false; picked.clear(); pickBar();
 		if (locParsed && locParsed.root === M.names[0]) L.applyLocation(M, locParsed); else locParsed = null;
 		if (!M.loc && P.col === 'where') P.col = 'folder';
 		if (!M.loc && P.tab === 'local') P.tab = 'big';
@@ -382,12 +530,15 @@
 		renderAll();
 		setTimeout(function () { $('st-sum').scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 30);
 	}
-	$('st-new').onclick = function () { $('st-res').hidden = true; $('st-pick').hidden = false; M = null; if (NS) { nativeRecent(); nativeSpace(); window.scrollTo(0, 0); } else $('st-pick').scrollIntoView({ block: 'center' }); };
+	$('st-new').onclick = function () { $('st-res').hidden = true; $('st-pick').hidden = false; M = null; if (NS) { picking = false; picked.clear(); pickBar(); nativeRecent(); nativeSpace(); window.scrollTo(0, 0); } else $('st-pick').scrollIntoView({ block: 'center' }); };
 	/* app (Android): Back closes the sheet or Fill window, then goes up a folder, then back to the first screen. false = nothing to do here, so the
 	   phone leaves the app (MainActivity asks). */
 	if (NS) window.MESBack = function () {
-		var d = $('st-sheet'), fill = document.querySelector('#st .mes-pfill .mes-pbtn[aria-pressed="true"]');
+		var d = $('st-sheet'), q = $('st-ask'), ap = $('st-apps'), fill = document.querySelector('#st .mes-pfill .mes-pbtn[aria-pressed="true"]');
 		if (busy) { busy.cancel(); return true; }
+		if (q && q.open) { q.close(); return true; }
+		if (ap && !ap.hidden) { closeApps(); return true; }
+		if (M && picking && !(d && d.open)) { stopPick(); return true; }
 		if (!M) return false;
 		if (d && d.open) d.close(); else if (fill) fill.click(); else if (zoom > 0) up(); else $('st-new').click();
 		return true;
@@ -961,16 +1112,17 @@
 	}
 
 	/* ---------- lists ---------- */
-	function setTab(t) { P.tab = t; save(); renderList(); var b = document.querySelector('#st-tabs [data-tab="' + t + '"]'), r = $('st-tabs'); r.scrollLeft = b.offsetLeft - r.offsetLeft - (r.clientWidth - b.offsetWidth) / 2; }
+	function setTab(t) { P.tab = t; if (picking) { picking = false; picked.clear(); pickBar(); } save(); renderList(); var b = document.querySelector('#st-tabs [data-tab="' + t + '"]'), r = $('st-tabs'); r.scrollLeft = b.offsetLeft - r.offsetLeft - (r.clientWidth - b.offsetWidth) / 2; }
 	$('st-tabs').onclick = function (e) { var b = e.target.closest('[data-tab]'); if (b) setTab(b.getAttribute('data-tab')); };
 	function itemCell(i, base) {
 		var p = M.parent[i];
-		if (isPhone || NS) return '<button type="button" class="st-item" data-item="' + i + '">' + thumbHtml(i) + '<span class="st-itx"><span class="st-inm">' + esc(M.names[i]) + '</span><span class="st-pathsm">' + esc(p >= 0 ? L.pathOf(M, p) : '') + '</span></span></button>';
+		if (isPhone || NS) return '<button type="button" class="st-item" data-item="' + i + '"' + (picking && nid(i) >= 0 ? ' aria-pressed="' + picked.has(i) + '"' : '') + '>' + (picking && nid(i) >= 0 ? '<span class="st-ck" aria-hidden="true"></span>' : '') + thumbHtml(i) + '<span class="st-itx"><span class="st-inm">' + esc(showName(i)) + '</span><span class="st-pathsm">' + esc(p >= 0 ? L.pathOf(M, p) : '') + '</span></span></button>';
 		return '<button type="button" class="st-linkbtn" data-reveal="' + i + '">' + (M.isDir[i] ? '📁 ' : fileIcon(i) + ' ') + esc(M.names[i]) + '</button>' + cloudBadge(i) + '<button type="button" class="st-copy" data-copy="' + i + '" title="Copy the full path">Copy path</button><button type="button" class="st-copy" data-how="' + i + '" title="How to open this on my computer">Open…</button>' +
 			'<span class="st-pathsm">' + esc(p >= 0 ? L.pathOf(M, p) : '') + '</span>';
 	}
 	/* phones: small pictures (app only: the website is never given the files' contents), and a sheet with what can be done about a file */
 	var thumbs = {}, bigN = 50, bigCat = -1, thIO = null;
+	function showName(i) { var b = L.binned(M.names[i]); return b ? '🗑 ' + b.name + ' (in the trash)' : M.names[i]; }
 	function nid(i) { var f = M.fileObj[i]; return f && f.nid != null ? f.nid : -1; }
 	function thumbHtml(i) {
 		var n = nid(i), pic = NS && n >= 0 && (M.cat[i] < 2 || M.exts[M.extId[i]] === 'pdf'), got = pic && thumbs[n];
@@ -993,16 +1145,18 @@
 				var b = e.target.closest('[data-sh]'), a = b && b.getAttribute('data-sh'), j = +d.getAttribute('data-i');
 				if (e.target === d || a === 'close') d.close();
 				else if (a === 'open') { b.disabled = true; NS.open(nid(j)).then(function () { b.disabled = false; }, function (er) { b.disabled = false; toast(er && er.message || 'Could not open that file'); }); }
+				else if (a === 'del') { d.close(); startDelete([j]); }
 				else if (a === 'chart') { d.close(); reveal(j); $('st-chartsec').scrollIntoView({ block: 'start', behavior: 'smooth' }); }
 			});
 		}
 		d.setAttribute('data-i', i); d.setAttribute('aria-label', M.names[i]);
 		var t = $('st-toast'); if (d.contains(t)) $('st').appendChild(t);
-		d.innerHTML = '<button type="button" class="st-hx" data-sh="close" aria-label="Close">✕</button><div class="st-shtop">' + thumbHtml(i) + '<div><h3>' + esc(M.names[i]) + '</h3><div class="st-ibig">' + B(M.total[i]) + '</div></div></div>' +
+		var bn = L.binned(M.names[i]);
+		d.innerHTML = '<button type="button" class="st-hx" data-sh="close" aria-label="Close">✕</button><div class="st-shtop">' + thumbHtml(i) + '<div><h3>' + esc(bn ? bn.name : M.names[i]) + '</h3><div class="st-ibig">' + B(M.total[i]) + '</div></div></div>' +
 			'<div>' + (dir ? N(M.files[i]) + ' files' : esc(L.CATS[M.cat[i]].name)) + (M.newest[i] > 0 ? ' · ' + L.fmtDate(M.newest[i]) + ' (' + L.ageText(M.newest[i], Date.now()) + ')' : '') + '</div>' +
 			'<div class="st-ipath">' + esc(p >= 0 ? L.pathOf(M, p) : '') + '</div>' +
-			'<div class="tu-row">' + (NS && nid(i) >= 0 ? '<button type="button" class="tu-btn tu-btn--primary" data-sh="open">Open it</button>' : '') + '<button type="button" class="tu-btn tu-btn--ghost" data-sh="chart">Show in the chart</button></div>' +
-			(dir ? '' : '<p class="tu-note">This ' + (NS ? 'app' : 'page') + ' never deletes anything. To free the space, delete it in ' + (src && src.photos && /^Photos library\//.test(L.pathOf(M, i).replace(/^My folders\//, '')) ? 'the Photos app: look for ' + L.fmtDate(M.mtime[i]) + ', then empty Recently Deleted.' : isIOS ? 'the Files app.' : 'your phone\'s Files or Gallery app.') + '</p>');
+			'<div class="tu-row">' + (NS && nid(i) >= 0 ? '<button type="button" class="tu-btn tu-btn--primary" data-sh="open">Open it</button>' : '') + '<button type="button" class="tu-btn tu-btn--ghost" data-sh="chart">Show in the chart</button>' + (NS && nid(i) >= 0 ? '<button type="button" class="tu-btn tu-btn--ghost st-dangerlink" data-sh="del">Delete…</button>' : '') + '</div>' +
+			(dir ? '' : bn ? '<p class="tu-note">This is in your phone\'s trash until ' + L.fmtDate(bn.until) + ' and still takes up space. Delete it here to free the space now.</p>' : NS ? '' : '<p class="tu-note">This page never deletes anything. To free the space, delete it in ' + (isIOS ? 'the Files or Photos app.' : 'your phone\'s Files or Gallery app.') + '</p>');
 		watchThumbs(d);
 		if (d.showModal) d.showModal(); else d.setAttribute('open', '');
 	}
@@ -1055,6 +1209,7 @@
 			h = M.errors.length ? '<p>These were skipped and are not in the totals. Folders usually say "no permission" when they belong to the system or another user.</p><div class="tu-table-wrap"><table class="tu-table st-ltbl"><thead><tr><th>Path</th><th>Why</th></tr></thead><tbody>' +
 				M.errors.slice(0, 1000).map(function (x) { return '<tr><td style="word-break:break-all">' + esc(x.path) + '</td><td>' + esc(x.why) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<p class="st-empty">Everything could be read.</p>';
 		}
+		if (NS && src && src.kind === 'native' && /^(big|old|dup)$/.test(P.tab) && h.indexOf('data-item') > 0 && !(hashRun && !hashRun.done)) h = '<div class="tu-row st-pickrow"><button type="button" class="tu-btn tu-btn--ghost" id="st-pickgo">' + (picking ? 'Stop selecting' : 'Select files to delete') + '</button></div>' + h;
 		el.innerHTML = h; watchThumbs(el);
 		var om = $('st-omin'), od = $('st-odays'), dm = $('st-dmin');
 		if (om) om.onchange = function () { P.oldMin = +this.value; save(); renderList(); };
@@ -1064,7 +1219,10 @@
 	$('st-panel').onclick = function (e) {
 		var rv = e.target.closest('[data-reveal]'), cp = e.target.closest('[data-copy]'), fc = e.target.closest('[data-fcat]'), ex = e.target.closest('[data-ext]'), hb = e.target.closest('#st-hash'), hc = e.target.closest('#st-hashstop');
 		var it = e.target.closest('[data-item]'), bk = e.target.closest('[data-bcat]');
-		if (it) openSheet(+it.getAttribute('data-item'));
+		if (e.target.closest('#st-pickgo')) { picking = !picking; if (!picking) picked.clear(); renderList(); pickBar(); }
+		else if (e.target.closest('#st-pickextra')) { picking = true; picked.clear(); (confirmedSets || []).forEach(function (g) { if (/^p:/.test(g.hash)) return; var k = L.keepOne(M, g.ids); g.ids.forEach(function (i) { if (i !== k && nid(i) >= 0) picked.add(i); }); }); renderList(); pickBar(); }
+		else if (it && picking && nid(+it.getAttribute('data-item')) >= 0) { var pi = +it.getAttribute('data-item'); if (picked.has(pi)) picked.delete(pi); else picked.add(pi); [].forEach.call($('st-panel').querySelectorAll('[data-item="' + pi + '"]'), function (x) { x.setAttribute('aria-pressed', picked.has(pi)); }); pickBar(); }
+		else if (it) openSheet(+it.getAttribute('data-item'));
 		else if (bk) { bigCat = +bk.getAttribute('data-bcat'); bigN = 50; renderList(); }
 		else if (e.target.closest('#st-bmore')) { bigN += 100; renderList(); }
 		else if (rv) { reveal(+rv.getAttribute('data-reveal')); $('st-chartsec').scrollIntoView({ block: 'start', behavior: 'smooth' }); }
@@ -1079,7 +1237,9 @@
 	/* ---------- duplicates ---------- */
 	var BIG_FILE = 512e6, SAMPLE = 8e6;
 	function groupsNow() { return L.sameSizeGroups(M, P.dupMin, zoom); }
+	var confirmedSets = null;   // sets proven identical by the last check, for "Pick the extra copies" and the every-copy warning
 	function dupHtml() {
+		confirmedSets = null;
 		var gs = groupsNow(), waste = 0, files = 0;
 		gs.forEach(function (g) { waste += g.waste; files += g.ids.length; });
 		var h = '<div class="st-ctl"><div class="tu-field tu-field--sm"><label class="tu-label" for="st-dmin">Files at least</label>' + sel_('st-dmin', [[1, 'any size'], [100e3, '100 KB'], [1e6, '1 MB'], [10e6, '10 MB'], [100e6, '100 MB']], P.dupMin) + '</div></div>';
@@ -1089,8 +1249,10 @@
 			var conf = [];
 			gs.forEach(function (g) { conf = conf.concat(L.splitByHash(g, hashes)); });
 			conf.sort(function (a, b) { return b.waste - a.waste; });
+			confirmedSets = conf;
 			var cw = 0; conf.forEach(function (g) { cw += g.waste; });
-			h += '<p><b>' + N(conf.length) + (conf.length === 1 ? ' set' : ' sets') + ' of identical files</b> (same SHA-256 fingerprint). Keeping one of each would free <b>' + B(cw) + '</b>.' + (hashRun.sampled ? ' Files marked "probably" are over 512 MB and were compared by their size plus first and last 8 MB.' : '') + (hashRun.failed ? ' ' + N(hashRun.failed) + (NS && isIOS ? ' files are only in iCloud or could not be read, and were left out.' : ' files could not be read and were left out.') : '') + '</p>' +
+			h += !conf.length ? '<p class="st-empty">No exact copies here: every file is different.' + (hashRun.failed ? ' ' + N(hashRun.failed) + ' files could not be read and were left out.' : '') + '</p>' : '<p><b>' + N(conf.length) + (conf.length === 1 ? ' set' : ' sets') + ' of identical files</b> (same SHA-256 fingerprint). Keeping one of each would free <b>' + B(cw) + '</b>.' + (hashRun.sampled ? ' Files marked "probably" are over 512 MB and were compared by their size plus first and last 8 MB.' : '') + (hashRun.failed ? ' ' + N(hashRun.failed) + (NS && isIOS ? ' files are only in iCloud or could not be read, and were left out.' : ' files could not be read and were left out.') : '') + '</p>' +
+				(NS && conf.length ? '<div class="tu-row"><button type="button" class="tu-btn tu-btn--primary" id="st-pickextra">Pick the extra copies</button></div><p class="tu-note">Keeps one of each (the oldest, not one named like a copy). You can change the picks before deleting.</p>' : '') +
 				conf.slice(0, 200).map(groupHtml).join('') + (conf.length > 200 ? '<p class="tu-note">The 200 biggest sets are shown.</p>' : '');
 			return h + '<div class="tu-row"><button type="button" class="tu-btn tu-btn--ghost" id="st-hash">Check again</button></div>';
 		}

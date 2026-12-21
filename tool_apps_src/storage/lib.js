@@ -251,12 +251,22 @@ var MESStorage = (function () {
 		return out;
 	}
 
+	/* Android keeps binned files in place as ".trashed-<unix seconds>-<name>" for 30 days: they still take space. -> {name, until (ms)} or null */
+	function binned(name) { var x = /^\.trashed-(\d{9,11})-(.+)$/.exec(name); return x ? { name: x[2], until: +x[1] * 1000 } : null; }
+	/* which one of a set of identical files to keep: not one named like a copy, then the oldest, then the shortest path */
+	function keepOne(m, ids) {
+		function key(i) { var n = m.names[i]; return [/(\bcopy\b|copie|kopie|copia|\(\d+\)|[-_]\d\.\w+$|~\d)/i.test(n) ? 1 : 0, m.mtime[i] || Infinity, pathOf(m, i).length]; }
+		return ids.slice().sort(function (a, b) { var x = key(a), y = key(b); return x[0] - y[0] || (x[1] === y[1] ? 0 : x[1] - y[1]) || x[2] - y[2] || a - b; })[0];
+	}
+	/* sets (of identical files) in which every single copy is picked */
+	function setsAllPicked(groups, picked) { return groups.filter(function (g) { return g.ids.every(function (i) { return picked.has(i); }); }); }
+
 	/* duplicate candidates: files of exactly the same size (>= minBytes). Groups sorted by the space a clean-up would free. */
 	function sameSizeGroups(m, minBytes, root) {
 		var by = new Map(), ids = fileIds(m, root);
 		for (var k = 0; k < ids.length; k++) {
 			var i = ids[k], s = m.size[i];
-			if (s < (minBytes || 1)) continue;
+			if (s < (minBytes || 1) || binned(m.names[i])) continue;   // a file in the bin is not a copy you still have
 			var g = by.get(s); if (g) g.push(i); else by.set(s, [i]);
 		}
 		var out = [];
@@ -530,7 +540,7 @@ var MESStorage = (function () {
 
 	return { scanHandle: scanHandle, WORKER_SRC: WORKER_SRC, fromPaths: fromPaths, build: build, children: children, pathOf: pathOf,
 		ancestors: ancestors, isInside: isInside, topN: topN, largestFiles: largestFiles, byType: byType, oldLarge: oldLarge,
-		emptyFolders: emptyFolders, sameSizeGroups: sameSizeGroups, splitByHash: splitByHash, needFull: needFull, sunRings: sunRings, matcher: matcher, search: search,
+		emptyFolders: emptyFolders, sameSizeGroups: sameSizeGroups, fold: fold, splitByHash: splitByHash, needFull: needFull, binned: binned, keepOne: keepOne, setsAllPicked: setsAllPicked, sunRings: sunRings, matcher: matcher, search: search,
 		squarify: squarify, sunburst: sunburst, ext: ext, catOf: catOf, CATS: CATS, fmtBytes: fmtBytes, fmtInt: fmtInt, pct: pct,
 		fmtPct: fmtPct, fmtDate: fmtDate, ageText: ageText, parseSize: parseSize, csvCell: csvCell, toCSV: toCSV, toJSON: toJSON,
 		looksCloud: looksCloud, parseLocation: parseLocation, applyLocation: applyLocation, largestLocal: largestLocal, locationCommand: locationCommand,
