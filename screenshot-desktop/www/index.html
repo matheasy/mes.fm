@@ -409,6 +409,19 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	html.ss-desktop #ss .ss-donly {display:inline-flex;}
 	html.ss-desktop #ss .ss-webonly {display:none;}
 	#ss .ss-dlrow {display:flex;flex-wrap:wrap;gap:0.5em;align-items:center;margin:0.6em 0;}
+	#ss .ss-dlrow .ss-mine {box-shadow:0 0 0 3px #f5b301;}
+	#ss .ss-dlrow a.tu-btn--primary, #ss .ss-dlrow a.tu-btn--primary:visited {background:#2563eb;border-color:#2563eb;color:#fff !important;text-decoration:none;}
+	html body.dark-mode #ss .ss-dlrow a.tu-btn--primary, html body.dark-mode #ss .ss-dlrow a.tu-btn--primary:visited {background:#1d4ed8;border-color:#3b6fe8;color:#fff !important;}
+	html body.dark-mode #ss .ss-dlrow a.tu-btn--primary:hover {background:#2563eb;}
+	#ss .ss-minetag {background:#f5b301;color:#1d1d1d;border-radius:0.6em;padding:0.05em 0.45em;font-size:0.75em;font-weight:700;margin-left:0.3em;}
+	#ss .ss-macnote {margin:0.3em 0;}
+	#ss .ss-machelp {margin:0.4em 0 0.6em;border:1px solid #cfd6de;border-radius:0.5em;padding:0.4em 0.8em;}
+	#ss .ss-machelp summary {cursor:pointer;font-weight:600;color:#1d5fa8;}
+	#ss .ss-machelp ol {margin:0.5em 0 0.3em 1.2em;padding:0;}
+	#ss .ss-machelp li, #ss .ss-machelp p {margin:0.25em 0;line-height:1.45;}
+	body.dark-mode #ss .ss-machelp {border-color:#3a4656;}
+	body.dark-mode #ss .ss-machelp summary {color:#9fd0f5;}
+	body.dark-mode #ss .ss-machelp li, body.dark-mode #ss .ss-machelp p, body.dark-mode #ss .ss-machelp b, body.dark-mode #ss .ss-macnote, body.dark-mode #ss .ss-macnote b {color:#e6edf3;}
 	#ss .ss-bigb .ss-hk {display:block;font-size:0.7em;font-weight:600;opacity:0.8;margin-top:0.15em;}
 	#ss .ss-bigb b {display:flex;flex-direction:column;align-items:flex-start;}
 
@@ -538,6 +551,10 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode #ss .ss-txt{border:2px dashed #065cc6}
 	body.dark-mode #ss .ss-tab img{background:#525252}
 	body.dark-mode .ss-newm{background:#1a1a1a;color:#ced3da;border:1px solid #29313d}
+	body.dark-mode #ss .ss-dlrow a.tu-btn--primary,body.dark-mode #ss .ss-dlrow a.tu-btn--primary:visited{border-color:#1146bb}
+	body.dark-mode #ss .ss-minetag{color:#e2e2e2}
+	body.dark-mode #ss .ss-machelp{border:1px solid #2d3742}
+	body.dark-mode #ss .ss-machelp summary{color:#74abe7}
 	/* TOOL-DARK:END */
 </style>
 <style>
@@ -652,7 +669,7 @@ body.dark-mode #ss .tu-seg button[aria-pressed="true"]{color:#fff;}
 	<div class="ss-cd" id="ss-cd" hidden aria-live="assertive"><span id="ss-cdn"></span><small id="ss-cdt"></small><button type="button" class="tu-btn" id="ss-cdx">Cancel</button></div>
 	
 </main>
-<div id="foot">MES Screenshot <span id="ver">1.0.0</span> · Math Easy Solutions · Nothing is uploaded. · <a href="https://mes.fm/screenshot" target="_blank">mes.fm/screenshot</a> · <a href="https://mes.fm/contact" target="_blank">Contact</a></div>
+<div id="foot">MES Screenshot <span id="ver">1.0.1</span> · Math Easy Solutions · Nothing is uploaded. · <a href="https://mes.fm/screenshot" target="_blank">mes.fm/screenshot</a> · <a href="https://mes.fm/contact" target="_blank">Contact</a></div>
 <script src="js/panel-view.js"></script>
 <script src="js/screenshot.js"></script>
 <script>
@@ -669,7 +686,9 @@ body.dark-mode #ss .tu-seg button[aria-pressed="true"]{color:#fff;}
   document.getElementById("ab-window").onclick=function(){ D.capture("window",delay()); };
   document.getElementById("ab-folder").onclick=function(){ D.openFolder(); };
   document.getElementById("ab-set").onclick=function(){ D.settings(); };
-  D.info().then(function(i){ [["area","ab-area"],["screen","ab-screen"],["window","ab-window"]].forEach(function(p){ var l=i.labels[p[0]]; if(l&&l!=="none") document.getElementById(p[1]).insertAdjacentHTML("beforeend","<small>"+l+"</small>"); }); document.getElementById("ver").textContent=i.version; });
+  function hk(labels){ [["area","ab-area"],["screen","ab-screen"],["window","ab-window"]].forEach(function(p){ var b=document.getElementById(p[1]), s=b.querySelector("small.ab-hk"), l=labels[p[0]]; if(!l||l==="none"){ if(s) s.remove(); return; } if(!s){ s=document.createElement("small"); s.className="ab-hk"; b.appendChild(s); } s.textContent=l; }); }
+  D.info().then(function(i){ hk(i.labels); document.getElementById("ver").textContent=i.version; });
+  if(D.onHotkeys) D.onHotkeys(hk);
 })();
 </script>
 </body></html>
