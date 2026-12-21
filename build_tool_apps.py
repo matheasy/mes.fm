@@ -2539,6 +2539,8 @@ APP_STORE = {
     "storage": ("MES Storage", "https://apps.apple.com/us/app/id6846637645"),
     "gps-camera": ("MES GPS Map Camera", "https://apps.apple.com/us/app/id6847478686"),
     "bible": ("MES Bible", "https://apps.apple.com/us/app/id6847975052"),
+    **{s: ("MES Kids", "https://apps.apple.com/us/app/id6841188586") for s in ("kids", "kids-flashcards", "kids-animal-sounds", "kids-abc", "kids-shapes",
+                                                                           "kids-numbers", "kids-math", "kids-bible")},
     **{s: ("MES PDF", "https://apps.apple.com/us/app/id6840862916") for s in ("pdf", "pdf-tools", "merge-pdf", "split-pdf", "organize-pdf",
                                                                        "jpg-to-pdf", "pdf-to-jpg", "compress-pdf")},
     **{s: ("MES Timer", "https://apps.apple.com/us/app/id6833587925") for s in ("timer", "countdown-timer", "stopwatch", "alarm-clock",
@@ -2554,7 +2556,8 @@ _PHONE = ('<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fo
 # The Android key of each app on /mobile-apps (main_js/android-testers.js APPS): the note links /mobile-apps#android-<key>.
 APP_ANDROID = {"MES BMI Calculator": "bmi", "MES Grade Calculator": "grade", "MES GPA Calculator": "gpa", "MES Fitness Calculators": "fitness",
                "MES Polls": "polls", "MES Copy Text": "copytext", "MES Audio Editor & Recorder": "audio", "MES Car Sandbox": "car",
-               "MES PDF": "pdf", "MES Timer": "timer", "MES Falling Blocks": "blocks", "MES Storage": "storage"}
+               "MES PDF": "pdf", "MES Timer": "timer", "MES Falling Blocks": "blocks", "MES Storage": "storage",
+               "MES Bible": "bible", "MES Kids": "kids"}
 
 APP_NOTE_CSS = ('.mes-apppill{display:flex;align-items:center;flex-wrap:wrap;gap:.3em .9em;width:fit-content;max-width:100%;box-sizing:border-box;margin:.5em 0 .3em;'
                 'padding:.2em .2em .2em .85em;border:1px solid currentColor;border-radius:1.4em;font-size:.95em;line-height:1.35}'

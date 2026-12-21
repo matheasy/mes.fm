@@ -295,7 +295,8 @@
        public on Google Play, delete it from android-testers.js APPS and from ANDROID_BY_IOS here. */
     var ANDROID_BY_IOS = { "6809222891": "pct", "6824009307": "bmi", "6824035179": "grade", "6824052607": "gpa", "6824113713": "fitness",
         "6833587418": "polls", "6833587925": "timer", "6836608312": "copytext", "6836920574": "dimvolume", "6837411404": "audio",
-        "6840862916": "pdf", "6841189194": "car", "6845909584": "blocks", "6846637645": "storage", "6847478686": "gpscamera", "6847975052": "bible" };
+        "6840862916": "pdf", "6841189194": "car", "6845909584": "blocks", "6846637645": "storage", "6847478686": "gpscamera", "6847975052": "bible",
+        "6841188586": "kids", "6835241493": "openlimits" };
     function androidMenu() {
         if (/^\/mobile-apps(\.html)?\/?$/.test(location.pathname)) return;
         var key = (document.querySelector("#android-testers-banner[data-mes-tester]") || { getAttribute: function () { return ""; } }).getAttribute("data-mes-tester");
