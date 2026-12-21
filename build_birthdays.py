@@ -11,6 +11,8 @@ Source: query.wikidata.org SPARQL (CC0 data, polite User-Agent, one query at a t
      dates are skipped), fetched in birth-year batches so no query times out;
   2. the top --top by sitelinks get details in batches of ids: English label + description, English Wikipedia title,
      death date (day precision, else year), country of citizenship, occupations (-> a field), Julian-calendar flag;
+  2b. SPORTS: athletes rank low on sitelinks (Ovechkin 48, McDavid 32, Mahomes 36 sitelinks were all below the cut),
+     so each sport in SPORTS (Wikidata P641) adds its own top-N by sitelinks (born 1940+, >= its own sitelink floor);
   3. birthday_extras.json (repo root, hand-maintained) is merged on top: people kept regardless of rank. An entry with a
      "qid" gets its date and details from Wikidata too (so dates are verified, never typed by hand); fields given in the
      extras file override. An entry without a qid must carry its own "dob" AND a "source" (URL) for that date.
@@ -48,6 +50,43 @@ def sparql(q, tries=6):
             print("    query failed (%s), retry in %ds" % (str(e)[:80], wait))
             time.sleep(wait)
     raise SystemExit("SPARQL kept failing")
+
+
+# (sport qid, name, min sitelinks, how many to keep = that sport's top N by sitelinks, whether or not already in)
+SPORTS = [("Q2736", "association football", 25, 700), ("Q41466", "ice hockey", 12, 300), ("Q5372", "basketball", 15, 300),
+          ("Q41323", "American football", 10, 250), ("Q5369", "baseball", 10, 250), ("Q847", "tennis", 15, 250),
+          ("Q1968", "Formula One", 10, 120), ("Q5386", "auto racing", 15, 150), ("Q5377", "golf", 10, 120),
+          ("Q114466", "mixed martial arts", 10, 120), ("Q32112", "boxing", 15, 150), ("Q542", "athletics", 20, 250),
+          ("Q5375", "cricket", 12, 150), ("Q3609", "cycling", 20, 120), ("Q31920", "swimming", 20, 120),
+          ("Q5849", "rugby union", 12, 80), ("Q718", "chess", 15, 80), ("Q38108", "figure skating", 15, 80),
+          ("Q186222", "skiing", 20, 80), ("Q326827", "artistic gymnastics", 15, 80), ("Q1734", "volleyball", 15, 60)]
+
+
+def sports():
+    """{qid: {"sl", "dobs", "os"}} = each sport's top N (see SPORTS)."""
+    found = {}
+    for sq, name, msl, keep in SPORTS:
+        q = """SELECT ?p ?sl ?dob ?cal WHERE {
+  ?p wdt:P641 wd:%s ; wikibase:sitelinks ?sl . FILTER(?sl >= %d)
+  ?p wdt:P31 wd:Q5 .
+  ?p p:P569 ?st . ?st a wikibase:BestRank ; psv:P569 ?v .
+  ?v wikibase:timeValue ?dob ; wikibase:timePrecision 11 ; wikibase:timeCalendarModel ?cal .
+  FILTER(?dob >= "1940-01-01T00:00:00Z"^^xsd:dateTime)
+}""" % (sq, msl)
+        t = time.time()
+        rows = sparql(q)
+        got = {}
+        for r in rows:
+            k = qid(r["p"]["value"])
+            e = got.setdefault(k, {"sl": int(r["sl"]["value"]), "dobs": set(), "os": False})
+            e["dobs"].add(r["dob"]["value"][:10])
+            e["os"] = e["os"] or r["cal"]["value"].endswith("Q1985786")
+        top = sorted(got, key=lambda k: -got[k]["sl"])[:keep]
+        for k in top:
+            found.setdefault(k, got[k])
+        print("  sport %-22s %5d rows, kept %d (%.0fs)" % (name, len(got), len(top), time.time() - t))
+        time.sleep(1)
+    return found
 
 
 def qid(uri):
@@ -191,16 +230,26 @@ def main():
         cand = {k: {"sl": v["sl"], "dobs": set(v["dobs"]), "os": v["os"]} for k, v in cache["cand"].items()}
         det = cache["det"]
         imgs = cache.get("imgs", {})
+        sport = {k: {"sl": v["sl"], "dobs": set(v["dobs"]), "os": v["os"]} for k, v in cache.get("sport", {}).items()} or sports()
         print("cache: %d candidates, %d details" % (len(cand), len(det)))
     else:
         print("querying candidates (sitelinks >= %d, day-precision birth date)" % MIN_SL)
         cand, det, imgs = candidates(), {}, {}
+        print("querying each sport's top athletes")
+        sport = sports()
+    sport_cache = {k: {"sl": v["sl"], "dobs": sorted(v["dobs"]), "os": v["os"]} for k, v in sport.items()}
+    for k, v in sport.items():
+        cand.setdefault(k, {"sl": v["sl"], "dobs": set(v["dobs"]), "os": v["os"]})
     # people whose best-rank birth dates disagree on the day are left out (no guessing)
     clash = [k for k, v in cand.items() if len(v["dobs"]) > 1]
     for k in clash:
         del cand[k]
     print("candidates: %d (%d left out: conflicting birth dates)" % (len(cand), len(clash)))
     ranked = sorted(cand, key=lambda k: -cand[k]["sl"])[:TOP]
+    top_set = set(ranked)
+    added = [k for k in sorted(sport, key=lambda k: -sport[k]["sl"]) if k in cand and k not in top_set]
+    ranked += added
+    print("sports: %d athletes from the sport lists, %d of them added beyond the top %d" % (len(sport), len(added), TOP))
     extras = json.loads(EXTRAS.read_text()) if EXTRAS.exists() else []
     ex_ids = [e["qid"] for e in extras if e.get("qid")]
     # extras with a qid: their own birth date query (no sitelinks threshold)
@@ -223,7 +272,7 @@ def main():
     if need_img:
         print("fetching portraits (P18) for %d people" % len(need_img))
         imgs.update(images(need_img))
-    CACHE.write_text(json.dumps({"cand": {k: {"sl": v["sl"], "dobs": sorted(v["dobs"]), "os": v["os"]} for k, v in cand.items()}, "det": det, "imgs": imgs}))
+    CACHE.write_text(json.dumps({"cand": {k: {"sl": v["sl"], "dobs": sorted(v["dobs"]), "os": v["os"]} for k, v in cand.items()}, "det": det, "imgs": imgs, "sport": sport_cache}))
     people = {}
     for k in ranked + ex_ids:
         if k not in cand or len(cand[k]["dobs"]) != 1:

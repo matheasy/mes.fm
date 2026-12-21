@@ -7,7 +7,7 @@ const month = m => B.rows(JSON.parse(fs.readFileSync(D + B.pad(m) + ".json", "ut
 const index = JSON.parse(fs.readFileSync(D + "index.json", "utf8")).rows;
 const today = { y: 2026, mo: 10, d: 21 };
 // data shape
-ok(index.length > 5000 && index.length < 12000, "index size " + index.length);
+ok(index.length > 5000 && index.length < 15000, "index size " + index.length);
 let total = 0, ids = new Set();
 for (let m = 1; m <= 12; m++) {
 	const l = month(m); total += l.length;
