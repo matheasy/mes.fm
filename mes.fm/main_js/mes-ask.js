@@ -1031,7 +1031,8 @@
 		'body.dark-mode .mes-askbox__in{background:#141414;color:#eef0f3;border-color:#555}' +
 		'body.dark-mode .mes-askbox__out,body.dark-mode .mes-askbox__ex{color:#b9c0ca}body.dark-mode .mes-askbox__out b{color:#f2f3f5}' +
 		'body.dark-mode .mes-askbox__ex button{border-color:#666}body.dark-mode .mes-askbox__go{background:#5a63c9;color:#fff}' +
-		'@media (max-width:480px){.mes-askbox__ex button{flex:1 1 100%}}';
+		'@media (max-width:480px){.mes-askbox__ex button{flex:1 1 100%}}' +
+		'@media (pointer:coarse){.mes-askbox__ex button{min-height:36px}.mes-askbox__in{font-size:max(16px,1.02em);min-height:42px;box-sizing:border-box}.mes-askbox__go{min-height:42px}}';
 	function box(o) {
 		if (typeof document === 'undefined') return null;
 		if (!document.getElementById('mes-askbox-css')) { var st = document.createElement('style'); st.id = 'mes-askbox-css'; st.textContent = BOX_CSS; document.head.appendChild(st); }

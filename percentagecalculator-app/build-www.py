@@ -301,7 +301,9 @@ def main() -> None:
         shutil.rmtree(child) if child.is_dir() else child.unlink()
 
     (WWW / "js").mkdir(exist_ok=True)
-    shutil.copy(SRC / "js" / "percentagecalculator.js", WWW / "js" / "calculator.js")
+    cjs = (SRC / "js" / "percentagecalculator.js").read_text(encoding="utf-8")
+    assert "'/main_js/pick-list.js?v=1'" in cjs, "pick-list loader changed"
+    (WWW / "js" / "calculator.js").write_text(cjs.replace("'/main_js/pick-list.js?v=1'", "'js/pick-list.js'"), encoding="utf-8")
     shutil.copy(SRC / "js" / "pc-kit.js", WWW / "js" / "pc-kit.js")
     (WWW / "img").mkdir(exist_ok=True)
     # mes.fm "Math Easy Solutions" header badge — checked in under vendor/
@@ -309,6 +311,8 @@ def main() -> None:
                 WWW / "img" / "mes-logo-small.png")
 
     shutil.copy(REPO / "mes.fm" / "main_js" / "mes-ask.js", WWW / "js" / "mes-ask.js")
+    # suggestions for the boxes of your own calculations (the script asks for it when that form opens)
+    shutil.copy(REPO / "mes.fm" / "main_js" / "pick-list.js", WWW / "js" / "pick-list.js")
     pages = {}
     for name in PAGES + list(LANG_FILES):
         src = SRC / name if name in PAGES else REPO / "mes.fm" / LANG_FILES[name] / "index.html"

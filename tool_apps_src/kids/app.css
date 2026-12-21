@@ -304,3 +304,5 @@
 	#kd .kd-mine-up {display:inline-flex;align-items:center;}
 	#kd .kd-mine-sync .mcl-chip {align-self:center;}
 	@media (prefers-reduced-motion: reduce) {#kd .kd-mbtn--rec.is-on {animation:none;}}
+	/* the "Tap to start" button sits on the picture of a story page, not on its words */
+	#kd .kd-stage:has(.kd-card.kd-story:not([hidden])) .kd-start {top:26% !important;bottom:auto !important;white-space:nowrap;}

@@ -631,9 +631,9 @@ body.dark-mode #app-foot a{color:#e7a5d7;}
 </nav>
 <main id="app-main">
 <nav class="app-tabs" aria-label="Calculator"><a href="index.html">Adults (20+)</a><a href="kids.html" aria-current="page">Kids &amp; Teens (2&ndash;19)</a></nav>
-<div class="tu kb" id="kb">
+<div class="tu kb" id="kb" data-calc-dash>
 		<p class="tu-note kb-private">&#128274; Private: nothing is uploaded. The numbers stay on this device.</p>
-		<div class="kb-layout">
+		<div class="kb-layout" data-dash="flow">
 			<div class="tu-card kb-in">
 				<div class="kb-line">
 					<div class="kb-f"><span class="tu-label" id="kb-sex-l">Child is a</span><div class="tu-seg" id="kb-sex" role="group" aria-labelledby="kb-sex-l"><button type="button" data-v="f" aria-pressed="true">Girl</button><button type="button" data-v="m" aria-pressed="false">Boy</button></div></div>
@@ -658,7 +658,7 @@ body.dark-mode #app-foot a{color:#e7a5d7;}
 				<p class="tu-note kb-msg" id="kb-msg" role="status" aria-live="polite"></p>
 				<div class="kb-empty" id="kb-empty">Enter the age, weight and height to see the BMI percentile.</div>
 				<div id="kb-out" hidden>
-					<div class="tu-stats" id="kb-hero" aria-live="polite"></div>
+					<div class="tu-stats" id="kb-hero" data-mes-speak="bmi-kids" data-mes-speak-extra="#kb-verdict" aria-live="polite"></div>
 					<div class="tu-card kb-verdict" id="kb-verdict"></div>
 					<div class="kb-bar" id="kb-bar" aria-hidden="true"></div>
 					<div class="tu-row kb-acts"><button type="button" class="tu-btn tu-btn--ghost" id="kb-copy">Copy result</button></div>
@@ -726,7 +726,7 @@ body.dark-mode #app-foot a{color:#e7a5d7;}
   <p><strong>How it is calculated.</strong> BMI = weight (kg) &divide; height (m)&sup2;. Categories follow the World Health Organization adult classification (underweight below 18.5, normal 18.5&ndash;24.9, overweight 25&ndash;29.9, obese 30 and over) or, if you choose it, the WHO Asia-Pacific cut-offs (overweight from 23, obese from 27.5). Healthy weight range = the weights that give a BMI of 18.5 to 24.9 at your height. Source: <a href="https://www.who.int/data/gho/data/themes/topics/topic-details/GHO/body-mass-index" target="_blank" rel="noopener">WHO Body mass index</a>; <a href="https://www.cdc.gov/bmi/adult-calculator/index.html" target="_blank" rel="noopener">CDC adult BMI</a>.</p>
   <p><strong>Your data stays on this device.</strong> Weight, height and saved measurements are stored only in the app on your phone. There are no accounts, no ads and no tracking, and nothing you enter is sent anywhere.</p>
   <p class="links"><a href="https://mes.fm/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a><a href="https://mes.fm/contact" target="_blank" rel="noopener">Contact</a><a href="https://mes.fm/bmicalculator" target="_blank" rel="noopener">Website</a></p>
-  <p>Version 1.1 &middot; Math Easy Solutions &middot; mes.fm</p>
+  <p>Version 1.2 &middot; Math Easy Solutions &middot; mes.fm</p>
 </div>
 <script src="js/bmi-calculator-kids.js"></script>
 <script>

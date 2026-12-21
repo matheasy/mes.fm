@@ -28,7 +28,7 @@ SRC = SITE / "audio"
 WWW = APP / "www"
 CACHE = APP / "vendor-cache"
 EXT = "https://mes.fm"
-VERSION = "1.0"
+VERSION = "1.1"
 ORT = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/"
 VENDOR = {
     "ort.all.min.js": ORT + "ort.all.min.js",
@@ -166,6 +166,7 @@ def page(css: str, tool: str) -> str:
 </div>
 <script src="js/native.js"></script>
 <script src="js/denoise.js"></script>
+<script src="js/vfx.js"></script>
 <script src="js/audio.js"></script>
 <script>%(controls)s</script>
 </body>
@@ -189,6 +190,7 @@ def main() -> None:
     for old, new in (("https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js", "vendor/lame.min.js"),
                      ("https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/build/mp4-muxer.min.js", "vendor/mp4-muxer.min.js"),
                      ('"/audio/sample-speech.mp3"', '"sample-speech.mp3"'),
+                     ('"/main_js/openverse.js?v=1"', '"js/openverse.js"'),   # File > Find free sounds and music
                      ('"/main_js/ffmpeg/', '"/js/ffmpeg/')):
         assert old in js, "audio.js changed: " + old
         js = js.replace(old, new)
@@ -203,6 +205,8 @@ def main() -> None:
     (WWW / "js" / "denoise.js").write_text(dn, encoding="utf-8")
 
     shutil.copy(APP / "native.js", WWW / "js" / "native.js")
+    shutil.copy(SITE / "main_js" / "vfx.js", WWW / "js" / "vfx.js")               # Add a sound effect (made on the phone)
+    shutil.copy(SITE / "main_js" / "openverse.js", WWW / "js" / "openverse.js")
     shutil.copytree(SITE / "main_js" / "ffmpeg", WWW / "js" / "ffmpeg")
     shutil.copy(SITE / "main_js" / "denoise" / "deepfilter.onnx", WWW / "models" / "deepfilter.onnx")
     shutil.copy(SITE / "main_js" / "denoise" / "LICENSE-MIT", WWW / "models" / "LICENSE-MIT")

@@ -316,6 +316,8 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	.tu .bm-verdict {font-size:1.05em;line-height:1.5;border-left:5px solid #aab2bd;}
 	.tu .bm-verdict.is-normal {border-left-color:#2e9b57;} .tu .bm-verdict.is-under {border-left-color:#e0a21c;} .tu .bm-verdict.is-over {border-left-color:#e07b1c;} .tu .bm-verdict.is-obese {border-left-color:#d1453b;}
 	.tu .bm-small {color:#6a7280;font-size:0.82em;}
+	.tu .bm-small {display:block;margin-top:0.4em;}
+	.tu .bm-muscle {margin:0.5em 0 0;font-size:0.92em;}
 	.tu .bm-gauge {position:relative;margin:2.2em 0.4em 1.8em;}
 	.tu .bm-bar {display:flex;height:1.1em;border-radius:0.6em;overflow:hidden;}
 	.tu .bm-band--under {background:#f0c75e;} .tu .bm-band--normal {background:#5cb87a;} .tu .bm-band--over {background:#ee9a4d;} .tu .bm-band--obese {background:#e0605a;}
@@ -420,6 +422,7 @@ body.dark-mode #bm .bm-yout {fill:#fff;stroke:#1a1a1a;}
 	#bm #bm-hero .tu-stat:nth-child(4) {order:4;grid-column:1/-1;}
 }
 @media (max-width: 300px) { #bm #bm-hero {grid-template-columns:1fr;} }
+	@media (pointer:coarse) {#bm-opttoggle {min-height:36px;padding:0.35em 0.5em;}}
 
 
 	@media print {
@@ -4063,7 +4066,7 @@ body.dark-mode .srch{background:#202428 !important;color:#e6e6e6;border-color:#3
 <section id="pane-bmicalculator" class="pane tool" hidden>
 <a class="back" href="#home" data-go="home">&#8249; All calculators</a>
 <h1 class="tool-title">BMI Calculator</h1>
-<div class="tu" id="bm" data-lang="en" dir="ltr">
+<div class="tu" id="bm" data-calc-dash data-lang="en" dir="ltr">
 		<div id="bm-notice" class="tu-card tu-card--tint" hidden style="margin-bottom:1em;"></div>
 
 		<div class="tu-card" id="bm-setup">
@@ -4096,7 +4099,7 @@ body.dark-mode .srch{background:#202428 !important;color:#e6e6e6;border-color:#3
 
 		<div id="bm-out" hidden>
 			<div class="bm-top"><button type="button" class="tu-btn tu-btn--ghost" id="bm-link-top">&#128279; Copy link to this result</button></div>
-			<div class="tu-stats" id="bm-hero" aria-live="polite"></div>
+			<div class="tu-stats" id="bm-hero" data-mes-speak="bmi" data-mes-speak-extra="#bm-verdict" aria-live="polite"></div>
 			<div class="tu-card bm-verdict" id="bm-verdict" aria-live="polite"></div>
 			<div class="tu-card" id="bm-gauge-card">
 				<div class="tu-label">Where you are on the scale</div>
@@ -4129,7 +4132,9 @@ body.dark-mode .srch{background:#202428 !important;color:#e6e6e6;border-color:#3
 		</div>
 
 		<div class="tu-seo">
-			<h2>How BMI is calculated</h2>
+			<h2>BMI calculator: quick answer</h2>
+			<p><b>BMI = weight (kg) &divide; height (m)&sup2;</b>, or <b>703 &times; weight (lb) &divide; height (in)&sup2;</b>. For adults, a BMI under 18.5 is underweight, <b>18.5 to 24.9 is a healthy weight</b>, 25 to 29.9 is overweight and 30 or more is obese (WHO).</p>
+			<h3>How BMI is calculated</h3>
 			<p>Body Mass Index is your weight divided by your height squared:</p>
 			<p style="text-align:center;"><b>BMI = weight (kg) &divide; height (m)&sup2;</b> &nbsp;or&nbsp; <b>703 &times; weight (lb) &divide; height (in)&sup2;</b></p>
 			<p>For example, 65.8 kg at 182.9 cm is 65.8 &divide; (1.829 &times; 1.829) = <b>19.7</b>, in the normal range.</p>
@@ -4145,8 +4150,21 @@ body.dark-mode .srch{background:#202428 !important;color:#e6e6e6;border-color:#3
 				<li><strong>Children and teens</strong> (2&ndash;19) are judged with BMI-for-age percentiles, not these cut-offs: use our <a href="https://mes.fm/bmi-calculator-kids" target="_blank" rel="noopener">BMI Calculator for Kids and Teens</a> (CDC BMI-for-age percentiles, with a growth chart).</li>
 			</ul>
 			<p>BMI is still popular because it is the simplest index to compute and has decades of research behind it. Talk to a doctor or dietitian before starting a new diet or fitness plan. <a href="https://mes.fm/bmicalculator/body-mass-index" target="_blank" rel="noopener">What is BMI?</a> &middot; <a href="https://mes.fm/bmicalculator/bmi-chart" target="_blank" rel="noopener">BMI chart</a> &middot; <a href="https://mes.fm/bmicalculator/bmi-formula" target="_blank" rel="noopener">BMI formula</a> &middot; <a href="https://mes.fm/bmicalculator/health-tips" target="_blank" rel="noopener">Health tips</a></p>
-			<h3>Is my data private?</h3>
+			<h3>Questions</h3>
+			<h4>What is a healthy BMI?</h4>
+			<p>For adults 20 and over, a BMI from 18.5 to 24.9 is the healthy (normal) range on the WHO scale. On the Asian scale the healthy range ends at 22.9, because health risks start at a lower BMI.</p>
+			<h4>How do I calculate BMI in pounds and inches?</h4>
+			<p>Multiply your weight in pounds by 703, then divide by your height in inches twice. For 160 lb at 5 ft 9 in (69 in): 160 &times; 703 &divide; 69&sup2; = <b>23.6</b>. The calculator accepts lb and ft + in directly and fills in kg and cm for you.</p>
+			<h4>How much should I weigh for my height?</h4>
+			<p>The calculator shows your healthy weight range: the weights that give a BMI of 18.5 to 24.9 at your height (for example about 57 to 76 kg, or 125 to 168 lb, at 5 ft 9 in) and how much you would need to gain or lose to reach it. The <a href="https://mes.fm/bmicalculator/bmi-chart" target="_blank" rel="noopener">BMI chart</a> shows every height at once, and the <a href="#ideal-weight-calculator" data-go="ideal-weight-calculator">Ideal Weight Calculator</a> compares the classic ideal-weight formulas.</p>
+			<h4>Is BMI the same for men and women?</h4>
+			<p>Yes, adults use the same formula and the same cut-offs. Women usually carry more body fat than men at the same BMI, which is one reason BMI is only a screening tool; a <a href="#body-fat-calculator" data-go="body-fat-calculator">body fat estimate</a> or a waist measurement tells more.</p>
+			<h4>What BMI is obese?</h4>
+			<p>A BMI of 30 or more is obese on the WHO scale (class I 30 to 34.9, class II 35 to 39.9, class III 40 or more). On the Asian scale obesity starts at 27.5, and on the 2009 Indian guideline at 25.</p>
+			<h4>Is my data private?</h4>
 			<p>Yes. Your numbers and saved measurements stay in this browser. Nothing is uploaded unless you copy a link and share it yourself.</p>
+			<h3>Related calculators</h3>
+			<p><a href="https://mes.fm/bmi-calculator-kids" target="_blank" rel="noopener">BMI Calculator for Kids and Teens</a> &middot; <a href="https://mes.fm/bmicalculator/bmi-chart" target="_blank" rel="noopener">BMI chart</a> &middot; <a href="#ideal-weight-calculator" data-go="ideal-weight-calculator">Ideal Weight Calculator</a> &middot; <a href="#body-fat-calculator" data-go="body-fat-calculator">Body Fat Calculator</a> &middot; <a href="#bmr-calculator" data-go="bmr-calculator">BMR Calculator</a> &middot; <a href="#bmr-calculator" data-go="bmr-calculator">TDEE Calculator</a> &middot; <a href="#waist-to-hip-ratio-calculator" data-go="waist-to-hip-ratio-calculator">Waist-to-Hip Ratio</a></p>
 		</div>
 	</div>
 	
@@ -4156,7 +4174,7 @@ body.dark-mode .srch{background:#202428 !important;color:#e6e6e6;border-color:#3
 <section id="pane-body-fat-calculator" class="pane tool" hidden>
 <a class="back" href="#home" data-go="home">&#8249; All calculators</a>
 <h1 class="tool-title">Body Fat Calculator</h1>
-<div class="tu" id="bf">
+<div class="tu" id="bf" data-calc-dash>
 		<div class="tu-card" id="bf-setup">
 			<div class="tu-row">
 				<div class="tu-field tu-field--sm" style="flex-basis:12em;"><span class="tu-label" id="bf-sex-label">Sex</span>
@@ -4181,7 +4199,7 @@ body.dark-mode .srch{background:#202428 !important;color:#e6e6e6;border-color:#3
 		<div id="bf-empty" class="tu-card tu-card--tint" style="margin-top:1em;"><span>Enter your sex, age, weight, height (and tape measurements) &mdash; or try an example: </span><span class="tu-chips" id="bf-examples" style="display:inline-flex;margin:0;vertical-align:middle;"></span></div>
 
 		<div id="bf-out" hidden>
-			<div class="tu-stats" id="bf-hero" aria-live="polite"></div>
+			<div class="tu-stats" id="bf-hero" data-mes-speak="body-fat" data-mes-speak-extra="#bf-verdict" aria-live="polite"></div>
 			<div class="tu-card bf-verdict" id="bf-verdict" aria-live="polite"></div>
 			<h2>Where you are</h2>
 			<div class="tu-card">
@@ -4240,7 +4258,7 @@ body.dark-mode .srch{background:#202428 !important;color:#e6e6e6;border-color:#3
 <section id="pane-ideal-weight-calculator" class="pane tool" hidden>
 <a class="back" href="#home" data-go="home">&#8249; All calculators</a>
 <h1 class="tool-title">Ideal Weight</h1>
-<div class="tu" id="iw">
+<div class="tu" id="iw" data-calc-dash>
 		<div class="tu-card" id="iw-setup">
 			<div class="tu-row">
 				<div class="tu-field tu-field--sm" style="flex-basis:12em;"><span class="tu-label" id="iw-sex-label">Sex</span>
@@ -4259,7 +4277,7 @@ body.dark-mode .srch{background:#202428 !important;color:#e6e6e6;border-color:#3
 		<div id="iw-empty" class="tu-card tu-card--tint" style="margin-top:1em;"><span>Pick your sex and enter your height &mdash; or try an example: </span><span class="tu-chips" id="iw-examples" style="display:inline-flex;margin:0;vertical-align:middle;"></span></div>
 
 		<div id="iw-out" hidden>
-			<div class="tu-stats" id="iw-hero" aria-live="polite"></div>
+			<div class="tu-stats" id="iw-hero" data-mes-speak="ideal-weight" aria-live="polite"></div>
 			<div class="tu-card iw-verdict" id="iw-verdict" aria-live="polite"></div>
 			<h2>Where the formulas land</h2>
 			<div class="tu-card"><div class="iw-chart" id="iw-range" role="img"></div><div class="iw-key" id="iw-key"></div></div>
@@ -4294,7 +4312,7 @@ body.dark-mode .srch{background:#202428 !important;color:#e6e6e6;border-color:#3
 <section id="pane-waist-to-hip-ratio-calculator" class="pane tool" hidden>
 <a class="back" href="#home" data-go="home">&#8249; All calculators</a>
 <h1 class="tool-title">Waist-to-Hip Ratio</h1>
-<div class="tu" id="wh">
+<div class="tu" id="wh" data-calc-dash>
 		<div class="tu-card" id="wh-setup">
 			<div class="tu-row">
 				<div class="tu-field tu-field--sm" style="flex-basis:12em;"><span class="tu-label" id="wh-sex-label">Sex</span>
@@ -4351,7 +4369,7 @@ body.dark-mode .srch{background:#202428 !important;color:#e6e6e6;border-color:#3
 <section id="pane-bmr-calculator" class="pane tool" hidden>
 <a class="back" href="#home" data-go="home">&#8249; All calculators</a>
 <h1 class="tool-title">BMR and TDEE</h1>
-<div class="tu" id="br">
+<div class="tu" id="br" data-calc-dash>
 		<div class="tu-card" id="br-setup">
 			<div class="tu-row">
 				<div class="tu-field tu-field--sm" style="flex-basis:12em;"><span class="tu-label" id="br-sex-label">Sex</span>
@@ -4380,7 +4398,7 @@ body.dark-mode .srch{background:#202428 !important;color:#e6e6e6;border-color:#3
 		<div id="br-empty" class="tu-card tu-card--tint" style="margin-top:1em;"><span>Pick your sex and enter age, weight and height &mdash; or try an example: </span><span class="tu-chips" id="br-examples" style="display:inline-flex;margin:0;vertical-align:middle;"></span></div>
 
 		<div id="br-out" hidden>
-			<div class="tu-stats" id="br-hero" aria-live="polite"></div>
+			<div class="tu-stats" id="br-hero" data-mes-speak="bmr" data-mes-speak-extra="#br-verdict" aria-live="polite"></div>
 			<div class="tu-card br-verdict" id="br-verdict" aria-live="polite"></div>
 			<div class="br-btns">
 				<button type="button" class="tu-btn tu-btn--primary" id="br-link">Copy link to this result</button>
@@ -4463,7 +4481,7 @@ body.dark-mode .srch{background:#202428 !important;color:#e6e6e6;border-color:#3
 <section id="pane-macro-calculator" class="pane tool" hidden>
 <a class="back" href="#home" data-go="home">&#8249; All calculators</a>
 <h1 class="tool-title">Macro Calculator</h1>
-<div class="tu" id="mx">
+<div class="tu" id="mx" data-calc-dash>
 		<div class="tu-card" id="mx-setup">
 			<div class="tu-row">
 				<div class="tu-field tu-field--sm" style="flex-basis:12em;"><span class="tu-label" id="mx-sex-label">Sex</span>
@@ -4499,7 +4517,7 @@ body.dark-mode .srch{background:#202428 !important;color:#e6e6e6;border-color:#3
 				<p class="tu-note" style="margin:0.3em 0 0;" id="mx-scn"></p>
 			</div>
 
-			<div class="tu-stats" id="mx-hero" aria-live="polite" style="margin-top:1em;"></div>
+			<div class="tu-stats" id="mx-hero" data-mes-speak="macro" aria-live="polite" style="margin-top:1em;"></div>
 			<div class="tu-card mx-donutcard">
 				<div class="mx-donut" id="mx-donut" role="img"></div>
 				<div class="mx-donutside"><ul class="mx-legend" id="mx-leg"></ul><p class="mx-check" id="mx-check" aria-live="polite"></p></div>
@@ -4541,7 +4559,7 @@ body.dark-mode .srch{background:#202428 !important;color:#e6e6e6;border-color:#3
 <section id="pane-protein-intake-calculator" class="pane tool" hidden>
 <a class="back" href="#home" data-go="home">&#8249; All calculators</a>
 <h1 class="tool-title">Protein Intake</h1>
-<div class="tu" id="pi">
+<div class="tu" id="pi" data-calc-dash>
 		<div class="tu-card" id="pi-setup">
 			<div class="tu-row">
 				<div class="tu-field tu-field--sm" style="flex-basis:11em;"><label for="pi-kg">Weight</label><div class="tu-suffix"><input id="pi-kg" class="tu-input tu-input--big" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 75"><span>kg</span></div></div>
@@ -4606,7 +4624,7 @@ body.dark-mode .srch{background:#202428 !important;color:#e6e6e6;border-color:#3
 <section id="pane-water-intake-calculator" class="pane tool" hidden>
 <a class="back" href="#home" data-go="home">&#8249; All calculators</a>
 <h1 class="tool-title">Water Intake</h1>
-<div class="tu" id="wi">
+<div class="tu" id="wi" data-calc-dash>
 		<div class="tu-card" id="wi-setup">
 			<div class="tu-row">
 				<div class="tu-field tu-field--sm" style="flex-basis:12em;"><span class="tu-label" id="wi-sex-label">Sex</span>
@@ -4675,7 +4693,7 @@ body.dark-mode .srch{background:#202428 !important;color:#e6e6e6;border-color:#3
 <section id="pane-heart-rate-zone-calculator" class="pane tool" hidden>
 <a class="back" href="#home" data-go="home">&#8249; All calculators</a>
 <h1 class="tool-title">Heart Rate Zones</h1>
-<div class="tu" id="hr">
+<div class="tu" id="hr" data-calc-dash>
 		<div class="tu-card" id="hr-setup">
 			<div class="tu-row">
 				<div class="tu-field tu-field--sm" style="flex-basis:8em;"><label for="hr-age">Age</label><div class="tu-suffix"><input id="hr-age" class="tu-input tu-input--big" type="text" inputmode="numeric" autocomplete="off" placeholder="e.g. 40"><span>years</span></div></div>
@@ -4726,7 +4744,7 @@ body.dark-mode .srch{background:#202428 !important;color:#e6e6e6;border-color:#3
 <section id="pane-calories-burned-calculator" class="pane tool" hidden>
 <a class="back" href="#home" data-go="home">&#8249; All calculators</a>
 <h1 class="tool-title">Calories Burned</h1>
-<div class="tu" id="cb">
+<div class="tu" id="cb" data-calc-dash>
 		<div class="tu-card" id="cb-setup">
 			<div class="tu-row">
 				<div class="tu-field tu-field--sm" style="flex-basis:11em;"><label for="cb-kg">Weight</label><div class="tu-suffix"><input id="cb-kg" class="tu-input tu-input--big" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 70"><span>kg</span></div></div>
@@ -4792,7 +4810,7 @@ body.dark-mode .srch{background:#202428 !important;color:#e6e6e6;border-color:#3
 <section id="pane-pace-calculator" class="pane tool" hidden>
 <a class="back" href="#home" data-go="home">&#8249; All calculators</a>
 <h1 class="tool-title">Running Pace</h1>
-<div class="tu" id="pc">
+<div class="tu" id="pc" data-calc-dash>
 		<div class="tu-card" id="pc-setup">
 			<p class="tu-note" style="margin:0 0 0.8em;"><b>Fill in any two</b> of distance, time and pace: the third is worked out for you. Type times as <code>25:30</code>, <code>1:45:30</code> or <code>45m</code>.</p>
 			<div class="tu-row">
@@ -4850,7 +4868,7 @@ body.dark-mode .srch{background:#202428 !important;color:#e6e6e6;border-color:#3
 <section id="pane-one-rep-max-calculator" class="pane tool" hidden>
 <a class="back" href="#home" data-go="home">&#8249; All calculators</a>
 <h1 class="tool-title">One-Rep Max</h1>
-<div class="tu" id="rm">
+<div class="tu" id="rm" data-calc-dash>
 		<div class="tu-card" id="rm-setup">
 			<div class="tu-row">
 				<div class="tu-field tu-field--sm" style="flex-basis:11em;"><label for="rm-w">Weight lifted</label><div class="tu-suffix"><input id="rm-w" class="tu-input tu-input--big" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 100"><span id="rm-wu">kg</span></div></div>
@@ -4918,7 +4936,7 @@ body.dark-mode .srch{background:#202428 !important;color:#e6e6e6;border-color:#3
 <section id="pane-sleep-calculator" class="pane tool" hidden>
 <a class="back" href="#home" data-go="home">&#8249; All calculators</a>
 <h1 class="tool-title">Sleep Calculator</h1>
-<div class="tu" id="sl">
+<div class="tu" id="sl" data-calc-dash>
 		<div class="tu-card" id="sl-setup">
 			<div class="tu-seg sl-modes" id="sl-mode" role="group" aria-label="What do you want to work out?"><button type="button" data-m="wake" aria-pressed="true">I want to wake up at&hellip;</button><button type="button" data-m="bed" aria-pressed="false">I go to bed at&hellip;</button><button type="button" data-m="now" aria-pressed="false">I'm going to sleep now</button></div>
 			<div class="tu-row" style="margin-top:1em;">
@@ -4994,7 +5012,7 @@ body.dark-mode .srch{background:#202428 !important;color:#e6e6e6;border-color:#3
   <p><strong>How each result is worked out.</strong> Every calculator shows its formula on the screen, and the full method with sources (WHO, CDC, NIH / Institute of Medicine, American College of Sports Medicine, published equations such as Mifflin-St Jeor, Tanaka and Epley) is on its page at mes.fm, linked under the calculator.</p>
   <p><strong>Your data stays on this device.</strong> Weights, measurements and logs are stored only on this device, inside the app. There are no accounts, no ads and no tracking, and nothing you enter is sent anywhere.</p>
   <p class="links"><a href="https://mes.fm/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a><a href="https://mes.fm/contact" target="_blank" rel="noopener">Contact</a><a href="https://mes.fm" target="_blank" rel="noopener">mes.fm</a></p>
-  <p>Version 1.1 &middot; Math Easy Solutions &middot; mes.fm</p>
+  <p>Version 1.2 &middot; Math Easy Solutions &middot; mes.fm</p>
 </div>
 <script src="js/bmicalculator.js"></script>
 <script src="js/body-fat-calculator.js"></script>
@@ -5062,6 +5080,6 @@ body.dark-mode .srch{background:#202428 !important;color:#e6e6e6;border-color:#3
   route();
 })();
 </script>
-<script src="js/app-update.js" data-app="fit" data-ios="6824113713" data-android="fm.mes.fitnesscalculators" data-v-ios="1.1" data-v-android="1.1" data-code-android="2"></script>
+<script src="js/app-update.js" data-app="fit" data-ios="6824113713" data-android="fm.mes.fitnesscalculators" data-v-ios="1.2" data-v-android="1.2" data-code-android="3"></script>
 </body>
 </html>

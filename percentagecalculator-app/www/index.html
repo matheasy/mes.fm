@@ -390,7 +390,11 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 	body.dark-mode #beta-tester-submit, body.dark-mode #app-store-link { background-color: #5aa9e6; border-color: #5aa9e6; color: #0f1113; }
 	body.dark-mode #beta-tester-submit:hover, body.dark-mode #app-store-link:hover { background-color: #7cbdf0; border-color: #7cbdf0; }
 
-	/* PC-ASK */
+	/* PC-HOW: "?" buttons labelled How? (js adds .pc-how), word-problem line */
+	.button-icon.pc-how {width:auto;height:auto;line-height:1.2;padding:0.2em 0.6em;border-radius:1em;font-size:0.8em;white-space:nowrap;}
+	.button-icon.pc-how.selected {background:#1479c7;color:#fff;}
+	.pc-stuck {margin:0.6em 0 1em;line-height:1.5;font-size:0.95em;}
+		/* PC-ASK */
 	.pc-ask {margin:0.4em 0 0.6em;padding:0.45em 0.6em;border:1.5px solid #3b82c4;border-radius:0.6em;background:#f3f8fd;display:flex;flex-wrap:wrap;align-items:center;gap:0.3em 0.7em;}
 	.pc-ask[hidden] {display:none;}
 	.pc-ask__l {display:block;font-weight:700;margin:0;color:#1d4f7e;flex:0 0 auto;font-size:0.95em;}
@@ -427,7 +431,7 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
     <body><div id="outer-container" class="outer-container">                <div class = "inner-container">                        <div id="header" class="header" role="banner">                                <a class="logo-image-container" href="index.html"><img height="88" width="88" id="logo" class="logo" alt="Percentage Calculator logo" src="img/logo.png"></a>
                             <div class="logo-text-container">
                                 <a class="calculator-title-link" href="index.html">
-                                    <p class="calculator-title">Percentage Calculator by MES</p>
+                                    <p class="calculator-title">MES Percentage Calculator</p>
                                 </a>
                                 <p class="tag-line">Calculate Percent Increase or Decrease, Ratios, Fractions, and More</p>                            </div>
 
@@ -441,7 +445,7 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
                                                         <!-- (Responsive) Horizontal -->
                                                         <div class="outer-page-content">
                             <div class="page-content" role="main">                                    <div class="color-box"></div>
-                                    <h1 class="page-title">Percentage Calculator</h1>                                        <p class="page-description">Free percentage calculator: percent of a number, what percent one number is of another, percentage increase and decrease, percent difference, fractions, discounts and tax. Answers appear as you type, boxes take sums like 120*1.13, and the <b>?</b> button shows each formula.<br><br>
+                                    <h1 class="page-title">Percentage Calculator</h1>                                        <p class="page-description">Free percentage calculator: percent of a number, what percent one number is of another, percentage increase and decrease, percent difference, fractions, discounts and tax. Answers appear as you type, boxes take sums like 120*1.13, and the <b>How?</b> button shows each formula.<br><br>
 			New to percentages? Read <a class="link" href="how-do-you-calculate-percentages.html">How to Calculate Percentages</a> or a step-by-step guide: <a class="link" href="https://mes.fm/percentagecalculator/what-is-x-percent-of-y" target="_blank" rel="noopener">X% of Y</a>, <a class="link" href="https://mes.fm/percentagecalculator/percent-increase-calculator" target="_blank" rel="noopener">percent change</a>, <a class="link" href="https://mes.fm/percentagecalculator/discount-calculator" target="_blank" rel="noopener">discounts</a>.</p><!-- PC-LANGS --><style>.pc-lang{display:flex;justify-content:flex-end;margin:0.6em 0 0;}.pc-lang details{position:relative;font-size:1.05em;}.pc-lang summary{cursor:pointer;list-style:none;padding:0.35em 0.8em;min-height:2.2em;box-sizing:border-box;display:flex;align-items:center;border:1px solid #b9cbe0;border-radius:999px;background:#fff;color:#1d5a91;font-weight:600;user-select:none;}.pc-lang summary::-webkit-details-marker{display:none;}.pc-lang summary::after{content:" \25BE";white-space:pre;}.pc-lang summary:focus-visible{outline:2px solid #1d5a91;outline-offset:2px;}.pc-lang ul{position:absolute;right:0;top:calc(100% + 4px);z-index:30;margin:0;padding:0.35em 0;list-style:none;min-width:12em;background:#fff;border:1px solid #b9cbe0;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,0.14);}.pc-lang li{margin:0;padding:0;list-style:none;}.pc-lang li a{display:block;padding:0.5em 1em;color:#333 !important;text-decoration:none !important;}.pc-lang li a:hover,.pc-lang li a:focus{background:#e6f0fa;}.pc-lang li a[aria-current]{font-weight:700;color:#1d5a91 !important;}html body.dark-mode .pc-lang summary,html body.dark-mode .pc-lang ul{background:#262626;border-color:#4a5868;color:#9fcbf2;}html body.dark-mode .pc-lang li a{color:#e6e6e6 !important;}html body.dark-mode .pc-lang li a:hover,html body.dark-mode .pc-lang li a:focus{background:#2f3b48;}html body.dark-mode .pc-lang li a[aria-current]{color:#9fcbf2 !important;}</style><nav class="pc-lang" aria-label="Language"><details><summary>&#127760; English</summary><ul><li><a href="es.html" hreflang="es" lang="es">Español</a></li><li><a href="pt-BR.html" hreflang="pt-BR" lang="pt-BR">Português</a></li><li><a href="id.html" hreflang="id" lang="id">Bahasa Indonesia</a></li><li><a href="fr.html" hreflang="fr" lang="fr">Français</a></li><li><a href="de.html" hreflang="de" lang="de">Deutsch</a></li></ul></details></nav><!-- /PC-LANGS -->                                    
 	<div id="main-content">
 		<!-- PC-ASK: type a question in words, it fills the matching calculation (main_js/mes-ask.js; hidden where that script is missing, e.g. the app) -->
@@ -554,7 +558,7 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 		<h2 class="header2">Layout</h2>
 		<p class="sentence"><b>Custom layout</b> lets you drag the calculations into the order you use most and fold away the ones you do not need. On a wide screen, <b>Columns</b> puts calculations side by side, <b>Fill window</b> gives the calculator the whole browser window, and the &#10530; button on a calculation shows it big, which is handy for teaching or presenting.</p>
 		<h2 class="header2">Scientific notation</h2>
-		<p class="sentence">Very large or very small answers are shown in scientific notation so they fit in the answer box: the number is multiplied by 10 to a power. For example 270000 = 2.7x10<sup>5</sup> and 0.000027 = 2.7x10<sup>-5</sup>.</p>
+		<p class="sentence">Answers up to a trillion are shown in full with commas (270,000,000). Bigger or very small answers are shown in scientific notation so they fit in the answer box: the number is multiplied by 10 to a power. For example 27,000,000,000,000 = 2.7x10<sup>13</sup> and 0.000027 = 2.7x10<sup>-5</sup>.</p>
 	</div>                                    
                                                                         
 <!-- MES-BOTTOM-AD -->
@@ -568,7 +572,7 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
     <li class="social__logo social__telegram"><a class="social__link" href="https://t.me/meslinks" target="_blank"></a></li></a></li><li class="social__logo social__fb"><a class="social__link" href="https://www.facebook.com/PercentCalculator" target="_blank"></a></li><li class="social__logo social__twitter"><a class="social__link" href="https://twitter.com/Percentage_Calc" target="_blank"></a></li><li class="social__logo social__insta"><a class="social__link" href="https://instagram.com/percentagecalculator" target="_blank"></a></li><li class="social__logo social__pin"><a class="social__link" href="https://www.pinterest.com/percentagecalc" target="_blank"></a></li></ul><a target="_blank" rel="noopener" class="info-bar__logo-container" href="https://mes.fm/" title="Math Easy Solutions"><img id="mes-logo" class="info-bar__logo" alt="math easy solutions logo" height="29" width="126" src="img/mes-logo-small.png"></a></div></li>    <li class="navbar__item"><a class="navbar__link navbar__link--first" href="index.html">Percentage Calculator</a></li>            <li class="navbar__item"><a class="navbar__link" href="https://mes.fm/percentagecalculator/interesting-facts" target="_blank" rel="noopener">Interesting Facts</a></li>            <li class="navbar__item"><a class="navbar__link" href="https://mes.fm/percentagecalculator/memes" target="_blank" rel="noopener">Memes</a></li>            <li class="navbar__item"><a class="navbar__link" href="tutorial.html">Tutorial</a></li>            <li class="navbar__item"><a class="navbar__link" href="how-do-you-calculate-percentages.html">Percentages How-To</a></li>    <li class="navbar__item"><a class="navbar__link" href="https://mes.fm/calculators" target="_blank" rel="noopener">Calculators</a></li>
     <li class="navbar__item"><a class="navbar__link" href="https://mes.fm/tools" target="_blank" rel="noopener">Tools</a></li>
     <!-- MOBILE-APPS-DROPDOWN-REMOVED: every linked app was a dead App Store / Play Store listing (lapsed developer account) -- add an entry back here for each app once it is relaunched -->
-    </ul>
+    <li class="navbar__item"><a target="_blank" class="navbar__link" target="_blank" href="https://mes.fm/shop">Store</a></li></ul>
                                     </div>                                                                            <!-- (Responsive) Vertical -->
                                         
                             </div>                            <!-- (Responsive) Horizontal -->
@@ -641,7 +645,7 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 })();
 </script>
 <script>try{sessionStorage.setItem("mes-pc-app:started","1");}catch(e){}[].slice.call(document.querySelectorAll(".pc-lang a")).forEach(function(a){a.addEventListener("click",function(){try{localStorage.setItem("mes-pc-app:lang",a.getAttribute("href"));}catch(e){}});});</script>
-<script src="js/app-update.js" data-app="pct" data-ios="6809222891" data-android="fm.mes.percentagecalculator" data-v-ios="1.4" data-v-android="1.4" data-code-android="12"></script>
+<script src="js/app-update.js" data-app="pct" data-ios="6809222891" data-android="fm.mes.percentagecalculator" data-v-ios="1.5" data-v-android="1.5" data-code-android="13"></script>
 </body>
 
 </html>

@@ -40,7 +40,7 @@ $(document).ready(function(){
 			preciseAnswer: function(a) {
 				var b = Math.abs(a);
 				switch(true) {
-					case b >= 10000000:
+					case b >= 1e12:                                       // plain numbers (with thousands separators, see calcRow) up to a trillion
 						a = CALCULATOR.convertToScientific(a);
 		            	return a;
 		            case b >= 1:
@@ -273,6 +273,12 @@ $(document).ready(function(){
 					case 10: CALCULATOR.calcAnswer9(inputs); break;
 				}
 				if (DEC !== '.') [inputs['answer'], inputs['formula']].forEach(function ($e) { $e.html($e.html().replace(/(\d)\.(\d)/g, '$1' + DEC + '$2')); });   // 12.5 -> 12,5
+				[inputs['answer'], inputs['formula']].forEach(function ($e) { var h = $e.html(), g = CALCULATOR.group(h); if (g !== h) $e.html(g); });   // 1234567.5 -> 1,234,567.5
+			},
+			// thousands separators in an answer / formula: whole-number parts of 4+ digits (never digits after the decimal mark)
+			GSEP: DEC === ',' ? (/^fr/.test(document.documentElement.lang || '') ? '\u00a0' : '.') : ',',
+			group: function (h) {
+				return String(h).replace(/(^|[^\d.,\u00a0])(\d{4,})(?=[^\d]|$)/g, function (m, pre, d) { return pre + d.replace(/\B(?=(\d{3})+(?!\d))/g, CALCULATOR.GSEP); });
 			},
 			calcAll: function () { $('.input-row').each(function () { CALCULATOR.calcRow(this); }); },
 
@@ -426,6 +432,9 @@ $(document).ready(function(){
 		clearTimeout(CALCULATOR._st); CALCULATOR._st = setTimeout(CALCULATOR.save, 250);
 	});
 
+	// the "?" buttons read "How?" (readers missed a bare "?"); clones made by "+" copy the label
+	$('.question-mark-button').each(function () { this.textContent = T('How?'); this.classList.add('pc-how'); this.title = T('Show how the answer is worked out'); this.setAttribute('role', 'button'); this.setAttribute('tabindex', '0'); this.setAttribute('aria-label', T('Show how the answer is worked out')); });
+	$(document).on('keydown', '.question-mark-button', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $(this).click(); } });
 	$(document).on('click', '.question-mark-button', function () {
 		// the "?" sits inside the row's .eq-text wrapper, so the formula box is a sibling of the wrapper, not of the button
 		$(this).closest(".input-row").children(".box-container").toggleClass("hide");
@@ -614,7 +623,7 @@ $(document).ready(function(){
 			}
 			sayDevice(text, btn, t);
 		}
-		$(document).on('click', '.pc-say', function (e) {
+		$(document).on('click', '.pc-say:not(.pc-mine-say)', function (e) {
 			e.preventDefault(); e.stopPropagation();
 			var btn = this, wasOn = btn === on; stop(); if (wasOn) return;
 			var text = sentence(btn.closest('.input-row')); if (text) speak(text, btn);
@@ -685,7 +694,7 @@ $(document).ready(function(){
 		var hidden = false; try { hidden = localStorage.getItem(KEY) === '0'; } catch (e) {}
 		document.body.classList.toggle('pc-nosay', hidden);
 		ensure();
-		return { ensure: ensure, sentence: sentence, setHidden: setHidden, openPop: openPop, speak: speak, pref: pref, hidden: function () { return document.body.classList.contains('pc-nosay'); } };
+		return { icon: ICON, stop: stop, ensure: ensure, sentence: sentence, setHidden: setHidden, openPop: openPop, speak: speak, pref: pref, hidden: function () { return document.body.classList.contains('pc-nosay'); } };
 	})();
 	window.PCSay = PCSay;
 
@@ -925,9 +934,9 @@ $(document).ready(function(){
 				others.forEach(function (id) {
 					var o = el(id), t = layoutTop(o), l = layoutLeft(o);   // untransformed layout, so cards still gliding don't confuse the slot choice
 					if (!multi) { if (y > t + o.offsetHeight / 2) idx++; return; }
-					// columns: a card comes before the pointer when its row is above it, or it is on the pointer's row and to its left
-					if (y > t + o.offsetHeight) idx++;
-					else if (y >= t && x > l + o.offsetWidth / 2) idx++;
+					// columns (masonry): a card comes before the pointer when the pointer is past it
+					// (masonry places cards in order of their tops, so "before" = its middle is above the pointer, or it starts above and the pointer is right of its centre)
+					if (y > t + o.offsetHeight / 2 || (y >= t && x > l + o.offsetWidth / 2)) idx++;
 				});
 				var next = others.slice();
 				next.splice(idx, 0, eq.id);
@@ -1083,6 +1092,7 @@ $(document).ready(function(){
 			'.pc-eqs.pc-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.pc-eqs.pc-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}' +
 			'@media (max-width:700px){.pc-eqs.pc-eqs{grid-template-columns:minmax(0,1fr)}}' +
 			'.pc-eqs.pc-multi>.equation{container-type:inline-size;min-width:0}' +
+			'.pc-eqs.pc-masonry{grid-auto-rows:2px;row-gap:0;grid-auto-flow:row}' +
 			'@container (max-width:36em){.input-container{flex:0 0 100%;margin-left:0;padding-left:0}}' +
 			'.pc-toolbar-view{display:inline-flex}.pc-vwpop{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0.55em 0.8em;align-items:center;margin:0 0 0.8em auto;max-width:30em;padding:0.8em 0.9em;border:1px solid #cbcbcb;border-radius:0.6em;background:#f7f9fb;font-size:0.95em}' +
 			'.pc-vwpop[hidden]{display:none}.pc-vw-l{font-weight:700;color:#333}.pc-vw-seg{display:inline-flex;flex-wrap:wrap;gap:0.3em}' +
@@ -1115,7 +1125,34 @@ $(document).ready(function(){
 			if (PCChart) setTimeout(PCChart.renderAll, 0);
 		}
 		// .pc-multi = the calculations really are side by side now (drag-to-reorder then works in two directions)
-		function multi() { var n = getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length; grid.classList.toggle('pc-multi', n > 1); }
+		// count with .pc-multi off: its 'wide' spans (grid-column: span 2) add an implicit column in a 1-column grid, so 4 -> 1 stayed side by side (2026-12-13)
+		function multi() { var had = grid.classList.contains('pc-multi'); if (had) grid.classList.remove('pc-multi'); var n = getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length; grid.classList.toggle('pc-multi', n > 1); pack(); }
+		/* Masonry (2026-12-17): side by side, a grid row used to be as tall as its tallest calculation, leaving holes under the short ones.
+		   Now the grid has 2px rows and each box spans as many rows as it is tall (+ its bottom margin), so grid auto-placement drops every
+		   next box into the column that ends highest: no holes, DOM order kept (reading order, drag-to-reorder, saves unchanged), 'wide' spans still work.
+		   Each box is watched with a ResizeObserver (collapse, charts, "+" rows, text size, width), new boxes with a MutationObserver. */
+		var ROW = 2, packRO = window.ResizeObserver ? new ResizeObserver(function (es) { es.forEach(function (e) { span(e.target); }); }) : null, watched = [];
+		function items() { var out = []; Array.prototype.forEach.call(grid.children, function (c) { if (getComputedStyle(c).display === 'contents') Array.prototype.forEach.call(c.children, function (k) { out.push(k); }); else out.push(c); }); return out; }
+		function on() { return grid.classList.contains('pc-masonry'); }
+		function span(c) {
+			if (!on()) { c.style.gridRowEnd = ''; return; }
+			var h = c.offsetHeight; if (!h) { c.style.gridRowEnd = ''; return; }
+			var cs = getComputedStyle(c), m = (parseFloat(cs.marginTop) || 0) + (parseFloat(cs.marginBottom) || 0);
+			c.style.gridRowEnd = 'span ' + Math.max(1, Math.ceil((h + m) / ROW));
+		}
+		function pack() {
+			var want = grid.classList.contains('pc-multi') && !grid.classList.contains('pc-big');
+			if (on() !== want) grid.classList.toggle('pc-masonry', want);
+			var its = items();
+			watched.forEach(function (c) { if (its.indexOf(c) < 0) { if (packRO) packRO.unobserve(c); c.style.gridRowEnd = ''; } });
+			its.forEach(function (c) { if (packRO && watched.indexOf(c) < 0) packRO.observe(c); span(c); });
+			watched = its;
+		}
+		if (window.MutationObserver) {
+			new MutationObserver(function (ms) { if (ms.some(function (m) { return m.target === grid || (m.type === 'childList' && m.target.parentNode === grid); })) pack(); })
+				.observe(grid, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+		}
+		window.PCMasonry = { pack: pack };
 		if (window.ResizeObserver) new ResizeObserver(function () { multi(); }).observe(grid); else $(window).on('resize', multi);
 		function saveView() { var o = {}; if (V.c !== 'a') o.c = V.c; if (V.s === 0) o.s = 0; if (V.w && Object.keys(V.w).length) o.w = V.w; if (Object.keys(o).length) CALCULATOR.writeJ(VKEY, o); else try { localStorage.removeItem(VKEY); } catch (e) {} }
 		var pop = null;
@@ -1206,14 +1243,16 @@ $(document).ready(function(){
 			document.head.appendChild(css2);
 			if (!V.w || typeof V.w !== 'object') V.w = {};
 			var W_ICO = '↔', BIG_ICO = '⤢', bigId = null;
-			var eqs = function () { return Array.prototype.filter.call(grid.children, function (e) { return e.classList && e.classList.contains('equation'); }); };
+			// 2026-12-07: the big view also steps through "My own calculations" cards (in page order, wherever they sit)
+			var eqs = function () { return Array.prototype.filter.call(document.querySelectorAll('.pc-eqs > .equation, .pc-mine-card'), function (e) { return e.id && (e.classList.contains('pc-mine-card') || e.parentNode === grid); }); };
+			var isMine = function (e) { return e && e.classList.contains('pc-mine-card'); };
 			function paintW(eq) {
 				var w = V.w[eq.id] || '';
 				eq.classList.toggle('pc-span-w', w === 'w'); eq.classList.toggle('pc-span-f', w === 'f');
 				var b = eq.querySelector('.pc-wbtn');
 				if (b) b.title = w === 'f' ? T('Width: the whole row (click for normal)') : w === 'w' ? T('Width: 2 columns (click for the whole row)') : T('Width: normal (click for 2 columns)');
 			}
-			eqs().forEach(function (eq) {
+			eqs().filter(function (e) { return !isMine(e); }).forEach(function (eq) {
 				var x = document.createElement('div'); x.className = 'pc-eqx';
 				x.innerHTML = '<button type="button" class="pc-tool pc-wbtn" aria-label="' + T('Width of this calculation') + '">' + W_ICO + '</button>' +
 					'<button type="button" class="pc-tool pc-bigbtn-eq" title="' + T('Show this calculation big') + '" aria-label="' + T('Show this calculation big') + '">' + BIG_ICO + '</button>';
@@ -1238,6 +1277,7 @@ $(document).ready(function(){
 			head.querySelector('.pc-bigclose').addEventListener('click', function () { setBig(null); });
 			// the sentence with the typed numbers in place of the boxes, and the first answer
 			function sentence(eq) {
+				if (isMine(eq)) return Array.prototype.map.call(eq.querySelectorAll('.pc-mine-w, .pc-mine-in'), function (n) { return n.tagName === 'INPUT' ? ' ' + (n.value.trim() || '__') + ' ' : n.textContent; }).join('').replace(/\s+/g, ' ').trim();
 				var row = eq.querySelector('.input-row'), box = row && row.querySelector('.eq-text'); if (!box) return '';
 				var out = '', walk = function (n) {
 					Array.prototype.forEach.call(n.childNodes, function (c) {
@@ -1255,8 +1295,8 @@ $(document).ready(function(){
 				list.forEach(function (eq, i) {
 					var t = document.createElement('button'); t.type = 'button'; t.className = 'pc-btab'; t.setAttribute('role', 'tab');
 					t.setAttribute('aria-current', eq.id === bigId ? 'true' : 'false');
-					var lab = CALCULATOR.getLabel ? CALCULATOR.getLabel(eq.id) : '';
-					var ans = eq.querySelector('.answer');
+					var lab = isMine(eq) ? (eq.getAttribute('data-lab') || '') : CALCULATOR.getLabel ? CALCULATOR.getLabel(eq.id) : '';
+					var ans = eq.querySelector(isMine(eq) ? '.pc-mine-ans b' : '.answer');
 					t.innerHTML = '<span class="pc-btn-n"></span><span class="pc-btn-s"></span><span class="pc-btn-a"></span>';
 					t.querySelector('.pc-btn-n').textContent = (i + 1) + (lab ? ' · ' + lab : '');
 					t.querySelector('.pc-btn-s').textContent = sentence(eq);
@@ -1273,9 +1313,14 @@ $(document).ready(function(){
 			function setBig(id) {
 				eqs().forEach(function (e) { e.classList.toggle('pc-bigeq', e.id === id); });
 				var was = bigId; bigId = id;
-				grid.classList.toggle('pc-big', !!id); head.hidden = tabs.hidden = !id;
+				grid.classList.toggle('pc-big', !!id); document.body.classList.toggle('pc-bigon', !!id); head.hidden = tabs.hidden = !id;
 				if (id) {
 					var eq = document.getElementById(id);
+					// an own card shown above the calculations: the Previous / Next bar goes above it, not under it
+					var mb = isMine(eq) && !grid.contains(eq) ? document.getElementById('pc-mine') : null;
+					if (mb) { if (head.nextSibling !== mb) mb.parentNode.insertBefore(head, mb); }
+					else if (head.nextSibling !== grid) grid.parentNode.insertBefore(head, grid);
+					if (isMine(eq) && eq.__pcc) setTimeout(function () { eq.__pcc.render(); }, 0);
 					if (eq.classList.contains('pc-collapsed')) { var tg = eq.querySelector('.pc-toggle'); if (tg) tg.click(); }
 					paintTabs();
 					if (!was) try { head.scrollIntoView({ block: 'nearest' }); } catch (e) {}
@@ -1284,7 +1329,7 @@ $(document).ready(function(){
 				if (PCChart) setTimeout(PCChart.renderAll, 0);
 			}
 			var tTab = 0;
-			document.addEventListener('input', function (e) { if (bigId && grid.contains(e.target)) { clearTimeout(tTab); tTab = setTimeout(paintTabs, 250); } }, true);
+			document.addEventListener('input', function (e) { if (bigId && (grid.contains(e.target) || (e.target.closest && e.target.closest('.pc-mine-card')))) { clearTimeout(tTab); tTab = setTimeout(paintTabs, 250); } }, true);
 			document.addEventListener('keydown', function (e) {
 				if (!bigId || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
 				var t = e.target, typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
@@ -1381,6 +1426,10 @@ $(document).ready(function(){
 			diff: ['% difference between A and B', function (a, b) { return Math.abs(a - b) / ((a + b) / 2) * 100; }, '%'],
 			ratio: ['A ÷ B', function (a, b) { return a / b; }, '']
 		};
+		var FX = {   // formula shown by the "?" (same style as the standard calculations' formula boxes)
+			add: 'A * (1 + B / 100)', sub: 'A * (1 - B / 100)', pctOf: 'A * B / 100', isPct: 'A / B * 100', change: '(B - A) / A * 100',
+			orig: 'A / (1 + B / 100)', origOff: 'A / (1 - B / 100)', whole: 'A / B * 100', diff: '|A - B| / ((A + B) / 2) * 100', ratio: 'A / B'
+		};
 		var CH = { isPct: 1, pctOf: 7, whole: 3, change: 4, diff: 5, add: 9, sub: 10 };   // formula -> standard calculation whose chart fits (inputs A, B in the same order)
 		var LET = ['A', 'B', 'C', 'D', 'E', 'F'];
 		// an own formula -> a function of the box values, or an error message
@@ -1459,6 +1508,10 @@ $(document).ready(function(){
 			'.pc-eqs.pc-big .pc-mine-card{display:none}.pc-mine-list.pc-mine-ingrid{display:contents}.pc-mine-ingrid .pc-mine-card{margin:0 0 1.2em;border-color:#1479c7;border-radius:0.5em}' +
 			'.pc-mine-pos{font:inherit;font-size:0.88em;border:0;background:none;color:#1479c7;text-decoration:underline;cursor:pointer;padding:0.3em 0.2em}.pc-mine-pos[hidden]{display:none}body.dark-mode .pc-mine-pos{color:#8cc4f2}' +
 			'.pc-mine-form code{color:#1d3d5c}body.dark-mode .pc-mine-form code{color:#e6ecf2}.pc-mine-ideas{margin:0 0 0.8em}.pc-mine-isl{display:flex;align-items:center;gap:0.5em;font-weight:700;font-size:0.92em;margin:0 0 0.45em}.pc-mine-isearch{flex:1;min-width:0;font:inherit;font-weight:400;padding:0.35em 0.6em;border:1px solid #9aa7b4;border-radius:999px;background:#fff;color:#1e2733}' +
+			'.pc-mine-card{padding-right:8.6em}body.pc-bigon .pc-mine-card:not(.pc-bigeq){display:none}.pc-mine-card.pc-bigeq{display:block !important;grid-column:1/-1;font-size:1.32em}' +
+			'@media (max-width:640px){.pc-mine-card{padding-right:4.6em}.pc-mine-tools{display:grid;grid-template-columns:repeat(2,1.9em)}.pc-mine-card.pc-bigeq{font-size:1.12em}}' +
+			'.pc-mine-ans b:empty+.pc-mine-say{visibility:hidden}.pc-mine-say{vertical-align:middle}.pc-mine-new{box-shadow:0 0 0 3px rgba(20,121,199,.45);transition:box-shadow .8s}' +
+			'.pc-mine-card .pc-mine-q{margin-right:0.6em;vertical-align:middle}.pc-mine-fx{line-height:1.4}.pc-mine-fx[hidden]{display:none}.pc-mine-fx .box-border__inside{margin:0.3em 0 0.1em;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}' +
 			'.pc-mine-ilist{display:flex;flex-wrap:wrap;gap:0.35em;max-height:1.5em;overflow:hidden;padding:1px}.pc-mine-ilist.pc-mine-open,.pc-mine-ilist.pc-mine-searching{max-height:12em;overflow:auto}' +
 			'.pc-mine-irow{display:flex;align-items:flex-start;gap:0.6em}.pc-mine-irow .pc-mine-ilist{flex:1 1 auto;min-width:0}' +
 			'.pc-mine-ilist .pc-mine-imore{border:0 !important;background:none !important;padding:0 0.2em !important}' +
@@ -1515,6 +1568,21 @@ $(document).ready(function(){
 			if (DEC !== '.') t = t.replace(/(\d)\.(\d)/g, '$1' + DEC + '$2');
 			return t + unit;
 		}
+		// 2026-12-07: the "?" formula box of a card: the formula with the numbers put in and "= answer", or the plain formula until every box is filled
+		var qOpen = typeof WeakSet === 'function' ? new WeakSet() : { has: function () { return false; }, add: function () {}, delete: function () {} };
+		function formulaText(c) {
+			var own = c.f === 'own', x = own ? String(c.x || '') : FX[c.f] || '';
+			x = x.replace(/[a-f]/g, function (L) { return L.toUpperCase(); }).replace(/\s+/g, ' ').trim();
+			var ans = answer(c); if (!ans) return x;
+			var val = function (L) {
+				var n = CALCULATOR.parseNum(own ? ((c.v && c.v[L]) || '') : (c[L.toLowerCase()] || ''));
+				var t = String(n); if (DEC !== '.') t = t.replace('.', DEC);
+				return n < 0 ? '(' + t + ')' : t;
+			};
+			var out = x.replace(/([0-9A-F)])?\s*([A-F])/g, function (m, pre, L) { return (pre ? pre + ' * ' : m.charAt(0) === ' ' ? ' ' : '') + val(L); });
+			return out + ' = ' + ans;
+		}
+		function paintQ(card, c) { var f = card.querySelector('.pc-mine-fx .formula'); if (f) f.textContent = formulaText(c); }
 		// the chart (only for the two-box kinds that match a standard calculation); hidden with the toolbar's Hide charts
 		// own formula: the value of box L that makes the answer equal target (secant steps, then a widening bracket + bisection); NaN = none found
 		function solveBox(c, L, target) {
@@ -1580,14 +1648,20 @@ $(document).ready(function(){
 			if (form.parentNode !== box) box.appendChild(form);   // the form may sit under a card being changed: never wiped with the list
 			$list.innerHTML = '';
 			list.forEach(function (c, i) {
-				var d = document.createElement('div'); d.className = 'pc-mine-card'; d.setAttribute('data-i', i);
+				var d = document.createElement('div'); d.className = 'pc-mine-card'; d.setAttribute('data-i', i); d.id = 'pc-mine-c' + i; d.setAttribute('data-lab', c.lab || '');
 				var BOX = function (k) { return '<input class="pc-mine-in" data-k="' + k + '" type="text" inputmode="decimal" autocomplete="off">'; };
 				var body = c.f === 'own'
 					? String(c.t).split(/(\{[A-F]\})/).map(function (part) { var m = /^\{([A-F])\}$/.exec(part); return m ? BOX(m[1]) : '<span class="pc-mine-w">' + esc(part) + '</span>'; }).join('')
 					: '<span class="pc-mine-w">' + esc(c.w[0]) + ' </span>' + BOX('a') + '<span class="pc-mine-w"> ' + esc(c.w[1]) + ' </span>' + BOX('b') + '<span class="pc-mine-w"> ' + esc(c.w[2]) + '</span>';
-				d.innerHTML = body + '<span class="pc-mine-ans">' + esc(c.lab || T('Answer')) + ': <b aria-live="polite"></b></span>' +
+				var qon = qOpen.has(c);
+				d.innerHTML = '<span class="button-icon pc-mine-q' + (qon ? ' selected' : '') + '" role="button" tabindex="0" aria-expanded="' + qon + '" title="' + esc(T('Formula')) + '" aria-label="' + esc(T('Formula')) + '">?</span>' +
+					body + '<span class="pc-mine-ans">' + esc(c.lab || T('Answer')) + ': <b aria-live="polite"></b>' +
+					(PCSay ? '<button type="button" class="pc-say pc-mine-say" title="' + esc(T('Read the answer aloud')) + '" aria-label="' + esc(T('Read the answer aloud')) + '">' + PCSay.icon + '</button>' : '') + '</span>' +
 					'<span class="pc-mine-tools"><button type="button" class="pc-mine-edit" title="' + esc(T('Change this calculation')) + '" aria-label="' + esc(T('Change this calculation')) + '">✎</button>' +
-					'<button type="button" class="pc-mine-del" title="' + esc(T('Remove this calculation')) + '" aria-label="' + esc(T('Remove this calculation')) + '">✕</button></span>';
+					(window.PCBig ? '<button type="button" class="pc-mine-big" title="' + esc(T('Show this calculation big')) + '" aria-label="' + esc(T('Show this calculation big')) + '">⤢</button>' : '') +
+					'<button type="button" class="pc-mine-dup" title="' + esc(T('Duplicate this calculation')) + '" aria-label="' + esc(T('Duplicate this calculation')) + '">⧉</button>' +
+					'<button type="button" class="pc-mine-del" title=""' + esc(T('Remove this calculation')) + '" aria-label="' + esc(T('Remove this calculation')) + '">✕</button></span>' +
+					'<div class="pc-mine-fx"' + (qon ? '' : ' hidden') + '><div class="box-border__inside"><span>' + esc(T('Formula')) + ':&nbsp;&nbsp;<span class="formula"></span></span></div></div>';
 				var ins = d.querySelectorAll('.pc-mine-in');
 				Array.prototype.forEach.call(ins, function (el) {
 					var k = el.getAttribute('data-k');
@@ -1595,11 +1669,13 @@ $(document).ready(function(){
 					else { el.value = c[k] || ''; el.setAttribute('aria-label', clip((k === 'a' ? c.w[0] : c.w[1]) + ' ' + k.toUpperCase(), 60)); }
 				});
 				d.querySelector('b').innerHTML = answer(c);
+				paintQ(d, c);
 				$list.appendChild(d);
 				if (SMART) Array.prototype.forEach.call(ins, function (el) { PCKit.smart(el, SMART); });
 				chartFor(d, c);
 			});
 			place();
+			if (window.PCBig) { var bid = PCBig.current(); if (bid && /^pc-mine-c/.test(bid)) PCBig.set(document.getElementById(bid) ? bid : null); }
 		}
 		$list.addEventListener('input', function (e) {
 			var el = e.target; if (!el.classList || !el.classList.contains('pc-mine-in')) return;
@@ -1608,18 +1684,51 @@ $(document).ready(function(){
 			if (c.f === 'own') { if (!c.v) c.v = {}; c.v[k] = val; card.querySelectorAll('.pc-mine-in[data-k="' + k + '"]').forEach(function (o) { if (o !== el) o.value = val; }); }
 			else c[k] = val;
 			card.querySelector('b').innerHTML = answer(c);
+			paintQ(card, c);
 			if (card.__pcc) card.__pcc.render();
 			clearTimeout(tSave); tSave = setTimeout(save, 400);
 		});
 		$list.addEventListener('click', function (e) {
 			var card = e.target.closest && e.target.closest('.pc-mine-card'); if (!card) return;
 			var i = +card.getAttribute('data-i');
+			var qb = e.target.closest('.pc-mine-q');
+			if (qb) {
+				var cq = list[i], fx = card.querySelector('.pc-mine-fx'), on = fx.hidden;
+				fx.hidden = !on; qb.classList.toggle('selected', on); qb.setAttribute('aria-expanded', String(on));
+				if (cq) { if (on) qOpen.add(cq); else qOpen.delete(cq); }
+				return;
+			}
+			if (e.target.closest('.pc-mine-say')) {
+				var sb = e.target.closest('.pc-mine-say'), wasOn = sb.classList.contains('is-on');
+				PCSay.stop(); if (wasOn) return;
+				var words = [];
+				Array.prototype.forEach.call(card.querySelectorAll('.pc-mine-w, .pc-mine-in'), function (n) {   // inputs sit inside PCKit's wrapper
+					if (n.classList.contains('pc-mine-w')) words.push(n.textContent);
+					else if (n.classList.contains('pc-mine-in')) words.push(' ' + n.value + ' ');
+				});
+				var ans = card.querySelector('.pc-mine-ans b').textContent; if (!ans) return;
+				var said = words.join('').replace(/\s+/g, ' ').replace(/ %/g, '%').trim().replace(/[?.:!]$/, '');
+				PCSay.speak(said + '. ' + (list[i] && list[i].lab || T('Answer')) + ': ' + ans + '.', sb);
+				return;
+			}
+			if (e.target.closest('.pc-mine-big')) { PCBig.set(PCBig.current() === card.id ? null : card.id); return; }
+			if (e.target.closest('.pc-mine-dup')) {
+				if (list.length >= 40) { CALCULATOR.toast(T('You can keep up to 40 of your own calculations.')); return; }
+				var copy = JSON.parse(JSON.stringify(list[i])); list.splice(i + 1, 0, copy); save(); paint();
+				var nc = $list.querySelector('.pc-mine-card[data-i="' + (i + 1) + '"]');
+				if (nc) { nc.classList.add('pc-mine-new'); setTimeout(function () { nc.classList.remove('pc-mine-new'); }, 1200); var fi = nc.querySelector('.pc-mine-in'); if (fi) { fi.focus(); try { fi.select(); } catch (e2) {} } }
+				return;
+			}
 			if (e.target.closest('.pc-mine-del')) {
 				var gone = list.splice(i, 1)[0]; save(); paint();
 				undo.hidden = false; undo.innerHTML = esc(T('Calculation removed.')) + ' <button type="button">' + esc(T('Undo')) + '</button>';
 				undo.querySelector('button').onclick = function () { list.splice(Math.min(i, list.length), 0, gone); save(); paint(); undo.hidden = true; };
 				clearTimeout(undo.__t); undo.__t = setTimeout(function () { undo.hidden = true; }, 8000);
 			} else if (e.target.closest('.pc-mine-edit')) openForm(i);
+		});
+
+		$list.addEventListener('keydown', function (e) {
+			if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('pc-mine-q')) { e.preventDefault(); e.target.click(); }
 		});
 
 		function openForm(idx) {
@@ -1661,7 +1770,7 @@ $(document).ready(function(){
 				dl.innerHTML = DL[f].map(function (v) { return '<option value="' + esc(v) + '">'; }).join('');
 				form.appendChild(dl); el.setAttribute('list', dl.id); el.setAttribute('autocomplete', 'off');
 			});
-			if (!window.MESPickList && !document.getElementById('mes-picklist-js')) { var pl = document.createElement('script'); pl.id = 'mes-picklist-js'; pl.src = '/main_js/pick-list.js?v=1'; pl.async = true; document.head.appendChild(pl); }
+			if (!window.MESPickList && !document.getElementById('mes-picklist-js')) { var pl = document.createElement('script'); pl.id = 'mes-picklist-js'; pl.src = 'js/pick-list.js'; pl.async = true; document.head.appendChild(pl); }
 			if (own) { q('t').value = c.t || ''; q('x').value = c.x || ''; q('lab2').value = c.lab || ''; q('u').value = c.u === '%' ? '%' : ''; }
 			else { q('w0').value = c.w[0] || ''; q('w1').value = c.w[1] || ''; q('w2').value = c.w[2] || ''; q('lab').value = c.lab || ''; }
 			var kind = own ? 'own' : 'two', exVals = null;
@@ -1805,5 +1914,11 @@ $(document).ready(function(){
 		}
 		history.replaceState(null, '', window.location.pathname + window.location.hash);
 	})();
+
+	// "Share your result" in the Comments box (main_js/mes-comments.js) asks the page for its share link (2026-12-13)
+	window.MESShareLink = function () {
+		var d = CALCULATOR.collect();
+		return CALCULATOR.isEmpty(d) ? null : { url: CALCULATOR.shareLink(), text: 'My calculation:' };
+	};
 
 });

@@ -17,14 +17,18 @@ Idempotent: wipes and regenerates www/ each run. Re-run whenever mes.fm/gpacalcu
 
 import re
 import shutil
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import app_ask  # noqa: E402  ("Ask in words" box, shared by the calculator apps)
 
 APP = Path(__file__).resolve().parent
 REPO = APP.parent
 SRC = REPO / "mes.fm" / "gpacalculator"
 WWW = APP / "www"
 EXT = "https://mes.fm"
-VERSION = "1.0.1"
+VERSION = "1.2"
 
 
 def balanced(fragment: str) -> str:
@@ -278,7 +282,8 @@ def main() -> None:
     js = js.replace("Your browser is blocking storage, so your courses will be lost when you close this tab.", "Storage is unavailable, so your courses will be lost when you close the app.").replace('"Saved in this browser."', '"Saved on this device."')
     js = js.replace('href="/', 'target="_blank" rel="noopener" href="%s/' % EXT)
     assert "gp-print" not in js, "script still has app-incompatible bits"
-    (WWW / "js" / "gpacalculator.js").write_text(js, encoding="utf-8")
+    (WWW / "js" / "gpacalculator.js").write_text(app_ask.enable(js, "gpacalculator.js"), encoding="utf-8")
+    app_ask.bundle(WWW)
 
     # logo-512.png has white rounded-corner padding; the app icon master is the same art cropped full-bleed
     from PIL import Image

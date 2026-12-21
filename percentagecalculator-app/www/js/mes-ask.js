@@ -534,8 +534,530 @@
 		var verbs = { factor: 'factor', factorise: 'factor', factorize: 'factor', expand: 'expand', simplify: 'simplify', 'partial fractions of': 'apart' };
 		for (var k in verbs) if (s.indexOf(k + ' ') === 0) return { op: 'cas', fn: verbs[k], q: tidy(raw.slice(k.length + 1)), said: k + ' ' + tidy(raw.slice(k.length + 1)) };
 		if ((m = /^(?:the )?limit of (.+?) as ([a-z]) (?:goes to|approaches|->|tends to) (\S+)$/i.exec(raw))) return { op: 'cas', fn: 'limit', q: 'limit(' + tidy(m[1]) + ', ' + m[2] + ', ' + m[3].replace(/infinity/i, 'oo') + ')', said: 'limit of ' + tidy(m[1]) + ' as ' + m[2] + ' → ' + m[3] };
-		var c0 = calc(text); if (c0) return { op: 'cas', fn: 'evaluate', q: c0.expr, said: c0.said };
+		// an equation / inequality in words ("x squared minus 4 = 6") is something to solve, even without the word "solve" (2026-12-12)
+		var c0 = calc(text); if (c0) return /[=<>\u2264\u2265\u2260]/.test(c0.expr) ? { op: 'solve', q: c0.expr, said: 'solve ' + c0.said } : { op: 'cas', fn: 'evaluate', q: c0.expr, said: c0.said };
 		return null;
+	}
+
+	/* ---------- grade questions in words (Final / Midterm Grade Calculators) ----------
+	 * MESAsk.grade("if my midterm is forty percent of the course and I have 72 what do I need on it to pass")
+	 *   -> {exam: "midterm", cur: 72, w: 40, target: 50, pass: 50, ...}
+	 * Fields (null when not said): cur = grade now, w = the exam's weight %, weights = {midterm, final, exam}, target = the grade wanted
+	 * (a pass = 50 unless another pass mark is said; letters use the common US scale: A = 93, B+ = 87 ...), score = a score already
+	 * known on the exam ("I got 65 on the midterm" / "if I get 70 on the final"), tlabel = "a pass" / "an A" when the target was a word.
+	 * exam = "midterm" | "final" | "both" | "exam" | null. said = short words for a preview line. null when nothing grade-like was found. */
+	var LETTER_PCT = { 'A+': 97, 'A': 93, 'A-': 90, 'B+': 87, 'B': 83, 'B-': 80, 'C+': 77, 'C': 73, 'C-': 70, 'D+': 67, 'D': 63, 'D-': 60, 'F': 0 };
+	function gLetter(l, sign, art) {
+		var up = l.toUpperCase();
+		if (l !== up) { if (!art) return null; if (up === 'A' && art !== 'an') return null; }   // lowercase letters only after "a / an" ("for a pass" is not an A)
+		var s = !sign ? '' : /\+|plus/.test(sign) ? '+' : '-';
+		if (up === 'F') s = '';
+		return LETTER_PCT.hasOwnProperty(up + s) ? { pct: LETTER_PCT[up + s], label: (up === 'A' || up === 'F' ? 'an ' : 'a ') + up + s } : null;
+	}
+	function grade(text) {
+		var o = clean(text);
+		if (!o) return null;
+		o = o.replace(/\bmid[\s-]?terms?\b/gi, 'midterm').replace(/\b(?:per ?cent(?:age)?|pct)\b/gi, '%').replace(/(\d)\s+%/g, '$1%')
+			.replace(/\bit'?s\b/gi, 'it is').replace(/\bi'?m\b/gi, 'i am').replace(/\bwhat'?s\b/gi, 'what is').replace(/\bi'?ve\b/gi, 'i have').replace(/\bi'?d\b/gi, 'i would')
+			.replace(/\bfinals\b/gi, 'final').replace(/\bfinal exam\b/gi, 'final').replace(/\bmidterm exam\b/gi, 'midterm').replace(/\b(?:out of|\/)\s*100\b/gi, '%')
+			.replace(/[,;:!?]+/g, ' , ').replace(/\s+/g, ' ').trim();
+		var s = o.toLowerCase();
+		if (!/\b(?:midterm|final|exam|test|grade|pass(?:ing)?|course|class|marks?|score|semester|term)\b/.test(s)) return null;
+		var EX = '(midterm|final|exam|test)', N = '(\\d+(?:\\.\\d+)?)(?!\\d|\\.\\d)', P = '\\s?%', A = '(?:(?:an?|the|my)\\s)?';
+		var r = { exam: null, cur: null, w: null, weights: { midterm: null, final: null, exam: null }, target: null, tlabel: '', score: null, pass: null, said: '' };
+		var hasMid = /\bmidterm\b/.test(s), hasFin = /\bfinal\b/.test(s);
+		r.exam = hasMid && hasFin ? 'both' : hasMid ? 'midterm' : hasFin ? 'final' : /\b(?:exam|test)\b/.test(s) ? 'exam' : null;
+		var used = [];   // [start, end] spans already read
+		function free(i, j) { for (var k = 0; k < used.length; k++) if (i < used[k][1] && j > used[k][0]) return false; return true; }
+		function take(re, fn) {          // run a global regex over s, call fn(match) for every match outside used spans; mark the span used when fn returns true
+			re.lastIndex = 0; var m;
+			while ((m = re.exec(s))) { if (free(m.index, m.index + m[0].length) && fn(m) !== false) used.push([m.index, m.index + m[0].length]); if (!m[0].length) re.lastIndex++; }
+		}
+		function exOf(w) { return /midterm/.test(w || '') ? 'midterm' : /final/.test(w || '') ? 'final' : 'exam'; }
+		function setW(ex, v) { v = n(v); if (!(v > 0 && v <= 100)) return false; if (r.weights[ex] == null) r.weights[ex] = v; }
+		// 1. a pass mark: "the pass mark is 60", "passing is 65", "60 is a pass", "you need 55 to pass" (55 = the mark)
+		take(/\bpass(?:ing)?(?: mark| grade| line| score)? (?:is |of |= ?|at )(?:an? )?(\d+(?:\.\d+)?)%?/g, function (m) { r.pass = n(m[1]); });
+		take(/(\d+(?:\.\d+)?)%? (?:is |counts as )(?:a |the )?pass(?:ing)?(?: mark| grade)?\b/g, function (m) { r.pass = n(m[1]); });
+		take(/\b(?:you )?need (?:an? )?(\d+(?:\.\d+)?)%? (?:overall )?to pass\b/g, function (m) { if (s.slice(Math.max(0, m.index - 2), m.index) === 'i ') return false; r.pass = n(m[1]); });
+		// 2. a score already on an exam: "I got 65 on the midterm", "if I get 70 on a 25% final", "my midterm score was 68", "scored 80 in the test"
+		take(new RegExp('\\b(?:got|get|scored?|scoring|getting|made|make|earned?|received?)\\s' + A + N + '(?:' + P + ')?\\s(?:on|in)\\s' + A + '(?:' + N + P + '\\s)?' + EX + '\\b', 'g'), function (m) {
+			r.score = n(m[1]); if (m[2]) setW(exOf(m[3]), m[2]); r.sexam = exOf(m[3]);
+		});
+		take(new RegExp('\\b' + EX + '\\s(?:score|mark|grade|result)\\s(?:was|is|of)\\s' + A + N, 'g'), function (m) { r.score = n(m[2]); r.sexam = exOf(m[1]); });
+		// 3. the weight: "the midterm is 40% of the course", "final is worth 30%", "counts for 25%", "a 30% midterm", "midterm 40%", "it is 30%"
+		take(new RegExp('\\b' + EX + '\\s(?:(?:is|will be|was)\\s)?(?:(?:worth|counts?|counting|weighs?|weighted|makes up|accounts for|carries|takes up)\\s)+(?:for\\s|as\\s|at\\s)?(?:about\\s)?' + N + '(?:' + P + ')?', 'g'), function (m) { return setW(exOf(m[1]), m[2]); });
+		take(new RegExp('\\b' + EX + '\\s(?:(?:is|will be|was)\\s)?(?:about\\s)?' + N + P + '(?:\\s(?:of\\s(?:the|my|our)\\s(?:\\w+\\s)?(?:course|class|grade|mark|total|semester|term)))?', 'g'), function (m) { return setW(exOf(m[1]), m[2]); });
+		take(new RegExp('\\b' + EX + '\\s(?:(?:is|will be|was)\\s)?(?:about\\s)?' + N + '\\sof\\s(?:the|my|our)\\s(?:\\w+\\s)?(?:course|class|grade|mark|total|semester|term)', 'g'), function (m) { return setW(exOf(m[1]), m[2]); });
+		take(new RegExp('\\b' + N + P + '\\s' + EX + '\\b', 'g'), function (m) { return setW(exOf(m[2]), m[1]); });
+		take(new RegExp('\\b' + EX + '\\sweight(?:ing)?\\s(?:is\\s|of\\s|=\\s?)?' + N, 'g'), function (m) { return setW(exOf(m[1]), m[2]); });
+		take(new RegExp('\\bweight(?:ing)?\\s(?:of\\s' + A + EX + '\\s)?(?:is\\s|of\\s|=\\s?)?' + N, 'g'), function (m) { return setW(exOf(m[1]), m[2]); });
+		take(new RegExp('\\b(?:(?:it|which|that)\\s(?:is\\s)?(?:worth|counts?(?:\\sfor)?|weighs|is)|worth|counts?\\sfor|weighs|weighted)\\s(?:about\\s)?' + N + '(?:' + P + ')?(?:\\sof\\s(?:the|my|our)\\s(?:\\w+\\s)?(?:course|class|grade|mark|total|semester|term))?', 'g'), function (m) {
+			if (!/%|of /.test(m[0]) && !/worth|count|weigh/.test(m[0])) return false;
+			return setW(r.exam === 'midterm' || r.exam === 'final' ? r.exam : 'exam', m[1]);
+		});
+		// 4. the grade now: "I have 72", "I have a 72 in the class", "my grade is 72", "I am at 68", "72% now", "currently 80", "had 80 before"
+		take(new RegExp('\\b(?:i\\s(?:have|had|got)(?:\\sgot)?|i\\sam\\s(?:currently\\s|sitting\\s)?(?:at|on)|sitting\\sat|currently(?:\\s(?:have|at|on))?|(?:my\\s)?(?:current|overall|class|course)(?:\\s(?:grade|mark|average|score))?(?:\\s(?:is|of))?|my\\s(?:grade|mark|average|score)(?:\\s(?:so\\sfar|right\\snow|now|currently|going\\sin))?\\s(?:is|was)|grade\\s(?:so\\sfar|right\\snow|now)(?:\\sis)?)\\s(?:an?\\s)?' + N + '(?:' + P + ')?', 'g'), function (m) { var v = n(m[1]); if (v < 0 || v > 150) return false; r.cur = v; });
+		take(new RegExp('\\b' + N + '(?:' + P + ')?\\s(?:right\\snow|now|currently|so\\sfar|at\\sthe\\smoment|before(?:\\sthe\\s' + EX + ')?|going\\sin(?:to)?(?:\\s(?:the|my)\\s' + EX + ')?|in\\sthe\\s(?:class|course))\\b', 'g'), function (m) { if (r.cur != null) return false; r.cur = n(m[1]); });
+		// a letter grade now: "I have a B", "currently a C+"
+		(function () {
+			var re = /\b(?:i (?:have|had)|i am at|currently|i am (?:on|getting)|sitting at)\s(?:(an?)\s)?([A-Fa-f])(\+|-| plus\b| minus\b)?(?![A-Za-z0-9])/gi, m;
+			while (r.cur == null && (m = re.exec(o))) {
+				if (!free(m.index, m.index + m[0].length)) continue;
+				var L = gLetter(m[2], m[3], m[1] && m[1].toLowerCase());
+				if (L) { r.cur = L.pct; used.push([m.index, m.index + m[0].length]); }
+			}
+		})();
+		// 5. the grade wanted: letters ("get an A", "keep a B+"), "to pass", numbers ("want 85", "end with 80", "for an 80", "85 overall")
+		(function () {
+			var re = /\b(?:get|keep|want|for|achieve|aim for|earn|reach|hit|finish with|end (?:up )?with|pull|stay at|bring it up to|raise it to|have|need)\s(?:(an?|the)\s)?([A-Fa-f])(\+|-| plus\b| minus\b)?(?![A-Za-z0-9])/gi, m;
+			while ((m = re.exec(o))) {
+				if (!free(m.index, m.index + m[0].length)) continue;
+				var L = gLetter(m[2], m[3], m[1] && m[1].toLowerCase());
+				if (L) { r.target = L.pct; r.tlabel = L.label; used.push([m.index, m.index + m[0].length]); break; }
+			}
+		})();
+		if (r.target == null) take(new RegExp('\\b(?:get|want|keep(?:\\sit)?(?:\\sat|\\sabove)?|achieve|aim\\sfor|earn|reach|hit|finish(?:\\sthe\\s(?:course|class))?\\s(?:with|at|on)|end(?:\\sup)?\\s(?:with|at|on)|target(?:\\sis|\\sof)?|goal(?:\\sis|\\sof)?|for|stay\\s(?:at|above)|bring\\sit\\sup\\sto|raise\\sit\\sto|to\\shave|need\\s(?:an?\\s)?(?:overall|final\\sgrade\\sof))\\s(?:an?\\s|at\\sleast\\s)?' + N + '(?:' + P + ')?(?!\\s?%?\\s(?:on|in)\\s(?:the|my|a|this)\\s' + EX + ')', 'g'), function (m) {
+			var v = n(m[1]); if (v < 0 || v > 110) return false; r.target = v;
+		});
+		if (r.target == null) take(new RegExp('\\b' + N + '(?:' + P + ')?\\s(?:overall|in\\sthe\\s(?:course|class)|for\\sthe\\s(?:course|class|semester|term)|final\\sgrade)\\b', 'g'), function (m) { r.target = n(m[1]); });
+		if (r.target == null && /\bpass(?:ing|ed)?\b/.test(s)) { r.target = r.pass != null ? r.pass : 50; r.tlabel = 'a pass'; if (r.pass == null) r.pass = 50; }
+		// 6. numbers nobody claimed: "72, final 30%, want 80" style lists
+		take(new RegExp(N + '(' + P + ')?', 'g'), function (m) {
+			var v = n(m[1]); if (v > 100) return false;
+			if (r.cur == null) r.cur = v; else if (r.target == null && r.score == null) r.target = v; else return false;
+		});
+		var ex = r.exam === 'both' ? (r.sexam === 'midterm' ? 'midterm' : 'final') : r.exam || 'exam';
+		r.w = r.weights[ex] != null ? r.weights[ex] : r.weights.exam != null ? r.weights.exam : r.weights.midterm != null ? r.weights.midterm : r.weights.final;
+		if (r.cur == null && r.w == null && r.target == null && r.score == null) return null;
+		var nm = ex === 'exam' ? 'the exam' : 'the ' + ex, bits = [];
+		if (r.cur != null) bits.push('grade now <b>' + fmtN(r.cur) + '%</b>');
+		if (r.w != null) bits.push(nm + ' counts <b>' + fmtN(r.w) + '%</b>');
+		if (r.score != null) bits.push('scored <b>' + fmtN(r.score) + '%</b> on ' + (r.sexam === 'final' ? 'the final' : r.sexam === 'midterm' ? 'the midterm' : nm));
+		if (r.target != null) bits.push('want <b>' + fmtN(r.target) + '%</b>' + (r.tlabel ? ' (' + r.tlabel + ')' : ''));
+		r.said = bits.join(' &middot; ');
+		delete r.sexam;
+		return r;
+	}
+
+	/* ---------- other languages for gpa() / bmi(): words are mapped to the English ones the readers know (case and accents kept, so course names stay as typed) ---------- */
+	function code2(lang) { return String(lang || 'en').toLowerCase().slice(0, 2); }
+	function prepLang(text, lang) {
+		var L = code2(lang), s = asciiDigits(String(text || '')).replace(/[。．]/g, '. ').replace(/[，、]/g, ', ').replace(/[；]/g, '; ').replace(/[।॥]/g, '. ').replace(/[¿¡؟]/g, ' ').replace(/،/g, ', ');
+		s = s.replace(/([\u3400-\u9fff])(?=[A-Za-z0-9%])/g, '$1 ').replace(/([A-Za-z0-9%+])(?=[\u3400-\u9fff])/g, '$1 ');   // 修15学分 -> 修 15 学分
+		if (!DOTDEC[L]) s = s.replace(/(\d),(\d)/g, '$1.$2');                                   // 1,75 m -> 1.75 m (Hindi / Arabic write 1,200 for thousands)
+		s = s.replace(/\b([12])\s?m\s?(\d{1,2})\b/g, function (m, a, b) { return a + '.' + (b.length === 1 ? b + '0' : b) + ' m'; });   // 1m75 / 1m7 -> 1.75 m / 1.70 m
+		return ' ' + s + ' ';
+	}
+	function wmap(s, list) {
+		list.forEach(function (x) {   // Chinese words have no spaces round them: replace those anywhere
+			if (typeof x[0] === 'string') x[0].split('|').forEach(function (w) { if (/[\u3400-\u9fff]/.test(w)) s = s.split(w).join(' ' + x[1] + ' '); });
+		});
+		list.forEach(function (x) { s = s.replace(typeof x[0] === 'string' ? new RegExp('(^|[\\s,.;:(])(?:' + x[0] + ')(?=[\\s,.;:)!?]|$)', 'gi') : x[0], typeof x[0] === 'string' ? '$1' + x[1] : x[1]); });
+		return s;
+	}
+	var BMI_WORDS = [
+		['kil[oó]gram(?:os?|mes?|my?|[oó]w|as?|m)|quilogramas?|quilos?|chilogrammi|chili|kilos?|kgs?|كيلوغرام|كيلو|كغ|كجم|किलोग्राम|किलो|किग्रा', 'kg'],
+		['cent[ií]m[eé]tr(?:os?|es?|i)|zentimeter|sentimeter|santimetre|santim|centymetr(?:ów|ow|y)|سنتيمتر|سنتي|سم|सेंटीमीटर|सेमी', 'cm'],
+		['m[eé]tr(?:os?|es?|i|y)|meter|metre|metr|mét|متر|मीटर', 'm'],
+		['libras?|livres?|libbre|funt(?:ów|ow|y)|pon|رطل|باوند|पाउंड', 'lb'],
+		['pi[eé]s|pie|pés|pieds?|piedi|fu(?:ss|ß)|stop[ay]?|kaki|قدم|اقدام|फुट|फीट', 'ft'],
+		['pulgadas?|polegadas?|pouces?|pollici|zoll|cali|inci|بوصة|بوصه|انش|इंच', 'in']
+	];
+	var GPA_WORDS = [
+		['cr[eé]ditos?|cr[eé]dits?|学分|क्रेडिट|unidades', 'credits'],
+		['promedio|moyenne|m[eé]dia|绩点|平均绩点|जीपीए', 'GPA'],
+		['pr[oó]xim[oa]|prochaine?|siguiente|अगले|अगला', 'next'], ['下学期|下个学期', 'next semester'],
+		['semestres?|trimestres?|सेमेस्टर|学期', 'semester'],
+		['llegar a|alcanzar|obtener|subir a|atteindre|obtenir|chegar a|alcançar|conseguir|达到|提高到|获得', 'get'],
+		['cu[aá]nto es|cu[aá]nto vale|combien fait|combien vaut|quanto [eé]|quanto vale', 'what is'],
+		['换算成|का', 'to'], ['convertir|convertis|converter|换算|बदलें', 'convert'],
+		['qu[eé] necesito|que me faut-il|o que preciso|需要多少|क्या चाहिए', 'what need'],
+		['mi|ma|mon|meu|minha|我的|मेरा|मेरी', 'my'], ['con|avec|com|已修', 'with'],
+		['y|et|和|及|और|तथा', 'and'], ['en|em|dans', 'in'],
+		['es de|est de|es|est|é|है|हैं|是多少|是|हो चुके हैं|कितना है|में', '']
+	];
+	function bmiLang(text, lang) { return wmap(prepLang(text, lang), BMI_WORDS); }
+	function gpaLang(text, lang) {
+		var s = wmap(prepLang(text, lang), GPA_WORDS);
+		s = s.replace(/(\d+(?:\.\d+)?)\s*(?:पाने|लाने|तक पहुँचने|तक पहुंचने)/g, 'get $1').replace(/\ba\s+(?=GPA\b)/gi, 'to ');   // Hindi: 3.3 पाने = get 3.3; es: 87% a GPA
+		return s.replace(/\s+/g, ' ').trim();
+	}
+
+	/* ---------- lists in words: "A in calculus 4 credits, B+ in history 3 credits" / "quizzes 88 worth 20%, final 81 worth 30%" ---------- */
+	function listPrep(text) {
+		var s = clean(text).replace(/\b(?:per ?cent|pct)\b/gi, '%').replace(/(\d)\s+%/g, '$1%').replace(/\bi'?m\b/gi, 'i am').replace(/\bit'?s\b/gi, 'it is').replace(/\bwhat'?s\b/gi, 'what is');
+		return s.replace(/[()]/g, ' ').replace(/\s+/g, ' ').trim();
+	}
+	function listItems(s) { return s.split(/\s*(?:[,;\n]|\band\b|\bthen\b|\bplus\b)\s*/i).map(function (x) { return x.trim(); }).filter(Boolean); }
+	var LETTER_TOK = /(?:^|\s)([A-Fa-f])(\+|-|\s?plus\b|\s?minus\b)?(?=\s|$)/;
+	function letterIn(x) {   // the letter grade in one list item ("an A in calc", "B+ in history", "a in calc")
+		x = x.replace(/\b(?:i got|got|i have|i had|with|had|earned)\s/gi, ' ').replace(/(?:^|\s)an?\s(?=[A-Fa-f](?:\+|-|\s?plus\b|\s?minus\b)?(?:\s|$))/gi, ' ');
+		var m = LETTER_TOK.exec(x); if (!m) return null;
+		if (m[1] === 'a' && !/^\s*(?:in|for|on)\s/i.test(x.slice(m.index + m[0].length))) return null;   // a lone lowercase "a" is the word, not an A (unless "a in calc")
+		var sign = m[2] ? (/\+|plus/i.test(m[2]) ? '+' : '-') : '';
+		return { g: m[1].toUpperCase() + (m[1].toUpperCase() === 'F' ? '' : sign), at: m.index, len: m[0].length };
+	}
+	var CRED = /(\d+(?:\.\d+)?)\s?(?:credits?(?:\s(?:hours?|points?|units?))?|credit-hours?|cr\b|crs\b|hours?\b|hrs?\b|units?\b|ects\b|sch\b)/i;
+	function nameOf(x) {
+		var m = /\b(?:in|for|on)\s+(?:the\s|my\s)?([a-z][\w&'. -]*?)\s*$/i.exec(x);
+		var nm = (m ? m[1] : x).replace(/\b(?:worth|weight(?:ed)?|counts?|credits?|units?|hours?|got|i|have|a|an|the|my|with|grade|score|of|is|was|at|in|for)\b/gi, ' ').replace(/[%\d.:=+-]+/g, ' ').replace(/\s+/g, ' ').trim();
+		return nm.length > 40 ? nm.slice(0, 40) : nm.replace(/^./, function (c) { return c.toUpperCase(); });
+	}
+
+	/* MESAsk.gpa(text) -> {courses: [{n, g, c}], prior: {gpa, credits}, plan: {target, credits}, conv, said} (fields null / [] when not said)
+	 *   "A in calculus 4 credits, B+ in history 3 credits, 87% in chem 3 credits"
+	 *   "my GPA is 3.2 with 60 credits, what do I need next semester with 15 credits to get a 3.5"
+	 *   "what is 87% as a GPA" / "what GPA is a B+" */
+	function gpa(text, lang) {
+		if (lang && code2(lang) !== 'en') text = gpaLang(text, lang);
+		var s = listPrep(text); if (!s) return null;
+		var low = s.toLowerCase(), r = { courses: [], prior: { gpa: null, credits: null }, plan: { target: null, credits: null }, conv: null, said: '' }, m;
+		// converting one grade
+		if ((m = /^(?:what(?: is)?|convert|turn|change|how much is)?\s*(?:an?\s)?(\d+(?:\.\d+)?%?|[A-Fa-f][+-]?)\s(?:as an?|in|to|into|on the|on a|equals?|is what)\s(?:gpa|grade points?|4\.0(?: scale)?|points)$/i.exec(s)) ||
+			(m = /^what (?:gpa|grade point|grade points) (?:is|does|do)?\s?(?:an?\s)?(\d+(?:\.\d+)?%?|[A-Fa-f][+-]?)(?:\s(?:give|get|equal|count as)(?:\s(?:me|you))?)?$/i.exec(s))) {
+			r.conv = /^[a-f]/i.test(m[1]) ? m[1].toUpperCase() : m[1]; r.said = 'convert <b>' + r.conv + '</b> to grade points'; return r;
+		}
+		// cumulative GPA so far, the GPA wanted, credits so far / next
+		if ((m = /\b(?:(?:my\s)?(?:current\s|cumulative\s|overall\s|cum\s)?gpa\s(?:is\s|of\s|was\s|=\s?)?(?:a\s)?|i (?:have|am at|got) an?\s)(\d{1,2}(?:\.\d+)?)/i.exec(s)) && +m[1] <= 10 && (/gpa/i.test(m[0]) || /gpa/i.test(low))) r.prior.gpa = n(m[1]);
+		else if ((m = /\b(\d{1,2}\.\d+)\s(?:cumulative\s|overall\s|current\s)?gpa\b/i.exec(s))) r.prior.gpa = n(m[1]);
+		var tre = /\b(?:get|raise|bring|pull|push|reach|to have|end(?: up)? with|graduate with|target(?: is| of)?|want|aim for|hit|keep|stay (?:at|above))\s(?:(?:it|my gpa|my cumulative gpa|my cum|my overall gpa|that)\s)?(?:up\s|back\s)?(?:to\s)?(?:an?\s|at least\s)?(\d{1,2}(?:\.\d+)?)(?![\d.]|\s?%|\s?credits?|\s(?:cumulative\s|current\s)?gpa\b)/gi;
+		while ((m = tre.exec(s))) if (+m[1] <= 10 && +m[1] !== r.prior.gpa) { r.plan.target = n(m[1]); break; }
+		var credRe = /(\d+(?:\.\d+)?)\s?(?:credits?(?:\shours?)?|credit-hours?|units?|hours?|hrs?)\b/gi, before;
+		while ((m = credRe.exec(s))) {
+			before = low.slice(Math.max(0, m.index - 45), m.index + m[0].length + 30);
+			var bcl = low.slice(Math.max(0, m.index - 30), m.index).split(/[,.;]/).pop(), acl = low.slice(m.index + m[0].length, m.index + m[0].length + 15).split(/[,.;]/)[0];
+			var nextish = /\b(?:next|taking|take|will|going to|upcoming|this (?:semester|term|year)|coming)\b/.test(bcl + ' ' + m[0] + ' ' + acl);
+			var afterTxt = low.slice(m.index + m[0].length, m.index + m[0].length + 25);
+			if (/^\s*(?:in|for)\s|\bin\s[a-z]/.test(afterTxt) && !/(?:so far|done|completed|earned|taken)/.test(afterTxt)) continue;   // a course's own credits
+			if (nextish && r.plan.credits == null) r.plan.credits = n(m[1]);
+			else if (r.prior.credits == null && /\b(?:gpa|so far|completed|done|earned|taken|have|with|over|after|across)\b/.test(before)) r.prior.credits = n(m[1]);
+		}
+		// course list (items with a letter or a % grade)
+		listItems(s).forEach(function (x) {
+			if ((/\bgpa\b/i.test(x) && !/\b(?:in|for)\s[a-z]/i.test(x)) || /\b(?:what|how|need|want|raise|next|semester|term)\b/i.test(x)) return;
+			var L = letterIn(x), c = CRED.exec(x), g = null, rest = x;
+			if (L) { g = L.g; rest = x.slice(0, L.at) + ' ' + x.slice(L.at + L.len); }
+			else { var p = /(\d+(?:\.\d+)?)\s?%/.exec(x); if (p) { g = p[1]; rest = x.replace(p[0], ' '); } else if (c) { var q = /(?:^|\s)(\d{2,3}(?:\.\d+)?)(?=\s|$)/.exec(x.replace(c[0], ' ')); if (q && +q[1] <= 100) { g = q[1]; rest = x.replace(q[1], ' '); } } }
+			if (!g) return;
+			if (c) rest = rest.replace(c[0], ' ');
+			r.courses.push({ n: nameOf(rest), g: g, c: c ? c[1] : '' });
+		});
+		if (!r.courses.length && r.prior.gpa == null && r.plan.target == null && r.prior.credits == null && r.plan.credits == null) return null;
+		var bits = [];
+		if (r.courses.length) bits.push('<b>' + r.courses.length + '</b> ' + (r.courses.length === 1 ? 'course' : 'courses') + ': ' + r.courses.slice(0, 4).map(function (c) { return (c.n ? c.n + ' ' : '') + '<b>' + c.g + (/^\d/.test(c.g) ? '%' : '') + '</b>' + (c.c ? ' (' + c.c + ' cr)' : ''); }).join(', ') + (r.courses.length > 4 ? ', &hellip;' : ''));
+		if (r.prior.gpa != null) bits.push('GPA so far <b>' + fmtN(r.prior.gpa) + '</b>');
+		if (r.prior.credits != null) bits.push('<b>' + fmtN(r.prior.credits) + '</b> credits so far');
+		if (r.plan.target != null) bits.push('want <b>' + fmtN(r.plan.target) + '</b>');
+		if (r.plan.credits != null) bits.push('<b>' + fmtN(r.plan.credits) + '</b> credits next');
+		r.said = bits.join(' &middot; ');
+		return r;
+	}
+
+	/* MESAsk.wavg(text) -> {rows: [{n, v, w}], said}: "quizzes 88 worth 20%, labs 92 worth 25%" / "85 with weight 2 and 90 with weight 3" /
+	 *   "average of 85, 90 and 72" (equal weights) */
+	function wavg(text) {
+		var s = listPrep(text).replace(/^(?:what is |find |calculate |work out )?(?:the )?(?:weighted )?(?:average|mean) of\s/i, ''); if (!s) return null;
+		var rows = [];
+		listItems(s).forEach(function (x) {
+			var w = null, m, rest = x;
+			if ((m = /\b(?:worth|weight(?:ed)?(?:\s(?:of|is|=))?|counts?(?:\sfor)?|at|x|times)\s(\d+(?:\.\d+)?)\s?%?/i.exec(rest)) || (m = /(\d+(?:\.\d+)?)\s?%\s?(?:of the (?:grade|course|class|total|mark))?(?=\s|$)/i.exec(rest)) || (m = CRED.exec(rest))) { w = m[1]; rest = rest.replace(m[0], ' '); }
+			var v = /(?:^|\s)(-?\d+(?:\.\d+)?)(?=\s|$|%)/.exec(rest);
+			if (!v) return;
+			rows.push({ n: nameOf(rest.replace(v[1], ' ')), v: v[1], w: w == null ? '' : w });
+		});
+		if (!rows.length || (rows.length === 1 && rows[0].w === '')) return null;
+		var any = rows.some(function (x) { return x.w !== ''; });
+		if (!any) rows.forEach(function (x) { x.w = '1'; });
+		return { rows: rows, said: '<b>' + rows.length + '</b> ' + (rows.length === 1 ? 'row' : 'rows') + ': ' + rows.slice(0, 5).map(function (x) { return (x.n ? x.n + ' ' : '') + '<b>' + x.v + '</b>' + (x.w !== '' ? ' &times; ' + x.w : ''); }).join(', ') + (rows.length > 5 ? ', &hellip;' : '') + (any ? '' : ' (equal weights)') };
+	}
+
+	/* MESAsk.bmi(text) -> {kg, cm, said}: "I'm 5 foot 10 and 180 pounds", "5'10 180lbs", "175 cm 70 kg", "1.75 m and 70 kilos", "6 ft, 12 stone 4" */
+	function bmi(text, lang) {
+		var other = lang && code2(lang) !== 'en';
+		if (other) text = bmiLang(text, lang);
+		var s = clean(text).toLowerCase().replace(/[’′]/g, "'").replace(/[”″]/g, '"').replace(/\bi'?m\b/g, 'i am'), m, cm = null, kg = null, imp = false;
+		if ((m = /(\d)\s?(?:'|ft\b|foot\b|feet\b)\s?(?:(\d{1,2}(?:\.\d+)?)\s?(?:"|''|in\b|inch(?:es)?\b)?)?/.exec(s))) { cm = (n(m[1]) * 12 + (m[2] ? n(m[2]) : 0)) * 2.54; imp = true; s = s.replace(m[0], ' '); }
+		else if ((m = /(\d{2,3}(?:\.\d+)?)\s?(?:in\b|inch(?:es)?\b|")/.exec(s))) { cm = n(m[1]) * 2.54; imp = true; s = s.replace(m[0], ' '); }
+		else if ((m = /(\d{3}(?:\.\d+)?|\d{2}\.\d+)\s?(?:cm\b|centimet(?:er|re)s?\b)/.exec(s))) { cm = n(m[1]); s = s.replace(m[0], ' '); }
+		else if ((m = /\b([12](?:\.\d+)?)\s?(?:m\b|met(?:er|re)s?\b)(?:\s?(\d{1,2})\b(?!\s?(?:kg|kilo|lb|pound|st)))?/.exec(s))) { cm = n(m[1]) * 100 + (m[2] ? n(m[2]) : 0); s = s.replace(m[0], ' '); }
+		if (cm == null && other && (m = /(?:^|\s)(1\.\d{1,2}|2\.[0-2]\d?)(?=\s|$)/.exec(s))) { cm = n(m[1]) * 100; s = s.replace(m[0], ' '); }       // "mido 1.75 y peso 70"
+		if (cm == null && other && (m = /(?:^|\s)(1[2-9]\d|2[0-2]\d)(?=\s|$)/.exec(s))) { cm = n(m[1]); s = s.replace(m[0], ' '); }
+		if ((m = /(\d{1,2})\s?(?:st\b|stone\b)\s?(?:(\d{1,2}(?:\.\d+)?)\s?(?:lbs?\b|pounds?\b)?)?/.exec(s))) { kg = (n(m[1]) * 14 + (m[2] ? n(m[2]) : 0)) * 0.45359237; imp = true; }
+		else if ((m = /(\d{2,3}(?:\.\d+)?)\s?(?:lbs?\b|pounds?\b)/.exec(s))) { kg = n(m[1]) * 0.45359237; imp = true; }
+		else if ((m = /(\d{2,3}(?:\.\d+)?)\s?(?:kgs?\b|kilos?\b|kilograms?\b)/.exec(s))) kg = n(m[1]);
+		else if ((m = /\b(?:weigh(?:s|ing)?|weight(?: is)?|at)\s(?:about\s)?(\d{2,3}(?:\.\d+)?)\b/.exec(s)) || (cm != null && (m = /(?:^|\s)(\d{2,3}(?:\.\d+)?)(?=\s|$)/.exec(s)))) kg = imp ? n(m[1]) * 0.45359237 : n(m[1]);
+		if (cm != null && !(cm > 50 && cm < 260)) cm = null;
+		if (kg != null && !(kg > 10 && kg < 400)) kg = null;
+		if (cm == null && kg == null) return null;
+		var bits = [];
+		if (cm != null) bits.push('height <b>' + (imp ? Math.floor(cm / 30.48 + 1e-9) + ' ft ' + fmtN(Math.round((cm / 2.54 - Math.floor(cm / 30.48 + 1e-9) * 12) * 10) / 10) + ' in' : fmtN(Math.round(cm * 10) / 10) + ' cm') + '</b>');
+		if (kg != null) bits.push('weight <b>' + (imp ? fmtN(Math.round(kg / 0.45359237 * 10) / 10) + ' lb' : fmtN(Math.round(kg * 10) / 10) + ' kg') + '</b>');
+		return { kg: kg == null ? null : Math.round(kg * 100) / 100, cm: cm == null ? null : Math.round(cm * 10) / 10, imperial: imp, said: bits.join(' &middot; ') };
+	}
+
+	/* MESAsk.body(text) -> {kg, cm, imperial, age, sex: 'm'|'f', act: sed|light|mod|very|extra, goal: kg a week (-1 .. 0.5), said} for BMR / TDEE / macros:
+	 *   "30 year old man, 5'10, 180 lbs, moderately active" / "45 year old woman, 165 cm, 68 kg, desk job, want to lose weight" */
+	function body(text) {
+		var s = clean(text).replace(/[’′]/g, "'"), low, m, r = { kg: null, cm: null, imperial: false, age: null, sex: null, act: null, goal: null, said: '' };
+		if ((m = /\b(\d{1,2})[\s-]?(?:years?|yrs?|y)[\s-]?(?:old\b|o\b)|\b(\d{1,2})\s?(?:yo|y\/o)\b|\b(?:age|aged|i am|i'm)\s(\d{1,2})(?=\s|,|$)(?!\s?(?:'|ft|foot|feet|cm|kg|lb|pounds?|st|m\b))/i.exec(s))) {
+			var a = n(m[1] || m[2] || m[3]); if (a >= 10 && a <= 100) { r.age = a; s = s.slice(0, m.index) + ' , ' + s.slice(m.index + m[0].length); }
+		}
+		if ((m = /\b(?:man|male|guy|boy|gentleman|he|husband|father|dad)\b/i.exec(s))) r.sex = 'm';
+		if ((m = /\b(?:woman|female|girl|lady|she|wife|mother|mom|mum)\b/i.exec(s))) r.sex = r.sex ? null : 'f';
+		low = s.toLowerCase();
+		r.act = /\b(?:extra(?:emely)? active|athlete|physical job|manual (?:job|labou?r)|twice a day|training twice)\b/.test(low) ? 'extra'
+			: /\b(?:very active|6[\s-]?(?:to|-)?\s?7 days|every day|daily exercise|exercise daily|train(?:ing)? daily)\b/.test(low) ? 'very'
+			: /\b(?:moderate(?:ly)?(?: active)?|3[\s-]?(?:to|-)?\s?5 days|[345] (?:days|times) a week)\b/.test(low) ? 'mod'
+			: /\b(?:light(?:ly)?(?: active)?|1[\s-]?(?:to|-)?\s?3 days|[12] (?:days|times) a week|walk(?:s|ing)? a bit)\b/.test(low) ? 'light'
+			: /\b(?:sedentary|desk job|office job|no exercise|don'?t exercise|do not exercise|inactive|sit(?:ting)? all day)\b/.test(low) ? 'sed' : null;
+		r.goal = /\blose (?:weight )?fast\b|\bcut hard\b/.test(low) ? -1 : /\blose (?:weight )?slowly\b/.test(low) ? -0.25 : /\b(?:lose|cut|cutting|slim down|drop)\b/.test(low) ? -0.5
+			: /\bgain (?:weight )?slowly\b|\blean bulk\b/.test(low) ? 0.25 : /\b(?:gain|bulk|bulking|build muscle|put on)\b/.test(low) ? 0.5 : /\b(?:maintain|keep my weight|stay the same)\b/.test(low) ? 0 : null;
+		var b = bmi(s.replace(/\b\d+[\s-]?(?:to|-)?\s?\d* (?:days|times) a week\b/gi, ' '));
+		if (b) { r.kg = b.kg; r.cm = b.cm; r.imperial = b.imperial; }
+		if (r.kg == null && r.cm == null && r.age == null && r.sex == null && r.act == null && r.goal == null) return null;
+		var bits = [], ACT = { sed: 'sedentary', light: 'lightly active', mod: 'moderately active', very: 'very active', extra: 'extra active' };
+		if (r.sex) bits.push(r.sex === 'm' ? 'male' : 'female');
+		if (r.age != null) bits.push('<b>' + r.age + '</b> years');
+		if (b && b.said) bits.push(b.said.replace(/height |weight /g, ''));
+		if (r.act) bits.push(ACT[r.act]);
+		if (r.goal != null) bits.push(r.goal < 0 ? 'lose ' + (-r.goal) + ' kg a week' : r.goal > 0 ? 'gain ' + r.goal + ' kg a week' : 'keep your weight');
+		r.said = bits.join(' &middot; ');
+		return r;
+	}
+
+	/* ---------- fitness readers (English): one-rep max, pace, calories burned, sleep, heart rate, protein, water ---------- */
+	function prepFit(text) { return clean(text).replace(/[’′]/g, "'").replace(/\bi'?m\b/gi, 'i am').replace(/\bit'?s\b/gi, 'it is').replace(/\bmins?\b/gi, 'minutes').replace(/\bhrs?\b/gi, 'hours'); }
+	function weightIn(s) {   // "180 lbs" / "80 kg" / "weigh 180 pounds" -> {kg, lb: true|false, at, len} (a unit is needed)
+		var m = /(\d{2,3}(?:\.\d+)?)\s?(lbs?|pounds?|kgs?|kilos?|kilograms?)\b/i.exec(s); if (!m) return null;
+		var lb = /^l|^p/i.test(m[2]), v = n(m[1]);
+		return { kg: Math.round((lb ? v * 0.45359237 : v) * 100) / 100, v: v, lb: lb, at: m.index, len: m[0].length };
+	}
+	function hhmm(h, mi) { return (h < 10 ? '0' : '') + h + ':' + (mi < 10 ? '0' : '') + mi; }
+	function clock(x) {      // "7", "7am", "6:30", "11 pm", "23:00", "noon", "midnight" -> "HH:MM"
+		if (/^noon$/i.test(x)) return '12:00'; if (/^midnight$/i.test(x)) return '00:00';
+		var m = /^(\d{1,2})(?:[:.](\d{2}))?\s?(a\.?m\.?|p\.?m\.?)?$/i.exec(x.trim()); if (!m) return null;
+		var h = +m[1], mi = +(m[2] || 0); if (h > 23 || mi > 59) return null;
+		if (m[3]) { var pm = /^p/i.test(m[3]); if (h === 12) h = pm ? 12 : 0; else if (pm) h += 12; }
+		return hhmm(h, mi);
+	}
+	var TIME_RE = '(\\d{1,2}(?:[:.]\\d{2})?\\s?(?:a\\.?m\\.?|p\\.?m\\.?)?|noon|midnight)';
+
+	/* MESAsk.lift("I benched 225 for 5 reps, I weigh 180 lbs") -> {w, u: 'kg'|'lb'|null, r, lift: bench|squat|deadlift|ohp|null, bw (in u), sex} */
+	function lift(text) {
+		var s = prepFit(text), low = s.toLowerCase(), m, r = { w: null, u: null, r: null, lift: null, bw: null, sex: null, said: '' };
+		if ((m = /\b(?:i\s)?(?:weigh|bodyweight|body weight|bw)\s(?:is\s)?(?:about\s)?(\d{2,3}(?:\.\d+)?)\s?(lbs?|pounds?|kgs?|kilos?)?/i.exec(s))) { r.bw = n(m[1]); if (m[2]) r.u = /^l|^p/i.test(m[2]) ? 'lb' : 'kg'; s = s.replace(m[0], ' '); }
+		r.lift = /\bbench(?:ed|ing)?\b/i.test(low) ? 'bench' : /\bsquat/i.test(low) ? 'squat' : /\bdead ?lift/i.test(low) ? 'deadlift' : /\b(?:overhead|military|shoulder) press|\bohp\b/i.test(low) ? 'ohp' : null;
+		if ((m = /(\d{1,3}(?:\.\d+)?)\s?(lbs?|pounds?|kgs?|kilos?)?\s?(?:x|×|for|times)\s?(\d{1,2})\b(?:\s?reps?)?/i.exec(s))) { r.w = n(m[1]); r.r = n(m[3]); if (m[2]) r.u = /^l|^p/i.test(m[2]) ? 'lb' : 'kg'; }
+		else if ((m = /\b(\d{1,2})\s?(?:x|×)\s?(\d{2,3}(?:\.\d+)?)\s?(lbs?|pounds?|kgs?|kilos?)?/i.exec(s))) { r.r = n(m[1]); r.w = n(m[2]); if (m[3]) r.u = /^l|^p/i.test(m[3]) ? 'lb' : 'kg'; }
+		else {
+			if ((m = /(\d{2,3}(?:\.\d+)?)\s?(lbs?|pounds?|kgs?|kilos?)\b/i.exec(s))) { r.w = n(m[1]); r.u = /^l|^p/i.test(m[2]) ? 'lb' : 'kg'; }
+			if ((m = /\b(\d{1,2})\s?(?:reps?|repetitions|times)\b/i.exec(s))) r.r = n(m[1]);
+		}
+		if (/\b(?:man|male|guy)\b/i.test(low)) r.sex = 'm'; else if (/\b(?:woman|female|girl|lady)\b/i.test(low)) r.sex = 'f';
+		if (r.w == null && r.r == null) return null;
+		var u = r.u || '';
+		r.said = [r.lift ? { bench: 'bench press', squat: 'squat', deadlift: 'deadlift', ohp: 'overhead press' }[r.lift] : '', r.w != null ? '<b>' + fmtN(r.w) + (u ? ' ' + u : '') + '</b>' : '', r.r != null ? '&times; <b>' + r.r + '</b> reps' : '', r.bw != null ? 'body weight ' + fmtN(r.bw) + (u ? ' ' + u : '') : ''].filter(Boolean).join(' &middot; ');
+		return r;
+	}
+
+	/* MESAsk.pace("I ran a 5k in 25 minutes") -> {d, du: km|mi, t: "h:mm:ss" | null, p: "m:ss" | null, pu: km|mi} (two of d / t / p) */
+	var RACE_M = [[/\bhalf[\s-]?marathon\b/i, 21.0975, 'km'], [/\bmarathon\b/i, 42.195, 'km'], [/\b(\d{1,3})\s?k\b/i, null, 'km'], [/\b(?:a|one)\s?mile\b/i, 1, 'mi']];
+	function dur(x) {   // "25 minutes", "1 hour 45 minutes", "1:45:30", "2 hours", "1h45", "25:30" -> seconds
+		var m;
+		if ((m = /^(\d{1,2}):(\d{2}):(\d{2})$/.exec(x))) return +m[1] * 3600 + +m[2] * 60 + +m[3];
+		if ((m = /^(\d{1,3}):(\d{2})$/.exec(x))) return +m[1] * 60 + +m[2];
+		var t = 0, any = false;
+		x.replace(/(\d+(?:\.\d+)?)\s?(hours?|h|minutes?|m|seconds?|secs?|s)\b/gi, function (_, v, u) { any = true; t += n(v) * (/^h/i.test(u) ? 3600 : /^m/i.test(u) ? 60 : 1); });
+		if ((m = /\b(\d+)\s?h\s?(\d{1,2})\b(?!\s?(?:m|s))/i.exec(x))) { any = true; t = +m[1] * 3600 + +m[2] * 60; }
+		return any ? Math.round(t) : null;
+	}
+	function hms(sec, short) { var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), ss = Math.round(sec % 60); return (h || !short ? h + ':' + (m < 10 ? '0' : '') : '') + m + ':' + (ss < 10 ? '0' : '') + ss; }
+	function pace(text) {
+		var s = prepFit(text).replace(/\bkilomet(?:er|re)s?\b/gi, 'km').replace(/\bmiles?\b/gi, 'mi').replace(/\bmetres?\b|\bmeters?\b/gi, 'm'), m, r = { d: null, du: 'km', t: null, p: null, pu: 'km', said: '' };
+		// pace first: "8 minute miles", "8:00 per mile", "5:30/km", "at 8 minute pace", "pace of 9:30"
+		if ((m = /(\d{1,2}(?::\d{2})?)\s?(?:minutes?\s)?(?:per|\/|a)\s?(km|mi)\b/i.exec(s)) || (m = /\b(\d{1,2}(?::\d{2})?)[\s-]?minutes?[\s-](km|mi)\b/i.exec(s))) {
+			r.p = /:/.test(m[1]) ? m[1] : m[1] + ':00'; r.pu = m[2].toLowerCase(); s = s.replace(m[0], ' ');
+		} else if ((m = /\b(?:at\s(?:an?\s)?|pace\s(?:of\s)?)(\d{1,2}(?::\d{2})?)\s?(?:minutes?\s)?pace\b|\bpace\s(?:of\s|is\s)?(\d{1,2}:\d{2})\b/i.exec(s))) { r.p = m[1] || m[2]; if (!/:/.test(r.p)) r.p += ':00'; r.pfree = true; s = s.replace(m[0], ' '); }
+		// distance
+		for (var i = 0; i < RACE_M.length && r.d == null; i++) if ((m = RACE_M[i][0].exec(s))) { r.d = RACE_M[i][1] != null ? RACE_M[i][1] : n(m[1]); r.du = RACE_M[i][2]; s = s.replace(m[0], ' '); }
+		if (r.d == null && (m = /(\d+(?:\.\d+)?)\s?(km|mi|m)\b(?!\s?(?:\/|per))/i.exec(s))) { var u = m[2].toLowerCase(); r.d = u === 'm' ? n(m[1]) / 1000 : n(m[1]); r.du = u === 'mi' ? 'mi' : 'km'; s = s.replace(m[0], ' '); }
+		if (r.pfree) r.pu = r.du;   // "10 miles at 8 minute pace" = 8 minutes a mile
+		delete r.pfree;
+		// time: "in 25 minutes", "in 1:45:30", "sub 2 hours", "under 4 hours", "finish in 3:30"
+		if ((m = /\b(?:in|under|sub|below|within|finish(?:ed)? in|time of|took)\s(?:about\s|a\s)?((?:\d+(?:\.\d+)?\s?(?:hours?|h|minutes?|m|seconds?|secs?|s)\b\s?(?:and\s)?)+|\d{1,2}:\d{2}(?::\d{2})?|\d+\s?h\s?\d{1,2})/i.exec(s))) { var sec = dur(m[1].replace(/\band\b/gi, ' ').trim()); if (sec) r.t = hms(sec, true); }
+		else if ((m = /\b(\d{1,2}:\d{2}:\d{2})\b/.exec(s))) r.t = m[1];
+		var have = (r.d != null) + (r.t != null) + (r.p != null);
+		if (!have) return null;
+		var dd = r.d != null ? fmtN(Math.round(r.d * 1000) / 1000) + ' ' + r.du : '';
+		r.said = [dd ? 'distance <b>' + dd + '</b>' : '', r.t ? 'time <b>' + r.t + '</b>' : '', r.p ? 'pace <b>' + r.p + ' / ' + r.pu + '</b>' : ''].filter(Boolean).join(' &middot; ');
+		return r;
+	}
+
+	/* MESAsk.burn("I ran 30 minutes at 6 mph and lifted weights for 45 minutes, I weigh 180 lbs") -> {kg, items: [{id, min, days}]} (ids of mes.fm/calories-burned-calculator) */
+	var BURN = [
+		[/\btrail run/, 'trail'], [/\bjog/, 'jog'], [/\b(?:ran|run|runs|running)\b/, 'run'], [/\bwalk(?:ed|ing)?\s(?:the\s|my\s)?dog/, 'dog'], [/\b(?:brisk(?:ly)?|power)\s?walk/, 'walk-4'], [/\bwalk/, 'walk'],
+		[/\bhik/, 'hike'], [/\bstair ?master|stair[\s-]climber/, 'stairm'], [/\b(?:climbed|climbing) stairs|\bstairs\b/, 'stairs'], [/\bspin(?:ning)?\b/, 'spin'], [/\b(?:stationary|exercise) bike|\bpeloton/, 'bike-stat'], [/\bmountain bik/, 'mtb'],
+		[/\b(?:bik|cycl|rode)/, 'bike-mod'], [/\bcrossfit/, 'crossfit'], [/\bhiit\b|\bbootcamp/, 'hiit'], [/\bcircuit/, 'circuit'], [/\bpush-?ups|\bsit-?ups|\bcalisthenics/, 'calis'],
+		[/\b(?:lift(?:ed|ing)?|weights?|weight training|strength training|gym)\b/, 'weights-v'], [/\belliptical/, 'elliptical'], [/\brow(?:ed|ing|er)\b/, 'row-mod'], [/\bzumba/, 'zumba'], [/\bdanc/, 'dance'],
+		[/\baerobics/, 'aerobics'], [/\bjump(?:ing|ed)? rope|\bskipping/, 'jump'], [/\bswim/, 'swim-l'], [/\bkayak/, 'kayak'], [/\bpaddle ?board/, 'sup'], [/\bski(?:ing|ed)?\b/, 'ski-dh'], [/\bsnowboard/, 'snow'],
+		[/\bskat/, 'skate-ice'], [/\bbasketball/, 'basket'], [/\b(?:soccer|football)/, 'soccer'], [/\b(?:table tennis|ping pong)/, 'tt'], [/\btennis/, 'tennis-s'], [/\bbadminton/, 'bad'], [/\bvolleyball/, 'vball'],
+		[/\bgolf/, 'golf-w'], [/\bbox(?:ing|ed)\b/, 'box'], [/\b(?:karate|judo|taekwondo|martial arts)/, 'martial'], [/\bclimb/, 'climb'], [/\bpickleball/, 'pickle'], [/\b(?:baseball|softball)/, 'baseball'],
+		[/\brugby/, 'rugby'], [/\bhockey/, 'hockey'], [/\b(?:squash|racquetball)/, 'squash'], [/\bvacuum/, 'vac'], [/\b(?:clean|housework)/, 'clean'], [/\bgarden/, 'garden'], [/\bmow/, 'mow'], [/\bshovel/, 'shovel'],
+		[/\bcook/, 'cook'], [/\b(?:power|vinyasa) yoga|\byoga (?:power|vinyasa)/, 'yoga-p'], [/\byoga/, 'yoga'], [/\bpilates/, 'pilates'], [/\bstretch/, 'stretch'], [/\btai chi/, 'taichi'], [/\bmeditat/, 'med']
+	];
+	function burn(text) {
+		var s = prepFit(text), w = weightIn(s), items = [];
+		if (w) s = s.slice(0, w.at) + ' , ' + s.slice(w.at + w.len);
+		s.split(/\s*(?:,|;|\band then\b|\bthen\b|\band\b|\bplus\b)\s*/i).forEach(function (part) {
+			var low = part.toLowerCase(), id = null, m, k;
+			for (k = 0; k < BURN.length; k++) if (BURN[k][0].test(low)) { id = BURN[k][1]; break; }
+			var mn = null;
+			if ((m = /(\d+(?:\.\d+)?)\s?(hours?|h|minutes?)\b/.exec(low))) mn = n(m[1]) * (/^h/.test(m[2]) ? 60 : 1);
+			else if (/\bhalf an hour\b/.test(low)) mn = 30; else if (/\ban hour\b/.test(low)) mn = 60;
+			if ((m = /(\d+(?:\.\d+)?)\s?minutes? and (\d+)/.exec(low))) mn = mn;
+			if (!id) { if (mn != null && items.length && items[items.length - 1].min == null) items[items.length - 1].min = mn; return; }
+			if (id === 'run' || id === 'walk') {
+				var sp = null;
+				if ((m = /(\d+(?:\.\d+)?)\s?(?:mph|miles? (?:an|per) hour)/.exec(low))) sp = n(m[1]);
+				else if ((m = /(\d+(?:\.\d+)?)\s?(?:km\/h|kph|kmh|km per hour)/.exec(low))) sp = n(m[1]) / 1.609344;
+				else if ((m = /(\d{1,2})(?::(\d{2}))?[\s-]?(?:minutes?[\s-])?(?:per |\/|a )?miles?\b/.exec(low)) && id === 'run') sp = 60 / (+m[1] + (+m[2] || 0) / 60);
+				if (id === 'run') { var R = [5, 6, 7, 8, 10], best = 6; if (sp) R.forEach(function (x) { if (Math.abs(60 / x - 60 / sp) < Math.abs(60 / best - 60 / sp)) best = x; });  id = 'run-' + best; }
+				else id = sp == null ? 'walk-3' : sp < 2.5 ? 'walk-slow' : sp < 3.5 ? 'walk-3' : 'walk-4';
+			}
+			var days = /\bevery ?day\b|\bdaily\b|\b7 days\b/.test(low) ? 7 : (m = /(\d)\s?(?:times|days|x)\s?(?:a|per)\s?week/.exec(low)) ? +m[1] : /\btwice a week\b/.test(low) ? 2 : /\bonce a week\b/.test(low) ? 1 : 1;
+			items.push({ id: id, min: mn, days: days });
+		});
+		items.forEach(function (x) { if (x.min == null) x.min = 30; x.min = Math.max(1, Math.min(1440, Math.round(x.min))); });
+		if (!items.length && !w) return null;
+		return { kg: w ? w.kg : null, lb: w ? w.lb : false, items: items };
+	}
+
+	/* MESAsk.sleep("I need to wake up at 6:30") -> {mode: wake|bed|now, time: "HH:MM"} */
+	function sleep(text) {
+		var s = prepFit(text).toLowerCase(), m;
+		if (/\b(?:going to (?:bed|sleep)|go to (?:bed|sleep)|fall asleep|sleep|bed)\s(?:right\s)?now\b|\bif i (?:sleep|go to bed) now\b/.test(s)) return { mode: 'now', time: null, said: 'going to bed <b>now</b>' };
+		var bed = /\b(?:bed|bedtime|go to sleep|going to sleep|fall asleep|sleep at|asleep at|sleep by|in bed by|turn in)\b/.test(s), wake = /\b(?:wake|waking|get up|getting up|alarm|be up|up at|up by)\b/.test(s);
+		if ((m = new RegExp('\\b(?:wake(?: up)?|waking(?: up)?|get(?:ting)? up|alarm(?: is)?(?: set)?(?: for)?|be up|up)\\s(?:at|by|for)?\\s?' + TIME_RE, 'i').exec(s)) && clock(m[1])) return { mode: 'wake', time: clock(m[1]), said: 'wake up at <b>' + clock(m[1]) + '</b>' };
+		if ((m = new RegExp('\\b(?:bed|bedtime(?: is)?|sleep|asleep|turn in)\\s(?:at|by|around)?\\s?' + TIME_RE, 'i').exec(s)) && clock(m[1])) return { mode: 'bed', time: clock(m[1]), said: 'bedtime <b>' + clock(m[1]) + '</b>' };
+		if ((m = new RegExp('\\b(?:at|by)\\s' + TIME_RE, 'i').exec(s)) && clock(m[1]) && (bed || wake)) return { mode: wake && !bed ? 'wake' : 'bed', time: clock(m[1]), said: (wake && !bed ? 'wake up at <b>' : 'bedtime <b>') + clock(m[1]) + '</b>' };
+		return null;
+	}
+
+	/* MESAsk.heart("I am 40 and my resting heart rate is 60") -> {age, rest, max} */
+	function heart(text) {
+		var s = clean(text), r = { age: null, rest: null, max: null }, m;
+		if ((m = /\b(?:max(?:imum)?|peak)\s(?:heart rate|hr|pulse)?\s?(?:is|of)?\s?(\d{3})\b|\b(\d{3})\s?(?:bpm)?\s?(?:max|maximum)\b/i.exec(s))) { r.max = n(m[1] || m[2]); s = s.replace(m[0], ' '); }
+		if ((m = /\b(?:resting|rhr|rest)\s(?:heart rate|hr|pulse)?\s?(?:is|of|at)?\s?(?:about\s)?(\d{2,3})\b|\b(\d{2,3})\s?(?:bpm)?\s?(?:resting|at rest)\b/i.exec(s))) { r.rest = n(m[1] || m[2]); s = s.replace(m[0], ' '); }
+		if ((m = /\b(\d{2})[\s-]?(?:years?|yrs?)[\s-]?old\b|\b(\d{2})\s?yo\b|\b(?:age|aged|i am)\s(\d{2})\b/i.exec(s))) r.age = n(m[1] || m[2] || m[3]);
+		if (r.rest != null && !(r.rest >= 30 && r.rest <= 120)) r.rest = null;
+		if (r.max != null && !(r.max >= 120 && r.max <= 230)) r.max = null;
+		if (r.age == null && r.rest == null && r.max == null) return null;
+		r.said = [r.age != null ? 'age <b>' + r.age + '</b>' : '', r.rest != null ? 'resting <b>' + r.rest + '</b> bpm' : '', r.max != null ? 'max <b>' + r.max + '</b> bpm' : ''].filter(Boolean).join(' &middot; ');
+		return r;
+	}
+
+	/* MESAsk.protein / water = body() + their own extras */
+	function protein(text) {
+		var r = body(text), low = clean(text).toLowerCase(), g = null, d = null;
+		g = /\bbreast ?feeding|\bnursing\b/.test(low) ? 'bf' : /\bpregnan/.test(low) ? 'preg' : /\b(?:build|gain|put on) (?:some )?muscle|\bbulk|\bbodybuild/.test(low) ? 'muscle'
+			: /\b(?:lose|cut|cutting|lose fat|drop)\b/.test(low) ? 'cut' : /\b(?:runner|cyclist|marathon|triathl|endurance|swimmer)/.test(low) ? 'endurance' : r && r.age >= 65 ? 'older' : /\b(?:exercise|work out|workout|active|gym|train)/.test(low) ? 'active' : null;
+		d = /\bvegan\b/.test(low) ? 'vegan' : /\bvegetarian\b/.test(low) ? 'veg' : null;
+		if (!r && !g && !d) return null;
+		r = r || { kg: null, cm: null, said: '' }; r.goal = g; r.diet = d;
+		r.said = [r.kg != null ? '<b>' + fmtN(r.imperial ? Math.round(r.kg / 0.45359237) : r.kg) + (r.imperial ? ' lb' : ' kg') + '</b>' : '', g ? { bf: 'breastfeeding', preg: 'pregnant', muscle: 'build muscle', cut: 'lose fat', endurance: 'endurance', older: 'over 65', active: 'active' }[g] : '', d ? (d === 'veg' ? 'vegetarian' : 'vegan') : ''].filter(Boolean).join(' &middot; ');
+		return r;
+	}
+	function water(text) {
+		var r = body(text), low = prepFit(text).toLowerCase(), m, ex = null, cl = null, st = null;
+		if ((m = /\b(?:exercise|work out|workout|train|run|walk|gym|play)\w*\s(?:for\s)?(?:about\s)?(\d+(?:\.\d+)?)\s?(hours?|minutes?)/.exec(low)) || (m = /(\d+(?:\.\d+)?)\s?(hours?|minutes?)\s(?:of\s)?(?:exercise|workout|training|running|sport)/.exec(low))) ex = Math.round(n(m[1]) * (/^h/.test(m[2]) ? 60 : 1));
+		else if (/\b(?:exercise|work out)\s(?:for\s)?an hour\b|\ban hour of exercise\b/.test(low)) ex = 60;
+		else if (/\bdon'?t exercise\b|\bno exercise\b|\bsedentary\b/.test(low)) ex = 0;
+		cl = /\bvery hot|\bhumid|\bscorching|\btropical/.test(low) ? 'vhot' : /\bhot\b/.test(low) ? 'hot' : /\bwarm\b/.test(low) ? 'warm' : /\b(?:cool|cold|air[\s-]?condition)/.test(low) ? 'cool' : /\bmild\b|\btemperate\b/.test(low) ? 'temp' : null;
+		st = /\bbreast ?feeding|\bnursing\b/.test(low) ? 'bf' : /\bpregnan/.test(low) ? 'preg' : null;
+		if (st && r && !r.sex) r.sex = 'f';
+		if (!r && ex == null && !cl && !st) return null;
+		r = r || { kg: null, sex: st ? 'f' : null }; r.ex = ex; r.cl = cl; r.st = st;
+		r.said = [r.sex ? (r.sex === 'm' ? 'male' : 'female') : '', r.kg != null ? '<b>' + fmtN(r.imperial ? Math.round(r.kg / 0.45359237) : r.kg) + (r.imperial ? ' lb' : ' kg') + '</b>' : '', ex != null ? '<b>' + ex + '</b> minutes of exercise' : '', cl ? { vhot: 'very hot', hot: 'hot', warm: 'warm', cool: 'cool', temp: 'mild' }[cl] + ' weather' : '', st ? (st === 'bf' ? 'breastfeeding' : 'pregnant') : ''].filter(Boolean).join(' &middot; ');
+		return r;
+	}
+
+	/* ---------- words for the boxes on the translated pages (examples are checked by tool_apps_src/mes-ask-tests.js) ---------- */
+	var BOX_UI = {
+		en: ['Fill in', 'Reads as:', 'press Enter', 'Try:'], es: ['Rellenar', 'Entendido:', 'pulsa Intro', 'Prueba:'], pt: ['Preencher', 'Entendi:', 'tecle Enter', 'Experimente:'],
+		id: ['Isi', 'Terbaca:', 'tekan Enter', 'Coba:'], fr: ['Remplir', 'Compris :', 'appuyez sur Entrée', 'Essayez :'], de: ['Ausfüllen', 'Verstanden:', 'Enter drücken', 'Beispiele:'],
+		it: ['Compila', 'Ho capito:', 'premi Invio', 'Prova:'], tr: ['Doldur', 'Anlaşılan:', 'Enter\u2019a basın', 'Deneyin:'], vi: ['Điền', 'Đã hiểu:', 'nhấn Enter', 'Thử:'],
+		pl: ['Uzupełnij', 'Rozumiem:', 'naciśnij Enter', 'Spróbuj:'], ar: ['املأ', 'فهمت:', 'اضغط Enter', 'جرّب:'], hi: ['भरें', 'समझा गया:', 'Enter दबाएँ', 'आज़माएँ:'], zh: ['填入', '理解为：', '按回车', '试试：']
+	};
+	var TEXT = {
+		bmi: {
+			en: { label: 'Say it in words', ph: "e.g. I'm 5 foot 10 and 180 pounds", ex: ["I'm 5 foot 10 and 180 pounds", '175 cm and 70 kg', "5'4 and 130 lbs"], hint: 'Say your height and weight, e.g. &ldquo;5 foot 10, 180 pounds&rdquo; or &ldquo;175 cm, 70 kg&rdquo;.', done: 'Your BMI is <b>{v}</b>. Details below.', noW: 'Now add your weight.', noH: 'Now add your height.' },
+			es: { label: 'Dilo con palabras', ph: 'p. ej. mido 1,75 m y peso 70 kilos', ex: ['Mido 1,75 m y peso 70 kilos', '170 cm y 65 kg', '5 pies 7 pulgadas, 150 libras'], hint: 'Escribe tu altura y tu peso.', done: 'Tu IMC es <b>{v}</b>. Más detalles abajo.', noW: 'Falta tu peso.', noH: 'Falta tu altura.' },
+			pt: { label: 'Diga com palavras', ph: 'ex. tenho 1,75 m e peso 70 quilos', ex: ['Tenho 1,75 m e peso 70 quilos', '170 cm e 65 kg', '1,62 m, 58 kg'], hint: 'Escreva sua altura e seu peso.', done: 'Seu IMC é <b>{v}</b>. Detalhes abaixo.', noW: 'Falta o seu peso.', noH: 'Falta a sua altura.' },
+			id: { label: 'Tulis dengan kata-kata', ph: 'mis. tinggi 170 cm, berat 65 kg', ex: ['Tinggi 170 cm, berat 65 kg', 'Tinggi 1,60 m berat 52 kilo', '158 cm 50 kg'], hint: 'Tulis tinggi dan berat badan Anda.', done: 'BMI Anda <b>{v}</b>. Detailnya di bawah.', noW: 'Tambahkan berat badan Anda.', noH: 'Tambahkan tinggi badan Anda.' },
+			fr: { label: 'Dites-le avec des mots', ph: 'ex. je mesure 1m75 et je pèse 70 kilos', ex: ['Je mesure 1m75 et je pèse 70 kilos', '170 cm et 65 kg', '1,62 m, 58 kg'], hint: 'Écrivez votre taille et votre poids.', done: 'Votre IMC est de <b>{v}</b>. Détails ci-dessous.', noW: 'Ajoutez votre poids.', noH: 'Ajoutez votre taille.' },
+			de: { label: 'In Worten sagen', ph: 'z. B. ich bin 1,80 m groß und wiege 80 Kilo', ex: ['Ich bin 1,80 m groß und wiege 80 Kilo', '170 cm und 65 kg', '1,65 m, 60 kg'], hint: 'Schreiben Sie Größe und Gewicht.', done: 'Ihr BMI ist <b>{v}</b>. Details unten.', noW: 'Fehlt noch: Ihr Gewicht.', noH: 'Fehlt noch: Ihre Größe.' },
+			it: { label: 'Dillo a parole', ph: 'es. sono alto 1,75 m e peso 70 chili', ex: ['Sono alto 1,75 m e peso 70 chili', '170 cm e 65 kg', '1,60 m, 55 kg'], hint: 'Scrivi altezza e peso.', done: 'Il tuo BMI è <b>{v}</b>. Dettagli qui sotto.', noW: 'Manca il peso.', noH: 'Manca l\u2019altezza.' },
+			tr: { label: 'Kelimelerle yazın', ph: '\u00f6rn. boyum 1,75 m, kilom 70', ex: ['Boyum 1,75 m, kilom 70', '170 cm 65 kg', 'boy 160 santim, 55 kilo'], hint: 'Boyunuzu ve kilonuzu yazın.', done: 'Vücut kitle indeksiniz <b>{v}</b>. Ayrıntılar aşağıda.', noW: 'Kilonuzu da yazın.', noH: 'Boyunuzu da yazın.' },
+			vi: { label: 'Nói bằng lời', ph: 'vd. tôi cao 1m70 nặng 65 kg', ex: ['Tôi cao 1m70 nặng 65 kg', 'cao 1m58 nặng 50 kg', '165 cm 60 kg'], hint: 'Viết chiều cao và cân nặng của bạn.', done: 'Chỉ số BMI của bạn là <b>{v}</b>. Chi tiết bên dưới.', noW: 'Thêm cân nặng của bạn.', noH: 'Thêm chiều cao của bạn.' },
+			pl: { label: 'Powiedz słowami', ph: 'np. mam 1,80 m wzrostu i ważę 80 kg', ex: ['Mam 1,80 m wzrostu i ważę 80 kg', '170 cm i 65 kg', '1,65 m, 60 kg'], hint: 'Wpisz wzrost i wagę.', done: 'Twoje BMI wynosi <b>{v}</b>. Szczegóły poniżej.', noW: 'Dodaj swoją wagę.', noH: 'Dodaj swój wzrost.' },
+			ar: { label: 'قلها بالكلمات', ph: 'مثلاً: طولي 175 سم ووزني 70 كيلو', ex: ['طولي 175 سم ووزني 70 كيلو', '170 سم و 65 كغ', '160 سم و 55 كيلو'], hint: 'اكتب طولك ووزنك.', done: 'مؤشر كتلة جسمك <b>{v}</b>. التفاصيل بالأسفل.', noW: 'أضف وزنك.', noH: 'أضف طولك.' },
+			hi: { label: 'शब्दों में बताएँ', ph: 'जैसे मेरी लंबाई 5 फुट 6 इंच और वज़न 65 किलो है', ex: ['मेरी लंबाई 5 फुट 6 इंच और वज़न 65 किलो है', '170 सेमी और 65 किलो', '5 फीट 2 इंच, 50 किलो'], hint: 'अपनी लंबाई और वज़न लिखें।', done: 'आपका BMI <b>{v}</b> है। पूरी जानकारी नीचे।', noW: 'अब अपना वज़न लिखें।', noH: 'अब अपनी लंबाई लिखें।' }
+		},
+		gpa: {
+			en: { label: 'Ask in words', ph: 'e.g. A in calculus 4 credits, B+ in history 3 credits', ex: ['A in calculus 4 credits, B+ in history 3 credits, 87% in chem 3 credits', 'My GPA is 3.2 with 60 credits. What do I need next semester with 15 credits to get a 3.3?', 'What is 87% as a GPA?'], hint: 'List your courses with a grade and credits, ask what you need next term, or ask what a grade is in GPA points.', added: 'Added {n} course(s): term GPA <b>{g}</b>.', still: 'Still to fill in:' },
+			es: { label: 'Pregunta con palabras', ph: 'p. ej. A en Cálculo 4 créditos, B+ en Historia 3 créditos', ex: ['A en Cálculo 4 créditos, B+ en Historia 3 créditos, 87% en Química 3 créditos', 'Mi promedio es 3,2 con 60 créditos. ¿Qué necesito el próximo semestre con 15 créditos para llegar a 3,3?', '¿Cuánto es 87% en GPA?'], hint: 'Escribe tus materias con nota y créditos, pregunta qué necesitas el próximo semestre o cuánto es una nota en GPA.', added: '{n} materia(s) añadida(s): GPA del periodo <b>{g}</b>.', still: 'Falta:' },
+			fr: { label: 'Demandez avec des mots', ph: 'ex. A en Calcul 4 crédits, B+ en Histoire 3 crédits', ex: ['A en Calcul 4 crédits, B+ en Histoire 3 crédits, 87% en Chimie 3 crédits', 'Ma moyenne est de 3,2 avec 60 crédits. Que me faut-il le prochain semestre avec 15 crédits pour atteindre 3,3 ?', 'Combien fait 87% en GPA ?'], hint: 'Listez vos cours avec note et crédits, demandez ce qu\u2019il vous faut le prochain semestre ou ce que vaut une note en GPA.', added: '{n} cours ajouté(s) : GPA du semestre <b>{g}</b>.', still: 'À remplir :' },
+			pt: { label: 'Pergunte com palavras', ph: 'ex. A em Cálculo 4 créditos, B+ em História 3 créditos', ex: ['A em Cálculo 4 créditos, B+ em História 3 créditos, 87% em Química 3 créditos', 'Meu GPA é 3,2 com 60 créditos. O que preciso no próximo semestre com 15 créditos para chegar a 3,3?', 'Quanto é 87% em GPA?'], hint: 'Liste suas matérias com nota e créditos, pergunte o que precisa no próximo semestre ou quanto vale uma nota em GPA.', added: '{n} matéria(s) adicionada(s): GPA do período <b>{g}</b>.', still: 'Falta preencher:' },
+			zh: { label: '用文字提问', ph: '例如：微积分 A 4学分，历史 B+ 3学分', ex: ['微积分 A 4学分，历史 B+ 3学分，化学 87% 3学分', '我的GPA是3.2，已修60学分。下学期修15学分，要达到3.3需要多少？', '87%换算成GPA是多少？'], hint: '列出课程、成绩和学分，或问下学期需要多少，或问某个成绩换算成多少GPA。', added: '已添加 {n} 门课程：本学期 GPA <b>{g}</b>。', still: '还需填写：' },
+			hi: { label: 'शब्दों में पूछें', ph: 'जैसे गणित में A 4 क्रेडिट, इतिहास में B+ 3 क्रेडिट', ex: ['गणित में A 4 क्रेडिट, इतिहास में B+ 3 क्रेडिट, रसायन में 87% 3 क्रेडिट', 'मेरा GPA 3.2 है और 60 क्रेडिट हो चुके हैं। अगले सेमेस्टर 15 क्रेडिट में 3.3 पाने के लिए क्या चाहिए?', '87% का GPA कितना है?'], hint: 'अपने विषय ग्रेड और क्रेडिट के साथ लिखें, पूछें कि अगले सेमेस्टर में क्या चाहिए, या कोई ग्रेड GPA में कितना है।', added: '{n} विषय जोड़े गए: इस सत्र का GPA <b>{g}</b>।', still: 'अभी भरना है:' }
+		}
+	};
+	function text(page, lang) { var t = TEXT[page] || {}; return t[code2(lang)] || t.en; }
+
+	/* A small "Ask in words" box for a page (browser only): MESAsk.box({into, before, id, label, placeholder, examples: [text...],
+	 *   parse(text) -> result or null, preview(result) -> html (what it read), fill(result) -> html (what was done), hint: html when nothing was read})
+	 * Live preview while typing, Enter / the button fills the page, three example chips, a microphone where the browser can do it. */
+	var BOX_CSS = '.mes-askbox{margin:0 0 0.9em;padding:0.5em 0.65em;border:1.5px solid var(--accent,#3b82c4);border-radius:0.6em;background:var(--tint,#f3f8fd);display:flex;flex-wrap:wrap;align-items:center;gap:0.35em 0.7em}' +
+		'.mes-askbox__l{font-weight:700;margin:0;flex:0 0 auto;font-size:0.95em;color:inherit}' +
+		'.mes-askbox__row{display:flex;gap:0.45em;flex:1 1 20em;min-width:0;align-items:center}' +
+		'.mes-askbox__in{flex:1 1 auto;min-width:0;font-size:1.02em;padding:0.42em 0.6em;border:1px solid #9aa3b5;border-radius:0.4em;background:#fff;color:#1e2733}' +
+		'.mes-askbox__go{flex:0 0 auto;cursor:pointer;border:0;border-radius:0.4em;background:var(--accent,#2a6db0);color:#fff;font:inherit;font-weight:700;padding:0.4em 1em;min-height:38px}' +
+		'.mes-askbox__out{flex:1 0 100%;font-size:0.92em;color:#3a4552;margin:0}.mes-askbox__out:empty{display:none}.mes-askbox__out b{color:#1e2733}' +
+		'.mes-askbox__ex{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:0.35em;align-items:center;font-size:0.85em;color:#555d6b}' +
+		'.mes-askbox__ex button{cursor:pointer;border:1px dashed #9aa3b5;background:transparent;color:inherit;border-radius:1em;padding:0.18em 0.7em;font:inherit;text-align:left}' +
+		'.mes-askbox__ex button:hover{border-style:solid;border-color:var(--accent,#2a6db0)}' +
+		'.mes-askbox__out a{font-weight:700}' +
+		'body.dark-mode .mes-askbox{background:rgba(255,255,255,0.05);border-color:#7d86c8}' +
+		'body.dark-mode .mes-askbox__in{background:#141414;color:#eef0f3;border-color:#555}' +
+		'body.dark-mode .mes-askbox__out,body.dark-mode .mes-askbox__ex{color:#b9c0ca}body.dark-mode .mes-askbox__out b{color:#f2f3f5}' +
+		'body.dark-mode .mes-askbox__ex button{border-color:#666}body.dark-mode .mes-askbox__go{background:#5a63c9;color:#fff}' +
+		'@media (max-width:480px){.mes-askbox__ex button{flex:1 1 100%}}' +
+		'@media (pointer:coarse){.mes-askbox__ex button{min-height:36px}.mes-askbox__in{font-size:max(16px,1.02em);min-height:42px;box-sizing:border-box}.mes-askbox__go{min-height:42px}}';
+	function box(o) {
+		if (typeof document === 'undefined') return null;
+		if (!document.getElementById('mes-askbox-css')) { var st = document.createElement('style'); st.id = 'mes-askbox-css'; st.textContent = BOX_CSS; document.head.appendChild(st); }
+		var id = o.id || 'mes-ask', el = document.createElement('div'), U = BOX_UI[code2(o.lang)] || BOX_UI.en;
+		el.className = 'mes-askbox'; el.id = id; if (o.attrs) Object.keys(o.attrs).forEach(function (k) { el.setAttribute(k, o.attrs[k]); });
+		var esc = function (x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+		el.innerHTML = '<label class="mes-askbox__l" for="' + id + '-in">' + esc(o.label || 'Ask in words') + '</label>' +
+			'<div class="mes-askbox__row"><input id="' + id + '-in" class="mes-askbox__in" type="text" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="' + esc(o.placeholder || '') + '" aria-describedby="' + id + '-out"><button type="button" class="mes-askbox__go">' + esc(U[0]) + '</button></div>' +
+			'<p class="mes-askbox__out" id="' + id + '-out" aria-live="polite"></p>' +
+			((o.examples || []).length ? '<div class="mes-askbox__ex"><span>' + esc(U[3]) + '</span>' + o.examples.map(function (x, i) { return '<button type="button" data-i="' + i + '">' + esc(x) + '</button>'; }).join('') + '</div>' : '');
+		if (o.before) o.before.parentNode.insertBefore(el, o.before); else o.into.appendChild(el);
+		var inp = el.querySelector('input'), out = el.querySelector('.mes-askbox__out'), t = 0;
+		function look() {
+			var v = inp.value.trim(); if (!v) { out.innerHTML = ''; return null; }
+			var r = o.parse(v);
+			out.innerHTML = r ? esc(U[1]) + ' ' + o.preview(r) + ' <span style="opacity:0.75">&mdash; ' + esc(U[2]) + '</span>' : (o.hint || 'Say what you have, how much the exam counts and the grade you want.');
+			return r;
+		}
+		function go() { var r = look(); if (r) out.innerHTML = o.fill(r); }
+		inp.addEventListener('input', function () { clearTimeout(t); t = setTimeout(look, 120); });
+		inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+		el.querySelector('.mes-askbox__go').addEventListener('click', go);
+		el.addEventListener('click', function (e) { var b = e.target.closest('.mes-askbox__ex button'); if (!b) return; inp.value = o.examples[+b.dataset.i]; go(); });
+		mic(inp, { after: inp, lang: o.lang });
+		return el;
 	}
 
 	// microphone button for an ask box (main_js/voice-input.js, loaded on first use; nothing shown where speech recognition can't work)
@@ -550,6 +1072,6 @@
 		document.head.appendChild(s);
 	}
 
-	var API = { mic: mic, clean: clean, wordsToNumbers: wordsToNumbers, calc: calc, percent: percent, normLang: normLang, LANGS: Object.keys(LRULES), graph: graph, cas: cas };
+	var API = { mic: mic, box: box, body: body, lift: lift, pace: pace, burn: burn, sleep: sleep, heart: heart, protein: protein, water: water, text: text, TEXT: TEXT, BOX_UI: BOX_UI, gpaLang: gpaLang, bmiLang: bmiLang, grade: grade, gpa: gpa, wavg: wavg, bmi: bmi, clean: clean, wordsToNumbers: wordsToNumbers, calc: calc, percent: percent, normLang: normLang, LANGS: Object.keys(LRULES), graph: graph, cas: cas };
 	if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.MESAsk = API;
 })(this);

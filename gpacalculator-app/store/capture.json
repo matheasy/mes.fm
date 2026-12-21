@@ -1,5 +1,5 @@
 { "url": "http://127.0.0.1:8473/index.html",
-  "seed": "try{localStorage.clear();}catch(e){}",
+  "seed": "window.Capacitor={isNativePlatform:function(){return true},Plugins:{}};try{localStorage.clear();}catch(e){}",
   "prep": "var st=document.createElement(\"style\"); st.textContent=\"#ctab,#cbar{display:none!important}\"; document.head.appendChild(st); document.querySelectorAll('#gp-examples button')[2].click();",
   "shots": [
     { "name": "1-courses", "sel": "" },

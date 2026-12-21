@@ -793,6 +793,34 @@
 			.filter(Boolean).sort(function (a, b) { return b.sc - a.sc; }).map(function (x) { return x.it; });
 	};
 
+	/* ---------- project file .mesaudio (2026-12-15): "MESAUDIO1" + uint32 LE header length + JSON header + padding to 4 + raw Float32 samples
+	   (every clip channel, in order), so a project reopens fully editable. Float32 keeps the sound exactly (also above 0 dBFS). ---------- */
+	var MAGIC = "MESAUDIO1";
+	A.packProject = function (st) {
+		var chans = [], off = 0;
+		var head = { v: 1, sr: st.sr, name: st.name || "", markers: (st.markers || []).map(function (m) { return { id: m.id, t: m.t, name: m.name }; }),
+			tracks: st.tracks.map(function (t) { return { id: t.id, name: t.name, nch: t.nch, gain: t.gain, pan: t.pan, mute: !!t.mute, solo: !!t.solo,
+				clips: t.clips.map(function (c) { return { id: c.id, start: c.start, n: c.ch[0].length, ch: c.ch.map(function (a) { chans.push(a); var o = off; off += a.length * 4; return o; }) }; }) }; }) };
+		var hj = new TextEncoder().encode(JSON.stringify(head)), pre = MAGIC.length + 4 + hj.length, pad = (4 - pre % 4) % 4, start = pre + pad;
+		var out = new Uint8Array(start + off), i;
+		for (i = 0; i < MAGIC.length; i++) out[i] = MAGIC.charCodeAt(i);
+		new DataView(out.buffer).setUint32(MAGIC.length, hj.length, true);
+		out.set(hj, MAGIC.length + 4);
+		var f = new Float32Array(out.buffer, start, off / 4), at = 0;
+		chans.forEach(function (a) { f.set(a, at); at += a.length; });
+		return out;
+	};
+	A.isProject = function (u8) { if (!u8 || u8.length < MAGIC.length + 4) return false; for (var i = 0; i < MAGIC.length; i++) if (u8[i] !== MAGIC.charCodeAt(i)) return false; return true; };
+	A.unpackProject = function (u8) {
+		if (!A.isProject(u8)) throw new Error("This is not a MES Audio project file.");
+		var dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength), hl = dv.getUint32(MAGIC.length, true), pre = MAGIC.length + 4 + hl, start = pre + (4 - pre % 4) % 4;
+		var head = JSON.parse(new TextDecoder().decode(u8.subarray(MAGIC.length + 4, pre)));
+		var data = u8.slice(start).buffer;   // a copy, aligned to 4
+		return { sr: head.sr || 48000, name: head.name || "", markers: head.markers || [],
+			tracks: head.tracks.map(function (t) { return A.track({ id: t.id, name: t.name, nch: t.nch, gain: t.gain, pan: t.pan, mute: t.mute, solo: t.solo,
+				clips: t.clips.map(function (c) { return { id: c.id, start: c.start, ch: c.ch.map(function (o) { return new Float32Array(data, o, c.n); }) }; }) }); }) };
+	};
+
 	if (typeof module === "object" && module.exports) module.exports = A;
 	else root.MESAudio = A;
 })(typeof window !== "undefined" ? window : this);
@@ -1161,8 +1189,8 @@
 	var S = { sr: 48000, tracks: [], markers: [], sel: null, selT: [], cursor: 0, start: 0, spp: 400, spec: false, name: "", laneH: 112 };
 	var H = new A.History(1.5e9), clipboard = null, dirty = false;
 	function snap() { return A.snapshot(S); }
-	function commit(label) { if (cmp) endCompare(true); H.push(label, snap()); dirty = true; afterChange(); schedSave(); }
-	function restore(e) { S.tracks = e.snap.tracks.map(function (t) { var o = {}, k; for (k in t) o[k] = t[k]; o.clips = t.clips.slice(); return o; }); S.markers = e.snap.markers.map(function (m) { return { id: m.id, t: m.t, name: m.name }; }); S.selT = S.selT.filter(function (id) { return trackById(id); }); afterChange(); schedSave(); }
+	function commit(label) { if (cmp) endCompare(true); H.push(label, snap()); dirty = true; afterChange(); schedSave(); projChanged(); }
+	function restore(e) { S.tracks = e.snap.tracks.map(function (t) { var o = {}, k; for (k in t) o[k] = t[k]; o.clips = t.clips.slice(); return o; }); S.markers = e.snap.markers.map(function (m) { return { id: m.id, t: m.t, name: m.name }; }); S.selT = S.selT.filter(function (id) { return trackById(id); }); afterChange(); schedSave(); projChanged(); }
 	function undo() { stopAll(); endCompare(true); var e = H.undo(); if (e) { restore(e); toast(T("Undid {what}", { what: H.stack[H.pos + 1].label })); var r = $("au-result"); if (r && !r.hidden) { r.innerHTML = '<span class="au-ok">' + T("↶ Undone: the track is back to how it was.") + '</span>'; } } else toast(T("Nothing to undo")); }
 	function redo() { stopAll(); endCompare(true); var e = H.redo(); if (e) { restore(e); toast(T("Redid {what}", { what: e.label })); } else toast(T("Nothing to redo")); }
 	function trackById(id) { for (var i = 0; i < S.tracks.length; i++) if (S.tracks[i].id === id) return S.tracks[i]; return null; }
@@ -1280,11 +1308,11 @@
 		stopAll(); var b = busy(files.length === 1 ? T("Opening {name}", { name: files[0].name }) : T("Opening {n} files", { n: files.length })), i = 0, added = 0, firstEmpty = !S.tracks.length;
 		function next() {
 			if (i >= files.length || b.signal.aborted) {
-				b.done(); if (added) { if (firstEmpty) { S.name = files[0].name.replace(/\.[^.]+$/, ""); zoomFit(); } commit(added > 1 ? T("Open {n} files", { n: added }) : T("Open {name}", { name: files[0].name })); }
+				b.done(); if (added) { if (firstEmpty) { S.name = files[0].name.replace(/\.[^.]+$/, ""); zoomFit(); } commit(added > 1 ? T("Open {n} files", { n: added }) : T("Open {name}", { name: files[0].name }));  runTask(); }
 				return;
 			}
 			var f = files[i++]; b.set((i - 1) / files.length, T("Decoding {name}", { name: f.name }));
-			if (/\.mesaudio$|\.json$/i.test(f.name)) { toast(T("Project files are not supported yet: the project is kept in this browser automatically")); return next(); }
+			if (/\.mesaudio$/i.test(f.name)) { b.done(); i = files.length; return f.arrayBuffer().then(function (ab) { openProject(new Uint8Array(ab), f.name); }).catch(function (e) { toast(e.message || String(e)); }); }
 			var viaConv = /\.(avi|mkv|wmv|asf|flv|mpg|mpeg|vob|ts|mts|m2ts|3gp|3g2|divx|xvid|rm|rmvb|ogv|dv)$/i.test(f.name);
 			return (viaConv ? Promise.reject(new Error("container")) : f.arrayBuffer().then(decode).then(abToCh)).catch(function (e0) {
 				/* the browser cannot read it (AVI, MKV, WMV, FLV ... or an odd codec): the Video Converter's engine pulls the sound out */
@@ -1304,11 +1332,38 @@
 		next();
 	}
 
+	/* ---------------- sound effects made in the browser (/main_js/vfx.js = MESVfx: thunder, rain, wind ...) ---------------- */
+	var sfxSrc = null;
+	function sfxStop() { if (sfxSrc) { try { sfxSrc.stop(); } catch (e) {} sfxSrc = null; } }
+	function openSfx() {
+		var X = window.MESVfx; if (!X) { toast(T("The sound effects could not load: reload the page.")); return; }
+		stopAll(); var box = el("div", { class: "au-sfx" }), seeds = {};
+		var NAMES = { thunder: [T("Thunder"), T("Crack and long rumble")], rain: [T("Rain"), T("Steady rain with drops")], wind: [T("Wind"), T("Gusty wind")], whoosh: [T("Whoosh"), T("Something flying past")], impact: [T("Impact"), T("Deep hit / boom")], explosion: [T("Explosion"), T("Big blast that fades")], fire: [T("Fire"), T("Crackling fire")], sparkle: [T("Sparkle"), T("Magic twinkle")], riser: [T("Riser"), T("Tension that builds up")], heartbeat: [T("Heartbeat"), T("Slow heartbeat")] };
+		function nmOf(q) { return (NAMES[q.k] || [q.name])[0]; }
+		box.innerHTML = '<p class="au-note">' + esc(T("Made in your browser from scratch (nothing to download, free to use anywhere). Listen first, then add it as a new track at the cursor.")) + "</p>" +
+			'<label class="au-sfx-len">' + esc(T("Length of rain, wind and fire")) + ' <select id="au-sfx-len"><option value="5">5 s</option><option value="10" selected>10 s</option><option value="30">30 s</option><option value="60">1 min</option><option value="300">5 min</option></select></label>' +
+			X.SOUNDS.map(function (q) { return '<div class="au-sfx-row" data-k="' + q.k + '"><div><b>' + esc(nmOf(q)) + "</b><small>" + esc((NAMES[q.k] || [0, q.desc])[1]) + '</small></div><button type="button" class="au-btn au-btn--sm" data-a="play">' + esc(T("▶ Listen")) + '</button><button type="button" class="au-btn au-btn--sm" data-a="new" title="' + esc(T("Another version of this sound")) + '">🎲</button><button type="button" class="au-btn au-btn--sm au-btn--primary" data-a="add">' + esc(T("Add")) + "</button></div>"; }).join("") +
+			'<p class="au-note">' + esc(T("More retro game sounds (lasers, jumps, coins):")) + ' <a href="/sfx" target="_blank" rel="noopener">' + esc(T("MES Sound Effect Maker")) + "</a></p>";
+		openPanel(T("Add a sound effect"), box); panel = "sfx";
+		function make(k) { var q = X.sound1(k), long = /^(rain|wind|fire)$/.test(k), dur = long ? +$("au-sfx-len").value : q.dur; return X.sound(k, { sr: S.sr, dur: dur, seed: seeds[k] || 1 }); }
+		box.addEventListener("click", function (e) {
+			var b = e.target.closest("button[data-a]"); if (!b) return; var k = b.closest("[data-k]").getAttribute("data-k"), a = b.getAttribute("data-a"), q = X.sound1(k);
+			if (a === "new") { seeds[k] = (seeds[k] || 1) + 1; a = "play"; }
+			if (a === "play") {
+				sfxStop(); var ch = make(k), ac = actx(), buf = ac.createBuffer(2, ch[0].length, S.sr); buf.copyToChannel(ch[0], 0); buf.copyToChannel(ch[1], 1);
+				var src = ac.createBufferSource(); src.buffer = buf; src.connect(master); src.start(); sfxSrc = src; return;
+			}
+			sfxStop(); var c2 = make(k), first = !S.tracks.length, nm = nmOf(q); addTrackFrom(c2, nm, first ? 0 : S.cursor || 0);
+			if (first) { S.name = nm; zoomFit(); }
+			commit(T("Add {name}", { name: nm })); tick(); toast(T("{name} added as a new track.", { name: nm }));
+		});
+	}
+
 	/* ---------------- free sounds from Openverse (/main_js/openverse.js = MESOpenverse, loaded the first time) ---------------- */
 	var ovLoad = null;
 	function loadOv() {
 		if (window.MESOpenverse) return Promise.resolve(window.MESOpenverse);
-		if (!ovLoad) ovLoad = new Promise(function (ok, no) { var sc = document.createElement("script"); sc.src = "/main_js/openverse.js?v=1"; sc.onload = function () { ok(window.MESOpenverse); }; sc.onerror = function () { ovLoad = null; no(new Error("load")); }; document.head.appendChild(sc); });
+		if (!ovLoad) ovLoad = new Promise(function (ok, no) { var sc = document.createElement("script"); sc.src = "js/openverse.js"; sc.onload = function () { ok(window.MESOpenverse); }; sc.onerror = function () { ovLoad = null; no(new Error("load")); }; document.head.appendChild(sc); });
 		return ovLoad;
 	}
 	function openSounds() {
@@ -1502,8 +1557,8 @@
 	function deleteTrack(id) { stopAll(); var t = trackById(id); S.tracks = S.tracks.filter(function (x) { return x.id !== id; }); S.selT = S.selT.filter(function (x) { return x !== id; }); commit(T("Delete track {name}", { name: t ? t.name : "" })); }
 
 	/* ---------------- UI sync ---------------- */
-	function afterChange() { renderHeads(); updateEmpty(); syncUi(); draw(); simpleSync(); }
-	function afterSel() { renderHeads(); draw(); simpleSync(); }
+	function afterChange() { renderHeads(); updateEmpty(); syncUi(); draw(); simpleSync(); qbarSync(); }
+	function afterSel() { renderHeads(); draw(); simpleSync(); qbarSync(); }
 	function updateEmpty() { $("au-empty").hidden = S.tracks.length > 0; }
 	function syncUi() {
 		$("au-undo").disabled = !H.canUndo(); $("au-redo").disabled = !H.canRedo();
@@ -1783,7 +1838,7 @@
 	/* effect panel */
 	var panel = null, curFx = null, vals = {};
 	function openPanel(title, body) { $("au-side").hidden = false; $("au-ptitle").textContent = title; var pb = $("au-pbody"); pb.innerHTML = ""; if (typeof body === "string") pb.innerHTML = body; else pb.appendChild(body); draw(); return pb; }
-	function closePanel() { stopPreview(); $("au-side").hidden = true; panel = null; curFx = null; draw(); }
+	function closePanel() { sfxStop(); stopPreview(); $("au-side").hidden = true; panel = null; curFx = null; draw(); }
 	$("au-pclose").onclick = closePanel;
 	function rangeText() {
 		var tt = targets(); if (!tt.length) return T("Nothing to apply to yet");
@@ -1981,7 +2036,7 @@
 		{ id: "cut", name: T("Cut"), keys: ["Mod+X"], fn: doCut }, { id: "copy", name: T("Copy"), keys: ["Mod+C"], fn: doCopy }, { id: "paste", name: T("Paste"), keys: ["Mod+V"], fn: doPaste },
 		{ id: "split", name: T("Split"), keys: ["Mod+I"], fn: doSplit }, { id: "trim", name: T("Trim to selection"), keys: ["Mod+T"], fn: doTrim },
 		{ id: "silence", name: T("Silence selection"), keys: ["Mod+L"], fn: doSilence }, { id: "dup", name: T("Duplicate to new track"), keys: ["Mod+D"], fn: doDuplicate },
-		{ id: "selall", name: T("Select all"), keys: ["Mod+A"], fn: selectAll },
+		{ id: "selall", name: T("Select all"), keys: ["Mod+A"], fn: selectAll }, { id: "saveproj", name: T("Save project"), keys: ["Mod+S"], fn: saveProjectNow, any: 1 },
 		{ id: "home", name: T("Go to start"), keys: ["Home"], fn: function () { setCursor(0); S.start = 0; if (playing) playFrom(0); draw(); } },
 		{ id: "end", name: T("Go to end"), keys: ["End"], fn: function () { setCursor(projEnd()); S.start = projEnd() - W * S.spp * 0.9; draw(); } },
 		{ id: "scrolll", name: T("Scroll left"), keys: ["PageUp"], fn: function () { hScroll(-W * 0.8); } }, { id: "scrollr", name: T("Scroll right"), keys: ["PageDown"], fn: function () { hScroll(W * 0.8); } },
@@ -2074,11 +2129,14 @@
 		micOpen().then(function (st) { if (!rec) { st.getTracks().forEach(function (t) { t.stop(); }); return; } try { rec.src.disconnect(); } catch (e) {} rec.stream.getTracks().forEach(function (t) { t.stop(); }); rec.stream = st; rec.src = ctx.createMediaStreamSource(st); rec.src.connect(rec.sp); }, function (e) { toast(T("No microphone access: {why}", { why: e.message || e.name })); });
 	}
 	(function () {
+		if (window.MESAudioNative && window.MESAudioNative.rec) {   // the phone app records with its own recorder: no picker (also when mic-pick.js is not in the app)
+			["au-mic", "aus-mic", "au-recmic"].forEach(function (id) { var el = $(id); if (el) { el.hidden = true; el.style.display = "none"; if (el.parentNode.classList.contains("au-s-mic")) el.parentNode.hidden = true; } });
+			return;
+		}
 		if (!window.MESMicPick) return;
 		var words = { def: T("Default: {name}"), dev: T("Device default microphone"), ask: T("Show my microphones…"), mic: T("Microphone {n}"), from: T("Recording from: {name}") };
 		["au-mic", "aus-mic", "au-recmic"].forEach(function (id) {
 			var el = $(id); if (!el) return;
-			if (window.MESAudioNative && window.MESAudioNative.rec) { el.hidden = true; if (el.parentNode.classList.contains("au-s-mic")) el.parentNode.hidden = true; return; }
 			micPicks.push(MESMicPick.attach(el, { value: micId, text: words, onChange: function (v) { micSet(v); if (id === "au-recmic") micSwitch(); } }));
 		});
 	})();
@@ -2172,6 +2230,9 @@
 		$("aus-all").onclick = function () { selectAll(); simpleSync(); };
 		$("aus-noise").onclick = function () { if (!S.tracks.length) return; applyFx(fxById("noise"), { model: "deepfilter", strength: 100, hum: "auto" }); };
 		$("aus-enh").onclick = function () { var fx = fxById("enhance"); applyFx(fx, defaultsOf(fx)); };
+		$("aus-loud").onclick = function () { quickFx("loud"); };
+		$("aus-fin").onclick = function () { if (S.sel && S.sel.b > S.sel.a) quickFx("fadein"); else quickFade("in"); };
+		$("aus-fout").onclick = function () { if (S.sel && S.sel.b > S.sel.a) quickFx("fadeout"); else quickFade("out"); };
 		$("aus-save").onclick = function () { simpleSave("save"); }; $("aus-share").onclick = function () { simpleSave("share"); };
 		$("aus-tone").onclick = testClip; $("aus-full").onclick = function () { setSimple(false, true); }; $("aus-back").onclick = function () { setSimple(true, true); };
 		if (simpleMQ && simpleMQ.addEventListener) simpleMQ.addEventListener("change", function () { setSimple(simpleWanted(), false); });
@@ -2306,15 +2367,66 @@
 	}
 	window.addEventListener("beforeunload", function () { if (dirty) save(); });
 
+	/* ---------------- project file + AutoSave (2026-12-15) ----------------
+	   File > Save project (.mesaudio) / Ctrl+S: the whole project (tracks, clips, markers, the sound itself as Float32) in one file that
+	   reopens editable. Through cloud-files.js (MESCloud): the AutoSave switch keeps it saved to a file on this computer (e.g. in the
+	   OneDrive folder) or a cloud account a few seconds after each change, with the same conflict check as /excel. The browser copy
+	   (IndexedDB above) stays as it was. Big projects make big files: ~23 MB a minute of stereo. */
+	var adoc = { name: "" }, aRev = 0, aSaved = 0, ACKEY = "mes-audio:cloud";
+	function projChanged() { aRev++; if (cloud && cloud.linked(adoc)) cloud.changed(adoc); else if (cloud) cloud.refresh(); }
+	function projName() { return ((S.name || "audio").replace(/[\\/:*?"<>|]+/g, "-").replace(/(\.mesaudio)+$/i, "")) + ".mesaudio"; }
+	function aKeep() { var l = cloud && cloud.link(adoc); try { if (!l) localStorage.removeItem(ACKEY); else localStorage.setItem(ACKEY, JSON.stringify({ p: l.p, ref: l.p === "file" ? null : l.ref, hid: l.hid || null, name: l.name, ver: l.ver, dir: l.dir })); } catch (e) { /* ignore */ } }
+	function openProject(u8, name) {
+		var o; try { o = A.unpackProject(u8); } catch (e) { toast(e.message); return null; }
+		if (S.tracks.length && dirty && !(cloud && cloud.linked(adoc)) && !confirm(T("Replace the project that is open now? (Undo can bring it back)"))) return null;
+		stopAll(); S.sr = o.sr; S.name = o.name || String(name || "").replace(/\.mesaudio$/i, ""); S.markers = o.markers; S.tracks = o.tracks; S.sel = null; S.selT = []; S.cursor = 0;
+		H.push(T("Open {name}", { name: name }), snap()); afterChange(); zoomFit(); schedSave();
+		adoc = { name: name }; aSaved = aRev;
+		return adoc;
+	}
+	var cloud = window.MESCloud && $("au-export") ? window.MESCloud.attach({
+		app: "audio", folder: "MES Apps/Audio", what: "audio project", title: "Audio", defExt: "mesaudio", btnClass: "au-ib", before: $("au-export"), replaces: true,
+		toast: function (m) { toast(m); },
+		exts: [".mesaudio"], accept: [{ description: "MES Audio project", accept: { "application/octet-stream": [".mesaudio"] } }],
+		doc: function () { return S.tracks.length || adoc.__mcl ? adoc : null; },
+		name: function (d) { return d.name || projName(); },
+		writeName: function (n) { return /\.mesaudio$/i.test(n || "") ? n : String(n || "audio").replace(/\.[A-Za-z0-9]{1,8}$/, "") + ".mesaudio"; },
+		bytes: function (d) { d.__try = aRev; return Promise.resolve(A.packProject(S)); },
+		open: function (u8, name) { var d = openProject(u8, name); if (d) setTimeout(aKeep, 0); return d; },
+		dirty: function () { return aRev !== aSaved; },
+		markDirty: function () { aSaved = -1; },
+		saved: function (d, name) { d.name = name; aSaved = d.__try != null ? d.__try : aRev; aKeep(); },
+		busy: function () { return !!rec || !!document.querySelector(".au-busy"); }
+	}) : null;
+	(function relink() {
+		var k = null; try { k = JSON.parse(localStorage.getItem(ACKEY) || "null"); } catch (e) { /* ignore */ }
+		if (!k || !cloud) return;
+		function put(ref) { adoc = { name: k.name, __mcl: { p: k.p, ref: ref, name: k.name, ver: k.ver, at: Date.now(), hid: k.hid || undefined, dir: k.dir } }; aSaved = aRev; cloud.refresh(); }
+		if (k.p !== "file") return put(k.ref);
+		if (!k.hid || !window.indexedDB) return;
+		var q = indexedDB.open("mes-cloud", 1); q.onupgradeneeded = function () { q.result.createObjectStore("h"); };
+		q.onsuccess = function () { try { var r = q.result.transaction("h").objectStore("h").get(k.hid); r.onsuccess = function () { if (r.result) { r.result.__mclId = k.hid; put(r.result); } }; } catch (e) { /* ignore */ } };
+	})();
+	function saveProjectNow() {
+		if (!S.tracks.length) { toast(T("Nothing to save yet")); return; }
+		if (cloud && cloud.save(adoc)) return;
+		if (cloud && window.showSaveFilePicker) { cloud.keep(); return; }
+		var b = new Blob([A.packProject(S)], { type: "application/octet-stream" }), a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = projName(); document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+		aSaved = aRev; toast(T("Project downloaded. This browser can't keep writing into a file, so each save is a new download."));
+	}
+
 	/* ---------------- menus + command search ---------------- */
 	var CMDS = [
 		{ m: "File", name: T("Open audio or video…"), kid: "open", fn: function () { $("au-file").click(); } },
 		{ m: "File", name: T("Record from microphone"), kid: "rec", fn: toggleRec },
 		{ m: "File", name: T("Export…"), kid: "export", fn: openExport },
+		{ m: "File", name: T("Save project (.mesaudio)"), kid: "saveproj", keys: "save project file autosave", fn: saveProjectNow },
+		{ m: "File", name: T("Open a project file…"), keys: "open project mesaudio", fn: function () { $("au-file").click(); } },
 		{ m: "File", name: T("Export markers as labels (.txt)"), fn: exportLabels },
+		{ m: "File", name: T("Add a sound effect (thunder, rain, whoosh …)…"), keys: "sound effect sfx thunder rain wind whoosh impact explosion fire sparkle riser heartbeat lightning storm", fn: openSfx },
 		{ m: "File", name: T("Find free sounds and music (Openverse)…"), keys: "openverse sound effects music free library", fn: openSounds },
 		{ m: "File", name: T("Load the noisy test clip"), fn: testClip },
-		{ m: "File", name: T("Screen Recorder (record screen, camera, voice)…"), fn: function () { window.open("/screen-recorder", "_blank", "noopener"); } },
+		{ m: "File", name: T("Screen Recorder (record screen, camera, voice)…"), fn: function () { window.open("/record", "_blank", "noopener"); } },
 		{ m: "File", name: T("New project (clear everything)"), fn: function () { if (S.tracks.length && !confirm(T("Clear the whole project? (Undo can bring it back)"))) return; stopAll(); S.tracks = []; S.markers = []; S.sel = null; S.selT = []; S.cursor = 0; commit(T("New project")); } },
 		{ m: "Edit", name: T("Undo"), kid: "undo", fn: undo }, { m: "Edit", name: T("Redo"), kid: "redo", fn: redo }, { sep: "Edit" },
 		{ m: "Edit", name: T("Cut"), kid: "cut", fn: doCut }, { m: "Edit", name: T("Copy"), kid: "copy", fn: doCopy }, { m: "Edit", name: T("Paste"), kid: "paste", fn: doPaste },
@@ -2383,6 +2495,52 @@
 		if (a) { e.preventDefault(); a.fn(); }
 	});
 
+	/* ---------------- "What do you want to do?" tasks + the quick bar of common jobs (so nobody has to hunt in the menus) ---------------- */
+	var task = null;
+	function quickFx(id) { var fx = fxById(id); if (fx) applyFx(fx, defaultsOf(fx)); }
+	/* fade the first / last few seconds in one click (2 s in, 3 s out, never more than a third of the audio) */
+	function quickFade(dir) {
+		var end = projEnd(); if (!end) return; var len = Math.min(Math.round((dir === "in" ? 2 : 3) * S.sr), Math.floor(end / 3)); if (len < 1) return;
+		S.sel = dir === "in" ? { a: 0, b: len } : { a: end - len, b: end }; S.selT = S.tracks.map(function (t) { return t.id; });
+		quickFx(dir === "in" ? "fadein" : "fadeout");
+	}
+	function runTask() {
+		var t = task; task = null; if (!t || !S.tracks.length) return;
+		if (t === "clean") openFx("enhance");
+		else if (t === "loud") openFx("loud");
+		else if (t === "mp3") { EX_LS.fmt = "mp3"; store("export", EX_LS); openExport(); }
+		else if (t === "cut") toast(T("Drag across the waveform to pick a part, then press Delete or Keep only this in the bar above the tracks."));
+	}
+	Array.prototype.forEach.call(document.querySelectorAll("#au-tasks [data-task]"), function (b) {
+		b.onclick = function () { var t = b.getAttribute("data-task"); if (t === "rec") { task = null; toggleRec(); return; } task = t; $("au-file").click(); };
+	});
+	function qbarSync() {
+		var q = $("au-qbar"); if (!q) return; var has = S.tracks.length > 0 && !rec; q.hidden = !has; if (!has) return;
+		var h, sel = S.sel && S.sel.b > S.sel.a;
+		function b(act, label, cls, tip) { return '<button type="button" class="au-btn' + (cls ? " " + cls : "") + '" data-q="' + act + '"' + (tip ? ' title="' + esc(tip) + '"' : "") + ">" + esc(label) + "</button>"; }
+		if (sel) {
+			h = '<span class="au-q-l">' + T("<b>Selected</b> {len}:", { len: esc(fmt(S.sel.b - S.sel.a, 2)) }) + "</span>" +
+				b("play", T("▶ Play it")) + b("del", T("🗑 Delete"), "", T("Delete the selection (Delete)")) + b("trim", T("✂ Keep only this"), "", T("Delete everything outside the selection")) +
+				b("sil", T("🔇 Silence")) + b("fin", T("◢ Fade in")) + b("fout", T("◣ Fade out")) + b("gain", T("🔊 Louder / quieter")) + b("noise", T("✨ Clean this part"), "au-btn--magic") +
+				b("clear", T("✕ Clear selection"), "au-q-x");
+		} else {
+			h = '<span class="au-q-l">' + esc(T("Tip: drag across the waveform to pick a part to delete, keep, fade or change.")) + "</span>" +
+				b("noise", T("✨ Remove noise"), "au-btn--magic") + b("loud", T("📏 Make louder"), "", T("Set a normal loudness for the whole recording")) +
+				b("fstart", T("◢ Fade in the start")) + b("fend", T("◣ Fade out the end")) + b("export", T("⬇ Save as MP3 / WAV"), "au-btn--primary au-q-x");
+		}
+		if (q.innerHTML !== h) q.innerHTML = h;
+	}
+	$("au-qbar").addEventListener("click", function (e) {
+		var t = e.target.closest ? e.target.closest("[data-q]") : null; if (!t) return; var k = t.getAttribute("data-q");
+		if (k === "play") { if (S.sel) playFrom(S.sel.a, S.sel.b); }
+		else if (k === "del") doDelete(); else if (k === "trim") doTrim(); else if (k === "sil") doSilence();
+		else if (k === "fin") quickFx("fadein"); else if (k === "fout") quickFx("fadeout");
+		else if (k === "gain") openFx("gain"); else if (k === "noise") openFx("noise"); else if (k === "loud") openFx("loud");
+		else if (k === "fstart") quickFade("in"); else if (k === "fend") quickFade("out");
+		else if (k === "export") openExport();
+		else if (k === "clear") { S.sel = null; afterSel(); }
+	});
+
 	/* ---------------- drop / buttons ---------------- */
 	var dragDepth = 0, dropEl = null;
 	root.addEventListener("dragenter", function (e) { if (!e.dataTransfer || Array.prototype.indexOf.call(e.dataTransfer.types, "Files") < 0) return; e.preventDefault(); dragDepth++; if (!dropEl) { dropEl = el("div", { class: "au-drop" }, esc(T("Drop audio or video to add it as a track"))); root.appendChild(dropEl); } });
@@ -2390,7 +2548,7 @@
 	root.addEventListener("dragleave", function () { if (--dragDepth <= 0 && dropEl) { dropEl.remove(); dropEl = null; dragDepth = 0; } });
 	root.addEventListener("drop", function (e) { if (!dropEl) return; e.preventDefault(); dropEl.remove(); dropEl = null; dragDepth = 0; openFiles(e.dataTransfer.files); });
 	$("au-file").addEventListener("change", function () { openFiles(this.files); this.value = ""; });
-	$("au-e-open").onclick = function () { $("au-file").click(); }; $("au-e-rec").onclick = toggleRec; $("au-e-tone").onclick = testClip; $("au-e-free").onclick = openSounds;
+	$("au-e-open").onclick = function () { $("au-file").click(); }; $("au-e-rec").onclick = toggleRec; $("au-e-tone").onclick = testClip; $("au-e-free").onclick = openSounds; if ($("au-e-sfx")) $("au-e-sfx").onclick = openSfx;
 	$("au-keysbtn").onclick = showHelp; $("au-undo").onclick = undo; $("au-redo").onclick = redo; $("au-winbtn").onclick = toggleWin; $("au-fsbtn").onclick = toggleFs;
 	$("au-noisebtn").onclick = function () { if (!S.tracks.length) { toast(T("Open, record or load the test clip first")); return; } openFx("noise"); };
 	$("au-export").onclick = openExport;

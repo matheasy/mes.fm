@@ -112,3 +112,4 @@ body.dark-mode #bm .bm-yout {fill:#fff;stroke:#1a1a1a;}
 	#bm #bm-hero .tu-stat:nth-child(4) {order:4;grid-column:1/-1;}
 }
 @media (max-width: 300px) { #bm #bm-hero {grid-template-columns:1fr;} }
+	@media (pointer:coarse) {#bm-opttoggle {min-height:36px;padding:0.35em 0.5em;}}
