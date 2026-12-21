@@ -2129,11 +2129,14 @@
 		micOpen().then(function (st) { if (!rec) { st.getTracks().forEach(function (t) { t.stop(); }); return; } try { rec.src.disconnect(); } catch (e) {} rec.stream.getTracks().forEach(function (t) { t.stop(); }); rec.stream = st; rec.src = ctx.createMediaStreamSource(st); rec.src.connect(rec.sp); }, function (e) { toast(T("No microphone access: {why}", { why: e.message || e.name })); });
 	}
 	(function () {
+		if (window.MESAudioNative && window.MESAudioNative.rec) {   // the phone app records with its own recorder: no picker (also when mic-pick.js is not in the app)
+			["au-mic", "aus-mic", "au-recmic"].forEach(function (id) { var el = $(id); if (el) { el.hidden = true; el.style.display = "none"; if (el.parentNode.classList.contains("au-s-mic")) el.parentNode.hidden = true; } });
+			return;
+		}
 		if (!window.MESMicPick) return;
 		var words = { def: T("Default: {name}"), dev: T("Device default microphone"), ask: T("Show my microphones…"), mic: T("Microphone {n}"), from: T("Recording from: {name}") };
 		["au-mic", "aus-mic", "au-recmic"].forEach(function (id) {
 			var el = $(id); if (!el) return;
-			if (window.MESAudioNative && window.MESAudioNative.rec) { el.hidden = true; if (el.parentNode.classList.contains("au-s-mic")) el.parentNode.hidden = true; return; }
 			micPicks.push(MESMicPick.attach(el, { value: micId, text: words, onChange: function (v) { micSet(v); if (id === "au-recmic") micSwitch(); } }));
 		});
 	})();
