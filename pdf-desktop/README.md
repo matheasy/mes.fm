@@ -16,7 +16,7 @@ The mes.fm/pdf editor as a desktop app (Electron 45), made the same way as `scre
 
 `node test/app-test.js "dist/mac-arm64/MES PDF.app/Contents/MacOS/MES PDF"` runs the app test on the finished program.
 
-## Release (needs the owner's OK)
+## Release (1.0.0 uploaded 2026-12-21; same steps for the next version)
 
 1. GitHub release `pdf-v1.0.0` on matheasy/mes.fm with the two DMGs and the .exe.
 2. `mes.fm/vercel.json`, next to the `/download/screenshot-*` lines (307, `"permanent": false`):
@@ -24,8 +24,9 @@ The mes.fm/pdf editor as a desktop app (Electron 45), made the same way as `scre
 3. `build_desktop_apps.py` APPS `pdf`: `mac="/download/pdf-mac"`, `macIntel="/download/pdf-mac-intel"`, `win="/download/pdf-windows"`, `release="https://github.com/matheasy/mes.fm/releases/tag/pdf-v1.0.0"`; run it with `--apply`, then `build_all_apps.py --apply`.
 4. `mes.fm/pdf/desktop.json`: version and the same three links (the page then shows the download buttons; no rebuild).
 
-## Stores (needs the owner)
+## Stores (every version goes to both)
 
-- **Microsoft Store:** Partner Center > new product "MES PDF" > reserve the name; put its Package/Identity/Name in `build-msix.py`; `npm run dist:win && npm run dist:msix`; upload the .msix.
-- **Mac App Store:** App ID `fm.mes.pdfdesktop` + a Mac App Store provisioning profile saved as `build/MES_PDF_Mac_App_Store.provisionprofile` (git-ignored), new macOS app in App Store Connect; `npm run dist:mas`.
-  Not built or tested yet. In the sandbox, writing back to PDFs opened by double-click has to be checked first.
+- **Microsoft Store:** product MES PDF, Store ID 9NVN1FD0MVVB, identity `MathEasySolutions.MESPDF`. `npm run dist:win && npm run dist:msix`, upload the .msix in Partner Center. Texts and pictures: `store/listing.md`, `store/win-*.png`. The `runFullTrust` warning is expected (reason: a desktop program that opens and saves the PDFs the person picks).
+- **Mac App Store:** app 6850415378 "MES PDF Desktop: Edit & Sign", bundle `fm.mes.pdfdesktop`, profile `build/MES_PDF_Mac_App_Store.provisionprofile` (git-ignored, download it again from developer.apple.com). `npm run dist:mas`, upload the .pkg with `xcrun altool --upload-app -t macos`. Pictures: `store/mac-*.png`.
+  Checked in the sandbox: open, save into the same file, a second PDF as a tab, the print dialog (needs `com.apple.security.print`).
+- After approval add the store links: `msstore` in `mes.fm/pdf/desktop.json` and the `pdf` entry of `build_desktop_apps.py`.

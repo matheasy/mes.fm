@@ -26,10 +26,10 @@ APPS = [
          desc="Take a screenshot of any part of the screen with one shortcut (Cmd+Shift+S on a Mac, Ctrl+Alt+A on Windows), then mark it up: arrows, boxes, text, numbered steps, blur. Every screenshot opens in its own tab, and you can copy it, save it into a folder by itself, or pin it on top of every window.",
          mac="/download/screenshot-mac", macIntel="/download/screenshot-mac-intel", win="/download/screenshot-windows", msstore="https://apps.microsoft.com/detail/9MX7005GD2K9",
          release="https://github.com/matheasy/mes.fm/releases/tag/screenshot-v1.0.0"),
-    # mac / macIntel / win / release stay empty until the builds are uploaded: the card then says "Downloads are being prepared"
     dict(id="pdf", name="MES PDF", color="#d9363e", icon="/pdf/img/logo.png", web="/pdf", version="1.0.0", new=True,
          desc="Open PDFs with a double-click and sign, fill in, highlight, comment, edit text, redact, or reorder pages. Every PDF opens in its own tab, and Save writes into the same file. Merge, split, compress and convert too. Works offline.",
-         mac="", macIntel="", win="", release=""),
+         mac="/download/pdf-mac", macIntel="/download/pdf-mac-intel", win="/download/pdf-windows",
+         release="https://github.com/matheasy/mes.fm/releases/tag/pdf-v1.0.0"),
 ]
 
 TITLE = "Desktop Apps"
@@ -109,6 +109,7 @@ CSS = """
 		</script>"""
 
 
+# an app whose links are still empty shows SOON instead
 META = 'Version %s · free · <a href="%s" target="_blank" rel="noopener">all files</a> · <a href="#install-mac">install help</a>'
 SOON = 'Free. Downloads are being prepared. Until then you can <a href="%s#default-app">open PDFs with it from your browser</a>.'
 

@@ -3,7 +3,7 @@
 build-msix.py -- the Microsoft Store package (MSIX) of MES PDF, made on a Mac (a copy of screenshot-desktop/build-msix.py plus
 the .pdf file type association).
 
-NOT READY TO UPLOAD until the product is reserved in Partner Center: put its Product identity in IDENTITY below (name, publisher).
+The product is reserved in Partner Center (Store ID 9NVN1FD0MVVB); IDENTITY below is its Product identity.
 
 electron-builder's "appx" target only runs on Windows, so this script packs it with Microsoft's own open-source
 `makemsix` (github.com/microsoft/msix-packaging, built from source into ~/.cache/mes-msix; see MAKEMSIX below).
@@ -29,7 +29,7 @@ VERSION = json.loads((APP / "package.json").read_text())["version"] + ".0"
 OUT = DIST / ("MES-PDF-%s.msix" % VERSION[:-2])
 MAKEMSIX = Path.home() / ".cache/mes-msix/msix-packaging/.vs/bin/makemsix"
 
-IDENTITY = dict(name="", publisher="CN=989B49C8-5685-4AFB-BEE9-0BC8E84CCD21",   # name: Partner Center > MES PDF > Product identity > Package/Identity/Name
+IDENTITY = dict(name="MathEasySolutions.MESPDF", publisher="CN=989B49C8-5685-4AFB-BEE9-0BC8E84CCD21",
                 display="MES PDF", publisher_display="Math Easy Solutions",
                 desc="Open, sign, fill in, annotate and edit PDFs in tabs, and save into the same file.")
 
