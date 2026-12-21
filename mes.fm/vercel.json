@@ -2,6 +2,7 @@
   "ignoreCommand": "if [ -n \"$VERCEL_GIT_PREVIOUS_SHA\" ] && git cat-file -e \"$VERCEL_GIT_PREVIOUS_SHA^{commit}\" 2>/dev/null && git diff --quiet \"$VERCEL_GIT_PREVIOUS_SHA\" HEAD -- ./; then exit 0; else exit 1; fi",
   "cleanUrls": true,
   "redirects": [
+    { "source": "/:k(wtc-3d|wtc3d|911-model|wtc-model|twin-towers-3d|ground-zero-3d|wtc-lidar|911-lidar|911-3d-model|wtc-3d-print|911-3d-print|wtc-before-after)", "destination": "/911-3d", "permanent": true },
     { "source": "/:k(spooks-calculator|shill-calculator|bot-calculator|spook-meter|spook-test)", "destination": "/spook-calculator", "permanent": true },
     { "source": "/:k(dogs-look-like-owners|pet-owner-match|lookalike|pet-lookalike-game|do-dogs-look-like-their-owners|pets-look-like-owners|pet-owner-lookalike|dog-owner-lookalike)", "destination": "/pet-lookalike", "permanent": true },
     { "source": "/:k(yhwh|yhvh|jhvh|name-of-god|names-of-god|divine-name|jehovah|yahweh|i-am-that-i-am|yeshua|yehoshua|tetragram)", "destination": "/tetragrammaton", "permanent": true },

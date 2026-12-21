@@ -323,6 +323,7 @@ TOOLS = [  # (directory, compact-bar title[, home path of the site the page belo
     ("compress-pdf", "Compress PDF", "/pdf"),   # PDF Tools family page (brand option in build_tool_apps.py)
     ("pdf", "PDF Editor"),   # also built by build_tool_apps.py (wide page, always-dark workspace, pdf.js + pdf-lib)
     ("3d-studio", "MES 3D Studio"),
+    ("911-3d", "MES 9/11 3D"),
     ("brick-builder", "MES Brick Builder"),
     ("brick-crash-test", "MES Brick Crash Test", "/brick-builder"),
     ("photo", "Photo Editor"),

@@ -80,6 +80,11 @@
 				return [g(c, { color: '#f59e0b', name: 'Tea light holder' })]; } },
 		{ id: 'plant-label', name: 'Plant label', emoji: '🌱', tags: 'garden plant label stake sign text', desc: 'A stake for a plant pot with a name on it.',
 			make: function () { return [g([o('plate', { w: 60, d: 22, h: 2, r: 4 }, [0, 30, 1]), o('extrude', { depth: 2, shapes: [{ o: [[-4, 0], [4, 0], [4, 60], [0, 70], [-4, 60]] }] }, [0, -14, 1], { rot: [0, 0, 180] }), o('text', { text: 'Basil', size: 10, depth: 1.2, font: 'helvetiker_bold' }, [0, 30, 2.6])], { color: '#65a30d', name: 'Plant label' })]; } }
+,
+		{ id: 'wtc-before', name: 'World Trade Center before 9/11', emoji: '🏙️', thumb: '/911-3d/photos/p01-t.jpg', file: '/911-3d/print/wtc-full-before.3mf', tags: 'wtc world trade center twin towers 911 9/11 new york manhattan city buildings model',
+			desc: 'The WTC complex with both towers, 1:3,856, 16 cm long. Print it with the "after" model to compare (more at mes.fm/911-3d).' },
+		{ id: 'wtc-after', name: 'Ground Zero after 9/11 (rubble)', emoji: '🏚️', thumb: '/911-3d/photos/p02-t.jpg', file: '/911-3d/print/wtc-full-after.3mf', tags: 'wtc world trade center ground zero 911 9/11 rubble lidar new york manhattan city model',
+			desc: 'The same area after September 11, 2001 with the debris field, same scale as the "before" model, 20 cm long (more at mes.fm/911-3d).' }
 	];
 	window.TD_TEMPLATES = T;
 })();

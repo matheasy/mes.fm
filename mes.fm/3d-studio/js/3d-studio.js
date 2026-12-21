@@ -1008,6 +1008,11 @@ var MESImg = (function () {
 				return [g(c, { color: '#f59e0b', name: 'Tea light holder' })]; } },
 		{ id: 'plant-label', name: 'Plant label', emoji: '🌱', tags: 'garden plant label stake sign text', desc: 'A stake for a plant pot with a name on it.',
 			make: function () { return [g([o('plate', { w: 60, d: 22, h: 2, r: 4 }, [0, 30, 1]), o('extrude', { depth: 2, shapes: [{ o: [[-4, 0], [4, 0], [4, 60], [0, 70], [-4, 60]] }] }, [0, -14, 1], { rot: [0, 0, 180] }), o('text', { text: 'Basil', size: 10, depth: 1.2, font: 'helvetiker_bold' }, [0, 30, 2.6])], { color: '#65a30d', name: 'Plant label' })]; } }
+,
+		{ id: 'wtc-before', name: 'World Trade Center before 9/11', emoji: '🏙️', thumb: '/911-3d/photos/p01-t.jpg', file: '/911-3d/print/wtc-full-before.3mf', tags: 'wtc world trade center twin towers 911 9/11 new york manhattan city buildings model',
+			desc: 'The WTC complex with both towers, 1:3,856, 16 cm long. Print it with the "after" model to compare (more at mes.fm/911-3d).' },
+		{ id: 'wtc-after', name: 'Ground Zero after 9/11 (rubble)', emoji: '🏚️', thumb: '/911-3d/photos/p02-t.jpg', file: '/911-3d/print/wtc-full-after.3mf', tags: 'wtc world trade center ground zero 911 9/11 rubble lidar new york manhattan city model',
+			desc: 'The same area after September 11, 2001 with the debris field, same scale as the "before" model, 20 cm long (more at mes.fm/911-3d).' }
 	];
 	window.TD_TEMPLATES = T;
 })();
@@ -2219,7 +2224,7 @@ var MESImg = (function () {
 			makeThumbs();
 		}
 		$('#td-tq').addEventListener('input', draw);
-		d.addEventListener('click', function (e) { var b = e.target.closest('[data-tpl]'); if (!b) return; var t = window.TD_TEMPLATES.find(function (x) { return x.id === b.dataset.tpl; }); closeDlg(); fromTemplate(t); toast('Added: ' + t.name + '. ' + t.desc); });
+		d.addEventListener('click', function (e) { var b = e.target.closest('[data-tpl]'); if (!b) return; var t = window.TD_TEMPLATES.find(function (x) { return x.id === b.dataset.tpl; }); closeDlg(); if (t.file) { openUrl(t.file, t.name); return; } fromTemplate(t); toast('Added: ' + t.name + '. ' + t.desc); });
 		draw();
 	}
 	var thumbs = {}, thumbBusy = false;
@@ -2227,7 +2232,8 @@ var MESImg = (function () {
 		if (thumbBusy || !ready) return;
 		if (!TextGeometry || !FONTS.helvetiker_bold) { textReady().then(makeThumbs).catch(function () {}); return; }
 		thumbBusy = true;
-		var todo = window.TD_TEMPLATES.filter(function (t) { return !thumbs[t.id]; });
+		window.TD_TEMPLATES.forEach(function (t) { if (t.thumb && !thumbs[t.id]) thumbs[t.id] = t.thumb; });
+		var todo = window.TD_TEMPLATES.filter(function (t) { return !thumbs[t.id] && t.make; });
 		if (!todo.length) { thumbBusy = false; return; }
 		var r2 = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r2.setSize(240, 180); r2.setClearColor(0x252b36);
 		var sc = new T.Scene(); sc.add(new T.HemisphereLight(0xffffff, 0x445066, 1.8)); var dl = new T.DirectionalLight(0xffffff, 1.5); dl.position.set(1, -1.2, 2); sc.add(dl);
@@ -2422,6 +2428,14 @@ var MESImg = (function () {
 			if (photo3d.isImage(f)) return photo3d.open(f);
 			toast('Cannot open ' + f.name + '. Use .mes3d, STL, OBJ, GLB, 3MF, SVG, or a picture for Photo to 3D.');
 		});
+	}
+	// open a model file that lives on this site (?open=/911-3d/print/x.3mf, or a template with a file); other sites are refused
+	function openUrl(u, label) {
+		if (!/^\/(?!\/)[A-Za-z0-9\-_.\/]+\.(stl|3mf|obj|glb|gltf|mes3d)$/i.test(u) || /\.\./.test(u)) return toast('That model link is not on mes.fm.');
+		toast('Loading ' + (label || u.split('/').pop()) + '…');
+		fetch(u).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); })
+			.then(function (b) { openFiles([new File([b], u.split('/').pop(), { type: b.type })]); })
+			.catch(function (e) { toast('Could not load ' + u + ': ' + e.message); });
 	}
 	function openProject(text, fname) {
 		var d; try { d = JSON.parse(text); } catch (e) { return toast('That file is not a 3D Studio project.'); }
@@ -2681,6 +2695,7 @@ var MESImg = (function () {
 	var start = function () {
 		loadEngine().then(function () {
 			initScene(); ready = true; if (/[?&]photo=1/.test(location.search)) setTimeout(function () { photo3d.open(); }, 50);
+			var om = /[?&]open=([^&#]+)/.exec(location.search); if (om) { var ou = decodeURIComponent(om[1]); history.replaceState(null, '', location.pathname + location.hash); setTimeout(function () { openUrl(ou); }, 400); }
 			$('#td-loading').hidden = true;
 			return loadAuto();
 		}).then(function (a) {
@@ -2698,5 +2713,5 @@ var MESImg = (function () {
 	var photo3d = window.TDPhoto3D({ L: L, esc: esc, dialog: dialog, closeDlg: closeDlg, toast: toast, addMesh: addMesh, baseName: baseName });
 
 	// for testing in a hidden tab (no animation frames there)
-	window.MES3DStudio = { render: function () { if (ready) { sync(); render(); } }, S: S, ST: ST, add: addPrim, template: function (id) { var t = window.TD_TEMPLATES.find(function (x) { return x.id === id; }); if (t) fromTemplate(t); }, check: function () { check(true); return lastCheck; }, exportParts: exportParts, doExport: doExport, select: select, group: group, setView: setView, ready: function () { return ready; }, photo3d: photo3d, addMesh: addMesh };
+	window.MES3DStudio = { render: function () { if (ready) { sync(); render(); } }, S: S, ST: ST, add: addPrim, template: function (id) { var t = window.TD_TEMPLATES.find(function (x) { return x.id === id; }); if (t) { if (t.file) openUrl(t.file, t.name); else fromTemplate(t); } }, openUrl: openUrl, check: function () { check(true); return lastCheck; }, exportParts: exportParts, doExport: doExport, select: select, group: group, setView: setView, ready: function () { return ready; }, photo3d: photo3d, addMesh: addMesh };
 })();
