@@ -291,8 +291,33 @@ var pie = O.chartSvg({ legend: null, axes: {} }, { title: null, plots: [{ type: 
 eq((pie.match(/<path/g) || []).length, 3, "pie slices");
 eq(O.nice(0, 207, 5).ticks, [0, 50, 100, 150, 200, 250], "nice axis ticks");
 
+// charts follow rows / columns / sheets (2026-12-21: a chart is never dropped by a save)
+var rowOp = function (at, n, sheet, grow) { return { t: "shift", sheet: sheet || "Sleep", axis: "r", at: at, n: n, grow: grow }; };
+eq(X.chartRef("Sleep!$E$10:$E$1751", [rowOp(1749, 5)]), "Sleep!$E$10:$E$1756", "chart series grows with rows inserted inside it");
+eq(X.chartRef("Sleep!$E$10:$E$1751", [rowOp(4, 2), rowOp(20, -3)]), "Sleep!$E$12:$E$1750", "rows above + rows deleted inside");
+eq(X.chartRef("Sleep!$E$10:$E$20", [rowOp(20, 1)]), "Sleep!$E$10:$E$20", "row right under the series: not taken in");
+eq(X.chartRef("Sleep!$E$10:$E$20", [rowOp(20, 1, "Sleep", [{ c1: 1, c2: 35, r0: 8 }])]), "Sleep!$E$10:$E$21", "row added to the end of the table: taken in");
+eq(X.chartRef("Sleep!$E$9", [rowOp(9, 1, "Sleep", [{ c1: 1, c2: 35, r0: 8 }])]), "Sleep!$E$9", "a one-cell name never grows");
+eq(X.chartRef("Sleep!$E$10:$E$20", [rowOp(5, 1, "Events")]), "Sleep!$E$10:$E$20", "rows of another sheet");
+eq(X.chartRef("Sleep!$E$10:$E$20", [{ t: "shift", sheet: "Sleep", axis: "c", at: 2, n: 1 }]), "Sleep!$F$10:$F$20", "column inserted before it");
+eq(X.chartRef("Sleep!$E$10:$E$20", [{ t: "ren", from: "Sleep", to: "My Sleep" }, rowOp(2, 1, "My Sleep")]), "'My Sleep'!$E$11:$E$21", "sheet renamed, then a row");
+eq(X.chartRef("Sleep!$E$10:$E$20", [{ t: "del", sheet: "Sleep" }]), "#REF!", "its sheet deleted");
+eq(X.chartRef("(Sleep!$A$1,Sleep!$C$3:$C$5)", [rowOp(1, 1)]), "(Sleep!$A$1,Sleep!$C$4:$C$6)", "several areas");
+eq(X.chartRef("Sleep!$E$10:$E$20", [{ t: "move", from: { sheet: "Sleep", g: { s: { r: 8, c: 4 }, e: { r: 30, c: 4 } } }, dr: 0, dc: 3, to: "Sleep" }]), "Sleep!$H$10:$H$20", "its cells cut and pasted elsewhere");
+eq(X.sheetShifts("A", [rowOp(1, 1, "B"), { t: "ren", from: "A", to: "C" }, rowOp(2, 1, "C"), rowOp(3, 1, "A")]).length, 1, "shifts of one sheet through a rename");
+var an = function (r, ro, r2, ro2) { return [{ r: r, ro: ro, c: 1, co: 5 }, { r: r2, ro: ro2, c: 8, co: 0 }]; }, mv = function (a, ed, ops) { var q = X.moveAnchor(a[0], a[1], ed, ops); return [q.from.r, q.from.ro, q.to.r, q.to.ro]; };
+eq([mv(an(2, 7, 30, 9), "twoCell", [rowOp(0, 3)]), mv(an(2, 7, 30, 9), "twoCell", [rowOp(10, 3)]), mv(an(2, 7, 30, 9), "oneCell", [rowOp(10, 3)]), mv(an(2, 7, 30, 9), "absolute", [rowOp(0, 3)]), mv(an(5, 7, 30, 9), "twoCell", [rowOp(3, -10)])], [[5, 7, 33, 9], [2, 7, 33, 9], [2, 7, 30, 9], [2, 7, 30, 9], [3, 0, 20, 9]], "drawing anchors");
+eq(X.patchDrawing('<xdr:wsDr><xdr:twoCellAnchor><xdr:from><xdr:col>1</xdr:col><xdr:colOff>5</xdr:colOff><xdr:row>2</xdr:row><xdr:rowOff>7</xdr:rowOff></xdr:from><xdr:to><xdr:col>8</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>30</xdr:row><xdr:rowOff>9</xdr:rowOff></xdr:to><xdr:sp/></xdr:twoCellAnchor></xdr:wsDr>', [rowOp(1, 4)]).replace(/\D+/g, " ").trim().split(/\s+/).join(","), "1,5,6,7,8,0,34,9", "drawing part rewritten");
+eq(O.fixChartRefs('<c:tx><c:strRef><c:f>S!$B$1</c:f><c:strCache><c:ptCount val="1"/><c:pt idx="0"><c:v>Old</c:v></c:pt></c:strCache></c:strRef></c:tx><c:val><c:numRef><c:f>S!$B$2:$B$3</c:f><c:numCache><c:formatCode>0.0</c:formatCode><c:ptCount val="2"/></c:numCache></c:numRef></c:val><c:cat><c:multiLvlStrRef><c:f>\'A &amp; B\'!$A$1</c:f></c:multiLvlStrRef></c:cat>', function (f) { return f.replace("$3", "$4"); }, function () { return [1, null, 3]; }),
+	'<c:tx><c:strRef><c:f>S!$B$1</c:f><c:strCache><c:ptCount val="1"/><c:pt idx="0"><c:v>Old</c:v></c:pt></c:strCache></c:strRef></c:tx><c:val><c:numRef><c:f>S!$B$2:$B$4</c:f><c:numCache><c:formatCode>0.0</c:formatCode><c:ptCount val="3"/><c:pt idx="0"><c:v>1</c:v></c:pt><c:pt idx="2"><c:v>3</c:v></c:pt></c:numCache></c:numRef></c:val><c:cat><c:multiLvlStrRef><c:f>\'A &amp; B\'!$A$1</c:f></c:multiLvlStrRef></c:cat>', "chart references + kept values");
+// version history: which versions go
+var H1 = 36e5, D1 = 864e5, T0 = 20000 * D1 + 12 * H1, vs = [[1, 0], [2, 600e3], [3, 23 * H1], [4, 2 * D1], [5, 2 * D1 - 60e3], [6, 30 * D1], [7, 30 * D1 + 2 * H1], [8, 200 * D1]].map(function (a) { return { id: a[0], t: T0 - a[1], size: 10 }; });
+eq(X.versionsToDrop(vs, T0, 1e9).sort(), [4, 7], "versions: all of today, then one an hour, one a day, one a week");
+eq(X.versionsToDrop(vs.map(function (v) { return v.id === 7 ? Object.assign({ pin: 1 }, v) : v; }), T0, 1e9).indexOf(7), -1, "a starred version stays");
+eq(X.versionsToDrop(vs, T0, 25).sort(), [3, 4, 5, 6, 7, 8], "size limit: the oldest go first");
+
 // the whole package + saving it back (graft) with zlib standing in for the browser's (De)CompressionStream
-var sample = new Uint8Array(fs.readFileSync(__dirname + "/excel/fixtures/sample.xlsx"));
+var strippedU8 = null, sample = new Uint8Array(fs.readFileSync(__dirname + "/excel/fixtures/sample.xlsx"));
 O.readPackage(sample, inflate).then(function (pkg) {
 	var names = pkg.sheets.map(function (s) { return s.name + ":" + s.state; });
 	eq(names, ["Sales:visible", "Data2:visible", "Secret:hidden", "VerySecret:veryHidden", "Dark:visible"], "sheets with hidden states");
@@ -313,7 +338,7 @@ O.readPackage(sample, inflate).then(function (pkg) {
 			return f;
 		});
 		return O.zipWrite(files, null);
-	}).then(function (stripped) {
+	}).then(function (stripped) { strippedU8 = stripped;
 		var cells = new Map([["0:5", 1], ["3:5", 2]]);
 		var info = { structOk: true, active: 0, extraXfs: [], tableHeaders: { "xl/tables/table1.xml": ["Month", "North (new)", "South", "West"] },
 			sheets: pkg.sheets.map(function (s, i) { return { model: s, freeze: s.pane ? { r: s.pane.r, c: s.pane.c } : null, cells: i === 0 ? cells : new Map(), stubs: i === 0 ? [[10, 0, 4]] : [], rowAttrs: i === 0 ? { 4: ' hidden="1"' } : null }; }) };
@@ -326,6 +351,13 @@ O.readPackage(sample, inflate).then(function (pkg) {
 			eq(a.cells.slice(0, 6), [0, 5, 1, 3, 5, 2], "cell style indexes written back");
 			eq(a.cells.slice(-3), [10, 0, 4], "empty formatted cell added");
 			return O.entryText(O.unzip(res.bytes), "xl/tables/table1.xml", inflate).then(function (t) { eq(/name="North \(new\)"/.test(t), true, "table header names follow the cells"); });
+		});
+	}).then(function () {
+		// rows went into the Sales sheet: its three charts stay, moved and reading the longer range
+		var ops = [{ t: "shift", sheet: "Sales", axis: "r", at: 5, n: 2 }];
+		return O.graft(strippedU8, pkg, { fixRef: function (f) { return X.chartRef(f, ops); }, patchDrawing: X.patchDrawing, extraXfs: [], sheets: pkg.sheets.map(function (s) { return { name: s.name, model: s, shifts: X.sheetShifts(s.name, ops), structOk: true, rowsOk: false }; }) }, inflate, deflate).then(function (r2) { return O.readPackage(r2.bytes, inflate); }).then(function (p3) {
+			var o = p3.sheets[0].objects[0];
+			eq([p3.sheets[0].objects.length, p3.sheets[1].objects.length, p3.sheets[0].tables.length, o.chart.plots[0].series[0].val.f, o.anchor.from.r >= s0.objects[0].anchor.from.r], [3, 2, 0, "'Sales'!$B$2:$B$11", true], "charts are kept when rows change");
 		});
 	}).then(function () {
 		eq(O.stylesWithXfs('<styleSheet><cellXfs count="1"><xf numFmtId="0"/></cellXfs></styleSheet>', [{ fmtId: 164, code: "0.000", newFmt: true, xml: '<xf numFmtId="164"/>' }]), '<styleSheet><numFmts count="1"><numFmt numFmtId="164" formatCode="0.000"/></numFmts><cellXfs count="2"><xf numFmtId="0"/><xf numFmtId="164"/></cellXfs></styleSheet>', "extra xf with a new number format");

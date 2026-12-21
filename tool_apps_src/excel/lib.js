@@ -598,6 +598,78 @@
 		return toks.map(function (t) { return t.type === "ref" && t.v.sheet === from ? q + "!" + t.v.text : t.raw; }).join("");
 	}
 
+	/* ---------- charts and drawings follow every change (2026-12-21) ----------
+	   ops = what was done to rows, columns and sheets since the file was opened, in order:
+	   {t:"shift", sheet, axis:"r"|"c", at, n, grow:[{c1,c2,r0}]} | {t:"ren", from, to} | {t:"del", sheet} | {t:"move", from:{sheet,g}, dr, dc, to}
+	   They are applied to the ORIGINAL references of the file's charts when drawing and when saving, so a chart is never dropped. */
+	function chartRef(f, ops) {
+		(ops || []).forEach(function (o) {
+			if (o.t === "ren") f = renameSheetRefs(f, o.from, o.to);
+			else if (o.t === "move") f = api.moveRefs ? api.moveRefs(f, o.from, o.dr, o.dc, "", o.to) : f;
+			else if (o.t === "del") { try { f = tokenize(f).map(function (t) { return t.type === "ref" && t.v.sheet === o.sheet ? "#REF!" : t.raw; }).join(""); } catch (e) { /* as it was */ } }
+			else {
+				var at = o.at;
+				// rows added right under the last data row of a table: a series that stopped there takes them in, like Excel
+				if (o.n > 0 && o.axis === "r" && o.grow && o.grow.length) {
+					var tk = null; try { tk = tokenize(f).filter(function (t) { return t.type === "ref"; }); } catch (e) { tk = null; }
+					if (tk && tk.length === 1 && tk[0].v.sheet === o.sheet) { var g = null; try { g = refNode(tk[0]).g; } catch (e) { g = null; } if (g && g.e.r === at - 1 && g.e.r > g.s.r && o.grow.some(function (z) { return g.s.c >= z.c1 && g.e.c <= z.c2 && g.s.r >= z.r0; })) at--; }
+				}
+				f = adjust(f, { axis: o.axis, at: at, n: o.n, sheet: o.sheet, here: "" });
+			}
+		});
+		return f;
+	}
+	// the row / column changes of one sheet, by the name it had in the file
+	function sheetShifts(name, ops) {
+		var cur = name, out = [];
+		(ops || []).forEach(function (o) { if (o.t === "ren") { if (o.from === cur) cur = o.to; } else if (o.t === "shift" && o.sheet === cur) out.push(o); });
+		return out;
+	}
+	// one edge of a drawing: i = row / column, off = how far into it. The end edge stays when rows go in exactly at it.
+	function shiftEdge(i, off, at, n, end) {
+		if (n > 0) return i > at || (i === at && !(end && !off)) ? [i + n, off] : [i, off];
+		if (i >= at - n) return [i + n, off];
+		return i >= at ? [at, 0] : [i, off];
+	}
+	// from / to = {r, ro, c, co}; edit = Excel's "move and size" (twoCell), "move" (oneCell) or "don't move" (absolute)
+	function moveAnchor(from, to, edit, shifts) {
+		if (!from || edit === "absolute") return { from: from, to: to };
+		var a = Object.assign({}, from), b = to ? Object.assign({}, to) : null;
+		shifts.forEach(function (o) {
+			var k = o.axis, q = k + "o", i0 = a[k], x = shiftEdge(a[k], a[q], o.at, o.n, false); a[k] = x[0]; a[q] = x[1];
+			if (!b) return;
+			if (edit === "oneCell") { b[k] += a[k] - i0; return; }
+			var y = shiftEdge(b[k], b[q], o.at, o.n, true); b[k] = y[0]; b[q] = y[1];
+			if (b[k] < a[k]) b[k] = a[k];
+		});
+		return { from: a, to: b };
+	}
+	function patchDrawing(xml, shifts) {
+		if (!shifts || !shifts.length) return xml;
+		return xml.replace(/<((?:\w+:)?)(twoCell|oneCell)Anchor\b([^>]*)>([\s\S]*?)<\/\1\2Anchor>/g, function (m, ns, kind, at, body) {
+			var ed = /\beditAs="(\w+)"/.exec(at), edit = kind === "oneCell" ? "oneCell" : ed ? ed[1] : "twoCell", num = function (b, t) { var q = new RegExp("<(?:\\w+:)?" + t + ">\\s*(-?\\d+)\\s*<").exec(b); return q ? +q[1] : 0; };
+			var get = function (t) { var q = new RegExp("<" + ns + t + ">([\\s\\S]*?)</" + ns + t + ">").exec(body); return q ? { c: num(q[1], "col"), co: num(q[1], "colOff"), r: num(q[1], "row"), ro: num(q[1], "rowOff") } : null; };
+			var r = moveAnchor(get("from"), get("to"), edit, shifts), put = function (t, p) { if (p) body = body.replace(new RegExp("<" + ns + t + ">[\\s\\S]*?</" + ns + t + ">"), function () { return "<" + ns + t + "><" + ns + "col>" + p.c + "</" + ns + "col><" + ns + "colOff>" + p.co + "</" + ns + "colOff><" + ns + "row>" + p.r + "</" + ns + "row><" + ns + "rowOff>" + p.ro + "</" + ns + "rowOff></" + ns + t + ">"; }); };
+			put("from", r.from); put("to", r.to);
+			return "<" + ns + kind + "Anchor" + at + ">" + body + "</" + ns + kind + "Anchor>";
+		});
+	}
+
+	/* ---------- version history: which saved versions to keep ----------
+	   list = [{id, t, size, pin}] of ONE spreadsheet, any order. Everything of the last day, then one an hour for a week, one a day for
+	   three months, one a week after that; starred ones and the newest always stay; then the oldest go until the rest fits maxBytes. */
+	function versionsToDrop(list, now, maxBytes) {
+		var l = list.slice().sort(function (a, b) { return b.t - a.t; }), seen = {}, drop = [], keep = [];
+		l.forEach(function (v, i) {
+			if (!i || v.pin) { keep.push(v); return; }
+			var age = now - v.t, k = age < 864e5 ? "v" + v.id : age < 7 * 864e5 ? "h" + Math.floor(v.t / 36e5) : age < 90 * 864e5 ? "d" + Math.floor(v.t / 864e5) : "w" + Math.floor(v.t / 6048e5);
+			if (seen[k]) drop.push(v.id); else { seen[k] = 1; keep.push(v); }
+		});
+		var total = keep.reduce(function (n, v) { return n + (v.size || 0); }, 0);
+		for (var j = keep.length - 1; j > 0 && total > maxBytes; j--) { if (keep[j].pin) continue; total -= keep[j].size || 0; drop.push(keep[j].id); }
+		return drop;
+	}
+
 	/* ---------- cell values ---------- */
 	function cellValue(cell) {
 		if (!cell) return null;
@@ -1066,7 +1138,7 @@
 		FN: FN, LAZY: LAZY, VOLATILE: VOLATILE, Range: Range, Arr: Arr, isMulti: isMulti, toArr: toArr, mapArr: mapArr, broadcast: broadcast, scalar: scalar,
 		num: num, txt: txt, bool: bool, numbersOf: numbersOf, binScalar: binScalar, Env: Env, E: E, dateText: dateText, timeText: timeText, ymdSerial: ymdSerial, normFn: normFn, walk: walk,
 		fmtGeneral: fmtGeneral, roundHalfAway: roundHalfAway, compare: compare,
-		adjust: adjust, renameSheetRefs: renameSheetRefs, shiftIdx: shiftIdx,
+		adjust: adjust, renameSheetRefs: renameSheetRefs, chartRef: chartRef, sheetShifts: sheetShifts, moveAnchor: moveAnchor, patchDrawing: patchDrawing, versionsToDrop: versionsToDrop, shiftIdx: shiftIdx,
 		cellValue: cellValue, resultCell: resultCell, Calc: Calc, srefRange: srefRange,
 		cmpValues: cmpValues, matchFilter: matchFilter, viewRows: viewRows, tableFileFilters: tableFileFilters, fitRowPt: fitRowPt, fitColPx: fitColPx, fitScope: fitScope, FILTER_OPS: FILTER_OPS,
 		fmtBytes: fmtBytes, kindOf: kindOf, baseName: baseName, safeSheetName: safeSheetName

@@ -523,7 +523,7 @@
 	/* ---------- drawings + charts ---------- */
 	function anchorOf(a) {
 		var pos = function (n) { return n ? { c: +txt0(kid(n, "col")), co: +txt0(kid(n, "colOff")) / EMU, r: +txt0(kid(n, "row")), ro: +txt0(kid(n, "rowOff")) / EMU } : null; };
-		var out = { kind: a.n, from: pos(kid(a, "from")), to: pos(kid(a, "to")) };
+		var out = { kind: a.n, from: pos(kid(a, "from")), to: pos(kid(a, "to")), edit: a.n === "oneCellAnchor" ? "oneCell" : a.a.editAs || "twoCell" };
 		var ext = kid(a, "ext"); if (ext) out.ext = { w: +ext.a.cx / EMU, h: +ext.a.cy / EMU };
 		var p = kid(a, "pos"); if (p) out.pos = { x: +p.a.x / EMU, y: +p.a.y / EMU };
 		if (!out.ext) { var x = all(a, "xfrm")[0], e2 = x && kid(x, "ext"); if (e2 && e2.a.cx) out.ext = { w: +e2.a.cx / EMU, h: +e2.a.cy / EMU }; }
@@ -1223,6 +1223,23 @@
 		x = x.replace(/<c:(catAx|valAx|dateAx|serAx)>[\s\S]*?<\/c:\1>/g, function (blk) { return rpr(blk, f.axB, f.axSz); });
 		return x;
 	}
+	// every <c:f> of a chart through fix(f); where it changed, the values kept beside it are written again from the cells (vals(f, isNumber) -> array | null)
+	function fixChartRefs(x, fix, vals) {
+		x = x.replace(/<((?:\w+:)?)(numRef|strRef)>([\s\S]*?)<\/\1\2>/g, function (m, ns, kind, body) {
+			var q = new RegExp("<" + ns + "f>([^<]*)</" + ns + "f>").exec(body); if (!q) return m;
+			var f0 = unesc(q[1]), f = fix(f0); if (f === f0) return m;
+			body = body.replace(q[0], function () { return "<" + ns + "f>\u0001" + escX(f) + "</" + ns + "f>"; });
+			var v = vals ? vals(f, kind === "numRef") : null;
+			if (v) body = body.replace(new RegExp("(<" + ns + "(?:num|str)Cache>)([\\s\\S]*?)(</" + ns + "(?:num|str)Cache>)"), function (c, a, inner, z) {
+				var fc = new RegExp("<" + ns + "formatCode>[\\s\\S]*?</" + ns + "formatCode>").exec(inner), pts = "";
+				v.forEach(function (y, i) { if (y != null && y !== "") pts += "<" + ns + 'pt idx="' + i + '"><' + ns + "v>" + escX(String(y)) + "</" + ns + "v></" + ns + "pt>"; });
+				return a + (fc ? fc[0] : "") + "<" + ns + 'ptCount val="' + v.length + '"/>' + pts + z;
+			});
+			return "<" + ns + kind + ">" + body + "</" + ns + kind + ">";
+		});
+		// anything else that holds a reference (multi-level categories, error bars, newer chart kinds); \u0001 marks the ones done above
+		return x.replace(/(<(?:\w+:)?f(?:\s[^>]*)?>)(\u0001?)([^<]*)(<\/(?:\w+:)?f>)/g, function (m, a, done, f, b) { return a + (done ? f : escX(fix(unesc(f)))) + b; });
+	}
 	function graft(outU8, model, info, inflate, deflate) {
 		var z = unzip(outU8), files = {}, order = z.order.slice();
 		var T = function (n) { return entryText(z, n, inflate); };
@@ -1243,8 +1260,8 @@
 			if (model && model.styles.raw && stylesPart) write[stylesPart] = enc(stylesAdd(stylesWithXfs(model.styles.raw, info.extraXfs || []), info.moreStyles));
 			else if (info.baseStyles && stylesPart) write[stylesPart] = enc(stylesAdd(stylesWithXfs(info.baseStyles, info.extraXfs || []), info.moreStyles));   // a book made here with formatting: our own styles.xml
 			if (model && model.themeRaw && themePart) write[themePart] = enc(model.themeRaw);
-			// charts formatted here (bold / size / legend place): their part from the file, changed
-			(info.chartFmt || []).forEach(function (cf) { if (!model) return; jobs.push(entryText(model.zip, cf.target, inflate).then(function (x) { if (x) write[cf.target] = enc(patchChartXml(x, cf.fmt)); })); });
+			// charts formatted here (bold / size / legend place) are changed in copyTree, together with their references
+			var chFmt = {}; (info.chartFmt || []).forEach(function (cf) { chFmt[cf.target] = cf.fmt; });
 			sheetParts.forEach(function (part, i) {
 				var si = info.sheets[i]; if (!part || !si) return;
 				jobs.push(Promise.all([T(part), T(relsPath(part))]).then(function (x) {
@@ -1261,17 +1278,17 @@
 					if (/<sheetViews>[\s\S]*?<\/sheetViews>|<sheetViews\/>/.test(s)) s = s.replace(/<sheetViews>[\s\S]*?<\/sheetViews>|<sheetViews\/>/, sv);
 					else s = s.replace(/(<sheetFormatPr|<cols|<sheetData)/, sv + "$1");
 					var sm = si.model;
-					var sOk = si.structOk != null ? si.structOk : info.structOk, rOk = si.rowsOk != null ? si.rowsOk : info.rowsOk;
+					var sOk = si.structOk != null ? si.structOk : info.structOk, rOk = si.rowsOk != null ? si.rowsOk : info.rowsOk != null ? info.rowsOk : info.structOk;
 					if (sm && model && (sOk || rOk)) {
-						if (sm.cfRaw && sm.cfRaw.length) { s = insertBefore(s, AFTER_CF, sm.cfRaw.join("")); report.cf += sm.cfRaw.length; }
+						if (rOk && sm.cfRaw && sm.cfRaw.length) { s = insertBefore(s, AFTER_CF, sm.cfRaw.join("")); report.cf += sm.cfRaw.length; }
 						var relN = 0, rid = function () { var id; do { id = "rIdMes" + (++relN); } while (relsRaw && relsRaw.indexOf('Id="' + id + '"') >= 0); return id; };
 						if (sm.drawingPart && sOk) {
 							var id = rid(); newRels.push('<Relationship Id="' + id + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="' + relRel(part, sm.drawingPart) + '"/>');
 							s = insertBefore(s, AFTER_DRAWING, '<drawing r:id="' + id + '"/>');
-							copyTree(sm.drawingPart);
+							copyTree(sm.drawingPart, si.shifts);
 							report.charts += sm.objects.filter(function (o) { return o.type === "chart"; }).length; report.pics += sm.objects.filter(function (o) { return o.type === "pic"; }).length;
 						}
-						if (sm.tables && sm.tables.length) {
+						if (rOk && sm.tables && sm.tables.length) {
 							var tp = sm.tables.map(function (t) {
 								var id2 = rid(); newRels.push('<Relationship Id="' + id2 + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/table" Target="' + relRel(part, t.part) + '"/>');
 								var names = info.tableHeaders && info.tableHeaders[t.part];
@@ -1286,6 +1303,7 @@
 									// a header that still says the same keeps its name as written (Excel codes line breaks as _x000a_; a raw line break
 									// in the attribute reads back as a space and Excel "repairs" the file)
 									if (names) tx = tx.replace(/(<(?:\w+:)?tableColumn\b[^>]*?\bname=")([^"]*)(")/g, function (m, a, nm, c) { var n = names[k2++]; if (n == null || n === "" || colNameEq(unescName(nm), n)) return m; return a + escName(n) + c; });
+									if (info.fixFormula) tx = tx.replace(/(<(?:\w+:)?(?:calculatedColumnFormula|totalsRowFormula)\b[^>]*>)([^<]*)(<)/g, function (m, a, f, b) { return a + escX(info.fixFormula(unesc(f), si.name)) + b; });
 									write[t.part] = enc(tx); ct = ctAdd(ct, t.part, "application/vnd.openxmlformats-officedocument.spreadsheetml.table+xml");
 								}));
 								return '<tablePart r:id="' + id2 + '"/>';
@@ -1332,13 +1350,16 @@
 			});
 			// copy a part and everything its .rels points at (drawings -> charts -> chart styles / colours / images)
 			var seen = {};
-			function copyTree(p) {
+			function copyTree(p, shifts) {
 				if (seen[p] || !model) return; seen[p] = 1;
 				var e = model.zip.files[p]; if (!e) return;
 				copy[p] = e;
 				var t = ctTypeOf(model.ct, p);
 				if (t) ct = ctAdd(ct, p, t);
 				else { var ext = (p.split(".").pop() || "").toLowerCase(), dm = new RegExp('<Default[^>]*Extension="' + ext + '"[^>]*ContentType="([^"]+)"', "i").exec(model.ct); if (dm) ct = ctDefault(ct, ext, dm[1]); }
+				// the drawing follows inserted / deleted rows and columns; its charts point at where their cells are now
+				if (shifts && shifts.length && info.patchDrawing) jobs.push(O(p).then(function (b) { write[p] = enc(info.patchDrawing(utf8(b), shifts)); }));
+				if (/chart(ex)?\+xml/i.test(t || "") && (chFmt[p] || info.fixRef)) jobs.push(O(p).then(function (b) { var x0 = utf8(b), x1 = info.fixRef ? fixChartRefs(x0, info.fixRef, info.chartVals) : x0; if (chFmt[p]) x1 = patchChartXml(x1, chFmt[p]); if (x1 !== x0) write[p] = enc(x1); }));
 				var rp = relsPath(p);
 				if (model.zip.files[rp]) { copy[rp] = model.zip.files[rp]; jobs.push(O(rp).then(function (b) { var rels = parseRels(utf8(b), p); for (var k in rels) if (!rels[k].ext) copyTree(rels[k].target); })); }
 			}
@@ -1388,7 +1409,7 @@
 		BUILTIN_FMT: BUILTIN_FMT, parseStyles: parseStyles, builtinTableStyle: builtinTableStyle, tableLook: tableLook, tableElements: tableElements, parseTable: parseTable,
 		parseRange: parseRange, sqref: sqref, parseRefs: parseRefs, shiftFormula: shiftFormula, colName: colName, colIndex: colIndex,
 		parseSheet: parseSheet, parseDrawing: parseDrawing, parseChart: parseChart, readPackage: readPackage,
-		mergeLook: mergeLook, lookCss: lookCss, ruleStats: ruleStats, cfFor: cfFor, seriesColor: seriesColor, nice: nice, chartSvg: chartSvg, patchChartXml: patchChartXml,
+		mergeLook: mergeLook, lookCss: lookCss, ruleStats: ruleStats, cfFor: cfFor, seriesColor: seriesColor, nice: nice, chartSvg: chartSvg, patchChartXml: patchChartXml, fixChartRefs: fixChartRefs,
 		addStubCells: addStubCells, paneXml: paneXml, sheetViewsXml: sheetViewsXml, stylesWithXfs: stylesWithXfs, stylesAdd: stylesAdd, countOf: countOf, rawList: rawList, rawXfs: rawXfs, escX: escX, maxFmtId: maxFmtId, graft: graft, TS: TS, escName: escName, unescName: unescName
 	};
 	if (typeof module === "object" && module.exports) { module.exports = api; require("./parts.js").install(api); }

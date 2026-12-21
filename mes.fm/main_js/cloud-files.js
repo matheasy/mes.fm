@@ -611,6 +611,10 @@
 			if (l.p !== "file" && !signedIn(l.p)) return;
 			Promise.resolve().then(function () { return P[l.p].head(l.ref); }).then(function (v) {
 				if (L(d) !== l) return;
+				// changed outside this page while nothing here is unsaved: show the newer file, like Excel does (cfg.autoNewer), so an old copy is never edited and saved over it
+				if (v !== l.ver && cfg.autoNewer && !cfg.dirty(d) && cfg.doc() === d && !document.hidden && !busy && !busyNow()) {
+					l.remote = v; openFrom(l.p, l.ref, l.name, d, l.dir, true).then(function (nd) { if (nd) toast("Opened the newer version of " + l.name + ": it was changed outside this page."); }); return;
+				}
 				if (v !== l.ver) { l.remote = v; if (l.code === "offline") { l.code = null; l.err = null; } }
 				else if (l.code === "offline") { l.code = null; l.err = null; if (cfg.dirty(d)) schedule(d, 500); }
 				paint();
@@ -620,9 +624,10 @@
 		}
 
 		/* ----- opening ----- */
-		function openFrom(p, ref, name, replace, dir) {
+		function openFrom(p, ref, name, replace, dir, quiet) {
 			busy = "Opening " + name + "…"; lastErr = null; paint();
-			return P[p].read(ref, true).then(function (r) {
+			return P[p].read(ref, !quiet).then(function (r) {
+				if (quiet && (cfg.doc() !== replace || cfg.dirty(replace))) { busy = ""; paint(); return null; }   // edited meanwhile: nothing is replaced
 				return Promise.resolve(cfg.open(r.bytes, r.name || name, replace)).then(function (d) {
 					if (!d) throw err("other", "The page could not open " + (r.name || name) + ".");
 					var wn = cfg.writeName ? cfg.writeName(r.name || name) : r.name || name;
@@ -722,7 +727,7 @@
 		function curBox() {
 			var d = cfg.doc(), l = L(d), h = "";
 			if (!d) return "";
-			if (!l) return '<div class="mcl-cur"><p><b>' + esc(cfg.name(d)) + "</b> · not saved to the cloud yet</p></div>";
+			if (!l) return '<div class="mcl-cur"><p><b>' + esc(cfg.name(d)) + "</b> · not kept in a file yet</p></div>";
 			var cls = "", st;
 			if (saving) st = "⟳ Saving…";
 			else if (l.code === "conflict") { cls = "is-err"; st = "⚠ Changed somewhere else. Which one do you keep?"; }
@@ -778,7 +783,7 @@
 			if (dlg.hidden || dlg.__owner !== cfg.app) return;
 			var tabs = TABS.filter(function (t) { return t[0] === "file" || P[t[0]].ok(); });
 			if (!tabs.some(function (t) { return t[0] === prefs.tab; })) prefs.tab = tabs.filter(function (t) { return t[0] !== "file" && signedIn(t[0]); }).map(function (t) { return t[0]; })[0] || (P.file.ok() ? "file" : tabs[0][0]);
-			var h = '<div class="mcl-box"><h2><span aria-hidden="true">☁</span> Cloud <button type="button" class="mcl-x" data-a="close" aria-label="Close">×</button></h2>' + curBox();
+			var h = '<div class="mcl-box"><h2>Open and save <button type="button" class="mcl-x" data-a="close" aria-label="Close">×</button></h2>' + curBox();
 			if (busy) h += '<p class="mcl-note">⟳ ' + esc(busy) + (pending ? ' <button type="button" class="mcl-b mcl-b--g" data-a="cancel">Cancel</button>' : "") + "</p>";
 			if (lastErr) h += '<p class="mcl-err">⚠ ' + esc(lastErr) + "</p>";
 			h += '<div class="mcl-tabs" role="tablist">' + tabs.map(function (t) { return '<button type="button" class="mcl-tab" role="tab" data-a="tab" data-p="' + t[0] + '" aria-selected="' + (t[0] === prefs.tab) + '">' + esc(t[1]) + (t[0] !== "file" && signedIn(t[0]) ? '<span class="mcl-dot" title="Connected"></span>' : "") + "</button>"; }).join("") + "</div>";
@@ -802,7 +807,7 @@
 				.then(function () { loadList[key] = 0; paintDlg(); });
 		}
 		function open() { dlg.__owner = cfg.app; dlg.hidden = false; btn.setAttribute("aria-expanded", "true"); paintDlg(); var f = dlg.querySelector(".mcl-box .mcl-b--p, .mcl-box .mcl-tab"); if (f) f.focus(); }
-		function close() { if (dlg.__owner !== cfg.app) return; dlg.hidden = true; btn.setAttribute("aria-expanded", "false"); btn.focus({ preventScroll: true }); }
+		function close() { if (dlg.__owner !== cfg.app || dlg.hidden) return; dlg.hidden = true; btn.setAttribute("aria-expanded", "false"); btn.focus({ preventScroll: true }); }
 		dlg.addEventListener("click", function (e) {
 			if (dlg.__owner !== cfg.app) return;
 			if (e.target === dlg) { close(); return; }
@@ -878,9 +883,12 @@
 		/* ----- the status chip next to the button ----- */
 		function paint() {
 			var d = cfg.doc(), l = L(d);
+			// the button says where this document is kept: a file on this computer is not "Cloud" (even inside a synced OneDrive folder)
+			var lab = !l ? '<span aria-hidden="true">☁</span> Cloud' : l.p === "file" ? '<span aria-hidden="true">💻</span> This computer' : '<span aria-hidden="true">☁</span> ' + esc(provName(l.p));
+			if (btn.__lab !== lab) { btn.__lab = lab; btn.innerHTML = lab; btn.title = !l ? "Open from or save to OneDrive, Dropbox, Google Drive or a file on this computer" : (l.p === "file" ? "Kept in a file on this computer: " + l.name + " (a synced folder such as OneDrive then uploads it)" : "Kept in " + provName(l.p) + ": " + l.name) + ". Click to change where it is saved."; }
 			if (!l) { chip.hidden = true; } else {
 				var cls, t;
-				if (saving) { cls = "is-due"; t = "⟳ Saving to " + provName(l.p) + "…"; }
+				if (saving) { cls = "is-due"; t = "⟳ Saving to " + (l.p === "file" ? l.name : provName(l.p)) + "…"; }
 				else if (l.code === "conflict") { cls = "is-err"; t = "⚠ Changed elsewhere: choose"; }
 				else if (l.code === "auth" || l.code === "perm") { cls = "is-err"; t = l.code === "perm" ? "⚠ Allow saving" : "⚠ Sign in again"; }
 				else if (l.code === "offline") { cls = "is-due"; t = "⚠ Offline: not saved"; }
@@ -950,6 +958,8 @@
 			// true while a pointer is pressed or a dialog is open (pages with their own file auto-save use it too)
 			busy: busyNow,
 			open: open, refresh: paint,
+			// look now whether the linked file was changed elsewhere (after a link is restored)
+			check: function (d) { check(d || cfg.doc()); },
 			unsaved: function (d) { d = d || cfg.doc(); return !!(L(d) && (cfg.dirty(d) || saving)); },
 			providers: P
 		};
