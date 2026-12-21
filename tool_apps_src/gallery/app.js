@@ -109,7 +109,7 @@
 	/* items the app found by itself (window.MESGalleryHost) */
 	function mkHostItem(o) {
 		var kind = o.kind || G.kindOf(o.name, o.mime); if (!kind) return null;
-		return { id: ++uid, file: null, hid: o.id, url: o.url || '', name: o.name, folder: o.folder || '', path: o.path || (o.folder ? o.folder + '/' : '') + o.name, kind: kind, ext: G.ext(o.name) || (o.mime || '').split('/')[1] || '', size: o.size || 0, mtime: o.mtime || 0,
+		return { id: ++uid, file: null, hid: o.id, tail: o.tail || '', url: o.url || '', name: o.name, folder: o.folder || '', path: o.path || (o.folder ? o.folder + '/' : '') + o.name, kind: kind, ext: G.ext(o.name) || (o.mime || '').split('/')[1] || '', size: o.size || 0, mtime: o.mtime || 0,
 			named: G.nameDate(o.name), taken: o.taken || 0, w: o.w || 0, h: o.h || 0, dur: o.dur || 0, ar: o.w && o.h ? o.w / o.h : 0, gps: o.gps || null, hfav: !!o.fav, rkey: o.rkey || G.rateKey(o.name, o.size), meta: !!o.meta, full: o.full || '' };
 	}
 	/* open: index of the item to show at once (a file opened from Finder / Explorer / another app), -1 = just the grid */
@@ -176,6 +176,7 @@
 		});
 	}
 	function openPicker() {
+		if (HOST && HOST.pick) { HOST.pick(); return; }
 		if (!hasPicker) { $('mg-dirinput').click(); return; }
 		window.showDirectoryPicker({ id: 'mes-gallery', mode: 'read' }).then(function (h) {
 			rootHandle = h; iput('kv', 'dir', h); openHandle(h);
@@ -262,7 +263,7 @@
 		if (a === 'folder') openPicker();
 		else if (a === 'files') { $('mg-fileinput').dataset.append = ''; $('mg-fileinput').click(); }
 		else if (a === 'add') { $('mg-fileinput').dataset.append = '1'; $('mg-fileinput').click(); }
-		else if (a === 'rescan') { if (rootHandle) openHandle(rootHandle); else toast('Open the folder again to look for new files.'); }
+		else if (a === 'rescan') { if (HOST && HOST.rescan) HOST.rescan(); else if (rootHandle) openHandle(rootHandle); else toast('Open the folder again to look for new files.'); }
 		else if (a === 'close') { begin(''); $('mg-app').hidden = true; $('mg-start').hidden = false; P.fill = false; applyFill(); }
 		else if (a === 'dups') findDups();
 		else if (a === 'unhideall') { var hs = ALL.filter(isHidden); if (!hs.length) { toast('Nothing is hidden in this folder.'); return; } setHidden(hs, false); }
@@ -286,7 +287,7 @@
 		if (!total) { placePass(gen); return; }
 		function tick() {
 			if (gen !== scanGen) return;
-			while (active < 8 && i < todo.length) one(todo[i++]);
+			while (active < (HOST && HOST.meta ? 48 : 8) && i < todo.length) one(todo[i++]);
 			if (!active && i >= todo.length) { progress(null); placePass(gen); refresh(true); return; }
 		}
 		function one(it) {
@@ -307,6 +308,7 @@
 	/* what the file itself says: size, date, place, camera, keywords. old = a record from an earlier version (its video length and "can't show" are kept) */
 	function readMeta(it, old) {
 		var m = { w: old.w || 0, h: old.h || 0, taken: 0, dur: old.dur || 0 }; if (old.bad) m.bad = old.bad;
+		if (!it.file && HOST && HOST.meta) return Promise.resolve(HOST.meta(it)).then(function (x) { return Object.assign(m, x || {}); });
 		if (it.kind === 'video') {
 			if (!/^(mp4|m4v|mov|3gp|qt)$/.test(it.ext)) return Promise.resolve(m);
 			return MT.findMoov(function (a, b) { return bytesOf(it, a, b).then(function (x) { return new Uint8Array(x); }); }, it.size).then(function (u) {
@@ -340,6 +342,8 @@
 		if (m.w && m.h) { it.w = m.w; it.h = m.h; it.ar = m.w / m.h; }
 		if (m.taken) it.taken = m.taken;
 		if (m.dur) it.dur = m.dur;
+		if (m.name && !it.file) { it.name = m.name; it.ext = G.ext(m.name) || it.ext; it.path = (it.folder ? it.folder + '/' : '') + m.name; it.named = G.nameDate(m.name); }
+		if (m.size && !it.size) it.size = m.size;
 		if (m.gps) it.gps = m.gps; if (m.cam) it.cam = m.cam; if (m.front) it.front = 1; if (m.desc) it.desc = m.desc; if (m.ftags) { it.ftags = m.ftags; tagCache = null; } if (m.fr) it.fr = m.fr;
 		if (PLACES && it.gps) it.place = PLACES.at(it.gps[0], it.gps[1]);
 		if (m.bad && m.bad !== 'video') it.bad = m.bad;   // 'video' = old thumbnail-only failures (iPhone): try again
@@ -364,6 +368,7 @@
 		VIEW = BEST ? list.sort(function (a, b) { return (BEST.get(b) || 0) - (BEST.get(a) || 0); }) : G.sortItems(list, P.sort, P.dir, effRT(), 7);
 		if (P.kind === 'dups') VIEW.sort(function (a, b) { return (a._dup - b._dup) || (a._dupI - b._dupI); });
 		VIEW.forEach(function (it, i) { it.vi = i; });
+		if (V.open && V.it && VIEW[V.i] !== V.it && VIEW[V.it.vi] === V.it) { V.i = V.it.vi; viewerPlace(); }   // dates read in the meantime moved it: next / previous go on from where it is now
 		var s = G.summary(ALL.filter(function (it) { return !isHidden(it); })), st = [];
 		if (s.images) st.push(G.plural(s.images, 'photo'));
 		if (s.videos) st.push(G.plural(s.videos, 'video'));
@@ -920,6 +925,19 @@
 	$('mg-selnone').onclick = function () { SEL.clear(); rendered.forEach(function (n) { n.classList.remove('mg-picked'); }); syncSel(); };
 	$('mg-selhide').onclick = function () { setHidden(selItems(), P.kind !== 'hidden'); syncSel(); };
 	$('mg-selcancel').onclick = function () { setSelMode(false); };
+	/* apps only: the device's own bin (it asks first, and the files can be brought back from there) */
+	function trash(list) {
+		if (!list.length || !HOST || !HOST.trash) return;
+		HOST.trash(list).then(function (gone) {
+			if (!gone || !gone.length) return;
+			var set = new Set(gone), i = V.i; gone.forEach(function (it) { seenKeys.delete(G.hideKey(it)); EMB.delete(it); SEL.delete(it.id); });
+			ALL = ALL.filter(function (it) { return !set.has(it); }); hitCache = {}; tagCache = null; refresh(true);
+			toast(G.plural(gone.length, 'file') + ' moved to the ' + (HOST.binName || 'bin') + '.');
+			if (V.open) { if (!VIEW.length) closeViewer(); else show(Math.min(i, VIEW.length - 1), 1); }
+		}, function (e) { toast('Could not delete: ' + ((e && e.message) || e), 5000); });
+	}
+	if (HOST && HOST.trash) { var tb = el('button', 'tu-btn tu-btn--ghost mg-sm', '🗑 Delete'); tb.type = 'button'; tb.id = 'mg-seltrash'; tb.onclick = function () { trash(selItems()); }; $('mg-selhide').after(tb); }
+	if (HOST && HOST.share) { var sb = el('button', 'tu-btn tu-btn--ghost mg-sm', 'Share'); sb.type = 'button'; sb.id = 'mg-selshare'; sb.onclick = function () { var l = selItems(); if (l.length) HOST.share(l); }; $('mg-selhide').after(sb); }
 	function viewerHide() {
 		var it = V.it; if (!it) return;
 		var on = !isHidden(it), i = V.i;
@@ -1098,6 +1116,12 @@
 		if (V.media) { if (V.media.tagName === 'VIDEO') { try { V.media.pause(); V.media.removeAttribute('src'); V.media.load(); } catch (e) {} } V.media.remove(); V.media = null; }
 		if (V.url) { freeUrl(V.url); V.url = null; }
 	}
+	function viewerPlace() {
+		var it = V.it, i = V.i;
+		vq('mgv-name').textContent = it.name;
+		vq('mgv-sub').textContent = (i + 1).toLocaleString() + ' of ' + VIEW.length.toLocaleString() + ' · ' + [G.fmtDate(G.dateOf(it), true), it.folder].filter(Boolean).join(' · ');
+		vw.querySelector('[data-a=prev]').disabled = i === 0 && !V.slide; vw.querySelector('[data-a=next]').disabled = i === VIEW.length - 1 && !V.slide; syncStrip();
+	}
 	var loadGen = 0;
 	function show(i, dir, fromTile) {
 		if (!VIEW.length) return closeViewer();
@@ -1105,8 +1129,7 @@
 		var it = VIEW[i], gen = ++loadGen, prev = V.media, prevUrl = V.url;
 		V.i = i; V.it = it; V.rot = V.rotMap[it.id] || 0; V.ab = {}; V.media = null; V.url = null;
 		vq('mgv-name').textContent = it.name;
-		vq('mgv-sub').textContent = (i + 1).toLocaleString() + ' of ' + VIEW.length.toLocaleString() + ' · ' + [G.fmtDate(G.dateOf(it), true), it.folder].filter(Boolean).join(' · ');
-		vw.querySelector('[data-a=prev]').disabled = i === 0 && !V.slide; vw.querySelector('[data-a=next]').disabled = i === VIEW.length - 1 && !V.slide;
+		viewerPlace();
 		syncFav();
 		var hb = vq('mgv-hideb'), hid = isHidden(it);
 		hb.innerHTML = hid ? '↺<span class="mgv-hidesm"> Show in gallery</span>' : '⊘<span class="mgv-hidesm"> Hide file</span>';
@@ -1321,7 +1344,8 @@
 		else if (a === 'edit') editInPhoto();
 		else if (a === 'watch') playInWatch();
 		else if (a === 'opentab') { if (HOST && HOST.reveal) HOST.reveal(V.it); else urlOf(V.it).then(function (u) { window.open(u, '_blank', 'noopener'); setTimeout(function () { freeUrl(u); }, 60000); }); }
-		else if (a === 'share') HOST.share(V.it);
+		else if (a === 'share') HOST.share([V.it]);
+		else if (a === 'trash') trash([V.it]);
 		else if (a === 'like') likeThis(V.it);
 		else if (a === 'copyname') { (navigator.clipboard ? navigator.clipboard.writeText(V.it.path) : Promise.reject()).then(function () { osd('Name copied'); }, function () { osd('Could not copy'); }); }
 		else if (!isV) return;
@@ -1692,8 +1716,8 @@
 			'<dl>' + rows.map(function (x) { return '<dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('') + '</dl>' +
 			'<div class="mgv-sec">Tags</div><div class="mgv-tags">' + tagsOf(it).map(function (t) { return '<span class="mgv-tag"><button type="button" data-tagq="' + esc(t) + '" title="Show everything with this tag">' + esc(t) + '</button><button type="button" data-tagx="' + esc(t) + '" aria-label="Remove the tag ' + esc(t) + '">✕</button></span>'; }).join('') +
 			'<form id="mgv-tagform"><input type="text" id="mgv-tagin" list="mg-taglist" data-native-list="1" placeholder="Add a tag…" maxlength="40" autocomplete="off" aria-label="Add a tag"><button type="submit" class="mgv-b">Add</button></form></div>' +
-			'<div class="mgv-acts">' + (it.kind !== 'audio' ? '<button type="button" class="mgv-b" data-a="like">≈ More like this</button>' : '') + (HOST && HOST.share ? '<button type="button" class="mgv-b" data-a="share">Share</button>' : '') + (it.kind === 'image' ? '<button type="button" class="mgv-b" data-a="edit">✎ Edit in Photo Editor</button>' : '<button type="button" class="mgv-b" data-a="watch">▶︎ Play in Watch</button>' + (it.kind === 'audio' ? '<a class="mgv-b" href="/audio" target="_blank" rel="noopener" style="text-decoration:none">✂ Audio Editor</a>' : '<a class="mgv-b" href="/video" target="_blank" rel="noopener" style="text-decoration:none">✂ Video Editor</a>')) +
-			'<button type="button" class="mgv-b" data-a="opentab">↗ Open in a new tab</button><button type="button" class="mgv-b" data-a="copyname">Copy name</button></div>' +
+			'<div class="mgv-acts">' + (it.kind !== 'audio' ? '<button type="button" class="mgv-b" data-a="like">≈ More like this</button>' : '') + (HOST && HOST.share ? '<button type="button" class="mgv-b" data-a="share">Share</button>' : '') + (HOST && HOST.trash ? '<button type="button" class="mgv-b" data-a="trash">🗑 Delete</button>' : '') + (it.kind === 'image' ? '<button type="button" class="mgv-b" data-a="edit">✎ Edit in Photo Editor</button>' : '<button type="button" class="mgv-b" data-a="watch">▶︎ Play in Watch</button>' + (it.kind === 'audio' ? '<a class="mgv-b" href="/audio" target="_blank" rel="noopener" style="text-decoration:none">✂ Audio Editor</a>' : '<a class="mgv-b" href="/video" target="_blank" rel="noopener" style="text-decoration:none">✂ Video Editor</a>')) +
+			'<button type="button" class="mgv-b" data-a="opentab">' + (HOST ? HOST.revealName || '↗ Open with another app' : '↗ Open in a new tab') + '</button><button type="button" class="mgv-b" data-a="copyname">Copy name</button></div>' +
 			'<div id="mgv-exif"></div>';
 		vq('mgv-info').innerHTML = html;
 		if (it.kind === 'image' && X) loadExif(it);
@@ -1806,6 +1830,7 @@
 	}
 
 	/* debug hook for testing in a hidden pane */
-	if (/[?&]debug=1/.test(location.search)) window.MESGalleryDebug = { all: function () { return ALL; }, view: function () { return VIEW; }, lay: function () { return LAY; }, openHost: openHost, ai: function () { return { s: AIS, n: EMB.size, emb: EMB, text: textV }; }, V: V, P: P, open: openViewer, refresh: refresh, render: render, act: function (a) { act(a); }, urls: function (list) { return Promise.all(list.map(function (u) { return fetch(u).then(function (r) { return r.blob(); }).then(function (b) { return new File([b], u.split('/').pop(), { type: b.type || '', lastModified: Date.now() }); }); })).then(function (fs) { fromFileList(fs, 'Test files'); }); } };
+	if (HOST && HOST.ready) HOST.ready({ open: openHost, toast: toast, progress: progress, closeViewer: closeViewer, hide: function () { begin(''); $('mg-app').hidden = true; $('mg-start').hidden = false; }, count: function () { return ALL.length; }, find: function (hid) { return ALL.filter(function (x) { return x.hid === hid; })[0]; } });
+	if (window.MES_GALLERY_DEBUG || /[?&]debug=1/.test(location.search)) window.MESGalleryDebug = { all: function () { return ALL; }, view: function () { return VIEW; }, lay: function () { return LAY; }, openHost: openHost, ai: function () { return { s: AIS, n: EMB.size, emb: EMB, text: textV }; }, V: V, P: P, open: openViewer, refresh: refresh, render: render, act: function (a) { act(a); }, urls: function (list) { return Promise.all(list.map(function (u) { return fetch(u).then(function (r) { return r.blob(); }).then(function (b) { return new File([b], u.split('/').pop(), { type: b.type || '', lastModified: Date.now() }); }); })).then(function (fs) { fromFileList(fs, 'Test files'); }); } };
 	if (/[?&]debug=1/.test(location.search) && /[?&]urls=/.test(location.search)) window.MESGalleryDebug.urls(decodeURIComponent(location.search.match(/[?&]urls=([^&]+)/)[1]).split(','));
 })();

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en" data-app="{{APP}}"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>MES Gallery</title>
+<link rel="stylesheet" href="shell.css">
+</head><body>
+<header id="bar">
+	<img src="img/logo.png" alt="" width="28" height="28"><b class="nm">MES Gallery</b>
+	<nav role="tablist" aria-label="Pages"><button type="button" role="tab" id="t-gallery" aria-selected="true">Gallery</button><button type="button" role="tab" id="t-watch" aria-selected="false">Watch</button></nav>
+	<span class="sp"></span>
+	<button type="button" id="b-lib" hidden>‹ My library</button>
+	<button type="button" id="b-theme" aria-label="Light or dark">🌙</button>
+	<button type="button" id="b-set" aria-label="Settings">⚙︎<span> Settings</span></button>
+</header>
+<main>
+	<iframe id="f-gallery" title="Gallery" allow="fullscreen; clipboard-write; clipboard-read; autoplay; picture-in-picture" allowfullscreen></iframe>
+	<iframe id="f-watch" data-src="watch.html" title="Watch" allow="fullscreen; clipboard-write; clipboard-read; autoplay; picture-in-picture; encrypted-media" allowfullscreen hidden></iframe>
+</main>
+<dialog id="set"><form method="dialog">
+	<h2>Settings</h2>
+	<section data-only="desktop"><h3>Folders in your library</h3><ul id="s-folders"></ul><button type="button" id="s-add">📁 Add a folder</button></section>
+	<section data-only="desktop"><h3>Open photos and videos with MES Gallery</h3><p id="s-defnote"></p><p class="row"><button type="button" id="s-defv">Use it for videos</button><button type="button" id="s-defi">Use it for photos</button></p><p id="s-defmsg" role="status"></p></section>
+	<section data-only="phone"><h3>Your photos</h3><p id="s-access"></p><p class="row"><button type="button" id="s-perm">Change what it may see</button></p></section>
+	<section data-only="phone"><h3>Open videos and photos with MES Gallery</h3><p id="s-phonedef"></p></section>
+	<section><h3>A video opened from another app plays in</h3><label><input type="radio" name="ov" value="gallery"> Gallery's viewer (swipe or arrow to the next file)</label><label><input type="radio" name="ov" value="watch"> Watch (remembers where you stopped, Up next)</label></section>
+	<p class="ver">MES Gallery {{VERSION}} · Math Easy Solutions · Your files stay on this device; nothing is uploaded. · <a href="https://mes.fm/gallery" target="_blank">mes.fm/gallery</a> · <a href="https://mes.fm/contact?subject=MES%20Gallery%20app" target="_blank">Contact</a> · <a href="https://mes.fm/privacy-policy#gallery-app" target="_blank">Privacy</a></p>
+	<button class="p" value="ok">Done</button>
+</form></dialog>
+<script src="shell.js"></script>
+</body></html>

@@ -1,0 +1,197 @@
+{
+  "name": "mes-gallery",
+  "productName": "MES Gallery",
+  "version": "1.0.0",
+  "description": "MES Gallery for Mac and Windows: opens your photos and videos, finds them in plain words, plays videos at any speed. Nothing is uploaded.",
+  "main": "src/main.js",
+  "author": "Math Easy Solutions",
+  "license": "UNLICENSED",
+  "homepage": "https://mes.fm/gallery",
+  "scripts": {
+    "start": "electron .",
+    "test": "node test/core-tests.js",
+    "www": "python3 ../gallery-app/build-www.py --desktop",
+    "dist:mac": "npm run www && electron-builder --mac --arm64 --x64",
+    "dist:win": "npm run www && electron-builder --win --x64",
+    "dist:mas": "npm run www && electron-builder --mac mas --universal"
+  },
+  "build": {
+    "appId": "fm.mes.gallery",
+    "productName": "MES Gallery",
+    "copyright": "Math Easy Solutions",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**",
+      "www/**",
+      "build/icon.png",
+      "package.json"
+    ],
+    "mac": {
+      "category": "public.app-category.photography",
+      "target": [
+        {
+          "target": "dmg"
+        },
+        {
+          "target": "zip"
+        }
+      ],
+      "icon": "build/icon.png",
+      "hardenedRuntime": true,
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.plist",
+      "extendInfo": {
+        "NSPicturesFolderUsageDescription": "MES Gallery shows the photos and videos in the folders you add.",
+        "NSDownloadsFolderUsageDescription": "MES Gallery shows the photos and videos in the folders you add.",
+        "NSDocumentsFolderUsageDescription": "MES Gallery shows the photos and videos in the folders you add.",
+        "NSDesktopFolderUsageDescription": "MES Gallery shows the photos and videos in the folders you add.",
+        "NSRemovableVolumesUsageDescription": "MES Gallery shows the photos and videos in the folders you add.",
+        "CFBundleDocumentTypes": [
+          {
+            "CFBundleTypeName": "Video",
+            "CFBundleTypeRole": "Viewer",
+            "LSHandlerRank": "Alternate",
+            "LSItemContentTypes": [
+              "public.mpeg-4",
+              "com.apple.quicktime-movie",
+              "com.apple.m4v-video",
+              "org.webmproject.webm",
+              "org.matroska.mkv",
+              "public.3gpp"
+            ]
+          },
+          {
+            "CFBundleTypeName": "Picture",
+            "CFBundleTypeRole": "Viewer",
+            "LSHandlerRank": "Alternate",
+            "LSItemContentTypes": [
+              "public.jpeg",
+              "public.png",
+              "public.heic",
+              "public.heif",
+              "org.webmproject.webp",
+              "com.compuserve.gif",
+              "public.tiff",
+              "com.microsoft.bmp",
+              "public.avif"
+            ]
+          }
+        ]
+      },
+      "identity": "Mathiew Estepho (BS5YQPDA5X)",
+      "gatekeeperAssess": false,
+      "notarize": true
+    },
+    "dmg": {
+      "artifactName": "MES-Gallery-${version}-mac-${arch}.dmg",
+      "sign": true
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "signAndEditExecutable": false,
+      "artifactName": "MES-Gallery-Setup-${version}.${ext}",
+      "fileAssociations": [
+        {
+          "ext": [
+            "mp4",
+            "m4v",
+            "mov",
+            "webm",
+            "mkv",
+            "ogv",
+            "3gp"
+          ],
+          "name": "MESGallery.video",
+          "description": "Video",
+          "role": "Viewer"
+        },
+        {
+          "ext": [
+            "jpg",
+            "jpeg",
+            "png",
+            "gif",
+            "webp",
+            "avif",
+            "bmp",
+            "heic",
+            "heif",
+            "tif",
+            "tiff"
+          ],
+          "name": "MESGallery.image",
+          "description": "Picture",
+          "role": "Viewer"
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "shortcutName": "MES Gallery",
+      "include": "build/installer.nsh"
+    },
+    "mas": {
+      "type": "distribution",
+      "category": "public.app-category.photography",
+      "entitlements": "build/entitlements.mas.plist",
+      "entitlementsInherit": "build/entitlements.mas.inherit.plist",
+      "provisioningProfile": "build/MES_Gallery_Mac_App_Store.provisionprofile",
+      "hardenedRuntime": false,
+      "icon": "build/icon.png",
+      "extendInfo": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "CFBundleDocumentTypes": [
+          {
+            "CFBundleTypeName": "Video",
+            "CFBundleTypeRole": "Viewer",
+            "LSHandlerRank": "Alternate",
+            "LSItemContentTypes": [
+              "public.mpeg-4",
+              "com.apple.quicktime-movie",
+              "com.apple.m4v-video",
+              "org.webmproject.webm",
+              "org.matroska.mkv",
+              "public.3gpp"
+            ]
+          },
+          {
+            "CFBundleTypeName": "Picture",
+            "CFBundleTypeRole": "Viewer",
+            "LSHandlerRank": "Alternate",
+            "LSItemContentTypes": [
+              "public.jpeg",
+              "public.png",
+              "public.heic",
+              "public.heif",
+              "org.webmproject.webp",
+              "com.compuserve.gif",
+              "public.tiff",
+              "com.microsoft.bmp",
+              "public.avif"
+            ]
+          }
+        ]
+      },
+      "artifactName": "MES-Gallery-${version}-mas-${arch}.${ext}",
+      "identity": "Mathiew Estepho (BS5YQPDA5X)"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  }
+}

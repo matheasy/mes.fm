@@ -1,0 +1,4 @@
+dist/
+build/*.provisionprofile
+www/vendor/
+node_modules/
