@@ -548,20 +548,599 @@ var MESGallery = (function () {
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = MESGallery;
 
+/* MES Gallery: details read out of the files themselves, for the search (pure, node-tested in gallery-tests.js). Exposed as MESGalleryMeta.
+   mp4 / mov: the moov box -> date, length, picture size, GPS (Apple's com.apple.quicktime.location.ISO6709 or the older (c)xyz), camera.
+   heic: the EXIF block (wrapped as a small JPEG so MESExif can read it) and the picture size. xmp: keywords and stars saved by other photo programs.
+   Places: nearest town of a GPS position from data/places.json (GeoNames, offline). */
+var MESGalleryMeta = (function () {
+	'use strict';
+	function asc(u8, a, b) { var s = ''; for (var i = a; i < b && i < u8.length; i++) s += String.fromCharCode(u8[i]); return s; }
+	function u32(u8, p) { return ((u8[p] << 24) >>> 0) + (u8[p + 1] << 16) + (u8[p + 2] << 8) + u8[p + 3]; }
+	function u16(u8, p) { return (u8[p] << 8) + u8[p + 1]; }
+	/* one box header at p: {type, size, head} (size 0 = to the end of the file) */
+	function box(u8, p) {
+		if (p + 8 > u8.length) return null;
+		var size = u32(u8, p), head = 8;
+		if (size === 1) { if (p + 16 > u8.length) return null; size = u32(u8, p + 8) * 4294967296 + u32(u8, p + 12); head = 16; }
+		return { type: asc(u8, p + 4, p + 8), size: size, head: head };
+	}
+	/* find the moov box by reading only the box headers: read(from, to) -> Promise<Uint8Array>. Resolves to its bytes (at most max) or null. */
+	function findMoov(read, fileSize, max) {
+		var p = 0, n = 0;
+		function next() {
+			if (p + 8 > fileSize || n++ > 60) return null;
+			return read(p, Math.min(fileSize, p + 16)).then(function (u) {
+				var b = box(u, 0); if (!b || !/^[\x20-\x7e\xa9]{4}$/.test(b.type)) return null;
+				if (b.type === 'moov') return read(p, Math.min(fileSize, p + (b.size || fileSize - p), p + (max || 12e6)));
+				if (!b.size || b.size < b.head) return null;
+				p += b.size; return next();
+			});
+		}
+		return Promise.resolve(next());
+	}
+	function parse6709(s) { var m = /([+-]\d{1,3}(?:\.\d+)?)([+-]\d{1,3}(?:\.\d+)?)/.exec(s || ''); if (!m) return null; var la = +m[1], lo = +m[2]; return Math.abs(la) <= 90 && Math.abs(lo) <= 180 && !(la === 0 && lo === 0) ? [la, lo] : null; }
+	/* moov bytes -> {taken (ms, 0 = unknown), dur (s), w, h, gps: [lat, lon] | null, cam} */
+	function mp4Meta(u8) {
+		var out = { taken: 0, dur: 0, w: 0, h: 0, gps: null, cam: '' }, keys = [], CONT = { moov: 1, trak: 1, mdia: 1, udta: 1 };
+		function walk(p, end) {
+			var guard = 0;
+			while (p + 8 <= end && guard++ < 4000) {
+				var b = box(u8, p); if (!b) return;
+				var size = b.size || end - p, q = p + b.head, e = Math.min(end, p + size); if (size < b.head) return;
+				if (b.type === 'mvhd') {
+					var v = u8[q], ct = v === 1 ? u32(u8, q + 4) * 4294967296 + u32(u8, q + 8) : u32(u8, q + 4), ts = v === 1 ? u32(u8, q + 20) : u32(u8, q + 12), d = v === 1 ? u32(u8, q + 24) * 4294967296 + u32(u8, q + 28) : u32(u8, q + 16);
+					if (ct > 2082844800) { var t = (ct - 2082844800) * 1000; if (t > 0 && t < 4102444800000) out.taken = t; }
+					if (ts) out.dur = d / ts;
+				} else if (b.type === 'tkhd') {
+					var o = q + (u8[q] === 1 ? 88 : 76), w = u32(u8, o) / 65536, h = u32(u8, o + 4) / 65536, mx = q + (u8[q] === 1 ? 52 : 40), rot = u32(u8, mx) === 0 && u32(u8, mx + 4) !== 0;
+					if (w > 0 && h > 0 && w * h > out.w * out.h) { out.w = Math.round(rot ? h : w); out.h = Math.round(rot ? w : h); }
+				} else if (b.type === '\xa9xyz') { if (!out.gps) out.gps = parse6709(asc(u8, q + 4, q + 4 + u16(u8, q))); }
+				else if (b.type === 'loci') { var z = q + 6; while (z < e && u8[z]) z++; z += 2; if (z + 8 <= e) { var sg = function (n) { return n > 2147483647 ? (n - 4294967296) / 65536 : n / 65536; }, lo2 = sg(u32(u8, z)), la2 = sg(u32(u8, z + 4)); if (!out.gps && Math.abs(la2) <= 90 && Math.abs(lo2) <= 180 && (la2 || lo2)) out.gps = [la2, lo2]; } }
+				else if (b.type === 'meta') { var full = asc(u8, q + 4, q + 8) === 'hdlr' ? 0 : 4; walk(q + full, e); }
+				else if (b.type === 'keys') { var n = u32(u8, q + 4), k = q + 8; keys = [null]; for (var i = 0; i < n && k + 8 <= e; i++) { var ks = u32(u8, k); if (ks < 8) break; keys.push(asc(u8, k + 8, k + ks)); k += ks; } }
+				else if (b.type === 'ilst') {
+					var x = q; while (x + 8 <= e) {
+						var is = u32(u8, x), id = u32(u8, x + 4); if (is < 8) break;
+						var name = keys[id] || '', db = box(u8, x + 8);
+						if (db && db.type === 'data') {
+							var val = asc(u8, x + 24, Math.min(x + is, x + 24 + 300));
+							if (/location\.ISO6709$/.test(name)) out.gps = parse6709(val) || out.gps;
+							else if (/creationdate$/.test(name)) { var iso = Date.parse(val.replace(/([+-]\d\d)(\d\d)$/, '$1:$2')); if (iso) out.taken = iso; }
+							else if (/\.model$/.test(name)) out.cam = (out.cam.replace(/ .*/, '') + ' ' + val).trim();
+							else if (/\.make$/.test(name)) out.cam = (val + ' ' + out.cam).trim();
+						}
+						x += is;
+					}
+				} else if (CONT[b.type]) walk(q, e);
+				p += size;
+			}
+		}
+		walk(0, u8.length);
+		return out;
+	}
+	/* HEIC / HEIF: EXIF TIFF block found by its header, returned as a tiny JPEG (ArrayBuffer) that MESExif.parse understands; null when there is none */
+	function heicExif(u8) {
+		for (var i = 0; i + 20 < u8.length; i++) {
+			if (u8[i] !== 0x45 || u8[i + 1] !== 0x78 || u8[i + 2] !== 0x69 || u8[i + 3] !== 0x66 || u8[i + 4] || u8[i + 5]) continue;   // "Exif\0\0"
+			var t = i + 6, le = u8[t] === 0x49 && u8[t + 1] === 0x49 && u8[t + 2] === 0x2A, be = u8[t] === 0x4D && u8[t + 1] === 0x4D && u8[t + 3] === 0x2A;
+			if (!le && !be) continue;
+			var body = u8.subarray(i, Math.min(u8.length, i + 65500)), out = new Uint8Array(body.length + 8), len = body.length + 2;
+			out[0] = 0xFF; out[1] = 0xD8; out[2] = 0xFF; out[3] = 0xE1; out[4] = len >> 8; out[5] = len & 255; out.set(body, 6); out[body.length + 6] = 0xFF; out[body.length + 7] = 0xD9;
+			return out.buffer;
+		}
+		return null;
+	}
+	/* the biggest ispe box = the whole picture (the others are its tiles and the thumbnail); irot turns it */
+	function heicSize(u8) {
+		var w = 0, h = 0, turn = false, lim = Math.min(u8.length, 200000);
+		for (var i = 4; i + 16 < lim; i++) {
+			if (u8[i] === 0x69 && u8[i + 1] === 0x73 && u8[i + 2] === 0x70 && u8[i + 3] === 0x65) { var a = u32(u8, i + 8), b = u32(u8, i + 12); if (a < 100000 && b < 100000 && a * b > w * h) { w = a; h = b; } }
+			else if (u8[i] === 0x69 && u8[i + 1] === 0x72 && u8[i + 2] === 0x6F && u8[i + 3] === 0x74 && u32(u8, i - 4) === 9) turn = !!(u8[i + 4] & 1);
+		}
+		return w ? { w: turn ? h : w, h: turn ? w : h, o: 1 } : null;
+	}
+	function unx(s) { return s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&').trim(); }
+	function utf8(u8, a, b) { try { return new TextDecoder('utf-8').decode(u8.subarray(a, b)); } catch (e) { return asc(u8, a, b); } }
+	/* keywords (dc:subject, digiKam / Lightroom hierarchies' last part) and stars (xmp:Rating) that other programs saved in the file */
+	function xmpInfo(u8) {
+		var a = -1, i;
+		for (i = 0; i + 10 < u8.length; i++) if (u8[i] === 0x3C && u8[i + 1] === 0x78 && u8[i + 2] === 0x3A && u8[i + 3] === 0x78 && u8[i + 4] === 0x6D && u8[i + 5] === 0x70) { a = i; break; }   // <x:xmp
+		if (a < 0) return null;
+		var s = utf8(u8, a, Math.min(u8.length, a + 262144)), end = s.indexOf('</x:xmpmeta>'), tags = [], m; if (end > 0) s = s.slice(0, end);
+		var sub = /<dc:subject>([\s\S]*?)<\/dc:subject>/.exec(s); if (sub) { var re = /<rdf:li[^>]*>([\s\S]*?)<\/rdf:li>/g; while ((m = re.exec(sub[1])) && tags.length < 60) { var t = unx(m[1]); if (t && tags.indexOf(t) < 0) tags.push(t); } }
+		var r = /xmp:Rating(?:="|>)(-?\d)/.exec(s), rating = r ? Math.max(0, Math.min(5, +r[1])) : 0;
+		return tags.length || rating ? { tags: tags, r: rating } : null;
+	}
+
+	/* ---- places ---- */
+	/* raw = data/places.json. Towns are put in 1-degree cells so a lookup looks at a handful, not 32,000. */
+	function Places(raw) {
+		this.raw = raw; this.names = raw.n.split('\n'); this.cells = {};
+		for (var i = 0; i < this.names.length; i++) { var k = cell(raw.p[i * 4] / 100, raw.p[i * 4 + 1] / 100); (this.cells[k] = this.cells[k] || []).push(i); }
+	}
+	function cell(la, lo) { return Math.floor(la) + ',' + ((Math.floor(lo) + 540) % 360 - 180); }
+	function km(a, b, c, d) { var r = Math.PI / 180, x = Math.sin((c - a) * r / 2), y = Math.sin((d - b) * r / 2), h = x * x + Math.cos(a * r) * Math.cos(c * r) * y * y; return 12742 * Math.asin(Math.min(1, Math.sqrt(h))); }
+	/* {city, admin, country, cc, km}: the town within 60 km that pulls hardest (near and big: the Eiffel Tower is Paris, not its 16th district); farther out (up to about 300 km) only the region and country; null in the open sea */
+	Places.prototype.at = function (la, lo) {
+		var best = -1, bd = 1e9, bw = 1e9, near = 1e9, ring, x, y, R = Math.cos(la * Math.PI / 180) < 0.35 ? 6 : 3;
+		for (ring = 0; ring <= R; ring++) {
+			for (y = -ring; y <= ring; y++) for (x = -ring; x <= ring; x++) {
+				if (Math.max(Math.abs(x), Math.abs(y)) !== ring) continue;
+				var c = this.cells[cell(la + y, lo + x)] || [];
+				for (var j = 0; j < c.length; j++) { var q = c[j] * 4, d = km(la, lo, this.raw.p[q] / 100, this.raw.p[q + 1] / 100), w = d / Math.sqrt(this.raw.p[q + 3]); if (d < near) near = d; if (w < bw && d <= 60 || best < 0 || (bd > 60 && d < bd)) { if (!(bd <= 60 && d > 60)) { bw = w; bd = d; best = c[j]; } } }
+			}
+			if (best >= 0 && ring >= 1 && near < ring * 60) break;
+		}
+		if (best < 0 || bd > 330) return null;
+		var ad = this.raw.a[this.raw.p[best * 4 + 2]], co = this.raw.c[ad[1]];
+		return { city: bd <= 60 ? this.names[best] : '', admin: ad[0], country: co[1], cc: co[0], km: Math.round(bd) };
+	};
+	/* a town by name (for "near Paris"): the biggest one, because the list is sorted by size */
+	Places.prototype.find = function (name) {
+		var f = fold(name); if (!this.idx) { this.idx = {}; for (var i = this.names.length - 1; i >= 0; i--) this.idx[fold(this.names[i])] = i; }
+		var k = this.idx[f]; if (k == null) return null;
+		var ad = this.raw.a[this.raw.p[k * 4 + 2]]; return { name: this.names[k], lat: this.raw.p[k * 4] / 100, lon: this.raw.p[k * 4 + 1] / 100, country: this.raw.c[ad[1]][1] };
+	};
+	function fold(s) { s = String(s || '').toLowerCase(); try { s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); } catch (e) {} return s; }
+
+	return { box: box, findMoov: findMoov, mp4Meta: mp4Meta, parse6709: parse6709, heicExif: heicExif, heicSize: heicSize, xmpInfo: xmpInfo, Places: Places, km: km };
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = MESGalleryMeta;
+
+/* MES Gallery: the search box in plain words (pure, node-tested in gallery-tests.js). Exposed as MESGallerySearch.
+   parse("beach photos last summer in Vancouver 4+ stars -screenshots", opt) -> {els: [...], text, phrases}: every part it understood is an element with
+   a label (shown as a chip under the box) and where it stands in the text (so the chip's x can take it out again); words left over are looked for in names,
+   folders, tags, places and cameras, and (when the AI search is on) in what the picture shows. match(item, parsed, ctx) says whether one file fits.
+   All parts must fit; "or" between two parts means either; "-", "not", "no", "without" in front leaves out. */
+var MESGallerySearch = (function () {
+	'use strict';
+	var MON = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+	var MSH = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+	var DAYN = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+	var NUM = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twelve: 12, couple: 2, few: 3 };
+	var FILL = {}; 'a an the my our me i we of in on at from by with to and all any some show find see get give please taken took made shot was were is are that which this these those for file files photo photos picture pictures pic pics image images video videos where when during it'.split(' ').forEach(function (w) { FILL[w] = 1; });
+	/* same length in and out, so positions in the folded text are positions in what was typed */
+	function fold(s) {
+		s = String(s || ''); var o = '';
+		for (var i = 0; i < s.length; i++) { var c = s[i].toLowerCase(), d = c; try { d = c.normalize('NFD')[0]; } catch (e) {} o += d === '\u2019' ? "'" : d === '\u201c' || d === '\u201d' ? '"' : d === '\u2013' || d === '\u2014' ? '-' : (d && d.length === 1 ? d : c[0]); }
+		return o;
+	}
+	function day(y, m, d) { return new Date(y, m, d).getTime(); }
+	function pad(n) { return (n < 10 ? '0' : '') + n; }
+	function easter(y) { var a = y % 19, b = Math.floor(y / 100), c = y % 100, d = b >> 2, e = b % 4, g = Math.floor((8 * b + 13) / 25), h = (19 * a + b - d - g + 15) % 30, i = c >> 2, k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), x = h + l - 7 * m + 114; return [Math.floor(x / 31) - 1, x % 31 + 1]; }
+	function nth(y, m, wd, n) { var f = new Date(y, m, 1).getDay(); return 1 + (wd - f + 7) % 7 + (n - 1) * 7; }
+	/* holidays: year -> [from, to) */
+	var HOL = {
+		'christmas eve': function (y) { return [day(y, 11, 24), day(y, 11, 25)]; },
+		'christmas': function (y) { return [day(y, 11, 24), day(y, 11, 27)]; },
+		"new year's eve": function (y) { return [day(y, 11, 31), day(y + 1, 0, 1)]; },
+		"new year's": function (y) { return [day(y - 1, 11, 31), day(y, 0, 2)]; },
+		"valentine's day": function (y) { return [day(y, 1, 14), day(y, 1, 15)]; },
+		'halloween': function (y) { return [day(y, 9, 31), day(y, 10, 1)]; },
+		'canada day': function (y) { return [day(y, 6, 1), day(y, 6, 2)]; },
+		'independence day': function (y) { return [day(y, 6, 4), day(y, 6, 5)]; },
+		'easter': function (y) { var e = easter(y); return [day(y, e[0], e[1] - 2), day(y, e[0], e[1] + 2)]; },
+		'thanksgiving': function (y, o) { var d = o && o.ca ? [9, nth(y, 9, 1, 2)] : [10, nth(y, 10, 4, 4)]; return [day(y, d[0], d[1] - (o && o.ca ? 2 : 0)), day(y, d[0], d[1] + (o && o.ca ? 1 : 4))]; }
+	};
+	var HOLRE = "christmas eve|christmas|xmas|new years? eve|new year's eve|new year's day|new years? day|new year's|new years|valentine'?s? day|valentines|halloween|canada day|independence day|4th of july|easter|thanksgiving";
+	function holKey(s) { if (/eve$/.test(s) && /new/.test(s)) return "new year's eve"; if (/^new/.test(s)) return "new year's"; if (/^val/.test(s)) return "valentine's day"; if (s === 'xmas') return 'christmas'; if (/^4th/.test(s)) return 'independence day'; return s; }
+	var MRE = 'jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?', MFULL = 'january|february|march|april|may|june|july|august|september|october|november|december';
+	var SEA = 'spring|summer|autumn|fall|winter', YR = '(?:19|20)\\d\\d', UN = 'days?|weeks?|months?|years?', NRE = '\\d{1,3}|an?|one|two|three|four|five|six|seven|eight|nine|ten|twelve|a couple(?: of)?|a few|few', WD = 'sunday|monday|tuesday|wednesday|thursday|friday|saturday';
+	var DX = [
+		YR + '[-/.]\\d{1,2}[-/.]\\d{1,2}', YR + '-(?:0\\d|1[0-2])(?!\\d)', '\\d{1,2}/\\d{1,2}/(?:' + YR + '|\\d\\d)',
+		'(?:' + MRE + ')\\.? \\d{1,2}(?:st|nd|rd|th)?(?:,? ' + YR + ')?(?!\\d)', '\\d{1,2}(?:st|nd|rd|th)? (?:of )?(?:' + MRE + ')\\.?(?:,? ' + YR + ')?', '(?:' + MRE + ')\\.?,? ' + YR,
+		'(?:' + SEA + ')(?: of)? ' + YR + '(?:[-/]\\d{2,4})?', '(?:' + HOLRE + ')(?: of)? ' + YR, YR + ' (?:' + HOLRE + '|' + SEA + ')',
+		'(?:the )?(?:last|past|previous) (?:' + NRE + ') (?:' + UN + ')', '(?:' + NRE + ') (?:' + UN + ') ago',
+		'(?:last|past|previous|this) (?:weekend|week|month|year|' + SEA + '|' + HOLRE + '|' + WD + '|' + MFULL + ')', 'the day before yesterday', 'yesterday', 'today', 'tonight',
+		'(?:early|late|mid)[- ]?' + YR, '(?:the )?(?:(?:19|20)\\d0|[0-9]0)\'?s', YR
+	].join('|');
+	function numOf(s) { s = s.replace(/^a (couple|few).*/, '$1'); return NUM[s] || +s || 1; }
+	function mon(s) { return MSH.map(function (x) { return x.toLowerCase(); }).indexOf(s.slice(0, 3)); }
+	function yy(s) { s = +s; return s < 100 ? (s < 60 ? 2000 + s : 1900 + s) : s; }
+	function okDay(y, m, d) { var x = new Date(y, m, d); return m >= 0 && m < 12 && x.getMonth() === m && x.getDate() === d; }
+	function season(name, y, south) {   // [from, to) of the season that starts in year y
+		var i = { spring: 0, summer: 1, autumn: 2, fall: 2, winter: 3 }[name], m = [2, 5, 8, 11][(i + (south ? 2 : 0)) % 4];
+		return [day(y, m, 1), day(y, m + 3, 1), m];
+	}
+	/* one date expression (the whole string) -> {a, b} in ms, b not included; or {pa: true, ...} when it comes back every year; null = not a date */
+	function dateExpr(s, o) {
+		var now = o.now, N = new Date(now), Y = N.getFullYear(), M = N.getMonth(), D = N.getDate(), m, t0 = day(Y, M, D), r, k, i;
+		s = s.trim().replace(/^the (?!day)/, '').replace(/\s+/g, ' ');
+		if ((m = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/.exec(s))) return okDay(+m[1], m[2] - 1, +m[3]) ? { a: day(+m[1], m[2] - 1, +m[3]), b: day(+m[1], m[2] - 1, +m[3] + 1) } : null;
+		if ((m = /^(\d{4})-(\d\d)$/.exec(s))) return { a: day(+m[1], m[2] - 1, 1), b: day(+m[1], +m[2], 1) };
+		if ((m = /^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/.exec(s))) {
+			var p = +m[1], q = +m[2], y3 = yy(m[3]), dm = o.dmy ? p <= 31 && q <= 12 : p > 12, mo = dm ? q - 1 : p - 1, dd = dm ? p : q;
+			return okDay(y3, mo, dd) ? { a: day(y3, mo, dd), b: day(y3, mo, dd + 1) } : null;
+		}
+		if ((m = new RegExp('^(' + MRE + ')\\.? (\\d{1,2})(?:st|nd|rd|th)?(?:,? (' + YR + '))?$').exec(s)) || (m = new RegExp('^(\\d{1,2})(?:st|nd|rd|th)? (?:of )?(' + MRE + ')\\.?(?:,? (' + YR + '))?$').exec(s))) {
+			var ms = /^\d/.test(m[1]) ? [mon(m[2]), +m[1]] : [mon(m[1]), +m[2]]; if (!okDay(2024, ms[0], ms[1])) return null;
+			return m[3] ? (okDay(+m[3], ms[0], ms[1]) ? { a: day(+m[3], ms[0], ms[1]), b: day(+m[3], ms[0], ms[1] + 1) } : null) : { every: function (y) { return [day(y, ms[0], ms[1]), day(y, ms[0], ms[1] + 1)]; }, m: ms[0], lab: MSH[ms[0]] + ' ' + ms[1] + ', any year' };
+		}
+		if ((m = new RegExp('^(' + MRE + ')\\.?,? (' + YR + ')$').exec(s))) return { a: day(+m[2], mon(m[1]), 1), b: day(+m[2], mon(m[1]) + 1, 1) };
+		if ((m = new RegExp('^(' + MRE + ')$').exec(s))) return { every: function (y) { return [day(y, mon(m[1]), 1), day(y, mon(m[1]) + 1, 1)]; }, m: mon(m[1]), lab: cap(MON[mon(m[1])]) + ', any year' };
+		if ((m = new RegExp('^(' + YR + ') (.+)$').exec(s))) { s = m[2] + ' ' + m[1]; }
+		if ((m = new RegExp('^(' + SEA + ')(?: of)? (' + YR + ')(?:[-/](\\d{2,4}))?$').exec(s))) {
+			r = season(m[1], +m[2], o.south); if (r[2] === 11 && !m[3]) return { multi: [[day(+m[2], 0, 1), day(+m[2], 2, 1)], [day(+m[2], 11, 1), day(+m[2] + 1, 0, 1)]], a: day(+m[2], 0, 1), b: day(+m[2] + 1, 0, 1), lab: cap(m[1]) + ' ' + m[2] + ': Jan, Feb and Dec ' + m[2] };
+			return { a: r[0], b: r[1] };
+		}
+		if ((m = new RegExp('^(' + SEA + ')$').exec(s))) { k = m[1]; return { every: function (y) { return season(k, y, o.south); }, m: season(k, 2024, o.south)[2], lab: cap(k) + ', any year' }; }
+		if ((m = new RegExp('^(' + HOLRE + ')(?:(?: of)? (' + YR + '))?$').exec(s))) { k = holKey(m[1]); if (m[2]) { r = HOL[k](+m[2], o); return { a: r[0], b: r[1] }; } return { every: function (y) { return HOL[k](y, o); }, m: new Date(HOL[k](2024, o)[0]).getMonth(), lab: cap(k) + ', any year' }; }
+		if ((m = new RegExp('^(?:last|past|previous) (' + NRE + ') (' + UN + ')$').exec(s))) { i = numOf(m[1]); var u0 = m[2][0]; return { a: u0 === 'd' ? day(Y, M, D - i) : u0 === 'w' ? day(Y, M, D - 7 * i) : u0 === 'm' ? day(Y, M - i, D) : day(Y - i, M, D), b: day(Y, M, D + 1) }; }
+		if ((m = new RegExp('^(' + NRE + ') (' + UN + ') ago$').exec(s))) {
+			i = numOf(m[1]); var u1 = m[2][0];
+			if (u1 === 'd') return { a: day(Y, M, D - i), b: day(Y, M, D - i + 1) };
+			if (u1 === 'w') { var w0 = D - (N.getDay() - o.ws + 7) % 7 - 7 * i; return { a: day(Y, M, w0), b: day(Y, M, w0 + 7) }; }
+			if (u1 === 'm') return { a: day(Y, M - i, 1), b: day(Y, M - i + 1, 1) };
+			return { a: day(Y - i, 0, 1), b: day(Y - i + 1, 0, 1) };
+		}
+		if ((m = /^(last|past|previous|this) (.+)$/.exec(s))) {
+			var th = m[1] === 'this', w = m[2], back = (N.getDay() - o.ws + 7) % 7;
+			if (w === 'week') return m[1] === 'past' ? { a: day(Y, M, D - 7), b: day(Y, M, D + 1) } : { a: day(Y, M, D - back - (th ? 0 : 7)), b: day(Y, M, D - back + (th ? 7 : 0)) };
+			if (w === 'month') return m[1] === 'past' ? { a: day(Y, M - 1, D), b: day(Y, M, D + 1) } : { a: day(Y, M - (th ? 0 : 1), 1), b: day(Y, M + (th ? 1 : 0), 1) };
+			if (w === 'year') return m[1] === 'past' ? { a: day(Y - 1, M, D), b: day(Y, M, D + 1) } : { a: day(Y - (th ? 0 : 1), 0, 1), b: day(Y + (th ? 1 : 0), 0, 1) };
+			if (w === 'weekend') { var sat = D - (N.getDay() + 1) % 7; if (th) { if (N.getDay() !== 6 && N.getDay() !== 0) sat += 7; } else if (N.getDay() === 6 || N.getDay() === 0) sat -= 7; return { a: day(Y, M, sat), b: day(Y, M, sat + 2) }; }
+			i = DAYN.indexOf(w); if (i >= 0) { var dd0 = (N.getDay() - i + 7) % 7; if (!th && dd0 === 0) dd0 = 7; return { a: day(Y, M, D - dd0), b: day(Y, M, D - dd0 + 1) }; }
+			var gen = new RegExp('^(?:' + SEA + ')$').test(w) ? function (y) { return season(w, y, o.south); } : new RegExp('^(?:' + MFULL + ')$').test(w) ? function (y) { return [day(y, MON.indexOf(w), 1), day(y, MON.indexOf(w) + 1, 1)]; } : new RegExp('^(?:' + HOLRE + ')$').test(w) ? function (y) { return HOL[holKey(w)](y, o); } : null;
+			if (!gen) return null;
+			if (th) { for (i = Y - 1; i <= Y + 1; i++) { r = gen(i); if (now >= r[0] && now < r[1]) return { a: r[0], b: r[1] }; } r = gen(Y); return { a: r[0], b: r[1] }; }
+			for (i = Y + 1; i > Y - 3; i--) { r = gen(i); if (r[1] <= now) return { a: r[0], b: r[1] }; }   // the last one that is over
+			return null;
+		}
+		if (s === 'today' || s === 'tonight') return { a: t0, b: day(Y, M, D + 1) };
+		if (s === 'yesterday') return { a: day(Y, M, D - 1), b: t0 };
+		if (s === 'the day before yesterday' || s === 'day before yesterday') return { a: day(Y, M, D - 2), b: day(Y, M, D - 1) };
+		if ((m = new RegExp('^(early|late|mid)[- ]?(' + YR + ')$').exec(s))) { i = { early: 0, mid: 4, late: 8 }[m[1]]; return { a: day(+m[2], i, 1), b: day(+m[2], i + 4, 1) }; }
+		if ((m = /^((?:19|20)\d0|\d0)'?s$/.exec(s))) { i = m[1].length === 4 ? +m[1] : +m[1] < 30 ? 2000 + +m[1] : 1900 + +m[1]; return { a: day(i, 0, 1), b: day(i + 10, 0, 1) }; }
+		if (new RegExp('^' + YR + '$').test(s)) return { a: day(+s, 0, 1), b: day(+s + 1, 0, 1), year: true };
+		return null;
+	}
+	function cap(s) { return s.replace(/(^| )([a-z])/g, function (x, a, b) { return a + b.toUpperCase(); }); }
+	function fmtRange(a, b) {
+		var A = new Date(a), B = new Date(b - 1), ay = A.getFullYear(), by = B.getFullYear(), whole = A.getDate() === 1 && new Date(b).getDate() === 1 && A.getHours() === 0;
+		if (whole && A.getMonth() === 0 && new Date(b).getMonth() === 0) return ay === by ? '' + ay : ay + '\u2013' + by;
+		if (whole) return ay === by && A.getMonth() === B.getMonth() ? MSH[A.getMonth()] + ' ' + ay : MSH[A.getMonth()] + (ay === by ? '' : ' ' + ay) + ' \u2013 ' + MSH[B.getMonth()] + ' ' + by;
+		if (ay === by && A.getMonth() === B.getMonth() && A.getDate() === B.getDate()) return MSH[A.getMonth()] + ' ' + A.getDate() + ', ' + ay;
+		return MSH[A.getMonth()] + ' ' + A.getDate() + (ay === by ? '' : ', ' + ay) + ' \u2013 ' + MSH[B.getMonth()] + ' ' + B.getDate() + ', ' + by;
+	}
+	function bytesOf(n, u) { u = (u || 'mb')[0]; return n * (u === 'k' ? 1e3 : u === 'g' ? 1e9 : u === 'b' ? 1 : 1e6); }
+	function fmtB(n) { return n >= 1e9 ? +(n / 1e9).toFixed(1) + ' GB' : n >= 1e6 ? +(n / 1e6).toFixed(1) + ' MB' : Math.round(n / 1e3) + ' KB'; }
+	function secs(n, u) { return n * (/^h/.test(u) ? 3600 : /^m/.test(u) ? 60 : 1); }
+	function fmtS(s) { return s >= 3600 ? +(s / 3600).toFixed(1) + ' h' : s >= 60 ? +(s / 60).toFixed(1) + ' min' : s + ' s'; }
+
+	var MORE = '(?:over|above|more than|bigger than|larger than|greater than|longer than|at least|min(?:imum)?|>=?)', LESS = '(?:under|below|less than|smaller than|shorter than|at most|up to|max(?:imum)?|<=?)';
+	/* words that name a kind of file */
+	var KINDW = [
+		[/screen ?(?:shots?|captures?|grabs?)/, { t: 'name', re: 'screen ?shot|screen[-_ ]?capture|bildschirmfoto|captura de pantalla|capture d.?.cran|schermafbeelding|snipping|^scr[_-]?\\d', label: 'Screenshots' }],
+		[/screen ?recordings?/, { t: 'name', re: 'screen[-_ ]?record|rpreplay', label: 'Screen recordings' }],
+		[/selfies?/, { t: 'selfie', label: 'Selfies' }],
+		[/panoramas?|panoramic/, { t: 'orient', o: 'pano', label: 'Panoramas' }],
+		[/animated gifs?|gifs?/, { t: 'ext', e: ['gif'], label: 'GIFs' }],
+		[/whatsapp/, { t: 'name', re: 'whatsapp|[-_]wa\\d{4}', label: 'From WhatsApp' }]
+	];
+
+	/* opt: {now, south, ws (first day of the week, 0 = Sunday), dmy, ca, tags: [...], cams: [...], places: [{city, admin, country, cc}], find(name) -> {name, lat, lon} | null, ai} */
+	function parse(q, opt) {
+		var o = Object.assign({ now: Date.now(), south: false, ws: 0, dmy: false, ca: false, tags: [], cams: [], places: [], find: null }, opt || {});
+		q = String(q || '').slice(0, 400);
+		var src = q, s = fold(q), els = [];
+		/* try a pattern everywhere; make(match) returns the element (or null to leave the text alone). What was used is blanked out so nothing reads it twice. */
+		function take(re, make) {
+			var rx = new RegExp('(^-?|[\\s,;(]-?)(' + re + ')(?=$|[\\s,;.!?)])', 'g'), m;
+			while ((m = rx.exec(s))) {
+				var a = m.index + m[1].length, b = a + m[2].length, inner = new RegExp('^(?:' + re + ')$').exec(m[2]), e = inner && make(inner);
+				if (!e) { rx.lastIndex = a + 1; continue; }
+				add(e, a, b); rx.lastIndex = b;
+			}
+		}
+		function add(e, a, b) {
+			var pre = /(^|\s)(-|not |no |without |except(?: for)? |excluding |but not |but no )$/.exec(s.slice(0, a)), a0 = a;
+			if (pre) { a0 = pre.index + pre[1].length; e.neg = !e.neg; }
+			var lead = /(^|\s)((?:in|on|from|during|of|at|with|taken|shot|made|by|the|around|near|for|using)\s+)+$/.exec(s.slice(0, a0)); if (lead && e.t !== 'text' && !pre) a0 = lead.index + lead[1].length;
+			e.a = a0; e.b = b; e.src = src.slice(a0, b); els.push(e);
+			s = s.slice(0, a0) + new Array(b - a0 + 1).join('\u0001') + s.slice(b);
+		}
+		function unq(v) { return v.replace(/^"|"$/g, '').trim(); }
+		var V = '"[^"]*"|[^\\s"]+';
+		/* key:value and #tag */
+		take('(tag|tags|camera|cam|lens|place|city|country|folder|album|name|ext|type|near):(' + V + ')', function (m) {
+			var k = m[1], v = unq(m[2]); if (!v) return null;
+			if (/^tags?$/.test(k)) return v === 'none' ? { t: 'notag', label: 'No tags' } : { t: 'tag', v: v, label: '\ud83c\udff7 ' + tagName(v, o) };
+			if (/^cam|^lens/.test(k)) return { t: 'cam', v: v, label: '\ud83d\udcf7 ' + v };
+			if (/^(place|city|country)$/.test(k)) return v === 'none' ? { t: 'gps', has: false, label: 'No location' } : { t: 'place', v: v, label: '\ud83d\udccd ' + cap(v) };
+			if (/^(folder|album)$/.test(k)) return { t: 'folder', v: v, label: '\ud83d\udcc1 ' + v };
+			if (k === 'name') return { t: 'fname', v: v, label: 'Name: ' + v };
+			if (k === 'near') return near(v);
+			if (k === 'type' && kindEl(v)) return kindEl(v);
+			return { t: 'ext', e: [v.replace(/^\./, '')], label: '.' + v.replace(/^\./, '') };
+		});
+		take('"([^"]+)"', function (m) { return { t: 'text', words: [m[1].trim()], exact: true, label: '\u201c' + m[1].trim() + '\u201d' }; });
+		take('#([^\\s#,]+)', function (m) { return { t: 'tag', v: m[1], label: '\ud83c\udff7 ' + tagName(m[1], o) }; });
+		take('tagged(?: (?:as|with))? ([^\\s,]+)', function (m) { return { t: 'tag', v: m[1], label: '\ud83c\udff7 ' + tagName(m[1], o) }; });
+		take('untagged|(?:without|with no|no) tags?', function () { return { t: 'notag', label: 'No tags' }; });
+		take('\\.([a-z0-9]{2,5})(?: files?)?|(heic|heif|jpe?g|png|webp|avif|mp4|mov|mkv|webm|avi|mp3|wav|flac|svg|bmp|tiff?) files?', function (m) { var e = m[1] || m[2]; return { t: 'ext', e: e === 'jpg' || e === 'jpeg' ? ['jpg', 'jpeg'] : e === 'tif' || e === 'tiff' ? ['tif', 'tiff'] : [e], label: '.' + e }; });
+		/* stars and favourites */
+		take('(?:rated |' + MORE + ' )?([1-5]) ?(\\+|or more|and up|plus)? ?(?:stars?|\u2605+)(?: (\\+|or more|and up|or better|plus))?', function (m) {
+			var n = +m[1], up = !!(m[2] || m[3] || new RegExp('^' + MORE).test(m[0])); return { t: 'stars', min: n, max: up ? 5 : n, label: '\u2605'.repeat(n) + (up && n < 5 ? ' or more' : '') };
+		});
+		take('\u2605{1,5}', function (m) { return { t: 'stars', min: m[0].length, max: 5, label: m[0] + ' or more' }; });
+		take('unrated|(?:no|without) stars?', function () { return { t: 'stars', min: 0, max: 0, label: 'No stars' }; });
+		take('starred|rated', function () { return { t: 'stars', min: 1, max: 5, label: 'Any stars' }; });
+		take("(?:my )?favou?rites?|(?:i )?(?:liked|loved)|\u2665|\u2764\ufe0f?", function () { return { t: 'fav', label: '\u2665 Favourites' }; });
+		/* length, size, resolution (numbers first, before years) */
+		var TU = '(seconds?|secs?|s|minutes?|mins?|hours?|hrs?)', N = '(\\d+(?:\\.\\d+)?)';
+		take('(' + MORE + '|' + LESS + ') ?' + N + ' ?' + TU + '(?: long)?', function (m) { return lim('dur', m[1], secs(+m[2], m[3]), fmtS); });
+		take('(' + MORE + '|' + LESS + ') (?:an?|one) (minute|hour)(?: long)?', function (m) { return lim('dur', m[1], secs(1, m[2]), fmtS); });
+		take('(' + MORE + '|' + LESS + ') ?' + N + ' ?(kb|mb|gb|megabytes?|gigabytes?|kilobytes?)', function (m) { return lim('size', m[1], bytesOf(+m[2], m[3]), fmtB); });
+		take('(' + MORE + '|' + LESS + ') ?' + N + ' ?(?:mp|megapixels?)', function (m) { return lim('mp', m[1], +m[2], function (n) { return n + ' MP'; }); });
+		take(N + ' ?(?:mp|megapixels?)\\+?', function (m) { return /\+$/.test(m[0]) ? { t: 'mp', min: +m[1], label: '\u2265 ' + m[1] + ' MP' } : { t: 'mp', min: +m[1] - 0.6, max: +m[1] + 0.9, label: m[1] + ' MP' }; });
+		take('(\\d{2,5}) ?[x\u00d7] ?(\\d{2,5})', function (m) { return { t: 'dims', w: +m[1], h: +m[2], label: m[1] + ' \u00d7 ' + m[2] }; });
+		take('8k|4k|uhd|1440p|1080p|720p|480p|full hd', function (m) { var p = { '8k': 4320, '4k': 2160, uhd: 2160, '1440p': 1440, '1080p': 1080, 'full hd': 1080, '720p': 720, '480p': 480 }[m[0]]; return { t: 'short', min: p * 0.97, max: /p$|hd$/.test(m[0]) && m[0] !== 'uhd' ? p * 1.03 : 1e9, label: m[0] === 'full hd' ? '1080p' : m[0] }; });
+		take('(?:big|large|huge) files?', function () { return { t: 'size', min: 2e7, label: 'Over 20 MB' }; });
+		take('(?:small|tiny) files?', function () { return { t: 'size', max: 5e5, label: 'Under 500 KB' }; });
+		take('long (?:videos?|clips?|movies?)', function () { return { t: 'dur', min: 300, label: 'Longer than 5 min' }; });
+		take('short (?:videos?|clips?)', function () { return { t: 'dur', max: 30, min: 0.01, label: 'Shorter than 30 s' }; });
+		take('high[- ]res(?:olution)?', function () { return { t: 'mp', min: 8, label: 'High resolution (8 MP or more)' }; });
+		take('low[- ]res(?:olution)?', function () { return { t: 'mp', max: 1, min: 0.001, label: 'Low resolution (under 1 MP)' }; });
+		/* dates: ranges, before / after, single */
+		function d1(x, ya) { var r = dateExpr(x, o); if (r && r.every && ya) { var e = r.every(ya); return { a: e[0], b: e[1] }; } return r; }
+		var D1 = '(' + DX + '|' + MFULL + '|' + SEA + ')', D0 = '(' + DX + '|' + MRE + '|\\d{1,2})';
+		take('(?:from |between )' + D0 + '(?: to | until | till | through | and | ?- ?)' + D1 + '|' + D0 + '(?: to | until | through | ?- ?)' + D1, function (m) {
+			var x = m[1] || m[3], y = m[2] || m[4], B = d1(y), A, md;
+			if (!B) return null;
+			if (/^\d{1,2}$/.test(x)) { if (!(md = new RegExp('^(?:(' + MRE + ')\\.? )?(\\d{1,2})').exec(y)) || !B.a || B.b - B.a > 9e7) return null; var bd = new Date(B.a); A = { a: day(bd.getFullYear(), bd.getMonth(), +x) }; }
+			else A = d1(x);
+			if (!A) return null;
+			if (A.every && B.every) { var from = A.m, to = B.m; if (from == null) return null; return { t: 'months', from: from, to: to, label: MSH[from] + ' \u2013 ' + MSH[to] + ', any year' }; }
+			if (A.every) { var r = A.every(new Date(B.b - 1).getFullYear()); if (r[0] > B.b) r = A.every(new Date(B.b - 1).getFullYear() - 1); A = { a: r[0], b: r[1] }; }
+			if (B.every) { var r2 = B.every(new Date(A.a).getFullYear()); if (r2[1] < A.a) r2 = B.every(new Date(A.a).getFullYear() + 1); B = { a: r2[0], b: r2[1] }; }
+			var lo = Math.min(A.a, B.a), hi = Math.max(A.b || A.a, B.b); return { t: 'date', from: lo, to: hi, label: fmtRange(lo, hi) };
+		});
+		take('(before|until|till|up to|older than|earlier than|prior to|after|since|newer than|later than|from) ' + D1 + '( on(?:wards?)?| onwards?)?', function (m) {
+			if (m[1] === 'from' && !m[3]) return null;
+			var r = d1(m[2]); if (!r) return null;
+			if (/^(older|newer) than/.test(m[1])) { var ag = new RegExp('^(' + NRE + ') (' + UN + ')').exec(m[2]); if (ag) return null; }
+			if (r.every) { var y = new Date(o.now).getFullYear(), e = r.every(y); if (e[0] > o.now) e = r.every(y - 1); r = { a: e[0], b: e[1] }; }
+			if (/^(before|older|earlier|prior)/.test(m[1])) return { t: 'date', to: r.a, label: 'Before ' + fmtRange(r.a, r.b) };
+			if (/^(until|till|up)/.test(m[1])) return { t: 'date', to: r.b, label: 'Until ' + fmtRange(r.a, r.b) };
+			if (/^(since|from)/.test(m[1])) return { t: 'date', from: r.a, label: 'Since ' + fmtRange(r.a, r.b) };
+			return { t: 'date', from: r.b, label: 'After ' + fmtRange(r.a, r.b) };
+		});
+		take('(older|newer) than (' + NRE + ') (' + UN + ')(?: old)?', function (m) { var r = dateExpr('last ' + m[2] + ' ' + m[3], o); return r && (m[1] === 'older' ? { t: 'date', to: r.a, label: 'Before ' + fmtRange(r.a, r.a + 1) } : { t: 'date', from: r.a, label: 'Since ' + fmtRange(r.a, r.a + 1) }); });
+		take('(' + MRE + ')\\.? (\\d{1,2})(?:st|nd|rd|th)? ?(?:-|to) ?(\\d{1,2})(?:st|nd|rd|th)?,? (' + YR + ')', function (m) { var mo = mon(m[1]); if (!okDay(+m[4], mo, +m[2]) || !okDay(+m[4], mo, +m[3]) || +m[3] < +m[2]) return null; var f = day(+m[4], mo, +m[2]), t = day(+m[4], mo, +m[3] + 1); return { t: 'date', from: f, to: t, label: fmtRange(f, t) }; });
+		function single(m) {
+			var r = dateExpr(m[0], o); if (!r) return null;
+			if (r.every) return { t: 'every', fn: r.every, label: r.lab, alt: m[0] };
+			if (r.multi) return { t: 'multi', r: r.multi, label: r.lab };
+			return { t: 'date', from: r.a, to: r.b, label: /^\d{4}$/.test(m[0]) ? m[0] : fmtRange(r.a, r.b), alt: r.year ? m[0] : '' };
+		}
+		take(DX, single);
+		take(HOLRE, single);
+		take(MFULL + '|' + SEA, single);
+		take('(?:in|during) (?:' + MRE + ')', function (m) { return single([m[0].replace(/^\w+ /, '')]); });
+		take('(?:on )?(?:' + WD + ')s?', function (m) { var i = DAYN.indexOf(m[0].replace(/^on /, '').replace(/ys$/, 'y')); return { t: 'wday', d: [i], label: cap(DAYN[i]) + 's' }; });
+		take('(?:on )?(?:the )?weekends?', function () { return { t: 'wday', d: [0, 6], label: 'Weekends' }; });
+		take('(?:in the |at )?(mornings?|afternoons?|evenings?|nights?|noon|midnight)', function (m) { var h = { m: [5, 12], a: [12, 17], e: [17, 22], n: [21, 5] }[m[1][0]]; if (m[1] === 'noon') h = [11, 14]; if (m[1] === 'midnight') h = [23, 2]; if (/^nights?$/.test(m[1]) && !/^at /.test(m[0])) return null; return { t: 'hours', h: h, label: cap(m[1]) }; });
+		/* shape and kind */
+		take('portraits?|vertical|upright', function () { return { t: 'orient', o: 'port', label: 'Portrait' }; });
+		take('landscape|horizontal|sideways', function () { return { t: 'orient', o: 'land', label: 'Landscape' }; });
+		take('square', function () { return { t: 'orient', o: 'sq', label: 'Square' }; });
+		KINDW.forEach(function (k) { take(k[0].source, function () { return Object.assign({}, k[1]); }); });
+		take('(?:with|has|have) (?:a )?(?:gps|locations?)|geotagged', function () { return { t: 'gps', has: true, label: 'With a location' }; });
+		take('(?:no|without(?: a)?) (?:gps|locations?)', function () { return { t: 'gps', has: false, label: 'No location' }; });
+		take('photos?|pictures?|pics?|images?|videos?|movies?|clips?|sounds?|music|songs?|audio', function (m) { return kindEl(m[0]); });
+		function near(v) { var f = o.find && o.find(v); return f ? { t: 'near', lat: f.lat, lon: f.lon, km: 50, label: '\ud83d\udccd Near ' + f.name } : null; }
+		take('(?:near|around|close to) ([a-z][a-z\'. -]{2,30}?)', function (m) { return near(m[1]); });
+		/* words that are a place, a camera or a tag of this library */
+		var vocab = [];
+		o.places.forEach(function (p) { if (p.city) vocab.push([fold(p.city), 'place', p.city]); if (p.admin) vocab.push([fold(p.admin), 'place', p.admin]); if (p.country) vocab.push([fold(p.country), 'place', p.country]); if (AB[p.admin]) vocab.push([AB[p.admin], 'place', p.admin]); if (p.cc === 'US') vocab.push(['usa', 'place', p.country]); if (p.cc === 'GB') vocab.push(['uk', 'place', p.country]); });
+		o.cams.forEach(function (c) { var f = fold(c); vocab.push([f, 'cam', c]); var br = f.split(' ')[0], rest = f.slice(br.length + 1); if (br.length > 2) vocab.push([br, 'cam', c.split(' ')[0]]); if (rest.length > 2) vocab.push([rest, 'cam', c.slice(br.length + 1)]); if (/iphone|ipad|pixel|galaxy/.test(f)) { var g = /iphone|ipad|pixel|galaxy/.exec(f)[0]; vocab.push([g, 'cam', { iphone: 'iPhone', ipad: 'iPad', pixel: 'Pixel', galaxy: 'Galaxy' }[g]]); } });
+		o.tags.forEach(function (t) { vocab.push([fold(t), 'tag', t]); });
+		var seen = {}; vocab = vocab.filter(function (v) { var k = v[0] + '|' + v[1]; if (!v[0] || seen[k]) return false; seen[k] = 1; return true; }).sort(function (a, b) { return b[0].length - a[0].length; });
+		vocab.forEach(function (v) {
+			if (s.indexOf(v[0]) < 0) return;
+			take(v[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), function (m) { return { t: v[1], v: v[0], soft: true, alt: v[0], label: (v[1] === 'place' ? '\ud83d\udccd ' : v[1] === 'cam' ? '\ud83d\udcf7 ' : '\ud83c\udff7 ') + v[2] }; });
+		});
+		/* what is left: runs of words */
+		var rx = /[^\s\u0001,;()]+/g, m, runs = [], cur = null;
+		while ((m = rx.exec(s))) {
+			var w = m[0].replace(/[.!?]+$/, ''), neg = false, a = m.index; if (!w || w === '-' || w === '&' || w === '+') continue;
+			if (w === 'or' || w === '|') { cur = null; continue; }
+			if (w[0] === '-' && w.length > 1) { neg = true; w = w.slice(1); }
+			var before = s.slice(cur ? cur.b : 0, a);
+			if (/^(not|no|without|except|excluding)$/.test(w)) { cur = { a: a, b: a + m[0].length, words: [], toks: [], neg: true, open: true }; runs.push(cur); continue; }
+			if (cur && !neg && !cur.dash && !/[\u0001,;]/.test(before) && !(cur.neg && cur.words.length && FILL[w])) { cur.b = a + m[0].length; }
+			else { cur = { a: a, b: a + m[0].length, words: [], toks: [], neg: neg, dash: neg }; runs.push(cur); }
+			cur.toks.push(w); if (!FILL[w]) cur.words.push(w);
+		}
+		runs.forEach(function (r) {
+			if (!r.words.length) return;
+			var tk = r.toks.slice(); while (tk.length && FILL[tk[0]]) tk.shift(); while (tk.length && FILL[tk[tk.length - 1]]) tk.pop();
+			els.push({ t: 'text', words: r.words, phrase: tk.join(' '), neg: r.neg, a: r.a, b: r.b, src: src.slice(r.a, r.b), label: tk.join(' ') });
+		});
+		els.sort(function (x, y) { return x.a - y.a; });
+		/* "or" (or a slash) between two neighbours joins them; everything else must all fit */
+		var groups = [], last = null;
+		els.forEach(function (e) { var gap = last ? fold(src.slice(last.b, e.a)).trim() : ''; if (last && /^(or|\||\/|, or)$/.test(gap) && !e.neg && !last.neg) groups[groups.length - 1].push(e); else groups.push([e]); last = e; });
+		/* two kinds side by side ("photos and videos") mean either */
+		var kinds = groups.filter(function (g) { return g.length === 1 && g[0].t === 'kind' && !g[0].neg; }); if (kinds.length > 1) { groups = groups.filter(function (g) { return kinds.indexOf(g) < 0; }); groups.push(kinds.map(function (g) { return g[0]; })); }
+		return { q: q, els: els, groups: groups, phrases: els.filter(function (e) { return e.t === 'text' && !e.exact; }).map(function (e) { return e.phrase; }) };
+		function lim(t, w, n, f) { var up = new RegExp('^' + MORE + '$').test(w), e = { t: t, label: (up ? '\u2265 ' : '\u2264 ') + f(n) }; if (up) e.min = n; else { e.max = n; e.min = t === 'size' ? 0 : 0.001; } return e; }
+	}
+	function kindEl(w) {
+		if (/^(photos?|pictures?|pics?|images?)$/.test(w)) return { t: 'kind', k: 'image', label: 'Photos' };
+		if (/^(videos?|movies?|clips?)$/.test(w)) return { t: 'kind', k: 'video', label: 'Videos' };
+		if (/^(sounds?|music|songs?|audio)$/.test(w)) return { t: 'kind', k: 'audio', label: 'Sounds' };
+		return null;
+	}
+	function tagName(v, o) { for (var i = 0; i < o.tags.length; i++) if (fold(o.tags[i]) === v) return o.tags[i]; return v; }
+	var AB = { 'British Columbia': 'bc', 'Alberta': 'ab', 'Ontario': 'ontario', 'Quebec': 'quebec', 'Nova Scotia': 'nova scotia', 'New York': 'ny', 'California': 'california' };
+
+	/* everything the plain words look in: name, folder, tags, place, camera */
+	function hay(it, tags) {
+		var p = it.place, k = (tags ? tags.join('|') : '') + '|' + (p ? 1 : 0) + '|' + (it.cam || '') + '|' + it.path;
+		if (it._hk === k) return it._hay;
+		it._hk = k; return (it._hay = fold([it.path || it.name, tags ? tags.join(' ') : '', p ? [p.city, p.admin, p.country].join(' ') : '', it.cam || '', it.desc || ''].join(' \n ')));
+	}
+	function dateOf(it) { return it.taken || it.named || it.mtime || 0; }
+	function num(v, e) { return v > 0 && (e.min == null || v >= e.min) && (e.max == null || v <= e.max); }
+	/* ctx: {rate(it) -> {f, r}, tags(it) -> [...], ai(phrase) -> {has(it)} | null} */
+	function test(e, it, c) {
+		var d, i, r, h;
+		switch (e.t) {
+			case 'date': d = dateOf(it); r = !!d && (e.from == null || d >= e.from) && (e.to == null || d < e.to); break;
+			case 'multi': d = dateOf(it); r = e.r.some(function (x) { return d >= x[0] && d < x[1]; }); break;
+			case 'every': d = dateOf(it); r = false; if (d) { i = new Date(d).getFullYear(); [i - 1, i, i + 1].forEach(function (y) { var x = e.fn(y); if (d >= x[0] && d < x[1]) r = true; }); } break;
+			case 'months': d = dateOf(it); if (!d) { r = false; break; } i = new Date(d).getMonth(); r = e.from <= e.to ? i >= e.from && i <= e.to : i >= e.from || i <= e.to; break;
+			case 'wday': d = dateOf(it); r = !!d && e.d.indexOf(new Date(d).getDay()) >= 0; break;
+			case 'hours': d = it.taken || it.named; i = d ? new Date(d).getHours() : -1; r = i >= 0 && (e.h[0] < e.h[1] ? i >= e.h[0] && i < e.h[1] : i >= e.h[0] || i < e.h[1]); break;
+			case 'kind': r = it.kind === e.k; break;
+			case 'ext': r = e.e.indexOf(it.ext) >= 0; break;
+			case 'size': r = (e.min == null || it.size >= e.min) && (e.max == null || it.size <= e.max); break;
+			case 'dur': r = it.kind !== 'image' && num(it.dur || 0, e); break;
+			case 'mp': r = it.kind === 'image' && num((it.w || 0) * (it.h || 0) / 1e6, e); break;
+			case 'dims': r = (it.w === e.w && it.h === e.h) || (it.w === e.h && it.h === e.w); break;
+			case 'short': r = num(Math.min(it.w || 0, it.h || 0), e); break;
+			case 'orient': h = it.w && it.h ? it.w / it.h : 0; r = !!h && it.kind !== 'audio' && (e.o === 'port' ? h < 0.97 : e.o === 'land' ? h > 1.03 : e.o === 'pano' ? h >= 2.2 || h <= 0.4 : h >= 0.97 && h <= 1.03); break;
+			case 'stars': i = (c.rate(it) || {}).r || 0; r = i >= e.min && i <= e.max; break;
+			case 'fav': r = !!(c.rate(it) || {}).f; break;
+			case 'notag': r = !(c.tags(it) || []).length; break;
+			case 'tag': r = (c.tags(it) || []).some(function (t) { return fold(t) === e.v; }); break;
+			case 'cam': r = fold(it.cam || '').indexOf(e.v) >= 0; break;
+			case 'place': r = !!it.place && [it.place.city, it.place.admin, it.place.country].some(function (p) { return p && fold(p).indexOf(e.v) >= 0; }) || (e.v === 'bc' && !!it.place && it.place.admin === 'British Columbia') || (e.v === 'ab' && !!it.place && it.place.admin === 'Alberta') || (e.v === 'ny' && !!it.place && it.place.admin === 'New York') || (e.v === 'usa' && !!it.place && it.place.cc === 'US') || (e.v === 'uk' && !!it.place && it.place.cc === 'GB'); break;
+			case 'near': r = !!it.gps && km(it.gps[0], it.gps[1], e.lat, e.lon) <= e.km; break;
+			case 'gps': r = !!it.gps === e.has; break;
+			case 'folder': r = fold(it.folder || '').indexOf(e.v) >= 0; break;
+			case 'fname': r = fold(it.name).indexOf(e.v) >= 0; break;
+			case 'name': r = (!!it.shot && e.label === 'Screenshots') || new RegExp(e.re, 'i').test(it.name) || /screen/.test(e.re) && /(^|\/)screenshots?(\/|$)/i.test(it.folder || ''); break;
+			case 'selfie': r = !!it.front || /selfie/i.test(it.path || it.name); break;
+			case 'text':
+				h = hay(it, c.tags(it)); r = e.words.every(function (w) { return h.indexOf(w) >= 0; });
+				if (!r && !e.exact && c.ai) { var set = c.ai(e.phrase); r = !!set && set.has(it); }
+				break;
+			default: r = true;
+		}
+		if (!r && e.alt) r = fold(it.path || it.name).indexOf(e.alt) >= 0;
+		return e.neg ? !r : r;
+	}
+	function km(a, b, c, d) { var r = Math.PI / 180, x = Math.sin((c - a) * r / 2), y = Math.sin((d - b) * r / 2), h = x * x + Math.cos(a * r) * Math.cos(c * r) * y * y; return 12742 * Math.asin(Math.min(1, Math.sqrt(h))); }
+	function match(it, p, c) { for (var i = 0; i < p.groups.length; i++) { var g = p.groups[i], ok = false; for (var j = 0; j < g.length && !ok; j++) ok = test(g[j], it, c); if (!ok) return false; } return true; }
+	/* the text without one element (its chip's x), with a dangling "or" cleaned up */
+	function without(q, e) { return (q.slice(0, e.a) + ' ' + q.slice(e.b)).replace(/\s+/g, ' ').replace(/^\s*(or|and)\s+|\s+(or|and)\s*$/gi, '').replace(/\b(or|and) (or|and)\b/gi, '$1').trim(); }
+	/* counts for the Filters panel: {years, cams, places, countries, tags, exts} as [[name, n], ...], most first (years newest first) */
+	function facets(items, tagsOf) {
+		var F = { years: {}, cams: {}, places: {}, countries: {}, tags: {}, exts: {} };
+		function inc(o, k) { if (k) o[k] = (o[k] || 0) + 1; }
+		items.forEach(function (it) { var d = dateOf(it); if (d) inc(F.years, new Date(d).getFullYear()); inc(F.cams, it.cam); if (it.place) { inc(F.places, it.place.city || it.place.admin); inc(F.countries, it.place.country); } (tagsOf(it) || []).forEach(function (t) { inc(F.tags, t); }); inc(F.exts, it.ext); });
+		var out = {}; Object.keys(F).forEach(function (k) { out[k] = Object.keys(F[k]).map(function (n) { return [n, F[k][n]]; }).sort(function (a, b) { return k === 'years' ? b[0] - a[0] : b[1] - a[1] || (a[0] < b[0] ? -1 : 1); }); });
+		return out;
+	}
+	/* AI scores -> which pictures count as a hit. scores = [[key, cosine]], base = the same pictures against neutral words ("a photo"): what matters is how much
+	   better the words fit than nothing in particular, and how far a picture stands out from the rest of the library. */
+	function pickHits(scores, opt) {
+		var n = scores.length; if (!n) return [];
+		opt = opt || {}; var sum = 0, sq = 0; scores.forEach(function (s) { sum += s[1]; sq += s[1] * s[1]; });
+		var mean = sum / n, sd = Math.sqrt(Math.max(1e-9, sq / n - mean * mean)), srt = scores.slice().sort(function (a, b) { return b[1] - a[1]; }), top = srt[0][1];
+		var floor = opt.floor == null ? 0.01 : opt.floor, cut = Math.max(floor, n >= 12 ? mean + 1.2 * sd : floor, top - (opt.drop == null ? 0.055 : opt.drop));
+		return srt.filter(function (s) { return s[1] >= cut; }).slice(0, opt.max || 500);
+	}
+	function cleanTag(s) { return String(s || '').replace(/[#",;]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40); }
+
+	return { parse: parse, match: match, dateExpr: dateExpr, fold: fold, without: without, facets: facets, pickHits: pickHits, fmtRange: fmtRange, cleanTag: cleanTag };
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = MESGallerySearch;
+
+/* MES Gallery: AI search, on this device. window.MGAI. "dog on the beach" finds pictures that show it, although no file is called that.
+   Model = TinyCLIP ViT-40M/32 Text-19M (Microsoft, MIT licence), the 8-bit ONNX build from onnx-community (86 MB, once, kept in the browser's cache),
+   run by transformers.js 3.7.6 (Apache-2.0) in a Web Worker. Pictures never leave the computer: the worker only downloads the model.
+   Each picture becomes 512 small numbers (kept in IndexedDB by app.js); the words become 512 numbers too, and the two are compared. */
+(function () {
+	'use strict';
+	if (typeof window === 'undefined') return;
+	var ID = 'onnx-community/TinyCLIP-ViT-40M-32-Text-19M-LAION400M-ONNX', REV = '737108a175dc6c043d9e64cf738baa91a272f7cb', DIM = 512;
+	var LIB = window.MES_AI_LIB || 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.6/dist/transformers.min.js', WASM = window.MES_AI_WASM || '';
+	var worker = null, waits = {}, seq = 0, onProg = null, ready = null;
+
+	/* runs inside the worker: must not use anything from outside */
+	function workerMain() {
+		var T, model, tok, dummyText, dummyImg, S = 224, seen = {};
+		function norm(d) { var n = 0, i; for (i = 0; i < d.length; i++) n += d[i] * d[i]; n = Math.sqrt(n) || 1; var o = new Float32Array(d.length); for (i = 0; i < d.length; i++) o[i] = d[i] / n; return o; }
+		function pixels(bm) {
+			var c = new OffscreenCanvas(S, S), x = c.getContext('2d', { willReadFrequently: true }), w = bm.width, h = bm.height, sw = Math.min(w, h * 1.8), sh = Math.min(h, w * 1.8);
+			x.fillStyle = '#fff'; x.fillRect(0, 0, S, S); x.imageSmoothingQuality = 'high'; x.drawImage(bm, (w - sw) / 2, (h - sh) / 2, sw, sh, 0, 0, S, S);
+			var d = x.getImageData(0, 0, S, S).data, o = new Float32Array(3 * S * S), n = S * S, M = [0.48145466, 0.4578275, 0.40821073], D = [0.26862954, 0.26130258, 0.27577711];
+			for (var i = 0; i < n; i++) for (var k = 0; k < 3; k++) o[k * n + i] = (d[i * 4 + k] / 255 - M[k]) / D[k];
+			return o;
+		}
+		self.onmessage = async function (e) {
+			var m = e.data;
+			try {
+				if (m.op === 'load') {
+					T = await import(m.lib); T.env.allowLocalModels = false; if (m.wasm) T.env.backends.onnx.wasm.wasmPaths = m.wasm;
+					try { T.env.useBrowserCache = typeof caches !== 'undefined'; } catch (x) { T.env.useBrowserCache = false; }
+					var pc = function (p) { if (p.status === 'progress' && p.total > 1e6) { seen[p.file] = [p.loaded, p.total]; var a = 0, b = 0; for (var k in seen) { a += seen[k][0]; b += seen[k][1]; } self.postMessage({ prog: a / b, mb: b / 1e6 }); } };
+					var r = await Promise.all([T.AutoTokenizer.from_pretrained(m.id, { revision: m.rev, progress_callback: pc }), T.CLIPModel.from_pretrained(m.id, { revision: m.rev, dtype: 'q8', device: 'wasm', progress_callback: pc })]);
+					tok = r[0]; model = r[1]; dummyText = tok(['a'], { padding: true, truncation: true }); dummyImg = new T.Tensor('float32', new Float32Array(3 * S * S), [1, 3, S, S]);
+					self.postMessage({ id: m.n, ok: true });
+				} else if (m.op === 'text') {
+					var t = tok(m.texts, { padding: true, truncation: true }), out = await model(Object.assign({}, t, { pixel_values: dummyImg })), te = out.text_embeds, d = te.dims[1], list = [];
+					for (var i = 0; i < m.texts.length; i++) list.push(norm(te.data.slice(i * d, (i + 1) * d)));
+					self.postMessage({ id: m.n, ok: true, v: list });
+				} else if (m.op === 'image') {
+					var bm = m.bitmap || await createImageBitmap(m.blob), px = pixels(bm); if (bm.close) bm.close();
+					var o2 = await model(Object.assign({}, dummyText, { pixel_values: new T.Tensor('float32', px, [1, 3, S, S]) }));
+					self.postMessage({ id: m.n, ok: true, v: norm(o2.image_embeds.data) });
+				}
+			} catch (err) { self.postMessage({ id: m.n, ok: false, err: String((err && err.message) || err) }); }
+		};
+	}
+	function call(op, data, tr) { return new Promise(function (res, rej) { var n = ++seq; waits[n] = [res, rej]; worker.postMessage(Object.assign({ op: op, n: n }, data), tr || []); }); }
+	function load(progress) {
+		onProg = progress || onProg;
+		if (ready) return ready;
+		var url = URL.createObjectURL(new Blob(['(' + workerMain.toString() + ')();'], { type: 'text/javascript' }));
+		ready = new Promise(function (res, rej) {
+			try { worker = new Worker(url, { type: 'module' }); } catch (e) { return rej(e); }
+			worker.onmessage = function (e) { var d = e.data; if (d.prog != null) { if (onProg) onProg(d.prog, d.mb); return; } var w = waits[d.id]; delete waits[d.id]; if (w) d.ok ? w[0](d.v) : w[1](new Error(d.err)); };
+			worker.onerror = function (e) { var er = new Error(e.message || 'The AI part could not start.'); Object.keys(waits).forEach(function (k) { waits[k][1](er); delete waits[k]; }); rej(er); };
+			call('load', { id: ID, rev: REV, lib: new URL(LIB, location.href).href, wasm: WASM ? new URL(WASM, location.href).href : '' }).then(res, rej);
+		});
+		ready.catch(function () { if (worker) worker.terminate(); worker = null; ready = null; });
+		return ready;
+	}
+	/* 512 numbers -> 512 signed bytes: 0.5 KB a picture instead of 2 */
+	function pack(f) { var o = new Int8Array(f.length), m = 1e-9, i; for (i = 0; i < f.length; i++) m = Math.max(m, Math.abs(f[i])); for (i = 0; i < f.length; i++) o[i] = Math.round(f[i] / m * 127); return o; }
+	function dot(a, b) { var s = 0, na = 0, nb = 0; for (var i = 0; i < a.length; i++) { s += a[i] * b[i]; na += a[i] * a[i]; nb += b[i] * b[i]; } return s / (Math.sqrt(na * nb) || 1); }
+	/* the words said a few ways, averaged; and the same for "nothing in particular", to compare against */
+	function avg(list) { var o = new Float32Array(DIM); list.forEach(function (v) { for (var i = 0; i < DIM; i++) o[i] += v[i] / list.length; }); return o; }
+	var neutral = null;
+	function text(phrase) {
+		return load().then(function () { return neutral || call('text', { texts: ['a photo', 'a picture', 'an image of something', 'a photo of a thing'] }).then(function (l) { return (neutral = avg(l)); }); })
+			.then(function (nt) { return call('text', { texts: ['a photo of ' + phrase, phrase, 'a picture showing ' + phrase] }).then(function (l) { return { t: avg(l), n: nt }; }); });
+	}
+	window.MGAI = {
+		MB: 86, DIM: DIM, KEY: 'tc40', supported: function () { return typeof Worker !== 'undefined' && typeof WebAssembly !== 'undefined' && typeof OffscreenCanvas !== 'undefined' && typeof createImageBitmap === 'function'; },
+		load: load, image: function (blob) { return load().then(function () { return call('image', { blob: blob }); }).then(pack); }, text: text,
+		score: function (vec, q) { return dot(vec, q.t) - dot(vec, q.n); }, like: dot,
+		stop: function () { if (worker) worker.terminate(); worker = null; ready = null; waits = {}; neutral = null; }
+	};
+})();
+
 /* MES Gallery -- mes.fm/gallery. Photos and videos from a folder on this computer, shown in the browser; nothing is uploaded.
    Pure maths in lib.js (MESGallery); EXIF from the EXIF viewer's lib (MESExif, lib_from). This file: opening folders / files (File System Access
    with a remembered handle in IndexedDB, <input webkitdirectory> and drag-and-drop fallbacks), the metadata pass (header sizes, EXIF dates),
    thumbnails (createImageBitmap / OffscreenCanvas, video poster frames, cached in IndexedDB), the virtualised grid, and the viewer. */
 (function () {
 	'use strict';
-	var G = window.MESGallery, X = window.MESExif;
+	var G = window.MESGallery, X = window.MESExif, S = window.MESGallerySearch, MT = window.MESGalleryMeta, AI = window.MGAI;
+	/* the desktop and phone apps hand over files that are not File objects (see HOST below) */
+	var HOST = window.MESGalleryHost || null;
 	var root = document.getElementById('mg');
 	if (!root || !G) return;
 	function $(id) { return document.getElementById(id); }
 	function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
 	function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 	var KEY = 'mes-gallery:v1';
-	var P = { view: 'justified', size: 200, group: 'month', sort: 'date', dir: -1, kind: 'all', sub: true, names: false, slide: 4, fit: 'fit', pct: 100, noUp: false, vol: 1, muted: false, strip: true, info: false, loopAll: false, vidFull: true, lastRate: 1.5, fill: false, vbVert: false, vbPos: null, vbHide: false, shotCopy: true, shotSave: true };
+	var P = { view: 'justified', size: 200, group: 'month', sort: 'date', dir: -1, kind: 'all', sub: true, names: false, slide: 4, fit: 'fit', pct: 100, noUp: false, vol: 1, muted: false, strip: true, info: false, loopAll: false, vidFull: true, lastRate: 1.5, fill: false, vbVert: false, vbPos: null, vbHide: false, shotCopy: true, shotSave: true, ai: false, aiSort: true };
 	try { var sv = JSON.parse(localStorage.getItem(KEY) || '{}'); for (var k in sv) if (k in P) P[k] = sv[k]; } catch (e) {}
 	if (P.kind === 'hidden' || P.kind === 'dups') P.kind = 'all';
 	function save() { try { var o = Object.assign({}, P); if (o.kind === 'hidden' || o.kind === 'dups') o.kind = 'all'; localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
@@ -572,9 +1151,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESGallery
 		if (dbp) return dbp;
 		dbp = new Promise(function (res) {
 			try {
-				var r = indexedDB.open('mes-gallery', 1);
-				r.onupgradeneeded = function () { var d = r.result; ['thumbs', 'meta', 'kv'].forEach(function (s) { if (!d.objectStoreNames.contains(s)) d.createObjectStore(s); }); };
-				r.onsuccess = function () { res(r.result); };
+				var r = indexedDB.open('mes-gallery', 2);
+				r.onupgradeneeded = function () { var d = r.result; ['thumbs', 'meta', 'kv', 'emb'].forEach(function (s) { if (!d.objectStoreNames.contains(s)) d.createObjectStore(s); }); };
+				r.onsuccess = function () { r.result.onversionchange = function () { r.result.close(); dbp = null; }; res(r.result); };
 				r.onerror = r.onblocked = function () { res(null); };
 			} catch (e) { res(null); }
 		});
@@ -595,17 +1174,24 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESGallery
 
 	/* ratings / favourites: {rkey: {f: 1, r: 0-5}} keyed by name + size, so they survive moving a file to another folder */
 	var RT = {};
-	iget('kv', 'ratings').then(function (v) { if (v && typeof v === 'object') { RT = v; if (ALL.length) refresh(); } });
+	iget('kv', 'ratings').then(function (v) { if (v && typeof v === 'object') { RT = v; tagCache = null; if (ALL.length) refresh(); } });
 	var rtTimer = 0;
 	function saveRT() { clearTimeout(rtTimer); rtTimer = setTimeout(function () { iput('kv', 'ratings', RT); }, 300); }
 	function rating(it) { return RT[it.rkey] || {}; }
+	/* tags: your own (kept with the stars, so they survive moving the file) + the keywords other photo programs saved inside the file */
+	function tagsOf(it) { var r = RT[it.rkey], a = (r && r.t) || null; if (!it.ftags || !it.ftags.length) return a || []; var no = (r && r.xt) || []; return (a || []).concat(it.ftags.filter(function (t) { return (!a || a.indexOf(t) < 0) && no.indexOf(t) < 0; })); }
+	function starsOf(it) { var r = RT[it.rkey]; return !r ? (it.fr || it.hfav ? { r: it.fr || 0, f: it.hfav ? 1 : 0 } : {}) : it.fr && r.r == null ? Object.assign({}, r, { r: it.fr }) : r; }
 	/* hidden files: {hideKey: time hidden}; the files themselves are never touched */
 	var HID = {}, hidTimer = 0;
 	iget('kv', 'hidden').then(function (v) { if (v && typeof v === 'object') { HID = v; if (ALL.length) refresh(true); } });
 	function saveHID() { clearTimeout(hidTimer); hidTimer = setTimeout(function () { iput('kv', 'hidden', HID); }, 200); }
 	function isHidden(it) { return !!HID[G.hideKey(it)]; }
 	function hiddenCount() { var n = 0; for (var i = 0; i < ALL.length; i++) if (HID[G.hideKey(ALL[i])]) n++; return n; }
-	function setRating(it, patch) { var r = Object.assign({}, RT[it.rkey] || {}, patch); if (!r.f && !r.r) delete RT[it.rkey]; else RT[it.rkey] = r; saveRT(); }
+	function setRating(it, patch) { var r = Object.assign({}, RT[it.rkey] || {}, patch); if (patch.r === 0 && it.fr) r.r = 0; if (!r.f && !r.r && !(r.t && r.t.length) && !(r.xt && r.xt.length) && !it.fr && !it.hfav) delete RT[it.rkey]; else RT[it.rkey] = r; saveRT(); }
+	function addTag(list, t) { t = S.cleanTag(t); if (!t) return ''; var known = allTags().filter(function (x) { return S.fold(x) === S.fold(t); })[0]; t = known || t; list.forEach(function (it) { if (tagsOf(it).indexOf(t) >= 0) return; var r = RT[it.rkey] || {}; setRating(it, { t: (r.t || []).concat([t]), xt: (r.xt || []).filter(function (x) { return x !== t; }) }); }); tagCache = null; return t; }
+	function dropTag(list, t) { list.forEach(function (it) { var r = RT[it.rkey] || {}, p = { t: (r.t || []).filter(function (x) { return x !== t; }) }; if (it.ftags && it.ftags.indexOf(t) >= 0) p.xt = (r.xt || []).concat([t]); setRating(it, p); }); tagCache = null; }
+	var tagCache = null;
+	function allTags() { if (tagCache) return tagCache; var m = {}; ALL.forEach(function (it) { tagsOf(it).forEach(function (t) { m[t] = (m[t] || 0) + 1; }); }); Object.keys(RT).forEach(function (k) { (RT[k].t || []).forEach(function (t) { m[t] = m[t] || 0; }); }); return (tagCache = Object.keys(m).sort(function (a, b) { return m[b] - m[a] || (a < b ? -1 : 1); })); }
 
 	/* ---------------- toast ---------------- */
 	var toastEl = el('div', 'mg-toast'), toastT = 0;
@@ -615,6 +1201,14 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESGallery
 		if (action) { var b = el('button', '', esc(action.label)); b.type = 'button'; b.onclick = function () { toastEl.classList.remove('mg-show'); action.fn(); }; toastEl.appendChild(b); }
 		toastEl.classList.add('mg-show'); clearTimeout(toastT); toastT = setTimeout(function () { toastEl.classList.remove('mg-show'); }, ms || (action ? 6000 : 2600));
 	}
+
+	/* ---------------- where a file's bytes come from ----------------
+	   On the web every item has it.file (a File). In the apps window.MESGalleryHost supplies items without one: {name, path, folder, kind, size, mtime,
+	   url (playable address) or host.url(it) -> Promise, host.thumb(it, px) -> Promise<Blob | null>, host.read(it, a, b) -> Promise<ArrayBuffer>}. */
+	function bytesOf(it, a, b) { return it.file ? it.file.slice(a, b).arrayBuffer() : Promise.resolve(HOST.read(it, a, Math.min(b, it.size || b))); }
+	function urlOf(it) { if (it.file) return Promise.resolve(URL.createObjectURL(it.file)); return it.url ? Promise.resolve(it.url) : Promise.resolve(HOST.url(it)); }
+	function freeUrl(u) { if (u && u.slice(0, 5) === 'blob:') URL.revokeObjectURL(u); }
+	function fileOf(it) { return it.file ? Promise.resolve(it.file) : urlOf(it).then(function (u) { return fetch(u); }).then(function (r) { return r.blob(); }).then(function (b) { return new File([b], it.name, { type: G.mimeOf(it.name) || b.type, lastModified: it.mtime || 0 }); }); }
 
 	/* ---------------- opening ---------------- */
 	var ALL = [], VIEW = [], LAY = null, uid = 0, rootName = '', rootHandle = null, scanGen = 0;
@@ -639,9 +1233,23 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESGallery
 			named: G.nameDate(name), taken: 0, w: 0, h: 0, dur: 0, ar: 0, rkey: G.rateKey(name, file.size), meta: false };
 		return it;
 	}
+	/* items the app found by itself (window.MESGalleryHost) */
+	function mkHostItem(o) {
+		var kind = o.kind || G.kindOf(o.name, o.mime); if (!kind) return null;
+		return { id: ++uid, file: null, hid: o.id, tail: o.tail || '', url: o.url || '', name: o.name, folder: o.folder || '', path: o.path || (o.folder ? o.folder + '/' : '') + o.name, kind: kind, ext: G.ext(o.name) || (o.mime || '').split('/')[1] || '', size: o.size || 0, mtime: o.mtime || 0,
+			named: G.nameDate(o.name), taken: o.taken || 0, w: o.w || 0, h: o.h || 0, dur: o.dur || 0, ar: o.w && o.h ? o.w / o.h : 0, gps: o.gps || null, hfav: !!o.fav, shot: !!o.shot, front: o.front || 0, cloud: !!o.cloud, rkey: o.rkey || G.rateKey(o.name, o.size), meta: !!o.meta, full: o.full || '' };
+	}
+	/* open: index of the item to show at once (a file opened from Finder / Explorer / another app), -1 = just the grid */
+	function openHost(list, name, open, append) {
+		var gen = append && ALL.length ? scanGen : begin(name || 'Photos'), items = list.map(mkHostItem);
+		addItems(items, gen);
+		var first = open >= 0 ? items[open] : null; if (first) first = ALL.filter(function (x) { return G.sameFile(x, first); })[0];
+		if (append) { refresh(); metaPass(gen); } else finish(gen);
+		if (first) { if (first.vi == null || VIEW[first.vi] !== first) { P.kind = 'all'; $('mg-q').value = ''; refresh(); } setTimeout(function () { if (VIEW[first.vi] === first) openViewer(first.vi); }, 30); }
+	}
 	function begin(name) {
 		scanGen++; stopQueues(); closeViewer(true);
-		ALL = []; VIEW = []; rootName = name || 'Photos'; seenKeys = new Set(); SEL.clear(); setSelMode(false); DUPN = 0; if (P.kind === 'hidden' || P.kind === 'dups') P.kind = 'all';
+		ALL = []; VIEW = []; tagCache = null; LIKE = null; aiGen++; rootName = name || 'Photos'; seenKeys = new Set(); SEL.clear(); setSelMode(false); DUPN = 0; if (P.kind === 'hidden' || P.kind === 'dups') P.kind = 'all';
 		thumbURL.forEach(function (u) { URL.revokeObjectURL(u); }); thumbURL.clear(); thumbOrder = [];
 		$('mg-start').hidden = true; $('mg-app').hidden = false; $('mg-name').textContent = rootName;
 		$('mg-canvas').innerHTML = ''; rendered.clear(); heads.clear();
@@ -695,6 +1303,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESGallery
 		});
 	}
 	function openPicker() {
+		if (HOST && HOST.pick) { HOST.pick(); return; }
 		if (!hasPicker) { $('mg-dirinput').click(); return; }
 		window.showDirectoryPicker({ id: 'mes-gallery', mode: 'read' }).then(function (h) {
 			rootHandle = h; iput('kv', 'dir', h); openHandle(h);
@@ -781,11 +1390,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESGallery
 		if (a === 'folder') openPicker();
 		else if (a === 'files') { $('mg-fileinput').dataset.append = ''; $('mg-fileinput').click(); }
 		else if (a === 'add') { $('mg-fileinput').dataset.append = '1'; $('mg-fileinput').click(); }
-		else if (a === 'rescan') { if (rootHandle) openHandle(rootHandle); else toast('Open the folder again to look for new files.'); }
+		else if (a === 'rescan') { if (HOST && HOST.rescan) HOST.rescan(); else if (rootHandle) openHandle(rootHandle); else toast('Open the folder again to look for new files.'); }
 		else if (a === 'close') { begin(''); $('mg-app').hidden = true; $('mg-start').hidden = false; P.fill = false; applyFill(); }
 		else if (a === 'dups') findDups();
 		else if (a === 'unhideall') { var hs = ALL.filter(isHidden); if (!hs.length) { toast('Nothing is hidden in this folder.'); return; } setHidden(hs, false); }
-		else if (a === 'clearcache') { Promise.all([iclear('thumbs'), iclear('meta')]).then(function () { toast('Saved thumbnails forgotten. Favourites and ratings are kept.'); }); }
+		else if (a === 'clearcache') { Promise.all([iclear('thumbs'), iclear('meta'), iclear('emb')]).then(function () { EMB.clear(); hitCache = {}; toast('Saved thumbnails and AI notes forgotten. Favourites, stars and tags are kept.'); }); }
 	});
 
 	/* ---------------- progress ---------------- */
@@ -798,63 +1407,95 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESGallery
 
 	/* ---------------- metadata pass: picture size + orientation from the header, EXIF date. Cached in IndexedDB. ---------------- */
 	function metaKey(it) { return G.thumbKey(it, 0); }
-	function readSlice(f, n) { return f.slice(0, n).arrayBuffer().then(function (b) { return new Uint8Array(b); }); }
+	var MV = 3;   // version of what the pass reads: a higher number reads the files again once (3 = place, camera, keywords, video date)
+	function readSlice(it, n) { return bytesOf(it, 0, n).then(function (b) { return new Uint8Array(b); }); }
 	function metaPass(gen) {
 		var todo = ALL.filter(function (it) { return !it.meta; }), done = 0, total = todo.length, i = 0, active = 0, changed = 0;
-		if (!total) return;
+		if (!total) { placePass(gen); return; }
 		function tick() {
 			if (gen !== scanGen) return;
-			while (active < 8 && i < todo.length) one(todo[i++]);
-			if (!active && i >= todo.length) { progress(null); refresh(true); return; }
+			while (active < (HOST && HOST.meta ? 48 : 8) && i < todo.length) one(todo[i++]);
+			if (!active && i >= todo.length) { progress(null); placePass(gen); refresh(true); return; }
 		}
 		function one(it) {
 			active++;
 			iget('meta', metaKey(it)).then(function (m) {
-				if (m) { applyMeta(it, m); return; }
-				if (it.kind !== 'image') { it.meta = true; return; }
-				return readSlice(it.file, 65536).then(function (u8) {
-					var s = G.imageSize(u8), ex = null;
-					if (!s && u8[0] === 0xFF && u8[1] === 0xD8 && it.size > 65536) return readSlice(it.file, 524288).then(function (u) { return done2(u); });
-					return done2(u8);
-					function done2(u) {
-						s = G.imageSize(u);
-						try { ex = X ? X.parse(u.buffer.byteLength === u.length ? u.buffer : u.slice().buffer) : null; } catch (e) { ex = null; }
-						var dt = null; if (ex && ex.rows) ex.rows.forEach(function (r) { if (r.name === 'Date taken' && !dt) dt = G.exifDate(r.value); });
-						if (!s) { var sn = G.sniff(u); if (sn && sn.kind !== it.kind) it.kind = sn.kind; }
-						var m2 = { w: s ? s.w : 0, h: s ? s.h : 0, o: s ? s.o : 1, taken: dt || 0 };
-						applyMeta(it, m2); iput('meta', metaKey(it), m2);
-					}
-				});
+				if (m && (m.v >= MV || it.kind === 'audio')) { applyMeta(it, m); return; }
+				if (it.kind === 'audio') { it.meta = true; return; }
+				return readMeta(it, m || {}).then(function (m2) { m2.v = MV; applyMeta(it, m2); iput('meta', metaKey(it), m2); });
 			}).catch(function () { it.meta = true; }).then(function () {
 				active--; done++; changed++;
 				if (changed > 60 || done === total) { changed = 0; relayoutSoon(); }
-				if (done % 25 === 0 || done === total) progress('Reading dates and sizes… ' + done.toLocaleString() + ' of ' + total.toLocaleString(), done / total);
+				if (done % 25 === 0 || done === total) progress('Reading dates, places and sizes… ' + done.toLocaleString() + ' of ' + total.toLocaleString(), done / total);
 				tick();
 			});
 		}
 		tick();
+	}
+	/* what the file itself says: size, date, place, camera, keywords. old = a record from an earlier version (its video length and "can't show" are kept) */
+	function readMeta(it, old) {
+		var m = { w: old.w || 0, h: old.h || 0, taken: 0, dur: old.dur || 0 }; if (old.bad) m.bad = old.bad;
+		if (!it.file && HOST && HOST.meta) return Promise.resolve(HOST.meta(it)).then(function (x) { return Object.assign(m, x || {}); });
+		if (it.kind === 'video') {
+			if (!/^(mp4|m4v|mov|3gp|qt)$/.test(it.ext)) return Promise.resolve(m);
+			return MT.findMoov(function (a, b) { return bytesOf(it, a, b).then(function (x) { return new Uint8Array(x); }); }, it.size).then(function (u) {
+				if (!u) return m;
+				var v = MT.mp4Meta(u); if (!m.w && v.w) { m.w = v.w; m.h = v.h; } m.taken = v.taken; m.dur = m.dur || v.dur; if (v.gps) m.gps = v.gps; if (v.cam) m.cam = v.cam; return m;
+			}, function () { return m; });
+		}
+		var heic = /^(heic|heif|avif)$/.test(it.ext);
+		return readSlice(it, heic ? 393216 : 65536).then(function (u8) {
+			if (!heic && !G.imageSize(u8) && u8[0] === 0xFF && u8[1] === 0xD8 && it.size > 65536) return readSlice(it, 524288);
+			return u8;
+		}).then(function (u) {
+			var s = heic ? MT.heicSize(u) : G.imageSize(u), ex = null, buf = heic ? MT.heicExif(u) : u.buffer.byteLength === u.length ? u.buffer : u.slice().buffer;
+			try { ex = X && buf ? X.parse(buf) : null; } catch (e) { ex = null; }
+			if (ex && ex.rows) {
+				var by = {}; ex.rows.forEach(function (r) { if (by[r.name] == null) by[r.name] = r.value; });
+				m.taken = G.exifDate(by['Date taken']) || 0;
+				var mk = String(by['Camera make'] || '').trim(), mo = String(by['Camera model'] || '').trim(); if (mk || mo) { mk = mk.replace(/ (corporation|co\.?,? ?ltd\.?|inc\.?|imaging.*|electronics)$/i, ''); m.cam = (mo.toLowerCase().indexOf(mk.toLowerCase().split(' ')[0]) === 0 ? mo : mk + ' ' + mo).trim().slice(0, 60); }
+				if (/front/i.test(by['Lens model'] || '')) m.front = 1;
+				if (by.Description && !/^(olympus|sony|samsung|minolta|digital camera|dcim|default|screenshot)/i.test(by.Description)) m.desc = String(by.Description).slice(0, 200);
+				if (ex.gps && isFinite(ex.gps.lat) && isFinite(ex.gps.lon)) m.gps = [ex.gps.lat, ex.gps.lon];
+			}
+			var xm = MT.xmpInfo(u); if (xm) { if (xm.tags.length) m.ftags = xm.tags; if (xm.r) m.fr = xm.r; }
+			if (!s) { var sn = G.sniff(u); if (sn && sn.kind !== it.kind) it.kind = sn.kind; }
+			if (s) { m.w = s.w; m.h = s.h; m.o = s.o; }
+			return m;
+		});
 	}
 	function applyMeta(it, m) {
 		it.meta = true;
 		if (m.w && m.h) { it.w = m.w; it.h = m.h; it.ar = m.w / m.h; }
 		if (m.taken) it.taken = m.taken;
 		if (m.dur) it.dur = m.dur;
+		if (m.name && !it.file) { it.name = m.name; it.ext = G.ext(m.name) || it.ext; it.path = (it.folder ? it.folder + '/' : '') + m.name; it.named = G.nameDate(m.name); var rn = rendered.get(it.id); if (rn) { rn.remove(); rendered.delete(it.id); } }
+		if (m.size && !it.size) it.size = m.size;
+		if (m.gps) it.gps = m.gps; if (m.cam) it.cam = m.cam; if (m.front) it.front = 1; if (m.desc) it.desc = m.desc; if (m.ftags) { it.ftags = m.ftags; tagCache = null; } if (m.fr) it.fr = m.fr;
+		if (PLACES && it.gps) it.place = PLACES.at(it.gps[0], it.gps[1]);
 		if (m.bad && m.bad !== 'video') it.bad = m.bad;   // 'video' = old thumbnail-only failures (iPhone): try again
 	}
+	/* town names for GPS positions: a list on this page (no position is sent anywhere), loaded only when a photo has a position */
+	var PLACES = null, placesP = null;
+	function loadPlaces() { return placesP || (placesP = fetch((window.MES_GALLERY_DATA || '/gallery/data/') + 'places.json').then(function (r) { return r.json(); }).then(function (j) { PLACES = new MT.Places(j); return PLACES; }, function () { placesP = null; return null; })); }
+	function placePass(gen) { if (!ALL.some(function (it) { return it.gps && !it.place; })) { aiPass(gen); return; } loadPlaces().then(function (p) { if (!p || gen !== scanGen) return; ALL.forEach(function (it) { if (it.gps && !it.place) it.place = p.at(it.gps[0], it.gps[1]); }); refresh(true); }).then(function () { aiPass(gen); }); }
 
 	/* ---------------- filtering, sorting, layout ---------------- */
 	function isAV(it) { return !!it && (it.kind === 'video' || it.kind === 'audio'); }   // plays (video or sound)
 	function aspectOf(it) { return it.ar || (it.kind === 'video' ? 16 / 9 : it.kind === 'audio' ? 1 : 4 / 3); }
+	/* stars and hearts including the ones saved in the files / the phone's own library */
+	function effRT() { if (P.sort !== 'rating' && P.kind !== 'fav') return RT; var o = Object.assign({}, RT); ALL.forEach(function (it) { if (it.fr || it.hfav) o[it.rkey] = starsOf(it); }); return o; }
 	function refresh(keep) {
 		var nh = hiddenCount();
 		if (P.kind === 'dups' && !DUPN) P.kind = 'all';
 		var kb = $('mg-kind').querySelector('[data-kind=hidden]'); kb.hidden = false; kb.textContent = 'Hidden ' + nh;
 		var db2 = $('mg-kind').querySelector('[data-kind=dups]'); db2.hidden = !DUPN; db2.textContent = 'Copies ' + DUPN;
 		syncBar(); syncSel();
-		var list = G.filterItems(ALL, { q: $('mg-q').value, kind: P.kind, hidden: HID }, RT);
-		VIEW = G.sortItems(list, P.sort, P.dir, RT, 7);
+		var list = searchItems(G.filterItems(ALL, { kind: P.kind, hidden: HID }, effRT()));
+		VIEW = BEST ? list.sort(function (a, b) { return (BEST.get(b) || 0) - (BEST.get(a) || 0); }) : G.sortItems(list, P.sort, P.dir, effRT(), 7);
 		if (P.kind === 'dups') VIEW.sort(function (a, b) { return (a._dup - b._dup) || (a._dupI - b._dupI); });
 		VIEW.forEach(function (it, i) { it.vi = i; });
+		if (V.open && V.it && VIEW[V.i] !== V.it && VIEW[V.it.vi] === V.it) { V.i = V.it.vi; viewerPlace(); }   // dates read in the meantime moved it: next / previous go on from where it is now
 		var s = G.summary(ALL.filter(function (it) { return !isHidden(it); })), st = [];
 		if (s.images) st.push(G.plural(s.images, 'photo'));
 		if (s.videos) st.push(G.plural(s.videos, 'video'));
@@ -866,8 +1507,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESGallery
 		$('mg-stats').textContent = '· ' + st.join(' · ');
 		$('mg-dupbar').hidden = P.kind !== 'dups';
 		var em = $('mg-empty');
+		paintChips();
 		if (!ALL.length) { em.hidden = false; em.textContent = scanGen && $('mg-prog').hidden ? 'No photos, videos or sound files here. Try another folder, or tick "Include subfolders".' : ''; }
-		else if (!VIEW.length) { em.hidden = false; em.textContent = P.kind === 'fav' ? 'No favourites yet: tap ♥ on a picture to add it.' : P.kind === 'hidden' ? 'Nothing is hidden. Hide a picture with the ✕ on its thumbnail (or "Hide file" in the viewer) to keep it out of the gallery; the file stays on your computer, and it shows up here.' : ALL.every(isHidden) ? 'Everything here is hidden. Press "Hidden" above to see them again.' : 'Nothing matches your search.'; }
+		else if (!VIEW.length) { em.hidden = false; var et = P.kind === 'fav' ? 'No favourites yet: tap ♥ on a picture to add it.' : P.kind === 'hidden' ? 'Nothing is hidden. Hide a picture with the ✕ on its thumbnail (or "Hide file" in the viewer) to keep it out of the gallery; the file stays on your computer, and it shows up here.' : ALL.every(isHidden) ? 'Everything here is hidden. Press "Hidden" above to see them again.' : emptySearch(em); if (et) em.textContent = et; }
 		else em.hidden = true;
 		if (lastKind !== P.kind) { lastKind = P.kind; rendered.forEach(function (n) { n.remove(); }); rendered.clear(); }
 		relayout(!!keep);
@@ -889,7 +1531,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESGallery
 			var vis = G.visible(LAY.tiles, vt, vt + 10);
 			if (vis.length) { anchor = LAY.tiles[vis[0]].it; off = LAY.tiles[vis[0]].y - vt; }
 		}
-		var groups = G.groupItems(VIEW, P.kind === 'dups' ? 'dup' : P.group);
+		var groups = G.groupItems(VIEW, P.kind === 'dups' ? 'dup' : BEST ? 'none' : P.group);
 		var gap = P.view === 'list' ? 0 : P.size < 130 ? 3 : 5;
 		LAY = G.layout(groups, { width: scrollW(), size: P.view === 'square' ? P.size * 0.85 : P.size, gap: gap, view: P.view, headH: 44, listH: 56 }, aspectOf);
 		LAY.groups = groups;
@@ -938,7 +1580,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESGallery
 		pumpThumbs();
 	}
 	function tileInner(it, isList) {
-		var r = rating(it), heart = '<button type="button" class="mg-hb' + (r.f ? ' mg-on' : '') + '" data-fav="1" aria-label="Favourite" aria-pressed="' + (!!r.f) + '" tabindex="-1">♥</button>';
+		var r = starsOf(it), heart = '<button type="button" class="mg-hb' + (r.f ? ' mg-on' : '') + '" data-fav="1" aria-label="Favourite" aria-pressed="' + (!!r.f) + '" tabindex="-1">♥</button>';
 		var hid = isHidden(it), xb = '<button type="button" class="mg-xb" data-hide="1" tabindex="-1" title="' + (hid ? 'Show it again' : 'Hide from the gallery (Delete). The file is not deleted.') + '" aria-label="' + (hid ? 'Show again' : 'Hide') + '">' + (hid ? '↺' : '✕') + '</button>';
 		var keep = P.kind === 'dups' && it._dupI === 0 ? '<span class="mg-keep">Oldest copy</span>' : '';
 		var pick = '<span class="mg-pick" aria-hidden="true">✓</span>';
@@ -970,7 +1612,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESGallery
 		var t = e.target.closest('.mg-t'); if (!t) return;
 		var it = byId(+t.dataset.id); if (!it) return;
 		if (e.target.closest('[data-hide]')) { setHidden([it], !isHidden(it)); return; }
-		if (e.target.closest('[data-fav]')) { var on = !rating(it).f; setRating(it, { f: on ? 1 : 0 }); updateTile(t, it); if (P.kind === 'fav' || P.sort === 'rating') refresh(); return; }
+		if (e.target.closest('[data-fav]')) { var on = !starsOf(it).f; setRating(it, { f: on ? 1 : 0 }); updateTile(t, it); if (P.kind === 'fav' || P.sort === 'rating') refresh(); return; }
 		if (selMode || e.ctrlKey || e.metaKey || e.shiftKey) { pickClick(it, e.shiftKey); return; }
 		openViewer(it.vi, t);
 	});
@@ -1024,17 +1666,22 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESGallery
 		var key = G.thumbKey(it, TPX);
 		return iget('thumbs', key).then(function (rec) {
 			if (rec && rec.b) { if (rec.w && !it.ar) { it.w = it.w || rec.w; it.h = it.h || rec.h; it.ar = rec.w / rec.h; relayoutSoon(); } if (rec.dur) it.dur = rec.dur; return URL.createObjectURL(rec.b); }
-			if (it.ext === 'svg') { var u = URL.createObjectURL(it.file); return probeImg(u).then(function (d) { if (d && !it.ar) { it.ar = d.w / d.h; relayoutSoon(); } return u; }); }
+			if (!it.file && HOST && HOST.thumb) return Promise.resolve(HOST.thumb(it, TPX)).catch(function () { return null; }).then(function (r) { return r ? keep(r) : local(); });
+			return local();
+			function local() {
+			if (it.ext === 'svg' && it.file) { var u = URL.createObjectURL(it.file); return probeImg(u).then(function (d) { if (d && !it.ar) { it.ar = d.w / d.h; relayoutSoon(); } return u; }); }
 			var make = it.kind === 'video' ? videoThumb(it) : it.kind === 'audio' ? audioThumb(it) : imageThumb(it);
-			return make.then(function (r) {
+			return make.then(keep, function () { return null; });
+			}
+			function keep(r) {
 				if (!r) return null;
 				var rec2 = { b: r.blob, w: r.w, h: r.h, dur: r.dur || 0 };
 				iput('thumbs', key, rec2);
 				var newAr = r.w && r.h ? r.w / r.h : 0;
 				if (newAr && (!it.ar || Math.abs(newAr - it.ar) > 0.02)) { it.ar = newAr; it.w = it.w || r.w; it.h = it.h || r.h; relayoutSoon(); }
-				if (r.dur) { it.dur = r.dur; iput('meta', metaKey(it), { w: r.w, h: r.h, dur: r.dur }); }
+				if (r.dur) { it.dur = r.dur; saveMeta(it, { w: r.w, h: r.h, dur: r.dur }); }
 				return URL.createObjectURL(r.blob);
-			}, function () { return null; });
+			}
 		});
 	}
 	function probeImg(url) { return new Promise(function (res) { var i = new Image(); i.onload = function () { res({ w: i.naturalWidth || 300, h: i.naturalHeight || 300, img: i }); }; i.onerror = function () { res(null); }; i.src = url; }); }
@@ -1056,27 +1703,27 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESGallery
 	}
 	function imageThumb(it) {
 		if (typeof createImageBitmap === 'function') {
-			return createImageBitmap(it.file, { imageOrientation: 'from-image' }).then(function (bm) {
+			return fileOf(it).then(function (f) { return createImageBitmap(f, { imageOrientation: 'from-image' }); }).then(function (bm) {
 				return drawThumb(bm, bm.width, bm.height).then(function (r) { bm.close && bm.close(); return r; });
 			}, function () { return imgElThumb(it); });
 		}
 		return imgElThumb(it);
 	}
 	function imgElThumb(it) {
-		var u = URL.createObjectURL(it.file);
-		return probeImg(u).then(function (d) {
-			if (!d) { URL.revokeObjectURL(u); markBad(it, 'image'); return null; }
-			return drawThumb(d.img, d.w, d.h).then(function (r) { URL.revokeObjectURL(u); return r; });
-		});
+		return urlOf(it).then(function (u) { return probeImg(u).then(function (d) {
+			if (!d) { freeUrl(u); markBad(it, 'image'); return null; }
+			return drawThumb(d.img, d.w, d.h).then(function (r) { freeUrl(u); return r; });
+		}); });
 	}
-	function markBad(it, what) { it.bad = what; iput('meta', metaKey(it), { w: it.w, h: it.h, taken: it.taken, bad: what }); var n = rendered.get(it.id); if (n) updateTile(n, it); }
+	function saveMeta(it, patch) { var k = metaKey(it); return iget('meta', k).then(function (m) { return iput('meta', k, Object.assign({ w: it.w, h: it.h, taken: it.taken }, m || {}, patch)); }); }
+	function markBad(it, what) { it.bad = what; saveMeta(it, { bad: what }); var n = rendered.get(it.id); if (n) updateTile(n, it); }
 	function videoThumb(it) {
 		// A failed thumbnail never means "can't play": only a real decode error does (iPhone Safari often won't seek a video that has not played).
-		return new Promise(function (res) {
-			var v = document.createElement('video'), u = URL.createObjectURL(it.file), done = false, kick = 0, to = setTimeout(function () { fin(null); }, 9000);
+		return urlOf(it).then(function (u) { return new Promise(function (res) {
+			var v = document.createElement('video'), done = false, kick = 0, to = setTimeout(function () { fin(null); }, 9000);
 			function fin(r, bad) {
 				if (done) return; done = true; clearTimeout(to); clearTimeout(kick);
-				try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {} if (v.parentNode) v.remove(); URL.revokeObjectURL(u);
+				try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {} if (v.parentNode) v.remove(); freeUrl(u);
 				if (bad) markBad(it, 'video-err'); else if (!r) { it.nothumb = true; var n = rendered.get(it.id); if (n) updateTile(n, it); }
 				res(r);
 			}
@@ -1099,16 +1746,16 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESGallery
 			v.onerror = function () { fin(null, true); };
 			(document.body || document.documentElement).appendChild(v);
 			v.src = u;
-		});
+		}); });
 	}
 
 	/* sound files: the cover picture inside the file (MP3 ID3 tag) if there is one, else a drawn cover with ♫ and the name; length from the browser */
 	function audioDur(it) {
-		return new Promise(function (res) {
-			var a = document.createElement('audio'), u = URL.createObjectURL(it.file), done = false, to = setTimeout(function () { fin(0); }, 6000);
-			function fin(d) { if (done) return; done = true; clearTimeout(to); try { a.removeAttribute('src'); a.load(); } catch (e) {} URL.revokeObjectURL(u); res(d && isFinite(d) ? d : 0); }
+		return urlOf(it).then(function (u) { return new Promise(function (res) {
+			var a = document.createElement('audio'), done = false, to = setTimeout(function () { fin(0); }, 6000);
+			function fin(d) { if (done) return; done = true; clearTimeout(to); try { a.removeAttribute('src'); a.load(); } catch (e) {} freeUrl(u); res(d && isFinite(d) ? d : 0); }
 			a.preload = 'metadata'; a.onloadedmetadata = function () { fin(a.duration); }; a.onerror = function () { fin(0); }; a.src = u;
-		});
+		}); });
 	}
 	function coverCanvas(it) {
 		var c = canvasOf(512, 512), x = c.getContext('2d'), h = 0, nm = String(it.name || '').replace(/\.[^.]+$/, '');
@@ -1127,7 +1774,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESGallery
 		return c;
 	}
 	function audioThumb(it) {
-		var art = it.file.slice(0, 2 * 1024 * 1024).arrayBuffer().then(function (buf) {
+		var art = bytesOf(it, 0, 2 * 1024 * 1024).then(function (buf) {
 			var pic = G.id3Picture(new Uint8Array(buf));
 			if (!pic || typeof createImageBitmap !== 'function') return null;
 			return createImageBitmap(new Blob([pic.bytes], { type: pic.mime })).then(function (bm) {
@@ -1198,6 +1845,172 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESGallery
 		else if (e.key === '/' ) { e.preventDefault(); $('mg-q').focus(); }
 	});
 
+	/* ================= search: plain words, chips, the Filters panel, AI ================= */
+	var PQ = null, BEST = null, LIKE = null, CTXC = null, ctxN = -1;
+	(function () { var q = $('mg-q'); if (HOST) q.placeholder = 'Try: last summer, videos over 2 min, Paris…'; })();
+	/* the southern half of the world has its summer in December: judged by the time zone, no location asked */
+	var TZ = ''; try { TZ = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+	var LOC = navigator.language || 'en-US', SOUTH = /^(Australia|Antarctica)|Auckland|Fiji|Johannesburg|Maputo|Harare|Buenos_Aires|Argentina|Sao_Paulo|Santiago|Montevideo|Asuncion|Lima/.test(TZ), CA = /^en-CA|^fr-CA/.test(LOC) || /Vancouver|Toronto|Edmonton|Winnipeg|Halifax|St_Johns|Regina|Montreal/.test(TZ), DMY = false;
+	try { DMY = new Intl.DateTimeFormat(LOC).formatToParts(new Date(2020, 11, 25))[0].type === 'day'; } catch (e) {}
+	function searchCtx() {
+		var n = ALL.length + ':' + ALL.filter(function (it) { return it.place; }).length + ':' + allTags().length + ':' + ALL.filter(function (it) { return it.cam; }).length;
+		if (CTXC && ctxN === n) { CTXC.now = Date.now(); return CTXC; }
+		var cams = {}, pl = {}; ALL.forEach(function (it) { if (it.cam) cams[it.cam] = 1; if (it.place) pl[it.place.city + '|' + it.place.admin + '|' + it.place.cc] = it.place; });
+		ctxN = n; return (CTXC = { now: Date.now(), south: SOUTH, ca: CA, dmy: DMY, ws: 0, tags: allTags(), cams: Object.keys(cams), places: Object.keys(pl).map(function (k) { return pl[k]; }), find: function (v) { return PLACES ? PLACES.find(v) : null; } });
+	}
+	function searchItems(list) {
+		var q = $('mg-q').value; PQ = q.trim() ? S.parse(q, searchCtx()) : null; BEST = null;
+		if (LIKE) { list = list.filter(function (it) { return LIKE.hits.has(it); }); if (P.aiSort) BEST = LIKE.hits; }
+		if (!PQ) return list;
+		var used = [], ctx = { rate: starsOf, tags: tagsOf, ai: aiOn() ? function (ph) { var h = aiHits(ph); if (h) used.push(h); return h; } : null };
+		var out = list.filter(function (it) { return S.match(it, PQ, ctx); });
+		if (used.length && P.aiSort && !BEST && PQ.els.some(function (e) { return e.t === 'text' && !e.neg && !e.exact; })) {
+			var m = new Map(), hs = Array.from(new Set(used)); out.forEach(function (it) { var b = 0; hs.forEach(function (h) { b = Math.max(b, h.get(it) || 0); }); m.set(it, b || (1 + (starsOf(it).r || 0) / 100)); }); BEST = m;   // a name that says it comes before a picture that looks like it
+		}
+		return out;
+	}
+	function setQ(v) { $('mg-q').value = v; refresh(); toTop(); }
+	function addQ(t) { var q = $('mg-q').value.trim(); setQ(q ? q + ' ' + t : t); }
+	function paintChips() {
+		var c = $('mg-chips'), h = '';
+		if (LIKE) h += '<button type="button" class="mg-chip mg-chipai" data-like="1" title="Show everything again">≈ Like “' + esc(LIKE.it.name) + '” <i>✕</i></button>';
+		if (PQ) PQ.els.forEach(function (e, i) {
+			var ai = e.t === 'text' && !e.exact && aiOn();
+			h += '<button type="button" class="mg-chip' + (e.neg ? ' mg-chipno' : '') + (ai ? ' mg-chipai' : '') + '" data-el="' + i + '" title="' + esc((e.neg ? 'Leaves these out' : e.t === 'text' ? 'Looked for in names, folders, tags, places and cameras' + (ai ? ', and in the pictures themselves' : '') : 'Understood from: ' + e.src.trim()) + '. Click to take it out.') + '">' + (e.neg ? 'Not ' : '') + (ai ? '✨ ' : '') + esc(e.label || e.src) + ' <i>✕</i></button>';
+		});
+		if (BEST) h += '<button type="button" class="mg-chipopt" data-order="date" title="Now sorted by how well they fit">Best match first · <u>sort by ' + esc((G.SORTS[P.sort] || 'date').toLowerCase()) + '</u></button>';
+		else if (!P.aiSort && (LIKE || (PQ && aiOn() && PQ.phrases.length))) h += '<button type="button" class="mg-chipopt" data-order="best"><u>Best match first</u></button>';
+		c.innerHTML = h; c.hidden = !h; $('mg-ai').setAttribute('aria-pressed', String(!!P.ai));
+	}
+	$('mg-chips').addEventListener('click', function (e) {
+		var b = e.target.closest('button'); if (!b) return;
+		if (b.dataset.like) { LIKE = null; refresh(); toTop(); }
+		else if (b.dataset.order) { P.aiSort = b.dataset.order === 'best'; save(); refresh(); toTop(); }
+		else if (PQ) setQ(S.without($('mg-q').value, PQ.els[+b.dataset.el]));
+	});
+	function emptySearch(em) {
+		var ph = PQ && PQ.phrases.length ? PQ.phrases.join(', ') : '', tip = '';
+		if (ph && !P.ai && aiCan() && ALL.some(function (it) { return it.kind !== 'audio'; })) tip = '<br>No file is called “' + esc(ph) + '”. AI search can look <b>inside the pictures</b> for it. <button type="button" class="tu-btn mg-sm" data-aiopen="1">✨ Turn on AI search</button>';
+		else if (ph && aiOn() && AIS.busy) tip = '<br>The AI is still looking through your pictures (' + AIS.done.toLocaleString() + ' of ' + AIS.total.toLocaleString() + '); more may show up in a moment.';
+		else if (PQ && PQ.els.length > 1) tip = '<br>Every part has to fit. Take one out by clicking it above.';
+		em.innerHTML = 'Nothing matches your search.' + tip;
+	}
+	$('mg-empty').addEventListener('click', function (e) { if (e.target.closest('[data-aiopen]')) aiBox(true); });
+
+	/* ---- Filters: everything this library can be narrowed by, with counts. A click writes the words into the search box. ---- */
+	function facetRow(title, list, key, max) {
+		if (!list.length) return '';
+		var show = list.slice(0, max || 12), more = list.length - show.length;
+		return '<div class="mg-fsec" data-sec="' + key + '"><b>' + title + '</b><span class="mg-fopts">' + show.map(function (x) { return '<button type="button" data-q="' + esc(x[2] || x[0]) + '">' + esc(x[1]) + (x[3] ? ' <small>' + x[3].toLocaleString() + '</small>' : '') + '</button>'; }).join('') + (more > 0 ? '<button type="button" class="mg-fmore" data-more="' + key + '">+' + more + ' more</button>' : '') + '</span></div>';
+	}
+	var openSec = {};
+	function qv(k, v) { return k + ':' + (/[\s,]/.test(v) ? '"' + v.replace(/"/g, '') + '"' : v); }
+	function paintFilters() {
+		var f = S.facets(ALL.filter(function (it) { return !isHidden(it); }), tagsOf), fq = S.fold($('mg-fq').value.trim());
+		function m(list, fn) { return list.map(function (x) { return [x[0], x[0], fn(x[0]), x[1]]; }).filter(function (x) { return !fq || S.fold(x[1]).indexOf(fq) >= 0; }); }
+		function w(list) { return list.map(function (x) { return [x, x[0].toUpperCase() + x.slice(1), x]; }).filter(function (x) { return !fq || x[0].indexOf(fq) >= 0; }); }
+		var lim = function (k) { return openSec[k] || fq ? 400 : k === 'years' ? 14 : 10; }, h = '';
+		h += facetRow('When', w(['today', 'last weekend', 'last month', 'this year', 'last year', 'last summer', 'last christmas']), 'when');
+		h += facetRow('Year', m(f.years, function (v) { return v; }), 'years', lim('years'));
+		h += facetRow('Tags', m(f.tags, function (v) { return qv('tag', v); }).concat(f.tags.length && !fq ? [['untagged', 'No tags', 'untagged']] : []), 'tags', lim('tags'));
+		h += facetRow('City', m(f.places, function (v) { return qv('place', v); }), 'places', lim('places'));
+		if (f.countries.length > 1 || fq) h += facetRow('Country', m(f.countries, function (v) { return qv('place', v); }), 'countries', lim('countries'));
+		h += facetRow('Camera', m(f.cams, function (v) { return qv('camera', v); }), 'cams', lim('cams'));
+		h += facetRow('Kind', w(['screenshots', 'selfies', 'panoramas', 'portrait', 'landscape', 'square', 'long videos', 'short videos', '4k', 'large files']), 'kind');
+		h += facetRow('File type', m(f.exts, function (v) { return '.' + v; }).map(function (x) { x[1] = x[1].toUpperCase(); return x; }), 'exts', lim('exts'));
+		h += facetRow('Stars', [['', '★★★★★', '5 stars'], ['', '★★★★ or more', '4+ stars'], ['', '★★★ or more', '3+ stars'], ['', 'No stars', 'no stars'], ['', '♥ Favourites', 'favourites']].filter(function (x) { return !fq || S.fold(x[1] + x[2]).indexOf(fq) >= 0; }), 'stars');
+		$('mg-fbody').innerHTML = h || '<p class="mg-fnone">Nothing here is called that.</p>';
+	}
+	function filters(on) { $('mg-filt').hidden = !on; $('mg-filtb').setAttribute('aria-expanded', String(on)); if (on) paintFilters(); }
+	$('mg-filtb').onclick = function (e) { e.stopPropagation(); filters($('mg-filt').hidden); if (!$('mg-filt').hidden && matchMedia('(pointer:fine)').matches) $('mg-fq').focus(); };
+	$('mg-viewb').onclick = function () { var on = $('mg-app').classList.toggle('mg-optsopen'); this.setAttribute('aria-expanded', String(on)); this.textContent = on ? 'View ▴' : 'View ▾'; };   // phones only: the view options fold away
+	$('mg-fq').addEventListener('input', paintFilters);
+	$('mg-fclose').onclick = function () { filters(false); $('mg-filtb').focus(); };
+	$('mg-filt').addEventListener('click', function (e) {
+		var b = e.target.closest('button'); if (!b) return;
+		if (b.dataset.more) { openSec[b.dataset.more] = true; paintFilters(); } else if (b.dataset.q) { addQ(b.dataset.q); paintFilters(); }
+	});
+	$('mg-filt').addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.stopPropagation(); filters(false); $('mg-filtb').focus(); } });
+	document.addEventListener('click', function (e) { if (!$('mg-filt').hidden && !$('mg-filt').contains(e.target) && e.target !== $('mg-filtb') && document.contains(e.target)) filters(false); });
+
+	/* ---- AI: the numbers of each picture are made once and kept (IndexedDB store "emb"); words are compared with them ---- */
+	var AIS = { busy: false, done: 0, total: 0, err: '', state: '' }, EMB = new Map(), hitCache = {}, textV = {}, aiGen = 0, aiT = 0;
+	function aiCan() { return !!AI && AI.supported(); }
+	function aiOn() { return !!P.ai && aiCan(); }
+	function embKey(it) { return AI.KEY + '|' + G.thumbKey(it, 0); }
+	function aiHits(ph) {
+		if (hitCache[ph]) return hitCache[ph];
+		if (!textV[ph]) { if (textV[ph] !== 0) { textV[ph] = 0; AI.text(ph).then(function (v) { textV[ph] = v; refresh(); }, function () { delete textV[ph]; }); } return null; }
+		var sc = []; EMB.forEach(function (v, it) { sc.push([it, AI.score(v, textV[ph])]); });
+		return (hitCache[ph] = new Map(S.pickHits(sc)));
+	}
+	function likeThis(it) {
+		if (!aiOn()) { closeViewer(); aiBox(true); toast('“More like this” needs AI search: turn it on first.', 5000); return; }
+		embOf(it).then(function (v) {
+			if (!v) { toast('This picture could not be read.'); return; }
+			var sc = []; EMB.forEach(function (w, x) { sc.push([x, AI.like(v, w)]); }); var hits = S.pickHits(sc, { floor: 0.55, drop: 0.32, max: 200 });
+			closeViewer(); LIKE = { it: it, hits: new Map(hits) }; $('mg-q').value = ''; P.kind = 'all'; refresh(); toTop();
+		}, function (e) { toast('AI search: ' + e.message, 5000); });
+	}
+	function smallPic(it) {
+		return iget('thumbs', G.thumbKey(it, TPX)).then(function (r) {
+			if (r && r.b) return r.b;
+			if (!it.file && HOST && HOST.thumb) return Promise.resolve(HOST.thumb(it, 256)).then(function (x) { return x && x.blob; });
+			return it.kind === 'video' ? getThumb(it).then(function (u) { if (!u) return null; if (!thumbURL.has(it.id)) setThumb(it, u); else URL.revokeObjectURL(u); return iget('thumbs', G.thumbKey(it, TPX)).then(function (q) { return q && q.b; }); }) : fileOf(it);
+		});
+	}
+	function embOf(it) {
+		if (EMB.has(it)) return Promise.resolve(EMB.get(it));
+		return iget('emb', embKey(it)).then(function (v) {
+			if (v) { EMB.set(it, v); return v; }
+			return smallPic(it).then(function (b) { return b ? AI.image(b) : null; }).then(function (v2) { if (v2) { EMB.set(it, v2); iput('emb', embKey(it), v2); } return v2; });
+		});
+	}
+	function aiPass(gen) {
+		if (!aiOn() || AIS.busy) { if (AIS.busy) aiT = 1; return; }
+		var mine = ++aiGen, list = ALL.filter(function (it) { return it.kind !== 'audio' && !EMB.has(it) && !it.aibad; }), i = 0, last = 0, fails = 0;
+		EMB.forEach(function (v, it) { if (seenKeys.has(G.hideKey(it)) === false) EMB.delete(it); });
+		if (!list.length) { aiPaint(); return; }
+		AIS.busy = true; AIS.err = ''; AIS.total = ALL.filter(function (it) { return it.kind !== 'audio'; }).length; AIS.done = AIS.total - list.length; aiPaint();
+		function stop(err) { AIS.busy = false; AIS.err = err || ''; hitCache = {}; aiPaint(); if (PQ && PQ.phrases.length) refresh(true); if (aiT) { aiT = 0; aiPass(scanGen); } }
+		(function step() {
+			if (mine !== aiGen || gen !== scanGen || !P.ai) return stop();
+			if (i >= list.length) return stop();
+			var it = list[i++];
+			embOf(it).then(function (v) { if (!v) it.aibad = 1; }, function (e) { it.aibad = 1; if (!EMB.size && ++fails > 2) throw e; }).then(function () {
+				AIS.done++; if (Date.now() - last > 1500) { last = Date.now(); hitCache = {}; aiPaint(); if (PQ && PQ.phrases.length) refresh(true); }
+				setTimeout(step, V.open ? 30 : 0);
+			}, function (e) { stop(/fetch|network|load/i.test(e.message) ? 'The AI model could not be downloaded. Check the connection and try again.' : e.message); });
+		})();
+	}
+	function aiPaint(prog, mb) {
+		var t = $('mg-aistate'), b = $('mg-ai');
+		b.classList.toggle('mg-aibusy', !!P.ai && (AIS.busy || AIS.state === 'load'));
+		if (!t) return;
+		var on = aiOn();
+		$('mg-aigo').hidden = on && AIS.state !== 'load'; $('mg-aigo').disabled = AIS.state === 'load'; $('mg-aioff').hidden = !on;
+		$('mg-aigo').textContent = AIS.state === 'load' ? 'Getting it ready…' : '✨ Turn on (' + AI.MB + ' MB download, once)';
+		t.textContent = AIS.err ? '⚠ ' + AIS.err : AIS.state === 'load' ? (prog != null ? 'Downloading the AI model: ' + Math.round(prog * 100) + '% of ' + Math.round(mb) + ' MB' : 'Starting…') : !on ? '' : AIS.busy ? 'Looking through your pictures: ' + AIS.done.toLocaleString() + ' of ' + AIS.total.toLocaleString() + '. You can already search.' : ALL.length ? '✓ Ready: ' + EMB.size.toLocaleString() + ' pictures and videos can be searched by what they show.' : '✓ On.';
+	}
+	function aiBox(on) { $('mg-aibox').hidden = !on; if (on) { aiPaint(); if (!aiCan()) { $('mg-aistate').textContent = 'This browser is too old for it. A current Chrome, Edge, Firefox or Safari works.'; $('mg-aigo').hidden = true; } } }
+	$('mg-ai').onclick = function () { aiBox($('mg-aibox').hidden); };
+	$('mg-aiclose').onclick = function () { aiBox(false); };
+	$('mg-aigo').onclick = function () {
+		AIS.state = 'load'; AIS.err = ''; aiPaint();
+		AI.load(function (p, mb) { if (AIS.state === 'load') aiPaint(p, mb); }).then(function () { AIS.state = ''; P.ai = true; save(); aiPaint(); paintChips(); aiPass(scanGen); if ($('mg-q').value) refresh(); }, function (e) { AIS.state = ''; AIS.err = /fetch|network|import|load/i.test(e.message) ? 'The AI model could not be downloaded. Check the connection and try again.' : e.message; aiPaint(); });
+	};
+	$('mg-aioff').onclick = function () { P.ai = false; save(); aiGen++; AIS.busy = false; LIKE = null; hitCache = {}; textV = {}; AI.stop(); aiPaint(); refresh(); };
+
+	/* tags for the picked files */
+	$('mg-seltagform').addEventListener('submit', function (e) {
+		e.preventDefault(); var l = selItems(), v = $('mg-seltag').value; if (!l.length) { toast('Pick some files first.'); return; }
+		var done = v.split(',').map(function (t) { return addTag(l, t); }).filter(Boolean); if (!done.length) return;
+		$('mg-seltag').value = ''; fillTagList(); refresh(true); toast('Tagged ' + G.plural(l.length, 'file') + ': ' + done.join(', '), 0, { label: 'Undo', fn: function () { done.forEach(function (t) { dropTag(l, t); }); refresh(true); } });
+	});
+	function fillTagList() { $('mg-taglist').innerHTML = allTags().slice(0, 300).map(function (t) { return '<option value="' + esc(t) + '">'; }).join(''); }
+	$('mg-seltag').addEventListener('focus', fillTagList);
+	$('mg-selfav').onclick = function () { var l = selItems(); if (!l.length) return; var on = !l.every(function (it) { return starsOf(it).f; }); l.forEach(function (it) { setRating(it, { f: on ? 1 : 0 }); }); refresh(true); rendered.forEach(function (n, id) { var it = byId(id); if (it) updateTile(n, it); }); };
+
 	/* ================= hiding, selecting, duplicates ================= */
 	var SEL = new Set(), selMode = false, lastPick = null, DUPN = 0;
 	function selItems() { return ALL.filter(function (it) { return SEL.has(it.id); }); }
@@ -1223,7 +2036,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESGallery
 		bar.hidden = !selMode;
 		var n = SEL.size;
 		$('mg-selcount').textContent = n ? n.toLocaleString() + ' selected' : 'Click pictures to select them (Shift-click picks a range)';
-		$('mg-selhide').disabled = !n; $('mg-selhide').textContent = P.kind === 'hidden' ? '↺ Show again' : '✕ Hide selected';
+		$('mg-selhide').disabled = !n; $('mg-seltag').disabled = $('mg-seltagb').disabled = $('mg-selfav').disabled = !n; $('mg-selhide').textContent = P.kind === 'hidden' ? '↺ Show again' : '✕ Hide selected';
 	}
 	function pickClick(it, range) {
 		if (!selMode) setSelMode(true);
@@ -1240,6 +2053,19 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESGallery
 	$('mg-selnone').onclick = function () { SEL.clear(); rendered.forEach(function (n) { n.classList.remove('mg-picked'); }); syncSel(); };
 	$('mg-selhide').onclick = function () { setHidden(selItems(), P.kind !== 'hidden'); syncSel(); };
 	$('mg-selcancel').onclick = function () { setSelMode(false); };
+	/* apps only: the device's own bin (it asks first, and the files can be brought back from there) */
+	function trash(list) {
+		if (!list.length || !HOST || !HOST.trash) return;
+		HOST.trash(list).then(function (gone) {
+			if (!gone || !gone.length) return;
+			var set = new Set(gone), i = V.i; gone.forEach(function (it) { seenKeys.delete(G.hideKey(it)); EMB.delete(it); SEL.delete(it.id); });
+			ALL = ALL.filter(function (it) { return !set.has(it); }); hitCache = {}; tagCache = null; refresh(true);
+			toast(G.plural(gone.length, 'file') + ' moved to the ' + (HOST.binName || 'bin') + '.');
+			if (V.open) { if (!VIEW.length) closeViewer(); else show(Math.min(i, VIEW.length - 1), 1); }
+		}, function (e) { toast('Could not delete: ' + ((e && e.message) || e), 5000); });
+	}
+	if (HOST && HOST.trash) { var tb = el('button', 'tu-btn tu-btn--ghost mg-sm', '🗑 Delete'); tb.type = 'button'; tb.id = 'mg-seltrash'; tb.onclick = function () { trash(selItems()); }; $('mg-selhide').after(tb); }
+	if (HOST && HOST.share) { var sb = el('button', 'tu-btn tu-btn--ghost mg-sm', 'Share'); sb.type = 'button'; sb.id = 'mg-selshare'; sb.onclick = function () { var l = selItems(); if (l.length) HOST.share(l); }; $('mg-selhide').after(sb); }
 	function viewerHide() {
 		var it = V.it; if (!it) return;
 		var on = !isHidden(it), i = V.i;
@@ -1251,7 +2077,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESGallery
 	var dupBusy = false;
 	function hashOf(it) {
 		if (it.hash) return Promise.resolve(it.hash);
-		var f = it.file, M = 4 * 1048576, p = f.size <= 48 * 1048576 ? f.arrayBuffer() : Promise.all([f.slice(0, M).arrayBuffer(), f.slice(f.size - M).arrayBuffer()]).then(function (a) { var u = new Uint8Array(2 * M); u.set(new Uint8Array(a[0]), 0); u.set(new Uint8Array(a[1]), M); return u.buffer; });
+		var M = 4 * 1048576, p = it.size <= 48 * 1048576 ? Promise.resolve(bytesOf(it, 0, it.size)) : Promise.all([bytesOf(it, 0, M), bytesOf(it, it.size - M, it.size)]).then(function (a) { var u = new Uint8Array(2 * M); u.set(new Uint8Array(a[0]), 0); u.set(new Uint8Array(a[1]), M); return u.buffer; });
 		return p.then(function (buf) { return crypto.subtle.digest('SHA-256', buf); }).then(function (h) {
 			var b = new Uint8Array(h), s = ''; for (var i = 0; i < 12; i++) s += (b[i] < 16 ? '0' : '') + b[i].toString(16);
 			it.hash = s; return s;
@@ -1416,7 +2242,13 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESGallery
 	window.addEventListener('popstate', function () { if (V.open) closeViewer(true); });
 	function unload() {
 		if (V.media) { if (V.media.tagName === 'VIDEO') { try { V.media.pause(); V.media.removeAttribute('src'); V.media.load(); } catch (e) {} } V.media.remove(); V.media = null; }
-		if (V.url) { URL.revokeObjectURL(V.url); V.url = null; }
+		if (V.url) { freeUrl(V.url); V.url = null; }
+	}
+	function viewerPlace() {
+		var it = V.it, i = V.i;
+		vq('mgv-name').textContent = it.name;
+		vq('mgv-sub').textContent = (i + 1).toLocaleString() + ' of ' + VIEW.length.toLocaleString() + ' · ' + [G.fmtDate(G.dateOf(it), true), it.folder].filter(Boolean).join(' · ');
+		vw.querySelector('[data-a=prev]').disabled = i === 0 && !V.slide; vw.querySelector('[data-a=next]').disabled = i === VIEW.length - 1 && !V.slide; syncStrip();
 	}
 	var loadGen = 0;
 	function show(i, dir, fromTile) {
@@ -1425,8 +2257,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESGallery
 		var it = VIEW[i], gen = ++loadGen, prev = V.media, prevUrl = V.url;
 		V.i = i; V.it = it; V.rot = V.rotMap[it.id] || 0; V.ab = {}; V.media = null; V.url = null;
 		vq('mgv-name').textContent = it.name;
-		vq('mgv-sub').textContent = (i + 1).toLocaleString() + ' of ' + VIEW.length.toLocaleString() + ' · ' + [G.fmtDate(G.dateOf(it), true), it.folder].filter(Boolean).join(' · ');
-		vw.querySelector('[data-a=prev]').disabled = i === 0 && !V.slide; vw.querySelector('[data-a=next]').disabled = i === VIEW.length - 1 && !V.slide;
+		viewerPlace();
 		syncFav();
 		var hb = vq('mgv-hideb'), hid = isHidden(it);
 		hb.innerHTML = hid ? '↺<span class="mgv-hidesm"> Show in gallery</span>' : '⊘<span class="mgv-hidesm"> Hide file</span>';
@@ -1439,17 +2270,16 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESGallery
 			if (prev.tagName === 'VIDEO') try { prev.pause(); } catch (e) {}
 			prev.classList.remove('mgv-anim'); prev.classList.add('mgv-fade'); prev.style.opacity = '0';
 			if (dir) prev.style.transform = prev.style.transform + ' translateX(' + (-dir * 60) + 'px)';
-			setTimeout(function () { prev.remove(); if (prev.tagName === 'VIDEO') { try { prev.removeAttribute('src'); prev.load(); } catch (e) {} } if (prevUrl) URL.revokeObjectURL(prevUrl); }, 320);
+			setTimeout(function () { prev.remove(); if (prev.tagName === 'VIDEO') { try { prev.removeAttribute('src'); prev.load(); } catch (e) {} } if (prevUrl) freeUrl(prevUrl); }, 320);
 		}
 		vq('mgv-spin').classList.remove('mgv-on');
 		var spinT = setTimeout(function () { if (gen === loadGen) vq('mgv-spin').classList.add('mgv-on'); }, 250);
-		var url = URL.createObjectURL(it.file); V.url = url;
-		var m;
+		var url = '', m, setSrc = null;
 		if (isAV(it)) {
 			m = document.createElement('video'); m.className = 'mgv-media' + (it.kind === 'audio' ? ' mgv-audio' : ''); m.playsInline = true; m.preload = 'auto'; m.loop = !!P.loopAll;
 			if (it.kind === 'audio') { var cov = thumbURL.get(it.id); if (cov) m.poster = cov; else audioThumb(it).then(function (r) { if (r && r.blob && m === V.media) { var cu = URL.createObjectURL(r.blob); setThumb(it, cu); m.poster = cu; } }); }
-			m.volume = P.vol; m.muted = !!P.muted; m.src = url;
-			V.wantPlay = true; startPlay(m);
+			m.volume = P.vol; m.muted = !!P.muted;
+			V.wantPlay = true; setSrc = function () { m.src = url; startPlay(m); };
 			m.addEventListener('loadedmetadata', function () {
 				if (gen !== loadGen) return; clearTimeout(spinT); vq('mgv-spin').classList.remove('mgv-on');
 				if (it.kind === 'audio' || !m.videoWidth) { V.natW = m.videoWidth || (it.kind === 'audio' ? 720 : 1280); V.natH = m.videoHeight || 720; } else { V.natW = m.videoWidth; V.natH = m.videoHeight; }
@@ -1474,17 +2304,19 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESGallery
 			};
 			full.onload = function () { (full.decode ? full.decode() : Promise.resolve()).then(ready, ready); };
 			full.onerror = function () { if (gen !== loadGen) return; clearTimeout(spinT); vq('mgv-spin').classList.remove('mgv-on'); if (m.parentNode) m.remove(); cantShow(it); };
-			full.src = url;
+			setSrc = function () { full.src = url; };
 			if (th && it.w && it.h) { m.src = th; V.natW = it.w; V.natH = it.h; placeNew(m, dir, fromTile); }
 		}
 		V.media = m;
+		if (it.file) { url = V.url = URL.createObjectURL(it.file); setSrc(); }
+		else urlOf(it).then(function (u) { if (gen !== loadGen) { freeUrl(u); return; } url = V.url = u; setSrc(); }, function (e) { if (gen !== loadGen) return; clearTimeout(spinT); vq('mgv-spin').classList.remove('mgv-on'); cantShow(it, e && e.message); });
 		syncStrip(); fillInfo();
 		if (V.slide) slideTick();
 	}
-	function cantShow(it) {
+	function cantShow(it, why) {
 		var msg = el('div', 'mgv-msg');
 		var heic = /^(heic|heif)$/.test(it.ext), conv = it.kind === 'video', snd = it.kind === 'audio';
-		msg.innerHTML = '<b>' + (conv ? 'This browser can\'t play this video' : snd ? 'This browser can\'t play this sound file' : 'This browser can\'t show this picture') + '</b>' + esc(it.name) + ' · ' + G.fmtBytes(it.size) + '<br>' +
+		msg.innerHTML = '<b>' + (conv ? 'This browser can\'t play this video' : snd ? 'This browser can\'t play this sound file' : 'This browser can\'t show this picture') + '</b>' + esc(it.name) + ' · ' + G.fmtBytes(it.size) + '<br>' + (why ? esc(why) + '<br>' : '') +
 			(heic ? 'HEIC photos open in Safari. Other browsers need them converted to JPEG first.' : snd ? 'Open it in the <a href="/audio" target="_blank" rel="noopener">MES Audio Editor</a>, which reads more formats, or convert it to MP3.' : conv ? 'Convert it to MP4 with the <a href="/convert-video" target="_blank" rel="noopener">MES Video Converter</a>, then open it here.' : 'The file may be damaged or in a format browsers don\'t read.');
 		vq('mgv-stage').appendChild(msg);
 		if (V.slide) slideTick();
@@ -1589,10 +2421,15 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESGallery
 		vq('mgv-speedpop').addEventListener('click', function (e) { var b = e.target.closest('[data-rate]'); if (!b) return; setRate(+b.dataset.rate); vq('mgv-speedpop').hidden = true; });
 		vq('mgv-strip').addEventListener('click', function (e) { var b = e.target.closest('[data-vi]'); if (b) { var j = +b.dataset.vi; show(j, j > V.i ? 1 : -1); } });
 		vq('mgv-info').addEventListener('click', function (e) {
-			var s = e.target.closest('[data-star]'); if (s && V.it) { var n = +s.dataset.star, cur = rating(V.it).r || 0; setRating(V.it, { r: n === cur ? 0 : n }); fillInfo(); refreshTileOf(V.it); return; }
+			var s = e.target.closest('[data-star]'); if (s && V.it) { var n = +s.dataset.star, cur = starsOf(V.it).r || 0; setRating(V.it, { r: n === cur ? 0 : n }); fillInfo(); refreshTileOf(V.it); return; }
 			if (e.target.closest('[data-heart]')) act('fav');
+			var tq0 = e.target.closest('[data-tagq]'), tx = e.target.closest('[data-tagx]');
+			if (tx && V.it) { dropTag([V.it], tx.dataset.tagx); fillInfo(); }
+			else if (tq0) { var tv = tq0.dataset.tagq; closeViewer(); setQ(qv('tag', tv)); }
 		});
 		wireSeek(); wirePointer(); wireCrop();
+		vq('mgv-info').addEventListener('submit', function (e) { e.preventDefault(); var inp = vq('mgv-tagin'), any = false; if (!V.it || !inp) return; inp.value.split(',').forEach(function (t) { if (addTag([V.it], t)) any = true; }); if (any) { fillTagList(); fillInfo(); vq('mgv-tagin').focus(); } });
+		vq('mgv-info').addEventListener('focusin', function (e) { if (e.target.id === 'mgv-tagin') fillTagList(); });
 		document.addEventListener('keydown', onKey, true);
 		var rzT = 0, refit = function () { if (!V.open) return; cancelAnimationFrame(rzT); rzT = requestAnimationFrame(function () { applyVbar(); fitNow(false, true); syncStrip(); }); };
 		window.addEventListener('resize', refit);
@@ -1600,7 +2437,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESGallery
 		window.addEventListener('orientationchange', function () { refit(); setTimeout(refit, 350); setTimeout(refit, 800); });
 	}
 	function refreshTileOf(it) { var n = rendered.get(it.id); if (n) updateTile(n, it); }
-	function syncFav() { var b = vw.querySelector('[data-a=fav]'), f = !!rating(V.it).f; b.setAttribute('aria-pressed', String(f)); b.title = f ? 'Remove from favourites (H)' : 'Add to favourites (H)'; }
+	function syncFav() { var b = vw.querySelector('[data-a=fav]'), f = !!starsOf(V.it).f; b.setAttribute('aria-pressed', String(f)); b.title = f ? 'Remove from favourites (H)' : 'Add to favourites (H)'; }
 	function syncSizePop() {
 		vq('mgv-sizepop').querySelectorAll('[data-fit]').forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.fit === P.fit)); });
 		vq('mgv-pct').value = P.pct; vq('mgv-noup').checked = !!P.noUp;
@@ -1634,7 +2471,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESGallery
 		else if (a === 'help') { vq('mgv-help').hidden = !vq('mgv-help').hidden; }
 		else if (a === 'edit') editInPhoto();
 		else if (a === 'watch') playInWatch();
-		else if (a === 'opentab') { var u = URL.createObjectURL(V.it.file); window.open(u, '_blank', 'noopener'); setTimeout(function () { URL.revokeObjectURL(u); }, 60000); }
+		else if (a === 'opentab') { if (HOST && HOST.reveal) HOST.reveal(V.it); else urlOf(V.it).then(function (u) { window.open(u, '_blank', 'noopener'); setTimeout(function () { freeUrl(u); }, 60000); }); }
+		else if (a === 'share') HOST.share([V.it]);
+		else if (a === 'trash') trash([V.it]);
+		else if (a === 'like') likeThis(V.it);
 		else if (a === 'copyname') { (navigator.clipboard ? navigator.clipboard.writeText(V.it.path) : Promise.reject()).then(function () { osd('Name copied'); }, function () { osd('Could not copy'); }); }
 		else if (!isV) return;
 		else if (a === 'play') { if (m.paused) m.play().catch(function () {}); else m.pause(); }
@@ -1984,7 +2824,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESGallery
 	var exifCache = new Map();
 	function fillInfo() {
 		if (!vw || !V.it || !vw.classList.contains('mgv-info-open')) return;
-		var it = V.it, r = rating(it), m = V.media, rows = [];
+		var it = V.it, r = starsOf(it), m = V.media, rows = [];
 		rows.push(['Type', (it.kind === 'video' ? 'Video' : it.kind === 'audio' ? 'Sound' : 'Photo') + ' · ' + (it.ext || '?').toUpperCase()]);
 		rows.push(['Size', G.fmtBytes(it.size)]);
 		var w = it.w || V.natW, h = it.h || V.natH;
@@ -1994,14 +2834,18 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESGallery
 		if (it.kind === 'video' && V.fps) rows.push(['Frame rate', '≈ ' + Math.round(V.fps) + ' fps']);
 		if (it.taken) rows.push(['Taken', G.fmtDate(it.taken, true)]);
 		else if (it.named) rows.push(['Date in name', G.fmtDate(it.named, true)]);
-		rows.push(['Changed', G.fmtDate(it.mtime, true)]);
+		if (it.mtime) rows.push(['Changed', G.fmtDate(it.mtime, true)]);
+		if (it.place) rows.push(['Place', [it.place.city, it.place.admin, it.place.country].filter(Boolean).join(', ')]);
+		if (it.cam && it.kind === 'video') rows.push(['Camera', it.cam]);
 		var stars = '';
 		for (var s = 1; s <= 5; s++) stars += '<button type="button" data-star="' + s + '" class="' + ((r.r || 0) >= s ? 'mgv-lit' : '') + '" aria-label="' + s + ' star' + (s > 1 ? 's' : '') + '">★</button>';
 		var html = '<h3>' + esc(it.name) + '</h3><div class="mgv-path">' + esc((rootName ? rootName + '/' : '') + it.path) + '</div>' +
 			'<div class="mgv-rate">' + stars + '<button type="button" data-heart="1" class="mgv-heart2' + (r.f ? ' mgv-lit' : '') + '" aria-label="Favourite">♥</button></div>' +
 			'<dl>' + rows.map(function (x) { return '<dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('') + '</dl>' +
-			'<div class="mgv-acts">' + (it.kind === 'image' ? '<button type="button" class="mgv-b" data-a="edit">✎ Edit in Photo Editor</button>' : '<button type="button" class="mgv-b" data-a="watch">▶︎ Play in Watch</button>' + (it.kind === 'audio' ? '<a class="mgv-b" href="/audio" target="_blank" rel="noopener" style="text-decoration:none">✂ Audio Editor</a>' : '<a class="mgv-b" href="/video" target="_blank" rel="noopener" style="text-decoration:none">✂ Video Editor</a>')) +
-			'<button type="button" class="mgv-b" data-a="opentab">↗ Open in a new tab</button><button type="button" class="mgv-b" data-a="copyname">Copy name</button></div>' +
+			'<div class="mgv-sec">Tags</div><div class="mgv-tags">' + tagsOf(it).map(function (t) { return '<span class="mgv-tag"><button type="button" data-tagq="' + esc(t) + '" title="Show everything with this tag">' + esc(t) + '</button><button type="button" data-tagx="' + esc(t) + '" aria-label="Remove the tag ' + esc(t) + '">✕</button></span>'; }).join('') +
+			'<form id="mgv-tagform"><input type="text" id="mgv-tagin" list="mg-taglist" data-native-list="1" placeholder="Add a tag…" maxlength="40" autocomplete="off" aria-label="Add a tag"><button type="submit" class="mgv-b">Add</button></form></div>' +
+			'<div class="mgv-acts">' + (it.kind !== 'audio' ? '<button type="button" class="mgv-b" data-a="like">≈ More like this</button>' : '') + (HOST && HOST.share ? '<button type="button" class="mgv-b" data-a="share">Share</button>' : '') + (HOST && HOST.trash ? '<button type="button" class="mgv-b" data-a="trash">🗑 Delete</button>' : '') + (it.kind === 'image' ? '<button type="button" class="mgv-b" data-a="edit">✎ Edit in Photo Editor</button>' : '<button type="button" class="mgv-b" data-a="watch">▶︎ Play in Watch</button>' + (it.kind === 'audio' ? '<a class="mgv-b" href="/audio" target="_blank" rel="noopener" style="text-decoration:none">✂ Audio Editor</a>' : '<a class="mgv-b" href="/video" target="_blank" rel="noopener" style="text-decoration:none">✂ Video Editor</a>')) +
+			'<button type="button" class="mgv-b" data-a="opentab">' + (HOST ? HOST.revealName || '↗ Open with another app' : '↗ Open in a new tab') + '</button><button type="button" class="mgv-b" data-a="copyname">Copy name</button></div>' +
 			'<div id="mgv-exif"></div>';
 		vq('mgv-info').innerHTML = html;
 		if (it.kind === 'image' && X) loadExif(it);
@@ -2018,7 +2862,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESGallery
 			vq('mgv-exif').innerHTML = h;
 		};
 		if (exifCache.has(it.id)) return done(exifCache.get(it.id));
-		it.file.slice(0, 262144).arrayBuffer().then(function (b) { var ex = null; try { ex = X.parse(b); } catch (e) {} exifCache.set(it.id, ex); done(ex); }, function () { done(null); });
+		bytesOf(it, 0, 393216).then(function (b) { var ex = null; try { if (/^(heic|heif)$/.test(it.ext)) b = MT.heicExif(new Uint8Array(b)) || b; ex = X.parse(b); } catch (e) {} exifCache.set(it.id, ex); done(ex); }, function () { done(null); });
 	}
 	/* Play in Watch: opens mes.fm/watch in a new tab and hands it this video plus the videos after it (in the order shown) through a
 	   BroadcastChannel. Files go over as File objects / file handles, which are not copied, so even huge videos open at once. */
@@ -2030,6 +2874,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESGallery
 		if (!list.length) list.push({ f: it.file, h: it.fh || null });
 		var m = V.media, at = m && m.tagName === 'VIDEO' ? Math.floor(m.currentTime || 0) : 0;
 		if (m && m.pause) try { m.pause(); } catch (e) {}
+		if (HOST && HOST.watch) { var hl = VIEW.slice(Math.max(0, start)).filter(isAV).slice(0, 200); HOST.watch(hl.length ? hl : [it], at); return; }
 		if (typeof BroadcastChannel === 'undefined') { toast('This browser can\'t hand files to another tab. Open mes.fm/watch and drop the video there.', 6000); return; }
 		var id = Math.random().toString(36).slice(2, 10);
 		watchWait[id] = { list: list, at: at, t: Date.now() };
@@ -2113,6 +2958,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESGallery
 	}
 
 	/* debug hook for testing in a hidden pane */
-	if (/[?&]debug=1/.test(location.search)) window.MESGalleryDebug = { all: function () { return ALL; }, view: function () { return VIEW; }, lay: function () { return LAY; }, V: V, P: P, open: openViewer, refresh: refresh, render: render, act: function (a) { act(a); }, urls: function (list) { return Promise.all(list.map(function (u) { return fetch(u).then(function (r) { return r.blob(); }).then(function (b) { return new File([b], u.split('/').pop(), { type: b.type || '', lastModified: Date.now() }); }); })).then(function (fs) { fromFileList(fs, 'Test files'); }); } };
+	if (HOST && HOST.ready) HOST.ready({ open: openHost, toast: toast, progress: progress, closeViewer: closeViewer, hide: function () { begin(''); $('mg-app').hidden = true; $('mg-start').hidden = false; }, count: function () { return ALL.length; }, find: function (hid) { return ALL.filter(function (x) { return x.hid === hid; })[0]; } });
+	if (window.MES_GALLERY_DEBUG || /[?&]debug=1/.test(location.search)) window.MESGalleryDebug = { all: function () { return ALL; }, view: function () { return VIEW; }, lay: function () { return LAY; }, openHost: openHost, ai: function () { return { s: AIS, n: EMB.size, emb: EMB, text: textV }; }, V: V, P: P, open: openViewer, refresh: refresh, render: render, act: function (a) { act(a); }, urls: function (list) { return Promise.all(list.map(function (u) { return fetch(u).then(function (r) { return r.blob(); }).then(function (b) { return new File([b], u.split('/').pop(), { type: b.type || '', lastModified: Date.now() }); }); })).then(function (fs) { fromFileList(fs, 'Test files'); }); } };
 	if (/[?&]debug=1/.test(location.search) && /[?&]urls=/.test(location.search)) window.MESGalleryDebug.urls(decodeURIComponent(location.search.match(/[?&]urls=([^&]+)/)[1]).split(','));
 })();

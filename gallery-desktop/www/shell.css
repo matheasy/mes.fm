@@ -1,0 +1,48 @@
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+body{display:flex;flex-direction:column;background:#eef0f6;color:#1d2430;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+body.dark-mode{background:#14171d;color:#e6e9ee}
+#bar{flex:none;display:flex;align-items:center;gap:.5em;padding:calc(env(safe-area-inset-top) + 6px) calc(env(safe-area-inset-right) + 10px) 6px calc(env(safe-area-inset-left) + 10px);background:#5b21b6;color:#fff;-webkit-app-region:drag;user-select:none;-webkit-user-select:none}
+html.mac #bar{padding-left:84px}
+#bar img{border-radius:7px;flex:none}
+#bar .nm{white-space:nowrap}
+#bar nav{display:flex;background:rgba(0,0,0,.22);border-radius:9px;padding:3px;margin-left:.4em}
+#bar button{-webkit-app-region:no-drag;border:0;background:none;color:#fff;font:inherit;font-weight:600;padding:.35em .8em;border-radius:7px;cursor:pointer;min-height:34px;white-space:nowrap}
+#bar button:hover{background:rgba(255,255,255,.16)}
+#bar nav button[aria-selected=true]{background:#fff;color:#4c1d95}
+#bar button:focus-visible,dialog button:focus-visible{outline:3px solid #fbbf24;outline-offset:1px}
+#b-lib{background:rgba(255,255,255,.18)!important}
+.sp{flex:1}
+main{flex:1;min-height:0;position:relative}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent}
+[hidden]{display:none!important}
+body.immersive #bar{display:none}
+/* the frames can't see the notch themselves: keep them clear of it */
+html[data-app=phone] body.immersive{background:#07080c}
+html[data-app=phone] body.immersive main{margin:env(safe-area-inset-top) env(safe-area-inset-right) calc(env(safe-area-inset-bottom)*.6) env(safe-area-inset-left)}
+html[data-app=phone] body:not(.immersive) main{margin:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+dialog{border:0;border-radius:14px;padding:0;max-width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 40px);background:#fff;color:#1d2430;box-shadow:0 20px 60px rgba(0,0,0,.35);-webkit-app-region:no-drag}
+dialog::backdrop{background:rgba(10,12,20,.5)}
+dialog form{padding:1.1em 1.3em 1.3em}
+dialog h2{margin:.1em 0 .4em;font-size:1.25em}
+dialog h3{margin:1.1em 0 .3em;font-size:1em}
+dialog p{margin:.3em 0}
+dialog label{display:block;padding:.3em 0}
+dialog .row{display:flex;flex-wrap:wrap;gap:.5em}
+dialog button{border:1px solid #c9b8ef;background:#f3eefe;color:#3b0f7d;border-radius:9px;padding:.5em .9em;font:inherit;font-weight:600;cursor:pointer;min-height:40px}
+dialog button.p{background:#6d28d9;border-color:#6d28d9;color:#fff;margin-top:1em}
+dialog a{color:#6d28d9}
+#s-folders{list-style:none;margin:.3em 0 .6em;padding:0}
+#s-folders li{display:flex;gap:.6em;align-items:center;padding:.35em 0;border-top:1px solid #e4e0ee;overflow-wrap:anywhere}
+#s-folders li span{flex:1}
+.ver{font-size:.85em;color:#5d6675;margin-top:1.4em!important}
+body.dark-mode dialog{background:#1d222b;color:#e6e9ee}
+body.dark-mode dialog button{background:#2b2740;border-color:#4d4570;color:#ddd0fb}
+body.dark-mode dialog button.p{background:#6d28d9;color:#fff}
+body.dark-mode dialog a{color:#b79dfa}
+body.dark-mode #s-folders li{border-color:#343b47}
+body.dark-mode .ver{color:#a3abb8}
+html[data-app=phone] #b-set{font-size:1.5em;line-height:1;padding:.1em .45em}
+html[data-app=phone] #b-set span,html[data-app=phone] [data-only=desktop],html[data-app=desktop] [data-only=phone]{display:none}
+@media (max-width:560px){#bar .nm{display:none}}
+@media (max-height:430px){#bar{padding-top:max(3px,env(safe-area-inset-top));padding-bottom:3px}}

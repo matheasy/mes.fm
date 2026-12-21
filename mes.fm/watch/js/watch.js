@@ -1511,6 +1511,11 @@
 		showMeta(); renderList(); needMeta(cur);
 		if (cur.pv && mode === 'yt') { failed('This video is private. YouTube only plays private videos on youtube.com, signed in to an account that may see it.'); syncSpeed(); return; }
 		if (S.histOn !== false) { S.hist = W.touch(S.hist, cur, start, (histRec(cur) || {}).dur || 0); save(); }
+		if (WHOST && WHOST.outside && WHOST.outside(mode)) {   // the iPhone app: YouTube refuses to play inside an app's own page, so it plays on mes.fm/watch in the in-app browser
+			var ou = W.shareUrl('https://mes.fm/watch', [cur], start || 0);
+			setStage('<div class="wt-empty"><b>' + esc(W.label(cur)) + '</b><span>YouTube only plays on a website, so this opens mes.fm/watch in a window over the app.</span><a class="tu-btn tu-btn--primary" href="' + esc(ou) + '" target="_blank" rel="noopener">▶&#xFE0E; Play it</a></div>');
+			WHOST.open(ou); syncSpeed(); return;
+		}
 		if (mode === 'yt') {
 			var holder;
 			if (S.priv) {
@@ -2706,13 +2711,14 @@
 	   A file plays from a blob: URL in our own <video>; nothing is uploaded. The File lives in LOCAL for this tab; where the browser
 	   gives a file handle (Chrome / Edge / Opera: picked with the file picker, dropped, or sent from Gallery) it is kept in IndexedDB
 	   "mes-watch", so after a reload one click of "Open it again" brings the same file back. Other browsers: drop it again. */
-	var LOCAL = {}, LURL = null;
+	var LOCAL = {}, LURL = null, WHOST = window.MESWatchHost || null;   // WHOST: the MES Gallery apps hand over files that are not File objects ({name, size, lastModified, src()})
 	function fdb() { return new Promise(function (res, rej) { if (typeof indexedDB === 'undefined') return rej(new Error('no IndexedDB')); var r = indexedDB.open('mes-watch', 1); r.onupgradeneeded = function () { r.result.createObjectStore('fh'); }; r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); }; }); }
 	function fput(key, h) { return fdb().then(function (db) { return new Promise(function (res) { var t = db.transaction('fh', 'readwrite'); t.objectStore('fh').put(h, key); t.oncomplete = res; t.onerror = t.onabort = res; }); }).catch(function () {}); }
 	function fget(key) { return fdb().then(function (db) { return new Promise(function (res) { var r = db.transaction('fh').objectStore('fh').get(key); r.onsuccess = function () { res(r.result || null); }; r.onerror = function () { res(null); }; }); }).catch(function () { return null; }); }
 	// the File for an item: this tab's copy, else the remembered handle (asks permission when `ask` and we are inside a click)
 	function fileOf(it, ask) {
 		if (LOCAL[it.key]) return Promise.resolve(LOCAL[it.key]);
+		if (WHOST) return Promise.resolve(WHOST.file(it)).then(function (f) { if (f) LOCAL[it.key] = f; return f || null; }, function () { return null; });
 		return fget(it.key).then(function (h) {
 			if (!h || !h.getFile) return null;
 			var perm = h.queryPermission ? h.queryPermission({ mode: 'read' }) : Promise.resolve('granted');
@@ -2727,6 +2733,7 @@
 		return fileOf(it, true).then(function (f) {
 			if (!f) { var e = new Error('missing'); e.missing = true; throw e; }
 			if (LURL) { try { URL.revokeObjectURL(LURL); } catch (x) {} }
+			if (f.src) { LURL = null; return Promise.resolve(f.src()).then(function (u) { return { url: u }; }); }
 			LURL = URL.createObjectURL(f);
 			return { url: LURL };
 		});
@@ -3056,6 +3063,7 @@
 		var nl = W.newList(name || 'YouTube playlist', items); nl.src = src; S.lists.unshift(nl); return nl;
 	}
 	var ytApi = (window.WTYouTube && window.WTYouTube({ S: S, esc: esc, toast: toast, upsertList: upsertList, changed: function () { save(); renderList(); } })) || {};
+	if (WHOST && WHOST.ready) WHOST.ready({ addFiles: addFiles, toast: toast, pause: function () { var v = $('wt-stage').querySelector('video'); if (v) v.pause(); else if (yt && yt.pauseVideo) try { yt.pauseVideo(); } catch (e) {} } });
 	if (window.WTSync) window.WTSync({ S: S, esc: esc, toast: toast, save: save, apply: applySnap, onSave: function (f) { saveHooks.push(f); } });
 	if (document.readyState === 'complete') boot(); else window.addEventListener('load', boot);
 })();

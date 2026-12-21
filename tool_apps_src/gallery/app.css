@@ -1,10 +1,11 @@
 	/* MES Gallery. Colours are custom properties (--mg-* on #mg, --mv-* on the viewer #mgv) restated under html body.dark-mode at the end,
 	   because the generated TOOL-DARK block remaps literal colours. The viewer is always dark. */
 	.mg {--mg-fg:#1d2430;--mg-muted:#5d6675;--mg-line:#dde2e8;--mg-card:#fff;--mg-soft:#f3f5f8;--mg-hover:#e9eef6;--mg-tile:#e7ebf0;--mg-drop:#f6f8fc;--mg-dropb:#a9b7d6;
-		--mg-honest:#eef2fb;--mg-honestb:#c9d4ee;--mg-head:#1d2430;--mg-shade:rgba(10,14,22,0.55);--mg-on:#fff;--mg-heart:#e11d48;--mg-sel:#7c3aed;--mg-bar:#ffffff;--mg-prog:#7c3aed;}
+		--mg-honest:#eef2fb;--mg-honestb:#c9d4ee;--mg-head:#1d2430;--mg-shade:rgba(10,14,22,0.55);--mg-on:#fff;--mg-heart:#e11d48;--mg-sel:#7c3aed;--mg-bar:#ffffff;--mg-prog:#7c3aed;--mg-selfg:#ffffff;--mg-chip:#f1ecfd;--mg-chipb:#d3c4f7;}
 	.mg :where(div, span, p, label, dd, dt, td, th, li, ul, ol, b, small, em, i, section, nav, h2, h3, h4, strong, button) {color:inherit;}
 	#mg {color:var(--mg-fg);}
 	#mg .tu-card, #mg .tu-note, #mg .tu-label {color:var(--mg-fg);}
+	#mg .tu-btn--primary {color:var(--mg-selfg);}
 	#mg code {background:rgba(128,128,128,0.16);padding:0 0.25em;border-radius:0.25em;color:inherit;}
 	.mg-honest {background:var(--mg-honest);border:1px solid var(--mg-honestb);border-radius:0.6em;padding:0.75em 1em;line-height:1.5;margin:0 0 1em;}
 	/* start */
@@ -38,8 +39,45 @@
 	.mg-menu[hidden] {display:none;}
 	.mg-menu button {background:none;border:0;text-align:left;padding:0.6em 0.8em;border-radius:0.4em;cursor:pointer;font:inherit;color:var(--mg-fg);}
 	.mg-menu button:hover, .mg-menu button:focus-visible {background:var(--mg-hover);}
-	.mg-search {flex:1 1 14em;min-width:10em;}
-	.mg-search input {width:100%;min-height:38px;}
+	.mg-search {flex:1 1 24em;min-width:min(100%, 17em);display:flex;gap:0.4em;align-items:stretch;}
+	.mg-search input {flex:1 1 auto;min-width:0;width:auto;min-height:38px;}
+	.mg-search .tu-btn {flex:none;white-space:nowrap;}
+	#mg .mg-aib[aria-pressed="true"] {background:var(--mg-sel);border-color:var(--mg-sel);color:var(--mg-selfg);}
+	#mg .mg-aib.mg-aibusy {animation:mg-pulse 1.4s ease-in-out infinite alternate;}
+	@keyframes mg-pulse {to {opacity:0.55;}}
+	.mg-chips {display:flex;flex-wrap:wrap;gap:0.4em;}
+	.mg-chips[hidden], .mg-filt[hidden] {display:none;}
+	#mg .mg-chip {border:1px solid var(--mg-chipb);background:var(--mg-chip);color:var(--mg-fg);border-radius:2em;padding:0.3em 0.8em;font:inherit;font-size:0.9em;cursor:pointer;min-height:32px;max-width:100%;text-align:left;}
+	#mg .mg-chip i {font-style:normal;color:var(--mg-muted);margin-left:0.25em;font-size:0.85em;}
+	#mg .mg-chip:hover {border-color:var(--mg-sel);}
+	#mg .mg-chipno {border-style:dashed;}
+	#mg .mg-chipai {border-color:var(--mg-sel);}
+	#mg .mg-chipopt {border:0;background:none;color:var(--mg-muted);font:inherit;font-size:0.9em;cursor:pointer;padding:0.3em 0.4em;min-height:32px;}
+	.mg-filt {background:var(--mg-card);border:1px solid var(--mg-line);border-radius:0.7em;padding:0.7em;max-height:min(60vh, 34em);overflow:auto;box-shadow:0 10px 30px rgba(0,0,0,0.16);}
+	.mg-fhead {display:flex;gap:0.5em;margin-bottom:0.5em;}
+	.mg-fhead input {flex:1;min-width:0;min-height:38px;}
+	.mg-fsec {display:flex;gap:0.7em;padding:0.4em 0;border-top:1px solid var(--mg-line);align-items:baseline;}
+	.mg-fsec:first-child {border-top:0;}
+	.mg-fsec > b {flex:0 0 5.2em;font-size:0.9em;color:var(--mg-muted);font-weight:600;}
+	.mg-fopts {display:flex;flex-wrap:wrap;gap:0.35em;}
+	#mg .mg-fopts button {border:1px solid var(--mg-line);background:var(--mg-soft);color:var(--mg-fg);border-radius:2em;padding:0.28em 0.75em;font:inherit;font-size:0.9em;cursor:pointer;min-height:32px;}
+	#mg .mg-fopts button:hover {background:var(--mg-hover);border-color:var(--mg-sel);}
+	#mg .mg-fopts small {color:var(--mg-muted);}
+	#mg .mg-fmore {border-style:dashed !important;}
+	.mg-fnone {margin:0.6em 0;color:var(--mg-muted);}
+	.mg-aitext {flex:1 1 24em;}
+	#mg-aistate {font-weight:600;}
+	.mg-seltagf {display:flex;gap:0.3em;margin:0;}
+	.mg-seltagf input {width:9.5em;min-height:34px;}
+	.mg-empty .tu-btn {margin-top:0.6em;}
+	.mgv-tags {display:flex;flex-wrap:wrap;gap:0.4em;align-items:center;}
+	#mgv .mgv-tag {display:inline-flex;border:1px solid var(--mv-line);border-radius:2em;overflow:hidden;}
+	#mgv .mgv-tag button {background:none;border:0;color:var(--mv-fg);font:inherit;font-size:0.9em;padding:0.3em 0.35em 0.3em 0.75em;cursor:pointer;min-height:32px;}
+	#mgv .mgv-tag button + button {padding:0.3em 0.75em 0.3em 0.35em;color:var(--mv-muted);}
+	#mgv-tagform {display:flex;gap:0.35em;margin:0;flex:1 1 11em;}
+	#mgv #mgv-tagin {flex:1;min-width:0;background:transparent;color:var(--mv-fg);border:1px solid var(--mv-line);border-radius:0.5em;padding:0.4em 0.6em;font:inherit;font-size:16px;}
+	#mg .mg-viewb {display:none;}
+	@media (max-width:600px) {#mg .mg-viewb {display:inline-block;} .mg-app:not(.mg-optsopen) .mg-row3, .mg-app:not(.mg-optsopen) .mg-sel, #mg .mg-app:not(.mg-optsopen) .mg-dir {display:none;} .mg-search {flex-wrap:wrap;} .mg-search .tu-btn {flex:1 1 auto;} .mg-search input {flex:1 1 100%;} .mg-fsec {flex-direction:column;gap:0.3em;} .mg-fsec > b {flex:none;} .mg-filt {max-height:70vh;}}
 	.mg-seg button {min-height:36px;padding:0.35em 0.75em;}
 	.mg-sel {display:inline-flex;align-items:center;gap:0.35em;font-size:0.92em;color:var(--mg-muted);}
 	.mg-sel select {min-height:36px;padding:0.25em 0.4em;}
@@ -288,10 +326,11 @@
 	body.mg-filling ins.adsbygoogle, body.mg-filling .google-auto-placed, body.mg-filling iframe[id^="aswift"], body.mg-filling iframe[id^="google_ads"], body.mg-filling #compact-nav {visibility:hidden !important;}
 	/* dark mode: restate the custom properties (the derived block would remap them) */
 	html body.dark-mode #mg.mg {--mg-fg:#e6e9ee;--mg-muted:#a3abb8;--mg-line:#343b47;--mg-card:#1d222b;--mg-soft:#252b35;--mg-hover:#2a3240;--mg-tile:#2a303b;--mg-drop:#20262f;--mg-dropb:#56607a;
-		--mg-honest:#1f2533;--mg-honestb:#3a4560;--mg-head:#eef0f4;--mg-shade:rgba(0,0,0,0.6);--mg-on:#fff;--mg-heart:#fb7185;--mg-sel:#a78bfa;--mg-bar:#1d222b;--mg-prog:#a78bfa;}
+		--mg-honest:#1f2533;--mg-honestb:#3a4560;--mg-head:#eef0f4;--mg-shade:rgba(0,0,0,0.6);--mg-on:#fff;--mg-heart:#fb7185;--mg-sel:#a78bfa;--mg-bar:#1d222b;--mg-prog:#a78bfa;--mg-selfg:#17131f;--mg-chip:#2b2740;--mg-chipb:#4d4570;}
 	html body.dark-mode #mg .mg-menu {background:#1d222b;}
 	html body.dark-mode #mg .mg-hb.mg-on {background:rgba(0,0,0,0.6);}
 	html body.dark-mode .mg-toast {background:#f3f4f6;color:#111827;}
+	html body.dark-mode .mg-toast button {color:#111827 !important;border-color:#6b7280;}
 	html body.dark-mode #mgv.mgv {--mv-bg:#07090d;--mv-fg:#f2f4f7;--mv-muted:#a2abb8;--mv-panel:rgba(18,22,30,0.86);--mv-panel2:#121722;--mv-line:rgba(255,255,255,0.12);--mv-btn:rgba(255,255,255,0.08);--mv-btnh:rgba(255,255,255,0.18);
 		--mv-acc:#a78bfa;--mv-heart:#fb7185;--mv-star:#fbbf24;--mv-track:rgba(255,255,255,0.22);--mv-loop:rgba(167,139,250,0.45);background:var(--mv-bg);color:var(--mv-fg);}
 	html body.dark-mode #mgv .mgv-nav {background:rgba(0,0,0,0.35);color:#fff;}

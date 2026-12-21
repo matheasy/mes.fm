@@ -1,0 +1,12 @@
+{
+  "appId": "fm.mes.gallery",
+  "appName": "MES Gallery",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#5b21b6"
+  },
+  "android": {
+    "backgroundColor": "#5b21b6"
+  }
+}

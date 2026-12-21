@@ -1,0 +1,16 @@
+node_modules/
+vendor-cache/
+www/vendor/
+ios/build/
+ios/build-sim/
+ios/App/App/public/
+DerivedData/
+*.log
+.DS_Store
+android/keystore.properties
+android/local.properties
+android/build/
+android/app/build/
+android/.gradle/
+*.jks
+*.keystore

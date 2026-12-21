@@ -443,9 +443,9 @@ APPS = {
     # MESExif (exif-viewer) for dates and the details panel. PWA manifest gallery/manifest.webmanifest (file_handlers -> launchQueue).
     "gallery": dict(title="MES Gallery", page_title="Photo and Video Viewer for Your Folders, Private and Fast",
                     tag="Your photos and videos, beautifully, nothing uploaded.", accent="#7c3aed", dark="#5b21b6", tint="#ede7fd",
-                    desc="Free photo and video viewer in your browser: open a folder (with subfolders) and see thousands of pictures and videos in rows, squares, masonry or a list, grouped by day, month, folder or type. Big viewer with zoom, slideshow, rotation, favourites and star ratings, and video speed controls from 0.25x to 4x with frame steps and A-B loops. Nothing is uploaded.",
-                    meta_desc="Free photo and video viewer for your own folders: fast thumbnails, rows / masonry / list, slideshow, zoom, video speed 0.25x-4x and A-B loops. Nothing is uploaded.",
-                    js_v="7", lib_from=["exif-viewer"],
+                    desc="Free photo and video viewer in your browser: open a folder (with subfolders) and see thousands of pictures and videos in rows, squares, masonry or a list, grouped by day, month, folder or type. Search in plain words by date, place, camera, tags and stars, or by what a picture shows with AI that runs on your device. Big viewer with zoom, slideshow, rotation, favourites and star ratings, and video speed controls from 0.25x to 4x with frame steps and A-B loops. Nothing is uploaded.",
+                    meta_desc="Free photo and video viewer for your folders with plain-words search: dates, places, tags, stars and on-device AI. Slideshow, zoom, video speed. No uploads.",
+                    js_v="8", lib_from=["exif-viewer"], js_parts=["meta.js", "search.js", "ai.js"],
                     head_extra='<link rel="manifest" href="/gallery/manifest.webmanifest"><meta name="theme-color" content="#5b21b6">', **_photo_nav("gallery")),
     # MES GPS Camera (2026-12-14, /edits be383bff37fc): camera with a live location stamp (place, address, coordinates in DD / DMS / DDM / UTM / MGRS / Plus Code,
     # altitude, accuracy, compass, date + zone, small OpenFreeMap map via MapLibre, project / note / extra line, logo), 6 stamp styles, EXIF GPS written into the JPEG,

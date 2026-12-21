@@ -212,4 +212,94 @@ t('sound files', function () {
 	assert.strictEqual(pic.mime, 'image/png'); assert.strictEqual(pic.bytes.length, 200); assert.strictEqual(pic.bytes[5], 5);
 	assert.strictEqual(G.id3Picture(bytes(str('ID3\x03\x00\x00\x00\x00\x00\x00'))), null);
 });
+
+/* ================= search in plain words (gallery/search.js) and file details (gallery/meta.js) ================= */
+var S = require('./gallery/search.js'), M = require('./gallery/meta.js'), fs = require('fs'), path = require('path');
+var NOW = new Date(2026, 11, 21, 15).getTime();
+var CTX = { now: NOW, ca: true, tags: ['Family', 'Road trip'], cams: ['Apple iPhone 15 Pro', 'Canon EOS R5'],
+	places: [{ city: 'Vancouver', admin: 'British Columbia', country: 'Canada', cc: 'CA' }, { city: 'Paris', admin: 'Île-de-France', country: 'France', cc: 'FR' }],
+	find: function (n) { return n === 'paris' ? { name: 'Paris', lat: 48.85, lon: 2.35 } : null; } };
+function shape(q, o) { return S.parse(q, Object.assign({}, CTX, o || {})).groups.map(function (g) { return g.map(function (e) { return (e.neg ? '!' : '') + e.t + ':' + e.label; }).join(' | '); }).sort().join(' & '); }
+function is(q, want, o) { assert.strictEqual(shape(q, o), want, q); }
+t('search: dates in plain words', function () {
+	is('last summer', 'date:Jun – Aug 2026'); is('last summer', 'date:Jun – Aug 2025', { now: new Date(2026, 6, 4).getTime() }); is('last summer', 'date:Dec 2025 – Feb 2026', { south: true });
+	is('Dec 2024', 'date:Dec 2024'); is('dec 25 2024', 'date:Dec 25, 2024'); is('25th of December 2024', 'date:Dec 25, 2024'); is('2024-07-04', 'date:Jul 4, 2024');
+	is('12/25/2024', 'date:Dec 25, 2024'); is('5/6/2024', 'date:Jun 5, 2024', { dmy: true }); is('5/6/2024', 'date:May 6, 2024');
+	is('between 2019 and 2021', 'date:2019–2021'); is('from june to august 2023', 'date:Jun – Aug 2023'); is('june 5 - 12, 2023', 'date:Jun 5 – Jun 12, 2023'); is('5-12 june 2023', 'date:Jun 5 – Jun 12, 2023');
+	is('june to august', 'months:Jun – Aug, any year'); is('before march 2020', 'date:Before Mar 2020'); is('since 2024', 'date:Since 2024'); is('3 years ago', 'date:2023'); is('last december', 'date:Dec 2025');
+	is('yesterday', 'date:Dec 20, 2026'); is('last weekend', 'date:Dec 19 – Dec 20, 2026'); is('last friday', 'date:Dec 18, 2026'); is('last 30 days', 'date:Nov 21 – Dec 21, 2026');
+	is('last christmas', 'date:Dec 24 – Dec 26, 2025'); is('winter 2023-24', 'date:Dec 2023 – Feb 2024'); is('90s', 'date:1990–1999'); is('late 2022', 'date:Sep – Dec 2022');
+	is('easter 2024', 'date:Mar 29 – Apr 1, 2024'); is('thanksgiving 2024', 'date:Oct 12 – Oct 14, 2024'); is('thanksgiving 2024', 'date:Nov 28 – Dec 1, 2024', { ca: false });
+	assert.strictEqual(S.dateExpr('feb 30 2024', { now: NOW, ws: 0 }), null); assert.strictEqual(S.dateExpr('banana', { now: NOW, ws: 0 }), null);
+});
+t('search: type, size, camera, place, tags, stars and leftovers', function () {
+	is('beach photos last summer in Vancouver 4+ stars -screenshots', '!name:Screenshots & date:Jun – Aug 2026 & kind:Photos & place:📍 Vancouver & stars:★★★★ or more & text:beach');
+	is('videos longer than 2 minutes', 'dur:≥ 2 min & kind:Videos'); is('iphone portrait over 10 mb', 'cam:📷 iPhone & orient:Portrait & size:≥ 10 MB'); is('4k videos', 'kind:Videos & short:4k');
+	is('vancouver or paris', 'place:📍 Vancouver | place:📍 Paris'); is('photos and videos', 'kind:Photos | kind:Videos'); is('near paris', 'near:📍 Near Paris'); is('road trip', 'tag:🏷 Road trip');
+	is('#family', 'tag:🏷 Family'); is('dog on the beach', 'text:dog on the beach'); is('sunset without people', '!text:people & text:sunset'); is('png files', 'ext:.png'); is('.mp4', 'ext:.mp4');
+	is('tag:"road trip"', 'tag:🏷 Road trip'); is('photos of the', 'kind:Photos'); is('', ''); is('   -  ', '');
+	is('may', 'every:May, any year'); is('#', 'text:#'); is('red (car)', 'text:red car');
+});
+var LIB = [
+	{ name: 'IMG_1.jpg', path: 'Trip/IMG_1.jpg', folder: 'Trip', ext: 'jpg', kind: 'image', size: 12e6, w: 4032, h: 3024, taken: new Date(2026, 6, 10, 14).getTime(), cam: 'Apple iPhone 15 Pro', gps: [49.28, -123.12], place: CTX.places[0] },
+	{ name: 'dog.png', path: 'dog.png', folder: '', ext: 'png', kind: 'image', size: 2e5, w: 600, h: 900, mtime: new Date(2024, 11, 25, 9).getTime() },
+	{ name: 'clip.mp4', path: '2019 party/clip.mp4', folder: '2019 party', ext: 'mp4', kind: 'video', size: 9e8, w: 3840, h: 2160, dur: 400, mtime: new Date(2025, 1, 2, 23).getTime() },
+	{ name: 'Screenshot 2024-05-01.png', path: 'Screenshot 2024-05-01.png', folder: '', ext: 'png', kind: 'image', size: 4e5, w: 1000, h: 1000, named: new Date(2024, 4, 1, 12).getTime() }
+];
+function found(q, ai) {
+	var p = S.parse(q, CTX), rt = { 'dog.png': { r: 5, f: 1 } }, tg = { 'IMG_1.jpg': ['Family'] };
+	return LIB.filter(function (it) { return S.match(it, p, { rate: function (i) { return rt[i.name]; }, tags: function (i) { return tg[i.name]; }, ai: ai || null }); }).map(function (it) { return it.name[0]; }).join('');
+}
+t('search: finds the right files', function () {
+	assert.strictEqual(found('last summer'), 'I'); assert.strictEqual(found('christmas'), 'd'); assert.strictEqual(found('christmas 2024 or 2026'), 'Id'); assert.strictEqual(found('vancouver'), 'I'); assert.strictEqual(found('bc'), 'I'); assert.strictEqual(found('iphone'), 'I');
+	assert.strictEqual(found('near vancouver'), 'I', 'unknown "near" falls back to the words'); assert.strictEqual(found('family'), 'I'); assert.strictEqual(found('5 stars'), 'd'); assert.strictEqual(found('favourites'), 'd');
+	assert.strictEqual(found('2019'), 'c', 'a year also finds a folder called that'); assert.strictEqual(found('-2019'), 'IdS'); assert.strictEqual(found('.png'), 'dS');
+	assert.strictEqual(found('screenshots'), 'S'); assert.strictEqual(found('not screenshots'), 'Idc'); assert.strictEqual(found('long videos'), 'c'); assert.strictEqual(found('at night'), ''); assert.strictEqual(found('portrait'), 'd'); assert.strictEqual(found('square'), 'S');
+	assert.strictEqual(found('over 5 mb photos'), 'I'); assert.strictEqual(found('untagged'), 'dcS'); assert.strictEqual(found('no location'), 'dcS'); assert.strictEqual(found('4k'), 'Ic'); assert.strictEqual(found(''), 'IdcS'); assert.strictEqual(found('zebra'), '');
+	var asked = []; assert.strictEqual(found('zebra by a river 2026', function (ph) { asked.push(ph); return new Set([LIB[0], LIB[1]]); }), 'I'); assert.strictEqual(asked[0], 'zebra by a river');
+	assert.strictEqual(found('-zebra', function () { return new Set([LIB[0]]); }), 'dcS');
+});
+t('search: taking a chip out leaves the rest', function () {
+	var q = 'beach photos last summer or 2019', p = S.parse(q, CTX);
+	assert.strictEqual(S.without(q, p.els.filter(function (e) { return e.label === '2019'; })[0]), 'beach photos last summer'); assert.strictEqual(S.without('beach -2019', S.parse('beach -2019', CTX).els[1]), 'beach');
+	p.els.forEach(function (e) { assert.ok(e.b <= q.length && e.a < e.b); });
+	var f = S.facets(LIB, function (i) { return i === LIB[0] ? ['Family'] : []; }); assert.deepStrictEqual(f.years, [['2026', 1], ['2025', 1], ['2024', 2]]); assert.deepStrictEqual(f.places, [['Vancouver', 1]]); assert.deepStrictEqual(f.tags, [['Family', 1]]);
+});
+t('search: AI scores to hits', function () {
+	var sc = []; for (var i = 0; i < 100; i++) sc.push([i, i < 5 ? 0.12 - i * 0.004 : -0.01 + (i % 7) * 0.002]);
+	assert.deepStrictEqual(S.pickHits(sc).map(function (x) { return x[0]; }), [0, 1, 2, 3, 4]); assert.strictEqual(S.pickHits(sc.map(function (x) { return [x[0], x[1] - 0.2]; })).length, 0, 'nothing like it here = no hits'); assert.strictEqual(S.pickHits([]).length, 0);
+});
+t('search: odd input never throws', function () {
+	['((((', '"', '-"', 'or or', 'tag:', '\\', '****', 'from to', 'between and', '99/99/9999', '😀 😀', new Array(500).join('ab '), 'near ', '- - -', '2019 - ', 'last 0 days', '5 stars or', 'İstanbul'].forEach(function (q) { var p = S.parse(q, CTX); LIB.forEach(function (it) { S.match(it, p, { rate: function () {}, tags: function () {} }); }); p.els.forEach(function (e) { S.without(q, e); }); });
+});
+/* made-up MP4 boxes */
+function B(type, parts) { var body = Buffer.concat(parts.map(function (x) { return Buffer.isBuffer(x) ? x : typeof x === 'string' ? Buffer.from(x, 'latin1') : u4(x); })), h = Buffer.alloc(8); h.writeUInt32BE(body.length + 8, 0); h.write(type, 4, 'latin1'); return Buffer.concat([h, body]); }
+function u4(n) { var b = Buffer.alloc(4); b.writeUInt32BE(n >>> 0, 0); return b; }
+function moov() {
+	var t0 = Date.UTC(2024, 6, 1, 12) / 1000 + 2082844800, mat = Buffer.alloc(36), key = 'com.apple.quicktime.location.ISO6709', val = '+49.2827-123.1207+010.000/';
+	mat.writeUInt32BE(0x10000, 4);   // turned 90 degrees
+	var tk = B('tkhd', [Buffer.alloc(40), mat, u4(1920 * 65536), u4(1080 * 65536)]);
+	var k = B('keys', [u4(0), u4(1), u4(8 + key.length), 'mdta', key]), data = B('data', [u4(1), u4(0), val]), item = Buffer.concat([u4(8 + data.length), u4(1), data]);
+	return B('moov', [B('mvhd', [u4(0), u4(t0), u4(t0), u4(600), u4(600 * 75), Buffer.alloc(80)]), B('trak', [tk]), B('meta', [B('hdlr', [Buffer.alloc(25)]), k, B('ilst', [item])])]);
+}
+t('details: video date, length, size and place', function () {
+	var m = M.mp4Meta(new Uint8Array(moov())); assert.strictEqual(m.taken, Date.UTC(2024, 6, 1, 12)); assert.strictEqual(m.dur, 75); assert.deepStrictEqual([m.w, m.h], [1080, 1920]); near(m.gps[0], 49.2827); near(m.gps[1], -123.1207);
+	assert.strictEqual(M.parse6709('+00.0000+000.0000/'), null); assert.deepStrictEqual(M.parse6709('-33.86+151.21/'), [-33.86, 151.21]); assert.deepStrictEqual(M.mp4Meta(new Uint8Array(40)).gps, null);
+});
+t('details: HEIC EXIF and size, keywords saved by other programs', function () {
+	var X = require('./exif-viewer/lib.js'), make = 'Apple\0', tiff = Buffer.concat([Buffer.from('MM\0*'), u4(8), Buffer.from([0, 1, 0x01, 0x0F, 0, 2, 0, 0, 0, 6, 0, 0, 0, 26]), u4(0), Buffer.from(make)]);
+	var f = Buffer.concat([B('ftyp', ['heic', u4(0)]), B('ispe', [u4(0), u4(512), u4(512)]), B('ispe', [u4(0), u4(4032), u4(3024)]), B('irot', [Buffer.from([1])]), Buffer.alloc(50), Buffer.from('Exif\0\0'), tiff, Buffer.alloc(40)]);
+	assert.deepStrictEqual(M.heicSize(new Uint8Array(f)), { w: 3024, h: 4032, o: 1 }); var ex = X.parse(M.heicExif(new Uint8Array(f))); assert.ok(ex.rows.some(function (r) { return r.name === 'Camera make' && r.value === 'Apple'; }), JSON.stringify(ex.rows)); assert.strictEqual(M.heicExif(new Uint8Array(100)), null);
+	var x = M.xmpInfo(new Uint8Array(Buffer.from('junk<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:Description xmp:Rating="4"><dc:subject><rdf:Bag><rdf:li>Café &amp; cake</rdf:li><rdf:li>Mom</rdf:li></rdf:Bag></dc:subject></rdf:Description></x:xmpmeta>'))); assert.deepStrictEqual(x, { tags: ['Café & cake', 'Mom'], r: 4 }); assert.strictEqual(M.xmpInfo(new Uint8Array(30)), null);
+});
+t('details: nearest town, offline', function () {
+	var P = new M.Places(JSON.parse(fs.readFileSync(path.join(__dirname, '../mes.fm/gallery/data/places.json'), 'utf8')));
+	function at(a, b) { var p = P.at(a, b); return p ? [p.city, p.admin, p.country].join(', ') : null; }
+	assert.strictEqual(at(49.2827, -123.1207), 'Vancouver, British Columbia, Canada'); assert.strictEqual(at(48.8584, 2.2945).split(', ')[0], 'Paris', 'the Eiffel Tower'); assert.strictEqual(at(49.2488, -122.9805).split(', ')[0], 'Burnaby', 'a town next to a bigger one keeps its name'); assert.strictEqual(at(-33.8568, 151.2153).split(', ')[2], 'Australia'); assert.strictEqual(at(0, -150), null); assert.strictEqual(at(-17.7, 179.9).split(', ').pop(), 'Fiji', 'across the date line');
+	assert.strictEqual(P.find('paris').country, 'France'); assert.strictEqual(P.find('zurich').name, 'Zürich'); assert.strictEqual(P.find('nowhereville'), null);
+});
+setTimeout(function () {
+	var file = Buffer.concat([B('ftyp', ['isom']), B('mdat', [Buffer.alloc(5000)]), moov()]), reads = 0;
+	M.findMoov(function (a, b) { reads += b - a; return Promise.resolve(new Uint8Array(file.subarray(a, b))); }, file.length).then(function (u) { assert.strictEqual(M.mp4Meta(u).dur, 75); assert.ok(reads < 1500, 'the video data itself is never read'); console.log('moov at the end found: ok'); }).catch(function (e) { console.error('FAIL findMoov: ' + e.message); process.exitCode = 1; });
+}, 0);
 console.log(n + ' test groups passed' + (process.exitCode ? ' (with failures above)' : ''));
