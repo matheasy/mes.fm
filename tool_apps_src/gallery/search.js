@@ -322,7 +322,7 @@ var MESGallerySearch = (function () {
 			case 'gps': r = !!it.gps === e.has; break;
 			case 'folder': r = fold(it.folder || '').indexOf(e.v) >= 0; break;
 			case 'fname': r = fold(it.name).indexOf(e.v) >= 0; break;
-			case 'name': r = new RegExp(e.re, 'i').test(it.name) || /screen/.test(e.re) && /(^|\/)screenshots?(\/|$)/i.test(it.folder || ''); break;
+			case 'name': r = (!!it.shot && e.label === 'Screenshots') || new RegExp(e.re, 'i').test(it.name) || /screen/.test(e.re) && /(^|\/)screenshots?(\/|$)/i.test(it.folder || ''); break;
 			case 'selfie': r = !!it.front || /selfie/i.test(it.path || it.name); break;
 			case 'text':
 				h = hay(it, c.tags(it)); r = e.words.every(function (w) { return h.indexOf(w) >= 0; });

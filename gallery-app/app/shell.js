@@ -56,9 +56,9 @@
 		});
 	}
 	function phoneItem(o) {
-		var x = { id: o.id, name: o.name || nameless(o), folder: o.folder || "", kind: o.kind, mime: o.mime || "", size: o.size || 0, mtime: o.mtime || 0, taken: o.taken || 0, w: o.w, h: o.h, dur: o.dur || 0, fav: o.fav, rkey: o.rkey || "", gps: o.lat || o.lon ? [o.lat, o.lon] : null };
+		var x = { id: o.id, name: o.name || nameless(o), folder: o.folder || "", kind: o.kind, mime: o.mime || "", size: o.size || 0, mtime: o.mtime || 0, taken: o.taken || 0, w: o.w, h: o.h, dur: o.dur || 0, fav: o.fav, rkey: o.rkey || "", shot: o.shot, front: o.front, gps: o.lat || o.lon ? [o.lat, o.lon] : null };
 		if (!o.name) x.path = "id/" + o.id;
-		if (o.uri) x.url = C.convertFileSrc(o.uri); else if (o.path) x.url = C.convertFileSrc(o.path);
+		if (o.uri && !(o.kind === "image" && /hei[cf]|tiff?|dng|raw/i.test(o.mime + " " + o.name.slice(-5)))) x.url = C.convertFileSrc(o.uri); else if (o.path) x.url = C.convertFileSrc(o.path);
 		return x;
 	}
 	function nameless(o) { var d = new Date(o.taken || o.mtime || Date.now()), p = function (v) { return ("0" + v).slice(-2); }; return (o.kind === "video" ? "Video " : "Photo ") + d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + "." + p(d.getMinutes()) + "." + p(d.getSeconds()) + (o.kind === "video" ? ".mov" : ".jpg"); }
@@ -112,6 +112,7 @@
 		show("watch"); if (wat) wat.addFiles(fs, "play", { t: at }); else watQ = [fs, at];
 	}
 	var watch = {
+		outside: function (mode) { return phone && !android && mode === "yt"; }, open: function (u) { window.MESShell.open(u); },
 		ready: function (api) { wat = api; paint(); if (watQ.length) { var q = watQ; watQ = []; setTimeout(function () { api.addFiles(q[0], "play", { t: q[1] }); }, 150); } },
 		file: function (it) { var r = WF[it.id]; if (!r) return null; var p = it.id.split("|"); return (D ? D.allow(r.id) : Promise.resolve({ ok: true })).then(function (a) { return a && a.ok ? { name: p[0], size: +p[1], lastModified: +p[2], type: "", src: function () { return urlOf({ url: r.u, hid: r.id }); } } : null; }); }
 	};

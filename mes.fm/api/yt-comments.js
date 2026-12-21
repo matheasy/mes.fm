@@ -61,6 +61,7 @@ async function page(v, c, ver, rep) {
 }
 
 module.exports = async (req, res) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');   // public, read-only: the MES Gallery apps' Watch page asks from its own address
   const q = (req && req.query) || {}, s = (x) => (typeof x === 'string' ? x : '');
   const v = s(q.v), c = s(q.c), ver = s(q.ver), rep = q.r === '1';
   const fail = (code, body) => { res.setHeader('Cache-Control', 'no-store'); res.status(code).json(body); };

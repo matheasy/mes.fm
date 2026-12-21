@@ -17,6 +17,10 @@ main{flex:1;min-height:0;position:relative}
 iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent}
 [hidden]{display:none!important}
 body.immersive #bar{display:none}
+/* the frames can't see the notch themselves: keep them clear of it */
+html[data-app=phone] body.immersive{background:#07080c}
+html[data-app=phone] body.immersive main{margin:env(safe-area-inset-top) env(safe-area-inset-right) calc(env(safe-area-inset-bottom)*.6) env(safe-area-inset-left)}
+html[data-app=phone] body:not(.immersive) main{margin:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
 dialog{border:0;border-radius:14px;padding:0;max-width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 40px);background:#fff;color:#1d2430;box-shadow:0 20px 60px rgba(0,0,0,.35);-webkit-app-region:no-drag}
 dialog::backdrop{background:rgba(10,12,20,.5)}
 dialog form{padding:1.1em 1.3em 1.3em}
@@ -38,6 +42,7 @@ body.dark-mode dialog button.p{background:#6d28d9;color:#fff}
 body.dark-mode dialog a{color:#b79dfa}
 body.dark-mode #s-folders li{border-color:#343b47}
 body.dark-mode .ver{color:#a3abb8}
+html[data-app=phone] #b-set{font-size:1.5em;line-height:1;padding:.1em .45em}
 html[data-app=phone] #b-set span,html[data-app=phone] [data-only=desktop],html[data-app=desktop] [data-only=phone]{display:none}
 @media (max-width:560px){#bar .nm{display:none}}
 @media (max-height:430px){#bar{padding-top:max(3px,env(safe-area-inset-top));padding-bottom:3px}}

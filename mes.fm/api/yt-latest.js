@@ -123,6 +123,7 @@ async function build(key) {
 }
 
 module.exports = async (req, res) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');   // public, read-only: the MES Gallery apps' Watch page asks from its own address
   const fail = (code, body) => { res.setHeader('Cache-Control', 'no-store'); res.status(code).json(body); };
   const q = (req && req.query) || {};
   if (typeof q.pl === 'string' && q.pl) {

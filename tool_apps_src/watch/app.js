@@ -234,6 +234,11 @@
 		showMeta(); renderList(); needMeta(cur);
 		if (cur.pv && mode === 'yt') { failed('This video is private. YouTube only plays private videos on youtube.com, signed in to an account that may see it.'); syncSpeed(); return; }
 		if (S.histOn !== false) { S.hist = W.touch(S.hist, cur, start, (histRec(cur) || {}).dur || 0); save(); }
+		if (WHOST && WHOST.outside && WHOST.outside(mode)) {   // the iPhone app: YouTube refuses to play inside an app's own page, so it plays on mes.fm/watch in the in-app browser
+			var ou = W.shareUrl('https://mes.fm/watch', [cur], start || 0);
+			setStage('<div class="wt-empty"><b>' + esc(W.label(cur)) + '</b><span>YouTube only plays on a website, so this opens mes.fm/watch in a window over the app.</span><a class="tu-btn tu-btn--primary" href="' + esc(ou) + '" target="_blank" rel="noopener">▶&#xFE0E; Play it</a></div>');
+			WHOST.open(ou); syncSpeed(); return;
+		}
 		if (mode === 'yt') {
 			var holder;
 			if (S.priv) {

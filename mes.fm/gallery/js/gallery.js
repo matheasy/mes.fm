@@ -1011,7 +1011,7 @@ var MESGallerySearch = (function () {
 			case 'gps': r = !!it.gps === e.has; break;
 			case 'folder': r = fold(it.folder || '').indexOf(e.v) >= 0; break;
 			case 'fname': r = fold(it.name).indexOf(e.v) >= 0; break;
-			case 'name': r = new RegExp(e.re, 'i').test(it.name) || /screen/.test(e.re) && /(^|\/)screenshots?(\/|$)/i.test(it.folder || ''); break;
+			case 'name': r = (!!it.shot && e.label === 'Screenshots') || new RegExp(e.re, 'i').test(it.name) || /screen/.test(e.re) && /(^|\/)screenshots?(\/|$)/i.test(it.folder || ''); break;
 			case 'selfie': r = !!it.front || /selfie/i.test(it.path || it.name); break;
 			case 'text':
 				h = hay(it, c.tags(it)); r = e.words.every(function (w) { return h.indexOf(w) >= 0; });
@@ -1237,7 +1237,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESGallery
 	function mkHostItem(o) {
 		var kind = o.kind || G.kindOf(o.name, o.mime); if (!kind) return null;
 		return { id: ++uid, file: null, hid: o.id, tail: o.tail || '', url: o.url || '', name: o.name, folder: o.folder || '', path: o.path || (o.folder ? o.folder + '/' : '') + o.name, kind: kind, ext: G.ext(o.name) || (o.mime || '').split('/')[1] || '', size: o.size || 0, mtime: o.mtime || 0,
-			named: G.nameDate(o.name), taken: o.taken || 0, w: o.w || 0, h: o.h || 0, dur: o.dur || 0, ar: o.w && o.h ? o.w / o.h : 0, gps: o.gps || null, hfav: !!o.fav, rkey: o.rkey || G.rateKey(o.name, o.size), meta: !!o.meta, full: o.full || '' };
+			named: G.nameDate(o.name), taken: o.taken || 0, w: o.w || 0, h: o.h || 0, dur: o.dur || 0, ar: o.w && o.h ? o.w / o.h : 0, gps: o.gps || null, hfav: !!o.fav, shot: !!o.shot, front: o.front || 0, cloud: !!o.cloud, rkey: o.rkey || G.rateKey(o.name, o.size), meta: !!o.meta, full: o.full || '' };
 	}
 	/* open: index of the item to show at once (a file opened from Finder / Explorer / another app), -1 = just the grid */
 	function openHost(list, name, open, append) {
@@ -1469,7 +1469,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESGallery
 		if (m.w && m.h) { it.w = m.w; it.h = m.h; it.ar = m.w / m.h; }
 		if (m.taken) it.taken = m.taken;
 		if (m.dur) it.dur = m.dur;
-		if (m.name && !it.file) { it.name = m.name; it.ext = G.ext(m.name) || it.ext; it.path = (it.folder ? it.folder + '/' : '') + m.name; it.named = G.nameDate(m.name); }
+		if (m.name && !it.file) { it.name = m.name; it.ext = G.ext(m.name) || it.ext; it.path = (it.folder ? it.folder + '/' : '') + m.name; it.named = G.nameDate(m.name); var rn = rendered.get(it.id); if (rn) { rn.remove(); rendered.delete(it.id); } }
 		if (m.size && !it.size) it.size = m.size;
 		if (m.gps) it.gps = m.gps; if (m.cam) it.cam = m.cam; if (m.front) it.front = 1; if (m.desc) it.desc = m.desc; if (m.ftags) { it.ftags = m.ftags; tagCache = null; } if (m.fr) it.fr = m.fr;
 		if (PLACES && it.gps) it.place = PLACES.at(it.gps[0], it.gps[1]);
@@ -1923,6 +1923,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESGallery
 	}
 	function filters(on) { $('mg-filt').hidden = !on; $('mg-filtb').setAttribute('aria-expanded', String(on)); if (on) paintFilters(); }
 	$('mg-filtb').onclick = function (e) { e.stopPropagation(); filters($('mg-filt').hidden); if (!$('mg-filt').hidden && matchMedia('(pointer:fine)').matches) $('mg-fq').focus(); };
+	$('mg-viewb').onclick = function () { var on = $('mg-app').classList.toggle('mg-optsopen'); this.setAttribute('aria-expanded', String(on)); this.textContent = on ? 'View ▴' : 'View ▾'; };   // phones only: the view options fold away
 	$('mg-fq').addEventListener('input', paintFilters);
 	$('mg-fclose').onclick = function () { filters(false); $('mg-filtb').focus(); };
 	$('mg-filt').addEventListener('click', function (e) {

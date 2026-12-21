@@ -69,6 +69,7 @@ async function lookup(id) {
 }
 
 module.exports = async (req, res) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');   // public, read-only: the MES Gallery apps' Watch page asks from its own address
   const fail = (code, body) => { res.setHeader('Cache-Control', 'no-store'); res.setHeader('Content-Type', 'application/json; charset=utf-8'); res.status(code).send(JSON.stringify(body)); };
   const id = req.query && typeof req.query.id === 'string' ? req.query.id : '';
   if (!ID_RE.test(id)) return fail(400, { error: 'bad id' });
