@@ -520,3 +520,18 @@
 /* helicopter: flaps and wheel brakes mean nothing on skids (2026-12-15) */
 .cs-heli #cs-t-flap, .cs-heli #cs-t-fbrk { display: none; }
 .cs-heli .cs-frow:has(#cs-fflap) { display: none; }
+	/* phones (2026-12-21): the picture must not scroll inside its box. panel-view.js gives the stage overflow:auto when a phone is held sideways, and the
+	   map's ••• hanging out below then let a swipe slide the whole picture up. clip = not even a script or a focused field can scroll it */
+	#cs .cs-stage {overflow:hidden;overflow:clip;}
+	/* the ✕ of every pop-up on the picture: stays in the corner while the pop-up scrolls */
+	.cs-popx {position:sticky;top:0;align-self:flex-end;flex:none;z-index:3;width:2.2em;height:2.2em;margin:0 -0.25em -2.2em auto;padding:0;border:1px solid rgba(255,255,255,0.35);border-radius:50%;background:#2b3444;color:#f2f5fa;font:inherit;font-size:1em;font-weight:700;line-height:1;cursor:pointer;}
+	.cs-popx:hover {background:#d9480f;}
+	.cs-popx + b {padding-right:2.6em;min-height:1.9em;}
+	html body.dark-mode #cs .cs-popx {background:#2b3444;color:#f2f5fa;border-color:rgba(255,255,255,0.35);}
+	html body.dark-mode #cs .cs-popx:hover {background:#d9480f;}
+	.cs-has-touch .cs-popx {width:40px;height:40px;margin-bottom:-40px;} .cs-has-touch .cs-popx + b {padding-right:46px;min-height:34px;}
+	.cs-has-touch .cs-helpx, .cs-has-touch #cs-mlx {min-width:40px;min-height:40px;}
+	.cs-has-touch .cs-fhelp {padding-right:46px;}
+	/* touch: pop-ups start under the picture's button rows (on an upright phone the rows wrap and the pop-up covered the button that opened it) */
+	.cs-has-touch .cs-pop {top:var(--cs-spt, 3.3em);max-height:calc(100% - var(--cs-spt, 3.3em) - 0.5em);}
+	.cs-has-touch .cs-pop .cs-prow > select {min-width:0;flex:0 1 auto;}

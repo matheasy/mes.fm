@@ -827,6 +827,21 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 /* helicopter: flaps and wheel brakes mean nothing on skids (2026-12-15) */
 .cs-heli #cs-t-flap, .cs-heli #cs-t-fbrk { display: none; }
 .cs-heli .cs-frow:has(#cs-fflap) { display: none; }
+	/* phones (2026-12-21): the picture must not scroll inside its box. panel-view.js gives the stage overflow:auto when a phone is held sideways, and the
+	   map's ••• hanging out below then let a swipe slide the whole picture up. clip = not even a script or a focused field can scroll it */
+	#cs .cs-stage {overflow:hidden;overflow:clip;}
+	/* the ✕ of every pop-up on the picture: stays in the corner while the pop-up scrolls */
+	.cs-popx {position:sticky;top:0;align-self:flex-end;flex:none;z-index:3;width:2.2em;height:2.2em;margin:0 -0.25em -2.2em auto;padding:0;border:1px solid rgba(255,255,255,0.35);border-radius:50%;background:#2b3444;color:#f2f5fa;font:inherit;font-size:1em;font-weight:700;line-height:1;cursor:pointer;}
+	.cs-popx:hover {background:#d9480f;}
+	.cs-popx + b {padding-right:2.6em;min-height:1.9em;}
+	html body.dark-mode #cs .cs-popx {background:#2b3444;color:#f2f5fa;border-color:rgba(255,255,255,0.35);}
+	html body.dark-mode #cs .cs-popx:hover {background:#d9480f;}
+	.cs-has-touch .cs-popx {width:40px;height:40px;margin-bottom:-40px;} .cs-has-touch .cs-popx + b {padding-right:46px;min-height:34px;}
+	.cs-has-touch .cs-helpx, .cs-has-touch #cs-mlx {min-width:40px;min-height:40px;}
+	.cs-has-touch .cs-fhelp {padding-right:46px;}
+	/* touch: pop-ups start under the picture's button rows (on an upright phone the rows wrap and the pop-up covered the button that opened it) */
+	.cs-has-touch .cs-pop {top:var(--cs-spt, 3.3em);max-height:calc(100% - var(--cs-spt, 3.3em) - 0.5em);}
+	.cs-has-touch .cs-pop .cs-prow > select {min-width:0;flex:0 1 auto;}
 
 
 	@media print {
@@ -1042,6 +1057,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode #cs .cs-msstars span.cs-st-on{color:#ffd95c}
 	body.dark-mode .cs-ppop .cs-ptog[aria-pressed="true"]{border-color:#ef4f10}
 	body.dark-mode #cs-planebtn[aria-expanded="true"]{color:#e5e5e5}
+	body.dark-mode .cs-popx{border:1px solid rgba(51,51,51,0.35);background:#3f4c64}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
@@ -1325,6 +1341,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					</div>
 				</div>
 				<div class="cs-pop cs-npop" id="cs-npop" hidden>
+					<button type="button" class="cs-popx" data-popx title="Close" aria-label="Close">✕</button>
 					<b>🌐 Online with friends</b>
 					<div id="cs-noff" class="cs-ncol">
 						<label class="cs-nlab">Your name <input type="text" id="cs-nname" class="cs-nin" maxlength="20" placeholder="Driver" autocomplete="nickname"></label>
@@ -1361,6 +1378,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				</div>
 				<div class="cs-dffeed" id="cs-dffeed" aria-live="polite"></div>
 				<div class="cs-dfres" id="cs-dfres" hidden>
+					<button type="button" class="cs-popx" data-popx title="Close" aria-label="Close">✕</button>
 					<b id="cs-dfrest">🏆</b>
 					<table><thead><tr><th>#</th><th>Pilot</th><th>Kills</th><th>Shot down</th></tr></thead><tbody id="cs-dfresl"></tbody></table>
 					<small id="cs-dfresme"></small>
@@ -1375,6 +1393,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				</div>
 				<div class="cs-rgmsg" id="cs-rgmsg" aria-live="polite"></div>
 				<div class="cs-dfres cs-rgres" id="cs-rgres" hidden>
+					<button type="button" class="cs-popx" data-popx title="Close" aria-label="Close">✕</button>
 					<b id="cs-rgrest">🏁</b>
 					<table><tbody id="cs-rgresl"></tbody></table>
 					<div class="cs-prow"><button type="button" class="cs-nbtn" id="cs-rgagain">↺ Fly it again</button><button type="button" class="cs-mini" id="cs-rgnext">Next course</button><button type="button" class="cs-mini" id="cs-rgresx">Close</button></div>
@@ -1390,6 +1409,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				</div>
 				<div class="cs-rgmsg" id="cs-msmsg" aria-live="polite"></div>
 				<div class="cs-dfres cs-rgres cs-msres" id="cs-msres" hidden>
+					<button type="button" class="cs-popx" data-popx title="Close" aria-label="Close">✕</button>
 					<b id="cs-msrest">🏆</b>
 					<div class="cs-msstars" id="cs-msresstars" aria-hidden="true"></div>
 					<table><tbody id="cs-msresl"></tbody></table>
@@ -1412,6 +1432,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<button type="button" id="cs-rpx">✕ Back to driving</button>
 				</div>
 				<div class="cs-pop cs-ppop" id="cs-ppop" hidden>
+					<button type="button" class="cs-popx" data-popx title="Close" aria-label="Close">✕</button>
 					<b>✈ Fly a plane</b>
 					<div class="cs-prow cs-pwrap"><button type="button" class="cs-mini" data-click="cs-fly" data-close>✈ Light plane</button><button type="button" class="cs-mini" data-click="cs-flyjet" data-close>Stunt jet</button><button type="button" class="cs-mini" data-click="cs-flyfighter" data-close>Fighter jet</button><button type="button" class="cs-mini" data-click="cs-flyair" data-close>Airliner</button><button type="button" class="cs-mini" data-click="cs-flyheli" data-close>🚁 Helicopter</button><button type="button" class="cs-mini" data-click="cs-airstart" data-close>☁ Start in the air</button><button type="button" class="cs-mini" data-click="cs-runway" data-close data-flyonly>🛫 Runway</button><button type="button" class="cs-mini" data-click="cs-backcar" data-close data-flyonly>🚗 Back to a car</button></div>
 					<div class="cs-prow cs-pwrap" role="group" aria-label="How hard flying is"><button type="button" class="cs-mini cs-ptog" data-click="cs-peasy">Easy flying</button><button type="button" class="cs-mini cs-ptog" data-click="cs-preal">Realistic</button><button type="button" class="cs-mini" data-click="cs-phow" data-close>How to fly?</button></div>
@@ -1426,6 +1447,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<div class="cs-prow"><button type="button" class="cs-mini" id="cs-ppopx">Close</button></div>
 				</div>
 				<div class="cs-pop cs-cpop" id="cs-cpop" hidden>
+					<button type="button" class="cs-popx" data-popx title="Close" aria-label="Close">✕</button>
 					<b>Your vehicle</b>
 					<select id="cs-cvcar" aria-label="Your vehicle"></select>
 					<div class="cs-cpaint" id="cs-cpaint" role="group" aria-label="Paint"></div>
@@ -1445,6 +1467,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<div class="cs-prow"><button type="button" class="cs-mini" id="cs-cswitch">⇄ Drive one of them (Tab)</button><button type="button" class="cs-mini" id="cs-cpopx">Close</button></div>
 				</div>
 				<div class="cs-pop" id="cs-pop" hidden>
+					<button type="button" class="cs-popx" data-popx title="Close" aria-label="Close">✕</button>
 					<b>Sound</b>
 					<label class="cs-prow"><input type="checkbox" data-snd> Sound on</label>
 					<label class="cs-prow">Volume <input type="range" min="0" max="100" step="1" data-vol aria-label="Volume"><span data-volnum></span></label>
@@ -1724,7 +1747,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/car-sandbox/js/car-sandbox.js?v=31" defer></script>
+	<script src="/car-sandbox/js/car-sandbox.js?v=32" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit
