@@ -19,17 +19,20 @@ Web change first: `python3 build_tool_apps.py --only=gallery,watch --apply`, the
 - NOT tested: a real phone, a real Windows PC (the installer and MSIX were only built), "make default" on a Mac with this app (the system call itself was checked
   without changing anything), iCloud-only photos, libraries of tens of thousands, sharing, iPhone landscape, iPad (iPhone only, like the others).
 
-## Left, all needing the owner's OK
-1. Android signing key `~/keystores/gallery-release.jks` + `android/keystore.properties` (the bundle builds unsigned without it).
-2. Google Play: app record, closed testing Alpha + mes-android-testers, release 1.0.0 (1). Needs the **photo and video permissions declaration**: core use = gallery app.
-3. App Store: register fm.mes.gallery, app record, build, screenshots. Photo access text is in Info.plist. Data Not Collected.
-4. Mac: notarize (needs an upload to Apple), then a GitHub release + `desktop.json`-style links + a card in `build_desktop_apps.py`.
-5. Microsoft Store: reserve "MES Gallery", check the identity in `gallery-desktop/build-msix.py`, upload the MSIX.
-6. Optional: Mac App Store (provisioning profile first; `npm run dist:mas`).
-7. After approval: links in mobile-apps.html, android-testers.js, APP_STORE in build_tool_apps.py, installs lib, apps/latest.json.
+## Store state (2026-12-21): records made, nothing submitted yet
+- Android key `~/keystores/gallery-release.jks` (alias gallery, passwords in android/keystore.properties + `~/keystores/gallery-keystore.properties.bak`).
+- App Store Connect: "MES Gallery: Photos & Videos", id **6850480337**, SKU mes-gallery, bundle fm.mes.gallery. 1.0.0 with build 4 attached (3 still has the "Latest from" row; 1 has the month-count bug; 1 and 2 lack the camera / microphone texts, so Take Video in the file picker would crash), texts, 4 screenshots,
+  free, 174 countries (no China mainland), age answers copied from MES Scanner except web access = yes (Watch tab), automatic release.
+  Content rights (shows third-party content) and App Privacy (data not collected) confirmed by the owner 2026-12-21. Left: Add for Review.
+- Google Play: app id **4973525480099801267**. Listing, declarations (incl. photo and video permissions), Alpha track (mes-android-testers, 177 countries / regions + rest of world), release 2 (1.0.0) with the signed bundle.
+  Content rating done (Everyone; the phone apps leave out the "Latest from" row so they feature no online content themselves: owner, 2026-12-21). Release 2 (1.0.0) saved. Left: Publishing overview > Submit 16 changes for review.
+- Microsoft: "MES Gallery" reserved 2026-12-21, Store ID **9ND2P06VBHL9**, identity matches `gallery-desktop/build-msix.py`. Must be submitted within three months.
+- Push mes.fm before submitting: the privacy policy section #gallery-app and the Watch lookups the apps call must be live.
 
-## Listing text (draft)
-Name: MES Gallery: Photos & Videos. Subtitle: Find any photo in plain words.
-Open your photos and videos fast, and find them by typing what you remember: "last summer", "videos over 2 minutes", "Paris", "4+ stars", "screenshots from today".
-Add your own tags. Turn on AI search to find pictures by what they show ("dog on a beach"): it runs on your device and nothing is uploaded. Big viewer with zoom,
-slideshow, video speed 0.25x to 4x, frame steps and A-B loops. No ads, no account.
+## Left
+1. The "Left" lines above.
+2. Desktop: rebuild (the builds in `gallery-desktop/dist` are from before the month-count fix), run the Windows build once on a real PC, notarize the Mac app, GitHub release + links + a card in `build_desktop_apps.py`, upload the MSIX.
+3. Optional: Mac App Store (provisioning profile first; `npm run dist:mas`).
+4. After approval: links in mobile-apps.html, android-testers.js, APP_STORE in build_tool_apps.py, installs lib, apps/latest.json.
+
+Listing text, review notes and declaration answers: `listing.md`.

@@ -123,6 +123,10 @@ def main():
     js = patch(js, [("fetch('/api/", "fetch('https://mes.fm/api/"), ("location.origin + '/watch'", "'https://mes.fm/watch'"), ("On this computer", "On this %s" % DEVICE)], "watch.js")
     assert "'/api/" not in js
     if not DESKTOP:
+        # Phone apps: no "Latest from" channel row. The stores' age ratings count content the app features itself; pasted links are the person's own choice.
+        for a, b in ((r'\n\s*<button type="button" class="wt-chip" data-ch="mes(?:truth)?">[^<]*</button>', ""), (r'(<div class="wt-mes" id="wt-chans")>', r"\1 hidden>"),
+                     (r", pick something from <em>Latest from</em>, or ", " or ")):
+            tool, n = re.subn(a, b, tool); assert n, "watch page changed: " + a
         tool = tool.replace("Videos on your computer: drop them anywhere here or press <b>Play a file</b>.", "Videos on your phone: press <b>Play a file</b>, or open one in Gallery and tap Watch.").replace("or drop a video file from your computer here.", "or play a file from your phone.")
         js = js.replace("This file is on your computer", "This file is on your phone")
     (WWW / "js/watch.js").write_text(js, encoding="utf-8")
