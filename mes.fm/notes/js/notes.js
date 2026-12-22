@@ -369,6 +369,45 @@ var MESRec = (function () {
 	/* slider 0..200 (%) -> gain; 100 = 1 */
 	R.gain = function (pct) { return clamp(+pct || 0, 0, 400) / 100; };
 
+	/* ---------- a picture that keeps its size (browser only; /record's direct mode and /notes) ----------
+	 * An MP4 whose picture changes size half way (the shared window resized, Fill window, a toolbar that wraps) can't be played: one odd frame
+	 * spoils the whole file. So the captured frames go through here: same size = handed on untouched, another size = drawn into the first size
+	 * with margins. hold() fixes the size to what is being filmed now; ready(ms) = {w, h} once a real frame came, else null; stop() ends only
+	 * the copy, not the capture. R.canSteady() false (no frame API) = the track itself comes back. */
+	R.canSteady = function () { return typeof window !== "undefined" && !!(window.MediaStreamTrackProcessor && window.MediaStreamTrackGenerator && window.VideoFrame && window.OffscreenCanvas); };
+	R.steady = function (track, bg) {
+		if (!R.canSteady()) return { track: track, hold: function () { /* nothing to hold */ }, ready: function () { return Promise.resolve(null); }, stop: function () { /* the capture's own track */ } };
+		var W = 0, H = 0, lw = 0, lh = 0, cv = null, cx = null, last = null, sent = -1, at = 0, over = false, wait = null, out = new window.MediaStreamTrackGenerator({ kind: "video" });
+		var rd = new window.MediaStreamTrackProcessor({ track: track }).readable.getReader(), wr = out.writable.getWriter(), timer1 = 0;
+		function fit(f, ts) {
+			var w0 = f.displayWidth, h0 = f.displayHeight;
+			if (!W || w0 === W && h0 === H) { if (f.timestamp === ts) return f; var same = new window.VideoFrame(f, { timestamp: ts }); f.close(); return same; }
+			if (!cv) { cv = new OffscreenCanvas(W, H); cx = cv.getContext("2d", { alpha: false }); }
+			if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+			var k = Math.min(W / w0, H / h0), w = w0 * k, h = h0 * k; cx.fillStyle = bg ? bg() : "#000"; cx.fillRect(0, 0, W, H); cx.drawImage(f, (W - w) / 2, (H - h) / 2, w, h);
+			f.close(); return new window.VideoFrame(cv, { timestamp: ts, alpha: "discard" });
+		}
+		function put(f, ts) { ts = Math.max(Math.round(ts), sent + 1); sent = ts; at = performance.now(); return wr.write(fit(f, ts)); }
+		function end() { if (over) return; over = true; clearInterval(timer1); if (last) { last.close(); last = null; } wr.close().catch(function () { /* ignore */ }); }
+		(function next() {
+			rd.read().then(function (x) {
+				if (x.done) throw 0;
+				if (over) { x.value.close(); throw 0; }
+				if (x.value.displayWidth < 16 || x.value.displayHeight < 16) { x.value.close(); return; }   // Chrome's 2 x 2 placeholder
+				lw = x.value.displayWidth; lh = x.value.displayHeight; if (last) last.close(); last = x.value.clone();
+				if (wait) { wait(); wait = null; }
+				return put(x.value, x.value.timestamp);
+			}).then(next).catch(end);   // the capture ended
+		})();
+		/* a page nobody touches sends no pictures at all, and an MP4 is only written out when one comes: send the last one again every second */
+		timer1 = setInterval(function () { var gap = performance.now() - at; if (last && gap > 900) put(last.clone(), sent + gap * 1000).catch(function () { /* ending */ }); }, 1000);
+		return {
+			track: out, hold: function () { W = lw; H = lh; },
+			ready: function (ms) { return new Promise(function (res) { var f = function () { clearTimeout(t); res(lw ? { w: lw, h: lh } : null); }, t = setTimeout(f, ms); if (lw) f(); else wait = f; }); },
+			stop: function () { end(); rd.cancel().catch(function () { /* ignore */ }); }
+		};
+	};
+
 	/* ---------- what can this browser do ---------- */
 	R.caps = function (nav, win) {
 		var md = nav && nav.mediaDevices, ua = (nav && nav.userAgent) || "";
@@ -1687,7 +1726,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 					var job = window.RestrictionTarget && vt.restrictTo ? window.RestrictionTarget.fromElement(api.stage).then(function (t) { return vt.restrictTo(t); }).catch(cropIt) : cropIt();
 					return job.then(function () { curBox = "stage"; }, function () { curBox = "tab"; api.toast("Your browser films the whole tab (it can't keep only the page). Chrome, Edge or Brave on a computer can."); });
 				}
-			}).then(function () { pic = steady(disp.getVideoTracks()[0]); return micStream().catch(function (e) { api.toast("No microphone: " + (e.message || e)); return null; }); }).then(function (m) {
+			}).then(function () { pic = R.steady(disp.getVideoTracks()[0], function () { return document.body.classList.contains("dark-mode") ? "#1e1f22" : "#fff"; }); return micStream().catch(function (e) { api.toast("No microphone: " + (e.message || e)); return null; }); }).then(function (m) {
 				mic = m;
 				setMax(false); api.closePop("nt-recp"); RL.persist();
 				if (page && o.hide) { panesBefore = ui.panes; api.setPanes(false); }
@@ -1705,32 +1744,6 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 			}).then(function () { starting = false; });
 		}
 		var starting = false;
-		/* An MP4 whose picture changes size half way (the browser window resized, Fill window, a toolbar that wraps) can't be played: one odd frame
-		   spoils the whole file. So the frames go through here: same size = handed on untouched, another size = drawn into the first size with
-		   margins. hold() fixes the size to what is being filmed now. Browsers without the frame API record the track itself. */
-		function steady(track) {
-			if (!window.MediaStreamTrackProcessor || !window.MediaStreamTrackGenerator || !window.VideoFrame || !window.OffscreenCanvas) return { track: track, hold: function () { /* nothing to hold */ } };
-			var W = 0, H = 0, lw = 0, lh = 0, cv = null, cx = null, last = null, sent = -1, at = 0, out = new window.MediaStreamTrackGenerator({ kind: "video" });
-			var rd = new window.MediaStreamTrackProcessor({ track: track }).readable.getReader(), wr = out.writable.getWriter(), timer1 = 0;
-			function fit(f, ts) {
-				var w0 = f.displayWidth, h0 = f.displayHeight;
-				if (!W || w0 === W && h0 === H) { if (f.timestamp === ts) return f; var same = new window.VideoFrame(f, { timestamp: ts }); f.close(); return same; }
-				if (!cv) { cv = new OffscreenCanvas(W, H); cx = cv.getContext("2d", { alpha: false }); }
-				if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
-				var k = Math.min(W / w0, H / h0), w = w0 * k, h = h0 * k; cx.fillStyle = document.body.classList.contains("dark-mode") ? "#1e1f22" : "#fff"; cx.fillRect(0, 0, W, H); cx.drawImage(f, (W - w) / 2, (H - h) / 2, w, h);
-				f.close(); return new window.VideoFrame(cv, { timestamp: ts, alpha: "discard" });
-			}
-			function put(f, ts) { ts = Math.max(Math.round(ts), sent + 1); sent = ts; at = performance.now(); return wr.write(fit(f, ts)); }
-			(function next() {
-				rd.read().then(function (x) {
-					if (x.done) throw 0;
-					lw = x.value.displayWidth; lh = x.value.displayHeight; if (last) last.close(); last = x.value.clone(); return put(x.value, x.value.timestamp);
-				}).then(next).catch(function () { clearInterval(timer1); if (last) { last.close(); last = null; } wr.close().catch(function () { /* ignore */ }); });   // the capture ended
-			})();
-			/* a page nobody touches sends no pictures at all, and an MP4 is only written out when one comes: send the last one again every second */
-			timer1 = setInterval(function () { var gap = performance.now() - at; if (last && gap > 900) put(last.clone(), sent + gap * 1000).catch(function () { /* ending */ }); }, 1000);
-			return { track: out, hold: function () { W = lw; H = lh; } };
-		}
 		function countdown() {
 			var el = $("nt-count"); el.hidden = false; var n = 3;
 			return new Promise(function (res) { (function step() { if (n === 0) { el.hidden = true; return res(); } el.textContent = n--; setTimeout(step, 800); })(); });
