@@ -141,6 +141,9 @@ global.fetch = async (url, opt) => {
     APPSTORE_ISSUER_ID: 'ISS', APPSTORE_KEY_ID: 'K', APPSTORE_PRIVATE_KEY: ecPem, APPSTORE_VENDOR_NUMBER: '8',
     PLAY_SERVICE_ACCOUNT: JSON.stringify(SA), PLAY_BUCKET: 'gs://pubsite_prod_rev_1', INSTALLS_SINCE: '2026-10-20',
   });
+  // the reports below are from October 2026 and a build only fetches the newest 40 missing days: keep the clock there
+  const D0 = global.Date, T0 = D0.UTC(2026, 9, 29, 18);
+  global.Date = class extends D0 { constructor(...x) { if (x.length) super(...x); else super(T0); } static now() { return T0; } };
   r = mockRes(); calls.length = 0;
   await api({ query: { anything: 'ignored' } }, r);
   const b = r.body;
