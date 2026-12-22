@@ -2,8 +2,8 @@
    Settings in localStorage mes-storage:v1 (views and filters, plus where each picked folder is on the disk if you type it: no file names or sizes are ever stored or sent). */
 (function () {
 	'use strict';
-	var L = MESStorage, $ = function (id) { return document.getElementById(id); }, KEY = 'mes-storage:v1';
-	var P = { view: 'sun', col: 'folder', rings: 6, tab: 'big', sort: 'size', dir: -1, oldMin: 100e6, oldDays: 365, dupMin: 1e6, loc: 'all', bases: {}, how: false, photos: false };
+	var L = MESStorage, W3 = MESPlaces, $ = function (id) { return document.getElementById(id); }, KEY = 'mes-storage:v1';
+	var P = { view: 'sun', col: 'folder', rings: 6, tab: 'big', sort: 'size', dir: -1, oldMin: 100e6, oldDays: 365, dupMin: 1e6, loc: 'all', bases: {}, how: false, photos: false, look: 'folder' };
 	/* bases = where each picked folder is on the disk (folder name -> location), typed or guessed: the only paths kept, and only in this browser */
 	try { var sv = JSON.parse(localStorage.getItem(KEY) || 'null'); if (sv) for (var k in sv) if (k in P) P[k] = sv[k]; } catch (e) {}
 	function save() { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} }
@@ -18,6 +18,8 @@
 	}
 	function dark() { return document.body.classList.contains('dark-mode'); }
 	var B = L.fmtBytes, N = L.fmtInt;
+	/* path style: linux paths look like Mac paths, LINUX only changes words and commands */
+	var OS = /Win/i.test(navigator.platform || navigator.userAgent) ? 'win' : 'mac', LINUX = OS === 'mac' && /Linux|X11|CrOS/i.test(navigator.platform + ' ' + navigator.userAgent) && !/Android/i.test(navigator.userAgent);
 
 	/* ---------- state ---------- */
 	var M = null, zoom = 0, sel = -1, hover = -1, expanded = new Set(), moreN = new Map(), focusCat = -1;
@@ -25,6 +27,7 @@
 	var mode = 'none';         // 'handle' (File System Access), 'paths' (folder upload picker / dropped entries), 'demo'
 	var busy = null;           // the running scan: {cancel()}
 	var hashes = {}, hashRun = null;
+	var lastRaw = null, adding = false;   // the raw scan on screen; ➕ was pressed
 	var locParsed = null;      // the dropped cloud-status list, kept for "Scan again" (in memory only)
 	var hasPicker = typeof window.showDirectoryPicker === 'function';
 	var isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -53,7 +56,7 @@
 		else if (isIOS) t = 'On iPhone and iPad a web page can\'t open a whole folder. Use <b>Choose files</b> to pick photos, videos or files (from Photos or the Files app) and see which are the biggest, try the made-up example, or use a computer for whole folders. Our free app can: <a href="https://apps.apple.com/app/id6846637645">MES Storage on the App Store</a>.';
 		else if (isAndroid) t = 'On Android a web page can\'t open a whole folder. Use <b>Choose files</b> to pick many files at once (photos, videos, downloads) and see which are the biggest, try the made-up example, or use a computer for whole folders. Our free Android app can open folders: <a href="/mobile-apps#android-storage">get MES Storage</a>.';
 		else t = 'This browser will show its "upload a folder" window. Nothing is uploaded: the page only reads the list of files. The browser may ask you to confirm, and empty folders won\'t show up.';
-		$('st-how').innerHTML = t;
+		$('st-how').innerHTML = t + (isPhone ? '' : '<span class="st-refused" id="st-refused" hidden>Did the browser refuse the folder? <b>Drag it</b> from your file manager onto this page instead. That also works for Desktop, Documents, Downloads and the whole disk.</span>');
 		if (isPhone && !hasPicker) { $('st-choose').hidden = true; $('st-files').classList.remove('tu-btn--ghost'); $('st-files').classList.add('tu-btn--primary', 'st-big'); $('st-drop').querySelector('.st-droptext').innerHTML = '<b>Pick files to see their sizes</b>'; }
 		else if (!dirOK && !hasPicker) $('st-files').hidden = true;
 	})();
@@ -80,7 +83,7 @@
 		[].forEach.call(document.querySelectorAll('#st .st-refresh'), function (b) {
 			b.textContent = refreshing && busy ? '⏹ ' + N((lastP && lastP.files) || 0) + ' files… (stop)' : '↻ Refresh';
 			b.classList.toggle('st-busy', !!(refreshing && busy));
-			b.title = refreshing && busy ? 'Adding up sizes again. Click to stop.' : (src && (src.kind === 'handle' || src.kind === 'native') ? 'Scan the folder again to see your changes' : 'Pick the folder again to see your changes');
+			b.title = refreshing && busy ? 'Adding up sizes again. Click to stop.' : (src && /^(handle|native|entry|set)$/.test(src.kind) ? 'Scan the folder again to see your changes' : 'Pick the folder again to see your changes');
 		});
 	}
 	function addRefresh() {
@@ -96,6 +99,8 @@
 		if (!src || !M) return;
 		if (src.kind === 'demo') { toast('The made-up example has nothing to refresh.'); return; }
 		if (src.kind === 'native') { refreshing = { zoom: L.pathOf(M, zoom), sel: sel >= 0 ? L.pathOf(M, sel) : '', total: M.total[0], files: M.files[0] }; nativeScan(src.ids, src.name); return; }
+		if (src.kind === 'report') { toast('Run the command again and drop the new list here.', 5000); $('st-new').click(); return; }
+		if (src.kind === 'entry' || src.kind === 'set') { refreshing = { zoom: L.pathOf(M, zoom), sel: sel >= 0 ? L.pathOf(M, sel) : '', total: M.total[0], files: M.files[0] }; scanParts(src.kind === 'set' ? src.parts : [src]); return; }
 		if (src.kind !== 'handle') { toast('This browser can\'t look at the folder again by itself: pick it again.'); $('st-choose').click(); return; }
 		refreshing = { zoom: L.pathOf(M, zoom), sel: sel >= 0 ? L.pathOf(M, sel) : '', total: M.total[0], files: M.files[0] };
 		var h = src.h, go = function () { scanFromHandle(h); };
@@ -143,8 +148,8 @@
 		if (NS) { nativePick(''); return; }
 		if (!hasPicker) { $('st-dirinput').value = ''; $('st-dirinput').click(); return; }
 		window.showDirectoryPicker({ id: 'mes-storage', mode: 'read' }).then(scanFromHandle, function (e) {
-			if (e && e.name === 'AbortError') return;
-			toast(e && (e.name === 'SecurityError' || e.name === 'TypeError') ? 'The browser won\'t open that folder (it holds system files). Pick a folder inside it, like Documents or Downloads.' : 'Could not open the folder: ' + (e && e.message || e));
+			if (e && e.name === 'AbortError') { if ($('st-refused')) $('st-refused').hidden = false; return; }   /* also what we get after the browser's own "can't open this folder" message */
+			toast(e && (e.name === 'SecurityError' || e.name === 'TypeError') ? 'The browser\'s folder window won\'t open that folder. Drag it from ' + (OS === 'mac' ? 'Finder' : 'File Explorer') + ' onto this page instead: that works.' : 'Could not open the folder: ' + (e && e.message || e));
 		});
 	};
 	/* <input webkitdirectory>: the browser hands over every file with its relative path */
@@ -401,42 +406,44 @@
 			finish(L.fromPaths(items), 'paths');
 		})();
 	}
-	/* dropped folder without handles: walk FileSystemDirectoryEntry (readEntries returns batches until empty) */
-	function fromEntry(root) {
-		src = { kind: 'drop' };
+	/* dropped folders (FileSystemEntry): one, or several in one total. The same entries can be read again for Refresh. */
+	function scanParts(parts) {
+		src = parts.length === 1 ? parts[0] : { kind: 'set', parts: parts };
 		showProg(true);
-		var items = [], errors = [], cancelled = false, nf = 0, nd = 1, bytes = 0, q = [{ e: root, d: 0 }];
+		var cancelled = false, was = { files: 0, dirs: 0, bytes: 0 }, now = null;
 		busy = { cancel: function () { cancelled = true; } };
-		function readAll(dirEntry) {
-			return new Promise(function (res) {
-				var rd = dirEntry.createReader(), out = [];
-				(function more() { rd.readEntries(function (batch) { if (!batch.length) return res(out); out = out.concat(batch); more(); }, function (err) { errors.push({ path: dirEntry.fullPath.slice(1), why: 'Could not read this folder' + (err && err.name ? ' (' + err.name + ')' : '') }); res(out); }); })();
-			});
-		}
-		function fileOf(fe) { return new Promise(function (res) { fe.file(function (f) { res(f); }, function (err) { res({ __err: err }); }); }); }
+		function prog(p) { now = p; onProg({ files: was.files + p.files, dirs: was.dirs + p.dirs, bytes: was.bytes + p.bytes, path: p.path }); }
 		(async function () {
-			while (q.length) {
-				if (cancelled) { busy = null; showProg(false); toast('Cancelled.'); return; }
-				var job = q.shift(), list = await readAll(job.e), fes = [];
-				list.forEach(function (en) {
-					if (en.isDirectory) { if (job.d + 1 > 64) errors.push({ path: en.fullPath.slice(1), why: 'Too deep: skipped' }); else { items.push({ path: en.fullPath.slice(1), dir: true }); nd++; q.push({ e: en, d: job.d + 1 }); } }
-					else if (en.isFile) fes.push(en);
-				});
-				for (var i = 0; i < fes.length; i += 32) {
-					var part = fes.slice(i, i + 32), got = await Promise.all(part.map(fileOf));
-					got.forEach(function (f, j) {
-						var p = part[j].fullPath.slice(1);
-						if (f.__err) { errors.push({ path: p, why: 'Could not read the size' }); items.push({ path: p, size: 0 }); }
-						else { items.push({ path: p, size: f.size, mtime: f.lastModified, file: f }); bytes += f.size; }
-						nf++;
-					});
-					onProg({ files: nf, dirs: nd, bytes: bytes, path: job.e.fullPath.slice(1) });
+			for (var k = 0; k < parts.length; k++) {
+				var pt = parts[k], opt = { onProgress: prog, cancelled: function () { return cancelled; } }, raw = null; now = null;
+				if (pt.raw && !refreshing) continue;   /* already scanned: only the new folder is read */
+				if (pt.kind === 'entry') raw = await W3.scanEntry(pt.e, opt);
+				else if (pt.kind === 'handle') raw = await L.scanHandle(pt.h, opt);
+				else continue;                          /* a file list from the browser can't be read again */
+				if (!raw || cancelled) { stopped(); return; }
+				if (!refreshing && parts.some(function (q, j) { return j < k && q.raw && q.raw.names[0] === raw.names[0] && q.raw.names.length === raw.names.length && sumOf(q.raw) === sumOf(raw); })) {
+					parts.splice(k--, 1); setTimeout(toast, 60, raw.names[0] + ' is already in the total, so it was not added twice.', 5000); continue;
 				}
+				pt.raw = raw; if (now) { was.files += now.files; was.dirs += now.dirs; was.bytes += now.bytes; }
 			}
 			busy = null;
-			var raw = L.fromPaths(items, root.name); raw.errors = errors;
-			finish(raw, 'paths');
-		})();
+			if (parts.length === 1) src = parts[0];
+			finish(parts.length === 1 ? parts[0].raw : W3.combine(parts.map(function (x) { return x.raw; }), 'Added folders'), 'paths');
+		})().catch(function (e) { stopped(e && e.message || String(e)); });
+		function stopped(err) {
+			busy = null; var rf = refreshing; refreshing = null; showProg(false); if (rf) paintRefresh();
+			var left = parts.filter(function (x) { return x.raw; });
+			if (!rf && left.length && M) { src = left.length === 1 ? left[0] : { kind: 'set', parts: left }; $('st-pick').hidden = true; $('st-res').hidden = false; }
+			toast(err ? 'The scan stopped: ' + err : rf ? 'Refresh stopped. Showing the last scan.' : 'Cancelled.');
+		}
+	}
+	function sumOf(raw) { var t = 0; for (var i = 0; i < raw.size.length; i++) t += raw.size[i]; return t; }
+	/* what is on screen, as parts a new folder can join; null = can't be added to */
+	function partsNow() {
+		if (!M || !src || mode === 'demo' || M.report || NS) return null;
+		if (src.kind === 'set') return src.parts.slice();
+		if (!lastRaw) return null;
+		src.raw = lastRaw; return [src];
 	}
 
 	/* drag and drop anywhere on the tool */
@@ -447,22 +454,25 @@
 		if (!e.dataTransfer || !e.dataTransfer.items || !e.dataTransfer.items.length) return;
 		e.preventDefault();
 		if (busy) return toast('A scan is already running.');
-		var it = null;
-		for (var i = 0; i < e.dataTransfer.items.length; i++) if (e.dataTransfer.items[i].kind === 'file') { it = e.dataTransfer.items[i]; break; }
-		if (!it) return;
-		var entry = it.webkitGetAsEntry ? it.webkitGetAsEntry() : null;
-		var asFile = it.getAsFile ? it.getAsFile() : null;
-		if (M && asFile && /\.txt$/i.test(asFile.name) && !(entry && entry.isDirectory)) { readLocFile(asFile); return; }
-		if (it.getAsFileSystemHandle) {
-			it.getAsFileSystemHandle().then(function (h) {
-				if (h && h.kind === 'directory') scanFromHandle(h);
-				else toast('That is a file. Drop a folder to see what is inside it.');
-			}, function () { if (entry && entry.isDirectory) fromEntry(entry); else toast('Could not open what was dropped.'); });
-			return;
+		var dirs = [], txt = null, handle = null;
+		for (var i = 0; i < e.dataTransfer.items.length; i++) {
+			var it = e.dataTransfer.items[i]; if (it.kind !== 'file') continue;
+			var en = it.webkitGetAsEntry ? it.webkitGetAsEntry() : null;
+			if (en && en.isDirectory) dirs.push(en);
+			else { var fl = it.getAsFile ? it.getAsFile() : null; if (fl && /\.txt$/i.test(fl.name)) txt = txt || fl; else if (!en && it.getAsFileSystemHandle) handle = handle || it.getAsFileSystemHandle(); }
 		}
-		if (entry && entry.isDirectory) fromEntry(entry);
-		else toast('That is a file. Drop a folder to see what is inside it.');
+		/* entries, not handles: the browser blocks handles to Desktop, Library, the disk... with a warning, and lets the same folders through as entries */
+		if (dirs.length) { addEntries(dirs); return; }
+		if (txt) { readLocFile(txt); return; }
+		if (handle) { handle.then(function (h) { if (h && h.kind === 'directory') scanFromHandle(h); else toast('That is a file. Drop a folder to see what is inside it.'); }, function () { toast('Could not open what was dropped.'); }); return; }
+		toast('That is a file. Drop a folder to see what is inside it.');
 	});
+	function addEntries(dirs) {
+		/* ➕ was pressed, or browsers are being collected: join what is on screen */
+		var old = !$('st-res').hidden && (adding || P.look === 'browsers') && partsNow() || [];
+		adding = false;
+		scanParts(old.concat(dirs.map(function (d) { return { kind: 'entry', e: d }; })));
+	}
 
 	/* ---------- made-up example ---------- */
 	function demoRaw() {
@@ -501,13 +511,20 @@
 	$('st-demo').onclick = function () { src = { kind: 'demo' }; finish(demoRaw(), 'demo'); toast('A made-up folder of about 20,000 files, so you can try the charts.'); };
 
 	/* ---------- after a scan ---------- */
+	function model(raw) {
+		var m = L.build(raw); m.abs = raw.abs || ''; m.combo = !!raw.combo; m.report = raw.report ? raw : null; m.skipped = raw.skipped || [];
+		if (m.abs) OS = m.abs === 'win' ? 'win' : 'mac';
+		if (m.report) { LINUX = raw.os === 'linux'; if (/^(dup|old|empty|local)$/.test(P.tab)) P.tab = 'big'; }
+		$('st').classList.toggle('st-isreport', !!m.report);
+		return m;
+	}
 	function findPath(path) { if (!path) return -1; for (var i = 0; i < M.n; i++) if (L.pathOf(M, i) === path) return i; return -1; }
 	function finish(raw, how) {
-		var rf = refreshing; refreshing = null;
+		var rf = refreshing; refreshing = null; lastRaw = raw;
 		if (rf) {
 			clearInterval(progTimer);
 			var keepOpen = new Set(); expanded.forEach(function (i) { keepOpen.add(L.pathOf(M, i)); });
-			mode = how; M = L.build(raw); hover = -1; moreN = new Map(); hashes = {}; hashRun = null; thumbs = {}; picking = false; picked.clear(); pickBar();
+			mode = how; M = model(raw); hover = -1; moreN = new Map(); hashes = {}; hashRun = null; thumbs = {}; picking = false; picked.clear(); pickBar();
 			if (locParsed && locParsed.root === M.names[0]) L.applyLocation(M, locParsed); else locParsed = null;
 			if (!M.loc && P.col === 'where') P.col = 'folder';
 			if (!M.loc && P.tab === 'local') P.tab = 'big';
@@ -519,18 +536,18 @@
 			return;
 		}
 		showProg(false);
-		mode = how; M = L.build(raw); zoom = 0; sel = -1; hover = -1; expanded = new Set(); moreN = new Map(); focusCat = -1; hashes = {}; hashRun = null; bigN = 50; bigCat = -1; thumbs = {}; picking = false; picked.clear(); pickBar();
+		mode = how; M = model(raw); zoom = 0; sel = -1; hover = -1; expanded = new Set(); moreN = new Map(); focusCat = -1; hashes = {}; hashRun = null; bigN = 50; bigCat = -1; thumbs = {}; picking = false; picked.clear(); pickBar();
 		if (locParsed && locParsed.root === M.names[0]) L.applyLocation(M, locParsed); else locParsed = null;
 		if (!M.loc && P.col === 'where') P.col = 'folder';
 		if (!M.loc && P.tab === 'local') P.tab = 'big';
-		$('st-pick').hidden = true; $('st-res').hidden = false;
+		$('st-pick').hidden = true; $('st-res').hidden = false; adding = false; clean = [];
 		if ((isPhone || NS) && !M.loc) $('st-cloudsec').hidden = true;   /* the cloud check needs a Mac / Windows command */
 		if (isPhone || NS) { P.tab = 'big'; $('st-sum').after($('st-listsec')); }   /* phones: the biggest files come first, then the chart */
 		if (M.n < 2) toast('The folder is empty, or the browser showed none of its files.');
 		renderAll();
 		setTimeout(function () { $('st-sum').scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 30);
 	}
-	$('st-new').onclick = function () { $('st-res').hidden = true; $('st-pick').hidden = false; M = null; if (NS) { picking = false; picked.clear(); pickBar(); nativeRecent(); nativeSpace(); window.scrollTo(0, 0); } else $('st-pick').scrollIntoView({ block: 'center' }); };
+	$('st-new').onclick = function () { $('st-res').hidden = true; $('st-pick').hidden = false; M = null; lastRaw = null; adding = false; clean = []; if (NS) { picking = false; picked.clear(); pickBar(); nativeRecent(); nativeSpace(); window.scrollTo(0, 0); } else $('st-pick').scrollIntoView({ block: 'center' }); };
 	/* app (Android): Back closes the sheet or Fill window, then goes up a folder, then back to the first screen. false = nothing to do here, so the
 	   phone leaves the app (MainActivity asks). */
 	if (NS) window.MESBack = function () {
@@ -545,29 +562,39 @@
 	};
 	$('st-again').onclick = function () {
 		if (!src) return;
-		if (src.kind === 'handle' || src.kind === 'native') doRefresh();
-		else if (src.kind === 'demo') $('st-demo').click();
+		if (/^(handle|native|entry|set|report)$/.test(src.kind)) doRefresh();
+		else if (src.kind === 'demo') { if (M.report) useReport(demoReport(M.report.what), true); else $('st-demo').click(); }
 		else if (src.kind === 'files') { toast('Pick the files again.'); $('st-files').click(); }
 		else { toast('The browser needs you to pick the folder again.'); $('st-choose').click(); }
 	};
 
-	function renderAll() { renderSummary(); renderCloud(); paintSeg(); renderZoom(); }
+	function renderAll() { renderSummary(); renderCloud(); renderBrowsers(); renderClean(); paintSeg(); renderZoom(); }
 	function renderZoom() { renderCrumbs(); drawChart(); renderInfo(); renderLegend(); renderTable(); renderList(); }
 
 	function renderSummary() {
 		var bt = L.byType(M, 0), big = L.largestFiles(M, 1, 0)[0], cat = bt.cats[0];
 		$('st-rootname').textContent = M.names[0] + (mode === 'demo' ? ' (made up)' : '');
+		var rp = M.report, dk = rp && rp.disk, whole = rp && rp.what === 'all';
+		$('st-add').hidden = !partsNow() || isPhone;
 		$('st-stats').innerHTML = [
-			['<b>' + B(M.total[0]) + '</b><span>in total</span>'],
-			['<b>' + N(M.files[0]) + '</b><span>files</span>'],
-			[isPhone || NS ? '' : '<b>' + N(M.dirs[0]) + '</b><span>folders</span>'],
-			[cat ? '<b>' + esc(cat.name) + '</b><span>biggest type: ' + B(cat.bytes) + ' (' + L.fmtPct(L.pct(cat.bytes, M.total[0])) + ')</span>' : ''],
+			['<b>' + B(M.total[0]) + '</b><span>' + (rp ? 'used on disk' : 'in total') + '</span>'],
+			[dk ? '<b>' + B(dk.free) + '</b><span>free of ' + B(dk.total) + '</span>' : ''],
+			[rp ? '' : '<b>' + N(M.files[0]) + '</b><span>files</span>'],
+			[isPhone || NS || rp ? '' : '<b>' + N(M.dirs[0]) + '</b><span>folders</span>'],
+			[rp ? '' : cat ? '<b>' + esc(cat.name) + '</b><span>biggest type: ' + B(cat.bytes) + ' (' + L.fmtPct(L.pct(cat.bytes, M.total[0])) + ')</span>' : ''],
 			[big != null ? '<b>' + B(M.size[big]) + '</b><span>largest file: ' + esc(M.names[big]) + '</span>' : '']
 		].concat(M.loc ? [['<b class="st-locv">' + B(M.loc.localB[0]) + '</b><span>💻 on this computer (' + N(M.loc.localN[0]) + ' files)</span>'], ['<b class="st-cldv">' + B(M.loc.cloudB[0]) + '</b><span>☁️ only in the cloud (' + N(M.loc.cloudN[0]) + ' files)</span>']] : [])
 		.filter(function (x) { return x[0]; }).map(function (x) { return '<div class="st-stat">' + x[0] + '</div>'; }).join('');
 		var w = $('st-warn');
 		if (M.errors.length) { w.hidden = false; w.innerHTML = N(M.errors.length) + ' item' + (M.errors.length > 1 ? 's' : '') + ' could not be read and ' + (M.errors.length > 1 ? 'are' : 'is') + ' not counted. <button type="button" id="st-goerr">See which</button>'; $('st-goerr').onclick = function () { setTab('err'); $('st-listsec').scrollIntoView({ block: 'start', behavior: 'smooth' }); }; }
 		else w.hidden = true;
+		var wn = $('st-wnote'); if (!wn) { wn = document.createElement('p'); wn.id = 'st-wnote'; wn.className = 'tu-note'; w.after(wn); }
+		var wt = [];
+		if (rp && rp.cut) wt.push('<b>This list stops early</b>: the command was closed before it finished, so sizes are missing. Run it again and wait for "Done".');
+		if (rp) wt.push('Sizes come from the command' + (rp.os === 'win' ? '' : ' and are the real space on disk') + '. Only folders and files over ' + (whole ? '5' : '1') + ' MB are listed, smaller ones are added up as "(smaller files)".');
+		if (!rp && M.abs) wt.push((M.abs === '/' ? 'External drives and system volumes are left out, so nothing counts twice. ' : '') + 'Cloud-only files and virtual disk images count at full size here, so the total can be more than your disk uses.');
+		if (!rp && M.rest && M.rest.some(function (x) { return x; })) wt.push('More than 300,000 files: files under 1 MB are added up per folder.');
+		wn.hidden = !wt.length; wn.innerHTML = wt.join(' ');
 		var pn = $('st-pnote'); if (!pn) { pn = document.createElement('p'); pn.id = 'st-pnote'; pn.className = 'tu-note'; w.after(pn); }
 		pn.hidden = !(src && src.photos);
 		pn.innerHTML = (src && src.limited ? '<b>You allowed only some photos</b>, so only those are counted. To count all: Settings &gt; Apps &gt; MES Storage &gt; Photos &gt; Full Access. ' : '') + 'Photo sizes are the full originals. With "Optimize iPhone Storage" on, some originals are only in iCloud and take less room on this phone.';
@@ -817,7 +844,7 @@
 		else {
 			var i = h.i, p = M.parent[i];
 			html = '<b>' + (M.isDir[i] ? '📁 ' : '') + esc(M.names[i]) + '</b><br>' + B(M.total[i]) + ' · ' + L.fmtPct(L.pct(M.total[i], M.total[zoom])) + ' of ' + esc(M.names[zoom]) +
-				(M.isDir[i] ? '<br>' + N(M.files[i]) + ' files' : '<br>' + esc(L.CATS[M.cat[i]].name) + (M.exts[M.extId[i]] ? ' (.' + esc(M.exts[M.extId[i]]) + ')' : '')) +
+				(M.isDir[i] ? (M.report ? '' : '<br>' + N(M.files[i]) + ' files') : isRest(i) ? '' : '<br>' + esc(L.CATS[M.cat[i]].name) + (M.exts[M.extId[i]] ? ' (.' + esc(M.exts[M.extId[i]]) + ')' : '')) +
 				(M.newest[i] > 0 ? '<br>Last changed ' + L.fmtDate(M.newest[i]) : '') +
 				(M.loc ? '<br>' + locLine(i) : '') +
 				(p >= 0 && p !== zoom ? '<div class="st-tippath">in ' + esc(L.pathOf(M, p)) + '</div>' : '');
@@ -852,6 +879,7 @@
 	if (window.ResizeObserver) { var rT = 0; new ResizeObserver(function () { clearTimeout(rT); rT = setTimeout(drawChart, 60); }).observe(box); }
 	new MutationObserver(function () { colCache.clear(); drawChart(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
+	function isRest(i) { return !!(M.rest && M.rest[i]); }
 	/* the info panel beside the chart */
 	function renderInfo() {
 		var i = sel >= 0 ? sel : zoom, d = M.isDir[i], p = M.parent[i];
@@ -859,7 +887,7 @@
 		$('st-info').innerHTML = '<h3>' + (d ? '📁 ' : fileIcon(i) + ' ') + esc(M.names[i]) + '</h3>' +
 			'<div class="st-ibig">' + B(M.total[i]) + '</div>' +
 			'<div>' + share + '</div>' +
-			(d ? '<div>' + N(M.files[i]) + ' files · ' + N(M.dirs[i]) + ' folders</div>' : '<div>' + esc(L.CATS[M.cat[i]].name) + (M.exts[M.extId[i]] ? ' · .' + esc(M.exts[M.extId[i]]) : '') + ' · ' + N(M.size[i]) + ' bytes</div>') +
+			(d ? (M.report ? '' : '<div>' + N(M.files[i]) + ' files · ' + N(M.dirs[i]) + ' folders</div>') : isRest(i) ? '<div>Many small items added up</div>' : '<div>' + esc(L.CATS[M.cat[i]].name) + (M.exts[M.extId[i]] ? ' · .' + esc(M.exts[M.extId[i]]) : '') + ' · ' + N(M.size[i]) + ' bytes</div>') +
 			(M.newest[i] > 0 ? '<div>' + (d ? 'Newest change ' : 'Last changed ') + L.fmtDate(M.newest[i]) + ' (' + L.ageText(M.newest[i], Date.now()) + ')</div>' : '') +
 			(M.loc ? '<div class="st-iloc">' + locLine(i) + '</div>' : '') +
 			'<div class="st-ipath">' + esc(fullOf(i) || L.pathOf(M, i)) + '</div>' +
@@ -867,15 +895,24 @@
 			(d && i !== zoom ? '<button type="button" class="tu-btn st-small" data-act="zoom">Zoom in</button>' : '') +
 			(i === zoom && zoom > 0 ? '<button type="button" class="tu-btn st-small" data-act="up">⬆ Up</button>' : '') +
 			(fullOf(i) ? '<button type="button" class="tu-btn st-small" data-act="copyfull">📋 Copy full path</button><button type="button" class="tu-btn tu-btn--ghost st-small" data-act="copy">Copy short path</button>' : '<button type="button" class="tu-btn tu-btn--ghost st-small" data-act="copy">Copy path</button>') +
-			(sel >= 0 ? '<button type="button" class="tu-btn tu-btn--ghost st-small" data-act="table">Show in table</button>' : '') + '</div>' + howHtml(i);
+			(sel >= 0 && !isRest(i) ? '<button type="button" class="tu-btn tu-btn--ghost st-small" data-act="table">Show in table</button>' : '') + '</div>' + delHtml(i) + (isRest(i) ? '' : howHtml(i));
 	}
 	/* ---------- open it on the computer: a web page can't open Finder / File Explorer, so copy the full path and paste it there ---------- */
-	function baseOf() { if (!M) return ''; var r = M.names[0], b = P.bases && P.bases[OS + '|' + r]; return b != null ? b : L.guessRootPath(OS, r); }
-	function fullOf(i) { var b = baseOf(); return b ? L.fullPath(OS, b, L.pathOf(M, i)) : ''; }
+	/* the folder that was picked or dropped: with several in one total, the one this item is in */
+	function topOf(i) { return M.combo ? L.ancestors(M, i)[1] || 0 : 0; }
+	function baseOf(i) { if (!M) return ''; var r = M.names[topOf(i)], b = P.bases && P.bases[OS + '|' + r]; return b != null ? b : L.guessRootPath(OS, r); }
+	function fullOf(i) {
+		var rel = L.pathOf(M, i), b;
+		if (M.abs) return isRest(i) ? '' : W3.absPath(M.abs, rel);
+		if (mode === 'demo' || isRest(i) || (M.combo && !topOf(i))) return '';
+		b = baseOf(i); return b ? L.fullPath(OS, b, M.combo ? rel.slice(rel.indexOf('/') + 1) : rel) : '';
+	}
 	function howHtml(i, inDlg) {
 		if (isPhone || NS) return '';
-		var r = esc(M.names[0]), b = baseOf(), f = fullOf(i), isF = !M.isDir[i], mac = OS === 'mac', guessed = !(P.bases && (OS + '|' + M.names[0]) in P.bases) && !!b;
+		if (M.combo && !topOf(i)) return '';
+		var rn = M.names[topOf(i)], r = esc(rn), b = M.abs ? '/' : baseOf(i), f = fullOf(i), isF = !M.isDir[i], mac = OS === 'mac', guessed = !(P.bases && (OS + '|' + rn) in P.bases) && !!b;
 		var first = b ? 'Press <b>📋 Copy full path</b>.' : 'First type where <b>' + r + '</b> is on this computer in the box below and press <b>Save</b>. Then press <b>📋 Copy full path</b>.';
+		if (mac && LINUX) return '<details class="st-how"' + (P.how || inDlg ? ' open' : '') + '><summary>How to open this</summary><ol class="st-hsteps"><li>Press <b>📋 Copy full path</b>.</li><li>In your file manager press <kbd>Ctrl</kbd> + <kbd>L</kbd>, paste and press <kbd>Enter</kbd>.</li></ol></details>';
 		var steps = mac ? [
 			first,
 			'Click the desktop or any Finder window, then press <kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>G</kbd> (on a PC keyboard: <kbd>Windows key</kbd> + <kbd>Shift</kbd> + <kbd>G</kbd>). Or use the menu <b>Go → Go to Folder…</b>',
@@ -891,15 +928,15 @@
 			'<div class="tu-seg st-seg st-hos" role="group" aria-label="Your computer"><button type="button" data-hos="mac" aria-pressed="' + mac + '">Mac</button><button type="button" data-hos="win" aria-pressed="' + !mac + '">Windows</button></div>' +
 			'<p class="st-hnote">Browsers don\'t let a web page open folders on your computer, so copy the full path and paste it ' + (mac ? 'into Finder' : 'into File Explorer') + ':</p>' +
 			'<ol class="st-hsteps">' + steps.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol>' +
-			(f && mac ? '<p class="st-hnote">Or in Terminal:</p><div class="st-hcmd"><code>' + esc(L.macOpenCmd(f, isF)) + '</code><button type="button" class="tu-btn tu-btn--ghost st-small" data-act="copycmd">Copy</button></div>' : '') +
-			'<label class="st-hbase"><span>Where is <b>' + r + '</b> on this computer?' + (guessed ? ' <i>(our guess: check it)</i>' : '') + '</span>' +
+			(f && mac ? '<p class="st-hnote">Or in Terminal:</p><div class="st-hcmd"><code>' + esc(L.macOpenCmd(f, isF)) + '</code><button type="button" class="tu-btn tu-btn--ghost st-small" data-act="copycmd">Copy</button></div>' : f ? '<p class="st-hnote">Or press <kbd>Windows key</kbd> + <kbd>R</kbd> and paste:</p><div class="st-hcmd"><code>' + esc(L.winOpenCmd(f, isF)) + '</code><button type="button" class="tu-btn tu-btn--ghost st-small" data-act="copycmd">Copy</button></div>' : '') +
+			(M.abs ? '</details>' : '<label class="st-hbase"><span>Where is <b>' + r + '</b> on this computer?' + (guessed ? ' <i>(our guess: check it)</i>' : '') + '</span>' +
 			'<span class="st-hrow"><input type="text" id="st-hbase' + (inDlg ? '2' : '') + '" spellcheck="false" autocomplete="off" value="' + esc(b) + '" placeholder="' + (mac ? '~/Library/CloudStorage/' + r : 'C:\\Users\\you\\' + r) + '"><button type="button" class="tu-btn st-small" data-act="savebase">Save</button></span></label>' +
-			'<p class="st-hnote st-muted">' + find + ' The short path starts at <b>' + r + '</b>, which is why pasting it on its own finds nothing.</p></details>';
+			'<p class="st-hnote st-muted">' + find + ' The short path starts at <b>' + r + '</b>, which is why pasting it on its own finds nothing.</p></details>');
 	}
-	function saveBase(el) {
+	function saveBase(el, i) {
 		el = el || $('st-hbase'); if (!el || !M) return;
-		P.bases = P.bases || {}; P.bases[OS + '|' + M.names[0]] = L.cleanRootPath(OS, el.value); save(); renderInfo();
-		toast(P.bases[OS + '|' + M.names[0]] ? 'Saved. "Copy full path" now gives the whole location.' : 'Cleared.');
+		P.bases = P.bases || {}; var rk = OS + '|' + M.names[topOf(i)]; P.bases[rk] = L.cleanRootPath(OS, el.value); save(); renderInfo();
+		toast(P.bases[rk] ? 'Saved. "Copy full path" now gives the whole location.' : 'Cleared.');
 	}
 	function copyText(t, msg) {
 		function ok() { toast(msg); }
@@ -928,7 +965,7 @@
 			'<div class="st-ipath">' + esc(f || L.pathOf(M, i)) + '</div>' +
 			'<div class="tu-row">' + (f ? '<button type="button" class="tu-btn st-small" data-act="copyfull">📋 Copy full path</button>' : '') +
 			'<button type="button" class="tu-btn tu-btn--ghost st-small" data-act="copy">Copy ' + (f ? 'short ' : '') + 'path</button></div>' +
-			howHtml(i, true);
+			delHtml(i) + howHtml(i, true);
 		if (tst && d.open && tst.classList.contains('tu-toast--show')) d.appendChild(tst);
 	}
 	function openHow(i) {
@@ -938,17 +975,19 @@
 	}
 	function wireHow(root, idx, rerender) {
 		root.addEventListener('toggle', function (e) { if (e.target.classList && e.target.classList.contains('st-how') && root.id === 'st-info') { P.how = e.target.open; save(); } }, true);
-		root.addEventListener('keydown', function (e) { if (/^st-hbase/.test(e.target.id) && e.key === 'Enter') { e.preventDefault(); saveBase(e.target); rerender(); } });
+		root.addEventListener('keydown', function (e) { if (/^st-hbase/.test(e.target.id) && e.key === 'Enter') { e.preventDefault(); saveBase(e.target, idx()); rerender(); } });
 		root.addEventListener('click', function (e) {
 			var ho = e.target.closest('[data-hos]'); if (ho) { OS = ho.getAttribute('data-hos'); paintOS(); renderInfo(); if (root.id !== 'st-info') rerender(); return; }
 			var b = e.target.closest('[data-act]'); if (!b) return;
 			var i = idx(), a = b.getAttribute('data-act');
 			if (a === 'close') { root.close(); return; }
 			if (a === 'copyfull') { copyText(fullOf(i), 'Copied. ' + (OS === 'mac' ? 'In Finder press Cmd+Shift+G, paste, Return.' : 'Paste it into the File Explorer address bar and press Enter.')); return; }
-			if (a === 'copycmd') { copyText(L.macOpenCmd(fullOf(i), !M.isDir[i]), 'Copied. Paste it into Terminal and press Return.'); return; }
-			if (a === 'savebase') { saveBase(root.querySelector('[id^="st-hbase"]')); rerender(); return; }
+			if (a === 'copycmd') { copyText(OS === 'mac' ? L.macOpenCmd(fullOf(i), !M.isDir[i]) : L.winOpenCmd(fullOf(i), !M.isDir[i]), OS === 'mac' ? 'Copied. Paste it into Terminal and press Return.' : 'Copied. Press Windows key + R, paste and press Enter.'); return; }
+			if (a === 'savebase') { saveBase(root.querySelector('[id^="st-hbase"]'), i); rerender(); return; }
 			if (a === 'how') { openHow(i); return; }
 			if (a === 'copy') { copyShort(i); return; }
+			if (a === 'clean') { toggleClean(i); rerender(); return; }
+			if (a === 'copyclear') { copyText(b.getAttribute('data-url'), 'Copied. Paste it into the address bar of that browser.'); return; }
 			if (root.id !== 'st-info') return;
 			if (a === 'zoom') { sel = -1; setZoom(i); } else if (a === 'up') up();
 			else if (a === 'table') { reveal(i); $('st-tablesec').scrollIntoView({ block: 'start', behavior: 'smooth' }); }
@@ -956,7 +995,7 @@
 	}
 	wireHow($('st-info'), function () { return sel >= 0 ? sel : zoom; }, renderInfo);
 	function copyShort(i) { copyText(L.pathOf(M, i), 'Copied the short path (it starts at ' + M.names[0] + ').'); }
-	function fileIcon(i) { return ['🎬', '🖼️', '🎵', '📄', '🗜️', '🧩', '📦', '🗄️', '📄'][M.cat[i]] || '📄'; }
+	function fileIcon(i) { return isRest(i) ? '▫️' : ['🎬', '🖼️', '🎵', '📄', '🗜️', '🧩', '📦', '🗄️', '📄'][M.cat[i]] || '📄'; }
 	function copyPath(i) {
 		var f = isPhone || NS ? '' : fullOf(i), t = f || L.pathOf(M, i);
 		if (!f && !(isPhone || NS)) { openHow(i); return; }   /* no location yet: show the box to add it (works in Fill window / full screen too) */
@@ -1169,6 +1208,7 @@
 		if ($('st-whole')) $('st-whole').onclick = function () { setZoom(0); };
 		var el = $('st-panel'), now = Date.now(), tot = M.total[zoom] || 1, h = '';
 		var lt = document.querySelector('#st-tabs [data-tab="local"]'); lt.hidden = !M.loc;
+		['old', 'dup', 'empty'].forEach(function (t) { document.querySelector('#st-tabs [data-tab="' + t + '"]').hidden = !!M.report; });
 		if (P.tab === 'local' && M.loc) {
 			var lo = M.loc, loc = L.largestLocal(M, 100, zoom), win = lo.kind === 'win';
 			h = '<p><b>' + B(lo.localB[zoom]) + '</b> of this folder is downloaded to this computer (' + N(lo.localN[zoom]) + ' files); <b>' + B(lo.cloudB[zoom]) + '</b> is only in the cloud. These are the biggest downloaded files: the ones that really use your disk.</p>' +
@@ -1202,7 +1242,7 @@
 		} else if (P.tab === 'dup') h = dupHtml();
 		else if (P.tab === 'empty') {
 			var em = L.emptyFolders(M, zoom);
-			h = (mode === 'paths' && !(src && (src.kind === 'drop' || src.kind === 'native')) ? '<p class="tu-note">This browser\'s folder picker leaves empty folders out, so none can be listed. Chrome or Edge on a computer, or dragging the folder onto the page, can show them.</p>' : '') +
+			h = (mode === 'paths' && !(src && /^(entry|set|native)$/.test(src.kind)) ? '<p class="tu-note">This browser\'s folder picker leaves empty folders out, so none can be listed. Chrome or Edge on a computer, or dragging the folder onto the page, can show them.</p>' : '') +
 				(em.length ? '<p>' + N(em.length) + ' folder' + (em.length > 1 ? 's have' : ' has') + ' no files inside (sub-folders included). They take almost no space, but can be clutter.</p><div class="tu-table-wrap"><table class="tu-table st-ltbl"><thead><tr><th>Folder</th><th class="st-num">Folders inside</th></tr></thead><tbody>' +
 					em.slice(0, 500).map(function (i) { return '<tr><td>' + itemCell(i) + '</td><td class="st-num">' + N(M.dirs[i]) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<p class="st-empty">No empty folders found.</p>');
 		} else if (P.tab === 'err') {
@@ -1309,8 +1349,9 @@
 	}
 
 	/* ---------- cloud or on this computer? ---------- */
-	var OS = /Win/i.test(navigator.platform || navigator.userAgent) ? 'win' : 'mac';
 	function renderCloud() {
+		if (!isPhone && !NS) $('st-cloudsec').hidden = !!(M.report || M.combo || M.abs);
+		document.querySelector('#st [data-col="where"]').hidden = !!(M.report || M.combo || M.abs);
 		var looks = L.looksCloud(M.names[0]), how = $('st-cloudhow'), res = $('st-cloudres'), lo = M.loc;
 		$('st-cloudtag').textContent = lo ? 'from your ' + (lo.kind === 'win' ? 'Windows' : 'Mac') + ' list' : looks ? 'This looks like a cloud folder' : '';
 		$('st-cdemo').hidden = mode !== 'demo';
@@ -1397,8 +1438,10 @@
 		if (!$('st-chartsec').classList.contains('mes-pfill')) $('st-cloudsec').scrollIntoView({ block: 'start', behavior: 'smooth' });
 	}
 	function readLocFile(f) {
-		if (!f || !M) return;
+		if (!f) return;
 		f.text().then(function (txt) {
+			if (W3.isReport(txt)) { useReport(txt); return; }
+			if (!M) { toast('That text file isn\'t a list made by the command.'); return; }
 			var p = L.parseLocation(txt);
 			if (p.error) { locErr(p.error + ' Use the file the command saved: mes-storage-cloud.txt in Downloads.'); return; }
 			useLocation(p);
@@ -1411,6 +1454,159 @@
 		dz.addEventListener('drop', function (e) { e.preventDefault(); readLocFile(e.dataTransfer.files && e.dataTransfer.files[0]); });
 	}
 	wireDrop($('st-cdrop'));
+
+	/* ---------- whole computer / browsers: the first screen ---------- */
+	var wos = OS === 'win' ? 'win' : LINUX ? 'linux' : 'mac';
+	function copyBtn(t, label) { return '<button type="button" class="tu-btn tu-btn--ghost st-small" data-cptext="' + esc(t) + '">' + (label || 'Copy') + '</button>'; }
+	function paintLook() {
+		if (isPhone || NS) { $('st-look').hidden = true; return; }
+		var k = P.look, w = $('st-wide'), w2 = $('st-wide2');
+		[].forEach.call($('st-look').children, function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-look') === k); });
+		w.hidden = k === 'folder'; w2.hidden = k !== 'browsers'; w2.innerHTML = ''; $('st-choose').hidden = $('st-files').hidden = $('st-demo').hidden = k !== 'folder'; $('st-how').hidden = k !== 'folder';
+		$('st-drop').querySelector('.st-droptext').innerHTML = k === 'folder' ? '<b>Drop a folder here</b> or' : k === 'all' ? '<b>Drop your disk here</b>, or the list the command made' : '<b>Drop browser folders here</b>, or the list the command made';
+		var ex = $('st-dropx'); if (!ex) { ex = document.createElement('div'); ex.id = 'st-dropx'; ex.className = 'st-dropx'; $('st-drop').appendChild(ex); }
+		ex.innerHTML = k === 'folder' ? '' : '<button type="button" class="tu-btn tu-btn--ghost st-small" id="st-repfile">Choose the list (' + W3.OUT + ')</button><button type="button" class="tu-btn tu-btn--ghost st-small" id="st-repdemo">Try a made-up example</button>';
+		if (k === 'folder') { w.innerHTML = ''; return; }
+		var cmd = W3.scanCommand(wos, k), term = wos === 'win' ? 'PowerShell' : 'Terminal', fm = wos === 'win' ? 'File Explorer' : wos === 'mac' ? 'Finder' : 'your file manager';
+		var seg = '<div class="tu-seg st-seg" role="group" aria-label="Your computer">' + [['mac', 'Mac'], ['win', 'Windows'], ['linux', 'Linux']].map(function (x) { return '<button type="button" data-wos="' + x[0] + '" aria-pressed="' + (x[0] === wos) + '">' + x[1] + '</button>'; }).join('') + '</div>';
+		var how = '<ol class="st-steps"><li>Open <b>' + term + '</b>' + (wos === 'mac' ? ' (Cmd + Space, type Terminal, Return)' : wos === 'win' ? ' (Windows key, type PowerShell, Enter)' : '') + '.</li><li>Copy the command, paste it there and press ' + (wos === 'win' ? 'Enter' : 'Return') + '.' +
+			(k === 'all' ? ' It can take several minutes on a full disk.' : ' It takes a few seconds.') + (wos === 'mac' ? ' If your Mac asks whether Terminal may open a folder, press Allow, or that folder is left out.' : '') + '</li><li>Drop <b>' + W3.OUT + '</b> (in Downloads) into the box below, or copy its text and paste it on this page.</li></ol>' +
+			'<div class="st-cmdbox"><code class="st-cmd st-cmdlong" id="st-wcmd" tabindex="0">' + esc(cmd) + '</code><button type="button" class="tu-btn tu-btn--primary st-small" data-cptext="' + esc(cmd) + '">Copy command</button></div>' +
+			'<p class="tu-note">Read-only: it lists sizes and writes that one text file. It opens, changes, deletes and uploads nothing.' +
+			(wos === 'mac' ? ' For folders macOS keeps private, first turn on Terminal under System Settings &gt; Privacy &amp; Security &gt; Full Disk Access, and turn it off again afterwards.' : '') + '</p>';
+		var h = seg;
+		if (k === 'all') {
+			h += '<h3 class="st-wh">The exact way: one command</h3><p>Shows your free space and the real space on disk.</p>' + how +
+				'<h3 class="st-wh">Or without a command: drag the disk</h3><ol class="st-steps">' + (wos === 'mac' ? '<li>In Finder press <kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>C</kbd> (menu Go &gt; Computer).</li><li>Drag <b>Macintosh HD</b> into the box below.</li>' :
+					wos === 'win' ? '<li>Open File Explorer (<kbd>Windows key</kbd> + <kbd>E</kbd>) and click <b>This PC</b>.</li><li>Drag <b>Local Disk (C:)</b> into the box below.</li>' : '<li>Open your file manager at <b>Other Locations &gt; Computer</b>, or go to <code>/home</code>.</li><li>Drag the folder into the box below.</li>') +
+				'<li>Keep this tab open. A full disk takes a few minutes.</li></ol><p class="tu-note">Cloud-only files count at full size this way, and folders your system protects are listed under "Couldn\'t read". ' + (hasPicker ? '"Choose a folder" can\'t do this: the browser refuses the whole disk there.' : '') + '</p>';
+		} else {
+			var rows = W3.rowsFor(wos);
+			h += '<h3 class="st-wh">All browsers at once: one command</h3>' + how;
+			w2.innerHTML = '<h3 class="st-wh">Or drag the folders yourself</h3><ol class="st-steps"><li>Copy a path below. ' + (wos === 'mac' ? 'In Finder press <kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>G</kbd>, paste it, press Return.' : wos === 'win' ? 'Paste it into the address bar of File Explorer and press Enter.' : 'In your file manager press <kbd>Ctrl</kbd> + <kbd>L</kbd>, paste it and press Enter.') + '</li>' +
+				'<li>Go up one folder' + (wos === 'mac' ? ' (<kbd>Cmd</kbd> + <kbd>↑</kbd>)' : wos === 'win' ? ' (<kbd>Alt</kbd> + <kbd>↑</kbd>)' : '') + ' and drag the folder into the box above. Add as many as you like, they go into one total.</li></ol>' +
+				(wos === 'mac' ? '<p class="tu-note"><b>Profile folders on a Mac:</b> macOS keeps each browser\'s profile private from other apps. Open this page <b>in the browser you want to measure</b> and drop its profile there. Cache folders open in any browser.</p>' : '') +
+				'<div class="st-brows">' + rows.map(function (b) {
+					return '<div class="st-brow"><h4><i class="st-sw" style="background:' + b.color + '"></i> ' + esc(b.name) + '</h4>' + b.data.map(function (p) { return line('Profile', p); }).join('') + b.cache.map(function (p) { return line('Cache', p); }).join('') +
+						(wos === 'win' && !b.cache.length ? '<p class="tu-note">The cache is inside the profile.</p>' : '') + clearHtml(b) + '</div>'; }).join('') + '</div>';
+		}
+		w.innerHTML = h;
+		function line(l, p) { return '<div class="st-bpath"><span>' + l + '</span><code>' + esc(p) + '</code>' + copyBtn(p) + '</div>'; }
+	}
+	function clearHtml(b) {
+		return '<p class="st-bclear">' + (b.clear ? 'Clear it safely in ' + esc(b.name) + ': <code>' + esc(b.clear) + '</code> ' + copyBtn(b.clear) + (b.sites && b.sites !== b.clear ? ' <span class="st-muted">Per website:</span> <code>' + esc(b.sites) + '</code> ' + copyBtn(b.sites) : '') : 'Clear it safely: ' + esc(b.how)) + '</p>';
+	}
+	$('st-look').onclick = function (e) { var b = e.target.closest('[data-look]'); if (!b) return; P.look = b.getAttribute('data-look'); save(); paintLook(); };
+	$('st').addEventListener('click', function (e) {
+		var c = e.target.closest('[data-cptext]'), o = e.target.closest('[data-wos]'), id = (e.target.closest('button') || {}).id;
+		if (c) copyText(c.getAttribute('data-cptext'), 'Copied.');
+		else if (o) { wos = o.getAttribute('data-wos'); paintLook(); }
+		else if (id === 'st-repfile') $('st-cinput').click();
+		else if (id === 'st-repdemo') useReport(demoReport(P.look), true);
+	});
+	/* the list can also be pasted anywhere on the page */
+	document.addEventListener('paste', function (e) {
+		var t = e.clipboardData && e.clipboardData.getData('text/plain');
+		if (t && !busy && !NS && W3.isReport(t)) { e.preventDefault(); useReport(t); }
+	});
+	function useReport(text, demo) {
+		if (busy) return toast('A scan is already running.');
+		var r = W3.parseReport(text);
+		if (r.error) { toast(r.error, 6000); return; }
+		src = { kind: demo ? 'demo' : 'report' };
+		r.raw.os = r.os; r.raw.what = r.what; r.raw.disk = r.disk; r.raw.cut = r.cut;
+		finish(r.raw, demo ? 'demo' : 'report');
+		if (demo) { M.demo = true; toast('Made-up numbers, so you can see what you get.'); }
+	}
+	/* made-up list, same format as the command's */
+	function demoReport(what) {
+		var G = 1024 * 1024, u = '/Users/you/', o = ['#mes-storage-sizes mac ' + (what === 'browsers' ? 'browsers' : 'all'), 'T\t' + 500 * G + '\t' + 431 * G + '\t' + 69 * G];
+		function d(p, g) { o.push('d\t' + Math.round(g * G) + '\t' + p); } function f(p, g) { o.push('f\t' + Math.round(g * G) + '\t' + p); }
+		var a = u + 'Library/Application Support/', c = u + 'Library/Caches/';
+		d(a + 'BraveSoftware/Brave-Browser', 9.4); d(a + 'BraveSoftware/Brave-Browser/Default', 7.9); d(a + 'BraveSoftware/Brave-Browser/Default/IndexedDB', 3.6); d(a + 'BraveSoftware/Brave-Browser/Default/Service Worker', 2.2); d(a + 'BraveSoftware/Brave-Browser/Default/Extensions', 0.9); d(c + 'BraveSoftware/Brave-Browser', 2.8);
+		d(a + 'Google/Chrome', 4.1); d(a + 'Google/Chrome/Default', 3.2); d(c + 'Google/Chrome', 1.6); d(a + 'Firefox', 1.3); d(c + 'Firefox', 1.1); d(c + 'com.apple.Safari', 0.4); o.push('E\t' + u + 'Library/Safari');
+		if (what !== 'browsers') {
+			d(u + 'Library', 74); d(a.slice(0, -1), 38); d(c.slice(0, -1), 14); d(u + 'Movies', 96); f(u + 'Movies/Holiday 2024.mov', 21); f(u + 'Movies/Screen recording.mov', 12.5); d(u + 'Movies/Projects', 41); d(u + 'Pictures', 63); d(u + 'Pictures/Photos Library.photoslibrary', 58);
+			d(u + 'Downloads', 34); f(u + 'Downloads/installer.dmg', 7.2); f(u + 'Downloads/old backup.zip', 11); d(u + 'Documents', 27); f(u + 'Documents/Scans.pdf', 1.4); d('/Applications', 48); d('/Applications/Xcode.app', 14); d('/Applications/Brave Browser.app', 1.2); d('/Applications/Google Chrome.app', 1.3); d('/private', 19); d('/private/var', 18.5); d('/Library', 17); d('/opt', 6);
+		}
+		o.push('Z'); return o.join('\n');
+	}
+
+	/* ---------- how much each browser takes ---------- */
+	function renderBrowsers() {
+		var el = $('st-brsec'), list = NS || isPhone || (mode === 'demo' && !M.report) ? [] : W3.browserUse(M, !!M.abs, M.combo);
+		el.hidden = !list.length; if (!list.length) { el.innerHTML = ''; return; }
+		var mx = 1, all = 0; list.forEach(function (b) { mx = Math.max(mx, b.total); all += b.total; });
+		var w = function (v) { return (v / mx * 100).toFixed(2) + '%'; };
+		el.innerHTML = '<div class="st-chead"><h2 class="st-h">🌐 Your browsers' + (all ? ': ' + B(all) : '') + '</h2></div><p class="st-bkey"><span><i class="st-sw st-kd"></i> Profile: bookmarks, passwords, site data, extensions</span><span><i class="st-sw st-kc"></i> Cache: safe to clear</span>' + (list.some(function (b) { return b.app; }) ? '<span><i class="st-sw st-ka"></i> The app</span>' : '') + '</p>' +
+			list.map(function (b) {
+				var data = Math.max(0, b.total - b.cache - b.app), def = W3.byId[b.id];
+				var bits = [data ? 'profile ' + B(data) : '', b.cache ? 'cache ' + B(b.cache) : '', b.app ? 'app ' + B(b.app) : ''].filter(Boolean).join(' · ');
+				return '<div class="st-bu"><div class="st-butop"><b>' + esc(b.name) + '</b><b>' + (b.total ? B(b.total) : b.unread ? 'not readable' : M.report ? 'under 1 MB' : '0 B') + '</b></div>' +
+					'<div class="st-bubar" aria-hidden="true"><i style="width:' + w(data) + ';background:' + b.color + '"></i><i class="st-kc" style="width:' + w(b.cache) + '"></i><i class="st-ka" style="width:' + w(b.app) + '"></i></div>' +
+					'<div class="st-busub">' + bits + (b.unread ? (bits ? ' · ' : '') + '<span class="st-bwarn">' + (b.total ? 'part of it' : 'its folder') + ' couldn\'t be read' + (OS === 'mac' && !LINUX ? ' (macOS protects the profile). To measure it, open this page in ' + esc(b.name) + ' and drop its profile folder' : ', so the real size is larger') + '.</span>' : '') + '</div>' +
+					'<div class="tu-row">' + b.nodes.map(function (n, k) { return [n, b.kinds[k]]; }).filter(function (x) { return M.total[x[0]] > 0; }).sort(function (x, y) { return M.total[y[0]] - M.total[x[0]]; }).slice(0, 4).map(function (x) { var i = x[0]; return '<button type="button" class="tu-btn tu-btn--ghost st-small" data-bnode="' + i + '" title="' + esc(L.pathOf(M, i)) + '">📁 ' + x[1] + ' · ' + B(M.total[i]) + '</button>'; }).join('') + '</div>' +
+					'<details class="st-bhow"><summary>How to free this space</summary>' + clearHtml(def) + '<p class="tu-note">Don\'t delete the profile folder by hand: bookmarks, saved passwords and open tabs are in it.</p></details></div>';
+			}).join('');
+	}
+	$('st-brsec').onclick = function (e) { var b = e.target.closest('[data-bnode]'); if (!b) return; sel = -1; setZoom(+b.getAttribute('data-bnode')); $('st-chartsec').scrollIntoView({ block: 'start', behavior: 'smooth' }); };
+
+	/* ---------- several folders in one total ---------- */
+	$('st-add').onclick = function () {
+		adding = true;
+		toast('Drag the next folder from ' + (OS === 'mac' ? LINUX ? 'your file manager' : 'Finder' : 'File Explorer') + ' onto this page' + (hasPicker ? ', or pick it in the window.' : '.'), 6000);
+		if (!hasPicker) return;
+		window.showDirectoryPicker({ id: 'mes-storage', mode: 'read' }).then(function (h) { var p = partsNow(); adding = false; if (p) scanParts(p.concat([{ kind: 'handle', h: h }])); }, function () {});   /* cancelled: a dropped folder is still added */
+	};
+
+	/* ---------- clean-up list: moves things to the bin with a command the person runs. The page itself never deletes. ---------- */
+	var clean = [];
+	function bin() { return OS === 'win' ? 'Recycle Bin' : 'Trash'; }
+	function osx() { return LINUX && OS === 'mac' ? 'linux' : OS; }
+	/* protected by where it is, or by being inside a browser's folder in this scan */
+	function guard(i) {
+		if (i === 0 || (M.combo && M.parent[i] === 0)) return { why: 'This is the folder you are looking at. Pick things inside it.' };
+		/* a guessed location is not good enough to delete by: the person has to have confirmed it */
+		var f = M.abs || (P.bases && P.bases[OS + '|' + M.names[topOf(i)]]) ? fullOf(i) : '', b = '';
+		if (!f) { var p = L.pathOf(M, i); b = W3.browserOfPath(p); if (!b && !M.combo) { var u = W3.browserUse(M, false, false)[0]; if (u && u.nodes[0] === 0) b = u.id; } return b ? { why: 'This belongs to ' + W3.byId[b].name + '. Clear it from inside ' + W3.byId[b].name + ' instead.', browser: b, clear: W3.byId[b].clear, how: W3.byId[b].how } : { need: true }; }
+		return W3.protect(osx(), f);
+	}
+	function delHtml(i) {
+		if (isPhone || NS || isRest(i) || (mode === 'demo' && !M.report)) return '';
+		var g = guard(i), on = clean.indexOf(i) >= 0;
+		if (g && g.need) return '<p class="st-del st-muted">To put this on a clean-up list, first say below where <b>' + esc(M.names[topOf(i)]) + '</b> is on this computer and press <b>Save</b>.</p>';
+		if (g) return '<div class="st-del st-delno">🔒 <b>Not for deleting by hand.</b> ' + esc(g.why) + (g.clear ? ' <button type="button" class="tu-btn tu-btn--ghost st-small" data-act="copyclear" data-url="' + esc(g.clear) + '">Copy ' + esc(g.clear) + '</button>' : g.how ? ' ' + esc(g.how) : '') + '</div>';
+		return '<div class="st-del"><button type="button" class="tu-btn tu-btn--ghost st-small" data-act="clean" aria-pressed="' + on + '">' + (on ? '✓ On the clean-up list (remove)' : '🗑 Add to clean-up list') + '</button></div>';
+	}
+	function toggleClean(i) {
+		var k = clean.indexOf(i);
+		if (k >= 0) clean.splice(k, 1);
+		else {
+			if (guard(i)) return;
+			clean = clean.filter(function (x) { return !L.isInside(M, x, i); });   /* the folder covers what is in it */
+			if (clean.some(function (x) { return L.isInside(M, i, x); })) { toast('A folder that contains this is already on the list.'); return; }
+			clean.push(i); toast('On the clean-up list (below the lists). Nothing is deleted yet.');
+		}
+		renderClean(); renderInfo();
+	}
+	function renderClean() {
+		var el = $('st-clean'); el.hidden = !clean.length; if (!clean.length) { el.innerHTML = ''; return; }
+		var t = 0, paths = clean.map(function (i) { t += M.total[i]; return fullOf(i); }), cmd = W3.trashCommand(osx(), paths), cloud = paths.some(W3.inCloud), term = OS === 'win' ? 'PowerShell' : 'Terminal';
+		el.innerHTML = '<div class="st-chead"><h2 class="st-h">🗑 Clean-up list: ' + B(t) + '</h2><button type="button" class="tu-btn tu-btn--ghost st-small" id="st-clclear">Empty the list</button></div>' +
+			'<ul class="st-cllist">' + clean.map(function (i, k) { return '<li><button type="button" class="st-clx" data-clx="' + i + '" aria-label="Take ' + esc(M.names[i]) + ' off the list">✕</button><span><b>' + (M.isDir[i] ? '📁 ' : fileIcon(i) + ' ') + esc(M.names[i]) + '</b> ' + B(M.total[i]) + (M.isDir[i] ? ' <span class="st-muted">(the folder and everything in it)</span>' : '') + '<small>' + esc(paths[k]) + '</small></span></li>'; }).join('') + '</ul>' +
+			(cloud ? '<p class="st-bwarn">Some of these are in a cloud folder (OneDrive, iCloud, Dropbox...). Deleting them here deletes them in the cloud and on your other devices too. To only free space, use "' + (OS === 'win' ? 'Free up space' : 'Remove Download') + '" in ' + (OS === 'win' ? 'File Explorer' : 'Finder') + ' instead.</p>' : '') +
+			'<p>This page doesn\'t delete anything. Check the list, then paste this into <b>' + term + '</b>. It moves these ' + (clean.length === 1 ? 'items' : N(clean.length) + ' items') + ' to the ' + bin() + ', and the space is free once you empty it.' + (OS === 'win' ? ' Windows asks before each one. If it says "permanently", the item doesn\'t fit in the bin.' : '') + '</p>' +
+			(M.demo ? '<p class="tu-note">Made-up example: there is no command, because these files don\'t exist.</p>' : '<div class="st-cmdbox"><code class="st-cmd st-cmdlong" tabindex="0">' + esc(cmd) + '</code><button type="button" class="tu-btn tu-btn--primary st-small" data-cptext="' + esc(cmd) + '">Copy command</button></div>') +
+			'<p class="tu-note">Afterwards ' + (M.report ? 'run the size command again' : 'press Refresh') + ' to see the new sizes.</p>';
+	}
+	$('st-clean').onclick = function (e) {
+		var x = e.target.closest('[data-clx]');
+		if (x) { clean = clean.filter(function (i) { return i !== +x.getAttribute('data-clx'); }); renderClean(); renderInfo(); }
+		else if (e.target.closest('#st-clclear')) { clean = []; renderClean(); renderInfo(); }
+	};
+	var ql = /[?&]look=(all|browsers|folder)/.exec(location.search); if (ql) P.look = ql[1];
+	if (!/^(all|browsers|folder)$/.test(P.look)) P.look = 'folder';
+	paintLook();
 
 	/* ---------- reports ---------- */
 	function download(name, text, type) {
@@ -1443,5 +1639,5 @@
 	addRefresh();
 
 	/* testing hook (?debug=1): window.MESStorageDebug */
-	if (/[?&]debug=1/.test(location.search)) window.MESStorageDebug = { model: function () { return M; }, finish: finish, demoRaw: demoRaw, fromPaths: L.fromPaths, state: function () { return { zoom: zoom, sel: sel, P: P, geo: geo && geo.kind }; }, setZoom: setZoom, hit: hit, scan: scanFromHandle };
+	if (/[?&]debug=1/.test(location.search)) window.MESStorageDebug = { model: function () { return M; }, finish: finish, demoRaw: demoRaw, fromPaths: L.fromPaths, state: function () { return { zoom: zoom, sel: sel, P: P, geo: geo && geo.kind }; }, setZoom: setZoom, hit: hit, scan: scanFromHandle, useReport: useReport, scanParts: scanParts, select: function (i) { sel = i; renderInfo(); }, full: fullOf, clean: function () { return clean; } };
 })();

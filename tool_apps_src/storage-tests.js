@@ -226,6 +226,79 @@ function Locked(name) { return { kind: 'directory', name: name, values: function
 		eq(S.setsAllPicked(g, new Set([a, d])).length, 0, 'one copy left'); eq(S.setsAllPicked(g, new Set([a, d, a1])).length, 1, 'every copy picked');
 	})();
 
+	/* ---------- whole computer + browsers (places.js) ---------- */
+	await (async function () {
+		var W = require('./storage/places.js'), cp = require('child_process'), fs = require('fs'), os = require('os'), path = require('path');
+		/* fake FileSystemEntry tree: readEntries gives batches, then an empty one */
+		function FE(n, s) { return { name: n, isDirectory: false, isFile: true, file: function (a) { a({ size: s, lastModified: 1000 }); } }; }
+		function DE(n, kids, err) { return { name: n, isDirectory: true, createReader: function () { var k = 0; return { readEntries: function (a, b) { if (err) { var e = new Error('x'); e.name = 'NoModificationAllowedError'; return b(e); } var part = kids.slice(k, k + 2); k += 2; a(part); } }; } }; }
+		var raw = await W.scanEntry(DE('Stuff', [FE('a.mov', 500), DE('in', [FE('b.txt', 20), FE('c.txt', 30), FE('d.txt', 40)]), DE('locked', [], true), DE('none', [])]));
+		var m = S.build(raw);
+		eq(m.total[0], 590, 'dropped folder total'); eq(m.files[0], 4, 'dropped folder files'); eq(m.dirs[0], 3, 'dropped folder folders'); eq(raw.errors.length, 1, 'locked folder is listed'); ok(/did not let/.test(raw.errors[0].why), 'and explained');
+		for (var i = 1; i < raw.names.length; i++) ok(raw.parent[i] < i, 'parents first');
+		eq(await W.scanEntry(DE('X', [FE('a', 1)]), { cancelled: function () { return true; } }), null, 'cancel');
+		var disk = await W.scanEntry(DE('<root>', [DE('System', [DE('Volumes', [FE('dup', 1e9)]), FE('k', 7)]), DE('Volumes', [FE('ext', 1e9)]), DE('Users', [DE('me', [FE('big.mov', 100)])])]));
+		var dm = S.build(disk); eq(dm.total[0], 107, 'disk: /System/Volumes and /Volumes left out'); eq(disk.abs, '/', 'disk root known');
+		eq(W.absPath('/', S.pathOf(dm, dm.names.indexOf('big.mov'))), '/Users/me/big.mov', 'full path in a disk scan');
+		var wd = await W.scanEntry(DE('C_drive', [FE('x', 1)])); eq(wd.names[0], 'C:', 'windows drive name'); eq(W.absPath('win', 'C:/Users/me/a'), 'C:\\Users\\me\\a', 'windows full path'); eq(W.absPath('win', 'This PC/C:/a'), 'C:\\a', 'windows path in a list');
+		var fold = await W.scanEntry(DE('Many', [FE('1', 5), FE('2', 5), FE('3', 5), FE('4', 5), FE('5', 2e6)]), { foldAfter: 2 }), fm = S.build(fold);
+		eq(fm.total[0], 2000020, 'folding keeps the total'); eq(fm.files[0], 5, 'folding keeps the count'); ok(fold.names.indexOf('(2 small files)') > 0, 'small files line'); eq(S.largestFiles(fm, 9, 0).length, 3, 'a sum is not listed as a file');
+		eq(S.byType(fm, 0).cats.reduce(function (a, c) { return a + c.bytes; }, 0), 2000020, 'but counts in the types');
+
+		/* several folders in one total */
+		var co = W.combine([raw, raw, fold], 'Added folders'), cm = S.build(co);
+		eq(cm.total[0], 590 * 2 + 2000020, 'combined total'); eq(cm.files[0], 13, 'combined files'); ok(co.names.indexOf('Stuff (2)') > 0, 'same name twice'); ok(co.errors.some(function (e) { return e.path === 'Added folders/Stuff (2)/locked'; }), 'error paths moved');
+		for (i = 1; i < co.names.length; i++) ok(co.parent[i] < i, 'combined: parents first');
+
+		/* the command, for real, on a throw-away folder (never the real disk) */
+		if (process.platform !== 'win32') {
+			var T = fs.mkdtempSync(path.join(os.tmpdir(), 'mes-st-')), home = path.join(T, 'home'), br = path.join(home, process.platform === 'darwin' ? 'Library/Caches/BraveSoftware/Brave-Browser' : '.cache/BraveSoftware/Brave-Browser');
+			fs.mkdirSync(path.join(br, "Default/it's a \"dir\""), { recursive: true }); fs.mkdirSync(path.join(home, 'Downloads'));
+			fs.writeFileSync(path.join(br, "Default/it's a \"dir\"/big $x.bin"), Buffer.alloc(3e6, 1)); fs.writeFileSync(path.join(br, 'Default/small.txt'), 'hi');
+			var deny = path.join(br, 'secret'); fs.mkdirSync(deny); fs.chmodSync(deny, 0);
+			var sysn = process.platform === 'darwin' ? 'mac' : 'linux', files = function () { return cp.spawnSync('find', [home, '-type', 'f']).stdout.toString().split('\n').filter(function (x) { return x && !/mes-storage-sizes/.test(x); }).sort().join('\n'); }, before = files();
+			['bash', 'zsh'].forEach(function (sh) {
+				if (!fs.existsSync('/bin/' + sh)) return;
+				cp.execFileSync('/bin/' + sh, ['-c', W.scanCommand(sysn, 'browsers').replace(/; open -R "\$o"/, '')], { env: { HOME: home, PATH: process.env.PATH }, stdio: 'pipe' });
+				var txt = fs.readFileSync(path.join(home, 'Downloads', W.OUT), 'utf8'), rp = W.parseReport(txt);
+				ok(W.isReport(txt) && !rp.error && !rp.cut && !rp.bad, sh + ': the list is read back');
+				ok(rp.disk && rp.disk.total > 1e9 && rp.disk.free > 0, sh + ': disk size and free space');
+				var rm = S.build(rp.raw), big = S.largestFiles(rm, 5, 0);
+				eq(big.length, 1, sh + ': one file over 1 MB'); eq(W.absPath(rp.raw.abs, S.pathOf(rm, big[0])), path.join(br, "Default/it's a \"dir\"/big $x.bin"), sh + ': odd names survive');
+				ok(rm.total[big[0]] >= 3e6 && rm.total[0] < 3.3e6, sh + ': sizes'); eq(rm.errors.length, 1, sh + ': the locked folder is reported');
+				var u = W.browserUse(rm, true, false); eq(u.length, 1, sh + ': one browser'); eq(u[0].id + u[0].unread, 'brave1', sh + ': Brave, part unread'); eq(u[0].cache, u[0].total, sh + ': all of it cache');
+			});
+			eq(files(), before, 'nothing else was written or removed');
+			fs.chmodSync(deny, 448); fs.rmSync(T, { recursive: true });
+		}
+		ok(!/\b(rm|del|Remove-Item|mv|Delete)\b/i.test(['mac', 'win', 'linux'].map(function (o) { return W.scanCommand(o, 'all') + W.scanCommand(o, 'browsers'); }).join('').replace(/delete s\[p\]/g, '')), 'the size commands delete nothing');
+		['all', 'browsers'].forEach(function (w) { var c = W.scanCommand('win', w); eq((c.match(/\{/g) || []).length, (c.match(/\}/g) || []).length, 'win braces'); eq((c.match(/\(/g) || []).length, (c.match(/\)/g) || []).length, 'win brackets'); eq((c.match(/"/g) || []).length % 2, 0, 'win quotes'); ok(c.indexOf('\n') < 0, 'one line'); });
+
+		/* a whole-disk list */
+		var R = W.parseReport('#mes-storage-sizes mac all\nT\t1000\t900\t100\nd\t300\t/System/Volumes/Data/Users/me/Movies\nf\t200\t/System/Volumes/Data/Users/me/Movies/a.mov\nd\t500\t/System/Volumes/Data\nE\t/System/Volumes/Data/private/x\n'), rm2;
+		ok(R.cut, 'a list without the end line is flagged'); rm2 = S.build(R.raw);
+		eq(rm2.total[0], 500 * 1024, 'whole disk total'); ok(!R.raw.names.some(function (n) { return n === 'Volumes'; }), 'data volume prefix removed');
+		eq(rm2.total[rm2.names.indexOf('Movies')], 300 * 1024, 'folder keeps its own total'); eq(R.raw.errors[0].path, 'This Mac/private/x', 'error path');
+		var R2 = W.parseReport('#mes-storage-sizes win all\r\nT\t9000000000\t8000000000\t1000000000\r\nf\t20\tC:\\Users\\me\\AppData\\Local\\BraveSoftware\\Brave-Browser\\User Data\\Default\\Cache\\x\r\nd\t50\tC:\\Users\\me\\AppData\\Local\\BraveSoftware\\Brave-Browser\r\nd\t100\tC:\\\r\nZ\r\n'), rm3 = S.build(R2.raw), bu = W.browserUse(rm3, true, false)[0];
+		eq(rm3.total[0], 8e9, 'what the list could not see fills up to the used space'); eq(bu.total + '/' + bu.cache, '50/20', 'windows browser: total and cache inside the profile'); ok(!R2.cut, 'complete');
+		ok(W.parseReport('hello').error && W.parseReport('#mes-storage-sizes mac all\nZ').error, 'wrong or empty list refused');
+
+		/* which browser */
+		[['/Users/me/Library/Application Support/Google/Chrome/Default', 'chrome'], ['C:\\Program Files\\Google\\Chrome\\Application', 'chrome'], ['C:\\Users\\me\\AppData\\Roaming\\Mozilla\\Firefox\\Profiles', 'firefox'], ['~/.config/BraveSoftware', 'brave'], ['/Applications/Safari.app', 'safari'],
+			['/Users/me/Documents/chrome', ''], ['/Users/me/Movies/Arc', ''], ['/Users/me/Projects/opera', ''], ['/Users/me/Library/Application Support/Google', '']].forEach(function (x) { eq(W.browserOfPath(x[0]), x[1], 'browser of ' + x[0]); });
+		['mac', 'win', 'linux'].forEach(function (o) { W.rowsFor(o).forEach(function (b) { b.data.concat(b.cache).forEach(function (p) { eq(W.browserOfPath(p), b.id, o + ' path recognised: ' + p); ok(W.protect(o, p), 'and protected: ' + p); }); }); });
+
+		/* never offered for deleting */
+		[['mac', '/'], ['mac', '/System/Library/x'], ['mac', '/usr/local/bin'], ['mac', '/Users'], ['mac', '/Users/me'], ['mac', '~'], ['mac', '/Users/me/Documents'], ['mac', '/Users/me/Library/Application Support/Foo/big'], ['mac', '/Users/me/Library/Caches/Foo'], ['mac', '~/.ssh/id'], ['mac', '/Users/me/Pictures/Photos Library.photoslibrary/originals/a.jpg'],
+			['mac', '/Applications'], ['mac', '/Applications/A.app/Contents'], ['mac', '/Applications/Brave Browser.app'], ['mac', '/Volumes/USB'], ['mac', '/Users/me/a/../../../System'], ['mac', '/Users/me/a\nb'], ['mac', 'relative/x'], ['mac', ''],
+			['win', 'C:\\'], ['win', 'C:\\Windows\\Temp\\x'], ['win', 'C:\\Program Files\\Foo'], ['win', 'c:\\program files (x86)'], ['win', 'C:\\ProgramData\\x'], ['win', 'C:\\pagefile.sys'], ['win', 'C:\\Users\\me'], ['win', 'C:\\Users\\me\\AppData\\Local\\Foo'], ['win', '%USERPROFILE%\\AppData\\Local\\x'], ['win', 'C:\\Users\\me\\Downloads'], ['win', 'C:\\$Recycle.Bin\\x'],
+			['linux', '/etc/passwd'], ['linux', '/var/log'], ['linux', '/home/me/.config/foo'], ['linux', '/home/me'], ['linux', '/home/me/snap/x']].forEach(function (x) { ok(W.protect(x[0], x[1]), 'protected: ' + x.join(' ')); eq(W.trashCommand(x[0], [x[1]]), '', 'no command for ' + x.join(' ')); });
+		[['mac', '/Users/me/Downloads/old.dmg'], ['mac', '~/Movies/a b.mov'], ['mac', '/Volumes/USB/x'], ['mac', '/Applications/Foo.app'], ['mac', '~/Library/CloudStorage/OneDrive-Personal/x'], ['win', 'C:\\Users\\me\\Downloads\\a.zip'], ['win', 'D:\\Games\\x'], ['win', '%OneDrive%\\a'], ['linux', '/home/me/Videos/x.mkv']].forEach(function (x) { eq(W.protect(x[0], x[1]), null, 'ordinary: ' + x.join(' ')); });
+		eq(W.trashCommand('linux', ["/home/me/it's/$x `y`"]), "gio trash -- '/home/me/it'\\''s/$x `y`'", 'quoting');
+		ok(W.trashCommand('mac', ['~/a b']).indexOf("for p in \"$HOME\"'/a b'; do") === 0, 'home written out by the shell'); ok(W.trashCommand('win', ["C:\\Users\\me\\it's"]).indexOf("'C:\\Users\\me\\it''s'") > 0, 'PowerShell quoting');
+		ok(/SendToRecycleBin/.test(W.trashCommand('win', ['D:\\a\\b'])) && !/\brm\b/.test(W.trashCommand('mac', ['~/a'])), 'always the bin');
+	})();
+
 console.log(pass + ' passed, ' + fail + ' failed');
 	process.exit(fail ? 1 : 0);
 })();

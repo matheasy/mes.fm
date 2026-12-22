@@ -163,7 +163,7 @@ var MESStorage = (function () {
 		for (var i = 0; i < n; i++) {
 			total[i] = raw.size[i]; newest[i] = raw.mtime[i];
 			if (!dir[i]) {
-				files[i] = 1;
+				files[i] = raw.cnt ? raw.cnt[i] : 1;   /* cnt: a "(120 small files)" line stands for many files, a line from the sizes command for none */
 				var e = ext(raw.names[i]), x = extIx[e];
 				if (x === undefined) { x = extIx[e] = exts.length; exts.push(e); }
 				extId[i] = x; cat[i] = catOf(e);
@@ -188,7 +188,7 @@ var MESStorage = (function () {
 				for (var j = 0; j < sub.length; j++) kids[a + j] = sub[j];
 			}
 		}
-		return { n: n, names: raw.names, parent: par, isDir: dir, size: raw.size, mtime: raw.mtime, fileObj: raw.files || [], errors: raw.errors || [],
+		return { n: n, names: raw.names, parent: par, isDir: dir, size: raw.size, mtime: raw.mtime, fileObj: raw.files || [], errors: raw.errors || [], rest: raw.rest || null,
 			total: total, files: files, dirs: dirs, newest: newest, depth: depth, extId: extId, cat: cat, exts: exts, start: start, kids: kids };
 	}
 	function children(m, i) { return Array.prototype.slice.call(m.kids, m.start[i], m.start[i + 1]); }
@@ -208,9 +208,10 @@ var MESStorage = (function () {
 		}
 		return out;
 	}
-	function fileIds(m, root) {
+	/* sums of small files (m.rest) are not files: they count in the type totals (sums = true) but never show in a list of files */
+	function fileIds(m, root, sums) {
 		var out = [];
-		for (var i = 0; i < m.n; i++) if (!m.isDir[i] && (root === 0 || root == null || isInside(m, i, root))) out.push(i);
+		for (var i = 0; i < m.n; i++) if (!m.isDir[i] && (sums || !m.rest || !m.rest[i]) && (root === 0 || root == null || isInside(m, i, root))) out.push(i);
 		return out;
 	}
 	/* cat (optional) = only this file type (index in CATS) */
@@ -223,15 +224,15 @@ var MESStorage = (function () {
 	function byType(m, root) {
 		var cats = CATS.map(function (c, i) { return { i: i, k: c.k, name: c.name, color: c.color, bytes: 0, count: 0 }; });
 		var ex = Object.create(null);
-		var ids = fileIds(m, root);
+		var ids = fileIds(m, root, true);
 		for (var k = 0; k < ids.length; k++) {
 			var i = ids[k], c = cats[m.cat[i]], e = m.exts[m.extId[i]];
-			c.bytes += m.size[i]; c.count++;
+			c.bytes += m.size[i]; c.count += m.files[i];
 			var r = ex[e] || (ex[e] = { ext: e, cat: m.cat[i], bytes: 0, count: 0, biggest: i });
-			r.bytes += m.size[i]; r.count++; if (m.size[i] > m.size[r.biggest]) r.biggest = i;
+			r.bytes += m.size[i]; r.count += m.files[i]; if (m.size[i] > m.size[r.biggest]) r.biggest = i;
 		}
 		var list = Object.keys(ex).map(function (k) { return ex[k]; }).sort(function (a, b) { return b.bytes - a.bytes; });
-		return { cats: cats.filter(function (c) { return c.count; }).sort(function (a, b) { return b.bytes - a.bytes; }), exts: list };
+		return { cats: cats.filter(function (c) { return c.count || c.bytes; }).sort(function (a, b) { return b.bytes - a.bytes; }), exts: list };
 	}
 
 	/* files at least minBytes big and not changed for at least days days, biggest first */
@@ -530,6 +531,8 @@ var MESStorage = (function () {
 		var sep = os === 'win' ? '\\' : '/';
 		return parts.length ? b + (/[\/\\]$/.test(b) ? '' : sep) + parts.join(sep) : b;
 	}
+	/* the same for Windows: Win + R runs it */
+	function winOpenCmd(path, isFile) { return 'explorer.exe ' + (isFile ? '/select,' : '') + '"' + String(path || '') + '"'; }
 	/* a Terminal line that opens a folder (or shows a file in Finder) */
 	function macOpenCmd(path, isFile) {
 		var p = String(path || ''), home = /^~(\/|$)/.test(p);
@@ -544,6 +547,6 @@ var MESStorage = (function () {
 		squarify: squarify, sunburst: sunburst, ext: ext, catOf: catOf, CATS: CATS, fmtBytes: fmtBytes, fmtInt: fmtInt, pct: pct,
 		fmtPct: fmtPct, fmtDate: fmtDate, ageText: ageText, parseSize: parseSize, csvCell: csvCell, toCSV: toCSV, toJSON: toJSON,
 		looksCloud: looksCloud, parseLocation: parseLocation, applyLocation: applyLocation, largestLocal: largestLocal, locationCommand: locationCommand,
-		guessRootPath: guessRootPath, cleanRootPath: cleanRootPath, fullPath: fullPath, macOpenCmd: macOpenCmd };
+		guessRootPath: guessRootPath, cleanRootPath: cleanRootPath, fullPath: fullPath, macOpenCmd: macOpenCmd, winOpenCmd: winOpenCmd };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = MESStorage;

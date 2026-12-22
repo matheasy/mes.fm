@@ -3,6 +3,8 @@
 		<p class="st-honest"><b>Private:</b> this page looks at a folder (or files) you pick and adds up the file sizes. It never opens or reads your files (unless you ask it to check for exact duplicates), and nothing is uploaded: everything happens in this browser tab.</p>
 
 		<section class="tu-card st-pick" id="st-pick">
+			<div class="tu-seg st-seg st-look" id="st-look" role="group" aria-label="What to look at"><button type="button" data-look="folder" aria-pressed="true">📁 A folder</button><button type="button" data-look="all" aria-pressed="false">💻 Whole computer</button><button type="button" data-look="browsers" aria-pressed="false">🌐 Browsers</button></div>
+			<div class="st-wide" id="st-wide" hidden></div>
 			<div class="st-drop" id="st-drop" tabindex="-1">
 				<div class="st-dropicon" aria-hidden="true">🗂️</div>
 				<div class="st-droptext"><b>Drop a folder here</b> or</div>
@@ -15,6 +17,7 @@
 				<input type="file" id="st-fileinput" multiple hidden>
 				<p class="st-how" id="st-how">Checking what this browser can do…</p>
 			</div>
+			<div class="st-wide st-wide2" id="st-wide2" hidden></div>
 		</section>
 
 		<section class="tu-card st-prog" id="st-prog" hidden aria-live="polite">
@@ -34,6 +37,7 @@
 				<div class="st-sumhead">
 					<h2 class="st-h" id="st-rootname">Folder</h2>
 					<div class="st-sumbtns">
+						<button type="button" class="tu-btn" id="st-add" hidden>➕ Add a folder to this total</button>
 						<button type="button" class="tu-btn tu-btn--ghost" id="st-again">Scan again</button>
 						<button type="button" class="tu-btn tu-btn--ghost" id="st-new">Another folder</button>
 					</div>
@@ -41,6 +45,8 @@
 				<div class="st-stats" id="st-stats"></div>
 				<p class="st-warnline" id="st-warn" hidden></p>
 			</section>
+
+			<section class="tu-card st-brsec" id="st-brsec" hidden></section>
 
 			<section class="tu-card st-cloud" id="st-cloudsec">
 				<div class="st-chead"><h2 class="st-h">☁️ In the cloud or on this computer?</h2><span class="st-cloudtag" id="st-cloudtag"></span></div>
@@ -123,6 +129,8 @@
 				<div class="st-panel" id="st-panel" role="tabpanel"></div>
 			</section>
 
+			<section class="tu-card st-clean" id="st-clean" hidden></section>
+
 			<section class="tu-card st-export">
 				<h2 class="st-h">Save a report</h2>
 				<p class="tu-note">A list of what was found, for a spreadsheet or for later. File names and sizes only.</p>
@@ -136,7 +144,7 @@
 
 		<section class="tu-card st-quota">
 			<h2 class="st-h">What about the free space on my disk?</h2>
-			<p>A web page can't see how full your disk is. Browsers do offer <code>navigator.storage.estimate()</code>, but that number is something else: it is how much this browser lets <em>websites</em> store (their quota), not your disk's free space. Here it is, for the curious:</p>
+			<p>A web page can't see how full your disk is by itself. The command under <b>💻 Whole computer</b> above can tell it. Browsers do offer <code>navigator.storage.estimate()</code>, but that number is something else: it is how much this browser lets <em>websites</em> store (their quota), not your disk's free space. Here it is, for the curious:</p>
 			<div class="tu-row"><button type="button" class="tu-btn tu-btn--ghost" id="st-est">Show this browser's website storage quota</button></div>
 			<p class="st-estout" id="st-estout" aria-live="polite"></p>
 			<p><b>What is mes.fm keeping in this browser?</b> <a href="/browser-storage">Browser Storage &amp; Memory</a> lists it tool by tool (settings, autosaved projects, downloaded AI models), lets you delete any of it, and shows this tab's memory.</p>
@@ -146,21 +154,26 @@
 
 		<div class="tu-seo">
 			<h2>A free disk usage analyzer that runs in your browser</h2>
-			<p>MES Storage Analyzer is like <strong>WinDirStat</strong>, <strong>DaisyDisk</strong>, <strong>GrandPerspective</strong> or <strong>WizTree</strong>, with nothing to install. Pick a folder (Documents, Downloads, a project folder, an external drive) and see at a glance what is taking up the space: a <strong>sunburst</strong> chart with rings of folders (DaisyDisk style), a <strong>treemap</strong> where every file is a rectangle sized by its size (WinDirStat style), a sortable folder table, the 50 largest files, totals by file type, old and large files, possible duplicates and empty folders.</p>
+			<p>MES Storage Analyzer is like <strong>WinDirStat</strong>, <strong>DaisyDisk</strong>, <strong>GrandPerspective</strong> or <strong>WizTree</strong>, with nothing to install. Look at one folder, several folders in one total, your web browsers or the whole computer, and see at a glance what is taking up the space: a <strong>sunburst</strong> chart with rings of folders (DaisyDisk style), a <strong>treemap</strong> where every file is a rectangle sized by its size (WinDirStat style), a sortable folder table, the 50 largest files, totals by file type, old and large files, possible duplicates and empty folders.</p>
 			<h3>What a browser can and can't do</h3>
 			<dl>
-				<dt>It sees only the folder you pick</dt><dd>Web pages can't look at your whole disk. You choose one folder and the page gets read-only access to it, for this tab only.</dd>
-				<dt>No system folders</dt><dd>Browsers refuse to open the top of the disk, your home folder itself, and system folders like Windows or /System. Pick a folder inside them instead (Documents, Downloads, Pictures, a drive's folder).</dd>
+				<dt>It sees only what you give it</dt><dd>A web page can't go looking around your disk. You pick or drop a folder, and the page can read the sizes in it, for this tab only.</dd>
+				<dt>The folder window refuses some folders, dropping them works</dt><dd>In Chrome, Edge, Brave and Opera the "Choose a folder" window won't open the top of the disk, your home folder, the whole Desktop, Documents or Downloads folder, Library, AppData, Program Files or Applications. Folders inside Documents or Downloads are fine. <b>Dragging</b> any of them from Finder or File Explorer onto this page does work: we checked it in Chrome and Brave on a Mac.</dd>
+				<dt>Your system has the last word</dt><dd>macOS keeps each browser's profile folder private from other apps, and Windows locks a few system folders. What can't be read is listed under "Couldn't read", never counted as empty.</dd>
 				<dt>It doesn't read your files</dt><dd>Sizes and dates come from the file list, like a file manager's. The one exception is the duplicate check, which reads the files you ask it to compare (and still uploads nothing).</dd>
 				<dt>No "Show in Finder / Explorer"</dt><dd>A web page isn't allowed to open your file manager or point at a file there. Use "Copy path" and paste it into your file manager's address bar or search.</dd>
-				<dt>No delete button, on purpose</dt><dd>Some browsers could let a page delete files in a folder you opened, but deleting from a web page skips the Recycle Bin / Trash, so a slip can't be undone. Delete in your file manager, where it goes to the bin first.</dd>
-				<dt>No free-space number</dt><dd>The disk's size and free space aren't available to web pages. The storage quota a browser reports is for website data, not your disk.</dd>
+				<dt>Deleting goes through your Trash / Recycle Bin</dt><dd>A page that deletes files itself skips the bin, so a slip can't be undone. This page never deletes. Put files on the <b>clean-up list</b> instead: it writes a command that moves them to the Trash or Recycle Bin, for you to check and run. System folders, app data and browser profiles can't go on the list.</dd>
+				<dt>Free space needs the command</dt><dd>The disk's size and free space aren't available to web pages. The read-only command under "Whole computer" reports them. The storage quota a browser shows is for website data, not your disk.</dd>
 			</dl>
 			<h3>Which browsers work</h3>
 			<p><b>Chrome, Edge, Opera and other Chromium browsers</b> on a computer use the File System Access API: the scan runs in the background (a Web Worker), shows empty folders and works with very large folders. <b>Firefox, Safari and Brave</b> use the browser's "upload a folder" picker instead: nothing is uploaded, but the browser may say "upload" in its window, it shows a list of the files first, and empty folders don't appear. In <b>Brave</b>, the faster way is off by default: type <code>brave://flags/#file-system-access-api</code> in the address bar, set it to Enabled and restart Brave. On <b>iPhone and Android</b> a web page can't open whole folders: use a computer, or the free <a href="/mobile-apps">MES Storage app</a>, which opens the folders you allow (and your photo library on iPhone). You can also drag a folder onto this page.</p>
 			<h3>Questions</h3>
+			<h4>How do I see what fills my whole computer?</h4>
+			<p>Press <b>💻 Whole computer</b>. Either drag your disk onto the page (Macintosh HD on a Mac, Local Disk (C:) on Windows), or copy the read-only command into Terminal or PowerShell and drop the list it makes here. The command is the more exact way: it knows your free space and the real space on disk.</p>
+			<h4>How much space do Brave, Chrome, Edge, Firefox and Safari use?</h4>
+			<p>Press <b>🌐 Browsers</b> for each browser's folders, ready to copy, or run one command for all of them. You get a total per browser, split into cache (safe to clear) and profile data (bookmarks, passwords, site data, extensions). Clear it from the browser's own settings: deleting a profile folder by hand can lose your bookmarks and passwords.</p>
 			<h4>Why is the total smaller than my file manager says?</h4>
-			<p>This page adds up file sizes. Disks store files in blocks, so a file uses a little more space on disk than its size, especially many small files. Folders you can't read, hidden system files and files in other folders (like caches outside the one you picked) aren't counted either. Sizes use 1 KB = 1,000 bytes, as macOS does; Windows shows 1 KB = 1,024 bytes, so its numbers look about 7% smaller in GB.</p>
+			<p>This page adds up file sizes. Disks store files in blocks, so a file uses a little more space on disk than its size, especially many small files. Folders you can't read and files in other folders (like caches outside the one you picked) aren't counted either. A total can also come out larger: cloud-only files and virtual disk images report their full size even when they take little room. The command measures real space on disk on Mac and Linux. Sizes use 1 KB = 1,000 bytes, as macOS does; Windows shows 1 KB = 1,024 bytes, so its numbers look about 7% smaller in GB.</p>
 			<h4>What counts as old?</h4>
 			<p>"Last changed" is the date the file was last modified. Web pages can't see when a file was last opened, so an old date means "not changed", not necessarily "not used".</p>
 			<h4>How are duplicates found?</h4>
@@ -170,7 +183,7 @@
 			<h4>What about shortcuts and links?</h4>
 			<p>Browsers decide how links (symlinks, shortcuts, aliases) appear; some are skipped and a shortcut file counts as a small file. A link loop can't run forever: the scan stops 64 folder levels down and lists anything it skipped under "Couldn't read".</p>
 			<h4>How many files can it handle?</h4>
-			<p>Hundreds of thousands. The scan keeps the list in compact arrays, and the charts only draw what is big enough to see. A folder with a million files works too but needs a good amount of memory.</p>
+			<p>Millions, if you drop the folder. The scan keeps the list in compact arrays, and after 300,000 files it adds small files (under 1 MB) up per folder instead of listing each one. The charts only draw what is big enough to see.</p>
 		</div>
 	</div>
 	<script src="/main_js/panel-view.js?v=1" defer></script>
