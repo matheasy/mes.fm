@@ -88,6 +88,11 @@ t('links, pictures, tools, filter', () => {
     { id: 'a2', k: 'fix', t: 'Second', st: 'doing', star: true, rs: [{ t: 'cafe' }], c: 2, u: 9 },
     { id: 'a3', k: 'app', t: 'An app', st: 'done', star: false, rs: [], c: 3, u: 3 },
   ];
+  { // routine items stay on top in every sort but the queue's own order
+    const R = [{ id: 'n1', k: 'fix', t: 'a', st: 'todo', c: 5, u: 9, qo: 1 }, { id: 'r1', k: 'fix', t: 'b', st: 'todo', c: 3, u: 3, rt: true, qo: 2 }, { id: 'n2', k: 'fix', t: 'c', st: 'todo', c: 1, u: 1, star: true, o: -99 }];
+    ['new', 'old', 'upd', 'star', 'mine'].forEach((sort) => assert.strictEqual(E.filter(R, { k: 'fix', sort })[0].id, 'r1', sort));
+    assert.deepStrictEqual(E.filter(R, { k: 'queue' }).map((x) => x.id), ['n1', 'r1']);
+  }
   assert.deepStrictEqual(E.filter(items, { k: 'fix' }).map((x) => x.id), ['a2', 'a1']);
   assert.deepStrictEqual(E.filter(items, { k: 'all', st: 'all', sort: 'old' }).map((x) => x.id), ['a1', 'a2', 'a3']);
   assert.deepStrictEqual(E.filter(items, { k: 'all', q: 'cafe' }).map((x) => x.id), ['a2', 'a1']);

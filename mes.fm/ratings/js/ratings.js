@@ -75,7 +75,7 @@
 					var inf = info(x.p), tot = x.n || 1;
 					var bar = [4, 3, 2, 1, 0].map(function (i) { var c = x.h[i] || 0; return c ? '<span class="rt-oseg rt-oseg' + (i + 1) + '" style="flex-grow:' + c + '" title="' + c + " × " + (i + 1) + ' stars">' + c + "</span>" : ""; }).join("");
 					var cnt = [4, 3, 2, 1, 0].map(function (i) { return (i + 1) + "★ " + (x.h[i] || 0); }).join(" · ");
-					return '<tr><td><a href="' + esc(x.p) + '">' + esc(inf.t) + '</a><small>' + esc(x.p) + '</small></td><td class="n">' + fmt(x.n) + '</td><td><div class="rt-obar" title="' + esc(cnt) + '">' + bar + '</div><small>' + esc(cnt) + '</small></td><td class="n"><b>' + (x.avg != null ? x.avg.toFixed(2) : "–") + '</b></td><td class="n">' + (x.b != null ? x.b.toFixed(2) : "–") + "</td><td>" + (x.last ? esc(ago(x.last)) : "–") + "</td></tr>";
+					return '<tr><td><a href="' + esc(x.p) + '">' + esc(inf.t) + '</a><small>' + esc(x.p) + '</small></td><td class="n">' + fmt(x.n) + '</td><td><div class="rt-obar" title="' + esc(cnt) + '">' + bar + '</div>' + '<div class="rt-ocnt">' + [4, 3, 2, 1, 0].map(function (i) { var c = x.h[i] || 0; return '<span class="' + (c ? "rt-o" + (i + 1) : "is-0") + '" title="' + c + (c === 1 ? " person" : " people") + " gave " + (i + 1) + (i ? " stars" : " star") + '"><i>' + (i + 1) + "★</i><b>" + c + "</b></span>"; }).join("") + '</div></td><td class="n"><b>' + (x.avg != null ? x.avg.toFixed(2) : "–") + '</b></td><td class="n">' + (x.b != null ? x.b.toFixed(2) : "–") + "</td><td>" + (x.last ? esc(ago(x.last)) : "–") + "</td></tr>";
 				}).join("") || '<tr><td colspan="6">No rated pages match.</td></tr>') + "</tbody></table>";
 		} else {
 			var lg = (OWN.log || []).filter(function (x) { return ownMatch(x.p); });
@@ -148,7 +148,7 @@
 	}
 	function hist(h) {
 		var mx = Math.max.apply(null, h) || 1, out = '<span class="rt-hist" aria-hidden="true">';
-		for (var k = 4; k >= 0; k--) out += "<span>" + (k + 1) + "★</span><span class=\"rt-hbar\"><i style=\"width:" + Math.round(h[k] / mx * 100) + '%"></i></span>';
+		for (var k = 4; k >= 0; k--) out += "<span>" + (k + 1) + "★</span><span class=\"rt-hbar\"><i style=\"width:" + Math.round(h[k] / mx * 100) + '%"></i></span><b>' + (h[k] || 0) + "</b>";
 		return out + "</span>";
 	}
 	function ago(t) {

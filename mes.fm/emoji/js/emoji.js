@@ -1660,7 +1660,7 @@
 
 	function tileHtml(item) {
 		var c = toned(item.c), glyph = c;
-		if (item.pic) { PICS[item.c] = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(item.pic); glyph = '<img src="' + PICS[item.c] + '" alt="" style="width:1em;height:1em;display:block;margin:0 auto">'; }
+		if (item.pic) { PICS[item.c] = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(item.pic); glyph = '<img src="' + PICS[item.c] + '" alt="" style="width:1.25em;height:1.25em;display:block;margin:0 auto">'; }
 		var pl = PLAIN[item.c];
 		return '<div class="emo__tile-wrap">' +
 			'<button type="button" class="emo__tile" data-emoji="' + esc(c) + '" data-name="' + esc(item.n) + '" title="' + esc(item.n) + (item.note ? " · " + esc(item.note) : "") + (pl ? " · plain symbol " + esc(pl[0]) + " on the Symbol Copier" : "") + '">' +

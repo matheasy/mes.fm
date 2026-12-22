@@ -264,9 +264,9 @@
         var s = f.k === "queue" ? "queue" : f.sort || "new";
         out.sort(function (a, b) {
             if (s === "queue") return a.qo - b.qo;
+            if (!!a.rt !== !!b.rt) return a.rt ? -1 : 1;   // routine items stay at the top of every list, whatever the sort (2026-12-22)
             if (s === "star" && a.star !== b.star) return a.star ? -1 : 1;
             if (s === "star" && (a.st === "doing") !== (b.st === "doing")) return a.st === "doing" ? -1 : 1;
-            if (s === "routine" && !!a.rt !== !!b.rt) return a.rt ? -1 : 1;   // 2026-12-06: routine items first, newest first inside each half
             if (s === "old") return a.c - b.c;
             if (s === "upd") return b.u - a.u;
             if (s === "mine") return orderKey(a) - orderKey(b) || b.c - a.c;

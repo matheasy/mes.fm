@@ -1737,7 +1737,7 @@ APPS = {
     "edits": dict(title="MES Edits", page_title="MES Edits: Fixes and New App Ideas",
                 tag="Fixes and new app ideas, in one list.", accent="#b4234f", dark="#8a1a3c", tint="#fdeaf0",
                 desc="Private list of fixes and new app ideas for mes.fm.",
-                js_v="22", no_ads=True, no_comments=True,
+                js_v="23", no_ads=True, no_comments=True,
                 pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5", "/main_js/select-search.js", "/main_js/panel-view.js"],
                 head_extra='<meta name="robots" content="noindex, nofollow">' + PAGE3_HEAD),
     # MES Stream Prep (private, mes.fm/stream-prep, behind the middleware.js password like /edits): the checklist ticked off before each
@@ -1907,7 +1907,7 @@ APPS = {
     "ratings": dict(no_sidebar=True, title="MES Ratings", page_title="MES Ratings: Top Rated Pages and Feedback",
                 tag="Top rated pages, by the people who use them.", accent="#b45309", dark="#8a3f07", tint="#fdf0dd",
                 desc="The top rated, most rated and recently rated mes.fm calculators, tools and tutorials, from the Rate this page stars at the bottom of every page. Fair Bayesian ranking, filter by section, and send us feedback through the contact form.",
-                js_v="3", no_ads=True),
+                js_v="4", no_ads=True),
     # MES Compressor: pictures (canvas re-encode, target size), PDFs (embedded JPEGs re-saved smaller with pdf-lib; Extreme = rasterise) and audio (decode -> MP3 with lamejs), all in the browser.
     # Decisions in lib.js (MESCmp, node tests tool_apps_src/compress-tests.js); /compress-pdf stays as the PDF-specific landing page. Video is not supported yet.
     # MES Word Viewer (2026-10-26, mes.fm/docx): .docx files as tabs, page layout view (docx-preview 0.4.1 in a shadow root), outline / find / info / comments / pictures, print / save as PDF,
@@ -1989,7 +1989,7 @@ APPS = {
                    tag="The World Trade Center before and after 9/11 in 3D. Turn it, compare, measure and print it.", accent="#b91c1c", dark="#991b1b", tint="#fde8e8",
                    desc="Interactive 3D models of the World Trade Center before and after September 11, 2001: drag a wipe line between the before model and the October 1, 2001 LiDAR of Ground Zero, view them side by side or as a ghost, point at any building to see its height and measure distances. See photos of MES's 3D prints and download the 3MF and STL files to print the models yourself or open them in the MES 3D Studio.",
                    meta_desc="WTC before and after 9/11 in 3D: compare the twin towers with the Oct 1, 2001 LiDAR of Ground Zero, measure heights, see the 3D prints and download 3MF / STL files.",
-                   js_v="5", share_img="911-3d/img/share.jpg", nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/911'>9/11 Truth</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/3d-studio'>3D Studio</a></li>",
+                   js_v="6", share_img="911-3d/img/share.jpg", nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/911'>9/11 Truth</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/3d-studio'>3D Studio</a></li>",
                    menu_extra="<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/911\">MES 9/11 Truth</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/3d-studio\">MES 3D Studio</a></li>"),
     # MES Brick Builder (2026-11-10): 3D building-brick simulator with example builds, bridges and a simple strength test. lib = MESBrick (tests: node tool_apps_src/brick-builder-tests.js), examples in templates.js
     "brick-builder": dict(title="MES Brick Builder", page_title="Brick Builder: Free 3D Building Brick Simulator with Bridges and Strength Test",

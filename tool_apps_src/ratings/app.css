@@ -30,8 +30,8 @@
 	#rt .rt-stars i {position:absolute;left:0;top:0;overflow:hidden;color:var(--rt-star);font-style:normal;white-space:nowrap;}
 	#rt .rt-num {font-variant-numeric:tabular-nums;text-align:right;min-width:5.5em;}
 	#rt .rt-num b {font-size:1.05em;} #rt .rt-num small {display:block;color:var(--rt-mut);}
-	#rt .rt-hist {display:grid;grid-template-columns:auto 4.5em;gap:1px 0.3em;font-size:0.68em;line-height:1.15;color:var(--rt-mut);align-items:center;}
-	#rt .rt-hist span:nth-child(odd) {text-align:right;}
+	#rt .rt-hist {display:grid;grid-template-columns:auto 4.5em auto;gap:1px 0.4em;font-size:0.78em;line-height:1.2;color:var(--rt-mut);align-items:center;}
+	#rt .rt-hist span:nth-child(3n+1) {text-align:right;} #rt .rt-hist b {font-variant-numeric:tabular-nums;color:var(--rt-text);}
 	#rt .rt-hbar {display:block;height:0.55em;border-radius:2px;background:var(--rt-surf2);overflow:hidden;} #rt .rt-hbar i {display:block;height:100%;background:var(--rt-bar);}
 	#rt .rt-empty {margin:0 0 1.2em;}
 	#rt .rt-ta {min-height:7em;resize:vertical;width:100%;box-sizing:border-box;}
@@ -78,3 +78,11 @@ html body.dark-mode #rt .rt-oseg {color:#fff;}
 html body.dark-mode #rt .rt-ostoff {color:#4b5563;}
 html body.dark-mode #rt .rt-ost {color:#fbbf24;}
 html body.dark-mode #rt .rt-ownbadge {background:#78350f;color:#fde68a;}
+
+/* how many of each star: one box per star, the count big, stars nobody gave faded (2026-12-22) */
+#rt .rt-ocnt {display:grid;grid-template-columns:repeat(5, minmax(2.6em, 1fr));gap:.3em;margin-top:.4em;min-width:15em;}
+#rt .rt-ocnt span {display:flex;flex-direction:column;align-items:center;line-height:1.25;padding:.2em .2em .25em;border-radius:.4em;border:1px solid var(--rt-line);background:var(--rt-surf2);border-top:3px solid var(--rt-line);}
+#rt .rt-ocnt i {font-style:normal;font-size:.85em;color:var(--rt-mut);white-space:nowrap;}
+#rt .rt-ocnt b {font-size:1.25em;font-variant-numeric:tabular-nums;color:var(--rt-text);}
+#rt .rt-ocnt .is-0 {opacity:.5;} #rt .rt-ocnt .is-0 b {font-weight:400;}
+#rt .rt-ocnt .rt-o5 {border-top-color:#22a04a;} #rt .rt-ocnt .rt-o4 {border-top-color:#7cb518;} #rt .rt-ocnt .rt-o3 {border-top-color:#e0a106;} #rt .rt-ocnt .rt-o2 {border-top-color:#ee6c1a;} #rt .rt-ocnt .rt-o1 {border-top-color:#e23b3b;}
