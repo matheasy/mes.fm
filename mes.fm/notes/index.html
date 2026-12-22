@@ -416,7 +416,9 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#nt .nt-showbar {position:absolute; left:50%; top:0; transform:translateX(-50%); z-index:30; display:inline-flex; align-items:center; gap:0.35em; padding:0.15em 0.9em 0.3em; border:1px solid var(--nt-line); border-top:0; border-radius:0 0 0.6em 0.6em; background:var(--nt-card); color:var(--nt-ink); font:inherit; font-size:0.82em; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,0.18); opacity:0.75;}
 	#nt .nt-showbar:hover, #nt .nt-showbar:focus-visible {opacity:1; background:var(--nt-hov);}
 	#nt .nt-showbar[hidden] {display:none;}
-	#nt .nt-sizen {width:4.2em; padding:0.15em 0.3em; border:1px solid var(--nt-line); border-radius:0.35em; background:var(--nt-paper); color:var(--nt-ink); font:inherit; font-size:0.85em;}
+	#nt .nt-szh {display:inline-flex; max-width:100%; color:var(--nt-ink); margin-left:0.3em;}
+	#nt .nt-fszmenu {padding:0.6em 0.7em; color:var(--nt-ink);}
+	#nt .nt-fszmenu .mes-size {max-width:min(22em, 88vw);}
 	#nt .nt-pohide {font-size:0.85em; opacity:0.75;}
 	#nt .nt-pohide:hover {opacity:1;}
 	#nt .nt-phead #nt-showside[hidden] {display:none;}
@@ -660,6 +662,8 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 		#nt .nt-sidetools span {display:none;}
 		#nt .nt-bar {flex-wrap:nowrap; overflow-x:auto; overflow-y:hidden; scrollbar-width:thin; -webkit-overflow-scrolling:touch;}
 		#nt .nt-bar > *, #nt .nt-tools, #nt .nt-pens, #nt .nt-fmt, #nt .nt-zoom {flex:none; flex-wrap:nowrap;}
+		#nt .nt-bar > .nt-penopt {flex-wrap:wrap;}
+		#nt .nt-penopt > .nt-swatches, #nt .nt-penopt > .nt-szh {flex:1 1 100%; margin-left:0;}
 		#nt .nt-grow {display:none;}
 	}
 	/* printing one page */
@@ -1079,7 +1083,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			</div>
 			<div class="nt-penopt" id="nt-penopt" hidden>
 				<span class="nt-swatches" id="nt-swatches"></span>
-				<label class="nt-mini" title="Pen size"><span>Size</span> <input type="range" id="nt-size" min="0.5" max="24" step="0.1"></label><input type="number" class="nt-sizen" id="nt-sizev" min="0.3" max="60" step="0.1" inputmode="decimal" aria-label="Pen size (type a number)" title="Type a size (0.3 to 60)">
+				<span class="nt-szh" id="nt-szh"></span>
 				<button type="button" class="nt-b nt-pohide" id="nt-pohide" title="Hide this strip. Click the pen you are using (or View ▾) to show it again.">✕</button>
 			</div>
 			<span class="nt-sep"></span>
@@ -1109,7 +1113,8 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<option value="div">Normal</option><option value="h1">Heading 1</option><option value="h2">Heading 2</option><option value="h3">Heading 3</option><option value="pre">Code</option>
 				</select>
 				<button type="button" class="nt-b nt-ffbtn" id="nt-ffbtn" title="Font" aria-label="Font" aria-haspopup="dialog"><span id="nt-ffname">Default font</span><span aria-hidden="true">▾</span></button>
-				<span class="nt-fsz" data-num-step title="Text size in points, like Word and OneNote (type any size, or use ▲ ▼ / the arrow keys)"><input id="nt-fsz" inputmode="decimal" value="12" data-step="1" min="1" aria-label="Text size in points" autocomplete="off"></span>
+				<span class="nt-fsz" data-num-step title="Text size in points, like Word and OneNote (type any size, or use ▲ ▼ / the arrow keys)"><input id="nt-fsz" inputmode="decimal" value="12" data-step="1" min="0.5" aria-label="Text size in points" autocomplete="off"></span>
+				<span class="nt-dd"><button type="button" class="nt-b" id="nt-fszbtn" aria-expanded="false" aria-controls="nt-fszmenu" title="Text size: quick sizes and a slider (0.5 to 1000 pt)" aria-label="Text size: quick sizes and a slider">▾</button><span class="nt-menu nt-fszmenu" id="nt-fszmenu" hidden></span></span>
 				<button type="button" class="nt-b" data-cmd="insertUnorderedList" title="Bullets">•≡</button>
 				<button type="button" class="nt-b" data-cmd="insertOrderedList" title="Numbers">1≡</button>
 				<button type="button" class="nt-b" data-cmd="ntOutdent" title="Move the line left (Shift+Tab)" aria-label="Decrease indent">⇤</button>
@@ -1455,7 +1460,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/cloud-files.js?v=4" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/main_js/select-search.js?v=1" defer></script><script src="/main_js/mini-player.js?v=2" defer></script><script src="/main_js/num-step.js" defer></script><script src="/notes/js/notes.js?v=26" defer></script>
+	<script src="/main_js/cloud-files.js?v=4" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/main_js/select-search.js?v=1" defer></script><script src="/main_js/mini-player.js?v=2" defer></script><script src="/main_js/num-step.js" defer></script><script src="/notes/js/notes.js?v=27" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

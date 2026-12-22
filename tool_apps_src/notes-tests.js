@@ -128,4 +128,5 @@ eq(N.calcInsert("4*5 = ", "20"), "20", "insert after typed space");
 	eq(N.followMoves(F, h, "t", 310, 310, 20).ink.d1, 20, "a drawing moves as one"); ok(!N.followMoves(F, h, "t", 330, 330, 20).ink.d1, "most of it above the line: stays"); ok(!N.followMoves(F, h, "t", 220, 220, 0).n, "no change");
 	var u = N.followMoves(F, h, "t", 360, 280, -80); ok(u.ink.d1 === -18 && u.blocks.pic === -80 && !u.ink.line, "lines around a drawing removed: it closes up to the text, the rest moves fully");
 })();
+ok([0.1, 2.2, 80, 300, 5000].map(function (v) { return N.normPage({ ink: [{ p: [0, 0, 0.5, 9, 9, 0.5], s: v }] }).ink[0].s; }).join() === "0.1,2.2,80,300,800", "very thin and very thick strokes are kept");
 console.log((n - bad) + "/" + n + " passed"); if (bad) process.exit(1);

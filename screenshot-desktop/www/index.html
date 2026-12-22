@@ -351,6 +351,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#ss .ss-ib {width:2.3em;height:2.3em;border-radius:0.5em;border:1px solid var(--ss-line);background:var(--ss-chip);color:var(--ss-chipt);cursor:pointer;font-size:1.1em;}
 	#ss .ss-ib:disabled {opacity:0.4;cursor:default;}
 	#ss .ss-optrow {display:flex;flex-wrap:wrap;align-items:center;gap:0.45em 0.8em;min-height:2.4em;margin-bottom:0.5em;}
+	#ss .ss-szh {display:inline-flex;max-width:100%;color:var(--ss-chipt);}
 	#ss .ss-optrow .tu-label {margin:0;}
 	#ss .ss-optrow .tu-seg {flex-wrap:wrap;}
 	#ss .ss-optrow .tu-note {margin:0;}
@@ -367,6 +368,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#ss .ss-size {font-size:0.85em;color:var(--ss-sub);font-variant-numeric:tabular-nums;}
 	#ss .ss-act {display:flex;flex-wrap:wrap;gap:0.45em;margin-top:0.6em;}
 	#ss .ss-ed.mes-pfill {display:flex;flex-direction:column;overflow:auto;}
+	#ss .ss-ed.mes-pfill > * {flex:none;}
 	#ss .ss-ed.mes-pfill .ss-stage {flex:1 1 auto;height:auto;min-height:200px;}
 	#ss .ss-relg {display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:0.6em;}
 	#ss .ss-rc {display:flex;gap:0.7em;align-items:center;padding:0.65em 0.8em;border-radius:0.7em;border:1px solid var(--ss-line);background:var(--ss-chip);color:var(--ss-chipt);text-decoration:none;}
@@ -669,7 +671,7 @@ body.dark-mode #ss .tu-seg button[aria-pressed="true"]{color:#fff;}
 	<div class="ss-cd" id="ss-cd" hidden aria-live="assertive"><span id="ss-cdn"></span><small id="ss-cdt"></small><button type="button" class="tu-btn" id="ss-cdx">Cancel</button></div>
 	
 </main>
-<div id="foot">MES Screenshot <span id="ver">1.0.1</span> · Math Easy Solutions · Nothing is uploaded. · <a href="https://mes.fm/screenshot" target="_blank">mes.fm/screenshot</a> · <a href="https://mes.fm/contact" target="_blank">Contact</a></div>
+<div id="foot">MES Screenshot <span id="ver">1.0.2</span> · Math Easy Solutions · Nothing is uploaded. · <a href="https://mes.fm/screenshot" target="_blank">mes.fm/screenshot</a> · <a href="https://mes.fm/contact" target="_blank">Contact</a></div>
 <script src="js/panel-view.js"></script>
 <script src="js/screenshot.js"></script>
 <script>

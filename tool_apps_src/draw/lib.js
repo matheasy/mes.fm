@@ -52,7 +52,9 @@
 			" H " + r2(x + r) + " A " + r2(r) + " " + r2(r) + " 0 0 1 " + P(x, y + h - r) + " V " + r2(y + r) + " A " + r2(r) + " " + r2(r) + " 0 0 1 " + P(x + r, y) + " Z";
 	}
 	function headD(x1, y1, x2, y2, len) { var a = Math.atan2(y2 - y1, x2 - x1), s = 0.45; return " M " + P(x2 - len * Math.cos(a - s), y2 - len * Math.sin(a - s)) + " L " + P(x2, y2) + " L " + P(x2 - len * Math.cos(a + s), y2 - len * Math.sin(a + s)); }
-	function arrowHead(sw) { return Math.max(12, (sw || 4) * 3.6); }
+	function arrowHead(sw) { sw = sw || 4; return Math.max(sw < 1 ? 5 + 7 * sw : 12, sw * 3.6); }
+	/* outline round letters, each side */
+	function textOut(size) { return Math.max(Math.min(2, size / 3), size * 0.08); }
 	/* unit-box mapper for the curvy ones (drawn in 0..1) */
 	function U(x, y, w, h) { return function (u, v) { return P(x + u * w, y + v * h); }; }
 	function norm(o) { var x = o.x, y = o.y, w = o.w, h = o.h; if (w < 0) { x += w; w = -w; } if (h < 0) { y += h; h = -h; } return { x: x, y: y, w: w, h: h }; }
@@ -154,7 +156,7 @@
 			if (brush === "calli") { var ang = Math.atan2(ny - py, nx - px); f = 0.12 + 0.88 * Math.abs(Math.sin(ang - Math.PI / 4)); }
 			else if (havePress) f = 0.2 + 0.8 * Math.max(0, Math.min(1, pts[i * 3 + 2]));
 			else { var v = Math.hypot(nx - px, ny - py) / 2; f = 1 - 0.55 * Math.min(1, v / (w * 2.2 + 4)); }
-			r[i] = Math.max(0.35, w / 2 * f);
+			r[i] = Math.max(Math.min(0.35, w * 0.35), w / 2 * f);
 		}
 		if (brush !== "calli") for (var pass = 0; pass < 2; pass++) { var q = r.slice(); for (i = 1; i < n - 1; i++) q[i] = (r[i - 1] + 2 * r[i] + r[i + 1]) / 4; r = q; }
 		return r;
@@ -181,7 +183,7 @@
 	}
 	/* spray: deterministic dots around every point (the seed is stored, so the dots are the same every time it is drawn) */
 	function sprayD(pts, w, sd) {
-		var n = pts.length / 3, rnd = rng(sd || 1), d = "", dot = Math.max(0.8, w / 18), per = Math.max(4, Math.round(w * 0.9));
+		var n = pts.length / 3, rnd = rng(sd || 1), d = "", dot = Math.max(Math.min(0.8, w / 2), w / 18), per = Math.min(108, Math.max(4, Math.round(w * 0.9))); /* capped: a 500 px spray would be 450 dots at every point */
 		for (var i = 0; i < n; i++) {
 			var x = pts[i * 3], y = pts[i * 3 + 1];
 			for (var k = 0; k < per; k++) { var a = rnd() * Math.PI * 2, rr = Math.sqrt(rnd()) * w / 2, dx = x + Math.cos(a) * rr, dy = y + Math.sin(a) * rr; d += "M " + P(dx, dy) + " h " + r2(dot) + " v " + r2(dot) + " h " + r2(-dot) + " Z "; }
@@ -279,7 +281,7 @@
 			var b = o.tw ? { w: o.tw, h: o.th } : estText(o);
 			if (o.bgc) { var bx = o.x + (o.al === "c" ? -b.w / 2 : o.al === "r" ? -b.w : 0), pad = o.size * 0.25; out += '<rect x="' + r2(bx - pad) + '" y="' + r2(o.y - pad) + '" width="' + r2(b.w + 2 * pad) + '" height="' + r2(b.h + 2 * pad) + '" rx="' + r2(pad) + '" fill="' + esc(o.bgc) + '"/>'; }
 			var attrs = ' font-family="' + esc(fontStack(o.font)) + '" font-size="' + r2(o.size) + '"' + (o.b ? ' font-weight="700"' : "") + (o.i ? ' font-style="italic"' : "") + ' text-anchor="' + anc + '" fill="' + esc(o.c) + '"' +
-				(o.sc ? ' stroke="' + esc(o.sc) + '" stroke-width="' + r2(Math.max(2, o.size * 0.08)) + '" paint-order="stroke" stroke-linejoin="round"' : "");
+				(o.sc ? ' stroke="' + esc(o.sc) + '" stroke-width="' + r2(textOut(o.size)) + '" paint-order="stroke" stroke-linejoin="round"' : "");
 			out += "<text" + attrs + ">" + lines.map(function (l, i) { return '<tspan x="' + r2(o.x) + '" y="' + r2(o.y + i * lh + o.size * 0.92) + '">' + esc(l) + "</tspan>"; }).join("") + "</text>";
 			return "<g" + tf + op + ">" + out + "</g>";
 		}
@@ -436,7 +438,7 @@
 	}
 
 	var api = { I: I, mul: mul, inv: inv, ap: ap, tr: tr, scaleAt: scaleAt, rotateAt: rotateAt, mirrorX: mirrorX, mirrorY: mirrorY, isId: isId, mScale: mScale, rng: rng,
-		SHAPES: SHAPES, LINE_KINDS: LINE_KINDS, OPEN_KINDS: OPEN_KINDS, shapeD: shapeD, arrowHead: arrowHead, norm: norm, BRUSHES: BRUSHES, smoothPts: smoothPts, thinPts: thinPts, lineD: lineD, outlineD: outlineD, sprayD: sprayD, pathD: pathD, objD: objD, isFilledBrush: isFilledBrush,
+		SHAPES: SHAPES, LINE_KINDS: LINE_KINDS, OPEN_KINDS: OPEN_KINDS, shapeD: shapeD, arrowHead: arrowHead, textOut: textOut, norm: norm, BRUSHES: BRUSHES, smoothPts: smoothPts, thinPts: thinPts, lineD: lineD, outlineD: outlineD, sprayD: sprayD, pathD: pathD, objD: objD, isFilledBrush: isFilledBrush,
 		localBox: localBox, worldBox: worldBox, unionBox: unionBox, boxesTouch: boxesTouch, boxInside: boxInside, estText: estText, distSeg: distSeg, distPolyline: distPolyline,
 		PAPERS: PAPERS, paper: paper, SIZES: SIZES, toSVG: toSVG, objSVG: objSVG, TEMPLATES: TEMPLATES, template: template, EMOJI: EMOJI, SYMBOLS: SYMBOLS, splitList: splitList, search: search,
 		S: S, T: T, E: E, Pth: Pth, cleanObj: cleanObj, serialize: serialize, parse: parse };

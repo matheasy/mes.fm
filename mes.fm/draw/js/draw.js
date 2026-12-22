@@ -170,7 +170,9 @@ var MESImg = (function () {
 			" H " + r2(x + r) + " A " + r2(r) + " " + r2(r) + " 0 0 1 " + P(x, y + h - r) + " V " + r2(y + r) + " A " + r2(r) + " " + r2(r) + " 0 0 1 " + P(x + r, y) + " Z";
 	}
 	function headD(x1, y1, x2, y2, len) { var a = Math.atan2(y2 - y1, x2 - x1), s = 0.45; return " M " + P(x2 - len * Math.cos(a - s), y2 - len * Math.sin(a - s)) + " L " + P(x2, y2) + " L " + P(x2 - len * Math.cos(a + s), y2 - len * Math.sin(a + s)); }
-	function arrowHead(sw) { return Math.max(12, (sw || 4) * 3.6); }
+	function arrowHead(sw) { sw = sw || 4; return Math.max(sw < 1 ? 5 + 7 * sw : 12, sw * 3.6); }
+	/* outline round letters, each side */
+	function textOut(size) { return Math.max(Math.min(2, size / 3), size * 0.08); }
 	/* unit-box mapper for the curvy ones (drawn in 0..1) */
 	function U(x, y, w, h) { return function (u, v) { return P(x + u * w, y + v * h); }; }
 	function norm(o) { var x = o.x, y = o.y, w = o.w, h = o.h; if (w < 0) { x += w; w = -w; } if (h < 0) { y += h; h = -h; } return { x: x, y: y, w: w, h: h }; }
@@ -272,7 +274,7 @@ var MESImg = (function () {
 			if (brush === "calli") { var ang = Math.atan2(ny - py, nx - px); f = 0.12 + 0.88 * Math.abs(Math.sin(ang - Math.PI / 4)); }
 			else if (havePress) f = 0.2 + 0.8 * Math.max(0, Math.min(1, pts[i * 3 + 2]));
 			else { var v = Math.hypot(nx - px, ny - py) / 2; f = 1 - 0.55 * Math.min(1, v / (w * 2.2 + 4)); }
-			r[i] = Math.max(0.35, w / 2 * f);
+			r[i] = Math.max(Math.min(0.35, w * 0.35), w / 2 * f);
 		}
 		if (brush !== "calli") for (var pass = 0; pass < 2; pass++) { var q = r.slice(); for (i = 1; i < n - 1; i++) q[i] = (r[i - 1] + 2 * r[i] + r[i + 1]) / 4; r = q; }
 		return r;
@@ -299,7 +301,7 @@ var MESImg = (function () {
 	}
 	/* spray: deterministic dots around every point (the seed is stored, so the dots are the same every time it is drawn) */
 	function sprayD(pts, w, sd) {
-		var n = pts.length / 3, rnd = rng(sd || 1), d = "", dot = Math.max(0.8, w / 18), per = Math.max(4, Math.round(w * 0.9));
+		var n = pts.length / 3, rnd = rng(sd || 1), d = "", dot = Math.max(Math.min(0.8, w / 2), w / 18), per = Math.min(108, Math.max(4, Math.round(w * 0.9))); /* capped: a 500 px spray would be 450 dots at every point */
 		for (var i = 0; i < n; i++) {
 			var x = pts[i * 3], y = pts[i * 3 + 1];
 			for (var k = 0; k < per; k++) { var a = rnd() * Math.PI * 2, rr = Math.sqrt(rnd()) * w / 2, dx = x + Math.cos(a) * rr, dy = y + Math.sin(a) * rr; d += "M " + P(dx, dy) + " h " + r2(dot) + " v " + r2(dot) + " h " + r2(-dot) + " Z "; }
@@ -397,7 +399,7 @@ var MESImg = (function () {
 			var b = o.tw ? { w: o.tw, h: o.th } : estText(o);
 			if (o.bgc) { var bx = o.x + (o.al === "c" ? -b.w / 2 : o.al === "r" ? -b.w : 0), pad = o.size * 0.25; out += '<rect x="' + r2(bx - pad) + '" y="' + r2(o.y - pad) + '" width="' + r2(b.w + 2 * pad) + '" height="' + r2(b.h + 2 * pad) + '" rx="' + r2(pad) + '" fill="' + esc(o.bgc) + '"/>'; }
 			var attrs = ' font-family="' + esc(fontStack(o.font)) + '" font-size="' + r2(o.size) + '"' + (o.b ? ' font-weight="700"' : "") + (o.i ? ' font-style="italic"' : "") + ' text-anchor="' + anc + '" fill="' + esc(o.c) + '"' +
-				(o.sc ? ' stroke="' + esc(o.sc) + '" stroke-width="' + r2(Math.max(2, o.size * 0.08)) + '" paint-order="stroke" stroke-linejoin="round"' : "");
+				(o.sc ? ' stroke="' + esc(o.sc) + '" stroke-width="' + r2(textOut(o.size)) + '" paint-order="stroke" stroke-linejoin="round"' : "");
 			out += "<text" + attrs + ">" + lines.map(function (l, i) { return '<tspan x="' + r2(o.x) + '" y="' + r2(o.y + i * lh + o.size * 0.92) + '">' + esc(l) + "</tspan>"; }).join("") + "</text>";
 			return "<g" + tf + op + ">" + out + "</g>";
 		}
@@ -554,13 +556,145 @@ var MESImg = (function () {
 	}
 
 	var api = { I: I, mul: mul, inv: inv, ap: ap, tr: tr, scaleAt: scaleAt, rotateAt: rotateAt, mirrorX: mirrorX, mirrorY: mirrorY, isId: isId, mScale: mScale, rng: rng,
-		SHAPES: SHAPES, LINE_KINDS: LINE_KINDS, OPEN_KINDS: OPEN_KINDS, shapeD: shapeD, arrowHead: arrowHead, norm: norm, BRUSHES: BRUSHES, smoothPts: smoothPts, thinPts: thinPts, lineD: lineD, outlineD: outlineD, sprayD: sprayD, pathD: pathD, objD: objD, isFilledBrush: isFilledBrush,
+		SHAPES: SHAPES, LINE_KINDS: LINE_KINDS, OPEN_KINDS: OPEN_KINDS, shapeD: shapeD, arrowHead: arrowHead, textOut: textOut, norm: norm, BRUSHES: BRUSHES, smoothPts: smoothPts, thinPts: thinPts, lineD: lineD, outlineD: outlineD, sprayD: sprayD, pathD: pathD, objD: objD, isFilledBrush: isFilledBrush,
 		localBox: localBox, worldBox: worldBox, unionBox: unionBox, boxesTouch: boxesTouch, boxInside: boxInside, estText: estText, distSeg: distSeg, distPolyline: distPolyline,
 		PAPERS: PAPERS, paper: paper, SIZES: SIZES, toSVG: toSVG, objSVG: objSVG, TEMPLATES: TEMPLATES, template: template, EMOJI: EMOJI, SYMBOLS: SYMBOLS, splitList: splitList, search: search,
 		S: S, T: T, E: E, Pth: Pth, cleanObj: cleanObj, serialize: serialize, parse: parse };
 	if (typeof module !== "undefined" && module.exports) module.exports = api;
 	root.MESDraw = api;
 })(typeof window !== "undefined" ? window : globalThis);
+
+/* MES size control (tool_apps_src/size-control/size.js): one "how big?" control for the drawing tools: quick presets, a slider, a number you
+   can type, and a preview at real size on the picture while you change it. Bundled into the page scripts of Screenshot, Draw, Notes and the
+   Photo Editor (js_parts), and copied into mes.fm/main_js/photo-prep.js by `node tool_apps_src/size-control/sync.js` (the tests check the copy).
+
+   The slider is not linear: every step is about 1% bigger, so 0.5 -> 1 px gets as much room as 250 -> 500 px.
+   MESSize.create({lo, hi, value, presets: [[label, value], ...], unit: "px", label: "Size", nowrap: bool,
+                   onInput(v, src), onChange(v, src)}) -> {el, get(), set(v), setup({lo, hi, value, presets, label, unit}), step(dir)}
+     onInput = while dragging / typing, onChange = when it is settled (one undo step). src = "slider" | "type" | "preset" | "step".
+   MESSize.ghost(stage, cssPx, {kind: "dot" | "ring" | "text" | "blocks", color, alpha, label}) shows the real size over the stage for a moment.
+   Pure parts (node): toPos, fromPos, round, fmt, parse, step. */
+(function (G) {
+	"use strict";
+	var STEPS = 1000, Z = {};
+	function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+	/* sizes people would type: 0.05 steps under 1, 0.1 under 10, 0.5 under 50, whole numbers above */
+	Z.round = function (v) { var q = v < 1 ? 20 : v < 10 ? 10 : v < 50 ? 2 : 1; return Math.round(v * q) / q; };
+	/* slider position 0..1000 <-> size. lo may be 0 ("no line"): then the first 2% of the slider is 0 */
+	Z.toPos = function (v, lo, hi) {
+		if (lo <= 0) { if (v <= 0) return 0; return Math.round(20 + (STEPS - 20) * Math.log(clamp(v, 0.25, hi) / 0.25) / Math.log(hi / 0.25)); }
+		return Math.round(STEPS * Math.log(clamp(v, lo, hi) / lo) / Math.log(hi / lo));
+	};
+	Z.fromPos = function (p, lo, hi) {
+		p = clamp(p, 0, STEPS);
+		if (lo <= 0) return p < 10 ? 0 : clamp(Z.round(0.25 * Math.pow(hi / 0.25, Math.max(0, p - 20) / (STEPS - 20))), 0.25, hi);
+		return p >= STEPS ? hi : p <= 0 ? lo : clamp(Z.round(lo * Math.pow(hi / lo, p / STEPS)), lo, hi);
+	};
+	Z.fmt = function (v) { return String(Math.round(v * 100) / 100); };
+	/* "2,5", "12 px", ".5" -> number, or null */
+	Z.parse = function (s, lo, hi) {
+		var m = /^\s*(\d+(?:[.,]\d*)?|[.,]\d+)\s*[a-z%]*\s*$/i.exec(String(s)); if (!m) return null;
+		var v = parseFloat(m[1].replace(",", ".")); return isFinite(v) ? clamp(v, lo, hi) : null;
+	};
+	/* one arrow-key step: about 5% (10 = bigger steps), always enough to change the number */
+	Z.step = function (v, dir, lo, hi, big) {
+		var u = v + (dir > 0 ? 1e-9 : -1e-9), g = u < 1 ? 0.1 : u < 10 ? 0.5 : u < 50 ? 1 : u < 200 ? 5 : 10;
+		var n = (dir > 0 ? Math.floor(v / g + 1e-6) + (big ? 10 : 1) : Math.ceil(v / g - 1e-6) - (big ? 10 : 1)) * g;
+		return clamp(Math.round(n * 100) / 100, lo, hi);
+	};
+
+	var CSS =
+		".mes-size{display:inline-flex;flex-wrap:wrap;align-items:center;gap:.35em .5em;max-width:100%;color:inherit;font-size:1em}" +
+		".mes-size.is-nowrap{flex-wrap:nowrap}" +
+		"html body .mes-size.mes-size.mes-size :is(span,button,input,i){color:inherit}" +
+		".mes-size[hidden]{display:none!important}" +
+		".mes-size .mz-l{font-weight:600;font-size:.88em;white-space:nowrap}" +
+		".mes-size .mz-main{display:inline-flex;align-items:center;gap:.45em;flex:1 1 13em;min-width:0}" +
+		".mes-size.is-nowrap .mz-main{flex:0 0 auto}" +
+		".mes-size .mz-dot{flex:none;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;border-radius:6px;border:1px solid rgba(128,140,155,.55)}" +
+		".mes-size .mz-dot i{display:block;border-radius:50%;background:currentColor;flex:none}" +
+		"html body .mes-size.mes-size.mes-size input.mz-r{flex:1 1 8em;width:9em;min-width:5em;max-width:16em;height:32px;margin:0;padding:0;accent-color:var(--accent,#2563eb);cursor:pointer;background:none;border:0;touch-action:pan-y}" +
+		"html body .mes-size.mes-size.mes-size input.mz-n{flex:none;width:4.4em;min-width:0;height:32px;margin:0;padding:0 .35em;box-sizing:border-box;font:inherit;font-size:.92em;text-align:right;border:1px solid rgba(128,140,155,.75);border-radius:6px;background:transparent;font-variant-numeric:tabular-nums}" +
+		".mes-size .mz-n:focus-visible,.mes-size .mz-p button:focus-visible{outline:3px solid var(--accent,#2563eb);outline-offset:1px}" +
+		".mes-size .mz-u{font-size:.82em;opacity:.85}" +
+		".mes-size .mz-p{display:inline-flex;flex-wrap:wrap;gap:3px}" +
+		".mes-size.is-nowrap .mz-p{flex-wrap:nowrap}" +
+		"html body .mes-size.mes-size.mes-size .mz-p button{font:inherit;font-size:.82em;font-weight:600;line-height:1;min-width:32px;min-height:32px;width:auto;height:auto;padding:0 .5em;margin:0;border:1px solid rgba(128,140,155,.55);border-radius:6px;background:transparent;cursor:pointer;box-shadow:none}" +
+		"html body .mes-size.mes-size.mes-size .mz-p button:hover{background:rgba(128,140,155,.22)}" +
+		"html body .mes-size.mes-size.mes-size .mz-p button[aria-pressed=true]{background:rgba(128,140,155,.32);border-color:currentColor;box-shadow:inset 0 0 0 1px currentColor}" +
+		"@media (pointer:coarse){html body .mes-size.mes-size.mes-size .mz-p button{min-width:38px;min-height:38px}html body .mes-size.mes-size.mes-size input.mz-n{height:38px;font-size:16px}html body .mes-size.mes-size.mes-size input.mz-r{height:38px}}" +
+		".mz-ghost{position:absolute;inset:0;z-index:40;pointer-events:none;overflow:hidden;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .25s}" +
+		".mz-ghost.is-on{opacity:1;transition:none}" +
+		".mz-ghost>i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);box-sizing:border-box;font-style:normal;white-space:nowrap;line-height:1}" +
+		".mz-ghost>b{position:absolute;left:50%;top:10px;transform:translateX(-50%);padding:.25em .7em;border-radius:999px;background:rgba(17,24,39,.88);color:#fff!important;font:700 14px/1.3 system-ui,-apple-system,'Segoe UI',Arial,sans-serif;white-space:nowrap}";
+	function css() { if (document.getElementById("mes-size-css")) return; var s = document.createElement("style"); s.id = "mes-size-css"; s.textContent = CSS; document.head.appendChild(s); }
+	function mk(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+	Z.create = function (o) {
+		css();
+		var lo = 0.5, hi = 500, val = 1, pre = [], unit = "px", timer = 0, pend = null, api = {};
+		var root = mk("span", "mes-size" + (o.nowrap ? " is-nowrap" : "")), lab = mk("span", "mz-l"), main = mk("span", "mz-main"), dot = mk("span", "mz-dot"), pip = mk("i"), r = mk("input", "mz-r"), n = mk("input", "mz-n"), u = mk("span", "mz-u"), p = mk("span", "mz-p");
+		root.setAttribute("role", "group"); dot.setAttribute("aria-hidden", "true"); dot.appendChild(pip);
+		r.type = "range"; r.min = 0; r.max = STEPS; r.step = 1; n.type = "text"; n.inputMode = "decimal"; n.autocomplete = "off"; n.spellcheck = false; n.setAttribute("data-no-step", ""); p.setAttribute("role", "group");
+		main.appendChild(dot); main.appendChild(r); main.appendChild(n); main.appendChild(u); root.appendChild(lab); root.appendChild(main); root.appendChild(p);
+		function paint(skip) {
+			if (skip !== "n") n.value = Z.fmt(val);
+			if (skip !== "r") r.value = Z.toPos(val, lo, hi);
+			r.setAttribute("aria-valuetext", Z.fmt(val) + " " + unit); var d = Math.min(26, val); pip.style.width = pip.style.height = d + "px";
+			Array.prototype.forEach.call(p.children, function (b) { b.setAttribute("aria-pressed", Math.abs(+b.getAttribute("data-v") - val) < 0.005 ? "true" : "false"); });
+		}
+		function live(v, src, skip) { val = v; paint(skip); pend = src; if (o.onInput) o.onInput(v, src); }
+		function settle() { clearTimeout(timer); if (pend == null) return; var s = pend; pend = null; if (o.onChange) o.onChange(val, s); }
+		function soon() { clearTimeout(timer); timer = setTimeout(settle, 500); }
+		r.addEventListener("input", function (e) { e.stopPropagation(); live(Z.fromPos(+r.value, lo, hi), "slider", "r"); });
+		r.addEventListener("change", function (e) { e.stopPropagation(); settle(); });
+		r.addEventListener("keydown", function (e) {
+			var d = e.key === "ArrowRight" || e.key === "ArrowUp" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowDown" ? -1 : e.key === "PageUp" ? 2 : e.key === "PageDown" ? -2 : 0;
+			if (!d || e.ctrlKey || e.metaKey || e.altKey) return; e.preventDefault(); e.stopPropagation(); live(Z.step(val, d, lo, hi, Math.abs(d) > 1 || e.shiftKey), "step"); soon();
+		});
+		n.addEventListener("focus", function () { setTimeout(function () { if (document.activeElement === n) n.select(); }, 0); });
+		n.addEventListener("input", function (e) { e.stopPropagation(); var raw = parseFloat(String(n.value).replace(",", ".")), v = Z.parse(n.value, lo, hi); if (v == null || raw < lo) return; live(v, "type", "n"); });
+		function typed() { var v = Z.parse(n.value, lo, hi); if (v != null && v !== val) live(v, "type"); else paint(); settle(); }
+		n.addEventListener("change", function (e) { e.stopPropagation(); typed(); });
+		n.addEventListener("blur", typed);
+		n.addEventListener("keydown", function (e) {
+			if (e.key === "Enter") { e.preventDefault(); typed(); n.select(); }
+			else if (e.key === "ArrowUp" || e.key === "ArrowDown") { e.preventDefault(); live(Z.step(val, e.key === "ArrowUp" ? 1 : -1, lo, hi, e.shiftKey), "step"); soon(); }
+			if (e.key !== "Escape" && e.key !== "Tab") e.stopPropagation();
+		});
+		p.addEventListener("click", function (e) { var b = e.target.closest("button[data-v]"); if (!b) return; e.stopPropagation(); live(+b.getAttribute("data-v"), "preset"); settle(); });
+		api.el = root; api.input = n;
+		api.get = function () { return val; };
+		api.set = function (v) { clearTimeout(timer); pend = null; val = clamp(+v || 0, lo, hi); paint(document.activeElement === n ? "n" : ""); };
+		api.step = function (dir) { live(Z.step(val, dir, lo, hi), "step"); soon(); return val; };
+		api.setup = function (c) {
+			settle();
+			if (c.lo != null) lo = c.lo; if (c.hi != null) hi = c.hi; if (c.unit != null) unit = c.unit;
+			if (c.label != null) { lab.textContent = c.label; r.setAttribute("aria-label", c.label); n.setAttribute("aria-label", c.label + ": type a number"); p.setAttribute("aria-label", c.label + ": quick sizes"); }
+			u.textContent = unit; n.title = "Type any size from " + Z.fmt(lo) + " to " + Z.fmt(hi) + " (↑ ↓ change it, Shift = bigger steps)";
+			if (c.presets) { pre = c.presets; p.innerHTML = ""; pre.forEach(function (x) { var b = mk("button", "", x[0]); b.type = "button"; b.setAttribute("data-v", x[1]); b.title = Z.fmt(x[1]) + " " + unit; b.setAttribute("aria-label", (String(x[0]) === Z.fmt(x[1]) ? "" : x[0] + ", ") + Z.fmt(x[1]) + " " + unit); p.appendChild(b); }); }
+			api.set(c.value != null ? c.value : val); return api;
+		};
+		return api.setup({ lo: o.lo, hi: o.hi, unit: o.unit, label: o.label || "Size", presets: o.presets || [], value: o.value });
+	};
+
+	/* the size as it will look on the picture, over the middle of the stage, gone after a moment */
+	Z.ghost = function (stage, px, o) {
+		if (!stage) return; css(); o = o || {};
+		var g = stage.querySelector(":scope > .mz-ghost"); if (!g) { g = mk("div", "mz-ghost"); g.setAttribute("aria-hidden", "true"); g.appendChild(mk("i")); g.appendChild(mk("b")); stage.appendChild(g); stage.addEventListener("pointerdown", function () { Z.hideGhost(stage); }, true); }
+		var i = g.firstChild, c = o.color || "#2563eb", k = o.kind || "dot", s = i.style; i.textContent = ""; s.cssText = "";
+		if (k === "text") { i.textContent = "Aa"; s.font = "700 " + Math.max(1, px) + "px system-ui,-apple-system,'Segoe UI',Arial,sans-serif"; s.setProperty("color", c, "important"); s.textShadow = "0 0 2px #fff,0 0 2px #fff,0 0 3px rgba(0,0,0,.6)"; }
+		else {
+			s.width = s.height = Math.max(0.5, px) + "px"; s.borderRadius = k === "blocks" ? "0" : "50%"; s.boxShadow = "0 0 0 1px #fff,0 0 0 2px rgba(0,0,0,.65)";
+			if (k === "dot") { s.background = c; s.opacity = String(o.alpha || 0.85); } else s.background = "rgba(128,140,155,.35)";
+		}
+		g.lastChild.textContent = o.label || ""; g.lastChild.hidden = !o.label; g.classList.add("is-on"); clearTimeout(g._t); g._t = setTimeout(function () { g.classList.remove("is-on"); }, o.ms || 900);
+	};
+	Z.hideGhost = function (stage) { var g = stage && stage.querySelector(":scope > .mz-ghost"); if (g) { clearTimeout(g._t); g.classList.remove("is-on"); } };
+
+	if (typeof module !== "undefined" && module.exports) module.exports = Z;
+	if (G && !G.MESSize) G.MESSize = Z;
+})(typeof window !== "undefined" ? window : null);
 
 /* MES Draw (mes.fm/draw): the page. The maths lives in lib.js (MESDraw). One canvas shows the desk, the page (background + paper lines),
  * the drawing (an "ink" canvas, so the eraser can rub out ink but never the paper) and the selection handles. Objects are never changed in
@@ -596,8 +730,10 @@ var MESImg = (function () {
 
 	/* ---------- settings ---------- */
 	var S = { tool: "brush", brush: "pen", c: "#1e1e1e", fOn: false, fc: "#ffd43b", w: 6, ew: 34, sw: 5, o: 1, kind: "rect", dash: false, font: FONTS[0][0], fs: 56, b: false, i: false, al: "l", sOn: false, sc: "#000000",
-		sym: "off", smooth: 50, emode: "rub", recent: [], tab: "shapes", side: true, menuOff: false, toolsOff: false, fab: null, sw: 0, sh: 0, fmt: "png", scale: 1, what: "page", xbg: true, xpaper: true, last: "" };
-	try { var sv = JSON.parse(localStorage.getItem(KEY) || "null"); if (sv) Object.keys(S).forEach(function (k) { if (sv[k] !== undefined) S[k] = sv[k]; }); } catch (e) {}
+		sym: "off", smooth: 50, emode: "rub", recent: [], tab: "shapes", side: true, menuOff: false, toolsOff: false, fab: null, scw: 0, sh: 0, fmt: "png", scale: 1, what: "page", xbg: true, xpaper: true, last: "" };
+	try { var sv = JSON.parse(localStorage.getItem(KEY) || "null"); if (sv) Object.keys(S).forEach(function (k) { if (sv[k] !== undefined) S[k] = sv[k]; });
+		/* until 2026-12-21 the side panel's width was saved under the line width's name (new shapes had no line, or one as wide as the panel) */
+		if (sv && sv.scw === undefined) { S.scw = sv.sw >= 150 ? sv.sw : 0; if (!(sv.sw > 0 && sv.sw < 150)) S.sw = 5; } } catch (e) {}
 	var saveTimerS = 0;
 	function saveS() { clearTimeout(saveTimerS); saveTimerS = setTimeout(function () { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }, 250); }
 
@@ -704,7 +840,7 @@ var MESImg = (function () {
 		if (o.bgc) { var bx = o.x + (o.al === "c" ? -tw / 2 : o.al === "r" ? -tw : 0), pad = o.size * 0.25; c.fillStyle = o.bgc; c.beginPath(); if (c.roundRect) c.roundRect(bx - pad, o.y - pad, tw + 2 * pad, th + 2 * pad, pad); else c.rect(bx - pad, o.y - pad, tw + 2 * pad, th + 2 * pad); c.fill(); }
 		lines.forEach(function (l, i) {
 			var y = o.y + i * lh + o.size * 0.92;
-			if (o.sc) { c.lineWidth = Math.max(2, o.size * 0.08) * 2; c.lineJoin = "round"; c.strokeStyle = o.sc; c.strokeText(l, o.x, y); }
+			if (o.sc) { c.lineWidth = D.textOut(o.size) * 2; c.lineJoin = "round"; c.strokeStyle = o.sc; c.strokeText(l, o.x, y); }
 			c.fillStyle = o.c; c.fillText(l, o.x, y);
 		});
 	}
@@ -914,7 +1050,7 @@ var MESImg = (function () {
 	}
 	/* whole-object eraser */
 	function eraseAt(b) {
-		var o = hit(b[0], b[1], Math.max(4, S.ew / 2 * view.s)); if (!o) return;
+		var o = hit(b[0], b[1], Math.max(2, S.ew / 2 * view.s)); if (!o) return;
 		var ids = withGroup([o.id]); doc.objs = doc.objs.filter(function (x) { return ids.indexOf(x.id) < 0; }); sel = sel.filter(function (id) { return ids.indexOf(id) < 0; }); op.hitAny = true; dirty();
 	}
 	/* shapes */
@@ -978,7 +1114,9 @@ var MESImg = (function () {
 		if (e.key === "Escape") { e.preventDefault(); var fresh = editing && editing.fresh; editing = null; ted.hidden = true; if (fresh) { /* nothing made */ } dirty(); cv.focus(); return; }
 		if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); finishText(); cv.focus(); }
 	});
-	ted.addEventListener("blur", function () { setTimeout(function () { if (editing && document.activeElement !== ted) finishText(); }, 0); });
+	/* using the colour / size row while typing keeps the text open, so the change goes to the words being typed */
+	function leftText() { setTimeout(function () { var ae = document.activeElement; if (editing && ae !== ted && !$("dr-opts").contains(ae)) finishText(); }, 0); }
+	ted.addEventListener("blur", leftText); $("dr-opts").addEventListener("focusout", leftText);
 	function finishText() {
 		if (!editing) return; var ed = editing, s = ted.value.replace(/\s+$/, ""); editing = null; ted.hidden = true;
 		if (ed.fresh) { if (!s) { dirty(); return; } var o = prep(clone(ed.obj, { s: s })); doc.objs = doc.objs.concat([o]); sel = [o.id]; afterMake(); return; }
@@ -1062,15 +1200,24 @@ var MESImg = (function () {
 		var cls = SHAPE_TOOL[t] ? "shape" : t === "fill" || t === "picker" || t === "hand" ? "none" : t;
 		Array.prototype.forEach.call(document.querySelectorAll("#dr-opts [data-for]"), function (g) { var f = " " + g.getAttribute("data-for") + " "; g.hidden = f.indexOf(" " + cls + " ") < 0 && !(cls === "select" && false); });
 		// size slider label / range by tool
-		var wl = $("dr-wl"), w2 = $("dr-w2");
-		if (t === "eraser") { wl.textContent = "Size"; w2.min = 4; w2.max = 200; w2.value = S.ew; }
-		else if (cls === "shape") { wl.textContent = "Line"; w2.min = 0; w2.max = 60; w2.value = S.sw; }
-		else { wl.textContent = "Size"; w2.min = 1; w2.max = 120; w2.value = S.w; }
-		$("dr-wv").textContent = w2.value;
+		if (t === "eraser") szUse("eraser", S.ew); else if (cls === "shape") szUse("line", S.sw); else szUse("brush", S.w);
 		if (t !== "select") { /* keep the selection visible but faint */ }
 		uiKind(); uiSel(); dirty(false);
 		tip({ brush: "Draw. Hold Shift for a straight line.", eraser: S.emode === "rub" ? "Rub out (paper lines stay)" : "Touch a line, shape or text to remove it", fill: "Click something to paint it, or the page to change its colour", picker: "Click the drawing to take a colour", hand: "Drag to move around", text: "Click where the text should go", select: "Click or drag a box to select. Drag to move.", shape: "Drag to draw. Shift = square / circle, Alt = from the centre" }[cls] || (cls === "shape" ? "" : ""));
 	}
+	/* sizes: presets + slider + a typed number (tool_apps_src/size-control). One control for brush, eraser and line width, one for text */
+	var SZ = { brush: { label: "Size", lo: 0.3, hi: 500, presets: szPre([1, 3, 6, 12, 30, 80, 200]) }, eraser: { label: "Size", lo: 1, hi: 800, presets: szPre([5, 15, 35, 80, 200, 500]) }, line: { label: "Line", lo: 0, hi: 500, presets: [["None", 0]].concat(szPre([1, 3, 5, 10, 25, 60])) } }, szKind = "";
+	function szPre(a) { return a.map(function (v) { return [String(v), v]; }); }
+	var szC = window.MESSize.create({ unit: "px", onInput: function (v) {
+		if (styleSel("w", v)) return;
+		if (S.tool === "eraser") S.ew = v; else if (S.tool === "shape" || SHAPE_TOOL[S.tool]) S.sw = v; else S.w = v; saveS(); dirty(false);
+		window.MESSize.ghost(stage, v * view.s, { kind: S.tool === "eraser" ? "ring" : "dot", color: S.c, label: window.MESSize.fmt(v) + " px" });
+	} });
+	var fsC = window.MESSize.create({ unit: "px", label: "Size", lo: 2, hi: 2000, value: S.fs, presets: szPre([16, 32, 56, 100, 200, 500]), onInput: function (v) {
+		S.fs = v; saveS(); if (styleSel("fs", v)) return; if (editing) { editing.obj = clone(editing.obj, { size: v }); placeEditor(); return; }
+		window.MESSize.ghost(stage, v * view.s, { kind: "text", color: S.c, label: window.MESSize.fmt(v) + " px" });
+	}, onChange: function (v, src) { if (editing && src !== "type" && src !== "step") ted.focus(); } });
+	function szUse(kind, v) { if (szKind !== kind) { szKind = kind; var c = SZ[kind]; szC.setup({ label: c.label, lo: c.lo, hi: c.hi, presets: c.presets, value: v }); } else if (Math.abs(szC.get() - v) > 0.001) szC.set(v); }
 	function uiSel() {
 		var has = sel.length > 0 && S.tool === "select"; $("dr-selacts").hidden = !has;
 		if (has) {
@@ -1081,9 +1228,9 @@ var MESImg = (function () {
 			var allg = l.length > 1 && l.every(function (x) { return x.g && x.g === l[0].g; }); $("dr-group").textContent = allg ? "Ungroup" : "Group";
 			if (o && l.length === 1) {
 				if (o.c) setSw("dr-cdot", o.c);
-				if (o.t === "shape") { $("dr-w2").min = 0; $("dr-w2").max = 60; $("dr-w2").value = o.sw; $("dr-wv").textContent = o.sw; $("dr-fon").checked = !!o.f; if (o.f) setSw("dr-fdot", o.f); }
-				else if (o.t === "path") { $("dr-w2").min = 1; $("dr-w2").max = 120; $("dr-w2").value = o.w; $("dr-wv").textContent = Math.round(o.w); }
-				if (o.t === "text") { $("dr-fs").value = Math.round(o.size); $("dr-font").value = o.font; $("dr-bold").setAttribute("aria-pressed", String(!!o.b)); $("dr-ital").setAttribute("aria-pressed", String(!!o.i)); segSet("dr-al", o.al || "l"); $("dr-son").checked = !!o.sc; $("dr-fon").checked = !!o.bgc; }
+				if (o.t === "shape") { szUse("line", o.sw); $("dr-fon").checked = !!o.f; if (o.f) setSw("dr-fdot", o.f); }
+				else if (o.t === "path") szUse(o.brush === "erase" ? "eraser" : "brush", o.w);
+				if (o.t === "text") { fsC.set(o.size); $("dr-font").value = o.font; $("dr-bold").setAttribute("aria-pressed", String(!!o.b)); $("dr-ital").setAttribute("aria-pressed", String(!!o.i)); segSet("dr-al", o.al || "l"); $("dr-son").checked = !!o.sc; $("dr-fon").checked = !!o.bgc; }
 				$("dr-o").value = Math.round((o.o == null ? 1 : o.o) * 100); $("dr-ov").textContent = $("dr-o").value + "%";
 			}
 		} else if (S.tool === "select") Array.prototype.forEach.call(document.querySelectorAll("#dr-opts [data-for]"), function (g) { g.hidden = true; });
@@ -1109,14 +1256,10 @@ var MESImg = (function () {
 		$("dr-fbtn").addEventListener("click", function () { $("dr-f").click(); });
 		$("dr-f").addEventListener("input", function () { S.fc = this.value; setSw("dr-fdot", S.fc); S.fOn = true; $("dr-fon").checked = true; saveS(); styleSel("f", S.fc); });
 		$("dr-fon").addEventListener("change", function () { S.fOn = this.checked; saveS(); styleSel("f", S.fOn ? S.fc : null); });
-		$("dr-w2").addEventListener("input", function () {
-			var v = +this.value; $("dr-wv").textContent = v;
-			if (styleSel("w", v)) return;
-			if (S.tool === "eraser") S.ew = v; else if (S.tool === "shape" || SHAPE_TOOL[S.tool]) S.sw = v; else S.w = v; saveS(); dirty(false);
-		});
+		$("dr-wh").appendChild(szC.el); $("dr-fsh").appendChild(fsC.el);
 		$("dr-o").addEventListener("input", function () { var v = +this.value / 100; $("dr-ov").textContent = this.value + "%"; if (!styleSel("o", v)) { S.o = v; saveS(); } });
 		$("dr-brush").innerHTML = D.BRUSHES.map(function (b) { return '<option value="' + b[0] + '" title="' + b[2] + '">' + b[1] + "</option>"; }).join("");
-		$("dr-brush").value = S.brush; $("dr-brush").addEventListener("change", function () { S.brush = this.value; if (S.brush === "hl" && S.w < 14) { S.w = 22; $("dr-w2").value = 22; $("dr-wv").textContent = 22; } saveS(); });
+		$("dr-brush").value = S.brush; $("dr-brush").addEventListener("change", function () { S.brush = this.value; if (S.brush === "hl" && S.w < 14) { S.w = 22; szUse("brush", 22); } saveS(); });
 		$("dr-sym").value = S.sym; $("dr-sym").addEventListener("change", function () { S.sym = this.value; saveS(); dirty(false); if (S.sym !== "off") tip("Symmetry around the middle of the page"); });
 		$("dr-smooth").value = S.smooth; $("dr-smooth").addEventListener("input", function () { S.smooth = +this.value; saveS(); });
 		segSet("dr-emode", S.emode); segWire("dr-emode", function (v) { S.emode = v; saveS(); setTool("eraser"); });
@@ -1124,7 +1267,6 @@ var MESImg = (function () {
 		$("dr-dash").checked = S.dash; $("dr-dash").addEventListener("change", function () { S.dash = this.checked; saveS(); styleSel("dash", S.dash); });
 		$("dr-font").innerHTML = FONTS.map(function (f) { return '<option value="' + f[0].replace(/"/g, "&quot;") + '" style="font-family:' + f[0].replace(/"/g, "&quot;") + '">' + f[1] + "</option>"; }).join("");
 		$("dr-font").value = S.font; $("dr-font").addEventListener("change", function () { S.font = this.value; saveS(); styleSel("font", S.font); if (editing) { editing.obj = clone(editing.obj, { font: S.font }); placeEditor(); } });
-		$("dr-fs").value = S.fs; $("dr-fs").addEventListener("input", function () { var v = Math.max(6, Math.min(600, +this.value || 48)); S.fs = v; saveS(); styleSel("fs", v); if (editing) { editing.obj = clone(editing.obj, { size: v }); placeEditor(); } });
 		function tg(id, key) { var b = $(id); b.setAttribute("aria-pressed", String(!!S[key])); b.addEventListener("click", function () { var on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", String(on)); S[key] = on; saveS(); styleSel(key, on); if (editing) { var p = {}; p[key] = on; editing.obj = clone(editing.obj, p); placeEditor(); } }); }
 		tg("dr-bold", "b"); tg("dr-ital", "i");
 		segSet("dr-al", S.al); segWire("dr-al", function (v) { S.al = v; saveS(); styleSel("al", v); if (editing) { editing.obj = clone(editing.obj, { al: v }); placeEditor(); } });
@@ -1227,7 +1369,7 @@ var MESImg = (function () {
 		var ph = vw <= 900 || vh <= 520, land = vh <= 520 && vw > vh * 1.15;
 		var was = root.className;
 		root.classList.toggle("dr-ph", ph); root.classList.toggle("dr-land", land);
-		if (S.sw) root.style.setProperty("--dr-scol", S.sw + "px"); else root.style.removeProperty("--dr-scol");
+		if (S.scw) root.style.setProperty("--dr-scol", S.scw + "px"); else root.style.removeProperty("--dr-scol");
 		if (S.sh) root.style.setProperty("--dr-sh", S.sh + "px"); else root.style.removeProperty("--dr-sh");
 		var col = !land && ph; $("dr-sgrip").setAttribute("aria-orientation", col ? "horizontal" : "vertical");
 		placeFab();
@@ -1284,7 +1426,7 @@ var MESImg = (function () {
 		g.addEventListener("pointermove", function (e) {
 			if (!gd || e.pointerId !== gd.id) return;
 			if (gd.col) { var h = Math.round(gd.r.height + gd.y0 - e.clientY); S.sh = Math.max(90, Math.min(Math.round(window.innerHeight * 0.75), h)); root.style.setProperty("--dr-sh", S.sh + "px"); }
-			else { var w = Math.round(gd.r.width + gd.x0 - e.clientX); S.sw = Math.max(150, Math.min(Math.round(gd.mr.width * 0.6), w)); root.style.setProperty("--dr-scol", S.sw + "px"); }
+			else { var w = Math.round(gd.r.width + gd.x0 - e.clientX); S.scw = Math.max(150, Math.min(Math.round(gd.mr.width * 0.6), w)); root.style.setProperty("--dr-scol", S.scw + "px"); }
 			resize();
 		});
 		function gend(e) {
@@ -1292,14 +1434,14 @@ var MESImg = (function () {
 			saveS(); layout(); resize();
 		}
 		g.addEventListener("pointerup", gend); g.addEventListener("pointercancel", gend);
-		g.addEventListener("dblclick", function () { S.sw = 0; S.sh = 0; saveS(); layout(); setTimeout(resize, 0); });
+		g.addEventListener("dblclick", function () { S.scw = 0; S.sh = 0; saveS(); layout(); setTimeout(resize, 0); });
 		g.addEventListener("keydown", function (e) {
 			var c = col(), k = e.key, st = e.shiftKey ? 60 : 20, d = 0;
 			if (c && (k === "ArrowUp" || k === "ArrowDown")) d = k === "ArrowUp" ? st : -st;
 			else if (!c && (k === "ArrowLeft" || k === "ArrowRight")) d = k === "ArrowLeft" ? st : -st;
-			else if (k === "Enter") { S.sw = 0; S.sh = 0; } else return;
+			else if (k === "Enter") { S.scw = 0; S.sh = 0; } else return;
 			e.preventDefault();
-			if (d) { var r = side.getBoundingClientRect(); if (c) S.sh = Math.max(90, Math.round(r.height + d)); else S.sw = Math.max(150, Math.round(r.width + d)); }
+			if (d) { var r = side.getBoundingClientRect(); if (c) S.sh = Math.max(90, Math.round(r.height + d)); else S.scw = Math.max(150, Math.round(r.width + d)); }
 			saveS(); layout(); setTimeout(resize, 0);
 		});
 		window.addEventListener("resize", layout);
@@ -1474,7 +1616,7 @@ var MESImg = (function () {
 		else if (k.indexOf("Arrow") === 0 && sel.length) { var st = (e.shiftKey ? 10 : 1); nudge(k === "ArrowLeft" ? -st : k === "ArrowRight" ? st : 0, k === "ArrowUp" ? -st : k === "ArrowDown" ? st : 0); }
 		else if (k === " ") { if (!spaceDown) { spaceDown = true; cv.style.cursor = "grab"; } }
 		else if (k === "+" || k === "=") zoomAt(1.25, W / 2, H / 2); else if (k === "-" || k === "_") zoomAt(0.8, W / 2, H / 2); else if (k === "0") fit();
-		else if (k === "[" || k === "]") { var w2 = $("dr-w2"); w2.value = Math.max(+w2.min, Math.min(+w2.max, +w2.value + (k === "]" ? 1 : -1) * Math.max(1, Math.round(+w2.value * 0.15)))); w2.dispatchEvent(new Event("input")); tip("Size " + w2.value); }
+		else if (k === "[" || k === "]") { var zc = S.tool === "text" ? fsC : szC; tip("Size " + window.MESSize.fmt(zc.step(k === "]" ? 1 : -1))); }
 		else { var map = { v: "select", h: "hand", b: "brush", p: "brush", e: "eraser", s: "shape", r: "rect", o: "ellipse", l: "line", a: "arrow", t: "text", f: "fill", i: "picker" }; var tl = map[k.toLowerCase()]; if (tl) setTool(tl); else if (k === "m" || k === "M") { S.menuOff = !S.menuOff; saveS(); uiHide(); } else done = false; }
 		if (done) e.preventDefault();
 	});

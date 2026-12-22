@@ -9,7 +9,7 @@
 	function $(id) { return document.getElementById(id); }
 	function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 	var UKEY = "mes-notes:ui";
-	var ui = { tool: "type", pen: 0, pens: N.PENS.map(function (p) { return Object.assign({ k: "pen" }, p); }), press: true, finger: false, cur: true, mcur: false, light: false, panes: true, sw: 0, pw: 0, z: 1, right: false, toc: false, tocm: "", tw: 0, hs: false, hp: false, nobar: false, popt: true, autopen: true };
+	var ui = { tool: "type", pen: 0, pens: N.PENS.map(function (p) { return Object.assign({ k: "pen" }, p); }), press: true, finger: false, cur: true, mcur: false, light: false, panes: true, sw: 0, pw: 0, z: 1, right: false, toc: false, tocm: "", tw: 0, hs: false, hp: false, nobar: false, popt: true, autopen: true, es: 16 };
 	try { var u0 = JSON.parse(localStorage.getItem(UKEY) || "null"); if (u0) { ui = Object.assign(ui, u0); if (!Array.isArray(ui.pens) || !ui.pens.length) ui.pens = N.PENS.slice(); } } catch (e) { /* ignore */ }
 	function saveUi() { try { localStorage.setItem(UKEY, JSON.stringify(ui)); } catch (e) { /* ignore */ } }
 
@@ -642,16 +642,24 @@
 	}
 	sortPens();
 	var HL_ICO = '<svg viewBox="0 0 24 24" width="1.55em" height="1.55em" aria-hidden="true"><path d="M14.5 3.5l6 6-8.2 8.2-6-6z" fill="currentColor"/><path d="M6.3 11.7l6 6-2.3 2.3H5.5l-1.8-1.8v-4.2z" fill="currentColor" opacity=".7"/><path d="M14.5 3.5l6 6-8.2 8.2-6-6zM6.3 11.7l6 6-2.3 2.3H5.5l-1.8-1.8v-4.2z" fill="none" stroke="rgba(0,0,0,.45)" stroke-width="1.2" stroke-linejoin="round"/><path d="M3 21.5h8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" opacity=".55"/></svg>';
+	/* pen, highlighter and eraser size: presets + slider + a typed number (tool_apps_src/size-control). Pen sizes are page px, the eraser's are screen px */
+	var SZ = { pen: [0.1, 300, [0.5, 1, 2.2, 4, 8, 20, 60]], hl: [0.5, 500, [6, 14, 24, 50, 120]], eraser: [2, 500, [6, 16, 40, 100, 250]] }, szKind = "";
+	var szC = window.MESSize.create({ label: "Size", unit: "px", onInput: function (v) {
+		var er = ui.tool === "eraser", p = curPen(); if (er) ui.es = v; else p.s = v; saveUi();
+		window.MESSize.ghost(stage, er ? v : v * ui.z, { kind: er ? "ring" : "dot", alpha: !er && p.k === "hl" ? 0.45 : 0, color: er ? "" : inkColor(p.c), label: window.MESSize.fmt(v) + " px" });
+	} });
+	$("nt-szh").appendChild(szC.el);
+	function szUse(kind, v) { if (szKind !== kind) { szKind = kind; var c = SZ[kind]; szC.setup({ lo: c[0], hi: c[1], presets: c[2].map(function (x) { return [String(x), x]; }), value: v }); } else if (Math.abs(szC.get() - v) > 0.001) szC.set(v); }
 	function paintTools() {
 		$("nt-pens").innerHTML = ui.pens.map(function (p, i) { return '<button type="button" class="nt-b nt-pen' + (p.k === "hl" ? " is-hl" : "") + (ui.tool === "pen" && ui.pen === i ? " is-on" : "") + '" data-pen="' + i + '" title="' + (p.k === "hl" ? "Highlighter" : "Pen") + " " + (i + 1) + ' (double-click to change)">' + (p.k === "hl" ? '<b class="nt-hlico" style="color:' + esc(inkColor(p.c)) + '">' + HL_ICO + '</b>' : '<i style="background:' + esc(inkColor(p.c)) + '"></i>') + '</button>'; }).join("") + '<button type="button" class="nt-b" id="nt-addpen" title="Add a pen">＋</button>';
 		root.querySelectorAll(".nt-tool").forEach(function (b) { b.classList.toggle("is-on", b.dataset.tool === ui.tool); });
-		var showOpt = ui.tool === "pen" && ui.popt !== false; $("nt-penopt").hidden = !showOpt;
-		if (showOpt) {
+		var showOpt = (ui.tool === "pen" || ui.tool === "eraser") && ui.popt !== false; $("nt-penopt").hidden = !showOpt; $("nt-swatches").hidden = ui.tool === "eraser";
+		if (showOpt && ui.tool === "eraser") { szUse("eraser", ui.es); placePenopt(); }
+		else if (showOpt) {
 			var p = curPen(), cols = ["auto", "#d62828", "#1e6fd9", "#2e9d3b", "#8e44ad", "#e67e22", "#ffd400", "#ff66c4", "#00b8d4", "#ffffff"];
 			$("nt-swatches").innerHTML = cols.map(function (c) { return '<button type="button" class="nt-sw' + (p.c === c ? " is-on" : "") + '" data-c="' + c + '" title="' + (c === "auto" ? "Black (white in dark mode)" : c) + '" style="background:' + (c === "auto" ? "linear-gradient(135deg,#111 50%,#eee 50%)" : c) + '"></button>'; }).join("") + '<span class="nt-sw nt-swc" title="Any colour"><input type="color" id="nt-anyc" value="' + (/^#[0-9a-f]{6}$/i.test(p.c) ? p.c : "#000000") + '"></span>' +
 				'<button type="button" class="nt-b" id="nt-pkind" title="Pen or highlighter">' + (p.k === "hl" ? "▮ Highlighter" : "✎ Pen") + "</button>" + (ui.pens.length > 1 ? '<button type="button" class="nt-b" id="nt-pdel" title="Remove this pen">🗑</button>' : "");
-			$("nt-size").value = Math.min(24, p.s); if (document.activeElement !== $("nt-sizev")) $("nt-sizev").value = +(+p.s).toFixed(1);
-			placePenopt();
+			szUse(p.k === "hl" ? "hl" : "pen", p.s); placePenopt();
 		}
 		root.classList.toggle("nt-inking", !!INK[ui.tool]); if (lastDev) setDev(lastDev);
 		root.classList.toggle("nt-hand", ui.tool === "hand");
@@ -671,7 +679,8 @@
 	function setTool(t, pen) { autoPen = false; barrelPrev = null; if (pen != null) ui.pen = pen; ui.tool = t; if (t !== "lasso") { sel = null; paintSel(); } saveUi(); paintTools(); if (INK[t] && !(lastDev === "mouse" && devTool("mouse") === "type") && document.activeElement && document.activeElement.isContentEditable) document.activeElement.blur(); }
 	root.querySelector(".nt-tools").addEventListener("click", function (e) {
 		var b = e.target.closest("button"); if (!b) return;
-		if (b.dataset.tool) setTool(b.dataset.tool);
+		if (b.dataset.tool === "eraser" && ui.tool === "eraser") { ui.popt = ui.popt === false; $("nt-o-popt").checked = ui.popt; saveUi(); paintTools(); } /* again = show / hide its size */
+		else if (b.dataset.tool) setTool(b.dataset.tool);
 		else if (b.dataset.pen != null) { var i = +b.dataset.pen; if (ui.tool === "pen" && ui.pen === i) { ui.popt = ui.popt === false; $("nt-o-popt").checked = ui.popt; saveUi(); paintTools(); return; } setTool("pen", i); }
 		else if (b.id === "nt-addpen") { ui.pens.push({ c: "#1e6fd9", s: 2.2, k: "pen" }); var np = ui.pens[ui.pens.length - 1]; ui.pen = ui.pens.length - 1; sortPens(); setTool("pen", ui.pens.indexOf(np)); }
 	});
@@ -683,12 +692,6 @@
 	});
 	$("nt-penopt").addEventListener("input", function (e) { if (e.target.id === "nt-anyc") { curPen().c = e.target.value; saveUi(); var pb = root.querySelector(".nt-pen.is-on i"); if (pb) pb.style.background = e.target.value; } });
 	$("nt-penopt").addEventListener("change", function (e) { if (e.target.id === "nt-anyc") paintTools(); });
-	$("nt-size").addEventListener("input", function () { curPen().s = +this.value; $("nt-sizev").value = +(+this.value).toFixed(1); saveUi(); });
-	/* a size can also be typed (0.3 to 60, past the slider's 24) */
-	function typedSize(commit) { var el = $("nt-sizev"), v = parseFloat(String(el.value).replace(",", ".")); if (!isFinite(v) || v <= 0) { if (commit) el.value = +(+curPen().s).toFixed(1); return; } v = Math.max(0.3, Math.min(60, Math.round(v * 10) / 10)); curPen().s = v; $("nt-size").value = Math.min(24, v); if (commit) el.value = v; saveUi(); }
-	$("nt-sizev").addEventListener("input", function () { typedSize(false); });
-	$("nt-sizev").addEventListener("change", function () { typedSize(true); });
-	$("nt-sizev").addEventListener("keydown", function (e) { if (e.key === "Enter") { typedSize(true); this.blur(); } e.stopPropagation(); });
 
 	/* ---------- undo ---------- */
 	var hist = [], redo = [];
@@ -717,7 +720,7 @@
 	function showCursor(e, drawing) {
 		var isPen = e.pointerType === "pen";
 		var et = devTool(e.pointerType);
-		var want = (et === "pen" || et === "laser" || et === "eraser") && ((isPen && ui.cur) || (!isPen && e.pointerType === "mouse" && ui.mcur));
+		var want = et === "eraser" && ui.tool === "eraser" || (et === "pen" || et === "laser" || et === "eraser") && ((isPen && ui.cur) || (!isPen && e.pointerType === "mouse" && ui.mcur));
 		var big = ui.mcur && e.pointerType === "mouse" && !INK[et];
 		if (!want && !big) { if (!cursorEl.hidden) cursorEl.hidden = true; root.classList.remove("nt-hidecur"); return; }
 		/* read the layout before writing any style: a read after a write makes the browser lay the page out again on every pen move */
@@ -725,7 +728,7 @@
 		if (big) { cursorEl.className = "nt-cursor is-big"; cursorEl.style.background = ""; }
 		else {
 			cursorEl.className = "nt-cursor";
-			w = ui.tool === "eraser" ? 18 : ui.tool === "laser" ? 10 : Math.max(6, N.widthAt(p.s, drawing ? e.pressure : 0.5, ui.press) * ui.z);
+			w = ui.tool === "eraser" ? Math.max(4, ui.es + 2) : ui.tool === "laser" ? 10 : Math.max(6, N.widthAt(p.s, drawing ? e.pressure : 0.5, ui.press) * ui.z);
 			cursorEl.style.width = cursorEl.style.height = w + "px";
 			cursorEl.style.background = ui.tool === "eraser" ? "rgba(255,255,255,0.6)" : ui.tool === "laser" ? "#ff2a2a" : inkColor(p.c);
 		}
@@ -822,7 +825,7 @@
 		var r = pg.getBoundingClientRect(); /* once per move, before anything is written */
 		var evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e]; if (!evs.length) evs = [e];
 		/* the eraser checks the whole path between two pen samples, so a quick swipe can't jump over a line */
-		if (live.tool === "eraser") { evs.forEach(function (ev) { var q = toPage(ev, r), lp = live.lp || q, d = Math.hypot(q.x - lp.x, q.y - lp.y), st = 6 / ui.z, n = Math.min(40, Math.ceil(d / st)); for (var k = 1; k <= n; k++) eraseAt({ x: lp.x + (q.x - lp.x) * k / n, y: lp.y + (q.y - lp.y) * k / n }); if (!n) eraseAt(q); live.lp = q; }); showCursor(e, true); return; }
+		if (live.tool === "eraser") { evs.forEach(function (ev) { var q = toPage(ev, r), lp = live.lp || q, d = Math.hypot(q.x - lp.x, q.y - lp.y), st = Math.max(1.5, Math.min(40, ui.es * 0.375)) / ui.z, n = Math.min(ui.es < 16 ? 120 : 40, Math.ceil(d / st)); for (var k = 1; k <= n; k++) eraseAt({ x: lp.x + (q.x - lp.x) * k / n, y: lp.y + (q.y - lp.y) * k / n }); if (!n) eraseAt(q); live.lp = q; }); showCursor(e, true); return; }
 		if (live.tool === "scale") { scaleSel(live, toPage(e, r)); return; }
 		if (live.tool === "move") { var q = toPage(e, r), dx = q.x - live.x, dy = q.y - live.y; if (dx || dy) { N.moveItems(page, sel, dx, dy); page.ink.forEach(function (s) { if (sel.ink.indexOf(s.id) >= 0) s._b = null; }); sel.blocks.forEach(function (id) { var b = N.find(page.blocks, id), el = blockEl(id); if (b && el) placeBlock(el, b); }); live.x = q.x; live.y = q.y; live.moved = true; drawInkNow(); } return; }
 		if (live.tool === "lasso") { evs.forEach(function (ev) { var q = toPage(ev, r); live.p.push(q.x, q.y); }); drawLive(); return; }
@@ -914,7 +917,7 @@
 	}
 	function fadeLaser() { if (fadeLaser.on) return; fadeLaser.on = 1; (function tick() { var t = now(); laser = laser.filter(function (s) { return t - s.t < 1300; }); drawLive(); if (laser.length) requestAnimationFrame(tick); else fadeLaser.on = 0; })(); }
 	function eraseAt(p) {
-		var hits = N.eraseHits(page.ink, p.x, p.y, 8 / ui.z);
+		var hits = N.eraseHits(page.ink, p.x, p.y, ui.es / 2 / ui.z);
 		if (!hits.length) return;
 		page.ink = page.ink.filter(function (s) { return hits.indexOf(s.id) < 0; }); live.hit += hits.length; drawInkNow();
 	}
@@ -1408,11 +1411,12 @@
 		var tx = editing(); if (!tx) return; var sl = getSelection(); if (!sl.rangeCount) return; var r = sl.getRangeAt(0); if (!tx.contains(r.startContainer)) return;
 		fmtTx = tx; fmtRange = r.cloneRange(); showFmt(r, tx);
 	});
-	function ptOf(px) { return Math.round(px * 0.75 * 2) / 2; }
+	function ptOf(px) { return Math.round(px * 0.75 * 10) / 10; }
 	function showFmt(r, tx) {
 		var el = r.startContainer.nodeType === 1 ? r.startContainer : r.startContainer.parentNode; if (!el || !el.isConnected) return;
 		var cs = getComputedStyle(el);
 		if (document.activeElement !== fontBox) fontBox.value = String(ptOf(parseFloat(cs.fontSize) || 16));
+		if ($("nt-fszmenu").hidden) tszC.set(ptOf(parseFloat(cs.fontSize) || 16));
 		var own = el.closest("[data-ff]"); fontName.textContent = own && tx.contains(own) && FC ? FC.familyOf(own.style.fontFamily) || "Default font" : "Default font";
 		fontName.style.fontFamily = own && tx.contains(own) ? own.style.fontFamily : "";
 	}
@@ -1430,7 +1434,7 @@
 	function selectNodes(list) { if (!list.length) return; var r = document.createRange(); r.setStartBefore(list[0]); r.setEndAfter(list[list.length - 1]); var sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); }
 	function afterFmt(tx) { followText(tx, ""); var sl = getSelection(); if (sl.rangeCount) fmtRange = sl.getRangeAt(0).cloneRange(); syncText(tx.closest(".nt-blk")); touchPage(true); layout(); }
 	function applySize(pt) {
-		pt = Math.max(1, Math.min(400, Math.round(pt * 2) / 2)); var tx = backToText(); if (!tx) return; var px = Math.round(pt * 4 / 3 * 100) / 100 + "px";
+		pt = Math.max(0.5, Math.min(1000, Math.round(pt * 10) / 10)); var tx = backToText(); if (!tx) return; var px = Math.round(pt * 4 / 3 * 100) / 100 + "px";
 		if (getSelection().getRangeAt(0).collapsed) { caretSpan(tx, "font-size", px, "data-fs"); afterFmt(tx); return; }
 		document.execCommand("styleWithCSS", false, false); document.execCommand("fontSize", false, "7");
 		var made = [];
@@ -1443,6 +1447,11 @@
 		});
 		selectNodes(made); afterFmt(tx);
 	}
+	/* the ▾ next to the box: quick sizes and a slider; the words change when it is let go */
+	var tszC = window.MESSize.create({ label: "Text size", unit: "pt", lo: 0.5, hi: 1000, value: 12, presets: [6, 9, 12, 18, 28, 48, 96, 200].map(function (v) { return [String(v), v]; }),
+		onInput: function (v) { window.MESSize.ghost(stage, v * 4 / 3 * ui.z, { kind: "text", color: "#6d3fc4", label: window.MESSize.fmt(v) + " pt" }); },
+		onChange: function (v) { fontBox.value = window.MESSize.fmt(v); applySize(v); } });
+	$("nt-fszmenu").appendChild(tszC.el);
 	fontBox.addEventListener("change", function () { var v = parseFloat(String(this.value).replace(",", ".")); if (v > 0) applySize(v); });
 	fontBox.addEventListener("keydown", function (e) { e.stopPropagation(); if (e.key === "Enter") { e.preventDefault(); var v = parseFloat(String(this.value).replace(",", ".")); if (v > 0) applySize(v); } else if (e.key === "Escape") { e.preventDefault(); backToText(); } });
 	/* Google Fonts used in a note are loaded when it shows; the browser keeps them */

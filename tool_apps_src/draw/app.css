@@ -48,6 +48,10 @@
 	html body.dark-mode #dr .dr-pal button {border-color:rgba(255,255,255,.28);}
 	#dr .dr-pal button[aria-pressed="true"] {box-shadow:0 0 0 2px var(--dr-card), 0 0 0 4px var(--dr-on);}
 	#dr .dr-pal .dr-palsep {width:1px;height:22px;background:var(--dr-line);margin:0 2px;}
+	#dr .dr-szh {display:inline-flex;max-width:100%;font-size:0.95em;color:var(--dr-ink);--accent:var(--dr-on);}
+	#dr.dr-ph .dr-szh {max-width:none;}
+	#dr.dr-ph .dr-szh .mes-size {flex-wrap:nowrap;max-width:none;}
+	#dr.dr-ph .dr-szh :is(.mz-main, .mz-p) {flex:0 0 auto;flex-wrap:nowrap;}
 	#dr .dr-rng {display:inline-flex;gap:0.4em;align-items:center;font-size:0.85em;}
 	#dr .dr-rng span {color:var(--dr-sub);font-weight:600;}
 	#dr .dr-rng input[type=range] {width:7.5em;accent-color:var(--dr-on);}

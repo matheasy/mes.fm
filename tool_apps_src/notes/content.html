@@ -14,7 +14,7 @@
 			</div>
 			<div class="nt-penopt" id="nt-penopt" hidden>
 				<span class="nt-swatches" id="nt-swatches"></span>
-				<label class="nt-mini" title="Pen size"><span>Size</span> <input type="range" id="nt-size" min="0.5" max="24" step="0.1"></label><input type="number" class="nt-sizen" id="nt-sizev" min="0.3" max="60" step="0.1" inputmode="decimal" aria-label="Pen size (type a number)" title="Type a size (0.3 to 60)">
+				<span class="nt-szh" id="nt-szh"></span>
 				<button type="button" class="nt-b nt-pohide" id="nt-pohide" title="Hide this strip. Click the pen you are using (or View ▾) to show it again.">✕</button>
 			</div>
 			<span class="nt-sep"></span>
@@ -44,7 +44,8 @@
 					<option value="div">Normal</option><option value="h1">Heading 1</option><option value="h2">Heading 2</option><option value="h3">Heading 3</option><option value="pre">Code</option>
 				</select>
 				<button type="button" class="nt-b nt-ffbtn" id="nt-ffbtn" title="Font" aria-label="Font" aria-haspopup="dialog"><span id="nt-ffname">Default font</span><span aria-hidden="true">▾</span></button>
-				<span class="nt-fsz" data-num-step title="Text size in points, like Word and OneNote (type any size, or use ▲ ▼ / the arrow keys)"><input id="nt-fsz" inputmode="decimal" value="12" data-step="1" min="1" aria-label="Text size in points" autocomplete="off"></span>
+				<span class="nt-fsz" data-num-step title="Text size in points, like Word and OneNote (type any size, or use ▲ ▼ / the arrow keys)"><input id="nt-fsz" inputmode="decimal" value="12" data-step="1" min="0.5" aria-label="Text size in points" autocomplete="off"></span>
+				<span class="nt-dd"><button type="button" class="nt-b" id="nt-fszbtn" aria-expanded="false" aria-controls="nt-fszmenu" title="Text size: quick sizes and a slider (0.5 to 1000 pt)" aria-label="Text size: quick sizes and a slider">▾</button><span class="nt-menu nt-fszmenu" id="nt-fszmenu" hidden></span></span>
 				<button type="button" class="nt-b" data-cmd="insertUnorderedList" title="Bullets">•≡</button>
 				<button type="button" class="nt-b" data-cmd="insertOrderedList" title="Numbers">1≡</button>
 				<button type="button" class="nt-b" data-cmd="ntOutdent" title="Move the line left (Shift+Tab)" aria-label="Decrease indent">⇤</button>

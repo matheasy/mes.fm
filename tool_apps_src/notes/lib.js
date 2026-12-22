@@ -87,7 +87,7 @@
 		(p.ink || []).forEach(function (s) {
 			if (!s || !s.p || s.p.length < 3) return;
 			var pts = []; for (var i = 0; i + 2 < s.p.length; i += 3) pts.push(num(s.p[i], 0), num(s.p[i + 1], 0), Math.max(0, Math.min(1, num(s.p[i + 2], 0.5))));
-			if (pts.length) out.ink.push({ id: str(s.id, 40) || N.uid(), k: s.k === "hl" ? "hl" : "pen", c: str(s.c, 20) || "auto", s: Math.max(0.3, Math.min(80, num(s.s, 2))), p: pts });
+			if (pts.length) out.ink.push({ id: str(s.id, 40) || N.uid(), k: s.k === "hl" ? "hl" : "pen", c: str(s.c, 20) || "auto", s: Math.max(0.1, Math.min(800, num(s.s, 2))), p: pts });
 		});
 		return out;
 	};

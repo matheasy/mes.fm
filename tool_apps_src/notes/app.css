@@ -109,7 +109,9 @@
 	#nt .nt-showbar {position:absolute; left:50%; top:0; transform:translateX(-50%); z-index:30; display:inline-flex; align-items:center; gap:0.35em; padding:0.15em 0.9em 0.3em; border:1px solid var(--nt-line); border-top:0; border-radius:0 0 0.6em 0.6em; background:var(--nt-card); color:var(--nt-ink); font:inherit; font-size:0.82em; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,0.18); opacity:0.75;}
 	#nt .nt-showbar:hover, #nt .nt-showbar:focus-visible {opacity:1; background:var(--nt-hov);}
 	#nt .nt-showbar[hidden] {display:none;}
-	#nt .nt-sizen {width:4.2em; padding:0.15em 0.3em; border:1px solid var(--nt-line); border-radius:0.35em; background:var(--nt-paper); color:var(--nt-ink); font:inherit; font-size:0.85em;}
+	#nt .nt-szh {display:inline-flex; max-width:100%; color:var(--nt-ink); margin-left:0.3em;}
+	#nt .nt-fszmenu {padding:0.6em 0.7em; color:var(--nt-ink);}
+	#nt .nt-fszmenu .mes-size {max-width:min(22em, 88vw);}
 	#nt .nt-pohide {font-size:0.85em; opacity:0.75;}
 	#nt .nt-pohide:hover {opacity:1;}
 	#nt .nt-phead #nt-showside[hidden] {display:none;}
@@ -353,6 +355,8 @@
 		#nt .nt-sidetools span {display:none;}
 		#nt .nt-bar {flex-wrap:nowrap; overflow-x:auto; overflow-y:hidden; scrollbar-width:thin; -webkit-overflow-scrolling:touch;}
 		#nt .nt-bar > *, #nt .nt-tools, #nt .nt-pens, #nt .nt-fmt, #nt .nt-zoom {flex:none; flex-wrap:nowrap;}
+		#nt .nt-bar > .nt-penopt {flex-wrap:wrap;}
+		#nt .nt-penopt > .nt-swatches, #nt .nt-penopt > .nt-szh {flex:1 1 100%; margin-left:0;}
 		#nt .nt-grow {display:none;}
 	}
 	/* printing one page */

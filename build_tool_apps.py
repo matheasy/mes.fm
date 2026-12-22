@@ -1006,7 +1006,7 @@ APPS = {
                  tag="Sketch, doodle, diagram and colour in, right in your browser.", accent="#7048e8", dark="#5235b8", tint="#ede8fd",
                  desc="Free online drawing pad: sketch with a pen, marker, pencil, highlighter, calligraphy, neon or spray brush, add 30 shapes, arrows, text, emoji and symbols, start from templates (grid and lined paper, comic strips, mind maps, flowcharts, thumbnails, icons) or colouring pages, then download a PNG, JPEG or SVG. No sign-up; drawings stay in your browser.",
                  meta_desc="Free drawing pad: brushes, shapes, text, emoji, templates and colouring pages. Export PNG, JPEG or SVG. No sign-up, saved in your browser.",
-                 js_v="6", lib_from=["image-converter"], pre_js=["/main_js/cloud-files.js?v=3"], **_photo_nav("draw")),
+                 js_v="7", lib_from=["image-converter"], js_parts=["../size-control/size.js"], pre_js=["/main_js/cloud-files.js?v=3"], **_photo_nav("draw")),
     # MES Darkroom (2026-11-14, mes.fm/darkroom; /lightroom etc. 308 here): a free Lightroom-Classic-style photo library + RAW developer. lib.js = MESDR (settings, curves,
     # white balance, auto tone, presets, copy groups, export names, RAW embedded-preview finder, Lightroom XMP import, catalogue filter / sort; node tests
     # tool_apps_src/darkroom-tests.js), engine.js = DREngine (WebGL2: the whole develop pipeline in one fragment shader, same code for preview and export),
@@ -1019,7 +1019,7 @@ APPS = {
     "photo": dict(title="MES Photo Editor", src="photo-editor", page_title="Free Online Photo Editor with Layers",
                          tag="Pro tools. No upload. No sign-up.", accent="#7c3aed", dark="#5b21b6", tint="#f1eafe",
                          desc="Free online photo editor with layers, selections, magic wand, clone stamp, levels and curves. Add text labels, arrows, callouts and blur boxes to screenshots, combine images, keep transparency, open PSD and GIMP (.xcf) files and export PNG, JPEG or WebP. Private: nothing is uploaded.",
-                         js_v="88", js_parts=["core.js", "tools.js", "tools2.js", "dialogs.js", "ai.js", "aiort.js", "erase.js", "upscale.js", "equation.js", "xcf.js", "files.js", "projects.js", "psd.js", "round7.js", "layerstyle.js", "fontcat.js", "fontpick.js", "icons.js", "adjust.js", "cloud.js", "tabs.js", "compact.js", "effects.js"], lib_from=["image-converter"], pre_js=["/main_js/cloud-files.js?v=3", "/main_js/vfx.js?v=1"], **_photo_nav("photo")),
+                         js_v="89", js_parts=["../size-control/size.js", "core.js", "tools.js", "tools2.js", "dialogs.js", "ai.js", "aiort.js", "erase.js", "upscale.js", "equation.js", "xcf.js", "files.js", "projects.js", "psd.js", "round7.js", "layerstyle.js", "fontcat.js", "fontpick.js", "icons.js", "adjust.js", "cloud.js", "tabs.js", "compact.js", "effects.js"], lib_from=["image-converter"], pre_js=["/main_js/cloud-files.js?v=3", "/main_js/vfx.js?v=1"], **_photo_nav("photo")),
     # MES Audio Editor (mes.fm/audio): Audacity-style multi-track editor with AI noise removal. lib.js = MESAudio (clip model, edits, mixdown, peaks, fades, EQ,
     # BS.1770 loudness / true peak, limiter, compressor, de-click, WAV; node-tested with the shared denoiser: tool_apps_src/audio-tests.js), app.js = UI.
     # The noise removal is the shared /main_js/denoise.js (MESDenoise: DeepFilterNet3 ONNX + RNNoise wasm + spectral gate), also used by the video editor.
@@ -1102,7 +1102,7 @@ APPS = {
                     tag="Capture your screen, crop it, add arrows and text. Nothing uploaded.", accent="#2563eb", dark="#1d4ed8", tint="#e6eefc",
                     desc="Free online screenshot tool: capture your whole screen, one window or a browser tab, or paste a screenshot, then crop it, add arrows, boxes, circles, text and numbered steps, blur or pixelate anything private, and copy or download it as PNG, JPG or WebP. No install, no account, nothing uploaded.",
                     meta_desc="Free online screenshot tool: capture your screen, a window or a tab, crop, add arrows, text and numbered steps, blur private parts, copy or download. Nothing uploaded.",
-                    js_v="5", lib_from=["image-converter"],
+                    js_v="6", lib_from=["image-converter"], js_parts=["../size-control/size.js"],
                     nav_extra="".join("<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/%s'>%s</a></li>" % x for x in [("record", "Screen Recorder"), ("photo", "Photo Editor"), ("draw", "Draw")]),
                     menu_extra="".join('<li class="navbar__item"><a class="navbar__link" href="/%s">%s</a></li>' % x for x in [("record", "Screen Recorder"), ("photo", "Photo Editor"), ("draw", "Draw")])),
     # MES Screen Recorder (2026-11-20): screens / windows / tabs + camera + microphones on one picture (canvas, drag / resize boxes), sound mixing, screenshots,
@@ -1895,7 +1895,7 @@ APPS = {
                   tag="Type, write with a pen, add videos and record lessons. Like OneNote, in your browser.", accent="#6d3fc4", dark="#4f2b93", tint="#efe8fb",
                   desc="Free OneNote-style notebook in your browser: notebooks, coloured sections and pages; click anywhere to type, write over it with a pen or tablet (pressure, highlighter, eraser, lasso, laser pointer), add pictures, YouTube and Vimeo videos, video files, PDFs and LaTeX equations. Record the page as a video while you write and talk, import your OneNote notebooks, and keep everything in your own OneDrive, Dropbox or Google Drive. Private: nothing goes through mes.fm.",
                   meta_desc="Free OneNote-style notebook: type anywhere, write with a pen, add pictures, videos and equations, record lessons as video, import OneNote. Private.",
-                  js_v="26", nav_extra=NT_NAV_INFO, menu_extra=NT_NAV_MENU, lib_from=["image-converter", "screen-recorder", "calculator"], js_parts=["../photo-editor/fontcat.js", "recs.js", "record.js", "history.js", "import.js"],
+                  js_v="27", nav_extra=NT_NAV_INFO, menu_extra=NT_NAV_MENU, lib_from=["image-converter", "screen-recorder", "calculator"], js_parts=["../size-control/size.js", "../photo-editor/fontcat.js", "recs.js", "record.js", "history.js", "import.js"],
                   pre_js=["/main_js/cloud-files.js?v=4", "/main_js/panel-view.js", "/main_js/select-search.js?v=1", "/main_js/mini-player.js?v=2", "/main_js/num-step.js"]),
     # MES Notes Recordings (2026-12-21, mes.fm/notes-record): a sub-page of the MES Notes brand over the same IndexedDB "mes-notes" recordings. Search, filter,
     # sort, group, own order, multi-select, player with section jumps, open several in /video by id, download, delete (kept a day), storage left. The store itself =

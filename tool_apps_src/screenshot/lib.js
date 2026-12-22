@@ -56,9 +56,10 @@ var MESShot = (function () {
 	/* arrow: shaft ends where the head starts; head = triangle points */
 	function arrowGeom(x0, y0, x1, y1, w) {
 		var dx = x1 - x0, dy = y1 - y0, L = Math.sqrt(dx * dx + dy * dy) || 1, ux = dx / L, uy = dy / L;
-		var hl = Math.min(L * 0.6, Math.max(10, w * 4.2)), hw = hl * 0.62;
+		var hl = Math.min(L * 0.6, Math.max(w < 2 ? 4 + w * 3 : 10, w * 4.2)), hw = hl * 0.62;
 		var bx = x1 - ux * hl, by = y1 - uy * hl;
-		return { shaft: [x0, y0, x1 - ux * hl * 0.8, y1 - uy * hl * 0.8], head: [x1, y1, bx - uy * hw, by + ux * hw, bx + uy * hw, by - ux * hw] };
+		/* w = the width to draw the shaft with: a very thick arrow on a short drag stays an arrow (the head is always wider) */
+		return { w: Math.min(w, hw * 0.9), shaft: [x0, y0, x1 - ux * hl * 0.8, y1 - uy * hl * 0.8], head: [x1, y1, bx - uy * hw, by + ux * hw, bx + uy * hw, by - ux * hw] };
 	}
 	function nextStep(anns) { var n = 0; (anns || []).forEach(function (a) { if (a.t === "step" && a.n > n) n = a.n; }); return n + 1; }
 	function pad2(n) { return (n < 10 ? "0" : "") + n; }
@@ -72,7 +73,7 @@ var MESShot = (function () {
 	function textBox(a) { var lines = String(a.text || "").split("\n"), m = 0; lines.forEach(function (l) { if (l.length > m) m = l.length; }); var s = a.s || 28, p = a.bg ? s * 0.35 : 0; return { x: a.x - p, y: a.y - p, w: Math.max(s, m * s * 0.6) + 2 * p, h: lines.length * s * 1.25 + 2 * p }; }
 	function annBox(a) {
 		if (a.t === "pen" || a.t === "hl") { var p = a.pts, x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for (var i = 0; i < p.length; i += 2) { x0 = Math.min(x0, p[i]); x1 = Math.max(x1, p[i]); y0 = Math.min(y0, p[i + 1]); y1 = Math.max(y1, p[i + 1]); } var h = (a.w || 4) / 2; return { x: x0 - h, y: y0 - h, w: x1 - x0 + 2 * h, h: y1 - y0 + 2 * h }; }
-		if (a.t === "arrow" || a.t === "line") { var r = normRect(a.x0, a.y0, a.x1, a.y1), g = (a.w || 4) * 3; return { x: r.x - g, y: r.y - g, w: r.w + 2 * g, h: r.h + 2 * g }; }
+		if (a.t === "arrow" || a.t === "line") { var h = (a.w || 4) / 2, q = [a.x0, a.y0, a.x1, a.y1], X0, Y0, X1, Y1; if (a.t === "arrow") { var ag = arrowGeom(a.x0, a.y0, a.x1, a.y1, a.w || 4); q = q.concat(ag.head); h = ag.w / 2; } X0 = X1 = q[0]; Y0 = Y1 = q[1]; for (var j = 2; j < q.length; j += 2) { X0 = Math.min(X0, q[j]); X1 = Math.max(X1, q[j]); Y0 = Math.min(Y0, q[j + 1]); Y1 = Math.max(Y1, q[j + 1]); } return { x: X0 - h, y: Y0 - h, w: X1 - X0 + 2 * h, h: Y1 - Y0 + 2 * h }; }
 		if (a.t === "step") { var R = a.r || 18; return { x: a.x - R, y: a.y - R, w: 2 * R, h: 2 * R }; }
 		if (a.t === "text") return textBox(a);
 		return { x: a.x, y: a.y, w: a.ww, h: a.hh };
@@ -100,8 +101,22 @@ var MESShot = (function () {
 	/* drop points closer than d (pen strokes), keeps the last */
 	function thin(pts, d) { if (pts.length <= 4) return pts.slice(); var out = [pts[0], pts[1]], d2 = d * d; for (var i = 2; i < pts.length; i += 2) { var lx = out[out.length - 2], ly = out[out.length - 1], dx = pts[i] - lx, dy = pts[i + 1] - ly; if (dx * dx + dy * dy >= d2 || i === pts.length - 2) out.push(pts[i], pts[i + 1]); } return out; }
 	/* stroke width that looks the same on any picture size: base px at 1600 px wide */
-	function strokeFor(size, W, H) { var k = Math.max(W, H) / 1600; k = clamp(k, 0.6, 3); return Math.max(1, Math.round({ s: 3, m: 5, l: 9 }[size || "m"] * k)); }
-	function fontFor(size, W, H) { var k = clamp(Math.max(W, H) / 1600, 0.6, 3); return Math.round({ s: 18, m: 28, l: 44 }[size || "m"] * k); }
+	function strokeFor(size, W, H) { var k = Math.max(W, H) / 1600; k = clamp(k, 0.6, 3); return Math.max(1, Math.round({ xs: 1, s: 3, m: 5, l: 9, xl: 20, xxl: 60 }[size || "m"] * k)); }
+	function fontFor(size, W, H) { var k = clamp(Math.max(W, H) / 1600, 0.6, 3); return Math.round({ xs: 11, s: 18, m: 28, l: 44, xl: 90, xxl: 200 }[size || "m"] * k); }
+	/* square size of Pixelate / how far Blur spreads, in picture px, for a strength preset */
+	function pixFor(size, W, H) { return Math.max(4, Math.round(Math.max(W, H) / 160 * ({ xs: 0.25, s: 0.5, m: 1, l: 2, xl: 4, xxl: 8 }[size || "m"]) * 1.6)); }
+	function blurFor(size, W, H) { return Math.max(3, Math.round(Math.max(W, H) / 220 * ({ xs: 0.25, s: 0.5, m: 1, l: 2, xl: 4, xxl: 8 }[size || "m"]) * 2)); }
+	/* the sizes a tool can have (its own per family, kept in the settings): a preset name (scales with the picture) or a number of picture px */
+	var FAM = { pen: "pen", hl: "hl", arrow: "line", line: "line", rect: "line", ellipse: "line", text: "text", step: "step", blur: "blur", pix: "pix" };
+	var LIM = { pen: [0.3, 500], hl: [1, 800], line: [0.3, 500], text: [3, 1000], step: [6, 1000], blur: [2, 500], pix: [2, 500] };
+	var PRE = ["xs", "s", "m", "l", "xl", "xxl"];
+	function presetPx(fam, p, W, H) { return fam === "text" ? fontFor(p, W, H) : fam === "step" ? 2 * Math.round(fontFor(p, W, H) * 0.75) : fam === "blur" ? blurFor(p, W, H) : fam === "pix" ? pixFor(p, W, H) : strokeFor(p, W, H) * (fam === "hl" ? 4 : 1); }
+	function sizePx(fam, v, W, H) { var L = LIM[fam]; return typeof v === "number" && isFinite(v) ? clamp(v, L[0], L[1]) : presetPx(fam, PRE.indexOf(v) >= 0 ? v : "m", W, H); }
+	/* settings saved before each tool had its own size: one S / M / L for all, and one strength */
+	function sizesFrom(sz, size, blur) { var o = {}; Object.keys(LIM).forEach(function (f) { var v = sz && sz[f]; o[f] = typeof v === "number" && isFinite(v) || PRE.indexOf(v) >= 0 ? v : (f === "blur" || f === "pix" ? blur : size); if (typeof o[f] !== "number" && PRE.indexOf(o[f]) < 0) o[f] = "m"; }); return o; }
+	/* the size of a mark that is already on the picture (step = its diameter), and changing it */
+	function annSize(a, W, H) { return a.t === "text" ? a.s : a.t === "step" ? a.r * 2 : a.t === "blur" || a.t === "pix" ? (typeof a.amt === "number" ? a.amt : presetPx(a.t, a.amt || "m", W, H)) : a.w; }
+	function setAnnSize(a, v) { if (a.t === "text") a.s = v; else if (a.t === "step") a.r = v / 2; else if (a.t === "blur" || a.t === "pix") a.amt = v; else a.w = v; return a; }
 	function countdown(n) { var o = []; for (var i = n; i >= 1; i--) o.push(i); return o; }
 	function isImageType(t) { return /^image\/(png|jpe?g|webp|gif|bmp|avif|svg\+xml|x-icon)$/i.test(t || ""); }
 	/* a capture's grab size: never above maxSide on its long side (browsers can hand 8K screens) */
@@ -113,7 +128,7 @@ var MESShot = (function () {
 	function tabsClose(tabs, id, cur) { var i = tabs.indexOf(id), t = tabs.filter(function (x) { return x !== id; }); if (i < 0) return { tabs: t, next: cur }; return { tabs: t, next: cur !== id ? cur : t.length ? t[Math.min(i, t.length - 1)] : null }; }
 	function tabsMove(tabs, id, to) { var t = tabs.filter(function (x) { return x !== id; }); to = clamp(to, 0, t.length); t.splice(to, 0, id); return t; }
 	function tabsStep(tabs, cur, d) { if (!tabs.length) return null; var i = tabs.indexOf(cur); if (i < 0) return tabs[0]; return tabs[((i + d) % tabs.length + tabs.length) % tabs.length]; }
-	var api = { RATIOS: RATIOS, COLORS: COLORS, DELAYS: DELAYS, clamp: clamp, normRect: normRect, clampRect: clampRect, ratioOf: ratioOf, dragRect: dragRect, centerRatio: centerRatio, resizeRect: resizeRect, fitScale: fitScale, arrowGeom: arrowGeom, nextStep: nextStep, fileName: fileName, extFor: extFor, textBox: textBox, annBox: annBox, segDist: segDist, hit: hit, hitTop: hitTop, moved: moved, thin: thin, strokeFor: strokeFor, fontFor: fontFor, countdown: countdown, isImageType: isImageType, grabSize: grabSize, tabsClean: tabsClean, tabsOpen: tabsOpen, tabsClose: tabsClose, tabsMove: tabsMove, tabsStep: tabsStep };
+	var api = { RATIOS: RATIOS, COLORS: COLORS, DELAYS: DELAYS, clamp: clamp, normRect: normRect, clampRect: clampRect, ratioOf: ratioOf, dragRect: dragRect, centerRatio: centerRatio, resizeRect: resizeRect, fitScale: fitScale, arrowGeom: arrowGeom, nextStep: nextStep, fileName: fileName, extFor: extFor, textBox: textBox, annBox: annBox, segDist: segDist, hit: hit, hitTop: hitTop, moved: moved, thin: thin, strokeFor: strokeFor, fontFor: fontFor, pixFor: pixFor, blurFor: blurFor, FAM: FAM, LIM: LIM, PRE: PRE, presetPx: presetPx, sizePx: sizePx, sizesFrom: sizesFrom, annSize: annSize, setAnnSize: setAnnSize, countdown: countdown, isImageType: isImageType, grabSize: grabSize, tabsClean: tabsClean, tabsOpen: tabsOpen, tabsClose: tabsClose, tabsMove: tabsMove, tabsStep: tabsStep };
 	if (typeof module !== "undefined" && module.exports) module.exports = api;
 	return api;
 })();
