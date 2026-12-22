@@ -2112,6 +2112,13 @@ APPS = {
                 desc="A free anti-gravity racing game in your browser: fly a hover ship at over 400 km/h down four twisting, banked tracks with loops, corkscrews and tunnels, race five computer pilots at four levels or race the clock and the ghost of your best lap, with boost pads, airbrakes, slipstream, chase and cockpit cameras, keyboard, touch and gamepad controls, and a Hive leaderboard where every run is replayed and checked.",
                 meta_desc="Free 3D anti-gravity racing game: 500 km/h hover ships, loops and corkscrews, boost pads, computer racers, time trials with a ghost of your best lap.",
                 js_v="10", js_parts=["view3d.js"], pre_js=["/main_js/hive.js?v=2"]),
+    # MES Dyeburst (2026-12-21, mes.fm/dyeburst): bubble shooter whose coins repaint the bubbles. tool_apps_src/dyeburst (lib.js = MESDye rules + replay check,
+    # byte-identical copy mes.fm/api/_dyeburst-lib.js for api/dyeburst.js; levels.js written by make-levels.js, every level solved by its bot). Tests: dyeburst-tests.js.
+    "dyeburst": dict(title="MES Dyeburst", page_title="Dyeburst: Free Bubble Shooter Where Coins Repaint the Bubbles",
+                tag="Pop bubbles. Earn coins. Repaint the board.", accent="#7a3df0", dark="#4a1fa3", tint="#efe8ff",
+                desc="A free bubble shooter in your browser with a twist: every bubble you burst pays a coin, and coins buy dye to change the colour of the bubble you shoot or of the bubbles on the board. 60 levels that can all be won without spending, a daily board that is the same for everyone, endless and relax modes, bombs, fireballs, rainbows, undo and hints, shapes for colour-blind players, mouse, touch, keyboard and gamepad, and a Hive-verified leaderboard. No real money, and it works offline.",
+                meta_desc="Free bubble shooter with a twist: burst bubbles, earn coins and repaint the board. 60 levels, a daily board, endless mode, power-ups. Works offline.",
+                js_v="1", js_parts=["levels.js"], pre_js=["/main_js/hive.js?v=2"]),
     # MES Droplet (2026-12-14, mes.fm/droplet): tool_apps_src/droplet (lib.js = MESDroplet rules + 18 levels + solver, node tests droplet-tests.js;
     # app.js = the page, canvas drawing, keyboard / touch / gamepad, stars + best times in localStorage). Original game, own art.
     "droplet": dict(title="MES Droplet", page_title="Droplet: Water, Ice and Steam Puzzle Platformer, Free Online",

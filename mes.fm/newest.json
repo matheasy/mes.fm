@@ -100,11 +100,19 @@
  ],
  "tools": [
   {
+   "href": "/dyeburst",
+   "title": "Dyeburst",
+   "icon": "/img/dyeburst-logo.png",
+   "desc": "Bubble shooter where every burst pays coins, and coins repaint the bubbles. 60 levels, a daily board, endless mode and power-ups.",
+   "added": "2026-12-22",
+   "kind": "tool"
+  },
+  {
    "href": "/optical-illusions",
    "title": "Optical Illusions",
    "icon": "/img/optical-illusions-logo.png",
    "desc": "49 illusions you can take apart: a bird that vanishes when you pause it, the checker shadow, impossible stairs and more. Prove each one, learn why it works, then take the quiz.",
-   "added": "2026-12-22",
+   "added": "2026-12-21",
    "kind": "tool"
   },
   {
@@ -186,23 +194,23 @@
    "desc": "Capture your screen, a window or a tab, or paste a screenshot. Crop it, add arrows, boxes, text and numbered steps, blur private parts, copy or download.",
    "added": "2026-12-13",
    "kind": "tool"
-  },
-  {
-   "href": "/solstice",
-   "title": "Solstice & Seasons",
-   "icon": "/img/solstice-logo.png",
-   "desc": "Earth's tilt in 3D: why we have seasons, this year's solstices and equinoxes, day length and the sun's path where you live.",
-   "added": "2026-12-12",
-   "kind": "tool"
   }
  ],
  "latest": [
+  {
+   "href": "/dyeburst",
+   "title": "Dyeburst",
+   "icon": "/img/dyeburst-logo.png",
+   "desc": "Bubble shooter where every burst pays coins, and coins repaint the bubbles. 60 levels, a daily board, endless mode and power-ups.",
+   "added": "2026-12-22",
+   "kind": "tool"
+  },
   {
    "href": "/optical-illusions",
    "title": "Optical Illusions",
    "icon": "/img/optical-illusions-logo.png",
    "desc": "49 illusions you can take apart: a bird that vanishes when you pause it, the checker shadow, impossible stairs and more. Prove each one, learn why it works, then take the quiz.",
-   "added": "2026-12-22",
+   "added": "2026-12-21",
    "kind": "tool"
   },
   {
@@ -250,14 +258,6 @@
    "title": "GPS Camera",
    "icon": "/img/gps-camera-logo.png",
    "desc": "Take photos with the address, coordinates, map, date and time stamped on them, or stamp photos you already have. Your logo and notes, UTM / DMS, saved to the photo file.",
-   "added": "2026-12-14",
-   "kind": "tool"
-  },
-  {
-   "href": "/multibody-simulator",
-   "title": "Multibody Dynamics Simulator",
-   "icon": "/img/multibody-simulator-logo.png",
-   "desc": "Linkages, a slider-crank engine, gears, belts and chains, a car suspension, a robot arm and Newton's cradle: build machines from rigid parts and plot every joint force, torque and energy.",
    "added": "2026-12-14",
    "kind": "tool"
   }

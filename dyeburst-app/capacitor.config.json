@@ -1,0 +1,17 @@
+{
+  "appId": "fm.mes.dyeburst",
+  "appName": "MES Dyeburst",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#120c26"
+  },
+  "android": {
+    "backgroundColor": "#120c26"
+  },
+  "plugins": {
+    "SystemBars": {
+      "style": "DARK"
+    }
+  }
+}

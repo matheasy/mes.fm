@@ -5,13 +5,22 @@
   <link>https://mes.fm/tools</link>
   <description>New free calculators and tools on mes.fm.</description>
   <language>en</language>
-  <lastBuildDate>Tue, 22 Dec 2026 06:34:12 GMT</lastBuildDate>
+  <lastBuildDate>Tue, 22 Dec 2026 06:36:27 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/tools.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>New MES Calculators &amp; Tools</title><link>https://mes.fm/tools</link></image>
   <podcast:guid>d20538e6-7ed6-5439-8d17-06a28a7778f2</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Optical Illusions</title>
+    <link>https://mes.fm/optical-illusions</link>
+    <guid isPermaLink="true">https://mes.fm/optical-illusions</guid>
+    <pubDate>Tue, 22 Dec 2026 06:36:27 GMT</pubDate>
+    <category>Tools</category>
+    <description>49 illusions you can take apart: a bird that vanishes when you pause it, the checker shadow, impossible stairs and more. Prove each one, learn why it works, then take the quiz.</description>
+    <media:thumbnail url="https://mes.fm/img/optical-illusions-logo.png"/>
+  </item>
   <item>
     <title>Paste</title>
     <link>https://mes.fm/paste</link>
@@ -452,15 +461,6 @@
     <category>Tools</category>
     <description>Paste links and see if each site&#x27;s HTTPS uses post-quantum encryption (X25519MLKEM768), with its TLS version and certificate, graded A to F.</description>
     <media:thumbnail url="https://mes.fm/img/quantum-safe-check-logo.png"/>
-  </item>
-  <item>
-    <title>Quantum Cryptography</title>
-    <link>https://mes.fm/quantum-cryptography</link>
-    <guid isPermaLink="true">https://mes.fm/quantum-cryptography</guid>
-    <pubDate>Fri, 13 Nov 2026 18:14:59 GMT</pubDate>
-    <category>Tools</category>
-    <description>Send a key with photons (BB84), watch Shor&#x27;s algorithm factor and Grover&#x27;s search find, see what is quantum-safe, and run real post-quantum ML-KEM (Kyber).</description>
-    <media:thumbnail url="https://mes.fm/img/quantum-cryptography-logo.png"/>
   </item>
 </channel>
 </rss>
