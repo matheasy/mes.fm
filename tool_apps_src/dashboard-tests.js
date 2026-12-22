@@ -112,6 +112,24 @@ t('totals, snapshot, diff, inbox, series', () => {
   assert.strictEqual(D.fmt(13660614), '13.7M'); assert.strictEqual(D.fmt(1234), '1,234'); assert.strictEqual(D.fmt(null), '–');
 });
 
+t('Instagram parsers', () => {
+  assert.strictEqual(D.igProfile({ error: {} }), null);
+  assert.deepStrictEqual(D.igProfile({ user_id: '1', username: 'x', followers_count: 0, media_count: 3 }), { id: '1', username: 'x', followers: 0, following: null, posts: 3 });
+  assert.strictEqual(D.igTime('2022-07-12T19:11:07+0000'), Date.UTC(2022, 6, 12, 19, 11, 7)); assert.strictEqual(D.igTime('1657653067'), 1657653067000);
+});
+const IGX = { me: { user_id: '9', username: 'matheasysolutions', followers_count: 321, follows_count: 5, media_count: 44 },
+  media: { data: [{ id: 'm1', caption: 'Hello', media_type: 'IMAGE', media_url: 'https://i/1.jpg', permalink: 'https://www.instagram.com/p/1/', timestamp: '2026-12-01T00:00:00+0000', like_count: 7, comments_count: 1 }, { id: 'm2', media_type: 'VIDEO', permalink: 'https://www.instagram.com/p/2/', comments_count: 0 }] },
+  comments: { data: [{ id: 'c1', text: 'Nice', username: 'fan', timestamp: '2026-12-02T00:00:00+0000' }] },
+  conv: { data: [{ id: 'v1', messages: { data: [{ id: 'd1', created_time: '2026-12-03T00:00:00+0000', from: { username: 'fan', id: '3' }, message: 'Hi there' }, { id: 'd2', created_time: '2026-12-03T01:00:00+0000', from: { username: 'matheasysolutions' }, to: { data: [{ username: 'fan' }] }, message: 'Hello!' }] } }] } };
+const igFetch = (o) => async (url) => {
+  const u = new URL(url), ok = (j) => ({ ok: true, status: 200, text: async () => JSON.stringify(j) });
+  (o.seen = o.seen || []).push(u.pathname + ' ' + u.searchParams.get('access_token'));
+  if (o.bad) return { ok: false, status: 400, text: async () => '{"error":{"type":"OAuthException","message":"token SECRET"}}' };
+  if (/refresh_access_token/.test(u.pathname)) return ok({ access_token: 'NEWTOK', expires_in: 5183944 });
+  if (/conversations/.test(u.pathname)) return o.noMsg ? { ok: false, status: 403, text: async () => '{}' } : ok(IGX.conv);
+  return ok(/comments/.test(u.pathname) ? IGX.comments : /media/.test(u.pathname) ? IGX.media : IGX.me);
+};
+
 // ---------------------------------------------------------------- the API, offline: fetch answered from the fixtures
 const api = require(path.join(ROOT, 'mes.fm', 'api', 'dashboard.js'));
 function fakeFetch(opts) {
@@ -197,6 +215,18 @@ function res() { const r = { code: 0, headers: {}, body: null }; r.setHeader = (
     const r3 = res(); await api({ query: {} }, r3);
     t('handler: a failed source keeps its last good numbers, marked stale', () => { const b = r3.body.sources.find((s) => s.p === 'bitchute'); assert.ok(b.ok && b.stale && /ENOTFOUND/.test(b.error) && b.stats.followers > 0); });
     t('handler: stale numbers are not written into the day snapshot', () => { const day = Object.keys(R.db).find((k) => /^dash:day:/.test(k)); assert.ok(!JSON.parse(R.db[day])['bitchute:mes']); });
+
+    // Instagram: numbers, comments and messages; the token is renewed, kept in Upstash and never shows in the answer
+    const ig = (d) => d.sources.find((s) => s.p === 'instagram');
+    t('Instagram without a token says what is needed', () => assert.deepStrictEqual([ig(d).ok, ig(d).needs, ig(d).stats.followers], [true, ['INSTAGRAM_ACCESS_TOKEN'], null]));
+    const o = {}, withIg = (o) => async (url, init) => /graph\.instagram/.test(url) ? igFetch(o)(url) : route()(url, init);
+    global.fetch = withIg(o); const i1 = await api.build({ INSTAGRAM_ACCESS_TOKEN: 'SECRET' });
+    t('Instagram numbers + inbox', () => { const s = ig(i1); assert.strictEqual(s.stats.followers, 321); assert.strictEqual(s.uploads[0].likes, 7); assert.deepStrictEqual(s.inbox.map((x) => [x.kind, x.author, x.own]), [['comment', 'fan', false], ['message', 'fan', false], ['message', 'matheasysolutions', true]]); assert.ok(!/SECRET/.test(JSON.stringify(i1))); });
+    const k = JSON.parse(R.db['dash:igtok']); k.at -= 8 * 864e5; R.db['dash:igtok'] = JSON.stringify(k);
+    const o2 = { noMsg: 1 }; global.fetch = withIg(o2); const i2 = await api.build({ INSTAGRAM_ACCESS_TOKEN: 'SECRET' });
+    t('Instagram token renewed after a week; missing message permission is only a note', () => { assert.ok(/refresh_access_token SECRET/.test(o2.seen[0]) && o2.seen.slice(1).every((x) => / NEWTOK$/.test(x))); assert.strictEqual(JSON.parse(R.db['dash:igtok']).t, 'NEWTOK'); assert.ok(ig(i2).ok && ig(i2).notes.some((n) => /Messages could not/.test(n))); });
+    global.fetch = withIg({ bad: 1 }); const i3 = await api.build({ INSTAGRAM_ACCESS_TOKEN: 'SECRET' });
+    t('Instagram refusal never leaks the token', () => { assert.ok(!ig(i3).ok && /refused the token/.test(ig(i3).error)); assert.ok(!/SECRET|NEWTOK/.test(JSON.stringify(i3))); });
 
     t('middleware gates the page and its data', () => { const m = fs.readFileSync(path.join(ROOT, 'mes.fm', 'middleware.js'), 'utf8'); ["'/dashboard'", "'/dashboard/:path*'", "'/api/dashboard'"].forEach((x) => assert.ok(m.indexOf(x) > 0, x)); });
     t('sample has every source', () => { const s = api.sample(Date.now()); assert.ok(s.sample); assert.strictEqual(s.sources.length, d.sources.length); assert.ok(s.history.length >= 30); });

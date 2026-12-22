@@ -13,6 +13,7 @@
     { id: 'bitchute', name: 'BitChute', color: '#ef4136' },
     { id: '3speak', name: '3Speak', color: '#3b5bdb' },
     { id: 'hive', name: 'Hive', color: '#e31337' },
+    { id: 'instagram', name: 'Instagram', color: '#c13584' },
   ];
   D.platform = function (id) { for (var i = 0; i < D.PLATFORMS.length; i++) if (D.PLATFORMS[i].id === id) return D.PLATFORMS[i]; return { id: id, name: id, color: '#64748b' }; };
 
@@ -261,6 +262,28 @@
     return (((j || {}).result) || []).map(function (n) {
       return { id: n.id, kind: n.type, text: n.msg || '', ts: D.utc(n.date), url: n.url ? 'https://peakd.com/' + String(n.url).replace(/^\//, '') : null, author: ((/^@([a-z0-9.-]+)/.exec(n.msg || '') || [])[1]) || '', score: n.score };
     });
+  };
+
+  // ---------------------------------------------------------------- Instagram (graph.instagram.com, the owner's own professional account, needs a token)
+  D.igTime = function (s) { if (s == null || s === '') return null; if (/^\d{9,11}$/.test(String(s))) return +s * 1000; var t = Date.parse(String(s).replace(/([+-]\d\d)(\d\d)$/, '$1:$2')); return isNaN(t) ? null : t; };
+  D.igProfile = function (j) { j = j || {}; if (!j.username) return null; return { id: String(j.user_id || j.id || ''), username: j.username, followers: j.followers_count != null ? +j.followers_count : null, following: j.follows_count != null ? +j.follows_count : null, posts: j.media_count != null ? +j.media_count : null }; };
+  D.igMedia = function (j) {
+    return ((j || {}).data || []).map(function (m) { return { id: String(m.id), title: D.clip(m.caption || (m.media_type === 'VIDEO' ? 'Video' : 'Post'), 140), url: m.permalink || 'https://www.instagram.com/', published: D.igTime(m.timestamp), views: null, likes: m.like_count != null ? +m.like_count : null, comments: m.comments_count != null ? +m.comments_count : null, thumb: m.thumbnail_url || (m.media_type === 'VIDEO' ? null : m.media_url) || null }; });
+  };
+  D.igComments = function (j) {
+    return ((j || {}).data || []).map(function (c) { return { id: String(c.id), text: c.text || '', author: c.username || (c.from || {}).username || '', ts: D.igTime(c.timestamp), likes: c.like_count || 0, replies: (((c.replies || {}).data) || []).length }; });
+  };
+  /** Direct messages: the newest messages of every conversation; `me` = our own username. */
+  D.igMessages = function (j, me) {
+    var out = [];
+    ((j || {}).data || []).forEach(function (c) {
+      (((c.messages || {}).data) || []).forEach(function (m) {
+        var from = (m.from || {}).username || '', own = D.normName(from) === D.normName(me);
+        var to = ((((m.to || {}).data) || [])[0] || {}).username || '';
+        out.push({ id: String(m.id), author: from, own: own, text: m.message || '(picture, reel or reaction: open Instagram to see it)', ts: D.igTime(m.created_time), on: 'Direct message' + (own && to ? ' to ' + to : '') });
+      });
+    });
+    return out;
   };
 
   // ---------------------------------------------------------------- page side: totals, inbox, snapshots

@@ -132,7 +132,7 @@
   }
 
   // ---------------------------------------------------------------- inbox
-  function kindGroup(k) { return k === 'comment' || k === 'tip' ? 'comment' : k === 'vote' ? 'vote' : 'note'; }
+  function kindGroup(k) { return k === 'comment' || k === 'tip' ? 'comment' : k === 'vote' ? 'vote' : k === 'message' ? 'message' : 'note'; }
   function inboxItems() { return DATA ? D.inbox(DATA.sources, 600) : []; }
   function isNew(it) { return !st.read[it.key] && (it.ts || 0) > st.readT && !it.own; }
   function filtered() {

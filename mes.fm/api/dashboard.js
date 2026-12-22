@@ -11,6 +11,9 @@
 // Keyless sources: YouTube (about page, RSS feed, watch page + youtubei/next comments, like api/yt-chat.js), Rumble (channel page),
 // BitChute (api.bitchute.com/api/beta), Odysee (SDK proxy claim_search / resolve, comments.odysee.tv, api.odysee.com reactions),
 // Hive (api.hive.blog bridge + condenser), 3Speak (its videos are Hive posts: read from the same Hive answers).
+// Instagram (@matheasysolutions): Meta's official API only (graph.instagram.com; reading the site itself is against its terms). Needs env
+// INSTAGRAM_ACCESS_TOKEN = a long-lived token made in the Meta app dashboard; it lasts 60 days, so the server renews it by itself about once
+// a week and keeps the renewed one in Upstash (`dash:igtok`). It is never sent to the browser or put in an error.
 // Optional env: YOUTUBE_API_KEY (exact counts + newest comments across the whole channel), ODYSEE_AUTH_TOKEN (Odysee followers + views:
 // api.odysee.com answers "authentication required" without one). Storage: UPSTASH_REDIS_REST_URL / _TOKEN (without them nothing is
 // cached and no history builds up).
@@ -25,6 +28,7 @@ const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (
 const YT_HDR = { 'User-Agent': UA, 'Accept-Language': 'en', Cookie: 'CONSENT=YES+1; SOCS=CAI' };
 const HIVE_NODES = ['https://api.hive.blog', 'https://api.deathwing.me', 'https://api.openhive.network'];
 const OD_API = 'https://api.na-backend.odysee.com/api/v1/proxy';
+const IG = 'https://graph.instagram.com/', IG_V = 'v27.0/';
 const SOURCE_MS = 11000;
 const FRESH_MS = 15 * 60 * 1000;
 
@@ -215,6 +219,48 @@ async function threespeak(acct, ctx) {
     notes: ['3Speak videos are Hive posts: votes, comments and payouts come from Hive (comments are in the Hive inbox). 3Speak view counts have no public API right now'] };
 }
 
+// The working token: the renewed one from Upstash if it grew out of the current env token, else the env token. Renewed when over 7 days old.
+async function igToken(ctx) {
+  const env = String(ctx.env.INSTAGRAM_ACCESS_TOKEN || '').trim();
+  if (!env) return null;
+  const src = require('crypto').createHash('sha256').update(env).digest('hex').slice(0, 16);   // a new env token replaces the kept one
+  let kept = null;
+  try { const r = await redis([['GET', 'dash:igtok']]); kept = r && r[0] && r[0].result ? JSON.parse(r[0].result) : null; } catch (e) {}
+  if (!kept || kept.src !== src || !kept.t) { kept = { src, t: env, at: ctx.now }; await redis([['SET', 'dash:igtok', JSON.stringify(kept)]]); return kept.t; }
+  if (ctx.now - kept.at > 7 * 864e5) {
+    try {
+      const j = await ctx.json(IG + 'refresh_access_token?grant_type=ig_refresh_token&access_token=' + encodeURIComponent(kept.t), null, 5000);
+      if (j && j.access_token) { kept = { src, t: j.access_token, at: ctx.now }; await redis([['SET', 'dash:igtok', JSON.stringify(kept)]]); }
+    } catch (e) {}   // the old token still works until its 60 days are over; tried again on the next collection
+  }
+  return kept.t;
+}
+
+async function instagram(acct, ctx) {
+  const tok = await igToken(ctx);
+  if (!tok) return { stats: { followers: null, views: null, videos: null }, uploads: [], inbox: [], needs: ['INSTAGRAM_ACCESS_TOKEN'], notes: ['Not connected yet. Instagram only gives numbers, comments and messages to its official API: add INSTAGRAM_ACCESS_TOKEN in Vercel (steps are in Claude Advice on mes.fm/edits)'] };
+  const get = (path, fields, ms) => ctx.json(IG + IG_V + path + (path.indexOf('?') < 0 ? '?' : '&') + 'fields=' + encodeURIComponent(fields) + '&access_token=' + encodeURIComponent(tok), null, ms || 7000)
+    .catch((e) => { throw new Error(/OAuthException|access token/i.test(e.body || '') && (e.status === 400 || e.status === 401) ? 'Instagram refused the token or a permission is missing' : e.message); });
+  const notes = [];
+  const [me, media, conv] = await Promise.all([
+    get('me', 'user_id,username,followers_count,follows_count,media_count'),
+    get('me/media?limit=15', 'id,caption,media_type,media_url,permalink,thumbnail_url,timestamp,like_count,comments_count'),
+    get('me/conversations?platform=instagram&limit=20', 'id,updated_time,messages.limit(5){id,created_time,from,to,message}').catch(() => null),
+  ]);
+  const p = L.igProfile(me);
+  if (!p) throw new Error('Instagram gave no profile');
+  const up = L.igMedia(media);
+  const coms = await pool(up.filter((m) => m.comments !== 0).slice(0, 8), 4, async (m) => L.igComments(await get(m.id + '/comments?limit=20', 'id,text,username,timestamp,like_count,replies{id}', 5000))
+    .map((c) => ({ id: c.id, kind: 'comment', author: c.author, own: L.normName(c.author) === L.normName(p.username), text: c.text, ts: c.ts, likes: c.likes, replies: c.replies, on: m.title, url: m.url })));
+  let inbox = [];
+  coms.forEach((c) => { if (c) inbox = inbox.concat(c); });
+  if (coms.some((c) => c === null)) notes.push('Comments of some posts could not be read (permission instagram_business_manage_comments)');
+  if (conv) inbox = inbox.concat(L.igMessages(conv, p.username).map((m) => Object.assign(m, { kind: 'message', url: 'https://www.instagram.com/direct/inbox/' })));
+  else notes.push('Messages could not be read (permission instagram_business_manage_messages)');
+  notes.push('Instagram gives no view total for the account; message requests untouched for 30 days are left out by Instagram');
+  return { stats: { followers: p.followers, views: null, videos: p.posts }, extra: { following: p.following }, uploads: up, inbox, notes, via: 'Instagram API' };
+}
+
 const ADAPTERS = [
   { id: 'yt', name: 'YouTube', run: youtube, accounts: [
     { key: 'mes', label: '@mes', handle: '@mes', ch: 'UCUUBq1GPBvvGNz7dpgO14Ow', url: 'https://www.youtube.com/@mes', studio: 'https://studio.youtube.com/channel/UCUUBq1GPBvvGNz7dpgO14Ow/comments/inbox' },
@@ -240,6 +286,9 @@ const ADAPTERS = [
     { key: 'mes', label: '@mes', name: 'mes', url: 'https://peakd.com/@mes', studio: 'https://peakd.com/@mes/notifications' },
     { key: 'mestruth', label: '@mestruth', name: 'mestruth', url: 'https://peakd.com/@mestruth', studio: 'https://peakd.com/@mestruth/notifications' },
   ] },
+  { id: 'instagram', name: 'Instagram', run: instagram, accounts: [
+    { key: 'mes', label: '@matheasysolutions', url: 'https://www.instagram.com/matheasysolutions/', studio: 'https://www.instagram.com/direct/inbox/' },
+  ] },
 ];
 
 async function runOne(ad, acct, ctx) {
@@ -258,7 +307,7 @@ async function build(env, rec) {
   const jobs = [];
   ADAPTERS.forEach((ad) => ad.accounts.forEach((a) => jobs.push(runOne(ad, a, ctx))));
   const sources = await Promise.all(jobs);
-  return { v: 1, generated: new Date().toISOString(), keys: { youtube: !!env.YOUTUBE_API_KEY, odysee: !!env.ODYSEE_AUTH_TOKEN, storage: !!(env.UPSTASH_REDIS_REST_URL && env.UPSTASH_REDIS_REST_TOKEN) }, sources };
+  return { v: 1, generated: new Date().toISOString(), keys: { youtube: !!env.YOUTUBE_API_KEY, odysee: !!env.ODYSEE_AUTH_TOKEN, instagram: !!env.INSTAGRAM_ACCESS_TOKEN, storage: !!(env.UPSTASH_REDIS_REST_URL && env.UPSTASH_REDIS_REST_TOKEN) }, sources };
 }
 
 // ---------------------------------------------------------------- Upstash
@@ -318,11 +367,11 @@ function sample(now) {
   const words = ['Great explanation, thanks!', 'Can you do one on integrals by parts?', 'This helped me pass my exam', 'Where can I find the notes?', 'Interesting, never thought of it that way', 'What software do you use?', 'More of these please', 'Is there a part 2?'];
   const people = ['alice', 'bob_math', 'carla', 'dmitri', 'eyesiswatchin', 'fran', 'gus', 'hiveuser'];
   const sources = [];
-  const base = { 'yt:mes': [60100, 13660614, 1900], 'yt:mestruth': [3400, 410000, 160], 'rumble:mes': [1340, null, null], 'rumble:mestruth': [268, null, null], 'odysee:mes': [null, null, 2020], 'odysee:mestruth': [null, null, 33], 'bitchute:mes': [178, 803556, 1767], '3speak:mes': [null, null, null], '3speak:mestruth': [null, null, null], 'hive:mes': [1707, null, null], 'hive:mestruth': [24, null, null] };
+  const base = { 'yt:mes': [60100, 13660614, 1900], 'yt:mestruth': [3400, 410000, 160], 'rumble:mes': [1340, null, null], 'rumble:mestruth': [268, null, null], 'odysee:mes': [null, null, 2020], 'odysee:mestruth': [null, null, 33], 'bitchute:mes': [178, 803556, 1767], '3speak:mes': [null, null, null], '3speak:mestruth': [null, null, null], 'hive:mes': [1707, null, null], 'hive:mestruth': [24, null, null], 'instagram:mes': [310, null, 120] };
   ADAPTERS.forEach((ad) => ad.accounts.forEach((a) => {
     const k = ad.id + ':' + a.key, b = base[k] || [null, null, null];
     const uploads = Array.from({ length: 8 }, (_, i) => ({ id: k + i, title: (ad.id === 'hive' ? 'Post ' : 'Video ') + (40 - i) + ': sample upload', url: a.url, published: now - (i * 2.5 + rnd()) * 864e5, views: ad.id === 'hive' ? null : Math.round(rnd() * 900 + 20), likes: Math.round(rnd() * 60), comments: Math.round(rnd() * 12), payout: ad.id === 'hive' || ad.id === '3speak' ? Math.round(rnd() * 400) / 100 : undefined, votes: ad.id === 'hive' || ad.id === '3speak' ? Math.round(rnd() * 200) : undefined }));
-    const inbox = ad.id === 'rumble' || ad.id === 'bitchute' || ad.id === '3speak' ? [] : Array.from({ length: 6 }, (_, i) => ({ id: 's' + i, kind: ad.id === 'hive' ? ['comment', 'vote', 'follow', 'mention', 'reblog'][i % 5] : 'comment', author: people[Math.floor(rnd() * people.length)], text: words[Math.floor(rnd() * words.length)], ts: now - rnd() * 6 * 864e5, on: uploads[i % 3].title, url: a.url }));
+    const inbox = ad.id === 'rumble' || ad.id === 'bitchute' || ad.id === '3speak' ? [] : Array.from({ length: 6 }, (_, i) => ({ id: 's' + i, kind: ad.id === 'hive' ? ['comment', 'vote', 'follow', 'mention', 'reblog'][i % 5] : ad.id === 'instagram' && i % 2 ? 'message' : 'comment', author: people[Math.floor(rnd() * people.length)], text: words[Math.floor(rnd() * words.length)], ts: now - rnd() * 6 * 864e5, on: uploads[i % 3].title, url: a.url }));
     const fail = k === 'bitchute:mes' && false;
     sources.push({ p: ad.id, a: a.key, label: a.label, url: a.url || a.link, studio: a.studio || null, ok: !fail, ms: Math.round(rnd() * 3000), stats: { followers: b[0], views: b[1], videos: b[2] }, extra: ad.id === 'hive' ? { pendingPayout: 12.3, unread: 4, wallet: { hive: 100, hbd: 50, hp: 3000 } } : null, uploads, inbox, notes: ad.id === 'odysee' ? ['Followers and views need ODYSEE_AUTH_TOKEN'] : [], needs: ad.id === 'odysee' ? ['ODYSEE_AUTH_TOKEN'] : ad.id === 'yt' ? ['YOUTUBE_API_KEY'] : [] });
   }));

@@ -430,9 +430,11 @@
 
 // Browser extensions (2026-11-28): Chrome Web Store users / rating / version per MES extension from /api/ext-stats
 // (one snapshot per day kept on the server, so the chart starts the day the numbers were first saved).
-(function () {
+// The desktop apps section (2026-12-21, /api/desktop-stats = GitHub download counts) is the same cards + chart with its own ids and card.
+function inStoreSection(cfg) {
   'use strict';
-  var $ = function (id) { return document.getElementById(id); };
+  var ID = { 'in-ext': cfg.box, 'in-xchart': cfg.pre + 'chart', 'in-xsvg': cfg.pre + 'svg', 'in-xtip': cfg.pre + 'tip', 'in-xlegend': cfg.pre + 'legend', 'in-extsec': cfg.sec, 'in-xcross': cfg.pre + 'cross' };
+  var $ = function (id) { return document.getElementById(ID[id] || id); };
   if (!$('in-ext')) return;
   var esc = function (s) { var d = document.createElement('div'); d.textContent = String(s == null ? '' : s); return d.innerHTML; };
   var int = function (v) { return v == null ? '–' : Math.round(v).toLocaleString(); };
@@ -441,7 +443,18 @@
   var DATA = null, HIDE = [];
   var css = function (n) { return getComputedStyle($('in')).getPropertyValue(n).trim(); };
   var nice = function (d) { try { return new Date(d + 'T12:00:00Z').toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }); } catch (e) { return d; } };
+  function deskCard(x, i) {
+    var row = function (n, l) { return '<span><b>' + int(n) + '</b> ' + l + '</span>'; };
+    var h = '<div class="in-xc" style="--xc:' + COLS[i % COLS.length] + '"><div class="in-xc-n"><a href="/desktop-apps#' + esc(x.slug) + '">' + esc(x.name) + '</a></div>';
+    h += '<div class="in-xc-u"><b>' + int(x.total) + '</b> download' + (x.total === 1 ? '' : 's') + '</div>';
+    if (x.d7 && x.d7.n) h += '<div class="in-xc-d in-up">+' + int(x.d7.n) + (x.d7.full ? ' in 7 days' : ' since ' + esc(nice(x.d7.since))) + '</div>';
+    h += '<div class="in-dk-p">' + row(x.w, 'Windows') + row(x.m, 'Mac (Apple chip)') + row(x.i, 'Mac (Intel)') + '</div>';
+    if ((x.versions || []).length > 1) h += '<div class="in-xc-v in-dim">' + x.versions.map(function (v) { return 'v' + esc(v.version) + ': ' + int(v.total); }).join(' · ') + '</div>';
+    h += '<div class="in-xc-v in-dim">v' + esc(x.version) + ' · released ' + esc(nice(x.released)) + '</div>';
+    return h + '</div>';
+  }
   function card(x, i) {
+    if (cfg.desk) return deskCard(x, i);
     var h = '<div class="in-xc" style="--xc:' + COLS[i % COLS.length] + '">';
     h += '<div class="in-xc-n"><a href="/' + esc(x.slug) + '">' + esc(x.name) + '</a></div>';
     h += '<div class="in-xc-u"><b>' + (x.users == null ? '–' : int(x.users) + (x.usersPlus ? '+' : '')) + '</b> user' + (x.users === 1 ? '' : 's') + '</div>';
@@ -455,7 +468,7 @@
   }
   function render() {
     var ex = DATA.exts || [];
-    if (!ex.length) { $('in-ext').innerHTML = '<p class="tu-note">No MES extension is listed in the Chrome Web Store yet.</p>'; return; }
+    if (!ex.length) { $('in-ext').innerHTML = '<p class="tu-note">' + cfg.none + '</p>'; return; }
     $('in-ext').innerHTML = (DATA.sample ? '<p class="tu-note"><span class="in-sample">Made-up sample numbers (local preview)</span></p>' : '') + '<div class="in-xgrid">' + ex.map(card).join('') + '</div>' +
       '<p class="tu-note in-dim">Checked ' + esc(new Date(DATA.generated).toLocaleString()) + '.</p>';
     draw();
@@ -487,7 +500,7 @@
       h += '<polyline fill="none" stroke="' + s.col + '" stroke-width="2.5" stroke-linejoin="round" points="' + s.h.map(function (r) { return xi(r[0]).toFixed(1) + ',' + y(r[1]).toFixed(1); }).join(' ') + '"/>';
       if (s.h.length < 40) s.h.forEach(function (r) { h += '<circle cx="' + xi(r[0]).toFixed(1) + '" cy="' + y(r[1]).toFixed(1) + '" r="2.8" fill="' + s.col + '"/>'; });
     });
-    h += '<line id="in-xcross" y1="' + padT + '" y2="' + (padT + ih) + '" stroke="' + cMuted + '" stroke-dasharray="3 3" visibility="hidden"/>';
+    h += '<line id="' + ID['in-xcross'] + '" y1="' + padT + '" y2="' + (padT + ih) + '" stroke="' + cMuted + '" stroke-dasharray="3 3" visibility="hidden"/>';
     svg.innerHTML = h;
     var tip = $('in-xtip');
     box.onmousemove = box.onclick = function (e) {
@@ -500,8 +513,11 @@
     };
     box.onmouseleave = function () { tip.style.display = 'none'; var cr = $('in-xcross'); if (cr) cr.setAttribute('visibility', 'hidden'); };
   }
-  fetch(MOCK ? '/installs/data/ext-sample.json' : '/api/ext-stats', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) {
+  fetch(MOCK ? cfg.sample : cfg.api, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) {
+    if (d.apps) d.exts = d.apps;
     DATA = d; render();
     if (window.ResizeObserver) { var t; new ResizeObserver(function () { clearTimeout(t); t = setTimeout(function () { if (DATA && !$('in-xchart').hidden) draw(); }, 120); }).observe($('in-extsec')); }
-  }).catch(function () { $('in-ext').innerHTML = '<p class="tu-note">Could not load the extension numbers just now.</p>'; });
-})();
+  }).catch(function () { $('in-ext').innerHTML = '<p class="tu-note">' + cfg.err + '</p>'; });
+}
+inStoreSection({ desk: true, box: 'in-desk', pre: 'in-d', sec: 'in-desksec', api: '/api/desktop-stats', sample: '/installs/data/desktop-sample.json', none: 'No desktop app downloads yet.', err: 'Could not load the desktop download numbers just now.' });
+inStoreSection({ box: 'in-ext', pre: 'in-x', sec: 'in-extsec', api: '/api/ext-stats', sample: '/installs/data/ext-sample.json', none: 'No MES extension is listed in the Chrome Web Store yet.', err: 'Could not load the extension numbers just now.' });
