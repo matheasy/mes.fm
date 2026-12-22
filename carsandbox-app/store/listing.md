@@ -8,7 +8,8 @@ Free-roam 3D driving and flying with real physics on Earth, the Moon and Mars.
 
 MES Car Sandbox is a free-roam 3D driving playground with real physics.
 
-• Drive cars, trucks, buggies, rovers, a police car, a fire truck and more, or fly a light plane or a stunt jet
+• Drive cars, trucks, buggies, rovers, a police car, a fire truck and more, or fly a light plane, stunt jet, fighter jet, airliner or helicopter
+• Missions with stars: races, deliveries, rescues, landings, stunts; fly through rings; dogfights
 • Five worlds: an Earth test track with mountains, the Moon, Mars, the dwarf planet Ceres and a heavy Jupiter-gravity world
 • Change gravity any time and feel the difference: long floaty Moon jumps, slow braking, rolling over
 • Ramps, loops, a half pipe, crates and trees you can knock over, weather (rain, snow, fog, dust storms) and day and night
@@ -20,3 +21,7 @@ MES Car Sandbox is a free-roam 3D driving playground with real physics.
 The whole game is built into the app and plays offline. No account, no ads, no tracking.
 
 Made by Math Easy Solutions (mes.fm).
+
+## What's new (1.2)
+
+Held sideways, the picture now fills the whole screen and no longer slides off the edge. Every pop-up closes with ✕ or a tap outside it. Nothing hides under the phone's camera cut-out. The helicopter flies better and is easier to land.

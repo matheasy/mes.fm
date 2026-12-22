@@ -276,7 +276,7 @@
 	.cs-peasy:not(.cs-pground) .cs-touch #cs-t-fbrk {display:none;}
 	.cs-touch .cs-t-pmode {background:rgba(77,171,247,0.45);font-size:0.72em;}
 	.cs-touch .cs-t-pmode small {font-size:0.62em;display:block;color:#fff;opacity:0.85;}
-	.cs-fhelp {position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:7;background:rgba(12,16,24,0.9);color:#f2f5fa;border:1px solid rgba(255,255,255,0.3);border-radius:0.8em;padding:0.7em 2.2em 0.7em 1em;font-size:0.86em;max-width:min(30em, 92%);max-height:88%;overflow:auto;backdrop-filter:blur(6px);box-shadow:0 6px 24px rgba(0,0,0,0.4);}
+	.cs-fhelp {position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:7;background:rgba(12,16,24,0.9);color:#f2f5fa;border:1px solid rgba(255,255,255,0.3);border-radius:0.8em;padding:0.7em 2.2em 0.7em 1em;font-size:0.86em;width:max-content;max-width:min(30em, 92%);max-height:88%;overflow:auto;backdrop-filter:blur(6px);box-shadow:0 6px 24px rgba(0,0,0,0.4);}
 	.cs-fhelp[hidden] {display:none;}
 	.cs-fhelp b, .cs-fhelp li, .cs-fhelp span {color:#f2f5fa;}
 	.cs-fhelp ul {margin:0.35em 0 0.5em;padding-left:1.1em;}

@@ -22,7 +22,7 @@ SRC = SITE / "car-sandbox"
 WWW = APP / "www"
 CACHE = APP / "vendor-cache"
 EXT = "https://mes.fm"
-VERSION = "1.1"
+VERSION = "1.2"
 NAME = "MES Car Sandbox"
 ACCENT = "#d9480f"
 THREE = "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"
@@ -132,6 +132,12 @@ APP_CSS += """
 html body .mes-pfill{padding-top:calc(env(safe-area-inset-top) + 8px) !important;padding-bottom:calc(env(safe-area-inset-bottom) + 6px) !important;padding-left:env(safe-area-inset-left) !important;padding-right:env(safe-area-inset-right) !important;}
 #app-main{max-width:none;padding:.5em .4em 0 .4em;}
 html body .mes-pfill:not(.mes-pside) .cs-stage{height:calc(var(--cs-fh, 70vh) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 14px) !important;}
+/* phone sideways with the panel hidden: the picture fills the whole screen, but the boxes at its sides and the little strip that
+   brings the panel back stay clear of the camera cut-out (2026-12-22: the strip was under it, so the panel could not be brought back) */
+html body .mes-pside.mes-pmini>.mes-ptools{left:env(safe-area-inset-left);top:calc(50% + 30px);}
+html body .mes-pside.mes-pmini.mes-pright>.mes-ptools{left:auto;right:env(safe-area-inset-right);}
+html body .mes-pmini .cs-hud,html body .mes-pmini .cs-fhud,html body .mes-pmini .cs-rg,html body .mes-pmini .cs-ms,html body .mes-pmini .cs-shpill{margin-left:env(safe-area-inset-left);}
+html body .mes-pmini .cs-mm,html body .mes-pmini .cs-speedo{margin-right:env(safe-area-inset-right) !important;}
 """
 BURGER = '<svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>'
 
@@ -191,6 +197,8 @@ def page(css: str, tool: str) -> str:
   <p>Version %(version)s &middot; Math Easy Solutions &middot; mes.fm</p>
 </div>
 <script src="js/native.js"></script>
+<script>/* sideways the picture gets the whole screen: the side panel starts hidden until the person opens it from the strip at the edge */
+try{if(!localStorage.getItem("mes-panel:side"))localStorage.setItem("mes-panel:side",'{"r":false,"m":true}')}catch(e){}</script>
 <script src="js/panel-view.js"></script>
 <script src="js/car-sandbox.js"></script>
 <script>%(controls)s</script>
