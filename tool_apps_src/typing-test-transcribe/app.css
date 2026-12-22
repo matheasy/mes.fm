@@ -147,3 +147,12 @@
 	.tu .tt-opts .tt-opt .tu-select {padding:0 2em 0 0.8em;width:auto;min-width:11em;display:block;line-height:2.6em;height:calc(2.6em + 2px);}
 	.tu .tt-opts .tt-opt .tu-label {line-height:1.2;}
 	@media (max-width:520px) {.tu .tt-opts .tt-opt .tu-seg button {font-size:0.85em;}}
+
+	/* Fill window: only the test, its result and the leaderboard; while a test runs its options step aside there and on phones */
+	.tu .tt-pbar {display:flex;justify-content:flex-end;margin-bottom:0.6em;}
+	#tc.mes-pfill > * {flex-shrink:0;} #tc.mes-pfill .tu-seo, #tc.mes-pfill > [class*="mes-sf"] {display:none !important;}
+	#tc.mes-pfill .tt-main, #tc.mes-pfill .tt-result, #tc.mes-pfill .tt-lb, #tc.mes-pfill .tt-hist {width:100%;max-width:78em;margin-left:auto;margin-right:auto;box-sizing:border-box;}
+	#tc.mes-pfill:has(#tc-done:not(:disabled)) .tt-opts, #tc.mes-pfill:has(#tc-done:not(:disabled)) .tc-voices, #tc.mes-pfill:has(#tc-done:not(:disabled)) .tt-diffnote {display:none;}
+	@media (max-width:640px), (max-height:520px) {#tc:has(#tc-done:not(:disabled)) .tt-opts, #tc:has(#tc-done:not(:disabled)) .tc-voices, #tc:has(#tc-done:not(:disabled)) .tt-diffnote {display:none;}}
+	@media (max-width:640px) {.tu .tt-lbopts .tu-seg, .tu .tt-opt .tu-seg {flex-wrap:wrap;max-width:100%;} .tu .tt-live {justify-content:space-between;gap:0.6em;} .tu .tt-stat {flex-direction:column;align-items:flex-start;gap:0.1em;}}
+	@media (pointer:coarse) {.tu .tt-lbopts .tu-seg button {min-height:38px;}}

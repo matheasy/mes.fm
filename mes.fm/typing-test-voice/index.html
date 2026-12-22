@@ -467,6 +467,15 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 
 body.dark-mode #tv span[style*="1b6e3c"] {color:#7fd99f !important;} body.dark-mode #tv span[style*="b3261e"] {color:#ff9a8f !important;} body.dark-mode #tv span[style*="7a5200"] {color:#f2c46b !important;}
 
+	/* Fill window: only the test, its result and the leaderboard; while a test runs its options step aside there and on phones */
+	.tu .tt-pbar {display:flex;justify-content:flex-end;margin-bottom:0.6em;}
+	#tv.mes-pfill > * {flex-shrink:0;} #tv.mes-pfill .tu-seo, #tv.mes-pfill > [class*="mes-sf"] {display:none !important;}
+	#tv.mes-pfill .tt-main, #tv.mes-pfill .tt-result, #tv.mes-pfill .tt-lb, #tv.mes-pfill .tt-hist {width:100%;max-width:78em;margin-left:auto;margin-right:auto;box-sizing:border-box;}
+	#tv.mes-pfill:has(#tv-done:not(:disabled)) .tt-opts, #tv.mes-pfill:has(#tv-done:not(:disabled)) .tc-voices, #tv.mes-pfill:has(#tv-done:not(:disabled)) .tt-diffnote {display:none;}
+	@media (max-width:640px), (max-height:520px) {#tv:has(#tv-done:not(:disabled)) .tt-opts, #tv:has(#tv-done:not(:disabled)) .tc-voices, #tv:has(#tv-done:not(:disabled)) .tt-diffnote {display:none;}}
+	@media (max-width:640px) {.tu .tt-lbopts .tu-seg, .tu .tt-opt .tu-seg {flex-wrap:wrap;max-width:100%;} .tu .tt-live {justify-content:space-between;gap:0.6em;} .tu .tt-stat {flex-direction:column;align-items:flex-start;gap:0.1em;}}
+	@media (pointer:coarse) {.tu .tt-lbopts .tu-seg button {min-height:38px;}}
+
 
 	@media print {
 		.header, .info-bar-container, .side-bar, #footer, #comments-button, #comments-box, .color-box { display:none !important; }
@@ -840,6 +849,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
                                     <h1 class="page-title">Voice Typing Speed Test</h1>                                        <p class="page-description">Free voice typing speed test: read a passage out loud and your browser's speech recognition types it. Scores your voice-to-text words per minute and accuracy, with a leaderboard kept apart from the keyboard tests.</p>                                    	<div id="main-content" data-tool data-text-scale>
 <script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
 	<div class="tu tt tc" id="tv">
+		<div class="tt-pbar" id="tv-pbar"></div>
 		<div class="tu-card tt-main">
 			<div class="tt-opts">
 				<div class="tt-opt"><span class="tu-label">Passage length</span>
@@ -858,7 +868,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<div class="tt-banner" id="tv-banner" hidden></div>
 
 			<div class="tu-label" style="margin-top:0.8em;">Read this out loud</div>
-			<div class="tv-passage" id="tv-passage" aria-live="off"></div>
+			<div class="tv-passage" id="tv-passage" data-mes-tsize="mes-typingtest:tv-fz" data-mes-tsize-label="Size of the text to read" aria-live="off"></div>
 
 			<div class="tt-live" id="tv-live" aria-live="off">
 				<span class="tt-stat"><b id="tv-t">0:00</b><small>time</small></span>
@@ -975,7 +985,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:2
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/ad-quiet.js?v=1" defer></script><script src="/typing-test-voice/js/typing-test-voice.js?v=2" defer></script>
+	<script src="/main_js/ad-quiet.js?v=1" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/typing-test-voice/js/typing-test-voice.js?v=3" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

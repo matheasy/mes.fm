@@ -252,4 +252,6 @@
 	if (!SR) el.note.textContent = "Speech recognition isn't available in this browser. Open this page in Chrome, Edge or Safari. (Firefox does not support it yet.)";
 	else el.note.textContent = "Chrome sends your audio to Google's speech service to turn it into text (Safari uses Apple's). This page never records or stores audio.";
 	drawControls(); reset(true); lbStart();
+	// the whole test in Fill window / Full screen; Esc means "new passage" here, so the button closes it (noEsc)
+	if (window.MESPanel) MESPanel.add(root, { bar: $("tv-pbar"), noEsc: true, step: false });
 })();

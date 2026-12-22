@@ -159,3 +159,12 @@
 	@media (max-width:520px) {.tu .tt-opts .tt-opt .tu-seg button {font-size:0.85em;}}
 
 body.dark-mode #tv span[style*="1b6e3c"] {color:#7fd99f !important;} body.dark-mode #tv span[style*="b3261e"] {color:#ff9a8f !important;} body.dark-mode #tv span[style*="7a5200"] {color:#f2c46b !important;}
+
+	/* Fill window: only the test, its result and the leaderboard; while a test runs its options step aside there and on phones */
+	.tu .tt-pbar {display:flex;justify-content:flex-end;margin-bottom:0.6em;}
+	#tv.mes-pfill > * {flex-shrink:0;} #tv.mes-pfill .tu-seo, #tv.mes-pfill > [class*="mes-sf"] {display:none !important;}
+	#tv.mes-pfill .tt-main, #tv.mes-pfill .tt-result, #tv.mes-pfill .tt-lb, #tv.mes-pfill .tt-hist {width:100%;max-width:78em;margin-left:auto;margin-right:auto;box-sizing:border-box;}
+	#tv.mes-pfill:has(#tv-done:not(:disabled)) .tt-opts, #tv.mes-pfill:has(#tv-done:not(:disabled)) .tc-voices, #tv.mes-pfill:has(#tv-done:not(:disabled)) .tt-diffnote {display:none;}
+	@media (max-width:640px), (max-height:520px) {#tv:has(#tv-done:not(:disabled)) .tt-opts, #tv:has(#tv-done:not(:disabled)) .tc-voices, #tv:has(#tv-done:not(:disabled)) .tt-diffnote {display:none;}}
+	@media (max-width:640px) {.tu .tt-lbopts .tu-seg, .tu .tt-opt .tu-seg {flex-wrap:wrap;max-width:100%;} .tu .tt-live {justify-content:space-between;gap:0.6em;} .tu .tt-stat {flex-direction:column;align-items:flex-start;gap:0.1em;}}
+	@media (pointer:coarse) {.tu .tt-lbopts .tu-seg button {min-height:38px;}}
