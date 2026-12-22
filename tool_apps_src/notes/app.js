@@ -1739,12 +1739,25 @@
 	function setPanes(on) { ui.panes = on; ui.hs = ui.hp = false; if (on && narrow()) ui.toc = false; saveUi(); paintPanes(); setTimeout(function () { layout(); drawInkNow(); }, 0); }
 	/* each list can be hidden on its own; hiding the last one shown hides both (☰ / the edge tab bring them back) */
 	function hideCol(k) { ui[k] = true; saveUi(); paintPanes(); setTimeout(function () { layout(); drawInkNow(); }, 0); }
-	function setBar(on) { ui.nobar = !on; saveUi(); paintPanes(); closeMenus(); setTimeout(function () { placePenopt(); layout(); drawInkNow(); }, 0); $("nt-bar").scrollLeft = 0; }
+	function setBar(on) { ui.nobar = !on; saveUi(); paintPanes(); closeMenus(); setTimeout(function () { placePenopt(); layout(); drawInkNow(); }, 0); $("nt-bar").scrollLeft = 0; pinBar(); }
 	function setToc(on) { ui.toc = on; if (on && narrow()) ui.panes = false; saveUi(); paintPanes(); }
 	$("nt-panes").onclick = function () { setPanes(!ui.panes); };
 	$("nt-hidep").onclick = function () { hideCol("hs"); };
 	$("nt-hidepg").onclick = function () { hideCol("hp"); };
 	$("nt-showside").onclick = function () { ui.hs = false; saveUi(); paintPanes(); setTimeout(function () { layout(); drawInkNow(); }, 0); };
+	/* one-row toolbar: the saved status, Record and » stay pinned at the right end, side by side */
+	function pinBar() {
+		if (!ui.nobar) return; var b = $("nt-bar"), more = $("nt-barmore"), x = 0, gap = 4;
+		more.hidden = b.scrollWidth - (more.hidden ? 0 : more.offsetWidth + gap) <= b.clientWidth;
+		[more, $("nt-recbtn"), b.querySelector(".mcl-chip")].forEach(function (e) { if (!e || !e.offsetWidth) return; e.style.right = x + "px"; x += e.offsetWidth + gap; });
+		more.textContent = b.scrollLeft + b.clientWidth >= b.scrollWidth - 2 ? "«" : "»";
+	}
+	$("nt-barmore").onclick = function () { var b = $("nt-bar"), end = b.scrollLeft + b.clientWidth >= b.scrollWidth - 2; b.scrollTo({ left: end ? 0 : b.scrollLeft + b.clientWidth * 0.6, behavior: "smooth" }); };
+	$("nt-bar").addEventListener("scroll", pinBar, { passive: true });
+	if (window.ResizeObserver) { var pinRO = new ResizeObserver(pinBar); pinRO.observe($("nt-bar")); pinRO.observe($("nt-recbtn")); pinRO.observe($("nt-recbar")); }
+	/* the cloud status button is added later and its words change */
+	new MutationObserver(pinBar).observe($("nt-bar"), { childList: true });
+	setTimeout(function () { var c = $("nt-bar").querySelector(".mcl-chip"); if (c && pinRO) pinRO.observe(c); pinBar(); }, 1500);
 	/* the one-row toolbar has no scroll bar: the mouse wheel moves it sideways */
 	$("nt-bar").addEventListener("wheel", function (e) { var b = $("nt-bar"); if (!ui.nobar || e.ctrlKey || e.target.closest(".nt-menu, .nt-penopt") || b.scrollWidth <= b.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; e.preventDefault(); b.scrollLeft += e.deltaY; }, { passive: false });
 	$("nt-hidebar").onclick = function () { setBar(!!ui.nobar); };

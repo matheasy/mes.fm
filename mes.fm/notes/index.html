@@ -414,15 +414,29 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#nt.nt-nobar .nt-bar > .nt-penopt {flex-wrap:wrap;}
 	#nt.nt-nobar .nt-barbtn {position:sticky; left:0; z-index:2;}
 	#nt.nt-nobar .nt-recbar {order:-1;}
-	#nt.nt-nobar #nt-recbtn {position:sticky; right:0; z-index:2; background:var(--nt-card); border-color:var(--nt-line);}
-	#nt.nt-nobar :is(#nt-panes, #nt-tocbtn, #nt-tocbtn + .nt-sep, .nt-zoom, #nt-keysbtn, #nt-helpbtn, .mes-pbtns, .mcl-asw, .mcl-btn),
-	#nt.nt-nobar .nt-bar > .nt-dd:has(#nt-viewbtn, #nt-filebtn),
-	#nt.nt-nobar .nt-fmt :is([data-cmd="strikeThrough"], [data-cmd="superscript"], [data-cmd="subscript"], [data-cmd="removeFormat"]) {display:none;}
+	/* the main tools come first, everything else follows further right in the same row; the saved status, Record and the
+	   scroll arrow are last in the row and pinned to its right end, so they never scroll away (right offsets: pinBar() in app.js) */
+	#nt.nt-nobar .nt-fmt, #nt.nt-nobar .nt-bar > .nt-dd:has(#nt-filebtn) {display:contents;} /* so each button in them can be ordered (the saved status is inside the Open / Save group) */
+	#nt.nt-nobar .nt-fmt > *, #nt.nt-nobar .nt-bar > .nt-dd > * {flex:none;}
+	#nt.nt-nobar .nt-fmt :is([data-cmd="strikeThrough"], [data-cmd="superscript"], [data-cmd="subscript"], [data-cmd="removeFormat"]) {order:1;}
+	#nt.nt-nobar #nt-filebtn, #nt.nt-nobar .mcl-asw, #nt.nt-nobar .mcl-btn {order:2;}
+	#nt.nt-nobar :is(#nt-panes, #nt-tocbtn, .nt-zoom), #nt.nt-nobar .nt-bar > .nt-dd:has(#nt-viewbtn) {order:3;}
+	#nt.nt-nobar :is(#nt-keysbtn, #nt-helpbtn, .mes-pbtns) {order:4;}
+	#nt.nt-nobar .mes-pbtns {flex-wrap:nowrap;}
+	#nt.nt-nobar #nt-tocbtn + .nt-sep {display:none;}
+	#nt.nt-nobar .nt-bar > .nt-grow {order:7;}
+	#nt.nt-nobar .mcl-chip {order:8;}
+	#nt.nt-nobar #nt-recbtn {order:9;}
+	#nt.nt-nobar #nt-barmore {order:10; border-color:var(--nt-line); font-weight:700;}
+	#nt.nt-nobar :is(.mcl-chip, #nt-recbtn, #nt-barmore) {position:sticky; right:0; z-index:2; box-shadow:0 0 0 0.2em var(--nt-bar);}
+	#nt.nt-nobar :is(#nt-recbtn, #nt-barmore) {background:var(--nt-card);}
+	#nt.nt-nobar #nt-recbtn {border-color:var(--nt-line);}
+	#nt:not(.nt-nobar) #nt-barmore {display:none;}
 	#nt.nt-nobar .nt-tools .nt-lbl {display:none;}
-	@media (max-width:1850px) {
-		#nt.nt-nobar.nt-recording .nt-fmt :is([data-cmd="insertUnorderedList"], [data-cmd="insertOrderedList"], [data-cmd="ntOutdent"], [data-cmd="ntIndent"], [data-cmd="link"], .nt-ffbtn),
-		#nt.nt-nobar.nt-recording :is(.nt-recsecb, #nt-insbtn) .nt-lbl {display:none;}
-	}
+	@media (max-width:1850px) {#nt.nt-nobar.nt-recording :is(.nt-recsecb, #nt-insbtn) .nt-lbl {display:none;}}
+	#nt.nt-nobar .nt-barbtn {box-shadow:-0.6em 0 0 var(--nt-bar), 0.2em 0 0 var(--nt-bar);} /* cover what scrolls past the ends */
+	#nt.nt-nobar #nt-barmore {box-shadow:0 0 0 0.2em var(--nt-bar), 0.6em 0 0 var(--nt-bar);}
+	@media (max-width:760px) {#nt.nt-nobar .mcl-chip {width:2.3em; padding:0.3em 0 0.3em 0.65em; text-align:left; text-overflow:clip;}} /* phones: only its ✓ or ● */
 	/* its own stacking context, so Element Capture can film just the page */
 	#nt .nt-stage {isolation:isolate;}
 	#nt .nt-szh {display:inline-flex; max-width:100%; color:var(--nt-ink); margin-left:0.3em;}
@@ -1157,6 +1171,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			</div>
 			<button type="button" class="nt-b nt-rec" id="nt-recbtn" title="Record your notes as a video (R)">● <span class="nt-lbl">Record</span></button>
 			<span class="nt-recbar" id="nt-recbar" hidden><span class="nt-recdot"></span><b id="nt-rectime">0:00</b><span class="nt-recsecn" id="nt-recsecn">Section 1</span><button type="button" class="nt-b" id="nt-recpause" title="Pause / resume">❚❚</button><button type="button" class="nt-b nt-recsecb" id="nt-recsec" title="New section: marks where a new part, or a re-recorded one, starts (F3 unless you changed the key)">⚑ <span class="nt-lbl">New section</span></button><button type="button" class="nt-b nt-stop" id="nt-recstop">■ Stop</button><button type="button" class="nt-b" id="nt-recpip" aria-pressed="false" title="Small always-on-top window with the time, section and buttons">⧉</button><span class="nt-recwarn" id="nt-recwarn" role="status" hidden></span></span>
+			<button type="button" class="nt-b" id="nt-barmore" title="More tools: move this row along (or scroll the mouse wheel over it)" aria-label="More tools">»</button>
 			<button type="button" class="nt-b" id="nt-keysbtn" title="Keyboard shortcuts: see them and change them (/)" aria-label="Keyboard shortcuts">⌨</button>
 			<button type="button" class="nt-b" id="nt-helpbtn" title="How Notes works: equations, headings, pens and more (?)" aria-label="Help">?</button>
 			<div class="nt-dd">
@@ -1464,7 +1479,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/cloud-files.js?v=4" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/main_js/select-search.js?v=1" defer></script><script src="/main_js/mini-player.js?v=2" defer></script><script src="/main_js/num-step.js" defer></script><script src="/notes/js/notes.js?v=28" defer></script>
+	<script src="/main_js/cloud-files.js?v=4" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/main_js/select-search.js?v=1" defer></script><script src="/main_js/mini-player.js?v=2" defer></script><script src="/main_js/num-step.js" defer></script><script src="/notes/js/notes.js?v=29" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

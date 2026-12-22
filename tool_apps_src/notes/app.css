@@ -107,15 +107,29 @@
 	#nt.nt-nobar .nt-bar > .nt-penopt {flex-wrap:wrap;}
 	#nt.nt-nobar .nt-barbtn {position:sticky; left:0; z-index:2;}
 	#nt.nt-nobar .nt-recbar {order:-1;}
-	#nt.nt-nobar #nt-recbtn {position:sticky; right:0; z-index:2; background:var(--nt-card); border-color:var(--nt-line);}
-	#nt.nt-nobar :is(#nt-panes, #nt-tocbtn, #nt-tocbtn + .nt-sep, .nt-zoom, #nt-keysbtn, #nt-helpbtn, .mes-pbtns, .mcl-asw, .mcl-btn),
-	#nt.nt-nobar .nt-bar > .nt-dd:has(#nt-viewbtn, #nt-filebtn),
-	#nt.nt-nobar .nt-fmt :is([data-cmd="strikeThrough"], [data-cmd="superscript"], [data-cmd="subscript"], [data-cmd="removeFormat"]) {display:none;}
+	/* the main tools come first, everything else follows further right in the same row; the saved status, Record and the
+	   scroll arrow are last in the row and pinned to its right end, so they never scroll away (right offsets: pinBar() in app.js) */
+	#nt.nt-nobar .nt-fmt, #nt.nt-nobar .nt-bar > .nt-dd:has(#nt-filebtn) {display:contents;} /* so each button in them can be ordered (the saved status is inside the Open / Save group) */
+	#nt.nt-nobar .nt-fmt > *, #nt.nt-nobar .nt-bar > .nt-dd > * {flex:none;}
+	#nt.nt-nobar .nt-fmt :is([data-cmd="strikeThrough"], [data-cmd="superscript"], [data-cmd="subscript"], [data-cmd="removeFormat"]) {order:1;}
+	#nt.nt-nobar #nt-filebtn, #nt.nt-nobar .mcl-asw, #nt.nt-nobar .mcl-btn {order:2;}
+	#nt.nt-nobar :is(#nt-panes, #nt-tocbtn, .nt-zoom), #nt.nt-nobar .nt-bar > .nt-dd:has(#nt-viewbtn) {order:3;}
+	#nt.nt-nobar :is(#nt-keysbtn, #nt-helpbtn, .mes-pbtns) {order:4;}
+	#nt.nt-nobar .mes-pbtns {flex-wrap:nowrap;}
+	#nt.nt-nobar #nt-tocbtn + .nt-sep {display:none;}
+	#nt.nt-nobar .nt-bar > .nt-grow {order:7;}
+	#nt.nt-nobar .mcl-chip {order:8;}
+	#nt.nt-nobar #nt-recbtn {order:9;}
+	#nt.nt-nobar #nt-barmore {order:10; border-color:var(--nt-line); font-weight:700;}
+	#nt.nt-nobar :is(.mcl-chip, #nt-recbtn, #nt-barmore) {position:sticky; right:0; z-index:2; box-shadow:0 0 0 0.2em var(--nt-bar);}
+	#nt.nt-nobar :is(#nt-recbtn, #nt-barmore) {background:var(--nt-card);}
+	#nt.nt-nobar #nt-recbtn {border-color:var(--nt-line);}
+	#nt:not(.nt-nobar) #nt-barmore {display:none;}
 	#nt.nt-nobar .nt-tools .nt-lbl {display:none;}
-	@media (max-width:1850px) {
-		#nt.nt-nobar.nt-recording .nt-fmt :is([data-cmd="insertUnorderedList"], [data-cmd="insertOrderedList"], [data-cmd="ntOutdent"], [data-cmd="ntIndent"], [data-cmd="link"], .nt-ffbtn),
-		#nt.nt-nobar.nt-recording :is(.nt-recsecb, #nt-insbtn) .nt-lbl {display:none;}
-	}
+	@media (max-width:1850px) {#nt.nt-nobar.nt-recording :is(.nt-recsecb, #nt-insbtn) .nt-lbl {display:none;}}
+	#nt.nt-nobar .nt-barbtn {box-shadow:-0.6em 0 0 var(--nt-bar), 0.2em 0 0 var(--nt-bar);} /* cover what scrolls past the ends */
+	#nt.nt-nobar #nt-barmore {box-shadow:0 0 0 0.2em var(--nt-bar), 0.6em 0 0 var(--nt-bar);}
+	@media (max-width:760px) {#nt.nt-nobar .mcl-chip {width:2.3em; padding:0.3em 0 0.3em 0.65em; text-align:left; text-overflow:clip;}} /* phones: only its ✓ or ● */
 	/* its own stacking context, so Element Capture can film just the page */
 	#nt .nt-stage {isolation:isolate;}
 	#nt .nt-szh {display:inline-flex; max-width:100%; color:var(--nt-ink); margin-left:0.3em;}
