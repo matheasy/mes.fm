@@ -86,7 +86,7 @@
 		if (d.n) box.innerHTML = "<span>🗑 " + d.n + " deleted, still using " + P.bytes(d.size) + ". Removed by itself after a day.</span>" + '<button type="button" class="nr-b" data-t="back">Put back</button><button type="button" class="nr-b" data-t="free">Free the space now</button>';
 	}
 	function paintRoom() {
-		var m = P.room(est, P.rate(all)), used = P.alive(all).reduce(function (s, r) { return s + (r.size || 0); }, 0), el = $("nr-room"); if (!m) { el.innerHTML = ""; return; }
+		var m = P.room(est, P.rate(all)), used = P.alive(all).reduce(function (s, r) { return s + (r.size || 0); }, 0), el = $("nr-room"); if (!m) { el.className = "nr-room"; el.innerHTML = "<b>Storage</b><p>" + P.bytes(used) + " of recordings." + (navigator.brave ? " Brave doesn't tell websites how much room is left, so watch the free space on your disk." : "") + "</p>"; return; }
 		var pc = Math.min(100, Math.max(1, (est.usage || 0) / est.quota * 100));
 		el.className = "nr-room" + (m.level ? " is-" + m.level : "");
 		el.innerHTML = "<b>Storage</b>" + '<div class="nr-meter" role="img" aria-label="' + Math.round(pc) + '% used"><i style="width:' + pc + '%"></i></div>' +

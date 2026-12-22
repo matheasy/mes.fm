@@ -44,6 +44,9 @@
 	#nt .nt-dted input {font:inherit; font-size:13px; padding:0.15em 0.3em; border:1px solid var(--nt-line); border-radius:0.35em; background:var(--nt-card); color:var(--nt-ink);}
 	html body.dark-mode #nt .nt-dted input {color-scheme:dark;}
 	#nt .nt-dted .nt-b {font-size:12.5px;}
+	#nt .nt-destb {border-color:var(--nt-acc);}
+	#nt .nt-rto.is-bad {color:#c62828; font-weight:600;} html body.dark-mode #nt .nt-rto.is-bad {color:#ff9d94;}
+	#nt .nt-rto.is-ok {color:#1c6b34;} html body.dark-mode #nt .nt-rto.is-ok {color:#8fd6a4;}
 	/* recordings list in the record window */
 	#nt .nt-rhead {display:flex; justify-content:space-between; align-items:center; gap:0.5em; margin-top:0.8em;}
 	#nt .nt-rhead .nt-h3 {margin:0;}

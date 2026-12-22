@@ -39,7 +39,7 @@ eq(P.total(recs.slice(0, 2)), { n: 2, ms: 14000, size: 14 }, "total");
 // names and room
 eq(P.fileName({ name: 'a/b: "c"?', file: "x.mp4" }), "a-b- -c-.mp4", "file name is safe"); eq(P.fileName({ name: "...", type: "video/webm" }), "Notes recording.webm", "empty name"); eq(P.fileName({ name: "Take 1.", file: "x.mp4" }), "Take 1.mp4", "no double dot");
 eq(P.freeName("A.mp4", ["a.mp4", "a (2).mp4"]), "A (3).mp4", "never over an existing file, whatever its case");
-var G = 1073741824; eq(P.room({ quota: 100 * G, usage: 10 * G }, 8e5).level, "", "plenty"); eq(P.room({ quota: 10 * G, usage: 9 * G }, 8e5).level, "low", "1 GB left"); eq(P.room({ quota: 10 * G, usage: 9.9 * G }, 8e5).level, "bad", "100 MB left"); eq(P.room({ quota: 10 * G, usage: 11 * G }, 8e5).left, 0, "never negative"); eq(P.room(null, 1), null, "no estimate");
+var G = 1073741824; eq(P.room({ quota: 100 * G, usage: 10 * G }, 8e5).level, "", "plenty"); eq(P.room({ quota: 10 * G, usage: 9 * G }, 8e5).level, "low", "1 GB left"); eq(P.room({ quota: 10 * G, usage: 9.9 * G }, 8e5).level, "bad", "100 MB left"); eq(P.room({ quota: 10 * G, usage: 10 * G }, 8e5).left, 0, "full"); eq(P.room({ quota: 2 * G, usage: 8 * G }, 8e5), null, "more kept than allowed (Brave says 2 GB to every site): not known, no warning"); eq(P.room(null, 1), null, "no estimate");
 eq([0.4, 45, 200, 2000].map(P.mins), ["under a minute", "45 min", "3 h 20 min", "33 h"], "minutes in words"); eq([0, 500, 2097152, 5 * G].map(P.bytes), ["0 KB", "1 KB", "2.0 MB", "5.0 GB"], "bytes");
 eq(P.rate([{ id: "a", ms: 60000, size: 6e6 }]), 1e5, "rate from earlier recordings");
 

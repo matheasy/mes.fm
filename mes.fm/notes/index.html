@@ -351,6 +351,9 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#nt .nt-dted input {font:inherit; font-size:13px; padding:0.15em 0.3em; border:1px solid var(--nt-line); border-radius:0.35em; background:var(--nt-card); color:var(--nt-ink);}
 	html body.dark-mode #nt .nt-dted input {color-scheme:dark;}
 	#nt .nt-dted .nt-b {font-size:12.5px;}
+	#nt .nt-destb {border-color:var(--nt-acc);}
+	#nt .nt-rto.is-bad {color:#c62828; font-weight:600;} html body.dark-mode #nt .nt-rto.is-bad {color:#ff9d94;}
+	#nt .nt-rto.is-ok {color:#1c6b34;} html body.dark-mode #nt .nt-rto.is-ok {color:#8fd6a4;}
 	/* recordings list in the record window */
 	#nt .nt-rhead {display:flex; justify-content:space-between; align-items:center; gap:0.5em; margin-top:0.8em;}
 	#nt .nt-rhead .nt-h3 {margin:0;}
@@ -859,6 +862,8 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode #nt{--nt-acc:#7144c5}
 	body.dark-mode #nt .nt-pen i{border:2px solid rgba(76,76,76,0.15)}
 	body.dark-mode #nt .nt-sw{border:2px solid rgba(76,76,76,0.20)}
+	body.dark-mode #nt .nt-rto.is-bad{color:#e47777}
+	body.dark-mode #nt .nt-rto.is-ok{color:#7edd9b}
 	body.dark-mode #nt .nt-rec{color:#eb7070}
 	body.dark-mode #nt .nt-recbar{background:#261111;color:#ed6d6d}
 	body.dark-mode #nt .nt-recbar.is-paused .nt-recdot{background:#292929}
@@ -1336,6 +1341,9 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<label class="nt-chk"><input type="checkbox" id="nt-rcount"> Count down 3, 2, 1 before it starts</label>
 			<label class="nt-chk"><input type="checkbox" id="nt-rsecgo"> ⚑ New section while paused also starts recording again</label>
 			<div class="nt-poprow"><label class="nt-plab" for="nt-rfmt">File</label><select id="nt-rfmt" class="nt-sel"><option value="mp4">MP4 (works everywhere)</option><option value="webm">WebM</option></select></div>
+			<div class="nt-poprow"><label class="nt-plab" for="nt-rdest">Save recordings to</label><select id="nt-rdest" class="nt-sel"><option value="">This browser only</option><option value="folder">📁 A folder on this computer</option><option value="onedrive">☁ OneDrive</option><option value="dropbox">☁ Dropbox</option><option value="gdrive">☁ Google Drive</option></select><button type="button" class="nt-b nt-destb" id="nt-rdestb" hidden></button></div>
+			<p class="tu-note" id="nt-rdestn" role="status"></p>
+			<label class="nt-chk" id="nt-rfreel" hidden><input type="checkbox" id="nt-rfree"> Then remove it from this browser, to save space (it can be put back for a day)</label>
 			<details class="nt-keys" id="nt-rkeysbox"><summary>⌨ Keyboard shortcuts for recording</summary>
 				<p class="tu-note">Press <b>Change</b>, then the key (or key combination) you want. Function keys such as <kbd>F4</kbd> also work while you type in a text box.</p>
 				<div class="nt-keylist" id="nt-rkeys"></div>
@@ -1343,7 +1351,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<div class="nt-popacts"><button type="button" class="tu-btn tu-btn--primary" id="nt-rgo">● Start recording</button></div>
 			<p class="tu-note nt-rroom" id="nt-rroom" role="status"></p>
 			<p class="tu-note">While recording, <b>⚑ New section</b> (F3) marks where a new part or a second try starts: the Video Editor shows and splits at these marks.</p>
-			<p class="tu-note">Nothing is uploaded: the video is made in your browser. Your keys here (F4 = pause, F3 = new section) work in every tab with the tiny <a href="/record/mes-recorder-keys.zip" download>MES Recorder Keys</a> extension (its button: <b>Turn on keys in every tab</b>). From OneNote or any other app: the keyboard's ▶❚❚ media key pauses, and with the extension <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>8</kbd> pauses and <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>6</kbd> starts a new section, <kbd>9</kbd> starts / stops (Cmd on a Mac).</p>
+			<p class="tu-note">The video is made in your browser and only goes where you choose above. Your keys here (F4 = pause, F3 = new section) work in every tab with the tiny <a href="/record/mes-recorder-keys.zip" download>MES Recorder Keys</a> extension (its button: <b>Turn on keys in every tab</b>). From OneNote or any other app: the keyboard's ▶❚❚ media key pauses, and with the extension <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>8</kbd> pauses and <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>6</kbd> starts a new section, <kbd>9</kbd> starts / stops (Cmd on a Mac).</p>
 			</div><div class="nt-reccol" id="nt-rdone" hidden>
 				<div class="nt-rhead"><h3 class="nt-h3">Your recordings</h3><button type="button" class="nt-b" id="nt-rmin" aria-expanded="true" title="Show or hide the video player">▾ Hide player</button></div>
 				<div class="nt-rplayer" id="nt-rplayer">
@@ -1351,6 +1359,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<video id="nt-rvideo" controls playsinline></video>
 					<div class="nt-popacts">
 						<button type="button" class="tu-btn tu-btn--primary" id="nt-rsave">⬇ Save the video</button>
+						<button type="button" class="tu-btn tu-btn--ghost" id="nt-rsend" hidden></button>
 						<button type="button" class="tu-btn tu-btn--ghost" id="nt-rvideoed">✂ Open in Video Editor</button>
 						<span class="tu-note" id="nt-rinfo"></span>
 					</div>
@@ -1479,7 +1488,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/cloud-files.js?v=4" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/main_js/select-search.js?v=1" defer></script><script src="/main_js/mini-player.js?v=2" defer></script><script src="/main_js/num-step.js" defer></script><script src="/notes/js/notes.js?v=29" defer></script>
+	<script src="/main_js/cloud-files.js?v=4" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/main_js/select-search.js?v=1" defer></script><script src="/main_js/mini-player.js?v=2" defer></script><script src="/main_js/num-step.js" defer></script><script src="/notes/js/notes.js?v=30" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

@@ -435,6 +435,78 @@
 			tok(p, null);
 		};
 	});
+	/* A big new file (a recording) sent straight from a Blob in pieces, so a video of several GB is never read into memory:
+	   P[p].writeBlob(folder, name, blob, onProgress(0..1)) -> {ref, name}. A name already taken gets a number, nothing is overwritten.
+	   A piece that fails (Wi-Fi drops, busy server) is sent again from where the service says it stopped. */
+	function pause(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+	/* send(at, end) -> {next} or {done}; where() -> the next byte the service wants (null = it can't say) */
+	function inPieces(size, chunk, send, where, onP) {
+		var tries = 0;
+		function go(at) {
+			var end = Math.min(at + chunk, size);
+			return Promise.resolve().then(function () { return send(at, end); }).then(function (x) {
+				tries = 0; if (x.done) { if (onP) onP(1); return x.done; }
+				if (onP) onP(x.next / size); return go(x.next);
+			}, function (e) {
+				if (e.code && e.code !== "offline" || ++tries > 6) throw e.code ? e : err("offline", "The connection was lost.");
+				return pause(Math.min(20000, 1000 * Math.pow(2, tries - 1))).then(function () { return where ? where().catch(function () { return null; }) : null; }).then(function (n) { return go(typeof n === "number" ? n : at); });
+			});
+		}
+		return go(0);
+	}
+	P.dropbox.writeBlob = function (folder, name, blob, onP) {
+		var id = "", C = "https://content.dropboxapi.com/2/files/upload_session/", fix = null;
+		function call(what, arg, body) {
+			arg = JSON.stringify(arg).replace(/[\u007f-\uffff]/g, function (c) { return "\\u" + ("000" + c.charCodeAt(0).toString(16)).slice(-4); });
+			return authed("dropbox", C + what, { method: "POST", headers: { "Content-Type": "application/octet-stream", "Dropbox-API-Arg": arg }, body: body });
+		}
+		return call("start", {}, new Blob([])).then(function (r) { return r.ok ? r.json() : failed(r, "Saving to Dropbox"); }).then(function (j) {
+			id = j.session_id;
+			return inPieces(blob.size, 8388608, function (at, end) {
+				return call("append_v2", { cursor: { session_id: id, offset: at }, close: end === blob.size }, blob.slice(at, end)).then(function (r) {
+					if (r.ok) return end === blob.size ? { done: true } : { next: end };
+					/* an answer that got lost: Dropbox already has this piece and says where to go on */
+					if (r.status === 409) return r.text().then(function (t) { var m = /"correct_offset":\s*(\d+)/.exec(t); if (!m) throw err("other", "Saving to Dropbox failed: " + t.slice(0, 160)); return +m[1] >= blob.size ? { done: true } : { next: +m[1] }; });
+					return failed(r, "Saving to Dropbox");
+				});
+			}, null, onP);
+		}).then(function () {
+			return call("finish", { cursor: { session_id: id, offset: blob.size }, commit: { path: "/" + segs(folder).concat([name]).join("/"), mode: "add", autorename: true, mute: true } }, new Blob([]));
+		}).then(function (r) { return r.ok ? r.json() : failed(r, "Saving to Dropbox"); }).then(function (j) { return { ref: j.id, name: j.name }; });
+	};
+	P.onedrive.writeBlob = function (folder, name, blob, onP) {
+		var me = P.onedrive, url = "";
+		return me.mkdirs(folder).then(function () {
+			return authed("onedrive", me.path(name, folder) + "/createUploadSession", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ item: { "@microsoft.graph.conflictBehavior": "rename" } }) });
+		}).then(function (r) { return r.ok ? r.json() : failed(r, "Saving to OneDrive"); }).then(function (s) {
+			url = s.uploadUrl;
+			return inPieces(blob.size, 32 * 327680, function (at, end) {
+				return fetch(url, { method: "PUT", headers: { "Content-Range": "bytes " + at + "-" + (end - 1) + "/" + blob.size }, body: blob.slice(at, end) }).then(function (r) {
+					if (r.status === 202) return { next: end };
+					if (r.ok) return r.json().then(function (j) { return { done: { ref: j.id, name: j.name } }; });
+					if (r.status === 416) throw err("offline", "OneDrive already has this part.");   // ask where to go on
+					return failed(r, "Saving to OneDrive");
+				});
+			}, function () { return fetch(url).then(function (r) { return r.json(); }).then(function (j) { var m = /^\d+/.exec((j.nextExpectedRanges || [])[0] || ""); return m ? +m[0] : null; }); }, onP);
+		});
+	};
+	P.gdrive.writeBlob = function (folder, name, blob, onP) {
+		var me = P.gdrive, url = "";
+		return me.dirId(folder, true).then(function (dir) {
+			return authed("gdrive", me.up + "?uploadType=resumable&fields=id,name", { method: "POST", headers: { "Content-Type": "application/json; charset=UTF-8", "X-Upload-Content-Type": blob.type || "application/octet-stream" }, body: JSON.stringify({ name: name, parents: [dir] }) });
+		}).then(function (r) {
+			if (!r.ok) return failed(r, "Saving to Google Drive");
+			url = r.headers.get("Location"); if (!url) throw err("other", "Google Drive did not give an upload address.");
+			function next(r) { var m = /(\d+)$/.exec(r.headers.get("Range") || ""); return m ? +m[1] + 1 : null; }
+			return inPieces(blob.size, 16777216, function (at, end) {
+				return fetch(url, { method: "PUT", headers: { "Content-Range": "bytes " + at + "-" + (end - 1) + "/" + blob.size }, body: blob.slice(at, end) }).then(function (r) {
+					if (r.status === 308) { var n = next(r); return { next: n == null ? end : n }; }
+					if (r.ok) return r.json().then(function (j) { return { done: { ref: j.id, name: j.name } }; });
+					return failed(r, "Saving to Google Drive");
+				});
+			}, function () { return fetch(url, { method: "PUT", headers: { "Content-Range": "bytes */" + blob.size } }).then(function (r) { return r.status === 308 ? next(r) : null; }); }, onP);
+		});
+	};
 	RETURN = takeReturn();
 	/* ?cloudmock=1: stand-in accounts kept in localStorage (for testing the page without real sign-ins) */
 	if (MOCK) ["dropbox", "onedrive", "gdrive"].forEach(function (p) {
@@ -460,6 +532,10 @@
 				g.v++; g.b = b64(bytes); g.size = bytes.length; g.mod = Date.now(); o[id] = g;
 				try { put(o); } catch (e) { return Promise.reject(err("other", "Mock storage is full.")); }
 				return wait({ ref: id, ver: "v" + g.v, name: g.name });
+			},
+			writeBlob: function (folder, name, blob, onP) {
+				var o = all(), id = "m" + Date.now().toString(36); o[id] = { v: 1, name: name, dir: segs(folder).join("/"), b: "", size: blob.size, mod: Date.now() }; put(o);
+				return [0.25, 0.5, 0.75, 1].reduce(function (q, x) { return q.then(function () { return wait(); }).then(function () { if (onP) onP(x); }); }, Promise.resolve()).then(function () { return { ref: id, name: name }; });
 			}
 		});
 	});

@@ -1672,7 +1672,7 @@ var MESNotesRecs = (function () {
 	};
 	/* how much more fits. est = navigator.storage.estimate(), bps = bytes a second. level: "" fine | "low" under 30 min or 2 GB | "bad" under 5 min or 300 MB */
 	P.room = function (est, bps) {
-		if (!est || !(est.quota > 0)) return null;
+		if (!est || !(est.quota > 0) || est.usage > est.quota) return null;   // more kept than allowed: the browser's number is made up
 		var left = Math.max(0, est.quota - (est.usage || 0)), min = bps > 0 ? left / bps / 60 : null, G = 1073741824;
 		return { left: left, min: min, level: left < 0.3 * G || min != null && min < 5 ? "bad" : left < 2 * G && min != null && min < 60 || min != null && min < 30 ? "low" : "" };
 	};
@@ -1712,6 +1712,7 @@ var MESNotesRecs = (function () {
 	function pieces(id) { return IDBKeyRange.bound("rec" + id + ".", "rec" + id + "/", false, true); }
 	function pkey(id, n) { return "rec" + id + "." + ("0000" + n).slice(-5); }
 	A.get = function (k) { return tx(["kv"], "readonly", function (t, set) { var g = t.objectStore("kv").get(k); g.onsuccess = function () { set(g.result); }; }); };
+	A.setKv = function (k, v) { return tx(["kv"], "readwrite", function (t) { t.objectStore("kv").put(v, k); }); };
 	A.all = function () { return A.get("recs").then(function (l) { return Array.isArray(l) ? l.filter(function (r) { return r && r.id; }) : []; }); };
 	A.list = function () { return A.all().then(P.alive); };
 	/* change the stored list; gives back the new list */
@@ -1742,7 +1743,8 @@ var MESNotesRecs = (function () {
 	A.empty = function (all) { return A.all().then(function (l) { var ids = l.filter(function (r) { return r.del && (all || Date.now() - r.del > DAY); }).map(function (r) { return r.id; }); return ids.length ? wipe(ids).then(function () { return ids.length; }) : 0; }); };
 	A.thumb = function (id) { return tx(["blobs"], "readonly", function (t, set) { var g = t.objectStore("blobs").get("rect" + id); g.onsuccess = function () { set(g.result || null); }; }); };
 	A.setThumb = function (id, b) { return tx(["blobs"], "readwrite", function (t) { t.objectStore("blobs").put(b, "rect" + id); }); };
-	A.estimate = function () { return navigator.storage && navigator.storage.estimate ? navigator.storage.estimate().catch(function () { return null; }) : Promise.resolve(null); };
+	/* Brave tells every site "2 GB", whatever the real limit is (against tracking), so with 2 GB kept on mes.fm it looked full. null = not known */
+	A.estimate = function () { if (navigator.brave) return Promise.resolve(null); return navigator.storage && navigator.storage.estimate ? navigator.storage.estimate().catch(function () { return null; }) : Promise.resolve(null); };
 	/* ask the browser not to clear this site's storage by itself when the disk runs low */
 	A.persist = function () { try { if (navigator.storage && navigator.storage.persist) return navigator.storage.persist().catch(function () { return false; }); } catch (e) { /* ignore */ } return Promise.resolve(false); };
 
@@ -1868,7 +1870,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	window.NTRecord = function (api) {
 		var $ = api.$, R = window.MESRec, ui = api.ui, RL = window.MESNotesRecs, RP = RL && RL.pure;
 		if (!R || !RL || !RL.take) return;
-		var KEY = "mes-notes:rec", o = { what: "page", mic: "default", sys: true, cam: false, hide: true, count: true, fmt: "mp4", keys: null, secgo: false, pw: 0, ph: 0, max: false };
+		var KEY = "mes-notes:rec", o = { what: "page", mic: "default", sys: true, cam: false, hide: true, count: true, fmt: "mp4", keys: null, secgo: false, pw: 0, ph: 0, max: false, dest: "", free: false };
 		try { Object.assign(o, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { /* ignore */ }
 		/* keyboard shortcuts for recording: MES's own default is F4 = pause / resume and F3 = new section, everything else off */
 		var KEYACTS = [["pause", "Pause / resume"], ["section", "New section (a named mark, see below)"], ["start", "Start / stop recording"], ["restart", "Start the take again (throw this one away)"], ["shot", "Screenshot of the page (PNG)"]];
@@ -1930,7 +1932,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 			$("nt-rsyslab").textContent = o.what === "page" ? "Record the sound of videos playing on the page" : "Record the computer's sound (if your browser offers it)";
 			$("nt-rsys").checked = o.sys; $("nt-rcam").checked = o.cam; $("nt-rhide").checked = o.hide; $("nt-rcount").checked = o.count; $("nt-rsecgo").checked = o.secgo; $("nt-rfmt").value = o.fmt;
 			$("nt-rhide").closest("label").hidden = o.what !== "page";
-			paintKeys();
+			paintKeys(); paintDest();
 		}
 		$("nt-rwhat").onclick = function (e) { var b = e.target.closest("button"); if (b) { o.what = b.dataset.v; save(); paint(); } };
 		[["nt-rsys", "sys"], ["nt-rcam", "cam"], ["nt-rhide", "hide"], ["nt-rcount", "count"], ["nt-rsecgo", "secgo"]].forEach(function (x) { $(x[0]).onchange = function () { o[x[1]] = this.checked; save(); if (x[1] === "cam") camera(o.cam); }; });
@@ -2251,11 +2253,12 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 			list.forEach(function (r) {
 				if (grp) { var g = r.page || "-"; if (g !== lastGrp) { lastGrp = g; var L = api.lib(), live = L && r.page && api.N.find(L.pages, r.page); html += '<div class="nt-rgrp"><span>' + api.esc(pageName(r)) + "</span>" + (live ? '<button type="button" data-ropen="' + api.esc(r.page) + '">Open page</button>' : "") + "</div>"; } }
 				html += '<div class="nt-ritem' + (r.id === curRec ? " is-on" : "") + '" role="listitem" data-rid="' + api.esc(r.id) + '"><span class="nt-rgrip" title="Drag to change the order" aria-hidden="true">⠿</span>' +
-					'<div class="nt-rmain"><input class="nt-rname" value="' + api.esc(r.name) + '" aria-label="Name of this recording" spellcheck="false"><span class="nt-rmeta">' + api.esc(R.fmtTime(r.ms || 0) + " · " + ((r.size || 0) / 1048576).toFixed(1) + " MB · " + fmtDate(r.at) + ((r.sc || []).length ? " · " + (r.sc.length + 1) + " sections" : "") + (r.mem ? " · this visit only" : "")) + "</span></div>" +
+					'<div class="nt-rmain"><input class="nt-rname" value="' + api.esc(r.name) + '" aria-label="Name of this recording" spellcheck="false"><span class="nt-rmeta">' + api.esc(R.fmtTime(r.ms || 0) + " · " + ((r.size || 0) / 1048576).toFixed(1) + " MB · " + fmtDate(r.at) + ((r.sc || []).length ? " · " + (r.sc.length + 1) + " sections" : "") + (r.mem ? " · this visit only" : "")) + toHtml(r) + "</span></div>" +
 					'<button type="button" class="nt-b" data-ract="play" title="Play">▶</button><button type="button" class="nt-b" data-ract="up" title="Move up" aria-label="Move up">↑</button><button type="button" class="nt-b" data-ract="down" title="Move down" aria-label="Move down">↓</button><button type="button" class="nt-b" data-ract="del" title="Delete" aria-label="Delete">🗑</button></div>';
 			});
 			if (!list.length) html = '<p class="nt-rempty">No recordings ' + ({ page: "of this page", sec: "in this section", book: "in this notebook", all: "" }[o.show] || "") + ' match. <button type="button" class="nt-b" data-rall="1">Show all ' + recs.length + "</button></p>";
 			$("nt-rlist").innerHTML = html;
+			paintSend();
 			var pl = $("nt-rplayer"), mn = !!o.minp; pl.hidden = mn || !curRec; $("nt-rmin").hidden = !curRec; $("nt-rmin").textContent = mn ? "▸ Show player" : "▾ Hide player"; $("nt-rmin").setAttribute("aria-expanded", mn ? "false" : "true");
 		}
 		function recById(id) { return recs.filter(function (r) { return r.id === id; })[0]; }
@@ -2267,16 +2270,107 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 				$("nt-rnow").textContent = r.name; $("nt-rinfo").textContent = R.fmtTime(r.ms || 0) + " · " + (b.size / 1048576).toFixed(1) + " MB";
 				if (window.MESPlayer && !v.__mp) { v.__mp = 1; window.MESPlayer.add(v, { host: null, wide: function (on) { $("nt-recp").classList.toggle("nt-pop--full", on); } }); }
 				if (play) { o.minp = false; save(); }
-				paintRecs(); if (play) v.play().catch(function () { /* ignore */ });
+				paintRecs(); paintSend(); if (play) v.play().catch(function () { /* ignore */ });
 			}).catch(function (e) { api.toast(e.message || String(e)); });
 		}
 		function done(r, blob) {
 			curRec = r.id;
 			if (r.mem) { sess[r.id] = blob; recs.unshift(r); if (o.keep !== false) api.toast("The browser has no room to keep this recording: save it to a file now (⬇ Save the video)."); }
 			if (o.show !== "all" && o.show !== "page") o.show = "page";
-			(r.mem ? Promise.resolve() : load()).then(function () { if (rec) return; api.openPop("nt-recp"); paint(); paintRecs(); paintRoom(); show(r.id, false); setTimeout(function () { var b = $("nt-recp").querySelector(".nt-recscroll"); b.scrollTop += $("nt-rdone").getBoundingClientRect().top - b.getBoundingClientRect().top - 8; }, 30); });
+			(r.mem ? Promise.resolve() : load()).then(function () { if (o.dest) send(r.id); if (rec) return; api.openPop("nt-recp"); paint(); paintRecs(); paintRoom(); show(r.id, false); setTimeout(function () { var b = $("nt-recp").querySelector(".nt-recscroll"); b.scrollTop += $("nt-rdone").getBoundingClientRect().top - b.getBoundingClientRect().top - 8; }, 30); });
 		}
 		function fileName(r) { return RP.fileName(r); }
+
+		/* ---------- where recordings go: every finished one is copied to a folder on this computer or to the person's own OneDrive, Dropbox or
+		   Google Drive (straight from this browser, in pieces; cloud-files.js writeBlob). It is always written to the browser's own storage while
+		   it runs, so a crash or a lost connection never costs the recording: a copy that failed can be sent again. ---------- */
+		var CLOUDDIR = "MES Apps/Notes recordings", dirH = null, dirOk = "", sends = {}, sendQ = Promise.resolve();
+		function prov(p) { return window.MESCloud && window.MESCloud.providers[p]; }
+		function destName(p) { return p === "folder" ? "your folder" : prov(p) ? prov(p).name : p; }
+		var canDir = !!window.showDirectoryPicker;
+		if (!canDir) { var fo = $("nt-rdest").querySelector('[value="folder"]'); fo.disabled = true; fo.textContent += navigator.brave ? " (turn on brave://flags/#file-system-access-api)" : " (Chrome, Edge or Brave on a computer)"; if (o.dest === "folder") o.dest = ""; }
+		function dirState() { return !dirH ? Promise.resolve("") : dirH.queryPermission ? dirH.queryPermission({ mode: "readwrite" }) : Promise.resolve("granted"); }
+		RL.get("recdir").then(function (h) { dirH = h || null; paintDest(); }).catch(function () { /* none kept */ });
+		function paintDest() {
+			var b = $("nt-rdestb"), n = $("nt-rdestn"), p = o.dest; $("nt-rdest").value = p; $("nt-rfree").checked = !!o.free; $("nt-rfreel").hidden = !p; paintSend();
+			function set(t, btn) { n.textContent = t; b.textContent = btn; b.hidden = !btn; }
+			if (!p) return set("Kept in this browser. Save any of them to a file with ⬇.", "");
+			if (p !== "folder") return prov(p) && window.MESCloud.signedIn(p) ? set("When you press Stop, the video is copied to " + destName(p) + " › " + CLOUDDIR.split("/").join(" › ") + ".", "") : set("Sign in once, and each recording is copied there when you press Stop.", "Sign in to " + destName(p));
+			dirState().then(function (s) {
+				if (o.dest !== "folder") return; dirOk = s;
+				if (!dirH) set("Pick a folder. One inside your OneDrive, Dropbox or iCloud folder also puts them in the cloud.", "Choose folder…");
+				else if (s === "granted") set("When you press Stop, the video is copied into “" + dirH.name + "”.", "Change folder…");
+				else set("The browser needs your OK again to write into “" + dirH.name + "”.", "Allow");
+			});
+		}
+		function pickDir() { return window.showDirectoryPicker({ id: "mes-notes-recs", mode: "readwrite", startIn: "videos" }).then(function (h) { dirH = h; return RL.setKv("recdir", h).catch(function () { /* this visit only */ }); }); }
+		/* make the place usable; must run inside a click (the browser's own windows need one) */
+		function ready(p) {
+			if (p !== "folder") return prov(p).connect();
+			if (!dirH) return pickDir();
+			return dirH.requestPermission({ mode: "readwrite" }).then(function (s) { if (s !== "granted") throw new Error("the browser did not get your OK."); });
+		}
+		function sorry(e) { if (e && (e.name === "AbortError" || e.code === "abort")) return; api.toast("Not connected: " + (e && e.message || e)); }
+		$("nt-rdest").onchange = function () { o.dest = this.value; save(); paintDest(); paintRecs(); };
+		$("nt-rfree").onchange = function () { o.free = this.checked; save(); };
+		$("nt-rdestb").onclick = function () { (o.dest === "folder" && dirH && dirOk === "granted" ? pickDir() : ready(o.dest)).then(null, sorry).then(paintDest); };
+		function toFolder(name, blob) {
+			return dirState().then(function (s) {
+				if (!dirH || s !== "granted") { var e = new Error(dirH ? "the browser needs your OK again." : "no folder is chosen."); e.code = "perm"; throw e; }
+				/* a name nobody uses yet: an existing file is never written over */
+				var dot = name.lastIndexOf("."), n = 1;
+				function free(nm) { return dirH.getFileHandle(nm).then(function () { n++; return free(name.slice(0, dot) + " (" + n + ")" + name.slice(dot)); }, function (e) { if (e.name === "NotFoundError") return nm; if (e.name === "TypeMismatchError") { n++; return free(name.slice(0, dot) + " (" + n + ")" + name.slice(dot)); } throw e; }); }
+				return free(name);
+			}).then(function (nm) {
+				return dirH.getFileHandle(nm, { create: true }).then(function (h) {
+					return h.createWritable().then(function (w) { return w.write(blob).then(function () { return w.close(); }, function (e) { return w.abort().catch(function () { /* ignore */ }).then(function () { throw e; }); }); })
+						.then(function () { return h.getFile(); }).then(function (f) { if (f.size !== blob.size) throw new Error("only part of the video was written."); return { name: nm }; })
+						.catch(function (e) { return dirH.removeEntry(nm).catch(function () { /* ignore */ }).then(function () { throw e; }); });   // our own empty file, just made
+				});
+			});
+		}
+		function toText(r) {
+			var s = sends[r.id];
+			if (s && s.run) return ["", s.f > 0 ? "copying to " + destName(s.p) + " " + Math.floor(s.f * 100) + "%" : "copying to " + destName(s.p) + "…"];
+			if (s && s.e) return ["is-bad", "⚠ not in " + destName(s.p) + " yet"];
+			return r.to ? ["is-ok", "✓ in " + (r.to.p === "folder" ? "“" + (r.to.dir || "your folder") + "”" : destName(r.to.p))] : null;
+		}
+		function toHtml(r) { var t = toText(r); return '<span class="nt-rto ' + (t ? t[0] : "") + '">' + (t ? " · " + api.esc(t[1]) : "") + "</span>"; }
+		/* only this line changes while a copy runs, so a name being typed is left alone */
+		function paintTo(id) { var r = recById(id), el = $("nt-rlist").querySelector('[data-rid="' + id + '"] .nt-rto'); if (r && el) el.outerHTML = toHtml(r); paintSend(); }
+		function paintSend() {
+			var b = $("nt-rsend"), r = recById(curRec), s = r && sends[r.id]; b.hidden = !o.dest || !r; if (b.hidden) return;
+			b.disabled = !!(s && s.run); b.textContent = s && s.run ? "Copying… " + Math.floor((s.f || 0) * 100) + "%" : (o.dest === "folder" ? "📁 " : "☁ ") + (r.to && r.to.p === o.dest && !(s && s.e) ? "Copy again to " : "Copy to ") + destName(o.dest);
+		}
+		function send(id) {
+			var p = o.dest; if (!p || sends[id] && sends[id].run) return sendQ;
+			var s = sends[id] = { p: p, run: true, f: 0 }; paintTo(id);
+			sendQ = sendQ.then(function () {
+				var r = recById(id); if (!r) throw new Error("the recording was deleted.");
+				return blobOf(r).then(function (b) {
+					if (p === "folder") return toFolder(fileName(r), b);
+					if (!window.MESCloud.signedIn(p)) { var e = new Error("you are not signed in."); e.code = "auth"; throw e; }
+					return prov(p).writeBlob(CLOUDDIR, fileName(r), b, function (f) { s.f = f; paintTo(id); });
+				}).then(function (x) {
+					var to = { p: p, name: x.name, at: Date.now() }; if (p === "folder") to.dir = dirH.name;
+					r = recById(id) || r; r.to = to; delete sends[id];
+					return (r.mem ? Promise.resolve() : apply({ k: "patch", id: id, set: { to: to } })).then(function () {
+						var where = p === "folder" ? "“" + dirH.name + "”" : destName(p) + " › " + CLOUDDIR.split("/").join(" › ");
+						if (o.free && !r.mem) { return RL.trash([id]).then(function () { if (curRec === id) { curRec = ""; $("nt-rvideo").pause(); } api.toast("“" + x.name + "” is in " + where + " and was removed from this browser.", function () { RL.restore([id]); }); }); }
+						api.toast("“" + x.name + "” is in " + where + ".");
+					});
+				});
+			}).catch(function (e) {
+				sends[id] = { p: p, e: e && e.message || String(e), code: e && e.code }; if (!recById(id)) { delete sends[id]; return; }
+				api.toast("Not copied to " + destName(p) + ": " + sends[id].e + " The recording is safe in this browser: press “Copy to " + destName(p) + "” to try again.");
+			}).then(function () { paintTo(id); paintDest(); });
+			return sendQ;
+		}
+		$("nt-rsend").onclick = function () {
+			var id = curRec, s = sends[id], p = o.dest; if (!id || !p) return;
+			var need = p === "folder" ? !dirH || dirOk !== "granted" : !window.MESCloud.signedIn(p) || s && s.code === "auth";
+			(need ? ready(p) : Promise.resolve()).then(function () { send(id); }, sorry).then(paintDest);
+		};
 		function setOrder(ids) { recs = RP.apply(recs, { k: "order", ids: ids }); paintRecs(); return apply({ k: "order", ids: ids.filter(function (id) { var r = recById(id); return r && !r.mem; }) }); }
 		function moveRec(id, by) {
 			var vis = shown().map(function (r) { return r.id; }), i = vis.indexOf(id), j = i + by; if (i < 0 || j < 0 || j >= vis.length) return;
@@ -2397,7 +2491,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 				["play", "pause", "stop"].forEach(function (a) { try { ms.setActionHandler(a, null); } catch (e) { /* ignore */ } });
 			}
 		}
-		window.addEventListener("beforeunload", function (e) { if (rec || saving || recs.some(function (r) { return r.mem; })) { e.preventDefault(); e.returnValue = ""; } });
+		window.addEventListener("beforeunload", function (e) { if (rec || saving || Object.keys(sends).some(function (k) { return sends[k].run; }) || recs.some(function (r) { return r.mem; })) { e.preventDefault(); e.returnValue = ""; } });
 		/* while a tab is being shared, Chrome / Edge / Brave keep a page's full screen inside the tab (the address bar stays).
 		   The browser's own full screen (F11, or Fn+F11 / Ctrl+Cmd+F on a Mac) still fills the screen. */
 		var fsTold = false;

@@ -419,7 +419,7 @@ var MESNotesRecs = (function () {
 	};
 	/* how much more fits. est = navigator.storage.estimate(), bps = bytes a second. level: "" fine | "low" under 30 min or 2 GB | "bad" under 5 min or 300 MB */
 	P.room = function (est, bps) {
-		if (!est || !(est.quota > 0)) return null;
+		if (!est || !(est.quota > 0) || est.usage > est.quota) return null;   // more kept than allowed: the browser's number is made up
 		var left = Math.max(0, est.quota - (est.usage || 0)), min = bps > 0 ? left / bps / 60 : null, G = 1073741824;
 		return { left: left, min: min, level: left < 0.3 * G || min != null && min < 5 ? "bad" : left < 2 * G && min != null && min < 60 || min != null && min < 30 ? "low" : "" };
 	};
@@ -459,6 +459,7 @@ var MESNotesRecs = (function () {
 	function pieces(id) { return IDBKeyRange.bound("rec" + id + ".", "rec" + id + "/", false, true); }
 	function pkey(id, n) { return "rec" + id + "." + ("0000" + n).slice(-5); }
 	A.get = function (k) { return tx(["kv"], "readonly", function (t, set) { var g = t.objectStore("kv").get(k); g.onsuccess = function () { set(g.result); }; }); };
+	A.setKv = function (k, v) { return tx(["kv"], "readwrite", function (t) { t.objectStore("kv").put(v, k); }); };
 	A.all = function () { return A.get("recs").then(function (l) { return Array.isArray(l) ? l.filter(function (r) { return r && r.id; }) : []; }); };
 	A.list = function () { return A.all().then(P.alive); };
 	/* change the stored list; gives back the new list */
@@ -489,7 +490,8 @@ var MESNotesRecs = (function () {
 	A.empty = function (all) { return A.all().then(function (l) { var ids = l.filter(function (r) { return r.del && (all || Date.now() - r.del > DAY); }).map(function (r) { return r.id; }); return ids.length ? wipe(ids).then(function () { return ids.length; }) : 0; }); };
 	A.thumb = function (id) { return tx(["blobs"], "readonly", function (t, set) { var g = t.objectStore("blobs").get("rect" + id); g.onsuccess = function () { set(g.result || null); }; }); };
 	A.setThumb = function (id, b) { return tx(["blobs"], "readwrite", function (t) { t.objectStore("blobs").put(b, "rect" + id); }); };
-	A.estimate = function () { return navigator.storage && navigator.storage.estimate ? navigator.storage.estimate().catch(function () { return null; }) : Promise.resolve(null); };
+	/* Brave tells every site "2 GB", whatever the real limit is (against tracking), so with 2 GB kept on mes.fm it looked full. null = not known */
+	A.estimate = function () { if (navigator.brave) return Promise.resolve(null); return navigator.storage && navigator.storage.estimate ? navigator.storage.estimate().catch(function () { return null; }) : Promise.resolve(null); };
 	/* ask the browser not to clear this site's storage by itself when the disk runs low */
 	A.persist = function () { try { if (navigator.storage && navigator.storage.persist) return navigator.storage.persist().catch(function () { return false; }); } catch (e) { /* ignore */ } return Promise.resolve(false); };
 
@@ -693,7 +695,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		if (d.n) box.innerHTML = "<span>🗑 " + d.n + " deleted, still using " + P.bytes(d.size) + ". Removed by itself after a day.</span>" + '<button type="button" class="nr-b" data-t="back">Put back</button><button type="button" class="nr-b" data-t="free">Free the space now</button>';
 	}
 	function paintRoom() {
-		var m = P.room(est, P.rate(all)), used = P.alive(all).reduce(function (s, r) { return s + (r.size || 0); }, 0), el = $("nr-room"); if (!m) { el.innerHTML = ""; return; }
+		var m = P.room(est, P.rate(all)), used = P.alive(all).reduce(function (s, r) { return s + (r.size || 0); }, 0), el = $("nr-room"); if (!m) { el.className = "nr-room"; el.innerHTML = "<b>Storage</b><p>" + P.bytes(used) + " of recordings." + (navigator.brave ? " Brave doesn't tell websites how much room is left, so watch the free space on your disk." : "") + "</p>"; return; }
 		var pc = Math.min(100, Math.max(1, (est.usage || 0) / est.quota * 100));
 		el.className = "nr-room" + (m.level ? " is-" + m.level : "");
 		el.innerHTML = "<b>Storage</b>" + '<div class="nr-meter" role="img" aria-label="' + Math.round(pc) + '% used"><i style="width:' + pc + '%"></i></div>' +

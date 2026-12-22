@@ -248,6 +248,9 @@
 			<label class="nt-chk"><input type="checkbox" id="nt-rcount"> Count down 3, 2, 1 before it starts</label>
 			<label class="nt-chk"><input type="checkbox" id="nt-rsecgo"> ⚑ New section while paused also starts recording again</label>
 			<div class="nt-poprow"><label class="nt-plab" for="nt-rfmt">File</label><select id="nt-rfmt" class="nt-sel"><option value="mp4">MP4 (works everywhere)</option><option value="webm">WebM</option></select></div>
+			<div class="nt-poprow"><label class="nt-plab" for="nt-rdest">Save recordings to</label><select id="nt-rdest" class="nt-sel"><option value="">This browser only</option><option value="folder">📁 A folder on this computer</option><option value="onedrive">☁ OneDrive</option><option value="dropbox">☁ Dropbox</option><option value="gdrive">☁ Google Drive</option></select><button type="button" class="nt-b nt-destb" id="nt-rdestb" hidden></button></div>
+			<p class="tu-note" id="nt-rdestn" role="status"></p>
+			<label class="nt-chk" id="nt-rfreel" hidden><input type="checkbox" id="nt-rfree"> Then remove it from this browser, to save space (it can be put back for a day)</label>
 			<details class="nt-keys" id="nt-rkeysbox"><summary>⌨ Keyboard shortcuts for recording</summary>
 				<p class="tu-note">Press <b>Change</b>, then the key (or key combination) you want. Function keys such as <kbd>F4</kbd> also work while you type in a text box.</p>
 				<div class="nt-keylist" id="nt-rkeys"></div>
@@ -255,7 +258,7 @@
 			<div class="nt-popacts"><button type="button" class="tu-btn tu-btn--primary" id="nt-rgo">● Start recording</button></div>
 			<p class="tu-note nt-rroom" id="nt-rroom" role="status"></p>
 			<p class="tu-note">While recording, <b>⚑ New section</b> (F3) marks where a new part or a second try starts: the Video Editor shows and splits at these marks.</p>
-			<p class="tu-note">Nothing is uploaded: the video is made in your browser. Your keys here (F4 = pause, F3 = new section) work in every tab with the tiny <a href="/record/mes-recorder-keys.zip" download>MES Recorder Keys</a> extension (its button: <b>Turn on keys in every tab</b>). From OneNote or any other app: the keyboard's ▶❚❚ media key pauses, and with the extension <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>8</kbd> pauses and <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>6</kbd> starts a new section, <kbd>9</kbd> starts / stops (Cmd on a Mac).</p>
+			<p class="tu-note">The video is made in your browser and only goes where you choose above. Your keys here (F4 = pause, F3 = new section) work in every tab with the tiny <a href="/record/mes-recorder-keys.zip" download>MES Recorder Keys</a> extension (its button: <b>Turn on keys in every tab</b>). From OneNote or any other app: the keyboard's ▶❚❚ media key pauses, and with the extension <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>8</kbd> pauses and <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>6</kbd> starts a new section, <kbd>9</kbd> starts / stops (Cmd on a Mac).</p>
 			</div><div class="nt-reccol" id="nt-rdone" hidden>
 				<div class="nt-rhead"><h3 class="nt-h3">Your recordings</h3><button type="button" class="nt-b" id="nt-rmin" aria-expanded="true" title="Show or hide the video player">▾ Hide player</button></div>
 				<div class="nt-rplayer" id="nt-rplayer">
@@ -263,6 +266,7 @@
 					<video id="nt-rvideo" controls playsinline></video>
 					<div class="nt-popacts">
 						<button type="button" class="tu-btn tu-btn--primary" id="nt-rsave">⬇ Save the video</button>
+						<button type="button" class="tu-btn tu-btn--ghost" id="nt-rsend" hidden></button>
 						<button type="button" class="tu-btn tu-btn--ghost" id="nt-rvideoed">✂ Open in Video Editor</button>
 						<span class="tu-note" id="nt-rinfo"></span>
 					</div>

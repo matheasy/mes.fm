@@ -233,7 +233,7 @@
 	var support = { h264: false, hw: false, vp9: false, aac: false, opus: false, cq: false };
 	function probeCaps() {
 		var jobs = [];
-		if (navigator.storage && navigator.storage.estimate) jobs.push(navigator.storage.estimate().then(function (e) { caps.quota = e.quota || 0; caps.freeBytes = Math.max(0, (e.quota || 0) - (e.usage || 0)); }).catch(function () { }));
+		if (navigator.storage && navigator.storage.estimate) jobs.push(navigator.storage.estimate().then(function (e) { caps.quota = e.quota || 0; caps.freeBytes = navigator.brave ? 0 /* Brave always says 2 GB: not known */ : Math.max(0, (e.quota || 0) - (e.usage || 0)); }).catch(function () { }));
 		try { if (navigator.brave && navigator.brave.isBrave) jobs.push(navigator.brave.isBrave().then(function (b) { caps.brave = !!b; }, function () { })); } catch (e) { /* ignore */ }
 		if (caps.webcodecs) {
 			jobs.push(cqConfig(1920, 1080, 30).then(function (c) { support.cq = !!c; }));
