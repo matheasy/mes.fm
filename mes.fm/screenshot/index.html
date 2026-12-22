@@ -348,6 +348,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#ss .ss-ib {width:2.3em;height:2.3em;border-radius:0.5em;border:1px solid var(--ss-line);background:var(--ss-chip);color:var(--ss-chipt);cursor:pointer;font-size:1.1em;}
 	#ss .ss-ib:disabled {opacity:0.4;cursor:default;}
 	#ss .ss-optrow {display:flex;flex-wrap:wrap;align-items:center;gap:0.45em 0.8em;min-height:2.4em;margin-bottom:0.5em;}
+	#ss .ss-szh {display:inline-flex;max-width:100%;color:var(--ss-chipt);}
 	#ss .ss-optrow .tu-label {margin:0;}
 	#ss .ss-optrow .tu-seg {flex-wrap:wrap;}
 	#ss .ss-optrow .tu-note {margin:0;}
@@ -364,6 +365,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#ss .ss-size {font-size:0.85em;color:var(--ss-sub);font-variant-numeric:tabular-nums;}
 	#ss .ss-act {display:flex;flex-wrap:wrap;gap:0.45em;margin-top:0.6em;}
 	#ss .ss-ed.mes-pfill {display:flex;flex-direction:column;overflow:auto;}
+	#ss .ss-ed.mes-pfill > * {flex:none;}
 	#ss .ss-ed.mes-pfill .ss-stage {flex:1 1 auto;height:auto;min-height:200px;}
 	#ss .ss-relg {display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:0.6em;}
 	#ss .ss-rc {display:flex;gap:0.7em;align-items:center;padding:0.65em 0.8em;border-radius:0.7em;border:1px solid var(--ss-line);background:var(--ss-chip);color:var(--ss-chipt);text-decoration:none;}
@@ -873,6 +875,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<dt>Can I take a screenshot of just part of the screen?</dt><dd>Take the whole screen or window, then use the crop tool. Drag a box, move it, pull its corners, or pick a ratio.</dd>
 				<dt>Does it work on a phone?</dt><dd>Phones and tablets don't let web pages capture the screen. Take the screenshot with your phone's own buttons, then open or paste it here to crop and mark it up.</dd>
 				<dt>What is the difference from the Screen Recorder?</dt><dd>This page makes still pictures. <a href="/record">MES Screen Recorder</a> records video of your screen, camera and voice, and can also take screenshots while it records.</dd>
+				<dt>Can I change how thick or big things are?</dt><dd>Yes, each kind of mark has its own size. Pick a quick size (XS to XXL), drag the slider, or type any number: pens, arrows and boxes go from 0.3 to 500 pixels, text up to 1,000, and Blur and Pixelate have a strength the same way. Click a mark with the Select tool to resize it afterwards.</dd>
 				<dt>Can I keep several screenshots open?</dt><dd>Yes. Each screenshot opens in its own tab above the editor, with its own marks and undo. Click a tab to switch, drag tabs to reorder, press <kbd>[</kbd> and <kbd>]</kbd> to go to the previous / next one, and close a tab with its ✕ (or a middle click): the screenshot stays in "Your screenshots" until you delete it.</dd>
 				<dt>Is there a desktop app?</dt><dd>Yes, MES Screenshot for Mac and Windows: a shortcut from any app (Ctrl+Alt+A on Windows, Cmd+Shift+S on a Mac, drags over an area), whole screen, a window picker, a delay, an automatic save folder, copying to the clipboard by itself, and pinning a screenshot on top of other windows.</dd>
 				<dt>Keyboard shortcuts?</dt><dd>[ and ] switch tabs. V select, C crop, P pen, H highlighter, A arrow, L line, R box, O circle, T text, N numbered step, B blur, X pixelate. Ctrl+Z undo, Ctrl+Y redo, Delete removes the selected mark, Ctrl+C copies the picture, Ctrl+S downloads it, Ctrl+V pastes a new one.</dd>
@@ -948,7 +951,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/screenshot/js/screenshot.js?v=5" defer></script>
+	<script src="/screenshot/js/screenshot.js?v=6" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

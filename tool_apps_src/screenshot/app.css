@@ -41,6 +41,7 @@
 	#ss .ss-ib {width:2.3em;height:2.3em;border-radius:0.5em;border:1px solid var(--ss-line);background:var(--ss-chip);color:var(--ss-chipt);cursor:pointer;font-size:1.1em;}
 	#ss .ss-ib:disabled {opacity:0.4;cursor:default;}
 	#ss .ss-optrow {display:flex;flex-wrap:wrap;align-items:center;gap:0.45em 0.8em;min-height:2.4em;margin-bottom:0.5em;}
+	#ss .ss-szh {display:inline-flex;max-width:100%;color:var(--ss-chipt);}
 	#ss .ss-optrow .tu-label {margin:0;}
 	#ss .ss-optrow .tu-seg {flex-wrap:wrap;}
 	#ss .ss-optrow .tu-note {margin:0;}
@@ -57,6 +58,7 @@
 	#ss .ss-size {font-size:0.85em;color:var(--ss-sub);font-variant-numeric:tabular-nums;}
 	#ss .ss-act {display:flex;flex-wrap:wrap;gap:0.45em;margin-top:0.6em;}
 	#ss .ss-ed.mes-pfill {display:flex;flex-direction:column;overflow:auto;}
+	#ss .ss-ed.mes-pfill > * {flex:none;}
 	#ss .ss-ed.mes-pfill .ss-stage {flex:1 1 auto;height:auto;min-height:200px;}
 	#ss .ss-relg {display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:0.6em;}
 	#ss .ss-rc {display:flex;gap:0.7em;align-items:center;padding:0.65em 0.8em;border-radius:0.7em;border:1px solid var(--ss-line);background:var(--ss-chip);color:var(--ss-chipt);text-decoration:none;}

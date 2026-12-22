@@ -1043,6 +1043,138 @@ var MESPixel = (function () {
 	return api;
 })();
 
+/* MES size control (tool_apps_src/size-control/size.js): one "how big?" control for the drawing tools: quick presets, a slider, a number you
+   can type, and a preview at real size on the picture while you change it. Bundled into the page scripts of Screenshot, Draw, Notes and the
+   Photo Editor (js_parts), and copied into mes.fm/main_js/photo-prep.js by `node tool_apps_src/size-control/sync.js` (the tests check the copy).
+
+   The slider is not linear: every step is about 1% bigger, so 0.5 -> 1 px gets as much room as 250 -> 500 px.
+   MESSize.create({lo, hi, value, presets: [[label, value], ...], unit: "px", label: "Size", nowrap: bool,
+                   onInput(v, src), onChange(v, src)}) -> {el, get(), set(v), setup({lo, hi, value, presets, label, unit}), step(dir)}
+     onInput = while dragging / typing, onChange = when it is settled (one undo step). src = "slider" | "type" | "preset" | "step".
+   MESSize.ghost(stage, cssPx, {kind: "dot" | "ring" | "text" | "blocks", color, alpha, label}) shows the real size over the stage for a moment.
+   Pure parts (node): toPos, fromPos, round, fmt, parse, step. */
+(function (G) {
+	"use strict";
+	var STEPS = 1000, Z = {};
+	function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+	/* sizes people would type: 0.05 steps under 1, 0.1 under 10, 0.5 under 50, whole numbers above */
+	Z.round = function (v) { var q = v < 1 ? 20 : v < 10 ? 10 : v < 50 ? 2 : 1; return Math.round(v * q) / q; };
+	/* slider position 0..1000 <-> size. lo may be 0 ("no line"): then the first 2% of the slider is 0 */
+	Z.toPos = function (v, lo, hi) {
+		if (lo <= 0) { if (v <= 0) return 0; return Math.round(20 + (STEPS - 20) * Math.log(clamp(v, 0.25, hi) / 0.25) / Math.log(hi / 0.25)); }
+		return Math.round(STEPS * Math.log(clamp(v, lo, hi) / lo) / Math.log(hi / lo));
+	};
+	Z.fromPos = function (p, lo, hi) {
+		p = clamp(p, 0, STEPS);
+		if (lo <= 0) return p < 10 ? 0 : clamp(Z.round(0.25 * Math.pow(hi / 0.25, Math.max(0, p - 20) / (STEPS - 20))), 0.25, hi);
+		return p >= STEPS ? hi : p <= 0 ? lo : clamp(Z.round(lo * Math.pow(hi / lo, p / STEPS)), lo, hi);
+	};
+	Z.fmt = function (v) { return String(Math.round(v * 100) / 100); };
+	/* "2,5", "12 px", ".5" -> number, or null */
+	Z.parse = function (s, lo, hi) {
+		var m = /^\s*(\d+(?:[.,]\d*)?|[.,]\d+)\s*[a-z%]*\s*$/i.exec(String(s)); if (!m) return null;
+		var v = parseFloat(m[1].replace(",", ".")); return isFinite(v) ? clamp(v, lo, hi) : null;
+	};
+	/* one arrow-key step: about 5% (10 = bigger steps), always enough to change the number */
+	Z.step = function (v, dir, lo, hi, big) {
+		var u = v + (dir > 0 ? 1e-9 : -1e-9), g = u < 1 ? 0.1 : u < 10 ? 0.5 : u < 50 ? 1 : u < 200 ? 5 : 10;
+		var n = (dir > 0 ? Math.floor(v / g + 1e-6) + (big ? 10 : 1) : Math.ceil(v / g - 1e-6) - (big ? 10 : 1)) * g;
+		return clamp(Math.round(n * 100) / 100, lo, hi);
+	};
+
+	var CSS =
+		".mes-size{display:inline-flex;flex-wrap:wrap;align-items:center;gap:.35em .5em;max-width:100%;color:inherit;font-size:1em}" +
+		".mes-size.is-nowrap{flex-wrap:nowrap}" +
+		"html body .mes-size.mes-size.mes-size :is(span,button,input,i){color:inherit}" +
+		".mes-size[hidden]{display:none!important}" +
+		".mes-size .mz-l{font-weight:600;font-size:.88em;white-space:nowrap}" +
+		".mes-size .mz-main{display:inline-flex;align-items:center;gap:.45em;flex:1 1 13em;min-width:0}" +
+		".mes-size.is-nowrap .mz-main{flex:0 0 auto}" +
+		".mes-size .mz-dot{flex:none;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;border-radius:6px;border:1px solid rgba(128,140,155,.55)}" +
+		".mes-size .mz-dot i{display:block;border-radius:50%;background:currentColor;flex:none}" +
+		"html body .mes-size.mes-size.mes-size input.mz-r{flex:1 1 8em;width:9em;min-width:5em;max-width:16em;height:32px;margin:0;padding:0;accent-color:var(--accent,#2563eb);cursor:pointer;background:none;border:0;touch-action:pan-y}" +
+		"html body .mes-size.mes-size.mes-size input.mz-n{flex:none;width:4.4em;min-width:0;height:32px;margin:0;padding:0 .35em;box-sizing:border-box;font:inherit;font-size:.92em;text-align:right;border:1px solid rgba(128,140,155,.75);border-radius:6px;background:transparent;font-variant-numeric:tabular-nums}" +
+		".mes-size .mz-n:focus-visible,.mes-size .mz-p button:focus-visible{outline:3px solid var(--accent,#2563eb);outline-offset:1px}" +
+		".mes-size .mz-u{font-size:.82em;opacity:.85}" +
+		".mes-size .mz-p{display:inline-flex;flex-wrap:wrap;gap:3px}" +
+		".mes-size.is-nowrap .mz-p{flex-wrap:nowrap}" +
+		"html body .mes-size.mes-size.mes-size .mz-p button{font:inherit;font-size:.82em;font-weight:600;line-height:1;min-width:32px;min-height:32px;width:auto;height:auto;padding:0 .5em;margin:0;border:1px solid rgba(128,140,155,.55);border-radius:6px;background:transparent;cursor:pointer;box-shadow:none}" +
+		"html body .mes-size.mes-size.mes-size .mz-p button:hover{background:rgba(128,140,155,.22)}" +
+		"html body .mes-size.mes-size.mes-size .mz-p button[aria-pressed=true]{background:rgba(128,140,155,.32);border-color:currentColor;box-shadow:inset 0 0 0 1px currentColor}" +
+		"@media (pointer:coarse){html body .mes-size.mes-size.mes-size .mz-p button{min-width:38px;min-height:38px}html body .mes-size.mes-size.mes-size input.mz-n{height:38px;font-size:16px}html body .mes-size.mes-size.mes-size input.mz-r{height:38px}}" +
+		".mz-ghost{position:absolute;inset:0;z-index:40;pointer-events:none;overflow:hidden;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .25s}" +
+		".mz-ghost.is-on{opacity:1;transition:none}" +
+		".mz-ghost>i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);box-sizing:border-box;font-style:normal;white-space:nowrap;line-height:1}" +
+		".mz-ghost>b{position:absolute;left:50%;top:10px;transform:translateX(-50%);padding:.25em .7em;border-radius:999px;background:rgba(17,24,39,.88);color:#fff!important;font:700 14px/1.3 system-ui,-apple-system,'Segoe UI',Arial,sans-serif;white-space:nowrap}";
+	function css() { if (document.getElementById("mes-size-css")) return; var s = document.createElement("style"); s.id = "mes-size-css"; s.textContent = CSS; document.head.appendChild(s); }
+	function mk(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+	Z.create = function (o) {
+		css();
+		var lo = 0.5, hi = 500, val = 1, pre = [], unit = "px", timer = 0, pend = null, api = {};
+		var root = mk("span", "mes-size" + (o.nowrap ? " is-nowrap" : "")), lab = mk("span", "mz-l"), main = mk("span", "mz-main"), dot = mk("span", "mz-dot"), pip = mk("i"), r = mk("input", "mz-r"), n = mk("input", "mz-n"), u = mk("span", "mz-u"), p = mk("span", "mz-p");
+		root.setAttribute("role", "group"); dot.setAttribute("aria-hidden", "true"); dot.appendChild(pip);
+		r.type = "range"; r.min = 0; r.max = STEPS; r.step = 1; n.type = "text"; n.inputMode = "decimal"; n.autocomplete = "off"; n.spellcheck = false; n.setAttribute("data-no-step", ""); p.setAttribute("role", "group");
+		main.appendChild(dot); main.appendChild(r); main.appendChild(n); main.appendChild(u); root.appendChild(lab); root.appendChild(main); root.appendChild(p);
+		function paint(skip) {
+			if (skip !== "n") n.value = Z.fmt(val);
+			if (skip !== "r") r.value = Z.toPos(val, lo, hi);
+			r.setAttribute("aria-valuetext", Z.fmt(val) + " " + unit); var d = Math.min(26, val); pip.style.width = pip.style.height = d + "px";
+			Array.prototype.forEach.call(p.children, function (b) { b.setAttribute("aria-pressed", Math.abs(+b.getAttribute("data-v") - val) < 0.005 ? "true" : "false"); });
+		}
+		function live(v, src, skip) { val = v; paint(skip); pend = src; if (o.onInput) o.onInput(v, src); }
+		function settle() { clearTimeout(timer); if (pend == null) return; var s = pend; pend = null; if (o.onChange) o.onChange(val, s); }
+		function soon() { clearTimeout(timer); timer = setTimeout(settle, 500); }
+		r.addEventListener("input", function (e) { e.stopPropagation(); live(Z.fromPos(+r.value, lo, hi), "slider", "r"); });
+		r.addEventListener("change", function (e) { e.stopPropagation(); settle(); });
+		r.addEventListener("keydown", function (e) {
+			var d = e.key === "ArrowRight" || e.key === "ArrowUp" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowDown" ? -1 : e.key === "PageUp" ? 2 : e.key === "PageDown" ? -2 : 0;
+			if (!d || e.ctrlKey || e.metaKey || e.altKey) return; e.preventDefault(); e.stopPropagation(); live(Z.step(val, d, lo, hi, Math.abs(d) > 1 || e.shiftKey), "step"); soon();
+		});
+		n.addEventListener("focus", function () { setTimeout(function () { if (document.activeElement === n) n.select(); }, 0); });
+		n.addEventListener("input", function (e) { e.stopPropagation(); var raw = parseFloat(String(n.value).replace(",", ".")), v = Z.parse(n.value, lo, hi); if (v == null || raw < lo) return; live(v, "type", "n"); });
+		function typed() { var v = Z.parse(n.value, lo, hi); if (v != null && v !== val) live(v, "type"); else paint(); settle(); }
+		n.addEventListener("change", function (e) { e.stopPropagation(); typed(); });
+		n.addEventListener("blur", typed);
+		n.addEventListener("keydown", function (e) {
+			if (e.key === "Enter") { e.preventDefault(); typed(); n.select(); }
+			else if (e.key === "ArrowUp" || e.key === "ArrowDown") { e.preventDefault(); live(Z.step(val, e.key === "ArrowUp" ? 1 : -1, lo, hi, e.shiftKey), "step"); soon(); }
+			if (e.key !== "Escape" && e.key !== "Tab") e.stopPropagation();
+		});
+		p.addEventListener("click", function (e) { var b = e.target.closest("button[data-v]"); if (!b) return; e.stopPropagation(); live(+b.getAttribute("data-v"), "preset"); settle(); });
+		api.el = root; api.input = n;
+		api.get = function () { return val; };
+		api.set = function (v) { clearTimeout(timer); pend = null; val = clamp(+v || 0, lo, hi); paint(document.activeElement === n ? "n" : ""); };
+		api.step = function (dir) { live(Z.step(val, dir, lo, hi), "step"); soon(); return val; };
+		api.setup = function (c) {
+			settle();
+			if (c.lo != null) lo = c.lo; if (c.hi != null) hi = c.hi; if (c.unit != null) unit = c.unit;
+			if (c.label != null) { lab.textContent = c.label; r.setAttribute("aria-label", c.label); n.setAttribute("aria-label", c.label + ": type a number"); p.setAttribute("aria-label", c.label + ": quick sizes"); }
+			u.textContent = unit; n.title = "Type any size from " + Z.fmt(lo) + " to " + Z.fmt(hi) + " (↑ ↓ change it, Shift = bigger steps)";
+			if (c.presets) { pre = c.presets; p.innerHTML = ""; pre.forEach(function (x) { var b = mk("button", "", x[0]); b.type = "button"; b.setAttribute("data-v", x[1]); b.title = Z.fmt(x[1]) + " " + unit; b.setAttribute("aria-label", (String(x[0]) === Z.fmt(x[1]) ? "" : x[0] + ", ") + Z.fmt(x[1]) + " " + unit); p.appendChild(b); }); }
+			api.set(c.value != null ? c.value : val); return api;
+		};
+		return api.setup({ lo: o.lo, hi: o.hi, unit: o.unit, label: o.label || "Size", presets: o.presets || [], value: o.value });
+	};
+
+	/* the size as it will look on the picture, over the middle of the stage, gone after a moment */
+	Z.ghost = function (stage, px, o) {
+		if (!stage) return; css(); o = o || {};
+		var g = stage.querySelector(":scope > .mz-ghost"); if (!g) { g = mk("div", "mz-ghost"); g.setAttribute("aria-hidden", "true"); g.appendChild(mk("i")); g.appendChild(mk("b")); stage.appendChild(g); stage.addEventListener("pointerdown", function () { Z.hideGhost(stage); }, true); }
+		var i = g.firstChild, c = o.color || "#2563eb", k = o.kind || "dot", s = i.style; i.textContent = ""; s.cssText = "";
+		if (k === "text") { i.textContent = "Aa"; s.font = "700 " + Math.max(1, px) + "px system-ui,-apple-system,'Segoe UI',Arial,sans-serif"; s.setProperty("color", c, "important"); s.textShadow = "0 0 2px #fff,0 0 2px #fff,0 0 3px rgba(0,0,0,.6)"; }
+		else {
+			s.width = s.height = Math.max(0.5, px) + "px"; s.borderRadius = k === "blocks" ? "0" : "50%"; s.boxShadow = "0 0 0 1px #fff,0 0 0 2px rgba(0,0,0,.65)";
+			if (k === "dot") { s.background = c; s.opacity = String(o.alpha || 0.85); } else s.background = "rgba(128,140,155,.35)";
+		}
+		g.lastChild.textContent = o.label || ""; g.lastChild.hidden = !o.label; g.classList.add("is-on"); clearTimeout(g._t); g._t = setTimeout(function () { g.classList.remove("is-on"); }, o.ms || 900);
+	};
+	Z.hideGhost = function (stage) { var g = stage && stage.querySelector(":scope > .mz-ghost"); if (g) { clearTimeout(g._t); g.classList.remove("is-on"); } };
+
+	if (typeof module !== "undefined" && module.exports) module.exports = Z;
+	if (G && !G.MESSize) G.MESSize = Z;
+})(typeof window !== "undefined" ? window : null);
+
 /* MES Photo Editor core: document + layer model, compositing, selection, history, image-level operations, project files.
  * Layers are canvases with a non-destructive transform (centre cx, cy, scale sx, sy, rotation rot): moving / scaling / rotating costs nothing and is
  * "baked" into pixels only when something paints on the layer. Everything that changes the picture ends in PE.commit(label) = one undo step. */
@@ -2492,7 +2624,7 @@ var MESPixel = (function () {
 	}
 	function dab(px, py, size) {
 		if (stroke) { var rr0 = Math.max(0.5, size / 2) + 2, q = stroke.bb; stroke.bb = q ? { x0: Math.min(q.x0, px - rr0), y0: Math.min(q.y0, py - rr0), x1: Math.max(q.x1, px + rr0), y1: Math.max(q.y1, py + rr0) } : { x0: px - rr0, y0: py - rr0, x1: px + rr0, y1: py + rr0 }; }
-		var s = stroke, L = s.L, r = Math.max(0.5, size / 2), lx = px - s.og.x, ly = py - s.og.y, bx = s.buf.getContext("2d"), hard = (s.o.hardness == null ? 100 : s.o.hardness) / 100;
+		var s = stroke, L = s.L, r = Math.max(0.25, size / 2), lx = px - s.og.x, ly = py - s.og.y, bx = s.buf.getContext("2d"), hard = (s.o.hardness == null ? 100 : s.o.hardness) / 100;
 		if (!PE.sel && s.kind !== "clone" && s.kind !== "retouch") { softDab(bx, r, hard, s.col, lx, ly); return; }
 		var D = Math.ceil(r * 2) + 2, t = PE.tmp("dab", D, D), tx = t.getContext("2d"), c = D / 2;
 		if (s.kind === "clone" || s.kind === "retouch") {
@@ -2536,7 +2668,7 @@ var MESPixel = (function () {
 			abort: function () { if (stroke) { stroke.L.live = null; stroke = null; PE.invalidate(); } }, cancel: function () { if (stroke) { endStroke(name); } } };
 		if (extra) for (var k in extra) t[k] = extra[k]; PE.defTool(t);
 	}
-	var BRUSHUI = [{ k: "size", label: "Size", type: "range", min: 1, max: 500, step: 1, unit: "px" }, { k: "hardness", label: "Hardness", type: "range", min: 0, max: 100, step: 1, unit: "%" }, { k: "opacity", label: "Opacity", type: "range", min: 1, max: 100, step: 1, unit: "%" }, { k: "smooth", label: "Smoothing", type: "range", min: 0, max: 100, step: 1, unit: "%" }, { k: "pressure", label: "Pen pressure", type: "check" }];
+	var BRUSHUI = [{ k: "size", label: "Size", type: "range", log: true, min: 0.5, max: 2000, step: 1, unit: "px" }, { k: "hardness", label: "Hardness", type: "range", min: 0, max: 100, step: 1, unit: "%" }, { k: "opacity", label: "Opacity", type: "range", min: 1, max: 100, step: 1, unit: "%" }, { k: "smooth", label: "Smoothing", type: "range", min: 0, max: 100, step: 1, unit: "%" }, { k: "pressure", label: "Pen pressure", type: "check" }];
 	paintTool("brush", "Brush", "b", "🖌", "brush", { size: 24, hardness: 80, opacity: 100, smooth: 0, pressure: true }, BRUSHUI);
 	paintTool("eraser", "Eraser", "e", "◌", "eraser", { size: 40, hardness: 90, opacity: 100, smooth: 0, pressure: true }, BRUSHUI);
 	paintTool("clone", "Clone Stamp", "s", "⧉", "clone", { size: 40, hardness: 60, opacity: 100, aligned: true }, [BRUSHUI[0], BRUSHUI[1], BRUSHUI[2], { k: "aligned", label: "Aligned", type: "check" }],
@@ -2680,7 +2812,7 @@ var MESPixel = (function () {
 	PE.defTool({ id: "hand", name: "Hand (pan)", key: "h", icon: "✋", opts: {}, ui: [], hint: "Drag to pan. You can also hold Space with any tool, or use the middle mouse button." });
 	PE.defTool({ id: "zoom", name: "Zoom", key: "z", icon: "🔍", opts: {}, ui: [{ type: "button", label: "Fit (Ctrl+0)", act: function () { PE.fit(); } }, { type: "button", label: "100% (Ctrl+1)", act: function () { PE.setZoom(1); } }], hint: "Click to zoom in, Alt-click to zoom out. Ctrl + wheel also zooms.",
 		down: function (e) { var r = PE.els.over.getBoundingClientRect(); PE.setZoom(PE.view.zoom * (e.alt ? 0.5 : 2), e.sx - r.left, e.sy - r.top); } });
-	PE.stepBrushSize = function (dir) { var o = PE.opt[PE.toolId]; if (o && o.size != null) { var s = o.size, ns = dir > 0 ? Math.round(s * 1.15 + 1) : Math.max(1, Math.round(s / 1.15 - 1)); o.size = Math.min(500, Math.max(1, ns)); saveOpt(PE.toolId); PE.invalidateOverlay(); } };
+	PE.stepBrushSize = function (dir) { var o = PE.opt[PE.toolId]; if (o && o.size != null) { var s = o.size, ns = dir > 0 ? Math.round(s * 1.15 + 1) : Math.max(1, Math.round(s / 1.15 - 1)); o.size = Math.min(2000, Math.max(0.5, s < 6 ? window.MESSize.step(s, dir, 0.5, 2000) : ns)); saveOpt(PE.toolId); PE.invalidateOverlay(); } };
 })();
 
 /* MES Photo Editor tools, part 2: text (with label backgrounds), shapes + annotations (arrows, callouts, step badges, highlights, redact), option plumbing. */
@@ -3015,7 +3147,7 @@ var MESPixel = (function () {
 	PE.defTool({ id: "text", name: "Text / Label", key: "t", icon: "T", opts: JSON.parse(JSON.stringify(PE.TEXTDEF)), hint: "Text on a curve: draw an ellipse with the Shapes tool (or an elliptical selection), then click on or inside it with this tool and type: the letters follow it. Click empty canvas to add text, click a text to edit it (caret where you click, drag to select, double-click a word, triple-click a line). Ctrl/Cmd+B, I, U = bold, italic, underline of the selected letters; highlight words and move Size to change only their size. Drag a corner of the box to make the text bigger or smaller (Alt = from the centre). Drag the white pills on the sides of the box to change its width so the words re-wrap (with Auto-fit text the corners change the box and the size follows). To move the text, drag its box outline or the ✥ grip under it, or hold Ctrl/Cmd and drag the text (Shift = straight line). Enter = new line, Ctrl+Enter, Esc or a click outside = done.",
 		ui: [{ type: "button", label: "✓ Done", cls: "pe-btn--primary", title: "Finish this text (Ctrl+Enter or Esc)", when: function () { return !!te; }, act: function () { PE.endTextEdit(false); PE.emit("opts", "text"); } },
 			{ type: "button", label: "✕ Cancel", title: "Throw away the changes made since the last step of this text", when: function () { return !!te; }, act: function () { if (!te) return; var L = te.L, o = te.orig, isNew = te.isNew; L.text = JSON.parse(o); PE.renderText(L); PE.touch(L); PE.endTextEdit(isNew); PE.emit("opts", "text"); } },
-			{ k: "font", label: "Font", type: "select", options: "fonts" }, { k: "size", label: "Size", type: "range", min: 6, max: 400, step: 1, unit: "px", help: "How big the letters are. The box next to the number picks the unit: pt = points like in Word or Google Docs (12 pt = 16 px, 72 pt = 96 px); px = pixels of the image; pt (72/in) = points the way Photoshop, Photopea and GIMP count them for screen images (1 pt = 1 px). Only the number shown changes: the text looks the same." }, { k: "wrapW", label: "Box width (0 = auto)", type: "range", min: 0, max: 4000, step: 10, unit: "px", hide: "pathOn" }, { k: "fit", label: "Auto-fit text", type: "check", hide: "pathOn" }, { k: "boxH", label: "Box height", type: "range", min: 0, max: 4000, step: 10, unit: "px", show: "fit", hide: "pathOn" }, { k: "bold", label: "Bold", type: "check" }, { k: "italic", label: "Italic", type: "check" }, { k: "underline", label: "Underline", type: "check" }, { k: "align", label: "Align", type: "seg", options: [["left", "Left"], ["center", "Centre"], ["right", "Right"]] }, { k: "lh", label: "Line height", type: "range", min: 0.8, max: 3, step: 0.05, hide: "pathOn" }, { k: "ls", label: "Letter spacing", type: "range", min: -10, max: 60, step: 1, unit: "px" }, { k: "color", label: "Colour", type: "color" },
+			{ k: "font", label: "Font", type: "select", options: "fonts" }, { k: "size", label: "Size", type: "range", log: true, min: 1, max: 2000, step: 1, unit: "px", help: "How big the letters are. The box next to the number picks the unit: pt = points like in Word or Google Docs (12 pt = 16 px, 72 pt = 96 px); px = pixels of the image; pt (72/in) = points the way Photoshop, Photopea and GIMP count them for screen images (1 pt = 1 px). Only the number shown changes: the text looks the same." }, { k: "wrapW", label: "Box width (0 = auto)", type: "range", min: 0, max: 4000, step: 10, unit: "px", hide: "pathOn" }, { k: "fit", label: "Auto-fit text", type: "check", hide: "pathOn" }, { k: "boxH", label: "Box height", type: "range", min: 0, max: 4000, step: 10, unit: "px", show: "fit", hide: "pathOn" }, { k: "bold", label: "Bold", type: "check" }, { k: "italic", label: "Italic", type: "check" }, { k: "underline", label: "Underline", type: "check" }, { k: "align", label: "Align", type: "seg", options: [["left", "Left"], ["center", "Centre"], ["right", "Right"]] }, { k: "lh", label: "Line height", type: "range", min: 0.8, max: 3, step: 0.05, hide: "pathOn" }, { k: "ls", label: "Letter spacing", type: "range", min: -10, max: 60, step: 1, unit: "px" }, { k: "color", label: "Colour", type: "color" },
 			{ k: "pathOn", label: "On a curve", type: "check", help: "Text that follows a circle or ellipse (like Photoshop / Photopea \u201ctype on a path\u201d). Quickest way: draw an ellipse with the Shapes tool (Shift = circle), then click its outline with the Text tool: the text runs along it and the ellipse is hidden. Or tick this for any text. Drag the orange dot on the curve to slide the text round it; drag a corner of the box to make text and curve bigger together." },
 			{ k: "pathRx", label: "Curve radius \u2194", type: "range", min: 10, max: 3000, step: 1, unit: "px", show: "pathOn" }, { k: "pathRy", label: "Curve radius \u2195", type: "range", min: 10, max: 3000, step: 1, unit: "px", show: "pathOn" },
 			{ type: "button", label: "\u25cb Make it a circle", when: function () { var L = PE.active(); return !!(L && L.type === "text" && L.text && L.text.pathOn && L.text.pathRx !== L.text.pathRy); }, act: function () { var L = PE.active(); if (!L || !L.text) return; PE.optSet("text", "pathRy", L.text.pathRx); PE.emit("opts", "text"); } },
@@ -3024,7 +3156,7 @@ var MESPixel = (function () {
 			{ k: "pathSide", label: "Line touches", type: "seg", options: [["base", "Bottom"], ["mid", "Middle"], ["top", "Top"]], show: "pathOn", help: "Which part of the letters touches the curve: their bottom (the usual), their middle (the line runs through them) or their top (they hang from it)." },
 			{ k: "pathOff", label: "Distance from curve", type: "range", min: -200, max: 200, step: 1, unit: "px", show: "pathOn" },
 			{ k: "bgOn", label: "Background box", type: "check", hide: "pathOn" }, { k: "bgColor", label: "Box colour", type: "color", show: "bgOn", hide: "pathOn" }, { k: "bgPad", label: "Padding", type: "range", min: 0, max: 80, step: 1, unit: "px", show: "bgOn", hide: "pathOn" }, { k: "bgRadius", label: "Corners", type: "range", min: 0, max: 80, step: 1, unit: "px", show: "bgOn", hide: "pathOn" },
-			{ k: "strokeOn", label: "Outline", type: "check" }, { k: "stroke", label: "Outline colour", type: "color", show: "strokeOn" }, { k: "strokeW", label: "Outline width", type: "range", min: 0, max: 40, step: 1, unit: "px", show: "strokeOn" },
+			{ k: "strokeOn", label: "Outline", type: "check" }, { k: "stroke", label: "Outline colour", type: "color", show: "strokeOn" }, { k: "strokeW", label: "Outline width", type: "range", log: true, min: 0, max: 300, step: 1, unit: "px", show: "strokeOn" },
 			{ k: "shadowOn", label: "Shadow", type: "check" }, { k: "shadow", label: "Shadow colour", type: "color", show: "shadowOn" }, { k: "shadowBlur", label: "Blur", type: "range", min: 0, max: 60, step: 1, unit: "px", show: "shadowOn" }, { k: "shadowDx", label: "Shadow X", type: "range", min: -60, max: 60, step: 1, unit: "px", show: "shadowOn" }, { k: "shadowDy", label: "Shadow Y", type: "range", min: -60, max: 60, step: 1, unit: "px", show: "shadowOn" },
 			{ type: "button", label: "Load font file…", act: function () { PE.pickFontFile(); } }, { type: "button", label: "Yellow label", act: function () { preset({ bgOn: true, bgColor: "#ffeb3b", color: "#111111", bold: true, bgPad: 14, bgRadius: 8 }); } }, { type: "button", label: "Red callout", act: function () { preset({ bgOn: true, bgColor: "#e53935", color: "#ffffff", bold: true, bgPad: 14, bgRadius: 10 }); } }, { type: "button", label: "Meme text", act: function () { preset({ bgOn: false, color: "#ffffff", strokeOn: true, stroke: "#000000", strokeW: 6, bold: true, font: "Impact, 'Arial Black', sans-serif", align: "center" }); } }],
 		optsTarget: function () { var L = PE.active(); return L && L.type === "text" && L.text ? L.text : null; },
@@ -3115,7 +3247,7 @@ var MESPixel = (function () {
 		else if (kind === "callout") {
 			var rad = Math.min(o.radius, r.w / 2, r.h / 2), tx0 = r.x + Math.min(r.w * 0.2, 40), tx1 = r.x + Math.min(r.w * 0.2 + 36, r.w - rad), tipx = r.x - Math.min(r.w * 0.12, 20), tipy = r.y + r.h + Math.min(r.h * 0.4, 36);
 			x.moveTo(r.x + rad, r.y); x.arcTo(r.x + r.w, r.y, r.x + r.w, r.y + r.h, rad); x.arcTo(r.x + r.w, r.y + r.h, tx1, r.y + r.h, rad); x.lineTo(tx1, r.y + r.h); x.lineTo(tipx, tipy); x.lineTo(tx0, r.y + r.h); x.arcTo(r.x, r.y + r.h, r.x, r.y, rad); x.arcTo(r.x, r.y, r.x + r.w, r.y, rad); x.closePath();
-		} else if (kind === "badge") { var br = Math.max(8, o.badge / 2); x.arc(a.x, a.y, br, 0, 6.2832); }
+		} else if (kind === "badge") { var br = Math.max(3, o.badge / 2); x.arc(a.x, a.y, br, 0, 6.2832); }
 		else x.rect(r.x, r.y, r.w, r.h);
 		if (kind === "highlight") { x.fillStyle = fg; x.fill(); return; }
 		if (kind === "badge") { x.fillStyle = fg; x.fill(); if (o.stroke) { x.strokeStyle = bg; x.lineWidth = Math.max(2, o.badge / 12); x.stroke(); } x.shadowColor = "transparent"; x.fillStyle = contrast(fg); x.font = "bold " + Math.round(o.badge * 0.55) + "px Arial, Helvetica, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(String(o.next), a.x, a.y + o.badge * 0.04); return; }
@@ -3126,7 +3258,7 @@ var MESPixel = (function () {
 	function shapeBox(kind, a, b, o, sq) {
 		var r = norm(a, b, sq), p = shapePad(kind, o);
 		if (kind === "line" || kind === "arrow") { var ex = sq ? r.x1 : b.x, ey = sq ? r.y1 : b.y; r = { x: Math.min(a.x, ex), y: Math.min(a.y, ey), w: Math.abs(ex - a.x), h: Math.abs(ey - a.y) }; }
-		if (kind === "badge") { var br = Math.max(8, o.badge / 2); r = { x: a.x - br, y: a.y - br, w: br * 2, h: br * 2 }; }
+		if (kind === "badge") { var br = Math.max(3, o.badge / 2); r = { x: a.x - br, y: a.y - br, w: br * 2, h: br * 2 }; }
 		return { x: Math.floor(r.x - p), y: Math.floor(r.y - p), w: Math.ceil(r.w + p * 2), h: Math.ceil(r.h + p * 2) };
 	}
 	var sh = null;
@@ -3134,8 +3266,8 @@ var MESPixel = (function () {
 	var KNAMES = {}; KINDS.forEach(function (k) { KNAMES[k[0]] = k[1]; });
 	PE.defTool({ id: "shape", name: "Shapes & Annotations", key: "u", icon: "▭", opts: { kind: "rect", fill: false, stroke: true, width: 6, radius: 12, opacity: 100, newLayer: true, shadow: false, badge: 56, next: 1, redact: "pixelate", amount: 14 },
 		ui: [{ type: "note", when: function () { return !!shapeTarget(); }, label: "✎ Editing the selected shape: changes apply to it. Drag on the picture to draw a new one." }, { k: "kind", label: "Shape", type: "select", options: KINDS }, { k: "fgc", label: "Colour", type: "color", hideFor: ["redact"], help: "The outline, line, arrow, highlight and step-number colour (the same as the foreground colour in the Colour panel)." }, { k: "bgc", label: "Fill colour", type: "color", showFor: ["rect", "round", "ellipse", "callout", "badge"], help: "The fill colour of boxes and bubbles, and the ring of a step number (the same as the background colour in the Colour panel)." }, { k: "stroke", label: "Outline", type: "check", hideFor: ["line", "arrow", "badge", "highlight", "redact"] }, { k: "fill", label: "Fill (background colour)", type: "check", hideFor: ["line", "arrow", "badge", "highlight", "redact"] }, { k: "width", label: "Line width", type: "range", min: 1, max: 80, step: 1, unit: "px", hideFor: ["badge", "highlight", "redact"] }, { k: "radius", label: "Corner radius", type: "range", min: 0, max: 120, step: 1, unit: "px", showFor: ["round", "callout"] },
-			{ k: "badge", label: "Badge size", type: "range", min: 20, max: 200, step: 2, unit: "px", showFor: ["badge"] }, { k: "next", label: "Next number", type: "number", showFor: ["badge"] },
-			{ k: "redact", label: "Hide with", type: "seg", options: [["pixelate", "Pixelate"], ["blur", "Blur"], ["solid", "Solid"]], showFor: ["redact"] }, { k: "amount", label: "Strength", type: "range", min: 4, max: 60, step: 1, showFor: ["redact"] },
+			{ k: "badge", label: "Badge size", type: "range", log: true, min: 6, max: 1000, step: 1, unit: "px", showFor: ["badge"] }, { k: "next", label: "Next number", type: "number", showFor: ["badge"] },
+			{ k: "redact", label: "Hide with", type: "seg", options: [["pixelate", "Pixelate"], ["blur", "Blur"], ["solid", "Solid"]], showFor: ["redact"] }, { k: "amount", label: "Strength", type: "range", log: true, min: 2, max: 300, step: 1, showFor: ["redact"] },
 			{ k: "opacity", label: "Opacity", type: "range", min: 5, max: 100, step: 1, unit: "%", hideFor: ["redact"] }, { k: "shadow", label: "Drop shadow", type: "check", hideFor: ["redact", "highlight"] }, { k: "newLayer", label: "On a new layer", type: "check", hideFor: ["redact"] }],
 		hint: "Drag to draw (Shift = square / straight). Outline uses the foreground colour, fill uses the background colour. Step numbers: just click. Each lands on its own layer so you can move or delete it.",
 		optsTarget: function () { var L = shapeTarget(); return L ? L.shape.o : null; },
@@ -3211,7 +3343,7 @@ var MESPixel = (function () {
 	PE.defTool({ id: "blur", name: "Blur / Hide Area", key: "p", icon: "▦", opts: { redact: "blur", amount: 24, color: "#000000" },
 		ui: [{ type: "note", when: function () { return !!blurTarget(); }, label: "✎ Changing the selected blurred area. Drag on the picture to blur another part." },
 			{ k: "redact", label: "Hide with", type: "seg", options: [["blur", "Blur"], ["pixelate", "Pixelate"], ["solid", "Solid colour"]], help: "Blur makes text unreadable but soft. Pixelate turns it into big squares (mosaic). Solid colour covers it completely: the safest for passwords, addresses and other private details." },
-			{ k: "amount", label: "Strength", type: "range", min: 4, max: 60, step: 1, hideFor: ["solid"], help: "How strongly the area is blurred or how big the squares are. If you can still read the text, turn it up." },
+			{ k: "amount", label: "Strength", type: "range", log: true, min: 2, max: 300, step: 1, hideFor: ["solid"], help: "How strongly the area is blurred or how big the squares are. If you can still read the text, turn it up." },
 			{ k: "color", label: "Colour", type: "color", showFor: ["solid"] }],
 		hint: "Drag a box over the text or face you want to hide: it is blurred at once (Ctrl+Z undoes it). Each area is its own layer: click it later to change the style or strength, drag it with the Move tool, or delete it.",
 		optsTarget: function () { var L = blurTarget(); return L ? L.shape.o : null; },
@@ -3943,7 +4075,7 @@ var MESPixel = (function () {
 		PE.toast(seen ? "Paint over the watermark or object (or switch to Box), then press Enter" : "Magic eraser: paint over the watermark or object, then press Enter. Only remove watermarks from your own pictures or ones you have permission to edit.");
 	};
 	PE.defTool({ id: "objerase", name: "Magic Eraser / Remove watermark (AI)", key: "j", icon: "🧽", opts: { size: 40, auto: false, mode: "brush" },
-		ui: [{ k: "mode", label: "Mark with", type: "seg", options: [["brush", "Brush"], ["box", "Box"]] }, { k: "size", label: "Brush size", type: "range", min: 4, max: 300, step: 1, unit: "px" }, { k: "auto", label: "Erase when I release", type: "check" }, { type: "button", label: "✨ Erase marked area (Enter)", act: function () { PE.aiEraseRun(); } }, { type: "button", label: "Use selection", act: function () { if (!PE.sel) { PE.toast("Make a selection first"); return; } ensureMarks(); var x = marks.getContext("2d"); x.drawImage(PE.sel.c, 0, 0); x.globalCompositeOperation = "source-in"; x.fillStyle = "#ff2d2d"; x.fillRect(0, 0, marks.width, marks.height); x.globalCompositeOperation = "source-over"; PE.invalidateOverlay(); } }, { type: "button", label: "Clear marks (Esc)", act: clearMarks }, { type: "button", label: "↘ Corner box", act: function () { quickBox("br"); } }, { type: "button", label: "Middle band", act: function () { quickBox("mid"); } }, { type: "button", label: "Watermark Remover page ↗", act: function () { if (PE.sendPicture && PE.doc) PE.sendPicture("/watermark-remover", "the Watermark Remover"); else window.open("/watermark-remover", "_blank"); } }],
+		ui: [{ k: "mode", label: "Mark with", type: "seg", options: [["brush", "Brush"], ["box", "Box"]] }, { k: "size", label: "Brush size", type: "range", log: true, min: 1, max: 1000, step: 1, unit: "px" }, { k: "auto", label: "Erase when I release", type: "check" }, { type: "button", label: "✨ Erase marked area (Enter)", act: function () { PE.aiEraseRun(); } }, { type: "button", label: "Use selection", act: function () { if (!PE.sel) { PE.toast("Make a selection first"); return; } ensureMarks(); var x = marks.getContext("2d"); x.drawImage(PE.sel.c, 0, 0); x.globalCompositeOperation = "source-in"; x.fillStyle = "#ff2d2d"; x.fillRect(0, 0, marks.width, marks.height); x.globalCompositeOperation = "source-over"; PE.invalidateOverlay(); } }, { type: "button", label: "Clear marks (Esc)", act: clearMarks }, { type: "button", label: "↘ Corner box", act: function () { quickBox("br"); } }, { type: "button", label: "Middle band", act: function () { quickBox("mid"); } }, { type: "button", label: "Watermark Remover page ↗", act: function () { if (PE.sendPicture && PE.doc) PE.sendPicture("/watermark-remover", "the Watermark Remover"); else window.open("/watermark-remover", "_blank"); } }],
 		hint: "Paint over the watermark or object (Alt = un-paint) or drag a Box, then press Enter or the Erase button. AI fills the area from its surroundings. Works best on small objects against plain or repeating backgrounds.",
 		cursorSize: function () { return PE.opt.objerase.mode === "box" ? 0 : PE.opt.objerase.size; },
 		down: function (e) { if (busy) return; ensureMarks(); if (PE.opt.objerase.mode === "box") { boxDrag = { a: e, b: e, alt: e.alt }; PE.invalidateOverlay(); return; } stroke = { last: e }; seg(e, e, e); PE.invalidateOverlay(); },
@@ -7039,10 +7171,14 @@ var MESPixel = (function () {
 				var tsz = id === "text" && u.k === "size", tu = tsz ? textUnit() : null, cv = tu ? tu.f : 1, dec = tu && cv !== 1 ? 1 : (u.step < 1 ? 2 : 0);
 				var fmt = function (x) { return dec === 1 ? String(Math.round(x * 10) / 10) : (+x).toFixed(dec); };
 				inp = el("input"); inp.type = "range"; inp.min = u.min * cv; inp.max = u.max * cv; inp.step = cv === 1 ? u.step : 0.5; inp.value = v * cv;
-				var num = el("input", "pe-num pe-num--opt"); num.type = "number"; num.min = u.min * cv; num.max = u.max * cv; num.step = cv === 1 ? u.step : 0.5; num.value = fmt(v * cv); num.title = "Type an exact value" + (u.unit ? " (" + (tu ? tu.u : u.unit) + ")" : "");
+				// sizes: a slider that is not linear, so 1-20 px keep their room although it goes to 2,000 (typed numbers may have decimals)
+				var Z = u.log && window.MESSize, lo = u.min * cv, hi = u.max * cv, toR = function (x) { return Z ? Z.toPos(x, lo, hi) : Math.max(lo, Math.min(hi, x)); }, fromR = function (p) { return Z ? Z.fromPos(p, lo, hi) : p; };
+				if (Z) { fmt = Z.fmt; inp.min = 0; inp.max = 1000; inp.step = 1; inp.value = toR(v * cv); inp.setAttribute("aria-valuetext", fmt(v * cv) + (u.unit ? " " + (tu ? tu.u : u.unit) : ""));
+					inp.addEventListener("keydown", function (e) { var d = /^Arrow(Right|Up)$/.test(e.key) ? 1 : /^Arrow(Left|Down)$/.test(e.key) ? -1 : 0; if (!d || e.ctrlKey || e.metaKey || e.altKey) return; e.preventDefault(); e.stopPropagation(); var nv = Z.step(+num.value, d, lo, hi, e.shiftKey); put(nv); num.value = fmt(nv); inp.value = toR(nv); }); }
+				var num = el("input", "pe-num pe-num--opt"); num.type = "number"; num.min = u.min * cv; num.max = u.max * cv; num.step = Z ? "any" : cv === 1 ? u.step : 0.5; num.value = fmt(v * cv); num.title = "Type an exact value" + (u.unit ? " (" + (tu ? tu.u : u.unit) + ")" : "");
 				var put = function (dv) { PE.optSet(id, u.k, cv === 1 ? dv : Math.round(dv / cv * 100) / 100); };
-				inp.addEventListener("input", function () { put(+inp.value); num.value = fmt(+inp.value); });
-				num.addEventListener("input", function () { if (num.value === "" || isNaN(+num.value)) return; var nv = +num.value; put(nv); inp.value = Math.max(u.min * cv, Math.min(u.max * cv, nv)); });
+				inp.addEventListener("input", function () { var rv = fromR(+inp.value); put(rv); num.value = fmt(rv); });
+				num.addEventListener("input", function () { if (num.value === "" || isNaN(+num.value)) return; var nv = +num.value; if (Z) { if (nv < lo) return; nv = Math.min(hi, nv); } put(nv); inp.value = toR(nv); });
 				num.addEventListener("keydown", function (e) { e.stopPropagation(); });
 				w.appendChild(inp); w.appendChild(num);
 				if (tu) { var us = el("select", "pe-unitsel"); us.title = "Show the text size in pixels or points"; us.setAttribute("aria-label", "Text size unit"); TEXT_UNITS.forEach(function (o) { var op = el("option", null, esc(o.l)); op.value = o.id; us.appendChild(op); }); us.value = tu.id;

@@ -51,4 +51,14 @@ cl = S.tabsClose(T, "c", "c"); ok(cl.next === "b", "tabsClose last -> left"); cl
 cl = S.tabsClose(T, "a", "c"); ok(cl.next === "c", "tabsClose other keeps current");
 ok(S.tabsMove(T, "a", 2).join() === "b,c,a" && S.tabsMove(T, "c", 0).join() === "c,a,b", "tabsMove");
 ok(S.tabsStep(T, "c", 1) === "a" && S.tabsStep(T, "a", -1) === "c" && S.tabsStep([], "a", 1) === null, "tabsStep wraps");
+/* sizes */
+var z = S.sizesFrom(null, "l", "s"); ok(z.pen === "l" && z.text === "l" && z.blur === "s" && z.pix === "s", "old settings: one size and one strength for all");
+z = S.sizesFrom({ pen: 0.5, text: "xxl", hl: "zz", line: NaN }, "m", "m"); ok(z.pen === 0.5 && z.text === "xxl" && z.hl === "m" && z.line === "m", "saved sizes, junk dropped");
+["s", "m", "l"].forEach(function (p) { [[400, 300], [1600, 900], [3840, 2160], [8000, 5000]].forEach(function (q) {
+	ok(S.sizePx("line", p, q[0], q[1]) === S.strokeFor(p, q[0], q[1]) && S.sizePx("hl", p, q[0], q[1]) === 4 * S.strokeFor(p, q[0], q[1]) && S.sizePx("text", p, q[0], q[1]) === S.fontFor(p, q[0], q[1]) && S.sizePx("step", p, q[0], q[1]) / 2 === Math.round(S.fontFor(p, q[0], q[1]) * 0.75), "S / M / L unchanged " + p + q);
+	var k = { s: 0.5, m: 1, l: 2 }[p], m = Math.max(q[0], q[1]); ok(S.pixFor(p, q[0], q[1]) === Math.max(4, Math.round(m / 160 * k * 1.6)) && S.blurFor(p, q[0], q[1]) === Math.max(3, Math.round(m / 220 * k * 2)), "old blur strengths unchanged " + p + q); }); });
+Object.keys(S.LIM).forEach(function (f) { var last = 0; S.PRE.forEach(function (p) { var v = S.presetPx(f, p, 1600, 900); ok(v > last && v >= S.LIM[f][0] && v <= S.LIM[f][1], "presets rise and fit " + f + p); last = v; }); ok(S.sizePx(f, 1e9, 1600, 900) === S.LIM[f][1] && S.sizePx(f, 0, 1600, 900) === S.LIM[f][0], "limits " + f); });
+ok(S.annSize({ t: "blur", amt: "l" }, 1600, 900) === S.blurFor("l", 1600, 900) && S.annSize({ t: "pix" }, 1600, 900) === S.pixFor("m", 1600, 900) && S.annSize({ t: "blur", amt: 77 }) === 77 && S.annSize({ t: "step", r: 21 }) === 42, "annSize reads old and new marks");
+ok(S.setAnnSize({ t: "step", r: 1 }, 50).r === 25 && S.setAnnSize({ t: "text", s: 1 }, 50).s === 50 && S.setAnnSize({ t: "pix", amt: "m" }, 50).amt === 50 && S.setAnnSize({ t: "pen", w: 1 }, 0.5).w === 0.5, "setAnnSize");
+g = S.arrowGeom(0, 0, 200, 0, 300); ok(Math.abs(g.head[3]) * 2 > g.w * 2 && g.w < 300, "a huge arrow keeps a head wider than its shaft"); g = S.arrowGeom(0, 0, 300, 0, 5); ok(g.w === 5, "normal arrow shaft untouched"); g = S.arrowGeom(0, 0, 300, 0, 0.5); ok(Math.abs(g.head[3]) < 5, "hairline arrow has a small head");
 console.log(n - bad + "/" + n + " passed"); if (bad) process.exit(1);

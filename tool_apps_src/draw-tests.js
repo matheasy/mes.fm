@@ -95,5 +95,10 @@ ok(back.objs[back.objs.length - 1].m.every(isFinite) && !("_cache" in back.objs[
 ok(D.parse("{}") === null && D.parse("not json") === null && D.parse('{"app":"mes-draw","w":"x","h":1}') === null, "junk refused");
 ok(D.parse('{"app":"mes-draw","v":1,"w":99999,"h":5}').w === 8000 && D.parse('{"app":"mes-draw","v":1,"w":99999,"h":5}').h === 16, "size clamped");
 
+/* very small and very big sizes */
+["pen", "calli", "spray", "marker"].forEach(function (b) { [0.3, 1, 500].forEach(function (w) { var d = D.pathD({ t: "path", brush: b, pts: [0, 0, 0.5, 30, 5, 0.5, 60, 0, 0.5, 90, 20, 0.5], w: w, sd: 7 }); ok(validD(d), "brush " + b + " at " + w); ok(d.length < 60000, "brush " + b + " at " + w + " stays light"); }); });
+ok(D.arrowHead(1) === 12 && D.arrowHead(4) === 14.4 && D.arrowHead(0.3) < 8, "arrow heads: old sizes unchanged, hairlines smaller");
+ok(D.textOut(6) === 2 && D.textOut(100) === 8 && D.textOut(2) < 1, "letter outline: old sizes unchanged, tiny text thinner");
+
 console.log((bad ? bad + " FAILED of " : "all ") + n + " checks" + (bad ? "" : " passed"));
 process.exit(bad ? 1 : 0);

@@ -204,10 +204,14 @@
 				var tsz = id === "text" && u.k === "size", tu = tsz ? textUnit() : null, cv = tu ? tu.f : 1, dec = tu && cv !== 1 ? 1 : (u.step < 1 ? 2 : 0);
 				var fmt = function (x) { return dec === 1 ? String(Math.round(x * 10) / 10) : (+x).toFixed(dec); };
 				inp = el("input"); inp.type = "range"; inp.min = u.min * cv; inp.max = u.max * cv; inp.step = cv === 1 ? u.step : 0.5; inp.value = v * cv;
-				var num = el("input", "pe-num pe-num--opt"); num.type = "number"; num.min = u.min * cv; num.max = u.max * cv; num.step = cv === 1 ? u.step : 0.5; num.value = fmt(v * cv); num.title = "Type an exact value" + (u.unit ? " (" + (tu ? tu.u : u.unit) + ")" : "");
+				// sizes: a slider that is not linear, so 1-20 px keep their room although it goes to 2,000 (typed numbers may have decimals)
+				var Z = u.log && window.MESSize, lo = u.min * cv, hi = u.max * cv, toR = function (x) { return Z ? Z.toPos(x, lo, hi) : Math.max(lo, Math.min(hi, x)); }, fromR = function (p) { return Z ? Z.fromPos(p, lo, hi) : p; };
+				if (Z) { fmt = Z.fmt; inp.min = 0; inp.max = 1000; inp.step = 1; inp.value = toR(v * cv); inp.setAttribute("aria-valuetext", fmt(v * cv) + (u.unit ? " " + (tu ? tu.u : u.unit) : ""));
+					inp.addEventListener("keydown", function (e) { var d = /^Arrow(Right|Up)$/.test(e.key) ? 1 : /^Arrow(Left|Down)$/.test(e.key) ? -1 : 0; if (!d || e.ctrlKey || e.metaKey || e.altKey) return; e.preventDefault(); e.stopPropagation(); var nv = Z.step(+num.value, d, lo, hi, e.shiftKey); put(nv); num.value = fmt(nv); inp.value = toR(nv); }); }
+				var num = el("input", "pe-num pe-num--opt"); num.type = "number"; num.min = u.min * cv; num.max = u.max * cv; num.step = Z ? "any" : cv === 1 ? u.step : 0.5; num.value = fmt(v * cv); num.title = "Type an exact value" + (u.unit ? " (" + (tu ? tu.u : u.unit) + ")" : "");
 				var put = function (dv) { PE.optSet(id, u.k, cv === 1 ? dv : Math.round(dv / cv * 100) / 100); };
-				inp.addEventListener("input", function () { put(+inp.value); num.value = fmt(+inp.value); });
-				num.addEventListener("input", function () { if (num.value === "" || isNaN(+num.value)) return; var nv = +num.value; put(nv); inp.value = Math.max(u.min * cv, Math.min(u.max * cv, nv)); });
+				inp.addEventListener("input", function () { var rv = fromR(+inp.value); put(rv); num.value = fmt(rv); });
+				num.addEventListener("input", function () { if (num.value === "" || isNaN(+num.value)) return; var nv = +num.value; if (Z) { if (nv < lo) return; nv = Math.min(hi, nv); } put(nv); inp.value = toR(nv); });
 				num.addEventListener("keydown", function (e) { e.stopPropagation(); });
 				w.appendChild(inp); w.appendChild(num);
 				if (tu) { var us = el("select", "pe-unitsel"); us.title = "Show the text size in pixels or points"; us.setAttribute("aria-label", "Text size unit"); TEXT_UNITS.forEach(function (o) { var op = el("option", null, esc(o.l)); op.value = o.id; us.appendChild(op); }); us.value = tu.id;

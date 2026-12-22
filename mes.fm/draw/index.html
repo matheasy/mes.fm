@@ -355,6 +355,10 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	html body.dark-mode #dr .dr-pal button {border-color:rgba(255,255,255,.28);}
 	#dr .dr-pal button[aria-pressed="true"] {box-shadow:0 0 0 2px var(--dr-card), 0 0 0 4px var(--dr-on);}
 	#dr .dr-pal .dr-palsep {width:1px;height:22px;background:var(--dr-line);margin:0 2px;}
+	#dr .dr-szh {display:inline-flex;max-width:100%;font-size:0.95em;color:var(--dr-ink);--accent:var(--dr-on);}
+	#dr.dr-ph .dr-szh {max-width:none;}
+	#dr.dr-ph .dr-szh .mes-size {flex-wrap:nowrap;max-width:none;}
+	#dr.dr-ph .dr-szh :is(.mz-main, .mz-p) {flex:0 0 auto;flex-wrap:nowrap;}
 	#dr .dr-rng {display:inline-flex;gap:0.4em;align-items:center;font-size:0.85em;}
 	#dr .dr-rng span {color:var(--dr-sub);font-weight:600;}
 	#dr .dr-rng input[type=range] {width:7.5em;accent-color:var(--dr-on);}
@@ -922,7 +926,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<input type="color" id="dr-f" class="dr-hidcol" value="#ffd43b" aria-label="Fill colour">
 				</div>
 				<div class="dr-og" data-for="brush eraser shape select">
-					<label class="dr-rng"><span id="dr-wl">Size</span><input type="range" id="dr-w2" min="1" max="120" value="6"><output id="dr-wv">6</output></label>
+					<span class="dr-szh" id="dr-wh"></span>
 				</div>
 				<div class="dr-og" data-for="brush shape text select img">
 					<label class="dr-rng"><span>Opacity</span><input type="range" id="dr-o" min="5" max="100" value="100"><output id="dr-ov">100%</output></label>
@@ -943,7 +947,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				</div>
 				<div class="dr-og" data-for="text">
 					<select id="dr-font" class="dr-sel" aria-label="Font" title="Font"></select>
-					<label class="dr-rng dr-rng--n"><span>Size</span><input type="number" id="dr-fs" min="6" max="600" value="48" class="dr-num"></label>
+					<span class="dr-szh" id="dr-fsh"></span>
 					<button type="button" class="dr-b dr-ic dr-tg" id="dr-bold" aria-pressed="false" title="Bold"><b>B</b></button>
 					<button type="button" class="dr-b dr-ic dr-tg" id="dr-ital" aria-pressed="false" title="Italic"><i>I</i></button>
 					<div class="tu-seg dr-seg" id="dr-al" role="group" aria-label="Alignment"><button type="button" data-v="l" aria-pressed="true" title="Left">⇤</button><button type="button" data-v="c" aria-pressed="false" title="Centre">↔</button><button type="button" data-v="r" aria-pressed="false" title="Right">⇥</button></div>
@@ -1077,7 +1081,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/cloud-files.js?v=3" defer></script><script src="/draw/js/draw.js?v=6" defer></script>
+	<script src="/main_js/cloud-files.js?v=3" defer></script><script src="/draw/js/draw.js?v=7" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit
