@@ -250,6 +250,30 @@
 				});
 				return FN[fn](rest, ctx);
 			},
+			// AGGREGATE(function 1-19, option 0-7, range or array, [k]): options leave out nested SUBTOTAL / AGGREGATE cells (0-3),
+			// hidden rows (1, 3, 5, 7) and errors (2, 3, 6, 7)
+			AGGREGATE: function (a, ctx) {
+				var f = num(scalar(a[0])), o = a[1] == null ? 0 : num(scalar(a[1])); if (isErr(f)) return f; if (isErr(o)) return o;
+				f = Math.floor(f); o = Math.floor(o);
+				var fn = [0, "AVERAGE", "COUNT", "COUNTA", "MAX", "MIN", "PRODUCT", "STDEV.S", "STDEV.P", "SUM", "VAR.S", "VAR.P", "MEDIAN", "MODE.SNGL", "LARGE", "SMALL", "PERCENTILE.INC", "QUARTILE.INC", "PERCENTILE.EXC", "QUARTILE.EXC"][f];
+				if (!fn || o < 0 || o > 7 || a.length < (f > 13 ? 4 : 3)) return VAL;
+				var noErr = o === 2 || o === 3 || o === 6 || o === 7, noHid = o % 2 === 1, noNest = o < 4;
+				var clean = function (x) {
+					if (x instanceof Range && ctx.cellAt) {
+						var B = x.box(), rows = [];
+						for (var r = B.r1; r <= B.r2; r++) {
+							if (noHid && ctx.rowHidden && ctx.rowHidden(x.sheet, r)) continue;
+							var row = [];
+							for (var c = B.c1; c <= B.c2; c++) { var cl = noNest ? ctx.cellAt(x.sheet, r, c) : null, v = cl && cl.f && /SUBTOTAL\s*\(|AGGREGATE\s*\(/i.test(cl.f) ? null : x.ctx.get(x.sheet, r, c); row.push(noErr && isErr(v) ? null : v); }
+							rows.push(row);
+						}
+						return new Arr(rows.length ? rows : [[null]]);
+					}
+					var A = X.toArr(x); return noErr ? new Arr(A.rows.map(function (q) { return q.map(function (v) { return isErr(v) ? null : v; }); })) : A;
+				};
+				for (var i = 2; i < a.length; i++) if (isErr(a[i])) return a[i];   // the range itself is broken (#REF!): not an error to skip
+				return f > 13 ? FN[fn]([clean(a[2]), a[3]], ctx) : FN[fn](a.slice(2).map(clean), ctx);
+			},
 			ROUND: lift(function (x, d) { x = num(x); d = d === undefined ? 0 : num(d); return firstErr(x, d) || roundHalfAway(x, d); }),
 			ROUNDUP: lift(function (x, d) { x = num(x); d = d === undefined ? 0 : num(d); if (firstErr(x, d)) return firstErr(x, d); var f = Math.pow(10, Math.trunc(d)), y = Math.abs(x) * f; y = Math.abs(y - Math.round(y)) < 1e-9 ? Math.round(y) : Math.ceil(y); return (x < 0 ? -1 : 1) * y / f; }),
 			ROUNDDOWN: lift(function (x, d) { x = num(x); d = d === undefined ? 0 : num(d); if (firstErr(x, d)) return firstErr(x, d); var f = Math.pow(10, Math.trunc(d)), y = Math.abs(x) * f; y = Math.abs(y - Math.round(y)) < 1e-9 ? Math.round(y) : Math.floor(y); return (x < 0 ? -1 : 1) * y / f; }),

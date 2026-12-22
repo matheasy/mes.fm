@@ -1952,7 +1952,7 @@ APPS = {
                   tag="Open, view and edit spreadsheets in your browser.", accent="#1e7145", dark="#155a36", tint="#e1f1e7",
                   desc="Free online spreadsheet viewer and editor: open Excel files (.xlsx, .xlsm, .xls), LibreOffice .ods and CSV in your browser, with every sheet, number formats and formulas. Edit cells and simple formulas, find, sort and filter, add rows and columns, then save as .xlsx, .ods or CSV, or print to PDF. Fast with big files. Private: nothing is uploaded.",
                   meta_desc="Free spreadsheet viewer and editor: open Excel .xlsx / .xls, .ods and CSV files, edit cells and formulas, sort, filter, save as .xlsx or CSV. No upload.",
-                  js_v="47", js_parts=["formulas.js", "edit.js", "ooxml.js", "parts.js", "pivot.js", "crypt.js"], pre_js=["/main_js/height-grip.js?v=2", "/main_js/cloud-files.js?v=3"]),
+                  js_v="49", js_parts=["formulas.js", "edit.js", "ooxml.js", "parts.js", "pivot.js", "crypt.js"], pre_js=["/main_js/height-grip.js?v=2", "/main_js/cloud-files.js?v=3"]),
     "compress": dict(title="MES Compressor", page_title="Compressor: Compress Images, PDFs and Audio Online",
                        tag="Make pictures, PDFs and audio smaller.", accent="#4338ca", dark="#3730a3", tint="#e8e9fb",
                        desc="Free online compressor for pictures, PDFs and audio: shrink JPG, PNG and WebP to a quality or file size you choose, make PDFs smaller while keeping text selectable, and save audio as smaller MP3s. Before and after preview, ZIP download. Private: nothing is uploaded.",
@@ -1989,7 +1989,7 @@ APPS = {
                    tag="The World Trade Center before and after 9/11 in 3D. Turn it, compare, measure and print it.", accent="#b91c1c", dark="#991b1b", tint="#fde8e8",
                    desc="Interactive 3D models of the World Trade Center before and after September 11, 2001: drag a wipe line between the before model and the October 1, 2001 LiDAR of Ground Zero, view them side by side or as a ghost, point at any building to see its height and measure distances. See photos of MES's 3D prints and download the 3MF and STL files to print the models yourself or open them in the MES 3D Studio.",
                    meta_desc="WTC before and after 9/11 in 3D: compare the twin towers with the Oct 1, 2001 LiDAR of Ground Zero, measure heights, see the 3D prints and download 3MF / STL files.",
-                   js_v="4", share_img="911-3d/img/share.jpg", nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/911'>9/11 Truth</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/3d-studio'>3D Studio</a></li>",
+                   js_v="5", share_img="911-3d/img/share.jpg", nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/911'>9/11 Truth</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/3d-studio'>3D Studio</a></li>",
                    menu_extra="<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/911\">MES 9/11 Truth</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/3d-studio\">MES 3D Studio</a></li>"),
     # MES Brick Builder (2026-11-10): 3D building-brick simulator with example builds, bridges and a simple strength test. lib = MESBrick (tests: node tool_apps_src/brick-builder-tests.js), examples in templates.js
     "brick-builder": dict(title="MES Brick Builder", page_title="Brick Builder: Free 3D Building Brick Simulator with Bridges and Strength Test",

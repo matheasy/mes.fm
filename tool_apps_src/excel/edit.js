@@ -258,24 +258,71 @@
 		}
 
 		/* ---------- formulas written to .xlsx: newer functions need the _xlfn. prefix or Excel shows #NAME? ---------- */
-		var FUTURE = ("XLOOKUP XMATCH CONCAT TEXTJOIN IFS SWITCH MAXIFS MINIFS IFNA UNIQUE SEQUENCE RANDARRAY LET SORTBY XOR DAYS ISOWEEKNUM " +
-			"STDEV.S STDEV.P VAR.S VAR.P MODE.SNGL PERCENTILE.INC PERCENTILE.EXC QUARTILE.INC QUARTILE.EXC RANK.EQ RANK.AVG CEILING.MATH FLOOR.MATH " +
-			"CEILING.PRECISE FLOOR.PRECISE ISO.CEILING NETWORKDAYS.INTL WORKDAY.INTL NUMBERVALUE UNICHAR UNICODE TEXTBEFORE TEXTAFTER TEXTSPLIT " +
-			"HSTACK VSTACK TAKE DROP CHOOSECOLS CHOOSEROWS TOCOL TOROW ISFORMULA RRI SHEET SHEETS ANCHORARRAY SINGLE").split(" ");
-		var XLWS = { SORT: 1, FILTER: 1 };
+		// (the list of Microsoft's file format; NETWORKDAYS.INTL, WORKDAY.INTL and ISO.CEILING are written without it)
+		var FUTURE = {};
+		("ACOT ACOTH AGGREGATE ARABIC ARRAYTOTEXT BASE BETA.DIST BETA.INV BINOM.DIST BINOM.DIST.RANGE BINOM.INV BITAND BITLSHIFT BITOR BITRSHIFT BITXOR " +
+			"BYCOL BYROW CEILING.MATH CEILING.PRECISE CHISQ.DIST CHISQ.DIST.RT CHISQ.INV CHISQ.INV.RT CHISQ.TEST CHOOSECOLS CHOOSEROWS COMBINA CONCAT " +
+			"CONFIDENCE.NORM CONFIDENCE.T COT COTH COVARIANCE.P COVARIANCE.S CSC CSCH DAYS DECIMAL DROP ERF.PRECISE ERFC.PRECISE EXPAND EXPON.DIST F.DIST " +
+			"F.DIST.RT F.INV F.INV.RT F.TEST FILTERXML FLOOR.MATH FLOOR.PRECISE FORECAST.ETS FORECAST.ETS.CONFINT FORECAST.ETS.SEASONALITY " +
+			"FORECAST.ETS.STAT FORECAST.LINEAR FORMULATEXT GAMMA GAMMA.DIST GAMMA.INV GAMMALN.PRECISE GAUSS HSTACK HYPGEOM.DIST IFNA IFS IMAGE IMCOSH " +
+			"IMCOT IMCSC IMCSCH IMSEC IMSECH IMSINH IMTAN ISFORMULA ISOMITTED ISOWEEKNUM LAMBDA LET LOGNORM.DIST LOGNORM.INV MAKEARRAY MAP MAXIFS MINIFS " +
+			"MODE.MULT MODE.SNGL MUNIT NEGBINOM.DIST NORM.DIST NORM.INV NORM.S.DIST NORM.S.INV NUMBERVALUE PDURATION PERCENTILE.EXC PERCENTILE.INC " +
+			"PERCENTRANK.EXC PERCENTRANK.INC PERMUTATIONA PHI POISSON.DIST QUARTILE.EXC QUARTILE.INC RANDARRAY RANK.AVG RANK.EQ REDUCE RRI SCAN SEC SECH " +
+			"SEQUENCE SHEET SHEETS SINGLE SKEW.P SORTBY STDEV.P STDEV.S SWITCH T.DIST T.DIST.2T T.DIST.RT T.INV T.INV.2T T.TEST TAKE TEXTAFTER TEXTBEFORE " +
+			"TEXTJOIN TEXTSPLIT TOCOL TOROW UNICHAR UNICODE UNIQUE VALUETOTEXT VAR.P VAR.S VSTACK WEBSERVICE WEIBULL.DIST WRAPCOLS WRAPROWS XLOOKUP XMATCH XOR " +
+			"Z.TEST ANCHORARRAY").split(" ").forEach(function (n) { FUTURE[n] = "_xlfn."; });
+		FUTURE.SORT = FUTURE.FILTER = "_xlfn._xlws.";
+		var PRE = /^(?:_(?:xlfn|xlws|xludf)\.)+/i;
 		function toFile(f) {
+			f = String(f); if (!/[A-Za-z)]\s*\(|#/.test(f)) return f;
 			var toks; try { toks = X.tokenize(f); } catch (e) { return f; }
+			// the names a LET / LAMBDA makes are written with _xlpm. in front
+			var own = {};
+			if (toks.some(function (t) { return t.type === "func" && /^(?:_xl\w+\.)*(LET|LAMBDA)$/i.test(t.v); })) {
+				try { X.walk(X.parse(f), function (n) { if (n.k === "call" && (n.name === "LET" || n.name === "LAMBDA")) n.args.forEach(function (x, i) { if (x.k === "name" && i < n.args.length - 1 && (n.name === "LAMBDA" || i % 2 === 0)) own[x.v.toUpperCase()] = 1; }); }); } catch (e) { }
+			}
 			return toks.map(function (t) {
-				if (t.type === "func") { if (/^_XL/i.test(t.v)) return t.raw; var n = X.normFn(t.v); if (XLWS[n]) return "_xlfn._xlws." + t.raw; if (FUTURE.indexOf(n) >= 0) return "_xlfn." + t.raw; return t.raw; }
+				if (t.type === "func") { var n = X.normFn(t.v); return own_(FUTURE, n) ? FUTURE[n] + t.raw.replace(PRE, "") : t.raw; }
+				if (t.type === "name" && own_(own, t.v.toUpperCase()) && !/^_xlpm\./i.test(t.v)) return "_xlpm." + t.raw;
 				if (t.type === "ref" && /#$/.test(t.v.text)) return "_xlfn.ANCHORARRAY(" + t.raw.slice(0, -1) + ")";
 				return t.raw;
 			}).join("");
 		}
-		function fromFile(f) { return String(f).replace(/_xlfn\.ANCHORARRAY\(((?:'(?:[^']|'')+'!|[A-Za-z_][\w.]*!)?\$?[A-Za-z]{1,3}\$?\d+)\)/gi, "$1#").replace(/_xlfn\.(_xlws\.)?/gi, ""); }
+		function own_(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+		// the other way, when a file is opened. _xludf. is what Excel makes of a newer function that was saved without its prefix
+		// (this page did that until 2026-12-22, so Excel showed #NAME?): it goes too when the function is a known one
+		function fromFile(f) {
+			f = String(f); if (!/_xl|ANCHORARRAY\(/i.test(f)) return f;
+			var toks; try { toks = X.tokenize(f); } catch (e) { return f.replace(/_xlfn\.(_xlws\.)?/gi, ""); }
+			return toks.map(function (t) {
+				if (t.type === "func") return own_(FUTURE, X.normFn(t.v)) ? t.raw.replace(PRE, "") : t.raw.replace(/^_xlfn\./i, "");
+				if (t.type === "name") return t.raw.replace(/^_xlpm\./i, "");
+				return t.raw;
+			}).join("").replace(/\bANCHORARRAY\(((?:'(?:[^']|'')+'!|[A-Za-z_][\w.]*!)?\$?[A-Za-z]{1,3}\$?\d+)\)/gi, "$1#");
+		}
+		// every formula of a workbook as the file wants it while write() runs, then back as they were
+		function eachFormula(wb, fn) {
+			wb.SheetNames.forEach(function (n, si) { var d = wb.Sheets[n]["!data"] || []; for (var r = 0; r < d.length; r++) { var row = d[r]; if (row) for (var c = 0; c < row.length; c++) if (row[c] && row[c].f) fn(row[c], si, r, c); } });
+		}
+		function withFileFormulas(wb, write) {
+			var was = [];
+			eachFormula(wb, function (cl) { var f = toFile(cl.f); if (f !== cl.f) { was.push(cl, cl.f); cl.f = f; } });
+			try { return write(); } finally { for (var i = 0; i < was.length; i += 2) was[i].f = was[i + 1]; }
+		}
+		// -> the cells to work out again: those that lost a value to the missing prefix
+		function cleanFormulas(wb) {
+			var redo = [];
+			eachFormula(wb, function (cl, si, r, c) {
+				if (!/_xl|ANCHORARRAY\(/i.test(cl.f)) return;
+				var bad = /_xludf\./i.test(cl.f), f = fromFile(cl.f);
+				if (f !== cl.f) { cl.f = f; if (bad) redo.push({ si: si, r: r, c: c }); }
+			});
+			return redo;
+		}
 
 		X.shiftFormula = shiftFormula; X.moveRefs = moveRefs; X.refSpans = refSpans; X.canPoint = canPoint; X.cycleAbs = cycleAbs; X.f4At = f4At;
 		X.refText = refText; X.sheetPrefix = sheetPrefix; X.fillSeries = fillSeries; X.htmlTable = htmlTable; X.parseHtmlTable = parseHtmlTable;
-		X.REF_COLORS = PALETTE; X.toFile = toFile; X.fromFile = fromFile; X.hexOf = hexOf;
+		X.REF_COLORS = PALETTE; X.toFile = toFile; X.fromFile = fromFile; X.withFileFormulas = withFileFormulas; X.cleanFormulas = cleanFormulas; X.hexOf = hexOf;
 	}
 	if (typeof module === "object" && module.exports) module.exports = { install: install };
 	else if (root.MESXL) install(root.MESXL);

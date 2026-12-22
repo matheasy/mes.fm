@@ -721,6 +721,7 @@
 	}
 	function ensureCalc() {
 		if (!calc) calc = new X.Calc({ sheets: wb.SheetNames.map(function (n) { return { name: n, get data() { var w = wb.Sheets[n]; if (!w["!data"]) w["!data"] = []; return w["!data"]; } }; }), names: bookNames, tables: calcTables });
+		calc.rowHidden = function (s, r) { var w = wb.Sheets[wb.SheetNames[s]], m = w && w["!rows"]; return !!(m && m[r] && m[r].hidden); };
 		return calc;
 	}
 	function resetCalc() { calc = null; }
@@ -1900,16 +1901,21 @@
 			if (kind === "text") book = bookFromText(decodeText(u8), name, XL);
 			else book = XL.read(u8, { type: "array", dense: true, cellFormula: true, cellNF: true, cellStyles: true, bookVBA: true, cellDates: false, WTF: false });
 			if (!book.SheetNames.length) throw new Error("this file has no sheets.");
+			var redo = X.cleanFormulas(book);   // file prefixes off (_xlfn. ...); cells an earlier save broke are worked out again below
 			load(book, { name: name, size: u8.length, bytes: u8, kind: kind, key: opt.key || ("x" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)) }, opt);
 			if (!opt.tab && !opt.fromDraft && !opt.draft) jPut(file, null);   // a fresh open: an edit log left from before does not belong to it
 			// what SheetJS CE does not read (styles, tables, charts, pictures, freeze panes, conditional formatting): our own reader, then redraw
-			readPkg(u8, kind).then(function (pkg) { if (pkg && (wb === book || tabs.some(function (t) { return t.wb === book; }))) { try { applyPkg(book, pkg); } catch (e) { if (window.console) console.warn("[excel] package", e); } } });
+			readPkg(u8, kind).then(function (pkg) { if (pkg && (wb === book || tabs.some(function (t) { return t.wb === book; }))) { try { applyPkg(book, pkg); } catch (e) { if (window.console) console.warn("[excel] package", e); } }
+				// repaired formulas are worked out once the tables they name are known
+				if (redo.length && wb === book) { resetCalc(); var rr = ensureCalc().recalc(redo); rr.stale.forEach(function (p) { stale[p.si + ":" + p.r + ":" + p.c] = p.unknown; }); dver++; showActive(); render(); drawObjects(); }
+			});
 			// formulas saved without a value (CSV files, files written by some libraries): work them out now
 			var missing = [];
 			wb.SheetNames.forEach(function (n, s) { var d = wb.Sheets[n]["!data"] || []; for (var r = 0; r < d.length && missing.length < 50000; r++) { var row = d[r]; if (row) for (var c = 0; c < row.length; c++) { var cl = row[c]; if (cl && cl.f && (cl.v == null || cl.t === "z")) missing.push({ si: s, r: r, c: c }); } } });
 			if (missing.length) { var res = ensureCalc().recalc(missing); res.stale.forEach(function (p) { stale[p.si + ":" + p.r + ":" + p.c] = p.unknown; }); dims(); layout(); showActive(); render(); }
 			var ms = Math.round(performance.now() - t0);
 			if (!opt.quiet) note("");
+			if (redo.length) { note("Repaired " + redo.length + " formula" + (redo.length === 1 ? "" : "s") + " that Excel would show as #NAME? (a save had dropped the prefix newer functions need). Save the file and Excel shows them properly again."); file.dirty = true; file.saved = false; renderName(); autosave(); }
 			lockNotes(book, u8, kind, opt);
 			if (opt.draft) {
 				note('This file has edits from earlier that you did not save. <button type="button" class="xl-link" id="xl-draftgo">Continue with my edits</button> <button type="button" class="xl-link" id="xl-draftno">Discard them</button>');
@@ -2706,10 +2712,10 @@
 	function xlsxBytes(bt) {
 		var vba = bt === "xlsm";
 		prepWrite();
-		if (!canGraft()) return Promise.resolve({ bytes: window.XLSX.write(wb, { bookType: bt, type: "array", compression: true, bookVBA: vba }) });
+		if (!canGraft()) return Promise.resolve({ bytes: X.withFileFormulas(wb, function () { return window.XLSX.write(wb, { bookType: bt, type: "array", compression: true, bookVBA: vba }); }) });
 		var info = graftInfo();
-		if (!pkgOf() && !info.baseStyles && !info.sheets.some(function (s) { return (s.freeze && (s.freeze.r || s.freeze.c)) || (s.add && s.add.length) || (s.pivots && s.pivots.length); })) return Promise.resolve({ bytes: window.XLSX.write(wb, { bookType: bt, type: "array", compression: true, bookVBA: vba }) });
-		var raw = window.XLSX.write(wb, { bookType: bt, type: "array", compression: false, bookVBA: vba });
+		if (!pkgOf() && !info.baseStyles && !info.sheets.some(function (s) { return (s.freeze && (s.freeze.r || s.freeze.c)) || (s.add && s.add.length) || (s.pivots && s.pivots.length); })) return Promise.resolve({ bytes: X.withFileFormulas(wb, function () { return window.XLSX.write(wb, { bookType: bt, type: "array", compression: true, bookVBA: vba }); }) });
+		var raw = X.withFileFormulas(wb, function () { return window.XLSX.write(wb, { bookType: bt, type: "array", compression: false, bookVBA: vba }); });
 		return O.graft(new Uint8Array(raw), pkgOf(), info, inflateRaw, deflateRaw).then(function (res) { res.lost = info.lost; return res; });
 	}
 

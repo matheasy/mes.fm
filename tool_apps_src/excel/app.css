@@ -388,6 +388,7 @@ html body.dark-mode #xl .xl-pwmsg.is-err { color: #ff8a80; }
 #xl .xl-va--m { background: var(--l) 50% 50% / 64% 2px no-repeat; }
 #xl .xl-va--b { background: var(--l) 50% calc(100% - 1px) / 64% 2px no-repeat; }
 #xl .xl-bdico { display: inline-block; width: 14px; height: 14px; border: 1.5px solid currentColor; box-sizing: border-box; background: linear-gradient(currentColor, currentColor) 50% 0 / 1px 100% no-repeat, linear-gradient(currentColor, currentColor) 0 50% / 100% 1px no-repeat; opacity: .9; }
+#xl .xl-brush { width: 1.45em; height: 1.45em; display: block; margin: 0 auto; }
 #xl .xl-painter.is-sticky { box-shadow: inset 0 0 0 2px var(--xl-acc); }
 #xl .xl-pal { width: 252px; padding: 8px; }
 #xl .xl-pal .xl-palh { font-size: 12px; color: var(--xl-mute); margin: 6px 2px 4px; }

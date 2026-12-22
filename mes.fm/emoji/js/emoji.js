@@ -23,6 +23,14 @@
 		'<polyline points="9 3 3 3 3 9"></polyline><polyline points="15 3 21 3 21 9"></polyline>' +
 		'<polyline points="9 21 3 21 3 15"></polyline><polyline points="15 21 21 21 21 15"></polyline></svg>';
 
+	// pictures for things Unicode has no emoji for (item.pic): the tile opens the PNG window, there is no character to copy
+	var PIC = {
+		brush: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="512" height="512"><g transform="rotate(45 12 12)"><path d="M10.4 1.6h3.2a1.2 1.2 0 0 1 1.2 1.2V9H9.2V2.8a1.2 1.2 0 0 1 1.2-1.2z" fill="#fff" stroke="#3d3d3d" stroke-width="1.3"/><path d="M6 9h12v4H6z" fill="#8d99a6" stroke="#3d3d3d" stroke-width="1.3" stroke-linejoin="round"/><path d="M6 13h12v8.2l-2.4-1.5-2.1 2.3-2.2-2-2.3 1.7L6 20.300z" fill="#f6c343" stroke="#3d3d3d" stroke-width="1.3" stroke-linejoin="round"/><path d="M9.300 15v3M12.200 15v3.200M15 15v2.800" stroke="#a87708" stroke-width="1.100" stroke-linecap="round"/></g></svg>',
+		roller: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="512" height="512"><path d="M19.500 5.500h2v6h-9v3" fill="none" stroke="#6b7580" stroke-width="1.600" stroke-linejoin="round" stroke-linecap="round"/><rect x="2.500" y="2.500" width="17" height="6" rx="1.500" fill="#2f86eb" stroke="#1c4f8f"/><path d="M5 4.500h9" stroke="#a9d0ff" stroke-width="1.100" stroke-linecap="round"/><rect x="10.800" y="14" width="3.400" height="8" rx="1.300" fill="#e2574c" stroke="#8f2c24"/></svg>',
+		can: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="512" height="512"><path d="M4.500 8C4.500 1 19.500 1 19.500 8" fill="none" stroke="#6b7580" stroke-width="1.300"/><path d="M4 8v11.500c0 3.300 16 3.300 16 0V8z" fill="#c3ccd5" stroke="#4c5661"/><path d="M4 12.500c3 2.300 13 2.300 16 0v5c-3 2.300-13 2.300-16 0z" fill="#fff" stroke="#4c5661" stroke-width=".7"/><ellipse cx="12" cy="8" rx="8" ry="2.700" fill="#e2574c" stroke="#8f2c24"/><path d="M6 9.500v5a1.300 1.300 0 0 0 2.600 0v-4z" fill="#e2574c" stroke="#8f2c24" stroke-width=".7"/></svg>'
+	};
+	var PICS = {};
+
 	var CATEGORIES = [
 		{
 			name: "Smileys & Happy",
@@ -819,6 +827,29 @@
 				{ c: "🀄", n: "mahjong red dragon" },
 				{ c: "🎴", n: "flower playing cards" },
 				{ c: "🧸", n: "teddy bear" }
+			]
+		},
+		{
+			name: "Paint & Art",
+			items: [
+				{ c: "🖌️", n: "paintbrush", k: "paint brush art artist painting format painter", note: "Unicode has only this long artist's brush; the short, wide brush, the roller and the paint can beside it are MES pictures (PNG)." },
+				{ c: "pic:brush", n: "short paint brush (picture)", k: "paintbrush wide house painter painting format painter excel short handle diy", pic: PIC.brush },
+				{ c: "pic:roller", n: "paint roller (picture)", k: "painting wall house painter format painter diy", pic: PIC.roller },
+				{ c: "pic:can", n: "paint can (picture)", k: "painting bucket tin pot house painter diy", pic: PIC.can },
+				{ c: "🎨", n: "artist palette", k: "art paint painting colours colors" },
+				{ c: "🪣", n: "bucket", k: "paint bucket pail fill can" },
+				{ c: "🫟", n: "splatter", k: "paint splash splat ink spill stain", note: "New in 2024 (Unicode 16): older phones and computers show an empty box." },
+				{ c: "🖼️", n: "framed picture", k: "painting art gallery museum" },
+				{ c: "🧑‍🎨", n: "artist", k: "painter painting art" },
+				{ c: "👨‍🎨", n: "man artist", k: "painter painting art" },
+				{ c: "👩‍🎨", n: "woman artist", k: "painter painting art" },
+				{ c: "🖍️", n: "crayon", k: "draw colour color wax paint" },
+				{ c: "✏️", n: "pencil", k: "draw sketch art" },
+				{ c: "🖊️", n: "pen", k: "draw write art" },
+				{ c: "🪜", n: "ladder", k: "painter house painting decorating" },
+				{ c: "🧽", n: "sponge", k: "paint sponge painting clean" },
+				{ c: "🌈", n: "rainbow", k: "colours colors paint" },
+				{ c: "🎭", n: "performing arts", k: "theatre mask art" }
 			]
 		},
 		{
@@ -1628,11 +1659,12 @@
 	};
 
 	function tileHtml(item) {
-		var c = toned(item.c);
+		var c = toned(item.c), glyph = c;
+		if (item.pic) { PICS[item.c] = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(item.pic); glyph = '<img src="' + PICS[item.c] + '" alt="" style="width:1em;height:1em;display:block;margin:0 auto">'; }
 		var pl = PLAIN[item.c];
 		return '<div class="emo__tile-wrap">' +
 			'<button type="button" class="emo__tile" data-emoji="' + esc(c) + '" data-name="' + esc(item.n) + '" title="' + esc(item.n) + (item.note ? " · " + esc(item.note) : "") + (pl ? " · plain symbol " + esc(pl[0]) + " on the Symbol Copier" : "") + '">' +
-			'<span class="emo__tile-glyph">' + c + '</span>' +
+			'<span class="emo__tile-glyph">' + glyph + '</span>' +
 			'<span class="emo__tile-name">' + esc(item.n) + '</span></button>' +
 			'<button type="button" class="emo__tile-expand" data-expand="' + esc(c) + '" data-expand-name="' + esc(item.n) + '" title="Expand to large PNG" aria-label="Expand ' + esc(item.n) + ' to large PNG">' + EXPAND_ICON + '</button>' +
 			'</div>';
@@ -1798,6 +1830,7 @@
 		var ch = tile.getAttribute("data-emoji");
 		var item = findItem(ch);
 		if (!item) return;
+		if (item.pic) { openZoom(ch, item.n); return; }
 		copyToClipboard(ch).then(function () {
 			toast("Copied " + ch);
 		}, function () {
@@ -1930,6 +1963,11 @@
 	// the Twemoji SVG is async; falls back to the font-rendered canvas if
 	// this emoji has no Twemoji artwork or the fetch fails.
 	function renderEmojiCanvas(emoji, size) {
+		if (PICS[emoji]) return new Promise(function (res, rej) {
+			var img = new Image();
+			img.onload = function () { var cv = document.createElement("canvas"); cv.width = cv.height = size; cv.getContext("2d").drawImage(img, 0, 0, size, size); res(cv); };
+			img.onerror = rej; img.src = PICS[emoji];
+		});
 		if (currentStyle === "device") return Promise.resolve(renderEmojiCanvasFromFont(emoji, DEVICE_PX));
 		var codepoint = twemojiCodePoint(emoji);
 		if (!codepoint) return Promise.resolve(renderEmojiCanvasFromFont(emoji, size));

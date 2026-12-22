@@ -450,6 +450,29 @@ eq(O.lookCss({ fill: { c: "C8D3CC" } }, false).css, "background:#C8D3CC;color:#1
 		});
 	});
 }).catch(function (e) { fail++; console.log("FAIL package tests threw: " + (e && e.stack || e)); }).then(function () {
-	console.log(pass + " passed, " + fail + " failed");
+	
+/* 2026-12-22: newer functions keep the prefix Excel needs when saved, and files that lost it are repaired */
+(function () {
+	eq(X.toFile("AGGREGATE(4,6,Table2[Sleep Length])"), "_xlfn.AGGREGATE(4,6,Table2[Sleep Length])", "toFile AGGREGATE");
+	eq(X.toFile("_xludf.DAYS(D10,C10)"), "_xlfn.DAYS(D10,C10)", "toFile repairs _xludf");
+	eq(X.toFile('IF(A1="DAYS(",SUM(B:B),FILTER(A1:A9,B1:B9>1))'), 'IF(A1="DAYS(",SUM(B:B),_xlfn._xlws.FILTER(A1:A9,B1:B9>1))', "toFile leaves text alone");
+	eq(X.toFile("LET(rate,2,rate*A1)"), "_xlfn.LET(_xlpm.rate,2,_xlpm.rate*A1)", "toFile LET names");
+	eq(X.toFile("NETWORKDAYS.INTL(A1,B1)+SUM(C1#)"), "NETWORKDAYS.INTL(A1,B1)+SUM(_xlfn.ANCHORARRAY(C1))", "toFile spill, no prefix for .INTL");
+	["AGGREGATE(4,6,Table2[Sleep Length])", "LET(rate,2,rate*A1)", "SORT(UNIQUE(A1:A9))", "SUM(C1#)", "XLOOKUP(A1,'My sheet'!A:A,B:B)"].forEach(function (f) { eq(X.fromFile(X.toFile(f)), f, "file round trip " + f); });
+	eq(X.fromFile("_xludf.MYOWN(A1)"), "_xludf.MYOWN(A1)", "an unknown add-in function is left alone");
+	var n = function (v) { return { t: "n", v: v }; }, D = [[n(3), n(1)], [n(9), n(2)], [{ t: "e", v: 42, w: "#N/A" }, n(3)], [n(5), n(4)]];
+	var book = { SheetNames: ["S"], Sheets: { S: { "!data": D } } };
+	D.push([{ t: "e", v: 29, w: "#NAME?", f: "_xludf.AGGREGATE(4,6,A1:A4)" }]);
+	eq(X.cleanFormulas(book), [{ si: 0, r: 4, c: 0 }], "the broken cell is found"); eq(D[4][0].f, "AGGREGATE(4,6,A1:A4)", "and repaired");
+	var seen = X.withFileFormulas(book, function () { return D[4][0].f; });
+	eq([seen, D[4][0].f], ["_xlfn.AGGREGATE(4,6,A1:A4)", "AGGREGATE(4,6,A1:A4)"], "prefix only while writing");
+	var C, fresh = function () { C = new X.Calc({ sheets: [{ name: "S", data: D }], names: [], tables: [] }); C.rowHidden = function (s, r) { return r === 1; }; };
+	[["4,6", 9], ["5,6", 3], ["9,6", 17], ["1,6", 17 / 3], ["2,6", 3], ["4,7", 5], ["12,6", 5], ["14,6", 5, ",2"], ["15,6", 3, ",1"]].forEach(function (q) {
+		D[4][0] = { t: "n", v: 0, f: "AGGREGATE(" + q[0] + ",A1:A4" + (q[2] || "") + ")" }; fresh(); C.recalc([{ si: 0, r: 4, c: 0 }]); near(D[4][0].v, q[1], "AGGREGATE " + q[0]);
+	});
+	D[4][0] = { t: "n", v: 0, f: "AGGREGATE(4,4,A1:A4)" }; fresh(); C.recalc([{ si: 0, r: 4, c: 0 }]); eq(D[4][0].t, "e", "AGGREGATE option 4 keeps the error");
+})();
+
+console.log(pass + " passed, " + fail + " failed");
 	process.exit(fail ? 1 : 0);
 });

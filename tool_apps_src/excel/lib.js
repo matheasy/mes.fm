@@ -864,6 +864,7 @@
 				return cellValue(self.getCell(si, r, c));
 			},
 			cellAt: function (n, r, c) { return self.getCell(self.sheetIndex(n), r, c); },
+			rowHidden: function (n, r) { return !!(self.rowHidden && self.rowHidden(self.sheetIndex(n), r)); },
 			spillRange: function (n, r, c) { var si = self.sheetIndex(n), k = self.key(si, r, c); if (dirty[k] && state[k] !== 2 && state[k] !== 1) compute(dirty[k]); return self.spillOf(si, r, c); },
 			sref: function (table, spec, cur) { return srefRange(self, table, spec, cur); },
 			name: function (n, cur) { var na = self.nameRef(n); if (!na) return undefined; return evaluateRaw(na, cur); }

@@ -864,6 +864,7 @@
 				return cellValue(self.getCell(si, r, c));
 			},
 			cellAt: function (n, r, c) { return self.getCell(self.sheetIndex(n), r, c); },
+			rowHidden: function (n, r) { return !!(self.rowHidden && self.rowHidden(self.sheetIndex(n), r)); },
 			spillRange: function (n, r, c) { var si = self.sheetIndex(n), k = self.key(si, r, c); if (dirty[k] && state[k] !== 2 && state[k] !== 1) compute(dirty[k]); return self.spillOf(si, r, c); },
 			sref: function (table, spec, cur) { return srefRange(self, table, spec, cur); },
 			name: function (n, cur) { var na = self.nameRef(n); if (!na) return undefined; return evaluateRaw(na, cur); }
@@ -1399,6 +1400,30 @@
 					return new Arr(rows);
 				});
 				return FN[fn](rest, ctx);
+			},
+			// AGGREGATE(function 1-19, option 0-7, range or array, [k]): options leave out nested SUBTOTAL / AGGREGATE cells (0-3),
+			// hidden rows (1, 3, 5, 7) and errors (2, 3, 6, 7)
+			AGGREGATE: function (a, ctx) {
+				var f = num(scalar(a[0])), o = a[1] == null ? 0 : num(scalar(a[1])); if (isErr(f)) return f; if (isErr(o)) return o;
+				f = Math.floor(f); o = Math.floor(o);
+				var fn = [0, "AVERAGE", "COUNT", "COUNTA", "MAX", "MIN", "PRODUCT", "STDEV.S", "STDEV.P", "SUM", "VAR.S", "VAR.P", "MEDIAN", "MODE.SNGL", "LARGE", "SMALL", "PERCENTILE.INC", "QUARTILE.INC", "PERCENTILE.EXC", "QUARTILE.EXC"][f];
+				if (!fn || o < 0 || o > 7 || a.length < (f > 13 ? 4 : 3)) return VAL;
+				var noErr = o === 2 || o === 3 || o === 6 || o === 7, noHid = o % 2 === 1, noNest = o < 4;
+				var clean = function (x) {
+					if (x instanceof Range && ctx.cellAt) {
+						var B = x.box(), rows = [];
+						for (var r = B.r1; r <= B.r2; r++) {
+							if (noHid && ctx.rowHidden && ctx.rowHidden(x.sheet, r)) continue;
+							var row = [];
+							for (var c = B.c1; c <= B.c2; c++) { var cl = noNest ? ctx.cellAt(x.sheet, r, c) : null, v = cl && cl.f && /SUBTOTAL\s*\(|AGGREGATE\s*\(/i.test(cl.f) ? null : x.ctx.get(x.sheet, r, c); row.push(noErr && isErr(v) ? null : v); }
+							rows.push(row);
+						}
+						return new Arr(rows.length ? rows : [[null]]);
+					}
+					var A = X.toArr(x); return noErr ? new Arr(A.rows.map(function (q) { return q.map(function (v) { return isErr(v) ? null : v; }); })) : A;
+				};
+				for (var i = 2; i < a.length; i++) if (isErr(a[i])) return a[i];   // the range itself is broken (#REF!): not an error to skip
+				return f > 13 ? FN[fn]([clean(a[2]), a[3]], ctx) : FN[fn](a.slice(2).map(clean), ctx);
 			},
 			ROUND: lift(function (x, d) { x = num(x); d = d === undefined ? 0 : num(d); return firstErr(x, d) || roundHalfAway(x, d); }),
 			ROUNDUP: lift(function (x, d) { x = num(x); d = d === undefined ? 0 : num(d); if (firstErr(x, d)) return firstErr(x, d); var f = Math.pow(10, Math.trunc(d)), y = Math.abs(x) * f; y = Math.abs(y - Math.round(y)) < 1e-9 ? Math.round(y) : Math.ceil(y); return (x < 0 ? -1 : 1) * y / f; }),
@@ -2201,24 +2226,71 @@
 		}
 
 		/* ---------- formulas written to .xlsx: newer functions need the _xlfn. prefix or Excel shows #NAME? ---------- */
-		var FUTURE = ("XLOOKUP XMATCH CONCAT TEXTJOIN IFS SWITCH MAXIFS MINIFS IFNA UNIQUE SEQUENCE RANDARRAY LET SORTBY XOR DAYS ISOWEEKNUM " +
-			"STDEV.S STDEV.P VAR.S VAR.P MODE.SNGL PERCENTILE.INC PERCENTILE.EXC QUARTILE.INC QUARTILE.EXC RANK.EQ RANK.AVG CEILING.MATH FLOOR.MATH " +
-			"CEILING.PRECISE FLOOR.PRECISE ISO.CEILING NETWORKDAYS.INTL WORKDAY.INTL NUMBERVALUE UNICHAR UNICODE TEXTBEFORE TEXTAFTER TEXTSPLIT " +
-			"HSTACK VSTACK TAKE DROP CHOOSECOLS CHOOSEROWS TOCOL TOROW ISFORMULA RRI SHEET SHEETS ANCHORARRAY SINGLE").split(" ");
-		var XLWS = { SORT: 1, FILTER: 1 };
+		// (the list of Microsoft's file format; NETWORKDAYS.INTL, WORKDAY.INTL and ISO.CEILING are written without it)
+		var FUTURE = {};
+		("ACOT ACOTH AGGREGATE ARABIC ARRAYTOTEXT BASE BETA.DIST BETA.INV BINOM.DIST BINOM.DIST.RANGE BINOM.INV BITAND BITLSHIFT BITOR BITRSHIFT BITXOR " +
+			"BYCOL BYROW CEILING.MATH CEILING.PRECISE CHISQ.DIST CHISQ.DIST.RT CHISQ.INV CHISQ.INV.RT CHISQ.TEST CHOOSECOLS CHOOSEROWS COMBINA CONCAT " +
+			"CONFIDENCE.NORM CONFIDENCE.T COT COTH COVARIANCE.P COVARIANCE.S CSC CSCH DAYS DECIMAL DROP ERF.PRECISE ERFC.PRECISE EXPAND EXPON.DIST F.DIST " +
+			"F.DIST.RT F.INV F.INV.RT F.TEST FILTERXML FLOOR.MATH FLOOR.PRECISE FORECAST.ETS FORECAST.ETS.CONFINT FORECAST.ETS.SEASONALITY " +
+			"FORECAST.ETS.STAT FORECAST.LINEAR FORMULATEXT GAMMA GAMMA.DIST GAMMA.INV GAMMALN.PRECISE GAUSS HSTACK HYPGEOM.DIST IFNA IFS IMAGE IMCOSH " +
+			"IMCOT IMCSC IMCSCH IMSEC IMSECH IMSINH IMTAN ISFORMULA ISOMITTED ISOWEEKNUM LAMBDA LET LOGNORM.DIST LOGNORM.INV MAKEARRAY MAP MAXIFS MINIFS " +
+			"MODE.MULT MODE.SNGL MUNIT NEGBINOM.DIST NORM.DIST NORM.INV NORM.S.DIST NORM.S.INV NUMBERVALUE PDURATION PERCENTILE.EXC PERCENTILE.INC " +
+			"PERCENTRANK.EXC PERCENTRANK.INC PERMUTATIONA PHI POISSON.DIST QUARTILE.EXC QUARTILE.INC RANDARRAY RANK.AVG RANK.EQ REDUCE RRI SCAN SEC SECH " +
+			"SEQUENCE SHEET SHEETS SINGLE SKEW.P SORTBY STDEV.P STDEV.S SWITCH T.DIST T.DIST.2T T.DIST.RT T.INV T.INV.2T T.TEST TAKE TEXTAFTER TEXTBEFORE " +
+			"TEXTJOIN TEXTSPLIT TOCOL TOROW UNICHAR UNICODE UNIQUE VALUETOTEXT VAR.P VAR.S VSTACK WEBSERVICE WEIBULL.DIST WRAPCOLS WRAPROWS XLOOKUP XMATCH XOR " +
+			"Z.TEST ANCHORARRAY").split(" ").forEach(function (n) { FUTURE[n] = "_xlfn."; });
+		FUTURE.SORT = FUTURE.FILTER = "_xlfn._xlws.";
+		var PRE = /^(?:_(?:xlfn|xlws|xludf)\.)+/i;
 		function toFile(f) {
+			f = String(f); if (!/[A-Za-z)]\s*\(|#/.test(f)) return f;
 			var toks; try { toks = X.tokenize(f); } catch (e) { return f; }
+			// the names a LET / LAMBDA makes are written with _xlpm. in front
+			var own = {};
+			if (toks.some(function (t) { return t.type === "func" && /^(?:_xl\w+\.)*(LET|LAMBDA)$/i.test(t.v); })) {
+				try { X.walk(X.parse(f), function (n) { if (n.k === "call" && (n.name === "LET" || n.name === "LAMBDA")) n.args.forEach(function (x, i) { if (x.k === "name" && i < n.args.length - 1 && (n.name === "LAMBDA" || i % 2 === 0)) own[x.v.toUpperCase()] = 1; }); }); } catch (e) { }
+			}
 			return toks.map(function (t) {
-				if (t.type === "func") { if (/^_XL/i.test(t.v)) return t.raw; var n = X.normFn(t.v); if (XLWS[n]) return "_xlfn._xlws." + t.raw; if (FUTURE.indexOf(n) >= 0) return "_xlfn." + t.raw; return t.raw; }
+				if (t.type === "func") { var n = X.normFn(t.v); return own_(FUTURE, n) ? FUTURE[n] + t.raw.replace(PRE, "") : t.raw; }
+				if (t.type === "name" && own_(own, t.v.toUpperCase()) && !/^_xlpm\./i.test(t.v)) return "_xlpm." + t.raw;
 				if (t.type === "ref" && /#$/.test(t.v.text)) return "_xlfn.ANCHORARRAY(" + t.raw.slice(0, -1) + ")";
 				return t.raw;
 			}).join("");
 		}
-		function fromFile(f) { return String(f).replace(/_xlfn\.ANCHORARRAY\(((?:'(?:[^']|'')+'!|[A-Za-z_][\w.]*!)?\$?[A-Za-z]{1,3}\$?\d+)\)/gi, "$1#").replace(/_xlfn\.(_xlws\.)?/gi, ""); }
+		function own_(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+		// the other way, when a file is opened. _xludf. is what Excel makes of a newer function that was saved without its prefix
+		// (this page did that until 2026-12-22, so Excel showed #NAME?): it goes too when the function is a known one
+		function fromFile(f) {
+			f = String(f); if (!/_xl|ANCHORARRAY\(/i.test(f)) return f;
+			var toks; try { toks = X.tokenize(f); } catch (e) { return f.replace(/_xlfn\.(_xlws\.)?/gi, ""); }
+			return toks.map(function (t) {
+				if (t.type === "func") return own_(FUTURE, X.normFn(t.v)) ? t.raw.replace(PRE, "") : t.raw.replace(/^_xlfn\./i, "");
+				if (t.type === "name") return t.raw.replace(/^_xlpm\./i, "");
+				return t.raw;
+			}).join("").replace(/\bANCHORARRAY\(((?:'(?:[^']|'')+'!|[A-Za-z_][\w.]*!)?\$?[A-Za-z]{1,3}\$?\d+)\)/gi, "$1#");
+		}
+		// every formula of a workbook as the file wants it while write() runs, then back as they were
+		function eachFormula(wb, fn) {
+			wb.SheetNames.forEach(function (n, si) { var d = wb.Sheets[n]["!data"] || []; for (var r = 0; r < d.length; r++) { var row = d[r]; if (row) for (var c = 0; c < row.length; c++) if (row[c] && row[c].f) fn(row[c], si, r, c); } });
+		}
+		function withFileFormulas(wb, write) {
+			var was = [];
+			eachFormula(wb, function (cl) { var f = toFile(cl.f); if (f !== cl.f) { was.push(cl, cl.f); cl.f = f; } });
+			try { return write(); } finally { for (var i = 0; i < was.length; i += 2) was[i].f = was[i + 1]; }
+		}
+		// -> the cells to work out again: those that lost a value to the missing prefix
+		function cleanFormulas(wb) {
+			var redo = [];
+			eachFormula(wb, function (cl, si, r, c) {
+				if (!/_xl|ANCHORARRAY\(/i.test(cl.f)) return;
+				var bad = /_xludf\./i.test(cl.f), f = fromFile(cl.f);
+				if (f !== cl.f) { cl.f = f; if (bad) redo.push({ si: si, r: r, c: c }); }
+			});
+			return redo;
+		}
 
 		X.shiftFormula = shiftFormula; X.moveRefs = moveRefs; X.refSpans = refSpans; X.canPoint = canPoint; X.cycleAbs = cycleAbs; X.f4At = f4At;
 		X.refText = refText; X.sheetPrefix = sheetPrefix; X.fillSeries = fillSeries; X.htmlTable = htmlTable; X.parseHtmlTable = parseHtmlTable;
-		X.REF_COLORS = PALETTE; X.toFile = toFile; X.fromFile = fromFile; X.hexOf = hexOf;
+		X.REF_COLORS = PALETTE; X.toFile = toFile; X.fromFile = fromFile; X.withFileFormulas = withFileFormulas; X.cleanFormulas = cleanFormulas; X.hexOf = hexOf;
 	}
 	if (typeof module === "object" && module.exports) module.exports = { install: install };
 	else if (root.MESXL) install(root.MESXL);
@@ -5404,6 +5476,7 @@
 	}
 	function ensureCalc() {
 		if (!calc) calc = new X.Calc({ sheets: wb.SheetNames.map(function (n) { return { name: n, get data() { var w = wb.Sheets[n]; if (!w["!data"]) w["!data"] = []; return w["!data"]; } }; }), names: bookNames, tables: calcTables });
+		calc.rowHidden = function (s, r) { var w = wb.Sheets[wb.SheetNames[s]], m = w && w["!rows"]; return !!(m && m[r] && m[r].hidden); };
 		return calc;
 	}
 	function resetCalc() { calc = null; }
@@ -6583,16 +6656,21 @@
 			if (kind === "text") book = bookFromText(decodeText(u8), name, XL);
 			else book = XL.read(u8, { type: "array", dense: true, cellFormula: true, cellNF: true, cellStyles: true, bookVBA: true, cellDates: false, WTF: false });
 			if (!book.SheetNames.length) throw new Error("this file has no sheets.");
+			var redo = X.cleanFormulas(book);   // file prefixes off (_xlfn. ...); cells an earlier save broke are worked out again below
 			load(book, { name: name, size: u8.length, bytes: u8, kind: kind, key: opt.key || ("x" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)) }, opt);
 			if (!opt.tab && !opt.fromDraft && !opt.draft) jPut(file, null);   // a fresh open: an edit log left from before does not belong to it
 			// what SheetJS CE does not read (styles, tables, charts, pictures, freeze panes, conditional formatting): our own reader, then redraw
-			readPkg(u8, kind).then(function (pkg) { if (pkg && (wb === book || tabs.some(function (t) { return t.wb === book; }))) { try { applyPkg(book, pkg); } catch (e) { if (window.console) console.warn("[excel] package", e); } } });
+			readPkg(u8, kind).then(function (pkg) { if (pkg && (wb === book || tabs.some(function (t) { return t.wb === book; }))) { try { applyPkg(book, pkg); } catch (e) { if (window.console) console.warn("[excel] package", e); } }
+				// repaired formulas are worked out once the tables they name are known
+				if (redo.length && wb === book) { resetCalc(); var rr = ensureCalc().recalc(redo); rr.stale.forEach(function (p) { stale[p.si + ":" + p.r + ":" + p.c] = p.unknown; }); dver++; showActive(); render(); drawObjects(); }
+			});
 			// formulas saved without a value (CSV files, files written by some libraries): work them out now
 			var missing = [];
 			wb.SheetNames.forEach(function (n, s) { var d = wb.Sheets[n]["!data"] || []; for (var r = 0; r < d.length && missing.length < 50000; r++) { var row = d[r]; if (row) for (var c = 0; c < row.length; c++) { var cl = row[c]; if (cl && cl.f && (cl.v == null || cl.t === "z")) missing.push({ si: s, r: r, c: c }); } } });
 			if (missing.length) { var res = ensureCalc().recalc(missing); res.stale.forEach(function (p) { stale[p.si + ":" + p.r + ":" + p.c] = p.unknown; }); dims(); layout(); showActive(); render(); }
 			var ms = Math.round(performance.now() - t0);
 			if (!opt.quiet) note("");
+			if (redo.length) { note("Repaired " + redo.length + " formula" + (redo.length === 1 ? "" : "s") + " that Excel would show as #NAME? (a save had dropped the prefix newer functions need). Save the file and Excel shows them properly again."); file.dirty = true; file.saved = false; renderName(); autosave(); }
 			lockNotes(book, u8, kind, opt);
 			if (opt.draft) {
 				note('This file has edits from earlier that you did not save. <button type="button" class="xl-link" id="xl-draftgo">Continue with my edits</button> <button type="button" class="xl-link" id="xl-draftno">Discard them</button>');
@@ -7389,10 +7467,10 @@
 	function xlsxBytes(bt) {
 		var vba = bt === "xlsm";
 		prepWrite();
-		if (!canGraft()) return Promise.resolve({ bytes: window.XLSX.write(wb, { bookType: bt, type: "array", compression: true, bookVBA: vba }) });
+		if (!canGraft()) return Promise.resolve({ bytes: X.withFileFormulas(wb, function () { return window.XLSX.write(wb, { bookType: bt, type: "array", compression: true, bookVBA: vba }); }) });
 		var info = graftInfo();
-		if (!pkgOf() && !info.baseStyles && !info.sheets.some(function (s) { return (s.freeze && (s.freeze.r || s.freeze.c)) || (s.add && s.add.length) || (s.pivots && s.pivots.length); })) return Promise.resolve({ bytes: window.XLSX.write(wb, { bookType: bt, type: "array", compression: true, bookVBA: vba }) });
-		var raw = window.XLSX.write(wb, { bookType: bt, type: "array", compression: false, bookVBA: vba });
+		if (!pkgOf() && !info.baseStyles && !info.sheets.some(function (s) { return (s.freeze && (s.freeze.r || s.freeze.c)) || (s.add && s.add.length) || (s.pivots && s.pivots.length); })) return Promise.resolve({ bytes: X.withFileFormulas(wb, function () { return window.XLSX.write(wb, { bookType: bt, type: "array", compression: true, bookVBA: vba }); }) });
+		var raw = X.withFileFormulas(wb, function () { return window.XLSX.write(wb, { bookType: bt, type: "array", compression: false, bookVBA: vba }); });
 		return O.graft(new Uint8Array(raw), pkgOf(), info, inflateRaw, deflateRaw).then(function (res) { res.lost = info.lost; return res; });
 	}
 
