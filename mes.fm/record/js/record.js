@@ -369,6 +369,45 @@ var MESRec = (function () {
 	/* slider 0..200 (%) -> gain; 100 = 1 */
 	R.gain = function (pct) { return clamp(+pct || 0, 0, 400) / 100; };
 
+	/* ---------- a picture that keeps its size (browser only; /record's direct mode and /notes) ----------
+	 * An MP4 whose picture changes size half way (the shared window resized, Fill window, a toolbar that wraps) can't be played: one odd frame
+	 * spoils the whole file. So the captured frames go through here: same size = handed on untouched, another size = drawn into the first size
+	 * with margins. hold() fixes the size to what is being filmed now; ready(ms) = {w, h} once a real frame came, else null; stop() ends only
+	 * the copy, not the capture. R.canSteady() false (no frame API) = the track itself comes back. */
+	R.canSteady = function () { return typeof window !== "undefined" && !!(window.MediaStreamTrackProcessor && window.MediaStreamTrackGenerator && window.VideoFrame && window.OffscreenCanvas); };
+	R.steady = function (track, bg) {
+		if (!R.canSteady()) return { track: track, hold: function () { /* nothing to hold */ }, ready: function () { return Promise.resolve(null); }, stop: function () { /* the capture's own track */ } };
+		var W = 0, H = 0, lw = 0, lh = 0, cv = null, cx = null, last = null, sent = -1, at = 0, over = false, wait = null, out = new window.MediaStreamTrackGenerator({ kind: "video" });
+		var rd = new window.MediaStreamTrackProcessor({ track: track }).readable.getReader(), wr = out.writable.getWriter(), timer1 = 0;
+		function fit(f, ts) {
+			var w0 = f.displayWidth, h0 = f.displayHeight;
+			if (!W || w0 === W && h0 === H) { if (f.timestamp === ts) return f; var same = new window.VideoFrame(f, { timestamp: ts }); f.close(); return same; }
+			if (!cv) { cv = new OffscreenCanvas(W, H); cx = cv.getContext("2d", { alpha: false }); }
+			if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+			var k = Math.min(W / w0, H / h0), w = w0 * k, h = h0 * k; cx.fillStyle = bg ? bg() : "#000"; cx.fillRect(0, 0, W, H); cx.drawImage(f, (W - w) / 2, (H - h) / 2, w, h);
+			f.close(); return new window.VideoFrame(cv, { timestamp: ts, alpha: "discard" });
+		}
+		function put(f, ts) { ts = Math.max(Math.round(ts), sent + 1); sent = ts; at = performance.now(); return wr.write(fit(f, ts)); }
+		function end() { if (over) return; over = true; clearInterval(timer1); if (last) { last.close(); last = null; } wr.close().catch(function () { /* ignore */ }); }
+		(function next() {
+			rd.read().then(function (x) {
+				if (x.done) throw 0;
+				if (over) { x.value.close(); throw 0; }
+				if (x.value.displayWidth < 16 || x.value.displayHeight < 16) { x.value.close(); return; }   // Chrome's 2 x 2 placeholder
+				lw = x.value.displayWidth; lh = x.value.displayHeight; if (last) last.close(); last = x.value.clone();
+				if (wait) { wait(); wait = null; }
+				return put(x.value, x.value.timestamp);
+			}).then(next).catch(end);   // the capture ended
+		})();
+		/* a page nobody touches sends no pictures at all, and an MP4 is only written out when one comes: send the last one again every second */
+		timer1 = setInterval(function () { var gap = performance.now() - at; if (last && gap > 900) put(last.clone(), sent + gap * 1000).catch(function () { /* ending */ }); }, 1000);
+		return {
+			track: out, hold: function () { W = lw; H = lh; },
+			ready: function (ms) { return new Promise(function (res) { var f = function () { clearTimeout(t); res(lw ? { w: lw, h: lh } : null); }, t = setTimeout(f, ms); if (lw) f(); else wait = f; }); },
+			stop: function () { end(); rd.cancel().catch(function () { /* ignore */ }); }
+		};
+	};
+
 	/* ---------- what can this browser do ---------- */
 	R.caps = function (nav, win) {
 		var md = nav && nav.mediaDevices, ua = (nav && nav.userAgent) || "";
@@ -1162,24 +1201,38 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 			})();
 		});
 	}
+	/* one screen recorded directly goes through R.steady, so resizing the shared window can't spoil the file; when no frame comes (or the
+	   browser has no frame API) the canvas is recorded instead, which keeps its size too */
 	function go(dir) {
-		if (!srcs.length) { counting = false; state(); return; }
+		var vs = vids(), s = vs[0], pic;
+		if (!(S.direct && vs.length === 1 && s.kind === "screen" && !s.crop && R.canSteady())) return go2(dir, null);
+		try { pic = R.steady(s.vtrack, function () { return S.bg; }); } catch (e) { return go2(dir, null); }
+		counting = true; state();   // Record can't be pressed twice while the first picture comes; Stop cancels
+		pic.ready(1500).then(function (z) {
+			if (!counting) { pic.stop(); return; }
+			counting = false;
+			var now = vids(), same = z && now.length === 1 && now[0] === s && !s.crop;   // a camera or a crop may have been added meanwhile
+			if (!same) { pic.stop(); return go2(dir, null); }
+			pic.hold(); pic.src = s.vtrack; pic.w = z.w; pic.h = z.h; go2(dir, pic);
+		});
+	}
+	function go2(dir, pic) {
+		if (!srcs.length) { if (pic) pic.stop(); counting = false; state(); return; }
 		/* the mixed sound track is always in the recording, so a microphone added (or switched on) after Record still gets in */
-		var vs = vids(), audio = !!audioCtx(), direct = null;
-		if (S.direct && vs.length === 1 && vs[0].kind === "screen" && !vs[0].crop) direct = vs[0].vtrack;
+		var vs = vids(), audio = !!audioCtx(), direct = pic ? pic.src : null;
 		var tracks = [];
-		if (vs.length) tracks.push(direct || cv.captureStream(+S.fps || 30).getVideoTracks()[0]);
+		if (vs.length) tracks.push(pic ? pic.track : cv.captureStream(+S.fps || 30).getVideoTracks()[0]);
 		if (audio) tracks.push(mixTrack());
 		if (!tracks.length) { toast("Nothing to record."); return; }
 		var video = vs.length > 0, p = R.pickType(S.fmt, video, function (t) { return MediaRecorder.isTypeSupported(t); });
-		var ds = direct && direct.getSettings ? direct.getSettings() : null, ow = ds && ds.width || W, oh = ds && ds.height || H;
+		var ow = pic ? pic.w : W, oh = pic ? pic.h : H;
 		var opt = { audioBitsPerSecond: 160000 }; if (p) opt.mimeType = p.type; if (video) opt.videoBitsPerSecond = R.bitrate(ow, oh, +S.fps, +S.q);
 		var stream = new MediaStream(tracks), r;
-		try { r = new MediaRecorder(stream, opt); } catch (e) { try { r = new MediaRecorder(stream); } catch (e2) { toast("This browser could not start recording: " + (e2.message || e2.name)); return; } }
+		try { r = new MediaRecorder(stream, opt); } catch (e) { try { r = new MediaRecorder(stream); } catch (e2) { if (pic) pic.stop(); toast("This browser could not start recording: " + (e2.message || e2.name)); return; } }
 		var type = (r.mimeType || (p && p.type) || (video ? "video/webm" : "audio/webm")), ext = R.extOf(type);
 		var what = !video ? "Voice recording" : vs.every(function (s) { return s.kind === "camera"; }) ? "Camera recording" : "Screen recording";
 		var name = R.unique(R.fileName(what, new Date(), ext), usedNames); usedNames.push(name);
-		recInfo = { name: name, type: type, chunks: [], size: 0, video: video, direct: direct, w: ow, h: oh, writer: null, fh: null, wq: Promise.resolve(), canvasTrack: vs.length && !direct ? tracks[0] : null };
+		recInfo = { name: name, type: type, chunks: [], size: 0, video: video, direct: direct, pic: pic, w: ow, h: oh, writer: null, fh: null, wq: Promise.resolve(), canvasTrack: vs.length && !direct ? tracks[0] : null };
 		var start = function () {
 			r.ondataavailable = function (e) {
 				if (!e.data || !e.data.size) return; recInfo.size += e.data.size;
@@ -1202,6 +1255,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		if (info.done) return; info.done = true;
 		if (rec === r) rec = null;
 		if (info.canvasTrack) info.canvasTrack.stop();
+		if (info.pic) info.pic.stop();
 		document.title = baseTitle; state(); ensureTick();
 		var dur = timer.acc;
 		var out = { kind: info.video ? "video" : "audio", name: info.name, type: info.type, dur: dur, w: info.w, h: info.h, dir: null };

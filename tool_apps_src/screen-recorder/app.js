@@ -476,24 +476,38 @@
 			})();
 		});
 	}
+	/* one screen recorded directly goes through R.steady, so resizing the shared window can't spoil the file; when no frame comes (or the
+	   browser has no frame API) the canvas is recorded instead, which keeps its size too */
 	function go(dir) {
-		if (!srcs.length) { counting = false; state(); return; }
+		var vs = vids(), s = vs[0], pic;
+		if (!(S.direct && vs.length === 1 && s.kind === "screen" && !s.crop && R.canSteady())) return go2(dir, null);
+		try { pic = R.steady(s.vtrack, function () { return S.bg; }); } catch (e) { return go2(dir, null); }
+		counting = true; state();   // Record can't be pressed twice while the first picture comes; Stop cancels
+		pic.ready(1500).then(function (z) {
+			if (!counting) { pic.stop(); return; }
+			counting = false;
+			var now = vids(), same = z && now.length === 1 && now[0] === s && !s.crop;   // a camera or a crop may have been added meanwhile
+			if (!same) { pic.stop(); return go2(dir, null); }
+			pic.hold(); pic.src = s.vtrack; pic.w = z.w; pic.h = z.h; go2(dir, pic);
+		});
+	}
+	function go2(dir, pic) {
+		if (!srcs.length) { if (pic) pic.stop(); counting = false; state(); return; }
 		/* the mixed sound track is always in the recording, so a microphone added (or switched on) after Record still gets in */
-		var vs = vids(), audio = !!audioCtx(), direct = null;
-		if (S.direct && vs.length === 1 && vs[0].kind === "screen" && !vs[0].crop) direct = vs[0].vtrack;
+		var vs = vids(), audio = !!audioCtx(), direct = pic ? pic.src : null;
 		var tracks = [];
-		if (vs.length) tracks.push(direct || cv.captureStream(+S.fps || 30).getVideoTracks()[0]);
+		if (vs.length) tracks.push(pic ? pic.track : cv.captureStream(+S.fps || 30).getVideoTracks()[0]);
 		if (audio) tracks.push(mixTrack());
 		if (!tracks.length) { toast("Nothing to record."); return; }
 		var video = vs.length > 0, p = R.pickType(S.fmt, video, function (t) { return MediaRecorder.isTypeSupported(t); });
-		var ds = direct && direct.getSettings ? direct.getSettings() : null, ow = ds && ds.width || W, oh = ds && ds.height || H;
+		var ow = pic ? pic.w : W, oh = pic ? pic.h : H;
 		var opt = { audioBitsPerSecond: 160000 }; if (p) opt.mimeType = p.type; if (video) opt.videoBitsPerSecond = R.bitrate(ow, oh, +S.fps, +S.q);
 		var stream = new MediaStream(tracks), r;
-		try { r = new MediaRecorder(stream, opt); } catch (e) { try { r = new MediaRecorder(stream); } catch (e2) { toast("This browser could not start recording: " + (e2.message || e2.name)); return; } }
+		try { r = new MediaRecorder(stream, opt); } catch (e) { try { r = new MediaRecorder(stream); } catch (e2) { if (pic) pic.stop(); toast("This browser could not start recording: " + (e2.message || e2.name)); return; } }
 		var type = (r.mimeType || (p && p.type) || (video ? "video/webm" : "audio/webm")), ext = R.extOf(type);
 		var what = !video ? "Voice recording" : vs.every(function (s) { return s.kind === "camera"; }) ? "Camera recording" : "Screen recording";
 		var name = R.unique(R.fileName(what, new Date(), ext), usedNames); usedNames.push(name);
-		recInfo = { name: name, type: type, chunks: [], size: 0, video: video, direct: direct, w: ow, h: oh, writer: null, fh: null, wq: Promise.resolve(), canvasTrack: vs.length && !direct ? tracks[0] : null };
+		recInfo = { name: name, type: type, chunks: [], size: 0, video: video, direct: direct, pic: pic, w: ow, h: oh, writer: null, fh: null, wq: Promise.resolve(), canvasTrack: vs.length && !direct ? tracks[0] : null };
 		var start = function () {
 			r.ondataavailable = function (e) {
 				if (!e.data || !e.data.size) return; recInfo.size += e.data.size;
@@ -516,6 +530,7 @@
 		if (info.done) return; info.done = true;
 		if (rec === r) rec = null;
 		if (info.canvasTrack) info.canvasTrack.stop();
+		if (info.pic) info.pic.stop();
 		document.title = baseTitle; state(); ensureTick();
 		var dur = timer.acc;
 		var out = { kind: info.video ? "video" : "audio", name: info.name, type: info.type, dur: dur, w: info.w, h: info.h, dir: null };

@@ -54,21 +54,104 @@
 	var L = null, cur = { book: "", sec: "", page: "" }, page = null, dirtyLib = false, libTimer = 0, pageTimer = 0, changeHooks = [];
 	function now() { return Date.now(); }
 	function touchLib() { dirtyLib = true; clearTimeout(libTimer); libTimer = setTimeout(flushLib, 400); changed(); }
-	function flushLib() { clearTimeout(libTimer); if (!dirtyLib) return Promise.resolve(); dirtyLib = false; return kvPut("lib", L).catch(function (e) { toast("Could not save: " + (e.message || e)); }); }
+	/* Several tabs can have the notes open (one on the pen display, one with the finished copy). Each keeps the library in memory, so a save
+	   reads what is stored first and joins the two (N.mergeInto: newest wins, nothing of the other tab is written over), then tells the
+	   others. fast = the tab is closing: no time to read first. */
+	var chan = null; try { chan = new BroadcastChannel("mes-notes-sync"); } catch (e) { /* one tab only */ }
+	function tell(m) { if (chan) try { chan.postMessage(m); } catch (e) { /* ignore */ } }
+	function flushLib(fast) {
+		clearTimeout(libTimer); if (!dirtyLib) return Promise.resolve(); dirtyLib = false;
+		if (fast === true) return kvPut("lib", L).then(function () { tell({ t: "lib" }); }).catch(function () { /* closing */ });
+		var ch = false;
+		return tx("kv", "readwrite", function (st) { var g = st.get("lib"); g.onsuccess = function () { if (g.result) ch = N.mergeInto(L, N.normalize(g.result)); st.put(L, "lib"); }; return null; })
+			.then(function () { tell({ t: "lib" }); if (ch) repaintLib(); }).catch(function (e) { dirtyLib = true; toast("Could not save: " + (e.message || e)); });
+	}
 	function touchPage(noTitle) {
 		if (!page) return;
-		page.u = now();
-		var m = N.find(L.pages, page.id); if (m) { m.u = page.u; touchLib(); }
+		page.u = Math.max(now(), page.u + 1);
+		var m = N.find(L.pages, page.id); if (m) { m.u = Math.max(page.u, m.u); touchLib(); }
 		clearTimeout(pageTimer); pageTimer = setTimeout(flushPage, 500);
 		if (!noTitle) paintPages();
 		changed();
 	}
-	function flushPage() { clearTimeout(pageTimer); if (!page) return Promise.resolve(); var p = page; return pagePut(p).catch(function (e) { toast("Could not save the page: " + (e.message || e)); }); }
+	/* baseU / baseSig = the stored copy of the open page this tab started from (N.pageSigs), so a change another tab made can be told apart
+	   from ours and both kept (N.mergePage) */
+	var baseU = -1, baseSig = { bg: "none", m: {} }, foreign = [];
+	function setBase(p, theirs) {
+		var g = N.pageSigs(p);
+		if (theirs) { var t = N.pageSigs(theirs.page), took = {}; theirs.took.forEach(function (id) { took[id] = 1; }); Object.keys(t.m).forEach(function (id) { if (!took[id]) t.m[id] = theirs.same[id] ? g.m[id] || t.m[id] : t.m[id]; else t.m[id] = g.m[id] || t.m[id]; }); g = { bg: theirs.page.bg, m: t.m }; }
+		baseU = theirs ? theirs.page.u : p.u; baseSig = g;
+	}
+	function flushPage(fast) {
+		clearTimeout(pageTimer); if (!page || page.u === baseU) return Promise.resolve();
+		var p = page, old = null;
+		if (fast === true) { baseU = p.u; return pagePut(p).then(function () { tell({ t: "page", id: p.id }); }).catch(function () { /* closing */ }); }
+		return tx("pages", "readwrite", function (st) {
+			var g = st.get(p.id);
+			g.onsuccess = function () {
+				old = g.result || null;
+				if (old && page === p && baseU >= 0 && old.u !== baseU) { old = N.normPage(old, p.id); joinPage(old); if (p.u === baseU) return; }
+				st.put(p, p.id); if (page === p) setBase(p);
+			};
+			return null;
+		}).then(function () { tell({ t: "page", id: p.id }); if (old && api.history) api.history.before(old, p); }).catch(function (e) { baseU = -2; toast("Could not save the page: " + (e.message || e)); });
+	}
+	/* another tab saved this page: take what it changed, keep what this tab changed */
+	function joinPage(theirs) {
+		syncAllText();
+		var before = page.u, r = N.mergePage(baseSig, page, theirs), same = {};
+		page.blocks.concat(page.ink).forEach(function (o) { same[o.id] = N.itemSig(o); }); theirs.blocks.concat(theirs.ink).forEach(function (o) { same[o.id] = same[o.id] === N.itemSig(o); });
+		if (hist.length || redo.length) { foreign.push({ b: baseSig, t: theirs }); if (foreign.length > 40) { hist = []; redo = []; foreign = []; } }
+		page.blocks = r.blocks; page.ink = r.ink; if (page.bg !== r.bg) { page.bg = r.bg; pg.className = "nt-page bg-" + page.bg; paintBg(); }
+		var took = {}; r.took.forEach(function (id) { took[id] = 1; });
+		r.gone.forEach(function (id) { var el = blockEl(id); if (el) el.remove(); });
+		page.blocks.forEach(function (b) { var el = blockEl(b.id); if (el && took[b.id]) { el.remove(); el = null; } if (!el) mountBlock(b); });
+		if (sel) { sel = null; paintSel(); }
+		layout(); if (ui.toc) paintToc();
+		setBase(page, { page: theirs, took: r.took, same: same });
+		page.u = r.mine ? Math.max(before, theirs.u + 1, now()) : theirs.u;
+		var m = N.find(L.pages, page.id); if (m && m.u < page.u) { m.u = page.u; dirtyLib = true; clearTimeout(libTimer); libTimer = setTimeout(flushLib, 400); }
+		drawInkNow();
+	}
+	/* look at the stored copy of the open page (a message from another tab, or the notes file brought a newer one) */
+	var pullT = 0;
+	function pullPage() {
+		clearTimeout(pullT); if (!page) return Promise.resolve();
+		if (live || panning) { pullT = setTimeout(pullPage, 300); return Promise.resolve(); }
+		var p = page;
+		return pageGet(p.id).then(function (o) {
+			if (!o || page !== p || o.u === baseU) return;
+			if (live) { pullT = setTimeout(pullPage, 300); return; }
+			joinPage(N.normPage(o, p.id)); if (p.u !== baseU) { clearTimeout(pageTimer); pageTimer = setTimeout(flushPage, 500); }
+			paintState();
+		}).catch(function () { /* the next save joins them */ });
+	}
+	function repaintLib() {
+		var b = N.find(L.books, cur.book), sc = N.find(L.secs, cur.sec);
+		if (!b) { cur.book = L.books[0].id; }
+		paintBook();
+		if (!sc || sc.book !== cur.book) { sc = N.secsOf(L, cur.book)[0]; if (page) flushPage(); page = null; openSec(sc ? sc.id : ""); }
+		else if (page && !N.find(L.pages, page.id)) { page = null; openSec(cur.sec); toast("This page was deleted in another tab or on another computer. It is in the trash."); }
+		else {
+			paintSecs(); paintPages();
+			var m = page && N.find(L.pages, page.id), ti = $("nt-title"); if (m && document.activeElement !== ti && ti.value !== (m.title || "")) ti.value = m.title || "";
+			if (!page && !cur.page && N.pagesOf(L, cur.sec).length) openSec(cur.sec);
+		}
+		paintState();
+	}
+	function pullLib() { return kvGet("lib").then(function (o) { if (o && N.mergeInto(L, N.normalize(o))) { repaintLib(); return true; } return false; }).catch(function () { return false; }); }
+	if (chan) chan.onmessage = function (e) {
+		var m = e.data || {}; if (!L) return;
+		if (m.t === "lib") pullLib().then(function (ch) { if (ch && api.foreign) api.foreign(); });
+		else if (m.t === "page" && page && m.id === page.id) pullPage();
+		else if (m.t === "cloud" && api.cloudSaved) api.cloudSaved(m);
+		else if (m.t === "ver" && api.history) api.history.changed();
+	};
 	function flushAll() { syncAllText(); return Promise.all([flushPage(), flushLib()]); }
 	function changed() { changeHooks.forEach(function (f) { try { f(); } catch (e) { /* ignore */ } }); paintState(); }
-	window.addEventListener("pagehide", function () { syncAllText(); flushPage(); flushLib(); });
+	window.addEventListener("pagehide", function () { syncAllText(); flushPage(true); flushLib(true); });
 	document.addEventListener("visibilitychange", function () { if (document.hidden) { syncAllText(); flushPage(); flushLib(); } });
-	function saveCur() { try { localStorage.setItem("mes-notes:cur", JSON.stringify(cur)); } catch (e) { /* ignore */ } }
+	function saveCur() { var j = JSON.stringify(cur); try { localStorage.setItem("mes-notes:cur", j); sessionStorage.setItem("mes-notes:cur", j); } catch (e) { /* ignore */ } }   // each tab comes back to its own page
 
 	/* ---------- toast ---------- */
 	function toast(msg, undo) {
@@ -157,14 +240,17 @@
 	function delBook(id) {
 		var b = N.find(L.books, id); if (!b || L.books.length < 2) return;
 		var secs = L.secs.filter(function (s) { return s.book === id; }), pages = L.pages.filter(function (p) { return secs.some(function (s) { return s.id === p.sec; }); });
-		ask({ confirm: true, danger: true, title: "Delete this notebook?", text: 'The notebook "' + b.name + '" with its ' + secs.length + " sections and " + pages.length + " pages. You can undo it right after.", ok: "Delete" }).then(function (yes) { if (yes) delBook2(b, secs, pages); });
+		ask({ confirm: true, danger: true, title: "Delete this notebook?", text: 'The notebook "' + b.name + '" with its ' + secs.length + " sections and " + pages.length + " pages. The pages stay in the trash for 30 days.", ok: "Delete" }).then(function (yes) { if (yes) delBook2(b, secs, pages); });
 	}
 	function delBook2(b, secs, pages) {
-		var snap = JSON.stringify({ b: b, secs: secs, pages: pages }), t = now();
-		L.books = L.books.filter(function (x) { return x !== b; }); L.secs = L.secs.filter(function (s) { return secs.indexOf(s) < 0; }); L.pages = L.pages.filter(function (p) { return pages.indexOf(p) < 0; });
-		[b].concat(secs, pages).forEach(function (x) { L.tomb[x.id] = t; });
-		touchLib(); openBook(L.books[0].id);
-		toast("Notebook deleted.", function () { var o = JSON.parse(snap); delete L.tomb[o.b.id]; o.b.u = now(); L.books.push(o.b); o.secs.forEach(function (s) { delete L.tomb[s.id]; s.u = now(); L.secs.push(s); }); o.pages.forEach(function (p) { delete L.tomb[p.id]; p.u = now(); L.pages.push(p); }); touchLib(); openBook(o.b.id); });
+		var snap = JSON.stringify({ b: b, secs: secs }), t = now(), ids = pages.map(function (p) { return p.id; });
+		flushAll().then(function () {
+			N.trashPages(L, pages, "Notebook “" + b.name + "”", t);
+			L.books = L.books.filter(function (x) { return x.id !== b.id; }); L.secs = L.secs.filter(function (s) { return s.book !== b.id; });
+			[b].concat(secs).forEach(function (x) { L.tomb[x.id] = t; });
+			page = null; touchLib(); openBook(L.books[0].id);
+			toast("Notebook deleted." + (ids.length ? " Its pages are in the trash for 30 days." : ""), function () { var o = JSON.parse(snap), n = now(); delete L.tomb[o.b.id]; o.b.u = n; L.books.push(o.b); o.secs.forEach(function (s) { delete L.tomb[s.id]; s.u = n; L.secs.push(s); }); N.trashRestore(L, ids, n); touchLib(); openBook(o.b.id); });
+		});
 	}
 	function openBook(id) { cur.book = id; var s = N.secsOf(L, id)[0]; saveCur(); paintBook(); openSec(s ? s.id : ""); }
 	var dragItem = null;
@@ -178,6 +264,7 @@
 	$("nt-secs").addEventListener("contextmenu", function (e) {
 		var b = e.target.closest(".nt-sec"); if (!b) return; e.preventDefault(); var id = b.dataset.id, s = N.find(L.secs, id);
 		var items = [{ t: "✎ Rename", f: function () { renameSec(id); } }, { t: "🎨 Colour", f: function () { colorMenu({ x: e.clientX, y: e.clientY, getBoundingClientRect: function () { return { left: e.clientX, bottom: e.clientY, top: e.clientY }; } }, function (c) { s.color = c; s.u = now(); touchLib(); paintSecs(); }); } }];
+		items.push({ t: "🕘 Versions of this section", f: function () { if (api.history) api.history.open("ver", { sec: id }); } });
 		if (s.tpl) items.push({ t: "Stop using a template page", f: function () { delete s.tpl; s.u = now(); touchLib(); toast("New pages here start empty again."); } });
 		L.books.forEach(function (bk) { if (bk.id !== s.book) items.push({ t: "Move to notebook: " + bk.name, f: function () { s.book = bk.id; s.o = N.nextOrder(N.secsOf(L, bk.id)); s.u = now(); touchLib(); openBook(cur.book); } }); });
 		if (N.secsOf(L, cur.book).length > 1) items.push({ t: "🗑 Delete section", danger: true, f: function () { delSec(id); } });
@@ -187,15 +274,18 @@
 	function delSec(id) {
 		var s = N.find(L.secs, id); if (!s) return;
 		var pages = L.pages.filter(function (p) { return p.sec === id; });
-		if (pages.length) { ask({ confirm: true, danger: true, title: "Delete this section?", text: 'The section "' + s.name + '" and its ' + pages.length + " pages. You can undo it right after.", ok: "Delete" }).then(function (yes) { if (yes) delSec2(s, pages); }); return; }
+		if (pages.length) { ask({ confirm: true, danger: true, title: "Delete this section?", text: 'The section "' + s.name + '" and its ' + pages.length + " pages. The pages stay in the trash for 30 days.", ok: "Delete" }).then(function (yes) { if (yes) delSec2(s, pages); }); return; }
 		delSec2(s, pages);
 	}
 	function delSec2(s, pages) {
-		var id = s.id, t = now(), snap = JSON.stringify({ s: s, pages: pages });
-		L.secs = L.secs.filter(function (x) { return x !== s; }); L.pages = L.pages.filter(function (p) { return p.sec !== id; });
-		L.tomb[id] = t; pages.forEach(function (p) { L.tomb[p.id] = t; });
-		touchLib(); var first = N.secsOf(L, cur.book)[0]; openSec(first ? first.id : "");
-		toast("Section deleted.", function () { var o = JSON.parse(snap); delete L.tomb[o.s.id]; o.s.u = now(); L.secs.push(o.s); o.pages.forEach(function (p) { delete L.tomb[p.id]; p.u = now(); L.pages.push(p); }); touchLib(); openSec(o.s.id); });
+		var id = s.id, t = now(), snap = JSON.stringify(s), ids = pages.map(function (p) { return p.id; });
+		flushAll().then(function () {
+			N.trashPages(L, pages, "Section “" + s.name + "”", t);
+			L.secs = L.secs.filter(function (x) { return x.id !== id; }); L.tomb[id] = t;
+			if (cur.sec === id) page = null;
+			touchLib(); if (cur.sec === id) { var first = N.secsOf(L, cur.book)[0]; openSec(first ? first.id : ""); } else paintSecs();
+			toast("Section deleted." + (ids.length ? " Its pages are in the trash for 30 days." : ""), function () { var o = JSON.parse(snap), n = now(); delete L.tomb[o.id]; o.u = n; L.secs.push(o); N.trashRestore(L, ids, n); touchLib(); openSec(o.id); });
+		});
 	}
 	$("nt-addsec").onclick = function () {
 		ask({ title: "New section", value: "New section", ok: "Make it" }).then(function (n) {
@@ -250,6 +340,7 @@
 	$("nt-plist").addEventListener("contextmenu", function (e) {
 		var b = e.target.closest(".nt-pg"); if (!b || results) return; e.preventDefault(); var id = b.dataset.id, p = N.find(L.pages, id), s = N.find(L.secs, p.sec);
 		var items = [{ t: "⧉ Duplicate page", f: function () { dupPage(id); } }];
+		items.push({ t: "🕘 Versions of this page", f: function () { if (api.history) api.history.open("ver", { page: id }); } });
 		if (p.lv < 2) items.push({ t: "→ Make subpage", f: function () { p.lv++; p.u = now(); touchLib(); paintPages(); } });
 		if (p.lv > 0) items.push({ t: "← Promote", f: function () { p.lv--; p.u = now(); touchLib(); paintPages(); } });
 		items.push({ t: s.tpl === id ? "✓ New pages here copy this page" : "★ New pages in this section copy this page", f: function () { s.tpl = s.tpl === id ? undefined : id; if (!s.tpl) delete s.tpl; s.u = now(); touchLib(); toast(s.tpl ? "New pages in " + s.name + " will start as a copy of this page." : "New pages start empty again."); } });
@@ -277,11 +368,13 @@
 	}
 	function delPage(id) {
 		var m = N.find(L.pages, id); if (!m) return;
-		var group = N.withSubpages(N.pagesOf(L, m.sec), id), snap = JSON.stringify(group), t = now();
-		L.pages = L.pages.filter(function (p) { return group.indexOf(p) < 0; }); group.forEach(function (p) { L.tomb[p.id] = t; });
-		touchLib();
-		if (group.some(function (p) { return p.id === cur.page; })) { page = null; var first = N.pagesOf(L, cur.sec)[0]; openPage(first ? first.id : ""); } else paintPages();
-		toast(group.length > 1 ? "Page and subpages deleted." : "Page deleted.", function () { JSON.parse(snap).forEach(function (p) { delete L.tomb[p.id]; p.u = now(); L.pages.push(p); }); touchLib(); openPage(id); });
+		var ids = N.withSubpages(N.pagesOf(L, m.sec), id).map(function (p) { return p.id; });
+		flushAll().then(function () {
+			N.trashPages(L, L.pages.filter(function (p) { return ids.indexOf(p.id) >= 0; }), ids.length > 1 ? "“" + N.untitled(m) + "” and its subpages" : "", now());
+			touchLib();
+			if (ids.indexOf(cur.page) >= 0) { page = null; var first = N.pagesOf(L, cur.sec)[0]; openPage(first ? first.id : ""); } else paintPages();
+			toast((ids.length > 1 ? "Page and subpages" : "Page") + " moved to the trash for 30 days.", function () { N.trashRestore(L, ids, now()); touchLib(); openPage(id); });
+		});
 	}
 	function openSec(id) {
 		results = null; $("nt-q").value = "";
@@ -317,11 +410,14 @@
 	function openPage(id, highlight) {
 		syncAllText();
 		var save = page ? flushPage() : Promise.resolve();
-		hist = []; redo = []; sel = null; paintSel();
+		sel = null; paintSel(); foreign = [];
 		cur.page = id; saveCur();
 		return save.then(function () { return id ? pageGet(id) : null; }).then(function (p) {
-			page = id ? N.normPage(p || N.emptyPage(id), id) : null;
-			renderPage(); paintPages();
+			if (cur.page !== id) return;   // another page was opened meanwhile
+			hist = []; redo = []; foreign = [];
+			page = id ? N.normPage(p || N.emptyPage(id), id) : null; if (page) cap = null;
+			renderPage(); if (page) setBase(page); paintPages();
+			if (page && api.history) api.history.opened(page);
 			if (highlight && window.find) setTimeout(function () { try { window.find(highlight.split(/\s+/)[0]); } catch (e) { /* ignore */ } }, 50);
 		});
 	}
@@ -341,13 +437,14 @@
 		return '<div class="nt-bh"><span class="nt-mv" data-h="m" title="Drag to move">⠿ ' + label + '</span>' + (b.t === "embed" ? '<button type="button" data-a="open" title="Open the link">↗</button>' : "") + (b.t === "math" ? '<button type="button" data-a="edit" title="Edit">✎</button><button type="button" data-a="latex" title="Open in MES LaTeX Render">TeX ↗</button>' : "") + (b.t === "img" ? '<button type="button" data-a="pedit" title="Crop, rotate, straighten, draw or white-out">✎ Edit</button><button type="button" data-a="ocr" title="Copy the words in this picture into a text box">Copy text</button><button type="button" data-a="photo" title="Open in the MES Photo Editor (layers, effects)">Photo Editor ↗</button>' : "") + '<button type="button" data-a="del" title="Delete">✕</button></div>' + inner + corner;
 	}
 	function placeBlock(el, b) { el.style.left = b.x + "px"; el.style.top = b.y + "px"; el.style.width = b.w + "px"; el.style.height = b.t === "text" ? "" : (b.h || Math.round(b.w * 0.5625)) + "px"; }
+	/* a text box's html is kept as the browser writes it back (N.cleanHtml), so only looking at a page never counts as a change */
 	function mountBlock(b) {
 		var el = document.createElement("div"); el.className = "nt-blk nt-t-" + b.t; el.dataset.id = b.id; el.innerHTML = blockHtml(b); placeBlock(el, b);
 		blocksEl.appendChild(el);
 		if (b.t === "img") { var im = el.querySelector("img"); if (b.key) blobUrl(b.key).then(function (u) { if (u) im.src = u; }); else if (b.src) im.src = b.src; }
 		if (b.t === "video" && b.key) blobUrl(b.key).then(function (u) { if (u) el.querySelector("video").src = u; });
 		if (b.t === "math") typeset(el.querySelector(".nt-math"), b.tex);
-		if (b.t === "text") { inlinePics(el); var tx0 = el.querySelector(".nt-tx"); if (tx0) { if (cleanStyles(tx0)) b.html = tx0.innerHTML; loadUsedFonts(tx0); } }
+		if (b.t === "text") { inlinePics(el); var tx0 = el.querySelector(".nt-tx"); if (tx0) { cleanStyles(tx0); b.html = N.cleanHtml(tx0.innerHTML); loadUsedFonts(tx0); } }
 		return el;
 	}
 	/* pictures inside a text box keep their file in the blob store (data-key); blob: links die with the tab */
@@ -595,16 +692,16 @@
 
 	/* ---------- undo ---------- */
 	var hist = [], redo = [];
-	function snap() { if (!page) return; syncAllText(); hist.push(JSON.stringify({ b: page.blocks, i: page.ink, bg: page.bg })); if (hist.length > 100) hist.shift(); redo = []; }
-	function restore(s) { var o = JSON.parse(s); page.blocks = o.b; page.ink = o.i; page.bg = o.bg; sel = null; paintSel(); var st = scroll.scrollTop, sl = scroll.scrollLeft; renderPage(); scroll.scrollTop = st; scroll.scrollLeft = sl; touchPage(); }
-	function cur3() { return JSON.stringify({ b: page.blocks, i: page.ink, bg: page.bg }); }
+	function snap() { if (!page) return; syncAllText(); hist.push(cur3()); if (hist.length > 100) hist.shift(); redo = []; }
+	function restore(e) { var o = JSON.parse(e.s); foreign.slice(e.f).forEach(function (x) { var r = N.mergePage(x.b, { blocks: o.b, ink: o.i, bg: o.bg, u: 0 }, x.t, true); o.b = r.blocks; o.i = r.ink; o.bg = r.bg; }); page.blocks = o.b; page.ink = o.i; page.bg = o.bg; sel = null; paintSel(); var st = scroll.scrollTop, sl = scroll.scrollLeft; renderPage(); scroll.scrollTop = st; scroll.scrollLeft = sl; touchPage(); }
+	function cur3() { return { s: JSON.stringify({ b: page.blocks, i: page.ink, bg: page.bg }), f: foreign.length }; }
 	function undo() { if (!page || !hist.length) return; syncAllText(); redo.push(cur3()); restore(hist.pop()); }
 	function redoIt() { if (!page || !redo.length) return; hist.push(cur3()); restore(redo.pop()); }
 	$("nt-undo").onclick = undo; $("nt-redo").onclick = redoIt;
 
 	/* ---------- pointer on the page ---------- */
 	function toPage(e, r) { r = r || pg.getBoundingClientRect(); return { x: (e.clientX - r.left) / ui.z, y: (e.clientY - r.top) / ui.z }; }
-	var live = null, laser = [], pointers = {}, penSeen = 0, penDown = 0, panning = null, spaceHand = false, barrelPrev = null;
+	var live = null, laser = [], pointers = {}, penSeen = 0, penDown = 0, panning = null, spaceHand = false, barrelPrev = null, inkAt = 0;
 	var cursorEl = $("nt-cursor");
 	/* Pen tablets (Huion, Wacom, Surface): once a pen has been used here, the pen writes and the mouse / touchpad types, clicks and
 	   selects, whatever tool is picked: no Esc needed to go between writing and typing. The picked pen / eraser / laser stays for
@@ -776,7 +873,7 @@
 		s.p = N.round(N.thin(s.p, 0.6 / ui.z));
 		/* the finished stroke goes onto the page canvas first, and the live canvas (drawn straight to the screen, "desynchronized")
 		   is only cleared two frames later, once the page canvas is on screen: clearing it at once made the stroke blink off and on */
-		page.ink.push(s); if (s.k !== "hl" && band.ok && band.z === ui.z && band.d === dpr) { bctx.setTransform(dpr * ui.z, 0, 0, dpr * ui.z, -band.x * dpr, -band.y * dpr); strokeOn(bctx, s); blitInk(); } else drawInkNow(); live = { tool: "done", s: s, pred: null, id: -1 }; drawLive(); live = null;
+		inkAt = now(); page.ink.push(s); if (s.k !== "hl" && band.ok && band.z === ui.z && band.d === dpr) { bctx.setTransform(dpr * ui.z, 0, 0, dpr * ui.z, -band.x * dpr, -band.y * dpr); strokeOn(bctx, s); blitInk(); } else drawInkNow(); live = { tool: "done", s: s, pred: null, id: -1 }; drawLive(); live = null;
 		requestAnimationFrame(function () { requestAnimationFrame(function () { if (!live) drawLive(); }); });
 		touchPage(true);
 	}
@@ -952,8 +1049,8 @@
 		return out.innerHTML;
 	}
 	function textBlock(id) { return N.find(page.blocks, id); }
-	function syncText(el) { var b = page && textBlock(el.dataset.id), tx = el.querySelector(".nt-tx"), h = tx && tx.innerHTML.replace(/\u200B/g, ""); if (b && tx && b.html !== h) { b.html = h; return true; } return false; }
-	function syncAllText() { if (!page) return; var any = false; blocksEl.querySelectorAll(".nt-t-text").forEach(function (el) { if (syncText(el)) any = true; }); if (any) { page.u = now(); var m = N.find(L.pages, page.id); if (m) { m.u = page.u; dirtyLib = true; } } }
+	function syncText(el) { var b = page && textBlock(el.dataset.id), tx = el.querySelector(".nt-tx"), h = tx && N.cleanHtml(tx.innerHTML); if (b && tx && b.html !== h) { b.html = h; return true; } return false; }
+	function syncAllText() { if (!page) return; var any = false; blocksEl.querySelectorAll(".nt-t-text").forEach(function (el) { if (syncText(el)) any = true; }); if (any) { page.u = Math.max(now(), page.u + 1); var m = N.find(L.pages, page.id); if (m) { m.u = page.u; dirtyLib = true; } } }
 	function newTextAt(p) {
 		snap(); var x = Math.max(4, p.x - 6), room = (scroll.scrollLeft + scroll.clientWidth) / ui.z - x - 24, b = { id: N.uid(), t: "text", x: x, y: Math.max(4, p.y - 12), w: Math.round(Math.max(220, Math.min(600, room))), html: "" };
 		page.blocks.push(b); var el = mountBlock(b); var tx = el.querySelector(".nt-tx"); tx.focus(); return el;
@@ -1068,6 +1165,58 @@
 			document.execCommand("insertParagraph");
 		}
 	});
+	/* ---------- handwriting and pictures move with the text (View menu, on unless turned off) ----------
+	   cap = the box being typed in just before a change: its height and the lines the selection starts / ends on. After the change the
+	   difference in height goes to everything written below that line (N.followMoves decides what). */
+	var cap = null;
+	function edgeOf(tx, r, end) {
+		var c = document.createRange(), n = end ? r.endContainer : r.startContainer, o = end ? r.endOffset : r.startOffset; c.setStart(n, o); c.collapse(true);
+		var q = c.getClientRects()[0], at0 = false;
+		if (!q || !q.height) { var k = n.nodeType === 1 ? n.childNodes[o] || n.childNodes[o - 1] : n.parentNode; if (k && k.nodeType === 3) k = k.parentNode; if (!k || k === tx) k = n.nodeType === 1 && n !== tx ? n : k || tx; q = k.getBoundingClientRect(); }
+		var ls = lineStart(tx, c); at0 = !!ls && ls.text.replace(/\u200B/g, "") === "";
+		var t = pg.getBoundingClientRect().top; return { top: (q.top - t) / ui.z, bot: (q.bottom - t) / ui.z, at0: at0 };
+	}
+	function capText(tx) {
+		if (ui.follow === false || !tx) { cap = null; return; }
+		var r = caretRange(), el = tx.closest(".nt-blk"); if (!el || !r || !tx.contains(r.startContainer) || !tx.contains(r.endContainer)) { cap = null; return; }
+		try { var a = edgeOf(tx, r, false), b = r.collapsed ? a : edgeOf(tx, r, true); cap = { tx: tx, id: el.dataset.id, h: el.offsetHeight, a: a, b: b }; } catch (e) { cap = null; }
+	}
+	function shiftBy(mv) {
+		if (!mv.n) return;
+		page.ink.forEach(function (s) { var d = mv.ink[s.id]; if (d) { for (var i = 1; i < s.p.length; i += 3) s.p[i] += d; s._b = null; } });
+		page.blocks.forEach(function (b) { var d = mv.blocks[b.id]; if (d) { b.y = Math.max(0, b.y + d); var el = blockEl(b.id); if (el) placeBlock(el, b); } });
+		layout(); drawInkNow(); placeSelbar(); touchPage(true);
+	}
+	function followText(tx, type) {
+		if (ui.follow === false || !cap || cap.tx !== tx || !page) { capText(tx); return; }
+		var el = tx.closest(".nt-blk"), d = el.offsetHeight - cap.h, c = cap;
+		if (d) {
+			var hs = heights(), thr = c.b.at0 ? c.b.top : c.b.bot, from = thr, r = caretRange(); hs[c.id] = c.h;
+			if (d < 0 || /^history/.test(type || "")) {
+				var n = r && tx.contains(r.startContainer) ? edgeOf(tx, r, false) : c.a; from = Math.min(thr, n.bot);
+				if (d > 0) thr = from;   // undo of a deletion: the text came back above the cursor
+			}
+			shiftBy(N.followMoves(page, hs, c.id, thr, from, d));
+		}
+		capText(tx);
+	}
+	blocksEl.addEventListener("beforeinput", function (e) { var tx = e.target.closest && e.target.closest(".nt-tx"); if (tx && !e.isComposing) capText(tx); }, true);
+	blocksEl.addEventListener("keydown", function (e) { var tx = e.target.closest && e.target.closest(".nt-tx"); if (tx) capText(tx); }, true);
+	root.addEventListener("pointerdown", function (e) { if (e.target.closest("#nt-fmt, .nt-ctx, .nt-menu")) { var r = caretRange(), n = r && r.startContainer, tx = n && (n.nodeType === 1 ? n : n.parentNode).closest(".nt-tx"); if (tx) capText(tx); } }, true);
+	blocksEl.addEventListener("paste", function (e) { var tx = e.target.closest && e.target.closest(".nt-tx"); if (tx) capText(tx); }, true);
+	blocksEl.addEventListener("input", function (e) { var tx = e.target.closest(".nt-tx"); if (tx) followText(tx, e.inputType); });
+	/* a box made wider or narrower: its lines wrap anew, so what is written goes with the line it sits on. The lines (the box's paragraphs)
+	   before the change; at the end each group moves by as much as the nearest line above it did */
+	function linesOf(tx) { var out = [], t = pg.getBoundingClientRect().top; tx.querySelectorAll("div,p,li,h1,h2,h3,h4,pre,br,tr").forEach(function (n) { var q = n.getBoundingClientRect(); out.push({ n: n, y: (q.top - t) / ui.z }); }); out.push({ n: tx, y: (tx.getBoundingClientRect().top - t) / ui.z }); return out; }
+	function followWidth(el, lines, h0) {
+		if (ui.follow === false || !lines) return; var tx = el.querySelector(".nt-tx"), id = el.dataset.id, t = pg.getBoundingClientRect().top, hs = heights(), was = el.offsetHeight; hs[id] = h0;
+		var now2 = lines.filter(function (l) { return l.n.isConnected; }).map(function (l) { return { y: l.y, d: (l.n.getBoundingClientRect().top - t) / ui.z - l.y }; }).sort(function (a, b) { return a.y - b.y; });
+		now2.push({ y: now2.length ? Math.max(now2[now2.length - 1].y + 1, (page.blocks.filter(function (b) { return b.id === id; })[0] || { y: 0 }).y + h0) : 0, d: was - h0 }); void tx;
+		var all = { ink: {}, blocks: {}, n: 0 };
+		/* one call per line: the later (lower) line's answer replaces the earlier one for everything under it */
+		var last = 0; now2.forEach(function (l) { if (Math.abs(l.d - last) < 0.5) return; last = l.d; var m = N.followMoves(page, hs, id, l.y, l.y, l.d || 1e-9); ["ink", "blocks"].forEach(function (k) { Object.keys(m[k]).forEach(function (i) { all[k][i] = m[k][i]; }); }); all.n++; });
+		shiftBy(all);
+	}
 	var txTimer = 0;
 	blocksEl.addEventListener("input", function (e) { var el = e.target.closest(".nt-t-text"); if (!el) return; clearTimeout(txTimer); txTimer = setTimeout(function () { if (syncText(el)) { touchPage(true); layout(); } }, 500); });
 	blocksEl.addEventListener("paste", function (e) {
@@ -1177,7 +1326,7 @@
 		var h = e.target.closest("[data-h]"); if (!h || e.button !== 0) return;
 		var el = h.closest(".nt-blk"), b = N.find(page.blocks, el.dataset.id); if (!b) return;
 		e.preventDefault(); e.stopPropagation(); snap();
-		var start = toPage(e), b0 = { x: b.x, y: b.y, w: b.w, h: b.h || el.offsetHeight }, kind = h.dataset.h, moved = false;
+		var start = toPage(e), b0 = { x: b.x, y: b.y, w: b.w, h: b.h || el.offsetHeight }, kind = h.dataset.h, moved = false, lines0 = kind === "w" && b.t === "text" ? linesOf(el.querySelector(".nt-tx")) : null, h00 = el.offsetHeight;
 		h.setPointerCapture(e.pointerId);
 		function mv(ev) {
 			var p = toPage(ev), dx = p.x - start.x, dy = p.y - start.y; moved = true;
@@ -1186,7 +1335,7 @@
 			else { var r = b0.h / b0.w; b.w = Math.max(40, Math.round(b0.w + dx)); b.h = Math.round(b.w * r); if (ev.shiftKey) b.h = Math.max(30, Math.round(b0.h + dy)); }
 			placeBlock(el, b);
 		}
-		function up() { h.removeEventListener("pointermove", mv); h.removeEventListener("pointerup", up); h.removeEventListener("pointercancel", up); if (moved) { layout(); touchPage(true); } else hist.pop(); }
+		function up() { h.removeEventListener("pointermove", mv); h.removeEventListener("pointerup", up); h.removeEventListener("pointercancel", up); if (moved) { followWidth(el, lines0, h00); layout(); touchPage(true); } else hist.pop(); }
 		h.addEventListener("pointermove", mv); h.addEventListener("pointerup", up); h.addEventListener("pointercancel", up);
 	});
 
@@ -1279,7 +1428,7 @@
 		r.insertNode(sp); setCaret(t, 1); dropZw(tx, t);
 	}
 	function selectNodes(list) { if (!list.length) return; var r = document.createRange(); r.setStartBefore(list[0]); r.setEndAfter(list[list.length - 1]); var sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); }
-	function afterFmt(tx) { var sl = getSelection(); if (sl.rangeCount) fmtRange = sl.getRangeAt(0).cloneRange(); syncText(tx.closest(".nt-blk")); touchPage(true); layout(); }
+	function afterFmt(tx) { followText(tx, ""); var sl = getSelection(); if (sl.rangeCount) fmtRange = sl.getRangeAt(0).cloneRange(); syncText(tx.closest(".nt-blk")); touchPage(true); layout(); }
 	function applySize(pt) {
 		pt = Math.max(1, Math.min(400, Math.round(pt * 2) / 2)); var tx = backToText(); if (!tx) return; var px = Math.round(pt * 4 / 3 * 100) / 100 + "px";
 		if (getSelection().getRangeAt(0).collapsed) { caretSpan(tx, "font-size", px, "data-fs"); afterFmt(tx); return; }
@@ -1514,8 +1663,8 @@
 	/* ---------- view options ---------- */
 	function paintBg() { root.querySelectorAll("#nt-bgseg button").forEach(function (b) { b.classList.toggle("is-on", !!page && b.dataset.bg === page.bg); }); }
 	$("nt-bgseg").onclick = function (e) { var b = e.target.closest("button"); if (!b || !page) return; snap(); page.bg = b.dataset.bg; pg.className = "nt-page bg-" + page.bg; paintBg(); touchPage(true); };
-	[["nt-o-press", "press"], ["nt-o-autopen", "autopen"], ["nt-o-mdraw", "mdraw"], ["nt-o-calc", "calc"], ["nt-o-popt", "popt"], ["nt-o-finger", "finger"], ["nt-o-cur", "cur"], ["nt-o-mcur", "mcur"], ["nt-o-light", "light"]].forEach(function (x) {
-		$(x[0]).checked = x[1] === "autopen" || x[1] === "popt" || x[1] === "calc" ? ui[x[1]] !== false : !!ui[x[1]];
+	[["nt-o-press", "press"], ["nt-o-autopen", "autopen"], ["nt-o-mdraw", "mdraw"], ["nt-o-calc", "calc"], ["nt-o-follow", "follow"], ["nt-o-popt", "popt"], ["nt-o-finger", "finger"], ["nt-o-cur", "cur"], ["nt-o-mcur", "mcur"], ["nt-o-light", "light"]].forEach(function (x) {
+		$(x[0]).checked = x[1] === "autopen" || x[1] === "popt" || x[1] === "calc" || x[1] === "follow" ? ui[x[1]] !== false : !!ui[x[1]];
 		$(x[0]).onchange = function () { ui[x[1]] = this.checked; saveUi(); if (x[1] === "mdraw" && lastDev) setDev(lastDev); if (x[1] === "light") { root.classList.toggle("nt-lightpage", ui.light); paintTools(); } if (x[1] === "popt") paintTools(); drawInk(); };
 	});
 	root.classList.toggle("nt-lightpage", !!ui.light);
@@ -1817,6 +1966,9 @@
 		else if (k === "print") printPage();
 		else if (k === "html") pageHtmlFile();
 		else if (k === "import") openPop("nt-impp");
+		else if (k === "versions") api.history.open("ver", page ? { page: page.id } : { sec: cur.sec });
+		else if (k === "trash") api.history.open("trash");
+		else if (k === "daily") api.dailyFolder();
 	});
 	/* print: the page's boxes plus its ink drawn as one picture at full size */
 	function inkPicture(scale) {
@@ -1857,8 +2009,7 @@
 		lib: function () { return L; }, cur: cur, page: function () { return page; }, setPanes: function (on) { ui.panes = on; paintPanes(); }, panesOn: function () { return ui.panes; }, ask: ask,
 		blobPut: blobPut, blobGet: blobGet, blobKeys: blobKeys, blobDel: blobDel, kvGet: kvGet, addBlob: addBlob, pagePut: pagePut, pageGet: pageGet, pagesAll: pagesAll, pageDel: pageDel, kvPut: kvPut, flushAll: flushAll, sanitize: sanitize, imgSize: imgSize,
 		openPop: openPop, closePop: closePop, newPage: newPage, openPage: openPage, openSec: openSec, openBook: openBook, addBlock: addBlock, layout: layout, touchPage: touchPage, touchLib: touchLib,
-		snap: snap, renderPage: renderPage, localizeAll: localizeAll, onChange: function (f) { changeHooks.push(f); },
-		setLib: function (nl) { L = nl; touchLib(); var b = N.find(L.books, cur.book) ? cur.book : L.books[0].id; cur.book = b; paintBook(); var s = N.find(L.secs, cur.sec) && N.find(L.secs, cur.sec).book === b ? cur.sec : (N.secsOf(L, b)[0] || {}).id; page = null; openSec(s || ""); },
+		snap: snap, tell: tell, touchLibQuiet: function () { dirtyLib = true; clearTimeout(libTimer); libTimer = setTimeout(flushLib, 50); }, busy: function () { return !!live || now() - inkAt < 2500; }, pullPage: pullPage, repaintLib: repaintLib, now: now, strokeOn: strokeOn, blockHtml: blockHtml, placeBlock: placeBlock, blobUrl: blobUrl, typeset: typeset, menuAt: menuAt, changed: changed, paintPages: paintPages, renderPage: renderPage, localizeAll: localizeAll, onChange: function (f) { changeHooks.push(f); },
 		cloud: null, cloudDoc: function () { return null; }, cloudDirty: function () { return false; }
 	};
 	api.paintState = paintState;
@@ -1869,7 +2020,7 @@
 	Promise.all([kvGet("lib").catch(function () { return null; }), idb().catch(function (e) { toast(e.message); })]).then(function (r) {
 		var fresh = !r[0];
 		L = N.normalize(r[0] || null);
-		try { var c = JSON.parse(localStorage.getItem("mes-notes:cur") || "null"); if (c) cur = Object.assign(cur, c); api.cur = cur; } catch (e) { /* ignore */ }
+		try { var c = JSON.parse(sessionStorage.getItem("mes-notes:cur") || localStorage.getItem("mes-notes:cur") || "null"); if (c) cur = Object.assign(cur, c); api.cur = cur; } catch (e) { /* ignore */ }
 		/* ?page=<id> (links on mes.fm/notes-record): open that page */
 		var pm = /[?&]page=([\w-]+)/.exec(location.search), pp = pm && N.find(L.pages, pm[1]), ps = pp && N.find(L.secs, pp.sec);
 		if (pm) { try { history.replaceState(history.state, "", location.pathname + location.hash); } catch (e) { /* ignore */ } }
@@ -1880,6 +2031,7 @@
 		if (fresh) { kvPut("lib", L); return welcome(); }
 		return openSec(cur.sec);
 	}).then(function () {
+		if (window.NTHistory) window.NTHistory(api);
 		if (window.NTRecord) window.NTRecord(api);
 		if (window.NTImport) window.NTImport(api);
 		paintState();

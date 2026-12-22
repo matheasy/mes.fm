@@ -67,6 +67,7 @@
 					<div class="nt-seg" id="nt-bgseg"><button type="button" data-bg="none">None</button><button type="button" data-bg="lines">Lines</button><button type="button" data-bg="grid">Grid</button><button type="button" data-bg="dots">Dots</button></div>
 					<div class="nt-mh">Typing</div>
 					<label class="nt-chk"><input type="checkbox" id="nt-o-calc"> Work out sums: type 4*5+sqrt(9) = then a space (<a href="/calculator" target="_blank" rel="noopener">Calculator ↗</a>)</label>
+					<label class="nt-chk"><input type="checkbox" id="nt-o-follow"> Handwriting and pictures move with the text: add or remove a line and what is written below it moves too</label>
 					<div class="nt-mh">Pen</div>
 					<label class="nt-chk"><input type="checkbox" id="nt-o-press"> Thicker when I press harder</label>
 					<label class="nt-chk"><input type="checkbox" id="nt-o-autopen"> A pen writes even in Type mode</label>
@@ -93,6 +94,10 @@
 					<div class="nt-mh">Save these notes to your cloud</div>
 					<button type="button" data-file="keep">💾 Save to a file and keep it saved (AutoSave)</button>
 					<div class="nt-cloudrow" id="nt-cloudrow"></div>
+					<div class="nt-mh">Earlier versions</div>
+					<button type="button" data-file="versions">🕘 Versions of this page or section</button>
+					<button type="button" data-file="trash">🗑 Trash (deleted pages, 30 days)</button>
+					<button type="button" data-file="daily" id="nt-dailybtn">📁 Keep a backup folder (one copy for each day)</button>
 					<div class="nt-mh">Files</div>
 					<button type="button" data-file="backup">⬇ Download all notes (.mesnotes)</button>
 					<button type="button" data-file="restore">⬆ Open a .mesnotes file (adds to these)</button>
@@ -118,6 +123,7 @@
 				<input type="search" class="nt-search" id="nt-q" placeholder="Search all notes (Ctrl+E)" aria-label="Search all notes" autocomplete="off">
 				<div class="nt-secs" id="nt-secs" role="listbox" aria-label="Sections"></div>
 				<button type="button" class="nt-add" id="nt-addsec">＋ Section</button>
+				<button type="button" class="nt-add nt-trashb" id="nt-trashbtn" title="Deleted pages, kept for 30 days">🗑 Trash</button>
 				<div class="nt-grip nt-grip--side" id="nt-sgrip" role="separator" aria-orientation="vertical" aria-label="Width of the notebook list" tabindex="0" title="Drag to make it wider or narrower (double-click = normal width)"></div>
 			</aside>
 			<aside class="nt-pagesp" id="nt-pagesp" aria-label="Pages">
@@ -163,6 +169,7 @@
 					<li><b>Indent</b>: <kbd>Tab</kbd> moves a line right, <kbd>Shift</kbd>+<kbd>Tab</kbd> moves it back (or ⇥ ⇤). In a list it makes a sub-point.</li>
 					<li><b>Lists</b>: type <kbd>-</kbd> or <kbd>1.</kbd> then a space.</li>
 					<li><b>Sums</b>: type <code>4*5+sqrt(9) =</code> and a space: the answer is filled in (⚙ View to turn off).</li>
+					<li><b>Handwriting moves with the text</b>: press <kbd>Enter</kbd> above your writing and everything below that line moves down with it (⚙ View to turn off).</li>
 					<li>Paste a web address and it becomes a link. <kbd>Ctrl</kbd>+<kbd>K</kbd> links selected words.</li>
 				</ul></section>
 				<section><h3>∑ Equations</h3><ul>
@@ -186,6 +193,8 @@
 					<li><b>Contents</b>: <i>Headings</i> lists the headings, <i>Everything</i> also lists the lines between them.</li>
 					<li>Drag pages to reorder them; right-click a page to make it a subpage or a section's template page.</li>
 					<li><kbd>Ctrl</kbd>+<kbd>E</kbd> searches every page.</li>
+					<li><b>🕘 Versions</b> (right-click a page or section, or the 📂 menu) shows how it was earlier and puts it back. <b>🗑 Trash</b> keeps deleted pages for 30 days.</li>
+					<li>Notes can be open in two tabs or browsers: they stay in step. A page open in both shows what you do in the other one.</li>
 				</ul></section>
 				<section><h3>● Recording and saving</h3><ul>
 					<li><b>● Record</b> makes a video of the page with your voice, the pen and a camera circle.</li>

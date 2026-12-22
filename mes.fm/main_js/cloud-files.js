@@ -524,6 +524,8 @@
 	/* ---------- attach to a page ---------- */
 	/* cfg: app (key), what ("spreadsheet"), exts ([".xlsx", ...] that can be opened), accept (picker types), defExt ("xlsx"),
 	   mount (element the ☁ button goes into, before cfg.before), doc() current document object or null, name(doc), bytes(doc, name) -> Promise<Uint8Array>,
+	   merge(bytes, name, doc) -> Promise (optional, for documents whose two copies can be joined, like MES Notes): a file changed elsewhere is read and
+	   joined with the open document instead of asking which one to keep; dirty(doc) afterwards says whether the result still has to be written,
 	   open(bytes, name, replaceDoc) -> Promise<doc>, dirty(doc), saved(doc, name), writeName(name) -> name this page can write (e.g. .xls -> .xlsx), toast(msg) */
 	var ptrDown = false;
 	window.addEventListener("pointerdown", function () { ptrDown = true; }, true);
@@ -622,11 +624,17 @@
 			if (saving) { saving.again = true; return saving.p; }
 			clearTimeout(timer);
 			var name = l.name, cur = { again: false };
-			cur.p = Promise.resolve().then(function () { return cfg.bytes(d, name); }).then(function (bytes) {
-				bytes = u8of(bytes);
-				var ver = opts.force ? opts.force : l.ver;
-				return P[l.p].write(l.ref, name, bytes, ver, !!opts.ask);
-			}).then(function (w) {
+			function put(tries) {
+				return Promise.resolve().then(function () { return cfg.bytes(d, name); }).then(function (bytes) {
+					bytes = u8of(bytes);
+					var ver = opts.force ? opts.force : l.ver;
+					return P[l.p].write(l.ref, name, bytes, ver, !!opts.ask);
+				}).catch(function (e) {
+					if (!cfg.merge || !e || e.code !== "conflict" || tries <= 0) throw e;
+					return join(d, l).then(function () { return put(tries - 1); });
+				});
+			}
+			cur.p = put(3).then(function (w) {
 				if (L(d) !== l) return true;       // unlinked meanwhile
 				l.ver = w.ver; l.at = Date.now(); l.err = null; l.code = null; l.remote = null; listCache[l.p] = null;
 				if (l.p !== "file") l.ref = w.ref;
@@ -646,6 +654,10 @@
 			saving = cur; paint();
 			return cur.p;
 		}
+		// cfg.merge: the file as it is now joins the open document
+		function join(d, l) {
+			return P[l.p].read(l.ref, false).then(function (r) { return Promise.resolve(cfg.merge(r.bytes, r.name || l.name, d)).then(function () { l.ver = r.ver; l.remote = null; l.code = null; l.err = null; }); });
+		}
 		function schedule(d, ms) {
 			clearTimeout(timer);
 			var l = L(d); if (!l || !prefs.auto || l.code === "conflict" || l.code === "perm" || l.code === "auth" || l.code === "gone") return;
@@ -660,6 +672,12 @@
 				// changed outside this page while nothing here is unsaved: show the newer file, like Excel does (cfg.autoNewer), so an old copy is never edited and saved over it
 				if (v !== l.ver && cfg.autoNewer && !cfg.dirty(d) && cfg.doc() === d && !document.hidden && !busy && !busyNow()) {
 					l.remote = v; openFrom(l.p, l.ref, l.name, d, l.dir, true).then(function (nd) { if (nd) toast("Opened the newer version of " + l.name + ": it was changed outside this page."); }); return;
+				}
+				if (v !== l.ver && cfg.merge) {
+					if (saving) return; if (busy || busyNow()) { setTimeout(function () { check(d); }, 3000); return; }
+					var cur = { again: false };
+					cur.p = join(d, l).then(function () { return true; }, function (e) { l.remote = v; if (e && (e.code === "auth" || e.code === "perm")) { l.code = e.code; l.err = e.message; } return false; }).then(function (ok) { saving = null; paint(); if (cfg.dirty(d)) schedule(d, 1500); return ok; });
+					saving = cur; paint(); return;
 				}
 				if (v !== l.ver) { l.remote = v; if (l.code === "offline") { l.code = null; l.err = null; } }
 				else if (l.code === "offline") { l.code = null; l.err = null; if (cfg.dirty(d)) schedule(d, 500); }
@@ -953,7 +971,9 @@
 			if (hidden) { if (cfg.dirty(d) && prefs.auto && !l.code) save(d, { quiet: true }); } else check(d);
 		});
 		window.addEventListener("online", function () { var d = cfg.doc(); if (L(d) && L(d).code === "offline") { L(d).code = null; if (cfg.dirty(d)) schedule(d, 300); paint(); } });
-		setInterval(function () { var d = cfg.doc(); if (!hidden && L(d)) { if (!cfg.dirty(d)) check(d); paint(); } }, 60000);
+		setInterval(function () { var d = cfg.doc(); if (!hidden && L(d)) { if (!cfg.dirty(d) || cfg.merge) check(d); paint(); } }, 60000);
+		// two windows side by side: a file on this computer is looked at every 5 seconds (cheap: only its date), an account every 25
+		if (cfg.merge) { var turn = 0; setInterval(function () { var d = cfg.doc(), l = L(d); if (hidden || !l || (l.p !== "file" && ++turn % 5)) return; check(d); }, 5000); }
 		setInterval(function () { if (!hidden && L(cfg.doc())) paint(); }, 20000);   // "Saved · 2 min ago" keeps up
 
 		/* ----- the AutoSave switch ----- */
@@ -993,7 +1013,7 @@
 			link: function (d) { return L(d || cfg.doc()) || null; },
 			changed: function (d) { d = d || cfg.doc(); if (L(d)) { paint(); schedule(d, 3000); } },
 			// Ctrl+S: save a linked document now; returns false when not linked (the page does its usual download)
-			save: function (d) { d = d || cfg.doc(); if (!L(d)) return false; var l = L(d); if (l.code === "conflict" || l.remote) { open(); return true; } l.code = null; save(d, { ask: true }).then(function (ok) { if (ok) toast("Saved to " + (l.p === "file" ? l.name : provName(l.p))); }); return true; },
+			save: function (d) { d = d || cfg.doc(); if (!L(d)) return false; var l = L(d); if (l.code === "conflict" || (l.remote && !cfg.merge)) { open(); return true; } l.code = null; save(d, { ask: true }).then(function (ok) { if (ok) toast("Saved to " + (l.p === "file" ? l.name : provName(l.p))); }); return true; },
 			// save a linked, changed document now, quietly (pages with several open documents call it before switching)
 			flush: function (d) { d = d || cfg.doc(); var l = L(d); if (!l || l.code || !cfg.dirty(d)) return Promise.resolve(false); clearTimeout(timer); return save(d, { quiet: true }); },
 			// the Auto-save setting (shared by every document of this app): auto() reads it, auto(true / false) sets it
