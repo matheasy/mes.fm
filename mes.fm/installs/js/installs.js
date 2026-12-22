@@ -29,7 +29,12 @@
     { k: 'blocks', name: 'Falling Blocks', bundle: 'fm.mes.blocks', ios: '6845909584', android: 'fm.mes.blocks', title: /falling blocks/i, web: '/blocks' },
     { k: 'storage', name: 'Storage', bundle: 'fm.mes.storage', ios: '6846637645', android: 'fm.mes.storage', title: /mes storage/i, web: '/storage' },
     { k: 'gpscamera', name: 'GPS Map Camera', bundle: 'fm.mes.gpscamera', ios: '6847478686', android: 'fm.mes.gpscamera', title: /gps map camera/i, web: '/gps-camera' },
-    { k: 'bible', name: 'Bible', bundle: 'fm.mes.bible', ios: '6847975052', android: 'fm.mes.bible', title: /mes bible/i, web: '/bible' }
+    { k: 'bible', name: 'Bible', bundle: 'fm.mes.bible', ios: '6847975052', android: 'fm.mes.bible', title: /mes bible/i, web: '/bible' },
+    { k: 'gallery', name: 'Gallery', bundle: 'fm.mes.gallery', ios: '6850480337', android: 'fm.mes.gallery', title: /mes gallery/i, web: '/gallery' },
+    { k: 'scan', name: 'Scanner', bundle: 'fm.mes.scan', ios: '6846637539', android: 'fm.mes.scan', title: /mes scanner/i, web: '/scan' },
+    { k: 'freekick', name: 'Free Kicks', bundle: 'fm.mes.freekick', ios: '6847472156', android: 'fm.mes.freekick', title: /free kicks/i, web: '/free-kick' },
+    { k: 'brickbuilder', name: 'Brick Builder', bundle: 'fm.mes.brickbuilder', ios: '6848490759', android: 'fm.mes.brickbuilder', title: /brick builder/i, web: '/brick-builder' },
+    { k: 'dyeburst', name: 'Dyeburst', bundle: 'fm.mes.dyeburst', ios: '6850784010', android: 'fm.mes.dyeburst', title: /dyeburst/i, web: '/dyeburst' }
   ];
   I.appByKey = function (k) { for (var i = 0; i < I.APPS.length; i++) if (I.APPS[i].k === k) return I.APPS[i]; return null; };
 

@@ -58,7 +58,17 @@
     gpscamera: { name: "MES GPS Map Camera", pkg: "fm.mes.gpscamera", key: "gpscameraAppBannerHidden",
       ios: "https://apps.apple.com/us/app/id6847478686", extra: " (stamp address, GPS coordinates, map, date and time on photos)" },
     bible: { name: "MES Bible", pkg: "fm.mes.bible", key: "bibleAppBannerHidden",
-      ios: "https://apps.apple.com/us/app/id6847975052", extra: " (verses by topic, six versions side by side, cross references, offline)" }
+      ios: "https://apps.apple.com/us/app/id6847975052", extra: " (verses by topic, six versions side by side, cross references, offline)" },
+    gallery: { name: "MES Gallery", pkg: "fm.mes.gallery", key: "galleryAppBannerHidden",
+      ios: "", extra: " (browse and search your photos and videos)" },
+    scan: { name: "MES Scanner", pkg: "fm.mes.scan", key: "scanAppBannerHidden",
+      ios: "", extra: " (scan paper to PDF with the camera, straightened and cleaned up)" },
+    freekick: { name: "MES Free Kicks", pkg: "fm.mes.freekick", key: "freekickAppBannerHidden",
+      ios: "", extra: " (free kicks and penalties in 3D with real ball physics)" },
+    brickbuilder: { name: "MES Brick Builder", pkg: "fm.mes.brickbuilder", key: "brickbuilderAppBannerHidden",
+      ios: "", extra: " (build with 3D bricks, test bridges and crash brick cars)" },
+    dyeburst: { name: "MES Dyeburst", pkg: "fm.mes.dyeburst", key: "dyeburstAppBannerHidden",
+      ios: "", extra: " (a bubble game where your coins repaint the bubbles)" }
   };
   function joinUrl(a) { return "https://play.google.com/apps/testing/" + a.pkg; }   // "Join on the web" (Play Console)
   function storeUrl(a) { return "https://play.google.com/store/apps/details?id=" + a.pkg; }   // "Join on Android" (Play Console)

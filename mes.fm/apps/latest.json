@@ -11,15 +11,17 @@
   "audio":   { "android": 5,  "name": "1.1" },
   "pdf":     { "android": 3,  "name": "1.1" },
   "loudness": { "android": 4, "name": "1.0" },
-  "car":     { "android": 3,  "name": "1.1" },
+  "car":     { "android": 5,  "name": "1.2" },
   "upscale": { "android": 2,  "name": "1.0.1" },
   "ai":      { "android": 4,  "name": "1.0" },
   "blocks":  { "android": 1,  "name": "1.0" },
   "scan":    { "android": 1,  "name": "1.0" },
-  "storage": { "android": 2,  "name": "1.0" },
+  "storage": { "android": 3,  "name": "1.1" },
   "bible":   { "android": 3,  "name": "1.1" },
   "gpscamera": { "android": 1, "name": "1.0" },
   "kids":    { "android": 2,  "name": "1.1" },
   "freekick": { "android": 1, "name": "1.0" },
-  "brickbuilder": { "android": 1, "name": "1.0" }
+  "brickbuilder": { "android": 1, "name": "1.0" },
+  "dyeburst": { "android": 1, "name": "1.0" },
+  "gallery": { "android": 2, "name": "1.0.0" }
 }
