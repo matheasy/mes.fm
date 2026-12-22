@@ -19,6 +19,23 @@ ok(L.floors(417) === 113 && L.floors(1) === 0, 'floors');
 // wipe plane: camera at origin looking down -z, line in the middle of the screen = the plane x = 0, right side positive
 var p = L.wipePlane([0, 0, 0], [0, 1, -1], [0, -1, -1]);
 ok(Math.abs(Math.abs(p[0]) - 1) < 1e-9 && Math.abs(p[1]) < 1e-9 && Math.abs(p[3]) < 1e-9, 'wipe plane through the eye');
+// display settings: defaults, bad values, link code, ready-made looks, sun, pixel cap, picture tone
+var D = L.lookDef();
+ok(L.encodeLook({}) === '' && L.encodeLook(D) === '' && JSON.stringify(L.cleanLook({})) === JSON.stringify(D), 'normal look = nothing in the link');
+var bad1 = L.cleanLook({ cb: 'red;x', by: 'zz', top: 9999, ct: 7, hi: 40, lo: 90, ex: 'NaN', gnd: 'x', bgc: '#ABCDEF' });
+ok(bad1.cb === D.cb && bad1.by === 'solid' && bad1.top === 420 && bad1.ct === 0 && bad1.hi === 40 && bad1.lo === 38 && bad1.ex === 100 && bad1.gnd === 0 && bad1.bgc === 'abcdef', 'bad display values are refused or clamped');
+L.PRESETS.forEach(function (p) {
+	var k = L.usePreset({ hi: 80, lo: 5, ex: 200, gop: 50, gw: 'after' }, p.id), z = L.fromQuery(L.toQuery({ b: 'munson-before', a: 'full-after', mode: 'wipe', k: k })).k;
+	ok(JSON.stringify(z) === JSON.stringify(k), 'look link round trip ' + p.id); ok(L.presetOf(k) === p.id, 'look recognised ' + p.id); ok(k.hi === 80 && k.ex === 200 && k.gw === 'after', 'a ready-made look keeps the cuts ' + p.id);
+	for (var n in p.k) ok(L.cleanLook(p.k)[n] === p.k[n], 'valid value ' + p.id + '.' + n);
+});
+ok(L.cleanState({}).k.cb === D.cb && L.cleanState({ k: { by: 'height' } }).k.by === 'height', 'the state carries the look');
+for (var r in L.RAMPS) ok(L.RAMPS[r].length === 6 && L.LOOK.ramp[1].indexOf(r) >= 0, 'ramp ' + r);
+var sd = L.sunDir(90, 0); ok(Math.abs(sd[0] - 1) < 1e-9 && Math.abs(sd[2]) < 1e-9 && L.sunDir(0, 0)[2] < -0.99 && L.sunDir(10, 90)[1] > 0.999, 'sun direction'); ok(L.compass(220) === 'SW' && L.compass(359) === 'N', 'compass');
+ok(L.pixelRatio(1000, 600, 2, 11e6, 16384) === 2 && L.pixelRatio(5120, 1440, 1, 11e6, 16384) === 1, 'normal windows stay sharp');
+var pr = L.pixelRatio(5120, 2880, 2, 11e6, 16384); ok(5120 * 2880 * pr * pr <= 11e6 + 1, 'huge high-DPI windows are capped'); ok(5120 * L.pixelRatio(5120, 300, 2, 11e6, 4096) <= 4096.001, 'never wider than the graphics card allows');
+var t = L.toneLut(100, 100); ok(t[0] === 0 && t[128] === 128 && t[255] === 255 && L.toneLut(50, 100)[200] === 100 && L.toneLut(100, 200)[0] === 0, 'picture tone');
+var css = fs.readFileSync(path.join(__dirname, '911-3d', 'app.js'), 'utf8'); ok(!/stage: stage/.test(css), 'Fill window does not use the shared side column (its picture must be a direct child: that was the black window)');
 var c = fs.readdirSync(path.join(ROOT, 'photos')).filter(function (f) { return /^p\d\d\.jpg$/.test(f); }).length;
 var html = fs.readFileSync(path.join(__dirname, '911-3d', 'content.html'), 'utf8');
 ok(c === +(/data-n="(\d+)"/.exec(html) || [])[1], 'photo count matches data-n (' + c + ')');

@@ -47,6 +47,75 @@
 		return [n[0], n[1], n[2], -(n[0] * eye[0] + n[1] * eye[1] + n[2] * eye[2])];
 	};
 	M.clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; };
+	// a height chosen on a slider: whole numbers, no "60.0 m"
+	M.fmtSet = function (m, units) { return units === 'ft' ? Math.round(m * M.FT).toLocaleString('en-US') + ' ft' : Math.round(m) + ' m'; };
+	// ---------- how the models are shown (the Display panel) ----------
+	// key: [default, choices] | [default, min, max] (whole numbers) | [default, 'hex'] | [default, 'on'].
+	M.HI_OFF = 425;                                                             // "cut above" at its end = nothing is cut
+	M.LOOK = {
+		cb: ['9fb6d2', 'hex'], ca: ['c9a27a', 'hex'],                             // colour of the before / after model
+		by: ['solid', ['solid', 'height']], ramp: ['rain', ['rain', 'viridis', 'heat', 'grey']], top: [420, 10, 420], ct: [0, [0, 2, 5, 10, 25, 50]],
+		mat: ['matte', ['matte', 'shiny', 'flat']], mesh: ['off', ['off', 'over', 'only']], edge: [0, 0, 100], ec: ['dark', ['dark', 'light']],
+		az: [220, 0, 360], al: [49, 8, 88], sun: [100, 0, 250], amb: [100, 0, 250],
+		bri: [100, 50, 200], con: [100, 50, 200],
+		bg: ['auto', ['auto', 'sky', 'white', 'grey', 'black', 'navy', 'own']], bgc: ['203040', 'hex'], gnd: [1, 'on'],
+		gop: [35, 5, 90], gw: ['before', ['before', 'after']],
+		hi: [M.HI_OFF, 2, M.HI_OFF], lo: [0, 0, 400], ex: [100, 100, 400]
+	};
+	M.lookDef = function () { var o = {}; for (var k in M.LOOK) o[k] = M.LOOK[k][0]; return o; };
+	function lookVal(k, v) {
+		var r = M.LOOK[k], d = r[0];
+		if (v === undefined || v === null || v === '') return d;
+		if (r[1] === 'hex') { v = String(v).replace(/^#/, '').toLowerCase(); return /^[0-9a-f]{6}$/.test(v) ? v : d; }
+		if (r[1] === 'on') return v === true || +v === 1 ? 1 : 0;
+		if (Array.isArray(r[1])) { for (var i = 0; i < r[1].length; i++) if (String(r[1][i]) === String(v)) return r[1][i]; return d; }
+		return isFinite(+v) ? M.clamp(Math.round(+v), r[1], r[2]) : d;
+	}
+	M.cleanLook = function (k) {
+		k = k && typeof k === 'object' ? k : {};
+		var o = {}; for (var n in M.LOOK) o[n] = lookVal(n, Object.prototype.hasOwnProperty.call(k, n) ? k[n] : undefined);
+		if (o.lo >= o.hi) o.lo = Math.max(0, o.hi - 2);
+		return o;
+	};
+	// in a link: only what differs from the normal look, e.g. by.height~top.60
+	M.encodeLook = function (k) { k = M.cleanLook(k); var a = []; for (var n in M.LOOK) if (k[n] !== M.LOOK[n][0]) a.push(n + '.' + k[n]); return a.join('~'); };
+	M.decodeLook = function (t) { var o = {}; String(t || '').split('~').forEach(function (x) { var i = x.indexOf('.'); if (i > 0 && Object.prototype.hasOwnProperty.call(M.LOOK, x.slice(0, i))) o[x.slice(0, i)] = x.slice(i + 1); }); return M.cleanLook(o); };
+	// Ready-made looks. They set colours, surface, light and background; the height cuts, stretch and ghost settings stay as they are.
+	M.KEEP = ['gop', 'gw', 'hi', 'lo', 'ex'];
+	M.PRESETS = [
+		{ id: 'classic', name: 'Classic', k: {} },
+		{ id: 'clay', name: 'Grey clay', k: { cb: 'c9ccd1', ca: 'c9ccd1', edge: 45, bg: 'grey' } },
+		{ id: 'strong', name: 'Strong contrast', k: { cb: '2f7dff', ca: 'ff9416', edge: 60, con: 115, bg: 'white' } },
+		{ id: 'height', name: 'By height', k: { by: 'height', edge: 40 } },
+		{ id: 'rubble', name: 'Rubble heights', k: { by: 'height', top: 60, ct: 10, edge: 40, amb: 140 } },
+		{ id: 'paper', name: 'Paper model', k: { cb: 'ffffff', ca: 'fff3df', amb: 140, edge: 70, bg: 'white' } },
+		{ id: 'blueprint', name: 'Blueprint', k: { cb: '1d4f91', ca: '1d4f91', mat: 'flat', edge: 85, ec: 'light', bg: 'navy', gnd: 0 } },
+		{ id: 'night', name: 'Night', k: { cb: '8fb4e8', ca: 'ffb86b', al: 24, amb: 45, sun: 120, edge: 30, bg: 'black' } }
+	];
+	M.usePreset = function (k, id) {
+		var p = M.PRESETS.filter(function (x) { return x.id === id; })[0]; if (!p) return M.cleanLook(k);
+		var o = {}; for (var n in p.k) o[n] = p.k[n]; M.KEEP.forEach(function (n) { o[n] = k[n]; }); return M.cleanLook(o);
+	};
+	M.presetOf = function (k) { var a = M.encodeLook(k), r = M.PRESETS.filter(function (p) { return M.encodeLook(M.usePreset(k, p.id)) === a; })[0]; return r ? r.id : ''; };
+	// colour scales, low to high (six colours each)
+	M.RAMPS = {
+		rain: ['3b4cc0', '2f9be0', '35c98d', 'c9e04a', 'fca637', 'c5261d'],
+		viridis: ['440154', '414487', '2a788e', '22a884', '7ad151', 'fde725'],
+		heat: ['2a0a3c', '6d1a6e', 'b5365f', 'e8604c', 'fca55d', 'fcf3b0'],
+		grey: ['2b2f36', '555b65', '7f8691', 'a7adb6', 'd0d4da', 'ffffff']
+	};
+	// Towards the sun: az = compass degrees clockwise from the top of the model, al = degrees above the horizon (x east, y up, z south)
+	M.sunDir = function (az, al) { var a = az * Math.PI / 180, e = al * Math.PI / 180; return [Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e)]; };
+	M.compass = function (az) { return ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round((((az % 360) + 360) % 360) / 45) % 8]; };
+	// Screen pixels per CSS pixel: sharp, but never more than maxPx pixels in all (a huge high-DPI window can cost the graphics memory) nor maxSide a side
+	M.pixelRatio = function (w, h, dpr, maxPx, maxSide) {
+		var r = Math.min(dpr || 1, 2, Math.sqrt(maxPx / Math.max(1, w * h)), maxSide / Math.max(1, w), maxSide / Math.max(1, h));
+		return Math.max(0.25, r);
+	};
+	// The brightness / contrast sliders for a saved picture: the same sums as the CSS filter brightness() contrast() on the page
+	M.toneLut = function (bri, con) {
+		var t = new Uint8ClampedArray(256); for (var i = 0; i < 256; i++) { var v = Math.min(1, i / 255 * bri / 100); t[i] = Math.round((((v - 0.5) * con / 100) + 0.5) * 255); } return t;
+	};
 	// settings kept in localStorage / the link
 	M.cleanState = function (s) {
 		s = s && typeof s === 'object' ? s : {};
@@ -56,13 +125,14 @@
 		o.mode = M.MODES.indexOf(s.mode) >= 0 ? s.mode : 'wipe';
 		o.w = isFinite(+s.w) ? M.clamp(+s.w, 0.02, 0.98) : 0.5;
 		o.u = s.u === 'ft' ? 'ft' : 'm';
-		o.lab = s.lab !== false; o.spin = !!s.spin; o.sh = s.sh !== false; o.ex = isFinite(+s.ex) ? M.clamp(+s.ex, 1, 3) : 1;
+		o.lab = s.lab !== false; o.spin = !!s.spin; o.sh = s.sh !== false; o.nomenu = !!s.nomenu; o.look = !!s.look; o.lside = s.lside === 'l' ? 'l' : 'r';
+		o.k = M.cleanLook(s.k);
 		return o;
 	};
-	M.toQuery = function (s) { return '?b=' + s.b + '&a=' + s.a + '&mode=' + s.mode; };
+	M.toQuery = function (s) { var k = M.encodeLook(s.k); return '?b=' + s.b + '&a=' + s.a + '&mode=' + s.mode + (k ? '&look=' + k : ''); };
 	M.fromQuery = function (q) {
 		var o = {}; String(q || '').replace(/^\?/, '').split('&').forEach(function (kv) { var p = kv.split('='); if (p[0]) o[decodeURIComponent(p[0])] = decodeURIComponent(p[1] || ''); });
-		var r = {}; if (o.b) r.b = o.b; if (o.a) r.a = o.a; if (o.mode) r.mode = o.mode; return r;
+		var r = {}; if (o.b) r.b = o.b; if (o.a) r.a = o.a; if (o.mode) r.mode = o.mode; if (o.look) r.k = M.decodeLook(o.look); return r;
 	};
 	if (typeof module !== 'undefined' && module.exports) module.exports = M; else root.MES911 = M;
 })(this);

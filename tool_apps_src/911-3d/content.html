@@ -1,7 +1,8 @@
 	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
 	<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.8.3/build/index.module.js"}}</script>
 	<div class="tu w3" id="w3">
-		<div class="tu-card w3-card">
+		<div class="tu-card w3-card" id="w3-card">
+			<div class="w3-menus" id="w3-menus">
 			<div class="w3-top">
 				<label class="w3-f"><span class="w3-k w3-kb">Before</span><select id="w3-b" aria-label="Before model"></select></label>
 				<label class="w3-f"><span class="w3-k w3-ka">After</span><select id="w3-a" aria-label="After model"></select></label>
@@ -25,21 +26,28 @@
 				<div class="w3-seg" role="group" aria-label="Units"><button type="button" data-u="m" aria-pressed="true">m</button><button type="button" data-u="ft" aria-pressed="false">ft</button></div>
 				<label class="w3-ck"><input type="checkbox" id="w3-lab" checked> Tower labels</label>
 				<label class="w3-ck"><input type="checkbox" id="w3-spin"> Spin</label>
-				<label class="w3-ck"><input type="checkbox" id="w3-sh" checked> Shadows</label>
 				<button type="button" class="w3-b" data-act="png" title="Save the view as a picture">🖼 PNG</button>
-				<button type="button" class="w3-b" data-act="link" title="Copy a link to these two models and this way of showing them">🔗 Link</button>
+				<button type="button" class="w3-b" data-act="link" title="Copy a link to these two models, this way of showing them and your display settings">🔗 Link</button>
+				<button type="button" class="w3-b w3-fold" data-act="fold" title="Hide the menus: only the picture stays (H)">⌃ Hide menus</button>
 				<span class="w3-vbtns" id="w3-vbtns"></span>
 			</div>
-			<div class="w3-stage" id="w3-stage" data-mes-stage data-mes-grip="mes-911-3d:h" data-mes-grip-min="260">
-				<canvas id="w3-cv" aria-label="3D view of the World Trade Center models: drag to turn, scroll or pinch to zoom, right-drag to move"></canvas>
+			</div>
+			<div class="w3-stage" id="w3-stage" data-mes-grip="mes-911-3d:h" data-mes-grip-min="260">
+				<canvas id="w3-cv" tabindex="0" aria-label="3D view of the World Trade Center models: drag to turn, scroll or pinch to zoom, right-drag to move; arrow keys turn, plus and minus zoom"></canvas>
 				<div class="w3-pins" id="w3-pins" aria-hidden="true"></div>
 				<div class="w3-mlab" id="w3-mlab" hidden></div>
 				<div class="w3-wipe" id="w3-wipe" tabindex="0" role="slider" aria-label="Wipe line: before on the left, after on the right" aria-valuemin="0" aria-valuemax="100"><span class="w3-wk">⇔</span><span class="w3-wl" id="w3-wl"></span><span class="w3-wr" id="w3-wr"></span></div>
 				<div class="w3-sidelab" id="w3-sidelab" hidden><span id="w3-sl"></span><span id="w3-sr"></span></div>
+				<div class="w3-tl"><button type="button" class="w3-ob" data-act="fold" title="Show the menus (H)">☰ Menus</button><button type="button" class="w3-ob" data-act="close" title="Back to the page (Esc)" aria-label="Back to the page">✕</button></div>
+				<div class="w3-tr"><button type="button" class="w3-ob" data-act="look" aria-pressed="false" aria-controls="w3-look" title="Colours, surface, light, background, height cuts (L)">🎨 Display</button></div>
+				<div class="w3-leg" id="w3-leg" hidden></div>
+				<div class="w3-look" id="w3-look" role="region" aria-label="Display options" hidden></div>
 				<div class="w3-note" id="w3-note" hidden></div>
 			</div>
+			<div class="w3-info">
 			<p class="w3-read" id="w3-read" aria-live="polite">Point at a building to see its height. Drag to turn, scroll or pinch to zoom, right-drag (or two fingers) to move.</p>
 			<p class="w3-mres" id="w3-mres" aria-live="polite"></p>
+			</div>
 			<div class="w3-about" id="w3-about"></div>
 		</div>
 
@@ -63,11 +71,13 @@
 			<h3>Questions</h3>
 			<dl>
 				<dt>Where do the models come from?</dt>
-				<dd>The print files and the LiDAR data were sent to MES by the person who printed MES's models (Munson 3D): the first pair from 2016, updated files from 2017-2018, and new models made from the October 2001 LiDAR in 2024. The photos are of MES's own prints.</dd>
+				<dd>The print files and the LiDAR data were sent to MES by the person who printed MES's models: the first pair from 2016, updated files from 2017-2018, and new models made from the October 2001 LiDAR in 2024. The photos are of MES's own prints.</dd>
 				<dt>Can I 3D print them?</dt>
 				<dd>Yes. Download the 3MF (or STL) and open it in your slicer, or press "Open in 3D Studio" to look at it, cut it or add text before you print.</dd>
 				<dt>How tall are the buildings in the after model?</dt>
 				<dd>Point at any spot to see its height above the street, or use Measure. Where the towers stood, the LiDAR shows the debris only a few storeys high.</dd>
+				<dt>Can I change how the models look?</dt>
+				<dd>Yes. Press 🎨 Display on the picture: ready-made looks, a colour for each model, colours by height with contour lines, outlines, the direction and strength of the light, the background, and cuts that hide everything above or below a height. "Rubble heights" spreads the colours over the lowest 60 m, which shows the shape of the debris. The settings are remembered in this browser, and 🔗 Link includes them.</dd>
 				<dt>Why is "north" not quite north?</dt>
 				<dd>The models follow the street grid of Lower Manhattan, which is turned about 29° from true north. "From the north" means from the top of the model.</dd>
 			</dl>
