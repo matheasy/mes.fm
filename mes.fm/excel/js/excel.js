@@ -4711,7 +4711,10 @@
 		return lib;
 	}
 	function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
-	function note(html, err) { var n = $("xl-note"); n.hidden = !html; n.innerHTML = html || ""; n.classList.toggle("is-err", !!err); }
+	function note(html, err) { var n = $("xl-note"); n.hidden = !html; n.innerHTML = html || ""; n.classList.toggle("is-err", !!err);
+		// a locked tab hides the note: an error (a file that can't be opened) shows in the lock form instead
+		var lm = err && curLocked() && document.querySelector("#xl-lockov .xl-pwmsg"); if (lm) { lm.className = "xl-pwmsg is-err"; lm.innerHTML = html; }
+	}
 	function download(blob, name) { var a = document.createElement("a"), u = URL.createObjectURL(blob); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 5000); }
 	function toast(msg) { var t = document.createElement("div"); t.className = "tu-toast tu-toast--show"; t.textContent = msg; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2600); }
 	var nf = function (n) { return Number(n).toLocaleString(); };
@@ -6987,7 +6990,7 @@
 		// a locked tab takes no keys, pastes or drops of cells (the lock form and the file tabs still work)
 		var guard = function (e) {
 			if (!curLocked()) return;
-			var t = e.target; if (t && t.closest && (t.closest("#xl-lockov") || t.closest("#xl-ftabs") || t.closest("#xl-addmenu"))) return;
+			var t = e.target; if (t && t.closest && (t.closest("#xl-lockov") || t.closest("#xl-ftabs") || t.closest("#xl-addmenu") || t.closest(".xl-pwbg"))) return;   // (.xl-pwbg: the password of another file being opened)
 			if (e.type === "keydown" && e.altKey && (e.key === "PageUp" || e.key === "PageDown")) return;
 			if (e.type === "keydown" && t && t.closest && !t.closest("#xl")) return;   // keys elsewhere on the page
 			e.stopPropagation(); if (e.type !== "keydown" || e.key !== "Tab") e.preventDefault();
