@@ -1,5 +1,5 @@
 /* MES Notes: pure helpers (window.MESNotes; node: require('./tool_apps_src/notes/lib.js'); tests tool_apps_src/notes-tests.js).
- * Library  = {v, books:[{id,name,color,c,u}], secs:[{id,book,name,color,o,c,u}], pages:[{id,sec,title,lv,o,c,u}], tomb:{id:ms}}
+ * Library  = {v, books:[{id,name,color,c,u}], secs:[{id,book,name,color,o,c,u}], pages:[{id,sec,title,lv,o,c,u}], tomb:{id:ms}, trash:[page meta + where it was, del, g, x]}
  * Page     = {id, u, bg, blocks:[{id,t,x,y,w,h,...}], ink:[{id,k:"pen"|"hl",c,s,p:[x,y,pressure,...]}]}
  *   block t: "text" (html), "img" (blob key or src, w/h), "video" (blob key), "embed" (url -> iframe or link card), "math" (tex)
  * Coordinates are CSS px at zoom 100%, from the page's top-left. Everything here runs in node too. */
@@ -22,15 +22,20 @@
 		now = now || Date.now();
 		var b = { id: N.uid(), name: "My Notebook", color: N.COLORS[2], c: now, u: now };
 		var s = { id: N.uid(), book: b.id, name: "Quick Notes", color: N.COLORS[0], o: 1, c: now, u: now };
-		return { v: 1, books: [b], secs: [s], pages: [], tomb: {} };
+		return { v: 1, books: [b], secs: [s], pages: [], tomb: {}, trash: [] };
 	};
 	N.normalize = function (L) {
 		if (!L || typeof L !== "object") return N.empty();
-		var out = { v: 1, books: [], secs: [], pages: [], tomb: {} }, now = Date.now(), seen = {};
+		var out = { v: 1, books: [], secs: [], pages: [], tomb: {}, trash: [] }, now = Date.now(), seen = {};
 		(L.books || []).forEach(function (b) { if (b && b.id && !seen[b.id]) { seen[b.id] = 1; out.books.push({ id: str(b.id, 40), name: str(b.name, 120) || "Notebook", color: str(b.color, 20) || N.COLORS[2], c: num(b.c, now), u: num(b.u, now) }); } });
 		(L.secs || []).forEach(function (s, i) { if (s && s.id && !seen[s.id]) { seen[s.id] = 1; var so = { id: str(s.id, 40), book: str(s.book, 40), name: str(s.name, 120) || "Section", color: str(s.color, 20) || N.COLORS[0], o: num(s.o, i + 1), c: num(s.c, now), u: num(s.u, now) }; if (s.tpl) so.tpl = str(s.tpl, 40); out.secs.push(so); } });
 		(L.pages || []).forEach(function (p, i) { if (p && p.id && !seen[p.id]) { seen[p.id] = 1; var po = { id: str(p.id, 40), sec: str(p.sec, 40), title: str(p.title, 300), lv: Math.max(0, Math.min(2, num(p.lv, 0) | 0)), o: num(p.o, i + 1), c: num(p.c, now), u: num(p.u, now) }; if (p.ext) po.ext = str(p.ext, 200); out.pages.push(po); } });
 		var t = L.tomb || {}; Object.keys(t).forEach(function (k) { if (isFinite(+t[k])) out.tomb[k] = +t[k]; });
+		(L.trash || []).forEach(function (e) {
+			if (!e || !e.id || !isFinite(+e.del) || seen[e.id]) return; seen[e.id] = 1;
+			var o = { id: str(e.id, 40), sec: str(e.sec, 40), title: str(e.title, 300), lv: Math.max(0, Math.min(2, num(e.lv, 0) | 0)), o: num(e.o, 1), c: num(e.c, now), u: num(e.u, now), sn: str(e.sn, 120), sc: str(e.sc, 20), so: num(e.so, 1), bk: str(e.bk, 40), bn: str(e.bn, 120), bc: str(e.bc, 20), del: +e.del, g: str(e.g, 40), gl: str(e.gl, 200) };
+			if (e.ext) o.ext = str(e.ext, 200); if (e.x) o.x = num(e.x, now); out.trash.push(o);
+		});
 		if (!out.books.length) { var e = N.empty(now); out.books = e.books; if (!out.secs.length) out.secs = e.secs; }
 		// orphans go to the first notebook / section
 		var bid = {}; out.books.forEach(function (b) { bid[b.id] = 1; });
@@ -320,29 +325,58 @@
 	};
 
 	/* ---------- backup / merge ---------- */
-	/* the whole library as one JSON object (pictures / videos go next to it in the zip as blobs/<key>) */
-	N.backup = function (L, pages) { return { app: "mes-notes", v: 1, saved: Date.now(), lib: L, pages: pages }; };
-	N.readBackup = function (o) {
+	/* the .mesnotes payload: every page of the library plus the trash's pages (a page purged from the trash is left out) */
+	N.backup = function (L, pages) { var want = N.wanted(L), out = {}; Object.keys(pages).forEach(function (k) { if (want[k]) out[k] = pages[k]; }); return { app: "mes-notes", v: 1, saved: Date.now(), lib: L, pages: out }; };
+	/* want(id, u) (optional): read only the pages it says yes to (a big notes file is not normalised in full on every look) */
+	N.readBackup = function (o, want) {
 		if (typeof o === "string") o = JSON.parse(o);
 		if (!o || o.app !== "mes-notes") throw new Error("This is not a MES Notes file.");
-		var pages = {}; Object.keys(o.pages || {}).forEach(function (k) { pages[k] = N.normPage(o.pages[k], k); });
-		return { lib: N.normalize(o.lib), pages: pages };
+		var pages = {}, us = {}; Object.keys(o.pages || {}).forEach(function (k) { us[k] = +(o.pages[k] || {}).u || 0; if (!want || want(k, us[k])) pages[k] = N.normPage(o.pages[k], k); });
+		return { lib: N.normalize(o.lib), pages: pages, us: us };
 	};
-	/* two libraries -> one: newest u wins per item, deletions (tomb) win over older edits; pages likewise (newer u). */
+	/* library B into library A, in place (the page holds on to A's objects): newest u wins per item, a deletion wins over older edits.
+	   A page that goes away without a trash entry (deleted by an older copy of the app) gets one here. -> true when A changed */
+	N.mergeInto = function (A, B, now) {
+		var ch = false; now = now || Date.now();
+		Object.keys(B.tomb || {}).forEach(function (k) { if (!(A.tomb[k] >= B.tomb[k])) { A.tomb[k] = B.tomb[k]; ch = true; } });
+		var tr = {}; A.trash.forEach(function (t) { tr[t.id] = t; });
+		(B.trash || []).forEach(function (t) {
+			var m = tr[t.id];
+			if (!m) { m = Object.assign({}, t); tr[t.id] = m; A.trash.push(m); ch = true; }
+			else if (t.del > m.del || (t.del === m.del && (t.x || 0) > (m.x || 0))) { Object.keys(m).forEach(function (k) { delete m[k]; }); Object.assign(m, t); ch = true; }
+		});
+		["pages", "secs", "books"].forEach(function (kind) {   // pages first: a trash entry needs their section's name
+			var map = {}, list = A[kind]; list.forEach(function (x) { map[x.id] = x; });
+			(B[kind] || []).forEach(function (y) {
+				if (A.tomb[y.id] >= y.u) return;
+				var x = map[y.id];
+				if (!x) { x = Object.assign({}, y); map[y.id] = x; list.push(x); ch = true; }
+				else if (y.u > x.u) { Object.keys(x).forEach(function (k) { delete x[k]; }); Object.assign(x, y); ch = true; }
+			});
+			var gone = list.filter(function (x) { return A.tomb[x.id] >= x.u; });
+			if (gone.length) {
+				if (kind === "pages") gone.forEach(function (p) { if (!tr[p.id]) { var e = N.trashEntry(A, p, A.tomb[p.id], "d" + A.tomb[p.id], ""); tr[p.id] = e; A.trash.push(e); } });
+				A[kind] = list.filter(function (x) { return gone.indexOf(x) < 0; }); ch = true;
+			}
+		});
+		/* a page that is back (undo, restore, edited after the deletion) is not in the trash */
+		var live = {}; A.pages.forEach(function (p) { live[p.id] = 1; });
+		var n = A.trash.length; A.trash = A.trash.filter(function (t) { return !live[t.id]; }); if (A.trash.length !== n) ch = true;
+		var cut = now - 400 * 864e5; Object.keys(A.tomb).forEach(function (k) { if (A.tomb[k] < cut) delete A.tomb[k]; });
+		/* never without a notebook or a section; pages of a section that is gone go to the first one */
+		var F = N.normalize(A); if (!A.books.length) A.books = F.books; if (!A.secs.length) A.secs = F.secs;
+		A.secs.forEach(function (s) { if (!N.find(A.books, s.book)) s.book = A.books[0].id; });
+		A.pages.forEach(function (p) { if (!N.find(A.secs, p.sec)) p.sec = A.secs[0].id; });
+		return ch;
+	};
+	/* two libraries -> a new one, with their pages (newer u) */
 	N.merge = function (A, B, pa, pb) {
-		var tomb = {}; [A.tomb, B.tomb].forEach(function (t) { Object.keys(t || {}).forEach(function (k) { tomb[k] = Math.max(tomb[k] || 0, t[k]); }); });
-		function m(la, lb) {
-			var map = {};
-			la.concat(lb).forEach(function (x) { var y = map[x.id]; if (!y || x.u > y.u) map[x.id] = x; });
-			return Object.keys(map).map(function (k) { return map[k]; }).filter(function (x) { return !(tomb[x.id] >= x.u); });
-		}
-		var L = N.normalize({ v: 1, books: m(A.books, B.books), secs: m(A.secs, B.secs), pages: m(A.pages, B.pages), tomb: tomb });
-		var pages = {}, keep = {}; L.pages.forEach(function (p) { keep[p.id] = 1; });
+		var L = N.normalize(JSON.parse(JSON.stringify(A))), pages = {}; N.mergeInto(L, N.normalize(B));
+		var keep = N.wanted(L);
 		[pa || {}, pb || {}].forEach(function (src) { Object.keys(src).forEach(function (k) { if (keep[k] && (!pages[k] || (src[k].u || 0) > (pages[k].u || 0))) pages[k] = src[k]; }); });
-		// tombstones older than 400 days are forgotten
-		var cut = Date.now() - 400 * 864e5; Object.keys(L.tomb).forEach(function (k) { if (L.tomb[k] < cut) delete L.tomb[k]; });
 		return { lib: L, pages: pages };
 	};
+	N.wanted = function (L) { var o = {}; L.pages.forEach(function (p) { o[p.id] = 1; }); L.trash.forEach(function (t) { if (!t.x) o[t.id] = 1; }); return o; };
 	N.blobKeys = function (pages) {
 		var out = {};
 		Object.keys(pages).forEach(function (k) {
@@ -350,7 +384,125 @@
 		});
 		return Object.keys(out);
 	};
-	N.sig = function (L) { var s = 0; L.books.concat(L.secs, L.pages).forEach(function (x) { s = (s * 31 + x.u + x.id.length) % 1e15; }); return s + ":" + L.pages.length + ":" + Object.keys(L.tomb).length; };
+	function hash(h, s) { for (var i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; }
+	/* a fingerprint of the library: the same whatever order the lists are in (two browsers keep them in different orders) */
+	N.sig = function (L) {
+		var a = []; ["books", "secs", "pages"].forEach(function (k) { L[k].forEach(function (x) { a.push(x.id + ":" + x.u); }); });
+		L.trash.forEach(function (t) { a.push("t" + t.id + ":" + t.del + ":" + (t.x || 0)); }); Object.keys(L.tomb).forEach(function (k) { a.push("d" + k + ":" + L.tomb[k]); });
+		a.sort(); var s = a.join("|"); return a.length + ":" + hash(2166136261, s) + ":" + hash(5381, s);
+	};
+
+	/* ---------- two copies of one page (two tabs, two browsers) ---------- */
+	N.cleanHtml = function (h) { return String(h || "").replace(/\u200B/g, "").replace(/<img\b[^>]*>/gi, function (t) { return /\bdata-key=/.test(t) ? t.replace(/\ssrc="blob:[^"]*"/, "") : t; }); };
+	N.itemSig = function (o) {
+		if (o.p) { var h = hash(2166136261, o.k + o.c + o.s), p = o.p; for (var i = 0; i < p.length; i++) h = Math.imul(h ^ Math.round(p[i] * 100), 16777619); return "s" + p.length + ":" + (h >>> 0); }
+		var k = Object.keys(o).filter(function (x) { return x[0] !== "_"; }).sort(), t = k.map(function (x) { return x + "=" + o[x]; }).join("\u0001"); return "b" + t.length + ":" + hash(2166136261, t) + ":" + hash(5381, t);
+	};
+	N.pageSigs = function (page) { var m = {}; page.blocks.concat(page.ink).forEach(function (o) { m[o.id] = N.itemSig(o); }); return { bg: page.bg, m: m }; };
+	/* base = pageSigs of the copy both started from; -> {blocks, ink, bg, took: ids that now show the other copy's version (or came from
+	   it), gone: ids the other copy removed, mine: true when the result still differs from theirs}. Changed on both sides = the newer page
+	   (always mine with keepMine). */
+	N.mergePage = function (base, mine, theirs, keepMine) {
+		var took = [], gone = [], differ = false, newer = keepMine || !(theirs.u > mine.u);
+		function lists(a, b) {
+			var bm = {}, am = {}, out = []; b.forEach(function (o) { bm[o.id] = o; });
+			a.forEach(function (o) {
+				am[o.id] = 1; var t = bm[o.id], s = N.itemSig(o), b0 = base.m[o.id];
+				if (!t) { if (b0 && b0 === s) gone.push(o.id); else { out.push(o); differ = true; } return; }
+				var ts = N.itemSig(t);
+				if (ts === s) { out.push(o); return; }
+				if (s === b0 || (ts !== b0 && !newer)) { out.push(t); took.push(t.id); } else { out.push(o); differ = true; }
+			});
+			b.forEach(function (o) { if (am[o.id]) return; var b0 = base.m[o.id]; if (b0 && b0 === N.itemSig(o)) { differ = true; return; } out.push(o); took.push(o.id); });
+			return out;
+		}
+		var bl = lists(mine.blocks, theirs.blocks), ink = lists(mine.ink, theirs.ink), bg = mine.bg;
+		if (mine.bg !== theirs.bg) { if (mine.bg === base.bg) bg = theirs.bg; else differ = true; }
+		return { blocks: bl, ink: ink, bg: bg, took: took, gone: gone, mine: differ };
+	};
+
+	/* ---------- trash (30 days) ---------- */
+	N.TRASH_DAYS = 30;
+	/* an entry = the page's own meta + the names it needs to go back where it was: sn / sc / so section name, colour, order; bk / bn / bc
+	   notebook; del = when, g = deleted together, gl = what was deleted ("Section "Limits""), x = removed for good (kept as a stub so another
+	   computer's copy does not bring it back) */
+	N.trashEntry = function (L, p, del, g, gl) {
+		var s = N.find(L.secs, p.sec) || {}, b = N.find(L.books, s.book) || {}, e = Object.assign({}, p, { sn: s.name || "", sc: s.color || "", so: s.o || 1, bk: s.book || "", bn: b.name || "", bc: b.color || "", del: del, g: g, gl: gl || "" });
+		return e;
+	};
+	/* delete pages (metas) from the library: into the trash */
+	N.trashPages = function (L, metas, label, now) {
+		var g = "g" + now + N.uid(4), ids = {}, es = metas.map(function (p) { ids[p.id] = 1; L.tomb[p.id] = now; return N.trashEntry(L, p, now, g, label); });
+		L.trash = L.trash.filter(function (t) { return !ids[t.id]; }).concat(es);
+		L.pages = L.pages.filter(function (p) { return !ids[p.id]; });
+		return g;
+	};
+	/* put pages back; their section / notebook is made again when it is gone. -> the metas */
+	N.trashRestore = function (L, ids, now) {
+		var out = [];
+		L.trash.filter(function (t) { return ids.indexOf(t.id) >= 0 && !t.x; }).sort(byO).forEach(function (t) {
+			var b = N.find(L.books, t.bk);
+			if (!N.find(L.secs, t.sec)) {
+				if (!b) { b = { id: t.bk || N.uid(), name: t.bn || "Notebook", color: t.bc || N.COLORS[2], c: now, u: now }; L.books.push(b); delete L.tomb[b.id]; }
+				L.secs.push({ id: t.sec || N.uid(), book: b.id, name: t.sn || "Restored pages", color: t.sc || N.COLORS[0], o: t.so || 1, c: now, u: now }); delete L.tomb[t.sec];
+			}
+			var p = { id: t.id, sec: t.sec, title: t.title, lv: t.lv, o: t.o, c: t.c, u: now }; if (t.ext) p.ext = t.ext;
+			delete L.tomb[t.id]; L.pages.push(p); out.push(p);
+		});
+		L.trash = L.trash.filter(function (t) { return !out.some(function (p) { return p.id === t.id; }); });
+		return out;
+	};
+	/* for good: the ids given, or (ids null) everything older than 30 days. -> the ids whose content can go */
+	N.trashPurge = function (L, ids, now) {
+		var out = [], cut = now - N.TRASH_DAYS * 864e5;
+		L.trash.forEach(function (t) { if (!t.x && (ids ? ids.indexOf(t.id) >= 0 : t.del < cut)) { t.x = now; t.title = ""; out.push(t.id); } });
+		L.trash = L.trash.filter(function (t) { return !(t.x && t.del < cut - 5 * 864e5); });
+		return out;
+	};
+	N.trashList = function (L) { return L.trash.filter(function (t) { return !t.x; }).sort(function (a, b) { return b.del - a.del || byO(a, b); }); };
+	N.daysLeft = function (del, now) { return Math.max(0, Math.ceil((del + N.TRASH_DAYS * 864e5 - now) / 864e5)); };
+
+	/* ---------- page versions ---------- */
+	/* how long versions stay: every one of the last day, then one an hour (a week), one a day (90 days), one a week; at most max. The newest
+	   of each slot is kept; starred ones always. list = [{k, t, star}] of ONE page -> the keys to drop */
+	N.thinVersions = function (list, now, max) {
+		var a = list.slice().sort(function (x, y) { return y.t - x.t; }), slot = {}, kept = 0, drop = [];
+		a.forEach(function (v) {
+			if (v.star) return; var age = now - v.t, w = age < 864e5 ? "" : age < 7 * 864e5 ? "h" + Math.floor(v.t / 36e5) : age < 90 * 864e5 ? "d" + Math.floor(v.t / 864e5) : "w" + Math.floor(v.t / (7 * 864e5));
+			if ((w && slot[w]) || kept >= (max || 60)) { drop.push(v.k); return; } if (w) slot[w] = 1; kept++;
+		});
+		return drop;
+	};
+	N.pageSize = function (p) { var n = 0; p.blocks.forEach(function (b) { n += b.t === "text" ? N.htmlText(b.html).length : 60; }); return { ink: p.ink.length, text: n }; };
+	/* a lot was removed in one go: keep what was there, whatever the clock says */
+	N.bigLoss = function (a, b) { var x = N.pageSize(a), y = N.pageSize(b); return (x.ink >= 15 && y.ink < x.ink * 0.75) || (x.text >= 200 && y.text < x.text * 0.75); };
+	N.VER_EVERY = 10 * 6e4;
+
+	/* ---------- handwriting that moves with the text ---------- */
+	/* The text box `id` grew by d (px, < 0 = shrank) at the line whose edge is thr. Ink is taken in groups (strokes that touch or nearly touch
+	   vertically, and the pictures they are written on, stay together): a group whose middle is below thr moves by d. When text went away
+	   (d < 0), thr is where the removed part ended and from is where it began: what sat inside it closes up to `from`. Ink over another
+	   text box belongs to that box. Text boxes right under this one move too, with their own ink.
+	   h = {blockId: height before}; -> {ink: {id: dy}, blocks: {id: dy}} */
+	N.followMoves = function (page, h, id, thr, from, d) {
+		var out = { ink: {}, blocks: {}, n: 0 }, me = N.find(page.blocks, id); if (!me || !d) return out;
+		var texts = page.blocks.filter(function (b) { return b.t === "text" && b.id !== id; }), hh = function (b) { return h[b.id] || b.h || 40; }, bot = me.y + hh(me), carried = {};
+		texts.forEach(function (b) { if (b.y >= bot - 4 && b.x < me.x + me.w && b.x + b.w > me.x) { carried[b.id] = 1; out.blocks[b.id] = d; out.n++; } });
+		function owner(x, y) { for (var i = 0; i < texts.length; i++) { var b = texts[i]; if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + hh(b)) return b.id; } return ""; }
+		var items = [];
+		page.ink.forEach(function (s) { var r = N.strokeBox(s); items.push({ k: "ink", id: s.id, a: r.y, b: r.y + r.h, o: owner(r.x + r.w / 2, r.y + r.h / 2) }); });
+		page.blocks.forEach(function (b) { if (b.t !== "text") items.push({ k: "blocks", id: b.id, a: b.y, b: b.y + hh(b), o: owner(b.x + b.w / 2, b.y + hh(b) / 2) }); });
+		items.forEach(function (it) { if (carried[it.o]) { out[it.k][it.id] = d; out.n++; } });
+		items = items.filter(function (it) { return !it.o; }).sort(function (x, y) { return x.a - y.a; });
+		var groups = [], g = null;
+		items.forEach(function (it) { if (!g || it.a > g.b + 6) { g = { a: it.a, b: it.b, l: [] }; groups.push(g); } g.l.push(it); g.b = Math.max(g.b, it.b); });
+		groups.forEach(function (q) {
+			var mid = (q.a + q.b) / 2, dy = 0;
+			if (mid >= thr) dy = d; else if (d < 0 && mid > from) dy = Math.min(0, Math.max(d, from - q.a));
+			if (dy) q.l.forEach(function (it) { out[it.k][it.id] = dy; out.n++; });
+		});
+		return out;
+	};
 
 	/* Type maths, then "=" and a space (or Enter): like OneNote, the sum before the "=" is worked out.
 	 * line = the text of the line up to the caret (it must end with "=", spaces allowed before it);

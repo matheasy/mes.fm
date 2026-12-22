@@ -64,7 +64,9 @@
 			$("nt-rwhat").querySelectorAll("button").forEach(function (b) { b.classList.toggle("is-on", b.dataset.v === o.what); });
 			$("nt-rwhatnote").textContent = o.what === "page"
 				? "Your browser asks what to share: pick this tab (" + (window.CropTarget ? "only the page is kept, without the lists and buttons" : "your browser films the whole tab") + "). Videos playing on the page are recorded with their sound."
-				: "Your browser asks which screen or window to share. To record the computer's sound, share a whole screen and tick “Also share system audio” (Windows and ChromeOS; on a Mac only a browser tab's sound can be shared).";
+				: "Your browser asks which screen or window to share. To record the computer's sound, share a whole screen and tick “Also share system audio” (Windows and ChromeOS; on a Mac only a browser tab's sound can be shared)." +
+				/* Chrome on a Mac hands the choice to macOS's own picker (a tinted screen with "Share Entire Screen" and Cancel). When that one offers no way to say yes, the page can't help: only Chrome's own picker can */
+				(/Macintosh/.test(navigator.userAgent) && !navigator.brave && /Chrome\//.test(navigator.userAgent) ? " Chrome on a Mac: if the screen turns blue with only a Cancel button, click the middle of the screen you want. If nothing happens, open chrome://flags/#use-sc-content-sharing-picker, choose Disabled and relaunch Chrome." : "");
 			$("nt-rsyslab").textContent = o.what === "page" ? "Record the sound of videos playing on the page" : "Record the computer's sound (if your browser offers it)";
 			$("nt-rsys").checked = o.sys; $("nt-rcam").checked = o.cam; $("nt-rhide").checked = o.hide; $("nt-rcount").checked = o.count; $("nt-rsecgo").checked = o.secgo; $("nt-rfmt").value = o.fmt;
 			$("nt-rhide").closest("label").hidden = o.what !== "page";

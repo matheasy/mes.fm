@@ -397,6 +397,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#nt .nt-seg button {border:0; background:var(--nt-card); color:var(--nt-ink); padding:0.45em 0.8em; font:inherit; font-size:0.9em; cursor:pointer; border-right:1px solid var(--nt-line);}
 	#nt .nt-seg button:last-child {border-right:0;}
 	#nt .nt-seg button.is-on {background:var(--nt-acc); color:#fff;}
+	html body.dark-mode #nt.nt .nt-seg button.is-on {color:#17181b;}
 	/* body */
 	#nt .nt-body {flex:1 1 0; display:flex; min-height:0; position:relative;}
 	#nt .nt-side {width:var(--nt-sw, 13.5em); flex:none; display:flex; flex-direction:column; background:var(--nt-side); border-right:1px solid var(--nt-line); position:relative; min-height:0;}
@@ -549,6 +550,33 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#nt .nt-rz--l:hover, #nt .nt-rz--b:hover {background:var(--nt-acc); opacity:0.45;}
 	#nt .nt-rz--c:hover, #nt .nt-rz--c:focus-visible {opacity:1; outline:2px solid var(--nt-acc); outline-offset:-2px;}
 	#nt .nt-pop--max .nt-rz {display:none;}
+	/* versions and trash */
+	#nt .nt-histp {width:min(76em, calc(100% - 1.2em)); height:calc(100% - 4em); overflow:hidden; display:flex; flex-direction:column;}
+	#nt .nt-histp[hidden] {display:none;}
+	#nt .nt-histp.nt-pop--max {position:fixed; inset:0; width:auto; height:auto; max-height:none; border:0; border-radius:0; z-index:2147483000;}
+	#nt .nt-htabs {display:flex; flex-wrap:wrap; align-items:center; gap:0.6em;}
+	#nt .nt-hkeep {border-color:var(--nt-line);}
+	#nt .nt-hbody {flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(14em, 21em) minmax(0, 1fr); gap:0.9em;}
+	#nt .nt-hlist {overflow:auto; border:1px solid var(--nt-line); border-radius:0.5em; padding:0.35em;}
+	#nt .nt-hday, #nt .nt-hgrp {font-size:0.85em; color:var(--nt-muted); padding:0.55em 0.5em 0.25em;}
+	#nt .nt-hgrp {display:flex; flex-wrap:wrap; align-items:center; gap:0.4em; color:var(--nt-ink); border-top:1px solid var(--nt-line); margin-top:0.4em;}
+	#nt .nt-hgrp .nt-b, #nt .nt-hempty {font-size:0.92em; border-color:var(--nt-line);}
+	#nt .nt-hrow {display:block; width:100%; text-align:left; border:0; border-radius:0.4em; background:none; color:var(--nt-ink); padding:0.45em 0.5em; cursor:pointer; font:inherit;}
+	#nt .nt-hrow:hover {background:var(--nt-hov);}
+	#nt .nt-hrow.is-on {background:var(--nt-sel);}
+	#nt .nt-hrow b {display:block; font-weight:600; overflow-wrap:anywhere;}
+	#nt .nt-hrow small {color:var(--nt-muted); font-size:0.84em;}
+	#nt .nt-hview {min-width:0; min-height:0; display:flex; flex-direction:column; gap:0.5em;}
+	#nt .nt-hacts {display:flex; flex-wrap:wrap; gap:0.45em;}
+	#nt .nt-hprev {flex:1 1 auto; min-height:0; overflow:auto; border:1px solid var(--nt-line); border-radius:0.5em; background:var(--nt-paper);}
+	#nt .nt-hsheet {position:relative; overflow:hidden;}
+	#nt .nt-hpage {position:relative; transform-origin:0 0; color:var(--nt-ink);}
+	#nt .nt-htitle {position:absolute; left:48px; top:26px; font-size:28px;}
+	#nt .nt-hpage .nt-blk {position:absolute; pointer-events:none;}
+	#nt .nt-trashb {margin-top:0;}
+	@media (max-width:760px) {
+		#nt .nt-hbody {grid-template-columns:minmax(0, 1fr); grid-template-rows:minmax(7em, 2fr) 3fr;}
+	}
 	#nt .nt-rroom.is-low {color:#a33a00; font-weight:600;}
 	html body.dark-mode #nt .nt-rroom.is-low {color:#ffb27a;}
 	#nt .nt-recsecn {font-size:0.85em; font-variant-numeric:tabular-nums; white-space:nowrap;}
@@ -1104,6 +1132,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<div class="nt-seg" id="nt-bgseg"><button type="button" data-bg="none">None</button><button type="button" data-bg="lines">Lines</button><button type="button" data-bg="grid">Grid</button><button type="button" data-bg="dots">Dots</button></div>
 					<div class="nt-mh">Typing</div>
 					<label class="nt-chk"><input type="checkbox" id="nt-o-calc"> Work out sums: type 4*5+sqrt(9) = then a space (<a href="/calculator" target="_blank" rel="noopener">Calculator ↗</a>)</label>
+					<label class="nt-chk"><input type="checkbox" id="nt-o-follow"> Handwriting and pictures move with the text: add or remove a line and what is written below it moves too</label>
 					<div class="nt-mh">Pen</div>
 					<label class="nt-chk"><input type="checkbox" id="nt-o-press"> Thicker when I press harder</label>
 					<label class="nt-chk"><input type="checkbox" id="nt-o-autopen"> A pen writes even in Type mode</label>
@@ -1130,6 +1159,10 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<div class="nt-mh">Save these notes to your cloud</div>
 					<button type="button" data-file="keep">💾 Save to a file and keep it saved (AutoSave)</button>
 					<div class="nt-cloudrow" id="nt-cloudrow"></div>
+					<div class="nt-mh">Earlier versions</div>
+					<button type="button" data-file="versions">🕘 Versions of this page or section</button>
+					<button type="button" data-file="trash">🗑 Trash (deleted pages, 30 days)</button>
+					<button type="button" data-file="daily" id="nt-dailybtn">📁 Keep a backup folder (one copy for each day)</button>
 					<div class="nt-mh">Files</div>
 					<button type="button" data-file="backup">⬇ Download all notes (.mesnotes)</button>
 					<button type="button" data-file="restore">⬆ Open a .mesnotes file (adds to these)</button>
@@ -1155,6 +1188,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<input type="search" class="nt-search" id="nt-q" placeholder="Search all notes (Ctrl+E)" aria-label="Search all notes" autocomplete="off">
 				<div class="nt-secs" id="nt-secs" role="listbox" aria-label="Sections"></div>
 				<button type="button" class="nt-add" id="nt-addsec">＋ Section</button>
+				<button type="button" class="nt-add nt-trashb" id="nt-trashbtn" title="Deleted pages, kept for 30 days">🗑 Trash</button>
 				<div class="nt-grip nt-grip--side" id="nt-sgrip" role="separator" aria-orientation="vertical" aria-label="Width of the notebook list" tabindex="0" title="Drag to make it wider or narrower (double-click = normal width)"></div>
 			</aside>
 			<aside class="nt-pagesp" id="nt-pagesp" aria-label="Pages">
@@ -1200,6 +1234,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<li><b>Indent</b>: <kbd>Tab</kbd> moves a line right, <kbd>Shift</kbd>+<kbd>Tab</kbd> moves it back (or ⇥ ⇤). In a list it makes a sub-point.</li>
 					<li><b>Lists</b>: type <kbd>-</kbd> or <kbd>1.</kbd> then a space.</li>
 					<li><b>Sums</b>: type <code>4*5+sqrt(9) =</code> and a space: the answer is filled in (⚙ View to turn off).</li>
+					<li><b>Handwriting moves with the text</b>: press <kbd>Enter</kbd> above your writing and everything below that line moves down with it (⚙ View to turn off).</li>
 					<li>Paste a web address and it becomes a link. <kbd>Ctrl</kbd>+<kbd>K</kbd> links selected words.</li>
 				</ul></section>
 				<section><h3>∑ Equations</h3><ul>
@@ -1223,6 +1258,8 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<li><b>Contents</b>: <i>Headings</i> lists the headings, <i>Everything</i> also lists the lines between them.</li>
 					<li>Drag pages to reorder them; right-click a page to make it a subpage or a section's template page.</li>
 					<li><kbd>Ctrl</kbd>+<kbd>E</kbd> searches every page.</li>
+					<li><b>🕘 Versions</b> (right-click a page or section, or the 📂 menu) shows how it was earlier and puts it back. <b>🗑 Trash</b> keeps deleted pages for 30 days.</li>
+					<li>Notes can be open in two tabs or browsers: they stay in step. A page open in both shows what you do in the other one.</li>
 				</ul></section>
 				<section><h3>● Recording and saving</h3><ul>
 					<li><b>● Record</b> makes a video of the page with your voice, the pen and a camera circle.</li>
@@ -1418,7 +1455,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/cloud-files.js?v=3" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/main_js/select-search.js?v=1" defer></script><script src="/main_js/mini-player.js?v=2" defer></script><script src="/main_js/num-step.js" defer></script><script src="/notes/js/notes.js?v=25" defer></script>
+	<script src="/main_js/cloud-files.js?v=4" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/main_js/select-search.js?v=1" defer></script><script src="/main_js/mini-player.js?v=2" defer></script><script src="/main_js/num-step.js" defer></script><script src="/notes/js/notes.js?v=26" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

@@ -21,28 +21,57 @@
 			}).then(api.pagesAll).then(function (pages) {
 				var L = api.lib(), keys = N.blobKeys(pages);
 				Object.keys(pages).forEach(function (k) { pages[k].ink.forEach(function (s) { delete s._b; }); });
-				var files = [{ name: "notes.json", data: new TextEncoder().encode(JSON.stringify(N.backup(L, pages))) }];
-				return keys.reduce(function (pr, k) { return pr.then(function () { return api.blobGet(k).then(function (b) { if (!b) return; if (b.size > 80 * 1048576) { api.toast("A video over 80 MB is kept only in this browser (too big for the notes file)."); return; } return b.arrayBuffer().then(function (ab) { files.push({ name: "blobs/" + k + "|" + (b.type || "application/octet-stream").replace(/[^\w.+\/-]/g, ""), data: new Uint8Array(ab) }); }); }); }); }, Promise.resolve()).then(function () { return I.zipStore(files); });
+				/* what the file will hold, taken now: a change made while it is being written still counts as unsaved */
+				var bk = N.backup(L, pages); keys = N.blobKeys(bk.pages); made = { sig: N.sig(L), us: {} }; Object.keys(bk.pages).forEach(function (k) { made.us[k] = bk.pages[k].u; });
+				var files = [{ name: "notes.json", data: new TextEncoder().encode(JSON.stringify(bk)) }];
+				return keys.reduce(function (pr, k) { return pr.then(function () { return api.blobGet(k).then(function (b) { if (!b) return; if (b.size > 80 * 1048576) { api.toast("A video over 80 MB is kept only in this browser (too big for the notes file)."); return; } return b.arrayBuffer().then(function (ab) { files.push({ name: "blobs/" + k + "|" + (b.type || "application/octet-stream").replace(/[^\w.+\/-]/g, ""), data: new Uint8Array(ab) }); }); }); }); }, Promise.resolve()).then(function () { return api.history ? api.history.forFile() : []; }).then(function (v) { return I.zipStore(files.concat(v)); });
 			});
 		}
-		function readBackup(u8) {
+		var made = null;
+		function readBackup(u8, want) {
 			var ents = I.zipRead(u8); if (!ents) throw new Error("This is not a MES Notes file.");
 			var main = ents.filter(function (e) { return e.name === "notes.json"; })[0]; if (!main) throw new Error("This is not a MES Notes file.");
-			var o = N.readBackup(new TextDecoder().decode(main.data)), blobs = [];
-			ents.forEach(function (e) { var m = /^blobs\/([\w-]+)\|(.*)$/.exec(e.name); if (m) blobs.push({ key: m[1], blob: new Blob([e.data], { type: m[2] }) }); });
-			o.blobs = blobs; return o;
+			var o = N.readBackup(new TextDecoder().decode(main.data), want), blobs = [], ver = {}, vi = null;
+			ents.forEach(function (e) {
+				var m = /^blobs\/([\w-]+)\|(.*)$/.exec(e.name); if (m) { blobs.push({ key: m[1], type: m[2], data: e.data }); return; }
+				m = /^ver\/([\w-]+)$/.exec(e.name); if (m) ver[m[1]] = e.data; else if (e.name === "versions.json") { try { vi = JSON.parse(new TextDecoder().decode(e.data)); } catch (x) { /* the notes are fine without them */ } }
+			});
+			o.blobs = blobs; o.versions = vi; o.verData = ver; return o;
 		}
-		function mergeIn(o, label) {
-			return api.flushAll().then(api.pagesAll).then(function (mine) {
-				var M = N.merge(api.lib(), o.lib, mine, o.pages);
-				return api.blobKeys().then(function (have) {
-					return Promise.all(o.blobs.filter(function (b) { return have.indexOf(b.key) < 0; }).map(function (b) { return api.blobPut(b.key, b.blob); }));
-				}).then(function () {
-					var ch = Object.keys(M.pages).filter(function (k) { return M.pages[k] !== mine[k]; });
-					return Promise.all(ch.map(function (k) { return api.pagePut(M.pages[k]); })).then(function () {
-						var gone = Object.keys(mine).filter(function (k) { return !M.pages[k] && !N.find(M.lib.pages, k); });
-						return Promise.all(gone.map(api.pageDel));
-					}).then(function () { api.setLib(M.lib); if (label) api.toast(label); return ch.length; });
+		/* the notes of a file join the ones here (nothing here is written over): the library with N.mergeInto, each page's newer copy wins. A page
+		   changed both here and there since the last look (syncU) keeps its older copy as a version. sync = the linked file itself. */
+		var syncU = null, uT = 0;
+		function getSync() { return syncU ? Promise.resolve(syncU) : api.kvGet("cloudsync").then(function (x) { return (syncU = x || {}); }, function () { return (syncU = {}); }); }
+		function setSync(us) { syncU = us; clearTimeout(uT); uT = setTimeout(function () { api.kvPut("cloudsync", syncU).catch(function () { }); }, 300); }
+		function mergeIn(u8, label, sync) {
+			var both = [], n = 0, o;
+			return api.flushAll().then(getSync).then(function (su) {
+				var here = {}; api.lib().pages.concat(api.lib().trash).forEach(function (p) { here[p.id] = p.u; });
+				o = readBackup(u8, function (id, u) { return !(sync && su[id] === u && here[id] != null); });
+				return api.blobKeys();
+			}).then(function (have) {
+				var h = {}; have.forEach(function (k) { h[k] = 1; });
+				return o.blobs.filter(function (b) { return !h[b.key]; }).reduce(function (pr, b) { return pr.then(function () { return api.blobPut(b.key, new Blob([b.data], { type: b.type })); }); }, Promise.resolve());
+			}).then(function () {
+				var ch = N.mergeInto(api.lib(), o.lib), want = N.wanted(api.lib());
+				return Object.keys(o.pages).filter(function (k) { return want[k]; }).reduce(function (pr, k) {
+					return pr.then(function () { return api.pageGet(k); }).then(function (mine) {
+						var t = o.pages[k], su = sync ? syncU[k] : undefined;
+						if (mine && mine.u === t.u) return;
+						var clash = mine && (!sync || su == null || (mine.u !== su && t.u !== su)), lose = mine && (t.u > mine.u ? mine : t);
+						if (clash && su != null) both.push(k);
+						return (clash && api.history ? api.history.take(Object.assign({}, lose, { id: k })) : Promise.resolve()).then(function () {
+							if (mine && t.u <= mine.u) return; n++;
+							return api.pagePut(t).then(function () { api.tell({ t: "page", id: k }); if (api.page() && api.page().id === k) return api.pullPage(); });
+						});
+					});
+				}, Promise.resolve()).then(function () {
+					if (sync) setSync(o.us);
+					if (o.versions && api.history) api.history.addFile(o.versions, function (k) { return o.verData[k]; });
+					if (ch) { api.touchLibQuiet(); api.repaintLib(); }
+					if (label) api.toast(label);
+					else if (both.length) { var m = N.find(api.lib().pages, both[0]); api.toast("“" + N.untitled(m) + "” was changed in two places. The newer one is shown; the other is in 🕘 Versions."); }
+					return o;
 				});
 			});
 		}
@@ -51,22 +80,29 @@
 		/* ---------- cloud ---------- */
 		var cdoc = { name: "MES Notes.mesnotes" }, cloudSig = null, CKEY = "mes-notes:cloud";
 		var cloud = window.MESCloud ? window.MESCloud.attach({
-			app: "notes", folder: "MES Apps/Notes", what: "notes file", title: "MES Notes", defExt: "mesnotes", btnClass: "tu-btn tu-btn--ghost", mount: $("nt-cloudrow"), statusBefore: $("nt-filebtn"), replaces: true,
+			app: "notes", folder: "MES Apps/Notes", what: "notes file", title: "MES Notes", defExt: "mesnotes", btnClass: "tu-btn tu-btn--ghost", mount: $("nt-cloudrow"), statusBefore: $("nt-filebtn"),
 			toast: function (t) { api.toast(t); },
 			exts: [".mesnotes"], accept: [{ description: "MES Notes", accept: { "application/zip": [".mesnotes"] } }],
 			doc: function () { return cdoc; }, name: function (d) { return d.name || "MES Notes.mesnotes"; },
 			bytes: function () { return makeBackup(); },
-			open: function (u8, name) { cdoc = { name: name }; cloudSig = null; setTimeout(function () { try { mergeIn(readBackup(u8), "Opened " + name + ".").then(function () { keep(); if (cloud) cloud.changed(cdoc); if (api.paintState) api.paintState(); }); } catch (e) { api.toast(e.message); } }, 0); return cdoc; },
+			open: function (u8, name) { cdoc = { name: name }; cloudSig = null; setTimeout(function () { mergeIn(u8, "Opened " + name + ".", true).then(function (o) { cloudSig = N.sig(o.lib); keep(); if (cloud) { cloud.refresh(); if (api.cloudDirty()) cloud.changed(cdoc); } if (api.paintState) api.paintState(); }).catch(function (e) { api.toast(e.message || String(e)); }); }, 0); return cdoc; },
+			/* the file was changed by another browser or computer: its notes join these (no "which one do you keep?"), then the result is saved */
+			merge: function (u8) { return mergeIn(u8, "", true).then(function (o) { cloudSig = N.sig(o.lib); keep(); if (api.paintState) api.paintState(); }); },
+			busy: function () { return api.busy(); },
 			dirty: function () { return cloudSig !== N.sig(api.lib()); },
 			markDirty: function () { cloudSig = null; },
-			saved: function (d, name) { d.name = name; cloudSig = N.sig(api.lib()); keep(); if (api.paintState) api.paintState(); }
+			saved: function (d, name) { d.name = name; cloudSig = made ? made.sig : N.sig(api.lib()); if (made) setSync(made.us); keep(); var l = cloud && cloud.link(d); if (l) api.tell({ t: "cloud", p: l.p, name: l.name, ref: l.p === "file" ? "" : l.ref, ver: l.ver, sig: cloudSig, us: syncU }); if (api.paintState) api.paintState(); setTimeout(daily, 1500); }
 		}) : null;
-		function keep() { var l = cloud && cloud.link(cdoc); try { if (l) localStorage.setItem(CKEY, JSON.stringify({ p: l.p, ref: l.ref, name: l.name, ver: l.ver, hid: l.hid || cdoc.__mclId, dir: l.dir })); } catch (e) { /* ignore */ } }
+		function keep() { var l = cloud && cloud.link(cdoc); try { if (l) localStorage.setItem(CKEY, JSON.stringify({ p: l.p, ref: l.ref, name: l.name, ver: l.ver, hid: l.hid || cdoc.__mclId, dir: l.dir, sig: cloudSig })); } catch (e) { /* ignore */ } }
 		api.cloud = cloud; api.cloudDoc = function () { return cdoc; }; api.cloudDirty = function () { return cloudSig !== N.sig(api.lib()); };
 		(function relink() {
 			var k = null; try { k = JSON.parse(localStorage.getItem(CKEY) || "null"); } catch (e) { /* ignore */ }
 			if (!k || !cloud) return;
-			function put(ref) { cdoc = { name: k.name, __mcl: { p: k.p, ref: ref, name: k.name, ver: k.ver, at: Date.now(), hid: k.hid || undefined, dir: k.dir } }; cloudSig = N.sig(api.lib()); cloud.refresh(); if (api.paintState) api.paintState(); }
+			function put(ref) { cdoc = { name: k.name, __mcl: { p: k.p, ref: ref, name: k.name, ver: k.ver, at: Date.now(), hid: k.hid || undefined, dir: k.dir } }; cloudSig = k.sig || N.sig(api.lib()); cloud.refresh(); if (api.paintState) api.paintState(); setTimeout(function () { cloud.check(cdoc); if (api.cloudDirty()) cloud.changed(cdoc); }, 800); }
+			/* another tab saved the same file: nothing left to do here */
+			api.cloudSaved = function (m) { var l = cloud.link(cdoc); if (!l || l.p !== m.p || l.name !== m.name || (m.ref && m.ref !== l.ref)) return; l.ver = m.ver; l.remote = null; l.at = Date.now(); cloudSig = m.sig; if (m.us) syncU = m.us; cloud.refresh(); if (api.paintState) api.paintState(); };
+			/* notes that came from another tab: that tab saves them; look again later in case it was closed first */
+			var fT = 0; api.foreign = function () { cloud.refresh(); clearTimeout(fT); fT = setTimeout(function () { if (cloud.linked(cdoc) && api.cloudDirty()) cloud.changed(cdoc); }, 15000); };
 			if (k.p !== "file") return put(k.ref);
 			if (!k.hid || !window.indexedDB) return;
 			var rq = indexedDB.open("mes-cloud", 1); rq.onupgradeneeded = function () { rq.result.createObjectStore("h"); };
@@ -74,6 +110,36 @@
 		})();
 		if (!cloud) $("nt-cloudrow").innerHTML = '<p class="tu-note">The cloud script did not load. Reload the page to try again.</p>';
 		var cT = 0; api.onChange(function () { if (!cloud || !cloud.linked(cdoc)) return; clearTimeout(cT); cT = setTimeout(function () { cloud.changed(cdoc); }, 2500); });
+
+		/* ---------- a folder with a copy for each day of the week ---------- */
+		/* "MES Notes backups" in a folder the person picks, or "Backups" beside the notes file in the cloud account: MES Notes Monday.mesnotes ...
+		   Sunday, so at most seven files, each written over a week later (only ever these names, in that folder). One copy a day, after a save. */
+		var DKEY = "mes-notes:daily", dBusy = false;
+		function dget() { try { return JSON.parse(localStorage.getItem(DKEY) || "null") || {}; } catch (e) { return {}; } }
+		function dset(o) { try { localStorage.setItem(DKEY, JSON.stringify(o)); } catch (e) { /* ignore */ } dpaint(o); }
+		function dpaint(o) { var b = $("nt-dailybtn"); if (b) b.textContent = o.mode ? "📁 Daily backups: on, in " + (o.where || "your folder") + (o.need ? " (click to allow again)" : "") : "📁 Keep a backup folder (one copy for each day)"; }
+		function dname(d) { return "MES Notes " + ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][d.getDay()] + ".mesnotes"; }
+		function daily(force) {
+			var o = dget(), d = new Date(), day = d.toDateString(); if (!o.mode || dBusy || (!force && (o.day === day || o.need))) return Promise.resolve();
+			dBusy = true; var nm = dname(d), job;
+			if (o.mode === "dir") job = api.kvGet("dailydir").then(function (h) {
+				if (!h) throw new Error("Pick the backup folder again.");
+				return h.queryPermission({ mode: "readwrite" }).then(function (p) { if (p !== "granted") { o.need = 1; dset(o); return null; }
+					return makeBackup().then(function (u8) { return h.getDirectoryHandle("MES Notes backups", { create: true }).then(function (b) { return b.getFileHandle(nm, { create: true }); }).then(function (f) { return f.createWritable(); }).then(function (w) { return w.write(u8).then(function () { return w.close(); }); }); }).then(function () { return 1; }); });
+			});
+			else { var l = cloud && cloud.link(cdoc); if (!l || l.p !== o.mode) { dBusy = false; return Promise.resolve(); }
+				var P = cloud.providers[l.p], dir = (l.dir || "") + "/Backups"; job = makeBackup().then(function (u8) { return P.list(dir).then(function (a) { var x = a.filter(function (f) { return f.name === nm; })[0]; return P.write(x ? x.ref : null, nm, u8, x ? x.ver : null, false, dir); }); }).then(function () { return 1; }); }
+			return job.then(function (ok) { dBusy = false; if (ok) { o.day = day; o.need = 0; dset(o); if (force) api.toast("Backup saved: " + nm + ". A new one is made each day you change your notes."); } }).catch(function (e) { dBusy = false; api.toast("The daily backup was not saved: " + (e.message || e)); });
+		}
+		api.dailyFolder = function () {
+			var o = dget(), l = cloud && cloud.link(cdoc);
+			if (o.need && o.mode === "dir") { api.kvGet("dailydir").then(function (h) { return h.requestPermission({ mode: "readwrite" }); }).then(function (p) { if (p === "granted") { o.need = 0; dset(o); daily(true); } }).catch(function (e) { api.toast(e.message || e); }); return; }
+			if (o.mode) { api.ask({ confirm: true, title: "Stop the daily backups?", text: "The copies already made stay where they are.", ok: "Stop them" }).then(function (y) { if (y) dset({}); }); return; }
+			if (l && l.p !== "file") { dset({ mode: l.p, where: cloud.providers[l.p].name + " › Backups" }); daily(true); return; }
+			if (!window.showDirectoryPicker) { api.toast("This browser can't write into a folder (Brave: turn on brave://flags/#file-system-access-api). With your notes in OneDrive, Dropbox or Google Drive the backups go there."); return; }
+			window.showDirectoryPicker({ id: "mes-notes-backup", mode: "readwrite", startIn: "documents" }).then(function (h) { return api.kvPut("dailydir", h).then(function () { dset({ mode: "dir", where: h.name + " › MES Notes backups" }); return daily(true); }); }).catch(function (e) { if (e && e.name !== "AbortError") api.toast(e.message || String(e)); });
+		};
+		dpaint(dget()); var dT = 0; api.onChange(function () { clearTimeout(dT); dT = setTimeout(daily, 60000); });
 
 		/* ---------- files ---------- */
 		var fany = $("nt-fany");
@@ -91,7 +157,7 @@
 			fs.reduce(function (pr, f) {
 				return pr.then(function () {
 					var n = f.name.toLowerCase();
-					if (/\.mesnotes$/.test(n) || only === "mesnotes") return f.arrayBuffer().then(function (ab) { return mergeIn(readBackup(new Uint8Array(ab)), "Added the notes from " + f.name + "."); });
+					if (/\.mesnotes$/.test(n) || only === "mesnotes") return f.arrayBuffer().then(function (ab) { return mergeIn(new Uint8Array(ab), "Added the notes from " + f.name + "."); });
 					if (/\.one(pkg)?$/.test(n)) { api.toast("OneNote's .one files can't be read in a browser: use “Sign in with Microsoft”, or export from OneNote as Word or PDF."); return; }
 					if (/\.docx$/.test(n)) return docx(f);
 					if (/\.pdf$/.test(n) || f.type === "application/pdf") return api.newPage(base(f.name)).then(function () { return api.pdfToPage(f, api.page(), { x: 48, y: 110 }); });

@@ -89,4 +89,43 @@ eq(ac("a == b ="), null, "== text"); eq(ac("1/0 ="), null, "divide by zero"); eq
 eq(ac("x <="), null, "<="); eq(ac("no equals"), null, "no ="); eq(ac("e-mail ="), null, "e-mail");
 eq(N.calcInsert("4*5=", "20"), "20", "insert no space"); eq(N.calcInsert("4*5 =", "20"), " 20", "insert copies space");
 eq(N.calcInsert("4*5 = ", "20"), "20", "insert after typed space");
+/* ---------- joining two copies, trash, versions, ink that moves with the text ---------- */
+(function () {
+	var D = 864e5, T = Date.now(), J = function (o) { return JSON.parse(JSON.stringify(o)); };
+	function lib() { return N.normalize({ books: [{ id: "b", name: "Math", u: 1, c: 1 }], secs: [{ id: "s", book: "b", name: "Limits", color: "#111", u: 1, c: 1, o: 1 }, { id: "s2", book: "b", name: "Other", u: 1, c: 1, o: 2 }], pages: [{ id: "p1", sec: "s", title: "One", o: 1, u: 10, c: 1 }, { id: "p2", sec: "s", title: "Two", o: 2, u: 10, c: 1 }], tomb: {} }); }
+	var A = lib(), B = lib(), ref = N.find(A.pages, "p1");
+	ok(N.mergeInto(A, B) === false, "same libraries: nothing changed"); ok(N.sig(A) === N.sig(B), "same sig");
+	N.find(B.pages, "p1").title = "One!"; N.find(B.pages, "p1").u = 20; B.pages.push({ id: "p3", sec: "s", title: "Three", lv: 0, o: 3, c: 5, u: 5 }); N.find(A.pages, "p2").title = "Two!"; N.find(A.pages, "p2").u = 30;
+	ok(N.mergeInto(A, B), "changed"); ok(N.find(A.pages, "p1") === ref && ref.title === "One!", "same object, new title"); ok(N.find(A.pages, "p2").title === "Two!" && N.find(A.pages, "p3"), "both kept");
+	N.mergeInto(B, A); ok(N.sig(A) === N.sig(B), "converged"); B.pages.reverse(); ok(N.sig(A) === N.sig(B), "sig does not mind the order"); ok(N.mergeInto(A, B) === false && N.mergeInto(B, A) === false, "no ping-pong");
+	// trash
+	N.trashPages(A, A.pages.filter(function (p) { return p.id !== "p3"; }), "Section x", T); ok(A.pages.length === 1 && N.trashList(A).length === 2 && A.trash[0].sn === "Limits" && A.trash[0].bn === "Math", "into the trash");
+	ok(N.wanted(A).p1 === 1, "trash content is kept"); N.mergeInto(B, A); ok(B.pages.length === 1 && N.trashList(B).length === 2 && N.sig(A) === N.sig(B), "the trash travels");
+	A.secs = A.secs.filter(function (s) { return s.id !== "s"; }); A.tomb.s = T; A.pages.forEach(function (p) { p.sec = "s2"; });
+	var back = N.trashRestore(A, ["p1"], T + 5); ok(back.length === 1 && N.find(A.secs, "s").name === "Limits" && N.find(A.pages, "p1").title === "One!", "back, with its section");
+	N.mergeInto(B, A); ok(N.find(B.pages, "p1") && N.trashList(B).length === 1, "back on the other side too"); N.mergeInto(A, B); ok(N.find(A.pages, "p1"), "and stays back");
+	eq(N.trashPurge(A, ["p2"], T + 9), ["p2"], "purge"); ok(!N.trashList(A).length && !N.wanted(A).p2, "gone"); N.mergeInto(B, A); N.mergeInto(A, B); ok(!N.trashList(A).length && !N.trashList(B).length, "a purge is not undone by the other copy");
+	var C = lib(); N.trashPages(C, [C.pages[0]], "", T - 31 * D); N.trashPages(C, [C.pages[0]], "", T - 29 * D); eq(N.trashPurge(C, null, T), ["p1"], "after 30 days"); ok(N.daysLeft(T - 29 * D, T) === 1, "days left");
+	var O = lib(); O.tomb.p1 = T; O.pages.shift(); var E = lib(); N.mergeInto(E, O); ok(N.trashList(E).length === 1 && E.trash[0].sn === "Limits", "deleted by an older copy of the app: still in the trash");
+	ok(N.normalize(J(A)).trash.length === A.trash.length, "trash survives saving"); var bk = N.backup(E, { p1: { u: 1 }, p2: { u: 1 }, junk: { u: 1 } }); eq(Object.keys(bk.pages).sort(), ["p1", "p2"], "the file holds pages + trash only");
+	eq(Object.keys(N.readBackup(bk, function (id) { return id === "p2"; }).pages), ["p2"], "read only what is wanted");
+	// one page in two tabs
+	function st(id, y) { return { id: id, k: "pen", c: "auto", s: 2, p: [10, y, 0.5, 60, y, 0.5] }; } function tx(id, y, h, html) { return { id: id, t: "text", x: 40, y: y, w: 600, html: html || "x" }; }
+	var P0 = { id: "p", u: 1, bg: "none", blocks: [tx("t", 100), tx("u", 900)], ink: [st("a", 10), st("b", 20), st("c", 30)] }, g = N.pageSigs(P0), me = J(P0), th = J(P0);
+	me.u = 5; me.ink.push(st("mine", 40)); me.ink = me.ink.filter(function (s) { return s.id !== "a"; }); me.blocks[0].html = "mine"; th.u = 6; th.ink.push(st("theirs", 50)); th.ink = th.ink.filter(function (s) { return s.id !== "b"; }); th.blocks[1].html = "theirs"; th.bg = "grid";
+	var r = N.mergePage(g, me, th); eq(r.ink.map(function (s) { return s.id; }), ["c", "mine", "theirs"], "ink of both, erasures of both"); eq(r.blocks.map(function (b) { return b.html; }), ["mine", "theirs"], "each box from who changed it"); ok(r.bg === "grid" && r.mine, "paper; still to be saved");
+	eq(r.took.sort(), ["theirs", "u"], "what to draw again"); eq(r.gone, ["b"], "what to take away"); ok(!N.mergePage(g, J(P0), th).mine, "nothing of mine: nothing to save");
+	th.blocks[0].html = "both"; ok(N.mergePage(g, me, th).blocks[0].html === "both" && N.mergePage(g, me, th, true).blocks[0].html === "mine", "changed on both sides: newer, or mine when asked");
+	ok(N.cleanHtml('a\u200B<img src="blob:x" data-key="k"><img src="blob:y">') === 'a<img data-key="k"><img src="blob:y">', "cleanHtml");
+	// versions
+	var vs = []; for (var i = 0; i < 400; i++) vs.push({ k: "v" + i, t: T - i * 36e5 / 2 }); vs[300].star = 1; var dr = N.thinVersions(vs, T), left = vs.filter(function (v) { return dr.indexOf(v.k) < 0; });
+	ok(left.filter(function (v) { return T - v.t < D; }).length === 48 && left.length === 61 && left.some(function (v) { return v.star; }), "thinning"); ok(!N.thinVersions(left, T).length, "thinning is stable");
+	ok(N.bigLoss({ blocks: [], ink: new Array(40) }, { blocks: [], ink: new Array(10) }) && !N.bigLoss({ blocks: [], ink: new Array(40) }, { blocks: [], ink: new Array(39) }), "big loss");
+	// ink that follows: box at y 100, 400 tall, 20 px lines; a two-stroke drawing at 300-340, an underline at 160, another box beside with its own ink
+	var F = { blocks: [tx("t", 100), { id: "side", t: "text", x: 700, y: 100, w: 200 }, { id: "pic", t: "img", x: 40, y: 420, w: 100, h: 50 }, { id: "low", t: "text", x: 40, y: 600, w: 300 }], ink: [st("d1", 300), st("d2", 305), { id: "d3", k: "pen", c: "auto", s: 2, p: [10, 300, 0.5, 10, 340, 0.5] }, st("line", 160), { id: "s1", k: "pen", c: "auto", s: 2, p: [750, 320, 0.5, 760, 320, 0.5] }, st("lowink", 610)] }, h = { t: 400, side: 400, low: 60 };
+	F.ink[5].p[0] = 50;
+	var m = N.followMoves(F, h, "t", 220, 220, 20); eq(m.ink, { lowink: 20, d1: 20, d3: 20, d2: 20 }, "Enter at 220: drawing and lower box's ink move"); eq(m.blocks, { low: 20, pic: 20 }, "picture and lower box move");
+	eq(N.followMoves(F, h, "t", 310, 310, 20).ink.d1, 20, "a drawing moves as one"); ok(!N.followMoves(F, h, "t", 330, 330, 20).ink.d1, "most of it above the line: stays"); ok(!N.followMoves(F, h, "t", 220, 220, 0).n, "no change");
+	var u = N.followMoves(F, h, "t", 360, 280, -80); ok(u.ink.d1 === -18 && u.blocks.pic === -80 && !u.ink.line, "lines around a drawing removed: it closes up to the text, the rest moves fully");
+})();
 console.log((n - bad) + "/" + n + " passed"); if (bad) process.exit(1);
