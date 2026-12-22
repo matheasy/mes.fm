@@ -161,11 +161,14 @@ var TT = (function () {
 		var keysOk = 0, keysAll = 0;
 		sess.keys.forEach(function (k) { keysAll++; if (k.ok) keysOk++; });
 		var secs = Math.max(1, Math.ceil(durMs / 1000)), raw = [], wpm = [], errs = [], cumOk = 0, kk = 0;
+		// a test that ends on completion stops part-way through a second: that last piece is rated by its real length (it used to look like the speed
+		// collapsed at the end, which also dragged consistency down); under 0.3 s it is too short to rate and joins the second before it
+		var part = durMs - (secs - 1) * 1000; if (secs > 1 && part < 300) secs--;
 		for (var s = 0; s < secs; s++) {
-			var c = 0, e = 0;
-			while (kk < sess.keys.length && sess.keys[kk].t < (s + 1) * 1000) { var key = sess.keys[kk++]; c++; if (!key.ok) e++; if (key.ok) cumOk++; }
-			raw.push(c * 12);
-			wpm.push(cumOk / 5 / ((s + 1) / 60));
+			var c = 0, e = 0, endMs = s === secs - 1 ? Math.max(durMs, 1000 * s + 300) : (s + 1) * 1000, len = (endMs - s * 1000) / 1000;
+			while (kk < sess.keys.length && (s === secs - 1 || sess.keys[kk].t < endMs)) { var key = sess.keys[kk++]; c++; if (!key.ok) e++; if (key.ok) cumOk++; }
+			raw.push(c * 12 / len);
+			wpm.push(cumOk / 5 / (endMs / 60000));
 			errs.push(e);
 		}
 		var perKey = {}, prevT = null;
@@ -206,7 +209,21 @@ var TT = (function () {
 	];
 	function rankFor(wpm) { var r = RANKS[0]; for (var i = 0; i < RANKS.length; i++) if (wpm >= RANKS[i][0]) r = RANKS[i]; return { name: r[1], note: r[2] }; }
 
-	var api = { BEGINNER: BEGINNER, EASY: EASY, MEDIUM: MEDIUM, HARD: HARD, PASSAGES: PASSAGES, DIFFS: DIFFS, DIFF_ORDER: DIFF_ORDER, RANKS: RANKS,
+	/* Keyboard guide (US QWERTY): which key makes a character, which finger presses it and which Shift goes with it (the other hand's). */
+	var KEY_ROWS = ["1234567890-=", "qwertyuiop[]", "asdfghjkl;'", "zxcvbnm,./"];
+	var FINGERS = ["left little finger", "left ring finger", "left middle finger", "left index finger", "right index finger", "right middle finger", "right ring finger", "right little finger", "thumb"];
+	var SHIFTED = { "!": "1", "@": "2", "#": "3", "$": "4", "%": "5", "^": "6", "&": "7", "*": "8", "(": "9", ")": "0", "_": "-", "+": "=", "{": "[", "}": "]", ":": ";", '"': "'", "<": ",", ">": ".", "?": "/" };
+	var FINGER_COLS = ["012334456777", "012334456777", "01233445677", "0123344567"];
+	function fingerFor(ch) {
+		if (ch === " ") return { key: " ", f: 8, shift: "" };
+		var k = SHIFTED[ch] || ch.toLowerCase(), sh = !!SHIFTED[ch] || k !== ch;
+		for (var r = 0; r < KEY_ROWS.length; r++) { var i = KEY_ROWS[r].indexOf(k); if (i >= 0) { var f = +FINGER_COLS[r].charAt(i); return { key: k, f: f, shift: sh ? (f <= 3 ? "shiftR" : "shiftL") : "" }; } }
+		return null; // not on this keyboard (accents, other alphabets)
+	}
+	/* index of the point nearest to x when n points are spread evenly from x0 to x1 */
+	function nearest(x, x0, x1, n) { return Math.max(0, Math.min(n - 1, Math.round((x - x0) / (x1 - x0) * (n - 1)))) || 0; }
+
+	var api = { KEY_ROWS: KEY_ROWS, FINGERS: FINGERS, fingerFor: fingerFor, nearest: nearest, BEGINNER: BEGINNER, EASY: EASY, MEDIUM: MEDIUM, HARD: HARD, PASSAGES: PASSAGES, DIFFS: DIFFS, DIFF_ORDER: DIFF_ORDER, RANKS: RANKS,
 		rngFrom: rngFrom, newSeed: newSeed, makeGenerator: makeGenerator, passageWords: passageWords, customWords: customWords,
 		Session: Session, result: result, consistency: consistency, mergeKeys: mergeKeys, weakLetters: weakLetters, rankFor: rankFor };
 	return api;

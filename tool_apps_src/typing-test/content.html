@@ -1,6 +1,11 @@
 <script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
 	<div class="tu tt" id="tt">
-		<div class="tu-card tt-main">
+		<div class="tt-work" id="tt-work">
+		<div class="tu-card tt-main" id="tt-main">
+			<div class="tt-topbar" id="tt-topbar">
+				<button type="button" class="tt-optbtn" id="tt-optbtn" aria-expanded="true" aria-controls="tt-optbox"><span id="tt-optsum"></span><b id="tt-optarrow">Hide options ▴</b></button>
+			</div>
+			<div class="tt-optbox" id="tt-optbox">
 			<div class="tt-opts">
 				<div class="tt-opt"><span class="tu-label">Test</span>
 					<div class="tu-seg" id="tt-mode" role="group" aria-label="Test type">
@@ -24,7 +29,9 @@
 					<button type="button" class="tu-chip" data-f="nobs" aria-pressed="false" title="Backspace is disabled: no correcting mistakes">No backspace</button>
 					<button type="button" class="tu-chip" data-f="live" aria-pressed="true" title="Show your speed while you type">Live speed</button>
 					<button type="button" class="tu-chip" data-f="show" aria-pressed="false" title="A wrong letter shows the key you actually pressed instead of the letter you were meant to type">Show my typing</button>
+					<button type="button" class="tu-chip tt-guidechip" data-f="guide" aria-pressed="false" title="A keyboard under the text shows the next key and which finger to use">⌨ Keyboard guide</button>
 				</div>
+			</div>
 			</div>
 			<p class="tt-diffnote" id="tt-diffnote"></p>
 			<div class="tt-banner" id="tt-banner" hidden></div>
@@ -46,14 +53,17 @@
 				<input id="tt-in" class="tt-in" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" aria-label="Typing area: type the words shown above" enterkeyhint="done">
 				<div class="tt-focus" id="tt-focus">Click here or just start typing</div>
 			</div>
+			<div class="tt-guide" id="tt-guide" aria-hidden="true" hidden></div>
 			<div class="tt-bar">
 				<button type="button" class="tu-btn" id="tt-restart" title="Start again with new words (Esc)">↻ New words</button>
 				<span class="tt-keys"><kbd>Esc</kbd> restart with new words · <kbd>Enter</kbd> next test after a test</span>
 			</div>
-			<p class="tt-legend">Letters brighten as you type them correctly (<span class="tt-l c">like this</span>), turn <span class="tt-l w">red</span> when wrong, and a finished word with a mistake is <span class="tt-leg-bad">underlined</span>. Turn on <b>Show my typing</b> to see the key you actually hit.</p>
+			<p class="tt-hint">Letters brighten as you type them correctly (<span class="tt-l c">like this</span>), turn <span class="tt-l w">red</span> when wrong, and a finished word with a mistake is <span class="tt-leg-bad">underlined</span>. Turn on <b>Show my typing</b> to see the key you actually hit.</p>
 		</div>
 
 		<div class="tu-card tt-result" id="tt-result" hidden aria-live="polite"></div>
+		<div class="tu-toast" id="tt-toast" role="status"></div>
+		</div>
 
 		<div class="tu-card tt-lb" id="tt-lb">
 			<div class="tt-histhead"><h2>Leaderboard</h2><span class="tu-note" id="tt-lbnote"></span></div>
@@ -71,7 +81,6 @@
 			<div class="tt-histhead"><h2>Your progress</h2><span class="tu-note" id="tt-histsub"></span></div>
 			<div id="tt-histbody"></div>
 		</div>
-		<div class="tu-toast" id="tt-toast" role="status"></div>
 
 		<div class="tu-seo">
 			<h2>Free typing speed test: WPM, accuracy and consistency</h2>
@@ -90,6 +99,7 @@
 			<ul>
 				<li><strong>Accuracy first.</strong> Slow down until you hit 95% or better; speed follows once the finger movements are automatic.</li>
 				<li><strong>Don't look at the keyboard.</strong> Use the home row (<kbd>A S D F</kbd> and <kbd>J K L ;</kbd>) and let each finger return to it.</li>
+				<li><strong>Turn on the keyboard guide.</strong> It draws a keyboard under the text, lights up the next key and names the finger that should press it, so your eyes stay on the screen.</li>
 				<li><strong>Look ahead.</strong> Read two or three words in front of the one you are typing.</li>
 				<li><strong>Practise your weak keys.</strong> After every test the keyboard map shows which keys you miss or hit slowly; <em>Practise my weak keys</em> builds the next test from the words that contain them.</li>
 				<li><strong>Short and often.</strong> Ten minutes a day beats an hour once a week.</li>
