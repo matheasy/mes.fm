@@ -44,6 +44,9 @@ PDF_NAV_MENU = '<li class="navbar__item"><a class="navbar__link" href="/pdf">Edi
 
 # MES Mechanics of Materials family nav (2026-10-20): Home = /materials (all tools as tabs), then the three single-topic pages and the materials table
 # Storage family nav (2026-11-07): the Storage Analyzer (disk folders) and Browser Storage & Memory (what mes.fm keeps in this browser) link each other
+# MES Notes family nav (2026-12-21): the notebook and the page with all its recordings
+NT_NAV_INFO = "<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/notes-record'>Recordings</a></li>"
+NT_NAV_MENU = "<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/notes-record\">MES Notes Recordings</a></li>"
 ST_NAV_INFO = "<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/browser-storage'>Browser Storage</a></li>"
 ST_NAV_MENU = "<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/browser-storage\">Browser Storage &amp; Memory</a></li>"
 CG_BRAND = dict(slug="cryptography", title="MES Cryptography Lab", tag="Encrypt, decrypt and crack. See how it works.")
@@ -402,7 +405,7 @@ APPS = {
     "storage": dict(title="MES Storage Analyzer", page_title="Storage Analyzer: See What Is Taking Up Space in a Folder",
                     tag="Find what fills your disk.", accent="#0d7a5f", dark="#0a5c48", tint="#dff2ec",
                     desc="Free disk usage analyzer in your browser, like WinDirStat or DaisyDisk: pick a folder and see what takes up the space as a sunburst or treemap, with a folder table, largest files, file types, old and large files, duplicates, empty folders, and which OneDrive / iCloud / Dropbox files are only in the cloud. Nothing is uploaded.",
-                    js_v="7", nav_extra=ST_NAV_INFO, menu_extra=ST_NAV_MENU),
+                    js_v="9", nav_extra=ST_NAV_INFO, menu_extra=ST_NAV_MENU),
     # Browser Storage & Memory (2026-11-07, mes.fm/browser-storage): a sub-page of the Storage Analyzer brand. Measures what mes.fm keeps in this browser
     # (localStorage, sessionStorage, IndexedDB, Cache storage, OPFS, cookies, service workers), names the tool each piece belongs to, deletes per item / tool,
     # asks for persistent storage, backs up / restores saved settings; this tab's JS memory (performance.memory) with a live chart; a per-browser guide
@@ -703,7 +706,7 @@ APPS = {
                       tag="Save text once, copy it anytime, synced to your own cloud.", accent="#a16207", dark="#7a4a05", tint="#fbf1d9",
                       desc="Free online copy and paste notepad: save the texts you paste again and again (replies, signatures, addresses, links, hashtags, prompts) on boards and copy any of them with one click. Private, kept in your browser, with file backups and optional encrypted backups to your Hive account.",
                       meta_desc="Free copy and paste notepad: save texts you reuse on boards, copy any with one click. Private, in your browser, with encrypted Hive backups.",
-                      js_v="23", js_parts=["sync.js"], pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5", "/main_js/text-size.js?v=2", "/main_js/panel-view.js"]),
+                      js_v="24", js_parts=["sync.js"], pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5", "/main_js/text-size.js?v=2", "/main_js/panel-view.js"]),
     # Typing Test: WPM / accuracy / consistency test (time, words, passage, own text; 5 difficulty levels; weak-key practice; challenge links). lib.js = word lists, seeded text,
     # typing state machine + results maths (node-testable: tool_apps_src/typing-test-tests.js), app.js = UI. Medium-wide page, no sidebar. localStorage "mes-typingtest:v1".
     "typing-test": dict(title="MES Typing Test", page_title="Typing Test",
@@ -929,14 +932,14 @@ APPS = {
                             head_extra='<link rel="manifest" href="/car-sandbox/manifest.webmanifest"><meta name="theme-color" content="#d9480f">'
                                        '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">'
                                        '<meta name="apple-mobile-web-app-title" content="Car Sandbox"><link rel="apple-touch-icon" href="/car-sandbox/img/logo.png">',
-                            js_v="31", vars={"START": "", "SEO": "@seo/car-sandbox.html"}),
+                            js_v="32", vars={"START": "", "SEO": "@seo/car-sandbox.html"}),
     # MES Flight Simulator (2026-12-11): Car Sandbox's own source + script started in the plane (data-start="plane" on #cs: light plane on the runway,
     # the Fly box with ring courses + dogfight open). Own title / text (seo/flight-simulator.html) / art. Rebuild with car-sandbox, bump js_v on both.
     "flight-simulator": dict(title="MES Flight Simulator", page_title="Free Flight Simulator Online: Fly a Plane, Race Rings and Dogfight",
                             tag="Take off, race the rings, win the dogfight.", accent="#1d6fb8", dark="#155a96", tint="#e2effb",
                             desc="A free 3D flight simulator in your browser: take off in a light plane, a stunt jet, a fighter jet or an airliner, play missions with stars, fly over mountains, forests and a race track, race through ring courses, dogfight computer planes or friends online, and switch between easy flying and realistic controls with stalls, flaps and landings.",
                             meta_desc="Free online flight simulator: fly a plane or a jet in 3D, race through ring courses and dogfight computer planes or friends. Easy or realistic controls, no download.",
-                            share_img="flight-simulator/img/share.jpg", src="car-sandbox", js_path="car-sandbox/js/car-sandbox.js", js_v="31", vars={"START": "plane", "SEO": "@seo/flight-simulator.html"},
+                            share_img="flight-simulator/img/share.jpg", src="car-sandbox", js_path="car-sandbox/js/car-sandbox.js", js_v="32", vars={"START": "plane", "SEO": "@seo/flight-simulator.html"},
                             head_extra='<meta name="theme-color" content="#1d6fb8"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">'
                                        '<meta name="apple-mobile-web-app-title" content="Flight Simulator"><link rel="apple-touch-icon" href="/flight-simulator/img/logo.png">'),
     "double-pendulum": dict(title="MES Double Pendulum", page_title="Double Pendulum Simulator: Chaos and the Butterfly Effect",
@@ -1016,7 +1019,7 @@ APPS = {
     "photo": dict(title="MES Photo Editor", src="photo-editor", page_title="Free Online Photo Editor with Layers",
                          tag="Pro tools. No upload. No sign-up.", accent="#7c3aed", dark="#5b21b6", tint="#f1eafe",
                          desc="Free online photo editor with layers, selections, magic wand, clone stamp, levels and curves. Add text labels, arrows, callouts and blur boxes to screenshots, combine images, keep transparency, open PSD and GIMP (.xcf) files and export PNG, JPEG or WebP. Private: nothing is uploaded.",
-                         js_v="87", js_parts=["core.js", "tools.js", "tools2.js", "dialogs.js", "ai.js", "aiort.js", "erase.js", "upscale.js", "equation.js", "xcf.js", "files.js", "projects.js", "psd.js", "round7.js", "layerstyle.js", "fontcat.js", "fontpick.js", "icons.js", "adjust.js", "cloud.js", "tabs.js", "compact.js", "effects.js"], lib_from=["image-converter"], pre_js=["/main_js/cloud-files.js?v=3", "/main_js/vfx.js?v=1"], **_photo_nav("photo")),
+                         js_v="88", js_parts=["core.js", "tools.js", "tools2.js", "dialogs.js", "ai.js", "aiort.js", "erase.js", "upscale.js", "equation.js", "xcf.js", "files.js", "projects.js", "psd.js", "round7.js", "layerstyle.js", "fontcat.js", "fontpick.js", "icons.js", "adjust.js", "cloud.js", "tabs.js", "compact.js", "effects.js"], lib_from=["image-converter"], pre_js=["/main_js/cloud-files.js?v=3", "/main_js/vfx.js?v=1"], **_photo_nav("photo")),
     # MES Audio Editor (mes.fm/audio): Audacity-style multi-track editor with AI noise removal. lib.js = MESAudio (clip model, edits, mixdown, peaks, fades, EQ,
     # BS.1770 loudness / true peak, limiter, compressor, de-click, WAV; node-tested with the shared denoiser: tool_apps_src/audio-tests.js), app.js = UI.
     # The noise removal is the shared /main_js/denoise.js (MESDenoise: DeepFilterNet3 ONNX + RNNoise wasm + spectral gate), also used by the video editor.
@@ -1024,7 +1027,7 @@ APPS = {
                          tag="Cut, clean and export audio. No upload. No sign-up.", accent="#0369a1", dark="#075985", tint="#e0f2fe",
                          desc="Free online audio editor with AI noise removal: open audio or the sound of a video, remove background noise, hum and clicks, cut, fade and arrange tracks, set the loudness to -14 or -16 LUFS and export WAV, MP3 or M4A. Runs in your browser: nothing is uploaded.",
                          meta_desc="Free online audio editor with AI noise removal. Cut, fade, clean up voice, set LUFS loudness and export WAV, MP3 or M4A. Runs in your browser, nothing uploaded.",
-                         js_v="34", pre_js=["/main_js/tab-progress.js?v=1", "/main_js/denoise.js?v=2", "/main_js/mic-pick.js?v=1", "/main_js/cloud-files.js?v=3", "/main_js/vfx.js?v=1"], lib_from=["convert-video"], js_parts=["../convert-video/engine.js"]),
+                         js_v="35", pre_js=["/main_js/tab-progress.js?v=1", "/main_js/denoise.js?v=2", "/main_js/mic-pick.js?v=1", "/main_js/cloud-files.js?v=3", "/main_js/vfx.js?v=1"], lib_from=["convert-video"], js_parts=["../convert-video/engine.js"]),
     # Bulk Image Converter: PNG / JPEG / WebP in bulk in the browser (canvas), optional resize, ZIP download. lib.js = MESImg (formats, sizes, names, ZIP writer; node-tested: tool_apps_src/image-converter-tests.js), shared with the photo editor.
     "image-converter": dict(title="MES Bulk Image Converter", page_title="Bulk Image Converter: PNG to JPG, JPG to PNG, WebP",
                          tag="Convert many images at once. Nothing is uploaded.", accent="#0f766e", dark="#0b5a54", tint="#e2f3f1",
@@ -1108,7 +1111,7 @@ APPS = {
                     tag="Record your screen, camera and voice. No install, no upload.", accent="#b91c1c", dark="#991b1b", tint="#fde8e8",
                     desc="Free online screen recorder: record your screen, a window or a browser tab together with your camera and microphone, several at once on one picture you arrange yourself. Mix the sound, take screenshots, pause, and save MP4 or WebM into a folder. No install, no account, no watermark, nothing uploaded.",
                     meta_desc="Free online screen recorder: record screen, window or tab with camera and mic, mix sound, take screenshots, save MP4. No install, no watermark, nothing uploaded.",
-                    js_v="8", lib_from=["image-converter"], pre_js=["/main_js/mini-player.js?v=2"],
+                    js_v="9", lib_from=["image-converter"], js_parts=["../notes/recs.js"], pre_js=["/main_js/mini-player.js?v=2"],
                     nav_extra="".join("<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/%s'>%s</a></li>" % x for x in [("video", "Video Editor"), ("audio", "Audio Editor"), ("photo", "Photo Editor")]),
                     menu_extra="".join('<li class="navbar__item"><a class="navbar__link" href="/%s">%s</a></li>' % x for x in [("video", "Video Editor"), ("audio", "Audio Editor"), ("photo", "Photo Editor")])),
     # Atomic Clock Simulator: caesium clock loop (quartz locked to atoms), Ramsey fringes / fountain, clock race, Allan-deviation chart, drift calculator.
@@ -1443,7 +1446,7 @@ APPS = {
     "pdf": dict(title="MES PDF Editor", page_title="Free PDF Editor: Sign, Fill, Annotate, Redact and Edit PDFs Online",
                 tag="Sign, fill in, annotate and redact PDFs in your browser.", accent="#d9363e", dark="#a82a31", tint="#fbe3e4",
                 desc="Free online PDF editor and signer: add a typed, drawn or uploaded signature, fill in forms, draw and highlight, add comments, edit text, black out private details, and rotate, delete or reorder pages. Private: your PDF never leaves your browser.",
-                js_v="38", src="pdf-editor", tab=1, nav_extra=PDF_NAV_INFO, menu_extra=PDF_NAV_MENU, home="/pdf-tools", js_parts=["core.js", "tools.js", "form.js", "sign.js", "outline.js", "export.js", "find.js", "textsel.js", "tabs.js"], pre_js=["/main_js/cloud-files.js?v=3", "/main_js/link-open.js?v=2", "/main_js/find-bar.js?v=1"]),
+                js_v="39", src="pdf-editor", tab=1, head_extra='<link rel="manifest" href="/pdf/manifest.webmanifest"><meta name="theme-color" content="#a82a31">', nav_extra=PDF_NAV_INFO, menu_extra=PDF_NAV_MENU, home="/pdf-tools", js_parts=["core.js", "tools.js", "form.js", "sign.js", "outline.js", "export.js", "home.js", "find.js", "textsel.js", "tabs.js"], pre_js=["/main_js/cloud-files.js?v=3", "/main_js/link-open.js?v=2", "/main_js/find-bar.js?v=1"]),
     # PDF Tools family (2026-10-15): one script (tool_apps_src/pdf-tools/app.js, helpers lib.js = PT, tests tool_apps_src/pdf-tools-tests.js) and one content template; data-mode on #pt picks merge / split / organize / images / toimg / compress, vars.SEO = seo/<mode>.html. Same brand as the PDF editor (slug pdf). pdf.js + pdf-lib from cdnjs on first use; ZIPs use MESImg (lib_from image-converter).
     "merge-pdf": dict(title="Merge PDF", page_title="Merge PDF: Combine PDF Files Online for Free", tag="Combine PDFs into one file.", accent="#d9363e", dark="#a82a31", tint="#fbe3e4",
                     desc="Free online PDF merger: combine two or more PDF files into a single document, put them in any order, and pick which pages to use from each. Private: your files never leave your browser. No sign-up, no watermark.",
@@ -1892,8 +1895,18 @@ APPS = {
                   tag="Type, write with a pen, add videos and record lessons. Like OneNote, in your browser.", accent="#6d3fc4", dark="#4f2b93", tint="#efe8fb",
                   desc="Free OneNote-style notebook in your browser: notebooks, coloured sections and pages; click anywhere to type, write over it with a pen or tablet (pressure, highlighter, eraser, lasso, laser pointer), add pictures, YouTube and Vimeo videos, video files, PDFs and LaTeX equations. Record the page as a video while you write and talk, import your OneNote notebooks, and keep everything in your own OneDrive, Dropbox or Google Drive. Private: nothing goes through mes.fm.",
                   meta_desc="Free OneNote-style notebook: type anywhere, write with a pen, add pictures, videos and equations, record lessons as video, import OneNote. Private.",
-                  js_v="23", lib_from=["image-converter", "screen-recorder", "calculator"], js_parts=["../photo-editor/fontcat.js", "record.js", "import.js"],
+                  js_v="24", nav_extra=NT_NAV_INFO, menu_extra=NT_NAV_MENU, lib_from=["image-converter", "screen-recorder", "calculator"], js_parts=["../photo-editor/fontcat.js", "recs.js", "record.js", "import.js"],
                   pre_js=["/main_js/cloud-files.js?v=3", "/main_js/panel-view.js", "/main_js/select-search.js?v=1", "/main_js/mini-player.js?v=2", "/main_js/num-step.js"]),
+    # MES Notes Recordings (2026-12-21, mes.fm/notes-record): a sub-page of the MES Notes brand over the same IndexedDB "mes-notes" recordings. Search, filter,
+    # sort, group, own order, multi-select, player with section jumps, open several in /video by id, download, delete (kept a day), storage left. The store itself =
+    # tool_apps_src/notes/recs.js (MESNotesRecs, shared with /notes, /video, /record; tests: node tool_apps_src/notes-recs-tests.js).
+    "notes-record": dict(title="MES Notes Recordings", page_title="Notes Recordings: Sort, Play and Send Your Lesson Videos to the Editor",
+                  tag="All the videos you recorded in MES Notes.", accent="#6d3fc4", dark="#4f2b93", tint="#efe8fb",
+                  desc="Every video you recorded in MES Notes on one page: search, sort and group them by notebook, section or page, put them in order, play them section by section, name the sections, and open one or many in the MES Video Editor with their section marks. Download or delete several at once and see how much more fits. Private: the videos stay in your browser.",
+                  meta_desc="All your MES Notes recordings on one page: search, sort, play by section, put in order and open many in the Video Editor at once. Stays in your browser.",
+                  brand=dict(slug="notes", title="MES Notes", tag="Type, write with a pen, add videos and record lessons."), tab=1, nav_extra=NT_NAV_INFO, menu_extra=NT_NAV_MENU,
+                  js_v="1", lib_from=["screen-recorder"], js_parts=["../notes/recs.js"],
+                  pre_js=["/main_js/cloud-files.js?v=3", "/main_js/panel-view.js", "/main_js/select-search.js?v=1", "/main_js/mini-player.js?v=2"]),
     "docx": dict(title="MES Word Viewer", page_title="DOCX Viewer and Editor: Open Word Documents Online, No Upload",
                  tag="Open, read and edit Word documents in your browser.", accent="#2b579a", dark="#1e3f73", tint="#e3ebf7",
                  desc="Free online DOCX viewer and editor: open Word documents in your browser with the real page layout, zoom, outline, search, word count, comments and tracked changes. Print or save as PDF, edit the text and download a new .docx, or save as HTML, Markdown or text. Private: nothing is uploaded.",
@@ -1907,7 +1920,7 @@ APPS = {
                   tag="Open, view and edit spreadsheets in your browser.", accent="#1e7145", dark="#155a36", tint="#e1f1e7",
                   desc="Free online spreadsheet viewer and editor: open Excel files (.xlsx, .xlsm, .xls), LibreOffice .ods and CSV in your browser, with every sheet, number formats and formulas. Edit cells and simple formulas, find, sort and filter, add rows and columns, then save as .xlsx, .ods or CSV, or print to PDF. Fast with big files. Private: nothing is uploaded.",
                   meta_desc="Free spreadsheet viewer and editor: open Excel .xlsx / .xls, .ods and CSV files, edit cells and formulas, sort, filter, save as .xlsx or CSV. No upload.",
-                  js_v="43", js_parts=["formulas.js", "edit.js", "ooxml.js", "parts.js", "pivot.js", "crypt.js"], pre_js=["/main_js/height-grip.js?v=2", "/main_js/cloud-files.js?v=3"]),
+                  js_v="44", js_parts=["formulas.js", "edit.js", "ooxml.js", "parts.js", "pivot.js", "crypt.js"], pre_js=["/main_js/height-grip.js?v=2", "/main_js/cloud-files.js?v=3"]),
     "compress": dict(title="MES Compressor", page_title="Compressor: Compress Images, PDFs and Audio Online",
                        tag="Make pictures, PDFs and audio smaller.", accent="#4338ca", dark="#3730a3", tint="#e8e9fb",
                        desc="Free online compressor for pictures, PDFs and audio: shrink JPG, PNG and WebP to a quality or file size you choose, make PDFs smaller while keeping text selectable, and save audio as smaller MP3s. Before and after preview, ZIP download. Private: nothing is uploaded.",
@@ -1961,12 +1974,12 @@ APPS = {
     "video": dict(title="MES Video Editor", page_title="Free Online Video Editor: Cut, Join, Add Titles, Clean Up Sound",
                        tag="Cut, join, add titles, clean up the sound. No upload.", accent="#be123c", dark="#9f1239", tint="#fde4ea",
                        desc="Free online video editor in your browser: put videos, sound and pictures on a multi-track timeline, trim and split clips, join many videos in order, add titles and overlays, cross-fade, remove background noise, even out the loudness and export MP4 up to 4K. Opens AVI, MKV, WMV and MOV too. Nothing is uploaded.",
-                       js_v="114", pre_js=["/main_js/tab-progress.js?v=1", "/main_js/cloud-files.js?v=3", "/main_js/select-search.js?v=1", "/main_js/mic-pick.js?v=1", "/main_js/vfx.js?v=1"], lib_from=["convert-video"], js_parts=["../convert-video/engine.js", "core.js", "preview.js", "timeline.js", "export.js"]),
+                       js_v="115", pre_js=["/main_js/tab-progress.js?v=1", "/main_js/cloud-files.js?v=3", "/main_js/select-search.js?v=1", "/main_js/mic-pick.js?v=1", "/main_js/vfx.js?v=1"], lib_from=["convert-video"], js_parts=["../convert-video/engine.js", "../notes/recs.js", "core.js", "preview.js", "timeline.js", "export.js"]),
     # MES Font Preview and Finder (2026-10-19): text in every font the browser really has (+ optional Google Fonts), effects, PNG / CSS export, compare, and a picture matcher. lib.js = MESFont (node tests tool_apps_src/fonts-tests.js).
     "fonts": dict(title="MES Font Preview and Finder", page_title="Font Preview: See Your Text in Every Font, and Find a Font from a Picture",
                   tag="See your text in every font.", accent="#7c2d92", dark="#5f2070", tint="#f3e5f8",
                   desc="Free online font previewer: type your text and see it in every font on your computer at once, with size, colour, shadow, outline, gradient and glow. Make marketing text, download a transparent PNG or copy the CSS, compare fonts side by side, and find a font from a picture. Private: nothing is uploaded.",
-                  js_v="8", js_parts=["../photo-editor/fontcat.js"],
+                  js_v="9", js_parts=["../photo-editor/fontcat.js"],
                   nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/font-finder'>Font Finder</a></li>",
                   menu_extra="<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/font-finder\">Font Finder (from a picture)</a></li>"),
     # MES Font Finder (2026-11-06): find a font from a picture. Letter index = mes.fm/font-finder/data (build_font_finder_data.py); lib = MESFF (tests: node tool_apps_src/font-finder-tests.js); MESFont.LOCAL from the fonts lib
@@ -2539,6 +2552,8 @@ APP_STORE = {
     "storage": ("MES Storage", "https://apps.apple.com/us/app/id6846637645"),
     "gps-camera": ("MES GPS Map Camera", "https://apps.apple.com/us/app/id6847478686"),
     "bible": ("MES Bible", "https://apps.apple.com/us/app/id6847975052"),
+    **{s: ("MES Kids", "https://apps.apple.com/us/app/id6841188586") for s in ("kids", "kids-flashcards", "kids-animal-sounds", "kids-abc", "kids-shapes",
+                                                                           "kids-numbers", "kids-math", "kids-bible")},
     **{s: ("MES PDF", "https://apps.apple.com/us/app/id6840862916") for s in ("pdf", "pdf-tools", "merge-pdf", "split-pdf", "organize-pdf",
                                                                        "jpg-to-pdf", "pdf-to-jpg", "compress-pdf")},
     **{s: ("MES Timer", "https://apps.apple.com/us/app/id6833587925") for s in ("timer", "countdown-timer", "stopwatch", "alarm-clock",
@@ -2554,7 +2569,10 @@ _PHONE = ('<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fo
 # The Android key of each app on /mobile-apps (main_js/android-testers.js APPS): the note links /mobile-apps#android-<key>.
 APP_ANDROID = {"MES BMI Calculator": "bmi", "MES Grade Calculator": "grade", "MES GPA Calculator": "gpa", "MES Fitness Calculators": "fitness",
                "MES Polls": "polls", "MES Copy Text": "copytext", "MES Audio Editor & Recorder": "audio", "MES Car Sandbox": "car",
-               "MES PDF": "pdf", "MES Timer": "timer", "MES Falling Blocks": "blocks", "MES Storage": "storage"}
+               "MES PDF": "pdf", "MES Timer": "timer", "MES Falling Blocks": "blocks", "MES Storage": "storage",
+               "MES GPS Map Camera": "gpscamera", "MES Bible": "bible", "MES Kids": "kids"}
+# every app in APP_STORE is on Android too: a missing one silently lost its "Get on Android" link (GPS Camera and Bible, 2026-12-21)
+assert not {n for n, _ in APP_STORE.values()} - set(APP_ANDROID), "add these to APP_ANDROID: %s" % sorted({n for n, _ in APP_STORE.values()} - set(APP_ANDROID))
 
 APP_NOTE_CSS = ('.mes-apppill{display:flex;align-items:center;flex-wrap:wrap;gap:.3em .9em;width:fit-content;max-width:100%;box-sizing:border-box;margin:.5em 0 .3em;'
                 'padding:.2em .2em .2em .85em;border:1px solid currentColor;border-radius:1.4em;font-size:.95em;line-height:1.35}'

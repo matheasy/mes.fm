@@ -4758,11 +4758,15 @@ var MESPixel = (function () {
 		}
 		var dh = PE.folderHandle && PE.folderHandle(), opts = { suggestedName: P.projectFileName(base, kind || (L && P.projectKind(L.name)) || "mesproj"), id: "mes-photo-proj", types: [{ description: "MES Photo Editor project", accept: { "application/zip": [".mesproj", ".zip"] } }] };
 		if (L && L.handle) opts.startIn = L.handle._folder || L.handle; else if (dh) opts.startIn = dh;
-		var e0 = edits, pick = function (o) { return window.showSaveFilePicker(o).catch(function (x) { if (x && x.name === "TypeError" && o.startIn) { var o2 = Object.assign({}, o); delete o2.startIn; return window.showSaveFilePicker(o2); } throw x; }); };
-		return pick(opts).then(function (h) {
-			if (L && L.handle && h !== L.handle) PE.doc.pid = P.newProjectId();   // a copy under a new name is its own project in Recent projects
-			PE.doc.name = P.projectBase(h.name);
-			return PE.projectBlob().then(function (b) { return writeHandle(h, b); }).then(function () { return h.getFile(); }).then(function (f) {
+		// the file is built before the Save window opens: the browser empties an existing file as soon as it is picked (cloud-files.js saveNewFile)
+		var e0 = edits;
+		return window.MESCloud.saveNewFile({ opts: opts, make: function () { return PE.projectBlob(); }, remake: function (h) {
+			var nid = L && L.handle && h !== L.handle, nn = P.projectBase(h.name); if (!nid && nn === PE.doc.name) return null;
+			if (nid) PE.doc.pid = P.newProjectId();   // a copy under a new name is its own project in Recent projects
+			PE.doc.name = nn; return PE.projectBlob();
+		} }).then(function (w) {
+			var h = w.h;
+			return Promise.resolve(w.f).then(function (f) {
 				PE.linkProject(h, { lm: f.lastModified, savedAt: Date.now() }); markSaved(cur(), e0); PE.emit("docsize"); PE.toast("Saved " + h.name + ": " + PE.modKey() + "S now saves to this file");
 			});
 		}).catch(function (x) { if (x && x.name === "AbortError") return; PE.toast("Could not save the project: " + errText(x)); });
@@ -5169,9 +5173,10 @@ var MESPixel = (function () {
 		if (!canPicker()) return askName(base).then(function (nm) { if (!nm) return false; PE.linkPsd(null, nm + ".psd", {}); var N = cur(); N.base = nm; N.n = 0; N.opened = false; return downloadPsd(N); });
 		var e0 = edits, dh = PE.folderHandle && PE.folderHandle(), o = { suggestedName: (L && L.handle ? P.versionedName(L.base, "psd", L.n + 1) : base + ".psd"), id: "mes-photo-psd", types: [{ description: "Photoshop file", accept: { "image/vnd.adobe.photoshop": [".psd"] } }] };
 		if (L && L.handle) o.startIn = L.handle; else if (dh) o.startIn = dh;
-		var pick = function (opt) { return window.showSaveFilePicker(opt).catch(function (x) { if (x && x.name === "TypeError" && opt.startIn) { var o2 = Object.assign({}, opt); delete o2.startIn; return window.showSaveFilePicker(o2); } throw x; }); };
-		return pick(o).then(function (h) {
-			return PE.psdBlob().then(function (r) { return writeHandle(h, r.blob).then(function () { return h.getFile(); }).then(function (f) { PE.linkPsd(h, h.name, { lm: f.lastModified }); var N = cur(); done(N, e0, "as " + h.name + " (" + PE.modKey() + "S now saves to it)", r); return true; }); });
+		var r = null;   // built before the Save window opens: the browser empties an existing file as soon as it is picked
+		return window.MESCloud.saveNewFile({ opts: o, make: function () { return PE.psdBlob().then(function (x) { r = x; return x.blob; }); } }).then(function (w) {
+			var h = w.h;
+			return Promise.resolve(w.f).then(function (f) { PE.linkPsd(h, h.name, { lm: f.lastModified }); var N = cur(); done(N, e0, "as " + h.name + " (" + PE.modKey() + "S now saves to it)", r); return true; });
 		}).catch(function (x) { if (x && x.name === "AbortError") return false; PE.toast("Could not save the PSD: " + errText(x)); return false; });
 	};
 

@@ -877,8 +877,49 @@
 	/* ---------- render everything ---------- */
 	function renderAll() { renderCourses(); fillSetup(); if (course().mode === "items") renderRows(); update(); save(); }
 
+	/* ---------- ask in words (main_js/mes-ask.js: MESAsk.grade reads the question, MESAsk.box draws the box + microphone) ---------- */
+	function askBox() {
+		if (!window.MESAsk || !MESAsk.grade || !MESAsk.box) return;
+		MESAsk.box({
+			before: $("gc-courses"), id: "gc-ask", label: "Ask in words", attrs: { "data-dash": "top" },
+			placeholder: "e.g. I have a 78 and the final is worth 40%, what do I need for a B?",
+			examples: ["I have a 78 and the final is worth 40%. What do I need for a B?", "What do I need on my final to pass if it's 30% and I'm at 62?", "If I get 70 on a 25% final and I have 85, what's my grade?"],
+			hint: "Say your grade now, how much the final counts and the grade you want (&ldquo;to pass&rdquo; = 50%).",
+			parse: MESAsk.grade,
+			preview: function (r) { return r.said; },
+			fill: function (r) {
+				var g = function (v) { return v == null ? "" : GC.fix(v, 2, true); };
+				if (r.exam === "midterm") {
+					var u = r.score != null ? "/midterm-grade-calculator?m=after&cur=" + g(r.cur) + "&w=" + g(r.w) + "&s=" + g(r.score) : "/midterm-grade-calculator?m=need&cur=" + g(r.cur) + "&w=" + g(r.w) + "&t=" + g(r.target);
+					return 'That sounds like a <b>midterm</b>: <a href="' + u + '">open it in the Midterm Grade Calculator</a>.';
+				}
+				var c = course(), fw = r.weights.final != null ? r.weights.final : r.w;
+				c.mode = "known"; if (r.cur != null) c.cur = g(r.cur); if (fw != null) c.fw = g(fw); if (r.target != null) c.target = g(r.target);
+				save(); fillSetup();
+				var miss = []; if (!c.cur) miss.push("your grade now"); if (!c.fw) miss.push("how much the final counts"); if (!c.target && r.score == null) miss.push("the grade you want");
+				var msg = "";
+				if (r.score != null) {
+					$("gc-wi").value = g(r.score); $("gc-wi-r").value = Math.max(0, Math.min(100, r.score));
+					var cn = GC.num(c.cur), fn = GC.num(c.fw);
+					if (cn != null && fn != null) msg = "&#10003; With " + g(r.score) + "% on the final your course grade is <b>" + pct(cn * (100 - fn) / 100 + r.score * fn / 100) + "</b>.";
+				}
+				update();
+				if (!msg) {
+					var R = GC.compute({ mode: "known", cur: c.cur, fw: c.fw, target: c.target });
+					msg = R.status === "ok" ? "&#10003; You need <b>" + pct(R.needed) + "</b> on the final" + (r.tlabel ? " for " + r.tlabel : "") + "."
+						: R.status === "secure" ? "&#10003; You already have it: even 0% on the final is enough."
+						: R.status === "impossible" ? "That is out of reach: it would take " + pct(R.needed) + " on the final." : "";
+				}
+				var first = miss.length && $(!c.cur ? "gc-cur" : !c.fw ? "gc-fw" : "gc-target");
+				if (first) setTimeout(function () { first.focus(); }, 0);
+				return (msg ? msg + " " : "Filled in. ") + (miss.length ? "Still to fill in: " + miss.join(", ") + "." : "Details below.");
+			}
+		});
+	}
+
 	/* ---------- init ---------- */
 	ws = load();
+	askBox();
 	var q = new URLSearchParams(location.search), m = location.pathname.match(/^\/gradecalculator\/s\/([A-Za-z0-9]+)\/?$/);
 	renderAll();
 	if (q.get("s")) {

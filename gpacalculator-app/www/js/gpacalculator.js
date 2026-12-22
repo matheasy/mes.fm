@@ -8,6 +8,10 @@
 		"4": { max: 4.0, name: "4.0",
 			letters: [["A+", 4.0], ["A", 4.0], ["A-", 3.7], ["B+", 3.3], ["B", 3.0], ["B-", 2.7], ["C+", 2.3], ["C", 2.0], ["C-", 1.7], ["D+", 1.3], ["D", 1.0], ["D-", 0.7], ["F", 0]],
 			pct: [[93, 4.0], [90, 3.7], [87, 3.3], [83, 3.0], [80, 2.7], [77, 2.3], [73, 2.0], [70, 1.7], [67, 1.3], [65, 1.0], [0, 0]] },
+		// 4.2 scale: like 4.0 but A+ = 4.2 (97% and up); some US high schools and colleges
+		"42": { max: 4.2, name: "4.2",
+			letters: [["A+", 4.2], ["A", 4.0], ["A-", 3.7], ["B+", 3.3], ["B", 3.0], ["B-", 2.7], ["C+", 2.3], ["C", 2.0], ["C-", 1.7], ["D+", 1.3], ["D", 1.0], ["D-", 0.7], ["F", 0]],
+			pct: [[97, 4.2], [93, 4.0], [90, 3.7], [87, 3.3], [83, 3.0], [80, 2.7], [77, 2.3], [73, 2.0], [70, 1.7], [67, 1.3], [65, 1.0], [0, 0]] },
 		"433": { max: 4.33, name: "4.33",
 			letters: [["A+", 4.33], ["A", 4.0], ["A-", 3.67], ["B+", 3.33], ["B", 3.0], ["B-", 2.67], ["C+", 2.33], ["C", 2.0], ["C-", 1.67], ["D+", 1.33], ["D", 1.0], ["D-", 0.67], ["F", 0]],
 			pct: [[90, 4.33], [85, 4.0], [80, 3.67], [77, 3.33], [73, 3.0], [70, 2.67], [67, 2.33], [63, 2.0], [60, 1.67], [55, 1.33], [50, 1.0], [0, 0]] },
@@ -15,6 +19,10 @@
 		"5": { max: 5.0, name: "5.0",
 			letters: [["A", 5], ["B", 4], ["C", 3], ["D", 2], ["E", 1], ["F", 0]],
 			pct: [[70, 5], [60, 4], [50, 3], [45, 2], [40, 1], [0, 0]] },
+		// Bangladesh SSC / HSC (education boards): A+ 80-100 = 5, A 70-79 = 4, A- 60-69 = 3.5, B 50-59 = 3, C 40-49 = 2, D 33-39 = 1, F below 33
+		"bd": { max: 5.0, name: "SSC / HSC",
+			letters: [["A+", 5], ["A", 4], ["A-", 3.5], ["B", 3], ["C", 2], ["D", 1], ["F", 0]],
+			pct: [[80, 5], [70, 4], [60, 3.5], [50, 3], [40, 2], [33, 1], [0, 0]] },
 		// India UGC 10-point CGPA (O 90+, A+ 80-89, A 70-79, B+ 60-69, B 50-59, C 45-49, P 40-44, F below 40)
 		"10": { max: 10, name: "10",
 			letters: [["O", 10], ["A+", 9], ["A", 8], ["B+", 7], ["B", 6], ["C", 5], ["P", 4], ["F", 0]],
@@ -22,7 +30,9 @@
 		// the person's own scale (setCustom): starts as a copy of the 4.0 scale
 		"c": null
 	};
-	var KEYS = ["4", "433", "5", "10", "c"];
+	var KEYS = ["4", "42", "433", "5", "bd", "10", "c"];
+	// scales with no Honors / AP bonus
+	function noWeight(k) { return k === "5" || k === "10" || k === "bd"; }
 	var BONUS = { r: 0, h: 0.5, a: 1.0 };
 
 	function num(v) {
@@ -89,6 +99,19 @@
 		var P = sc(scale).pct, out = [];
 		for (var i = P.length - 1; i >= 0; i--) out.push({ from: P[i][0], to: i ? P[i - 1][0] : 100, pts: P[i][1], label: letterFor(P[i][1], scale) });
 		return out.filter(function (b) { return b.to > b.from || b.from >= 100; });
+	}
+	// roughly what a GPA means on its scale: { sys: "us" | "ng" | "bd" | "in" | "c", tier: 0 (best) .. } (the page turns it into words)
+	// us (4.0 / 4.2 / 4.33, A = 4): 3.7+ A range, 3.3+ B+ / A-, 3.0+ B, 2.5+ B- / C+, 2.0+ C, below 2.0
+	// ng (Nigeria NUC classes): 4.5+ First class, 3.5+ 2:1, 2.4+ 2:2, 1.5+ Third, 1.0+ Pass, below
+	// bd (SSC / HSC): 5.00 GPA-5, 4.5+, 4.0+, 3.0+, 2.0+, 1.0+ (pass), below
+	// in (10-point CGPA): 9+, 8+, 6.5+, 5.5+, 4+ (pass), below; c (custom): share of the maximum 0.9 / 0.75 / 0.5 / 0.25
+	var MEAN = { us: [3.7, 3.3, 3.0, 2.5, 2.0], ng: [4.5, 3.5, 2.4, 1.5, 1.0], bd: [5 - 1e-9, 4.5, 4.0, 3.0, 2.0, 1.0], "in": [9, 8, 6.5, 5.5, 4] };
+	function meaning(gpa, scale) {
+		if (gpa == null || !isFinite(gpa)) return null;
+		var sys = scale === "5" ? "ng" : scale === "bd" ? "bd" : scale === "10" ? "in" : scale === "c" ? "c" : "us", cuts = sys === "c" ? [0.9, 0.75, 0.5, 0.25].map(function (f) { return f * (sc("c").max || 4); }) : MEAN[sys];
+		var g = Math.round(gpa * 100) / 100, i = 0;
+		while (i < cuts.length && g < cuts[i] - 1e-9) i++;
+		return { sys: sys, tier: i };
 	}
 	// 0 (worst) .. 1 (best) for colouring
 	function frac(pts, scale) { var m = sc(scale).max || 4; return Math.max(0, Math.min(1, pts / m)); }
@@ -207,7 +230,7 @@
 		ws.terms[0].courses = courses; return ws;
 	}
 
-	var GP = { SCALES: SCALES, KEYS: KEYS, cleanCustom: cleanCustom, setCustom: setCustom, bands: bands, frac: frac, rows: rows, byLetter: byLetter, trend: trend, needCurve: needCurve, num: num, fix: fix, parseGrade: parseGrade, letterFor: letterFor, term: term, overall: overall, planNeeded: planNeeded, blankCourse: blankCourse, blankTerm: blankTerm, blankWs: blankWs, encode: encode, decode: decode, fromOldShare: fromOldShare };
+	var GP = { SCALES: SCALES, KEYS: KEYS, noWeight: noWeight, meaning: meaning, cleanCustom: cleanCustom, setCustom: setCustom, bands: bands, frac: frac, rows: rows, byLetter: byLetter, trend: trend, needCurve: needCurve, num: num, fix: fix, parseGrade: parseGrade, letterFor: letterFor, term: term, overall: overall, planNeeded: planNeeded, blankCourse: blankCourse, blankTerm: blankTerm, blankWs: blankWs, encode: encode, decode: decode, fromOldShare: fromOldShare };
 	if (typeof module !== "undefined" && module.exports) module.exports = GP; else root.GP = GP;
 })(typeof window !== "undefined" ? window : globalThis);
 
@@ -232,7 +255,7 @@
 		[T("Cumulative, two terms"), { scale: "4", prior: ["3.4", "45"], terms: [["Fall", [["Chem", "A-", "4"], ["Stats", "B", "3"], ["Writing", "A", "3"]]], ["Spring", [["Orgo", "B+", "4"], ["Econ", "A-", "3"]]]] }],
 		[T("10-point CGPA"), { scale: "10", terms: [["Semester 1", [["Maths", "86", "4"], ["Physics", "74", "4"], ["Chemistry", "A+", "3"], ["English", "O", "2"]]]] }]
 	];
-	var SCALE_NAMES = { "4": "4.0", "433": "4.33", "5": "5.0", "10": "10", "c": T("Custom") };
+	var SCALE_NAMES = { "4": "4.0", "42": "4.2", "433": "4.33", "bd": T("SSC / HSC"), "5": "5.0", "10": "10", "c": T("Custom") };
 	function sname(k) { return k === "c" ? T("custom") : SCALE_NAMES[k]; }
 	function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 	function f2(n) { return GP.fix(n, 2); }
@@ -300,9 +323,9 @@
 		$("gp-priorbox").open = !!(ws.prior.gpa || ws.prior.credits);
 		$("gp-letters").innerHTML = GP.SCALES[ws.scale].letters.map(function (l) { return '<option value="' + esc(l[0]) + '">'; }).join("");
 		$("gp-tname").value = term().name;
-		$("gp-scale-note").textContent = { "4": T("The usual US scale: A = 4.0, 93% and up."), "433": T("A+ = 4.33 (many Canadian and some US colleges)."), "5": T("Nigeria and some other countries: A = 5 (70% and up), E = 1."), "10": T("India (UGC CBCS 10-point CGPA): O = 10 (90% and up), A+ = 9, P = 4."), "c": T("Type your school's own letters, points and percentages below.") }[ws.scale];
+		$("gp-scale-note").textContent = { "4": T("The usual US scale: A = 4.0, 93% and up."), "42": T("Like the 4.0 scale, but A+ = 4.2 (97% and up)."), "433": T("A+ = 4.33 (many Canadian and some US colleges)."), "bd": T("Bangladesh SSC / HSC: A+ = 5 (80% and up), A = 4, A- = 3.5, B = 3, C = 2, D = 1 (33%), F below 33%."), "5": T("Nigeria and some other countries: A = 5 (70% and up), E = 1."), "10": T("India (UGC CBCS 10-point CGPA): O = 10 (90% and up), A+ = 9, P = 4."), "c": T("Type your school's own letters, points and percentages below.") }[ws.scale];
 		$("gp-custom").hidden = ws.scale !== "c"; if (ws.scale === "c") renderCustom();
-		$("gp-wbox").hidden = ws.scale === "5" || ws.scale === "10";
+		$("gp-wbox").hidden = GP.noWeight(ws.scale);
 	}
 	$("gp-scale").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; ws.scale = b.dataset.scale; if (ws.scale === "c") applyCustom(); save(); fillOpts(); renderRows(); update(); });
 	$("gp-weighted").addEventListener("change", function () { ws.weighted = this.checked; save(); renderRows(); update(); });
@@ -337,7 +360,7 @@
 	/* ---------- course rows ---------- */
 	function ptsTxt(g) { return g ? T("{n} pts", { n: f2(g.pts) }) : ""; }
 	function rowHtml(c, i) {
-		var g = GP.parseGrade(c.g, ws.scale), bad = c.g.trim() && !g, W = ws.weighted && ws.scale !== "5" && ws.scale !== "10";
+		var g = GP.parseGrade(c.g, ws.scale), bad = c.g.trim() && !g, W = ws.weighted && !GP.noWeight(ws.scale);
 		return '<div class="gp-row rw-row" data-i="' + i + '"><span class="gp-n rw-num">' + (i + 1) + '</span>' +
 			'<div class="gp-f rw-f rw-name gp-f-n"><label>' + T("Course") + '</label><input class="tu-input" data-k="n" type="text" maxlength="60" autocomplete="off" placeholder="' + T("optional") + '" value="' + esc(c.n) + '"></div>' +
 			'<div class="gp-f rw-f gp-f-g"><label>' + T("Grade") + '</label><input class="tu-input' + (bad ? " gp-bad" : "") + '" data-k="g" type="text" list="gp-letters" autocomplete="off" autocapitalize="characters" placeholder="' + T("A- or 92") + '" value="' + esc(c.g) + '" aria-invalid="' + !!bad + '"></div>' +
@@ -412,18 +435,21 @@
 	function donut(groups, gpa) {
 		var tot = groups.reduce(function (a, g) { return a + g.credits; }, 0); if (!(tot > 0)) return "";
 		var R = 62, C = 2 * Math.PI * R, off = 0, s = '<svg viewBox="0 0 180 180" class="gp-donut" role="img" aria-label="' + esc(T("Credits by grade")) + '"><circle cx="90" cy="90" r="' + R + '" class="gp-dtrack"/>';
-		groups.forEach(function (g) { var len = C * g.credits / tot; s += '<circle cx="90" cy="90" r="' + R + '" fill="none" stroke="' + colP(g.pts) + '" stroke-width="28" stroke-dasharray="' + Math.max(0, len - (groups.length > 1 ? 1.5 : 0)) + " " + C + '" stroke-dashoffset="' + (-off) + '" transform="rotate(-90 90 90)"><title>' + esc(g.label) + ": " + fc(g.credits) + " " + T("credits") + "</title></circle>"; off += len; });
+		groups.forEach(function (g) { var len = C * g.credits / tot; s += '<circle cx="90" cy="90" r="' + R + '" fill="none" stroke="' + colP(g.pts) + '" stroke-width="28" stroke-dasharray="' + Math.max(0, len - (groups.length > 1 ? 1.5 : 0)) + " " + C + '" stroke-dashoffset="' + (-off) + '" transform="rotate(-90 90 90)" data-l="' + esc(g.label) + '" class="gp-dseg' + (hl && hl !== g.label ? " gp-dim" : "") + '"><title>' + esc(g.label) + ": " + fc(g.credits) + " " + T("credits") + "</title></circle>"; off += len; });
 		s += '<text x="90" y="92" class="gp-dbig">' + f2(gpa) + '</text><text x="90" y="113" class="gp-dsm">' + T("GPA") + "</text></svg>";
-		var leg = '<ul class="gp-leg">' + groups.map(function (g) { var p = g.credits / tot * 100; return '<li><span class="gp-sw" style="background:' + colP(g.pts) + '"></span><b>' + esc(g.label) + '</b><span class="gp-legbar"><i style="width:' + p.toFixed(1) + "%;background:" + colP(g.pts) + '"></i></span><span>' + T("{c} cr ({p}%)", { c: fc(g.credits), p: Math.round(p) }) + "</span></li>"; }).join("") + "</ul>";
+		var leg = '<ul class="gp-leg">' + groups.map(function (g) { var p = g.credits / tot * 100; return '<li data-l="' + esc(g.label) + '" tabindex="0" role="button" aria-pressed="' + (hl === g.label) + '" class="' + (hl && hl !== g.label ? "gp-dim" : "") + '" title="' + esc(T("Show these courses in the table")) + '"><span class="gp-sw" style="background:' + colP(g.pts) + '"></span><b>' + esc(g.label) + '</b><span class="gp-legbar"><i style="width:' + p.toFixed(1) + "%;background:" + colP(g.pts) + '"></i></span><span>' + T("{c} cr ({p}%)", { c: fc(g.credits), p: Math.round(p) }) + "</span></li>"; }).join("") + "</ul>";
 		return s + leg;
 	}
 	// percent ruler: the scale's percentage bands with the courses typed as percentages marked
 	function ruler(list) {
 		var B = GP.bands(ws.scale), lo = B.length > 1 ? Math.max(0, Math.floor((B[1].from - 10) / 5) * 5) : 0, W = 380, X0 = 8, X1 = W - 8, x = function (p) { return X0 + (X1 - X0) * (Math.max(lo, Math.min(100, p)) - lo) / (100 - lo); }, y = 26, h = 26, lastLab = -99;
-		var s = '<svg viewBox="0 0 ' + W + ' 92" class="gp-svg" role="img" aria-label="' + esc(T("Percentage to grade on the {s} scale", { s: sname(ws.scale) })) + '">';
+		rul = { lo: lo, X0: X0, X1: X1, W: W };
+		var s = '<svg viewBox="0 0 ' + W + ' 92" class="gp-svg gp-rsvg" tabindex="0" role="slider" aria-valuemin="' + lo + '" aria-valuemax="100" aria-valuenow="' + (convPct() == null ? lo : convPct()) + '" aria-label="' + esc(T("Percentage to grade on the {s} scale", { s: sname(ws.scale) })) + '">';
 		B.forEach(function (b) { var a = x(b.from), e = x(b.to); s += '<rect x="' + a + '" y="' + y + '" width="' + Math.max(0, e - a) + '" height="' + h + '" fill="' + colP(b.pts) + '" opacity="0.85"><title>' + esc(b.label) + ": " + b.from + "–" + (b.to >= 100 ? 100 : b.to - 1) + "% = " + f2(b.pts) + "</title></rect>"; if (e - a > 14) s += '<text x="' + (a + e) / 2 + '" y="' + (y + 17) + '" class="gp-mlab">' + esc(b.label) + "</text>"; if (b.from > lo && a - lastLab > 15 && X1 - a > 18) { s += '<text x="' + a + '" y="' + (y + h + 14) + '" class="gp-axis">' + b.from + "</text>"; lastLab = a; } });
 		s += '<text x="' + X0 + '" y="' + (y + h + 14) + '" class="gp-axis gp-l">' + (lo ? "&lt;" + lo : "0") + '%</text><text x="' + X1 + '" y="' + (y + h + 14) + '" class="gp-axis gp-r">100</text>';
 		list.filter(function (r) { return r.kind === "pct"; }).forEach(function (r, k) { var p = Math.round(GP.num(r.g)), xx = x(p); s += '<g class="gp-dot"><line x1="' + xx + '" x2="' + xx + '" y1="' + (y - 4) + '" y2="' + (y + h + 2) + '"/><circle cx="' + xx + '" cy="' + (y - 9 - (k % 2) * 0) + '" r="5"/><title>' + esc((r.n || T("Course {n}", { n: r.i + 1 })) + ": " + p + "% = " + r.label) + "</title></g>"; });
+		var cp = convPct();
+		if (cp != null) { var cx = x(cp); s += '<g class="gp-cmk"><line x1="' + cx + '" x2="' + cx + '" y1="' + (y - 2) + '" y2="' + (y + h + 2) + '"/><path d="M' + (cx - 7) + "," + (y - 14) + " L" + (cx + 7) + "," + (y - 14) + " L" + cx + "," + (y - 3) + 'Z"/><text x="' + cx + '" y="' + (y - 17) + '" text-anchor="' + (cx < 40 ? "start" : cx > W - 40 ? "end" : "middle") + '">' + cp + "%</text></g>"; }
 		return s + "</svg>";
 	}
 	// term GPA bars + running cumulative line
@@ -477,8 +503,21 @@
 	/* ---------- results ---------- */
 	function stat(l, v, s, c) { return '<div class="tu-stat' + (c ? " " + c : "") + '"><div class="tu-stat__label">' + l + '</div><div class="tu-stat__value">' + v + '</div><div class="tu-stat__sub">' + s + "</div></div>"; }
 	var last = null;
+	// "Is my GPA good?": one line per tier of GP.meaning (rough guide; every school sets its own bar)
+	var MEANING = {
+		us: [T("Excellent: an A-range average, strong for most colleges and scholarships."), T("Very good: about a B+ / A- average, above what most state universities ask for."), T("Good: about a B average. Many state universities look for 3.0 or more."), T("Fair: about a B- / C+ average, below the 3.0 many colleges look for but above the usual 2.0 minimum."), T("Passing: about a C average. 2.0 is the usual minimum to stay in good standing."), T("Below a C average: under 2.0 most schools put students on academic probation.")],
+		ng: [T("First class (4.50 and up on the NUC scale)."), T("Second class upper (3.50 to 4.49 on the NUC scale)."), T("Second class lower (2.40 to 3.49 on the NUC scale)."), T("Third class (1.50 to 2.39 on the NUC scale)."), T("Pass (1.00 to 1.49 on the NUC scale)."), T("Below a pass (under 1.00).")],
+		bd: [T("GPA 5.00: the top result (A+ in every subject)."), T("Excellent: 4.50 and up, what many top colleges and universities look for."), T("Very good: mostly A grades."), T("Good: a B average or better."), T("Fair: about a C average."), T("A pass, as long as every subject is at least D (33%)."), T("Below a pass.")],
+		"in": [T("Outstanding: the O / A+ range (9 and up)."), T("Excellent: first class with distinction at many universities (often 7.5 or 8 and up)."), T("First class at many universities (often 6.5 and up)."), T("Second class (roughly 5.5 to 6.5)."), T("A pass (4 and up)."), T("Below the pass mark of 4.")],
+		c: [T("The top of your scale (90% of the maximum or more)."), T("Good: 75% to 90% of the maximum."), T("Fair: half to three quarters of the maximum."), T("Low: a quarter to half of the maximum."), T("Very low: under a quarter of the maximum.")]
+	};
+	$("gp-checkscale").addEventListener("click", function () {
+		var tg = $("gp-opttoggle"); if (tg.getAttribute("aria-expanded") === "false") tg.click();
+		var o = $("gp-opts"); o.scrollIntoView({ behavior: "smooth", block: "center" }); o.classList.remove("gp-flash"); void o.offsetWidth; o.classList.add("gp-flash");
+		var b = $("gp-scale").querySelector('[aria-pressed="true"]'); if (b) setTimeout(function () { try { b.focus({ preventScroll: true }); } catch (e) {} }, 400);
+	});
 	function update() {
-		var S = ws.scale, t = GP.term(term().courses, S, ws.weighted && S !== "5" && S !== "10"), all = GP.overall(ws.weighted && (S === "5" || S === "10") ? Object.assign({}, ws, { weighted: false }) : ws), multi = ws.terms.length > 1 || all.hasPrior; last = { t: t, all: all };
+		var S = ws.scale, t = GP.term(term().courses, S, ws.weighted && !GP.noWeight(S)), all = GP.overall(ws.weighted && GP.noWeight(S) ? Object.assign({}, ws, { weighted: false }) : ws), multi = ws.terms.length > 1 || all.hasPrior; last = { t: t, all: all };
 		var ok = t.gpa != null || all.gpa != null;
 		$("gp-empty").hidden = ok; $("gp-out").hidden = !ok; if (!ok) return;
 		var hero = [], scl = T("on the {s} scale", { s: sname(S) });
@@ -487,24 +526,29 @@
 		if (t.gpa != null) hero.push(stat(T("Credits this term"), fc(t.credits), (t.used === 1 ? T("1 course counted") : T("{n} courses counted", { n: t.used })) + (t.skipped ? ", " + T("{n} skipped (check the grade)", { n: t.skipped }) : "")));
 		if (t.gpa != null) hero.push(stat(T("Quality points"), f2(t.qp), T("grade points &times; credits")));
 		$("gp-hero").innerHTML = hero.join("");
+		var mg = multi && all.gpa != null ? all.gpa : t.gpa, mn = GP.meaning(mg, S), mt = mn && MEANING[mn.sys] && MEANING[mn.sys][mn.tier];
+		$("gp-meantxt").innerHTML = mt ? "<b>" + T("Is {g} good?", { g: f2(mg) }) + "</b> " + mt : ""; $("gp-mean").hidden = !mt;
 		$("gp-meter").innerHTML = meter(t.gpa != null ? t.gpa : null, multi ? all.gpa : null);
 		// per-course table + donut
-		var list = GP.rows(term().courses, S, ws.weighted && S !== "5" && S !== "10"), max = GP.SCALES[S].max, maxLift = list.reduce(function (a, r) { return Math.max(a, Math.abs(r.lift || 0)); }, 0.0001);
+		var list = GP.rows(term().courses, S, ws.weighted && !GP.noWeight(S)), max = GP.SCALES[S].max, maxLift = list.reduce(function (a, r) { return Math.max(a, Math.abs(r.lift || 0)); }, 0.0001);
 		$("gp-courses-card").hidden = !list.length;
 		if (list.length) {
 			$("gp-table").innerHTML = "<thead><tr><th>" + T("Course") + "</th><th>" + T("Grade") + "</th><th>" + T("Points") + "</th><th>" + T("Credits") + "</th><th>" + T("Quality points") + '</th><th title="' + T("How much higher or lower your GPA is because of this course") + '">' + T("Effect on GPA") + "</th></tr></thead><tbody>" +
 				list.map(function (r) {
 					var lift = r.lift, w = lift == null ? 0 : Math.abs(lift) / maxLift * 50;
-					return "<tr><td>" + esc(r.n || T("Course {n}", { n: r.i + 1 })) + "</td><td>" + esc(r.g.toUpperCase()) + (r.kind === "pct" ? " <small>" + esc(r.label) + "</small>" : "") + '</td><td><div class="gp-cell"><span class="gp-num">' + f2(r.pts) + '</span><span class="gp-hbar"><i style="width:' + (Math.min(1, r.pts / max) * 100).toFixed(1) + "%;background:" + colP(r.pts) + '"></i></span></div></td><td>' + fc(r.cr) + "</td><td>" + f2(r.qp) + '</td><td><div class="gp-cell"><span class="gp-num ' + (lift > 0.0005 ? "gp-up" : lift < -0.0005 ? "gp-dn" : "") + '">' + (lift == null ? "–" : (lift > 0.0005 ? "+" : lift < -0.0005 ? "−" : "±") + f2(Math.abs(lift))) + '</span><span class="gp-dbar">' + (lift == null ? "" : '<i class="' + (lift >= 0 ? "gp-up" : "gp-dn") + '" style="' + (lift >= 0 ? "left:50%" : "right:50%") + ";width:" + w.toFixed(1) + '%"></i>') + "</span></div></td></tr>";
+					var L = GP.letterFor(r.pts, S);
+					return '<tr class="gp-crow' + (hl ? (hl === L ? " gp-hl" : " gp-dim") : "") + '" data-i="' + r.i + '" data-l="' + esc(L) + '" tabindex="0" title="' + esc(T("Click to change this course")) + '"><td>' + esc(r.n || T("Course {n}", { n: r.i + 1 })) + "</td><td>" + esc(r.g.toUpperCase()) + (r.kind === "pct" ? " <small>" + esc(r.label) + "</small>" : "") + '</td><td><div class="gp-cell"><span class="gp-num">' + f2(r.pts) + '</span><span class="gp-hbar"><i style="width:' + (Math.min(1, r.pts / max) * 100).toFixed(1) + "%;background:" + colP(r.pts) + '"></i></span></div></td><td>' + fc(r.cr) + "</td><td>" + f2(r.qp) + '</td><td><div class="gp-cell"><span class="gp-num ' + (lift > 0.0005 ? "gp-up" : lift < -0.0005 ? "gp-dn" : "") + '">' + (lift == null ? "–" : (lift > 0.0005 ? "+" : lift < -0.0005 ? "−" : "±") + f2(Math.abs(lift))) + '</span><span class="gp-dbar">' + (lift == null ? "" : '<i class="' + (lift >= 0 ? "gp-up" : "gp-dn") + '" style="' + (lift >= 0 ? "left:50%" : "right:50%") + ";width:" + w.toFixed(1) + '%"></i>') + "</span></div></td></tr>";
 				}).join("") + '</tbody><tfoot><tr><td colspan="3">' + T("Total") + "</td><td>" + fc(t.credits) + "</td><td>" + f2(t.qp) + "</td><td>" + T("GPA") + " " + f2(t.gpa) + "</td></tr></tfoot>";
 			var withLift = list.filter(function (r) { return r.lift != null; }).sort(function (a, b) { return b.lift - a.lift; }), hi = withLift[0], lo = withLift[withLift.length - 1], nm = function (r) { return "<b>" + esc(r.n || T("Course {n}", { n: r.i + 1 })) + "</b>"; }, msg = [];
 			if (hi && hi.lift > 0.005) msg.push(T("Biggest boost: {c} ({v})", { c: nm(hi), v: "+" + f2(hi.lift) }));
 			if (lo && lo.lift < -0.005) msg.push(T("Pulls your GPA down most: {c} ({v})", { c: nm(lo), v: "−" + f2(-lo.lift) }));
 			$("gp-insight").innerHTML = msg.join(" &middot; "); $("gp-insight").hidden = !msg.length;
 			var groups = GP.byLetter(list, S);
+			if (hl && !groups.some(function (g) { return g.label === hl; })) hl = "";
 			$("gp-donut").innerHTML = donut(groups, t.gpa); $("gp-donutcard").hidden = !(t.credits > 0);
-			$("gp-ruler").innerHTML = ruler(list);
+			rulerList = list; $("gp-ruler").innerHTML = ruler(list);
 			$("gp-rulernote").textContent = list.some(function (r) { return r.kind === "pct"; }) ? T("Dots = your courses typed as percentages.") : T("Type a grade as a percentage (like 92) and it shows up here as a dot.");
+			$("gp-rulernote").textContent += " " + T("Click or drag along the bar to convert any percentage.");
 		}
 		// all terms
 		var tc = $("gp-termsum-card"); tc.hidden = !multi;
@@ -534,7 +578,49 @@
 		var v = $("gp-conv").value, g = GP.parseGrade(v, ws.scale), o = $("gp-convout");
 		o.innerHTML = !v.trim() ? T("Type a percentage or a letter.") : !g ? '<span class="tu-neg">' + T("Not a grade on this scale.") + "</span>" : "<b>" + esc(g.label) + "</b> = <b>" + f2(g.pts) + "</b> " + T("on the {s} scale", { s: sname(ws.scale) });
 	}
-	$("gp-conv").addEventListener("input", conv);
+	$("gp-conv").addEventListener("input", function () { conv(); redrawRuler(); });
+	/* 2026-12-13: interactive converter. ▲ ▼ (and the arrow keys) step a percentage by 1 (Shift 5) or a letter to the next one on the
+	   scale; the percentage bar above has a marker for the converted grade: click or drag along the bar (or focus it and use the arrow
+	   keys) to try any percentage. */
+	var rul = null, rulerList = [], hl = "";
+	function convPct() { var v = ($("gp-conv").value || "").trim(); if (!/^\d+(\.\d+)?%?$/.test(v)) return null; var n = Math.round(GP.num(v.replace("%", ""))); return n == null || isNaN(n) ? null : Math.max(0, Math.min(100, n)); }
+	function redrawRuler() { if (rul && rulerList) $("gp-ruler").innerHTML = ruler(rulerList); }
+	function setConv(v) { $("gp-conv").value = String(v); conv(); redrawRuler(); }
+	function stepConv(d, big) {
+		var v = ($("gp-conv").value || "").trim(), S = GP.SCALES[ws.scale], p = convPct();
+		if (p != null || !v) { var lo = rul ? rul.lo : 0; p = p == null ? (d > 0 ? lo : 100) : p + d * (big ? 5 : 1); setConv(Math.max(0, Math.min(100, p))); return; }
+		var L = S.letters.map(function (l) { return l[0]; }), i = L.map(function (x) { return x.toUpperCase(); }).indexOf(v.toUpperCase());
+		if (i < 0) return; i = Math.max(0, Math.min(L.length - 1, i - d)); setConv(L[i]);
+	}
+	(function () {
+		var box = $("gp-conv"), wrap = document.createElement("span"); wrap.className = "gp-convstep";
+		wrap.innerHTML = '<button type="button" data-d="1" aria-label="' + esc(T("Higher")) + '">▲</button><button type="button" data-d="-1" aria-label="' + esc(T("Lower")) + '">▼</button>';
+		box.parentNode.insertBefore(wrap, box.nextSibling); box.setAttribute("data-no-step", "");
+		var tmr = 0, stop = function () { clearTimeout(tmr); tmr = 0; };
+		wrap.addEventListener("pointerdown", function (e) { var b = e.target.closest("button"); if (!b) return; e.preventDefault(); var d = +b.dataset.d, big = e.shiftKey, n = 0; stepConv(d, big); (function rep() { tmr = setTimeout(function () { stepConv(d, big); n++; rep(); }, n ? 70 : 420); })(); });
+		["pointerup", "pointerleave", "pointercancel"].forEach(function (t) { wrap.addEventListener(t, stop); });
+		wrap.addEventListener("keydown", function (e) { var b = e.target.closest("button"); if (b && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); stepConv(+b.dataset.d, e.shiftKey); } });
+		box.addEventListener("keydown", function (e) { if (e.key === "ArrowUp" || e.key === "ArrowDown") { e.preventDefault(); stepConv(e.key === "ArrowUp" ? 1 : -1, e.shiftKey); } });
+		var R = $("gp-ruler"), drag = false;
+		function at(e) { var svg = R.querySelector("svg"); if (!svg || !rul) return; var r = svg.getBoundingClientRect(), vx = (e.clientX - r.left) / r.width * rul.W; setConv(Math.round(Math.max(rul.lo, Math.min(100, rul.lo + (vx - rul.X0) / (rul.X1 - rul.X0) * (100 - rul.lo))))); }
+		R.addEventListener("pointerdown", function (e) { if (!e.target.closest("svg") || e.button > 0) return; drag = true; try { R.setPointerCapture(e.pointerId); } catch (er) {} at(e); });
+		R.addEventListener("pointermove", function (e) { if (drag) at(e); });
+		R.addEventListener("pointerup", function () { drag = false; }); R.addEventListener("pointercancel", function () { drag = false; });
+		R.addEventListener("keydown", function (e) {
+			if (!e.target.closest("svg")) return; var p = convPct(), lo = rul ? rul.lo : 0;
+			var k = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 5, PageDown: -5 }[e.key];
+			if (k) { e.preventDefault(); setConv(Math.max(lo, Math.min(100, (p == null ? lo : p) + k * (e.shiftKey ? 5 : 1)))); var s2 = R.querySelector("svg"); if (s2) s2.focus(); }
+			else if (e.key === "Home" || e.key === "End") { e.preventDefault(); setConv(e.key === "Home" ? lo : 100); var s3 = R.querySelector("svg"); if (s3) s3.focus(); }
+		});
+		// donut / legend: pick a grade to light up its courses in the table (click again to clear)
+		function pick(e) { var el = e.target.closest("[data-l]"); if (!el) return; hl = hl === el.dataset.l ? "" : el.dataset.l; update(); var li = $("gp-donut").querySelector('li[data-l="' + (window.CSS && CSS.escape ? CSS.escape(el.dataset.l) : el.dataset.l) + '"]'); if (li && e.type === "keydown") li.focus(); }
+		$("gp-donut").addEventListener("click", pick);
+		$("gp-donut").addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(e); } });
+		// courses table: click a row to jump to that course's grade box
+		function goRow(tr) { var inp = $("gp-rows").querySelector('.gp-row[data-i="' + tr.dataset.i + '"] input[data-k="g"]'); if (!inp) return; inp.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(function () { try { inp.focus({ preventScroll: true }); inp.select(); } catch (er) {} }, 350); }
+		$("gp-table").addEventListener("click", function (e) { var tr = e.target.closest("tr.gp-crow"); if (tr) goRow(tr); });
+		$("gp-table").addEventListener("keydown", function (e) { if (e.key === "Enter") { var tr = e.target.closest("tr.gp-crow"); if (tr) goRow(tr); } });
+	})();
 	function refTable() {
 		var S = GP.SCALES[ws.scale], B = GP.bands(ws.scale), byLab = {};
 		B.forEach(function (b) { byLab[b.label] = b; });
@@ -548,6 +634,8 @@
 	}
 
 	/* ---------- save and share ---------- */
+	/* "Share your result" in the comment box (mes-comments.js, 2026-12-13): the link to this term, or null while there is no GPA yet */
+	window.MESShareLink = function () { var t = last && last.t; return t && t.gpa != null ? { url: "https://mes.fm" + PAGE + "?s=" + GP.encode(ws, true), text: T("My GPA: {g}", { g: t.gpa.toFixed(2) }) } : null; };
 	function link(onlyCur, what) { var url = "https://mes.fm" + PAGE + "?s=" + GP.encode(ws, onlyCur); copy(url, T("Link copied: {w}", { w: what })); notice(url.length > 6000 ? T("That link is {n} characters long; a few chat apps cut long links.", { n: url.length.toLocaleString() }) : ""); }
 	$("gp-link-all").onclick = function () { link(false, T("everything")); };
 	$("gp-link-one").onclick = function () { link(true, T("this term")); };
@@ -572,6 +660,51 @@
 	var q = new URLSearchParams(location.search), m = location.pathname.match(/^\/gpacalculator\/s\/([A-Za-z0-9]+)\/?$/);
 	if (q.get("s")) { var d = GP.decode(q.get("s")); if (d) { normalise(d); notice(T("Opened a shared GPA sheet. It is saved on this device now.")); } else notice(T("That link could not be read.")); history.replaceState(null, "", location.pathname); }
 	renderAll();
+	/* ---------- ask in words (every language page; main_js/mes-ask.js is loaded here, so the app never downloads it) ---------- */
+	(function () {
+		var lang = L && L.code || "en";
+		function go() {
+			if (!window.MESAsk || !MESAsk.gpa || !MESAsk.box || !MESAsk.text) return;
+			var X = MESAsk.text("gpa", lang);
+			MESAsk.box({
+				before: $("gp-opts"), id: "gp-ask", lang: lang, label: X.label, attrs: { "data-dash": "top" },
+				placeholder: X.ph, examples: X.ex, hint: X.hint,
+				parse: function (t) { return MESAsk.gpa(t, lang); },
+				preview: function (r) {   // the page's own (translated) field names, no new words
+					if (r.conv) return "<b>" + esc(r.conv) + "</b> &rarr; GPA";
+					var b = [];
+					if (r.courses.length) b.push(r.courses.slice(0, 4).map(function (c) { return (c.n ? esc(c.n) + " " : "") + "<b>" + esc(c.g) + (/^\d/.test(c.g) ? "%" : "") + "</b>" + (c.c ? " (" + esc(c.c) + ")" : ""); }).join(", ") + (r.courses.length > 4 ? ", &hellip;" : ""));
+					[[r.prior.gpa, "Current cumulative GPA"], [r.prior.credits, "Credits earned so far"], [r.plan.target, "Cumulative GPA I want"], [r.plan.credits, "Credits I will take next"]].forEach(function (x) { if (x[0] != null) b.push(esc(T(x[1])) + ": <b>" + fc(x[0]) + "</b>"); });
+					return b.join(" &middot; ");
+				},
+				fill: function (r) {
+					if (r.conv) {
+						var cv = $("gp-conv"); cv.value = r.conv; cv.dispatchEvent(new Event("input", { bubbles: true }));
+						var g = GP.parseGrade(r.conv, ws.scale);
+						return g ? "&#10003; <b>" + esc(r.conv) + "</b> = <b>" + esc(g.label) + "</b> = <b>" + f2(g.pts) + "</b> (" + esc(sname(ws.scale)) + ")" : esc(T("Not a grade on this scale."));
+					}
+					var msg = [];
+					if (r.courses.length) {
+						var t = term(), kept = t.courses.filter(function (c) { return (c.g || "").trim() || (c.n || "").trim(); });
+						t.courses = kept.concat(r.courses.map(function (c) { return { n: c.n, g: c.g, c: c.c, l: "r" }; }));
+						var tg = GP.term(t.courses, ws.scale, ws.weighted);
+						msg.push("&#10003; " + X.added.replace("{n}", r.courses.length).replace("{g}", tg.gpa != null ? f2(tg.gpa) : "&ndash;"));
+					}
+					if (r.prior.gpa != null) ws.prior.gpa = String(r.prior.gpa); if (r.prior.credits != null) ws.prior.credits = String(r.prior.credits);
+					if (r.plan.target != null) ws.plan.target = String(r.plan.target); if (r.plan.credits != null) ws.plan.credits = String(r.plan.credits);
+					save(); renderAll();
+					if (r.prior.gpa != null || r.plan.target != null || r.plan.credits != null) {
+						var po = ($("gp-plan-out").textContent || "").trim();
+						if (po) msg.push("&#10003; " + esc(po));
+						var miss = []; if (!ws.prior.gpa) miss.push(T("Current cumulative GPA")); if (!ws.prior.credits) miss.push(T("Credits earned so far")); if (!ws.plan.target) miss.push(T("Cumulative GPA I want")); if (!ws.plan.credits) miss.push(T("Credits I will take next"));
+						if (miss.length) msg.push(X.still + " " + esc(miss.join(", ")) + ".");
+					}
+					return msg.join(" ");
+				}
+			});
+		}
+		if (window.MESAsk && MESAsk.text) go(); else { var sc = document.createElement("script"); sc.src = "js/mes-ask.js"; sc.onload = go; document.head.appendChild(sc); }
+	})();
 	
 	window.addEventListener("storage", function (e) { if (e.key !== KEY || (document.activeElement && root.contains(document.activeElement) && /INPUT|SELECT/.test(document.activeElement.tagName))) return; try { var s = JSON.parse(e.newValue); if (s && Array.isArray(s.terms)) { normalise(s); renderAll(); } } catch (x) {} });
 	// "Hide options": collapse the set-once settings to a one-line summary (own localStorage key, not part of the saved state)

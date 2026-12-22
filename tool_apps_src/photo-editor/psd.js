@@ -98,9 +98,10 @@
 		if (!canPicker()) return askName(base).then(function (nm) { if (!nm) return false; PE.linkPsd(null, nm + ".psd", {}); var N = cur(); N.base = nm; N.n = 0; N.opened = false; return downloadPsd(N); });
 		var e0 = edits, dh = PE.folderHandle && PE.folderHandle(), o = { suggestedName: (L && L.handle ? P.versionedName(L.base, "psd", L.n + 1) : base + ".psd"), id: "mes-photo-psd", types: [{ description: "Photoshop file", accept: { "image/vnd.adobe.photoshop": [".psd"] } }] };
 		if (L && L.handle) o.startIn = L.handle; else if (dh) o.startIn = dh;
-		var pick = function (opt) { return window.showSaveFilePicker(opt).catch(function (x) { if (x && x.name === "TypeError" && opt.startIn) { var o2 = Object.assign({}, opt); delete o2.startIn; return window.showSaveFilePicker(o2); } throw x; }); };
-		return pick(o).then(function (h) {
-			return PE.psdBlob().then(function (r) { return writeHandle(h, r.blob).then(function () { return h.getFile(); }).then(function (f) { PE.linkPsd(h, h.name, { lm: f.lastModified }); var N = cur(); done(N, e0, "as " + h.name + " (" + PE.modKey() + "S now saves to it)", r); return true; }); });
+		var r = null;   // built before the Save window opens: the browser empties an existing file as soon as it is picked
+		return window.MESCloud.saveNewFile({ opts: o, make: function () { return PE.psdBlob().then(function (x) { r = x; return x.blob; }); } }).then(function (w) {
+			var h = w.h;
+			return Promise.resolve(w.f).then(function (f) { PE.linkPsd(h, h.name, { lm: f.lastModified }); var N = cur(); done(N, e0, "as " + h.name + " (" + PE.modKey() + "S now saves to it)", r); return true; });
 		}).catch(function (x) { if (x && x.name === "AbortError") return false; PE.toast("Could not save the PSD: " + errText(x)); return false; });
 	};
 

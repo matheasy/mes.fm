@@ -128,6 +128,24 @@
 		$("sl-debt").innerHTML = '<svg viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="xMidYMid meet" role="presentation">' + s + "</svg>";
 		$("sl-debtt").innerHTML = !d ? "" : "Average <b>" + SL.dur(d.avg * 60) + "</b> a night over " + d.nights + (d.nights === 1 ? " night" : " nights") + ". " + (d.net < 0.25 ? "No sleep debt against the " + nd.lo + "-hour minimum: well done." : "You are about <b>" + SL.dur(d.net * 60) + "</b> short of the " + nd.lo + " hours a night." + (d.net >= 3 ? " Try going to bed 30&ndash;60 minutes earlier for the next few nights to recover." : " An earlier night or two will cover it."));
 	}
+	/* ---------- ask in words (main_js/mes-ask.js, loaded on demand; not in the app) ---------- */
+	(function () {
+		function go() {
+			if (!window.MESAsk || !MESAsk.sleep || !MESAsk.box) return;
+			MESAsk.box({
+				before: $("sl-setup"), id: "sl-ask", label: "Ask in words", attrs: { "data-dash": "top" },
+				placeholder: "e.g. I need to wake up at 6:30", examples: ["I need to wake up at 6:30", "I want to go to bed at 11pm", "Going to sleep now"], hint: "Say when you want to wake up or go to bed, e.g. &ldquo;wake up at 7am&rdquo;.",
+				parse: MESAsk.sleep,
+				preview: function (r) { return r.said; },
+				fill: function (r) {
+					st.mode = r.mode; st.time = r.mode === "now" ? nowStr() : r.time;
+					save(); syncAll(); update();
+					return "&#10003; " + ($("sl-verdict").innerHTML || "");
+				}
+			});
+		}
+		if (window.MESAsk && MESAsk.sleep) go(); else { var sc = document.createElement("script"); sc.src = "js/mes-ask.js"; sc.onload = go; document.head.appendChild(sc); }
+	})();
 	load(); if (fromUrl()) { save(); try { history.replaceState(null, "", location.pathname); } catch (e) {} } if (st.mode === "now") st.time = nowStr();
 	syncAll(); update();
 })();

@@ -14,14 +14,18 @@ Idempotent: wipes and regenerates www/. Re-run after the web pages change (build
 
 import re
 import shutil
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import app_ask  # noqa: E402  ("Ask in words" box, shared by the calculator apps)
 
 APP = Path(__file__).resolve().parent
 REPO = APP.parent
 SITE = REPO / "mes.fm"
 WWW = APP / "www"
 EXT = "https://mes.fm"
-VERSION = "1.1"
+VERSION = "1.2"
 
 # slug, group, title, one-line description
 TOOLS = [
@@ -96,6 +100,7 @@ def rewrite_links(tool: str) -> str:
 def clean_tool(tool: str) -> str:
     # the shared 12 h / 24 h time field script (sleep, pace) is bundled once as js/time-input.js
     tool = re.sub(r'\s*<script src="/main_js/time-input\.js[^"]*"[^>]*></script>', "", tool)
+    tool = re.sub(r'\s*<script src="/main_js/calc-dash\.js[^"]*"[^>]*></script>', "", tool)   # web-only dashboard view
     # the BMI page's language menu leads to the translated web pages; this app is English only
     tool = re.sub(r'\s*<nav class="bm-lang".*?</nav>', "", tool, flags=re.S)
     tool, n = re.subn(r'\s*<button[^>]*(?:\bbm-print\b|id="\w\w-print")[^>]*>Print</button>', "", tool)
@@ -366,6 +371,8 @@ def main() -> None:
             '<p class="tool-src"><a href="%s/%s" target="_blank" rel="noopener">Method, formulas and sources on mes.fm &rsaquo;</a></p>\n</section>'
             % (slug, title, tool, extra, EXT, slug))
         js = clean_js((SITE / slug / "js" / ("%s.js" % slug)).read_text(encoding="utf-8"), slug)
+        if app_ask.LOADER.search(js):
+            js = app_ask.enable(js, slug)
         (WWW / "js" / ("%s.js" % slug)).write_text(js, encoding="utf-8")
         scripts.append('<script src="js/%s.js"></script>' % slug)
         if "time-input" in (SITE / slug / "index.html").read_text(encoding="utf-8") and '<script src="js/time-input.js"></script>' not in scripts:
@@ -379,6 +386,7 @@ def main() -> None:
     home.append("</section>")
 
     shutil.copy(SITE / "main_js" / "time-input.js", WWW / "js" / "time-input.js")
+    app_ask.bundle(WWW)
     from PIL import Image
     Image.open(APP / "assets" / "icon.png").convert("RGB").resize((192, 192), Image.LANCZOS).save(WWW / "img" / "logo.png", optimize=True)
 

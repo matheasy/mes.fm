@@ -4,9 +4,9 @@
   "webDir": "www",
   "ios": {
     "contentInset": "never",
-    "backgroundColor": "#4c1d95"
+    "backgroundColor": "#0d7a5f"
   },
   "android": {
-    "backgroundColor": "#14161b"
+    "backgroundColor": "#121614"
   }
 }

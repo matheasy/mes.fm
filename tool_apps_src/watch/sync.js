@@ -91,9 +91,14 @@
 			msg("Sign in to " + NAMES[p] + " in the window that opened…");
 			return c.then(go, function (e) { msg(e.message || String(e), "err"); });
 		}
-		function connectFile() {
-			if (!window.showSaveFilePicker) { msg("This browser can't keep a file up to date (Chrome, Edge and Opera on a computer can; Brave after switching on brave://flags/#file-system-access-api). Use Dropbox, OneDrive or Google Drive instead.", "err"); return; }
-			window.showSaveFilePicker({ suggestedName: FNAME, types: [{ description: "MES Watch lists", accept: { "application/json": [".json"] } }] }).then(function (h) {
+		// existing = open the sync file itself; else pick the FOLDER and find or make the file in it. Never a Save window: Chrome empties
+		// an existing file as soon as it is picked there, so choosing another computer's sync file wiped its lists.
+		function connectFile(existing) {
+			if (!window.showDirectoryPicker) { msg("This browser can't keep a file up to date (Chrome, Edge and Opera on a computer can; Brave after switching on brave://flags/#file-system-access-api). Use Dropbox, OneDrive or Google Drive instead.", "err"); return; }
+			(existing ? window.showOpenFilePicker({ types: [{ description: "MES Watch lists", accept: { "application/json": [".json"] } }], multiple: false }).then(function (a) { return a[0]; })
+				: window.showDirectoryPicker({ id: "mes-sync", mode: "readwrite" }).then(function (d) { return d.getFileHandle(FNAME, { create: true }); })).then(function (h) {
+				return h.requestPermission ? h.requestPermission({ mode: "readwrite" }).then(function (s) { if (s !== "granted") throw new Error("The browser was not allowed to write to " + h.name + "."); return h; }) : h;
+			}).then(function (h) {
 				return kv("put", "file", h).catch(function () {}).then(function () { return start("file", h, null, h.name); });
 			}, function (e) { if (e && e.name !== "AbortError") msg(e.message, "err"); });
 		}
@@ -111,7 +116,7 @@
 				b.textContent = "☁ Sync & backup";
 				s.innerHTML = "Not syncing yet. Pick where to keep your lists, and they stay the same on every computer and phone where you pick the same place.";
 				var pr = P() || {};
-				acts.innerHTML = (window.showSaveFilePicker ? '<button type="button" class="tu-btn" data-s="file">📁 A file on this computer</button>' : "") +
+				acts.innerHTML = (window.showDirectoryPicker ? '<button type="button" class="tu-btn" data-s="file" title="Pick your OneDrive, Dropbox or iCloud folder: the lists file there is used, or made if there is none">📁 A folder on this computer</button><button type="button" class="tu-btn tu-btn--ghost" data-s="fopen">Open an existing sync file</button>' : "") +
 					["dropbox", "onedrive", "gdrive"].filter(function (p) { return pr[p] && pr[p].ok(); }).map(function (p) { return '<button type="button" class="tu-btn" data-s="' + p + '">' + NAMES[p] + (window.MESCloud.signedIn(p) ? " ✓" : "") + "</button>"; }).join("");
 				if (!window.MESCloud) acts.innerHTML = '<p class="wt-smsg is-err">The sync script did not load (blocked or offline). Reload to try again.</p>';
 				return;
@@ -153,7 +158,7 @@
 		$("wt-sync-close").onclick = function () { $("wt-sync").hidden = true; $("wt-syncbtn").setAttribute("aria-expanded", "false"); };
 		$("wt-sync").addEventListener("click", function (e) {
 			var b = e.target.closest("[data-s]"); if (!b) return; var a = b.dataset.s;
-			if (a === "file") connectFile();
+			if (a === "file" || a === "fopen") connectFile(a === "fopen");
 			else if (NAMES[a]) connectCloud(a);
 			else if (a === "now") sync(true);
 			else if (a === "stop") stop();

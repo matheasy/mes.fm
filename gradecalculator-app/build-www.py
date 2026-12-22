@@ -17,7 +17,11 @@ Idempotent: wipes and regenerates www/ each run. Re-run whenever mes.fm/gradecal
 
 import re
 import shutil
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import app_ask  # noqa: E402  ("Ask in words" box, shared by the calculator apps)
 
 APP = Path(__file__).resolve().parent
 REPO = APP.parent
@@ -29,7 +33,7 @@ MT_JS = REPO / "mes.fm" / "midterm-grade-calculator" / "js" / "midterm-grade-cal
 DRAG_JS = REPO / "mes.fm" / "main_js" / "meter-drag.js"
 WWW = APP / "www"
 EXT = "https://mes.fm"
-VERSION = "1.2"
+VERSION = "1.3"
 
 
 def balanced(fragment: str) -> str:
@@ -280,6 +284,7 @@ def page(css: str, tool: str, wa_tool: str, mt_tool: str) -> str:
   <p class="links"><a href="%(ext)s/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a><a href="%(ext)s/contact" target="_blank" rel="noopener">Contact</a><a href="%(ext)s/gradecalculator" target="_blank" rel="noopener">Website</a></p>
   <p>Version %(version)s &middot; Math Easy Solutions &middot; mes.fm</p>
 </div>
+<script src="js/mes-ask.js"></script>
 <script src="js/meter-drag.js"></script>
 <script src="js/gradecalculator.js"></script>
 <script src="js/midterm-grade-calculator.js"></script>
@@ -358,12 +363,13 @@ def main() -> None:
         '\t};')
     wjs = wjs.replace("It is saved in this browser now.", "It is saved on this device now.").replace("Your browser is blocking storage, so this list will be lost when you close the tab.", "Storage is unavailable, so this list will be lost when you close the app.")
     assert "wa-print" not in wjs
-    (WWW / "js" / "weighted-average-calculator.js").write_text(wjs, encoding="utf-8")
+    (WWW / "js" / "weighted-average-calculator.js").write_text(app_ask.enable(wjs, "weighted-average-calculator.js"), encoding="utf-8")
+    app_ask.bundle(WWW)
 
     mjs = MT_JS.read_text(encoding="utf-8")
     # copied links must open the website page, not capacitor://localhost/
     nm = mjs.count("location.origin + location.pathname")
-    assert nm == 2, "midterm script link code changed (%d)" % nm
+    assert nm == 3, "midterm script link code changed (%d)" % nm
     mjs = mjs.replace("location.origin + location.pathname", '"%s/midterm-grade-calculator"' % EXT)
     mjs = mjs.replace("saved in this browser", "saved on this device")
     (WWW / "js" / "midterm-grade-calculator.js").write_text(mjs, encoding="utf-8")

@@ -1692,6 +1692,8 @@
 		tmpV = new THREE.Vector3(); tmpQ = new THREE.Quaternion(); tmpM = new THREE.Matrix4();
 		resize();
 		new ResizeObserver(resize).observe(stage);
+		/* the picture itself must never scroll (a phone held sideways slid it up when the map's ••• stuck out below); the CSS clips it, this is for browsers without overflow: clip */
+		stage.addEventListener("scroll", function () { if (stage.scrollTop || stage.scrollLeft) stage.scrollTop = stage.scrollLeft = 0; });
 		setInterval(function () { if (!document.hidden) hudFit(); }, 1000);
 		window.addEventListener("resize", function () { setTimeout(resize, 60); }); if (window.visualViewport) visualViewport.addEventListener("resize", function () { setTimeout(resize, 60); });
 	}
@@ -4856,7 +4858,7 @@
 		rgButtons();
 	}
 	function rgWire() {
-		root.querySelectorAll("[data-rggo]").forEach(function (b) { b.addEventListener("click", function () { if (RG) rgStop(false); else rgStart(rgCourseId()); $("cs-cpop").hidden = true; }); });
+		root.querySelectorAll("[data-rggo]").forEach(function (b) { b.addEventListener("click", function () { if (RG) rgStop(false); else rgStart(rgCourseId()); popSet("cs-cpop", false); }); });
 		root.querySelectorAll("[data-rgcourse]").forEach(function (sel) { sel.addEventListener("change", function () { S.rgCourse = this.value; save(); rgFillUi(); }); });
 		root.querySelectorAll("[data-rgplane]").forEach(function (sel) { sel.addEventListener("change", function () { S.rgPlane = this.value || null; save(); rgFillUi(); }); });
 		$("cs-rgx").addEventListener("click", function () { rgStop(false); });
@@ -5213,14 +5215,37 @@
 		$("cs-ppop").querySelectorAll("[data-dfn]").forEach(function (o) { o.value = $("cs-dfn").value; });
 		rgFillUi();
 	}
-	function ppop(open) {
-		var p = $("cs-ppop"); p.hidden = open == null ? !p.hidden : !open; $("cs-planebtn").setAttribute("aria-expanded", String(!p.hidden));
-		if (!p.hidden) { $("cs-pop").hidden = true; $("cs-cpop").hidden = true; $("cs-npop").hidden = true; ppopSync(); }
+	/* ---------- pop-ups on the picture: one open at a time; the ✕, the button that opened it or a tap outside closes it ---------- */
+	var POPS = { "cs-pop": "cs-optbtn", "cs-cpop": "cs-carsbtn", "cs-ppop": "cs-planebtn", "cs-npop": "cs-netbtn" };
+	/* open: true / false, or nothing = the other way round. Returns true when the pop-up is now open */
+	function popSet(id, open) {
+		var on = open == null ? $(id).hidden : !!open;
+		Object.keys(POPS).forEach(function (k) { if (k !== id && !on) return; $(k).hidden = !(k === id && on); $(POPS[k]).setAttribute("aria-expanded", String(k === id && on)); });
+		if (on) $(id).scrollTop = 0;
+		return on;
 	}
+	function fhelpClose() { $("cs-fhelp").hidden = true; S.fhelpSeen = true; save(); }
+	function popWire() {
+		root.querySelectorAll("[data-popx]").forEach(function (b) { b.addEventListener("click", function () { var p = b.parentNode; if (POPS[p.id]) popSet(p.id, false); else p.hidden = true; }); });
+		var res = ["cs-dfres", "cs-rgres", "cs-msres"], shownAt = {};
+		res.forEach(function (id) { new MutationObserver(function () { if (!$(id).hidden) shownAt[id] = performance.now(); }).observe($(id), { attributes: true, attributeFilter: ["hidden"] }); });
+		document.addEventListener("pointerdown", function (e) {
+			var t = e.target; if (!t || !t.closest) return;
+			Object.keys(POPS).forEach(function (id) { if (!$(id).hidden && !t.closest("#" + id + ", #" + POPS[id])) popSet(id, false); });
+			if (!$("cs-fhelp").hidden && !t.closest("#cs-fhelp")) fhelpClose();
+			if (!$("cs-mlist").hidden && !t.closest("#cs-mlist, [data-msopen]")) $("cs-mlist").hidden = true;
+			if ($("cs-mm").classList.contains("cs-mmopen") && !t.closest("#cs-mm")) $("cs-mmmore").click();
+			if ($("cs-net").classList.contains("cs-chatting") && !t.closest("#cs-net")) netChatClose();
+			/* a result box turns up while you are still steering: only a tap on the picture itself closes it, and not in its first moment */
+			if (t.closest(".cs-canvas")) res.forEach(function (id) { if (!$(id).hidden && performance.now() - shownAt[id] > 700) $(id).hidden = true; });
+		}, true);
+	}
+	function ppop(open) { if (popSet("cs-ppop", open)) ppopSync(); }
 	function ppopWire() {
 		var p = $("cs-ppop");
 		$("cs-planebtn").addEventListener("click", function () { ppop(); });
 		$("cs-ppopx").addEventListener("click", function () { ppop(false); });
+		popWire();
 		/* buttons that do what a button in the plane card does */
 		p.addEventListener("click", function (e) { var b = e.target.closest("[data-click]"); if (!b) return; var t = $(b.dataset.click); if (t) t.click(); setTimeout(ppopSync, 30); if (b.hasAttribute("data-close")) ppop(false); });
 		p.querySelectorAll("[data-dflvl]").forEach(function (sel) { sel.innerHTML = $("cs-dflvl").innerHTML; sel.addEventListener("change", function () { var m = $("cs-dflvl"); m.value = this.value; m.dispatchEvent(new Event("change")); }); });
@@ -5423,8 +5448,7 @@
 		syncLookUI(); if (lookAscii()) asciiLoad();
 		$("cs-peasy").addEventListener("click", function () { setPEasy(true); }); $("cs-preal").addEventListener("click", function () { setPEasy(false); });
 		$("cs-phow").addEventListener("click", function () { fhelpShow(true); });
-		$("cs-fhok").addEventListener("click", function () { $("cs-fhelp").hidden = true; S.fhelpSeen = true; save(); });
-		$("cs-fhelpx").addEventListener("click", function () { $("cs-fhelp").hidden = true; S.fhelpSeen = true; save(); });
+		$("cs-fhok").addEventListener("click", fhelpClose); $("cs-fhelpx").addEventListener("click", fhelpClose);
 		$("cs-fhmode").addEventListener("click", function () { setPEasy(!easyOn()); });
 		$("cs-pinv").checked = !!S.pinv; $("cs-pinv").addEventListener("change", function () { S.pinv = this.checked; save(); fkeysFill(); });
 		$("cs-cam").addEventListener("change", function () { S.cam = this.value; camSnap = true; camBackNow(); save(); });
@@ -5451,7 +5475,7 @@
 		root.querySelectorAll("[data-cstep]").forEach(function (b) { b.addEventListener("click", function () { setTrafficN(S.traffic + +b.dataset.cstep); syncUrl(); toast(S.traffic ? S.traffic + " computer car" + (S.traffic > 1 ? "s" : "") : "No computer cars"); }); });
 		$("cs-ai").addEventListener("change", function () { setAi(this.value); });
 		$("cs-cai").addEventListener("click", function (e) { var b = e.target.closest("[data-ai]"); if (b) setAi(b.dataset.ai); });
-		$("cs-carsbtn").addEventListener("click", function () { var p = $("cs-cpop"); p.hidden = !p.hidden; this.setAttribute("aria-expanded", String(!p.hidden)); if (!p.hidden) { $("cs-pop").hidden = true; $("cs-npop").hidden = true; $("cs-ppop").hidden = true; trafficUI(); cpopSync(); } });
+		$("cs-carsbtn").addEventListener("click", function () { if (popSet("cs-cpop")) { trafficUI(); cpopSync(); } });
 		/* the 🚗 popover also picks your vehicle, paint and world: copies of the top bar's selects / the panel's paint, which do the work */
 		function cpopSync() {
 			[["cs-cvcar", "cs-car"], ["cs-cvworld", "cs-world"]].forEach(function (p) { var a = $(p[0]), b = $(p[1]); if (a.innerHTML !== b.innerHTML) a.innerHTML = b.innerHTML; a.value = b.value; });
@@ -5461,7 +5485,7 @@
 		$("cs-cvcar").addEventListener("change", function () { var b = $("cs-car"); b.value = this.value; b.dispatchEvent(new Event("change")); this.blur(); setTimeout(cpopSync, 50); });
 		$("cs-cvworld").addEventListener("change", function () { var b = $("cs-world"); b.value = this.value; b.dispatchEvent(new Event("change")); this.blur(); setTimeout(cpopSync, 50); });
 		$("cs-cpaint").addEventListener("click", function (e) { var x = e.target.closest("button"); if (!x) return; var b = $("cs-paint").querySelector('[data-c="' + x.dataset.c + '"]'); if (b) b.click(); cpopSync(); });
-		$("cs-cpopx").addEventListener("click", function () { $("cs-cpop").hidden = true; $("cs-carsbtn").setAttribute("aria-expanded", "false"); });
+		$("cs-cpopx").addEventListener("click", function () { popSet("cs-cpop", false); });
 		$("cs-cswitch").addEventListener("click", function () { switchCar(1); });
 		$("cs-switch").addEventListener("click", function () { switchCar(1); });
 		/* objects */
@@ -5483,8 +5507,8 @@
 		});
 		root.addEventListener("input", function (e) { if (e.target.matches("[data-vol]")) setVolume(+e.target.value / 100); });
 		$("cs-mute").addEventListener("click", function () { setSound(!S.sound); toast(S.sound ? "Sound on" : "Sound off"); });
-		$("cs-optbtn").addEventListener("click", function () { var p = $("cs-pop"); p.hidden = !p.hidden; this.setAttribute("aria-expanded", String(!p.hidden)); if (!p.hidden) { $("cs-cpop").hidden = true; $("cs-ppop").hidden = true; } });
-		$("cs-popx").addEventListener("click", function () { $("cs-pop").hidden = true; $("cs-optbtn").setAttribute("aria-expanded", "false"); });
+		$("cs-optbtn").addEventListener("click", function () { popSet("cs-pop"); });
+		$("cs-popx").addEventListener("click", function () { popSet("cs-pop", false); });
 		applyShow(); syncSoundUI();
 		$("cs-rpbtn").addEventListener("click", replayStart);
 		$("cs-night").addEventListener("click", function () { setNight(dayK >= 0.45); });
@@ -5653,6 +5677,10 @@
 		var r = el.offsetWidth / 2, sr = stage.getBoundingClientRect(), er = el.getBoundingClientRect();
 		var cx = er.left + r - sr.left, cy = er.top + r - sr.top, base = Math.atan2(sr.height / 2 - cy, sr.width / 2 - cx);
 		var bw = bs.length ? bs[0].offsetWidth || 24 : 24, R = r + bw / 2 + 7, step = (bw + 5) / R, a0 = base - step * (bs.length - 1) / 2;
+		/* turn the arc (and the ••• before it) as little as needed so that nothing hangs over the picture's edge */
+		var over = function (d) { var s = 0; for (var i = -1.2; i <= bs.length - 1; i = i < 0 ? 0 : i + 1) { var a = a0 + d + step * i, x = cx + Math.cos(a) * R, y = cy + Math.sin(a) * R, q = bw / 2 + 1; s += Math.max(0, q - x) + Math.max(0, x + q - sr.width) + Math.max(0, q - y) + Math.max(0, y + q - sr.height); } return s; };
+		var bestD = 0, bestO = over(0); for (var j = 1; j <= 36 && bestO > 0.5; j++) [j, -j].forEach(function (k) { var o = over(k * Math.PI / 36); if (o < bestO - 0.5) { bestO = o; bestD = k * Math.PI / 36; } });
+		a0 += bestD;
 		/* touch: a curved ••• tab just outside the circle opens the arc */
 		var mb = $("cs-mmmore"), rr = r + 9, ta = a0 - step * 1.2; /* the tab sits just before where the arc of buttons starts */
 		var m = 22, sz = 2 * r + 2 * m, h = 0.3, p = function (a, q) { return (r + m + Math.cos(a) * q).toFixed(1) + " " + (r + m + Math.sin(a) * q).toFixed(1); };
@@ -6388,7 +6416,7 @@
 		$("cs-ndfrow").hidden = !NET.host; $("cs-ndf").hidden = dfOn(); $("cs-ndfstop").hidden = !dfOn();
 		$("cs-nwait").textContent = NET.host ? "" : "The host picks the world, gravity and map, and starts races.";
 	}
-	function netPop(open) { var p = $("cs-npop"); p.hidden = open == null ? !p.hidden : !open; $("cs-netbtn").setAttribute("aria-expanded", String(!p.hidden)); if (!p.hidden) { $("cs-pop").hidden = true; $("cs-cpop").hidden = true; $("cs-ppop").hidden = true; $("cs-nname").value = NETP.name || ""; netUi(); } }
+	function netPop(open) { if (popSet("cs-npop", open)) { $("cs-nname").value = NETP.name || ""; netUi(); } }
 	function setupNet() {
 		$("cs-netbtn").addEventListener("click", function () { netPop(); });
 		$("cs-nopen").addEventListener("click", function () { netPop(true); stage.scrollIntoView({ block: "nearest", behavior: "smooth" }); });

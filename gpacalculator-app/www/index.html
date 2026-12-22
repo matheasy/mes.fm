@@ -455,6 +455,60 @@ body.dark-mode #gp .gp-lang li a {color:#e7e9ee !important;}
 body.dark-mode #gp .gp-lang li a:hover {background:#2a2f3c;}
 body.dark-mode #gp .gp-lang li a[aria-current] {color:#9fcf6e !important;}
 @media print { .tu .gp-lang, .tu .gp-needchart, #gp-cfrom {display:none !important;} }
+/* "Is my GPA good?" line + the check-the-scale hint (2026-12-13) */
+.tu .gp-mean {margin:0.7em 0 0.2em;padding:0.6em 0.85em;background:#f4f8ee;border-left:4px solid #5a812d;border-radius:0.5em;}
+.tu .gp-mean p {margin:0;color:#2b3a1a;}
+.tu .gp-mean .gp-meanrow {margin-top:0.35em;display:flex;flex-wrap:wrap;gap:0.3em 0.8em;align-items:baseline;}
+.tu .gp-mean small {color:#55603f;}
+.tu .gp-checkscale {font:inherit;font-size:0.9em;background:none;border:0;padding:0;color:#3b6b12;text-decoration:underline;cursor:pointer;text-align:left;}
+.tu .gp-checkscale:hover {color:#24470a;}
+@keyframes gpflash {0% {box-shadow:0 0 0 3px #5a812d;} 100% {box-shadow:0 0 0 3px transparent;}}
+.tu .gp-flash {animation:gpflash 2s ease-out;}
+body.dark-mode #gp .gp-mean {background:#232b18;border-left-color:#9fcf6e;}
+body.dark-mode #gp .gp-mean p {color:#e7e9ee;}
+body.dark-mode #gp .gp-mean small {color:#b7c0a8;}
+body.dark-mode #gp .gp-checkscale {color:#b5e08a;}
+body.dark-mode #gp .gp-checkscale:hover {color:#d3f0b4;}
+/* 2026-12-13: courses / scale tables fit their card instead of scrolling sideways: tighter cells, headers and course names wrap,
+   the small bars shrink and drop out when the card is narrow */
+#gp-courses-card, .gp-refcard {container-type:inline-size;}
+.tu #gp-table th, .tu #gp-ref th {white-space:normal;vertical-align:bottom;line-height:1.25;}
+.tu #gp-table th, .tu #gp-table td {padding:0.45em 0.45em;}
+.tu #gp-table td:first-child {white-space:normal;overflow-wrap:anywhere;min-width:4em;}
+.tu #gp-table .gp-cell {min-width:0;gap:0.4em;}
+.tu #gp-table .gp-num {flex:0 0 auto;min-width:2.6em;}
+.tu #gp-table .gp-hbar {flex:1 1 2.5em;min-width:1.5em;max-width:5em;}
+.tu #gp-table .gp-dbar {flex:1 1 3em;min-width:2em;max-width:6em;}
+@container (max-width: 34em) {
+	.tu #gp-table .gp-hbar, .tu #gp-table .gp-dbar {display:none;}
+	.tu #gp-table th, .tu #gp-table td {padding:0.4em 0.3em;font-size:0.95em;}
+	.tu #gp-table td small {display:block;margin-left:0;}
+	.tu #gp-ref .gp-hbar {display:none;}
+}
+.tu #gp-table tr.gp-crow {cursor:pointer;}
+.tu #gp-table tr.gp-crow:hover td, .tu #gp-table tr.gp-crow:focus-visible td {background:#edf3dc;}
+.tu #gp-table tr.gp-hl td {background:#edf3dc;font-weight:700;}
+.tu #gp-table tr.gp-dim td, .tu .gp-leg li.gp-dim {opacity:0.45;}
+.tu .gp-dseg {cursor:pointer;} .tu .gp-dseg.gp-dim {opacity:0.3;}
+.tu .gp-leg li[data-l] {cursor:pointer;border-radius:0.4em;}
+.tu .gp-leg li[data-l]:hover, .tu .gp-leg li[aria-pressed="true"] {background:#edf3dc;}
+/* converter: ▲ ▼ next to the box, a draggable marker on the percentage bar */
+.tu .gp-convstep {display:inline-flex;flex-direction:column;gap:2px;margin-left:-0.35em;}
+.tu .gp-convstep button {font:inherit;font-size:0.62em;line-height:1;padding:0.25em 0.6em;border:1px solid #c3c9d2;background:#fff;color:#444;border-radius:0.35em;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;}
+.tu .gp-convstep button:hover {background:#edf3dc;}
+.tu #gp-ruler svg {cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;}
+.tu #gp-ruler svg:focus-visible {outline:2px solid var(--accent);outline-offset:3px;border-radius:4px;}
+.tu .gp-cmk line {stroke:#111827;stroke-width:2.5;} .tu .gp-cmk path {fill:#111827;} .tu .gp-cmk text {font-size:11px;font-weight:700;fill:#111827;}
+html body.dark-mode #gp .gp-convstep button {background:#2a2a2a;color:#e7e9ee;border-color:#555;}
+html body.dark-mode #gp .gp-convstep button:hover, html body.dark-mode #gp #gp-table tr.gp-crow:hover td, html body.dark-mode #gp #gp-table tr.gp-hl td, html body.dark-mode #gp .gp-leg li[data-l]:hover, html body.dark-mode #gp .gp-leg li[aria-pressed="true"] {background:rgba(255,255,255,0.1);}
+html body.dark-mode #gp .gp-cmk line {stroke:#fff;} html body.dark-mode #gp .gp-cmk path, html body.dark-mode #gp .gp-cmk text {fill:#fff;}
+@container (max-width: 28em) {
+	.tu #gp-table th {letter-spacing:0;text-transform:none;font-size:0.78em;}
+	.tu #gp-table th:nth-child(5), .tu #gp-table td:nth-child(5) {display:none;}   /* quality points: also in the stat tiles */
+	.tu #gp-table tfoot td:nth-child(3) {display:none;}
+	.tu #gp-table th, .tu #gp-table td {padding:0.4em 0.25em;}
+}
+	@media (pointer:coarse) {.tu .mes-optbar .mes-optbtn {min-height:36px;padding:0.35em 0.5em;}}
 
 
 	@media print {
@@ -622,6 +676,19 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .tu .gp-lang li a{color:#93a7c8 !important}
 	body.dark-mode .tu .gp-lang li a:hover,body.dark-mode .tu .gp-lang li a:focus{background:#151a1e}
 	body.dark-mode .tu .gp-lang li a[aria-current]{color:#b0d586 !important}
+	body.dark-mode .tu .gp-mean{background:#1c2016;border-left:4px solid #84bd42}
+	body.dark-mode .tu .gp-mean p{color:#afcc8e}
+	body.dark-mode .tu .gp-mean small{color:#b2b8a7}
+	body.dark-mode .tu .gp-checkscale{color:#a9e773}
+	body.dark-mode .tu .gp-checkscale:hover{color:#a4eb70}
+	body.dark-mode .tu #gp-table tr.gp-crow:hover td,body.dark-mode .tu #gp-table tr.gp-crow:focus-visible td{background:#2b2f1e}
+	body.dark-mode .tu #gp-table tr.gp-hl td{background:#2b2f1e}
+	body.dark-mode .tu .gp-leg li[data-l]:hover,body.dark-mode .tu .gp-leg li[aria-pressed="true"]{background:#2b2f1e}
+	body.dark-mode .tu .gp-convstep button{border:1px solid #3a424d;background:#1a1a1a;color:#bbbbbb}
+	body.dark-mode .tu .gp-convstep button:hover{background:#2b2f1e}
+	body.dark-mode .tu .gp-cmk line{stroke:#4d6db2}
+	body.dark-mode .tu .gp-cmk path{fill:#8da2cd}
+	body.dark-mode .tu .gp-cmk text{fill:#8da2cd}
 	/* TOOL-DARK:END */
 </style>
 <style>
@@ -747,8 +814,10 @@ body.dark-mode #app-foot a{color:#b5d98a;}
 					<span class="tu-label" id="gp-scale-label">GPA scale</span>
 					<div class="tu-seg" id="gp-scale" role="group" aria-labelledby="gp-scale-label" style="margin-top:0.3em;display:flex;flex-wrap:wrap;">
 						<button type="button" data-scale="4" aria-pressed="true">4.0</button>
+						<button type="button" data-scale="42" aria-pressed="false">4.2</button>
 						<button type="button" data-scale="433" aria-pressed="false">4.33</button>
 						<button type="button" data-scale="5" aria-pressed="false">5.0</button>
+						<button type="button" data-scale="bd" aria-pressed="false">SSC / HSC</button>
 						<button type="button" data-scale="10" aria-pressed="false">10 (CGPA)</button>
 						<button type="button" data-scale="c" aria-pressed="false">Custom</button>
 					</div>
@@ -764,7 +833,7 @@ body.dark-mode #app-foot a{color:#b5d98a;}
 				<div class="gp-btns" id="gp-cfrom">
 					<button type="button" class="tu-btn tu-btn--ghost" id="gp-cadd">+ Add a letter</button>
 					<span class="gp-cfl">Start from:</span>
-					<button type="button" class="tu-chip" data-from="4">4.0</button><button type="button" class="tu-chip" data-from="433">4.33</button><button type="button" class="tu-chip" data-from="5">5.0</button><button type="button" class="tu-chip" data-from="10">10</button>
+					<button type="button" class="tu-chip" data-from="4">4.0</button><button type="button" class="tu-chip" data-from="42">4.2</button><button type="button" class="tu-chip" data-from="433">4.33</button><button type="button" class="tu-chip" data-from="5">5.0</button><button type="button" class="tu-chip" data-from="bd">SSC / HSC</button><button type="button" class="tu-chip" data-from="10">10</button>
 				</div>
 			</div>
 			<details class="gp-prior" id="gp-priorbox">
@@ -793,6 +862,7 @@ body.dark-mode #app-foot a{color:#b5d98a;}
 
 		<div id="gp-out" hidden>
 			<div class="tu-stats" id="gp-hero" data-mes-speak="gpa" aria-live="polite"></div>
+			<div class="gp-mean" id="gp-mean" hidden><p id="gp-meantxt"></p><p class="gp-meanrow"><small>A rough guide: every school, college and country sets its own bar.</small> <button type="button" class="gp-checkscale" id="gp-checkscale">Not matching your school? Check the scale and the % cut-offs</button></p></div>
 			<div class="tu-card gp-metercard"><div id="gp-meter"></div></div>
 			<div class="gp-two">
 				<div class="tu-card" id="gp-donutcard"><h3 class="gp-h">Credits by grade</h3><div class="gp-donutwrap" id="gp-donut"></div></div>
@@ -845,8 +915,10 @@ body.dark-mode #app-foot a{color:#b5d98a;}
 			<h3>Which scale should I pick?</h3>
 			<ul>
 				<li><b>4.0</b>: the usual scale in US high schools and colleges. A and A+ are both 4.0.</li>
+				<li><b>4.2</b>: like 4.0, but A+ is worth 4.2 (97% and up); some US high schools use it.</li>
 				<li><b>4.33</b>: A+ is worth 4.33 (many Canadian universities and some US colleges); 90% and up is an A+.</li>
 				<li><b>5.0</b>: the Nigerian (NUC) scale and others like it: A = 5 (70% and up), B = 4, C = 3, D = 2, E = 1, F = 0.</li>
+				<li><b>SSC / HSC</b>: the Bangladesh education boards&rsquo; 5-point GPA: A+ = 5 (80% and up), A = 4 (70&ndash;79), A- = 3.5 (60&ndash;69), B = 3 (50&ndash;59), C = 2 (40&ndash;49), D = 1 (33&ndash;39), F below 33%.</li>
 				<li><b>10 (CGPA)</b>: the Indian UGC 10-point scale: O = 10 (90% and up), A+ = 9, A = 8, B+ = 7, B = 6, C = 5, P = 4, F = 0.</li>
 				<li><b>Custom</b>: any other school. Type each letter, its points and the lowest percentage that earns it; your scale is saved and travels with your share link.</li>
 			</ul>
@@ -854,6 +926,8 @@ body.dark-mode #app-foot a{color:#b5d98a;}
 			<h3>Reading the charts</h3>
 			<p>The coloured bar under your GPA shows where it sits on the whole scale. <em>Credits by grade</em> shows how many of your credits earned each letter. <em>Effect on GPA</em> in the course table tells you how much higher or lower your GPA is because of each course: a 4-credit C pulls more than a 1-credit C. The strip under <em>Percentage to grade</em> shows the percentage cut-offs of your scale with your percentage grades as dots.</p>
 			<h3>Questions</h3>
+			<h4>Is my GPA good?</h4>
+			<p>It depends on the school and on what you are aiming for, but as a rough guide on the US 4.0 scale: <b>3.7 and up</b> is an A-range average, strong for most colleges and scholarships; <b>3.3&ndash;3.7</b> (about B+ / A-) is very good; <b>3.0&ndash;3.3</b> (a B average) is good, and 3.0 is what many state universities look for; <b>2.5&ndash;3.0</b> is fair; <b>2.0</b> (a C average) is the usual minimum to stay in good standing, and below 2.0 most schools put students on academic probation. Very selective colleges usually look for 3.8 or more. On the Nigerian 5.0 scale a first class is 4.50 and up and a second class upper 3.50&ndash;4.49; in Bangladesh SSC / HSC 5.00 is the top result; on the Indian 10-point scale 6.5 and up is often a first class. The calculator shows a line like this under your GPA for the scale you picked. If its letters do not match your report card, check the scale and the percentage cut-offs: schools differ.</p>
 			<h4>What is a weighted GPA?</h4>
 			<p>A weighted GPA adds a bonus for harder courses. Tick <em>Weighted GPA</em> and mark each course Honors (+0.5) or AP / IB (+1.0). The bonus is not added to an F.</p>
 			<h4>What GPA do I need next term?</h4>
@@ -872,7 +946,7 @@ body.dark-mode #app-foot a{color:#b5d98a;}
   <p><strong>How it is calculated.</strong> GPA = &Sigma;(grade points &times; credits) &divide; &Sigma;credits. Percentages are rounded to a whole number and turned into points with the scale&rsquo;s table; honors adds 0.5 and AP / IB adds 1.0 when Weighted GPA is on (never to an F).</p>
   <p><strong>Your data stays on this device.</strong> Terms, courses and grades are stored only on this device, inside the app. There are no accounts, no ads and no tracking, and nothing you enter is sent anywhere.</p>
   <p class="links"><a href="https://mes.fm/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a><a href="https://mes.fm/contact" target="_blank" rel="noopener">Contact</a><a href="https://mes.fm/gpacalculator" target="_blank" rel="noopener">Website</a></p>
-  <p>Version 1.0.1 &middot; Math Easy Solutions &middot; mes.fm</p>
+  <p>Version 1.2 &middot; Math Easy Solutions &middot; mes.fm</p>
 </div>
 <script src="js/gpacalculator.js"></script>
 <script>
@@ -905,6 +979,6 @@ body.dark-mode #app-foot a{color:#b5d98a;}
   window.addEventListener("scroll",onScroll,{passive:true}); onScroll();
 })();
 </script>
-<script src="js/app-update.js" data-app="gpa" data-ios="6824052607" data-android="fm.mes.gpacalculator" data-v-ios="1.1" data-v-android="1.1" data-code-android="3"></script>
+<script src="js/app-update.js" data-app="gpa" data-ios="6824052607" data-android="fm.mes.gpacalculator" data-v-ios="1.2" data-v-android="1.2" data-code-android="4"></script>
 </body>
 </html>

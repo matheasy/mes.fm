@@ -97,4 +97,11 @@ const h = new P.History(3); h.reset("a"); eq(h.canUndo(), false, "nothing to und
 	eq(P.inkOf([[16, 16, 16, 255], [120, 120, 120, 255], [210, 210, 210, 255]], "#101010"), "#d2d2d2", "ink = pixel furthest from the paper");
 	eq(P.inkOf([[16, 16, 16, 255]], "#101010"), null, "no ink when nothing stands out");
 }
+{
+	// saving into the opened PDF itself: only when all its pages are still there in order
+	const o = i => ({ src: 0, index: i }), b = { blank: true, src: -1, index: -1 }, x = { src: 1, index: 0 };
+	eq(P.inPlacePlan([o(0), o(1), o(2)], 3), [{ own: 0 }, { own: 1 }, { own: 2 }], "untouched page list: in place");
+	eq(P.inPlacePlan([b, o(0), o(0), x, o(1)], 2), [{ blank: 1 }, { own: 0 }, { copy: 1 }, { copy: 1 }, { own: 1 }], "added, duplicated and other PDFs' pages go in between");
+	eq(P.inPlacePlan([o(0), o(2)], 3), null, "a deleted page: new PDF"); eq(P.inPlacePlan([o(1), o(0)], 2), null, "moved pages: new PDF"); eq(P.inPlacePlan([b], 0), null, "blank document");
+}
 console.log(n + " checks, " + f + " failed"); process.exit(f ? 1 : 0);

@@ -316,6 +316,8 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	.tu .bm-verdict {font-size:1.05em;line-height:1.5;border-left:5px solid #aab2bd;}
 	.tu .bm-verdict.is-normal {border-left-color:#2e9b57;} .tu .bm-verdict.is-under {border-left-color:#e0a21c;} .tu .bm-verdict.is-over {border-left-color:#e07b1c;} .tu .bm-verdict.is-obese {border-left-color:#d1453b;}
 	.tu .bm-small {color:#6a7280;font-size:0.82em;}
+	.tu .bm-small {display:block;margin-top:0.4em;}
+	.tu .bm-muscle {margin:0.5em 0 0;font-size:0.92em;}
 	.tu .bm-gauge {position:relative;margin:2.2em 0.4em 1.8em;}
 	.tu .bm-bar {display:flex;height:1.1em;border-radius:0.6em;overflow:hidden;}
 	.tu .bm-band--under {background:#f0c75e;} .tu .bm-band--normal {background:#5cb87a;} .tu .bm-band--over {background:#ee9a4d;} .tu .bm-band--obese {background:#e0605a;}
@@ -420,6 +422,7 @@ body.dark-mode #bm .bm-yout {fill:#fff;stroke:#1a1a1a;}
 	#bm #bm-hero .tu-stat:nth-child(4) {order:4;grid-column:1/-1;}
 }
 @media (max-width: 300px) { #bm #bm-hero {grid-template-columns:1fr;} }
+	@media (pointer:coarse) {#bm-opttoggle {min-height:36px;padding:0.35em 0.5em;}}
 
 
 	@media print {
@@ -697,7 +700,7 @@ body.dark-mode #app-foot a{color:#e7a5d7;}
 </nav>
 <main id="app-main">
 <nav class="app-tabs" aria-label="Calculator"><a href="index.html" aria-current="page">Adults (20+)</a><a href="kids.html">Kids &amp; Teens (2&ndash;19)</a></nav>
-<div class="tu" id="bm" data-lang="en" dir="ltr">
+<div class="tu" id="bm" data-calc-dash data-lang="en" dir="ltr">
 		<nav class="bm-lang" aria-label="Language"><details><summary>&#127760; English</summary><ul><li><a href="index.html" hreflang="en" lang="en" aria-current="page">English</a></li><li><a href="es.html" hreflang="es" lang="es">Español</a></li><li><a href="pt-BR.html" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a></li><li><a href="id.html" hreflang="id" lang="id">Bahasa Indonesia</a></li><li><a href="fr.html" hreflang="fr" lang="fr">Français</a></li><li><a href="de.html" hreflang="de" lang="de">Deutsch</a></li><li><a href="it.html" hreflang="it" lang="it">Italiano</a></li><li><a href="tr.html" hreflang="tr" lang="tr">Türkçe</a></li><li><a href="vi.html" hreflang="vi" lang="vi">Tiếng Việt</a></li><li><a href="pl.html" hreflang="pl" lang="pl">Polski</a></li><li><a href="ar.html" hreflang="ar" lang="ar">العربية</a></li><li><a href="hi.html" hreflang="hi" lang="hi">हिन्दी</a></li></ul></details></nav>
 		<div id="bm-notice" class="tu-card tu-card--tint" hidden style="margin-bottom:1em;"></div>
 
@@ -731,7 +734,7 @@ body.dark-mode #app-foot a{color:#e7a5d7;}
 
 		<div id="bm-out" hidden>
 			<div class="bm-top"><button type="button" class="tu-btn tu-btn--ghost" id="bm-link-top">&#128279; Copy link to this result</button></div>
-			<div class="tu-stats" id="bm-hero" aria-live="polite"></div>
+			<div class="tu-stats" id="bm-hero" data-mes-speak="bmi" data-mes-speak-extra="#bm-verdict" aria-live="polite"></div>
 			<div class="tu-card bm-verdict" id="bm-verdict" aria-live="polite"></div>
 			<div class="tu-card" id="bm-gauge-card">
 				<div class="tu-label">Where you are on the scale</div>
@@ -764,7 +767,9 @@ body.dark-mode #app-foot a{color:#e7a5d7;}
 		</div>
 
 		<div class="tu-seo">
-			<h2>How BMI is calculated</h2>
+			<h2>BMI calculator: quick answer</h2>
+			<p><b>BMI = weight (kg) &divide; height (m)&sup2;</b>, or <b>703 &times; weight (lb) &divide; height (in)&sup2;</b>. For adults, a BMI under 18.5 is underweight, <b>18.5 to 24.9 is a healthy weight</b>, 25 to 29.9 is overweight and 30 or more is obese (WHO).</p>
+			<h3>How BMI is calculated</h3>
 			<p>Body Mass Index is your weight divided by your height squared:</p>
 			<p style="text-align:center;"><b>BMI = weight (kg) &divide; height (m)&sup2;</b> &nbsp;or&nbsp; <b>703 &times; weight (lb) &divide; height (in)&sup2;</b></p>
 			<p>For example, 65.8 kg at 182.9 cm is 65.8 &divide; (1.829 &times; 1.829) = <b>19.7</b>, in the normal range.</p>
@@ -780,8 +785,21 @@ body.dark-mode #app-foot a{color:#e7a5d7;}
 				<li><strong>Children and teens</strong> (2&ndash;19) are judged with BMI-for-age percentiles, not these cut-offs: use our <a href="kids.html">BMI Calculator for Kids and Teens</a> (CDC BMI-for-age percentiles, with a growth chart).</li>
 			</ul>
 			<p>BMI is still popular because it is the simplest index to compute and has decades of research behind it. Talk to a doctor or dietitian before starting a new diet or fitness plan. <a href="https://mes.fm/bmicalculator/body-mass-index" target="_blank" rel="noopener">What is BMI?</a> &middot; <a href="https://mes.fm/bmicalculator/bmi-chart" target="_blank" rel="noopener">BMI chart</a> &middot; <a href="https://mes.fm/bmicalculator/bmi-formula" target="_blank" rel="noopener">BMI formula</a> &middot; <a href="https://mes.fm/bmicalculator/health-tips" target="_blank" rel="noopener">Health tips</a></p>
-			<h3>Is my data private?</h3>
+			<h3>Questions</h3>
+			<h4>What is a healthy BMI?</h4>
+			<p>For adults 20 and over, a BMI from 18.5 to 24.9 is the healthy (normal) range on the WHO scale. On the Asian scale the healthy range ends at 22.9, because health risks start at a lower BMI.</p>
+			<h4>How do I calculate BMI in pounds and inches?</h4>
+			<p>Multiply your weight in pounds by 703, then divide by your height in inches twice. For 160 lb at 5 ft 9 in (69 in): 160 &times; 703 &divide; 69&sup2; = <b>23.6</b>. The calculator accepts lb and ft + in directly and fills in kg and cm for you.</p>
+			<h4>How much should I weigh for my height?</h4>
+			<p>The calculator shows your healthy weight range: the weights that give a BMI of 18.5 to 24.9 at your height (for example about 57 to 76 kg, or 125 to 168 lb, at 5 ft 9 in) and how much you would need to gain or lose to reach it. The <a href="https://mes.fm/bmicalculator/bmi-chart" target="_blank" rel="noopener">BMI chart</a> shows every height at once, and the <a href="https://mes.fm/ideal-weight-calculator" target="_blank" rel="noopener">Ideal Weight Calculator</a> compares the classic ideal-weight formulas.</p>
+			<h4>Is BMI the same for men and women?</h4>
+			<p>Yes, adults use the same formula and the same cut-offs. Women usually carry more body fat than men at the same BMI, which is one reason BMI is only a screening tool; a <a href="https://mes.fm/body-fat-calculator" target="_blank" rel="noopener">body fat estimate</a> or a waist measurement tells more.</p>
+			<h4>What BMI is obese?</h4>
+			<p>A BMI of 30 or more is obese on the WHO scale (class I 30 to 34.9, class II 35 to 39.9, class III 40 or more). On the Asian scale obesity starts at 27.5, and on the 2009 Indian guideline at 25.</p>
+			<h4>Is my data private?</h4>
 			<p>Yes. Your numbers and saved measurements stay on this device. Nothing is uploaded unless you copy a link and share it yourself.</p>
+			<h3>Related calculators</h3>
+			<p><a href="kids.html">BMI Calculator for Kids and Teens</a> &middot; <a href="https://mes.fm/bmicalculator/bmi-chart" target="_blank" rel="noopener">BMI chart</a> &middot; <a href="https://mes.fm/ideal-weight-calculator" target="_blank" rel="noopener">Ideal Weight Calculator</a> &middot; <a href="https://mes.fm/body-fat-calculator" target="_blank" rel="noopener">Body Fat Calculator</a> &middot; <a href="https://mes.fm/bmr-calculator" target="_blank" rel="noopener">BMR Calculator</a> &middot; <a href="https://mes.fm/tdee-calculator" target="_blank" rel="noopener">TDEE Calculator</a> &middot; <a href="https://mes.fm/waist-to-hip-ratio-calculator" target="_blank" rel="noopener">Waist-to-Hip Ratio</a></p>
 		</div>
 	</div>
 	
@@ -791,7 +809,7 @@ body.dark-mode #app-foot a{color:#e7a5d7;}
   <p><strong>How it is calculated.</strong> BMI = weight (kg) &divide; height (m)&sup2;. Categories follow the World Health Organization adult classification (underweight below 18.5, normal 18.5&ndash;24.9, overweight 25&ndash;29.9, obese 30 and over) or, if you choose it, the WHO Asia-Pacific cut-offs (overweight from 23, obese from 27.5). Healthy weight range = the weights that give a BMI of 18.5 to 24.9 at your height. Source: <a href="https://www.who.int/data/gho/data/themes/topics/topic-details/GHO/body-mass-index" target="_blank" rel="noopener">WHO Body mass index</a>; <a href="https://www.cdc.gov/bmi/adult-calculator/index.html" target="_blank" rel="noopener">CDC adult BMI</a>.</p>
   <p><strong>Your data stays on this device.</strong> Weight, height and saved measurements are stored only in the app on your phone. There are no accounts, no ads and no tracking, and nothing you enter is sent anywhere.</p>
   <p class="links"><a href="https://mes.fm/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a><a href="https://mes.fm/contact" target="_blank" rel="noopener">Contact</a><a href="https://mes.fm/bmicalculator" target="_blank" rel="noopener">Website</a></p>
-  <p>Version 1.1 &middot; Math Easy Solutions &middot; mes.fm</p>
+  <p>Version 1.2 &middot; Math Easy Solutions &middot; mes.fm</p>
 </div>
 <script src="js/bmicalculator.js"></script>
 <script>
@@ -826,6 +844,6 @@ body.dark-mode #app-foot a{color:#e7a5d7;}
   window.addEventListener("scroll",onScroll,{passive:true}); onScroll();
 })();
 </script>
-<script src="js/app-update.js" data-app="bmi" data-ios="6824009307" data-android="fm.mes.bmicalculator" data-v-ios="1.1" data-v-android="1.1" data-code-android="6"></script>
+<script src="js/app-update.js" data-app="bmi" data-ios="6824009307" data-android="fm.mes.bmicalculator" data-v-ios="1.2" data-v-android="1.2" data-code-android="7"></script>
 </body>
 </html>

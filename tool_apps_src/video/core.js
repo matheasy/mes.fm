@@ -104,7 +104,7 @@
 	VE.idbDel = function (store, k) { return tx(store, "readwrite", function (s) { s.delete(k); }); };
 	function binMeta() {
 		return VE.bin.filter(function (m) { return m.state === "ready" || m.state === "working" || m.state === "missing"; }).map(function (m) {   // missing ones too: their names are what relinks them after a reload
-			return { id: m.id, name: m.name, origName: m.origName || "", size: m.size, kind: m.kind, dur: m.dur, w: m.w, h: m.h, fps: m.fps, rot: m.rot || 0, hasAudio: !!m.hasAudio, converted: !!m.converted, note: m.note || "", peaks: m.peaks || null, wave: m.wave || null, thumbTimes: m.thumbTimes || null, thumbW: m.thumbW || 0, thumbH: m.thumbH || 0, origName: m.origName || "", only: !!m.only, cur: m.cur || null, pz: m.pz || null };
+			return { id: m.id, name: m.name, origName: m.origName || "", size: m.size, kind: m.kind, dur: m.dur, w: m.w, h: m.h, fps: m.fps, rot: m.rot || 0, hasAudio: !!m.hasAudio, converted: !!m.converted, note: m.note || "", peaks: m.peaks || null, wave: m.wave || null, thumbTimes: m.thumbTimes || null, thumbW: m.thumbW || 0, thumbH: m.thumbH || 0, origName: m.origName || "", only: !!m.only, cur: m.cur || null, pz: m.pz || null, sc: m.sc || null, s1: m.s1 || "" };
 		});
 	}
 	var saveTimer = null;
@@ -162,9 +162,10 @@
 			m.url = m.url || URL.createObjectURL(m.file);
 			m.state = "ready"; m.status = ""; delete m.err;
 			VE.emit("binItem", m); VE.emit("mediaReady", m); VE.save();
-			if ((m.kind === "video" || m.kind === "audio") && !m.pz && size0) VE.pausesFor(size0).then(function (pz) {
-				if (!pz || m.pz) return; m.pz = pz; VE.emit("binItem", m); VE.save(); try { VE.tl.render(); } catch (e) { /* not ready */ }
-				VE.emit("notice", (m.origName || m.name) + ": paused " + pz.length + (pz.length === 1 ? " time" : " times") + " while recording. The pauses show as amber lines on its clips; right-click a clip > Split at the pauses, and ↑ / ↓ jump to them.");
+			if ((m.kind === "video" || m.kind === "audio") && !m.pz && !m.sc && size0) VE.marksFor(size0).then(function (d) {
+				if (!d || m.pz || m.sc) return; m.pz = d.pz; m.sc = d.sc; m.s1 = d.s1; VE.emit("binItem", m); VE.emit("recmarks", m); VE.save(); try { VE.tl.render(); } catch (e) { /* not ready */ }
+				VE.emit("notice", (m.origName || m.name) + ": " + (m.sc ? (m.sc.length + 1) + " sections. The violet flags on its clips are where they start: ↑ / ↓ jump to them, right-click a clip > Split at the sections." + (m.pz ? " Its pauses are hidden (❚❚ Pauses above the timeline shows them)." : "")
+					: "no sections marked, only " + m.pz.length + (m.pz.length === 1 ? " pause" : " pauses") + ". ❚❚ Pauses above the timeline shows them, and right-click a clip > Split at the pauses still works."));
 			});
 			if (m.kind === "video" && !m.cur && size0) VE.cursorFor(size0).then(function (d) { if (!d || m.cur) return; m.cur = d; VE.emit("binItem", m); VE.emit("cursor", m); VE.save(); try { VE.preview.draw(); } catch (e) { /* not ready */ } });
 			if (m.kind === "video" && !m.thumbTimes) VE.makeThumbs(m).catch(function () { /* thumbnails are optional */ });
@@ -176,13 +177,13 @@
 		}
 	};
 	// cursor data a MES recorder kept for a file of this many bytes (IndexedDB "mes-cursor", written by MES Notes' recorder) -> cleaned data or null
-	// pause times a MES recorder (/notes, /record) kept for a file of this many bytes (IndexedDB "mes-recinfo") -> seconds or null
-	VE.pausesFor = function (size) {
+	// what a MES recorder (/notes, /record) kept for a file of this many bytes (IndexedDB "mes-recinfo"): section marks and pauses, in seconds, or null
+	VE.marksFor = function (size) {
 		return new Promise(function (res) {
 			if (!window.indexedDB) return res(null);
 			var r = indexedDB.open("mes-recinfo", 1); r.onupgradeneeded = function () { r.result.createObjectStore("r"); };
 			r.onerror = function () { res(null); };
-			r.onsuccess = function () { var db = r.result; try { var g = db.transaction("r").objectStore("r").get(String(size)); g.onsuccess = function () { db.close(); var v = g.result; res(v && v.pz ? V.cleanPauses(v.pz.map(function (x) { return x / 1000; })) : null); }; g.onerror = function () { db.close(); res(null); }; } catch (e) { db.close(); res(null); } };
+			r.onsuccess = function () { var db = r.result; try { var g = db.transaction("r").objectStore("r").get(String(size)); g.onsuccess = function () { db.close(); var v = g.result || {}, pz = V.cleanPauses((v.pz || []).map(function (x) { return x / 1000; })), sc = V.cleanSections((v.sc || []).map(function (x) { return { t: x.t / 1000, n: x.n }; })); res(pz || sc ? { pz: pz, sc: sc, s1: String(v.s1 || "") } : null); }; g.onerror = function () { db.close(); res(null); }; } catch (e) { db.close(); res(null); } };
 		});
 	};
 	VE.cursorFor = function (size) {

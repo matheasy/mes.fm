@@ -25,7 +25,7 @@ import re
 import subprocess
 import xml.sax.saxutils as sx
 
-REPO = pathlib.Path("~/Documents/GitHub/mes.fm").expanduser()
+REPO = pathlib.Path(__file__).resolve().parent
 SITE = REPO / "mes.fm"
 ORIGIN = "https://mes.fm"
 SKIP_DIRS = ("_http_", "_https_", "node_modules", "extension")   # "extension" = the browser extensions' own popup / options pages (mes.fm/<tool>/extension/)

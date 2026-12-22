@@ -1,0 +1,10 @@
+{ "url": "http://127.0.0.1:8474/index.html",
+  "seed": "window.Capacitor={isNativePlatform:function(){return true},Plugins:{}};try{localStorage.clear();localStorage.setItem('mes-bmicalculator:v1',JSON.stringify({kg:'82',cm:'178',ru:'m',scale:'who',history:[{d:'2026-06-01',kg:89.5,cm:178,n:''},{d:'2026-07-15',kg:87.2,cm:178,n:''},{d:'2026-09-01',kg:85.4,cm:178,n:''},{d:'2026-10-20',kg:83.6,cm:178,n:''},{d:'2026-12-01',kg:82,cm:178,n:'Walking'}]}));}catch(e){}",
+  "prep": "var st=document.createElement(\"style\"); st.textContent=\"#ctab,#cbar{display:none!important}\"; document.head.appendChild(st);",
+  "shots": [
+    { "name": "1-result", "sel": "" },
+    { "name": "2-gauge", "sel": "#bm-verdict", "offset": 24 },
+    { "name": "3-chart", "sel": "#bm-wchart", "offset": 60 },
+    { "name": "4-history", "sel": "#bm-hist-card", "offset": 24 },
+    { "name": "5-dark", "sel": "", "dark": true }
+  ] }

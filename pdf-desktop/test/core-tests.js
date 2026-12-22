@@ -1,0 +1,31 @@
+/* node test/core-tests.js : the pure parts of the MES PDF desktop app */
+"use strict";
+const C = require("../src/core.js"), path = require("path"), fs = require("fs"), os = require("os");
+let n = 0, bad = 0;
+function eq(a, b, m) { n++; if (JSON.stringify(a) !== JSON.stringify(b)) { bad++; console.log("FAIL", m, JSON.stringify(a), "!=", JSON.stringify(b)); } }
+const W = path.win32, X = path.posix;
+eq(C.filesFromArgv(["MES PDF.exe", "C:\\Users\\x\\My file.PDF"], "C:\\", W), ["C:\\Users\\x\\My file.PDF"], "windows double-click");
+eq(C.filesFromArgv(["app", "--allow-file-access", "b.pdf", "/t/a.pdf", "/t/a.pdf", "notes.txt", "."], "/home/x", X), ["/home/x/b.pdf", "/t/a.pdf"], "relative, repeated, switches, other files");
+eq(C.filesFromArgv(["/x/first.pdf"], "/", X), [], "the program's own name is not a file"); eq(C.filesFromArgv(null, "/", X), [], "nothing");
+if (process.platform !== "win32") eq(C.filesFromArgv(["a", "file:///t/a%20b.pdf"], "/", X), ["/t/a b.pdf"], "file: link");
+eq(C.pathKey("/A/b.PDF", "darwin") === C.pathKey("/a/B.pdf", "darwin"), true, "mac ignores capitals"); eq(C.pathKey("C:/A/b.pdf", "win32") === C.pathKey("c:\\a\\B.pdf", "win32"), true, "windows slashes");
+eq(C.pathKey("/A.pdf", "linux") === C.pathKey("/a.pdf", "linux"), false, "linux does not"); eq(C.pathKey("/e\u0301.pdf", "darwin") === C.pathKey("/\u00e9.pdf", "darwin"), true, "accents stored two ways");
+eq(C.assetPath("/www", "mes-app://pdf/", X), "/www/index.html", "home page"); eq(C.assetPath("/www", "mes-app://pdf/js/pdf.js?v=1", X), "/www/js/pdf.js", "asset");
+eq(C.assetPath("/www", "mes-app://pdf/..%2f..%2fetc/passwd", X), null, "no way out of www"); eq(C.assetPath("C:\\www", "mes-app://pdf/..%5c..%5cx", W), null, "nor with backslashes"); eq(C.assetPath("/www", "nonsense", X), null, "not a link");
+eq(C.safeName("a/b:c*?.pdf"), "a-b-c-.pdf", "bad characters"); eq(C.safeName(" ..  "), "document.pdf", "empty name"); eq(C.safeName("scan"), "scan.pdf", "ending added");
+eq(C.windowTitle({ name: "a.pdf", dirty: true }), "● a.pdf – MES PDF", "title"); eq(C.windowTitle({}), "MES PDF", "no file");
+eq(C.closeQuestion([]), null, "nothing unsaved"); eq(C.closeQuestion(["a.pdf"]).message, "Save the changes to a.pdf?", "one"); eq(C.closeQuestion(["a", "b"]).buttons, ["Save all", "Cancel", "Don't save"], "two"); eq(/and 2 more/.test(C.closeQuestion("abcdefghij".split("")).detail), true, "long list");
+eq(/read-only/.test(C.friendly({ code: "EPERM" }, "a.pdf")), true, "read-only message"); eq(C.friendly(new Error("x")), "x", "other errors as they are");
+const A = [{ x: 0, y: 25, width: 1440, height: 875 }];
+eq(C.fitBounds({ x: 10, y: 30, width: 900, height: 700 }, A), { x: 10, y: 30, width: 900, height: 700 }, "window back where it was"); eq(C.fitBounds({ x: 3000, y: 30, width: 900, height: 700 }, A), null, "screen gone"); eq(C.fitBounds(null, A), null, "first start");
+(async () => {
+	const d = fs.mkdtempSync(path.join(os.tmpdir(), "mespdf-")), f = path.join(d, "a.pdf"), t = path.join(d, "tmp"), F = fs.promises, pdf = s => new Uint8Array(Buffer.from("%PDF-1.7 " + s));
+	await C.writeSafely(F, f, pdf("one"), t); eq(fs.readFileSync(f, "latin1"), "%PDF-1.7 one", "new file"); const ino = fs.statSync(f).ino;
+	await C.writeSafely(F, f, pdf("two"), t); eq(fs.readFileSync(f, "latin1"), "%PDF-1.7 two", "written over"); eq(fs.statSync(f).ino, ino, "still the same file on disk"); eq(fs.readdirSync(t), [], "no copy left behind");
+	let msg = ""; await C.writeSafely(F, f, new Uint8Array([1, 2, 3, 4, 5, 6]), t).catch(e => { msg = e.message; }); eq(/not complete/.test(msg), true, "never writes something that is not a PDF"); eq(fs.readFileSync(f, "latin1"), "%PDF-1.7 two", "and leaves the file alone");
+	let calls = 0; const broken = Object.assign({}, { readFile: F.readFile, mkdir: F.mkdir, rm: F.rm, stat: F.stat, writeFile: async (p, b) => { if (p === f && !calls++) { await F.writeFile(p, b.slice(0, 6)); const e = new Error("full"); e.code = "ENOSPC"; throw e; } return F.writeFile(p, b); } });
+	msg = ""; await C.writeSafely(broken, f, pdf("three"), t).catch(e => { msg = e.code; }); eq(msg, "ENOSPC", "disk full is reported"); eq(fs.readFileSync(f, "latin1"), "%PDF-1.7 two", "disk full: the old PDF is put back");
+	fs.chmodSync(f, 0o444); msg = ""; if (process.getuid && process.getuid() !== 0) { await C.writeSafely(F, f, pdf("four"), t).catch(e => { msg = e.code; }); eq(msg, "EACCES", "read-only file"); eq(fs.readFileSync(f, "latin1"), "%PDF-1.7 two", "read-only file untouched"); }
+	fs.rmSync(d, { recursive: true, force: true });
+	console.log(n - bad + "/" + n + " passed"); if (bad) process.exit(1);
+})();

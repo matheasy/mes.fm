@@ -112,6 +112,24 @@
 	function counter() { var b = HR.num($("hr-beats").value), s = +$("hr-sec").value, v = HR.fromCount(b, s); $("hr-counted").innerHTML = v ? "= <b>" + Math.round(v) + " bpm</b>" : ""; if (v) { $("hr-now").value = Math.round(v); now(); } }
 	$("hr-beats").addEventListener("input", counter); $("hr-sec").addEventListener("change", counter);
 	$("hr-link").onclick = function () { if (cur) copy("https://mes.fm" + "/heart-rate-zone-calculator?age=" + st.age + (st.rest ? "&rest=" + st.rest : "") + (st.method !== "tanaka" ? "&m=" + st.method : "") + (st.max ? "&max=" + st.max : ""), "Link copied"); };
+	/* ---------- ask in words (main_js/mes-ask.js, loaded on demand; not in the app) ---------- */
+	(function () {
+		function go() {
+			if (!window.MESAsk || !MESAsk.heart || !MESAsk.box) return;
+			MESAsk.box({
+				before: $("hr-setup"), id: "hr-ask", label: "Ask in words", attrs: { "data-dash": "top" },
+				placeholder: "e.g. I am 40 and my resting heart rate is 60", examples: ["I am 40 and my resting heart rate is 60", "35 years old, resting hr 52, max heart rate 188", "55 year old, resting pulse 70"], hint: "Say your age, and your resting heart rate if you know it.",
+				parse: MESAsk.heart,
+				preview: function (r) { return r.said; },
+				fill: function (r) {
+					if (r.age != null) st.age = String(r.age); if (r.rest != null) st.rest = String(r.rest); if (r.max != null) st.max = String(r.max); else if (r.age != null) st.max = "";
+					save(); syncAll(); update();
+					return st.age || st.max ? "&#10003; " + (function () { var h = $("hr-hero"); if (!h) return ""; return [].slice.call(h.querySelectorAll(".tu-stat"), 0, 2).map(function (x) { var l = x.querySelector(".tu-stat__label"), v = x.querySelector(".tu-stat__value"); return l && v ? esc(l.textContent) + ": <b>" + esc(v.textContent) + "</b>" : ""; }).filter(Boolean).join(" &middot; "); })() : "Now add your age.";
+				}
+			});
+		}
+		if (window.MESAsk && MESAsk.heart) go(); else { var sc = document.createElement("script"); sc.src = "js/mes-ask.js"; sc.onload = go; document.head.appendChild(sc); }
+	})();
 	load(); if (fromUrl()) { save(); try { history.replaceState(null, "", location.pathname); } catch (e) {} }
 	syncAll(); update();
 })();
