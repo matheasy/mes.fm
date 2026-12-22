@@ -3,6 +3,10 @@
      <div data-card-views="mobile-apps" data-cv-item=".app-card" data-cv-title="h2" data-cv-desc="p" data-cv-img="img">
    Optional: data-cv-link = selector of the card's own page link (else the card itself when it is an <a>); data-cv-label = what the
    "Get it" column is called. App Store / Android beta links are found automatically (.app-store-link, #app-store-link, .android-testers).
+   Search + chips (2026-12-22), like the calculators / tools hubs: data-cv-find="Find an app" on the holder adds the search box (every
+   word must match name + description + data-cv-kw of a card); data-cv-cats="games:Games|photo:Photos & video" + data-cv-cat="photo tools"
+   on the cards adds chips with counts; "Get it on" chips (iPhone, Android, Mac, Windows) come by themselves when cards differ
+   (or from data-cv-on="mac win" on a card). ?q= and #<category> in the address preselect. Esc clears.
    Cards view = the page's own markup; the other views are built from it. Choice saved per page in localStorage "mes-cardviews:<key>". */
 (function () {
   "use strict";
@@ -29,6 +33,12 @@
     ".cv-alt[hidden],.cv-host.cv-off{display:none !important}" +
     ".cv-alt{margin:0 0 1.2em}.cv-alt *{color:inherit}" +
     ".cv-alt a{text-decoration:none}" +
+    ".cv-find{display:flex;flex-direction:column;gap:.55em;margin:0 0 .9em}.cv-find input{font:inherit;font-size:max(1em,16px);width:100%;box-sizing:border-box;padding:.6em .85em;border:1px solid #c3c9d2;border-radius:.6em;background:#fff;color:#1f2a33}" +
+    ".cv-find input:focus-visible{outline:2px solid #277bb6;outline-offset:1px}.cv-chips{display:flex;flex-wrap:wrap;gap:.4em}" +
+    ".cv-chip{font:inherit;font-size:.9em;cursor:pointer;padding:.35em .85em;min-height:34px;border:1px solid #c3c9d2;border-radius:999px;background:#fff;color:#33404d}.cv-chip span{color:inherit !important;opacity:.75;font-size:.88em;margin-left:.15em}" +
+    ".cv-chip:hover{border-color:#277bb6}.cv-chip[aria-pressed=true]{background:#277bb6;border-color:#277bb6;color:#fff}.cv-chip:focus-visible{outline:2px solid #277bb6;outline-offset:2px}" +
+    ".cv-sep{width:1px;align-self:stretch;background:#c3c9d2;margin:.2em .15em}.cv-none{margin:.6em 0 1.4em}.cv-host .cv-hide{display:none !important}" +
+    "body.dark-mode .cv-find input,body.dark-mode .cv-chip{background:#2a2a2a;color:#e6edf3;border-color:#555}body.dark-mode .cv-chip[aria-pressed=true]{background:#6cb6f5;border-color:#6cb6f5;color:#111}body.dark-mode .cv-sep{background:#555}" +
     /* list */
     ".cv-list{display:grid;gap:.45em}" +
     ".cv-li{display:flex;align-items:center;gap:.8em;padding:.5em .7em;border:1px solid #c9d3de;border-radius:.5em;background:#fff;color:#1f2a33}" +
@@ -70,6 +80,10 @@
   function txt(el) { return el ? (el.textContent || "").replace(/\s+/g, " ").trim() : ""; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 
+  function fold(t) { t = String(t).toLowerCase(); return t.normalize ? t.normalize("NFD").replace(/[\u0300-\u036f]/g, "") : t; }
+  var ON = { ios: "iPhone", and: "Android", mac: "Mac", win: "Windows" };
+  function onOf(card, ios) { var a = (card.getAttribute("data-cv-on") || "").split(/\s+/).filter(Boolean); if (ios) a.push("ios"); if (card.querySelector(".android-testers")) a.push("and"); return a; }
+
   function read(host, card, i) {
     var q = function (a) { return a ? card.querySelector(a) : null; };
     var tEl = q(host.getAttribute("data-cv-title")), dEl = q(host.getAttribute("data-cv-desc")), iEl = q(host.getAttribute("data-cv-img") || "img");
@@ -77,11 +91,12 @@
     var name = txt(tEl); if (badge && name.slice(-badge.length) === badge) name = name.slice(0, -badge.length).trim();
     var link = card.tagName === "A" ? card.getAttribute("href") : (q(host.getAttribute("data-cv-link")) || {}).href || "";
     var gets = [], ios = card.querySelector(".app-store-link,#app-store-link");
+    [].forEach.call(card.querySelectorAll("[data-cv-get]"), function (a) { if (!a.hidden) gets.push({ cls: a.classList.contains("is-you") ? "ios" : "", href: a.href, label: a.getAttribute("data-cv-get"), ext: /^https?:/.test(a.getAttribute("href")) }); });
     if (ios) gets.push({ cls: "ios", href: ios.href, label: "App Store", ext: 1 });
-    if (card.querySelector(".android-testers")) gets.push({ cls: "and", href: "", label: "Android beta", card: 1 });
+    if (card.querySelector(".android-testers")) gets.push({ cls: "and", href: "", label: "Android", card: 1 });
     if (link && !gets.length) gets.push({ cls: "", href: link, label: host.getAttribute("data-cv-label") || "Open" });
     if (!card.id) card.id = "cv-card-" + i;
-    return { card: card, name: name, badge: badge, desc: txt(dEl), img: iEl ? (iEl.currentSrc || iEl.src) : "", link: link, gets: gets };
+    return { card: card, name: name, badge: badge, desc: txt(dEl), hay: fold(name + " " + badge + " " + txt(dEl) + " " + (card.getAttribute("data-cv-kw") || "")), cats: (card.getAttribute("data-cv-cat") || "").split(/\s+/), on: onOf(card, ios), img: iEl ? (iEl.currentSrc || iEl.src) : "", link: link, gets: gets };
   }
 
   function getsHtml(it) {
@@ -107,8 +122,49 @@
       Object.keys(NAMES).map(function (k) { return '<button type="button" data-v="' + k + '" aria-pressed="false">' + ICON[k] + "<span>" + NAMES[k] + "</span></button>"; }).join("") + "</div>";
     var alt = document.createElement("div");
     alt.className = "cv-alt";
+    var all = items, find = null, st = { q: "", c: "", on: "" }, none = document.createElement("p");
+    none.className = "cv-none"; none.hidden = true;
+    if (host.getAttribute("data-cv-find")) {
+      var cats = (host.getAttribute("data-cv-cats") || "").split("|").filter(Boolean).map(function (x) { var k = x.indexOf(":"); return [x.slice(0, k), x.slice(k + 1)]; });
+      cats = cats.filter(function (c) { return all.some(function (it) { return it.cats.indexOf(c[0]) >= 0; }); });
+      var ons = Object.keys(ON).filter(function (o) { var n = all.filter(function (it) { return it.on.indexOf(o) >= 0; }).length; return n && n < all.length; });
+      find = document.createElement("div"); find.className = "cv-find"; find.setAttribute("role", "search");
+      find.innerHTML = '<input type="search" aria-label="' + esc(host.getAttribute("data-cv-find")) + '" placeholder="' + esc(host.getAttribute("data-cv-find")) + '…" autocomplete="off" spellcheck="false"><div class="cv-chips"></div>';
+      host.parentNode.insertBefore(find, host);
+      var inp = find.querySelector("input"), box = find.querySelector(".cv-chips");
+      try { st.q = (new URLSearchParams(location.search).get("q") || "").slice(0, 60); inp.value = st.q; } catch (e) {}
+      var h0 = location.hash.slice(1); if (cats.some(function (c) { return c[0] === h0; })) st.c = h0;
+      var fits = function (it, skip) {
+        return (skip === "c" || !st.c || it.cats.indexOf(st.c) >= 0) && (skip === "on" || !st.on || it.on.indexOf(st.on) >= 0) &&
+          fold(st.q).split(/\s+/).every(function (w) { return !w || it.hay.indexOf(w) >= 0; });
+      };
+      var chip = function (k, v, label, n) { return '<button type="button" class="cv-chip" data-k="' + k + '" data-c="' + esc(v) + '" aria-pressed="' + (st[k] === v) + '">' + esc(label) + " <span>" + n + "</span></button>"; };
+      var paintChips = function () {
+        var cnt = function (k, v) { return all.filter(function (it) { return fits(it, k) && (!v || it[k === "c" ? "cats" : "on"].indexOf(v) >= 0); }).length; };
+        box.innerHTML = (cats.length ? chip("c", "", "All", cnt("c", "")) + cats.map(function (c) { return chip("c", c[0], c[1], cnt("c", c[0])); }).join("") : "") +
+          (ons.length ? (cats.length ? '<i class="cv-sep"></i>' : chip("on", "", "All", cnt("on", ""))) + ons.map(function (o) { return chip("on", o, ON[o], cnt("on", o)); }).join("") : "");
+      };
+      var apply = function () {
+        items = all.filter(function (it) { var y = fits(it); it.card.classList.toggle("cv-hide", !y); return y; });
+        none.hidden = items.length > 0; none.innerHTML = 'Nothing matches. <button type="button" class="cv-chip">Show all</button>';
+        paintChips(); render();
+      };
+      var clear = function () { st = { q: "", c: "", on: "" }; inp.value = ""; if (location.hash && cats.some(function (c) { return c[0] === location.hash.slice(1); })) history.replaceState(null, "", location.pathname); apply(); };
+      inp.addEventListener("input", function () { st.q = inp.value; apply(); });
+      inp.addEventListener("keydown", function (e) { if (e.key === "Escape") { e.preventDefault(); clear(); } });
+      box.addEventListener("click", function (e) {
+        var b = e.target.closest("[data-k]"); if (!b) return; var k = b.dataset.k, v = b.dataset.c; st[k] = st[k] === v ? "" : v; apply();
+        if (k === "c") history.replaceState(null, "", location.pathname + (st.c ? "#" + st.c : ""));
+        var f = box.querySelector('[data-k="' + k + '"][data-c="' + v + '"]'); if (f) f.focus();
+      });
+      none.addEventListener("click", function (e) { if (e.target.closest("button")) { clear(); inp.focus(); } });
+      // a link to one app (#id) must find its card even when a chip hides it
+      window.addEventListener("hashchange", function () { var c = document.getElementById(location.hash.slice(1)); if (c && host.contains(c) && c.closest(".cv-hide")) { clear(); c.scrollIntoView(); } });
+      find._start = apply;
+    }
     host.parentNode.insertBefore(row, host);
     host.parentNode.insertBefore(alt, host);
+    host.parentNode.insertBefore(none, host);
 
     function render() {
       if (view === "list") {
@@ -154,7 +210,7 @@
     }
     alt.addEventListener("click", act);
     alt.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && e.target.matches("[role=link]")) act(e); });
-    render();
+    if (find) find._start(); else render();
   }
 
   function init() {

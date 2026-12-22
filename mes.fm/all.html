@@ -530,7 +530,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 		<!-- APPS-NAV --><nav class="mes-anav" data-cur="all" aria-label="MES apps"><a href="/calculators">Calculators</a> <a href="/tools">Tools</a> <a href="/games">Games</a> <a href="/simulators">Simulators</a> <a href="/mobile-apps">Mobile Apps</a> <a href="/desktop-apps">Desktop Apps</a> <a href="/browser">Extensions</a> <a href="/all">All apps</a></nav><script src="/main_js/apps-nav.js"></script><!-- /APPS-NAV -->
 		<div class="hub-filter">
 			<input type="search" id="hub-search" placeholder="Search all MES apps&hellip;" aria-label="Search all MES apps" autocomplete="off">
-			<div class="hub-chips" id="hub-chips"><button type="button" data-c="all" aria-pressed="true">All (293)</button><button type="button" data-c="calc" aria-pressed="false">Calculators (72)</button><button type="button" data-c="tools" aria-pressed="false">Tools (110)</button><button type="button" data-c="games" aria-pressed="false">Games (28)</button><button type="button" data-c="sim" aria-pressed="false">Simulators (51)</button><button type="button" data-c="apps" aria-pressed="false">Mobile Apps (21)</button><button type="button" data-c="desk" aria-pressed="false">Desktop Apps (2)</button><button type="button" data-c="ext" aria-pressed="false">Extensions (9)</button></div>
+			<div class="hub-chips" id="hub-chips"><button type="button" data-c="all" aria-pressed="true">All (290)</button><button type="button" data-c="calc" aria-pressed="false">Calculators (72)</button><button type="button" data-c="tools" aria-pressed="false">Tools (115)</button><button type="button" data-c="games" aria-pressed="false">Games (28)</button><button type="button" data-c="sim" aria-pressed="false">Simulators (51)</button><button type="button" data-c="apps" aria-pressed="false">Mobile Apps (21)</button><button type="button" data-c="desk" aria-pressed="false">Desktop Apps (3)</button></div>
 		</div>
 		<section class="hub-cat hub-cat--mini hub-cat--newest" data-cat="newest" id="newest">
 			<h2 class="hub-cat__title">Newest</h2>
@@ -1439,100 +1439,116 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 						<span class="calc__text--desc">Recommended free extensions: video speed, volume booster, text to speech and a page archiver.</span>
 					</div></a>
 		        </td>
-				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/domain-lookup">
+				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/dark-mode">
+					<div class="calc__img-container"><img class="calc__img" src="img/dark-mode-logo.png" alt="dark mode logo" width="88" height="88"></div>
+					<div class="calc__text">
+						<span class="calc__text--title">Dark Mode</span>
+						<span class="calc__text--desc">Our own browser extension: dark mode (or light mode) for any website, with per-site control and a schedule. Free and private.</span>
+					</div></a>
+		        </td>
+			</tr>
+			<tr class="calc-row">
+				<td class="calc-container"><a class="calc-link" href="https://mes.fm/domain-lookup">
 					<div class="calc__img-container"><img class="calc__img" src="img/domain-lookup-logo.png?v=2" alt="MES Domain Lookup logo" width="88" height="88"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">Domain Lookup</span>
 						<span class="calc__text--desc">Whois for the web: domain age, registrar, expiry, who hosts a site, DNS and email setup, and warning signs.</span>
 					</div></a>
 		        </td>
-			</tr>
-			<tr class="calc-row">
-				<td class="calc-container"><a class="calc-link" href="https://mes.fm/file-check">
+				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/file-check">
 					<div class="calc__img-container"><img class="calc__img" src="img/file-check-logo.png?v=2" alt="MES File Safety Check logo" width="88" height="88"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">File Safety Check</span>
 						<span class="calc__text--desc">Is this file safe? Spot disguised programs, macros, PDF JavaScript, password zips and phishing files, get hashes for VirusTotal and check links. Nothing uploaded.</span>
 					</div></a>
 		        </td>
-				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/hive-security">
+			</tr>
+			<tr class="calc-row">
+				<td class="calc-container"><a class="calc-link" href="https://mes.fm/hive-security">
 					<div class="calc__img-container"><img class="calc__img" src="img/hive-security-logo.png?v=1" alt="MES Hive Security Check logo" width="88" height="88"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">Hive Security Check</span>
 						<span class="calc__text--desc">Which apps can sign for a Hive account? Find closed services like @helios.trader, reused keys and power-down routes, and remove them with Keychain.</span>
 					</div></a>
 		        </td>
-			</tr>
-			<tr class="calc-row">
-				<td class="calc-container"><a class="calc-link" href="https://mes.fm/ai">
+				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/ai">
 					<div class="calc__img-container"><img class="calc__img" src="img/ai-logo.png?v=3" alt="MES AI logo" width="88" height="88"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">MES AI</span>
 						<span class="calc__text--desc">Chat with top AI models (Claude Sonnet and Opus) for coding, research and writing, and make pictures. See the price first, pay per message in HBD. No plan.</span>
 					</div></a>
 		        </td>
-				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/fav">
+			</tr>
+			<tr class="calc-row">
+				<td class="calc-container"><a class="calc-link" href="https://mes.fm/fav">
 					<div class="calc__img-container"><img class="calc__img" src="img/fav-logo.png?v=3" alt="MES Favourites logo" width="88" height="88"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">MES Favourites</span>
 						<span class="calc__text--desc">Build your own page of favourite mes.fm calculators and tools: search, drag into groups, and take it to any device with one link.</span>
 					</div></a>
 		        </td>
-			</tr>
-			<tr class="calc-row">
-				<td class="calc-container"><a class="calc-link" href="https://mes.fm/email">
+				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/email">
 					<div class="calc__img-container"><img class="calc__img" src="img/email-logo.png?v=2" alt="MES Mail logo" width="88" height="88"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">MES Mail</span>
 						<span class="calc__text--desc">Quantum-safe encrypted email between Hive accounts: threads, replies, Sent folder and a classic memo reader. No server, no sign-up.</span>
 					</div></a>
 		        </td>
-				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/stats">
+			</tr>
+			<tr class="calc-row">
+				<td class="calc-container"><a class="calc-link" href="https://mes.fm/stats">
 					<div class="calc__img-container"><img class="calc__img" src="img/stats-logo.png" alt="MES Stats logo" width="88" height="88"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">MES Stats</span>
 						<span class="calc__text--desc">Most viewed pages across mes.fm and its calculator subdomains, updated live.</span>
 					</div></a>
 		        </td>
-			</tr>
-			<tr class="calc-row">
-				<td class="calc-container"><a class="calc-link" href="https://mes.fm/mic-test">
+				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/mic-test">
 					<div class="calc__img-container"><img class="calc__img" src="img/mic-test-logo.png?v=2" alt="MES Mic Test logo" width="88" height="88"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">Mic Test</span>
 						<span class="calc__text--desc">See your microphone's real level in dBFS on an OBS-style meter: too quiet, good or clipping. Noise floor, record and play back, speaker test.</span>
 					</div></a>
 		        </td>
-				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/password-check">
+			</tr>
+			<tr class="calc-row">
+				<td class="calc-container"><a class="calc-link" href="https://mes.fm/password-check">
 					<div class="calc__img-container"><img class="calc__img" src="img/password-check-logo.png?v=1" alt="MES Password Breach Check logo" width="88" height="88"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">Password Breach Check</span>
 						<span class="calc__text--desc">Has my password been leaked? Check it against Have I Been Pwned without sending it, see how long it would take to guess, and make a strong passphrase.</span>
 					</div></a>
 		        </td>
-			</tr>
-			<tr class="calc-row">
-				<td class="calc-container"><a class="calc-link" href="https://mes.fm/ping">
+				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/ping">
 					<div class="calc__img-container"><img class="calc__img" src="img/ping-logo.png?v=3" alt="MES Ping Test logo" width="88" height="88"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">Ping Test</span>
 						<span class="calc__text--desc">Like ping -t in your browser: latency, jitter and packet loss to Cloudflare, Google DNS or any website, with a live chart and verdicts for gaming and calls.</span>
 					</div></a>
 		        </td>
-				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/polls">
+			</tr>
+			<tr class="calc-row">
+				<td class="calc-container"><a class="calc-link" href="https://mes.fm/polls">
 					<div class="calc__img-container"><img class="calc__img" src="img/polls-logo.png?v=2" alt="MES Polls logo" width="88" height="88"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">Polls</span>
 						<span class="calc__text--desc">Make a poll in seconds and share one short link: one or several picks, a closing time, live result bars and a pie chart. No sign-up.</span>
 					</div></a>
 		        </td>
-			</tr>
-			<tr class="calc-row">
-				<td class="calc-container"><a class="calc-link" href="https://mes.fm/quantum-safe-check">
+				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/quantum-safe-check">
 					<div class="calc__img-container"><img class="calc__img" src="img/quantum-safe-check-logo.png?v=1" alt="Quantum-Safe Website Checker logo" width="88" height="88"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">Quantum-Safe Website Checker</span>
 						<span class="calc__text--desc">Paste links and see if each site's HTTPS uses post-quantum encryption (X25519MLKEM768), with its TLS version and certificate, graded A to F.</span>
+					</div></a>
+		        </td>
+			</tr>
+			<tr class="calc-row">
+				<td class="calc-container"><a class="calc-link" href="https://mes.fm/read-aloud">
+					<div class="calc__img-container"><img class="calc__img" src="img/read-aloud-logo.png?v=2" alt="read aloud logo" width="88" height="88"></div>
+					<div class="calc__text">
+						<span class="calc__text--title">Read Aloud</span>
+						<span class="calc__text--desc">Our own browser extension: listen to any page with the word and sentence highlighted as they are read. Free and private.</span>
 					</div></a>
 		        </td>
 				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/reverse-image-search">
@@ -1631,39 +1647,64 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 						<span class="calc__text--desc">Your YouTube, Twitch and Odysee live chats in one window, Super Chats and tips highlighted. Add it to OBS as a chat dock and on-screen overlay.</span>
 					</div></a>
 		        </td>
-				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/transcript">
+				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/text-size">
+					<div class="calc__img-container"><img class="calc__img" src="img/text-size-logo.png?v=3" alt="text size logo" width="88" height="88"></div>
+					<div class="calc__text">
+						<span class="calc__text--title">Text Size</span>
+						<span class="calc__text--desc">Our own browser extension: A- and A+ for any website, text only, remembered per site. Free and private.</span>
+					</div></a>
+		        </td>
+			</tr>
+			<tr class="calc-row">
+				<td class="calc-container"><a class="calc-link" href="https://mes.fm/transcript">
 					<div class="calc__img-container"><img class="calc__img" src="img/transcript-logo.png?v=2" alt="MES Transcript &amp; Timestamps logo" width="88" height="88"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">Transcript &amp; Timestamps</span>
 						<span class="calc__text--desc">Get a YouTube video's transcript with clickable times, make chapter timestamps for your description, download TXT, SRT or VTT. 3Speak, Odysee and files too.</span>
 					</div></a>
 		        </td>
-			</tr>
-			<tr class="calc-row">
-				<td class="calc-container"><a class="calc-link" href="https://mes.fm/database">
+				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/database">
 					<div class="calc__img-container"><img class="calc__img" src="img/database-logo.png?v=2" alt="MES Video Database logo" width="88" height="88"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">Video Database</span>
 						<span class="calc__text--desc">Every MES video since 2011 with its links on YouTube, Hive, 3Speak, Rumble, Odysee, BitChute and Telegram. Search, filter by series or site, sort and share.</span>
 					</div></a>
 		        </td>
-				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/watch">
+			</tr>
+			<tr class="calc-row">
+				<td class="calc-container"><a class="calc-link" href="https://mes.fm/videospeed">
+					<div class="calc__img-container"><img class="calc__img" src="img/videospeed-logo.png" alt="video speed controller logo" width="88" height="88"></div>
+					<div class="calc__text">
+						<span class="calc__text--title">Video Speed Controller</span>
+						<span class="calc__text--desc">Our own browser extension: play any video from 0.1x to 16x with keyboard shortcuts. Free and private.</span>
+					</div></a>
+		        </td>
+				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/volume-booster">
+					<div class="calc__img-container"><img class="calc__img" src="img/volume-booster-logo.png?v=2" alt="volume booster logo" width="88" height="88"></div>
+					<div class="calc__text">
+						<span class="calc__text--title">Volume Booster</span>
+						<span class="calc__text--desc">Our own browser extension: make quiet videos louder, up to 600%, with a soft limiter. Free and private.</span>
+					</div></a>
+		        </td>
+			</tr>
+			<tr class="calc-row">
+				<td class="calc-container"><a class="calc-link" href="https://mes.fm/watch">
 					<div class="calc__img-container"><img class="calc__img" src="img/watch-logo.png?v=2" alt="MES Watch logo" width="88" height="88"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">Watch</span>
 						<span class="calc__text--desc">Watch YouTube, 3Speak, Odysee and Rumble videos on a plain page: no recommendations or comments. Up next list, save for later, resume, speed.</span>
 					</div></a>
 		        </td>
-			</tr>
-			<tr class="calc-row">
-				<td class="calc-container"><a class="calc-link" href="https://mes.fm/youtube-audio">
+				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/youtube-audio">
 					<div class="calc__img-container"><img class="calc__img" src="img/youtube-audio-logo.png?v=2" alt="MES YouTube Audio Analyzer logo" width="88" height="88"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">YouTube Audio Analyzer</span>
 						<span class="calc__text--desc">How loud is that video? Loudness in LUFS, true peak, waveform, spectrogram, silences and clipping for YouTube, 3Speak, Rumble, Odysee or your own files.</span>
 					</div></a>
 		        </td>
-				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/youtube-thumbnail">
+			</tr>
+			<tr class="calc-row">
+				<td class="calc-container"><a class="calc-link" href="https://mes.fm/youtube-thumbnail">
 					<div class="calc__img-container"><img class="calc__img" src="img/youtube-thumbnail-logo.png?v=2" alt="MES YouTube Thumbnail Grabber logo" width="88" height="88"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">YouTube Thumbnail Grabber</span>
@@ -2945,81 +2986,12 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					</div></a>
 		        </td>
 			</tr>
-		</table>
-		</section>
-		<section class="hub-cat" data-cat="ext" id="ext-28">
-			<h2 class="hub-cat__title">Browser extensions (Chrome, Brave, Edge)</h2>
-		<table class="tbl tbl--stack">
 			<tr class="calc-row">
-				<td class="calc-container"><a class="calc-link" href="https://mes.fm/dark-mode">
-					<div class="calc__img-container"><img class="calc__img" src="/img/dark-mode-logo.png" alt="Dark Mode logo" width="88" height="88" loading="lazy"></div>
+				<td class="calc-container"><a class="calc-link" href="/desktop-apps#gallery">
+					<div class="calc__img-container"><img class="calc__img" src="/gallery/img/logo.png" alt="MES Gallery icon" width="88" height="88" loading="lazy"></div>
 					<div class="calc__text">
-						<span class="calc__text--title">Dark Mode (extension)</span>
-						<span class="calc__text--desc">Dark mode (or light mode) for any website, with per-site control, a schedule and saved setups.</span>
-					</div></a>
-		        </td>
-				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/read-aloud">
-					<div class="calc__img-container"><img class="calc__img" src="/img/read-aloud-logo.png" alt="Read Aloud logo" width="88" height="88" loading="lazy"></div>
-					<div class="calc__text">
-						<span class="calc__text--title">Read Aloud (extension)</span>
-						<span class="calc__text--desc">Listen to any page or selection with the word and sentence highlighted as they are read.</span>
-					</div></a>
-		        </td>
-			</tr>
-			<tr class="calc-row">
-				<td class="calc-container"><a class="calc-link" href="https://mes.fm/ai#browser">
-					<div class="calc__img-container"><img class="calc__img" src="/img/ai-logo.png" alt="MES AI Helper logo" width="88" height="88" loading="lazy"></div>
-					<div class="calc__text">
-						<span class="calc__text--title">MES AI Helper (extension)</span>
-						<span class="calc__text--desc">Lets MES AI open tabs, read pages, click and type for a task you give it. Asks before sending or paying.</span>
-					</div></a>
-		        </td>
-				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/record#keys-extension">
-					<div class="calc__img-container"><img class="calc__img" src="/img/screen-recorder-logo.png" alt="MES Recorder Keys logo" width="88" height="88" loading="lazy"></div>
-					<div class="calc__text">
-						<span class="calc__text--title">Recorder Keys (extension)</span>
-						<span class="calc__text--desc">Your MES Screen Recorder and MES Notes record keys (F4 = pause) in every tab while you record, plus Ctrl+Shift+7/8/9 from any app.</span>
-					</div></a>
-		        </td>
-			</tr>
-			<tr class="calc-row">
-				<td class="calc-container"><a class="calc-link" href="https://mes.fm/text-size">
-					<div class="calc__img-container"><img class="calc__img" src="/img/text-size-logo.png" alt="Text Size logo" width="88" height="88" loading="lazy"></div>
-					<div class="calc__text">
-						<span class="calc__text--title">Text Size (extension)</span>
-						<span class="calc__text--desc">A− and A+ for any website: only the text changes, remembered per site.</span>
-					</div></a>
-		        </td>
-				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/archive#extension">
-					<div class="calc__img-container"><img class="calc__img" src="/img/archive-logo.png" alt="Archive logo" width="88" height="88" loading="lazy"></div>
-					<div class="calc__text">
-						<span class="calc__text--title">Archive (extension)</span>
-						<span class="calc__text--desc">One click opens the Wayback Machine, archive.today, Ghostarchive and your own archive sites with the page you are on.</span>
-					</div></a>
-		        </td>
-			</tr>
-			<tr class="calc-row">
-				<td class="calc-container"><a class="calc-link" href="https://mes.fm/site-traffic#extension">
-					<div class="calc__img-container"><img class="calc__img" src="/img/site-traffic-logo.png" alt="Site Rank logo" width="88" height="88" loading="lazy"></div>
-					<div class="calc__text">
-						<span class="calc__text--title">Site Rank (extension)</span>
-						<span class="calc__text--desc">See how popular any website is: its public rank, tier and 30-day trend, with an optional rank badge on the toolbar. Rank only, never invented visit counts.</span>
-					</div></a>
-		        </td>
-				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/videospeed">
-					<div class="calc__img-container"><img class="calc__img" src="/img/videospeed-logo.png" alt="Video Speed Controller logo" width="88" height="88" loading="lazy"></div>
-					<div class="calc__text">
-						<span class="calc__text--title">Video Speed Controller (extension)</span>
-						<span class="calc__text--desc">Play any video from 0.1x to 16x with keyboard shortcuts and an on-video control.</span>
-					</div></a>
-		        </td>
-			</tr>
-			<tr class="calc-row">
-				<td class="calc-container"><a class="calc-link" href="https://mes.fm/volume-booster">
-					<div class="calc__img-container"><img class="calc__img" src="/img/volume-booster-logo.png" alt="Volume Booster logo" width="88" height="88" loading="lazy"></div>
-					<div class="calc__text">
-						<span class="calc__text--title">Volume Booster (extension)</span>
-						<span class="calc__text--desc">Make quiet videos (YouTube and more) louder, up to 600%, with a soft limiter.</span>
+						<span class="calc__text--title">MES Gallery (Mac &amp; Windows)</span>
+						<span class="calc__text--desc">Look through the photos and videos in your folders: a fast grid, a full-window viewer, stars and tags, and search in plain words (a place, a date, what is in the picture). MES Watch is built in for your videos and playlists. Your files stay on your computer.</span>
 					</div></a>
 		        </td>
 			</tr>

@@ -518,8 +518,8 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
                             <div class="page-content" role="main">                                    <div class="color-box"></div>
                                     <h1 class="page-title">Mobile Apps</h1>                                        <p class="page-description">Mobile apps built by Math Easy Solutions. Percentage, BMI, Grade, GPA, Fitness, Polls and Timer are on the App Store. On Android, tap <b>Get it on Android</b> under an app: Google Play lists a new app once 12 people have installed it, so it takes two taps for now. <a href="/installs">See how many people install them</a>. For your computer, see <a href="/desktop-apps">Desktop Apps</a> (Mac and Windows).</p>	<div id="main-content">
 		<!-- APPS-NAV --><nav class="mes-anav" data-cur="apps" aria-label="MES apps"><a href="/calculators">Calculators</a> <a href="/tools">Tools</a> <a href="/games">Games</a> <a href="/simulators">Simulators</a> <a href="/mobile-apps">Mobile Apps</a> <a href="/desktop-apps">Desktop Apps</a> <a href="/browser">Extensions</a> <a href="/all">All apps</a></nav><script src="/main_js/apps-nav.js"></script><!-- /APPS-NAV -->
-		<div id="ma-apps" data-card-views="mobile-apps" data-cv-item=".app-card" data-cv-title="h2" data-cv-desc="p">
-		<div class="app-card" style="display:flex;flex-wrap:wrap;align-items:center;gap:1em 1.2em;border:0.125em solid #1479c7;border-radius:0.5em;padding:1em;margin:0 0 1.2em;">
+		<div id="ma-apps" data-card-views="mobile-apps" data-cv-item=".app-card" data-cv-title="h2" data-cv-desc="p" data-cv-find="Find an app" data-cv-cats="study:School &amp; study|health:Health &amp; fitness|photo:Photos, video &amp; sound|docs:Documents &amp; text|phone:Phone tools|play:Games &amp; kids">
+		<div class="app-card" data-cv-cat="study" style="display:flex;flex-wrap:wrap;align-items:center;gap:1em 1.2em;border:0.125em solid #1479c7;border-radius:0.5em;padding:1em;margin:0 0 1.2em;">
 			<img src="/img/percentagecalculator-app-icon.png" alt="MES Percentage Calculator app icon" width="96" height="96" style="width:6em;height:6em;border-radius:22%;flex:0 0 auto;">
 			<div style="flex:1 1 16em;min-width:0;line-height:1.4;">
 				<h2 style="margin:0 0 0.2em;font-size:1.3em;">MES Percentage Calculator</h2>
@@ -530,7 +530,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				</details>
 			</div>
 		</div>
-		<div class="app-card" style="display:flex;flex-wrap:wrap;align-items:center;gap:1em 1.2em;border:0.125em solid #1479c7;border-radius:0.5em;padding:1em;margin:0 0 1.2em;">
+		<div class="app-card" data-cv-cat="health" style="display:flex;flex-wrap:wrap;align-items:center;gap:1em 1.2em;border:0.125em solid #1479c7;border-radius:0.5em;padding:1em;margin:0 0 1.2em;">
 			<img src="/img/bmicalculator-app-icon.png" alt="MES BMI Calculator app icon" width="96" height="96" loading="lazy" style="width:6em;height:6em;border-radius:22%;flex:0 0 auto;">
 			<div style="flex:1 1 16em;min-width:0;line-height:1.4;">
 				<h2 style="margin:0 0 0.2em;font-size:1.3em;">MES BMI Calculator <span style="font-size:0.6em;font-weight:700;vertical-align:middle;padding:0.15em 0.5em;border-radius:999px;background:#1f9d55;color:#fff;">New</span></h2>
@@ -541,7 +541,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				</details>
 			</div>
 		</div>
-		<div class="app-card" style="display:flex;flex-wrap:wrap;align-items:center;gap:1em 1.2em;border:0.125em solid #1479c7;border-radius:0.5em;padding:1em;margin:0 0 1.2em;">
+		<div class="app-card" data-cv-cat="study" style="display:flex;flex-wrap:wrap;align-items:center;gap:1em 1.2em;border:0.125em solid #1479c7;border-radius:0.5em;padding:1em;margin:0 0 1.2em;">
 			<img src="/img/gradecalculator-app-icon.png" alt="MES Grade Calculator app icon" width="96" height="96" loading="lazy" style="width:6em;height:6em;border-radius:22%;flex:0 0 auto;">
 			<div style="flex:1 1 16em;min-width:0;line-height:1.4;">
 				<h2 style="margin:0 0 0.2em;font-size:1.3em;">MES Grade Calculator <span style="font-size:0.6em;font-weight:700;vertical-align:middle;padding:0.15em 0.5em;border-radius:999px;background:#1f9d55;color:#fff;">New</span></h2>
@@ -552,7 +552,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				</details>
 			</div>
 		</div>
-		<div class="app-card" style="display:flex;flex-wrap:wrap;align-items:center;gap:1em 1.2em;border:0.125em solid #1479c7;border-radius:0.5em;padding:1em;margin:0 0 1.2em;">
+		<div class="app-card" data-cv-cat="study" style="display:flex;flex-wrap:wrap;align-items:center;gap:1em 1.2em;border:0.125em solid #1479c7;border-radius:0.5em;padding:1em;margin:0 0 1.2em;">
 			<img src="/img/gpacalculator-app-icon.png" alt="MES GPA Calculator app icon" width="96" height="96" loading="lazy" style="width:6em;height:6em;border-radius:22%;flex:0 0 auto;">
 			<div style="flex:1 1 16em;min-width:0;line-height:1.4;">
 				<h2 style="margin:0 0 0.2em;font-size:1.3em;">MES GPA Calculator <span style="font-size:0.6em;font-weight:700;vertical-align:middle;padding:0.15em 0.5em;border-radius:999px;background:#1f9d55;color:#fff;">New</span></h2>
@@ -563,7 +563,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				</details>
 			</div>
 		</div>
-		<div class="app-card" style="display:flex;flex-wrap:wrap;align-items:center;gap:1em 1.2em;border:0.125em solid #1479c7;border-radius:0.5em;padding:1em;margin:0 0 1.2em;">
+		<div class="app-card" data-cv-cat="health" style="display:flex;flex-wrap:wrap;align-items:center;gap:1em 1.2em;border:0.125em solid #1479c7;border-radius:0.5em;padding:1em;margin:0 0 1.2em;">
 			<img src="/img/fitnesscalculators-app-icon.png" alt="MES Fitness Calculators app icon" width="96" height="96" loading="lazy" style="width:6em;height:6em;border-radius:22%;flex:0 0 auto;">
 			<div style="flex:1 1 16em;min-width:0;line-height:1.4;">
 				<h2 style="margin:0 0 0.2em;font-size:1.3em;">MES Fitness Calculators <span style="font-size:0.6em;font-weight:700;vertical-align:middle;padding:0.15em 0.5em;border-radius:999px;background:#1f9d55;color:#fff;">New</span></h2>
@@ -574,7 +574,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				</details>
 			</div>
 		</div>
-		<div class="app-card" id="open-limits" style="display:flex;flex-wrap:wrap;align-items:center;gap:1em 1.2em;border:0.125em solid #4338ca;border-radius:0.5em;padding:1em;margin:0 0 1.2em;">
+		<div class="app-card" data-cv-cat="phone" id="open-limits" style="display:flex;flex-wrap:wrap;align-items:center;gap:1em 1.2em;border:0.125em solid #4338ca;border-radius:0.5em;padding:1em;margin:0 0 1.2em;">
 			<img src="/img/openlimits-app-icon.png" alt="MES Open Limits app icon" width="96" height="96" loading="lazy" style="width:6em;height:6em;border-radius:22%;flex:0 0 auto;">
 			<div style="flex:1 1 16em;min-width:0;line-height:1.4;">
 				<h2 style="margin:0 0 0.2em;font-size:1.3em;">MES Open Limits <span style="font-size:0.6em;font-weight:700;vertical-align:middle;padding:0.15em 0.5em;border-radius:999px;background:#1f9d55;color:#fff;">New</span></h2>
@@ -586,7 +586,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				</details>
 			</div>
 		</div>
-		<div class="app-card" id="dim-volume" style="display:flex;flex-wrap:wrap;align-items:center;gap:1em 1.2em;border:0.125em solid #312e81;border-radius:0.5em;padding:1em;margin:0 0 1.2em;">
+		<div class="app-card" data-cv-cat="phone" id="dim-volume" style="display:flex;flex-wrap:wrap;align-items:center;gap:1em 1.2em;border:0.125em solid #312e81;border-radius:0.5em;padding:1em;margin:0 0 1.2em;">
 			<img src="/img/dimvolume-app-icon.png" alt="MES Dim &amp; Volume app icon" width="96" height="96" loading="lazy" style="width:6em;height:6em;border-radius:22%;flex:0 0 auto;">
 			<div style="flex:1 1 16em;min-width:0;line-height:1.4;">
 				<h2 style="margin:0 0 0.2em;font-size:1.3em;">MES Dim &amp; Volume <span style="font-size:0.6em;font-weight:700;vertical-align:middle;padding:0.15em 0.5em;border-radius:999px;background:#1f9d55;color:#fff;">New</span></h2>
@@ -598,7 +598,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				</details>
 			</div>
 		</div>
-		<div class="app-card" id="polls" style="display:flex;flex-wrap:wrap;align-items:center;gap:1em 1.2em;border:0.125em solid #3b5bdb;border-radius:0.5em;padding:1em;margin:0 0 1.2em;">
+		<div class="app-card" data-cv-cat="docs" id="polls" style="display:flex;flex-wrap:wrap;align-items:center;gap:1em 1.2em;border:0.125em solid #3b5bdb;border-radius:0.5em;padding:1em;margin:0 0 1.2em;">
 			<img src="/img/polls-app-icon.png" alt="MES Polls app icon" width="96" height="96" loading="lazy" style="width:6em;height:6em;border-radius:22%;flex:0 0 auto;">
 			<div style="flex:1 1 16em;min-width:0;line-height:1.4;">
 				<h2 style="margin:0 0 0.2em;font-size:1.3em;">MES Polls <span style="font-size:0.6em;font-weight:700;vertical-align:middle;padding:0.15em 0.5em;border-radius:999px;background:#1f9d55;color:#fff;">New</span></h2>
@@ -609,7 +609,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				</details>
 			</div>
 		</div>
-		<div class="app-card" id="timer" style="display:flex;flex-wrap:wrap;align-items:center;gap:1em 1.2em;border:0.125em solid #a86706;border-radius:0.5em;padding:1em;margin:0 0 1.2em;">
+		<div class="app-card" data-cv-cat="phone" id="timer" style="display:flex;flex-wrap:wrap;align-items:center;gap:1em 1.2em;border:0.125em solid #a86706;border-radius:0.5em;padding:1em;margin:0 0 1.2em;">
 			<img src="/img/timer-app-icon.png" alt="MES Timer app icon" width="96" height="96" loading="lazy" style="width:6em;height:6em;border-radius:22%;flex:0 0 auto;">
 			<div style="flex:1 1 16em;min-width:0;line-height:1.4;">
 				<h2 style="margin:0 0 0.2em;font-size:1.3em;">MES Timer <span style="font-size:0.6em;font-weight:700;vertical-align:middle;padding:0.15em 0.5em;border-radius:999px;background:#1f9d55;color:#fff;">New</span></h2>
@@ -620,7 +620,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				</details>
 			</div>
 		</div>
-		<div class="app-card" id="pdf" style="display:flex;flex-wrap:wrap;align-items:center;gap:1em 1.2em;border:0.125em solid #d9363e;border-radius:0.5em;padding:1em;margin:0 0 1.2em;">
+		<div class="app-card" data-cv-cat="docs" id="pdf" style="display:flex;flex-wrap:wrap;align-items:center;gap:1em 1.2em;border:0.125em solid #d9363e;border-radius:0.5em;padding:1em;margin:0 0 1.2em;">
 			<img src="/img/pdf-app-icon.png" alt="MES PDF app icon" width="96" height="96" loading="lazy" style="width:6em;height:6em;border-radius:22%;flex:0 0 auto;">
 			<div style="flex:1 1 16em;min-width:0;line-height:1.4;">
 				<h2 style="margin:0 0 0.2em;font-size:1.3em;">MES PDF: Edit, Sign &amp; Merge <span style="font-size:0.6em;font-weight:700;vertical-align:middle;padding:0.15em 0.5em;border-radius:999px;background:#1f9d55;color:#fff;">New</span></h2>
@@ -631,7 +631,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				</details>
 			</div>
 		</div>
-		<div class="app-card" id="audio" style="display:flex;flex-wrap:wrap;align-items:center;gap:1em 1.2em;border:0.125em solid #0369a1;border-radius:0.5em;padding:1em;margin:0 0 1.2em;">
+		<div class="app-card" data-cv-cat="photo" id="audio" style="display:flex;flex-wrap:wrap;align-items:center;gap:1em 1.2em;border:0.125em solid #0369a1;border-radius:0.5em;padding:1em;margin:0 0 1.2em;">
 			<img src="/img/audio-app-icon.png" alt="MES Audio Editor &amp; Recorder app icon" width="96" height="96" loading="lazy" style="width:6em;height:6em;border-radius:22%;flex:0 0 auto;">
 			<div style="flex:1 1 16em;min-width:0;line-height:1.4;">
 				<h2 style="margin:0 0 0.2em;font-size:1.3em;">MES Audio Editor &amp; Recorder <span style="font-size:0.6em;font-weight:700;vertical-align:middle;padding:0.15em 0.5em;border-radius:999px;background:#1f9d55;color:#fff;">New</span></h2>
@@ -642,7 +642,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				</details>
 			</div>
 		</div>
-		<div class="app-card" id="copytext" style="display:flex;flex-wrap:wrap;align-items:center;gap:1em 1.2em;border:0.125em solid #a16207;border-radius:0.5em;padding:1em;margin:0 0 1.2em;">
+		<div class="app-card" data-cv-cat="docs" id="copytext" style="display:flex;flex-wrap:wrap;align-items:center;gap:1em 1.2em;border:0.125em solid #a16207;border-radius:0.5em;padding:1em;margin:0 0 1.2em;">
 			<img src="/img/copytext-app-icon.png" alt="MES Copy Text app icon" width="96" height="96" loading="lazy" style="width:6em;height:6em;border-radius:22%;flex:0 0 auto;">
 			<div style="flex:1 1 16em;min-width:0;line-height:1.4;">
 				<h2 style="margin:0 0 0.2em;font-size:1.3em;">MES Copy Text <span style="font-size:0.6em;font-weight:700;vertical-align:middle;padding:0.15em 0.5em;border-radius:999px;background:#1f9d55;color:#fff;">New</span></h2>
@@ -653,7 +653,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				</details>
 			</div>
 		</div>
-		<div class="app-card" id="upscale" style="display:flex;flex-wrap:wrap;align-items:center;gap:1em 1.2em;border:0.125em solid #6d28d9;border-radius:0.5em;padding:1em;margin:0 0 1.2em;">
+		<div class="app-card" data-cv-cat="photo" id="upscale" style="display:flex;flex-wrap:wrap;align-items:center;gap:1em 1.2em;border:0.125em solid #6d28d9;border-radius:0.5em;padding:1em;margin:0 0 1.2em;">
 			<img src="/img/upscale-app-icon.png" alt="MES Upscale app icon" width="96" height="96" loading="lazy" style="width:6em;height:6em;border-radius:22%;flex:0 0 auto;">
 			<div style="flex:1 1 16em;min-width:0;line-height:1.4;">
 				<h2 style="margin:0 0 0.2em;font-size:1.3em;">MES Upscale <span style="font-size:0.6em;font-weight:700;vertical-align:middle;padding:0.15em 0.5em;border-radius:999px;background:#1f9d55;color:#fff;">Android</span></h2>
@@ -664,7 +664,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				</details>
 			</div>
 		</div>
-		<div class="app-card" id="mes-ai" style="display:flex;flex-wrap:wrap;align-items:center;gap:1em 1.2em;border:0.125em solid #4f46e5;border-radius:0.5em;padding:1em;margin:0 0 1.2em;">
+		<div class="app-card" data-cv-cat="docs photo" id="mes-ai" style="display:flex;flex-wrap:wrap;align-items:center;gap:1em 1.2em;border:0.125em solid #4f46e5;border-radius:0.5em;padding:1em;margin:0 0 1.2em;">
 			<img src="/img/ai-app-icon.png" alt="MES AI app icon" width="96" height="96" loading="lazy" style="width:6em;height:6em;border-radius:22%;flex:0 0 auto;">
 			<div style="flex:1 1 16em;min-width:0;line-height:1.4;">
 				<h2 style="margin:0 0 0.2em;font-size:1.3em;">MES AI <span style="font-size:0.6em;font-weight:700;vertical-align:middle;padding:0.15em 0.5em;border-radius:999px;background:#1f9d55;color:#fff;">Android</span></h2>
@@ -675,7 +675,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				</details>
 			</div>
 		</div>
-		<div class="app-card" id="mes-loudness" style="display:flex;flex-wrap:wrap;align-items:center;gap:1em 1.2em;border:0.125em solid #c2410c;border-radius:0.5em;padding:1em;margin:0 0 1.2em;">
+		<div class="app-card" data-cv-cat="photo" id="mes-loudness" style="display:flex;flex-wrap:wrap;align-items:center;gap:1em 1.2em;border:0.125em solid #c2410c;border-radius:0.5em;padding:1em;margin:0 0 1.2em;">
 			<img src="/img/loudness-app-icon.png" alt="MES Loudness app icon" width="96" height="96" loading="lazy" style="width:6em;height:6em;border-radius:22%;flex:0 0 auto;">
 			<div style="flex:1 1 16em;min-width:0;line-height:1.4;">
 				<h2 style="margin:0 0 0.2em;font-size:1.3em;">MES Loudness <span style="font-size:0.6em;font-weight:700;vertical-align:middle;padding:0.15em 0.5em;border-radius:999px;background:#1f9d55;color:#fff;">Android</span></h2>
@@ -686,7 +686,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				</details>
 			</div>
 		</div>
-		<div class="app-card" id="mes-kids" style="display:flex;flex-wrap:wrap;align-items:center;gap:1em 1.2em;border:0.125em solid #ea580c;border-radius:0.5em;padding:1em;margin:0 0 1.2em;">
+		<div class="app-card" data-cv-cat="play study" id="mes-kids" style="display:flex;flex-wrap:wrap;align-items:center;gap:1em 1.2em;border:0.125em solid #ea580c;border-radius:0.5em;padding:1em;margin:0 0 1.2em;">
 			<img src="/img/kids-app-icon.png" alt="MES Kids app icon" width="96" height="96" loading="lazy" style="width:6em;height:6em;border-radius:22%;flex:0 0 auto;">
 			<div style="flex:1 1 16em;min-width:0;line-height:1.4;">
 				<h2 style="margin:0 0 0.2em;font-size:1.3em;">MES Kids <span style="font-size:0.6em;font-weight:700;vertical-align:middle;padding:0.15em 0.5em;border-radius:999px;background:#1f9d55;color:#fff;">New</span></h2>
@@ -697,7 +697,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				</details>
 			</div>
 		</div>
-		<div class="app-card" id="mes-bible" style="display:flex;flex-wrap:wrap;align-items:center;gap:1em 1.2em;border:0.125em solid #7a3e12;border-radius:0.5em;padding:1em;margin:0 0 1.2em;">
+		<div class="app-card" data-cv-cat="docs study" id="mes-bible" style="display:flex;flex-wrap:wrap;align-items:center;gap:1em 1.2em;border:0.125em solid #7a3e12;border-radius:0.5em;padding:1em;margin:0 0 1.2em;">
 			<img src="/img/bible-app-icon.png" alt="MES Bible app icon" width="96" height="96" loading="lazy" style="width:6em;height:6em;border-radius:22%;flex:0 0 auto;">
 			<div style="flex:1 1 16em;min-width:0;line-height:1.4;">
 				<h2 style="margin:0 0 0.2em;font-size:1.3em;">MES Bible <span style="font-size:0.6em;font-weight:700;vertical-align:middle;padding:0.15em 0.5em;border-radius:999px;background:#1f9d55;color:#fff;">New</span></h2>
@@ -708,7 +708,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				</details>
 			</div>
 		</div>
-		<div class="app-card" id="mes-gps-camera" style="display:flex;flex-wrap:wrap;align-items:center;gap:1em 1.2em;border:0.125em solid #0f766e;border-radius:0.5em;padding:1em;margin:0 0 1.2em;">
+		<div class="app-card" data-cv-cat="photo" id="mes-gps-camera" style="display:flex;flex-wrap:wrap;align-items:center;gap:1em 1.2em;border:0.125em solid #0f766e;border-radius:0.5em;padding:1em;margin:0 0 1.2em;">
 			<img src="/img/gps-camera-app-icon.png" alt="MES GPS Map Camera app icon" width="96" height="96" loading="lazy" style="width:6em;height:6em;border-radius:22%;flex:0 0 auto;">
 			<div style="flex:1 1 16em;min-width:0;line-height:1.4;">
 				<h2 style="margin:0 0 0.2em;font-size:1.3em;">MES GPS Map Camera <span style="font-size:0.6em;font-weight:700;vertical-align:middle;padding:0.15em 0.5em;border-radius:999px;background:#1f9d55;color:#fff;">New</span></h2>
@@ -719,7 +719,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				</details>
 			</div>
 		</div>
-		<div class="app-card" id="mes-storage" style="display:flex;flex-wrap:wrap;align-items:center;gap:1em 1.2em;border:0.125em solid #0d7a5f;border-radius:0.5em;padding:1em;margin:0 0 1.2em;">
+		<div class="app-card" data-cv-cat="phone" id="mes-storage" style="display:flex;flex-wrap:wrap;align-items:center;gap:1em 1.2em;border:0.125em solid #0d7a5f;border-radius:0.5em;padding:1em;margin:0 0 1.2em;">
 			<img src="/img/storage-app-icon.png" alt="MES Storage app icon" width="96" height="96" loading="lazy" style="width:6em;height:6em;border-radius:22%;flex:0 0 auto;">
 			<div style="flex:1 1 16em;min-width:0;line-height:1.4;">
 				<h2 style="margin:0 0 0.2em;font-size:1.3em;">MES Storage <span style="font-size:0.6em;font-weight:700;vertical-align:middle;padding:0.15em 0.5em;border-radius:999px;background:#1f9d55;color:#fff;">New</span></h2>
@@ -730,7 +730,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				</details>
 			</div>
 		</div>
-		<div class="app-card" id="mes-falling-blocks" style="display:flex;flex-wrap:wrap;align-items:center;gap:1em 1.2em;border:0.125em solid #6d28d9;border-radius:0.5em;padding:1em;margin:0 0 1.2em;">
+		<div class="app-card" data-cv-cat="play" id="mes-falling-blocks" style="display:flex;flex-wrap:wrap;align-items:center;gap:1em 1.2em;border:0.125em solid #6d28d9;border-radius:0.5em;padding:1em;margin:0 0 1.2em;">
 			<img src="/img/blocks-app-icon.png" alt="MES Falling Blocks app icon" width="96" height="96" loading="lazy" style="width:6em;height:6em;border-radius:22%;flex:0 0 auto;">
 			<div style="flex:1 1 16em;min-width:0;line-height:1.4;">
 				<h2 style="margin:0 0 0.2em;font-size:1.3em;">MES Falling Blocks <span style="font-size:0.6em;font-weight:700;vertical-align:middle;padding:0.15em 0.5em;border-radius:999px;background:#1f9d55;color:#fff;">New</span></h2>
@@ -741,7 +741,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				</details>
 			</div>
 		</div>
-		<div class="app-card" id="mes-car-sandbox" style="display:flex;flex-wrap:wrap;align-items:center;gap:1em 1.2em;border:0.125em solid #1e3a8a;border-radius:0.5em;padding:1em;margin:0 0 1.2em;">
+		<div class="app-card" data-cv-cat="play" id="mes-car-sandbox" style="display:flex;flex-wrap:wrap;align-items:center;gap:1em 1.2em;border:0.125em solid #1e3a8a;border-radius:0.5em;padding:1em;margin:0 0 1.2em;">
 			<img src="/img/carsandbox-app-icon.png" alt="MES Car Sandbox app icon" width="96" height="96" loading="lazy" style="width:6em;height:6em;border-radius:22%;flex:0 0 auto;">
 			<div style="flex:1 1 16em;min-width:0;line-height:1.4;">
 				<h2 style="margin:0 0 0.2em;font-size:1.3em;">MES Car Sandbox <span style="font-size:0.6em;font-weight:700;vertical-align:middle;padding:0.15em 0.5em;border-radius:999px;background:#1f9d55;color:#fff;">New</span></h2>
@@ -752,7 +752,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				</details>
 			</div>
 		</div>
-		</div><script src="/main_js/card-views.js" defer></script>
+		</div><script src="/main_js/card-views.js?v=9" defer></script>
 		<style>
 			#app-store-link, #main-content .app-store-link { display:inline-block; text-decoration:none; padding:0.75em 1.4em; font-size:1.05em; font-weight:700; color:#fff; background-color:#1479c7; border:0.125em solid #1479c7; border-radius:0.3em; }
 			#app-store-link span, #main-content .app-store-link span { color: inherit; }

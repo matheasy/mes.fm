@@ -367,8 +367,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#wx .wx-tips {display:flex;flex-wrap:wrap;gap:0.4em;margin:0.7em 0 0;}
 	#wx .wx-tips span {padding:0.35em 0.7em;border-radius:999px;background:var(--wx-soft);font-size:0.9em;}
 	#wx .wx-chead {display:flex;flex-wrap:wrap;gap:0.4em 1em;justify-content:space-between;}
-	#wx .wx-tabs {display:flex;gap:0.3em;overflow-x:auto;scrollbar-width:none;max-width:100%;}
-	#wx .wx-tabs::-webkit-scrollbar {display:none;}
+	#wx .wx-tabs {display:flex;flex-wrap:wrap;gap:0.3em;max-width:100%;}
 	#wx .wx-tabs button {font:inherit;font-size:0.9em;white-space:nowrap;flex:none;min-height:36px;padding:0.3em 0.75em;border-radius:999px;border:1px solid var(--wx-line);background:var(--wx-bg);color:var(--wx-fg);cursor:pointer;}
 	#wx .wx-tabs button[aria-pressed="true"] {background:var(--wx-acc);border-color:var(--wx-acc);color:var(--wx-accfg);font-weight:700;}
 	#wx .wx-read {display:flex;flex-wrap:wrap;gap:0.1em 0.9em;align-items:baseline;min-height:1.6em;margin:0.6em 0 0.2em;font-size:0.95em;}
@@ -407,7 +406,8 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#wx .wx-foot {display:flex;flex-wrap:wrap;gap:0.5em 0.7em;align-items:center;margin:0.8em 0 0;font-size:0.92em;}
 	#wx .wx-foot > span {flex:1 1 14em;}
 	#wx .wx-credit {font-size:0.8em;color:var(--wx-mut);margin:0.6em 0 0;}
-	#wx details.wx-set, #wx details.wx-tbl {margin-top:0.8em;}
+	#wx details.wx-tbl {margin-top:0.8em;}
+	#wx .wx-set {margin:0 0 0.8em;}
 	#wx details.wx-card > summary {cursor:pointer;font-weight:700;min-height:1.8em;}
 	#wx details.wx-card > summary span {font-weight:400;color:var(--wx-mut);}
 	#wx .wx-units {display:flex;flex-wrap:wrap;gap:0.8em 1.4em;margin:0.6em 0 0.2em;}
@@ -416,6 +416,31 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#wx .wx-tbl th {position:sticky;top:0;background:var(--wx-soft);color:var(--wx-fg);text-transform:none;font-size:0.85em;}
 	#wx .wx-tbl td {color:var(--wx-fg);border-color:var(--wx-line);padding:0.35em 0.7em;}
 	#wx .wx-more {margin:0.9em 0 0;}
+	#wx .wx-f2 {font-size:0.72em;font-weight:400;color:inherit;opacity:0.82;display:block;line-height:1.15;letter-spacing:0;}
+	#wx .wx-t .wx-f2 {font-size:0.42em;margin-top:0.15em;}
+	#wx .wx-vb {margin-left:auto;display:inline-flex;gap:0.3em;flex-wrap:wrap;}
+	#wx .wx-dhead {display:flex;flex-wrap:wrap;align-items:center;gap:0.4em 0.8em;margin:0 0 0.5em;}
+	/* the days side by side */
+	#wx .wx-dlist.is-across {display:grid;grid-auto-flow:column;grid-auto-columns:minmax(3.75em,1fr);gap:0.1em;font-size:0.95em;overflow-x:auto;scrollbar-width:thin;padding-bottom:0.3em;}
+	#wx .wx-dc {display:flex;flex-direction:column;align-items:center;gap:0.15em;font:inherit;text-align:center;border:0;border-radius:10px;background:transparent;color:var(--wx-fg);padding:0.5em 0.15em;cursor:pointer;min-width:0;}
+	#wx .wx-dc:hover, #wx .wx-dc[aria-pressed="true"] {background:var(--wx-soft);}
+	#wx .wx-dc[aria-pressed="true"] {box-shadow:inset 0 4px 0 var(--wx-acc);}
+	#wx .wx-dc > b {white-space:nowrap;font-size:0.84em;} #wx .wx-dc small {color:var(--wx-mut);font-size:0.82em;} #wx .wx-dc .wx-lo, #wx .wx-dc .wx-hi {text-align:center;}
+	#wx .wx-vbar {position:relative;width:8px;height:6em;border-radius:4px;background:var(--wx-soft);border:1px solid var(--wx-line);}
+	#wx .wx-vbar i {position:absolute;left:-1px;right:-1px;border-radius:4px;background:var(--wx-temp);}
+	#wx .wx-dc .wx-dr {text-align:center;margin-top:0.2em;white-space:nowrap;font-size:0.8em;}
+	/* the hours side by side: the first column stays while scrolling */
+	#wx .wx-ta th, #wx .wx-ta td {text-align:center;white-space:nowrap;} #wx .wx-ta td small {display:block;font-size:0.78em;color:var(--wx-mut);white-space:normal;max-width:7em;margin:0 auto;}
+	#wx .wx-ta tbody th {position:sticky;left:0;z-index:1;text-align:left;} #wx .wx-ta thead th:first-child {left:0;z-index:2;text-align:left;}
+	#wx .wx-ta .is-new {border-left:2px solid var(--wx-mut);}
+	/* a card's own Fill window button is quiet: the loud pair belongs to the whole forecast */
+	#wx .wx-card:not(.mes-pfill) .wx-vb .mes-pbtn {background:var(--wx-bg) !important;color:var(--wx-fg) !important;border:1px solid var(--wx-line) !important;font-weight:400 !important;font-size:0.86em;}
+	#wx .wx-card:not(.mes-pfill) .wx-vb .mes-pbtn ~ .mes-pbtn {display:none;}
+	/* one card filling the window: the box around it must not hold a fixed card back */
+	#wx .wx-view:has(.mes-pfill) {container-type:normal;}
+	#wx .wx-card.mes-pfill {background:var(--wx-bg) !important;color:var(--wx-fg);border-radius:0;}
+	#wx #wx-days.mes-pfill .wx-vbar {height:clamp(6em,34vh,20em);} #wx #wx-days.mes-pfill .wx-dlist {font-size:1.15em;}
+	#wx .wx-tbl.mes-pfill .tu-table-wrap {max-height:none;}
 	/* the forecast box decides its own columns, so Standard, Wide, Theatre, Fill window and a phone held sideways all work the same way */
 	@container (max-width:639.9px) {
 		#wx .wx-col {display:contents;}
@@ -605,7 +630,12 @@ body.dark-mode #menu a{color:#7cb9ee;border-color:#3c444f;}
 			<div class="wx-top">
 				<h2 class="wx-place"><span id="wx-name">&hellip;</span> <small id="wx-region"></small></h2>
 				<button type="button" class="tu-btn tu-btn--ghost wx-star" id="wx-star" aria-pressed="false">&#x2606; Save place</button>
+				<span class="wx-tabs wx-ut" id="wx-ut" role="group" aria-label="Temperature in"></span>
+				<button type="button" class="tu-btn tu-btn--ghost" id="wx-ub" aria-expanded="false" aria-controls="wx-set">&#x2699;&#xFE0E; Units</button>
 				<span class="wx-vb" id="wx-vb"></span>
+			</div>
+			<div class="wx-card wx-set" id="wx-set" hidden>
+				<div class="wx-units" id="wx-units"></div>
 			</div>
 			<div id="wx-alerts" class="wx-alerts"></div>
 			<div class="wx-cols" id="wx-cols" aria-busy="true">
@@ -619,12 +649,16 @@ body.dark-mode #menu a{color:#7cb9ee;border-color:#3c444f;}
 						<div class="wx-chead">
 							<div class="wx-tabs" id="wx-metrics" role="group" aria-label="What the chart shows"></div>
 							<div class="wx-tabs wx-tabs--r" id="wx-ranges" role="group" aria-label="How far the chart goes"></div>
+							<span class="wx-vb" id="wx-cb"></span>
 						</div>
 						<div class="wx-read" id="wx-read" aria-live="off"></div>
 						<div class="wx-chart" id="wx-chart" tabindex="0" role="img" aria-label="Forecast chart. Left and right arrow keys move along it."></div>
 						<div class="wx-hours" id="wx-hours" tabindex="0" aria-label="Hour by hour"></div>
 					</div>
-					<div class="wx-card" id="wx-days" hidden></div>
+					<div class="wx-card" id="wx-days" hidden>
+						<div class="wx-dhead"><b>Day by day</b><span class="wx-tabs" data-lay="days" role="group" aria-label="How the days are laid out"></span><span class="wx-vb" id="wx-db"></span></div>
+						<div class="wx-dlist" id="wx-dlist"></div>
+					</div>
 				</div>
 			</div>
 			<div class="wx-foot">
@@ -635,12 +669,9 @@ body.dark-mode #menu a{color:#7cb9ee;border-color:#3c444f;}
 			<p class="wx-credit">Forecast: based on data from <a href="https://api.met.no/" target="_blank" rel="noopener">MET Norway</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>), worded and charted by MES. Warnings: US National Weather Service, <a href="https://eccc-msc.github.io/open-data/licence/readme_en/" target="_blank" rel="noopener">Environment and Climate Change Canada</a>, MET Norway. Towns: <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> (CC BY 4.0).</p>
 		</section>
 
-		<details class="wx-card wx-set" id="wx-set">
-			<summary>Units <span id="wx-setsum"></span></summary>
-			<div class="wx-units" id="wx-units"></div>
-		</details>
 		<details class="wx-card wx-tbl" id="wx-tbl">
 			<summary>Every hour as a table</summary>
+			<div class="wx-dhead"><span class="wx-tabs" data-lay="tbl" role="group" aria-label="How the table is laid out"></span><span class="wx-vb" id="wx-tb"></span></div>
 			<div class="tu-table-wrap" id="wx-tblbox" tabindex="0" aria-label="Forecast table"></div>
 		</details>
 		<p class="wx-more" data-web>Looking for moonrise, planets and tonight's sky? See <a href="https://mes.fm/moon" target="_blank" rel="noopener">MES Moon, Sun and Planets</a>. Longest and shortest days: <a href="https://mes.fm/solstice" target="_blank" rel="noopener">Solstice</a>.</p>

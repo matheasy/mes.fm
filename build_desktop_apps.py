@@ -25,16 +25,20 @@ APPS = [
     dict(id="screenshot", name="MES Screenshot", color="#2563eb", icon="/screenshot/img/logo.png", web="/screenshot", version="1.0.2", new=True,
          desc="Take a screenshot of any part of the screen with one shortcut (Cmd+Shift+S on a Mac, Ctrl+Alt+A on Windows), then mark it up: arrows, boxes, text, numbered steps, blur. Every screenshot opens in its own tab, and you can copy it, save it into a folder by itself, or pin it on top of every window.",
          mac="/download/screenshot-mac", macIntel="/download/screenshot-mac-intel", win="/download/screenshot-windows", msstore="https://apps.microsoft.com/detail/9MX7005GD2K9",
-         release="https://github.com/matheasy/mes.fm/releases/tag/screenshot-v1.0.2"),
+         release="https://github.com/matheasy/mes.fm/releases/tag/screenshot-v1.0.2", cat="photo tools"),
     dict(id="pdf", name="MES PDF", color="#d9363e", icon="/pdf/img/logo.png", web="/pdf", version="1.0.0", new=True,
          desc="Open PDFs with a double-click and sign, fill in, highlight, comment, edit text, redact, or reorder pages. Every PDF opens in its own tab, and Save writes into the same file. Merge, split, compress and convert too. Works offline.",
-         mac="/download/pdf-mac", macIntel="/download/pdf-mac-intel", win="/download/pdf-windows",
-         release="https://github.com/matheasy/mes.fm/releases/tag/pdf-v1.0.0"),
+         mac="/download/pdf-mac", macIntel="/download/pdf-mac-intel", win="/download/pdf-windows", msstore="https://apps.microsoft.com/detail/9NVN1FD0MVVB",
+         release="https://github.com/matheasy/mes.fm/releases/tag/pdf-v1.0.0", cat="docs"),
+    dict(id="gallery", name="MES Gallery", color="#7c3aed", icon="/gallery/img/logo.png", web="/gallery", version="1.0.0", new=True,
+         desc="Look through the photos and videos in your folders: a fast grid, a full-window viewer, stars and tags, and search in plain words (a place, a date, what is in the picture). MES Watch is built in for your videos and playlists. Your files stay on your computer.",
+         mac="/download/gallery-mac", macIntel="/download/gallery-mac-intel", win="/download/gallery-windows",
+         release="https://github.com/matheasy/mes.fm/releases/tag/gallery-v1.0.0", cat="photo"),
 ]
 
 TITLE = "Desktop Apps"
 DOC_TITLE = "Desktop Apps for Mac and Windows | Math Easy Solutions"
-DESC = "Free desktop apps from Math Easy Solutions for Mac and Windows, such as MES Screenshot (capture any part of the screen and mark it up) and MES PDF (open, sign and edit PDFs)."
+DESC = "Free desktop apps from Math Easy Solutions for Mac and Windows, such as MES Screenshot (capture any part of the screen and mark it up), MES PDF (open, sign and edit PDFs) and MES Gallery (browse and search your photos and videos)."
 INTRO = ('Free apps for your Mac or Windows computer. They do what a web page can\'t, such as keyboard shortcuts that work in every app. '
          'No account, no ads, nothing uploaded. Looking for phone apps? See <a href="/mobile-apps">Mobile Apps</a>.')
 
@@ -44,8 +48,8 @@ HELP = """
 			<ol>
 				<li><b>Which Mac do I have?</b> Click the Apple menu  › <b>About This Mac</b>. If it says <b>Chip: Apple M1</b> (M2, M3, M4...) pick <b>Mac (Apple chip)</b>; if it says <b>Processor: Intel</b> pick <b>Mac (Intel)</b>.</li>
 				<li>Open the downloaded <b>.dmg</b> file and drag the app onto the <b>Applications</b> folder.</li>
-				<li>The first time, <b>right-click</b> the app in Applications and choose <b>Open</b>, then <b>Open</b> again. (Or: System Settings › Privacy &amp; Security › <b>Open Anyway</b>.) After that it opens normally.</li>
-				<li>On the first screenshot, macOS asks to allow <b>Screen &amp; System Audio Recording</b> for MES Screenshot: turn it on, then open the app again.</li>
+				<li>Open it from Applications and press <b>Open</b> when macOS asks. (If macOS ever blocks it: System Settings › Privacy &amp; Security › <b>Open Anyway</b>.)</li>
+				<li><b>MES Screenshot only:</b> on the first screenshot, macOS asks to allow <b>Screen &amp; System Audio Recording</b> for MES Screenshot: turn it on, then open the app again.</li>
 			</ol>
 		</details>
 		<details class="dk-help" id="install-windows">
@@ -68,9 +72,9 @@ HELP = """
 		<details class="dk-help" id="faq">
 			<summary>Questions</summary>
 			<dl>
-				<dt>Is it free?</dt><dd>Yes. No account, no ads, and your screenshots never leave your computer.</dd>
-				<dt>Is it in the app stores?</dt><dd>MES Screenshot is in the <a href="https://apps.microsoft.com/detail/9MX7005GD2K9" target="_blank" rel="noopener">Microsoft Store</a>; the Mac App Store version is waiting for Apple's review. The downloads here are the same apps, kept on GitHub, where MES keeps its code.</dd>
-				<dt>Can I use it without installing anything?</dt><dd>Yes: the same editor runs in your browser at <a href="/screenshot">mes.fm/screenshot</a>. The desktop app adds the shortcuts, the area picker, the folder and the pins.</dd>
+				<dt>Is it free?</dt><dd>Yes. No account, no ads, and your files never leave your computer.</dd>
+				<dt>Is it in the app stores?</dt><dd><a href="https://apps.microsoft.com/detail/9MX7005GD2K9" target="_blank" rel="noopener">MES Screenshot</a> and <a href="https://apps.microsoft.com/detail/9NVN1FD0MVVB" target="_blank" rel="noopener">MES PDF</a> are in the Microsoft Store. MES Gallery for the Microsoft Store and the Mac App Store versions are waiting for review. The downloads here are the same apps, kept on GitHub, where MES keeps its code.</dd>
+				<dt>Can I use it without installing anything?</dt><dd>Yes: <a href="/screenshot">mes.fm/screenshot</a>, <a href="/pdf">mes.fm/pdf</a> and <a href="/gallery">mes.fm/gallery</a> run in your browser. The desktop apps add what a web page cannot do, such as shortcuts that work everywhere and opening files with a double-click.</dd>
 			</dl>
 		</details>"""
 
@@ -88,6 +92,10 @@ CSS = """
 			#main-content .dk-btn small { font-weight:400; opacity:0.9; color:inherit; }
 			#main-content .dk-btn--ghost { background:transparent; color:#1479c7; }
 			#main-content .dk-btn--ghost:hover { background:#e8f2fb; color:#0f5ea3; }
+			#main-content .dk-fit { font-style:normal; font-size:0.78em; font-weight:700; padding:0.1em 0.55em; border-radius:999px; background:#f5b301; color:#1a1a1a !important; }
+			#main-content .dk-you { margin:0 0 1em; padding:0.6em 0.9em; border-radius:0.5em; background:#fff6dd; border:1px solid #f5b301; color:#3a2c00; line-height:1.4; }
+			#main-content .dk-you b { color:inherit; }
+			body.dark-mode #main-content .dk-you { background:#33290f; border-color:#b98a10; color:#ffe9b0; }
 			#main-content .dk-meta { font-size:0.85em; color:#555; margin:0; }
 			#main-content .dk-help { margin:0 0 0.8em; border:0.0625em solid #c9d6e3; border-radius:0.4em; padding:0 0.9em; }
 			#main-content .dk-help summary { cursor:pointer; padding:0.65em 0; font-weight:700; color:#0f4f85; }
@@ -104,7 +112,7 @@ CSS = """
 		</style>
 		<script>
 		/* mark the download that fits this computer: Windows, Apple-chip Mac or Intel Mac (main_js/mac-chip.js: browser CPU type, else the graphics name; Safari hides both) */
-		(function(){function go(){MESMacChip.detect().then(function(r){var sel=r.os==="win"?'[data-os="win"]':r.os==="mac"&&r.chip?(r.chip==="arm"?'[data-os="mac"]':'[data-os="macIntel"]'):"";if(!sel)return;Array.prototype.forEach.call(document.querySelectorAll(".dk-btn"+sel),function(b){b.classList.add("is-you");b.title="This one fits your computer";});});}
+		(function(){function go(){MESMacChip.detect().then(function(r){var y=document.getElementById("dk-you"),chk=' Not sure? Apple menu \u203a <b>About This Mac</b>: "Chip: Apple M..." = Apple chip, "Processor: Intel" = Intel.';if(y&&r.os){y.hidden=false;y.innerHTML=r.os==="win"?"\u2714 You are on <b>Windows</b>: the marked buttons fit your computer.":r.chip==="arm"?"\u2714 This Mac has an <b>Apple chip</b> (M1 or newer): pick the marked button.":r.chip==="intel"?"\u2714 This Mac has an <b>Intel</b> processor: pick the marked button.":"You are on a <b>Mac</b>, but this browser does not say which chip it has."+chk;}var sel=r.os==="win"?'[data-os="win"]':r.os==="mac"&&r.chip?(r.chip==="arm"?'[data-os="mac"]':'[data-os="macIntel"]'):"";if(!sel)return;Array.prototype.forEach.call(document.querySelectorAll(".dk-btn"+sel),function(b){b.classList.add("is-you");b.title="This one fits your computer";if(!b.querySelector(".dk-fit")){var t=document.createElement("em");t.className="dk-fit";t.textContent=r.os==="win"?"your PC":"your Mac";b.appendChild(t);}});});}
 		var s=document.createElement("script");s.src="/main_js/mac-chip.js?v=1";s.onload=go;document.head.appendChild(s);})();
 		</script>"""
 
@@ -117,18 +125,19 @@ SOON = 'Free. Downloads are being prepared. Until then you can <a href="%s#defau
 def card(a):
     e = html.escape
     new = ' <span class="dk-new">New</span>' if a.get("new") else ""
-    btn = lambda os, href, label, sub: '<a class="dk-btn" data-os="%s" href="%s" rel="nofollow"><span>⬇ %s</span><small>%s</small></a>' % (os, e(href), label, sub)
-    return ('\t\t<div class="app-card dk-card" id="%s" style="--dk:%s">\n'
+    btn = lambda os, href, label, sub: '<a class="dk-btn" data-os="%s" data-cv-get="%s" href="%s" rel="nofollow"><span>⬇ %s</span><small>%s</small></a>' % (os, label + (" (" + sub + ")" if label == "Mac" else ""), e(href), label, sub)
+    on = ("mac " if a.get("mac") else "") + ("win" if a.get("win") or a.get("msstore") else "")
+    return ('\t\t<div class="app-card dk-card" id="%s" data-cv-cat="%s" data-cv-on="%s" style="--dk:%s">\n'
             '\t\t\t<img src="%s" alt="%s icon" width="96" height="96" loading="lazy">\n'
             '\t\t\t<div style="flex:1 1 16em;min-width:0;">\n'
             '\t\t\t\t<h2>%s%s</h2>\n\t\t\t\t<p>%s</p>\n'
             '\t\t\t\t<div class="dk-dl">%s%s%s%s<a class="dk-btn dk-btn--ghost" href="%s"><span>Use it in the browser</span></a></div>\n'
             '\t\t\t\t<p class="dk-meta">%s</p>\n'
             '\t\t\t</div>\n\t\t</div>\n') % (
-        e(a["id"]), e(a["color"]), e(a["icon"]), e(a["name"]), e(a["name"]), new, e(a["desc"]),
+        e(a["id"]), e(a.get("cat", "")), on, e(a["color"]), e(a["icon"]), e(a["name"]), e(a["name"]), new, e(a["desc"]),
         btn("mac", a["mac"], "Mac", "Apple chip") if a.get("mac") else "",
         btn("macIntel", a["macIntel"], "Mac", "Intel") if a.get("macIntel") else "",
-        ('<a class="dk-btn" data-os="win" href="%s" target="_blank" rel="noopener"><span>Microsoft Store</span><small>Windows 10 / 11</small></a>' % e(a["msstore"])) if a.get("msstore") else "",
+        ('<a class="dk-btn" data-os="win" data-cv-get="Microsoft Store" href="%s" target="_blank" rel="noopener"><span>Microsoft Store</span><small>Windows 10 / 11</small></a>' % e(a["msstore"])) if a.get("msstore") else "",
         btn("win", a["win"], "Windows", "10 / 11") if a.get("win") else "",
         e(a["web"]), META % (e(a["version"]), e(a["release"])) if a.get("release") else SOON % e(a["web"]))
 
@@ -148,7 +157,7 @@ def build():
     s = s.replace('data-cur="apps" aria-label="MES apps"', 'data-cur="desktop" aria-label="MES apps"', 1)
     start = s.index('\t\t<div id="ma-apps"')
     end = s.index('<script src="/main_js/android-testers.js" defer></script>', start) + len('<script src="/main_js/android-testers.js" defer></script>')
-    body = ('\t\t<div id="dk-apps">\n' + "".join(card(a) for a in APPS) + "\t\t</div>\n" + HELP + CSS)
+    body = ('\t\t<p class="dk-you" id="dk-you" hidden></p>\n\t\t<div id="dk-apps" data-card-views="desktop-apps" data-cv-item=".app-card" data-cv-title="h2" data-cv-desc="p" data-cv-find="Find an app" data-cv-cats="photo:Photos &amp; video|docs:Documents|tools:Tools">\n' + "".join(card(a) for a in APPS) + "\t\t</div>\n" + HELP + CSS + '<script src="/main_js/card-views.js?v=9" defer></script>')
     s = s[:start] + body + s[end:]
     s = s.replace("info_bar_tab:3", "info_bar_tab:99", 1)
     s = s.replace('compact-nav-title" href="/mobile-apps" tabindex="-1">Mobile Apps</a>', 'compact-nav-title" href="/desktop-apps" tabindex="-1">Desktop Apps</a>', 1)
