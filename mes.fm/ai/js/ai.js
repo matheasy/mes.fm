@@ -306,6 +306,8 @@
     msgs.forEach(function (m) {
       if (!m) return;
       if (m.role === "user" && m.price != null && isFinite(parseFloat(m.price))) { milli += Math.round(parseFloat(m.price) * 1000); paid++; }
+      // earlier paid answers to the same question (asked again with a better model)
+      if (m.role === "user" && Array.isArray(m.more)) m.more.forEach(function (p) { if (isFinite(parseFloat(p))) { milli += Math.round(parseFloat(p) * 1000); paid++; } });
       if (!m.error && typeof m.content === "string") chars += m.content.length;
     });
     var tokens = Math.ceil(chars / 4), next = MODELS[modelKey] && MODELS[modelKey].caps[len] ? chatQuote(modelKey, tokens, len) : null;
@@ -572,12 +574,98 @@
     return n;
   }
 
+  /* ---------- Auto: free first (2026-12-21, /edits 7aee7290456e; the idea is Desk's "Local $0 -> Free -> Paid", TheyCallMeDan) ----------
+     The page starts every message on the cheapest step that can take it: a model already downloaded to this device -> the free daily
+     messages -> a cheap paid model -> Claude / ChatGPT. Everything here runs in the page and costs nothing (no AI call decides it), and it
+     only CHOOSES: a paid step still needs the person's own payment of the server's exact quote, and the server runs only the model that
+     was quoted and paid for (or, for op "free", a model marked free). */
+  var AUTO = { steps: ["local", "free", "cheap", "top"], code: "dsflash", text: "qwen", locals: ["local3b", "localqwen", "local1b"],
+    // who to ask next: a stronger cheap model, then the two companies' everyday models, then their best ones
+    up: ["dspro", "sonnet", "gpt", "opus", "gptpro"] };
+  function stepOf(k) { var m = MODELS[k]; return !m ? "" : m.prov === "local" ? "local" : m.prov === "openrouter" ? "cheap" : "top"; }
+  /* how hard is a question, from its text alone -> {hard: bool, kind: "code"|"math"|"long"|"deep"|""}. Rough on purpose: it only picks
+     between free models and words a hint. Code and formulas look the same in every language; the word lists cover the page's languages. */
+  var CODE_RE = /```|\b(?:function|const|let|var|def|class)\s+[\w$]+\s*[({=:]|\bSELECT\s.{1,80}\sFROM\b|=>|<\/?[a-z]+[^>]*>|\b(?:javascript|typescript|python|java|c\+\+|c#|php|golang|kotlin|sql|html|css|reactjs|react\.js|node\.?js|regex|bash|json|api|dockerfile|git)\b/i;
+  var MATH_RE = /\\(?:frac|int|sum|sqrt|lim)|[∫∑√∂∞≤≥≠π]|\d\s*[\^=]\s*\(?-?\d|[a-z]\s*\^\s*\d|\b(?:integral|derivative|derivada|dérivée|ableitung|türev|matrix|eigenvalue|theorem|teorema|théorème|equation|ecuación|equação|gleichung|denklem|probability)\b|équation|производн|интеграл|уравнени|матриц|теорем|导数|积分|方程|矩阵|定理|अवकलज|समाकलन|समीकरण|đạo hàm|tích phân|phương trình|turunan|persamaan|مشتق|تكامل|معادلة|انتگرال|معادله/i;
+  var DEEP_RE = /\b(?:prove|proof|analy[sz]e|compare|refactor|debug|optimi[sz]e|research|essay|in detail|step by step|business plan|contract|legal|diagnos\w*|demuestra|analiza|compara|investiga|prove que|analise|pesquise|démontre|analyse|compare[rz]?|beweise|analysiere|vergleiche|kanıtla|analiz et|karşılaştır|buktikan|analisis|bandingkan)\b|докажи|проанализируй|сравни|证明|分析|比较|सिद्ध करो|विश्लेषण|तुलना|chứng minh|phân tích|so sánh|أثبت|حلل|قارن|ثابت کن|تحلیل|مقایسه/i;
+  function judgeQuestion(text) {
+    var t = String(text || "");
+    if (CODE_RE.test(t)) return { hard: true, kind: "code" };
+    if (MATH_RE.test(t)) return { hard: true, kind: "math" };
+    if (t.length > 1200) return { hard: true, kind: "long" };
+    if (DEEP_RE.test(t)) return { hard: true, kind: "deep" };
+    return { hard: false, kind: "" };
+  }
+  /* pick the step for the next message. x = {text, files (any picture / PDF in the chat), local: key of a model that is downloaded and runs
+     here (or null), localFits, freeOn, logged, freeLeft, freeFits, on: function(company) -> its key is set}
+     -> {model, step, why} ; step "free" with why "login" = it needs the Hive login first */
+  function autoPick(x) {
+    x = x || {};
+    var on = x.on || function () { return true; }, q = judgeQuestion(x.text), cheap = q.kind === "code" || q.kind === "math" ? AUTO.code : AUTO.text;
+    var top = on("anthropic") ? "sonnet" : "gpt", router = on("openrouter");
+    if (x.files) return { model: top, step: "top", why: "files" };
+    var local = x.local && x.localFits !== false ? x.local : null;
+    var free = !!(x.freeOn && router && x.logged && x.freeLeft > 0 && x.freeFits !== false);
+    if (local && (!q.hard || !free)) return { model: local, step: "local", why: q.hard ? "localonly" : "easy" };
+    if (free) return { model: cheap, step: "free", why: q.hard && x.local ? "hard" : "free" };
+    if (x.freeOn && router && !x.logged) return { model: cheap, step: "free", why: "login" };
+    var why = x.freeOn && x.logged && x.freeLeft > 0 && x.freeFits === false ? "long" : x.freeOn ? "nofree" : "off";
+    return router ? { model: cheap, step: "cheap", why: why } : { model: top, step: "top", why: why };
+  }
+  /* the models worth asking after an answer by k, the next step up first. x = {files, on, free: a free message can be sent now} */
+  function betterThan(k, x) {
+    x = x || {};
+    var on = x.on || function () { return true; }, out = [], m = MODELS[k];
+    if (!m) return out;
+    if (m.prov === "local" && on("openrouter") && !x.files) out.push(judgeQuestion(x.text).kind === "code" || judgeQuestion(x.text).kind === "math" ? AUTO.code : AUTO.text);
+    var at = AUTO.up.indexOf(k);
+    AUTO.up.forEach(function (u, i) {
+      var w = MODELS[u];
+      if (!on(w.prov) || (x.files && w.text) || i <= at) return;
+      if (k === "sonnet" && u === "gpt") return;              // the same class of model: not a step up
+      out.push(u);
+    });
+    return out;
+  }
+  // an answer that says it can't / doesn't know, in the page's languages (looked for near its start only)
+  var CANT_RE = /\b(?:i(?:'m| am) (?:not sure|unable|sorry,? but i)|i (?:can(?:'|no)t|do not|don't) (?:help|assist|answer|know|have (?:access|enough)|provide|do that)|as an ai|beyond my|no puedo|lo siento|não (?:posso|sei|consigo)|desculpe|je ne (?:peux|sais) pas|ich (?:kann|weiß)[^.]{0,30} nicht|es tut mir leid|yapamam|bilmiyorum|saya tidak (?:bisa|tahu|dapat)|maaf)\b|no sé|désolé|üzgünüm|я не (?:могу|знаю)|к сожалению|我(?:无法|不能|不知道|不确定)|抱歉|मैं नहीं|मुझे नहीं पता|माफ़ करें|tôi không (?:thể|biết)|xin lỗi|لا أستطيع|لا أعرف|آسف|عذر[اً]|نمی‌?توانم|نمی‌?دانم|متأسف/i;
+  /* does an answer look weak? -> null or "cut" | "cant" | "loop" | "thin" | "hard" (a small model on a hard question) */
+  function judgeAnswer(question, answer, stop, k) {
+    var a = String(answer || "").replace(/[’‘]/g, "'").trim(), q = judgeQuestion(question);
+    if (!a || stop === "stopped" || stop === "refusal") return null;
+    if (stop === "max_tokens") return "cut";
+    if (CANT_RE.test(a.slice(0, 300))) return "cant";
+    // small models sometimes write the same line over and over
+    var seen = {}, loop = false;
+    a.split(/\n|[.!?]\s|。/).forEach(function (l) { l = l.trim(); if (l.length > 25 && !/^[|#\-*`}\])]/.test(l)) { seen[l] = (seen[l] || 0) + 1; if (seen[l] >= 4) loop = true; } });
+    if (loop) return "loop";
+    if ((q.kind === "code" || q.kind === "deep" || q.kind === "long") && a.length < 80) return "thin";
+    return q.hard && isLocal(k) ? "hard" : null;
+  }
+  /* "saved" counter: what the answers got for nothing would have cost on the everyday paid model with a Short answer (about) */
+  function savedSoFar(chats) {
+    var n = 0, milli = 0;
+    (chats || []).forEach(function (c) {
+      var chars = 0;
+      (c && c.msgs || []).forEach(function (m) {
+        if (!m || m.error || typeof m.content !== "string") return;
+        chars += m.content.length;
+        if (m.role === "assistant" && !m.pending && (m.cost === "free" || m.cost === "local")) { n++; milli += Math.round(chatQuote(DEFAULT_MODEL, Math.ceil(chars / 4), "short").hbd * 1000); }
+      });
+    });
+    return { n: n, hbd: milli / 1000, price: fmtHbd(milli / 1000) };
+  }
+
   /* ---------- saving chats (cloud file, Hive backup, file backup) ---------- */
   // a chat = {id, title, at, msgs:[{role, content, ...}]}; only finished messages are kept in a backup
   function cleanChat(c) {
     if (!c || typeof c.id !== "string" || !Array.isArray(c.msgs)) return null;
     var msgs = c.msgs.filter(function (m) { return m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string" && !m.pending; })
-      .map(function (m) { var o = { role: m.role, content: m.content }; ["at", "price", "memo", "model", "len", "stop", "acct"].forEach(function (k) { if (m[k] != null) o[k] = m[k]; }); return o; });
+      .map(function (m) { var o = { role: m.role, content: m.content }; ["at", "price", "memo", "model", "len", "stop", "acct", "cost", "free", "local"].forEach(function (k) { if (m[k] != null) o[k] = m[k]; });
+        // asked again with a better model: the earlier answers and what was paid for them
+        if (Array.isArray(m.old)) o.old = m.old.filter(function (x) { return x && typeof x.content === "string"; }).slice(-6).map(function (x) { return { content: x.content, model: String(x.model || ""), cost: String(x.cost || "") }; });
+        if (Array.isArray(m.more)) o.more = m.more.slice(-6).map(String);
+        return o; });
     var o = { id: c.id.slice(0, 40), title: String(c.title || "Chat").slice(0, 120), at: Number(c.at) || 0, msgs: msgs };
     // chat-list extras (2026-11-20): pinned on top, a folder name, and when they / the title were last changed (mt: newest wins in a merge)
     if (c.pin === true) o.pin = true;
@@ -814,7 +902,8 @@
     parseAmount: parseAmount, findPayment: findPayment, sseSplit: sseSplit, streamPiece: streamPiece,
     AGENT: AGENT, AGENT_TOOLS: AGENT_TOOLS, AGENT_TOOL_NAMES: AGENT_TOOL_NAMES, agentSystem: agentSystem, agentQuote: agentQuote, agentStepWorst: agentStepWorst, agentStepCost: agentStepCost, agentMaxOut: agentMaxOut,
     checkAgentMessages: checkAgentMessages, cleanAgentMessages: cleanAgentMessages, agentTrimImages: agentTrimImages, agentRisky: agentRisky, agentStepText: agentStepText,
-    LOCAL: LOCAL, LOCAL_WHY: LOCAL_WHY, isLocal: isLocal, localCheck: localCheck, localTrim: localTrim, splitThink: splitThink
+    LOCAL: LOCAL, LOCAL_WHY: LOCAL_WHY, isLocal: isLocal, localCheck: localCheck, localTrim: localTrim, splitThink: splitThink,
+    AUTO: AUTO, stepOf: stepOf, judgeQuestion: judgeQuestion, judgeAnswer: judgeAnswer, autoPick: autoPick, betterThan: betterThan, savedSoFar: savedSoFar
   };
 });
 
@@ -1554,6 +1643,16 @@
 		return envP;
 	}
 	function has(id) { return webllm().then(function (w) { return w.hasModelInCache(id); }).catch(function () { return false; }); }
+	// which of these model ids have files in this browser, WITHOUT loading WebLLM (several MB): only a hint, has() then checks properly
+	function traces(ids) {
+		if (!window.caches) return Promise.resolve([]);
+		return caches.has("webllm/model").then(function (yes) {
+			if (!yes) return [];
+			return caches.open("webllm/model").then(function (c) { return c.keys(); }).then(function (ks) {
+				return ids.filter(function (id) { return ks.some(function (k) { return k.url.indexOf("/" + id + "/") > 0; }); });
+			});
+		}).catch(function () { return []; });
+	}
 	function unload() {
 		var e = engine; engine = null; engineId = null;
 		if (e) try { e.unload(); } catch (x) {}
@@ -1657,7 +1756,7 @@
 		});
 	}
 	function stop() { if (engine) try { engine.interruptGenerate(); } catch (e) {} }
-	window.AILocal = { detect: detect, has: has, remove: remove, load: loadRetry, chat: chat, stop: stop, unload: unload, loaded: function () { return engineId; } };
+	window.AILocal = { detect: detect, has: has, traces: traces, remove: remove, load: loadRetry, chat: chat, stop: stop, unload: unload, loaded: function () { return engineId; } };
 })();
 
 /* MES AI -- 🧭 Browser tab (2026-11-25): the AI does a task in the person's own browser through the MES AI Helper extension
@@ -2026,6 +2125,7 @@
 	// the free model on this device (local.js = window.AILocal): device check, files already in this browser, loading progress
 	var LOCST = { env: null, cached: {}, loaded: null, loading: null, prog: null, gen: false, err: "", want: false };
 	var ATTACH_T = null;
+	var AUTOP = { model: "qwen", step: "free", why: "free" };   // what Auto chose for the next message (A.autoPick)
 
 	/* ---------- saved state ---------- */
 	function load() { try { return JSON.parse(localStorage.getItem(LS) || "null"); } catch (e) { return null; } }
@@ -2033,6 +2133,11 @@
 	if (!Array.isArray(S.chats)) S.chats = [];
 	var FIRST = !A.MODELS[S.model];   // first visit (or an old model gone): start on a free model, chosen once the account is known (below)
 	if (FIRST) S.model = "qwen";
+	/* Auto, free first (S.auto; rules: A.autoPick): the default for people who never picked a model. S.model then holds the model Auto chose for
+	   the next message (autoResolve). Earlier visits saved the old default without a pick: with no message ever sent that counts as never
+	   picked too. Not in the phone app (its own free-only model list). */
+	if (S.auto == null) S.auto = !window.MES_AI_APP && (FIRST || ((S.model === "qwen" || S.model === "local1b") && !S.chats.some(function (c) { return c.msgs && c.msgs.length; })));
+	if (window.MES_AI_APP) S.auto = false;
 	if (!A.LENGTHS[S.len]) S.len = "medium";
 	if (!A.IMAGES[S.imod]) S.imod = "gpt";
 	if (!S.iq || typeof S.iq !== "object") S.iq = {};
@@ -2058,8 +2163,8 @@
 
 	/* ---------- account ---------- */
 	var MOCK_USER = { name: "demo" };
-	// first visit with no Hive account: the free model on this device (no account, nothing sent); with an account: the free daily messages
-	if (FIRST && !who()) S.model = "local1b";
+	// (when Auto is off) first visit with no Hive account: the free model on this device (no account, nothing sent); with an account: the free daily messages
+	if (FIRST && !S.auto && !who()) S.model = "local1b";
 	function who() { return mock ? MOCK_USER : (H && H.user()); }
 	function paintAcct() {
 		var u = who(), a = $("ai-acct");
@@ -2273,10 +2378,14 @@
 
 	/* ---------- chat log ---------- */
 	function modelName(k) { return (A.MODELS[k] && A.MODELS[k].name) || k; }
+	function costText(c) { return c === "local" ? T("🖥️ free, on this device") : c === "free" ? T("🎁 free") : esc(c) + " HBD"; }
 	function renderMsg(m, i) {
 		var mine = m.role === "user";
-		var meta = "";
-		if (mine && m.local) meta = '<span class="ai-meta">' + T("🖥️ free, on this device") + " · " + esc(modelName(m.model)) + "</span>";
+		var meta = "", reply = mine ? cur().msgs[i + 1] : null;
+		// which model answered and what it cost, on the answer itself (older chats: on the question, below)
+		if (!mine && m.cost) meta = '<span class="ai-meta">' + esc(modelName(m.model)) + (window.MES_AI_APP ? "" : " · " + costText(m.cost)) + "</span>";   // the phone app has no prices to talk about
+		if (mine && (m.local || m.free) && reply && reply.cost) meta = "";
+		else if (mine && m.local) meta = '<span class="ai-meta">' + T("🖥️ free, on this device") + " · " + esc(modelName(m.model)) + "</span>";
 		else if (mine && m.free) meta = '<span class="ai-meta">' + T("🎁 free") + " · " + esc(modelName(m.model)) + "</span>";
 		else if (mine && m.price) meta = '<span class="ai-meta">' + esc(m.price) + " HBD · " + esc(modelName(m.model)) + " · " + esc(T(A.LENGTHS[m.len] || "")) + (m.memo ? ' · <a href="' + (mock ? "#" : "https://hivehub.dev/@" + esc(m.acct || "") + "/wallet") + '" target="_blank" rel="noopener" title="' + esc(T("Payment memo")) + '">' + esc(m.memo) + "</a>" : "") + "</span>";
 		var mf = mine && m.files && m.files.length ? '<div class="ai-mfiles">' + m.files.map(function (f) {
@@ -2297,10 +2406,13 @@
 				'<button type="button" class="ai-mini" data-open="pdf" data-oi="' + i + '" title="' + esc(T("A PDF of this answer, with its equations and charts")) + '">PDF</button>' +
 				(R && R.texList(m.content).length ? '<button type="button" class="ai-mini" data-open="latex" data-oi="' + i + '" title="' + esc(T("Open the equations in MES LaTeX Render")) + '">LaTeX</button>' : "") + "</span></div>";
 		}
+		if (!mine && m.old && m.old.length) foot += m.old.slice().reverse().map(function (o) {
+			return '<details class="ai-old"><summary>' + T("Earlier answer: {name}", { name: esc(modelName(o.model)) }) + (o.cost ? " · " + costText(o.cost) : "") + '</summary><div class="ai-text ai-md">' + md(o.content) + "</div></details>";
+		}).join("");
 		return '<div class="ai-m ' + (mine ? "ai-m--me" : "ai-m--ai") + '" data-i="' + i + '"><div class="ai-who">' + (mine ? T("You") : "MES AI") + meta + "</div>" + body + foot + "</div>";
 	}
 	var elCache = new WeakMap();
-	function msgKey(m, i) { return [i, m.role, (m.content || "").length, (m.content || "").slice(-24), m.pending ? 1 : 0, m.thinking ? 1 : 0, m.error || "", m.retryId || "", m.stop || "", m.price || "", (m.files || []).length, mdReady ? 1 : 0].join("\u0001"); }
+	function msgKey(m, i) { return [i, m.role, (m.content || "").length, (m.content || "").slice(-24), m.pending ? 1 : 0, m.thinking ? 1 : 0, m.error || "", m.retryId || "", m.stop || "", m.price || "", (m.files || []).length, m.model || "", m.cost || "", (m.old || []).length, mdReady ? 1 : 0].join("\u0001"); }
 	function msgEl(m, i) {
 		var k = msgKey(m, i), c = elCache.get(m);
 		if (c && c.k === k) return c.el;
@@ -2314,7 +2426,7 @@
 		var nearEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 80;
 		if (!c.msgs.length) {
 			var freeM = A.isLocal(S.model) || A.MODELS[S.model].free;
-			log.innerHTML = '<div class="ai-empty"><p>' + (freeM ? T("<b>Ask anything.</b> This model is free. Bigger models are in the Model list under the box, each with its price shown before you send.") : T("<b>Ask anything.</b> Each message is paid on its own; the price is next to the Send button.")) + '</p><p class="ai-try">' + T("Try:") +
+			log.innerHTML = '<div class="ai-empty"><p>' + (S.auto ? T("<b>Ask anything.</b> Auto tries the free models first. A paid model is only used when you approve its price.") : freeM ? T("<b>Ask anything.</b> This model is free. Bigger models are in the Model list under the box, each with its price shown before you send.") : T("<b>Ask anything.</b> Each message is paid on its own; the price is next to the Send button.")) + '</p><p class="ai-try">' + T("Try:") +
 				' <button type="button" class="ai-mini" data-ex="' + esc(T("Explain recursion with a short JavaScript example.")) + '">' + T("Explain recursion") + '</button>' +
 				' <button type="button" class="ai-mini" data-ex="' + esc(T("Write a polite email asking my landlord to fix the heating.")) + '">' + T("Write an email") + '</button>' +
 				' <button type="button" class="ai-mini" data-ex="' + esc(T("What is the derivative of x^2 sin x? Show the steps.")) + '">' + T("Derivative steps") + '</button>' +
@@ -2322,7 +2434,8 @@
 				' <button type="button" class="ai-mini" data-ex="' + esc(T("Make a picture of a cozy cabin in the snow at night.")) + '">' + T("Make a picture") + '</button></p></div>';
 		} else {
 			// each message is built once and kept (typeset math, sorted tables and charts survive the next repaint); only a changed one is rebuilt
-			var els = c.msgs.map(msgEl);
+			var els = c.msgs.map(msgEl), be = betterEl();
+			if (be) els.push(be);
 			if (log.querySelector(".ai-empty")) log.innerHTML = "";
 			var kids = [].slice.call(log.children);
 			if (kids.length !== els.length || kids.some(function (k, j) { return k !== els[j]; })) { els.forEach(function (e, j) { if (log.children[j] !== e) log.insertBefore(e, log.children[j] || null); }); while (log.children.length > els.length) log.lastChild.remove(); }
@@ -2653,20 +2766,21 @@
 			R.openIn(b.dataset.open, mm.content, md0).then(function (r) { if (r === "some") msg(T("Only the first equations fit in one link."), "ok"); }, function (e) { msg(T(e.message), "err"); });
 		}
 		if (b.dataset.retry) retry(+b.dataset.retry);
+		if (b.dataset.bet) betterAct(b.dataset.bet);
 	});
 
 	/* ---------- options + live price ---------- */
 	// model lists grouped by company; a company whose key is not set yet shows its models greyed out with "(soon)"
 	function fillModels() {
 		var groups = { anthropic: "Claude (Anthropic)", openai: "ChatGPT (OpenAI)", openrouter: T("Cheap (DeepSeek, Qwen, Llama)"), local: T("🎁 Free, on this device") };
-		$("ai-model").innerHTML = Object.keys(groups).map(function (p) {
+		$("ai-model").innerHTML = '<option value="auto">' + esc(T("✨ Auto (free first)")) + "</option>" + Object.keys(groups).map(function (p) {
 			return '<optgroup label="' + groups[p] + '">' + Object.keys(A.MODELS).filter(function (k) { return A.MODELS[k].prov === p; }).map(function (k) {
 				if (p === "local") { var lk = LOCST.env ? A.localCheck(k, LOCST.env) : null; return '<option value="' + k + '">' + esc(A.MODELS[k].name) + " · " + esc(gb(A.MODELS[k].mb)) + (lk && !lk.ok ? " · " + T("not on this device") : "") + "</option>"; }
 				return '<option value="' + k + '"' + (provOn(p) ? "" : " disabled") + ">" + esc(A.MODELS[k].name.replace(/^ChatGPT: /, "")) + (provOn(p) ? "" : " (" + T("soon") + ")") + "</option>";
 			}).join("") + "</optgroup>";
 		}).join("");
 		if (!provOn(A.MODELS[S.model].prov)) { var alt = Object.keys(A.MODELS).filter(function (k) { return provOn(A.MODELS[k].prov); })[0]; if (alt) S.model = alt; }
-		$("ai-model").value = S.model;
+		$("ai-model").value = S.auto ? "auto" : S.model;
 		var igroups = { openrouter: T("Cheap (FLUX, Recraft, Seedream)"), openai: "ChatGPT (OpenAI)", xai: "Grok (xAI)" };
 		$("ai-imod").innerHTML = Object.keys(igroups).map(function (p) {
 			return '<optgroup label="' + esc(igroups[p]) + '">' + Object.keys(A.IMAGES).filter(function (k) { return A.IMAGES[k].prov === p; }).map(function (k) { var im = A.IMAGES[k], on = provOn(im.prov); return '<option value="' + k + '"' + (on ? "" : " disabled") + ">" + esc(T(im.name)) + (on ? "" : " (" + T("soon") + ")") + "</option>"; }).join("") + "</optgroup>";
@@ -2688,16 +2802,20 @@
 	$("ai-imod").addEventListener("change", function () { S.imod = this.value; save(); fillQuality(); paintRefs("img"); paintPrice(); });
 	$("ai-q").addEventListener("change", function () { S.iq[A.IMAGES[S.imod].prov] = this.value; save(); paintPrice(); });
 	$("ai-len").innerHTML = Object.keys(A.LENGTHS).map(function (k) { return '<button type="button" data-len="' + k + '" aria-pressed="' + (k === S.len) + '">' + esc(T(A.LENGTHS[k])) + "</button>"; }).join("");
-	$("ai-model").addEventListener("change", function () { S.model = this.value; save(); paintPrice(); if (A.isLocal(S.model)) localPick(); if (!cur().msgs.length) renderLog(); });
+	$("ai-model").addEventListener("change", function () { S.auto = this.value === "auto"; if (S.auto) autoStart(); else S.model = this.value; save(); paintPrice(); if (A.isLocal(S.model)) localPick(); if (!cur().msgs.length) renderLog(); });
 	$("ai-len").addEventListener("click", function (e) { var b = e.target.closest("[data-len]"); if (!b) return; S.len = b.dataset.len; save(); [].forEach.call(this.children, function (x) { x.setAttribute("aria-pressed", x === b); }); paintPrice(); });
 	function draftMessages() {
 		var text = $("ai-in").value.trim();
-		var hist = cur().msgs.filter(function (m) { return (m.content || (m.files && m.files.length)) && !m.error; }).map(function (m) { var o = { role: m.role, content: m.content || "" }; if (m.files && m.files.length) { o.fmeta = m.files; o.files = m.files; } return o; });
+		var clean = validTurns(cur().msgs);
+		if (text || PEND.length) clean.push({ role: "user", content: text, fmeta: PEND.slice(), files: PEND.slice() });
+		return clean;
+	}
+	function validTurns(list) {
+		var hist = list.filter(function (m) { return (m.content || (m.files && m.files.length)) && !m.error; }).map(function (m) { var o = { role: m.role, content: m.content || "" }; if (m.files && m.files.length) { o.fmeta = m.files; o.files = m.files; } return o; });
 		// a failed / unanswered exchange is not sent again: keep turns valid
 		var clean = [];
 		hist.forEach(function (m) { if (clean.length % 2 === 0 ? m.role === "user" : m.role === "assistant") clean.push(m); });
 		if (clean.length % 2) clean.pop();
-		if (text || PEND.length) clean.push({ role: "user", content: text, fmeta: PEND.slice(), files: PEND.slice() });
 		return clean;
 	}
 	function usdOf(q) { return A.fmtUsd(q.hbd * A.HBD_USD); }
@@ -2718,6 +2836,7 @@
 		$("ai-tsession").textContent = T("A 30-message coding chat that grows to 50k tokens costs about {p} HBD in all on Sonnet. Starting a new chat when the topic changes keeps it cheap.", { p: (Math.round(ss.hbd * 10) / 10).toLocaleString(LOC) });
 	})();
 	function paintPrice() {
+		autoResolve(); paintAuto();
 		var m = A.MODELS[S.model], fr = freeApplies();
 		if (m.prov === "local") return paintLocalPrice();
 		$("ai-local").hidden = true; $("ai-stop").hidden = true;
@@ -2726,17 +2845,19 @@
 		// a free message always gets a Short answer: the length buttons show that while free messages are on
 		$("ai-len").classList.toggle("is-free", fr);
 		[].forEach.call($("ai-len").children, function (x) { x.setAttribute("aria-pressed", fr ? x.dataset.len === "short" : x.dataset.len === S.len); });
-		$("ai-modelnote").textContent = T(m.blurb) + " " + (m.thinks ? T("Answer up to about {n} words (its thinking counts too).", { n: words }) : T("Answer up to about {n} words.", { n: words }));
+		$("ai-modelnote").textContent = T(m.blurb) + " " + (m.thinks ? T("Answer up to about {n} words (its thinking counts too).", { n: words }) : T("Answer up to about {n} words.", { n: words })) + autoNote();
 		paintFree();
 		var msgs = draftMessages(), q = A.chatQuote(S.model, A.estimateChatTokens(msgs.length ? msgs : [{ role: "user", content: "" }]), S.len);
 		var nEx = Math.floor(msgs.length / 2);
 		var hist = msgs.length > 1 ? ' <span class="ai-sub">' + (nEx === 1 ? T("incl. {n} earlier exchange", { n: nEx }) : T("incl. {n} earlier exchanges", { n: nEx })) + "</span>" : "";
 		$("ai-price").innerHTML = T("about <b>{p} HBD</b>", { p: q.price }) + " <span class=\"ai-sub\">(" + usdOf(q) + ")</span>" + hist;
 		paintCost();
-		var on = status.chat && provOn(m.prov) && !busy;
+		var wait = S.auto && autoChecking(), on = status.chat && provOn(m.prov) && !busy && !wait;
 		$("ai-send").disabled = !on;
 		$("ai-send").textContent = busy ? T("Working…") : freeApplies() ? T("Send free") : T("Pay & send");
 		if (freeApplies()) $("ai-price").innerHTML = "<b>" + T("🎁 Free") + '</b> <span class="ai-sub">' + T("Short answer") + "</span>";
+		else if (S.auto && AUTOP.step === "free") { $("ai-price").innerHTML = "<b>" + T("🎁 Free") + "</b>"; $("ai-cost").hidden = true; if (!busy) $("ai-send").textContent = T("Send free"); }
+		if (wait) { $("ai-price").textContent = T("Checking your free messages…"); if (!busy) $("ai-send").textContent = T("Loading…"); }
 		var nr = M ? M.img.pend.length : 0, iq = A.imageQuote($("ai-q").value, $("ai-size").value, Math.ceil($("ai-prompt").value.length / 2) + 8, S.imod, nr);
 		$("ai-iprice").innerHTML = "<b>" + iq.price + " HBD</b> <span class=\"ai-sub\">(" + usdOf(iq) + ")</span>" + (nr ? ' <span class="ai-sub">' + (nr === 1 ? T("incl. {n} picture", { n: 1 }) : T("incl. {n} pictures", { n: nr })) + "</span>" : "");
 		var ion = status.image && provOn(A.IMAGES[S.imod].prov);
@@ -2841,6 +2962,7 @@
 	function mockStream(id, onPiece) {
 		var info = MOCK_Q[id]; info.tries++;
 		if (/fail/i.test(JSON.stringify(info.body.messages || "")) && info.tries === 1) return sleep(600).then(function () { onPiece({ t: "error", msg: T("Simulated failure after payment."), retry: true }); });
+		if (/unsure/i.test(JSON.stringify(info.body.messages || "")) && A.MODELS[info.body.model].free) return sleep(300).then(function () { onPiece({ t: "text", v: "I'm not sure about this one. (Simulated weak answer.)" }); onPiece({ t: "done", stop: "end_turn" }); });
 		var words = MOCK_ANSWER.split(/(?=\s)/), i = 0;
 		if (info.body.model === "opus") onPiece({ t: "think" });
 		return new Promise(function (res) {
@@ -2872,11 +2994,12 @@
 	function freeKey(a) { return "mes-ai:free:" + a; }
 	function freeApplies() {
 		var m = A.MODELS[S.model], u = who();
-		return !!(FREEST.on && m && m.free && u && FREEST.left > 0 && S.free !== false && provOn(m.prov));
+		if (S.auto && AUTOP.step !== "free") return false;
+		return !!(FREEST.on && m && m.free && u && FREEST.left > 0 && (S.auto || S.free !== false) && provOn(m.prov));
 	}
 	function paintFree() {
 		var m = A.MODELS[S.model], box = $("ai-free"), u = who();
-		var show = FREEST.on && m && m.free && u && FREEST.left != null;
+		var show = FREEST.on && m && m.free && u && FREEST.left != null && !S.auto;   // Auto shows the count in its own line
 		box.hidden = !show;
 		if (!show) return;
 		$("ai-freeuse").checked = S.free !== false;
@@ -2895,8 +3018,8 @@
 		}
 		fetch("/api/ai?op=free&acct=" + encodeURIComponent(u.name), { credentials: "omit" }).then(function (r) { return r.json(); }).then(function (j) {
 			FREEST.on = !!j.on; FREEST.perDay = j.perDay || A.FREE.perDay; FREEST.left = j.on ? j.left : null;
-			var p = j.pics || {}; PICST.on = !!p.on; PICST.perDay = p.perDay || A.FREE.pics; PICST.left = p.on ? p.left : null; paintPrice();
-		}).catch(function () {});
+			var p = j.pics || {}; PICST.on = !!p.on; PICST.perDay = p.perDay || A.FREE.pics; PICST.left = p.on ? p.left : null; FREEST.fail = false; paintPrice();
+		}).catch(function () { FREEST.fail = true; paintPrice(); });
 	}
 	$("ai-freeuse").addEventListener("change", function () { S.free = this.checked; save(); paintPrice(); });
 	/* free daily pictures: the free model (A.FREE.picModel) at 1k, no pictures added, ticked, some left today */
@@ -2968,34 +3091,40 @@
 		}
 		return post(body);
 	}
-	function sendFree(c, draft, text, u) {
+	// again = {um, am}: the same question asked again with a better (free) model, instead of a new message
+	function sendFree(c, draft, text, u, mk, again) {
+		mk = mk || S.model;
 		setBusy(true);
 		var tries = 0;
 		function go(fresh) {
 			return daySig(u.name, fresh).then(function (ds) {
 				msg(T("Sending your free message…"));
-				return freeReq({ op: "free", acct: u.name, day: ds.day, sig: ds.sig, model: S.model, lang: LANG, messages: draft.map(function (m) { return { role: m.role, content: m.content }; }) });
+				return freeReq({ op: "free", acct: u.name, day: ds.day, sig: ds.sig, model: mk, lang: LANG, messages: draft.map(function (m) { return { role: m.role, content: m.content }; }) });
 			}).then(function (r) {
 				if (r.mock) return r;
 				if (/ndjson/.test(r.headers.get("content-type") || "")) { var l = r.headers.get("X-Free-Left"); if (l != null) FREEST.left = +l; return r; }
 				return jsonOf(r).then(function (j) {
 					if (j.resign && tries++ < 1) { try { localStorage.removeItem(freeKey(u.name) + ":sig"); } catch (e) {} return go(true); }
 					if (j.left === 0) FREEST.left = 0;
-					if (j.budget) FREEST.left = 0;
+					if (j.budget || j.status === 429) FREEST.left = 0;   // used up for everyone / this network: Auto moves to its next step
 					throw new Error(j.resign ? T("Hive could not confirm the signature. Log in again with Keychain and retry.") : T(j.error || j.msg) || T("Could not send it (HTTP {s}).", { s: j.status }));
 				});
 			});
 		}
-		var err = A.checkMessages(draft) || A.checkTextOnly(S.model, draft);
+		var err = A.checkMessages(draft) || A.checkTextOnly(mk, draft);
 		if (err) { msg(T(err), "err"); setBusy(false); return; }
 		return go(false).then(function (r) {
 			msg("");
-			var um = { role: "user", content: text, at: Date.now(), free: true, model: S.model, len: "short", acct: u.name };
-			var am = { role: "assistant", content: "", at: Date.now(), pending: true, model: S.model };
-			if (!c.msgs.length) c.title = text.replace(/\s+/g, " ").slice(0, 60);
-			c.msgs.push(um, am); c.at = Date.now();
+			var um = { role: "user", content: text, at: Date.now(), free: true, model: mk, len: "short", acct: u.name };
+			var am = { role: "assistant", content: "", at: Date.now(), pending: true, model: mk, cost: "free" };
+			if (again) { am = again.am; askAgain(again.um, am, mk, "free"); again.um.free = true; again.um.len = "short"; again.um.acct = u.name; }
+			else {
+				if (!c.msgs.length) c.title = text.replace(/\s+/g, " ").slice(0, 60);
+				c.msgs.push(um, am); $("ai-in").value = "";
+			}
+			c.at = Date.now();
 			S.chats.sort(function (a, b) { return b.at - a.at; });
-			$("ai-in").value = ""; save(); renderLog();
+			save(); renderLog();
 			var last = 0;
 			return readStream(r, function (p) {
 				if (p.t === "text") { am.content += p.v; if (Date.now() - last > 90) { last = Date.now(); renderLog(); } }
@@ -3004,6 +3133,7 @@
 			}).catch(function () { am.error = T("The connection broke before the answer finished."); }).then(function () {
 				am.pending = false;
 				if (!am.error && !am.content) am.error = T("No answer came back.");
+				if (again && am.error) { msg(T(am.error), "err"); putBack(am); }
 				save(); renderLog();
 			});
 		}).catch(function (e) {
@@ -3013,7 +3143,7 @@
 	}
 
 	/* ---------- send a chat message ---------- */
-	function setBusy(b) { busy = b; root.classList.toggle("ai-busy", b); paintPrice(); }
+	function setBusy(b) { busy = b; root.classList.toggle("ai-busy", b); paintPrice(); if (!b) renderLog(); }
 
 	/* ---------- free model on this device (local.js = window.AILocal, WebLLM) ---------- */
 	function gb(mb) { return mb >= 1000 ? T("{n} GB", { n: (Math.round(mb / 100) / 10).toLocaleString(LOC) }) : T("{n} MB", { n: mb }); }
@@ -3069,6 +3199,8 @@
 		if (LOCST.env && ck.ok && (cached || ready) && !LOCST.loading) h += '<p class="ai-sub"><button type="button" class="ai-mini" data-lact="rm"' + (busy ? " disabled" : "") + ">" + T("Remove downloaded model") + "</button> " + T("(frees {size})", { size: gb(m.mb) }) + "</p>";
 		if (!(ready || cached)) h += '<p class="ai-sub ai-lfine">' + T("Free and private, but much weaker than the paid models: good for quick questions, drafts and simple code. Made possible by WebLLM.") + "</p>";   // once it is there, the fine print only takes room
 		if (box.innerHTML !== h) box.innerHTML = h;
+		if (S.auto && !LOCST.loading) box.hidden = true;   // Auto's own line says it already
+		if (S.auto) $("ai-modelnote").textContent += autoNote();
 	}
 	function localErr(e) {
 		var t = String((e && e.message) || e || "");
@@ -3085,14 +3217,14 @@
 		window.AILocal.load(x.ck.id, function (p) { if (p.retry) LOCST.retry = p.retry; else LOCST.prog = p; if (p.dl && p.progress >= 1) LOCST.dlDone = true; if (Date.now() - last > 150) { last = Date.now(); paintPrice(); } }).then(function () {
 			LOCST.loaded = x.ck.id; LOCST.cached[x.ck.id] = true; LOCST.loading = null; paintPrice();
 			if (then) then();
-		}, function (e) { LOCST.loading = null; LOCST.err = localErr(e); paintPrice(); });
+		}, function (e) { LOCST.loading = null; LOCST.err = localErr(e); if (S.auto) msg(LOCST.err, "err"); paintPrice(); });
 	}
 	$("ai-local").addEventListener("click", function (e) {
 		var b = e.target.closest("[data-lact]"); if (!b) return;
 		var a = b.dataset.lact, x = localNow();
-		if (a === "dl") localLoad(function () { if ($("ai-in").value.trim()) sendLocal(); });
+		if (a === "dl") localLoad(function () { if ($("ai-in").value.trim()) (S.auto ? send(true) : sendLocal()); });
 		else if (a === "cancel") { LOCST.want = false; paintPrice(); }
-		else if (a === "usefree") { S.model = "qwen"; save(); $("ai-model").value = S.model; paintPrice(); $("ai-acct-card").scrollIntoView({ block: "center" }); }
+		else if (a === "usefree") { S.auto = false; S.model = "qwen"; save(); $("ai-model").value = S.model; paintPrice(); $("ai-acct-card").scrollIntoView({ block: "center" }); }
 		else if (a === "rm") {
 			if (!confirm(T("Remove {name} from this browser? It will need to download again ({size}) next time.", { name: x.m.name, size: gb(x.m.mb) }))) return;
 			window.AILocal.remove(x.ck.id).then(function () { LOCST.cached[x.ck.id] = false; if (LOCST.loaded === x.ck.id) LOCST.loaded = null; msg(T("Removed: the space is free again."), "ok"); paintPrice(); }, function (er) { msg(localErr(er), "err"); });
@@ -3122,7 +3254,7 @@
 		if (LOCST.loaded !== ck.id) {
 			if (LOCST.loading) return;
 			// the first time: the panel asks before downloading; already in this browser: just start it
-			var go = function (c) { if (c) localLoad(sendLocal); else { LOCST.want = true; paintPrice(); msg(T("Download the model first: it is free, but about {size}.", { size: gb(m.mb) })); $("ai-local").scrollIntoView({ block: "nearest", behavior: "smooth" }); } };
+			var go = function (c) { if (c) localLoad(S.auto ? function () { send(true); } : sendLocal); else { LOCST.want = true; paintPrice(); msg(T("Download the model first: it is free, but about {size}.", { size: gb(m.mb) })); $("ai-local").scrollIntoView({ block: "nearest", behavior: "smooth" }); } };
 			if (LOCST.cached[ck.id] != null) go(LOCST.cached[ck.id]); else window.AILocal.has(ck.id).then(function (h) { LOCST.cached[ck.id] = !!h; go(h); });
 			return;
 		}
@@ -3133,7 +3265,7 @@
 		if (!tr) { msg(T("This message is too long for the small model on this device. Shorten it, or pick a paid model."), "err"); return; }
 		msg(tr.dropped ? T("The oldest {n} messages were left out: the model on this device remembers only a short chat.", { n: tr.dropped }) : "");
 		var um = { role: "user", content: text, at: Date.now(), model: S.model, len: S.len, local: true };
-		var am = { role: "assistant", content: "", at: Date.now(), pending: true, model: S.model };
+		var am = { role: "assistant", content: "", at: Date.now(), pending: true, model: S.model, cost: "local" };
 		if (!c.msgs.length) c.title = text.replace(/\s+/g, " ").slice(0, 60);
 		c.msgs.push(um, am); c.at = Date.now();
 		S.chats.sort(function (a, b) { return b.at - a.at; });
@@ -3150,6 +3282,173 @@
 		});
 	}
 	if (A.isLocal(S.model)) localPick();
+	if (S.auto) autoStart();
+
+	/* ---------- Auto: free first (2026-12-21) ---------- */
+	// looks (once) whether a model is already in this browser; never starts a download, and loads WebLLM only for people who have its files
+	function autoStart() {
+		if (!window.AILocal || LOCST.auto) return;
+		LOCST.auto = true;
+		window.AILocal.detect().then(function (env) {
+			LOCST.env = env; fillModels(); paintPrice();
+			var by = {};
+			A.AUTO.locals.forEach(function (k) { var ck = A.localCheck(k, env); if (ck.ok) by[ck.id] = k; });
+			return window.AILocal.traces(Object.keys(by)).then(function (ids) {
+				return Promise.all(ids.map(function (id) { return window.AILocal.has(id).then(function (h) { LOCST.cached[id] = !!h; }); }));
+			});
+		}).then(function () { paintPrice(); }, function () {});
+	}
+	// the strongest model that is downloaded and runs here (null after one failed to start)
+	function autoLocal() {
+		if (!window.AILocal || !LOCST.env || LOCST.err) return null;
+		return A.AUTO.locals.filter(function (k) { var ck = A.localCheck(k, LOCST.env); return ck.ok && LOCST.cached[ck.id]; })[0] || null;
+	}
+	// still waiting for the server to say whether free messages are left: don't offer a paid step yet
+	function autoChecking() { return !mock && !A.isLocal(S.model) && (!status.known || !!(FREEST.on && who() && FREEST.left == null && !FREEST.fail)); }
+	function hasFiles(msgs) { return msgs.some(function (m) { return m.files && m.files.length; }); }
+	function autoResolve() {
+		if (!S.auto || busy || LOCST.loading) return;
+		var msgs = draftMessages(), local = autoLocal(), text = $("ai-in").value.trim();
+		if (!msgs.length) msgs = [{ role: "user", content: "" }];
+		var x = { text: text, files: hasFiles(msgs), local: local, freeOn: FREEST.on, logged: !!who(), freeLeft: FREEST.left, on: provOn };
+		x.freeFits = A.safeTokens(A.systemFor(A.AUTO.text, LANG), msgs) <= A.FREE.maxIn;
+		if (local) {
+			var tr = A.localTrim(A.systemFor(local, LANG), msgs.map(function (m) { return { role: m.role, content: m.content || "" }; }), A.MODELS[local].caps[S.len]);
+			x.localFits = !!tr && (!tr.dropped || !(x.freeOn && x.logged && x.freeLeft > 0 && x.freeFits));
+		}
+		AUTOP = A.autoPick(x);
+		S.model = AUTOP.model;
+	}
+	function autoNote() { return S.auto ? " " + T("Auto never pays by itself. A model that is not on this device gets your message through mes.fm; to keep everything here, pick a model under “Free, on this device”.") : ""; }
+	function autoWhy() {
+		switch (AUTOP.why) {
+			case "easy": return T("A quick question: the model on this device answers it, and nothing leaves your device.");
+			case "localonly": return T("The model on this device tries first. If the answer is not good enough, ask a better model.");
+			case "hard": return T("A harder question: a free daily model is stronger than the one on this device.");
+			case "login": return T("Log in with Hive (above) for {n} free messages a day, or download a small free model: no account needed.", { n: FREEST.perDay });
+			case "files": return T("Pictures and PDFs need a top model. You see the price before you pay.");
+			case "long": return T("This chat is too long for a free message, so a paid model is next. You see the price before you pay.");
+			case "nofree": return T("No free messages left today, so a cheap paid model is next. You see the price before you pay.");
+			case "off": return T("Free messages are not available right now, so a paid model is next. You see the price before you pay.");
+			default: return T("A free daily model answers first.");
+		}
+	}
+	function paintAuto() {
+		var box = $("ai-auto");
+		box.hidden = !S.auto;
+		if (!S.auto) return;
+		var wait = autoChecking(), local = autoLocal(), dl = LANG === "en" ? "local1b" : "localqwen", ck = A.localCheck(dl, LOCST.env || {}), out = FREEST.on && who() && FREEST.left != null;
+		var from = function (k) { return T("from {p} HBD", { p: A.chatQuote(k, 500, "short").price }); };
+		var st = [
+			["local", "🖥️", T("On this device"), local ? T("ready") : !LOCST.env ? "…" : ck.ok ? T("not downloaded") : T("not available"), !local],
+			["free", "🎁", T("Free daily"), wait ? "…" : !FREEST.on ? T("not available") : out ? T("{n}/{m} left", { n: FREEST.left, m: FREEST.perDay }) : T("log in"), !wait && (!FREEST.on || (out && !FREEST.left))],
+			["cheap", "🪙", T("Cheap"), from(A.AUTO.text), !provOn("openrouter")],
+			["top", "💎", T("Top models"), from(provOn("anthropic") ? "sonnet" : "gpt"), !(provOn("anthropic") || provOn("openai"))]
+		];
+		var h = '<ol class="ai-steps">' + st.map(function (x) {
+			var on = !wait && x[0] === (LOCST.loading ? "local" : AUTOP.step);
+			return '<li class="' + (on ? "is-on" : x[4] ? "is-out" : "") + '"' + (on ? ' aria-current="step"' : "") + '><span aria-hidden="true">' + x[1] + "</span> <b>" + x[2] + "</b> <small>" + x[3] + "</small></li>";
+		}).join("") + "</ol>";
+		if (LOCST.loading) h += "";   // the panel below shows the download / start
+		else if (wait) h += "<p>" + T("Checking your free messages…") + "</p>";
+		else {
+			h += "<p>" + (AUTOP.why === "login" ? "" : "<b>" + esc(modelName(S.model)) + ".</b> ") + autoWhy();
+			if (AUTOP.why === "login" && LOCST.env && ck.ok) h += ' <button type="button" class="ai-mini" data-aact="dl">' + T("Download a free model ({size})", { size: gb(A.MODELS[dl].mb) }) + "</button>";
+			h += "</p>";
+		}
+		var sv = A.savedSoFar(S.chats);
+		if (sv.n) h += '<p class="ai-sub ai-saved">' + (sv.n === 1 ? T("{n} free answer so far: about {p} HBD saved compared with Claude.", { n: 1, p: sv.price }) : T("{n} free answers so far: about {p} HBD saved compared with Claude.", { n: sv.n, p: sv.price })) + "</p>";
+		if (box._h !== h) { box._h = h; box.innerHTML = h; }
+	}
+	$("ai-auto").addEventListener("click", function (e) {
+		if (!e.target.closest('[data-aact="dl"]') || busy || LOCST.loading) return;
+		S.model = LANG === "en" ? "local1b" : "localqwen";   // localLoad starts at once, and Auto keeps this model while it loads
+		localLoad(function () { if ($("ai-in").value.trim()) send(true); });
+	});
+
+	/* ---------- "Not good enough? Ask a better model": the last question again, one step up ----------
+	   Free step = a free daily message; paid step = the server's exact quote for that model is shown first and only the person's own click
+	   on "Pay … and ask" opens Keychain. The new answer takes the place of the old one, which stays folded under it (am.old). */
+	var BET = null, BETEL = null, betN = 0;
+	function betterInfo() {
+		var c = cur(), n = c.msgs.length, um = c.msgs[n - 2], am = c.msgs[n - 1];
+		if (window.MES_AI_APP || !status.chat || n < 2 || am.role !== "assistant" || um.role !== "user" || am.pending || am.error || !am.content || !am.model) return null;
+		var list = A.betterThan(am.model, { text: um.content, files: hasFiles(c.msgs), on: provOn });
+		return list.length ? { c: c, n: n, um: um, am: am, list: list } : null;
+	}
+	// the chat up to the question (without the answer that was not good enough)
+	function betterDraft(i) { return validTurns(i.c.msgs.slice(0, i.n - 2)).concat([{ role: "user", content: i.um.content || "", fmeta: i.um.files, files: i.um.files }]); }
+	function betterIsFree(i, k) { return !!(A.isLocal(i.am.model) && A.MODELS[k].free && FREEST.on && who() && FREEST.left > 0 && A.safeTokens(A.systemFor(k, LANG), betterDraft(i)) <= A.FREE.maxIn); }
+	function betterEl() {
+		var i = busy ? null : betterInfo();
+		if (!i) return null;
+		if (BET && (BET.c !== i.c.id || BET.n !== i.n || BET.am !== i.am)) BET = null;
+		var h, weak = A.judgeAnswer(i.um.content, i.am.content, i.am.stop, i.am.model);
+		if (!BET) {
+			var why = { cut: T("The answer was cut off at its length."), cant: T("It says it can't answer, or is not sure."), loop: T("It repeats itself."), thin: T("It is very short for this question."), hard: T("A small model on a hard question: check the answer.") }[weak];
+			h = (why ? "<span>💡 " + why + "</span> " : "") + '<button type="button" class="ai-mini" data-bet="open">⬆ ' + T("Not good enough? Ask a better model") + "</button>";
+		} else {
+			var free = betterIsFree(i, BET.k), q = BET.q;
+			h = '<div class="ai-betrow"><label class="ai-opt"><span>' + T("Ask this question again with") + '</span><select class="tu-input" data-native id="ai-betsel">' + i.list.map(function (k) { return '<option value="' + k + '"' + (k === BET.k ? " selected" : "") + ">" + esc(modelName(k)) + "</option>"; }).join("") + "</select></label>" +
+				'<span class="ai-price" aria-live="polite">' + (!who() ? T("Log in with your Hive account first (above).") : free ? "<b>" + T("🎁 Free") + '</b> <span class="ai-sub">' + T("{n}/{m} left", { n: FREEST.left, m: FREEST.perDay }) + "</span>" :
+					BET.err ? '<span class="ai-err">' + esc(BET.err) + "</span>" : q ? T("Exact price: <b>{p} HBD</b>", { p: q.price }) + ' <span class="ai-sub">(' + A.fmtUsd(q.usd) + ") · " + esc(T(A.LENGTHS[BET.len])) + "</span>" : T("Getting the exact price…")) + "</span>" +
+				(who() ? '<button type="button" class="tu-btn tu-btn--primary" data-bet="go"' + (free || q ? "" : " disabled") + ">" + (free ? T("Ask free") : q ? T("Pay {p} HBD and ask", { p: q.price }) : T("Pay")) + "</button>" : "") +
+				' <button type="button" class="tu-btn tu-btn--ghost" data-bet="close">' + T("Cancel") + '</button></div><p class="ai-sub">' + T("The question is sent again with the chat before it. This answer stays, folded under the new one.") + "</p>";
+		}
+		if (!BETEL) {
+			BETEL = document.createElement("div");
+			BETEL.addEventListener("change", function (e) { if (e.target.id === "ai-betsel" && BET) { BET.k = e.target.value; betterQuote(); } });
+		}
+		BETEL.className = "ai-better" + (weak && !BET ? " is-weak" : "") + (BET ? " is-open" : "");
+		if (BETEL._h !== h) { BETEL._h = h; BETEL.innerHTML = h; }
+		return BETEL;
+	}
+	function betterQuote() {
+		var i = betterInfo(), u = who(), me = ++betN; if (!i || !BET) return;
+		BET.q = null; BET.err = ""; BET.len = S.len; renderLog();
+		if (!u || betterIsFree(i, BET.k)) return;
+		var k = BET.k, len = BET.len;
+		withFileData(betterDraft(i)).then(function (msgs) {
+			var err = A.checkMessages(msgs) || A.checkTextOnly(k, msgs); if (err) throw new Error(T(err));
+			return quote({ acct: u.name, kind: "chat", model: k, len: len, messages: msgs });
+		}).then(function (q) {
+			if (me !== betN || !BET) return;
+			if (q.status !== 200) throw new Error(T(q.error) || T("Could not get a price (HTTP {s}).", { s: q.status }));
+			BET.q = q; BET.acct = u.name; BET.at = Date.now(); renderLog();
+		}).catch(function (e) { if (me === betN && BET) { BET.err = (e && e.message) || String(e); renderLog(); } });
+	}
+	// the question and its answer are asked again: the old answer goes under the new one, what was paid before is kept for the totals
+	function askAgain(um, am, k, cost) {
+		(am.old = am.old || []).push({ content: am.content, model: am.model, cost: am.cost || (um.local ? "local" : um.free ? "free" : um.price || "") });
+		if (um.price) (um.more = um.more || []).push(um.price);
+		["price", "memo", "free", "local"].forEach(function (x) { delete um[x]; });
+		um.model = am.model = k; am.cost = cost; am.content = ""; am.stop = null; am.error = null; am.retryId = null; am.pending = true; am.at = Date.now();
+	}
+	function putBack(am) { var o = am.old && am.old.pop(); if (!o) return; am.content = o.content; am.model = o.model; am.cost = o.cost; am.error = null; am.stop = null; am.pending = false; }
+	function betterAct(a) {
+		if (busy) return;
+		var i = betterInfo(), u = who(); if (!i) return;
+		if (a === "close") { BET = null; betN++; renderLog(); return; }
+		if (a === "open") { BET = { c: i.c.id, n: i.n, am: i.am, k: i.list[0] }; betterQuote(); var s = $("ai-betsel"); if (s) s.focus({ preventScroll: true }); $("ai-log").scrollTop = $("ai-log").scrollHeight; return; }
+		if (a !== "go" || !BET || !u) return;
+		if (betterIsFree(i, BET.k)) { var fk = BET.k; BET = null; sendFree(i.c, betterDraft(i), i.um.content, u, fk, { um: i.um, am: i.am }); return; }
+		var q = BET.q, k = BET.k, len = BET.len;
+		if (!q) return;
+		if (BET.acct !== u.name || Date.now() - BET.at > 45 * 60000) { msg(T("The price was too old, so here is a new one.")); betterQuote(); return; }   // a quote lives for an hour on the server
+		setBusy(true);
+		msg(T("Price: {p} HBD ({usd}). Confirm the payment in Hive Keychain…", { p: q.price, usd: A.fmtUsd(q.usd) }));
+		pay(q).then(function () {
+			askAgain(i.um, i.am, k, q.price);
+			i.um.price = q.price; i.um.memo = q.memo; i.um.len = len; i.um.acct = u.name;
+			BET = null; i.c.at = Date.now(); S.chats.sort(function (x, y) { return y.at - x.at; });
+			save(); renderLog();
+			msg(T("Paid. Waiting for the blockchain (a few seconds)…"));
+			return answer(i.c, i.am, q.id, u.name);
+		}).catch(function (e) {
+			var m = e && e.message || String(e);
+			msg(/cancel|declin|denied/i.test(m) ? T("Payment cancelled: nothing was sent.") : T(m), "err");
+		}).then(function () { setBusy(false); renderLog(); });
+	}
 	function send(force) {
 		if (busy) return;
 		var u = who();
@@ -3158,6 +3457,8 @@
 		// "make a picture of ..." in the chat: offer the Picture / Video tab instead (the chat models only write text)
 		var wm = force === true ? null : A.wantsMedia(text);
 		if (wm && (wm.kind === "image" ? status.image : status.video)) { offerMedia(wm, text); return; }
+		autoResolve();
+		if (S.auto && autoChecking()) return;
 		if (A.isLocal(S.model)) return sendLocal();
 		if (!status.chat) { msg(T("MES AI chat is coming soon."), "err"); return; }
 		if (!u) { msg(A.MODELS[S.model].free ? T("Log in with your Hive account (above) for your free messages, or pick 🖥️ Free on this device: no account needed.") : T("Log in with your Hive account first (above)."), "err"); $("ai-acct-card").scrollIntoView({ block: "center" }); return; }
@@ -3171,24 +3472,25 @@
 			if (A.safeTokens(A.systemFor(S.model, LANG), draft) > A.FREE.maxIn) { msg(T("This chat is too long for a free message. Start a new chat, or untick free messages to pay for this one."), "err"); return; }
 			return sendFree(c, draft, text, u);
 		}
+		var mk = S.model, len = S.len;   // what is quoted is what is paid for and shown, whatever is clicked meanwhile
 		setBusy(true);
 		msg(T("Getting the exact price…"));
 		withFileData(draft).then(function (msgs) {
 			var err = A.checkMessages(msgs);
 			if (err) throw new Error(T(err));
-			return quote({ acct: u.name, kind: "chat", model: S.model, len: S.len, messages: msgs });
+			return quote({ acct: u.name, kind: "chat", model: mk, len: len, messages: msgs });
 		}).then(function (q) {
 			if (q.status !== 200) throw new Error(T(q.error) || T("Could not get a price (HTTP {s}).", { s: q.status }));
 			msg(T("Price: {p} HBD ({usd}). Confirm the payment in Hive Keychain…", { p: q.price, usd: A.fmtUsd(q.usd) }));
 			return pay(q).then(function () { return q; });
 		}).then(function (q) {
-			var um = { role: "user", content: text, at: Date.now(), price: q.price, memo: q.memo, model: S.model, len: S.len, acct: u.name };
+			var um = { role: "user", content: text, at: Date.now(), price: q.price, memo: q.memo, model: mk, len: len, acct: u.name };
 			if (sentFiles.length) {
 				um.files = sentFiles.map(function (f) { var o = { id: f.id, t: f.t, name: f.name }; if (f.pages) o.pages = f.pages; return o; });
 				sentFiles.forEach(function (f) { filePut(f).catch(function () {}); });
 				PEND = PEND.filter(function (f) { return sentFiles.indexOf(f) < 0; }); paintFiles();
 			}
-			var am = { role: "assistant", content: "", at: Date.now(), pending: true, model: S.model };
+			var am = { role: "assistant", content: "", at: Date.now(), pending: true, model: mk, cost: q.price };
 			if (!c.msgs.length) c.title = (text || sentFiles.map(function (f) { return f.name; }).join(", ")).replace(/\s+/g, " ").slice(0, 60);
 			c.msgs.push(um, am); c.at = Date.now();
 			S.chats.sort(function (a, b) { return b.at - a.at; });

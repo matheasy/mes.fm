@@ -48,6 +48,58 @@ eq(A.splitThink("<think>let me see</think>\n\nHello"), { text: "Hello", think: f
 eq(A.splitThink("<think>still going"), { text: "", think: true }, "open thinking block");
 eq(A.splitThink("Plain answer"), { text: "Plain answer", think: false }, "no thinking");
 
+/* ---------- Auto: free first (2026-12-21) ---------- */
+{
+  const day = { freeOn: true, logged: true, freeLeft: 5 }, pick = (x) => { const p = A.autoPick(Object.assign({}, day, x)); return [p.model, p.step, p.why]; };
+  eq(pick({ text: "What is the capital of France?" }), ["qwen", "free", "free"], "nothing downloaded: a free daily message");
+  eq(pick({ text: "What is the capital of France?", local: "local1b" }), ["local1b", "local", "easy"], "easy question + downloaded model: on this device");
+  eq(pick({ text: "Write a Python script that sorts a CSV", local: "local1b" }), ["dsflash", "free", "hard"], "code goes past the small local model to the free coder");
+  eq(pick({ text: "Write a Python script that sorts a CSV", local: "local1b", freeLeft: 0 }), ["local1b", "local", "localonly"], "free ones used up: the local model still goes before anything paid");
+  eq(pick({ text: "hi", local: "local1b", logged: false, freeLeft: null }), ["local1b", "local", "easy"], "no login needed when a local model is there");
+  eq(pick({ text: "hi", logged: false, freeLeft: null }), ["qwen", "free", "login"], "no login, no local model: asks for the login");
+  eq(pick({ text: "hi", freeLeft: 0 }), ["qwen", "cheap", "nofree"], "free ones used up: the cheap paid model");
+  eq(pick({ text: "hi", freeFits: false }), ["qwen", "cheap", "long"], "chat too long for a free message");
+  eq(pick({ text: "hi", local: "local1b", localFits: false }), ["qwen", "free", "free"], "chat too long for the local model");
+  eq(pick({ text: "What is in this?", files: true, local: "local3b" }), ["sonnet", "top", "files"], "pictures / PDFs need a model that can read them");
+  eq(pick({ text: "hi", files: true, on: (p) => p !== "anthropic" }), ["gpt", "top", "files"], "no Anthropic key: ChatGPT reads the files");
+  eq(pick({ text: "hi", freeOn: false, on: (p) => p !== "openrouter" }), ["sonnet", "top", "off"], "no OpenRouter key: straight to a top model");
+  // whatever the input, "free" is only ever a free model and "local" a local one, and a paid step is never called free
+  let wrong = 0;
+  for (const text of ["hi", "SELECT a FROM b", "prove it"]) for (const files of [false, true]) for (const local of [null, "local1b"]) for (const localFits of [true, false]) for (const freeOn of [true, false])
+    for (const logged of [true, false]) for (const freeLeft of [null, 0, 3]) for (const freeFits of [true, false]) for (const off of ["", "openrouter", "anthropic"]) {
+      const p = A.autoPick({ text, files, local, localFits, freeOn, logged, freeLeft, freeFits, on: (x) => x !== off }), m = A.MODELS[p.model];
+      if (!m || (p.step === "free" && !m.free) || ((p.step === "local") !== A.isLocal(p.model)) || (p.step === "free" && p.why !== "login" && !(freeLeft > 0)) || (files && m.text) || (off && m.prov === off)) wrong++;
+      if (local && localFits && !files && p.step !== "local" && p.step !== "free") wrong++;
+    }
+  eq(wrong, 0, "Auto: every combination gives an allowed model on the right step, never a paid one while a free one can do it");
+
+  eq(["What is the capital of France?", "who is Taylor Swift", "let me know = ok", "Write a polite email to my landlord"].map((t) => A.judgeQuestion(t).hard), [false, false, false, false], "easy questions");
+  eq(["fix this: ```x```", "solve x^2 = 4", "résous cette équation", "докажи теорему", "证明这个定理", "x ".repeat(700), "Compare these two contracts in detail"].map((t) => A.judgeQuestion(t).kind), ["code", "math", "math", "math", "math", "long", "deep"], "hard questions, several languages");
+  eq(["I'm sorry, but I can't help with that.", "I’m not sure about that", "No puedo responder a eso", "Ich kann das leider nicht beantworten", "Я не знаю", "我无法回答", "لا أعرف", "नहीं, मुझे नहीं पता"].map((t) => A.judgeAnswer("hi", t, "end_turn", "qwen")), Array(8).fill("cant"), "an answer that says it can't, in several languages");
+  eq(A.judgeAnswer("hi", "Paris is the capital of France.", "end_turn", "local1b"), null, "a fine answer is not called weak");
+  eq(A.judgeAnswer("hi", "A long ans", "max_tokens", "qwen"), "cut", "cut off at its length");
+  eq(A.judgeAnswer("hi", "The same line is written again.\n".repeat(5), "end_turn", "local1b"), "loop", "a small model going in circles");
+  eq(A.judgeAnswer("Write a python function", "Sure.", "end_turn", "qwen"), "thin", "too short for a code question");
+  eq([A.judgeAnswer("solve x^2 = 4", "x is 2 or minus 2.", "end_turn", "local1b"), A.judgeAnswer("solve x^2 = 4", "x is 2 or minus 2.", "end_turn", "qwen")], ["hard", null], "small model on a hard question");
+  eq([A.judgeAnswer("hi", "", "end_turn", "qwen"), A.judgeAnswer("hi", "I can't", "refusal", "sonnet"), A.judgeAnswer("hi", "I can't", "stopped", "local1b")], [null, null, null], "refused / stopped answers are not pushed to a dearer model");
+
+  eq(A.betterThan("local1b", { text: "hi" })[0], "qwen", "after the local model: the free one");
+  eq(A.betterThan("local1b", { text: "fix ```code```" })[0], "dsflash", "after the local model, code: the free coder");
+  eq(A.betterThan("qwen", {}), ["dspro", "sonnet", "gpt", "opus", "gptpro"], "after a cheap model");
+  eq([A.betterThan("sonnet", {}), A.betterThan("gpt", {}), A.betterThan("opus", {}), A.betterThan("gptpro", {})], [["opus", "gptpro"], ["opus", "gptpro"], ["gptpro"], []], "after the top models");
+  ok(A.betterThan("qwen", { files: true }).every((k) => !A.MODELS[k].text), "with files only models that read them");
+  ok(A.betterThan("qwen", { on: (p) => p === "openai" }).every((k) => A.MODELS[k].prov === "openai"), "only companies that are switched on");
+
+  const chat = { id: "c1", title: "t", at: 1, msgs: [{ role: "user", content: "q", price: "0.012", more: ["0.004"], model: "dspro" },
+    { role: "assistant", content: "a", model: "dspro", cost: "0.012", old: [{ content: "first", model: "qwen", cost: "free", junk: 1 }] },
+    { role: "user", content: "q2", free: true }, { role: "assistant", content: "a2", model: "qwen", cost: "free" }] };
+  const kept = A.readBackup(JSON.stringify(A.backup([chat], 0)))[0];
+  eq([kept.msgs[0].more, kept.msgs[1].old, kept.msgs[2].free, kept.msgs[3].cost], [["0.004"], [{ content: "first", model: "qwen", cost: "free" }], true, "free"], "backups keep who answered, the cost and the earlier answers");
+  eq([A.chatCostSoFar(chat, "sonnet", "short").price, A.chatCostSoFar(chat, "sonnet", "short").paid], ["0.016", 2], "a question asked twice counts both payments");
+  const sv = A.savedSoFar([chat]);
+  eq([sv.n, sv.price], [1, A.chatQuote("sonnet", 2, "short").price], "saved = the free answers at the everyday paid model's price");
+}
+
 /* ---------- prices ---------- */
 eq(A.MARGIN, 1.5, "margin");
 eq(A.hbdFromUsd(0), 0.001, "minimum 0.001 HBD");
@@ -827,6 +879,23 @@ const lines = (res) => res.out.trim().split("\n").map((l) => JSON.parse(l));
     const trimmed = A.agentTrimImages([{ role: "user", content: "go" }].concat(pics));
     eq(trimmed.reduce((n, m) => n + (Array.isArray(m.content) ? m.content.filter((b) => b.type === "tool_result" && b.content[0].type === "image").length : 0), 0), A.AGENT.maxImages, "only the newest screenshots are kept");
     ok(A.agentRisky("click", { why: "Open compose" }, "Send") && !A.agentRisky("click", { why: "Open compose" }, "Compose") && A.agentRisky("click", { confirm: true }, ""), "risky steps are asked first");
+  }
+
+  // the server decides the model, not the page: a paid run ignores anything sent with it, and a free message can't name a paid model
+  {
+    const x = setup();
+    r = mk("POST", { op: "quote", acct: "alice", kind: "chat", model: "sonnet", len: "short", messages: [{ role: "user", content: "Hi" }] }); await x.h(r.req, r.res);
+    const qx = J(r.res);
+    x.setChain([tr(7, "alice", "mes", qx.price + " HBD", qx.memo, 5)]);
+    r = mk("POST", { op: "run", id: qx.id, acct: "alice", model: "opus", len: "long", maxOut: 30000, messages: [{ role: "user", content: "other" }] }); await x.h(r.req, r.res);
+    const sent = x.calls.filter((c) => /v1\/messages$/.test(c.url)).pop().body;
+    eq([sent.model, sent.max_tokens, JSON.stringify(sent.messages).includes("other")], [A.MODELS.sonnet.id, A.MODELS.sonnet.caps.short, false], "run uses the quoted model, length and messages only");
+    x.env.OPENROUTER_API_KEY = "sk-or";
+    for (const k of ["opus", "sonnet", "dspro", "auto", "local1b"]) {
+      const n0 = x.calls.length;
+      r = mk("POST", { op: "free", acct: "alice", day: A.utcDay(T0), sig: "0".repeat(130), model: k, messages: [{ role: "user", content: "Hi" }] }); await x.h(r.req, r.res);
+      eq([r.res.statusCode, x.calls.length - n0], [400, 0], "free message refused for " + k);
+    }
   }
 
   // origin check in production
