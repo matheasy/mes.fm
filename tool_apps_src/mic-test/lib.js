@@ -102,7 +102,25 @@ var MESMic = (function () {
 		var w = String(q || '').toLowerCase().split(/\s+/).filter(Boolean);
 		return list.filter(function (d) { var l = String(d.label || '').toLowerCase(); return w.every(function (x) { return l.indexOf(x) >= 0; }); });
 	}
-	return { FLOOR: FLOOR, TARGET: TARGET, linToDb: linToDb, dbToLin: dbToLin, peak: peak, rms: rms, meterPos: meterPos, zone: zone, decay: decay, Hold: Hold,
+	/* numbers of a finished recording: talking level and room noise from 50 ms pieces, plus analyse() */
+	function takeStats(chs, sr) {
+		var a = analyse(chs, sr), n = Math.max(1, Math.round(sr * 0.05)), fr = [];
+		for (var i = 0; i + n <= chs[0].length; i += n) { var s = 0; for (var c = 0; c < chs.length; c++) { var r = rms(chs[c].subarray ? chs[c].subarray(i, i + n) : chs[c].slice(i, i + n)); s += r * r; } fr.push(linToDb(Math.sqrt(s / chs.length))); }
+		var fin = fr.filter(function (v) { return isFinite(v); }).sort(function (x, y) { return x - y; });
+		a.floor = fin.length >= 5 ? Math.max(-96, fin[Math.floor(fin.length * 0.1)]) : null;      // the quietest tenth = the pauses
+		var sp = speechLevel(fr, a.floor); a.speech = sp.frames >= 4 ? sp.db : null;
+		return a;
+	}
+	/* level over time: keeps the loudest peak and loudest average of every step ms, for the last keep ms */
+	function Track(step, keep) { this.step = step; this.keep = keep; this.list = []; }
+	Track.prototype.add = function (t, p, r) {
+		var k = Math.floor(t / this.step), l = this.list, last = l[l.length - 1];
+		if (last && last.k === k) { if (p > last.p) last.p = p; if (r > last.r) last.r = r; } else l.push({ k: k, t: k * this.step, p: p, r: r });
+		while (l.length && l[0].t < t - this.keep) l.shift();
+	};
+	/* frequency at a height of the spectrogram (0 = top) */
+	function freqAt(u, lo, hi) { return lo * Math.pow(hi / lo, 1 - Math.max(0, Math.min(1, u))); }
+	return { takeStats: takeStats, Track: Track, freqAt: freqAt, FLOOR: FLOOR, TARGET: TARGET, linToDb: linToDb, dbToLin: dbToLin, peak: peak, rms: rms, meterPos: meterPos, zone: zone, decay: decay, Hold: Hold,
 		median: median, noiseFloor: noiseFloor, floorWord: floorWord, speechLevel: speechLevel, verdict: verdict, correlation: correlation, stereoCheck: stereoCheck,
 		analyse: analyse, envelope: envelope, sweepFreq: sweepFreq, logY: logY, fmtDb: fmtDb, fmtHz: fmtHz, filterDevices: filterDevices };
 })();

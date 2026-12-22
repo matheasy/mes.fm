@@ -102,18 +102,36 @@ var MESMic = (function () {
 		var w = String(q || '').toLowerCase().split(/\s+/).filter(Boolean);
 		return list.filter(function (d) { var l = String(d.label || '').toLowerCase(); return w.every(function (x) { return l.indexOf(x) >= 0; }); });
 	}
-	return { FLOOR: FLOOR, TARGET: TARGET, linToDb: linToDb, dbToLin: dbToLin, peak: peak, rms: rms, meterPos: meterPos, zone: zone, decay: decay, Hold: Hold,
+	/* numbers of a finished recording: talking level and room noise from 50 ms pieces, plus analyse() */
+	function takeStats(chs, sr) {
+		var a = analyse(chs, sr), n = Math.max(1, Math.round(sr * 0.05)), fr = [];
+		for (var i = 0; i + n <= chs[0].length; i += n) { var s = 0; for (var c = 0; c < chs.length; c++) { var r = rms(chs[c].subarray ? chs[c].subarray(i, i + n) : chs[c].slice(i, i + n)); s += r * r; } fr.push(linToDb(Math.sqrt(s / chs.length))); }
+		var fin = fr.filter(function (v) { return isFinite(v); }).sort(function (x, y) { return x - y; });
+		a.floor = fin.length >= 5 ? Math.max(-96, fin[Math.floor(fin.length * 0.1)]) : null;      // the quietest tenth = the pauses
+		var sp = speechLevel(fr, a.floor); a.speech = sp.frames >= 4 ? sp.db : null;
+		return a;
+	}
+	/* level over time: keeps the loudest peak and loudest average of every step ms, for the last keep ms */
+	function Track(step, keep) { this.step = step; this.keep = keep; this.list = []; }
+	Track.prototype.add = function (t, p, r) {
+		var k = Math.floor(t / this.step), l = this.list, last = l[l.length - 1];
+		if (last && last.k === k) { if (p > last.p) last.p = p; if (r > last.r) last.r = r; } else l.push({ k: k, t: k * this.step, p: p, r: r });
+		while (l.length && l[0].t < t - this.keep) l.shift();
+	};
+	/* frequency at a height of the spectrogram (0 = top) */
+	function freqAt(u, lo, hi) { return lo * Math.pow(hi / lo, 1 - Math.max(0, Math.min(1, u))); }
+	return { takeStats: takeStats, Track: Track, freqAt: freqAt, FLOOR: FLOOR, TARGET: TARGET, linToDb: linToDb, dbToLin: dbToLin, peak: peak, rms: rms, meterPos: meterPos, zone: zone, decay: decay, Hold: Hold,
 		median: median, noiseFloor: noiseFloor, floorWord: floorWord, speechLevel: speechLevel, verdict: verdict, correlation: correlation, stereoCheck: stereoCheck,
 		analyse: analyse, envelope: envelope, sweepFreq: sweepFreq, logY: logY, fmtDb: fmtDb, fmtHz: fmtHz, filterDevices: filterDevices };
 })();
 if (typeof module !== 'undefined') module.exports = MESMic;
 
 /* MES Mic Test UI. Maths = MESMic in lib.js (prepended above). Settings (chosen mic, processing ticks, test volume) in localStorage mes-mic-test:v1.
-   Audio never leaves the browser: the mic goes into an AudioContext (analysers only, never to the speakers) and an optional 10 s MediaRecorder clip. */
+   Audio never leaves the browser: the mic goes into an AudioContext (analysers; to the headphones only with "Hear myself live") and optional MediaRecorder takes that live in this tab. */
 (function () {
 	'use strict';
 	var M = MESMic, $ = function (id) { return document.getElementById(id); }, KEY = 'mes-mic-test:v1';
-	var S = { dev: '', agc: false, ns: false, ec: false, vol: 25 };
+	var S = { dev: '', agc: false, ns: false, ec: false, vol: 25, span: 60, len: 10 };
 	try { var sv = JSON.parse(localStorage.getItem(KEY) || 'null'); if (sv) for (var k in sv) if (k in S) S[k] = sv[k]; } catch (e) {}
 	function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 	function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
@@ -154,7 +172,7 @@ if (typeof module !== 'undefined') module.exports = MESMic;
 			info(tr, set);
 			$('mk-go').textContent = '■ Stop the microphone'; $('mk-go').classList.add('mk-on');
 			hist = []; clipLit = false; paintClip();
-			listDevices();
+			listDevices(); monitor();
 			last = performance.now(); loop();
 		}).catch(function (e) {
 			var n = e && e.name;
@@ -167,7 +185,7 @@ if (typeof module !== 'undefined') module.exports = MESMic;
 		cancelAnimationFrame(raf); raf = 0;
 		if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
 		try { src && src.disconnect(); } catch (e) {}
-		stream = null; src = null; an = [];
+		stream = null; src = null; an = []; if (mon) { try { mon.disconnect(); } catch (e2) {} mon = null; }
 		$('mk-go').textContent = '🎙 Start the microphone'; $('mk-go').classList.remove('mk-on');
 		disp = [-Infinity, -Infinity]; rmsSm = [-Infinity, -Infinity]; holds = [new M.Hold(1500, 20), new M.Hold(1500, 20)]; drawMeter([]);
 	}
@@ -222,6 +240,7 @@ if (typeof module !== 'undefined') module.exports = MESMic;
 		hist.push({ t: now, p: pk, r: rm, clip: pk >= M.TARGET.clip });
 		while (hist.length && hist[0].t < now - 4000) hist.shift();
 		if (nfCollect) nfCollect.push(rm);
+		track.add(now, pk, rm); drawHist();
 		drawMeter(lv);
 		$('mk-pk').textContent = M.fmtDb(Math.max.apply(null, lv.map(function (x) { return x.d; })));
 		$('mk-rms').textContent = M.fmtDb(Math.max.apply(null, lv.map(function (x) { return x.rs; })));
@@ -277,6 +296,7 @@ if (typeof module !== 'undefined') module.exports = MESMic;
 		for (var d = M.FLOOR; d <= 0; d += 5) { var xx = X(d); c.fillRect(Math.round(xx), yb, 1, 4); if (d % 10 === 0 || W > 700) { c.textAlign = d === 0 ? 'right' : d === M.FLOOR ? 'left' : 'center'; c.fillText(String(d), xx, yb + 5); } }
 	}
 	if (window.ResizeObserver) new ResizeObserver(function () { drawMeter([]); }).observe(mc.parentNode);
+	if (window.ResizeObserver) new ResizeObserver(function () { if (!stream) drawHist(); takes.forEach(function (t) { if (t.env) drawWave(t); }); }).observe($('mk-hist'));
 
 	/* ---------- noise floor ---------- */
 	$('mk-nf').onclick = function () {
@@ -293,40 +313,93 @@ if (typeof module !== 'undefined') module.exports = MESMic;
 	};
 	function spGap() { var sp = M.speechLevel(hist.map(function (h) { return h.r; }), floorDb); return sp.db != null && floorDb != null ? ' Your voice was ' + Math.round(sp.db - floorDb) + ' dB above it (30+ is good).' : ''; }
 
-	/* ---------- record 10 s ---------- */
-	var rec = null, recUrl = null;
+	/* ---------- hear myself (headphones) ---------- */
+	var mon = null;
+	function monitor() {
+		if (mon) { try { mon.disconnect(); } catch (e) {} mon = null; }
+		if (!src || !$('mk-mon').checked) return;
+		mon = ctx.createGain(); mon.gain.value = 1; src.connect(mon); mon.connect(ctx.destination);
+	}
+	$('mk-mon').onchange = function () { if (this.checked && !stream) toast('It starts with the microphone'); monitor(); };
+
+	/* ---------- level over time ---------- */
+	var hc = $('mk-hist'), track = new M.Track(100, 300000), hx = null;
+	function segPaint(id, attr, v) { [].forEach.call($(id).children, function (b) { b.setAttribute('aria-pressed', String(+b.getAttribute(attr) === v)); }); }
+	$('mk-span').onclick = function (e) { var b = e.target.closest('[data-s]'); if (!b) return; S.span = +b.getAttribute('data-s'); save(); segPaint('mk-span', 'data-s', S.span); drawHist(); };
+	segPaint('mk-span', 'data-s', S.span);
+	function drawHist() {
+		var W = hc.clientWidth, H = hc.clientHeight, dpr = window.devicePixelRatio || 1; if (!W || !H) return;
+		if (hc.width !== Math.round(W * dpr) || hc.height !== Math.round(H * dpr)) { hc.width = Math.round(W * dpr); hc.height = Math.round(H * dpr); }
+		var c = hc.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+		var L = 34, Tp = 6, B = 18, w = W - L - 6, h = H - Tp - B, l = track.list, end = l.length ? l[l.length - 1].t : 0, span = S.span * 1000, t0 = end - span, muted = cssv('--mk-muted', '#5b6573');
+		var X = function (t) { return L + (t - t0) / span * w; }, Y = function (db) { return Tp + h * (1 - Math.max(0, Math.min(1, (db - M.FLOOR) / -M.FLOOR))); };
+		c.font = '11px system-ui, sans-serif'; c.fillStyle = 'rgba(37,99,235,0.22)'; c.fillRect(L, Y(M.TARGET.rmsIdealHi), w, Y(M.TARGET.rmsIdealLo) - Y(M.TARGET.rmsIdealHi));
+		c.textAlign = 'right'; c.textBaseline = 'middle'; c.lineWidth = 1;
+		for (var d = 0; d >= M.FLOOR; d -= 10) { c.strokeStyle = d ? cssv('--mk-grid', '#dfe4ea') : '#ef4444'; c.beginPath(); c.moveTo(L, Math.round(Y(d)) + 0.5); c.lineTo(W - 6, Math.round(Y(d)) + 0.5); c.stroke(); c.fillStyle = muted; if (d % 20 === 0) c.fillText(String(d), L - 5, Y(d)); }
+		c.textBaseline = 'alphabetic'; c.textAlign = 'left'; c.fillText('-' + (S.span < 60 ? S.span + ' s' : S.span / 60 + ' min'), L, H - 5); c.textAlign = 'right'; c.fillText('now', W - 6, H - 5);
+		if (!l.length) { c.textAlign = 'center'; c.fillText('Start the microphone to see your level here', L + w / 2, Tp + h / 2); return; }
+		var vis = l.filter(function (p) { return p.t >= t0; }), bw = Math.max(1, w * 100 / span + 0.5);
+		vis.forEach(function (p) { if (p.p <= M.FLOOR) return; c.fillStyle = p.p >= M.TARGET.clip ? '#ef4444' : cssv('--mk-pale', 'rgba(124,58,237,0.28)'); c.fillRect(X(p.t), Y(p.p), bw, Tp + h - Y(p.p)); });
+		c.strokeStyle = cssv('--mk-line', '#6d28d9'); c.lineWidth = 2; c.lineJoin = 'round'; c.beginPath(); vis.forEach(function (p, i) { var y = Y(p.r); if (i) c.lineTo(X(p.t), y); else c.moveTo(X(p.t), y); }); c.stroke();
+		if (hx != null) {
+			var t = t0 + (hx - L) / w * span, best = null; vis.forEach(function (p) { if (!best || Math.abs(p.t - t) < Math.abs(best.t - t)) best = p; });
+			if (best && Math.abs(best.t - t) < 1500) { c.strokeStyle = muted; c.lineWidth = 1; c.beginPath(); c.moveTo(X(best.t), Tp); c.lineTo(X(best.t), Tp + h); c.stroke(); $('mk-hread').textContent = ((end - best.t) / 1000).toFixed(1) + ' s ago: average ' + M.fmtDb(best.r) + ', peak ' + M.fmtDb(best.p) + ' dBFS'; }
+		}
+	}
+	function hmove(e) { hx = e.clientX - hc.getBoundingClientRect().left; if (!stream) drawHist(); }
+	hc.addEventListener('pointermove', hmove); hc.addEventListener('pointerdown', hmove);
+	hc.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') { hx = null; $('mk-hread').textContent = ''; if (!stream) drawHist(); } });
+
+	/* ---------- record + compare takes ---------- */
+	var rec = null, takes = [], takeN = 0;
+	function recLabel() { if (!rec || rec.state !== 'recording') $('mk-rec').textContent = '● Record ' + S.len + ' s'; segPaint('mk-len', 'data-l', S.len); }
+	$('mk-len').onclick = function (e) { var b = e.target.closest('[data-l]'); if (!b) return; S.len = +b.getAttribute('data-l'); save(); recLabel(); };
+	recLabel();
 	$('mk-rec').onclick = function () {
 		if (!stream) { toast('Start the microphone first'); return; }
 		if (rec && rec.state === 'recording') { rec.stop(); return; }
 		if (!window.MediaRecorder) { $('mk-recst').textContent = 'This browser cannot record audio.'; return; }
-		var chunks = [], t0 = Date.now(), btn = this;
+		var chunks = [], t0 = Date.now(), btn = this, len = S.len, dv = $('mk-dev'), who = dv.selectedIndex >= 0 ? dv.options[dv.selectedIndex].textContent : '';
 		try { rec = new MediaRecorder(stream); } catch (e) { $('mk-recst').textContent = 'Could not start recording.'; return; }
 		rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
 		rec.onstop = function () {
-			clearInterval(tick); btn.textContent = '● Record 10 s'; btn.classList.remove('mk-on');
+			clearInterval(tick); btn.classList.remove('mk-on'); recLabel();
 			var blob = new Blob(chunks, { type: rec.mimeType || 'audio/webm' });
-			if (recUrl) URL.revokeObjectURL(recUrl); recUrl = URL.createObjectURL(blob);
-			var au = $('mk-audio'); au.src = recUrl; au.hidden = false;
 			$('mk-recst').textContent = 'Done. Press play (headphones help).';
+			var tk = { n: ++takeN, who: who, url: URL.createObjectURL(blob), ext: /mp4/.test(blob.type) ? 'm4a' : /ogg/.test(blob.type) ? 'ogg' : 'webm', a: null, env: null };
+			takes.unshift(tk); if (takes.length > 12) URL.revokeObjectURL(takes.pop().url);
+			drawTakes();
 			blob.arrayBuffer().then(function (ab) { return new Promise(function (ok, no) { var p = ctx.decodeAudioData(ab, ok, no); if (p && p.then) p.then(ok, no); }); }).then(function (buf) {
 				var chs = []; for (var i = 0; i < buf.numberOfChannels; i++) chs.push(buf.getChannelData(i));
-				var a = M.analyse(chs, buf.sampleRate);
-				$('mk-recinfo').textContent = a.seconds.toFixed(1) + ' s · loudest peak ' + M.fmtDb(a.peak) + ' dBFS · average ' + M.fmtDb(a.rms) + ' dBFS' + (a.clips ? ' · ' + a.clips + ' clipped samples' : ' · no clipping');
-				drawWave(chs[0]);
-			}).catch(function () { $('mk-recinfo').textContent = ''; $('mk-wave').hidden = true; });
+				tk.a = M.takeStats(chs, buf.sampleRate); tk.env = M.envelope(chs[0], 900); drawTakes();
+			}).catch(function () { /* the clip still plays */ });
 		};
 		rec.start(); btn.textContent = '■ Stop recording'; btn.classList.add('mk-on');
-		var tick = setInterval(function () { var s = (Date.now() - t0) / 1000; $('mk-recst').textContent = 'Recording… ' + Math.max(0, 10 - s).toFixed(0) + ' s left'; if (s >= 10 && rec.state === 'recording') rec.stop(); }, 200);
+		var tick = setInterval(function () { var s = (Date.now() - t0) / 1000; $('mk-recst').textContent = 'Recording… ' + Math.max(0, len - s).toFixed(0) + ' s left'; if (s >= len && rec.state === 'recording') rec.stop(); }, 200);
 	};
-	function drawWave(d) {
-		var cv = $('mk-wave'); cv.hidden = false;
-		var W = cv.parentNode.clientWidth - 2, H = 110, dpr = window.devicePixelRatio || 1; cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+	function drawTakes() {
+		var box = $('mk-takes');
+		takes.forEach(function (t) {
+			if (!t.el) {
+				t.el = document.createElement('div'); t.el.className = 'mk-take'; t.el.innerHTML = '<div class="mk-th"><b>Take ' + t.n + '</b> <small>' + esc(t.who) + '</small><span class="mk-tb"><a class="mk-tl" download="mic-take-' + t.n + '.' + t.ext + '" href="' + t.url + '">Download</a><button type="button" class="mk-tl" aria-label="Delete take ' + t.n + '">Delete</button></span></div><canvas class="mk-wave" role="img" aria-label="Waveform of take ' + t.n + '" hidden></canvas><audio controls preload="metadata" src="' + t.url + '"></audio><p class="mk-recinfo"></p>';
+				t.el.querySelector('button').onclick = function () { URL.revokeObjectURL(t.url); t.el.remove(); takes.splice(takes.indexOf(t), 1); };
+			}
+			if (t.env) drawWave(t);
+		});
+		takes.slice().reverse().forEach(function (t) { if (t.el.parentNode !== box) box.insertBefore(t.el, box.firstChild); });
+		[].slice.call(box.children).forEach(function (el) { if (!takes.some(function (t) { return t.el === el; })) el.remove(); });
+	}
+	function drawWave(t) {
+		var cv = t.el.querySelector('canvas'), d = t.env, a = t.a; cv.hidden = false;
+		var W = cv.clientWidth || 300, H = 90, dpr = window.devicePixelRatio || 1; cv.width = W * dpr; cv.height = H * dpr;
 		var c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
 		c.fillStyle = cssv('--mk-wavebg', '#f1f4f8'); c.fillRect(0, 0, W, H);
-		var mid = H / 2, env = M.envelope(d, W);
-		c.fillStyle = 'rgba(239,68,68,0.15)'; c.fillRect(0, 0, W, mid * (1 - M.dbToLin(-3))); c.fillRect(0, H - mid * (1 - M.dbToLin(-3)), W, mid * (1 - M.dbToLin(-3)));
+		var mid = H / 2, m3 = mid * (1 - M.dbToLin(-3));
+		c.fillStyle = 'rgba(239,68,68,0.15)'; c.fillRect(0, 0, W, m3); c.fillRect(0, H - m3, W, m3);
 		c.fillStyle = cssv('--mk-wave', '#2563eb');
-		env.forEach(function (e, x) { var y1 = mid - e[1] * mid, y2 = mid - e[0] * mid; c.fillRect(x, y1, 1, Math.max(1, y2 - y1)); });
+		d.forEach(function (e, i) { var y1 = mid - e[1] * mid, y2 = mid - e[0] * mid; c.fillRect(i / d.length * W, y1, W / d.length + 0.5, Math.max(1, y2 - y1)); });
+		t.el.querySelector('.mk-recinfo').innerHTML = a.seconds.toFixed(1) + ' s · ' + (a.speech != null ? 'talking <b>' + M.fmtDb(a.speech) + '</b>' : 'average <b>' + M.fmtDb(a.rms) + '</b>') + ' · loudest peak <b>' + M.fmtDb(a.peak) + '</b>' + (a.floor != null ? ' · room noise <b>' + (a.floor < -90 ? 'under -90' : M.fmtDb(a.floor)) + '</b>' : '') + ' dBFS' +
+			(a.speech != null && a.floor > -90 && a.floor != null ? ' · voice ' + Math.round(a.speech - a.floor) + ' dB above the noise' : '') + (a.clips ? ' · <b class="mk-badt">' + a.clips + ' clipped samples</b>' : ' · no clipping');
 	}
 
 	/* ---------- spectrogram ---------- */
@@ -345,6 +418,8 @@ if (typeof module !== 'undefined') module.exports = MESMic;
 			sctx.fillStyle = heat(v); sctx.fillRect(W - 2, y, 2, 1);
 		}
 	}
+	sc.addEventListener('pointermove', specRead); sc.addEventListener('pointerdown', specRead);
+	function specRead(e) { var r = sc.getBoundingClientRect(), hi = Math.min(16000, ctx ? ctx.sampleRate / 2 : 16000); $('mk-sread').textContent = 'About ' + M.fmtHz(Math.round(M.freqAt((e.clientY - r.top) / r.height, 40, hi))) + '. Power hum is 50 or 60 Hz, most of a voice 100 Hz to 4 kHz, hiss above that.'; }
 	function heat(v) { var r = Math.round(255 * Math.min(1, v * 1.8)), g = Math.round(255 * Math.max(0, Math.min(1, v * 1.8 - 0.6))), b = Math.round(255 * Math.max(0, 0.5 - v) * 1.2 + (v > 0.85 ? (v - 0.85) * 1500 : 0)); return 'rgb(' + r + ',' + g + ',' + Math.min(255, b) + ')'; }
 
 	/* ---------- speaker test ---------- */
@@ -386,11 +461,12 @@ if (typeof module !== 'undefined') module.exports = MESMic;
 	function panels() {
 		if (!window.MESPanel) { if (document.readyState !== 'complete') setTimeout(panels, 200); return; }
 		window.MESPanel.add($('mk-metersec'), { bar: $('mk-mbtns'), onChange: function () { drawMeter([]); } });
+		window.MESPanel.add($('mk-histsec'), { bar: $('mk-hbtns'), onChange: function () { drawHist(); } });
 		window.MESPanel.add($('mk-specsec'), { bar: $('mk-sbtns'), onChange: function () { sc.width = 0; } });
 	}
 	panels();
 	document.addEventListener('visibilitychange', function () { if (document.hidden && rec && rec.state === 'recording') rec.stop(); });
 	window.addEventListener('pagehide', function () { stopMic(); stopOut(); });
-	drawMeter([]);
+	drawMeter([]); drawHist();
 	if (navigator.permissions && navigator.permissions.query) navigator.permissions.query({ name: 'microphone' }).then(function (p) { if (p.state === 'granted') $('mk-go').textContent = '🎙 Start the microphone (already allowed)'; }, function () {});
 })();

@@ -373,8 +373,8 @@ APPS = {
     # lib.js = MESMic, tests tool_apps_src/mic-test-tests.js. Audio never leaves the browser.
     "mic-test": dict(title="MES Mic Test", page_title="Mic Test: Check Your Microphone Level in dBFS (OBS, Yeti, Mac)",
                      tag="See your real microphone level.", accent="#7c3aed", dark="#5b21b6", tint="#efe7fd",
-                     desc="Free online mic test: see your microphone's real input level in dBFS on an OBS-style meter, find out if you are too quiet or clipping, measure room noise, record and play back 10 seconds, and test your speakers left and right. Private.",
-                     js_v="1"),
+                     desc="Free online mic test: see your microphone's real input level in dBFS on an OBS-style meter, find out if you are too quiet or clipping, measure room noise, record and compare takes, and test your speakers left and right. Private.",
+                     js_v="2"),
     # MES Video Database (2026-10-30, mes.fm/database): every public MES video with its links on YouTube, Hive, 3Speak, Rumble, Odysee, BitChute,
     # Telegram, mes.fm and the PDF notes; search, series / topic / platform chips, sort, Grid / List / Table, share links (?q=&s=&p=&yr=&sort=&view=).
     # Data = mes.fm/database/data.json from update_video_database.py (the owner's xlsx + the repo's YouTube / Hive lists + yt-dlp); lib.js = MESVDB,

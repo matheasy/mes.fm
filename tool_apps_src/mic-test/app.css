@@ -1,4 +1,4 @@
-	.mk {--mk-fg:#222;--mk-muted:#5b6573;--mk-wavebg:#f1f4f8;--mk-wave:#2563eb;}
+	.mk {--mk-fg:#222;--mk-muted:#5b6573;--mk-wavebg:#f1f4f8;--mk-wave:#2563eb;--mk-grid:#dfe4ea;--mk-line:#6d28d9;--mk-pale:rgba(124,58,237,0.28);}
 	:where(#mk) :is(div, span, p, label, dd, dt, li) {color:inherit;}
 	#mk {color:#222;}
 	.mk-priv {margin:0 0 0.8em;color:#4b5563;}
@@ -30,8 +30,8 @@
 	.mk-check {display:flex;gap:0.5em;align-items:center;cursor:pointer;margin:0.35em 0;min-height:32px;}
 	.mk-check input {width:1.15em;height:1.15em;accent-color:var(--accent);}
 	.mk-nfout {line-height:1.45;}
-	.mk-wave {display:block;margin-top:0.8em;border-radius:0.4em;max-width:100%;}
-	#mk-audio {display:block;margin-top:0.6em;width:100%;max-width:32em;} #mk-audio[hidden], .mk-wave[hidden] {display:none;}
+	.mk-wave {display:block;width:100%;height:90px;margin-top:0.5em;border-radius:0.4em;max-width:100%;}
+	.mk-take audio {display:block;margin-top:0.5em;width:100%;height:40px;} .mk-wave[hidden] {display:none;}
 	.mk-recinfo:empty {display:none;} .mk-recinfo {margin:0.5em 0 0;color:#4b5563;}
 	.mk-spec {display:block;width:100%;height:12em;background:#000;border-radius:0.4em;}
 	#mk-specsec.mes-pfill .mk-spec {flex:1 1 auto;height:auto;}
@@ -39,7 +39,7 @@
 	.mk-spkst {margin-top:0.6em;min-height:1.4em;font-weight:600;}
 	#mk-vol {width:14em;max-width:100%;accent-color:var(--accent);}
 	@media (max-width:600px) { .mk-rv {font-size:1.3em;} .mk-r {min-width:5.5em;} .mk-big {width:100%;} }
-	body.dark-mode #mk.mk {color:#e3e7ec;--mk-fg:#e3e7ec;--mk-muted:#a7b1bd;--mk-wavebg:#11161c;--mk-wave:#60a5fa;}
+	body.dark-mode #mk.mk {color:#e3e7ec;--mk-fg:#e3e7ec;--mk-muted:#a7b1bd;--mk-wavebg:#11161c;--mk-wave:#60a5fa;--mk-grid:#2f3640;--mk-line:#c4a5ff;--mk-pale:rgba(167,139,250,0.35);}
 	body.dark-mode #mk .mk-priv, body.dark-mode #mk .mk-info, body.dark-mode #mk .mk-recinfo, body.dark-mode #mk .mk-rl, body.dark-mode #mk .mk-ru {color:#a7b1bd;}
 	body.dark-mode #mk .mk-verdict {background:#1f2329;border-color:#3a414b;}
 	body.dark-mode #mk .mk-v--good {border-color:#22c55e;background:#10261a;} body.dark-mode #mk .mk-v--good .mk-vw {color:#4ade80;}
@@ -49,3 +49,15 @@
 	body.dark-mode #mk .mk-clip.on {background:#dc2626;border-color:#f87171;color:#fff;}
 	body.dark-mode #mk #mk-err {color:#f87171;}
 	body.dark-mode #mk .mk-big.mk-on, body.dark-mode #mk #mk-rec.mk-on {background:#dc2626;border-color:#dc2626;color:#fff;}
+	#mk .mk-h {margin-top:0;}
+	.mk-hist {display:block;width:100%;height:11em;touch-action:pan-y;}
+	#mk-histsec.mes-pfill .mk-hist {flex:1 1 auto;height:auto;min-height:8em;}
+	.mk-row {display:flex;flex-wrap:wrap;gap:0.5em 1em;align-items:center;margin-bottom:0.4em;}
+	.mk-hread, .mk-sread {font-size:0.92em;color:#4b5563;min-height:1.4em;font-variant-numeric:tabular-nums;} .mk-sread {margin:0.4em 0 0;}
+	.mk-spec {touch-action:pan-y;cursor:crosshair;}
+	.mk-take {border-top:1px solid var(--mk-grid);margin-top:0.9em;padding-top:0.7em;}
+	.mk-th {display:flex;flex-wrap:wrap;gap:0.2em 0.6em;align-items:baseline;} #mk .mk-th small {color:var(--mk-muted);}
+	.mk-tb {margin-left:auto;display:inline-flex;gap:0.4em;} .mk-tl {font:inherit;font-size:0.88em;border:1px solid #c3c9d2;background:transparent;color:inherit !important;border-radius:1em;padding:0.35em 0.85em;cursor:pointer;text-decoration:none;}
+	#mk .mk-badt {color:#b91c1c;} body.dark-mode #mk .mk-badt {color:#f87171;}
+	body.dark-mode #mk .mk-hread, body.dark-mode #mk .mk-sread {color:#a7b1bd;} body.dark-mode #mk .mk-tl {border-color:#4a515b;}
+	@media (pointer:coarse) {#mk .tu-seg button, .mk-tl {min-height:38px;}}
