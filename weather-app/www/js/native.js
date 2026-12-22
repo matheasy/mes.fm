@@ -21,5 +21,8 @@
 			return G.getCurrentPosition({ enableHighAccuracy: false, timeout: 20000, maximumAge: 600000 });
 		}).then(ok, no);
 	} };
+	// the clock and battery follow the phone's light / dark switch while the app is open too (Capacitor sets them only at launch)
+	var B = C && C.Plugins && C.Plugins.SystemBars, dark = window.matchMedia && matchMedia("(prefers-color-scheme: dark)");
+	if (B && B.setStyle && dark && dark.addEventListener) dark.addEventListener("change", function () { B.setStyle({ style: dark.matches ? "DARK" : "LIGHT" }).catch(function () { /* older system */ }); });
 	if (S) H.share = function (o) { S.share(o).catch(function () { /* closed */ }); };
 })();
