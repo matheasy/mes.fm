@@ -5,13 +5,22 @@
   <link>https://mes.fm/tools</link>
   <description>New free calculators and tools on mes.fm.</description>
   <language>en</language>
-  <lastBuildDate>Tue, 22 Dec 2026 06:36:27 GMT</lastBuildDate>
+  <lastBuildDate>Tue, 22 Dec 2026 07:36:57 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/tools.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>New MES Calculators &amp; Tools</title><link>https://mes.fm/tools</link></image>
   <podcast:guid>d20538e6-7ed6-5439-8d17-06a28a7778f2</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Weather Forecast in Plain Words</title>
+    <link>https://mes.fm/weather</link>
+    <guid isPermaLink="true">https://mes.fm/weather</guid>
+    <pubDate>Tue, 22 Dec 2026 07:36:57 GMT</pubDate>
+    <category>Tools</category>
+    <description>When the rain starts and stops, how cold it gets and what to take with you. Hour by hour and ten days for any town, with charts to slide along, official warnings, sunrise and the Moon.</description>
+    <media:thumbnail url="https://mes.fm/img/weather-logo.png"/>
+  </item>
   <item>
     <title>Optical Illusions</title>
     <link>https://mes.fm/optical-illusions</link>
@@ -452,15 +461,6 @@
     <category>Tools</category>
     <description>Get a YouTube video&#x27;s transcript with clickable times, make chapter timestamps for your description, download TXT, SRT or VTT. 3Speak, Odysee and files too.</description>
     <media:thumbnail url="https://mes.fm/img/transcript-logo.png"/>
-  </item>
-  <item>
-    <title>Quantum Computer Simulator</title>
-    <link>https://mes.fm/quantum-computing</link>
-    <guid isPermaLink="true">https://mes.fm/quantum-computing</guid>
-    <pubDate>Fri, 13 Nov 2026 18:39:16 GMT</pubDate>
-    <category>Tools</category>
-    <description>Drag gates onto up to 10 qubits and watch the state vector and Bloch sphere step by step: Bell, teleportation, Grover, QFT and Shor examples, shots and OpenQASM.</description>
-    <media:thumbnail url="https://mes.fm/img/quantum-computing-logo.png"/>
   </item>
 </channel>
 </rss>

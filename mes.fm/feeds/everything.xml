@@ -5,13 +5,22 @@
   <link>https://mes.fm</link>
   <description>New calculators, tools, posts, livestreams and videos from MES.</description>
   <language>en</language>
-  <lastBuildDate>Tue, 22 Dec 2026 06:36:27 GMT</lastBuildDate>
+  <lastBuildDate>Tue, 22 Dec 2026 07:36:57 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/everything.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>Everything new on MES</title><link>https://mes.fm</link></image>
   <podcast:guid>03507b1a-39b2-589d-a981-78282814b3f3</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Weather Forecast in Plain Words</title>
+    <link>https://mes.fm/weather</link>
+    <guid isPermaLink="true">https://mes.fm/weather</guid>
+    <pubDate>Tue, 22 Dec 2026 07:36:57 GMT</pubDate>
+    <category>Tools</category>
+    <description>When the rain starts and stops, how cold it gets and what to take with you. Hour by hour and ten days for any town, with charts to slide along, official warnings, sunrise and the Moon.</description>
+    <media:thumbnail url="https://mes.fm/img/weather-logo.png"/>
+  </item>
   <item>
     <title>Optical Illusions</title>
     <link>https://mes.fm/optical-illusions</link>
@@ -722,15 +731,6 @@
     <category>Hutchison Effect</category>
     <description>In this video, I have uploaded a rare August 24, 2003 interview by New Energy Times founder Steven Krivit with THE cold fusion / Low Energy Nuclear Reactions…</description>
     <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23xKvVLKmjjLcTPfGnpz4auLqBhhX4EQwzC7EcUq5XBmz3Y5SE4WpMm5RGWoavY7yiB1M.jpeg"/>
-  </item>
-  <item>
-    <title>Martin Fleischmann Recounts the 1985 &quot;Hole in the Floor&quot; Palladium Electrolysis Experiment</title>
-    <link>https://mes.fm/fleischmann-hole-in-the-floor</link>
-    <guid isPermaLink="true">https://mes.fm/fleischmann-hole-in-the-floor</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>Hutchison Effect</category>
-    <description>In this video, I have clipped out a short clip of the 2003 interview between Martin Fleischmann and Steven Krivit in which Martin discusses the 1985…</description>
-    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23y9AsJGvSeFwcyfCvm96ChMNfETJAVrfifK1n5BXTCQijLFi7HrtZJ4vFyfLkxNkNGWm.jpeg"/>
   </item>
 </channel>
 </rss>

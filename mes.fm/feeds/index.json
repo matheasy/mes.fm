@@ -9,9 +9,14 @@
    "group": "site",
    "url": "https://mes.fm/feeds/everything.xml",
    "count": 80,
-   "updated": "2026-12-21T23:36:27-07:00",
-   "newest": "Optical Illusions",
+   "updated": "2026-12-22T00:36:57-07:00",
+   "newest": "Weather Forecast in Plain Words",
    "latest": [
+    {
+     "t": "Weather Forecast in Plain Words",
+     "l": "https://mes.fm/weather",
+     "d": "2026-12-22"
+    },
     {
      "t": "Optical Illusions",
      "l": "https://mes.fm/optical-illusions",
@@ -31,11 +36,6 @@
      "t": "Gen. Wesley Clark Warns of a \"9/11 of AI\" in 2027 + His 2007 \"7 Countries in 5 Years\" Memo",
      "l": "https://mes.fm/wesley-clark-ai-911-2027",
      "d": "2026-12-18"
-    },
-    {
-     "t": "App Store Screenshot Maker",
-     "l": "https://mes.fm/app-screenshots",
-     "d": "2026-12-18"
     }
    ]
   },
@@ -48,9 +48,14 @@
    "group": "site",
    "url": "https://mes.fm/feeds/tools.xml",
    "count": 50,
-   "updated": "2026-12-21T23:36:27-07:00",
-   "newest": "Optical Illusions",
+   "updated": "2026-12-22T00:36:57-07:00",
+   "newest": "Weather Forecast in Plain Words",
    "latest": [
+    {
+     "t": "Weather Forecast in Plain Words",
+     "l": "https://mes.fm/weather",
+     "d": "2026-12-22"
+    },
     {
      "t": "Optical Illusions",
      "l": "https://mes.fm/optical-illusions",
@@ -70,11 +75,6 @@
      "t": "App Store Screenshot Maker",
      "l": "https://mes.fm/app-screenshots",
      "d": "2026-12-18"
-    },
-    {
-     "t": "Pet & Owner Lookalike",
-     "l": "https://mes.fm/pet-lookalike",
-     "d": "2026-12-16"
     }
    ]
   },
