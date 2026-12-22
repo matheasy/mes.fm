@@ -1728,7 +1728,9 @@
 		$("nt-showp").hidden = !!ui.panes && !ui.hs && !ui.hp;
 		$("nt-showside").hidden = !(ui.panes && ui.hs);
 		$("nt-hidepg").firstChild.nodeValue = ui.right ? "›" : "‹";
-		root.classList.toggle("nt-nobar", !!ui.nobar); $("nt-showbar").hidden = !ui.nobar;
+		root.classList.toggle("nt-nobar", !!ui.nobar); var hb = $("nt-hidebar");
+		$("nt-hidebari").textContent = ui.nobar ? "⌄" : "⌃"; $("nt-hidebart").textContent = ui.nobar ? "All tools" : "Less";
+		hb.setAttribute("aria-expanded", ui.nobar ? "false" : "true"); hb.title = ui.nobar ? "Show the whole toolbar (B)" : "Shrink the toolbar to one row with the main tools (B)";
 		$("nt-hidep").firstChild.nodeValue = ui.right ? "› " : "‹ ";
 		$("nt-tocp").hidden = !ui.toc; $("nt-tocbtn").setAttribute("aria-pressed", ui.toc ? "true" : "false");
 		[["sw", "--nt-sw"], ["pw", "--nt-pw"], ["tw", "--nt-tw"]].forEach(function (k) { if (ui[k[0]]) root.style.setProperty(k[1], ui[k[0]] + "px"); else root.style.removeProperty(k[1]); });
@@ -1737,14 +1739,15 @@
 	function setPanes(on) { ui.panes = on; ui.hs = ui.hp = false; if (on && narrow()) ui.toc = false; saveUi(); paintPanes(); setTimeout(function () { layout(); drawInkNow(); }, 0); }
 	/* each list can be hidden on its own; hiding the last one shown hides both (☰ / the edge tab bring them back) */
 	function hideCol(k) { ui[k] = true; saveUi(); paintPanes(); setTimeout(function () { layout(); drawInkNow(); }, 0); }
-	function setBar(on) { ui.nobar = !on; saveUi(); paintPanes(); closeMenus(); setTimeout(function () { placePenopt(); layout(); drawInkNow(); }, 0); if (!on) toast("Toolbar hidden. Press B or the ⌄ tab at the top to bring it back."); }
+	function setBar(on) { ui.nobar = !on; saveUi(); paintPanes(); closeMenus(); setTimeout(function () { placePenopt(); layout(); drawInkNow(); }, 0); $("nt-bar").scrollLeft = 0; }
 	function setToc(on) { ui.toc = on; if (on && narrow()) ui.panes = false; saveUi(); paintPanes(); }
 	$("nt-panes").onclick = function () { setPanes(!ui.panes); };
 	$("nt-hidep").onclick = function () { hideCol("hs"); };
 	$("nt-hidepg").onclick = function () { hideCol("hp"); };
 	$("nt-showside").onclick = function () { ui.hs = false; saveUi(); paintPanes(); setTimeout(function () { layout(); drawInkNow(); }, 0); };
-	$("nt-hidebar").onclick = function () { setBar(false); };
-	$("nt-showbar").onclick = function () { setBar(true); };
+	/* the one-row toolbar has no scroll bar: the mouse wheel moves it sideways */
+	$("nt-bar").addEventListener("wheel", function (e) { var b = $("nt-bar"); if (!ui.nobar || e.ctrlKey || e.target.closest(".nt-menu, .nt-penopt") || b.scrollWidth <= b.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; e.preventDefault(); b.scrollLeft += e.deltaY; }, { passive: false });
+	$("nt-hidebar").onclick = function () { setBar(!!ui.nobar); };
 	$("nt-showp").onclick = function () { setPanes(true); };
 	$("nt-flip").onclick = function () { ui.right = !ui.right; saveUi(); paintPanes(); toast(ui.right ? "The lists are on the right now." : "The lists are on the left now."); };
 	$("nt-tocbtn").onclick = function () { setToc(!ui.toc); };
@@ -1850,7 +1853,7 @@
 
 	/* ---------- one-key shortcuts you can change (Keyboard shortcuts window); saved in ui.keys = {action: key} ---------- */
 	var KEY_DEF = [["type", "Type tool", "t"], ["pen", "Pen (the last one used)", "p"], ["eraser", "Eraser (while held)", "e"], ["lasso", "Lasso", "l"], ["laser", "Laser pointer", "k"], ["hand", "Move the page", "h"],
-		["bar", "Hide / show the toolbar", "b"], ["panes", "Notebook and page lists", "\\"], ["toc", "Contents of this page", "o"], ["help", "How Notes works", "?"], ["keys", "Keyboard shortcuts", "/"]];
+		["bar", "Small / whole toolbar", "b"], ["panes", "Notebook and page lists", "\\"], ["toc", "Contents of this page", "o"], ["help", "How Notes works", "?"], ["keys", "Keyboard shortcuts", "/"]];
 	var KEY_RUN = {
 		type: function () { setTool("type"); }, pen: function () { setTool("pen", ui.pens[ui.pen] && ui.pens[ui.pen].k === "pen" ? ui.pen : 0); },
 		eraser: function () { setTool("eraser"); }, lasso: function () { setTool("lasso"); }, laser: function () { setTool("laser"); }, hand: function () { setTool("hand"); },

@@ -545,6 +545,5 @@
 			if (!rec || !document.fullscreenElement || fsTold) return; fsTold = true;
 			api.toast("While this tab is shared, the browser keeps full screen inside the tab. For the whole screen press F11 (Ctrl+Cmd+F on a Mac).");
 		});
-		$("nt-recshow").onclick = function () { api.showBar(); };
 	};
 })();

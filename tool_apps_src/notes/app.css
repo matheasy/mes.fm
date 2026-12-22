@@ -97,18 +97,27 @@
 	#nt .nt-pagesp {width:var(--nt-pw, 15em); flex:none; display:flex; flex-direction:column; background:var(--nt-side2); border-right:1px solid var(--nt-line); position:relative; min-height:0;}
 	#nt.nt-nopanes .nt-side, #nt.nt-nopanes .nt-pagesp {display:none;}
 	#nt.nt-noside .nt-side, #nt.nt-nopages .nt-pagesp {display:none;}
-	#nt.nt-nobar .nt-bar {display:none;}
-	/* toolbar hidden while recording: a slim strip with only the record controls stays above the page (outside what is filmed) */
-	#nt.nt-nobar.nt-recording .nt-bar {display:flex; flex-wrap:nowrap; justify-content:center; padding:0.15em 0.5em; overflow:visible;}
-	#nt.nt-nobar.nt-recording .nt-bar > :not(#nt-recbar) {display:none !important;}
-	#nt.nt-nobar.nt-recording .nt-showbar {display:none;}
-	#nt .nt-recshow {display:none;}
-	#nt.nt-nobar .nt-recshow {display:inline-flex; color:inherit;}
+	/* the button that shrinks the toolbar to one row and brings the rest back: always the first thing in the bar */
+	#nt .nt-barbtn {order:-2; border-color:var(--nt-acc); background:var(--nt-sel); font-weight:600; padding:0 0.7em; margin-right:0.25em;}
+	#nt .nt-barbtn:hover, #nt .nt-barbtn:focus-visible {background:var(--nt-hov); box-shadow:0 0 0 1px var(--nt-acc);}
+	/* small toolbar: one row (it scrolls sideways when the window is narrow) with undo, pens, text, insert and record */
+	#nt.nt-nobar .nt-bar {flex-wrap:nowrap; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; padding:0.2em 0.5em;} /* no scroll bar: it would change the height, and so the filmed page, when a recording starts (the wheel scrolls it) */
+	#nt.nt-nobar .nt-bar > *, #nt.nt-nobar .nt-tools, #nt.nt-nobar .nt-pens, #nt.nt-nobar .nt-fmt {flex:none; flex-wrap:nowrap;}
+	#nt.nt-nobar .nt-bar > .nt-grow {flex:1 1 0;}
+	#nt.nt-nobar .nt-bar > .nt-penopt {flex-wrap:wrap;}
+	#nt.nt-nobar .nt-barbtn {position:sticky; left:0; z-index:2;}
+	#nt.nt-nobar .nt-recbar {order:-1;}
+	#nt.nt-nobar #nt-recbtn {position:sticky; right:0; z-index:2; background:var(--nt-card); border-color:var(--nt-line);}
+	#nt.nt-nobar :is(#nt-panes, #nt-tocbtn, #nt-tocbtn + .nt-sep, .nt-zoom, #nt-keysbtn, #nt-helpbtn, .mes-pbtns, .mcl-asw, .mcl-btn),
+	#nt.nt-nobar .nt-bar > .nt-dd:has(#nt-viewbtn, #nt-filebtn),
+	#nt.nt-nobar .nt-fmt :is([data-cmd="strikeThrough"], [data-cmd="superscript"], [data-cmd="subscript"], [data-cmd="removeFormat"]) {display:none;}
+	#nt.nt-nobar .nt-tools .nt-lbl {display:none;}
+	@media (max-width:1850px) {
+		#nt.nt-nobar.nt-recording .nt-fmt :is([data-cmd="insertUnorderedList"], [data-cmd="insertOrderedList"], [data-cmd="ntOutdent"], [data-cmd="ntIndent"], [data-cmd="link"], .nt-ffbtn),
+		#nt.nt-nobar.nt-recording :is(.nt-recsecb, #nt-insbtn) .nt-lbl {display:none;}
+	}
 	/* its own stacking context, so Element Capture can film just the page */
 	#nt .nt-stage {isolation:isolate;}
-	#nt .nt-showbar {position:absolute; left:50%; top:0; transform:translateX(-50%); z-index:30; display:inline-flex; align-items:center; gap:0.35em; padding:0.15em 0.9em 0.3em; border:1px solid var(--nt-line); border-top:0; border-radius:0 0 0.6em 0.6em; background:var(--nt-card); color:var(--nt-ink); font:inherit; font-size:0.82em; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,0.18); opacity:0.75;}
-	#nt .nt-showbar:hover, #nt .nt-showbar:focus-visible {opacity:1; background:var(--nt-hov);}
-	#nt .nt-showbar[hidden] {display:none;}
 	#nt .nt-szh {display:inline-flex; max-width:100%; color:var(--nt-ink); margin-left:0.3em;}
 	#nt .nt-fszmenu {padding:0.6em 0.7em; color:var(--nt-ink);}
 	#nt .nt-fszmenu .mes-size {max-width:min(22em, 88vw);}
@@ -364,10 +373,6 @@
 		body.nt-printing > *:not(#nt-print) {display:none !important;}
 		#nt-print {position:relative !important; display:block !important;}
 	}
-	/* while recording the "show the toolbar" tab is invisible until the pointer is on it, so it stays out of the video */
-	html[data-mes-rec] #nt .nt-showbar {opacity:0;}
-	html[data-mes-rec=""] #nt .nt-showbar {opacity:0.75;}
-	html[data-mes-rec] #nt .nt-showbar:hover, html[data-mes-rec] #nt .nt-showbar:focus-visible {opacity:1;}
 	#nt .nt-pop kbd {background:var(--nt-side2); color:var(--nt-ink); border:1px solid var(--nt-line); border-radius:0.3em; padding:0 0.35em; font:inherit; font-size:0.9em;}
 
 	#nt .nt-hgrid {display:grid; grid-template-columns:repeat(auto-fit, minmax(19em, 1fr)); gap:0.4em 1.2em;}
