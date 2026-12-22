@@ -402,6 +402,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	.cs-pop {position:absolute;right:0.6em;top:3.3em;z-index:6;background:rgba(12,16,24,0.9);color:var(--cs-ink);border:1px solid var(--cs-line);border-radius:0.6em;padding:0.6em 0.8em;font-size:0.82em;display:flex;flex-direction:column;gap:0.25em;max-width:min(20em, 90%);backdrop-filter:blur(6px);}
 	.cs-pop b {margin-top:0.3em;color:var(--cs-ink);}
 	.cs-prow {display:flex;align-items:center;gap:0.4em;color:var(--cs-ink);}
+	.cs-card .cs-prow {color:inherit;}   /* in a page card, not on the picture: the picture's white ink was invisible in light mode */
 	.cs-prow input[type=range] {flex:1;min-width:6em;}
 	.cs-pop .cs-mini {align-self:flex-end;margin-top:0.3em;color:var(--cs-ink);border-color:var(--cs-line);}
 	.cs-hide-info .cs-hud > :not(.cs-lap) {display:none !important;}
@@ -586,7 +587,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	.cs-peasy:not(.cs-pground) .cs-touch #cs-t-fbrk {display:none;}
 	.cs-touch .cs-t-pmode {background:rgba(77,171,247,0.45);font-size:0.72em;}
 	.cs-touch .cs-t-pmode small {font-size:0.62em;display:block;color:#fff;opacity:0.85;}
-	.cs-fhelp {position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:7;background:rgba(12,16,24,0.9);color:#f2f5fa;border:1px solid rgba(255,255,255,0.3);border-radius:0.8em;padding:0.7em 2.2em 0.7em 1em;font-size:0.86em;max-width:min(30em, 92%);max-height:88%;overflow:auto;backdrop-filter:blur(6px);box-shadow:0 6px 24px rgba(0,0,0,0.4);}
+	.cs-fhelp {position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:7;background:rgba(12,16,24,0.9);color:#f2f5fa;border:1px solid rgba(255,255,255,0.3);border-radius:0.8em;padding:0.7em 2.2em 0.7em 1em;font-size:0.86em;width:max-content;max-width:min(30em, 92%);max-height:88%;overflow:auto;backdrop-filter:blur(6px);box-shadow:0 6px 24px rgba(0,0,0,0.4);}
 	.cs-fhelp[hidden] {display:none;}
 	.cs-fhelp b, .cs-fhelp li, .cs-fhelp span {color:#f2f5fa;}
 	.cs-fhelp ul {margin:0.35em 0 0.5em;padding-left:1.1em;}
@@ -655,6 +656,8 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 
 	/* quick hide: a small ✕ on each on-screen box, a ▸ pill where it was to bring it back */
 	.cs-hx {position:absolute;top:0.25em;right:0.25em;width:1.7em;height:1.7em;padding:0;border-radius:50%;border:0;background:rgba(255,255,255,0.12);color:#f2f5fa;font:inherit;font-size:0.8em;line-height:1;cursor:pointer;pointer-events:auto;opacity:0.7;z-index:1;}
+	.cs-has-touch .cs-hx::after {content:"";position:absolute;inset:-10px;}   /* a finger-sized target round the small ✕ */
+	html body.dark-mode #cs .cs-pop .cs-nbtn {color:#fff;}
 	.cs-hx:hover, .cs-hx:focus-visible {opacity:1;background:rgba(255,255,255,0.28);}
 	.cs-hud {padding-right:2.2em;}
 	.cs-nlogw {position:relative;align-self:flex-start;max-width:100%;padding-right:1.9em;}
@@ -826,6 +829,25 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#cs-planebtn[aria-expanded="true"] {background:#ffd23f;color:#1a1a1a;}
 	.cs-rgbtns {display:flex;gap:0.35em;flex-wrap:wrap;pointer-events:auto;}
 	.cs-rgbtns .cs-rgre[hidden] {display:none;}
+
+/* helicopter: flaps and wheel brakes mean nothing on skids (2026-12-15) */
+.cs-heli #cs-t-flap, .cs-heli #cs-t-fbrk { display: none; }
+.cs-heli .cs-frow:has(#cs-fflap) { display: none; }
+	/* phones (2026-12-21): the picture must not scroll inside its box. panel-view.js gives the stage overflow:auto when a phone is held sideways, and the
+	   map's ••• hanging out below then let a swipe slide the whole picture up. clip = not even a script or a focused field can scroll it */
+	#cs .cs-stage {overflow:hidden;overflow:clip;}
+	/* the ✕ of every pop-up on the picture: stays in the corner while the pop-up scrolls */
+	.cs-popx {position:sticky;top:0;align-self:flex-end;flex:none;z-index:3;width:2.2em;height:2.2em;margin:0 -0.25em -2.2em auto;padding:0;border:1px solid rgba(255,255,255,0.35);border-radius:50%;background:#2b3444;color:#f2f5fa;font:inherit;font-size:1em;font-weight:700;line-height:1;cursor:pointer;}
+	.cs-popx:hover {background:#d9480f;}
+	.cs-popx + b {padding-right:2.6em;min-height:1.9em;}
+	html body.dark-mode #cs .cs-popx {background:#2b3444;color:#f2f5fa;border-color:rgba(255,255,255,0.35);}
+	html body.dark-mode #cs .cs-popx:hover {background:#d9480f;}
+	.cs-has-touch .cs-popx {width:40px;height:40px;margin-bottom:-40px;} .cs-has-touch .cs-popx + b {padding-right:46px;min-height:34px;}
+	.cs-has-touch .cs-helpx, .cs-has-touch #cs-mlx {min-width:40px;min-height:40px;}
+	.cs-has-touch .cs-fhelp {padding-right:46px;}
+	/* touch: pop-ups start under the picture's button rows (on an upright phone the rows wrap and the pop-up covered the button that opened it) */
+	.cs-has-touch .cs-pop {top:var(--cs-spt, 3.3em);max-height:calc(100% - var(--cs-spt, 3.3em) - 0.5em);}
+	.cs-has-touch .cs-pop .cs-prow > select {min-width:0;flex:0 1 auto;}
 
 
 	@media print {
@@ -1041,6 +1063,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode #cs .cs-msstars span.cs-st-on{color:#ffd95c}
 	body.dark-mode .cs-ppop .cs-ptog[aria-pressed="true"]{border-color:#ef4f10}
 	body.dark-mode #cs-planebtn[aria-expanded="true"]{color:#e5e5e5}
+	body.dark-mode .cs-popx{border:1px solid rgba(51,51,51,0.35);background:#3f4c64}
 	/* TOOL-DARK:END */
 </style>
 <style>
@@ -1090,6 +1113,12 @@ body.dark-mode #as-box button.p{background:#c2410c;color:#fff;}
 html body .mes-pfill{padding-top:calc(env(safe-area-inset-top) + 8px) !important;padding-bottom:calc(env(safe-area-inset-bottom) + 6px) !important;padding-left:env(safe-area-inset-left) !important;padding-right:env(safe-area-inset-right) !important;}
 #app-main{max-width:none;padding:.5em .4em 0 .4em;}
 html body .mes-pfill:not(.mes-pside) .cs-stage{height:calc(var(--cs-fh, 70vh) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 14px) !important;}
+/* phone sideways with the panel hidden: the picture fills the whole screen, but the boxes at its sides and the little strip that
+   brings the panel back stay clear of the camera cut-out (2026-12-22: the strip was under it, so the panel could not be brought back) */
+html body .mes-pside.mes-pmini>.mes-ptools{left:env(safe-area-inset-left);top:calc(50% + 30px);}
+html body .mes-pside.mes-pmini.mes-pright>.mes-ptools{left:auto;right:env(safe-area-inset-right);}
+html body .mes-pmini .cs-hud,html body .mes-pmini .cs-fhud,html body .mes-pmini .cs-rg,html body .mes-pmini .cs-ms,html body .mes-pmini .cs-shpill{margin-left:env(safe-area-inset-left);}
+html body .mes-pmini .cs-mm,html body .mes-pmini .cs-speedo{margin-right:env(safe-area-inset-right) !important;}
 </style>
 </head>
 <body>
@@ -1179,6 +1208,7 @@ html body .mes-pfill:not(.mes-pside) .cs-stage{height:calc(var(--cs-fh, 70vh) - 
 					</div>
 				</div>
 				<div class="cs-pop cs-npop" id="cs-npop" hidden>
+					<button type="button" class="cs-popx" data-popx title="Close" aria-label="Close">✕</button>
 					<b>🌐 Online with friends</b>
 					<div id="cs-noff" class="cs-ncol">
 						<label class="cs-nlab">Your name <input type="text" id="cs-nname" class="cs-nin" maxlength="20" placeholder="Driver" autocomplete="nickname"></label>
@@ -1215,6 +1245,7 @@ html body .mes-pfill:not(.mes-pside) .cs-stage{height:calc(var(--cs-fh, 70vh) - 
 				</div>
 				<div class="cs-dffeed" id="cs-dffeed" aria-live="polite"></div>
 				<div class="cs-dfres" id="cs-dfres" hidden>
+					<button type="button" class="cs-popx" data-popx title="Close" aria-label="Close">✕</button>
 					<b id="cs-dfrest">🏆</b>
 					<table><thead><tr><th>#</th><th>Pilot</th><th>Kills</th><th>Shot down</th></tr></thead><tbody id="cs-dfresl"></tbody></table>
 					<small id="cs-dfresme"></small>
@@ -1229,6 +1260,7 @@ html body .mes-pfill:not(.mes-pside) .cs-stage{height:calc(var(--cs-fh, 70vh) - 
 				</div>
 				<div class="cs-rgmsg" id="cs-rgmsg" aria-live="polite"></div>
 				<div class="cs-dfres cs-rgres" id="cs-rgres" hidden>
+					<button type="button" class="cs-popx" data-popx title="Close" aria-label="Close">✕</button>
 					<b id="cs-rgrest">🏁</b>
 					<table><tbody id="cs-rgresl"></tbody></table>
 					<div class="cs-prow"><button type="button" class="cs-nbtn" id="cs-rgagain">↺ Fly it again</button><button type="button" class="cs-mini" id="cs-rgnext">Next course</button><button type="button" class="cs-mini" id="cs-rgresx">Close</button></div>
@@ -1244,6 +1276,7 @@ html body .mes-pfill:not(.mes-pside) .cs-stage{height:calc(var(--cs-fh, 70vh) - 
 				</div>
 				<div class="cs-rgmsg" id="cs-msmsg" aria-live="polite"></div>
 				<div class="cs-dfres cs-rgres cs-msres" id="cs-msres" hidden>
+					<button type="button" class="cs-popx" data-popx title="Close" aria-label="Close">✕</button>
 					<b id="cs-msrest">🏆</b>
 					<div class="cs-msstars" id="cs-msresstars" aria-hidden="true"></div>
 					<table><tbody id="cs-msresl"></tbody></table>
@@ -1266,6 +1299,7 @@ html body .mes-pfill:not(.mes-pside) .cs-stage{height:calc(var(--cs-fh, 70vh) - 
 					<button type="button" id="cs-rpx">✕ Back to driving</button>
 				</div>
 				<div class="cs-pop cs-ppop" id="cs-ppop" hidden>
+					<button type="button" class="cs-popx" data-popx title="Close" aria-label="Close">✕</button>
 					<b>✈ Fly a plane</b>
 					<div class="cs-prow cs-pwrap"><button type="button" class="cs-mini" data-click="cs-fly" data-close>✈ Light plane</button><button type="button" class="cs-mini" data-click="cs-flyjet" data-close>Stunt jet</button><button type="button" class="cs-mini" data-click="cs-flyfighter" data-close>Fighter jet</button><button type="button" class="cs-mini" data-click="cs-flyair" data-close>Airliner</button><button type="button" class="cs-mini" data-click="cs-flyheli" data-close>🚁 Helicopter</button><button type="button" class="cs-mini" data-click="cs-airstart" data-close>☁ Start in the air</button><button type="button" class="cs-mini" data-click="cs-runway" data-close data-flyonly>🛫 Runway</button><button type="button" class="cs-mini" data-click="cs-backcar" data-close data-flyonly>🚗 Back to a car</button></div>
 					<div class="cs-prow cs-pwrap" role="group" aria-label="How hard flying is"><button type="button" class="cs-mini cs-ptog" data-click="cs-peasy">Easy flying</button><button type="button" class="cs-mini cs-ptog" data-click="cs-preal">Realistic</button><button type="button" class="cs-mini" data-click="cs-phow" data-close>How to fly?</button></div>
@@ -1280,6 +1314,7 @@ html body .mes-pfill:not(.mes-pside) .cs-stage{height:calc(var(--cs-fh, 70vh) - 
 					<div class="cs-prow"><button type="button" class="cs-mini" id="cs-ppopx">Close</button></div>
 				</div>
 				<div class="cs-pop cs-cpop" id="cs-cpop" hidden>
+					<button type="button" class="cs-popx" data-popx title="Close" aria-label="Close">✕</button>
 					<b>Your vehicle</b>
 					<select id="cs-cvcar" aria-label="Your vehicle"></select>
 					<div class="cs-cpaint" id="cs-cpaint" role="group" aria-label="Paint"></div>
@@ -1299,6 +1334,7 @@ html body .mes-pfill:not(.mes-pside) .cs-stage{height:calc(var(--cs-fh, 70vh) - 
 					<div class="cs-prow"><button type="button" class="cs-mini" id="cs-cswitch">⇄ Drive one of them (Tab)</button><button type="button" class="cs-mini" id="cs-cpopx">Close</button></div>
 				</div>
 				<div class="cs-pop" id="cs-pop" hidden>
+					<button type="button" class="cs-popx" data-popx title="Close" aria-label="Close">✕</button>
 					<b>Sound</b>
 					<label class="cs-prow"><input type="checkbox" data-snd> Sound on</label>
 					<label class="cs-prow">Volume <input type="range" min="0" max="100" step="1" data-vol aria-label="Volume"><span data-volnum></span></label>
@@ -1486,9 +1522,11 @@ html body .mes-pfill:not(.mes-pside) .cs-stage{height:calc(var(--cs-fh, 70vh) - 
 <div id="app-foot">
   <p><strong>Plays offline.</strong> No accounts, no ads, no tracking. Online rooms with friends connect the phones directly (WebRTC); mes.fm only passes the connection details along.</p>
   <p><a href="https://mes.fm/privacy-policy#carsandbox-app" target="_blank" rel="noopener">Privacy Policy</a><a href="https://mes.fm/contact" target="_blank" rel="noopener">Contact</a><a href="https://mes.fm/car-sandbox" target="_blank" rel="noopener">Website</a></p>
-  <p>Version 1.1 &middot; Math Easy Solutions &middot; mes.fm</p>
+  <p>Version 1.2 &middot; Math Easy Solutions &middot; mes.fm</p>
 </div>
 <script src="js/native.js"></script>
+<script>/* sideways the picture gets the whole screen: the side panel starts hidden until the person opens it from the strip at the edge */
+try{if(!localStorage.getItem("mes-panel:side"))localStorage.setItem("mes-panel:side",'{"r":false,"m":true}')}catch(e){}</script>
 <script src="js/panel-view.js"></script>
 <script src="js/car-sandbox.js"></script>
 <script>
@@ -1505,6 +1543,6 @@ html body .mes-pfill:not(.mes-pside) .cs-stage{height:calc(var(--cs-fh, 70vh) - 
   th(); if(mq&&mq.addEventListener) mq.addEventListener("change",th);
 })();
 </script>
-<script src="js/app-update.js" data-app="car" data-ios="6841189194" data-android="fm.mes.carsandbox" data-v-ios="1.1" data-v-android="1.1" data-code-android="3"></script>
+<script src="js/app-update.js" data-app="car" data-ios="6841189194" data-android="fm.mes.carsandbox" data-v-ios="1.2" data-v-android="1.2" data-code-android="5"></script>
 </body>
 </html>

@@ -36,6 +36,7 @@
         s.textContent = [
             ".mes-sfbar{display:flex;align-items:stretch;gap:0;margin:1.6em 0 0.4em;}",
             ".mes-sfbar .mes-sfbtn{flex:1;margin:0;font-size:1.05em;font-weight:600;line-height:1.3;padding:0.55em 0.6em;border-radius:6px;}",
+            "body:not(.dark-mode) .mes-sfbar .mes-sfbtn.selected{color:#fff!important;}",
             ".mes-sfbar .mes-sfbtn:focus-visible{outline:3px solid #f59f00;outline-offset:2px;}",
             ".mes-sfwrap .tu-seo{margin-top:0.6em;}",
             /* always last: some tools are flex columns whose cards carry CSS order 1, 2, 3 (/translate), which put the order-0 bar and FAQ above the tool */

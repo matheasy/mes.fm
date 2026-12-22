@@ -125,7 +125,7 @@
 	   (yaws the cabin right, the tail rotor has to cancel it), fin = tail-fin weathervane, vMax = where the retreating blade starts to stall. */
 	C.CARS.heli = { name: "Helicopter", mass: 1450, l: 9.5, w: 1.5, h: 1.6, cab: null, wr: 0.12, ww: 0.1, wx: 1.05, wxf: 1.05, wf: 1.05, wb: -1.05, ry: -0.9, rest: 0.3, k: 40,
 		drive: "rwd", F: 0, vmax: 70, cdA: 3, grip: 1.6, steer: 0, color: "#c0392b", kind: "heli",
-		fly: { heli: { Tmax: 24900, D: 10.7, A: [8, 14, 3.0], M: [5500, 6500, 3600], K: [4400, 3900, 2700], Qr: 3000, fin: 50, vMax: 68 },
+		fly: { heli: { Tmax: 24900, D: 10.7, A: [8, 14, 3.0], M: [5500, 6500, 3600], K: [4400, 3900, 2700], Qr: 3000, fin: 50, vMax: 68, Zw: 800 },
 			S: 1, b: 2.3, c: 0.3, e: 0.8, CL0: 0, CLa: 0.1, aS: 0.3, CD0: 0.3, flap: [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]], P: 313000, eta: 0.7, T0: 0,
 			Cm0: 0, Cma: 0, Cme: 0, Cmq: 0, Cla: 0, Clp: 0, Clb: 0, Cnb: 0, Cnr: 0, Cnd: 0, CY: 0, I: [2200, 2600, 900],
 			wingY: -0.85, wingZ: 0, fz: 0, tail: [0.6, 0.35, -5.2], eye: [0.35, 0.55, 0.9], cols: [[0.75, 0.8, 1.6, 0.05, 0.35], [0.18, 0.2, 2.3, 0.35, -3.6]], vRot: 0,
@@ -145,6 +145,9 @@
 		var V = Math.sqrt(vb.x * vb.x + vb.y * vb.y + vb.z * vb.z); out.V = V;
 		var coll = Math.max(0, Math.min(1, ctl.coll || 0)), T = H.Tmax * coll * rk * C.heliLift(H, agl, Math.sqrt(vb.x * vb.x + vb.z * vb.z));
 		out.thrust = T; out.F.y += T;
+		/* inflow damping: climbing makes the air come down through the disc faster and the blades lift less; sinking does the opposite
+		   (Zw N per m/s, about 0.55 / s of the weight, like a real light helicopter; it fades in fast forward flight). So power over a hover gives a steady climb, not a rocket. */
+		var hs2 = vb.x * vb.x + vb.z * vb.z; out.F.y -= rk * (H.Zw || 0) * vb.y / (1 + hs2 / 900); /* in fast forward flight the disc is tilted into the wind: no extra brake on it then */
 		var h = 0.5 * (rho || 0); out.F.x -= h * H.A[0] * vb.x * Math.abs(vb.x); out.F.y -= h * H.A[1] * vb.y * Math.abs(vb.y); out.F.z -= h * H.A[2] * vb.z * Math.abs(vb.z);
 		/* the blades only push on air: cyclic, pedals and damping all scale with the air density (none on the Moon) */
 		var cl = function (v) { return Math.max(-1, Math.min(1, v || 0)); };
@@ -155,6 +158,33 @@
 	};
 	/* the collective that holds a hover here (0..1+; > 1 = too heavy for this air / gravity) */
 	C.heliHover = function (H, mass, g, rho, agl) { return rho > 0 ? mass * g / (H.Tmax * rho / C.AIR_EARTH * C.heliLift(H, agl, 0)) : Infinity; };
+	/* Realistic flying, power from the keys (Shift / Z, + / -, ↑ ↓ in some setups): held = moves the power up / down; let go and it eases back
+	   to a little under a hover (never up), so the helicopter slowly loses lift and sinks, like a car slowing when you lift off the gas.
+	   thr 0..1, dir +1 / -1 / 0, hov = hover power here. Returns the new power. */
+	C.HELI_IDLE = 0.07; /* how far under a hover the power settles when you let go: about 2 m/s down */
+	C.heliPower = function (thr, dir, hov, dt) {
+		thr = Math.max(0, Math.min(1, thr || 0));
+		if (dir) return Math.max(0, Math.min(1, thr + dir * 0.45 * dt));
+		var rest = isFinite(hov) ? Math.max(0, Math.min(1, hov - C.HELI_IDLE)) : 0;
+		return thr > rest ? Math.max(rest, thr - 0.35 * dt) : thr;
+	};
+	/* Realistic flying help (stability augmentation, like the autopilot boxes real helicopters carry): the stick asks for a tilt, not
+	   a spin, so holding it leans the helicopter over to at most ~25° forward / back and ~34° sideways and it never flips; let go of an axis
+	   and it comes back level, leaning a little against its motion so it slows to a stop (no more drifting off faster and faster); the pedals ask for a turn rate, and with no pedal the tail rotor
+	   cancels the main rotor's twist and stops the nose turning.
+	   s = {pitch, bank, q, p, r} as for heliPilot, inp = {cp, cr, ped} -1..1 (+cp = nose up, +cr = roll right, +ped = nose right), coll = power.
+	   Returns {cp, cr, ped}. */
+	C.HELI_TILT = [0.45, 0.6]; /* most pitch / bank the stick asks for (rad) */
+	C.heliAssist = function (s, inp, H, coll) {
+		var cl = function (v, a) { return Math.max(-a, Math.min(a, v || 0)); }, cp = cl(inp.cp, 1), cr = cl(inp.cr, 1), ped = cl(inp.ped, 1);
+		/* a stick let go leans it gently against the way it is moving (s.vf forward, s.vr right, m/s), so it coasts to a stop like a car */
+		var tp = Math.abs(cp) < 0.05 ? cl(0.01 * (s.vf || 0), 0.15) : cp * C.HELI_TILT[0], tb = Math.abs(cr) < 0.05 ? cl(-0.012 * (s.vr || 0), 0.15) : cr * C.HELI_TILT[1];
+		return {
+			cp: cl(2.2 * (tp - s.pitch) - 1.1 * s.q, 1),
+			cr: cl(2.8 * (tb - s.bank) - 0.9 * s.p, 1),
+			ped: cl(1.5 * (ped * 0.9 - s.r) - (H.Qr * (coll || 0)) / H.M[1], 1)
+		};
+	};
 	/* Easy flying for the helicopter: the keys ask for a speed and the pilot flies the real cyclic, collective and pedals.
 	   s = {pitch (+ nose up), bank (+ right wing down), q (nose-up rate), p (roll-right rate), r (yaw-right rate), hdg (heading), vf (forward speed, level),
 	   vr (sideways, + = right), vs (climb), y, agl, aglA (clearance over the ground ahead), ground, hov (hover collective here)};
@@ -1662,6 +1692,8 @@
 		tmpV = new THREE.Vector3(); tmpQ = new THREE.Quaternion(); tmpM = new THREE.Matrix4();
 		resize();
 		new ResizeObserver(resize).observe(stage);
+		/* the picture itself must never scroll (a phone held sideways slid it up when the map's ••• stuck out below); the CSS clips it, this is for browsers without overflow: clip */
+		stage.addEventListener("scroll", function () { if (stage.scrollTop || stage.scrollLeft) stage.scrollTop = stage.scrollLeft = 0; });
 		setInterval(function () { if (!document.hidden) hudFit(); }, 1000);
 		window.addEventListener("resize", function () { setTimeout(resize, 60); }); if (window.visualViewport) visualViewport.addEventListener("resize", function () { setTimeout(resize, 60); });
 	}
@@ -2916,8 +2948,9 @@
 		var vf2 = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.6, 0.5), paint); vf2.rotation.x = 0.4; add(vf2, 0, 0.42, -5.6);
 		add(new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.06, 0.5), paint), 0, 0.74, -4.4);
 		var trotor = new THREE.Group(); trotor.position.set(-0.22, 0.85, -5.85); g.add(trotor);
+		/* tail rotor: two blades in the upright plane along the boom, spinning about the sideways (x) axis (trotor.rotation.x in the frame loop) */
 		[0, Math.PI].forEach(function (a) { var b = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.8, 0.14), dark); b.position.set(0, Math.cos(a) * 0.4, Math.sin(a) * 0.4); b.rotation.x = a; trotor.add(b); });
-		trotor.add(new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.1, 8), metal)).rotation.z = Math.PI / 2;
+		var thub = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.1, 8), metal); thub.rotation.z = Math.PI / 2; trotor.add(thub); /* not trotor.add(...).rotation: add() returns the group, which turned the whole rotor on its side */
 		var tdisc = new THREE.Mesh(new THREE.CircleGeometry(0.8, 24), new THREE.MeshBasicMaterial({ color: 0x111111, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide })); tdisc.rotation.y = Math.PI / 2; trotor.add(tdisc);
 		/* skids: two tubes on four struts, bottoms on the wheel contact line */
 		var sy = d.ry - d.rest - d.wr + 0.05;
@@ -3447,8 +3480,11 @@
 			F.thr = C.ease(F.thr, want.coll, 2, dt);
 		} else {
 			F.hp = null; F.toff = false;
-			want = { cp: (inp.pit || 0) * (S.pinv ? -1 : 1), cr: inp.rol || 0, ped: inp.yaw || 0 };
-			if (inp.thrD) F.thr = Math.max(0, Math.min(1, F.thr + inp.thrD * 0.45 * dt));
+			/* realistic: the stick is yours, but let go and it levels itself; keys power eases back under a hover when let go (the touch slider stays put) */
+			var st0 = { pitch: at.pitch, bank: at.bank, q: -wb.x, p: wb.z, r: -wb.y, vf: vf, vr: vr };
+			want = me ? C.heliAssist(st0, { cp: (inp.pit || 0) * (S.pinv ? -1 : 1), cr: inp.rol || 0, ped: inp.yaw || 0 }, H, F.thr) : { cp: (inp.pit || 0) * (S.pinv ? -1 : 1), cr: inp.rol || 0, ped: inp.yaw || 0 };
+			if (me && !root.classList.contains("cs-has-touch")) F.thr = C.heliPower(F.thr, inp.thrD || 0, W.rho > 0 ? hov : Infinity, dt);
+			else if (inp.thrD) F.thr = Math.max(0, Math.min(1, F.thr + inp.thrD * 0.45 * dt));
 		}
 		if (me) { toffPress = false; flapPress = false; }
 		F.cp = C.ease(F.cp, want.cp, 8, dt); F.cr = C.ease(F.cr, want.cr, 8, dt); F.ped = C.ease(F.ped, want.ped, 6, dt); F.flap = 0;
@@ -4131,8 +4167,8 @@
 		var el = $("cs-fkeys"); if (!el) return;
 		var off = root.classList.contains("cs-has-touch") || S.fkeysOff; el.hidden = !!off; if (off) return;
 		var hc = C.isHeli(cars[player] ? cars[player].type : S.car);
-		if (hc) { el.innerHTML = easyOn() ? "<b>Shift</b> / <b>Z</b> up / down · <b>W</b> / <b>S</b> forward / back · <b>A D</b> turn · <b>Q E</b> sideways · let go = hover · <b>J</b> back to a car <span class=\"cs-fkx\" title=\"Hide this line (? shows all the keys)\">×</span>"
-			: "<b>Shift</b> / <b>Z</b> collective · <b>W S</b> cyclic forward / back · <b>A D</b> cyclic roll · <b>Q E</b> pedals (tail rotor) · <b>J</b> back to a car <span class=\"cs-fkx\" title=\"Hide this line (? shows all the keys)\">×</span>"; return; }
+		if (hc) { el.innerHTML = easyOn() ? "<b>↑ ↓</b> or <b>W S</b> forward / back · <b>← →</b> or <b>A D</b> turn · <b>Shift</b> power up (climb) · <b>Z</b> power down (sink) · <b>Q E</b> slide sideways · let go = it stops and hovers · <b>J</b> back to a car <span class=\"cs-fkx\" title=\"Hide this line (? shows all the keys)\">×</span>"
+			: "<b>Shift</b> power up · <b>Z</b> power down (let go = power eases off, it sinks) · <b>↑ ↓</b> or <b>W S</b> tilt forward / back · <b>← →</b> or <b>A D</b> tilt left / right · <b>Q E</b> turn the nose (tail rotor) · let go of the stick = it levels · <b>J</b> back to a car <span class=\"cs-fkx\" title=\"Hide this line (? shows all the keys)\">×</span>"; return; }
 		var inv = !!S.pinv, up = easyOn() ? (inv ? "dive" : "climb") : (inv ? "nose up" : "nose down"), dn = easyOn() ? (inv ? "climb" : "dive") : (inv ? "nose down" : "nose up");
 		el.innerHTML = (easyOn() ? "<b>↑</b>/<b>W</b> on the ground = take off · " : "") + "<b>↑</b>/<b>W</b> " + up + " · <b>↓</b>/<b>S</b> " + dn + " · <b>←→</b>/<b>A D</b> turn · " + (easyOn() ? "" : "<b>Q E</b> rudder · <b>V</b> flaps · ") +
 			"<b>Shift</b> or <b>+</b> more " + (easyOn() ? "speed" : "power") + " · <b>Z</b> or <b>−</b> less · " + (dfOn() ? "<b>Space</b> or <b>I</b> fire" : "<b>Space</b> brakes") + " · <b>J</b> back to a car <span class=\"cs-fkx\" title=\"Hide this line (? shows all the keys)\">×</span>";
@@ -4140,9 +4176,9 @@
 	function fhelpFill() {
 		var tch = root.classList.contains("cs-has-touch"), e = easyOn(), li, hcp = C.isHeli(cars[player] ? cars[player].type : S.car);
 		if (hcp) li = e ? (tch ? ["Tap <b>🛫 Take off</b> or push the <b>LIFT</b> slider up: it rises straight up", "<b>Stick</b> up / down = forward / back, left / right = turn", "<b>◀ ▶</b> = slide sideways", "<b>LIFT</b> slider: up = climb, middle = hold height, down = come down", "Let go of everything and it stops and hovers", "To land: slide LIFT down; it slows down by itself near the ground"]
-			: ["Hold <b>Shift</b> (or <b>W</b>) on the ground: it lifts straight up", "<b>W</b> / <b>S</b> = fly forward / backwards, <b>A</b> / <b>D</b> = turn", "<b>Q</b> / <b>E</b> = slide sideways, <b>Shift</b> / <b>Z</b> = up / down", "Let go of everything and it stops and hovers where it is", "To land: hold <b>Z</b>; it slows the last few metres by itself", "<b>R</b> in the air = level and hover"])
-			: (tch ? ["THR slider = collective (rotor pitch): about 57% holds a hover", "Stick = cyclic: tilt the rotor to move and roll", "◀ ▶ = pedals: the tail rotor stops the cabin spinning", "Like a real one: it drifts, so keep correcting"]
-			: ["<b>Shift</b> / <b>Z</b> = collective: about 57% holds a hover", "<b>W</b> / <b>S</b> / <b>A</b> / <b>D</b> = cyclic: tilt the rotor to move", "<b>Q</b> / <b>E</b> = pedals: more collective twists the cabin, the tail rotor fights it", "Like a real one: it drifts, so keep correcting"]);
+			: ["Hold <b>Shift</b> (power up) or <b>↑</b> / <b>W</b> on the ground: it lifts straight up", "<b>↑</b> / <b>↓</b> (or <b>W</b> / <b>S</b>) = fly forward / backwards, <b>←</b> / <b>→</b> (or <b>A</b> / <b>D</b>) = turn", "<b>Shift</b> = power up (climb), <b>Z</b> = power down (sink), <b>Q</b> / <b>E</b> = slide sideways", "Let go of everything and it stops and hovers where it is", "To land: hold <b>Z</b>; it slows the last few metres by itself", "<b>R</b> in the air = level and hover"])
+			: (tch ? ["<b>POWER</b> slider = how hard the blades push: about 57% holds a hover", "Stick = tilt the rotor: it flies the way it leans. Let go and it levels itself", "◀ ▶ = turn the nose (the tail rotor)", "Real flying: power up to climb, ease it down to sink"]
+			: ["<b>Shift</b> = power up, <b>Z</b> = power down. Let go and the power eases off to just under a hover, so it slowly sinks", "<b>↑</b> / <b>↓</b> (or <b>W</b> / <b>S</b>) = tilt forward / back, <b>←</b> / <b>→</b> (or <b>A</b> / <b>D</b>) = tilt left / right: it flies the way it leans", "Let go of the stick and it levels itself and slows to a stop", "<b>Q</b> / <b>E</b> = turn the nose (tail rotor); with no pedal it holds the nose straight"]);
 		else if (e) li = tch ? ["Tap <b>🛫 Take off</b> (or push the stick up): the plane speeds down the runway and lifts off by itself", "<b>Stick left / right</b> = turn, <b>up / down</b> = climb / dive", "<b>Let go</b> and it flies level, holding its height. It won't stall", "<b>SPEED</b> slider = how fast it cruises", "To land: line up with the runway and dive gently; it flares by itself and brakes when the wheels touch", "↺ Reset in the air = wings level"]
 			: ["Hold <b>W</b> (or ↑) on the runway: it speeds up and lifts off by itself", "<b>A</b> / <b>D</b> = turn, <b>W</b> / <b>S</b> = climb / dive", "<b>Let go</b> and it flies level, holding its height. It won't stall", "<b>Shift</b> / <b>Z</b> = faster / slower", "To land: line up with the runway and dive gently; it flares by itself and brakes when the wheels touch", "<b>R</b> in the air = wings level · <b>T</b> = back to the runway"];
 		else li = tch ? ["Throttle up (THR slider), flaps T/O, and at lift-off speed pull the stick down (back) gently", "Stick = elevator and ailerons, ◀ ▶ = rudder", "Too slow or too steep and the wing stalls", "Land at under 2.5 m/s sink rate"]
@@ -4155,7 +4191,7 @@
 	function fhelpShow(force) { if (!force && S.fhelpSeen) return; fhelpFill(); $("cs-fhelp").hidden = false; $("cs-help").hidden = true; }
 	function planeHello() {
 		var c = cars[player]; if (!c || !c.d.fly) return; fkeysFill(); fhelpFill();
-		if (c.d.fly.heli) { toast(!W.rho ? "🚁 No air on " + W.name.replace(/ \(.*/, "") + ": the rotor has nothing to push on" : easyOn() ? "🚁 Helicopter: " + (root.classList.contains("cs-has-touch") ? "tap 🛫 Take off" : "hold Shift (or W) to lift off") : "🚁 Helicopter: Shift raises the collective, about 57% to hover; Q / E hold the nose straight"); return; }
+		if (c.d.fly.heli) { toast(!W.rho ? "🚁 No air on " + W.name.replace(/ \(.*/, "") + ": the rotor has nothing to push on" : easyOn() ? "🚁 Helicopter: " + (root.classList.contains("cs-has-touch") ? "tap 🛫 Take off" : "hold Shift (power up) or ↑ to lift off") : "🚁 Helicopter: hold Shift for power up (about 57% hovers), Z = power down, ↑ ↓ ← → tilt it"); return; }
 		toast(!W.rho ? "✈ " + c.d.name + " on " + W.name.replace(/ \(.*/, "") + ": no air here, so it can't fly. Watch the note at the bottom." : easyOn() ? "✈ " + c.d.name + ": " + (root.classList.contains("cs-has-touch") ? "tap 🛫 Take off" : "hold W to take off") : "✈ " + c.d.name + ": hold Shift for full throttle, pull back (S) at about " + C.fmtSpeed(C.stallSpeed(c.d.fly, c.d.mass, Math.abs(gravity), W.rho, 1) * 1.1, S.units));
 	}
 	/* a fresh plane 150 m up, already flying, over the runway (or the middle of the world) */
@@ -4164,6 +4200,7 @@
 		var st = planeStart(type), y = hAt(st.x, st.z) + 150, v = W.rho ? Math.max(A.vRot * 1.7, C.stallSpeed(A, C.CARS[type].mass, Math.abs(gravity), W.rho, 0) * 1.4) : A.vRot;
 		if (!c.d.fly) { S.lastCar = S.car || null; S.car = type; S.plane = type; save(); $("cs-car").value = type; syncUrl(); }
 		var nc = makeCar(type, null, { x: st.x, z: st.z, yaw: st.yaw, y: y, v: v, thr: 0.75 }, true);
+		if (A.heli && nc.fly) nc.fly.thr = Math.min(1, C.heliHover(A.heli, nc.d.mass, Math.abs(gravity), W.rho, 99)); /* a helicopter starts in a hover, not at a plane's cruise power */
 		removeCar(c); cars[player] = nc; nc.id = player; camSnap = true; lapReset(); ghostKey = ""; updateHud(true);
 		toast("☁ Flying at 150 m · " + C.fmtSpeed(v, S.units) + (W.rho ? "" : " · no air: it just falls"));
 	}
@@ -4178,7 +4215,7 @@
 			if (g < 0.05) return "Zero gravity: no weight to hold up, the rotor just pushes it along.";
 			var hv = C.heliHover(A.heli, m, g, rho, 99);
 			if (hv > 1) return "Can't hover here: it would need " + Math.round(hv * 100) + "% of the rotor's most thrust. " + (rho < 0.5 ? "Mars air is about 1% as thick as Earth's: NASA's Ingenuity had huge, very light blades spinning 2,500 times a minute." : "Lower the gravity.");
-			return "Hover needs about " + Math.round(hv * 100) + "% collective here · top speed ≈ " + fs(A.heli.vMax) + (rho < 0.5 ? " · thin air (" + (rho / C.AIR_EARTH * 100).toFixed(1) + "% of Earth's)" : "");
+			return "Hover needs about " + Math.round(hv * 100) + "% power here · top speed ≈ " + fs(A.heli.vMax) + (rho < 0.5 ? " · thin air (" + (rho / C.AIR_EARTH * 100).toFixed(1) + "% of Earth's)" : "");
 		}
 		if (!(rho > 0)) return "No air on " + nm + ": the wings make no lift and the elevator, ailerons and rudder push on nothing, so it can only roll along (a real engine would need air too; this one keeps pushing). A launch pad 🚀 can throw it.";
 		if (g < 0.05) return "Zero gravity: there is no weight to hold up, so any speed is flying speed.";
@@ -4208,10 +4245,10 @@
 		$("cs-fias").textContent = W.rho ? C.fmtSpeed(o.V, S.units) + (us ? "" : " · " + Math.round(o.V * 1.943844) + " kt") : "no air";
 		$("cs-falt").textContent = us ? Math.round(agl * 3.28084) + " ft" : (agl < 10 ? agl.toFixed(1) : Math.round(agl)) + " m";
 		$("cs-fvs").textContent = (lv.y >= 0 ? "+" : "−") + (us ? Math.round(Math.abs(lv.y) * 196.85) + " ft/min" : Math.abs(lv.y).toFixed(1) + " m/s");
-		var ez = easyActive(), tl = ez ? (A.heli ? "LIFT" : "SPEED") : "THR"; root.classList.toggle("cs-peasy", ez); if ($("cs-thrlab").textContent !== tl) $("cs-thrlab").textContent = tl;
+		var ez = easyActive(), tl = ez ? (A.heli ? "LIFT" : "SPEED") : (A.heli ? "POWER" : "THR"); root.classList.toggle("cs-peasy", ez); if ($("cs-thrlab").textContent !== tl) $("cs-thrlab").textContent = tl;
 		if (A.heli && F.spd == null) F.spd = 0.5;
-		var tl2 = A.heli ? "Collective" : "Throttle"; if ($("cs-fthrl").textContent !== tl2) { $("cs-fthrl").textContent = tl2; fkeysFill(); }
-		$("cs-fthr").style.width = Math.round(F.thr * 100) + "%"; $("cs-fthrn").textContent = (F.dead ? "dead " : "") + Math.round(F.thr * 100) + "%" + (A.heli ? " collective" : "") + (ez ? " auto" : "");
+		var tl2 = A.heli ? "Power" : "Throttle"; if ($("cs-fthrl").textContent !== tl2) { $("cs-fthrl").textContent = tl2; fkeysFill(); }
+		$("cs-fthr").style.width = Math.round(F.thr * 100) + "%"; $("cs-fthrn").textContent = (F.dead ? "dead " : "") + Math.round(F.thr * 100) + "%" + (A.heli ? " power" : "") + (ez ? " auto" : "");
 		root.classList.toggle("cs-pground", !!c.anyContact && !F.toff && ez);
 		$("cs-fflap").textContent = A.heli ? "–" : ["Up", "T/O", "Landing"][F.flap]; $("cs-fbrk").textContent = F.brk ? "· BRAKES" : "";
 		var aLim = A.aS + A.flap[F.flap][2], warn = W.rho > 0 && !c.anyContact && agl > 2 && (o.stall > 0.05 || (o.alpha > aLim - 0.035 && o.V > 3));
@@ -4234,6 +4271,9 @@
 		$("cs-hdmg").textContent = Math.round(c.damage) + "%";
 		$("cs-hcar").textContent = C.CARS[c.type].name + (cars.length > 1 ? " (" + (player + 1) + "/" + cars.length + ")" : "");
 		var flying = !!c.d.fly; root.classList.toggle("cs-flying", flying); $("cs-fhud").hidden = !flying; $("cs-prow").hidden = !flying;
+		var heliT = flying && !!c.d.fly.heli; if (root.classList.contains("cs-heli") !== heliT) { root.classList.toggle("cs-heli", heliT); /* helicopter: no flaps / wheel brakes, the rudder buttons turn the nose */
+			document.querySelectorAll("#cs-t-rudl small, #cs-t-rudr small").forEach(function (e) { e.textContent = heliT ? "Turn" : "Rudder"; });
+			var sku = document.querySelector("#cs-stick .cs-sk-u"), skd = document.querySelector("#cs-stick .cs-sk-d"); if (sku) sku.textContent = heliT ? "forward" : "climb"; if (skd) skd.textContent = heliT ? "back" : "dive"; }
 		if (flying) { updatePlaneHud(c); syncPlaneTouch(); } else lessonKey = "";
 		var pf = C.PLANE_ORDER.map(function (k) { var P = C.CARS[k], vs = C.stallSpeed(P.fly, P.mass, Math.abs(gravity), W.rho, 1); return P.name + ": " + (W.rho > 0 && Math.abs(gravity) > 0.05 ? (C.topSpeed(P.fly, P.mass, Math.abs(gravity), W.rho) ? "lifts off at about " + C.fmtSpeed(vs * 1.1, S.units) + " here" : "too heavy to fly at this gravity") : !W.rho ? "can't fly: no air" : "floats: no gravity"); }).join(" · ");
 		if ($("cs-pfacts").textContent !== pf) $("cs-pfacts").textContent = pf;
@@ -4818,7 +4858,7 @@
 		rgButtons();
 	}
 	function rgWire() {
-		root.querySelectorAll("[data-rggo]").forEach(function (b) { b.addEventListener("click", function () { if (RG) rgStop(false); else rgStart(rgCourseId()); $("cs-cpop").hidden = true; }); });
+		root.querySelectorAll("[data-rggo]").forEach(function (b) { b.addEventListener("click", function () { if (RG) rgStop(false); else rgStart(rgCourseId()); popSet("cs-cpop", false); }); });
 		root.querySelectorAll("[data-rgcourse]").forEach(function (sel) { sel.addEventListener("change", function () { S.rgCourse = this.value; save(); rgFillUi(); }); });
 		root.querySelectorAll("[data-rgplane]").forEach(function (sel) { sel.addEventListener("change", function () { S.rgPlane = this.value || null; save(); rgFillUi(); }); });
 		$("cs-rgx").addEventListener("click", function () { rgStop(false); });
@@ -5175,14 +5215,37 @@
 		$("cs-ppop").querySelectorAll("[data-dfn]").forEach(function (o) { o.value = $("cs-dfn").value; });
 		rgFillUi();
 	}
-	function ppop(open) {
-		var p = $("cs-ppop"); p.hidden = open == null ? !p.hidden : !open; $("cs-planebtn").setAttribute("aria-expanded", String(!p.hidden));
-		if (!p.hidden) { $("cs-pop").hidden = true; $("cs-cpop").hidden = true; $("cs-npop").hidden = true; ppopSync(); }
+	/* ---------- pop-ups on the picture: one open at a time; the ✕, the button that opened it or a tap outside closes it ---------- */
+	var POPS = { "cs-pop": "cs-optbtn", "cs-cpop": "cs-carsbtn", "cs-ppop": "cs-planebtn", "cs-npop": "cs-netbtn" };
+	/* open: true / false, or nothing = the other way round. Returns true when the pop-up is now open */
+	function popSet(id, open) {
+		var on = open == null ? $(id).hidden : !!open;
+		Object.keys(POPS).forEach(function (k) { if (k !== id && !on) return; $(k).hidden = !(k === id && on); $(POPS[k]).setAttribute("aria-expanded", String(k === id && on)); });
+		if (on) $(id).scrollTop = 0;
+		return on;
 	}
+	function fhelpClose() { $("cs-fhelp").hidden = true; S.fhelpSeen = true; save(); }
+	function popWire() {
+		root.querySelectorAll("[data-popx]").forEach(function (b) { b.addEventListener("click", function () { var p = b.parentNode; if (POPS[p.id]) popSet(p.id, false); else p.hidden = true; }); });
+		var res = ["cs-dfres", "cs-rgres", "cs-msres"], shownAt = {};
+		res.forEach(function (id) { new MutationObserver(function () { if (!$(id).hidden) shownAt[id] = performance.now(); }).observe($(id), { attributes: true, attributeFilter: ["hidden"] }); });
+		document.addEventListener("pointerdown", function (e) {
+			var t = e.target; if (!t || !t.closest) return;
+			Object.keys(POPS).forEach(function (id) { if (!$(id).hidden && !t.closest("#" + id + ", #" + POPS[id])) popSet(id, false); });
+			if (!$("cs-fhelp").hidden && !t.closest("#cs-fhelp")) fhelpClose();
+			if (!$("cs-mlist").hidden && !t.closest("#cs-mlist, [data-msopen]")) $("cs-mlist").hidden = true;
+			if ($("cs-mm").classList.contains("cs-mmopen") && !t.closest("#cs-mm")) $("cs-mmmore").click();
+			if ($("cs-net").classList.contains("cs-chatting") && !t.closest("#cs-net")) netChatClose();
+			/* a result box turns up while you are still steering: only a tap on the picture itself closes it, and not in its first moment */
+			if (t.closest(".cs-canvas")) res.forEach(function (id) { if (!$(id).hidden && performance.now() - shownAt[id] > 700) $(id).hidden = true; });
+		}, true);
+	}
+	function ppop(open) { if (popSet("cs-ppop", open)) ppopSync(); }
 	function ppopWire() {
 		var p = $("cs-ppop");
 		$("cs-planebtn").addEventListener("click", function () { ppop(); });
 		$("cs-ppopx").addEventListener("click", function () { ppop(false); });
+		popWire();
 		/* buttons that do what a button in the plane card does */
 		p.addEventListener("click", function (e) { var b = e.target.closest("[data-click]"); if (!b) return; var t = $(b.dataset.click); if (t) t.click(); setTimeout(ppopSync, 30); if (b.hasAttribute("data-close")) ppop(false); });
 		p.querySelectorAll("[data-dflvl]").forEach(function (sel) { sel.innerHTML = $("cs-dflvl").innerHTML; sel.addEventListener("change", function () { var m = $("cs-dflvl"); m.value = this.value; m.dispatchEvent(new Event("change")); }); });
@@ -5385,8 +5448,7 @@
 		syncLookUI(); if (lookAscii()) asciiLoad();
 		$("cs-peasy").addEventListener("click", function () { setPEasy(true); }); $("cs-preal").addEventListener("click", function () { setPEasy(false); });
 		$("cs-phow").addEventListener("click", function () { fhelpShow(true); });
-		$("cs-fhok").addEventListener("click", function () { $("cs-fhelp").hidden = true; S.fhelpSeen = true; save(); });
-		$("cs-fhelpx").addEventListener("click", function () { $("cs-fhelp").hidden = true; S.fhelpSeen = true; save(); });
+		$("cs-fhok").addEventListener("click", fhelpClose); $("cs-fhelpx").addEventListener("click", fhelpClose);
 		$("cs-fhmode").addEventListener("click", function () { setPEasy(!easyOn()); });
 		$("cs-pinv").checked = !!S.pinv; $("cs-pinv").addEventListener("change", function () { S.pinv = this.checked; save(); fkeysFill(); });
 		$("cs-cam").addEventListener("change", function () { S.cam = this.value; camSnap = true; camBackNow(); save(); });
@@ -5413,7 +5475,7 @@
 		root.querySelectorAll("[data-cstep]").forEach(function (b) { b.addEventListener("click", function () { setTrafficN(S.traffic + +b.dataset.cstep); syncUrl(); toast(S.traffic ? S.traffic + " computer car" + (S.traffic > 1 ? "s" : "") : "No computer cars"); }); });
 		$("cs-ai").addEventListener("change", function () { setAi(this.value); });
 		$("cs-cai").addEventListener("click", function (e) { var b = e.target.closest("[data-ai]"); if (b) setAi(b.dataset.ai); });
-		$("cs-carsbtn").addEventListener("click", function () { var p = $("cs-cpop"); p.hidden = !p.hidden; this.setAttribute("aria-expanded", String(!p.hidden)); if (!p.hidden) { $("cs-pop").hidden = true; $("cs-npop").hidden = true; $("cs-ppop").hidden = true; trafficUI(); cpopSync(); } });
+		$("cs-carsbtn").addEventListener("click", function () { if (popSet("cs-cpop")) { trafficUI(); cpopSync(); } });
 		/* the 🚗 popover also picks your vehicle, paint and world: copies of the top bar's selects / the panel's paint, which do the work */
 		function cpopSync() {
 			[["cs-cvcar", "cs-car"], ["cs-cvworld", "cs-world"]].forEach(function (p) { var a = $(p[0]), b = $(p[1]); if (a.innerHTML !== b.innerHTML) a.innerHTML = b.innerHTML; a.value = b.value; });
@@ -5423,7 +5485,7 @@
 		$("cs-cvcar").addEventListener("change", function () { var b = $("cs-car"); b.value = this.value; b.dispatchEvent(new Event("change")); this.blur(); setTimeout(cpopSync, 50); });
 		$("cs-cvworld").addEventListener("change", function () { var b = $("cs-world"); b.value = this.value; b.dispatchEvent(new Event("change")); this.blur(); setTimeout(cpopSync, 50); });
 		$("cs-cpaint").addEventListener("click", function (e) { var x = e.target.closest("button"); if (!x) return; var b = $("cs-paint").querySelector('[data-c="' + x.dataset.c + '"]'); if (b) b.click(); cpopSync(); });
-		$("cs-cpopx").addEventListener("click", function () { $("cs-cpop").hidden = true; $("cs-carsbtn").setAttribute("aria-expanded", "false"); });
+		$("cs-cpopx").addEventListener("click", function () { popSet("cs-cpop", false); });
 		$("cs-cswitch").addEventListener("click", function () { switchCar(1); });
 		$("cs-switch").addEventListener("click", function () { switchCar(1); });
 		/* objects */
@@ -5445,8 +5507,8 @@
 		});
 		root.addEventListener("input", function (e) { if (e.target.matches("[data-vol]")) setVolume(+e.target.value / 100); });
 		$("cs-mute").addEventListener("click", function () { setSound(!S.sound); toast(S.sound ? "Sound on" : "Sound off"); });
-		$("cs-optbtn").addEventListener("click", function () { var p = $("cs-pop"); p.hidden = !p.hidden; this.setAttribute("aria-expanded", String(!p.hidden)); if (!p.hidden) { $("cs-cpop").hidden = true; $("cs-ppop").hidden = true; } });
-		$("cs-popx").addEventListener("click", function () { $("cs-pop").hidden = true; $("cs-optbtn").setAttribute("aria-expanded", "false"); });
+		$("cs-optbtn").addEventListener("click", function () { popSet("cs-pop"); });
+		$("cs-popx").addEventListener("click", function () { popSet("cs-pop", false); });
 		applyShow(); syncSoundUI();
 		$("cs-rpbtn").addEventListener("click", replayStart);
 		$("cs-night").addEventListener("click", function () { setNight(dayK >= 0.45); });
@@ -5615,6 +5677,10 @@
 		var r = el.offsetWidth / 2, sr = stage.getBoundingClientRect(), er = el.getBoundingClientRect();
 		var cx = er.left + r - sr.left, cy = er.top + r - sr.top, base = Math.atan2(sr.height / 2 - cy, sr.width / 2 - cx);
 		var bw = bs.length ? bs[0].offsetWidth || 24 : 24, R = r + bw / 2 + 7, step = (bw + 5) / R, a0 = base - step * (bs.length - 1) / 2;
+		/* turn the arc (and the ••• before it) as little as needed so that nothing hangs over the picture's edge */
+		var over = function (d) { var s = 0; for (var i = -1.2; i <= bs.length - 1; i = i < 0 ? 0 : i + 1) { var a = a0 + d + step * i, x = cx + Math.cos(a) * R, y = cy + Math.sin(a) * R, q = bw / 2 + 1; s += Math.max(0, q - x) + Math.max(0, x + q - sr.width) + Math.max(0, q - y) + Math.max(0, y + q - sr.height); } return s; };
+		var bestD = 0, bestO = over(0); for (var j = 1; j <= 36 && bestO > 0.5; j++) [j, -j].forEach(function (k) { var o = over(k * Math.PI / 36); if (o < bestO - 0.5) { bestO = o; bestD = k * Math.PI / 36; } });
+		a0 += bestD;
 		/* touch: a curved ••• tab just outside the circle opens the arc */
 		var mb = $("cs-mmmore"), rr = r + 9, ta = a0 - step * 1.2; /* the tab sits just before where the arc of buttons starts */
 		var m = 22, sz = 2 * r + 2 * m, h = 0.3, p = function (a, q) { return (r + m + Math.cos(a) * q).toFixed(1) + " " + (r + m + Math.sin(a) * q).toFixed(1); };
@@ -6350,7 +6416,7 @@
 		$("cs-ndfrow").hidden = !NET.host; $("cs-ndf").hidden = dfOn(); $("cs-ndfstop").hidden = !dfOn();
 		$("cs-nwait").textContent = NET.host ? "" : "The host picks the world, gravity and map, and starts races.";
 	}
-	function netPop(open) { var p = $("cs-npop"); p.hidden = open == null ? !p.hidden : !open; $("cs-netbtn").setAttribute("aria-expanded", String(!p.hidden)); if (!p.hidden) { $("cs-pop").hidden = true; $("cs-cpop").hidden = true; $("cs-ppop").hidden = true; $("cs-nname").value = NETP.name || ""; netUi(); } }
+	function netPop(open) { if (popSet("cs-npop", open)) { $("cs-nname").value = NETP.name || ""; netUi(); } }
 	function setupNet() {
 		$("cs-netbtn").addEventListener("click", function () { netPop(); });
 		$("cs-nopen").addEventListener("click", function () { netPop(true); stage.scrollIntoView({ block: "nearest", behavior: "smooth" }); });

@@ -14,6 +14,7 @@ html body.dark-mode #sc.sc { --sc-ac: #60a5fa; --sc-acd: #93c5fd; --sc-card: #20
 #sc .sc-big .sc-bi { font-size: 2.4em; color: inherit; }
 #sc .sc-big--cam { border-style: solid; border-color: var(--sc-ac); background: var(--sc-ac); color: #fff; }
 #sc .sc-big--cam b, #sc .sc-big--cam span { color: #fff; }
+html body.dark-mode #sc .sc-big--cam { background: #2563eb; border-color: #2563eb; }
 #sc .sc-big:hover { filter: brightness(1.04); }
 #sc .sc-private { grid-column: 1 / -1; margin: 0; color: var(--sc-mut); font-size: .92em; text-align: center; }
 #sc .sc-link { background: none; border: 0; padding: 0; color: var(--sc-ac); text-decoration: underline; cursor: pointer; font: inherit; }
