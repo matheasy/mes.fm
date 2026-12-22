@@ -8,7 +8,7 @@
 	window.NTRecord = function (api) {
 		var $ = api.$, R = window.MESRec, ui = api.ui, RL = window.MESNotesRecs, RP = RL && RL.pure;
 		if (!R || !RL || !RL.take) return;
-		var KEY = "mes-notes:rec", o = { what: "page", mic: "default", sys: true, cam: false, hide: true, count: true, fmt: "mp4", keys: null, secgo: false, pw: 0, ph: 0, max: false, dest: "", free: false };
+		var KEY = "mes-notes:rec", o = { what: "page", mic: "default", sys: true, cam: false, hide: true, count: true, fmt: "mp4", keys: null, secgo: false, pw: 0, ph: 0, max: false, dest: "", free: false, stay: true };
 		try { Object.assign(o, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { /* ignore */ }
 		/* keyboard shortcuts for recording: MES's own default is F4 = pause / resume and F3 = new section, everything else off */
 		var KEYACTS = [["pause", "Pause / resume"], ["section", "New section (a named mark, see below)"], ["start", "Start / stop recording"], ["restart", "Start the take again (throw this one away)"], ["shot", "Screenshot of the page (PNG)"]];
@@ -64,16 +64,16 @@
 			$("nt-rwhat").querySelectorAll("button").forEach(function (b) { b.classList.toggle("is-on", b.dataset.v === o.what); });
 			$("nt-rwhatnote").textContent = o.what === "page"
 				? "Your browser asks what to share: pick this tab (" + (window.CropTarget ? "only the page is kept, without the lists and buttons" : "your browser films the whole tab") + "). Videos playing on the page are recorded with their sound."
-				: "Your browser asks which screen or window to share. To record the computer's sound, share a whole screen and tick “Also share system audio” (Windows and ChromeOS; on a Mac only a browser tab's sound can be shared)." +
+				: "Your browser asks which screen or window to share. To record the computer's sound, share a whole screen and tick “Also share system audio” (Windows, ChromeOS and newer Macs; if there is no such switch, only a browser tab's sound can be shared)." +
 				/* Chrome on a Mac hands the choice to macOS's own picker (a tinted screen with "Share Entire Screen" and Cancel). When that one offers no way to say yes, the page can't help: only Chrome's own picker can */
 				(/Macintosh/.test(navigator.userAgent) && !navigator.brave && /Chrome\//.test(navigator.userAgent) ? " Chrome on a Mac: if the screen turns blue with only a Cancel button, click the middle of the screen you want. If nothing happens, open chrome://flags/#use-sc-content-sharing-picker, choose Disabled and relaunch Chrome." : "");
 			$("nt-rsyslab").textContent = o.what === "page" ? "Record the sound of videos playing on the page" : "Record the computer's sound (if your browser offers it)";
-			$("nt-rsys").checked = o.sys; $("nt-rcam").checked = o.cam; $("nt-rhide").checked = o.hide; $("nt-rcount").checked = o.count; $("nt-rsecgo").checked = o.secgo; $("nt-rfmt").value = o.fmt;
+			$("nt-rsys").checked = o.sys; $("nt-rcam").checked = o.cam; $("nt-rhide").checked = o.hide; $("nt-rcount").checked = o.count; $("nt-rsecgo").checked = o.secgo; $("nt-rstay").checked = o.stay !== false; $("nt-rfmt").value = o.fmt;
 			$("nt-rhide").closest("label").hidden = o.what !== "page";
-			paintKeys(); paintDest();
+			paintKeys(); paintDest(); paintShare();
 		}
 		$("nt-rwhat").onclick = function (e) { var b = e.target.closest("button"); if (b) { o.what = b.dataset.v; save(); paint(); } };
-		[["nt-rsys", "sys"], ["nt-rcam", "cam"], ["nt-rhide", "hide"], ["nt-rcount", "count"], ["nt-rsecgo", "secgo"]].forEach(function (x) { $(x[0]).onchange = function () { o[x[1]] = this.checked; save(); if (x[1] === "cam") camera(o.cam); }; });
+		[["nt-rsys", "sys"], ["nt-rcam", "cam"], ["nt-rhide", "hide"], ["nt-rcount", "count"], ["nt-rsecgo", "secgo"], ["nt-rstay", "stay"]].forEach(function (x) { $(x[0]).onchange = function () { o[x[1]] = this.checked; save(); if (x[1] === "stay" && !o.stay && !rec) unshare(); paintShare(); if (x[1] === "cam") camera(o.cam); }; });
 		$("nt-rfmt").onchange = function () { o.fmt = this.value; save(); };
 		$("nt-rmic").onchange = function () { o.mic = this.value; save(); meter(); };
 
@@ -132,17 +132,35 @@
 		$("nt-recpip").onclick = popOut;
 		api.recKey = function () { return false; };
 
+		/* ---------- the share kept open after Stop (option "stay"). A page can't tell the browser which screen to pick, and the browser leaves
+		   full screen to ask; so the picked one stays shared (paused: no pictures are taken) and the next recording uses it straight away. ---------- */
+		var held = null;   // {s: the MediaStream, what, sys, box}
+		function heldLive() { return !!held && held.s.getVideoTracks()[0].readyState === "live"; }
+		function canReuse() { return heldLive() && held.what === o.what && (held.sys || !o.sys); }
+		function unshare() { if (held) held.s.getTracks().forEach(function (t) { t.stop(); }); held = null; paintShare(); }
+		function heldName() { var d = held.s.getVideoTracks()[0].getSettings().displaySurface; return held.what === "page" ? "This notes page" : d === "window" ? "The window you picked" : d === "browser" ? "The tab you picked" : "The screen you picked"; }
+		function paintShare() {
+			var live = heldLive() && !rec && !starting, re = live && canReuse(); $("nt-recquick").hidden = !re; $("nt-rother").hidden = !re;
+			$("nt-rshared").textContent = re ? heldName() + " is still shared (paused, nothing is filmed): ● Start recording begins at once." : "";
+		}
+		$("nt-recnow").onclick = function () { start(); };
+		$("nt-recunshare").onclick = function () { unshare(); api.toast("The screen is no longer shared. The next recording asks what to share again."); };
+		$("nt-rother").onclick = function () { unshare(); start(); };
+
 		function start() {
-			if (meterStop) meterStop();
+			if (rec) return; if (meterStop) meterStop();
 			var page = o.what === "page", vopt = { frameRate: { ideal: 30 } };
 			var dopt = { video: vopt, audio: o.sys ? { echoCancellation: false, noiseSuppression: false, autoGainControl: false } : false };
 			if (page) { dopt.preferCurrentTab = true; dopt.selfBrowserSurface = "include"; dopt.video.displaySurface = "browser"; }
 			else { dopt.selfBrowserSurface = "exclude"; dopt.systemAudio = o.sys ? "include" : "exclude"; dopt.monitorTypeSurfaces = "include"; dopt.surfaceSwitching = "include"; dopt.video.displaySurface = "monitor"; }
 			if (o.sys) dopt.audio.suppressLocalAudioPlayback = false;
-			var disp, mic, pic, shown = false; curBox = null; if (starting) return; starting = true;
-			navigator.mediaDevices.getDisplayMedia(dopt).then(function (s) {
+			var disp, mic, pic, shown = false, reuse = canReuse(); if (starting) return; curBox = null; starting = true;
+			if (!reuse) unshare(); paintShare();
+			var full = !!document.fullscreenElement && window.MESPanel && window.MESPanel.keepFull; if (full && !reuse) window.MESPanel.keepFull();
+			(reuse ? Promise.resolve(held.s) : navigator.mediaDevices.getDisplayMedia(dopt)).then(function (s) {
 				disp = s; var vt = s.getVideoTracks()[0];
-				vt.addEventListener("ended", function () { if (rec) stop(); });
+				if (reuse) { s.getTracks().forEach(function (t) { t.enabled = true; }); curBox = held.box; return; }
+				vt.addEventListener("ended", function () { if (held && held.s === s) held = null; if (rec && rec.disp === s) stop(); else paintShare(); });
 				var settings = vt.getSettings ? vt.getSettings() : {};
 				if (page && (!settings.displaySurface || settings.displaySurface === "browser")) {
 					/* Element Capture (restrictTo) films only the page and what is inside it: toolbars, menus, toasts and the
@@ -152,22 +170,23 @@
 					var job = window.RestrictionTarget && vt.restrictTo ? window.RestrictionTarget.fromElement(api.stage).then(function (t) { return vt.restrictTo(t); }).catch(cropIt) : cropIt();
 					return job.then(function () { curBox = "stage"; }, function () { curBox = "tab"; api.toast("Your browser films the whole tab (it can't keep only the page). Chrome, Edge or Brave on a computer can."); });
 				}
-			}).then(function () { pic = R.steady(disp.getVideoTracks()[0], function () { return document.body.classList.contains("dark-mode") ? "#1e1f22" : "#fff"; }); return micStream().catch(function (e) { api.toast("No microphone: " + (e.message || e)); return null; }); }).then(function (m) {
+			}).then(function () { return full && !reuse ? window.MESPanel.backFull() : null; }).then(function () { pic = R.steady(disp.getVideoTracks()[0], function () { return document.body.classList.contains("dark-mode") ? "#1e1f22" : "#fff"; }); return micStream().catch(function (e) { api.toast("No microphone: " + (e.message || e)); return null; }); }).then(function (m) {
 				mic = m;
 				setMax(false); api.closePop("nt-recp"); RL.persist();
 				if (page && o.hide) { panesBefore = ui.panes; api.setPanes(false); }
 				/* the bar with the time and buttons comes up before the first frame: it can make the page a little lower */
 				$("nt-recbtn").hidden = true; $("nt-recbar").hidden = false; $("nt-recbar").classList.remove("is-paused"); $("nt-recpause").textContent = "❚❚"; $("nt-rectime").textContent = "0:00"; $("nt-recsecn").textContent = "Section 1"; api.recOn(true); shown = true;
 				return o.count ? countdown() : null;
-			}).then(function () { return new Promise(function (res) { setTimeout(res, 350); }); }).then(function () {
+			}).then(function () { return new Promise(function (res) { setTimeout(res, 350); }); }).then(function () { return pic.ready(1500); }).then(function () {
 				if (disp.getVideoTracks()[0].readyState === "ended") throw new Error("the sharing was stopped before it began.");
 				begin(disp, mic, pic);
 			}).catch(function (e) {
+				if (full) window.MESPanel.backFull(); held = null; if (pic) pic.stop();
 				if (disp) disp.getTracks().forEach(function (t) { t.stop(); }); if (mic) mic.getTracks().forEach(function (t) { t.stop(); });
 				if (shown) after();
 				if (e && e.name === "NotAllowedError") return;
 				api.toast("Could not start recording: " + (e && e.message || e));
-			}).then(function () { starting = false; });
+			}).then(function () { starting = false; paintShare(); });
 		}
 		var starting = false;
 		function countdown() {
@@ -177,7 +196,7 @@
 		function begin(disp, mic, pic) {
 			var vt0 = disp.getVideoTracks()[0]; pic.hold();
 			var tracks = [pic.track], ac = null, audio = [];
-			var da = disp.getAudioTracks()[0];
+			var da = o.sys ? disp.getAudioTracks()[0] : null, box = curBox, what = o.what;
 			if (da && mic) {
 				ac = new AudioContext(); var dest = ac.createMediaStreamDestination();
 				ac.createMediaStreamSource(new MediaStream([da])).connect(dest);
@@ -217,7 +236,10 @@
 			hook(mr);
 			function finish() {
 				after();
-				disp.getTracks().forEach(function (t) { t.stop(); }); if (mic) mic.getTracks().forEach(function (t) { t.stop(); }); if (ac) ac.close();
+				/* keep the share for the next one: its tracks are only switched off (no pictures, no sound) */
+				if (o.stay !== false && vt0.readyState === "live") { pic.stop(); pic.track !== vt0 && pic.track.stop(); disp.getTracks().forEach(function (t) { t.enabled = false; }); held = { s: disp, what: what, sys: disp.getAudioTracks().length > 0 || o.sys, box: box }; }
+				else disp.getTracks().forEach(function (t) { t.stop(); });
+				paintShare(); if (mic) mic.getTracks().forEach(function (t) { t.stop(); }); if (ac) ac.close();
 				var rec0 = self, log = curStop(), ms = Math.round(timer.elapsed(performance.now()));
 				saving++; take.finish({ ms: ms, pz: rec0.pz, sc: RP.secClean(rec0.sc, ms), s1: "" }).then(function (x) {
 					if (log) curSave(x.rec.size, log);
@@ -614,7 +636,7 @@
 		});
 		/* keys from other apps: MES Recorder Keys (global Ctrl+Shift+8 / 9) and the keyboard's ▶❚❚ media key (a silent sound keeps this tab's media session) */
 		function mark() { document.documentElement.dataset.mesRec = rec ? (rec.mr.state === "paused" ? "paused" : "rec") : ""; mediaKey(); }
-		window.addEventListener("mes-rec-cmd", function (e) { if (e.detail === "pause") pause(); else if (e.detail === "section") section(); else if (e.detail === "restart") restart(); else if (e.detail === "shot") { if (rec) shot(); } else if (e.detail === "stop") { if (rec) stop(); else api.toast("Press ● Record on the page to start: the browser asks what to share, so the first start needs a click."); } });
+		window.addEventListener("mes-rec-cmd", function (e) { if (e.detail === "pause") pause(); else if (e.detail === "section") section(); else if (e.detail === "restart") restart(); else if (e.detail === "shot") { if (rec) shot(); } else if (e.detail === "stop") { if (rec) stop(); else if (canReuse()) start(); else api.toast("Press ● Record on the page to start: the browser asks what to share, so the first start needs a click."); } });
 		var mAudio = null;
 		function mediaKey() {
 			var ms = navigator.mediaSession; if (!ms) return;

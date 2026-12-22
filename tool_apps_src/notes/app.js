@@ -1749,12 +1749,12 @@
 	function pinBar() {
 		if (!ui.nobar) return; var b = $("nt-bar"), more = $("nt-barmore"), x = 0, gap = 4;
 		more.hidden = b.scrollWidth - (more.hidden ? 0 : more.offsetWidth + gap) <= b.clientWidth;
-		[more, $("nt-recbtn"), b.querySelector(".mcl-chip")].forEach(function (e) { if (!e || !e.offsetWidth) return; e.style.right = x + "px"; x += e.offsetWidth + gap; });
+		[more, $("nt-recquick"), $("nt-recbtn"), b.querySelector(".mcl-chip")].forEach(function (e) { if (!e || !e.offsetWidth) return; e.style.right = x + "px"; x += e.offsetWidth + gap; });
 		more.textContent = b.scrollLeft + b.clientWidth >= b.scrollWidth - 2 ? "«" : "»";
 	}
 	$("nt-barmore").onclick = function () { var b = $("nt-bar"), end = b.scrollLeft + b.clientWidth >= b.scrollWidth - 2; b.scrollTo({ left: end ? 0 : b.scrollLeft + b.clientWidth * 0.6, behavior: "smooth" }); };
 	$("nt-bar").addEventListener("scroll", pinBar, { passive: true });
-	if (window.ResizeObserver) { var pinRO = new ResizeObserver(pinBar); pinRO.observe($("nt-bar")); pinRO.observe($("nt-recbtn")); pinRO.observe($("nt-recbar")); }
+	if (window.ResizeObserver) { var pinRO = new ResizeObserver(pinBar); pinRO.observe($("nt-bar")); pinRO.observe($("nt-recbtn")); pinRO.observe($("nt-recquick")); pinRO.observe($("nt-recbar")); }
 	/* the cloud status button is added later and its words change */
 	new MutationObserver(pinBar).observe($("nt-bar"), { childList: true });
 	setTimeout(function () { var c = $("nt-bar").querySelector(".mcl-chip"); if (c && pinRO) pinRO.observe(c); pinBar(); }, 1500);

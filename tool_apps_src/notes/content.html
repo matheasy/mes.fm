@@ -82,6 +82,7 @@
 				</div>
 			</div>
 			<button type="button" class="nt-b nt-rec" id="nt-recbtn" title="Record your notes as a video (R)">● <span class="nt-lbl">Record</span></button>
+			<span class="nt-recquick" id="nt-recquick" hidden><button type="button" class="nt-b" id="nt-recnow" title="Record the same screen again: starts at once, nothing to pick">● <span class="nt-lbl">Record again</span></button><button type="button" class="nt-b" id="nt-recunshare" title="Stop sharing the screen" aria-label="Stop sharing the screen">✕</button></span>
 			<span class="nt-recbar" id="nt-recbar" hidden><span class="nt-recdot"></span><b id="nt-rectime">0:00</b><span class="nt-recsecn" id="nt-recsecn">Section 1</span><button type="button" class="nt-b" id="nt-recpause" title="Pause / resume">❚❚</button><button type="button" class="nt-b nt-recsecb" id="nt-recsec" title="New section: marks where a new part, or a re-recorded one, starts (F3 unless you changed the key)">⚑ <span class="nt-lbl">New section</span></button><button type="button" class="nt-b nt-stop" id="nt-recstop">■ Stop</button><button type="button" class="nt-b" id="nt-recpip" aria-pressed="false" title="Small always-on-top window with the time, section and buttons">⧉</button><span class="nt-recwarn" id="nt-recwarn" role="status" hidden></span></span>
 			<button type="button" class="nt-b" id="nt-barmore" title="More tools: move this row along (or scroll the mouse wheel over it)" aria-label="More tools">»</button>
 			<button type="button" class="nt-b" id="nt-keysbtn" title="Keyboard shortcuts: see them and change them (/)" aria-label="Keyboard shortcuts">⌨</button>
@@ -246,6 +247,7 @@
 			<label class="nt-chk"><input type="checkbox" id="nt-rcam"> Show my camera in a small circle</label>
 			<label class="nt-chk"><input type="checkbox" id="nt-rhide"> Hide the notebook and page lists while recording</label>
 			<label class="nt-chk"><input type="checkbox" id="nt-rcount"> Count down 3, 2, 1 before it starts</label>
+			<label class="nt-chk"><input type="checkbox" id="nt-rstay"> Keep the screen shared after I press Stop, so the next recording starts at once and stays in full screen</label>
 			<label class="nt-chk"><input type="checkbox" id="nt-rsecgo"> ⚑ New section while paused also starts recording again</label>
 			<div class="nt-poprow"><label class="nt-plab" for="nt-rfmt">File</label><select id="nt-rfmt" class="nt-sel"><option value="mp4">MP4 (works everywhere)</option><option value="webm">WebM</option></select></div>
 			<div class="nt-poprow"><label class="nt-plab" for="nt-rdest">Save recordings to</label><select id="nt-rdest" class="nt-sel"><option value="">This browser only</option><option value="folder">📁 A folder on this computer</option><option value="onedrive">☁ OneDrive</option><option value="dropbox">☁ Dropbox</option><option value="gdrive">☁ Google Drive</option></select><button type="button" class="nt-b nt-destb" id="nt-rdestb" hidden></button></div>
@@ -255,7 +257,8 @@
 				<p class="tu-note">Press <b>Change</b>, then the key (or key combination) you want. Function keys such as <kbd>F4</kbd> also work while you type in a text box.</p>
 				<div class="nt-keylist" id="nt-rkeys"></div>
 			</details>
-			<div class="nt-popacts"><button type="button" class="tu-btn tu-btn--primary" id="nt-rgo">● Start recording</button></div>
+			<div class="nt-popacts"><button type="button" class="tu-btn tu-btn--primary" id="nt-rgo">● Start recording</button><button type="button" class="tu-btn tu-btn--ghost" id="nt-rother" hidden>Pick something else to share…</button></div>
+			<p class="tu-note" id="nt-rshared" role="status"></p>
 			<p class="tu-note nt-rroom" id="nt-rroom" role="status"></p>
 			<p class="tu-note">While recording, <b>⚑ New section</b> (F3) marks where a new part or a second try starts: the Video Editor shows and splits at these marks.</p>
 			<p class="tu-note">The video is made in your browser and only goes where you choose above. Your keys here (F4 = pause, F3 = new section) work in every tab with the tiny <a href="/record/mes-recorder-keys.zip" download>MES Recorder Keys</a> extension (its button: <b>Turn on keys in every tab</b>). From OneNote or any other app: the keyboard's ▶❚❚ media key pauses, and with the extension <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>8</kbd> pauses and <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>6</kbd> starts a new section, <kbd>9</kbd> starts / stops (Cmd on a Mac).</p>

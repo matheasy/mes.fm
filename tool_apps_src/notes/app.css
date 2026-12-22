@@ -101,6 +101,10 @@
 	#nt.nt-nopanes .nt-side, #nt.nt-nopanes .nt-pagesp {display:none;}
 	#nt.nt-noside .nt-side, #nt.nt-nopages .nt-pagesp {display:none;}
 	/* the button that shrinks the toolbar to one row and brings the rest back: always the first thing in the bar */
+	/* the screen is still shared: one press records it again */
+	#nt .nt-recquick {display:inline-flex; align-items:center; border-radius:0.45em; background:#dc2626;}
+	#nt .nt-recquick .nt-b {color:#fff; font-weight:600;} #nt .nt-recquick .nt-b:hover, #nt .nt-recquick .nt-b:focus-visible {background:#b01c1c;}
+	#nt #nt-recunshare {min-width:1.8em; border-left:1px solid rgba(255,255,255,0.4); border-radius:0 0.4em 0.4em 0;}
 	#nt .nt-barbtn {order:-2; border-color:var(--nt-acc); background:var(--nt-sel); font-weight:600; padding:0 0.7em; margin-right:0.25em;}
 	#nt .nt-barbtn:hover, #nt .nt-barbtn:focus-visible {background:var(--nt-hov); box-shadow:0 0 0 1px var(--nt-acc);}
 	/* small toolbar: one row (it scrolls sideways when the window is narrow) with undo, pens, text, insert and record */
@@ -122,9 +126,9 @@
 	#nt.nt-nobar #nt-tocbtn + .nt-sep {display:none;}
 	#nt.nt-nobar .nt-bar > .nt-grow {order:7;}
 	#nt.nt-nobar .mcl-chip {order:8;}
-	#nt.nt-nobar #nt-recbtn {order:9;}
+	#nt.nt-nobar :is(#nt-recbtn, #nt-recquick) {order:9;}
 	#nt.nt-nobar #nt-barmore {order:10; border-color:var(--nt-line); font-weight:700;}
-	#nt.nt-nobar :is(.mcl-chip, #nt-recbtn, #nt-barmore) {position:sticky; right:0; z-index:2; box-shadow:0 0 0 0.2em var(--nt-bar);}
+	#nt.nt-nobar :is(.mcl-chip, #nt-recbtn, #nt-recquick, #nt-barmore) {position:sticky; right:0; z-index:2; box-shadow:0 0 0 0.2em var(--nt-bar);}
 	#nt.nt-nobar :is(#nt-recbtn, #nt-barmore) {background:var(--nt-card);}
 	#nt.nt-nobar #nt-recbtn {border-color:var(--nt-line);}
 	#nt:not(.nt-nobar) #nt-barmore {display:none;}

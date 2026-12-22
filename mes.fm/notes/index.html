@@ -408,6 +408,10 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#nt.nt-nopanes .nt-side, #nt.nt-nopanes .nt-pagesp {display:none;}
 	#nt.nt-noside .nt-side, #nt.nt-nopages .nt-pagesp {display:none;}
 	/* the button that shrinks the toolbar to one row and brings the rest back: always the first thing in the bar */
+	/* the screen is still shared: one press records it again */
+	#nt .nt-recquick {display:inline-flex; align-items:center; border-radius:0.45em; background:#dc2626;}
+	#nt .nt-recquick .nt-b {color:#fff; font-weight:600;} #nt .nt-recquick .nt-b:hover, #nt .nt-recquick .nt-b:focus-visible {background:#b01c1c;}
+	#nt #nt-recunshare {min-width:1.8em; border-left:1px solid rgba(255,255,255,0.4); border-radius:0 0.4em 0.4em 0;}
 	#nt .nt-barbtn {order:-2; border-color:var(--nt-acc); background:var(--nt-sel); font-weight:600; padding:0 0.7em; margin-right:0.25em;}
 	#nt .nt-barbtn:hover, #nt .nt-barbtn:focus-visible {background:var(--nt-hov); box-shadow:0 0 0 1px var(--nt-acc);}
 	/* small toolbar: one row (it scrolls sideways when the window is narrow) with undo, pens, text, insert and record */
@@ -429,9 +433,9 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#nt.nt-nobar #nt-tocbtn + .nt-sep {display:none;}
 	#nt.nt-nobar .nt-bar > .nt-grow {order:7;}
 	#nt.nt-nobar .mcl-chip {order:8;}
-	#nt.nt-nobar #nt-recbtn {order:9;}
+	#nt.nt-nobar :is(#nt-recbtn, #nt-recquick) {order:9;}
 	#nt.nt-nobar #nt-barmore {order:10; border-color:var(--nt-line); font-weight:700;}
-	#nt.nt-nobar :is(.mcl-chip, #nt-recbtn, #nt-barmore) {position:sticky; right:0; z-index:2; box-shadow:0 0 0 0.2em var(--nt-bar);}
+	#nt.nt-nobar :is(.mcl-chip, #nt-recbtn, #nt-recquick, #nt-barmore) {position:sticky; right:0; z-index:2; box-shadow:0 0 0 0.2em var(--nt-bar);}
 	#nt.nt-nobar :is(#nt-recbtn, #nt-barmore) {background:var(--nt-card);}
 	#nt.nt-nobar #nt-recbtn {border-color:var(--nt-line);}
 	#nt:not(.nt-nobar) #nt-barmore {display:none;}
@@ -868,6 +872,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode #nt .nt-recbar{background:#261111;color:#ed6d6d}
 	body.dark-mode #nt .nt-recbar.is-paused .nt-recdot{background:#292929}
 	body.dark-mode #nt .nt-menu .nt-danger{color:#e87973}
+	body.dark-mode #nt #nt-recunshare{border-left:1px solid rgba(51,51,51,0.40)}
 	body.dark-mode #nt .nt-dangerbtn{border-color:#d42b2b}
 	body.dark-mode #nt .nt-tx a{color:#6a94f1}
 	body.dark-mode #nt .nt-emb iframe{background:#525252}
@@ -1175,6 +1180,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				</div>
 			</div>
 			<button type="button" class="nt-b nt-rec" id="nt-recbtn" title="Record your notes as a video (R)">● <span class="nt-lbl">Record</span></button>
+			<span class="nt-recquick" id="nt-recquick" hidden><button type="button" class="nt-b" id="nt-recnow" title="Record the same screen again: starts at once, nothing to pick">● <span class="nt-lbl">Record again</span></button><button type="button" class="nt-b" id="nt-recunshare" title="Stop sharing the screen" aria-label="Stop sharing the screen">✕</button></span>
 			<span class="nt-recbar" id="nt-recbar" hidden><span class="nt-recdot"></span><b id="nt-rectime">0:00</b><span class="nt-recsecn" id="nt-recsecn">Section 1</span><button type="button" class="nt-b" id="nt-recpause" title="Pause / resume">❚❚</button><button type="button" class="nt-b nt-recsecb" id="nt-recsec" title="New section: marks where a new part, or a re-recorded one, starts (F3 unless you changed the key)">⚑ <span class="nt-lbl">New section</span></button><button type="button" class="nt-b nt-stop" id="nt-recstop">■ Stop</button><button type="button" class="nt-b" id="nt-recpip" aria-pressed="false" title="Small always-on-top window with the time, section and buttons">⧉</button><span class="nt-recwarn" id="nt-recwarn" role="status" hidden></span></span>
 			<button type="button" class="nt-b" id="nt-barmore" title="More tools: move this row along (or scroll the mouse wheel over it)" aria-label="More tools">»</button>
 			<button type="button" class="nt-b" id="nt-keysbtn" title="Keyboard shortcuts: see them and change them (/)" aria-label="Keyboard shortcuts">⌨</button>
@@ -1339,6 +1345,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<label class="nt-chk"><input type="checkbox" id="nt-rcam"> Show my camera in a small circle</label>
 			<label class="nt-chk"><input type="checkbox" id="nt-rhide"> Hide the notebook and page lists while recording</label>
 			<label class="nt-chk"><input type="checkbox" id="nt-rcount"> Count down 3, 2, 1 before it starts</label>
+			<label class="nt-chk"><input type="checkbox" id="nt-rstay"> Keep the screen shared after I press Stop, so the next recording starts at once and stays in full screen</label>
 			<label class="nt-chk"><input type="checkbox" id="nt-rsecgo"> ⚑ New section while paused also starts recording again</label>
 			<div class="nt-poprow"><label class="nt-plab" for="nt-rfmt">File</label><select id="nt-rfmt" class="nt-sel"><option value="mp4">MP4 (works everywhere)</option><option value="webm">WebM</option></select></div>
 			<div class="nt-poprow"><label class="nt-plab" for="nt-rdest">Save recordings to</label><select id="nt-rdest" class="nt-sel"><option value="">This browser only</option><option value="folder">📁 A folder on this computer</option><option value="onedrive">☁ OneDrive</option><option value="dropbox">☁ Dropbox</option><option value="gdrive">☁ Google Drive</option></select><button type="button" class="nt-b nt-destb" id="nt-rdestb" hidden></button></div>
@@ -1348,7 +1355,8 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<p class="tu-note">Press <b>Change</b>, then the key (or key combination) you want. Function keys such as <kbd>F4</kbd> also work while you type in a text box.</p>
 				<div class="nt-keylist" id="nt-rkeys"></div>
 			</details>
-			<div class="nt-popacts"><button type="button" class="tu-btn tu-btn--primary" id="nt-rgo">● Start recording</button></div>
+			<div class="nt-popacts"><button type="button" class="tu-btn tu-btn--primary" id="nt-rgo">● Start recording</button><button type="button" class="tu-btn tu-btn--ghost" id="nt-rother" hidden>Pick something else to share…</button></div>
+			<p class="tu-note" id="nt-rshared" role="status"></p>
 			<p class="tu-note nt-rroom" id="nt-rroom" role="status"></p>
 			<p class="tu-note">While recording, <b>⚑ New section</b> (F3) marks where a new part or a second try starts: the Video Editor shows and splits at these marks.</p>
 			<p class="tu-note">The video is made in your browser and only goes where you choose above. Your keys here (F4 = pause, F3 = new section) work in every tab with the tiny <a href="/record/mes-recorder-keys.zip" download>MES Recorder Keys</a> extension (its button: <b>Turn on keys in every tab</b>). From OneNote or any other app: the keyboard's ▶❚❚ media key pauses, and with the extension <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>8</kbd> pauses and <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>6</kbd> starts a new section, <kbd>9</kbd> starts / stops (Cmd on a Mac).</p>
@@ -1488,7 +1496,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/cloud-files.js?v=4" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/main_js/select-search.js?v=1" defer></script><script src="/main_js/mini-player.js?v=2" defer></script><script src="/main_js/num-step.js" defer></script><script src="/notes/js/notes.js?v=30" defer></script>
+	<script src="/main_js/cloud-files.js?v=4" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/main_js/select-search.js?v=1" defer></script><script src="/main_js/mini-player.js?v=2" defer></script><script src="/main_js/num-step.js" defer></script><script src="/notes/js/notes.js?v=31" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

@@ -314,7 +314,7 @@
   // a tap on the card's own buttons (Close / Back to full screen / Hide panel) does what that button says: resuming here first made
   // Close ask for full screen again, so the card came straight back (a phone after the screen was turned off and on)
   document.addEventListener('pointerup', function (e) {
-    if (!resumeP || document.hidden) return;
+    if (!resumeP || document.hidden || document.documentElement.dataset.mesRec) return;   // not in the middle of a recording: it would change the size of what is filmed
     var t = e.target; if (t && t.closest && t.closest('.mes-pbtns, .mes-ptb')) return;
     tryResume();
   }, true);
@@ -322,9 +322,17 @@
     if (document.hidden) { hidAt = Date.now(); return; }
     visAt = Date.now(); var el = fsEl(); if (fsP && el !== fsP.sec && !resumeP) armResume(fsP);
   });
+  /* the browser leaves full screen by itself to show its own window ("Choose what to share"): keepFull() just before keeps the card covering
+     the window meanwhile, backFull() afterwards asks for full screen again. If the browser wants a click for that, the next one does it. */
+  var keepTill = 0;
+  function keepFull() { if (fsP) keepTill = Date.now() + 180000; }
+  function backFull() {
+    keepTill = 0; var p = resumeP; if (!p || fsEl()) return Promise.resolve(false);
+    try { var r = (p.sec.requestFullscreen || p.sec.webkitRequestFullscreen).call(p.sec); return Promise.resolve(r).then(function () { return true; }, function () { return false; }); } catch (e) { return Promise.resolve(false); }
+  }
   function onFs() {
     var el = fsEl();
-    if (fsP && el !== fsP.sec && (document.hidden || Date.now() - hidAt < 2500 || Date.now() - visAt < 2500)) { var lost = fsP; fsP = null; armResume(lost); fsP = lost; return; }
+    if (fsP && el !== fsP.sec && (Date.now() < keepTill || document.hidden || Date.now() - hidAt < 2500 || Date.now() - visAt < 2500)) { var lost = fsP; fsP = null; armResume(lost); fsP = lost; return; }
     fsP = el && el.__mesPanel ? el.__mesPanel : null;
     if (el) resumeP = null;
     if (open && el !== open.sec) { var p = open; open = null; p.sec.classList.remove('mes-pfill'); document.documentElement.classList.remove('mes-pfill-on'); paint(p); changed(p); }
@@ -392,5 +400,5 @@
       close: function () { if (fsEl() === sec) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else setFill(p, false); } });
     return p;
   }
-  window.MESPanel = { add: add, side: side, close: function () { if (open) setFill(open, false); } };
+  window.MESPanel = { add: add, side: side, keepFull: keepFull, backFull: backFull, close: function () { if (open) setFill(open, false); } };
 })();
