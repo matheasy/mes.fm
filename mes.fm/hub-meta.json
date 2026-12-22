@@ -786,6 +786,11 @@
 "updated":"2026-12-18",
 "type":"Calculator"
 },
+"/optical-illusions":{
+"added":"2026-12-21",
+"updated":"2026-12-21",
+"type":"Simulation"
+},
 "/orbit-simulator":{
 "added":"2026-10-12",
 "updated":"2026-10-14",

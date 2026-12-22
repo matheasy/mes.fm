@@ -1,0 +1,85 @@
+#oi [hidden] {display:none !important;}
+.oi canvas {display:block;}
+.oi-modes {display:flex;flex-wrap:wrap;gap:0.6em;align-items:center;margin:0 0 0.8em;}
+.oi-modes .tu-seg {flex-wrap:wrap;}
+.oi-view {padding:0.7em 0.9em 0.9em;}
+.oi-head {display:flex;align-items:center;gap:0.5em;flex-wrap:wrap;margin:0 0 0.55em;}
+.oi .oi-head h2 {margin:0;padding:0;border:0;font-size:1.25em;font-weight:800;line-height:1.2;flex:1 1 9em;min-width:0;}
+.oi-nav {width:2.2em;height:2.2em;min-width:40px;min-height:40px;border-radius:50%;border:1px solid #b9c1cc;background:#fff;color:#1e2733;font-size:1.05em;line-height:1;cursor:pointer;}
+.oi-nav:hover {border-color:var(--accent);color:var(--accent);}
+.oi-bar {display:inline-flex;}
+.oi-stage {position:relative;width:100%;height:clamp(290px,54vw,min(66vh,640px));border-radius:0.5em;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
+.oi-stage:focus-visible {outline:3px solid var(--accent);outline-offset:2px;}
+.oi-stage canvas {position:absolute;left:0;top:0;width:100%;height:100%;}
+#oi-ov {pointer-events:none;}
+.oi-play {position:absolute;right:10px;top:10px;min-height:40px;padding:0 1em;border-radius:2em;border:2px solid rgba(255,255,255,.85);font-weight:700;cursor:pointer;z-index:3;}
+.oi-cover {position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:4;padding:1em;}
+.oi-cover[hidden] {display:none;}
+.oi-cover > div {max-width:24em;text-align:center;}
+.oi-cover button {min-height:44px;padding:0 1.4em;border-radius:2em;border:0;font-weight:800;cursor:pointer;}
+.oi-ask {margin:0.7em 0 0;}
+.oi .oi-look {font-size:1.12em;font-weight:700;color:#1e2733;margin:0 0 0.5em;}
+.oi-prove {display:flex;gap:0.8em;align-items:center;}
+.oi-prove .tu-btn {flex:none;min-height:44px;font-weight:800;font-size:1em;}
+.oi-prove input {flex:1 1 auto;min-width:0;height:36px;accent-color:var(--accent);}
+.oi-truth {margin:0.6em 0 0;padding:0.7em 0.9em;border-radius:0.5em;background:#e7f6ec;border-left:5px solid #1f8a4c;color:#14432a;line-height:1.45;}
+.oi-truth[hidden], .oi-run[hidden], .oi-read[hidden] {display:none;}
+.oi-truth b, .oi-truth span {color:inherit;}
+.oi-truth b {display:block;font-size:1.05em;}
+.oi-knobs {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14em),1fr));gap:0.6em 1.2em;margin:0.8em 0 0;}
+.oi-knobs:empty {display:none;}
+.oi-k label, .oi-k .oi-kl {display:flex;justify-content:space-between;gap:0.6em;font-size:0.86em;font-weight:700;color:#4a5464;}
+.oi-k input[type=range] {width:100%;height:32px;accent-color:var(--accent);margin:0;}
+.oi-k .tu-seg {display:flex;flex-wrap:wrap;margin-top:0.25em;}
+.oi-k .tu-seg button {flex:1 1 auto;padding:0.5em 0.6em;font-size:0.86em;}
+.oi-k output {color:#1e2733;font-weight:700;}
+.oi-ck {display:flex !important;justify-content:flex-start !important;align-items:center;min-height:40px;cursor:pointer;}
+.oi-ck input {width:20px;height:20px;accent-color:var(--accent);}
+.oi-tools {display:flex;flex-wrap:wrap;gap:0.5em;align-items:center;margin:0.8em 0 0;}
+.oi-tools .tu-btn, .oi-modes .tu-btn {min-height:38px;}
+.oi-read {display:flex;flex-wrap:wrap;gap:0.6em 1em;align-items:center;margin:0.6em 0 0;padding:0.6em 0.8em;border:1px solid #dfe4ea;border-radius:0.5em;color:#333;}
+.oi-sw {display:inline-flex;align-items:center;gap:0.45em;font-variant-numeric:tabular-nums;}
+.oi-sw canvas {width:34px;height:34px;border-radius:5px;border:1px solid #888;}
+.oi-run {margin:0.7em 0 0;padding:0.8em 1em;border-radius:0.5em;background:#eef2fb;color:#1e2733;}
+.oi-run h3 {margin:0 0 0.3em;}
+.oi-run p {margin:0.3em 0 0.6em;font-size:1.05em;}
+.oi-run .tu-row {gap:0.5em;align-items:center;}
+.oi-run .tu-btn {min-height:44px;font-size:1em;}
+.oi-run .is-right {background:#1f8a4c !important;border-color:#1f8a4c !important;color:#fff !important;}
+.oi-run .is-wrong {background:#b3261e !important;border-color:#b3261e !important;color:#fff !important;}
+.oi-dots {display:flex;gap:4px;margin:0 0 0.5em;}
+.oi-dots i {flex:1 1 0;height:6px;border-radius:3px;background:#c6cfdf;}
+.oi-dots i.on {background:var(--accent);}
+.oi-res {max-width:100%;width:34em;height:auto;border-radius:0.5em;margin:0.6em 0;}
+.oi-info {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19em),1fr));gap:0.9em;margin:0.9em 0 0;align-items:start;}
+.oi-info h3 {margin-top:0;font-size:1.05em;}
+.oi-info ol {margin:0.4em 0 0 1.3em;list-style:decimal;color:#333;line-height:1.5;}
+.oi-info li {margin:0 0 0.45em;color:#333;}
+.oi .oi-deb {border-top:1px solid #dfe4ea;padding-top:0.6em;margin-top:0.8em;}
+.oi-gal h2 {margin-top:1.6em;}
+.oi-find .tu-input {max-width:26em;}
+.oi-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(10.5em,1fr));gap:0.8em;margin:0.9em 0 0;}
+.oi-t {display:block;padding:0;border:2px solid #dfe4ea;border-radius:0.55em;overflow:hidden;background:#fff;color:#1e2733;cursor:pointer;text-align:left;}
+.oi-t:hover {border-color:var(--accent);}
+.oi-t[aria-current="true"] {border-color:var(--accent);box-shadow:0 0 0 2px var(--accent);}
+.oi-t canvas {width:100%;height:auto;aspect-ratio:8/5;background:#8a909a;}
+.oi-t span {display:block;padding:0.5em 0.65em;font-size:0.9em;font-weight:700;line-height:1.25;color:inherit;}
+.oi-t[hidden] {display:none;}
+.oi-safe {margin-top:1.4em;}
+.oi-view.mes-pfill .oi-stage {flex:1 0 auto;height:auto;min-height:max(52vh,280px);border-radius:0;}
+.oi-view.mes-pside .oi-stage {min-height:0;}
+.oi-view.mes-pside .oi-head h2 {font-size:1.05em;flex-basis:100%;order:-1;}
+.oi-view.mes-pside .oi-knobs {grid-template-columns:minmax(0,1fr);}
+@media (max-width:600px) {
+	.oi-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:0.6em;}
+	.oi-view {padding:0.6em;}
+	.oi-stage {height:min(84vw,60vh);}
+	.oi-modes .tu-seg {display:flex;width:100%;}
+	.oi-modes .tu-seg button {flex:1 1 auto;padding:0.6em 0.5em;font-size:0.86em;}
+	.oi-tseg button {padding:0.6em 0.6em;font-size:0.86em;}
+}
+html body.dark-mode #oi.oi .oi-truth {background:#12301f;color:#d5f3e0;border-left-color:#3fbf77;}
+html body.dark-mode #oi.oi .oi-run {background:#232a38;color:#e8ecf3;}
+html body.dark-mode #oi.oi .oi-dots i {background:#475066;}
+html body.dark-mode #oi.oi .oi-dots i.on {background:var(--accent);}
+html body.dark-mode #oi.oi .oi-head h2 {border-bottom:0;}

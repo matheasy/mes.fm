@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-18",
+ "generated": "2026-12-21",
  "calculators": [
   {
    "href": "/midterm-grade-calculator",
@@ -100,6 +100,14 @@
  ],
  "tools": [
   {
+   "href": "/optical-illusions",
+   "title": "Optical Illusions",
+   "icon": "/img/optical-illusions-logo.png",
+   "desc": "49 illusions you can take apart: a bird that vanishes when you pause it, the checker shadow, impossible stairs and more. Prove each one, learn why it works, then take the quiz.",
+   "added": "2026-12-21",
+   "kind": "tool"
+  },
+  {
    "href": "/app-screenshots",
    "title": "App Store Screenshot Maker",
    "icon": "/img/app-screenshots-logo.png",
@@ -186,17 +194,17 @@
    "desc": "Scan pages to PDF with your phone or webcam: finds the edges, flattens, removes shadows, black and white, searchable text. Nothing is uploaded.",
    "added": "2026-12-12",
    "kind": "tool"
-  },
-  {
-   "href": "/parallax",
-   "title": "3D Photo & Parallax",
-   "icon": "/img/parallax-logo.png",
-   "desc": "Fake 3D camera moves from flat pictures: AI splits a photo into depth layers, or use your own cut-outs as cards. Push in, slide, swing round, save an MP4.",
-   "added": "2026-12-12",
-   "kind": "tool"
   }
  ],
  "latest": [
+  {
+   "href": "/optical-illusions",
+   "title": "Optical Illusions",
+   "icon": "/img/optical-illusions-logo.png",
+   "desc": "49 illusions you can take apart: a bird that vanishes when you pause it, the checker shadow, impossible stairs and more. Prove each one, learn why it works, then take the quiz.",
+   "added": "2026-12-21",
+   "kind": "tool"
+  },
   {
    "href": "/app-screenshots",
    "title": "App Store Screenshot Maker",
@@ -251,14 +259,6 @@
    "icon": "/img/droplet-logo.png",
    "desc": "Puzzle platformer: a water drop that freezes into ice and boils into steam. 18 levels with heaters, fans, pipes and switches.",
    "added": "2026-12-14",
-   "kind": "tool"
-  },
-  {
-   "href": "/hive-security",
-   "title": "Hive Security Check",
-   "icon": "/img/hive-security-logo.png",
-   "desc": "Which apps can sign for a Hive account? Find closed services like @helios.trader, reused keys and power-down routes, and remove them with Keychain.",
-   "added": "2026-12-13",
    "kind": "tool"
   }
  ]
