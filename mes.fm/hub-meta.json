@@ -733,7 +733,7 @@
 },
 "/moon":{
 "added":"2026-08-30",
-"updated":"2026-12-21",
+"updated":"2026-12-22",
 "type":"Tool"
 },
 "/mortgagecalculator":{
@@ -1279,6 +1279,11 @@
 "/watermark-remover":{
 "added":"2026-12-09",
 "updated":"2026-12-09",
+"type":"Tool"
+},
+"/weather":{
+"added":"2026-12-22",
+"updated":"2026-12-22",
 "type":"Tool"
 },
 "/weeks-pregnant-calculator":{

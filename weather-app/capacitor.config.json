@@ -1,0 +1,17 @@
+{
+  "appId": "fm.mes.weather",
+  "appName": "MES Weather",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#0b63a5"
+  },
+  "android": {
+    "backgroundColor": "#0b63a5"
+  },
+  "plugins": {
+    "SystemBars": {
+      "style": "DEFAULT"
+    }
+  }
+}

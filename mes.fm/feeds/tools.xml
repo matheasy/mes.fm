@@ -31,6 +31,15 @@
     <media:thumbnail url="https://mes.fm/img/paste-logo.png"/>
   </item>
   <item>
+    <title>Dyeburst</title>
+    <link>https://mes.fm/dyeburst</link>
+    <guid isPermaLink="true">https://mes.fm/dyeburst</guid>
+    <pubDate>Tue, 22 Dec 2026 06:29:39 GMT</pubDate>
+    <category>Tools</category>
+    <description>Bubble shooter where every burst pays coins, and coins repaint the bubbles. 60 levels, a daily board, endless mode and power-ups.</description>
+    <media:thumbnail url="https://mes.fm/img/dyeburst-logo.png"/>
+  </item>
+  <item>
     <title>App Store Screenshot Maker</title>
     <link>https://mes.fm/app-screenshots</link>
     <guid isPermaLink="true">https://mes.fm/app-screenshots</guid>
@@ -452,15 +461,6 @@
     <category>Tools</category>
     <description>Drag gates onto up to 10 qubits and watch the state vector and Bloch sphere step by step: Bell, teleportation, Grover, QFT and Shor examples, shots and OpenQASM.</description>
     <media:thumbnail url="https://mes.fm/img/quantum-computing-logo.png"/>
-  </item>
-  <item>
-    <title>Quantum-Safe Website Checker</title>
-    <link>https://mes.fm/quantum-safe-check</link>
-    <guid isPermaLink="true">https://mes.fm/quantum-safe-check</guid>
-    <pubDate>Fri, 13 Nov 2026 18:14:59 GMT</pubDate>
-    <category>Tools</category>
-    <description>Paste links and see if each site&#x27;s HTTPS uses post-quantum encryption (X25519MLKEM768), with its TLS version and certificate, graded A to F.</description>
-    <media:thumbnail url="https://mes.fm/img/quantum-safe-check-logo.png"/>
   </item>
 </channel>
 </rss>

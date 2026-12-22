@@ -146,11 +146,7 @@
   function rise(body, dir, from, days) { try { var r = A.SearchRiseSet(body, ob, dir, from, days || 1); return r ? r.date : null; } catch (e) { return null; } }
   function altEv(dir, from, alt) { try { var r = A.SearchAltitude(A.Body.Sun, ob, dir, from, 1, alt); return r ? r.date : null; } catch (e) { return null; } }
   function constOf(body, t) { var j = A.Equator(body, t, ob, false, true); return A.Constellation(j.ra, j.dec).name; }
-  function phaseName(f, wax) {
-    if (f <= 0.01) return 'New Moon'; if (f >= 0.99) return 'Full Moon';
-    if (Math.abs(f - 0.5) <= 0.04) return wax ? 'First Quarter' : 'Last Quarter';
-    return f < 0.5 ? (wax ? 'Waxing Crescent' : 'Waning Crescent') : (wax ? 'Waxing Gibbous' : 'Waning Gibbous');
-  }
+  var phaseName = window.MESMoonPhase.name, phaseSvg = window.MESMoonPhase.svg;   // moon-phase.js, shared with mes.fm/weather
   function brightWord(mag) { return mag < -3 ? 'dazzling' : mag < -1.5 ? 'very bright' : mag < 0.5 ? 'bright' : mag < 1.5 ? 'easy to see' : 'fainter'; }
   var PLANETS = [['Mercury', '#b9b1a6'], ['Venus', '#f3e3a1'], ['Mars', '#e2774f'], ['Jupiter', '#e6c79a'], ['Saturn', '#e9d38b'],
     ['Uranus', '#9fd8e0'], ['Neptune', '#6f8fe8']];
@@ -501,12 +497,6 @@
     tile('<span class="dh-mini">' + phaseSvg(frac, elong < 180, 26) + '</span>', 'Moon phase', phaseName(frac, elong < 180), Math.round(frac * 100) + '% lit');
     el.innerHTML = '<div class="dh-tl">' + s + '</div><div class="dh-legend"><span><i class="dh-c-day"></i>day</span><span><i class="dh-c-gold"></i>golden hour</span><span><i class="dh-c-civil"></i>twilight</span><span><i class="dh-c-night"></i>night</span><span><i class="dh-moonbar"></i>Moon above the horizon</span></div>' +
       '<div class="dh-tiles dh-tiles6">' + tiles.join('') + '</div>';
-  }
-  function phaseSvg(frac, wax, S) {
-    var r = S / 2 - 1, c = S / 2, k = 2 * Math.min(0.9999, Math.max(0.0001, frac)) - 1, rx = Math.abs(k) * r, sw = wax ? 0 : 1, tw = k > 0 ? 1 - sw : sw;
-    return '<svg viewBox="0 0 ' + S + ' ' + S + '" width="' + S + '" height="' + S + '"><circle cx="' + c + '" cy="' + c + '" r="' + r + '" fill="#eef1f5"/>' +
-      '<path d="M ' + c + ' ' + (c - r) + ' A ' + r + ' ' + r + ' 0 0 ' + sw + ' ' + c + ' ' + (c + r) + ' A ' + rx.toFixed(2) + ' ' + r + ' 0 0 ' + tw + ' ' + c + ' ' + (c - r) + ' Z" fill="#2b3140"/>' +
-      '<circle cx="' + c + '" cy="' + c + '" r="' + r + '" fill="none" stroke="rgba(128,128,128,.5)"/></svg>';
   }
 
   // ---------- tonight's sky ----------

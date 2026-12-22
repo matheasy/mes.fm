@@ -31,6 +31,15 @@
     <media:thumbnail url="https://mes.fm/img/paste-logo.png"/>
   </item>
   <item>
+    <title>Dyeburst</title>
+    <link>https://mes.fm/dyeburst</link>
+    <guid isPermaLink="true">https://mes.fm/dyeburst</guid>
+    <pubDate>Tue, 22 Dec 2026 06:29:39 GMT</pubDate>
+    <category>Tools</category>
+    <description>Bubble shooter where every burst pays coins, and coins repaint the bubbles. 60 levels, a daily board, endless mode and power-ups.</description>
+    <media:thumbnail url="https://mes.fm/img/dyeburst-logo.png"/>
+  </item>
+  <item>
     <title>Gen. Wesley Clark Warns of a &quot;9/11 of AI&quot; in 2027 + His 2007 &quot;7 Countries in 5 Years&quot; Memo</title>
     <link>https://mes.fm/wesley-clark-ai-911-2027</link>
     <guid isPermaLink="true">https://mes.fm/wesley-clark-ai-911-2027</guid>
@@ -722,15 +731,6 @@
     <category>Hutchison Effect</category>
     <description>In this video, I have clipped out a short clip of the 2003 interview between Martin Fleischmann and Steven Krivit in which Martin discusses the 1985…</description>
     <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23y9AsJGvSeFwcyfCvm96ChMNfETJAVrfifK1n5BXTCQijLFi7HrtZJ4vFyfLkxNkNGWm.jpeg"/>
-  </item>
-  <item>
-    <title>🔥#MESScience 4: Review of COVID-19 &quot;Virus&quot; Isolation Paper</title>
-    <link>https://mes.fm/messcience-4-covid-isolation-paper</link>
-    <guid isPermaLink="true">https://mes.fm/messcience-4-covid-isolation-paper</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>Science</category>
-    <description>In MESScience 4 I go over a thorough review of the main paper claiming isolation of the &quot;virus&quot; that causes COVID 19.</description>
-    <media:thumbnail url="https://i.ytimg.com/vi/cvDO85Rw4d8/maxresdefault.jpg"/>
   </item>
 </channel>
 </rss>

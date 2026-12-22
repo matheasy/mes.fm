@@ -1,0 +1,74 @@
+	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<div class="tu wx" id="wx">
+		<form class="wx-search" id="wx-sform" role="search" autocomplete="off">
+			<div class="wx-sbox">
+				<input type="search" class="tu-input" id="wx-q" role="combobox" aria-expanded="false" aria-controls="wx-list" aria-autocomplete="list" maxlength="60" spellcheck="false" placeholder="Search a town or city" aria-label="Search a town or city">
+				<div class="wx-list" id="wx-list" role="listbox" aria-label="Places found" hidden></div>
+			</div>
+			<button type="button" class="tu-btn" id="wx-here">&#x1F4CD; Where I am</button>
+		</form>
+		<div class="wx-saved" id="wx-saved" aria-label="Saved places"></div>
+		<p class="wx-msg" id="wx-msg" role="status" hidden></p>
+
+		<section class="wx-view" id="wx-view" aria-label="Forecast">
+			<div class="wx-top">
+				<h2 class="wx-place"><span id="wx-name">&hellip;</span> <small id="wx-region"></small></h2>
+				<button type="button" class="tu-btn tu-btn--ghost wx-star" id="wx-star" aria-pressed="false">&#x2606; Save place</button>
+				<span class="wx-vb" id="wx-vb"></span>
+			</div>
+			<div id="wx-alerts" class="wx-alerts"></div>
+			<div class="wx-cols" id="wx-cols" aria-busy="true">
+				<div class="wx-col wx-colA">
+					<div class="wx-now" id="wx-now"><p class="wx-wait">Getting the forecast&hellip;</p></div>
+					<div class="wx-card" id="wx-words" hidden></div>
+					<div class="wx-card" id="wx-sky" hidden></div>
+				</div>
+				<div class="wx-col wx-colB">
+					<div class="wx-card" id="wx-chartcard" hidden>
+						<div class="wx-chead">
+							<div class="wx-tabs" id="wx-metrics" role="group" aria-label="What the chart shows"></div>
+							<div class="wx-tabs wx-tabs--r" id="wx-ranges" role="group" aria-label="How far the chart goes"></div>
+						</div>
+						<div class="wx-read" id="wx-read" aria-live="off"></div>
+						<div class="wx-chart" id="wx-chart" tabindex="0" role="img" aria-label="Forecast chart. Left and right arrow keys move along it."></div>
+						<div class="wx-hours" id="wx-hours" tabindex="0" aria-label="Hour by hour"></div>
+					</div>
+					<div class="wx-card" id="wx-days" hidden></div>
+				</div>
+			</div>
+			<div class="wx-foot">
+				<span id="wx-ago"></span>
+				<button type="button" class="tu-btn tu-btn--ghost" id="wx-refresh">&#x21BB; Refresh</button>
+				<button type="button" class="tu-btn tu-btn--ghost" id="wx-share">&#x1F517; Copy link to this place</button>
+			</div>
+			<p class="wx-credit">Forecast: based on data from <a href="https://api.met.no/" target="_blank" rel="noopener">MET Norway</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>), worded and charted by MES. Warnings: US National Weather Service, <a href="https://eccc-msc.github.io/open-data/licence/readme_en/" target="_blank" rel="noopener">Environment and Climate Change Canada</a>, MET Norway. Towns: <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> (CC BY 4.0).</p>
+		</section>
+
+		<details class="wx-card wx-set" id="wx-set">
+			<summary>Units <span id="wx-setsum"></span></summary>
+			<div class="wx-units" id="wx-units"></div>
+		</details>
+		<details class="wx-card wx-tbl" id="wx-tbl">
+			<summary>Every hour as a table</summary>
+			<div class="tu-table-wrap" id="wx-tblbox" tabindex="0" aria-label="Forecast table"></div>
+		</details>
+		<p class="wx-more" data-web>Looking for moonrise, planets and tonight's sky? See <a href="/moon">MES Moon, Sun and Planets</a>. Longest and shortest days: <a href="/solstice">Solstice</a>.</p>
+
+		<div class="tu-seo">
+			<h2>A weather forecast in plain words</h2>
+			<p>Search a town, or press "Where I am", and the page tells you what matters first: when the rain starts, when it stops, how cold it gets and what to take with you. Under that are the numbers: the next hours, up to ten days, and a chart you can slide along for temperature, rain, wind, pressure, UV, humidity and cloud. There is no account, and nothing to install.</p>
+			<h3>Where the forecast comes from</h3>
+			<p>The numbers are from the Norwegian Meteorological Institute (MET Norway), which gives its worldwide forecast away as open data. For the Nordic countries it uses its own fine-scale model; for the rest of the world it uses the European Centre's global model. The first two to three days are hour by hour, after that every six hours, so the end of the chart is smoother than real weather will be.</p>
+			<h3>Questions</h3>
+			<h4>Why does another weather app say something different?</h4>
+			<p>Every service starts from a different computer model and rounds in its own way. A degree or two, or an hour or two in when rain starts, is normal. Past about five days, treat any forecast as a hint: the trend is useful, the exact hour is not.</p>
+			<h4>Does the page know where I am?</h4>
+			<p>Only if you press "Where I am" and allow it. Your position is rounded to about one kilometre inside your browser before anything is asked, and it is not saved on our server together with you or counted in our visitor statistics. On your first visit the page guesses a city from your computer's time zone, without asking for a position.</p>
+			<h4>Which countries have official warnings here?</h4>
+			<p>Canada (Environment and Climate Change Canada), the United States (National Weather Service) and Norway (MET Norway). For other countries look at your national weather service, or the World Meteorological Organization's <a href="https://severeweather.wmo.int/" target="_blank" rel="noopener">severe weather page</a>. Never rely on this page alone when your safety depends on the weather.</p>
+			<h4>What does the UV number mean?</h4>
+			<p>It is the strongest the sun would be with a clear sky: clouds usually make it lower. From 3 on, protect your skin around midday; from 8 on, stay in the shade if you can. The source gives UV for the next two to three days only.</p>
+			<h4>Does it work without internet?</h4>
+			<p>The page opens and shows the last forecast it saved for your places, with the time it was made. A new forecast needs a connection.</p>
+		</div>
+	</div>

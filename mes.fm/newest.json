@@ -100,6 +100,14 @@
  ],
  "tools": [
   {
+   "href": "/weather",
+   "title": "Weather Forecast in Plain Words",
+   "icon": "/img/weather-logo.png",
+   "desc": "When the rain starts and stops, how cold it gets and what to take with you. Hour by hour and ten days for any town, with charts to slide along, official warnings, sunrise and the Moon.",
+   "added": "2026-12-22",
+   "kind": "tool"
+  },
+  {
    "href": "/optical-illusions",
    "title": "Optical Illusions",
    "icon": "/img/optical-illusions-logo.png",
@@ -186,17 +194,17 @@
    "desc": "Which apps can sign for a Hive account? Find closed services like @helios.trader, reused keys and power-down routes, and remove them with Keychain.",
    "added": "2026-12-13",
    "kind": "tool"
-  },
-  {
-   "href": "/screenshot",
-   "title": "Screenshot",
-   "icon": "/img/screenshot-logo.png",
-   "desc": "Capture your screen, a window or a tab, or paste a screenshot. Crop it, add arrows, boxes, text and numbered steps, blur private parts, copy or download.",
-   "added": "2026-12-13",
-   "kind": "tool"
   }
  ],
  "latest": [
+  {
+   "href": "/weather",
+   "title": "Weather Forecast in Plain Words",
+   "icon": "/img/weather-logo.png",
+   "desc": "When the rain starts and stops, how cold it gets and what to take with you. Hour by hour and ten days for any town, with charts to slide along, official warnings, sunrise and the Moon.",
+   "added": "2026-12-22",
+   "kind": "tool"
+  },
   {
    "href": "/optical-illusions",
    "title": "Optical Illusions",
@@ -251,14 +259,6 @@
    "icon": "/img/bible-logo.png",
    "desc": "Search and read the Bible: verses by topic in your own words, six versions side by side, cross references, context, notes and plain-English AI help.",
    "added": "2026-12-15",
-   "kind": "tool"
-  },
-  {
-   "href": "/gps-camera",
-   "title": "GPS Camera",
-   "icon": "/img/gps-camera-logo.png",
-   "desc": "Take photos with the address, coordinates, map, date and time stamped on them, or stamp photos you already have. Your logo and notes, UTM / DMS, saved to the photo file.",
-   "added": "2026-12-14",
    "kind": "tool"
   }
  ]
