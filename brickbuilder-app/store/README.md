@@ -25,5 +25,6 @@ Bump versionCode / versionName (android/app/build.gradle) and MARKETING_VERSION 
   Waiting for Review, automatic release, free, 174 countries (China mainland left out), Education / Entertainment, Data Not Collected.
 - Google Play: app id 4973883987546572722. Listing, app content (no ads, no data, 13+, rated Everyone / All ages), closed testing Alpha
   (mes-android-testers group, 178 countries) release 1.0 (code 1) sent for review 2026-12-17 (contact contact@mes.fm, site mes.fm/brick-builder, category Education). Join link https://play.google.com/apps/testing/fm.mes.brickbuilder
+- 2026-12-17 Apple asked for information (Guideline 2.1); answered 2026-12-21 (review-reply.md). Waiting for Apple.
 - Left after approval: links (mobile-apps.html card, android-testers.js, APP_STORE in build_tool_apps.py for "brick-builder" and
   "brick-crash-test", installs lib I.APPS + api copy, mes.fm/apps/latest.json key "brickbuilder").
