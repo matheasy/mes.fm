@@ -21,11 +21,11 @@ Web change first: `python3 build_tool_apps.py --only=gallery,watch --apply`, the
 
 ## Store state (2026-12-21): records made, nothing submitted yet
 - Android key `~/keystores/gallery-release.jks` (alias gallery, passwords in android/keystore.properties + `~/keystores/gallery-keystore.properties.bak`).
-- App Store Connect: "MES Gallery: Photos & Videos", id **6850480337**, SKU mes-gallery, bundle fm.mes.gallery. 1.0.0 with build 3 attached (1 has the month-count bug; 1 and 2 lack the camera / microphone texts, so Take Video in the file picker would crash), texts, 4 screenshots,
-  free, 174 countries (no China mainland), age answers copied from MES Scanner except web access = yes (Watch tab), automatic release. Privacy answer "no data collected" saved, not published.
-  Content rights (shows third-party content) and App Privacy (data not collected) confirmed by the owner 2026-12-21. Left: match the violence / language age answers to the Play ones (now all "none"), Add for Review.
-- Google Play: app id **4973525480099801267**. Listing, declarations (incl. photo and video permissions), Alpha track (mes-android-testers, 173 countries), draft release 1 (1.0.0) with the signed bundle.
-  IARC terms accepted 2026-12-21; the questionnaire is a draft: online content = yes, violence = yes, stopped at "gross or gory", because the Watch tab's "Latest from" row features MES Truth (9/11 footage). Left: the owner decides (declare it, or leave that row out of the phone apps), finish it, then Save the release and send for review in Publishing overview.
+- App Store Connect: "MES Gallery: Photos & Videos", id **6850480337**, SKU mes-gallery, bundle fm.mes.gallery. 1.0.0 with build 4 attached (3 still has the "Latest from" row; 1 has the month-count bug; 1 and 2 lack the camera / microphone texts, so Take Video in the file picker would crash), texts, 4 screenshots,
+  free, 174 countries (no China mainland), age answers copied from MES Scanner except web access = yes (Watch tab), automatic release.
+  Content rights (shows third-party content) and App Privacy (data not collected) confirmed by the owner 2026-12-21. Left: Add for Review.
+- Google Play: app id **4973525480099801267**. Listing, declarations (incl. photo and video permissions), Alpha track (mes-android-testers, 177 countries / regions + rest of world), release 2 (1.0.0) with the signed bundle.
+  Content rating done (Everyone; the phone apps leave out the "Latest from" row so they feature no online content themselves: owner, 2026-12-21). Release 2 (1.0.0) saved. Left: Publishing overview > Submit 16 changes for review.
 - Microsoft: "MES Gallery" reserved 2026-12-21, Store ID **9ND2P06VBHL9**, identity matches `gallery-desktop/build-msix.py`. Must be submitted within three months.
 - Push mes.fm before submitting: the privacy policy section #gallery-app and the Watch lookups the apps call must be live.
 
