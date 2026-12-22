@@ -70,5 +70,7 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>MES Falling Blocks uses the camera only when you choose to take a photo for the game background. The photo stays on this device.</string>
 </dict>
 </plist>
