@@ -5,13 +5,22 @@
   <link>https://mes.fm/tools</link>
   <description>New free calculators and tools on mes.fm.</description>
   <language>en</language>
-  <lastBuildDate>Fri, 18 Dec 2026 21:02:19 GMT</lastBuildDate>
+  <lastBuildDate>Tue, 22 Dec 2026 06:29:39 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/tools.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>New MES Calculators &amp; Tools</title><link>https://mes.fm/tools</link></image>
   <podcast:guid>d20538e6-7ed6-5439-8d17-06a28a7778f2</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Dyeburst</title>
+    <link>https://mes.fm/dyeburst</link>
+    <guid isPermaLink="true">https://mes.fm/dyeburst</guid>
+    <pubDate>Tue, 22 Dec 2026 06:29:39 GMT</pubDate>
+    <category>Tools</category>
+    <description>Bubble shooter where every burst pays coins, and coins repaint the bubbles. 60 levels, a daily board, endless mode and power-ups.</description>
+    <media:thumbnail url="https://mes.fm/img/dyeburst-logo.png"/>
+  </item>
   <item>
     <title>App Store Screenshot Maker</title>
     <link>https://mes.fm/app-screenshots</link>
@@ -452,15 +461,6 @@
     <category>Tools</category>
     <description>Send a key with photons (BB84), watch Shor&#x27;s algorithm factor and Grover&#x27;s search find, see what is quantum-safe, and run real post-quantum ML-KEM (Kyber).</description>
     <media:thumbnail url="https://mes.fm/img/quantum-cryptography-logo.png"/>
-  </item>
-  <item>
-    <title>Cryptography Lab</title>
-    <link>https://mes.fm/cryptography</link>
-    <guid isPermaLink="true">https://mes.fm/cryptography</guid>
-    <pubDate>Fri, 13 Nov 2026 17:52:07 GMT</pubDate>
-    <category>Tools</category>
-    <description>Encrypt, decrypt and crack Caesar and Vigenère ciphers, build RSA keys from primes step by step, Diffie-Hellman, hashes and real AES password encryption.</description>
-    <media:thumbnail url="https://mes.fm/img/cryptography-logo.png"/>
   </item>
 </channel>
 </rss>

@@ -332,8 +332,8 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#db .db-vb--go {background:var(--accent);border-color:var(--accent);color:#fff;}
 	#db .db-vb--go:hover {filter:brightness(1.1);background:var(--accent);}
 	#db .db-status {margin:0.5em 0 0;color:var(--db-sub);min-height:1.3em;}
-	#db .db-stage {position:relative;height:var(--mes-gh, min(82vh, 820px));min-height:380px;border-radius:10px;overflow:hidden;overflow:clip;outline:none;touch-action:none;background:var(--dbs-bg);
-		--dbs-bg:#120c26;--dbs-ink:#f6f2ff;--dbs-sub:#c9bfe6;--dbs-box:rgba(26,17,54,0.82);--dbs-line:rgba(190,170,255,0.32);--dbs-btn:rgba(58,40,110,0.92);--dbs-btnh:rgba(84,60,150,0.96);--dbs-gold:#ffd34d;--dbs-go:#7a3df0;--dbs-panel:#1c1338;color:var(--dbs-ink);}
+	#db .db-stage {position:relative;height:var(--mes-gh, min(82vh, 820px));min-height:380px;border-radius:10px;overflow:hidden;overflow:clip;outline:none;touch-action:none;background:var(--dbs-bg);color:var(--dbs-ink);}
+	#db.db .db-stage, html body.dark-mode #db.db .db-stage {--dbs-bg:#120c26;--dbs-ink:#f6f2ff;--dbs-sub:#c9bfe6;--dbs-box:rgba(26,17,54,0.82);--dbs-line:rgba(190,170,255,0.32);--dbs-btn:rgba(58,40,110,0.92);--dbs-btnh:rgba(84,60,150,0.96);--dbs-gold:#ffd34d;--dbs-go:#7a3df0;--dbs-panel:#1c1338;}
 	#db .db-stage:focus-visible {box-shadow:0 0 0 3px var(--accent);}
 	#db .db-cv {position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair;}
 	#db .db-stage button {font-family:inherit;touch-action:manipulation;}
@@ -355,12 +355,15 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#db .db-tools {position:absolute;z-index:2;display:grid;gap:5px;}
 	#db .db-tool {cursor:pointer;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;min-height:44px;padding:3px 1px;border-radius:11px;border:1px solid var(--dbs-line);background:var(--dbs-btn);color:var(--dbs-ink);line-height:1.1;}
 	#db .db-tool:hover {background:var(--dbs-btnh);}
-	#db .db-tool img, #db .db-tool .db-ti {width:28px;height:28px;display:block;font-size:22px;line-height:28px;text-align:center;}
+	#db .db-tool img, #db .db-tool .db-ti {width:28px;height:28px;display:block;}
+	#db .db-tool .db-ti svg {width:28px;height:28px;display:block;}
 	#db .db-tool small {font-size:12px;font-weight:700;color:var(--dbs-gold);font-variant-numeric:tabular-nums;}
 	#db .db-tool span.db-tn {display:none;font-size:12px;font-weight:600;}
 	#db .db-tool[aria-disabled="true"] {opacity:0.42;}
 	#db .db-tool[aria-pressed="true"] {outline:3px solid var(--dbs-gold);outline-offset:-1px;opacity:1;}
-	#db .db-stage.is-wide .db-tool span.db-tn {display:block;}
+	#db .db-stage.is-wide .db-tool span.db-tn, #db .db-tools.two span.db-tn {display:block;}
+	#db .db-hb span {display:none;}
+	#db .db-stage.is-wide .db-hb span {display:inline;font-size:16px;}
 	#db .db-stage.is-wide .db-hud {flex-direction:column;}
 	#db .db-stage.is-wide .db-hud .db-hscore {text-align:left;}
 	#db .db-stage.is-wide .db-hud .db-hname, #db .db-stage.is-wide .db-hud .db-hscore {flex:none;padding:8px 12px;}
@@ -374,11 +377,11 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#db .db-pal button canvas {width:100%;height:100%;display:block;}
 	#db .db-pal button[aria-pressed="true"] {border-color:var(--dbs-gold);}
 	#db .db-pal button.x {background:var(--dbs-btn);border-color:var(--dbs-line);}
-	#db .db-hush {position:absolute;z-index:3;left:50%;transform:translateX(-50%);max-width:min(92%, 26em);background:var(--dbs-box);border:1px solid var(--dbs-line);border-radius:12px;padding:8px 14px;font-size:15px;line-height:1.4;text-align:center;pointer-events:none;}
+	#db .db-hush {position:absolute;z-index:3;left:50%;transform:translateX(-50%);width:max-content;max-width:min(92%, 26em);box-sizing:border-box;background:var(--dbs-box);border:1px solid var(--dbs-line);border-radius:12px;padding:8px 14px;font-size:15px;line-height:1.4;text-align:center;pointer-events:none;}
 	/* menus on the stage */
 	#db .db-ov {position:absolute;inset:0;z-index:5;overflow:auto;background:rgba(10,6,24,0.72);padding:12px;box-sizing:border-box;display:flex;}
 	#db .db-panel {margin:auto;width:min(100%, 40em);box-sizing:border-box;background:var(--dbs-panel);border:1px solid var(--dbs-line);border-radius:16px;padding:16px;color:var(--dbs-ink);position:relative;font-size:16px;}
-	#db .db-panel h3 {margin:0 44px 0.5em 0;font-size:1.35em;font-weight:700;}
+	#db .db-panel h3 {color:var(--dbs-ink);margin:0 44px 0.5em 0;font-size:1.35em;font-weight:700;}
 	#db .db-panel p {margin:0.5em 0;line-height:1.5;color:var(--dbs-ink);}
 	#db .db-panel p.s, #db .db-panel small {color:var(--dbs-sub);}
 	#db .db-x {cursor:pointer;position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:12px;border:1px solid var(--dbs-line);background:var(--dbs-btn);color:var(--dbs-ink);font-size:18px;}
@@ -420,14 +423,16 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	/* Fill window / full screen: the stage is the window */
 	#db .db-view.mes-pfill {display:flex;flex-direction:column;border-radius:0;padding:0 !important;border:0;background:#120c26 !important;}
 	#db .db-view.mes-pfill .db-vbar {position:absolute;z-index:4;right:6px;top:58px;margin:0;opacity:0.9;}
+	#db .db-view.mes-pfill.db-wide .db-vbar {right:auto;left:6px;top:auto;bottom:6px;}
 	#db .db-view.mes-pfill .db-vbar .db-vbtns {display:none;}
 	#db .db-view.mes-pfill .db-stage {flex:1 1 auto;height:auto;min-height:0;border-radius:0;}
 	#db .db-view.mes-pfill .db-status {display:none;}
 	@media (max-width:640px) {
 		#db .db-view {padding:0.4em;}
 		#db .db-stage {height:var(--mes-gh, min(80vh, calc(100vw * 1.75)));}
-		#db .db-modes {grid-template-columns:1fr;}
-		#db .db-modes button {min-height:50px;}
+		#db .db-panel {padding:12px;}
+		#db .db-modes {gap:6px;}
+		#db .db-modes button {padding:8px;font-size:0.92em;}
 		#db .db-vb {padding:0.3em 0.55em;}
 	}
 	html body.dark-mode #db.db .db-vb--go {background:#7a3df0;border-color:#7a3df0;color:#fff;}
@@ -554,7 +559,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .tu [data-table="1"] .rw-head{color:#9a9aa2;border-bottom:2px solid #2b323c}
 	body.dark-mode .tu [data-table="1"] .rw-row{border-bottom:1px solid #27313f}
 	body.dark-mode #db .db-tabs{border-bottom:2px solid #17004a}
-	body.dark-mode #db .db-stage{--dbs-bg:#6245c4;--dbs-box:rgba(100,69,196,0.82);--dbs-btn:rgba(105,75,190,0.92);--dbs-btnh:rgba(108,80,185,0.96);--dbs-panel:#6648c1}
+	body.dark-mode #db.db .db-stage{--dbs-bg:#6245c4;--dbs-box:rgba(100,69,196,0.82);--dbs-btn:rgba(105,75,190,0.92);--dbs-btnh:rgba(108,80,185,0.96);--dbs-panel:#6648c1}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
@@ -781,7 +786,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<div class="db-stage" id="db-stage" tabindex="0" aria-label="MES Dyeburst board. Left and right arrows aim, Space shoots, Down swaps the two bubbles, 1 to 9 buy a power-up, L opens the levels." data-mes-grip="mes-dyeburst:h" data-mes-grip-min="380">
 					<canvas id="db-cv" class="db-cv"></canvas>
 					<div class="db-hud" id="db-hud">
-						<button type="button" class="db-hb" id="db-hmenu" aria-label="Levels and modes" title="Levels and modes (L)">☰</button>
+						<button type="button" class="db-hb" id="db-hmenu" aria-label="Levels and modes" title="Levels and modes (L)">☰<span> Levels</span></button>
 						<div class="db-hbox db-hname"><b id="db-hname">Level 1</b><small id="db-hsub"></small></div>
 						<div class="db-hbox db-hscore"><b id="db-hscore">0</b><small id="db-hst">points</small></div>
 						<div class="db-hbox db-hcoin" id="db-hcoin" title="Your coins"><img src="/dyeburst/img/coin.png" alt="" width="24" height="24"><b id="db-hcoins">0</b></div>

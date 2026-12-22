@@ -164,12 +164,12 @@
 		} else if (run.md === "l") {
 			snd("lose");
 			ov("<h3>" + (g.over === "shots" ? "Out of bubbles" : "The bubbles reached the line") + "</h3><p>" + plural(D.left(g), "coloured bubble") + " left. You have " + plural(g.coins, "coin") + '.</p><div class="db-bs">' +
-				(g.over === "shots" && g.coins >= D.COST.more ? btn("more", "＋5 bubbles (" + D.COST.more + " coins)", 1) : "") + (undo ? btn("undo", "↶ Undo (" + D.COST.undo + " coins)") : "") + btn("retry", "↺ Try again", !(g.over === "shots" && g.coins >= D.COST.more)) + btn("demo", "💡 Show me") + btn("menu", "☰ Levels") + "</div>");
+				(g.over === "shots" && g.coins >= D.COST.more ? btn("more", "＋5 bubbles (" + D.COST.more + " coins)", 1) : "") + (undo ? btn("undo", "Undo (" + D.COST.undo + " coins)") : "") + btn("retry", "↺ Try again", !(g.over === "shots" && g.coins >= D.COST.more)) + btn("demo", "💡 Show me") + btn("menu", "☰ Levels") + "</div>");
 		} else {
 			pay(); snd(g.over === "done" ? "win" : "lose");
 			ov("<h3>" + (run.md === "d" ? "Daily board " + esc(run.date) : "Endless") + (run.paid.rec ? " · new best!" : "") + '</h3><p style="font-size:1.8em;font-weight:700;margin:.1em 0">' + num(g.sc) + ' <small style="font-size:.55em">points</small></p><p class="s">' + plural(g.n, "shot") + ", " + num(g.popped) + " burst, " + num(g.dropped) + " fell, biggest shot " + g.best + "." +
 				(g.over === "line" ? " The bubbles reached the line." : "") + (run.md === "d" && ev && ev.left ? " Coins left were worth " + num(5 * ev.left) + " points." : "") + " " + plural(run.paid.coins, "coin") + " went into your purse.</p>" +
-				'<div class="db-bs">' + btn("hive", "Save to Hive leaderboard", 1) + btn("fresh", "↺ Play again") + (undo ? btn("undo", "↶ Undo (" + D.COST.undo + " coins)") : "") + btn("copy", "Copy my result") + btn("menu", "☰ Menu") + '</div><div id="db-hbox"></div>');
+				'<div class="db-bs">' + btn("hive", "Save to Hive leaderboard", 1) + btn("fresh", "↺ Play again") + (undo ? btn("undo", "Undo (" + D.COST.undo + " coins)") : "") + btn("copy", "Copy my result") + btn("menu", "☰ Menu") + '</div><div id="db-hbox"></div>');
 		}
 		hud(); tools(); saveNow();
 	}
@@ -193,12 +193,12 @@
 		dirty = true;
 	}
 	function closeOv() { if (ovEl.hidden) return; ovEl.hidden = true; ovEl.innerHTML = ""; try { (lastFocus && document.contains(lastFocus) && stage.contains(lastFocus) ? lastFocus : stage).focus({ preventScroll: true }); } catch (e) { /* fine */ } dirty = true; }
-	function open(i) { return S.any || i === 1 || !!S.stars[i - 1] || !!S.stars[i]; }
+	function open(i) { return S.any || i === 1 || (run.md === "l" && i === run.level) || !!S.stars[i - 1] || !!S.stars[i]; }
 	function menu() {
 		var n = 0, i; for (i = 1; i <= LV.length; i++) n += S.stars[i] || 0;
 		var h = "<h3>MES Dyeburst</h3><div class=\"db-modes\">" +
 			'<button type="button" data-o="d">📅 Daily board<small>' + (S.days[today()] ? "Your best today: " + num(S.days[today()]) : "50 shots, same for everyone") + "</small></button>" +
-			'<button type="button" data-o="e">♾️ Endless<small>' + (S.top[0] ? "Best: " + num(S.top[0].sc) : "How long can you last?") + "</small></button>" +
+			'<button type="button" data-o="e">∞ Endless<small>' + (S.top[0] ? "Best: " + num(S.top[0].sc) : "How long can you last?") + "</small></button>" +
 			'<button type="button" data-o="z">🌙 Relax<small>No limits</small></button></div>' +
 			'<p style="display:flex;justify-content:space-between;margin:.2em 0 .5em"><b>Levels</b><span>★ ' + n + " / " + LV.length * 3 + "</span></p><div class=\"db-lvs\">";
 		for (i = 1; i <= LV.length; i++) h += '<button type="button" class="db-lv' + (run.md === "l" && i === run.level ? " now" : "") + '" data-l="' + i + '"' + (open(i) ? "" : ' aria-disabled="true"') + ' aria-label="Level ' + i + (S.stars[i] ? ", " + plural(S.stars[i], "star") : open(i) ? "" : ", locked") + '">' + i + "<i>" + (S.stars[i] ? "★★★".slice(0, S.stars[i]) : open(i) ? "" : "🔒") + "</i></button>";
@@ -237,7 +237,9 @@
 	var TOOLS = [["dye", "Dye", "dye.png", "Change the colour of the bubble in the shooter"], ["brush", "Brush", "brush.png", "Paint one bubble on the board"], ["bucket", "Bucket", "bucket.png", "Paint a whole group on the board"],
 		["rainbow", "Rainbow", "rainbow.png", "Matches every group it touches"], ["bomb", "Bomb", "bomb.png", "Bursts everything within two bubbles"], ["fire", "Fireball", "fire.png", "Burns a straight path to the top"],
 		["aim", "Long aim", "", "See the whole path for " + D.AIM_SHOTS + " shots"], ["undo", "Undo", "", "Take back your last shot"], ["hint", "Hint", "", "Show a good shot"]];
-	var GLYPH = { aim: "◎", undo: "↶", hint: "💡" };
+	var SVG = '<svg viewBox="0 0 28 28" fill="none" stroke="#f6f2ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+	var GLYPH = { aim: SVG + '<path stroke="#ffd34d" stroke-dasharray="0.1 5" stroke-width="3.6" d="M14 25 6 14 15 4"/><circle cx="18.5" cy="7" r="4.6"/></svg>', undo: SVG + '<path d="M9 5 4 10.5 9 16"/><path d="M4.5 10.5H17a6.5 6.5 0 0 1 0 13H9"/></svg>',
+		hint: SVG + '<path fill="#ffd34d" stroke="#ffd34d" d="M14 3a8 8 0 0 0-4.6 14.5V20h9.2v-2.500A8 8 0 0 0 14 3z"/><path d="M10.500 24h7"/></svg>' };
 	$("db-tools").innerHTML = TOOLS.map(function (t, i) {
 		return '<button type="button" class="db-tool" data-tool="' + t[0] + '" title="' + t[3] + " (" + (i + 1) + ')" aria-label="' + t[1] + ", " + D.COST[t[0]] + " coins: " + t[3] + '">' + (t[2] ? '<img src="' + IMG + t[2] + '" alt="" width="28" height="28" draggable="false">' : '<span class="db-ti">' + GLYPH[t[0]] + "</span>") + '<span class="db-tn">' + t[1] + "</span><small>" + D.COST[t[0]] + "</small></button>";
 	}).join("");
@@ -345,16 +347,17 @@
 			var side = Math.min(G.x - 14, 210), cols = h < 560 ? 3 : 2, tw = Math.min(G.x - 14, cols === 3 ? 230 : 190);
 			st.setProperty("--db-hw", side + "px"); st.setProperty("--db-hx", Math.max(6, G.x - side - 10) + "px");
 			T.style.cssText = "grid-template-columns:repeat(" + cols + ",1fr);left:" + (G.x + G.u * D.W + 8) + "px;top:6px;width:" + tw + "px;";
-			$("db-pal").style.cssText = "bottom:8px;"; $("db-tip").style.cssText = "bottom:" + Math.round(G.u * 5) + "px;";
+			$("db-pal").style.cssText = "bottom:8px;"; 
 		} else {
-			var top = 58, two = h - top - 60 - UH * w / D.W >= 62, tb = two ? 124 : 60;
+			var top = view.classList.contains("mes-pfill") && $("db-vbar").offsetHeight ? 98 : 58, two = h - top - 60 - UH * w / D.W >= 76, tb = two ? 138 : 60;
 			G.u = Math.min(w / D.W, (h - top - tb) / UH); G.x = (w - G.u * D.W) / 2;
 			G.y = top + Math.max(0, (h - top - tb - G.u * UH) / 2);
 			st.setProperty("--db-hw", (w - 12) + "px"); st.setProperty("--db-hx", "6px");
 			T.style.cssText = "grid-template-columns:repeat(" + (two ? 5 : 9) + ",1fr);left:4px;right:4px;bottom:4px;";
 			T.classList.toggle("two", two);
-			$("db-pal").style.cssText = "bottom:" + (tb + 4) + "px;"; $("db-tip").style.cssText = "bottom:" + (tb + Math.round(G.u * 5)) + "px;";
+			$("db-pal").style.cssText = "bottom:" + (tb + 4) + "px;"; 
 		}
+		$("db-tip").style.bottom = Math.round(h - G.y - (D.SY - 2.6) * G.u) + "px";
 		G.dpr = Math.min(window.devicePixelRatio || 1, 2.5);
 		cv.width = Math.round(w * G.dpr); cv.height = Math.round(h * G.dpr); dirty = true;
 	}
@@ -700,8 +703,8 @@
 
 	/* ---------- start ---------- */
 	btns();
-	function panel() { if (window.MESPanel && !view.__mesPanel) { view.__mesPanel = 1; window.MESPanel.add(view, { bar: $("db-vbar"), title: "MES Dyeburst", onChange: function () { setTimeout(layout, 40); } }); } }
-	if (window.MESPanel) panel(); else window.addEventListener("load", panel);
+	function panel() { if (window.MESPanel && !view.__mesPanel) { window.MESPanel.add(view, { bar: $("db-vbar"), title: "MES Dyeburst", noTheme: true, onChange: function () { setTimeout(layout, 40); } }); } }
+	(function wait(n) { if (window.MESPanel) panel(); else if (n < 200) setTimeout(function () { wait(n + 1); }, 50); })(0);   // panel-view.js loads after this file
 	layout();
 	(function () {
 		var q = new URLSearchParams(location.search), m = q.get("m"), l = +q.get("level");

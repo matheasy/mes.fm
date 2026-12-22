@@ -42,8 +42,8 @@ function build(i, noise, variant) {
   const [pat, nc, rows, ex = {}] = T[i], R = rng('level-' + (i + 1) + '-' + (variant || 0)), b = new Int8Array(N);
   const o = Object.assign({ nc, rows, k: 5, t: 2 }, ex);
   o.pts = Array.from({ length: 9 }, () => [R() * 1.1, R()]);
-  const pal = [1, 2, 3, 4, 5, 6, 7];
-  for (let k = 6; k > 0; k--) { const j = Math.floor(R() * (k + 1)); [pal[k], pal[j]] = [pal[j], pal[k]]; }
+  const pal = nc < 6 ? [1, 2, 3, 4, 5] : [1, 2, 3, 4, 5, 6, 7];             // turquoise and pink only join when six colours are needed
+  for (let k = pal.length - 1; k > 0; k--) { const j = Math.floor(R() * (k + 1)); [pal[k], pal[j]] = [pal[j], pal[k]]; }
   for (let r = 0; r < rows; r++) for (let c = 0; c < D.width(0, r); c++) {
     const x = (D.cx(0, r, c) - 11) / 10, y = rows > 1 ? r / (rows - 1) : 0, v = P[pat](r, x, y, o);
     if (v < 0) continue;

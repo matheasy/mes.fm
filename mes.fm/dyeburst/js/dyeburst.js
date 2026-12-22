@@ -414,46 +414,46 @@
    shots allowed, s3 / s2 = most shots for 3 / 2 stars, sol = a solution without coins. */
 (function () {
 	var L = [
-		{"map":"64444444444/4444464444/66666666666/6666634466","nc":3,"press":0,"shots":16,"s3":11,"s2":13,"sol":"NcN6akO2akM-ImJ2Ke"},
-		{"map":"77173771131/1133771133/11133371133/1131771113","nc":3,"press":0,"shots":15,"s3":10,"s2":12,"sol":"H-akLkakQQQkakH-H0"},
-		{"map":"63353333335/.33335333/..5655555/...5555/....566/....66","nc":3,"press":0,"shots":16,"s3":11,"s2":13,"sol":"akIwH-H-E2akFKJ2Ke"},
-		{"map":"55615551655/1611551165/55615551655/1565616655/11561116551","nc":3,"press":0,"shots":16,"s3":11,"s2":13,"sol":"akJ2KeOEH0akPUNSKe"},
-		{"map":"36766666377/367766773P/.733373733/.67376736/...73767/....63","nc":3,"press":0,"shots":16,"s3":11,"s2":13,"sol":"akRCakFKakGaakKUKyImFK"},
-		{"map":"..4264624/.22644622/42626626624/4666446622/..4224624/...4226/....424","nc":3,"press":0,"shots":20,"s3":13,"s2":16,"sol":"akR0PeakSIakHMJiImLGN6B4"},
-		{"map":"33322663322/P626663322/32266333226/2266332263/PPP2232P6P3","nc":3,"press":0,"shots":18,"s3":12,"s2":15,"sol":"K8MMakMgRgakLaLGQ4FU"},
-		{"map":"41111411114/.77777777/.777444177/7774444477/.777444777/..777777/....771/....71","nc":3,"press":0,"shots":19,"s3":13,"s2":16,"sol":"akHMI6M-J2KeLuHWE2FK"},
-		{"map":"41552214455/4151214455/44552214455/4452211455/44552214455/4412211455","nc":4,"press":0,"shots":19,"s3":13,"s2":16,"sol":"RMP8MgUUakKKLuHCQaJE"},
-		{"map":"12255555551/1225551221/122555P5221/131....123/553.....355/255....552/225.....522","nc":4,"press":0,"shots":19,"s3":13,"s2":16,"sol":"akUyHMHMNwFKakEYEYakPKA8"},
-		{"map":"44444644444/P333333P33/46666666666/2222222222/4464P444444/3333333336","nc":4,"press":0,"shots":21,"s3":14,"s2":17,"sol":"HCH0akJELaISDcBQakIwDcMq"},
-		{"map":"74455575445/4473555544/44553375544/4453333545/34433377544/4455555737/77444544477","nc":4,"press":0,"shots":21,"s3":14,"s2":17,"sol":"RCakH-IIakRqE2akFKJ2KeGaLu"},
-		{"map":"17777716111/.67777111/..1111222/...1122/....226/..222662/.666667777/6666677777","nc":4,"press":0,"shots":21,"s3":14,"s2":17,"sol":"F8H-akGaakJYQQEEakImPeJ2Ke"},
-		{"map":"65556555655/6556655665/166666f5166/16611f6116/61114111411/411441144a","nc":4,"press":0,"shots":21,"s3":14,"s2":17,"sol":"LaE2O2akGQLaK8SSakSIImFK"},
-		{"map":"33457775433/3435775543/3375g77e433/7344d54437/77cd5544477/73445e7437/557344437e5","nc":4,"press":0,"shots":24,"s3":16,"s2":20,"sol":"KeH-GGakKAakJ2GQakFyE2akA8CqakH-B4"},
-		{"map":"76777746777/.33333374/.337773633/3366336633/33373333336/3664463634/.366666763/.33666633/....633","nc":4,"press":0,"shots":22,"s3":15,"s2":18,"sol":"H-JEakM-I6akQQJ2IcGaakLuRCB4"},
-		{"map":"42626455544/6P26665544/22.66.5P.44/66.55.44.2/46.5P.44.22/66.55.44.2/55.44.52.66","nc":4,"press":0,"shots":24,"s3":16,"s2":20,"sol":"QQDSakTiakKUISakH0akEiJ2J2KeLuHW"},
-		{"map":"44466227744/4662227774/46622776446/662b774466/7f227644662/b2g7446662/22774466227","nc":4,"press":0,"shots":24,"s3":16,"s2":20,"sol":"OiNIGkakPyakPKakRCakOsakN6akNmakOOakMqLG"},
-		{"map":"76644447667/S766446677/67766S66771/1176666711/..1776777/..717711/...47711/....S1","nc":4,"press":0,"shots":24,"s3":16,"s2":20,"sol":"akHMakGaRCakQaakPKakH-akRCakHWKAKeRCB4"},
-		{"map":"33322322333/3322222233/77322S22777/1111111111/7111S221133/7222222227/72222222227","nc":4,"press":0,"shots":25,"s3":17,"s2":21,"sol":"GkakH-JOKeakF8akGkakGQMqKULGakN6LuHW"},
-		{"map":"44777444477/6447446447/66444666644/3664663664/33666333366/4336337336/77333777733","nc":4,"press":12,"shots":25,"s3":17,"s2":21,"sol":"akGkakHCakHqHWHCakHqHWHCHqIIakIwImE2"},
-		{"map":"36636111611/634....641/..361.P43/...4466/...3P443/.11463333/6134...6111/31......11","nc":4,"press":0,"shots":25,"s3":17,"s2":21,"sol":"akMgakN6MCakEiakRCQQakA8akImIwIIImHWH-"},
-		{"map":"22166533211/1131153561/22156536651/2316552221/2b3f6536211/3126566321/221665f321a","nc":5,"press":0,"shots":30,"s3":21,"s2":25,"sol":"JOakRCakOiPKakKARqakOiakOsakKyakEiUKPeakFyakM0RCKe"},
-		{"map":"36333334333/5333535333/.666566666/..66S666/...55555/...62S5/....424/....44/.....S","nc":5,"press":0,"shots":28,"s3":20,"s2":23,"sol":"akFyakGuPyH-KAakH-KeakOOakLGDmakNcKAKeRCB4"},
-		{"map":"14444444441/5444664441/35546664513/5456666554/55336663365/4433633444/44433336444","nc":5,"press":0,"shots":28,"s3":20,"s2":23,"sol":"GkHgOiakNIIIH-H-IcHMGaakH-ImakOEakF8Bk"},
-		{"map":"41126655222/1116655422/.P2.44P.66/222.4P.166/.66.542.45/666.52.244/.P4.116.55/444.26.155","nc":5,"press":0,"shots":29,"s3":21,"s2":24,"sol":"akRCakKKakQGakSwakSITOakUUCgPUPAJ2akMgNSakI6H-Im"},
-		{"map":"21332523325/7335155233/17557775531/3357777553/33155771533/3355555533/23335523332/2233333322","nc":5,"press":12,"shots":28,"s3":20,"s2":23,"sol":"H-ISQ4akImakImImakH-H-HWakHWE2FKGGakKKLu"},
-		{"map":"22222242222/224b22b2b2/5e55555e557/5555555575/27444444444/64d424d474/646666g6466/f666666f66","nc":5,"press":0,"shots":28,"s3":20,"s2":23,"sol":"H-akFALaakJEJsKoPUBkakJsOYakH-akIwKKGaLu"},
-		{"map":"..4372734/.43752734/.S3724b723/3373552743/.4372SSe24/.457b2734/...S3S33/...4534/....433","nc":5,"press":0,"shots":29,"s3":21,"s2":24,"sol":"akQaakQGakR0akEsakHMakScSSakGaUUakSIakHWF8LaakEiLGN6"},
-		{"map":"31211111513/.13142d42/.544445343/4453343443/.44423c444/53443c3444/...44454/...2444/.....4","nc":5,"press":0,"shots":29,"s3":21,"s2":24,"sol":"akEsQaR0akSSakQGakRgA8akN6LaakPKakKKFeFKakN6J2Ke"},
-		{"map":"44274577477/7775174447/54445444524/5145544554/15551555155/1551155155/21112171411/2112211221","nc":5,"press":11,"shots":29,"s3":21,"s2":24,"sol":"F8akGuakH-D6akHMakJsIcFeakH-akSSakFAakIcakHCakKKNSGk"},
-		{"map":"63313355531/.33331S15/..7315S57/...3177/....756/...66S6/..663S551/.36667715/53555537S36","nc":5,"press":0,"shots":30,"s3":22,"s2":25,"sol":"FKGkIIakPUP8akGuakQaakRCakNcIwakJ2akI6akPKFKN6H-Im"},
-		{"map":"57755555177/37155e3eP1/P5535ee3257/2b3222bPb2/231222P2222/72b5222222/22a11b11a71/111b71a1P7","nc":5,"press":0,"shots":32,"s3":23,"s2":27,"sol":"MgOYLuKKLQakQ4akQQKeakUKakJsakO2EYA8H-akPKakFKKAakKe"},
-		{"map":"73355527234/5333554333/74355555337/227....722/542.....244/443....455/554.....455/355....553/233.....334","nc":5,"press":12,"shots":32,"s3":23,"s2":27,"sol":"NwOEUyakLQakFUFeISakFeakH-akEsH0akLkH0akFeOEE2JiKK"},
-		{"map":"65465256511/4554226411/555S2661146/5212565144/5222661S444/2261114445/6S664161544/61S1114652","nc":5,"press":0,"shots":33,"s3":24,"s2":28,"sol":"akH-akJYakHqEYakDSakKAakSmIwakFyMgDIakMqPeRCakQaKeakH0J2Ke"},
-		{"map":"23134323166/2b24421316/21.34.1a.61/34.11.66.3/43.11.66.33/4d.31.66.3/11.6d.23.22/11.33.33.1/f4.66.c3.42","nc":5,"press":0,"shots":31,"s3":23,"s2":26,"sol":"FKHqE2akFoE2VQEYIIakLQL4akTYakFyakPKFeImJ2ImJE"},
-		{"map":"77557111212/775....517/.5275.3575/..715355/....122/..531373/.2751.3522/352....1P3/21.......52","nc":5,"press":13,"shots":27,"s3":19,"s2":23,"sol":"KeIcakMgakF8akHWakGaakM-PyKyakC0akRCakOOEsHCHq"},
-		{"map":"61365556311/13S6ee6631/512652S6311/2133633312/22136663S22/2133662312/55213331555/52f13311S5","nc":5,"press":0,"shots":33,"s3":24,"s2":28,"sol":"SIakOEF8akGaakFoImImakRMakRqIcImImakPKGQakRqH-KyakRqIw"},
-		{"map":"63756661661/.333633c3/.33533c733/c356675533/333333333c3/7551171551/.355555e33/.3c515533/....c63","nc":5,"press":0,"shots":34,"s3":25,"s2":29,"sol":"akJENmakMgK8MCKeakK8akHgakNcN6FeakRCakOYRCH-akGuakEsLGJ2Ke"},
-		{"map":"66333616633/1663661663/11661111163/5116115116/2111155e522/25515e2551/225552b225e/3225233625","nc":5,"press":12,"shots":34,"s3":25,"s2":29,"sol":"OEakMWakFAHMakNcHWakHWH0HWakH0HWakH0HCakHCakHCGaGkakOiFAE2"},
+		{"map":"22422222222/2222224222/44444444444/4444443224","nc":3,"press":0,"shots":15,"s3":10,"s2":12,"sol":"NcakE2akN6ImImJE"},
+		{"map":"44115114455/4455414455/44455154455/4455414444","nc":3,"press":0,"shots":15,"s3":10,"s2":12,"sol":"MgakJsakFKLaEiA8"},
+		{"map":"43444455443/.54544544/..5455535/...5544/....335/....34","nc":3,"press":0,"shots":16,"s3":11,"s2":13,"sol":"QQakGuI6ImIcE2FK"},
+		{"map":"13511113511/1531113351/13531113511/3155335513/33153335133","nc":3,"press":0,"shots":16,"s3":11,"s2":13,"sol":"akOEOYakPUakRqJ2CgKA"},
+		{"map":"43311111134/P133113344/.4433133P4/.1P433441/...44344/....44","nc":3,"press":0,"shots":16,"s3":11,"s2":13,"sol":"akRCakSmakPyRCJ2akPeKe"},
+		{"map":"..1451141/.44511114/14514411541/1454115511/..1451541/...5444/....111","nc":3,"press":0,"shots":20,"s3":13,"s2":16,"sol":"akHMFyakGaF8MqImakLGRCB4"},
+		{"map":"33315553315/3115553311/31155331115/3135331155/155P331155P","nc":3,"press":0,"shots":18,"s3":12,"s2":15,"sol":"J2K8akKoIwakLaakE2E2FK"},
+		{"map":"32332333323/.11111111/.311222111/1111232111/.221223112/..113311/....113/....33","nc":3,"press":0,"shots":19,"s3":13,"s2":16,"sol":"GaH-PKOOakEsKeakHMJ2Ke"},
+		{"map":"33142243311/3342444311/33112243311/3312244311/33112243311/3314244311","nc":4,"press":0,"shots":19,"s3":13,"s2":16,"sol":"QGMgakKKakFeakKyakHCIIQaII"},
+		{"map":"15533333551/15P3433551/15533333551/441....144/334.....433/533....335/553.....355","nc":4,"press":0,"shots":19,"s3":13,"s2":16,"sol":"EOPyPyLQMMakRCakCMISLG"},
+		{"map":"44444444444/55545555P5/22242222222/3333333333/444444444P4/555PP5P555","nc":4,"press":0,"shots":21,"s3":14,"s2":17,"sol":"HCH0O2akQaakSwQaLQPUakISakMW"},
+		{"map":"25511311553/2211111355/55112221155/3552322125/55112223155/3513311155/23551155131","nc":4,"press":0,"shots":22,"s3":15,"s2":18,"sol":"H-akImRCPyakImakRWakD6LuHWE2FK"},
+		{"map":"44414115355/.41445551/..5355333/...5535/....331/..333115/.143314441/1311144544","nc":4,"press":0,"shots":22,"s3":15,"s2":18,"sol":"akF8GkakGkakIwIIHgNmQQFKakFeLu"},
+		{"map":"41124111411/411445a441/2414544454d/544a544554/21552555b55/25222e5225","nc":4,"press":0,"shots":22,"s3":15,"s2":18,"sol":"KKFeO2akHCakHMakHCHWOsImH-Im"},
+		{"map":"44253335244/d2253355b4/44253335244/34225e2245/33425552433/3422552243/5534b22435e","nc":4,"press":0,"shots":24,"s3":16,"s2":20,"sol":"akRCakPyRWakRqakQaOYakPKR0akMgUoakH-N6"},
+		{"map":"33313332333/.24444244/.341444144/4411441144/44344444444/4114444114/.411113133/.44111134/....444","nc":4,"press":0,"shots":22,"s3":15,"s2":18,"sol":"UAP8akQaMgLGakPeKyakFyH-ImOE"},
+		{"map":"33244352522/34P4445552/33.44.55.P2/44.55.22.3/42.45.P2.33/44.55.52.3/55.22.35.44","nc":4,"press":0,"shots":22,"s3":15,"s2":18,"sol":"akQQakMWakJsakNIakHMakFAISakLuakNSImJE"},
+		{"map":"22233554422/2c55554453/23355445224/3455442233/35554432335/5554223c25/554d223cb53","nc":4,"press":0,"shots":25,"s3":17,"s2":21,"sol":"NSakN6NmakDmPyEOEiakSSakNcakMCK8akQQLG"},
+		{"map":"13155455331/1133553311/41115533114/451S331144/..3413SS4/..451144/...34144/....44","nc":4,"press":0,"shots":27,"s3":19,"s2":22,"sol":"akHMHMImakGaakFeR0akE2F8FeH-akH-LuakPyHW"},
+		{"map":"11122221111/1122222211/551222S2155/4444444444/54442S24441/1222222222/52222222225","nc":4,"press":0,"shots":24,"s3":16,"s2":20,"sol":"H-akJOKeMCNcakScakGGLaKUFeISLG"},
+		{"map":"55444555544/3554553554/31555333355/3335331335/15333111133/4113114113/44111444411","nc":4,"press":12,"shots":27,"s3":19,"s2":22,"sol":"akGkH-HWakL4HCHqOOakGQakHgakIwN6akMqISE2"},
+		{"map":"45555442441/555....424/..222.151/...4255/...P1211/.22221115/1111...P445/11......44","nc":4,"press":0,"shots":28,"s3":20,"s2":23,"sol":"PyQGO2akLaakSILaPKakRCE2PKLuJ2KeRCB4"},
+		{"map":"44322511433/4332551443/443223114c3/4322552443/443b2511433/4332e51443/44322e1a433","nc":5,"press":0,"shots":22,"s3":15,"s2":18,"sol":"PyakNSakH-akTsN6NIakMWakLkDmakRqKe"},
+		{"map":"44244444344/444441445S/.212522322/..3S2222/...5555S/...5552/....33S/....S3/.....S","nc":5,"press":0,"shots":26,"s3":18,"s2":22,"sol":"akGkakIcakE2akHWakH-akH-akPyImakFKakOOPKN6PeJE"},
+		{"map":"44221224244/4222552224/44552455544/2411441122/22213431225/5353333555/55553335535","nc":5,"press":0,"shots":25,"s3":17,"s2":21,"sol":"KeakVaakLaKoDmNmakFeakN6FKakMgHWakFAH-"},
+		{"map":"22255533442/42235333P4/.44.512.25/P1P.12.225/.55.134.11/555.51.411/.11.225.53/123.2P.533","nc":5,"press":0,"shots":28,"s3":20,"s2":23,"sol":"KKakVuKyKKakRCakSwFeakKyakGkakTOSSakH-N6E2FK"},
+		{"map":"14452224441/4422322244/44223332244/4423333214/44223332244/4422222245/14442224441/1544444411","nc":5,"press":12,"shots":28,"s3":20,"s2":23,"sol":"akFASIakRCTsS6RCTsS6HCakH-akH-J2KKEiE2"},
+		{"map":"55554555515/55e55555e5/33313334133/3333323333/22b22222224/22222222bb/d4d44444444/4442d44444","nc":5,"press":0,"shots":31,"s3":22,"s2":26,"sol":"F8H-akGaJYHqM-MgakFeM-MgHMakKoakImHWakH-FKN6"},
+		{"map":"..4421554/.14211254/.545321523/S155351255/.214133251/.35221444/...55335/...3S14/....552","nc":5,"press":0,"shots":29,"s3":21,"s2":24,"sol":"FeRMakIwakEiakEiRqIwakRqOOGQakKyGGE2EYakN6CM"},
+		{"map":"24222222222/.33533333/.cc3133343/33c5255133/.333555c33/3335552343/...3233d/...5c33/.....3","nc":5,"press":0,"shots":30,"s3":22,"s2":25,"sol":"QaSwRCakQGakHCSwakFKF8QaakQQKoMWakCqakKeakLGJ2Ke"},
+		{"map":"35532551355/3553145335/13331333132/1141133113/41114111411/4114411441/24444445234/2442244224","nc":5,"press":11,"shots":30,"s3":22,"s2":25,"sol":"F8akGuH-akJYakMgOsLaHWH-akF8akImHCakO2akMCHqNSGG"},
+		{"map":"41123211113/.22221SS1/..1112544/...1144/....445/...43S5/..S545433/.55554233/33333322222","nc":5,"press":0,"shots":30,"s3":22,"s2":25,"sol":"FKGkIIakFKakNmakO2QQakOOakSSIwPUakIwFKJ2KeHWH-"},
+		{"map":"55553553534/235552b54e/524P3244422/5442c324de/54d151c144P/1352121141/11551115111/115a2d5415","nc":5,"press":0,"shots":30,"s3":22,"s2":25,"sol":"H-akEYakMCakHWG4akK8akFyakOiQQakOsakDIPUakFAE2akFKHWH-"},
+		{"map":"12522222324/1442341445/23432412251/315....155/335.....543/233....133/531.....431/442....524/144.....341","nc":5,"press":12,"shots":30,"s3":22,"s2":25,"sol":"VuFKakLQEOakDmTYFoakPUQQFeJ2LGakLuKKLGE2N6"},
+		{"map":"33244212454/3441312235/3441S222553/2415245433/41112225S34/3122553334/12S25332543/325S535421","nc":5,"press":0,"shots":33,"s3":24,"s2":28,"sol":"akSIMgakOORCakOiakFAakCCBkakMqNSakM-akJ2R0akAUFKQQEsImJE"},
+		{"map":"11123255544/11abb3555a/13.21.55.d4/22.51.44.3/22.41.b4.33/bb.35.44.c/be.44.c3.11/55.43.33.1/55.4d.33.a1","nc":5,"press":0,"shots":33,"s3":24,"s2":28,"sol":"FKT2HqFUakMgakGkakHqHMakHWPKakQaTiOiF8HWakG4H-HWH-"},
+		{"map":"11414555153/135....515/.3P53.1213/..333341/....334/..4P5323/.5444.25P1/444....222/12.......45","nc":5,"press":13,"shots":30,"s3":22,"s2":25,"sol":"akKeMgakHWE2akMMPyRCNwakRCC0akTOakHWHME2EiE2KK"},
+		{"map":"33524442533/352244b253/3c5bS44be33/1355225551/11351225314/Sc5522e5S1/4413555314d/d133533c14","nc":5,"press":0,"shots":36,"s3":26,"s2":31,"sol":"SIS6akSISmakFAF8HqFKakRqakFyakK8FKLQJ2akGQGGakHWF8DmakEOFK"},
+		{"map":"44144114354/.21c311d3/.341e32131/3314a35e33/33155c53c53/3453331313/.45d15353a/.3355e35e/....351","nc":5,"press":0,"shots":33,"s3":24,"s2":28,"sol":"akP8P8akRWGGH-akGaakJsakImImakHCakNwSIEOH-akRqRCakQQP8PU"},
+		{"map":"44422425422/1412443413/11c4421312b/521c215115/1553a155e13/35514445e1/32515433325/23c3313135","nc":5,"press":12,"shots":38,"s3":28,"s2":33,"sol":"SIakS6SIakPAH-FAGGakHWakS6TEPeakPeP8akPoKAakEEakQuakT2akMqMgakTsPeRg"},
 		{"map":"66441124466/6351111566/22411514522/2253511162/22235333126/2233533324/33631353131/3P34P33113","nc":6,"press":0,"shots":34,"s3":25,"s2":29,"sol":"F8RCakPoQQQ4akJYR0akGuakQaakQaakHqakNcakOOakHqCgakK8akC0akPeGaLu"},
 		{"map":"33532156226/1371355356/33776356652/337S115122/73771155127/3761S32627/6S751316622/6371115622","nc":6,"press":0,"shots":37,"s3":27,"s2":32,"sol":"akH-akPoQQakF8GGakOEakPUakUKJiOOakMMakNcakDwNwHWMCA8SmImakA8akH-JE"},
 		{"map":"67733335776/6247737726/2667g377e65/6566776355/.2566g36e5/..55f656/...55455/...2252/....222","nc":6,"press":0,"shots":35,"s3":26,"s2":30,"sol":"H0akR0akEsakQaLkEEH0akHgakImakHCakLkOiPUakHWakH-akHWEiImRCPeH-"},
@@ -644,12 +644,12 @@
 		} else if (run.md === "l") {
 			snd("lose");
 			ov("<h3>" + (g.over === "shots" ? "Out of bubbles" : "The bubbles reached the line") + "</h3><p>" + plural(D.left(g), "coloured bubble") + " left. You have " + plural(g.coins, "coin") + '.</p><div class="db-bs">' +
-				(g.over === "shots" && g.coins >= D.COST.more ? btn("more", "＋5 bubbles (" + D.COST.more + " coins)", 1) : "") + (undo ? btn("undo", "↶ Undo (" + D.COST.undo + " coins)") : "") + btn("retry", "↺ Try again", !(g.over === "shots" && g.coins >= D.COST.more)) + btn("demo", "💡 Show me") + btn("menu", "☰ Levels") + "</div>");
+				(g.over === "shots" && g.coins >= D.COST.more ? btn("more", "＋5 bubbles (" + D.COST.more + " coins)", 1) : "") + (undo ? btn("undo", "Undo (" + D.COST.undo + " coins)") : "") + btn("retry", "↺ Try again", !(g.over === "shots" && g.coins >= D.COST.more)) + btn("demo", "💡 Show me") + btn("menu", "☰ Levels") + "</div>");
 		} else {
 			pay(); snd(g.over === "done" ? "win" : "lose");
 			ov("<h3>" + (run.md === "d" ? "Daily board " + esc(run.date) : "Endless") + (run.paid.rec ? " · new best!" : "") + '</h3><p style="font-size:1.8em;font-weight:700;margin:.1em 0">' + num(g.sc) + ' <small style="font-size:.55em">points</small></p><p class="s">' + plural(g.n, "shot") + ", " + num(g.popped) + " burst, " + num(g.dropped) + " fell, biggest shot " + g.best + "." +
 				(g.over === "line" ? " The bubbles reached the line." : "") + (run.md === "d" && ev && ev.left ? " Coins left were worth " + num(5 * ev.left) + " points." : "") + " " + plural(run.paid.coins, "coin") + " went into your purse.</p>" +
-				'<div class="db-bs">' + btn("hive", "Save to Hive leaderboard", 1) + btn("fresh", "↺ Play again") + (undo ? btn("undo", "↶ Undo (" + D.COST.undo + " coins)") : "") + btn("copy", "Copy my result") + btn("menu", "☰ Menu") + '</div><div id="db-hbox"></div>');
+				'<div class="db-bs">' + btn("hive", "Save to Hive leaderboard", 1) + btn("fresh", "↺ Play again") + (undo ? btn("undo", "Undo (" + D.COST.undo + " coins)") : "") + btn("copy", "Copy my result") + btn("menu", "☰ Menu") + '</div><div id="db-hbox"></div>');
 		}
 		hud(); tools(); saveNow();
 	}
@@ -673,12 +673,12 @@
 		dirty = true;
 	}
 	function closeOv() { if (ovEl.hidden) return; ovEl.hidden = true; ovEl.innerHTML = ""; try { (lastFocus && document.contains(lastFocus) && stage.contains(lastFocus) ? lastFocus : stage).focus({ preventScroll: true }); } catch (e) { /* fine */ } dirty = true; }
-	function open(i) { return S.any || i === 1 || !!S.stars[i - 1] || !!S.stars[i]; }
+	function open(i) { return S.any || i === 1 || (run.md === "l" && i === run.level) || !!S.stars[i - 1] || !!S.stars[i]; }
 	function menu() {
 		var n = 0, i; for (i = 1; i <= LV.length; i++) n += S.stars[i] || 0;
 		var h = "<h3>MES Dyeburst</h3><div class=\"db-modes\">" +
 			'<button type="button" data-o="d">📅 Daily board<small>' + (S.days[today()] ? "Your best today: " + num(S.days[today()]) : "50 shots, same for everyone") + "</small></button>" +
-			'<button type="button" data-o="e">♾️ Endless<small>' + (S.top[0] ? "Best: " + num(S.top[0].sc) : "How long can you last?") + "</small></button>" +
+			'<button type="button" data-o="e">∞ Endless<small>' + (S.top[0] ? "Best: " + num(S.top[0].sc) : "How long can you last?") + "</small></button>" +
 			'<button type="button" data-o="z">🌙 Relax<small>No limits</small></button></div>' +
 			'<p style="display:flex;justify-content:space-between;margin:.2em 0 .5em"><b>Levels</b><span>★ ' + n + " / " + LV.length * 3 + "</span></p><div class=\"db-lvs\">";
 		for (i = 1; i <= LV.length; i++) h += '<button type="button" class="db-lv' + (run.md === "l" && i === run.level ? " now" : "") + '" data-l="' + i + '"' + (open(i) ? "" : ' aria-disabled="true"') + ' aria-label="Level ' + i + (S.stars[i] ? ", " + plural(S.stars[i], "star") : open(i) ? "" : ", locked") + '">' + i + "<i>" + (S.stars[i] ? "★★★".slice(0, S.stars[i]) : open(i) ? "" : "🔒") + "</i></button>";
@@ -717,7 +717,9 @@
 	var TOOLS = [["dye", "Dye", "dye.png", "Change the colour of the bubble in the shooter"], ["brush", "Brush", "brush.png", "Paint one bubble on the board"], ["bucket", "Bucket", "bucket.png", "Paint a whole group on the board"],
 		["rainbow", "Rainbow", "rainbow.png", "Matches every group it touches"], ["bomb", "Bomb", "bomb.png", "Bursts everything within two bubbles"], ["fire", "Fireball", "fire.png", "Burns a straight path to the top"],
 		["aim", "Long aim", "", "See the whole path for " + D.AIM_SHOTS + " shots"], ["undo", "Undo", "", "Take back your last shot"], ["hint", "Hint", "", "Show a good shot"]];
-	var GLYPH = { aim: "◎", undo: "↶", hint: "💡" };
+	var SVG = '<svg viewBox="0 0 28 28" fill="none" stroke="#f6f2ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+	var GLYPH = { aim: SVG + '<path stroke="#ffd34d" stroke-dasharray="0.1 5" stroke-width="3.6" d="M14 25 6 14 15 4"/><circle cx="18.5" cy="7" r="4.6"/></svg>', undo: SVG + '<path d="M9 5 4 10.5 9 16"/><path d="M4.5 10.5H17a6.5 6.5 0 0 1 0 13H9"/></svg>',
+		hint: SVG + '<path fill="#ffd34d" stroke="#ffd34d" d="M14 3a8 8 0 0 0-4.6 14.5V20h9.2v-2.500A8 8 0 0 0 14 3z"/><path d="M10.500 24h7"/></svg>' };
 	$("db-tools").innerHTML = TOOLS.map(function (t, i) {
 		return '<button type="button" class="db-tool" data-tool="' + t[0] + '" title="' + t[3] + " (" + (i + 1) + ')" aria-label="' + t[1] + ", " + D.COST[t[0]] + " coins: " + t[3] + '">' + (t[2] ? '<img src="' + IMG + t[2] + '" alt="" width="28" height="28" draggable="false">' : '<span class="db-ti">' + GLYPH[t[0]] + "</span>") + '<span class="db-tn">' + t[1] + "</span><small>" + D.COST[t[0]] + "</small></button>";
 	}).join("");
@@ -825,16 +827,17 @@
 			var side = Math.min(G.x - 14, 210), cols = h < 560 ? 3 : 2, tw = Math.min(G.x - 14, cols === 3 ? 230 : 190);
 			st.setProperty("--db-hw", side + "px"); st.setProperty("--db-hx", Math.max(6, G.x - side - 10) + "px");
 			T.style.cssText = "grid-template-columns:repeat(" + cols + ",1fr);left:" + (G.x + G.u * D.W + 8) + "px;top:6px;width:" + tw + "px;";
-			$("db-pal").style.cssText = "bottom:8px;"; $("db-tip").style.cssText = "bottom:" + Math.round(G.u * 5) + "px;";
+			$("db-pal").style.cssText = "bottom:8px;"; 
 		} else {
-			var top = 58, two = h - top - 60 - UH * w / D.W >= 62, tb = two ? 124 : 60;
+			var top = view.classList.contains("mes-pfill") && $("db-vbar").offsetHeight ? 98 : 58, two = h - top - 60 - UH * w / D.W >= 76, tb = two ? 138 : 60;
 			G.u = Math.min(w / D.W, (h - top - tb) / UH); G.x = (w - G.u * D.W) / 2;
 			G.y = top + Math.max(0, (h - top - tb - G.u * UH) / 2);
 			st.setProperty("--db-hw", (w - 12) + "px"); st.setProperty("--db-hx", "6px");
 			T.style.cssText = "grid-template-columns:repeat(" + (two ? 5 : 9) + ",1fr);left:4px;right:4px;bottom:4px;";
 			T.classList.toggle("two", two);
-			$("db-pal").style.cssText = "bottom:" + (tb + 4) + "px;"; $("db-tip").style.cssText = "bottom:" + (tb + Math.round(G.u * 5)) + "px;";
+			$("db-pal").style.cssText = "bottom:" + (tb + 4) + "px;"; 
 		}
+		$("db-tip").style.bottom = Math.round(h - G.y - (D.SY - 2.6) * G.u) + "px";
 		G.dpr = Math.min(window.devicePixelRatio || 1, 2.5);
 		cv.width = Math.round(w * G.dpr); cv.height = Math.round(h * G.dpr); dirty = true;
 	}
@@ -1180,8 +1183,8 @@
 
 	/* ---------- start ---------- */
 	btns();
-	function panel() { if (window.MESPanel && !view.__mesPanel) { view.__mesPanel = 1; window.MESPanel.add(view, { bar: $("db-vbar"), title: "MES Dyeburst", onChange: function () { setTimeout(layout, 40); } }); } }
-	if (window.MESPanel) panel(); else window.addEventListener("load", panel);
+	function panel() { if (window.MESPanel && !view.__mesPanel) { window.MESPanel.add(view, { bar: $("db-vbar"), title: "MES Dyeburst", noTheme: true, onChange: function () { setTimeout(layout, 40); } }); } }
+	(function wait(n) { if (window.MESPanel) panel(); else if (n < 200) setTimeout(function () { wait(n + 1); }, 50); })(0);   // panel-view.js loads after this file
 	layout();
 	(function () {
 		var q = new URLSearchParams(location.search), m = q.get("m"), l = +q.get("level");
