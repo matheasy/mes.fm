@@ -1068,12 +1068,12 @@ ${bodyHtml}
       if (isDark) {
         body.classList.add('dark');
         body.classList.remove('light');
-        themeToggle.textContent = 'Switch to Light Mode';
+        themeToggle.textContent = '☀️';
         try { localStorage.setItem('theme', 'dark'); } catch (e) {}
       } else {
         body.classList.add('light');
         body.classList.remove('dark');
-        themeToggle.textContent = 'Switch to Dark Mode';
+        themeToggle.textContent = '🌙';
         try { localStorage.setItem('theme', 'light'); } catch (e) {}
       }
     }
