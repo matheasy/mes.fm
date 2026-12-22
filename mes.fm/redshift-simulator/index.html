@@ -308,7 +308,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	/* MES Redshift & Blueshift Simulator */
 	.tu [hidden] {display:none !important;}
 	#rs {--rs-bg:#0b0f1a;--rs-card:#fff;--rs-line:#dfe4ea;--rs-mut:#566170;--rs-red:#c0392b;--rs-blue:#1d4ed8;}
-	body.dark-mode #rs.rs {--rs-card:#262626;--rs-line:#3d3d3d;--rs-mut:#a9b0ba;--rs-red:#ff8f7e;--rs-blue:#8db2ff;}
+	body.dark-mode #rs.rs {--rs-bg:#0b0f1a;--rs-card:#262626;--rs-line:#3d3d3d;--rs-mut:#a9b0ba;--rs-red:#ff8f7e;--rs-blue:#8db2ff;}
 	#rs span, #rs small, #rs b {color:inherit;}
 	#rs .rs-tabs {display:flex;gap:0.35em;flex-wrap:wrap;margin-bottom:0.9em;} #rs .rs-tabs button {border:1px solid #c9d0d8;background:#fff;color:#1e2733;padding:0.55em 1em;border-radius:2em;cursor:pointer;font:inherit;min-height:40px;} #rs .rs-tabs button[aria-selected=true] {background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;}
 	#rs .rs-lead {margin:0 0 0.9em;}
@@ -348,6 +348,11 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#rs .rs-ul {margin:0.3em 0 0;padding-left:1.2em;} #rs .rs-ul li {margin:0.3em 0;}
 
 body.dark-mode #rs .rs-pill--on {background:#be123c;border-color:#be123c;color:#fff;}
+	#rs .rs-linkrow {display:flex;justify-content:flex-end;margin:-0.4em 0 0.6em;}
+	#rs .rs-lk {border:1px solid #c9d0d8;background:#fff;color:#1e2733;border-radius:2em;padding:0.35em 0.9em;min-height:34px;font:inherit;font-size:0.9em;cursor:pointer;}
+	body.dark-mode #rs .rs-lk {background:#2b2b2b;color:#e8e8e8;border-color:#555;}
+	#rs #rs-s {touch-action:pan-y;}
+	#rs.mes-pfill .rs-linkrow {margin-top:0;}
 
 
 	@media print {
@@ -479,6 +484,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode #rs .rs-chips button{border:1px solid #343d48;background:#1a1a1a;color:#d1d6dc}
 	body.dark-mode #rs .rs-pinbar .rs-pill{border-color:#343d48;background:#1a1a1a;color:#d1d6dc}
 	body.dark-mode #rs .rs-pinwrap.rs-pinned{background:#1a1a1a}
+	body.dark-mode #rs .rs-lk{border:1px solid #343d48;background:#1a1a1a;color:#d1d6dc}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
@@ -700,6 +706,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<button type="button" role="tab" data-tab="cos" aria-selected="false">Expanding universe</button>
 			<button type="button" role="tab" data-tab="pot" aria-selected="false">Gravity as refraction</button>
 		</div>
+		<div class="rs-linkrow"><button type="button" class="rs-lk" id="rs-link" title="A link that opens this tab with these settings">&#128279; Copy link</button></div>
 
 		<section data-panel="grav" role="tabpanel">
 			<p class="tu-note rs-lead">Light that falls <b>toward</b> a heavy mass arrives <b class="rs-blue">blueshifted</b>; light that climbs <b>away</b> from it arrives <b class="rs-red">redshifted</b>. In the picture below the mass is on the left: clocks run slower there, so a wave of fixed frequency has a <i>shorter</i> wavelength, as if the space were a medium with a higher refractive index <i>n = 1 / (clock rate)</i>. Press <b>Emit pulse</b>.</p>
@@ -803,6 +810,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<h3>Questions</h3>
 			<dl>
 				<dt>Is a cosmological redshift a Doppler shift?</dt><dd>Not exactly. Galaxies are nearly at rest in their own patch of space; the space between them grows. For small z the two agree (z &approx; v/c); for large z they differ, and the recession speed in the table can even pass the speed of light, which is allowed because nothing moves through space that fast.</dd>
+				<dt>How do I read the speed of a galaxy from its spectrum?</dt><dd>Open the Spectrum tab and drag one of the lower lines until the pattern sits where you measured it: the motion slider shows the speed that gives that shift. Or type the rest and measured wavelengths of one line in the box below it.</dd>
 				<dt>Why does gravitational redshift matter for GPS?</dt><dd>Satellite clocks run about 45.7 &micro;s a day fast from gravity and 7.2 &micro;s slow from their speed, a net 38.5 &micro;s a day. Uncorrected, positions would drift by about 10 km a day.</dd>
 				<dt>Why can nothing be seen leaving a black hole?</dt><dd>As the emitter approaches the horizon (r = r<sub>s</sub>) the redshift grows without limit, so the light is stretched to nothing and arrives later and later.</dd>
 			</dl>
@@ -876,7 +884,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/redshift-simulator/js/redshift-simulator.js?v=7" defer></script>
+	<script src="/redshift-simulator/js/redshift-simulator.js?v=8" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

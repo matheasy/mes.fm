@@ -43,4 +43,12 @@ eq(R.fmtWl(656.28), "656.3 nm", "fmtWl nm"); eq(R.fmtWl(1500), "1.5 µm", "fmtWl
   near(R.traceRay(1e-6, 1).defl * 2.0626e5 * R.G * R.MSUN / (6.957e8 * R.C * R.C) / 1e-6, 1.75, 0.01, "grazing the Sun: 1.75 arcseconds");
   eq(R.traceRay(0.05, 0.5).closest < 0.5, true, "a strong lens pulls the ray in"); eq(R.POT_BODIES.length, 6, "six presets");
 }
+near(R.betaForLine(656.28, 656.28 * 3, 0, 0, 0.95), 0.8, 1e-3, "drag Ha to 3x: 0.8 c"); eq(R.betaForLine(656.28, 656.3, 0, 0, 0.95), 0, "tiny drag = at rest"); near(R.betaForLine(100, 100 * 1.2 * 2, 0.2, 1, 0.95), 0, 1e-9, "gravity x expansion already explain it"); eq(R.betaForLine(100, 9000, 0, 0, 0.95), 0.95, "clamped");
+{
+  const def = { b: 0.5, set: "H", rep: true, z: 1, far: "1" }, link = R.makeLink("spec", { b: 0.1, set: "He", rep: false, z: 1, far: "∞" }, def);
+  eq(link, "tab=spec&b=0.1&set=He&rep=0&far=%E2%88%9E", "link holds only the changes");
+  eq(JSON.stringify(R.readLink(new URLSearchParams(link), def)), JSON.stringify({ b: 0.1, set: "He", rep: false, far: "∞" }), "and reads back"); eq(JSON.stringify(R.readLink(new URLSearchParams("b=x&set=<b>&z="), def)), "{}", "junk ignored");
+  // each tab keeps its own settings variable: two "var P" in one function once broke the Spectrum tab
+  const names = (require("fs").readFileSync(__dirname + "/redshift-simulator/app.js", "utf8").match(/var (\w+) = S\.\w\b/g) || []).map(s => s.split(" ")[1]); eq(new Set(names).size, names.length, "settings names are unique: " + names); eq(names.length, 5, "five tabs");
+}
 console.log(n + " checks, " + f + " failed"); process.exit(f ? 1 : 0);

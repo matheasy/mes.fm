@@ -1,7 +1,7 @@
 	/* MES Redshift & Blueshift Simulator */
 	.tu [hidden] {display:none !important;}
 	#rs {--rs-bg:#0b0f1a;--rs-card:#fff;--rs-line:#dfe4ea;--rs-mut:#566170;--rs-red:#c0392b;--rs-blue:#1d4ed8;}
-	body.dark-mode #rs.rs {--rs-card:#262626;--rs-line:#3d3d3d;--rs-mut:#a9b0ba;--rs-red:#ff8f7e;--rs-blue:#8db2ff;}
+	body.dark-mode #rs.rs {--rs-bg:#0b0f1a;--rs-card:#262626;--rs-line:#3d3d3d;--rs-mut:#a9b0ba;--rs-red:#ff8f7e;--rs-blue:#8db2ff;}
 	#rs span, #rs small, #rs b {color:inherit;}
 	#rs .rs-tabs {display:flex;gap:0.35em;flex-wrap:wrap;margin-bottom:0.9em;} #rs .rs-tabs button {border:1px solid #c9d0d8;background:#fff;color:#1e2733;padding:0.55em 1em;border-radius:2em;cursor:pointer;font:inherit;min-height:40px;} #rs .rs-tabs button[aria-selected=true] {background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;}
 	#rs .rs-lead {margin:0 0 0.9em;}
@@ -41,3 +41,8 @@
 	#rs .rs-ul {margin:0.3em 0 0;padding-left:1.2em;} #rs .rs-ul li {margin:0.3em 0;}
 
 body.dark-mode #rs .rs-pill--on {background:#be123c;border-color:#be123c;color:#fff;}
+	#rs .rs-linkrow {display:flex;justify-content:flex-end;margin:-0.4em 0 0.6em;}
+	#rs .rs-lk {border:1px solid #c9d0d8;background:#fff;color:#1e2733;border-radius:2em;padding:0.35em 0.9em;min-height:34px;font:inherit;font-size:0.9em;cursor:pointer;}
+	body.dark-mode #rs .rs-lk {background:#2b2b2b;color:#e8e8e8;border-color:#555;}
+	#rs #rs-s {touch-action:pan-y;}
+	#rs.mes-pfill .rs-linkrow {margin-top:0;}

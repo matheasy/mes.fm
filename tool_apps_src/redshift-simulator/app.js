@@ -19,7 +19,8 @@
 	function cls(z) { return z > 0 ? "rs-red" : z < 0 ? "rs-blue" : ""; }
 	function shiftWord(z) { return z > 0 ? "redshift" : z < 0 ? "blueshift" : "no shift"; }
 	function fitCanvas(c, aspect, minH) {
-		var w = Math.max(280, c.parentNode.clientWidth || 600), h = Math.max(minH || 200, Math.round(w * aspect)), d = window.devicePixelRatio || 1;
+		var w = Math.max(280, c.parentNode.clientWidth || 600), h = Math.max(minH || 200, Math.round(w * aspect)), cap = Math.round(innerHeight * (innerHeight < 520 ? 0.82 : 0.66)), d = window.devicePixelRatio || 1;
+		if (aspect && h > cap) h = Math.max(190, cap);      // never taller than the window: the controls stay in reach
 		if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); c.style.height = h + "px"; }
 		var x = c.getContext("2d"); x.setTransform(d, 0, 0, d, 0, 0); return { x: x, w: w, h: h };
 	}
@@ -120,14 +121,14 @@
 		// heavy mass on the left with a glow
 		var rad = H * 0.36, g0 = x.createRadialGradient(left - rad * 0.2, cy, rad * 0.2, left - rad * 0.2, cy, rad * 1.5); g0.addColorStop(0, "rgba(255,200,120,0.95)"); g0.addColorStop(0.4, "rgba(120,80,255,0.35)"); g0.addColorStop(1, "rgba(60,80,255,0)");
 		x.save(); x.beginPath(); x.rect(0, 0, left, H); x.clip(); x.fillStyle = g0; x.fillRect(0, 0, left, H); x.restore(); x.save(); x.beginPath(); x.rect(0, 0, left, H); x.clip(); x.beginPath(); x.arc(left - rad * 0.2 - rad * 0.55, cy, rad * 0.55, 0, TAU); x.fillStyle = "#f0b25a"; x.fill(); x.restore();
-		text(x, "heavy mass", 6, cy + rad * 0.62, 12, "#e3d2a8"); text(x, "NEAR", left + 6, cy - bandH / 2 - 9, 12, "#8db2ff"); text(x, "FAR", right - 6, cy - bandH / 2 - 9, 12, "#ff9f8f", "right");
+		var nar = W < 620; if (nar) { text(x, "heavy", 3, cy + rad * 0.62 + 4, 10, "#e3d2a8"); text(x, "mass", 3, cy + rad * 0.62 + 16, 10, "#e3d2a8"); } else text(x, "heavy mass", 6, cy + rad * 0.62, 12, "#e3d2a8"); text(x, "NEAR", left + 6, cy - bandH / 2 - 9, 12, "#8db2ff"); text(x, "FAR", right - 6, cy - bandH / 2 - 9, 12, "#ff9f8f", "right");
 		// index gradient slab: bluer where the index is higher
 		var gr = x.createLinearGradient(left, 0, right, 0), nmax = Math.max(a, b), nmin = Math.min(a, b);
 		function idxCol(n) { var t = nmax > nmin ? (n - nmin) / (nmax - nmin) : 0.5; return "rgba(" + Math.round(40 + 20 * (1 - t)) + "," + Math.round(120 + 60 * (1 - t)) + "," + Math.round(160 + 90 * t) + "," + (0.12 + 0.32 * t) + ")"; }
 		gr.addColorStop(0, idxCol(a)); gr.addColorStop(1, idxCol(b)); x.fillStyle = gr; x.fillRect(left, cy - bandH / 2, sw, bandH);
 		x.strokeStyle = "rgba(160,190,255,0.5)"; x.lineWidth = 1; x.strokeRect(left + 0.5, cy - bandH / 2 + 0.5, sw, bandH);
 		x.setLineDash([3, 5]); x.strokeStyle = "rgba(255,255,255,0.15)"; x.beginPath(); x.moveTo(left, cy); x.lineTo(right, cy); x.stroke(); x.setLineDash([]);
-		text(x, "refractive index n: higher = slower clocks, shorter waves", left + sw / 2, cy + bandH / 2 + 13, 11, "#8794b0", "center");
+		if (!nar) text(x, "refractive index n: higher = slower clocks, shorter waves", left + sw / 2, cy + bandH / 2 + 13, 11, "#8794b0", "center");
 		// pulses
 		var inw = G.dir === "in", speed = 0.32 * G.sp * S1;
 		if (dt) { gs.pulses.forEach(function (p) { p.d += dt * speed; }); gs.pulses = gs.pulses.filter(function (p) { return p.d < S1 * 1.25; }); if (!gs.pulses.length && G.rep) { gs.gap += dt; if (gs.gap > 0.5) { gs.gap = 0; emit(); } } else gs.gap = 0; }
@@ -152,12 +153,12 @@
 			x.fillStyle = ck.nm === "near" ? "#e86bff" : "#27d7ff"; x.beginPath(); x.arc(ck.ox, top + (bot - top) * yv, 6, 0, TAU); x.fill();
 			var ticks = Math.floor(ph) ; if (ck.nm === "near") gs.ticksN = ticks; else gs.ticksF = ticks;
 			text(x, ck.nm + " clock: " + ticks + " ticks", ck.ox, H * 0.955, 12, "#cfd6e6", "center");
-			text(x, "clock rate " + fmt(ck.nm === "near" ? c.cN : c.cF, 9), ck.ox, H * 0.655, 11, "#8794b0", "center");
+			text(x, "clock rate " + fmt(ck.nm === "near" ? c.cN : c.cF, nar ? 7 : 9), Math.max(66, Math.min(W - 66, ck.ox)), H * 0.655, 11, "#8794b0", "center");
 		});
 		// receiver / emitter labels with colour dots
 		var recvU = inw ? 0 : 1, emU = inw ? 1 : 0; function dotAt(u, wl, label) { var col = R.wlToRgb(wl); x.fillStyle = col[3] ? rgba(col, 1) : "#999"; x.beginPath(); x.arc(left + sw * u + (u === 0 ? -12 : 12) * 0, cy + bandH / 2 + 13, 5, 0, TAU); x.fill(); text(x, label, left + sw * u + (u === 0 ? 10 : -10), cy + bandH / 2 + 13, 11, "#cfd6e6", u === 0 ? "left" : "right"); }
 		dotAt(emU, c.wlE, "emits " + c.wlE + " nm"); dotAt(recvU, c.wlO, "sees " + fmt(c.wlO, 6) + " nm");
-		if (gs.k > 1.5) text(x, "drawn " + fmt(gs.k, 3) + "× exaggerated (real values below)", left + sw / 2, cy + bandH / 2 + 28, 11, "#7f8ba6", "center");
+		if (gs.k > 1.5) text(x, nar ? fmt(gs.k, 3) + "× exaggerated" : "drawn " + fmt(gs.k, 3) + "× exaggerated (real values below)", left + sw / 2, nar ? cy - bandH / 2 - 9 : cy + bandH / 2 + 28, nar ? 10 : 11, "#9aa6c2", "center");
 	}
 
 	/* =========================== 2. DOPPLER =========================== */
@@ -231,7 +232,7 @@
 		function xOf(nm) { return pad + bw * (ext ? (Math.log(nm) - Math.log(lo)) / (Math.log(hi) - Math.log(lo)) : (nm - lo) / (hi - lo)); }
 		function nmOf(px) { return ext ? Math.exp(Math.log(lo) + (Math.log(hi) - Math.log(lo)) * px / bw) : lo + (hi - lo) * px / bw; }
 		x.fillStyle = "#0b0f1a"; x.fillRect(0, 0, W, H);
-		var lines = R.linesOf(P.set), blockH = (H - 18) / 2, bar = Math.max(30, blockH - 52);
+		var lines = R.linesOf(P.set), blockH = (H - 18) / 2, bar = Math.max(24, blockH - 60), nar = W < 560;
 		[{ top: 2, z: 0, name: "As emitted (at rest)" }, { top: 2 + blockH, z: SX.z, name: "As observed (z = " + sgnZ(SX.z) + ")" }].forEach(function (st) {
 			var y0 = st.top + 40; text(x, st.name, pad, st.top + 8, 12.5, "#c9d4ee");
 			for (var px = 0; px < bw; px++) { var nm = nmOf(px), c = R.wlToRgb(nm); if (abs) { x.fillStyle = c[3] ? rgba(c, 1) : "#242a38"; } else { x.fillStyle = c[3] ? rgba(c, 0.16) : "#05070d"; } x.fillRect(pad + px, y0, 1.5, bar); }
@@ -243,10 +244,23 @@
 			if (lines.length <= 9) vis.forEach(function (s2, i) { text(x, s2[0][1], xOf(s2[1]), st.top + 24 + (i % 2) * 11, 10.5, "#e8ecf6", "center"); });
 			var ticks = ext ? [100, 200, 300, 400, 500, 700, 1000, 1500, 2000, 3000] : [400, 450, 500, 550, 600, 650, 700, 750];
 			ticks.forEach(function (t) { var tx = xOf(t); x.fillStyle = "#6b7694"; x.fillRect(tx, y0 + bar, 1, 4); text(x, String(t), tx, y0 + bar + 12, 10, "#6b7694", "center"); });
-			var off = shown.filter(function (s2) { return !s2[2]; }); if (off.length) text(x, off.length + " line" + (off.length > 1 ? "s" : "") + " off the scale: " + off.map(function (s2) { return s2[0][1] + " " + R.fmtWl(s2[1]); }).slice(0, 3).join(", ") + (off.length > 3 ? ", …" : ""), W - pad, st.top + 8, 10.5, "#d3b377", "right");
+			var off = shown.filter(function (s2) { return !s2[2]; }); if (off.length) text(x, off.length + " line" + (off.length > 1 ? "s" : "") + " off the scale" + (nar ? "" : ": " + off.map(function (s2) { return s2[0][1] + " " + R.fmtWl(s2[1]); }).slice(0, 3).join(", ") + (off.length > 3 ? ", …" : "")), W - pad, st.top + 8, 10.5, "#d3b377", "right");
 		});
-		text(x, "nm; the faint colours behind the lines are the visible band (380–780 nm), grey = invisible", W / 2, H - 6, 10.5, "#6b7694", "center");
+		text(x, nar ? "nm · drag the lower lines to shift them" : "nm · faint colours = the visible band (380–780 nm), grey = invisible · drag the lower lines to shift them", W / 2, H - 6, 10.5, "#6b7694", "center");
 	}
+	/* drag a line of the lower (observed) spectrum: the motion slider follows, gravity and expansion stay as set */
+	(function () {
+		var cv = $("rs-s"), hold = null;
+		function wl(px) { var ext = P.scale === "ext", W = cv.clientWidth, u = (px - 12) / (W - 24); return ext ? 100 * Math.pow(30, u) : 380 + 400 * u; }
+		function xOf(nm) { var W = cv.clientWidth; return 12 + (W - 24) * (P.scale === "ext" ? Math.log(nm / 100) / Math.log(30) : (nm - 380) / 400); }
+		function near(e) { var r = cv.getBoundingClientRect(), px = e.clientX - r.left, best = null, bd = e.pointerType === "mouse" ? 10 : 26; if (e.clientY - r.top < r.height / 2) return null; R.linesOf(P.set).forEach(function (l) { var d = Math.abs(xOf(l[2] * (1 + SX.z)) - px); if (d < bd) { bd = d; best = l; } }); return best; }
+		cv.addEventListener("pointerdown", function (e) { if (e.button > 0) return; hold = near(e); if (hold) { if (e.pointerType === "mouse") e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) { /* ignore */ } } });
+		cv.addEventListener("pointermove", function (e) {
+			if (!hold) { cv.style.cursor = near(e) ? "ew-resize" : ""; return; }
+			P.b = R.betaForLine(hold[2], wl(e.clientX - cv.getBoundingClientRect().left), SX.zg, SX.zc, 0.95); sUpdate();
+		});
+		["pointerup", "pointercancel"].forEach(function (n) { cv.addEventListener(n, function () { if (hold) { hold = null; save(); } }); });
+	})();
 	function sSync() { seg0s(); }
 	function seg0s() { ["rs-s-mode", "rs-s-scale"].forEach(function (id) { var key = id === "rs-s-mode" ? "mode" : "scale"; [].forEach.call($(id).querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", String(P[key]) === b.getAttribute("data-v") ? "true" : "false"); }); }); }
 	seg("rs-s-mode", "mode", P, sUpdate); seg("rs-s-scale", "scale", P, sUpdate);
@@ -298,40 +312,41 @@
 	chips("rs-c-pre", R.EXAMPLES_Z, function (p) { K.z = String(p.z); save(); cUpdate(false); });
 
 	/* =========================== 5. GRAVITY AS REFRACTION =========================== */
-	var P = S.p, pE = 4, pHov = null, p1x = null, pRay = null;
+	/* its own name: a second "var P" here used to overwrite the Spectrum tab's settings, which then showed NaN */
+	var PT = S.p, pE = 4, pHov = null, p1x = null, pRay = null;
 	var pCmapStops = [[0, [12, 14, 46]], [0.22, [52, 34, 120]], [0.45, [150, 48, 130]], [0.68, [232, 100, 72]], [0.86, [250, 182, 70]], [1, [252, 246, 196]]];
 	function pCmap(t) { t = Math.max(0, Math.min(1, t)); for (var i = 1; i < pCmapStops.length; i++) if (t <= pCmapStops[i][0]) { var a = pCmapStops[i - 1], b = pCmapStops[i], f = (t - a[0]) / (b[0] - a[0]); return [0, 1, 2].map(function (j) { return Math.round(a[1][j] + (b[1][j] - a[1][j]) * f); }); } return pCmapStops[pCmapStops.length - 1][1]; }
 	$("rs-p-body").innerHTML = R.POT_BODIES.map(function (b) { return "<option value='" + b.id + "'>" + esc(b.name) + "</option>"; }).join("");
 	function pBody() {
-		var b = R.POT_BODIES.filter(function (q) { return q.id === P.body; })[0] || R.POT_BODIES[0];
+		var b = R.POT_BODIES.filter(function (q) { return q.id === PT.body; })[0] || R.POT_BODIES[0];
 		if (b.id !== "custom") return { M: b.M, R: b.R, name: b.name, note: b.note };
-		var m = num(P.m), r = num(P.r); if (!(m > 0) || !(r > 0)) return { err: "Type a mass (in solar masses) and a radius (in km), both bigger than 0." };
+		var m = num(PT.m), r = num(PT.r); if (!(m > 0) || !(r > 0)) return { err: "Type a mass (in solar masses) and a radius (in km), both bigger than 0." };
 		return { M: m * R.MSUN, R: r * 1000, name: "Custom: " + fmt(m, 4) + " M☉, R = " + fmt(r, 5) + " km", note: b.note };
 	}
-	var pSegPaint = (function () { var el = $("rs-p-col"); function paint() { [].forEach.call(el.querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", P.col === b.getAttribute("data-v") ? "true" : "false"); }); } el.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; P.col = b.getAttribute("data-v"); paint(); save(); pUpdate(); }); return paint; })();
-	function pSync() { $("rs-p-body").value = P.body; $("rs-p-m").value = P.m; $("rs-p-r").value = P.r; $("rs-p-cont").checked = !!P.cont; $("rs-p-lines").checked = !!P.lines; $("rs-p-b").value = P.b; $("rs-p-custom").hidden = P.body !== "custom"; pSegPaint(); }
-	$("rs-p-body").addEventListener("change", function (e) { P.body = e.target.value; var b = R.POT_BODIES.filter(function (q) { return q.id === P.body; })[0]; if (b && b.id !== "custom") { P.m = String(+(b.M / R.MSUN).toPrecision(4)); P.r = String(+(b.R / 1000).toPrecision(5)); } pSync(); save(); pUpdate(); });
-	["rs-p-m", "rs-p-r"].forEach(function (id, i) { $(id).addEventListener("input", function (e) { P[i ? "r" : "m"] = e.target.value; save(); pUpdate(); }); });
-	$("rs-p-cont").addEventListener("change", function (e) { P.cont = e.target.checked; save(); pUpdate(); }); $("rs-p-lines").addEventListener("change", function (e) { P.lines = e.target.checked; save(); pUpdate(); });
-	$("rs-p-b").addEventListener("input", function (e) { P.b = +e.target.value; save(); pUpdate(); });
+	var pSegPaint = (function () { var el = $("rs-p-col"); function paint() { [].forEach.call(el.querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", PT.col === b.getAttribute("data-v") ? "true" : "false"); }); } el.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; PT.col = b.getAttribute("data-v"); paint(); save(); pUpdate(); }); return paint; })();
+	function pSync() { $("rs-p-body").value = PT.body; $("rs-p-m").value = PT.m; $("rs-p-r").value = PT.r; $("rs-p-cont").checked = !!PT.cont; $("rs-p-lines").checked = !!PT.lines; $("rs-p-b").value = PT.b; $("rs-p-custom").hidden = PT.body !== "custom"; pSegPaint(); }
+	$("rs-p-body").addEventListener("change", function (e) { PT.body = e.target.value; var b = R.POT_BODIES.filter(function (q) { return q.id === PT.body; })[0]; if (b && b.id !== "custom") { PT.m = String(+(b.M / R.MSUN).toPrecision(4)); PT.r = String(+(b.R / 1000).toPrecision(5)); } pSync(); save(); pUpdate(); });
+	["rs-p-m", "rs-p-r"].forEach(function (id, i) { $(id).addEventListener("input", function (e) { PT[i ? "r" : "m"] = e.target.value; save(); pUpdate(); }); });
+	$("rs-p-cont").addEventListener("change", function (e) { PT.cont = e.target.checked; save(); pUpdate(); }); $("rs-p-lines").addEventListener("change", function (e) { PT.lines = e.target.checked; save(); pUpdate(); });
+	$("rs-p-b").addEventListener("input", function (e) { PT.b = +e.target.value; save(); pUpdate(); });
 	function pFmtU(v, unit) { return fmt(v, 4) + " " + unit; }
 	function pAt(B, rho) { var r = rho * B.R, phi = R.phiSphere(B.M, B.R, r); return { phi: phi, g: R.gSphere(B.M, B.R, r), v: Math.sqrt(-2 * phi), n1: -2 * phi / (R.C * R.C) }; }
 	function pUpdate() {
-		var B = pBody(); $("rs-p-bnote").textContent = B.note || ""; $("rs-p-b-v").textContent = fmt(P.b, 3) + " R from the centre";
+		var B = pBody(); $("rs-p-bnote").textContent = B.note || ""; $("rs-p-b-v").textContent = fmt(PT.b, 3) + " R from the centre";
 		if (B.err) { $("rs-p-res").innerHTML = "<p class='rs-red'>" + esc(B.err) + "</p>"; $("rs-p-cards").innerHTML = ""; return; }
 		var k = R.compactness(B.M, B.R), kDraw = 4 * k < 0.08 ? 0.02 : k, ex = kDraw / k;
-		pRay = { k: k, kDraw: kDraw, ex: ex, draw: R.traceRay(kDraw, P.b, 400), real: R.traceRay(k, P.b) };
+		pRay = { k: k, kDraw: kDraw, ex: ex, draw: R.traceRay(kDraw, PT.b, 400), real: R.traceRay(k, PT.b) };
 		$("rs-p-bx").textContent = ex > 1.5 ? "The real bending is tiny: the ray on the map is bent " + fmt(ex, 3) + "× more than life. The numbers below are true." : "Drawn at its true strength.";
 		pMap(B); p3d(B); p1d(B);
 		var s = pAt(B, 1), c0 = pAt(B, 0), rs = R.rs(B.M), wk = k < 0.01 ? "weak: the analogy is accurate" : k < 0.3 ? "moderate: the analogy is only a rough guide" : B.R <= rs ? "inside its own Schwarzschild radius: a black hole, the analogy fails" : "strong: the analogy fails";
-		var dl = pRay.real.defl, gr = P.b >= 1 ? 4 * k / P.b : R.weakDeflection(k, P.b), as = 180 / Math.PI * 3600;
+		var dl = pRay.real.defl, gr = PT.b >= 1 ? 4 * k / PT.b : R.weakDeflection(k, PT.b), as = 180 / Math.PI * 3600;
 		$("rs-p-cards").innerHTML =
 			"<div class='rs-card'><h4>Pull at the surface</h4><span class='rs-big'>" + pFmtU(s.g, "m/s²") + "</span><small>" + fmt(s.g / 9.80665, 4) + " × Earth's g; zero at the centre</small></div>" +
 			"<div class='rs-card'><h4>Potential Φ: surface / centre</h4><span class='rs-big'>" + fmt(s.phi, 4) + "</span><small>centre " + fmt(c0.phi, 4) + " J/kg (1.5 ×)</small></div>" +
 			"<div class='rs-card'><h4>Escape speed: surface / centre</h4><span class='rs-big'>" + (s.v >= R.C ? "&gt; c" : fmt(s.v / 1000, 5) + " km/s") + "</span><small>centre " + (c0.v >= R.C ? "&gt; c (" + fmt(c0.v / R.C, 3) + " c)" : fmt(c0.v / 1000, 5) + " km/s") + "</small></div>" +
 			"<div class='rs-card'><h4>Index n = 1 − 2Φ/c²</h4><span class='rs-big'>" + (s.n1 < 1e-3 ? "1 + " + fmt(s.n1, 4) : fmt(1 + s.n1, 5)) + "</span><small>at the surface; centre " + (c0.n1 < 1e-3 ? "1 + " + fmt(c0.n1, 4) : fmt(1 + c0.n1, 5)) + "</small></div>" +
 			"<div class='rs-card'><h4>|Φ| / c² at the surface</h4><span class='rs-big" + (k >= 0.3 ? " rs-red" : "") + "'>" + fmt(k, 4) + "</span><small>" + wk + "</small></div>" +
-			"<div class='rs-card'><h4>Bending of the ray (b = " + fmt(P.b, 3) + " R)</h4><span class='rs-big'>" + (dl * as < 3600 ? fmt(dl * as, 4) + "″" : fmt(dl * 180 / Math.PI, 4) + "°") + "</span><small>weak-field formula " + (gr * as < 3600 ? fmt(gr * as, 4) + "″" : fmt(gr * 180 / Math.PI, 4) + "°") + "; Newton gets half</small></div>";
+			"<div class='rs-card'><h4>Bending of the ray (b = " + fmt(PT.b, 3) + " R)</h4><span class='rs-big'>" + (dl * as < 3600 ? fmt(dl * as, 4) + "″" : fmt(dl * 180 / Math.PI, 4) + "°") + "</span><small>weak-field formula " + (gr * as < 3600 ? fmt(gr * as, 4) + "″" : fmt(gr * 180 / Math.PI, 4) + "°") + "; Newton gets half</small></div>";
 		$("rs-p-res").innerHTML = "<h3>" + esc(B.name) + "</h3><div class='rs-tw'><table class='rs-table'><tbody>" +
 			"<tr><th>Mass, radius</th><td>" + fmt(B.M, 4) + " kg (" + fmt(B.M / R.MSUN, 4) + " M☉), " + fmt(B.R / 1000, 5) + " km</td></tr>" +
 			"<tr><th>Schwarzschild radius 2GM/c²</th><td>" + (rs < 1 ? fmt(rs * 1000, 4) + " mm" : rs < 1e4 ? fmt(rs, 5) + " m" : fmt(rs / 1000, 5) + " km") + (B.R <= rs ? " <b class='rs-red'>(bigger than the ball: this would be a black hole)</b>" : "") + "</td></tr>" +
@@ -345,37 +360,39 @@
 		var c = $("rs-p-map"), f = fitCanvas(c, 0.92, 240), x = f.x, w = f.w, h = f.h, s = Math.min(w, h) / (2 * pE), cx = w / 2, cy = h / 2;
 		var gw = 150, gh = Math.round(gw * h / w), oc = pMap.oc || (pMap.oc = document.createElement("canvas")); oc.width = gw; oc.height = gh; var oxc = oc.getContext("2d"), id = oxc.createImageData(gw, gh);
 		for (var j = 0; j < gh; j++) for (var i = 0; i < gw; i++) {
-			var X = ((i + 0.5) / gw * w - cx) / s, Y = ((j + 0.5) / gh * h - cy) / s, rho = Math.hypot(X, Y), t = P.col === "g" ? (rho < 1 ? rho : 1 / (rho * rho)) : R.uRho(rho) / 1.5, col = pCmap(P.col === "g" ? Math.sqrt(t) : t), q = (j * gw + i) * 4;
+			var X = ((i + 0.5) / gw * w - cx) / s, Y = ((j + 0.5) / gh * h - cy) / s, rho = Math.hypot(X, Y), t = PT.col === "g" ? (rho < 1 ? rho : 1 / (rho * rho)) : R.uRho(rho) / 1.5, col = pCmap(PT.col === "g" ? Math.sqrt(t) : t), q = (j * gw + i) * 4;
 			id.data[q] = col[0]; id.data[q + 1] = col[1]; id.data[q + 2] = col[2]; id.data[q + 3] = 255;
 		}
 		oxc.putImageData(id, 0, 0); x.imageSmoothingEnabled = true; x.drawImage(oc, 0, 0, w, h);
-		if (P.lines) for (var a = 0; a < 16; a++) { var th = a / 16 * TAU, ca = Math.cos(th), sa = Math.sin(th), r0 = pE * 1.5, x0 = cx + ca * r0 * s, y0 = cy + sa * r0 * s;
+		if (PT.lines) for (var a = 0; a < 16; a++) { var th = a / 16 * TAU, ca = Math.cos(th), sa = Math.sin(th), r0 = pE * 1.5, x0 = cx + ca * r0 * s, y0 = cy + sa * r0 * s;
 			x.beginPath(); x.moveTo(x0, y0); x.lineTo(cx + ca * 0.08 * s, cy + sa * 0.08 * s); x.strokeStyle = "rgba(255,255,255,0.28)"; x.lineWidth = 1; x.stroke();
 			[2.6, 1.5, 0.55].forEach(function (rr) { var px = cx + ca * rr * s, py = cy + sa * rr * s, hl = 6; x.beginPath(); x.moveTo(px, py); x.lineTo(px + (ca * Math.cos(0.5) - sa * Math.sin(0.5)) * hl, py + (sa * Math.cos(0.5) + ca * Math.sin(0.5)) * hl); x.moveTo(px, py); x.lineTo(px + (ca * Math.cos(-0.5) - sa * Math.sin(-0.5)) * hl, py + (sa * Math.cos(-0.5) + ca * Math.sin(-0.5)) * hl); x.strokeStyle = "rgba(255,255,255,0.55)"; x.stroke(); }); }
-		if (P.cont) [[0.25, 4], [1 / 3, 3], [0.5, 2], [0.75, 4 / 3], [1, 1], [1.2, Math.sqrt(3 - 2.4)], [1.4, Math.sqrt(3 - 2.8)]].forEach(function (L) {
+		var lys = [cy - s * 0.71 - 6];
+		if (PT.cont) [[0.25, 4], [1 / 3, 3], [0.5, 2], [0.75, 4 / 3], [1, 1], [1.2, Math.sqrt(3 - 2.4)], [1.4, Math.sqrt(3 - 2.8)]].forEach(function (L) {
 			x.beginPath(); x.arc(cx, cy, L[1] * s, 0, TAU); x.strokeStyle = L[0] === 1 ? "rgba(255,255,255,0.95)" : "rgba(255,255,255,0.5)"; x.lineWidth = L[0] === 1 ? 2 : 1; x.setLineDash(L[0] === 1 ? [] : [4, 4]); x.stroke(); x.setLineDash([]);
-			if (L[1] * s < Math.min(w, h) / 2 - 4) text(x, (L[0] === 1 ? "surface: " : "") + fmt(L[0], 2) + " Φ(R)", cx + L[1] * s * 0.71 + 3, cy - L[1] * s * 0.71 - 6, 10, "#fff");
+			var ly = cy - L[1] * s * 0.71 - 6, crowd = lys.some(function (v) { return Math.abs(v - ly) < 12; });      // skip a label that would sit on another one
+			if (L[1] * s < Math.min(w, h) / 2 - 4 && (!crowd || L[0] === 1)) lys.push(ly), text(x, (L[0] === 1 ? "surface: " : "") + fmt(L[0], 2) + " Φ(R)", cx + L[1] * s * 0.71 + 3, cy - L[1] * s * 0.71 - 6, 10, "#fff");
 		});
 		else { x.beginPath(); x.arc(cx, cy, s, 0, TAU); x.strokeStyle = "#fff"; x.lineWidth = 2; x.stroke(); }
 		if (pRay) {   // straight reference + traced ray
-			var by = cy - P.b * s; x.beginPath(); x.moveTo(0, by); x.lineTo(w, by); x.strokeStyle = "rgba(160,220,255,0.45)"; x.setLineDash([6, 5]); x.lineWidth = 1; x.stroke(); x.setLineDash([]);
+			var by = cy - PT.b * s; x.beginPath(); x.moveTo(0, by); x.lineTo(w, by); x.strokeStyle = "rgba(160,220,255,0.45)"; x.setLineDash([6, 5]); x.lineWidth = 1; x.stroke(); x.setLineDash([]);
 			var pts = pRay.draw.pts; x.beginPath(); var first = true; for (var q2 = 0; q2 < pts.length; q2 += 2) { if (Math.abs(pts[q2]) > pE * 1.6) continue; var px = cx + pts[q2] * s, py = cy - pts[q2 + 1] * s; if (first) { x.moveTo(px, py); first = false; } else x.lineTo(px, py); }
 			x.strokeStyle = "#7fe3ff"; x.lineWidth = 2.6; x.stroke(); text(x, pRay.ex > 1.5 ? "light ray (bending ×" + fmt(pRay.ex, 3) + ")" : "light ray", 8, Math.max(14, by - 12), 12, "#7fe3ff");
 		}
 		if (pHov) { var hp = pAt(B, Math.hypot(pHov.x, pHov.y)), hx = cx + pHov.x * s, hy = cy - pHov.y * s; x.beginPath(); x.arc(hx, hy, 4, 0, TAU); x.fillStyle = "#fff"; x.fill();
 			var lines = ["r = " + fmt(Math.hypot(pHov.x, pHov.y), 3) + " R", "Φ = " + fmt(hp.phi, 4) + " J/kg", "g = " + fmt(hp.g, 4) + " m/s²", "v esc = " + (hp.v >= R.C ? "> c" : fmt(hp.v / 1000, 4) + " km/s"), "n − 1 = " + fmt(hp.n1, 4)];
 			x.fillStyle = "rgba(8,10,24,0.78)"; x.fillRect(6, 6, 168, lines.length * 16 + 8); lines.forEach(function (l, i) { text(x, l, 12, 18 + i * 16, 12, "#f2f4f8"); }); }
-		text(x, P.col === "g" ? "colour: strength of the pull |g|" : "colour: depth of the potential (bright = deep)", w - 8, h - 12, 11, "#dfe5f2", "right");
+		text(x, PT.col === "g" ? "colour: strength of the pull |g|" : "colour: depth of the potential (bright = deep)", w - 8, h - 12, 11, "#dfe5f2", "right");
 	}
 	(function () {
 		var c = $("rs-p-map"), drag = false;
 		function at(e) { var r = c.getBoundingClientRect(), w = r.width, h = r.height, s = Math.min(w, h) / (2 * pE); return { x: (e.clientX - r.left - w / 2) / s, y: -(e.clientY - r.top - h / 2) / s }; }
-		c.addEventListener("pointerdown", function (e) { drag = true; c.setPointerCapture(e.pointerId); var p = at(e); P.b = Math.round(Math.max(0, Math.min(4, Math.abs(p.y))) * 100) / 100; $("rs-p-b").value = P.b; pUpdate(); });
-		c.addEventListener("pointermove", function (e) { var p = at(e); pHov = p; if (drag) { P.b = Math.round(Math.max(0, Math.min(4, Math.abs(p.y))) * 100) / 100; $("rs-p-b").value = P.b; pUpdate(); } else { var B = pBody(); if (!B.err) pMap(B); } });
+		c.addEventListener("pointerdown", function (e) { drag = true; c.setPointerCapture(e.pointerId); var p = at(e); PT.b = Math.round(Math.max(0, Math.min(4, Math.abs(p.y))) * 100) / 100; $("rs-p-b").value = PT.b; pUpdate(); });
+		c.addEventListener("pointermove", function (e) { var p = at(e); pHov = p; if (drag) { PT.b = Math.round(Math.max(0, Math.min(4, Math.abs(p.y))) * 100) / 100; $("rs-p-b").value = PT.b; pUpdate(); } else { var B = pBody(); if (!B.err) pMap(B); } });
 		c.addEventListener("pointerup", function () { drag = false; }); c.addEventListener("pointerleave", function () { pHov = null; var B = pBody(); if (!B.err) pMap(B); });
 	})();
 	function p3d(B) {
-		var c = $("rs-p-3d"), f = fitCanvas(c, 0.92, 240), x = f.x, w = f.w, h = f.h, N = 40, yaw = P.yaw, pit = P.pitch, cy0 = Math.cos(yaw), sy0 = Math.sin(yaw), cp = Math.cos(pit), sp = Math.sin(pit), depthScale = 2.4;
+		var c = $("rs-p-3d"), f = fitCanvas(c, 0.92, 240), x = f.x, w = f.w, h = f.h, N = 40, yaw = PT.yaw, pit = PT.pitch, cy0 = Math.cos(yaw), sy0 = Math.sin(yaw), cp = Math.cos(pit), sp = Math.sin(pit), depthScale = 2.4;
 		x.fillStyle = "#0b0f1a"; x.fillRect(0, 0, w, h);
 		function zOf(X, Y) { return -R.uRho(Math.hypot(X, Y)) / 1.5 * depthScale; }
 		function proj(X, Y, Z) { var x1 = X * cy0 - Y * sy0, y1 = X * sy0 + Y * cy0; return [x1, Z * cp + y1 * sp, y1 * cp - Z * sp]; }
@@ -389,10 +406,10 @@
 	}
 	(function () {
 		var c = $("rs-p-3d"), drag = null;
-		c.addEventListener("pointerdown", function (e) { drag = { x: e.clientX, y: e.clientY, yaw: P.yaw, pitch: P.pitch }; c.setPointerCapture(e.pointerId); });
-		c.addEventListener("pointermove", function (e) { if (!drag) return; P.yaw = drag.yaw + (e.clientX - drag.x) * 0.01; P.pitch = Math.max(0.12, Math.min(1.5, drag.pitch + (e.clientY - drag.y) * 0.008)); var B = pBody(); if (!B.err) p3d(B); });
+		c.addEventListener("pointerdown", function (e) { drag = { x: e.clientX, y: e.clientY, yaw: PT.yaw, pitch: PT.pitch }; c.setPointerCapture(e.pointerId); });
+		c.addEventListener("pointermove", function (e) { if (!drag) return; PT.yaw = drag.yaw + (e.clientX - drag.x) * 0.01; PT.pitch = Math.max(0.12, Math.min(1.5, drag.pitch + (e.clientY - drag.y) * 0.008)); var B = pBody(); if (!B.err) p3d(B); });
 		c.addEventListener("pointerup", function () { drag = null; save(); }); c.addEventListener("pointercancel", function () { drag = null; });
-		c.addEventListener("keydown", function (e) { var d = { ArrowLeft: [-0.1, 0], ArrowRight: [0.1, 0], ArrowUp: [0, -0.06], ArrowDown: [0, 0.06] }[e.key]; if (!d) return; P.yaw += d[0]; P.pitch = Math.max(0.12, Math.min(1.5, P.pitch + d[1])); var B = pBody(); if (!B.err) p3d(B); save(); e.preventDefault(); });
+		c.addEventListener("keydown", function (e) { var d = { ArrowLeft: [-0.1, 0], ArrowRight: [0.1, 0], ArrowUp: [0, -0.06], ArrowDown: [0, 0.06] }[e.key]; if (!d) return; PT.yaw += d[0]; PT.pitch = Math.max(0.12, Math.min(1.5, PT.pitch + d[1])); var B = pBody(); if (!B.err) p3d(B); save(); e.preventDefault(); });
 	})();
 	function p1d(B) {
 		var c = $("rs-p-1d"), w0 = Math.max(280, c.parentNode.clientWidth || 600), f = fitCanvas(c, 0, Math.min(560, Math.max(420, Math.round(w0 * 0.42)))), x = f.x, w = f.w, h = f.h, L = 64, Rm = 12, panes = 4, ph = h / panes, NS = 480;
@@ -435,9 +452,16 @@
 	}
 	if (window.ResizeObserver) new ResizeObserver(function () { redrawAll(); }).observe(root); else window.addEventListener("resize", redrawAll);
 	/* ---------- links ---------- */
+	var TABKEY = { grav: "g", dop: "d", spec: "s", cos: "c", pot: "p" };
+	$("rs-link").onclick = function () {
+		var u = location.origin + location.pathname + "?" + R.makeLink(S.tab, S[TABKEY[S.tab]], DEF[TABKEY[S.tab]]), b = this;
+		function said(m) { b.textContent = m; setTimeout(function () { b.innerHTML = "&#128279; Copy link"; }, 1800); }
+		(navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { said("Link copied"); }, function () { window.prompt("Copy this link:", u); });
+	};
 	(function fromUrl() {
 		var q = new URLSearchParams(location.search); if (q.get("tab") && ["grav", "dop", "spec", "cos", "pot"].indexOf(q.get("tab")) >= 0) S.tab = q.get("tab");
-		if (q.get("z") && isFinite(+q.get("z"))) { K.z = q.get("z"); S.tab = q.get("tab") || "cos"; } if (q.get("b") && isFinite(+q.get("b")) && Math.abs(+q.get("b")) < 0.96) { D.b = +q.get("b"); S.tab = q.get("tab") || "dop"; }
+		var k = TABKEY[S.tab]; if (q.get("tab") && k) { var o = R.readLink(q, DEF[k]); for (var i in o) S[k][i] = o[i]; }
+		if (q.get("z") && isFinite(+q.get("z"))) { K.z = q.get("z"); S.tab = q.get("tab") || "cos"; } if (!q.get("tab") && q.get("b") && isFinite(+q.get("b")) && Math.abs(+q.get("b")) < 0.96) { D.b = +q.get("b"); S.tab = q.get("tab") || "dop"; }
 	})();
 
 	// phones: keep the picture visible while you work the controls (pin it under the floating bar), or hide it
