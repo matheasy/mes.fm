@@ -1,6 +1,6 @@
 	#wx {--wx-bg:#ffffff;--wx-fg:#1f2937;--wx-mut:#4b5563;--wx-line:#d6dde6;--wx-soft:#f1f5f9;--wx-acc:#0b63a5;--wx-accfg:#ffffff;--wx-dark:rgba(30,41,59,0.07);--wx-temp:#c2410c;--wx-feel:#64748b;--wx-rain:#2563eb;--wx-wind:#0f766e;--wx-pres:#7c3aed;--wx-uv:#a16207;--wx-hum:#0e7490;--wx-cloud:#64748b;--wx-sev0:#475569;--wx-sev1:#8a5a00;--wx-sev2:#b4400b;--wx-sev3:#b91c1c;--wx-al:#fff7e6;}
 	html body.dark-mode #wx.wx {--wx-bg:#1f2329;--wx-fg:#e8ecf2;--wx-mut:#b6bfca;--wx-line:#3c444f;--wx-soft:#2a3038;--wx-acc:#7cb9ee;--wx-accfg:#0b1220;--wx-dark:rgba(0,0,0,0.28);--wx-temp:#fb923c;--wx-feel:#a3b0c0;--wx-rain:#6aa5ff;--wx-wind:#4fd1c0;--wx-pres:#b79bff;--wx-uv:#e5b94a;--wx-hum:#5cc8de;--wx-cloud:#a3b0c0;--wx-sev0:#b6c2d1;--wx-sev1:#f2c14e;--wx-sev2:#ff9d5c;--wx-sev3:#ff8f8f;--wx-al:#33291a;}
-	:where(#wx) :is(div, span, p, label, b, small, li, summary, section, i, em, td, th) {color:inherit;}
+	:where(#wx) :is(div, span, p, label, b, small, ul, li, details, summary, section, i, em, td, th) {color:inherit;}
 	#wx {color:var(--wx-fg);}
 	#wx [hidden] {display:none !important;}
 	#wx a {color:var(--wx-acc);}
