@@ -1,0 +1,59 @@
+	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<div class="tu oi" id="oi">
+		<div class="oi-modes">
+			<div class="tu-seg" id="oi-mode" role="group" aria-label="What to do">
+				<button type="button" data-m="look" aria-pressed="true">👁 Explore</button><button type="button" data-m="tour" aria-pressed="false">🧭 Guided walk</button><button type="button" data-m="quiz" aria-pressed="false">❓ Can your eyes be trusted?</button>
+			</div>
+			<button type="button" class="tu-btn tu-btn--ghost" id="oi-rand">🎲 Surprise me</button>
+		</div>
+
+		<section class="tu-card oi-view" id="oi-view" aria-label="Optical illusion">
+			<div class="oi-head">
+				<button type="button" class="oi-nav" id="oi-prev" aria-label="Previous illusion">‹</button>
+				<h2 id="oi-title">Optical illusion</h2>
+				<button type="button" class="oi-nav" id="oi-next" aria-label="Next illusion">›</button>
+				<span class="oi-bar" id="oi-bar"></span>
+			</div>
+			<div class="oi-stage" id="oi-stage" tabindex="0" aria-describedby="oi-look">
+				<canvas id="oi-cv" role="img" aria-label="Optical illusion picture"></canvas>
+				<canvas id="oi-ov" aria-hidden="true"></canvas>
+				<div class="oi-cover" id="oi-cover" hidden><div><strong>This one has strong movement</strong><p>It can make some people feel dizzy or queasy. It never flashes, and you can stop it at any time.</p><button type="button" id="oi-go">▶ Start it</button></div></div>
+				<button type="button" class="oi-play" id="oi-play" hidden>❚❚ Pause</button>
+			</div>
+			<div class="oi-ask" id="oi-ask">
+				<p class="oi-look" id="oi-look"></p>
+				<p class="tu-note" id="oi-note" hidden></p>
+				<div class="oi-prove"><button type="button" class="tu-btn tu-btn--primary" id="oi-prove">🔍 Prove it</button><input type="range" id="oi-p" min="0" max="1000" step="1" value="0" aria-label="Prove it: from the illusion to the truth"></div>
+				<div class="oi-truth" id="oi-truth" aria-live="polite" hidden></div>
+			</div>
+			<div class="oi-run" id="oi-run" hidden></div>
+			<div class="oi-knobs" id="oi-knobs"></div>
+			<div class="oi-tools" id="oi-tools">
+				<div class="tu-seg oi-tseg" id="oi-tool" role="group" aria-label="Tool">
+					<button type="button" data-t="hand" aria-pressed="true">✋ Look</button><button type="button" data-t="pick" aria-pressed="false">🎨 Colour picker</button><button type="button" data-t="rule" aria-pressed="false">📏 Ruler</button>
+				</div>
+				<button type="button" class="tu-btn tu-btn--ghost" id="oi-reset">↺ Reset</button>
+				<button type="button" class="tu-btn tu-btn--ghost" id="oi-png">⬇ PNG</button>
+				<button type="button" class="tu-btn tu-btn--ghost" id="oi-vid" hidden>⏺ Video</button>
+				<button type="button" class="tu-btn tu-btn--ghost" id="oi-link">🔗 Share link</button>
+			</div>
+			<div class="oi-read" id="oi-read" aria-live="polite" hidden></div>
+		</section>
+
+		<div class="oi-info" id="oi-info">
+			<div class="tu-card"><h3>🧠 Why your brain does it</h3><p id="oi-why"></p><p class="oi-deb"><b>What scientists disagree about:</b> <span id="oi-deb"></span></p></div>
+			<div class="tu-card"><h3>✏️ Make it yourself</h3><ol id="oi-steps"></ol></div>
+			<div class="tu-card"><h3>📜 Who found it</h3><p id="oi-who"></p><p class="tu-note" id="oi-src"></p></div>
+		</div>
+
+		<section class="oi-gal" id="oi-gal" aria-label="All illusions">
+			<h2>All illusions</h2>
+			<div class="oi-find"><input type="search" class="tu-input" id="oi-q" placeholder="Search: colour, triangle, moving..." aria-label="Search the illusions"><div class="tu-chips" id="oi-chips"></div></div>
+			<div class="oi-grid" id="oi-grid"></div>
+			<p class="tu-note" id="oi-none" hidden>No illusion matches that.</p>
+		</section>
+
+		<p class="tu-note oi-safe">Safety: no spot on this page flashes more than 3 times a second. Strong movement waits for you to press Start, and if your device asks for less motion, everything starts paused. Everything is drawn in your browser; nothing is uploaded.</p>
+{{SEO}}
+	</div>
+	<script src="/main_js/panel-view.js"></script>

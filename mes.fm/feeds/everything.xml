@@ -5,13 +5,22 @@
   <link>https://mes.fm</link>
   <description>New calculators, tools, posts, livestreams and videos from MES.</description>
   <language>en</language>
-  <lastBuildDate>Sat, 19 Dec 2026 06:31:15 GMT</lastBuildDate>
+  <lastBuildDate>Tue, 22 Dec 2026 06:34:12 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/everything.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>Everything new on MES</title><link>https://mes.fm</link></image>
   <podcast:guid>03507b1a-39b2-589d-a981-78282814b3f3</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Paste</title>
+    <link>https://mes.fm/paste</link>
+    <guid isPermaLink="true">https://mes.fm/paste</guid>
+    <pubDate>Tue, 22 Dec 2026 06:34:12 GMT</pubDate>
+    <category>Tools</category>
+    <description>A free pastebin: share text or code with one short link. Encrypted private pastes, delete after reading, PDF and Word export, Hive and cloud saves.</description>
+    <media:thumbnail url="https://mes.fm/img/paste-logo.png"/>
+  </item>
   <item>
     <title>Gen. Wesley Clark Warns of a &quot;9/11 of AI&quot; in 2027 + His 2007 &quot;7 Countries in 5 Years&quot; Memo</title>
     <link>https://mes.fm/wesley-clark-ai-911-2027</link>
@@ -722,15 +731,6 @@
     <category>Science</category>
     <description>In MESScience 3, I have uploaded a deep dive in all things mainstream biology. As stated last year in the Progress and Update video, I initially planned on…</description>
     <media:thumbnail url="https://i.ytimg.com/vi/WX_qzT0nZFY/maxresdefault.jpg"/>
-  </item>
-  <item>
-    <title>🔥#MESScience 2: Vortex Math Part 1: Number Theory and Modular Arithmetic</title>
-    <link>https://mes.fm/messcience-2-vortex-math</link>
-    <guid isPermaLink="true">https://mes.fm/messcience-2-vortex-math</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>Science</category>
-    <description>In MESScience 2 I cover a relatively unknown concept called “Vortex Math” or “Vortex Based Mathematics” which was founded by Marko Rodin.</description>
-    <media:thumbnail url="https://i.ytimg.com/vi/mTeZD8rsiTs/maxresdefault.jpg"/>
   </item>
 </channel>
 </rss>
