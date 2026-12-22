@@ -1,0 +1,30 @@
+	<div class="tu pb" id="pb" data-mode="view">
+		<div class="tu-card pb-gate" id="pb-gate"><p id="pb-gatemsg">Opening the paste&hellip;</p><div id="pb-gatebox"></div></div>
+		<div class="pb-msg" id="pb-msg" role="status" hidden></div>
+		<section class="pb-work" id="pb-work" hidden aria-label="Shared paste">
+			<div class="pb-vhead">
+				<h2 class="pb-vtitle" id="pb-vtitle"></h2>
+				<p class="tu-note" id="pb-vmeta"></p>
+			</div>
+			<div class="pb-bar">
+				<button type="button" class="tu-chip pb-chip--main" id="pb-copy">Copy text</button>
+				<button type="button" class="tu-chip" id="pb-copylink">Copy link</button>
+				<button type="button" class="tu-chip" id="pb-raw">Raw</button>
+				<button type="button" class="tu-chip" id="pb-fork" title="Start your own paste from this text">Copy and edit</button>
+				<button type="button" class="tu-chip" id="pb-edit" hidden>Edit</button>
+				<button type="button" class="tu-chip" id="pb-wrap" aria-pressed="true">Wrap lines</button>
+				<span id="pb-tsz"></span>
+				<span class="pb-sp"></span>
+				<span id="pb-fillbar"></span>
+			</div>
+			<div class="pb-stage" id="pb-stage"><div class="pb-code" id="pb-code" tabindex="0" aria-label="Text of the paste"><div class="pb-in"><div class="pb-lines" id="pb-lines"></div></div></div></div>
+			<div class="pb-save">
+				<span class="tu-label">Download</span>
+				<button type="button" class="tu-chip" data-dl="txt">Text file</button><button type="button" class="tu-chip" data-dl="src" id="pb-dlsrc" hidden></button><button type="button" class="tu-chip" data-dl="pdf">PDF</button><button type="button" class="tu-chip" data-dl="docx">Word</button>
+				<span class="pb-sp"></span>
+				<button type="button" class="tu-chip" id="pb-report" aria-expanded="false" aria-controls="pb-repbox">&#9873; Report</button>
+			</div>
+			<div class="tu-card pb-repbox" id="pb-repbox" hidden></div>
+		</section>
+		<p class="tu-note pb-foot">Written by a visitor, not by mes.fm. Be careful with instructions, links and code from people you don't know. <a href="/paste">Make your own paste</a> &middot; <a href="/privacy-policy#paste">Privacy</a></p>
+	</div>

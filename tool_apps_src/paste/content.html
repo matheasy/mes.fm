@@ -1,0 +1,117 @@
+	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<div class="tu pb" id="pb" data-mode="edit">
+		<div class="pb-editing" id="pb-editing" hidden></div>
+		<section class="pb-work" id="pb-work" aria-label="Paste editor">
+			<div class="pb-top" id="pb-top">
+				<input type="text" class="tu-input pb-title" id="pb-title" maxlength="120" placeholder="Title (optional)" aria-label="Title" autocomplete="off">
+				<select id="pb-lang" class="tu-select pb-lang" aria-label="Language of the text"></select>
+			</div>
+			<div class="pb-bar">
+				<button type="button" class="tu-chip" id="pb-open" title="Open a text or code file from this device">Open a file</button>
+				<button type="button" class="tu-chip" id="pb-clear" title="Start an empty paste">New</button>
+				<button type="button" class="tu-chip" id="pb-prev" aria-pressed="false" hidden>Preview</button>
+				<button type="button" class="tu-chip" id="pb-wrap" aria-pressed="true">Wrap lines</button>
+				<span id="pb-tsz"></span>
+				<span class="pb-sp"></span>
+				<span id="pb-fillbar"></span>
+			</div>
+			<div class="pb-stage" id="pb-stage">
+				<div class="pb-code" id="pb-code"><div class="pb-in"><div class="pb-lines" id="pb-lines" aria-hidden="true"></div><textarea id="pb-text" class="pb-ta" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Text to share" placeholder="Paste or type your text or code here, or drop a file."></textarea></div></div>
+				<article class="pb-prev" id="pb-prevbox" hidden></article>
+				<div class="pb-over" aria-hidden="true">Drop the file to open it</div>
+			</div>
+			<div class="pb-stat"><span id="pb-stat">Empty</span><span id="pb-draft"></span></div>
+
+			<div class="pb-share" id="pb-share">
+				<div class="tu-seg pb-vis" role="group" aria-label="Who can read it">
+					<button type="button" id="pb-vopen" aria-pressed="true">Anyone with the link</button>
+					<button type="button" id="pb-vpriv" aria-pressed="false">&#128274; Private (encrypted)</button>
+				</div>
+				<label class="pb-f">Ends after <select id="pb-exp" class="tu-select"></select></label>
+				<label class="pb-ck"><input type="checkbox" id="pb-burn"> Delete after the first reader</label>
+				<label class="pb-f" id="pb-passw" hidden>Password <input type="password" id="pb-pass" class="tu-input" autocomplete="new-password" placeholder="optional" maxlength="200"></label>
+				<input type="text" id="pb-hp" class="pb-hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+				<button type="button" class="tu-btn tu-btn--primary pb-go" id="pb-go">Make the link</button>
+				<p class="tu-note pb-visnote" id="pb-visnote"></p>
+			</div>
+			<div class="pb-msg" id="pb-msg" role="status" hidden></div>
+			<div class="pb-done" id="pb-done" hidden>
+				<label for="pb-link" id="pb-donet">Your link</label>
+				<div class="pb-linkrow"><input type="text" id="pb-link" class="tu-input" readonly><button type="button" class="tu-btn tu-btn--primary" id="pb-copylink">Copy link</button><a class="tu-btn" id="pb-openlink" target="_blank" rel="noopener">Open</a><button type="button" class="tu-btn" id="pb-sharelink" hidden>Share&hellip;</button></div>
+				<p class="tu-note" id="pb-donenote"></p>
+			</div>
+			<div class="pb-save">
+				<span class="tu-label">Save it</span>
+				<button type="button" class="tu-chip" data-dl="txt">Text file</button><button type="button" class="tu-chip" data-dl="src" id="pb-dlsrc" hidden></button><button type="button" class="tu-chip" data-dl="pdf">PDF</button><button type="button" class="tu-chip" data-dl="docx">Word</button>
+				<span id="pb-cloudend"></span>
+				<button type="button" class="tu-chip" id="pb-hivebtn" aria-expanded="false" aria-controls="pb-hive">Hive blockchain</button>
+			</div>
+			<div class="pb-cloudlink" id="pb-cloudlink" hidden></div>
+		</section>
+		<input type="file" id="pb-file" hidden>
+
+		<section class="tu-card pb-hive" id="pb-hive" hidden aria-labelledby="pb-hive-h">
+			<h2 id="pb-hive-h">Save to the Hive blockchain</h2>
+			<p class="tu-note">You sign it yourself with Hive Keychain. mes.fm never sees your keys, and the text doesn't pass through mes.fm. <b>Anything written to Hive stays there forever: nobody can delete it.</b></p>
+			<div id="pb-hive-user" class="pb-hrow"></div>
+			<div id="pb-hive-main" hidden>
+				<div class="pb-two">
+					<div class="pb-opt">
+						<h3>Private copy</h3>
+						<p>Encrypted in your browser, for you alone. Others can see that you saved something and how big it is, not what it says.</p>
+						<label class="pb-ck"><input type="checkbox" id="pb-hive-enc" checked disabled> Encrypt</label>
+						<button type="button" class="tu-btn" id="pb-hive-save">Save encrypted to Hive</button>
+						<button type="button" class="tu-btn tu-btn--ghost" id="pb-hive-list">Open my Hive saves</button>
+					</div>
+					<div class="pb-opt pb-opt--pub">
+						<h3>Public post</h3>
+						<p>A normal Hive post on your blog that everyone can read, vote and comment on. <b>All of its rewards are burned</b> (sent to @null), so it earns you nothing.</p>
+						<label class="pb-ck"><input type="checkbox" id="pb-hive-ok"> I understand it is public and permanent</label>
+						<button type="button" class="tu-btn" id="pb-hive-post" disabled>Publish on Hive</button>
+					</div>
+				</div>
+				<ul class="pb-list" id="pb-hive-saves"></ul>
+			</div>
+			<p class="pb-msg" id="pb-hive-msg" role="status" hidden></p>
+			<div id="pb-hive-help"></div>
+		</section>
+
+		<section class="tu-card pb-mine" id="pb-mine" hidden aria-labelledby="pb-mine-h">
+			<div class="pb-minetop"><h2 id="pb-mine-h">My pastes</h2><input type="search" id="pb-q" class="tu-input" placeholder="Search my pastes" aria-label="Search my pastes" hidden></div>
+			<ul class="pb-list" id="pb-minelist"></ul>
+			<p class="tu-note">This list, with the keys that let you edit and delete, is kept only in this browser. <button type="button" class="pb-lk" id="pb-exportkeys">Back it up</button> &middot; <button type="button" class="pb-lk" id="pb-importkeys">Restore</button></p>
+			<input type="file" id="pb-keyfile" accept=".json,application/json" hidden>
+		</section>
+
+		<section class="tu-card pb-review" id="pb-review" hidden aria-labelledby="pb-review-h">
+			<h2 id="pb-review-h">Reported pastes</h2>
+			<form class="pb-hrow" id="pb-rform"><input type="password" class="tu-input" id="pb-rkey" placeholder="Review key" aria-label="Review key" autocomplete="off"><button type="submit" class="tu-btn tu-btn--primary">Show</button></form>
+			<ul class="pb-list" id="pb-rlist"></ul>
+		</section>
+	</div>
+
+	<div class="tu-seo">
+		<h2>Share text and code with one short link</h2>
+		<p><b>MES Paste</b> is a free pastebin: put in some text, code, a log or a note, press <b>Make the link</b> and send the link. Whoever opens it sees the text with line numbers and colours for 50 languages, and can copy it, download it or start their own copy from it. There is no account and no sign-up.</p>
+		<ul>
+			<li><b>Anyone with the link</b> makes a short link. The paste is never listed anywhere and search engines are told to stay away.</li>
+			<li><b>Private</b> encrypts the title and text in your browser (AES-256). The key is only in the link, after the #, a part browsers never send to a website, so mes.fm can't read the paste. Add a password to lock it a second time.</li>
+			<li><b>Delete after the first reader</b> is for a password or a secret note: it can be opened once, then it is gone.</li>
+			<li><b>Save it</b> as a text file, PDF or Word document, in your own OneDrive, Dropbox or Google Drive, or on the Hive blockchain.</li>
+		</ul>
+		<h3>Questions</h3>
+		<h4>How long is a paste kept?</h4>
+		<p>As long as you pick, from 10 minutes to one year. Then it is deleted by itself. Every paste has an end date; for something permanent, use Hive or your own cloud.</p>
+		<h4>Can I edit or delete a paste?</h4>
+		<p>Yes, from the browser that made it: My pastes has Edit and Delete, and the link stays the same after an edit. The keys for that are only in your browser, so back up the list if you need them on another device.</p>
+		<h4>Can mes.fm read my private paste?</h4>
+		<p>No. It is encrypted before it leaves your browser and the key is never sent. That also means nobody can recover it if you lose the link or the password.</p>
+		<h4>How do I save a paste to iCloud, OneDrive, Dropbox or Google Drive?</h4>
+		<p>Press Cloud. You can connect OneDrive, Dropbox or Google Drive, or keep the paste in a file on this computer: a file in your iCloud folder is synced by iCloud itself. Once a paste is in OneDrive or Google Drive you can also make a public link to that file.</p>
+		<h4>What does saving to Hive do?</h4>
+		<p>A private copy is encrypted and stored with your Hive account, and only you can open it. A public post appears on your Hive blog, with all rewards burned. Both are written to the blockchain for good.</p>
+		<h4>What is not allowed?</h4>
+		<p>Scams, malware, other people's private information, hate and illegal content. Every shared paste has a Report button. A paste reported from three different networks is hidden until someone has looked at it.</p>
+		<h4>How big can a paste be?</h4>
+		<p>Up to 500 KB of text, about 10,000 lines of code. A public Hive post can hold 55 KB.</p>
+	</div>

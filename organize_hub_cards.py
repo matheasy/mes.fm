@@ -33,7 +33,7 @@ PAGES = {
         ("fun", "Fun", ["gematria", "pokemongocalculator"]),
     ]),
     "tools.html": dict(noun="tools", popular=["timer", "typing-test", "speedreader", "moon", "emoji", "calendar", "clock", "timezone"], cats=[
-        ("text", "Text &amp; Symbols", ["translate", "emoji", "latex", "fonts", "font-finder", "symbols", "copy-text", "pronounce", "define", "bible", "enigma", "cryptography"]),
+        ("text", "Text &amp; Symbols", ["translate", "emoji", "latex", "fonts", "font-finder", "symbols", "copy-text", "paste", "pronounce", "define", "bible", "enigma", "cryptography"]),
         ("time", "Time &amp; Focus", ["birthday-personality", "speedreader", "typing-test", "typing-test-transcribe", "typing-test-voice", "timer", "countdown-timer", "stopwatch", "alarm-clock", "pomodoro-timer", "interval-timer", "countdown-to-date", "clock", "timezone", "calendar", "reminder", "party", "workout-planner", "birthday"]),
         ("media", "Media &amp; Web", ["seo", "quantum-safe-check", "youtube-thumbnail", "transcript", "stats", "fav", "share", "search", "search-engines", "reverse-image-search", "ai-detector", "domain-lookup", "site-traffic", "database", "ping", "feeds", "polls", "email", "ai", "stream-chat", "mic-test", "youtube-audio", "sfx", "watch", "file-check", "password-check", "hive-security", "storage", "archive", "site-index", "go", "browser", "videospeed", "read-aloud", "dark-mode", "volume-booster", "text-size"]),
         ("money", "Money &amp; Markets", ["crm", "investment-tracker", "signals", "market-cap", "debt-clock", "elections", "iran-war-tracker", "world-war-odds"]),
