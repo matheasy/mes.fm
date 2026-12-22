@@ -79,6 +79,8 @@ TOOLS = [  # (directory, compact-bar title[, home path of the site the page belo
     ("narration", "Narration"),
     ("watch", "Watch"),
     ("polls", "Polls"),
+    ("paste", "MES Paste"),
+    ("paste-view", "MES Paste", "/paste"),   # a shared paste (mes.fm/pb/<id>): ad-free, noindex
     ("email", "Mail"),
     ("ai", "MES AI"),
     ("ai-es", "MES AI", "/ai-es"),   # MES AI in another language (build_tool_apps.py AI_LANG_SLUGS)

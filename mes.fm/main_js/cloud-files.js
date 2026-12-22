@@ -1026,6 +1026,24 @@
 			// look now whether the linked file was changed elsewhere (after a link is restored)
 			check: function (d) { check(d || cfg.doc()); },
 			unsaved: function (d) { d = d || cfg.doc(); return !!(L(d) && (cfg.dirty(d) || saving)); },
+			// a read-only link anyone can open to a document kept in OneDrive / Google Drive (canShare says whether this one can; Dropbox's app
+			// permissions don't include sharing, and a file on this computer has no address). Used by mes.fm/paste.
+			canShare: function (d) { var l = L(d || cfg.doc()); return !!(l && (l.p === "onedrive" || l.p === "gdrive")); },
+			share: function (d) {
+				var l = L(d || cfg.doc()); if (!l) return Promise.reject(err("other", "Save it to OneDrive or Google Drive first."));
+				var J = { "Content-Type": "application/json" };
+				if (MOCK) return Promise.resolve("https://example.com/shared/" + encodeURIComponent(l.name));
+				if (l.p === "onedrive") return authed("onedrive", P.onedrive.g + "items/" + encodeURIComponent(l.ref) + "/createLink", { method: "POST", headers: J, body: JSON.stringify({ type: "view", scope: "anonymous" }) }).then(function (r) {
+					if (r.status === 403) throw err("other", "Your OneDrive doesn't allow public links (a work or school account may have them switched off).");
+					if (!r.ok) return failed(r, "Making the link");
+					return r.json().then(function (j) { return j.link.webUrl; });
+				});
+				if (l.p === "gdrive") return authed("gdrive", P.gdrive.api + "/" + encodeURIComponent(l.ref) + "/permissions", { method: "POST", headers: J, body: JSON.stringify({ role: "reader", type: "anyone" }) }).then(function (r) {
+					if (!r.ok) return failed(r, "Making the link");
+					return "https://drive.google.com/file/d/" + encodeURIComponent(l.ref) + "/view";
+				});
+				return Promise.reject(err("other", "Public links work for OneDrive and Google Drive."));
+			},
 			providers: P
 		};
 	}

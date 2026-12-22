@@ -317,6 +317,21 @@ APPS = {
                   js_v="11", no_ads=True, no_comments=True, src="galleries", js_path="galleries/js/galleries.js", logo_from="galleries",
                   vars={"MODE": "studio", "SEO": "@seo/studio.html"},
                   head_extra='<meta name="robots" content="noindex, nofollow">' + PAGE3_HEAD),
+    # MES Paste (2026-12-21, mes.fm/paste; a paste = mes.fm/pb/<id>, vercel.json rewrite to the ad-free noindex page /paste-view): text / code sharing.
+    # Shared rules tool_apps_src/paste/lib.js (= MESPaste; byte-identical copy at mes.fm/api/_paste-lib.js), server mes.fm/api/paste.js (Upstash),
+    # tests tool_apps_src/paste-tests.js. One script for both pages: rebuild them together. On localhost / ?mock=1 it runs on an in-browser stand-in.
+    "paste": dict(title="MES Paste", page_title="Free Pastebin: Share Text and Code, Private or Public", doc_title="Free Pastebin: Share Text and Code Privately | MES Paste",
+                  tag="Paste it, get a link. Private if you want.", accent="#b5472f", dark="#8a3421", tint="#fbe9e4",
+                  desc="Free pastebin: paste text or code, get one short link. Colours for 50 languages, line numbers, an end date, delete after reading, and private pastes encrypted in your browser with an optional password. Save as text, PDF or Word, to your own OneDrive, Dropbox or Google Drive, or to the Hive blockchain. No sign-up.",
+                  meta_desc="Free pastebin: share text and code with one short link. Encrypted private pastes, delete after reading, end dates, PDF and Word export. No sign-up.",
+                  js_v="1", faq_ld=True, lib_from=["text", "image-converter"], js_parts=["../ai/rich.js"],
+                  pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5", "/main_js/cloud-files.js?v=4", "/main_js/select-search.js?v=1", "/main_js/text-size.js?v=2", "/main_js/panel-view.js"]),
+    "paste-view": dict(title="MES Paste", page_title="Shared Paste",
+                  tag="Paste it, get a link. Private if you want.", accent="#b5472f", dark="#8a3421", tint="#fbe9e4",
+                  desc="Text shared with MES Paste.",
+                  js_v="1", src="paste", content="view.html", js_path="paste/js/paste.js", lib_from=["text", "image-converter"], js_parts=["../ai/rich.js"], logo_from="paste", no_ads=True, no_comments=True,
+                  pre_js=["/main_js/text-size.js?v=2", "/main_js/panel-view.js"],
+                  head_extra='<meta name="robots" content="noindex, nofollow"><meta name="referrer" content="origin"><script>document.documentElement.setAttribute("data-no-rating","")</script>' + PAGE3_HEAD),
     # MES Party (2026-11-07, mes.fm/party; an invitation is mes.fm/p/<id> = vercel rewrite to /party?e=<id>): invitations + RSVPs like Partiful.
     # Shared core tool_apps_src/party/lib.js (= MESParty; byte-identical copy at mes.fm/api/_party-lib.js), server mes.fm/api/party.js (Upstash),
     # tests tool_apps_src/party-tests.js. On localhost / ?mock=1 the page runs on an in-browser stand-in.
