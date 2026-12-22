@@ -24,6 +24,10 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>NSCameraUsageDescription</key>
+	<string>MES Storage uses the camera only if you choose to take a photo or video in the file picker, to show its size. It stays on this device.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>MES Storage records sound only if you choose to take a video in the file picker, to show its size. It stays on this device.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>MES Storage adds up the file sizes of your photos and videos to show which ones take the most space, and deletes only the ones you choose. Nothing is uploaded.</string>
 	<key>PHPhotoLibraryPreventAutomaticLimitedAccessAlert</key>
