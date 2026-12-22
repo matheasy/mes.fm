@@ -100,14 +100,6 @@
  ],
  "tools": [
   {
-   "href": "/dyeburst",
-   "title": "Dyeburst",
-   "icon": "/img/dyeburst-logo.png",
-   "desc": "Bubble shooter where every burst pays coins, and coins repaint the bubbles. 60 levels, a daily board, endless mode and power-ups.",
-   "added": "2026-12-22",
-   "kind": "tool"
-  },
-  {
    "href": "/optical-illusions",
    "title": "Optical Illusions",
    "icon": "/img/optical-illusions-logo.png",
@@ -120,6 +112,14 @@
    "title": "Paste",
    "icon": "/img/paste-logo.png",
    "desc": "A free pastebin: share text or code with one short link. Encrypted private pastes, delete after reading, PDF and Word export, Hive and cloud saves.",
+   "added": "2026-12-21",
+   "kind": "tool"
+  },
+  {
+   "href": "/dyeburst",
+   "title": "Dyeburst",
+   "icon": "/img/dyeburst-logo.png",
+   "desc": "Bubble shooter where every burst pays coins, and coins repaint the bubbles. 60 levels, a daily board, endless mode and power-ups.",
    "added": "2026-12-21",
    "kind": "tool"
   },
@@ -198,14 +198,6 @@
  ],
  "latest": [
   {
-   "href": "/dyeburst",
-   "title": "Dyeburst",
-   "icon": "/img/dyeburst-logo.png",
-   "desc": "Bubble shooter where every burst pays coins, and coins repaint the bubbles. 60 levels, a daily board, endless mode and power-ups.",
-   "added": "2026-12-22",
-   "kind": "tool"
-  },
-  {
    "href": "/optical-illusions",
    "title": "Optical Illusions",
    "icon": "/img/optical-illusions-logo.png",
@@ -218,6 +210,14 @@
    "title": "Paste",
    "icon": "/img/paste-logo.png",
    "desc": "A free pastebin: share text or code with one short link. Encrypted private pastes, delete after reading, PDF and Word export, Hive and cloud saves.",
+   "added": "2026-12-21",
+   "kind": "tool"
+  },
+  {
+   "href": "/dyeburst",
+   "title": "Dyeburst",
+   "icon": "/img/dyeburst-logo.png",
+   "desc": "Bubble shooter where every burst pays coins, and coins repaint the bubbles. 60 levels, a daily board, endless mode and power-ups.",
    "added": "2026-12-21",
    "kind": "tool"
   },
