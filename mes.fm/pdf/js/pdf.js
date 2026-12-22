@@ -238,6 +238,18 @@
 	// date formats for Date boxes: [key, shown to people, Acrobat's AFDate format]
 	var DATE_FMTS = [["us", "MM/DD/YYYY", "mm/dd/yyyy"], ["eu", "DD/MM/YYYY", "dd/mm/yyyy"], ["iso", "YYYY-MM-DD", "yyyy-mm-dd"], ["long", "Month D, YYYY", "mmmm d, yyyy"]];
 	function dateFmt(k) { for (var i = 0; i < DATE_FMTS.length; i++) if (DATE_FMTS[i][0] === k) return DATE_FMTS[i]; return DATE_FMTS[0]; }
+	/* the date / time put into a text (Text, Sign and Stamps tools): w = {y, m (1-12), d, h, i} on the clock, what = date | time | both */
+	var WHEN_FMTS = ["long", "full", "dmy", "short", "us", "eu", "iso"], MONTHS = "January February March April May June July August September October November December".split(" "), WDAYS = "Sunday Monday Tuesday Wednesday Thursday Friday Saturday".split(" ");
+	function whenDate(w, fmt) {
+		var p2 = function (n) { return (n < 10 ? "0" : "") + n; }, mo = MONTHS[w.m - 1], y4 = String(w.y).padStart(4, "0");
+		if (fmt === "eu") return p2(w.d) + "/" + p2(w.m) + "/" + y4; if (fmt === "iso") return y4 + "-" + p2(w.m) + "-" + p2(w.d);
+		if (fmt === "long") return mo + " " + w.d + ", " + w.y; if (fmt === "dmy") return w.d + " " + mo + " " + w.y; if (fmt === "short") return w.d + " " + mo.slice(0, 3) + " " + w.y;
+		if (fmt === "full") { var t = new Date(Date.UTC(2000, w.m - 1, w.d)); t.setUTCFullYear(w.y); return WDAYS[t.getUTCDay()] + ", " + mo + " " + w.d + ", " + w.y; }
+		return p2(w.m) + "/" + p2(w.d) + "/" + y4;
+	}
+	function whenTime(w, c24) { var mi = (w.i < 10 ? "0" : "") + w.i; return c24 ? (w.h < 10 ? "0" : "") + w.h + ":" + mi : (w.h % 12 || 12) + ":" + mi + (w.h < 12 ? " AM" : " PM"); }
+	function whenText(w, what, fmt, c24) { return what === "time" ? whenTime(w, c24) : what === "both" ? whenDate(w, fmt) + (fmt === "long" || fmt === "full" || fmt === "dmy" ? " at " : " ") + whenTime(w, c24) : whenDate(w, fmt); }
+	function whenNow(d) { d = d || new Date(); return { y: d.getFullYear(), m: d.getMonth() + 1, d: d.getDate(), h: d.getHours(), i: d.getMinutes() }; }
 	function fieldCaption(a) { return fieldLabel(a) + (a.kind === "date" ? " (" + dateFmt(a.fmt)[1] + ")" : ""); }
 	function fieldLabel(a) { var who = String(a.who || "").trim(); return (who ? who + ": " : "") + fieldKind(a.kind)[2]; }
 	// a unique PDF field name ("." means a hierarchy level in AcroForm names, so it is replaced)
@@ -355,7 +367,7 @@
 		for (var i = 0; i < starts.length; i++) { var s0 = starts[i], s1 = s0 + lens[i]; if (s1 <= a) continue; if (s0 >= b) break; var x = Math.max(a, s0) - s0, y = Math.min(b, s1) - s0; if (y > x) out.push({ li: i, a: x, b: y }); }
 		return out;
 	}
-	var PDM = { pageText: pageText, lineParts: lineParts, inPlacePlan: inPlacePlan, rowsOf: rowsOf, bmNorm: bmNorm, bodySize: bodySize, isScanned: isScanned, findToc: findToc, findHeadings: findHeadings, makeBookmarks: makeBookmarks, bmTree: bmTree, newId: newId, clamp: clamp, esc: esc, Viewport: Viewport, winAnsiOk: winAnsiOk, wrapLines: wrapLines, LINE_H: LINE_H, ASCENT: ASCENT, PAD: PAD, textHeight: textHeight, groupText: groupText, readOrder: readOrder, readLines: readLines, darkCol: darkCol, colRight: colRight, paraOf: paraOf, paperOf: paperOf, inkOf: inkOf, lineAt: lineAt, bbox: bbox, hit: hit, pick: pick, move: move, resizeBox: resizeBox, distToSegment: distToSegment, simplify: simplify, smooth: smooth, alphaBounds: alphaBounds, whiteToAlpha: whiteToAlpha, hexToRgb: hexToRgb, rgbToHex: rgbToHex, editedName: editedName, formatBytes: formatBytes, History: History, SIZES: SIZES, FIELD_KINDS: FIELD_KINDS, fieldKind: fieldKind, fieldSize: fieldSize, fieldLabel: fieldLabel, fieldName: fieldName, DATE_FMTS: DATE_FMTS, dateFmt: dateFmt, fieldCaption: fieldCaption };
+	var PDM = { WHEN_FMTS: WHEN_FMTS, whenText: whenText, whenNow: whenNow, pageText: pageText, lineParts: lineParts, inPlacePlan: inPlacePlan, rowsOf: rowsOf, bmNorm: bmNorm, bodySize: bodySize, isScanned: isScanned, findToc: findToc, findHeadings: findHeadings, makeBookmarks: makeBookmarks, bmTree: bmTree, newId: newId, clamp: clamp, esc: esc, Viewport: Viewport, winAnsiOk: winAnsiOk, wrapLines: wrapLines, LINE_H: LINE_H, ASCENT: ASCENT, PAD: PAD, textHeight: textHeight, groupText: groupText, readOrder: readOrder, readLines: readLines, darkCol: darkCol, colRight: colRight, paraOf: paraOf, paperOf: paperOf, inkOf: inkOf, lineAt: lineAt, bbox: bbox, hit: hit, pick: pick, move: move, resizeBox: resizeBox, distToSegment: distToSegment, simplify: simplify, smooth: smooth, alphaBounds: alphaBounds, whiteToAlpha: whiteToAlpha, hexToRgb: hexToRgb, rgbToHex: rgbToHex, editedName: editedName, formatBytes: formatBytes, History: History, SIZES: SIZES, FIELD_KINDS: FIELD_KINDS, fieldKind: fieldKind, fieldSize: fieldSize, fieldLabel: fieldLabel, fieldName: fieldName, DATE_FMTS: DATE_FMTS, dateFmt: dateFmt, fieldCaption: fieldCaption };
 	if (typeof module !== "undefined" && module.exports) module.exports = PDM; else root.PDM = PDM;
 })(typeof window !== "undefined" ? window : this);
 
@@ -636,7 +648,7 @@
 (function () {
 	"use strict";
 	var PD = window.PD, M = PD.M, $ = PD.$, P = PD.S.prefs;
-	var def = { text: { font: "sans", size: 14, bold: false, italic: false, color: "#111111", align: "left", bg: "" }, draw: { color: "#1a56db", width: 2 }, hl: { color: "#ffeb3b", mode: "box" }, shape: { kind: "rect", stroke: "#e53935", sw: 2, fill: "" }, cover: { mode: "paper" }, stamp: { kind: "check", color: "#1b8a3a", size: 24, fmt: "us" }, note: { color: "#ffd54f" }, field: { mode: "mine", kind: "sig", who: "", req: true, fmt: "us" } };
+	var def = { text: { font: "sans", size: 14, bold: false, italic: false, color: "#111111", align: "left", bg: "" }, draw: { color: "#1a56db", width: 2 }, hl: { color: "#ffeb3b", mode: "box" }, shape: { kind: "rect", stroke: "#e53935", sw: 2, fill: "" }, cover: { mode: "paper" }, stamp: { kind: "check", color: "#1b8a3a", size: 24, fmt: "us" }, note: { color: "#ffd54f" }, field: { mode: "mine", kind: "sig", who: "", req: true, fmt: "us" }, when: { what: "date", fmt: "long", c24: false } };
 	Object.keys(def).forEach(function (k) { P[k] = Object.assign({}, def[k], P[k] || {}); });
 	var COLORS = ["#111111", "#e53935", "#1a56db", "#1b8a3a", "#f59e0b", "#8e24aa"], HL = ["#ffeb3b", "#76ff03", "#ff80ab", "#40c4ff", "#ffab40"];
 	var TOOLS = [
@@ -724,7 +736,7 @@
 		var a = PD.tool === "select" || (editing && editing.kind === "text") ? PD.selAnnot() : null, t = PD.tool;
 		if (a) {
 			add(el('<span class="pd-note">Selected: ' + ({ text: "text", pen: "drawing", rect: "box", ellipse: "ellipse", line: "line", arrow: "arrow", img: "picture", stamp: "stamp", note: "comment", field: "box for others" }[a.t] || a.t) + "</span>"));
-			if (a.t === "text") { add(textControls(a, a)); if (!editing) add(button("✎ Edit text", function () { editText(PD.page(PD.sel.page), a); }, true)); }
+			if (a.t === "text") { add(textControls(a, a)); add(whenControls()); if (!editing) add(button("✎ Edit text", function () { editText(PD.page(PD.sel.page), a); }, true)); }
 			else if (a.t === "pen") { add(swatches("Colour", a.alpha ? HL : COLORS, function () { return a.color; }, binder(a, "color", a), !a.alpha)); add(range("Width", 1, a.alpha ? 40 : 14, 1, function () { return a.width; }, binder(a, "width", a), " pt")); }
 			else if (a.t === "rect" || a.t === "ellipse") { add(swatches("Line", COLORS, function () { return a.stroke || "#e53935"; }, binder(a, "stroke", a), true)); add(range("Width", 0, 12, 1, function () { return a.sw || 0; }, binder(a, "sw", a), " pt")); add(swatches("Fill", ["#ffffff", "#000000", "#ffeb3b"], function () { return a.fill || ""; }, binder(a, "fill", a), true)); add(button("No fill", function () { binder(a, "fill", a)(null, true); buildOpts(); })); }
 			else if (a.t === "line" || a.t === "arrow") { add(swatches("Colour", COLORS, function () { return a.color; }, binder(a, "color", a), true)); add(range("Width", 1, 12, 1, function () { return a.sw; }, binder(a, "sw", a), " pt")); }
@@ -734,7 +746,7 @@
 			if (editing) return; add(button("Duplicate", function () { duplicateSel(); })); add(button("Copy", function () { PD.copySel(); })); add(button("To front", function () { PD.orderSel(true); })); add(button("Delete", function () { PD.removeSel(); })); return;
 		}
 		if (t === "select") { add(el('<span class="pd-note">' + (PD.touchUI ? "Tap an item to select it, drag it (or its round handle) to move it, tap a selected text to type in it." : "Click an item to select it. Its options appear here.") + '</span>')); return; }
-		if (t === "text") add(textControls(P.text, null));
+		if (t === "text") { add(textControls(P.text, null)); add(whenControls()); if (PD.armed && PD.armed.kind === "when") add(el('<span class="pd-note pd-warn">Click on the page where the date should go.</span>')); }
 		else if (t === "form") add(el('<span class="pd-note">Click a highlighted field and type. Check boxes and drop-downs work too. What you fill in is saved into the PDF when you download it.</span>'));
 		else if (t === "edittext") add(el('<span class="pd-note">Click existing text. Its paragraph is covered with a patch in the paper colour and an editable box in the same colour and spacing takes its place, wrapping inside its column.</span>'));
 		else if (t === "draw") { add(swatches("Colour", COLORS, function () { return P.draw.color; }, binder(P.draw, "color"), true)); add(range("Width", 1, 14, 1, function () { return P.draw.width; }, binder(P.draw, "width"), " pt")); }
@@ -743,8 +755,8 @@
 		else if (t === "cover") { add(seg("", [["paper", "Match paper"], ["white", "White"], ["black", "Black (redact)"]], function () { return P.cover.mode; }, binder(P.cover, "mode"))); add(el('<span class="pd-note">A cover hides what is under it on screen. To remove the hidden text for good, turn on <b>Flatten pages</b> when you download.</span>')); }
 		else if (t === "sign") { add(seg("", [["mine", "✍ My signature"], ["others", "▭ Boxes for others"]], function () { return P.field.mode; }, function (v) { P.field.mode = v; savePrefs(); PD.armed = null; buildOpts(); }));
 			if (P.field.mode === "others") { add(fieldControls(P.field, null)); add(el('<span class="pd-note">Click the page to place the box. In the downloaded PDF it is a real fillable field: signers can sign it in Acrobat, Preview or here with Fill form.</span>')); }
-			else PD.signOptions(o, add, button); }
-		else if (t === "stamp") { add(seg("", [["check", "✔ Check"], ["cross", "✘ Cross"], ["dot", "● Dot"], ["date", "Date"]], function () { return P.stamp.kind; }, binder(P.stamp, "kind"))); add(swatches("Colour", COLORS, function () { return P.stamp.color; }, binder(P.stamp, "color"), true)); add(range("Size", 10, 80, 2, function () { return P.stamp.size; }, binder(P.stamp, "size"), " pt")); add(select("Date format", [["us", "03/27/2026"], ["eu", "27/03/2026"], ["iso", "2026-03-27"], ["long", "March 27, 2026"]], function () { return P.stamp.fmt; }, binder(P.stamp, "fmt"))); }
+			else { PD.signOptions(o, add, button); add(whenControls()); if (PD.armed && PD.armed.kind === "when") add(el('<span class="pd-note pd-warn">Click on the page where the date should go.</span>')); } }
+		else if (t === "stamp") { add(seg("", [["check", "✔ Check"], ["cross", "✘ Cross"], ["dot", "● Dot"], ["date", "Date"]], function () { return P.stamp.kind; }, binder(P.stamp, "kind"))); add(swatches("Colour", COLORS, function () { return P.stamp.color; }, binder(P.stamp, "color"), true)); add(range("Size", 10, 80, 2, function () { return P.stamp.size; }, binder(P.stamp, "size"), " pt")); add(select("Date format", M.WHEN_FMTS.map(function (f) { return [f, dateText(f)]; }), function () { return P.stamp.fmt; }, binder(P.stamp, "fmt"))); }
 		else if (t === "note") { add(swatches("Colour", ["#ffd54f", "#a5d6a7", "#90caf9", "#f48fb1"], function () { return P.note.color; }, binder(P.note, "color"), false)); add(el('<span class="pd-note">Comments are saved as real PDF comment notes, readable in other PDF viewers.</span>')); }
 		else if (t === "image") { add(button("Choose a picture...", function () { $("pd-imgfile").click(); }, true)); add(PD.armed && PD.armed.kind === "img" ? el('<span class="pd-note">Now click where it should go.</span>') : null); }
 	}
@@ -831,7 +843,7 @@
 	PD.makeText = function (p, x, top, props, text) {
 		var a = Object.assign({ t: "text", x: x, w: 220, text: text || "", size: 14, font: "sans", bold: false, italic: false, color: "#111111", align: "left", bg: null }, props); a.h = M.textHeight(1, a.size, a.lh); a.y = top - a.h; var vb = p.W; if (a.x + a.w > p.x0 + p.W) a.x = Math.max(p.x0 + 4, p.x0 + p.W - a.w - 4); PD.layoutText(a); return a;
 	};
-	function textDown(c) { var hit = M.pick(c.p.annots, c.x, c.y, c.tol); if (hit && hit.t === "text") { c.e.preventDefault(); return editText(c.p, hit); } var t = P.text, a = PD.makeText(c.p, c.x, c.y, { size: t.size, font: t.font, bold: t.bold, italic: t.italic, color: t.color, align: t.align, bg: t.bg || null }); PD.addAnnot(c.p, a); c.e.preventDefault(); editText(c.p, a, true); }
+	function textDown(c) { if (PD.armed && PD.armed.kind === "when") return whenDown(c); var hit = M.pick(c.p.annots, c.x, c.y, c.tol); if (hit && hit.t === "text") { c.e.preventDefault(); return editText(c.p, hit); } var t = P.text, a = PD.makeText(c.p, c.x, c.y, { size: t.size, font: t.font, bold: t.bold, italic: t.italic, color: t.color, align: t.align, bg: t.bg || null }); PD.addAnnot(c.p, a); c.e.preventDefault(); editText(c.p, a, true); }
 	var editing = null, ta = null, tebar = null, tew = null;
 	/* the box you type in sits over the text. Below 16px it is drawn at 16px and scaled down (iOS zooms the page when a smaller field gets focus). */
 	function placeTa(p, a) {
@@ -924,7 +936,57 @@
 	}
 
 	/* ----- stamps, images, signatures ----- */
-	function dateText(fmt) { var d = new Date(), p2 = function (n) { return (n < 10 ? "0" : "") + n; }, y = d.getFullYear(), m = p2(d.getMonth() + 1), dd = p2(d.getDate()); return fmt === "eu" ? dd + "/" + m + "/" + y : fmt === "iso" ? y + "-" + m + "-" + dd : fmt === "long" ? d.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }) : m + "/" + dd + "/" + y; }
+	function dateText(fmt) { return M.whenText(M.whenNow(), "date", fmt); }
+
+	/* ----- date and time: into the text being typed, at the end of the selected text, or placed with a click (Text and Sign tools) ----- */
+	function whenControls() {
+		return [button("📅 Today", function () { var W = P.when; putWhen(M.whenText(M.whenNow(), W.what === "time" ? "date" : W.what, W.fmt, W.c24), whereNow()); }), button("Date / time…", function () { whenDialog(whereNow()); })].map(function (b, i) {
+			b.classList.add("pd-when"); b.title = i ? "Pick a date, a time and how it is written" : "Put in today's date (" + dateText(P.when.fmt) + ")";
+			b.addEventListener("pointerdown", function (e) { e.preventDefault(); }); return b;   // the text box being typed in keeps its caret
+		});
+	}
+	function whereNow() {
+		if (editing && editing.kind === "text" && ta) return { p: editing.p, a: editing.a, v: ta.value, s: ta.selectionStart, e: ta.selectionEnd };
+		var a = PD.tool === "select" ? PD.selAnnot() : null; if (a && a.t === "text") { var v = a.text || ""; return { p: PD.page(PD.sel.page), a: a, v: v && !/\s$/.test(v) ? v + " " : v, end: true }; }
+		return null;
+	}
+	function putWhen(txt, at) {
+		if (!at) { PD.armed = { kind: "when", text: txt }; buildOpts(); PD.toast("Click on the page where “" + txt + "” should go"); return; }
+		var s = at.end ? at.v.length : at.s, v = at.v.slice(0, s) + txt + at.v.slice(at.end ? s : at.e), a = at.a, p = at.p;
+		if (editing && editing.a === a) endEdit();
+		var there = p.annots.indexOf(a) >= 0; a.text = v; if (!there) a.w = Math.max(a.w || 0, PD.measure(a, v) + M.PAD * 2 + 6);
+		PD.layoutText(a); if (there) PD.repaint(p); else PD.addAnnot(p, a); PD.commit();
+		if (at.end) { PD.select(p, a); return; }
+		editText(p, a); ta.setSelectionRange(s + txt.length, s + txt.length);
+	}
+	function whenDialog(at) {
+		var W = P.when, now = M.whenNow(), p2 = function (n) { return (n < 10 ? "0" : "") + n; };
+		PD.dialog('<h3>Date and time</h3><div class="pd-row"><label>Date <input type="date" id="pd-w-d"></label><label>Time <input type="time" id="pd-w-t" data-native-time></label><button type="button" class="pd-btn" id="pd-w-now">Now</button></div>'
+			+ '<div class="pd-row"><span class="pd-seg" id="pd-w-what"><button type="button" data-v="date">Date</button><button type="button" data-v="time">Time</button><button type="button" data-v="both">Date and time</button></span><label><input type="checkbox" id="pd-w-24"' + (W.c24 ? " checked" : "") + '> 24-hour clock</label></div>'
+			+ '<div class="pd-whens" id="pd-w-f" role="listbox" aria-label="How it is written"></div>'
+			+ '<div class="pd-end"><button type="button" class="pd-btn" id="pd-w-no">Cancel</button><button type="button" class="pd-btn pd-btn--primary" id="pd-w-ok">' + (at ? "Put it in the text" : "Place on the page") + "</button></div>");
+		var D = $("pd-w-d"), T = $("pd-w-t");
+		function setNow() { now = M.whenNow(); D.value = String(now.y).padStart(4, "0") + "-" + p2(now.m) + "-" + p2(now.d); T.value = p2(now.h) + ":" + p2(now.i); }
+		function read() { var d = D.value.split("-").map(Number), t = T.value.split(":").map(Number); return { y: d[0] || now.y, m: d[1] || now.m, d: d[2] || now.d, h: T.value ? t[0] : now.h, i: T.value ? t[1] : now.i }; }
+		function draw() {
+			[].forEach.call($("pd-w-what").children, function (b) { b.setAttribute("aria-pressed", String(b.dataset.v === W.what)); });
+			var w = read(), fs = W.what === "time" ? [W.fmt] : M.WHEN_FMTS;
+			$("pd-w-f").innerHTML = fs.map(function (f) { return '<button type="button" role="option" data-f="' + f + '" aria-selected="' + (f === W.fmt) + '">' + M.esc(M.whenText(w, W.what, f, W.c24)) + (f === "us" ? " <small>month first</small>" : f === "eu" ? " <small>day first</small>" : "") + "</button>"; }).join("");
+		}
+		$("pd-w-now").onclick = function () { setNow(); draw(); }; D.oninput = T.oninput = draw;
+		$("pd-w-what").onclick = function (e) { var b = e.target.closest("button"); if (b) { W.what = b.dataset.v; savePrefs(); draw(); } };
+		$("pd-w-24").onchange = function () { W.c24 = this.checked; savePrefs(); draw(); };
+		$("pd-w-f").onclick = function (e) { var b = e.target.closest("button"); if (b) { W.fmt = b.dataset.f; savePrefs(); draw(); } };
+		$("pd-w-f").ondblclick = function (e) { if (e.target.closest("button")) $("pd-w-ok").click(); };
+		$("pd-w-no").onclick = PD.closeDialog;
+		$("pd-w-ok").onclick = function () { var x = M.whenText(read(), W.what, W.fmt, W.c24); PD.closeDialog(); putWhen(x, at); };
+		setNow(); draw(); $("pd-w-ok").focus();
+	}
+	// an armed date goes down as an ordinary text (its look = the Text tool's), selected so it can be moved
+	function whenDown(c) {
+		var t = P.text, txt = PD.armed.text, a = PD.makeText(c.p, c.x, c.y, { size: t.size, font: t.font, bold: t.bold, italic: t.italic, color: t.color, align: t.align, bg: t.bg || null, w: 160 }, txt); c.e.preventDefault();
+		a.w = PD.measure(a, txt) + M.PAD * 2 + 6; PD.layoutText(a); PD.addAnnot(c.p, a); PD.commit(); PD.setTool("select"); PD.select(c.p, a);
+	}
 	function stampDown(c) {
 		var s = P.stamp; c.e.preventDefault();
 		if (s.kind === "date") { var a = PD.makeText(c.p, c.x, c.y, { size: Math.max(10, Math.min(30, s.size * 0.6)), color: s.color, w: 160 }, dateText(s.fmt)); a.w = Math.max(60, PD.measure(a, a.text) + M.PAD * 2 + 4); PD.layoutText(a); PD.addAnnot(c.p, a); PD.commit(); return; }
@@ -934,7 +996,7 @@
 		var W = Math.min(kind === "sig" ? M.SIZES.sigW : 220, p.W * 0.6), H = W * h0 / w0, a = { t: "img", img: id, kind: kind || "img", x: x - W / 2, y: y - H / 2, w: W, h: H }; a.x = Math.max(p.x0, Math.min(p.x0 + p.W - W, a.x)); a.y = Math.max(p.y0, Math.min(p.y0 + p.H - H, a.y)); PD.addAnnot(p, a); PD.commit(); PD.setTool("select"); PD.select(p, a); return a;
 	};
 	function imageDown(c) { if (!PD.armed || PD.armed.kind !== "img") { $("pd-imgfile").click(); return; } c.e.preventDefault(); var ar = PD.armed; PD.placeImage(c.p, c.x, c.y, ar.id, ar.w, ar.h, "img"); }
-	function signDown(c) { if (P.field.mode === "others") return fieldDown(c); if (!PD.armed || PD.armed.kind !== "sig") { PD.toast("Pick or create a signature first"); return; } c.e.preventDefault(); var ar = PD.armed; PD.placeImage(c.p, c.x, c.y, ar.id, ar.w, ar.h, "sig"); }
+	function signDown(c) { if (P.field.mode === "others") return fieldDown(c); if (PD.armed && PD.armed.kind === "when") return whenDown(c); if (!PD.armed || PD.armed.kind !== "sig") { PD.toast("Pick or create a signature first"); return; } c.e.preventDefault(); var ar = PD.armed; PD.placeImage(c.p, c.x, c.y, ar.id, ar.w, ar.h, "sig"); }
 	PD.loadImageFile = function (file) {
 		return new Promise(function (res) { var fr = new FileReader(); fr.onload = function () { var im = new Image(); im.onload = function () { var id = M.newId("i"); PD.images[id] = { data: fr.result, w: im.naturalWidth, h: im.naturalHeight }; res({ id: id, w: im.naturalWidth, h: im.naturalHeight }); }; im.onerror = function () { PD.toast("That picture could not be read"); res(null); }; im.src = fr.result; }; fr.readAsDataURL(file); });
 	};

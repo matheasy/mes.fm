@@ -238,6 +238,18 @@
 	// date formats for Date boxes: [key, shown to people, Acrobat's AFDate format]
 	var DATE_FMTS = [["us", "MM/DD/YYYY", "mm/dd/yyyy"], ["eu", "DD/MM/YYYY", "dd/mm/yyyy"], ["iso", "YYYY-MM-DD", "yyyy-mm-dd"], ["long", "Month D, YYYY", "mmmm d, yyyy"]];
 	function dateFmt(k) { for (var i = 0; i < DATE_FMTS.length; i++) if (DATE_FMTS[i][0] === k) return DATE_FMTS[i]; return DATE_FMTS[0]; }
+	/* the date / time put into a text (Text, Sign and Stamps tools): w = {y, m (1-12), d, h, i} on the clock, what = date | time | both */
+	var WHEN_FMTS = ["long", "full", "dmy", "short", "us", "eu", "iso"], MONTHS = "January February March April May June July August September October November December".split(" "), WDAYS = "Sunday Monday Tuesday Wednesday Thursday Friday Saturday".split(" ");
+	function whenDate(w, fmt) {
+		var p2 = function (n) { return (n < 10 ? "0" : "") + n; }, mo = MONTHS[w.m - 1], y4 = String(w.y).padStart(4, "0");
+		if (fmt === "eu") return p2(w.d) + "/" + p2(w.m) + "/" + y4; if (fmt === "iso") return y4 + "-" + p2(w.m) + "-" + p2(w.d);
+		if (fmt === "long") return mo + " " + w.d + ", " + w.y; if (fmt === "dmy") return w.d + " " + mo + " " + w.y; if (fmt === "short") return w.d + " " + mo.slice(0, 3) + " " + w.y;
+		if (fmt === "full") { var t = new Date(Date.UTC(2000, w.m - 1, w.d)); t.setUTCFullYear(w.y); return WDAYS[t.getUTCDay()] + ", " + mo + " " + w.d + ", " + w.y; }
+		return p2(w.m) + "/" + p2(w.d) + "/" + y4;
+	}
+	function whenTime(w, c24) { var mi = (w.i < 10 ? "0" : "") + w.i; return c24 ? (w.h < 10 ? "0" : "") + w.h + ":" + mi : (w.h % 12 || 12) + ":" + mi + (w.h < 12 ? " AM" : " PM"); }
+	function whenText(w, what, fmt, c24) { return what === "time" ? whenTime(w, c24) : what === "both" ? whenDate(w, fmt) + (fmt === "long" || fmt === "full" || fmt === "dmy" ? " at " : " ") + whenTime(w, c24) : whenDate(w, fmt); }
+	function whenNow(d) { d = d || new Date(); return { y: d.getFullYear(), m: d.getMonth() + 1, d: d.getDate(), h: d.getHours(), i: d.getMinutes() }; }
 	function fieldCaption(a) { return fieldLabel(a) + (a.kind === "date" ? " (" + dateFmt(a.fmt)[1] + ")" : ""); }
 	function fieldLabel(a) { var who = String(a.who || "").trim(); return (who ? who + ": " : "") + fieldKind(a.kind)[2]; }
 	// a unique PDF field name ("." means a hierarchy level in AcroForm names, so it is replaced)
@@ -355,6 +367,6 @@
 		for (var i = 0; i < starts.length; i++) { var s0 = starts[i], s1 = s0 + lens[i]; if (s1 <= a) continue; if (s0 >= b) break; var x = Math.max(a, s0) - s0, y = Math.min(b, s1) - s0; if (y > x) out.push({ li: i, a: x, b: y }); }
 		return out;
 	}
-	var PDM = { pageText: pageText, lineParts: lineParts, inPlacePlan: inPlacePlan, rowsOf: rowsOf, bmNorm: bmNorm, bodySize: bodySize, isScanned: isScanned, findToc: findToc, findHeadings: findHeadings, makeBookmarks: makeBookmarks, bmTree: bmTree, newId: newId, clamp: clamp, esc: esc, Viewport: Viewport, winAnsiOk: winAnsiOk, wrapLines: wrapLines, LINE_H: LINE_H, ASCENT: ASCENT, PAD: PAD, textHeight: textHeight, groupText: groupText, readOrder: readOrder, readLines: readLines, darkCol: darkCol, colRight: colRight, paraOf: paraOf, paperOf: paperOf, inkOf: inkOf, lineAt: lineAt, bbox: bbox, hit: hit, pick: pick, move: move, resizeBox: resizeBox, distToSegment: distToSegment, simplify: simplify, smooth: smooth, alphaBounds: alphaBounds, whiteToAlpha: whiteToAlpha, hexToRgb: hexToRgb, rgbToHex: rgbToHex, editedName: editedName, formatBytes: formatBytes, History: History, SIZES: SIZES, FIELD_KINDS: FIELD_KINDS, fieldKind: fieldKind, fieldSize: fieldSize, fieldLabel: fieldLabel, fieldName: fieldName, DATE_FMTS: DATE_FMTS, dateFmt: dateFmt, fieldCaption: fieldCaption };
+	var PDM = { WHEN_FMTS: WHEN_FMTS, whenText: whenText, whenNow: whenNow, pageText: pageText, lineParts: lineParts, inPlacePlan: inPlacePlan, rowsOf: rowsOf, bmNorm: bmNorm, bodySize: bodySize, isScanned: isScanned, findToc: findToc, findHeadings: findHeadings, makeBookmarks: makeBookmarks, bmTree: bmTree, newId: newId, clamp: clamp, esc: esc, Viewport: Viewport, winAnsiOk: winAnsiOk, wrapLines: wrapLines, LINE_H: LINE_H, ASCENT: ASCENT, PAD: PAD, textHeight: textHeight, groupText: groupText, readOrder: readOrder, readLines: readLines, darkCol: darkCol, colRight: colRight, paraOf: paraOf, paperOf: paperOf, inkOf: inkOf, lineAt: lineAt, bbox: bbox, hit: hit, pick: pick, move: move, resizeBox: resizeBox, distToSegment: distToSegment, simplify: simplify, smooth: smooth, alphaBounds: alphaBounds, whiteToAlpha: whiteToAlpha, hexToRgb: hexToRgb, rgbToHex: rgbToHex, editedName: editedName, formatBytes: formatBytes, History: History, SIZES: SIZES, FIELD_KINDS: FIELD_KINDS, fieldKind: fieldKind, fieldSize: fieldSize, fieldLabel: fieldLabel, fieldName: fieldName, DATE_FMTS: DATE_FMTS, dateFmt: dateFmt, fieldCaption: fieldCaption };
 	if (typeof module !== "undefined" && module.exports) module.exports = PDM; else root.PDM = PDM;
 })(typeof window !== "undefined" ? window : this);

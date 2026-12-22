@@ -104,4 +104,12 @@ const h = new P.History(3); h.reset("a"); eq(h.canUndo(), false, "nothing to und
 	eq(P.inPlacePlan([b, o(0), o(0), x, o(1)], 2), [{ blank: 1 }, { own: 0 }, { copy: 1 }, { copy: 1 }, { own: 1 }], "added, duplicated and other PDFs' pages go in between");
 	eq(P.inPlacePlan([o(0), o(2)], 3), null, "a deleted page: new PDF"); eq(P.inPlacePlan([o(1), o(0)], 2), null, "moved pages: new PDF"); eq(P.inPlacePlan([b], 0), null, "blank document");
 }
+{
+	// date and time put into a text
+	const w = { y: 2026, m: 3, d: 7, h: 0, i: 5 }, t = (what, f, c) => P.whenText(w, what, f, c);
+	eq(P.WHEN_FMTS.map(f => t("date", f)), ["March 7, 2026", "Saturday, March 7, 2026", "7 March 2026", "7 Mar 2026", "03/07/2026", "07/03/2026", "2026-03-07"], "date formats");
+	eq([t("time", "us"), t("time", "us", true), P.whenText({ y: 2026, m: 3, d: 7, h: 12, i: 30 }, "time")], ["12:05 AM", "00:05", "12:30 PM"], "12 and 24 hour clock");
+	eq([t("both", "long"), t("both", "iso", true)], ["March 7, 2026 at 12:05 AM", "2026-03-07 00:05"], "date and time");
+	eq(P.whenNow(new Date(2026, 11, 22, 15, 4)), { y: 2026, m: 12, d: 22, h: 15, i: 4 }, "now");
+}
 console.log(n + " checks, " + f + " failed"); process.exit(f ? 1 : 0);
