@@ -4,7 +4,23 @@
    Charts: Chart.js 4 (responsive, so Wide / Theatre / Expand all just work).
    Old share links (/inflationcalculator/s/<id>, which stored CPI values) are resolved against
    data/legacy-cpi-2019.json; new share links are plain query strings (?c=&s=&from=&to=&amt=). */
-(function () {
+/* Look-ahead maths (pure; node tool_apps_src/inflation-tests.js) */
+var MESInfl = {
+  // price of something costing amt today after y years at r % a year, and what amt of cash still buys then
+  ahead: function (amt, r, y) { var g = Math.pow(1 + r / 100, y); return { price: amt * g, power: amt / g }; },
+  doubling: function (r) { return r > 0 ? Math.log(2) / Math.log(1 + r / 100) : null; },
+  // average compound rate in % over the last n years of a series {T: years, V: index}; null when it does not go back that far
+  avgRate: function (s, n) {
+    var last = s.T.length - 1, best = -1, bd = 1e9;
+    for (var i = 0; i < last; i++) { var d = Math.abs(s.T[last] - n - s.T[i]); if (d < bd) { bd = d; best = i; } }
+    if (best < 0 || bd > 0.6) return null;
+    return (Math.pow(s.V[last] / s.V[best], 1 / (s.T[last] - s.T[best])) - 1) * 100;
+  },
+  // which of the marks (pixel positions) a pointer at px takes hold of: the nearest within reach, or -1
+  grab: function (px, marks, reach) { var b = -1, bd = reach; marks.forEach(function (m, i) { var d = Math.abs(m - px); if (d <= bd) { bd = d; b = i; } }); return b; }
+};
+if (typeof module !== 'undefined' && module.exports) module.exports = MESInfl;
+if (typeof document !== 'undefined') (function () {
   'use strict';
 
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -322,9 +338,76 @@
       resolveLegacy(legacyId);
     } else {
       setDefaults(defaultCountry());
+      restore();
       finishInit();
     }
   }
+
+  /* the last setup comes back on the next visit (a link always wins); "to the latest month" stays the latest month */
+  var LS = 'mes-inflation:v1', A = { rate: null, years: 10 };
+  function remember() {
+    var s = curSeries();
+    try { localStorage.setItem(LS, JSON.stringify({ c: S.country, s: S.src, m: S.monthly ? 1 : 0, f: S.from, t: S.to === s.K[s.K.length - 1] ? null : S.to, a: S.amt, cmp: S.cmp, r: A.rate, y: A.years })); } catch (e) { /* private mode */ }
+  }
+  function restore() {
+    var o = null; try { o = JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) { /* ignore */ }
+    if (!o || !byCountry[o.c]) return;
+    S.country = o.c; S.src = entryOf(o.c, o.s) ? o.s : bestSource(o.c); S.monthly = !!o.m && !!cur().entry.m;
+    var s = curSeries();
+    S.from = s.K[nearest(s, +o.f || s.K[0])]; S.to = o.t == null ? s.K[s.K.length - 1] : s.K[nearest(s, +o.t)];
+    if (+o.a > 0) S.amt = +o.a;
+    S.cmp = (Array.isArray(o.cmp) ? o.cmp : []).slice(0, MAXCMP);
+    if (typeof o.r === 'number') A.rate = Math.max(0, Math.min(20, o.r));
+    if (+o.y >= 1) A.years = Math.min(60, Math.round(+o.y));
+  }
+
+  /* ---------- look ahead ---------- */
+  function rates() {
+    var s = curSeries(), n = s.yoy.length - 1, l = [];
+    while (n > 0 && s.yoy[n] == null) n--;
+    if (s.yoy[n] != null) l.push(['Latest', s.yoy[n] * 100]);
+    [10, 25].forEach(function (y) { var a = MESInfl.avgRate(s, y); if (a != null) l.push([y + '-year average', a]); });
+    l.push(['Central bank target', 2]);
+    return l.filter(function (x) { return x[1] >= 0 && x[1] <= 20; }).map(function (x) { return [x[0], Math.round(x[1] * 10) / 10]; });
+  }
+  function renderAhead() {
+    var l = rates(), rate = A.rate == null ? l[Math.min(1, l.length - 1)][1] : A.rate, o = MESInfl.ahead(S.amt, rate, A.years), d = MESInfl.doubling(rate);
+    $('#ic-arate').value = rate; $('#ic-ayears').value = A.years;
+    $('#ic-aratev').textContent = rate.toFixed(1) + '%'; $('#ic-ayearsv').textContent = A.years;
+    $('#ic-achips').innerHTML = l.map(function (x) { return '<button type="button" class="ic-chip" data-r="' + x[1] + '">' + x[0] + ' ' + x[1].toFixed(1) + '%</button>'; }).join('');
+    var yw = A.years + (A.years === 1 ? ' year' : ' years');
+    $('#ic-aout').innerHTML = 'At <b>' + rate.toFixed(1) + '%</b> a year, something that costs <b>' + esc(money(S.amt)) + '</b> today would cost <b class="ic-big--out">' + esc(money(o.price)) + '</b> in ' + yw + '. ' +
+      '<b>' + esc(money(S.amt)) + '</b> kept as cash would then buy what <b>' + esc(money(o.power)) + '</b> buys today.' + (d ? ' Prices double every <b>' + (d < 100 ? d.toFixed(1) : Math.round(d)) + ' years</b>.' : '');
+    var ch = charts.ahead; if (!ch) return;
+    var L = [], P1 = [], P2 = []; for (var y = 0; y <= A.years; y++) { var v = MESInfl.ahead(S.amt, rate, y); L.push(y ? '+' + y : 'Now'); P1.push(v.price); P2.push(v.power); }
+    ch.data.labels = L; ch.data.datasets[0].data = P1; ch.data.datasets[1].data = P2; ch.update('none');
+  }
+
+  /* ---------- drag the From / To lines on a chart ---------- */
+  function wireDrag(id) {
+    var canvas = $('#ic-c-' + id), box = canvas && canvas.parentNode, raf = 0; if (!canvas) return;
+    function marks() { var ch = charts[id]; return ch ? ch.options.plugins.icMarks.items.map(function (it) { return it.i < 0 || it.i >= ch.data.labels.length ? -1e6 : ch.scales.x.getPixelForValue(it.i); }) : []; }
+    function at(e) { var ch = charts[id], px = e.clientX - canvas.getBoundingClientRect().left; return Math.max(0, Math.min(ch.data.labels.length - 1, Math.round(ch.scales.x.getValueForPixel(px)))); }
+    function near(e) { return MESInfl.grab(e.clientX - canvas.getBoundingClientRect().left, marks(), e.pointerType === 'mouse' ? 8 : 24); }
+    canvas.addEventListener('pointerdown', function (e) {
+      if (e.button > 0 || !charts[id]) return;
+      var k = near(e); if (k < 0) return;
+      if (e.pointerType === 'mouse') e.preventDefault();
+      drag = { id: id, k: k, w0: winStart[id], x: e.clientX }; try { canvas.setPointerCapture(e.pointerId); } catch (x) { /* ignore */ }
+    });
+    canvas.addEventListener('pointermove', function (e) {
+      if (!drag) { if (e.pointerType === 'mouse') box.classList.toggle('is-grab', near(e) >= 0); return; }
+      if (drag.id !== id || (!drag.on && Math.abs(e.clientX - drag.x) < 3)) return;
+      drag.on = true;
+      var s = curSeries(), key = s.K[Math.max(0, Math.min(s.K.length - 1, drag.w0 + at(e)))], f = drag.k ? 'to' : 'from';
+      if (S[f] === key) return;
+      S[f] = key; el[f].value = String(key); touched = true;
+      cancelAnimationFrame(raf); raf = requestAnimationFrame(render);
+    });
+    function end() { if (!drag || drag.id !== id) return; var on = drag.on; drag = null; if (on) { cancelAnimationFrame(raf); render(); } }
+    canvas.addEventListener('pointerup', end); canvas.addEventListener('pointercancel', end);
+  }
+  var drag = null, winStart = {}, winEnd = {};
 
   function finishInit() {
     el.amt.value = String(S.amt);
@@ -392,7 +475,7 @@
     el.amt.addEventListener('input', function () { var v = parseFloat(el.amt.value); S.amt = v >= 0 ? v : 0; changed(); });
     el.presets.addEventListener('click', function (e) { var b = e.target.closest('.ic-chip'); if (b) applyPreset(b.getAttribute('data-p')); });
     el.reset.addEventListener('click', function () {
-      touched = false; S.amt = 100; S.cmp = []; el.amt.value = '100'; setDefaults(defaultCountry());
+      touched = false; A = { rate: null, years: 10 }; try { localStorage.removeItem(LS); } catch (e) { /* ignore */ } S.amt = 100; S.cmp = []; el.amt.value = '100'; setDefaults(defaultCountry());
       fillCountries(); fillSources(); fillPeriods(); updatePresets();
       Object.keys(ranges).forEach(function (k) { ranges[k] = 'all'; });
       $$('.ic-range').forEach(function (r) { r.value = 'all'; });
@@ -400,6 +483,17 @@
       render();
     });
     el.share.addEventListener('click', doShare);
+    ['infl', 'cpi', 'worth'].forEach(wireDrag);
+    $$('.ic-charts .ic-plot').forEach(function (b) { var p = document.createElement('p'); p.className = 'ic-draghint'; p.textContent = 'Drag the dashed From and To lines to change the dates.'; b.parentNode.insertBefore(p, b.nextSibling); });
+    $('#ic-arate').addEventListener('input', function () { A.rate = +this.value; renderAhead(); remember(); });
+    $('#ic-ayears').addEventListener('input', function () { A.years = +this.value; renderAhead(); remember(); });
+    $('#ic-achips').addEventListener('click', function (e) { var b = e.target.closest('[data-r]'); if (b) { A.rate = +b.getAttribute('data-r'); renderAhead(); remember(); } });
+    if (window.MESSelect) {
+      MESSelect.enhance(el.country, { placeholder: 'Search countries…', noun: 'countries' });
+      MESSelect.enhance(el.from, { placeholder: 'Type a year, e.g. 1995', noun: 'periods' });
+      MESSelect.enhance(el.to, { placeholder: 'Type a year, e.g. 2010', noun: 'periods' });
+      MESSelect.enhance(el.cmpAdd, { placeholder: 'Search countries…', noun: 'countries' });
+    }
     el.cmpAdd.addEventListener('change', function () {
       var n = el.cmpAdd.value; if (!n) return;
       if (S.cmp.length < MAXCMP && S.cmp.indexOf(n) < 0) S.cmp.push(n);
@@ -550,8 +644,11 @@
       (o.src.stale ? ' · <span class="ic-warn">this source is temporarily showing its last saved copy</span>' : '');
 
     renderCharts();
+    if (drag) return;      // the table (1,300 rows) and the address follow when the line is let go
     renderTable();
+    renderAhead();
     syncUrl();
+    if (touched) remember();
   }
 
   function renderSources() {
@@ -580,7 +677,8 @@
         var px = x.getPixelForValue(it.i);
         c.strokeStyle = p.mark; c.lineWidth = 1.5; c.setLineDash([4, 3]);
         c.beginPath(); c.moveTo(px, a.top); c.lineTo(px, a.bottom); c.stroke(); c.setLineDash([]);
-        c.fillStyle = p.mark; c.font = '600 11px Helvetica, Arial, sans-serif';
+        c.fillStyle = p.mark; c.beginPath(); c.arc(px, a.bottom - 7, 5, 0, 7); c.fill();     // the handle to drag
+        c.font = '600 11px Helvetica, Arial, sans-serif';
         var w = c.measureText(it.t).width, tx = px + w + 8 > a.right ? px - w - 4 : px + 4;
         if (tx < lastRight + 6) row++; else row = 0;     // two labels close together: drop the second one a line
         c.fillText(it.t, tx, a.top + 12 + row * 14);
@@ -642,6 +740,11 @@
       cfg.options.plugins.tooltip.callbacks.label = function (c) { var v = c.dataset.raw ? c.dataset.raw[c.dataIndex] : c.parsed.y; return v == null ? '' : (S.cmp.length ? c.dataset.label + ': ' : '') + v.toFixed(2) + '%'; };
     });
     charts.cpi = makeChart('cpi', function (v) { return num(v); });
+    charts.ahead = makeChart('ahead', function (v, tick) { return tick ? shortMoney(v) : money(v); }, function (cfg) {
+      cfg.data.datasets[0].label = 'What it costs'; cfg.data.datasets.push({ label: 'What the cash still buys', data: [], borderWidth: 2, pointRadius: 0, pointHoverRadius: 4, tension: 0.1 });
+      cfg.options.plugins.legend = { display: true, labels: { usePointStyle: true, boxWidth: 8 } };
+      cfg.options.plugins.tooltip.callbacks.label = function (c) { return c.dataset.label + ': ' + money(c.parsed.y); };
+    });
     charts.worth = makeChart('worth', function (v, tick) { return tick ? shortMoney(v) : money(v); });
     styleCharts();
   }
@@ -658,13 +761,14 @@
 
   function styleCharts() {
     var p = palette();
-    var colour = { infl: p.red, cpi: p.blue, worth: p.green };
+    var colour = { infl: p.red, cpi: p.blue, worth: p.green, ahead: p.red };
     Object.keys(charts).forEach(function (id) {
       var ch = charts[id]; if (!ch) return;
       var ds = ch.data.datasets[0];
       ds.borderColor = colour[id];
       ds.backgroundColor = colour[id];
-      for (var q = 1; q < ch.data.datasets.length; q++) { ch.data.datasets[q].borderColor = ch.data.datasets[q].backgroundColor = cmpColors()[q - 1]; }
+      if (id === 'ahead') { ch.data.datasets[1].borderColor = ch.data.datasets[1].backgroundColor = p.blue; ch.options.plugins.legend.labels.color = p.text; }
+      else for (var q = 1; q < ch.data.datasets.length; q++) { ch.data.datasets[q].borderColor = ch.data.datasets[q].backgroundColor = cmpColors()[q - 1]; }
       if (id === 'infl') ch.options.plugins.legend.labels.color = p.text;
       ch.options.scales.x.ticks.color = p.text;
       ch.options.scales.y.ticks.color = p.text;
@@ -703,7 +807,8 @@
     Object.keys(series3).forEach(function (id) {
       var t = $('#ic-t-' + id); if (t) t.textContent = titles[id];
       var ch = charts[id]; if (!ch) return;
-      var w = windowFor(ranges[id], s, i, j);
+      var w = drag && winStart[id] != null ? [winStart[id], winEnd[id]] : windowFor(ranges[id], s, i, j);      // the picture stands still under a dragged line
+      winStart[id] = w[0]; winEnd[id] = w[1];
       ch.data.labels = s.L.slice(w[0], w[1]);
       ch.data.datasets[0].data = series3[id].slice(w[0], w[1]);
       if (id === 'infl') {

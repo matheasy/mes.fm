@@ -81,6 +81,30 @@ var MESPing = (function () {
 			'Approximate round trip times in milli-seconds:',
 			'    Minimum = ' + fmtMs(st.min) + 'ms, Maximum = ' + fmtMs(st.max) + 'ms, Average = ' + fmtMs(st.avg) + 'ms, Jitter = ' + fmtMs(st.jitter) + 'ms'];
 	}
+	/* dropouts: runs of requests with no answer. [{from, to (epoch ms of the first / last lost request), n, end (first good reply after it, or null = still down)}] */
+	function dropouts(list) {
+		var out = [], cur = null;
+		list.forEach(function (s) {
+			if (num(s.ms)) { if (cur) { cur.end = s.at; cur = null; } return; }
+			if (!cur) { cur = { from: s.at, to: s.at, n: 0, end: null }; out.push(cur); }
+			cur.n++; cur.to = s.at;
+		});
+		return out;
+	}
+	function fmtDur(ms) { var s = Math.max(0, Math.round(ms / 1000)); if (s < 60) return s + ' s'; var m = Math.floor(s / 60); return m < 60 ? m + ' min' + (s % 60 ? ' ' + s % 60 + ' s' : '') : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + m % 60 + ' min' : ''); }
+	/* links: ?t=cf1,g8,example.com&every=2&start=1 (t = built-in ids or hosts) */
+	function encodeLink(ids, hosts, iv) { return 't=' + ids.concat(hosts).map(encodeURIComponent).join(',') + (iv !== 1 ? '&every=' + iv : ''); }
+	function decodeLink(search, builtIds) {
+		var q = new URLSearchParams(search), t = q.get('t'); if (!t) return null;
+		var r = { ids: [], custom: [], iv: q.get('every') ? clampInterval(q.get('every')) : null };
+		t.split(',').slice(0, 10).forEach(function (x) {
+			if (builtIds.indexOf(x) >= 0) { if (r.ids.indexOf(x) < 0) r.ids.push(x); return; }
+			var p = parseTarget(x); if (!p.error && r.custom.length < 5 && !r.custom.some(function (c) { return c.url === p.url; })) r.custom.push(p);
+		});
+		return r.ids.length + r.custom.length ? r : null;
+	}
+	/* what is kept of a finished test, for comparing Wi-Fi with a cable, before with after... */
+	function snapshot(name, target, st, at) { return { n: String(name || '').trim().slice(0, 40) || 'Test', t: target, at: at, avg: st.avg, min: st.min, max: st.max, j: st.jitter, l: st.lossPct, c: st.sent }; }
 	function csvCell(v) { v = v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
 	/* rows: [{ target, at (epoch ms), ms, warm, err }] */
 	function toCSV(rows) {
@@ -92,6 +116,7 @@ var MESPing = (function () {
 	function niceMax(v) { if (!num(v) || v <= 0) return 50; var p = Math.pow(10, Math.floor(Math.log10(v))), f = v / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; }
 	function clampInterval(v) { v = Number(v); if (!num(v)) return 1; return Math.min(10, Math.max(0.5, Math.round(v * 2) / 2)); }
 	return { stats: stats, quant: quant, lastN: lastN, since: since, USES: USES, verdict: verdict, fmtMs: fmtMs, fmtPct: fmtPct,
-		parseTarget: parseTarget, bust: bust, line: line, summaryLines: summaryLines, toCSV: toCSV, niceMax: niceMax, clampInterval: clampInterval };
+		parseTarget: parseTarget, bust: bust, line: line, summaryLines: summaryLines, toCSV: toCSV, niceMax: niceMax, clampInterval: clampInterval,
+		dropouts: dropouts, fmtDur: fmtDur, encodeLink: encodeLink, decodeLink: decodeLink, snapshot: snapshot };
 })();
 if (typeof module !== 'undefined') module.exports = MESPing;

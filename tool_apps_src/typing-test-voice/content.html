@@ -1,5 +1,6 @@
 <script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
 	<div class="tu tt tc" id="tv">
+		<div class="tt-pbar" id="tv-pbar"></div>
 		<div class="tu-card tt-main">
 			<div class="tt-opts">
 				<div class="tt-opt"><span class="tu-label">Passage length</span>
@@ -18,7 +19,7 @@
 			<div class="tt-banner" id="tv-banner" hidden></div>
 
 			<div class="tu-label" style="margin-top:0.8em;">Read this out loud</div>
-			<div class="tv-passage" id="tv-passage" aria-live="off"></div>
+			<div class="tv-passage" id="tv-passage" data-mes-tsize="mes-typingtest:tv-fz" data-mes-tsize-label="Size of the text to read" aria-live="off"></div>
 
 			<div class="tt-live" id="tv-live" aria-live="off">
 				<span class="tt-stat"><b id="tv-t">0:00</b><small>time</small></span>

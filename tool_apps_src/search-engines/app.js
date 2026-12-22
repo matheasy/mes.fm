@@ -63,7 +63,7 @@
 		var u = hasQuery() ? E.url(e, q(), opts(), firstV) : null;
 		var b = e.badge || [e.name.slice(0, 2), "#5a6270"];
 		var h = '<div class="se-card' + (on ? " is-on" : "") + (na ? " is-na" : "") + '" data-id="' + esc(e.id) + '"><div class="se-top"><label class="se-pick"><input type="checkbox" class="se-tick"' + (on ? " checked" : "") + '>' +
-			'<span class="se-badge" style="background:' + esc(b[1]) + ";color:" + esc(b[2] || "#fff") + '">' + esc(b[0]) + '</span><span class="se-name" title="' + esc(e.name) + '">' + esc(e.name) + "</span></label>" +
+			'<span class="se-badge" style="background:' + esc(b[1]) + ";color:" + esc(b[2] || E.inkOn(b[1])) + '">' + esc(b[0]) + '</span><span class="se-name" title="' + esc(e.name) + '">' + esc(e.name) + "</span></label>" +
 			(e.custom ? '<button type="button" class="se-del" title="Remove this engine" aria-label="Remove ' + esc(e.name) + '">✕</button>' : "") +
 			'<a class="se-open' + (u ? "" : " is-off") + '" href="' + (u ? esc(u) : "#") + '" target="' + (S.mode === "same" ? "_self" : "_blank") + '" rel="noopener"' + (u ? "" : ' aria-disabled="true" tabindex="-1"') + ">Open ↗</a></div>";
 		if (e.variants && e.variants.length > 1) {
@@ -101,9 +101,10 @@
 		});
 		if (!html) html = '<p class="tu-note" style="text-align:center;margin:1.5em 0;">No engine matches “' + esc(filterText) + '”.</p>';
 		$("se-out").innerHTML = html;
-		var nOpen = t.list.length;
+		var nOpen = (hasQuery() ? t : E.targets(S.sel, S.vsel, S.custom, "x", opts(), S.extra)).list.length;     // before a search is typed the button still says how many it will open
 		$("se-go").textContent = S.mode === "same" ? "Open first selected" : "Open " + nOpen + (nOpen === 1 ? " engine" : " engines");
-		$("se-go").disabled = !hasQuery() || !nOpen;
+		$("se-go").disabled = !nOpen; $("se-dockgo").disabled = !nOpen; $("se-dockgo").textContent = $("se-go").textContent;
+		$("se-dockq").textContent = q() ? "“" + q() + "”" : "No search typed yet";
 		$("se-go").title = !hasQuery() ? "Type a search first" : nOpen ? "" : "Tick at least one engine";
 		renderPresets(); syncOpts();
 	}
@@ -159,7 +160,7 @@
 		return false;
 	}
 	function openAll() {
-		if (!hasQuery()) { $("se-q").focus(); return; }
+		if (!hasQuery()) { $("se-q").focus(); $("se-q").scrollIntoView({ block: "center" }); toast("Type a search first"); return; }
 		var t = tg(), list = t.list; $("se-warn").hidden = true; queue = [];
 		if (!list.length) { toast("Tick at least one engine"); return; }
 		if (S.mode === "same") { logSearch(); location.href = list[0].url; return; }
@@ -191,7 +192,24 @@
 		showQueue(queue.length ? "" : "");
 		if (!queue.length) { $("se-warn").hidden = true; toast("Opened them all"); }
 	});
-	$("se-go").onclick = openAll;
+	$("se-go").onclick = openAll; $("se-dockgo").onclick = openAll;
+	$("se-docktop").onclick = function () { $("se-q").scrollIntoView({ block: "center", behavior: "smooth" }); $("se-q").focus({ preventScroll: true }); };
+	/* the list is long: once the search box has scrolled away while engines are still on screen, a small bar keeps Open in reach */
+	(function () {
+		var queued = false;
+		function paint() { queued = false; var g = $("se-go").getBoundingClientRect(), o = $("se-out").getBoundingClientRect(); $("se-dock").hidden = !(g.bottom < 60 && o.bottom > 160); }
+		function ask() { if (!queued) { queued = true; requestAnimationFrame(paint); } }
+		document.addEventListener("scroll", ask, { capture: true, passive: true }); window.addEventListener("resize", ask);
+	})();
+	/* "/" jumps to the search box (the site-wide "/" search stays on every other page) */
+	window.addEventListener("keydown", function (e) { if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey || (e.target.closest && e.target.closest("input,textarea,select,[contenteditable]"))) return; e.preventDefault(); e.stopImmediatePropagation(); $("se-docktop").click(); $("se-q").select(); }, true);
+	/* speak the search (Chrome, Edge, Safari; the button is not shown elsewhere) */
+	(function () {
+		if (!(window.SpeechRecognition || window.webkitSpeechRecognition) || navigator.brave) return;
+		var s = document.createElement("script"); s.src = "/main_js/voice-input.js?v=1"; s.async = true;
+		s.onload = function () { if (window.MESVoiceIn) MESVoiceIn.add($("se-q"), { title: "Speak your search", onFinal: function (t) { $("se-q").value = t; render(); $("se-go").focus({ preventScroll: true }); } }); };
+		document.head.appendChild(s);
+	})();
 	$("se-q").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); openAll(); } });
 	$("se-q").addEventListener("input", function () { $("se-warn").hidden = true; render(); });
 	$("se-out").addEventListener("click", function (e) {

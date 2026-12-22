@@ -7,7 +7,7 @@
 	var KEY = "mes-typingtest:v1";
 	var LENS = { time: [15, 30, 60, 120], words: [10, 25, 50, 100], passage: ["short", "medium", "long"] };
 	var LEN_LABEL = { time: "Seconds", words: "Words", passage: "Length" };
-	var DEF = { mode: "time", len: { time: 30, words: 25, passage: "medium" }, diff: "medium", caps: false, punct: false, nums: false, strict: false, nobs: false, live: true, show: false };
+	var DEF = { mode: "time", len: { time: 30, words: 25, passage: "medium" }, diff: "medium", caps: false, punct: false, nums: false, strict: false, nobs: false, live: true, show: false, guide: false };
 
 	/* ---------- storage ---------- */
 	var store = { opts: JSON.parse(JSON.stringify(DEF)), hist: [], keys: {}, pid: "", name: "", noPop: false }, memOnly = false;
@@ -33,7 +33,7 @@
 
 	/* ---------- elements ---------- */
 	var el = {};
-	["mode", "len", "lenwrap", "lenlabel", "diff", "diffwrap", "mix", "rules", "diffnote", "banner", "custom", "customtext", "customgo", "live", "t", "tl", "w", "a", "stage", "view", "words", "caret", "in", "focus", "restart", "result", "hist", "histbody", "histsub", "toast", "lb", "lbperiod", "lbboard", "lbfilter", "lbdev", "lbmine", "lbbody", "lbnote"].forEach(function (k) { el[k] = $("tt-" + k); });
+	["mode", "len", "lenwrap", "lenlabel", "diff", "diffwrap", "mix", "rules", "diffnote", "banner", "custom", "customtext", "customgo", "live", "t", "tl", "w", "a", "stage", "view", "words", "caret", "in", "focus", "restart", "result", "hist", "histbody", "histsub", "toast", "lb", "lbperiod", "lbboard", "lbfilter", "lbdev", "lbmine", "lbbody", "lbnote", "work", "main", "topbar", "optbtn", "optsum", "optarrow", "guide"].forEach(function (k) { el[k] = $("tt-" + k); });
 
 	/* ---------- test state ---------- */
 	var T = { seed: "", gen: null, sess: null, wordEls: [], letterEls: [], limit: 0, running: false, timer: 0, practice: null, lastResult: null, tok: "", R: null, replay: false, lastPassage: "", customText: "", lastCfg: null, vo: { n: 0, dict: 0 } };
@@ -60,8 +60,38 @@
 		var d = TT.DIFFS[S.diff];
 		el.diffnote.textContent = T.practice ? "Weak-key practice: words that contain " + T.practice.map(function (c) { return c.toUpperCase(); }).join(", ") + "." : S.mode === "passage" ? "Original passages of different lengths: real sentences with capitals and punctuation." : S.mode === "custom" ? "Your own text. It stays in your browser." : d.note;
 		Array.prototype.forEach.call(el.mix.querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", String(!!S[b.getAttribute("data-f")])); });
-		Array.prototype.forEach.call(el.rules.querySelectorAll("button"), function (b) { var f = b.getAttribute("data-f"); b.setAttribute("aria-pressed", String(f === "strict" ? S.strict : f === "nobs" ? S.nobs : f === "show" ? S.show : S.live)); });
+		Array.prototype.forEach.call(el.rules.querySelectorAll("button"), function (b) { var f = b.getAttribute("data-f"); b.setAttribute("aria-pressed", String(f === "strict" ? S.strict : f === "nobs" ? S.nobs : f === "show" ? S.show : f === "guide" ? S.guide : S.live)); });
 		el.live.classList.toggle("is-hidden", !S.live && T.running);
+		drawFold(); drawGuide();
+	}
+	/* The options fold into one line ("30 seconds, medium"): by default on phones and while the test fills the window, so the text to type is on
+	   screen at once. A press of the line decides for that kind of view (small / big), remembered as opts.fold. */
+	function filled() { return el.work.classList.contains("mes-pfill"); }
+	function small() { return filled() || !!(window.matchMedia && matchMedia("(max-width: 640px), (max-height: 520px)").matches); }
+	function folded() { var f = S.fold || {}; return small() ? f.s !== 0 : f.b === 1; }
+	function drawFold() {
+		var on = folded();
+		el.main.classList.toggle("is-folded", on);
+		el.optbtn.setAttribute("aria-expanded", String(!on));
+		var d = describe(cfg()); el.optsum.textContent = d.charAt(0).toUpperCase() + d.slice(1);
+		el.optarrow.textContent = on ? "Options ▾" : "Hide options ▴";
+	}
+	el.optbtn.addEventListener("click", function () { S.fold = Object.assign({}, S.fold); if (small()) S.fold.s = folded() ? 0 : 1; else S.fold.b = folded() ? 0 : 1; save(); drawFold(); moveCaret(true); });
+
+	/* ---------- keyboard guide: the next key + finger ---------- */
+	function drawGuide() {
+		el.guide.hidden = !S.guide; if (!S.guide) return;
+		if (!el.guide.firstChild) {
+			el.guide.innerHTML = TT.KEY_ROWS.map(function (row, i) {
+				return '<div class="tt-grow" style="--ind:' + [0, 1.5, 1.8, 2.3][i] + '">' + (i === 3 ? '<span class="tt-gk tt-gk--mod f0" data-k="shiftL">⇧</span>' : "") + row.split("").map(function (c) {
+					return '<span class="tt-gk f' + TT.fingerFor(c).f + (c === "f" || c === "j" ? " home" : "") + '" data-k="' + esc(c) + '">' + esc(c) + "</span>"; }).join("") + (i === 3 ? '<span class="tt-gk tt-gk--mod f7" data-k="shiftR">⇧</span>' : "") + "</div>";
+			}).join("") + '<div class="tt-grow"><span class="tt-gk tt-gk--space f8" data-k=" ">space</span></div><p class="tt-gnote" id="tt-gnote"></p>';
+			T.gk = {}; Array.prototype.forEach.call(el.guide.querySelectorAll(".tt-gk"), function (k) { T.gk[k.getAttribute("data-k")] = k; });
+		}
+		var s = T.sess, w = s && s.words[s.idx], ch = !s || s.finished || w === undefined ? null : s.cur.length < w.length ? w.charAt(s.cur.length) : " ", fk = ch === null ? null : TT.fingerFor(ch);
+		(T.gon || []).forEach(function (k) { k.classList.remove("on"); }); T.gon = [];
+		if (fk) [fk.key, fk.shift].forEach(function (k) { if (k && T.gk[k]) { T.gk[k].classList.add("on"); T.gon.push(T.gk[k]); } });
+		$("tt-gnote").textContent = fk ? (ch === " " ? "Space: thumb" : ch + ": " + TT.FINGERS[fk.f] + (fk.shift ? ", hold Shift with the " + (fk.shift === "shiftL" ? "left" : "right") + " little finger" : "")) : "";
 	}
 	function applyDiffDefaults(d) { var x = TT.DIFFS[d]; S.caps = x.caps; S.punct = x.punct; S.nums = x.nums; }
 
@@ -69,7 +99,8 @@
 	el.len.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; var v = b.getAttribute("data-v"); S.len[S.mode] = isNaN(+v) ? v : +v; challenge = null; save(); build(true); });
 	el.diff.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; S.diff = b.getAttribute("data-v"); applyDiffDefaults(S.diff); T.practice = null; challenge = null; save(); build(true); });
 	el.mix.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; var f = b.getAttribute("data-f"); S[f] = !S[f]; challenge = null; save(); build(true); });
-	el.rules.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; var f = b.getAttribute("data-f"); if (f === "strict") S.strict = !S.strict; else if (f === "nobs") S.nobs = !S.nobs; else if (f === "show") S.show = !S.show; else S.live = !S.live; save();
+	el.rules.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; var f = b.getAttribute("data-f"); if (f === "strict") S.strict = !S.strict; else if (f === "nobs") S.nobs = !S.nobs; else if (f === "show") S.show = !S.show; else if (f === "guide") S.guide = !S.guide; else S.live = !S.live; save();
+		if (f === "guide") { drawControls(); focusIn(); return; }
 		if (f === "show") { drawControls(); T.wordEls.forEach(function (_, i) { paintWord(i); }); focusIn(); } else build(f === "live" ? false : true); });
 	el.customgo.addEventListener("click", function () { T.customText = el.customtext.value; if (!TT.customWords(T.customText).length) { toast("Paste some text first."); return; } build(true); focusIn(); });
 	// Restart (button, Esc) always gives fresh words, so a text can't be memorised and replayed for a better score. The one exception is a
@@ -207,7 +238,7 @@
 		for (var k = Math.max(0, s.idx - 3); k <= s.idx; k++) paintWord(k);
 		if (S.mode === "time" && s.words.length - s.idx < 40 && T.gen) { var more = T.gen(40); s.extend(more); appendWords(more); }
 		el.stage.classList.add("is-typing");
-		moveCaret();
+		moveCaret(); if (S.guide) drawGuide();
 		if (S.mode !== "time") el.t.textContent = Math.min(s.idx, s.words.length) + "/" + s.words.length;
 		liveStats();
 		if (s.finished) finish();
@@ -273,9 +304,9 @@
 		for (i = 0; i < n; i += tx) g += '<text x="' + X(i) + '" y="' + (H - 8) + '" text-anchor="middle">' + (i + 1) + "s</text>";
 		function pts(a) { return a.map(function (v, j) { return X(j).toFixed(1) + "," + Y(v).toFixed(1); }).join(" "); }
 		var errs = "";
-		r.series.errs.forEach(function (e, j) { if (e > 0) errs += '<circle class="e" cx="' + X(j).toFixed(1) + '" cy="' + (Y(0) - 7) + '" r="' + Math.min(6, 3 + e) + '"><title>' + e + " mistake" + (e > 1 ? "s" : "") + " in second " + (j + 1) + "</title></circle>"; });
-		return '<svg class="tt-chart" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Typing speed for each second of the test: ' + Math.round(r.wpm) + ' WPM overall">' + g +
-			'<polyline class="l-raw" points="' + pts(r.series.raw) + '"/><polyline class="l-wpm" points="' + pts(r.series.wpm) + '"/>' + errs + "</svg>" +
+		r.series.errs.forEach(function (e, j) { if (e > 0) errs += '<circle class="e" cx="' + X(j).toFixed(1) + '" cy="' + (Y(0) - 7) + '" r="' + Math.min(6, 3 + e) + '"></circle>'; });
+		return '<div class="tt-read" data-kind="run"></div><svg class="tt-chart" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Typing speed for each second of the test: ' + Math.round(r.wpm) + ' WPM overall">' + g +
+			'<polyline class="l-raw" points="' + pts(r.series.raw) + '"/><polyline class="l-wpm" points="' + pts(r.series.wpm) + '"/>' + errs + '<line class="cur" y1="' + pt + '" y2="' + Y(0) + '" hidden/></svg>' +
 			'<div class="tt-legend"><span style="color:var(--accent)">━ speed (WPM so far)</span><span>┅ raw speed each second</span><span style="color:#d93025">● mistakes</span></div>';
 	}
 	var KB = ["qwertyuiop", "asdfghjkl", "zxcvbnm"];
@@ -337,6 +368,7 @@
 		if ($("tt-share")) $("tt-share").onclick = function () { navigator.share({ title: "MES Typing Test", text: text, url: c.mode !== "custom" ? challengeLink(c, r) : "https://mes.fm/typing-test" }).catch(function () {}); };
 		if ($("tt-practice")) $("tt-practice").onclick = function () { T.practice = weak; S.mode = "words"; S.len.words = 25; challenge = null; save(); build(true); focusIn(); };
 		wirePost(T.R);
+		readChart(el.result, r.series.raw.length, function (i) { var e = r.series.errs[i]; return "Second " + (i + 1) + ": <b>" + fmt(r.series.raw[i], 0) + "</b> raw WPM, <b>" + fmt(r.series.wpm[i], 0) + "</b> WPM so far" + (e ? ', <span class="bad">' + e + " mistake" + (e > 1 ? "s" : "") + "</span>" : ""); });
 		$("tt-kbtabs").onclick = function (e) { var b = e.target.closest("button"); if (!b) return; var m = b.getAttribute("data-m"); Array.prototype.forEach.call(this.children, function (x) { x.setAttribute("aria-pressed", String(x === b)); }); $("tt-kbbox").innerHTML = keyboard(r.perKey, m); };
 	}
 	function copy(text, msg) {
@@ -495,7 +527,7 @@
 			'<p class="tt-mmsg" id="tt-mmsg" aria-live="polite"></p>' +
 			'<div class="tt-mbtns"><button type="button" class="tu-btn tu-btn--primary" id="tt-mgo">Post my score</button><button type="button" class="tu-btn" id="tt-mno">Not now</button></div>' +
 			'<button type="button" class="tt-mlink" id="tt-mnever">Don\'t show this pop-up again</button></div>';
-		root.appendChild(modal); modalAt = Date.now();
+		el.work.appendChild(modal); modalAt = Date.now();
 		var inp = $("tt-mname"), go = $("tt-mgo"), msg = $("tt-mmsg"), card = modal.firstChild;
 		function post() {
 			var name = inp.value.trim().replace(/\s+/g, " ");
@@ -505,7 +537,7 @@
 				if (!j.ok) { go.disabled = false; msg.textContent = j.error || "Could not post the score."; return; }
 				if (R.onPosted) R.onPosted();
 				card.innerHTML = '<h2 id="tt-mtitle">Posted ✓</h2><p class="tt-mscore">' + esc(ranksText(j.ranks)) + '</p><div class="tt-mbtns"><button type="button" class="tu-btn tu-btn--primary" id="tt-mview">See the leaderboard</button><button type="button" class="tu-btn" id="tt-mnext">Next test</button></div>';
-				$("tt-mview").onclick = function () { closeModal(); try { el.lb.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {} };
+				$("tt-mview").onclick = function () { closeModal(); if (document.fullscreenElement) document.exitFullscreen(); if (window.MESPanel) MESPanel.close(); try { el.lb.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {} };
 				$("tt-mnext").onclick = function () { closeModal(); build(true); focusIn(); };
 				$("tt-mview").focus();
 			});
@@ -536,6 +568,7 @@
 			'<h3 class="tt-h3" style="margin-top:1em">Personal bests</h3><div class="tt-tablewrap"><table class="tt-table"><thead><tr><th>Test</th><th>WPM</th><th>Accuracy</th><th>When</th></tr></thead><tbody>' + rows + "</tbody></table></div>" +
 			'<h3 class="tt-h3" style="margin-top:1em">Your keys, all tests<span class="tt-tabs" id="tt-lktabs"><button type="button" data-m="err" aria-pressed="true">Mistakes</button><button type="button" data-m="spd" aria-pressed="false">Speed</button></span></h3><div id="tt-lkbox">' + keyboard(store.keys, "err") + "</div>" +
 			'<div class="tt-hbtns"><button type="button" class="tu-btn tu-btn--ghost" id="tt-csv">Download CSV</button><button type="button" class="tu-btn tu-btn--ghost" id="tt-clear">Clear history</button></div>';
+		if (h.length > 1) { var last = h.slice(-40); readChart(box, last.length, function (i) { var x = last[i]; return new Date(x.ts).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + ": <b>" + fmt(x.wpm, 0) + "</b> WPM, <b>" + fmt(x.acc, 0) + "%</b> accuracy"; }); }
 		$("tt-lktabs").onclick = function (e) { var b = e.target.closest("button"); if (!b) return; Array.prototype.forEach.call(this.children, function (x) { x.setAttribute("aria-pressed", String(x === b)); }); $("tt-lkbox").innerHTML = keyboard(store.keys, b.getAttribute("data-m")); };
 		$("tt-csv").onclick = function () {
 			var lines = ["date,test,wpm,raw_wpm,accuracy,consistency,seconds"].concat(h.map(function (x) { return [new Date(x.ts).toISOString(), '"' + x.k + '"', x.wpm, x.raw, x.acc, x.cons === null ? "" : x.cons, x.secs].join(","); }));
@@ -543,18 +576,30 @@
 		};
 		$("tt-clear").onclick = function () { if (confirm("Delete all saved typing results from this browser?")) { store.hist = []; store.keys = {}; save(); drawHistory(); } };
 	}
+	/* Point at (or drag a finger along) a chart: a line + the numbers of that point above it. Both charts share the same side margins. */
+	function readChart(box, n, text) {
+		var svg = box.querySelector(".tt-chart"), out = box.querySelector(".tt-read"); if (!svg || !out || n < 2) return;
+		var line = svg.querySelector(".cur"), tip = "Point at the chart, or drag along it, to read any point.", down = false;
+		out.textContent = tip;
+		function at(e) { var b = svg.getBoundingClientRect(), i = TT.nearest((e.clientX - b.left) * 640 / b.width, 34, 630, n), x = 34 + 596 * i / (n - 1); line.removeAttribute("hidden"); line.setAttribute("x1", x); line.setAttribute("x2", x); out.innerHTML = text(i); }
+		svg.addEventListener("pointermove", at); svg.addEventListener("pointerdown", at);
+		svg.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") { line.setAttribute("hidden", ""); out.textContent = tip; } });
+	}
 	function histChart(h) {
 		var W = 640, H = 170, pl = 34, pr = 10, pt = 10, pb = 22, n = h.length, maxV = Math.max(20, Math.ceil(Math.max.apply(null, h.map(function (x) { return x.wpm; })) / 20) * 20);
 		function X(i) { return pl + (W - pl - pr) * i / Math.max(1, n - 1); } function Y(v) { return pt + (H - pt - pb) * (1 - v / maxV); }
 		var g = "", i; for (i = 0; i <= 4; i++) { var v = maxV * i / 4; g += '<line class="g" x1="' + pl + '" x2="' + (W - pr) + '" y1="' + Y(v) + '" y2="' + Y(v) + '"/><text x="' + (pl - 6) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + Math.round(v) + "</text>"; }
 		var pts = h.map(function (x, j) { return X(j).toFixed(1) + "," + Y(x.wpm).toFixed(1); }).join(" ");
-		var dots = h.map(function (x, j) { return '<circle class="dot" cx="' + X(j).toFixed(1) + '" cy="' + Y(x.wpm).toFixed(1) + '" r="3"><title>' + fmt(x.wpm, 0) + " WPM, " + fmt(x.acc, 0) + "% accuracy, " + new Date(x.ts).toLocaleDateString() + "</title></circle>"; }).join("");
-		return '<svg class="tt-chart" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Your last ' + n + ' results in WPM">' + g + '<polyline class="l-wpm" points="' + pts + '"/>' + dots + '</svg><div class="tt-legend"><span>Your last ' + n + " tests, oldest to newest (WPM)</span></div>";
+		var dots = h.map(function (x, j) { return '<circle class="dot" cx="' + X(j).toFixed(1) + '" cy="' + Y(x.wpm).toFixed(1) + '" r="3"/>'; }).join("");
+		return '<div class="tt-read"></div><svg class="tt-chart" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Your last ' + n + ' results in WPM">' + g + '<polyline class="l-wpm" points="' + pts + '"/>' + dots + '<line class="cur" y1="' + pt + '" y2="' + Y(0) + '" hidden/></svg><div class="tt-legend"><span>Your last ' + n + " tests, oldest to newest (WPM)</span></div>";
 	}
 
 	/* ---------- go ---------- */
 	if (challenge) { /* a challenge link fixes the config it came with */ }
 	drawControls(); build(true); lbStart();
-	window.addEventListener("resize", function () { moveCaret(true); });
+	window.addEventListener("resize", function () { drawFold(); moveCaret(true); });
+	if (window.MESTextSize) MESTextSize.add({ key: "mes-typingtest:v1:fz", into: el.topbar, label: "Size of the words to type", steps: [75, 100, 125, 150, 175, 200, 250, 300], apply: function (s) { el.view.style.setProperty("--tt-fz", s); moveCaret(true); } });
+	// Esc already means "new words" here, so it does not close Fill window (noEsc); the button does.
+	if (window.MESPanel) MESPanel.add(el.work, { bar: el.topbar, noEsc: true, step: false, title: "Typing Test", onChange: function () { drawFold(); moveCaret(true); if (!T.sess.finished) focusIn(); } });
 	if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { moveCaret(true); });
 })();

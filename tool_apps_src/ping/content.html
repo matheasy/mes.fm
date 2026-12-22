@@ -1,7 +1,7 @@
 	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
-	<div class="tu pg" id="pg">
-		<p class="pg-honest"><b>How this works:</b> a web page can't send real <code>ping</code> (ICMP) packets, so this test sends tiny web requests instead and times the round trip. The numbers are usually a few milliseconds higher than the <code>ping</code> command shows, but slow, uneven or lost replies show up the same way. Nothing is uploaded.</p>
-		<div class="tu-card pg-ctl">
+	<div class="tu pg" id="pg" data-calc-dash data-dash-iw="25em">
+		<p class="pg-honest" data-dash="in"><b>How this works:</b> a web page can't send real <code>ping</code> (ICMP) packets, so this test sends tiny web requests instead and times the round trip. The numbers are usually a few milliseconds higher than the <code>ping</code> command shows, but slow, uneven or lost replies show up the same way. Nothing is uploaded.</p>
+		<div class="tu-card pg-ctl" data-dash="in">
 			<div class="pg-tlabel">Ping these</div>
 			<div class="pg-targets" id="pg-targets" role="group" aria-label="Targets"></div>
 			<form class="pg-add" id="pg-add" autocomplete="off">
@@ -19,6 +19,12 @@
 				<div class="tu-field tu-field--sm"><label class="tu-label" for="pg-count">How many</label>
 					<select class="tu-select" id="pg-count"><option value="0" selected>Until I stop (-t)</option><option value="4">4 (like ping)</option><option value="20">20</option><option value="100">100</option></select></div>
 			</div>
+			<div class="pg-opts">
+				<label class="pg-check"><input type="checkbox" id="pg-title"> Show the ping in the browser tab</label>
+				<label class="pg-check"><input type="checkbox" id="pg-beep"> Beep when a request is lost</label>
+				<button type="button" class="tu-btn tu-btn--ghost" id="pg-link">Copy link to this setup</button>
+			</div>
+			<div class="pg-now" id="pg-now" hidden></div>
 			<div class="pg-status" id="pg-status" aria-live="polite">Press Start. The first reply from each place opens the connection, so it is shown as a warm-up and not counted.</div>
 		</div>
 
@@ -42,6 +48,20 @@
 			<div class="pg-chart" id="pg-chartbox"><canvas id="pg-chart" role="img" aria-label="Round-trip time chart"></canvas><div class="pg-tip" id="pg-tip" hidden></div></div>
 			<p class="tu-note">Red marks along the top = lost requests. Hover or touch the chart to read the times.</p>
 		</section>
+
+		<div class="tu-card" id="pg-dcard">
+			<h2 class="pg-h">Dropouts</h2>
+			<p class="tu-note" id="pg-dnote">Every stretch with no answer is listed here with its time, so you can show it to your internet provider.</p>
+			<div id="pg-drops"></div>
+		</div>
+
+		<div class="tu-card" id="pg-scard">
+			<h2 class="pg-h">Compare tests</h2>
+			<p class="tu-note">Save a test under a name, change one thing (cable instead of Wi-Fi, another room, everyone else offline), test again and compare. Kept only in this browser.</p>
+			<form class="pg-add" id="pg-save" autocomplete="off"><label class="pg-sr" for="pg-sname">Name of this test</label>
+				<input class="tu-input" id="pg-sname" type="text" maxlength="40" placeholder="Name, e.g. Wi-Fi in the bedroom"><button type="submit" class="tu-btn tu-btn--ghost">Save this test</button></form>
+			<div id="pg-saved"></div>
+		</div>
 
 		<section class="tu-card" id="pg-logsec">
 			<div class="pg-chead"><h2 class="pg-h">Log</h2><label class="pg-check"><input type="checkbox" id="pg-follow" checked> Keep scrolling to the newest</label></div>
@@ -68,8 +88,13 @@
 			<p>Look at jitter and loss, not only the average. Wi-Fi far from the router, a busy network (someone downloading or streaming) or a weak mobile signal usually show up as spikes on the chart. Try a cable, move closer to the router, or test again when nobody else is using the connection.</p>
 			<h4>Does this test my download speed?</h4>
 			<p>No. Speed (megabits per second) and latency are different things. This page only measures latency, jitter and loss.</p>
+			<h4>How do I find out whether Wi-Fi is the problem?</h4>
+			<p>Run the test for a minute on Wi-Fi and press <strong>Save this test</strong>. Then plug in a network cable (or stand next to the router), clear, test for another minute and save that too. If the cable test has much lower jitter and no dropouts, the Wi-Fi is the weak link; if both look the same, the trouble is between your router and your provider.</p>
+			<h4>Can I leave it running in the background?</h4>
+			<p>Yes, on a computer. The test keeps its pace while you use another tab, the browser tab can show the latest ping, and the Dropouts list keeps the time of every interruption. Phones pause pages you can't see, so keep the page open there; the screen stays awake while a test runs.</p>
 			<h4>Why does a website I added say unreachable?</h4>
 			<p>Some sites block requests from other pages or don't answer on https. Try its main address (example.com) or another site.</p>
 		</div>
 	</div>
 	<script src="/main_js/panel-view.js?v=1" defer></script>
+	<script src="/main_js/calc-dash.js" defer></script>

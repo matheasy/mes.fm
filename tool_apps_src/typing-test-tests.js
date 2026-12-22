@@ -78,4 +78,23 @@ t("passages and custom text", () => {
 	["short", "medium", "long"].forEach(l => assert(T.passageWords(l, "k").length >= 15));
 	assert.deepStrictEqual(T.customWords("  Hi’s   “ok” \n there ", 10), ["Hi's", "\"ok\"", "there"]);
 });
+t("keyboard guide: key, finger and the other hand's Shift", () => {
+	const F = c => { const k = T.fingerFor(c); return [k.key, k.f, k.shift]; };
+	assert.deepStrictEqual(F("f"), ["f", 3, ""]); assert.deepStrictEqual(F("j"), ["j", 4, ""]); assert.deepStrictEqual(F("A"), ["a", 0, "shiftR"]);
+	assert.deepStrictEqual(F("P"), ["p", 7, "shiftL"]); assert.deepStrictEqual(F("?"), ["/", 7, "shiftL"]); assert.deepStrictEqual(F("$"), ["4", 3, "shiftR"]);
+	assert.deepStrictEqual(F("b"), ["b", 3, ""]); assert.deepStrictEqual(F("n"), ["n", 4, ""]); assert.deepStrictEqual(F(" "), [" ", 8, ""]); assert.strictEqual(T.fingerFor("é"), null);
+	T.KEY_ROWS.join("").split("").forEach(c => { const k = T.fingerFor(c); assert(k && k.key === c && k.f >= 0 && k.f <= 7 && k.shift === "", c); });
+	const text = Object.keys(T.PASSAGES).map(l => T.passageWords(l, "x").join(" ")).join(" ") + T.makeGenerator({ diff: "expert", punct: true, nums: true, caps: true }, "q")(400).join(" ");
+	new Set(text).forEach(c => assert(T.fingerFor(c), "no key for " + JSON.stringify(c)));
+});
+t("nearest chart point", () => { assert.deepStrictEqual([0, 34, 330, 332, 640].map(x => T.nearest(x, 34, 630, 3)), [0, 0, 1, 1, 2]); });
+t("the last, partial second is rated by its real length", () => {
+	[2050, 2400, 2700, 3000].forEach(end => {
+		const s = new T.Session(["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"], { backspace: true, endOnLast: false });
+		for (let x = 0; x < end; x += 50) s.type("a", 1000 + x);
+		const r = T.result(s, end);
+		r.series.raw.forEach(v => assert(Math.abs(v - 240) < 25, end + ": " + r.series.raw)); r.series.wpm.forEach(v => assert(Math.abs(v - 240) < 25, end + " wpm " + r.series.wpm));
+		assert.strictEqual(r.series.raw.length, end === 2050 ? 2 : 3); if (r.cons !== null) assert(r.cons > 95, String(r.cons));
+	});
+});
 console.log(n + " groups passed");

@@ -1,5 +1,6 @@
 <script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
 	<div class="tu tt tc" id="tc">
+		<div class="tt-pbar" id="tc-pbar"></div>
 		<div class="tu-card tt-main">
 			<div class="tt-opts">
 				<div class="tt-opt"><span class="tu-label">What you hear</span>
@@ -50,7 +51,7 @@
 			</div>
 			<div class="tc-status" id="tc-status" role="status">Press <b>Start</b>, then type what you hear. You will not see the words.</div>
 			<div class="tc-caption" id="tc-caption" hidden aria-live="polite"></div>
-			<textarea id="tc-in" class="tu-input tc-in" rows="6" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" aria-label="Type what you hear here" placeholder="Type what you hear here…"></textarea>
+			<textarea id="tc-in" data-mes-tsize="mes-typingtest:tc-fz" data-mes-tsize-label="Size of what you type" class="tu-input tc-in" rows="6" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" aria-label="Type what you hear here" placeholder="Type what you hear here…"></textarea>
 			<div class="tt-bar">
 				<button type="button" class="tu-btn tu-btn--primary" id="tc-start">▶ Start</button>
 				<button type="button" class="tu-btn" id="tc-replay" title="Hear the last phrase again (Tab)" disabled>↻ Replay phrase</button>

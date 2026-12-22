@@ -914,7 +914,8 @@
         "fsa-grade-4-numeracy", "fsa-grade-4-literacy", "fsa-grade-7-numeracy", "fsa-grade-7-literacy",
         "kids", "kids-flashcards", "kids-animal-sounds", "kids-abc", "kids-shapes", "kids-numbers", "kids-math", "kids-bible",
         "draw", "photo", "image-converter", "pdf", "pdf-tools", "merge-pdf", "split-pdf", "organize-pdf", "jpg-to-pdf", "pdf-to-jpg",
-        "mandelbrot", "julia-set-explorer", "double-pendulum", "orbit-simulator", "fluid-simulator", "light-in-a-medium", "time-dilation"];
+        "mandelbrot", "julia-set-explorer", "double-pendulum", "orbit-simulator", "fluid-simulator", "light-in-a-medium", "time-dilation",
+        "inflationcalculator", "redshift-simulator", "mic-test"];
     function offlineLoader() {
         var p = location.pathname.replace(/\/index\.html$/, "").replace(/\.html$/, "").replace(/^\/+|\/+$/g, "");
         if (OFFLINE_PAGES.indexOf(p) < 0 || document.getElementById("mes-offline-js") || !("serviceWorker" in navigator)) return;

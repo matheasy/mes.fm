@@ -10,9 +10,22 @@
 		{ id: 'mes', name: 'mes.fm', label: 'mes.fm', url: '/ping/pong.txt', same: true }
 	];
 	var COLORS = ['#2563eb', '#16a34a', '#ea580c', '#9333ea', '#0891b2', '#db2777', '#ca8a04', '#64748b'];
-	var S = { on: ['cf1', 'g8', 'mes'], custom: [], iv: 1, to: 2000, count: 0, span: 60, follow: true };
+	var S = { on: ['cf1', 'g8', 'mes'], custom: [], iv: 1, to: 2000, count: 0, span: 60, follow: true, title: true, beep: false, saved: [] };
 	try { var sv = JSON.parse(localStorage.getItem(KEY) || 'null'); if (sv) for (var k in sv) if (k in S) S[k] = sv[k]; } catch (e) {}
-	S.iv = P.clampInterval(S.iv);
+	S.iv = P.clampInterval(S.iv); if (!Array.isArray(S.saved)) S.saved = [];
+	(function () { /* a shared link sets the targets */
+		var q = P.decodeLink(location.search, BUILT.map(function (b) { return b.id; })); if (!q) return;
+		S.on = q.ids; if (q.iv) S.iv = q.iv;
+		q.custom.forEach(function (c, i) { var have = S.custom.filter(function (x) { return x.url === c.url; })[0]; if (!have) { have = { id: 'c' + Date.now().toString(36) + i, host: c.host, url: c.url }; S.custom.push(have); } S.on.push(have.id); });
+		S.custom = S.custom.slice(-5); S.on = S.on.filter(function (id) { return all().some(function (t) { return t.id === id; }); });
+	})();
+	/* Browsers slow a hidden tab's timers down to one tick a second, then one a minute; timers in a worker keep their pace, so a test left running
+	   behind another tab stays a real "ping -t". Falls back to normal timers. */
+	var every = (function () {
+		var w = null, fns = {}, id = 0;
+		try { w = new Worker(URL.createObjectURL(new Blob(['var t={};onmessage=function(e){var d=e.data;if(d.ms)t[d.id]=setInterval(function(){postMessage(d.id)},d.ms);else{clearInterval(t[d.id]);delete t[d.id]}}'], { type: 'text/javascript' }))); w.onmessage = function (e) { if (fns[e.data]) fns[e.data](); }; w.onerror = function () { w = null; }; } catch (e) { w = null; }
+		return { set: function (fn, ms) { if (!w) return { i: setInterval(fn, ms) }; fns[++id] = fn; w.postMessage({ id: id, ms: ms }); return { w: id }; }, clear: function (h) { if (!h) return; if (h.i) clearInterval(h.i); else { delete fns[h.w]; if (w) w.postMessage({ id: h.w }); } } };
+	})();
 	function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 	function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
 	var toastT; function toast(m) { var t = $('pg-toast'); t.textContent = m; t.classList.add('tu-toast--show'); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('tu-toast--show'); }, 2200); }
@@ -88,6 +101,7 @@
 			if (warm) st.warmMs = ms;
 			rows.push({ target: t.name, at: s.at, ms: ms, warm: warm, err: err }); if (rows.length > 50000) rows.splice(0, 10000);
 			log(P.line(t.name, s), ms == null ? 'bad' : warm ? 'warm' : '', t.id);
+			if (ms == null && S.beep) beep();
 			if (S.count && countDone(st) >= S.count + 1) stopOne(t.id, true);
 			dirty = true;
 		}
@@ -101,11 +115,11 @@
 		log('', '', t.id);
 		log('Pinging ' + t.name + ' over HTTPS (' + t.url.replace(/\?.*/, '') + '):', 'head', t.id);
 		probe(t);
-		st.timer = setInterval(function () { probe(t); }, S.iv * 1000);
+		st.timer = every.set(function () { probe(t); }, S.iv * 1000);
 	}
 	function stopOne(id, finished) {
 		var st = R[id]; if (!st || !st.timer) return;
-		clearInterval(st.timer); st.timer = null;
+		every.clear(st.timer); st.timer = null;
 		var t = find(id);
 		if (t && st.samples.length) P.summaryLines(t.name, P.stats(st.samples)).forEach(function (l, i) { log(l, i === 1 ? 'head' : 'sum', id); });
 		if (finished && running && !S.on.some(function (o) { return R[o] && R[o].timer; })) stop(true);
@@ -114,10 +128,10 @@
 		if (!S.on.length) { toast('Pick at least one place to ping'); return; }
 		if (!T0 || !anySamples()) T0 = performance.now();
 		running = true; S.on.forEach(function (id) { var t = find(id); if (t) { if (R[id] && S.count) { R[id].samples = []; } startOne(t); } });
-		paintGo(); status();
+		paintGo(); status(); awake(true);
 	}
 	function stop(quiet) {
-		running = false; Object.keys(R).forEach(function (id) { stopOne(id); });
+		running = false; awake(false); Object.keys(R).forEach(function (id) { stopOne(id); });
 		paintGo(); status();
 		renderAll();
 	}
@@ -127,6 +141,29 @@
 		$('pg-status').textContent = running ? 'Pinging ' + S.on.length + (S.on.length === 1 ? ' place' : ' places') + ' every ' + S.iv + ' s' + (S.count ? ', ' + S.count + ' times each.' : ' until you press Stop.') :
 			anySamples() ? 'Stopped. Press Start to carry on, or Clear to start over.' : 'Press Start. The first reply from each place opens the connection, so it is shown as a warm-up and not counted.';
 	}
+	/* screen stays on while a test runs (phones), beep on a lost request, latest ping in the tab title */
+	var lock = null, AC = null, TITLE = document.title;
+	function awake(on) {
+		if (!on) { if (lock) { lock.release().catch(function () {}); lock = null; } return; }
+		if (AC === null && S.beep) sound();
+		if (navigator.wakeLock && !lock) navigator.wakeLock.request('screen').then(function (l) { lock = l; l.addEventListener('release', function () { lock = null; }); if (!running) awake(false); }, function () {});
+	}
+	document.addEventListener('visibilitychange', function () { if (!document.hidden && running) awake(true); });
+	function sound() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) {} }
+	var lastBeep = 0;
+	function beep() {
+		if (!AC || Date.now() - lastBeep < 900) return; lastBeep = Date.now();
+		var o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime; o.frequency.value = 620; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.25, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
+		o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + 0.27);
+	}
+	function fastest(n) { var best = null; Object.keys(R).forEach(function (id) { var s = P.stats(P.lastN(R[id].samples, n)); if (s.sent && (!best || (s.avg != null ? s.avg : 1e9) < (best.s.avg != null ? best.s.avg : 1e9))) best = { id: id, s: s }; }); return best; }
+	function renderNow() {
+		var b = running ? fastest(10) : null, el = $('pg-now'), last = b && R[b.id].samples[R[b.id].samples.length - 1];
+		el.hidden = !last;
+		if (last) { var t = find(b.id); el.innerHTML = last.ms == null ? '<b class="pg-bad">no answer</b><span>from ' + esc(t.label) + '</span>' : '<b>' + P.fmtMs(last.ms) + ' ms</b><span>right now, ' + esc(t.label) + '</span>'; }
+		var tt = last && S.title ? (last.ms == null ? '✕ lost' : P.fmtMs(last.ms) + ' ms') + ' · ' + TITLE : TITLE;
+		if (document.title !== tt) document.title = tt;
+	}
 	$('pg-go').onclick = function () { if (running) stop(); else start(); };
 	document.addEventListener('keydown', function (e) { if (e.target.closest && e.target.closest('input,select,textarea')) return; if (e.ctrlKey && (e.key === 'c' || e.key === 'C') && running && !String(window.getSelection())) { stop(); } });
 
@@ -134,12 +171,46 @@
 	$('pg-int').value = S.iv; $('pg-intv').textContent = S.iv; $('pg-to').value = String(S.to); $('pg-count').value = String(S.count); $('pg-follow').checked = S.follow;
 	$('pg-int').oninput = function () {
 		S.iv = P.clampInterval(this.value); $('pg-intv').textContent = S.iv; save();
-		if (running) Object.keys(R).forEach(function (id) { var st = R[id]; if (st.timer) { clearInterval(st.timer); var t = find(id); st.timer = setInterval(function () { probe(t); }, S.iv * 1000); } });
+		if (running) Object.keys(R).forEach(function (id) { var st = R[id]; if (st.timer) { every.clear(st.timer); var t = find(id); st.timer = every.set(function () { probe(t); }, S.iv * 1000); } });
 		status();
 	};
 	$('pg-to').onchange = function () { S.to = +this.value; save(); };
 	$('pg-count').onchange = function () { S.count = +this.value; save(); status(); };
 	$('pg-follow').onchange = function () { S.follow = this.checked; save(); if (S.follow) scrollLog(); };
+
+	$('pg-title').checked = S.title; $('pg-beep').checked = S.beep;
+	$('pg-title').onchange = function () { S.title = this.checked; save(); renderNow(); };
+	$('pg-beep').onchange = function () { S.beep = this.checked; save(); if (S.beep) { sound(); beep(); } };
+	$('pg-link').onclick = function () {
+		var b = [], c = []; S.on.forEach(function (id) { var t = find(id); if (!t) return; if (t.custom) c.push(t.url.replace(/^https:\/\//, '').replace(/\/favicon\.ico$/, '')); else b.push(id); });
+		if (!b.length && !c.length) { toast('Pick at least one place to ping'); return; }
+		var u = location.origin + location.pathname + '?' + P.encodeLink(b, c, S.iv);
+		(navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { toast('Link copied'); }, function () { window.prompt('Copy this link:', u); });
+	};
+
+	/* ---------- dropouts + saved tests ---------- */
+	function when(t) { return new Date(t).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit', second: '2-digit' }); }
+	function renderDrops() {
+		var list = []; Object.keys(R).forEach(function (id) { P.dropouts(R[id].samples).forEach(function (d) { d.id = id; list.push(d); }); });
+		list.sort(function (a, b) { return b.from - a.from; });
+		$('pg-dnote').textContent = list.length ? list.length + (list.length === 1 ? ' dropout' : ' dropouts') + ' so far, newest first. If every place drops out at the same moment, it is your connection; if only one does, it is that website.' : anySamples() ? 'None so far: every request was answered.' : 'Every stretch with no answer is listed here with its time, so you can show it to your internet provider.';
+		$('pg-drops').innerHTML = list.slice(0, 40).map(function (d) { var t = find(d.id); return '<div class="pg-drop"><span class="pg-dot" style="--c:' + colorOf(d.id) + '"></span><b>' + when(d.from) + '</b> ' + esc(t ? t.name : d.id) + ': ' + d.n + (d.n === 1 ? ' request' : ' requests') + ' lost, ' + (d.end ? 'back after ' + P.fmtDur(d.end - d.from) : '<span class="pg-bad">' + (running ? 'still no answer' : 'no answer until the test stopped') + '</span>') + '</div>'; }).join('');
+	}
+	$('pg-save').onsubmit = function (e) {
+		e.preventDefault(); var b = fastest(1e6);
+		if (!b || b.s.sent < 5) { toast('Run the test first (at least 5 replies)'); return; }
+		S.saved.unshift(P.snapshot($('pg-sname').value, find(b.id) ? find(b.id).label : b.id, b.s, Date.now())); S.saved = S.saved.slice(0, 30); $('pg-sname').value = ''; save(); renderSaved(); toast('Saved');
+	};
+	$('pg-saved').onclick = function (e) { var b = e.target.closest('[data-del]'); if (!b) return; S.saved.splice(+b.getAttribute('data-del'), 1); save(); renderSaved(); };
+	function renderSaved() {
+		if (!S.saved.length) { $('pg-saved').innerHTML = ''; return; }
+		var mx = Math.max.apply(null, S.saved.map(function (s) { return Math.max(s.avg || 0, s.j || 0); })) || 1;
+		function bar(v, c, w) { return '<span class="pg-bar"><i style="width:' + Math.max(1, 100 * (v || 0) / mx).toFixed(1) + '%;background:' + c + '"></i><em>' + w + ' ' + P.fmtMs(v) + ' ms</em></span>'; }
+		$('pg-saved').innerHTML = S.saved.map(function (s, i) {
+			return '<div class="pg-sv"><div class="pg-svh"><b>' + esc(s.n) + '</b> <small>' + new Date(s.at).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' · ' + esc(s.t) + ' · ' + s.c + ' requests</small><button type="button" class="pg-tx" data-del="' + i + '" aria-label="Delete ' + esc(s.n) + '">✕</button></div>' +
+				bar(s.avg, '#0e8fae', 'average') + bar(s.j, '#e8890c', 'jitter') + '<div class="pg-svl' + (s.l ? ' pg-bad' : '') + '">' + P.fmtPct(s.l) + ' lost</div></div>';
+		}).join('');
+	}
 
 	/* ---------- log ---------- */
 	var logEl = $('pg-log'), MAXLOG = 3000;
@@ -200,8 +271,7 @@
 		cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + 'px'; cv.style.height = H + 'px';
 		var c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
 		var now = performance.now() - T0, ids = Object.keys(R).filter(function (id) { return R[id].samples.length; });
-		var tMax = Math.max(now, 1000), tMin = S.span ? tMax - S.span * 1000 : 0;
-		if (!S.span) ids.forEach(function (id) { var f = R[id].samples[0]; if (f && f.t < tMin) tMin = f.t; });
+		var tMax = Math.max(now, 1000), tMin = S.span ? Math.max(0, tMax - S.span * 1000) : 0; if (tMax - tMin < 15000) tMax = tMin + 15000; /* a test that just started fills the chart from the left */
 		var yMaxRaw = 0;
 		ids.forEach(function (id) { R[id].samples.forEach(function (s) { if (s.t >= tMin && s.ms != null && !s.warm && s.ms > yMaxRaw) yMaxRaw = s.ms; }); });
 		var yMax = P.niceMax(yMaxRaw * 1.1), L = 50, Rr = 10, Tp = 14, B = 24, pw = W - L - Rr, ph = H - Tp - B;
@@ -262,11 +332,11 @@
 
 	/* ---------- render loop ---------- */
 	var dirty = true;
-	function renderAll() { renderTable(); renderVerdicts(); drawChart(); }
-	setInterval(function () { if (dirty || running) { dirty = false; renderTable(); renderVerdicts(); if (hoverX == null) drawChart(); } }, 500);
+	function renderAll() { renderTable(); renderVerdicts(); renderDrops(); renderNow(); drawChart(); }
+	setInterval(function () { if (dirty || running) { dirty = false; if (document.hidden) { renderNow(); return; } renderTable(); renderVerdicts(); renderDrops(); renderNow(); drawChart(); } }, 500);
 	if (window.MutationObserver) new MutationObserver(function () { drawChart(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
-	window.addEventListener('pagehide', function () { Object.keys(R).forEach(function (id) { if (R[id].timer) clearInterval(R[id].timer); }); });
+	window.addEventListener('pagehide', function () { Object.keys(R).forEach(function (id) { every.clear(R[id].timer); R[id].timer = null; }); running = false; });
 
-	drawTargets(); spanChips(); paintGo(); status(); renderAll();
+	drawTargets(); spanChips(); paintGo(); status(); renderSaved(); renderAll();
 	if (/[?&]start=1/.test(location.search)) start();
 })();

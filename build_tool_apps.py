@@ -358,7 +358,7 @@ APPS = {
     "ping": dict(title="MES Ping Test", page_title="Ping Test: Continuous Latency, Jitter and Packet Loss Test",
                  tag="Like ping -t, in your browser.", accent="#0e7490", dark="#155e75", tint="#dcf1f6",
                  desc="Free continuous ping test: check latency, jitter and packet loss to Cloudflare 1.1.1.1, Google 8.8.8.8, mes.fm or any website, with a live chart, ping-style log and plain-word verdicts for gaming, calls and streaming. Nothing to install.",
-                 js_v="1"),
+                 js_v="2"),
     # MES YouTube Audio Analyzer (2026-11-04, mes.fm/youtube-audio): waveform, loudness (LUFS / true peak / LRA), spectrogram, average spectrum,
     # silences, loudest moments, clipping, platform targets. Sources: a dropped file (MESConvEngine for AVI / MKV ...), a direct media link the
     # browser may fetch, or tab audio (getDisplayMedia) while the video plays in the site's own embedded player. No server: YouTube's audio is
@@ -388,8 +388,8 @@ APPS = {
     # lib.js = MESMic, tests tool_apps_src/mic-test-tests.js. Audio never leaves the browser.
     "mic-test": dict(title="MES Mic Test", page_title="Mic Test: Check Your Microphone Level in dBFS (OBS, Yeti, Mac)",
                      tag="See your real microphone level.", accent="#7c3aed", dark="#5b21b6", tint="#efe7fd",
-                     desc="Free online mic test: see your microphone's real input level in dBFS on an OBS-style meter, find out if you are too quiet or clipping, measure room noise, record and play back 10 seconds, and test your speakers left and right. Private.",
-                     js_v="1"),
+                     desc="Free online mic test: see your microphone's real input level in dBFS on an OBS-style meter, find out if you are too quiet or clipping, measure room noise, record and compare takes, and test your speakers left and right. Private.",
+                     js_v="2"),
     # MES Video Database (2026-10-30, mes.fm/database): every public MES video with its links on YouTube, Hive, 3Speak, Rumble, Odysee, BitChute,
     # Telegram, mes.fm and the PDF notes; search, series / topic / platform chips, sort, Grid / List / Table, share links (?q=&s=&p=&yr=&sort=&view=).
     # Data = mes.fm/database/data.json from update_video_database.py (the owner's xlsx + the repo's YouTube / Hive lists + yt-dlp); lib.js = MESVDB,
@@ -727,7 +727,7 @@ APPS = {
     "typing-test": dict(title="MES Typing Test", page_title="Typing Test",
                         tag="How fast and accurate is your typing?", accent="#0369a1", dark="#075985", tint="#e0f2fe",
                         desc="Free typing speed test: measure your words per minute (WPM), accuracy and consistency. Timed, word-count, passage and your-own-text tests, five difficulty levels, a keyboard map of your weak keys, personal bests and challenge links. No sign-up.",
-                        js_v="32", pre_js=["/main_js/ad-quiet.js?v=1"],
+                        js_v="33", pre_js=["/main_js/ad-quiet.js?v=1", "/main_js/panel-view.js", "/main_js/text-size.js?v=2"],
                         nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/typing-test-transcribe'>Transcribe</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/typing-test-voice'>Voice</a></li>",
                         menu_extra="<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/typing-test-transcribe\">Transcription Typing Test</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/typing-test-voice\">Voice Typing Test</a></li>"),
     # Transcription Typing Test (mes.fm/typing-test-transcribe): the text is spoken (Web Speech API) and you type what you hear; scored against the spoken text. A sub-page of the Typing Test
@@ -736,7 +736,7 @@ APPS = {
     "typing-test-transcribe": dict(title="MES Transcription Typing Test", page_title="Transcription Typing Test",
                         tag="Type what you hear: transcription practice.", accent="#0369a1", dark="#075985", tint="#e0f2fe",
                         desc="Free transcription typing test: listen to text read aloud and type what you hear. Scores your words per minute and accuracy against the spoken text, with adjustable pace and voice and leaderboards.",
-                        js_v="5", lib_from=["typing-test"], pre_js=["/main_js/voice-picker.js?v=1", "/main_js/ad-quiet.js?v=1"], tab=1,
+                        js_v="6", lib_from=["typing-test"], pre_js=["/main_js/voice-picker.js?v=1", "/main_js/ad-quiet.js?v=1", "/main_js/panel-view.js"], tab=1,
                         brand=dict(slug="typing-test", title="MES Typing Test", tag="Type what you hear: transcription practice."),
                         nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/typing-test-transcribe'>Transcribe</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/typing-test-voice'>Voice</a></li>",
                         menu_extra="<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/typing-test-transcribe\">Transcription Typing Test</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/typing-test-voice\">Voice Typing Test</a></li>"),
@@ -745,7 +745,7 @@ APPS = {
     "typing-test-voice": dict(title="MES Voice Typing Test", page_title="Voice Typing Speed Test",
                         tag="How fast can you talk to type?", accent="#0369a1", dark="#075985", tint="#e0f2fe",
                         desc="Free voice typing speed test: read a passage out loud and your browser's speech recognition types it. Scores your voice-to-text words per minute and accuracy, with a leaderboard kept apart from the keyboard tests.",
-                        js_v="2", lib_from=["typing-test", "typing-test-transcribe"], pre_js=["/main_js/ad-quiet.js?v=1"], tab=2,
+                        js_v="3", lib_from=["typing-test", "typing-test-transcribe"], pre_js=["/main_js/ad-quiet.js?v=1", "/main_js/panel-view.js"], tab=2,
                         brand=dict(slug="typing-test", title="MES Typing Test", tag="How fast can you talk to type?"),
                         nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/typing-test-transcribe'>Transcribe</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/typing-test-voice'>Voice</a></li>",
                         menu_extra="<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/typing-test-transcribe\">Transcription Typing Test</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/typing-test-voice\">Voice Typing Test</a></li>"),
@@ -1270,7 +1270,7 @@ APPS = {
     "search-engines": dict(title="MES Search Engines", page_title="Search Engines",
                            tag="One search, every search engine.", accent="#c2410c", dark="#9a3412", tint="#fdeadf",
                            desc="Type your search once and open it in Google (.com, .ca, .co.uk and more), Bing, DuckDuckGo, Brave, Yandex and 60+ other search engines, AI assistants and video sites, in tabs or tiled windows. Compare results, check censorship and bias, and add your own engines.",
-                           js_v="7",
+                           js_v="8",
                            head_extra='<link rel="search" type="application/opensearchdescription+xml" title="MES Search Engines" href="https://mes.fm/search-engines/opensearch.xml" />'),
     # Mortgage Calculator 2.0 (rewritten 2026-10-03 from the 2013-2018 jQuery page): lib.js = exact-cents maths + the country rules tables (CMHC, minimum down payment, stress test, SDLT;
     # node-testable: tool_apps_src/mortgagecalculator-tests.js), app.js = UI. Keeps ads; old /mortgagecalculator/s/<id> links still resolve via /api/share?calc=mc.
@@ -2034,7 +2034,7 @@ APPS = {
     "redshift-simulator": dict(title="MES Redshift & Blueshift Simulator", page_title="Redshift and Blueshift Simulator: Doppler, Gravitational and Cosmological",
                                tag="Why light changes colour.", accent="#be123c", dark="#9f1239", tint="#ffe4e8",
                                desc="Free redshift and blueshift simulator: watch light shift near and far from a heavy mass (gravitational redshift, clocks and refractive-index view), moving sources with relativistic Doppler wavefronts, a spectrum shifter that combines motion, gravity and cosmic expansion, and an expanding-universe calculator with lookback time and distance.",
-                               js_v="7"),
+                               js_v="8"),
     # Round 2026-10-23: SEO checker, birthday personality, random / dice, statistics, backgammon, poker (see CLAUDE.md for each).
     "seo": dict(title="MES SEO Checker", page_title="SEO Checker: Free On-Page SEO Audit for Any Page",
                 tag="What search engines see on a page.", accent="#1d4ed8", dark="#1e3a8a", tint="#e0e9ff",

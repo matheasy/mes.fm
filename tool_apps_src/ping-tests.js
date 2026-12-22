@@ -40,4 +40,11 @@ eq(P.niceMax(37), 50, 'nice 37'); eq(P.niceMax(120), 200, 'nice 120'); eq(P.nice
 eq(P.clampInterval(0.1), 0.5, 'interval min'); eq(P.clampInterval(99), 10, 'interval max'); eq(P.clampInterval(1.3), 1.5, 'interval step');
 eq(P.fmtPct(0), '0%', 'pct 0'); eq(P.fmtPct(0.5), '0.50%', 'pct small'); eq(P.fmtMs(null), '–', 'ms null');
 eq(P.since(S([1, 2, 3, 4]), 3000, 1.5).length, 2, 'since');
+var D = [{ ms: 5, at: 0 }, { ms: null, at: 1000 }, { ms: null, at: 2000 }, { ms: 6, at: 3000 }, { ms: 7, at: 4000 }, { ms: null, at: 5000 }];
+eq(JSON.stringify(P.dropouts(D)), JSON.stringify([{ from: 1000, to: 2000, n: 2, end: 3000 }, { from: 5000, to: 5000, n: 1, end: null }]), 'dropouts'); eq(P.dropouts([]).length, 0, 'no dropouts');
+eq(P.fmtDur(900), '1 s', 'dur s'); eq(P.fmtDur(125000), '2 min 5 s', 'dur min'); eq(P.fmtDur(3720000), '1 h 2 min', 'dur h');
+var BI = ['cf1', 'g8', 'mes'], LK = P.encodeLink(['cf1', 'mes'], ['example.com', 'a.org/x.txt'], 2), DL = P.decodeLink('?' + LK, BI);
+eq(DL.ids.join(), 'cf1,mes', 'link ids'); eq(DL.custom.map(function (c) { return c.url; }).join(), 'https://example.com/favicon.ico,https://a.org/x.txt', 'link hosts'); eq(DL.iv, 2, 'link interval');
+eq(P.decodeLink('?start=1', BI), null, 'no targets in link'); eq(P.decodeLink('?t=javascript:alert(1),%20', BI), null, 'junk link'); eq(P.decodeLink('?t=cf1,cf1&every=999', BI).iv, 10, 'interval clamped');
+eq(P.snapshot('  ', 'x', P.stats(S([10, 20])), 5).n, 'Test', 'snapshot default name');
 console.log(n + ' checks, ' + fails + ' failed'); process.exit(fails ? 1 : 0);

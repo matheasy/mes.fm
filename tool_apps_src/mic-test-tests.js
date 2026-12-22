@@ -34,4 +34,13 @@ near(M.logY(1000, 10, 100000), 0.5, 'logY');
 eq(M.fmtDb(-6.02), '-6.0', 'fmtDb'); eq(M.fmtDb(-Infinity), '-∞', 'fmtDb inf'); eq(M.fmtHz(440), '440 Hz', 'Hz'); eq(M.fmtHz(15000), '15 kHz', 'kHz'); eq(M.fmtHz(1250), '1.25 kHz', 'kHz 2dp');
 var devs = [{ label: 'Yeti Stereo Microphone' }, { label: 'MacBook Pro Microphone' }, { label: 'BlackHole 2ch' }];
 eq(M.filterDevices(devs, 'yeti').length, 1, 'device search'); eq(M.filterDevices(devs, 'MIC pro').length, 1, 'all words'); eq(M.filterDevices(devs, '').length, 3, 'empty search');
+(function () {
+	var sr = 8000, x = new Float32Array(sr * 4); for (var i = 0; i < x.length; i++) x[i] = (i % sr < sr / 2 ? 0.2 : 0.002) * Math.sin(i * 0.7);   // half a second of voice, half a second of room, four times
+	var a = M.takeStats([x], sr), near = function (v, w, m) { eq(Math.abs(v - w) < 0.7, true, m + ' ' + v); };
+	near(a.speech, 20 * Math.log10(0.2 / Math.SQRT2), 'take: talking level'); near(a.floor, 20 * Math.log10(0.002 / Math.SQRT2), 'take: room noise'); near(a.peak, 20 * Math.log10(0.2), 'take: peak'); eq(a.clips, 0, 'take: no clips');
+	var s = M.takeStats([new Float32Array(200)], sr); eq(s.speech, null, 'silent short take'); eq(s.floor, null, 'no floor');
+	var T = new M.Track(100, 1000); [[0, -30, -40], [50, -10, -35], [100, -20, -30], [1400, -5, -9]].forEach(function (v) { T.add(v[0], v[1], v[2]); });
+	eq(T.list.length, 1, 'track drops the old'); T = new M.Track(100, 1000); T.add(0, -30, -40); T.add(50, -10, -35); T.add(120, -20, -30); eq(T.list.map(function (p) { return p.p + '/' + p.r; }).join(' '), '-10/-35 -20/-30', 'track keeps the loudest of a step');
+	eq(Math.round(M.freqAt(1, 40, 16000)), 40, 'bottom'); eq(Math.round(M.freqAt(0, 40, 16000)), 16000, 'top'); eq(Math.round(M.freqAt(0.5, 40, 16000)), 800, 'middle');
+})();
 console.log(n + ' checks, ' + fails + ' failed'); process.exit(fails ? 1 : 0);

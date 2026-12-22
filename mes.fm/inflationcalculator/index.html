@@ -224,8 +224,9 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 	.ic-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(11em, 1fr)); gap: 0.8em 1em; align-items: end; }
 	.ic-f { display: flex; flex-direction: column; gap: 0.3em; min-width: 0; font-weight: 400; }
 	.ic-f > span { font-size: 0.82em; font-weight: 700; color: #555; letter-spacing: 0.02em; }
-	.ic-f > span b { font-weight: 400; color: #888; }
-	.ic-f--range { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr auto 1fr; gap: 0.6em; align-items: end; }
+	.ic-f > label { font-size: 0.82em; font-weight: 700; color: #555; letter-spacing: 0.02em; }
+	.ic-f > span b { font-weight: 400; color: #666; }
+	.ic-f--range { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 0.6em; align-items: end; }
 	.ic-swap { height: 2.4em; width: 2.6em; border: 1px solid #b8b8b8; border-radius: 0.3em; background: #fff; color: #da3b10; font-size: 1.1em; cursor: pointer; }
 	.ic-swap:hover { background: #fbd1c8; }
 	.ic-bar { display: flex; flex-wrap: wrap; gap: 0.6em 1em; justify-content: space-between; align-items: center; margin-top: 0.9em; }
@@ -309,6 +310,24 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 	.ic-formula { background: #f7f7f7; border-left: 0.3em solid #da3b10; padding: 0.6em 0.9em; font-weight: 700; }
 	.ic-list { list-style: disc; margin: 0.4em 0 0.4em 1.4em; }
 	.ic-list li { margin: 0.45em 0; color: #222; line-height: 1.5; }
+	.ic-h3 { font-size: 1em; font-weight: 700; margin: 1em 0 0.2em; color: #222; }
+	.ic .ss { min-width: 0; }
+	.ic-f .ss { width: 100%; }
+	.ic-f .ss-btn { height: 2.4em; width: 100%; min-width: 0; }
+	.ic select.ss-native { width: 1px; height: 1px; padding: 0; }
+	.ic .mcd-bar select { width: auto; height: auto; font-size: 0.82em; border-radius: 999px; padding: 0.28em 0.5em; }
+	.ic-plot canvas { touch-action: pan-y; }
+	.ic-plot.is-grab canvas { cursor: ew-resize; }
+	.ic-draghint { font-size: 0.8em; color: #666; margin: 0.4em 0 0; }
+	.ic-ahead { margin-top: 1em; }
+	.ic-aform { display: grid; grid-template-columns: repeat(auto-fit, minmax(14em, 1fr)); gap: 0.6em 1.5em; margin: 0.6em 0; }
+	.ic-aslide label { display: block; font-size: 0.92em; color: #222; }
+	.ic-aslide input { width: 100%; height: 2em; accent-color: #da3b10; }
+	.ic-aout { margin: 0.8em 0; line-height: 1.6; color: #222; }
+	.ic-plot--s { height: 15em !important; }
+	.mcd-out .ic-card { margin: 0 0 1em; }
+	.mcd-out .ic-h2, .mcd-out .ic-result { margin-top: 0; }
+	.ic.mes-pfill > .ic-about { display: none; }
 	.ic-toast { position: fixed; left: 50%; bottom: 1.2em; transform: translate(-50%, 2em); background: #222; color: #fff; padding: 0.7em 1.2em; border-radius: 0.4em; font-size: 0.9em; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 100001; }
 	.ic-toast--on { opacity: 1; transform: translate(-50%, 0); }
 	@media (max-width: 600px) {
@@ -373,7 +392,9 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
         <meta name="twitter:image:alt" content="Inflation Calculator">
         <script type="application/ld+json">
         {"@context": "https://schema.org", "@type": "WebApplication", "name": "Inflation Calculator", "url": "https://mes.fm/inflationcalculator", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Free inflation calculator with live CPI data: see what money from any year is worth today in 190+ countries, with charts and a data table."}
-        </script>            <!-- Google Tag Manager -->
+        </script>
+        <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I read what an old price is worth today?", "acceptedAnswer": {"@type": "Answer", "text": "Choose the year of the old price under From, leave To on the latest period and type the price. You can also drag the two dashed lines on any chart: the result follows as you move them."}}, {"@type": "Question", "name": "What does \"buying power of money\" mean?", "acceptedAnswer": {"@type": "Answer", "text": "It is the same change seen from the other side. If prices rise 25%, one unit of money buys only 1 ÷ 1.25 = 80% of what it did, so its buying power fell 20%."}}, {"@type": "Question", "name": "How long does it take for prices to double?", "acceptedAnswer": {"@type": "Answer", "text": "Divide 70 by the yearly rate for a quick answer: at 2% prices double in about 35 years, at 7% in about 10. The Look ahead box works out the exact number."}}, {"@type": "Question", "name": "Does lower inflation mean prices go down?", "acceptedAnswer": {"@type": "Answer", "text": "No. Lower inflation means prices rise more slowly. They only fall when the rate is below zero, which is called deflation (the blue parts of the inflation chart)."}}]}</script>
+            <!-- Google Tag Manager -->
             <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
             new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
             j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
@@ -559,19 +580,20 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
                                                         <div class="outer-page-content">
                             <div class="page-content" role="main">                                    <div class="color-box"></div>
                                     <h1 class="page-title">Inflation Calculator</h1>                                        <p class="page-description">How much was your money worth in the past, and what is it worth today? Pick a country and two dates and see the inflation rate, what your amount is worth, charts and a full data table. The data is fetched live from the World Bank, the US BLS, Statistics Canada and the UK ONS, so it stays up to date.</p>                                    <div id="main-content">
-<div id="ic-app" class="ic">
+<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+<div id="ic-app" class="ic" data-calc-dash data-dash-iw="25em">
 <noscript><p class="ic-warn">This calculator needs JavaScript. Enable it to see live inflation data and charts.</p></noscript>
 
-<section class="ic-panel" aria-label="Inflation calculator">
+<section class="ic-panel" data-dash="in" aria-label="Inflation calculator">
   <div class="ic-form">
-    <label class="ic-f ic-f--country"><span>Country</span><select id="ic-country" aria-label="Country"><option>Loading…</option></select></label>
-    <label class="ic-f"><span>Data source</span><select id="ic-source" aria-label="Data source"></select></label>
-    <label class="ic-f" id="ic-gran-wrap" hidden><span>Detail</span><select id="ic-gran" aria-label="Annual or monthly"><option value="annual">Annual average</option><option value="monthly">Month by month</option></select></label>
+    <div class="ic-f ic-f--country"><label for="ic-country">Country</label><select id="ic-country" aria-label="Country"><option>Loading…</option></select></div>
+    <div class="ic-f"><label for="ic-source">Data source</label><select id="ic-source" aria-label="Data source"></select></div>
+    <div class="ic-f" id="ic-gran-wrap" hidden><label for="ic-gran">Detail</label><select id="ic-gran" aria-label="Annual or monthly"><option value="annual">Annual average</option><option value="monthly">Month by month</option></select></div>
     <label class="ic-f"><span>Amount <b id="ic-cur"></b></span><input id="ic-amt" type="number" inputmode="decimal" min="0" step="any" value="100" autocomplete="off"></label>
     <div class="ic-f ic-f--range">
-      <label class="ic-f"><span>From</span><select id="ic-from" aria-label="From"></select></label>
+      <div class="ic-f"><label for="ic-from">From</label><select id="ic-from" aria-label="From"></select></div>
       <button id="ic-swap" class="ic-swap" type="button" title="Swap From and To" aria-label="Swap From and To">⇄</button>
-      <label class="ic-f"><span>To</span><select id="ic-to" aria-label="To"></select></label>
+      <div class="ic-f"><label for="ic-to">To</label><select id="ic-to" aria-label="To"></select></div>
     </div>
   </div>
   <div class="ic-bar">
@@ -592,7 +614,7 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 
 <h2 class="ic-h2">Charts</h2>
 <p id="ic-chartmsg" class="ic-small" hidden>Loading charts… (if they never appear, a content blocker may be stopping the chart library; the table below still works).</p>
-<div class="ic-charts">
+<div class="ic-charts" data-dash="flow">
   <article class="ic-card" id="ic-card-infl">
     <header class="ic-card__head">
       <h3 id="ic-t-infl" class="ic-card__title">Inflation rate</h3>
@@ -632,6 +654,18 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
   </article>
 </div>
 
+<article class="ic-card ic-ahead" id="ic-ahead">
+  <header class="ic-card__head"><h3 class="ic-card__title">Look ahead: what if prices keep rising?</h3></header>
+  <p class="ic-small">Pick a yearly rate and how far to look. This is arithmetic, not a forecast: nobody knows future inflation.</p>
+  <div class="ic-aform">
+    <div class="ic-aslide"><label for="ic-arate">Inflation per year: <b id="ic-aratev"></b></label><input type="range" id="ic-arate" min="0" max="20" step="0.1"></div>
+    <div class="ic-aslide"><label for="ic-ayears">Years from now: <b id="ic-ayearsv"></b></label><input type="range" id="ic-ayears" min="1" max="60" step="1"></div>
+  </div>
+  <div id="ic-achips" class="ic-presets" role="group" aria-label="Rates to try"></div>
+  <p id="ic-aout" class="ic-aout" aria-live="polite"></p>
+  <div class="ic-plot ic-plot--s"><canvas id="ic-c-ahead" role="img" aria-label="Future price and buying power chart"></canvas></div>
+</article>
+
 <h2 class="ic-h2">Data table</h2>
 <article class="ic-card ic-card--table" id="ic-card-table">
   <header class="ic-card__head">
@@ -650,10 +684,19 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
   <p class="ic-small"><span id="ic-rowcount"></span> · highlighted rows are your From and To periods · negative inflation is shown in (brackets)</p>
 </article>
 
-<section class="ic-about" aria-label="About this calculator">
+<section class="ic-about" data-dash="skip" aria-label="About this calculator">
   <h2 class="ic-h2">How it works</h2>
   <p>Inflation is measured with a <b>consumer price index (CPI)</b>: the cost of a typical basket of goods and services, indexed to a base year. To compare two periods, divide the index at the later period by the index at the earlier one. If the CPI was 100 in 2000 and 188 in 2025, prices rose 88% and <b>100 in 2000 buys what 188 buys in 2025</b>.</p>
   <p class="ic-formula">Value in <i>To</i> = Amount × CPI<sub>To</sub> ÷ CPI<sub>From</sub></p>
+  <h2 class="ic-h2">Questions</h2>
+  <h3 class="ic-h3">How do I read what an old price is worth today?</h3>
+  <p>Choose the year of the old price under <b>From</b>, leave <b>To</b> on the latest period and type the price. You can also drag the two dashed lines on any chart: the result follows as you move them.</p>
+  <h3 class="ic-h3">What does "buying power of money" mean?</h3>
+  <p>It is the same change seen from the other side. If prices rise 25%, one unit of money buys only 1 ÷ 1.25 = 80% of what it did, so its buying power fell 20%.</p>
+  <h3 class="ic-h3">How long does it take for prices to double?</h3>
+  <p>Divide 70 by the yearly rate for a quick answer: at 2% prices double in about 35 years, at 7% in about 10. The Look ahead box works out the exact number.</p>
+  <h3 class="ic-h3">Does lower inflation mean prices go down?</h3>
+  <p>No. Lower inflation means prices rise more slowly. They only fall when the rate is below zero, which is called deflation (the blue parts of the inflation chart).</p>
   <h2 class="ic-h2">Where the data comes from</h2>
   <p>The numbers are fetched from the publishers each time the cache refreshes (about twice a day), so the latest releases appear without any manual update. If a publisher is unreachable the calculator falls back to its last saved copy and says so under the result.</p>
   <ul id="ic-sources" class="ic-list"></ul>
@@ -665,7 +708,7 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
     <li><b>Old share links</b> (mes.fm/inflationcalculator/s/…) still open: they are matched to the closest year in the new data.</li>
   </ul>
 </section>
-<div id="ic-toast" class="ic-toast" role="status" aria-live="polite"></div>
+<div id="ic-toast" class="ic-toast" data-dash="skip" role="status" aria-live="polite"></div>
 </div>
 </div>
                                     <!-- (Responsive) Rectangle Ad -->
@@ -741,8 +784,10 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
+	<script src="/main_js/select-search.js?v=1" defer></script>
+	<script src="/main_js/calc-dash.js" defer></script>
 	<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
-	<script src="/inflationcalculator/js/inflation.js?v=2.5" defer></script>
+	<script src="/inflationcalculator/js/inflation.js?v=2.6" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script src="/main_js/display-controls.js?v=1.7" data-scale="main" data-dark="derive" defer></script><!-- MES-ASIDE-JS --><script src="/main_js/aside.js?v=2" defer></script><!-- /MES-ASIDE-JS --><!-- MES-BOTTOM-AD-JS --><script src="/main_js/bottom-ad.js?v=1" defer></script><!-- /MES-BOTTOM-AD-JS --></body>
 
 <!-- Mirrored from inflationcalculator.mes.fm/ by HTTrack Website Copier/3.x [XR&CO'2014], Fri, 19 Jun 2026 16:43:20 GMT -->

@@ -433,4 +433,6 @@
 
 	/* ---------- go ---------- */
 	initSpeech(); reset(true); drawHistory(); lbStart();
+	// the whole test in Fill window / Full screen; Esc means "new text" here, so the button closes it (noEsc)
+	if (window.MESPanel) MESPanel.add(root, { bar: $("tc-pbar"), noEsc: true, step: false });
 })();

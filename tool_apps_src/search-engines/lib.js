@@ -153,6 +153,9 @@
 	/* every address to open for the selection: [{ id, name, label, url }] plus the engines skipped for the chosen type.
 	 * extra: { engineId: ["images", "news", "videos"] } = ticks on the engine's card that open those searches IN ADDITION to the page-wide type */
 	var TYPE_LABEL = { web: "", images: " Images", news: " News", videos: " Videos" };
+	/* black or white text, whichever reads better on a #rrggbb badge */
+	function lum(hex) { var n = parseInt(String(hex).slice(1), 16), c = [n >> 16 & 255, n >> 8 & 255, n & 255].map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; }
+	function inkOn(hex) { if (!/^#[0-9a-f]{6}$/i.test(hex)) return "#fff"; var l = lum(hex); return 1.05 / (l + 0.05) >= 4.2 ? "#fff" : "#111"; }
 	function targets(sel, vsel, custom, q, o, extra) {
 		var out = [], skipped = [];
 		o = o || {};
@@ -183,6 +186,6 @@
 		for (i = 0; i < n; i++) out.push({ left: Math.round(left + (i % cols) * w / cols), top: Math.round(top + Math.floor(i / cols) * h / rows), width: Math.round(w / cols), height: Math.round(h / rows) });
 		return out;
 	}
-	var api = { GROUPS: GROUPS, ENGINES: ENGINES, BYID: BYID, PRESETS: PRESETS, clean: clean, queryFor: queryFor, url: url, targets: targets, customTemplate: customTemplate, validCustom: validCustom, tile: tile };
+	var api = { GROUPS: GROUPS, ENGINES: ENGINES, BYID: BYID, PRESETS: PRESETS, clean: clean, queryFor: queryFor, url: url, targets: targets, inkOn: inkOn, customTemplate: customTemplate, validCustom: validCustom, tile: tile };
 	if (typeof module !== "undefined" && module.exports) module.exports = api; else root.MESEngines = api;
 })(typeof window !== "undefined" ? window : globalThis);
