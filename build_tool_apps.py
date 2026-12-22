@@ -779,6 +779,13 @@ APPS = {
                      tag="Record light. Play it back in 3D.", accent="#0d9488", dark="#0f766e", tint="#ccfbf1",
                      desc="A free hologram simulator: record the interference fringes of a reference beam and object points live, play the hologram back with real wave optics to see the virtual image, the twin and parallax, explore coherence, compare transmission, reflection, rainbow and embossed holograms and Pepper's ghost, and compute a phase hologram of your own drawing.",
                      js_v="1"),
+    # Optical Illusions (2026-12-21, /edits 7cc15109a884): 49 illusions drawn on canvas, each with a "Prove it" slider, knobs, colour picker + ruler, why / who / make it yourself,
+    # guided walk, quiz, PNG / video, share links. lib.js = MESIllusion (maths, node tests tool_apps_src/optical-illusions-tests.js), data.js = words, draw.js = pictures.
+    "optical-illusions": dict(title="MES Optical Illusions", page_title="Optical Illusions: 49 Interactive Illusions You Can Take Apart",
+                     tag="See it. Doubt it. Prove it.", accent="#4c51bf", dark="#3c3f99", tint="#e9eafb",
+                     desc="49 interactive optical illusions drawn live in your browser: a bird that vanishes when you pause it, the checker shadow, turning wheels, impossible objects and more. Prove each one with a slider, a colour picker and a ruler, read why your brain does it and who found it, make your own, and take the quiz.",
+                     meta_desc="49 interactive optical illusions: see each one, prove it with a slider, colour picker and ruler, learn why your brain is fooled, then take the quiz.",
+                     js_v="1", js_parts=["data.js", "draw.js"], vars={"SEO": "@seo.html"}, faq_ld=True),
     # Quantum Computer Simulator (2026-11-13): state-vector circuit simulator, up to 10 qubits, drag-and-drop gates, Bloch sphere, shots, presets, QASM
     "quantum-computing": dict(title="MES Quantum Computer Simulator", page_title="Quantum Computer Simulator: Build Quantum Circuits Online",
                               tag="Build circuits. Watch the qubits.", accent="#6d28d9", dark="#5b21b6", tint="#ede9fe",

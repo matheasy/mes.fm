@@ -398,6 +398,15 @@ const PAGES = [
     tileLabel: "Light & Metamaterials Lab",
   },
   {
+    // Tile only: links to Optical Illusions. Icon = img/optical-illusions-icon.jpg.
+    slug: "optical-illusions",
+    section: "tools",
+    href: "/optical-illusions",
+    iconVersion: 1,
+    tileOnly: true,
+    tileLabel: "Optical Illusions",
+  },
+  {
     // Tile only: links to the Hologram Simulator (recording, playback, coherence, hologram types, computer-generated holograms). Icon = img/hologram-icon.jpg (Gemini art).
     slug: "hologram",
     section: "tools",
