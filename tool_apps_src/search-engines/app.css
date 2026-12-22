@@ -43,7 +43,7 @@
 	.se-name {font-weight:700;color:#1e2733;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:0.95em;}
 	.se-open {flex:0 0 auto;font-size:0.82em;text-decoration:none !important;border:1px solid var(--accent);border-radius:0.35em;padding:0.2em 0.55em;color:var(--accent);white-space:nowrap;}
 	.se-open:hover {background:var(--accent);color:#fff;}
-	.se-open.is-off {border-color:#c3c9d2;color:#9aa3af;pointer-events:none;}
+	.se-open.is-off {border-color:#c3c9d2;color:#68717e;pointer-events:none;}
 	.se-var {display:flex;flex-wrap:wrap;gap:0.25em;}
 	.se-var button {cursor:pointer;font-size:0.72em;padding:0.15em 0.55em;border-radius:1em;border:1px solid #c3c9d2;background:#fff;color:#555;}
 	.se-var button[aria-pressed="true"] {background:var(--accent);border-color:var(--accent);color:#fff;}
@@ -123,3 +123,11 @@ body.dark-mode #se .se-allx {color:#b4bcc6;}
 body.dark-mode #se .se-allx button {background:#1f2329;color:#d6dbe1;border-color:#4b535e;}
 body.dark-mode #se .se-allx button[aria-pressed="true"] {background:var(--accent);border-color:var(--accent);border-style:solid;color:#0b1416;}
 body.dark-mode #se .se-allx button[aria-pressed="mixed"] {background:#2a2018;border-color:var(--accent);border-style:solid;color:var(--accent);}
+	.se-dock {position:fixed;left:50%;transform:translateX(-50%);bottom:10px;z-index:8;width:min(44em, calc(100vw - 20px));box-sizing:border-box;display:flex;flex-wrap:wrap;gap:0.5em 0.8em;align-items:center;justify-content:flex-end;margin:0;padding:0.5em 0.8em;background:#fff;border:1px solid #c3c9d2;border-radius:2em;box-shadow:0 6px 22px rgba(0,0,0,0.22);}
+	.se-dock[hidden] {display:none;}
+	#se .se-dockq {flex:1 1 6em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;color:#222;}
+	#se.mes-pfill > * {flex-shrink:0;}
+	@media (pointer:coarse) {#se .tu-seg button, #se .tu-chip {min-height:40px;} #se .se-var button, #se .se-also button {min-height:32px;padding-left:0.8em;padding-right:0.8em;} #se .se-gsel, #se .se-gtoggle {min-height:34px;}}
+	@media (max-width:600px) {.se-dock {border-radius:0.8em;} #se .se-dock .se-dockq {flex-basis:100%;} #se .se-dock .tu-btn {flex:1 1 auto;}}
+	body.dark-mode #se .se-dock {background:#26292e;border-color:#4a515b;} body.dark-mode #se .se-dockq {color:#e8ebef;}
+	body.dark-mode #se .se-open.is-off {color:#949ca8;border-color:#4a515b;}

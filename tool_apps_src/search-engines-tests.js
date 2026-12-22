@@ -30,4 +30,5 @@ assert.strictEqual(new Set(E.ENGINES.map(e => e.id)).size, E.ENGINES.length, "un
 E.PRESETS.forEach(p => p[2].forEach(id => assert(E.BYID[id], "preset " + p[0] + " unknown " + id)));
 const w = E.tile(6, 1920, 1080, 0, 0); assert.strictEqual(w.length, 6); assert(w.every(r => r.width > 300 && r.height > 300));
 assert.strictEqual(E.tile(1, 1000, 800, 0, 0)[0].width, 1000);
+assert.strictEqual(E.inkOn("#000000"), "#fff"); assert.strictEqual(E.inkOn("#ffffff"), "#111"); assert.strictEqual(E.inkOn("#ff9900"), "#111"); assert.strictEqual(E.inkOn("junk"), "#fff");
 console.log("search-engines tests passed (" + E.ENGINES.length + " engines)");
