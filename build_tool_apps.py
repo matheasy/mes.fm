@@ -343,7 +343,7 @@ APPS = {
     "ping": dict(title="MES Ping Test", page_title="Ping Test: Continuous Latency, Jitter and Packet Loss Test",
                  tag="Like ping -t, in your browser.", accent="#0e7490", dark="#155e75", tint="#dcf1f6",
                  desc="Free continuous ping test: check latency, jitter and packet loss to Cloudflare 1.1.1.1, Google 8.8.8.8, mes.fm or any website, with a live chart, ping-style log and plain-word verdicts for gaming, calls and streaming. Nothing to install.",
-                 js_v="1"),
+                 js_v="2"),
     # MES YouTube Audio Analyzer (2026-11-04, mes.fm/youtube-audio): waveform, loudness (LUFS / true peak / LRA), spectrogram, average spectrum,
     # silences, loudest moments, clipping, platform targets. Sources: a dropped file (MESConvEngine for AVI / MKV ...), a direct media link the
     # browser may fetch, or tab audio (getDisplayMedia) while the video plays in the site's own embedded player. No server: YouTube's audio is

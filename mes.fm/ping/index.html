@@ -327,7 +327,8 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	.pg-row {display:flex;flex-wrap:wrap;gap:0.8em 1.2em;align-items:flex-end;margin-top:1em;}
 	.pg-go {min-width:8.5em;font-size:1.15em;min-height:46px;}
 	.pg-go.pg-stop {background:#b91c1c;border-color:#b91c1c;color:#fff;}
-	.pg-row input[type=range] {width:12em;accent-color:var(--accent);}
+	.pg-row .tu-field {min-width:0;flex:0 0 auto;}
+	.pg-row input[type=range] {width:9em;max-width:100%;accent-color:var(--accent);}
 	.pg-status {margin-top:0.8em;color:#5b6573;}
 	.pg-h {margin:0 0 0.4em;font-size:1.25em;}
 	.pg-verdicts {display:grid;grid-template-columns:repeat(auto-fit, minmax(13em, 1fr));gap:0.6em;margin-top:0.6em;}
@@ -339,7 +340,8 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	.pg-tbl td, .pg-tbl th {white-space:nowrap;font-variant-numeric:tabular-nums;}
 	.pg-bad {color:#b91c1c;font-weight:600;}
 	.pg-chead {display:flex;flex-wrap:wrap;gap:0.5em 1em;align-items:center;justify-content:space-between;margin-bottom:0.4em;}
-	.pg-chead .pg-h {margin:0;}
+	#pg .pg-h {margin-top:0;}
+	#pg .pg-chead .pg-h {margin:0;}
 	.pg-crow {display:flex;flex-wrap:wrap;gap:0.5em 1em;align-items:center;justify-content:space-between;margin-bottom:0.5em;}
 	.pg-legend {display:flex;flex-wrap:wrap;gap:0.3em 1em;font-size:0.92em;}
 	.pg-chart {position:relative;height:18em;touch-action:pan-y;}
@@ -359,7 +361,20 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	.pg-check input {accent-color:var(--accent);width:1.1em;height:1.1em;}
 	.pg-lbtns {margin-top:0.7em;}
 	.pg .tu-chip[aria-pressed="true"] {background:var(--accent);border-color:var(--accent);color:#fff;}
-	@media (max-width:600px) { .pg-chart {height:14em;} .pg-row input[type=range] {width:9em;} .pg-go {flex:1 1 100%;} }
+	@media (max-width:600px) { .pg-chart {height:14em;} .pg-go {flex:1 1 100%;} }
+	.pg-opts {display:flex;flex-wrap:wrap;gap:0.6em 1.3em;align-items:center;margin-top:0.9em;}
+	.pg-now {display:flex;flex-wrap:wrap;align-items:baseline;gap:0.1em 0.7em;margin-top:0.8em;}
+	.pg-now[hidden] {display:none;}
+	.pg-now b {font-size:2.6em;line-height:1.1;font-variant-numeric:tabular-nums;}
+	#pg .pg-now span {color:var(--pg-muted);}
+	.pg-drop {padding:0.35em 0;border-top:1px solid var(--pg-grid);line-height:1.45;font-variant-numeric:tabular-nums;}
+	#pg-drops {max-height:18em;overflow:auto;margin-top:0.4em;}
+	.pg-sv {padding:0.7em 0 0.5em;border-top:1px solid var(--pg-grid);margin-top:0.7em;}
+	.pg-svh {position:relative;padding-right:2.4em;line-height:1.35;} .pg-svh small {display:inline-block;} .pg-svh .pg-tx {position:absolute;right:0;top:-0.5em;}
+	#pg .pg-svh small {color:var(--pg-muted);}
+	.pg-bar {display:flex;align-items:center;gap:0.6em;margin:0.2em 0;font-size:0.92em;}
+	.pg-bar i {display:block;height:0.85em;border-radius:0.25em;min-width:2px;max-width:calc(100% - 9em);} .pg-bar em {font-style:normal;white-space:nowrap;color:inherit;}
+	@media (pointer:coarse) {.pg .tu-chip {min-height:38px;}}
 	body.dark-mode #pg.pg {color:#e3e7ec;--pg-grid:#2f3640;--pg-muted:#a7b1bd;--pg-logbg:#0b0f14;}
 	body.dark-mode #pg .pg-honest {background:#16243a;border-color:#2c4568;}
 	body.dark-mode #pg .pg-tgt {background:#1f2329;border-color:#3a414b;}
@@ -731,9 +746,9 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
                             <div class="page-content" role="main">                                    <div class="color-box"></div>
                                     <h1 class="page-title">Ping Test: Continuous Latency, Jitter and Packet Loss Test</h1>                                        <p class="page-description">Free continuous ping test: check latency, jitter and packet loss to Cloudflare 1.1.1.1, Google 8.8.8.8, mes.fm or any website, with a live chart, ping-style log and plain-word verdicts for gaming, calls and streaming. Nothing to install.</p>                                    	<div id="main-content" data-tool data-text-scale>
 	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
-	<div class="tu pg" id="pg">
-		<p class="pg-honest"><b>How this works:</b> a web page can't send real <code>ping</code> (ICMP) packets, so this test sends tiny web requests instead and times the round trip. The numbers are usually a few milliseconds higher than the <code>ping</code> command shows, but slow, uneven or lost replies show up the same way. Nothing is uploaded.</p>
-		<div class="tu-card pg-ctl">
+	<div class="tu pg" id="pg" data-calc-dash data-dash-iw="25em">
+		<p class="pg-honest" data-dash="in"><b>How this works:</b> a web page can't send real <code>ping</code> (ICMP) packets, so this test sends tiny web requests instead and times the round trip. The numbers are usually a few milliseconds higher than the <code>ping</code> command shows, but slow, uneven or lost replies show up the same way. Nothing is uploaded.</p>
+		<div class="tu-card pg-ctl" data-dash="in">
 			<div class="pg-tlabel">Ping these</div>
 			<div class="pg-targets" id="pg-targets" role="group" aria-label="Targets"></div>
 			<form class="pg-add" id="pg-add" autocomplete="off">
@@ -751,6 +766,12 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<div class="tu-field tu-field--sm"><label class="tu-label" for="pg-count">How many</label>
 					<select class="tu-select" id="pg-count"><option value="0" selected>Until I stop (-t)</option><option value="4">4 (like ping)</option><option value="20">20</option><option value="100">100</option></select></div>
 			</div>
+			<div class="pg-opts">
+				<label class="pg-check"><input type="checkbox" id="pg-title"> Show the ping in the browser tab</label>
+				<label class="pg-check"><input type="checkbox" id="pg-beep"> Beep when a request is lost</label>
+				<button type="button" class="tu-btn tu-btn--ghost" id="pg-link">Copy link to this setup</button>
+			</div>
+			<div class="pg-now" id="pg-now" hidden></div>
 			<div class="pg-status" id="pg-status" aria-live="polite">Press Start. The first reply from each place opens the connection, so it is shown as a warm-up and not counted.</div>
 		</div>
 
@@ -774,6 +795,20 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<div class="pg-chart" id="pg-chartbox"><canvas id="pg-chart" role="img" aria-label="Round-trip time chart"></canvas><div class="pg-tip" id="pg-tip" hidden></div></div>
 			<p class="tu-note">Red marks along the top = lost requests. Hover or touch the chart to read the times.</p>
 		</section>
+
+		<div class="tu-card" id="pg-dcard">
+			<h2 class="pg-h">Dropouts</h2>
+			<p class="tu-note" id="pg-dnote">Every stretch with no answer is listed here with its time, so you can show it to your internet provider.</p>
+			<div id="pg-drops"></div>
+		</div>
+
+		<div class="tu-card" id="pg-scard">
+			<h2 class="pg-h">Compare tests</h2>
+			<p class="tu-note">Save a test under a name, change one thing (cable instead of Wi-Fi, another room, everyone else offline), test again and compare. Kept only in this browser.</p>
+			<form class="pg-add" id="pg-save" autocomplete="off"><label class="pg-sr" for="pg-sname">Name of this test</label>
+				<input class="tu-input" id="pg-sname" type="text" maxlength="40" placeholder="Name, e.g. Wi-Fi in the bedroom"><button type="submit" class="tu-btn tu-btn--ghost">Save this test</button></form>
+			<div id="pg-saved"></div>
+		</div>
 
 		<section class="tu-card" id="pg-logsec">
 			<div class="pg-chead"><h2 class="pg-h">Log</h2><label class="pg-check"><input type="checkbox" id="pg-follow" checked> Keep scrolling to the newest</label></div>
@@ -800,11 +835,16 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<p>Look at jitter and loss, not only the average. Wi-Fi far from the router, a busy network (someone downloading or streaming) or a weak mobile signal usually show up as spikes on the chart. Try a cable, move closer to the router, or test again when nobody else is using the connection.</p>
 			<h4>Does this test my download speed?</h4>
 			<p>No. Speed (megabits per second) and latency are different things. This page only measures latency, jitter and loss.</p>
+			<h4>How do I find out whether Wi-Fi is the problem?</h4>
+			<p>Run the test for a minute on Wi-Fi and press <strong>Save this test</strong>. Then plug in a network cable (or stand next to the router), clear, test for another minute and save that too. If the cable test has much lower jitter and no dropouts, the Wi-Fi is the weak link; if both look the same, the trouble is between your router and your provider.</p>
+			<h4>Can I leave it running in the background?</h4>
+			<p>Yes, on a computer. The test keeps its pace while you use another tab, the browser tab can show the latest ping, and the Dropouts list keeps the time of every interruption. Phones pause pages you can't see, so keep the page open there; the screen stays awake while a test runs.</p>
 			<h4>Why does a website I added say unreachable?</h4>
 			<p>Some sites block requests from other pages or don't answer on https. Try its main address (example.com) or another site.</p>
 		</div>
 	</div>
 	<script src="/main_js/panel-view.js?v=1" defer></script>
+	<script src="/main_js/calc-dash.js" defer></script>
 	</div>                                    <!-- PC (Responsive/Rectangle) Matched Content -->
                                                                         <div id="comments-button" class="hide-div-button button">Comments</div>
                                     <div id="comments-box" class="hide">
@@ -814,7 +854,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 <!-- /MES-BOTTOM-AD -->
                             </div>
                         <!-- MES-ASIDE -->
-<aside id="mes-aside" class="mes-aside" data-aside-family="tools" aria-label="More from MES Tools"><div class="mes-aside__sticky"><div class="mes-aside__ad" data-ad-slot="8429975111"></div><div class="mes-aside__head"><h2 class="mes-aside__title-h">More like this</h2><button type="button" class="mes-aside__flip" aria-label="Move this sidebar to the other side" title="Move sidebar to the other side">&#8644;</button></div><ul class="mes-aside__list"><li><a class="mes-aside__card" href="/polls"><img class="mes-aside__img mes-aside__img--logo" src="/polls/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">Make a Poll: Free Online Poll Maker, No Sign-Up</span><span class="mes-aside__tag">Tool</span></span></a></li><li><a class="mes-aside__card" href="/signals"><img class="mes-aside__img mes-aside__img--logo" src="/signals/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">Market Signals: Fear & Greed, Fed Rate, Yield Curve and Crypto Dashboard</span><span class="mes-aside__tag">Tool</span></span></a></li><li><a class="mes-aside__card" href="/tools"><img class="mes-aside__img" src="/img/tools-icon.jpg" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">All MES Tools</span><span class="mes-aside__tag">Gallery</span></span></a></li><li><a class="mes-aside__card" href="/percentagecalculator"><img class="mes-aside__img mes-aside__img--logo" src="/percentagecalculator/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">Percentage Calculator</span><span class="mes-aside__tag">Calculator</span></span></a></li></ul></div></aside>
+<aside id="mes-aside" class="mes-aside" data-aside-family="tools" aria-label="More from MES Tools"><div class="mes-aside__sticky"><div class="mes-aside__ad" data-ad-slot="8429975111"></div><div class="mes-aside__head"><h2 class="mes-aside__title-h">More like this</h2><button type="button" class="mes-aside__flip" aria-label="Move this sidebar to the other side" title="Move sidebar to the other side">&#8644;</button></div><ul class="mes-aside__list"><li><a class="mes-aside__card" href="/feeds"><img class="mes-aside__img mes-aside__img--logo" src="/feeds/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">RSS Feeds: Follow MES Without an Account</span><span class="mes-aside__tag">Tool</span></span></a></li><li><a class="mes-aside__card" href="/ai"><img class="mes-aside__img mes-aside__img--logo" src="/ai/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">MES AI: Free AI Chat or Top Models, Pay per Message in HBD</span><span class="mes-aside__tag">Tool</span></span></a></li><li><a class="mes-aside__card" href="/tools"><img class="mes-aside__img" src="/img/tools-icon.jpg" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">All MES Tools</span><span class="mes-aside__tag">Gallery</span></span></a></li><li><a class="mes-aside__card" href="/percentagecalculator"><img class="mes-aside__img mes-aside__img--logo" src="/percentagecalculator/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">Percentage Calculator</span><span class="mes-aside__tag">Calculator</span></span></a></li></ul></div></aside>
 <!-- /MES-ASIDE -->
 </div>
 
@@ -872,7 +912,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/ping/js/ping.js?v=1" defer></script>
+	<script src="/ping/js/ping.js?v=2" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit
