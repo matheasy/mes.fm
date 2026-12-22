@@ -24,4 +24,4 @@ Made by Math Easy Solutions (mes.fm).
 
 ## What's new (1.2)
 
-Held sideways, the picture now fills the whole screen and no longer slides off the edge. Every pop-up closes with ✕ or a tap outside it. Nothing hides under the phone's camera cut-out. The helicopter flies better and is easier to land.
+Held sideways, the picture now fills the whole screen and no longer slides off the edge. Every pop-up closes with X or a tap outside it. Nothing hides under the phone's camera cut-out. The helicopter flies better and is easier to land.
