@@ -1083,12 +1083,13 @@
 		return { rows: [o.r1, o.r2], cols: [o.c1, o.c2], what: "selection" };
 	}
 	// opts: {nrows, header (true = row 0 / a number n = rows 0..n-1 stay first and are never filtered), hidden(r) (rows left out), sort: {c, dir: 1|-1} | null, filters: [{c, op, v}],
-	//        value(r, c), text(r, c)}. Returns the row indexes to show, in order (null when there is nothing to do).
+	//        keep(r) (rows shown whatever the filters say), value(r, c), text(r, c)}. Returns the row indexes to show, in order (null when there is nothing to do).
 	function viewRows(opts) {
 		var hasF = opts.filters && opts.filters.length, hasS = opts.sort && opts.sort.c != null, hid = opts.hidden;
 		if (!hasF && !hasS && !hid) return null;
 		var start = opts.header === true ? 1 : Math.max(0, opts.header | 0), rows = [];
 		for (var r = start; r < opts.nrows; r++) {
+			if (opts.keep && opts.keep(r)) { rows.push(r); continue; }
 			if (hid && hid(r)) continue;
 			var ok = true;
 			if (hasF) for (var i = 0; i < opts.filters.length; i++) { var f = opts.filters[i]; if (f.r1 != null && (r < f.r1 || r > f.r2)) continue; if (!matchFilter(opts.value(r, f.c), opts.text(r, f.c), f)) { ok = false; break; } }

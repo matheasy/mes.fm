@@ -824,7 +824,12 @@
 			if (any || keep.length) views[n] = { sort: null, filters: keep, rows: null, tov: any ? tov : undefined };
 		});
 	}
-	function afterStruct(old) { resetCalc(); views = {}; keepTov(old); si = Math.min(si, wb.SheetNames.length - 1); dims(); layout(); ensureView(); renderSheets(); clampSel(); }
+	function afterStruct(old) {
+		// the selection counts shown rows: turn it into the sheet's own row before the old view goes, or it lands on another row
+		var ov = old && old[wb.SheetNames[si]], a0 = ov && ov.rows && sel.ar >= 0 ? ov.rows[sel.ar] : null;
+		if (a0 != null) { sel.ar = sel.fr = a0 - base; }
+		resetCalc(); views = {}; keepTov(old); si = Math.min(si, wb.SheetNames.length - 1); dims(); layout(); ensureView(); renderSheets(); clampSel();
+	}
 	function struct(label, fn, soft) {
 		if (editing) commitEdit();
 		var hadView = isSF(), oldViews = Object.assign({}, views);
@@ -862,11 +867,13 @@
 	function finalPositions(changed) { return changed.map(function (p) { return { si: p.s, r: p.r, c: p.c }; }); }
 	// grow: a table that should take in the new rows even though they go just below its last row (Tab in its last cell)
 	function insertRows(at, n, grow) {
+		var v0 = views[wb.SheetNames[si]], filt = n > 0 && !!((v0 && v0.filters && v0.filters.length) || fileTableFilters().filters.length);
 		struct((n > 0 ? "Insert " : "Delete ") + Math.abs(n) + " row" + (Math.abs(n) > 1 ? "s" : ""), function () {
 			var d = data(), name = wb.SheetNames[si];
 			if (n > 0) { while (d.length < at) d.push(undefined); var add = []; for (var i = 0; i < n; i++) add.push(undefined); Array.prototype.splice.apply(d, [at, 0].concat(add)); }
 			else d.splice(at, -n);
 			var rm = ws()["!rows"]; if (rm && rm.length > at) { if (n > 0) Array.prototype.splice.apply(rm, [at, 0].concat(new Array(n))); else rm.splice(at, -n); }
+			if (filt) { rm = ws()["!rows"] || (ws()["!rows"] = []); for (var k = at; k < at + n; k++) rm[k] = { mesNew: true }; }   // stays in view under the filter (rowNew)
 			// a row added at the end of a table: formatting rules that stop at its last data row take in the new rows too (as in Excel)
 			rowGrow = n > 0 ? tablesHere().filter(function (T) { return (T.totals && T.g.e.r === at) || (grow && T.t === grow); }).map(function (T) { return { c1: T.g.s.c, c2: T.g.e.c, r0: T.g.s.r }; }) : null;
 			addOp({ t: "shift", sheet: name, axis: "r", at: at, n: n, grow: rowGrow });
@@ -937,12 +944,22 @@
 		if (!wb) return;
 		var R = selRect(), rows = selectedActualRows().filter(function (r) { return r != null; });
 		var rmin = Math.min.apply(null, rows), rmax = Math.max.apply(null, rows);
-		if (isSF()) { rmin = actualRow(Math.max(R.r1, minRow())); rmax = rmin; }
+		// filtered / sorted: only rows next to each other in the sheet are taken together, never the hidden rows between them
+		var filt = isSF() || fileTableFilters().filters.length > 0 || !!(sx() && (sx().tables || []).some(function (t) { return t.fok === false; })), part = false;
+		if (!rows.length) return;
+		if (filt) { rmin = rmax = rows[0]; for (var q = 1; q < rows.length && rows[q] === rmax + 1; q++) rmax++; part = q < rows.length; }
 		var nrSel = rmax - rmin + 1, ncSel = R.c2 - R.c1 + 1;
 		if (sel.mode === "all") { nrSel = Math.max(1, nRows); ncSel = Math.max(1, nCols); }
-		if (kind === "row-above") insertRows(rmin, sel.mode === "row" ? nrSel : 1);
-		else if (kind === "row-below") insertRows(rmax + 1, sel.mode === "row" ? nrSel : 1);
-		else if (kind === "row-del") { if (nrSel > 1000 && !confirm("Delete " + nf(nrSel) + " rows?")) return; insertRows(rmin, -Math.min(nrSel, Math.max(1, nRows - rmin))); }
+		// the view is worked out again after rows change: put the selection back on the new rows (on what took a deleted row's place)
+		var ac0 = sel.ac, fc0 = sel.fc, mode0 = sel.mode, back = function (at, n) {
+			if (!filt) return;
+			var a = displayRow(at), b = displayRow(at + n - 1); if (a == null) a = drNear(at); if (a == null) return; if (b == null) b = a;
+			select(a, ac0); sel.fr = b; sel.fc = fc0; sel.mode = mode0; clampSel(); showActive(); render();
+		};
+		var nIns = sel.mode === "row" ? nrSel : 1;
+		if (kind === "row-above") { insertRows(rmin, nIns); back(rmin, nIns); }
+		else if (kind === "row-below") { insertRows(rmax + 1, nIns); back(rmax + 1, nIns); }
+		else if (kind === "row-del") { if (nrSel > 1000 && !confirm("Delete " + nf(nrSel) + " rows?")) return; insertRows(rmin, -Math.min(nrSel, Math.max(1, nRows - rmin))); if (sel.mode !== "all") back(rmin, 1); if (part && mode0 !== "all") toast("Deleted " + (nrSel > 1 ? "rows " + (rmin + 1) + " to " + (rmax + 1) : "row " + (rmin + 1)) + ". The other rows you picked have hidden rows between them: delete them separately."); }
 		else if (kind === "col-left") insertCols(R.c1, sel.mode === "col" ? ncSel : 1);
 		else if (kind === "col-right") insertCols(R.c2 + 1, sel.mode === "col" ? ncSel : 1);
 		else if (kind === "col-del") insertCols(R.c1, -ncSel);
@@ -1078,15 +1095,19 @@
 
 	/* ---------- sort / filter view ---------- */
 	function vstate() { var n = wb.SheetNames[si]; return views[n] || (views[n] = { sort: null, filters: [], rows: null }); }
+	// a row inserted while a filter is on shows, empty, until a filter or sort is next changed, as in Excel (the filter used to
+	// hide it at once, so Insert row seemed to do nothing). The mark sits in "!rows", so it moves with its row and with undo
+	function rowNew(w, r) { var m = w["!rows"]; return !!(m && m[r] && m[r].mesNew); }
+	function dropNewRows() { var m = ws()["!rows"]; if (m) for (var r = 0; r < m.length; r++) if (m[r] && m[r].mesNew) { m[r] = Object.assign({}, m[r]); delete m[r].mesNew; } }
 	// keep: true = leave the selection and scroll position alone (hidden rows toggled, freeze changed, file loaded)
 	function computeView(keep) {
-		setFrozen();
-		var v = vstate(), d = data(), hid = !S.showHidden && hiddenCounts().r > 0, ar = keep ? actualRow(sel.ar) : null;
+		setFrozen(); if (!keep) dropNewRows();
+		var v = vstate(), d = data(), w = ws(), hid = !S.showHidden && hiddenCounts().r > 0, ar = keep ? actualRow(sel.ar) : null;
 		// the file's table filters are judged by the rows' values (with the filters set here: a row must pass them all)
 		var ff = fileTableFilters();
 		var tf = (v.tov ? Object.keys(v.tov).map(function (k) { return v.tov[k]; }) : []).concat(ff.ranges);
 		var hidFn = function (r) { if (!rowHid(r)) return false; for (var i = 0; i < tf.length; i++) if (r >= tf[i][0] && r <= tf[i][1]) return false; return true; };
-		var rows = X.viewRows({ nrows: nRows, header: base, sort: v.sort, filters: v.filters.concat(ff.filters), hidden: hid ? hidFn : null,
+		var rows = X.viewRows({ nrows: nRows, header: base, sort: v.sort, filters: v.filters.concat(ff.filters), hidden: hid ? hidFn : null, keep: function (r) { return rowNew(w, r); },
 			value: function (r, c) { var row = d[r]; return X.cellValue(row ? row[c] : undefined); },
 			text: function (r, c) { var row = d[r]; return disp(row ? row[c] : undefined); } });
 		if (rows && base) rows.splice(0, base);
@@ -1132,8 +1153,8 @@
 	}
 	$("xl-fadd").onclick = addFilter;
 	$("xl-fval").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); addFilter(); } });
-	$("xl-fchips").addEventListener("click", function (e) { var b = e.target.closest("[data-rm]"); if (!b) return; var v = vstate(), w = b.getAttribute("data-rm"); if (w === "sort") v.sort = null; else v.filters.splice(+w, 1); computeView(true); });
-	$("xl-fclear").onclick = function () { var v = vstate(); v.sort = null; v.filters = []; v.tov = null; computeView(true); };
+	$("xl-fchips").addEventListener("click", function (e) { var b = e.target.closest("[data-rm]"); if (!b) return; var v = vstate(), w = b.getAttribute("data-rm"); if (w === "sort") v.sort = null; else v.filters.splice(+w, 1); dropNewRows(); computeView(true); });
+	$("xl-fclear").onclick = function () { var v = vstate(); v.sort = null; v.filters = []; v.tov = null; dropNewRows(); computeView(true); };
 	// freeze panes: top row, first column, at the selected cell, as in the file, or none
 	function setFreeze(kind) {
 		if (!wb) return;
@@ -2637,7 +2658,7 @@
 			var d = w["!data"] || [], m = w["!rows"] || (w["!rows"] = []);
 			ff.ranges.forEach(function (g) {
 				for (var r = g[0]; r <= g[1]; r++) {
-					var row = d[r], ok = ff.filters.every(function (f) { return r < f.r1 || r > f.r2 || X.matchFilter(X.cellValue(row ? row[f.c] : undefined), disp(row ? row[f.c] : undefined), f); });
+					var row = d[r], ok = rowNew(w, r) || ff.filters.every(function (f) { return r < f.r1 || r > f.r2 || X.matchFilter(X.cellValue(row ? row[f.c] : undefined), disp(row ? row[f.c] : undefined), f); });
 					var o = m[r], was = !!(o && o.hidden); if (was === !ok) continue;
 					o = m[r] = Object.assign({}, o || {}); if (ok) delete o.hidden; else o.hidden = true;
 				}
@@ -3487,6 +3508,7 @@
 		var first = t.g.s.r + (t.header ? 1 : 0), last = t.g.e.r - (t.totals ? 1 : 0);
 		if (last <= first) return;
 		struct("Sort table", function () {
+			dropNewRows();
 			var d = data(), rows = [], changed = [], i;
 			for (i = first; i <= last; i++) rows.push({ i: i, row: d[i] ? d[i].slice() : [], key: X.cellValue(d[i] ? d[i][c] : undefined) });
 			var rank = function (v) { return v == null || v === "" ? 3 : typeof v === "number" ? 0 : typeof v === "boolean" ? 2 : 1; };
@@ -3526,7 +3548,7 @@
 		var hr = t.g.s.r, I = scrollInfo(), d0 = hr >= base ? displayRow(hr) : null, off = d0 != null ? YD(d0) - I.P : null, st0 = scroll.scrollTop;
 		var gy0 = scroll.getBoundingClientRect().top;   // the filter line above the grid may appear / go: keep the grid still on the page too
 		if (d0 != null) sel = { ar: d0, ac: c, fr: d0, fc: c, mode: "" };
-		computeView(true);
+		dropNewRows(); computeView(true);
 		var d1 = hr >= base ? displayRow(hr) : null;
 		if (off != null && d1 != null) {
 			var J = scrollInfo(), P = Math.max(0, YD(d1) - off);

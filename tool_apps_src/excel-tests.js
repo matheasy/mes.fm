@@ -195,6 +195,7 @@ eq(X.fmtBytes(2048), "2.0 KB", "fmtBytes");
 	eq(X.viewRows(opts(ff.filters.concat([{ c: 1, op: "in", vals: ["A"], t: "T1", r1: 1, r2: 6 }]))), [0, 2, 6], "file filter AND a filter set here");
 	eq(X.tableFileFilters(tables, { T1: [1, 6] }).filters.length, 0, "a table whose filter was changed here: its file filter is no longer used");
 	eq(X.tableFileFilters([Object.assign({}, tables[0], { fok: false })], null).filters.length, 0, "custom / date filters the page can't read: hidden flags still used");
+	eq(X.viewRows(Object.assign(opts(ff.filters), { keep: function (r) { return r === 5; } })), [0, 2, 3, 5, 6], "a row just inserted shows although the filter does not match it");
 	eq(X.matchFilter("", "", { op: "fin", vals: [], blank: true }), true, "fin: blanks ticked");
 	eq(X.matchFilter("", "", { op: "fin", vals: ["x"], blank: false }), false, "fin: blanks not ticked");
 })();
