@@ -187,3 +187,7 @@ html.pd-win-on #hdrBarTab, html.pd-win-on #compact-nav, html.pd-win-on .mes-bott
 .pd-whens small {opacity:0.7;font-weight:400;margin-left:0.4em;}
 .pd-dlg input[type=date], .pd-dlg input[type=time] {color-scheme:dark;background:var(--pd-field);color:var(--pd-text);border:1px solid var(--pd-line);border-radius:0.35em;padding:0.4em 0.5em;font:inherit;}
 .pd-opts .pd-when {white-space:nowrap;}
+
+/* the desktop downloads under the editor: the editor's own button reset had made them white on white */
+#pd-dlrow a.tu-btn {display:inline-block;padding:0.55em 1em;border-radius:0.35em;background:#c02f35;border-color:#c02f35;color:#fff !important;text-decoration:none !important;font-weight:700;margin:0 0.3em 0.4em 0;} #pd-dlrow a.tu-btn:hover {background:#9c2329;border-color:#9c2329;}
+html body.dark-mode p#pd-dlrow a.tu-btn {background:#c02f35;border-color:#c02f35;color:#fff !important;}

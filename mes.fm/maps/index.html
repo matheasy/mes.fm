@@ -219,6 +219,8 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 	.tu-btn {cursor:pointer;padding:0.5em 0.95em;border-radius:0.35em;border:0.125em solid var(--accent);background:#fff;color:var(--accent);font-size:0.9em;line-height:1.1;}
 	.tu-btn:hover {background:var(--accent);color:#fff;}
 	.tu-btn--primary {background:var(--accent);color:#fff;}
+	.tu a.tu-btn--primary, .tu a.tu-btn--primary:hover {color:#fff;}   /* a link styled as the main button: ".tu a" made it accent on accent */
+	body.dark-mode .tu a.tu-btn--primary, body.dark-mode .tu a.tu-btn--primary:hover {color:#0b1416;}
 	.tu-btn--primary:hover {background:var(--accent-dark);border-color:var(--accent-dark);}
 	.tu-btn--ghost {border-color:#c3c9d2;color:#555;}
 	.tu-btn--ghost:hover {background:#eef1f5;color:#222;border-color:#c3c9d2;}
@@ -586,6 +588,7 @@ html body.dark-mode #mp.mp-filled .mp-ftools {background:#15181d;}
 #mp.mp-filled .mp-tabs {scrollbar-width:none;}
 #mp.mp-filled .mp-tabs::-webkit-scrollbar {display:none;}
 #mp.mp-small.mp-filled .mp-legend {font-size:0.68em;line-height:1.45;padding:0.25em 0.55em;max-width:min(62%, calc(100% - 60px));opacity:.92;}
+	html body #mp .mp-pop, html body.dark-mode #mp .mp-pop {color:#1d1c20;}
 
 
 	@media print {

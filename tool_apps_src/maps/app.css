@@ -279,3 +279,4 @@ html body.dark-mode #mp.mp-filled .mp-ftools {background:#15181d;}
 #mp.mp-filled .mp-tabs {scrollbar-width:none;}
 #mp.mp-filled .mp-tabs::-webkit-scrollbar {display:none;}
 #mp.mp-small.mp-filled .mp-legend {font-size:0.68em;line-height:1.45;padding:0.25em 0.55em;max-width:min(62%, calc(100% - 60px));opacity:.92;}
+	html body #mp .mp-pop, html body.dark-mode #mp .mp-pop {color:#1d1c20;}

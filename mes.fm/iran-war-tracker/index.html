@@ -219,6 +219,8 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 	.tu-btn {cursor:pointer;padding:0.5em 0.95em;border-radius:0.35em;border:0.125em solid var(--accent);background:#fff;color:var(--accent);font-size:0.9em;line-height:1.1;}
 	.tu-btn:hover {background:var(--accent);color:#fff;}
 	.tu-btn--primary {background:var(--accent);color:#fff;}
+	.tu a.tu-btn--primary, .tu a.tu-btn--primary:hover {color:#fff;}   /* a link styled as the main button: ".tu a" made it accent on accent */
+	body.dark-mode .tu a.tu-btn--primary, body.dark-mode .tu a.tu-btn--primary:hover {color:#0b1416;}
 	.tu-btn--primary:hover {background:var(--accent-dark);border-color:var(--accent-dark);}
 	.tu-btn--ghost {border-color:#c3c9d2;color:#555;}
 	.tu-btn--ghost:hover {background:#eef1f5;color:#222;border-color:#c3c9d2;}
@@ -506,6 +508,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	html body.dark-mode #iw .maplibregl-popup-anchor-bottom .maplibregl-popup-tip, html body.dark-mode #iw .maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip, html body.dark-mode #iw .maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip {border-top-color:#1b222b;}
 	html body.dark-mode #iw .maplibregl-popup-anchor-left .maplibregl-popup-tip {border-right-color:#1b222b;}
 	html body.dark-mode #iw .maplibregl-popup-anchor-right .maplibregl-popup-tip {border-left-color:#1b222b;}
+	html body #iw .maplibregl-ctrl-attrib, html body #iw .maplibregl-ctrl-attrib-inner {color:#333;} html body #iw .maplibregl-ctrl-attrib a {color:#1a4f8a;}
 
 
 	@media print {

@@ -188,3 +188,6 @@
 	html body.dark-mode #sr.sr .sr-kbtn {background:#2a2f37;border-color:#4a515c;color:#e6e9ee;}
 	html body.dark-mode #sr.sr .sr-kbtn.is-wait {border-color:#f87171;color:#f87171;}
 	#sr .sr-opts .tu-field > label, #sr .sr-keys .sr-chk {color:inherit;text-transform:none;letter-spacing:normal;font-size:0.92em;font-weight:400;}
+	/* the site reset paints key names #333 on the black key */
+	#sr kbd {color:#fff;background:#333a44;border:1px solid #5b6572;border-radius:0.3em;padding:0.05em 0.4em;box-shadow:none;}
+	html body #sr .sr-empty :is(span, p, b, div) {color:inherit;}

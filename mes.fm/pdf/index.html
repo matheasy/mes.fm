@@ -219,6 +219,8 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 	.tu-btn {cursor:pointer;padding:0.5em 0.95em;border-radius:0.35em;border:0.125em solid var(--accent);background:#fff;color:var(--accent);font-size:0.9em;line-height:1.1;}
 	.tu-btn:hover {background:var(--accent);color:#fff;}
 	.tu-btn--primary {background:var(--accent);color:#fff;}
+	.tu a.tu-btn--primary, .tu a.tu-btn--primary:hover {color:#fff;}   /* a link styled as the main button: ".tu a" made it accent on accent */
+	body.dark-mode .tu a.tu-btn--primary, body.dark-mode .tu a.tu-btn--primary:hover {color:#0b1416;}
 	.tu-btn--primary:hover {background:var(--accent-dark);border-color:var(--accent-dark);}
 	.tu-btn--ghost {border-color:#c3c9d2;color:#555;}
 	.tu-btn--ghost:hover {background:#eef1f5;color:#222;border-color:#c3c9d2;}
@@ -495,6 +497,10 @@ html.pd-win-on #hdrBarTab, html.pd-win-on #compact-nav, html.pd-win-on .mes-bott
 .pd-dlg input[type=date], .pd-dlg input[type=time] {color-scheme:dark;background:var(--pd-field);color:var(--pd-text);border:1px solid var(--pd-line);border-radius:0.35em;padding:0.4em 0.5em;font:inherit;}
 .pd-opts .pd-when {white-space:nowrap;}
 
+/* the desktop downloads under the editor: the editor's own button reset had made them white on white */
+#pd-dlrow a.tu-btn {display:inline-block;padding:0.55em 1em;border-radius:0.35em;background:#c02f35;border-color:#c02f35;color:#fff !important;text-decoration:none !important;font-weight:700;margin:0 0.3em 0.4em 0;} #pd-dlrow a.tu-btn:hover {background:#9c2329;border-color:#9c2329;}
+html body.dark-mode p#pd-dlrow a.tu-btn {background:#c02f35;border-color:#c02f35;color:#fff !important;}
+
 
 	@media print {
 		.header, .info-bar-container, .side-bar, #footer, #comments-button, #comments-box, .color-box { display:none !important; }
@@ -629,6 +635,8 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode #pd .pd-bm-del:hover{border-color:#b20e00}
 	body.dark-mode #pd .pd-bmr-n mark{color:#eeeeee}
 	body.dark-mode #pd .pd-bmr-tools .pd-bmr-del:hover{border-color:#b20e00}
+	body.dark-mode #pd-dlrow a.tu-btn{border-color:#cd3239}
+	body.dark-mode #pd-dlrow a.tu-btn:hover{border-color:#d02f37}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
@@ -1032,7 +1040,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:1
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/cloud-files.js?v=3" defer></script><script src="/main_js/link-open.js?v=2" defer></script><script src="/main_js/find-bar.js?v=1" defer></script><script src="/pdf/js/pdf.js?v=40" defer></script>
+	<script src="/main_js/cloud-files.js?v=3" defer></script><script src="/main_js/link-open.js?v=2" defer></script><script src="/main_js/find-bar.js?v=1" defer></script><script src="/pdf/js/pdf.js?v=41" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

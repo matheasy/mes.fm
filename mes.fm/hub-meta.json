@@ -278,7 +278,7 @@
 },
 "/darkroom":{
 "added":"2026-11-14",
-"updated":"2026-11-16",
+"updated":"2026-12-22",
 "type":"Tool"
 },
 "/database":{
@@ -508,12 +508,12 @@
 },
 "/gta":{
 "added":"2026-11-07",
-"updated":"2026-11-19",
+"updated":"2026-12-22",
 "type":"Game"
 },
 "/gta-stunt-jump-simulator":{
 "added":"2026-11-07",
-"updated":"2026-11-19",
+"updated":"2026-12-22",
 "type":"Simulation"
 },
 "/gyroscope-simulator":{
@@ -563,7 +563,7 @@
 },
 "/hutchison-effect-simulator":{
 "added":"2026-10-26",
-"updated":"2026-11-12",
+"updated":"2026-12-22",
 "type":"Simulation"
 },
 "/ideal-weight-calculator":{
@@ -603,7 +603,7 @@
 },
 "/iran-war-tracker":{
 "added":"2026-12-10",
-"updated":"2026-12-12",
+"updated":"2026-12-22",
 "type":"Tool"
 },
 "/julia-set-explorer":{
@@ -933,7 +933,7 @@
 },
 "/quantum-calculator":{
 "added":"2026-11-10",
-"updated":"2026-11-10",
+"updated":"2026-12-22",
 "type":"Calculator"
 },
 "/quantum-computing":{
@@ -1028,7 +1028,7 @@
 },
 "/sfx":{
 "added":"2026-11-28",
-"updated":"2026-11-28",
+"updated":"2026-12-22",
 "type":"Tool"
 },
 "/shapes-calculator":{

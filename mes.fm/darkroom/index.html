@@ -219,6 +219,8 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 	.tu-btn {cursor:pointer;padding:0.5em 0.95em;border-radius:0.35em;border:0.125em solid var(--accent);background:#fff;color:var(--accent);font-size:0.9em;line-height:1.1;}
 	.tu-btn:hover {background:var(--accent);color:#fff;}
 	.tu-btn--primary {background:var(--accent);color:#fff;}
+	.tu a.tu-btn--primary, .tu a.tu-btn--primary:hover {color:#fff;}   /* a link styled as the main button: ".tu a" made it accent on accent */
+	body.dark-mode .tu a.tu-btn--primary, body.dark-mode .tu a.tu-btn--primary:hover {color:#0b1416;}
 	.tu-btn--primary:hover {background:var(--accent-dark);border-color:var(--accent-dark);}
 	.tu-btn--ghost {border-color:#c3c9d2;color:#555;}
 	.tu-btn--ghost:hover {background:#eef1f5;color:#222;border-color:#c3c9d2;}
@@ -487,6 +489,8 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	}
 	/* dark page: restate (the derived dark block rewrites custom properties) */
 	html body.dark-mode #dr.dr {--dr-bg:#121214;--dr-p1:#1c1c20;--dr-p2:#24242a;--dr-p3:#2c2c33;--dr-line:#36363e;--dr-text:#e6e6ea;--dr-dim:#9a9aa6;--dr-faint:#6c6c78;--dr-acc:#e8922a;--dr-acc2:#f5b35b;--dr-accfg:#1a1206;--dr-field:#0e0e10;--dr-stage:#0b0b0c;--dr-sel:rgba(232,146,42,0.22);--dr-selline:#e8922a;--dr-shadow:rgba(0,0,0,0.55);--dr-scrim:rgba(0,0,0,0.6);--dr-star:#f5c518;--dr-pick:#f2f2f2;--dr-rej:#ff6b6b;--dr-ok:#57c785;--dr-hi:#ffffff;--dr-lo:#000000;--dr-thumb:#1a1a1e;background:var(--dr-bg);color:var(--dr-text);border-color:var(--dr-line);}
+	html body #dr .dr-b--pri, html body.dark-mode #dr .dr-b--pri {color:#1c1206;}
+	html body #dr .dr-seg button[aria-pressed="true"], html body.dark-mode #dr .dr-seg button[aria-pressed="true"] {color:#1c1206;}
 
 
 	@media print {

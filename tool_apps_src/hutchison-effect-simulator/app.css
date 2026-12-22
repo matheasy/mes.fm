@@ -194,3 +194,4 @@
 	#hx.hx-strip .hx-ministrip #hx-mshow {min-height:52px;font-size:1.15em;background:var(--hx-yel);border-color:var(--hx-yel);color:var(--hx-lo);}
 	#hx .hx-showpill {font-size:0.85em;min-height:2.5em;background:var(--hx-yel);border-color:var(--hx-yel);color:var(--hx-lo);font-weight:700;opacity:1;}
 	@media (max-width:560px) {#hx .hx-tb #hx-side {display:none;}}
+	html body #hx .hx-stage i {color:inherit;}

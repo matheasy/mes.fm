@@ -434,3 +434,4 @@
 	/* pen tablet: the mouse types and clicks while a pen tool is picked for the pen */
 	#nt.nt-inking.nt-mtype .nt-page {cursor:auto; touch-action:auto;}
 	#nt.nt-inking.nt-mtype .nt-blk, #nt.nt-inking.nt-mtype .nt-head {pointer-events:auto;}
+	html body #nt button u, html body #nt button s, html body #nt button i {color:inherit;}
