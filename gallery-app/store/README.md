@@ -21,7 +21,7 @@ Web change first: `python3 build_tool_apps.py --only=gallery,watch --apply`, the
 
 ## Store state (2026-12-21): records made, nothing submitted yet
 - Android key `~/keystores/gallery-release.jks` (alias gallery, passwords in android/keystore.properties + `~/keystores/gallery-keystore.properties.bak`).
-- App Store Connect: "MES Gallery: Photos & Videos", id **6850480337**, SKU mes-gallery, bundle fm.mes.gallery. 1.0.0 with build 2 attached (build 1 has the month-count bug), texts, 4 screenshots,
+- App Store Connect: "MES Gallery: Photos & Videos", id **6850480337**, SKU mes-gallery, bundle fm.mes.gallery. 1.0.0 with build 3 attached (1 has the month-count bug; 1 and 2 lack the camera / microphone texts, so Take Video in the file picker would crash), texts, 4 screenshots,
   free, 174 countries (no China mainland), age answers copied from MES Scanner except web access = yes (Watch tab), automatic release. Privacy answer "no data collected" saved, not published.
   Left: content rights statement (App Information), publish App Privacy, Add for Review.
 - Google Play: app id **4973525480099801267**. Listing, declarations (incl. photo and video permissions), Alpha track (mes-android-testers, 173 countries), draft release 1 (1.0.0) with the signed bundle.

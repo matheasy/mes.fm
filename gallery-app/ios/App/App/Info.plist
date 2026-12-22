@@ -107,6 +107,12 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>MES Gallery uses the camera only when you choose to take a photo or video to open in the app. It stays on this device.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>MES Gallery records sound only when you choose to take a video to open in the app. It stays on this device.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>MES Gallery adds a picture or video to your Photos only when you choose to save it there.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>MES Gallery shows your photos and videos, searches them and moves the ones you choose to Recently Deleted. They stay on your phone: nothing is uploaded.</string>
 	<key>PHPhotoLibraryPreventAutomaticLimitedAccessAlert</key>
