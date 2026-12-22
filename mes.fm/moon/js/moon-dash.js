@@ -30,7 +30,10 @@
   // ---------- units ----------
   var UKEY = 'mes-moon:unit';
   var unit = lsGet(UKEY);
-  if (unit !== 'C' && unit !== 'F') unit = /^en-US/i.test(navigator.language || '') ? 'F' : 'C';
+  if (unit !== 'C' && unit !== 'F') {   // by where the device's clock is, not the browser's language (many browsers in Canada say en-US); same list as /weather's lib.js
+    var myTz = ''; try { myTz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { /* the language decides */ }
+    unit = (myTz ? /^(US\/|America\/(New_York|Detroit|Chicago|Menominee|Denver|Boise|Phoenix|Los_Angeles|Anchorage|Juneau|Sitka|Metlakatla|Yakutat|Nome|Adak|Puerto_Rico|St_Thomas|Indiana(polis|\/)|Louisville|Kentucky\/|North_Dakota\/)|Pacific\/(Honolulu|Guam|Saipan|Pago_Pago))/.test(myTz) : /^en-US/i.test(navigator.language || '')) ? 'F' : 'C';
+  }
   function tv(f) { return f == null || isNaN(f) ? null : unit === 'F' ? Math.round(f) : Math.round((f - 32) / 1.8); }
   function tS(f) { var v = tv(f); return v == null ? '—' : v + '°'; }
   function tSU(f) { var v = tv(f); return v == null ? '—' : v + '°' + unit; }

@@ -1,4 +1,5 @@
 	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<div data-web><nav class="mes-snav" data-set="sky" data-cur="weather" aria-label="Sky and weather pages"><a href="/weather">Weather</a> <a href="/moon">Moon &amp; sky</a> <a href="/solstice">Solstice</a> <a href="/solar-system-today">Solar system</a></nav><script src="/main_js/stat-nav.js"></script></div>
 	<div class="tu wx" id="wx">
 		<form class="wx-search" id="wx-sform" role="search" autocomplete="off">
 			<div class="wx-sbox">
@@ -14,7 +15,12 @@
 			<div class="wx-top">
 				<h2 class="wx-place"><span id="wx-name">&hellip;</span> <small id="wx-region"></small></h2>
 				<button type="button" class="tu-btn tu-btn--ghost wx-star" id="wx-star" aria-pressed="false">&#x2606; Save place</button>
+				<span class="wx-tabs wx-ut" id="wx-ut" role="group" aria-label="Temperature in"></span>
+				<button type="button" class="tu-btn tu-btn--ghost" id="wx-ub" aria-expanded="false" aria-controls="wx-set">&#x2699;&#xFE0E; Units</button>
 				<span class="wx-vb" id="wx-vb"></span>
+			</div>
+			<div class="wx-card wx-set" id="wx-set" hidden>
+				<div class="wx-units" id="wx-units"></div>
 			</div>
 			<div id="wx-alerts" class="wx-alerts"></div>
 			<div class="wx-cols" id="wx-cols" aria-busy="true">
@@ -28,12 +34,16 @@
 						<div class="wx-chead">
 							<div class="wx-tabs" id="wx-metrics" role="group" aria-label="What the chart shows"></div>
 							<div class="wx-tabs wx-tabs--r" id="wx-ranges" role="group" aria-label="How far the chart goes"></div>
+							<span class="wx-vb" id="wx-cb"></span>
 						</div>
 						<div class="wx-read" id="wx-read" aria-live="off"></div>
 						<div class="wx-chart" id="wx-chart" tabindex="0" role="img" aria-label="Forecast chart. Left and right arrow keys move along it."></div>
 						<div class="wx-hours" id="wx-hours" tabindex="0" aria-label="Hour by hour"></div>
 					</div>
-					<div class="wx-card" id="wx-days" hidden></div>
+					<div class="wx-card" id="wx-days" hidden>
+						<div class="wx-dhead"><b>Day by day</b><span class="wx-tabs" data-lay="days" role="group" aria-label="How the days are laid out"></span><span class="wx-vb" id="wx-db"></span></div>
+						<div class="wx-dlist" id="wx-dlist"></div>
+					</div>
 				</div>
 			</div>
 			<div class="wx-foot">
@@ -44,12 +54,9 @@
 			<p class="wx-credit">Forecast: based on data from <a href="https://api.met.no/" target="_blank" rel="noopener">MET Norway</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>), worded and charted by MES. Warnings: US National Weather Service, <a href="https://eccc-msc.github.io/open-data/licence/readme_en/" target="_blank" rel="noopener">Environment and Climate Change Canada</a>, MET Norway. Towns: <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> (CC BY 4.0).</p>
 		</section>
 
-		<details class="wx-card wx-set" id="wx-set">
-			<summary>Units <span id="wx-setsum"></span></summary>
-			<div class="wx-units" id="wx-units"></div>
-		</details>
 		<details class="wx-card wx-tbl" id="wx-tbl">
 			<summary>Every hour as a table</summary>
+			<div class="wx-dhead"><span class="wx-tabs" data-lay="tbl" role="group" aria-label="How the table is laid out"></span><span class="wx-vb" id="wx-tb"></span></div>
 			<div class="tu-table-wrap" id="wx-tblbox" tabindex="0" aria-label="Forecast table"></div>
 		</details>
 		<p class="wx-more" data-web>Looking for moonrise, planets and tonight's sky? See <a href="/moon">MES Moon, Sun and Planets</a>. Longest and shortest days: <a href="/solstice">Solstice</a>.</p>

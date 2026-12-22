@@ -39,6 +39,19 @@
 		["prep", "/stream-prep", "Stream prep", 1],
 		["seo", "/seo", "SEO Checker"]   // last: rarely opened (owner, 2026-12-02)
 	];
+	/* a second strip in the same look: the sky and weather pages (<nav class="mes-snav" data-set="sky" data-cur="moon">) */
+	var SETS = { sky: [
+		["weather", "/weather", "Weather"],
+		["moon", "/moon", "Moon & sky"],
+		["solstice", "/solstice", "Solstice & seasons"],
+		["solar", "/solar-system-today", "Solar system"],
+		["curve", "/earth-curvature-calculator", "Earth's curve"],
+		["maps", "/maps", "Maps"],
+		["flights", "/flights", "Flights"]
+	] };
+	I.weather = '<path d="M7 18h10a4 4 0 0 0 .6-7.960A6 6 0 0 0 6 11.200 3.500 3.500 0 0 0 7 18z"/>'; I.moon = '<path d="M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z"/>';
+	I.solstice = '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'; I.solar = '<circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="4.500" transform="rotate(-25 12 12)"/>';
+	I.curve = '<path d="M2 17c6-7 14-7 20 0"/><path d="M12 11V5"/>'; I.maps = '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>'; I.flights = '<path d="m3 13 18-8-7 16-3-6z"/>';
 	var CSS = [
 		".mes-snav{display:flex;flex-wrap:wrap;align-items:center;gap:3px;margin:0 0 1em;padding:4px;border-radius:12px;background:#eef2f7;border:1px solid #dde3ec;overflow-x:auto;scrollbar-width:thin;-webkit-overflow-scrolling:touch;font-size:0.9rem;line-height:1.2;}",
 		".mes-snav *{color:inherit;}",
@@ -51,13 +64,13 @@
 		"nav.mes-snav a.mes-snav-a.mes-snav-x{color:#5d6878;font-weight:400;}",
 		"nav.mes-snav a.mes-snav-x svg{width:.85em;height:.85em;opacity:.7;}",
 		".mes-snav .mes-snav-own{flex:0 0 auto;font-size:.72em;text-transform:uppercase;letter-spacing:.06em;color:#7a8594;padding:0 .2em 0 .3em;}",
-		"html body.dark-mode nav.mes-snav{background:#1d2430;border-color:#2e3848;}",
-		"html body.dark-mode nav.mes-snav a.mes-snav-a{color:#c5cfdc;}",
-		"html body.dark-mode nav.mes-snav a.mes-snav-a:hover{background:#2a3444;color:#ffffff;}",
-		"html body.dark-mode nav.mes-snav a.mes-snav-a.is-cur{background:#2f5fa8;color:#ffffff;box-shadow:inset 0 -2px 0 #8cc0ff;}",
-		"html body.dark-mode nav.mes-snav a.mes-snav-a.mes-snav-x{color:#9aa6b6;}",
-		"html body.dark-mode nav.mes-snav .mes-snav-sep{background:#3a4556;}",
-		"html body.dark-mode nav.mes-snav .mes-snav-own{color:#8793a3;}",
+		"html body:is(.dark-mode,.dark) nav.mes-snav{background:#1d2430;border-color:#2e3848;}",
+		"html body:is(.dark-mode,.dark) nav.mes-snav a.mes-snav-a{color:#c5cfdc;}",
+		"html body:is(.dark-mode,.dark) nav.mes-snav a.mes-snav-a:hover{background:#2a3444;color:#ffffff;}",
+		"html body:is(.dark-mode,.dark) nav.mes-snav a.mes-snav-a.is-cur{background:#2f5fa8;color:#ffffff;box-shadow:inset 0 -2px 0 #8cc0ff;}",
+		"html body:is(.dark-mode,.dark) nav.mes-snav a.mes-snav-a.mes-snav-x{color:#9aa6b6;}",
+		"html body:is(.dark-mode,.dark) nav.mes-snav .mes-snav-sep{background:#3a4556;}",
+		"html body:is(.dark-mode,.dark) nav.mes-snav .mes-snav-own{color:#8793a3;}",
 		"@media (max-width:600px){.mes-snav{flex-wrap:nowrap;font-size:0.86rem;margin-left:-2px;margin-right:-2px;}.mes-snav a.mes-snav-a{padding:0.5em 0.7em;}}",
 		"@media print{.mes-snav{display:none;}}"
 	].join("\n");
@@ -72,17 +85,17 @@
 	function build(nav) {
 		if (!nav || nav.__snav) return;
 		nav.__snav = 1;
-		var cur = nav.getAttribute("data-cur") || "";
+		var cur = nav.getAttribute("data-cur") || "", LIST = SETS[nav.getAttribute("data-set")] || PAGES;
 		var owner = false;
 		try { owner = localStorage.getItem("mes-owner") === "1"; } catch (e) {}
-		PAGES.forEach(function (p) { if (p[0] === cur && p[3]) { owner = true; try { localStorage.setItem("mes-owner", "1"); } catch (e) {} } });   // a private page = the owner: show the owner tabs on the public pages too
+		LIST.forEach(function (p) { if (p[0] === cur && p[3]) { owner = true; try { localStorage.setItem("mes-owner", "1"); } catch (e) {} } });   // a private page = the owner: show the owner tabs on the public pages too
 		var extras = [].slice.call(nav.querySelectorAll("a.mes-snav-x")).map(function (a) {
 			return { href: a.getAttribute("href"), text: a.textContent.trim(), ext: /^https?:/i.test(a.getAttribute("href") || "") };
 		});
 		var h = "", sepDone = false;
 		// p[4] = a mes.fm-only page: left out on other sites that share this strip (alpinewestcreative.com)
 		var mesHost = /(^|\.)mes\.fm$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
-		PAGES.forEach(function (p) {
+		LIST.forEach(function (p) {
 			if (p[3] && !owner) return;
 			if (p[4] && !mesHost) return;
 			if (p[3] && !sepDone) { h += '<span class="mes-snav-sep" aria-hidden="true"></span>'; sepDone = true; }

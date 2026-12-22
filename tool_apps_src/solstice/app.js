@@ -323,11 +323,25 @@
 		var tl = lab("tilt", st.tilt.toFixed(st.tilt % 1 ? 1 : 0) + "°", "so-lab--t");
 		if (st.show.axis) { var e2 = st.tilt * D2R / 2, lp = new THREE.Vector3(0.25, Math.cos(e2) * 1.2, -Math.sin(e2) * 1.2); placeLab(tl, V.E.g.position.clone().add(lp), 22, 0); } else tl.style.display = "none";
 		(V.monthPos || []).forEach(function (p, i) { var el = lab("m" + i, MONTHS[i], "so-lab--m"); if (st.show.months) placeLab(el, p); else el.style.display = "none"; });
+		tidyLabs();
+	}
+	/* labels never lie on top of each other: the important ones first, a crowded one shrinks to its name, then goes */
+	var ORDER = ["earth", "g270", "g90", "g0", "g180", "sun", "apperi", "apaph", "tilt"];
+	function tidyLabs() {
+		var ids = ORDER.concat(Object.keys(labs).filter(function (k) { return ORDER.indexOf(k) < 0; })), took = [], on = [];
+		ids.forEach(function (k) { var el = labs[k]; if (!el) return; el.classList.remove("is-short"); el.style.visibility = ""; if (el.style.display !== "none") on.push(el); });
+		var free = function (r) { return took.every(function (q) { return r.right < q.left + 2 || r.left > q.right - 2 || r.bottom < q.top + 2 || r.top > q.bottom - 2; }); };
+		var box = on.map(function (el) { return el.getBoundingClientRect(); });
+		on.forEach(function (el, i) {
+			var r = box[i];
+			if (!free(r) && el.children.length > 1) { el.classList.add("is-short"); r = el.getBoundingClientRect(); }
+			if (free(r)) took.push(r); else el.style.visibility = "hidden";
+		});
 	}
 
 	/* ---------- the readouts ---------- */
 	function hud() {
-		var el = $("so-hud"); el.hidden = !st.show.hud; if (!st.show.hud) return;
+		var el = $("so-hud"); $("so-hudw").hidden = !st.show.hud; $("so-hudon").hidden = !!st.show.hud; if (!st.show.hud) return;
 		var s = sunNow(), d = declNow(), c = S.circles(st.tilt), north = S.seasonAt(s.lon), southS = S.seasonAt(s.lon, true);
 		var where = Math.abs(d) < 0.3 ? "the equator" : S.fmtLat(d);
 		if (Math.abs(Math.abs(d) - st.tilt) < 0.25 && st.tilt > 0.5) where += d > 0 ? " (Tropic of Cancer)" : " (Tropic of Capricorn)";
@@ -530,6 +544,8 @@
 	$("so-shape").addEventListener("change", function () { st.ex = +this.value || 1; save(); noteText(); if (V) { buildYearThings(new Date(t).getFullYear()); updateScene(); } refresh(); });
 	noteText();
 	$("so-cam").addEventListener("click", function (e) { var b = e.target.closest("[data-c]"); if (b) setCam(b.getAttribute("data-c")); });
+	// the box's own ✕ and the small button that brings it back both use the "Info box" tick of the Show menu
+	["so-hudx", "so-hudon"].forEach(function (id, i) { $(id).onclick = function () { var cb = root.querySelector('[data-s="hud"]'); cb.checked = !!i; cb.dispatchEvent(new Event("change", { bubbles: true })); $(i ? "so-hudx" : "so-hudon").focus({ preventScroll: true }); }; });
 	[].forEach.call(root.querySelectorAll("[data-s]"), function (cb) {
 		var k = cb.getAttribute("data-s"); cb.checked = st.show[k] !== false;
 		cb.addEventListener("change", function () { st.show[k] = cb.checked; save(); refresh(); updateLabels(); });

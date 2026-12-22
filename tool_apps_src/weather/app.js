@@ -13,9 +13,12 @@
 	function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 	function place(p) { var c = p && W.cell(p.lat, p.lon); return c ? { lat: c.lat, lon: c.lon, n: W.cleanName(p.n) || c.lat + ", " + c.lon, r: W.cleanName(p.r) } : null; }
 
-	var S = rd(KEY, {}), U = W.cleanUnits(S.u, navigator.language), FC = rd(FKEY, {});
+	var TZ = ""; try { TZ = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { /* the language decides */ }
+	// S.up = the units the person picked themselves; until then they follow where the device's clock is (before 2026-12-22 a guess was saved as if picked)
+	var S = rd(KEY, {}); S.up = S.up && typeof S.up === "object" ? S.up : {}; if (S.u) Object.keys(S.u).forEach(function (k) { if (!S.up[k]) delete S.u[k]; });
+	var U = W.cleanUnits(S.u, navigator.language, TZ), FC = rd(FKEY, {});
 	S.places = (Array.isArray(S.places) ? S.places : []).map(place).filter(Boolean).slice(0, 20);
-	S.cur = place(S.cur); S.metric = S.metric || "temp"; S.range = S.range || "48";
+	S.cur = place(S.cur); S.metric = S.metric || "temp"; S.range = S.range || "48"; S.lay = Object.assign({ days: "", tbl: "down" }, S.lay);
 	function save() { S.u = U; wr(KEY, S); }
 	function key(p) { return W.cell(p.lat, p.lon).key; }
 
@@ -23,6 +26,8 @@
 
 	/* ---- small helpers ---- */
 	function toast(t) { var e = document.createElement("div"); e.className = "tu-toast"; e.textContent = t; (document.fullscreenElement || document.body).appendChild(e); requestAnimationFrame(function () { e.classList.add("tu-toast--show"); }); setTimeout(function () { e.remove(); }, 2600); }
+	/* a temperature on a tile: in "both" the °F goes small under (or beside) the °C */
+	function dg(c, cls) { if (U.temp !== "b") return F.deg(c, U); return F.deg(c, { temp: "c" }) + '<small class="wx-f2' + (cls ? " " + cls : "") + '">' + F.degF(c) + "</small>"; }
 	function say(t) { var m = $("wx-msg"); m.hidden = !t; m.textContent = t || ""; }
 	function P(ms) { return window.CK.partsIn(new Date(ms), M ? W.zone(M.tz, ms) : ""); }
 	function clock(ms) { return ms == null ? "–" : F.hour(P(ms), U); }
@@ -100,7 +105,7 @@
 		st.setAttribute("aria-pressed", String(!!on_)); st.textContent = on_ ? "★ Saved" : "☆ Save place";
 		$("wx-saved").innerHTML = S.places.map(function (p, i) {
 			var b = FC[key(p)], t = "";
-			if (b && Date.now() - b.t < 6 * HR) { var s = W.steps(b.d); t = " <b>" + F.deg(W.lerp(s, Date.now(), "temp"), U) + "</b>"; }
+			if (b && Date.now() - b.t < 6 * HR) { var s = W.steps(b.d); t = " <b>" + F.deg(W.lerp(s, Date.now(), "temp"), U.temp === "b" ? { temp: "c" } : U) + "</b>"; }
 			return '<span class="wx-pl' + (cur && key(p) === key(cur) ? " is-on" : "") + '"><button type="button" data-go="' + i + '">' + esc(p.n) + t + '</button><button type="button" data-rm="' + i + '" aria-label="Remove ' + esc(p.n) + '">✕</button></span>';
 		}).join("");
 	}
@@ -122,7 +127,7 @@
 		var d = M.days.filter(function (q) { return q.key === W.dayKey(P(now)); })[0];
 		if (!d || d.part) { d = { hi: -99, lo: 99 }; M.st.forEach(function (q) { if (q.t + q.hrs * HR > now && q.t < now + 24 * HR) { d.hi = Math.max(d.hi, q.temp); d.lo = Math.min(d.lo, q.temp); } }); d.next = true; }
 		function f(l, v) { return "<div><span>" + l + "</span><b>" + v + "</b></div>"; }
-		el.innerHTML = '<div class="wx-big">' + W.icon(x.sym, 92) + '<span class="wx-t">' + F.deg(t, U) + '</span><span class="wx-bigr"><b>' + s.text + "</b>Feels like " + F.deg(fl, U) + (d.hi < -90 ? "" : "<br>" + (d.next ? "Next 24 h: " + F.deg(d.lo, U) + " to " + F.deg(d.hi, U) : "High " + F.deg(d.hi, U) + ", low " + F.deg(d.lo, U))) + "</span></div>" +
+		el.innerHTML = '<div class="wx-big">' + W.icon(x.sym, 92) + '<span class="wx-t">' + dg(t) + '</span><span class="wx-bigr"><b>' + s.text + "</b>Feels like " + F.deg(fl, U) + (d.hi < -90 ? "" : "<br>" + (d.next ? "Next 24 h: " + F.deg(d.lo, U) + " to " + F.deg(d.hi, U) : "High " + F.deg(d.hi, U) + ", low " + F.deg(d.lo, U))) + "</span></div>" +
 			'<div class="wx-facts">' + f("Wind", arrow(x.dir) + " " + F.wind(x.wind, U)) + f(W.BWORD[W.bft(x.wind)], "from " + W.compass(x.dir)) + f("Humidity", Math.round(x.hum) + "%") + f("Pressure", F.pres(pr, U) + (p3 - pr > 1 ? " ↑" : p3 - pr < -1 ? " ↓" : "")) +
 			f("Cloud", Math.round(x.cloud) + "%") + f("Dew point", F.deg(x.dew, U)) + (x.uv != null ? f("UV now", (Math.round(x.uv * 10) / 10) + ", " + W.uvWord(x.uv)) : "") + f("Local time", clock(now)) + "</div>";
 	}
@@ -166,8 +171,8 @@
 	var G = null;
 	function draw() {
 		if (!M) return; var box = $("wx-chart"), w = Math.round(box.clientWidth); if (w < 50) return;
-		var fill = $("wx-view").classList.contains("mes-pfill"), h = Math.round(fill ? Math.max(170, Math.min(window.innerHeight * 0.4, 420)) : w < 460 ? 190 : 230);
-		var m = MET[S.metric], R = span(), L = 44, T = 14, B = 34, x0 = L, x1 = w - 8, y0 = h - B, X = function (t) { return x0 + (t - R[0]) / (R[1] - R[0]) * (x1 - x0); };
+		var fill = $("wx-view").classList.contains("mes-pfill"), big = $("wx-chartcard").classList.contains("mes-pfill"), h = Math.round(big ? Math.max(170, Math.min(window.innerHeight - 300, 900)) : fill ? Math.max(170, Math.min(window.innerHeight * 0.4, 420)) : w < 460 ? 190 : 230);
+		var m = MET[S.metric], R = span(), L = 44, T = 14, B = 34, both = S.metric === "temp" && U.temp === "b", x0 = L, x1 = w - (both ? 40 : 8), y0 = h - B, X = function (t) { return x0 + (t - R[0]) / (R[1] - R[0]) * (x1 - x0); };
 		var pts = M.st.filter(function (s) { return s.t >= R[0] - 6 * HR && s.t <= R[1] + 6 * HR && s[m.k] != null; }), inn = pts.filter(function (s) { return s.t >= R[0] && s.t <= R[1]; });
 		var vals = []; inn.forEach(function (s) { vals.push(m.v(s[m.k])); if (m.k2 && s[m.k2] != null) vals.push(m.v(s[m.k2])); });
 		if (!vals.length) { box.innerHTML = '<p class="wx-wait">' + (S.metric === "uv" ? "The source gives UV for the next two to three days only. Pick an earlier day." : "No numbers for this stretch.") + "</p>"; $("wx-read").innerHTML = ""; G = null; return; }
@@ -177,7 +182,7 @@
 		var st = nice(lo, hi, 4); if (m.min == null) lo = Math.floor(lo / st) * st; hi = m.max != null ? m.max : Math.ceil(hi / st - 1e-9) * st;
 		var Y = function (v) { return y0 - (v - lo) / (hi - lo) * (y0 - T); }, s = "", v, dec = st < 0.1 ? 2 : st < 1 ? 1 : 0;
 		M.sun.nights.forEach(function (n) { var a = Math.max(n[0], R[0]), b = Math.min(n[1], R[1]); if (b > a) s += '<rect x="' + X(a).toFixed(1) + '" y="' + T + '" width="' + (X(b) - X(a)).toFixed(1) + '" height="' + (y0 - T) + '" style="fill:var(--wx-dark)"/>'; });
-		for (v = lo; v <= hi + st / 100; v += st) s += '<path d="M' + x0 + " " + Y(v).toFixed(1) + "H" + x1 + '" style="stroke:var(--wx-line)" stroke-width="1"/><text x="' + (x0 - 6) + '" y="' + (Y(v) + 4).toFixed(1) + '" text-anchor="end">' + (Math.abs(v) < 1e-9 ? 0 : v).toFixed(dec).replace("-", "−") + (S.metric === "temp" ? "°" : "") + "</text>";
+		for (v = lo; v <= hi + st / 100; v += st) s += '<path d="M' + x0 + " " + Y(v).toFixed(1) + "H" + x1 + '" style="stroke:var(--wx-line)" stroke-width="1"/><text x="' + (x0 - 6) + '" y="' + (Y(v) + 4).toFixed(1) + '" text-anchor="end">' + (Math.abs(v) < 1e-9 ? 0 : v).toFixed(dec).replace("-", "−") + (S.metric === "temp" ? "°" : "") + "</text>" + (both ? '<text x="' + (x1 + 6) + '" y="' + (Y(v) + 4).toFixed(1) + '">' + F.degF(v) + "</text>" : "");
 		if (S.metric === "temp") { var z = m.v(0); if (z > lo && z < hi) s += '<path d="M' + x0 + " " + Y(z).toFixed(1) + "H" + x1 + '" style="stroke:var(--wx-rain)" stroke-width="1" stroke-dasharray="2 4"/>'; }
 		if (m.unit) s += '<text x="' + (x0 + 6) + '" y="' + (T + 12) + '">' + m.unit() + "</text>";
 		// time axis: hours, and day names under them
@@ -213,25 +218,44 @@
 		var R = span(), k0 = "", now = Date.now(), L = M.st.filter(function (x) { return x.t + x.hrs * HR > R[0] && x.t < R[1] && x.hrs; });
 		$("wx-hours").innerHTML = L.map(function (x) {
 			var p = P(x.t), k = W.dayKey(p), sep = k !== k0 && k0 ? '<span class="wx-hd">' + WD[p.wd] + "</span>" : ""; k0 = k;
-			return sep + '<button type="button" class="wx-h" data-t="' + x.t + '"><small>' + (x.t <= now && x.t + x.hrs * HR > now ? "Now" : clock(x.t)) + "</small>" + W.icon(x.sym, 34) + "<b>" + F.deg(x.temp, U) + "</b><em>" + (x.mm >= 0.05 ? esc(F.rain(x.mm, U)) : "") + "</em><small>" + arrow(x.dir) + " " + (U.wind === "bft" ? W.bft(x.wind) : Math.round(F.windN(x.wind, U))) + "</small></button>";
+			return sep + '<button type="button" class="wx-h" data-t="' + x.t + '"><small>' + (x.t <= now && x.t + x.hrs * HR > now ? "Now" : clock(x.t)) + "</small>" + W.icon(x.sym, 34) + "<b>" + dg(x.temp) + "</b><em>" + (x.mm >= 0.05 ? esc(F.rain(x.mm, U)) : "") + "</em><small>" + arrow(x.dir) + " " + (U.wind === "bft" ? W.bft(x.wind) : Math.round(F.windN(x.wind, U))) + "</small></button>";
 		}).join(""); $("wx-hours").scrollLeft = 0;
 	}
 	function paintDays() {
-		var e = $("wx-days"), D = M.days, lo = Math.min.apply(0, D.map(function (d) { return d.lo; })), hi = Math.max.apply(0, D.map(function (d) { return d.hi; })), W_ = Math.max(1, hi - lo); e.hidden = false;
-		e.innerHTML = D.map(function (d) {
+		var e = $("wx-days"), D = M.days, lo = Math.min.apply(0, D.map(function (d) { return d.lo; })), hi = Math.max.apply(0, D.map(function (d) { return d.hi; })), W_ = Math.max(1, hi - lo); e.hidden = false; paintLays();
+		var across = lay("days") === "across", B = $("wx-dlist"), keepX = B.scrollLeft; B.classList.toggle("is-across", across);
+		if (across) {
+			B.innerHTML = D.map(function (d) {
+				var a = (d.lo - lo) / W_ * 100, b = (d.hi - lo) / W_ * 100;
+				return '<button type="button" class="wx-dc" data-d="' + d.key + '" aria-pressed="' + (day === d.key) + '"><b>' + dayName(d) + "</b><small>" + d.d + " " + MO[d.mo - 1] + "</small>" + W.icon(d.sym, 40) + '<span class="wx-hi">' + dg(d.hi) + '</span><span class="wx-vbar"><i style="bottom:' + a.toFixed(1) + "%;height:max(8px," + (b - a).toFixed(1) + '%)"></i></span><span class="wx-lo">' + dg(d.lo) + '</span><span class="wx-dr">' + (d.mm >= 0.1 ? "<b>" + esc(F.rain(d.mm, U)) + "</b>" : "dry") + "<br>" + F.wind(d.wind, U) + "</span></button>";
+			}).join(""); B.scrollLeft = keepX; return;
+		}
+		B.innerHTML = D.map(function (d) {
 			var a = (d.lo - lo) / W_ * 100, b = (d.hi - lo) / W_ * 100;
-			return '<button type="button" class="wx-d" data-d="' + d.key + '" aria-pressed="' + (day === d.key) + '"><span>' + dayName(d) + "<small>" + d.d + " " + MO[d.mo - 1] + "</small></span>" + W.icon(d.sym, 40) + '<span class="wx-lo">' + F.deg(d.lo, U) + '</span><span class="wx-bar"><i style="left:' + a.toFixed(1) + "%;width:max(8px," + (b - a).toFixed(1) + '%)"></i></span><span class="wx-hi">' + F.deg(d.hi, U) + '</span><span class="wx-dr">' + (d.mm >= 0.1 ? "<b>" + esc(F.rain(d.mm, U)) + "</b>" : "dry") + "<br>" + F.wind(d.wind, U) + "</span></button>";
+			return '<button type="button" class="wx-d" data-d="' + d.key + '" aria-pressed="' + (day === d.key) + '"><span>' + dayName(d) + "<small>" + d.d + " " + MO[d.mo - 1] + "</small></span>" + W.icon(d.sym, 40) + '<span class="wx-lo">' + dg(d.lo) + '</span><span class="wx-bar"><i style="left:' + a.toFixed(1) + "%;width:max(8px," + (b - a).toFixed(1) + '%)"></i></span><span class="wx-hi">' + dg(d.hi) + '</span><span class="wx-dr">' + (d.mm >= 0.1 ? "<b>" + esc(F.rain(d.mm, U)) + "</b>" : "dry") + "<br>" + F.wind(d.wind, U) + "</span></button>";
 		}).join("");
 	}
 	function paintTable() {
-		if (!$("wx-tbl").open || !M) return; var now = Date.now();
+		if (!$("wx-tbl").open || !M) return; var now = Date.now(); paintLays();
+		if (lay("tbl") === "across") {
+			var H = M.st.filter(function (x) { return x.t + x.hrs * HR > now; }), k0 = "", rows = [
+				["Weather", function (x) { return W.icon(x.sym, 30) + "<small>" + W.sym(x.sym).text + "</small>"; }], ["Temp.", function (x) { return "<b>" + dg(x.temp) + "</b>"; }], ["Feels", function (x) { return dg(x.feel); }],
+				["Rain", function (x) { return x.mm == null ? "–" : esc(F.rain(x.mm, U)) + (x.hrs > 1 ? "<small>in " + x.hrs + " h</small>" : ""); }], ["Wind", function (x) { return F.wind(x.wind, U) + "<small>" + W.compass(x.dir) + "</small>"; }], ["Humidity", function (x) { return Math.round(x.hum) + "%"; }],
+				["Cloud", function (x) { return Math.round(x.cloud) + "%"; }], ["Pressure", function (x) { return F.pres(x.pres, U); }], ["UV", function (x) { return x.uv == null ? "–" : Math.round(x.uv); }]];
+			$("wx-tblbox").innerHTML = '<table class="tu-table wx-ta"><thead><tr><th scope="col">Time</th>' + H.map(function (x) { var p = P(x.t), k = W.dayKey(p), nw = k !== k0; k0 = k; return '<th scope="col"' + (nw ? ' class="is-new"' : "") + ">" + WD[p.wd] + "<br>" + clock(x.t) + "</th>"; }).join("") + "</tr></thead><tbody>" +
+				rows.map(function (r) { var q = ""; return '<tr><th scope="row">' + r[0] + "</th>" + H.map(function (x) { var k = W.dayKey(P(x.t)), nw = k !== q; q = k; return "<td" + (nw ? ' class="is-new"' : "") + ">" + r[1](x) + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table>"; return;
+		}
 		$("wx-tblbox").innerHTML = '<table class="tu-table"><thead><tr><th scope="col">Time</th><th scope="col">Weather</th><th scope="col">Temp.</th><th scope="col">Feels</th><th scope="col">Rain</th><th scope="col">Wind</th><th scope="col">Humidity</th><th scope="col">Cloud</th><th scope="col">Pressure</th><th scope="col">UV</th></tr></thead><tbody>' +
 			M.st.filter(function (x) { return x.t + x.hrs * HR > now; }).map(function (x) { var p = P(x.t); return "<tr><td>" + WD[p.wd] + " " + clock(x.t) + "</td><td>" + W.sym(x.sym).text + "</td><td>" + F.deg(x.temp, U) + "</td><td>" + F.deg(x.feel, U) + "</td><td>" + (x.mm == null ? "–" : esc(F.rain(x.mm, U))) + (x.hrs > 1 ? " in " + x.hrs + " h" : "") + "</td><td>" + F.wind(x.wind, U) + " " + W.compass(x.dir) + "</td><td>" + Math.round(x.hum) + "%</td><td>" + Math.round(x.cloud) + "%</td><td>" + F.pres(x.pres, U) + "</td><td>" + (x.uv == null ? "–" : Math.round(x.uv)) + "</td></tr>"; }).join("") + "</tbody></table>";
 	}
+	/* rows or across: the days (until picked: across when there is room) and the hourly table */
+	var LAYS = { down: "☰ Down", across: "▥ Across" };
+	function lay(k) { return S.lay[k] || (k === "days" && $("wx-days").clientWidth >= 640 ? "across" : "down"); }
+	function paintLays() { root.querySelectorAll("[data-lay]").forEach(function (g) { var k = g.dataset.lay, on_ = lay(k); g.innerHTML = Object.keys(LAYS).map(function (v) { return '<button type="button" data-l="' + v + '" aria-pressed="' + (v === on_) + '">' + LAYS[v] + "</button>"; }).join(""); }); }
 	function paintAgo() { if (M) $("wx-ago").textContent = "Forecast checked " + ago(M.b.t) + (M.b.d.up ? ", made " + clock(Date.parse(M.b.d.up)) + (M.tz !== (Intl.DateTimeFormat().resolvedOptions().timeZone) ? " (all times are local to " + cur.n + ")" : "") : "") + "."; }
 	var UL = { temp: "Temperature", wind: "Wind", rain: "Rain", pres: "Pressure", clock: "Clock" };
 	function paintUnits() {
-		$("wx-setsum").textContent = Object.keys(UL).map(function (k) { return W.UNITS[k][U[k]]; }).join(", ");
+		$("wx-ut").innerHTML = [["c", "°C"], ["f", "°F"], ["b", "Both"]].map(function (v) { return '<button type="button" data-u="temp" data-v="' + v[0] + '" aria-pressed="' + (U.temp === v[0]) + '">' + v[1] + "</button>"; }).join("");
 		$("wx-units").innerHTML = Object.keys(UL).map(function (k) { return "<div><span>" + UL[k] + '</span><div class="wx-tabs" role="group" aria-label="' + UL[k] + '">' + Object.keys(W.UNITS[k]).map(function (v) { return '<button type="button" data-u="' + k + '" data-v="' + v + '" aria-pressed="' + (U[k] === v) + '">' + W.UNITS[k][v] + "</button>"; }).join("") + "</div></div>"; }).join("");
 	}
 
@@ -291,7 +315,9 @@
 	ch.addEventListener("pointermove", move); ch.addEventListener("pointerdown", move);
 	ch.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") { cursor = null; read(); } });
 	ch.addEventListener("keydown", function (e) { if (!G || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return; e.preventDefault(); var t = cursor == null ? Math.max(G.R[0], Date.now()) : cursor; cursor = Math.max(G.R[0], Math.min(G.R[1], Math.round(t / HR) * HR + (e.key === "ArrowLeft" ? -HR : HR) * (e.shiftKey ? 6 : 1))); read(); });
-	$("wx-units").addEventListener("click", function (e) { var b = e.target.closest("[data-u]"); if (!b) return; U[b.dataset.u] = b.dataset.v; save(); if (M) paint(); else paintUnits(); var f = $("wx-units").querySelector('[data-u="' + b.dataset.u + '"][data-v="' + b.dataset.v + '"]'); if (f) f.focus(); });
+	$("wx-ub").addEventListener("click", function () { var s = $("wx-set"); s.hidden = !s.hidden; this.setAttribute("aria-expanded", String(!s.hidden)); });
+	root.addEventListener("click", function (e) { var b = e.target.closest("[data-lay] [data-l]"); if (!b) return; var g = b.closest("[data-lay]"), k = g.dataset.lay, v = b.dataset.l; S.lay[k] = v; save(); if (k === "days") paintDays(); else paintTable(); paintLays(); var f = g.querySelector('[data-l="' + v + '"]'); if (f) f.focus({ preventScroll: true }); });
+	["wx-units", "wx-ut"].forEach(function (id) { $(id).addEventListener("click", function (e) { var b = e.target.closest("[data-u]"); if (!b) return; U[b.dataset.u] = b.dataset.v; S.up[b.dataset.u] = 1; save(); if (M) paint(); else paintUnits(); var f = $(id).querySelector('[data-u="' + b.dataset.u + '"][data-v="' + b.dataset.v + '"]'); if (f) f.focus({ preventScroll: true }); }); });
 	$("wx-tbl").addEventListener("toggle", paintTable);
 	$("wx-refresh").addEventListener("click", function () { if (!cur) return; var b = FC[key(cur)]; if (b && Date.now() < b.next && Date.now() - b.t < 5 * 60e3) toast("This is the newest forecast. The next one is due about " + clock(b.next) + "."); else load(cur, true); });
 	$("wx-share").addEventListener("click", function () {
@@ -305,6 +331,8 @@
 	function back() { if (document.hidden || !cur) return; if (M) paint(); if (!M || Date.now() >= M.b.next) load(cur); }
 	document.addEventListener("visibilitychange", back); window.addEventListener("online", function () { if (cur && (!M || Date.now() >= M.b.next)) load(cur); });
 	var raf = 0, lw = 0; if (window.ResizeObserver) new ResizeObserver(function () { var w = ch.clientWidth; if (w === lw) return; lw = w; cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); }).observe(ch); else window.addEventListener("resize", draw);
+	var dw = -1; if (window.ResizeObserver) new ResizeObserver(function () { var w = $("wx-days").clientWidth >= 640; if (w === dw || !M) { dw = w; return; } dw = w; if (!S.lay.days) requestAnimationFrame(paintDays); }).observe($("wx-days"));
+	if (window.MESPanel) [["wx-chartcard", "wx-cb", "Chart"], ["wx-days", "wx-db", "Day by day"], ["wx-tbl", "wx-tb", "Every hour"]].forEach(function (q) { window.MESPanel.add($(q[0]), { bar: $(q[1]), title: q[2], onChange: function () { lw = 0; setTimeout(draw, 30); } }); });
 	if (window.MESPanel) window.MESPanel.add($("wx-view"), { bar: $("wx-vb"), title: "Weather", remember: "weather", onChange: function () { lw = 0; setTimeout(draw, 30); } });
 
 	/* ---- start: a link, the last place, a saved place, else a guess from the time zone ---- */

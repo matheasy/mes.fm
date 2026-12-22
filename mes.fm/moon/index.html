@@ -493,6 +493,7 @@
     <a href="#today">Today's weather</a>
     <a href="#tonight">Tonight's Moon</a>
     <a href="#today-sky">Today's sky</a>
+    <a href="#seasons">Seasons &amp; solstices</a>
     <a href="#sun-now">The Sun right now</a>
     <a href="#moon-now">The Moon right now</a>
     <a href="#solar-system">Solar system today</a>
@@ -569,6 +570,7 @@
     </div>
     <div class="part-of">Part of <a href="/tools">MES Tools</a> &middot; <a href="/science">MES Science</a> &middot; Just the forecast? <a href="/weather">MES Weather</a></div>
 
+    <nav class="mes-snav" data-set="sky" data-cur="moon" aria-label="Sky and weather pages"><a href="/weather">Weather</a> <a href="/moon">Moon &amp; sky</a> <a href="/solstice">Solstice</a> <a href="/solar-system-today">Solar system</a></nav><script src="/main_js/stat-nav.js"></script>
     <h1>MES Moon, Sun, Planets &amp; Astronomy &#127765;&#9728;&#65039;</h1>
     <div class="page-subtitle">Your morning check: the weather where you are, sunrise and sunset, the Moon and
       what is in the sky tonight. Opens on <strong>Richmond, BC</strong>; type another place or use your location
@@ -594,6 +596,7 @@
         <a href="#today">Today's weather</a>
         <a href="#tonight">Tonight's Moon</a>
         <a href="#today-sky">Today's sky</a>
+    <a href="#seasons">Seasons &amp; solstices</a>
         <a href="#sun-now">The Sun right now</a>
         <a href="#moon-now">The Moon right now</a>
         <a href="#solar-system">Solar system today</a>
@@ -725,6 +728,12 @@
     </figure></div>
       <div class="vt-table"><div class="vt-scroll" id="daySkyTbl"></div></div>
     </div>
+
+    <h2 id="seasons">Seasons &amp; Solstices &mdash; Where We Are on the Orbit</h2>
+    <p class="section-note">Earth's axis always leans the same way, so each half leans toward the Sun for part of the year and away from it for the rest.
+    The orange line on the Earth is your latitude. Click a solstice or equinox, or drag the day. The full 3D view, with the real stars, is
+    <a href="/solstice">Solstice &amp; Seasons</a>.</p>
+    <div id="seasonEmbed"><p class="section-note">Loading&hellip;</p></div>
 
     <h2 id="sun-now">The Sun Right Now</h2>
     <p class="section-note">Apparent geocentric coordinates for the moment shown above (the same
@@ -1014,10 +1023,11 @@
   <script src="/moon/js/moon-weather-lib.js?v=1" defer></script>
   <script src="/moon/js/moon-weather.js?v=1" defer></script>
   <script src="/moon/js/moon-phase.js?v=1" defer></script>
-  <script src="/moon/js/moon-dash.js?v=5" defer></script>
+  <script src="/moon/js/moon-dash.js?v=6" defer></script>
   <script src="/moon/js/moon-sky-lib.js?v=1" defer></script>
   <script src="/moon/js/moon-sky.js?v=1" defer></script>
   <script src="/solar-system-today/js/orrery-embed.js?v=1" defer></script>
+  <script src="/solstice/js/season-embed.js?v=1" defer></script>
   <script>
     // Live Sun / Moon dashboard.
     //

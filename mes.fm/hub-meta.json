@@ -353,7 +353,7 @@
 },
 "/earth-curvature-calculator":{
 "added":"2026-07-13",
-"updated":"2026-12-15",
+"updated":"2026-12-22",
 "type":"Calculator"
 },
 "/elections":{
@@ -423,7 +423,7 @@
 },
 "/flights":{
 "added":"2026-11-24",
-"updated":"2026-12-12",
+"updated":"2026-12-22",
 "type":"Tool"
 },
 "/fluid-simulator":{
@@ -673,7 +673,7 @@
 },
 "/maps":{
 "added":"2026-11-07",
-"updated":"2026-12-12",
+"updated":"2026-12-22",
 "type":"Tool"
 },
 "/march-madness":{
@@ -1068,7 +1068,7 @@
 },
 "/solar-system-today":{
 "added":"2026-10-03",
-"updated":"2026-12-12",
+"updated":"2026-12-22",
 "type":"Tool"
 },
 "/solitaire":{
@@ -1078,7 +1078,7 @@
 },
 "/solstice":{
 "added":"2026-12-12",
-"updated":"2026-12-14",
+"updated":"2026-12-22",
 "type":"Tool"
 },
 "/space-shuttle-simulator":{

@@ -53,6 +53,8 @@ eq(W.sym('heavysnowshowersandthunder_day').text, 'Heavy snow showers and thunder
 eq(W.F.deg(-0.4, C), '0°'); eq(W.F.deg(-3.6, C), '−4°'); eq(W.F.deg(20, US), '68°'); eq(W.F.wind(10, C), '36 km/h'); eq(W.F.wind(10, US), '22 mph'); eq(W.F.wind(10, { wind: 'bft' }), 'force 5');
 eq(W.F.rain(0, C), '0 mm'); eq(W.F.rain(2.54, US), '0.10 in'); eq(W.F.rain(0.1, US), '<0.01 in'); eq(W.F.pres(1013.25, US), '29.92 inHg'); eq(W.F.hour({ h: 0, m: 5 }, C), '12:05 am'); eq(W.F.hour({ h: 15, m: 0 }, { clock: '24' }), '15:00');
 eq([0.2, 1, 12, 33].map(W.bft), [0, 1, 6, 12]); eq(W.compass(350), 'N'); eq(W.compass(225), 'SW');
+eq(W.defaults('en-US', 'America/Vancouver').temp, 'c'); eq(W.defaults('en-US', 'America/Toronto').wind, 'kmh'); eq(W.defaults('en-CA', 'America/Los_Angeles').temp, 'f'); eq(W.defaults('de', 'America/Indiana/Knox').temp, 'f'); eq(W.defaults('en-US', 'Europe/London').wind, 'mph'); eq(W.defaults('en-US', 'Europe/London').temp, 'c');
+eq(W.F.deg(0, { temp: 'b' }), '0°C (32°F)'); eq(W.F.deg(-10, { temp: 'b' }), '−10°C (14°F)'); eq(W.F.deg(null, { temp: 'b' }), '–'); eq(W.F.degF(20), '68°F');
 eq(US, { temp: 'f', wind: 'mph', rain: 'in', pres: 'inhg', clock: '12' }); eq(W.defaults('en-GB').wind, 'mph'); eq(W.defaults('de-DE').clock, '24'); eq(W.cleanUnits({ temp: 'x', wind: 'kn' }, 'en-CA').wind, 'kn'); eq(W.cleanUnits({ temp: 'constructor' }, 'en-CA').temp, 'c');
 ok(Math.abs(W.feels(-10, 50, 30 / 3.6) - -19.5) < 0.2, 'wind chill table: -10 at 30 km/h = -20'); ok(Math.abs(W.feels(32.2, 70, 1) - 41) < 0.7, 'heat index: 90 F at 70% = 106 F'); eq(W.feels(15, 50, 3), 15);
 

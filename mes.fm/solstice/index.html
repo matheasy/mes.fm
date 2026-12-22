@@ -336,7 +336,12 @@ html body.dark-mode #so.so {--so-bg:#060b1a;--so-card:#20242c;--so-line:#3a404c;
 #so .so-lab--e {color:#fff;font-weight:700;}
 #so .so-lab--t {color:#fff1a8;font-weight:700;font-size:0.85em;}
 #so .so-lab--m {color:#8fa6d8;font-size:0.72em;}
-#so .so-hud {position:absolute;top:0.6em;left:0.6em;background:rgba(8,14,32,0.78);border:1px solid #2a3762;border-radius:0.55em;padding:0.55em 0.75em;font-size:0.82em;line-height:1.5;max-width:min(26em, calc(100% - 1.2em));pointer-events:none;}
+#so .so-hudw {position:absolute;top:0.6em;left:0.6em;max-width:calc(100% - 1.2em);pointer-events:none;} #so .so-hudw[hidden], #so .so-hudon[hidden] {display:none;}
+#so .so-hudx, #so .so-hudon {pointer-events:auto;font:inherit;cursor:pointer;color:#fff;background:rgba(20,30,62,0.9);border:1px solid #4a5b96;border-radius:0.5em;}
+#so .so-hudx {position:absolute;top:0.3em;right:0.3em;width:2em;height:2em;padding:0;line-height:1;font-size:0.9em;} #so .so-hudx:hover, #so .so-hudon:hover {background:#33448a;}
+#so .so-hudon {position:absolute;top:0.6em;left:0.6em;padding:0.35em 0.7em;font-size:0.88em;font-weight:700;}
+@media (pointer:coarse) {#so .so-hudx {width:2.5em;height:2.5em;} #so .so-hudon {min-height:2.6em;}}
+#so .so-hud {padding-right:2.9em !important;background:rgba(8,14,32,0.78);border:1px solid #2a3762;border-radius:0.55em;padding:0.55em 0.75em;font-size:0.82em;line-height:1.5;max-width:26em;}
 #so .so-hud b {color:#fff;}
 #so .so-hud-w {color:#ffb86b;font-weight:700;}
 #so .so-hud-k {color:#9aa7c0;margin-top:0.2em;}
@@ -445,6 +450,9 @@ html body.dark-mode #so .so-evn i {color:#1e2733;}
 #so .mes-ptools .mes-ptb, html body.dark-mode #so .mes-ptools .mes-ptb {background:rgba(13,21,48,0.94);color:#e8edf7;border-color:#4a5a8c;}
 #so .mes-ptools .mes-ptb:hover {background:#24335f;}
 #so .so-shape select {max-width:13em;}
+
+#so .so-lab.is-short span {display:none;}
+@media (max-width:600px) {#so .so-lab--g span + span, #so .so-lab--ap span + span {display:none;}}
 
 
 	@media print {
@@ -573,6 +581,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode #so .so-showm summary{border:1px solid #5269ad}
 	body.dark-mode #so .so-showp{border:1px solid #5269ad}
 	body.dark-mode #so .so-load{color:#939ba9}
+	body.dark-mode #so .so-hudx,body.dark-mode #so .so-hudon{border:1px solid #5468ab}
 	body.dark-mode #so .so-hud{border:1px solid #4d64b2}
 	body.dark-mode #so .so-hud-k{color:#939ba9}
 	body.dark-mode #so .so-k--t{border-color:#cc6900}
@@ -815,6 +824,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
 	<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 	<script src="/main_js/panel-view.js" defer></script>
+	<nav class="mes-snav" data-set="sky" data-cur="solstice" aria-label="Sky and weather pages"><a href="/weather">Weather</a> <a href="/moon">Moon &amp; sky</a> <a href="/solstice">Solstice</a> <a href="/solar-system-today">Solar system</a></nav><script src="/main_js/stat-nav.js"></script>
 	<div class="tu so" id="so">
 		<section class="so-view" id="so-view" aria-label="3D view of the Earth going round the Sun">
 			<div class="so-bar" id="so-bar">
@@ -841,7 +851,8 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<div class="so-3d" id="so-3d" data-mes-grip="mes-solstice:h" data-mes-grip-min="260">
 					<div class="so-load" id="so-load">Loading the 3D view…</div>
 					<div class="so-labs" id="so-labs" aria-hidden="true"></div>
-					<div class="so-hud" id="so-hud" aria-live="off"></div>
+					<div class="so-hudw" id="so-hudw"><div class="so-hud" id="so-hud" aria-live="off"></div><button type="button" class="so-hudx" id="so-hudx" title="Hide this box" aria-label="Hide the info box">✕</button></div>
+					<button type="button" class="so-hudon" id="so-hudon" title="Show the info box" hidden>ⓘ Info</button>
 					<div class="so-note" id="so-note">Not to scale: the real Earth would be a speck 23,000 Earth-widths from the Sun.</div>
 				</div>
 			</div>
@@ -951,7 +962,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 <!-- /MES-BOTTOM-AD -->
                             </div>
                         <!-- MES-ASIDE -->
-<aside id="mes-aside" class="mes-aside" data-aside-family="tools" aria-label="More from MES Tools"><div class="mes-aside__sticky"><div class="mes-aside__ad" data-ad-slot="8429975111"></div><div class="mes-aside__head"><h2 class="mes-aside__title-h">More like this</h2><button type="button" class="mes-aside__flip" aria-label="Move this sidebar to the other side" title="Move sidebar to the other side">&#8644;</button></div><ul class="mes-aside__list"><li><a class="mes-aside__card" href="/darkroom"><img class="mes-aside__img mes-aside__img--logo" src="/darkroom/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">Free Photo Library and RAW Editor, a Lightroom Alternative</span><span class="mes-aside__tag">Tool</span></span></a></li><li><a class="mes-aside__card" href="/space-shuttle-simulator"><img class="mes-aside__img mes-aside__img--logo" src="/space-shuttle-simulator/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">Space Shuttle Simulator: Orbits, Burns, Rendezvous and De-orbit</span><span class="mes-aside__tag">Tool</span></span></a></li><li><a class="mes-aside__card" href="/tools"><img class="mes-aside__img" src="/img/tools-icon.jpg" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">All MES Tools</span><span class="mes-aside__tag">Gallery</span></span></a></li><li><a class="mes-aside__card" href="/percentagecalculator"><img class="mes-aside__img mes-aside__img--logo" src="/percentagecalculator/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">Percentage Calculator</span><span class="mes-aside__tag">Calculator</span></span></a></li></ul></div></aside>
+<aside id="mes-aside" class="mes-aside" data-aside-family="tools" aria-label="More from MES Tools"><div class="mes-aside__sticky"><div class="mes-aside__ad" data-ad-slot="8429975111"></div><div class="mes-aside__head"><h2 class="mes-aside__title-h">More like this</h2><button type="button" class="mes-aside__flip" aria-label="Move this sidebar to the other side" title="Move sidebar to the other side">&#8644;</button></div><ul class="mes-aside__list"><li><a class="mes-aside__card" href="/optical-illusions"><img class="mes-aside__img mes-aside__img--logo" src="/optical-illusions/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">Optical Illusions: 49 Interactive Illusions You Can Take Apart</span><span class="mes-aside__tag">Tool</span></span></a></li><li><a class="mes-aside__card" href="/darkroom"><img class="mes-aside__img mes-aside__img--logo" src="/darkroom/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">Free Photo Library and RAW Editor, a Lightroom Alternative</span><span class="mes-aside__tag">Tool</span></span></a></li><li><a class="mes-aside__card" href="/tools"><img class="mes-aside__img" src="/img/tools-icon.jpg" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">All MES Tools</span><span class="mes-aside__tag">Gallery</span></span></a></li><li><a class="mes-aside__card" href="/percentagecalculator"><img class="mes-aside__img mes-aside__img--logo" src="/percentagecalculator/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">Percentage Calculator</span><span class="mes-aside__tag">Calculator</span></span></a></li></ul></div></aside>
 <!-- /MES-ASIDE -->
 </div>
 
@@ -1009,7 +1020,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/moon/js/astronomy.browser.min.js" defer></script><script src="/main_js/select-search.js" defer></script><script src="/solstice/js/solstice.js?v=2" defer></script>
+	<script src="/moon/js/astronomy.browser.min.js" defer></script><script src="/main_js/select-search.js" defer></script><script src="/solstice/js/solstice.js?v=4" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

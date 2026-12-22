@@ -1,6 +1,7 @@
 	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
 	<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 	<script src="/main_js/panel-view.js" defer></script>
+	<nav class="mes-snav" data-set="sky" data-cur="solstice" aria-label="Sky and weather pages"><a href="/weather">Weather</a> <a href="/moon">Moon &amp; sky</a> <a href="/solstice">Solstice</a> <a href="/solar-system-today">Solar system</a></nav><script src="/main_js/stat-nav.js"></script>
 	<div class="tu so" id="so">
 		<section class="so-view" id="so-view" aria-label="3D view of the Earth going round the Sun">
 			<div class="so-bar" id="so-bar">
@@ -27,7 +28,8 @@
 				<div class="so-3d" id="so-3d" data-mes-grip="mes-solstice:h" data-mes-grip-min="260">
 					<div class="so-load" id="so-load">Loading the 3D view…</div>
 					<div class="so-labs" id="so-labs" aria-hidden="true"></div>
-					<div class="so-hud" id="so-hud" aria-live="off"></div>
+					<div class="so-hudw" id="so-hudw"><div class="so-hud" id="so-hud" aria-live="off"></div><button type="button" class="so-hudx" id="so-hudx" title="Hide this box" aria-label="Hide the info box">✕</button></div>
+					<button type="button" class="so-hudon" id="so-hudon" title="Show the info box" hidden>ⓘ Info</button>
 					<div class="so-note" id="so-note">Not to scale: the real Earth would be a speck 23,000 Earth-widths from the Sun.</div>
 				</div>
 			</div>

@@ -29,7 +29,12 @@ html body.dark-mode #so.so {--so-bg:#060b1a;--so-card:#20242c;--so-line:#3a404c;
 #so .so-lab--e {color:#fff;font-weight:700;}
 #so .so-lab--t {color:#fff1a8;font-weight:700;font-size:0.85em;}
 #so .so-lab--m {color:#8fa6d8;font-size:0.72em;}
-#so .so-hud {position:absolute;top:0.6em;left:0.6em;background:rgba(8,14,32,0.78);border:1px solid #2a3762;border-radius:0.55em;padding:0.55em 0.75em;font-size:0.82em;line-height:1.5;max-width:min(26em, calc(100% - 1.2em));pointer-events:none;}
+#so .so-hudw {position:absolute;top:0.6em;left:0.6em;max-width:calc(100% - 1.2em);pointer-events:none;} #so .so-hudw[hidden], #so .so-hudon[hidden] {display:none;}
+#so .so-hudx, #so .so-hudon {pointer-events:auto;font:inherit;cursor:pointer;color:#fff;background:rgba(20,30,62,0.9);border:1px solid #4a5b96;border-radius:0.5em;}
+#so .so-hudx {position:absolute;top:0.3em;right:0.3em;width:2em;height:2em;padding:0;line-height:1;font-size:0.9em;} #so .so-hudx:hover, #so .so-hudon:hover {background:#33448a;}
+#so .so-hudon {position:absolute;top:0.6em;left:0.6em;padding:0.35em 0.7em;font-size:0.88em;font-weight:700;}
+@media (pointer:coarse) {#so .so-hudx {width:2.5em;height:2.5em;} #so .so-hudon {min-height:2.6em;}}
+#so .so-hud {padding-right:2.9em !important;background:rgba(8,14,32,0.78);border:1px solid #2a3762;border-radius:0.55em;padding:0.55em 0.75em;font-size:0.82em;line-height:1.5;max-width:26em;}
 #so .so-hud b {color:#fff;}
 #so .so-hud-w {color:#ffb86b;font-weight:700;}
 #so .so-hud-k {color:#9aa7c0;margin-top:0.2em;}
@@ -138,3 +143,6 @@ html body.dark-mode #so .so-evn i {color:#1e2733;}
 #so .mes-ptools .mes-ptb, html body.dark-mode #so .mes-ptools .mes-ptb {background:rgba(13,21,48,0.94);color:#e8edf7;border-color:#4a5a8c;}
 #so .mes-ptools .mes-ptb:hover {background:#24335f;}
 #so .so-shape select {max-width:13em;}
+
+#so .so-lab.is-short span {display:none;}
+@media (max-width:600px) {#so .so-lab--g span + span, #so .so-lab--ap span + span {display:none;}}

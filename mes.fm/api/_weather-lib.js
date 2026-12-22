@@ -144,20 +144,24 @@
 
 	/* ---- units ---- */
 	var UNITS = {
-		temp: { c: "°C", f: "°F" }, wind: { kmh: "km/h", mph: "mph", ms: "m/s", kn: "knots", bft: "Beaufort" }, rain: { mm: "mm", "in": "in" }, pres: { hpa: "hPa", inhg: "inHg", mmhg: "mmHg" }, clock: { "12": "12 h", "24": "24 h" }
+		temp: { c: "°C", f: "°F", b: "°C and °F" }, wind: { kmh: "km/h", mph: "mph", ms: "m/s", kn: "knots", bft: "Beaufort" }, rain: { mm: "mm", "in": "in" }, pres: { hpa: "hPa", inhg: "inHg", mmhg: "mmHg" }, clock: { "12": "12 h", "24": "24 h" }
 	};
-	function defaults(lang) {
-		var l = String(lang || "").toLowerCase(), us = /^en-us|^es-us/.test(l), h12 = /^en($|-(us|ca|au|nz|in|ph))|^hi|^es-(us|mx|co)/.test(l);
-		return { temp: us ? "f" : "c", wind: us || l === "en-gb" ? "mph" : /^(nb|nn|no|sv|da|fi|ru)/.test(l) ? "ms" : "kmh", rain: us ? "in" : "mm", pres: us ? "inhg" : "hpa", clock: h12 ? "12" : "24" };
+	/* Fahrenheit, inches and mph go by where the person's clock is, not by the browser's language: many browsers in Canada say "en-US".
+	   tz = the device's own time zone (never the place looked at); without one the language decides. */
+	var US_TZ = /^(US\/|America\/(New_York|Detroit|Chicago|Menominee|Denver|Boise|Phoenix|Los_Angeles|Anchorage|Juneau|Sitka|Metlakatla|Yakutat|Nome|Adak|Puerto_Rico|St_Thomas|Indiana(polis|\/)|Louisville|Kentucky\/|North_Dakota\/)|Pacific\/(Honolulu|Guam|Saipan|Pago_Pago))/;
+	function defaults(lang, tz) {
+		var l = String(lang || "").toLowerCase(), us = tz ? US_TZ.test(tz) : /^en-us|^es-us/.test(l), h12 = /^en($|-(us|ca|au|nz|in|ph))|^hi|^es-(us|mx|co)/.test(l);
+		return { temp: us ? "f" : "c", wind: us || tz === "Europe/London" || (!tz && l === "en-gb") ? "mph" : /^(nb|nn|no|sv|da|fi|ru)/.test(l) ? "ms" : "kmh", rain: us ? "in" : "mm", pres: us ? "inhg" : "hpa", clock: h12 ? "12" : "24" };
 	}
-	function cleanUnits(u, lang) { var d = defaults(lang), o = {}; Object.keys(UNITS).forEach(function (k) { o[k] = u && Object.prototype.hasOwnProperty.call(UNITS[k], u[k]) ? u[k] : d[k]; }); return o; }
+	function cleanUnits(u, lang, tz) { var d = defaults(lang, tz), o = {}; Object.keys(UNITS).forEach(function (k) { o[k] = u && Object.prototype.hasOwnProperty.call(UNITS[k], u[k]) ? u[k] : d[k]; }); return o; }
 	var BFT = [0.5, 1.6, 3.4, 5.5, 8, 10.8, 13.9, 17.2, 20.8, 24.5, 28.5, 32.7];
 	function bft(ms) { for (var i = 0; i < 12; i++) if (ms < BFT[i]) return i; return 12; }
 	var BWORD = ["Calm", "Light air", "Light breeze", "Gentle breeze", "Moderate breeze", "Fresh breeze", "Strong breeze", "Near gale", "Gale", "Strong gale", "Storm", "Violent storm", "Hurricane force"];
 	function zero(x) { return x === 0 ? 0 : x; }   // no "-0"
 	var F = {
 		temp: function (c, u) { return c == null ? null : zero(Math.round(u.temp === "f" ? c * 9 / 5 + 32 : c)); },
-		deg: function (c, u) { var v = F.temp(c, u); return v == null ? "–" : String(v).replace("-", "−") + "°"; },
+		deg: function (c, u) { var v = F.temp(c, u); if (v == null) return "–"; var t = String(v).replace("-", "−") + "°"; return u.temp === "b" ? t + "C (" + F.degF(c) + ")" : t; },
+		degF: function (c) { return c == null ? "–" : String(F.temp(c, { temp: "f" })).replace("-", "−") + "°F"; },
 		windN: function (v, u) { return v == null ? null : u.wind === "bft" ? bft(v) : v * ({ kmh: 3.6, mph: 2.236936, ms: 1, kn: 1.943844 })[u.wind]; },
 		wind: function (v, u) { if (v == null) return "–"; return u.wind === "bft" ? "force " + bft(v) : Math.round(F.windN(v, u)) + " " + UNITS.wind[u.wind]; },
 		rainN: function (v, u) { return v == null ? null : u.rain === "in" ? v / 25.4 : v; },
