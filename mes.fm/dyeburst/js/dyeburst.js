@@ -626,6 +626,7 @@
 		if (ev.coins) parts.push("+" + plural(ev.coins, "coin")); if (ev.rows && !ev.clear) parts.push(ev.steel ? "the ceiling came down" : "a new row came in");
 		say(parts.length ? parts.join(", ") + "." : "No match: it sticks.");
 		hud(); tools(); pal(); save();
+		if (wish) { var w = wish; wish = ""; if (!g.over && !run.demo) useTool(w); }
 		if (g.over) { run.ended = true; setTimeout(function () { if (run.g === g && g.over) finish(ev); }, S.calm ? 250 : 900); }
 	}
 
@@ -669,7 +670,7 @@
 		ovEl.innerHTML = '<div class="db-panel" role="dialog" aria-label="Dyeburst menu">' + (x ? '<button type="button" class="db-x" data-o="close" aria-label="Close">✕</button>' : "") + html + "</div>";
 		if (ovEl.hidden) lastFocus = document.activeElement;
 		ovEl.hidden = false; ovEl.scrollTop = 0; hideTip(); run.tool = null; pal(); tools();
-		var f = ovEl.querySelector(".db-b--go") || ovEl.querySelector("button"); if (f) try { f.focus({ preventScroll: true }); } catch (e) { /* old browser */ }
+		var f = ovEl.querySelector(".db-b--go") || ovEl.querySelector(".db-lv.now") || ovEl.querySelector("button"); if (f) try { f.focus({ preventScroll: true }); } catch (e) { /* old browser */ }
 		dirty = true;
 	}
 	function closeOv() { if (ovEl.hidden) return; ovEl.hidden = true; ovEl.innerHTML = ""; try { (lastFocus && document.contains(lastFocus) && stage.contains(lastFocus) ? lastFocus : stage).focus({ preventScroll: true }); } catch (e) { /* fine */ } dirty = true; }
@@ -682,7 +683,7 @@
 			'<button type="button" data-o="z">🌙 Relax<small>No limits</small></button></div>' +
 			'<p style="display:flex;justify-content:space-between;margin:.2em 0 .5em"><b>Levels</b><span>★ ' + n + " / " + LV.length * 3 + "</span></p><div class=\"db-lvs\">";
 		for (i = 1; i <= LV.length; i++) h += '<button type="button" class="db-lv' + (run.md === "l" && i === run.level ? " now" : "") + '" data-l="' + i + '"' + (open(i) ? "" : ' aria-disabled="true"') + ' aria-label="Level ' + i + (S.stars[i] ? ", " + plural(S.stars[i], "star") : open(i) ? "" : ", locked") + '">' + i + "<i>" + (S.stars[i] ? "★★★".slice(0, S.stars[i]) : open(i) ? "" : "🔒") + "</i></button>";
-		h += '</div><div class="db-bs">' + btn("retry", "↺ Restart") + (run.md === "l" ? btn("demo", "💡 Show me level " + run.level) : "") + btn("snd", S.snd ? "🔊 Sound on" : "🔇 Sound off") + btn("sym", S.sym ? "◆ Shapes on" : "◇ Shapes off") + btn("how", "How to play") + "</div>";
+		h += '</div><div class="db-bs">' + btn("retry", "↺ Restart") + (run.md === "l" ? btn("demo", "💡 Show me level " + run.level) : "") + btn("snd", S.snd ? "🔊 Sound on" : "🔇 Sound off") + btn("sym", S.sym ? "◆ Shapes on" : "◇ Shapes off") + btn("any", S.any ? "🔓 Any level: on" : "🔒 Any level: off") + btn("calm", S.calm ? "Less movement: on" : "Less movement: off") + btn("lb", "🏆 Leaderboard") + btn("stats", "📊 Statistics") + btn("how", "How to play") + (window.MESDyeAbout ? btn("about", "About") : "") + "</div>";
 		ov(h, 1);
 		var cur = ovEl.querySelector(".db-lv.now"); if (cur && cur.scrollIntoView && ovEl.scrollHeight > ovEl.clientHeight) ovEl.scrollTop = Math.max(0, cur.offsetTop - ovEl.clientHeight / 2);
 	}
@@ -692,7 +693,7 @@
 	ovEl.addEventListener("click", function (e) {
 		if (e.target === ovEl && ovEl.querySelector(".db-x")) return closeOv();
 		var l = e.target.closest("[data-l]"), b = e.target.closest("[data-o]");
-		if (l) { var i = +l.getAttribute("data-l"); if (open(i)) start("l", { level: i }); else toast("Finish level " + (i - 1) + " first, or tick \"Let me play any level\" under the game."); return; }
+		if (l) { var i = +l.getAttribute("data-l"); if (open(i)) start("l", { level: i }); else toast("Finish level " + (i - 1) + " first, or switch on \"Any level\" below."); return; }
 		if (!b) return;
 		var o = b.getAttribute("data-o");
 		if (o === "close") closeOv();
@@ -706,6 +707,10 @@
 		else if (o === "d" || o === "e" || o === "z") start(o);
 		else if (o === "snd") { sound(); menu(); }
 		else if (o === "sym") { shapes(); menu(); }
+		else if (o === "any") { S.any = !S.any; btns(); save(); menu(); }
+		else if (o === "calm") { S.calm = !S.calm; btns(); save(); menu(); }
+		else if (o === "lb" || o === "stats") { closeOv(); if (window.MESDyeAbout) tab(o); else { var cl = view.classList.contains("mes-pfill") && view.querySelector(".mes-pbtn"); if (cl) cl.click(); tab(o, 1); } }
+		else if (o === "about") ov(window.MESDyeAbout, 1);
 		else if (o === "hive") hiveBox();
 		else if (o === "copy") copy("MES Dyeburst, " + (run.md === "d" ? "daily board " + run.date : "endless") + ": " + num(run.g.sc) + " points in " + run.g.n + " shots. " + SITE + "?m=" + run.md);
 	});
@@ -752,8 +757,10 @@
 			b.querySelector("small").textContent = t === "aim" && g && g.aim ? "×" + g.aim : D.COST[t];
 		});
 	}
+	var wish = "";
 	function useTool(t) {
-		var g = run.g; if (!g || fly) return;
+		var g = run.g; if (!g) return;
+		if (fly) { wish = t; return; }                                  // pressed while a shot is in the air: do it when it lands
 		if (run.demo) return toast("This is the computer playing. Press ☰ to stop it.");
 		if (run.tool === t) { run.tool = null; pal(); tools(); dirty = true; return; }
 		if (g.sp && t === ["rainbow", "bomb", "fire"][g.sp - D.RAINBOW]) { doAct(A.cancel); return; }
@@ -1191,5 +1198,5 @@
 		if (l >= 1 && l <= LV.length) start("l", { level: l | 0 }); else start(m === "d" || m === "e" || m === "z" ? m : S.md === "e" || S.md === "d" || S.md === "z" ? S.md : "l");
 	})();
 	requestAnimationFrame(loop);
-	window.MESDyeDebug = { run: run, S: S, G: G, V: V, start: start, act: doAct, menu: menu, tab: tab, layout: layout, fly: function () { return fly; }, step: function (ms) { for (var t = 0; t < (ms || 16); t += 16) tick(0.016); draw(); } };
+	window.MESDyeDebug = { run: run, S: S, G: G, V: V, closeOv: closeOv, cancel: function () { if (run.tool) { pickCol(0); return true; } return false; }, start: start, act: doAct, menu: menu, tab: tab, layout: layout, fly: function () { return fly; }, step: function (ms) { for (var t = 0; t < (ms || 16); t += 16) tick(0.016); draw(); } };
 })();

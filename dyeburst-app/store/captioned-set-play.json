@@ -1,0 +1,47 @@
+{
+ "name": "MES Dyeburst",
+ "sizes": [
+  "play"
+ ],
+ "style": {
+  "bg": "blobs",
+  "frame": "android",
+  "autoBrand": false,
+  "brand": "#7a3df0",
+  "bold": 800,
+  "statusBar": true
+ },
+ "slides": [
+  {
+   "file": "raw/1-burst.png",
+   "head": "Every burst pays coins",
+   "sub": "Pop three or more",
+   "layout": "top"
+  },
+  {
+   "file": "raw/2-brush.png",
+   "head": "Repaint the board",
+   "sub": "Coins buy new colours",
+   "layout": "top"
+  },
+  {
+   "file": "raw/5-fire.png",
+   "head": "Bombs, fire, rainbows",
+   "sub": "Earned, never bought",
+   "layout": "top",
+   "dark": true
+  },
+  {
+   "file": "raw/4-levels.png",
+   "head": "60 levels to clear",
+   "sub": "Every one can be won",
+   "layout": "top"
+  },
+  {
+   "file": "raw/3-daily.png",
+   "head": "A new board every day",
+   "sub": "The same for everyone",
+   "layout": "top"
+  }
+ ]
+}
