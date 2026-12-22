@@ -166,6 +166,7 @@ Notes for AI tools:
 - [MES Watermark Remover](https://mes.fm/watermark-remover): Free AI watermark remover and magic eraser for your own photos: paint over a watermark, date stamp or object, AI fills it in; 2x / 4x upscale. Nothing uploaded.
 - [MES Workout Planner](https://mes.fm/workout-planner): Free workout routine planner: plan your week, rotate workouts with a Currently-at marker, drag and drop, track your streak, and import or export Excel.
 - [MES YouTube Thumbnail Grabber](https://mes.fm/youtube-thumbnail): Paste a YouTube, Substack, 3Speak, Odysee, or Rumble video link and instantly get its thumbnail image plus a direct link to it, in every resolution available.
+- [MES Zodiac & Birth Chart](https://mes.fm/zodiac): Free birth chart calculator: find your Sun sign, Moon sign and rising sign, where the planets were when you were born, the Moon phase and your Chinese zodiac animal,...
 - [Quantum Calculators](https://mes.fm/quantum-calculator): Free quantum physics calculators: de Broglie wavelength, photon energy, uncertainty principle, tunneling probability, particle in a box and the Bohr model.
 - [Quantum Cryptography](https://mes.fm/quantum-cryptography): Try quantum key distribution (BB84), Shor's and Grover's algorithms, check which encryption is quantum-safe, and run real post-quantum ML-KEM (Kyber) and ML-DSA in your...
 - [Stopwatch](https://mes.fm/stopwatch): Free online stopwatch with lap times to the hundredth of a second, fastest and slowest laps marked, full screen, and it keeps going on reload.

@@ -535,6 +535,16 @@ APPS = {
     # MES Flight Tracker (2026-11-24, mes.fm/flights): live air traffic on a MapLibre GL 5.24.1 map (OpenFreeMap tiles). Positions = mes.fm/api/flights.js
     # (adsb.lol, ODbL; grid-snapped cells cached in Upstash so visitors share upstream calls); lib.js = MESFlights, byte-identical copy at
     # mes.fm/api/_flights-lib.js; tests: node tool_apps_src/flights-tests.js. Local / ?mock=1 = mes.fm/flights/data/sample.json (node mes.fm/api/flights.js --sample).
+    # MES Weather (2026-12-22, mes.fm/weather; next to mes.fm/moon, which keeps its own page): plain-word forecast, hours, 10 days, draggable chart, official warnings.
+    # Data = mes.fm/api/weather.js (MET Norway, CC BY 4.0, cached per 1 km cell in Upstash; warnings NWS / ECCC / MET Norway); lib.js = MESWx, byte-identical copy at
+    # mes.fm/api/_weather-lib.js. Town search + nearest town = gallery/data/places.json; Moon = moon/js/moon-phase.js (shared with /moon). Tests: node tool_apps_src/weather-tests.js.
+    # Local preview data: node mes.fm/api/weather.js 49.25 -123.1 --sample. App: weather-app/ (fm.mes.weather, not in the stores).
+    "weather": dict(title="MES Weather", page_title="Weather Forecast in Plain Words: Hourly, 10 Days and Warnings",
+                    tag="When the rain starts, how cold it gets, what to take with you.", accent="#0b63a5", dark="#084a7c", tint="#dcecfa",
+                    desc="Free weather forecast that says it in plain words: when rain starts and stops, how cold it gets and what to take with you. Hour by hour and ten days for any town, with charts you can slide along for temperature, rain, wind, pressure, UV, humidity and cloud, official warnings for Canada, the United States and Norway, sunrise, sunset and the Moon. Saved places, your own units, and the last forecast stays readable offline. No account.",
+                    meta_desc="Free weather forecast in plain words: when rain starts, how cold it gets, what to take. Hourly and 10-day charts, warnings, sunrise and Moon.",
+                    js_v="1", lib_from=["clock"], js_parts=["../gallery/meta.js"], share_img="weather/img/share.jpg", faq_ld=True,
+                    pre_js=["/main_js/panel-view.js", "/moon/js/astronomy.browser.min.js", "/moon/js/moon-phase.js?v=1"]),
     "flights": dict(title="MES Flight Tracker", page_title="Flight Tracker: Live Air Traffic Map of Planes Near You",
                     tag="Every plane in the sky near you, live, free and without an account.", accent="#0e5aa7", dark="#0a3f78", tint="#dbeafe",
                     desc="Free live flight tracker: see the planes flying near you or anywhere on a world map, coloured by altitude and moving almost in real time. Click a plane for its flight number, registration, aircraft type, altitude, speed, climb rate, squawk, usual route and the trail it has flown; follow it, filter by altitude, military, helicopters or emergencies, and search by callsign or registration. Open ADS-B data from adsb.lol.",

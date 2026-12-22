@@ -902,7 +902,7 @@
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", tsizeLoader); else tsizeLoader();
     /* Offline copies (2026-11-25): pages that need no server get a service worker (main_js/offline.js -> /offline-sw.js), so they open
        with no connection after the first visit. Add a page here when it works without /api (leaderboards / sharing may need it). */
-    var OFFLINE_PAGES = ["minesweeper", "chess", "connect-four", "backgammon", "blocks", "droplet", "tic-tac-toe", "poker", "billiards", "free-kick", "click-test",
+    var OFFLINE_PAGES = ["weather", "minesweeper", "chess", "connect-four", "backgammon", "blocks", "droplet", "tic-tac-toe", "poker", "billiards", "free-kick", "click-test",
         "dice-roller", "random-number-generator", "timer", "countdown-timer", "stopwatch", "alarm-clock", "pomodoro-timer", "interval-timer", "countdown-to-date",
         "clock", "calendar", "calculator", "unit-conversion", "2d-graphing-calculator", "3d-graphing-calculator", "matrix-calculator", "primes", "shapes-calculator",
         "geometry", "trigonometry", "statistics-calculator", "percentagecalculator", "gradecalculator", "weighted-average-calculator", "gpacalculator",
