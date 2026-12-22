@@ -523,3 +523,31 @@ html body.dark-mode #ai.ai .ai-rlbl { color: #b8bdc9; }
 #ai .ai-ent { display: flex; justify-content: flex-end; align-items: center; gap: .35em; margin: .25em 0 0; font-size: .85em; color: var(--ai-sub); cursor: pointer; user-select: none; }
 #ai .ai-ent input { margin: 0; accent-color: #4f46e5; }
 html body.dark-mode #ai.ai .ai-ent { color: var(--ai-sub); }
+
+/* Auto, free first (2026-12-21): the four steps with the next one marked, one line why, and what the free answers saved */
+#ai .ai-auto { margin-top: .4em; padding: .45em .7em; border: 1px solid var(--ai-line); border-radius: .6em; background: var(--ai-panel); color: var(--ai-ink); font-size: .92em; }
+#ai .ai-auto[hidden] { display: none !important; }
+#ai .ai-auto p { margin: .35em 0 0; line-height: 1.45; color: var(--ai-ink); }
+#ai .ai-auto p.ai-sub { color: var(--ai-sub); }
+#ai .ai-steps { list-style: none; display: flex; flex-wrap: wrap; gap: .35em; margin: 0; padding: 0; }
+#ai .ai-steps li { flex: 1 1 9em; margin: 0; padding: .25em .6em; border: 1px solid var(--ai-line); border-radius: .5em; background: var(--ai-bot); color: var(--ai-ink); line-height: 1.35; }
+#ai .ai-steps li b, #ai .ai-steps li span { color: inherit; }
+#ai .ai-steps li small { color: var(--ai-sub); font-size: .9em; white-space: nowrap; }
+#ai .ai-steps li.is-on { border-color: var(--ai-acc); box-shadow: inset 0 0 0 1px var(--ai-acc); background: var(--ai-me); }
+#ai .ai-steps li.is-out { background: transparent; border-style: dashed; }
+#ai .ai-steps li.is-out b { color: var(--ai-sub); font-weight: 600; }
+/* ask a better model: sits after the last answer */
+#ai .ai-better { margin: -.3em 4% .9em 0; padding: 0 .2em; color: var(--ai-ink); font-size: .95em; }
+#ai .ai-better.is-weak, #ai .ai-better.is-open { padding: .5em .8em; border: 1px solid var(--ai-acc); border-radius: .6em; background: var(--ai-me); }
+#ai .ai-better span { color: var(--ai-ink); }
+#ai .ai-better span.ai-sub, #ai .ai-better p.ai-sub { color: var(--ai-sub); }
+#ai .ai-better span.ai-err { color: var(--ai-err); }
+#ai .ai-better p { margin: .4em 0 0; font-size: .92em; }
+#ai .ai-betrow { display: flex; flex-wrap: wrap; align-items: center; gap: .5em .8em; }
+#ai .ai-old { margin-top: .6em; padding-top: .4em; border-top: 1px dashed var(--ai-line); }
+#ai .ai-old summary { cursor: pointer; font-size: .88em; color: var(--ai-sub); }
+@media (max-width: 520px) { #ai .ai-steps li { flex: 1 1 calc(50% - .4em); box-sizing: border-box; padding: .25em .45em; } }
+#ai .ai-betrow .ai-price { margin: 0; text-align: start; line-height: 1.4; }
+#ai .ai-betrow .ai-opt { min-width: 0; max-width: 100%; }
+#ai .ai-betrow select { min-width: 0; max-width: 100%; }
+@media (max-width: 520px) { #ai .ai-betrow .ai-opt { flex: 1 1 100%; flex-direction: column; align-items: stretch; gap: .3em; } }

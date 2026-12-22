@@ -26,6 +26,16 @@
 		return envP;
 	}
 	function has(id) { return webllm().then(function (w) { return w.hasModelInCache(id); }).catch(function () { return false; }); }
+	// which of these model ids have files in this browser, WITHOUT loading WebLLM (several MB): only a hint, has() then checks properly
+	function traces(ids) {
+		if (!window.caches) return Promise.resolve([]);
+		return caches.has("webllm/model").then(function (yes) {
+			if (!yes) return [];
+			return caches.open("webllm/model").then(function (c) { return c.keys(); }).then(function (ks) {
+				return ids.filter(function (id) { return ks.some(function (k) { return k.url.indexOf("/" + id + "/") > 0; }); });
+			});
+		}).catch(function () { return []; });
+	}
 	function unload() {
 		var e = engine; engine = null; engineId = null;
 		if (e) try { e.unload(); } catch (x) {}
@@ -129,5 +139,5 @@
 		});
 	}
 	function stop() { if (engine) try { engine.interruptGenerate(); } catch (e) {} }
-	window.AILocal = { detect: detect, has: has, remove: remove, load: loadRetry, chat: chat, stop: stop, unload: unload, loaded: function () { return engineId; } };
+	window.AILocal = { detect: detect, has: has, traces: traces, remove: remove, load: loadRetry, chat: chat, stop: stop, unload: unload, loaded: function () { return engineId; } };
 })();

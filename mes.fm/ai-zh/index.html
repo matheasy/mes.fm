@@ -831,6 +831,34 @@ html body.dark-mode #ai.ai .ai-rlbl { color: #b8bdc9; }
 #ai .ai-ent input { margin: 0; accent-color: #4f46e5; }
 html body.dark-mode #ai.ai .ai-ent { color: var(--ai-sub); }
 
+/* Auto, free first (2026-12-21): the four steps with the next one marked, one line why, and what the free answers saved */
+#ai .ai-auto { margin-top: .4em; padding: .45em .7em; border: 1px solid var(--ai-line); border-radius: .6em; background: var(--ai-panel); color: var(--ai-ink); font-size: .92em; }
+#ai .ai-auto[hidden] { display: none !important; }
+#ai .ai-auto p { margin: .35em 0 0; line-height: 1.45; color: var(--ai-ink); }
+#ai .ai-auto p.ai-sub { color: var(--ai-sub); }
+#ai .ai-steps { list-style: none; display: flex; flex-wrap: wrap; gap: .35em; margin: 0; padding: 0; }
+#ai .ai-steps li { flex: 1 1 9em; margin: 0; padding: .25em .6em; border: 1px solid var(--ai-line); border-radius: .5em; background: var(--ai-bot); color: var(--ai-ink); line-height: 1.35; }
+#ai .ai-steps li b, #ai .ai-steps li span { color: inherit; }
+#ai .ai-steps li small { color: var(--ai-sub); font-size: .9em; white-space: nowrap; }
+#ai .ai-steps li.is-on { border-color: var(--ai-acc); box-shadow: inset 0 0 0 1px var(--ai-acc); background: var(--ai-me); }
+#ai .ai-steps li.is-out { background: transparent; border-style: dashed; }
+#ai .ai-steps li.is-out b { color: var(--ai-sub); font-weight: 600; }
+/* ask a better model: sits after the last answer */
+#ai .ai-better { margin: -.3em 4% .9em 0; padding: 0 .2em; color: var(--ai-ink); font-size: .95em; }
+#ai .ai-better.is-weak, #ai .ai-better.is-open { padding: .5em .8em; border: 1px solid var(--ai-acc); border-radius: .6em; background: var(--ai-me); }
+#ai .ai-better span { color: var(--ai-ink); }
+#ai .ai-better span.ai-sub, #ai .ai-better p.ai-sub { color: var(--ai-sub); }
+#ai .ai-better span.ai-err { color: var(--ai-err); }
+#ai .ai-better p { margin: .4em 0 0; font-size: .92em; }
+#ai .ai-betrow { display: flex; flex-wrap: wrap; align-items: center; gap: .5em .8em; }
+#ai .ai-old { margin-top: .6em; padding-top: .4em; border-top: 1px dashed var(--ai-line); }
+#ai .ai-old summary { cursor: pointer; font-size: .88em; color: var(--ai-sub); }
+@media (max-width: 520px) { #ai .ai-steps li { flex: 1 1 calc(50% - .4em); box-sizing: border-box; padding: .25em .45em; } }
+#ai .ai-betrow .ai-price { margin: 0; text-align: start; line-height: 1.4; }
+#ai .ai-betrow .ai-opt { min-width: 0; max-width: 100%; }
+#ai .ai-betrow select { min-width: 0; max-width: 100%; }
+@media (max-width: 520px) { #ai .ai-betrow .ai-opt { flex: 1 1 100%; flex-direction: column; align-items: stretch; gap: .3em; } }
+
 
 	@media print {
 		.header, .info-bar-container, .side-bar, #footer, #comments-button, #comments-box, .color-box { display:none !important; }
@@ -1283,6 +1311,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<div class="ai-price" id="ai-price" aria-live="polite"></div>
 					<button type="button" class="ai-dettog" data-det aria-expanded="false" title="模型信息和本次聊天的花费">ⓘ</button>
 				</div>
+				<div class="ai-auto" id="ai-auto" role="group" aria-label="✨ 自动（免费优先）" hidden></div>
 				<div class="ai-local" id="ai-local" aria-live="polite" hidden></div>
 				<div class="ai-det" hidden>
 				<p class="ai-modelnote tu-note" id="ai-modelnote"></p>
@@ -1451,6 +1480,8 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<p>更多 Hive 上的 AI 项目：<a href="https://dhenz14.github.io/" target="_blank" rel="noopener">TheyCallMeDan 的应用</a>。</p>
 			<h3>常见问题</h3>
 			<dl>
+				<dt>“自动（免费优先）”是做什么的？</dt>
+				<dd>自动模式会让每条消息先使用能胜任的最便宜的模型：先是你已下载到设备上的模型，然后是每日免费消息，再是便宜的付费模型，最后是 Claude 或 ChatGPT（图片和 PDF 会直接交给它们）。它绝不会自行付款：付费步骤会显示价格，并等待你在 Hive Keychain 中确认。如果回答不够好，按“不够好？问问更强的模型”，把同一个问题交给更高一级的模型。在列表中选择任意模型即可关闭自动模式。</dd>
 				<dt>有不需要 Hive 账户的免费模型吗？</dt>
 				<dd>有：<b>免费，在此设备上</b> 分组中的三个模型（Llama 3.2 1B、Qwen3 1.7B 和 Llama 3.2 3B）。它们借助 WebLLM 在你的浏览器里、用你自己的显卡运行：不花钱、不用登录，你输入的任何内容都不会发送到 mes.fm 或任何 AI 公司。第一次使用时模型只需下载一次（约 0.7 到 1.8 GB），之后由浏览器保存；<b>删除已下载的模型</b> 可释放空间。它们需要 WebGPU（电脑上的 Chrome、Edge 或 Brave，或 Safari 26 及更新版本）和足够的内存，只能读文字，只记得较短的对话，而且比付费模型弱得多：适合简单问题、草稿和简单代码。如果你的设备运行不了，请使用每日免费消息。</dd>
 				<dt>我需要注册账户吗？</dt>
@@ -1538,7 +1569,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/hive-store.js?v=5" defer></script><script src="/main_js/cloud-files.js?v=3" defer></script><script src="/main_js/link-open.js?v=2" defer></script><script src="/ai/js/i18n-zh-CN.js?v=a4c8df8b" defer></script><script src="/ai/js/ai.js?v=31" defer></script>
+	<script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/hive-store.js?v=5" defer></script><script src="/main_js/cloud-files.js?v=3" defer></script><script src="/main_js/link-open.js?v=2" defer></script><script src="/ai/js/i18n-zh-CN.js?v=17632df3" defer></script><script src="/ai/js/ai.js?v=32" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit
