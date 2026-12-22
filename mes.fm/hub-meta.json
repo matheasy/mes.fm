@@ -3,7 +3,7 @@
 "pages":{
 "/2d-graphing-calculator":{
 "added":"2026-10-02",
-"updated":"2026-11-21",
+"updated":"2026-12-22",
 "type":"Calculator"
 },
 "/3d-fluid-simulator":{
@@ -13,7 +13,7 @@
 },
 "/3d-graphing-calculator":{
 "added":"2026-10-02",
-"updated":"2026-11-21",
+"updated":"2026-12-22",
 "type":"Calculator"
 },
 "/3d-studio":{
@@ -163,7 +163,7 @@
 },
 "/calculator":{
 "added":"2026-10-01",
-"updated":"2026-12-01",
+"updated":"2026-12-22",
 "type":"Calculator"
 },
 "/calendar":{
@@ -183,7 +183,7 @@
 },
 "/cas-calculator":{
 "added":"2026-10-02",
-"updated":"2026-12-12",
+"updated":"2026-12-22",
 "type":"Calculator"
 },
 "/chess":{
@@ -303,7 +303,7 @@
 },
 "/derivative-calculator":{
 "added":"2026-10-02",
-"updated":"2026-11-11",
+"updated":"2026-12-22",
 "type":"Calculator"
 },
 "/dice-roller":{
@@ -583,7 +583,7 @@
 },
 "/integral-calculator":{
 "added":"2026-10-02",
-"updated":"2026-11-11",
+"updated":"2026-12-22",
 "type":"Calculator"
 },
 "/interval-timer":{
