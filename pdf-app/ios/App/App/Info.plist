@@ -89,5 +89,9 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>MES PDF uses the camera only when you choose to take a photo for a page, a signature or a PDF. Photos stay on this device.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>iOS asks for this only if you record a video in the file picker. MES PDF does not use the sound.</string>
 </dict>
 </plist>
