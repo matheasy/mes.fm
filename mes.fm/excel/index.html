@@ -359,7 +359,7 @@ html body.dark-mode #xl .xl-btn--primary:hover { background: #24834f; }
 #xl .xl-chip button { border: 0; background: none; cursor: pointer; font-size: 15px; line-height: 1; padding: 0 5px; color: var(--xl-ink); }
 #xl .xl-namebox { width: 92px; flex: none; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13.5px; text-align: center; padding: 5px 6px; }
 #xl .xl-fxlbl { color: var(--xl-mute); font-family: Georgia, serif; font-size: 15px; padding: 0 2px; flex: none; }
-#xl .xl-fxin { flex: 1; min-width: 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13.5px; }
+#xl .xl-fxin { flex: 1; min-width: 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13.5px; height: 34px; line-height: 24px; padding: 4px 10px; resize: none; margin: 0; white-space: pre; overflow: auto hidden; scrollbar-width: none; }
 #xl .xl-editbtn { flex: none; }
 #xl .xl-note { padding: 8px 12px; background: var(--xl-note); color: var(--xl-noteink); border-bottom: 1px solid var(--xl-line); font-size: 14px; }
 #xl .xl-note.is-err { color: var(--xl-err); }
@@ -383,8 +383,9 @@ html body.dark-mode #xl .xl-btn--primary:hover { background: #24834f; }
 #xl .xl-ch.is-hid, #xl .xl-rh.is-hid { background-image: repeating-linear-gradient(135deg, transparent 0 4px, rgba(127,127,127,.22) 4px 7px); font-style: italic; }
 #xl .xl-c.ha { text-overflow: clip; }
 /* wrapped text: 1.6 lines, so a row height set in Excel (1.6 screen px a point here) shows its lines the way Excel does */
-#xl .xl-c.wrap { white-space: normal; line-height: 1.6; overflow-wrap: anywhere; display: flex; align-items: flex-end; padding-top: 2px; padding-bottom: 2px; }
+#xl .xl-c.wrap { white-space: pre-wrap; line-height: 1.6; overflow-wrap: anywhere; display: flex; align-items: flex-end; padding-top: 2px; padding-bottom: 2px; }
 #xl .xl-c.tall { display: flex; align-items: flex-end; padding-bottom: 3px; }
+#xl .xl-c.nl { white-space: pre; line-height: 1.6; padding-top: 2px; padding-bottom: 2px; }
 #xl .xl-c.mg { z-index: 1; }
 #xl .xl-nogrid .xl-c { border-right-color: transparent; border-bottom-color: transparent; }
 #xl .xl-c > .xl-ct { width: 100%; }
@@ -490,6 +491,7 @@ html body.dark-mode #xl .xl-edhl span { filter: brightness(1.45); }
 #xl .xl-mychart.is-sel { outline: 2px solid var(--xl-selb); }
 #xl .xl-mcx { position: absolute; right: 3px; top: 3px; width: 22px; height: 22px; border: 0; border-radius: 11px; background: rgba(0,0,0,.55); color: #fff; font-size: 15px; line-height: 20px; padding: 0; cursor: pointer; display: none; }
 #xl .xl-mychart:hover .xl-mcx, #xl .xl-mychart:focus .xl-mcx, #xl .xl-mychart.is-sel .xl-mcx { display: block; }
+#xl .xl-fxin::-webkit-scrollbar { display: none; }
 #xl .xl-fxin.is-ghost { color: var(--xl-mute); }
 /* wrapped / tall cell text is a span: it must take the cell's own colour (the site's dark theme paints spans light grey) */
 #xl .xl-c > .xl-ct, html body.dark-mode #xl .xl-c > .xl-ct { color: inherit; }
@@ -1248,7 +1250,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<div class="xl-fx">
 				<input type="text" class="xl-in xl-namebox" id="xl-name" aria-label="Cell address (type one to jump)" title="Type a cell address such as B12 and press Enter" autocomplete="off" spellcheck="false" value="A1">
 				<span class="xl-fxlbl" aria-hidden="true">f<i>x</i></span>
-				<input type="text" class="xl-in xl-fxin" id="xl-fxin" aria-label="Cell contents or formula" autocomplete="off" spellcheck="false" placeholder="Select a cell, then type here or in the cell">
+				<textarea rows="1" wrap="off" class="xl-in xl-fxin" id="xl-fxin" aria-label="Cell contents or formula" autocomplete="off" spellcheck="false" placeholder="Select a cell, then type here or in the cell"></textarea>
 				<button type="button" class="xl-ib xl-ib--txt xl-editbtn" id="xl-editbtn" title="Edit the selected cell (F2)">&#9998; <span class="xl-lbl">Edit</span></button>
 			</div>
 			<div class="xl-note" id="xl-note" hidden role="status"></div>
@@ -1386,7 +1388,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/height-grip.js?v=2" defer></script><script src="/main_js/cloud-files.js?v=3" defer></script><script src="/excel/js/excel.js?v=45" defer></script>
+	<script src="/main_js/height-grip.js?v=2" defer></script><script src="/main_js/cloud-files.js?v=3" defer></script><script src="/excel/js/excel.js?v=46" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

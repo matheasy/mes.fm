@@ -4949,6 +4949,7 @@
 	var rq = 0;
 	function render() { if (!rq) rq = requestAnimationFrame(function () { rq = 0; draw(); }); }
 	function selRect() { return { r1: Math.min(sel.ar, sel.fr), r2: Math.max(sel.ar, sel.fr), c1: Math.min(sel.ac, sel.fc), c2: Math.max(sel.ac, sel.fc) }; }
+	function hasNl(t) { return typeof t === "string" && t.indexOf("\n") >= 0; }
 	function cellHtml(cell, ar, c, left, top, width, height, extra) {
 		var t = disp(cell), cls = "xl-c" + (extra || ""), st = "left:" + left + "px;top:" + top + "px;width:" + width + "px;height:" + height + "px;";
 		if (cell) {
@@ -4968,7 +4969,7 @@
 		var fc = fmtColor(cell); if (fc) st += "color:" + fc + ";";
 		if (cell && (cell.l || (cell.t === "s" && /^(https?:\/\/|www\.|mailto:)\S+$/i.test(String(cell.v)))) && cellLink(cell)) cls += " lnk";
 		var box = height > RH || (sa && sa.css.wrap);
-		if (height > RH && !(sa && sa.css.wrap)) cls += " tall";
+		if (height > RH && !(sa && sa.css.wrap)) cls += hasNl(t) ? " tall nl" : " tall";   // line breaks show even without Wrap text, once the row has room
 		if (hitSet && hitSet.has(ar + ":" + c)) cls += " hit";
 		var tb = "";
 		if (ar != null && (ws()["!mestables"] || (sx() && sx().tables && sx().tables.length))) { var tt = tableAt(ar, c); if (tt && tt.header && tt.filterBtn !== false && ar === tt.g.s.r) { var vv = views[wb.SheetNames[si]], on = vv && vv.filters && vv.filters.some(function (f) { return f.c === c && f.t === tt.name; }); tb = '<button type="button" class="xl-tfb' + (on ? " is-on" : "") + '" data-tf="' + ar + ":" + c + '" aria-label="Sort and filter ' + esc(t) + '" tabindex="-1">' + (on ? "&#9660;&#8226;" : "&#9662;") + "</button>"; cls += " has-tfb"; } }
@@ -5265,7 +5266,7 @@
 		if (!wb) return;
 		var ar = actualRow(sel.ar), cell = getCell(ar, sel.ac), R = selRect();
 		nameBox.value = R.r1 === R.r2 && R.c1 === R.c2 ? X.a1(ar, sel.ac) : X.a1(actualRow(R.r1), R.c1) + ":" + X.a1(actualRow(R.r2), R.c2);
-		if (!editing) fxin.value = editText(cell);
+		if (!editing) { fxin.value = editText(cell); fxFit(); }
 		fxin.classList.toggle("is-ghost", !!(cell && cell.sp && !editing));
 		status(); fmtState();
 		var pvb = $("xl-pvbtn"); if (pvb) { var pva = ws()["!mespiv"] && pivotAt(ar, sel.ac); pvb.hidden = !pva; if (pva && pvPanelEl && !pvPanelEl.hidden && pvPanelP !== pva) { pvPanelP = pva; pvPanelPaint(); } }
@@ -5328,7 +5329,9 @@
 		}
 		refHL(); status();
 	}
-	function cancelEdit() { acHide(); if (!editing) return; backToEditSheet(); var w = editing.where; editing = null; ed.hidden = true; hlRefs = []; paintEdHL(); fxin.value = editText(getCell(actualRow(sel.ar), sel.ac)); if (w === "cell") scroll.focus({ preventScroll: true }); note(""); render(); status(); }
+	// the formula bar: one line, and while text with line breaks is edited in it, as many as it has (up to 6)
+	function fxFit() { var on = editing && editing.where === "bar" && hasNl(fxin.value); fxin.style.height = on ? Math.min(6, fxin.value.split("\n").length) * 24 + 10 + "px" : ""; if (!on) fxin.scrollTop = 0; }
+	function cancelEdit() { acHide(); if (!editing) return; backToEditSheet(); var w = editing.where; editing = null; fxFit(); ed.hidden = true; hlRefs = []; paintEdHL(); fxin.value = editText(getCell(actualRow(sel.ar), sel.ac)); if (w === "cell") scroll.focus({ preventScroll: true }); note(""); render(); status(); }
 	function commitEdit() {
 		acHide();
 		if (!editing) return true;
@@ -5336,10 +5339,10 @@
 		if (isFormulaText(val)) val = autoClose(val);
 		else if (e.where === "cell" && val && e.mode === "enter") { var ex = acExact(val); if (ex && ex !== val) val = ex; }
 		backToEditSheet();
-		if (val === e.orig) { editing = null; ed.hidden = true; hlRefs = []; paintEdHL(); render(); return true; }
+		if (val === e.orig.replace(/\r\n?/g, "\n")) { editing = null; ed.hidden = true; hlRefs = []; paintEdHL(); fxFit(); render(); return true; }
 		try { setCells([{ r: e.ar, c: e.c, text: val }], "Edit " + X.a1(e.ar, e.c)); }
 		catch (err) { note(esc(err.message || "That formula can't be read."), true); if (e.where === "cell") ed.focus(); else fxin.focus(); return false; }
-		editing = null; ed.hidden = true; hlRefs = []; paintEdHL(); note(""); render();
+		editing = null; ed.hidden = true; hlRefs = []; paintEdHL(); fxFit(); note(""); render();
 		return true;
 	}
 	function buildCell(text, old, pos) {
@@ -5420,12 +5423,12 @@
 	function setCells(list, label) {
 		var s = si, ch = [];
 		if (ws()["!mespiv"] && list.some(function (x) { return pivotAt(x.r, x.c); })) { toast("That's part of a pivot table: change it with the PivotTable panel (Insert ▾ or the PivotTable button), or Refresh it."); return; }
-		list.forEach(function (x) { var b = getCell(x.r, x.c); var a = buildCell(x.text, b, x); if (!b && !a) return; ch.push({ r: x.r, c: x.c, b: b, a: a }); });
+		list.forEach(function (x) { var b = getCell(x.r, x.c); var a = buildCell(x.text, b, x); if (!b && !a) return; if (a && a.t === "s" && hasNl(a.v)) setMl(a, { wrap: true }); ch.push({ r: x.r, c: x.c, b: b, a: a }); });
 		if (!ch.length) return;
 		// a table's heading changed: formulas link only the table columns they read (by name), so they are linked again
 		if (ch.some(function (x) { var t = tableAt(x.r, x.c); return t && t.header !== false && x.r === t.g.s.r; })) resetCalc();
 		var res = writeCells(s, ch, "a");
-		pushUndo({ k: "cells", si: s, ch: ch, label: label });
+		pushUndo(growOp({ k: "cells", si: s, ch: ch, label: label }));
 		afterChange(ch.some(function (x) { return x.r >= nRows || x.c >= nCols; }) || ch.some(function (x) { return !x.a; }) || !!(res && res.spilled.length));
 	}
 	function afterChange(redim) {
@@ -5443,7 +5446,7 @@
 		if (op.k === "cells") {
 			if (op.si !== si) showSheet(op.si);
 			if (op.nocalc) { var d0 = wb.Sheets[wb.SheetNames[op.si]]["!data"]; op.ch.forEach(function (x) { if (!d0[x.r]) d0[x.r] = []; d0[x.r][x.c] = isRedo ? x.a : x.b; }); cssCache = {}; if (op.rowsB) { wb.Sheets[wb.SheetNames[op.si]]["!rows"] = (isRedo ? op.rowsA : op.rowsB).slice(); layout(); } if (op.colsB) { wb.Sheets[wb.SheetNames[op.si]]["!cols"] = (isRedo ? op.colsA : op.colsB).map(function (o) { return o && Object.assign({}, o); }); layout(); } }
-			else writeCells(op.si, op.ch, isRedo ? "a" : "b");
+			else { writeCells(op.si, op.ch, isRedo ? "a" : "b"); if (op.rowsB) { ws()["!rows"] = (isRedo ? op.rowsA : op.rowsB).slice(); layout(); } }
 			var f = op.ch[0], dr = f ? displayRow(f.r) : null;
 			if (dr != null) { sel.ar = sel.fr = dr; sel.ac = sel.fc = f.c; }
 		} else if (op.k === "struct") {
@@ -6070,26 +6073,48 @@
 		return { rows: rows, cols: cols, what: sc.what, table: T };
 	}
 	function fitBox() { var b = document.createElement("div"); b.style.cssText = "position:absolute;left:-100000px;top:0;visibility:hidden;pointer-events:none;"; grid.appendChild(b); return b; }
-	// rows: actual rows; cols: the columns to look at (default: every column of the sheet)
-	function autoFitRows(rows, cols, label) {
-		if (!wb || !rows.length) return;
-		if (editing && !commitEdit()) return;
-		if (!cols) { cols = []; for (var c0 = 0; c0 < nCols; c0++) cols.push(c0); }
-		var w = ws(), m = w["!rows"] || (w["!rows"] = []), M = isSF() ? null : mergeInfo(), box = fitBox(), jobs = [], html = [], n = 0;
+	// the height each cell of these rows needs for its text: {row: [px, ...]} at the current zoom
+	function measureRows(rows, cols) {
+		var m = ws()["!rows"] || [], M = isSF() ? null : mergeInfo(), box = fitBox(), jobs = [], html = [], n = 0;
 		rows.forEach(function (r) {
 			var row = data()[r]; if (!row || (m[r] && m[r].hidden)) return;
 			cols.forEach(function (c) {
 				var cell = row[c], wd = colW(c); if (!cell || !wd || n > FIT_MAX) return;
 				var t = disp(cell); if (t === "" || (M && M.at.has(r * 16384 + c))) return;
-				var sa = styleAt(r, c, cell), L = sa && sa.css, wrap = !!(L && L.wrap);
+				var sa = styleAt(r, c, cell), L = sa && sa.css, wrap = !!(L && L.wrap), nl = !wrap && hasNl(t);
 				n++; jobs.push(r);
-				html.push('<div class="xl-c' + (wrap ? " wrap" : "") + '" style="' + (L ? L.css : "") + 'position:relative;left:0;top:0;width:' + wd + 'px;height:auto;' + (wrap ? "" : "line-height:normal;padding-top:2px;padding-bottom:2px;") + '">' + (wrap ? '<span class="xl-ct">' + esc(t) + "</span>" : esc(t)) + "</div>");
+				html.push('<div class="xl-c' + (wrap ? " wrap" : nl ? " nl" : "") + '" style="' + (L ? L.css : "") + 'position:relative;left:0;top:0;width:' + wd + 'px;height:auto;' + (wrap || nl ? "" : "line-height:normal;padding-top:2px;padding-bottom:2px;") + '">' + (wrap || nl ? '<span class="xl-ct">' + esc(t) + "</span>" : esc(t)) + "</div>");
 			});
 		});
 		box.innerHTML = html.join("");
 		var hs = {}, kids = box.children;
 		for (var i = 0; i < kids.length; i++) { var r2 = jobs[i]; (hs[r2] || (hs[r2] = [])).push(kids[i].offsetHeight); }
 		box.remove();
+		return hs;
+	}
+	// text with line breaks typed or pasted into a row nobody gave a height: the row grows to show every line, like Excel. It never shrinks
+	function growNl(list) {
+		var rows = {}, cols = {}, m = ws()["!rows"] || (ws()["!rows"] = []), any = false, num = function (o) { return Object.keys(o).map(Number); };
+		list.forEach(function (x) { if (!x.a || !hasNl(x.a.v) || (m[x.r] && (m[x.r].customHeight || m[x.r].hidden))) return; rows[x.r] = cols[x.c] = 1; });
+		rows = num(rows).slice(0, 5000); if (!rows.length) return false;
+		var hs = measureRows(rows, num(cols));
+		rows.forEach(function (r) {
+			var pt = X.fitRowPt(hs[r] || [], ZM, RH); if (pt == null || pt * 1.6 * ZM <= rowPx(r)) return;
+			m[r] = Object.assign({}, m[r] || {}, { hpt: pt }); delete m[r].hpx; any = true;
+		});
+		return any;
+	}
+	// after writeCells(): grow the rows if needed and keep both heights in the undo step
+	function growOp(op) {
+		if (op.ch.some(function (x) { return x.a && hasNl(x.a.v); })) { var rb = (ws()["!rows"] || []).slice(); cssCache = {}; if (growNl(op.ch)) { op.rowsB = rb; op.rowsA = ws()["!rows"].slice(); layout(); } }
+		return op;
+	}
+	// rows: actual rows; cols: the columns to look at (default: every column of the sheet)
+	function autoFitRows(rows, cols, label) {
+		if (!wb || !rows.length) return;
+		if (editing && !commitEdit()) return;
+		if (!cols) { cols = []; for (var c0 = 0; c0 < nCols; c0++) cols.push(c0); }
+		var w = ws(), m = w["!rows"] || (w["!rows"] = []), hs = measureRows(rows, cols);
 		var before = m.slice(), changed = 0;
 		rows.forEach(function (r) {
 			var o = m[r]; if (o && o.hidden) return;
@@ -6305,11 +6330,12 @@
 	});
 	ed.addEventListener("input", function (ev) { if (editing) acInput(ev); fxin.value = ed.value; placeEditor(); if (editing) { editing.pick = null; refHL(); } });
 	ed.addEventListener("blur", function () { setTimeout(function () { if (editing && editing.where === "cell" && document.activeElement !== ed && document.activeElement !== fxin) commitEdit(); render(); }, 0); });
-	fxin.addEventListener("focus", function () { if (!wb) return; if (editing && editing.where === "cell") { var v = ed.value; editing.where = "bar"; ed.hidden = true; fxin.value = v; return; } editing = { dr: sel.ar, c: sel.ac, ar: actualRow(sel.ar), si: si, where: "bar", mode: "edit", pick: null, orig: editText(getCell(actualRow(sel.ar), sel.ac)) }; refHL(); });
-	fxin.addEventListener("input", function () { if (!editing) return; editing.pick = null; refHL(); });
+	fxin.addEventListener("focus", function () { if (!wb) return; if (editing && editing.where === "cell") { var v = ed.value; editing.where = "bar"; ed.hidden = true; fxin.value = v; fxFit(); return; } editing = { dr: sel.ar, c: sel.ac, ar: actualRow(sel.ar), si: si, where: "bar", mode: "edit", pick: null, orig: editText(getCell(actualRow(sel.ar), sel.ac)) }; fxFit(); refHL(); });
+	fxin.addEventListener("input", function () { if (!editing) return; editing.pick = null; fxFit(); refHL(); });
 	fxin.addEventListener("keydown", function (e) {
 		if (!editing) return;
 		if (f4Key(e)) return;
+		if (e.key === "Enter" && e.altKey) { e.preventDefault(); fxin.setRangeText("\n", fxin.selectionStart, fxin.selectionEnd, "end"); fxFit(); return; }
 		if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); if (commitEdit()) { scroll.focus({ preventScroll: true }); enterMove(e.shiftKey); } }
 		else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); cancelEdit(); scroll.focus({ preventScroll: true }); }
 		else if (e.key === "Tab") { e.preventDefault(); if (commitEdit()) { scroll.focus({ preventScroll: true }); tabMove(e.shiftKey); } }
@@ -7521,7 +7547,7 @@
 		html.push("<table><colgroup>"); for (var c = 0; c < nc; c++) if (colW(c)) html.push('<col style="width:' + colW(c) + 'px">'); html.push("</colgroup>");
 		rows.forEach(function (r, i) {
 			var row = d[r], tag = base && i === 0 ? "th" : "td";
-			html.push("<tr>"); for (var c2 = 0; c2 < nc; c2++) { if (!colW(c2)) continue; var cell = row ? row[c2] : undefined, sa = styleAt(r, c2, cell), css = sa ? sa.css.css.replace(/color:#([0-9A-F]{6});/i, function (m0, h) { return sa.css.fill ? m0 : (O.luminance(h) > 0.6 ? "" : m0); }) : ""; html.push("<" + tag + (cell && cell.t === "n" ? ' class="n"' : "") + (css ? ' style="' + css + '"' : "") + ">" + esc(disp(cell)) + "</" + tag + ">"); }
+			html.push("<tr>"); for (var c2 = 0; c2 < nc; c2++) { if (!colW(c2)) continue; var cell = row ? row[c2] : undefined, sa = styleAt(r, c2, cell), css = sa ? sa.css.css.replace(/color:#([0-9A-F]{6});/i, function (m0, h) { return sa.css.fill ? m0 : (O.luminance(h) > 0.6 ? "" : m0); }) : ""; html.push("<" + tag + (cell && cell.t === "n" ? ' class="n"' : "") + (css || hasNl(disp(cell)) ? ' style="' + css + ((sa && sa.css.wrap) || hasNl(disp(cell)) ? "white-space:pre-wrap;overflow-wrap:anywhere;" : "") + '"' : "") + ">" + esc(disp(cell)) + "</" + tag + ">"); }
 			html.push("</tr>");
 		});
 		html.push("</table>");
@@ -7961,7 +7987,7 @@
 		list.forEach(function (x) { var b = getCell(x.r, x.c); if (!b && !x.a) return; ch.push({ r: x.r, c: x.c, b: b, a: x.a }); });
 		if (!ch.length) return;
 		var res = writeCells(s, ch, "a");
-		pushUndo({ k: "cells", si: s, ch: ch, label: label });
+		pushUndo(growOp({ k: "cells", si: s, ch: ch, label: label }));
 		afterChange(ch.some(function (x) { return x.r >= nRows || x.c >= nCols; }) || ch.some(function (x) { return !x.a; }) || !!(res && res.spilled && res.spilled.length));
 	}
 	function doCopy(cut) {
