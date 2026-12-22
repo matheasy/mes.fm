@@ -1,0 +1,109 @@
+	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<div class="tu db" id="db">
+		<div class="db-tabs" id="db-tabs" role="tablist" aria-label="Dyeburst sections">
+			<button type="button" class="db-tab" role="tab" data-t="play" aria-selected="true" aria-controls="db-p-play">Play</button><button type="button" class="db-tab" role="tab" data-t="lb" aria-selected="false" aria-controls="db-p-lb" tabindex="-1">Leaderboard</button><button type="button" class="db-tab" role="tab" data-t="stats" aria-selected="false" aria-controls="db-p-stats" tabindex="-1">Statistics</button>
+		</div>
+
+		<section id="db-p-play" role="tabpanel" aria-label="Play">
+			<div class="db-view" id="db-view">
+				<div class="db-vbar" id="db-vbar">
+					<span class="db-vbtns" role="group" aria-label="Game"><button type="button" class="db-vb db-vb--go" id="db-menu" title="Levels and modes (L)">☰ Levels and modes</button><button type="button" class="db-vb" id="db-again" title="Start this board again (R)">↺ Restart</button><button type="button" class="db-vb" id="db-snd" title="Sound on / off (M)" aria-pressed="true">🔊 Sound</button><button type="button" class="db-vb" id="db-sym" title="A shape on every colour, so colours are easy to tell apart (C)" aria-pressed="true">◆ Shapes</button></span>
+				</div>
+				<div class="db-stage" id="db-stage" tabindex="0" aria-label="MES Dyeburst board. Left and right arrows aim, Space shoots, Down swaps the two bubbles, 1 to 9 buy a power-up, L opens the levels." data-mes-grip="mes-dyeburst:h" data-mes-grip-min="380">
+					<canvas id="db-cv" class="db-cv"></canvas>
+					<div class="db-hud" id="db-hud">
+						<button type="button" class="db-hb" id="db-hmenu" aria-label="Levels and modes" title="Levels and modes (L)">☰</button>
+						<div class="db-hbox db-hname"><b id="db-hname">Level 1</b><small id="db-hsub"></small></div>
+						<div class="db-hbox db-hscore"><b id="db-hscore">0</b><small id="db-hst">points</small></div>
+						<div class="db-hbox db-hcoin" id="db-hcoin" title="Your coins"><img src="/dyeburst/img/coin.png" alt="" width="24" height="24"><b id="db-hcoins">0</b></div>
+					</div>
+					<div class="db-tools" id="db-tools" role="group" aria-label="Power-ups you buy with coins"></div>
+					<div class="db-pal" id="db-pal" hidden></div>
+					<div class="db-hush" id="db-tip" hidden></div>
+					<div class="db-ov" id="db-ov" hidden></div>
+				</div>
+				<p class="db-status" id="db-status" role="status" aria-live="polite"></p>
+			</div>
+
+			<div class="tu-card db-help">
+				<div class="db-checks">
+					<label><input type="checkbox" id="db-any"> Let me play any level (not only the next one)</label>
+					<label><input type="checkbox" id="db-calm"> Less movement (no flying bits)</label>
+				</div>
+				<div class="db-keys">
+					<p><b>Mouse</b>: move to aim, click to shoot, click the shooter to swap the two bubbles.</p>
+					<p><b>Touch</b>: drag to aim, let go to shoot. Slide your finger back down below the shooter to cancel. Tap the shooter to swap.</p>
+					<p><b>Keyboard</b>: <kbd>←</kbd> <kbd>→</kbd> aim (hold to speed up, <kbd>Shift</kbd> for tiny steps), <kbd>Space</kbd> or <kbd>↑</kbd> shoot, <kbd>↓</kbd> or <kbd>X</kbd> swap, <kbd>1</kbd> to <kbd>9</kbd> power-ups, <kbd>Z</kbd> undo, <kbd>H</kbd> hint, <kbd>R</kbd> restart, <kbd>L</kbd> levels, <kbd>M</kbd> sound, <kbd>C</kbd> shapes, <kbd>F</kbd> Fill window, <kbd>Esc</kbd> cancel. With the brush: arrows choose a bubble, <kbd>Space</kbd> paints it.</p>
+					<p><b>Gamepad</b>: stick or d-pad aims, A shoots, X swaps, Start opens the levels.</p>
+				</div>
+			</div>
+		</section>
+
+		<section id="db-p-lb" role="tabpanel" aria-label="Leaderboard" hidden>
+			<div class="tu-card">
+				<div class="db-lbtop">
+					<div class="tu-seg" id="db-lbk" role="group" aria-label="Which leaderboard"><button type="button" data-v="d" aria-pressed="true">Daily board</button><button type="button" data-v="e" aria-pressed="false">Endless</button></div>
+					<button type="button" class="tu-btn" id="db-lbref">↻ Refresh</button>
+				</div>
+				<p class="db-sub" id="db-lbnote"></p>
+				<div id="db-lb"><p class="db-sub">Loading…</p></div>
+			</div>
+			<div class="tu-card">
+				<h2 class="db-h">Your Hive account</h2>
+				<div id="db-hlogin"></div>
+				<p class="tu-note">Only games saved to Hive appear here, and only after mes.fm has replayed every shot and every coin of the game from its seed and got exactly the same score.</p>
+			</div>
+		</section>
+
+		<section id="db-p-stats" role="tabpanel" aria-label="Statistics" hidden>
+			<p class="tu-note">Kept in this browser only (nothing is uploaded).</p>
+			<div id="db-stats"></div>
+			<p><button type="button" class="tu-btn" id="db-sreset">Clear my statistics, stars and coins</button></p>
+		</section>
+
+		<div class="tu-toast" id="db-toast" role="status" aria-live="polite"></div>
+
+		<div class="tu-seo">
+			<h2>A bubble shooter where your coins repaint the bubbles</h2>
+			<p>Aim, shoot, and make groups of three or more bubbles of one colour: they burst, and everything that was hanging from them falls. So far, so familiar. In MES Dyeburst every bubble you burst also pays you a coin, and coins buy dye: change the colour of the bubble you are about to shoot, paint one bubble on the board, or tip a bucket over a whole group. Stuck with the wrong colour? Make it the right one.</p>
+			<h3>How to earn coins</h3>
+			<dl>
+				<dt>Burst a bubble</dt><dd>1 coin each.</dd>
+				<dt>Make bubbles fall</dt><dd>2 coins each, so cut off big groups near the top.</dd>
+				<dt>Keep a streak going</dt><dd>Every shot in a row that bursts something adds one more coin, up to 5 extra. Your points grow too, up to double.</dd>
+				<dt>Open a purse</dt><dd>The gold bubbles open when something bursts next to them: 10 coins.</dd>
+				<dt>Clear a level or the whole board</dt><dd>15 coins for a level, 25 for an empty board.</dd>
+			</dl>
+			<h3>What coins buy</h3>
+			<dl>
+				<dt>Dye (10)</dt><dd>Change the bubble in the shooter to any colour.</dd>
+				<dt>Brush (12)</dt><dd>Paint one bubble on the board.</dd>
+				<dt>Bucket (30)</dt><dd>Paint a whole group of touching bubbles at once.</dd>
+				<dt>Rainbow (25)</dt><dd>Matches every pair or bigger group it touches, whatever the colours.</dd>
+				<dt>Bomb (35)</dt><dd>Bursts everything within two bubbles, stones and ice included.</dd>
+				<dt>Fireball (50)</dt><dd>Burns a straight path up to the ceiling, and bounces off the walls.</dd>
+				<dt>Long aim (15)</dt><dd>For six shots you see the whole path with every bounce, and where the bubble will stick.</dd>
+				<dt>Undo (20) and Hint (10)</dt><dd>Take your last shot back, or let the computer show you a good one.</dd>
+			</dl>
+			<p>Coins are only ever earned by playing. There is nothing to buy with real money, and no loot boxes.</p>
+			<h3>Ways to play</h3>
+			<dl>
+				<dt>60 levels</dt><dd>Clear every colour with the shots you have. Frozen bubbles, stones, purses and a sinking ceiling join in as you go. The bubbles come in the same order every time, so you can plan. Three stars for few shots.</dd>
+				<dt>Daily board</dt><dd>50 shots on one board that is the same for everyone in the world, new every day (UTC). Each coin you still have at the end is worth 5 points, so spend them well.</dd>
+				<dt>Endless</dt><dd>Rows keep coming from the top, faster and with more colours. How long can you last?</dd>
+				<dt>Relax</dt><dd>No limits and no pressure.</dd>
+			</dl>
+			<h3>Saving to Hive and the leaderboard</h3>
+			<p>After a daily or an endless game you can save it to the Hive blockchain. It sends one small public message (a custom_json operation with the id mes_dyeburst) signed with your posting key through Hive Keychain. It holds the seed and every shot and purchase, so mes.fm can replay the game and check the score before it goes on the leaderboard. It costs no HIVE, and like everything on Hive it is public and permanent.</p>
+			<h3>Questions</h3>
+			<dl>
+				<dt>Can every level be won?</dt><dd>Yes, without spending a single coin. A computer player has beaten each one with the same bubbles you get, and "Show me" plays its solution.</dd>
+				<dt>I find some colours hard to tell apart.</dt><dd>Every colour has its own shape on the bubble. The "Shapes" button switches them on and off.</dd>
+				<dt>Does it work on a phone, and without internet?</dt><dd>Yes to both. "Fill window" gives the game the whole screen, and once you have opened the page it also works with no connection.</dd>
+				<dt>Do coins carry over?</dt><dd>Levels and Relax share one purse that stays with you. A daily or endless game starts everyone with the same 30 coins, to keep it fair; what is left at the end goes into your purse.</dd>
+			</dl>
+			<p>Related: <a href="/blocks">Falling Blocks</a> &middot; <a href="/droplet">Droplet</a> &middot; <a href="/minesweeper">Minesweeper</a> &middot; <a href="/solitaire">Solitaire</a> &middot; <a href="/tools">All MES tools</a></p>
+		</div>
+	</div>
+	<div hidden><img src="/dyeburst/img/bg.jpg" alt="" loading="lazy"><img src="/dyeburst/img/dye.png" alt="" loading="lazy"><img src="/dyeburst/img/brush.png" alt="" loading="lazy"><img src="/dyeburst/img/bucket.png" alt="" loading="lazy"><img src="/dyeburst/img/rainbow.png" alt="" loading="lazy"><img src="/dyeburst/img/bomb.png" alt="" loading="lazy"><img src="/dyeburst/img/fire.png" alt="" loading="lazy"><img src="/dyeburst/img/coin.png" alt="" loading="lazy"><img src="/dyeburst/img/purse.png" alt="" loading="lazy"><img src="/dyeburst/img/stone.png" alt="" loading="lazy"></div>
+	<script src="/main_js/panel-view.js?v=1" defer></script>
