@@ -1569,6 +1569,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESGallery
 				n.innerHTML = '<span>' + esc(h.label) + '</span> <small>' + h.count.toLocaleString() + '</small><button type="button" data-play="' + h.g + '" title="Slideshow of this group">▶︎ Play</button>';
 				cv.appendChild(n); heads.set(key, n);
 			}
+			var hc = h.count.toLocaleString(), sm = n.querySelector('small'); if (sm.textContent !== hc) sm.textContent = hc;   // dates read later move photos between groups
 			n.style.transform = 'translateY(' + h.y + 'px)'; n.style.height = h.h + 'px'; n.style.top = '0';
 		});
 		heads.forEach(function (n, k) { if (!hk.has(k)) { n.remove(); heads.delete(k); } });
