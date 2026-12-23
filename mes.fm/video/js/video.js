@@ -1159,13 +1159,15 @@
 		var b = V.baseState(c); b[k] = v; V.setBase(c, b); return null;
 	};
 	/* corner resize: the opposite corner stays where it is (centre = true: grows from the middle, both ways).
-	   r = the clip's box before the drag ({dx, dy, dw, dh, rot}, turned about its own centre), ci = the corner held (0 TL, 1 TR, 2 BR, 3 BL) */
-	V.CORNERS = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+	   r = the clip's box before the drag ({dx, dy, dw, dh, rot}, turned about its own centre), ci = the corner held (0 TL, 1 TR, 2 BR, 3 BL)
+	   or the middle of a side (4 left, 5 right, 6 top, 7 bottom) */
+	V.CORNERS = [[-1, -1], [1, -1], [1, 1], [-1, 1], [-1, 0], [1, 0], [0, -1], [0, 1]];
+	V.cornerOpp = function (ci) { return ci < 4 ? (ci + 2) % 4 : ci ^ 1; };
 	V.boxCorner = function (r, ci) { var q = V.CORNERS[ci], cx = r.dx + r.dw / 2, cy = r.dy + r.dh / 2; return V.rotPt(cx + q[0] * r.dw / 2, cy + q[1] * r.dh / 2, cx, cy, r.rot || 0); };
 	// the new scale for the held corner at pt (frame px). snap = { tx, ty, th }: the corner sticks to those lines (only when the box's
 	// edges are level). gx / gy = the lines it ended on
 	V.cornerScale = function (r, s0, ci, pt, centre, snap) {
-		var A = centre ? { x: r.dx + r.dw / 2, y: r.dy + r.dh / 2 } : V.boxCorner(r, (ci + 2) % 4), K = V.boxCorner(r, ci), D = { x: K.x - A.x, y: K.y - A.y };
+		var A = centre ? { x: r.dx + r.dw / 2, y: r.dy + r.dh / 2 } : V.boxCorner(r, V.cornerOpp(ci)), K = V.boxCorner(r, ci), D = { x: K.x - A.x, y: K.y - A.y };
 		var f = ((pt.x - A.x) * D.x + (pt.y - A.y) * D.y) / Math.max(1e-6, D.x * D.x + D.y * D.y), out = { gx: null, gy: null };
 		var lo = Math.min(s0, 0.02) / s0, hi = Math.max(s0, 40) / s0; f = V.clamp(f, lo, hi);
 		var q = Math.abs((r.rot || 0) % 90);
@@ -1180,13 +1182,13 @@
 				(snap.tx || []).forEach(function (L) { if (Math.abs(L - (A.x + f * D.x)) < 0.5) out.gx = L; }); (snap.ty || []).forEach(function (L) { if (Math.abs(L - (A.y + f * D.y)) < 0.5) out.gy = L; });
 			}
 		}
-		out.scale = Math.round(s0 * f * 1e5) / 1e5; return out;
+		out.scale = Math.round(s0 * f * 1e5) / 1e5; out.f = f; return out;
 	};
 	// where the clip goes so the fixed point does not move: r1 = its box at the new scale, still at position p (x, y shares of the frame)
 	V.cornerPlace = function (r, r1, p, ci, centre, W, H) {
 		var A, B;
 		if (centre) { A = { x: r.dx + r.dw / 2, y: r.dy + r.dh / 2 }; B = { x: r1.dx + r1.dw / 2, y: r1.dy + r1.dh / 2 }; }
-		else { A = V.boxCorner(r, (ci + 2) % 4); B = V.boxCorner(r1, (ci + 2) % 4); }
+		else { A = V.boxCorner(r, V.cornerOpp(ci)); B = V.boxCorner(r1, V.cornerOpp(ci)); }
 		return { x: Math.round((p.x + (A.x - B.x) / W) * 1e6) / 1e6, y: Math.round((p.y + (A.y - B.y) / H) * 1e6) / 1e6 };
 	};
 	// set size and position together: the position goes to the animation that decides the size there (unless a later one decides the
@@ -3858,10 +3860,10 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	// white pill handles: titles = left / right (where lines wrap); shapes = left / right (width or length) and top / bottom (height)
 	function sideHandles(r, c) {
 		var cx = r.dx + r.dw / 2, cy = r.dy + r.dh / 2, k = c && c.type === "shape" ? c.shape.k : null, q = [];
-		if (k !== "badge") q.push([r.dx, cy, "w"], [r.dx + r.dw, cy, "w"]);
-		if (c && c.type === "text") q.push([cx, r.dy, "h"], [cx, r.dy + r.dh, "h"]);   // titles: top / bottom = box height
-		if (k && k !== "arrow" && k !== "line" && k !== "badge") q.push([cx, r.dy, "h"], [cx, r.dy + r.dh, "h"]);
-		return q.map(function (s) { var p = V.rotPt(s[0], s[1], cx, cy, r.rot || 0); return { x: view.ox + p.x * view.k, y: view.oy + p.y * view.k, ax: s[2] }; });
+		if (k !== "badge") q.push([r.dx, cy, "w", 4], [r.dx + r.dw, cy, "w", 5]);
+		if (c && c.type === "text") q.push([cx, r.dy, "h", 6], [cx, r.dy + r.dh, "h", 7]);   // titles: top / bottom = box height
+		if (k && k !== "arrow" && k !== "line" && k !== "badge") q.push([cx, r.dy, "h", 6], [cx, r.dy + r.dh, "h", 7]);
+		return q.map(function (s) { var p = V.rotPt(s[0], s[1], cx, cy, r.rot || 0); return { x: view.ox + p.x * view.k, y: view.oy + p.y * view.k, ax: s[2], ci: s[3] }; });
 	}
 	function hasSides(c) { return c && (c.type === "text" || c.type === "shape"); }
 	function rotHandle(r) { var cx = r.dx + r.dw / 2, cy = r.dy + r.dh / 2, p = V.rotPt(cx, r.dy - 28 * dpr / view.k, cx, cy, r.rot || 0); return { x: view.ox + p.x * view.k, y: view.oy + p.y * view.k }; }
@@ -3891,7 +3893,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 			[["action safe 90%", "#facc15", 0.05], ["title safe 80%", "#38bdf8", 0.1]].forEach(function (q) { var tx = fx + fw * q[2] + 4 * dpr, ty = fy + fh * q[2] + 4 * dpr, tw = ctx.measureText(q[0]).width; ctx.fillStyle = "rgba(2,6,23,0.8)"; ctx.fillRect(tx - 3 * dpr, ty - 2 * dpr, tw + 6 * dpr, 15 * dpr); ctx.fillStyle = q[1]; ctx.fillText(q[0], tx, ty); });
 		}
 		ctx.restore();
-		if (guides && drag && (drag.mode === "move" || drag.mode === "corner")) {   // snap guide lines across the whole stage
+		if (guides && drag && drag.mode !== "turn") {   // snap guide lines across the whole stage
 			ctx.save(); ctx.strokeStyle = "#f472b6"; ctx.lineWidth = Math.max(1, dpr); ctx.setLineDash([]); ctx.beginPath();
 			if (guides.x != null) { var gxp = Math.round(fx + guides.x * k) + 0.5; ctx.moveTo(gxp, 0); ctx.lineTo(gxp, CH); }
 			if (guides.y != null) { var gyp = Math.round(fy + guides.y * k) + 0.5; ctx.moveTo(0, gyp); ctx.lineTo(CW, gyp); }
@@ -4020,7 +4022,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 			if (r0) {
 				var rh = rotHandle(r0); if (Math.hypot(pt.cx - rh.x, pt.cy - rh.y) < tol * 1.4) { hitC = sel; mode = "turn"; }
 				if (!hitC) corners(r0).forEach(function (q, i) { if (Math.abs(pt.cx - q.x) < tol && Math.abs(pt.cy - q.y) < tol) { hitC = sel; mode = "corner"; ci = i; } });
-				var sideAx = null; if (!hitC && hasSides(sel)) sideHandles(r0, sel).forEach(function (q) { if (!hitC && Math.abs(pt.cx - q.x) < tol * 1.8 && Math.abs(pt.cy - q.y) < tol * 1.8) { hitC = sel; mode = "wrap"; sideAx = q.ax; } });
+				var sideAx = null; if (!hitC && hasSides(sel)) sideHandles(r0, sel).forEach(function (q) { if (!hitC && Math.abs(pt.cx - q.x) < tol * 1.8 && Math.abs(pt.cy - q.y) < tol * 1.8) { hitC = sel; mode = "wrap"; sideAx = q.ax; ci = q.ci; } });
 			}
 		}
 		if (!hitC) for (var j = L.length - 1; j >= 0; j--) { var c = L[j].clip, tr = V.track(VE.P, c.track); if (tr && tr.lock) continue; var r = VE.rectOf(ctx, c, PW, PH, L[j].pos); if (r && inside(r, pt)) { hitC = c; break; } }
@@ -4034,17 +4036,22 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		if (hitC.anims && V.animRunning(hitC, rel, fpsTol)) { VE.emit("notice", "The playhead is inside an animation. Move it to the animation's start or end (double-click its arrow on the timeline) to move the clip there."); draw(); return; }
 		var pos = V.posAt(hitC, VE.t), cxp = pos.x * PW, cyp = pos.y * PH;
 		drag = { c: hitC, mode: mode, rel: rel, tol: fpsTol, x0: pos.x, y0: pos.y, s0: pos.scale, r0: pos.rot, p0: pt, a0: Math.atan2(pt.y - cyp, pt.x - cxp), cx: cxp, cy: cyp, moved: false, ax: typeof sideAx === "undefined" ? null : sideAx, th0: r0 && r0.th, dh0: r0 && r0.dh, p0l: r0 ? V.rotPt(pt.x, pt.y, cxp, cyp, -(pos.rot || 0)).y : 0 };
-		if (mode === "corner") { var k0 = V.boxCorner(r0, ci); drag.ci = ci; drag.r = r0; drag.gx = k0.x - pt.x; drag.gy = k0.y - pt.y; }   // gx, gy: from the pointer to the exact corner
-		if (mode === "move" || mode === "corner") {   // snap targets: the frame's edges and middle, and the edges / middles of the other pictures showing now
+		if (mode === "corner" || mode === "wrap") { var k0 = V.boxCorner(r0, ci); drag.ci = ci; drag.r = r0; drag.gx = k0.x - pt.x; drag.gy = k0.y - pt.y; }   // gx, gy: from the pointer to the exact corner / side
+		if (mode !== "turn") {   // snap targets: the frame's edges and middle, and the edges / middles of the other pictures showing now
 			var rb = VE.rectOf(ctx, hitC, PW, PH, pos);
 			if (rb) { drag.bw = rb.dw; drag.bh = rb.dh; drag.bx = rb.dx + rb.dw / 2 - cxp; drag.by = rb.dy + rb.dh / 2 - cyp; }
 			drag.tx = [0, PW / 2, PW]; drag.ty = [0, PH / 2, PH];
 			// the rest of its group showing now moves by the same amount (Alt: just this clip)
-			drag.mates = e.altKey || mode === "corner" ? [] : V.groupOf(VE.P, hitC).filter(function (m) { var tr = V.track(VE.P, m.track); return m !== hitC && V.active(m, VE.t) && !(tr && tr.lock) && !(m.anims && V.animRunning(m, VE.t - m.start, fpsTol)); }).map(function (m) { var pm = V.posAt(m, VE.t); return { c: m, x0: pm.x, y0: pm.y, rel: VE.t - m.start }; });
+			drag.mates = e.altKey || mode !== "move" ? [] : V.groupOf(VE.P, hitC).filter(function (m) { var tr = V.track(VE.P, m.track); return m !== hitC && V.active(m, VE.t) && !(tr && tr.lock) && !(m.anims && V.animRunning(m, VE.t - m.start, fpsTol)); }).map(function (m) { var pm = V.posAt(m, VE.t); return { c: m, x0: pm.x, y0: pm.y, rel: VE.t - m.start }; });
 			L.forEach(function (l) { if (l.clip === hitC || drag.mates.some(function (q) { return q.c === l.clip; })) return; var ro = VE.rectOf(ctx, l.clip, PW, PH, l.pos); if (!ro || ro.rot) return; drag.tx.push(ro.dx, ro.dx + ro.dw / 2, ro.dx + ro.dw); drag.ty.push(ro.dy, ro.dy + ro.dh / 2, ro.dy + ro.dh); });
 		}
 		cv.setPointerCapture(e.pointerId); e.preventDefault(); draw();
 	});
+	// after a side was dragged: move the clip so the side opposite the held one (or the centre) is where it was
+	function holdSide(c, rel, tol, ctr) {
+		var r1 = VE.rectOf(ctx, c, VE.P.w, VE.P.h, drag.r.pos), at = V.cornerPlace(drag.r, r1, { x: drag.x0, y: drag.y0 }, drag.ci, ctr, VE.P.w, VE.P.h);
+		V.setPropAt(c, rel, "x", at.x, tol); V.setPropAt(c, rel, "y", at.y, tol);
+	}
 	cv.addEventListener("pointermove", function (e) {
 		if (e.pointerType === "touch" && touches[e.pointerId]) touches[e.pointerId] = canvasPt(e);
 		if (pinch) {
@@ -4059,13 +4066,17 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		if (drag.pan) { var b2 = cv.getBoundingClientRect(), sx = cv.width / Math.max(1, b2.width); view.ox = drag.ox + (e.clientX - drag.x) * sx; view.oy = drag.oy + (e.clientY - drag.y) * sx; draw(); return; }
 		var pt = toFrame(e), c = drag.c, rel = drag.rel, tol = drag.tol; drag.moved = true;
 		if (drag.mode === "wrap" && c.type === "shape") {
-			var S = c.shape, pq = V.rotPt(pt.x, pt.y, drag.cx, drag.cy, -(drag.r0 || 0)), scs = Math.max(0.01, drag.s0 || 1);
-			if (drag.ax === "h") S.h = V.clamp(Math.round(2 * Math.abs(pq.y - drag.cy) / (VE.P.h * scs) * 1000) / 1000, 0.005, 4);
-			else S.w = V.clamp(Math.round(2 * Math.abs(pq.x - drag.cx) / (VE.P.w * scs) * 1000) / 1000, 0.005, 4);
+			// the opposite side stays put (Shift: both sides move); the held side snaps like a corner does
+			var S = c.shape, scs = Math.max(0.01, drag.s0 || 1), snapS = (VE.tl.snap !== false) !== !!e.altKey;
+			var rs1 = V.cornerScale(drag.r, 1, drag.ci, { x: pt.x + drag.gx, y: pt.y + drag.gy }, !!e.shiftKey, snapS ? { tx: drag.tx, ty: drag.ty, th: 7 * dpr / view.k } : null);
+			if (drag.ax === "h") S.h = V.clamp(Math.round(drag.r.dh * rs1.f / (VE.P.h * scs) * 1e5) / 1e5, 0.005, 4);
+			else S.w = V.clamp(Math.round(drag.r.dw * rs1.f / (VE.P.w * scs) * 1e5) / 1e5, 0.005, 4);
+			guides = rs1.gx != null || rs1.gy != null ? { x: rs1.gx, y: rs1.gy } : null;
+			holdSide(c, rel, tol, !!e.shiftKey);
 			VE.emit("live"); draw(); return;
 		}
 		if (drag.mode === "wrap") {
-			var T = c.text, pp = V.rotPt(pt.x, pt.y, drag.cx, drag.cy, -(drag.r0 || 0)), half = Math.abs(pp.x - drag.cx), sc = Math.max(0.01, drag.s0 || 1);
+			var T = c.text, pp = V.rotPt(pt.x, pt.y, drag.cx, drag.cy, -(drag.r0 || 0)), sc = Math.max(0.01, drag.s0 || 1);
 			if (drag.ax === "h") {
 				// box height: dragging back inside the text makes it fit the text again (boxH 0)
 				// the opposite edge stays where it is (the box's centre moves by half the change)
@@ -4076,7 +4087,10 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 				V.setPropAt(c, rel, "x", Math.round((drag.x0 - d * Math.sin(rr) / VE.P.w) * 10000) / 10000, tol); V.setPropAt(c, rel, "y", Math.round((drag.y0 + d * Math.cos(rr) / VE.P.h) * 10000) / 10000, tol);
 				VE.emit("live"); draw(); return;
 			}
-			T.wrap = V.clamp(Math.round(2 * half / (VE.P.w * sc) * 1000) / 1000, 0.05, 4); VE.emit("live"); draw(); return;
+			// width: the opposite side stays put (Shift: both sides move). Rounded up, so a title that just fits does not wrap; no snapping,
+			// because the box closes up to its longest line
+			var fw = V.cornerScale(drag.r, 1, drag.ci, { x: pt.x + drag.gx, y: pt.y + drag.gy }, !!e.shiftKey, null).f;
+			T.wrap = V.clamp(Math.ceil(drag.r.dw * fw / (VE.P.w * sc) * 1e4) / 1e4, 0.05, 4); holdSide(c, rel, tol, !!e.shiftKey); VE.emit("live"); draw(); return;
 		}
 		else if (drag.mode === "corner") {
 			// the opposite corner stays put (Shift: resize from the centre); the held corner snaps like a move does (Alt = the opposite)
@@ -6493,7 +6507,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		else if (c.type === "shape" && c.shape.k === "fx") h += vfxSection(c);
 		else if (c.type === "shape") {
 			var S = c.shape, k = S.k, isLine = k === "arrow" || k === "line", col = function (id, label, v) { return '<label class="vd-f"><span>' + label + '</span><input type="color" id="' + id + '" value="' + esc(v) + '"></label>'; };
-			h += '<div class="vd-sec"><b>Shape</b><p class="vd-sub">Drag it in the preview: the white side handles change ' + (isLine ? "its length" : "its width and height") + ', a corner makes it bigger (the opposite corner stays put; hold Shift to grow from the centre), the round handle turns it' + (isLine ? " (to point the arrow)" : "") + '.</p><div class="vd-grid"><label class="vd-f"><span>Kind</span><select id="vd-s-k">' + V.SHAPE_KINDS.map(function (q) { return '<option value="' + q[0] + '"' + (q[0] === k ? " selected" : "") + ">" + q[1] + "</option>"; }).join("") + "</select></label>";
+			h += '<div class="vd-sec"><b>Shape</b><p class="vd-sub">Drag it in the preview: the white side handles change ' + (isLine ? "its length" : "its width and height") + ', a corner makes it bigger (the opposite side or corner stays put; hold Shift to grow from the centre), the round handle turns it' + (isLine ? " (to point the arrow)" : "") + '.</p><div class="vd-grid"><label class="vd-f"><span>Kind</span><select id="vd-s-k">' + V.SHAPE_KINDS.map(function (q) { return '<option value="' + q[0] + '"' + (q[0] === k ? " selected" : "") + ">" + q[1] + "</option>"; }).join("") + "</select></label>";
 			if (k === "badge") h += '<label class="vd-f"><span>Number or text</span><input type="text" id="vd-s-n" maxlength="4" value="' + esc(String(S.n)) + '"></label>' + sld("vd-s-h", "Size", Math.round(S.h * 1000) / 10, 0.5, 2, 80, "%", "Diameter as a share of the picture height", 2, 150) + col("vd-s-fill", "Circle colour", S.fill || S.color) + col("vd-s-ncolor", "Number colour", S.ncolor || "#ffffff");
 			else {
 				h += sld("vd-s-w", isLine ? "Length" : "Width", Math.round(S.w * 1000) / 10, 0.5, 1, 400, "%", "A share of the picture width", 2, 150) + (isLine ? "" : sld("vd-s-h", "Height", Math.round(S.h * 1000) / 10, 0.5, 1, 400, "%", "A share of the picture height", 2, 150));

@@ -659,6 +659,12 @@ ok(V.customSlot(3, 12, 1, 10) === null && V.customSlot(3, -1, 1, 10) === null, "
 		const q = run(pos, ci, { x: o.x + (k.x - o.x) * 1.4, y: o.y + (k.y - o.y) * 1.4 }, false, null), o2 = V.boxCorner(q.r2, (ci + 2) % 4), k2 = V.boxCorner(q.r2, ci);
 		ok(Math.hypot(o2.x - o.x, o2.y - o.y) < 0.02, "opposite corner fixed, rot " + rot + " corner " + ci); ok(Math.hypot(k2.x - o.x - (k.x - o.x) * 1.4, k2.y - o.y - (k.y - o.y) * 1.4) < 0.1, "held corner follows the pointer");
 	}
+	for (const rot of [0, 90, 37]) for (let ci = 4; ci < 8; ci++) {   // sides: only that side moves
+		const r = { dx: 300, dy: 200, dw: 600, dh: 300, rot }, k = V.boxCorner(r, ci), o = V.boxCorner(r, V.cornerOpp(ci)), f = V.cornerScale(r, 1, ci, { x: o.x + (k.x - o.x) * 1.5, y: o.y + (k.y - o.y) * 1.5 }, false, null).f;
+		near(f, 1.5, 1e-6, "side follows the pointer"); const hz = ci < 6, w = hz ? 900 : 600, h = hz ? 300 : 450, r1 = { dx: 600 - w / 2, dy: 350 - h / 2, dw: w, dh: h, rot }, p = V.cornerPlace(r, r1, { x: 0.5, y: 0.5 }, ci, false, W, H);
+		const o2 = V.boxCorner(Object.assign({}, r1, { dx: r1.dx + (p.x - 0.5) * W, dy: r1.dy + (p.y - 0.5) * H }), V.cornerOpp(ci)); ok(Math.hypot(o2.x - o.x, o2.y - o.y) < 0.02, "opposite side fixed, rot " + rot + " side " + ci);
+	}
+	ok(V.cornerScale({ dx: 0, dy: 0, dw: 1900, dh: 500, rot: 0 }, 1, 5, { x: 1911, y: 250 }, false, snap).gx === 1920, "a side snaps to the edge");
 	const e = run({ x: 0.45, y: 0.45, scale: 0.9, rot: 0 }, 2, { x: 1912, y: 1070 }, false, snap);
 	near(e.r2.dx + e.r2.dw, 1920, 0.05, "snaps to the right edge"); near(e.r2.dy + e.r2.dh, 1080, 0.05, "and the bottom edge"); ok(e.s.gx === 1920 && e.s.gy === 1080, "both guides"); near(e.r2.dx, 0, 0.01, "left edge still there");
 	const m = run({ x: 0.4, y: 0.4, scale: 0.5, rot: 0 }, 0, { x: 100, y: 60 }, true, null); near(m.p.x, 0.4, 1e-6, "Shift: the centre stays"); near(m.p.y, 0.4, 1e-6, "Shift: the centre stays (y)");
