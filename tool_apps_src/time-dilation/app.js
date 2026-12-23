@@ -1,4 +1,4 @@
-/* Time Dilation Simulator UI: clocks + ageing (a person at home and one on a fast ship), the light clock, the twin trip with a spacetime diagram, and a calculator.
+/* Time Dilation Simulator UI: clocks + ageing (a person at home and one on a fast ship), the light clock, the twin trip with a spacetime diagram, the Spacetime tab (spacetime.js), and a calculator.
    Maths: MESRel (node-tested: tool_apps_src/time-dilation-tests.js). State: localStorage mes-time-dilation:v1; links ?tab=&v=0.9&age=20&ts=1 ... */
 (function () {
 	"use strict";
@@ -20,7 +20,7 @@
 	function gTxt(g) { return g < 1.0005 ? "1.000" : g < 100 ? R.sig(g, 4) : g < 1e5 ? R.commas(g, 5) : R.sig(g, 3); }
 
 	/* ================= tabs ================= */
-	var tab = /^(clocks|light|trip|calc)$/.test(q.get("tab") || "") ? q.get("tab") : "clocks";
+	var tab = /^(clocks|light|trip|spacetime|calc)$/.test(q.get("tab") || "") ? q.get("tab") : "clocks";
 	function setTab(t, init) {
 		tab = t; Array.prototype.forEach.call(root.querySelectorAll("[data-tab]"), function (b) { b.setAttribute("aria-selected", b.dataset.tab === t ? "true" : "false"); });
 		Array.prototype.forEach.call(root.querySelectorAll("[data-panel]"), function (p) { p.hidden = p.dataset.panel !== t; });
@@ -108,6 +108,7 @@
 		if (tab === "clocks") { sizeStage(stage, cx, cv, function (w) { return w < 620 ? 0.78 : 1.72; }, "c", function () { var c = $("td-ctl"); return c.offsetParent === null ? 0 : (c.offsetHeight || 48); }); drawClocks(); }
 		else if (tab === "light") { sizeStage(lstage, lcx, lcv, function (w) { return w < 620 ? 1 : 2.1; }, "l"); drawLight(); }
 		else if (tab === "trip") { sizeStage(tstage, tcx, tcv, function (w) { return w < 700 ? 0.8 : 1.9; }, "t"); drawTrip(); }
+		else if (tab === "spacetime" && space) space.resize();
 	}
 
 	/* ================= tab 1: clocks and ageing ================= */
@@ -366,7 +367,11 @@
 	$("td-t-dest").onclick = function (e) { var b = e.target.closest("button"); if (!b) return; var i = Array.prototype.indexOf.call(this.children, b); tr.d = DEST[i][1]; $("td-t-d").value = tr.d; tripUpdate(); tripProg(); };
 	$("td-t-link").onclick = function () { var u = new URL(location.href); u.search = ""; u.searchParams.set("tab", "trip"); u.searchParams.set("d", String(tr.d)); u.searchParams.set("mode", tr.mode); if (tr.mode === "const") u.searchParams.set("tv", String(tr.beta)); u.searchParams.set("age", tr.age); u.searchParams.set("round", tr.round ? "1" : "0"); copyLink(u.toString()); };
 
-	/* ================= tab 4: calculator ================= */
+	/* ================= tab 4: spacetime (spacetime.js) ================= */
+	var space = window.MESSpacetime ? window.MESSpacetime({ R: R, $: $, root: root, num: num, clamp: clamp, q: q, saved: saved, sset: sset, copyLink: copyLink, pngOf: pngOf, gTxt: gTxt, setTab: setTab, sizeStage: sizeStage, SZ: SZ, tab: function () { return tab; }, dpr: function () { return dpr; } }) : null;
+	$("td-t-bend").onclick = function () { space.fromTrip(tr.mode === "const" ? tr.beta : 0.8); };
+
+	/* ================= tab 5: calculator ================= */
 	var calc = { text: "0.9c", years: 10, mass: 70 }, setPreC;
 	function cell(label, val, sub, hl) { return '<div' + (hl ? ' class="td-hl"' : "") + "><span>" + esc(label) + "</span><b>" + val + "</b>" + (sub ? "<small>" + sub + "</small>" : "") + "</div>"; }
 	function calcRender() {
@@ -429,6 +434,7 @@
 			if (tab === "clocks") { if (st.play) stepClocks(dt); drawClocks(); uiT += dt; if (uiT > 0.1) { uiT = 0; updateReadouts(); } }
 			else if (tab === "light") { if (lt.play) lightStep(dt); drawLight(); }
 			else if (tab === "trip") { if (tr.play) { tr.s = Math.min(1, tr.s + dt / TRIP_SECS); tripProg(); tripReadouts(); if (tr.s >= 1) { tr.play = false; $("td-t-play").setAttribute("aria-pressed", "false"); $("td-t-play").textContent = "▶ Play the trip"; } } drawTrip(); }
+			else if (tab === "spacetime" && space) space.step(dt);
 		}
 		requestAnimationFrame(frame);
 	}
@@ -443,5 +449,5 @@
 		b.onclick = function () { if (inText()) { window.scrollTo({ top: back || root.getBoundingClientRect().top + window.scrollY - 60, behavior: 'smooth' }); } else { back = window.scrollY; seo.scrollIntoView({ behavior: 'smooth', block: 'start' }); } };
 		window.addEventListener('scroll', paint, { passive: true }); window.addEventListener('resize', paint); paint();
 	})();
-	window.__td = { st: st, tr: tr, lt: lt, R: R, get eH() { return eH; }, get eS() { return eS; }, step: function (n) { for (var i = 0; i < (n || 1); i++) stepClocks(0.1); } };
+	window.__td = { st: st, tr: tr, lt: lt, R: R, space: space, get eH() { return eH; }, get eS() { return eS; }, step: function (n) { for (var i = 0; i < (n || 1); i++) stepClocks(0.1); } };
 })();

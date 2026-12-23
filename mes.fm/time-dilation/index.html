@@ -219,6 +219,8 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 	.tu-btn {cursor:pointer;padding:0.5em 0.95em;border-radius:0.35em;border:0.125em solid var(--accent);background:#fff;color:var(--accent);font-size:0.9em;line-height:1.1;}
 	.tu-btn:hover {background:var(--accent);color:#fff;}
 	.tu-btn--primary {background:var(--accent);color:#fff;}
+	.tu a.tu-btn--primary, .tu a.tu-btn--primary:hover {color:#fff;}   /* a link styled as the main button: ".tu a" made it accent on accent */
+	body.dark-mode .tu a.tu-btn--primary, body.dark-mode .tu a.tu-btn--primary:hover {color:#0b1416;}
 	.tu-btn--primary:hover {background:var(--accent-dark);border-color:var(--accent-dark);}
 	.tu-btn--ghost {border-color:#c3c9d2;color:#555;}
 	.tu-btn--ghost:hover {background:#eef1f5;color:#222;border-color:#c3c9d2;}
@@ -403,12 +405,34 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	}
 	.td-jump {display:none;}
 	@media (max-width: 700px) {
-		.td-jump {display:block;position:fixed;right:12px;bottom:14px;z-index:40;font:inherit;font-size:0.95em;font-weight:700;padding:0.7em 1.1em;border-radius:2em;border:0;background:var(--accent);color:#fff;box-shadow:0 3px 12px rgba(0,0,0,0.35);cursor:pointer;}
+		.td-jump {display:block;position:fixed;right:12px;bottom:14px;z-index:40;font:inherit;font-size:0.95em;font-weight:700;padding:0.7em 1.1em;border-radius:2em;border:0;background:#be185d;color:#fff;box-shadow:0 3px 12px rgba(0,0,0,0.35);cursor:pointer;}
 		.td-jump[hidden] {display:none;}
 	}
 	.td-says dt {margin-top:1em;} .td-says dd {margin-left:0;} .td-more {margin:1em 0;padding:0.7em 1em;background:#fce7f3;border-radius:0.5em;}
 	body.dark-mode #td .td-more {background:#23262b;}
 	.td-eq {overflow-y:hidden;}
+
+	/* the Spacetime tab: which picture, the ship-speed bar on the picture, the guided walk */
+	.td-run--s {flex-wrap:wrap;justify-content:flex-start;} .td-run__m {display:flex;margin-right:auto;gap:0.3em;flex-wrap:wrap;}
+	.td-run__m button[aria-pressed="true"], #td-s-walk[aria-pressed="true"] {background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;}
+	.td-stage #td-sc {touch-action:pan-y pinch-zoom;} .td-stage #td-sc:focus-visible:not(.td-ptr) {outline:2px solid #f0a0c4;outline-offset:-2px;}
+	.td-walk {position:absolute;left:0;right:0;top:0;z-index:6;padding:0.6em 0.8em;background:#1a1024;border-bottom:1px solid #5a2a48;color:var(--td-text);font-size:0.92em;}
+	#td .td-walk p {margin:0.25em 0 0.5em;color:var(--td-text);line-height:1.45;font-size:1em;} #td .td-walk b {color:#ffd9ec;} #td .td-walk a, .td-lk {color:#ffa9d2;text-decoration:underline;}
+	.td-lk {border:0;background:none;padding:0;font:inherit;cursor:pointer;min-height:0 !important;display:inline;}
+	.td-walk__h {display:flex;align-items:center;gap:0.5em;} .td-walk__h strong {flex:1 1 auto;color:#ffa9d2;}
+	.td-walk__n {display:flex;gap:0.4em;}
+	.td-walk button:not(.td-lk) {cursor:pointer;font:inherit;border:1px solid #6b3557;background:#2a1636;color:var(--td-text);border-radius:0.4em;padding:0.25em 0.9em;} .td-walk button:not(.td-lk):hover {border-color:#f0a0c4;} .td-walk button:disabled {opacity:0.45;cursor:default;}
+	#td-walk-n {background:var(--accent) !important;border-color:var(--accent) !important;color:#fff;font-weight:700;}
+	.td-walk--l {right:auto;bottom:0;width:32%;min-width:190px;max-width:300px;overflow:auto;border-bottom:0;border-right:1px solid #5a2a48;box-sizing:border-box;font-size:0.84em;}
+	.td-xy {display:flex;flex-wrap:wrap;gap:0.4em 0.7em;align-items:center;} .td-xy label {display:inline-flex;align-items:center;gap:0.35em;font-size:0.92em;} .td-xy input {width:5.6em;}
+	.td-tex {margin:0.9em 0 0.2em;} .td-sum {margin:0.5em 0 0;padding-left:1.2em;line-height:1.7;font-variant-numeric:tabular-nums;} .td-sum li {list-style:disc;} #td .td-sum .td-bad {color:#b3261e;} body.dark-mode #td .td-sum .td-bad {color:#ff9a92;}
+	.td-st .tu-btn:disabled {opacity:0.5;cursor:default;} .td-st .tu-btn[aria-pressed="true"] {background:var(--accent);border-color:var(--accent);color:#fff;} body.dark-mode #td .td-st .tu-btn[aria-pressed="true"] {background:#f0a0c4;border-color:#f0a0c4;color:#1a1a1a;}
+	#td #td-s-tab th:nth-child(2) {color:#1d5fa8;} #td #td-s-tab th:nth-child(3) {color:#b23a22;} body.dark-mode #td #td-s-tab th:nth-child(2) {color:#8ec5ff;} body.dark-mode #td #td-s-tab th:nth-child(3) {color:#ffab99;}
+	.td .tu-label, .td .td-ro span, .td .td-res span {text-transform:none;letter-spacing:0.01em;}   /* capitals turned γ into Γ and x into X in the labels */
+	.td-st .td-seg {align-self:flex-start;} #td #td-s-tab {width:100%;font-size:0.9em;} #td #td-s-tab th, #td #td-s-tab td {padding:0.35em 0.4em;white-space:normal;text-align:left;}
+	body.dark-mode #td .td-run__m button[aria-pressed="true"], body.dark-mode #td #td-s-walk[aria-pressed="true"], body.dark-mode #td #td-walk-n {background:#f0a0c4 !important;border-color:#f0a0c4 !important;color:#1a1a1a !important;}
+	body.dark-mode #td .td-readouts {background:#0e1118;} body.dark-mode #td .td-ro b {color:#e8ecf5;} body.dark-mode #td .td-ro span, body.dark-mode #td .td-ro small {color:#a8b2c6;}
+	body.dark-mode #td .td-wrap, body.dark-mode #td .td-stage {background:#05070d;} body.dark-mode .td-jump {background:#f0a0c4 !important;color:#1a1a1a !important;}
 
 
 	@media print {
@@ -554,21 +578,29 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .td-ctl__rate button{border:1px solid #3b455e}
 	body.dark-mode .td-tabs{background:#1a1a1a}
 	body.dark-mode .td-more{background:#27131e}
+	body.dark-mode .td-stage #td-sc:focus-visible:not(.td-ptr){outline:2px solid #8b164b}
+	body.dark-mode .td-walk{border-bottom:1px solid #ae518b}
+	body.dark-mode .td-walk button:not(.td-lk){border:1px solid #ab548b}
+	body.dark-mode .td-walk button:not(.td-lk):hover{border-color:#8b164b}
+	body.dark-mode .td-walk--l{border-right:1px solid #ae518b}
+	body.dark-mode #td .td-sum .td-bad{color:#e87973}
+	body.dark-mode #td #td-s-tab th:nth-child(2){color:#74abe7}
+	body.dark-mode #td #td-s-tab th:nth-child(3){color:#e58876}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
         <meta name="author" content="Math Easy Solutions Staff">
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://mes.fm/time-dilation" />            <meta property="og:title" content="MES Time Dilation Simulator | Math Easy Solutions" />        <meta property="og:image" content="https://mes.fm/time-dilation/img/logo-big.png" />
-        <meta property="og:description" content="A free time dilation simulator and calculator: watch a traveller's clock, heartbeat and ageing slow down as a ship approaches the speed of light, see the light clock that explains why, fly the twin paradox at constant speed or a steady 1 g with a spacetime diagram, and calculate how much you would age." />
+        <meta property="og:description" content="A free time dilation simulator and calculator: watch a traveller's clock, heartbeat and ageing slow down as a ship approaches the speed of light, see the light clock that explains why, fly the twin paradox at constant speed or a steady 1 g, explore spacetime diagrams, the interval and a 3D light cone, and calculate how much you would age." />
 
-        <meta name="description" content="A free time dilation simulator and calculator: watch a traveller's clock, heartbeat and ageing slow down as a ship approaches the speed of light, see the light clock that explains why, fly the twin paradox at constant speed or a steady 1 g with a spacetime diagram, and calculate how much you would age.">            <meta name="twitter:card" content="summary">        <meta name="twitter:site" content="@MathEasySolns">
+        <meta name="description" content="A free time dilation simulator and calculator: watch a traveller's clock, heartbeat and ageing slow down as a ship approaches the speed of light, see the light clock that explains why, fly the twin paradox at constant speed or a steady 1 g, explore spacetime diagrams, the interval and a 3D light cone, and calculate how much you would age.">            <meta name="twitter:card" content="summary">        <meta name="twitter:site" content="@MathEasySolns">
         <meta name="twitter:title" content="MES Time Dilation Simulator">
-        <meta name="twitter:description" content="A free time dilation simulator and calculator: watch a traveller's clock, heartbeat and ageing slow down as a ship approaches the speed of light, see the light clock that explains why, fly the twin paradox at constant speed or a steady 1 g with a spacetime diagram, and calculate how much you would age.">
+        <meta name="twitter:description" content="A free time dilation simulator and calculator: watch a traveller's clock, heartbeat and ageing slow down as a ship approaches the speed of light, see the light clock that explains why, fly the twin paradox at constant speed or a steady 1 g, explore spacetime diagrams, the interval and a 3D light cone, and calculate how much you would age.">
         <meta name="twitter:image" content="https://mes.fm/time-dilation/img/logo-big.png">
         <meta name="twitter:image:alt" content="MES Time Dilation Simulator">
         <script type="application/ld+json">
-        {"@context": "https://schema.org", "@type": "WebApplication", "name": "MES Time Dilation Simulator", "url": "https://mes.fm/time-dilation", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "A free time dilation simulator and calculator: watch a traveller's clock, heartbeat and ageing slow down as a ship approaches the speed of light, see the light clock that explains why, fly the twin paradox at constant speed or a steady 1 g with a spacetime diagram, and calculate how much you would age."}
+        {"@context": "https://schema.org", "@type": "WebApplication", "name": "MES Time Dilation Simulator", "url": "https://mes.fm/time-dilation", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "A free time dilation simulator and calculator: watch a traveller's clock, heartbeat and ageing slow down as a ship approaches the speed of light, see the light clock that explains why, fly the twin paradox at constant speed or a steady 1 g, explore spacetime diagrams, the interval and a 3D light cone, and calculate how much you would age."}
         </script><!-- Legacy Universal Analytics removed: every UA property stopped processing data in 2023; pageviews are tracked via main_js/track.js -->
     <!-- ADSENSE-DEFERRED: load adsbygoogle.js (auto ads + consent) on the first
      real interaction (scroll / pointer / key), or after a 15s idle fallback,
@@ -755,13 +787,14 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
                                                         <!-- (Responsive) Horizontal -->
                                                         <div class="outer-page-content">
                             <div class="page-content" role="main">                                    <div class="color-box"></div>
-                                    <h1 class="page-title">Time Dilation Calculator and Simulator: How Much Would You Age?</h1>                                        <p class="page-description">A free time dilation simulator and calculator: watch a traveller's clock, heartbeat and ageing slow down as a ship approaches the speed of light, see the light clock that explains why, fly the twin paradox at constant speed or a steady 1 g with a spacetime diagram, and calculate how much you would age.</p>                                    	<div id="main-content" data-tool data-text-scale>
+                                    <h1 class="page-title">Time Dilation Calculator and Simulator: How Much Would You Age?</h1>                                        <p class="page-description">A free time dilation simulator and calculator: watch a traveller's clock, heartbeat and ageing slow down as a ship approaches the speed of light, see the light clock that explains why, fly the twin paradox at constant speed or a steady 1 g, explore spacetime diagrams, the interval and a 3D light cone, and calculate how much you would age.</p>                                    	<div id="main-content" data-tool data-text-scale>
 	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
 	<div class="tu td" id="td">
 		<div class="td-tabs" role="tablist" aria-label="Time dilation tools">
 			<button type="button" role="tab" data-tab="clocks" aria-selected="true">Clocks &amp; aging</button>
 			<button type="button" role="tab" data-tab="light" aria-selected="false">Light clock</button>
 			<button type="button" role="tab" data-tab="trip" aria-selected="false">Twin trip</button>
+			<button type="button" role="tab" data-tab="spacetime" aria-selected="false">Spacetime</button>
 			<button type="button" role="tab" data-tab="calc" aria-selected="false">Calculator</button>
 		</div>
 
@@ -858,12 +891,80 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<div class="td-checks">
 					<label class="td-check"><input type="checkbox" id="td-t-round" checked> Fly back home again</label>
 					<button type="button" class="tu-btn tu-btn--ghost" id="td-t-link">🔗 Copy link</button>
+					<button type="button" class="tu-btn tu-btn--ghost" id="td-t-bend">✏️ Bend this path yourself (Spacetime tab)</button>
 				</div>
 				<p class="tu-note" id="td-t-note"></p>
 			</div>
 		</section>
 
-		<!-- ============ 4. calculator ============ -->
+		<!-- ============ 4. spacetime (spacetime.js) ============ -->
+		<section data-panel="spacetime" role="tabpanel" hidden>
+			<p class="tu-note td-lead">Put <b>space across</b> and <b>time up</b>, and every happening becomes a dot. <b>Drag the dots</b> to see how far apart two events are in spacetime, tilt the picture by flying past in a ship, turn a <b>light cone</b> in 3D, and draw your own path to find out which one takes the most time. New to this? Press <b>Guided walk</b>.</p>
+			<div class="td-wrap">
+			<div class="td-run td-run--s"><span class="td-run__m" id="td-s-mode" role="group" aria-label="Which picture"><button type="button" data-sm="diagram" aria-pressed="true">Diagram</button><button type="button" data-sm="cone" aria-pressed="false">Light cone 3D</button><button type="button" data-sm="path" aria-pressed="false">Your own path</button></span><button type="button" id="td-s-play" aria-pressed="false" hidden>▶ Play</button><button type="button" id="td-s-walk" aria-pressed="false">👣 Guided walk</button><button type="button" id="td-s-reset">↺ Reset</button></div>
+			<div class="td-stage" id="td-sstage">
+				<canvas id="td-sc" tabindex="0" role="img" aria-label="Spacetime picture. Diagram: drag events A and B, or the ship's tilted time line. Light cone: drag to turn it, drag P to move it. Your own path: drag the path sideways to bend it. The arrow keys do the same."></canvas>
+				<div class="td-walk" id="td-walk" hidden><div class="td-walk__h"><strong id="td-walk-t"></strong><button type="button" id="td-walk-x" aria-label="Close the guided walk">✕</button></div><p id="td-walk-b" aria-live="polite"></p><div class="td-walk__n"><button type="button" id="td-walk-p">‹ Back</button><button type="button" id="td-walk-n">Next ›</button></div></div>
+				<div class="td-ctl" id="td-s-ctl" data-for="diagram cone"><label class="td-ctl__speed"><span>Ship speed</span><input type="range" id="td-s-ctlr" min="-99" max="99" step="1" aria-label="Speed of the ship, left or right"><b id="td-s-ctlv"></b></label></div>
+			</div>
+			<div class="td-readouts" id="td-s-ros"></div></div>
+			<div class="tu-card td-controls td-st">
+				<div class="td-chips" id="td-s-chips" role="group" aria-label="Example pairs of events"></div>
+				<div class="td-chips" id="td-s-pchips" role="group" aria-label="Example paths" hidden></div>
+				<div data-for="diagram cone">
+					<div class="td-speed"><span class="tu-label" id="td-s-sp-l">Speed of the ship: <b id="td-s-spv"></b></span><input type="range" id="td-s-sp" min="-99" max="99" step="1" aria-labelledby="td-s-sp-l"></div>
+					<div class="td-grid">
+						<div class="tu-field tu-field--sm"><span class="tu-label">Whose view is this?</span><div class="td-seg" id="td-s-view" role="group" aria-label="Whose point of view"><button type="button" data-sv="home" aria-pressed="true">Home</button><button type="button" data-sv="ship" aria-pressed="false">Ship</button><button type="button" data-sv="both" data-for="diagram" aria-pressed="false">Both</button></div></div>
+						<div class="tu-field tu-field--sm"><span class="tu-label">Speed as a fraction of c (−0.99 to 0.99)</span><input type="number" id="td-s-u" class="tu-input" min="-0.99" max="0.99" step="0.01" aria-label="Ship speed as a fraction of the speed of light"></div>
+					</div>
+				</div>
+				<div data-for="diagram">
+					<div class="td-grid">
+						<div class="td-xy"><b>A</b> <label>x <input type="number" id="td-s-ax" class="tu-input" step="0.5" aria-label="Place of A in light-years"></label><label>ct <input type="number" id="td-s-at" class="tu-input" step="0.5" aria-label="Time of A in years"></label></div>
+						<div class="td-xy"><b>B</b> <label>x <input type="number" id="td-s-bx" class="tu-input" step="0.5" aria-label="Place of B in light-years"></label><label>ct <input type="number" id="td-s-bt" class="tu-input" step="0.5" aria-label="Time of B in years"></label></div>
+					</div>
+					<p class="td-tex"><button type="button" class="tu-btn tu-btn--ghost" id="td-s-line"></button></p>
+					<p class="tu-note" id="td-s-note" aria-live="polite"></p>
+					<div class="td-tablewrap"><table class="tu-table td-table" id="td-s-tab" aria-label="The same two events read by both"></table></div>
+				</div>
+				<div data-for="cone" hidden>
+					<div class="td-xy td-tex"><b>P, measured from A at home</b> <label>x <input type="number" id="td-s-px" class="tu-input" min="-5" max="5" step="0.5" aria-label="x of P in light-years"></label><label>y <input type="number" id="td-s-py" class="tu-input" min="-5" max="5" step="0.5" aria-label="y of P in light-years"></label><label>ct <input type="number" id="td-s-pt" class="tu-input" min="-5" max="5" step="0.5" aria-label="Time of P in years"></label></div>
+					<div class="td-speed td-tex"><span class="tu-label" id="td-s-T-l">Flash of light shown at: <b id="td-s-Tv"></b></span><input type="range" id="td-s-T" min="-100" max="100" step="1" aria-labelledby="td-s-T-l"></div>
+				</div>
+				<div data-for="path" hidden>
+					<ul class="td-sum" id="td-s-sum"></ul>
+					<div class="td-xy td-tex"><button type="button" class="tu-btn tu-btn--ghost" id="td-s-hand" aria-pressed="false">✏️ Draw by hand</button><button type="button" class="tu-btn tu-btn--ghost" id="td-s-del">Remove this bend</button><label>B is <input type="number" id="td-s-ex" class="tu-input" min="-6" max="6" step="0.5" aria-label="Place of B in light-years"> light-years to the side</label></div>
+				</div>
+				<div class="td-checks">
+					<label class="td-check"><input type="checkbox" id="td-s-o-snap" checked> Snap to half squares</label>
+					<label class="td-check" data-for="diagram"><input type="checkbox" id="td-s-o-light" checked> Light lines</label>
+					<label class="td-check" data-for="diagram"><input type="checkbox" id="td-s-o-now" checked> “Now” lines</label>
+					<label class="td-check" data-for="diagram"><input type="checkbox" id="td-s-o-read"> Reading lines</label>
+					<label class="td-check" data-for="diagram"><input type="checkbox" id="td-s-o-grid"> The other one's grid</label>
+					<label class="td-check" data-for="diagram"><input type="checkbox" id="td-s-o-hyper"> All events with the same interval</label>
+					<label class="td-check" data-for="cone"><input type="checkbox" id="td-s-o-plane" checked> “Now” sheets</label>
+					<label class="td-check" data-for="path"><input type="checkbox" id="td-s-o-smooth"> Smooth curve</label>
+				</div>
+				<div class="td-checks">
+					<button type="button" class="tu-btn tu-btn--ghost" id="td-s-link">🔗 Copy link</button>
+					<button type="button" class="tu-btn tu-btn--ghost" id="td-s-png">📷 Save picture</button>
+					<button type="button" class="tu-btn tu-btn--ghost" id="td-s-trip">🚀 See it as a twin trip</button>
+				</div>
+			</div>
+			<div class="tu-card">
+				<h3 class="td-h">The equations behind the picture</h3>
+				<div class="td-eq" role="math" aria-label="Spacetime equations">
+					<div><span class="td-eq__n">interval</span> <span class="td-eq__f mes-tex">\(\displaystyle (\Delta s)^2=(\Delta x)^2-(c\,\Delta t)^2\)</span></div>
+					<div><span class="td-eq__n">seen from a ship</span> <span class="td-eq__f mes-tex">\(\displaystyle x'=\gamma\,(x-\beta\,ct),\qquad ct'=\gamma\,(ct-\beta x),\qquad \beta=\frac{v}{c}\)</span></div>
+					<div><span class="td-eq__n">nobody disagrees</span> <span class="td-eq__f mes-tex">\(\displaystyle (\Delta x')^2-(c\,\Delta t')^2=(\Delta x)^2-(c\,\Delta t)^2\)</span></div>
+					<div><span class="td-eq__n">own time of a path</span> <span class="td-eq__f mes-tex">\(\displaystyle \tau=\int\sqrt{1-\frac{v(t)^2}{c^2}}\;dt\)</span></div>
+				</div>
+				<p class="tu-note"><b>Which sign?</b> This page uses <span class="mes-tex">\((\Delta s)^2=(\Delta x)^2-(c\,\Delta t)^2\)</span>, so a pair of events that a clock can link (timelike) comes out <b>negative</b> and a pair too far apart (spacelike) comes out <b>positive</b>. Many books use the opposite sign, <span class="mes-tex">\((c\,\Delta t)^2-(\Delta x)^2\)</span>. The physics is the same: only the plus and minus swap.</p>
+				<p class="tu-note">Want the steps? <a href="/time-dilation-explained">Time Dilation Explained</a> derives time dilation and own time from a light clock.</p>
+			</div>
+		</section>
+
+		<!-- ============ 5. calculator ============ -->
 		<section data-panel="calc" role="tabpanel" hidden>
 			<div class="tu-card">
 				<div class="td-grid">
@@ -911,7 +1012,16 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<h3>Does the traveller really age less?</h3>
 			<p>Yes. Everything that makes time pass in a body, from the beating of the heart to the speed of chemical reactions, happens along the traveller's own path through spacetime. When they come back and meet the person who stayed home, the two really are different ages. The traveller does not feel slowed down: their watch, heartbeat and thoughts all run at the same rate, so to them nothing seems unusual. Looking out of the window, they see home's clocks running slowly, and it is the other way round when the home twin looks at them. While both move steadily, each is right about the other.</p>
 			<h3>The twin paradox</h3>
-			<p>If each says the other's clock is slow, who is younger at the reunion? The traveller. The two are not equal: the travelling twin has to turn round, which means accelerating and changing from one frame of reference to another, and the home twin does not. A spacetime diagram shows it neatly. A clock records the <em>length of its own path through spacetime</em>, and in spacetime a straight line is the <em>longest</em> path between two events, so the zig-zag of the traveller records less time. Count the dots in the Twin trip tab.</p>
+			<p>If each says the other's clock is slow, who is younger at the reunion? The traveller. The two are not equal: the travelling twin has to turn round, which means accelerating and changing from one frame of reference to another, and the home twin does not. A spacetime diagram shows it neatly. A clock records the <em>length of its own path through spacetime</em>, and in spacetime a straight line is the <em>longest</em> path between two events, so the zig-zag of the traveller records less time. Count the dots in the Twin trip tab, or bend the path yourself in the Spacetime tab.</p>
+			<h3>Spacetime diagrams, the interval and light cones</h3>
+			<p>A <strong>spacetime diagram</strong> (also called a Minkowski diagram) puts space across and time up. Something at rest is a vertical line, something moving is a tilted line, and light is always a line at 45 degrees, because time is measured as <em>ct</em>: how far light goes in that time.</p>
+			<p>Two people who move past each other disagree about how far apart two events are, and about how much time lies between them. They always agree on one number, the <strong>interval</strong>: the space part squared minus the time part squared. It sorts every pair of events into three kinds:</p>
+			<ul>
+				<li><strong>Timelike</strong> (more time than space): a clock can travel from one to the other. Everyone agrees which came first, so the first can cause the second.</li>
+				<li><strong>Lightlike</strong> (exactly equal): only light can link them, and the interval is zero.</li>
+				<li><strong>Spacelike</strong> (more space than time): nothing can link them. Which one came first depends on who you ask, and for one speed they happen at the same moment.</li>
+			</ul>
+			<p>Going from one person's numbers to the other's is the <strong>Lorentz transformation</strong>. On the diagram it tilts the ship's time line and its “now” line towards the light line by the same angle. With a second direction of space the light lines become a <strong>light cone</strong>: an event's future is inside the upper cone, its past is inside the lower one, and everything outside is “elsewhere”.</p>
 			<h3>Is “time” just what clocks measure?</h3>
 			<p>This page shows clocks slowing, but the idea runs deeper. There is no single universal time flowing in the background. What we call time is what <em>every</em> clock, heart and atom records along its own path, and observers moving differently disagree about how much has passed between two events, and even about which events happened “at the same time”. Many physicists see time as something that emerges from how events are connected, and the clock simulation is one way of getting hold of it. Here the rate of any ticking process is scaled by the same factor 1/γ, which is why it makes no difference whether the “clock” is a laser, a pendulum or a person.</p>
 			<h3>What this simulator does not show</h3>
@@ -928,6 +1038,16 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<dd>No. Everything on the ship, including you, your watch and your thoughts, runs together. Only when you compare with a clock at home do you find a difference.</dd>
 				<dt>Does time dilation actually happen?</dt>
 				<dd>Yes. Muons from cosmic rays reach the ground because their clocks run slow, particle accelerators rely on it every day, and airborne atomic clocks have been compared with ones on the ground and agree with the prediction.</dd>
+				<dt>What is a spacetime diagram?</dt>
+				<dd>A graph with position across and time (as ct) up. Every event is a dot, every object is a line, and light runs at 45 degrees. The Spacetime tab lets you drag the events and tilt the axes of a moving ship.</dd>
+				<dt>What is the spacetime interval?</dt>
+				<dd>The number (Δs)² = (Δx)² − (cΔt)². Every observer gets the same value for the same two events, whatever their speed. For timelike events, the square root of its size is the time shown by a clock that travels straight from one to the other. Some books use the opposite sign.</dd>
+				<dt>What is a light cone?</dt>
+				<dd>The path of a flash of light through spacetime. Everything an event can affect lies in or on its future cone, and everything that could have affected it lies in or on its past cone.</dd>
+				<dt>Can two events happen in a different order for different people?</dt>
+				<dd>Yes, but only if they are spacelike: so far apart that not even light could get from one to the other. If one event can cause the other, everyone agrees on the order.</dd>
+				<dt>Why is the straight path through spacetime the longest?</dt>
+				<dd>Because the space part is subtracted. On a normal map a detour adds length. In spacetime each sideways step is taken away from your own time, so someone who moves away and comes back always ages less than someone who did not.</dd>
 				<dt>What is the Lorentz factor?</dt>
 				<dd>The number γ above, the factor by which time stretches. It is 1 at rest, 2 at 86.6% of the speed of light, 7.09 at 99% and goes to infinity as the speed gets closer to that of light.</dd>
 			</dl>
@@ -1002,7 +1122,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/stage-ctl.js?v=2" defer></script><script src="/time-dilation/js/time-dilation.js?v=5" defer></script>
+	<script src="/main_js/stage-ctl.js?v=2" defer></script><script src="/time-dilation/js/time-dilation.js?v=6" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

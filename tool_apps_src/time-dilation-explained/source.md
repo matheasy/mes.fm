@@ -40,7 +40,7 @@ $$ \boxed{\;\Delta t = \gamma\,\Delta\tau\;},\qquad \gamma = \frac{1}{\sqrt{1 - 
 @@H2 Proper time: the clock you carry
 <p>The quantity $\Delta\tau$ has a name: the <b>proper time</b> between two events is the time shown on a clock that travels from one to the other. For a speed that changes, add up tiny pieces:</p>
 $$ \tau = \int \sqrt{1 - \frac{v(t)^2}{c^2}}\;dt $$
-<p>It is the relativistic version of "distance travelled along a path": different paths between the same two events have different proper times, and the straight, steady path takes the <em>longest</em>. That one fact explains the twin paradox.</p>
+<p>It is the relativistic version of "distance travelled along a path": different paths between the same two events have different proper times, and the straight, steady path takes the <em>longest</em>. That one fact explains the twin paradox. <a href="/time-dilation?tab=spacetime&amp;sm=path">Draw your own path</a> in the simulator and watch your clock lose time, or <a href="/time-dilation?tab=spacetime&amp;walk=1">take the guided walk</a> through spacetime diagrams, the interval and the light cone.</p>
 
 @@H2 Derivation 2: length contraction
 <p>Take a trip of distance $d$ (measured by the people at home, e.g. the Earth and a star at rest relative to each other). At speed $v$ it takes $t = d/v$ for them. The traveller's clock runs slow, so she experiences</p>

@@ -4,6 +4,7 @@
 			<button type="button" role="tab" data-tab="clocks" aria-selected="true">Clocks &amp; aging</button>
 			<button type="button" role="tab" data-tab="light" aria-selected="false">Light clock</button>
 			<button type="button" role="tab" data-tab="trip" aria-selected="false">Twin trip</button>
+			<button type="button" role="tab" data-tab="spacetime" aria-selected="false">Spacetime</button>
 			<button type="button" role="tab" data-tab="calc" aria-selected="false">Calculator</button>
 		</div>
 
@@ -100,12 +101,80 @@
 				<div class="td-checks">
 					<label class="td-check"><input type="checkbox" id="td-t-round" checked> Fly back home again</label>
 					<button type="button" class="tu-btn tu-btn--ghost" id="td-t-link">🔗 Copy link</button>
+					<button type="button" class="tu-btn tu-btn--ghost" id="td-t-bend">✏️ Bend this path yourself (Spacetime tab)</button>
 				</div>
 				<p class="tu-note" id="td-t-note"></p>
 			</div>
 		</section>
 
-		<!-- ============ 4. calculator ============ -->
+		<!-- ============ 4. spacetime (spacetime.js) ============ -->
+		<section data-panel="spacetime" role="tabpanel" hidden>
+			<p class="tu-note td-lead">Put <b>space across</b> and <b>time up</b>, and every happening becomes a dot. <b>Drag the dots</b> to see how far apart two events are in spacetime, tilt the picture by flying past in a ship, turn a <b>light cone</b> in 3D, and draw your own path to find out which one takes the most time. New to this? Press <b>Guided walk</b>.</p>
+			<div class="td-wrap">
+			<div class="td-run td-run--s"><span class="td-run__m" id="td-s-mode" role="group" aria-label="Which picture"><button type="button" data-sm="diagram" aria-pressed="true">Diagram</button><button type="button" data-sm="cone" aria-pressed="false">Light cone 3D</button><button type="button" data-sm="path" aria-pressed="false">Your own path</button></span><button type="button" id="td-s-play" aria-pressed="false" hidden>▶ Play</button><button type="button" id="td-s-walk" aria-pressed="false">👣 Guided walk</button><button type="button" id="td-s-reset">↺ Reset</button></div>
+			<div class="td-stage" id="td-sstage">
+				<canvas id="td-sc" tabindex="0" role="img" aria-label="Spacetime picture. Diagram: drag events A and B, or the ship's tilted time line. Light cone: drag to turn it, drag P to move it. Your own path: drag the path sideways to bend it. The arrow keys do the same."></canvas>
+				<div class="td-walk" id="td-walk" hidden><div class="td-walk__h"><strong id="td-walk-t"></strong><button type="button" id="td-walk-x" aria-label="Close the guided walk">✕</button></div><p id="td-walk-b" aria-live="polite"></p><div class="td-walk__n"><button type="button" id="td-walk-p">‹ Back</button><button type="button" id="td-walk-n">Next ›</button></div></div>
+				<div class="td-ctl" id="td-s-ctl" data-for="diagram cone"><label class="td-ctl__speed"><span>Ship speed</span><input type="range" id="td-s-ctlr" min="-99" max="99" step="1" aria-label="Speed of the ship, left or right"><b id="td-s-ctlv"></b></label></div>
+			</div>
+			<div class="td-readouts" id="td-s-ros"></div></div>
+			<div class="tu-card td-controls td-st">
+				<div class="td-chips" id="td-s-chips" role="group" aria-label="Example pairs of events"></div>
+				<div class="td-chips" id="td-s-pchips" role="group" aria-label="Example paths" hidden></div>
+				<div data-for="diagram cone">
+					<div class="td-speed"><span class="tu-label" id="td-s-sp-l">Speed of the ship: <b id="td-s-spv"></b></span><input type="range" id="td-s-sp" min="-99" max="99" step="1" aria-labelledby="td-s-sp-l"></div>
+					<div class="td-grid">
+						<div class="tu-field tu-field--sm"><span class="tu-label">Whose view is this?</span><div class="td-seg" id="td-s-view" role="group" aria-label="Whose point of view"><button type="button" data-sv="home" aria-pressed="true">Home</button><button type="button" data-sv="ship" aria-pressed="false">Ship</button><button type="button" data-sv="both" data-for="diagram" aria-pressed="false">Both</button></div></div>
+						<div class="tu-field tu-field--sm"><span class="tu-label">Speed as a fraction of c (−0.99 to 0.99)</span><input type="number" id="td-s-u" class="tu-input" min="-0.99" max="0.99" step="0.01" aria-label="Ship speed as a fraction of the speed of light"></div>
+					</div>
+				</div>
+				<div data-for="diagram">
+					<div class="td-grid">
+						<div class="td-xy"><b>A</b> <label>x <input type="number" id="td-s-ax" class="tu-input" step="0.5" aria-label="Place of A in light-years"></label><label>ct <input type="number" id="td-s-at" class="tu-input" step="0.5" aria-label="Time of A in years"></label></div>
+						<div class="td-xy"><b>B</b> <label>x <input type="number" id="td-s-bx" class="tu-input" step="0.5" aria-label="Place of B in light-years"></label><label>ct <input type="number" id="td-s-bt" class="tu-input" step="0.5" aria-label="Time of B in years"></label></div>
+					</div>
+					<p class="td-tex"><button type="button" class="tu-btn tu-btn--ghost" id="td-s-line"></button></p>
+					<p class="tu-note" id="td-s-note" aria-live="polite"></p>
+					<div class="td-tablewrap"><table class="tu-table td-table" id="td-s-tab" aria-label="The same two events read by both"></table></div>
+				</div>
+				<div data-for="cone" hidden>
+					<div class="td-xy td-tex"><b>P, measured from A at home</b> <label>x <input type="number" id="td-s-px" class="tu-input" min="-5" max="5" step="0.5" aria-label="x of P in light-years"></label><label>y <input type="number" id="td-s-py" class="tu-input" min="-5" max="5" step="0.5" aria-label="y of P in light-years"></label><label>ct <input type="number" id="td-s-pt" class="tu-input" min="-5" max="5" step="0.5" aria-label="Time of P in years"></label></div>
+					<div class="td-speed td-tex"><span class="tu-label" id="td-s-T-l">Flash of light shown at: <b id="td-s-Tv"></b></span><input type="range" id="td-s-T" min="-100" max="100" step="1" aria-labelledby="td-s-T-l"></div>
+				</div>
+				<div data-for="path" hidden>
+					<ul class="td-sum" id="td-s-sum"></ul>
+					<div class="td-xy td-tex"><button type="button" class="tu-btn tu-btn--ghost" id="td-s-hand" aria-pressed="false">✏️ Draw by hand</button><button type="button" class="tu-btn tu-btn--ghost" id="td-s-del">Remove this bend</button><label>B is <input type="number" id="td-s-ex" class="tu-input" min="-6" max="6" step="0.5" aria-label="Place of B in light-years"> light-years to the side</label></div>
+				</div>
+				<div class="td-checks">
+					<label class="td-check"><input type="checkbox" id="td-s-o-snap" checked> Snap to half squares</label>
+					<label class="td-check" data-for="diagram"><input type="checkbox" id="td-s-o-light" checked> Light lines</label>
+					<label class="td-check" data-for="diagram"><input type="checkbox" id="td-s-o-now" checked> “Now” lines</label>
+					<label class="td-check" data-for="diagram"><input type="checkbox" id="td-s-o-read"> Reading lines</label>
+					<label class="td-check" data-for="diagram"><input type="checkbox" id="td-s-o-grid"> The other one's grid</label>
+					<label class="td-check" data-for="diagram"><input type="checkbox" id="td-s-o-hyper"> All events with the same interval</label>
+					<label class="td-check" data-for="cone"><input type="checkbox" id="td-s-o-plane" checked> “Now” sheets</label>
+					<label class="td-check" data-for="path"><input type="checkbox" id="td-s-o-smooth"> Smooth curve</label>
+				</div>
+				<div class="td-checks">
+					<button type="button" class="tu-btn tu-btn--ghost" id="td-s-link">🔗 Copy link</button>
+					<button type="button" class="tu-btn tu-btn--ghost" id="td-s-png">📷 Save picture</button>
+					<button type="button" class="tu-btn tu-btn--ghost" id="td-s-trip">🚀 See it as a twin trip</button>
+				</div>
+			</div>
+			<div class="tu-card">
+				<h3 class="td-h">The equations behind the picture</h3>
+				<div class="td-eq" role="math" aria-label="Spacetime equations">
+					<div><span class="td-eq__n">interval</span> <span class="td-eq__f mes-tex">\(\displaystyle (\Delta s)^2=(\Delta x)^2-(c\,\Delta t)^2\)</span></div>
+					<div><span class="td-eq__n">seen from a ship</span> <span class="td-eq__f mes-tex">\(\displaystyle x'=\gamma\,(x-\beta\,ct),\qquad ct'=\gamma\,(ct-\beta x),\qquad \beta=\frac{v}{c}\)</span></div>
+					<div><span class="td-eq__n">nobody disagrees</span> <span class="td-eq__f mes-tex">\(\displaystyle (\Delta x')^2-(c\,\Delta t')^2=(\Delta x)^2-(c\,\Delta t)^2\)</span></div>
+					<div><span class="td-eq__n">own time of a path</span> <span class="td-eq__f mes-tex">\(\displaystyle \tau=\int\sqrt{1-\frac{v(t)^2}{c^2}}\;dt\)</span></div>
+				</div>
+				<p class="tu-note"><b>Which sign?</b> This page uses <span class="mes-tex">\((\Delta s)^2=(\Delta x)^2-(c\,\Delta t)^2\)</span>, so a pair of events that a clock can link (timelike) comes out <b>negative</b> and a pair too far apart (spacelike) comes out <b>positive</b>. Many books use the opposite sign, <span class="mes-tex">\((c\,\Delta t)^2-(\Delta x)^2\)</span>. The physics is the same: only the plus and minus swap.</p>
+				<p class="tu-note">Want the steps? <a href="/time-dilation-explained">Time Dilation Explained</a> derives time dilation and own time from a light clock.</p>
+			</div>
+		</section>
+
+		<!-- ============ 5. calculator ============ -->
 		<section data-panel="calc" role="tabpanel" hidden>
 			<div class="tu-card">
 				<div class="td-grid">
@@ -153,7 +222,16 @@
 			<h3>Does the traveller really age less?</h3>
 			<p>Yes. Everything that makes time pass in a body, from the beating of the heart to the speed of chemical reactions, happens along the traveller's own path through spacetime. When they come back and meet the person who stayed home, the two really are different ages. The traveller does not feel slowed down: their watch, heartbeat and thoughts all run at the same rate, so to them nothing seems unusual. Looking out of the window, they see home's clocks running slowly, and it is the other way round when the home twin looks at them. While both move steadily, each is right about the other.</p>
 			<h3>The twin paradox</h3>
-			<p>If each says the other's clock is slow, who is younger at the reunion? The traveller. The two are not equal: the travelling twin has to turn round, which means accelerating and changing from one frame of reference to another, and the home twin does not. A spacetime diagram shows it neatly. A clock records the <em>length of its own path through spacetime</em>, and in spacetime a straight line is the <em>longest</em> path between two events, so the zig-zag of the traveller records less time. Count the dots in the Twin trip tab.</p>
+			<p>If each says the other's clock is slow, who is younger at the reunion? The traveller. The two are not equal: the travelling twin has to turn round, which means accelerating and changing from one frame of reference to another, and the home twin does not. A spacetime diagram shows it neatly. A clock records the <em>length of its own path through spacetime</em>, and in spacetime a straight line is the <em>longest</em> path between two events, so the zig-zag of the traveller records less time. Count the dots in the Twin trip tab, or bend the path yourself in the Spacetime tab.</p>
+			<h3>Spacetime diagrams, the interval and light cones</h3>
+			<p>A <strong>spacetime diagram</strong> (also called a Minkowski diagram) puts space across and time up. Something at rest is a vertical line, something moving is a tilted line, and light is always a line at 45 degrees, because time is measured as <em>ct</em>: how far light goes in that time.</p>
+			<p>Two people who move past each other disagree about how far apart two events are, and about how much time lies between them. They always agree on one number, the <strong>interval</strong>: the space part squared minus the time part squared. It sorts every pair of events into three kinds:</p>
+			<ul>
+				<li><strong>Timelike</strong> (more time than space): a clock can travel from one to the other. Everyone agrees which came first, so the first can cause the second.</li>
+				<li><strong>Lightlike</strong> (exactly equal): only light can link them, and the interval is zero.</li>
+				<li><strong>Spacelike</strong> (more space than time): nothing can link them. Which one came first depends on who you ask, and for one speed they happen at the same moment.</li>
+			</ul>
+			<p>Going from one person's numbers to the other's is the <strong>Lorentz transformation</strong>. On the diagram it tilts the ship's time line and its “now” line towards the light line by the same angle. With a second direction of space the light lines become a <strong>light cone</strong>: an event's future is inside the upper cone, its past is inside the lower one, and everything outside is “elsewhere”.</p>
 			<h3>Is “time” just what clocks measure?</h3>
 			<p>This page shows clocks slowing, but the idea runs deeper. There is no single universal time flowing in the background. What we call time is what <em>every</em> clock, heart and atom records along its own path, and observers moving differently disagree about how much has passed between two events, and even about which events happened “at the same time”. Many physicists see time as something that emerges from how events are connected, and the clock simulation is one way of getting hold of it. Here the rate of any ticking process is scaled by the same factor 1/γ, which is why it makes no difference whether the “clock” is a laser, a pendulum or a person.</p>
 			<h3>What this simulator does not show</h3>
@@ -170,6 +248,16 @@
 				<dd>No. Everything on the ship, including you, your watch and your thoughts, runs together. Only when you compare with a clock at home do you find a difference.</dd>
 				<dt>Does time dilation actually happen?</dt>
 				<dd>Yes. Muons from cosmic rays reach the ground because their clocks run slow, particle accelerators rely on it every day, and airborne atomic clocks have been compared with ones on the ground and agree with the prediction.</dd>
+				<dt>What is a spacetime diagram?</dt>
+				<dd>A graph with position across and time (as ct) up. Every event is a dot, every object is a line, and light runs at 45 degrees. The Spacetime tab lets you drag the events and tilt the axes of a moving ship.</dd>
+				<dt>What is the spacetime interval?</dt>
+				<dd>The number (Δs)² = (Δx)² − (cΔt)². Every observer gets the same value for the same two events, whatever their speed. For timelike events, the square root of its size is the time shown by a clock that travels straight from one to the other. Some books use the opposite sign.</dd>
+				<dt>What is a light cone?</dt>
+				<dd>The path of a flash of light through spacetime. Everything an event can affect lies in or on its future cone, and everything that could have affected it lies in or on its past cone.</dd>
+				<dt>Can two events happen in a different order for different people?</dt>
+				<dd>Yes, but only if they are spacelike: so far apart that not even light could get from one to the other. If one event can cause the other, everyone agrees on the order.</dd>
+				<dt>Why is the straight path through spacetime the longest?</dt>
+				<dd>Because the space part is subtracted. On a normal map a detour adds length. In spacetime each sideways step is taken away from your own time, so someone who moves away and comes back always ages less than someone who did not.</dd>
 				<dt>What is the Lorentz factor?</dt>
 				<dd>The number γ above, the factor by which time stretches. It is 1 at rest, 2 at 86.6% of the speed of light, 7.09 at 99% and goes to infinity as the speed gets closer to that of light.</dd>
 			</dl>

@@ -110,7 +110,78 @@
 		return { beta: beta, gamma: g, rate: 1 / g, slowPct: 100 * slowdown(beta), shipYears: years / g, distanceLy: beta * years, lengthContraction: 1 / g };
 	}
 
+	/* ------- spacetime: events, the interval, the Lorentz transformation, light cones and own time along a path -------
+	   Units: x, y in light-years and ct in light-years (so ct = 5 means 5 years). An event is { x, ct } (or { x, y, ct } for the light cone).
+	   Sign convention: (Delta s)^2 = (Delta x)^2 - (c Delta t)^2, so timelike is negative and spacelike is positive. */
+	function interval2(dx, dct, dy) { return (dx - dct) * (dx + dct) + (dy ? dy * dy : 0); }   /* factored: no cancellation close to the light line */
+	/* "timelike" | "lightlike" | "spacelike" | "same" (one and the same event). The tolerance is relative and only absorbs rounding (0.1 + 0.2 = 0.3) */
+	function intervalKind(dx, dct, dy) {
+		var r = Math.sqrt(dx * dx + (dy || 0) * (dy || 0)), t = Math.abs(dct), m = Math.max(r, t);
+		if (m < 1e-12) return "same"; if (Math.abs(r - t) <= 1e-9 * m) return "lightlike"; return t > r ? "timelike" : "spacelike";
+	}
+	/* own time (years) of a clock carried steadily between two timelike events; the own length (light-years) between two spacelike ones */
+	function ownTime(dx, dct, dy) { var s = interval2(dx, dct, dy); return s < 0 ? Math.sqrt(-s) : 0; }
+	function ownLength(dx, dct, dy) { var s = interval2(dx, dct, dy); return s > 0 ? Math.sqrt(s) : 0; }
+	/* home frame -> the frame of a ship moving at beta along +x (both share the origin). lorentz(lorentz(e, b), -b) = e */
+	function lorentz(e, beta) { var g = gammaOf(beta), o = { x: g * (e.x - beta * e.ct), ct: g * (e.ct - beta * e.x) }; if (e.y !== undefined) o.y = e.y; return o; }
+	function addSpeeds(a, b) { return (a + b) / (1 + a * b); }
+	/* the ship speed that makes two events happen at the same moment (spacelike pairs only) or at the same place (timelike pairs only); null when no speed below c does it */
+	function sameMomentSpeed(dx, dct) { return intervalKind(dx, dct) === "spacelike" ? dct / dx : null; }
+	function samePlaceSpeed(dx, dct) { return intervalKind(dx, dct) === "timelike" ? dx / dct : null; }
+	/* which event comes first, given B - A: 1 = A first, -1 = B first, 0 = the same moment */
+	function order(dct) { return dct > 1e-9 ? 1 : dct < -1e-9 ? -1 : 0; }
+	/* where P is as seen from the event at the apex (d = P - apex): future | past | elsewhere | future-light | past-light | here */
+	function coneRegion(d) { var k = intervalKind(d.x, d.ct, d.y); return k === "same" ? "here" : k === "spacelike" ? "elsewhere" : (d.ct > 0 ? "future" : "past") + (k === "lightlike" ? "-light" : ""); }
+
+	/* ------- a path drawn between two events: nodes [{x, ct}] with ct increasing; straight pieces, or a smooth curve (a natural cubic spline x(ct)) ------- */
+	var GX = [0, 0.5384693101056831, 0.906179845938664], GW = [0.5688888888888889, 0.47862867049936647, 0.23692688505618908];   /* 5-point Gauss-Legendre */
+	function gauss(f, a, b) { var m = (a + b) / 2, h = (b - a) / 2; return h * (GW[0] * f(m) + GW[1] * (f(m - h * GX[1]) + f(m + h * GX[1])) + GW[2] * (f(m - h * GX[2]) + f(m + h * GX[2]))); }
+	/* own time along any speed curve: the integral of sqrt(1 - v^2) over ct */
+	function ownTimeOf(v, a, b, n) { n = n || 64; var s = 0, h = (b - a) / n; for (var i = 0; i < n; i++) s += gauss(function (t) { var u = v(t); return Math.sqrt(Math.max(0, (1 - u) * (1 + u))); }, a + i * h, a + (i + 1) * h); return s; }
+	function polylineOwnTime(nodes) {   /* { tau, legs: [{ dx, dct, beta, kind, tau }], ok }: ok = every piece is slower than light */
+		var legs = [], tau = 0, good = true;
+		for (var i = 1; i < nodes.length; i++) { var dx = nodes[i].x - nodes[i - 1].x, dct = nodes[i].ct - nodes[i - 1].ct, k = intervalKind(dx, dct), own = k === "timelike" ? ownTime(dx, dct) : 0; if (k !== "timelike" || dct <= 0) good = false; tau += own; legs.push({ dx: dx, dct: dct, beta: dct ? dx / dct : Infinity, kind: k, tau: own }); }
+		return { tau: tau, legs: legs, ok: good };
+	}
+	function spline(nodes) {   /* natural cubic spline: second derivatives at the nodes */
+		var n = nodes.length, M = [], u = [], i; for (i = 0; i < n; i++) { M[i] = 0; u[i] = 0; }
+		for (i = 1; i < n - 1; i++) { var h0 = nodes[i].ct - nodes[i - 1].ct, h1 = nodes[i + 1].ct - nodes[i].ct, sg = h0 / (h0 + h1), p = sg * M[i - 1] + 2; M[i] = (sg - 1) / p; u[i] = (6 * ((nodes[i + 1].x - nodes[i].x) / h1 - (nodes[i].x - nodes[i - 1].x) / h0) / (h0 + h1) - sg * u[i - 1]) / p; }
+		M[n - 1] = 0; for (i = n - 2; i >= 0; i--) M[i] = M[i] * M[i + 1] + u[i]; return M;
+	}
+	/* everything the picture needs about a path: x(ct), speed(ct), own time up to ct (tau), the pieces at or above light speed (fast), the top speed */
+	function pathModel(nodes, smooth) {
+		var n = nodes.length, M = smooth && n > 2 ? spline(nodes) : null, t0 = nodes[0].ct, t1 = nodes[n - 1].ct, fast = [], top = 0, i;
+		function seg(t) { var k = 0; while (k < n - 2 && t > nodes[k + 1].ct) k++; return k; }
+		function xOf(k, t) { var a = nodes[k], b = nodes[k + 1], h = b.ct - a.ct, A = (b.ct - t) / h, B = (t - a.ct) / h, x = A * a.x + B * b.x; return M ? x + ((A * A * A - A) * M[k] + (B * B * B - B) * M[k + 1]) * h * h / 6 : x; }
+		function vOf(k, t) { var a = nodes[k], b = nodes[k + 1], h = b.ct - a.ct, v = (b.x - a.x) / h; if (!M) return v; var A = (b.ct - t) / h, B = (t - a.ct) / h; return v + ((3 * B * B - 1) * M[k + 1] - (3 * A * A - 1) * M[k]) * h / 6; }
+		function mark(a, b) { var l = fast[fast.length - 1]; if (l && a - l[1] < 1e-9) l[1] = b; else fast.push([a, b]); }
+		var LIM = 1 - 1e-9;
+		for (i = 0; i < n - 1; i++) {
+			var a = nodes[i].ct, b = nodes[i + 1].ct, h = b - a;
+			if (!M) { var v = Math.abs(vOf(i, a)); top = Math.max(top, v); if (v >= LIM) mark(a, b); continue; }
+			/* the speed is a parabola in t on each piece: its peak and its crossings of +-c are exact */
+			var q2 = (M[i + 1] - M[i]) / (2 * h), q1 = M[i], q0 = vOf(i, a), cuts = [0, h], tp = q2 ? -q1 / (2 * q2) : -1;
+			top = Math.max(top, Math.abs(q0), Math.abs(vOf(i, b)), tp > 0 && tp < h ? Math.abs(q0 + tp * (q1 + tp * q2)) : 0);
+			[1, -1].forEach(function (c) { var k0 = q0 - c; if (Math.abs(q2) < 1e-14) { if (q1) cuts.push(-k0 / q1); } else { var D = q1 * q1 - 4 * q2 * k0; if (D > 0) { D = Math.sqrt(D); cuts.push((-q1 - D) / (2 * q2), (-q1 + D) / (2 * q2)); } } });
+			cuts = cuts.filter(function (t) { return t >= 0 && t <= h; }).sort(function (x, y) { return x - y; });
+			for (var j = 1; j < cuts.length; j++) { if (cuts[j] - cuts[j - 1] < 1e-9) continue; var mid = (cuts[j] + cuts[j - 1]) / 2; if (Math.abs(q0 + mid * (q1 + mid * q2)) >= LIM) mark(a + cuts[j - 1], a + cuts[j]); }
+		}
+		var cum = [0]; for (i = 0; i < n - 1; i++) cum.push(cum[i] + piece(i, nodes[i + 1].ct));
+		function piece(k, t) { var a = nodes[k].ct; if (t <= a) return 0; if (!M) { var v = vOf(k, a); return (t - a) * Math.sqrt(Math.max(0, (1 - v) * (1 + v))); } return ownTimeOf(function (s) { return vOf(k, s); }, a, t, 24); }
+		function tau(t) { t = Math.max(t0, Math.min(t1, t)); var k = seg(t); return cum[k] + piece(k, t); }
+		function atTau(w) { var lo = t0, hi = t1; for (var z = 0; z < 50; z++) { var m = (lo + hi) / 2; if (tau(m) < w) lo = m; else hi = m; } return (lo + hi) / 2; }   /* the moment (home time) at which the path's own clock shows w */
+		return { t0: t0, t1: t1, x: function (t) { t = Math.max(t0, Math.min(t1, t)); return xOf(seg(t), t); }, v: function (t) { t = Math.max(t0, Math.min(t1, t)); return vOf(seg(t), t); }, tau: tau, atTau: atTau, total: cum[n - 1], fast: fast, top: top, ok: fast.length === 0 };
+	}
+	/* a freehand line -> a few nodes (Ramer-Douglas-Peucker on x(ct)); the first and last points are kept */
+	function simplify(pts, tol) {
+		if (pts.length < 3) return pts.slice(); var a = pts[0], b = pts[pts.length - 1], w = -1, k = 0;
+		for (var i = 1; i < pts.length - 1; i++) { var d = Math.abs(pts[i].x - (a.x + (b.x - a.x) * (pts[i].ct - a.ct) / (b.ct - a.ct))); if (d > w) { w = d; k = i; } }
+		if (w <= tol) return [a, b]; return simplify(pts.slice(0, k + 1), tol).slice(0, -1).concat(simplify(pts.slice(k), tol));
+	}
+
 	return { C: C, G0: G0, DAY: DAY, YEAR: YEAR, LY: LY, AU: AU, A1G: A1G, MAXR: MAXR, gammaOf: gammaOf, betaOf: betaOf, slowdown: slowdown, fromSlider: fromSlider, toSlider: toSlider, parseSpeed: parseSpeed,
 		sig: sig, commas: commas, fmtYears: fmtYears, fmtSpeed: fmtSpeed, fmtPct: fmtPct, tripConst: tripConst, trip1g: trip1g, legAt: legAt, legGeom: legGeom, tripState: tripState, worldline: worldline,
-		lightClock: lightClock, EVERYDAY: EVERYDAY, muon: muon, kineticEnergy: kineticEnergy, summary: summary };
+		lightClock: lightClock, EVERYDAY: EVERYDAY, muon: muon, kineticEnergy: kineticEnergy, summary: summary,
+		interval2: interval2, intervalKind: intervalKind, ownTime: ownTime, ownLength: ownLength, lorentz: lorentz, addSpeeds: addSpeeds, sameMomentSpeed: sameMomentSpeed, samePlaceSpeed: samePlaceSpeed, order: order, coneRegion: coneRegion,
+		ownTimeOf: ownTimeOf, polylineOwnTime: polylineOwnTime, pathModel: pathModel, simplify: simplify };
 });
