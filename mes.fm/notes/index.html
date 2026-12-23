@@ -472,6 +472,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#nt .nt-keyrow {display:flex; flex-wrap:wrap; align-items:center; gap:0.4em; padding:0.25em 0; border-top:1px solid var(--nt-line);}
 	#nt .nt-keyrow > span {flex:1 1 14em; min-width:0;}
 	#nt .nt-kname {min-width:5.5em; text-align:center; padding:0.15em 0.5em; border:1px solid var(--nt-line); border-radius:0.35em; background:var(--nt-side2); color:var(--nt-ink); font:inherit; font-size:0.85em; font-weight:700;}
+	#nt .nt-pckey {margin:0.7em 0;}
 	#nt .nt-kname.is-off {font-weight:400; color:var(--nt-muted);}
 	#nt .nt-book {position:relative; padding:0.5em 0.5em 0.3em;}
 	#nt .nt-bookbtn {display:flex; align-items:center; gap:0.5em; width:100%; background:none; border:1px solid transparent; border-radius:0.4em; padding:0.4em 0.5em; font:inherit; font-weight:700; color:var(--nt-ink); cursor:pointer; text-align:left;}
@@ -1127,7 +1128,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			</div>
 			<span class="nt-sep"></span>
 			<button type="button" class="nt-b" id="nt-undo" title="Undo (Ctrl+Z)">↶</button>
-			<button type="button" class="nt-b" id="nt-redo" title="Redo (Ctrl+Y)">↷</button>
+			<button type="button" class="nt-b" id="nt-redo" title="Redo (Ctrl+Shift+Z)">↷</button>
 			<span class="nt-sep"></span>
 			<div class="nt-dd">
 				<button type="button" class="nt-b" id="nt-insbtn" aria-expanded="false" aria-controls="nt-insmenu">＋ <span class="nt-lbl">Insert</span> ▾</button>
@@ -1236,7 +1237,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<div class="nt-grip nt-grip--side" id="nt-sgrip" role="separator" aria-orientation="vertical" aria-label="Width of the notebook list" tabindex="0" title="Drag to make it wider or narrower (double-click = normal width)"></div>
 			</aside>
 			<aside class="nt-pagesp" id="nt-pagesp" aria-label="Pages">
-				<div class="nt-phead"><button type="button" class="nt-b nt-sb" id="nt-showside" title="Show the notebook and section list" hidden>☰</button><span id="nt-sechead">Pages</span><button type="button" class="nt-b nt-addp" id="nt-addpage" title="New page (Ctrl+N)">＋ Page</button><button type="button" class="nt-b nt-sb" id="nt-hidepg" title="Hide the page list (the notebook list stays)">‹</button></div>
+				<div class="nt-phead"><button type="button" class="nt-b nt-sb" id="nt-showside" title="Show the notebook and section list" hidden>☰</button><span id="nt-sechead">Pages</span><button type="button" class="nt-b nt-addp" id="nt-addpage" title="New page (Ctrl+Alt+N)">＋ Page</button><button type="button" class="nt-b nt-sb" id="nt-hidepg" title="Hide the page list (the notebook list stays)">‹</button></div>
 				<div class="nt-plist" id="nt-plist" role="listbox" aria-label="Pages"></div>
 				<div class="nt-grip nt-grip--pages" id="nt-pgrip" role="separator" aria-orientation="vertical" aria-label="Width of the page list" tabindex="0" title="Drag to make it wider or narrower (double-click = normal width)"></div>
 			</aside>
@@ -1319,6 +1320,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<p class="tu-note">Click a key, then press the new one (Esc cancels). Taking a key that is already used moves it here.</p>
 			<div class="nt-keylist" id="nt-keylist"></div>
 			<p class="tu-note nt-keynote" id="nt-keynote" aria-live="polite"></p>
+			<label class="nt-chk nt-pckey" hidden><input type="checkbox" data-pckey> I use a PC keyboard on this Mac (show its key names)</label>
 			<div class="nt-popacts"><button type="button" class="tu-btn tu-btn--ghost" id="nt-keyreset">Put every key back</button></div>
 			<h3 class="nt-kh">Always</h3>
 			<table class="nt-ktab"><tbody>
@@ -1327,7 +1329,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<tr><td><kbd>Ctrl</kbd>+<kbd>B</kbd> <kbd>I</kbd> <kbd>U</kbd></td><td>Bold, italic, underline</td></tr>
 				<tr><td><kbd>Shift</kbd>+<kbd>Alt</kbd>+<kbd>=</kbd> / <kbd>-</kbd></td><td>Superscript (x²) / subscript (H₂O) while typing</td></tr>
 				<tr><td><kbd>Ctrl</kbd>+<kbd>K</kbd></td><td>Link</td></tr>
-				<tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd></td><td>Undo / redo</td></tr>
+				<tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <span data-nomac><kbd>Ctrl</kbd>+<kbd>Y</kbd></span><span data-mac hidden><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd></span></td><td>Undo / redo</td></tr>
 				<tr><td><kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>Ctrl</kbd>+<kbd>V</kbd></td><td>Copy / paste what the lasso picked</td></tr>
 				<tr><td><kbd>Ctrl</kbd>+<kbd>E</kbd></td><td>Search every page</td></tr>
 				<tr><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>N</kbd></td><td>New page</td></tr>
@@ -1364,12 +1366,13 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<details class="nt-keys" id="nt-rkeysbox"><summary>⌨ Keyboard shortcuts for recording</summary>
 				<p class="tu-note">Press <b>Change</b>, then the key (or key combination) you want. Function keys such as <kbd>F4</kbd> also work while you type in a text box.</p>
 				<div class="nt-keylist" id="nt-rkeys"></div>
+				<label class="nt-chk nt-pckey" hidden><input type="checkbox" data-pckey> I use a PC keyboard on this Mac (show its key names)</label>
 			</details>
 			<div class="nt-popacts"><button type="button" class="tu-btn tu-btn--primary" id="nt-rgo">● Start recording</button><button type="button" class="tu-btn tu-btn--ghost" id="nt-rother" hidden>Pick something else to share…</button></div>
 			<p class="tu-note" id="nt-rshared" role="status"></p>
 			<p class="tu-note nt-rroom" id="nt-rroom" role="status"></p>
 			<p class="tu-note">While recording, <b>⚑ New section</b> (F3) marks where a new part or a second try starts: the Video Editor shows and splits at these marks.</p>
-			<p class="tu-note">The video is made in your browser and only goes where you choose above. Your keys here (F4 = pause, F3 = new section) work in every tab with the tiny <a href="/record/mes-recorder-keys.zip" download>MES Recorder Keys</a> extension (its button: <b>Turn on keys in every tab</b>). From OneNote or any other app: the keyboard's ▶❚❚ media key pauses, and with the extension <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>8</kbd> pauses and <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>6</kbd> starts a new section (Cmd on a Mac, the Windows key on a PC keyboard plugged into a Mac). Start / stop and screenshot have no key until you set one in the extension.</p>
+			<p class="tu-note">The video is made in your browser and only goes where you choose above. Your keys here (F4 = pause, F3 = new section) work in every tab with the tiny <a href="/record/mes-recorder-keys.zip" download>MES Recorder Keys</a> extension (its button: <b>Turn on keys in every tab</b>). From OneNote or any other app: the keyboard's ▶❚❚ media key pauses, and with the extension <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>8</kbd> pauses and <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>6</kbd> starts a new section<span data-nomac> (Cmd on a Mac)</span>. Start / stop and screenshot have no key until you set one in the extension.</p>
 			</div><div class="nt-reccol" id="nt-rdone" hidden>
 				<div class="nt-rhead"><h3 class="nt-h3">Your recordings</h3><button type="button" class="nt-b" id="nt-rmin" aria-expanded="true" title="Show or hide the video player">▾ Hide player</button></div>
 				<div class="nt-rplayer" id="nt-rplayer">
@@ -1416,7 +1419,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<textarea id="nt-mtex" class="nt-mtex" rows="3" spellcheck="false" placeholder="\frac{\partial f}{\partial x} = 2xy"></textarea>
 			<div class="nt-mchips" id="nt-mchips"></div>
 			<div class="nt-mprev" id="nt-mprev"></div>
-			<div class="nt-popacts"><button type="button" class="tu-btn tu-btn--primary" id="nt-mok">Insert</button><span class="tu-note">Ctrl+Enter inserts. Uses <a href="/latex" target="_blank" rel="noopener">LaTeX</a>.</span></div>
+			<div class="nt-popacts"><button type="button" class="tu-btn tu-btn--primary" id="nt-mok">Insert</button><span class="tu-note"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> inserts. Uses <a href="/latex" target="_blank" rel="noopener">LaTeX</a>.</span></div>
 		</div>
 
 		<input type="file" id="nt-fimg" accept="image/*" multiple hidden>
@@ -1506,7 +1509,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/cloud-files.js?v=4" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/main_js/select-search.js?v=1" defer></script><script src="/main_js/mini-player.js?v=2" defer></script><script src="/main_js/num-step.js" defer></script><script src="/notes/js/notes.js?v=32" defer></script>
+	<script src="/main_js/cloud-files.js?v=4" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/main_js/select-search.js?v=1" defer></script><script src="/main_js/mini-player.js?v=2" defer></script><script src="/main_js/num-step.js" defer></script><script src="/notes/js/notes.js?v=33" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

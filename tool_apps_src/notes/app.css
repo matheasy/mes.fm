@@ -163,6 +163,7 @@
 	#nt .nt-keyrow {display:flex; flex-wrap:wrap; align-items:center; gap:0.4em; padding:0.25em 0; border-top:1px solid var(--nt-line);}
 	#nt .nt-keyrow > span {flex:1 1 14em; min-width:0;}
 	#nt .nt-kname {min-width:5.5em; text-align:center; padding:0.15em 0.5em; border:1px solid var(--nt-line); border-radius:0.35em; background:var(--nt-side2); color:var(--nt-ink); font:inherit; font-size:0.85em; font-weight:700;}
+	#nt .nt-pckey {margin:0.7em 0;}
 	#nt .nt-kname.is-off {font-weight:400; color:var(--nt-muted);}
 	#nt .nt-book {position:relative; padding:0.5em 0.5em 0.3em;}
 	#nt .nt-bookbtn {display:flex; align-items:center; gap:0.5em; width:100%; background:none; border:1px solid transparent; border-radius:0.4em; padding:0.4em 0.5em; font:inherit; font-weight:700; color:var(--nt-ink); cursor:pointer; text-align:left;}

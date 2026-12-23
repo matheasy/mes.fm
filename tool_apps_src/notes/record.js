@@ -23,9 +23,10 @@
 		var capturing = "";
 		function paintKeys() {
 			var box = $("nt-rkeys"); if (!box) return;
-			box.innerHTML = KEYACTS.map(function (a) { var k = o.keys[a[0]] || ""; return '<div class="nt-keyrow"><span>' + api.esc(a[1]) + '</span><kbd class="nt-kname' + (k ? "" : " is-off") + '">' + (capturing === a[0] ? "Press a key…" : api.esc(k || "Off")) + '</kbd><button type="button" class="nt-b" data-kset="' + a[0] + '">' + (capturing === a[0] ? "Cancel" : "Change") + '</button>' + (k ? '<button type="button" class="nt-b" data-koff="' + a[0] + '" title="Turn this shortcut off">Off</button>' : "") + "</div>"; }).join("") +
+			box.innerHTML = KEYACTS.map(function (a) { var k = o.keys[a[0]] || ""; return '<div class="nt-keyrow"><span>' + api.esc(a[1]) + '</span><kbd class="nt-kname' + (k ? "" : " is-off") + '">' + (capturing === a[0] ? "Press a key…" : api.esc(k ? api.keyName(k) : "Off")) + '</kbd><button type="button" class="nt-b" data-kset="' + a[0] + '">' + (capturing === a[0] ? "Cancel" : "Change") + '</button>' + (k ? '<button type="button" class="nt-b" data-koff="' + a[0] + '" title="Turn this shortcut off">Off</button>' : "") + "</div>"; }).join("") +
 				'<div class="nt-keyrow"><button type="button" class="nt-b" data-kdef="1">Back to MES settings (F4 = pause, F3 = new section, the rest off)</button></div>';
 		}
+		api.recKeys = paintKeys;
 		$("nt-rkeys").addEventListener("click", function (e) {
 			var b = e.target.closest("button"); if (!b) return;
 			if (b.dataset.kset) capturing = capturing === b.dataset.kset ? "" : b.dataset.kset;
@@ -681,7 +682,7 @@
 		var fsTold = false;
 		document.addEventListener("fullscreenchange", function () {
 			if (!rec || !document.fullscreenElement || fsTold) return; fsTold = true;
-			api.toast("While this tab is shared, the browser keeps full screen inside the tab. For the whole screen press F11 (Ctrl+Cmd+F on a Mac).");
+			api.toast("While this tab is shared, the browser keeps full screen inside the tab. For the whole screen press F11 (" + api.keyName("Ctrl+Cmd+F") + " on a Mac).");
 		});
 	};
 })();

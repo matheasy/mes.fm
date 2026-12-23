@@ -541,5 +541,16 @@
 	};
 
 	root.MESNotes = N;
+	/* names of keys. mode "" = as written, "mac" = Mac keyboard, "pc" = a PC (Windows) keyboard plugged into a Mac: its Windows key is Cmd.
+	   keyText: words of the page, where "Ctrl" stands for the main key (Cmd on a Mac). keyName: a key someone pressed, where Ctrl is Ctrl. */
+	N.keyText = function (s, mode) {
+		if (!mode) return s;
+		return String(s).replace(/\bCtrl\b/g, mode === "pc" ? "Windows" : "Cmd").replace(/\bAlt\b/g, mode === "pc" ? "Alt" : "Option");
+	};
+	N.keyName = function (k, mode) {
+		k = String(k || ""); if (!mode) return k;
+		if (mode === "mac") return k.replace(/^((?:Ctrl\+)?)Alt\+/, "$1Option+");
+		return /(^|\+)Cmd\+/.test(k) ? "Windows+" + k.replace(/(^|\+)Cmd\+/, "$1") : k;
+	};
 	if (typeof module === "object" && module.exports) module.exports = N;
 })(typeof window !== "undefined" ? window : globalThis);

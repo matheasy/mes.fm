@@ -1294,6 +1294,17 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MC;
 	};
 
 	root.MESNotes = N;
+	/* names of keys. mode "" = as written, "mac" = Mac keyboard, "pc" = a PC (Windows) keyboard plugged into a Mac: its Windows key is Cmd.
+	   keyText: words of the page, where "Ctrl" stands for the main key (Cmd on a Mac). keyName: a key someone pressed, where Ctrl is Ctrl. */
+	N.keyText = function (s, mode) {
+		if (!mode) return s;
+		return String(s).replace(/\bCtrl\b/g, mode === "pc" ? "Windows" : "Cmd").replace(/\bAlt\b/g, mode === "pc" ? "Alt" : "Option");
+	};
+	N.keyName = function (k, mode) {
+		k = String(k || ""); if (!mode) return k;
+		if (mode === "mac") return k.replace(/^((?:Ctrl\+)?)Alt\+/, "$1Option+");
+		return /(^|\+)Cmd\+/.test(k) ? "Windows+" + k.replace(/(^|\+)Cmd\+/, "$1") : k;
+	};
 	if (typeof module === "object" && module.exports) module.exports = N;
 })(typeof window !== "undefined" ? window : globalThis);
 
@@ -1885,9 +1896,10 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		var capturing = "";
 		function paintKeys() {
 			var box = $("nt-rkeys"); if (!box) return;
-			box.innerHTML = KEYACTS.map(function (a) { var k = o.keys[a[0]] || ""; return '<div class="nt-keyrow"><span>' + api.esc(a[1]) + '</span><kbd class="nt-kname' + (k ? "" : " is-off") + '">' + (capturing === a[0] ? "Press a key…" : api.esc(k || "Off")) + '</kbd><button type="button" class="nt-b" data-kset="' + a[0] + '">' + (capturing === a[0] ? "Cancel" : "Change") + '</button>' + (k ? '<button type="button" class="nt-b" data-koff="' + a[0] + '" title="Turn this shortcut off">Off</button>' : "") + "</div>"; }).join("") +
+			box.innerHTML = KEYACTS.map(function (a) { var k = o.keys[a[0]] || ""; return '<div class="nt-keyrow"><span>' + api.esc(a[1]) + '</span><kbd class="nt-kname' + (k ? "" : " is-off") + '">' + (capturing === a[0] ? "Press a key…" : api.esc(k ? api.keyName(k) : "Off")) + '</kbd><button type="button" class="nt-b" data-kset="' + a[0] + '">' + (capturing === a[0] ? "Cancel" : "Change") + '</button>' + (k ? '<button type="button" class="nt-b" data-koff="' + a[0] + '" title="Turn this shortcut off">Off</button>' : "") + "</div>"; }).join("") +
 				'<div class="nt-keyrow"><button type="button" class="nt-b" data-kdef="1">Back to MES settings (F4 = pause, F3 = new section, the rest off)</button></div>';
 		}
+		api.recKeys = paintKeys;
 		$("nt-rkeys").addEventListener("click", function (e) {
 			var b = e.target.closest("button"); if (!b) return;
 			if (b.dataset.kset) capturing = capturing === b.dataset.kset ? "" : b.dataset.kset;
@@ -2543,7 +2555,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		var fsTold = false;
 		document.addEventListener("fullscreenchange", function () {
 			if (!rec || !document.fullscreenElement || fsTold) return; fsTold = true;
-			api.toast("While this tab is shared, the browser keeps full screen inside the tab. For the whole screen press F11 (Ctrl+Cmd+F on a Mac).");
+			api.toast("While this tab is shared, the browser keeps full screen inside the tab. For the whole screen press F11 (" + api.keyName("Ctrl+Cmd+F") + " on a Mac).");
 		});
 	};
 })();
@@ -5038,6 +5050,19 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		$("nt-keynote").textContent = "";
 		root.querySelectorAll("[data-keyof]").forEach(function (el) { el.textContent = keyLabel(keyOf(el.dataset.keyof)) || "–"; });
 	}
+	/* on a Mac the page's "Ctrl" is Cmd; on a PC keyboard plugged into a Mac that key says Windows (tick in the shortcuts windows, ui.pckb) */
+	var MAC = /Mac/.test(navigator.platform || "");
+	function keyMode() { return !MAC ? "" : ui.pckb ? "pc" : "mac"; }
+	function paintKeyNames() {
+		if (!MAC) return; var m = keyMode();
+		function put(el, at) { var k = "ntKey" + at, was = at === "Text" ? el.textContent : el.getAttribute(at.toLowerCase()); if (el.dataset[k] == null) el.dataset[k] = was; var t = N.keyText(el.dataset[k], m); if (at === "Text") el.textContent = t; else el.setAttribute(at.toLowerCase(), t); }
+		root.querySelectorAll("kbd").forEach(function (el) { if (el.dataset.ntKeyText != null || /^(Ctrl|Alt)$/.test(el.textContent)) put(el, "Text"); });
+		["Title", "Placeholder"].forEach(function (at) { root.querySelectorAll("[" + at.toLowerCase() + "]").forEach(function (el) { if (el.dataset["ntKey" + at] != null || /\((Shift\+)?(Ctrl|Alt)\+/.test(el.getAttribute(at.toLowerCase()))) put(el, at); }); });
+		root.querySelectorAll("[data-nomac]").forEach(function (el) { el.hidden = true; }); root.querySelectorAll("[data-mac], .nt-pckey").forEach(function (el) { el.hidden = false; });
+		root.querySelectorAll("[data-pckey]").forEach(function (el) { el.checked = !!ui.pckb; });
+		if (api.recKeys) api.recKeys();
+	}
+	root.addEventListener("change", function (e) { if (e.target.matches && e.target.matches("[data-pckey]")) { ui.pckb = e.target.checked; saveUi(); paintKeyNames(); } });
 	$("nt-keylist").addEventListener("click", function (e) {
 		var b = e.target.closest("[data-k]"), x = e.target.closest("[data-kx]");
 		if (x) { ui.keys = ui.keys || {}; ui.keys[x.dataset.kx] = ""; keyWait = ""; saveUi(); paintKeys(); return; }
@@ -5071,7 +5096,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		if (mod && (e.key === "z" || e.key === "Z") && !typing) { e.preventDefault(); if (e.shiftKey) redoIt(); else undo(); return; }
 		if (mod && (e.key === "y" || e.key === "Y") && !typing) { e.preventDefault(); redoIt(); return; }
 		if (mod && (e.key === "e" || e.key === "E")) { e.preventDefault(); if (!ui.panes) setPanes(true); $("nt-q").focus(); return; }
-		if (mod && e.altKey && (e.key === "n" || e.key === "N")) { e.preventDefault(); newPage(); return; }
+		if (mod && e.altKey && (e.code === "KeyN" || e.key === "n" || e.key === "N")) { e.preventDefault(); newPage(); return; }
 		if (mod && (e.key === "=" || e.key === "+")) { e.preventDefault(); zoomTo(ui.z * 1.2); return; }
 		if (mod && e.key === "-") { e.preventDefault(); zoomTo(ui.z / 1.2); return; }
 		if (mod && e.key === "0" && !typing) { e.preventDefault(); zoomTo(1); return; }
@@ -5189,6 +5214,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		cloud: null, cloudDoc: function () { return null; }, cloudDirty: function () { return false; }
 	};
 	api.paintState = paintState;
+	api.keyName = function (k) { return N.keyName(k, keyMode()); }; paintKeyNames();
 	window.MESNotesApp = api;
 
 	/* ---------- start ---------- */

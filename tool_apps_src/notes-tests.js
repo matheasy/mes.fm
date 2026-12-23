@@ -129,4 +129,8 @@ eq(N.calcInsert("4*5 = ", "20"), "20", "insert after typed space");
 	var u = N.followMoves(F, h, "t", 360, 280, -80); ok(u.ink.d1 === -18 && u.blocks.pic === -80 && !u.ink.line, "lines around a drawing removed: it closes up to the text, the rest moves fully");
 })();
 ok([0.1, 2.2, 80, 300, 5000].map(function (v) { return N.normPage({ ink: [{ p: [0, 0, 0.5, 9, 9, 0.5], s: v }] }).ink[0].s; }).join() === "0.1,2.2,80,300,800", "very thin and very thick strokes are kept");
+// key names on a Mac: Mac keyboard, or a PC keyboard plugged into it
+eq([N.keyText("Bold (Ctrl+B)", ""), N.keyText("Bold (Ctrl+B)", "mac"), N.keyText("New page (Ctrl+Alt+N)", "pc"), N.keyText("New page (Ctrl+Alt+N)", "mac")], ["Bold (Ctrl+B)", "Bold (Cmd+B)", "New page (Windows+Alt+N)", "New page (Cmd+Option+N)"], "page shortcuts");
+eq(["F4", "Cmd+K", "Ctrl+Alt+Shift+Cmd+P", "Ctrl+P"].map(function (k) { return N.keyName(k, "pc"); }), ["F4", "Windows+K", "Windows+Ctrl+Alt+Shift+P", "Ctrl+P"], "pressed keys, PC keyboard");
+eq([N.keyName("Ctrl+Alt+P", "mac"), N.keyName("Cmd+K", "mac"), N.keyName("Cmd+K", ""), N.keyName("", "pc")], ["Ctrl+Option+P", "Cmd+K", "Cmd+K", ""], "pressed keys, Mac keyboard");
 console.log((n - bad) + "/" + n + " passed"); if (bad) process.exit(1);
