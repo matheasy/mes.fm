@@ -219,6 +219,8 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 	.tu-btn {cursor:pointer;padding:0.5em 0.95em;border-radius:0.35em;border:0.125em solid var(--accent);background:#fff;color:var(--accent);font-size:0.9em;line-height:1.1;}
 	.tu-btn:hover {background:var(--accent);color:#fff;}
 	.tu-btn--primary {background:var(--accent);color:#fff;}
+	.tu a.tu-btn--primary, .tu a.tu-btn--primary:hover {color:#fff;}   /* a link styled as the main button: ".tu a" made it accent on accent */
+	body.dark-mode .tu a.tu-btn--primary, body.dark-mode .tu a.tu-btn--primary:hover {color:#0b1416;}
 	.tu-btn--primary:hover {background:var(--accent-dark);border-color:var(--accent-dark);}
 	.tu-btn--ghost {border-color:#c3c9d2;color:#555;}
 	.tu-btn--ghost:hover {background:#eef1f5;color:#222;border-color:#c3c9d2;}
@@ -651,6 +653,14 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#vd .vd-nlab select {min-height:30px;background:var(--vd-in);color:var(--vd-fg);border:1px solid var(--vd-line);border-radius:0.4em;padding:0.2em 0.4em;font:inherit;}
 	/* sections / pauses of MES recordings, above the timeline */
 	#vd .vd-recmarks {display:inline-flex;flex-wrap:wrap;align-items:center;gap:0.35em;} #vd .vd-recmarks[hidden], #vd .vd-recmarks [hidden] {display:none;}
+	#vd .vd {color-scheme:dark;}   /* dark scroll bars and native lists too when the site is light */
+	/* searchable lists (select-search.js): this workspace is always dark, so their list is too, also when the site is light
+	   (it was light text on a white box there) */
+	#vd .vd .ss .ss-panel, #vd .vd .ss .ss-group, #vd .vd .ss .ss-btn {background:var(--vd-panel2);color:var(--vd-fg);border-color:var(--vd-line);}
+	#vd .vd .ss .ss-search {background:var(--vd-in);color:var(--vd-fg);border-color:var(--vd-line);}
+	#vd .vd .ss .ss-opt {color:var(--vd-fg);} #vd .vd .ss .ss-count, #vd .vd .ss .ss-group, #vd .vd .ss .ss-empty {color:var(--vd-dim);}
+	#vd .vd .ss .ss-opt:hover, #vd .vd .ss .ss-opt.ss-act {background:var(--vd-btnh);}
+	#vd .vd .vd-recmarks .ss .ss-btn {background:#5b21b6;color:#fff;border-color:#7c3aed;} #vd .vd .vd-nlab .ss .ss-btn {background:var(--vd-in);}
 	#vd .vd-recmarks .ss {min-width:9em;} #vd .vd-recmarks .ss .ss-btn, #vd #vd-seclist {background:#5b21b6;color:#fff;border-color:#7c3aed;font-size:0.85em;min-height:32px;padding:0.25em 0.6em;border-radius:0.35em;}
 	html body.dark-mode #vd .vd-recmarks .ss .ss-btn {background:#5b21b6;color:#fff;border-color:#7c3aed;}
 	#vd .vd-recmarks .ss .ss-panel {width:min(26em,80vw);}
@@ -814,6 +824,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#vd .vd-search input::placeholder {color:var(--vd-fg);opacity:0.7;font-weight:500;} #vd .vd .vd-search input:focus {outline:none;box-shadow:0 0 0 3px rgba(225,29,72,0.4);}
 	#vd .vd-search-i {position:absolute;left:0.65em;top:50%;transform:translateY(-50%);color:var(--vd-fg);opacity:0.85;pointer-events:none;}
 	#vd .vd-search-k {position:absolute;right:0.6em;top:50%;transform:translateY(-50%);font:600 0.68em system-ui, sans-serif;padding:0.1em 0.4em;border:1px solid var(--vd-line);border-radius:0.35em;color:var(--vd-fg);opacity:0.65;pointer-events:none;background:transparent;} #vd .vd-search:focus-within .vd-search-k {display:none;}
+	html.mes-pckeys #vd .vd-search-k {display:none;}   /* "Windows K" would cover the words in the box */
 	@media (pointer:coarse) {#vd .vd-search-k {display:none;} #vd .vd .vd-search input {padding-right:0.8em;}}
 	#vd .vd-sres {position:absolute;left:0;top:100%;z-index:60;margin-top:3px;width:max(100%, 26em);max-width:92vw;background:var(--vd-panel2);border:1px solid var(--vd-line);border-radius:0.45em;box-shadow:0 10px 30px rgba(0,0,0,0.55);max-height:62vh;overflow:auto;padding:0.25em;} #vd .vd-sres[hidden] {display:none;}
 	#vd .vd-sres-i {display:flex;align-items:center;gap:0.6em;width:100%;text-align:left;background:none;border:0;color:var(--vd-fg);padding:0.4em 0.5em;border-radius:0.3em;cursor:pointer;font:inherit;font-size:0.9em;} #vd .vd-sres-i[aria-selected=true], #vd .vd-sres-i:hover {background:var(--vd-btnh);}
@@ -1046,6 +1057,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode #vd .vd-nbar{background:#3b4e68}
 	body.dark-mode #vd .vd-nbar i{background:#312456}
 	body.dark-mode #vd #vd-npt{color:#919dab}
+	body.dark-mode #vd .vd .vd-recmarks .ss .ss-btn{border-color:#5011bb}
 	body.dark-mode #vd .vd-recmarks .ss .ss-btn,body.dark-mode #vd #vd-seclist{border-color:#5011bb}
 	body.dark-mode #vd .vd-nmeter{background:#3b4e68}
 	body.dark-mode #vd .vd-rec{border-color:#dd2222}
@@ -1517,6 +1529,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<div class="vd-status" id="vd-status" role="status" aria-live="polite"></div>
 			<div class="vd-keys" id="vd-keys" hidden>
 				<div class="vd-keyshead"><b>Keyboard</b><span class="vd-sp"></span><button type="button" class="vd-btn vd-sm vd-primary" id="vd-keyedit" title="Pick your own keys for playing, speed, splitting and more">&#9998; Change keys</button><button type="button" class="vd-btn vd-sm vd-ico" id="vd-keysx" aria-label="Close the list of keys" title="Close (?)">&times;</button></div>
+				<span data-mes-kntick></span>
 				<dl id="vd-keysdyn"></dl>
 				<b class="vd-keyssub">Always these keys</b>
 				<dl>
@@ -1620,7 +1633,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/tab-progress.js?v=1" defer></script><script src="/main_js/cloud-files.js?v=3" defer></script><script src="/main_js/select-search.js?v=1" defer></script><script src="/main_js/mic-pick.js?v=1" defer></script><script src="/main_js/vfx.js?v=1" defer></script><script src="/video/js/video.js?v=115" defer></script>
+	<script src="/main_js/key-names.js?v=1" defer></script><script src="/main_js/tab-progress.js?v=1" defer></script><script src="/main_js/cloud-files.js?v=3" defer></script><script src="/main_js/select-search.js?v=1" defer></script><script src="/main_js/mic-pick.js?v=1" defer></script><script src="/main_js/vfx.js?v=1" defer></script><script src="/video/js/video.js?v=116" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

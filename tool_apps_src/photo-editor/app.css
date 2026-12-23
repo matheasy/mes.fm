@@ -79,7 +79,7 @@
 	.pe-hint2 {color:var(--pe-dim);font-size:0.92em;margin:0.6em 0 0;} .pe-exp-info {margin-top:0.8em;padding:0.55em 0.7em;background:var(--pe-field);border-radius:0.35em;}
 	.pe-hist, .pe-curve {display:block;width:100%;max-width:256px;border:1px solid var(--pe-line);border-radius:0.3em;margin-bottom:0.7em;} .pe-curve {touch-action:none;cursor:crosshair;margin:0.5em 0;}
 	.pe-anchor {display:grid;grid-template-columns:repeat(3,2em);gap:3px;} .pe-anchor button {height:2em;background:var(--pe-field);border:1px solid var(--pe-line);border-radius:0.25em;padding:0;} .pe-anchor button[aria-pressed="true"] {background:var(--pe-on);color:var(--pe-onfg);}
-	.pe-keys {width:100%;border-collapse:collapse;} .pe-keys td {padding:0.3em 0.4em;border-bottom:1px solid var(--pe-line);} .pe-keys td:first-child {white-space:nowrap;} .pe-keys kbd {background:var(--pe-field);border:1px solid var(--pe-line);border-radius:0.25em;padding:0.1em 0.4em;font:inherit;font-size:0.92em;}
+	.pe-keys {width:100%;border-collapse:collapse;} .pe-keys td {padding:0.3em 0.4em;border-bottom:1px solid var(--pe-line);} .pe-keys td:first-child {width:48%;} .pe-keys kbd {line-height:1.7;} .pe-keys kbd {background:var(--pe-field);border:1px solid var(--pe-line);border-radius:0.25em;padding:0.1em 0.4em;font:inherit;font-size:0.92em;}
 	.pe-tips ul {margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:0.6em;}
 
 	/* toolbox: icons only or icons + names + help; side panels: hide / resize / swap */
@@ -127,6 +127,7 @@
 	#pe .pe-search input::placeholder {color:var(--pe-text);opacity:0.75;font-weight:500;} #pe .pe-search input:focus {outline:none;box-shadow:0 0 0 3px rgba(124,58,237,0.45);}
 	#pe .pe-search-i {position:absolute;left:0.7em;top:50%;transform:translateY(-50%);color:var(--pe-text);opacity:0.9;pointer-events:none;}
 	#pe .pe-search-k {position:absolute;right:0.6em;top:50%;transform:translateY(-50%);font:600 0.7em system-ui, sans-serif;padding:0.1em 0.45em;border:1px solid var(--pe-line);border-radius:0.35em;color:var(--pe-text);opacity:0.7;pointer-events:none;background:transparent;} #pe .pe-search:focus-within .pe-search-k {display:none;}
+	html.mes-pckeys #pe .pe-search-k {display:none;}   /* "Windows K" would cover the words in the box */
 	@media (pointer:coarse) {#pe .pe-search-k {display:none;} .pe-search input {padding-right:0.8em;}}
 	.pe-sres {position:absolute;left:0;right:0;top:100%;z-index:70;margin-top:3px;background:var(--pe-panel2);border:1px solid var(--pe-line);border-radius:0.4em;box-shadow:0 8px 28px rgba(0,0,0,0.55);max-height:60vh;overflow:auto;padding:0.25em;} .pe-sres[hidden] {display:none;}
 	.pe-sres-i {display:flex;align-items:center;gap:0.6em;width:100%;text-align:left;background:none;border:0;color:var(--pe-text);padding:0.4em 0.5em;border-radius:0.3em;cursor:pointer;} .pe-sres-i[aria-selected=true], .pe-sres-i:hover {background:var(--pe-hover);} .pe-sres-k {flex:none;min-width:4.6em;font-size:0.75em;text-transform:uppercase;letter-spacing:0.04em;color:var(--pe-dim);} .pe-sres-l {flex:1;} .pe-sres-i kbd {font-size:0.75em;color:var(--pe-dim);} .pe-sres-none {padding:0.6em;color:var(--pe-dim);}

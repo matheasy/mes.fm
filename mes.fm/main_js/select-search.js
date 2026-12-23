@@ -92,9 +92,20 @@
 			if (open) {
 				search.value = ""; render();
 				var r = btn.getBoundingClientRect(); panel.classList.toggle("ss-up", window.innerHeight - r.bottom < 320 && r.top > window.innerHeight - r.bottom);
-				search.focus();
+				unclip(r);
+				search.focus({ preventScroll: true });
 			}
 		}
+		/* inside a low box that scrolls or cuts off (a one-row toolbar) the list would be hidden: lay it over the window there instead */
+		function clipper() { for (var e = wrap.parentElement; e && e !== document.body; e = e.parentElement) if (e.clientHeight < 320 && /auto|scroll|hidden|clip/.test(getComputedStyle(e).overflowY)) return e; return null; }
+		function unclip(r) {
+			var st = panel.style; ["position", "left", "top", "bottom"].forEach(function (k) { st[k] = ""; }); if (!clipper()) return;
+			st.position = "fixed"; st.bottom = "auto"; st.left = st.top = "0px"; var z = panel.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight;   // z = where 0,0 really is
+			var y = panel.classList.contains("ss-up") ? r.top - z.height - 4 : r.bottom + 4;
+			st.left = Math.max(6, Math.min(W - z.width - 6, r.left)) - z.left + "px"; st.top = Math.max(6, Math.min(H - z.height - 6, y)) - z.top + "px";
+		}
+		window.addEventListener("resize", function () { if (!panel.hidden && panel.style.position === "fixed") toggle(false); });
+		window.addEventListener("scroll", function (e) { if (!panel.hidden && panel.style.position === "fixed" && !panel.contains(e.target)) toggle(false); }, true);
 		function choose(i) {
 			var r = rows[i]; if (!r) return;
 			toggle(false); btn.focus();

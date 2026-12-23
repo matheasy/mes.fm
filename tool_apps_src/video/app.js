@@ -2456,7 +2456,7 @@
 			$("vd-knote").textContent = note; $("vd-knote").hidden = !note;
 			$("vd-kreset").disabled = !Object.keys(kCustom).length;
 		}
-		dialog('<h3>Keyboard shortcuts</h3><p class="vd-dtxt">Click a key, then press the new one. <b>+ key</b> gives an action a second key, &times; removes one. A key can only do one thing, so taking one that is already used moves it here.</p>' +
+		dialog('<h3>Keyboard shortcuts</h3><p class="vd-dtxt">Click a key, then press the new one. <b>+ key</b> gives an action a second key, &times; removes one. A key can only do one thing, so taking one that is already used moves it here.</p>' + (window.MESKeys ? MESKeys.tick() : "") +
 			'<input type="search" class="vd-ksearch" id="vd-ksearch" placeholder="Find an action or a key…" aria-label="Find an action or a key">' +
 			'<p class="vd-knote" id="vd-knote" role="status" hidden></p><div class="vd-klist" id="vd-klist"></div>' +
 			'<p class="vd-sub">Always the same: arrows, Home / End, Page Up / Down, Delete, Esc, and the Ctrl / Alt keys (Ctrl+Z, Ctrl+S…).</p>' +

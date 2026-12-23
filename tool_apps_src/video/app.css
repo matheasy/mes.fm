@@ -344,6 +344,14 @@
 	#vd .vd-nlab select {min-height:30px;background:var(--vd-in);color:var(--vd-fg);border:1px solid var(--vd-line);border-radius:0.4em;padding:0.2em 0.4em;font:inherit;}
 	/* sections / pauses of MES recordings, above the timeline */
 	#vd .vd-recmarks {display:inline-flex;flex-wrap:wrap;align-items:center;gap:0.35em;} #vd .vd-recmarks[hidden], #vd .vd-recmarks [hidden] {display:none;}
+	#vd .vd {color-scheme:dark;}   /* dark scroll bars and native lists too when the site is light */
+	/* searchable lists (select-search.js): this workspace is always dark, so their list is too, also when the site is light
+	   (it was light text on a white box there) */
+	#vd .vd .ss .ss-panel, #vd .vd .ss .ss-group, #vd .vd .ss .ss-btn {background:var(--vd-panel2);color:var(--vd-fg);border-color:var(--vd-line);}
+	#vd .vd .ss .ss-search {background:var(--vd-in);color:var(--vd-fg);border-color:var(--vd-line);}
+	#vd .vd .ss .ss-opt {color:var(--vd-fg);} #vd .vd .ss .ss-count, #vd .vd .ss .ss-group, #vd .vd .ss .ss-empty {color:var(--vd-dim);}
+	#vd .vd .ss .ss-opt:hover, #vd .vd .ss .ss-opt.ss-act {background:var(--vd-btnh);}
+	#vd .vd .vd-recmarks .ss .ss-btn {background:#5b21b6;color:#fff;border-color:#7c3aed;} #vd .vd .vd-nlab .ss .ss-btn {background:var(--vd-in);}
 	#vd .vd-recmarks .ss {min-width:9em;} #vd .vd-recmarks .ss .ss-btn, #vd #vd-seclist {background:#5b21b6;color:#fff;border-color:#7c3aed;font-size:0.85em;min-height:32px;padding:0.25em 0.6em;border-radius:0.35em;}
 	html body.dark-mode #vd .vd-recmarks .ss .ss-btn {background:#5b21b6;color:#fff;border-color:#7c3aed;}
 	#vd .vd-recmarks .ss .ss-panel {width:min(26em,80vw);}
@@ -507,6 +515,7 @@
 	#vd .vd-search input::placeholder {color:var(--vd-fg);opacity:0.7;font-weight:500;} #vd .vd .vd-search input:focus {outline:none;box-shadow:0 0 0 3px rgba(225,29,72,0.4);}
 	#vd .vd-search-i {position:absolute;left:0.65em;top:50%;transform:translateY(-50%);color:var(--vd-fg);opacity:0.85;pointer-events:none;}
 	#vd .vd-search-k {position:absolute;right:0.6em;top:50%;transform:translateY(-50%);font:600 0.68em system-ui, sans-serif;padding:0.1em 0.4em;border:1px solid var(--vd-line);border-radius:0.35em;color:var(--vd-fg);opacity:0.65;pointer-events:none;background:transparent;} #vd .vd-search:focus-within .vd-search-k {display:none;}
+	html.mes-pckeys #vd .vd-search-k {display:none;}   /* "Windows K" would cover the words in the box */
 	@media (pointer:coarse) {#vd .vd-search-k {display:none;} #vd .vd .vd-search input {padding-right:0.8em;}}
 	#vd .vd-sres {position:absolute;left:0;top:100%;z-index:60;margin-top:3px;width:max(100%, 26em);max-width:92vw;background:var(--vd-panel2);border:1px solid var(--vd-line);border-radius:0.45em;box-shadow:0 10px 30px rgba(0,0,0,0.55);max-height:62vh;overflow:auto;padding:0.25em;} #vd .vd-sres[hidden] {display:none;}
 	#vd .vd-sres-i {display:flex;align-items:center;gap:0.6em;width:100%;text-align:left;background:none;border:0;color:var(--vd-fg);padding:0.4em 0.5em;border-radius:0.3em;cursor:pointer;font:inherit;font-size:0.9em;} #vd .vd-sres-i[aria-selected=true], #vd .vd-sres-i:hover {background:var(--vd-btnh);}
