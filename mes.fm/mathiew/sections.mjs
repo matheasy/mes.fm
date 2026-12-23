@@ -1,8 +1,8 @@
 // Content for mes.fm/mathiew ("Mathiew Personal Content") and its section pages. Hand-maintained; read by build.mjs.
 //
 // mes.fm/mathiew used to be a flat page with Posts/Videos card grids. It is now a tile hub like mes.fm/conspiracy
-// (build.mjs is cloned from conspiracy/build.mjs): one icon tile each for Posts and Videos, linking to
-// mes.fm/mathiew-posts and mes.fm/mathiew-videos. Add new things at the TOP of the right section (newest first) and
+// (build.mjs is cloned from conspiracy/build.mjs): one icon tile each for Shorts, Posts and Videos,
+// linking to mes.fm/mathiew-shorts, mes.fm/mathiew-posts and mes.fm/mathiew-videos. Add new things at the TOP of the right section (newest first) and
 // run `npm run build` (the Posts tile follows the newest post automatically, see syncPostsTile() in build.mjs).
 //
 // Item shapes (same as mes.fm/conspiracy/sections.mjs):
@@ -11,6 +11,14 @@
 //   { title, image, links: [[label, href], ...] }   everything spelled out
 
 export const SECTIONS = [
+  {
+    // Short vertical videos (a new one also needs a new img/mathiew-shorts-icon.jpg + iconVersion in build.mjs).
+    id: "mathiew-shorts",
+    title: "Shorts",
+    items: [
+      { href: "https://mes.fm/punching-bag-record", title: "New punching bag world record wow 🥊🥊🥊" },
+    ],
+  },
   {
     id: "mathiew-posts",
     title: "Posts",

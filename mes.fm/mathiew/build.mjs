@@ -4,8 +4,8 @@
 // card grids (re-skinned by convert_mirror_pages.py); it is now a tile hub (Posts, Videos) like mes.fm/conspiracy.
 // The content lives in sections.mjs (hand-maintained, newest first). Brand = the plain MES.fm mark (img/logo-mark.png).
 //
-// Pages written (see PAGES): the hub mes.fm/mathiew/index.html plus mes.fm/{mathiew-posts,
-// mathiew-videos}/index.html. Never hand-edit those generated files.
+// Pages written (see PAGES): the hub mes.fm/mathiew/index.html plus mes.fm/{mathiew-shorts,
+// mathiew-posts,mathiew-videos}/index.html. Never hand-edit those generated files.
 //
 // Tile artwork: mes.fm/img/<slug>-icon.jpg (900x600), a crop of each section's newest thumbnail --
 // replace the file (same name) with custom art whenever, no rebuild needed.
@@ -37,6 +37,17 @@ const HUB_DESCRIPTION =
   "Mathiew Personal Content: personal posts and videos by Mathiew Estepho (MES), from haircuts and full moons to voting stickers, collected in one place on Math Easy Solutions.";
 
 const PAGES = [
+  {
+    // mes.fm/mathiew-shorts: short vertical videos, newest first. Tile = 900x600 frame of the NEWEST short
+    // (img/mathiew-shorts-icon.jpg): remake it and bump iconVersion when a new short goes at the top.
+    slug: "mathiew-shorts",
+    sectionId: "mathiew-shorts",
+    tileLabel: "Shorts",
+    iconVersion: 1,
+    title: "Mathiew Shorts",
+    description:
+      "Short personal videos by Mathiew Estepho (MES), newest first: a mighty punch at the arcade boxing machine and more, with links to 3Speak, YouTube and Telegram.",
+  },
   {
     slug: "mathiew-posts",
     sectionId: "mathiew-posts",
@@ -118,7 +129,7 @@ function readNamedLinks(html) {
   // "<li>Label: <a href>..</a></li>"; a row may also carry more links of the
   // same kind joined by "&middot;" (labelled "Telegram 2", ...) and trailing
   // plain text such as "(a reply to ...)", which is ignored.
-  const re = /<li>\s*([A-Za-z ]+):\s*(<a\s+href="[^"]+"[^>]*>[^<]*<\/a>(?:\s*(?:&middot;|·)\s*<a\s+href="[^"]+"[^>]*>[^<]*<\/a>)*)/g;
+  const re = /<li>\s*([A-Za-z ]+(?:\([^)]*\))?):\s*(<a\s+href="[^"]+"[^>]*>[^<]*<\/a>(?:\s*(?:&middot;|·)\s*<a\s+href="[^"]+"[^>]*>[^<]*<\/a>)*)/g;
   const links = [];
   let m;
   while ((m = re.exec(html))) {
@@ -1656,6 +1667,7 @@ ${hasFilter ? FILTER_CSS : ""}${hasLinkPref ? LP_CSS : ""}</style>
         <li class="info-bar__item"><a target="_self" class="info-bar__item__text" href='/mathiew'>Mathiew</a></li>
         <li class="info-bar__item"><a class="info-bar__item__text" href='/mathiew-posts'>Posts</a></li>
         <li class="info-bar__item"><a class="info-bar__item__text" href='/mathiew-videos'>Videos</a></li>
+        <li class="info-bar__item"><a class="info-bar__item__text" href='/mathiew-shorts'>Shorts</a></li>
         <li class="info-bar__item"><a class="info-bar__item__text" href='/conspiracy'>Conspiracy</a></li>
         <li class="info-bar__item"><a class="info-bar__item__text" href='/calculators'>Calculators</a></li>
         <li class="info-bar__item"><a class="info-bar__item__text" href='/tools'>Tools</a></li>
