@@ -1,0 +1,60 @@
+	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<div class="tu ph" id="pj">
+		<p class="ph-lead">Drag the arrow to aim, then press <b>Throw</b>. Turn the air on or off, move to another planet, and see range, height and time worked out with your own numbers.</p>
+		<div class="ph-chips" id="pj-ex" role="group" aria-label="Examples"></div>
+		<div class="ph-wrap" data-mes-free="1" id="pj-wrap">
+			<div class="ph-stage"><canvas id="pj-c" tabindex="0" role="img" aria-label="Path of a thrown ball. Drag the arrow tip to set speed and angle, the platform to set the height, the flag to move the target. Keys: left and right change the angle, up and down the speed, space throws."></canvas>
+				<div class="ph-views"><button type="button" id="pj-vec" aria-pressed="true">Arrows</button><button type="button" id="pj-tgt" aria-pressed="false">Target</button><span class="ph-sp"></span><button type="button" id="pj-full" title="Full screen" aria-label="Full screen">⛶</button></div>
+				<div class="ph-hint ph-hint--top" style="right:auto;left:0.6em" id="pj-hint">Drag the arrow tip to aim</div></div>
+			<div class="ph-run"><button type="button" class="tu-btn tu-btn--primary" id="pj-go">▶ Throw</button><input type="range" id="pj-t" min="0" max="1000" value="1000" aria-label="Time in the flight"><output id="pj-to"></output>
+				<select id="pj-sp" class="tu-select" style="width:auto" aria-label="Playing speed"><option value="1">Real time</option><option value="0.5">Half speed</option><option value="0.2">Slow motion</option><option value="3">3× faster</option></select><button type="button" class="tu-btn" id="pj-clr">Clear old paths</button></div>
+			<div class="ph-cards" id="pj-cards"></div>
+			<div class="ph-warn ph-info" id="pj-say" role="status"></div>
+		</div>
+		<div class="tu-card">
+			<span class="tu-label">Where</span><div class="ph-chips" id="pj-world" role="group" aria-label="Planet"></div>
+			<label class="ph-check"><input type="checkbox" id="pj-air"> <span id="pj-airl">Air resistance</span></label>
+			<div class="ph-grid" id="pj-f1"></div>
+		</div>
+		<div class="tu-card">
+			<div class="tu-field"><label class="tu-label" for="pj-thing">What you throw</label><select id="pj-thing" class="tu-select"></select></div>
+			<div class="ph-grid" id="pj-f2"></div>
+			<div class="ph-grid" id="pj-f3"></div>
+			<div class="ph-run" style="padding:0.4em 0 0;border:0"><button type="button" class="tu-btn" id="pj-best">Best angle for distance</button><button type="button" class="tu-btn" id="pj-link">Copy link</button><button type="button" class="tu-btn" id="pj-reset">Reset</button></div>
+		</div>
+		<h2>Worked out with your numbers</h2>
+		<div class="ph-two" data-masonry>
+			<div class="tu-card" id="pj-work"></div>
+			<div class="tu-card"><h3>Graphs of the flight</h3><div class="ph-chips" id="pj-gsel" role="group" aria-label="Graph"></div><div class="ph-plot"><canvas id="pj-g" role="img" aria-label="Graph of the flight against time. Drag to move through the flight."></canvas></div><p class="tu-note" id="pj-gn"></p></div>
+		</div>
+		<div class="tu-card" id="pj-quiz"></div>
+		<div class="tu-seo">
+			<h2>Projectile motion, in plain words</h2>
+			<p>A <b>projectile</b> is anything that has been thrown and is now only pulled by gravity (and slowed by the air). The trick that makes the topic easy: <b>sideways and up-down are separate</b>. Gravity acts only downward, so without air the sideways speed never changes, while the vertical speed drops by <i>g</i> every second (9.81 m/s each second on Earth). The two together draw a <b>parabola</b>.</p>
+			<div class="ph-eq" role="math" aria-label="Key equations">
+				<div><span class="ph-eq__n">split the speed</span> <span class="ph-eq__f mes-tex">\(\displaystyle v_x = v\cos\theta,\quad v_y = v\sin\theta\)</span></div>
+				<div><span class="ph-eq__n">sideways (no air)</span> <span class="ph-eq__f mes-tex">\(\displaystyle x = v_x\,t\)</span></div>
+				<div><span class="ph-eq__n">up and down</span> <span class="ph-eq__f mes-tex">\(\displaystyle y = h + v_y t - \tfrac12 g t^2\)</span></div>
+				<div><span class="ph-eq__n">time in the air</span> <span class="ph-eq__f mes-tex">\(\displaystyle T = \frac{v_y + \sqrt{v_y^2 + 2gh}}{g}\)</span></div>
+				<div><span class="ph-eq__n">greatest height</span> <span class="ph-eq__f mes-tex">\(\displaystyle H = h + \frac{v_y^2}{2g}\)</span></div>
+				<div><span class="ph-eq__n">range on level ground</span> <span class="ph-eq__f mes-tex">\(\displaystyle R = \frac{v^2\sin 2\theta}{g}\)</span></div>
+				<div><span class="ph-eq__n">air resistance (drag)</span> <span class="ph-eq__f mes-tex">\(\displaystyle F_d = \tfrac12\,\rho\,C_d\,A\,v^2\)</span></div>
+			</div>
+			<h3>Things to try</h3>
+			<ul>
+				<li><b>Two angles, one spot.</b> Turn the air off, press Target, and use the buttons for the low and the high throw. On level ground the two angles add up to 90°.</li>
+				<li><b>Dropped or thrown sideways?</b> Load "Off a cliff", note the time, then change the speed. The time does not change: falling does not care about sideways motion.</li>
+				<li><b>Table tennis ball or cannonball?</b> Throw both at the same speed with air on. The light ball stops after a few metres; the heavy one hardly notices the air.</li>
+				<li><b>Golf on the Moon.</b> One sixth of the gravity and no air: the same swing goes very far.</li>
+			</ul>
+			<h3>Questions</h3>
+			<h4>Is 45° always the best angle?</h4><p>Only when you throw and land at the same height without air. If you throw from above the ground (a shot put leaves the hand at about 2 m) the best angle is a little lower, and air resistance lowers it further. Press "Best angle for distance" to find it for your throw.</p>
+			<h4>Does a heavier ball fall faster?</h4><p>Without air, no: mass cancels out and everything falls alike. With air, a heavy ball of the same size does fall faster, because the same drag force slows a larger mass less.</p>
+			<h4>What is the speed at the top?</h4><p>Not zero. The vertical part is zero at the top, but the sideways part is still there. Only a ball thrown straight up stops for a moment.</p>
+			<h4>What is left out here?</h4><p>The model has a constant drag coefficient, no spin (a curling football or a sliced golf ball needs the Magnus force), no wind and no buoyancy, and gravity is the same all the way up. That is what school and first-year university physics use. The page tells you when buoyancy would matter, for example a table tennis ball in the thick air of Venus.</p>
+			<h3>How it is calculated</h3>
+			<p>Without air the page uses the exact formulas above. With air there is no simple formula, so the motion is worked out in small steps (fourth-order Runge-Kutta). It is checked against the exact solution for a ball thrown straight up with v² drag, to better than one part in 100,000.</p>
+			<p>More: <a href="/school-physics">School Physics</a> · <a href="/free-kick">Free kicks with spin</a> · <a href="/gta-stunt-jump-simulator">Car stunt jumps</a> · <a href="/orbit-simulator">Orbit Simulator</a> · <a href="/motion-in-space-projectile-distance">The range formula derived with calculus</a> · <a href="/problems-plus-2-projectile-inclined-plane">Projectile on a slope (problem)</a></p>
+		</div>
+		<script src="/main_js/mes-math.js" defer></script>
+	</div>

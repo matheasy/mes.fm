@@ -1,6 +1,38 @@
 {
- "generated": "2026-12-22",
+ "generated": "2026-12-23",
  "calculators": [
+  {
+   "href": "/projectile-motion-simulator",
+   "title": "Projectile Motion Simulator",
+   "icon": "/img/projectile-motion-simulator-logo.png",
+   "desc": "Drag an arrow to throw a ball. Range, height and time worked out step by step, with or without air, on Earth, the Moon or Mars.",
+   "added": "2026-12-23",
+   "kind": "calculator"
+  },
+  {
+   "href": "/circuit-simulator",
+   "title": "Circuit Simulator",
+   "icon": "/img/circuit-simulator-logo.png",
+   "desc": "Drag batteries, bulbs, resistors, switches and meters onto a board, join them with wires and watch the current flow. Every voltage and current shown.",
+   "added": "2026-12-23",
+   "kind": "calculator"
+  },
+  {
+   "href": "/hookes-law-simulator",
+   "title": "Hooke's Law & Springs Simulator",
+   "icon": "/img/hookes-law-simulator-logo.png",
+   "desc": "Hang masses on springs in series and parallel, plot force against extension, find the elastic limit, then let go and time the bounce.",
+   "added": "2026-12-23",
+   "kind": "calculator"
+  },
+  {
+   "href": "/lens-mirror-simulator",
+   "title": "Lens & Mirror Simulator",
+   "icon": "/img/lens-mirror-simulator-logo.png",
+   "desc": "Drag an object in front of a lens or curved mirror and see the rays form the image: where it is, how big, real or virtual.",
+   "added": "2026-12-23",
+   "kind": "calculator"
+  },
   {
    "href": "/midterm-grade-calculator",
    "title": "Midterm Grade Calculator",
@@ -64,41 +96,17 @@
    "desc": "Animal speeds (running, flying, swimming), strength, jumps and falls scaled to human size.",
    "added": "2026-11-07",
    "kind": "calculator"
-  },
-  {
-   "href": "/relative-time-calculator",
-   "title": "Relative Time Calculator",
-   "icon": "/img/relative-time-calculator-logo.png",
-   "desc": "How long an hour feels at another age: share of life, felt life and animal lifespans.",
-   "added": "2026-11-07",
-   "kind": "calculator"
-  },
-  {
-   "href": "/practice-tests",
-   "title": "Practice Tests (Grades 3 to 10)",
-   "icon": "/img/practice-tests-logo.png",
-   "desc": "Math practice tests for Grades 3, 5, 6 and 8, FSA-style numeracy and reading for Grades 4 and 7, and Grade 10 numeracy (GNA style). New questions every time, every answer explained.",
-   "added": "2026-11-02",
-   "kind": "calculator"
-  },
-  {
-   "href": "/bending-stress-calculator",
-   "title": "Bending Stress & Beam Calculator",
-   "icon": "/img/bending-stress-calculator-logo.png",
-   "desc": "Drag loads along a beam: shear and moment diagrams, deflection and σ = Mc/I for I-beams, tubes and more.",
-   "added": "2026-10-29",
-   "kind": "calculator"
-  },
-  {
-   "href": "/bmi-calculator-kids",
-   "title": "BMI Calculator for Kids and Teens",
-   "icon": "/img/bmi-calculator-kids-logo.png",
-   "desc": "BMI-for-age percentile for ages 2 to 19 on the CDC growth chart.",
-   "added": "2026-10-27",
-   "kind": "calculator"
   }
  ],
  "tools": [
+  {
+   "href": "/school-physics",
+   "title": "School Physics",
+   "icon": "/img/school-physics-logo.png",
+   "desc": "Every GCSE, A-Level and high school physics topic with a simulator or calculator to try. Tick off what you know.",
+   "added": "2026-12-23",
+   "kind": "tool"
+  },
   {
    "href": "/weather",
    "title": "Weather Forecast in Plain Words",
@@ -186,17 +194,49 @@
    "desc": "Puzzle platformer: a water drop that freezes into ice and boils into steam. 18 levels with heaters, fans, pipes and switches.",
    "added": "2026-12-14",
    "kind": "tool"
-  },
-  {
-   "href": "/hive-security",
-   "title": "Hive Security Check",
-   "icon": "/img/hive-security-logo.png",
-   "desc": "Which apps can sign for a Hive account? Find closed services like @helios.trader, reused keys and power-down routes, and remove them with Keychain.",
-   "added": "2026-12-13",
-   "kind": "tool"
   }
  ],
  "latest": [
+  {
+   "href": "/school-physics",
+   "title": "School Physics",
+   "icon": "/img/school-physics-logo.png",
+   "desc": "Every GCSE, A-Level and high school physics topic with a simulator or calculator to try. Tick off what you know.",
+   "added": "2026-12-23",
+   "kind": "tool"
+  },
+  {
+   "href": "/projectile-motion-simulator",
+   "title": "Projectile Motion Simulator",
+   "icon": "/img/projectile-motion-simulator-logo.png",
+   "desc": "Drag an arrow to throw a ball. Range, height and time worked out step by step, with or without air, on Earth, the Moon or Mars.",
+   "added": "2026-12-23",
+   "kind": "calculator"
+  },
+  {
+   "href": "/circuit-simulator",
+   "title": "Circuit Simulator",
+   "icon": "/img/circuit-simulator-logo.png",
+   "desc": "Drag batteries, bulbs, resistors, switches and meters onto a board, join them with wires and watch the current flow. Every voltage and current shown.",
+   "added": "2026-12-23",
+   "kind": "calculator"
+  },
+  {
+   "href": "/hookes-law-simulator",
+   "title": "Hooke's Law & Springs Simulator",
+   "icon": "/img/hookes-law-simulator-logo.png",
+   "desc": "Hang masses on springs in series and parallel, plot force against extension, find the elastic limit, then let go and time the bounce.",
+   "added": "2026-12-23",
+   "kind": "calculator"
+  },
+  {
+   "href": "/lens-mirror-simulator",
+   "title": "Lens & Mirror Simulator",
+   "icon": "/img/lens-mirror-simulator-logo.png",
+   "desc": "Drag an object in front of a lens or curved mirror and see the rays form the image: where it is, how big, real or virtual.",
+   "added": "2026-12-23",
+   "kind": "calculator"
+  },
   {
    "href": "/weather",
    "title": "Weather Forecast in Plain Words",
@@ -219,46 +259,6 @@
    "icon": "/img/paste-logo.png",
    "desc": "A free pastebin: share text or code with one short link. Encrypted private pastes, delete after reading, PDF and Word export, Hive and cloud saves.",
    "added": "2026-12-21",
-   "kind": "tool"
-  },
-  {
-   "href": "/dyeburst",
-   "title": "Dyeburst",
-   "icon": "/img/dyeburst-logo.png",
-   "desc": "Bubble shooter where every burst pays coins, and coins repaint the bubbles. 60 levels, a daily board, endless mode and power-ups.",
-   "added": "2026-12-21",
-   "kind": "tool"
-  },
-  {
-   "href": "/app-screenshots",
-   "title": "App Store Screenshot Maker",
-   "icon": "/img/app-screenshots-logo.png",
-   "desc": "Turn plain app screenshots into store pictures: headline, pill caption, phone frame, brand-coloured background. Every App Store and Google Play size in one ZIP.",
-   "added": "2026-12-18",
-   "kind": "tool"
-  },
-  {
-   "href": "/pet-lookalike",
-   "title": "Pet & Owner Lookalike",
-   "icon": "/img/pet-lookalike-logo.png",
-   "desc": "Do pets look like their owners? Match owners to their pets like the studies did, try eyes only, and score you and your pet.",
-   "added": "2026-12-16",
-   "kind": "tool"
-  },
-  {
-   "href": "/spook-calculator",
-   "title": "Spook Calculator",
-   "icon": "/img/spook-calculator-logo.png",
-   "desc": "How many of your followers and chatters are spooks, bots or AI? Live chart, real people per 100 comments, and a spook-signs checklist linked to the 9/11 Spooks Database.",
-   "added": "2026-12-16",
-   "kind": "tool"
-  },
-  {
-   "href": "/bible",
-   "title": "Bible",
-   "icon": "/img/bible-logo.png",
-   "desc": "Search and read the Bible: verses by topic in your own words, six versions side by side, cross references, context, notes and plain-English AI help.",
-   "added": "2026-12-15",
    "kind": "tool"
   }
  ]
