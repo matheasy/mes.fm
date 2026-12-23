@@ -7,7 +7,7 @@
 	var M = window.MESShot, I = window.MESImg, Z = window.MESSize, $ = function (id) { return document.getElementById(id); };
 	if (!M || !$("ss")) return;
 	var KEY = "mes-screenshot:v1";
-	var S = { delay: "0", cursor: false, keep: false, snd: true, store: true, tool: "arrow", color: "#e11d48", size: "m", sz: null, fill: false, tbg: false, blur: "m", fmt: "image/png", ratio: "free", tabs: [], cur: "" };
+	var S = { delay: "0", cursor: false, keep: false, snd: true, store: true, tool: "arrow", color: "#e11d48", size: "m", sz: null, fill: false, tbg: false, blur: "m", fmt: "image/png", ratio: "free", saveTo: "ask", tabs: [], cur: "" };
 	try { var sv = JSON.parse(localStorage.getItem(KEY) || "{}"); for (var k in sv) if (k in S) S[k] = sv[k]; } catch (e) {}
 	S.sz = M.sizesFrom(S.sz, S.size, S.blur); /* each kind of tool has its own size: "s", "m"... (grows with the picture) or a number of px */
 	function saveS() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
@@ -495,10 +495,40 @@
 		var p = outBlob(cur, "image/png");
 		navigator.clipboard.write([new ClipboardItem({ "image/png": p })]).then(function () { toast("✓ Copied: paste it anywhere with Ctrl+V"); }, function (e) { toast("Could not copy: " + (e.message || e)); });
 	}
+	/* Save asks where to put the file, unless "always to a folder" is chosen (S.saveTo; the folder's handle is kept in its own small database).
+	   In the desktop app the choice is one of its settings. Browsers without a save window (Safari, Firefox, Brave) download, as their own settings say. */
+	var FS = !D && !!window.showSaveFilePicker && !!window.showDirectoryPicker, dirH = null, appSave = { ask: true, dir: "" };
+	function cfg(mode, fn) { return new Promise(function (ok, no) { var q = indexedDB.open("mes-screenshot-cfg", 1); q.onupgradeneeded = function () { q.result.createObjectStore("kv"); }; q.onerror = function () { no(q.error); }; q.onsuccess = function () { var db = q.result, r = fn(db.transaction("kv", mode).objectStore("kv")); r.onsuccess = function () { db.close(); ok(r.result); }; r.onerror = function () { db.close(); no(r.error); }; }; }); }
+	function saveUi() {
+		var sel = $("ss-saveto"), b = $("ss-save"), note = $("ss-savenote"), on = D ? !!D.setSave : FS; b.textContent = on ? "💾 Save" : "⬇ Download"; sel.hidden = !on;
+		var dir = D ? appSave.dir.split(/[\\/]/).pop() : dirH && dirH.name, ask = D ? appSave.ask : S.saveTo !== "folder" || !dirH;
+		sel.innerHTML = ""; [["ask", "Ask me where to save"]].concat(dir ? [["folder", "Always save to “" + dir + "”"]] : [], [["pick", dir ? "Choose another folder…" : "Always save to a folder…"]]).forEach(function (o) { var x = document.createElement("option"); x.value = o[0]; x.textContent = o[1]; sel.appendChild(x); }); sel.value = ask ? "ask" : "folder";
+		b.title = !on ? "Download it (Ctrl+S)" : ask ? "Choose where to save it (Ctrl+S)" : "Save it into “" + dir + "” (Ctrl+S). Somewhere else: Ctrl+Shift+S"; note.hidden = on;
+	}
+	$("ss-saveto").onchange = function () {
+		var v = this.value, bad = function (e) { saveUi(); if (e && e.name !== "AbortError") toast("Could not use that folder: " + (e.message || e)); };
+		if (D) { D.setSave(v).then(function (r) { appSave = r; saveUi(); }, bad); return; }
+		if (v !== "pick") { S.saveTo = v; saveS(); saveUi(); return; }
+		window.showDirectoryPicker({ id: "mes-screenshot", mode: "readwrite", startIn: "pictures" }).then(function (h) { dirH = h; S.saveTo = "folder"; saveS(); saveUi(); toast("Save now puts screenshots straight into “" + h.name + "”"); return cfg("readwrite", function (st) { return st.put(h, "dir"); }); }).catch(bad);
+	};
+	if (D) { if (D.setSave) D.info().then(function (i) { appSave = { ask: i.askSave !== false, dir: i.saveDir || "" }; saveUi(); }); if (D.onSave) D.onSave(function (r) { appSave = r; saveUi(); }); }
+	else if (FS) cfg("readonly", function (st) { return st.get("dir"); }).then(function (h) { dirH = h || null; saveUi(); }).catch(function () {});
+	saveUi();
+	async function writeTo(h, blob) { var w = await h.createWritable(); await w.write(blob); await w.close(); }
+	async function toFolder(name, blob) {
+		if ((await dirH.queryPermission({ mode: "readwrite" })) !== "granted" && (await dirH.requestPermission({ mode: "readwrite" })) !== "granted") throw new Error("the browser was not allowed to write into “" + dirH.name + "”");
+		var have = []; for await (var n of dirH.keys()) have.push(n); var f = M.freeName(name, have); await writeTo(await dirH.getFileHandle(f, { create: true }), await blob); toast("✓ Saved " + f + " in “" + dirH.name + "”");
+	}
+	async function toPicked(name, blob) {
+		var types = {}; types[S.fmt] = ["." + M.extFor(S.fmt)]; var h = await window.showSaveFilePicker({ id: "mes-screenshot", startIn: "pictures", suggestedName: name, types: [{ description: "Picture", accept: types }] });
+		await writeTo(h, await blob); toast("✓ Saved " + h.name);
+	}
 	function doSave(ask) {
-		if (cur && D && D.saveImage) { textCommit(); var s0 = cur, ext = M.extFor(S.fmt); outBlob(s0, S.fmt).then(function (b) { return b.arrayBuffer(); }).then(function (ab) { return D.saveImage(s0.name + "." + ext, ab, { ask: !!ask }); }).then(function (r) { if (!r || !r.path) return; var u = document.createElement("span"); u.textContent = "✓ Saved " + r.file + " "; var ub = document.createElement("button"); ub.type = "button"; ub.className = "ss-tlink"; ub.textContent = "Show in folder"; ub.onclick = function () { D.reveal(r.path); }; u.appendChild(ub); toast(u, 5000); }, function (e) { toast("Could not save: " + (e.message || e)); }); return; }
-		if (!cur) return; textCommit(); var s = cur; outBlob(s, S.fmt).then(function (b) { dl(b, s.name + "." + M.extFor(S.fmt)); toast("⬇ Downloaded " + s.name + "." + M.extFor(S.fmt)); }, function (e) { toast(e.message || String(e)); }); }
-	$("ss-copy").onclick = doCopy; $("ss-save").onclick = doSave;
+		if (cur && D && D.saveImage) { textCommit(); var s0 = cur, ext = M.extFor(S.fmt); outBlob(s0, S.fmt).then(function (b) { return b.arrayBuffer(); }).then(function (ab) { return D.saveImage(s0.name + "." + ext, ab, ask ? { ask: true } : {}); }).then(function (r) { if (!r || !r.path) return; var u = document.createElement("span"); u.textContent = "✓ Saved " + r.file + " "; var ub = document.createElement("button"); ub.type = "button"; ub.className = "ss-tlink"; ub.textContent = "Show in folder"; ub.onclick = function () { D.reveal(r.path); }; u.appendChild(ub); toast(u, 5000); }, function (e) { toast("Could not save: " + (e.message || e)); }); return; }
+		if (!cur) return; textCommit(); var s = cur, name = s.name + "." + M.extFor(S.fmt), blob = outBlob(s, S.fmt);
+		if (FS) { blob.catch(function () {}); (!ask && S.saveTo === "folder" && dirH ? toFolder(name, blob) : toPicked(name, blob)).catch(function (e) { if (e && e.name === "AbortError") return; toast(e && e.name === "NotFoundError" ? "That folder is gone. Choose another one next to Save." : "Could not save: " + ((e && e.message) || e), 6000); }); return; }
+		blob.then(function (b) { dl(b, name); toast("⬇ Downloaded " + name); }, function (e) { toast(e.message || String(e)); }); }
+	$("ss-copy").onclick = doCopy; $("ss-save").onclick = function () { doSave(); };
 	/* handoffSend wants the blob ready: open the tab inside the click, fill it when the picture is made */
 	function sendTo(page) {
 		if (!cur) return; textCommit(); var s = cur;

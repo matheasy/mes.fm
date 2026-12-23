@@ -98,6 +98,10 @@
 	.ss-newm button {display:block;width:100%;text-align:left;padding:0.55em 0.7em;border:0;border-radius:0.45em;background:none;color:inherit;font:inherit;cursor:pointer;}
 	.ss-newm button:hover, .ss-newm button:focus {background:rgba(37,99,235,0.14);}
 	#ss .ss-donly {display:none;}
+	#ss .ss-savew {display:inline-flex;align-items:center;gap:0.35em;max-width:100%;}
+	#ss .ss-saveto {max-width:15em;min-width:0;padding:0.45em 0.4em;border:1px solid var(--ss-line,#cbd5e1);border-radius:0.5em;font:inherit;font-size:0.9em;background:#fff;color:#1f2937;}
+	#ss .ss-saveto[hidden] {display:none;}
+	html body.dark-mode #ss .ss-saveto {background:#1f2430;color:#e8ebf1;border-color:#4b5563;}
 	html.ss-desktop #ss .ss-donly {display:inline-flex;}
 	html.ss-desktop #ss .ss-webonly {display:none;}
 	#ss .ss-dlrow {display:flex;flex-wrap:wrap;gap:0.5em;align-items:center;margin:0.6em 0;}

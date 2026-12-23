@@ -367,6 +367,23 @@
 		for (var i = 0; i < starts.length; i++) { var s0 = starts[i], s1 = s0 + lens[i]; if (s1 <= a) continue; if (s0 >= b) break; var x = Math.max(a, s0) - s0, y = Math.min(b, s1) - s0; if (y > x) out.push({ li: i, a: x, b: y }); }
 		return out;
 	}
-	var PDM = { WHEN_FMTS: WHEN_FMTS, whenText: whenText, whenNow: whenNow, pageText: pageText, lineParts: lineParts, inPlacePlan: inPlacePlan, rowsOf: rowsOf, bmNorm: bmNorm, bodySize: bodySize, isScanned: isScanned, findToc: findToc, findHeadings: findHeadings, makeBookmarks: makeBookmarks, bmTree: bmTree, newId: newId, clamp: clamp, esc: esc, Viewport: Viewport, winAnsiOk: winAnsiOk, wrapLines: wrapLines, LINE_H: LINE_H, ASCENT: ASCENT, PAD: PAD, textHeight: textHeight, groupText: groupText, readOrder: readOrder, readLines: readLines, darkCol: darkCol, colRight: colRight, paraOf: paraOf, paperOf: paperOf, inkOf: inkOf, lineAt: lineAt, bbox: bbox, hit: hit, pick: pick, move: move, resizeBox: resizeBox, distToSegment: distToSegment, simplify: simplify, smooth: smooth, alphaBounds: alphaBounds, whiteToAlpha: whiteToAlpha, hexToRgb: hexToRgb, rgbToHex: rgbToHex, editedName: editedName, formatBytes: formatBytes, History: History, SIZES: SIZES, FIELD_KINDS: FIELD_KINDS, fieldKind: fieldKind, fieldSize: fieldSize, fieldLabel: fieldLabel, fieldName: fieldName, DATE_FMTS: DATE_FMTS, dateFmt: dateFmt, fieldCaption: fieldCaption };
+	/* zoom (2026-12-23): up to 6400%, less for long PDFs because browsers can't lay out a page taller than about 16 million px; tall = all pages together at 100% */
+	function maxZoom(tall) { return Math.max(5, Math.min(64, tall > 0 ? 15e6 / tall : 64)); }
+	// one press of + or -: a fifth, from 500% on a half
+	function zoomStep(z, dir) { return dir > 0 ? z * (z >= 5 ? 1.5 : 1.2) : z / (z > 5.01 ? 1.5 : 1.2); }
+	// canvas pixels per screen pixel for a whole page of w x h: k, or less when the picture would pass maxPx pixels or 8192 a side
+	function pageScale(w, h, k, maxPx) { return Math.min(k, Math.sqrt(maxPx / (w * h)), 8192 / Math.max(w, h)); }
+	// the part of a w x h page inside the box [left, top, right, bottom] plus a margin (share of the box), on whole canvas pixels; null = none of it
+	function viewPart(b, w, h, m, k) {
+		var mx = (b[2] - b[0]) * m, my = (b[3] - b[1]) * m, x0 = Math.max(0, b[0] - mx), y0 = Math.max(0, b[1] - my), x1 = Math.min(w, b[2] + mx), y1 = Math.min(h, b[3] + my);
+		if (x1 - x0 < 1 || y1 - y0 < 1) return null; x0 = Math.floor(x0 * k) / k; y0 = Math.floor(y0 * k) / k; return { x: x0, y: y0, w: Math.ceil((x1 - x0) * k) / k, h: Math.ceil((y1 - y0) * k) / k };
+	}
+	/* the page <-> the MES PDF apps: mespdf://open?name=&size= tells the desktop app which file in Downloads was just saved for it; #open=name on
+	   mes.fm/pdf is the way back (the person picks the file: a page can't be handed one by an app) */
+	function appLink(name, size) { return "mespdf://open" + (name ? "?name=" + encodeURIComponent(name) + "&size=" + size : ""); }
+	function webLink(name) { return "https://mes.fm/pdf" + (name ? "#open=" + encodeURIComponent(name) : ""); }
+	function fromHash(h) { var m = /^#open=(.+)$/.exec(h || ""); if (!m) return ""; try { return decodeURIComponent(m[1]).replace(/[\u0000-\u001f]/g, "").split(/[\\/]/).pop().slice(0, 200); } catch (e) { return ""; } }
+	function deviceOf(ua, touch) { return /Android/i.test(ua) ? "android" : /iPhone|iPod|iPad/i.test(ua) || (/Macintosh/i.test(ua) && touch > 1) ? "ios" : /Macintosh/i.test(ua) ? "mac" : /Windows/i.test(ua) ? "win" : "other"; }
+	var PDM = { maxZoom: maxZoom, zoomStep: zoomStep, pageScale: pageScale, viewPart: viewPart, appLink: appLink, webLink: webLink, fromHash: fromHash, deviceOf: deviceOf, WHEN_FMTS: WHEN_FMTS, whenText: whenText, whenNow: whenNow, pageText: pageText, lineParts: lineParts, inPlacePlan: inPlacePlan, rowsOf: rowsOf, bmNorm: bmNorm, bodySize: bodySize, isScanned: isScanned, findToc: findToc, findHeadings: findHeadings, makeBookmarks: makeBookmarks, bmTree: bmTree, newId: newId, clamp: clamp, esc: esc, Viewport: Viewport, winAnsiOk: winAnsiOk, wrapLines: wrapLines, LINE_H: LINE_H, ASCENT: ASCENT, PAD: PAD, textHeight: textHeight, groupText: groupText, readOrder: readOrder, readLines: readLines, darkCol: darkCol, colRight: colRight, paraOf: paraOf, paperOf: paperOf, inkOf: inkOf, lineAt: lineAt, bbox: bbox, hit: hit, pick: pick, move: move, resizeBox: resizeBox, distToSegment: distToSegment, simplify: simplify, smooth: smooth, alphaBounds: alphaBounds, whiteToAlpha: whiteToAlpha, hexToRgb: hexToRgb, rgbToHex: rgbToHex, editedName: editedName, formatBytes: formatBytes, History: History, SIZES: SIZES, FIELD_KINDS: FIELD_KINDS, fieldKind: fieldKind, fieldSize: fieldSize, fieldLabel: fieldLabel, fieldName: fieldName, DATE_FMTS: DATE_FMTS, dateFmt: dateFmt, fieldCaption: fieldCaption };
 	if (typeof module !== "undefined" && module.exports) module.exports = PDM; else root.PDM = PDM;
 })(typeof window !== "undefined" ? window : this);

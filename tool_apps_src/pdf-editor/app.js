@@ -67,9 +67,9 @@
 	PD.on("open", function () { PD.setTool("select"); PD.status(); });   // no automatic Full window: the Standard / Wide / Theatre switch and the sidebar stay available (Full window is one click away, key F)
 	PD.on("sel", function () { var a = PD.selAnnot(); $("pd-st-sel").textContent = a ? "Selected: " + a.t : ""; });
 	/* zoom */
-	$("pd-zin").onclick = function () { PD.setZoom(PD.zoom * 1.2); }; $("pd-zout").onclick = function () { PD.setZoom(PD.zoom / 1.2); }; $("pd-zoom").onclick = function () { var z = PD.fitWidth(); if (!z) return; if (Math.abs(PD.zoom - z) < 0.01) PD.setZoom(1); else { PD.setZoom(z); PD.fitMode = true; } };
+	$("pd-zin").onclick = function () { PD.setZoom(M.zoomStep(PD.zoom, 1)); }; $("pd-zout").onclick = function () { PD.setZoom(M.zoomStep(PD.zoom, -1)); }; $("pd-zoom").onclick = function () { var z = PD.fitWidth(); if (!z) return; if (Math.abs(PD.zoom - z) < 0.01) PD.setZoom(1); else { PD.setZoom(z); PD.fitMode = true; } };
 	view.addEventListener("wheel", function (e) { if (!(e.ctrlKey || e.metaKey) || !PD.doc) return; e.preventDefault(); PD.setZoom(PD.zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1), { x: e.clientX, y: e.clientY }); }, { passive: false });
-	var scrollT; view.addEventListener("scroll", function () { clearTimeout(scrollT); scrollT = setTimeout(PD.trackCurrent, 80); });
+	var scrollT; view.addEventListener("scroll", function () { clearTimeout(scrollT); scrollT = setTimeout(PD.trackCurrent, 80); PD.detailSoon(); });
 	var rz; window.addEventListener("resize", function () { clearTimeout(rz); rz = setTimeout(refit, 200); });
 	/* page list and window mode */
 	function showThumbs() { var on = PD.thumbsOn(); $("pd-thumbbtn").setAttribute("aria-pressed", String(on)); $("pd-thumbs").classList.toggle("is-off", !on || !PD.doc); }
@@ -122,7 +122,7 @@
 		if (e.key === "Delete" || e.key === "Backspace") { if (PD.selAnnot()) { e.preventDefault(); PD.removeSel(); } return; }
 		if (e.key === "Escape") { if (PD.selAnnot()) PD.select(null, null); else if (PD.tool !== "select") PD.setTool("select"); else if (root.classList.contains("pd-win")) toggleWin(); return; }
 		var step = e.shiftKey ? 10 : 1, mv = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] }[e.key]; if (mv && PD.nudge(mv[0], mv[1])) { e.preventDefault(); return; }
-		if (k === "+" || k === "=") { PD.setZoom(PD.zoom * 1.2); return; } if (k === "-") { PD.setZoom(PD.zoom / 1.2); return; } if (k === "0") { var z = PD.fitWidth(); if (z) PD.setZoom(z); return; } if (k === "f") { toggleWin(); return; } if (k === "d") { darkPages(!root.classList.contains("pd-darkpg"), true); return; } if (k === "m") { readMode(!PD.isReading(), true); return; }
+		if (k === "+" || k === "=") { PD.setZoom(M.zoomStep(PD.zoom, 1)); return; } if (k === "-") { PD.setZoom(M.zoomStep(PD.zoom, -1)); return; } if (k === "0") { var z = PD.fitWidth(); if (z) PD.setZoom(z); return; } if (k === "f") { toggleWin(); return; } if (k === "d") { darkPages(!root.classList.contains("pd-darkpg"), true); return; } if (k === "m") { readMode(!PD.isReading(), true); return; }
 		if (!PD.isReading()) PD.TOOLS.forEach(function (tl) { if (tl.key === k && PD.doc) PD.setTool(tl.id); });
 	});
 	/* the width mode (Standard / Wide / Theatre), the sidebar and Full window all change the room: keep a fit-to-width zoom fitted */
@@ -297,6 +297,6 @@
 	grip.addEventListener("dblclick", function () { PD.S[root.classList.contains("pd-compact") ? "hM" : "h"] = 0; PD.saveS(); applyH(); refit(); });
 	grip.addEventListener("keydown", function (e) { var d = e.key === "ArrowDown" ? 40 : e.key === "ArrowUp" ? -40 : 0; if (!d) return; e.preventDefault(); e.stopPropagation(); var key = root.classList.contains("pd-compact") ? "hM" : "h", h = Math.max(320, root.offsetHeight + d); PD.S[key] = h; PD.saveS(); applyH(); });
 	PD.tabsInit({ refit: refit, isWin: function () { return root.classList.contains("pd-win"); }, toggleWin: function (auto) { toggleWin(auto); } });
-	PD.homeInit();
+	PD.homeInit(); PD.openInInit();
 	PD.status();
 })();

@@ -54,13 +54,14 @@
 			</div>
 			<div class="ss-act">
 				<button type="button" class="tu-btn tu-btn--primary" id="ss-copy">📋 Copy</button>
-				<button type="button" class="tu-btn tu-btn--primary" id="ss-save">⬇ Download</button>
+				<span class="ss-savew"><button type="button" class="tu-btn tu-btn--primary" id="ss-save">⬇ Download</button><select id="ss-saveto" class="ss-saveto" aria-label="Where Save puts the file" title="Where Save puts the file" hidden></select></span>
 				<button type="button" class="tu-btn ss-donly" id="ss-pin" title="Keep it on top of every window (Ctrl+P)">📌 Pin on screen</button>
 				<button type="button" class="tu-btn ss-webonly" id="ss-photo">🖌 Edit in Photo Editor</button>
 				<button type="button" class="tu-btn ss-webonly" id="ss-draw">✏️ Open in Draw</button>
 				<button type="button" class="tu-btn" id="ss-more">⟳ Turn, straighten, brighten…</button>
 				<button type="button" class="tu-btn tu-btn--ghost" id="ss-reset">Remove all marks</button>
 			</div>
+			<p class="ss-hint" id="ss-savenote" hidden>This browser saves to its own downloads folder. To pick a place each time, turn on <b>Ask where to save each file before downloading</b> in its Downloads settings, or use Chrome, Edge or the desktop app.</p>
 		</div>
 
 		<div class="tu-card ss-app ss-webonly" id="ss-app">

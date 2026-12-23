@@ -32,7 +32,7 @@
 	.pd-th-act {display:flex;justify-content:center;gap:0.15em;margin-top:0.25em;flex-wrap:wrap;} .pd-th-act button {background:var(--pd-field);border:1px solid var(--pd-line);border-radius:0.3em;min-width:1.9em;height:1.9em;padding:0 0.25em;font-size:0.9em;} .pd-th-act button:hover {background:var(--pd-hover);}
 	.pd-thumbs-add {display:flex;flex-direction:column;gap:0.3em;margin-top:0.2em;} .pd-thumbs-add button {background:transparent;border:1px dashed var(--pd-line);border-radius:0.4em;padding:0.5em;color:var(--pd-dim);} .pd-thumbs-add button:hover {border-color:var(--pd-on);color:var(--pd-text);}
 	.pd-view {position:relative;flex:1 1 auto;min-width:0;overflow:auto;background:var(--pd-stage);} .pd-pages {display:flex;flex-direction:column;align-items:center;gap:14px;padding:16px;min-width:min-content;}
-	.pd-page {position:relative;background:var(--pd-paper);box-shadow:0 2px 14px rgba(0,0,0,0.5);flex:none;} .pd-page canvas {position:absolute;left:0;top:0;display:block;} .pd-page .pd-o {touch-action:pan-x pan-y;} .pd-page.is-cur {outline:2px solid var(--pd-on);outline-offset:2px;}
+	.pd-page {position:relative;background:var(--pd-paper);box-shadow:0 2px 14px rgba(0,0,0,0.5);flex:none;} .pd-page canvas {position:absolute;left:0;top:0;display:block;} .pd-page .pd-o {touch-action:pan-x pan-y;} .pd-page .pd-do {pointer-events:none;} .pd-page.is-cur {outline:2px solid var(--pd-on);outline-offset:2px;}
 	.pd-pagenum {position:absolute;right:-0.1em;bottom:-1.6em;color:var(--pd-dim);font-size:0.8em;}
 	.pd-empty {position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:1em;background:var(--pd-stage);} .pd-empty-in {max-width:34em;text-align:center;display:flex;flex-direction:column;gap:1em;align-items:center;} .pd-empty-t {font-size:1.7em;font-weight:700;} .pd-empty-s {color:var(--pd-dim);} .pd-empty-b {display:flex;gap:0.6em;flex-wrap:wrap;justify-content:center;}
 	.pd-drop {position:absolute;inset:0.5em;display:none;align-items:center;justify-content:center;border:3px dashed var(--pd-on);border-radius:0.6em;background:rgba(20,22,27,0.88);font-size:1.4em;font-weight:700;pointer-events:none;} .pd-view.is-over .pd-drop {display:flex;}
@@ -63,7 +63,7 @@
 #pd .pd-page .pd-tl span::highlight(mesra-sentence) {color:transparent !important;-webkit-text-fill-color:transparent !important;background-color:rgba(255,213,74,0.28);}
 #pd .pd-page .pd-tl span::highlight(mesra-word) {color:transparent !important;-webkit-text-fill-color:transparent !important;background-color:rgba(255,190,0,0.55);}
 /* Dark pages: the PDF's own picture of each page is inverted (hue turned back so colours stay close); what you add with the tools is drawn on its own layer and is not changed */
-#pd.pd-darkpg .pd-page {background:#161616;} #pd.pd-darkpg .pd-page .pd-c, #pd.pd-darkpg .pd-th canvas {filter:invert(0.92) hue-rotate(180deg);}
+#pd.pd-darkpg .pd-page {background:#161616;} #pd.pd-darkpg .pd-page .pd-c, #pd.pd-darkpg .pd-page .pd-dc, #pd.pd-darkpg .pd-th canvas {filter:invert(0.92) hue-rotate(180deg);}
 #pd.pd-darkpg .pd-page .pd-tl span::highlight(mesra-sentence) {background-color:rgba(255,213,74,0.22);} #pd.pd-darkpg .pd-page .pd-tl span::highlight(mesra-word) {background-color:rgba(255,190,0,0.45);}
 
 html body.dark-mode #pd.pd {--pd-on:#d9363e;}

@@ -341,7 +341,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	.pd-th-act {display:flex;justify-content:center;gap:0.15em;margin-top:0.25em;flex-wrap:wrap;} .pd-th-act button {background:var(--pd-field);border:1px solid var(--pd-line);border-radius:0.3em;min-width:1.9em;height:1.9em;padding:0 0.25em;font-size:0.9em;} .pd-th-act button:hover {background:var(--pd-hover);}
 	.pd-thumbs-add {display:flex;flex-direction:column;gap:0.3em;margin-top:0.2em;} .pd-thumbs-add button {background:transparent;border:1px dashed var(--pd-line);border-radius:0.4em;padding:0.5em;color:var(--pd-dim);} .pd-thumbs-add button:hover {border-color:var(--pd-on);color:var(--pd-text);}
 	.pd-view {position:relative;flex:1 1 auto;min-width:0;overflow:auto;background:var(--pd-stage);} .pd-pages {display:flex;flex-direction:column;align-items:center;gap:14px;padding:16px;min-width:min-content;}
-	.pd-page {position:relative;background:var(--pd-paper);box-shadow:0 2px 14px rgba(0,0,0,0.5);flex:none;} .pd-page canvas {position:absolute;left:0;top:0;display:block;} .pd-page .pd-o {touch-action:pan-x pan-y;} .pd-page.is-cur {outline:2px solid var(--pd-on);outline-offset:2px;}
+	.pd-page {position:relative;background:var(--pd-paper);box-shadow:0 2px 14px rgba(0,0,0,0.5);flex:none;} .pd-page canvas {position:absolute;left:0;top:0;display:block;} .pd-page .pd-o {touch-action:pan-x pan-y;} .pd-page .pd-do {pointer-events:none;} .pd-page.is-cur {outline:2px solid var(--pd-on);outline-offset:2px;}
 	.pd-pagenum {position:absolute;right:-0.1em;bottom:-1.6em;color:var(--pd-dim);font-size:0.8em;}
 	.pd-empty {position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:1em;background:var(--pd-stage);} .pd-empty-in {max-width:34em;text-align:center;display:flex;flex-direction:column;gap:1em;align-items:center;} .pd-empty-t {font-size:1.7em;font-weight:700;} .pd-empty-s {color:var(--pd-dim);} .pd-empty-b {display:flex;gap:0.6em;flex-wrap:wrap;justify-content:center;}
 	.pd-drop {position:absolute;inset:0.5em;display:none;align-items:center;justify-content:center;border:3px dashed var(--pd-on);border-radius:0.6em;background:rgba(20,22,27,0.88);font-size:1.4em;font-weight:700;pointer-events:none;} .pd-view.is-over .pd-drop {display:flex;}
@@ -372,7 +372,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 #pd .pd-page .pd-tl span::highlight(mesra-sentence) {color:transparent !important;-webkit-text-fill-color:transparent !important;background-color:rgba(255,213,74,0.28);}
 #pd .pd-page .pd-tl span::highlight(mesra-word) {color:transparent !important;-webkit-text-fill-color:transparent !important;background-color:rgba(255,190,0,0.55);}
 /* Dark pages: the PDF's own picture of each page is inverted (hue turned back so colours stay close); what you add with the tools is drawn on its own layer and is not changed */
-#pd.pd-darkpg .pd-page {background:#161616;} #pd.pd-darkpg .pd-page .pd-c, #pd.pd-darkpg .pd-th canvas {filter:invert(0.92) hue-rotate(180deg);}
+#pd.pd-darkpg .pd-page {background:#161616;} #pd.pd-darkpg .pd-page .pd-c, #pd.pd-darkpg .pd-page .pd-dc, #pd.pd-darkpg .pd-th canvas {filter:invert(0.92) hue-rotate(180deg);}
 #pd.pd-darkpg .pd-page .pd-tl span::highlight(mesra-sentence) {background-color:rgba(255,213,74,0.22);} #pd.pd-darkpg .pd-page .pd-tl span::highlight(mesra-word) {background-color:rgba(255,190,0,0.45);}
 
 html body.dark-mode #pd.pd {--pd-on:#d9363e;}
@@ -857,7 +857,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<span class="pd-vsep"></span>
 				<button type="button" class="pd-ib" id="pd-zout" title="Zoom out" aria-label="Zoom out">&minus;</button>
 				<button type="button" class="pd-zoom" id="pd-zoom" title="Click to fit the page width">100%</button>
-				<button type="button" class="pd-ib" id="pd-zin" title="Zoom in" aria-label="Zoom in">+</button>
+				<button type="button" class="pd-ib" id="pd-zin" title="Zoom in (up to 6400%, sharp all the way)" aria-label="Zoom in">+</button>
 				<span class="pd-vsep"></span>
 				<button type="button" class="pd-ib pd-ib--txt" id="pd-readbtn" aria-pressed="false" title="Read mode: hide the editing tools and just read. Big PDFs open in it (M)"><span aria-hidden="true">&#128214;</span><span class="pd-lbl"> Read mode</span></button>
 				<button type="button" class="pd-ib pd-ib--txt" id="pd-nativebtn" title="Open this PDF in your browser's own PDF viewer, in a new tab. Often the fastest way to read a very big PDF (no editing there)"><span aria-hidden="true">&#9889;</span><span class="pd-lbl"> Browser viewer</span></button>
@@ -866,6 +866,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<button type="button" class="pd-ib pd-ib--txt pd-x" id="pd-darkbtn" aria-pressed="false" title="Dark pages: show the PDF pages light-on-dark, easier on the eyes at night. Your downloads and prints are not changed (D)">&#9680; Dark pages</button>
 				<button type="button" class="pd-ib pd-ib--txt" id="pd-winbtn" aria-pressed="false" title="Fill the browser window (F)">&#10530; Full window</button>
 				<button type="button" class="pd-btn pd-x" id="pd-read" title="Read the PDF aloud, with each word highlighted on the page. Starts at the page you are on (Alt+Shift+R)"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M3 9.5v5h4l5 4v-13l-5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Read aloud</button>
+				<button type="button" class="pd-btn pd-x" id="pd-openin" title="Open this PDF in the MES PDF app on this device">&#8599; Open in app</button>
 				<button type="button" class="pd-btn pd-x" id="pd-print" title="Print the edited PDF">Print</button>
 				<button type="button" class="pd-ib pd-more" id="pd-more" aria-expanded="false" aria-controls="pd-morebar" title="More: open from a link, cloud, page list, dark pages, read aloud, print">&#8943;</button>
 				<button type="button" class="pd-btn pd-btn--primary" id="pd-export" title="Download the edited PDF"><span class="pd-ico" aria-hidden="true">&#11015;</span><span class="pd-lbl"> Download PDF</span></button>
@@ -957,6 +958,8 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<dt>Can I fill in the form fields of a PDF form?</dt><dd>Yes. If the PDF has fillable fields, the editor tells you; choose the <b>Fill form</b> tool and type into the highlighted text boxes, tick the check boxes and radio buttons, and pick from the drop-downs. For a form with no fields (a scan, for instance), use the Text tool and check-mark stamps to fill it in by hand.</dd>
 			<dt>Does it work with a password-protected PDF?</dt><dd>Yes: you are asked for the password. The edited copy is saved as flattened pages when the file cannot be re-written directly.</dd>
 			<dt>Can it make bookmarks (a table of contents) for a PDF?</dt><dd>Yes. Tap <b>&#128278; Bookmarks</b>: the PDF's own bookmarks show up, and <b>Make bookmarks</b> builds them from the book's table of contents (matching the printed page numbers to the real pages) or, if it has none, from its headings. Scanned books are read with OCR first. Rename, indent, reorder or delete them, and they are saved into the PDF when you download it, so other PDF readers show them too. It all runs in your browser.</dd>
+			<dt>Can I move a PDF between this page and the MES PDF app?</dt><dd>Yes. <b>&#8599; Open in app</b> opens the PDF you are looking at in the MES PDF app on your computer or phone, with what you added. In the app, <b>Open on mes.fm</b> brings you back here. The PDF goes straight from one to the other on your device; it is never uploaded.</dd>
+			<dt>How far can I zoom in?</dt><dd>Up to 6400% (very long PDFs a little less). Text and drawings are redrawn at every step, so they stay sharp for screenshots. Pictures and scans inside a PDF can only be as sharp as they were saved.</dd>
 			<dt>Does it work on a phone or tablet?</dt><dd>Yes, with touch and pen support. On a phone the buttons fit in one short row (the rest are behind &#8943;), the page list is off until you want it, and you can drag the bar under the editor to make it taller, or use Full window. A larger screen is more comfortable for detailed work.</dd>
 			<dt>What happens to my work if I close the tab?</dt><dd>It is not saved on any server. The page warns you before you leave with unsaved edits, so download the PDF when you are done. If you opened the PDF with the installed MES PDF app, Ctrl+S (Cmd+S) saves it into the same file.</dd>
 		</dl>
@@ -1030,7 +1033,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:1
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/cloud-files.js?v=3" defer></script><script src="/main_js/link-open.js?v=2" defer></script><script src="/main_js/find-bar.js?v=1" defer></script><script src="/pdf/js/pdf.js?v=41" defer></script>
+	<script src="/main_js/cloud-files.js?v=3" defer></script><script src="/main_js/link-open.js?v=2" defer></script><script src="/main_js/find-bar.js?v=1" defer></script><script src="/pdf/js/pdf.js?v=42" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

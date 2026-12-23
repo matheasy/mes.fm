@@ -101,7 +101,7 @@
 		syncAllText();
 		var before = page.u, r = N.mergePage(baseSig, page, theirs), same = {};
 		page.blocks.concat(page.ink).forEach(function (o) { same[o.id] = N.itemSig(o); }); theirs.blocks.concat(theirs.ink).forEach(function (o) { same[o.id] = same[o.id] === N.itemSig(o); });
-		if (hist.length || redo.length) { foreign.push({ b: baseSig, t: theirs }); if (foreign.length > 40) { hist = []; redo = []; foreign = []; } }
+		if (hist.length || redo.length) { foreign.push({ b: baseSig, t: theirs }); if (foreign.length > 40) { hist = []; redo = []; foreign = []; histCut = true; histUi(); } }
 		page.blocks = r.blocks; page.ink = r.ink; if (page.bg !== r.bg) { page.bg = r.bg; pg.className = "nt-page bg-" + page.bg; paintBg(); }
 		var took = {}; r.took.forEach(function (id) { took[id] = 1; });
 		r.gone.forEach(function (id) { var el = blockEl(id); if (el) el.remove(); });
@@ -414,7 +414,7 @@
 		cur.page = id; saveCur();
 		return save.then(function () { return id ? pageGet(id) : null; }).then(function (p) {
 			if (cur.page !== id) return;   // another page was opened meanwhile
-			hist = []; redo = []; foreign = [];
+			hist = []; redo = []; foreign = []; histCut = false; histUi();
 			page = id ? N.normPage(p || N.emptyPage(id), id) : null; if (page) cap = null;
 			renderPage(); if (page) setBase(page); paintPages();
 			if (page && api.history) api.history.opened(page);
@@ -699,12 +699,23 @@
 	$("nt-penopt").addEventListener("change", function (e) { if (e.target.id === "nt-anyc") paintTools(); });
 
 	/* ---------- undo ---------- */
-	var hist = [], redo = [];
-	function snap() { if (!page) return; syncAllText(); hist.push(cur3()); if (hist.length > 100) hist.shift(); redo = []; }
+	var hist = [], redo = [], histCut = false;
+	function snap() { if (!page) return; syncAllText(); hist.push(cur3()); if (hist.length > 100) { hist.shift(); histCut = true; } redo = []; histUi(); }
 	function restore(e) { var o = JSON.parse(e.s); foreign.slice(e.f).forEach(function (x) { var r = N.mergePage(x.b, { blocks: o.b, ink: o.i, bg: o.bg, u: 0 }, x.t, true); o.b = r.blocks; o.i = r.ink; o.bg = r.bg; }); page.blocks = o.b; page.ink = o.i; page.bg = o.bg; sel = null; paintSel(); var st = scroll.scrollTop, sl = scroll.scrollLeft; renderPage(); scroll.scrollTop = st; scroll.scrollLeft = sl; touchPage(); }
 	function cur3() { return { s: JSON.stringify({ b: page.blocks, i: page.ink, bg: page.bg }), f: foreign.length }; }
-	function undo() { if (!page || !hist.length) return; syncAllText(); redo.push(cur3()); restore(hist.pop()); }
-	function redoIt() { if (!page || !redo.length) return; hist.push(cur3()); restore(redo.pop()); }
+	/* the end of the list is shown: the button goes grey, and Ctrl+Z says so. A step that changes nothing (a text box was only clicked) is skipped */
+	function histUi() { $("nt-undo").disabled = !hist.length; $("nt-redo").disabled = !redo.length; }
+	function dropSnap() { hist.pop(); histUi(); }
+	function backTo(from, to, none) {
+		if (!page) return; syncAllText(); var c = cur3(), e; while ((e = from.pop()) && e.s === c.s && e.f === c.f) { /* no difference */ }
+		if (!e) {   // every box records its state again on the next click; the one being typed in keeps the step it has
+			var on = editing(); blocksEl.querySelectorAll(".nt-blk").forEach(function (x) { x.__snapped = 0; }); if (on && from === hist) { hist.push(c); on.closest(".nt-blk").__snapped = 1; }
+			histUi(); toast(none); return;
+		} to.push(c); restore(e); histUi();
+	}
+	function undo() { backTo(hist, redo, histCut ? "Nothing more to undo: the last 100 steps are kept. Older copies of this page are in Versions." : "Nothing more to undo. This is how the page was when you opened it here."); }
+	function redoIt() { backTo(redo, hist, "Nothing more to redo. This is your newest version."); }
+	histUi();
 	$("nt-undo").onclick = undo; $("nt-redo").onclick = redoIt;
 
 	/* ---------- pointer on the page ---------- */
@@ -869,9 +880,9 @@
 		if (!live || e.pointerId !== live.id) return;
 		if (pinch && e.pointerType === "touch") { live = null; drawLive(); return; }
 		var l = live; live = null;
-		if (l.tool === "eraser") { if (!l.hit) hist.pop(); else touchPage(true); return; }
-		if (l.tool === "move") { if (!l.moved) hist.pop(); else touchPage(true); placeSelbar(); return; }
-		if (l.tool === "scale") { if (!l.moved) hist.pop(); else { layout(); drawInkNow(); touchPage(true); } placeSelbar(); return; }
+		if (l.tool === "eraser") { if (!l.hit) dropSnap(); else touchPage(true); return; }
+		if (l.tool === "move") { if (!l.moved) dropSnap(); else touchPage(true); placeSelbar(); return; }
+		if (l.tool === "scale") { if (!l.moved) dropSnap(); else { layout(); drawInkNow(); touchPage(true); } placeSelbar(); return; }
 		if (l.tool === "lasso") { drawLive(); var pick = N.lassoPick(page, l.p, heights()); sel = pick.ink.length || pick.blocks.length ? pick : null; paintSel(); return; }
 		if (l.tool === "laser") { l.s.t = now(); laser.push(l.s); drawLive(); fadeLaser(); return; }
 		snap();
@@ -1082,7 +1093,7 @@
 		var el = e.target.closest(".nt-blk"); if (!el) return; el.classList.remove("is-focus"); el.__snapped = 0;
 		var tx = el.querySelector(".nt-tx"); if (!tx) return;
 		stripZw(tx); linkify(tx); tx.querySelectorAll("a[data-al]").forEach(trimLink);
-		if (!tx.textContent.trim() && !tx.querySelector("img,hr,table")) { var id = el.dataset.id; setTimeout(function () { if (document.activeElement !== tx && el.isConnected && !tx.textContent.trim() && !tx.querySelector("img,hr,table")) { page.blocks = page.blocks.filter(function (b) { return b.id !== id; }); el.remove(); hist.pop(); touchPage(true); } }, 150); return; }
+		if (!tx.textContent.trim() && !tx.querySelector("img,hr,table")) { var id = el.dataset.id; setTimeout(function () { if (document.activeElement !== tx && el.isConnected && !tx.textContent.trim() && !tx.querySelector("img,hr,table")) { page.blocks = page.blocks.filter(function (b) { return b.id !== id; }); el.remove(); dropSnap(); touchPage(true); } }, 150); return; }
 		if (syncText(el)) touchPage(true);
 	});
 	/* typing "- ", "* " or "1. " at the start of a line makes a bulleted / numbered list (also "- words" + Enter);
@@ -1230,9 +1241,25 @@
 	blocksEl.addEventListener("paste", function (e) {
 		var tx = e.target.closest(".nt-tx"); if (!tx) return;
 		var cd = e.clipboardData, files = cd && Array.prototype.filter.call(cd.files || [], function (f) { return /^image\//.test(f.type); });
-		if (files && files.length) { e.preventDefault(); var el = tx.closest(".nt-blk"), b = textBlock(el.dataset.id); lastSpot = { x: b.x, y: b.y + el.offsetHeight + 12 }; addImages(files); return; }
+		if (files && files.length) { e.preventDefault(); picsIn(tx, files); return; }
 		var h = cd && cd.getData("text/html"); if (h) { e.preventDefault(); document.execCommand("insertHTML", false, sanitize(h.replace(/^[\s\S]*<!--StartFragment-->|<!--EndFragment-->[\s\S]*$/g, ""))); fixInline(tx); }
 	});
+	/* a picture pasted while typing goes in the text, at the cursor, as wide as the text box at most (it can be taken out again: right-click it) */
+	function picsIn(tx, files, at) {
+		var el = tx.closest(".nt-blk"), id = el.dataset.id, r0 = at || caretRange(), keep = r0 && tx.contains(r0.startContainer) ? r0.cloneRange() : null;
+		Promise.all(files.map(function (f) { return Promise.all([addBlob(f), imgSize(f)]).then(function (x) { return { key: x[0], w: x[1].w, h: x[1].h, name: f.name || "picture" }; }); })).then(function (list) {
+			if (!tx.isConnected) { var b = page && textBlock(id); if (b) { toast("The page changed while the picture was pasted. Paste it again."); } return; }
+			snap(); var here = caretRange();   // typing went on while the picture was read: it goes where the cursor is now
+			if (at || document.activeElement !== tx || !here || !tx.contains(here.startContainer)) { tx.focus(); if (keep && tx.contains(keep.startContainer)) { var sl = getSelection(); sl.removeAllRanges(); sl.addRange(keep); } }
+			var cs = getComputedStyle(tx), room = Math.max(60, tx.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)); capText(tx);
+			document.execCommand("insertHTML", false, list.map(function (p) { var w = Math.min(p.w, Math.floor(room), 720); return '<img data-key="' + p.key + '" src="' + urls[p.key] + '" width="' + w + '" height="' + Math.round(w * p.h / p.w) + '" alt="' + esc(p.name) + '">'; }).join(" "));
+			fixInline(tx); syncText(el); layout(); touchPage(true);
+		}, function (e) { toast("The picture could not be pasted: " + (e && e.message || e)); });
+	}
+	/* Insert > Picture takes the cursor away (menu, file window): where it was in a text box, until something else on the page is clicked */
+	var txSpot = null;
+	document.addEventListener("selectionchange", function () { var a = editing(), r = a && caretRange(); if (r && a.contains(r.startContainer)) txSpot = { tx: a, r: r.cloneRange() }; });
+	document.addEventListener("pointerdown", function (e) { if (txSpot && !e.target.closest(".nt-tx, #nt-insbtn, #nt-insmenu")) txSpot = null; }, true);
 	function linkify(tx) {
 		var w = document.createTreeWalker(tx, NodeFilter.SHOW_TEXT), list = [], n;
 		while ((n = w.nextNode())) if (!n.parentNode.closest("a") && /https?:\/\/[^\s<]+/.test(n.nodeValue)) list.push(n);
@@ -1355,7 +1382,7 @@
 			else { var r = b0.h / b0.w; b.w = Math.max(40, Math.round(b0.w + dx)); b.h = Math.round(b.w * r); if (ev.shiftKey) b.h = Math.max(30, Math.round(b0.h + dy)); }
 			placeBlock(el, b); placePic();
 		}
-		function up() { h.removeEventListener("pointermove", mv); h.removeEventListener("pointerup", up); h.removeEventListener("pointercancel", up); if (moved) { followWidth(el, lines0, h00); layout(); touchPage(true); } else hist.pop(); }
+		function up() { h.removeEventListener("pointermove", mv); h.removeEventListener("pointerup", up); h.removeEventListener("pointercancel", up); if (moved) { followWidth(el, lines0, h00); layout(); touchPage(true); } else dropSnap(); }
 		h.addEventListener("pointermove", mv); h.addEventListener("pointerup", up); h.addEventListener("pointercancel", up);
 	});
 
@@ -1437,7 +1464,7 @@
 			}
 			placePic();
 		}
-		function up() { g.removeEventListener("pointermove", mv); g.removeEventListener("pointerup", up); g.removeEventListener("pointercancel", up); if (moved) picDone(t); else hist.pop(); placePic(); }
+		function up() { g.removeEventListener("pointermove", mv); g.removeEventListener("pointerup", up); g.removeEventListener("pointercancel", up); if (moved) picDone(t); else dropSnap(); placePic(); }
 		g.addEventListener("pointermove", mv); g.addEventListener("pointerup", up); g.addEventListener("pointercancel", up);
 	});
 	document.addEventListener("pointerdown", function (e) { if (picSel && !e.target.closest(".nt-picsel, .nt-ctx, .nt-bh") && e.target !== picSel.el) pickPic(null); }, true);
@@ -1715,7 +1742,7 @@
 			});
 		}, Promise.resolve());
 	}
-	$("nt-fimg").onchange = function () { if (this.files.length) addImages(this.files); this.value = ""; };
+	$("nt-fimg").onchange = function () { var fs = Array.prototype.slice.call(this.files), t = txSpot; this.value = ""; if (!fs.length) return; if (t && t.tx.isConnected) picsIn(t.tx, fs, t.r); else addImages(fs); };
 	$("nt-fvid").onchange = function () {
 		var f = this.files[0]; this.value = ""; if (!f) return;
 		var s = spot(); addBlob(f).then(function (key) { addBlock({ t: "video", key: key, name: f.name, x: s.x, y: s.y, w: 640, h: 360 }, true); });
@@ -1727,7 +1754,8 @@
 		var fs = e.dataTransfer && e.dataTransfer.files; if (!fs || !fs.length || !page) return; e.preventDefault();
 		var p = toPage(e), imgs = [], other = [];
 		Array.prototype.forEach.call(fs, function (f) { (/^image\//.test(f.type) ? imgs : other).push(f); });
-		if (imgs.length) addImages(imgs, p);
+		var on = imgs.length && e.target.closest && e.target.closest(".nt-tx"), r = on && document.caretRangeFromPoint ? document.caretRangeFromPoint(e.clientX, e.clientY) : null;
+		if (r && on.contains(r.startContainer)) picsIn(on, imgs, r); else if (imgs.length) addImages(imgs, p);   // dropped on a text box: into the text there
 		other.forEach(function (f) {
 			if (/^video\//.test(f.type)) addBlob(f).then(function (key) { addBlock({ t: "video", key: key, name: f.name, x: p.x, y: p.y, w: 640, h: 360 }, true); });
 			else if (/pdf$/i.test(f.type) || /\.pdf$/i.test(f.name)) api.pdfToPage(f, page, p);
@@ -2040,6 +2068,11 @@
 		var t = e.target, typing = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)), mod = e.ctrlKey || e.metaKey;
 		if (e.key === " " && !typing && !spaceHand && INK[ui.tool]) { spaceHand = true; e.preventDefault(); return; }
 		if (e.key === " " && spaceHand) { e.preventDefault(); return; }   /* held Space repeats: don't scroll the window */
+		// in a text box the browser undoes the typing; when it has nothing left, the page's own steps go on from there
+		if (mod && !e.altKey && /^[zy]$/i.test(e.key) && t && t.closest && t.closest(".nt-tx")) {
+			var back = !e.shiftKey && !/y/i.test(e.key), more = true; try { more = document.queryCommandEnabled(back ? "undo" : "redo"); } catch (x) {}
+			if (!more) { e.preventDefault(); if (back) undo(); else redoIt(); } return;
+		}
 		if (mod && (e.key === "z" || e.key === "Z") && !typing) { e.preventDefault(); if (e.shiftKey) redoIt(); else undo(); return; }
 		if (mod && (e.key === "y" || e.key === "Y") && !typing) { e.preventDefault(); redoIt(); return; }
 		if (mod && (e.key === "e" || e.key === "E")) { e.preventDefault(); if (!ui.panes) setPanes(true); $("nt-q").focus(); return; }

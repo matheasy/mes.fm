@@ -225,6 +225,7 @@
 	#nt .mes-size.is-time .mz-dot {display:none;}
 	/* a picture that was clicked: frame, four corner grips and (inside a text) a small bar */
 	#nt .nt-blk.is-pic {border-color:var(--nt-acc);} #nt .nt-blk.is-pic > .nt-bh {display:flex;} #nt .nt-blk.is-pic > .nt-bc {display:none;}
+	#nt #nt-undo:disabled, #nt #nt-redo:disabled {opacity:0.35;cursor:default;}
 	#nt .nt-tx img {cursor:pointer;} #nt img.nt-im {cursor:move;}
 	#nt .nt-picsel {position:absolute; z-index:2; pointer-events:none; outline:2px solid var(--nt-acc);}
 	#nt .nt-picsel[hidden], #nt .nt-picbar[hidden] {display:none;}

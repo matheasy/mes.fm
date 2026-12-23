@@ -61,4 +61,5 @@ Object.keys(S.LIM).forEach(function (f) { var last = 0; S.PRE.forEach(function (
 ok(S.annSize({ t: "blur", amt: "l" }, 1600, 900) === S.blurFor("l", 1600, 900) && S.annSize({ t: "pix" }, 1600, 900) === S.pixFor("m", 1600, 900) && S.annSize({ t: "blur", amt: 77 }) === 77 && S.annSize({ t: "step", r: 21 }) === 42, "annSize reads old and new marks");
 ok(S.setAnnSize({ t: "step", r: 1 }, 50).r === 25 && S.setAnnSize({ t: "text", s: 1 }, 50).s === 50 && S.setAnnSize({ t: "pix", amt: "m" }, 50).amt === 50 && S.setAnnSize({ t: "pen", w: 1 }, 0.5).w === 0.5, "setAnnSize");
 g = S.arrowGeom(0, 0, 200, 0, 300); ok(Math.abs(g.head[3]) * 2 > g.w * 2 && g.w < 300, "a huge arrow keeps a head wider than its shaft"); g = S.arrowGeom(0, 0, 300, 0, 5); ok(g.w === 5, "normal arrow shaft untouched"); g = S.arrowGeom(0, 0, 300, 0, 0.5); ok(Math.abs(g.head[3]) < 5, "hairline arrow has a small head");
+ok(S.freeName("a.b.png", ["A.B.PNG", "a.b (2).png"]) === "a.b (3).png" && S.freeName("x.png", []) === "x.png", "free file name");
 console.log(n - bad + "/" + n + " passed"); if (bad) process.exit(1);

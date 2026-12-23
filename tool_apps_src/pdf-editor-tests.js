@@ -112,4 +112,15 @@ const h = new P.History(3); h.reset("a"); eq(h.canUndo(), false, "nothing to und
 	eq([t("both", "long"), t("both", "iso", true)], ["March 7, 2026 at 12:05 AM", "2026-03-07 00:05"], "date and time");
 	eq(P.whenNow(new Date(2026, 11, 22, 15, 4)), { y: 2026, m: 12, d: 22, h: 15, i: 4 }, "now");
 }
+{
+	// far zoom
+	eq([P.maxZoom(792), P.maxZoom(792 * 50), P.maxZoom(792 * 1000) > 18, P.maxZoom(792 * 9000), P.maxZoom(0)], [64, 64, true, 5, 64], "how far in: less for very long PDFs, never under 500%");
+	eq([P.zoomStep(1, 1), P.zoomStep(6, 1), P.zoomStep(6, -1), P.zoomStep(5, -1) < 4.2], [1.2, 9, 4, true], "zoom steps");
+	eq(P.pageScale(612, 792, 2, 24e6), 2, "a page at 100% is drawn whole and sharp"); const k = P.pageScale(6120, 7920, 2, 24e6); eq([k < 2, 6120 * k * 7920 * k <= 24.001e6, 7920 * k <= 8192], [true, true, true], "a huge page is not");
+	eq(P.viewPart([100, 200, 1100, 900], 6000, 8000, 0, 2), { x: 100, y: 200, w: 1000, h: 700 }, "the part in view"); eq(P.viewPart([-50, -50, 950, 650], 600, 8000, 0.1, 1), { x: 0, y: 0, w: 600, h: 720 }, "cut at the page's edges"); eq(P.viewPart([0, -900, 500, -100], 600, 800, 0.1, 1), null, "page out of view");
+	// to the apps and back
+	eq(P.appLink("Form & co.pdf", 123), "mespdf://open?name=Form%20%26%20co.pdf&size=123", "link to the desktop app"); eq(P.appLink(), "mespdf://open", "only the app");
+	eq(P.fromHash(P.webLink("Tax é #1.pdf").split("pdf#")[1].replace(/^/, "#")), "Tax é #1.pdf", "and back to the page"); eq([P.fromHash("#open=..%2F..%2Fx.pdf"), P.fromHash("#default-app"), P.fromHash("#open=%E0%A4%A")], ["x.pdf", "", ""], "only a file name");
+	eq([P.deviceOf("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)", 0), P.deviceOf("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)", 5), P.deviceOf("Mozilla/5.0 (Linux; Android 15)", 5), P.deviceOf("Mozilla/5.0 (Windows NT 10.0)", 10), P.deviceOf("X11; Linux", 0)], ["mac", "ios", "android", "win", "other"], "which device");
+}
 console.log(n + " checks, " + f + " failed"); process.exit(f ? 1 : 0);

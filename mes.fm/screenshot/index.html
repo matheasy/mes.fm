@@ -407,6 +407,10 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	.ss-newm button {display:block;width:100%;text-align:left;padding:0.55em 0.7em;border:0;border-radius:0.45em;background:none;color:inherit;font:inherit;cursor:pointer;}
 	.ss-newm button:hover, .ss-newm button:focus {background:rgba(37,99,235,0.14);}
 	#ss .ss-donly {display:none;}
+	#ss .ss-savew {display:inline-flex;align-items:center;gap:0.35em;max-width:100%;}
+	#ss .ss-saveto {max-width:15em;min-width:0;padding:0.45em 0.4em;border:1px solid var(--ss-line,#cbd5e1);border-radius:0.5em;font:inherit;font-size:0.9em;background:#fff;color:#1f2937;}
+	#ss .ss-saveto[hidden] {display:none;}
+	html body.dark-mode #ss .ss-saveto {background:#1f2430;color:#e8ebf1;border-color:#4b5563;}
 	html.ss-desktop #ss .ss-donly {display:inline-flex;}
 	html.ss-desktop #ss .ss-webonly {display:none;}
 	#ss .ss-dlrow {display:flex;flex-wrap:wrap;gap:0.5em;align-items:center;margin:0.6em 0;}
@@ -552,6 +556,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode #ss .ss-txt{border:2px dashed #065cc6}
 	body.dark-mode #ss .ss-tab img{background:#525252}
 	body.dark-mode .ss-newm{background:#1a1a1a;color:#ced3da;border:1px solid #29313d}
+	body.dark-mode #ss .ss-saveto{border:1px solid var(--ss-line,#293747);background:#1a1a1a;color:#ced3da}
 	body.dark-mode #ss .ss-dlrow a.tu-btn--primary,body.dark-mode #ss .ss-dlrow a.tu-btn--primary:visited{border-color:#1146bb}
 	body.dark-mode #ss .ss-minetag{color:#e2e2e2}
 	body.dark-mode #ss .ss-machelp{border:1px solid #2d3742}
@@ -814,13 +819,14 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			</div>
 			<div class="ss-act">
 				<button type="button" class="tu-btn tu-btn--primary" id="ss-copy">📋 Copy</button>
-				<button type="button" class="tu-btn tu-btn--primary" id="ss-save">⬇ Download</button>
+				<span class="ss-savew"><button type="button" class="tu-btn tu-btn--primary" id="ss-save">⬇ Download</button><select id="ss-saveto" class="ss-saveto" aria-label="Where Save puts the file" title="Where Save puts the file" hidden></select></span>
 				<button type="button" class="tu-btn ss-donly" id="ss-pin" title="Keep it on top of every window (Ctrl+P)">📌 Pin on screen</button>
 				<button type="button" class="tu-btn ss-webonly" id="ss-photo">🖌 Edit in Photo Editor</button>
 				<button type="button" class="tu-btn ss-webonly" id="ss-draw">✏️ Open in Draw</button>
 				<button type="button" class="tu-btn" id="ss-more">⟳ Turn, straighten, brighten…</button>
 				<button type="button" class="tu-btn tu-btn--ghost" id="ss-reset">Remove all marks</button>
 			</div>
+			<p class="ss-hint" id="ss-savenote" hidden>This browser saves to its own downloads folder. To pick a place each time, turn on <b>Ask where to save each file before downloading</b> in its Downloads settings, or use Chrome, Edge or the desktop app.</p>
 		</div>
 
 		<div class="tu-card ss-app ss-webonly" id="ss-app">
@@ -943,7 +949,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/screenshot/js/screenshot.js?v=6" defer></script>
+	<script src="/screenshot/js/screenshot.js?v=7" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit
