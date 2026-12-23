@@ -2,14 +2,6 @@
  "generated": "2026-12-23",
  "calculators": [
   {
-   "href": "/circuit-simulator",
-   "title": "Circuit Simulator",
-   "icon": "/img/circuit-simulator-logo.png",
-   "desc": "Drag batteries, bulbs, resistors, switches and meters onto a board, join them with wires and watch the current flow. Every voltage and current shown.",
-   "added": "2026-12-23",
-   "kind": "calculator"
-  },
-  {
    "href": "/hookes-law-simulator",
    "title": "Hooke's Law & Springs Simulator",
    "icon": "/img/hookes-law-simulator-logo.png",
@@ -22,6 +14,14 @@
    "title": "Lens & Mirror Simulator",
    "icon": "/img/lens-mirror-simulator-logo.png",
    "desc": "Drag an object in front of a lens or curved mirror and see the rays form the image: where it is, how big, real or virtual.",
+   "added": "2026-12-23",
+   "kind": "calculator"
+  },
+  {
+   "href": "/circuit-simulator",
+   "title": "Circuit Simulator",
+   "icon": "/img/circuit-simulator-logo.png",
+   "desc": "Drag batteries, bulbs, resistors, switches and meters onto a board, join them with wires and watch the current flow. Every voltage and current shown.",
    "added": "2026-12-23",
    "kind": "calculator"
   },
@@ -206,14 +206,6 @@
    "kind": "tool"
   },
   {
-   "href": "/circuit-simulator",
-   "title": "Circuit Simulator",
-   "icon": "/img/circuit-simulator-logo.png",
-   "desc": "Drag batteries, bulbs, resistors, switches and meters onto a board, join them with wires and watch the current flow. Every voltage and current shown.",
-   "added": "2026-12-23",
-   "kind": "calculator"
-  },
-  {
    "href": "/hookes-law-simulator",
    "title": "Hooke's Law & Springs Simulator",
    "icon": "/img/hookes-law-simulator-logo.png",
@@ -226,6 +218,14 @@
    "title": "Lens & Mirror Simulator",
    "icon": "/img/lens-mirror-simulator-logo.png",
    "desc": "Drag an object in front of a lens or curved mirror and see the rays form the image: where it is, how big, real or virtual.",
+   "added": "2026-12-23",
+   "kind": "calculator"
+  },
+  {
+   "href": "/circuit-simulator",
+   "title": "Circuit Simulator",
+   "icon": "/img/circuit-simulator-logo.png",
+   "desc": "Drag batteries, bulbs, resistors, switches and meters onto a board, join them with wires and watch the current flow. Every voltage and current shown.",
    "added": "2026-12-23",
    "kind": "calculator"
   },
