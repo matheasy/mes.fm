@@ -648,6 +648,24 @@ ok(V.customSlot(3, 12, 1, 10) === null && V.customSlot(3, -1, 1, 10) === null, "
 	ok(!merged.some(a => a.id === "z"), "old auto zooms replaced"); ok(merged.some(a => a.id === "k"), "other animations kept"); ok(!merged.some(a => a.id === "o"), "overlapping one dropped");
 	ok(V.animName(an[0]) === "Auto zoom on clicks", "named");
 }
+{   // corner resize: the opposite corner stays put (2026-12-23)
+	const W = 1920, H = 1080, snap = { tx: [0, 960, 1920], ty: [0, 540, 1080], th: 12 };
+	const run = (pos, ci, pt, centre, sn, sw = W, sh = H) => {
+		const box = p => Object.assign(V.place(sw, sh, p, W, H), { rot: p.rot || 0 }), r = box(pos), s = V.cornerScale(r, pos.scale, ci, pt, centre, sn);
+		const p1 = Object.assign({}, pos, { scale: s.scale }), p2 = Object.assign(p1, V.cornerPlace(r, box(p1), pos, ci, centre, W, H)); return { r, r2: box(p2), s, p: p2 };
+	};
+	for (const rot of [0, 30, 90, -145]) for (let ci = 0; ci < 4; ci++) {
+		const pos = { x: 0.45, y: 0.52, scale: 0.6, rot, crop: { l: 0.2, t: 0, r: 0.05, b: 0.1 } }, r0 = Object.assign(V.place(W, H, pos, W, H), { rot }), k = V.boxCorner(r0, ci), o = V.boxCorner(r0, (ci + 2) % 4);
+		const q = run(pos, ci, { x: o.x + (k.x - o.x) * 1.4, y: o.y + (k.y - o.y) * 1.4 }, false, null), o2 = V.boxCorner(q.r2, (ci + 2) % 4), k2 = V.boxCorner(q.r2, ci);
+		ok(Math.hypot(o2.x - o.x, o2.y - o.y) < 0.02, "opposite corner fixed, rot " + rot + " corner " + ci); ok(Math.hypot(k2.x - o.x - (k.x - o.x) * 1.4, k2.y - o.y - (k.y - o.y) * 1.4) < 0.1, "held corner follows the pointer");
+	}
+	const e = run({ x: 0.45, y: 0.45, scale: 0.9, rot: 0 }, 2, { x: 1912, y: 1070 }, false, snap);
+	near(e.r2.dx + e.r2.dw, 1920, 0.05, "snaps to the right edge"); near(e.r2.dy + e.r2.dh, 1080, 0.05, "and the bottom edge"); ok(e.s.gx === 1920 && e.s.gy === 1080, "both guides"); near(e.r2.dx, 0, 0.01, "left edge still there");
+	const m = run({ x: 0.4, y: 0.4, scale: 0.5, rot: 0 }, 0, { x: 100, y: 60 }, true, null); near(m.p.x, 0.4, 1e-6, "Shift: the centre stays"); near(m.p.y, 0.4, 1e-6, "Shift: the centre stays (y)");
+	ok(run({ x: 0.5, y: 0.5, scale: 0.5, rot: 0 }, 2, { x: -500, y: -500 }, false, null).p.scale === 0.02, "past the fixed corner = smallest size, never flipped");
+	const z = { start: 0, x: 0.5, y: 0.5, scale: 1, anims: [{ id: "a", t: 1, d: 1, to: { scale: 2 } }] }; V.setPlaceAt(z, 4, { scale: 1.5, x: 0.6, y: 0.7 });
+	const b = V.stateAt(z, 0), f = V.stateAt(z, 4); ok(b.x === 0.5 && b.scale === 1 && f.x === 0.6 && f.y === 0.7 && f.scale === 1.5, "resizing after a zoom leaves the time before it alone");
+}
 console.log(pass + " passed, " + fail + " failed");
 /* pauses of MES recordings (2026-12-19) */
 (function () {

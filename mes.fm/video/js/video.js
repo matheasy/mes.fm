@@ -1158,6 +1158,47 @@
 		if (a) { a.to[k] = v; return a; }
 		var b = V.baseState(c); b[k] = v; V.setBase(c, b); return null;
 	};
+	/* corner resize: the opposite corner stays where it is (centre = true: grows from the middle, both ways).
+	   r = the clip's box before the drag ({dx, dy, dw, dh, rot}, turned about its own centre), ci = the corner held (0 TL, 1 TR, 2 BR, 3 BL) */
+	V.CORNERS = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+	V.boxCorner = function (r, ci) { var q = V.CORNERS[ci], cx = r.dx + r.dw / 2, cy = r.dy + r.dh / 2; return V.rotPt(cx + q[0] * r.dw / 2, cy + q[1] * r.dh / 2, cx, cy, r.rot || 0); };
+	// the new scale for the held corner at pt (frame px). snap = { tx, ty, th }: the corner sticks to those lines (only when the box's
+	// edges are level). gx / gy = the lines it ended on
+	V.cornerScale = function (r, s0, ci, pt, centre, snap) {
+		var A = centre ? { x: r.dx + r.dw / 2, y: r.dy + r.dh / 2 } : V.boxCorner(r, (ci + 2) % 4), K = V.boxCorner(r, ci), D = { x: K.x - A.x, y: K.y - A.y };
+		var f = ((pt.x - A.x) * D.x + (pt.y - A.y) * D.y) / Math.max(1e-6, D.x * D.x + D.y * D.y), out = { gx: null, gy: null };
+		var lo = Math.min(s0, 0.02) / s0, hi = Math.max(s0, 40) / s0; f = V.clamp(f, lo, hi);
+		var q = Math.abs((r.rot || 0) % 90);
+		if (snap && (q < 0.01 || q > 89.99)) {
+			var best = null, tryAx = function (k, list) {
+				if (Math.abs(D[k]) < 1) return;
+				(list || []).forEach(function (L) { var g = (L - A[k]) / D[k], d = Math.abs(L - (A[k] + f * D[k])); if (d <= snap.th && g >= lo && g <= hi && (!best || d < best.d)) best = { d: d, f: g }; });
+			};
+			tryAx("x", snap.tx); tryAx("y", snap.ty);
+			if (best) {
+				f = best.f;
+				(snap.tx || []).forEach(function (L) { if (Math.abs(L - (A.x + f * D.x)) < 0.5) out.gx = L; }); (snap.ty || []).forEach(function (L) { if (Math.abs(L - (A.y + f * D.y)) < 0.5) out.gy = L; });
+			}
+		}
+		out.scale = Math.round(s0 * f * 1e5) / 1e5; return out;
+	};
+	// where the clip goes so the fixed point does not move: r1 = its box at the new scale, still at position p (x, y shares of the frame)
+	V.cornerPlace = function (r, r1, p, ci, centre, W, H) {
+		var A, B;
+		if (centre) { A = { x: r.dx + r.dw / 2, y: r.dy + r.dh / 2 }; B = { x: r1.dx + r1.dw / 2, y: r1.dy + r1.dh / 2 }; }
+		else { A = V.boxCorner(r, (ci + 2) % 4); B = V.boxCorner(r1, (ci + 2) % 4); }
+		return { x: Math.round((p.x + (A.x - B.x) / W) * 1e6) / 1e6, y: Math.round((p.y + (A.y - B.y) / H) * 1e6) / 1e6 };
+	};
+	// set size and position together: the position goes to the animation that decides the size there (unless a later one decides the
+	// position), so resizing after a zoom does not move the clip before the zoom
+	V.setPlaceAt = function (c, rel, v, tol) {
+		var a = V.setPropAt(c, rel, "scale", v.scale, tol);
+		["x", "y"].forEach(function (k) {
+			var o = V.propOwner(c, rel, k, tol);
+			if (a && (!o || o.t + o.d < a.t + a.d)) a.to[k] = v[k]; else V.setPropAt(c, rel, k, v[k], tol);
+		});
+		return a;
+	};
 	// shift all animations by dt (seconds inside the clip)
 	V.shiftAnims = function (anims, dt) { return (anims || []).map(function (a) { var o = JSON.parse(JSON.stringify(a)); o.t = Math.round((o.t + dt) * 1e6) / 1e6; return o; }); };
 	// cut a clip's animations at rel: left = those starting before it, right = those still going (times from the cut; a running one keeps a
@@ -3497,7 +3538,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 
 /* MES Video Editor preview: one <video> / <audio> element per clip near the playhead (kept in step with the timeline clock), drawn through
  * the shared compositor onto a canvas; their sound goes through Web Audio gain nodes (volume, fades, cross-fades, mute). Noise-removed sound
- * plays from AudioBuffers. Drag a picture or title in the preview to move it, its corner to resize it. */
+ * plays from AudioBuffers. Drag a picture or title in the preview to move it, its corner to resize it (the opposite corner stays put). */
 (function () {
 	"use strict";
 	var VE = window.VE; if (!VE) return;
@@ -3850,7 +3891,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 			[["action safe 90%", "#facc15", 0.05], ["title safe 80%", "#38bdf8", 0.1]].forEach(function (q) { var tx = fx + fw * q[2] + 4 * dpr, ty = fy + fh * q[2] + 4 * dpr, tw = ctx.measureText(q[0]).width; ctx.fillStyle = "rgba(2,6,23,0.8)"; ctx.fillRect(tx - 3 * dpr, ty - 2 * dpr, tw + 6 * dpr, 15 * dpr); ctx.fillStyle = q[1]; ctx.fillText(q[0], tx, ty); });
 		}
 		ctx.restore();
-		if (guides && drag && drag.mode === "move") {   // snap guide lines across the whole stage
+		if (guides && drag && (drag.mode === "move" || drag.mode === "corner")) {   // snap guide lines across the whole stage
 			ctx.save(); ctx.strokeStyle = "#f472b6"; ctx.lineWidth = Math.max(1, dpr); ctx.setLineDash([]); ctx.beginPath();
 			if (guides.x != null) { var gxp = Math.round(fx + guides.x * k) + 0.5; ctx.moveTo(gxp, 0); ctx.lineTo(gxp, CH); }
 			if (guides.y != null) { var gyp = Math.round(fy + guides.y * k) + 0.5; ctx.moveTo(0, gyp); ctx.lineTo(CW, gyp); }
@@ -3966,19 +4007,19 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	document.addEventListener("keyup", function (e) { if (e.key !== " " || !P.space) return; var used = P.space.used; P.space = null; cv.style.cursor = ""; if (!used) P.toggle(); });
 	function startPan(e) { drag = { pan: true, x: e.clientX, y: e.clientY, ox: view.ox, oy: view.oy }; isFit = false; fitClear = false; cv.style.cursor = "grabbing"; cv.setPointerCapture(e.pointerId); e.preventDefault(); }
 	cv.addEventListener("pointerdown", function (e) {
-		if (e.pointerType === "touch") { touches[e.pointerId] = canvasPt(e); var ids = Object.keys(touches); if (ids.length === 2) { if (drag && drag.c && drag.moved) VE.commit(drag.corner ? "Resize" : "Move"); drag = null; var a = touches[ids[0]], b = touches[ids[1]]; pinch = { d: Math.max(10, Math.hypot(a.x - b.x, a.y - b.y)), m: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, v: Object.assign({}, view) }; isFit = false; cv.setPointerCapture(e.pointerId); e.preventDefault(); return; } }
+		if (e.pointerType === "touch") { touches[e.pointerId] = canvasPt(e); var ids = Object.keys(touches); if (ids.length === 2) { if (drag && drag.c && drag.moved) VE.commit(drag.mode === "corner" ? "Resize" : "Move"); drag = null; var a = touches[ids[0]], b = touches[ids[1]]; pinch = { d: Math.max(10, Math.hypot(a.x - b.x, a.y - b.y)), m: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, v: Object.assign({}, view) }; isFit = false; cv.setPointerCapture(e.pointerId); e.preventDefault(); return; } }
 		if (e.button === 1 || ((P.space || spaceHeld || P.hand) && e.button === 0)) { if (P.space) P.space.used = true; startPan(e); return; }
 		if (e.button > 0) return;
 		var pt = toFrame(e);
 		if (pick) { pick.p0 = pt; pick.r = null; cv.setPointerCapture(e.pointerId); e.preventDefault(); return; }
 		if (P.marking && markAt(pt)) { e.preventDefault(); return; }
 		if (P.playing) P.pause();
-		var PW = VE.P.w, PH = VE.P.h, L = V.layersAt(VE.P, VE.t), hitC = null, mode = "move", sel = VE.selected()[0], tol = 9 * dpr;
+		var PW = VE.P.w, PH = VE.P.h, L = V.layersAt(VE.P, VE.t), hitC = null, mode = "move", ci = 0, sel = VE.selected()[0], tol = 9 * dpr;
 		if (sel && sel.type !== "audio" && V.active(sel, VE.t)) {
 			var r0 = VE.rectOf(ctx, sel, PW, PH);
 			if (r0) {
 				var rh = rotHandle(r0); if (Math.hypot(pt.cx - rh.x, pt.cy - rh.y) < tol * 1.4) { hitC = sel; mode = "turn"; }
-				if (!hitC) corners(r0).forEach(function (q) { if (Math.abs(pt.cx - q.x) < tol && Math.abs(pt.cy - q.y) < tol) { hitC = sel; mode = "corner"; } });
+				if (!hitC) corners(r0).forEach(function (q, i) { if (Math.abs(pt.cx - q.x) < tol && Math.abs(pt.cy - q.y) < tol) { hitC = sel; mode = "corner"; ci = i; } });
 				var sideAx = null; if (!hitC && hasSides(sel)) sideHandles(r0, sel).forEach(function (q) { if (!hitC && Math.abs(pt.cx - q.x) < tol * 1.8 && Math.abs(pt.cy - q.y) < tol * 1.8) { hitC = sel; mode = "wrap"; sideAx = q.ax; } });
 			}
 		}
@@ -3992,13 +4033,14 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		var rel = VE.t - hitC.start, fpsTol = 0.5 / VE.P.fps;
 		if (hitC.anims && V.animRunning(hitC, rel, fpsTol)) { VE.emit("notice", "The playhead is inside an animation. Move it to the animation's start or end (double-click its arrow on the timeline) to move the clip there."); draw(); return; }
 		var pos = V.posAt(hitC, VE.t), cxp = pos.x * PW, cyp = pos.y * PH;
-		drag = { c: hitC, mode: mode, rel: rel, tol: fpsTol, x0: pos.x, y0: pos.y, s0: pos.scale, r0: pos.rot, p0: pt, d0: Math.max(4, Math.hypot(pt.x - cxp, pt.y - cyp)), a0: Math.atan2(pt.y - cyp, pt.x - cxp), cx: cxp, cy: cyp, moved: false, ax: typeof sideAx === "undefined" ? null : sideAx, th0: r0 && r0.th, dh0: r0 && r0.dh, p0l: r0 ? V.rotPt(pt.x, pt.y, cxp, cyp, -(pos.rot || 0)).y : 0 };
-		if (mode === "move") {   // snap targets: the frame's edges and middle, and the edges / middles of the other pictures showing now
+		drag = { c: hitC, mode: mode, rel: rel, tol: fpsTol, x0: pos.x, y0: pos.y, s0: pos.scale, r0: pos.rot, p0: pt, a0: Math.atan2(pt.y - cyp, pt.x - cxp), cx: cxp, cy: cyp, moved: false, ax: typeof sideAx === "undefined" ? null : sideAx, th0: r0 && r0.th, dh0: r0 && r0.dh, p0l: r0 ? V.rotPt(pt.x, pt.y, cxp, cyp, -(pos.rot || 0)).y : 0 };
+		if (mode === "corner") { var k0 = V.boxCorner(r0, ci); drag.ci = ci; drag.r = r0; drag.gx = k0.x - pt.x; drag.gy = k0.y - pt.y; }   // gx, gy: from the pointer to the exact corner
+		if (mode === "move" || mode === "corner") {   // snap targets: the frame's edges and middle, and the edges / middles of the other pictures showing now
 			var rb = VE.rectOf(ctx, hitC, PW, PH, pos);
 			if (rb) { drag.bw = rb.dw; drag.bh = rb.dh; drag.bx = rb.dx + rb.dw / 2 - cxp; drag.by = rb.dy + rb.dh / 2 - cyp; }
 			drag.tx = [0, PW / 2, PW]; drag.ty = [0, PH / 2, PH];
 			// the rest of its group showing now moves by the same amount (Alt: just this clip)
-			drag.mates = e.altKey ? [] : V.groupOf(VE.P, hitC).filter(function (m) { var tr = V.track(VE.P, m.track); return m !== hitC && V.active(m, VE.t) && !(tr && tr.lock) && !(m.anims && V.animRunning(m, VE.t - m.start, fpsTol)); }).map(function (m) { var pm = V.posAt(m, VE.t); return { c: m, x0: pm.x, y0: pm.y, rel: VE.t - m.start }; });
+			drag.mates = e.altKey || mode === "corner" ? [] : V.groupOf(VE.P, hitC).filter(function (m) { var tr = V.track(VE.P, m.track); return m !== hitC && V.active(m, VE.t) && !(tr && tr.lock) && !(m.anims && V.animRunning(m, VE.t - m.start, fpsTol)); }).map(function (m) { var pm = V.posAt(m, VE.t); return { c: m, x0: pm.x, y0: pm.y, rel: VE.t - m.start }; });
 			L.forEach(function (l) { if (l.clip === hitC || drag.mates.some(function (q) { return q.c === l.clip; })) return; var ro = VE.rectOf(ctx, l.clip, PW, PH, l.pos); if (!ro || ro.rot) return; drag.tx.push(ro.dx, ro.dx + ro.dw / 2, ro.dx + ro.dw); drag.ty.push(ro.dy, ro.dy + ro.dh / 2, ro.dy + ro.dh); });
 		}
 		cv.setPointerCapture(e.pointerId); e.preventDefault(); draw();
@@ -4036,7 +4078,14 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 			}
 			T.wrap = V.clamp(Math.round(2 * half / (VE.P.w * sc) * 1000) / 1000, 0.05, 4); VE.emit("live"); draw(); return;
 		}
-		else if (drag.mode === "corner") V.setPropAt(c, rel, "scale", V.clamp(Math.round(drag.s0 * Math.hypot(pt.x - drag.cx, pt.y - drag.cy) / drag.d0 * 1000) / 1000, 0.02, 20), tol);
+		else if (drag.mode === "corner") {
+			// the opposite corner stays put (Shift: resize from the centre); the held corner snaps like a move does (Alt = the opposite)
+			var snapC = (VE.tl.snap !== false) !== !!e.altKey, ctr = !!e.shiftKey;
+			var rs = V.cornerScale(drag.r, drag.s0, drag.ci, { x: pt.x + drag.gx, y: pt.y + drag.gy }, ctr, snapC ? { tx: drag.tx, ty: drag.ty, th: 7 * dpr / view.k } : null);
+			var r1 = VE.rectOf(ctx, c, VE.P.w, VE.P.h, Object.assign({}, drag.r.pos, { scale: rs.scale })), at = V.cornerPlace(drag.r, r1, { x: drag.x0, y: drag.y0 }, drag.ci, ctr, VE.P.w, VE.P.h);
+			guides = rs.gx != null || rs.gy != null ? { x: rs.gx, y: rs.gy } : null;
+			V.setPlaceAt(c, rel, { scale: rs.scale, x: at.x, y: at.y }, tol);
+		}
 		else if (drag.mode === "turn") { var ang = drag.r0 + (Math.atan2(pt.y - drag.cy, pt.x - drag.cx) - drag.a0) * 180 / Math.PI; if (!e.shiftKey) ang = Math.round(ang / 5) * 5; if (!e.shiftKey && Math.abs(ang % 90) < 3) ang = Math.round(ang / 90) * 90; V.setPropAt(c, rel, "rot", Math.round(ang * 100) / 100, tol); }
 		else {
 			var nx = drag.x0 + (pt.x - drag.p0.x) / VE.P.w, ny = drag.y0 + (pt.y - drag.p0.y) / VE.P.h;
@@ -6444,7 +6493,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		else if (c.type === "shape" && c.shape.k === "fx") h += vfxSection(c);
 		else if (c.type === "shape") {
 			var S = c.shape, k = S.k, isLine = k === "arrow" || k === "line", col = function (id, label, v) { return '<label class="vd-f"><span>' + label + '</span><input type="color" id="' + id + '" value="' + esc(v) + '"></label>'; };
-			h += '<div class="vd-sec"><b>Shape</b><p class="vd-sub">Drag it in the preview: the white side handles change ' + (isLine ? "its length" : "its width and height") + ', a corner makes it bigger, the round handle turns it' + (isLine ? " (to point the arrow)" : "") + '.</p><div class="vd-grid"><label class="vd-f"><span>Kind</span><select id="vd-s-k">' + V.SHAPE_KINDS.map(function (q) { return '<option value="' + q[0] + '"' + (q[0] === k ? " selected" : "") + ">" + q[1] + "</option>"; }).join("") + "</select></label>";
+			h += '<div class="vd-sec"><b>Shape</b><p class="vd-sub">Drag it in the preview: the white side handles change ' + (isLine ? "its length" : "its width and height") + ', a corner makes it bigger (the opposite corner stays put; hold Shift to grow from the centre), the round handle turns it' + (isLine ? " (to point the arrow)" : "") + '.</p><div class="vd-grid"><label class="vd-f"><span>Kind</span><select id="vd-s-k">' + V.SHAPE_KINDS.map(function (q) { return '<option value="' + q[0] + '"' + (q[0] === k ? " selected" : "") + ">" + q[1] + "</option>"; }).join("") + "</select></label>";
 			if (k === "badge") h += '<label class="vd-f"><span>Number or text</span><input type="text" id="vd-s-n" maxlength="4" value="' + esc(String(S.n)) + '"></label>' + sld("vd-s-h", "Size", Math.round(S.h * 1000) / 10, 0.5, 2, 80, "%", "Diameter as a share of the picture height", 2, 150) + col("vd-s-fill", "Circle colour", S.fill || S.color) + col("vd-s-ncolor", "Number colour", S.ncolor || "#ffffff");
 			else {
 				h += sld("vd-s-w", isLine ? "Length" : "Width", Math.round(S.w * 1000) / 10, 0.5, 1, 400, "%", "A share of the picture width", 2, 150) + (isLine ? "" : sld("vd-s-h", "Height", Math.round(S.h * 1000) / 10, 0.5, 1, 400, "%", "A share of the picture height", 2, 150));
@@ -6465,7 +6514,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		if (c.type !== "audio") {
 			var rel = VE.t - c.start, ptol = 0.5 / VE.P.fps, run = c.anims && V.active(c, VE.t) ? V.animRunning(c, rel, ptol) : null, st = V.active(c, VE.t) ? V.stateAt(c, rel) : V.baseState(c);
 			var ownA = !run && c.anims && V.active(c, VE.t) ? V.animEndingAt(c, rel, ptol) || ["x", "y", "scale", "rot", "op"].map(function (k) { return V.propOwner(c, rel, k, ptol); }).filter(Boolean)[0] : null;
-			h += '<div class="vd-sec"><b>Position</b><p class="vd-sub">' + (run ? "The playhead is inside the animation &ldquo;" + esc(V.animName(run)) + "&rdquo;: move it to the animation's start or end to change these." : ownA ? "At the playhead: the end of &ldquo;" + esc(V.animName(ownA)) + "&rdquo;. Changes here (or dragging in the preview) move where that animation ends." : "Or drag it in the preview: a corner resizes, the round handle turns it.") + '</p><fieldset class="vd-fs"' + (run ? " disabled" : "") + '>' + sld("vd-i-x", "Left / right", Math.round(st.x * 1000) / 10, 0.5, -500, 500, "%", "", -50, 150) + sld("vd-i-y", "Up / down", Math.round(st.y * 1000) / 10, 0.5, -500, 500, "%", "", -50, 150) + sld("vd-i-scale", "Size", Math.round(st.scale * 1000) / 10, 1, 1, 4000, "%", "", 5, 300) + sld("vd-i-rot", "Turn", Math.round(st.rot * 10) / 10, 1, -3600, 3600, "°", "", -180, 180) + sld("vd-i-op", "Opacity", Math.round(st.op * 100), 5, 0, 100, "%");
+			h += '<div class="vd-sec"><b>Position</b><p class="vd-sub">' + (run ? "The playhead is inside the animation &ldquo;" + esc(V.animName(run)) + "&rdquo;: move it to the animation's start or end to change these." : ownA ? "At the playhead: the end of &ldquo;" + esc(V.animName(ownA)) + "&rdquo;. Changes here (or dragging in the preview) move where that animation ends." : "Or drag it in the preview: a corner resizes while the opposite corner stays put (hold Shift to resize from the centre), the round handle turns it.") + '</p><fieldset class="vd-fs"' + (run ? " disabled" : "") + '>' + sld("vd-i-x", "Left / right", Math.round(st.x * 1000) / 10, 0.5, -500, 500, "%", "", -50, 150) + sld("vd-i-y", "Up / down", Math.round(st.y * 1000) / 10, 0.5, -500, 500, "%", "", -50, 150) + sld("vd-i-scale", "Size", Math.round(st.scale * 1000) / 10, 1, 1, 4000, "%", "", 5, 300) + sld("vd-i-rot", "Turn", Math.round(st.rot * 10) / 10, 1, -3600, 3600, "°", "", -180, 180) + sld("vd-i-op", "Opacity", Math.round(st.op * 100), 5, 0, 100, "%");
 			if (!V.isGfx(c)) h += '<div class="vd-grid">' + num("vd-i-cl", "Crop left", Math.round(st.cl * 1000) / 10, 0.5, 0, 95, "%") + num("vd-i-cr", "Crop right", Math.round(st.cr * 1000) / 10, 0.5, 0, 95, "%") + num("vd-i-ct", "Crop top", Math.round(st.ct * 1000) / 10, 0.5, 0, 95, "%") + num("vd-i-cb", "Crop bottom", Math.round(st.cb * 1000) / 10, 0.5, 0, 95, "%") + "</div>";
 			h += "</fieldset>";
 			h += '<div class="vd-row"><button type="button" class="vd-btn vd-sm" data-pos="center">Centre</button><button type="button" class="vd-btn vd-sm" data-pos="fit">Fit the frame</button>' + (!V.isGfx(c) ? '<button type="button" class="vd-btn vd-sm" data-pos="fill">Fill the frame</button><button type="button" class="vd-btn vd-sm" data-pos="pip">Corner (picture in picture)</button>' : "") + "</div></div>";

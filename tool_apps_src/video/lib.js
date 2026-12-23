@@ -765,6 +765,47 @@
 		if (a) { a.to[k] = v; return a; }
 		var b = V.baseState(c); b[k] = v; V.setBase(c, b); return null;
 	};
+	/* corner resize: the opposite corner stays where it is (centre = true: grows from the middle, both ways).
+	   r = the clip's box before the drag ({dx, dy, dw, dh, rot}, turned about its own centre), ci = the corner held (0 TL, 1 TR, 2 BR, 3 BL) */
+	V.CORNERS = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+	V.boxCorner = function (r, ci) { var q = V.CORNERS[ci], cx = r.dx + r.dw / 2, cy = r.dy + r.dh / 2; return V.rotPt(cx + q[0] * r.dw / 2, cy + q[1] * r.dh / 2, cx, cy, r.rot || 0); };
+	// the new scale for the held corner at pt (frame px). snap = { tx, ty, th }: the corner sticks to those lines (only when the box's
+	// edges are level). gx / gy = the lines it ended on
+	V.cornerScale = function (r, s0, ci, pt, centre, snap) {
+		var A = centre ? { x: r.dx + r.dw / 2, y: r.dy + r.dh / 2 } : V.boxCorner(r, (ci + 2) % 4), K = V.boxCorner(r, ci), D = { x: K.x - A.x, y: K.y - A.y };
+		var f = ((pt.x - A.x) * D.x + (pt.y - A.y) * D.y) / Math.max(1e-6, D.x * D.x + D.y * D.y), out = { gx: null, gy: null };
+		var lo = Math.min(s0, 0.02) / s0, hi = Math.max(s0, 40) / s0; f = V.clamp(f, lo, hi);
+		var q = Math.abs((r.rot || 0) % 90);
+		if (snap && (q < 0.01 || q > 89.99)) {
+			var best = null, tryAx = function (k, list) {
+				if (Math.abs(D[k]) < 1) return;
+				(list || []).forEach(function (L) { var g = (L - A[k]) / D[k], d = Math.abs(L - (A[k] + f * D[k])); if (d <= snap.th && g >= lo && g <= hi && (!best || d < best.d)) best = { d: d, f: g }; });
+			};
+			tryAx("x", snap.tx); tryAx("y", snap.ty);
+			if (best) {
+				f = best.f;
+				(snap.tx || []).forEach(function (L) { if (Math.abs(L - (A.x + f * D.x)) < 0.5) out.gx = L; }); (snap.ty || []).forEach(function (L) { if (Math.abs(L - (A.y + f * D.y)) < 0.5) out.gy = L; });
+			}
+		}
+		out.scale = Math.round(s0 * f * 1e5) / 1e5; return out;
+	};
+	// where the clip goes so the fixed point does not move: r1 = its box at the new scale, still at position p (x, y shares of the frame)
+	V.cornerPlace = function (r, r1, p, ci, centre, W, H) {
+		var A, B;
+		if (centre) { A = { x: r.dx + r.dw / 2, y: r.dy + r.dh / 2 }; B = { x: r1.dx + r1.dw / 2, y: r1.dy + r1.dh / 2 }; }
+		else { A = V.boxCorner(r, (ci + 2) % 4); B = V.boxCorner(r1, (ci + 2) % 4); }
+		return { x: Math.round((p.x + (A.x - B.x) / W) * 1e6) / 1e6, y: Math.round((p.y + (A.y - B.y) / H) * 1e6) / 1e6 };
+	};
+	// set size and position together: the position goes to the animation that decides the size there (unless a later one decides the
+	// position), so resizing after a zoom does not move the clip before the zoom
+	V.setPlaceAt = function (c, rel, v, tol) {
+		var a = V.setPropAt(c, rel, "scale", v.scale, tol);
+		["x", "y"].forEach(function (k) {
+			var o = V.propOwner(c, rel, k, tol);
+			if (a && (!o || o.t + o.d < a.t + a.d)) a.to[k] = v[k]; else V.setPropAt(c, rel, k, v[k], tol);
+		});
+		return a;
+	};
 	// shift all animations by dt (seconds inside the clip)
 	V.shiftAnims = function (anims, dt) { return (anims || []).map(function (a) { var o = JSON.parse(JSON.stringify(a)); o.t = Math.round((o.t + dt) * 1e6) / 1e6; return o; }); };
 	// cut a clip's animations at rel: left = those starting before it, right = those still going (times from the cut; a running one keeps a
