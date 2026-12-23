@@ -656,7 +656,7 @@ window.MESSnipArt = (function () {
 	function views() { var two = run.g.humans === 2 && !run.demo; if (!two) return [[0, 0, G.w, G.h]]; return G.w > G.h ? [[0, 0, G.w / 2 - 1, G.h], [G.w / 2 + 1, 0, G.w / 2 - 1, G.h]] : [[0, 0, G.w, G.h / 2 - 1], [0, G.h / 2 + 1, G.w, G.h / 2 - 1]]; }
 	function draw() { if (!run || !G.w) return; lands(); var d = G.dpr; views().forEach(function (v, i) { cx.save(); cx.setTransform(d, 0, 0, d, 0, 0); cx.beginPath(); cx.rect(v[0], v[1], v[2], v[3]); cx.clip(); cx.translate(v[0], v[1]); scene(cams[i], v[2], v[3], i); cx.restore(); }); showMini(); }
 	function scene(cam, w, h, who) {
-		var g = run.g, th = run.th, p = g.p[who], i, big = Math.min(1, Math.sqrt(g.cnt[p.land] / g.free) * 1.3), want = Math.max(Math.min(w, h) / (38 + big * 16), Math.max(w, h) / (74 + big * 26)); if (run.demo) want = Math.max(w, h) / 90;
+		var g = run.g, th = run.th, p = g.p[who], i, big = Math.min(1, Math.sqrt(g.cnt[p.land] / g.free) * 1.3), want = Math.max(Math.min(w, h) / (43 + big * 16), Math.max(w, h) / (86 + big * 26)); if (run.demo) want = Math.max(w, h) / 90;
 		if (!cam.z) cam.z = want; cam.z += (want - cam.z) * 0.03; var z = cam.z, vx = w / z / 2, vy = h / z / 2, sx = run.shake && !run.demo ? (Math.random() - 0.5) * run.shake : 0, X = cam.x + sx, Y = cam.y + sx;
 		cx.fillStyle = th.sea; cx.fillRect(0, 0, w, h); cx.save(); cx.translate(w / 2, h / 2); cx.scale(z, z); cx.translate(-X, -Y);
 		/* waves or stars */
