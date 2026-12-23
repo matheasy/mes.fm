@@ -96,9 +96,31 @@
 	}
 	.td-jump {display:none;}
 	@media (max-width: 700px) {
-		.td-jump {display:block;position:fixed;right:12px;bottom:14px;z-index:40;font:inherit;font-size:0.95em;font-weight:700;padding:0.7em 1.1em;border-radius:2em;border:0;background:var(--accent);color:#fff;box-shadow:0 3px 12px rgba(0,0,0,0.35);cursor:pointer;}
+		.td-jump {display:block;position:fixed;right:12px;bottom:14px;z-index:40;font:inherit;font-size:0.95em;font-weight:700;padding:0.7em 1.1em;border-radius:2em;border:0;background:#be185d;color:#fff;box-shadow:0 3px 12px rgba(0,0,0,0.35);cursor:pointer;}
 		.td-jump[hidden] {display:none;}
 	}
 	.td-says dt {margin-top:1em;} .td-says dd {margin-left:0;} .td-more {margin:1em 0;padding:0.7em 1em;background:var(--tint);border-radius:0.5em;}
 	body.dark-mode #td .td-more {background:#23262b;}
 	.td-eq {overflow-y:hidden;}
+
+	/* the Spacetime tab: which picture, the ship-speed bar on the picture, the guided walk */
+	.td-run--s {flex-wrap:wrap;justify-content:flex-start;} .td-run__m {display:flex;margin-right:auto;gap:0.3em;flex-wrap:wrap;}
+	.td-run__m button[aria-pressed="true"], #td-s-walk[aria-pressed="true"] {background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;}
+	.td-stage #td-sc {touch-action:pan-y pinch-zoom;} .td-stage #td-sc:focus-visible:not(.td-ptr) {outline:2px solid #f0a0c4;outline-offset:-2px;}
+	.td-walk {position:absolute;left:0;right:0;top:0;z-index:6;padding:0.6em 0.8em;background:#1a1024;border-bottom:1px solid #5a2a48;color:var(--td-text);font-size:0.92em;}
+	#td .td-walk p {margin:0.25em 0 0.5em;color:var(--td-text);line-height:1.45;font-size:1em;} #td .td-walk b {color:#ffd9ec;} #td .td-walk a, .td-lk {color:#ffa9d2;text-decoration:underline;}
+	.td-lk {border:0;background:none;padding:0;font:inherit;cursor:pointer;min-height:0 !important;display:inline;}
+	.td-walk__h {display:flex;align-items:center;gap:0.5em;} .td-walk__h strong {flex:1 1 auto;color:#ffa9d2;}
+	.td-walk__n {display:flex;gap:0.4em;}
+	.td-walk button:not(.td-lk) {cursor:pointer;font:inherit;border:1px solid #6b3557;background:#2a1636;color:var(--td-text);border-radius:0.4em;padding:0.25em 0.9em;} .td-walk button:not(.td-lk):hover {border-color:#f0a0c4;} .td-walk button:disabled {opacity:0.45;cursor:default;}
+	#td-walk-n {background:var(--accent) !important;border-color:var(--accent) !important;color:#fff;font-weight:700;}
+	.td-walk--l {right:auto;bottom:0;width:32%;min-width:190px;max-width:300px;overflow:auto;border-bottom:0;border-right:1px solid #5a2a48;box-sizing:border-box;font-size:0.84em;}
+	.td-xy {display:flex;flex-wrap:wrap;gap:0.4em 0.7em;align-items:center;} .td-xy label {display:inline-flex;align-items:center;gap:0.35em;font-size:0.92em;} .td-xy input {width:5.6em;}
+	.td-tex {margin:0.9em 0 0.2em;} .td-sum {margin:0.5em 0 0;padding-left:1.2em;line-height:1.7;font-variant-numeric:tabular-nums;} .td-sum li {list-style:disc;} #td .td-sum .td-bad {color:#b3261e;} body.dark-mode #td .td-sum .td-bad {color:#ff9a92;}
+	.td-st .tu-btn:disabled {opacity:0.5;cursor:default;} .td-st .tu-btn[aria-pressed="true"] {background:var(--accent);border-color:var(--accent);color:#fff;} body.dark-mode #td .td-st .tu-btn[aria-pressed="true"] {background:#f0a0c4;border-color:#f0a0c4;color:#1a1a1a;}
+	#td #td-s-tab th:nth-child(2) {color:#1d5fa8;} #td #td-s-tab th:nth-child(3) {color:#b23a22;} body.dark-mode #td #td-s-tab th:nth-child(2) {color:#8ec5ff;} body.dark-mode #td #td-s-tab th:nth-child(3) {color:#ffab99;}
+	.td .tu-label, .td .td-ro span, .td .td-res span {text-transform:none;letter-spacing:0.01em;}   /* capitals turned γ into Γ and x into X in the labels */
+	.td-st .td-seg {align-self:flex-start;} #td #td-s-tab {width:100%;font-size:0.9em;} #td #td-s-tab th, #td #td-s-tab td {padding:0.35em 0.4em;white-space:normal;text-align:left;}
+	body.dark-mode #td .td-run__m button[aria-pressed="true"], body.dark-mode #td #td-s-walk[aria-pressed="true"], body.dark-mode #td #td-walk-n {background:#f0a0c4 !important;border-color:#f0a0c4 !important;color:#1a1a1a !important;}
+	body.dark-mode #td .td-readouts {background:#0e1118;} body.dark-mode #td .td-ro b {color:#e8ecf5;} body.dark-mode #td .td-ro span, body.dark-mode #td .td-ro small {color:#a8b2c6;}
+	body.dark-mode #td .td-wrap, body.dark-mode #td .td-stage {background:#05070d;} body.dark-mode .td-jump {background:#f0a0c4 !important;color:#1a1a1a !important;}
