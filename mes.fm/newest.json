@@ -2,6 +2,30 @@
  "generated": "2026-12-23",
  "calculators": [
   {
+   "href": "/standing-wave-simulator",
+   "title": "Standing Wave Simulator",
+   "icon": "/img/standing-wave-simulator-logo.png",
+   "desc": "Shake a string or the air in a pipe, find the harmonics with their nodes and antinodes, and hear the notes.",
+   "added": "2026-12-23",
+   "kind": "calculator"
+  },
+  {
+   "href": "/half-life-simulator",
+   "title": "Half-Life Simulator",
+   "icon": "/img/half-life-simulator-logo.png",
+   "desc": "Watch unstable nuclei decay at random beside the decay curve. Pick real isotopes, and work out what is left, the activity or the age.",
+   "added": "2026-12-23",
+   "kind": "calculator"
+  },
+  {
+   "href": "/ideal-gas-simulator",
+   "title": "Ideal Gas Simulator",
+   "icon": "/img/ideal-gas-simulator-logo.png",
+   "desc": "Push a piston, heat the gas and watch the molecules and the pressure gauge. Boyle's and Charles's laws and pV = nRT, worked out.",
+   "added": "2026-12-23",
+   "kind": "calculator"
+  },
+  {
    "href": "/lens-mirror-simulator",
    "title": "Lens & Mirror Simulator",
    "icon": "/img/lens-mirror-simulator-logo.png",
@@ -71,30 +95,6 @@
    "icon": "/img/luders-bands-logo.png",
    "desc": "Pull a mild steel bar and watch the yield band run along it at 55° while the force stays flat. Notches, machine stiffness, strain ageing.",
    "added": "2026-11-10",
-   "kind": "calculator"
-  },
-  {
-   "href": "/primes",
-   "title": "Prime Numbers",
-   "icon": "/img/primes-logo.png",
-   "desc": "Is it prime? Prime factors, divisors, coprime, GCD and LCM, the sieve and the prime spiral.",
-   "added": "2026-11-10",
-   "kind": "calculator"
-  },
-  {
-   "href": "/quantum-calculator",
-   "title": "Quantum Calculators",
-   "icon": "/img/quantum-logo.png",
-   "desc": "de Broglie wavelength, photon energy, the uncertainty principle, tunnelling probability, particle in a box, the Bohr model, Compton shift and blackbody radiation, with every formula shown.",
-   "added": "2026-11-10",
-   "kind": "calculator"
-  },
-  {
-   "href": "/relative-speed-calculator",
-   "title": "Relative Speed & Strength Calculator",
-   "icon": "/img/relative-speed-calculator-logo.png",
-   "desc": "Animal speeds (running, flying, swimming), strength, jumps and falls scaled to human size.",
-   "added": "2026-11-07",
    "kind": "calculator"
   }
  ],
@@ -198,6 +198,30 @@
  ],
  "latest": [
   {
+   "href": "/standing-wave-simulator",
+   "title": "Standing Wave Simulator",
+   "icon": "/img/standing-wave-simulator-logo.png",
+   "desc": "Shake a string or the air in a pipe, find the harmonics with their nodes and antinodes, and hear the notes.",
+   "added": "2026-12-23",
+   "kind": "calculator"
+  },
+  {
+   "href": "/half-life-simulator",
+   "title": "Half-Life Simulator",
+   "icon": "/img/half-life-simulator-logo.png",
+   "desc": "Watch unstable nuclei decay at random beside the decay curve. Pick real isotopes, and work out what is left, the activity or the age.",
+   "added": "2026-12-23",
+   "kind": "calculator"
+  },
+  {
+   "href": "/ideal-gas-simulator",
+   "title": "Ideal Gas Simulator",
+   "icon": "/img/ideal-gas-simulator-logo.png",
+   "desc": "Push a piston, heat the gas and watch the molecules and the pressure gauge. Boyle's and Charles's laws and pV = nRT, worked out.",
+   "added": "2026-12-23",
+   "kind": "calculator"
+  },
+  {
    "href": "/school-physics",
    "title": "School Physics",
    "icon": "/img/school-physics-logo.png",
@@ -236,30 +260,6 @@
    "desc": "Drag an arrow to throw a ball. Range, height and time worked out step by step, with or without air, on Earth, the Moon or Mars.",
    "added": "2026-12-23",
    "kind": "calculator"
-  },
-  {
-   "href": "/weather",
-   "title": "Weather Forecast in Plain Words",
-   "icon": "/img/weather-logo.png",
-   "desc": "When the rain starts and stops, how cold it gets and what to take with you. Hour by hour and ten days for any town, with charts to slide along, official warnings, sunrise and the Moon.",
-   "added": "2026-12-22",
-   "kind": "tool"
-  },
-  {
-   "href": "/optical-illusions",
-   "title": "Optical Illusions",
-   "icon": "/img/optical-illusions-logo.png",
-   "desc": "49 illusions you can take apart: a bird that vanishes when you pause it, the checker shadow, impossible stairs and more. Prove each one, learn why it works, then take the quiz.",
-   "added": "2026-12-21",
-   "kind": "tool"
-  },
-  {
-   "href": "/paste",
-   "title": "Paste",
-   "icon": "/img/paste-logo.png",
-   "desc": "A free pastebin: share text or code with one short link. Encrypted private pastes, delete after reading, PDF and Word export, Hive and cloud saves.",
-   "added": "2026-12-21",
-   "kind": "tool"
   }
  ]
 }

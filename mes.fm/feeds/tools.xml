@@ -5,13 +5,22 @@
   <link>https://mes.fm/tools</link>
   <description>New free calculators and tools on mes.fm.</description>
   <language>en</language>
-  <lastBuildDate>Wed, 23 Dec 2026 07:18:06 GMT</lastBuildDate>
+  <lastBuildDate>Wed, 23 Dec 2026 07:19:09 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/tools.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>New MES Calculators &amp; Tools</title><link>https://mes.fm/tools</link></image>
   <podcast:guid>d20538e6-7ed6-5439-8d17-06a28a7778f2</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>School Physics</title>
+    <link>https://mes.fm/school-physics</link>
+    <guid isPermaLink="true">https://mes.fm/school-physics</guid>
+    <pubDate>Wed, 23 Dec 2026 07:19:09 GMT</pubDate>
+    <category>Tools</category>
+    <description>Every GCSE, A-Level and high school physics topic with a simulator or calculator to try. Tick off what you know.</description>
+    <media:thumbnail url="https://mes.fm/img/school-physics-logo.png"/>
+  </item>
   <item>
     <title>Lens &amp; Mirror Simulator</title>
     <link>https://mes.fm/lens-mirror-simulator</link>
@@ -452,15 +461,6 @@
     <category>Calculators</category>
     <description>Watch microscopic voids grow and link inside a necking bar until it cracks from the middle: cup and cone, dimples, triaxiality.</description>
     <media:thumbnail url="https://mes.fm/img/ductile-fracture-simulator-logo.png"/>
-  </item>
-  <item>
-    <title>Click Speed Test</title>
-    <link>https://mes.fm/click-test</link>
-    <guid isPermaLink="true">https://mes.fm/click-test</guid>
-    <pubDate>Wed, 18 Nov 2026 18:25:10 GMT</pubDate>
-    <category>Tools</category>
-    <description>Clicks per second for mouse, taps (every finger counts) or Space bar; 1 to 100 s, chart, best scores, world record.</description>
-    <media:thumbnail url="https://mes.fm/img/click-test-logo.png"/>
   </item>
 </channel>
 </rss>

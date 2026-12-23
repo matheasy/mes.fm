@@ -1,0 +1,51 @@
+	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<div class="tu ph" id="hl">
+		<p class="ph-lead">Each dot is an unstable nucleus. Nobody can say which one goes next, yet about half of them are always gone after one <b>half-life</b>. Press play, or drag the red dot along the curve.</p>
+		<div class="ph-chips" id="hl-ex" role="group" aria-label="Examples"></div>
+		<div class="ph-wrap" data-mes-free="1" id="hl-wrap">
+			<div class="ph-stage"><canvas id="hl-c" tabindex="0" role="img" aria-label="Nuclei decaying at random beside the decay curve. Drag the red dot to change the time, drag the green dot to change the half-life. Keys: space plays, left and right change the time, N makes a new sample."></canvas>
+				<div class="ph-views"><button type="button" id="hl-play" aria-label="Play">▶</button><button type="button" id="hl-new" title="Same half-life, new random nuclei">New sample</button><button type="button" id="hl-snd" aria-pressed="false" title="A click for each decay, like a Geiger counter">Clicks</button><span class="ph-sp"></span><button type="button" id="hl-full" title="Full screen" aria-label="Full screen">⛶</button></div></div>
+			<div class="ph-cards" id="hl-cards"></div>
+		</div>
+		<div class="tu-card">
+			<input type="hidden"><div class="ph-grid" id="hl-f1"></div>
+			<span class="tu-label" style="display:block;margin-top:0.6em">Half-life measured in</span>
+			<div class="ph-chips" id="hl-unit" role="group" aria-label="Unit of the half-life"></div>
+		</div>
+		<div class="tu-card">
+			<div class="ph-run" style="padding:0;border:0"><button type="button" class="tu-btn" id="hl-link">Copy link</button><button type="button" class="tu-btn" id="hl-reset">Reset</button></div>
+		</div>
+		<h2>Worked out with your numbers</h2>
+		<div class="ph-two" data-masonry>
+			<div class="tu-card" id="hl-work"></div>
+			<div class="tu-card"><h3>After each half-life</h3><div class="ph-tw" id="hl-tab"></div><p class="tu-note">The count in your sample is never exactly half. The more nuclei you use, the closer it gets.</p></div>
+			<div class="tu-card"><h3>How old is it?</h3><p>Measure how much is left and read off the age. Set the half-life to carbon-14 for wood, bone or cloth.</p><div class="ph-grid" id="hl-f2"></div><div id="hl-age"></div></div>
+			<div class="tu-card"><h3>Graph</h3><div class="ph-chips" id="hl-gsel" role="group" aria-label="Graph"></div><div class="ph-plot"><canvas id="hl-g" role="img" aria-label="Graph of this sample against the expected decay"></canvas></div><p class="tu-note" id="hl-gn"></p></div>
+			<div class="tu-card"><h3>Real isotopes</h3><input type="search" class="tu-input" id="hl-q" placeholder="Search: carbon, alpha, smoke alarm..." aria-label="Search the isotopes" style="width:100%;margin-bottom:0.5em"><div class="ph-tw" id="hl-iso" style="max-height:24em;overflow:auto"></div></div>
+			<div class="tu-card" id="hl-quiz"></div>
+		</div>
+		<div class="tu-seo">
+			<h2>Half-life in plain words</h2>
+			<p>Some nuclei are unstable. Sooner or later each one throws out <b>alpha</b>, <b>beta</b> or <b>gamma</b> radiation and turns into something else. The moment is random and nothing outside the nucleus changes it: not heat, not pressure, not chemistry. But with many nuclei the pattern is steady. The <b>half-life</b> is the time for half of them to decay.</p>
+			<div class="ph-eq" role="math" aria-label="Key equations">
+				<div><span class="ph-eq__n">nuclei left</span> <span class="ph-eq__f mes-tex">\(\displaystyle N = N_0\left(\tfrac12\right)^{t/T_{1/2}} = N_0\,e^{-\lambda t}\)</span></div>
+				<div><span class="ph-eq__n">decay constant</span> <span class="ph-eq__f mes-tex">\(\displaystyle \lambda = \frac{\ln 2}{T_{1/2}}\)</span></div>
+				<div><span class="ph-eq__n">activity (becquerels)</span> <span class="ph-eq__f mes-tex">\(\displaystyle A = \lambda N\)</span></div>
+				<div><span class="ph-eq__n">age from what is left</span> <span class="ph-eq__f mes-tex">\(\displaystyle t = \frac{T_{1/2}\,\ln(N_0/N)}{\ln 2}\)</span></div>
+			</div>
+			<h3>Things to try</h3>
+			<ul>
+				<li><b>Few nuclei, big surprises.</b> Set the number to 20 and press New sample a few times. The steps jump around the smooth curve.</li>
+				<li><b>Many nuclei, smooth curve.</b> Set it to 2,000. Now the count follows the curve almost exactly.</li>
+				<li><b>No memory.</b> Go to three half-lives, then on to four. Half of what was left has gone again. Old nuclei are no more likely to decay than new ones.</li>
+			</ul>
+			<h3>Questions</h3>
+			<h4>Is everything gone after two half-lives?</h4><p>No. After one half-life a half is left, after two a quarter, after three an eighth. It never quite reaches zero on the curve, though a real sample does lose its last nucleus in the end.</p>
+			<h4>What is activity?</h4><p>The number of decays each second, in becquerels (Bq). It falls in step with the number of nuclei left, so the activity has the same half-life. A Geiger counter only catches some of the decays, and it also counts <b>background</b> radiation, which you must take away first.</p>
+			<h4>Is a short half-life more dangerous than a long one?</h4><p>Gram for gram, a short half-life means more decays each second. A long one stays around for longer. What kind of radiation it is, and whether it gets inside the body, matters just as much.</p>
+			<h4>How does carbon dating work?</h4><p>Living things keep taking in carbon-14. When they die it is no longer replaced and halves about every 5,730 years. The simple sum here gives a first answer. Laboratories correct it with tree rings, because the amount in the air has changed, and it works up to about 50,000 years.</p>
+			<h4>What is exact here and what is simplified?</h4><p>Each nucleus gets a random life from the exact exponential law, so the spread you see is real statistics. What the nucleus turns into is treated as stable, so decay chains such as radon's are not shown. Half-lives are rounded from published values.</p>
+			<p>More: <a href="/school-physics">School Physics</a> · <a href="/quantum">Quantum Simulator</a> · <a href="/statistics-calculator">Statistics Calculator</a> · <a href="/photoelectric-effect-simulator">Photoelectric Effect</a></p>
+		</div>
+		<script src="/main_js/mes-math.js" defer></script>
+	</div>

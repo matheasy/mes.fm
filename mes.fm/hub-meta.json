@@ -526,6 +526,11 @@
 "updated":"2026-12-14",
 "type":"Simulation"
 },
+"/half-life-simulator":{
+"added":"2026-12-23",
+"updated":"2026-12-23",
+"type":"Simulation"
+},
 "/hand-anatomy":{
 "added":"2026-11-30",
 "updated":"2026-12-06",
@@ -574,6 +579,11 @@
 "/hutchison-effect-simulator":{
 "added":"2026-10-26",
 "updated":"2026-12-22",
+"type":"Simulation"
+},
+"/ideal-gas-simulator":{
+"added":"2026-12-23",
+"updated":"2026-12-23",
 "type":"Simulation"
 },
 "/ideal-weight-calculator":{
@@ -1135,6 +1145,11 @@
 "added":"2026-12-16",
 "updated":"2026-12-18",
 "type":"Game"
+},
+"/standing-wave-simulator":{
+"added":"2026-12-23",
+"updated":"2026-12-23",
+"type":"Simulation"
 },
 "/statistics-calculator":{
 "added":"2026-10-23",

@@ -5,13 +5,22 @@
   <link>https://mes.fm</link>
   <description>New calculators, tools, posts, livestreams and videos from MES.</description>
   <language>en</language>
-  <lastBuildDate>Wed, 23 Dec 2026 07:18:06 GMT</lastBuildDate>
+  <lastBuildDate>Wed, 23 Dec 2026 07:19:09 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/everything.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>Everything new on MES</title><link>https://mes.fm</link></image>
   <podcast:guid>03507b1a-39b2-589d-a981-78282814b3f3</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>School Physics</title>
+    <link>https://mes.fm/school-physics</link>
+    <guid isPermaLink="true">https://mes.fm/school-physics</guid>
+    <pubDate>Wed, 23 Dec 2026 07:19:09 GMT</pubDate>
+    <category>Tools</category>
+    <description>Every GCSE, A-Level and high school physics topic with a simulator or calculator to try. Tick off what you know.</description>
+    <media:thumbnail url="https://mes.fm/img/school-physics-logo.png"/>
+  </item>
   <item>
     <title>Lens &amp; Mirror Simulator</title>
     <link>https://mes.fm/lens-mirror-simulator</link>
@@ -722,15 +731,6 @@
     <category>Hutchison Effect</category>
     <description>In this video, John Hutchison, Mr. EVO, and I explore his lab, documents, and operate various electromagnetic and radio wave equipment.</description>
     <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23xp3xvJntnHm8hnDkvKRUHVPZLQ6MnJqe7bSY8uQk3Fc3gBM2ApR7VMhNH6AT7ewABe4.jpeg"/>
-  </item>
-  <item>
-    <title>John Hutchison Interview on the Elaine Smitha Show (1994): The Hutchison Effect</title>
-    <link>https://mes.fm/hutchison-elaine-smitha-1994</link>
-    <guid isPermaLink="true">https://mes.fm/hutchison-elaine-smitha-1994</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>Hutchison Effect</category>
-    <description>ln this video I have uploaded another very rare 1994 interview of John Hutchison on the Elaine Smitha Show titled: The Hutchison Effect Exciting the…</description>
-    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23tbrij4LhcjoC8vZTX69q7ZidGBR1i2Nbxx1mpf2q82LNCtcjJL6VYnU65tYZrrmWr63.jpeg"/>
   </item>
 </channel>
 </rss>
