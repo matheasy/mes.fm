@@ -45,6 +45,7 @@ export const SECTIONS = [
     id: "911-videos",
     title: "Videos",
     items: [
+      { title: "Dr. Judy Wood asks: What does a dust baggie have to do with what happened to the towers on 9/11?", image: "https://i.ytimg.com/vi/5OHeLE6DiM8/maxresdefault.jpg", links: [["YouTube", "https://www.youtube.com/watch?v=5OHeLE6DiM8"], ["Notes", "https://mes.fm/judy-wood-asks-dust-baggie"], ["Hive", "https://peakd.com/@mestruth/dr-judy-wood-asks-what-does-584"], ["3Speak", "https://3speak.tv/watch?v=mestruth/dr-judy-wood-asks-what-does-584"], ["Telegram", "https://t.me/meslinks/35229"]] },
       { href: "https://mes.fm/911-contact-lens-melted", title: "9/11 Survivor Ron DiFrancesco says his contact lens melted to his eyes" },
       { href: "https://mes.fm/911-plane-compilation-fumes", title: "Compilation of the 2nd \"Plane\" Impact and Giant Column of Fumes Thousands of Feet in the Air" },
       { href: "https://mes.fm/richard-gage-gatekeeper", title: "Richard Gage: \"We Are Necessarily Gatekeepers\" of 9/11 Truth 🤡" },

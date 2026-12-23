@@ -5,13 +5,22 @@
   <link>https://mes.fm</link>
   <description>New calculators, tools, posts, livestreams and videos from MES.</description>
   <language>en</language>
-  <lastBuildDate>Tue, 22 Dec 2026 07:36:57 GMT</lastBuildDate>
+  <lastBuildDate>Wed, 23 Dec 2026 03:37:09 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/everything.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>Everything new on MES</title><link>https://mes.fm</link></image>
   <podcast:guid>03507b1a-39b2-589d-a981-78282814b3f3</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>New punching bag world record wow 🥊🥊🥊</title>
+    <link>https://mes.fm/punching-bag-record</link>
+    <guid isPermaLink="true">https://mes.fm/punching-bag-record</guid>
+    <pubDate>Wed, 23 Dec 2026 03:37:09 GMT</pubDate>
+    <category>Mathiew</category>
+    <description>A 10-second Mathiew short: one mighty punch at an arcade boxing machine, a tumble to the floor and a score of 834 (the record on the machine is 953).</description>
+    <media:thumbnail url="https://mes.fm/punching-bag-record/img/share.jpg"/>
+  </item>
   <item>
     <title>Weather Forecast in Plain Words</title>
     <link>https://mes.fm/weather</link>
@@ -722,15 +731,6 @@
     <category>Hutchison Effect</category>
     <description>In this video I have posted the 1996 presentation that Jeane Manning gave at The Coming Energy Revolution conference, which is also the name of her…</description>
     <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23vi3sKhKSjErXdiDL2yukpxqnbxrUd3zbxExPpBZxfbyQwHCq7LDdca7SGBLN3xd4PJo.jpeg"/>
-  </item>
-  <item>
-    <title>RARE Steven Krivit Interview with Martin Fleischmann discussing Cold Fusion (2003)</title>
-    <link>https://mes.fm/fleischmann-krivit-interview-2003</link>
-    <guid isPermaLink="true">https://mes.fm/fleischmann-krivit-interview-2003</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>Hutchison Effect</category>
-    <description>In this video, I have uploaded a rare August 24, 2003 interview by New Energy Times founder Steven Krivit with THE cold fusion / Low Energy Nuclear Reactions…</description>
-    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23xKvVLKmjjLcTPfGnpz4auLqBhhX4EQwzC7EcUq5XBmz3Y5SE4WpMm5RGWoavY7yiB1M.jpeg"/>
   </item>
 </channel>
 </rss>

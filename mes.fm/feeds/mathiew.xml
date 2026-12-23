@@ -5,13 +5,22 @@
   <link>https://mes.fm/mathiew</link>
   <description>New MES Mathiew posts on mes.fm.</description>
   <language>en</language>
-  <lastBuildDate>Thu, 10 Dec 2026 02:53:13 GMT</lastBuildDate>
+  <lastBuildDate>Wed, 23 Dec 2026 03:37:09 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/mathiew.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>MES Mathiew Posts</title><link>https://mes.fm/mathiew</link></image>
   <podcast:guid>35f64285-c993-568f-b67e-6f839869636d</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>New punching bag world record wow 🥊🥊🥊</title>
+    <link>https://mes.fm/punching-bag-record</link>
+    <guid isPermaLink="true">https://mes.fm/punching-bag-record</guid>
+    <pubDate>Wed, 23 Dec 2026 03:37:09 GMT</pubDate>
+    <category>Mathiew</category>
+    <description>A 10-second Mathiew short: one mighty punch at an arcade boxing machine, a tumble to the floor and a score of 834 (the record on the machine is 953).</description>
+    <media:thumbnail url="https://mes.fm/punching-bag-record/img/share.jpg"/>
+  </item>
   <item>
     <title>Old Tent Gone, New Shed In 🏚🏠👀</title>
     <link>https://mes.fm/new-shed</link>

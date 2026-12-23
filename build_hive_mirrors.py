@@ -51,6 +51,9 @@ PART = {"experiments": "MES Experiments", "antigravity": "MES Anti-Gravity", "fr
 # title fixes where the hub card is wrong
 TITLE_FIX = {"experiments-55-faradays-paradox-individual-magnets": "#MESExperiments 55: Faraday's Paradox using Individual Magnets"}
 
+# hand-written meta descriptions, for posts whose text is only a list of links
+DESC = {"judy-wood-asks-dust-baggie": "Dr. Judy Wood asks what a dust baggie has to do with what happened to the towers on 9/11: a short clip from the 9/11 Observable Evidence video, with sources."}
+
 
 def hive(method, params):
     req = urllib.request.Request("https://api.hive.blog", data=json.dumps({"jsonrpc": "2.0", "method": method,
@@ -233,7 +236,7 @@ def build(page, items, brands, today):
             + f'        <li>More: {more}</li>\n      </ul>\n\n      <hr>\n\n'
             f'      <a class="source-link" href="{peakd}" target="_blank" rel="noopener">Originally posted on the Hive blockchain &rarr;</a>\n'
             f'      <div class="retrieved-note">Text and images retrieved from the Hive blockchain ({esc(meta["title"])}, {M.nice_date(meta["created"])}) on {M.nice_date(meta["fetched"])}.</div>\n')
-    desc = describe(md_body, title)
+    desc = DESC.get(page["slug"]) or describe(md_body, title)
 
     T = open(REF, encoding="utf-8").read()
     # ---- head

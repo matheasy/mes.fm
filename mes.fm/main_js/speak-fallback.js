@@ -5,7 +5,7 @@
    - automatic switch when 3Speak is slow: nothing loaded 6 s after page load, play pressed but no picture after 5 s,
      a stall over 7 s while playing, or a media error. A pressed play keeps playing on YouTube from the same second;
    - a remembered choice (localStorage mes-vidpref = "yt"): later pages show YouTube at once, with "Back to 3Speak".
-   The YouTube id comes from the page itself: the nearest YouTube link after the player, else the page script's embed URL. */
+   The YouTube id comes from the page itself: its script's YT_ID, else the nearest YouTube link after the player, else the page script's embed URL. */
 (function () {
     "use strict";
     if (window.MESSpeakFallback) return;
@@ -27,6 +27,8 @@
     function ytIdFor(box, boxes, scripts) {
         var vv = box.querySelector("video"), d = box.getAttribute("data-yt") || (vv && vv.getAttribute("data-yt"));
         if (d && /^[\w-]{11}$/.test(d)) return d;
+        /* one-player mirrors name their own video (YT_ID = '...'): it wins over links, whose first one can be a source clip */
+        if (boxes.length === 1) { var own = /\bYT_ID\s*=\s*['"]([\w-]{11})['"]/.exec(scripts); if (own) return own[1]; }
         var next = boxes[boxes.indexOf(box) + 1] || null;
         var links = document.querySelectorAll("a[href]");
         for (var i = 0; i < links.length; i++) {

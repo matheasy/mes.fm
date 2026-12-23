@@ -58,7 +58,7 @@ const PAGES = [
     slug: "djw-posts",
     sectionId: "djw-posts",
     tileLabel: "Posts",
-    iconVersion: 1, // img/djw-posts-icon.jpg = crop of the newest post's picture; bump when refreshed
+    iconVersion: 2, // img/djw-posts-icon.jpg = crop of the newest post's picture; bump when refreshed
     title: "Dr. Judy Wood: Posts",
     description: "MES posts on Dr. Judy Wood: her rebuttal to the debunkers, interviews and podcasts, Curt Weldon on directed energy, and Richard Gage.",
   },
