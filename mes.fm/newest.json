@@ -100,18 +100,18 @@
  ],
  "tools": [
   {
-   "href": "/plants",
-   "title": "Plant Care",
-   "icon": "/img/plants-logo.png",
-   "desc": "See which house plants to check today, look up 64 plants with light, water and pet safety, and find out from pictures what is wrong with a sick one.",
-   "added": "2026-12-23",
-   "kind": "tool"
-  },
-  {
    "href": "/school-physics",
    "title": "School Physics",
    "icon": "/img/school-physics-logo.png",
    "desc": "Every GCSE, A-Level and high school physics topic with a simulator or calculator to try. Tick off what you know.",
+   "added": "2026-12-23",
+   "kind": "tool"
+  },
+  {
+   "href": "/plants",
+   "title": "Plant Care",
+   "icon": "/img/plants-logo.png",
+   "desc": "See which house plants to check today, look up 64 plants with light, water and pet safety, and find out from pictures what is wrong with a sick one.",
    "added": "2026-12-23",
    "kind": "tool"
   },
@@ -198,14 +198,6 @@
  ],
  "latest": [
   {
-   "href": "/plants",
-   "title": "Plant Care",
-   "icon": "/img/plants-logo.png",
-   "desc": "See which house plants to check today, look up 64 plants with light, water and pet safety, and find out from pictures what is wrong with a sick one.",
-   "added": "2026-12-23",
-   "kind": "tool"
-  },
-  {
    "href": "/school-physics",
    "title": "School Physics",
    "icon": "/img/school-physics-logo.png",
@@ -228,6 +220,14 @@
    "desc": "Hang masses on springs in series and parallel, plot force against extension, find the elastic limit, then let go and time the bounce.",
    "added": "2026-12-23",
    "kind": "calculator"
+  },
+  {
+   "href": "/plants",
+   "title": "Plant Care",
+   "icon": "/img/plants-logo.png",
+   "desc": "See which house plants to check today, look up 64 plants with light, water and pet safety, and find out from pictures what is wrong with a sick one.",
+   "added": "2026-12-23",
+   "kind": "tool"
   },
   {
    "href": "/circuit-simulator",

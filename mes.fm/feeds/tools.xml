@@ -40,6 +40,15 @@
     <media:thumbnail url="https://mes.fm/img/hookes-law-simulator-logo.png"/>
   </item>
   <item>
+    <title>Plant Care</title>
+    <link>https://mes.fm/plants</link>
+    <guid isPermaLink="true">https://mes.fm/plants</guid>
+    <pubDate>Wed, 23 Dec 2026 07:16:18 GMT</pubDate>
+    <category>Tools</category>
+    <description>See which house plants to check today, look up 64 plants with light, water and pet safety, and find out from pictures what is wrong with a sick one.</description>
+    <media:thumbnail url="https://mes.fm/img/plants-logo.png"/>
+  </item>
+  <item>
     <title>Circuit Simulator</title>
     <link>https://mes.fm/circuit-simulator</link>
     <guid isPermaLink="true">https://mes.fm/circuit-simulator</guid>
@@ -452,15 +461,6 @@
     <category>Calculators</category>
     <description>Split a group trip fairly: by nights stayed, shares or exact amounts, non-drinkers left out, fewest payments to settle up.</description>
     <media:thumbnail url="https://mes.fm/img/expense-splitter-logo.png"/>
-  </item>
-  <item>
-    <title>MES AI</title>
-    <link>https://mes.fm/ai</link>
-    <guid isPermaLink="true">https://mes.fm/ai</guid>
-    <pubDate>Wed, 18 Nov 2026 22:18:14 GMT</pubDate>
-    <category>Tools</category>
-    <description>Chat with top AI models (Claude Sonnet and Opus) for coding, research and writing, and make pictures. See the price first, pay per message in HBD. No plan.</description>
-    <media:thumbnail url="https://mes.fm/img/ai-logo.png"/>
   </item>
 </channel>
 </rss>

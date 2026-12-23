@@ -88,6 +88,7 @@ Notes for AI tools:
 - [MES Caesium Fountain Clock](https://mes.fm/fountain-clock): Watch a caesium fountain atomic clock in 3D: six lasers cool a ball of atoms, it is launched up through the microwave cavity and falls back.
 - [MES Calendar](https://mes.fm/calendar): Free online calendar for any year: month and year views with today highlighted, new and full moon times, Canada, USA, UK, Australia and Vietnam holidays, Christian,...
 - [MES Chess](https://mes.fm/chess): Free chess: play the computer at four levels, a friend, or online as a guest or on Hive. 2D or 3D boards, Chess960, clocks, hints, PGN and FEN.
+- [MES Circuit Simulator](https://mes.fm/circuit-simulator): Free circuit simulator for school physics: drag batteries, bulbs, resistors, switches, ammeters and voltmeters onto a grid, watch the charges move, and see every...
 - [MES Connect Four](https://mes.fm/connect-four): Play Connect Four free against the computer at several levels, a friend on the same device or someone online (as a guest or on the Hive blockchain), with variants:...
 - [MES CRM](https://mes.fm/crm): Free private CRM: contacts, companies, drag-and-drop deals pipeline, follow-up reminders, CSV and vCard import. Sync to your own cloud or encrypted Hive.
 - [MES Cryptography Lab](https://mes.fm/cryptography): Encrypt, decrypt and crack Caesar, Vigenère and other ciphers, build RSA keys from primes step by step, try Diffie-Hellman, hashes and real AES password encryption.
@@ -112,12 +113,14 @@ Notes for AI tools:
 - [MES Hive Security Check](https://mes.fm/hive-security): Check any Hive account: which apps can sign Active / Posting for it, closed services like @helios.trader, reused keys, recovery and power-down routes.
 - [MES Hologram Simulator](https://mes.fm/hologram): A free hologram simulator: record the interference fringes of a reference beam and object points live, play the hologram back with real wave optics to see the virtual...
 - [MES Home Wiring Simulator](https://mes.fm/home-wiring): Interactive home wiring simulator: light switches, stairway switches, overloads and breakers, short circuits, GFCI / RCD shock protection and solar panels.
+- [MES Hooke's Law & Springs Simulator](https://mes.fm/hookes-law-simulator): Free Hooke's law simulator: hang masses on one spring or on springs in series and parallel, plot the force-extension graph, find the spring constant, see the elastic...
 - [MES Hover Racer](https://mes.fm/hover-racer): Free 3D anti-gravity racing game: 500 km/h hover ships, loops and corkscrews, boost pads, computer racers, time trials with a ghost of your best lap.
 - [MES Hutchison Effect Simulator](https://mes.fm/hutchison-effect-simulator): A free Hutchison Effect simulator: lay out John Hutchison's apparatus (Tesla coils, Van de Graaff, RF transmitters, spark gaps, tank circuits, inductors, field shaper),...
 - [MES Iran War Tracker](https://mes.fm/iran-war-tracker): Iran war tracker: map of reported strikes both ways with sources, Strait of Hormuz ship traffic, energy damage, oil prices, war costs and news.
 - [MES Jump-Start a Car](https://mes.fm/jump-start): Jump-start a car step by step: drag the clamps in order on a simulator, decode your battery's date code, and check its voltage and cold cranking power.
 - [MES Kids](https://mes.fm/kids): Free talking flashcards for toddlers and young kids: animals with real animal sounds, ABC, shapes and colours, numbers and counting, with a gentle What's this? game.
 - [MES LaTeX Render](https://mes.fm/latex): Paste LaTeX and see it rendered instantly. A free online LaTeX and math equation renderer -- supports inline math, display equations, environments, sections and full...
+- [MES Lens & Mirror Simulator](https://mes.fm/lens-mirror-simulator): Free ray diagram simulator: drag an object in front of a converging lens, diverging lens, concave, convex or plane mirror and watch the principal rays form the image.
 - [MES Light & Metamaterials Lab](https://mes.fm/negative-index): A free light and metamaterials lab: see negative refraction and the Veselago flat lens with rays, the perfect lens and its loss limit, a live Maxwell simulation of a...
 - [MES Magnetic Isopotentials](https://mes.fm/magnetic-isopotentials): Free magnet simulator: drag and turn bar magnets and see their magnetic flux lines and isopotential lines (equal magnetic scalar potential) at once, with compasses,...
 - [MES March Madness](https://mes.fm/march-madness): Free March Madness bracket maker: the odds of every pick, a perfect-bracket chance, live scores and win probability, saving, sharing and a leaderboard.
@@ -136,6 +139,7 @@ Notes for AI tools:
 - [MES Pet & Owner Lookalike](https://mes.fm/pet-lookalike): Do pets look like their owners? Match AI-illustrated owners to their pets, try the eyes-only test from the studies, and score you and your pet. Nothing uploaded.
 - [MES Photo Editor](https://mes.fm/photo): Free online photo editor with layers, selections, magic wand, clone stamp, levels and curves.
 - [MES Photoelectric Effect Simulator](https://mes.fm/photoelectric-effect-simulator): Free photoelectric effect simulator: change the metal, wavelength, intensity and voltage and watch electrons leave the surface.
+- [MES Plant Care](https://mes.fm/plants): Free plant care: when to check and water each house plant, a sourced guide to 64 plants with pet safety, a picture symptom checker and light help.
 - [MES Polls](https://mes.fm/polls): Free poll maker: make a poll in seconds, share one short link and watch live results. Single or multiple choice, closing time, no sign-up.
 - [MES Premier League Picks](https://mes.fm/premier-league-picks): Predict the Premier League table and track it against the live standings: top 4, Europe, relegation, exact places and more. Compare with friends.
 - [MES Pronounce](https://mes.fm/pronounce): Hear how to pronounce any word in US, UK, Australian and other accents, with syllables, stress, IPA, an easy respelling and slow playback.

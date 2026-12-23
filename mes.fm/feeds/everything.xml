@@ -40,6 +40,15 @@
     <media:thumbnail url="https://mes.fm/img/hookes-law-simulator-logo.png"/>
   </item>
   <item>
+    <title>Plant Care</title>
+    <link>https://mes.fm/plants</link>
+    <guid isPermaLink="true">https://mes.fm/plants</guid>
+    <pubDate>Wed, 23 Dec 2026 07:16:18 GMT</pubDate>
+    <category>Tools</category>
+    <description>See which house plants to check today, look up 64 plants with light, water and pet safety, and find out from pictures what is wrong with a sick one.</description>
+    <media:thumbnail url="https://mes.fm/img/plants-logo.png"/>
+  </item>
+  <item>
     <title>Circuit Simulator</title>
     <link>https://mes.fm/circuit-simulator</link>
     <guid isPermaLink="true">https://mes.fm/circuit-simulator</guid>
@@ -722,15 +731,6 @@
     <category>Hutchison Effect</category>
     <description>In this video I have uploaded over 6 hours of rare Hutchison Effect footage from December 2007 that was filmed by physicist Dr. Thorsten Ludwig.</description>
     <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23xVPAAe9crRUa2hGLQbt65Qb8SCAEDAqGhYoPBgGLcQgvdtwYYEyh7CRphsBQHrQKih3.jpeg"/>
-  </item>
-  <item>
-    <title>Overview of the Hutchison Effect by George Hathaway in 1993</title>
-    <link>https://mes.fm/hathaway-hutchison-overview-1993</link>
-    <guid isPermaLink="true">https://mes.fm/hathaway-hutchison-overview-1993</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>Hutchison Effect</category>
-    <description>In this video I have uploaded a rare May 14, 1993 presentation of the Hutchison Effect and its history by Professional Engineer George Hathaway, a business…</description>
-    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23uFRQ9rBT8SgFqiZKinXqjUi8eACNQSQopk5DCk5XjwfUShqNuZrHgHqY322g51Y1dSx.jpeg"/>
   </item>
 </channel>
 </rss>
