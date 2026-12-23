@@ -2,6 +2,7 @@
  * the popup, the recording page's own keys (F4...) in every tab of this browser (catch.js). Each key is passed to the open
  * mes.fm/record or mes.fm/notes tab as a "mes-rec-cmd" event; the page does the rest. */
 "use strict";
+importScripts("names.js");
 var PAGES = ["https://mes.fm/record*", "https://mes.fm/notes*", "https://mes.fm/screen-recorder*"];
 var ALL = { origins: ["<all_urls>"] };
 function badge(st) { chrome.action.setBadgeBackgroundColor({ color: st === "paused" ? "#888888" : "#dc2626" }); chrome.action.setBadgeText({ text: st === "rec" ? "REC" : st === "paused" ? "❚❚" : "" }); }
@@ -29,7 +30,8 @@ chrome.runtime.onMessage.addListener(function (m, sender) {
       var cur = (o && o.mesrk) || {};
       // a page that is not recording must not wipe the state of another tab that is
       if (!m.rec && cur.rec && cur.tab !== sender.tab.id) return;
-      var keys = (m.keys || []).filter(function (x) { return x && typeof x.k === "string" && typeof x.c === "string"; }).slice(0, 8);
+      var keys = MESRK.forTabs(m.keys);
+      if (!m.gone) chrome.storage.local.set({ mesrkKeys: keys });   // what the popup lists, also after the page is closed
       chrome.storage.local.set({ mesrk: { rec: m.rec || "", keys: keys, tab: sender.tab.id } });
       badge(m.rec);
     });
