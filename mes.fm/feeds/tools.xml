@@ -22,6 +22,15 @@
     <media:thumbnail url="https://mes.fm/img/avatar-logo.png"/>
   </item>
   <item>
+    <title>Landsnip</title>
+    <link>https://mes.fm/landsnip</link>
+    <guid isPermaLink="true">https://mes.fm/landsnip</guid>
+    <pubDate>Wed, 23 Dec 2026 20:33:20 GMT</pubDate>
+    <category>Tools</category>
+    <description>Draw a loop to capture land and snip rival trails. Six modes, eight maps, two players on one screen, and 96 skins for coins you earn.</description>
+    <media:thumbnail url="https://mes.fm/img/landsnip-logo.png"/>
+  </item>
+  <item>
     <title>School Physics</title>
     <link>https://mes.fm/school-physics</link>
     <guid isPermaLink="true">https://mes.fm/school-physics</guid>
@@ -452,15 +461,6 @@
     <category>Tools</category>
     <description>Was a picture, video or text made with AI? Reads Content Credentials and AI labels, runs an on-device model and checks text patterns. Evidence, not guesses.</description>
     <media:thumbnail url="https://mes.fm/img/ai-detector-logo.png"/>
-  </item>
-  <item>
-    <title>Space Shuttle Simulator</title>
-    <link>https://mes.fm/space-shuttle-simulator</link>
-    <guid isPermaLink="true">https://mes.fm/space-shuttle-simulator</guid>
-    <pubDate>Thu, 19 Nov 2026 18:37:46 GMT</pubDate>
-    <category>Tools</category>
-    <description>Fly the Shuttle around a 3D Earth: plan burns, raise and tilt the orbit, catch the ISS or Hubble, then de-orbit and glide down to the runway. Plus why it could never reach the Moon.</description>
-    <media:thumbnail url="https://mes.fm/img/space-shuttle-simulator-logo.png"/>
   </item>
 </channel>
 </rss>

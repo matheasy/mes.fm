@@ -22,6 +22,15 @@
     <media:thumbnail url="https://mes.fm/img/avatar-logo.png"/>
   </item>
   <item>
+    <title>Landsnip</title>
+    <link>https://mes.fm/landsnip</link>
+    <guid isPermaLink="true">https://mes.fm/landsnip</guid>
+    <pubDate>Wed, 23 Dec 2026 20:33:20 GMT</pubDate>
+    <category>Tools</category>
+    <description>Draw a loop to capture land and snip rival trails. Six modes, eight maps, two players on one screen, and 96 skins for coins you earn.</description>
+    <media:thumbnail url="https://mes.fm/img/landsnip-logo.png"/>
+  </item>
+  <item>
     <title>School Physics</title>
     <link>https://mes.fm/school-physics</link>
     <guid isPermaLink="true">https://mes.fm/school-physics</guid>
@@ -722,15 +731,6 @@
     <category>Hutchison Effect</category>
     <description>In this video I have uploaded 4 hours of rare 1989 footage of the Hutchison Effect from John Hutchison&#x27;s Vancouver lab.</description>
     <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23t7azvxeVt8Mvj7nRFSTB1vE79cqmEDnyWfrva8q7swUUH9xarLvJE3wfc75feCU5wiK.jpeg"/>
-  </item>
-  <item>
-    <title>Unedited Hutchison Effect: 5 Hours of Rare 2006 Footage</title>
-    <link>https://mes.fm/hutchison-unedited-2006</link>
-    <guid isPermaLink="true">https://mes.fm/hutchison-unedited-2006</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>Hutchison Effect</category>
-    <description>In this video I have compiled all of the 2006 Hutchison Effect footage from the 3 TB hard drive that John and Nancy Hutchison gave me.</description>
-    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23wC5hB1xkajdvjroYPB3WULEY33NJU8uDodZgwNNrANfrkFrmcaDW5UXGf56j4yozVHR.jpeg"/>
   </item>
 </channel>
 </rss>
