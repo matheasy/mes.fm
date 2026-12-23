@@ -357,7 +357,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#vd .vd-vgrip {cursor:col-resize;background:var(--vd-line);position:relative;touch-action:none;} #vd .vd-vgrip:hover, #vd .vd-vgrip.is-on, #vd .vd-vgrip:focus-visible {background:var(--vd-sel);outline:0;}
 	#vd .vd-hgrip {cursor:row-resize;background:var(--vd-panel);border-top:1px solid var(--vd-line);position:relative;touch-action:none;display:flex;align-items:center;justify-content:center;}
 	#vd .vd-hgrip i {display:block;width:46px;height:3px;border-radius:2px;background:#4b5563;} #vd .vd-hgrip:hover i, #vd .vd-hgrip.is-on i, #vd .vd-hgrip:focus-visible i {background:var(--vd-sel);} #vd .vd-hgrip:focus-visible {outline:0;}
-	#vd .vd-cvs {display:inline-flex;align-items:center;gap:0.35em;font-size:0.82em;color:var(--vd-dim);} #vd .vd-cvs select {max-width:15em;min-height:32px;}
+	#vd .vd-cvs {display:inline-flex;align-items:center;gap:0.35em;font-size:0.82em;color:var(--vd-dim);} #vd .vd-cvs select {field-sizing:content;max-width:min(30em,80vw);min-height:32px;}   /* as wide as the size that is picked: "1080p Full HD (1920×1080)" was cut off */
 	#vd .vd-bgc {position:relative;} #vd .vd-bgbtn {display:inline-flex;align-items:center;gap:0.4em;min-height:32px;}
 	#vd .vd-sw {display:inline-block;width:1.15em;height:1.15em;border-radius:3px;border:1px solid var(--vd-dim);box-shadow:inset 0 0 0 1px rgba(0,0,0,0.35);}
 	#vd .vd-bgpop {position:absolute;top:calc(100% + 6px);left:0;z-index:60;width:15.5em;padding:0.7em;border-radius:8px;background:var(--vd-panel, #1d2228);border:1px solid var(--vd-line, #3a424c);box-shadow:0 8px 24px rgba(0,0,0,0.45);color:var(--vd-fg, #e8ecf0);font-size:1.05em;}
@@ -424,6 +424,10 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#vd .vd-clip--group {background:#3f3f8f;background-image:repeating-linear-gradient(135deg, rgba(255,255,255,0.05) 0 8px, transparent 8px 16px);outline:1px solid #a5b4fc;outline-offset:-1px;}
 	#vd .vd-gopen {position:absolute;right:4px;top:2px;z-index:3;font:inherit;font-size:11px;line-height:1;color:#1e1b4b;background:#c7d2fe;border:0;border-radius:4px;padding:3px 6px;cursor:pointer;}
 	#vd .vd-gopen:hover {background:#fff;}
+	/* the "✓ Saved" label of cloud-files.js has light colours on a light page; this workspace is always dark, and its letters came out pale on pale */
+	#vd .vd .mcl-chip.is-ok, html body.dark-mode #vd .vd .mcl-chip.is-ok {background:#163522;color:#a8e3bb;border-color:#2b6b42;}
+	#vd .vd .mcl-chip.is-due, html body.dark-mode #vd .vd .mcl-chip.is-due {background:#3a2f0f;color:#f2d68a;border-color:#6d5a1c;}
+	#vd .vd .mcl-chip.is-err, html body.dark-mode #vd .vd .mcl-chip.is-err {background:#3d1714;color:#f6b4ac;border-color:#7a2b23;}
 	/* the workspace is always dark: keep these colours when the site is in dark mode (the derived dark block would change them) */
 	html body.dark-mode #vd .vd-gtabs {border-bottom:2px solid #818cf8;background:#1e1b4b;}
 	html body.dark-mode #vd button.vd-gtab:hover {background:rgba(129,140,248,0.25);border-color:#818cf8;}
@@ -1024,6 +1028,9 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode #vd .vd-clip--group{background-image:repeating-linear-gradient(135deg, rgba(26,26,26,0.05) 0 8px, transparent 8px 16px);outline:1px solid #051c8b}
 	body.dark-mode #vd .vd-gopen{color:#8c87d4;background:#19203f}
 	body.dark-mode #vd .vd-gopen:hover{background:#1a1a1a}
+	body.dark-mode #vd .vd .mcl-chip.is-ok{border-color:#49b670}
+	body.dark-mode #vd .vd .mcl-chip.is-due{border-color:#cba834}
+	body.dark-mode #vd .vd .mcl-chip.is-err{border-color:#c64639}
 	body.dark-mode #vd .vd-marquee{border:1px solid #078bc5}
 	body.dark-mode #vd .vd-trow{border-bottom:1px solid #3b485e}
 	body.dark-mode #vd .vd-trow--a{background:#416257}
@@ -1636,7 +1643,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/key-names.js?v=1" defer></script><script src="/main_js/tab-progress.js?v=1" defer></script><script src="/main_js/cloud-files.js?v=3" defer></script><script src="/main_js/select-search.js?v=1" defer></script><script src="/main_js/mic-pick.js?v=1" defer></script><script src="/main_js/vfx.js?v=1" defer></script><script src="/main_js/shader-art.js?v=1" defer></script><script src="/video/js/video.js?v=122" defer></script>
+	<script src="/main_js/key-names.js?v=1" defer></script><script src="/main_js/tab-progress.js?v=1" defer></script><script src="/main_js/cloud-files.js?v=5" defer></script><script src="/main_js/select-search.js?v=1" defer></script><script src="/main_js/mic-pick.js?v=1" defer></script><script src="/main_js/vfx.js?v=1" defer></script><script src="/main_js/shader-art.js?v=1" defer></script><script src="/video/js/video.js?v=123" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

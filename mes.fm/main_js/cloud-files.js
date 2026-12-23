@@ -866,6 +866,8 @@
 		function curBox() {
 			var d = cfg.doc(), l = L(d), h = "";
 			if (!d) return "";
+			var o = !l && cfg.otherLink && cfg.otherLink();   // the page's own linked file (/video's and /photo's project file)
+			if (o) return '<div class="mcl-cur"><p>&#128187; Kept in a file on this computer: <b>' + esc(o.name || cfg.name(d)) + "</b>" + (o.state ? " · " + esc(o.state) : "") + "</p></div>";
 			if (!l) return '<div class="mcl-cur"><p><b>' + esc(cfg.name(d)) + "</b> · not kept in a file yet</p></div>";
 			var cls = "", st;
 			if (saving) st = "⟳ Saving…";
@@ -1023,8 +1025,8 @@
 		function paint() {
 			var d = cfg.doc(), l = L(d);
 			// the button says where this document is kept: a file on this computer is not "Cloud" (even inside a synced OneDrive folder)
-			var lab = !l ? '<span aria-hidden="true">☁</span> Cloud' : l.p === "file" ? '<span aria-hidden="true">💻</span> This computer' : '<span aria-hidden="true">☁</span> ' + esc(provName(l.p));
-			if (btn.__lab !== lab) { btn.__lab = lab; btn.innerHTML = lab; btn.title = !l ? "Open from or save to OneDrive, Dropbox, Google Drive or a file on this computer" : (l.p === "file" ? "Kept in a file on this computer: " + l.name + " (a synced folder such as OneDrive then uploads it)" : "Kept in " + provName(l.p) + ": " + l.name) + ". Click to change where it is saved."; }
+			var other = !l && otherName(), lab = !l && !other ? '<span aria-hidden="true">☁</span> Cloud' : other || l.p === "file" ? '<span aria-hidden="true">💻</span> This computer' : '<span aria-hidden="true">☁</span> ' + esc(provName(l.p));
+			if (btn.__lab !== lab) { btn.__lab = lab; btn.innerHTML = lab; btn.title = !l && !other ? "Open from or save to OneDrive, Dropbox, Google Drive or a file on this computer" : (other || l.p === "file" ? "Kept in a file on this computer: " + (other || l.name) + " (a synced folder such as OneDrive then uploads it)" : "Kept in " + provName(l.p) + ": " + l.name) + ". Click to change where it is saved."; }
 			if (!l) { chip.hidden = true; } else {
 				var cls, t;
 				if (saving) { cls = "is-due"; t = "⟳ Saving to " + (l.p === "file" ? l.name : provName(l.p)) + "…"; }

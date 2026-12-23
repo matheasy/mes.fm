@@ -1101,6 +1101,7 @@
 	VE.idbGet("kv", "projfile").then(function (v) { if (v && v.h && v.h.kind === "file") { proj.h = v.h; proj.name = v.h.name; proj.lm = v.lm || 0; proj.savedRev = rev; projState(); } }).catch(function () { });
 	function projState() {
 		var b = fm.querySelector('[data-act="saveproj"]'), st = $("vd-projst");
+		if ((proj.h || (cloud && cloud.linked(vdoc))) && $("vd-saved")) $("vd-saved").textContent = "";
 		if (cloud && cloud.linked(vdoc)) { var cl = cloud.link(vdoc); if (b) b.innerHTML = "Save to " + esc(cl.name) + " (" + esc(cl.p === "file" ? "file" : (cloud.providers[cl.p] || {}).name || cl.p) + ") <kbd>Ctrl+S</kbd>"; if (st) st.hidden = true; return; }
 		if (b) b.innerHTML = (proj.h ? "Save to " + esc(proj.name) : "Save project file (.mesvideo)") + " <kbd>Ctrl+S</kbd>";
 		if (cloud) cloud.refresh();   // the AutoSave switch follows the linked file
@@ -1349,7 +1350,7 @@
 		},
 		dirty: function () { return cloudRev !== rev; },
 		// the AutoSave switch also covers the project's own linked .mesvideo file (Save project), see projAuto()
-		otherLink: function () { return proj.h ? { name: proj.name } : null; },
+		otherLink: function () { return proj.h ? { name: proj.name, state: proj.conflict ? "changed elsewhere" : proj.needPerm ? "Ctrl+S to allow saving" : proj.savedRev !== rev ? "not saved yet" : "saved" } : null; },
 		keep: function () { saveProject(true); },
 		autoChanged: function (on) { projState(); if (on) projAuto(800); },
 		busy: function () { return !!exporting || !$("vd-modal").hidden; },
@@ -1357,9 +1358,9 @@
 		// under the tabs: where the videos themselves are (they never go into the project file)
 		extra: function () {
 			var k = VE.bin.filter(function (m) { return m.kind !== "text"; }).length; if (!k) return "";
-			if (!mdir.h) return '<p><b>Your videos</b> stay in their own files. <button type="button" class="mcl-b" data-a="x" data-x="link">&#128193; Link the folder they are in</button></p><p class="mcl-note">Use a folder OneDrive syncs: on another computer, link the same folder and everything is found.</p>';
+			if (!mdir.h) return '<p><b>Your videos</b> stay in their own files and are never uploaded; what you save here is the project (your edits). <button type="button" class="mcl-b" data-a="x" data-x="link">&#128193; Link the folder they are in</button></p><p class="mcl-note">Use a folder OneDrive syncs: on another computer, link the same folder and everything is found.</p>';
 			var sm = mdir.idx ? V.mediaSyncSummary(VE.bin, mdir.idx) : null, miss = sm ? sm.out.length + sm.differs.length : 0;
-			return '<p><b>Videos:</b> &#128193; ' + esc(mdir.h.name) + " · " + (!sm ? '<button type="button" class="mcl-b" data-a="x" data-x="allow">Allow access</button>' : miss ? "⚠ " + miss + " not in this folder " + '<button type="button" class="mcl-b mcl-b--p" data-a="x" data-x="copy">Copy them in</button>' : "✓ all " + sm.total + " found") + ' <button type="button" class="mcl-b mcl-b--g" data-a="x" data-x="link">Change</button></p>';
+			return '<p class="mcl-note">Above: the project file (your edits). The videos stay in their own files and are never uploaded.</p><p><b>Videos:</b> &#128193; ' + esc(mdir.h.name) + " · " + (!sm ? '<button type="button" class="mcl-b" data-a="x" data-x="allow">Allow access</button>' : miss ? "⚠ " + miss + " not in this folder " + '<button type="button" class="mcl-b mcl-b--p" data-a="x" data-x="copy">Copy them in</button>' : "✓ all " + sm.total + " found") + ' <button type="button" class="mcl-b mcl-b--g" data-a="x" data-x="link">Change</button></p>';
 		},
 		onExtra: function (a) {
 			var done = function () { if (cloud) cloud.refresh(); };
@@ -1959,7 +1960,7 @@
 		$("vd-status").textContent = VE.P.clips.length + " clip" + (VE.P.clips.length === 1 ? "" : "s") + " · " + VE.P.w + "×" + VE.P.h + " · " + VE.P.fps + " fps" + (VE.lastLabel ? " · " + VE.lastLabel : "");
 	}
 	$("vd-name").addEventListener("change", function () { VE.P.name = this.value.trim() || "Untitled video"; VE.commit("Rename"); });
-	VE.on("saved", function () { $("vd-saved").textContent = "Saved in this browser"; });
+	VE.on("saved", function () { $("vd-saved").textContent = proj.h || (cloud && cloud.linked(vdoc)) ? "" : "Saved in this browser"; });   // kept in a file: the status next to AutoSave says so
 	VE.on("saveError", function () { $("vd-saved").textContent = "Could not save in this browser"; });
 
 	/* ---------- sound clean-up ---------- */
@@ -2876,6 +2877,7 @@
 			'<optgroup label="Other">' + (pre === "custom" ? '<option value="cur">' + VE.P.w + "×" + VE.P.h + " (custom)</option>" : "") + (first ? '<option value="match">Match first clip (' + first.w + "×" + first.h + ")</option>" : '<option value="match" disabled>Match first clip (add a video or picture first)</option>') + '<option value="custom">Custom size&hellip;</option></optgroup>';
 		sel.value = pre === "custom" ? "cur" : pre;
 	}
+	renderCvs();   // a new, empty project showed an empty box until the first change
 	$("vd-cvsize").onchange = function () {
 		var v = this.value;
 		if (v === "cur") return;

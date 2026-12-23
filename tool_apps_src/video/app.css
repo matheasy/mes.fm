@@ -48,7 +48,7 @@
 	#vd .vd-vgrip {cursor:col-resize;background:var(--vd-line);position:relative;touch-action:none;} #vd .vd-vgrip:hover, #vd .vd-vgrip.is-on, #vd .vd-vgrip:focus-visible {background:var(--vd-sel);outline:0;}
 	#vd .vd-hgrip {cursor:row-resize;background:var(--vd-panel);border-top:1px solid var(--vd-line);position:relative;touch-action:none;display:flex;align-items:center;justify-content:center;}
 	#vd .vd-hgrip i {display:block;width:46px;height:3px;border-radius:2px;background:#4b5563;} #vd .vd-hgrip:hover i, #vd .vd-hgrip.is-on i, #vd .vd-hgrip:focus-visible i {background:var(--vd-sel);} #vd .vd-hgrip:focus-visible {outline:0;}
-	#vd .vd-cvs {display:inline-flex;align-items:center;gap:0.35em;font-size:0.82em;color:var(--vd-dim);} #vd .vd-cvs select {max-width:15em;min-height:32px;}
+	#vd .vd-cvs {display:inline-flex;align-items:center;gap:0.35em;font-size:0.82em;color:var(--vd-dim);} #vd .vd-cvs select {field-sizing:content;max-width:min(30em,80vw);min-height:32px;}   /* as wide as the size that is picked: "1080p Full HD (1920×1080)" was cut off */
 	#vd .vd-bgc {position:relative;} #vd .vd-bgbtn {display:inline-flex;align-items:center;gap:0.4em;min-height:32px;}
 	#vd .vd-sw {display:inline-block;width:1.15em;height:1.15em;border-radius:3px;border:1px solid var(--vd-dim);box-shadow:inset 0 0 0 1px rgba(0,0,0,0.35);}
 	#vd .vd-bgpop {position:absolute;top:calc(100% + 6px);left:0;z-index:60;width:15.5em;padding:0.7em;border-radius:8px;background:var(--vd-panel, #1d2228);border:1px solid var(--vd-line, #3a424c);box-shadow:0 8px 24px rgba(0,0,0,0.45);color:var(--vd-fg, #e8ecf0);font-size:1.05em;}
@@ -115,6 +115,10 @@
 	#vd .vd-clip--group {background:#3f3f8f;background-image:repeating-linear-gradient(135deg, rgba(255,255,255,0.05) 0 8px, transparent 8px 16px);outline:1px solid #a5b4fc;outline-offset:-1px;}
 	#vd .vd-gopen {position:absolute;right:4px;top:2px;z-index:3;font:inherit;font-size:11px;line-height:1;color:#1e1b4b;background:#c7d2fe;border:0;border-radius:4px;padding:3px 6px;cursor:pointer;}
 	#vd .vd-gopen:hover {background:#fff;}
+	/* the "✓ Saved" label of cloud-files.js has light colours on a light page; this workspace is always dark, and its letters came out pale on pale */
+	#vd .vd .mcl-chip.is-ok, html body.dark-mode #vd .vd .mcl-chip.is-ok {background:#163522;color:#a8e3bb;border-color:#2b6b42;}
+	#vd .vd .mcl-chip.is-due, html body.dark-mode #vd .vd .mcl-chip.is-due {background:#3a2f0f;color:#f2d68a;border-color:#6d5a1c;}
+	#vd .vd .mcl-chip.is-err, html body.dark-mode #vd .vd .mcl-chip.is-err {background:#3d1714;color:#f6b4ac;border-color:#7a2b23;}
 	/* the workspace is always dark: keep these colours when the site is in dark mode (the derived dark block would change them) */
 	html body.dark-mode #vd .vd-gtabs {border-bottom:2px solid #818cf8;background:#1e1b4b;}
 	html body.dark-mode #vd button.vd-gtab:hover {background:rgba(129,140,248,0.25);border-color:#818cf8;}
