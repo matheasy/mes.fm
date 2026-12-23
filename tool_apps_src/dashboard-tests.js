@@ -220,13 +220,32 @@ function res() { const r = { code: 0, headers: {}, body: null }; r.setHeader = (
     const ig = (d) => d.sources.find((s) => s.p === 'instagram');
     t('Instagram without a token says what is needed', () => assert.deepStrictEqual([ig(d).ok, ig(d).needs, ig(d).stats.followers], [true, ['INSTAGRAM_ACCESS_TOKEN'], null]));
     const o = {}, withIg = (o) => async (url, init) => /graph\.instagram/.test(url) ? igFetch(o)(url) : route()(url, init);
-    global.fetch = withIg(o); const i1 = await api.build({ INSTAGRAM_ACCESS_TOKEN: 'SECRET' });
+    global.fetch = withIg(o); const i1 = await api.build({ INSTAGRAM_ACCESS_TOKEN: 'IGSECRET' });
     t('Instagram numbers + inbox', () => { const s = ig(i1); assert.strictEqual(s.stats.followers, 321); assert.strictEqual(s.uploads[0].likes, 7); assert.deepStrictEqual(s.inbox.map((x) => [x.kind, x.author, x.own]), [['comment', 'fan', false], ['message', 'fan', false], ['message', 'matheasysolutions', true]]); assert.ok(!/SECRET/.test(JSON.stringify(i1))); });
     const k = JSON.parse(R.db['dash:igtok']); k.at -= 8 * 864e5; R.db['dash:igtok'] = JSON.stringify(k);
-    const o2 = { noMsg: 1 }; global.fetch = withIg(o2); const i2 = await api.build({ INSTAGRAM_ACCESS_TOKEN: 'SECRET' });
-    t('Instagram token renewed after a week; missing message permission is only a note', () => { assert.ok(/refresh_access_token SECRET/.test(o2.seen[0]) && o2.seen.slice(1).every((x) => / NEWTOK$/.test(x))); assert.strictEqual(JSON.parse(R.db['dash:igtok']).t, 'NEWTOK'); assert.ok(ig(i2).ok && ig(i2).notes.some((n) => /Messages could not/.test(n))); });
-    global.fetch = withIg({ bad: 1 }); const i3 = await api.build({ INSTAGRAM_ACCESS_TOKEN: 'SECRET' });
+    const o2 = { noMsg: 1 }; global.fetch = withIg(o2); const i2 = await api.build({ INSTAGRAM_ACCESS_TOKEN: 'IGSECRET' });
+    t('Instagram token renewed after a week; missing message permission is only a note', () => { assert.ok(/refresh_access_token IGSECRET/.test(o2.seen[0]) && o2.seen.slice(1).every((x) => / NEWTOK$/.test(x))); assert.strictEqual(JSON.parse(R.db['dash:igtok']).t, 'NEWTOK'); assert.ok(ig(i2).ok && ig(i2).notes.some((n) => /Messages could not/.test(n))); });
+    global.fetch = withIg({ bad: 1 }); const i3 = await api.build({ INSTAGRAM_ACCESS_TOKEN: 'IGSECRET' });
     t('Instagram refusal never leaks the token', () => { assert.ok(!ig(i3).ok && /refused the token/.test(ig(i3).error)); assert.ok(!/SECRET|NEWTOK/.test(JSON.stringify(i3))); });
+
+    // Meta's newer Unified Login token: other host, account id looked up, never renewed or stored
+    const uni = (o) => async (url, init) => {
+      if (!/graph\.(facebook|instagram)\.com/.test(url)) return route()(url, init);
+      const u = new URL(url), f = u.searchParams.get('fields') || '', p = u.pathname.replace('/v27.0/', ''); (o.seen = o.seen || []).push(u.hostname + ' ' + p);
+      const ok = (j) => ({ ok: true, status: 200, text: async () => JSON.stringify(j) }), no = (m) => ({ ok: false, status: 400, text: async () => JSON.stringify({ error: { type: 'OAuthException', message: m } }) });
+      if (p === 'me/assigned_instagram_accounts') return ok({ data: o.accounts || [{ id: '77', username: 'other' }, { id: '99', username: 'matheasysolutions' }] });
+      if (p === '99') return ok({ id: '99', username: 'matheasysolutions', followers_count: 321, media_count: 44 });
+      if (p === '99/media') return o.noCaption && /caption/.test(f) ? no('caption') : ok(IGX.media);
+      if (p === '99/conversations') return o.noMsg ? no('Turned off EAASECRET') : ok(IGX.conv);
+      return p === 'm1/comments' ? ok(IGX.comments) : no('unexpected ' + p);
+    };
+    const kept = R.db['dash:igtok'], U = { INSTAGRAM_ACCESS_TOKEN: 'EAASECRET' };
+    const u1 = {}; global.fetch = uni(u1); const j1 = await api.build(U);
+    t('Unified Login token: right host and account, not renewed', () => { const s = ig(j1); assert.ok(s.ok, s.error); assert.strictEqual(s.stats.followers, 321); assert.deepStrictEqual(s.inbox.map((x) => x.kind), ['comment', 'message', 'message']); assert.ok(u1.seen.every((x) => /^graph\.facebook\.com /.test(x) && !/refresh/.test(x))); assert.strictEqual(R.db['dash:igtok'], kept); });
+    global.fetch = uni({ noMsg: 1, noCaption: 1 }); const j2 = await api.build(U);
+    t('Unified Login: refused messages / captions keep the rest, and the reason shows without the token', () => { const s = ig(j2); assert.ok(s.ok && s.uploads.length === 2); assert.ok(s.notes.some((n) => /Instagram says: Turned off \*\*\*/.test(n))); assert.ok(!/EAASECRET/.test(JSON.stringify(j2))); });
+    global.fetch = uni({ accounts: [] }); const j3 = await api.build(U);
+    t('Unified Login: a key without our account says so', () => assert.ok(!ig(j3).ok && /does not include @matheasysolutions/.test(ig(j3).error)));
 
     t('middleware gates the page and its data', () => { const m = fs.readFileSync(path.join(ROOT, 'mes.fm', 'middleware.js'), 'utf8'); ["'/dashboard'", "'/dashboard/:path*'", "'/api/dashboard'"].forEach((x) => assert.ok(m.indexOf(x) > 0, x)); });
     t('sample has every source', () => { const s = api.sample(Date.now()); assert.ok(s.sample); assert.strictEqual(s.sources.length, d.sources.length); assert.ok(s.history.length >= 30); });

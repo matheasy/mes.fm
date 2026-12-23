@@ -14,6 +14,8 @@
 // Instagram (@matheasysolutions): Meta's official API only (graph.instagram.com; reading the site itself is against its terms). Needs env
 // INSTAGRAM_ACCESS_TOKEN = a long-lived token made in the Meta app dashboard; it lasts 60 days, so the server renews it by itself about once
 // a week and keeps the renewed one in Upstash (`dash:igtok`). It is never sent to the browser or put in an error.
+// Two kinds of token work: "IG..." (Instagram Login, graph.instagram.com, renewed) and Meta's newer Unified Login system-user token
+// (graph.facebook.com, set to never expire: not renewed, `me` is the system user, so the account id is looked up first).
 // Optional env: YOUTUBE_API_KEY (exact counts + newest comments across the whole channel), ODYSEE_AUTH_TOKEN (Odysee followers + views:
 // api.odysee.com answers "authentication required" without one). Storage: UPSTASH_REDIS_REST_URL / _TOKEN (without them nothing is
 // cached and no history builds up).
@@ -28,7 +30,7 @@ const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (
 const YT_HDR = { 'User-Agent': UA, 'Accept-Language': 'en', Cookie: 'CONSENT=YES+1; SOCS=CAI' };
 const HIVE_NODES = ['https://api.hive.blog', 'https://api.deathwing.me', 'https://api.openhive.network'];
 const OD_API = 'https://api.na-backend.odysee.com/api/v1/proxy';
-const IG = 'https://graph.instagram.com/', IG_V = 'v27.0/';
+const IG = 'https://graph.instagram.com/', IG_V = 'v27.0/', IG_FB = 'https://graph.facebook.com/';
 const SOURCE_MS = 11000;
 const FRESH_MS = 15 * 60 * 1000;
 
@@ -223,6 +225,7 @@ async function threespeak(acct, ctx) {
 async function igToken(ctx) {
   const env = String(ctx.env.INSTAGRAM_ACCESS_TOKEN || '').trim();
   if (!env) return null;
+  if (!/^IG/.test(env)) return env;   // Unified Login token: does not expire, nothing to renew or keep
   const src = require('crypto').createHash('sha256').update(env).digest('hex').slice(0, 16);   // a new env token replaces the kept one
   let kept = null;
   try { const r = await redis([['GET', 'dash:igtok']]); kept = r && r[0] && r[0].result ? JSON.parse(r[0].result) : null; } catch (e) {}
@@ -236,16 +239,33 @@ async function igToken(ctx) {
   return kept.t;
 }
 
+// Meta's own explanation of a refusal, without the token.
+function igWhy(e, tok) {
+  let m = '';
+  try { m = String(JSON.parse(e.body).error.message || ''); } catch (x) {}
+  return m.split(tok).join('***').replace(/\b(EAA|IG)[A-Za-z0-9_-]{20,}/g, '***').slice(0, 200);
+}
+
 async function instagram(acct, ctx) {
   const tok = await igToken(ctx);
   if (!tok) return { stats: { followers: null, views: null, videos: null }, uploads: [], inbox: [], needs: ['INSTAGRAM_ACCESS_TOKEN'], notes: ['Not connected yet. Instagram only gives numbers, comments and messages to its official API: add INSTAGRAM_ACCESS_TOKEN in Vercel (steps are in Claude Advice on mes.fm/edits)'] };
-  const get = (path, fields, ms) => ctx.json(IG + IG_V + path + (path.indexOf('?') < 0 ? '?' : '&') + 'fields=' + encodeURIComponent(fields) + '&access_token=' + encodeURIComponent(tok), null, ms || 7000)
-    .catch((e) => { throw new Error(/OAuthException|access token/i.test(e.body || '') && (e.status === 400 || e.status === 401) ? 'Instagram refused the token or a permission is missing' : e.message); });
+  const unified = !/^IG/.test(String(ctx.env.INSTAGRAM_ACCESS_TOKEN).trim()), host = unified ? IG_FB : IG;
+  const get = (path, fields, ms) => ctx.json(host + IG_V + path + (path.indexOf('?') < 0 ? '?' : '&') + 'fields=' + encodeURIComponent(fields) + '&access_token=' + encodeURIComponent(tok), null, ms || 7000)
+    .catch((e) => { throw Object.assign(new Error(/OAuthException|access token/i.test(e.body || '') && (e.status === 400 || e.status === 401) ? 'Instagram refused the token or a permission is missing' : e.message), { why: igWhy(e, tok) }); });
   const notes = [];
+  let id = 'me', msgWhy = '';
+  if (unified) {
+    const list = ((await get('me/assigned_instagram_accounts', 'id,username')) || {}).data || [];
+    const own = list.find((a) => L.normName(a.username) === L.normName(acct.label));
+    if (!own) throw new Error('The Instagram key does not include ' + acct.label);
+    id = own.id;
+  }
+  const mediaFields = 'id,caption,media_type,media_url,permalink,thumbnail_url,timestamp,like_count,comments_count';
   const [me, media, conv] = await Promise.all([
-    get('me', 'user_id,username,followers_count,follows_count,media_count'),
-    get('me/media?limit=15', 'id,caption,media_type,media_url,permalink,thumbnail_url,timestamp,like_count,comments_count'),
-    get('me/conversations?platform=instagram&limit=20', 'id,updated_time,messages.limit(5){id,created_time,from,to,message}').catch(() => null),
+    get(id, (unified ? 'id' : 'user_id') + ',username,followers_count,follows_count,media_count'),
+    get(id + '/media?limit=15', mediaFields)
+      .catch((e) => { if (!unified) throw e; return get(id + '/media?limit=15', mediaFields.replace('caption,', '')); }),   // Meta's docs disagree on whether captions are allowed here
+    get(id + '/conversations?platform=instagram&limit=20', 'id,updated_time,messages.limit(5){id,created_time,from,to,message}').catch((e) => { msgWhy = e.why || ''; return null; }),
   ]);
   const p = L.igProfile(me);
   if (!p) throw new Error('Instagram gave no profile');
@@ -254,9 +274,9 @@ async function instagram(acct, ctx) {
     .map((c) => ({ id: c.id, kind: 'comment', author: c.author, own: L.normName(c.author) === L.normName(p.username), text: c.text, ts: c.ts, likes: c.likes, replies: c.replies, on: m.title, url: m.url })));
   let inbox = [];
   coms.forEach((c) => { if (c) inbox = inbox.concat(c); });
-  if (coms.some((c) => c === null)) notes.push('Comments of some posts could not be read (permission instagram_business_manage_comments)');
+  if (coms.some((c) => c === null)) notes.push('Comments of some posts could not be read (permission ' + (unified ? 'instagram_manage_comments' : 'instagram_business_manage_comments') + ')');
   if (conv) inbox = inbox.concat(L.igMessages(conv, p.username).map((m) => Object.assign(m, { kind: 'message', url: 'https://www.instagram.com/direct/inbox/' })));
-  else notes.push('Messages could not be read (permission instagram_business_manage_messages)');
+  else notes.push('Messages could not be read (permission ' + (unified ? 'instagram_manage_messages' : 'instagram_business_manage_messages') + ', or "Allow access to messages" is off in the Instagram app)' + (msgWhy ? '. Instagram says: ' + msgWhy : ''));
   notes.push('Instagram gives no view total for the account; message requests untouched for 30 days are left out by Instagram');
   return { stats: { followers: p.followers, views: null, videos: p.posts }, extra: { following: p.following }, uploads: up, inbox, notes, via: 'Instagram API' };
 }
