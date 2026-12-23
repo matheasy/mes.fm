@@ -1031,6 +1031,11 @@
 "updated":"2026-12-22",
 "type":"Tool"
 },
+"/shaders":{
+"added":"2026-12-23",
+"updated":"2026-12-23",
+"type":"Tool"
+},
 "/shapes-calculator":{
 "added":"2026-10-18",
 "updated":"2026-12-04",
@@ -1248,7 +1253,7 @@
 },
 "/video":{
 "added":"2026-10-28",
-"updated":"2026-12-22",
+"updated":"2026-12-23",
 "type":"Tool"
 },
 "/videospeed":{

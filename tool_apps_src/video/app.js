@@ -690,6 +690,26 @@
 		VE.P.clips.push(c); if (tr.mag) V.magnetInsert(VE.P, tr.id, c.id, t0);
 		VE.sel = [c.id]; VE.commit("Add " + (pr.name || "shape").toLowerCase());
 	};
+	// an animated background (MESShaders look) behind everything: on the lowest layer, below what is there at that time (a new layer when there is no
+	// room). With a title or another clip selected and nothing said about the time, it starts with it and is as long as it.
+	VE.addBackground = function (look, at, trackId) {
+		var A = window.MESShaders; if (!A) { toast("The animated backgrounds could not load: reload the page."); return; }
+		if (!A.shared().ok()) { toast("Animated backgrounds need WebGL 2, which is off in this browser."); return; }
+		look = A.clean(look); var s = VE.selected()[0], tr = null, t0 = at != null ? at : VE.t, dur = 8;
+		if (at == null && s && !V.isBg(s) && s.type !== "audio") { t0 = s.start; dur = V.dur(s); }
+		if (trackId) { tr = V.track(VE.P, trackId); if (tr && (tr.lock || !V.canPlace(VE.P, tr.id, t0, dur))) tr = null; }
+		var T = VE.P.tracks, low = -1, over = false;
+		if (!tr) {
+			VE.P.clips.forEach(function (c) { if (c.type === "audio" || c.start >= t0 + dur - 1e-6 || V.end(c) <= t0 + 1e-6) return; low = Math.max(low, T.indexOf(V.track(VE.P, c.track))); if (c.type === "video" || c.type === "image") over = true; });
+			for (var j = T.length - 1; !tr && j > low; j--) if (T[j].kind === "v" && !T[j].lock && !T[j].mag && V.canPlace(VE.P, T[j].id, t0, dur)) tr = T[j];
+			if (!tr) tr = VE.addTrack("v", T[T.length - 1], "below");
+		}
+		var c = V.clipDefaults({ id: V.uid("c"), type: "shape", track: tr.id, start: t0, in: 0, out: dur, x: 0.5, y: 0.5, shape: { k: "bg", look: look, w: 1, h: 1, shadow: false } });
+		VE.P.clips.push(c); if (tr.mag) V.magnetInsert(VE.P, tr.id, c.id, t0);
+		VE.sel = [c.id]; VE.commit("Add animated background"); if (VE.t < t0 || VE.t > t0 + dur) VE.preview.seek(t0);
+		if (over && !trackId) toast("The background is behind your video there, so you may not see it. Make the video smaller, or drag the background to a free place on the timeline.", 7000);
+		return c;
+	};
 	// an effect clip (lightning, rain, snow ...) over the whole frame at the playhead; with "Add the matching sound" ticked its sound comes too
 	VE.addEffect = function (kind, at, trackId) {
 		var X = window.MESVfx, K = X && X.kind(kind); if (!K) { toast("The effects could not load: reload the page."); return; }
@@ -1370,6 +1390,31 @@
 		on("vd-fx-seed", "click", function () { S.seed = 1 + Math.floor(Math.random() * 1e6); VE.commit("New effect shape"); });
 		on("vd-fx-snd", "click", function () { VE.addFxSound(c); });
 	}
+	// an animated background's settings: the same pictures, colours and sliders as mes.fm/shaders
+	function bgSection(c) {
+		var A = window.MESShaders, L = c.shape.look, s = A && L && A.get(L.id); if (!s) return '<div class="vd-sec"><p class="vd-sub">The animated backgrounds could not load: reload the page.</p></div>';
+		var h = '<div class="vd-sec"><b>Animated background</b><label class="vd-f"><span>Picture</span><select id="vd-bg-id">' + A.CATS.slice(1).map(function (k) { return '<optgroup label="' + esc(k) + '">' + A.LIST.filter(function (q) { return q.cat === k; }).map(function (q) { return '<option value="' + q.id + '"' + (q.id === L.id ? " selected" : "") + ">" + esc(q.name) + "</option>"; }).join("") + "</optgroup>"; }).join("") + "</select></label>";
+		h += '<div class="vd-bgcols">' + s.c.map(function (q, i) { return '<label><input type="color" id="vd-bg-c' + i + '" value="' + L.c[i] + '"> <span>' + esc(q.name) + "</span></label>"; }).join("") + "</div>";
+		h += '<div class="vd-bgpals" role="group" aria-label="Ready colour sets">' + A.PALETTES.map(function (p, i) { return '<button type="button" data-bgpal="' + i + '" title="' + esc(p[0]) + '" aria-label="Colours: ' + esc(p[0]) + '">' + p.slice(1).map(function (q) { return '<i style="background:' + q + '"></i>'; }).join("") + "</button>"; }).join("") + "</div>";
+		h += '<div class="vd-grid">'; s.p.forEach(function (q) { h += sld("vd-bg-" + q.k, esc(q.name), L.p[q.k], q.step, q.min, q.max, "", "", q.min, q.max); });
+		A.COMMON.forEach(function (q) { h += sld("vd-bg-" + q.k, esc(q.name), L[q.k], q.step, q.min, q.max, q.k === "sp" ? "×" : q.k === "hue" ? "°" : "", "", q.min, q.max); });
+		h += '</div><p class="vd-sub">One loop takes ' + Math.round(A.loopLen(L) * 10) / 10 + ' s. It repeats without a jump.' + (s.by ? ' Picture by ' + esc(s.by) + ', <a href="' + esc(s.src) + '" target="_blank" rel="noopener">GLSL Studies</a> (MIT).' : "") + "</p>";
+		h += '<div class="vd-row"><button type="button" class="vd-btn vd-sm" id="vd-bg-loop" title="Sets the speed so that a whole number of loops fits this clip: the end meets the start">&#128257; Loop with the clip</button><button type="button" class="vd-btn vd-sm" id="vd-bg-full" title="Cover the whole frame again">Fill the frame</button><button type="button" class="vd-btn vd-sm" id="vd-bg-reset" title="Back to this picture\'s own colours and sliders">&#8634; Reset</button></div></div>';
+		return h;
+	}
+	function bindBg(c, setNum, on) {
+		var A = window.MESShaders, S = c.shape; if (!A || !S.look) return;
+		var L = S.look, s = A.get(L.id), sel = $("vd-bg-id");
+		if (sel && window.MESSelect) MESSelect.enhance(sel, { placeholder: "Search pictures…", noun: "pictures" });
+		on("vd-bg-id", "change", function () { var n = A.fromId(this.value); ["sp", "zoom", "br", "dim"].forEach(function (k) { n[k] = L[k]; }); S.look = A.clean(n); VE.commit("Change background"); });
+		s.c.forEach(function (q, i) { on("vd-bg-c" + i, "input", function () { L.c[i] = this.value; VE.preview.draw(); }); on("vd-bg-c" + i, "change", function () { VE.commit("Background colour"); }); });
+		s.p.forEach(function (q) { setNum("vd-bg-" + q.k, function (v) { L.p[q.k] = V.clamp(v, q.min, q.max); }, q.name); });
+		A.COMMON.forEach(function (q) { setNum("vd-bg-" + q.k, function (v) { L[q.k] = V.clamp(v, q.min, q.max); }, q.name); });
+		insp.querySelectorAll("[data-bgpal]").forEach(function (b) { b.onclick = function () { S.look = A.applyPalette(L, A.PALETTES[+b.getAttribute("data-bgpal")]); VE.commit("Background colours"); }; });
+		on("vd-bg-loop", "click", function () { var r = A.loopSpeed(L, V.dur(c)); if (!r.ok) { toast("This clip is too short for a whole loop of this picture. Make it at least " + Math.ceil(s.loop / 3 * 10) / 10 + " s long."); return; } L.sp = r.speed; VE.commit("Loop with the clip"); toast(r.loops + (r.loops === 1 ? " loop fits" : " loops fit") + " this clip exactly now."); });
+		on("vd-bg-full", "click", function () { S.w = 1; S.h = 1; c.x = 0.5; c.y = 0.5; c.scale = 1; c.rot = 0; c.anims = null; VE.commit("Fill the frame"); });
+		on("vd-bg-reset", "click", function () { S.look = A.fromId(L.id); VE.commit("Reset background"); });
+	}
 	// 3D parallax look of a picture clip (fake 3D: AI depth cards + a camera move over the clip, drawn by MESParallax in the compositor)
 	function isPic(c) { var m = c && c.media && VE.media(c.media); return !!(m && m.kind === "image" && !V.isGroup(c)); }
 	function pxSection(c) {
@@ -1502,7 +1547,7 @@
 		var sel = VE.selected();
 		if (!sel.length) return renderProject();
 		if (sel.length > 1) return renderMulti(sel);
-		var c = sel[0], m = VE.media(c.media), skind = c.type === "shape" ? V.shapeName(c) : "", h = '<h3>' + esc(c.type === "text" ? "Title" : c.type === "shape" ? skind : V.isGroup(c) ? c.name || "Group" : m ? m.name : "Clip") + '</h3><p class="vd-sub">' + ({ video: "Video clip", audio: "Sound clip", image: "Picture", text: "Title", shape: c.shape && c.shape.k === "fx" ? "Effect" : "Shape / annotation", group: "Group of " + (c.sub ? c.sub.clips.length : 0) + " clip" + (c.sub && c.sub.clips.length === 1 ? "" : "s") })[c.type] + " · " + V.short(V.dur(c)) + "</p>";
+		var c = sel[0], m = VE.media(c.media), skind = c.type === "shape" ? V.shapeName(c) : "", h = '<h3>' + esc(c.type === "text" ? "Title" : c.type === "shape" ? skind : V.isGroup(c) ? c.name || "Group" : m ? m.name : "Clip") + '</h3><p class="vd-sub">' + ({ video: "Video clip", audio: "Sound clip", image: "Picture", text: "Title", shape: c.shape && c.shape.k === "fx" ? "Effect" : V.isBg(c) ? "Animated background" : "Shape / annotation", group: "Group of " + (c.sub ? c.sub.clips.length : 0) + " clip" + (c.sub && c.sub.clips.length === 1 ? "" : "s") })[c.type] + " · " + V.short(V.dur(c)) + "</p>";
 		if (V.isGroup(c)) h += groupSection(c);
 		h += '<div class="vd-sec"><b>Time</b><div class="vd-grid">' + num("vd-i-start", "Starts at", r1(c.start), 0.01, 0, null, "s") + num("vd-i-dur", "Length", r1(V.dur(c)), 0.01, 0.05, null, "s") + "</div>";
 		if (V.hasSource(c)) h += '<div class="vd-src"><b class="vd-srch">Source times <small>(where this clip is in its file)</small></b><div class="vd-grid">' + tcBox("vd-i-sin", "Begins at", c.in, "Where the clip begins in " + (m ? m.name : "its file") + ". Type a time (1:02:03;15, 263, 4m23s) and press Enter to trim the start.") + tcBox("vd-i-sout", "Ends at", c.out, "Where the clip ends in its file. Type a time and press Enter to trim the end.") + '</div><div class="vd-row"><button type="button" class="vd-btn vd-sm" id="vd-i-scopy" title="Copy the begin and end times in the file">Copy source times</button>' + (VE.P.clips.filter(V.hasSource).length > 1 ? '<button type="button" class="vd-btn vd-sm" id="vd-i-scopyall" title="Copy the source times of every video and sound clip, in timeline order">Copy for all clips</button>' : "") + "</div></div>";
@@ -1537,7 +1582,8 @@
 				'<label class="vd-chk"><input type="checkbox" id="vd-t-wrapon"' + (T.wrap > 0 ? " checked" : "") + '> Wrap long lines</label>' +
 				(T.wrap > 0 ? sld("vd-t-wrap", "Box width", Math.round(T.wrap * 1000) / 10, 1, 5, 400, "%", "Lines wrap at this width (a share of the picture width). You can also drag the white side handles in the preview.", 10, 100) : "") + "</details></div>";
 		}
-		if (c.type === "shape" && c.shape.k === "fx") h += vfxSection(c);
+		if (V.isBg(c)) h += bgSection(c);
+		else if (c.type === "shape" && c.shape.k === "fx") h += vfxSection(c);
 		else if (c.type === "shape") {
 			var S = c.shape, k = S.k, isLine = k === "arrow" || k === "line", col = function (id, label, v) { return '<label class="vd-f"><span>' + label + '</span><input type="color" id="' + id + '" value="' + esc(v) + '"></label>'; };
 			h += '<div class="vd-sec"><b>Shape</b><p class="vd-sub">Drag it in the preview: the white side handles change ' + (isLine ? "its length" : "its width and height") + ', a corner makes it bigger, the round handle turns it' + (isLine ? " (to point the arrow)" : "") + '.</p><div class="vd-grid"><label class="vd-f"><span>Kind</span><select id="vd-s-k">' + V.SHAPE_KINDS.map(function (q) { return '<option value="' + q[0] + '"' + (q[0] === k ? " selected" : "") + ">" + q[1] + "</option>"; }).join("") + "</select></label>";
@@ -1768,7 +1814,8 @@
 		["l", "r", "t", "b"].forEach(function (k) { setNum("vd-i-c" + k, function (v) { setP("c" + k, V.clamp(v / 100, 0, 0.95)); }, "Crop"); });
 		bindAscii(c); bindPx(c); bindCursor(c);
 		insp.querySelectorAll("[data-pos]").forEach(function (b) { b.onclick = function () { var a = b.getAttribute("data-pos"), m = VE.media(c.media); c.x = 0.5; c.y = 0.5; if (a === "fit") c.scale = 1; if (a === "fill" && m && m.w) c.scale = Math.max(VE.P.w / m.w, VE.P.h / m.h) / Math.min(VE.P.w / m.w, VE.P.h / m.h); if (a === "pip") { c.scale = 0.3; c.x = 0.82; c.y = 0.8; } if (a === "center" && c.type === "text") c.y = 0.5; VE.commit("Position"); }; });
-		if (c.type === "shape" && c.shape.k === "fx") bindVfx(c, setNum, on);
+		if (V.isBg(c)) bindBg(c, setNum, on);
+		else if (c.type === "shape" && c.shape.k === "fx") bindVfx(c, setNum, on);
 		else if (c.type === "shape") {
 			var S = c.shape, sl = function () { VE.preview.draw(); };
 			on("vd-s-k", "change", function () { S.k = this.value; if (S.k === "badge" && !S.fill) S.fill = S.color; VE.commit("Shape kind"); });
@@ -3302,13 +3349,34 @@
 			{ id: "px3d", ico: "&#9636;", name: "3D parallax", desc: "Fake 3D camera move through a picture (AI depth)" }, { id: "nopx3d", ico: "&#9634;", name: "No 3D parallax", desc: "Back to the flat picture" }, { id: "ascii", ico: "&#9618;", name: "ASCII art", desc: "The picture made of letters" }, { id: "noascii", ico: "&#9634;", name: "No ASCII look", desc: "Back to the normal picture" }
 		],
 		fx: (window.MESVfx ? window.MESVfx.KINDS : []).map(function (K) { return { id: K.k, name: K.name, desc: K.desc + (K.snd ? " + " + K.snd + " sound" : ""), ico: K.ico, fx: K }; }),
+		bg: (window.MESShaders ? window.MESShaders.LIST : []).map(function (q) { return { id: q.id, name: q.name, desc: q.cat, tags: q.tags, ico: "" }; }),
 		anim: V.ANIM_PRESETS.map(function (q) { return { id: q.id, name: q.name, desc: q.desc, ico: ANIM_ICO[q.id] || "&#10148;" }; })
 	};
 	function cardHtml(cat, c) {
-		var vis = cat === "timers" ? '<span class="vd-cvtm">' + esc(c.title.sample) + "</span>" : cat === "shapes" ? '<svg viewBox="0 0 44 40" width="44" height="40">' + c.svg + "</svg>" : cat === "titles" ? '<span style="font:' + (c.title.text.bold === false ? "400" : "700") + " " + Math.round(10 + (c.title.text.size || 0.09) * 70) + "px Arial,sans-serif;color:#fff;padding:0 0.3em;border-radius:3px;" + (c.title.text.bgOn === false ? "text-shadow:0 0 3px #000,0 0 1px #000;" : "background:" + (c.title.text.bg || "#000") + ";") + '">' + esc(c.name.split(" ")[0]) + "</span>" : c.ico;
+		var vis = cat === "bg" ? '<canvas width="208" height="117" data-bgth="' + c.id + '"></canvas>' : cat === "timers" ? '<span class="vd-cvtm">' + esc(c.title.sample) + "</span>" : cat === "shapes" ? '<svg viewBox="0 0 44 40" width="44" height="40">' + c.svg + "</svg>" : cat === "titles" ? '<span style="font:' + (c.title.text.bold === false ? "400" : "700") + " " + Math.round(10 + (c.title.text.size || 0.09) * 70) + "px Arial,sans-serif;color:#fff;padding:0 0.3em;border-radius:3px;" + (c.title.text.bgOn === false ? "text-shadow:0 0 3px #000,0 0 1px #000;" : "background:" + (c.title.text.bg || "#000") + ";") + '">' + esc(c.name.split(" ")[0]) + "</span>" : c.ico;
 		return '<button type="button" class="vd-card" data-card="' + cat + ":" + c.id + '" title="' + esc(c.desc) + '"><span class="vd-cv" aria-hidden="true">' + vis + "</span><b>" + esc(c.name) + "</b><small>" + esc(c.desc) + "</small></button>";
 	}
 	app.querySelectorAll("[data-cards]").forEach(function (box) { var cat = box.getAttribute("data-cards"); box.innerHTML = CARDS[cat].map(function (c) { return cardHtml(cat, c); }).join(""); });
+	// the background cards: a picture of each, drawn a few at a time when the panel is first seen; the one under the pointer moves
+	(function () {
+		var A = window.MESShaders, pane = app.querySelector('[data-pane="bg"]'), q = $("vd-bg-q"); if (!A || !pane) return;
+		var cvs = [].slice.call(pane.querySelectorAll("[data-bgth]")), looks = {}, hot = null, t0 = 0, busy = false; A.LIST.forEach(function (s) { looks[s.id] = A.fromId(s.id); });
+		function paint(cv, t) { var id = cv.getAttribute("data-bgth"), im = A.shared().drawPhase(looks[id], A.phaseAt(looks[id], t + 0.12 * A.loopLen(looks[id])), cv.width, cv.height + 1); if (im) cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height); return !!im; }
+		function seen(cv) { var r = cv.getBoundingClientRect(); return r.width > 0 && r.bottom > -100 && r.top < window.innerHeight + 100; }
+		function step() {
+			busy = false; if (pane.hidden || !A.shared().ok()) return;
+			var left = cvs.filter(function (cv) { return !cv.__ok && seen(cv); }), n = 0, more = left.length > 0;
+			for (var i = 0; i < left.length && n < 2; i++) { var id = left[i].getAttribute("data-bgth"); if (!A.shared().ready(id)) continue; if (A.shared().failed(id) || paint(left[i], 0)) { left[i].__ok = 1; n++; } }
+			if (hot && hot.__ok && !P.playing) { paint(hot, (performance.now() - t0) / 1000); more = true; }
+			if (more) go();
+		}
+		function go() { if (busy) return; busy = true; if (hot) requestAnimationFrame(step); else setTimeout(step, 30); }
+		function filter() { var ok = {}; A.search(q.value).forEach(function (s) { ok[s.id] = 1; }); var n = 0; cvs.forEach(function (cv) { var c = cv.closest(".vd-card"); c.hidden = !ok[cv.getAttribute("data-bgth")]; if (!c.hidden) n++; }); $("vd-bg-none").hidden = n > 0; go(); }
+		q.addEventListener("input", filter); pane.addEventListener("scroll", go, { passive: true }); pane.parentNode.addEventListener("scroll", go, { passive: true });
+		pane.addEventListener("pointerover", function (e) { var c = e.target.closest(".vd-card"), cv = c && c.querySelector("[data-bgth]"); if (cv === hot || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return; hot = cv; t0 = performance.now(); if (cv) go(); });
+		pane.addEventListener("pointerleave", function () { hot = null; });
+		new MutationObserver(function () { if (!pane.hidden) go(); }).observe(pane, { attributes: true, attributeFilter: ["hidden"] }); if (!pane.hidden) go();
+	})();
 	var fxs = $("vd-fxsnd"); if (fxs) { fxs.checked = UI.fxSnd !== false; fxs.onchange = function () { UI.fxSnd = fxs.checked; saveUI(); }; }
 	var trd = $("vd-trdur"); trd.value = String(UI.trDur || 1); trd.onchange = function () { UI.trDur = +trd.value; saveUI(); };
 	function cardOf(key) { var k = key.split(":"); return { cat: k[0], c: CARDS[k[0]].filter(function (x) { return x.id === k[1]; })[0] }; }
@@ -3317,6 +3385,7 @@
 		var q = cardOf(key), cat = q.cat, cd = q.c; if (!cd) return;
 		if (cat === "titles" || cat === "timers") { VE.addTitle(cd.title, drop ? drop.t : null, drop ? drop.track : null); return; }
 		if (cat === "shapes") { VE.addShape(cd.preset, drop ? drop.t : null, drop ? drop.track : null); return; }
+		if (cat === "bg") { VE.addBackground(window.MESShaders.fromId(cd.id), drop ? drop.t : null, drop ? drop.track : null); return; }
 		if (cat === "fx") { VE.addEffect(cd.id, drop ? drop.t : null, drop ? drop.track : null); return; }
 		if (cat === "anim") {
 			var tgt = (clips || VE.selected()).filter(function (c) { var tr = V.track(VE.P, c.track); return c.type !== "audio" && !(tr && tr.lock); })[0];
@@ -3377,7 +3446,7 @@
 		cdrag.ghost.style.left = e.clientX + 12 + "px"; cdrag.ghost.style.top = e.clientY + 8 + "px";
 		var el = document.elementFromPoint(e.clientX, e.clientY), ce = el && el.closest && el.closest(".vd-clip");
 		app.querySelectorAll(".vd-clip.is-target").forEach(function (x) { if (x !== ce) x.classList.remove("is-target"); }); if (ce) ce.classList.add("is-target");
-		VE.tl.dragHint(e.clientX, e.clientY, /^(titles|timers|shapes):/.test(cdrag.key) && VE.tl.inside(e.clientX, e.clientY));
+		VE.tl.dragHint(e.clientX, e.clientY, /^(titles|timers|shapes|bg):/.test(cdrag.key) && VE.tl.inside(e.clientX, e.clientY));
 	});
 	document.addEventListener("pointerup", function (e) {
 		if (!cdrag || e.pointerId !== cdrag.id) return;
@@ -3385,7 +3454,7 @@
 		app.querySelectorAll(".vd-clip.is-target").forEach(function (x) { x.classList.remove("is-target"); });
 		if (!d.on) { applyCard(d.key); return; }
 		var el = document.elementFromPoint(e.clientX, e.clientY), ce = el && el.closest && el.closest(".vd-clip");
-		if (/^(titles|timers|shapes):/.test(d.key)) { if (VE.tl.inside(e.clientX, e.clientY)) { var row = el && el.closest && el.closest(".vd-trow"); applyCard(d.key, null, { t: VE.tl.x2t(e.clientX), track: row ? row.getAttribute("data-track") : null }); } return; }
+		if (/^(titles|timers|shapes|bg):/.test(d.key)) { if (VE.tl.inside(e.clientX, e.clientY)) { var row = el && el.closest && el.closest(".vd-trow"); applyCard(d.key, null, { t: VE.tl.x2t(e.clientX), track: row ? row.getAttribute("data-track") : null }); } return; }
 		if (ce) { var c = V.clip(VE.P, ce.getAttribute("data-id")); if (c) applyCard(d.key, [c], d.key.indexOf("anim:") === 0 ? { t: VE.tl.x2t(e.clientX) } : null); }
 	});
 	app.addEventListener("keydown", function (e) { var cb = e.target.closest && e.target.closest(".vd-card"); if (cb && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); e.stopPropagation(); applyCard(cb.getAttribute("data-card")); } }, true);
@@ -3777,6 +3846,14 @@
 	// sound handed over by another MES page (MES Narration's "Add to the Video Editor"): added at the playhead
 	function receiveHandoff() {
 		var nr = /[?&]notesrec=([^&#]+)/.exec(location.search); if (nr) return receiveNotes(nr[1].split(",").map(decodeURIComponent));
+		var sh = /[?&]shader=([^&#]+)/.exec(location.search);   // "Use in Video Editor" on mes.fm/shaders
+		if (sh) {
+			try { var u2 = new URL(location.href); u2.searchParams.delete("shader"); history.replaceState(history.state, "", u2.pathname + (u2.search || "") + u2.hash); } catch (e) { /* ignore */ }
+			var lk = null; try { lk = window.MESShaders && MESShaders.decode(decodeURIComponent(sh[1])); } catch (e) { lk = null; }
+			if (!lk) { toast("That background could not be read."); return; }
+			setTimeout(function () { VE.sel = []; if (VE.addBackground(lk)) { UI.cat = "titles"; relayout(); toast("Your background is on the timeline. Now add a title on top, or change its colours in the properties.", 7000); } }, 600);
+			return;
+		}
 		var m = /[?&]handoff=([\w-]+)/.exec(location.search); if (!m) return;
 		try { var u = new URL(location.href); u.searchParams.delete("handoff"); history.replaceState(history.state, "", u.pathname + (u.search || "") + u.hash); } catch (e) { /* ignore */ }
 		var got = null;
@@ -3818,7 +3895,7 @@
 	   files in Media, clips on the timeline and the words of titles / captions. Picking one runs it (a clip: select it, go to it) ---------- */
 	(function () {
 		var inp = $("vd-search"), box = $("vd-sres"), items = [], sel = 0, toks = [];
-		var CATN = { titles: "Title", timers: "Timer", shapes: "Shape", fx: "Effect", trans: "Transition", afx: "Audio effect", vfx: "Visual effect", anim: "Animation" };
+		var CATN = { titles: "Title", timers: "Timer", shapes: "Shape", bg: "Background", fx: "Effect", trans: "Transition", afx: "Audio effect", vfx: "Visual effect", anim: "Animation" };
 		function openCat(c) { UI.cat = c; UI.noLeft = false; relayout(); }
 		function goClip(c) { VE.sel = [c.id]; VE.emit("select"); if (P.playing) P.pause(); P.seek(c.start); VE.tl.reveal(c.start); }
 		function build() {
@@ -3826,12 +3903,12 @@
 			fm.querySelectorAll("[data-act]").forEach(function (b) { var t = b.cloneNode(true), k = t.querySelector("kbd"); if (k) k.remove(); var l = t.textContent.trim().replace(/…$/, ""); list.push({ k: "File", l: l, sub: k ? k.textContent : "", hay: l, run: function () { b.click(); } }); });
 			editItems().forEach(function (q) { if (q === "-" || q[3]) return; list.push({ k: "Edit", l: q[1].replace(/…$/, ""), sub: q[2] || "", hay: q[1], run: function () { renderEdit(); var b = em.querySelector('[data-ea="' + q[0] + '"]'); if (b) b.click(); } }); });
 			app.querySelectorAll("#vd-rail [data-cat]").forEach(function (b) { var c = b.getAttribute("data-cat"), sp = b.querySelector("span"), l = (sp || b).textContent.trim(); list.push({ k: "Panel", l: l, sub: "", hay: l + " panel library", run: function () { openCat(c); } }); });
-			Object.keys(CATN).forEach(function (cat) { (CARDS[cat] || []).forEach(function (c) { list.push({ k: CATN[cat], l: c.name, sub: c.desc || "", hay: c.name + " " + (c.desc || "") + " " + CATN[cat], run: function () { openCat(cat); applyCard(cat + ":" + c.id); } }); }); });
+			Object.keys(CATN).forEach(function (cat) { (CARDS[cat] || []).forEach(function (c) { list.push({ k: CATN[cat], l: c.name, sub: c.desc || "", hay: c.name + " " + (c.desc || "") + " " + (c.tags || "") + " " + CATN[cat], run: function () { openCat(cat); applyCard(cat + ":" + c.id); } }); }); });
 			[["vd-win", "Fill window", "W"], ["vd-help", "Keyboard shortcuts", ""], ["vd-wavemode", "Waveform scale (dB / linear)", ""], ["vd-addv", "Add a layer", ""], ["vd-snapchk", "Snap on / off", ""], ["vd-zfit", "Show the whole timeline", ""], ["vd-in", "Mark in", "I"], ["vd-out", "Mark out", "O"]].forEach(function (q) { var b = $(q[0]); if (b) list.push({ k: "View", l: q[1], sub: q[2], hay: q[1] + " " + (b.title || ""), run: function () { b.click(); } }); });
 			Object.keys(V.VLOOKS).forEach(function (k) { list.push({ k: "View", l: "Video clips: " + V.VLOOKS[k].toLowerCase(), sub: "", hay: "waveform sound pictures thumbnails timeline look " + V.VLOOKS[k], run: function () { var s = $("vd-vlook"); s.value = k; s.onchange(); } }); });
 			VE.bin.forEach(function (m) { if (m.state !== "ready") return; list.push({ k: m.kind === "audio" ? "Sound file" : m.kind === "image" ? "Picture" : "Video file", l: m.name, sub: "add at playhead", hay: m.name + " " + (m.origName || "") + " media file", run: function () { var c = VE.tl.placeMedia(m, null, null, VE.t); if (c) { VE.sel = [c.id]; VE.emit("select"); } } }); });
 			VE.P.clips.forEach(function (c) {
-				var m = VE.media(c.media), txt = c.text ? String(c.text.s || "") : "", kind = c.type === "text" ? (c.text && c.text.cap ? "Caption" : "Title") : V.isGroup(c) ? "Group" : c.type === "shape" ? "Shape clip" : c.type === "audio" ? "Sound clip" : c.type === "image" ? "Picture clip" : "Video clip";
+				var m = VE.media(c.media), txt = c.text ? String(c.text.s || "") : "", kind = c.type === "text" ? (c.text && c.text.cap ? "Caption" : "Title") : V.isGroup(c) ? "Group" : V.isBg(c) ? V.shapeName(c) + " (background)" : c.type === "shape" ? "Shape clip" : c.type === "audio" ? "Sound clip" : c.type === "image" ? "Picture clip" : "Video clip";
 				var l = txt ? txt.replace(/\s+/g, " ") : V.isGroup(c) ? (c.name || "Group") : m ? m.name : kind;
 				list.push({ k: kind, l: l, sub: V.short(c.start), hay: l + " " + kind + " clip " + (c.name || ""), clip: 1, run: function () { goClip(c); } });
 			});

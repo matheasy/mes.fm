@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-22",
+ "generated": "2026-12-23",
  "calculators": [
   {
    "href": "/midterm-grade-calculator",
@@ -100,6 +100,14 @@
  ],
  "tools": [
   {
+   "href": "/shaders",
+   "title": "Shader Gallery (animated backgrounds)",
+   "icon": "/img/shaders-logo.png",
+   "desc": "30 moving backgrounds made by code: silk, neon, northern lights, snow, confetti and more. Change the colours and speed, then save a looping video or a picture.",
+   "added": "2026-12-23",
+   "kind": "tool"
+  },
+  {
    "href": "/weather",
    "title": "Weather Forecast in Plain Words",
    "icon": "/img/weather-logo.png",
@@ -186,17 +194,17 @@
    "desc": "Puzzle platformer: a water drop that freezes into ice and boils into steam. 18 levels with heaters, fans, pipes and switches.",
    "added": "2026-12-14",
    "kind": "tool"
-  },
-  {
-   "href": "/hive-security",
-   "title": "Hive Security Check",
-   "icon": "/img/hive-security-logo.png",
-   "desc": "Which apps can sign for a Hive account? Find closed services like @helios.trader, reused keys and power-down routes, and remove them with Keychain.",
-   "added": "2026-12-13",
-   "kind": "tool"
   }
  ],
  "latest": [
+  {
+   "href": "/shaders",
+   "title": "Shader Gallery (animated backgrounds)",
+   "icon": "/img/shaders-logo.png",
+   "desc": "30 moving backgrounds made by code: silk, neon, northern lights, snow, confetti and more. Change the colours and speed, then save a looping video or a picture.",
+   "added": "2026-12-23",
+   "kind": "tool"
+  },
   {
    "href": "/weather",
    "title": "Weather Forecast in Plain Words",
@@ -251,14 +259,6 @@
    "icon": "/img/spook-calculator-logo.png",
    "desc": "How many of your followers and chatters are spooks, bots or AI? Live chart, real people per 100 comments, and a spook-signs checklist linked to the 9/11 Spooks Database.",
    "added": "2026-12-16",
-   "kind": "tool"
-  },
-  {
-   "href": "/bible",
-   "title": "Bible",
-   "icon": "/img/bible-logo.png",
-   "desc": "Search and read the Bible: verses by topic in your own words, six versions side by side, cross references, context, notes and plain-English AI help.",
-   "added": "2026-12-15",
    "kind": "tool"
   }
  ]

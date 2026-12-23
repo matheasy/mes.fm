@@ -200,6 +200,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `search-console.md`: MES Search Console; Search Console AI panel; Search Console review findings; Search Console + Favourites layout pass; Search Console v3 + chart notes + Ads vs SEO
 - `search-engines.md`: Search Engines
 - `sfx.md`: MES Sound Effect Maker
+- `shaders.md`: MES Shader Gallery
 - `shapes-geometry-trigonometry.md`: Shapes / Geometry / Trigonometry
 - `shared-calculator-layout.md`: "Hide options" toggle; Dashboard view for the tool-shell calculators; Dashboard round 2; Dashboard round 3
 - `shared-cloud-files.md`: ☁ Cloud on /excel, /docx, /pdf, /text, /photo, /draw, /3d-studio; AutoSave switch on every ☁ Cloud page; Save As never empties a file
