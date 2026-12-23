@@ -2754,7 +2754,7 @@
 			var p = s.win.p, msg = statusText(s).replace(/<span class="ch-chip[^>]*><\/span>/g, "");
 			el.className = "ch-banner " + (p < 0 ? "is-draw" : youAre(p) ? "is-win" : "is-lose");
 			$("ch-bmsg").innerHTML = (p >= 0 && s.win.why === "mate" ? '<span class="ch-btop">Checkmate!</span>' : "") + msg;
-			$("ch-bact").innerHTML = (mode === "cpu" || mode === "local" ? '<button type="button" class="ch-ob ch-ob--big" data-b="new">↺ New game</button>' : "") + '<button type="button" class="ch-ob" data-b="moves">Look at the board</button>';
+			$("ch-bact").innerHTML = (mode === "cpu" || mode === "local" ? '<button type="button" class="ch-ob ch-ob--big" data-b="new">↺ New game</button>' : "") + (window.MESScoreShare && st.hist.join(".") !== linkEnd && !(mode === "online" || mode === "hive" ? mySeat() < 0 : false) ? '<button type="button" class="ch-ob" data-b="share">' + esc(MESScoreShare.label()) + "</button>" : "") + '<button type="button" class="ch-ob" data-b="moves">Look at the board</button>';
 			el.hidden = false; clearTimeout(bn.t); bn.key = key;
 			return;
 		}
@@ -2770,8 +2770,40 @@
 	$("ch-banner").addEventListener("click", function (e) {
 		var b = e.target.closest("[data-b]");
 		if (b && b.getAttribute("data-b") === "new") { $("ch-new").click(); return; }
+		if (b && b.getAttribute("data-b") === "share") { shareScore(); return; }
 		bn.shut = code + ":" + st.hist.join("."); $("ch-banner").hidden = true;   // a click anywhere else on it hides it
 	});
+	var linkEnd = null;   // a finished game opened from a link is somebody else's: no share button for it
+	/* the picture + text for "Share my score" (main_js/score-share.js) */
+	function shareScore() {
+		if (!st.win) return;
+		var w = st.win.p, me = mySeat(), solo = mode === "local", n = Math.ceil(st.hist.length / 2), res = C.resultText(st), flip = !solo && me === 1;
+		var opp = mode === "cpu" ? "the " + C.LEVELS[S.lv].name + " computer" : mode === "hive" ? "@" + hiveOther() : mode === "online" ? (on.g && on.g.names[1 - on.seat]) || "an online player" : "a friend";
+		var why = { mate: "Checkmate", resign: "Resignation", flag: "On time", timeout: "Away too long", left: "Left the game", stalemate: "Stalemate", fifty: "Fifty-move rule", repeat: "Repetition", material: "Not enough pieces", hill: "King of the Hill", checks: "Three checks" }[st.win.why] || "";
+		var fen = C.fen(st).split(" ")[0], link = "?v=" + encodeURIComponent(code) + "&m=" + st.hist.join(".");
+		MESScoreShare.open({
+			game: "chess", name: "MES Chess", accent: "#7a4a1e", icon: "/chess/img/logo.png", tag: "chess", url: "https://mes.fm/chess" + (link.length < 600 ? link : ""),
+			title: solo ? res.replace(/1\/2-1\/2/, "½–½") : w < 0 ? "A draw" : w === me ? "I won!" : "I lost", sub: C.describe(cfg).replace(/ \(.*/, "") + (solo ? "" : " against " + opp),
+			stats: [["Moves", n], ["Result", res.replace(/1\/2-1\/2/, "½–½")]].concat(why ? [["Ended by", why]] : []),
+			text: "♟️ " + (solo ? (w < 0 ? "A drawn game" : C.playerName(cfg, w) + " won a game") + " of " + n + " moves" : (w < 0 ? "I drew with " : w === me ? "I beat " : "I lost to ") + opp + " in " + n + " moves") + " in MES Chess!",
+			board: { w: 360, h: 360, draw: function (c) {
+				var r = 0, f = 0, i;
+				for (i = 0; i < 64; i++) { c.fillStyle = (i % 8 + (i >> 3)) % 2 ? "#b58863" : "#f0d9b5"; c.fillRect((i % 8) * 45, (i >> 3) * 45, 45, 45); }
+				c.lineCap = "round"; c.lineJoin = "round";
+				fen.split("").forEach(function (ch) {
+					if (ch === "/") { r++; f = 0; return; } if (/\d/.test(ch)) { f += +ch; return; }
+					var white = ch === ch.toUpperCase();
+					c.save(); c.translate((flip ? 7 - f : f) * 45, (flip ? 7 - r : r) * 45); c.fillStyle = white ? "#fffdf5" : "#26211d"; c.strokeStyle = white ? "#3a2f25" : "#e9dfd2"; c.lineWidth = 1.3;
+					[PIECE_PATHS.base].concat(PIECE_PATHS[ch.toUpperCase()]).forEach(function (d) {
+						if (d.charAt(0) === "l") { var q = d.slice(1).split(","); c.beginPath(); c.moveTo(+q[0], +q[1]); c.lineTo(+q[2], +q[3]); c.stroke(); return; }
+						var p; if (d.charAt(0) === "c") { var o = d.slice(1).split(","); p = new Path2D(); p.arc(+o[0], +o[1], +o[2], 0, 7); } else p = new Path2D(d);
+						c.fill(p); c.stroke(p);
+					});
+					c.restore(); f++;
+				});
+			} }
+		});
+	}
 	function renderMoves() {
 		var ol = $("ch-moves"), h = st.hist, at = vi === null ? h.length : vi, startBlack = /\sb\s/.test(st.fen0), full = parseInt(st.fen0.split(" ")[5], 10) || 1;
 		var items = [];
@@ -3765,6 +3797,7 @@
 		save(); syncSetup();
 		var s0 = C.replay(c0, mv);
 		mode = S.opp;
+		linkEnd = s0 && s0.win ? s0.hist.join(".") : null;
 		setGame(c0, s0 ? mv : [], { human: s0 ? s0.turn : 0 });
 		toast(s0 && mv.length ? "Game loaded from the link: step through it with ◀ ▶, or play on from here." : "Game loaded from the link.");
 	} else if (S.hive && S.hive.host) {

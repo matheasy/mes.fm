@@ -945,6 +945,8 @@
 		$("c4-link").hidden = on1 && !st.win;
 		var canSave = st.win && st.win.p !== undefined && (mode === "cpu" || mode === "local") && vi === null;
 		$("c4-hsave").hidden = !canSave;
+		$("c4-share").hidden = !(window.MESScoreShare && st.win && st.hist.join(".") !== linkEnd && vi === null && ((mode !== "online" && mode !== "hive") || youAre(0) || youAre(1)));
+		if (window.MESScoreShare) $("c4-share").textContent = MESScoreShare.label();
 		var savedKey = code + ":" + st.hist.join(".");
 		var sv = S.saved[savedKey];
 		$("c4-hsave").innerHTML = sv ? "⬢ Saved on Hive" : "⬢ Save result to Hive";
@@ -1624,6 +1626,30 @@
 		}
 	});
 
+	var linkEnd = null;   // a finished game opened from a link is somebody else's: no share button for it
+	/* the picture + text for "Share my score" (main_js/score-share.js) */
+	$("c4-share").addEventListener("click", function () {
+		if (!st.win || !window.MESScoreShare) return;
+		var w = st.win.p, solo = mode === "local", won = w >= 0 && youAre(w), p = C.presetByCode(code), n = st.hist.length, s = st, c0 = cfg, win = {}, LV = { easy: "Easy", medium: "Medium", hard: "Hard", expert: "Expert" }[S.lv];
+		var opp = mode === "cpu" ? "the " + LV + " computer" : mode === "hive" ? "@" + (hv.R.players[youAre(0) ? 1 : 0] || "?") : mode === "online" ? (on.g && on.g.names[1 - on.seat]) || "an online player" : "a friend";
+		(st.win.lines || []).forEach(function (l) { l.forEach(function (j) { win[j] = 1; }); });
+		var link = "?v=" + encodeURIComponent(p ? p.id : code) + "&m=" + st.hist.join(".");
+		MESScoreShare.open({
+			game: "connect-four", name: "MES Connect Four", accent: "#1d4ed8", icon: "/connect-four/img/logo.png", tag: "connectfour", url: "https://mes.fm/connect-four" + (link.length < 600 ? link : ""),
+			title: solo ? (w < 0 ? "A draw" : C.playerName(cfg, w) + " wins!") : w < 0 ? "A draw" : won ? "I won!" : "I lost", sub: (p ? p.name : C.describe(cfg)) + (solo ? "" : ", against " + opp),
+			stats: [["Moves", n], ["Board", cfg.w + " × " + cfg.h], ["In a row", cfg.k]],
+			text: "🔴🟡 " + (solo ? (w < 0 ? "A draw" : C.playerName(cfg, w) + " won") + " after " + n + " moves" : (w < 0 ? "I drew with " : won ? "I beat " : "I lost to ") + opp + " in " + n + " moves") + " in MES Connect Four!",
+			board: { w: cfg.w, h: cfg.h, draw: function (c) {
+				c.fillStyle = "#1d4ed8"; c.fillRect(0, 0, c0.w, c0.h);
+				for (var i = 0; i < s.cells.length; i++) {
+					var x = i % c0.w + 0.5, y = Math.floor(i / c0.w) + 0.5, v = s.cells[i];
+					c.beginPath(); c.arc(x, y, 0.4, 0, 7); c.fillStyle = v < 0 ? "#0f2f86" : ["#e03131", "#f2c200", "#2f9e44"][v]; c.fill();
+					if (win[i]) { c.lineWidth = 0.09; c.strokeStyle = "#fff"; c.stroke(); }
+				}
+			} }
+		});
+	});
+
 	/* self-reported results of games against the computer / on one device */
 	$("c4-hsave").addEventListener("click", function () {
 		if (!st.win) return;
@@ -1799,6 +1825,7 @@
 		var s0 = C.replay(c0, mv);
 		cfg = c0;
 		mode = effOpp();
+		linkEnd = s0 && s0.win ? s0.hist.join(".") : null;
 		setGame(c0, s0 ? mv : [], { human: s0 ? s0.turn % 2 : 0 });
 		toast(s0 && mv.length ? "Position loaded from the link." : "Game loaded from the link.");
 	} else if (S.hive && S.hive.host) {

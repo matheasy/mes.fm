@@ -745,7 +745,7 @@
 			(G.won ? "<span>3BV/s <b>" + eff.toFixed(2) + "</b></span>" : "") + "<span>Clicks <b>" + rec.c + "</b></span>" +
 			(G.won ? "<span>Efficiency <b>" + Math.round(bv / rec.c * 100) + "%</b></span>" : "") + "</div>";
 		var btns = '<div class="ms-hrow" style="margin-top:0.5em"><button type="button" class="tu-btn tu-btn--primary" data-a="new">New game</button><button type="button" class="tu-btn" data-a="replay">▶ Watch replay</button>';
-		if (G.won) btns += '<button type="button" class="tu-btn" data-a="hive">⬢ Save to Hive</button>';
+		if (G.won) btns += '<button type="button" class="tu-btn" data-a="hive">⬢ Save to Hive</button>' + (window.MESScoreShare ? '<button type="button" class="tu-btn" data-a="share">' + esc(MESScoreShare.label()) + "</button>" : "");
 		btns += "</div>";
 		html += btns;
 		if (G.won) {
@@ -764,7 +764,30 @@
 		if (a === "new") newGame();
 		else if (a === "replay") replay();
 		else if (a === "hive") hiveBox();
+		else if (a === "share") shareScore();
 	});
+	/* the picture + text for "Share my score" (main_js/score-share.js) */
+	function shareScore() {
+		var r = S.last && S.last.won && S.last.rec; if (!r || !G || !G.won) return;
+		var g = G, w = r.w, h = r.h, lv = r.l === "c" ? "Custom " + w + " × " + h : M.LEVELS[r.l].name, t = M.fmtTime(r.t), COL = ["", "#1d4ed8", "#15803d", "#c81e1e", "#1e1b8f", "#8b1a1a", "#0e7470", "#111111", "#5f6670"];
+		MESScoreShare.open({
+			game: "minesweeper", name: "MES Minesweeper", accent: "#475569", icon: "/minesweeper/img/logo.png", tag: "minesweeper",
+			url: "https://mes.fm/minesweeper?" + (r.d ? "l=" + r.l + "&daily=1" : (r.l === "c" ? "l=c" : "l=" + r.l) + (r.n ? "&ng=1" : "")),
+			title: t, sub: lv + (r.d ? ", daily board " + r.d : ", " + r.m + " mines"),
+			stats: [["3BV", r.b], ["3BV / s", (r.b / Math.max(1, r.t) * 1000).toFixed(2)], ["Clicks", r.c]].concat(r.a ? [["Hints", "used"]] : []),
+			text: "💣 I cleared " + (r.d ? "today's daily " + lv + " board" : "the " + lv + " board") + " in " + t + " in MES Minesweeper" + (r.a ? " (with a hint)" : "") + "!",
+			board: { w: w, h: h, draw: function (c) {
+				c.fillStyle = "#b3bac3"; c.fillRect(0, 0, w, h); c.textAlign = "center"; c.textBaseline = "middle";
+				for (var i = 0; i < w * h; i++) {
+					var x = i % w, y = Math.floor(i / w), mine = g.b.mine[i];
+					c.fillStyle = mine ? "#c3c9d1" : "#e6e9ed"; c.fillRect(x + 0.03, y + 0.03, 0.94, 0.94);
+					if (mine) { c.fillStyle = "#2b2f36"; c.fillRect(x + 0.46, y + 0.2, 0.08, 0.55); c.fillRect(x + 0.28, y + 0.72, 0.44, 0.1); c.fillStyle = "#d62828"; c.beginPath(); c.moveTo(x + 0.5, y + 0.18); c.lineTo(x + 0.2, y + 0.34); c.lineTo(x + 0.5, y + 0.5); c.fill(); continue; }
+					var n = 0, dx, dy; for (dy = -1; dy <= 1; dy++) for (dx = -1; dx <= 1; dx++) if (x + dx >= 0 && x + dx < w && y + dy >= 0 && y + dy < h && g.b.mine[(y + dy) * w + x + dx]) n++;
+					if (n) { c.fillStyle = COL[n]; c.font = "800 0.68px system-ui,sans-serif"; c.fillText(n, x + 0.5, y + 0.54); }
+				}
+			} }
+		});
+	}
 
 	/* ---------- replay of the last game ---------- */
 	var replayT = null;

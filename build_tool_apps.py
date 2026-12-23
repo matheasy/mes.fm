@@ -130,8 +130,8 @@ BL_NAV_INFO = "".join("<li class=\"info-bar__item\"><a class=\"info-bar__item__t
 BL_NAV_MENU = "".join('<li class="navbar__item"><a class="navbar__link" href="/%s">%s</a></li>' % (sl, nm) for sl, nm in BL_PAGES[1:])
 def _bl(slug, start, title, page_title, desc, tab, meta_desc):
     fam = "".join('<a href="/%s"%s>%s</a>' % (sl, ' aria-current="page"' if sl == slug else "", nm) for sl, nm in BL_PAGES)
-    d = dict(title=title, page_title=page_title, tag=BL_BRAND["tag"], accent="#0f7a4a", dark="#0b5a36", tint="#dff3e8", desc=desc, meta_desc=meta_desc, js_v="32",
-             src="billiards", js_parts=["view3d.js"], pre_js=["/main_js/hive.js?v=2"], nav_extra=BL_NAV_INFO, menu_extra=BL_NAV_MENU,
+    d = dict(title=title, page_title=page_title, tag=BL_BRAND["tag"], accent="#0f7a4a", dark="#0b5a36", tint="#dff3e8", desc=desc, meta_desc=meta_desc, js_v="33",
+             src="billiards", js_parts=["view3d.js"], pre_js=["/main_js/hive.js?v=2", "/main_js/score-share.js?v=1"], nav_extra=BL_NAV_INFO, menu_extra=BL_NAV_MENU,
              vars={"START": start, "FAM": fam, "SEO": "@seo/%s.html" % slug})
     if slug != "billiards":
         d.update(js_path="billiards/js/billiards.js", brand=BL_BRAND, tab=tab)
@@ -144,7 +144,7 @@ SOL_NAV_INFO = "".join("<li class=\"info-bar__item\"><a class=\"info-bar__item__
 SOL_NAV_MENU = "".join('<li class="navbar__item"><a class="navbar__link" href="/%s">%s Solitaire</a></li>' % (sl, nm) for sl, nm in SOL_PAGES[1:])
 def _sol(slug, start, title, page_title, desc, tab, meta_desc):
     d = dict(title=title, page_title=page_title, tag=SOL_BRAND["tag"], accent="#15803d", dark="#14532d", tint="#e3f4e8", desc=desc, meta_desc=meta_desc,
-             js_v="4", src="solitaire", pre_js=["/main_js/hive.js?v=2"], nav_extra=SOL_NAV_INFO, menu_extra=SOL_NAV_MENU,
+             js_v="5", src="solitaire", pre_js=["/main_js/hive.js?v=2", "/main_js/score-share.js?v=1"], nav_extra=SOL_NAV_INFO, menu_extra=SOL_NAV_MENU,
              vars={"START": start, "SEO": "@seo/%s.html" % slug})
     if slug != "solitaire":
         d.update(js_path="solitaire/js/solitaire.js", brand=SOL_BRAND, tab=tab)
@@ -2096,7 +2096,7 @@ APPS = {
     "minesweeper": dict(title="MES Minesweeper", page_title="Minesweeper: Play Free Online, Daily Board and Hive Leaderboard",
                 tag="Classic Minesweeper, a daily board and best times.", accent="#475569", dark="#334155", tint="#e7ebf0",
                 desc="Play Minesweeper free in your browser: Beginner, Intermediate, Expert and custom boards, a daily board that is the same for everyone, no-guess boards, chording, flags, touch controls and your best times, with the option to save results to the Hive blockchain for a verified leaderboard.",
-                js_v="2", pre_js=["/main_js/hive.js?v=2"]),
+                js_v="3", pre_js=["/main_js/hive.js?v=2", "/main_js/score-share.js?v=1"]),
     # MES Solitaire (2026-11-25, mes.fm/solitaire): tool_apps_src/solitaire (lib.js = MESSolitaire rules / seeded deals / Klondike solver /
     # replay check, also mes.fm/api/_solitaire-lib.js for api/solitaire.js: cp after editing). Hive custom_json id mes_solitaire, verified
     # leaderboard in api/solitaire.js. Offline: mes.fm/solitaire-sw.js (service worker for this page only). Tests: solitaire-tests.js.
@@ -2113,7 +2113,7 @@ APPS = {
                 tag="Seven shapes, one well: clear the lines.", accent="#6d28d9", dark="#4c1d95", tint="#efe7ff",
                 desc="Play a free falling-block puzzle game in your browser: Marathon, Sprint 40 lines, Ultra 2 minutes and Zen, modern rules (7-bag, wall kicks, hold, ghost piece, T-spins, combos, back-to-back), keyboard, touch and gamepad controls, 2D or 3D, a daily race on the same pieces for everyone, live races against a friend or the computer, and a Hive-verified leaderboard.",
                 meta_desc="Free falling-block puzzle game: Marathon, Sprint 40, Ultra and Zen, T-spins, hold and ghost, 2D or 3D, live races and a Hive-verified daily leaderboard.",
-                js_v="8", js_parts=["view3d.js"], pre_js=["/main_js/hive.js?v=2"]),
+                js_v="9", js_parts=["view3d.js"], pre_js=["/main_js/hive.js?v=2", "/main_js/score-share.js?v=1"]),
     # MES Hover Racer (2026-11-30, mes.fm/hover-racer): tool_apps_src/hover-racer (lib.js = MESHover tracks / physics / computer pilots / ghosts,
     # node tests hover-racer-tests.js + hover-racer-api-tests.js; view3d.js = the three.js view; app.js = the page). Original names and art (no F-Zero /
     # Wipeout lookalikes). Hive leaderboard: api/hover.js replays saved Time attack runs with mes.fm/api/_hover-lib.js (make-tables.js writes it).
@@ -2121,39 +2121,39 @@ APPS = {
                 tag="Anti-gravity racing at 500 km/h.", accent="#0b7fae", dark="#075a7c", tint="#e0f4fb",
                 desc="A free anti-gravity racing game in your browser: fly a hover ship at over 400 km/h down four twisting, banked tracks with loops, corkscrews and tunnels, race five computer pilots at four levels or race the clock and the ghost of your best lap, with boost pads, airbrakes, slipstream, chase and cockpit cameras, keyboard, touch and gamepad controls, and a Hive leaderboard where every run is replayed and checked.",
                 meta_desc="Free 3D anti-gravity racing game: 500 km/h hover ships, loops and corkscrews, boost pads, computer racers, time trials with a ghost of your best lap.",
-                js_v="10", js_parts=["view3d.js"], pre_js=["/main_js/hive.js?v=2"]),
+                js_v="11", js_parts=["view3d.js"], pre_js=["/main_js/hive.js?v=2", "/main_js/score-share.js?v=1"]),
     # MES Dyeburst (2026-12-21, mes.fm/dyeburst): bubble shooter whose coins repaint the bubbles. tool_apps_src/dyeburst (lib.js = MESDye rules + replay check,
     # byte-identical copy mes.fm/api/_dyeburst-lib.js for api/dyeburst.js; levels.js written by make-levels.js, every level solved by its bot). Tests: dyeburst-tests.js.
     "dyeburst": dict(title="MES Dyeburst", page_title="Dyeburst: Free Bubble Shooter Where Coins Repaint the Bubbles",
                 tag="Pop bubbles. Earn coins. Repaint the board.", accent="#7a3df0", dark="#4a1fa3", tint="#efe8ff",
                 desc="A free bubble shooter in your browser with a twist: every bubble you burst pays a coin, and coins buy dye to change the colour of the bubble you shoot or of the bubbles on the board. 60 levels that can all be won without spending, a daily board that is the same for everyone, endless and relax modes, bombs, fireballs, rainbows, undo and hints, shapes for colour-blind players, mouse, touch, keyboard and gamepad, and a Hive-verified leaderboard. No real money, and it works offline.",
                 meta_desc="Free bubble shooter with a twist: burst bubbles, earn coins and repaint the board. 60 levels, a daily board, endless mode, power-ups. Works offline.",
-                js_v="1", js_parts=["levels.js"], pre_js=["/main_js/hive.js?v=2"]),
+                js_v="2", js_parts=["levels.js"], pre_js=["/main_js/hive.js?v=2", "/main_js/score-share.js?v=1"]),
     # MES Droplet (2026-12-14, mes.fm/droplet): tool_apps_src/droplet (lib.js = MESDroplet rules + 18 levels + solver, node tests droplet-tests.js;
     # app.js = the page, canvas drawing, keyboard / touch / gamepad, stars + best times in localStorage). Original game, own art.
     "droplet": dict(title="MES Droplet", page_title="Droplet: Water, Ice and Steam Puzzle Platformer, Free Online",
                 tag="Be the water: flow, freeze and float to the seed.", accent="#0b6fb8", dark="#084f85", tint="#e3f1fc",
                 desc="A free physics puzzle platformer in your browser: play a drop of water that freezes into heavy, slippery ice and boils into rising steam. Drip through grates, flow through pipes, press switches and break cracked floors as ice, ride fans as steam, and reach the thirsty seed in 18 hand-made levels with stars, snowflakes and best times. Keyboard, touch and gamepad.",
                 meta_desc="Free puzzle platformer: a water drop that turns into ice and steam. Heaters, coolers, fans, pipes and switches across 18 levels with stars and best times.",
-                js_v="2"),
+                js_v="3", pre_js=["/main_js/hive.js?v=2", "/main_js/score-share.js?v=1"]),
     # MES Chess (2026-11-12): tool_apps_src/chess (lib.js = MESChess rules + engine + PGN + Hive protocol, also mes.fm/api/_chess-lib.js for api/chess.js:
     # cp after editing; view3d.js = the 3D board and venues (three.js on demand); app.js = the page + the computer's Web Worker). Tests: chess-tests.js, chess-api-tests.js.
     "chess": dict(title="MES Chess", page_title="Chess: Play Free Against the Computer, a Friend, Online or on Hive",
                 tag="Play chess in 2D or 3D, against anyone.", accent="#7a4a1e", dark="#5a3514", tint="#f5ead9",
                 desc="Play chess free against the computer at four levels, a friend on the same device, or someone online as a guest or on the Hive blockchain (live or correspondence), on a 2D board or a 3D board in a chess club, tournament hall, park or space. Chess960, King of the Hill and Three-check, clocks, hints, analysis, PGN and FEN.",
                 meta_desc="Free chess: play the computer at four levels, a friend, or online as a guest or on Hive. 2D or 3D boards, Chess960, clocks, hints, PGN and FEN.",
-                js_v="18", js_parts=["view3d.js"], pre_js=["/main_js/hive.js?v=2"]),
+                js_v="19", js_parts=["view3d.js"], pre_js=["/main_js/hive.js?v=2", "/main_js/score-share.js?v=1"]),
     "connect-four": dict(title="MES Connect Four", page_title="Connect Four: Play Free Against the Computer, a Friend or Online",
                 tag="Four in a row, and every variation.", accent="#1d4ed8", dark="#1e3a8a", tint="#e0e9ff",
                 desc="Play Connect Four free against the computer at several levels, a friend on the same device or someone online (as a guest or on the Hive blockchain), with variants: connect 3, 5 or 6, bigger and smaller boards, Pop Out, PopTen-style rules, misere, three players and your own size.",
-                js_v="2", pre_js=["/main_js/hive.js?v=2"]),
+                js_v="3", pre_js=["/main_js/hive.js?v=2", "/main_js/score-share.js?v=1"]),
     # MES Free Kicks & Penalties (2026-11-23): tool_apps_src/free-kick (lib.js = MESFreeKick physics + rules + computer + Hive protocol, also
     # mes.fm/api/_free-kick-lib.js for api/free-kick.js: cp after editing; view3d.js = FK3D). Tests: node tool_apps_src/free-kick-tests.js.
     "free-kick": dict(title="MES Free Kicks & Penalties", page_title="Free Kicks & Penalties: Curl It, Dip It, Beat the Keeper",
                 tag="Set pieces with real ball physics: kick, keep, play anyone.", accent="#1b7a3a", dark="#145c2b", tint="#dff1e4",
                 desc="Take free kicks from any spot, curl them around the wall or dip them over it, hit knuckleballs and win penalty shootouts. Real ball physics (drag, curl, dip, knuckle), a wall that can jump and a keeper that dives. Play the computer, a friend, someone online or a Hive user, as the kicker or the goalkeeper, in 3D or 2D.",
                 meta_desc="Free kicks and penalty shootouts with real ball physics: curl, dip, knuckleballs, a jumping wall and a diving keeper. Play the computer, a friend or online.",
-                js_v="7", js_parts=["view3d.js"], pre_js=["/main_js/hive.js?v=2"]),
+                js_v="8", js_parts=["view3d.js"], pre_js=["/main_js/hive.js?v=2", "/main_js/score-share.js?v=1"]),
     "poker": dict(title="MES Poker", page_title="Texas Hold'em Poker: Play Free and Calculate Your Odds",
                 tag="Play Hold'em, see your odds.", accent="#166534", dark="#14532d", tint="#dcf3e3",
                 desc="Play Texas Hold'em poker free against computer players with play money, plus a poker odds calculator: your chance to win against random hands, outs, pot odds and hand rankings, and your session statistics kept on your device.",

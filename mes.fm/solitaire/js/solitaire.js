@@ -788,12 +788,33 @@
 		celebrate();
 		var box = $("sl-after");
 		box.innerHTML = "<h3>You won!</h3><p>" + esc(M.VARIANTS[cur.v].name) + (cur.d ? " · today's daily deal" : " · deal " + esc(cur.seed)) + "</p><p>Time <b>" + M.fmtTime(t) + "</b> · " + cur.list.length + " moves" + (G.g !== "f" ? " · score <b>" + G.score + "</b>" : "") + (cur.u ? " · " + cur.u + " undo" + (cur.u > 1 ? "s" : "") : "") + "</p>" +
-			'<p><button type="button" class="tu-btn tu-btn--primary" id="sl-again">Deal again</button> <button type="button" class="tu-btn" id="sl-hivego">Save to Hive</button></p><div id="sl-hbox"></div>';
+			'<p><button type="button" class="tu-btn tu-btn--primary" id="sl-again">Deal again</button> <button type="button" class="tu-btn" id="sl-hivego">Save to Hive</button>' + (window.MESScoreShare ? ' <button type="button" class="tu-btn" id="sl-sharego">' + esc(MESScoreShare.label()) + "</button>" : "") + '</p><div id="sl-hbox"></div>';
 		box.hidden = false;
 		$("sl-again").addEventListener("click", function () { newDeal(); });
 		$("sl-hivego").addEventListener("click", function () { this.hidden = true; hiveBox(); });
+		if ($("sl-sharego")) { var won = { v: cur.v, g: G.g, d: cur.d, seed: cur.seed, t: M.fmtTime(t), n: cur.list.length, u: cur.u, sc: G.score }; $("sl-sharego").addEventListener("click", function () { shareScore(won); }); }
 		status("Solved in " + M.fmtTime(t) + ".");
 		renderStats();
+	}
+	/* the picture + text for "Share my score" (main_js/score-share.js) */
+	function shareScore(r) {
+		var name = M.VARIANTS[r.v].name, spider = r.g === "s", suits = spider ? M.VARIANTS[r.v].suits : 4;
+		MESScoreShare.open({
+			game: spider ? "spider-solitaire" : "solitaire", name: spider ? "MES Spider Solitaire" : "MES Solitaire", accent: "#15803d", icon: spider ? "/spider-solitaire/img/logo.png" : "/solitaire/img/logo.png", tag: "solitaire",
+			url: "https://mes.fm/" + (spider ? "spider-solitaire" : "solitaire") + "?v=" + r.v + (r.d ? "&daily=1" : "&s=" + encodeURIComponent(r.seed)),
+			title: "Solved in " + r.t, sub: name + (r.d ? ", daily deal " + r.d : ", deal " + r.seed),
+			stats: [["Moves", r.n], ["Undos", r.u || 0]].concat(r.g !== "f" ? [["Score", r.sc]] : []),
+			text: "🃏 I solved " + (r.d ? "today's daily deal of " : "") + name + " in " + r.t + " with " + r.n + " moves!",
+			board: { w: 23, h: 21, draw: function (c) {   // the four finished suits, kings on top
+				c.fillStyle = "#14693a"; c.fillRect(0, 0, 23, 21);
+				[0, 1, 2, 3].forEach(function (i) {
+					var s = suits === 1 ? 0 : suits === 2 ? i % 2 : i, x = 2 + (i % 2) * 10.4, y = 1.2 + Math.floor(i / 2) * 9.7, red = s === 1 || s === 2;
+					for (var k = 3; k >= 0; k--) { c.fillStyle = "#fff"; c.strokeStyle = "#8a94a0"; c.lineWidth = 0.08; c.beginPath(); c.rect(x + k * 0.7, y + k * 0.22, 6.2, 8.4); c.fill(); c.stroke(); }
+					c.fillStyle = red ? "#c81e1e" : "#16191d"; c.textAlign = "center"; c.textBaseline = "alphabetic";
+					c.font = "700 2.2px Georgia,serif"; c.fillText("K", x + 1.1, y + 2.2); c.font = "4.6px Georgia,serif"; c.fillText(M.SUITS[s] + "\uFE0E", x + 3.3, y + 6.6);
+				});
+			} }
+		});
 	}
 	function celebrate() {
 		if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;

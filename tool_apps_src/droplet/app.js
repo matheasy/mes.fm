@@ -101,6 +101,7 @@
 		else if (a === "next") load(G.i + 1);
 		else if (a === "show") load(G.i, { demo: true });
 		else if (a === "levels") openPick();
+		else if (a === "share") shareScore();
 	});
 	function pause(on) {
 		if (on && G.state === "play") { G.state = "pause"; showOv("<b>Paused</b><div class='dp-ovbtns'><button type='button' class='dp-ovbtn' data-a='resume'>▶ Resume</button><button type='button' class='dp-ovbtn dp-ovbtn--ghost' data-a='retry'>↺ Restart</button><button type='button' class='dp-ovbtn dp-ovbtn--ghost' data-a='levels'>☰ Levels</button></div>"); }
@@ -138,8 +139,20 @@
 				"<p>Time " + D.fmt(G.s.t) + " (par " + D.fmt(G.L.par) + ") · snowflakes " + nf + " / " + G.L.flakes.length + (nb && !demo ? " · <span class='dp-newbest'>new best</span>" : "") + "</p>" +
 				(demo ? "<p class='dp-ovsub'>A watched solution doesn't count. Now you try.</p>" : "") +
 				"<div class='dp-ovbtns'>" + (!last ? "<button type='button' class='dp-ovbtn' data-a='" + (demo ? "retry" : "next") + "'>" + (demo ? "▶ My turn" : "▶ Next level") + "</button>" : "") +
-				"<button type='button' class='dp-ovbtn dp-ovbtn--ghost' data-a='retry'>↺ Again</button><button type='button' class='dp-ovbtn dp-ovbtn--ghost' data-a='levels'>☰ Levels</button></div>");
+				"<button type='button' class='dp-ovbtn dp-ovbtn--ghost' data-a='retry'>↺ Again</button><button type='button' class='dp-ovbtn dp-ovbtn--ghost' data-a='levels'>☰ Levels</button>" + (!demo && window.MESScoreShare ? "<button type='button' class='dp-ovbtn dp-ovbtn--ghost' data-a='share'>" + MESScoreShare.label() + "</button>" : "") + "</div>");
 		}, 700);
+	}
+	/* the picture + text for "Share my score" (main_js/score-share.js) */
+	function shareScore() {
+		var lv = lvAt(G.i), st = D.stars(G.L, G.s), nf = 0, x = OX, y = OY, w = TS * G.L.W, h = TS * G.L.H; for (var i = 0; i < G.L.flakes.length; i++) if (G.s.flk & (1 << i)) nf++;
+		var shot = document.createElement("canvas"); shot.width = cv.width; shot.height = cv.height; shot.getContext("2d").drawImage(cv, 0, 0);
+		MESScoreShare.open({
+			game: "droplet", name: "MES Droplet", accent: "#0b6fb8", icon: "/droplet/img/logo.png", tag: "droplet", url: "https://mes.fm/droplet?level=" + (G.i + 1),
+			title: "★★★".slice(0, st) + "☆☆☆".slice(st), sub: "Level " + (G.i + 1) + ": " + lv.name,
+			stats: [["Time", D.fmt(G.s.t)], ["Par", D.fmt(G.L.par)]].concat(G.L.flakes.length ? [["Snowflakes", nf + " / " + G.L.flakes.length]] : []),
+			text: "💧 I finished level " + (G.i + 1) + " (" + lv.name + ") in " + D.fmt(G.s.t) + " with " + st + " star" + (st === 1 ? "" : "s") + " in MES Droplet!",
+			board: { w: w, h: h, draw: function (c) { c.drawImage(shot, x * DPR, y * DPR, w * DPR, h * DPR, 0, 0, w, h); } }
+		});
 	}
 	function lost() {
 		G.state = "lost";

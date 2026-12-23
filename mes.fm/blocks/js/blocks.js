@@ -1458,6 +1458,7 @@
 		h += '<div class="bk-res"><span>Lines <b>' + g.lines + "</b></span><span>Pieces <b>" + g.pieces + "</b></span><span>Pieces/s <b>" + g.pps().toFixed(2) + "</b></span><span>Quads <b>" + g.stats.quads + "</b></span><span>T-spins <b>" + (g.stats.tspins + g.stats.minis) + "</b></span><span>Best combo <b>" + Math.max(0, g.stats.maxCombo) + "</b></span><span>Time <b>" + B.fmtTime(g.endMs) + "</b></span></div>";
 		var rec = run.rec, btns = '<button type="button" class="tu-btn tu-btn--primary" data-a="again">▶︎ Play again</button><button type="button" class="tu-btn" data-a="replay">⟲ Watch replay</button><button type="button" class="tu-btn" data-a="copy">Copy result</button>';
 		if (rec && rec.mv) btns += '<button type="button" class="tu-btn" data-a="hive">⬢ Save to Hive</button>';
+		if (window.MESScoreShare) btns += '<button type="button" class="tu-btn" data-a="share">' + esc(MESScoreShare.label()) + "</button>";
 		h += '<div class="bk-abtns">' + btns + "</div>";
 		if (rec && !rec.mv) h += '<p class="tu-note">This game is too long to save every move to Hive, so it can not be checked for the leaderboard.</p>';
 		else if (rec && em === "m" && rec.lv !== 1) h += '<p class="tu-note">The Marathon leaderboard ranks games started at level 1. You can still save this one.</p>';
@@ -1475,7 +1476,26 @@
 			var g = run.g, txt = "MES Falling Blocks " + (B.MODES[g.mode] || {}).name + (run.daily ? " (daily " + run.daily + ")" : "") + ": " + (g.mode === "s" ? B.fmtTime(g.endMs) : B.fmtNum(g.score) + " points") + ", " + g.lines + " lines, " + g.pps().toFixed(2) + " pieces/s. https://mes.fm/blocks";
 			(navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { toast("Copied."); }, function () { toast(txt); });
 		} else if (a === "hive") hiveBox();
+		else if (a === "share") shareScore();
 	});
+	/* the picture + text for "Share my score" (main_js/score-share.js) */
+	function shareScore() {
+		var g = run.g; if (run.replay || run.state === "replay") g = run.replay ? run.replay.src : g;
+		var em = g.mode, md = (B.MODES[em] || {}).name || "", sprint = em === "s", won = g.over === "done", t = B.fmtTime(g.endMs), pts = B.fmtNum(g.score);
+		var board = g.board.slice();
+		MESScoreShare.open({
+			game: "blocks", name: "MES Falling Blocks", accent: "#6d28d9", icon: "/blocks/img/logo.png", tag: "fallingblocks",
+			url: "https://mes.fm/blocks?" + (run.daily ? "daily=1" : "mode=" + em + "&seed=" + encodeURIComponent(g.seed)),
+			title: sprint ? (won ? t : g.lines + " lines") : pts, sub: (run.daily ? "Daily race " + run.daily : sprint ? "Sprint" : md) + (sprint ? (won ? ", 40 lines" : ", topped out") : " points"),
+			stats: [["Lines", g.lines], ["Level", g.level], ["Time", t], ["Pieces", g.pieces], ["Pieces / s", g.pps().toFixed(2)], ["Quads", g.stats.quads]],
+			text: "🧱 " + (sprint ? (won ? "I cleared 40 lines in " + t : "I got " + g.lines + " of 40 lines") : "I scored " + pts + " points (" + g.lines + " lines, " + md + ")") + (run.daily ? " in today's daily race of" : " in") + " MES Falling Blocks!",
+			board: { w: 10, h: 20, draw: function (c) {
+				c.fillStyle = "#070a12"; c.fillRect(0, 0, 10, 20);
+				c.fillStyle = "rgba(255,255,255,.06)"; for (var i = 1; i < 20; i++) { c.fillRect(0, i, 10, 0.03); if (i < 10) c.fillRect(i, 0, 0.03, 20); }
+				for (var y = 0; y < 20; y++) for (var x = 0; x < 10; x++) { var v = board[(y + B.HID) * 10 + x]; if (!v) continue; c.fillStyle = B.COLORS[v]; c.fillRect(x + 0.04, y + 0.04, 0.92, 0.92); c.fillStyle = "rgba(255,255,255,.3)"; c.fillRect(x + 0.04, y + 0.04, 0.92, 0.14); c.fillStyle = "rgba(0,0,0,.25)"; c.fillRect(x + 0.04, y + 0.82, 0.92, 0.14); }
+			} }
+		});
+	}
 
 	/* ---------- replay ---------- */
 	function startReplay(speed) {
