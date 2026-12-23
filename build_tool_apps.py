@@ -1793,7 +1793,7 @@ APPS = {
     "installs": dict(title="MES App Installs", page_title="MES App Installs: Phone, Mac and Windows Downloads",
                 tag="How many people install the MES apps.", accent="#1d6fd1", dark="#1557b0", tint="#e8f0fe",
                 desc="Live install numbers for the free MES apps on iPhone and Android by day, app, country, device and version, plus downloads of the Mac and Windows apps and users of the browser extensions.",
-                js_v="12", no_ads=True, head_extra=PAGE3_HEAD),
+                js_v="13", no_ads=True, head_extra=PAGE3_HEAD),
     # How much do YouTubers make?: leaderboard of big channels with ESTIMATED ad revenue (companion of /youtubemoney, ad-free like it). Data = mes.fm/how-much-do-youtubers-make/data/channels.json
     # (update_youtuber_snapshot.py), live refresh = mes.fm/api/youtuber-stats.js; lib.js = maths + a copy of the calculator's RPM tables (node-testable:
     # tool_apps_src/how-much-do-youtubers-make-tests.js), app.js = UI. Wide page, no sidebar.
@@ -2158,6 +2158,13 @@ APPS = {
                 desc="A free anti-gravity racing game in your browser: fly a hover ship at over 400 km/h down four twisting, banked tracks with loops, corkscrews and tunnels, race five computer pilots at four levels or race the clock and the ghost of your best lap, with boost pads, airbrakes, slipstream, chase and cockpit cameras, keyboard, touch and gamepad controls, and a Hive leaderboard where every run is replayed and checked.",
                 meta_desc="Free 3D anti-gravity racing game: 500 km/h hover ships, loops and corkscrews, boost pads, computer racers, time trials with a ghost of your best lap.",
                 js_v="11", js_parts=["view3d.js"], pre_js=["/main_js/hive.js?v=2", "/main_js/score-share.js?v=1"]),
+    # MES Avatar (2026-12-23, mes.fm/avatar): dress-up avatar maker + village. tool_apps_src/avatar (kit/*.js -> make-kit.js -> mes.fm/main_js/avatar-kit.js, shared
+    # with other games; lib.js = words / photo / village model; scene.js = houses and furniture; app.js = the page). Tests: node tool_apps_src/avatar-tests.js.
+    "avatar": dict(title="MES Avatar", page_title="Avatar Maker: Create Your Own Avatar, Dress It Up and Build a Village",
+                tag="Make a person, dress them up, give them a home.", accent="#7c4dea", dark="#4f2ba8", tint="#efe7ff",
+                desc="Free avatar maker for kids and grown-ups: choose girl or boy and an age, then hundreds of hair styles, eyes, make-up, clothes, team shirts, shoes, bags, bottles, clickers, pets and cars in any colour, and bedazzle it with gems. Describe a person in words or by voice, or start from a photo that never leaves your device. Save every person, download profile pictures, swap codes with friends, and decorate houses in your own village.",
+                meta_desc="Free avatar maker: 50 hairstyles, clothes, team shirts, make-up, gems, pets and cars in any colour. Profile pictures, friend codes and a village to decorate.",
+                js_v="1", js_parts=["scene.js"], pre_js=["/main_js/avatar-kit.js?v=1", "/main_js/voice-input.js?v=1", "/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5", "/main_js/cloud-files.js?v=5"]),
     # MES Bubble Burst (2026-12-21, mes.fm/dyeburst; "MES Dyeburst" until 2026-12-23): bubble shooter whose coins repaint the bubbles. tool_apps_src/dyeburst (lib.js = MESDye rules + replay check,
     # byte-identical copy mes.fm/api/_dyeburst-lib.js for api/dyeburst.js; levels.js written by make-levels.js, every level solved by its bot). Tests: dyeburst-tests.js.
     "dyeburst": dict(title="MES Bubble Burst", page_title="Bubble Burst: Free Bubble Shooter Where Coins Repaint the Bubbles",

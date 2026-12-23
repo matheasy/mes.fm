@@ -67,6 +67,8 @@
       ios: "", extra: " (free kicks and penalties in 3D with real ball physics)" },
     brickbuilder: { name: "MES Brick Builder", pkg: "fm.mes.brickbuilder", key: "brickbuilderAppBannerHidden",
       ios: "", extra: " (build with 3D bricks, test bridges and crash brick cars)" },
+    avatar: { name: "MES Avatar", pkg: "fm.mes.avatar", key: "avatarAppBannerHidden",
+      ios: "", extra: " (make your own avatar, dress it up and build a village)" },
     dyeburst: { name: "MES Bubble Burst", pkg: "fm.mes.dyeburst", key: "dyeburstAppBannerHidden",
       ios: "", extra: " (a bubble game where your coins repaint the bubbles)" }
   };

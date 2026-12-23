@@ -1,0 +1,67 @@
+# MES Avatar
+
+App name (both stores): MES Avatar: Avatar Maker
+Subtitle (App Store, max 30): Dress up and build a village
+Category: App Store Entertainment (second: Graphics & Design); Play: App > Entertainment. Price: free. No ads, no in-app purchases, no tracking.
+Bundle id / package: fm.mes.avatar. Version 1.0 (1). Android signing key ~/keystores/avatar-release.jks (alias avatar; passwords in ~/keystores/avatar-keystore.properties.bak, never committed).
+
+## Short description (Play, max 80)
+
+Make your own avatar: hair, clothes, jerseys, pets, cars and a village. No ads.
+
+## Full description
+
+Make an avatar that looks like you, your friends or your grandpa, dress it up, and give it a home.
+
+• Start with a girl or a boy, a kid, a teen, a grown-up or a grandparent
+• Hair of every kind: buns, braids, curls, afros, short cuts, bald, and any colour you like
+• Eyes, brows, lips, lipstick, make-up, freckles, beards and glasses, all for anybody
+• Hundreds of clothes and things: tops, jackets, dresses, trousers, skirts, shoes, hats, bags, bottles, jewellery, bracelets and clicker keychains
+• Team shirts for countries and invented clubs, with your own number
+• Stick-on gems: put rhinestones wherever you want them
+• Pets, from cats and dogs to a unicorn, and a garage of cars and bikes in any colour
+• Build a village: choose houses, plant trees, park the car, bring your people and pets, then go inside and decorate the rooms
+• In a hurry? Say or type "a girl with long red hair, green eyes and a cat" and it is drawn. Or start from a picture: the app picks similar colours and hair
+• Save a profile picture: face, half or whole person, square or round, with or without a background
+• Share an avatar as a code. A friend pastes it and your avatar appears on their phone
+
+Everything you make is saved by itself on your own phone. Works offline. No ads, no account, no chat, no tracking, nothing to buy. A picture you start from is only looked at on the phone: it is never uploaded, stored or shared.
+
+Made by Math Easy Solutions (mes.fm).
+
+## Keywords (App Store, max 100)
+
+dress up,character,creator,profile picture,cartoon,doll,hair,fashion,jersey,pets,village,offline
+
+## Promotional text
+
+Hair, clothes, jerseys, pets, cars and a village of your own. Free, offline, no ads.
+
+## URLs
+
+Support: https://mes.fm/contact  Marketing: https://mes.fm/avatar  Privacy: https://mes.fm/privacy-policy#avatar-app
+
+## App Review notes
+
+1. SCREEN RECORDING: attached (avatar-recording.mp4), recorded in the iOS Simulator (iPhone 17), not on a physical device. It shows opening the app, making a person, changing clothes, making a person from typed words, the village and saving a picture. The app has no account registration (so nothing to delete), no purchases and no subscriptions.
+2. PURPOSE AND AUDIENCE: a cartoon avatar maker for a general audience. People make a character, dress it, save a profile picture and place characters in a small village.
+3. HOW TO USE: tap Girl or Boy, then an age. Tap the round pictures to change hair, clothes and so on. Words = describe a person by typing or speaking. Photo = start from a picture. Village = place houses, people, pets and cars; tap a house and "Go inside" to decorate it. No login or test file is needed; everything is open from the start.
+4. PERMISSIONS, each asked only when the feature is used: photos (add only) to save the finished picture; microphone and speech recognition for "Tap and talk", which uses on-device recognition only; camera only if the person chooses to take a picture in the system picker.
+5. PICTURES AND FACES: a chosen picture is read in memory on the device to pick hair, skin, eye and clothing colours, using simple colour measurements of the area the person marks. There is no face recognition or identification and no face data (no TrueDepth or ARKit), and nothing is stored, uploaded or shared. The result is a cartoon.
+6. FRIENDS: there is no server, feed, chat, search or public content. An avatar is a short code (look + made-up nickname) that a person sends with the normal share sheet and a friend pastes. Nicknames are filtered for rude words, links and phone numbers.
+7. EXTERNAL SERVICES: none for the features; the app works offline. mes.fm and Apple's public iTunes lookup only tell the app whether a newer version exists. No AI services, no ads, no analytics.
+8. MATERIAL: the characters and clothes are our own vector drawings; club teams, brands and logos are invented, country shirts only use the country's name and colours. The icon and category buttons were made for this app with an image generator.
+9. REGIONS: the app works the same in every region, in English.
+
+## Questionnaires
+
+App Store age rating: nothing applies (4+). Not in Apple's Kids category (About has links to our site). Privacy label: Data Not Collected.
+Play data safety: no data collected or shared.
+
+## Pictures
+
+ios/: icon-1024.png, iphone-1..5.png (1320 x 2868), iphone63-1..5.png (1206 x 2622). android/: icon-512.png, feature-1024x500.png, phone-1..5.png. Made with `node store/raw.mjs` and app-screenshots/render-set.mjs (top of raw.mjs).
+
+## Store state
+
+2026-12-23: App Store 6851374973, 1.0 build 2 submitted (Waiting for Review, automatic release). Google Play 4976022714044704166, closed testing Alpha, code 1.
