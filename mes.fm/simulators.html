@@ -530,7 +530,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 		<!-- APPS-NAV --><nav class="mes-anav" data-cur="simulators" aria-label="MES apps"><a href="/calculators">Calculators</a> <a href="/tools">Tools</a> <a href="/games">Games</a> <a href="/simulators">Simulators</a> <a href="/mobile-apps">Mobile Apps</a> <a href="/desktop-apps">Desktop Apps</a> <a href="/browser">Extensions</a> <a href="/all">All apps</a></nav><script src="/main_js/apps-nav.js"></script><!-- /APPS-NAV -->
 		<div class="hub-filter">
 			<input type="search" id="hub-search" placeholder="Search simulators&hellip;" aria-label="Search simulators" autocomplete="off">
-			<div class="hub-chips" id="hub-chips"><button type="button" data-c="all" aria-pressed="true">All (51)</button><button type="button" data-c="space" aria-pressed="false">Space, time &amp; relativity (10)</button><button type="button" data-c="fields" aria-pressed="false">Light, fields &amp; quantum (17)</button><button type="button" data-c="motion" aria-pressed="false">Motion, materials &amp; building (12)</button><button type="button" data-c="life" aria-pressed="false">Body, brain &amp; AI (8)</button><button type="button" data-c="math" aria-pressed="false">Fractals &amp; math (3)</button><button type="button" data-c="more" aria-pressed="false">More simulations (1)</button></div>
+			<div class="hub-chips" id="hub-chips"><button type="button" data-c="all" aria-pressed="true">All (56)</button><button type="button" data-c="space" aria-pressed="false">Space, time &amp; relativity (10)</button><button type="button" data-c="fields" aria-pressed="false">Light, fields &amp; quantum (19)</button><button type="button" data-c="motion" aria-pressed="false">Motion, materials &amp; building (14)</button><button type="button" data-c="life" aria-pressed="false">Body, brain &amp; AI (8)</button><button type="button" data-c="math" aria-pressed="false">Fractals &amp; math (3)</button><button type="button" data-c="more" aria-pressed="false">More simulations (2)</button></div>
 		</div>
 		<section class="hub-cat" data-cat="space" id="space-0">
 			<h2 class="hub-cat__title">Space, time &amp; relativity</h2>
@@ -621,43 +621,59 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<h2 class="hub-cat__title">Light, fields &amp; quantum</h2>
 		<table class="tbl tbl--stack">
 			<tr class="calc-row">
-				<td class="calc-container"><a class="calc-link" href="https://mes.fm/electromagnetic-fields-simulator">
+				<td class="calc-container"><a class="calc-link" href="https://mes.fm/circuit-simulator">
+					<div class="calc__img-container"><img class="calc__img" src="img/circuit-simulator-logo.png?v=1" alt="MES Circuit Simulator logo" width="88" height="88"></div>
+					<div class="calc__text">
+						<span class="calc__text--title">Circuit Simulator</span>
+						<span class="calc__text--desc">Drag batteries, bulbs, resistors, switches and meters onto a board, join them with wires and watch the current flow. Every voltage and current shown.</span>
+					</div></a>
+		        </td>
+				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/electromagnetic-fields-simulator">
 					<div class="calc__img-container"><img class="calc__img" src="img/electromagnetic-fields-simulator-logo.png?v=1" alt="MES Electromagnetic Fields Simulator logo" width="88" height="88"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">Electromagnetic Fields Simulator</span>
 						<span class="calc__text--desc">Place charges and wires and see field lines, Gauss's law and Ampère's law, steer a particle through E and B fields, and watch Maxwell's equations make waves reflect, refract and diffract.</span>
 					</div></a>
 		        </td>
-				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/grounding-rod-simulator">
+			</tr>
+			<tr class="calc-row">
+				<td class="calc-container"><a class="calc-link" href="https://mes.fm/grounding-rod-simulator">
 					<div class="calc__img-container"><img class="calc__img" src="img/grounding-rod-simulator-logo.png?v=2" alt="MES Ground Rod Simulator logo" width="88" height="88"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">Ground Rod &amp; Earthing Simulator</span>
 						<span class="calc__text--desc">Find a ground rod's resistance for your soil, see why a rod doesn't trip a breaker, model lightning step voltage and static discharge, and read the grounding rules for your region.</span>
 					</div></a>
 		        </td>
-			</tr>
-			<tr class="calc-row">
-				<td class="calc-container"><a class="calc-link" href="https://mes.fm/hologram">
+				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/hologram">
 					<div class="calc__img-container"><img class="calc__img" src="img/hologram-logo.png?v=2" alt="MES Hologram Simulator logo" width="88" height="88"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">Hologram Simulator</span>
 						<span class="calc__text--desc">Record interference fringes live, play the hologram back with real wave optics, see parallax and the twin image, compare hologram types and compute a phase hologram of your drawing.</span>
 					</div></a>
 		        </td>
-				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/home-wiring">
+			</tr>
+			<tr class="calc-row">
+				<td class="calc-container"><a class="calc-link" href="https://mes.fm/home-wiring">
 					<div class="calc__img-container"><img class="calc__img" src="img/home-wiring-logo.png?v=1" alt="MES Home Wiring Simulator logo" width="88" height="88"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">Home Wiring Simulator</span>
 						<span class="calc__text--desc">See how a house is wired: switches, stairway switches, overloads that trip the breaker, short circuits, GFCI / RCD shock protection and solar panels.</span>
 					</div></a>
 		        </td>
-			</tr>
-			<tr class="calc-row">
-				<td class="calc-container"><a class="calc-link" href="https://mes.fm/hutchison-effect-simulator">
+				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/hutchison-effect-simulator">
 					<div class="calc__img-container"><img class="calc__img" src="img/hutchison-effect-simulator-logo.png?v=2" alt="MES Hutchison Effect Simulator logo" width="88" height="88"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">Hutchison Effect Simulator</span>
 						<span class="calc__text--desc">Lay out John Hutchison's lab of Tesla coils, Van de Graaff, RF and spark gaps, see where the fields cross and watch samples levitate, bend like jelly, fracture and glow.</span>
+					</div></a>
+		        </td>
+			</tr>
+			<tr class="calc-row">
+				<td class="calc-container"><a class="calc-link" href="https://mes.fm/lens-mirror-simulator">
+					<div class="calc__img-container"><img class="calc__img" src="img/lens-mirror-simulator-logo.png?v=1" alt="MES Lens &amp; Mirror Simulator logo" width="88" height="88"></div>
+					<div class="calc__text">
+						<span class="calc__text--title">Lens &amp; Mirror Simulator</span>
+						<span class="calc__text--desc">Drag an object in front of a lens or curved mirror and see the rays form the image: where it is, how big, real or virtual.</span>
 					</div></a>
 		        </td>
 				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/negative-index">
@@ -827,11 +843,27 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 		        </td>
 			</tr>
 			<tr class="calc-row">
-				<td class="calc-container"><a class="calc-link" href="https://mes.fm/luders-bands">
+				<td class="calc-container"><a class="calc-link" href="https://mes.fm/hookes-law-simulator">
+					<div class="calc__img-container"><img class="calc__img" src="img/hookes-law-simulator-logo.png?v=1" alt="MES Hooke&#39;s Law &amp; Springs Simulator logo" width="88" height="88"></div>
+					<div class="calc__text">
+						<span class="calc__text--title">Hooke&#39;s Law &amp; Springs Simulator</span>
+						<span class="calc__text--desc">Hang masses on springs in series and parallel, plot force against extension, find the elastic limit, then let go and time the bounce.</span>
+					</div></a>
+		        </td>
+				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/luders-bands">
 					<div class="calc__img-container"><img class="calc__img" src="img/luders-bands-logo.png?v=2" alt="MES Lüders Band Simulator logo" width="88" height="88"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">Lüders Band Simulator</span>
 						<span class="calc__text--desc">Pull a mild steel bar and watch the yield band run along it at 55° while the force stays flat. Notches, machine stiffness, strain ageing.</span>
+					</div></a>
+		        </td>
+			</tr>
+			<tr class="calc-row">
+				<td class="calc-container"><a class="calc-link" href="https://mes.fm/projectile-motion-simulator">
+					<div class="calc__img-container"><img class="calc__img" src="img/projectile-motion-simulator-logo.png?v=1" alt="MES Projectile Motion Simulator logo" width="88" height="88"></div>
+					<div class="calc__text">
+						<span class="calc__text--title">Projectile Motion Simulator</span>
+						<span class="calc__text--desc">Drag an arrow to throw a ball. Range, height and time worked out step by step, with or without air, on Earth, the Moon or Mars.</span>
 					</div></a>
 		        </td>
 				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/gta-stunt-jump-simulator">
@@ -968,6 +1000,13 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<div class="calc__text">
 						<span class="calc__text--title">Multibody Dynamics Simulator</span>
 						<span class="calc__text--desc">Linkages, a slider-crank engine, gears, belts and chains, a car suspension, a robot arm and Newton's cradle: build machines from rigid parts and plot every joint force, torque and energy.</span>
+					</div></a>
+		        </td>
+				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/school-physics">
+					<div class="calc__img-container"><img class="calc__img" src="img/school-physics-logo.png?v=1" alt="MES School Physics logo" width="88" height="88"></div>
+					<div class="calc__text">
+						<span class="calc__text--title">School Physics</span>
+						<span class="calc__text--desc">Every GCSE, A-Level and high school physics topic with a simulator or calculator to try. Tick off what you know.</span>
 					</div></a>
 		        </td>
 			</tr>

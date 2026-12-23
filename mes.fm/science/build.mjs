@@ -353,6 +353,15 @@ const PAGES = [
     tileLabel: "Time Dilation Simulator",
   },
   {
+    // Tile only: links to the School Physics hub (topic checklist + simulators). Icon = img/school-physics-icon.jpg.
+    slug: "school-physics",
+    section: "tools",
+    href: "/school-physics",
+    iconVersion: 1,
+    tileOnly: true,
+    tileLabel: "School Physics",
+  },
+  {
     // Tile only: no page is written; links to the tool. Icon = img/orbit-simulator-icon.jpg (the user's Grok tile art).
     slug: "orbit-simulator",
     section: "tools",

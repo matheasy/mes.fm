@@ -5,13 +5,22 @@
   <link>https://mes.fm/tools</link>
   <description>New free calculators and tools on mes.fm.</description>
   <language>en</language>
-  <lastBuildDate>Wed, 23 Dec 2026 07:17:03 GMT</lastBuildDate>
+  <lastBuildDate>Wed, 23 Dec 2026 07:18:06 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/tools.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>New MES Calculators &amp; Tools</title><link>https://mes.fm/tools</link></image>
   <podcast:guid>d20538e6-7ed6-5439-8d17-06a28a7778f2</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Lens &amp; Mirror Simulator</title>
+    <link>https://mes.fm/lens-mirror-simulator</link>
+    <guid isPermaLink="true">https://mes.fm/lens-mirror-simulator</guid>
+    <pubDate>Wed, 23 Dec 2026 07:18:06 GMT</pubDate>
+    <category>Calculators</category>
+    <description>Drag an object in front of a lens or curved mirror and see the rays form the image: where it is, how big, real or virtual.</description>
+    <media:thumbnail url="https://mes.fm/img/lens-mirror-simulator-logo.png"/>
+  </item>
   <item>
     <title>Hooke&#x27;s Law &amp; Springs Simulator</title>
     <link>https://mes.fm/hookes-law-simulator</link>
@@ -452,15 +461,6 @@
     <category>Tools</category>
     <description>Clicks per second for mouse, taps (every finger counts) or Space bar; 1 to 100 s, chart, best scores, world record.</description>
     <media:thumbnail url="https://mes.fm/img/click-test-logo.png"/>
-  </item>
-  <item>
-    <title>MES Mail</title>
-    <link>https://mes.fm/email</link>
-    <guid isPermaLink="true">https://mes.fm/email</guid>
-    <pubDate>Tue, 17 Nov 2026 22:34:38 GMT</pubDate>
-    <category>Tools</category>
-    <description>Quantum-safe encrypted email between Hive accounts: threads, replies, Sent folder and a classic memo reader. No server, no sign-up.</description>
-    <media:thumbnail url="https://mes.fm/img/email-logo.png"/>
   </item>
 </channel>
 </rss>

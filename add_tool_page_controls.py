@@ -403,6 +403,11 @@ TOOLS = [  # (directory, compact-bar title[, home path of the site the page belo
     ("orbit-simulator", "Orbit Simulator"),
     ("space-shuttle-simulator", "Space Shuttle Simulator"),   # 2026-11-19
     ("redshift-simulator", "Redshift Simulator"),
+    ("projectile-motion-simulator", "Projectile Motion Simulator"),
+    ("circuit-simulator", "Circuit Simulator"),
+    ("hookes-law-simulator", "Hooke's Law & Springs Simulator"),
+    ("lens-mirror-simulator", "Lens & Mirror Simulator"),
+    ("school-physics", "School Physics"),
     ("metric-tensor", "Metric Tensor Explorer"),
     ("black-hole-simulator", "Black Hole Simulator"),   # also built by build_tool_apps.py (tools sidebar collection, dark stages, four tabs)
     ("light-in-a-medium", "Light in a Medium"),   # also built by build_tool_apps.py (tools sidebar collection, dark stage)

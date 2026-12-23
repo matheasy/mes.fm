@@ -5,13 +5,22 @@
   <link>https://mes.fm</link>
   <description>New calculators, tools, posts, livestreams and videos from MES.</description>
   <language>en</language>
-  <lastBuildDate>Wed, 23 Dec 2026 07:17:03 GMT</lastBuildDate>
+  <lastBuildDate>Wed, 23 Dec 2026 07:18:06 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/everything.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>Everything new on MES</title><link>https://mes.fm</link></image>
   <podcast:guid>03507b1a-39b2-589d-a981-78282814b3f3</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Lens &amp; Mirror Simulator</title>
+    <link>https://mes.fm/lens-mirror-simulator</link>
+    <guid isPermaLink="true">https://mes.fm/lens-mirror-simulator</guid>
+    <pubDate>Wed, 23 Dec 2026 07:18:06 GMT</pubDate>
+    <category>Calculators</category>
+    <description>Drag an object in front of a lens or curved mirror and see the rays form the image: where it is, how big, real or virtual.</description>
+    <media:thumbnail url="https://mes.fm/img/lens-mirror-simulator-logo.png"/>
+  </item>
   <item>
     <title>Hooke&#x27;s Law &amp; Springs Simulator</title>
     <link>https://mes.fm/hookes-law-simulator</link>
@@ -722,15 +731,6 @@
     <category>Hutchison Effect</category>
     <description>ln this video I have uploaded another very rare 1994 interview of John Hutchison on the Elaine Smitha Show titled: The Hutchison Effect Exciting the…</description>
     <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23tbrij4LhcjoC8vZTX69q7ZidGBR1i2Nbxx1mpf2q82LNCtcjJL6VYnU65tYZrrmWr63.jpeg"/>
-  </item>
-  <item>
-    <title>John Hutchison Interview on the Elaine Smitha Show (2000): Levitation</title>
-    <link>https://mes.fm/hutchison-elaine-smitha-levitation</link>
-    <guid isPermaLink="true">https://mes.fm/hutchison-elaine-smitha-levitation</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>Hutchison Effect</category>
-    <description>In this video I have uploaded a rare 2000 interview of John Hutchison on the Elaine Smith Show titled: Levitation Anti Gravity Research.</description>
-    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23xATjo4sfsJvzMiEwYyFembNHLLfi12WkLGoovdVy16MZuQZjVaMF4q1cfqMDdLAoL9R.jpeg"/>
   </item>
 </channel>
 </rss>
