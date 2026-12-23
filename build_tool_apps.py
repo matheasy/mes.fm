@@ -545,7 +545,7 @@ APPS = {
                    tag="See which plants need a look today, how to care for 64 house plants, and what is wrong with a sick one.", accent="#2f7d3b", dark="#215a2a", tint="#e4f3e6",
                    desc="Free house plant care with no account: add your plants and get a check-the-soil day that learns from what you find, reminders in your phone's calendar, a guide to 64 house plants with light, water and pet safety from named sources, a picture symptom checker, and a light and pot size helper.",
                    meta_desc="Free plant care: when to check and water each house plant, a sourced guide to 64 plants with pet safety, a picture symptom checker and light help.",
-                   js_v="1", js_parts=["data.js"], pre_js=["/main_js/select-search.js?v=1", "/main_js/cloud-files.js?v=3"]),
+                   js_v="2", js_parts=["data.js"], pre_js=["/main_js/select-search.js?v=1", "/main_js/cloud-files.js?v=3"]),
     # MES How a Car Works (2026-11-30, mes.fm/how-a-car-works): 16 interactive lessons, one system at a time (engine, ignition, fuel, cooling, oil, electrics,
     # manual / automatic gearboxes, differential, brakes + ABS, steering, suspension, tyres, EV / hybrid, exhaust). Own SVG drawings; lib.js = MESHow (pure maths,
     # tests tool_apps_src/how-a-car-works-tests.js); lessons in lessons1-3.js (window.HCW_DEFS), page core app.js. Progress in localStorage. Keeps ads.
