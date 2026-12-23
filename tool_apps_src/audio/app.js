@@ -925,7 +925,7 @@
 	function helpRender() {
 		var pb = $("au-pbody"); if (panel !== "help" || !pb) return;
 		var own = Object.keys(ownKeys).length;
-		pb.innerHTML = '<div class="au-help-tools"><span class="au-note">' + T("Click a key to change it, then press the new key (Delete = no key, Esc = cancel).") + '</span>' + (own ? '<button type="button" class="au-btn au-btn--sm" data-reset="all">' + T("Reset all keys") + '</button>' : "") + '</div><div class="au-help">' +
+		pb.innerHTML = '<div class="au-help-tools"><span class="au-note">' + T("Click a key to change it, then press the new key (Delete = no key, Esc = cancel).") + '</span>' + (own ? '<button type="button" class="au-btn au-btn--sm" data-reset="all">' + T("Reset all keys") + '</button>' : "") + '</div>' + (window.MESKeys && /^en/i.test(document.documentElement.lang || "en") ? MESKeys.tick() : "") + '<div class="au-help">' +
 			FIXED.map(function (x) { return '<div class="is-fixed"><span>' + esc(x[1]) + '</span><kbd title="' + esc(T("This key cannot be changed")) + '">' + esc(x[0]) + '</kbd></div>'; }).join("") +
 			KEYACTS.map(function (a) {
 				var mine = Array.isArray(ownKeys[a.id]), ks = keysOf(a), btns = (ks.length ? ks : [""]).map(function (k) { return '<button type="button" class="au-kbb' + (mine ? " is-own" : "") + '" data-id="' + a.id + '" title="' + esc(T("Change this key")) + '">' + esc(k ? keyLabel(k) : T("no key")) + '</button>'; }).join("");

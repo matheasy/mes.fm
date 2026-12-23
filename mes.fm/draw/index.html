@@ -219,6 +219,8 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 	.tu-btn {cursor:pointer;padding:0.5em 0.95em;border-radius:0.35em;border:0.125em solid var(--accent);background:#fff;color:var(--accent);font-size:0.9em;line-height:1.1;}
 	.tu-btn:hover {background:var(--accent);color:#fff;}
 	.tu-btn--primary {background:var(--accent);color:#fff;}
+	.tu a.tu-btn--primary, .tu a.tu-btn--primary:hover {color:#fff;}   /* a link styled as the main button: ".tu a" made it accent on accent */
+	body.dark-mode .tu a.tu-btn--primary, body.dark-mode .tu a.tu-btn--primary:hover {color:#0b1416;}
 	.tu-btn--primary:hover {background:var(--accent-dark);border-color:var(--accent-dark);}
 	.tu-btn--ghost {border-color:#c3c9d2;color:#555;}
 	.tu-btn--ghost:hover {background:#eef1f5;color:#222;border-color:#c3c9d2;}
@@ -989,6 +991,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<p class="dr-status" id="dr-status"></p>
 		</div>
 		<p class="tu-note dr-keys"><b>Tips:</b> hold <kbd>Shift</kbd> for straight lines, squares and circles, <kbd>Alt</kbd> to draw a shape from its centre. <kbd>Space</kbd> + drag (or two fingers) moves around, <kbd>Ctrl</kbd> + wheel or pinch zooms. Keys: <kbd>V</kbd> select, <kbd>B</kbd> brush, <kbd>E</kbd> eraser, <kbd>S</kbd> shape, <kbd>R</kbd> rectangle, <kbd>O</kbd> circle, <kbd>A</kbd> arrow, <kbd>L</kbd> line, <kbd>T</kbd> text, <kbd>F</kbd> paint bucket, <kbd>I</kbd> colour picker, <kbd>H</kbd> hand, <kbd>[</kbd> <kbd>]</kbd> size. Everything is saved in this browser as you go; nothing is uploaded.</p>
+		<div class="tu-note" data-mes-kntick></div>
 		<div class="tu-toast dr-toast" id="dr-toast" role="status" aria-live="polite"></div>
 
 		<div class="tu-seo">
@@ -1081,7 +1084,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/cloud-files.js?v=3" defer></script><script src="/draw/js/draw.js?v=7" defer></script>
+	<script src="/main_js/key-names.js?v=1" defer></script><script src="/main_js/cloud-files.js?v=3" defer></script><script src="/draw/js/draw.js?v=8" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit
