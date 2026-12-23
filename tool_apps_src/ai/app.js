@@ -1291,6 +1291,7 @@
 		if (!BET) {
 			var why = { cut: T("The answer was cut off at its length."), cant: T("It says it can't answer, or is not sure."), loop: T("It repeats itself."), thin: T("It is very short for this question."), hard: T("A small model on a hard question: check the answer.") }[weak];
 			h = (why ? "<span>💡 " + why + "</span> " : "") + '<button type="button" class="ai-mini" data-bet="open">⬆ ' + T("Not good enough? Ask a better model") + "</button>";
+			if (simmerOk(i)) h += ' <button type="button" class="ai-mini" data-bet="simmer" title="' + esc(T("The same free model checks and rewrites its own answer. Uses 1 free message.")) + '">♨ ' + T("Improve this answer (free)") + ' <span class="ai-sub">' + T("{n}/{m} left", { n: FREEST.left, m: FREEST.perDay }) + "</span></button>";
 		} else {
 			var free = betterIsFree(i, BET.k), q = BET.q;
 			h = '<div class="ai-betrow"><label class="ai-opt"><span>' + T("Ask this question again with") + '</span><select class="tu-input" data-native id="ai-betsel">' + i.list.map(function (k) { return '<option value="' + k + '"' + (k === BET.k ? " selected" : "") + ">" + esc(modelName(k)) + "</option>"; }).join("") + "</select></label>" +
@@ -1306,6 +1307,13 @@
 		BETEL.className = "ai-better" + (weak && !BET ? " is-weak" : "") + (BET ? " is-open" : "");
 		if (BETEL._h !== h) { BETEL._h = h; BETEL.innerHTML = h; }
 		return BETEL;
+	}
+	/* "Simmer" (2026-12-22): a free online model improves its own answer, one free message per click, at most SIMMER_MAX times per question.
+	   The first answer stays folded under the new one, like after a better model. */
+	function simmerDraft(i) { return betterDraft(i).concat([{ role: "assistant", content: i.am.content }, { role: "user", content: A.SIMMER }]); }
+	function simmerOk(i) {
+		return !!(A.MODELS[i.am.model] && A.MODELS[i.am.model].free && !A.isLocal(i.am.model) && FREEST.on && who() && FREEST.left > 0 && A.simmerLeft(i.am) > 0 && !hasFiles(i.c.msgs)
+			&& A.safeTokens(A.systemFor(i.am.model, LANG), simmerDraft(i)) <= A.FREE.maxIn);
 	}
 	function betterQuote() {
 		var i = betterInfo(), u = who(), me = ++betN; if (!i || !BET) return;
@@ -1334,6 +1342,7 @@
 		var i = betterInfo(), u = who(); if (!i) return;
 		if (a === "close") { BET = null; betN++; renderLog(); return; }
 		if (a === "open") { BET = { c: i.c.id, n: i.n, am: i.am, k: i.list[0] }; betterQuote(); var s = $("ai-betsel"); if (s) s.focus({ preventScroll: true }); $("ai-log").scrollTop = $("ai-log").scrollHeight; return; }
+		if (a === "simmer") { if (u && simmerOk(i)) { var sd = simmerDraft(i), sk = i.am.model; BET = null; i.am.simmer = (i.am.simmer || 0) + 1; sendFree(i.c, sd, i.um.content, u, sk, { um: i.um, am: i.am }); } return; }
 		if (a !== "go" || !BET || !u) return;
 		if (betterIsFree(i, BET.k)) { var fk = BET.k; BET = null; sendFree(i.c, betterDraft(i), i.um.content, u, fk, { um: i.um, am: i.am }); return; }
 		var q = BET.q, k = BET.k, len = BET.len;
@@ -2108,7 +2117,7 @@
 			["ai-in", "ai-prompt", "ai-vprompt", "ag-in"].forEach(function (id) {
 				var ta = document.getElementById(id); if (!ta || !window.MESVoiceIn) return;
 				MESVoiceIn.add(ta, { className: "ai-mic", onFinal: function (t) {
-					t = String(t || "").trim(); if (!t) return;
+					t = String(t || "").trim(); if (LANG === "en") t = A.cleanSpeech(t); if (!t) return;   // "um" is a word in German / Portuguese, so English pages only
 					var v = ta.value; ta.value = v + (v && !/\s$/.test(v) ? " " : "") + t; ta.focus();
 					ta.dispatchEvent(new Event("input", { bubbles: true }));
 				} });

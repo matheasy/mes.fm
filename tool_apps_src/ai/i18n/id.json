@@ -636,6 +636,8 @@
   "{n} free answer so far: about {p} HBD saved compared with Claude.": "{n} jawaban gratis sejauh ini: hemat sekitar {p} HBD dibanding Claude.",
   "{n} free answers so far: about {p} HBD saved compared with Claude.": "{n} jawaban gratis sejauh ini: hemat sekitar {p} HBD dibanding Claude.",
   "{n}/{m} left": "sisa {n}/{m}",
-  "✨ Auto (free first)": "✨ Otomatis (gratis dulu)"
+  "✨ Auto (free first)": "✨ Otomatis (gratis dulu)",
+  "Improve this answer (free)": "Perbaiki jawaban ini (gratis)",
+  "The same free model checks and rewrites its own answer. Uses 1 free message.": "Model gratis yang sama memeriksa dan menulis ulang jawabannya sendiri. Memakai 1 pesan gratis."
  }
 }

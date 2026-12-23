@@ -636,6 +636,8 @@
   "{n} free answer so far: about {p} HBD saved compared with Claude.": "到目前为止 {n} 个免费回答：与 Claude 相比约节省 {p} HBD。",
   "{n} free answers so far: about {p} HBD saved compared with Claude.": "到目前为止 {n} 个免费回答：与 Claude 相比约节省 {p} HBD。",
   "{n}/{m} left": "剩余 {n}/{m}",
-  "✨ Auto (free first)": "✨ 自动（免费优先）"
+  "✨ Auto (free first)": "✨ 自动（免费优先）",
+  "Improve this answer (free)": "改进这个回答（免费）",
+  "The same free model checks and rewrites its own answer. Uses 1 free message.": "由同一个免费模型检查并重写自己的回答。使用 1 条免费消息。"
  }
 }

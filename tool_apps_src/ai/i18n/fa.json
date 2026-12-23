@@ -636,6 +636,8 @@
   "{n} free answer so far: about {p} HBD saved compared with Claude.": "تا اینجا {n} پاسخ رایگان: حدود {p} HBD صرفه‌جویی نسبت به Claude.",
   "{n} free answers so far: about {p} HBD saved compared with Claude.": "تا اینجا {n} پاسخ رایگان: حدود {p} HBD صرفه‌جویی نسبت به Claude.",
   "{n}/{m} left": "{n}/{m} مانده",
-  "✨ Auto (free first)": "✨ خودکار (اول رایگان)"
+  "✨ Auto (free first)": "✨ خودکار (اول رایگان)",
+  "Improve this answer (free)": "بهتر کردن این پاسخ (رایگان)",
+  "The same free model checks and rewrites its own answer. Uses 1 free message.": "همان مدل رایگان پاسخ خودش را بررسی و بازنویسی می‌کند. ۱ پیام رایگان مصرف می‌شود."
  }
 }

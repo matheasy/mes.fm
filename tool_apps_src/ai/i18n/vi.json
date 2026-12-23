@@ -636,6 +636,8 @@
   "{n} free answer so far: about {p} HBD saved compared with Claude.": "{n} câu trả lời miễn phí đến nay: tiết kiệm khoảng {p} HBD so với Claude.",
   "{n} free answers so far: about {p} HBD saved compared with Claude.": "{n} câu trả lời miễn phí đến nay: tiết kiệm khoảng {p} HBD so với Claude.",
   "{n}/{m} left": "còn {n}/{m}",
-  "✨ Auto (free first)": "✨ Tự động (miễn phí trước)"
+  "✨ Auto (free first)": "✨ Tự động (miễn phí trước)",
+  "Improve this answer (free)": "Cải thiện câu trả lời này (miễn phí)",
+  "The same free model checks and rewrites its own answer. Uses 1 free message.": "Chính mô hình miễn phí đó kiểm tra và viết lại câu trả lời của mình. Dùng 1 tin nhắn miễn phí."
  }
 }

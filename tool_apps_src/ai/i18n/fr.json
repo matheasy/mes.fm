@@ -636,6 +636,8 @@
   "{n} free answer so far: about {p} HBD saved compared with Claude.": "{n} réponse gratuite jusqu'ici : environ {p} HBD économisés par rapport à Claude.",
   "{n} free answers so far: about {p} HBD saved compared with Claude.": "{n} réponses gratuites jusqu'ici : environ {p} HBD économisés par rapport à Claude.",
   "{n}/{m} left": "{n}/{m} restants",
-  "✨ Auto (free first)": "✨ Auto (gratuit d'abord)"
+  "✨ Auto (free first)": "✨ Auto (gratuit d'abord)",
+  "Improve this answer (free)": "Améliorer cette réponse (gratuit)",
+  "The same free model checks and rewrites its own answer. Uses 1 free message.": "Le même modèle gratuit vérifie et réécrit sa propre réponse. Utilise 1 message gratuit."
  }
 }

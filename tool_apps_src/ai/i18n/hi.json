@@ -636,6 +636,8 @@
   "{n} free answer so far: about {p} HBD saved compared with Claude.": "अब तक {n} मुफ़्त जवाब: Claude के मुकाबले करीब {p} HBD की बचत।",
   "{n} free answers so far: about {p} HBD saved compared with Claude.": "अब तक {n} मुफ़्त जवाब: Claude के मुकाबले करीब {p} HBD की बचत।",
   "{n}/{m} left": "{n}/{m} बाकी",
-  "✨ Auto (free first)": "✨ ऑटो (पहले मुफ़्त)"
+  "✨ Auto (free first)": "✨ ऑटो (पहले मुफ़्त)",
+  "Improve this answer (free)": "इस उत्तर को बेहतर बनाएँ (मुफ़्त)",
+  "The same free model checks and rewrites its own answer. Uses 1 free message.": "वही मुफ़्त मॉडल अपना उत्तर जाँचकर दोबारा लिखता है। 1 मुफ़्त संदेश लगता है।"
  }
 }

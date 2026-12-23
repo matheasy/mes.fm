@@ -636,6 +636,8 @@
   "{n} free answer so far: about {p} HBD saved compared with Claude.": "Бесплатных ответов: {n}. Сэкономлено около {p} HBD по сравнению с Claude.",
   "{n} free answers so far: about {p} HBD saved compared with Claude.": "Бесплатных ответов: {n}. Сэкономлено около {p} HBD по сравнению с Claude.",
   "{n}/{m} left": "осталось {n}/{m}",
-  "✨ Auto (free first)": "✨ Авто (сначала бесплатно)"
+  "✨ Auto (free first)": "✨ Авто (сначала бесплатно)",
+  "Improve this answer (free)": "Улучшить этот ответ (бесплатно)",
+  "The same free model checks and rewrites its own answer. Uses 1 free message.": "Та же бесплатная модель проверяет и переписывает свой ответ. Расходует 1 бесплатное сообщение."
  }
 }

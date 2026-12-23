@@ -6,7 +6,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `911-3d.md`: MES 9/11 3D
 - `911spooks.md`: 9/11 Spooks hub; 9/11 Spooks Database; 9/11 Truth ↔ Spooks nav
 - `ads.md`: MES Ads money page; MES Premium income on /ads + hbd-no-ads mirror
-- `ai.md`: MES AI; MES AI: Auto, free first; MES AI: 🧭 Browser tasks + MES AI Helper extension
+- `ai.md`: MES AI; MES AI: Auto, free first; MES AI: 🧭 Browser tasks + MES AI Helper extension; Improve this answer + dictation clean-up
 - `aj-books.md`: Andrew Johnson's 9/11 books; AJ books low-res pictures
 - `animal-personality.md`: Animal Personality test
 - `app-screenshots.md`: MES App Store Screenshot Maker

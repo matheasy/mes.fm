@@ -76,6 +76,9 @@ eq(A.splitThink("Plain answer"), { text: "Plain answer", think: false }, "no thi
   eq(["What is the capital of France?", "who is Taylor Swift", "let me know = ok", "Write a polite email to my landlord"].map((t) => A.judgeQuestion(t).hard), [false, false, false, false], "easy questions");
   eq(["fix this: ```x```", "solve x^2 = 4", "résous cette équation", "докажи теорему", "证明这个定理", "x ".repeat(700), "Compare these two contracts in detail"].map((t) => A.judgeQuestion(t).kind), ["code", "math", "math", "math", "math", "long", "deep"], "hard questions, several languages");
   eq(["I'm sorry, but I can't help with that.", "I’m not sure about that", "No puedo responder a eso", "Ich kann das leider nicht beantworten", "Я не знаю", "我无法回答", "لا أعرف", "नहीं, मुझे नहीं पता"].map((t) => A.judgeAnswer("hi", t, "end_turn", "qwen")), Array(8).fill("cant"), "an answer that says it can't, in several languages");
+  eq([A.simmerLeft({}), A.simmerLeft({ simmer: 2 }), A.simmerLeft({ simmer: 9 })], [3, 1, 0], "improve: three rounds at most");
+  eq(["um what is uh the the capital of France", "Um, so I I think, erm, it is", "he had had enough, no no", "the umbrella hums", "uh 5 5 6"].map(A.cleanSpeech),
+    ["what is the capital of France", "so I think, it is", "he had had enough, no no", "the umbrella hums", "5 5 6"], "dictation clean-up");
   eq(A.judgeAnswer("hi", "Paris is the capital of France.", "end_turn", "local1b"), null, "a fine answer is not called weak");
   eq(A.judgeAnswer("hi", "A long ans", "max_tokens", "qwen"), "cut", "cut off at its length");
   eq(A.judgeAnswer("hi", "The same line is written again.\n".repeat(5), "end_turn", "local1b"), "loop", "a small model going in circles");

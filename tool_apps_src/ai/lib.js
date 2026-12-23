@@ -630,6 +630,15 @@
   // an answer that says it can't / doesn't know, in the page's languages (looked for near its start only)
   var CANT_RE = /\b(?:i(?:'m| am) (?:not sure|unable|sorry,? but i)|i (?:can(?:'|no)t|do not|don't) (?:help|assist|answer|know|have (?:access|enough)|provide|do that)|as an ai|beyond my|no puedo|lo siento|não (?:posso|sei|consigo)|desculpe|je ne (?:peux|sais) pas|ich (?:kann|weiß)[^.]{0,30} nicht|es tut mir leid|yapamam|bilmiyorum|saya tidak (?:bisa|tahu|dapat)|maaf)\b|no sé|désolé|üzgünüm|я не (?:могу|знаю)|к сожалению|我(?:无法|不能|不知道|不确定)|抱歉|मैं नहीं|मुझे नहीं पता|माफ़ करें|tôi không (?:thể|biết)|xin lỗi|لا أستطيع|لا أعرف|آسف|عذر[اً]|نمی‌?توانم|نمی‌?دانم|متأسف/i;
   /* does an answer look weak? -> null or "cut" | "cant" | "loop" | "thin" | "hard" (a small model on a hard question) */
+  /* "Improve this answer": sent as the next message after the model's own answer; the reply replaces it */
+  var SIMMER_MAX = 3, SIMMER = "Improve your last answer. Check it for mistakes, gaps and unclear parts, fix them, and keep what was right. Answer in the same language as before. Write only the improved answer itself: no comments about what you changed.";
+  function simmerLeft(am) { return Math.max(0, SIMMER_MAX - ((am && am.simmer) || 0)); }
+  /* dictated text: "um", "uh", "erm" and words said twice in a row are dropped ("had had" / "that that" can be right, so they stay) */
+  function cleanSpeech(t) {
+    var s = String(t || "").replace(/(^|[\s,])(?:u+m+|u+h+|e+r+m+|h+m+m+|uh-huh)(?=[\s,.?!]|$),?/gi, "$1");
+    s = s.replace(/(^|\s)([^\s,.?!]+)((?:\s+\2)+)(?=[\s,.?!]|$)/gi, function (m, a, w) { return /^(had|that|very|no|yes|bye|ha|\d.*)$/i.test(w) ? m : a + w; });
+    return s.replace(/\s+([,.?!])/g, "$1").replace(/[ \t]{2,}/g, " ").replace(/^[\s,]+/, "").trim();
+  }
   function judgeAnswer(question, answer, stop, k) {
     var a = String(answer || "").replace(/[’‘]/g, "'").trim(), q = judgeQuestion(question);
     if (!a || stop === "stopped" || stop === "refusal") return null;
@@ -903,6 +912,6 @@
     AGENT: AGENT, AGENT_TOOLS: AGENT_TOOLS, AGENT_TOOL_NAMES: AGENT_TOOL_NAMES, agentSystem: agentSystem, agentQuote: agentQuote, agentStepWorst: agentStepWorst, agentStepCost: agentStepCost, agentMaxOut: agentMaxOut,
     checkAgentMessages: checkAgentMessages, cleanAgentMessages: cleanAgentMessages, agentTrimImages: agentTrimImages, agentRisky: agentRisky, agentStepText: agentStepText,
     LOCAL: LOCAL, LOCAL_WHY: LOCAL_WHY, isLocal: isLocal, localCheck: localCheck, localTrim: localTrim, splitThink: splitThink,
-    AUTO: AUTO, stepOf: stepOf, judgeQuestion: judgeQuestion, judgeAnswer: judgeAnswer, autoPick: autoPick, betterThan: betterThan, savedSoFar: savedSoFar
+    AUTO: AUTO, stepOf: stepOf, judgeQuestion: judgeQuestion, judgeAnswer: judgeAnswer, SIMMER: SIMMER, simmerLeft: simmerLeft, cleanSpeech: cleanSpeech, autoPick: autoPick, betterThan: betterThan, savedSoFar: savedSoFar
   };
 });

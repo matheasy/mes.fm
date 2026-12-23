@@ -636,6 +636,8 @@
   "{n} free answer so far: about {p} HBD saved compared with Claude.": "Şimdiye kadar {n} ücretsiz yanıt: Claude'a göre yaklaşık {p} HBD tasarruf.",
   "{n} free answers so far: about {p} HBD saved compared with Claude.": "Şimdiye kadar {n} ücretsiz yanıt: Claude'a göre yaklaşık {p} HBD tasarruf.",
   "{n}/{m} left": "{n}/{m} kaldı",
-  "✨ Auto (free first)": "✨ Oto (önce ücretsiz)"
+  "✨ Auto (free first)": "✨ Oto (önce ücretsiz)",
+  "Improve this answer (free)": "Bu yanıtı iyileştir (ücretsiz)",
+  "The same free model checks and rewrites its own answer. Uses 1 free message.": "Aynı ücretsiz model kendi yanıtını kontrol edip yeniden yazar. 1 ücretsiz mesaj kullanır."
  }
 }

@@ -630,6 +630,15 @@
   // an answer that says it can't / doesn't know, in the page's languages (looked for near its start only)
   var CANT_RE = /\b(?:i(?:'m| am) (?:not sure|unable|sorry,? but i)|i (?:can(?:'|no)t|do not|don't) (?:help|assist|answer|know|have (?:access|enough)|provide|do that)|as an ai|beyond my|no puedo|lo siento|não (?:posso|sei|consigo)|desculpe|je ne (?:peux|sais) pas|ich (?:kann|weiß)[^.]{0,30} nicht|es tut mir leid|yapamam|bilmiyorum|saya tidak (?:bisa|tahu|dapat)|maaf)\b|no sé|désolé|üzgünüm|я не (?:могу|знаю)|к сожалению|我(?:无法|不能|不知道|不确定)|抱歉|मैं नहीं|मुझे नहीं पता|माफ़ करें|tôi không (?:thể|biết)|xin lỗi|لا أستطيع|لا أعرف|آسف|عذر[اً]|نمی‌?توانم|نمی‌?دانم|متأسف/i;
   /* does an answer look weak? -> null or "cut" | "cant" | "loop" | "thin" | "hard" (a small model on a hard question) */
+  /* "Improve this answer": sent as the next message after the model's own answer; the reply replaces it */
+  var SIMMER_MAX = 3, SIMMER = "Improve your last answer. Check it for mistakes, gaps and unclear parts, fix them, and keep what was right. Answer in the same language as before. Write only the improved answer itself: no comments about what you changed.";
+  function simmerLeft(am) { return Math.max(0, SIMMER_MAX - ((am && am.simmer) || 0)); }
+  /* dictated text: "um", "uh", "erm" and words said twice in a row are dropped ("had had" / "that that" can be right, so they stay) */
+  function cleanSpeech(t) {
+    var s = String(t || "").replace(/(^|[\s,])(?:u+m+|u+h+|e+r+m+|h+m+m+|uh-huh)(?=[\s,.?!]|$),?/gi, "$1");
+    s = s.replace(/(^|\s)([^\s,.?!]+)((?:\s+\2)+)(?=[\s,.?!]|$)/gi, function (m, a, w) { return /^(had|that|very|no|yes|bye|ha|\d.*)$/i.test(w) ? m : a + w; });
+    return s.replace(/\s+([,.?!])/g, "$1").replace(/[ \t]{2,}/g, " ").replace(/^[\s,]+/, "").trim();
+  }
   function judgeAnswer(question, answer, stop, k) {
     var a = String(answer || "").replace(/[’‘]/g, "'").trim(), q = judgeQuestion(question);
     if (!a || stop === "stopped" || stop === "refusal") return null;
@@ -903,7 +912,7 @@
     AGENT: AGENT, AGENT_TOOLS: AGENT_TOOLS, AGENT_TOOL_NAMES: AGENT_TOOL_NAMES, agentSystem: agentSystem, agentQuote: agentQuote, agentStepWorst: agentStepWorst, agentStepCost: agentStepCost, agentMaxOut: agentMaxOut,
     checkAgentMessages: checkAgentMessages, cleanAgentMessages: cleanAgentMessages, agentTrimImages: agentTrimImages, agentRisky: agentRisky, agentStepText: agentStepText,
     LOCAL: LOCAL, LOCAL_WHY: LOCAL_WHY, isLocal: isLocal, localCheck: localCheck, localTrim: localTrim, splitThink: splitThink,
-    AUTO: AUTO, stepOf: stepOf, judgeQuestion: judgeQuestion, judgeAnswer: judgeAnswer, autoPick: autoPick, betterThan: betterThan, savedSoFar: savedSoFar
+    AUTO: AUTO, stepOf: stepOf, judgeQuestion: judgeQuestion, judgeAnswer: judgeAnswer, SIMMER: SIMMER, simmerLeft: simmerLeft, cleanSpeech: cleanSpeech, autoPick: autoPick, betterThan: betterThan, savedSoFar: savedSoFar
   };
 });
 
@@ -3387,6 +3396,7 @@
 		if (!BET) {
 			var why = { cut: T("The answer was cut off at its length."), cant: T("It says it can't answer, or is not sure."), loop: T("It repeats itself."), thin: T("It is very short for this question."), hard: T("A small model on a hard question: check the answer.") }[weak];
 			h = (why ? "<span>💡 " + why + "</span> " : "") + '<button type="button" class="ai-mini" data-bet="open">⬆ ' + T("Not good enough? Ask a better model") + "</button>";
+			if (simmerOk(i)) h += ' <button type="button" class="ai-mini" data-bet="simmer" title="' + esc(T("The same free model checks and rewrites its own answer. Uses 1 free message.")) + '">♨ ' + T("Improve this answer (free)") + ' <span class="ai-sub">' + T("{n}/{m} left", { n: FREEST.left, m: FREEST.perDay }) + "</span></button>";
 		} else {
 			var free = betterIsFree(i, BET.k), q = BET.q;
 			h = '<div class="ai-betrow"><label class="ai-opt"><span>' + T("Ask this question again with") + '</span><select class="tu-input" data-native id="ai-betsel">' + i.list.map(function (k) { return '<option value="' + k + '"' + (k === BET.k ? " selected" : "") + ">" + esc(modelName(k)) + "</option>"; }).join("") + "</select></label>" +
@@ -3402,6 +3412,13 @@
 		BETEL.className = "ai-better" + (weak && !BET ? " is-weak" : "") + (BET ? " is-open" : "");
 		if (BETEL._h !== h) { BETEL._h = h; BETEL.innerHTML = h; }
 		return BETEL;
+	}
+	/* "Simmer" (2026-12-22): a free online model improves its own answer, one free message per click, at most SIMMER_MAX times per question.
+	   The first answer stays folded under the new one, like after a better model. */
+	function simmerDraft(i) { return betterDraft(i).concat([{ role: "assistant", content: i.am.content }, { role: "user", content: A.SIMMER }]); }
+	function simmerOk(i) {
+		return !!(A.MODELS[i.am.model] && A.MODELS[i.am.model].free && !A.isLocal(i.am.model) && FREEST.on && who() && FREEST.left > 0 && A.simmerLeft(i.am) > 0 && !hasFiles(i.c.msgs)
+			&& A.safeTokens(A.systemFor(i.am.model, LANG), simmerDraft(i)) <= A.FREE.maxIn);
 	}
 	function betterQuote() {
 		var i = betterInfo(), u = who(), me = ++betN; if (!i || !BET) return;
@@ -3430,6 +3447,7 @@
 		var i = betterInfo(), u = who(); if (!i) return;
 		if (a === "close") { BET = null; betN++; renderLog(); return; }
 		if (a === "open") { BET = { c: i.c.id, n: i.n, am: i.am, k: i.list[0] }; betterQuote(); var s = $("ai-betsel"); if (s) s.focus({ preventScroll: true }); $("ai-log").scrollTop = $("ai-log").scrollHeight; return; }
+		if (a === "simmer") { if (u && simmerOk(i)) { var sd = simmerDraft(i), sk = i.am.model; BET = null; i.am.simmer = (i.am.simmer || 0) + 1; sendFree(i.c, sd, i.um.content, u, sk, { um: i.um, am: i.am }); } return; }
 		if (a !== "go" || !BET || !u) return;
 		if (betterIsFree(i, BET.k)) { var fk = BET.k; BET = null; sendFree(i.c, betterDraft(i), i.um.content, u, fk, { um: i.um, am: i.am }); return; }
 		var q = BET.q, k = BET.k, len = BET.len;
@@ -4204,7 +4222,7 @@
 			["ai-in", "ai-prompt", "ai-vprompt", "ag-in"].forEach(function (id) {
 				var ta = document.getElementById(id); if (!ta || !window.MESVoiceIn) return;
 				MESVoiceIn.add(ta, { className: "ai-mic", onFinal: function (t) {
-					t = String(t || "").trim(); if (!t) return;
+					t = String(t || "").trim(); if (LANG === "en") t = A.cleanSpeech(t); if (!t) return;   // "um" is a word in German / Portuguese, so English pages only
 					var v = ta.value; ta.value = v + (v && !/\s$/.test(v) ? " " : "") + t; ta.focus();
 					ta.dispatchEvent(new Event("input", { bubbles: true }));
 				} });
