@@ -1145,6 +1145,12 @@
 		cmpValues: cmpValues, matchFilter: matchFilter, viewRows: viewRows, tableFileFilters: tableFileFilters, fitRowPt: fitRowPt, fitColPx: fitColPx, fitScope: fitScope, FILTER_OPS: FILTER_OPS,
 		fmtBytes: fmtBytes, kindOf: kindOf, baseName: baseName, safeSheetName: safeSheetName
 	};
+	/* names of keys in the page's texts, where "Ctrl" (also "Ctrl+S (Cmd+S)", "Ctrl / Cmd") is the main key: mode "" = as written,
+	   "mac" = Cmd / Option, "pc" = a PC (Windows) keyboard plugged into a Mac, whose Windows key is Cmd */
+	api.keyText = function (s, mode) {
+		if (!mode) return s; var main = mode === "pc" ? "Windows" : "Cmd";
+		return String(s).replace(/ \(Cmd(\+\w+)?\)/g, "").replace(/\bCtrl \/ Cmd\b/g, "Ctrl").replace(/\b(Ctrl|Cmd)\b/g, main).replace(/\bAlt\b/g, mode === "pc" ? "Alt" : "Option");
+	};
 	if (typeof module === "object" && module.exports) { module.exports = api; require("./formulas.js").install(api); require("./edit.js").install(api); }
 	else root.MESXL = api;
 })(typeof window !== "undefined" ? window : this);

@@ -11,7 +11,7 @@
 	var X = window.MESXL, KEY = "mes-excel:v1";
 	var SHEETJS = "/main_js/sheetjs/0.20.3/xlsx.full.min.js";
 	var RH = 24, CHH = 24, MAXH = 12e6, ZM = 1;   // ZM = zoom (1 = 100%): rows, columns and cell text scale; headers stay put
-	var S = { freeze: true, remember: true, zoom: 100 };
+	var S = { freeze: true, remember: true, zoom: 100, pckb: false };   // pckb = a PC keyboard on a Mac (key names)
 	try { var sv = JSON.parse(localStorage.getItem(KEY)); if (sv) for (var k in S) if (sv[k] != null) S[k] = sv[k]; } catch (e) { /* ignore */ }
 	function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } }
 
@@ -33,7 +33,16 @@
 		var lm = err && curLocked() && document.querySelector("#xl-lockov .xl-pwmsg"); if (lm) { lm.className = "xl-pwmsg is-err"; lm.innerHTML = html; }
 	}
 	function download(blob, name) { var a = document.createElement("a"), u = URL.createObjectURL(blob); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 5000); }
-	function toast(msg) { var t = document.createElement("div"); t.className = "tu-toast tu-toast--show"; t.textContent = msg; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2600); }
+	/* key names: on a Mac the page's Ctrl is Cmd, or the Windows key of a PC keyboard (tick in the Keys window) */
+	function kMode() { return !/Mac|iPhone|iPad/.test(navigator.platform || "") ? "" : S.pckb ? "pc" : "mac"; }
+	function kT(s) { return X.keyText(s, kMode()); }
+	var kWas = new WeakMap();
+	function paintKeyNames() {
+		if (!kMode()) return;
+		app.querySelectorAll("[title]").forEach(function (el) { if (el.id === "xl-undo" || el.id === "xl-autosave" || el.closest(".xl-kbg")) return; var w = kWas.get(el); if (w == null && /\bCtrl\b/.test(el.title)) kWas.set(el, w = el.title); if (w != null) el.title = kT(w); });
+		app.querySelectorAll("[role=menuitem] > small").forEach(function (el) { var w = kWas.get(el); if (w == null && /\bCtrl\b/.test(el.textContent)) kWas.set(el, w = el.textContent); if (w != null) el.textContent = kT(w); });
+	}
+	function toast(msg) { msg = kT(msg); var t = document.createElement("div"); t.className = "tu-toast tu-toast--show"; t.textContent = msg; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2600); }
 	var nf = function (n) { return Number(n).toLocaleString(); };
 
 	/* ---------- state ---------- */
@@ -759,7 +768,7 @@
 		pvAutoSoon();
 	}
 	function pushUndo(op) { undo.push(op); if (undo.length > 200) undo.shift(); var structs = undo.filter(function (o) { return o.k === "struct"; }); if (structs.length > 12) undo.splice(undo.indexOf(structs[0]), 1); redo = []; undoBtns(); }
-	function undoBtns() { $("xl-undo").disabled = !undo.length; $("xl-redo").disabled = !redo.length; $("xl-undo").title = undo.length ? "Undo " + (undo[undo.length - 1].label || "") + " (Ctrl+Z)" : "Undo (Ctrl+Z)"; }
+	function undoBtns() { $("xl-undo").disabled = !undo.length; $("xl-redo").disabled = !redo.length; $("xl-undo").title = undo.length ? "Undo " + (undo[undo.length - 1].label || "") + kT(" (Ctrl+Z)") : kT("Undo (Ctrl+Z)"); }
 	function doUndo(isRedo) {
 		if (editing) cancelEdit();
 		var from = isRedo ? redo : undo, to = isRedo ? undo : redo, op = from.pop();
@@ -2009,7 +2018,7 @@
 		var b = $("xl-autosave"); if (!b) return;
 		var on = !!(cloud && file && wb && cloud.linked(file) && cloud.auto());
 		b.setAttribute("aria-checked", String(on)); b.hidden = !wb;
-		b.title = on ? "AutoSave is on: changes are saved to " + (cloud.link(file) || {}).name + " by themselves. Click to turn it off." : cloud && file && cloud.linked(file) ? "AutoSave is off: press Ctrl+S (Cmd+S) or Save to write changes to " + (cloud.link(file) || {}).name + ". Click to turn it on." : "AutoSave: pick a file (OneDrive, Dropbox, iCloud folder...) and every change is saved there by itself, like Excel.";
+		b.title = on ? "AutoSave is on: changes are saved to " + (cloud.link(file) || {}).name + " by themselves. Click to turn it off." : cloud && file && cloud.linked(file) ? "AutoSave is off: press " + kT("Ctrl+S (Cmd+S)") + " or Save to write changes to " + (cloud.link(file) || {}).name + ". Click to turn it on." : "AutoSave: pick a file (OneDrive, Dropbox, iCloud folder...) and every change is saved there by itself, like Excel.";
 	}
 	$("xl-autosave").onclick = function () {
 		if (!wb || !cloud) return;
@@ -2564,7 +2573,7 @@
 			if (res.lost && res.lost.length && !f.lossyOk) { lossyAsk(f, res.lost); var er = new Error("Not saved: it would drop " + res.lost.join(", ") + "."); er.code = "other"; er.lost = res.lost; throw er; }
 			return res.bytes instanceof Uint8Array ? res.bytes : new Uint8Array(res.bytes); });
 	}
-	var cloud = window.MESCloud ? window.MESCloud.attach({
+	var cloud = window.MESCloud ? window.MESCloud.attach({ keyText: kT,
 		app: "excel", folder: "MES Apps/Excel", extra: function () { return wb ? '<p><button type="button" class="mcl-b" data-a="x" data-x="hist">&#128339; Version history</button> earlier saved versions, kept in this browser</p>' : ""; }, onExtra: function (a) { if (a === "hist") { var q = document.querySelector("#mcl-dlg [data-a=close]"); if (q) q.click(); verOpen(); } }, what: "spreadsheet", defExt: "xlsx", btnClass: "xl-btn", before: $("xl-fname"), replaces: true, toast: toast, autoSwitch: false,
 		exts: [".xlsx", ".xlsm", ".xls", ".xlsb", ".ods", ".csv", ".tsv"],
 		accept: [{ description: "Spreadsheet", accept: { "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [".xlsx"], "application/vnd.ms-excel.sheet.macroEnabled.12": [".xlsm"], "application/vnd.ms-excel": [".xls"], "application/vnd.oasis.opendocument.spreadsheet": [".ods"], "text/csv": [".csv"], "text/tab-separated-values": [".tsv"] } }],
@@ -4419,10 +4428,10 @@
 		var R = selRect(), nr = R.r2 - R.r1 + 1, ncl = R.c2 - R.c1 + 1, ar = actualRow(sel.ar), T = ar != null ? anyTableAt(ar, sel.ac) : null, sf = isSF();
 		var rows = nr > 1 ? nr + " rows" : "row", cols = ncl > 1 ? ncl + " columns" : "column";
 		var it = [];
-		var add = function (label, act, key, off) { it.push('<button type="button" role="menuitem" data-ca="' + act + '"' + (off ? " disabled" : "") + "><span>" + label + "</span>" + (key ? "<kbd>" + key + "</kbd>" : "") + "</button>"); };
+		var add = function (label, act, key, off) { it.push('<button type="button" role="menuitem" data-ca="' + act + '"' + (off ? " disabled" : "") + "><span>" + label + "</span>" + (key ? "<kbd>" + kT(key) + "</kbd>" : "") + "</button>"); };
 		var hr = function () { it.push("<hr>"); }, head = function (t) { it.push('<div class="xl-cmh">' + t + "</div>"); };
 		var lnk = where === "cell" && ar != null ? cellLink(getCell(ar, sel.ac)) : null;
-		if (lnk) { add("Open link in a new tab", "olink", kMac ? "Cmd+click" : "Ctrl+click"); add("Copy link", "clink"); hr(); }
+		if (lnk) { add("Open link in a new tab", "olink", "Ctrl+click"); add("Copy link", "clink"); hr(); }
 		add("Cut", "cut", "Ctrl+X"); add("Copy", "copy", "Ctrl+C"); add("Paste", "paste", "Ctrl+V"); add("Paste values only", "pastev");
 		hr();
 		if (where !== "col") { add("Insert " + (nr > 1 && where === "row" ? nr + " rows" : "row") + " above", "row-above", "Ctrl+Shift+="); add("Insert " + (nr > 1 && where === "row" ? nr + " rows" : "row") + " below", "row-below"); }
@@ -4557,7 +4566,7 @@
 		return (e.ctrlKey || e.metaKey ? "Ctrl+" : "") + (e.altKey ? "Alt+" : "") + (e.shiftKey && !sym ? "Shift+" : "") + k;
 	}
 	var kMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || "");
-	function kLabel(n) { return (kMac ? n.replace(/^Ctrl\+/, "Cmd+") : n).replace(/ArrowDown/, "↓").replace(/ArrowUp/, "↑").replace(/ArrowLeft/, "←").replace(/ArrowRight/, "→").replace(/PageDown/, "Page Down").replace(/PageUp/, "Page Up").replace(/ContextMenu/, "Menu key").replace(/\+(?=.)/g, " + "); }
+	function kLabel(n) { return kT(n).replace(/ArrowDown/, "↓").replace(/ArrowUp/, "↑").replace(/ArrowLeft/, "←").replace(/ArrowRight/, "→").replace(/PageDown/, "Page Down").replace(/PageUp/, "Page Up").replace(/ContextMenu/, "Menu key").replace(/\+(?=.)/g, " + "); }
 	function kParse(n) {
 		var p = n === "Ctrl++" ? ["Ctrl", "+"] : n.split("+"), key = p.pop(); if (key === "" ) key = "+";
 		if (key === "Space") key = " "; else if (/^[A-Z]$/.test(key)) key = key.toLowerCase();
@@ -4566,7 +4575,7 @@
 	function kRefused(n) {
 		if (/^(Shift\+)?(ArrowDown|ArrowUp|ArrowLeft|ArrowRight|Tab|Enter|Escape)$/.test(n)) return kLabel(n) + " always moves / types in the sheet, so it can't be used.";
 		if (/^Ctrl\+[CXV]$/.test(n)) return kLabel(n) + " is copy / cut / paste and stays that way.";
-		if (/^(Shift\+)?(.|Space)$/.test(n)) return "A key on its own types into the cell. Hold Ctrl (Cmd) or Alt with it, or use an F key.";
+		if (/^(Shift\+)?(.|Space)$/.test(n)) return kT("A key on its own types into the cell. Hold Ctrl (Cmd) or Alt with it, or use an F key.");
 		if (/^(Shift|Control|Alt|Meta|CapsLock)$/.test(n.split("+").pop())) return "";
 		return null;
 	}
@@ -4592,9 +4601,10 @@
 		var wait = null, note = "", q = "", back = document.activeElement;
 		var box = document.createElement("div"); box.className = "xl-kbg"; box.innerHTML =
 			'<div class="xl-kdlg" role="dialog" aria-modal="true" aria-labelledby="xl-kt"><h3 id="xl-kt">Keyboard shortcuts</h3>' +
-			'<p class="xl-ksub">Click a key, then press the new one (with Ctrl / Cmd or Alt, or an F key). <b>+ key</b> gives an action a second key, &times; removes one. A key does one thing only: taking a key that is in use moves it here. ' + (kMac ? 'On a Mac “Cmd” is the ⌘ key (the Windows key on a PC keyboard); Ctrl works too.' : 'On a Mac, Cmd works as Ctrl.') + '</p>' +
+			'<p class="xl-ksub" data-kt></p>' +
+			(kMac ? '<label class="xl-kpc"><input type="checkbox" data-kpc> I use a PC keyboard on this Mac (show its key names)</label>' : "") +
 			'<input type="search" class="xl-in xl-ksearch" placeholder="Find an action or a key…" aria-label="Find an action or a key">' +
-			'<p class="xl-knote" role="status" hidden></p><div class="xl-klist"></div><p class="xl-ksub">' + esc(KFIXEDTXT) + '</p>' +
+			'<p class="xl-knote" role="status" hidden></p><div class="xl-klist"></div><p class="xl-ksub" data-kf></p>' +
 			'<div class="xl-krow2"><button type="button" class="xl-btn" data-k="reset">Reset all</button><span class="xl-grow"></span><button type="button" class="xl-btn xl-btn--primary" data-k="done">Done</button></div></div>';
 		app.appendChild(box); kDlg = box;
 		var list = box.querySelector(".xl-klist"), noteEl = box.querySelector(".xl-knote"), srch = box.querySelector(".xl-ksearch");
@@ -4613,6 +4623,8 @@
 				if (d[2] !== grp) { grp = d[2]; h += "<h4>" + esc(grp) + "</h4>"; }
 				h += row(d);
 			});
+			box.querySelector("[data-kt]").innerHTML = kT("Click a key, then press the new one (with Ctrl / Cmd or Alt, or an F key).") + " <b>+ key</b> gives an action a second key, &times; removes one. A key does one thing only: taking a key that is in use moves it here." + (kMac ? "" : " On a Mac, Cmd works as Ctrl.");
+			box.querySelector("[data-kf]").textContent = kT(KFIXEDTXT);
 			list.innerHTML = h || '<p class="xl-ksub">Nothing matches.</p>';
 			noteEl.textContent = note; noteEl.hidden = !note;
 			box.querySelector('[data-k="reset"]').disabled = !Object.keys(kCustom).length;
@@ -4647,11 +4659,12 @@
 			else if (b.classList.contains("xl-krst")) { delete kCustom[a]; var m = kMap(); kDef(a)[3].forEach(function (x) { var o = m[x]; if (o && o !== a) kSet(o, kKeys(o).filter(function (y) { return y !== x; })); }); kSave(); wait = null; note = ""; }
 			paint();
 		});
+		var pcb = box.querySelector("[data-kpc]"); if (pcb) { pcb.checked = S.pckb; pcb.onchange = function () { S.pckb = this.checked; save(); wait = null; paint(); paintKeyNames(); undoBtns(); autoPaint(); if (cloud) cloud.refresh(); }; }
 		srch.addEventListener("input", function () { q = this.value.trim(); wait = null; paint(); });
 		srch.addEventListener("keydown", function (e) { e.stopPropagation(); });
 		paint(); srch.focus();
 	}
-	$("xl-keys").onclick = openKeys;
+	$("xl-keys").onclick = openKeys; paintKeyNames(); undoBtns();
 	window.MESExcelDebug = { get wb() { return wb; }, get views() { return views; }, insertRows: insertRows, lockTab: function (i) { lockTab(tabs[i || 0]); }, lockAll: lockAll, xlsxBytes: function (bt) { return xlsxBytes(bt || "xlsx"); }, painterPick: painterPick, stepSheet: stepSheet, get tabs() { return tabs; }, switchTab: switchTab, closeTab: closeTab, sessionSave: sessionSave, flushAutosave: flushAutosave, get sel() { return sel; }, openBytes: openBytes, setCells: setCells, pasteText: pasteText, get stale() { return stale; }, select: select, actualRow: actualRow,
 		xlsxBytes: xlsxBytes, setFreeze: setFreeze, showSheet: showSheet, drawObjects: drawObjects, draw: draw, autoFit: autoFit, cellAct: cellAct, doUndo: doUndo };
 })();

@@ -1033,7 +1033,7 @@
 				else if (l.code === "offline") { cls = "is-due"; t = "⚠ Offline: not saved"; }
 				else if (l.code) { cls = "is-err"; t = "⚠ Not saved"; }
 				else if (l.remote) { cls = "is-due"; t = "⚠ Newer version elsewhere"; }
-				else if (cfg.dirty(d)) { cls = "is-due"; t = prefs.auto ? "● Unsaved · saving soon" : "● Unsaved · Ctrl+S saves"; }
+				else if (cfg.dirty(d)) { cls = "is-due"; t = prefs.auto ? "● Unsaved · saving soon" : (cfg.keyText || String)("● Unsaved · Ctrl+S saves"); }
 				else { cls = "is-ok"; t = "✓ Saved · " + (l.at ? H.ago(l.at) : (l.p === "file" ? l.name : provName(l.p))); }
 				chip.hidden = false; chip.className = "mcl-chip " + cls; chip.textContent = t;
 				chip.title = l.name + " · " + P[l.p].where(l) + (l.err ? " · " + l.err : "") + (prefs.auto ? " · AutoSave is on" : " · AutoSave is off");

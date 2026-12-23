@@ -473,6 +473,7 @@ eq(O.lookCss({ fill: { c: "C8D3CC" } }, false).css, "background:#C8D3CC;color:#1
 	D[4][0] = { t: "n", v: 0, f: "AGGREGATE(4,4,A1:A4)" }; fresh(); C.recalc([{ si: 0, r: 4, c: 0 }]); eq(D[4][0].t, "e", "AGGREGATE option 4 keeps the error");
 })();
 
+[["Undo (Ctrl+Z)", "mac", "Undo (Cmd+Z)"], ["press Ctrl+S (Cmd+S) or Save", "pc", "press Windows+S or Save"], ["Ctrl / Cmd or Alt", "mac", "Cmd or Option"], ["Hold Ctrl (Cmd) or Alt", "pc", "Hold Windows or Alt"], ["Ctrl+-", "pc", "Windows+-"], ["Ctrl+S (Cmd+S)", "", "Ctrl+S (Cmd+S)"]].forEach(function (x) { if (X.keyText(x[0], x[1]) === x[2]) pass++; else { fail++; console.log("FAIL keyText", x, X.keyText(x[0], x[1])); } });
 console.log(pass + " passed, " + fail + " failed");
 	process.exit(fail ? 1 : 0);
 });
