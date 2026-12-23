@@ -398,7 +398,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#av .av-four {display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
 	#av .av-pick {cursor:pointer;border:3px solid var(--av-line);border-radius:18px;background:var(--av-cell);color:var(--av-ink);padding:8px;font-weight:800;font-size:1.1em;}
 	#av .av-pick:hover, #av .av-pick[aria-pressed="true"] {border-color:var(--av-on);}
-	#av .av-pick canvas {width:100%;height:min(34vh,300px);display:block;}
+	#av .av-pick canvas {width:100%;height:min(34vh,300px);object-fit:contain;display:block;}
 	#av .av-four .av-pick canvas {height:min(28vh,220px);}
 	#av .av-four .av-pick {font-size:0.95em;}
 	#av .av-or {text-align:center;color:var(--av-sub);margin:0.8em 0 0.5em !important;font-weight:700;}
@@ -434,7 +434,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 		#av .av-arr {width:40px;height:58px;font-size:32px;}
 		#av .av-name {max-width:44%;font-size:0.85em;}
 		#av .av-side {display:flex;flex-direction:column-reverse;gap:8px;} #av .av-side > .av-prev {width:auto;height:40vh;max-width:100%;margin:0 auto;} #av .av-side > .av-prev--sq {height:min(48vh, 88vw);} #av .av-win {padding:12px;}
-		#av .av-four {gap:6px;} #av .av-four .av-pick {padding:4px;font-size:0.85em;} #av .av-pick canvas {height:26vh;} #av .av-four .av-pick canvas {height:20vh;}
+		#av .av-four {grid-template-columns:1fr 1fr;gap:8px;} #av .av-four .av-pick {padding:4px;font-size:0.85em;} #av .av-pick canvas {height:26vh;} #av .av-four .av-pick canvas {height:23vh;}
 		#av .av-grid {grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;padding:8px;}
 		#av .av-acts {gap:3px;flex:1 1 100%;flex-wrap:nowrap;} #av .av-tabs {flex:1 1 100%;flex-wrap:nowrap;justify-content:space-between;} #av .av-acts .av-b {flex:1 1 34px;flex-direction:column;gap:1px;min-width:0;min-height:44px;padding:3px 1px;border-radius:12px;font-size:0.8em;}
 		#av .av-l {display:none;} #av .av-s {display:block;font-size:10px;line-height:1.1;white-space:nowrap;} #av .av-acts i {font-size:1.25em;line-height:1.15;} #av .av-app.mes-pfill:not(.mes-pside) .av-stage {flex:1 1 60%;} #av .av-app.mes-pfill:not(.mes-pside) .av-panel {flex:1 1 40%;}
@@ -445,7 +445,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#av .av-strip {display:flex;gap:8px;overflow-x:auto;padding:3px 3px 10px;flex:0 0 auto;scrollbar-width:thin;-webkit-overflow-scrolling:touch;touch-action:pan-x;}
 	#av .av-strip .av-cat {--av-cs:58px;flex:0 0 auto;margin-right:4px;}
 	#av .av-strip .av-cat:hover {transform:none;}
-	@media (max-height:520px) {#av .av-ov {padding:4px;} #av .av-pick canvas {height:44vh;} #av .av-four .av-pick canvas {height:36vh;} #av .av-win {padding:10px 12px;}}
+	@media (max-height:520px) {#av .av-four {grid-template-columns:repeat(4,1fr);} #av .av-ov {padding:4px;} #av .av-pick canvas {height:44vh;} #av .av-four .av-pick canvas {height:36vh;} #av .av-win {padding:10px 12px;}}
 	/* the preview in the windows is the big thing (2026-12-23, owner): half the window, on a sideways phone as tall as the screen allows */
 	@media (min-width:761px) {#av .av-side {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px;} #av .av-side > .av-prev {width:auto;max-width:100%;max-height:min(66vh, 640px);margin:0 auto;position:sticky;top:0;}}
 	@media (max-height:520px) {#av .av-side > .av-prev {max-height:calc(100vh - 80px);}}

@@ -68,7 +68,9 @@
     brickbuilder: { name: "MES Brick Builder", pkg: "fm.mes.brickbuilder", key: "brickbuilderAppBannerHidden",
       ios: "", extra: " (build with 3D bricks, test bridges and crash brick cars)" },
     dyeburst: { name: "MES Dyeburst", pkg: "fm.mes.dyeburst", key: "dyeburstAppBannerHidden",
-      ios: "", extra: " (a bubble game where your coins repaint the bubbles)" }
+      ios: "", extra: " (a bubble game where your coins repaint the bubbles)" },
+    avatar: { name: "MES Avatar", pkg: "fm.mes.avatar", key: "avatarAppBannerHidden",
+      ios: "", extra: " (make your own avatar, dress it up and build a village)" }
   };
   function joinUrl(a) { return "https://play.google.com/apps/testing/" + a.pkg; }   // "Join on the web" (Play Console)
   function storeUrl(a) { return "https://play.google.com/store/apps/details?id=" + a.pkg; }   // "Join on Android" (Play Console)

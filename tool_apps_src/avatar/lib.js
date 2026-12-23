@@ -22,7 +22,7 @@
   /* ---------- the first person after "girl or boy" and an age ---------- */
   function starter(g, age) {
     var a = A.defaults(); a.g = g === "m" ? "m" : "f"; a.age = has("age", age) ? age : "teen"; var m = a.g === "m";
-    if (m) { a.hair = a.age === "old" ? "sidepart" : a.age === "adult" ? "crop" : "shaggy"; a.topC = "#4a86e8"; a.print = a.age === "kid" ? "rocket" : "none"; a.shoeC2 = "#4a86e8"; a.bgC = "#cfe5ff"; a.bgC2 = "#f1f7ff"; a.lips = "smile"; }
+    if (m) { a.hair = a.age === "old" ? "sidepart" : a.age === "adult" ? "sidepart" : a.age === "kid" ? "crop" : "short"; a.topC = "#4a86e8"; a.print = a.age === "kid" ? "rocket" : "none"; a.shoeC2 = "#4a86e8"; a.bgC = "#cfe5ff"; a.bgC2 = "#f1f7ff"; a.lips = "smile"; }
     else { a.hair = { kid: "pigtails", teen: "wavy", adult: "long", old: "curlybob" }[a.age]; a.lips = "smile"; a.print = a.age === "kid" ? "heart" : "none"; }
     if (a.age === "old") { a.hairC = a.hairC2 = "#d9d9df"; a.browC = "#a9a9b2"; a.beardC = "#d9d9df"; a.top = m ? "shirt" : "blouse"; a.topC = m ? "#7fa7d1" : "#c9a0ff"; a.glasses = "round"; a.jacket = "cardigan"; a.jackC = m ? "#6b7a5a" : "#a4243b"; a.bottom = m ? "chino" : "midi"; a.botC = m ? "#8a6f52" : "#5b6170"; a.shoes = "loaf"; a.shoeC = "#6b4226"; if (m) { a.beard = "mous"; } }
     return A.normalize(a);

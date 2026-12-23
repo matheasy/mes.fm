@@ -1,0 +1,17 @@
+{
+  "appId": "fm.mes.avatar",
+  "appName": "MES Avatar",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#efe7ff"
+  },
+  "android": {
+    "backgroundColor": "#efe7ff"
+  },
+  "plugins": {
+    "SystemBars": {
+      "style": "DEFAULT"
+    }
+  }
+}
