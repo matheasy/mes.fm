@@ -2996,10 +2996,11 @@
 	// Compact keeps the bars one row high but still shows the words (and the extra timeline buttons) when the row has room;
 	// they are dropped only when they would make the play row wrap or the tools row scroll
 	function fitBars() {
-		app.classList.remove("vd-lblon", "vd-lblmid", "vd-xton");
+		app.classList.remove("vd-lblon", "vd-lblmid", "vd-xton", "vd-bzslim");
 		if (!app.classList.contains("vd-bar1")) return;
 		var tr = app.querySelector(".vd-transport"), tools = app.querySelector(".vd-tools"), play = $("vd-play");
 		function wraps() { var top = play.offsetTop; return [].some.call(tr.children, function (c) { return c.offsetParent && Math.abs(c.offsetTop - top) > 6; }); }
+		if (wraps()) app.classList.add("vd-bzslim");   // no room: the zoom − / + go first (the % list and Fit stay)
 		// all words, else only Fill window / Full screen, else icons only
 		if (!wraps()) { app.classList.add("vd-lblon"); if (wraps()) { app.classList.remove("vd-lblon"); app.classList.add("vd-lblmid"); if (wraps()) app.classList.remove("vd-lblmid"); } }
 		if (tools && !app.classList.contains("vd-bar2")) { app.classList.add("vd-xton"); if (tools.scrollWidth > tools.clientWidth + 1) app.classList.remove("vd-xton"); }
@@ -3579,19 +3580,20 @@
 	}
 
 	/* ---------- preview zoom ---------- */
-	var vzs = $("vd-vzsel"), vzIn = $("vd-vzpct");
+	// the same controls twice: floating over the preview (vd-vz*) and in the bar under it (vd-bz*)
+	var vzSels = [$("vd-vzsel"), $("vd-bzsel")], vzIns = [$("vd-vzpct"), $("vd-bzpct")];
 	function vzRender() {
 		var v = P.view(), opts = V.ZOOM_STEPS.map(function (z) { return z * 100; });
 		var html = '<option value="" hidden>' + "</option>" + '<option value="fit">Fit</option>' + opts.map(function (z) { return '<option value="' + z + '">' + Math.round(z) + "%</option>"; }).join("");
-		if (vzs.getAttribute("data-h") !== html) { vzs.innerHTML = html; vzs.setAttribute("data-h", html); }
-		vzs.value = "";
-		if (document.activeElement !== vzIn) vzIn.value = (Math.round(v.pct * 10) / 10) + "%";
-		vzIn.title = (v.fit ? "Fitted to the preview. " : "") + "Type a zoom and press Enter: 82, 150% or 1.5x. 100% = one video pixel per screen pixel. Up / Down arrows = 1% (Shift = 10%).";
-		$("vd-vzfit").setAttribute("aria-pressed", v.fit); $("vd-vzfit2").setAttribute("aria-pressed", v.fitClear); $("vd-vzguide").setAttribute("aria-pressed", P.guides()); $("vd-vzdim").setAttribute("aria-pressed", P.dimOutside());
+		vzSels.forEach(function (vzs) { if (vzs.getAttribute("data-h") !== html) { vzs.innerHTML = html; vzs.setAttribute("data-h", html); } vzs.value = ""; });
+		vzIns.forEach(function (vzIn) { if (document.activeElement !== vzIn) vzIn.value = (Math.round(v.pct * 10) / 10) + "%"; });
+		vzIns[0].title = vzIns[1].title = (v.fit ? "Fitted to the preview. " : "") + "Type a zoom and press Enter: 82, 150% or 1.5x. 100% = one video pixel per screen pixel. Up / Down arrows = 1% (Shift = 10%).";
+		$("vd-vzfit").setAttribute("aria-pressed", v.fit); $("vd-bzfit").setAttribute("aria-pressed", v.fit); $("vd-vzfit2").setAttribute("aria-pressed", v.fitClear); $("vd-vzguide").setAttribute("aria-pressed", P.guides()); $("vd-vzdim").setAttribute("aria-pressed", P.dimOutside());
 	}
 	var vzLast = "";
-	VE.on("view", function () { var v = P.view(), k = v.fit + "|" + v.pct; if (k !== vzLast) { vzLast = k; vzRender(); } });
-	vzs.onchange = function () { if (vzs.value === "fit") P.zoomFit(); else if (vzs.value) P.zoomTo(+vzs.value); vzs.value = ""; };
+	VE.on("view", function () { var v = P.view(), k = v.fit + "|" + v.fitClear + "|" + v.pct; if (k !== vzLast) { vzLast = k; vzRender(); } });
+	vzSels.forEach(function (vzs) { vzs.onchange = function () { if (vzs.value === "fit") P.zoomFit(); else if (vzs.value) P.zoomTo(+vzs.value); vzs.value = ""; }; });
+	vzIns.forEach(function (vzIn) {
 	vzIn.addEventListener("focus", function () { vzIn.select(); });
 	vzIn.addEventListener("keydown", function (e) {
 		e.stopPropagation();
@@ -3603,14 +3605,15 @@
 		P.zoomTo(v); vzIn.blur();
 	});
 	vzIn.addEventListener("blur", function () { vzRender(); });
-	$("vd-vzfit").onclick = function () { P.zoomFit(); };
+	});
+	$("vd-vzfit").onclick = $("vd-bzfit").onclick = function () { P.zoomFit(); };
 	$("vd-vzfit2").onclick = function () { P.zoomFit(true); };
 	// › hides the zoom bar down to this one button, ‹ brings it back (remembered)
 	function vzBar(on) { var b = $("vd-vz"), t = $("vd-vzhide"); b.classList.toggle("is-min", !on); t.innerHTML = on ? "&#8250;" : "&#8249;"; t.setAttribute("aria-expanded", on); t.title = on ? "Hide these buttons" : "Show the zoom buttons (Fit, zoom, Guides)"; t.setAttribute("aria-label", t.title); }
 	$("vd-vzhide").onclick = function () { var on = !P.barShown(); P.barShown(on); vzBar(on); };
 	vzBar(P.barShown());
 	// - / +: 1% a click; hold = keeps going, 1% steps for the first second, then 5%, then 25%
-	[["vd-vzout", -1], ["vd-vzin", 1]].forEach(function (q) {
+	[["vd-vzout", -1], ["vd-vzin", 1], ["vd-bzout", -1], ["vd-bzin", 1]].forEach(function (q) {
 		var el = $(q[0]), t0 = 0, tm = 0, held = false;
 		function nudge(step) { P.zoomTo(V.zoomNudge(P.view().pct, q[1], step || 1)); }
 		function stop() { clearTimeout(tm); tm = 0; }
