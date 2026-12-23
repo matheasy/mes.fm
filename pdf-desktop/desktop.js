@@ -45,7 +45,7 @@
 		D.savedAll(true);
 	}
 	var CMD = {
-		"new": function () { PD.newBlank(); }, "save": function () { PD.saveHome(); }, "save-as": function () { PD.saveHome(true); }, "save-all": saveAll, "export": function () { PD.exportDialog(); var f = $("pd-x-flat"); if (f && !f.checked) f.click(); }, "print": function () { PD.printPdf(); },
+		"new": function () { PD.newBlank(); }, "web": function () { PD.openOnWeb(); }, "save": function () { PD.saveHome(); }, "save-as": function () { PD.saveHome(true); }, "save-all": saveAll, "export": function () { PD.exportDialog(); var f = $("pd-x-flat"); if (f && !f.checked) f.click(); }, "print": function () { PD.printPdf(); },
 		"close-tab": function () { PD.closeTab(); }, "next-tab": function () { PD.stepTab(1); }, "prev-tab": function () { PD.stepTab(-1); }, "find": function () { click("pd-findbtn"); },
 		"undo": function () { if (typing()) document.execCommand("undo"); else { PD.endEdit(); PD.undo(); } }, "redo": function () { if (typing()) document.execCommand("redo"); else { PD.endEdit(); PD.redo(); } },
 		"zoom-in": function () { click("pd-zin"); }, "zoom-out": function () { click("pd-zout"); }, "fit": function () { var z = PD.fitWidth(); if (z) { PD.setZoom(z); PD.fitMode = true; } },

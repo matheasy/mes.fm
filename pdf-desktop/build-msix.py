@@ -65,6 +65,9 @@ MANIFEST = """<?xml version="1.0" encoding="utf-8"?>
             <uap:SupportedFileTypes><uap:FileType ContentType="application/pdf">.pdf</uap:FileType></uap:SupportedFileTypes>
           </uap:FileTypeAssociation>
         </uap:Extension>
+        <uap:Extension Category="windows.protocol">
+          <uap:Protocol Name="mespdf"><uap:DisplayName>MES PDF</uap:DisplayName></uap:Protocol>
+        </uap:Extension>
       </Extensions>
     </Application>
   </Applications>

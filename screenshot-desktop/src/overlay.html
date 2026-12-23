@@ -21,7 +21,7 @@ canvas{position:fixed;inset:0;}
 	<button type="button" class="p" data-a="edit" title="Open it in the editor (Enter)">✏️ Edit<small>Enter</small></button>
 	<button type="button" data-a="edit" data-tool="arrow" title="Edit and start with an arrow (A)">➚ Arrow<small>A</small></button>
 	<button type="button" data-a="copy" title="Copy it (C)">📋 Copy<small>C</small></button>
-	<button type="button" data-a="save" title="Save it into your screenshots folder (S)">💾 Save<small>S</small></button>
+	<button type="button" data-a="save" title="Save it (S)">💾 Save<small>S</small></button>
 	<button type="button" data-a="pin" title="Keep it on top of every window (P)">📌 Pin<small>P</small></button>
 	<button type="button" data-a="cancel" title="Cancel (Esc)">✕</button>
 </div>
@@ -118,7 +118,7 @@ canvas{position:fixed;inset:0;}
 		if (a === "edit") { OV.done(res); return; }
 		/* copy / save / pin: the screen goes back to normal at once and only the chosen part flashes, then the overlay closes */
 		finishing = true; bar.style.display = "none"; tip.style.display = "none"; cv.style.cursor = "default";
-		cancelAnimationFrame(raf); var t0 = performance.now(), r = sel, word = a === "copy" ? "✓ Copied" : a === "save" ? "✓ Saved" : "📌 Pinned";
+		cancelAnimationFrame(raf); var t0 = performance.now(), r = sel, word = a === "copy" ? "✓ Copied" : a === "save" ? "💾 Save" : "📌 Pinned";
 		(function step(now) {
 			var k = Math.min(1, (now - t0) / 320);
 			x.setTransform(dpr, 0, 0, dpr, 0, 0); x.drawImage(img, 0, 0, innerWidth, innerHeight);

@@ -38,8 +38,9 @@ select{font:inherit;padding:.3em .5em;border-radius:6px;}
 	<label class="ck"><input type="checkbox" id="autoSave"><span>Save it into the folder<small>Every capture is written there at once, named by date and time.</small></span></label>
 	<label class="ck"><input type="checkbox" id="sound"><span>Camera sound</span></label>
 </div>
-<h2>Screenshots folder</h2>
+<h2>Saving</h2>
 <div class="card">
+	<label class="ck"><input type="checkbox" id="askSave"><span>Ask me where to save each time I press Save<small>Off: Save puts the file straight into the folder below.</small></span></label>
 	<div class="dir"><code id="dir"></code><button class="btn" id="choose" type="button">Change…</button></div>
 	<div class="row"><label for="fmt">File type for saving by itself</label><select id="fmt"><option value="png">PNG</option><option value="jpg">JPG</option></select></div>
 </div>
@@ -61,7 +62,7 @@ select{font:inherit;padding:.3em .5em;border-radius:6px;}
 			row.appendChild(l);row.appendChild(b);row.appendChild(r);k.appendChild(row);
 		});
 		$("warn").textContent=failed&&failed.length?"A shortcut in red is used by another app: pick another one.":"";
-		["openEditor","autoCopy","autoSave","sound","loginStart"].forEach(function(n){$(n).checked=!!st[n];});
+		["openEditor","autoCopy","askSave","autoSave","sound","loginStart"].forEach(function(n){$(n).checked=!!st[n];});
 		$("dir").textContent=st.saveDir;$("fmt").value=st.fmt==="jpg"?"jpg":"png";
 	}
 	addEventListener("keydown",function(e){
@@ -71,7 +72,7 @@ select{font:inherit;padding:.3em .5em;border-radius:6px;}
 		if(e.key==="Backspace"||e.key==="Delete"){rec=null;var p={};p[h]="";put({hotkeys:p});return;}
 		SET.accel({key:e.key,code:e.code,ctrlKey:e.ctrlKey,metaKey:e.metaKey,altKey:e.altKey,shiftKey:e.shiftKey}).then(function(a){if(!a){b.textContent="Add Ctrl / Cmd or Alt…";return;}rec=null;var p={};p[h]=a;put({hotkeys:p});});
 	},true);
-	["openEditor","autoCopy","autoSave","sound","loginStart"].forEach(function(n){$(n).onchange=function(){var p={};p[n]=this.checked;put(p);};});
+	["openEditor","autoCopy","askSave","autoSave","sound","loginStart"].forEach(function(n){$(n).onchange=function(){var p={};p[n]=this.checked;put(p);};});
 	$("fmt").onchange=function(){put({fmt:this.value});};
 	$("choose").onclick=function(){SET.chooseDir().then(function(d){if(d)put({saveDir:d});});};
 	SET.get().then(function(r){st=r.S;names=r.names;defs=r.defaults;show(r.labels,r.failed);});

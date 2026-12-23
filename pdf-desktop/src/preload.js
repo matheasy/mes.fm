@@ -14,6 +14,7 @@ contextBridge.exposeInMainWorld("MESPdfDesk", {
 	saveAs: (name, near) => call("pdf:saveAs", name, near),
 	saveCopy: (name, near, bytes) => call("pdf:saveCopy", name, near, bytes),
 	print: (bytes, name) => call("pdf:print", bytes, name),
+	web: p => call("pdf:web", p),
 	open: () => call("pdf:open"),
 	help: () => call("pdf:help"),
 	state: s => ipcRenderer.send("pdf:state", s),

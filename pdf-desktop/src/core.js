@@ -10,11 +10,24 @@ function filesFromArgv(argv, cwd, P) {
 	(argv || []).slice(1).forEach(a => {
 		if (typeof a !== "string" || !a || a[0] === "-") return;
 		if (/^file:\/\//i.test(a)) { try { a = require("url").fileURLToPath(a); } catch (e) { return; } }
-		if (!isPdf(a)) return;
+		if (/^mespdf:/i.test(a) || !isPdf(a)) return;
 		const f = P.isAbsolute(a) ? P.normalize(a) : P.resolve(cwd || ".", a);
 		if (!out.includes(f)) out.push(f);
 	});
 	return out;
+}
+/* mes.fm/pdf's "Open in app" button: mespdf://open?name=<file>&size=<bytes>, sent right after the page saved that file to Downloads.
+   Any website can send such a link, so it only ever names a file (no folders) and the size has to fit to the byte. */
+function parseLink(u) {
+	let x; try { x = new URL(u); } catch (e) { return null; } if (x.protocol !== "mespdf:" || (x.hostname || x.pathname.replace(/\W/g, "")) !== "open") return null;
+	const name = (x.searchParams.get("name") || "").split(/[\\/]/).pop().slice(0, 255), size = Number(x.searchParams.get("size"));
+	return isPdf(name) && Number.isInteger(size) && size > 0 ? { name, size } : {};
+}
+const linkFromArgv = argv => (argv || []).find(a => typeof a === "string" && /^mespdf:/i.test(a)) || "";
+/* the download it means among [{ file, size, mtimeMs }]: same size, saved in the last 10 minutes, and its name or "name (1)"; the newest */
+function pickDownload(list, want, now) {
+	const base = want.name.normalize("NFC").replace(/\.pdf$/i, "").toLowerCase();
+	return list.filter(f => f.size === want.size && now - f.mtimeMs < 600000 && f.file.normalize("NFC").toLowerCase().replace(/\.pdf$/, "").replace(/ ?\(\d+\)$/, "") === base.replace(/ ?\(\d+\)$/, "")).sort((a, b) => b.mtimeMs - a.mtimeMs)[0] || null;
 }
 /* Mac and Windows disks ignore capitals; accents may be stored in two ways */
 function pathKey(p, platform) { const s = String(p || "").normalize("NFC"); return platform === "darwin" ? s.toLowerCase() : platform === "win32" ? s.replace(/\//g, "\\").toLowerCase() : s; }
@@ -73,4 +86,4 @@ function fitBounds(b, areas) {
 	if (!b || ![b.x, b.y, b.width, b.height].every(Number.isFinite) || b.width < 480 || b.height < 360) return null;
 	return areas.some(a => b.x + b.width > a.x + 120 && b.x < a.x + a.width - 120 && b.y >= a.y - 10 && b.y < a.y + a.height - 80) ? { x: b.x, y: b.y, width: b.width, height: b.height } : null;
 }
-module.exports = { isPdf, filesFromArgv, pathKey, assetPath, safeName, windowTitle, closeQuestion, friendly, stamp, writeSafely, fitBounds };
+module.exports = { parseLink, linkFromArgv, pickDownload, isPdf, filesFromArgv, pathKey, assetPath, safeName, windowTitle, closeQuestion, friendly, stamp, writeSafely, fitBounds };

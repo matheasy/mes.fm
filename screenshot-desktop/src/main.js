@@ -172,7 +172,8 @@ function deliver(img, name, action, tool) {
 	name = name || C.fileStamp(new Date());
 	action = action || (S.openEditor ? "edit" : "none");
 	if (S.autoCopy || action === "copy") copyPng(img.toPNG()).catch(e => note("Could not copy", String(e.message || e)));
-	if (S.autoSave || action === "save") { const r = writeImage(name + "." + S.fmt, imageBytes(img, S.fmt)); if (r && action === "save") note("Saved " + r.file, r.dir); }
+	if (action === "save" && S.askSave) saveAsk(name + "." + S.fmt, imageBytes(img, S.fmt), true).then(r => { if (r) note("Saved " + r.file, r.dir); });
+	if (S.autoSave || (action === "save" && !S.askSave)) { const r = writeImage(name + "." + S.fmt, imageBytes(img, S.fmt)); if (r && action === "save") note("Saved " + r.file, r.dir); }
 	const png = img.toPNG();
 	if (action === "pin") openPin(png, name, img.getSize());
 	if (action === "edit") { showMain(); sendMain("shot", png, name, { tool: tool || null }); }
@@ -192,6 +193,17 @@ function writeImage(file, bytes, dir) {
 	} catch (e) { note("Could not save", String(e.message || e)); return null; }
 	finally { if (typeof stop === "function") try { stop(); } catch (e) {} }
 }
+
+/* the save window; it opens in the folder used last. Without the editor open (Save in the area bar) it stands alone */
+async function saveAsk(file, bytes, alone) {
+	const base = C.safeName(file.replace(/\.[^.]+$/, "")), ext = (file.match(/\.[^.]+$/) || [".png"])[0], real = ext === ".webp" && !bytes.__webp ? ".png" : ext;
+	const dir = [S.askDir, S.saveDir, app.getPath("pictures")].find(d => d && fs.existsSync(d)) || "", opt = { defaultPath: path.join(dir, base + real), filters: [{ name: "Picture", extensions: [real.slice(1)] }] };
+	if (alone && IS_MAC) app.focus({ steal: true });
+	const r = alone || !win || win.isDestroyed() ? await dialog.showSaveDialog(opt) : await dialog.showSaveDialog(win, opt); if (r.canceled || !r.filePath) return null;
+	try { fs.writeFileSync(r.filePath, bytes); } catch (e) { note("Could not save", String(e.message || e)); return null; }
+	S.askDir = path.dirname(r.filePath); saveSettings(); return { path: r.filePath, file: path.basename(r.filePath), dir: S.askDir };
+}
+const saveCfg = () => ({ ask: S.askSave, dir: S.saveDir });
 
 /* ---------- pins: a screenshot that stays on top of every window ---------- */
 function openPin(png, name, size) {
@@ -219,17 +231,16 @@ ipcMain.on("pin:through", (e, on) => { const p = pinOf(e); if (p) p.setIgnoreMou
 ipcMain.handle("ed:capture", (e, kind, delay) => { capture(kind, delay || 0); return true; });
 ipcMain.handle("ed:save", async (e, file, bytes, opts) => {
 	const buf = Buffer.from(bytes); if (/\.webp$/i.test(file)) buf.__webp = true;
-	if (opts && opts.ask) {
-		const r = await dialog.showSaveDialog(win, { defaultPath: path.join(S.saveDir || app.getPath("pictures"), C.safeName(file.replace(/\.[^.]+$/, "")) + (file.match(/\.[^.]+$/) || [".png"])[0]) });
-		if (r.canceled || !r.filePath) return null;
-		fs.writeFileSync(r.filePath, buf); return { path: r.filePath, file: path.basename(r.filePath), dir: path.dirname(r.filePath) };
-	}
-	return writeImage(file, buf);
+	return (opts && opts.ask) || S.askSave ? saveAsk(file, buf) : writeImage(file, buf);
+});
+ipcMain.handle("ed:setSave", async (e, v) => {
+	if (v === "pick") { const d = await chooseDir(win); if (d) { S.saveDir = d; S.askSave = false; } } else S.askSave = v !== "folder";
+	saveSettings(); updateTray(); if (settingsWin && !settingsWin.isDestroyed()) settingsWin.webContents.reload(); return saveCfg();
 });
 ipcMain.handle("ed:copy", async (e, bytes) => { await copyPng(bytes); return true; });
 ipcMain.handle("ed:reveal", (e, p) => { if (p && fs.existsSync(p)) shell.showItemInFolder(p); return true; });
 ipcMain.handle("ed:pin", (e, bytes, name) => { const img = nativeImage.createFromBuffer(Buffer.from(bytes)); openPin(img.toPNG(), name || "Screenshot", img.getSize()); return true; });
-ipcMain.handle("ed:info", () => ({ mac: IS_MAC, version: app.getVersion(), hotkeys: S.hotkeys, labels: Object.fromEntries(Object.entries(S.hotkeys).map(([k, v]) => [k, C.accelLabel(v)])), saveDir: S.saveDir, autoSave: S.autoSave, autoCopy: S.autoCopy }));
+ipcMain.handle("ed:info", () => ({ mac: IS_MAC, version: app.getVersion(), hotkeys: S.hotkeys, labels: Object.fromEntries(Object.entries(S.hotkeys).map(([k, v]) => [k, C.accelLabel(v)])), saveDir: S.saveDir, askSave: S.askSave, autoSave: S.autoSave, autoCopy: S.autoCopy }));
 ipcMain.handle("ed:openFolder", () => { if (S.saveDir) { fs.mkdirSync(S.saveDir, { recursive: true }); shell.openPath(S.saveDir); } return true; });
 ipcMain.handle("ed:settings", () => { openSettings(); return true; });
 
@@ -250,17 +261,19 @@ ipcMain.handle("set:put", (e, patch) => {
 	if ("loginStart" in (patch || {})) try { app.setLoginItemSettings({ openAtLogin: !!S.loginStart, args: ["--hidden"] }); } catch (er) {}
 	registerHotkeys(); updateTray(); try { Menu.setApplicationMenu(appMenu()); } catch (er) {} if (tray) tray.setToolTip("MES Screenshot (" + C.accelLabel(S.hotkeys.area) + ")");
 	sendMain("hotkeys", Object.fromEntries(Object.entries(S.hotkeys).map(([k, v]) => [k, C.accelLabel(v)])));
+	sendMain("savecfg", saveCfg());
 	return { S, labels: Object.fromEntries(Object.entries(S.hotkeys).map(([k, v]) => [k, C.accelLabel(v)])), failed: hotkeyFailed };
 });
 ipcMain.handle("set:pause", (e, on) => { if (on) globalShortcut.unregisterAll(); else registerHotkeys(); return true; });
 ipcMain.handle("set:accel", (e, ev) => C.accelFromKey(ev));
 ipcMain.handle("set:label", (e, a) => C.accelLabel(a));
-ipcMain.handle("set:chooseDir", async () => {
-	const r = await dialog.showOpenDialog(settingsWin || win, { properties: ["openDirectory", "createDirectory"], defaultPath: S.saveDir, securityScopedBookmarks: IS_MAS });
+ipcMain.handle("set:chooseDir", () => chooseDir(settingsWin || win));
+async function chooseDir(parent) {
+	const r = await dialog.showOpenDialog(parent, { properties: ["openDirectory", "createDirectory"], defaultPath: S.saveDir, securityScopedBookmarks: IS_MAS });
 	if (r.canceled || !r.filePaths[0]) return null;
 	if (IS_MAS) { S.dirBookmark = (r.bookmarks && r.bookmarks[0]) || ""; saveSettings(); }
 	return r.filePaths[0];
-});
+}
 
 /* ---------- shortcuts, tray, menu ---------- */
 let hotkeyFailed = [];

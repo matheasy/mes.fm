@@ -9,6 +9,8 @@ contextBridge.exposeInMainWorld("MESDesktop", {
 	pin: (bytes, name) => ipcRenderer.invoke("ed:pin", new Uint8Array(bytes), name),
 	info: () => ipcRenderer.invoke("ed:info"),
 	openFolder: () => ipcRenderer.invoke("ed:openFolder"),
+	setSave: v => ipcRenderer.invoke("ed:setSave", v),   /* "ask" | "folder" | "pick" -> { ask, dir } */
+	onSave: cb => ipcRenderer.on("savecfg", (e, r) => cb(r)),
 	settings: () => ipcRenderer.invoke("ed:settings"),
 	onShot: cb => ipcRenderer.on("shot", (e, png, name, opts) => cb(png.buffer.slice(png.byteOffset, png.byteOffset + png.byteLength), name, opts || {})),
 	onHotkeys: cb => ipcRenderer.on("hotkeys", (e, labels) => cb(labels || {})),

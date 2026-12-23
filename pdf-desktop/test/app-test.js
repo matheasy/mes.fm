@@ -4,7 +4,7 @@
 const { spawn, spawnSync } = require("child_process"), fs = require("fs"), os = require("os"), path = require("path");
 const L = require("../www/vendor/pdf-lib.min.js"), APP = path.resolve(__dirname, "..");
 const bin = process.argv[2] || require("electron"), pre = process.argv[2] ? [] : [process.env.APP_DIR || APP], PORT = 9300 + (process.pid % 500);
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mespdf-app-")), env = Object.assign({}, process.env, { MES_PDF_DATA: path.join(dir, "data"), MES_PDF_HIDDEN: "1" });
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mespdf-app-")), env = Object.assign({}, process.env, { MES_PDF_DATA: path.join(dir, "data"), MES_PDF_HIDDEN: "1", MES_PDF_DOWNLOADS: dir });
 const sleep = ms => new Promise(r => setTimeout(r, ms)); let n = 0, bad = 0;
 function ok(c, m, x) { n++; if (!c) bad++; console.log((c ? "ok   " : "FAIL ") + m + (c || x === undefined ? "" : "  " + JSON.stringify(x))); }
 async function make(name, pages) {
@@ -34,6 +34,12 @@ async function make(name, pages) {
 		ok(JSON.stringify(await ev("return PD.openDocs().map(d => d.name)")) === JSON.stringify(["Form one.pdf", "två.pdf", "three.pdf"]), "two more PDFs from a second start: one tab each", await ev("return PD.openDocs().map(d => d.name)"));
 		spawnSync(bin, [...pre, a], { env, cwd: dir, timeout: 15000 }); await until("PD.doc.name === 'Form one.pdf'", "the open tab");
 		ok(await ev("return PD.openDocs().length") === 3, "a PDF that is already open is shown, not opened twice");
+		/* mes.fm/pdf's "Open in app": the PDF arrives in Downloads a moment after the link; and the way back */
+		const link = await make("from site.pdf", 1), bytes = fs.readFileSync(link); fs.rmSync(link);
+		spawnSync(bin, [...pre, "mespdf://open?name=from%20site.pdf&size=" + bytes.length], { env, cwd: dir, timeout: 15000 }); await sleep(700); fs.writeFileSync(link, bytes);
+		await until("PD.doc.name === 'from site.pdf'", "the PDF from the site"); ok(await ev("return PD.openDocs().length === 4 && !!PD.doc.home"), "a PDF sent by mes.fm/pdf opens and knows its file");
+		ok(await ev("return document.getElementById('pd-openin').textContent") === "\u2197 Open on mes.fm", "the button says Open on mes.fm"); await ev("await PD.openOnWeb(); return 1");
+		ok(fs.readFileSync(path.join(dir, "data", "outside.log"), "utf8").trim() === "https://mes.fm/pdf#open=from%20site.pdf", "Open on mes.fm opens the page with the file's name"); await ev("await PD.closeTab(); await PD.showDoc(PD.openDocs()[0]); return 1");
 		/* edit and save into the same file */
 		await ev("PD.addAnnot(PD.doc.pages[1], { t: 'rect', x: 100, y: 100, w: 200, h: 80, fill: '#ffd54f' }); PD.commit();");
 		ok(await ev("return PD.dirty && PD.dirtyDocs().length === 1"), "an edit counts as unsaved"); ok(await ev("return PD.saveHome()") === true, "saved"); ok(!(await ev("return PD.dirty")), "nothing unsaved after it");

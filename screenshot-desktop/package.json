@@ -1,7 +1,7 @@
 {
   "name": "mes-screenshot",
   "productName": "MES Screenshot",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "description": "MES Screenshot for Mac and Windows: capture any part of the screen with a shortcut, mark it up in tabs, save, copy and pin.",
   "main": "src/main.js",
   "author": "Math Easy Solutions",

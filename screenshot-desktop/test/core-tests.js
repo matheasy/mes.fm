@@ -10,6 +10,7 @@ let m = C.merge({ autoSave: true, fmt: "gif", hotkeys: { area: "F9", bogus: "X",
 ok(m.autoSave === true && m.fmt === "png" && m.hotkeys.area === "F9" && m.hotkeys.screen === C.HOTKEYS.screen && !("bogus" in m.hotkeys) && !("junk" in m) && m.lastArea === null, "merge cleans");
 m = C.merge({ autoCopy: "yes", lastArea: { display: "1", x: 10, y: 10, w: 200, h: 100 } }, "/p"); ok(m.autoCopy === true && m.lastArea.w === 200, "merge types + area");
 ok(C.merge(null, "/p").sound === true, "merge null");
+ok(C.merge({ v: 2, saveDir: "/x" }, "/p").askSave === true && C.merge({ v: 2, askSave: false }, "/p").askSave === false, "Save asks where, unless switched off");
 ok(C.defaults("/p", true).hotkeys.area === "CommandOrControl+Shift+S" && C.defaults("/p", false).hotkeys.area === "CommandOrControl+Alt+A", "mac area default");
 ok(C.merge({ v: 1, hotkeys: { area: "CommandOrControl+Alt+A" } }, "/p", true).hotkeys.area === "CommandOrControl+Shift+S", "mac v1 old default moves");
 ok(C.merge({ v: 2, hotkeys: { area: "CommandOrControl+Alt+A" } }, "/p", true).hotkeys.area === "CommandOrControl+Alt+A", "mac v2 choice kept");

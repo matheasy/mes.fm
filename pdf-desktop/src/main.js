@@ -17,8 +17,10 @@ const allowed = new Map();   /* path key -> { file, stamp }: the only files the 
 protocol.registerSchemesAsPrivileged([{ scheme: "mes-app", privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }]);
 if (process.env.MES_PDF_DATA) app.setPath("userData", process.env.MES_PDF_DATA);   /* tests */
 const first = C.filesFromArgv(process.argv.slice(app.isPackaged ? 0 : 1), process.cwd());
-if (!app.requestSingleInstanceLock({ files: first })) { app.quit(); }
-app.on("second-instance", (e, argv, cwd, data) => { openPaths((data && data.files) || C.filesFromArgv(argv, cwd)); showMain(); });
+const firstLink = C.linkFromArgv(process.argv);
+if (!app.requestSingleInstanceLock({ files: first, link: firstLink })) { app.quit(); }
+app.on("second-instance", (e, argv, cwd, data) => { openPaths((data && data.files) || C.filesFromArgv(argv, cwd)); showMain(); const l = (data && data.link) || C.linkFromArgv(argv); if (l) openLink(l); });
+app.on("open-url", (e, u) => { e.preventDefault(); app.whenReady().then(() => openLink(u)); });
 app.on("open-file", (e, p) => { e.preventDefault(); openPaths([p]); if (app.isReady()) showMain(); });
 queue = first.slice();
 
@@ -37,6 +39,20 @@ function flush() {
 	const ok = list.filter(allow), bad = list.filter(p => !ok.includes(p));
 	if (ok.length) { win.webContents.send("open", ok); if (!process.mas) ok.forEach(p => { try { app.addRecentDocument(p); } catch (e) {} }); }
 	if (bad.length) dialog.showMessageBox(win, { type: "warning", message: "Could not open " + bad.map(p => path.basename(p)).join(", "), detail: "The file is not there any more, or it can't be read." });
+}
+
+/* "Open in app" on mes.fm/pdf: wait for the PDF the page is just saving to Downloads, then open it */
+async function openLink(u) {
+	const want = C.parseLink(u); if (!want) return; showMain(); if (!want.name) return;
+	const dir = process.env.MES_PDF_DOWNLOADS || app.getPath("downloads");
+	for (let i = 0; i < 40; i++) {
+		let list = []; try { list = fs.readdirSync(dir).filter(C.isPdf).map(f => { try { const st = fs.statSync(path.join(dir, f)); return { file: f, size: st.size, mtimeMs: st.mtimeMs }; } catch (e) { return null; } }).filter(Boolean); } catch (e) {}
+		const f = C.pickDownload(list, want, Date.now()); if (f) return openPaths([path.join(dir, f.file)]);
+		await new Promise(r => setTimeout(r, 500));
+	}
+	if (!win) return;
+	const r = await dialog.showMessageBox(win, { type: "info", message: "Where is " + want.name + "?", detail: "mes.fm saved it for MES PDF, but it is not in your Downloads folder. If your browser asked where to save it, choose it there.", buttons: ["Choose the PDF…", "Cancel"], defaultId: 0, cancelId: 1, noLink: true });
+	if (r.response === 0) openDialog();
 }
 
 /* ---------- windows ---------- */
@@ -105,6 +121,13 @@ on("pdf:saveAs", async (name, near) => {
 });
 on("pdf:saveCopy", async (name, near, bytes) => { const f = await pick(name, near); if (!f) return false; await C.writeSafely(fs.promises, f, bytes, path.join(app.getPath("userData"), "saving")); return path.basename(f); });
 on("pdf:open", () => openDialog());
+/* the other way: mes.fm/pdf in the browser asks for this file; its folder is shown behind it, to drag it from (a page can't be handed a file) */
+on("pdf:web", async p => {
+	const url = "https://mes.fm/pdf" + (p ? "#open=" + encodeURIComponent(path.basename(known(p).file)) : "");
+	if (process.env.MES_PDF_HIDDEN) { fs.appendFileSync(path.join(app.getPath("userData"), "outside.log"), url + "\n"); return; }   /* tests */
+	if (p) { shell.showItemInFolder(known(p).file); await new Promise(r => setTimeout(r, 700)); }
+	await shell.openExternal(url);
+});
 on("pdf:help", () => defaultHelp());
 on("pdf:print", (bytes, name) => printPdf(bytes, name));
 ipcMain.on("pdf:state", (e, s) => {
@@ -152,6 +175,7 @@ function buildMenu() {
 		{ id: "save", label: "Save", accelerator: "CmdOrCtrl+S", enabled: false, click: c("save") }, { id: "saveas", label: "Save As…", accelerator: "CmdOrCtrl+Shift+S", enabled: false, click: c("save-as") },
 		{ id: "copyas", label: "Save a Copy, Flattened…", enabled: false, click: c("export") }, sep,
 		{ id: "print", label: "Print…", accelerator: "CmdOrCtrl+P", enabled: false, click: c("print") },
+		{ label: "Open on mes.fm…", click: () => { showMain(); send("web"); } },
 		{ id: "reveal", label: IS_MAC ? "Show in Finder" : "Show in Folder", enabled: false, click: () => { if (state.path) shell.showItemInFolder(state.path); } }, sep,
 		{ id: "close", label: "Close Tab", accelerator: "CmdOrCtrl+W", click: () => { const f = BrowserWindow.getFocusedWindow(); if (f && f !== win) f.close(); else if (state.name) send("close-tab"); else if (win) win.close(); } }
 	], IS_MAC ? [] : [sep, { label: "Exit", accelerator: "Ctrl+Q", click: () => app.quit() }]) });
@@ -169,7 +193,7 @@ app.whenReady().then(() => {
 	nativeTheme.themeSource = "dark";
 	protocol.handle("mes-app", req => { const f = C.assetPath(WWW, req.url); return f && fs.existsSync(f) ? net.fetch(pathToFileURL(f).href) : new Response("Not found", { status: 404 }); });
 	app.setAboutPanelOptions({ applicationName: "MES PDF", applicationVersion: app.getVersion(), version: "", copyright: "Math Easy Solutions · mes.fm/pdf\nYour PDFs stay on this computer." });
-	Menu.setApplicationMenu(buildMenu()); createMain();
+	Menu.setApplicationMenu(buildMenu()); createMain(); if (firstLink) openLink(firstLink);
 	app.on("activate", showMain);
 });
 app.on("before-quit", () => { quitting = true; });

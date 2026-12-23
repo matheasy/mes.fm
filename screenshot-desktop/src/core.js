@@ -22,6 +22,8 @@ function defaults(pictures, mac) {
 		v: 2,
 		hotkeys: hotkeyDefaults(mac),
 		saveDir: pictures ? joinPath(pictures, "MES Screenshots") : "",
+		askSave: true,        /* Save asks where to put the file (off: straight into saveDir) */
+		askDir: "",           /* the folder picked last in that window */
 		autoSave: false,      /* write every capture into saveDir */
 		autoCopy: true,       /* put every capture on the clipboard */
 		openEditor: true,     /* show the editor after a capture (else only a notice) */
