@@ -589,6 +589,96 @@ html body.dark-mode #mp.mp-filled .mp-ftools {background:#15181d;}
 #mp.mp-filled .mp-tabs::-webkit-scrollbar {display:none;}
 #mp.mp-small.mp-filled .mp-legend {font-size:0.68em;line-height:1.45;padding:0.25em 0.55em;max-width:min(62%, calc(100% - 60px));opacity:.92;}
 	html body #mp .mp-pop, html body.dark-mode #mp .mp-pop {color:#1d1c20;}
+/* ---------------- 3D city tab (city.js): the 3D picture lies over the flat map; its buttons are light text on dark glass in both themes ---------------- */
+#mp .mpc[hidden], #mp .mpc [hidden] {display:none !important;}
+#mp .mpc {position:absolute;inset:0;z-index:8;background:#9db8cc;overflow:hidden;font-size:15px;line-height:1.35;}
+#mp .mpc canvas {position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;}
+#mp .mpc canvas:active {cursor:grabbing;}
+html body #mp .mpc div, html body #mp .mpc span, html body #mp .mpc p, html body #mp .mpc b, html body #mp .mpc small, html body #mp .mpc label, html body #mp .mpc button, html body.dark-mode #mp .mpc div, html body.dark-mode #mp .mpc span, html body.dark-mode #mp .mpc p, html body.dark-mode #mp .mpc b, html body.dark-mode #mp .mpc small, html body.dark-mode #mp .mpc label, html body.dark-mode #mp .mpc button {color:#fff;}
+#mp .mpc-b, html body.dark-mode #mp .mpc-b {min-width:36px;height:36px;padding:0 9px;border:1px solid rgba(255,255,255,.28);border-radius:9px;background:rgba(12,20,32,.74);font:inherit;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;touch-action:manipulation;}
+#mp .mpc-b:hover {background:rgba(28,126,214,.92);}
+#mp .mpc-b:focus-visible, #mp .mpc-seg button:focus-visible {outline:3px solid #8fd0ff;outline-offset:1px;}
+#mp .mpc-top {position:absolute;left:8px;right:56px;top:8px;display:flex;gap:8px;align-items:flex-start;pointer-events:none;}
+#mp .mpc-top > * {pointer-events:auto;}
+#mp #mpc-find {display:none;}
+#mp .mpc-form {position:relative;display:flex;gap:5px;flex:0 1 400px;min-width:0;margin:0;}
+#mp .mpc-form input, html body.dark-mode #mp .mpc-form input {flex:1 1 auto;min-width:0;height:36px;min-height:36px;padding:0 10px;border:1px solid rgba(255,255,255,.28);border-radius:9px;background:rgba(12,20,32,.82);color:#fff;font:inherit;font-size:16px;}
+#mp .mpc-form input::placeholder {color:#c3cedb;opacity:1;}
+#mp .mpc-res {position:absolute;left:0;right:0;top:41px;max-height:min(340px, 60vh);overflow-y:auto;background:rgba(12,20,32,.95);border-radius:10px;padding:4px;z-index:5;box-shadow:0 8px 26px rgba(0,0,0,.4);}
+#mp .mpc-res button {display:block;width:100%;text-align:left;border:0;background:none;padding:7px 9px;border-radius:7px;font:inherit;cursor:pointer;}
+#mp .mpc-res button:hover, #mp .mpc-res button.on {background:#1c6fbd;}
+#mp .mpc-res small {opacity:.85;}
+#mp .mpc-res p {margin:0;padding:8px 9px;font-size:.92em;}
+#mp .mpc-seg {display:flex;flex:0 0 auto;border:1px solid rgba(255,255,255,.28);border-radius:9px;overflow:hidden;background:rgba(12,20,32,.74);height:36px;}
+#mp .mpc-seg button {border:0;background:none;padding:0 11px;font:inherit;font-weight:600;cursor:pointer;white-space:nowrap;touch-action:manipulation;}
+html body #mp .mpc-seg button[aria-pressed=true], html body.dark-mode #mp .mpc-seg button[aria-pressed=true] {background:#1c6fbd;}
+#mp .mpc-side {position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:4px;}
+#mp .mpc-side .mpc-b {width:38px;padding:0;font-size:1.1em;}
+#mp #mpc-needle {display:block;}
+#mp .mpc-opt {position:absolute;right:54px;top:8px;width:min(290px, calc(100% - 66px));max-height:calc(100% - 16px);overflow-y:auto;padding:10px 12px;border-radius:12px;background:rgba(12,20,32,.94);z-index:6;box-shadow:0 8px 26px rgba(0,0,0,.4);}
+#mp .mpc-oh {display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+#mp .mpc-acts {display:flex;gap:6px;margin-bottom:6px;}
+#mp .mpc-acts .mpc-b {flex:1;}
+#mp .mpc-opt label {display:flex;align-items:center;gap:7px;min-height:34px;cursor:pointer;flex-wrap:wrap;}
+#mp .mpc-opt select, html body.dark-mode #mp .mpc-opt select {flex:1 1 130px;min-width:0;min-height:34px;background:#1d2a3c;color:#fff;border:1px solid rgba(255,255,255,.3);}
+#mp .mpc-opt input[type=checkbox] {width:18px;height:18px;}
+#mp .mpc-stat {font-size:.86em;margin:6px 0 0;}
+#mp .mpc-k {display:inline-block;width:11px;height:11px;border-radius:3px;margin:0 4px 0 1px;vertical-align:-1px;}
+#mp .mpc-key {position:absolute;left:8px;top:52px;display:flex;flex-direction:column;gap:3px;padding:7px 10px;border-radius:9px;background:rgba(12,20,32,.8);font-size:.86em;pointer-events:none;}
+#mp .mpc-info {position:absolute;left:50%;top:56px;transform:translateX(-50%);max-width:min(380px, calc(100% - 130px));padding:8px 13px;border-radius:10px;background:rgba(12,20,32,.9);text-align:center;pointer-events:none;}
+#mp .mpc-load {position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:86%;padding:9px 16px;border-radius:10px;background:rgba(12,20,32,.82);text-align:center;pointer-events:none;}
+#mp .mpc-help {position:absolute;left:50%;bottom:104px;transform:translateX(-50%);width:max-content;max-width:min(560px, calc(100% - 130px));padding:7px 13px;border-radius:9px;background:rgba(12,20,32,.8);text-align:center;font-size:.92em;opacity:0;transition:opacity .4s;pointer-events:none;}
+#mp .mpc-help.on {opacity:1;}
+#mp .mpc-bot {position:absolute;left:8px;right:56px;bottom:24px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between;pointer-events:none;}
+#mp .mpc-hud {padding:5px 10px;border-radius:8px;background:rgba(12,20,32,.7);font-size:.9em;max-width:100%;}
+#mp .mpc-hud:empty {display:none;}
+#mp .mpc-time {display:flex;align-items:center;gap:7px;padding:4px 6px;border-radius:11px;background:rgba(12,20,32,.74);pointer-events:auto;flex:0 1 380px;min-width:0;}
+#mp .mpc-time input {flex:1 1 auto;min-width:60px;margin:0;height:30px;accent-color:#ffd166;touch-action:none;}
+#mp .mpc-time span {min-width:4.4em;font-variant-numeric:tabular-nums;font-size:.92em;}
+#mp .mpc-time .mpc-b {height:32px;}
+#mp .mpc-credit {position:absolute;right:0;bottom:0;max-width:100%;padding:1px 7px 2px;border-radius:7px 0 0 0;background:rgba(12,20,32,.66);font-size:11px;line-height:1.35;}
+html body #mp .mpc .mpc-credit a, html body.dark-mode #mp .mpc .mpc-credit a {color:#fff;}
+#mp .mpc-joy, #mp .mpc-ud {display:none;}
+#mp .mpc-touch[data-mode=fly] .mpc-joy, #mp .mpc-touch[data-mode=walk] .mpc-joy {display:flex;position:absolute;left:14px;bottom:112px;width:112px;height:112px;border-radius:50%;background:rgba(12,20,32,.42);border:2px solid rgba(255,255,255,.5);align-items:center;justify-content:center;touch-action:none;}
+#mp .mpc-knob, html body.dark-mode #mp .mpc-knob {width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.85);pointer-events:none;}
+#mp .mpc-touch[data-mode=fly] .mpc-ud {display:flex;flex-direction:column;gap:8px;position:absolute;right:10px;bottom:112px;}
+#mp .mpc-ud .mpc-b {width:50px;height:50px;font-size:1.15em;touch-action:none;}
+/* small picture: the search box folds into one button, the way-to-move buttons stay */
+#mp .mpc-s #mpc-find {display:inline-flex;}
+#mp .mpc-s .mpc-form {display:none;}
+#mp .mpc-s.mpc-find .mpc-form {display:flex;flex:1 1 auto;}
+#mp .mpc-s.mpc-find .mpc-seg {display:none;}
+#mp .mpc-s .mpc-seg button {padding:0 8px;font-size:.9em;}
+#mp .mpc-s .mpc-bot {right:8px;bottom:32px;}
+#mp .mpc-s.mpc-touch:not([data-mode=orbit]) .mpc-help {bottom:236px;}
+#mp .mpc-s .mpc-time {flex:1 1 100%;}
+#mp .mpc-s .mpc-hud {font-size:.82em;}
+#mp .mpc-s .mpc-help {bottom:112px;font-size:.86em;}
+#mp .mpc-s .mpc-credit {font-size:9.5px;}
+#mp .mpc-s .mpc-joy {bottom:118px !important;} #mp .mpc-s .mpc-ud {bottom:118px !important;}
+/* low picture (phone held sideways) */
+#mp .mpc-low .mpc-joy {bottom:62px !important;left:18px !important;}
+#mp .mpc-low .mpc-ud {right:58px !important;bottom:62px !important;}
+#mp .mpc-low .mpc-side {gap:3px;}
+#mp .mpc-low .mpc-side .mpc-b {height:33px;}
+#mp .mpc-low .mpc-help {bottom:66px;}
+#mp .mpc-low .mpc-bot {bottom:18px;flex-wrap:nowrap;}
+#mp .mpc-low .mpc-hud {white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0;}
+#mp .mpc-low .mpc-time {flex:0 1 330px;}
+#mp .mpc-low .mpc-key {flex-direction:row;flex-wrap:wrap;right:60px;}
+/* hidden controls: only the picture, the thumb stick, the credit and the button that brings them back */
+#mp .mpc-bare .mpc-top, #mp .mpc-bare .mpc-bot, #mp .mpc-bare .mpc-help, #mp .mpc-bare .mpc-side .mpc-b:not(#mpc-hide) {display:none !important;}
+#mp .mpc-bare #mpc-hide {opacity:.6;}
+/* page and window around it */
+#mp[data-tab="city"] #mp-cv, #mp[data-tab="city"] .mp-badge, #mp[data-tab="city"] .mp-pbar, #mp[data-tab="city"] .mp-tb, #mp[data-tab="city"] .mp-layers, #mp[data-tab="city"] .mp-legend, #mp[data-tab="city"] .mp-brow, #mp[data-tab="city"] .mp-info, #mp[data-tab="city"] .mp-tip {display:none !important;}
+#mp[data-tab="city"] .mp-note, #mp[data-tab="city"] .mp-toast, #mp[data-tab="city"] .mp-loading {z-index:9;}
+/* Fill window / Full screen: the picture takes everything, tabs and panel go away */
+#mp.mp-filled[data-tab="city"] {padding:0;gap:0;}
+#mp.mp-filled[data-tab="city"] .mp-tabs, #mp.mp-filled[data-tab="city"] #mp-side {display:none !important;}
+#mp.mp-filled[data-tab="city"] .mp-stage {border-radius:0;box-shadow:none;}
+#mp .mpc-real h3 {margin-top:0;}
+#mp .mpc-real li {margin:.35em 0;}
+#mp .mpc-real summary {cursor:pointer;font-weight:600;padding:.35em 0;}
 
 
 	@media print {
@@ -749,21 +839,29 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode #mp.mp-small .mp-tbx button{background:rgba(26,26,26,0.10)}
 	body.dark-mode #mp.mp-small.mp-tbopen .mp-tbmore{border-color:#1e85e1}
 	body.dark-mode #mp.mp-filled .mp-ftools{background:var(--mp-bg, #16191d)}
+	body.dark-mode #mp .mpc-b{border:1px solid rgba(51,51,51,0.28)}
+	body.dark-mode #mp .mpc-b:focus-visible,body.dark-mode #mp .mpc-seg button:focus-visible{outline:3px solid #005fa3}
+	body.dark-mode #mp .mpc-form input{border:1px solid rgba(51,51,51,0.28)}
+	body.dark-mode #mp .mpc-form input::placeholder{color:#929daa}
+	body.dark-mode #mp .mpc-seg{border:1px solid rgba(51,51,51,0.28)}
+	body.dark-mode #mp .mpc-opt select{border:1px solid rgba(51,51,51,0.30)}
+	body.dark-mode #mp .mpc-touch[data-mode=fly] .mpc-joy,body.dark-mode #mp .mpc-touch[data-mode=walk] .mpc-joy{border:2px solid rgba(51,51,51,0.50)}
+	body.dark-mode #mp .mpc-knob{background:rgba(26,26,26,0.85)}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
         <meta name="author" content="Math Easy Solutions Staff">
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://mes.fm/maps" />            <meta property="og:title" content="MES Maps | Math Easy Solutions" />        <meta property="og:image" content="https://mes.fm/maps/img/logo-big.png" />
-        <meta property="og:description" content="Free interactive world maps: morph between 28 map projections (Mercator, Equal Earth, Robinson, Winkel tripel, the azimuthal 'flat earth' map...) and see what each one stretches with Tissot circles, spin a globe with day and night, explore every country with its capital, population and states or provinces, drag countries to compare their true size, measure great-circle routes and play a geography quiz." />
+        <meta property="og:description" content="Free interactive world maps: morph between 28 map projections (Mercator, Equal Earth, Robinson, Winkel tripel, the azimuthal 'flat earth' map...) and see what each one stretches with Tissot circles, spin a globe with day and night, explore every country with its capital, population and states or provinces, drag countries to compare their true size, measure great-circle routes, play a geography quiz, and fly over or walk through any place on Earth as a 3D city." />
 
-        <meta name="description" content="Free interactive world maps: morph between 28 map projections (Mercator, Equal Earth, Robinson, Winkel tripel, the azimuthal 'flat earth' map...) and see what each one stretches with Tissot circles, spin a globe with day and night, explore every country with its capital, population and states or provinces, drag countries to compare their true size, measure great-circle routes and play a geography quiz.">            <meta name="twitter:card" content="summary">        <meta name="twitter:site" content="@MathEasySolns">
+        <meta name="description" content="Free interactive world maps: morph between 28 map projections (Mercator, Equal Earth, Robinson, Winkel tripel, the azimuthal 'flat earth' map...) and see what each one stretches with Tissot circles, spin a globe with day and night, explore every country with its capital, population and states or provinces, drag countries to compare their true size, measure great-circle routes, play a geography quiz, and fly over or walk through any place on Earth as a 3D city.">            <meta name="twitter:card" content="summary">        <meta name="twitter:site" content="@MathEasySolns">
         <meta name="twitter:title" content="MES Maps">
-        <meta name="twitter:description" content="Free interactive world maps: morph between 28 map projections (Mercator, Equal Earth, Robinson, Winkel tripel, the azimuthal 'flat earth' map...) and see what each one stretches with Tissot circles, spin a globe with day and night, explore every country with its capital, population and states or provinces, drag countries to compare their true size, measure great-circle routes and play a geography quiz.">
+        <meta name="twitter:description" content="Free interactive world maps: morph between 28 map projections (Mercator, Equal Earth, Robinson, Winkel tripel, the azimuthal 'flat earth' map...) and see what each one stretches with Tissot circles, spin a globe with day and night, explore every country with its capital, population and states or provinces, drag countries to compare their true size, measure great-circle routes, play a geography quiz, and fly over or walk through any place on Earth as a 3D city.">
         <meta name="twitter:image" content="https://mes.fm/maps/img/logo-big.png">
         <meta name="twitter:image:alt" content="MES Maps">
         <script type="application/ld+json">
-        {"@context": "https://schema.org", "@type": "WebApplication", "name": "MES Maps", "url": "https://mes.fm/maps", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Free interactive world maps: morph between 28 map projections (Mercator, Equal Earth, Robinson, Winkel tripel, the azimuthal 'flat earth' map...) and see what each one stretches with Tissot circles, spin a globe with day and night, explore every country with its capital, population and states or provinces, drag countries to compare their true size, measure great-circle routes and play a geography quiz."}
+        {"@context": "https://schema.org", "@type": "WebApplication", "name": "MES Maps", "url": "https://mes.fm/maps", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Free interactive world maps: morph between 28 map projections (Mercator, Equal Earth, Robinson, Winkel tripel, the azimuthal 'flat earth' map...) and see what each one stretches with Tissot circles, spin a globe with day and night, explore every country with its capital, population and states or provinces, drag countries to compare their true size, measure great-circle routes, play a geography quiz, and fly over or walk through any place on Earth as a 3D city."}
         </script><!-- Legacy Universal Analytics removed: every UA property stopped processing data in 2023; pageviews are tracked via main_js/track.js -->
     <!-- ADSENSE-DEFERRED: load adsbygoogle.js (auto ads + consent) on the first
      real interaction (scroll / pointer / key), or after a 15s idle fallback,
@@ -950,7 +1048,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
                                                         <!-- (Responsive) Horizontal -->
                                                         <div class="outer-page-content">
                             <div class="page-content" role="main">                                    <div class="color-box"></div>
-                                    <h1 class="page-title">World Map Projections, Globe, Countries and Capitals: Interactive Maps</h1>                                        <p class="page-description">Free interactive world maps: morph between 28 map projections (Mercator, Equal Earth, Robinson, Winkel tripel, the azimuthal 'flat earth' map...) and see what each one stretches with Tissot circles, spin a globe with day and night, explore every country with its capital, population and states or provinces, drag countries to compare their true size, measure great-circle routes and play a geography quiz.</p>                                    	<div id="main-content" data-tool data-text-scale>
+                                    <h1 class="page-title">World Map Projections, Globe, Countries and Capitals: Interactive Maps</h1>                                        <p class="page-description">Free interactive world maps: morph between 28 map projections (Mercator, Equal Earth, Robinson, Winkel tripel, the azimuthal 'flat earth' map...) and see what each one stretches with Tissot circles, spin a globe with day and night, explore every country with its capital, population and states or provinces, drag countries to compare their true size, measure great-circle routes, play a geography quiz, and fly over or walk through any place on Earth as a 3D city.</p>                                    	<div id="main-content" data-tool data-text-scale>
 	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
 	<nav class="mes-snav" data-set="sky" data-cur="maps" aria-label="Sky and weather pages"><a href="/weather">Weather</a> <a href="/moon">Moon &amp; sky</a> <a href="/solstice">Solstice</a> <a href="/solar-system-today">Solar system</a></nav><script src="/main_js/stat-nav.js"></script>
 	<div class="tu mp" id="mp">
@@ -962,6 +1060,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<button type="button" role="tab" data-tab="dist" aria-selected="false">✈️ Distances</button>
 			<button type="button" role="tab" data-tab="quiz" aria-selected="false">🎯 Quiz</button>
 			<button type="button" role="tab" data-tab="stories" aria-selected="false">📽️ Stories</button>
+			<button type="button" role="tab" data-tab="city" aria-selected="false">🏙️ 3D city</button>
 			<span class="mp-ftools"><button type="button" id="mp-fside" title="Show or hide the options panel">Hide panel</button><button type="button" id="mp-fclose" title="Back to the page (Esc)">✕ Close</button></span>
 		</div>
 
@@ -986,6 +1085,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<button type="button" id="mp-stbtn" class="mp-stbtn" title="States &amp; provinces (USA, Canada, Australia, Brazil, China, India, Indonesia, Russia, South Africa)" aria-label="Show states and provinces" aria-pressed="true">States</button>
 					<button type="button" id="mp-scapbtn" class="mp-stbtn" data-key="scaps" data-box="mp-o-scaps" title="State and province capitals (shown when you zoom in)" aria-label="Show state and province capitals" aria-pressed="false">State caps</button>
 					<button type="button" id="mp-bldbtn" class="mp-stbtn" title="Buildings: zoom into a city to see every building outline (OpenStreetMap, Google Open Buildings, Microsoft via Overture Maps)" aria-label="Show buildings" aria-pressed="false">Buildings</button>
+					<button type="button" id="mp-3dbtn" class="mp-stbtn" title="See the middle of the map as a 3D city" aria-label="Open this place in 3D">🏙️ 3D</button>
 					<button type="button" id="mp-png" title="Save as a picture (PNG)" aria-label="Save as a picture">⤓</button>
 					<button type="button" id="mp-fs" title="Full screen" aria-label="Full screen" class="mp-wbtn">⛶<span> Full screen</span></button>
 					</div>
@@ -994,6 +1094,47 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<div class="mp-tip" id="mp-tip" hidden></div>
 				<div class="mp-note" id="mp-note"></div>
 				<div class="mp-loading" id="mp-loading">Loading…</div>
+				<!-- 3D city (city.js): its own canvas and buttons on top of the flat map -->
+				<div class="mpc" id="mpc" hidden data-mode="orbit">
+					<canvas id="mpc-cv" tabindex="0" role="application" aria-label="3D city. Drag to turn the view. W A S D or the arrow keys move, 1 2 3 change between look round, fly and walk."></canvas>
+					<div class="mpc-top">
+						<button type="button" class="mpc-b" id="mpc-find" title="Find a place" aria-label="Find a place">🔎</button>
+						<form class="mpc-form" id="mpc-form" role="search"><input type="search" id="mpc-q" placeholder="Any city, street or landmark" autocomplete="off" aria-label="Find a place"><button type="submit" class="mpc-b" title="Go there">Go</button><button type="button" class="mpc-b" id="mpc-me" title="Where I am" aria-label="Where I am">📍</button>
+							<div class="mpc-res" id="mpc-res" role="listbox" aria-label="Places" hidden></div></form>
+						<div class="mpc-seg" role="group" aria-label="How to move"><button type="button" data-m="orbit" title="Look round (key 1)">🖐️ <span>Look round</span></button><button type="button" data-m="fly" title="Fly (key 2 or F)">🚁 <span>Fly</span></button><button type="button" data-m="walk" title="Walk in the street (key 3 or F)">🚶 <span>Walk</span></button></div>
+					</div>
+					<div class="mpc-side" role="toolbar" aria-label="3D view">
+						<button type="button" class="mpc-b" id="mpc-set" title="Options, picture and link" aria-label="Options, picture and link" aria-expanded="false" aria-controls="mpc-opt">⚙️</button>
+						<button type="button" class="mpc-b" id="mpc-in" title="Closer" aria-label="Closer">+</button>
+						<button type="button" class="mpc-b" id="mpc-out" title="Further away" aria-label="Further away">−</button>
+						<button type="button" class="mpc-b" id="mpc-north" title="Face north" aria-label="Face north"><svg id="mpc-needle" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2 16 12H8z" fill="#ff5a4f"/><path d="M12 22 8 12h8z" fill="#fff"/></svg></button>
+						<button type="button" class="mpc-b" id="mpc-fill" title="Fill window" aria-label="Fill window">⤢</button>
+						<button type="button" class="mpc-b" id="mpc-fs" title="Full screen" aria-label="Full screen">⛶</button>
+						<button type="button" class="mpc-b" id="mpc-hide" title="Hide the controls" aria-label="Hide the controls" aria-pressed="false">👁</button>
+					</div>
+					<div class="mpc-opt" id="mpc-opt" hidden>
+						<div class="mpc-oh"><b>Options</b><button type="button" class="mpc-b" id="mpc-optx" aria-label="Close the options">×</button></div>
+						<div class="mpc-acts"><button type="button" class="mpc-b" id="mpc-png">⤓ Picture</button><button type="button" class="mpc-b" id="mpc-link">🔗 Copy link</button></div>
+						<label>Colours <select id="mpc-col"><option value="real">Like a city</option><option value="height">By height</option><option value="how">Known or guessed height</option></select></label>
+						<label>How much to load <select id="mpc-q2"><option value="low">Little (old phones)</option><option value="mid">Medium</option><option value="high">A lot</option><option value="max">Most (fast computer)</option></select></label>
+						<label><input type="checkbox" id="mpc-shadow"> Shadows</label>
+						<label><input type="checkbox" id="mpc-terrain"> Hills</label>
+						<label><input type="checkbox" id="mpc-trees"> Trees <small>(up to 4 MB more)</small></label>
+						<label><input type="checkbox" id="mpc-names"> Street names</label>
+						<p class="mpc-stat" id="mpc-stat"></p>
+					</div>
+					<div class="mpc-key" id="mpc-key" hidden></div>
+					<div class="mpc-info" id="mpc-info" role="status" hidden></div>
+					<div class="mpc-load" id="mpc-load" role="status" hidden></div>
+					<div class="mpc-help" id="mpc-help"></div>
+					<div class="mpc-joy" id="mpc-joy" aria-hidden="true"><div class="mpc-knob" id="mpc-knob"></div></div>
+					<div class="mpc-ud"><button type="button" class="mpc-b" id="mpc-up" aria-label="Go up">▲</button><button type="button" class="mpc-b" id="mpc-down" aria-label="Go down">▼</button></div>
+					<div class="mpc-bot">
+						<div class="mpc-hud" id="mpc-hud"></div>
+						<div class="mpc-time"><button type="button" class="mpc-b" id="mpc-play" title="Play a whole day" aria-label="Play a whole day">▶</button><input type="range" id="mpc-hour" min="0" max="24" step="0.05" value="15" aria-label="Time of day"><span id="mpc-hourv">15:00</span><button type="button" class="mpc-b" id="mpc-now" title="The light there right now">Now</button></div>
+					</div>
+					<div class="mpc-credit"><span>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> · <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> · <a href="https://overturemaps.org" target="_blank" rel="noopener">Overture</a></span><span id="mpc-cr2"></span></div>
+				</div>
 				<div class="mp-toast" id="mp-toast" role="status" hidden></div>
 			</div>
 			<div class="mp-sbar" id="mp-sbar" role="group" aria-label="Story player">
@@ -1167,6 +1308,33 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<p class="tu-note">Coastlines are approximations. Flight paths are drawn after the NTSB flight path studies and the 9/11 Commission times; MH370's route after the Malaysian and ATSB reports; the Hutchison places and dates come from John Hutchison's affidavit and the pages of <a href="/hutchison">MES Hutchison Effect</a>. More: <a href="/911">MES 9/11 Truth</a> · <a href="/mh370">MH370</a>.</p>
 		</section>
 
+		<!-- ============ 3D CITY ============ -->
+		<section data-panel="city" role="tabpanel" hidden>
+			<p class="tu-note mp-lead">Any place on Earth as a <b>3D city</b>, built in your browser from open maps. <b>Look round</b> it, <b>fly</b> over it or <b>walk</b> its streets, and slide the time of day to see where the shadows fall. Tap a building to see how tall it is.</p>
+			<div class="mp-chips" id="mpc-cities" role="group" aria-label="Cities to try"></div>
+			<p class="mp-bstat" id="mpc-stat2" aria-live="off"></p>
+			<div class="mp-row"><button type="button" class="mp-btn" id="mpc-link2">🔗 Copy a link to this view</button><button type="button" class="mp-btn" id="mpc-png2">⤓ Save the picture</button></div>
+			<div class="tu-card mpc-real">
+				<h3>What is real and what is made up</h3>
+				<ul>
+					<li><b>Real:</b> the outline of every building, the streets, water and parks. They come from open maps.</li>
+					<li><b>Real where somebody recorded it:</b> the heights. If only the number of floors is known, each floor counts as 3.2 m. If nothing is known, the height is a <b>guess</b> from the kind of building, its size and its neighbours. The line above says how many are guessed, and <b>⚙️ → Colours → Known or guessed height</b> paints them.</li>
+					<li><b>Roughly right:</b> the hills. They come from worldwide height maps with about 30 m between points, smoothed so that roofs do not count as hills. Bridges lie flat on the ground or water instead of rising above it.</li>
+					<li><b>Made up:</b> the windows, the lights at night, most colours, the size of the trees, and where trees stand inside woods. Single street trees are real when somebody mapped them.</li>
+				</ul>
+				<p>The clock is <b>sun time</b>: 12:00 is when the sun is highest there, so your watch can differ by an hour or two.</p>
+				<details><summary>Keys</summary><p><b>1 2 3</b> look round, fly, walk · <b>F</b> fly or walk · <b>W A S D</b> or arrows move · <b>Space</b> / <b>C</b> up / down when flying · <b>Shift</b> faster · <b>+ −</b> closer / further · <b>H</b> hide the buttons · double-click goes there.</p></details>
+				<details><summary>Where the data comes from</summary>
+					<ul>
+						<li>Streets, water, parks: <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> tiles in the <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> layout, © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL).</li>
+						<li>Buildings and single trees: <a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps Foundation</a> (OpenStreetMap, <a href="https://sites.research.google/open-buildings/" target="_blank" rel="noopener">Google Open Buildings</a> CC BY 4.0, Microsoft, Esri and others; ODbL). If Overture does not answer, OpenFreeMap's buildings are used.</li>
+						<li>Hills: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles on AWS</a> by Tilezen / Mapzen, from SRTM, USGS 3DEP, EU-DEM, ArcticDEM and other <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">public height data</a>.</li>
+						<li>Place search: <a href="https://photon.komoot.io" target="_blank" rel="noopener">Photon by komoot</a>, OpenStreetMap data. What you type in the search box is sent there; nothing is sent to MES.</li>
+						<li>3D drawing: <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> (MIT). The idea comes from <a href="https://github.com/perezjoan/opengeoworld" target="_blank" rel="noopener">OpenGeoWorld</a> by Urban Geo Analytics; this version is written from scratch.</li>
+					</ul></details>
+			</div>
+		</section>
+
 		<datalist id="mp-clist"></datalist>
 		<datalist id="mp-cities"></datalist>
 
@@ -1192,7 +1360,8 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<dt>Which projection is the most accurate?</dt><dd>None is accurate in every way. For fair sizes use an equal-area map such as Equal Earth; for a good overall look, Winkel tripel; for navigation by compass, Mercator; for one country, a conic map centred on it.</dd>
 				<dt>Why does Google Maps use Mercator?</dt><dd>Because it is conformal: streets meet at the right angles at every zoom level, and north is always up. At world scale the sizes are badly wrong.</dd>
 				<dt>Where do the data come from?</dt><dd>Country, state and province outlines and capitals come from Natural Earth (public domain) via the world-atlas files; populations and GDP are Natural Earth's 2019 estimates. Disputed borders follow Natural Earth's de facto lines and are not a statement about any claim.</dd>
-				<dt>Is anything uploaded?</dt><dd>No. Everything runs in your browser; your settings are kept on this device only.</dd>
+				<dt>Can I see a city in 3D?</dt><dd>Yes, any place on Earth, without an account: open the <b>3D city</b> tab, search for a city or a landmark, then look round, fly or walk. Buildings have their recorded heights where somebody recorded them, and the page says how many are guessed.</dd>
+				<dt>Is anything uploaded?</dt><dd>Your map stays in your browser and your settings are kept on this device only. City views ask map servers for the area you look at, and the place search sends the words you type to Photon by komoot.</dd>
 			</dl>
 			<p><a href="/earth-curvature-calculator">Earth Curvature Calculator</a> · <a href="/solar-system-today">Solar System Today</a> · <a href="/timezone">Time Zone Converter</a> · <a href="/clock">World Clock</a> · <a href="/tools">More MES tools</a></p>
 		</div>
@@ -1264,7 +1433,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/select-search.js" defer></script><script src="/maps/js/maps.js?v=32" defer></script>
+	<script src="/main_js/select-search.js" defer></script><script src="/maps/js/maps.js?v=33" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

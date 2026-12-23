@@ -13,7 +13,7 @@
     "https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"];
   var DATA = "/maps/data/";
   var KEY = "mes-maps:v1";
-  var TABS = ["proj", "globe", "countries", "truesize", "dist", "quiz", "stories"];
+  var TABS = ["proj", "globe", "countries", "truesize", "dist", "quiz", "stories", "city"];
 
   /* ---------------- settings ---------------- */
   var S = {tab: "proj", p: "equal-earth", ep: "equal-earth", tp: "mercator", dp: "equal-earth", qp: "ortho", flat: "equirect",
@@ -26,6 +26,8 @@
   if (Q0.get("p") && L.proj(Q0.get("p"))) S.p = Q0.get("p");
   if (Q0.get("story")) S.tab = "stories";
   if (Q0.get("look") === "engraved" || Q0.get("look") === "normal") S.look = Q0.get("look");
+  if (Q0.get("at")) S.tab = "city";
+  var CT = null, ctLink = null;   // 3D city (city.js, window.MESMapCity)
   var SY = null;              // engraved look + Stories player (story.js, window.MESMapStory)
   function save() { try { var o = JSON.parse(JSON.stringify(S)); o.st2 = 1; localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
   /* States / provinces are on by default (2026-11-27, owner: "include states for USA and provinces for Canada");
@@ -247,13 +249,14 @@
   /* ---------------- sizing ---------------- */
   function resize() {
     if (SY && SY.exporting) return;
+    if (CT) setTimeout(CT.resize, 0);
     var wrap = $("mp-stage"), r = wrap.getBoundingClientRect();
     var fill = root.classList.contains("mp-filled");
     W = Math.max(280, Math.round(r.width));
     if (fill) H = Math.max(240, Math.round(r.height));
     else {
       var narrow = W < 560, globe = S.tab === "globe" || curId === "ortho" || (S.tab === "quiz" && S.qp === "ortho");
-      var ideal = S.tab === "stories" ? W * (narrow ? 0.9 : 0.5625) : globe ? W * (narrow ? 0.95 : 0.72) : W * (narrow ? 0.62 : 0.56);
+      var ideal = S.tab === "city" ? (narrow ? Math.max(W * 1.15, 420) : W * 0.56) : S.tab === "stories" ? W * (narrow ? 0.9 : 0.5625) : globe ? W * (narrow ? 0.95 : 0.72) : W * (narrow ? 0.62 : 0.56);
       H = Math.round(Math.max(narrow ? 220 : 300, Math.min(ideal, window.innerHeight * 0.78)));
       /* a height dragged with the grip under the map (main_js/height-grip.js) wins */
       var gh = parseFloat(wrap.style.getPropertyValue("--mes-gh"));
@@ -299,7 +302,7 @@
   var curProj = null, crossSnap = null;
 
   function draw(t) {
-    if (!data) return;
+    if (!data || S.tab === "city") return;
     if (S.tab === "stories" && SY) { SY.draw(ctx, W, H, DPR); return; }
     var ENG = S.look === "engraved" && SY;
     var P = pal(), fast = !!(anim || (drag && drag.moved) || inertia);
@@ -1107,7 +1110,8 @@
     renderInfo(); renderLegend();
     root.setAttribute("data-tab", tab);
     if (SY) { if (tab === "stories") SY.enter(); else SY.leave(); }
-    if (tab === "stories") { anim = null; lastH = null; resize(); return; }
+    if (CT) { if (tab === "city") { var lk = ctLink || (first === true && window.MESMapCity && CT.parse(Q0.get("at"), Q0.get("m"), Q0.get("sun"))) || null; ctLink = null; anim = null; hideTip(); setTimeout(function () { CT.enter(lk); }, 0); } else CT.leave(); }
+    if (tab === "stories" || tab === "city") { anim = null; lastH = null; resize(); return; }
     var id = tabProj(tab), vb = {rot: V.rot.slice(), z: 1, x: 0, y: 0};
     if (tab === "truesize" && !ghosts.length && first !== "keep") { addGhost("304", [20, 3]); }
     if (tab === "globe" && Math.abs(vb.rot[1]) < 1) vb.rot[1] = -18;
@@ -1268,6 +1272,17 @@
       SY.init();
       if (S.look === "engraved") SY.fonts().then(redraw);
     }
+    if (window.MESMapCity && window.MESCity) {
+      CT = window.MESMapCity({$: $, qa: qa, esc: esc, toast: toast, note: showNote, norm: L.norm, compass: L.compass, unit: function () { return S.unit === "mi" ? "mi" : "km"; },
+        fill: function () { $("mp-fill").click(); }, full: function () { $("mp-fs").click(); },
+        capitals: function (t) { var out = [], n = L.norm(t); data.list.forEach(function (f) { var c = f.m.cap; if (c && L.norm(c[0]).indexOf(n) === 0) out.push({name: c[0], sub: "capital of " + f.m.n, lat: c[2], lon: c[1], d: 800}); }); return out.slice(0, 4); }});
+      /* the middle of the map when it is zoomed in, else the capital of the selected country, else the last 3D place */
+      $("mp-3dbtn").onclick = function () {
+        var c = V.z > 8 && geoAt(W / 2, H / 2), t = !c && (sel || selA1) ? bldTarget() : null;
+        if (c && Math.abs(c[1]) < 84) ctLink = CT.show(c[1], c[0], ""); else if (t) ctLink = CT.show(t[0][1], t[0][0], t[1]);
+        setTab("city"); toast(c ? "The middle of the map in 3D" : t ? t[1] + " in 3D" : "Zoom in or pick a country first to choose the place");
+      };
+    }
     var lk = $("mp-look"); if (lk) { lk.value = S.look; lk.onchange = function () { S.look = lk.value; save(); if (SY && S.look === "engraved") SY.fonts().then(redraw); renderLegend(); redraw(); }; }
     // tabs
     qa(".mp-tabs [data-tab]").forEach(function (b) {
@@ -1304,7 +1319,7 @@
     $("mp-fside").onclick = function () { FP.hide = FP.hide ? 0 : 1; saveFP(); paintFP(); setTimeout(resize, 30); };
     $("mp-fclose").onclick = function () { setFill(false); };
     document.addEventListener("fullscreenchange", function () { if (!document.fullscreenElement && root.classList.contains("mp-filled") && root.dataset.fs) { delete root.dataset.fs; setFill(false); } else if (document.fullscreenElement === root) root.dataset.fs = "1"; setTimeout(resize, 60); });
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && root.classList.contains("mp-filled")) setFill(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && root.classList.contains("mp-filled") && !(e.target.id === "mpc-q")) setFill(false); });
     // layers
     var cs = $("mp-color"); cs.value = S.color; cs.onchange = function () { S.color = cs.value; save(); renderLegend(); redraw(); };
     /* Names / Capitals buttons on the map itself, kept in step with the two tick boxes under it */
@@ -1412,11 +1427,12 @@
     root.classList.toggle("mp-filled", on);
     document.body.classList.toggle("mp-filling", on);
     $("mp-fill").setAttribute("aria-pressed", on ? "true" : "false");
+    var cf = $("mpc-fill"); if (cf) { cf.title = on ? "Back to the page (Esc)" : "Fill window"; cf.setAttribute("aria-label", cf.title); cf.textContent = on ? "✕" : "⤢"; }
     $("mp-fill").title = on ? "Back to the page (Esc)" : "Fill window"; var fsp = $("mp-fill").querySelector("span"); if (fsp) fsp.textContent = on ? " Back to page" : " Fill window";
     if (!on) $("mp-stage").style.height = "";
     setTimeout(resize, 30);
   }
 
-  window.MESMapsDebug = {S: S, get V() { return V; }, get anim() { return anim; }, get data() { return data; }, draw: function () { draw(performance.now()); }, goProj: goProj, setTab: setTab, select: select, get cur() { return curId; }, get story() { return SY; }, stepAll: function () { while (anim) { anim.t0 -= anim.dur; stepAnim(performance.now()); } draw(performance.now()); }};
+  window.MESMapsDebug = {S: S, get V() { return V; }, get anim() { return anim; }, get data() { return data; }, draw: function () { draw(performance.now()); }, goProj: goProj, setTab: setTab, select: select, get cur() { return curId; }, get story() { return SY; }, get city() { return CT && CT.dbg; }, stepAll: function () { while (anim) { anim.t0 -= anim.dur; stepAnim(performance.now()); } draw(performance.now()); }};
   start();
 })();
