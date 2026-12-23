@@ -304,7 +304,7 @@
         if (!key && ios.length) { var m = (ios[0].getAttribute("href") || "").match(/id(\d{6,})/); key = m && ANDROID_BY_IOS[m[1]]; }
         if (!key) {                                                     // Android-only apps (no iPhone item, no tester note on the page)
             var pth = location.pathname.replace(/(\/index)?\.html$/, "").replace(/\/$/, "");
-            key = { "/upscale": "upscale", "/ai": "ai", "/youtube-audio": "loudness", "/kids": "kids", "/gallery": "gallery", "/scan": "scan", "/free-kick": "freekick", "/brick-builder": "brickbuilder", "/dyeburst": "dyeburst", "/avatar": "avatar", "/brick-crash-test": "brickbuilder", "/watch": "gallery" }[pth] || (/^\/kids-/.test(pth) ? "kids" : "");
+            key = { "/upscale": "upscale", "/ai": "ai", "/youtube-audio": "loudness", "/kids": "kids", "/gallery": "gallery", "/scan": "scan", "/free-kick": "freekick", "/brick-builder": "brickbuilder", "/dyeburst": "dyeburst", "/avatar": "avatar", "/landsnip": "landsnip", "/brick-crash-test": "brickbuilder", "/watch": "gallery" }[pth] || (/^\/kids-/.test(pth) ? "kids" : "");
         }
         if (!key || document.querySelector("li[data-mandroid]")) return;
         var href = "/mobile-apps#android-" + key, tip = "Ready on Android: 2 taps to install (Google Play lists new apps after 12 installs)";
@@ -902,7 +902,7 @@
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", tsizeLoader); else tsizeLoader();
     /* Offline copies (2026-11-25): pages that need no server get a service worker (main_js/offline.js -> /offline-sw.js), so they open
        with no connection after the first visit. Add a page here when it works without /api (leaderboards / sharing may need it). */
-    var OFFLINE_PAGES = ["weather", "plants", "optical-illusions", "minesweeper", "chess", "connect-four", "backgammon", "blocks", "droplet", "dyeburst", "avatar", "tic-tac-toe", "poker", "billiards", "free-kick", "click-test",
+    var OFFLINE_PAGES = ["weather", "plants", "optical-illusions", "minesweeper", "chess", "connect-four", "backgammon", "blocks", "droplet", "dyeburst", "avatar", "landsnip", "tic-tac-toe", "poker", "billiards", "free-kick", "click-test",
         "dice-roller", "random-number-generator", "timer", "countdown-timer", "stopwatch", "alarm-clock", "pomodoro-timer", "interval-timer", "countdown-to-date",
         "clock", "calendar", "calculator", "unit-conversion", "2d-graphing-calculator", "3d-graphing-calculator", "matrix-calculator", "primes", "shapes-calculator",
         "geometry", "trigonometry", "statistics-calculator", "percentagecalculator", "gradecalculator", "weighted-average-calculator", "gpacalculator",

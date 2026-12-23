@@ -100,6 +100,14 @@
  ],
  "tools": [
   {
+   "href": "/landsnip",
+   "title": "Landsnip",
+   "icon": "/img/landsnip-logo.png",
+   "desc": "Draw a loop to capture land and snip rival trails. Six modes, eight maps, two players on one screen, and 96 skins for coins you earn.",
+   "added": "2026-12-23",
+   "kind": "tool"
+  },
+  {
    "href": "/avatar",
    "title": "Avatar Maker",
    "icon": "/img/avatar-logo.png",
@@ -186,17 +194,17 @@
    "desc": "How many of your followers and chatters are spooks, bots or AI? Live chart, real people per 100 comments, and a spook-signs checklist linked to the 9/11 Spooks Database.",
    "added": "2026-12-16",
    "kind": "tool"
-  },
-  {
-   "href": "/bible",
-   "title": "Bible",
-   "icon": "/img/bible-logo.png",
-   "desc": "Search and read the Bible: verses by topic in your own words, six versions side by side, cross references, context, notes and plain-English AI help.",
-   "added": "2026-12-15",
-   "kind": "tool"
   }
  ],
  "latest": [
+  {
+   "href": "/landsnip",
+   "title": "Landsnip",
+   "icon": "/img/landsnip-logo.png",
+   "desc": "Draw a loop to capture land and snip rival trails. Six modes, eight maps, two players on one screen, and 96 skins for coins you earn.",
+   "added": "2026-12-23",
+   "kind": "tool"
+  },
   {
    "href": "/avatar",
    "title": "Avatar Maker",
@@ -252,14 +260,6 @@
    "desc": "Drag an arrow to throw a ball. Range, height and time worked out step by step, with or without air, on Earth, the Moon or Mars.",
    "added": "2026-12-23",
    "kind": "calculator"
-  },
-  {
-   "href": "/shaders",
-   "title": "Shader Gallery (animated backgrounds)",
-   "icon": "/img/shaders-logo.png",
-   "desc": "30 moving backgrounds made by code: silk, neon, northern lights, snow, confetti and more. Change the colours and speed, then save a looping video or a picture.",
-   "added": "2026-12-23",
-   "kind": "tool"
   }
  ]
 }

@@ -1,0 +1,66 @@
+	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<div class="tu ls" id="ls" data-always-dark>
+		<div class="ls-view" id="ls-view">
+			<div class="ls-vbar" id="ls-vbar">
+				<span class="ls-vbtns" role="group" aria-label="Game"><button type="button" class="ls-vb ls-vb--go" id="ls-menu" title="Menu, modes and maps (Esc)">☰ Menu</button><button type="button" class="ls-vb" id="ls-shop" title="Skins, trails and effects">🎨 Skins</button><button type="button" class="ls-vb" id="ls-snd" title="Sound on / off (M)" aria-pressed="true">🔊 Sound</button></span>
+			</div>
+			<div class="ls-stage" id="ls-stage" tabindex="0" aria-label="MES Landsnip. Drag, move the mouse or use the arrow keys to steer. Leave your land, draw a loop and come back to capture it. Escape opens the menu." data-mes-grip="mes-landsnip:h" data-mes-grip-min="380">
+				<canvas id="ls-cv" class="ls-cv"></canvas>
+				<div class="ls-hud" id="ls-hud">
+					<div class="ls-left"><button type="button" class="ls-hb" id="ls-hmenu" aria-label="Menu" title="Menu (Esc)">☰</button><div class="ls-rank" id="ls-rank" aria-label="Ranking"></div></div>
+					<div class="ls-mid"><div class="ls-big"><b id="ls-pct">0%</b><span id="ls-time"></span></div><div class="ls-bar" id="ls-bar"><i id="ls-fill"></i></div><div class="ls-pw" id="ls-pw"></div></div>
+					<div class="ls-right"><canvas id="ls-mini" class="ls-mini" width="112" height="112" aria-label="Map"></canvas><div class="ls-coins" title="Your coins"><img src="/landsnip/img/coin.webp" alt="" width="20" height="20"><b id="ls-coins">0</b></div></div>
+				</div>
+				<div class="ls-tip" id="ls-tip" hidden></div>
+				<div class="ls-ov" id="ls-ov" hidden></div>
+			</div>
+			<p class="ls-status" id="ls-status" role="status" aria-live="polite"></p>
+		</div>
+
+		<div class="tu-card ls-help">
+			<div class="ls-keys">
+				<p><b>Touch</b>: put a finger anywhere and drag; the ball goes the way you pull.</p>
+				<p><b>Mouse</b>: the ball follows the pointer.</p>
+				<p><b>Keyboard</b>: arrow keys or <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> (two at once for diagonals), <kbd>Space</kbd> or <kbd>Enter</kbd> play, <kbd>Esc</kbd> or <kbd>P</kbd> menu and pause, <kbd>M</kbd> sound, <kbd>F</kbd> Fill window.</p>
+				<p><b>Gamepad</b>: stick or d-pad steers, A plays, Start pauses.</p>
+				<p><b>Two players</b> on one screen: <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> and the arrow keys, two gamepads, or one half of a touch screen each.</p>
+			</div>
+		</div>
+
+		<div class="tu-toast" id="ls-toast" role="status" aria-live="polite"></div>
+
+		<div class="tu-seo">
+			<h2>Draw a loop, take the land</h2>
+			<p>You start on a small patch of your own colour. Leave it and you draw a trail; bring the trail back home and everything inside the loop is yours. But while you are out, anybody who crosses your trail snips it, and you are gone. You can snip theirs too. Big loops win land fast, small loops are safe: that choice is the whole game.</p>
+			<h3>Ways to play</h3>
+			<dl>
+				<dt>Classic</dt><dd>Nine rivals on a big map. Own 60% to win. One snip and it is over.</dd>
+				<dt>Two minutes</dt><dd>Most land when the clock stops wins. If you are cut you start again.</dd>
+				<dt>Small arena</dt><dd>Four players, little room, no second chances.</dd>
+				<dt>Teams</dt><dd>Three teams of four. Team mates share their land and cannot cut each other.</dd>
+				<dt>Party</dt><dd>Speed, shields and coin magnets lie around the map.</dd>
+				<dt>Relaxed</dt><dd>Nobody can cut you and nothing runs out. Good for small children, or for winding down.</dd>
+			</dl>
+			<p>Every mode works on eight maps: meadow, island, desert, frozen lake, candy ring, moon, twin isles and night city. There are four levels from Easy to Expert, and two people can play on one screen.</p>
+			<h3>Coins and skins</h3>
+			<p>Coins only come from playing: one for every percent of the map you capture, four for each trail you cut, the coins you find lying around (or put a loop around), and a bonus for finishing in the first three. Three small goals a day pay extra. Most skins cost 20 to 60 coins, so one or two games buy the first one. There are more than 100: colours, patterns, animals, food, space and magic, and invented sports teams, plus 14 trails and 10 capture effects. You always see exactly what you get. There is nothing to buy with real money, and there are no loot boxes.</p>
+			<h3>Play as your own avatar</h3>
+			<p>Make a character on <a href="/avatar">the MES avatar page</a> and play as it here: open Skins and switch on "Play as my avatar". On another device, paste its avatar code.</p>
+			<h3>Tips</h3>
+			<ul>
+				<li>Start with small loops along your border until you have some room.</li>
+				<li>Look at the small map before a long trip: is anybody near the way home?</li>
+				<li>On your own land nobody can hurt you, and a rival who enters it is the one leaving a trail.</li>
+				<li>Coins inside a loop are collected all at once.</li>
+				<li>Take somebody's last piece of land and they are out, even if you never touch their trail.</li>
+			</ul>
+			<h3>Questions</h3>
+			<dl>
+				<dt>Am I playing against real people?</dt><dd>No. The rivals are computer players, each with its own character: careful, greedy, hunter, explorer, guard or wobbly. The only other real person can be the one next to you, in two-player mode.</dd>
+				<dt>Can I bump into my own trail?</dt><dd>Yes, that snips it. You can switch it off in the menu ("My own trail is safe").</dd>
+				<dt>Does it work without internet?</dt><dd>Yes, once you have opened the page. Your coins and skins are kept in this browser.</dd>
+			</dl>
+			<p>Related: <a href="/dyeburst">Dyeburst</a> &middot; <a href="/blocks">Falling Blocks</a> &middot; <a href="/droplet">Droplet</a> &middot; <a href="/hover-racer">Hover Racer</a> &middot; <a href="/games">All MES games</a></p>
+		</div>
+	</div>
+	<script src="/main_js/panel-view.js?v=1" defer></script>

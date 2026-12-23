@@ -1,0 +1,48 @@
+{
+ "name": "MES Landsnip",
+ "sizes": [
+  "play"
+ ],
+ "style": {
+  "bg": "blobs",
+  "frame": "android",
+  "autoBrand": false,
+  "brand": "#e8590c",
+  "bold": 800,
+  "statusBar": true
+ },
+ "slides": [
+  {
+   "file": "raw/1-land.png",
+   "head": "Draw a loop. Take the land.",
+   "sub": "Everything inside is yours",
+   "layout": "top"
+  },
+  {
+   "file": "raw/2-candy.png",
+   "head": "Snip their trails",
+   "sub": "And mind your own",
+   "layout": "top"
+  },
+  {
+   "file": "raw/3-skins.png",
+   "head": "96 skins to earn",
+   "sub": "Never sold for money",
+   "layout": "top",
+   "dark": true
+  },
+  {
+   "file": "raw/4-night.png",
+   "head": "Six modes, eight maps",
+   "sub": "Speed, shields, magnets",
+   "layout": "top",
+   "dark": true
+  },
+  {
+   "file": "raw/5-menu.png",
+   "head": "Easy to expert",
+   "sub": "Plays offline, no ads",
+   "layout": "top"
+  }
+ ]
+}

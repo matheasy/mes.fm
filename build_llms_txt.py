@@ -66,7 +66,7 @@ def hub_paths():
         if not os.path.exists(fp):
             continue
         h = open(fp, encoding="utf-8").read()
-        for m in re.finditer(r'<td class="calc-container"[^>]*>.*?href="([^"]+)"', h, re.S):
+        for m in re.finditer(r'<td class="calc-container[^"]*"[^>]*>.*?href="([^"]+)"', h, re.S):
             u = m.group(1).split("#")[0].split("?")[0]
             u = re.sub(r"^https?://(www\.)?mes\.fm", "", u).rstrip("/") or "/"
             if u.endswith(".html"):

@@ -1,0 +1,17 @@
+{
+  "appId": "fm.mes.landsnip",
+  "appName": "MES Landsnip",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#0b2646"
+  },
+  "android": {
+    "backgroundColor": "#0b2646"
+  },
+  "plugins": {
+    "SystemBars": {
+      "style": "DARK"
+    }
+  }
+}
