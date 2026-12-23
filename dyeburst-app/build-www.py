@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-build-www.py -- assemble dyeburst-app/www/ (MES Dyeburst, fm.mes.dyeburst) from the live page mes.fm/dyeburst/index.html +
+build-www.py -- assemble dyeburst-app/www/ (MES Bubble Burst, fm.mes.dyeburst) from the live page mes.fm/dyeburst/index.html +
 js/dyeburst.js. Keeps the tool block <div class="tu db" id="db">, the page's inline CSS and the script. Web-only parts (site header,
 AdSense, sidebar, comments, track.js, the text under the game) are left out: no ads, no tracking in the app.
 
@@ -19,8 +19,8 @@ SITE = REPO / "mes.fm"
 SRC = SITE / "dyeburst"
 WWW = APP / "www"
 EXT = "https://mes.fm"
-NAME = "MES Dyeburst"
-IOS_ID = ""   # App Store Connect app id: fill in once the store record exists
+NAME = "MES Bubble Burst"
+IOS_ID = "6850784010"
 
 APP_CSS = """
 *,*:before,*:after{box-sizing:border-box;}
@@ -38,7 +38,7 @@ body.dark-mode #db #db-p-lb,body.dark-mode #db #db-p-stats{background:#17131f;}
 .tu-toast{z-index:2147483647 !important;bottom:calc(env(safe-area-inset-bottom) + 1.5em) !important;}
 """
 
-ABOUT = ("<h3>About MES Dyeburst</h3><p>Plays offline. No ads, no accounts, no tracking, and nothing to buy: coins are only earned by playing. "
+ABOUT = ("<h3>About MES Bubble Burst</h3><p>Plays offline. No ads, no accounts, no tracking, and nothing to buy: coins are only earned by playing. "
          "Your stars, coins and statistics stay on this phone.</p><p>Saving a score to the Hive leaderboard is optional and uses your own Hive account.</p>"
          "<p><a href='%(e)s/dyeburst' target='_blank' rel='noopener'>Play on the web</a> &middot; <a href='%(e)s/privacy-policy#dyeburst-app' target='_blank' rel='noopener'>Privacy policy</a> &middot; "
          "<a href='%(e)s/contact' target='_blank' rel='noopener'>Contact</a> &middot; <a href='%(e)s/games' target='_blank' rel='noopener'>More MES games</a></p>"
@@ -114,7 +114,7 @@ def main():
     (WWW / "js/dyeburst.js").write_text(js, encoding="utf-8")
     shutil.copy(SITE / "main_js/hive.js", WWW / "js/hive.js")
     shutil.copy(SITE / "main_js/score-share.js", WWW / "js/score-share.js")
-    for f in ("bg.jpg", "dye.png", "brush.png", "bucket.png", "rainbow.png", "bomb.png", "fire.png", "coin.png", "purse.png", "stone.png", "logo.png"):
+    for f in ("bg.jpg", "bg-blocks.jpg", "bg-candy.jpg", "bg-space.jpg", "bg-sea.jpg", "dye.png", "brush.png", "bucket.png", "rainbow.png", "bomb.png", "fire.png", "coin.png", "purse.png", "stone.png", "logo.png"):
         shutil.copy(SRC / "img" / f, WWW / "img" / f)
     out = (WWW / "index.html").read_text(encoding="utf-8")
     bad = [p for p in ("googletagmanager", "adsbygoogle.js", "fastcomments", 'src="/', 'href="/') if p in out]

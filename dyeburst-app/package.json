@@ -1,7 +1,7 @@
 {
   "name": "dyeburst-app",
   "version": "1.0.0",
-  "description": "MES Dyeburst - mobile app",
+  "description": "MES Bubble Burst - mobile app",
   "private": true,
   "dependencies": {
     "@capacitor/android": "^8.5.2",

@@ -1,4 +1,4 @@
-/* MES Dyeburst (mes.fm/dyeburst): the rules, with no page code. window.MESDye / module.exports.
+/* MES Bubble Burst (mes.fm/dyeburst, called MES Dyeburst until 2026-12-23): the rules, with no page code. window.MESDye / module.exports.
    BYTE-IDENTICAL COPY at mes.fm/api/_dyeburst-lib.js (the leaderboard replays saved games with it): cp after editing, the tests check.
    Deterministic on purpose: only + - * / sqrt and whole numbers (own sine / cosine, own random numbers), so every browser and the server
    get the same game from the same seed and the same list of actions.
@@ -16,8 +16,10 @@
 	var STONE = 8, PURSE = 9, STEEL = 10, ICE = 10;             // frozen colour c = ICE + c
 	var RAINBOW = 20, BOMB = 21, FIRE = 22;
 	var DAILY_SHOTS = 50, MAX_A = 7600, MID = 800, AMAX = 1600;
+	var LOW = 80, HIGH = 1520;                                       // +-72 degrees: what the page lets you aim at (flatter shots only ping-pong between the walls)
 	/* what coins buy (coins are only ever earned by popping bubbles) */
 	var COST = { dye: 10, brush: 12, bucket: 30, rainbow: 25, bomb: 35, fire: 50, aim: 15, undo: 20, hint: 10, more: 40 };
+	var FIRST = 8;                                                  // rows on a fresh daily / endless / relax board
 	var AIM_SHOTS = 6, MORE_SHOTS = 5, START = 30, HIST = 12;
 	/* action codes (0-4095, two characters each in a saved game) */
 	var A = { swap: 1700, undo: 1701, aim: 1702, more: 1703, hint: 1704, dye: 1710, rainbow: 1720, bomb: 1721, fire: 1722, cancel: 1723, bucket: 1730, paint: 1800 };
@@ -124,7 +126,7 @@
 		for (c = 0; c < COLS; c++) {
 			if (c >= w) { row.push(0); continue; }
 			var u = rnd(g, 100), v = rnd(g, nc) + 1, above = g.b[c];   // the row now on top (it moves down under this one)
-			k = u < 26 && c && colOf(row[c - 1]) ? colOf(row[c - 1]) : u < 46 && colOf(above) ? colOf(above) : v;
+			k = u < 13 && c && colOf(row[c - 1]) ? colOf(row[c - 1]) : u < 26 && colOf(above) ? colOf(above) : v;
 			var z = rnd(g, 100);
 			if (g.md !== "z") {
 				if (z < 4) k = PURSE;
@@ -150,7 +152,7 @@
 			g.b = readMap(L.map);
 		} else {
 			if (md === "d") g.lim = DAILY_SHOTS;
-			for (var i = 0; i < (md === "z" ? 6 : 7); i++) push(g, newRow(g));
+			for (var i = 0; i < FIRST; i++) push(g, newRow(g));
 			if (md !== "z") for (i = 0; i < COLS; i++) if (g.b[i] === STONE) g.b[i] = 1 + rnd(g, 5);
 		}
 		g.load = draw(g); g.next = draw(g);
@@ -249,12 +251,12 @@
 		}
 		if (!L) { g.clears++; ev.clear = 1; ev.pts10 += 1000; ev.coins += 25; g.b = new Int8Array(N); }
 		var want = 0;
-		if (!L) want = 6;
+		if (!L) want = FIRST - 1;
 		else if (g.md === "e") {
 			if (g.miss >= Math.max(2, 5 - Math.floor(g.n / 45))) { want = 1; g.miss = 0; }
 			if (g.n % Math.max(3, 9 - Math.floor(g.n / 35)) === 0) want++;
 		} else if (g.md === "d") { if (g.n % 6 === 0) want = 1; }
-		if (g.md !== "z" || !L) while (want + lowest(g) + 1 < (g.md === "z" ? 6 : 5)) want++;
+		if (g.md !== "z" || !L) while (want + lowest(g) + 1 < 6) want++;
 		for (i = 0; i < want; i++) { push(g, newRow(g)); g.rows++; }
 		ev.rows = want;
 		if (lowest(g) >= DEAD) { if (g.md === "z") { for (i = DEAD * COLS; i < N; i++) g.b[i] = 0; } else g.over = "line"; }
@@ -334,14 +336,15 @@
 	function utcDate(ms) { return new Date(ms).toISOString().slice(0, 10); }
 	var ID = "mes_dyeburst";
 	function record(g, list, date) {
-		var r = { v: 1, md: g.md, s: g.seed, sc: g.sc, n: g.n, a: encode(list) };
+		var r = { v: 2, md: g.md, s: g.seed, sc: g.sc, n: g.n, a: encode(list) };
 		if (g.md === "d") r.d = date;
 		return r;
 	}
 	/* -> {ok, board, sc, n} | {ok: false, err} */
 	function verify(r) {
 		function no(e) { return { ok: false, err: e }; }
-		if (!r || typeof r !== "object" || r.v !== 1) return no("Unknown record.");
+		if (r && r.v === 1) return no("The rules have changed since that game: please update the game.");
+		if (!r || typeof r !== "object" || r.v !== 2) return no("Unknown record.");
 		if (r.md !== "e" && r.md !== "d") return no("Only the daily board and endless games are ranked.");
 		if (typeof r.s !== "string" || !/^[a-zA-Z0-9_-]{1,40}$/.test(r.s)) return no("Bad seed.");
 		if (typeof r.a !== "string" || r.a.length > MAX_A) return no("The game is too long to save.");
@@ -370,7 +373,8 @@
 	function reach(g, step) {
 		var runs = {}, last = -2, a0 = 0, a;
 		function close(a1) { if (last >= 0) { var w = a1 - a0; if (!runs[last] || runs[last][1] < w) runs[last] = [Math.round((a0 + a1) / 2), w]; } }
-		for (a = 0; a <= AMAX; a += step) { var c = trace(g, a).cell; if (c !== last) { close(a - step); last = c; a0 = a; } }
+		a0 = LOW;
+		for (a = LOW; a <= HIGH; a += step) { var c = trace(g, a).cell; if (c !== last) { close(a - step); last = c; a0 = a; } }
 		close(a - step);
 		return Object.keys(runs).map(function (k) { return { cell: +k, a: runs[k][0], w: runs[k][1] }; });
 	}
@@ -401,7 +405,7 @@
 		return out.sort(function (p, q) { return q.val - p.val; });
 	}
 
-	var D = { COLS: COLS, ROWS: ROWS, DEAD: DEAD, H: H, W: W, N: N, SX: SX, SY: SY, STONE: STONE, PURSE: PURSE, STEEL: STEEL, ICE: ICE, RAINBOW: RAINBOW, BOMB: BOMB, FIRE: FIRE, MID: MID, AMAX: AMAX,
+	var D = { COLS: COLS, ROWS: ROWS, DEAD: DEAD, H: H, W: W, N: N, SX: SX, SY: SY, STONE: STONE, PURSE: PURSE, STEEL: STEEL, ICE: ICE, RAINBOW: RAINBOW, BOMB: BOMB, FIRE: FIRE, MID: MID, AMAX: AMAX, LOW: LOW, HIGH: HIGH,
 		COST: COST, A: A, DAILY_SHOTS: DAILY_SHOTS, AIM_SHOTS: AIM_SHOTS, MORE_SHOTS: MORE_SHOTS, START: START, MAX_A: MAX_A, ID: ID,
 		hash: hash, dir: dir, cx: cx, cy: cy, width: width, near: near, group: group, loose: loose, colours: colours, colOf: colOf, isCol: isCol, lowest: lowest, left: left, trace: trace,
 		create: create, act: act, clone: clone, paintCode: paintCode, readMap: readMap, writeMap: writeMap, encode: encode, decode: decode, replay: replay, dailySeed: dailySeed, utcDate: utcDate,
@@ -414,71 +418,111 @@
    shots allowed, s3 / s2 = most shots for 3 / 2 stars, sol = a solution without coins. */
 (function () {
 	var L = [
-		{"map":"22422222222/2222224222/44444444444/4444443224","nc":3,"press":0,"shots":15,"s3":10,"s2":12,"sol":"NcakE2akN6ImImJE"},
-		{"map":"44115114455/4455414455/44455154455/4455414444","nc":3,"press":0,"shots":15,"s3":10,"s2":12,"sol":"MgakJsakFKLaEiA8"},
-		{"map":"43444455443/.54544544/..5455535/...5544/....335/....34","nc":3,"press":0,"shots":16,"s3":11,"s2":13,"sol":"QQakGuI6ImIcE2FK"},
-		{"map":"13511113511/1531113351/13531113511/3155335513/33153335133","nc":3,"press":0,"shots":16,"s3":11,"s2":13,"sol":"akOEOYakPUakRqJ2CgKA"},
-		{"map":"43311111134/P133113344/.4433133P4/.1P433441/...44344/....44","nc":3,"press":0,"shots":16,"s3":11,"s2":13,"sol":"akRCakSmakPyRCJ2akPeKe"},
-		{"map":"..1451141/.44511114/14514411541/1454115511/..1451541/...5444/....111","nc":3,"press":0,"shots":20,"s3":13,"s2":16,"sol":"akHMFyakGaF8MqImakLGRCB4"},
-		{"map":"33315553315/3115553311/31155331115/3135331155/155P331155P","nc":3,"press":0,"shots":18,"s3":12,"s2":15,"sol":"J2K8akKoIwakLaakE2E2FK"},
-		{"map":"32332333323/.11111111/.311222111/1111232111/.221223112/..113311/....113/....33","nc":3,"press":0,"shots":19,"s3":13,"s2":16,"sol":"GaH-PKOOakEsKeakHMJ2Ke"},
-		{"map":"33142243311/3342444311/33112243311/3312244311/33112243311/3314244311","nc":4,"press":0,"shots":19,"s3":13,"s2":16,"sol":"QGMgakKKakFeakKyakHCIIQaII"},
-		{"map":"15533333551/15P3433551/15533333551/441....144/334.....433/533....335/553.....355","nc":4,"press":0,"shots":19,"s3":13,"s2":16,"sol":"EOPyPyLQMMakRCakCMISLG"},
-		{"map":"44444444444/55545555P5/22242222222/3333333333/444444444P4/555PP5P555","nc":4,"press":0,"shots":21,"s3":14,"s2":17,"sol":"HCH0O2akQaakSwQaLQPUakISakMW"},
-		{"map":"25511311553/2211111355/55112221155/3552322125/55112223155/3513311155/23551155131","nc":4,"press":0,"shots":22,"s3":15,"s2":18,"sol":"H-akImRCPyakImakRWakD6LuHWE2FK"},
-		{"map":"44414115355/.41445551/..5355333/...5535/....331/..333115/.143314441/1311144544","nc":4,"press":0,"shots":22,"s3":15,"s2":18,"sol":"akF8GkakGkakIwIIHgNmQQFKakFeLu"},
-		{"map":"41124111411/411445a441/2414544454d/544a544554/21552555b55/25222e5225","nc":4,"press":0,"shots":22,"s3":15,"s2":18,"sol":"KKFeO2akHCakHMakHCHWOsImH-Im"},
-		{"map":"44253335244/d2253355b4/44253335244/34225e2245/33425552433/3422552243/5534b22435e","nc":4,"press":0,"shots":24,"s3":16,"s2":20,"sol":"akRCakPyRWakRqakQaOYakPKR0akMgUoakH-N6"},
-		{"map":"33313332333/.24444244/.341444144/4411441144/44344444444/4114444114/.411113133/.44111134/....444","nc":4,"press":0,"shots":22,"s3":15,"s2":18,"sol":"UAP8akQaMgLGakPeKyakFyH-ImOE"},
-		{"map":"33244352522/34P4445552/33.44.55.P2/44.55.22.3/42.45.P2.33/44.55.52.3/55.22.35.44","nc":4,"press":0,"shots":22,"s3":15,"s2":18,"sol":"akQQakMWakJsakNIakHMakFAISakLuakNSImJE"},
-		{"map":"22233554422/2c55554453/23355445224/3455442233/35554432335/5554223c25/554d223cb53","nc":4,"press":0,"shots":25,"s3":17,"s2":21,"sol":"NSakN6NmakDmPyEOEiakSSakNcakMCK8akQQLG"},
-		{"map":"13155455331/1133553311/41115533114/451S331144/..3413SS4/..451144/...34144/....44","nc":4,"press":0,"shots":27,"s3":19,"s2":22,"sol":"akHMHMImakGaakFeR0akE2F8FeH-akH-LuakPyHW"},
-		{"map":"11122221111/1122222211/551222S2155/4444444444/54442S24441/1222222222/52222222225","nc":4,"press":0,"shots":24,"s3":16,"s2":20,"sol":"H-akJOKeMCNcakScakGGLaKUFeISLG"},
-		{"map":"55444555544/3554553554/31555333355/3335331335/15333111133/4113114113/44111444411","nc":4,"press":12,"shots":27,"s3":19,"s2":22,"sol":"akGkH-HWakL4HCHqOOakGQakHgakIwN6akMqISE2"},
-		{"map":"45555442441/555....424/..222.151/...4255/...P1211/.22221115/1111...P445/11......44","nc":4,"press":0,"shots":28,"s3":20,"s2":23,"sol":"PyQGO2akLaakSILaPKakRCE2PKLuJ2KeRCB4"},
-		{"map":"44322511433/4332551443/443223114c3/4322552443/443b2511433/4332e51443/44322e1a433","nc":5,"press":0,"shots":22,"s3":15,"s2":18,"sol":"PyakNSakH-akTsN6NIakMWakLkDmakRqKe"},
-		{"map":"44244444344/444441445S/.212522322/..3S2222/...5555S/...5552/....33S/....S3/.....S","nc":5,"press":0,"shots":26,"s3":18,"s2":22,"sol":"akGkakIcakE2akHWakH-akH-akPyImakFKakOOPKN6PeJE"},
-		{"map":"44221224244/4222552224/44552455544/2411441122/22213431225/5353333555/55553335535","nc":5,"press":0,"shots":25,"s3":17,"s2":21,"sol":"KeakVaakLaKoDmNmakFeakN6FKakMgHWakFAH-"},
-		{"map":"22255533442/42235333P4/.44.512.25/P1P.12.225/.55.134.11/555.51.411/.11.225.53/123.2P.533","nc":5,"press":0,"shots":28,"s3":20,"s2":23,"sol":"KKakVuKyKKakRCakSwFeakKyakGkakTOSSakH-N6E2FK"},
-		{"map":"14452224441/4422322244/44223332244/4423333214/44223332244/4422222245/14442224441/1544444411","nc":5,"press":12,"shots":28,"s3":20,"s2":23,"sol":"akFASIakRCTsS6RCTsS6HCakH-akH-J2KKEiE2"},
-		{"map":"55554555515/55e55555e5/33313334133/3333323333/22b22222224/22222222bb/d4d44444444/4442d44444","nc":5,"press":0,"shots":31,"s3":22,"s2":26,"sol":"F8H-akGaJYHqM-MgakFeM-MgHMakKoakImHWakH-FKN6"},
-		{"map":"..4421554/.14211254/.545321523/S155351255/.214133251/.35221444/...55335/...3S14/....552","nc":5,"press":0,"shots":29,"s3":21,"s2":24,"sol":"FeRMakIwakEiakEiRqIwakRqOOGQakKyGGE2EYakN6CM"},
-		{"map":"24222222222/.33533333/.cc3133343/33c5255133/.333555c33/3335552343/...3233d/...5c33/.....3","nc":5,"press":0,"shots":30,"s3":22,"s2":25,"sol":"QaSwRCakQGakHCSwakFKF8QaakQQKoMWakCqakKeakLGJ2Ke"},
-		{"map":"35532551355/3553145335/13331333132/1141133113/41114111411/4114411441/24444445234/2442244224","nc":5,"press":11,"shots":30,"s3":22,"s2":25,"sol":"F8akGuH-akJYakMgOsLaHWH-akF8akImHCakO2akMCHqNSGG"},
-		{"map":"41123211113/.22221SS1/..1112544/...1144/....445/...43S5/..S545433/.55554233/33333322222","nc":5,"press":0,"shots":30,"s3":22,"s2":25,"sol":"FKGkIIakFKakNmakO2QQakOOakSSIwPUakIwFKJ2KeHWH-"},
-		{"map":"55553553534/235552b54e/524P3244422/5442c324de/54d151c144P/1352121141/11551115111/115a2d5415","nc":5,"press":0,"shots":30,"s3":22,"s2":25,"sol":"H-akEYakMCakHWG4akK8akFyakOiQQakOsakDIPUakFAE2akFKHWH-"},
-		{"map":"12522222324/1442341445/23432412251/315....155/335.....543/233....133/531.....431/442....524/144.....341","nc":5,"press":12,"shots":30,"s3":22,"s2":25,"sol":"VuFKakLQEOakDmTYFoakPUQQFeJ2LGakLuKKLGE2N6"},
-		{"map":"33244212454/3441312235/3441S222553/2415245433/41112225S34/3122553334/12S25332543/325S535421","nc":5,"press":0,"shots":33,"s3":24,"s2":28,"sol":"akSIMgakOORCakOiakFAakCCBkakMqNSakM-akJ2R0akAUFKQQEsImJE"},
-		{"map":"11123255544/11abb3555a/13.21.55.d4/22.51.44.3/22.41.b4.33/bb.35.44.c/be.44.c3.11/55.43.33.1/55.4d.33.a1","nc":5,"press":0,"shots":33,"s3":24,"s2":28,"sol":"FKT2HqFUakMgakGkakHqHMakHWPKakQaTiOiF8HWakG4H-HWH-"},
-		{"map":"11414555153/135....515/.3P53.1213/..333341/....334/..4P5323/.5444.25P1/444....222/12.......45","nc":5,"press":13,"shots":30,"s3":22,"s2":25,"sol":"akKeMgakHWE2akMMPyRCNwakRCC0akTOakHWHME2EiE2KK"},
-		{"map":"33524442533/352244b253/3c5bS44be33/1355225551/11351225314/Sc5522e5S1/4413555314d/d133533c14","nc":5,"press":0,"shots":36,"s3":26,"s2":31,"sol":"SIS6akSISmakFAF8HqFKakRqakFyakK8FKLQJ2akGQGGakHWF8DmakEOFK"},
-		{"map":"44144114354/.21c311d3/.341e32131/3314a35e33/33155c53c53/3453331313/.45d15353a/.3355e35e/....351","nc":5,"press":0,"shots":33,"s3":24,"s2":28,"sol":"akP8P8akRWGGH-akGaakJsakImImakHCakNwSIEOH-akRqRCakQQP8PU"},
-		{"map":"44422425422/1412443413/11c4421312b/521c215115/1553a155e13/35514445e1/32515433325/23c3313135","nc":5,"press":12,"shots":38,"s3":28,"s2":33,"sol":"SIakS6SIakPAH-FAGGakHWakS6TEPeakPeP8akPoKAakEEakQuakT2akMqMgakTsPeRg"},
-		{"map":"66441124466/6351111566/22411514522/2253511162/22235333126/2233533324/33631353131/3P34P33113","nc":6,"press":0,"shots":34,"s3":25,"s2":29,"sol":"F8RCakPoQQQ4akJYR0akGuakQaakQaakHqakNcakOOakHqCgakK8akC0akPeGaLu"},
-		{"map":"33532156226/1371355356/33776356652/337S115122/73771155127/3761S32627/6S751316622/6371115622","nc":6,"press":0,"shots":37,"s3":27,"s2":32,"sol":"akH-akPoQQakF8GGakOEakPUakUKJiOOakMMakNcakDwNwHWMCA8SmImakA8akH-JE"},
-		{"map":"67733335776/6247737726/2667g377e65/6566776355/.2566g36e5/..55f656/...55455/...2252/....222","nc":6,"press":0,"shots":35,"s3":26,"s2":30,"sol":"H0akR0akEsakQaLkEEH0akHgakImakHCakLkOiPUakHWakH-akHWEiImRCPeH-"},
-		{"map":"17426244777/7772274SS5/.11.6S5.17/511.S5.5S1/.22.417.22/22S.47.722/.66.S51.66/666.11.166/.44.777.44","nc":6,"press":0,"shots":36,"s3":27,"s2":31,"sol":"akFeKADSakP8akF8akKKHCakHMImakTiPKakH-akIwakQGakH-G4GkEOSmakJ2akFoKe"},
-		{"map":"45444444446/5333333333/22222222226/7772377777/55555555555/6666676666/47544444444/3333333333","nc":6,"press":11,"shots":35,"s3":26,"s2":30,"sol":"akF8GuJOGkH-akMgKKLGakN6akM-HgIcakJiakMgakNIakOOJEJsIIEiE2"},
-		{"map":"44222212244/2225515212/4255d65e524/225f666322/2255666e522/2655662e12/422e5555224/4c22555222/45422a22444","nc":6,"press":0,"shots":35,"s3":26,"s2":30,"sol":"FKakGkakIIakQ4DSakEOakMWRgakGQakRqQaSwGQQaakRCQ4HCakQaakRgakRqKe"},
-		{"map":"25222222262/2222224123/.P31616111/..P11131/...44644/...6144/....646/....56/.....5","nc":6,"press":11,"shots":36,"s3":27,"s2":31,"sol":"PySmGkakGuakFoEiE2KyNSakNwakSSakR-akDIP8akMWakN6BQakAUakPeakAUKKIw"},
-		{"map":"..3651273/.c7b5a273/.7g2161277/6721363S77/.3321652a3/.c72S1b52/...772g7/...6773/....3a3","nc":6,"press":0,"shots":36,"s3":27,"s2":31,"sol":"R0akRMQQQaakR0akTEakFeakHMakRMakEiKKGQOiakOOakKyHMakLkakFyakKAakGaLGN6"},
-		{"map":"41114116316/411641144S/74447414144/1547744744/57S15371S77/5775533557/6356S113651/6536455165/S67666663S4","nc":6,"press":0,"shots":41,"s3":31,"s2":36,"sol":"JsakLuakDSakFKPoOEakGGEEakEiJYPoOEQGLkakNIE2M-OiLuakCMImOOPKakDcFAFA"},
-		{"map":"72226552222/7236136627/73331662327/7335762533/33555555533/2266162522/27156566162/2215555121/66112151122","nc":6,"press":13,"shots":36,"s3":27,"s2":31,"sol":"NmSSIIakDwJOakJ2akUAakQQakKyakH-akKKakJOHgQaakHgakG4akWMakTEakF8PUakGGIw"},
-		{"map":"51233577777/.1131g7g7/..77236f6/...7766/....762/...7672/..5555b63/.55555333/333333325e2","nc":6,"press":12,"shots":31,"s3":23,"s2":27,"sol":"Q4akPUakVQRWakSSakFKQaakFyS6H-GuIwISakPKA8akOOISISIw"},
-		{"map":"44411331355/411S337755/41a337g555S/113377Se22/a3S37755224/33S7452224/S3S15S2b4d1/7S555b4441/775e22244S1","nc":6,"press":0,"shots":37,"s3":28,"s2":32,"sol":"PUakFKakGGPyPyQ4akSmakR0akOOakVQLGakJOPeakQaakPUQ4akPeUKakT2akO2RqMqLG"},
-		{"map":"53537554515/3331115P55/53.57.25.P1/37.53.13.2/57.55.11.12/77.55.44.1/42.72.24.74/5P.45.27.3/54.54.32.34","nc":6,"press":12,"shots":38,"s3":29,"s2":33,"sol":"akRWTsRWakFKakFUSSakFKIwHgSmJEakQaakQkakG4akMMakOiakMqakO2JsakKeIIakBGNSGG"},
-		{"map":"44777444477/55S7445447/75644555544/3554553eS4/33555333355/S3353313de/11333111a3c/6a13a1f113/6611a6S6611","nc":6,"press":0,"shots":39,"s3":30,"s2":34,"sol":"FKakGkakIIakSSUATiakJsIIGGSSI6OOMgakO2akHCakHqakN6GkakH-akIIakEiMqakMqKeFK"},
-		{"map":"33736662133/372P662273/3372666P633/P377227734/4437P227444/416725P134/55437253455/44346PP345/55767773455","nc":7,"press":0,"shots":39,"s3":30,"s2":34,"sol":"akSSJsTOK8MgakK8akL4akTYakQaakKeakJ2OOakJEakM-akNIakNcakC0HCakE2UAAUE2akO2N6B4"},
-		{"map":"15551577676/517....652/.74S4.a1S5/..4d2d75/....1d4/..257477/.g667.2171/g57....111/7a.......77","nc":6,"press":0,"shots":40,"s3":31,"s2":35,"sol":"H-akKeakLQakIcFoakRCakOiakRqakHWakGuakGGHWGuakMCO2akDSakMWakFeakM-J2akHWHWakH0akFABkFK"},
-		{"map":"44411111444/4441111744/4772111e77d/7g26666277/7776464677g/5464c43241/55744444556/353133335e/23315333333","nc":7,"press":0,"shots":41,"s3":32,"s2":36,"sol":"akFKakIIakJEakGkFeFKJsakDSakKKakJOakKeakPyRMRCRqRgRqGGakRqakJOakRgFeNwakPAakLQakKyH-"},
-		{"map":"43361655226/3c3f55e556/.77.154.41/774.14.433/.66.652.57/663.5a.27d/.51.443.6f/111.43.366/.75.227.71","nc":7,"press":13,"shots":40,"s3":31,"s2":35,"sol":"P8PUakNmakQGakJEakOOK8LkakFeJEakGQakPKOOEEakM-akK8akISakFyN6akJEakEsHqakMMG4JiKK"},
-		{"map":"67133413361/3136245333/3S544344436/23477712bc/324737147c3/3347gSd535/63344414a52/631344c316/36463S31663","nc":7,"press":0,"shots":45,"s3":35,"s2":40,"sol":"JsakFKGGFyakGGFoGGakJOakFyJiakFUW0FAakQ4S6GGakKyakSmOiDmakLGakC0akIIakLGJ2GaakKeakLuE2FK"},
-		{"map":"67773617777/g7P444b737/gP22d422277/5224344b25/52244P442b5/2226666243/4446S645444/113231331g/1P333343c23","nc":7,"press":14,"shots":36,"s3":28,"s2":31,"sol":"PUPoFKGQFoTYakE2EYNmakM-akUKakNmRqMMakLuakB4akKeHCJiKKLuHCGG"}
+		{"map":"33232353333/3323253533/23555525555/5232322555/52223222553","nc":3,"press":0,"shots":23,"s3":14,"s2":18,"sol":"K8LaNcakLQakJYImakRqSmMW"},
+		{"map":"44115114415/4454111455/44455114455/4454114445/44455114455","nc":3,"press":0,"shots":21,"s3":13,"s2":16,"sol":"MCakQQakHgImakEiakDIFKN6"},
+		{"map":"51111511111/2111111111/25222222212/5122221512/11555555255/1225521225/22551122551","nc":3,"press":0,"shots":23,"s3":14,"s2":18,"sol":"NSakH-O2akB4akUAJ2KeLuHW"},
+		{"map":"13511513511/1513113351/31531113511/3155335513/33153355135/3153335515","nc":3,"press":0,"shots":27,"s3":16,"s2":21,"sol":"akNmakI6akOEakDmHCakNSLuakHWHWKeJE"},
+		{"map":"21131333112/2212331122/P211131P223/232211223P/33322122312/331P223312/11223P31221","nc":3,"press":0,"shots":27,"s3":16,"s2":21,"sol":"akOiakNIakMgLaakRCRCMqakCgakNSH-Im"},
+		{"map":"23213231231/2211223121/21332123322/2133112312/11133233123/1221331323/12321312331/1331112331","nc":3,"press":0,"shots":29,"s3":17,"s2":23,"sol":"PoF8akDmGGPUPAakPUakKAakKAKeHMG4"},
+		{"map":"55533225532/5355P23533/23322333252/5322553325/22225532225/2353253253","nc":3,"press":0,"shots":29,"s3":17,"s2":23,"sol":"I6KKakKyMMakMqakKyH-akE2EiFeE2FK"},
+		{"map":"35435443534/3553545553/34555433553/5555355435/54534555435/5543353445/33345545453/3443545444/54543444534","nc":3,"press":0,"shots":29,"s3":17,"s2":23,"sol":"JsakKoQQSmakRMakTiDcCgJOE2FKH-"},
+		{"map":"55243354425/4253555422/54223354425/4423355422/45223355222/4423352422/43225353432","nc":4,"press":0,"shots":27,"s3":16,"s2":21,"sol":"ScNSH-QkakJEakN6H-akOiakHWH-Im"},
+		{"map":"32211111211/5225115225/52511P11225/3352121533/11312255311/2112255112/2P1255P3122/5225533215","nc":4,"press":0,"shots":33,"s3":20,"s2":26,"sol":"MgakOiPeNmTiakNIKyR0akE2FKH-akISKAKe"},
+		{"map":"44244444444/5555555545/22422222252/3333333333/44444444444/5P5P555555/2P222223222/333235P333","nc":4,"press":0,"shots":25,"s3":15,"s2":20,"sol":"K8akJEKyH-KUakEiKoakI6ImJE"},
+		{"map":"54222222455/2221141222/52112412115/2515244422/24524154142/2214441122/55211111225/2142211425/51522152554","nc":4,"press":0,"shots":33,"s3":20,"s2":26,"sol":"Q4akRWSmB4akVQakRgPyKeLGPKN6PeJ2Ke"},
+		{"map":"42222553535/4232355553/34545533534/4442233535/45223345442/4524344442/42544422543/5544522255/42542253553/2222235525","nc":4,"press":0,"shots":29,"s3":17,"s2":23,"sol":"akEECWakJYakK8KyGaKeGkakFAImE2FK"},
+		{"map":"11112211311/31a3311331/433c43c1433/43344c344c/24442444244/244224422d/11221242a22/1221a43112","nc":4,"press":0,"shots":33,"s3":20,"s2":26,"sol":"akSIakFAOEMWakI6HCIwEiakLaSSSIIwFKHW"},
+		{"map":"33451115453/3453115543/33451145d33/1344554441/a1135543311/134455443a/e5134d43455/5143445315/554c54d3155","nc":4,"press":0,"shots":33,"s3":20,"s2":26,"sol":"akSSakLkakNwKoakSmRMakKKKKakKeJsGQIIakRCakII"},
+		{"map":"33334333133/1322222243/12422222224/2243224442/22342324222/4222222222/33312222222/3434424444/42244344113/4322442243/33122234331","nc":4,"press":0,"shots":34,"s3":21,"s2":27,"sol":"S6DIOEakKeUeakPKakEEakU8TiOOakEOFeakRCHWH-"},
+		{"map":"44111541122/4455541112/44255415142/5541152545/52411522244/4524112224/14522144445/1P5222P445/4212451P555","nc":4,"press":0,"shots":30,"s3":18,"s2":24,"sol":"akNmakLQakO2UeKeakV4akOEOiHgakISakRqakSmIm"},
+		{"map":"41435551144/413555114d/433554a4443/335111c433/35ee1143335/5511413335/55514431531/11d4551551/11413335511","nc":4,"press":0,"shots":32,"s3":20,"s2":26,"sol":"FKakGkFeEsDmEYMMakM-akN6akLkLaT2akJ2B4"},
+		{"map":"53353555331/1133215315/22533233111/22111111S2/32231312225/1232112S52/53522232153/53552555S3/1315325S531/51S255S355","nc":4,"press":0,"shots":32,"s3":20,"s2":26,"sol":"akKKLuVuakWMGuakKyMMFoakL4ImakJ2akKeBkFK"},
+		{"map":"53122222155/5122232215/55S33313525/SS52333353/55333233325/1133333351/S111533S511/3333335333/233S333333S","nc":4,"press":0,"shots":34,"s3":21,"s2":27,"sol":"akFKGkakGkakRCSwakEEakTsakEEFKakPAakLQakFKC0LQXc"},
+		{"map":"12414211145/5112115111/15111155411/5551252211/22555542255/4225225125/41122454424/1442441442/11444115154","nc":4,"press":12,"shots":32,"s3":20,"s2":26,"sol":"GuakI6EYakEEFAIwakImakIwakMWHMFKN6EiE2"},
+		{"map":"44444332352/43P5533533/22223344235/4522244425/523P2222553/533P255254/43535533335/3255223354/33325533444/3344533454","nc":4,"press":0,"shots":34,"s3":21,"s2":27,"sol":"akKKRCS6akTsakNIOYRCakImQkQ4akRCFeakDmRCB4"},
+		{"map":"44225311422/4225331142/44255511522/422533a442/dd255311422/5223331442/d4251b21423/4225331441/442353a1452","nc":5,"press":0,"shots":34,"s3":21,"s2":27,"sol":"NmLQakKoDSakKeakMCakKeKUM-akDSakDSakKeakLuakGaakN6"},
+		{"map":"51411111311/1155111311/523224S2255/52222222S5/33525555553/3355355551/44135333334/4213433334/SS224443451/2225443441/2255314441S","nc":5,"press":0,"shots":36,"s3":22,"s2":29,"sol":"UeakUoakRWPAVuakUeakUKU8GGKAJEH0akPAakPeImJE"},
+		{"map":"41555511531/2552535511/43555545554/3332242434/31132543333/3332222333/34142224544/3413141244/44124442144","nc":5,"press":0,"shots":37,"s3":23,"s2":30,"sol":"akFKF8GkJsakDSakH0akHMakJsakGGakGkakEEPoPAFKakKAakKeN6"},
+		{"map":"11533422444/1413332544/P4535531334/4442551123/53222242555/3331244152/25512133232/5544333315/12243415415/2225455511","nc":5,"press":0,"shots":39,"s3":24,"s2":32,"sol":"EEakSmEOKKakEON6NwakJOakNwOEakCgakPAFyLQakLaakKeLuHW"},
+		{"map":"54442454455/4443253414/34341533341/4231111444/44314113344/4433115353/44424325233/5454531153/52142444355","nc":5,"press":12,"shots":39,"s3":24,"s2":32,"sol":"akSSakTESmTsFKGkakGaGaakGaGGakRqGGakLuDSNSQkJiKK"},
+		{"map":"55554555515/55e5555555/33c33334133/3334233333/2b222222242/2222222b52/d4444444444/42d4444454/15aa12b1111/1a1411a151","nc":5,"press":0,"shots":39,"s3":24,"s2":32,"sol":"akRCakRWQGO2QaMCLkakFyMCLkJsKeMqImakHWakH-FKN6"},
+		{"map":"31342124351/1332S12a51/234S1542431/342155a243/3c214514243/14b2112243/334421b4443/353SbS4343/5313424S33S/5113d43S14/13223433551","nc":5,"press":0,"shots":54,"s3":34,"s2":44,"sol":"S6UAakTEakDIakEYEiakISakTOakRgRMakI6akR-akKoKyakDcakJiDcJ2H-akH-PeOYakRCakPeJ2Ke"},
+		{"map":"52545535554/2b25111312/311e1111111/1112252511/41211b21a1c/1242122324/53412521115/5131111113/4521114aee1/14bc11d551/23434b25112","nc":5,"press":0,"shots":43,"s3":27,"s2":35,"sol":"ISDIakFeFyakFyakHqakH-DSakG4HWakG4akFeakLaGaakIcRqakBkakFKH-Im"},
+		{"map":"15552515153/1551155115/32115111341/3111411331/13334333433/4342433423/44442444244/2442244524/52225233524","nc":5,"press":11,"shots":39,"s3":24,"s2":32,"sol":"NmPoakQGakFKakOYOiakSSTiakTiakCMakOsJ2MCakCgGGLuEiE2"},
+		{"map":"41123211133/2222SS1311/S4111114414/3S1S144414/55344255445/5332451445/31255553513/3255533351/2233332223S/1333322222/22222111422","nc":5,"press":0,"shots":41,"s3":25,"s2":33,"sol":"LGMqPURgakMqakRCPKakKKakO2OOLkakKyB4I6J2akFKakG4akGuJE"},
+		{"map":"55553515534/235552b522/25P32422225/544d25cd45/e151c344P43/5212334111/55111511111/5a2d541513/1a1111211P1/a51a111211","nc":5,"press":0,"shots":40,"s3":25,"s2":33,"sol":"H-akCqUeakPoakMgJsJEakJsKAakPoGQakQGakPyakHWakMMakRCH-FKN6"},
+		{"map":"34455552443/3544541123/24424525242/4231255211/23523545155/5315344525/55224433455/1554133434/44543411443","nc":5,"press":12,"shots":37,"s3":23,"s2":30,"sol":"akNmOYJsakOiakPyakPAakFKakP8TiUeakMqJOakNmBQakDmakEYN6"},
+		{"map":"33244212454/3441312235/3441S525555/4415245435/41512253332/5252533332/S1235253331/5S5554341S/225513343S1/325314S112","nc":5,"press":0,"shots":44,"s3":28,"s2":36,"sol":"akKKLaRCakRWPoFKTiakSSCMSSakSIakQQakPKakCMakUUPUFeakRqJ2ImJE"},
+		{"map":"11133322152/312313b22e/115334b2344/3355212534/33422135544/33321c3524/2215c144511/2215524451/42125144311/5524d511dd/55234521233","nc":5,"press":0,"shots":47,"s3":30,"s2":39,"sol":"EiakFyD6DwDwakLGJ2FyakFUKoakC0CqD6akOiakHMakNmISNcN6FeFKE2FK"},
+		{"map":"44454552555/4443311454/42P2214451P/232524P442/351332P1523/3121133223/13432511111/P434P21312/131P2251155","nc":5,"press":13,"shots":44,"s3":28,"s2":36,"sol":"T2ScakFKakGkGGakFeakDwDIakMgL4akL4UUakFeFyakBQakHCakO2LQHCLuNS"},
+		{"map":"33544442533/35224d4253/c3444dd5533/1c55225531/111522214Sa/1355b2S532/44135553b44/4133e53314/4413555S144/2411c3a142","nc":5,"press":0,"shots":44,"s3":28,"s2":36,"sol":"FKakGQRCWWSwakTOUAHWakRqFKakJYakFKKUKyakKUF8TYH-akFoakLGakFK"},
+		{"map":"44531444244/2435555e51/4555e355554/5431551155/555155e1355/2232515555/553e53e5255/5151154415/45521a11545/4145215525/13415523b21","nc":5,"press":0,"shots":43,"s3":27,"s2":35,"sol":"ISakEiakFoakG4QuakDSakMWakGaakOEakE2akFeJOakPUImH-GuHWLGakPeakLuakFo"},
+		{"map":"44222444452/3412d44542/1144d111144/5412145114/55111451511/3551553551/3c5e5333255/22353c2335/2231522b213","nc":5,"press":12,"shots":45,"s3":29,"s2":37,"sol":"JsakKoK8FKVaKKakMCakOOakIIakNSIcakMqakNmNITOakL4akMqakNmISakPeE2N6"},
+		{"map":"44477767344/4P77775744/333761P7633/3366666333/33316613333/116666751P/11556665541/P544564455/33444644433/3344444433","nc":6,"press":0,"shots":45,"s3":29,"s2":37,"sol":"EEakFAakF8T2akSwakFyFyakFyakGQakE2akHWakBQakFUakLGGaakE2akBQakRCFyakLuN6B4"},
+		{"map":"44753316156/4473331755/14773316654/4473331S55/44755346754/3573371655/44774316645/4S6336S554/44473515655/44731SS655","nc":6,"press":0,"shots":38,"s3":24,"s2":31,"sol":"SmakUAakEEGQUeakFyakH-akFoKyDmL4akBkD6akQQOOakPKPyH-"},
+		{"map":"67733335776/264b337g66/2662637e666/55667g46e5/555f37f655f/5d55645522/2222565e733/74225e7565/44342522555/d334224566/3377d242426","nc":6,"press":0,"shots":47,"s3":30,"s2":39,"sol":"akOEDIakPKV4akGQakVkJEakJ2JOFUakJEQ4akFKakTYakHWakHWakRCakJ2RCakSSakPeKAKe"},
+		{"map":"77711155777/7771155377/12244433223/2225431322/111555573S1/111S557S17/57433322444/4447422244/3457771S555/5552721155/73322244333","nc":6,"press":0,"shots":41,"s3":26,"s2":34,"sol":"akS6WWakPUakJYakDIKKSmakFUakC0akGaakFeakJOakFAEsE2LGJOakH-akNmN6"},
+		{"map":"33334333353/2212235222/44445741424/1123711311/45115555555/2447777742/32133313123/2522222522/43544144444","nc":6,"press":11,"shots":46,"s3":30,"s2":38,"sol":"akNmOYFKGkakVQN6VaVQakISakFyMgNIakGkMgMCakMWEsHCakLuQaakPeE2E2"},
+		{"map":"44442122444/4222552214/4225d55e224/225e665322/2255666e522/2656662f22/225e5655522/2c25555222/45222a22244/442222225d/144d1444443","nc":6,"press":0,"shots":43,"s3":27,"s2":35,"sol":"V4DIEYakF8DwakKoakFeakDmI6akH-akRMakH0ScGQakSwGQH-R-akScLuHW"},
+		{"map":"13511111211/1211114411/35555555P55/3455P55515/44615333553/466343P552/P6P24445534/6211445331/22P14633442","nc":6,"press":11,"shots":44,"s3":28,"s2":36,"sol":"IIJsakNmakHqPoakMCakJOLQMqBuakH-JEakJ2akJiIwPKakDmakN6akImakNSISIw"},
+		{"map":"55231511257/5b44351S27/g24a575aSSe/241Sg75a44/2da557e514S/b421eS154b/224425144c4/2c2S124b14/737441124d2/3774442441/2755b4bd2S3","nc":6,"press":0,"shots":67,"s3":43,"s2":56,"sol":"ISakLQL4akKoOEakLuakDIakH-HqakJEakFyFeakSmMgakM-MCNSFKakMCQuNSakMgakNwakTEMCakHMJOMqKKakPeakDwakImLGFKN6"},
+		{"map":"67775775472/5775577517/265625552S5/2S52255615/62226272622/422S672642/42665466466/4S64466S47/1S4414S4747/1421144174/71117S11711","nc":6,"press":0,"shots":51,"s3":33,"s2":42,"sol":"DIEYEiEEakOEakFALkakOiakMgakPoO2C0E2NSakLGakL4akNwN6akQQakFeakBQUAakKeakFKE2FK"},
+		{"map":"72226552222/7236136627/73336662327/7335762533/67555555533/2666625625/15166566122/2215555166/22215551122","nc":6,"press":13,"shots":49,"s3":32,"s2":41,"sol":"JsFKCWakPUakOiakMgakFUJEC-akH-akH-akP8akL4akEiakGkHMakIcakQkakJiMgJOLuN6NSIw"},
+		{"map":"51233577777/7131a7g771/237g7766677/275726611b/65336651773/3336355e76/3c555536c12/25c5536c35/33f3332b62c","nc":6,"press":12,"shots":47,"s3":31,"s2":39,"sol":"FKakNmakGkJsakHqakDSK8akJEDSakKeakJiakEEIcNSakOOakJ2akKeakVaakLGakJsakKeIwJsIS"},
+		{"map":"11133126666/1332226655/1333266e534/3cb2f65545/32S265554S1/b2665edd4a/S2S65544114/26S5541113/f5e54S411S3/655S436332/554441a332S","nc":6,"press":0,"shots":44,"s3":28,"s2":36,"sol":"EiUeakVuRWVQakWMakT2TiakGQakRqQQakGkakOiakPeakSSakOiakFAakJOakBkMMLuHM"},
+		{"map":"12147333347/1315523334/31455P33714/5343374413/35233744322/5P33713452/3274412237P/3374452235/73144522473","nc":6,"press":12,"shots":51,"s3":33,"s2":42,"sol":"akFKFeakFUakLkE2akFeakMgFKakFUMCQ4akFKEsIwLGakMqKAakJ2KKakJsakKKakISHCHqEOEi"},
+		{"map":"44777444477/55S7445447/75644555544/3554653S54/3355533335d/133533acc5/11343114a3c/61a4516111/6f1S1666611/g666S67661/771667417fS","nc":6,"press":0,"shots":49,"s3":32,"s2":41,"sol":"DIEYEEEiS6LGakDIakXIakRgRgakHqCMakMgakO2akNwakNmVaUeakVGBaakUUakNSMqFKKe"},
+		{"map":"55746624755/5743664475/75746614745/2577464712/22475645522/6537667752/7P257275233/3255275523/33357175233/11425122P1/15325552311","nc":7,"press":0,"shots":49,"s3":32,"s2":41,"sol":"akISakLaakKUakMqakLaMgakN6akP8OOUUEiOOakLkakWgakQGTEakPUQ4PUakJ2T2PyFKGaLu"},
+		{"map":"77777555555/S756611555/b27211d7777/2be267774S/6666625217b/6112222722/1142f7S1226/26666S11b6/61117S24421/4S16S22272/SS772266155","nc":6,"press":0,"shots":55,"s3":36,"s2":46,"sol":"akISKUakKKakUeakMgQkakOYPePeRWakPKQaakJYISRqakK8QGIwakKAakK8akQaakRqIwakKAMCakE2KoakCgM-"},
+		{"map":"23333533373/1c52352c33/332b555225c/747553642g/7744655445g/g144d44413/a1114d71714/4111a11a11/11411111a11/11171a6121/15114a1111a","nc":7,"press":0,"shots":52,"s3":34,"s2":43,"sol":"DIakEYRCakCWakImakJsPeakOiakF8akDcakFyakQ4akO2akCqakEiakOOakLuakFKakKKakMqakN6akISImJOHWJ2Ke"},
+		{"map":"14147555644/1a172e2534/72266f32111/2225633323/6774524d222/7273544d12/b6633c41777/f6633111g7/35514622266","nc":7,"press":13,"shots":50,"s3":33,"s2":42,"sol":"FKGkJsEsakGkakNmRCakB4akB4akPKUKakPoTEakVGCgakVkIcHCakE2akOEN6NSFAKoakT2KK"},
+		{"map":"66633453665/67c4253c36/b332642b3S6/3c24712236/3322777223g/3S2467g233/3S622726e13/233274273c/66334233326/S633433366/166666S5651","nc":7,"press":0,"shots":52,"s3":34,"s2":43,"sol":"UeakTETiDIakEYTsakVkTOU8akUeVQVGVkTsTOakUAakVGNcakOOakSSScJOakQQakLGakN6E2FK"},
+		{"map":"66611111546/S116461a16/711P2221417/7a1225711P/445332P57P4/S7733S3534/426133a3224/5722PP2S65/5131bSde565","nc":7,"press":14,"shots":53,"s3":35,"s2":44,"sol":"GuakEiLkakSSNwakPoakIIGkakEEakEOKeakJONmakDwakB4LGLQLGNSakK8NwNSakBkO2akLGN6D6akEs"},
+		{"map":"52655551655/5515e5e555/d6S66626666/6fS66651Sb/Sb2S5221262/42S2222222/1114a11641S/4S11121111/7g7176a777S/77S75S77bg/44445dd4424","nc":6,"press":0,"shots":58,"s3":38,"s2":49,"sol":"DIOEKeUeakJ2KUGQakNmakMgakNcakFUNcakO2DIS6GQakJEUKK8akImH0TYakPeakOYakTiImakJ2RCakPeImJE"},
+		{"map":"64133526257/6633221471/5P627621725/4637243715/P6433115757/6623127555/51P3P226753/7621437625/66223237454","nc":7,"press":13,"shots":53,"s3":35,"s2":44,"sol":"NmakSSakFKFAakGuakISImFAOYO2akDwakQuQGPeakHqakHqakC0IwakLGakImakNSPeakQuFeNSE2OOH-"},
+		{"map":"55467756455/24P6g76645/e54fg726455/15445f4451/11ed65f1611/7ed46744e1/bb15444512b/21554d5512/221444P112P/3211551a23/33216551233","nc":7,"press":0,"shots":54,"s3":36,"s2":45,"sol":"DIEYakUeakEYakFAakLGakDwEYUoakFKLaL4CgL4akLaakJEHCH0LuFKakDcakEYakFKakLQCgC0KeGaLu"},
+		{"map":"33355242451/3S5PP52266/45544226651/5346263611/24146S66313/422S361535/4222S615635/2262611365/P16611S3355/2662133654/66S11335544","nc":6,"press":0,"shots":51,"s3":34,"s2":43,"sol":"QuakUAQGN6akLkakNmH-akJYTEakRCakQQakRqakNIMgOORqakI6akSSakMqMCLGakPKakFyGaakLuFKN6"},
+		{"map":"65622252176/S57722776f/4f6772P3474/47b6S31644/44S667P645S/25d4664427/653446d4775/533P445776/PSa15371754","nc":7,"press":14,"shots":52,"s3":35,"s2":44,"sol":"IIakLkakQ4TiNwakTsakDwakScakRCakOOakVuJYPARCQuakISDIakK8akK8UKakUKOiakCgakKKO2QuGGLu"},
+		{"map":"11111112111/111112111S/72S22525721/632122322a/557a77g7712/c3777777S2/44455565227/26655S5b47/f6334442SS5/6331S42273/331136775e4","nc":7,"press":0,"shots":47,"s3":31,"s2":39,"sol":"DIakS6akDIakDcC-Q4akV4HqakGkakTOakKeakKKHCakGaHgGaakPoakR0LGakJsakRCRCakKyRCB4"},
+		{"map":"36431673717/6537667354/77376445337/335644413P/PPP76467457/3537767357/55153733713/5145335773/51445357335","nc":6,"press":13,"shots":55,"s3":37,"s2":46,"sol":"PUakFKakFeakLkakFKN6akOiMqMgakC-akQ4akDcakJsakMMakLGakLuLQakMCakCCISLGakKeakLuakR-akE2akN6JOKKEYEi"},
+		{"map":"33517555231/3P6P445553/35a4ef61553/5576445P53/6e664446f55/5562413625/52666466665/3e566P6555/675516e22c3/33e55555cc/2332333c332","nc":7,"press":0,"shots":57,"s3":38,"s2":48,"sol":"akDIakS6akWWTiVQakJiakMWMWakMgakMWXmakMqLQakWCHWakN6akFeakFKakKUakIcakMqakNSakHWE2akLaakKyakFKImakImH-Im"},
+		{"map":"55155522322/255P522224/S1S22211P45/P322611145/35P111P3552/3S46P34552/S7633371221/7637377711/6S7S7766613/6767P6S763/266S6644414","nc":7,"press":0,"shots":54,"s3":36,"s2":45,"sol":"OEakDIakEYakRCakPKakTOakV4akUeakOYakN6akC0akPyakR0QaRCQaBQLQVGakVaakISakJiH0ISakNSImLGN6B4"},
+		{"map":"47122277636/47626b36dd/474S2743g33/6a6aP6d427/1P617S74631/11S3322723/631344b71c3/41b14g3332/716S4g442S7","nc":6,"press":14,"shots":55,"s3":37,"s2":46,"sol":"akJsKoakMWakFKK8akHMIIMCakEsakEEXcakGkakDSakD6DSDcakI6akISakOOOOakISakOYakPAakK8EOJiE2N6EOEi"},
+		{"map":"72227652522/72S2322g72/67g7f77767g/6776625f61/c6663666346/36f3366S36/13331336133/1331a33113/d111S1f2411/da14da124S/e534e44454d","nc":7,"press":0,"shots":53,"s3":36,"s2":45,"sol":"OEakKeakRCakEiakCWakMqakPUDIakFyFyFABuOsLaakK8akMCakRCQaakHWakFeMqNmakRMakEsakDmMgTOC0OE"},
+		{"map":"22345355544/227PP15554/22433151644/33455641P1/331556542P1/331517P421/55544711366/5P64461P36/557442115P6","nc":7,"press":13,"shots":53,"s3":36,"s2":45,"sol":"IIDwPUakGQakT2akNcakFyKKakEiakPANIakISakLQHqakEsHCakQaakLaakHCakCMakSSakTOakLQakE2HCLuakNmHWH-"},
+		{"map":"45444464434/25cc7P2e2P/2c33c32P372/c3PPb3d333/f73355g7335/d6c2222333/733c3227337/74c3b44336/45P32343267/433d7356f7/33gb5P63254","nc":6,"press":0,"shots":58,"s3":39,"s2":49,"sol":"V4OEakUoakTEakUoV4UeTEakWWakKeakUAMqakPKMqakVuTEDIKUSmKyO2O2JOakJOakR0akPKakOOEsGaLuJ2Ke"},
+		{"map":"55555777747/5S5221177P/66S31445567/6646155S67/2412SS6677S/21P6666775/1S4232112PP/S227211516/4111775P442/111775544P/4P725666233","nc":7,"press":0,"shots":58,"s3":39,"s2":49,"sol":"akDIakEYakF8OEakKeakUeakUoVQBuRWakMqakOiakKUH-RCSmakGuRCakKKKKK8akBkakOOakC0NmNmakKKImakLuakQQFKN6"},
+		{"map":"56111567231/566a645P1P/P6f66ePd52P/325f51d556/5P55733335S/443545d135/34633424433/7P47d614S3/75P4d733744","nc":7,"press":14,"shots":61,"s3":41,"s2":52,"sol":"akFKGkEEGuFKakLkakFUG4akGkHWakC0HWakGkHWHCakGQFeakDIISakEOOsakPUakLuDmakDwakSwQaR-akOYakPeE2NSEOEi"},
+		{"map":"75777777777/5677777765/7e566f6S557/7e5666f55g/7SS556551S3/77d44444eS/7S445554477/3S55555533/3431a11133S/333S111333/33317111333","nc":6,"press":0,"shots":59,"s3":40,"s2":50,"sol":"OEKeMqMMakDILaakBuakMgakRCakN6SwRCLaakMgL4akN6LaakMgN6NSSwakLkakN6akLaakMgakN6akNSakJOakJOK8akHWJ2Ke"},
+		{"map":"23744477361/235467P712/44P55661232/7766366322/5P457742633/4546713235/34566622441/2571622243/677P1163356","nc":7,"press":13,"shots":52,"s3":36,"s2":44,"sol":"JsakLuSSPUakMWakRWO2Q4akPUKKJOIwakImakO2H0akHMakPoakISakQGMCG4QkakHCPUE2NSH-E2NS"},
+		{"map":"44441444424/1P75777762/677gg75ggg7/g7aag71cg7/7P717771747/77g7773777/g777777aP7P/7511g75116/777a3111775/32P75a6745/b67727745e3","nc":7,"press":0,"shots":63,"s3":43,"s2":54,"sol":"V4DIakEYakGaakHqakUoakEOakGuC-QuakN6akEsakRgakDSakE2JYHMakO2akMWakM-akJ2akImakNwakM-akI6akHgakH-akCWakPyakHWakL4akFKakFeWME2FK"},
+		{"map":"51371111114/11134151PS/54555SP73SS/543555S525/23251222222/2222P22237/2777SP17344/7777717777/4SS444P43SS/P4P7142444/33333337334","nc":6,"press":0,"shots":52,"s3":36,"s2":44,"sol":"S6XIakWqakDIakQuakEYakF8akHqMgNcNmakMgakMqakH0akPoakJsKAO2IcakHWGuakI6akPyE2akE2akH-BkakFKIm"},
+		{"map":"44414222133/44dc7P146c/44d55123a2d/435522413c/4bS46351157/5S55221a56/5d45S2211cS/443522SP32/42S51227a73","nc":7,"press":14,"shots":71,"s3":49,"s2":61,"sol":"GuakIIakEiakEOakGkPUakEiakLkEOL4akEOakMCakEEakKANcakDSDcakCCakKeImTOakPAakJ2akUKakOONmakMgKyPUOiakOEakFeakF8akEiakEEHWakH-akE2akNSMqG4"},
+		{"map":"27636647411/4d77367441/1147e6674S1/63d77c441c/13S475g4143/3S7477S3aS/S53a47d3722/6317441132/3231dd21332/b5431133b5/2543S1a72S5","nc":7,"press":0,"shots":53,"s3":37,"s2":45,"sol":"DIEiFAakDIakV4QuakN6akEsakDSakDwakRgFyakWMakUyMWakU8RCI6akJ2akNwakBQakSwJEakGuakHMBkakBkEEFKKe"},
+		{"map":"44425164672/4754464275/56761547751/2666257451/P2662567614/P655111157/66551655452/55P1716122/45776115156","nc":6,"press":13,"shots":60,"s3":41,"s2":51,"sol":"FKakQ4akVQSmFUakTiakS6akKAakMCakK8akOEMCM-SwakEONwakLaakTEakVuI6NcakKyakOENSFeOOakEYMqakEiakLQNmakOOHWH-"},
+		{"map":"73655575667/5gP6556f71/4g766566g74/P47g66gg44/444P7fg74d6/d1P4774416/111d4gd4167/1c11d41167/33211411g74/312361P7g4/25e53737431","nc":7,"press":0,"shots":61,"s3":42,"s2":52,"sol":"DIakISakV4QuakEYakTiakLQakOYMgakTiakC0akN6EEFAakMgO2GQHqakPoakF8QkISakFyPyRCCMakSSIwakLGakH-RqE2FAKeJE"},
+		{"map":"74211111636/1627412111/SS22611S35S/325S622421/1444P241112/2534245P1P/P53356661S4/5335665723/33777552465/65613557S7/741123S442P","nc":7,"press":0,"shots":61,"s3":42,"s2":52,"sol":"QuLGakMgakOEakW-akMgJ2akK8I6akH-akMgakDINwakM-I6akI6akIwakFKakQ4akBkJiGGC0akIwakLGCgKKKeI6PKakLGakQQakImFKN6"},
+		{"map":"11517274717/ge42343753/43422327342/4472Sg2724/454P12S74PS/45572574e3/5e314g4P774/5125P45423/57335417d55","nc":6,"press":14,"shots":62,"s3":43,"s2":53,"sol":"SSLkakUAakN6akFKakGkakGaakGGakGaP8akVuPyPAakOOPAakRWakPyakQGakTEUUakMqakT2MgakQkakSmakP8akVuakBkCgD6KUKAakFoEiakPeE2"},
+		{"map":"54466367444/4f3653g64S/636323S1567/667c143366/6f3S1113g76/3631111b66/66633233366/6363S33166/4466Sd65643/4e666f6S44/7761443S744","nc":7,"press":0,"shots":62,"s3":43,"s2":53,"sol":"DIOEakKeDIGGakB4GGakDIakB4akEEakEiakS6akRCEsakD6akTOOYakNmakVGakScakImFyakR0HgakMCakIwakGuakNcEEakEEKAakJ2akH0KeGaLu"},
+		{"map":"51551544464/4P5555P441/664464776P7/6774466135/773266713P4/7221657554/22747722246/1777721626/22522231463","nc":7,"press":13,"shots":62,"s3":43,"s2":53,"sol":"GuJsHqHqQ4FKakHqT2akS6MWakPUO2PeakK8akCWakSSakS6PoISakNIakMgakCMDmakQkE2akKKakJiakE2MqNmPAOOKyH-JOKK"},
+		{"map":"62274332424/42P3333224/42bc5c33236/322333262f/56564733e66/676773366c/P7473c2237g/3773324g7c/333522d43c2/b532644536/P22647P7266","nc":6,"press":0,"shots":57,"s3":40,"s2":49,"sol":"OEakRWakO2MgakUeakRCakNwOiakDIakPeM-akLaakEEUKakK8LQakKoLGKoMqLaFeakR0akPUakJsCMakKAH-akE2EsH-J2Ke"},
+		{"map":"13551515313/4P5173S713/11S44312741/7147221771/47772777277/277S27754S/662222226P1/4S27621662/7165363626S/S66P346S36/432313334S3","nc":7,"press":0,"shots":60,"s3":42,"s2":51,"sol":"ISakEiOEakFUakJ2O2akVQakUyakQaakVuakJiJOIIHWKyakEsakGGPAakPARCakKeakC-akJ2akOYakPeakImakJOLkakGuF8akMWLuHWJ2Ke"},
+		{"map":"23232417143/22444411S2/b2337711513/4431PP3357/P4P11653277/44g41eP3b7/S1643577466/11f33277d1/a1e33277166","nc":7,"press":14,"shots":61,"s3":43,"s2":52,"sol":"NmPAakFKOsOOakNIakNwSSakOsakUAO2akF8ISIIEODSMqakKKakHCakRMakNSakPAakDmI6JiKKI6JiQQakKKakD6FyQ4QQEOEi"},
+		{"map":"27623677577/6262S22221/32b2262S222/13266f6S22/1b2b5662222/Sb76S36222/5126666b321/522222b221/77b2SS1b113/72562231a6/SS611251557","nc":6,"press":0,"shots":61,"s3":43,"s2":52,"sol":"V4akEiakCWQuakTiWgS6akOEakFyakWMLuNwakS6akVQakJsUAakTOakKyakPKKKakJ2akB4akM-N6akTsakK8PeUKHWHWKAakJ2akJOakNSakRqKe"},
+		{"map":"16555263722/5554477222/66266P53642/44P6655532/44P71663275/4766644476/74744577776/4443322777/77332253611","nc":7,"press":13,"shots":61,"s3":43,"s2":52,"sol":"akGuakFKakH-GQDmakJsakDSMgHWakFoakIIakKyGuakFeEYakEiakMCakFyDmDIakO2QuakPUakOiFeMCakMqakC0LQakMMISJiRCGGKKIc"},
+		{"map":"42337266634/1623f31663/11666411166/7d33a13146/77161777g11/P7gacg57g1/5e751555427/46e7554155/4455bdP1455/264547f445/25444722344","nc":7,"press":0,"shots":65,"s3":46,"s2":56,"sol":"LGakEiMgLGakHqakMgNmS6akMqakOYakCWOEakGuakPUakO2akOEakQGakLaakISOOakH-akRCakNcakOOFUakFyT2IIH-H-HWJ2HWOiKeG4akHWE2FK"},
+		{"map":"41242676641/4746663464/633271P266S/36S22S2271/S322222SS3S/776P227671/4427S2S3443/72S741337P/6S7SS123742/232S2P1412/333711S1632","nc":6,"press":0,"shots":71,"s3":51,"s2":61,"sol":"akDIISakQuakPUakNwakNmakDcPKakPUakNmakU8WCVuakDSakPKakHqFKakGkOiQGFeakO2RMakP8akVaakVGakB4akUUKAakGuJORqakE2BQFyMCakMqLaHMImImE2FK"},
+		{"map":"66245177443/266S24174d/16255633666/2227533366/e1376774222/1113g4dP22/P5533a66171/5554366611/374444b255P","nc":7,"press":14,"shots":59,"s3":42,"s2":51,"sol":"akFKQ4VQUeakGkakMWakTiakP8akKKFeakKyakSmakM-akE2akK8akEiISakISJsakNmakSmakFyOiakGaakPKakHqakISB4HWLkF8GGGuEOEi"},
+		{"map":"33327337333/7e44454461/646dS444443/47c34556d4/44477457434/4S4442SS24/46457444644/d734a63274/13S6113S461/S542774d2a/5544d6d21c2","nc":7,"press":0,"shots":63,"s3":45,"s2":54,"sol":"DIakEYakDIakS6akXIakRgPoDSGGLkakNwakOYakQkakKoakNwK8akPUBkGkIIMgakLkMgakTiGaEOakOOakRCakKUakLQakKyH-akPeImMCMqDcN6"},
+		{"map":"33562466612/6631166251/41141243211/11P112P141/56122331525/254P432145/2P232222225/2242612644/341344434P3","nc":6,"press":13,"shots":71,"s3":51,"s2":61,"sol":"FKakT2akQ4ScakJsTsakMgakS6akOYakGkakTsakIIakR0akRgSIOiakPAakP8SIakO2akTOQkP8akPUakEOakRWakEYEiEYakJOS6akKAIwOOCMMCHWakIIGuMqJ2P8PK"},
+		{"map":"22266447711/2566c27711/22P3643774a/P26fd4477a/2416g447311/65P1443414/222664473aa/225644ag1a/122ff4f7g1P/2566P47713/3226641d771","nc":7,"press":0,"shots":63,"s3":45,"s2":54,"sol":"GGIcakJOakIcakKADIakJiakLkKKKeakLuakMgakM0akL4akEYakKoKULuakKKakKyakMCLuMqKKLuakKyakS6akUAakLGRCTEakSmakGQakScakXmakD6akE2akFU"},
+		{"map":"57512247574/7511121157/37P16221P47/67441P557S/66P51615766/3P351155P6/3361S557653/12675557S2/33P15557433/4366776637/2436S7S6SP4","nc":7,"press":0,"shots":66,"s3":47,"s2":57,"sol":"akDIakLGakMWIcakV4akJsMgakQuOiakQuNwakKyOYakISJsakMgKUakJsakIIH-HqakJEEsKULQFKakMCMCOOakLQUAM-DmakGaakFAakH-IwLuE2FK"},
+		{"map":"42255264477/255S6145a1/252S6541717/556b441177/57647411612/6654127472/6P5411SS242/4426177425/4S41f772275","nc":6,"press":14,"shots":65,"s3":47,"s2":56,"sol":"Q4PUFKakGkEYakFeFUakGGNmakP8NcMqVuakMgD6NmakEEakOYP8O2akMgOOakKyakO2akN6akKKakJYakNmakFyakIwakK8TERCGGakFeakGuJOakKKFyGG"}
 	];
 	if (typeof module !== "undefined" && module.exports) module.exports = L; else window.MESDyeLevels = L;
 })();
 
-/* MES Dyeburst page (mes.fm/dyeburst). Rules: lib.js (window.MESDye). Levels: levels.js (window.MESDyeLevels, written by make-levels.js).
+/* MES Bubble Burst page (mes.fm/dyeburst; called MES Dyeburst until 2026-12-23, the ids, storage keys and Hive id keep that name). Rules: lib.js (window.MESDye). Levels: levels.js (window.MESDyeLevels, written by make-levels.js).
    State in localStorage "mes-dyeburst:v1" (purse, stars, settings, statistics, the running game of each mode).
    Hive: main_js/hive.js signs one custom_json (id "mes_dyeburst") per saved game, /api/dyeburst replays it. On localhost (no /api) an
    in-browser stand-in (localStorage "mes-dyeburst:mock") does that. Debug: window.MESDyeDebug (step(ms) for a hidden pane). */
@@ -499,10 +543,11 @@
 	function toast(m) { var t = $("db-toast"); t.textContent = m; t.classList.add("tu-toast--show"); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove("tu-toast--show"); }, 3200); }
 
 	/* ---------- what is kept ---------- */
-	var S = { purse: 60, stars: {}, best: {}, lvl: 1, md: "l", snd: true, sym: true, calm: false, any: false, lbk: "d", g: {}, tips: {},
+	var S = { purse: 60, stars: {}, best: {}, lvl: 1, md: "l", snd: true, sym: true, calm: false, any: false, lbk: "d", g: {}, tips: {}, look: { sh: "round", fi: "glossy", bg: "night" }, rules: 1,
 		st: { games: 0, shots: 0, pop: 0, drop: 0, coins: 0, spent: 0, big: 0, streak: 0 }, top: [], days: {} };
 	try { var old = JSON.parse(localStorage.getItem(LS) || "{}"); Object.keys(S).forEach(function (k) { if (old[k] !== undefined && typeof old[k] === typeof S[k]) S[k] = old[k]; }); } catch (e) { /* first visit */ }
 	if (!(S.purse >= 0 && S.purse < 1e9)) S.purse = 60;
+	if (S.rules !== 2) { S.rules = 2; S.g = {}; S.best = {}; S.top = []; }      // 2026-12-23: fuller boards and new levels; stars and coins stay
 	S.lvl = Math.max(1, Math.min(LV.length, S.lvl | 0 || 1));
 	var saveT;
 	function saveNow() { clearTimeout(saveT); saveT = 0; keepGame(); try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) { /* storage full or off */ } }
@@ -659,11 +704,11 @@
 	function shareScore() {
 		var g = run.g, lv = run.md === "l", L = LV[run.level - 1], s = lv ? (g.n <= L.s3 ? 3 : g.n <= L.s2 ? 2 : 1) : 0, b = lv ? D.create("l", run.seed, { level: L, coins: 0 }) : g, rows = Math.max(9, D.lowest(b) + 2), H1 = D.cy(rows - 1) + 1.2;
 		MESScoreShare.open({
-			game: "dyeburst", name: "MES Dyeburst", accent: "#7a3df0", icon: "/dyeburst/img/logo.png", tag: "dyeburst",
+			game: "dyeburst", name: "MES Bubble Burst", accent: "#7a3df0", icon: "/dyeburst/img/logo.png", tag: "bubbleburst",
 			url: "https://mes.fm/dyeburst?" + (lv ? "level=" + run.level : "m=" + run.md),
 			title: lv ? "Level " + run.level + " " + "★★★".slice(0, s) : num(g.sc), sub: lv ? "Cleared with " + plural(g.n, "shot") : run.md === "d" ? "points, daily board " + run.date : "points, endless",
 			stats: [["Points", num(g.sc)], ["Shots", lv ? g.n + " of " + g.lim : g.n], ["Burst", num(g.popped)], ["Fell", num(g.dropped)], ["Biggest shot", g.best]],
-			text: "🫧 " + (lv ? "I cleared level " + run.level + " with " + plural(g.n, "shot") + " and " + plural(s, "star") : "I scored " + num(g.sc) + " points " + (run.md === "d" ? "on today's daily board" : "in endless mode") + " with " + plural(g.n, "shot")) + " in MES Dyeburst!",
+			text: "🫧 " + (lv ? "I cleared level " + run.level + " with " + plural(g.n, "shot") + " and " + plural(s, "star") : "I scored " + num(g.sc) + " points " + (run.md === "d" ? "on today's daily board" : "in endless mode") + " with " + plural(g.n, "shot")) + " in MES Bubble Burst!",
 			board: { w: D.W, h: H1, draw: function (c) {   // a cleared level is empty, so its starting board is shown
 				c.fillStyle = "#170c33"; c.fillRect(0, 0, D.W, H1);
 				for (var i = 0; i < D.N; i++) if (b.b[i]) { var r = (i / D.COLS) | 0; if (r < rows) c.drawImage(sprite(b.b[i], 56), D.cx(b.off, r, i % D.COLS) - 1, D.cy(r) - 1, 2, 2); }
@@ -683,7 +728,7 @@
 	/* ---------- menus on the stage ---------- */
 	var ovEl = $("db-ov"), lastFocus = null;
 	function ov(html, x) {
-		ovEl.innerHTML = '<div class="db-panel" role="dialog" aria-label="Dyeburst menu">' + (x ? '<button type="button" class="db-x" data-o="close" aria-label="Close">✕</button>' : "") + html + "</div>";
+		ovEl.innerHTML = '<div class="db-panel" role="dialog" aria-label="Bubble Burst menu">' + (x ? '<button type="button" class="db-x" data-o="close" aria-label="Close">✕</button>' : "") + html + "</div>";
 		if (ovEl.hidden) lastFocus = document.activeElement;
 		ovEl.hidden = false; ovEl.scrollTop = 0; hideTip(); run.tool = null; pal(); tools();
 		var f = ovEl.querySelector(".db-b--go") || ovEl.querySelector(".db-lv.now") || ovEl.querySelector("button"); if (f) try { f.focus({ preventScroll: true }); } catch (e) { /* old browser */ }
@@ -693,18 +738,18 @@
 	function open(i) { return S.any || i === 1 || (run.md === "l" && i === run.level) || !!S.stars[i - 1] || !!S.stars[i]; }
 	function menu() {
 		var n = 0, i; for (i = 1; i <= LV.length; i++) n += S.stars[i] || 0;
-		var h = "<h3>MES Dyeburst</h3><div class=\"db-modes\">" +
+		var h = "<h3>MES Bubble Burst</h3><div class=\"db-modes\">" +
 			'<button type="button" data-o="d">📅 Daily board<small>' + (S.days[today()] ? "Your best today: " + num(S.days[today()]) : "50 shots, same for everyone") + "</small></button>" +
 			'<button type="button" data-o="e">∞ Endless<small>' + (S.top[0] ? "Best: " + num(S.top[0].sc) : "How long can you last?") + "</small></button>" +
-			'<button type="button" data-o="z">🌙 Relax<small>No limits</small></button></div>' +
+			'<button type="button" data-o="z">🌙 Relax<small>No limits</small></button><button type="button" data-o="look">🎨 Bubble look<small>Hearts, blocks, glass, neon...</small></button></div>' +
 			'<p style="display:flex;justify-content:space-between;margin:.2em 0 .5em"><b>Levels</b><span>★ ' + n + " / " + LV.length * 3 + "</span></p><div class=\"db-lvs\">";
 		for (i = 1; i <= LV.length; i++) h += '<button type="button" class="db-lv' + (run.md === "l" && i === run.level ? " now" : "") + '" data-l="' + i + '"' + (open(i) ? "" : ' aria-disabled="true"') + ' aria-label="Level ' + i + (S.stars[i] ? ", " + plural(S.stars[i], "star") : open(i) ? "" : ", locked") + '">' + i + "<i>" + (S.stars[i] ? "★★★".slice(0, S.stars[i]) : open(i) ? "" : "🔒") + "</i></button>";
-		h += '</div><div class="db-bs">' + btn("retry", "↺ Restart") + (run.md === "l" ? btn("demo", "💡 Show me level " + run.level) : "") + btn("snd", S.snd ? "🔊 Sound on" : "🔇 Sound off") + btn("sym", S.sym ? "◆ Shapes on" : "◇ Shapes off") + btn("any", S.any ? "🔓 Any level: on" : "🔒 Any level: off") + btn("calm", S.calm ? "Less movement: on" : "Less movement: off") + btn("lb", "🏆 Leaderboard") + btn("stats", "📊 Statistics") + btn("how", "How to play") + (window.MESDyeAbout ? btn("about", "About") : "") + "</div>";
+		h += '</div><div class="db-bs">' + btn("retry", "↺ Restart") + (run.md === "l" ? btn("demo", "💡 Show me level " + run.level) : "") + btn("snd", S.snd ? "🔊 Sound on" : "🔇 Sound off") + btn("sym", S.sym ? "◆ Signs on" : "◇ Signs off") + btn("look", "🎨 Bubble look") + btn("any", S.any ? "🔓 Any level: on" : "🔒 Any level: off") + btn("calm", S.calm ? "Less movement: on" : "Less movement: off") + btn("lb", "🏆 Leaderboard") + btn("stats", "📊 Statistics") + btn("how", "How to play") + (window.MESDyeAbout ? btn("about", "About") : "") + "</div>";
 		ov(h, 1);
 		var cur = ovEl.querySelector(".db-lv.now"); if (cur && cur.scrollIntoView && ovEl.scrollHeight > ovEl.clientHeight) ovEl.scrollTop = Math.max(0, cur.offsetTop - ovEl.clientHeight / 2);
 	}
 	function how() {
-		ov("<h3>How to play</h3><p><b>Aim and shoot.</b> " + (COARSE ? "Drag to aim, let go to shoot. Slide back below the shooter to cancel." : "Move the mouse to aim, click to shoot. Or use ← → and Space.") + " Three or more touching bubbles of one colour burst, and whatever hung on them falls.</p><p><b>Earn coins.</b> 1 for each burst bubble, 2 for each that falls, 10 for a purse, more for a streak.</p><p><b>Spend them.</b> Dye changes the bubble in the shooter. Brush paints one bubble on the board, Bucket a whole group. There are also a rainbow, a bomb, a fireball, a longer aim line, undo and hints.</p><p><b>Swap.</b> " + (COARSE ? "Tap" : "Click") + " the shooter to use the small bubble next to it first.</p><p><b>Ice</b> melts when something bursts beside it. <b>Stones</b> never match: make them fall, or bomb them.</p><div class=\"db-bs\">" + btn("close", "Got it", 1) + "</div>", 1);
+		ov("<h3>How to play</h3><p><b>Aim and shoot.</b> " + (COARSE ? "Drag to aim, let go to shoot. The see-through bubble shows where it will stick. Slide back down to the shooter to cancel." : "Move the mouse to aim, click to shoot. Or use ← → and Space. The see-through bubble shows where it will stick.") + " Three or more touching bubbles of one colour burst, and whatever hung on them falls.</p><p><b>Earn coins.</b> 1 for each burst bubble, 2 for each that falls, 10 for a purse, more for a streak.</p><p><b>Spend them.</b> Dye changes the bubble in the shooter. Brush paints one bubble on the board, Bucket a whole group. There are also a rainbow, a bomb, a fireball, a longer aim line, undo and hints.</p><p><b>Swap.</b> " + (COARSE ? "Tap" : "Click") + " the shooter to use the small bubble next to it first.</p><p><b>Ice</b> melts when something bursts beside it. <b>Stones</b> never match: make them fall, or bomb them.</p><div class=\"db-bs\">" + btn("close", "Got it", 1) + "</div>", 1);
 	}
 	ovEl.addEventListener("click", function (e) {
 		if (e.target === ovEl && ovEl.querySelector(".db-x")) return closeOv();
@@ -715,6 +760,8 @@
 		if (o === "close") closeOv();
 		else if (o === "menu") menu();
 		else if (o === "how") how();
+		else if (o === "look") look();
+		else if (/^(th|sh|fi|bg):/.test(o)) setLook(o);
 		else if (o === "next") start("l", { level: run.level + 1, fresh: 1 });
 		else if (o === "retry" || o === "fresh") again();
 		else if (o === "demo") start("l", { level: run.level, demo: 1 });
@@ -722,14 +769,14 @@
 		else if (o === "undo") doAct(A.undo);
 		else if (o === "d" || o === "e" || o === "z") start(o);
 		else if (o === "snd") { sound(); menu(); }
-		else if (o === "sym") { shapes(); menu(); }
+		else if (o === "sym") { var lk = !!ovEl.querySelector(".db-lks"); shapes(); if (lk) look("sym"); else menu(); }
 		else if (o === "any") { S.any = !S.any; btns(); save(); menu(); }
 		else if (o === "calm") { S.calm = !S.calm; btns(); save(); menu(); }
 		else if (o === "lb" || o === "stats") { closeOv(); if (window.MESDyeAbout) tab(o); else { var cl = view.classList.contains("mes-pfill") && view.querySelector(".mes-pbtn"); if (cl) cl.click(); tab(o, 1); } }
 		else if (o === "about") ov(window.MESDyeAbout, 1);
 		else if (o === "hive") hiveBox();
 		else if (o === "share") shareScore();
-		else if (o === "copy") copy("MES Dyeburst, " + (run.md === "d" ? "daily board " + run.date : "endless") + ": " + num(run.g.sc) + " points in " + run.g.n + " shots. " + SITE + "?m=" + run.md);
+		else if (o === "copy") copy("MES Bubble Burst, " + (run.md === "d" ? "daily board " + run.date : "endless") + ": " + num(run.g.sc) + " points in " + run.g.n + " shots. " + SITE + "?m=" + run.md);
 	});
 	function again() { if (run.md === "l") start("l", { level: run.level, fresh: 1 }); else start(run.md, { fresh: 1 }); }
 	function copy(t) { var done = function () { toast("Copied."); }; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, function () { prompt("Copy this:", t); }); else prompt("Copy this:", t); }
@@ -738,13 +785,13 @@
 	var NAMES = ["", "red", "yellow", "green", "blue", "violet", "turquoise", "pink"];
 	var TOOLS = [["dye", "Dye", "dye.png", "Change the colour of the bubble in the shooter"], ["brush", "Brush", "brush.png", "Paint one bubble on the board"], ["bucket", "Bucket", "bucket.png", "Paint a whole group on the board"],
 		["rainbow", "Rainbow", "rainbow.png", "Matches every group it touches"], ["bomb", "Bomb", "bomb.png", "Bursts everything within two bubbles"], ["fire", "Fireball", "fire.png", "Burns a straight path to the top"],
-		["aim", "Long aim", "", "See the whole path for " + D.AIM_SHOTS + " shots"], ["undo", "Undo", "", "Take back your last shot"], ["hint", "Hint", "", "Show a good shot"]];
+		["aim", "Long aim", "", "See every bounce, not just the first, for " + D.AIM_SHOTS + " shots"], ["undo", "Undo", "", "Take back your last shot"], ["hint", "Hint", "", "Show a good shot"]];
 	var SVG = '<svg viewBox="0 0 28 28" fill="none" stroke="#f6f2ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
 	var GLYPH = { aim: SVG + '<path stroke="#ffd34d" stroke-dasharray="0.1 5" stroke-width="3.6" d="M14 25 6 14 15 4"/><circle cx="18.5" cy="7" r="4.6"/></svg>', undo: SVG + '<path d="M9 5 4 10.5 9 16"/><path d="M4.5 10.5H17a6.5 6.5 0 0 1 0 13H9"/></svg>',
 		hint: SVG + '<path fill="#ffd34d" stroke="#ffd34d" d="M14 3a8 8 0 0 0-4.6 14.5V20h9.2v-2.500A8 8 0 0 0 14 3z"/><path d="M10.500 24h7"/></svg>' };
 	$("db-tools").innerHTML = TOOLS.map(function (t, i) {
 		return '<button type="button" class="db-tool" data-tool="' + t[0] + '" title="' + t[3] + " (" + (i + 1) + ')" aria-label="' + t[1] + ", " + D.COST[t[0]] + " coins: " + t[3] + '">' + (t[2] ? '<img src="' + IMG + t[2] + '" alt="" width="28" height="28" draggable="false">' : '<span class="db-ti">' + GLYPH[t[0]] + "</span>") + '<span class="db-tn">' + t[1] + "</span><small>" + D.COST[t[0]] + "</small></button>";
-	}).join("");
+	}).join("") + '<button type="button" class="db-tool db-tool--look" title="Change the shape, the material and the background (B)" aria-label="Bubble look"><span class="db-ti">🎨</span><span class="db-tn">Look</span><small>free</small></button>';
 	function say(t) { $("db-status").textContent = t; }
 	function hud() {
 		var g = run.g; if (!g) return;
@@ -769,7 +816,7 @@
 	function tools() {
 		var g = run.g;
 		[].forEach.call($("db-tools").children, function (b) {
-			var t = b.getAttribute("data-tool"), on = run.tool === t || (t === "aim" && g && g.aim > 0) || (g && g.sp && t === ["rainbow", "bomb", "fire"][g.sp - D.RAINBOW]);
+			var t = b.getAttribute("data-tool"); if (!t) return; var on = run.tool === t || (t === "aim" && g && g.aim > 0) || (g && g.sp && t === ["rainbow", "bomb", "fire"][g.sp - D.RAINBOW]);
 			b.setAttribute("aria-disabled", canTool(t) || on ? "false" : "true"); b.setAttribute("aria-pressed", on ? "true" : "false");
 			b.querySelector("small").textContent = t === "aim" && g && g.aim ? "×" + g.aim : D.COST[t];
 		});
@@ -795,7 +842,7 @@
 		if (t === "hint") return hint();
 		doAct(A[t]);
 	}
-	$("db-tools").addEventListener("click", function (e) { var b = e.target.closest("[data-tool]"); if (b) useTool(b.getAttribute("data-tool")); });
+	$("db-tools").addEventListener("click", function (e) { var b = e.target.closest("button"), t = b && b.getAttribute("data-tool"); if (t) useTool(t); else if (b) look(); });
 	function pal() {
 		var p = $("db-pal"), t = run.tool, g = run.g;
 		if (!t || !g || g.over) { p.hidden = true; run.tool = g && g.over ? null : t; return; }
@@ -871,9 +918,8 @@
 	/* ---------- pictures ---------- */
 	var COL = ["#fff", "#f2354a", "#ffc21a", "#2fb84f", "#2e6bf6", "#a04be8", "#1fd0dc", "#ff7fc4"];
 	var DARK = ["#999", "#8e0f22", "#b46a00", "#0f6a2a", "#12328f", "#561c97", "#07707c", "#b72a78"];
-	var pics = {}, bg = null;
+	var pics = {}, bgs = {};
 	["dye", "brush", "bucket", "rainbow", "bomb", "fire", "coin", "purse", "stone"].forEach(function (n) { var i = new Image(); i.onload = function () { pics[n] = i; cache = {}; dirty = true; if (run.tool) pal(); }; i.src = IMG + n + ".png"; });
-	(function () { var i = new Image(); i.onload = function () { bg = i; dirty = true; }; i.src = IMG + "bg.jpg"; })();
 	var cache = {};
 	function shape(c, x, y, r, k) {                                     // one shape per colour, for people who cannot tell the colours apart
 		var i, a; c.beginPath();
@@ -886,25 +932,90 @@
 		else { var t = r * 0.34; [[-t, -r], [t, -r], [t, -t], [r, -t], [r, t], [t, t], [t, r], [-t, r], [-t, t], [-r, t], [-r, -t], [-t, -t]].forEach(function (p) { c.lineTo(x + p[0], y + p[1]); }); }
 		c.closePath();
 	}
-	function sprite(k, px) {
-		px = Math.max(8, Math.round(px)); var id = k + "|" + px; if (cache[id]) return cache[id];
-		var e = document.createElement("canvas"); e.width = e.height = px; var c = e.getContext("2d"), m = px / 2, R = px * 0.485, col = D.colOf(k), g;
+	var SHAPES = { round: "Round", square: "Square", block: "Block", heart: "Heart", star: "Star", tri: "Triangle", diamond: "Diamond", gem: "Gem", hex: "Hexagon", flower: "Flower" };
+	var FINISH = { glossy: "Glossy", clear: "Clear", matte: "Plain", pixel: "Pixels", metal: "Metal", neon: "Neon", candy: "Candy", face: "Faces" };
+	var BACKS = { night: "Workshop", blocks: "Block world", candy: "Candy land", space: "Space", sea: "Under the sea", plain: "Dark" };
+	/* name, shape, finish, background */
+	var THEMES = { classic: ["Classic", "round", "glossy", "night"], blocks: ["Block world", "block", "pixel", "blocks"], glass: ["Clear bubbles", "round", "clear", "sea"], hearts: ["Hearts", "heart", "glossy", "candy"], jewels: ["Jewels", "gem", "metal", "space"], neon: ["Neon", "round", "neon", "plain"], sweets: ["Sweets", "round", "candy", "candy"], faces: ["Funny faces", "round", "face", "sea"], stars: ["Stars", "star", "glossy", "space"], toys: ["Toy shapes", "tri", "matte", "candy"] };
+	if (!SHAPES[S.look.sh]) S.look.sh = "round"; if (!FINISH[S.look.fi]) S.look.fi = "glossy"; if (!BACKS[S.look.bg]) S.look.bg = "night";
+	function poly(c, m, R, n, a0, inner) { var i, a, q, k = inner ? n * 2 : n; for (i = 0; i < k; i++) { a = a0 + i * 2 * Math.PI / k; q = inner && i % 2 ? R * inner : R; c.lineTo(m + Math.cos(a) * q, m + Math.sin(a) * q); } }
+	/* the outline of a bubble, about as big as the round one so that neighbours still touch */
+	function outline(c, m, R, sh) {
+		var q = R * 0.88, i;
+		c.beginPath();
+		if (sh === "block") c.rect(m - q, m - q, q * 2, q * 2);
+		else if (sh === "square") { var z = q * 0.36; c.moveTo(m - q + z, m - q); c.arcTo(m + q, m - q, m + q, m + q, z); c.arcTo(m + q, m + q, m - q, m + q, z); c.arcTo(m - q, m + q, m - q, m - q, z); c.arcTo(m - q, m - q, m + q, m - q, z); }
+		else if (sh === "heart") { c.moveTo(m, m + R * 0.98); c.bezierCurveTo(m - R * 1.75, m - R * 0.12, m - R * 0.78, m - R * 1.45, m, m - R * 0.5); c.bezierCurveTo(m + R * 0.78, m - R * 1.45, m + R * 1.75, m - R * 0.12, m, m + R * 0.98); }
+		else if (sh === "star") poly(c, m, R * 1.02, 5, -Math.PI / 2, 0.56);
+		else if (sh === "tri") { c.moveTo(m, m - R * 0.98); c.lineTo(m + R, m + R * 0.82); c.lineTo(m - R, m + R * 0.82); }
+		else if (sh === "diamond") { c.moveTo(m, m - R); c.lineTo(m + R * 0.86, m); c.lineTo(m, m + R); c.lineTo(m - R * 0.86, m); }
+		else if (sh === "gem") { c.moveTo(m - R * 0.58, m - R * 0.78); c.lineTo(m + R * 0.58, m - R * 0.78); c.lineTo(m + R, m - R * 0.22); c.lineTo(m, m + R * 0.96); c.lineTo(m - R, m - R * 0.22); }
+		else if (sh === "hex") poly(c, m, R, 6, -Math.PI / 2);
+		else if (sh === "flower") for (i = 0; i < 6; i++) { var a = i * Math.PI / 3; c.moveTo(m + Math.cos(a) * R * 0.58 + R * 0.41, m + Math.sin(a) * R * 0.58); c.arc(m + Math.cos(a) * R * 0.58, m + Math.sin(a) * R * 0.58, R * 0.41, 0, 7); }
+		else c.arc(m, m, R, 0, 7);
+		if (sh === "flower") { c.moveTo(m + R * 0.6, m); c.arc(m, m, R * 0.6, 0, 7); } else c.closePath();
+	}
+	var FLOOR = { heart: 0.02, tri: 0.2, gem: -0.12, star: 0.05 };      // where the middle of each shape looks to be
+	function sprite(k, px) { px = Math.max(8, Math.round(px)); var id = k + "|" + px; return cache[id] || (cache[id] = paintSprite(k, px, S.look)); }
+	function paintSprite(k, px, L) {
+		var e = document.createElement("canvas"); e.width = e.height = px; var c = e.getContext("2d"), m = px / 2, R = px * 0.485, col = D.colOf(k), g, i, j;
 		var pic = { 8: "stone", 9: "purse", 20: "rainbow", 21: "bomb", 22: "fire" }[k];
-		if (pic && pics[pic]) { c.drawImage(pics[pic], 0, 0, px, px); return (cache[id] = e); }
-		if (k === D.STEEL) { g = c.createLinearGradient(0, 0, 0, px); g.addColorStop(0, "#8d86a8"); g.addColorStop(0.5, "#5b5478"); g.addColorStop(1, "#38325a"); c.fillStyle = g; c.fillRect(0, px * 0.06, px, px * 0.88); c.fillStyle = "#c9c3e0"; c.beginPath(); c.arc(m, m, px * 0.1, 0, 7); c.fill(); return (cache[id] = e); }
-		var A1 = COL[col] || "#8b93a5", A2 = DARK[col] || "#3a4050";
-		g = c.createRadialGradient(m, m * 0.95, R * 0.1, m, m, R); g.addColorStop(0, A1); g.addColorStop(0.68, A1); g.addColorStop(1, A2);
-		c.fillStyle = g; c.beginPath(); c.arc(m, m, R, 0, 7); c.fill();
-		g = c.createRadialGradient(m, px * 0.92, 0, m, px * 0.92, R * 0.95); g.addColorStop(0, "rgba(255,255,255,0.42)"); g.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = g; c.beginPath(); c.arc(m, m, R, 0, 7); c.fill();   // light through the glass
-		c.strokeStyle = "rgba(255,255,255,0.35)"; c.lineWidth = Math.max(1, px * 0.025); c.beginPath(); c.arc(m, m, R - c.lineWidth, 0, 7); c.stroke();
-		if (S.sym && col) { shape(c, m, m * 1.06, R * 0.44, col); c.fillStyle = "rgba(255,255,255,0.88)"; c.fill(); c.strokeStyle = A2; c.globalAlpha = 0.55; c.lineWidth = Math.max(0.7, px * 0.025); c.stroke(); c.globalAlpha = 1; }
-		g = c.createLinearGradient(0, px * 0.06, 0, px * 0.42); g.addColorStop(0, "rgba(255,255,255,0.85)"); g.addColorStop(1, "rgba(255,255,255,0.05)"); c.fillStyle = g; c.beginPath(); c.ellipse(m * 0.86, px * 0.2, R * 0.55, R * 0.27, -0.25, 0, 7); c.fill();
-		if (k > D.ICE) {
-			c.save(); c.beginPath(); c.arc(m, m, R, 0, 7); c.clip(); c.fillStyle = "rgba(214,240,255,0.5)"; c.fillRect(0, 0, px, px); c.strokeStyle = "rgba(255,255,255,0.95)"; c.lineWidth = Math.max(1, px * 0.045);
-			[[0.1, 0.35, 0.5, 0.2], [0.5, 0.2, 0.62, 0.55], [0.62, 0.55, 0.95, 0.62], [0.62, 0.55, 0.4, 0.95], [0.5, 0.2, 0.8, 0.05]].forEach(function (l) { c.beginPath(); c.moveTo(l[0] * px, l[1] * px); c.lineTo(l[2] * px, l[3] * px); c.stroke(); }); c.restore();
-			c.strokeStyle = "#e6f7ff"; c.lineWidth = Math.max(1.5, px * 0.06); c.beginPath(); c.arc(m, m, R - c.lineWidth / 2, 0, 7); c.stroke();
+		if (pic && pics[pic]) { c.drawImage(pics[pic], 0, 0, px, px); return e; }
+		if (k === D.STEEL) { g = c.createLinearGradient(0, 0, 0, px); g.addColorStop(0, "#8d86a8"); g.addColorStop(0.5, "#5b5478"); g.addColorStop(1, "#38325a"); c.fillStyle = g; c.fillRect(0, px * 0.06, px, px * 0.88); c.fillStyle = "#c9c3e0"; c.beginPath(); c.arc(m, m, px * 0.1, 0, 7); c.fill(); return e; }
+		var A1 = COL[col] || "#8b93a5", A2 = DARK[col] || "#3a4050", fi = L.fi, round = L.sh === "round", my = m + R * (FLOOR[L.sh] || 0);
+		function edge(w, style) { c.save(); outline(c, m, R, L.sh); c.clip(); outline(c, m, R, L.sh); c.lineWidth = w * 2; c.lineJoin = "round"; c.strokeStyle = style; c.stroke(); c.restore(); }
+		c.save(); outline(c, m, R, L.sh); c.clip();
+		if (fi === "clear") {
+			c.globalAlpha = 0.3; c.fillStyle = A1; c.fillRect(0, 0, px, px); c.globalAlpha = 1;
+			g = c.createRadialGradient(m, my, R * 0.35, m, my, R); g.addColorStop(0, "rgba(255,255,255,0.06)"); g.addColorStop(1, A1); c.globalAlpha = 0.75; c.fillStyle = g; c.fillRect(0, 0, px, px); c.globalAlpha = 1;
+		} else if (fi === "neon") { c.fillStyle = "#0b0718"; c.fillRect(0, 0, px, px); c.globalAlpha = 0.28; c.fillStyle = A1; c.fillRect(0, 0, px, px); c.globalAlpha = 1; }
+		else if (fi === "metal") { g = c.createLinearGradient(0, 0, px, px); [[0, "#fff"], [0.16, A1], [0.42, A2], [0.55, A1], [0.68, "#fff"], [0.8, A1], [1, A2]].forEach(function (z) { g.addColorStop(z[0], z[1]); }); c.fillStyle = g; c.fillRect(0, 0, px, px); c.globalAlpha = 0.35; c.fillStyle = A1; c.fillRect(0, 0, px, px); c.globalAlpha = 1; }
+		else if (fi === "candy") {
+			c.fillStyle = A1; c.fillRect(0, 0, px, px); c.fillStyle = "rgba(255,255,255,0.72)";
+			for (i = 0; i < 6; i++) { c.beginPath(); c.moveTo(m, my); for (j = 0; j <= 8; j++) { var t = i * Math.PI / 3 + j * 0.11; c.lineTo(m + Math.cos(t) * px * j / 9, my + Math.sin(t) * px * j / 9); } for (j = 8; j >= 0; j--) { t = i * Math.PI / 3 + 0.42 + j * 0.11; c.lineTo(m + Math.cos(t) * px * j / 9, my + Math.sin(t) * px * j / 9); } c.fill(); }
+		} else if (fi === "pixel") {
+			/* 8 x 8 squares, a pattern of its own for each colour (bricks, sand, grass, water, crystal, ore, blossom) */
+			var q = px / 8, seed = col * 7919 + 13;
+			for (i = 0; i < 8; i++) for (j = 0; j < 8; j++) {
+				seed = (seed * 48271) % 2147483647; var u = seed % 100, tone = u < 30 ? 1 : u < 44 ? 2 : 0;
+				if (col === 1) tone = i % 4 === 3 || (j + (i >> 2) * 4) % 8 === 3 ? 3 : u < 30 ? 1 : 0;
+				else if (col === 3) tone = i < 2 + (seed >> 7) % 2 ? 2 : u < 35 ? 1 : 0;
+				else if (col === 4) tone = (i + (j >> 1)) % 4 === 0 ? 2 : u < 25 ? 1 : 0;
+				else if (col === 5) tone = (i + j) % 5 === 0 ? 2 : (i - j + 8) % 5 === 0 ? 3 : 0;
+				else if (col === 6) tone = u < 22 ? 2 : u < 40 ? 3 : 0;
+				c.fillStyle = A1; c.fillRect(j * q, i * q, q + 0.6, q + 0.6);
+				if (tone) { c.globalAlpha = tone === 1 ? 0.28 : tone === 2 ? 0.4 : 0.6; c.fillStyle = tone === 2 ? "#fff" : A2; c.fillRect(j * q, i * q, q + 0.6, q + 0.6); c.globalAlpha = 1; }
+			}
+		} else {
+			g = c.createRadialGradient(m, my, R * 0.1, m, my, R * 1.05); g.addColorStop(0, A1); g.addColorStop(fi === "matte" ? 0.9 : 0.68, A1); g.addColorStop(1, A2); c.fillStyle = g; c.fillRect(0, 0, px, px);
+			if (fi !== "matte") { g = c.createRadialGradient(m, px * 0.92, 0, m, px * 0.92, R * 0.95); g.addColorStop(0, "rgba(255,255,255,0.42)"); g.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = g; c.fillRect(0, 0, px, px); }   // light through the glass
 		}
-		return (cache[id] = e);
+		c.restore();
+		if (fi === "pixel") { edge(px * 0.045, A2); }
+		else if (fi === "neon") { c.save(); outline(c, m, R * 0.86, L.sh); c.lineJoin = "round"; c.shadowColor = A1; c.shadowBlur = px * 0.12; c.strokeStyle = A1; c.lineWidth = px * 0.085; c.stroke(); c.shadowBlur = 0; c.strokeStyle = "rgba(255,255,255,0.8)"; c.lineWidth = px * 0.025; c.stroke(); c.restore(); }
+		else { edge(px * (fi === "clear" ? 0.05 : 0.03), fi === "clear" ? A1 : round ? "rgba(255,255,255,0.35)" : A2); if (!round) { c.globalAlpha = 0.5; edge(px * 0.012, "#fff"); c.globalAlpha = 1; } }
+		if (fi === "face" && col) {
+			var ey = my - R * 0.12, ex = R * 0.32; c.fillStyle = "#fff"; [-1, 1].forEach(function (s) { c.beginPath(); c.ellipse(m + s * ex, ey, R * 0.24, R * 0.29, 0, 0, 7); c.fill(); });
+			c.fillStyle = "#1b1430"; [-1, 1].forEach(function (s) { c.beginPath(); c.arc(m + s * ex + R * 0.05 * (col % 3 - 1), ey + R * 0.05, R * 0.13, 0, 7); c.fill(); });
+			c.strokeStyle = c.fillStyle; c.lineCap = "round"; c.lineWidth = Math.max(1, R * 0.09); c.beginPath();
+			if (col === 2) { c.arc(m, my + R * 0.36, R * 0.13, 0, 7); c.fill(); } else if (col === 4) { c.moveTo(m - R * 0.22, my + R * 0.42); c.lineTo(m + R * 0.22, my + R * 0.36); c.stroke(); } else if (col === 6) { c.arc(m, my + R * 0.56, R * 0.24, Math.PI * 1.15, Math.PI * 1.85); c.stroke(); } else { c.arc(m, my + R * 0.22, R * 0.3, Math.PI * 0.12, Math.PI * 0.88); if (col === 1 || col === 7) { c.closePath(); c.fill(); } else c.stroke(); }
+			if (col === 5) { c.lineWidth = R * 0.08; c.beginPath(); c.moveTo(m - ex * 1.6, ey - R * 0.42); c.lineTo(m - ex * 0.4, ey - R * 0.28); c.moveTo(m + ex * 1.6, ey - R * 0.42); c.lineTo(m + ex * 0.4, ey - R * 0.28); c.stroke(); }
+		}
+		if (S.sym && col && fi !== "face") { shape(c, m, my + R * 0.06, R * (round ? 0.44 : 0.34), col); c.fillStyle = "rgba(255,255,255,0.9)"; c.fill(); c.strokeStyle = A2; c.globalAlpha = 0.7; c.lineWidth = Math.max(0.7, px * 0.025); c.stroke(); c.globalAlpha = 1; }
+		if (/^(glossy|clear|face|candy)$/.test(fi)) { c.save(); outline(c, m, R, L.sh); c.clip(); g = c.createLinearGradient(0, px * 0.06, 0, px * 0.42); g.addColorStop(0, "rgba(255,255,255,0.85)"); g.addColorStop(1, "rgba(255,255,255,0.05)"); c.fillStyle = g; c.beginPath(); c.ellipse(m * 0.86, px * 0.2, R * (round ? 0.55 : 0.4), R * (round ? 0.27 : 0.16), -0.25, 0, 7); c.fill(); c.restore(); }
+		if (k > D.ICE) {
+			c.save(); outline(c, m, R, L.sh); c.clip(); c.fillStyle = "rgba(214,240,255,0.5)"; c.fillRect(0, 0, px, px); c.strokeStyle = "rgba(255,255,255,0.95)"; c.lineWidth = Math.max(1, px * 0.045);
+			[[0.1, 0.35, 0.5, 0.2], [0.5, 0.2, 0.62, 0.55], [0.62, 0.55, 0.95, 0.62], [0.62, 0.55, 0.4, 0.95], [0.5, 0.2, 0.8, 0.05]].forEach(function (l) { c.beginPath(); c.moveTo(l[0] * px, l[1] * px); c.lineTo(l[2] * px, l[3] * px); c.stroke(); }); c.restore();
+			edge(Math.max(1.5, px * 0.06), "#e6f7ff");
+		}
+		return e;
+	}
+	/* the picture behind the board, filling w x h */
+	function backdrop(c, id, w, h) {
+		var i = bgs[id]; c.fillStyle = "#120c26"; c.fillRect(0, 0, w, h);
+		if (id === "plain") return;
+		if (!i) { i = bgs[id] = new Image(); i.onload = function () { i.ok = 1; dirty = true; if (ovEl.querySelector(".db-lks")) drawLooks(); }; i.src = IMG + (id === "night" ? "bg.jpg" : "bg-" + id + ".jpg"); }
+		if (i.ok) { var s = Math.max(w / i.width, h / i.height); c.drawImage(i, (w - i.width * s) / 2, (h - i.height * s) / 2, i.width * s, i.height * s); }
 	}
 	function put(k, x, y, s, al) { var d = 2 * G.u * (s || 1), im = sprite(k, 2 * G.u * G.dpr); if (al != null) cx.globalAlpha = al; cx.drawImage(im, G.x + x * G.u - d / 2, G.y + y * G.u - d / 2, d, d); if (al != null) cx.globalAlpha = 1; }
 	function burstAt(x, y, col, n) { if (S.calm) n = Math.min(n, 3); for (var i = 0; i < n; i++) { var a = Math.random() * 6.28, v = 4 + Math.random() * 13; bits.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 4, c: COL[col] || "#aeb4c4", r: 0.12 + Math.random() * 0.24, t: 0, l: 0.45 + Math.random() * 0.35 }); } }
@@ -913,7 +1024,7 @@
 	function draw() {
 		var g = run.g, d = G.dpr, u = G.u, i, x, y; if (!G.w) return;
 		cx.setTransform(d, 0, 0, d, 0, 0); cx.clearRect(0, 0, G.w, G.h);
-		if (bg) { var s = Math.max(G.w / bg.width, G.h / bg.height); cx.drawImage(bg, (G.w - bg.width * s) / 2, (G.h - bg.height * s) / 2, bg.width * s, bg.height * s); }
+		backdrop(cx, S.look.bg, G.w, G.h);
 		if (shake > 0) cx.translate((Math.random() - 0.5) * shake * 26, (Math.random() - 0.5) * shake * 26);
 		/* the board */
 		cx.fillStyle = "rgba(14,8,34,0.62)"; cx.fillRect(G.x, G.y, u * D.W, u * UH);
@@ -928,21 +1039,21 @@
 		cx.restore();
 		if (g) {
 			if (run.tool && run.tool !== "dye" && !g.over) aimPaint(g);
-			else if (!fly && !g.over && !run.demo && ovEl.hidden) guide(g);
+			else if (!fly && !g.over && !run.demo && ovEl.hidden && !(ptr && ptr.off)) guide(g);
 			shooter(g);
 		}
 		if (fly) { var p = flyAt(); if (fly.ev.kind === D.FIRE) burstAt(p[0], p[1] + 0.6, 2, 1); put(fly.ev.kind, p[0], p[1], fly.ev.kind === D.FIRE ? 1.25 : 1); }
-		bits.forEach(function (b) { cx.globalAlpha = Math.max(0, 1 - b.t / b.l); cx.fillStyle = b.c; cx.beginPath(); cx.arc(G.x + b.x * u, G.y + b.y * u, b.r * u, 0, 7); cx.fill(); }); cx.globalAlpha = 1;
+		bits.forEach(function (b) { cx.globalAlpha = Math.max(0, 1 - b.t / b.l); cx.fillStyle = b.c; if (S.look.fi === "pixel") { cx.fillRect(G.x + (b.x - b.r) * u, G.y + (b.y - b.r) * u, b.r * u * 2, b.r * u * 2); return; } cx.beginPath(); cx.arc(G.x + b.x * u, G.y + b.y * u, b.r * u, 0, 7); cx.fill(); }); cx.globalAlpha = 1;
 		var hc = $("db-hcoin"), tx = hc.offsetLeft + $("db-hud").offsetLeft + 20, ty = hc.offsetTop + $("db-hud").offsetTop + hc.offsetHeight / 2;
 		coins.forEach(function (c) { if (c.t < 0) return; var k = c.t / 0.6, e = k * k; x = (G.x + c.x * u) * (1 - e) + tx * e; y = (G.y + c.y * u) * (1 - e) + ty * e - Math.sin(k * 3.14) * 30; var z = 22; if (pics.coin) cx.drawImage(pics.coin, x - z / 2, y - z / 2, z, z); else { cx.fillStyle = "#ffd34d"; cx.beginPath(); cx.arc(x, y, 9, 0, 7); cx.fill(); } });
 		cx.textAlign = "center"; cx.lineJoin = "round";
 		texts.forEach(function (t) { var fs = Math.max(16, u * (t.big ? 1.9 : 1.25)); cx.font = "800 " + fs + "px system-ui, sans-serif"; cx.globalAlpha = Math.min(1, (1.2 - t.t) * 3); y = G.y + t.y * u - t.t * u * 2; x = Math.max(G.x + fs * 2.2, Math.min(G.x + u * D.W - fs * 2.2, G.x + t.x * u)); if (t.big) x = G.x + u * 11; cx.strokeStyle = "rgba(10,5,25,0.85)"; cx.lineWidth = fs * 0.22; cx.strokeText(t.s, x, y); cx.fillStyle = "#fff"; cx.fillText(t.s, x, y); cx.globalAlpha = 1; });
 	}
-	/* the dotted aim line: to the first wall and a little further; the whole way with long aim or a hint */
+	/* the dotted aim line: the whole way to where the bubble sticks, over one bounce; every bounce with long aim or a hint */
 	function guide(g) {
-		var tr = D.trace(g, run.aim, g.sp === D.FIRE), full = g.aim > 0, p = tr.pts, max = full ? 1e9 : 0, i, u = G.u, col = g.sp ? "#ffffff" : COL[g.load];
+		var tr = D.trace(g, run.aim, g.sp === D.FIRE), full = g.aim > 0 || tr.pts.length <= 3, p = tr.pts, max = full ? 1e9 : 0, i, u = G.u, col = g.sp ? "#ffffff" : COL[g.load];
 		var h = run.hint && !run.hint.swap && run.hint.a === run.aim || run.hint && run.hint.swap; if (h) { full = true; col = "#ffd34d"; }
-		if (!full) max = Math.hypot(p[1][0] - p[0][0], p[1][1] - p[0][1]) + (p.length > 2 ? 7 : 0);
+		if (!full) max = Math.hypot(p[1][0] - p[0][0], p[1][1] - p[0][1]) + Math.hypot(p[2][0] - p[1][0], p[2][1] - p[1][1]) + 3;
 		var len = 0, next = 2.1; cx.fillStyle = col;
 		for (i = 1; i < p.length; i++) {
 			var dx = p[i][0] - p[i - 1][0], dy = p[i][1] - p[i - 1][1], L = Math.hypot(dx, dy);
@@ -991,35 +1102,49 @@
 
 	/* ---------- mouse and touch ---------- */
 	var ptr = null;
-	function pos(e) { var r = cv.getBoundingClientRect(); return [(e.clientX - r.left - G.x) / G.u, (e.clientY - r.top - G.y) / G.u]; }
-	function aimAt(p) { var dx = p[0] - D.SX, dy = D.SY - p[1]; if (dy < 0.35) dy = 0.35; var a = Math.round(Math.atan2(dx, dy) * 1800 / Math.PI) + D.MID; run.aim = Math.max(0, Math.min(D.AMAX, a)); dirty = true; }
+	function pos(e) { var r = cv.getBoundingClientRect(), z = r.width ? G.w / r.width : 1; return [((e.clientX - r.left) * z - G.x) / G.u, ((e.clientY - r.top) * z - G.y) / G.u]; }
+	function aimAt(p) { var dx = p[0] - D.SX, dy = D.SY - p[1]; if (dy < 0.35) dy = 0.35; var a = Math.round(Math.atan2(dx, dy) * 1800 / Math.PI) + D.MID; run.aim = Math.max(D.LOW, Math.min(D.HIGH, a)); dirty = true; }
+	/* a finger or mouse this low cannot be a shot: nothing is fired and the line is hidden */
+	function tooLow(p) { return p[1] > D.SY - 0.6; }
 	function cellAt(p) { var best = -1, bd = 1.35, g = run.g; for (var i = 0; i < D.N; i++) if (g.b[i]) { var r = (i / D.COLS) | 0, d = Math.hypot(D.cx(g.off, r, i % D.COLS) - p[0], D.cy(r) - p[1]); if (d < bd) { bd = d; best = i; } } return best; }
 	function onShooter(p) { return Math.hypot(p[0] - D.SX, p[1] - D.SY) < 1.7 || Math.hypot(p[0] - D.SX + 3.7, p[1] - D.SY - 0.45) < 1.6; }
 	function shootNow() { if (fly || !run.g || run.g.over || run.demo || !ovEl.hidden) return; doAct(run.aim); }
 	function swap() { if (run.demo || fly || run.g.over) return; if (run.g.sp) return toast("Shoot what is loaded first, or press it again to hand it back."); var h = run.hint; if (doAct(A.swap) && h && h.swap) { run.hint = { a: h.a, swap: false, tr: h.tr }; run.aim = h.a; } }
+	function track(p) {
+		var low = tooLow(p); if (low !== ptr.off) { ptr.off = low; dirty = true; }
+		if (low) return;
+		aimAt(p); var t = performance.now(); ptr.log.push([t, run.aim, p[0], p[1]]); while (ptr.log.length > 2 && ptr.log[1][0] < t - 90) ptr.log.shift();
+	}
+	/* lifting a finger rolls it a little: when it only moved slightly in the last moment, shoot where it was before that */
+	function steady(q) {
+		var l = q.log, t = performance.now(), i = 0; if (!q.touch || l.length < 2) return;
+		while (i < l.length - 1 && l[i + 1][0] <= t - 80) i++;
+		var a = l[i], b = l[l.length - 1]; if (Math.hypot(a[2] - b[2], a[3] - b[3]) < 1.1) run.aim = a[1];
+	}
 	cv.addEventListener("pointerdown", function (e) {
 		if (e.button) return; e.preventDefault(); wake(); stage.focus({ preventScroll: true });
 		if (run.demo) return toast("This is the computer playing. Press ☰ to stop it.");
-		var p = pos(e); ptr = { id: e.pointerId, touch: e.pointerType !== "mouse", sh: onShooter(p), off: false };
+		var p = pos(e); ptr = { id: e.pointerId, touch: e.pointerType !== "mouse", sh: onShooter(p), off: false, log: [] };
 		try { cv.setPointerCapture(e.pointerId); } catch (x) { /* fine */ }
 		if (run.tool && run.tool !== "dye") { run.cursor = cellAt(p); dirty = true; return; }
-		if (!ptr.sh) { run.hint = null; aimAt(p); }
+		if (!ptr.sh) { run.hint = null; track(p); }
 	});
 	cv.addEventListener("pointermove", function (e) {
 		var p = pos(e);
 		if (run.demo) return;
 		if (run.tool && run.tool !== "dye") { var c = cellAt(p); if (c !== run.cursor) { run.cursor = c; dirty = true; } return; }
-		if (ptr && ptr.id === e.pointerId) { if (ptr.sh && !onShooter(p) && p[1] < D.SY - 2) ptr.sh = false; if (!ptr.sh) aimAt(p); }
-		else if (!ptr && e.pointerType === "mouse" && !run.hint && p[1] < D.SY - 0.5) aimAt(p);
+		if (ptr && ptr.id === e.pointerId) { if (ptr.sh && !onShooter(p) && p[1] < D.SY - 2) ptr.sh = false; if (!ptr.sh) track(p); }
+		else if (!ptr && e.pointerType === "mouse" && !run.hint && !tooLow(p)) aimAt(p);
 	});
 	cv.addEventListener("pointerup", function (e) {
 		if (!ptr || ptr.id !== e.pointerId) return; var p = pos(e), was = ptr; ptr = null;
 		if (run.tool && run.tool !== "dye") { paint(cellAt(p)); return; }
 		if (was.sh) { if (onShooter(p)) swap(); return; }
-		if (p[1] > D.SY + 0.2) { say("Shot cancelled."); return; }
+		dirty = true; if (was.off || tooLow(p) || !was.log.length) { say("Shot cancelled."); return; }
+		steady(was);
 		shootNow();
 	});
-	cv.addEventListener("pointercancel", function () { ptr = null; });
+	cv.addEventListener("pointercancel", function () { ptr = null; dirty = true; });
 	cv.addEventListener("contextmenu", function (e) { e.preventDefault(); });
 
 	/* ---------- keyboard and gamepad ---------- */
@@ -1042,7 +1167,7 @@
 			if (run.tool !== "dye" && /^Arrow/.test(k)) { moveCursor(k); e.preventDefault(); return; }
 			if (run.tool !== "dye" && (k === " " || k === "Enter")) { if (!e.repeat) paint(run.cursor); e.preventDefault(); return; }
 		}
-		if (k === "ArrowLeft" || k === "ArrowRight") { held[k] = 1; held.fine = e.shiftKey; if (!e.repeat) { heldT = 0; run.hint = null; run.aim = Math.max(0, Math.min(D.AMAX, run.aim + (k === "ArrowLeft" ? -1 : 1) * (e.shiftKey ? 2 : 10))); dirty = true; } }
+		if (k === "ArrowLeft" || k === "ArrowRight") { held[k] = 1; held.fine = e.shiftKey; if (!e.repeat) { heldT = 0; run.hint = null; run.aim = Math.max(D.LOW, Math.min(D.HIGH, run.aim + (k === "ArrowLeft" ? -1 : 1) * (e.shiftKey ? 2 : 10))); dirty = true; } }
 		else if (k === " " || k === "ArrowUp" || k === "Enter") { if (!e.repeat) { wake(); shootNow(); } }
 		else if (k === "ArrowDown" || l === "x") { if (!e.repeat) swap(); }
 		else if (/^[1-9]$/.test(k)) useTool(TOOLS[+k - 1][0]);
@@ -1052,6 +1177,7 @@
 		else if (l === "l") menu();
 		else if (l === "m") sound();
 		else if (l === "c") shapes();
+		else if (l === "b") look();
 		else if (l === "f") { var f = [].filter.call(view.querySelectorAll(".mes-pbtn"), function (b) { return /window/i.test(b.textContent); })[0]; if (f) f.click(); else return; }
 		else return;
 		e.preventDefault();
@@ -1061,7 +1187,7 @@
 	function keysHeld(dt) {
 		var s = (held.ArrowRight ? 1 : 0) - (held.ArrowLeft ? 1 : 0); if (!s || run.demo || !ovEl.hidden || run.tool) return;
 		heldT += dt; if (heldT < 0.18) return;
-		run.aim = Math.max(0, Math.min(D.AMAX, run.aim + Math.round(s * Math.max(1, dt * (held.fine ? 60 : Math.min(900, 160 + heldT * 700)))))); dirty = true;
+		run.aim = Math.max(D.LOW, Math.min(D.HIGH, run.aim + Math.round(s * Math.max(1, dt * (held.fine ? 60 : Math.min(900, 160 + heldT * 700)))))); dirty = true;
 	}
 	function moveCursor(k) {
 		var g = run.g, d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[k], best = -1, bd = 1e9, i;
@@ -1076,9 +1202,34 @@
 		if (!p || $("db-p-play").hidden) return;
 		function hit(n) { var d = p.buttons[n] && p.buttons[n].pressed, r = d && !padWas[n]; padWas[n] = d; return r; }
 		var x = Math.abs(p.axes[0] || 0) > 0.18 ? p.axes[0] : 0; if (p.buttons[14] && p.buttons[14].pressed) x = -0.5; if (p.buttons[15] && p.buttons[15].pressed) x = 0.5;
-		if (x && ovEl.hidden && !run.demo) { run.aim = Math.max(0, Math.min(D.AMAX, Math.round(run.aim + x * Math.abs(x) * 900 * dt + Math.sign(x)))); dirty = true; }
+		if (x && ovEl.hidden && !run.demo) { run.aim = Math.max(D.LOW, Math.min(D.HIGH, Math.round(run.aim + x * Math.abs(x) * 900 * dt + Math.sign(x)))); dirty = true; }
 		if (hit(0)) { wake(); if (ovEl.hidden) shootNow(); else if (ovEl.contains(document.activeElement)) document.activeElement.click(); }
 		if (hit(2) && ovEl.hidden) swap(); if (hit(9)) { if (ovEl.hidden) menu(); else if (ovEl.querySelector(".db-x")) closeOv(); }
+	}
+
+	/* ---------- how the bubbles look (only a picture: the rules and the bounces are the same for every look) ---------- */
+	function lookBtn(k, id, name) { var on = k === "th" ? THEMES[id][1] === S.look.sh && THEMES[id][2] === S.look.fi && THEMES[id][3] === S.look.bg : S.look[k] === id; return '<button type="button" class="db-lk" data-o="' + k + ":" + id + '" aria-pressed="' + on + '"><canvas data-k="' + k + '" data-i="' + id + '" width="' + (k === "th" ? 180 : 72) + '" height="72"></canvas><span>' + name + "</span></button>"; }
+	function look(keep) {
+		var top = keep ? ovEl.scrollTop : 0;
+		function row(k, set) { return '<div class="db-lks' + (k === "th" ? " big" : "") + '">' + Object.keys(set).map(function (id) { return lookBtn(k, id, typeof set[id] === "string" ? set[id] : set[id][0]); }).join("") + "</div>"; }
+		ov("<h3>Bubble look</h3><p><b>Ready-made</b></p>" + row("th", THEMES) + "<p><b>Shape</b></p>" + row("sh", SHAPES) + "<p><b>Made of</b></p>" + row("fi", FINISH) + "<p><b>Background</b></p>" + row("bg", BACKS) + '<div class="db-bs">' + btn("sym", S.sym ? "◆ Signs on the bubbles: on" : "◇ Signs on the bubbles: off") + btn("close", "Play", 1) + "</div>", 1);
+		drawLooks();
+		if (keep) { ovEl.scrollTop = top; var f = ovEl.querySelector('[data-o="' + keep + '"]'); if (f) try { f.focus({ preventScroll: true }); } catch (e) { /* fine */ } }
+	}
+	function drawLooks() {
+		var now = S.look;
+		[].forEach.call(ovEl.querySelectorAll("canvas[data-k]"), function (c) {
+			var k = c.getAttribute("data-k"), id = c.getAttribute("data-i"), x = c.getContext("2d");
+			if (k === "bg") { backdrop(x, id, 72, 72); return; }
+			var l = k === "th" ? { sh: THEMES[id][1], fi: THEMES[id][2], bg: THEMES[id][3] } : { sh: k === "sh" ? id : now.sh, fi: k === "fi" ? id : now.fi, bg: now.bg };
+			if (k === "th") { backdrop(x, l.bg, 180, 72); x.fillStyle = "rgba(14,8,34,0.45)"; x.fillRect(0, 0, 180, 72); }
+			(k === "th" ? [1, 2, 4] : [1]).forEach(function (col, i) { x.drawImage(paintSprite(k === "th" ? col : { round: 4, square: 3, block: 3, heart: 1, star: 2, tri: 3, diamond: 5, gem: 6, hex: 2, flower: 7 }[l.sh] || 4, 112, l), k === "th" ? 5 + i * 58 : 8, 8, 56, 56); });
+		});
+	}
+	function setLook(o) {
+		var k = o.slice(0, 2), id = o.slice(3), t = THEMES[id];
+		if (k === "th" && t) S.look = { sh: t[1], fi: t[2], bg: t[3] }; else if (k !== "th") S.look[k] = id;
+		cache = {}; dirty = true; save(); look(o);
 	}
 
 	/* ---------- sound (made in the browser) ---------- */
@@ -1109,7 +1260,7 @@
 	function sound() { S.snd = !S.snd; if (S.snd) wake(); btns(); save(); }
 	function shapes() { S.sym = !S.sym; cache = {}; btns(); pal(); save(); dirty = true; }
 	function btns() { $("db-snd").setAttribute("aria-pressed", S.snd); $("db-snd").textContent = S.snd ? "🔊 Sound" : "🔇 Sound"; $("db-sym").setAttribute("aria-pressed", S.sym); $("db-any").checked = S.any; $("db-calm").checked = S.calm; }
-	$("db-snd").addEventListener("click", sound); $("db-sym").addEventListener("click", shapes);
+	$("db-look").addEventListener("click", function () { look(); }); $("db-snd").addEventListener("click", sound); $("db-sym").addEventListener("click", shapes);
 	$("db-menu").addEventListener("click", menu); $("db-hmenu").addEventListener("click", menu); $("db-again").addEventListener("click", again);
 	$("db-any").addEventListener("change", function () { S.any = this.checked; save(); }); $("db-calm").addEventListener("change", function () { S.calm = this.checked; save(); });
 
@@ -1161,7 +1312,7 @@
 			b.disabled = true; msg.textContent = "Waiting for Keychain…";
 			var p = MOCK && !(HV && HV.user && HV.user()) ? Promise.resolve("mock" + Date.now().toString(16)) : (HV ? HV.keychain() : Promise.resolve(null)).then(function (kc) {
 				if (!kc) throw new Error("Hive Keychain is not available here.");
-				return new Promise(function (ok, no) { kc.requestCustomJson(u, D.ID, "Posting", JSON.stringify(rec), "Save a Dyeburst game (" + num(rec.sc) + " points)", function (r) { if (r && r.success) { var x = r.result || {}; ok(x.id || x.tx_id || x.trx_id || ""); } else no(new Error((r && (r.message || (r.error && (r.error.message || r.error)))) || "Cancelled in Keychain")); }); });
+				return new Promise(function (ok, no) { kc.requestCustomJson(u, D.ID, "Posting", JSON.stringify(rec), "Save a Bubble Burst game (" + num(rec.sc) + " points)", function (r) { if (r && r.success) { var x = r.result || {}; ok(x.id || x.tx_id || x.trx_id || ""); } else no(new Error((r && (r.message || (r.error && (r.error.message || r.error)))) || "Cancelled in Keychain")); }); });
 			});
 			p.then(function (trx) { msg.innerHTML = "Saved on Hive" + (/^mock/.test(trx) || !trx ? "" : ' (<a href="https://hivehub.dev/tx/' + esc(trx) + '" target="_blank" rel="noopener">transaction</a>)') + ". Checking it for the leaderboard…"; submit(u, trx, rec, msg, 0); }, function (e) { b.disabled = false; msg.textContent = (e && e.message) || "Not saved."; });
 		};
@@ -1207,7 +1358,7 @@
 
 	/* ---------- start ---------- */
 	btns();
-	function panel() { if (window.MESPanel && !view.__mesPanel) { window.MESPanel.add(view, { bar: $("db-vbar"), title: "MES Dyeburst", noTheme: true, onChange: function () { setTimeout(layout, 40); } }); } }
+	function panel() { if (window.MESPanel && !view.__mesPanel) { window.MESPanel.add(view, { bar: $("db-vbar"), title: "MES Bubble Burst", noTheme: true, onChange: function () { setTimeout(layout, 40); } }); } }
 	(function wait(n) { if (window.MESPanel) panel(); else if (n < 200) setTimeout(function () { wait(n + 1); }, 50); })(0);   // panel-view.js loads after this file
 	layout();
 	(function () {

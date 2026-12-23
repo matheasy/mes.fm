@@ -1,31 +1,34 @@
-# MES Dyeburst
+# MES Bubble Burst (called MES Dyeburst until 2026-12-23)
 
-Status 2026-12-22:
-- **Google Play:** app id 4972281822871702266, closed testing Alpha (mes-android-testers group, 178 countries), release 1.0 (code 1), sent for review 2026-12-22. Join link https://play.google.com/apps/testing/fm.mes.dyeburst . Signing key ~/keystores/dyeburst-release.jks (alias dyeburst), passwords in android/keystore.properties (+ ~/keystores/dyeburst-keystore.properties.bak), never committed.
-- **App Store: not submitted.** The bundle id fm.mes.dyeburst is registered, but App Store Connect and Xcode's account were both signed out, so there is no app record and no upload yet (steps at the end).
+Status 2026-12-23:
+- **App Store:** app 6850784010. 1.0 (1) was held on 2026-12-22 with guideline 2.1 "Information Needed" (the standard questions for a new app). 1.1 (2) with the new name, pictures, notes and recording went back on 2026-12-23: Waiting for Review, automatic release.
+- **Google Play:** app 4972281822871702266, closed testing Alpha (mes-android-testers group, 178 countries). 1.0 (1) live for testers since 2026-12-22; 1.1 (2) and the new listing sent for review 2026-12-23. When it is live: `mes.fm/apps/latest.json` "dyeburst" -> android 2, "1.1". Join link https://play.google.com/apps/testing/fm.mes.dyeburst . Signing key ~/keystores/dyeburst-release.jks (alias dyeburst), passwords in android/keystore.properties (+ ~/keystores/dyeburst-keystore.properties.bak), never committed.
 
-App name (both stores): MES Dyeburst
+App name (both stores): MES Bubble Burst
 Subtitle (App Store, max 30): Bubble pop with paint power
 Category: Games > Puzzle (second: Casual). Price: free. No ads, no in-app purchases, no tracking. Not a "kids" listing (mixed audience).
-Bundle id / package: fm.mes.dyeburst. Version 1.0 (1).
+Bundle id / package: fm.mes.dyeburst. Version 1.1 (2).
 
 ## Short description (Play, max 80)
 
-Pop bubbles, earn coins, repaint the board. 60 levels, offline, no ads.
+Pop bubbles, earn coins, repaint the board. 100 levels, offline, no ads.
 
 ## Full description
 
-MES Dyeburst is a bubble puzzle game with a twist: every bubble you burst pays a coin, and coins buy dye.
+MES Bubble Burst is a bubble puzzle game with a twist: every bubble you burst pays a coin, and coins buy dye.
 
 Got the wrong colour? Change it. Dye the bubble you are about to shoot, paint one bubble on the board, or tip a bucket of colour over a whole group and make your own match.
 
-• 60 levels, each one checked: it can be won without spending a single coin
+• 100 full, wall-to-wall levels, each one checked: it can be won without spending a single coin
+• Pick your bubble look: hearts, stars, squares, triangles, diamonds, jewels, blocks and more, in glossy, clear, metal, neon, candy or funny-face style
+• Four painted backgrounds: block world, candy land, space and under the sea
+• The aim line shows the whole path and where the bubble will land
 • Frozen bubbles, stones, coin purses and a ceiling that comes down
 • Daily board: the same 50 shots for everyone in the world, new every day
 • Endless mode, and a relaxed mode with no limits
 • Rainbow, bomb, fireball, long aim line, undo and hints, all bought with coins you earn
 • "Show me" plays a solution when you are stuck
-• A shape on every colour, so colours are easy to tell apart
+• A sign on every colour, so colours are easy to tell apart
 • Portrait or landscape, sound and movement you can switch off
 
 Plays offline. No ads, no account, no tracking. Coins are only earned by playing: there is nothing to buy and there are no loot boxes.
@@ -36,11 +39,15 @@ Made by Math Easy Solutions (mes.fm).
 
 ## Keywords (App Store, max 100)
 
-bubble,pop,shooter,puzzle,match 3,color,paint,offline,no ads,casual,levels,daily,relax,coins,arcade
+pop,shooter,puzzle,match 3,color,paint,offline,no ads,casual,levels,daily,relax,coins,hearts,blocks
 
 ## What's new
 
-First version.
+New name: MES Bubble Burst (it was MES Dyeburst).
+• Choose your bubbles: 10 shapes, 8 styles and 5 backgrounds
+• 100 levels, all of them fuller and harder
+• The aim line now shows exactly where the bubble will land
+• Levels start again because the boards are new; your coins are kept
 
 ## URLs
 
@@ -48,7 +55,15 @@ Support: https://mes.fm/contact  Marketing: https://mes.fm/dyeburst  Privacy: ht
 
 ## App Review notes
 
-The whole game plays offline; no account is needed. Coins are an in-game reward only: they cannot be bought, sold or cashed out, and there are no in-app purchases. "Save to Hive leaderboard" (after a daily or endless game) is optional, uses the player's own Hive account and talks to https://mes.fm/api/dyeburst. No ads, no analytics. Only if a player saves a score: their Hive username and that game are sent to mes.fm for the leaderboard.
+1. SCREEN RECORDING: attached (bubble-burst-recording.mp4). It starts with opening the app and shows aiming and shooting, the look menu, the endless, daily and relax modes, and the dye tool. It was recorded in the iOS Simulator (iPhone 17), not on a physical device. It does not show the optional Hive sign-in described in 4. The app has no account registration of its own (so nothing to delete), no purchases or subscriptions, no user-written content, and no permission prompts (no location, contacts, camera, photos or tracking).
+2. PURPOSE AND AUDIENCE: a casual bubble puzzle game for anyone aged 13 and up. Its idea is that every burst bubble pays an in-game coin and coins repaint bubbles, so a bad colour is something the player can fix. It gives short, calm puzzle breaks that also work without internet.
+3. HOW TO USE: open the app, tap Levels and choose a level. Drag to aim and let go to shoot; three or more touching bubbles of one colour burst. Dye, Brush, Bucket, Rainbow, Bomb and the other tools cost earned coins. Look changes the shapes and background. No login or test file is needed to play. Levels open one after another; to open all of them at once, tap Levels and then "Any level". Endless, Daily and Relax are open from the start.
+4. EXTERNAL SERVICES: the game itself runs on the device. Our site mes.fm provides the leaderboard (https://mes.fm/api/dyeburst); mes.fm and Apple's public iTunes lookup tell the app whether a newer version exists. Optional: "Save to Hive leaderboard" after a daily or endless game. For that the player types their existing username on Hive (a public blockchain-based social network) and approves with the separate Hive Keychain app; public Hive servers carry the request and images.hive.blog shows profile pictures. The app never sees a password or key. The saved score is public. A score can also be shared as a post, only when the player chooses to. No AI services, no payment processors, no ads, no analytics.
+5. REGIONAL DIFFERENCES: none. The app is the same in every region, in English.
+6. REGULATED OR PROTECTED MATERIAL: none. Not a regulated industry. The code, drawings and sounds are our own; the painted backgrounds and icon were made for this app with image generators.
+7. IN-APP PURCHASES: none. Coins are only earned by playing; they cannot be bought, sold or cashed out, and there are no loot boxes.
+
+Version 1.1 also renames the app from MES Dyeburst to MES Bubble Burst and adds more levels and bubble looks.
 
 ## Questionnaires
 
@@ -57,13 +72,6 @@ Age rating: no violence, no gambling or simulated gambling, no user-generated co
 ## Pictures
 
 ios/: icon-1024.png, iphone-1..5.png (1320 x 2868, iPhone 6.9"). android/: icon-512.png, feature-1024x500.png, phone-1..5.png.
-
-## App Store steps left
-
-1. The owner signs in to App Store Connect in Brave and in Xcode (Settings > Accounts).
-2. New app: name MES Dyeburst, bundle id fm.mes.dyeburst, SKU mes-dyeburst. Put its id into IOS_ID in build-www.py, then `python3.14 build-www.py && npx cap sync`.
-3. `cd ios/App && xcodegen generate`, `xcodebuild archive` (this part already works), then `xcodebuild -exportArchive ... -allowProvisioningUpdates` and upload.
-4. Texts, 5 pictures and the icon from here; free; all countries except China mainland; automatic release; submit.
 
 ## After approval
 

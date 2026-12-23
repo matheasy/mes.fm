@@ -3,7 +3,7 @@
   "cleanUrls": true,
   "redirects": [
     { "source": "/judy-wood-asks-dust-baggie", "destination": "/judy-wood-dust-baggie-question", "permanent": true },
-    { "source": "/:k(bubble-shooter|bubble-game|bubble-shooter-game|bubble-pop|bubble-pop-game|bubbles|bubble-popper|bubble-puzzle|bubble-shooter-online|free-bubble-shooter|dye-burst)", "destination": "/dyeburst", "permanent": true },
+    { "source": "/:k(bubble-shooter|bubble-game|bubble-shooter-game|bubble-pop|bubble-pop-game|bubbles|bubble-popper|bubble-puzzle|bubble-shooter-online|free-bubble-shooter|dye-burst|bubble-burst|bubbleburst|mes-bubble-burst|burst)", "destination": "/dyeburst", "permanent": true },
     { "source": "/:k(wtc-3d|wtc3d|911-model|wtc-model|twin-towers-3d|ground-zero-3d|wtc-lidar|911-lidar|911-3d-model|wtc-3d-print|911-3d-print|wtc-before-after)", "destination": "/911-3d", "permanent": true },
     { "source": "/:k(spooks-calculator|shill-calculator|bot-calculator|spook-meter|spook-test)", "destination": "/spook-calculator", "permanent": true },
     { "source": "/:k(dogs-look-like-owners|pet-owner-match|lookalike|pet-lookalike-game|do-dogs-look-like-their-owners|pets-look-like-owners|pet-owner-lookalike|dog-owner-lookalike)", "destination": "/pet-lookalike", "permanent": true },

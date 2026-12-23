@@ -1,4 +1,4 @@
-// MES Dyeburst (mes.fm/dyeburst): the Hive-verified leaderboard, for the daily board and endless games.
+// MES Bubble Burst (mes.fm/dyeburst): the Hive-verified leaderboard, for the daily board and endless games.
 // Same Upstash Redis as api/blocks.js (UPSTASH_REDIS_REST_URL / _TOKEN); no new environment variable.
 // The rules come from _dyeburst-lib.js, a byte-identical copy of tool_apps_src/dyeburst/lib.js (cp after editing; the tests check).
 //
@@ -13,7 +13,7 @@ const crypto = require('crypto');
 const B = require('./_dyeburst-lib.js');
 
 const LIM = { s: 60, r: 3000 };
-const ORIGINS = /^(https:\/\/(www\.)?mes\.fm|capacitor:\/\/localhost|https:\/\/localhost)$/;   // the site + the MES Dyeburst app (iOS / Android WebView)
+const ORIGINS = /^(https:\/\/(www\.)?mes\.fm|capacitor:\/\/localhost|https:\/\/localhost)$/;   // the site + the MES Bubble Burst app (iOS / Android WebView)
 const APP_ORIGINS = /^(capacitor:\/\/localhost|https:\/\/localhost)$/;
 const ACCT_RE = /^[a-z][a-z0-9.-]{2,15}$/;
 const TRX_RE = /^[0-9a-f]{40}$/;

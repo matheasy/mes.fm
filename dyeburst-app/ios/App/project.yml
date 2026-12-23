@@ -1,4 +1,4 @@
-# XcodeGen spec for the MES Dyeburst iOS project (run `xcodegen generate` here after editing).
+# XcodeGen spec for the MES Bubble Burst iOS project (run `xcodegen generate` here after editing).
 # Capacitor (SPM mode) only rewrites CapApp-SPM/Package.swift on `npx cap sync`, never this project, so the two coexist.
 name: App
 options:
@@ -8,8 +8,8 @@ options:
 settings:
   base:
     DEVELOPMENT_TEAM: BS5YQPDA5X
-    MARKETING_VERSION: "1.0"
-    CURRENT_PROJECT_VERSION: "1"
+    MARKETING_VERSION: "1.1"
+    CURRENT_PROJECT_VERSION: "2"
     SWIFT_VERSION: "5.0"
 packages:
   CapApp-SPM:

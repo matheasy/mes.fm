@@ -1,4 +1,4 @@
-/* MES Dyeburst page (mes.fm/dyeburst). Rules: lib.js (window.MESDye). Levels: levels.js (window.MESDyeLevels, written by make-levels.js).
+/* MES Bubble Burst page (mes.fm/dyeburst; called MES Dyeburst until 2026-12-23, the ids, storage keys and Hive id keep that name). Rules: lib.js (window.MESDye). Levels: levels.js (window.MESDyeLevels, written by make-levels.js).
    State in localStorage "mes-dyeburst:v1" (purse, stars, settings, statistics, the running game of each mode).
    Hive: main_js/hive.js signs one custom_json (id "mes_dyeburst") per saved game, /api/dyeburst replays it. On localhost (no /api) an
    in-browser stand-in (localStorage "mes-dyeburst:mock") does that. Debug: window.MESDyeDebug (step(ms) for a hidden pane). */
@@ -19,10 +19,11 @@
 	function toast(m) { var t = $("db-toast"); t.textContent = m; t.classList.add("tu-toast--show"); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove("tu-toast--show"); }, 3200); }
 
 	/* ---------- what is kept ---------- */
-	var S = { purse: 60, stars: {}, best: {}, lvl: 1, md: "l", snd: true, sym: true, calm: false, any: false, lbk: "d", g: {}, tips: {},
+	var S = { purse: 60, stars: {}, best: {}, lvl: 1, md: "l", snd: true, sym: true, calm: false, any: false, lbk: "d", g: {}, tips: {}, look: { sh: "round", fi: "glossy", bg: "night" }, rules: 1,
 		st: { games: 0, shots: 0, pop: 0, drop: 0, coins: 0, spent: 0, big: 0, streak: 0 }, top: [], days: {} };
 	try { var old = JSON.parse(localStorage.getItem(LS) || "{}"); Object.keys(S).forEach(function (k) { if (old[k] !== undefined && typeof old[k] === typeof S[k]) S[k] = old[k]; }); } catch (e) { /* first visit */ }
 	if (!(S.purse >= 0 && S.purse < 1e9)) S.purse = 60;
+	if (S.rules !== 2) { S.rules = 2; S.g = {}; S.best = {}; S.top = []; }      // 2026-12-23: fuller boards and new levels; stars and coins stay
 	S.lvl = Math.max(1, Math.min(LV.length, S.lvl | 0 || 1));
 	var saveT;
 	function saveNow() { clearTimeout(saveT); saveT = 0; keepGame(); try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) { /* storage full or off */ } }
@@ -179,11 +180,11 @@
 	function shareScore() {
 		var g = run.g, lv = run.md === "l", L = LV[run.level - 1], s = lv ? (g.n <= L.s3 ? 3 : g.n <= L.s2 ? 2 : 1) : 0, b = lv ? D.create("l", run.seed, { level: L, coins: 0 }) : g, rows = Math.max(9, D.lowest(b) + 2), H1 = D.cy(rows - 1) + 1.2;
 		MESScoreShare.open({
-			game: "dyeburst", name: "MES Dyeburst", accent: "#7a3df0", icon: "/dyeburst/img/logo.png", tag: "dyeburst",
+			game: "dyeburst", name: "MES Bubble Burst", accent: "#7a3df0", icon: "/dyeburst/img/logo.png", tag: "bubbleburst",
 			url: "https://mes.fm/dyeburst?" + (lv ? "level=" + run.level : "m=" + run.md),
 			title: lv ? "Level " + run.level + " " + "★★★".slice(0, s) : num(g.sc), sub: lv ? "Cleared with " + plural(g.n, "shot") : run.md === "d" ? "points, daily board " + run.date : "points, endless",
 			stats: [["Points", num(g.sc)], ["Shots", lv ? g.n + " of " + g.lim : g.n], ["Burst", num(g.popped)], ["Fell", num(g.dropped)], ["Biggest shot", g.best]],
-			text: "🫧 " + (lv ? "I cleared level " + run.level + " with " + plural(g.n, "shot") + " and " + plural(s, "star") : "I scored " + num(g.sc) + " points " + (run.md === "d" ? "on today's daily board" : "in endless mode") + " with " + plural(g.n, "shot")) + " in MES Dyeburst!",
+			text: "🫧 " + (lv ? "I cleared level " + run.level + " with " + plural(g.n, "shot") + " and " + plural(s, "star") : "I scored " + num(g.sc) + " points " + (run.md === "d" ? "on today's daily board" : "in endless mode") + " with " + plural(g.n, "shot")) + " in MES Bubble Burst!",
 			board: { w: D.W, h: H1, draw: function (c) {   // a cleared level is empty, so its starting board is shown
 				c.fillStyle = "#170c33"; c.fillRect(0, 0, D.W, H1);
 				for (var i = 0; i < D.N; i++) if (b.b[i]) { var r = (i / D.COLS) | 0; if (r < rows) c.drawImage(sprite(b.b[i], 56), D.cx(b.off, r, i % D.COLS) - 1, D.cy(r) - 1, 2, 2); }
@@ -203,7 +204,7 @@
 	/* ---------- menus on the stage ---------- */
 	var ovEl = $("db-ov"), lastFocus = null;
 	function ov(html, x) {
-		ovEl.innerHTML = '<div class="db-panel" role="dialog" aria-label="Dyeburst menu">' + (x ? '<button type="button" class="db-x" data-o="close" aria-label="Close">✕</button>' : "") + html + "</div>";
+		ovEl.innerHTML = '<div class="db-panel" role="dialog" aria-label="Bubble Burst menu">' + (x ? '<button type="button" class="db-x" data-o="close" aria-label="Close">✕</button>' : "") + html + "</div>";
 		if (ovEl.hidden) lastFocus = document.activeElement;
 		ovEl.hidden = false; ovEl.scrollTop = 0; hideTip(); run.tool = null; pal(); tools();
 		var f = ovEl.querySelector(".db-b--go") || ovEl.querySelector(".db-lv.now") || ovEl.querySelector("button"); if (f) try { f.focus({ preventScroll: true }); } catch (e) { /* old browser */ }
@@ -213,18 +214,18 @@
 	function open(i) { return S.any || i === 1 || (run.md === "l" && i === run.level) || !!S.stars[i - 1] || !!S.stars[i]; }
 	function menu() {
 		var n = 0, i; for (i = 1; i <= LV.length; i++) n += S.stars[i] || 0;
-		var h = "<h3>MES Dyeburst</h3><div class=\"db-modes\">" +
+		var h = "<h3>MES Bubble Burst</h3><div class=\"db-modes\">" +
 			'<button type="button" data-o="d">📅 Daily board<small>' + (S.days[today()] ? "Your best today: " + num(S.days[today()]) : "50 shots, same for everyone") + "</small></button>" +
 			'<button type="button" data-o="e">∞ Endless<small>' + (S.top[0] ? "Best: " + num(S.top[0].sc) : "How long can you last?") + "</small></button>" +
-			'<button type="button" data-o="z">🌙 Relax<small>No limits</small></button></div>' +
+			'<button type="button" data-o="z">🌙 Relax<small>No limits</small></button><button type="button" data-o="look">🎨 Bubble look<small>Hearts, blocks, glass, neon...</small></button></div>' +
 			'<p style="display:flex;justify-content:space-between;margin:.2em 0 .5em"><b>Levels</b><span>★ ' + n + " / " + LV.length * 3 + "</span></p><div class=\"db-lvs\">";
 		for (i = 1; i <= LV.length; i++) h += '<button type="button" class="db-lv' + (run.md === "l" && i === run.level ? " now" : "") + '" data-l="' + i + '"' + (open(i) ? "" : ' aria-disabled="true"') + ' aria-label="Level ' + i + (S.stars[i] ? ", " + plural(S.stars[i], "star") : open(i) ? "" : ", locked") + '">' + i + "<i>" + (S.stars[i] ? "★★★".slice(0, S.stars[i]) : open(i) ? "" : "🔒") + "</i></button>";
-		h += '</div><div class="db-bs">' + btn("retry", "↺ Restart") + (run.md === "l" ? btn("demo", "💡 Show me level " + run.level) : "") + btn("snd", S.snd ? "🔊 Sound on" : "🔇 Sound off") + btn("sym", S.sym ? "◆ Shapes on" : "◇ Shapes off") + btn("any", S.any ? "🔓 Any level: on" : "🔒 Any level: off") + btn("calm", S.calm ? "Less movement: on" : "Less movement: off") + btn("lb", "🏆 Leaderboard") + btn("stats", "📊 Statistics") + btn("how", "How to play") + (window.MESDyeAbout ? btn("about", "About") : "") + "</div>";
+		h += '</div><div class="db-bs">' + btn("retry", "↺ Restart") + (run.md === "l" ? btn("demo", "💡 Show me level " + run.level) : "") + btn("snd", S.snd ? "🔊 Sound on" : "🔇 Sound off") + btn("sym", S.sym ? "◆ Signs on" : "◇ Signs off") + btn("look", "🎨 Bubble look") + btn("any", S.any ? "🔓 Any level: on" : "🔒 Any level: off") + btn("calm", S.calm ? "Less movement: on" : "Less movement: off") + btn("lb", "🏆 Leaderboard") + btn("stats", "📊 Statistics") + btn("how", "How to play") + (window.MESDyeAbout ? btn("about", "About") : "") + "</div>";
 		ov(h, 1);
 		var cur = ovEl.querySelector(".db-lv.now"); if (cur && cur.scrollIntoView && ovEl.scrollHeight > ovEl.clientHeight) ovEl.scrollTop = Math.max(0, cur.offsetTop - ovEl.clientHeight / 2);
 	}
 	function how() {
-		ov("<h3>How to play</h3><p><b>Aim and shoot.</b> " + (COARSE ? "Drag to aim, let go to shoot. Slide back below the shooter to cancel." : "Move the mouse to aim, click to shoot. Or use ← → and Space.") + " Three or more touching bubbles of one colour burst, and whatever hung on them falls.</p><p><b>Earn coins.</b> 1 for each burst bubble, 2 for each that falls, 10 for a purse, more for a streak.</p><p><b>Spend them.</b> Dye changes the bubble in the shooter. Brush paints one bubble on the board, Bucket a whole group. There are also a rainbow, a bomb, a fireball, a longer aim line, undo and hints.</p><p><b>Swap.</b> " + (COARSE ? "Tap" : "Click") + " the shooter to use the small bubble next to it first.</p><p><b>Ice</b> melts when something bursts beside it. <b>Stones</b> never match: make them fall, or bomb them.</p><div class=\"db-bs\">" + btn("close", "Got it", 1) + "</div>", 1);
+		ov("<h3>How to play</h3><p><b>Aim and shoot.</b> " + (COARSE ? "Drag to aim, let go to shoot. The see-through bubble shows where it will stick. Slide back down to the shooter to cancel." : "Move the mouse to aim, click to shoot. Or use ← → and Space. The see-through bubble shows where it will stick.") + " Three or more touching bubbles of one colour burst, and whatever hung on them falls.</p><p><b>Earn coins.</b> 1 for each burst bubble, 2 for each that falls, 10 for a purse, more for a streak.</p><p><b>Spend them.</b> Dye changes the bubble in the shooter. Brush paints one bubble on the board, Bucket a whole group. There are also a rainbow, a bomb, a fireball, a longer aim line, undo and hints.</p><p><b>Swap.</b> " + (COARSE ? "Tap" : "Click") + " the shooter to use the small bubble next to it first.</p><p><b>Ice</b> melts when something bursts beside it. <b>Stones</b> never match: make them fall, or bomb them.</p><div class=\"db-bs\">" + btn("close", "Got it", 1) + "</div>", 1);
 	}
 	ovEl.addEventListener("click", function (e) {
 		if (e.target === ovEl && ovEl.querySelector(".db-x")) return closeOv();
@@ -235,6 +236,8 @@
 		if (o === "close") closeOv();
 		else if (o === "menu") menu();
 		else if (o === "how") how();
+		else if (o === "look") look();
+		else if (/^(th|sh|fi|bg):/.test(o)) setLook(o);
 		else if (o === "next") start("l", { level: run.level + 1, fresh: 1 });
 		else if (o === "retry" || o === "fresh") again();
 		else if (o === "demo") start("l", { level: run.level, demo: 1 });
@@ -242,14 +245,14 @@
 		else if (o === "undo") doAct(A.undo);
 		else if (o === "d" || o === "e" || o === "z") start(o);
 		else if (o === "snd") { sound(); menu(); }
-		else if (o === "sym") { shapes(); menu(); }
+		else if (o === "sym") { var lk = !!ovEl.querySelector(".db-lks"); shapes(); if (lk) look("sym"); else menu(); }
 		else if (o === "any") { S.any = !S.any; btns(); save(); menu(); }
 		else if (o === "calm") { S.calm = !S.calm; btns(); save(); menu(); }
 		else if (o === "lb" || o === "stats") { closeOv(); if (window.MESDyeAbout) tab(o); else { var cl = view.classList.contains("mes-pfill") && view.querySelector(".mes-pbtn"); if (cl) cl.click(); tab(o, 1); } }
 		else if (o === "about") ov(window.MESDyeAbout, 1);
 		else if (o === "hive") hiveBox();
 		else if (o === "share") shareScore();
-		else if (o === "copy") copy("MES Dyeburst, " + (run.md === "d" ? "daily board " + run.date : "endless") + ": " + num(run.g.sc) + " points in " + run.g.n + " shots. " + SITE + "?m=" + run.md);
+		else if (o === "copy") copy("MES Bubble Burst, " + (run.md === "d" ? "daily board " + run.date : "endless") + ": " + num(run.g.sc) + " points in " + run.g.n + " shots. " + SITE + "?m=" + run.md);
 	});
 	function again() { if (run.md === "l") start("l", { level: run.level, fresh: 1 }); else start(run.md, { fresh: 1 }); }
 	function copy(t) { var done = function () { toast("Copied."); }; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, function () { prompt("Copy this:", t); }); else prompt("Copy this:", t); }
@@ -258,13 +261,13 @@
 	var NAMES = ["", "red", "yellow", "green", "blue", "violet", "turquoise", "pink"];
 	var TOOLS = [["dye", "Dye", "dye.png", "Change the colour of the bubble in the shooter"], ["brush", "Brush", "brush.png", "Paint one bubble on the board"], ["bucket", "Bucket", "bucket.png", "Paint a whole group on the board"],
 		["rainbow", "Rainbow", "rainbow.png", "Matches every group it touches"], ["bomb", "Bomb", "bomb.png", "Bursts everything within two bubbles"], ["fire", "Fireball", "fire.png", "Burns a straight path to the top"],
-		["aim", "Long aim", "", "See the whole path for " + D.AIM_SHOTS + " shots"], ["undo", "Undo", "", "Take back your last shot"], ["hint", "Hint", "", "Show a good shot"]];
+		["aim", "Long aim", "", "See every bounce, not just the first, for " + D.AIM_SHOTS + " shots"], ["undo", "Undo", "", "Take back your last shot"], ["hint", "Hint", "", "Show a good shot"]];
 	var SVG = '<svg viewBox="0 0 28 28" fill="none" stroke="#f6f2ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
 	var GLYPH = { aim: SVG + '<path stroke="#ffd34d" stroke-dasharray="0.1 5" stroke-width="3.6" d="M14 25 6 14 15 4"/><circle cx="18.5" cy="7" r="4.6"/></svg>', undo: SVG + '<path d="M9 5 4 10.5 9 16"/><path d="M4.5 10.5H17a6.5 6.5 0 0 1 0 13H9"/></svg>',
 		hint: SVG + '<path fill="#ffd34d" stroke="#ffd34d" d="M14 3a8 8 0 0 0-4.6 14.5V20h9.2v-2.500A8 8 0 0 0 14 3z"/><path d="M10.500 24h7"/></svg>' };
 	$("db-tools").innerHTML = TOOLS.map(function (t, i) {
 		return '<button type="button" class="db-tool" data-tool="' + t[0] + '" title="' + t[3] + " (" + (i + 1) + ')" aria-label="' + t[1] + ", " + D.COST[t[0]] + " coins: " + t[3] + '">' + (t[2] ? '<img src="' + IMG + t[2] + '" alt="" width="28" height="28" draggable="false">' : '<span class="db-ti">' + GLYPH[t[0]] + "</span>") + '<span class="db-tn">' + t[1] + "</span><small>" + D.COST[t[0]] + "</small></button>";
-	}).join("");
+	}).join("") + '<button type="button" class="db-tool db-tool--look" title="Change the shape, the material and the background (B)" aria-label="Bubble look"><span class="db-ti">🎨</span><span class="db-tn">Look</span><small>free</small></button>';
 	function say(t) { $("db-status").textContent = t; }
 	function hud() {
 		var g = run.g; if (!g) return;
@@ -289,7 +292,7 @@
 	function tools() {
 		var g = run.g;
 		[].forEach.call($("db-tools").children, function (b) {
-			var t = b.getAttribute("data-tool"), on = run.tool === t || (t === "aim" && g && g.aim > 0) || (g && g.sp && t === ["rainbow", "bomb", "fire"][g.sp - D.RAINBOW]);
+			var t = b.getAttribute("data-tool"); if (!t) return; var on = run.tool === t || (t === "aim" && g && g.aim > 0) || (g && g.sp && t === ["rainbow", "bomb", "fire"][g.sp - D.RAINBOW]);
 			b.setAttribute("aria-disabled", canTool(t) || on ? "false" : "true"); b.setAttribute("aria-pressed", on ? "true" : "false");
 			b.querySelector("small").textContent = t === "aim" && g && g.aim ? "×" + g.aim : D.COST[t];
 		});
@@ -315,7 +318,7 @@
 		if (t === "hint") return hint();
 		doAct(A[t]);
 	}
-	$("db-tools").addEventListener("click", function (e) { var b = e.target.closest("[data-tool]"); if (b) useTool(b.getAttribute("data-tool")); });
+	$("db-tools").addEventListener("click", function (e) { var b = e.target.closest("button"), t = b && b.getAttribute("data-tool"); if (t) useTool(t); else if (b) look(); });
 	function pal() {
 		var p = $("db-pal"), t = run.tool, g = run.g;
 		if (!t || !g || g.over) { p.hidden = true; run.tool = g && g.over ? null : t; return; }
@@ -391,9 +394,8 @@
 	/* ---------- pictures ---------- */
 	var COL = ["#fff", "#f2354a", "#ffc21a", "#2fb84f", "#2e6bf6", "#a04be8", "#1fd0dc", "#ff7fc4"];
 	var DARK = ["#999", "#8e0f22", "#b46a00", "#0f6a2a", "#12328f", "#561c97", "#07707c", "#b72a78"];
-	var pics = {}, bg = null;
+	var pics = {}, bgs = {};
 	["dye", "brush", "bucket", "rainbow", "bomb", "fire", "coin", "purse", "stone"].forEach(function (n) { var i = new Image(); i.onload = function () { pics[n] = i; cache = {}; dirty = true; if (run.tool) pal(); }; i.src = IMG + n + ".png"; });
-	(function () { var i = new Image(); i.onload = function () { bg = i; dirty = true; }; i.src = IMG + "bg.jpg"; })();
 	var cache = {};
 	function shape(c, x, y, r, k) {                                     // one shape per colour, for people who cannot tell the colours apart
 		var i, a; c.beginPath();
@@ -406,25 +408,90 @@
 		else { var t = r * 0.34; [[-t, -r], [t, -r], [t, -t], [r, -t], [r, t], [t, t], [t, r], [-t, r], [-t, t], [-r, t], [-r, -t], [-t, -t]].forEach(function (p) { c.lineTo(x + p[0], y + p[1]); }); }
 		c.closePath();
 	}
-	function sprite(k, px) {
-		px = Math.max(8, Math.round(px)); var id = k + "|" + px; if (cache[id]) return cache[id];
-		var e = document.createElement("canvas"); e.width = e.height = px; var c = e.getContext("2d"), m = px / 2, R = px * 0.485, col = D.colOf(k), g;
+	var SHAPES = { round: "Round", square: "Square", block: "Block", heart: "Heart", star: "Star", tri: "Triangle", diamond: "Diamond", gem: "Gem", hex: "Hexagon", flower: "Flower" };
+	var FINISH = { glossy: "Glossy", clear: "Clear", matte: "Plain", pixel: "Pixels", metal: "Metal", neon: "Neon", candy: "Candy", face: "Faces" };
+	var BACKS = { night: "Workshop", blocks: "Block world", candy: "Candy land", space: "Space", sea: "Under the sea", plain: "Dark" };
+	/* name, shape, finish, background */
+	var THEMES = { classic: ["Classic", "round", "glossy", "night"], blocks: ["Block world", "block", "pixel", "blocks"], glass: ["Clear bubbles", "round", "clear", "sea"], hearts: ["Hearts", "heart", "glossy", "candy"], jewels: ["Jewels", "gem", "metal", "space"], neon: ["Neon", "round", "neon", "plain"], sweets: ["Sweets", "round", "candy", "candy"], faces: ["Funny faces", "round", "face", "sea"], stars: ["Stars", "star", "glossy", "space"], toys: ["Toy shapes", "tri", "matte", "candy"] };
+	if (!SHAPES[S.look.sh]) S.look.sh = "round"; if (!FINISH[S.look.fi]) S.look.fi = "glossy"; if (!BACKS[S.look.bg]) S.look.bg = "night";
+	function poly(c, m, R, n, a0, inner) { var i, a, q, k = inner ? n * 2 : n; for (i = 0; i < k; i++) { a = a0 + i * 2 * Math.PI / k; q = inner && i % 2 ? R * inner : R; c.lineTo(m + Math.cos(a) * q, m + Math.sin(a) * q); } }
+	/* the outline of a bubble, about as big as the round one so that neighbours still touch */
+	function outline(c, m, R, sh) {
+		var q = R * 0.88, i;
+		c.beginPath();
+		if (sh === "block") c.rect(m - q, m - q, q * 2, q * 2);
+		else if (sh === "square") { var z = q * 0.36; c.moveTo(m - q + z, m - q); c.arcTo(m + q, m - q, m + q, m + q, z); c.arcTo(m + q, m + q, m - q, m + q, z); c.arcTo(m - q, m + q, m - q, m - q, z); c.arcTo(m - q, m - q, m + q, m - q, z); }
+		else if (sh === "heart") { c.moveTo(m, m + R * 0.98); c.bezierCurveTo(m - R * 1.75, m - R * 0.12, m - R * 0.78, m - R * 1.45, m, m - R * 0.5); c.bezierCurveTo(m + R * 0.78, m - R * 1.45, m + R * 1.75, m - R * 0.12, m, m + R * 0.98); }
+		else if (sh === "star") poly(c, m, R * 1.02, 5, -Math.PI / 2, 0.56);
+		else if (sh === "tri") { c.moveTo(m, m - R * 0.98); c.lineTo(m + R, m + R * 0.82); c.lineTo(m - R, m + R * 0.82); }
+		else if (sh === "diamond") { c.moveTo(m, m - R); c.lineTo(m + R * 0.86, m); c.lineTo(m, m + R); c.lineTo(m - R * 0.86, m); }
+		else if (sh === "gem") { c.moveTo(m - R * 0.58, m - R * 0.78); c.lineTo(m + R * 0.58, m - R * 0.78); c.lineTo(m + R, m - R * 0.22); c.lineTo(m, m + R * 0.96); c.lineTo(m - R, m - R * 0.22); }
+		else if (sh === "hex") poly(c, m, R, 6, -Math.PI / 2);
+		else if (sh === "flower") for (i = 0; i < 6; i++) { var a = i * Math.PI / 3; c.moveTo(m + Math.cos(a) * R * 0.58 + R * 0.41, m + Math.sin(a) * R * 0.58); c.arc(m + Math.cos(a) * R * 0.58, m + Math.sin(a) * R * 0.58, R * 0.41, 0, 7); }
+		else c.arc(m, m, R, 0, 7);
+		if (sh === "flower") { c.moveTo(m + R * 0.6, m); c.arc(m, m, R * 0.6, 0, 7); } else c.closePath();
+	}
+	var FLOOR = { heart: 0.02, tri: 0.2, gem: -0.12, star: 0.05 };      // where the middle of each shape looks to be
+	function sprite(k, px) { px = Math.max(8, Math.round(px)); var id = k + "|" + px; return cache[id] || (cache[id] = paintSprite(k, px, S.look)); }
+	function paintSprite(k, px, L) {
+		var e = document.createElement("canvas"); e.width = e.height = px; var c = e.getContext("2d"), m = px / 2, R = px * 0.485, col = D.colOf(k), g, i, j;
 		var pic = { 8: "stone", 9: "purse", 20: "rainbow", 21: "bomb", 22: "fire" }[k];
-		if (pic && pics[pic]) { c.drawImage(pics[pic], 0, 0, px, px); return (cache[id] = e); }
-		if (k === D.STEEL) { g = c.createLinearGradient(0, 0, 0, px); g.addColorStop(0, "#8d86a8"); g.addColorStop(0.5, "#5b5478"); g.addColorStop(1, "#38325a"); c.fillStyle = g; c.fillRect(0, px * 0.06, px, px * 0.88); c.fillStyle = "#c9c3e0"; c.beginPath(); c.arc(m, m, px * 0.1, 0, 7); c.fill(); return (cache[id] = e); }
-		var A1 = COL[col] || "#8b93a5", A2 = DARK[col] || "#3a4050";
-		g = c.createRadialGradient(m, m * 0.95, R * 0.1, m, m, R); g.addColorStop(0, A1); g.addColorStop(0.68, A1); g.addColorStop(1, A2);
-		c.fillStyle = g; c.beginPath(); c.arc(m, m, R, 0, 7); c.fill();
-		g = c.createRadialGradient(m, px * 0.92, 0, m, px * 0.92, R * 0.95); g.addColorStop(0, "rgba(255,255,255,0.42)"); g.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = g; c.beginPath(); c.arc(m, m, R, 0, 7); c.fill();   // light through the glass
-		c.strokeStyle = "rgba(255,255,255,0.35)"; c.lineWidth = Math.max(1, px * 0.025); c.beginPath(); c.arc(m, m, R - c.lineWidth, 0, 7); c.stroke();
-		if (S.sym && col) { shape(c, m, m * 1.06, R * 0.44, col); c.fillStyle = "rgba(255,255,255,0.88)"; c.fill(); c.strokeStyle = A2; c.globalAlpha = 0.55; c.lineWidth = Math.max(0.7, px * 0.025); c.stroke(); c.globalAlpha = 1; }
-		g = c.createLinearGradient(0, px * 0.06, 0, px * 0.42); g.addColorStop(0, "rgba(255,255,255,0.85)"); g.addColorStop(1, "rgba(255,255,255,0.05)"); c.fillStyle = g; c.beginPath(); c.ellipse(m * 0.86, px * 0.2, R * 0.55, R * 0.27, -0.25, 0, 7); c.fill();
-		if (k > D.ICE) {
-			c.save(); c.beginPath(); c.arc(m, m, R, 0, 7); c.clip(); c.fillStyle = "rgba(214,240,255,0.5)"; c.fillRect(0, 0, px, px); c.strokeStyle = "rgba(255,255,255,0.95)"; c.lineWidth = Math.max(1, px * 0.045);
-			[[0.1, 0.35, 0.5, 0.2], [0.5, 0.2, 0.62, 0.55], [0.62, 0.55, 0.95, 0.62], [0.62, 0.55, 0.4, 0.95], [0.5, 0.2, 0.8, 0.05]].forEach(function (l) { c.beginPath(); c.moveTo(l[0] * px, l[1] * px); c.lineTo(l[2] * px, l[3] * px); c.stroke(); }); c.restore();
-			c.strokeStyle = "#e6f7ff"; c.lineWidth = Math.max(1.5, px * 0.06); c.beginPath(); c.arc(m, m, R - c.lineWidth / 2, 0, 7); c.stroke();
+		if (pic && pics[pic]) { c.drawImage(pics[pic], 0, 0, px, px); return e; }
+		if (k === D.STEEL) { g = c.createLinearGradient(0, 0, 0, px); g.addColorStop(0, "#8d86a8"); g.addColorStop(0.5, "#5b5478"); g.addColorStop(1, "#38325a"); c.fillStyle = g; c.fillRect(0, px * 0.06, px, px * 0.88); c.fillStyle = "#c9c3e0"; c.beginPath(); c.arc(m, m, px * 0.1, 0, 7); c.fill(); return e; }
+		var A1 = COL[col] || "#8b93a5", A2 = DARK[col] || "#3a4050", fi = L.fi, round = L.sh === "round", my = m + R * (FLOOR[L.sh] || 0);
+		function edge(w, style) { c.save(); outline(c, m, R, L.sh); c.clip(); outline(c, m, R, L.sh); c.lineWidth = w * 2; c.lineJoin = "round"; c.strokeStyle = style; c.stroke(); c.restore(); }
+		c.save(); outline(c, m, R, L.sh); c.clip();
+		if (fi === "clear") {
+			c.globalAlpha = 0.3; c.fillStyle = A1; c.fillRect(0, 0, px, px); c.globalAlpha = 1;
+			g = c.createRadialGradient(m, my, R * 0.35, m, my, R); g.addColorStop(0, "rgba(255,255,255,0.06)"); g.addColorStop(1, A1); c.globalAlpha = 0.75; c.fillStyle = g; c.fillRect(0, 0, px, px); c.globalAlpha = 1;
+		} else if (fi === "neon") { c.fillStyle = "#0b0718"; c.fillRect(0, 0, px, px); c.globalAlpha = 0.28; c.fillStyle = A1; c.fillRect(0, 0, px, px); c.globalAlpha = 1; }
+		else if (fi === "metal") { g = c.createLinearGradient(0, 0, px, px); [[0, "#fff"], [0.16, A1], [0.42, A2], [0.55, A1], [0.68, "#fff"], [0.8, A1], [1, A2]].forEach(function (z) { g.addColorStop(z[0], z[1]); }); c.fillStyle = g; c.fillRect(0, 0, px, px); c.globalAlpha = 0.35; c.fillStyle = A1; c.fillRect(0, 0, px, px); c.globalAlpha = 1; }
+		else if (fi === "candy") {
+			c.fillStyle = A1; c.fillRect(0, 0, px, px); c.fillStyle = "rgba(255,255,255,0.72)";
+			for (i = 0; i < 6; i++) { c.beginPath(); c.moveTo(m, my); for (j = 0; j <= 8; j++) { var t = i * Math.PI / 3 + j * 0.11; c.lineTo(m + Math.cos(t) * px * j / 9, my + Math.sin(t) * px * j / 9); } for (j = 8; j >= 0; j--) { t = i * Math.PI / 3 + 0.42 + j * 0.11; c.lineTo(m + Math.cos(t) * px * j / 9, my + Math.sin(t) * px * j / 9); } c.fill(); }
+		} else if (fi === "pixel") {
+			/* 8 x 8 squares, a pattern of its own for each colour (bricks, sand, grass, water, crystal, ore, blossom) */
+			var q = px / 8, seed = col * 7919 + 13;
+			for (i = 0; i < 8; i++) for (j = 0; j < 8; j++) {
+				seed = (seed * 48271) % 2147483647; var u = seed % 100, tone = u < 30 ? 1 : u < 44 ? 2 : 0;
+				if (col === 1) tone = i % 4 === 3 || (j + (i >> 2) * 4) % 8 === 3 ? 3 : u < 30 ? 1 : 0;
+				else if (col === 3) tone = i < 2 + (seed >> 7) % 2 ? 2 : u < 35 ? 1 : 0;
+				else if (col === 4) tone = (i + (j >> 1)) % 4 === 0 ? 2 : u < 25 ? 1 : 0;
+				else if (col === 5) tone = (i + j) % 5 === 0 ? 2 : (i - j + 8) % 5 === 0 ? 3 : 0;
+				else if (col === 6) tone = u < 22 ? 2 : u < 40 ? 3 : 0;
+				c.fillStyle = A1; c.fillRect(j * q, i * q, q + 0.6, q + 0.6);
+				if (tone) { c.globalAlpha = tone === 1 ? 0.28 : tone === 2 ? 0.4 : 0.6; c.fillStyle = tone === 2 ? "#fff" : A2; c.fillRect(j * q, i * q, q + 0.6, q + 0.6); c.globalAlpha = 1; }
+			}
+		} else {
+			g = c.createRadialGradient(m, my, R * 0.1, m, my, R * 1.05); g.addColorStop(0, A1); g.addColorStop(fi === "matte" ? 0.9 : 0.68, A1); g.addColorStop(1, A2); c.fillStyle = g; c.fillRect(0, 0, px, px);
+			if (fi !== "matte") { g = c.createRadialGradient(m, px * 0.92, 0, m, px * 0.92, R * 0.95); g.addColorStop(0, "rgba(255,255,255,0.42)"); g.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = g; c.fillRect(0, 0, px, px); }   // light through the glass
 		}
-		return (cache[id] = e);
+		c.restore();
+		if (fi === "pixel") { edge(px * 0.045, A2); }
+		else if (fi === "neon") { c.save(); outline(c, m, R * 0.86, L.sh); c.lineJoin = "round"; c.shadowColor = A1; c.shadowBlur = px * 0.12; c.strokeStyle = A1; c.lineWidth = px * 0.085; c.stroke(); c.shadowBlur = 0; c.strokeStyle = "rgba(255,255,255,0.8)"; c.lineWidth = px * 0.025; c.stroke(); c.restore(); }
+		else { edge(px * (fi === "clear" ? 0.05 : 0.03), fi === "clear" ? A1 : round ? "rgba(255,255,255,0.35)" : A2); if (!round) { c.globalAlpha = 0.5; edge(px * 0.012, "#fff"); c.globalAlpha = 1; } }
+		if (fi === "face" && col) {
+			var ey = my - R * 0.12, ex = R * 0.32; c.fillStyle = "#fff"; [-1, 1].forEach(function (s) { c.beginPath(); c.ellipse(m + s * ex, ey, R * 0.24, R * 0.29, 0, 0, 7); c.fill(); });
+			c.fillStyle = "#1b1430"; [-1, 1].forEach(function (s) { c.beginPath(); c.arc(m + s * ex + R * 0.05 * (col % 3 - 1), ey + R * 0.05, R * 0.13, 0, 7); c.fill(); });
+			c.strokeStyle = c.fillStyle; c.lineCap = "round"; c.lineWidth = Math.max(1, R * 0.09); c.beginPath();
+			if (col === 2) { c.arc(m, my + R * 0.36, R * 0.13, 0, 7); c.fill(); } else if (col === 4) { c.moveTo(m - R * 0.22, my + R * 0.42); c.lineTo(m + R * 0.22, my + R * 0.36); c.stroke(); } else if (col === 6) { c.arc(m, my + R * 0.56, R * 0.24, Math.PI * 1.15, Math.PI * 1.85); c.stroke(); } else { c.arc(m, my + R * 0.22, R * 0.3, Math.PI * 0.12, Math.PI * 0.88); if (col === 1 || col === 7) { c.closePath(); c.fill(); } else c.stroke(); }
+			if (col === 5) { c.lineWidth = R * 0.08; c.beginPath(); c.moveTo(m - ex * 1.6, ey - R * 0.42); c.lineTo(m - ex * 0.4, ey - R * 0.28); c.moveTo(m + ex * 1.6, ey - R * 0.42); c.lineTo(m + ex * 0.4, ey - R * 0.28); c.stroke(); }
+		}
+		if (S.sym && col && fi !== "face") { shape(c, m, my + R * 0.06, R * (round ? 0.44 : 0.34), col); c.fillStyle = "rgba(255,255,255,0.9)"; c.fill(); c.strokeStyle = A2; c.globalAlpha = 0.7; c.lineWidth = Math.max(0.7, px * 0.025); c.stroke(); c.globalAlpha = 1; }
+		if (/^(glossy|clear|face|candy)$/.test(fi)) { c.save(); outline(c, m, R, L.sh); c.clip(); g = c.createLinearGradient(0, px * 0.06, 0, px * 0.42); g.addColorStop(0, "rgba(255,255,255,0.85)"); g.addColorStop(1, "rgba(255,255,255,0.05)"); c.fillStyle = g; c.beginPath(); c.ellipse(m * 0.86, px * 0.2, R * (round ? 0.55 : 0.4), R * (round ? 0.27 : 0.16), -0.25, 0, 7); c.fill(); c.restore(); }
+		if (k > D.ICE) {
+			c.save(); outline(c, m, R, L.sh); c.clip(); c.fillStyle = "rgba(214,240,255,0.5)"; c.fillRect(0, 0, px, px); c.strokeStyle = "rgba(255,255,255,0.95)"; c.lineWidth = Math.max(1, px * 0.045);
+			[[0.1, 0.35, 0.5, 0.2], [0.5, 0.2, 0.62, 0.55], [0.62, 0.55, 0.95, 0.62], [0.62, 0.55, 0.4, 0.95], [0.5, 0.2, 0.8, 0.05]].forEach(function (l) { c.beginPath(); c.moveTo(l[0] * px, l[1] * px); c.lineTo(l[2] * px, l[3] * px); c.stroke(); }); c.restore();
+			edge(Math.max(1.5, px * 0.06), "#e6f7ff");
+		}
+		return e;
+	}
+	/* the picture behind the board, filling w x h */
+	function backdrop(c, id, w, h) {
+		var i = bgs[id]; c.fillStyle = "#120c26"; c.fillRect(0, 0, w, h);
+		if (id === "plain") return;
+		if (!i) { i = bgs[id] = new Image(); i.onload = function () { i.ok = 1; dirty = true; if (ovEl.querySelector(".db-lks")) drawLooks(); }; i.src = IMG + (id === "night" ? "bg.jpg" : "bg-" + id + ".jpg"); }
+		if (i.ok) { var s = Math.max(w / i.width, h / i.height); c.drawImage(i, (w - i.width * s) / 2, (h - i.height * s) / 2, i.width * s, i.height * s); }
 	}
 	function put(k, x, y, s, al) { var d = 2 * G.u * (s || 1), im = sprite(k, 2 * G.u * G.dpr); if (al != null) cx.globalAlpha = al; cx.drawImage(im, G.x + x * G.u - d / 2, G.y + y * G.u - d / 2, d, d); if (al != null) cx.globalAlpha = 1; }
 	function burstAt(x, y, col, n) { if (S.calm) n = Math.min(n, 3); for (var i = 0; i < n; i++) { var a = Math.random() * 6.28, v = 4 + Math.random() * 13; bits.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 4, c: COL[col] || "#aeb4c4", r: 0.12 + Math.random() * 0.24, t: 0, l: 0.45 + Math.random() * 0.35 }); } }
@@ -433,7 +500,7 @@
 	function draw() {
 		var g = run.g, d = G.dpr, u = G.u, i, x, y; if (!G.w) return;
 		cx.setTransform(d, 0, 0, d, 0, 0); cx.clearRect(0, 0, G.w, G.h);
-		if (bg) { var s = Math.max(G.w / bg.width, G.h / bg.height); cx.drawImage(bg, (G.w - bg.width * s) / 2, (G.h - bg.height * s) / 2, bg.width * s, bg.height * s); }
+		backdrop(cx, S.look.bg, G.w, G.h);
 		if (shake > 0) cx.translate((Math.random() - 0.5) * shake * 26, (Math.random() - 0.5) * shake * 26);
 		/* the board */
 		cx.fillStyle = "rgba(14,8,34,0.62)"; cx.fillRect(G.x, G.y, u * D.W, u * UH);
@@ -448,21 +515,21 @@
 		cx.restore();
 		if (g) {
 			if (run.tool && run.tool !== "dye" && !g.over) aimPaint(g);
-			else if (!fly && !g.over && !run.demo && ovEl.hidden) guide(g);
+			else if (!fly && !g.over && !run.demo && ovEl.hidden && !(ptr && ptr.off)) guide(g);
 			shooter(g);
 		}
 		if (fly) { var p = flyAt(); if (fly.ev.kind === D.FIRE) burstAt(p[0], p[1] + 0.6, 2, 1); put(fly.ev.kind, p[0], p[1], fly.ev.kind === D.FIRE ? 1.25 : 1); }
-		bits.forEach(function (b) { cx.globalAlpha = Math.max(0, 1 - b.t / b.l); cx.fillStyle = b.c; cx.beginPath(); cx.arc(G.x + b.x * u, G.y + b.y * u, b.r * u, 0, 7); cx.fill(); }); cx.globalAlpha = 1;
+		bits.forEach(function (b) { cx.globalAlpha = Math.max(0, 1 - b.t / b.l); cx.fillStyle = b.c; if (S.look.fi === "pixel") { cx.fillRect(G.x + (b.x - b.r) * u, G.y + (b.y - b.r) * u, b.r * u * 2, b.r * u * 2); return; } cx.beginPath(); cx.arc(G.x + b.x * u, G.y + b.y * u, b.r * u, 0, 7); cx.fill(); }); cx.globalAlpha = 1;
 		var hc = $("db-hcoin"), tx = hc.offsetLeft + $("db-hud").offsetLeft + 20, ty = hc.offsetTop + $("db-hud").offsetTop + hc.offsetHeight / 2;
 		coins.forEach(function (c) { if (c.t < 0) return; var k = c.t / 0.6, e = k * k; x = (G.x + c.x * u) * (1 - e) + tx * e; y = (G.y + c.y * u) * (1 - e) + ty * e - Math.sin(k * 3.14) * 30; var z = 22; if (pics.coin) cx.drawImage(pics.coin, x - z / 2, y - z / 2, z, z); else { cx.fillStyle = "#ffd34d"; cx.beginPath(); cx.arc(x, y, 9, 0, 7); cx.fill(); } });
 		cx.textAlign = "center"; cx.lineJoin = "round";
 		texts.forEach(function (t) { var fs = Math.max(16, u * (t.big ? 1.9 : 1.25)); cx.font = "800 " + fs + "px system-ui, sans-serif"; cx.globalAlpha = Math.min(1, (1.2 - t.t) * 3); y = G.y + t.y * u - t.t * u * 2; x = Math.max(G.x + fs * 2.2, Math.min(G.x + u * D.W - fs * 2.2, G.x + t.x * u)); if (t.big) x = G.x + u * 11; cx.strokeStyle = "rgba(10,5,25,0.85)"; cx.lineWidth = fs * 0.22; cx.strokeText(t.s, x, y); cx.fillStyle = "#fff"; cx.fillText(t.s, x, y); cx.globalAlpha = 1; });
 	}
-	/* the dotted aim line: to the first wall and a little further; the whole way with long aim or a hint */
+	/* the dotted aim line: the whole way to where the bubble sticks, over one bounce; every bounce with long aim or a hint */
 	function guide(g) {
-		var tr = D.trace(g, run.aim, g.sp === D.FIRE), full = g.aim > 0, p = tr.pts, max = full ? 1e9 : 0, i, u = G.u, col = g.sp ? "#ffffff" : COL[g.load];
+		var tr = D.trace(g, run.aim, g.sp === D.FIRE), full = g.aim > 0 || tr.pts.length <= 3, p = tr.pts, max = full ? 1e9 : 0, i, u = G.u, col = g.sp ? "#ffffff" : COL[g.load];
 		var h = run.hint && !run.hint.swap && run.hint.a === run.aim || run.hint && run.hint.swap; if (h) { full = true; col = "#ffd34d"; }
-		if (!full) max = Math.hypot(p[1][0] - p[0][0], p[1][1] - p[0][1]) + (p.length > 2 ? 7 : 0);
+		if (!full) max = Math.hypot(p[1][0] - p[0][0], p[1][1] - p[0][1]) + Math.hypot(p[2][0] - p[1][0], p[2][1] - p[1][1]) + 3;
 		var len = 0, next = 2.1; cx.fillStyle = col;
 		for (i = 1; i < p.length; i++) {
 			var dx = p[i][0] - p[i - 1][0], dy = p[i][1] - p[i - 1][1], L = Math.hypot(dx, dy);
@@ -511,35 +578,49 @@
 
 	/* ---------- mouse and touch ---------- */
 	var ptr = null;
-	function pos(e) { var r = cv.getBoundingClientRect(); return [(e.clientX - r.left - G.x) / G.u, (e.clientY - r.top - G.y) / G.u]; }
-	function aimAt(p) { var dx = p[0] - D.SX, dy = D.SY - p[1]; if (dy < 0.35) dy = 0.35; var a = Math.round(Math.atan2(dx, dy) * 1800 / Math.PI) + D.MID; run.aim = Math.max(0, Math.min(D.AMAX, a)); dirty = true; }
+	function pos(e) { var r = cv.getBoundingClientRect(), z = r.width ? G.w / r.width : 1; return [((e.clientX - r.left) * z - G.x) / G.u, ((e.clientY - r.top) * z - G.y) / G.u]; }
+	function aimAt(p) { var dx = p[0] - D.SX, dy = D.SY - p[1]; if (dy < 0.35) dy = 0.35; var a = Math.round(Math.atan2(dx, dy) * 1800 / Math.PI) + D.MID; run.aim = Math.max(D.LOW, Math.min(D.HIGH, a)); dirty = true; }
+	/* a finger or mouse this low cannot be a shot: nothing is fired and the line is hidden */
+	function tooLow(p) { return p[1] > D.SY - 0.6; }
 	function cellAt(p) { var best = -1, bd = 1.35, g = run.g; for (var i = 0; i < D.N; i++) if (g.b[i]) { var r = (i / D.COLS) | 0, d = Math.hypot(D.cx(g.off, r, i % D.COLS) - p[0], D.cy(r) - p[1]); if (d < bd) { bd = d; best = i; } } return best; }
 	function onShooter(p) { return Math.hypot(p[0] - D.SX, p[1] - D.SY) < 1.7 || Math.hypot(p[0] - D.SX + 3.7, p[1] - D.SY - 0.45) < 1.6; }
 	function shootNow() { if (fly || !run.g || run.g.over || run.demo || !ovEl.hidden) return; doAct(run.aim); }
 	function swap() { if (run.demo || fly || run.g.over) return; if (run.g.sp) return toast("Shoot what is loaded first, or press it again to hand it back."); var h = run.hint; if (doAct(A.swap) && h && h.swap) { run.hint = { a: h.a, swap: false, tr: h.tr }; run.aim = h.a; } }
+	function track(p) {
+		var low = tooLow(p); if (low !== ptr.off) { ptr.off = low; dirty = true; }
+		if (low) return;
+		aimAt(p); var t = performance.now(); ptr.log.push([t, run.aim, p[0], p[1]]); while (ptr.log.length > 2 && ptr.log[1][0] < t - 90) ptr.log.shift();
+	}
+	/* lifting a finger rolls it a little: when it only moved slightly in the last moment, shoot where it was before that */
+	function steady(q) {
+		var l = q.log, t = performance.now(), i = 0; if (!q.touch || l.length < 2) return;
+		while (i < l.length - 1 && l[i + 1][0] <= t - 80) i++;
+		var a = l[i], b = l[l.length - 1]; if (Math.hypot(a[2] - b[2], a[3] - b[3]) < 1.1) run.aim = a[1];
+	}
 	cv.addEventListener("pointerdown", function (e) {
 		if (e.button) return; e.preventDefault(); wake(); stage.focus({ preventScroll: true });
 		if (run.demo) return toast("This is the computer playing. Press ☰ to stop it.");
-		var p = pos(e); ptr = { id: e.pointerId, touch: e.pointerType !== "mouse", sh: onShooter(p), off: false };
+		var p = pos(e); ptr = { id: e.pointerId, touch: e.pointerType !== "mouse", sh: onShooter(p), off: false, log: [] };
 		try { cv.setPointerCapture(e.pointerId); } catch (x) { /* fine */ }
 		if (run.tool && run.tool !== "dye") { run.cursor = cellAt(p); dirty = true; return; }
-		if (!ptr.sh) { run.hint = null; aimAt(p); }
+		if (!ptr.sh) { run.hint = null; track(p); }
 	});
 	cv.addEventListener("pointermove", function (e) {
 		var p = pos(e);
 		if (run.demo) return;
 		if (run.tool && run.tool !== "dye") { var c = cellAt(p); if (c !== run.cursor) { run.cursor = c; dirty = true; } return; }
-		if (ptr && ptr.id === e.pointerId) { if (ptr.sh && !onShooter(p) && p[1] < D.SY - 2) ptr.sh = false; if (!ptr.sh) aimAt(p); }
-		else if (!ptr && e.pointerType === "mouse" && !run.hint && p[1] < D.SY - 0.5) aimAt(p);
+		if (ptr && ptr.id === e.pointerId) { if (ptr.sh && !onShooter(p) && p[1] < D.SY - 2) ptr.sh = false; if (!ptr.sh) track(p); }
+		else if (!ptr && e.pointerType === "mouse" && !run.hint && !tooLow(p)) aimAt(p);
 	});
 	cv.addEventListener("pointerup", function (e) {
 		if (!ptr || ptr.id !== e.pointerId) return; var p = pos(e), was = ptr; ptr = null;
 		if (run.tool && run.tool !== "dye") { paint(cellAt(p)); return; }
 		if (was.sh) { if (onShooter(p)) swap(); return; }
-		if (p[1] > D.SY + 0.2) { say("Shot cancelled."); return; }
+		dirty = true; if (was.off || tooLow(p) || !was.log.length) { say("Shot cancelled."); return; }
+		steady(was);
 		shootNow();
 	});
-	cv.addEventListener("pointercancel", function () { ptr = null; });
+	cv.addEventListener("pointercancel", function () { ptr = null; dirty = true; });
 	cv.addEventListener("contextmenu", function (e) { e.preventDefault(); });
 
 	/* ---------- keyboard and gamepad ---------- */
@@ -562,7 +643,7 @@
 			if (run.tool !== "dye" && /^Arrow/.test(k)) { moveCursor(k); e.preventDefault(); return; }
 			if (run.tool !== "dye" && (k === " " || k === "Enter")) { if (!e.repeat) paint(run.cursor); e.preventDefault(); return; }
 		}
-		if (k === "ArrowLeft" || k === "ArrowRight") { held[k] = 1; held.fine = e.shiftKey; if (!e.repeat) { heldT = 0; run.hint = null; run.aim = Math.max(0, Math.min(D.AMAX, run.aim + (k === "ArrowLeft" ? -1 : 1) * (e.shiftKey ? 2 : 10))); dirty = true; } }
+		if (k === "ArrowLeft" || k === "ArrowRight") { held[k] = 1; held.fine = e.shiftKey; if (!e.repeat) { heldT = 0; run.hint = null; run.aim = Math.max(D.LOW, Math.min(D.HIGH, run.aim + (k === "ArrowLeft" ? -1 : 1) * (e.shiftKey ? 2 : 10))); dirty = true; } }
 		else if (k === " " || k === "ArrowUp" || k === "Enter") { if (!e.repeat) { wake(); shootNow(); } }
 		else if (k === "ArrowDown" || l === "x") { if (!e.repeat) swap(); }
 		else if (/^[1-9]$/.test(k)) useTool(TOOLS[+k - 1][0]);
@@ -572,6 +653,7 @@
 		else if (l === "l") menu();
 		else if (l === "m") sound();
 		else if (l === "c") shapes();
+		else if (l === "b") look();
 		else if (l === "f") { var f = [].filter.call(view.querySelectorAll(".mes-pbtn"), function (b) { return /window/i.test(b.textContent); })[0]; if (f) f.click(); else return; }
 		else return;
 		e.preventDefault();
@@ -581,7 +663,7 @@
 	function keysHeld(dt) {
 		var s = (held.ArrowRight ? 1 : 0) - (held.ArrowLeft ? 1 : 0); if (!s || run.demo || !ovEl.hidden || run.tool) return;
 		heldT += dt; if (heldT < 0.18) return;
-		run.aim = Math.max(0, Math.min(D.AMAX, run.aim + Math.round(s * Math.max(1, dt * (held.fine ? 60 : Math.min(900, 160 + heldT * 700)))))); dirty = true;
+		run.aim = Math.max(D.LOW, Math.min(D.HIGH, run.aim + Math.round(s * Math.max(1, dt * (held.fine ? 60 : Math.min(900, 160 + heldT * 700)))))); dirty = true;
 	}
 	function moveCursor(k) {
 		var g = run.g, d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[k], best = -1, bd = 1e9, i;
@@ -596,9 +678,34 @@
 		if (!p || $("db-p-play").hidden) return;
 		function hit(n) { var d = p.buttons[n] && p.buttons[n].pressed, r = d && !padWas[n]; padWas[n] = d; return r; }
 		var x = Math.abs(p.axes[0] || 0) > 0.18 ? p.axes[0] : 0; if (p.buttons[14] && p.buttons[14].pressed) x = -0.5; if (p.buttons[15] && p.buttons[15].pressed) x = 0.5;
-		if (x && ovEl.hidden && !run.demo) { run.aim = Math.max(0, Math.min(D.AMAX, Math.round(run.aim + x * Math.abs(x) * 900 * dt + Math.sign(x)))); dirty = true; }
+		if (x && ovEl.hidden && !run.demo) { run.aim = Math.max(D.LOW, Math.min(D.HIGH, Math.round(run.aim + x * Math.abs(x) * 900 * dt + Math.sign(x)))); dirty = true; }
 		if (hit(0)) { wake(); if (ovEl.hidden) shootNow(); else if (ovEl.contains(document.activeElement)) document.activeElement.click(); }
 		if (hit(2) && ovEl.hidden) swap(); if (hit(9)) { if (ovEl.hidden) menu(); else if (ovEl.querySelector(".db-x")) closeOv(); }
+	}
+
+	/* ---------- how the bubbles look (only a picture: the rules and the bounces are the same for every look) ---------- */
+	function lookBtn(k, id, name) { var on = k === "th" ? THEMES[id][1] === S.look.sh && THEMES[id][2] === S.look.fi && THEMES[id][3] === S.look.bg : S.look[k] === id; return '<button type="button" class="db-lk" data-o="' + k + ":" + id + '" aria-pressed="' + on + '"><canvas data-k="' + k + '" data-i="' + id + '" width="' + (k === "th" ? 180 : 72) + '" height="72"></canvas><span>' + name + "</span></button>"; }
+	function look(keep) {
+		var top = keep ? ovEl.scrollTop : 0;
+		function row(k, set) { return '<div class="db-lks' + (k === "th" ? " big" : "") + '">' + Object.keys(set).map(function (id) { return lookBtn(k, id, typeof set[id] === "string" ? set[id] : set[id][0]); }).join("") + "</div>"; }
+		ov("<h3>Bubble look</h3><p><b>Ready-made</b></p>" + row("th", THEMES) + "<p><b>Shape</b></p>" + row("sh", SHAPES) + "<p><b>Made of</b></p>" + row("fi", FINISH) + "<p><b>Background</b></p>" + row("bg", BACKS) + '<div class="db-bs">' + btn("sym", S.sym ? "◆ Signs on the bubbles: on" : "◇ Signs on the bubbles: off") + btn("close", "Play", 1) + "</div>", 1);
+		drawLooks();
+		if (keep) { ovEl.scrollTop = top; var f = ovEl.querySelector('[data-o="' + keep + '"]'); if (f) try { f.focus({ preventScroll: true }); } catch (e) { /* fine */ } }
+	}
+	function drawLooks() {
+		var now = S.look;
+		[].forEach.call(ovEl.querySelectorAll("canvas[data-k]"), function (c) {
+			var k = c.getAttribute("data-k"), id = c.getAttribute("data-i"), x = c.getContext("2d");
+			if (k === "bg") { backdrop(x, id, 72, 72); return; }
+			var l = k === "th" ? { sh: THEMES[id][1], fi: THEMES[id][2], bg: THEMES[id][3] } : { sh: k === "sh" ? id : now.sh, fi: k === "fi" ? id : now.fi, bg: now.bg };
+			if (k === "th") { backdrop(x, l.bg, 180, 72); x.fillStyle = "rgba(14,8,34,0.45)"; x.fillRect(0, 0, 180, 72); }
+			(k === "th" ? [1, 2, 4] : [1]).forEach(function (col, i) { x.drawImage(paintSprite(k === "th" ? col : { round: 4, square: 3, block: 3, heart: 1, star: 2, tri: 3, diamond: 5, gem: 6, hex: 2, flower: 7 }[l.sh] || 4, 112, l), k === "th" ? 5 + i * 58 : 8, 8, 56, 56); });
+		});
+	}
+	function setLook(o) {
+		var k = o.slice(0, 2), id = o.slice(3), t = THEMES[id];
+		if (k === "th" && t) S.look = { sh: t[1], fi: t[2], bg: t[3] }; else if (k !== "th") S.look[k] = id;
+		cache = {}; dirty = true; save(); look(o);
 	}
 
 	/* ---------- sound (made in the browser) ---------- */
@@ -629,7 +736,7 @@
 	function sound() { S.snd = !S.snd; if (S.snd) wake(); btns(); save(); }
 	function shapes() { S.sym = !S.sym; cache = {}; btns(); pal(); save(); dirty = true; }
 	function btns() { $("db-snd").setAttribute("aria-pressed", S.snd); $("db-snd").textContent = S.snd ? "🔊 Sound" : "🔇 Sound"; $("db-sym").setAttribute("aria-pressed", S.sym); $("db-any").checked = S.any; $("db-calm").checked = S.calm; }
-	$("db-snd").addEventListener("click", sound); $("db-sym").addEventListener("click", shapes);
+	$("db-look").addEventListener("click", function () { look(); }); $("db-snd").addEventListener("click", sound); $("db-sym").addEventListener("click", shapes);
 	$("db-menu").addEventListener("click", menu); $("db-hmenu").addEventListener("click", menu); $("db-again").addEventListener("click", again);
 	$("db-any").addEventListener("change", function () { S.any = this.checked; save(); }); $("db-calm").addEventListener("change", function () { S.calm = this.checked; save(); });
 
@@ -681,7 +788,7 @@
 			b.disabled = true; msg.textContent = "Waiting for Keychain…";
 			var p = MOCK && !(HV && HV.user && HV.user()) ? Promise.resolve("mock" + Date.now().toString(16)) : (HV ? HV.keychain() : Promise.resolve(null)).then(function (kc) {
 				if (!kc) throw new Error("Hive Keychain is not available here.");
-				return new Promise(function (ok, no) { kc.requestCustomJson(u, D.ID, "Posting", JSON.stringify(rec), "Save a Dyeburst game (" + num(rec.sc) + " points)", function (r) { if (r && r.success) { var x = r.result || {}; ok(x.id || x.tx_id || x.trx_id || ""); } else no(new Error((r && (r.message || (r.error && (r.error.message || r.error)))) || "Cancelled in Keychain")); }); });
+				return new Promise(function (ok, no) { kc.requestCustomJson(u, D.ID, "Posting", JSON.stringify(rec), "Save a Bubble Burst game (" + num(rec.sc) + " points)", function (r) { if (r && r.success) { var x = r.result || {}; ok(x.id || x.tx_id || x.trx_id || ""); } else no(new Error((r && (r.message || (r.error && (r.error.message || r.error)))) || "Cancelled in Keychain")); }); });
 			});
 			p.then(function (trx) { msg.innerHTML = "Saved on Hive" + (/^mock/.test(trx) || !trx ? "" : ' (<a href="https://hivehub.dev/tx/' + esc(trx) + '" target="_blank" rel="noopener">transaction</a>)') + ". Checking it for the leaderboard…"; submit(u, trx, rec, msg, 0); }, function (e) { b.disabled = false; msg.textContent = (e && e.message) || "Not saved."; });
 		};
@@ -727,7 +834,7 @@
 
 	/* ---------- start ---------- */
 	btns();
-	function panel() { if (window.MESPanel && !view.__mesPanel) { window.MESPanel.add(view, { bar: $("db-vbar"), title: "MES Dyeburst", noTheme: true, onChange: function () { setTimeout(layout, 40); } }); } }
+	function panel() { if (window.MESPanel && !view.__mesPanel) { window.MESPanel.add(view, { bar: $("db-vbar"), title: "MES Bubble Burst", noTheme: true, onChange: function () { setTimeout(layout, 40); } }); } }
 	(function wait(n) { if (window.MESPanel) panel(); else if (n < 200) setTimeout(function () { wait(n + 1); }, 50); })(0);   // panel-view.js loads after this file
 	layout();
 	(function () {

@@ -34,7 +34,7 @@
     { k: 'scan', name: 'Scanner', bundle: 'fm.mes.scan', ios: '6846637539', android: 'fm.mes.scan', title: /mes scanner/i, web: '/scan' },
     { k: 'freekick', name: 'Free Kicks', bundle: 'fm.mes.freekick', ios: '6847472156', android: 'fm.mes.freekick', title: /free kicks/i, web: '/free-kick' },
     { k: 'brickbuilder', name: 'Brick Builder', bundle: 'fm.mes.brickbuilder', ios: '6848490759', android: 'fm.mes.brickbuilder', title: /brick builder/i, web: '/brick-builder' },
-    { k: 'dyeburst', name: 'Dyeburst', bundle: 'fm.mes.dyeburst', ios: '6850784010', android: 'fm.mes.dyeburst', title: /dyeburst/i, web: '/dyeburst' }
+    { k: 'dyeburst', name: 'Bubble Burst', bundle: 'fm.mes.dyeburst', ios: '6850784010', android: 'fm.mes.dyeburst', title: /dyeburst|bubble burst/i, web: '/dyeburst' }
   ];
   I.appByKey = function (k) { for (var i = 0; i < I.APPS.length; i++) if (I.APPS[i].k === k) return I.APPS[i]; return null; };
 

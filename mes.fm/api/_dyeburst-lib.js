@@ -1,4 +1,4 @@
-/* MES Dyeburst (mes.fm/dyeburst): the rules, with no page code. window.MESDye / module.exports.
+/* MES Bubble Burst (mes.fm/dyeburst, called MES Dyeburst until 2026-12-23): the rules, with no page code. window.MESDye / module.exports.
    BYTE-IDENTICAL COPY at mes.fm/api/_dyeburst-lib.js (the leaderboard replays saved games with it): cp after editing, the tests check.
    Deterministic on purpose: only + - * / sqrt and whole numbers (own sine / cosine, own random numbers), so every browser and the server
    get the same game from the same seed and the same list of actions.
@@ -16,8 +16,10 @@
 	var STONE = 8, PURSE = 9, STEEL = 10, ICE = 10;             // frozen colour c = ICE + c
 	var RAINBOW = 20, BOMB = 21, FIRE = 22;
 	var DAILY_SHOTS = 50, MAX_A = 7600, MID = 800, AMAX = 1600;
+	var LOW = 80, HIGH = 1520;                                       // +-72 degrees: what the page lets you aim at (flatter shots only ping-pong between the walls)
 	/* what coins buy (coins are only ever earned by popping bubbles) */
 	var COST = { dye: 10, brush: 12, bucket: 30, rainbow: 25, bomb: 35, fire: 50, aim: 15, undo: 20, hint: 10, more: 40 };
+	var FIRST = 8;                                                  // rows on a fresh daily / endless / relax board
 	var AIM_SHOTS = 6, MORE_SHOTS = 5, START = 30, HIST = 12;
 	/* action codes (0-4095, two characters each in a saved game) */
 	var A = { swap: 1700, undo: 1701, aim: 1702, more: 1703, hint: 1704, dye: 1710, rainbow: 1720, bomb: 1721, fire: 1722, cancel: 1723, bucket: 1730, paint: 1800 };
@@ -124,7 +126,7 @@
 		for (c = 0; c < COLS; c++) {
 			if (c >= w) { row.push(0); continue; }
 			var u = rnd(g, 100), v = rnd(g, nc) + 1, above = g.b[c];   // the row now on top (it moves down under this one)
-			k = u < 26 && c && colOf(row[c - 1]) ? colOf(row[c - 1]) : u < 46 && colOf(above) ? colOf(above) : v;
+			k = u < 13 && c && colOf(row[c - 1]) ? colOf(row[c - 1]) : u < 26 && colOf(above) ? colOf(above) : v;
 			var z = rnd(g, 100);
 			if (g.md !== "z") {
 				if (z < 4) k = PURSE;
@@ -150,7 +152,7 @@
 			g.b = readMap(L.map);
 		} else {
 			if (md === "d") g.lim = DAILY_SHOTS;
-			for (var i = 0; i < (md === "z" ? 6 : 7); i++) push(g, newRow(g));
+			for (var i = 0; i < FIRST; i++) push(g, newRow(g));
 			if (md !== "z") for (i = 0; i < COLS; i++) if (g.b[i] === STONE) g.b[i] = 1 + rnd(g, 5);
 		}
 		g.load = draw(g); g.next = draw(g);
@@ -249,12 +251,12 @@
 		}
 		if (!L) { g.clears++; ev.clear = 1; ev.pts10 += 1000; ev.coins += 25; g.b = new Int8Array(N); }
 		var want = 0;
-		if (!L) want = 6;
+		if (!L) want = FIRST - 1;
 		else if (g.md === "e") {
 			if (g.miss >= Math.max(2, 5 - Math.floor(g.n / 45))) { want = 1; g.miss = 0; }
 			if (g.n % Math.max(3, 9 - Math.floor(g.n / 35)) === 0) want++;
 		} else if (g.md === "d") { if (g.n % 6 === 0) want = 1; }
-		if (g.md !== "z" || !L) while (want + lowest(g) + 1 < (g.md === "z" ? 6 : 5)) want++;
+		if (g.md !== "z" || !L) while (want + lowest(g) + 1 < 6) want++;
 		for (i = 0; i < want; i++) { push(g, newRow(g)); g.rows++; }
 		ev.rows = want;
 		if (lowest(g) >= DEAD) { if (g.md === "z") { for (i = DEAD * COLS; i < N; i++) g.b[i] = 0; } else g.over = "line"; }
@@ -334,14 +336,15 @@
 	function utcDate(ms) { return new Date(ms).toISOString().slice(0, 10); }
 	var ID = "mes_dyeburst";
 	function record(g, list, date) {
-		var r = { v: 1, md: g.md, s: g.seed, sc: g.sc, n: g.n, a: encode(list) };
+		var r = { v: 2, md: g.md, s: g.seed, sc: g.sc, n: g.n, a: encode(list) };
 		if (g.md === "d") r.d = date;
 		return r;
 	}
 	/* -> {ok, board, sc, n} | {ok: false, err} */
 	function verify(r) {
 		function no(e) { return { ok: false, err: e }; }
-		if (!r || typeof r !== "object" || r.v !== 1) return no("Unknown record.");
+		if (r && r.v === 1) return no("The rules have changed since that game: please update the game.");
+		if (!r || typeof r !== "object" || r.v !== 2) return no("Unknown record.");
 		if (r.md !== "e" && r.md !== "d") return no("Only the daily board and endless games are ranked.");
 		if (typeof r.s !== "string" || !/^[a-zA-Z0-9_-]{1,40}$/.test(r.s)) return no("Bad seed.");
 		if (typeof r.a !== "string" || r.a.length > MAX_A) return no("The game is too long to save.");
@@ -370,7 +373,8 @@
 	function reach(g, step) {
 		var runs = {}, last = -2, a0 = 0, a;
 		function close(a1) { if (last >= 0) { var w = a1 - a0; if (!runs[last] || runs[last][1] < w) runs[last] = [Math.round((a0 + a1) / 2), w]; } }
-		for (a = 0; a <= AMAX; a += step) { var c = trace(g, a).cell; if (c !== last) { close(a - step); last = c; a0 = a; } }
+		a0 = LOW;
+		for (a = LOW; a <= HIGH; a += step) { var c = trace(g, a).cell; if (c !== last) { close(a - step); last = c; a0 = a; } }
 		close(a - step);
 		return Object.keys(runs).map(function (k) { return { cell: +k, a: runs[k][0], w: runs[k][1] }; });
 	}
@@ -401,7 +405,7 @@
 		return out.sort(function (p, q) { return q.val - p.val; });
 	}
 
-	var D = { COLS: COLS, ROWS: ROWS, DEAD: DEAD, H: H, W: W, N: N, SX: SX, SY: SY, STONE: STONE, PURSE: PURSE, STEEL: STEEL, ICE: ICE, RAINBOW: RAINBOW, BOMB: BOMB, FIRE: FIRE, MID: MID, AMAX: AMAX,
+	var D = { COLS: COLS, ROWS: ROWS, DEAD: DEAD, H: H, W: W, N: N, SX: SX, SY: SY, STONE: STONE, PURSE: PURSE, STEEL: STEEL, ICE: ICE, RAINBOW: RAINBOW, BOMB: BOMB, FIRE: FIRE, MID: MID, AMAX: AMAX, LOW: LOW, HIGH: HIGH,
 		COST: COST, A: A, DAILY_SHOTS: DAILY_SHOTS, AIM_SHOTS: AIM_SHOTS, MORE_SHOTS: MORE_SHOTS, START: START, MAX_A: MAX_A, ID: ID,
 		hash: hash, dir: dir, cx: cx, cy: cy, width: width, near: near, group: group, loose: loose, colours: colours, colOf: colOf, isCol: isCol, lowest: lowest, left: left, trace: trace,
 		create: create, act: act, clone: clone, paintCode: paintCode, readMap: readMap, writeMap: writeMap, encode: encode, decode: decode, replay: replay, dailySeed: dailySeed, utcDate: utcDate,

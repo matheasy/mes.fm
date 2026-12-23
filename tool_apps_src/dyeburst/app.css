@@ -1,4 +1,4 @@
-	/* MES Dyeburst. Page colours are custom properties restated for dark mode (the generated TOOL-DARK block rewrites literals).
+	/* MES Bubble Burst. Page colours are custom properties restated for dark mode (the generated TOOL-DARK block rewrites literals).
 	   Everything on the stage (HUD, power-ups, menus) is always dark: it sits on the painted workshop. */
 	#db {--db-ink:#1f1b2e;--db-sub:#5c5670;--db-card:#ffffff;--db-line:#d9d3e6;--db-btn:#f5f2fa;--db-btnh:#e9e3f3;--db-hi:#fff3cf;}
 	html body.dark-mode #db.db {--db-ink:#ece9f5;--db-sub:#b9b2cc;--db-card:#23202c;--db-line:#403a4f;--db-btn:#2d2938;--db-btnh:#383346;--db-hi:#3d3214;}
@@ -75,7 +75,7 @@
 	#db .db-panel p {margin:0.5em 0;line-height:1.5;color:var(--dbs-ink);}
 	#db .db-panel p.s, #db .db-panel small {color:var(--dbs-sub);}
 	#db .db-x {cursor:pointer;position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:12px;border:1px solid var(--dbs-line);background:var(--dbs-btn);color:var(--dbs-ink);font-size:18px;}
-	#db .db-modes {display:grid;grid-template-columns:repeat(3, 1fr);gap:8px;margin:0 0 12px;}
+	#db .db-modes {display:grid;grid-template-columns:repeat(auto-fit, minmax(140px, 1fr));gap:8px;margin:0 0 12px;}
 	#db .db-modes button {cursor:pointer;display:flex;flex-direction:column;gap:2px;text-align:left;border-radius:12px;border:1px solid var(--dbs-line);background:var(--dbs-btn);color:var(--dbs-ink);padding:10px 12px;font-size:1em;font-weight:700;min-height:58px;}
 	#db .db-modes button small {font-weight:400;font-size:0.82em;}
 	#db .db-lvs {display:grid;grid-template-columns:repeat(auto-fill, minmax(52px, 1fr));gap:6px;}
@@ -134,3 +134,12 @@
 		#db .db-vb {padding:0.3em 0.55em;}
 	}
 	html body.dark-mode #db.db .db-vb--go {background:#7a3df0;border-color:#7a3df0;color:#fff;}
+	/* bubble look */
+	#db .db-lks {display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:7px;margin:0.3em 0 0.9em;}
+	#db .db-lks.big {grid-template-columns:repeat(auto-fill,minmax(136px,1fr));}
+	#db .db-lk {cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px;min-width:0;border-radius:11px;border:1px solid var(--dbs-line);background:var(--dbs-btn);color:var(--dbs-ink);font-size:14px;font-weight:600;}
+	#db .db-lk canvas {display:block;height:48px;width:auto;max-width:100%;border-radius:8px;}
+	#db .db-lk[aria-pressed="true"] {outline:3px solid var(--dbs-gold);outline-offset:-1px;}
+	#db .db-tool--look {display:none;}
+	#db .db-tool--look .db-ti {font-size:22px;line-height:28px;text-align:center;}
+	#db .db-stage.is-wide .db-tool--look, #db .db-tools.two .db-tool--look {display:flex;}

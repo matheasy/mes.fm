@@ -67,7 +67,7 @@
       ios: "", extra: " (free kicks and penalties in 3D with real ball physics)" },
     brickbuilder: { name: "MES Brick Builder", pkg: "fm.mes.brickbuilder", key: "brickbuilderAppBannerHidden",
       ios: "", extra: " (build with 3D bricks, test bridges and crash brick cars)" },
-    dyeburst: { name: "MES Dyeburst", pkg: "fm.mes.dyeburst", key: "dyeburstAppBannerHidden",
+    dyeburst: { name: "MES Bubble Burst", pkg: "fm.mes.dyeburst", key: "dyeburstAppBannerHidden",
       ios: "", extra: " (a bubble game where your coins repaint the bubbles)" }
   };
   function joinUrl(a) { return "https://play.google.com/apps/testing/" + a.pkg; }   // "Join on the web" (Play Console)

@@ -1,6 +1,6 @@
 {
   "appId": "fm.mes.dyeburst",
-  "appName": "MES Dyeburst",
+  "appName": "MES Bubble Burst",
   "webDir": "www",
   "ios": {
     "contentInset": "never",

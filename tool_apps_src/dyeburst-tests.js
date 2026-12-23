@@ -1,4 +1,4 @@
-// node tool_apps_src/dyeburst-tests.js -- MES Dyeburst: rules (lib.js), the 60 levels, saved games and the leaderboard API (fake Redis + Hive node)
+// node tool_apps_src/dyeburst-tests.js -- MES Bubble Burst: rules (lib.js), the 100 levels, saved games and the leaderboard API (fake Redis + Hive node)
 const fs = require("fs"), path = require("path");
 const D = require("./dyeburst/lib.js"), LV = require("./dyeburst/levels.js");
 let n = 0, bad = 0;
@@ -46,6 +46,9 @@ for (const off of [0, 1]) for (let i = 0; i < D.N; i++) {
 { const g = D.create("l", "t", { level: { map: "12/21", shots: 9, press: 1 }, coins: 0 }); const e = D.act(g, 1500); eq([e.steel, g.b[0], g.b[C], g.off], [1, D.STEEL, 1, 1], "the ceiling comes down"); }
 [NaN, -1, 1650, 4095, 1.5, "800", null].forEach((x) => eq(D.act(board("1", 1), x), null, "refused: " + x));
 
+{ let flat = 0; for (let a = D.LOW; a <= D.HIGH; a += 10) flat = Math.max(flat, D.trace(D.create("l", "t", { level: { map: "", shots: 9 } }), a).pts.length - 2); ok(flat <= 4, "no shot a player can aim bounces more than four times: " + flat); }
+for (const md of ["e", "d", "z"]) { const g = D.create(md, "x"); eq(D.lowest(g), 7, md + " starts with eight full rows"); ok(Array.from({ length: D.N }, (_, i) => i).every((i) => ((i / C) | 0) > 7 || i % C >= D.width(g.off, (i / C) | 0) || g.b[i]), md + ": no gaps"); }
+
 /* nothing ever floats, nothing overlaps, coins never go below zero: random play with random spending */
 { let R = 7; const rnd = (k) => (R = (R * 48271) % 2147483647) % k;
   for (const md of ["e", "d", "z"]) for (let s = 0; s < 12; s++) {
@@ -61,12 +64,14 @@ for (const off of [0, 1]) for (let i = 0; i < D.N; i++) {
   } }
 
 /* every level: its own solution wins without coins, within three stars; the map hangs together; the bot also finds a way in the page */
-eq(LV.length, 60, "60 levels");
+eq(LV.length, 100, "100 levels");
 LV.forEach((L, i) => {
   const x = D.replay("l", "level-" + (i + 1), D.decode(L.sol), { level: L, coins: 0 });
   ok(!x.err && x.g.over === "win" && x.g.n <= L.s3 && L.s3 < L.s2 && L.s2 < L.shots, "level " + (i + 1) + " is won by its solution: " + (x.err || x.g.over + " " + x.g.n));
   const g = D.create("l", "level-" + (i + 1), { level: L }); eq(D.loose(g).length, 0, "level " + (i + 1) + ": nothing floats at the start"); eq(D.writeMap(g.b), L.map, "map round trip " + (i + 1));
-  ok(L.shots <= 50, "level " + (i + 1) + " is not endless");
+  ok(L.shots <= 90, "level " + (i + 1) + " is not endless");
+  { const rows = L.map.split("/"); ok(rows.length >= 5 && rows.every((q, r) => q.length === D.width(0, r) && !q.includes(".")), "level " + (i + 1) + " is full from wall to wall"); }
+  ok(D.decode(L.sol).every((c) => c > D.AMAX || (c >= D.LOW && c <= D.HIGH)), "level " + (i + 1) + ": its solution only uses angles a player can aim at");
 });
 
 /* saved games */
@@ -77,7 +82,7 @@ const re = D.record(E.g, E.l), rd = D.record(T.g, T.l, DAY);
 eq(D.verify(re), { ok: true, board: "e", sc: E.g.sc, n: E.g.n }, "endless game verifies"); eq(D.verify(rd).board, "d:" + DAY, "daily game verifies");
 ok(JSON.stringify({ id: D.ID, j: re }).length < 8000, "fits in one Hive operation: " + JSON.stringify(re).length);
 const cheat = (o, m) => ok(!D.verify(Object.assign({}, re, o)).ok, "refused: " + m);
-cheat({ sc: re.sc + 10 }, "another score"); cheat({ n: re.n - 1 }, "another number of shots"); cheat({ s: "zzz" }, "another seed"); cheat({ a: re.a.slice(0, -2) }, "unfinished"); cheat({ a: re.a + "AA" }, "a shot after the end"); cheat({ md: "l" }, "a level"); cheat({ v: 2 }, "version"); cheat({ a: "A" }, "odd length"); cheat({ a: "!!" }, "bad letters"); cheat({ a: null }, "no shots"); cheat({ s: "<b>" }, "bad seed");
+cheat({ sc: re.sc + 10 }, "another score"); cheat({ n: re.n - 1 }, "another number of shots"); cheat({ s: "zzz" }, "another seed"); cheat({ a: re.a.slice(0, -2) }, "unfinished"); cheat({ a: re.a + "AA" }, "a shot after the end"); cheat({ md: "l" }, "a level"); cheat({ v: 3 }, "version"); ok(/update/.test(D.verify(Object.assign({}, re, { v: 1 })).err), "a game with the first rules is told to update"); cheat({ a: "A" }, "odd length"); cheat({ a: "!!" }, "bad letters"); cheat({ a: null }, "no shots"); cheat({ s: "<b>" }, "bad seed");
 ok(!D.verify(Object.assign({}, rd, { d: "2026-12-20" })).ok, "refused: another day's board"); ok(!D.verify(null).ok && !D.verify([]).ok, "refused: nothing");
 
 /* the API */

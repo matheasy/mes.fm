@@ -1,5 +1,5 @@
 /* Makes tool_apps_src/dyeburst/levels.js: node tool_apps_src/dyeburst/make-levels.js [--apply]
-   60 levels = pattern + colours + extras (table below); a beam search plays each one with its own fixed bubble order and no coins.
+   100 levels = pattern + colours + extras (table below), every row filled from wall to wall (a gap in the pattern becomes background bubbles); a beam search plays each one with its own fixed bubble order and no coins.
    sol = that solution; shots / 3-star and 2-star limits come from its length. After a rule change in lib.js run it again. */
 const fs = require('fs'), path = require('path');
 const D = require('./lib.js');
@@ -35,6 +35,10 @@ const T = [
   ['cells', 6, 8, { purse: 5 }], ['columns', 6, 8, { k: 6, stone: 6 }], ['vee', 6, 9, { ice: 12 }], ['islands', 6, 9, { stone: 6 }], ['bands', 6, 8, { t: 1, press: 11 }], ['rings', 6, 9, { ice: 12 }], ['triangle', 6, 9, { press: 11, purse: 5 }], ['diamond', 6, 9, { ice: 14, stone: 5 }], ['zigzag', 6, 9, { stone: 8 }], ['cells', 6, 9, { press: 13 }],
   ['hourglass', 6, 9, { ice: 14, press: 12 }], ['slant', 6, 9, { ice: 12, stone: 5 }], ['pillars', 6, 9, { press: 12, purse: 5 }], ['waves', 6, 9, { ice: 14, stone: 5 }], ['mirror', 7, 9, { purse: 5 }], ['cross', 6, 9, { ice: 14, stone: 6 }], ['cells', 7, 9, { ice: 10 }], ['islands', 7, 9, { ice: 10, press: 13 }], ['rings', 7, 9, { stone: 6, ice: 8 }], ['cells', 7, 9, { ice: 12, stone: 5, press: 14, purse: 4 }],
 ];
+/* levels 61-100: every pattern again, six and seven colours, everything mixed */
+Object.keys(P).concat(Object.keys(P), Object.keys(P)).slice(0, 40).forEach((pat, i) => T.push([pat, i % 3 ? 7 : 6, 9, [{ ice: 12, stone: 5 }, { press: 13, purse: 5 }, { ice: 14, purse: 4 }, { stone: 8, purse: 4 }, { ice: 10, stone: 4, press: 14, purse: 4 }][i % 5]]));
+/* deeper boards than the pattern table says: +1 row for the first ten levels, +2 after that (a sinking ceiling needs room) */
+T.forEach((t, i) => { const ex = t[3] || {}; t[2] = Math.min(ex.press ? 9 : 11, t[2] + (i < 10 ? 1 : 2)); });
 function rng(seed) { let s = D.hash(seed) | 0; return () => { s = (s + 0x6D2B79F5) | 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
 /* noise = the chance in % that a bubble takes another of the level's colours: more noise = more shots needed */
@@ -45,8 +49,7 @@ function build(i, noise, variant) {
   const pal = nc < 6 ? [1, 2, 3, 4, 5] : [1, 2, 3, 4, 5, 6, 7];             // turquoise and pink only join when six colours are needed
   for (let k = pal.length - 1; k > 0; k--) { const j = Math.floor(R() * (k + 1)); [pal[k], pal[j]] = [pal[j], pal[k]]; }
   for (let r = 0; r < rows; r++) for (let c = 0; c < D.width(0, r); c++) {
-    const x = (D.cx(0, r, c) - 11) / 10, y = rows > 1 ? r / (rows - 1) : 0, v = P[pat](r, x, y, o);
-    if (v < 0) continue;
+    const x = (D.cx(0, r, c) - 11) / 10, y = rows > 1 ? r / (rows - 1) : 0, p = P[pat](r, x, y, o), v = p < 0 ? Math.floor(r / 2) + Math.floor((c + r % 2) / 2) + 1 : p;
     let k = pal[v % nc];
     if (R() * 100 < noise) k = pal[Math.floor(R() * nc)];
     if (r > 0) { const z = R() * 100; if (z < (ex.ice || 0)) k += D.ICE; else if (z < (ex.ice || 0) + (ex.stone || 0)) k = D.STONE; else if (z < (ex.ice || 0) + (ex.stone || 0) + (ex.purse || 0)) k = D.PURSE; }
@@ -74,25 +77,25 @@ function solve(L, id, width, maxShots) {
   return null;
 }
 function make(i) {
-  /* the target: 6 shots for level 1 up to about 26 for level 60 */
-  const want = Math.round(6 + i * 0.34);
+  /* the target: 9 shots for level 1 up to about 39 for level 100 */
+  const want = Math.round(9 + i * 0.3);
   let L, s, bestOff = 99;
   for (let v = 0; v < 12; v++) {
-    const l2 = build(i, 6 + v * 5, v), s2 = solve(l2, i + 1, 30, 60);
+    const l2 = build(i, 12 + v * 5, v), s2 = solve(l2, i + 1, 24, 70);
     if (!s2) continue;
     const off = Math.abs(s2.n - want) + (s2.n < want ? 1 : 0);
     if (off < bestOff) { bestOff = off; L = l2; s = s2; }
     if (off <= 1) break;
   }
   if (!s) return { i, err: 1 };
-  const spare = 1.7 - 0.35 * i / 59;                                   // generous at first, tighter later
-  const shots = Math.ceil(s.n * spare) + 4;
+  const spare = 2 - 0.5 * i / 99;                                      // plenty of bubbles at first, tighter later
+  const shots = Math.ceil(s.n * spare) + 5;
   return { i, want, n: s.n, L: { map: L.map, nc: L.nc, press: L.press, shots, s3: s.n + 2 + Math.round((shots - s.n) * 0.2), s2: s.n + Math.round((shots - s.n) * 0.65), sol: D.encode(s.sol) } };
 }
 const W = require('worker_threads');
 if (!W.isMainThread) W.parentPort.on('message', (i) => W.parentPort.postMessage(make(i)));
 else if (require.main === module) (async () => {
-  /* one level per worker at a time: about 15 s on 8 cores */
+  /* one level per worker at a time: a minute or two on 8 cores */
   const res = [], todo = T.map((_, i) => i).reverse();
   await Promise.all(Array.from({ length: Math.max(2, Math.min(8, require('os').cpus().length - 2)) }, () => new Promise((done) => {
     const w = new W.Worker(__filename), go = () => { if (todo.length) w.postMessage(todo.shift()); else { w.terminate(); done(); } };
