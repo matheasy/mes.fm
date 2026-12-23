@@ -187,7 +187,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `script-organize-hub-cards.md`: `organize_hub_cards.py`
 - `script-register-calc-tool.md`: `register_calc_tool.py`
 - `script-remove-dead-appstore-links.md`: `remove_dead_appstore_links.py`
-- `script-remove-gtm.md`: `remove_gtm.py`
+- `script-remove-gtm.md`: 2026-12-22 (/edits 76d9509dadf0): every container removed; `remove_gtm.py`
 - `script-set-posts-tile.md`: `set_posts_tile.py`
 - `script-shorten-long-descriptions.md`: `shorten_long_descriptions.py`
 - `script-submit-indexnow-old-subdomains.md`: `submit_indexnow_old_subdomains.py`

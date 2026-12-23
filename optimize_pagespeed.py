@@ -126,7 +126,7 @@ UA_RE = re.compile(
 
 UA_NEW = (
     "<!-- Legacy Universal Analytics removed: every UA property stopped "
-    "processing data in 2023; pageviews are tracked via main_js/track.js (+ GTM) -->"
+    "processing data in 2023; pageviews are tracked via main_js/track.js -->"
 )
 
 

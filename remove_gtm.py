@@ -18,10 +18,13 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
+GTM_RE = re.compile(r"GTM-[A-Z0-9]{5,}")
 SITE = os.path.join(ROOT, "mes.fm")
 HEAD_RE = re.compile(r"[ \t]*<!-- Google Tag Manager -->.*?<!-- End Google Tag Manager -->[ \t]*\n?", re.S)
 BODY_RE = re.compile(r"[ \t]*<!-- Google Tag Manager \(noscript\) -->.*?<!-- End Google Tag Manager \(noscript\) -->[ \t]*\n?", re.S)
 
+
+# 2026-12-22: the owner uses no Tag Manager container any more, so every container is removed (first run: T7H6J87 only).
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
@@ -29,14 +32,14 @@ def main():
     ap.add_argument("-v", "--verbose", action="store_true")
     args = ap.parse_args()
     changed = total = 0
-    for path in sorted(glob.glob(os.path.join(SITE, "**", "*.html"), recursive=True)):
+    for path in sorted(glob.glob(os.path.join(SITE, "**", "*.html"), recursive=True)) + sorted(glob.glob(os.path.join(ROOT, "*template*.html"))):
         with open(path, encoding="utf-8", newline="") as f:
             text = f.read()
-        if "GTM-T7H6J87" not in text:
+        if not GTM_RE.search(text):
             continue
         total += 1
         new = BODY_RE.sub("", HEAD_RE.sub("", text)).replace("main_js/track.js (+ GTM)", "main_js/track.js")
-        if "GTM-T7H6J87" in new:
+        if GTM_RE.search(new):
             print("  LEFTOVER (unexpected markup): " + os.path.relpath(path, ROOT))
             continue
         if new != text:
