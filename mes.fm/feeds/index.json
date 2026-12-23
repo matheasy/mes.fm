@@ -9,9 +9,14 @@
    "group": "site",
    "url": "https://mes.fm/feeds/everything.xml",
    "count": 80,
-   "updated": "2026-12-23T10:07:54-07:00",
-   "newest": "Half-Life Simulator",
+   "updated": "2026-12-23T10:09:03-07:00",
+   "newest": "Standing Wave Simulator",
    "latest": [
+    {
+     "t": "Standing Wave Simulator",
+     "l": "https://mes.fm/standing-wave-simulator",
+     "d": "2026-12-23"
+    },
     {
      "t": "Half-Life Simulator",
      "l": "https://mes.fm/half-life-simulator",
@@ -30,11 +35,6 @@
     {
      "t": "Hooke's Law & Springs Simulator",
      "l": "https://mes.fm/hookes-law-simulator",
-     "d": "2026-12-23"
-    },
-    {
-     "t": "Circuit Simulator",
-     "l": "https://mes.fm/circuit-simulator",
      "d": "2026-12-23"
     }
    ]
@@ -48,9 +48,14 @@
    "group": "site",
    "url": "https://mes.fm/feeds/tools.xml",
    "count": 50,
-   "updated": "2026-12-23T10:07:54-07:00",
-   "newest": "Half-Life Simulator",
+   "updated": "2026-12-23T10:09:03-07:00",
+   "newest": "Standing Wave Simulator",
    "latest": [
+    {
+     "t": "Standing Wave Simulator",
+     "l": "https://mes.fm/standing-wave-simulator",
+     "d": "2026-12-23"
+    },
     {
      "t": "Half-Life Simulator",
      "l": "https://mes.fm/half-life-simulator",
@@ -69,11 +74,6 @@
     {
      "t": "Hooke's Law & Springs Simulator",
      "l": "https://mes.fm/hookes-law-simulator",
-     "d": "2026-12-23"
-    },
-    {
-     "t": "Circuit Simulator",
-     "l": "https://mes.fm/circuit-simulator",
      "d": "2026-12-23"
     }
    ]

@@ -5,13 +5,22 @@
   <link>https://mes.fm/tools</link>
   <description>New free calculators and tools on mes.fm.</description>
   <language>en</language>
-  <lastBuildDate>Wed, 23 Dec 2026 17:07:54 GMT</lastBuildDate>
+  <lastBuildDate>Wed, 23 Dec 2026 17:09:03 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/tools.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>New MES Calculators &amp; Tools</title><link>https://mes.fm/tools</link></image>
   <podcast:guid>d20538e6-7ed6-5439-8d17-06a28a7778f2</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Standing Wave Simulator</title>
+    <link>https://mes.fm/standing-wave-simulator</link>
+    <guid isPermaLink="true">https://mes.fm/standing-wave-simulator</guid>
+    <pubDate>Wed, 23 Dec 2026 17:09:03 GMT</pubDate>
+    <category>Calculators</category>
+    <description>Shake a string or the air in a pipe, find the harmonics with their nodes and antinodes, and hear the notes.</description>
+    <media:thumbnail url="https://mes.fm/img/standing-wave-simulator-logo.png"/>
+  </item>
   <item>
     <title>Half-Life Simulator</title>
     <link>https://mes.fm/half-life-simulator</link>
@@ -452,15 +461,6 @@
     <category>Calculators</category>
     <description>Split a group trip fairly: by nights stayed, shares or exact amounts, non-drinkers left out, fewest payments to settle up.</description>
     <media:thumbnail url="https://mes.fm/img/expense-splitter-logo.png"/>
-  </item>
-  <item>
-    <title>MES AI</title>
-    <link>https://mes.fm/ai</link>
-    <guid isPermaLink="true">https://mes.fm/ai</guid>
-    <pubDate>Wed, 18 Nov 2026 22:18:14 GMT</pubDate>
-    <category>Tools</category>
-    <description>Chat with top AI models (Claude Sonnet and Opus) for coding, research and writing, and make pictures. See the price first, pay per message in HBD. No plan.</description>
-    <media:thumbnail url="https://mes.fm/img/ai-logo.png"/>
   </item>
 </channel>
 </rss>
