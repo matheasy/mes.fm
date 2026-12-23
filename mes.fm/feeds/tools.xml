@@ -5,13 +5,22 @@
   <link>https://mes.fm/tools</link>
   <description>New free calculators and tools on mes.fm.</description>
   <language>en</language>
-  <lastBuildDate>Wed, 23 Dec 2026 07:15:57 GMT</lastBuildDate>
+  <lastBuildDate>Wed, 23 Dec 2026 07:17:03 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/tools.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>New MES Calculators &amp; Tools</title><link>https://mes.fm/tools</link></image>
   <podcast:guid>d20538e6-7ed6-5439-8d17-06a28a7778f2</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Hooke&#x27;s Law &amp; Springs Simulator</title>
+    <link>https://mes.fm/hookes-law-simulator</link>
+    <guid isPermaLink="true">https://mes.fm/hookes-law-simulator</guid>
+    <pubDate>Wed, 23 Dec 2026 07:17:03 GMT</pubDate>
+    <category>Calculators</category>
+    <description>Hang masses on springs in series and parallel, plot force against extension, find the elastic limit, then let go and time the bounce.</description>
+    <media:thumbnail url="https://mes.fm/img/hookes-law-simulator-logo.png"/>
+  </item>
   <item>
     <title>Circuit Simulator</title>
     <link>https://mes.fm/circuit-simulator</link>
@@ -452,15 +461,6 @@
     <category>Tools</category>
     <description>Quantum-safe encrypted email between Hive accounts: threads, replies, Sent folder and a classic memo reader. No server, no sign-up.</description>
     <media:thumbnail url="https://mes.fm/img/email-logo.png"/>
-  </item>
-  <item>
-    <title>Package Tracker</title>
-    <link>https://mes.fm/tracking</link>
-    <guid isPermaLink="true">https://mes.fm/tracking</guid>
-    <pubDate>Mon, 16 Nov 2026 18:04:33 GMT</pubDate>
-    <category>Tools</category>
-    <description>Paste, scan or photograph any tracking number and open the right carrier’s tracking page: USPS, UPS, FedEx, DHL, Royal Mail, Canada Post and 50 more.</description>
-    <media:thumbnail url="https://mes.fm/img/tracking-logo.png"/>
   </item>
 </channel>
 </rss>

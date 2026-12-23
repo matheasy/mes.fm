@@ -5,13 +5,22 @@
   <link>https://mes.fm</link>
   <description>New calculators, tools, posts, livestreams and videos from MES.</description>
   <language>en</language>
-  <lastBuildDate>Wed, 23 Dec 2026 07:15:57 GMT</lastBuildDate>
+  <lastBuildDate>Wed, 23 Dec 2026 07:17:03 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/everything.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>Everything new on MES</title><link>https://mes.fm</link></image>
   <podcast:guid>03507b1a-39b2-589d-a981-78282814b3f3</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Hooke&#x27;s Law &amp; Springs Simulator</title>
+    <link>https://mes.fm/hookes-law-simulator</link>
+    <guid isPermaLink="true">https://mes.fm/hookes-law-simulator</guid>
+    <pubDate>Wed, 23 Dec 2026 07:17:03 GMT</pubDate>
+    <category>Calculators</category>
+    <description>Hang masses on springs in series and parallel, plot force against extension, find the elastic limit, then let go and time the bounce.</description>
+    <media:thumbnail url="https://mes.fm/img/hookes-law-simulator-logo.png"/>
+  </item>
   <item>
     <title>Circuit Simulator</title>
     <link>https://mes.fm/circuit-simulator</link>
@@ -722,15 +731,6 @@
     <category>Hutchison Effect</category>
     <description>In this video I have uploaded a rare 2000 interview of John Hutchison on the Elaine Smith Show titled: Levitation Anti Gravity Research.</description>
     <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23xATjo4sfsJvzMiEwYyFembNHLLfi12WkLGoovdVy16MZuQZjVaMF4q1cfqMDdLAoL9R.jpeg"/>
-  </item>
-  <item>
-    <title>John Hutchison Interview on the Elaine Smitha Show (2000): Discoveries in Zero Point Energy</title>
-    <link>https://mes.fm/hutchison-elaine-smitha-zero-point</link>
-    <guid isPermaLink="true">https://mes.fm/hutchison-elaine-smitha-zero-point</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>Hutchison Effect</category>
-    <description>In this video I have uploaded a rare 2000 interview of John Hutchison on the Elaine Smith Show titled: Discoveries in Zero Point Energy: Power for Nothing.</description>
-    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23uQtscz75HzYZsBhWm9C4ssAJKnaNGKNvVebGX1bxPCgctmFneFYkK6zAftUP47fU25H.JPEG"/>
   </item>
 </channel>
 </rss>

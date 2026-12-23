@@ -2,18 +2,18 @@
  "generated": "2026-12-23",
  "calculators": [
   {
-   "href": "/hookes-law-simulator",
-   "title": "Hooke's Law & Springs Simulator",
-   "icon": "/img/hookes-law-simulator-logo.png",
-   "desc": "Hang masses on springs in series and parallel, plot force against extension, find the elastic limit, then let go and time the bounce.",
-   "added": "2026-12-23",
-   "kind": "calculator"
-  },
-  {
    "href": "/lens-mirror-simulator",
    "title": "Lens & Mirror Simulator",
    "icon": "/img/lens-mirror-simulator-logo.png",
    "desc": "Drag an object in front of a lens or curved mirror and see the rays form the image: where it is, how big, real or virtual.",
+   "added": "2026-12-23",
+   "kind": "calculator"
+  },
+  {
+   "href": "/hookes-law-simulator",
+   "title": "Hooke's Law & Springs Simulator",
+   "icon": "/img/hookes-law-simulator-logo.png",
+   "desc": "Hang masses on springs in series and parallel, plot force against extension, find the elastic limit, then let go and time the bounce.",
    "added": "2026-12-23",
    "kind": "calculator"
   },
@@ -206,18 +206,18 @@
    "kind": "tool"
   },
   {
-   "href": "/hookes-law-simulator",
-   "title": "Hooke's Law & Springs Simulator",
-   "icon": "/img/hookes-law-simulator-logo.png",
-   "desc": "Hang masses on springs in series and parallel, plot force against extension, find the elastic limit, then let go and time the bounce.",
-   "added": "2026-12-23",
-   "kind": "calculator"
-  },
-  {
    "href": "/lens-mirror-simulator",
    "title": "Lens & Mirror Simulator",
    "icon": "/img/lens-mirror-simulator-logo.png",
    "desc": "Drag an object in front of a lens or curved mirror and see the rays form the image: where it is, how big, real or virtual.",
+   "added": "2026-12-23",
+   "kind": "calculator"
+  },
+  {
+   "href": "/hookes-law-simulator",
+   "title": "Hooke's Law & Springs Simulator",
+   "icon": "/img/hookes-law-simulator-logo.png",
+   "desc": "Hang masses on springs in series and parallel, plot force against extension, find the elastic limit, then let go and time the bounce.",
    "added": "2026-12-23",
    "kind": "calculator"
   },

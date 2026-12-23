@@ -9,9 +9,14 @@
    "group": "site",
    "url": "https://mes.fm/feeds/everything.xml",
    "count": 80,
-   "updated": "2026-12-23T00:15:57-07:00",
-   "newest": "Circuit Simulator",
+   "updated": "2026-12-23T00:17:03-07:00",
+   "newest": "Hooke's Law & Springs Simulator",
    "latest": [
+    {
+     "t": "Hooke's Law & Springs Simulator",
+     "l": "https://mes.fm/hookes-law-simulator",
+     "d": "2026-12-23"
+    },
     {
      "t": "Circuit Simulator",
      "l": "https://mes.fm/circuit-simulator",
@@ -31,11 +36,6 @@
      "t": "Weather Forecast in Plain Words",
      "l": "https://mes.fm/weather",
      "d": "2026-12-22"
-    },
-    {
-     "t": "Optical Illusions",
-     "l": "https://mes.fm/optical-illusions",
-     "d": "2026-12-21"
     }
    ]
   },
@@ -48,9 +48,14 @@
    "group": "site",
    "url": "https://mes.fm/feeds/tools.xml",
    "count": 50,
-   "updated": "2026-12-23T00:15:57-07:00",
-   "newest": "Circuit Simulator",
+   "updated": "2026-12-23T00:17:03-07:00",
+   "newest": "Hooke's Law & Springs Simulator",
    "latest": [
+    {
+     "t": "Hooke's Law & Springs Simulator",
+     "l": "https://mes.fm/hookes-law-simulator",
+     "d": "2026-12-23"
+    },
     {
      "t": "Circuit Simulator",
      "l": "https://mes.fm/circuit-simulator",
@@ -69,11 +74,6 @@
     {
      "t": "Optical Illusions",
      "l": "https://mes.fm/optical-illusions",
-     "d": "2026-12-21"
-    },
-    {
-     "t": "Paste",
-     "l": "https://mes.fm/paste",
      "d": "2026-12-21"
     }
    ]

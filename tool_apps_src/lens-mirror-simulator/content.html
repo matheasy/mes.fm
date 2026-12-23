@@ -1,0 +1,53 @@
+	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<div class="tu ph" id="ln">
+		<p class="ph-lead">Drag the object (the orange arrow) and watch the rays find the image. Drag a focal point <b>F</b> to make the lens or mirror stronger or weaker.</p>
+		<div class="ph-chips" id="ln-kind" role="group" aria-label="Lens or mirror"></div>
+		<div class="ph-wrap" data-mes-free="1" id="ln-wrap">
+			<div class="ph-stage"><canvas id="ln-c" tabindex="0" role="img" aria-label="Ray diagram. Drag the tip of the object to move it or change its height, drag F to change the focal length. Keys: left and right move the object, up and down change its height, F and shift F change the focal length."></canvas>
+				<div class="ph-views"><button type="button" id="ln-real" aria-pressed="false" title="Trace many rays through the real curved shape">Real rays</button><button type="button" id="ln-scr" aria-pressed="false" title="Put a screen in the light and see how sharp the picture is">Screen</button><span class="ph-sp"></span><button type="button" id="ln-full" title="Full screen" aria-label="Full screen">⛶</button></div>
+				<div class="ph-hint ph-hint--top" id="ln-hint">Drag the arrow tip or F</div></div>
+			<div class="ph-cards" id="ln-cards"></div>
+			<div class="ph-warn ph-info" id="ln-say" role="status"></div>
+		</div>
+		<div class="tu-card">
+			<input type="hidden"><div class="ph-grid" id="ln-f1"></div>
+		</div>
+		<div class="tu-card" id="ln-more">
+			<div class="ph-grid" id="ln-f2"></div>
+			<div class="ph-run" style="padding:0.3em 0 0;border:0"><button type="button" class="tu-btn" id="ln-link">Copy link</button><button type="button" class="tu-btn" id="ln-reset">Reset</button></div>
+		</div>
+		<h2>Worked out with your numbers</h2>
+		<div class="ph-two" data-masonry>
+			<div class="tu-card"><div id="ln-work"></div><label class="ph-check" style="margin-top:0.4em"><input type="checkbox" id="ln-cart"> <span>Use the Cartesian sign rule (India: 1/v − 1/u = 1/f for lenses)</span></label></div>
+			<div class="tu-card"><h3>Where the object is, and what you get</h3><div class="ph-tw" id="ln-cases"></div></div>
+			<div class="tu-card"><h3>Graph</h3><div class="ph-chips" id="ln-gsel" role="group" aria-label="Graph"></div><div class="ph-plot"><canvas id="ln-g" role="img" aria-label="Graph of the image against the object distance. Drag to move the object."></canvas></div><p class="tu-note" id="ln-gn"></p></div>
+			<div class="tu-card"><h3>The rays to draw by hand</h3><div id="ln-rays"></div></div>
+			<div class="tu-card" id="ln-quiz"></div>
+		</div>
+		<div class="tu-seo">
+			<h2>Lenses and mirrors, in plain words</h2>
+			<p>A <b>converging</b> lens (thick in the middle) or a <b>concave</b> mirror brings parallel light together at the <b>principal focus F</b>. A <b>diverging</b> lens or a <b>convex</b> mirror spreads it out, as if it came from F. The distance from the lens or mirror to F is the <b>focal length</b> <i>f</i>. An image is <b>real</b> when the light really meets there (you can catch it on a screen) and <b>virtual</b> when the light only seems to come from there (you see it by looking into the lens or mirror).</p>
+			<div class="ph-eq" role="math" aria-label="Key equations">
+				<div><span class="ph-eq__n">lens and mirror equation</span> <span class="ph-eq__f mes-tex">\(\displaystyle \frac1f = \frac1u + \frac1v\)</span></div>
+				<div><span class="ph-eq__n">magnification</span> <span class="ph-eq__f mes-tex">\(\displaystyle m = \frac{\text{image height}}{\text{object height}} = \frac{v}{u}\)</span></div>
+				<div><span class="ph-eq__n">power of a lens (dioptres)</span> <span class="ph-eq__f mes-tex">\(\displaystyle P = \frac{1}{f}\quad (f \text{ in metres})\)</span></div>
+				<div><span class="ph-eq__n">spherical mirror</span> <span class="ph-eq__f mes-tex">\(\displaystyle f = \frac{R}{2}\)</span></div>
+				<div><span class="ph-eq__n">lens maker (thin)</span> <span class="ph-eq__f mes-tex">\(\displaystyle \frac1f = (n-1)\left(\frac1{R_1} - \frac1{R_2}\right)\)</span></div>
+			</div>
+			<p>Here <i>u</i> is the object distance and <i>v</i> the image distance (American books write d<sub>o</sub> and d<sub>i</sub>). Distances to real things are positive, distances to virtual images negative, and <i>f</i> is negative for diverging lenses and convex mirrors.</p>
+			<h3>Things to try</h3>
+			<ul>
+				<li><b>Magnifying glass.</b> Bring the object inside F of a converging lens: the image flips upright, grows and becomes virtual.</li>
+				<li><b>At F.</b> Put the object exactly on F. The rays leave parallel and there is no image. That is a searchlight.</li>
+				<li><b>Focus a camera.</b> Press Screen and drag it. The picture is sharp only at one distance. Make the lens opening smaller and more distances look sharp, which is why a small aperture gives a large depth of field.</li>
+				<li><b>Real rays.</b> Press "Real rays" and open the lens wide: the outer rays meet nearer than the middle ones. That is spherical aberration, and it is why camera lenses have many pieces.</li>
+			</ul>
+			<h3>Questions</h3>
+			<h4>How do I draw a ray diagram?</h4><p>From the top of the object draw one ray parallel to the axis (it bends through the far F) and one straight through the centre of the lens. Where they cross is the top of the image. If they spread apart, extend them backwards with dashed lines: that is a virtual image. For mirrors the first ray comes back through F, and the ray that hits the centre comes back at the same angle.</p>
+			<h4>How can I tell a real image from a virtual one?</h4><p>A real image can be caught on a screen and, from a single lens or mirror, is upside down. A virtual image is upright and cannot be caught on a screen.</p>
+			<h4>Why is the picture in a car's wing mirror so small?</h4><p>It is a convex mirror. The image is always virtual, upright and smaller, so you see more of the road, but cars look further away than they are.</p>
+			<h4>What is exact here and what is simplified?</h4><p>The coloured principal rays use the thin-lens (paraxial) rules from school. "Real rays" traces each ray through the actual spherical surfaces with Snell's law, or off the spherical mirror, with no small-angle shortcut. The height scale is stretched compared with the length scale so that you can see the arrows. Colour spreading (chromatic aberration) is not shown.</p>
+			<p>More: <a href="/school-physics">School Physics</a> · <a href="/light-in-a-medium">Light in a Medium (refraction as waves)</a> · <a href="/negative-index">Light &amp; Metamaterials Lab</a> · <a href="/hologram">Hologram Simulator</a> · <a href="/optical-illusions">Optical Illusions</a></p>
+		</div>
+		<script src="/main_js/mes-math.js" defer></script>
+	</div>
