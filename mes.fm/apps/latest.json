@@ -22,7 +22,7 @@
   "kids":    { "android": 2,  "name": "1.1" },
   "freekick": { "android": 1, "name": "1.0" },
   "brickbuilder": { "android": 1, "name": "1.0" },
-  "dyeburst": { "android": 1, "name": "1.0" },
+  "dyeburst": { "android": 2, "name": "1.1" },
   "landsnip": { "android": 1, "name": "1.0" },
   "gallery": { "android": 2, "name": "1.0.0" }
 }
