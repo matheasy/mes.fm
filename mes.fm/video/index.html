@@ -450,7 +450,9 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#vd .vd-cl {position:absolute;left:4px;top:1px;right:4px;font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #000,0 0 3px #000;pointer-events:none;color:#fff;}
 	#vd .vd-fade {position:absolute;top:0;bottom:0;pointer-events:none;} #vd .vd-fade--in {left:0;background:linear-gradient(to bottom right,rgba(0,0,0,0.55) 50%,transparent 50%);} #vd .vd-fade--out {right:0;background:linear-gradient(to bottom left,rgba(0,0,0,0.55) 50%,transparent 50%);}
 	#vd .vd-xf {position:absolute;left:0;top:0;bottom:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,0.25) 0 4px,transparent 4px 8px);pointer-events:none;z-index:1;}
-	#vd .vd-playhead {position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#f43f5e;z-index:8;pointer-events:none;} #vd .vd-playhead i {position:absolute;top:0;left:-6px;border:7px solid transparent;border-top:9px solid #f43f5e;}
+	/* red with a white edge and a dark one outside it, so it shows on white slides, dark video, the green waveform and red / orange clips alike */
+	#vd .vd-playhead, html body.dark-mode #vd .vd-playhead {position:absolute;top:0;bottom:0;width:3px;margin-left:-1.5px;background:#ff1744;box-shadow:0 0 0 1px #fff,0 0 0 2px rgba(0,0,0,0.75),0 0 7px 2px rgba(255,23,68,0.55);z-index:8;pointer-events:none;}
+	#vd .vd-playhead i, html body.dark-mode #vd .vd-playhead i {position:absolute;top:0;left:50%;width:18px;height:17px;margin-left:-9px;border:0;background:#ff1744;clip-path:polygon(0 0,100% 0,100% 55%,50% 100%,0 55%);}
 	#vd .vd-markzone {position:absolute;top:26px;bottom:0;background:rgba(250,204,21,0.12);border-left:1px solid #facc15;border-right:1px solid #facc15;pointer-events:none;z-index:3;}
 	#vd .vd-dropline {position:absolute;top:0;bottom:0;width:2px;background:var(--vd-sel);z-index:9;pointer-events:none;}
 	#vd .vd-status {font-size:0.78em;color:var(--vd-dim);padding:0.25em 0.6em;background:var(--vd-panel);border-top:1px solid var(--vd-line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
@@ -510,7 +512,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	html body.dark-mode #vd .vd-clip {border:1px solid rgba(255,255,255,0.25);}
 	html body.dark-mode #vd .vd-fade--in {background:linear-gradient(to bottom right,rgba(0,0,0,0.55) 50%,transparent 50%);} html body.dark-mode #vd .vd-fade--out {background:linear-gradient(to bottom left,rgba(0,0,0,0.55) 50%,transparent 50%);}
 	html body.dark-mode #vd .vd-xf {background:repeating-linear-gradient(45deg,rgba(255,255,255,0.25) 0 4px,transparent 4px 8px);}
-	html body.dark-mode #vd .vd-playhead i {border-top:9px solid #f43f5e;} html body.dark-mode #vd .vd-markzone {border-left:1px solid #facc15;border-right:1px solid #facc15;}
+	html body.dark-mode #vd .vd-markzone {border-left:1px solid #facc15;border-right:1px solid #facc15;}
 	html body.dark-mode #vd .vd-modal {background:rgba(0,0,0,0.6);} html body.dark-mode #vd .vd-ghost {color:#00131f;}
 	html body.dark-mode #vd .vd-fx.is-on {border-color:#047857;} html body.dark-mode #vd .vd-linkrow {border:1px solid #1e4f72;}
 	#vd .vd-vgrip::after {content:"";position:absolute;top:0;bottom:0;left:-4px;right:-4px;}
@@ -1029,7 +1031,6 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode #vd .vd-fade--in{background:linear-gradient(to bottom right,rgba(82,82,82,0.55) 50%,transparent 50%)}
 	body.dark-mode #vd .vd-fade--out{background:linear-gradient(to bottom left,rgba(82,82,82,0.55) 50%,transparent 50%)}
 	body.dark-mode #vd .vd-xf{background:repeating-linear-gradient(45deg,rgba(26,26,26,0.25) 0 4px,transparent 4px 8px)}
-	body.dark-mode #vd .vd-playhead i{border-top:9px solid #c10b2a}
 	body.dark-mode #vd .vd-markzone{border-left:1px solid #c8a004;border-right:1px solid #c8a004}
 	body.dark-mode #vd .vd-modal{background:rgba(82,82,82,0.60)}
 	body.dark-mode #vd .vd-xvid{background:#525252}
@@ -1633,7 +1634,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/key-names.js?v=1" defer></script><script src="/main_js/tab-progress.js?v=1" defer></script><script src="/main_js/cloud-files.js?v=3" defer></script><script src="/main_js/select-search.js?v=1" defer></script><script src="/main_js/mic-pick.js?v=1" defer></script><script src="/main_js/vfx.js?v=1" defer></script><script src="/main_js/shader-art.js?v=1" defer></script><script src="/video/js/video.js?v=120" defer></script>
+	<script src="/main_js/key-names.js?v=1" defer></script><script src="/main_js/tab-progress.js?v=1" defer></script><script src="/main_js/cloud-files.js?v=3" defer></script><script src="/main_js/select-search.js?v=1" defer></script><script src="/main_js/mic-pick.js?v=1" defer></script><script src="/main_js/vfx.js?v=1" defer></script><script src="/main_js/shader-art.js?v=1" defer></script><script src="/video/js/video.js?v=121" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit
