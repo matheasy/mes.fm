@@ -1,0 +1,141 @@
+	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<div class="tu pl" id="pl">
+		<section class="pl-app" id="pl-app" aria-label="Plant care">
+			<div class="pl-top">
+				<div class="pl-tabs" role="tablist" aria-label="Plant care" id="pl-tabs">
+					<button type="button" role="tab" id="pl-t-mine" aria-controls="pl-p-mine" data-t="mine"><span aria-hidden="true">&#x1FAB4;</span> My plants <b class="pl-badge" id="pl-badge" hidden></b></button>
+					<button type="button" role="tab" id="pl-t-guide" aria-controls="pl-p-guide" data-t="guide"><span aria-hidden="true">&#x1F4D6;</span> Plant guide</button>
+					<button type="button" role="tab" id="pl-t-sick" aria-controls="pl-p-sick" data-t="sick"><span aria-hidden="true">&#x1F50D;</span> What&rsquo;s wrong?</button>
+					<button type="button" role="tab" id="pl-t-light" aria-controls="pl-p-light" data-t="light"><span aria-hidden="true">&#x2600;&#xFE0F;</span> Light &amp; pot</button>
+				</div>
+				<span class="pl-vb" id="pl-vb"></span>
+			</div>
+
+			<div class="pl-pane" role="tabpanel" id="pl-p-mine" aria-labelledby="pl-t-mine">
+				<div id="pl-today"></div>
+				<div class="pl-bar" id="pl-minebar">
+					<button type="button" class="tu-btn tu-btn--primary" id="pl-add">+ Add a plant</button>
+					<input type="search" class="tu-input pl-q" id="pl-mq" placeholder="Search my plants" aria-label="Search my plants" hidden>
+					<span class="tu-seg" id="pl-sort" role="group" aria-label="Sort by"><button type="button" data-v="next">Next check</button><button type="button" data-v="room">Room</button><button type="button" data-v="name">Name</button></span>
+				</div>
+				<div class="pl-grid" id="pl-mine"></div>
+				<div class="pl-cards" id="pl-tools">
+					<div class="tu-card">
+						<h3>Reminders</h3>
+						<p>Put the check days in your phone&rsquo;s calendar, or let this page tell you while it is open.</p>
+						<div class="pl-line"><label for="pl-at">Remind me at</label> <input type="time" class="tu-input pl-time" id="pl-at" value="09:00"></div>
+						<div class="pl-btns"><button type="button" class="tu-btn" id="pl-ics">&#x1F4C5; Calendar file</button><button type="button" class="tu-btn" id="pl-bell" aria-pressed="false">&#x1F514; Alerts on this page</button></div>
+						<p class="tu-note" id="pl-bellmsg">Open the calendar file on your phone. Gaps change as the page learns: download a new file now and then.</p>
+					</div>
+					<div class="tu-card">
+						<h3>Backup</h3>
+						<p>Your plants and photos stay in this browser. Save a file to keep them safe or to move them to another device.</p>
+						<div class="pl-btns" id="pl-files"><button type="button" class="tu-btn" id="pl-save">&#x2B07;&#xFE0E; Save a file</button><button type="button" class="tu-btn" id="pl-open">&#x2B06;&#xFE0E; Open a file</button><input type="file" id="pl-file" accept=".json,application/json" hidden></div>
+					</div>
+					<div class="tu-card">
+						<h3>Units and seasons</h3>
+						<div class="pl-line"><span>Units</span> <span class="tu-seg" id="pl-unit" role="group" aria-label="Units"><button type="button" data-v="f">&deg;F, inches</button><button type="button" data-v="c">&deg;C, cm</button></span></div>
+						<div class="pl-line"><span>I live</span> <span class="tu-seg" id="pl-south" role="group" aria-label="Half of the world"><button type="button" data-v="n">North of the equator</button><button type="button" data-v="s">South</button></span></div>
+						<p class="tu-note">Plants drink less in winter, so the gaps grow longer then.</p>
+					</div>
+				</div>
+			</div>
+
+			<div class="pl-pane" role="tabpanel" id="pl-p-guide" aria-labelledby="pl-t-guide" hidden>
+				<div class="pl-bar">
+					<input type="search" class="tu-input pl-q" id="pl-gq" placeholder="Search 64 house plants" aria-label="Search the plant guide">
+					<div class="tu-chips pl-filt" id="pl-filt" role="group" aria-label="Show only"></div>
+				</div>
+				<p class="tu-note" id="pl-gcount" role="status"></p>
+				<div class="pl-grid pl-grid--s" id="pl-guide"></div>
+			</div>
+
+			<div class="pl-pane" role="tabpanel" id="pl-p-sick" aria-labelledby="pl-t-sick" hidden>
+				<div class="pl-two">
+					<div>
+						<h2>1. What do you see?</h2>
+						<div class="pl-sym" id="pl-sym" role="group" aria-label="What do you see? Pick one or more"></div>
+						<h2>2. Help narrow it down</h2>
+						<div class="tu-field pl-which"><label for="pl-sp">Which plant?</label><select class="tu-select" id="pl-sp"></select></div>
+						<div id="pl-qs"></div>
+						<button type="button" class="tu-btn tu-btn--primary pl-jump" id="pl-jump" hidden></button>
+					</div>
+					<div>
+						<h2 id="pl-resh">Likely causes</h2>
+						<div id="pl-res" aria-live="polite"></div>
+						<div class="tu-card pl-ask" id="pl-ask">
+							<h3>&#x1F4F7; Ask with a photo</h3>
+							<p>Still not sure? Hand a photo and a ready question to MES AI. It opens in a new tab.</p>
+							<div class="pl-askrow"><button type="button" class="pl-drop" id="pl-aphoto"><span id="pl-apic">Choose or take a photo</span></button><input type="file" id="pl-afile" accept="image/*" hidden>
+							<textarea class="tu-input" id="pl-aq" rows="5" aria-label="Question for MES AI"></textarea></div>
+							<div class="pl-btns"><button type="button" class="tu-btn tu-btn--primary" id="pl-ago">Open in MES AI</button></div>
+							<p class="tu-note"><b>This is an AI&rsquo;s guess, not a checked fact.</b> It can be wrong. Nothing is sent until you press Send there. Pictures need one of the paid models: a few cents, and you see the price before you pay.</p>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="pl-pane" role="tabpanel" id="pl-p-light" aria-labelledby="pl-t-light" hidden>
+				<div class="pl-two">
+					<div class="tu-card">
+						<h2>How bright is this spot?</h2>
+						<div class="pl-line"><span>My window faces</span> <span class="tu-seg" id="pl-dir" role="group" aria-label="Window faces"><button type="button" data-v="N">North</button><button type="button" data-v="E">East</button><button type="button" data-v="S">South</button><button type="button" data-v="W">West</button></span></div>
+						<div class="pl-room" id="pl-room"></div>
+						<label class="pl-line" for="pl-ft"><span>Drag the plant, or slide: <b id="pl-ftv"></b> from the glass</span></label>
+						<input type="range" id="pl-ft" class="pl-range" min="0.5" max="25" step="0.5" value="4">
+						<label class="pl-check"><input type="checkbox" id="pl-block"> A tree, a building or a curtain is in the way</label>
+						<div class="pl-lout" id="pl-lout" role="status"></div>
+						<h3>Plants that like it here</h3>
+						<div class="pl-likes" id="pl-likes"></div>
+						<p class="tu-note">From the window table of <a href="https://extension.illinois.edu/houseplants/lighting" target="_blank" rel="noopener">Illinois Extension</a>. Light also changes with the season, the size of the window and dirt on the glass (<a href="https://extension.umd.edu/resource/natural-lighting-indoor-plants" target="_blank" rel="noopener">University of Maryland Extension</a>). South of the equator, north and south windows swap.</p>
+					</div>
+					<div class="tu-card">
+						<h2>Time for a bigger pot?</h2>
+						<div class="pl-pots" id="pl-pots"></div>
+						<label class="pl-line" for="pl-pot"><span>The pot is <b id="pl-potv"></b> wide at the top</span></label>
+						<input type="range" id="pl-pot" class="pl-range" min="2" max="16" step="0.5" value="6">
+						<h3>Do you see this?</h3>
+						<div id="pl-signs">
+							<label class="pl-check"><input type="checkbox" data-s="3"> Roots come out of the holes</label>
+							<label class="pl-check"><input type="checkbox" data-s="3"> Roots circle round and round the soil</label>
+							<label class="pl-check"><input type="checkbox" data-s="2"> It dries out much faster than before</label>
+							<label class="pl-check"><input type="checkbox" data-s="1"> It has not grown for a long time</label>
+						</div>
+						<div class="pl-lout" id="pl-potout" role="status"></div>
+						<ul class="pl-list">
+							<li>Spring is the best time.</li>
+							<li>The new pot needs holes. A much bigger pot stays wet too long and the roots can rot.</li>
+							<li>Clay pots dry faster than plastic ones.</li>
+							<li>Pour until water runs out of the bottom, then empty the saucer. Use water at room temperature.</li>
+						</ul>
+						<p class="tu-note">Sources: <a href="https://planttalk.colostate.edu/topics/houseplants/1316-houseplants-repotting/" target="_blank" rel="noopener">Colorado State University Extension</a>, <a href="https://extension.psu.edu/repotting-houseplants" target="_blank" rel="noopener">Penn State Extension</a>, <a href="https://hort.extension.wisc.edu/articles/houseplant-care/" target="_blank" rel="noopener">Wisconsin Horticulture</a>, <a href="https://www.rhs.org.uk/plants/types/houseplants/growing-guide" target="_blank" rel="noopener">RHS</a>. The amount of water is our own rough estimate: a quarter of the pot.</p>
+					</div>
+				</div>
+			</div>
+
+			<div class="pl-ov" id="pl-ov" hidden><div class="pl-dlg" id="pl-dlg" role="dialog" aria-modal="true" tabindex="-1"></div></div>
+			<div class="pl-toast" id="pl-toast" role="status" hidden></div>
+		</section>
+
+		<div class="tu-seo">
+			<h2>Free plant care: when to water, and what is wrong</h2>
+			<p>Add your house plants and see which ones need a look today. The page never says &ldquo;water now&rdquo;, because no calendar knows how wet your soil is. It says <b>check the soil</b>, you tell it what you found, and it learns the right gap for each plant. No account, no fee, no limit on plants.</p>
+			<h3>Questions</h3>
+			<dl>
+				<dt>How often should I water my house plants?</dt>
+				<dd>When the soil is as dry as that plant likes it, not on fixed days. Push a finger one or two inches into the soil, or lift the pot: a dry pot is light. Pot size, light and season change the gap a lot. That is why this page asks what you found and moves the next check.</dd>
+				<dt>Why are the leaves turning yellow?</dt>
+				<dd>Most often too much or too little water, so feel the soil first. Low light, hungry soil, pests and plain old age do it too. The &ldquo;What&rsquo;s wrong?&rdquo; tab puts the causes in order from your answers.</dd>
+				<dt>Which house plants are safe for cats and dogs?</dt>
+				<dd>Use the &ldquo;Safe for cats and dogs&rdquo; button in the guide. It shows only plants that the ASPCA or NC State Extension lists as not toxic. &ldquo;Not toxic&rdquo; still doesn&rsquo;t mean food: chewing any plant can upset a stomach. If your pet ate something harmful, call your vet or a poison line right away.</dd>
+				<dt>Where do the plant facts come from?</dt>
+				<dd>From the pages of university extension services, the Missouri Botanical Garden and the ASPCA, read for this guide and put in our own words. Every plant links to its sources. Where no source gave an answer, the guide leaves it out. The first gap between checks is our own guess, and it learns from you.</dd>
+				<dt>Can I get reminders on my phone?</dt>
+				<dd>Yes. &ldquo;Calendar file&rdquo; makes a file for your phone&rsquo;s own calendar with a repeating &ldquo;check the soil&rdquo; for every plant. Alerts from the page itself work only while it is open.</dd>
+				<dt>Is my list private?</dt>
+				<dd>Yes. Plants, notes and photos are kept in this browser and are not sent to us. Clearing the browser&rsquo;s data deletes them, so save a backup file.</dd>
+			</dl>
+			<p class="tu-note">The plant and problem pictures are drawings made with AI, to help you recognise a plant. They are not photos.</p>
+		</div>
+	</div>
+	<script src="/main_js/panel-view.js?v=1" defer></script>

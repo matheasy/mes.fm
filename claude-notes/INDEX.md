@@ -6,7 +6,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `911-3d.md`: MES 9/11 3D
 - `911spooks.md`: 9/11 Spooks hub; 9/11 Spooks Database; 9/11 Truth ↔ Spooks nav
 - `ads.md`: MES Ads money page; MES Premium income on /ads + hbd-no-ads mirror
-- `ai.md`: MES AI; MES AI: Auto, free first; MES AI: 🧭 Browser tasks + MES AI Helper extension; Improve this answer + dictation clean-up
+- `ai.md`: Pictures from other pages; MES AI; MES AI: Auto, free first; MES AI: 🧭 Browser tasks + MES AI Helper extension; Improve this answer + dictation clean-up
 - `aj-books.md`: Andrew Johnson's 9/11 books; AJ books low-res pictures
 - `animal-personality.md`: Animal Personality test
 - `app-screenshots.md`: MES App Store Screenshot Maker
@@ -128,6 +128,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `percentagecalculator.md`: Percentage Calculator in 5 more languages; Percentage Calculator SEO pass; Percentage Calculator kit: charts, smart boxes, columns, Fill window; Percentage Calculator scripts deferred; Percentage Calculator; Percentage Calculator on the App Store; Percentage language menu; 11th calculation: percent ...
 - `photo.md`: Photo Editor; Layer groups + comps; Shared ONNX helpers; Photo Editor round 3; Photo Editor round 4; Photo Editor round 5; Photo Editor round 2; Photo Editor: open GIMP .xcf; Photo Editor round 6; Photo Editor round 7; Photo Editor round 8; Photo Editor round 9; Photo Editor round 10; Photo Editor r...
 - `ping.md`: MES Ping Test
+- `plants.md`: MES Plant Care; Files; Facts rule; Ours, not sourced (say so on the page); Wording; Storage; Ask with a photo; Links; Pictures; Dark mode trap
 - `polls.md`: MES Polls; MES Polls Stats
 - `practice-tests.md`: MES Practice Tests
 - `primes.md`: MES Prime Numbers

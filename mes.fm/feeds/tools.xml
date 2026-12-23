@@ -5,13 +5,58 @@
   <link>https://mes.fm/tools</link>
   <description>New free calculators and tools on mes.fm.</description>
   <language>en</language>
-  <lastBuildDate>Wed, 23 Dec 2026 07:02:28 GMT</lastBuildDate>
+  <lastBuildDate>Wed, 23 Dec 2026 07:19:09 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/tools.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>New MES Calculators &amp; Tools</title><link>https://mes.fm/tools</link></image>
   <podcast:guid>d20538e6-7ed6-5439-8d17-06a28a7778f2</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>School Physics</title>
+    <link>https://mes.fm/school-physics</link>
+    <guid isPermaLink="true">https://mes.fm/school-physics</guid>
+    <pubDate>Wed, 23 Dec 2026 07:19:09 GMT</pubDate>
+    <category>Tools</category>
+    <description>Every GCSE, A-Level and high school physics topic with a simulator or calculator to try. Tick off what you know.</description>
+    <media:thumbnail url="https://mes.fm/img/school-physics-logo.png"/>
+  </item>
+  <item>
+    <title>Lens &amp; Mirror Simulator</title>
+    <link>https://mes.fm/lens-mirror-simulator</link>
+    <guid isPermaLink="true">https://mes.fm/lens-mirror-simulator</guid>
+    <pubDate>Wed, 23 Dec 2026 07:18:06 GMT</pubDate>
+    <category>Calculators</category>
+    <description>Drag an object in front of a lens or curved mirror and see the rays form the image: where it is, how big, real or virtual.</description>
+    <media:thumbnail url="https://mes.fm/img/lens-mirror-simulator-logo.png"/>
+  </item>
+  <item>
+    <title>Hooke&#x27;s Law &amp; Springs Simulator</title>
+    <link>https://mes.fm/hookes-law-simulator</link>
+    <guid isPermaLink="true">https://mes.fm/hookes-law-simulator</guid>
+    <pubDate>Wed, 23 Dec 2026 07:17:03 GMT</pubDate>
+    <category>Calculators</category>
+    <description>Hang masses on springs in series and parallel, plot force against extension, find the elastic limit, then let go and time the bounce.</description>
+    <media:thumbnail url="https://mes.fm/img/hookes-law-simulator-logo.png"/>
+  </item>
+  <item>
+    <title>Circuit Simulator</title>
+    <link>https://mes.fm/circuit-simulator</link>
+    <guid isPermaLink="true">https://mes.fm/circuit-simulator</guid>
+    <pubDate>Wed, 23 Dec 2026 07:15:57 GMT</pubDate>
+    <category>Calculators</category>
+    <description>Drag batteries, bulbs, resistors, switches and meters onto a board, join them with wires and watch the current flow. Every voltage and current shown.</description>
+    <media:thumbnail url="https://mes.fm/img/circuit-simulator-logo.png"/>
+  </item>
+  <item>
+    <title>Projectile Motion Simulator</title>
+    <link>https://mes.fm/projectile-motion-simulator</link>
+    <guid isPermaLink="true">https://mes.fm/projectile-motion-simulator</guid>
+    <pubDate>Wed, 23 Dec 2026 07:14:36 GMT</pubDate>
+    <category>Calculators</category>
+    <description>Drag an arrow to throw a ball. Range, height and time worked out step by step, with or without air, on Earth, the Moon or Mars.</description>
+    <media:thumbnail url="https://mes.fm/img/projectile-motion-simulator-logo.png"/>
+  </item>
   <item>
     <title>Shader Gallery (animated backgrounds)</title>
     <link>https://mes.fm/shaders</link>
@@ -416,51 +461,6 @@
     <category>Tools</category>
     <description>Chat with top AI models (Claude Sonnet and Opus) for coding, research and writing, and make pictures. See the price first, pay per message in HBD. No plan.</description>
     <media:thumbnail url="https://mes.fm/img/ai-logo.png"/>
-  </item>
-  <item>
-    <title>Voids &amp; Ductile Fracture Simulator</title>
-    <link>https://mes.fm/ductile-fracture-simulator</link>
-    <guid isPermaLink="true">https://mes.fm/ductile-fracture-simulator</guid>
-    <pubDate>Wed, 18 Nov 2026 22:10:50 GMT</pubDate>
-    <category>Calculators</category>
-    <description>Watch microscopic voids grow and link inside a necking bar until it cracks from the middle: cup and cone, dimples, triaxiality.</description>
-    <media:thumbnail url="https://mes.fm/img/ductile-fracture-simulator-logo.png"/>
-  </item>
-  <item>
-    <title>Click Speed Test</title>
-    <link>https://mes.fm/click-test</link>
-    <guid isPermaLink="true">https://mes.fm/click-test</guid>
-    <pubDate>Wed, 18 Nov 2026 18:25:10 GMT</pubDate>
-    <category>Tools</category>
-    <description>Clicks per second for mouse, taps (every finger counts) or Space bar; 1 to 100 s, chart, best scores, world record.</description>
-    <media:thumbnail url="https://mes.fm/img/click-test-logo.png"/>
-  </item>
-  <item>
-    <title>MES Mail</title>
-    <link>https://mes.fm/email</link>
-    <guid isPermaLink="true">https://mes.fm/email</guid>
-    <pubDate>Tue, 17 Nov 2026 22:34:38 GMT</pubDate>
-    <category>Tools</category>
-    <description>Quantum-safe encrypted email between Hive accounts: threads, replies, Sent folder and a classic memo reader. No server, no sign-up.</description>
-    <media:thumbnail url="https://mes.fm/img/email-logo.png"/>
-  </item>
-  <item>
-    <title>Package Tracker</title>
-    <link>https://mes.fm/tracking</link>
-    <guid isPermaLink="true">https://mes.fm/tracking</guid>
-    <pubDate>Mon, 16 Nov 2026 18:04:33 GMT</pubDate>
-    <category>Tools</category>
-    <description>Paste, scan or photograph any tracking number and open the right carrier’s tracking page: USPS, UPS, FedEx, DHL, Royal Mail, Canada Post and 50 more.</description>
-    <media:thumbnail url="https://mes.fm/img/tracking-logo.png"/>
-  </item>
-  <item>
-    <title>AI Image Upscaler</title>
-    <link>https://mes.fm/upscale</link>
-    <guid isPermaLink="true">https://mes.fm/upscale</guid>
-    <pubDate>Mon, 16 Nov 2026 17:57:05 GMT</pubDate>
-    <category>Tools</category>
-    <description>Make photos, anime and drawings 2x, 4x or 8x bigger, or 4K wide, with sharp AI detail. Runs in your browser: nothing is uploaded.</description>
-    <media:thumbnail url="https://mes.fm/img/upscale-logo.png"/>
   </item>
 </channel>
 </rss>

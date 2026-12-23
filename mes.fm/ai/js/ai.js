@@ -4233,9 +4233,10 @@
 	})();
 	// ?q= from another MES page (e.g. MES Bible's "Ask MES AI"): a fresh chat with the question typed in, ready to send (2026-12-15)
 	(function () {
-		var m = /[?&]q=([^&#]*)/.exec(location.search); if (!m) return;
-		var q = ""; try { q = decodeURIComponent(m[1].replace(/\+/g, " ")).slice(0, 8000).trim(); } catch (e) {}
-		try { history.replaceState(null, "", location.pathname + location.search.replace(/([?&])q=[^&#]*&?/, "$1").replace(/[?&]$/, "") + location.hash); } catch (e) {}
+		var m = /[?&]q=([^&#]*)/.exec(location.search), ho = /[?&]handoff=([\w-]+)/.exec(location.search); if (!m && !ho) return;
+		if (ho) takeHandoff(ho[1]);
+		var q = ""; m = m || ["", ""]; try { q = decodeURIComponent(m[1].replace(/\+/g, " ")).slice(0, 8000).trim(); } catch (e) {}
+		try { history.replaceState(null, "", location.pathname + location.search.replace(/([?&])q=[^&#]*&?/, "$1").replace(/([?&])handoff=[\w-]*&?/, "$1").replace(/[?&]$/, "") + location.hash); } catch (e) {}
 		if (!q) return;
 		showTab("chat");
 		if (cur().msgs.length) { newChat(); renderLog(); }
@@ -4243,5 +4244,15 @@
 		try { ta.focus({ preventScroll: true }); ta.scrollIntoView({ block: "center" }); } catch (e) {}
 		msg(T("Your question is in the box below: pick a model and press Send."), "ok");
 	})();
+	// ?handoff=<id>: pictures another MES page (Plant Care's "Ask with a photo") left in IndexedDB "mes-handoff", same format as image-converter/lib.js; read once, then deleted
+	function takeHandoff(id) {
+		try {
+			var r = indexedDB.open("mes-handoff", 1); r.onupgradeneeded = function () { r.result.createObjectStore("h"); };
+			r.onsuccess = function () {
+				var d = r.result, t = d.transaction("h", "readwrite"), st = t.objectStore("h"), g = st.get(id), got = null; g.onsuccess = function () { got = g.result; if (got) st.delete(id); };
+				t.oncomplete = function () { d.close(); if (got && got.files) addFiles(got.files.map(function (f) { return new File([f.blob], f.name || "picture.jpg", { type: f.type || "image/jpeg" }); })); };
+			};
+		} catch (e) {}
+	}
 	window.MESAIDebug = { isSendKey: isSendKey, S: S, status: status, send: send, mock: mock };
 })();

@@ -5,13 +5,58 @@
   <link>https://mes.fm</link>
   <description>New calculators, tools, posts, livestreams and videos from MES.</description>
   <language>en</language>
-  <lastBuildDate>Wed, 23 Dec 2026 07:02:28 GMT</lastBuildDate>
+  <lastBuildDate>Wed, 23 Dec 2026 07:19:09 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/everything.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>Everything new on MES</title><link>https://mes.fm</link></image>
   <podcast:guid>03507b1a-39b2-589d-a981-78282814b3f3</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>School Physics</title>
+    <link>https://mes.fm/school-physics</link>
+    <guid isPermaLink="true">https://mes.fm/school-physics</guid>
+    <pubDate>Wed, 23 Dec 2026 07:19:09 GMT</pubDate>
+    <category>Tools</category>
+    <description>Every GCSE, A-Level and high school physics topic with a simulator or calculator to try. Tick off what you know.</description>
+    <media:thumbnail url="https://mes.fm/img/school-physics-logo.png"/>
+  </item>
+  <item>
+    <title>Lens &amp; Mirror Simulator</title>
+    <link>https://mes.fm/lens-mirror-simulator</link>
+    <guid isPermaLink="true">https://mes.fm/lens-mirror-simulator</guid>
+    <pubDate>Wed, 23 Dec 2026 07:18:06 GMT</pubDate>
+    <category>Calculators</category>
+    <description>Drag an object in front of a lens or curved mirror and see the rays form the image: where it is, how big, real or virtual.</description>
+    <media:thumbnail url="https://mes.fm/img/lens-mirror-simulator-logo.png"/>
+  </item>
+  <item>
+    <title>Hooke&#x27;s Law &amp; Springs Simulator</title>
+    <link>https://mes.fm/hookes-law-simulator</link>
+    <guid isPermaLink="true">https://mes.fm/hookes-law-simulator</guid>
+    <pubDate>Wed, 23 Dec 2026 07:17:03 GMT</pubDate>
+    <category>Calculators</category>
+    <description>Hang masses on springs in series and parallel, plot force against extension, find the elastic limit, then let go and time the bounce.</description>
+    <media:thumbnail url="https://mes.fm/img/hookes-law-simulator-logo.png"/>
+  </item>
+  <item>
+    <title>Circuit Simulator</title>
+    <link>https://mes.fm/circuit-simulator</link>
+    <guid isPermaLink="true">https://mes.fm/circuit-simulator</guid>
+    <pubDate>Wed, 23 Dec 2026 07:15:57 GMT</pubDate>
+    <category>Calculators</category>
+    <description>Drag batteries, bulbs, resistors, switches and meters onto a board, join them with wires and watch the current flow. Every voltage and current shown.</description>
+    <media:thumbnail url="https://mes.fm/img/circuit-simulator-logo.png"/>
+  </item>
+  <item>
+    <title>Projectile Motion Simulator</title>
+    <link>https://mes.fm/projectile-motion-simulator</link>
+    <guid isPermaLink="true">https://mes.fm/projectile-motion-simulator</guid>
+    <pubDate>Wed, 23 Dec 2026 07:14:36 GMT</pubDate>
+    <category>Calculators</category>
+    <description>Drag an arrow to throw a ball. Range, height and time worked out step by step, with or without air, on Earth, the Moon or Mars.</description>
+    <media:thumbnail url="https://mes.fm/img/projectile-motion-simulator-logo.png"/>
+  </item>
   <item>
     <title>Shader Gallery (animated backgrounds)</title>
     <link>https://mes.fm/shaders</link>
@@ -686,51 +731,6 @@
     <category>Hutchison Effect</category>
     <description>In this video I have uploaded a rare May 14, 1993 presentation of the Hutchison Effect and its history by Professional Engineer George Hathaway, a business…</description>
     <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23uFRQ9rBT8SgFqiZKinXqjUi8eACNQSQopk5DCk5XjwfUShqNuZrHgHqY322g51Y1dSx.jpeg"/>
-  </item>
-  <item>
-    <title>MES Hanging out with John Hutchison in the Lab!</title>
-    <link>https://mes.fm/mes-hutchison-lab</link>
-    <guid isPermaLink="true">https://mes.fm/mes-hutchison-lab</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>Hutchison Effect</category>
-    <description>In this video, John Hutchison, Mr. EVO, and I explore his lab, documents, and operate various electromagnetic and radio wave equipment.</description>
-    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23xp3xvJntnHm8hnDkvKRUHVPZLQ6MnJqe7bSY8uQk3Fc3gBM2ApR7VMhNH6AT7ewABe4.jpeg"/>
-  </item>
-  <item>
-    <title>John Hutchison Interview on the Elaine Smitha Show (1994): The Hutchison Effect</title>
-    <link>https://mes.fm/hutchison-elaine-smitha-1994</link>
-    <guid isPermaLink="true">https://mes.fm/hutchison-elaine-smitha-1994</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>Hutchison Effect</category>
-    <description>ln this video I have uploaded another very rare 1994 interview of John Hutchison on the Elaine Smitha Show titled: The Hutchison Effect Exciting the…</description>
-    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23tbrij4LhcjoC8vZTX69q7ZidGBR1i2Nbxx1mpf2q82LNCtcjJL6VYnU65tYZrrmWr63.jpeg"/>
-  </item>
-  <item>
-    <title>John Hutchison Interview on the Elaine Smitha Show (2000): Levitation</title>
-    <link>https://mes.fm/hutchison-elaine-smitha-levitation</link>
-    <guid isPermaLink="true">https://mes.fm/hutchison-elaine-smitha-levitation</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>Hutchison Effect</category>
-    <description>In this video I have uploaded a rare 2000 interview of John Hutchison on the Elaine Smith Show titled: Levitation Anti Gravity Research.</description>
-    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23xATjo4sfsJvzMiEwYyFembNHLLfi12WkLGoovdVy16MZuQZjVaMF4q1cfqMDdLAoL9R.jpeg"/>
-  </item>
-  <item>
-    <title>John Hutchison Interview on the Elaine Smitha Show (2000): Discoveries in Zero Point Energy</title>
-    <link>https://mes.fm/hutchison-elaine-smitha-zero-point</link>
-    <guid isPermaLink="true">https://mes.fm/hutchison-elaine-smitha-zero-point</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>Hutchison Effect</category>
-    <description>In this video I have uploaded a rare 2000 interview of John Hutchison on the Elaine Smith Show titled: Discoveries in Zero Point Energy: Power for Nothing.</description>
-    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23uQtscz75HzYZsBhWm9C4ssAJKnaNGKNvVebGX1bxPCgctmFneFYkK6zAftUP47fU25H.JPEG"/>
-  </item>
-  <item>
-    <title>John Hutchison Interview on the Elaine Smitha Show (2000): What&#x27;s New in Free Energy?</title>
-    <link>https://mes.fm/hutchison-elaine-smitha-free-energy</link>
-    <guid isPermaLink="true">https://mes.fm/hutchison-elaine-smitha-free-energy</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>Hutchison Effect</category>
-    <description>In this video I have uploaded a very rare 2000 interview of John Hutchison on the Elaine Smith Show titled: What&#x27;s New in Free Energy?</description>
-    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23zS5715FWbR8X6wLbSCMUzu92fZrBiKLfieMGeDfvyrdWuoZmdW1ZPB66f9H4YWEb9SU.jpeg"/>
   </item>
 </channel>
 </rss>

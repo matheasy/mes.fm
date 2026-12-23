@@ -9,33 +9,33 @@
    "group": "site",
    "url": "https://mes.fm/feeds/everything.xml",
    "count": 80,
-   "updated": "2026-12-23T00:02:28-07:00",
-   "newest": "Shader Gallery (animated backgrounds)",
+   "updated": "2026-12-23T00:19:09-07:00",
+   "newest": "School Physics",
    "latest": [
     {
-     "t": "Shader Gallery (animated backgrounds)",
-     "l": "https://mes.fm/shaders",
+     "t": "School Physics",
+     "l": "https://mes.fm/school-physics",
      "d": "2026-12-23"
     },
     {
-     "t": "New punching bag world record wow 🥊🥊🥊",
-     "l": "https://mes.fm/punching-bag-record",
-     "d": "2026-12-22"
+     "t": "Lens & Mirror Simulator",
+     "l": "https://mes.fm/lens-mirror-simulator",
+     "d": "2026-12-23"
     },
     {
-     "t": "Weather Forecast in Plain Words",
-     "l": "https://mes.fm/weather",
-     "d": "2026-12-22"
+     "t": "Hooke's Law & Springs Simulator",
+     "l": "https://mes.fm/hookes-law-simulator",
+     "d": "2026-12-23"
     },
     {
-     "t": "Optical Illusions",
-     "l": "https://mes.fm/optical-illusions",
-     "d": "2026-12-21"
+     "t": "Circuit Simulator",
+     "l": "https://mes.fm/circuit-simulator",
+     "d": "2026-12-23"
     },
     {
-     "t": "Paste",
-     "l": "https://mes.fm/paste",
-     "d": "2026-12-21"
+     "t": "Projectile Motion Simulator",
+     "l": "https://mes.fm/projectile-motion-simulator",
+     "d": "2026-12-23"
     }
    ]
   },
@@ -48,33 +48,33 @@
    "group": "site",
    "url": "https://mes.fm/feeds/tools.xml",
    "count": 50,
-   "updated": "2026-12-23T00:02:28-07:00",
-   "newest": "Shader Gallery (animated backgrounds)",
+   "updated": "2026-12-23T00:19:09-07:00",
+   "newest": "School Physics",
    "latest": [
     {
-     "t": "Shader Gallery (animated backgrounds)",
-     "l": "https://mes.fm/shaders",
+     "t": "School Physics",
+     "l": "https://mes.fm/school-physics",
      "d": "2026-12-23"
     },
     {
-     "t": "Weather Forecast in Plain Words",
-     "l": "https://mes.fm/weather",
-     "d": "2026-12-22"
+     "t": "Lens & Mirror Simulator",
+     "l": "https://mes.fm/lens-mirror-simulator",
+     "d": "2026-12-23"
     },
     {
-     "t": "Optical Illusions",
-     "l": "https://mes.fm/optical-illusions",
-     "d": "2026-12-21"
+     "t": "Hooke's Law & Springs Simulator",
+     "l": "https://mes.fm/hookes-law-simulator",
+     "d": "2026-12-23"
     },
     {
-     "t": "Paste",
-     "l": "https://mes.fm/paste",
-     "d": "2026-12-21"
+     "t": "Circuit Simulator",
+     "l": "https://mes.fm/circuit-simulator",
+     "d": "2026-12-23"
     },
     {
-     "t": "Dyeburst",
-     "l": "https://mes.fm/dyeburst",
-     "d": "2026-12-21"
+     "t": "Projectile Motion Simulator",
+     "l": "https://mes.fm/projectile-motion-simulator",
+     "d": "2026-12-23"
     }
    ]
   },
