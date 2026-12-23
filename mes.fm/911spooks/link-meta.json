@@ -174,7 +174,16 @@
   "https://mes.fm/david-hughes-ai-ambulance": {
     "image": "https://mes.fm/david-hughes-ai-ambulance/img/og-ambulance.jpg",
     "watchLinks": [],
-    "namedLinks": []
+    "namedLinks": [
+      {
+        "label": "Hive",
+        "href": "https://peakd.com/hive-113182/@mestruth/david-hughes-fake-911-response-with-fake-ai-images-g6p"
+      },
+      {
+        "label": "Earlier",
+        "href": "https://mes.fm/david-hughes-fetzer-2.0"
+      }
+    ]
   },
   "https://mes.fm/david-hughes-fetzer-2.0": {
     "image": "https://mes.fm/david-hughes-fetzer-2.0/img/hurricane-meme-og.jpg",

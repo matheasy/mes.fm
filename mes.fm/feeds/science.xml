@@ -13,6 +13,15 @@
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
   <item>
+    <title>Francis McCabe’s 88X Torque Over-Unity Oscillating Gyro Piston Prototype</title>
+    <link>https://mes.fm/mccabe-88x-torque-gyro-piston</link>
+    <guid isPermaLink="true">https://mes.fm/mccabe-88x-torque-gyro-piston</guid>
+    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
+    <category>Science</category>
+    <description>Amazing demonstration by the late great Francis McCabe showing his oscillating gyro piston prototype that can produce 88 times torque over unity!</description>
+    <media:thumbnail url="https://i.ytimg.com/vi/rJ7ag17LxA8/maxresdefault.jpg"/>
+  </item>
+  <item>
     <title>🔥#MESScience 4: Review of COVID-19 &quot;Virus&quot; Isolation Paper</title>
     <link>https://mes.fm/messcience-4-covid-isolation-paper</link>
     <guid isPermaLink="true">https://mes.fm/messcience-4-covid-isolation-paper</guid>

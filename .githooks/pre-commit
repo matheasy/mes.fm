@@ -32,4 +32,8 @@ fi
 if git diff --cached --name-only | grep -qE '^mes\.fm/((tools|calculators|mobile-apps)\.html|browser/index\.html)$'; then
   python3 build_all_apps.py --apply >/dev/null 2>&1 && git add mes.fm/all.html mes.fm/games.html mes.fm/simulators.html
 fi
+# The hubs' All Content pages (mes.fm/<hub>-all) must list every mirror on their topic: only warns, never blocks (check_hub_all.py)
+if git diff --cached --name-only | grep -qE '^mes\.fm/([^/]+/index\.html|[^/]+/sections\.mjs)$'; then
+  python3 check_hub_all.py 2>/dev/null | grep -v '^All pages are complete' >&2
+fi
 exit 0

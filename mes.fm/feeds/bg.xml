@@ -5,22 +5,13 @@
   <link>https://mes.fm/bg</link>
   <description>New MES Bob Greenyer posts on mes.fm.</description>
   <language>en</language>
-  <lastBuildDate>Wed, 23 Dec 2026 06:02:11 GMT</lastBuildDate>
+  <lastBuildDate>Mon, 14 Dec 2026 07:19:20 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/bg.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>MES Bob Greenyer Posts</title><link>https://mes.fm/bg</link></image>
   <podcast:guid>e23e2d5e-2c6e-5b46-ad4a-3be37643dc48</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
-  <item>
-    <title>Dr. Judy Wood asks: What does a dust baggie have to do with what happened to the towers on 9/11?</title>
-    <link>https://mes.fm/judy-wood-asks-dust-baggie</link>
-    <guid isPermaLink="true">https://mes.fm/judy-wood-asks-dust-baggie</guid>
-    <pubDate>Wed, 23 Dec 2026 06:02:11 GMT</pubDate>
-    <category>Bob Greenyer</category>
-    <description>Dr. Judy Wood asks what a dust baggie has to do with what happened to the towers on 9/11: a short clip from the 9/11 Observable Evidence video, with sources.</description>
-    <media:thumbnail url="https://i.ytimg.com/vi/5OHeLE6DiM8/maxresdefault.jpg"/>
-  </item>
   <item>
     <title>Bob Greenyer &quot;analyzing&quot; MH370 cartoons vs MES analyzing MH370 cartoons</title>
     <link>https://mes.fm/bg-mh370-cartoons-vs-mes</link>
@@ -47,6 +38,15 @@
     <category>Bob Greenyer</category>
     <description>MES Livestream 137: Stream notes: Clips taken from: Judy Collins – Send in the Clowns: Caller Steve from Florida: Norman Swanepoel aka 9/11 Revisionist on…</description>
     <media:thumbnail url="https://i.ytimg.com/vi/7ZzSGG0wwso/maxresdefault.jpg"/>
+  </item>
+  <item>
+    <title>Dr. Judy Wood asks: What does a dust baggie have to do with what happened to the towers on 9/11?</title>
+    <link>https://mes.fm/judy-wood-dust-baggie-question</link>
+    <guid isPermaLink="true">https://mes.fm/judy-wood-dust-baggie-question</guid>
+    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
+    <category>Bob Greenyer</category>
+    <description>Dr. Judy Wood asks what a dust baggie has to do with what happened to the towers on 9/11: a short clip from the 9/11 Observable Evidence video, with sources.</description>
+    <media:thumbnail url="https://i.ytimg.com/vi/5OHeLE6DiM8/maxresdefault.jpg"/>
   </item>
   <item>
     <title>Bob Greenyer makes a complete clown of himself as he tries to &quot;explain&quot; Dr. Judy Wood&#x27;s book cover 🤡</title>

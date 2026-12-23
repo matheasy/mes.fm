@@ -10,7 +10,7 @@ export const SECTIONS = [
     id: "djw-posts",
     title: "Posts",
     items: [
-  { title: "Dr. Judy Wood asks: What does a dust baggie have to do with what happened to the towers on 9/11?", image: "https://i.ytimg.com/vi/5OHeLE6DiM8/maxresdefault.jpg", links: [["YouTube", "https://www.youtube.com/watch?v=5OHeLE6DiM8"], ["Notes", "https://mes.fm/judy-wood-asks-dust-baggie"], ["Hive", "https://peakd.com/@mestruth/dr-judy-wood-asks-what-does-584"], ["3Speak", "https://3speak.tv/watch?v=mestruth/dr-judy-wood-asks-what-does-584"], ["Telegram", "https://t.me/meslinks/35229"]] },
+  { title: "Dr. Judy Wood asks: What does a dust baggie have to do with what happened to the towers on 9/11?", image: "https://i.ytimg.com/vi/5OHeLE6DiM8/maxresdefault.jpg", links: [["YouTube", "https://www.youtube.com/watch?v=5OHeLE6DiM8"], ["Notes", "https://mes.fm/judy-wood-dust-baggie-question"], ["Hive", "https://peakd.com/@mestruth/dr-judy-wood-asks-what-does-584"], ["3Speak", "https://3speak.tv/watch?v=mestruth/dr-judy-wood-asks-what-does-584"], ["Telegram", "https://t.me/meslinks/35229"]] },
   { title: "Richard Gage: \"We Are Necessarily Gatekeepers\" of 9/11 Truth 🤡", image: "https://mes.fm/richard-gage-gatekeeper/img/poster.jpg", links: [["mes.fm", "https://mes.fm/richard-gage-gatekeeper"], ["Hive", "https://peakd.com/@mestruth/richard-gage-we-are-necessa-456"]] },
   { title: "Dr. Judy Wood's Rebuttal to All the “Debunkers”", image: "https://mes.fm/judy-wood-rebuttal/img/judy-wood-rebuttal.jpg", links: [["mes.fm", "https://mes.fm/judy-wood-rebuttal"]] },
   { title: "Bob Greenyer's Claims About Dr. Judy Wood & 9/11", image: "https://mes.fm/img/bg-logo-big.jpg", links: [["mes.fm", "https://mes.fm/bg-notes"]] },

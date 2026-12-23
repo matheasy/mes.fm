@@ -52,7 +52,7 @@ PART = {"experiments": "MES Experiments", "antigravity": "MES Anti-Gravity", "fr
 TITLE_FIX = {"experiments-55-faradays-paradox-individual-magnets": "#MESExperiments 55: Faraday's Paradox using Individual Magnets"}
 
 # hand-written meta descriptions, for posts whose text is only a list of links
-DESC = {"judy-wood-asks-dust-baggie": "Dr. Judy Wood asks what a dust baggie has to do with what happened to the towers on 9/11: a short clip from the 9/11 Observable Evidence video, with sources."}
+DESC = {"judy-wood-dust-baggie-question": "Dr. Judy Wood asks what a dust baggie has to do with what happened to the towers on 9/11: a short clip from the 9/11 Observable Evidence video, with sources."}
 
 
 def hive(method, params):

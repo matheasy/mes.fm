@@ -9,14 +9,9 @@
    "group": "site",
    "url": "https://mes.fm/feeds/everything.xml",
    "count": 80,
-   "updated": "2026-12-22T23:02:11-07:00",
-   "newest": "Dr. Judy Wood asks: What does a dust baggie have to do with what happened to the towers on 9/11?",
+   "updated": "2026-12-22T20:37:09-07:00",
+   "newest": "New punching bag world record wow 🥊🥊🥊",
    "latest": [
-    {
-     "t": "Dr. Judy Wood asks: What does a dust baggie have to do with what happened to the towers on 9/11?",
-     "l": "https://mes.fm/judy-wood-asks-dust-baggie",
-     "d": "2026-12-22"
-    },
     {
      "t": "New punching bag world record wow 🥊🥊🥊",
      "l": "https://mes.fm/punching-bag-record",
@@ -35,6 +30,11 @@
     {
      "t": "Paste",
      "l": "https://mes.fm/paste",
+     "d": "2026-12-21"
+    },
+    {
+     "t": "Dyeburst",
+     "l": "https://mes.fm/dyeburst",
      "d": "2026-12-21"
     }
    ]
@@ -87,14 +87,9 @@
    "group": "site",
    "url": "https://mes.fm/feeds/posts.xml",
    "count": 50,
-   "updated": "2026-12-22T23:02:11-07:00",
-   "newest": "Dr. Judy Wood asks: What does a dust baggie have to do with what happened to the towers on 9/11?",
+   "updated": "2026-12-22T20:37:09-07:00",
+   "newest": "New punching bag world record wow 🥊🥊🥊",
    "latest": [
-    {
-     "t": "Dr. Judy Wood asks: What does a dust baggie have to do with what happened to the towers on 9/11?",
-     "l": "https://mes.fm/judy-wood-asks-dust-baggie",
-     "d": "2026-12-22"
-    },
     {
      "t": "New punching bag world record wow 🥊🥊🥊",
      "l": "https://mes.fm/punching-bag-record",
@@ -109,6 +104,11 @@
      "t": "Jerm Warfare says he's not a 9/11 spook (he is)",
      "l": "https://mes.fm/jerm-warfare-911-spook",
      "d": "2026-12-17"
+    },
+    {
+     "t": "Dr. Judy Wood asks: What does a dust baggie have to do with what happened to the towers on 9/11?",
+     "l": "https://mes.fm/judy-wood-dust-baggie-question",
+     "d": "2026-12-14"
     },
     {
      "t": "Part 36: Dr. Judy 2007 Lecture - 9/11: The New Hiroshima",
@@ -243,18 +243,18 @@
    "group": "hub",
    "url": "https://mes.fm/feeds/911.xml",
    "count": 50,
-   "updated": "2026-12-22T23:02:11-07:00",
-   "newest": "Dr. Judy Wood asks: What does a dust baggie have to do with what happened to the towers on 9/11?",
+   "updated": "2026-12-18T23:31:15-07:00",
+   "newest": "Gen. Wesley Clark Warns of a \"9/11 of AI\" in 2027 + His 2007 \"7 Countries in 5 Years\" Memo",
    "latest": [
-    {
-     "t": "Dr. Judy Wood asks: What does a dust baggie have to do with what happened to the towers on 9/11?",
-     "l": "https://mes.fm/judy-wood-asks-dust-baggie",
-     "d": "2026-12-22"
-    },
     {
      "t": "Gen. Wesley Clark Warns of a \"9/11 of AI\" in 2027 + His 2007 \"7 Countries in 5 Years\" Memo",
      "l": "https://mes.fm/wesley-clark-ai-911-2027",
      "d": "2026-12-18"
+    },
+    {
+     "t": "Dr. Judy Wood asks: What does a dust baggie have to do with what happened to the towers on 9/11?",
+     "l": "https://mes.fm/judy-wood-dust-baggie-question",
+     "d": "2026-12-14"
     },
     {
      "t": "Part 36: Dr. Judy 2007 Lecture - 9/11: The New Hiroshima",
@@ -282,18 +282,18 @@
    "group": "hub",
    "url": "https://mes.fm/feeds/911spooks.xml",
    "count": 25,
-   "updated": "2026-12-22T23:02:11-07:00",
-   "newest": "Dr. Judy Wood asks: What does a dust baggie have to do with what happened to the towers on 9/11?",
+   "updated": "2026-12-17T14:48:35-07:00",
+   "newest": "Jerm Warfare says he's not a 9/11 spook (he is)",
    "latest": [
-    {
-     "t": "Dr. Judy Wood asks: What does a dust baggie have to do with what happened to the towers on 9/11?",
-     "l": "https://mes.fm/judy-wood-asks-dust-baggie",
-     "d": "2026-12-22"
-    },
     {
      "t": "Jerm Warfare says he's not a 9/11 spook (he is)",
      "l": "https://mes.fm/jerm-warfare-911-spook",
      "d": "2026-12-17"
+    },
+    {
+     "t": "Dr. Judy Wood asks: What does a dust baggie have to do with what happened to the towers on 9/11?",
+     "l": "https://mes.fm/judy-wood-dust-baggie-question",
+     "d": "2026-12-14"
     },
     {
      "t": "Richard Gage chose 9/11 disinfo over his marriage",
@@ -398,10 +398,15 @@
    "medium": "blog",
    "group": "hub",
    "url": "https://mes.fm/feeds/science.xml",
-   "count": 20,
+   "count": 21,
    "updated": "2026-12-14T00:19:20-07:00",
-   "newest": "🔥#MESScience 4: Review of COVID-19 \"Virus\" Isolation Paper",
+   "newest": "Francis McCabe’s 88X Torque Over-Unity Oscillating Gyro Piston Prototype",
    "latest": [
+    {
+     "t": "Francis McCabe’s 88X Torque Over-Unity Oscillating Gyro Piston Prototype",
+     "l": "https://mes.fm/mccabe-88x-torque-gyro-piston",
+     "d": "2026-12-14"
+    },
     {
      "t": "🔥#MESScience 4: Review of COVID-19 \"Virus\" Isolation Paper",
      "l": "https://mes.fm/messcience-4-covid-isolation-paper",
@@ -420,11 +425,6 @@
     {
      "t": "🔥#MESScience 1: How Does a Powerball Gyroscope Work? + Gyros Are Inverted Pendulums",
      "l": "https://mes.fm/messcience-1-powerball-gyroscope",
-     "d": "2026-12-14"
-    },
-    {
-     "t": "The Magnetic Field Resembles the Electric Field of 2 Bound Charges",
-     "l": "https://mes.fm/magnetic-field-bound-charges",
      "d": "2026-12-14"
     }
    ]
@@ -477,14 +477,9 @@
    "group": "hub",
    "url": "https://mes.fm/feeds/bg.xml",
    "count": 14,
-   "updated": "2026-12-22T23:02:11-07:00",
-   "newest": "Dr. Judy Wood asks: What does a dust baggie have to do with what happened to the towers on 9/11?",
+   "updated": "2026-12-14T00:19:20-07:00",
+   "newest": "Bob Greenyer \"analyzing\" MH370 cartoons vs MES analyzing MH370 cartoons",
    "latest": [
-    {
-     "t": "Dr. Judy Wood asks: What does a dust baggie have to do with what happened to the towers on 9/11?",
-     "l": "https://mes.fm/judy-wood-asks-dust-baggie",
-     "d": "2026-12-22"
-    },
     {
      "t": "Bob Greenyer \"analyzing\" MH370 cartoons vs MES analyzing MH370 cartoons",
      "l": "https://mes.fm/bg-mh370-cartoons-vs-mes",
@@ -498,6 +493,11 @@
     {
      "t": "Trailer for MES Livestream 137: Send in the 9/11 Disinfo Clowns",
      "l": "https://mes.fm/livestream-137-trailer-911-disinfo-clowns",
+     "d": "2026-12-14"
+    },
+    {
+     "t": "Dr. Judy Wood asks: What does a dust baggie have to do with what happened to the towers on 9/11?",
+     "l": "https://mes.fm/judy-wood-dust-baggie-question",
      "d": "2026-12-14"
     },
     {

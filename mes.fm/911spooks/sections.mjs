@@ -35,7 +35,7 @@ export const SECTIONS = [
     id: "911spooks-videos",
     title: "Videos",
     items: [
-      { title: "Dr. Judy Wood asks: What does a dust baggie have to do with what happened to the towers on 9/11?", image: "https://i.ytimg.com/vi/5OHeLE6DiM8/maxresdefault.jpg", links: [["YouTube", "https://www.youtube.com/watch?v=5OHeLE6DiM8"], ["Notes", "https://mes.fm/judy-wood-asks-dust-baggie"], ["Hive", "https://peakd.com/@mestruth/dr-judy-wood-asks-what-does-584"], ["3Speak", "https://3speak.tv/watch?v=mestruth/dr-judy-wood-asks-what-does-584"], ["Telegram", "https://t.me/meslinks/35229"]], who: "bob revisionist" },
+      { title: "Dr. Judy Wood asks: What does a dust baggie have to do with what happened to the towers on 9/11?", image: "https://i.ytimg.com/vi/5OHeLE6DiM8/maxresdefault.jpg", links: [["YouTube", "https://www.youtube.com/watch?v=5OHeLE6DiM8"], ["Notes", "https://mes.fm/judy-wood-dust-baggie-question"], ["Hive", "https://peakd.com/@mestruth/dr-judy-wood-asks-what-does-584"], ["3Speak", "https://3speak.tv/watch?v=mestruth/dr-judy-wood-asks-what-does-584"], ["Telegram", "https://t.me/meslinks/35229"]], who: "bob revisionist" },
       { href: "https://mes.fm/james-corbett-judy-wood-questions", title: "James Corbett dodging questions about Dr. Judy Wood \ud83e\udd21\ud83d\ude24", who: "corbett" },
       { href: "https://mes.fm/richard-gage-gatekeeper", title: "Richard Gage: \"We Are Necessarily Gatekeepers\" of 9/11 Truth 🤡" },
       { href: "https://mes.fm/richard-gage-flat-earth", title: "Mr. Richard Gage Doesn't Know if the Earth Is Round or Flat" },

@@ -2,6 +2,8 @@
 // (the older copies in math/, experiments/, pg/ and livestreams/ predate it and carry their own). Items get `cats` from withCats()
 // (a title regex per category, or explicit `item.who` ids from the section file) and an optional `kw` string that is searched too
 // (names that are not in the title). A section with `filter: []` gets the search box only.
+import { itemKey, related, strays } from "./all-extra.mjs";
+
 export const FILTER_CSS = `/* Search box + category chips (same look as the chips on mes.fm/calculators). */
 .ls-filter { margin: 0 0 1em; }
 .ls-filter input {
@@ -167,7 +169,7 @@ export function addAllPage(SECTIONS, PAGES, { hub, name, iconVersion = 1, withSe
     let n = 0;
     for (const item of sec.items) {
       if (item.standalone) continue;
-      const key = item.href || (item.links && item.links[0] && item.links[0][1]) || item.title;
+      const key = itemKey(item);
       const have = byKey.get(key);
       if (have) { if (!have.cats.split(" ").includes(chip.id)) have.cats += " " + chip.id; n++; continue; }
       byKey.set(key, { ...item, cats: chip.id, kw: [item.kw, chip.label].filter(Boolean).join(" ") });
@@ -175,12 +177,16 @@ export function addAllPage(SECTIONS, PAGES, { hub, name, iconVersion = 1, withSe
     }
     if (n) chips.push(chip);
   }
-  for (const m of more) {
+  // the sub-hubs' lists, then every other mirror page that belongs here (shared/all-extra.mjs), so this page misses nothing
+  const extra = [...related(hub), ...more];
+  const known = new Set([...byKey.values(), ...extra.flatMap((m) => m.items)].flatMap((i) => [itemKey(i), ...(i.links || []).map((l) => l[1])]));
+  extra.push({ id: "more", label: "More", items: strays(hub, known) });
+  for (const m of extra) {
     const chip = { id: "s-" + m.id, label: m.label };
     let n = 0;
     for (const item of m.items) {
       if (item.standalone) continue;
-      const key = item.href || (item.links && item.links[0] && item.links[0][1]) || item.title;
+      const key = itemKey(item);
       const have = byKey.get(key);
       if (have) { if (!have.cats.split(" ").includes(chip.id)) have.cats += " " + chip.id; n++; continue; }
       const { cats, ...rest } = item;
@@ -191,23 +197,23 @@ export function addAllPage(SECTIONS, PAGES, { hub, name, iconVersion = 1, withSe
   }
   const items = [...byKey.values()];
   if (withSectionChips) {
-    const extra = [];
+    const secChips = [];
     for (const p of pages) {
       const sec = SECTIONS.find((s) => s.id === p.sectionId);
       for (const item of sec.items) {
         if (item.standalone || !item.cats) continue;
-        const key = item.href || (item.links && item.links[0] && item.links[0][1]) || item.title;
+        const key = itemKey(item);
         const have = byKey.get(key);
         for (const c of item.cats.split(" ")) {
           if (c === "other" || c === "all") continue;
           if (!have.cats.split(" ").includes(c)) have.cats += " " + c;
           const f = (sec.filter || []).find((x) => x.id === c);
-          if (f && !extra.some((x) => x.id === c)) extra.push(f);
+          if (f && !secChips.some((x) => x.id === c)) secChips.push(f);
         }
       }
     }
     const order = pages.flatMap((p) => (SECTIONS.find((s) => s.id === p.sectionId).filter || []).map((f) => f.id));
-    chips.push(...extra.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id)));
+    chips.push(...secChips.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id)));
   }
   SECTIONS.push({ id: `${hub}-all`, title: "All Content", items, filter: chips, filterPlaceholder: `Search everything in ${name}…`, lpAlways: true });
   PAGES.unshift({

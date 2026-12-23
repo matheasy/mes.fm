@@ -5,22 +5,13 @@
   <link>https://mes.fm</link>
   <description>New calculators, tools, posts, livestreams and videos from MES.</description>
   <language>en</language>
-  <lastBuildDate>Wed, 23 Dec 2026 06:02:11 GMT</lastBuildDate>
+  <lastBuildDate>Wed, 23 Dec 2026 03:37:09 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/everything.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>Everything new on MES</title><link>https://mes.fm</link></image>
   <podcast:guid>03507b1a-39b2-589d-a981-78282814b3f3</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
-  <item>
-    <title>Dr. Judy Wood asks: What does a dust baggie have to do with what happened to the towers on 9/11?</title>
-    <link>https://mes.fm/judy-wood-asks-dust-baggie</link>
-    <guid isPermaLink="true">https://mes.fm/judy-wood-asks-dust-baggie</guid>
-    <pubDate>Wed, 23 Dec 2026 06:02:11 GMT</pubDate>
-    <category>9/11 Truth</category>
-    <description>Dr. Judy Wood asks what a dust baggie has to do with what happened to the towers on 9/11: a short clip from the 9/11 Observable Evidence video, with sources.</description>
-    <media:thumbnail url="https://i.ytimg.com/vi/5OHeLE6DiM8/maxresdefault.jpg"/>
-  </item>
   <item>
     <title>New punching bag world record wow 🥊🥊🥊</title>
     <link>https://mes.fm/punching-bag-record</link>
@@ -146,6 +137,15 @@
     <category>Tools</category>
     <description>Puzzle platformer: a water drop that freezes into ice and boils into steam. 18 levels with heaters, fans, pipes and switches.</description>
     <media:thumbnail url="https://mes.fm/img/droplet-logo.png"/>
+  </item>
+  <item>
+    <title>Dr. Judy Wood asks: What does a dust baggie have to do with what happened to the towers on 9/11?</title>
+    <link>https://mes.fm/judy-wood-dust-baggie-question</link>
+    <guid isPermaLink="true">https://mes.fm/judy-wood-dust-baggie-question</guid>
+    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
+    <category>9/11 Truth</category>
+    <description>Dr. Judy Wood asks what a dust baggie has to do with what happened to the towers on 9/11: a short clip from the 9/11 Observable Evidence video, with sources.</description>
+    <media:thumbnail url="https://i.ytimg.com/vi/5OHeLE6DiM8/maxresdefault.jpg"/>
   </item>
   <item>
     <title>Part 36: Dr. Judy 2007 Lecture - 9/11: The New Hiroshima</title>
