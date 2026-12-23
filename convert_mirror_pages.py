@@ -179,7 +179,7 @@ def chrome_swap(old, template):
     # floating bar's "Jump to" button
     extra = '<script src="/main_js/zoom-text-size.js?v=2" defer></script>'
     if "toc-mobile" in old:
-        extra += '<script src="/main_js/jump-to.js?v=2" defer></script>'
+        extra += '<script src="/main_js/jump-to.js?v=4" defer></script>'
     tail = tail.replace('<script src="/main_js/info-bar-fit.js" defer></script>', '<script src="/main_js/info-bar-fit.js" defer></script>' + extra, 1)
     tcss = re.search(r"<style>(.*?)</style>", tpl, re.S).group(1)
     chrome = [txt for sel, txt in css_items(tcss) if CHROME_SEL.search(sel) or (sel.startswith("@media") and CHROME_SEL.search(txt))]

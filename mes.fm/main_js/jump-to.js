@@ -38,7 +38,13 @@
         "#compact-jump-panel{position:fixed;top:58px;left:8px;width:min(26em,calc(100vw - 16px));max-height:calc(100vh - 74px);overflow-y:auto;z-index:25;" +
         "display:none;box-sizing:border-box;padding:.35em 0;background:#fff;color:#1a1a1a;border:1px solid rgba(128,128,128,.45);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.28);-webkit-overflow-scrolling:touch}" +
         "#compact-jump-panel.open{display:block}" +
-        "#compact-jump-panel .cj-title{padding:.4em 1em .5em;font-size:.72em;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.6}" +
+        "#compact-jump-panel .cj-title{padding:.4em 1em .5em;font-size:.72em;font-weight:700;letter-spacing:.06em;text-transform:uppercase;display:flex;align-items:center;justify-content:space-between;gap:.8em}" +
+        "#compact-jump-panel .cj-title>span{opacity:.6}" +
+        "#compact-jump-panel .cj-show{margin:0;padding:.45em .9em;cursor:pointer;font:inherit;font-size:1.1em;letter-spacing:0;text-transform:none;line-height:1.2;color:" + accent + ";background:transparent;border:1.5px solid " + accent + ";border-radius:999px;white-space:nowrap}" +
+        "#compact-jump-panel .cj-show[hidden]{display:none}" +
+        "#compact-jump-panel .cj-show:hover,#compact-jump-panel .cj-show:focus-visible{background:" + accent + ";color:#fff}" +
+        "body.dark #compact-jump-panel .cj-show,body.dark-mode #compact-jump-panel .cj-show{color:#6cb6f5;border-color:#6cb6f5}" +
+        "body.dark #compact-jump-panel .cj-show:hover,body.dark-mode #compact-jump-panel .cj-show:hover,body.dark #compact-jump-panel .cj-show:focus-visible,body.dark-mode #compact-jump-panel .cj-show:focus-visible{background:#6cb6f5;color:#111}" +
         "#compact-jump-panel a{display:block;padding:.62em 1em;font-size:.93em;line-height:1.3;color:inherit !important;text-decoration:none !important}" +
         "#compact-jump-panel a.toc-sub{padding-left:2.1em;font-size:.88em;opacity:.9}" +
         "#compact-jump-panel a:hover,#compact-jump-panel a:focus-visible{background:rgba(128,128,128,.18);outline:none}" +
@@ -64,7 +70,7 @@
     panel.id = "compact-jump-panel";
     panel.setAttribute("role", "menu");
     panel.setAttribute("aria-label", "Jump to section");
-    panel.innerHTML = '<div class="cj-title">Jump to</div>';
+    panel.innerHTML = '<div class="cj-title"><span>Jump to</span><button type="button" class="cj-show" title="Show the Jump to list beside the article again" hidden>Show on the page</button></div>';
     links.forEach(function (orig) {
         var a = document.createElement("a");
         a.href = orig.getAttribute("href");
@@ -80,7 +86,24 @@
     });
     document.body.appendChild(panel);
 
-    function open() { panel.classList.add("open"); btn.setAttribute("aria-expanded", "true"); }
+    /* the sidebar was hidden with its Hide button: bring it back from here, without scrolling up to the "Jump to" tab beside the page title
+       (toc-flip.js's .toc-reopen, which saves the choice). Only on windows wide enough to have the sidebar (toc-flip.css: 1300px). The article
+       gets narrower, so the paragraph being read is put back where it was */
+    var showBtn = panel.querySelector(".cj-show");
+    function canShow() { return document.documentElement.classList.contains("toc-hidden") && !!document.querySelector(".toc-reopen") && window.matchMedia("(min-width: 1300px)").matches; }
+    showBtn.addEventListener("click", function () {
+        var re = document.querySelector(".toc-reopen"), box = document.querySelector(".container"), keep = null, top = 0;
+        if (!re) return;
+        if (box) Array.prototype.some.call(box.querySelectorAll("p,h1,h2,h3,h4,li,img,figure,table"), function (el) {
+            var b = el.getBoundingClientRect();
+            if (b.height && b.bottom > 80 && !el.closest(".toc-sidebar,.toc-mobile")) { keep = el; top = b.top; return true; }
+        });
+        close();
+        re.click();
+        if (keep) window.scrollBy({ top: keep.getBoundingClientRect().top - top, behavior: "instant" });
+    });
+
+    function open() { showBtn.hidden = !canShow(); panel.classList.add("open"); btn.setAttribute("aria-expanded", "true"); }
     function close() { panel.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); }
     btn.addEventListener("click", function (e) { e.stopPropagation(); panel.classList.contains("open") ? close() : open(); });
     document.addEventListener("click", function (e) { if (!panel.contains(e.target) && e.target !== btn) close(); });
