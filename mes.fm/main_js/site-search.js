@@ -1278,7 +1278,8 @@
        mode such as the 3D grapher's, a stage-ctl / MESPanel fill, real full screen) the header's #themeToggleBtn is out of reach.
        A small round button then sits in the bottom-right corner of whatever covers the window (inside it, so it also shows in real
        full screen) and clicks the header button, so the saved choice and the page's own dark rules stay in step. Skipped where the
-       covering card already has its own theme button (MESPanel's .mes-ptheme). Checked twice a second, only while the tab is visible. */
+       covering card already has its own theme button (MESPanel's .mes-ptheme). Also skipped for a workspace that is
+       always dark, marked data-always-dark (/video): there it would change nothing you can see. Checked twice a second, only while the tab is visible. */
     (function fillThemeBtn() {
         var fb = null;
         function hdr() { return document.getElementById("themeToggleBtn") || document.getElementById("themeToggle"); }
@@ -1305,7 +1306,7 @@
         function check() {
             if (document.hidden) return;
             var b = hdr(), c = b && cover();
-            var need = !!(c && !c.contains(b) && !c.querySelector(".mes-ptheme:not([hidden])") && !ownTheme(c));
+            var need = !!(c && !c.contains(b) && !c.querySelector(".mes-ptheme:not([hidden])") && !ownTheme(c) && !c.closest("[data-always-dark]") && !c.querySelector("[data-always-dark]"));
             if (!need) { if (fb && fb.parentNode) fb.parentNode.removeChild(fb); return; }
             if (!fb) {
                 fb = document.createElement("button"); fb.type = "button"; fb.id = "mes-fillthemebtn";
