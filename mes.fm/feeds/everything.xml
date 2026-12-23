@@ -5,13 +5,22 @@
   <link>https://mes.fm</link>
   <description>New calculators, tools, posts, livestreams and videos from MES.</description>
   <language>en</language>
-  <lastBuildDate>Wed, 23 Dec 2026 03:37:09 GMT</lastBuildDate>
+  <lastBuildDate>Wed, 23 Dec 2026 07:02:28 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/everything.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>Everything new on MES</title><link>https://mes.fm</link></image>
   <podcast:guid>03507b1a-39b2-589d-a981-78282814b3f3</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Shader Gallery (animated backgrounds)</title>
+    <link>https://mes.fm/shaders</link>
+    <guid isPermaLink="true">https://mes.fm/shaders</guid>
+    <pubDate>Wed, 23 Dec 2026 07:02:28 GMT</pubDate>
+    <category>Tools</category>
+    <description>30 moving backgrounds made by code: silk, neon, northern lights, snow, confetti and more. Change the colours and speed, then save a looping video or a picture.</description>
+    <media:thumbnail url="https://mes.fm/img/shaders-logo.png"/>
+  </item>
   <item>
     <title>New punching bag world record wow 🥊🥊🥊</title>
     <link>https://mes.fm/punching-bag-record</link>
@@ -722,15 +731,6 @@
     <category>Hutchison Effect</category>
     <description>In this video I have uploaded a very rare 2000 interview of John Hutchison on the Elaine Smith Show titled: What&#x27;s New in Free Energy?</description>
     <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23zS5715FWbR8X6wLbSCMUzu92fZrBiKLfieMGeDfvyrdWuoZmdW1ZPB66f9H4YWEb9SU.jpeg"/>
-  </item>
-  <item>
-    <title>John Hutchison Interview on the Elaine Smitha Show (2000): Skunk Works</title>
-    <link>https://mes.fm/hutchison-elaine-smitha-skunk-works</link>
-    <guid isPermaLink="true">https://mes.fm/hutchison-elaine-smitha-skunk-works</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>Hutchison Effect</category>
-    <description>ln this video I have uploaded another very rare 2000 interview of John Hutchison on the Elaine Smitha Show titled: Skunk Works A Peek at our Future...</description>
-    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23x17DtHfjfNRm6hpXMAzg3Lohx1N9c6KRP9gdZubRav9uo8myRs1EgSif88M5bKr9fNG.jpeg"/>
   </item>
 </channel>
 </rss>

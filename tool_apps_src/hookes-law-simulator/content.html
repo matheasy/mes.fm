@@ -1,0 +1,59 @@
+	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<div class="tu ph" id="hk">
+		<p class="ph-lead">Hang a mass on a spring and read the stretch on the ruler. <b>Pull the mass down and let go</b> to make it bounce. Then join springs in series or in parallel and see what changes.</p>
+		<div class="ph-chips" id="hk-ex" role="group" aria-label="Examples"></div>
+		<div class="ph-wrap" data-mes-free="1" id="hk-wrap">
+			<div class="ph-stage"><canvas id="hk-c" tabindex="0" role="img" aria-label="A mass hanging on springs beside a ruler. Drag the mass and let go to make it bounce. Keys: up and down change the mass, space gives it a push, S stops it."></canvas>
+				<div class="ph-views"><button type="button" id="hk-vec" aria-pressed="true">Forces</button><button type="button" id="hk-play" aria-label="Pause">❚❚</button><button type="button" id="hk-stop">Stop bouncing</button><span class="ph-sp"></span><button type="button" id="hk-full" title="Full screen" aria-label="Full screen">⛶</button></div>
+				<div class="ph-hint ph-hint--top" id="hk-hint">Pull the mass down and let go</div></div>
+			<div class="ph-warn" id="hk-warn" role="status" hidden></div>
+			<div class="ph-cards" id="hk-cards"></div>
+		</div>
+		<div class="tu-card">
+			<input type="hidden"><span class="tu-label">How the springs are joined</span><div class="ph-chips" id="hk-arr" role="group" aria-label="Arrangement"></div>
+			<div class="ph-grid" id="hk-f1"></div>
+		</div>
+		<div class="tu-card">
+			<span class="tu-label">Where</span><div class="ph-chips" id="hk-w" role="group" aria-label="Gravity"></div>
+			<label class="ph-check"><input type="checkbox" id="hk-lim"> <span>Springs have an elastic limit</span></label>
+			<div class="ph-grid" id="hk-f2"></div>
+			<div class="ph-run" style="padding:0.4em 0 0;border:0"><button type="button" class="tu-btn" id="hk-new" hidden>New springs</button><button type="button" class="tu-btn" id="hk-link">Copy link</button><button type="button" class="tu-btn" id="hk-reset">Reset</button></div>
+		</div>
+		<h2>Measure it and work it out</h2>
+		<div class="ph-two" data-masonry>
+			<div class="tu-card"><h3>Force against extension</h3><div class="ph-plot"><canvas id="hk-g" role="img" aria-label="Force-extension graph. Drag sideways to change the mass."></canvas></div><p class="tu-note" id="hk-gn"></p></div>
+			<div class="tu-card" id="hk-work"></div>
+			<div class="tu-card"><h3>Do the experiment</h3><p class="tu-note">Add a mass, read the ruler, repeat. The slope of force against extension is the spring constant.</p>
+				<div class="ph-run" style="padding:0;border:0"><button type="button" class="tu-btn tu-btn--primary" id="hk-read">Record this reading</button><button type="button" class="tu-btn" id="hk-auto">Record six masses for me</button><button type="button" class="tu-btn" id="hk-clr">Clear</button></div>
+				<label class="ph-check"><input type="checkbox" id="hk-noise"> <span>Read the ruler like a person (about ±1 mm)</span></label>
+				<div class="ph-tw" id="hk-tab"></div><p id="hk-fit" style="margin:0.5em 0 0"></p></div>
+			<div class="tu-card"><h3>The bounce</h3><div class="ph-chips" id="hk-gsel" role="group" aria-label="Graph"></div><div class="ph-plot"><canvas id="hk-o" role="img" aria-label="Graph of the bouncing mass against time"></canvas></div><p class="tu-note" id="hk-on"></p></div>
+			<div class="tu-card" id="hk-quiz"></div>
+		</div>
+		<div class="tu-seo">
+			<h2>Hooke's law, in plain words</h2>
+			<p>Pull a spring twice as hard and it stretches twice as far. That is <b>Hooke's law</b>: the force is the <b>spring constant</b> <i>k</i> times the <b>extension</b> (the extra length, not the whole length). A stiff spring has a large <i>k</i>, measured in newtons per metre. The law holds up to the <b>limit of proportionality</b>; a little further on is the <b>elastic limit</b>, past which the spring stays longer for good.</p>
+			<div class="ph-eq" role="math" aria-label="Key equations">
+				<div><span class="ph-eq__n">Hooke's law</span> <span class="ph-eq__f mes-tex">\(\displaystyle F = k\,x\)</span></div>
+				<div><span class="ph-eq__n">energy stored</span> <span class="ph-eq__f mes-tex">\(\displaystyle E = \tfrac12 F x = \tfrac12 k x^2\)</span></div>
+				<div><span class="ph-eq__n">springs in series</span> <span class="ph-eq__f mes-tex">\(\displaystyle \frac1k = \frac1{k_1} + \frac1{k_2}\)</span></div>
+				<div><span class="ph-eq__n">springs in parallel</span> <span class="ph-eq__f mes-tex">\(\displaystyle k = k_1 + k_2\)</span></div>
+				<div><span class="ph-eq__n">period of the bounce</span> <span class="ph-eq__f mes-tex">\(\displaystyle T = 2\pi\sqrt{\frac{m}{k}}\)</span></div>
+				<div><span class="ph-eq__n">motion</span> <span class="ph-eq__f mes-tex">\(\displaystyle x = A\cos(\omega t),\quad \omega = \sqrt{k/m},\quad v_\text{max} = A\,\omega\)</span></div>
+			</div>
+			<h3>Things to try</h3>
+			<ul>
+				<li><b>Series against parallel.</b> Two equal springs end to end stretch twice as far. Side by side they stretch half as far.</li>
+				<li><b>Does a bigger pull make it slower?</b> Pull a little, then a lot. The period does not change.</li>
+				<li><b>The Moon.</b> The stretch gets smaller because the weight is smaller, but the bounce keeps the same period: gravity is not in the formula.</li>
+				<li><b>Break the rule.</b> Turn on the elastic limit and pull hard. The line bends, and afterwards the spring no longer returns to its first length.</li>
+			</ul>
+			<h3>Questions</h3>
+			<h4>What is the difference between length and extension?</h4><p>Extension is the length now minus the length with no load. A 10 cm spring that is now 14 cm long has an extension of 4 cm. Only the extension goes into F = kx.</p>
+			<h4>Why does the energy have a half in it?</h4><p>The force starts at zero and grows as you pull, so the average force is half the final one. The energy is the area under the force-extension line, a triangle.</p>
+			<h4>What happens past the elastic limit?</h4><p>Some of the stretch becomes permanent. When you take the load off, the graph comes back along a line parallel to the first part and reaches zero force at a new, longer length. The curve used here past the limit is a simple teaching model, not data for a particular steel.</p>
+			<h4>What is left out?</h4><p>The springs have no mass of their own (a real one adds about a third of its mass to <i>m</i> in the period formula), they can be pushed as well as pulled, and the damping is proportional to speed. The motion is the exact solution of the equation of motion, not a step-by-step estimate.</p>
+			<p>More: <a href="/school-physics">School Physics</a> · <a href="/youngs-modulus-calculator">Young's modulus</a> · <a href="/tensile-test-simulator">Tensile test</a> · <a href="/materials">Mechanics of Materials</a> · <a href="/double-pendulum">Double Pendulum</a> · <a href="/multibody-simulator">Car suspension and linkages</a></p>
+		</div>
+		<script src="/main_js/mes-math.js" defer></script>
+	</div>

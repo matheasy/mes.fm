@@ -1,0 +1,50 @@
+	/* School Physics simulators: shared look (root = .tu.ph#<id>); colours are custom properties restated for dark mode */
+	.tu [hidden] {display:none !important;}
+	html .ph {--ph-card:#fff;--ph-line:#dbe2ea;--ph-ink:#1e2733;--ph-mut:#55606f;--ph-bg:#f7f9fc;--ph-soft:#f1f5f9;--ph-blue:#1d63c4;--ph-red:#c62828;--ph-green:#1b7f3b;--ph-orange:#b45309;--ph-purple:#7b3fc4;--ph-teal:#0b7285;--ph-on:#fff;}
+	html body.dark-mode .tu.ph {--ph-card:#23272d;--ph-line:#3c434d;--ph-ink:#eceff4;--ph-mut:#aab4c2;--ph-bg:#10151d;--ph-soft:#1b2028;--ph-blue:#6fb0ff;--ph-red:#ff8a80;--ph-green:#7ddc97;--ph-orange:#ffb454;--ph-purple:#c9a2ff;--ph-teal:#66d9e8;--ph-on:#0b1416;}
+	.ph :where(div, span, b, small, p, li, i, em, sub, sup, label, summary, td, th, strong) {color:inherit;}
+	html body .tu.ph {color:var(--ph-ink);}
+	html body .tu.ph .ph-lead {margin:0 0 0.8em;color:var(--ph-ink);line-height:1.55;}
+	html body .tu.ph .ph-wrap {border:1px solid var(--ph-line);border-radius:0.7em;overflow:hidden;background:var(--ph-card);}
+	.ph .ph-stage {position:relative;background:var(--ph-bg);line-height:0;overflow:hidden;}
+	.ph .ph-stage canvas {display:block;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;outline-offset:-3px;}
+	.ph .ph-views {position:absolute;left:0.5em;top:0.5em;right:0.5em;display:flex;gap:0.3em;line-height:1.2;z-index:2;flex-wrap:wrap;pointer-events:none;}
+	html body .tu.ph .ph-views button {pointer-events:auto;border:1px solid var(--ph-line);background:var(--ph-card);color:var(--ph-ink);border-radius:2em;padding:0.3em 0.85em;font:inherit;font-size:0.88em;cursor:pointer;min-height:36px;min-width:40px;}
+	.ph .ph-views .ph-sp {flex:1;}
+	.ph .ph-hint {position:absolute;left:50%;transform:translateX(-50%);bottom:0.5em;line-height:1.25;font-size:0.82em;padding:0.25em 0.8em;border-radius:1em;pointer-events:none;max-width:94%;text-align:center;}
+	html body .tu.ph .ph-hint {color:var(--ph-ink);background:var(--ph-card);border:1px solid var(--ph-line);opacity:0.92;}
+	.ph .ph-hint--top {bottom:auto;top:3.9em;left:auto;right:0.6em;transform:none;} .ph h2, .ph h3, .ph h4 {font-weight:700;}
+	.ph .ph-cards {display:flex;flex-wrap:wrap;gap:1px;} .ph .ph-card {flex:1 1 8.6em;}
+	html body .tu.ph .ph-cards {background:var(--ph-line);border-top:1px solid var(--ph-line);}
+	html body .tu.ph .ph-card {background:var(--ph-card);color:var(--ph-ink);padding:0.5em 0.8em;min-width:0;}
+	html body .tu.ph .ph-ch {display:block;font-size:0.8em;color:var(--ph-mut);font-weight:600;}
+	.ph .ph-big {font-size:1.25em;font-weight:700;display:block;overflow-wrap:anywhere;line-height:1.3;}
+	html body .tu.ph .ph-card small {color:var(--ph-mut);display:block;font-size:0.8em;line-height:1.35;}
+	html body .tu.ph .tu-card {background:var(--ph-card);border-color:var(--ph-line);color:var(--ph-ink);margin:0.8em 0;}
+	html body .tu.ph .tu-note {color:var(--ph-mut);} html body .tu.ph .tu-label {text-transform:none;letter-spacing:0;color:var(--ph-ink);font-size:0.9em;}
+	html body .tu.ph h2, html body .tu.ph h3, html body .tu.ph h4 {color:var(--ph-ink);} .ph .tu-card h3 {margin-top:0;}
+	.ph .ph-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(15em,100%),1fr));gap:0.8em 1.4em;}
+	.ph .ph-two {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(24em,100%),1fr));gap:0.8em;align-items:start;} .ph .ph-two > .tu-card {margin:0;min-width:0;}
+	.ph .ph-f {gap:0.1em;} .ph .ph-fl {display:flex;align-items:center;justify-content:space-between;gap:0.6em;} .ph .ph-nb {display:inline-flex;align-items:center;gap:0.35em;flex:none;} .ph .ph-nb .tu-input {width:5.4em;padding:0.3em 0.5em;text-align:right;font-size:1em;min-height:36px;} html body .tu.ph .ph-nb span {font-size:0.9em;color:var(--ph-mut);min-width:1.6em;}
+	.ph input[type=range] {width:100%;min-height:36px;accent-color:var(--accent);margin:0;}
+	html body .tu.ph .tu-input, html body .tu.ph .tu-select {background:var(--ph-card);color:var(--ph-ink);border-color:var(--ph-line);} html body .tu.ph .ph-bad {border-color:var(--ph-red);}
+	.ph .ph-chips {display:flex;gap:0.4em;flex-wrap:wrap;margin:0.3em 0 0.7em;}
+	html body .tu.ph .ph-chips button {border:1px solid var(--ph-line);background:var(--ph-card);color:var(--ph-ink);padding:0.4em 0.9em;border-radius:2em;cursor:pointer;font:inherit;font-size:0.92em;min-height:38px;line-height:1.2;}
+	html body .tu.ph .ph-chips button:hover {border-color:var(--accent);}
+	html body .tu.ph .ph-chips button[aria-pressed=true], html body .tu.ph .ph-views button[aria-pressed=true] {background:var(--accent);border-color:var(--accent);color:var(--ph-on);font-weight:700;}
+	.ph .ph-run {display:flex;gap:0.45em;flex-wrap:wrap;align-items:center;padding:0.5em 0.8em;} html body .tu.ph .ph-run {background:var(--ph-card);border-top:1px solid var(--ph-line);} .ph .ph-run input[type=range] {flex:1 1 9em;width:auto;min-width:7em;} html body .tu.ph .ph-run output {font-variant-numeric:tabular-nums;min-width:4.6em;color:var(--ph-ink);}
+	html body .tu.ph .tu-btn {min-height:38px;border-width:1px;border-radius:2em;background:var(--ph-card);color:var(--ph-ink);border-color:var(--ph-line);} html body .tu.ph .tu-btn--primary {background:var(--accent);border-color:var(--accent);color:var(--ph-on);font-weight:700;} html body .tu.ph .tu-btn[disabled] {opacity:0.45;cursor:default;}
+	.ph .ph-check {display:flex;gap:0.5em;align-items:center;min-height:36px;cursor:pointer;} .ph .ph-check input {width:1.2em;height:1.2em;accent-color:var(--accent);flex:none;}
+	.ph .ph-step {display:flex;flex-wrap:wrap;gap:0.2em 0.8em;align-items:center;padding:0.5em 0;line-height:1.5;} html body .tu.ph .ph-step {border-bottom:1px solid var(--ph-line);} .ph .ph-step:last-child {border-bottom:0 !important;}
+	html body .tu.ph .ph-sn {flex:0 0 11em;color:var(--ph-mut);font-size:0.92em;} .ph .ph-sf {flex:1 1 14em;min-width:0;overflow-wrap:anywhere;} html body .tu.ph .ph-so {color:var(--accent);white-space:nowrap;}
+	.ph .ph-fr {display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.25;margin:0 0.15em;font-size:0.94em;} .ph .ph-fr > span:first-child {border-bottom:1.5px solid currentColor;padding:0 0.3em;} .ph .ph-fr > span:last-child {padding:0 0.3em;} .ph .ph-fr, .ph .ph-rt {white-space:nowrap;} .ph .ph-rt {border-top:1.5px solid currentColor;padding:0 0.15em;}
+	.ph .ph-plot {position:relative;line-height:0;border-radius:0.5em;overflow:hidden;} .ph .ph-plot canvas {width:100%;display:block;}
+	.ph .ph-warn {padding:0.55em 0.9em;line-height:1.45;font-size:0.95em;} html body .tu.ph .ph-warn {background:var(--ph-card);color:var(--ph-red);border-top:1px solid var(--ph-line);font-weight:600;} html body .tu.ph .ph-warn.ph-info {color:var(--ph-ink);font-weight:400;}
+	.ph .ph-tw {overflow-x:auto;} .ph .ph-table {width:100%;border-collapse:collapse;font-size:0.95em;} html body .tu.ph .ph-table th, html body .tu.ph .ph-table td {text-align:left;padding:0.4em 0.6em;border-bottom:1px solid var(--ph-line);background:transparent;color:var(--ph-ink);} html body .tu.ph .ph-table th {color:var(--ph-mut);font-weight:600;white-space:nowrap;}
+	html body .tu.ph .ph-table tr.on td {background:var(--ph-soft);font-weight:700;} html body .tu.ph .ph-table button {background:none;border:0;padding:0.2em 0;color:var(--ph-blue);font:inherit;font-weight:700;cursor:pointer;text-decoration:underline;text-align:left;}
+	.ph .ph-eq {display:grid;gap:0.5em;margin:0.8em 0;} html body .tu.ph .ph-eq > div {display:flex;flex-wrap:wrap;gap:0.3em 1em;align-items:center;border:1px solid var(--ph-line);border-radius:0.5em;padding:0.5em 0.8em;background:var(--ph-card);min-width:0;margin:0;} html body .tu.ph .ph-eq__n {color:var(--ph-mut);font-size:0.95em;min-width:13em;} html body .tu.ph .ph-eq__f {min-width:0;max-width:100%;overflow-x:auto;color:var(--ph-ink);}
+	html body .tu.ph .tu-seo :is(p, li) {color:var(--ph-ink);}
+	html body .tu.ph a:not(.tu-btn) {color:var(--ph-blue);}
+	.ph .ph-wrap:fullscreen {width:100%;height:100%;overflow:auto;border-radius:0;}
+	.ph .ph-q {font-size:1.05em;} .ph .ph-qr {display:flex;flex-wrap:wrap;gap:0.5em;align-items:center;} .ph .ph-qr .tu-input {width:8em;min-height:38px;} html body .tu.ph .ph-good {color:var(--ph-green);} html body .tu.ph .ph-no {color:var(--ph-red);}
+	@media (max-width:560px) {html body .tu.ph .ph-sn {flex-basis:100%;} .ph .ph-card {flex-basis:calc(50% - 1px);} .ph .ph-big {font-size:1.1em;} .ph .ph-card {padding:0.4em 0.6em;} html body .tu.ph .ph-eq__n {min-width:0;flex-basis:100%;}}

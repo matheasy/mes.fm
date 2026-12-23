@@ -27,6 +27,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `car-sandbox.md`: MES Car Sandbox; Car Sandbox / Flight Simulator phone pass; MES Flight Simulator
 - `cas-calculator.md`: CAS / Derivative / Integral calculators; CAS units
 - `chess.md`: MES Chess; Share my score on Hive
+- `circuit-simulator.md`: Circuit Simulator
 - `clocks.md`: Clock; Atomic Clock Simulator; Caesium Fountain Clock page; B.C. permanent UTC-7
 - `compound-interest-calculator.md`: Compound Interest Calculator: chart sliders + formula fit + Explained 
 - `compress-video.md`: Video Compressor: constant quality; MES Video Compressor; Video Compressor vs HandBrake
@@ -83,6 +84,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `heart-simulator.md`: MES Heart Simulator
 - `hologram.md`: Hologram Simulator
 - `home-wiring.md`: Home Wiring Simulator
+- `hookes-law-simulator.md`: Hooke's Law & Springs Simulator
 - `hover-racer.md`: MES Hover Racer; Share my score on Hive
 - `how-a-car-works.md`: MES How a Car Works
 - `hubs-build-mjs.md`: `build.mjs` pages: never rebuild without diffing first
@@ -96,6 +98,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `karo-awc.md`: karo.mes.fm; Karo's dashboard for alpinewestcreative.com
 - `kids.md`: MES Kids; MES Kids Bible Stories; MES Kids Math + crescent fix
 - `latex.md`: Picture to LaTeX
+- `lens-mirror-simulator.md`: Lens & Mirror Simulator
 - `light-in-a-medium.md`: Light in a Medium Simulator
 - `machine-learning-tools.md`: Machine-learning teaching tools
 - `mandelbrot.md`: Julia Set Explorer + Julia inset controls; Mandelbrot Explorer
@@ -128,6 +131,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `polls.md`: MES Polls; MES Polls Stats
 - `practice-tests.md`: MES Practice Tests
 - `primes.md`: MES Prime Numbers
+- `projectile-motion-simulator.md`: Projectile Motion Simulator
 - `pronounce.md`: MES Pronounce
 - `quantum-computing.md`: MES Quantum Computer Simulator
 - `quantum.md`: MES Quantum Lab
@@ -138,6 +142,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `reynolds-number-calculator.md`: Reynolds Number Calculator + Sum of Integers Calculator
 - `rounds.md`: Round 2026-11-02 (spooks / bar switch); Audit of the simulators; Short links; Local preview gotcha; Round 2026-10-23; Round 2026-10-24; Audit of the 2026-10-14/15 health calculators and PDF tools; Gotcha; Grok art imported 2026-10-16; Round 2026-10-19 (b); Round 2026-10-21 (c); Round 2026-10-22; Rou...
 - `scan.md`: MES Document Scanner
+- `school-physics.md`: School Physics hub + simulators; Shared kit
 - `screenshot.md`: MES Screenshot: tabs + desktop app for Mac / Windows
 - `script-add-browser-extensions-infobar.md`: `add_browser_extensions_infobar.py`
 - `script-add-browser-extensions-nav.md`: `add_browser_extensions_nav.py`
