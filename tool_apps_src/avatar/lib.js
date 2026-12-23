@@ -193,7 +193,28 @@
   }
   function box(a, b, c, d) { return function (x, y) { return x >= a && x <= b && y >= c && y <= d; }; }
   function skinny(p) { var r = p[0], g = p[1], b = p[2], cb = 128 - .169 * r - .331 * g + .5 * b, cr = 128 + .5 * r - .419 * g - .081 * b; return cr > 135 && cr < 180 && cb > 80 && cb < 130 && r > 45 && r > b; }
-  function findFace(im) {      // a first guess for the oval: the biggest patch of skin colour in the upper part. The person moves it after that
+  // the first guess for the oval: slide a face pattern (two dark eyes, a lighter nose bridge and cheeks, a darker and redder mouth, skin
+  // colour) over a small copy of the picture; without a clear hit, the biggest patch of skin. The person moves the oval after that.
+  function findFace(im) {
+    var k = Math.min(1, 150 / Math.max(im.width, im.height)), W = Math.max(8, Math.round(im.width * k)), H = Math.max(8, Math.round(im.height * k)), w1 = W + 1, l = new Float64Array(w1 * (H + 1)), r = new Float64Array(w1 * (H + 1)), s = new Float64Array(w1 * (H + 1)), x, y;
+    for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
+      var x0 = Math.floor(x * im.width / W), x1 = Math.max(x0 + 1, Math.floor((x + 1) * im.width / W)), y0 = Math.floor(y * im.height / H), y1 = Math.max(y0 + 1, Math.floor((y + 1) * im.height / H)), sx = Math.max(1, (x1 - x0) >> 1), sy = Math.max(1, (y1 - y0) >> 1), p = [0, 0, 0], n = 0;
+      for (var yy = y0; yy < y1; yy += sy) for (var xx = x0; xx < x1; xx += sx) { var i = (yy * im.width + xx) * 4; p[0] += im.data[i]; p[1] += im.data[i + 1]; p[2] += im.data[i + 2]; n++; }
+      p = [p[0] / n, p[1] / n, p[2] / n]; var c = (y + 1) * w1 + x + 1, u = c - w1; l[c] = lumOf(p) + l[c - 1] + l[u] - l[u - 1]; r[c] = (p[0] - p[1]) / (p[0] + p[1] + p[2] + 30) + r[c - 1] + r[u] - r[u - 1]; s[c] = (skinny(p) ? 1 : 0) + s[c - 1] + s[u] - s[u - 1];
+    }
+    function mean(t, cx, cy, hw, hh) { var a = Math.max(0, Math.round(cx - hw)), b = Math.min(W, Math.round(cx + hw)), c = Math.max(0, Math.round(cy - hh)), d = Math.min(H, Math.round(cy + hh)); if (b <= a) b = a + 1; if (d <= c) d = c + 1; if (b > W || d > H) return 0; return (t[d * w1 + b] - t[c * w1 + b] - t[d * w1 + a] + t[c * w1 + a]) / ((b - a) * (d - c)); }
+    var best = null, sc;
+    for (var rx = Math.max(7, W * .07); rx < Math.min(W * .5, H * .42); rx *= 1.12) { var ry = rx * 1.32, st = Math.max(1, rx / 12); for (y = ry * .75; y < H - ry * .7; y += st) for (x = rx * .8; x < W - rx * .8; x += st) {
+      var cl = mean(l, x - rx * .45, y + ry * .2, rx * .14, ry * .1), cr = mean(l, x + rx * .45, y + ry * .2, rx * .14, ry * .1), ch = (cl + cr) / 2; if (ch < .08) continue; var sk = (mean(s, x - rx * .45, y + ry * .2, rx * .14, ry * .1) + mean(s, x + rx * .45, y + ry * .2, rx * .14, ry * .1) + mean(s, x, y + ry * .05, rx * .1, ry * .12) + mean(s, x, y - ry * .5, rx * .3, ry * .08)) / 4; if (sk < .45) continue;
+      var e1 = mean(l, x - rx * .41, y - ry * .13, rx * .17, ry * .06), e2 = mean(l, x + rx * .41, y - ry * .13, rx * .17, ry * .06), br = mean(l, x, y - ry * .12, rx * .09, ry * .06), fo = mean(l, x, y - ry * .48, rx * .35, ry * .08), mo = mean(l, x, y + ry * .5, rx * .22, ry * .05), cn = (mean(l, x, y + ry * .76, rx * .2, ry * .05) + mean(l, x, y + ry * .34, rx * .1, ry * .03)) / 2, rd = mean(r, x, y + ry * .5, rx * .2, ry * .05) - (mean(r, x - rx * .45, y + ry * .2, rx * .14, ry * .1) + mean(r, x + rx * .45, y + ry * .2, rx * .14, ry * .1)) / 2;
+      function cap(v, m) { return Math.max(-m, Math.min(m, v)); }
+      sc = 2 * cap(Math.min(ch - e1, ch - e2) / ch, .45) + cap((br - (e1 + e2) / 2) / ch, .4) + cap((cn - mo) / ch, .3) + 4 * cap(rd, .1) - 1.2 * Math.abs(cl - cr) / ch - Math.abs(e1 - e2) / ch + cap((fo - (e1 + e2) / 2) / ch, .3) + .9 * sk + .85 * Math.min(.3, rx / W) / .3 - .25 * Math.abs(x / W - .5) - .2 * Math.abs(y / H - .4);
+      if (!best || sc > best.sc) best = { sc: sc, x: x, y: y, rx: rx };
+    } }
+    if (best && best.sc > 1.75) return { cx: best.x / k, cy: best.y / k, rx: best.rx / k, ry: best.rx * 1.32 / k, sure: true, sc: best.sc };
+    var o = skinPatch(im); o.sure = false; o.sc = best ? best.sc : 0; return o;
+  }
+  function skinPatch(im) {      // the biggest patch of skin colour in the upper part. The person moves it after that
     var W = 64, H = Math.max(8, Math.round(64 * im.height / im.width)), g = new Uint8Array(W * H), x, y, best = null; for (y = 0; y < H; y++) for (x = 0; x < W; x++) { var i = (Math.floor((y + .5) * im.height / H) * im.width + Math.floor((x + .5) * im.width / W)) * 4; g[y * W + x] = skinny([im.data[i], im.data[i + 1], im.data[i + 2]]) ? 1 : 0; }
     for (y = 0; y < H; y++) for (x = 0; x < W; x++) if (g[y * W + x] === 1) { var st = [[x, y]], n = 0, a = [x, y, x, y], cols = {}, q; g[y * W + x] = 2; while (q = st.pop()) { n++; a = [Math.min(a[0], q[0]), Math.min(a[1], q[1]), Math.max(a[2], q[0]), Math.max(a[3], q[1])]; (cols[q[1]] = cols[q[1]] || []).push(q[0]); [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) { var X = q[0] + d[0], Y = q[1] + d[1]; if (X >= 0 && Y >= 0 && X < W && Y < H && g[Y * W + X] === 1) { g[Y * W + X] = 2; st.push([X, Y]); } }); } var sc = n * (1.4 - (a[1] + a[3]) / 2 / H); if (n > 24 && (!best || sc > best.sc)) best = { sc: sc, a: a, cols: cols }; }
     if (!best) return { cx: im.width / 2, cy: im.height * .42, rx: im.width * .2, ry: Math.min(im.height * .26, im.width * .27), sure: false };
@@ -208,14 +229,14 @@
     function like(p) { return dist(p, skin) < 26 && Math.abs(p[2] / (p[0] + 1) - skin[2] / (skin[0] + 1)) < .07; }      // skin in light or shade; blond hair is yellower
     var bgp = med(sample(im, o, function (x, y) { return Math.abs(x) > 1.95 && y < -.6; })) || med(sample(im, o, function (x, y) { return y < -1.6; }));
     var crown = med(sample(im, o, box(-.5, .5, -1.12, -.92))), hairP = sample(im, o, function (x, y) { x = Math.abs(x); return y > -1.24 && y < -.9 && x < .55 || x > .82 && x < 1.08 && y > -.75 && y < -.35; }).filter(function (p) { return !like(p) && (!bgp || dist(p, bgp) > 22); });
-    var total = sample(im, o, function (x, y) { x = Math.abs(x); return y > -1.24 && y < -.9 && x < .55 || x > .82 && x < 1.08 && y > -.75 && y < -.35; }).length || 1, hc = med(hairP), bald = crown && (like(crown) || bgp && dist(crown, bgp) < 16) && hairP.length < total * .3;
+    var total = sample(im, o, function (x, y) { x = Math.abs(x); return y > -1.24 && y < -.9 && x < .55 || x > .82 && x < 1.08 && y > -.75 && y < -.35; }).length || 1, nat = hairP.filter(function (p) { var hi = Math.max.apply(null, p), lo = Math.min.apply(null, p); return p[0] >= p[1] - 6 && p[1] >= p[2] - 6 || hi - lo < 16; }), hc = med(nat.length > hairP.length * .25 ? nat : hairP), bald = crown && (like(crown) || bgp && dist(crown, bgp) < 16) && hairP.length < total * .3;
     if (bald && !kid) { a.hair = "bald"; found.push("no hair"); }
     else if (hc && hairP.length > total * .15) {
       var hx = hex(hc), sat = Math.max.apply(null, hc) - Math.min.apply(null, hc), hi = nearest(HAIR.slice(0, 15), hc); a.hairC = sat > 90 && !(hc[0] > hc[1] && hc[1] >= hc[2] - 10) ? hx : A.util.mix(HAIR[hi], hx, .5); a.hairC2 = a.hairC; a.browC = dark(a.hairC, .25); a.beardC = a.hairC; found.push("hair colour");
       function isHair(y0, y1, x0, x1) { var l = sample(im, o, function (x, y) { x = Math.abs(x); return x >= x0 && x <= x1 && y >= y0 && y <= y1; }); if (!l.length) return -1; return l.filter(function (p) { return dist(p, hc) < 30 && !like(p); }).length / l.length; }
       var ear = isHair(-.1, .25, 1.02, 1.25), jaw = isHair(.6, .95, .85, 1.25), sho = isHair(1.15, 1.5, .55, 1.25), che = isHair(1.7, 2.1, .4, 1.2), up = isHair(-1.75, -1.4, 0, .3), wide = isHair(-.7, -.1, 1.3, 1.6);
       var rough = roughness(im, o, hc);
-      if (wide > .5 && up > .3) a.hair = "afro"; else if (che > .4 && sho > .35) a.hair = rough > .16 ? "curly" : rough > .1 ? "wavy" : "long"; else if (sho > .4) a.hair = rough > .16 ? "curly" : "shoulder"; else if (jaw > .4) a.hair = rough > .16 ? "curlybob" : "bob"; else if (up > .45) a.hair = m ? "quiff" : "bun"; else if (ear > .45) a.hair = m ? "shaggy" : "pixie"; else a.hair = rough > .18 ? "curlytop" : m ? "short" : "lowpony"; found.push("hair style");
+      if (wide > .5 && up > .3) a.hair = "afro"; else if (che > .4 && sho > .35 && jaw > (m ? .55 : .3)) a.hair = rough > .16 ? "curly" : rough > .1 ? "wavy" : "long"; else if (sho > .4 && jaw > (m ? .5 : .25)) a.hair = rough > .16 ? "curly" : "shoulder"; else if (jaw > (m ? .6 : .4)) a.hair = m ? "shaggy" : rough > .16 ? "curlybob" : "bob"; else if (up > .45) a.hair = m ? "quiff" : "bun"; else if (ear > .45) a.hair = m ? "shaggy" : "pixie"; else a.hair = rough > .18 ? "curlytop" : m ? "short" : "lowpony"; found.push("hair style");
       var fr = sample(im, o, box(-.35, .35, -.68, -.5)), frh = fr.filter(function (p) { return dist(p, hc) < 28 && !like(p); }).length / (fr.length || 1); if (frh > .6) { a.fringe = "straight"; found.push("fringe"); }
     }
     // eyes: the coloured, not too dark pixels where the irises are
@@ -223,13 +244,13 @@
     if (iris.length > 6) { a.eyeC = blue.length > iris.length * .3 ? "#3f86c9" : green.length > iris.length * .3 ? "#3f8f56" : lumOf(med(iris)) > .36 ? "#9a6b35" : lumOf(med(iris)) > .2 ? "#6b4423" : "#3b2314"; found.push("eyes"); }
     // lips: how much redder and darker than the skin
     var lp = med(sample(im, o, function (x, y) { return Math.pow(x / .2, 2) + Math.pow((y - .5) / .055, 2) < 1; })); if (lp) { var red = lp[0] - (lp[1] + lp[2]) / 2 - (skin[0] - (skin[1] + skin[2]) / 2); if (red > 34 && !kid) { a.lipst = "matte"; a.lipC = hex(lp); found.push("lipstick"); } }
-    if (!kid) {
-      var chin = sample(im, o, box(-.35, .35, .7, .86)), jawS = sample(im, o, function (x, y) { x = Math.abs(x); return x > .5 && x < .72 && y > .4 && y < .6; }), lipU = sample(im, o, box(-.2, .2, .33, .39)), dk = function (l) { return l.length ? l.filter(function (p) { return lumOf(p) < L * .68 && dist(p, skin) > 24; }).length / l.length : 0; };
+    if (!kid && (m || !base)) {
+      var chin = sample(im, o, box(-.35, .35, .7, .86)), jawS = sample(im, o, function (x, y) { x = Math.abs(x); return x > .5 && x < .72 && y > .4 && y < .6; }), lipU = sample(im, o, box(-.2, .2, .33, .39)), dk = function (l) { return l.length ? l.filter(function (p) { return lumOf(p) < L * .68 && dist(p, skin) > 24 || lumOf(p) > .5 && Math.max.apply(null, p) - Math.min.apply(null, p) < 26 && skin[0] - skin[2] > 45; }).length / l.length : 0; };
       var c = dk(chin), j = dk(jawS), u = dk(lipU); if (c > .5 && j > .4) a.beard = med(chin) && lumOf(med(chin)) < L * .5 ? "full" : "short"; else if (c > .5 && u > .4) a.beard = "vandyke"; else if (c > .55) a.beard = "goatee"; else if (u > .55) a.beard = "mous"; else a.beard = "none"; if (a.beard !== "none") { a.beardC = a.hair === "bald" ? hex(med(chin.length ? chin : lipU)) : a.hairC; found.push("beard"); if (!base) a.g = "m"; }
     }
     // glasses: a dark or strongly different bridge between the eyes, and a rim under them
     var br = sample(im, o, box(-.09, .09, -.21, -.08), 1), rim = sample(im, o, function (x, y) { x = Math.abs(x); return x > .25 && x < .58 && y > .02 && y < .1; }, 1), eyesA = sample(im, o, function (x, y) { x = Math.abs(x); return x > .22 && x < .62 && y > -.22 && y < -.04; }), dark2 = function (l) { return l.length ? l.filter(function (p) { return lumOf(p) < L * .55; }).length / l.length : 0; };
-    if (dark2(eyesA) > .8 && L > .25) { a.glasses = "sun"; found.push("sunglasses"); } else if (dark2(br) > .1 && dark2(rim) > .1) { a.glasses = "round"; found.push("glasses"); }
+    if (eyesA.filter(function (p) { return lumOf(p) < L * .36; }).length > eyesA.length * .82 && L > .25) { a.glasses = "sun"; found.push("sunglasses"); } else if (dark2(br) > .1 && dark2(rim) > .1) { a.glasses = "round"; found.push("glasses"); }
     var sh = sample(im, o, function (x, y) { return Math.abs(x) < 1.1 && Math.abs(x) > .25 && y > 1.75 && y < 2.3; }).filter(function (p) { return dist(p, skin) > 18 && !(hc && dist(p, hc) < 18); }), tc = med(sh); if (tc && sh.length > 40) { a.topC = hex(tc); a.topP = "plain"; a.jersey = "none"; a.dress = "none"; found.push("top colour"); }
     return { av: A.normalize(a), found: found };
   }

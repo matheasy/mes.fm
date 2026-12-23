@@ -124,7 +124,7 @@
 		#av .av-tab {padding:0.45em 0.7em;font-size:0.9em;} #av .av-b {font-size:0.84em;padding:0.3em 0.7em;}
 		#av .av-arr {width:40px;height:58px;font-size:32px;}
 		#av .av-name {max-width:44%;font-size:0.85em;}
-		#av .av-side {grid-template-columns:minmax(0,1fr) 108px;gap:10px;} #av .av-win {padding:12px;}
+		#av .av-side {display:flex;flex-direction:column-reverse;gap:8px;} #av .av-side > .av-prev {width:auto;height:40vh;max-width:100%;margin:0 auto;} #av .av-side > .av-prev--sq {height:min(48vh, 88vw);} #av .av-win {padding:12px;}
 		#av .av-four {gap:6px;} #av .av-four .av-pick {padding:4px;font-size:0.85em;} #av .av-pick canvas {height:26vh;} #av .av-four .av-pick canvas {height:20vh;}
 		#av .av-grid {grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;padding:8px;}
 		#av .av-acts {gap:3px;flex:1 1 100%;flex-wrap:nowrap;} #av .av-tabs {flex:1 1 100%;flex-wrap:nowrap;justify-content:space-between;} #av .av-acts .av-b {flex:1 1 34px;flex-direction:column;gap:1px;min-width:0;min-height:44px;padding:3px 1px;border-radius:12px;font-size:0.8em;}
@@ -137,6 +137,9 @@
 	#av .av-strip .av-cat {--av-cs:58px;flex:0 0 auto;margin-right:4px;}
 	#av .av-strip .av-cat:hover {transform:none;}
 	@media (max-height:520px) {#av .av-ov {padding:4px;} #av .av-pick canvas {height:44vh;} #av .av-four .av-pick canvas {height:36vh;} #av .av-win {padding:10px 12px;}}
+	/* the preview in the windows is the big thing (2026-12-23, owner): half the window, on a sideways phone as tall as the screen allows */
+	@media (min-width:761px) {#av .av-side {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px;} #av .av-side > .av-prev {width:auto;max-width:100%;max-height:min(66vh, 640px);margin:0 auto;position:sticky;top:0;}}
+	@media (max-height:520px) {#av .av-side > .av-prev {max-height:calc(100vh - 80px);}}
 	/* small screens: a window covers the whole screen, not only the picture */
 	@media (max-width:760px),(max-height:520px) {#av .av-ov {position:fixed;z-index:2147483200;padding:10px;} #av .av-ov:not([hidden]) ~ .av-tip, #av .av-tip.is-top {position:fixed;z-index:2147483300;}}
 	@media (prefers-reduced-motion:reduce) {#av .av-cat {transition:none;} #av .av-mic.is-on {animation:none;}}
