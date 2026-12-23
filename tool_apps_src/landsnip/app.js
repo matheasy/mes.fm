@@ -24,7 +24,7 @@
 	if (!L.MODES[S.mode]) S.mode = "classic"; if (S.map !== "random" && !L.MAPS[S.map]) S.map = "random"; S.lv = Math.max(0, Math.min(3, S.lv | 0));
 	function today() { var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
 	function day() { if (!S.day || S.day.d !== today()) S.day = { d: today(), n: {}, done: {}, maps: {}, modes: {} }; return S.day; }
-	(function () { var q = new URLSearchParams(location.search); if (L.MODES[q.get("m")]) S.mode = q.get("m"); if (L.MAPS[q.get("map")]) S.map = q.get("map"); if (q.get("avatar") === "1") S.av = 1; })();
+	(function () { var q = new URLSearchParams(location.search); if (L.MODES[q.get("m")]) S.mode = q.get("m"); if (L.MAPS[q.get("map")]) S.map = q.get("map"); if (q.get("avatar") === "1") { S.av = 1; try { if (localStorage.getItem("mes-avatar:v1")) S.avc = ""; } catch (e) {} } })();   // "Play as this avatar" on mes.fm/avatar: the person chosen there beats an older pasted code
 
 	var art = AR.make(IMG, function () { patt = {}; if (menuOn) refreshPics(); });
 
