@@ -9,7 +9,7 @@
 	function $(id) { return document.getElementById(id); }
 	function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 	var UKEY = "mes-notes:ui";
-	var ui = { tool: "type", pen: 0, pens: N.PENS.map(function (p) { return Object.assign({ k: "pen" }, p); }), press: true, finger: false, cur: true, mcur: false, light: false, panes: true, sw: 0, pw: 0, z: 1, right: false, toc: false, tocm: "", tw: 0, hs: false, hp: false, nobar: false, popt: true, autopen: true, es: 16 };
+	var ui = { tool: "type", pen: 0, pens: N.PENS.map(function (p) { return Object.assign({ k: "pen" }, p); }), press: true, finger: false, cur: true, mcur: false, light: false, panes: true, sw: 0, pw: 0, z: 1, right: false, toc: false, tocm: "", tw: 0, hs: false, hp: false, nobar: false, popt: true, autopen: true, es: 16, lz: 2.5 };
 	try { var u0 = JSON.parse(localStorage.getItem(UKEY) || "null"); if (u0) { ui = Object.assign(ui, u0); if (!Array.isArray(ui.pens) || !ui.pens.length) ui.pens = N.PENS.slice(); } } catch (e) { /* ignore */ }
 	function saveUi() { try { localStorage.setItem(UKEY, JSON.stringify(ui)); } catch (e) { /* ignore */ } }
 
@@ -434,7 +434,7 @@
 		}
 		var label = b.t === "text" ? "" : b.t === "img" ? "Picture" : b.t === "video" ? "Video" : b.t === "math" ? "Equation" : "Link";
 		var corner = b.t === "text" ? '<div class="nt-bw" data-h="w"></div>' : '<div class="nt-bc" data-h="c"></div>';
-		return '<div class="nt-bh"><span class="nt-mv" data-h="m" title="Drag to move">⠿ ' + label + '</span>' + (b.t === "embed" ? '<button type="button" data-a="open" title="Open the link">↗</button>' : "") + (b.t === "math" ? '<button type="button" data-a="edit" title="Edit">✎</button><button type="button" data-a="latex" title="Open in MES LaTeX Render">TeX ↗</button>' : "") + (b.t === "img" ? '<button type="button" data-a="pedit" title="Crop, rotate, straighten, draw or white-out">✎ Edit</button><button type="button" data-a="ocr" title="Copy the words in this picture into a text box">Copy text</button><button type="button" data-a="photo" title="Open in the MES Photo Editor (layers, effects)">Photo Editor ↗</button>' : "") + '<button type="button" data-a="del" title="Delete">✕</button></div>' + inner + corner;
+		return '<div class="nt-bh"><span class="nt-mv" data-h="m" title="Drag to move">⠿ ' + label + '</span>' + (b.t === "embed" ? '<button type="button" data-a="open" title="Open the link">↗</button>' : "") + (b.t === "math" ? '<button type="button" data-a="edit" title="Edit">✎</button><button type="button" data-a="latex" title="Open in MES LaTeX Render">TeX ↗</button>' : "") + (b.t === "img" ? '<button type="button" data-a="pedit" title="Crop, rotate, straighten, draw or white-out">✎ Edit</button><button type="button" data-a="ocr" title="Copy the words in this picture into a text box">Copy text</button><button type="button" data-a="photo" title="Open in the MES Photo Editor (layers, effects)">Photo Editor ↗</button><button type="button" data-a="more" title="Size, copy, save and more (also: right-click the picture)">⋯</button>' : "") + '<button type="button" data-a="del" title="Delete">✕</button></div>' + inner + corner;
 	}
 	function placeBlock(el, b) { el.style.left = b.x + "px"; el.style.top = b.y + "px"; el.style.width = b.w + "px"; el.style.height = b.t === "text" ? "" : (b.h || Math.round(b.w * 0.5625)) + "px"; }
 	/* a text box's html is kept as the browser writes it back (N.cleanHtml), so only looking at a page never counts as a change */
@@ -534,6 +534,7 @@
 	});
 	$("nt-date").addEventListener("focusout", function () { setTimeout(function () { var box = $("nt-date"), m = page && N.find(L.pages, page.id); if (m && box.querySelector(".nt-dted") && !box.contains(document.activeElement)) paintDate(m); }, 150); });
 	function renderPage() {
+		laser = [];   // lines still glowing belong to the page they were drawn on
 		blocksEl.innerHTML = "";
 		var has = !!page;
 		$("nt-head").hidden = !has;
@@ -553,6 +554,7 @@
 		pg.style.width = size.w + "px"; pg.style.height = size.h + "px"; pg.style.transform = ui.z === 1 ? "" : "scale(" + ui.z + ")";
 		sizer.style.width = size.w * ui.z + "px"; sizer.style.height = size.h * ui.z + "px";
 		var zv = $("nt-zv"); if (document.activeElement !== zv) zv.value = Math.round(ui.z * 100) + "%";
+		if (picSel) placePic();
 	}
 	/* ---------- ink drawing ---------- */
 	var dpr = 1;
@@ -634,6 +636,7 @@
 
 	/* ---------- tools ---------- */
 	var INK = { pen: 1, eraser: 1, lasso: 1, laser: 1 };
+	function laserSecs() { return Math.max(0.5, Math.min(60, +ui.lz || 2.5)); }
 	function curPen() { return ui.pens[ui.pen] || ui.pens[0]; }
 	/* pens first, highlighters after them (a highlighter first in the row looked like the only pen) */
 	function sortPens() {
@@ -643,18 +646,20 @@
 	sortPens();
 	var HL_ICO = '<svg viewBox="0 0 24 24" width="1.55em" height="1.55em" aria-hidden="true"><path d="M14.5 3.5l6 6-8.2 8.2-6-6z" fill="currentColor"/><path d="M6.3 11.7l6 6-2.3 2.3H5.5l-1.8-1.8v-4.2z" fill="currentColor" opacity=".7"/><path d="M14.5 3.5l6 6-8.2 8.2-6-6zM6.3 11.7l6 6-2.3 2.3H5.5l-1.8-1.8v-4.2z" fill="none" stroke="rgba(0,0,0,.45)" stroke-width="1.2" stroke-linejoin="round"/><path d="M3 21.5h8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" opacity=".55"/></svg>';
 	/* pen, highlighter and eraser size: presets + slider + a typed number (tool_apps_src/size-control). Pen sizes are page px, the eraser's are screen px */
-	var SZ = { pen: [0.1, 300, [0.5, 1, 2.2, 4, 8, 20, 60]], hl: [0.5, 500, [6, 14, 24, 50, 120]], eraser: [2, 500, [6, 16, 40, 100, 250]] }, szKind = "";
+	var SZ = { pen: [0.1, 300, [0.5, 1, 2.2, 4, 8, 20, 60]], hl: [0.5, 500, [6, 14, 24, 50, 120]], eraser: [2, 500, [6, 16, 40, 100, 250]], laser: [0.5, 60, [1, 2.5, 5, 10, 30]] }, szKind = "";
 	var szC = window.MESSize.create({ label: "Size", unit: "px", onInput: function (v) {
+		if (ui.tool === "laser") { ui.lz = v; saveUi(); return; }   // seconds a laser line stays
 		var er = ui.tool === "eraser", p = curPen(); if (er) ui.es = v; else p.s = v; saveUi();
 		window.MESSize.ghost(stage, er ? v : v * ui.z, { kind: er ? "ring" : "dot", alpha: !er && p.k === "hl" ? 0.45 : 0, color: er ? "" : inkColor(p.c), label: window.MESSize.fmt(v) + " px" });
 	} });
 	$("nt-szh").appendChild(szC.el);
-	function szUse(kind, v) { if (szKind !== kind) { szKind = kind; var c = SZ[kind]; szC.setup({ lo: c[0], hi: c[1], presets: c[2].map(function (x) { return [String(x), x]; }), value: v }); } else if (Math.abs(szC.get() - v) > 0.001) szC.set(v); }
+	function szUse(kind, v) { if (szKind !== kind) { szKind = kind; var c = SZ[kind], lz = kind === "laser"; szC.el.classList.toggle("is-time", lz); szC.setup({ label: lz ? "Line stays" : "Size", unit: lz ? "s" : "px", lo: c[0], hi: c[1], presets: c[2].map(function (x) { return [String(x), x]; }), value: v }); } else if (Math.abs(szC.get() - v) > 0.001) szC.set(v); }
 	function paintTools() {
 		$("nt-pens").innerHTML = ui.pens.map(function (p, i) { return '<button type="button" class="nt-b nt-pen' + (p.k === "hl" ? " is-hl" : "") + (ui.tool === "pen" && ui.pen === i ? " is-on" : "") + '" data-pen="' + i + '" title="' + (p.k === "hl" ? "Highlighter" : "Pen") + " " + (i + 1) + ' (double-click to change)">' + (p.k === "hl" ? '<b class="nt-hlico" style="color:' + esc(inkColor(p.c)) + '">' + HL_ICO + '</b>' : '<i style="background:' + esc(inkColor(p.c)) + '"></i>') + '</button>'; }).join("") + '<button type="button" class="nt-b" id="nt-addpen" title="Add a pen">＋</button>';
 		root.querySelectorAll(".nt-tool").forEach(function (b) { b.classList.toggle("is-on", b.dataset.tool === ui.tool); });
-		var showOpt = (ui.tool === "pen" || ui.tool === "eraser") && ui.popt !== false; $("nt-penopt").hidden = !showOpt; $("nt-swatches").hidden = ui.tool === "eraser";
+		var showOpt = (ui.tool === "pen" || ui.tool === "eraser" || ui.tool === "laser") && ui.popt !== false; $("nt-penopt").hidden = !showOpt; $("nt-swatches").hidden = ui.tool !== "pen";
 		if (showOpt && ui.tool === "eraser") { szUse("eraser", ui.es); placePenopt(); }
+		else if (showOpt && ui.tool === "laser") { szUse("laser", laserSecs()); placePenopt(); }
 		else if (showOpt) {
 			var p = curPen(), cols = ["auto", "#d62828", "#1e6fd9", "#2e9d3b", "#8e44ad", "#e67e22", "#ffd400", "#ff66c4", "#00b8d4", "#ffffff"];
 			$("nt-swatches").innerHTML = cols.map(function (c) { return '<button type="button" class="nt-sw' + (p.c === c ? " is-on" : "") + '" data-c="' + c + '" title="' + (c === "auto" ? "Black (white in dark mode)" : c) + '" style="background:' + (c === "auto" ? "linear-gradient(135deg,#111 50%,#eee 50%)" : c) + '"></button>'; }).join("") + '<span class="nt-sw nt-swc" title="Any colour"><input type="color" id="nt-anyc" value="' + (/^#[0-9a-f]{6}$/i.test(p.c) ? p.c : "#000000") + '"></span>' +
@@ -913,9 +918,9 @@
 		if (live && live.s && !writing) strokeOn(lctx, live.s, null, live.pred);
 		if (live && live.tool === "lasso" && live.p.length > 2) { lctx.save(); lctx.setLineDash([6 / ui.z, 5 / ui.z]); lctx.strokeStyle = "#6d3fc4"; lctx.lineWidth = 1.5 / ui.z; lctx.beginPath(); lctx.moveTo(live.p[0], live.p[1]); for (var i = 2; i < live.p.length; i += 2) lctx.lineTo(live.p[i], live.p[i + 1]); lctx.stroke(); lctx.restore(); }
 		var t = now();
-		laser.forEach(function (s) { var a = s.t ? Math.max(0, 1 - (t - s.t - 600) / 700) : 1; if (a <= 0) return; lctx.save(); lctx.globalAlpha = Math.min(1, a); strokeOn(lctx, s); lctx.restore(); });
+		laser.forEach(function (s) { var a = s.t ? N.laserAlpha(t - s.t, laserSecs() * 1000) : 1; if (a <= 0) return; lctx.save(); lctx.globalAlpha = Math.min(1, a); strokeOn(lctx, s); lctx.restore(); });
 	}
-	function fadeLaser() { if (fadeLaser.on) return; fadeLaser.on = 1; (function tick() { var t = now(); laser = laser.filter(function (s) { return t - s.t < 1300; }); drawLive(); if (laser.length) requestAnimationFrame(tick); else fadeLaser.on = 0; })(); }
+	function fadeLaser() { if (fadeLaser.on) return; fadeLaser.on = 1; (function tick() { var t = now(); laser = laser.filter(function (s) { return t - s.t < laserSecs() * 1000; }); drawLive(); if (laser.length) { if (laser.some(function (s) { return N.laserAlpha(t - s.t, laserSecs() * 1000) < 1; })) requestAnimationFrame(tick); else setTimeout(tick, 60); } else fadeLaser.on = 0; })(); }
 	function eraseAt(p) {
 		var hits = N.eraseHits(page.ink, p.x, p.y, ui.es / 2 / ui.z);
 		if (!hits.length) return;
@@ -978,7 +983,7 @@
 	function placeSelbar() { var b = sel && selBox(), bar = $("nt-selbar"); if (!b) { bar.hidden = true; return; } bar.hidden = false; bar.style.left = Math.max(4, b.x * ui.z - scroll.scrollLeft) + "px"; bar.style.top = Math.max(4, b.y * ui.z - scroll.scrollTop - 40) + "px"; }
 	function delSel() { if (!sel) return; snap(); page.ink = page.ink.filter(function (s) { return sel.ink.indexOf(s.id) < 0; }); sel.blocks.forEach(function (id) { removeBlock(id, true); }); sel = null; paintSel(); drawInkNow(); touchPage(true); }
 	var clip = null;
-	function copySel() { if (!sel) return; syncAllText(); clip = { ink: page.ink.filter(function (s) { return sel.ink.indexOf(s.id) >= 0; }), blocks: page.blocks.filter(function (b) { return sel.blocks.indexOf(b.id) >= 0; }) }; clip = JSON.parse(JSON.stringify(clip)); toast("Copied. Ctrl+V pastes it."); }
+	function copySel() { if (!sel) return; syncAllText(); clip = { ink: page.ink.filter(function (s) { return sel.ink.indexOf(s.id) >= 0; }), blocks: page.blocks.filter(function (b) { return sel.blocks.indexOf(b.id) >= 0; }) }; clip = JSON.parse(JSON.stringify(clip)); toast("Copied. " + N.keyText("Ctrl+V", keyMode()) + " pastes it."); }
 	function pasteClip(dx) {
 		if (!clip || !page) return false; snap(); var c = JSON.parse(JSON.stringify(clip)), ns = { ink: [], blocks: [] };
 		c.ink.forEach(function (s) { s.id = N.uid(); for (var i = 0; i < s.p.length; i += 3) { s.p[i] += dx; s.p[i + 1] += dx; } page.ink.push(s); ns.ink.push(s.id); });
@@ -1283,6 +1288,7 @@
 	var wasFocused = null;
 	blocksEl.addEventListener("pointerdown", function (e) { wasFocused = document.activeElement; var el = e.target.closest(".nt-blk"); if (el) { var b = N.find(page.blocks, el.dataset.id); if (b) lastSpot = { x: b.x, y: b.y + el.offsetHeight + 16 }; } }, true);
 	blocksEl.addEventListener("click", function (e) {
+		var pt = picOf(e.target); if (pt) { e.preventDefault(); pickPic(pt); return; }   // a linked picture: its link is in the picture's menu
 		var a = e.target.closest(".nt-tx a"), hr = a && a.getAttribute("href") || ""; if (/^#./.test(hr)) { e.preventDefault(); jumpTo(decodeURIComponent(hr.slice(1))); return; }
 		if (a && (e.ctrlKey || e.metaKey || wasFocused !== a.closest(".nt-tx"))) { e.preventDefault(); window.open(a.href, "_blank", "noopener"); return; }
 		var btn = e.target.closest(".nt-bh button"); if (!btn) return;
@@ -1291,20 +1297,29 @@
 		else if (btn.dataset.a === "open") window.open(b.url, "_blank", "noopener");
 		else if (btn.dataset.a === "edit") editMath(b);
 		else if (btn.dataset.a === "latex") window.open("/latex?tex=" + encodeURIComponent(b.tex || ""), "_blank", "noopener");
-		else if (btn.dataset.a === "pedit") editPicture(b);
-		else if (btn.dataset.a === "ocr") ocrPicture(b);
-		else if (btn.dataset.a === "photo") picBlob(b).then(function (bl) { var I = window.MESImg; if (!bl || !I || !I.handoffSend) { toast("Could not hand the picture over."); return; } I.handoffSend("/photo", [{ blob: bl, name: (b.name || "picture") + ".png", type: bl.type || "image/png" }], function (u) { toast("Allow pop-ups, or open " + u); }); });
+		else if (btn.dataset.a === "pedit") editPicture(picOf(el.querySelector("img.nt-im")));
+		else if (btn.dataset.a === "ocr") ocrPicture(picOf(el.querySelector("img.nt-im")));
+		else if (btn.dataset.a === "photo") picPhoto(picOf(el.querySelector("img.nt-im")));
+		else if (btn.dataset.a === "more") picMenu(picOf(el.querySelector("img.nt-im")), btn);
 	});
 	/* pictures: the shared editor box (crop / rotate / straighten / draw / white-out) and reading the words in them */
 	function loadJs(src) { return new Promise(function (res, rej) { var x = document.createElement("script"); x.src = src; x.onload = res; x.onerror = function () { rej(new Error("Could not load " + src)); }; document.head.appendChild(x); }); }
 	function picBlob(b) { if (b.key) return blobGet(b.key); if (b.src) return fetch(b.src).then(function (r) { return r.blob(); }).catch(function () { return null; }); return Promise.resolve(null); }
-	function editPicture(b) {
-		Promise.all([window.MESPhotoPrep ? null : loadJs("/main_js/photo-prep.js?v=2"), picBlob(b)]).then(function (r) {
+	/* t = picOf(): a picture in its own box, or one inside a text */
+	function editPicture(t) {
+		var b = t.b;
+		Promise.all([window.MESPhotoPrep ? null : loadJs("/main_js/photo-prep.js?v=2"), picBlob(t)]).then(function (r) {
 			if (!r[1]) throw new Error("The picture is not in this browser.");
 			return window.MESPhotoPrep.open(r[1], { title: "Edit picture", done: "Use this picture", mime: "image/png" });
 		}).then(function (res) {
 			if (!res || !res.edited) return;
-			snap(); return Promise.all([addBlob(res.blob), imgSize(res.blob)]).then(function (x) {
+			return Promise.all([addBlob(res.blob), imgSize(res.blob)]).then(function (x) {
+				if (t.inline) {
+					if (!t.el.isConnected) throw new Error("The page changed while you edited the picture, so it was not put back.");
+					picStart(t); t.el.setAttribute("data-key", x[0]); t.el.src = urls[x[0]];
+					return (t.el.decode ? t.el.decode().catch(function () { /* shown anyway */ }) : Promise.resolve()).then(function () { picDone(t); placePic(); });
+				}
+				snap();
 				b.key = x[0]; delete b.src; b.h = Math.round(b.w * x[1].h / x[1].w);
 				var el = blockEl(b.id); if (el) { placeBlock(el, b); el.querySelector("img").src = urls[b.key]; }
 				layout(); touchPage(true);
@@ -1312,35 +1327,130 @@
 		}).catch(function (e) { toast(e.message || String(e)); });
 	}
 	var ocrP = null;
-	function ocrPicture(b) {
+	function ocrPicture(t) {
+		var b = t.b;
 		toast("Reading the words in the picture… (the first time downloads the reader)");
 		if (!ocrP) ocrP = window.Tesseract ? Promise.resolve() : loadJs("https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js").catch(function (e) { ocrP = null; throw e; });
-		Promise.all([ocrP, picBlob(b)]).then(function (r) { if (!r[1]) throw new Error("The picture is not in this browser."); return window.Tesseract.recognize(r[1], "eng"); }).then(function (r) {
-			var t = (r && r.data && r.data.text || "").trim();
-			if (!t) { toast("No words found in the picture."); return; }
-			var paras = t.split(/\n\s*\n/).map(function (p) { return "<div>" + esc(p.replace(/\s*\n\s*/g, " ")) + "</div>"; }).join("<div><br></div>");
+		Promise.all([ocrP, picBlob(t)]).then(function (r) { if (!r[1]) throw new Error("The picture is not in this browser."); return window.Tesseract.recognize(r[1], "eng"); }).then(function (r) {
+			var words = (r && r.data && r.data.text || "").trim();
+			if (!words) { toast("No words found in the picture."); return; }
+			var paras = words.split(/\n\s*\n/).map(function (p) { return "<div>" + esc(p.replace(/\s*\n\s*/g, " ")) + "</div>"; }).join("<div><br></div>");
 			var el = blockEl(b.id); addBlock({ t: "text", x: b.x, y: b.y + (el ? el.offsetHeight : b.h || 200) + 16, w: Math.max(320, b.w), html: paras }, true);
-			toast("Copied the words into a text box under the picture. Check them: picture reading can make mistakes.");
+			toast("Copied the words into a text box under " + (t.inline ? "this one" : "the picture") + ". Check them: picture reading can make mistakes.");
 		}).catch(function (e) { toast("Could not read the picture: " + (e.message || e)); });
 	}
 	blocksEl.addEventListener("dblclick", function (e) { var m = e.target.closest(".nt-math"); if (m) editMath(N.find(page.blocks, m.closest(".nt-blk").dataset.id)); });
 	/* move / resize boxes */
 	blocksEl.addEventListener("pointerdown", function (e) {
-		var h = e.target.closest("[data-h]"); if (!h || e.button !== 0) return;
+		/* a picture can be dragged by the picture itself with the mouse (a finger there scrolls, a pen writes) */
+		var im = !e.target.closest("[data-h]") && e.target.closest("img.nt-im"), h = im && e.pointerType === "mouse" && !spaceHand ? im : e.target.closest("[data-h]"); if (!h || e.button !== 0) return;
 		var el = h.closest(".nt-blk"), b = N.find(page.blocks, el.dataset.id); if (!b) return;
 		e.preventDefault(); e.stopPropagation(); snap();
-		var start = toPage(e), b0 = { x: b.x, y: b.y, w: b.w, h: b.h || el.offsetHeight }, kind = h.dataset.h, moved = false, lines0 = kind === "w" && b.t === "text" ? linesOf(el.querySelector(".nt-tx")) : null, h00 = el.offsetHeight;
+		var start = toPage(e), b0 = { x: b.x, y: b.y, w: b.w, h: b.h || el.offsetHeight }, kind = h === im ? "m" : h.dataset.h, moved = false, lines0 = kind === "w" && b.t === "text" ? linesOf(el.querySelector(".nt-tx")) : null, h00 = el.offsetHeight;
 		h.setPointerCapture(e.pointerId);
 		function mv(ev) {
-			var p = toPage(ev), dx = p.x - start.x, dy = p.y - start.y; moved = true;
+			var p = toPage(ev), dx = p.x - start.x, dy = p.y - start.y; if (!moved && h === im && Math.abs(dx) + Math.abs(dy) < 4 / ui.z) return; moved = true;
 			if (kind === "m") { b.x = Math.max(0, Math.round(b0.x + dx)); b.y = Math.max(0, Math.round(b0.y + dy)); }
 			else if (kind === "w") b.w = Math.max(60, Math.round(b0.w + dx));
 			else { var r = b0.h / b0.w; b.w = Math.max(40, Math.round(b0.w + dx)); b.h = Math.round(b.w * r); if (ev.shiftKey) b.h = Math.max(30, Math.round(b0.h + dy)); }
-			placeBlock(el, b);
+			placeBlock(el, b); placePic();
 		}
 		function up() { h.removeEventListener("pointermove", mv); h.removeEventListener("pointerup", up); h.removeEventListener("pointercancel", up); if (moved) { followWidth(el, lines0, h00); layout(); touchPage(true); } else hist.pop(); }
 		h.addEventListener("pointermove", mv); h.addEventListener("pointerup", up); h.addEventListener("pointercancel", up);
 	});
+
+	/* ---------- a picture you clicked: corner grips, its own right-click menu, Delete, copy ----------
+	   Works the same for a picture in its own box and for one inside a text (pasted from a web page or OneNote). The one inside a text keeps
+	   its size as the img's width; pulled wider than the text box, the box grows with it. Shift + right-click = the browser's own menu. */
+	var picSel = null, picBox = document.createElement("div"); picBox.className = "nt-picsel"; picBox.hidden = true;
+	picBox.innerHTML = '<div class="nt-picbar"><button type="button" data-p="edit" title="Crop, rotate, straighten, draw or white-out">✎ Edit</button><button type="button" data-p="more" title="Size, copy, save and more (also: right-click the picture)">⋯ More</button></div>' +
+		["nw", "ne", "sw", "se"].map(function (c) { return '<span class="nt-picg nt-picg--' + c + '" data-h="p" data-c="' + c + '" title="Drag to resize"></span>'; }).join("");
+	pg.appendChild(picBox);
+	function picOf(el) {
+		if (!el || el.tagName !== "IMG" || !page) return null; var blk = el.closest(".nt-blk"), b = blk && N.find(page.blocks, blk.dataset.id); if (!b) return null;
+		if (b.t === "img") return { el: el, blk: blk, b: b, key: b.key, src: b.src, name: b.name || "picture" };
+		return el.closest(".nt-tx") ? { el: el, blk: blk, b: b, inline: true, key: el.getAttribute("data-key"), src: el.getAttribute("src"), name: el.getAttribute("alt") || "picture" } : null;
+	}
+	function placePic() {
+		var on = picSel && picSel.el.isConnected && picSel.blk.isConnected; if (picSel && !on) { picSel = null; }
+		blocksEl.querySelectorAll(".is-pic").forEach(function (x) { if (!on || picSel.inline || x !== picSel.blk) x.classList.remove("is-pic"); });
+		picBox.hidden = !on; if (!on) return;
+		if (!picSel.inline) picSel.blk.classList.add("is-pic");
+		var r = picSel.el.getBoundingClientRect(), o = pg.getBoundingClientRect();
+		picBox.style.left = (r.left - o.left) / ui.z + "px"; picBox.style.top = (r.top - o.top) / ui.z + "px"; picBox.style.width = r.width / ui.z + "px"; picBox.style.height = r.height / ui.z + "px";
+		picBox.querySelector(".nt-picbar").hidden = !picSel.inline;   // a picture in its own box has its bar above it already
+	}
+	var picRO = window.ResizeObserver ? new ResizeObserver(function () { placePic(); }) : null;
+	function pickPic(t) { if (picRO) { if (picSel) picRO.disconnect(); if (t) picRO.observe(t.el); } picSel = t || null; placePic(); }
+	function picStart(t) { snap(); t.lines = t.inline ? linesOf(t.blk.querySelector(".nt-tx")) : null; t.h0 = t.blk.offsetHeight; t.bw = t.b.w; }
+	function picDone(t) { if (t.inline) { followWidth(t.blk, t.lines, t.h0); syncText(t.blk); } layout(); touchPage(true); }
+	function picSize(t, w) {
+		w = Math.max(24, Math.min(4000, Math.round(w)));
+		if (!t.inline) { var k = (t.b.h || t.blk.offsetHeight) / t.b.w; t.b.w = w; t.b.h = Math.max(8, Math.round(w * k)); placeBlock(t.blk, t.b); return; }
+		t.el.style.removeProperty("width"); t.el.style.removeProperty("height"); if (!t.el.getAttribute("style")) t.el.removeAttribute("style"); t.el.removeAttribute("height"); t.el.setAttribute("width", w);
+		t.b.w = t.bw; placeBlock(t.blk, t.b); var got = t.el.offsetWidth; if (got < w - 1) { t.b.w = Math.round(t.bw + w - got); placeBlock(t.blk, t.b); }
+	}
+	function picDrop(t) { var p = t.el.parentNode, tx = t.blk.querySelector(".nt-tx"); t.el.remove(); while (p && p !== tx && !p.textContent.trim() && !p.querySelector("img,br,hr,td,th")) { var q = p.parentNode; p.remove(); p = q; } }
+	function picDel(t) { if (!t.inline) { removeBlock(t.b.id); pickPic(null); layout(); return; } picStart(t); picDrop(t); pickPic(null); picDone(t); }
+	function picCopy(t) {
+		if (!window.ClipboardItem || !navigator.clipboard) { toast("This browser can't copy pictures. Shift + right-click it for the browser's own menu."); return Promise.resolve(false); }
+		var png = picBlob(t).then(function (bl) { if (!bl) throw new Error("the picture is not in this browser"); return createImageBitmap(bl); }).then(function (im) { var c = document.createElement("canvas"); c.width = im.width; c.height = im.height; c.getContext("2d").drawImage(im, 0, 0); return new Promise(function (ok, no) { c.toBlob(function (x) { if (x) ok(x); else no(new Error("it could not be read")); }, "image/png"); }); });
+		return navigator.clipboard.write([new ClipboardItem({ "image/png": png })]).then(function () { toast("Picture copied."); return true; }, function (e) { toast("Not copied: " + (e && e.message || e)); return false; });
+	}
+	/* out of the text into a box of its own beside it, so it can be dragged anywhere */
+	function picOut(t) {
+		var w = Math.round(t.el.offsetWidth), h = Math.round(t.el.offsetHeight), y = Math.max(0, Math.round((t.el.getBoundingClientRect().top - pg.getBoundingClientRect().top) / ui.z));
+		picStart(t); picDrop(t); picDone(t);
+		var b = { id: N.uid(), t: "img", name: t.name, x: t.b.x + t.b.w + 24, y: y, w: w, h: h }; if (t.key) b.key = t.key; else b.src = t.src;
+		page.blocks.push(b); var el = mountBlock(b); layout(); touchPage(true); pickPic(picOf(el.querySelector("img"))); el.scrollIntoView({ block: "nearest", inline: "nearest" });
+		toast("The picture is beside the text now. Drag it anywhere.");
+	}
+	function picSave(t) { picBlob(t).then(function (bl) { if (!bl) { toast("The picture is not in this browser."); return; } var x = ((bl.type || "").split("/")[1] || "png").replace("jpeg", "jpg").replace(/\+.*/, ""); download(bl, t.name.replace(/\.(png|jpe?g|gif|webp|avif|bmp|svg)$/i, "").replace(/[\\/:*?"<>|]+/g, "-").slice(0, 80) + "." + x); }); }
+	function picPhoto(t) { picBlob(t).then(function (bl) { var I = window.MESImg; if (!bl || !I || !I.handoffSend) { toast("Could not hand the picture over."); return; } I.handoffSend("/photo", [{ blob: bl, name: t.name + ".png", type: bl.type || "image/png" }], function (u) { toast("Allow pop-ups, or open " + u); }); }); }
+	function picMenu(t, at) {
+		pickPic(t); var nw = t.el.naturalWidth, nh = t.el.naturalHeight, a = t.el.closest("a");
+		function size(w) { return function () { picStart(t); picSize(t, w); picDone(t); }; }
+		var it = [{ head: "Picture" }, { t: "✎ Edit (crop, rotate, draw)…", f: function () { editPicture(t); } }, { t: "Copy picture", f: function () { picCopy(t); } }, { t: "Save picture…", f: function () { picSave(t); } }];
+		if (a && /^https?:/.test(a.href)) it.push({ t: "Open its link ↗", f: function () { window.open(a.href, "_blank", "noopener"); } });
+		it.push({ head: "Size (or drag a corner)" }, { t: "Small", f: size(240) }, { t: "Medium", f: size(480) }, { t: "Large", f: size(800) });
+		if (nw) it.push({ t: "Original (" + nw + " × " + nh + ")", f: size(nw) });
+		it.push({ head: "More" }); if (t.inline) it.push({ t: "Take it out of the text, to move it freely", f: function () { picOut(t); } });
+		else it.push({ t: "Duplicate", f: function () { snap(); var b = JSON.parse(JSON.stringify(t.b)); b.id = N.uid(); b.x += 30; b.y += 30; page.blocks.push(b); var el = mountBlock(b); layout(); touchPage(true); pickPic(picOf(el.querySelector("img"))); } });
+		it.push({ t: "Copy the words in it into a text box", f: function () { ocrPicture(t); } }, { t: "Open in the Photo Editor ↗", f: function () { picPhoto(t); } }, { t: "Delete picture", danger: true, f: function () { picDel(t); } });
+		menuAt(at, it);
+	}
+	blocksEl.addEventListener("contextmenu", function (e) {
+		if (e.shiftKey || barrelPrev || now() - penSeen < 1500) return; var t = picOf(e.target); if (!t) return;
+		e.preventDefault(); e.stopPropagation(); picMenu(t, { x: e.clientX, y: e.clientY });
+	});
+	picBox.addEventListener("click", function (e) { var b = e.target.closest("[data-p]"); if (!b || !picSel) return; e.stopPropagation(); if (b.dataset.p === "edit") editPicture(picSel); else picMenu(picSel, b); });
+	picBox.addEventListener("pointerdown", function (e) {
+		e.stopPropagation(); var g = e.target.closest("[data-c]"), t = picSel; if (!g || !t || e.button !== 0) return; e.preventDefault();
+		picStart(t); var c = g.dataset.c, s = toPage(e), w0 = t.el.offsetWidth, h0 = t.el.offsetHeight, x0 = t.b.x, y0 = t.b.y, moved = false; g.setPointerCapture(e.pointerId);
+		if (!t.inline) { w0 = t.b.w; h0 = t.b.h || t.blk.offsetHeight; t.b.h = h0; }
+		function mv(ev) {
+			var p = toPage(ev), dx = (p.x - s.x) * (/e/.test(c) ? 1 : -1), dy = (p.y - s.y) * (/s/.test(c) ? 1 : -1); if (!moved && Math.abs(dx) + Math.abs(dy) < 2) return; moved = true;
+			if (t.inline) picSize(t, w0 + dx);
+			else {
+				t.b.w = w0; t.b.h = h0; if (ev.shiftKey) { t.b.w = Math.max(24, Math.round(w0 + dx)); t.b.h = Math.max(24, Math.round(h0 + dy)); } else picSize(t, w0 + (Math.abs(dx) * h0 > Math.abs(dy) * w0 ? dx : dy * w0 / h0));
+				t.b.x = /w/.test(c) ? Math.max(0, x0 + w0 - t.b.w) : x0; t.b.y = /n/.test(c) ? Math.max(0, y0 + h0 - t.b.h) : y0; placeBlock(t.blk, t.b);
+			}
+			placePic();
+		}
+		function up() { g.removeEventListener("pointermove", mv); g.removeEventListener("pointerup", up); g.removeEventListener("pointercancel", up); if (moved) picDone(t); else hist.pop(); placePic(); }
+		g.addEventListener("pointermove", mv); g.addEventListener("pointerup", up); g.addEventListener("pointercancel", up);
+	});
+	document.addEventListener("pointerdown", function (e) { if (picSel && !e.target.closest(".nt-picsel, .nt-ctx, .nt-bh") && e.target !== picSel.el) pickPic(null); }, true);
+	blocksEl.addEventListener("input", function () { if (picSel) pickPic(null); });
+	document.addEventListener("keydown", function (e) {
+		if (!picSel || !root.isConnected || !$("nt-keysp").hidden || e.target.closest && e.target.closest("input, textarea, select, .nt-ctx, dialog")) return;
+		var t = picSel, mod = (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey, k = e.key.toLowerCase();
+		if (/^(control|shift|alt|meta|capslock|f\d+)$/.test(k)) return;
+		if (k === "delete" || k === "backspace") picDel(t); else if (k === "escape") pickPic(null);
+		else if (mod && k === "c") { clip = null; picCopy(t); } else if (mod && k === "x") { clip = null; picCopy(t).then(function (ok) { if (ok && t.el.isConnected) picDel(t); }); }
+		else { pickPic(null); return; }
+		e.preventDefault(); e.stopPropagation();
+	}, true);
 
 	/* ---------- text format ---------- */
 	function editing() { var a = document.activeElement; return a && a.classList && a.classList.contains("nt-tx") ? a : null; }

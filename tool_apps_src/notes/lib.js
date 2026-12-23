@@ -541,6 +541,8 @@
 	};
 
 	root.MESNotes = N;
+	/* how strongly a laser line still glows ms after it was drawn, when it stays for total ms: full, then fading out at the end */
+	N.laserAlpha = function (ms, total) { var f = Math.min(700, total * 0.5); return ms >= total ? 0 : ms <= total - f ? 1 : (total - ms) / f; };
 	/* names of keys. mode "" = as written, "mac" = Mac keyboard, "pc" = a PC (Windows) keyboard plugged into a Mac: its Windows key is Cmd.
 	   keyText: words of the page, where "Ctrl" stands for the main key (Cmd on a Mac). keyName: a key someone pressed, where Ctrl is Ctrl. */
 	N.keyText = function (s, mode) {

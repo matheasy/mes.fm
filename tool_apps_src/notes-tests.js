@@ -133,4 +133,5 @@ ok([0.1, 2.2, 80, 300, 5000].map(function (v) { return N.normPage({ ink: [{ p: [
 eq([N.keyText("Bold (Ctrl+B)", ""), N.keyText("Bold (Ctrl+B)", "mac"), N.keyText("New page (Ctrl+Alt+N)", "pc"), N.keyText("New page (Ctrl+Alt+N)", "mac")], ["Bold (Ctrl+B)", "Bold (Cmd+B)", "New page (Windows+Alt+N)", "New page (Cmd+Option+N)"], "page shortcuts");
 eq(["F4", "Cmd+K", "Ctrl+Alt+Shift+Cmd+P", "Ctrl+P"].map(function (k) { return N.keyName(k, "pc"); }), ["F4", "Windows+K", "Windows+Ctrl+Alt+Shift+P", "Ctrl+P"], "pressed keys, PC keyboard");
 eq([N.keyName("Ctrl+Alt+P", "mac"), N.keyName("Cmd+K", "mac"), N.keyName("Cmd+K", ""), N.keyName("", "pc")], ["Ctrl+Option+P", "Cmd+K", "Cmd+K", ""], "pressed keys, Mac keyboard");
+eq([N.laserAlpha(0, 2500), N.laserAlpha(1800, 2500), N.laserAlpha(2150, 2500), N.laserAlpha(2500, 2500), N.laserAlpha(375, 500)], [1, 1, 0.5, 0, 0.5], "laser line: stays, then fades");
 console.log((n - bad) + "/" + n + " passed"); if (bad) process.exit(1);

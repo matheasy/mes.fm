@@ -111,4 +111,6 @@ rf = R.regionFor({ p: "custom", r: { x: 0, y: 0, w: 2560, h: 1440 }, sw: SW, sh:
 ok(R.regionFor({ p: "full", r: {}, sw: 1, sh: 1 }, SW, SH) === null && R.regionFor(null, SW, SH) === null, "full / nothing = whole");
 ok(R.regionMatch({ x: 0, y: 0, w: 1280, h: 720 }, SW, SH) === "720" && R.regionMatch({ x: 0, y: 0, w: 1000, h: 720 }, SW, SH) === "custom" && R.regionMatch(null, SW, SH) === "full", "match preset");
 
+// key names on a Mac
+ok(R.keyName("p", "pc") === "P" && R.keyName("Cmd+Shift+F5", "pc") === "Windows+Shift+F5" && R.keyName("Ctrl+Alt+Cmd+p", "pc") === "Windows+Ctrl+Alt+P" && R.keyName("Alt+p", "mac") === "Option+P" && R.keyName("Cmd+p", "") === "Cmd+P" && R.keyName("Space", "pc") === "Space", "key names");
 console.log(n - bad + "/" + n + " passed"); if (bad) process.exit(1);

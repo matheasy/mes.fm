@@ -221,6 +221,21 @@
 	#nt .nt-bw {position:absolute; right:-6px; top:0; bottom:0; width:10px; cursor:ew-resize; touch-action:none; display:none;}
 	#nt .nt-bc {position:absolute; right:-7px; bottom:-7px; width:13px; height:13px; border-radius:50%; background:var(--nt-acc); border:2px solid var(--nt-paper); cursor:nwse-resize; touch-action:none; display:none;}
 	#nt .nt-blk:hover > .nt-bw, #nt .nt-blk.is-focus > .nt-bw, #nt .nt-blk:hover > .nt-bc, #nt .nt-blk.is-sel > .nt-bc {display:block;}
+	#nt .nt-lzico {vertical-align:-0.35em; filter:drop-shadow(0 0 2px rgba(255,40,40,0.55));}
+	#nt .mes-size.is-time .mz-dot {display:none;}
+	/* a picture that was clicked: frame, four corner grips and (inside a text) a small bar */
+	#nt .nt-blk.is-pic {border-color:var(--nt-acc);} #nt .nt-blk.is-pic > .nt-bh {display:flex;} #nt .nt-blk.is-pic > .nt-bc {display:none;}
+	#nt .nt-tx img {cursor:pointer;} #nt img.nt-im {cursor:move;}
+	#nt .nt-picsel {position:absolute; z-index:2; pointer-events:none; outline:2px solid var(--nt-acc);}
+	#nt .nt-picsel[hidden], #nt .nt-picbar[hidden] {display:none;}
+	#nt.nt-inking:not(.nt-mtype) .nt-picsel, #nt.nt-hand .nt-picsel {display:none;}
+	#nt .nt-picg {position:absolute; width:14px; height:14px; border-radius:50%; background:var(--nt-acc); border:2px solid #fff; pointer-events:auto; touch-action:none;}
+	#nt .nt-picg::after {content:""; position:absolute; inset:-9px;}   /* easier to hit with a finger */
+	#nt .nt-picg--nw {left:-8px; top:-8px; cursor:nwse-resize;} #nt .nt-picg--se {right:-8px; bottom:-8px; cursor:nwse-resize;}
+	#nt .nt-picg--ne {right:-8px; top:-8px; cursor:nesw-resize;} #nt .nt-picg--sw {left:-8px; bottom:-8px; cursor:nesw-resize;}
+	#nt .nt-picbar {position:absolute; right:14px; top:8px; display:flex; gap:4px; pointer-events:auto;}
+	#nt .nt-picbar button {font:inherit; font-size:12.5px; padding:0.25em 0.6em; border:1px solid var(--nt-line); border-radius:0.4em; background:var(--nt-card); color:var(--nt-ink); cursor:pointer; white-space:nowrap;}
+	#nt .nt-picbar button:hover {background:var(--nt-hov);}
 	#nt .nt-tx {outline:none; padding:3px 6px; min-height:1.5em; font-size:16px; line-height:1.45; word-wrap:break-word; overflow-wrap:anywhere; color:var(--nt-ink);}
 	#nt .nt-tx h1 {font-size:1.7em; margin:0.2em 0;} #nt .nt-tx h2 {font-size:1.4em; margin:0.2em 0;} #nt .nt-tx h3 {font-size:1.2em; margin:0.2em 0;}
 	#nt .nt-tx ul, #nt .nt-tx ol {margin:0.1em 0; padding-left:1.6em;}

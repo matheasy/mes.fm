@@ -6484,6 +6484,7 @@
 		if (!inUs) return;
 		var k = e.key.toLowerCase(), typing = document.activeElement && /input|textarea|select/i.test(document.activeElement.tagName);
 		if (k === "o") { e.preventDefault(); pick(); }
+		else if (k === "s" && e.shiftKey) return;   // Cmd+Shift+S is MES Screenshot on a Mac (Ctrl+Shift+S = Brave's own on Windows): saving is Ctrl/Cmd+S
 		else if (k === "s" && wb) { e.preventDefault(); if (editing && !commitEdit()) return; if (!(cloud && cloud.save(file))) { if (window.showSaveFilePicker) linkToFile(); else saveAs(wb.vbaraw ? "xlsm" : "xlsx"); } }
 		else if (k === "p" && wb) { e.preventDefault(); printSheet(); }
 		else if (k === "f" && wb) { e.preventDefault(); $("xl-q").focus(); $("xl-q").select(); }

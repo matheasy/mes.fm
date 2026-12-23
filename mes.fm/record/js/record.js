@@ -420,6 +420,13 @@ var MESRec = (function () {
 		};
 	};
 
+	/* a saved key ("p", "Ctrl+p", "Cmd+Shift+F5") as shown: mode "mac" = Mac names, "pc" = a PC keyboard plugged into a Mac (its Windows key is Cmd) */
+	R.keyName = function (k, mode) {
+		k = String(k || "").replace(/(^|\+)([a-z])$/, function (m, a, b) { return a + b.toUpperCase(); });
+		if (mode === "mac") return k.replace(/(^|\+)Alt\+/, "$1Option+");
+		return mode === "pc" && /(^|\+)Cmd\+/.test(k) ? "Windows+" + k.replace(/(^|\+)Cmd\+/, "$1") : k;
+	};
+
 	if (typeof module !== "undefined" && module.exports) module.exports = R;
 	return R;
 })();
@@ -1298,7 +1305,17 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		if (k === " ") k = "Space"; else if (k.length === 1) k = k.toLowerCase();
 		return (e.ctrlKey ? "Ctrl+" : "") + (e.altKey ? "Alt+" : "") + (e.metaKey ? "Cmd+" : "") + (e.shiftKey && k.length > 1 ? "Shift+" : "") + k;
 	}
-	function keyLabel(k) { return !k ? "none" : k.length === 1 ? k.toUpperCase() : k; }
+	/* on a Mac the page names Mac keys; ticked, the names printed on a PC (Windows) keyboard plugged into it (S.pckb) */
+	var MAC = /Mac/.test(navigator.platform || "");
+	function keyMode() { return !MAC ? "" : S.pckb ? "pc" : "mac"; }
+	function keyLabel(k) { return !k ? "none" : R.keyName(k, keyMode()); }
+	function keyNames() {
+		if (!MAC) return; var box = $("sr-kp").closest(".sr-keys"), w = S.pckb ? "Windows" : "Cmd";
+		box.querySelectorAll("kbd").forEach(function (el) { if (/^(Ctrl|Cmd|Windows)$/.test(el.textContent)) el.textContent = w; });
+		box.querySelectorAll("[data-nomac]").forEach(function (el) { el.hidden = true; });
+		$("sr-pckl").hidden = false; $("sr-o-pckb").checked = !!S.pckb;
+	}
+	$("sr-o-pckb").onchange = function () { S.pckb = this.checked; save(); keyNames(); paintKeys(); };
 	function doAct(a) {
 		if (a === "rec") { if (rec) stopRec(); else if (counting) stopRec(); else startRec(); }
 		else if (a === "pause") { if (rec) pauseRec(); }
@@ -1336,7 +1353,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		if (b) { kwait = kwait === b.dataset.k ? null : b.dataset.k; paintKeys(); }
 		else if (c) { S.kc[c.dataset.kc] = ""; save(); paintKeys(); }
 	});
-	paintKeys();
+	keyNames(); paintKeys();
 	/* the ▶❚❚ media key: works from other apps while this tab holds the browser's media session (a silent sound plays while recording) */
 	var mAudio = null;
 	function silentWav() { var n = 8000, b = new ArrayBuffer(44 + n * 2), v = new DataView(b), w = function (o, s) { for (var i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); }; w(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); w(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 16000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, "data"); v.setUint32(40, n * 2, true); for (var i = 0; i < n; i++) v.setInt16(44 + i * 2, (i % 2) ? 1 : -1, true); return URL.createObjectURL(new Blob([b], { type: "audio/wav" })); }
@@ -1398,7 +1415,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	function copyPng(blobOrCanvas) {
 		if (!navigator.clipboard || !window.ClipboardItem) { toast("This browser can't copy pictures: use Save PNG."); return; }
 		var p = blobOrCanvas instanceof Blob ? Promise.resolve(blobOrCanvas) : new Promise(function (res) { blobOrCanvas.toBlob(res, "image/png"); });
-		navigator.clipboard.write([new ClipboardItem({ "image/png": p })]).then(function () { toast("Copied. Paste it anywhere with Ctrl+V."); }, function (e) { toast("Could not copy: " + (e.message || e.name)); });
+		navigator.clipboard.write([new ClipboardItem({ "image/png": p })]).then(function () { toast("Copied. Paste it anywhere with " + R.keyName(MAC ? "Cmd+V" : "Ctrl+V", keyMode()) + "."); }, function (e) { toast("Could not copy: " + (e.message || e.name)); });
 	}
 	function shotAll() { draw(); var c = document.createElement("canvas"); c.width = W; c.height = H; c.getContext("2d").drawImage(cv, 0, 0); openShot(c); }
 	function shotOf(s) {

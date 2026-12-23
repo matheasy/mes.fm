@@ -302,6 +302,13 @@ var MESRec = (function () {
 		};
 	};
 
+	/* a saved key ("p", "Ctrl+p", "Cmd+Shift+F5") as shown: mode "mac" = Mac names, "pc" = a PC keyboard plugged into a Mac (its Windows key is Cmd) */
+	R.keyName = function (k, mode) {
+		k = String(k || "").replace(/(^|\+)([a-z])$/, function (m, a, b) { return a + b.toUpperCase(); });
+		if (mode === "mac") return k.replace(/(^|\+)Alt\+/, "$1Option+");
+		return mode === "pc" && /(^|\+)Cmd\+/.test(k) ? "Windows+" + k.replace(/(^|\+)Cmd\+/, "$1") : k;
+	};
+
 	if (typeof module !== "undefined" && module.exports) module.exports = R;
 	return R;
 })();
