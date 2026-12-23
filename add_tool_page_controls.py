@@ -407,6 +407,9 @@ TOOLS = [  # (directory, compact-bar title[, home path of the site the page belo
     ("circuit-simulator", "Circuit Simulator"),
     ("hookes-law-simulator", "Hooke's Law & Springs Simulator"),
     ("lens-mirror-simulator", "Lens & Mirror Simulator"),
+    ("half-life-simulator", "Half-Life Simulator"),
+    ("standing-wave-simulator", "Standing Wave Simulator"),
+    ("ideal-gas-simulator", "Ideal Gas Simulator"),
     ("school-physics", "School Physics"),
     ("metric-tensor", "Metric Tensor Explorer"),
     ("black-hole-simulator", "Black Hole Simulator"),   # also built by build_tool_apps.py (tools sidebar collection, dark stages, four tabs)

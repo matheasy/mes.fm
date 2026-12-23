@@ -5,13 +5,22 @@
   <link>https://mes.fm</link>
   <description>New calculators, tools, posts, livestreams and videos from MES.</description>
   <language>en</language>
-  <lastBuildDate>Wed, 23 Dec 2026 17:09:03 GMT</lastBuildDate>
+  <lastBuildDate>Wed, 23 Dec 2026 17:10:11 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/everything.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>Everything new on MES</title><link>https://mes.fm</link></image>
   <podcast:guid>03507b1a-39b2-589d-a981-78282814b3f3</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Ideal Gas Simulator</title>
+    <link>https://mes.fm/ideal-gas-simulator</link>
+    <guid isPermaLink="true">https://mes.fm/ideal-gas-simulator</guid>
+    <pubDate>Wed, 23 Dec 2026 17:10:11 GMT</pubDate>
+    <category>Calculators</category>
+    <description>Push a piston, heat the gas and watch the molecules and the pressure gauge. Boyle&#x27;s and Charles&#x27;s laws and pV = nRT, worked out.</description>
+    <media:thumbnail url="https://mes.fm/img/ideal-gas-simulator-logo.png"/>
+  </item>
   <item>
     <title>Standing Wave Simulator</title>
     <link>https://mes.fm/standing-wave-simulator</link>
@@ -722,15 +731,6 @@
     <category>Hutchison Effect</category>
     <description>In this video I have compiled all of the 2006 Hutchison Effect footage from the 3 TB hard drive that John and Nancy Hutchison gave me.</description>
     <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23wC5hB1xkajdvjroYPB3WULEY33NJU8uDodZgwNNrANfrkFrmcaDW5UXGf56j4yozVHR.jpeg"/>
-  </item>
-  <item>
-    <title>Unedited Hutchison Effect: 6 Hours of Rare 2007 Footage</title>
-    <link>https://mes.fm/hutchison-unedited-2007</link>
-    <guid isPermaLink="true">https://mes.fm/hutchison-unedited-2007</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>Hutchison Effect</category>
-    <description>In this video I have uploaded over 6 hours of rare Hutchison Effect footage from December 2007 that was filmed by physicist Dr. Thorsten Ludwig.</description>
-    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23xVPAAe9crRUa2hGLQbt65Qb8SCAEDAqGhYoPBgGLcQgvdtwYYEyh7CRphsBQHrQKih3.jpeg"/>
   </item>
 </channel>
 </rss>

@@ -5,13 +5,22 @@
   <link>https://mes.fm/tools</link>
   <description>New free calculators and tools on mes.fm.</description>
   <language>en</language>
-  <lastBuildDate>Wed, 23 Dec 2026 17:09:03 GMT</lastBuildDate>
+  <lastBuildDate>Wed, 23 Dec 2026 17:10:11 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/tools.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>New MES Calculators &amp; Tools</title><link>https://mes.fm/tools</link></image>
   <podcast:guid>d20538e6-7ed6-5439-8d17-06a28a7778f2</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Ideal Gas Simulator</title>
+    <link>https://mes.fm/ideal-gas-simulator</link>
+    <guid isPermaLink="true">https://mes.fm/ideal-gas-simulator</guid>
+    <pubDate>Wed, 23 Dec 2026 17:10:11 GMT</pubDate>
+    <category>Calculators</category>
+    <description>Push a piston, heat the gas and watch the molecules and the pressure gauge. Boyle&#x27;s and Charles&#x27;s laws and pV = nRT, worked out.</description>
+    <media:thumbnail url="https://mes.fm/img/ideal-gas-simulator-logo.png"/>
+  </item>
   <item>
     <title>Standing Wave Simulator</title>
     <link>https://mes.fm/standing-wave-simulator</link>
@@ -452,15 +461,6 @@
     <category>Tools</category>
     <description>Fly the Shuttle around a 3D Earth: plan burns, raise and tilt the orbit, catch the ISS or Hubble, then de-orbit and glide down to the runway. Plus why it could never reach the Moon.</description>
     <media:thumbnail url="https://mes.fm/img/space-shuttle-simulator-logo.png"/>
-  </item>
-  <item>
-    <title>Expense Splitter</title>
-    <link>https://mes.fm/expense-splitter</link>
-    <guid isPermaLink="true">https://mes.fm/expense-splitter</guid>
-    <pubDate>Thu, 19 Nov 2026 18:23:34 GMT</pubDate>
-    <category>Calculators</category>
-    <description>Split a group trip fairly: by nights stayed, shares or exact amounts, non-drinkers left out, fewest payments to settle up.</description>
-    <media:thumbnail url="https://mes.fm/img/expense-splitter-logo.png"/>
   </item>
 </channel>
 </rss>

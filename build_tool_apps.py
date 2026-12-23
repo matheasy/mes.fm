@@ -35,7 +35,7 @@ CAS_JS = ["/main_js/cas/cas-client.js?v=2", "/main_js/cas/cas-ui.js?v=2"]
 EXT_TAB = "<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/browser'>Extensions</a></li>"
 
 # simulator pages whose boxes (.fl-wrap, .lm-wrap, ...) get the shared View bar from main_js/stage-ctl.js
-STAGE_CTL = {"projectile-motion-simulator", "circuit-simulator", "hookes-law-simulator", "lens-mirror-simulator", "multibody-simulator", "julia-set-explorer", "fluid-simulator", "light-in-a-medium", "black-hole-simulator", "mandelbrot", "buddhabrot", "time-dilation", "metric-tensor", "orbit-simulator", "double-pendulum", "electromagnetic-fields-simulator", "photoelectric-effect-simulator", "solar-system-today", "atomic-clock-simulator",
+STAGE_CTL = {"half-life-simulator", "standing-wave-simulator", "ideal-gas-simulator", "projectile-motion-simulator", "circuit-simulator", "hookes-law-simulator", "lens-mirror-simulator", "multibody-simulator", "julia-set-explorer", "fluid-simulator", "light-in-a-medium", "black-hole-simulator", "mandelbrot", "buddhabrot", "time-dilation", "metric-tensor", "orbit-simulator", "double-pendulum", "electromagnetic-fields-simulator", "photoelectric-effect-simulator", "solar-system-today", "atomic-clock-simulator",
              "michelson-morley-experiment", "faster-than-light-shadow-simulator", "fountain-clock", "magnetic-isopotentials", "hutchison-effect-simulator", "heart-simulator", "hand-anatomy", "neuron-simulator", "negative-index", "spin-simulator", "hologram", "maxwell-vortices","spin-wave-field", "spin-half", "quaternions", "crash-physics", "quantum", "quantum-tunneling", "quantum-double-slit", "quantum-entanglement", "hydrogen-atom", "quantum-calculator"}
 
 # PDF family nav (2026-10-16): Home = the PDF Tools hub, then the editor and the six tools, ahead of Calculators / Tools
@@ -2056,6 +2056,18 @@ APPS = {
     "lens-mirror-simulator": dict(title="MES Lens & Mirror Simulator", page_title="Lens and Mirror Simulator: Ray Diagrams for Converging and Diverging Lenses",
                   tag="Drag the object, find the image.", accent="#6d28d9", dark="#5320a8", tint="#ede7fd", css_extra=["_phys.css"], lib_from=["school-physics-kit"], faq_ld=True,
                   desc="Free ray diagram simulator: drag an object in front of a converging lens, diverging lens, concave, convex or plane mirror and watch the principal rays form the image. See its position, size and type, the lens equation with your numbers, and real rays with aberration.",
+                  js_v="1"),
+    "half-life-simulator": dict(title="MES Half-Life Simulator", page_title="Half-Life Simulator and Calculator: Radioactive Decay, Activity and Carbon Dating",
+                  tag="Random atoms, a perfect curve.", accent="#a16207", dark="#7c4a03", tint="#fdf3d0", css_extra=["_phys.css"], lib_from=["school-physics-kit"], faq_ld=True,
+                  desc="Free half-life simulator and calculator: watch hundreds of unstable nuclei decay at random, compare the count with the decay curve, drag the half-life, pick from 16 real isotopes, and work out what is left, the activity and the age of a sample step by step.",
+                  js_v="1"),
+    "standing-wave-simulator": dict(title="MES Standing Wave Simulator", page_title="Standing Wave Simulator: Strings, Pipes, Harmonics and Sound",
+                  tag="See the notes, then hear them.", accent="#0369a1", dark="#024a72", tint="#dff1fb", css_extra=["_phys.css"], lib_from=["school-physics-kit"], faq_ld=True,
+                  desc="Free standing wave simulator with sound: drag the frequency to find the harmonics of a string, an open pipe or a closed pipe, see nodes and antinodes, split the wave into two moving waves, and hear the note. Guitar, violin, flute, clarinet and resonance tube examples, worked out step by step.",
+                  js_v="1"),
+    "ideal-gas-simulator": dict(title="MES Ideal Gas Simulator", page_title="Ideal Gas Simulator and Calculator: pV = nRT, Boyle's Law and Molecular Speeds",
+                  tag="Push the piston, feel the pressure.", accent="#be185d", dark="#8f1046", tint="#fde4ef", css_extra=["_phys.css"], lib_from=["school-physics-kit"], faq_ld=True,
+                  desc="Free ideal gas simulator and calculator: push a piston, heat or cool the gas, add more gas and watch the molecules hit the walls. Boyle's law, Charles's law and the pressure law on live graphs, molecular speeds, work done, and pV = nRT worked out step by step.",
                   js_v="1"),
     "school-physics": dict(title="MES School Physics", page_title="School Physics: Free Simulators and Calculators for GCSE, A-Level and High School",
                   tag="Every topic, with something to play with.", accent="#0f5c8c", dark="#0b4569", tint="#e0eff8", css_extra=["_phys.css"], lib_from=["school-physics-kit"], faq_ld=True,
