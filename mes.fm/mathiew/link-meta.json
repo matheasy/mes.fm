@@ -188,6 +188,10 @@
     "image": "https://mes.fm/punching-bag-record/img/share.jpg",
     "watchLinks": [
       {
+        "label": "3Speak",
+        "href": "https://3speak.tv/shorts?v=mathiew/new-punching-bag-world-reco-48"
+      },
+      {
         "label": "YouTube",
         "href": "https://youtube.com/shorts/vaLnWdIvbKI"
       },
@@ -196,7 +200,12 @@
         "href": "https://t.me/meslinks/35786"
       }
     ],
-    "namedLinks": []
+    "namedLinks": [
+      {
+        "label": "Hive",
+        "href": "https://peakd.com/hive-124838/@mathiew/new-punching-bag-world-reco-48"
+      }
+    ]
   },
   "https://mes.fm/richmond-elections-sticker-2026": {
     "image": "https://mes.fm/richmond-elections-sticker-2026/img/i-voted-sticker.jpg",
