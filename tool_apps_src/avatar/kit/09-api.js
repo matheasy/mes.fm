@@ -56,4 +56,5 @@ function part(ctx, av, key, x, y, size) {
   } finally { ctx.restore(); C = keep; }
 }
 var API = { version: 1, KEY: KEY, options: O, fields: F, jerseys: JER, sports: SPORT, defaults: function () { return norm({}); }, normalize: norm, cleanName: cleanName, encode: encode, decode: decode, current: current, list: list, useCode: useCode, store: store, putStore: put,
+  backdrop: function (ctx, av, size) { var k = C; C = ctx; ctx.save(); ctx.beginPath(); ctx.rect(0, 0, size, size); ctx.clip(); try { backdrop(norm(av), size, null); } finally { ctx.restore(); C = k; } },
   draw: draw, part: part, view: view, metrics: metrics, gem: function (ctx, t, x, y, r, c) { var k = C; C = ctx; gem(t, x, y, r, c); C = k; }, scene: function (ctx, fn) { var k = C; C = ctx; ctx.save(); LW = 2.6; try { fn(K); } finally { ctx.restore(); C = k; } }, util: { mix: mix, dk: dk, lt: lt, al: al, lum: lum } };

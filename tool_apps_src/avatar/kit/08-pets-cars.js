@@ -62,4 +62,4 @@ function car(a) {
   }
 }
 /* what the page's village scene may use */
-var K = { P: P, fill: fill, line: line, sh: sh, uni: uni, clip: clip, at: at, both: both, sym: sym, smooth: smooth, limb: limb, hg: hg, vg: vg, rg: rg, dk: dk, lt: lt, al: al, ln: ln, mix: mix, lum: lum, rnd: rnd, pat: pat, txt: txt, flower: flower, fluff: fluff, fluff2: fluff2, starD: starD, heartD: heartD, moonD: moonD, bowT: bowT, blob: blob, gem: gem, RB: RB, pet: pet, car: car, doll: doll, soccer: soccer, hoopball: hoopball, teddy: teddy, get ctx() { return C; }, set lw(v) { LW = v; } };
+var K = { P: P, fill: fill, line: line, sh: sh, uni: uni, clip: clip, at: at, both: both, sym: sym, smooth: smooth, limb: limb, hg: hg, vg: vg, rg: rg, dk: dk, lt: lt, al: al, ln: ln, mix: mix, lum: lum, rnd: rnd, pat: pat, txt: txt, flower: flower, fluff: fluff, fluff2: fluff2, starD: starD, heartD: heartD, moonD: moonD, bowT: bowT, pearD: pearD, blob: blob, gem: gem, RB: RB, pet: pet, car: car, doll: doll, soccer: soccer, hoopball: hoopball, teddy: teddy, get ctx() { return C; }, set lw(v) { LW = v; } };

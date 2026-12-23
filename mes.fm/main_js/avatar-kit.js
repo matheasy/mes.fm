@@ -1295,7 +1295,7 @@ function car(a) {
   }
 }
 /* what the page's village scene may use */
-var K = { P: P, fill: fill, line: line, sh: sh, uni: uni, clip: clip, at: at, both: both, sym: sym, smooth: smooth, limb: limb, hg: hg, vg: vg, rg: rg, dk: dk, lt: lt, al: al, ln: ln, mix: mix, lum: lum, rnd: rnd, pat: pat, txt: txt, flower: flower, fluff: fluff, fluff2: fluff2, starD: starD, heartD: heartD, moonD: moonD, bowT: bowT, blob: blob, gem: gem, RB: RB, pet: pet, car: car, doll: doll, soccer: soccer, hoopball: hoopball, teddy: teddy, get ctx() { return C; }, set lw(v) { LW = v; } };
+var K = { P: P, fill: fill, line: line, sh: sh, uni: uni, clip: clip, at: at, both: both, sym: sym, smooth: smooth, limb: limb, hg: hg, vg: vg, rg: rg, dk: dk, lt: lt, al: al, ln: ln, mix: mix, lum: lum, rnd: rnd, pat: pat, txt: txt, flower: flower, fluff: fluff, fluff2: fluff2, starD: starD, heartD: heartD, moonD: moonD, bowT: bowT, pearD: pearD, blob: blob, gem: gem, RB: RB, pet: pet, car: car, doll: doll, soccer: soccer, hoopball: hoopball, teddy: teddy, get ctx() { return C; }, set lw(v) { LW = v; } };
 
 /* ---------- the whole doll ---------- */
 var SIT = .66;       // in the wheelchair the legs are drawn shorter from y = 400 down, as seen from the front
@@ -1355,6 +1355,7 @@ function part(ctx, av, key, x, y, size) {
   } finally { ctx.restore(); C = keep; }
 }
 var API = { version: 1, KEY: KEY, options: O, fields: F, jerseys: JER, sports: SPORT, defaults: function () { return norm({}); }, normalize: norm, cleanName: cleanName, encode: encode, decode: decode, current: current, list: list, useCode: useCode, store: store, putStore: put,
+  backdrop: function (ctx, av, size) { var k = C; C = ctx; ctx.save(); ctx.beginPath(); ctx.rect(0, 0, size, size); ctx.clip(); try { backdrop(norm(av), size, null); } finally { ctx.restore(); C = k; } },
   draw: draw, part: part, view: view, metrics: metrics, gem: function (ctx, t, x, y, r, c) { var k = C; C = ctx; gem(t, x, y, r, c); C = k; }, scene: function (ctx, fn) { var k = C; C = ctx; ctx.save(); LW = 2.6; try { fn(K); } finally { ctx.restore(); C = k; } }, util: { mix: mix, dk: dk, lt: lt, al: al, lum: lum } };
 
 root.MESAvatar = API;

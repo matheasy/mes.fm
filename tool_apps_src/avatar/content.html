@@ -1,0 +1,50 @@
+	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<div class="tu av" id="av">
+		<section class="av-app" id="av-app" aria-label="Avatar maker">
+			<div class="av-bar" id="av-bar">
+				<div class="av-tabs" id="av-tabs" role="tablist" aria-label="Avatar maker sections">
+					<button type="button" class="av-tab" role="tab" data-t="make" aria-selected="true">Create</button><button type="button" class="av-tab" role="tab" data-t="people" aria-selected="false" tabindex="-1">My people <span class="av-n" id="av-npeople"></span></button><button type="button" class="av-tab" role="tab" data-t="village" aria-selected="false" tabindex="-1">Village</button><button type="button" class="av-tab" role="tab" data-t="friends" aria-selected="false" tabindex="-1">Friends</button>
+				</div>
+				<div class="av-acts" id="av-acts" role="group" aria-label="Actions"></div>
+			</div>
+			<div class="av-stage" id="av-stage" tabindex="0" role="group" aria-label="Your avatar. Left and right arrows change the part you are choosing, Ctrl+Z undoes." data-mes-grip="mes-avatar:h" data-mes-grip-min="320">
+				<canvas class="av-cv" id="av-cv"></canvas>
+				<div class="av-cats av-cats--l" id="av-catl" role="group" aria-label="What to change"></div>
+				<div class="av-cats av-cats--r" id="av-catr" role="group" aria-label="What to change, more"></div>
+				<button type="button" class="av-arr av-arr--l" id="av-prev" aria-label="Previous one">&#8249;</button>
+				<button type="button" class="av-arr av-arr--r" id="av-next" aria-label="Next one">&#8250;</button>
+				<button type="button" class="av-name" id="av-name" title="Change the nickname"></button>
+				<div class="av-zoom" id="av-zoom" role="group" aria-label="View"></div>
+				<div class="av-tip" id="av-tip" role="status" aria-live="polite" hidden></div>
+				<div class="av-vtools" id="av-vtools" role="toolbar" aria-label="The thing you chose" hidden></div>
+				<div class="av-grid" id="av-grid" hidden></div>
+				<div class="av-ov" id="av-ov" role="dialog" aria-modal="true" hidden></div>
+			</div>
+			<div class="av-panel" id="av-panel" aria-label="Choices"></div>
+		</section>
+
+		<div class="tu-card av-help">
+			<h2>Make your own avatar, dress it up and give it a home</h2>
+			<p>Pick girl or boy and an age, then tap the round buttons beside your person: hair, eyes, make-up, clothes, football shirts, shoes, bags, bottles, clickers, pets, cars and more. Every part has 20 or more styles and any colour you like. The arrows next to the person flick through the styles one by one.</p>
+			<dl>
+				<dt>Bedazzle it</dt><dd>Open <b>Gems</b>, choose a shape and a colour, and tap or drag over the clothes, the bag or the face to stick gems on.</dd>
+				<dt>Say it or type it</dt><dd><b>From words</b> makes a person out of a sentence such as "a girl with long red hair, a blue striped shirt and a cat". The microphone button listens without opening the keyboard.</dd>
+				<dt>From a picture</dt><dd><b>From a picture</b> looks at a photo on your own device and picks similar skin, hair, glasses and clothes. The photo is never sent anywhere and never saved.</dd>
+				<dt>Everyone you make is kept</dt><dd>All your people wait under <b>My people</b>. Make a grandpa, a baby cousin, a whole football team.</dd>
+				<dt>Build a village</dt><dd>Put up houses, plant trees, park a car and place your people and pets. Tap a house and <b>Go inside</b> to furnish a room.</dd>
+				<dt>Friends</dt><dd>Swap codes or links with friends to see each other's avatars. There is no chat and no public list, and nothing on mes.fm knows who your friends are.</dd>
+				<dt>Profile pictures</dt><dd><b>Picture</b> saves a PNG: face, half or whole person, square or round, with or without a background.</dd>
+			</dl>
+			<h3>For parents</h3>
+			<p>The avatar maker has no accounts, no chat and no public profiles. People, villages and friends are kept in this browser only. A share code holds the look of the avatar and its nickname, nothing else: no age in years, no place, no photo. Nicknames go through a word filter, and the page offers made-up ones like "Sunny Panda" so that nobody has to use a real name. The team names, brands and the pear phone are invented.</p>
+			<h3>Questions</h3>
+			<dl>
+				<dt>How do I keep my people safe, or take them to another device?</dt><dd>Press <b>Save / cloud</b> under My people. It writes one small file to your computer, Dropbox, OneDrive, Google Drive or iCloud Drive folder, or an encrypted copy to your Hive account. Open that file on the other device.</dd>
+				<dt>My friend changed the avatar. Why do I still see the old one?</dt><dd>A code is a snapshot. Ask for the new code and paste it: it replaces the old one when the nickname is the same.</dd>
+				<dt>Does it work without internet?</dt><dd>Yes, once you have opened the page. Only the cloud, Hive and (in some browsers) the microphone need a connection.</dd>
+				<dt>Can I use the pictures?</dt><dd>Yes, for profile pictures, cards, school projects and games. Credit to mes.fm is nice but not needed.</dd>
+			</dl>
+			<p>Related: <a href="/turf">Turf</a> &middot; <a href="/dyeburst">Dyeburst</a> &middot; <a href="/brick-builder">Brick Builder</a> &middot; <a href="/draw">Draw</a> &middot; <a href="/kids">MES Kids</a> &middot; <a href="/tools">All MES tools</a></p>
+		</div>
+	</div>
+	<script src="/main_js/panel-view.js?v=2" defer></script>
