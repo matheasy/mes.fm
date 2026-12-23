@@ -313,6 +313,7 @@
 		q.tracks = normTracks(p.tracks, q.tracks);
 		q.clips = normClips(p.clips, q.tracks, 0);
 		q.marks = { in: p.marks && isFinite(p.marks.in) ? p.marks.in : null, out: p.marks && isFinite(p.marks.out) ? p.marks.out : null };
+		var secs = V.cleanSecMap(p.sc); if (secs) q.sc = secs;
 		q.credits = (Array.isArray(p.credits) ? p.credits : []).filter(function (c) { return c && c.id && c.text; }).slice(0, 500).map(function (c) { return { id: String(c.id).slice(0, 80), text: String(c.text).slice(0, 600), lic: String(c.lic || "").slice(0, 20), k: c.k === "image" ? "image" : "audio" }; });
 		// groups of the older kind (clips tagged c.grp that stayed on their own layers) become real groups: one clip on one layer
 		var old = {}; q.clips.forEach(function (c) { if (c.grp) (old[c.grp] = old[c.grp] || []).push(c.id); });
@@ -1444,6 +1445,22 @@
 		out.sort(function (x, y) { return x.t - y.t || x.k - y.k; });
 		var last = {};
 		return out.filter(function (x) { var same = last[x.m] === x.k; last[x.m] = x.k; return !same; });
+	};
+	/* sections you add yourself: kept in the project as p.sc = { mediaId: { sc, s1 } } (so they undo), over the ones the recording came with */
+	V.cleanSecMap = function (o) {
+		if (!o || typeof o !== "object" || Array.isArray(o)) return null; var r = {}, any = false;
+		Object.keys(o).slice(0, 2000).forEach(function (k) { var x = o[k]; if (!x || typeof x !== "object" || k === "__proto__") return; r[k] = { sc: V.cleanSections(x.sc) || [], s1: String(x.s1 || "").slice(0, 80) }; any = true; });
+		return any ? r : null;
+	};
+	// a new section start at source time s -> the new list, or null when a section starts there already (or at the start of the file)
+	V.addSection = function (sc, s, name) {
+		s = Math.round(s * 1000) / 1000; if (!(s > 0.05) || (sc || []).some(function (x) { return Math.abs(x.t - s) < 0.05; })) return null;
+		return V.cleanSections((sc || []).concat([{ t: s, n: name || "" }]));
+	};
+	// the section start before / after t in a V.sectionList. back = how far into a section "previous" still goes to that section's own start
+	V.sectionStep = function (list, t, dir, back) {
+		var j; if (dir > 0) { for (j = 0; j < list.length; j++) if (list[j].t > t + 0.02) return list[j]; return null; }
+		for (j = list.length - 1; j >= 0; j--) if (list[j].t < t - (back || 0.02)) return list[j]; return null;
 	};
 	V.editPoints = function (p, extra) {
 		var pts = [0].concat(extra || []);

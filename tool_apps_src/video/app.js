@@ -487,6 +487,8 @@
 			it("Duplicate", K + "D", VE.duplicate);
 			sep();
 			it("Split at the playhead", "S", VE.split, !(V.active(c, VE.t) && VE.t > c.start));
+			if (V.hasSource(c)) it("Start a section at the playhead", "M", function () { VE.sel = [c.id]; VE.emit("select"); VE.addSectionHere(); }, !V.active(c, VE.t));
+			if (VE.media(c.media) && VE.media(c.media).sc) it("Name or delete sections…", "", function () { VE.editSections(); });
 			var scn = VE.media(c.media) && VE.media(c.media).sc ? V.sectionTimes(c, VE.media(c.media).sc).length : 0;
 			if (scn) it("Split at the sections (" + scn + ")", "", function () { VE.splitAtSections([c]); });
 			var pzm = VE.media(c.media), pzn = pzm && pzm.pz ? V.pauseTimes(c, pzm.pz).length : 0;
@@ -588,17 +590,72 @@
 		var box = $("vd-recmarks"), sel = $("vd-seclist"), pb = $("vd-pauses"); if (!box) return;
 		var list = V.sectionList(VE.P, VE.media), pz = VE.P.clips.some(function (c) { var m = VE.media(c.media); return m && m.pz; }), many = {};
 		list.forEach(function (s) { many[s.m] = 1; }); many = Object.keys(many).length > 1;
-		box.hidden = !list.length && !pz; pb.hidden = !pz; pb.setAttribute("aria-pressed", VE.showPauses ? "true" : "false"); pb.classList.toggle("vd-on", VE.showPauses);
+		["vd-secprev", "vd-secnext"].forEach(function (id) { $(id).hidden = !list.length; }); pb.hidden = !pz; pb.setAttribute("aria-pressed", VE.showPauses ? "true" : "false"); pb.classList.toggle("vd-on", VE.showPauses);
 		$("vd-secwrap").hidden = !list.length;
-		var html = '<option value="">⚑ Sections (' + list.length + ')</option><optgroup label="Go to">' + list.map(function (s) { var m = VE.media(s.m); return '<option value="' + s.t + "|" + esc(s.clip) + '">' + esc(V.tc(s.t + 0.04, VE.P.fps).replace(/;\d+$/, "") + "  " + (s.n === "Section " + s.k ? s.n : s.k + " · " + s.n) + (many ? "  (" + (m.origName || m.name) + ")" : "")) + "</option>"; }).join("") + '</optgroup><optgroup label="Split"><option value="split">✂ Split the selected clips (or all) at their sections</option></optgroup>';
+		var html = '<option value="">⚑ Sections (' + list.length + ')</option><optgroup label="Go to">' + list.map(function (s) { var m = VE.media(s.m); return '<option value="' + s.t + "|" + esc(s.clip) + '">' + esc(V.tc(s.t + 0.04, VE.P.fps).replace(/;\d+$/, "") + "  " + (s.n === "Section " + s.k ? s.n : s.k + " · " + s.n) + (many ? "  (" + (m.origName || m.name) + ")" : "")) + "</option>"; }).join("") + '</optgroup><optgroup label="Change"><option value="edit">✎ Name or delete sections…</option></optgroup><optgroup label="Split"><option value="split">✂ Split the selected clips (or all) at their sections</option></optgroup>';
 		if (html !== secSig) { secSig = html; sel.innerHTML = html; sel.value = ""; }
 		if (window.MESSelect && !sel.__ss) window.MESSelect.enhance(sel, { placeholder: "Find a section…", noun: "sections" });
 	}
 	$("vd-seclist").addEventListener("change", function () {
 		var v = this.value; this.value = ""; if (!v) return;
+		if (v === "edit") { VE.editSections(); return; }
 		if (v === "split") { var s = VE.selected().filter(function (c) { var m = VE.media(c.media); return m && m.sc; }); VE.splitAtSections(s.length ? s : VE.P.clips.filter(function (c) { var m = VE.media(c.media); return m && m.sc; })); return; }
 		var t = +v.split("|")[0]; if (P.playing) P.pause(); P.seek(t); VE.tl.reveal(t); VE.sel = [v.split("|")[1]]; VE.emit("select");
 	});
+	/* sections of your own (key M): a section start on the video or sound at the playhead, in its file's time, so it stays with the picture
+	   when the clip is moved, trimmed or split */
+	function secClip() {
+		var ok = function (c) { var tr = V.track(VE.P, c.track); return V.hasSource(c) && VE.media(c.media) && V.active(c, VE.t) && tr && !tr.hide; };
+		var s = VE.selected().filter(ok)[0]; if (s) return s;
+		var L = VE.P.clips.filter(ok), at = function (c) { return VE.P.tracks.indexOf(V.track(VE.P, c.track)) + (c.type === "video" ? 0 : 1e4); };
+		return L.sort(function (a, b) { return at(a) - at(b); })[0] || null;
+	}
+	function secSave(id, sc, s1, label) { var r = VE.root; r.sc = r.sc || {}; r.sc[id] = { sc: sc || [], s1: s1 || "" }; VE.commit(label); }
+	function secTime(t) { return V.tc(t + 0.04, VE.P.fps).replace(/;\d+$/, ""); }
+	VE.addSectionHere = function () {
+		var c = secClip(); if (!c) { toast(VE.P.clips.length ? "Put the playhead on a video or sound clip first: a section starts there." + (VE.P.clips.some(function (q) { return V.isGroup(q) && V.active(q, VE.t); }) ? " Open the group (double-click it) to add one inside it." : "") : "Add a video or sound to the timeline first."); return; }
+		var m = VE.media(c.media), s = V.srcAt(c, VE.t), n = V.addSection(m.sc, s);
+		if (!n) { toast("A section starts here already."); return; }
+		var t = VE.t; secSave(m.id, n, m.s1, "Add section");
+		toast("Section " + V.sectionAt(n, m.s1, s + 0.01).k + " starts at " + secTime(t) + ". Name it in the Sections list > Name or delete sections.", 5000);
+	};
+	VE.goSection = function (dir) {
+		var list = V.sectionList(VE.P, VE.media); if (!list.length) { toast("No sections yet: press M (or + Section) where one should start."); return; }
+		var x = V.sectionStep(list, VE.t, dir, P.playing ? 1 : 0); if (!x) { if (dir > 0) { toast("This is the last section.", 2500); return; } P.seek(0); VE.tl.reveal(0); return; }
+		P.seek(x.t); VE.tl.reveal(x.t);
+	};
+	$("vd-secadd").onclick = VE.addSectionHere; $("vd-secprev").onclick = function () { VE.goSection(-1); }; $("vd-secnext").onclick = function () { VE.goSection(1); };
+	VE.editSections = function () {
+		var q = "";
+		function rows() { var seen = {}; return V.sectionList(VE.P, VE.media).filter(function (s) { var k = s.m + "|" + s.k; if (seen[k]) return false; seen[k] = 1; return true; }); }
+		function own(s) { var m = VE.media(s.m); return s.k > 1 ? m.sc[s.k - 2].n : m.s1 || ""; }
+		function paint() {
+			var box = $("vd-secrows"); if (!box) return; var all = rows(), many = all.some(function (s) { return s.m !== all[0].m; }), lq = q.toLowerCase();
+			$("vd-secfind").hidden = all.length < 10;
+			box.innerHTML = all.filter(function (s) { return !lq || (s.k + " " + s.n).toLowerCase().indexOf(lq) >= 0; }).map(function (s) {
+				var m = VE.media(s.m);
+				return '<div class="vd-secrow" data-m="' + esc(s.m) + '" data-k="' + s.k + '"><button type="button" class="vd-btn vd-sm" data-t="' + s.t + '" title="Go there">' + esc(secTime(s.t)) + '</button><input type="text" maxlength="80" value="' + esc(own(s)) + '" placeholder="Section ' + s.k + '" aria-label="Name of section ' + s.k + '">' +
+					(s.k > 1 ? '<button type="button" class="vd-btn vd-sm" data-del="1" title="Delete this section start (the video is not changed)" aria-label="Delete section ' + s.k + '">&times;</button>' : "<span></span>") + (many ? "<small>" + esc(m.origName || m.name) + "</small>" : "") + "</div>";
+			}).join("") || '<p class="vd-dtxt">' + (all.length ? "No section matches." : "No sections yet. Close this and press M where one should start.") + "</p>";
+		}
+		dialog('<h3>Sections</h3><p class="vd-dtxt">Type a name, or press &times; to delete a section start. The video itself is not changed, and Undo works.</p><input type="search" id="vd-secfind" class="vd-secfind" placeholder="Find a section…" aria-label="Find a section" hidden><div id="vd-secrows"></div><div class="vd-dlgact"><button type="button" class="vd-btn vd-primary" id="vd-secdone">Done</button></div>');
+		paint();
+		$("vd-secfind").oninput = function () { q = this.value; paint(); };
+		$("vd-secdone").onclick = closeDialog;
+		function put(inp) {
+			var r = inp.closest(".vd-secrow"), m = VE.media(r.getAttribute("data-m")), k = +r.getAttribute("data-k"), v = inp.value.trim(), sc = JSON.parse(JSON.stringify(m.sc || [])), s1 = m.s1;
+			if (k > 1) { if (!sc[k - 2] || sc[k - 2].n === v) return; sc[k - 2].n = v; } else { if ((s1 || "") === v) return; s1 = v; }
+			secSave(m.id, sc, s1, "Name section");
+		}
+		var box = $("vd-secrows");
+		box.addEventListener("change", function (e) { if (e.target.tagName === "INPUT") put(e.target); });
+		box.addEventListener("keydown", function (e) { if (e.key !== "Enter" || e.target.tagName !== "INPUT") return; e.preventDefault(); put(e.target); var L = [].slice.call(box.querySelectorAll("input")), n = L[L.indexOf(e.target) + 1]; if (n) { n.focus(); n.select(); } else $("vd-secdone").focus(); });
+		box.addEventListener("click", function (e) {
+			var b = e.target.closest("button"); if (!b) return; var r = b.closest(".vd-secrow");
+			if (b.hasAttribute("data-t")) { P.seek(+b.getAttribute("data-t")); VE.tl.reveal(VE.t); return; }
+			var m = VE.media(r.getAttribute("data-m")), k = +r.getAttribute("data-k"); secSave(m.id, (m.sc || []).filter(function (x, i) { return i !== k - 2; }), m.s1, "Delete section"); paint();
+		});
+	};
 	$("vd-pauses").onclick = function () { VE.setPauses(!VE.showPauses); };
 	VE.on("change", paintMarksBar); VE.on("recmarks", paintMarksBar); VE.on("bin", paintMarksBar);
 	VE.splitAtPauses = function (c) {
@@ -989,7 +1046,7 @@
 			["del", "Delete", "Del", !has], ["ripple", "Ripple delete (close the gap)", "Shift+Del", !has], ["split", "Split at the playhead", "S", !inClip], ["cutrange", "Cut out the marked part (I to O)", "", !marksOk()], "-",
 			["all", "Select all", MK + "A", !VE.P.clips.length], ["track", "Select everything on " + (tr0 ? tr0.name : "this layer"), "", !tr0], ["after", "Select everything after the playhead", "", !VE.P.clips.length], ["none", "Select nothing", "Esc", !has], "-",
 			["up", "Move up a layer", "Alt+↑", !has], ["down", "Move down a layer", "Alt+↓", !has], ["addlayer", "Add a layer", "", false], ["noempty", "Delete empty layers", "", !V.emptyTracks(VE.P).length], ["sep", c0 && VE.canCombine(sel.length > 1 ? sel : [c0]) ? "Combine video and sound into one clip" : "Separate video and audio", MK + "⇧A", !(c0 && (VE.canCombine(sel.length > 1 ? sel : [c0]) || (c0.type === "video" && VE.hasSound(c0))))], ["link", "Link video and sound", "", !V.linkCandidate(VE.P, sel.length > 1 ? sel : [c0])], "-",
-			["narrate", "Narration (type or record)…", "N", false], ["title", "Add a title", "T", false], ["markin", "Mark in here", "I", false], ["markout", "Mark out here", "O", false], ["goto", "Go to a time…", MK + "G", false],
+			["narrate", "Narration (type or record)…", "N", false], ["title", "Add a title", "T", false], ["markin", "Mark in here", "I", false], ["markout", "Mark out here", "O", false], ["secadd", "Start a section here", "M", false], ["secedit", "Name or delete sections…", "", !V.sectionList(VE.P, VE.media).length], ["goto", "Go to a time…", MK + "G", false],
 		];
 	}
 	function renderEdit() {
@@ -1011,7 +1068,7 @@
 			up: function () { VE.moveRow(-1); }, down: function () { VE.moveRow(1); }, addlayer: function () { VE.addTrack("v", c0 ? V.track(VE.P, c0.track) : null, "above"); VE.commit("Add layer"); }, noempty: VE.deleteEmptyTracks,
 			link: function () { VE.linkBack(V.linkCandidate(VE.P, sel.length > 1 ? sel : [c0])); },
 			sep: function () { var cs = sel.length > 1 ? sel : [c0]; if (VE.canCombine(cs)) VE.combine(cs); else VE.separate(sel); },
-			narrate: function () { openNarrate(); }, title: function () { VE.addTitle(); }, markin: function () { mark("in"); }, markout: function () { mark("out"); }, goto: function () { tin.focus(); },
+			narrate: function () { openNarrate(); }, title: function () { VE.addTitle(); }, markin: function () { mark("in"); }, markout: function () { mark("out"); }, secadd: VE.addSectionHere, secedit: VE.editSections, goto: function () { tin.focus(); },
 		})[a]();
 	});
 	/* ---------- project file: like the Photo Editor, a project opened from or saved to a file stays linked to it, so Ctrl+S writes
@@ -1032,7 +1089,7 @@
 			saveProject(false, true);
 		}, ms || 3000);
 	}   // the autosave coming back is not a new change
-	function projData() { return { format: "mes-video", v: 1, saved: new Date().toISOString(), project: VE.root, media: VE.bin.map(function (m) { return { id: m.id, name: m.name, origName: m.origName || "", size: m.size, kind: m.kind, dur: m.dur, only: !!m.only || undefined, cur: m.cur || undefined, pz: m.pz || undefined, sc: m.sc || undefined, s1: m.s1 || undefined }; }) }; }
+	function projData() { return { format: "mes-video", v: 1, saved: new Date().toISOString(), project: VE.root, media: VE.bin.map(function (m) { return { id: m.id, name: m.name, origName: m.origName || "", size: m.size, kind: m.kind, dur: m.dur, only: !!m.only || undefined, cur: m.cur || undefined, pz: m.pz || undefined, sc: (m.scOv ? m.sc0 : m.sc) || undefined, s1: (m.scOv ? m.s10 : m.s1) || undefined }; }) }; }
 	function projBlob() { return new Blob([JSON.stringify(projData(), null, 1)], { type: "application/json" }); }
 	function projFileName() { return (VE.P.name || "video").replace(/[\\/:*?"<>|]+/g, "-").replace(/(\.mesvideo)+$/i, "") + ".mesvideo"; }
 	function linkProject(h, lm) {
@@ -2435,9 +2492,10 @@
 		["frameBack", "One frame back", "Playback", [","]], ["frameFwd", "One frame forward", "Playback", ["V", "."]],
 		["slower", "Speed 0.05× slower", "Preview speed", ["["]], ["faster", "Speed 0.05× faster", "Preview speed", ["]"]],
 		["speed1", "Speed 1× (press again: back)", "Preview speed", ["Y", "U"]], ["speed2", "Speed 2× (press again: back)", "Preview speed", ["P"]],
+		["secPrev", "Previous section", "Playback", ["{"]], ["secNext", "Next section", "Playback", ["}"]],
 		["prevSpeed", "Back to the previous speed", "Preview speed", []], ["captions", "Show / hide the captions (like YouTube)", "View", ["C"]], ["keys", "Show / hide this list of keys", "View", ["?"]],
 		["presetDown", "Previous speed in the list", "Preview speed", ["<"]], ["presetUp", "Next speed in the list", "Preview speed", [">"]],
-		["split", "Split at the playhead", "Editing", ["S"]], ["markIn", "Mark in", "Editing", ["I"]], ["markOut", "Mark out", "Editing", ["O"]],
+		["split", "Split at the playhead", "Editing", ["S"]], ["markIn", "Mark in", "Editing", ["I"]], ["markOut", "Mark out", "Editing", ["O"]], ["secAdd", "Start a section at the playhead", "Editing", ["M"]],
 		["title", "Add a title", "Editing", ["T"]], ["narrate", "Narration pane", "Editing", ["N"]], ["record", "Record narration (again: stop)", "Editing", ["R"]],
 		["fill", "Preview fills the window", "View", ["F"]], ["fullscreen", "Preview full screen", "View", ["Shift+F"]], ["win", "Whole editor fills the window", "View", ["W"]],
 		["guides", "Safe-area guides", "View", ["G"]], ["hand", "Hand tool (move the preview)", "View", ["H"]], ["bar", "Size of the bars", "View", ["B"]],
@@ -2453,7 +2511,7 @@
 		slower: function () { P.nudgeSpeed(-1); }, faster: function () { P.nudgeSpeed(1); },
 		speed1: function () { VE.speedKey(1); }, speed2: function () { VE.speedKey(2); }, prevSpeed: function () { VE.prevSpeed(); }, captions: function () { VE.toggleCaps(); }, keys: function () { VE.toggleKeys(); },
 		presetDown: function () { P.stepSpeed(-1); }, presetUp: function () { P.stepSpeed(1); },
-		split: function () { VE.split(); }, markIn: function () { mark("in"); }, markOut: function () { mark("out"); },
+		split: function () { VE.split(); }, markIn: function () { mark("in"); }, markOut: function () { mark("out"); }, secAdd: function (e) { if (!e.repeat) VE.addSectionHere(); }, secPrev: function () { VE.goSection(-1); }, secNext: function () { VE.goSection(1); },
 		title: function () { VE.addTitle(); }, narrate: function () { openNarrate(); }, record: function () { VE.recToggle(); },
 		fill: function () { setPv(!app.classList.contains("vd-pvfill")); }, fullscreen: function () { $("vd-fs").click(); }, win: function () { setWin(!UI.win); },
 		guides: function () { $("vd-vzguide").click(); }, hand: function () { P.setHand(!P.hand); }, bar: function () { VE.cycleBar(); },

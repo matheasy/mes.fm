@@ -539,11 +539,11 @@
 			var T = c.text, pp = V.rotPt(pt.x, pt.y, drag.cx, drag.cy, -(drag.r0 || 0)), sc = Math.max(0.01, drag.s0 || 1);
 			if (drag.ax === "h") {
 				// box height: dragging back inside the text makes it fit the text again (boxH 0)
-				// the opposite edge stays where it is (the box's centre moves by half the change)
+				// the opposite edge stays where it is (the box's centre moves by half the change); Shift: both edges move, the centre stays
 				var top = drag.p0l < drag.cy, opp = drag.cy + (top ? 1 : -1) * drag.dh0 / 2, edge = top ? Math.min(pp.y, opp - 4) : Math.max(pp.y, opp + 4);
-				var hh = Math.abs(edge - opp) / (VE.P.h * sc), need = (drag.th0 || 0) / (VE.P.h * sc);
+				var bothH = !!e.shiftKey, hh = (bothH ? 2 * Math.abs(pp.y - drag.cy) : Math.abs(edge - opp)) / (VE.P.h * sc), need = (drag.th0 || 0) / (VE.P.h * sc);
 				T.boxH = hh <= need + 0.01 ? 0 : V.clamp(Math.round(hh * 1000) / 1000, 0.02, 4);
-				var realH = Math.max(drag.th0 || 0, T.boxH * VE.P.h * sc), mid = opp + (top ? -1 : 1) * realH / 2, d = mid - drag.cy, rr = (drag.r0 || 0) * Math.PI / 180;
+				var realH = Math.max(drag.th0 || 0, T.boxH * VE.P.h * sc), mid = opp + (top ? -1 : 1) * realH / 2, d = bothH ? 0 : mid - drag.cy, rr = (drag.r0 || 0) * Math.PI / 180;
 				V.setPropAt(c, rel, "x", Math.round((drag.x0 - d * Math.sin(rr) / VE.P.w) * 10000) / 10000, tol); V.setPropAt(c, rel, "y", Math.round((drag.y0 + d * Math.cos(rr) / VE.P.h) * 10000) / 10000, tol);
 				VE.emit("live"); draw(); return;
 			}

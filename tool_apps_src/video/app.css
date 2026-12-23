@@ -347,7 +347,10 @@
 	#vd .vd-nlab {display:flex;flex-direction:column;gap:0.25em;font-size:0.85em;color:var(--vd-fg);}
 	#vd .vd-nlab select {min-height:30px;background:var(--vd-in);color:var(--vd-fg);border:1px solid var(--vd-line);border-radius:0.4em;padding:0.2em 0.4em;font:inherit;}
 	/* sections / pauses of MES recordings, above the timeline */
-	#vd .vd-recmarks {display:inline-flex;flex-wrap:wrap;align-items:center;gap:0.35em;} #vd .vd-recmarks[hidden], #vd .vd-recmarks [hidden] {display:none;}
+	#vd .vd-recmarks {display:inline-flex;flex-wrap:nowrap;flex:none;align-items:center;gap:0.35em;} #vd .vd-recmarks[hidden], #vd .vd-recmarks [hidden] {display:none;}
+	#vd .vd-secrow {display:grid;grid-template-columns:auto minmax(0,1fr) 2.2em;gap:0.4em;align-items:center;margin:0 0 0.4em;} #vd .vd-secrow small {grid-column:2;color:var(--vd-dim);font-size:0.75em;overflow-wrap:anywhere;}
+	#vd .vd-secrow input, #vd .vd-secfind {width:100%;box-sizing:border-box;min-height:34px;background:var(--vd-in);color:var(--vd-fg);border:1px solid var(--vd-line);border-radius:0.4em;padding:0.25em 0.5em;font:inherit;} #vd .vd-secfind {margin:0 0 0.6em;} #vd .vd-secfind[hidden] {display:none;}
+	#vd #vd-secrows {max-height:55vh;overflow:auto;}
 	#vd .vd {color-scheme:dark;}   /* dark scroll bars and native lists too when the site is light */
 	/* searchable lists (select-search.js): this workspace is always dark, so their list is too, also when the site is light
 	   (it was light text on a white box there) */

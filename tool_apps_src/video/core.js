@@ -76,6 +76,17 @@
 	VE.on = function (ev, fn) { (listeners[ev] = listeners[ev] || []).push(fn); };
 	VE.emit = function (ev, a) { (listeners[ev] || []).forEach(function (fn) { try { fn(a); } catch (e) { if (window.console) console.error(e); } }); };
 
+	/* sections changed by hand (root.sc, see V.cleanSecMap) are put on the media (m.sc / m.s1, what everything reads); the ones the file came
+	   with stay in m.sc0 / m.s10 and come back when the change is undone. First listener on purpose: the others already see the result */
+	VE.syncSections = function () {
+		VE.bin.forEach(function (m) {
+			var o = root.sc && root.sc[m.id];
+			if (o) { if (!m.scOv) { m.sc0 = m.sc || null; m.s10 = m.s1 || ""; m.scOv = true; } m.sc = o.sc && o.sc.length ? o.sc : null; m.s1 = o.s1 || ""; }
+			else if (m.scOv) { m.sc = m.sc0; m.s1 = m.s10; m.scOv = false; }
+		});
+	};
+	["change", "bin", "recmarks"].forEach(function (k) { VE.on(k, VE.syncSections); });
+
 	/* ---------- edits + undo ---------- */
 	// every change to the project goes through commit(): it records an undo step, saves (debounced) and redraws
 	VE.commit = function (label) {
@@ -104,7 +115,7 @@
 	VE.idbDel = function (store, k) { return tx(store, "readwrite", function (s) { s.delete(k); }); };
 	function binMeta() {
 		return VE.bin.filter(function (m) { return m.state === "ready" || m.state === "working" || m.state === "missing"; }).map(function (m) {   // missing ones too: their names are what relinks them after a reload
-			return { id: m.id, name: m.name, origName: m.origName || "", size: m.size, kind: m.kind, dur: m.dur, w: m.w, h: m.h, fps: m.fps, rot: m.rot || 0, hasAudio: !!m.hasAudio, converted: !!m.converted, note: m.note || "", peaks: m.peaks || null, wave: m.wave || null, thumbTimes: m.thumbTimes || null, thumbW: m.thumbW || 0, thumbH: m.thumbH || 0, origName: m.origName || "", only: !!m.only, cur: m.cur || null, pz: m.pz || null, sc: m.sc || null, s1: m.s1 || "" };
+			return { id: m.id, name: m.name, origName: m.origName || "", size: m.size, kind: m.kind, dur: m.dur, w: m.w, h: m.h, fps: m.fps, rot: m.rot || 0, hasAudio: !!m.hasAudio, converted: !!m.converted, note: m.note || "", peaks: m.peaks || null, wave: m.wave || null, thumbTimes: m.thumbTimes || null, thumbW: m.thumbW || 0, thumbH: m.thumbH || 0, origName: m.origName || "", only: !!m.only, cur: m.cur || null, pz: m.pz || null, sc: (m.scOv ? m.sc0 : m.sc) || null, s1: (m.scOv ? m.s10 : m.s1) || "" };
 		});
 	}
 	var saveTimer = null;
@@ -163,7 +174,7 @@
 			m.state = "ready"; m.status = ""; delete m.err;
 			VE.emit("binItem", m); VE.emit("mediaReady", m); VE.save();
 			if ((m.kind === "video" || m.kind === "audio") && !m.pz && !m.sc && size0) VE.marksFor(size0).then(function (d) {
-				if (!d || m.pz || m.sc) return; m.pz = d.pz; m.sc = d.sc; m.s1 = d.s1; VE.emit("binItem", m); VE.emit("recmarks", m); VE.save(); try { VE.tl.render(); } catch (e) { /* not ready */ }
+				if (!d || m.pz || m.sc) return; m.pz = d.pz; m.sc = d.sc; m.s1 = d.s1; m.scOv = false; VE.syncSections(); VE.emit("binItem", m); VE.emit("recmarks", m); VE.save(); try { VE.tl.render(); } catch (e) { /* not ready */ }
 				VE.emit("notice", (m.origName || m.name) + ": " + (m.sc ? (m.sc.length + 1) + " sections. The violet flags on its clips are where they start: ↑ / ↓ jump to them, right-click a clip > Split at the sections." + (m.pz ? " Its pauses are hidden (❚❚ Pauses above the timeline shows them)." : "")
 					: "no sections marked, only " + m.pz.length + (m.pz.length === 1 ? " pause" : " pauses") + ". ❚❚ Pauses above the timeline shows them, and right-click a clip > Split at the pauses still works."));
 			});
