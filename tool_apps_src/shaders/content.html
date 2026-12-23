@@ -1,0 +1,95 @@
+	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<div class="tu shx" id="shx">
+		<div class="tu-card shx-view" id="shx-view">
+			<div class="shx-bar">
+				<button type="button" class="shx-play" id="shx-play" aria-label="Pause (Space)" title="Pause (Space)">❚❚</button>
+				<b class="shx-name" id="shx-name"></b>
+				<input type="range" id="shx-t" min="0" max="1000" value="0" aria-label="Place in the loop" title="Place in the loop">
+				<span class="shx-time" id="shx-time"></span>
+				<div class="tu-seg shx-ar" id="shx-ar" role="group" aria-label="Shape of the picture"><button type="button" data-v="16:9" title="Wide video">16:9</button><button type="button" data-v="9:16" title="Phone video">9:16</button><button type="button" data-v="1:1" title="Square">Square</button></div>
+				<span class="shx-vbtns" id="shx-vbtns"></span>
+			</div>
+			<div class="shx-stage" id="shx-stage" tabindex="0" role="img" aria-label="The animated picture">
+				<div class="shx-msg" id="shx-msg" hidden></div>
+				<button type="button" class="shx-nav shx-nav--l" id="shx-prev" aria-label="Previous picture" title="Previous (←)">‹</button>
+				<button type="button" class="shx-nav shx-nav--r" id="shx-next" aria-label="Next picture" title="Next (→)">›</button>
+				<div class="shx-busy" id="shx-busy" hidden><div class="shx-busy-in"><b id="shx-busyt">Working…</b><div class="shx-prog"><i id="shx-busyp"></i></div><button type="button" class="tu-btn tu-btn--ghost" id="shx-cancel">Cancel</button></div></div>
+			</div>
+			<div class="shx-ctl" id="shx-ctl">
+				<div class="shx-row">
+					<button type="button" class="tu-btn tu-btn--primary" id="shx-go">💾 Save or use it</button>
+					<button type="button" class="tu-btn" id="shx-rand">🎲 Surprise me</button>
+					<button type="button" class="tu-btn tu-btn--ghost" id="shx-reset">↺ Reset</button>
+					<button type="button" class="tu-btn tu-btn--ghost" id="shx-share">🔗 Copy link</button>
+				</div>
+				<h3 class="shx-h">Colours</h3>
+				<div class="shx-cols" id="shx-cols"></div>
+				<div class="shx-pals" id="shx-pals" role="group" aria-label="Ready colour sets"></div>
+				<h3 class="shx-h">Look</h3>
+				<div class="shx-sl" id="shx-p"></div>
+				<details class="shx-more" id="shx-more"><summary>More: zoom, brightness, start moment</summary><div class="shx-sl" id="shx-common"></div></details>
+			</div>
+		</div>
+
+		<div class="tu-card shx-gal" id="shx-gal">
+			<div class="shx-gbar">
+				<h3 class="shx-h">Pick a picture <span class="tu-note" id="shx-count" aria-live="polite"></span></h3>
+				<input type="search" class="tu-input" id="shx-q" placeholder="Search: snow, neon, water, calm…" aria-label="Search the pictures" autocomplete="off">
+				<div class="tu-chips" id="shx-cats" role="group" aria-label="Kinds"></div>
+			</div>
+			<div class="shx-list" id="shx-list"></div>
+			<p class="tu-note" id="shx-none" hidden>Nothing found. Try another word, for example “blue”, “party” or “space”.</p>
+		</div>
+
+		<div class="tu-card shx-out" id="shx-out">
+			<h3 class="shx-h">💾 Save or use it</h3>
+			<div class="shx-grid">
+				<label class="tu-field"><span class="tu-label">Size</span><select id="shx-size" class="tu-input"></select></label>
+				<label class="tu-field"><span class="tu-label">Clip length</span><select id="shx-len" class="tu-input"></select></label>
+				<label class="tu-field"><span class="tu-label">Frames a second</span><select id="shx-fps" class="tu-input"><option>24</option><option>25</option><option selected>30</option><option>50</option><option>60</option></select></label>
+				<label class="shx-chk"><input type="checkbox" id="shx-seam" checked> The clip loops without a jump</label>
+			</div>
+			<p class="tu-note" id="shx-plan"></p>
+			<div class="shx-row">
+				<button type="button" class="tu-btn tu-btn--primary" id="shx-rec">🎬 Make a video</button>
+				<button type="button" class="tu-btn" id="shx-png">🖼 Save a picture (PNG)</button>
+				<button type="button" class="tu-btn" id="shx-tovideo">🎞 Use in Video Editor</button>
+				<button type="button" class="tu-btn" id="shx-tophoto">🖌 Use in Photo Editor</button>
+			</div>
+			<p class="tu-note">“Use in Video Editor” adds it as a live background: you can still change its colours and sliders there. No video has to be made first.</p>
+			<div class="shx-result" id="shx-result" hidden>
+				<video id="shx-vid" controls playsinline loop muted></video>
+				<div class="shx-row"><button type="button" class="tu-btn tu-btn--primary" id="shx-dl">⬇ Download</button><button type="button" class="tu-btn" id="shx-clip">🎞 Send this clip to Video Editor</button><span class="tu-note" id="shx-rinfo"></span></div>
+			</div>
+		</div>
+
+		<details class="tu-card shx-code" id="shx-code">
+			<summary><b>&lt;/&gt; Show the code</b> <span class="tu-note">the whole picture is made by this small program</span></summary>
+			<p class="shx-credit" id="shx-credit"></p>
+			<div class="shx-row"><button type="button" class="tu-btn tu-btn--primary" id="shx-copy">⧉ Copy the code</button><span class="tu-note">With your colours and settings written in.</span></div>
+			<pre class="shx-pre" id="shx-pre" tabindex="0"></pre>
+		</details>
+
+		<div class="tu-seo">
+			<h2>Moving backgrounds made only by code</h2>
+			<p>Every picture here is a <b>shader</b>: a small program that works out the colour of each dot on the screen, many times a second. There is no video file behind it. That is why you can change the colours, the speed and the shape and see it at once, and why the picture stays sharp at any size.</p>
+			<h3>How to use it</h3>
+			<ol>
+				<li><b>Pick a picture</b> from the list. Search for a word such as snow, neon, water or calm.</li>
+				<li><b>Change it.</b> Choose a ready set of colours, or set each colour yourself, and move the sliders. “Surprise me” tries something new.</li>
+				<li><b>Choose the shape:</b> 16:9 for YouTube, 9:16 for phone videos, or square.</li>
+				<li><b>Save it</b> as a picture or a video that loops without a jump, or send it straight to the <a href="/video">Video Editor</a> as a background for your titles.</li>
+			</ol>
+			<h3>Questions</h3>
+			<dl>
+				<dt>Can I use these in my own videos, also on YouTube?</dt><dd>Yes, free, also in videos that earn money. You do not have to name anyone for a picture or a video you made here. If you copy the <b>code</b> of a picture made by Gökay Aydoğan, keep his name and the licence text with the code.</dd>
+				<dt>What does “loops without a jump” mean?</dt><dd>The last moment of the clip fits exactly onto the first one, so it can repeat for ever and nobody sees where it starts again. If you ask for a length that does not fit, the movement becomes a little faster or slower so that it does.</dd>
+				<dt>Is it safe for people who react to flashing light?</dt><dd>We measured every picture at its fastest speed: none of them flashes more than three times a second, the limit in the web accessibility rules (WCAG). If your device asks for less movement, the pictures start paused.</dd>
+				<dt>Why is the picture a bit soft on my phone?</dt><dd>Some of these need a lot of work from the graphics chip. When it cannot keep up, the preview is drawn smaller so it still moves smoothly. The saved picture and video are always full size.</dd>
+				<dt>Is anything uploaded?</dt><dd>No. The pictures and videos are made in your browser.</dd>
+			</dl>
+			<h3>Who made them</h3>
+			<p>Nineteen are by MES. Eleven (under the sea, northern lights, sunrise from space, surface of the sun, giant planet storm, two galaxies, marbled ink, two whirlpools, curling waves, ink in water and bouncing drop) are by <b>Gökay Aydoğan</b>, from his open collection <a href="https://github.com/gokayfem/glsl-studies" target="_blank" rel="noopener">GLSL Studies</a>, under the <a href="/shaders/LICENSE-glsl-studies.txt">MIT licence</a>. We changed them a little: size, time, colours, and fewer steps so they also run on phones.</p>
+		</div>
+	</div>
+	<script src="/main_js/panel-view.js?v=1" defer></script>

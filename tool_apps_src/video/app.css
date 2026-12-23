@@ -40,6 +40,10 @@
 	#vd .vd-card {background:var(--vd-panel2);border:1px solid var(--vd-line);border-radius:0.5em;padding:0.35em;cursor:grab;display:flex;flex-direction:column;gap:0.25em;text-align:left;font:inherit;touch-action:none;min-height:96px;}
 	#vd .vd-card:hover {border-color:#4b5a73;background:#252e3d;} #vd .vd-card:focus-visible {outline:2px solid var(--vd-sel);}
 	#vd .vd-card .vd-cv {display:flex;align-items:center;justify-content:center;height:52px;border-radius:0.35em;background:#0b0e13;overflow:hidden;font-size:1.5em;position:relative;}
+	#vd .vd-card .vd-cv canvas {width:100%;height:100%;object-fit:cover;display:block;} #vd .vd-card[hidden] {display:none;}
+	#vd .vd-bgq {width:100%;box-sizing:border-box;margin:0.3em 0 0.2em;padding:0.45em 0.6em;border-radius:0.45em;border:1px solid var(--vd-line);background:var(--vd-panel2);color:var(--vd-fg);font:inherit;}
+	#vd .vd-bgcols {display:flex;flex-wrap:wrap;gap:0.4em 0.9em;margin:0.5em 0;} #vd .vd-bgcols label {display:flex;align-items:center;gap:0.35em;} #vd .vd-bgcols input {width:34px;height:26px;padding:0;border:1px solid var(--vd-line);border-radius:5px;background:none;cursor:pointer;}
+	#vd .vd-bgpals {display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:0.35em;margin:0.4em 0 0.6em;} #vd .vd-bgpals button {display:flex;height:24px;padding:0;border:1px solid var(--vd-line);border-radius:6px;overflow:hidden;cursor:pointer;background:none;} #vd .vd-bgpals i {flex:1;height:100%;}
 	#vd .vd-card b {font-size:0.8em;line-height:1.2;color:var(--vd-fg);} #vd .vd-card small {font-size:0.7em;color:var(--vd-dim);line-height:1.25;}
 	#vd .vd-vgrip {cursor:col-resize;background:var(--vd-line);position:relative;touch-action:none;} #vd .vd-vgrip:hover, #vd .vd-vgrip.is-on, #vd .vd-vgrip:focus-visible {background:var(--vd-sel);outline:0;}
 	#vd .vd-hgrip {cursor:row-resize;background:var(--vd-panel);border-top:1px solid var(--vd-line);position:relative;touch-action:none;display:flex;align-items:center;justify-content:center;}

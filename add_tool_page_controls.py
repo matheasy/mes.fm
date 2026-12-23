@@ -351,6 +351,7 @@ TOOLS = [  # (directory, compact-bar title[, home path of the site the page belo
     ("optical-illusions", "Optical Illusions"),
     ("app-screenshots", "App Store Screenshot Maker"),
     ("parallax", "3D Photo &amp; Parallax"),
+    ("shaders", "Shader Gallery"),
     ("sfx", "Sound Effect Maker"),
     ("pet-lookalike", "Pet & Owner Lookalike"),
     ("spook-calculator", "Spook Calculator"),

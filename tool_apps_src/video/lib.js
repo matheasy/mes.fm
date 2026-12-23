@@ -16,7 +16,13 @@
 	V.SHAPE_DEFAULT = { k: "arrow", w: 0.25, h: 0.12, color: "#e11d48", lw: 0.008, fillOn: false, fill: "#e11d48", fillOp: 0.3, heads: "end", head: 1, dash: false, shadow: true, round: 0.12, oval: false, dark: 0.6, px: 0.025, n: 1, ncolor: "#ffffff" };
 	V.SHAPE_KINDS = [["arrow", "Arrow"], ["line", "Line"], ["rect", "Box"], ["ellipse", "Circle / oval"], ["highlight", "Highlight"], ["spotlight", "Spotlight"], ["pixelate", "Hide (pixelate)"], ["badge", "Number badge"]];
 	// a shape clip's name; k "fx" = an effect clip (lightning, rain ...: /main_js/vfx.js), shape.fx = which, shape.p = its settings, shape.seed
-	V.shapeName = function (c) { var S = c && c.shape || {}; if (S.k === "fx") { var X = typeof window !== "undefined" && window.MESVfx, K = X && X.kind(S.fx); return K ? K.name : "Effect"; } return (V.SHAPE_KINDS.filter(function (q) { return q[0] === S.k; })[0] || [0, "Shape"])[1]; };
+	// k "bg" = an animated background (/main_js/shader-art.js, shared with mes.fm/shaders): shape.look = the picture + its settings, shape.off = seconds
+	// into the loop at the clip's start (set by a split, so the second half carries on where the first one stops)
+	function shaders() { return (typeof window !== "undefined" ? window : globalThis).MESShaders || null; }
+	V.isBg = function (c) { return !!c && c.type === "shape" && !!c.shape && c.shape.k === "bg"; };
+	// the time (seconds) the animated background of clip c shows at timeline time t: only the timeline decides, so the export draws what the preview shows
+	V.bgTime = function (c, t) { return (c.shape && +c.shape.off || 0) + V.srcAt(c, t); };
+	V.shapeName = function (c) { var S = c && c.shape || {}; if (S.k === "bg") { var A = shaders(), B = A && S.look && A.get(S.look.id); return B ? B.name : "Animated background"; } if (S.k === "fx") { var X = typeof window !== "undefined" && window.MESVfx, K = X && X.kind(S.fx); return K ? K.name : "Effect"; } return (V.SHAPE_KINDS.filter(function (q) { return q[0] === S.k; })[0] || [0, "Shape"])[1]; };
 	V.isGfx = function (c) { return !!c && (c.type === "text" || c.type === "shape"); };   // made in the editor: no media file
 	V.TEXT_DEFAULT = { s: "Your title", font: "Arial, Helvetica, sans-serif", size: 0.09, color: "#ffffff", bgOn: true, bg: "#000000", bgOp: 0.55, bold: true, italic: false, align: "center", shadow: true, outline: 0, ocolor: "#000000", wrap: 0.8, ls: 0, lh: 1.22, boxH: 0, valign: "middle" };
 	// timers: a title whose text is a running clock. mode up = counts up from "from"; down = counts down (fit: from the clip length, so it reaches 0
@@ -269,7 +275,7 @@
 		var d = { speed: 1, vol: 1, mute: false, fin: 0, fout: 0, xin: 0, x: 0.5, y: 0.5, scale: 1, op: 1, crop: { l: 0, t: 0, r: 0, b: 0 }, rot: 0, anims: null, clean: null, lufs: null, link: null, noAudio: false, afx: null };
 		for (var k in d) if (c[k] == null) c[k] = typeof d[k] === "object" && d[k] ? JSON.parse(JSON.stringify(d[k])) : d[k];
 		if (c.type === "text") { c.text = Object.assign({}, V.TEXT_DEFAULT, c.text || {}); if (c.text.tm) c.text.tm = Object.assign({}, V.TIMER_DEFAULT, c.text.tm); if (c.text.cap) c.text.cap = Object.assign({}, V.CAP_DEFAULT, c.text.cap); }
-		if (c.type === "shape") { c.shape = Object.assign({}, V.SHAPE_DEFAULT, c.shape || {}); }
+		if (c.type === "shape") { c.shape = Object.assign({}, V.SHAPE_DEFAULT, c.shape || {}); if (c.shape.k === "bg") { if (shaders()) c.shape.look = shaders().clean(c.shape.look); c.shape.off = isFinite(+c.shape.off) ? +c.shape.off : 0; } }
 		if (c.type === "group") { c.speed = 1; c.name = String(c.name || "Group").slice(0, 60); c.noAudio = false; c.clean = null; c.afx = null; c.link = null; }
 		c.anims = V.cleanAnims(c.anims); c.rot = isFinite(+c.rot) ? +c.rot : 0;
 		return c;
@@ -417,6 +423,7 @@
 		if (V.isGfx(c) || c.type === "image") { L.in = 0; L.out = s - c.in; R.in = 0; R.out = c.out - s; }
 		L.fout = 0; L.fin = Math.min(c.fin || 0, V.dur(L)); R.fin = 0; R.xin = 0; R.fout = Math.min(c.fout || 0, V.dur(R));
 		if (c.anims && c.anims.length) { var sa = V.splitAnims(c, t - c.start); L.anims = sa.left; V.setBase(R, sa.base); R.anims = sa.right; }
+		if (V.isBg(c)) R.shape.off = V.bgTime(c, t);
 		V.timerCut(c, L, c.start); V.timerCut(c, R, t); V.capCut(c, L, c.start); V.capCut(c, R, t);
 		return [L, R];
 	};
@@ -469,7 +476,7 @@
 			if (e <= a + 1e-6) { out.push(c); return; }
 			if (s >= b - 1e-6) { c.start = s - (b - a); out.push(c); return; }
 			if (s < a) { var L = JSON.parse(JSON.stringify(c)); L.out = V.srcAt(c, a); L.fout = 0; if (V.isGfx(c) || c.type === "image") { L.in = 0; L.out = (a - s) * (c.speed || 1); } if (c.anims && c.anims.length) L.anims = V.splitAnims(c, a - s).left; V.timerCut(c, L, s); V.capCut(c, L, s); out.push(L); }
-			if (e > b) { var R = JSON.parse(JSON.stringify(c)); R.id = newId ? newId() : c.id + "r"; R.in = V.srcAt(c, b); R.start = a; R.fin = 0; R.xin = 0; if (V.isGfx(c) || c.type === "image") { R.in = 0; R.out = (e - b) * (c.speed || 1); } if (s >= a) R.id = c.id; if (c.anims && c.anims.length) { var sr = V.splitAnims(c, b - s); V.setBase(R, sr.base); R.anims = sr.right; } V.timerCut(c, R, b); V.capCut(c, R, b); out.push(R); }
+			if (e > b) { var R = JSON.parse(JSON.stringify(c)); R.id = newId ? newId() : c.id + "r"; R.in = V.srcAt(c, b); R.start = a; R.fin = 0; R.xin = 0; if (V.isBg(c) && s < a) R.shape.off = V.bgTime(c, a); if (V.isGfx(c) || c.type === "image") { R.in = 0; R.out = (e - b) * (c.speed || 1); } if (s >= a) R.id = c.id; if (c.anims && c.anims.length) { var sr = V.splitAnims(c, b - s); V.setBase(R, sr.base); R.anims = sr.right; } V.timerCut(c, R, b); V.capCut(c, R, b); out.push(R); }
 		});
 		p.clips = out;
 		return p;

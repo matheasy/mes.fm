@@ -509,7 +509,7 @@
 		for (var j = 0; j < L.length; j++) {
 			var c = L[j].clip, pos = L[j].pos || V.posAt(c, t); ctx.globalAlpha = L[j].alpha;
 			if (c.type === "text") { if ((VE.editingTextId !== c.id || pre) || opt.export) drawText(ctx, c, W, H, pos, t); continue; }
-			if (c.type === "shape") { drawShape(ctx, c, W, H, pos, t); continue; }
+			if (c.type === "shape") { drawShape(ctx, c, W, H, pos, t, opt); continue; }
 			var s;
 			if (V.isGroup(c)) {
 				if (depth > 7) continue;
@@ -681,9 +681,33 @@
 		else { var r = Math.min(b.dw, b.dh) / 2 * Math.max(0, Math.min(1, S.round || 0)); if (r > 0.5) roundRect(ctx, b.dx, b.dy, b.dw, b.dh, r); else ctx.rect(b.dx, b.dy, b.dw, b.dh); }
 	}
 	function arrowHead(ctx, x, y, dir, len, wid) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - dir * len, y - wid / 2); ctx.lineTo(x - dir * len * 0.82, y); ctx.lineTo(x - dir * len, y + wid / 2); ctx.closePath(); ctx.fill(); }
-	function drawShape(ctx, c, W, H, pos, t) {
+	/* an animated background (window.MESShaders): drawn by the graphics chip at the size it is seen, then copied into its box. Until its little
+	   program is ready the preview shows its colours and draws again; an export has everything ready first (VE.bgAll) and stops with a message
+	   when the graphics chip cannot do it, so a film never has a wrong background */
+	var bgWait = {};
+	function drawBg(ctx, c, b, t, opt) {
+		var A = window.MESShaders, look = c.shape.look, R = A && look && A.shared(), ex = !!(opt && opt.export), img = null;
+		if (R && R.ok() && (ex || R.ready(look.id))) {
+			var m = ctx.getTransform ? ctx.getTransform() : { a: 1, b: 0 }, k = ex ? 1 : Math.hypot(m.a, m.b), hv = A.get(look.id).heavy;
+			var z = A.capSize(b.dw * k, b.dh * k, ex ? (hv ? 1920 : 3840) : (hv > 1 ? 800 : hv ? 1100 : 1400));
+			img = R.draw(look, V.bgTime(c, t), z.w, z.h);
+		} else if (R && R.ok() && !bgWait[look.id]) { bgWait[look.id] = 1; R.prepare(look.id).then(function () { delete bgWait[look.id]; try { VE.preview.draw(); } catch (e) { /* not ready */ } }); }
+		if (img) { ctx.drawImage(img, b.dx, b.dy, b.dw, b.dh); return; }
+		if (ex) throw new Error("The animated background \u201c" + V.shapeName(c) + "\u201d could not be drawn: this browser's graphics (WebGL 2) are off or stopped. Reload the page and try again, or delete that clip.");
+		var g = ctx.createLinearGradient(b.dx, b.dy, b.dx + b.dw, b.dy + b.dh), cs = look && look.c || ["#111827", "#334155"];
+		cs.forEach(function (q, i) { g.addColorStop(cs.length > 1 ? i / (cs.length - 1) : 0, q); }); ctx.fillStyle = g; ctx.fillRect(b.dx, b.dy, b.dw, b.dh);
+	}
+	// before an export: every animated background compiled
+	VE.bgAll = async function () {
+		var A = window.MESShaders, done = {}, cl = VE.flat(VE.root).clips.filter(V.isBg); if (!cl.length) return;
+		if (!A) throw new Error("The animated backgrounds could not load: reload the page.");
+		A.shared().onrestore = function () { try { VE.preview.draw(); } catch (e) { /* not ready */ } };
+		for (var j = 0; j < cl.length; j++) { var id = cl[j].shape.look.id; if (!done[id]) { done[id] = 1; await A.shared().prepare(id); } }
+	};
+	function drawShape(ctx, c, W, H, pos, t, opt) {
 		var b = VE.shapeBox(c, W, H, pos), S = b.S, rot = pos && pos.rot, cx = b.dx + b.dw / 2, cy = b.dy + b.dh / 2;
 		ctx.save();
+		if (S.k === "bg") { if (rot) { ctx.translate(cx, cy); ctx.rotate(rot * Math.PI / 180); ctx.translate(-cx, -cy); } drawBg(ctx, c, b, t == null ? c.start : t, opt); ctx.restore(); return b; }
 		if (S.k === "fx") {   // an effect clip: drawn by MESVfx inside its box, animated by the time since the clip started
 			if (window.MESVfx) { if (rot) { ctx.translate(cx, cy); ctx.rotate(rot * Math.PI / 180); ctx.translate(-cx, -cy); } ctx.translate(b.dx, b.dy); window.MESVfx.draw(ctx, S.fx, S.p, b.dw, b.dh, Math.max(0, (t || 0) - c.start + (c.in || 0)), S.seed || 1); }
 			ctx.restore(); return b;

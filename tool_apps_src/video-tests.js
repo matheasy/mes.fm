@@ -409,6 +409,21 @@ function proj(clips) { const p = V.newProject(); p.clips = clips; return p; }
 	const parts = V.split(p.clips[0], 3, "s2");
 	ok(parts && [].concat(parts.L || parts[0], parts.R || parts[1]).every(function (q) { return q && q.in === 0 && q.type === "shape"; }), "split shape: both halves start at 0");
 }
+{	// animated backgrounds (shape k "bg", pictures from /main_js/shader-art.js)
+	const raw = V.clipDefaults({ id: "b", type: "shape", track: "t1", start: 2, in: 0, out: 8, shape: { k: "bg", look: { id: "waves", sp: 9, c: ["#112233"] } } });
+	ok(V.isBg(raw) && !V.isBg({ type: "shape", shape: { k: "rect" } }) && V.isGfx(raw), "a background is a shape clip");
+	const M = require("../mes.fm/main_js/shader-art.js");
+	const c = V.normalize({ tracks: [{ id: "t1", kind: "v" }], clips: [JSON.parse(JSON.stringify(raw))] }).clips[0];
+	ok(c.shape.look.sp === 3 && c.shape.look.c[0] === "#112233" && c.shape.look.c.length === 4 && c.shape.off === 0, "its settings are cleaned on load");
+	ok(V.shapeName(c) === "Rows of waves", "its name"); eq(V.normalize(JSON.parse(JSON.stringify(V.normalize({ tracks: [{ id: "t1", kind: "v" }], clips: [c] })))).clips[0].shape, c.shape, "saved and opened again: the same");
+	near(V.bgTime(c, 2), 0, 0, "starts at 0"); near(V.bgTime(c, 5), 3, 1e-9, "runs with the timeline");
+	const h = V.split(c, 5, "b2"); ok(h[0].shape.off === 0 && Math.abs(h[1].shape.off - 3) < 1e-9, "split: the second half carries on");
+	[5, 6.5, 9].forEach(t => near(V.bgTime(h[1], t), V.bgTime(c, t), 1e-9, "same picture after the split at " + t));
+	const q = V.split(h[1], 7, "b3"); near(V.bgTime(q[1], 8), V.bgTime(c, 8), 1e-9, "split twice");
+	const p = V.normalize({ tracks: [{ id: "t1", kind: "v" }], clips: [JSON.parse(JSON.stringify(c))] }); V.removeRange(p, 4, 6, () => "n1");
+	const r = p.clips.filter(x => x.id === "n1")[0]; ok(r && r.start === 4, "cut out the middle"); near(V.bgTime(r, 4), 2, 1e-9, "no jump where the middle was cut out");
+	ok(V.clipDefaults({ type: "shape", shape: { k: "bg", look: { id: "gone" } } }).shape.look.id === M.LIST[0].id, "a picture we no longer have becomes the first one");
+}
 ok(V.watchLeft(17*60+16.8, 3600+17*60+52.9, 2.5) === "24:15", "17:16 to 1:17:52 at 2.5x = 24:15");
 ok(V.watchLeft(0, 3725, 1) === "1:02:05", "hours shown");
 ok(V.watchLeft(50, 40, 2) === "0:00", "past the end");
