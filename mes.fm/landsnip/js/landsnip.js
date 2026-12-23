@@ -760,7 +760,7 @@ window.MESSnipArt = (function () {
 	function opt(k, v, on, h) { return '<button type="button" class="ls-opt" data-s="' + k + '" data-v="' + v + '" aria-pressed="' + !!on + '">' + h + "</button>"; }
 	function home() {
 		if (!run || !run.demo) begin({ demo: true });
-		var h = '<div class="ls-top"><canvas data-head="me" width="128" height="128"></canvas><div><h3>Landsnip</h3><span class="ls-purse">' + COIN + " " + plural(S.coins, "coin") + '</span></div></div>' + btn("play", "▶ Play", "ls-b--go ls-b--big");
+		var h = '<div class="ls-top"><canvas data-head="me" width="128" height="128"></canvas><div><h3>MES Landsnip</h3><span class="ls-purse">' + COIN + " " + plural(S.coins, "coin") + '</span></div></div>' + btn("play", "▶ Play", "ls-b--go ls-b--big");
 		h += '<div class="ls-bs">' + btn("shop", "🎨 Skins") + btn("goals", "⭐ Goals" + goalsLeft()) + btn("stats", "📊 Statistics") + btn("how", "How to play") + "</div>";
 		h += '<h4>Mode</h4><div class="ls-opts">'; Object.keys(L.MODES).forEach(function (k) { h += opt("mode", k, S.mode === k, esc(L.MODES[k].name)); }); h += '</div><p class="s">' + esc(L.MODES[S.mode].text) + "</p>";
 		h += '<h4>Level</h4><div class="ls-opts lv">'; L.LEVELS.forEach(function (v, i) { h += opt("lv", i, S.lv === i, v.name); }); h += '</div><h4>Map</h4><div class="ls-opts maps">' + opt("map", "random", S.map === "random", '<canvas data-map="random" width="100" height="100"></canvas>Surprise'); Object.keys(L.MAPS).forEach(function (k) { h += opt("map", k, S.map === k, '<canvas data-map="' + k + '" width="100" height="100"></canvas>' + esc(L.MAPS[k].name)); }); h += "</div>";
