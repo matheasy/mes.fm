@@ -2308,22 +2308,46 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		   it runs, so a crash or a lost connection never costs the recording: a copy that failed can be sent again. ---------- */
 		var CLOUDDIR = "MES Apps/Notes recordings", dirH = null, dirOk = "", sends = {}, sendQ = Promise.resolve();
 		function prov(p) { return window.MESCloud && window.MESCloud.providers[p]; }
-		function destName(p) { return p === "folder" ? "your folder" : prov(p) ? prov(p).name : p; }
+		function destName(p) { return p === "folder" ? (dirH ? "“" + dirH.name + "”" : "your folder") : prov(p) ? prov(p).name : p; }
 		var canDir = !!window.showDirectoryPicker;
 		if (!canDir) { var fo = $("nt-rdest").querySelector('[value="folder"]'); fo.disabled = true; fo.textContent += navigator.brave ? " (turn on brave://flags/#file-system-access-api)" : " (Chrome, Edge or Brave on a computer)"; if (o.dest === "folder") o.dest = ""; }
 		function dirState() { return !dirH ? Promise.resolve("") : dirH.queryPermission ? dirH.queryPermission({ mode: "readwrite" }) : Promise.resolve("granted"); }
 		RL.get("recdir").then(function (h) { dirH = h || null; paintDest(); }).catch(function () { /* none kept */ });
 		function paintDest() {
 			var b = $("nt-rdestb"), n = $("nt-rdestn"), p = o.dest; $("nt-rdest").value = p; $("nt-rfree").checked = !!o.free; $("nt-rfreel").hidden = !p; paintSend();
+			paintDir("");
 			function set(t, btn) { n.textContent = t; b.textContent = btn; b.hidden = !btn; }
 			if (!p) return set("Kept in this browser. Save any of them to a file with ⬇.", "");
 			if (p !== "folder") return prov(p) && window.MESCloud.signedIn(p) ? set("When you press Stop, the video is copied to " + destName(p) + " › " + CLOUDDIR.split("/").join(" › ") + ".", "") : set("Sign in once, and each recording is copied there when you press Stop.", "Sign in to " + destName(p));
 			dirState().then(function (s) {
 				if (o.dest !== "folder") return; dirOk = s;
 				if (!dirH) set("Pick a folder. One inside your OneDrive, Dropbox or iCloud folder also puts them in the cloud.", "Choose folder…");
-				else if (s === "granted") set("When you press Stop, the video is copied into “" + dirH.name + "”.", "Change folder…");
+				else if (s === "granted") set("When you press Stop, the video is copied into this folder.", "Change folder…");
 				else set("The browser needs your OK again to write into “" + dirH.name + "”.", "Allow");
+				paintDir(s);
 			});
+		}
+		/* the chosen folder, by name. A page is never told where a folder is on the disk, so a few of the files in it are listed too:
+		   that tells two folders called "Recordings" apart. */
+		function paintDir(s) {
+			var box = $("nt-rdir"), fo = $("nt-rdest").querySelector('[value="folder"]'), h = dirH, tick = paintDir.n = (paintDir.n || 0) + 1;
+			if (canDir) fo.textContent = h ? "📁 Folder: " + h.name : "📁 A folder on this computer";
+			box.hidden = o.dest !== "folder" || !h; if (box.hidden) return;
+			$("nt-rdirn").textContent = h.name;
+			if (s !== "granted" || !h.values) { $("nt-rdirl").textContent = ""; return; }
+			var names = [], more = false, it = h.values();
+			(function next() {
+				return it.next().then(function (x) {
+					if (x.done) return;
+					if (names.length >= 500) { more = true; return; }
+					if (x.value.name[0] !== ".") names.push((x.value.kind === "directory" ? "📁 " : "") + x.value.name);
+					return next();
+				});
+			})().then(function () {
+				if (tick !== paintDir.n) return;
+				var k = names.length;
+				$("nt-rdirl").textContent = (k ? "Now in it: " + names.slice(0, 3).join(", ") + (k > 3 ? " and " + (more ? "over " : "") + (k - 3) + " more" : "") + "." : "It is empty now.") + " The browser shows only a folder's name, not where it is on the disk.";
+			}, function () { if (tick === paintDir.n) $("nt-rdirl").textContent = "⚠ This folder can't be read. It may have been moved or deleted: choose it again."; });
 		}
 		function pickDir() { return window.showDirectoryPicker({ id: "mes-notes-recs", mode: "readwrite", startIn: "videos" }).then(function (h) { dirH = h; return RL.setKv("recdir", h).catch(function () { /* this visit only */ }); }); }
 		/* make the place usable; must run inside a click (the browser's own windows need one) */

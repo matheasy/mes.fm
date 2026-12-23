@@ -354,6 +354,12 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	html body.dark-mode #nt .nt-dted input {color-scheme:dark;}
 	#nt .nt-dted .nt-b {font-size:12.5px;}
 	#nt .nt-destb {border-color:var(--nt-acc);}
+	#nt .nt-rdir {margin:0.5em 0; padding:0.5em 0.7em; border:1px solid var(--nt-line); border-left:4px solid var(--nt-acc); border-radius:0.45em; background:var(--nt-hov); color:var(--nt-ink); overflow-wrap:anywhere;}
+	#nt .nt-rdir[hidden] {display:none;}
+	#nt .nt-rdir .nt-rdirt, #nt .nt-rdir .nt-rdirt b {color:var(--nt-ink); font-size:1em;}
+	#nt .nt-rdir .nt-rdirt b {font-weight:700;}
+	#nt .nt-rdir .nt-rdirl {color:var(--nt-muted); font-size:0.85em; margin-top:0.2em;}
+	#nt .nt-rdir .nt-rdirl:empty {display:none;}
 	#nt .nt-rto.is-bad {color:#c62828; font-weight:600;} html body.dark-mode #nt .nt-rto.is-bad {color:#ff9d94;}
 	#nt .nt-rto.is-ok {color:#1c6b34;} html body.dark-mode #nt .nt-rto.is-ok {color:#8fd6a4;}
 	/* recordings list in the record window */
@@ -1352,6 +1358,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<label class="nt-chk"><input type="checkbox" id="nt-rsecgo"> ⚑ New section while paused also starts recording again</label>
 			<div class="nt-poprow"><label class="nt-plab" for="nt-rfmt">File</label><select id="nt-rfmt" class="nt-sel"><option value="mp4">MP4 (works everywhere)</option><option value="webm">WebM</option></select></div>
 			<div class="nt-poprow"><label class="nt-plab" for="nt-rdest">Save recordings to</label><select id="nt-rdest" class="nt-sel"><option value="">This browser only</option><option value="folder">📁 A folder on this computer</option><option value="onedrive">☁ OneDrive</option><option value="dropbox">☁ Dropbox</option><option value="gdrive">☁ Google Drive</option></select><button type="button" class="nt-b nt-destb" id="nt-rdestb" hidden></button></div>
+			<div class="nt-rdir" id="nt-rdir" role="status" hidden><div class="nt-rdirt">📁 Saving into: <b id="nt-rdirn"></b></div><div class="nt-rdirl" id="nt-rdirl"></div></div>
 			<p class="tu-note" id="nt-rdestn" role="status"></p>
 			<label class="nt-chk" id="nt-rfreel" hidden><input type="checkbox" id="nt-rfree"> Then remove it from this browser, to save space (it can be put back for a day)</label>
 			<details class="nt-keys" id="nt-rkeysbox"><summary>⌨ Keyboard shortcuts for recording</summary>
@@ -1499,7 +1506,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/cloud-files.js?v=4" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/main_js/select-search.js?v=1" defer></script><script src="/main_js/mini-player.js?v=2" defer></script><script src="/main_js/num-step.js" defer></script><script src="/notes/js/notes.js?v=31" defer></script>
+	<script src="/main_js/cloud-files.js?v=4" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/main_js/select-search.js?v=1" defer></script><script src="/main_js/mini-player.js?v=2" defer></script><script src="/main_js/num-step.js" defer></script><script src="/notes/js/notes.js?v=32" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

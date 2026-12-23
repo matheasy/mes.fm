@@ -45,6 +45,12 @@
 	html body.dark-mode #nt .nt-dted input {color-scheme:dark;}
 	#nt .nt-dted .nt-b {font-size:12.5px;}
 	#nt .nt-destb {border-color:var(--nt-acc);}
+	#nt .nt-rdir {margin:0.5em 0; padding:0.5em 0.7em; border:1px solid var(--nt-line); border-left:4px solid var(--nt-acc); border-radius:0.45em; background:var(--nt-hov); color:var(--nt-ink); overflow-wrap:anywhere;}
+	#nt .nt-rdir[hidden] {display:none;}
+	#nt .nt-rdir .nt-rdirt, #nt .nt-rdir .nt-rdirt b {color:var(--nt-ink); font-size:1em;}
+	#nt .nt-rdir .nt-rdirt b {font-weight:700;}
+	#nt .nt-rdir .nt-rdirl {color:var(--nt-muted); font-size:0.85em; margin-top:0.2em;}
+	#nt .nt-rdir .nt-rdirl:empty {display:none;}
 	#nt .nt-rto.is-bad {color:#c62828; font-weight:600;} html body.dark-mode #nt .nt-rto.is-bad {color:#ff9d94;}
 	#nt .nt-rto.is-ok {color:#1c6b34;} html body.dark-mode #nt .nt-rto.is-ok {color:#8fd6a4;}
 	/* recordings list in the record window */
