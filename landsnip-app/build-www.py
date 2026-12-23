@@ -20,7 +20,7 @@ SRC = SITE / "landsnip"
 WWW = APP / "www"
 EXT = "https://mes.fm"
 NAME = "MES Landsnip"
-IOS_ID = ""   # App Store Connect app id: fill in once the store record exists
+IOS_ID = "6851357290"
 
 APP_CSS = """
 *,*:before,*:after{box-sizing:border-box;}

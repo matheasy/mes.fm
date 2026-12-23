@@ -1793,7 +1793,7 @@ APPS = {
     "installs": dict(title="MES App Installs", page_title="MES App Installs: Phone, Mac and Windows Downloads",
                 tag="How many people install the MES apps.", accent="#1d6fd1", dark="#1557b0", tint="#e8f0fe",
                 desc="Live install numbers for the free MES apps on iPhone and Android by day, app, country, device and version, plus downloads of the Mac and Windows apps and users of the browser extensions.",
-                js_v="12", no_ads=True, head_extra=PAGE3_HEAD),
+                js_v="13", no_ads=True, head_extra=PAGE3_HEAD),
     # How much do YouTubers make?: leaderboard of big channels with ESTIMATED ad revenue (companion of /youtubemoney, ad-free like it). Data = mes.fm/how-much-do-youtubers-make/data/channels.json
     # (update_youtuber_snapshot.py), live refresh = mes.fm/api/youtuber-stats.js; lib.js = maths + a copy of the calculator's RPM tables (node-testable:
     # tool_apps_src/how-much-do-youtubers-make-tests.js), app.js = UI. Wide page, no sidebar.
@@ -2169,8 +2169,8 @@ APPS = {
     # computer players, skins.js = the shop, art.js = drawing, app.js = the page). Tests: landsnip-tests.js. Avatars come from /main_js/avatar-kit.js when it exists.
     "landsnip": dict(title="MES Landsnip", page_title="Landsnip: Capture Land, Snip Trails, Free Online Game",
                 tag="Draw a loop. Take the land. Mind your trail.", accent="#d9480f", dark="#a63608", tint="#ffeadd",
-                desc="A free land-capture game in your browser: leave your land, draw a loop with your trail and come home to take everything inside, but do not let anybody snip the trail while you are out. Six modes (classic, two minutes, small arena, teams, party and relaxed), eight maps, computer players from easy to expert, two players on one screen, and more than 100 skins, trails and effects you buy with coins earned by playing. Touch, mouse, keyboard and gamepad. No real money, and it works offline.",
-                meta_desc="Free land-capture game: draw loops to take land and snip rival trails. 6 modes, 8 maps, 2 players, 100+ skins for coins you earn. Works offline.",
+                desc="A free land-capture game in your browser: leave your land, draw a loop with your trail and come home to take everything inside, but do not let anybody snip the trail while you are out. Six modes (classic, two minutes, small arena, teams, party and relaxed), eight maps, computer players from easy to expert, two players on one screen, and 120 skins, trails and effects you buy with coins earned by playing. Touch, mouse, keyboard and gamepad. No real money, and it works offline.",
+                meta_desc="Free land-capture game: draw loops to take land and snip rival trails. 6 modes, 8 maps, 2 players, 96 skins for coins you earn. Works offline.",
                 js_v="1", js_parts=["skins.js", "art.js"], pre_js=["/main_js/hive.js?v=2", "/main_js/score-share.js?v=1"]),
     # MES Droplet (2026-12-14, mes.fm/droplet): tool_apps_src/droplet (lib.js = MESDroplet rules + 18 levels + solver, node tests droplet-tests.js;
     # app.js = the page, canvas drawing, keyboard / touch / gamepad, stars + best times in localStorage). Original game, own art.

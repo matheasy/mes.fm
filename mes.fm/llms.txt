@@ -119,7 +119,7 @@ Notes for AI tools:
 - [MES Iran War Tracker](https://mes.fm/iran-war-tracker): Iran war tracker: map of reported strikes both ways with sources, Strait of Hormuz ship traffic, energy damage, oil prices, war costs and news.
 - [MES Jump-Start a Car](https://mes.fm/jump-start): Jump-start a car step by step: drag the clamps in order on a simulator, decode your battery's date code, and check its voltage and cold cranking power.
 - [MES Kids](https://mes.fm/kids): Free talking flashcards for toddlers and young kids: animals with real animal sounds, ABC, shapes and colours, numbers and counting, with a gentle What's this? game.
-- [MES Landsnip](https://mes.fm/landsnip): Free land-capture game: draw loops to take land and snip rival trails. 6 modes, 8 maps, 2 players, 100+ skins for coins you earn. Works offline.
+- [MES Landsnip](https://mes.fm/landsnip): Free land-capture game: draw loops to take land and snip rival trails. 6 modes, 8 maps, 2 players, 96 skins for coins you earn. Works offline.
 - [MES LaTeX Render](https://mes.fm/latex): Paste LaTeX and see it rendered instantly. A free online LaTeX and math equation renderer -- supports inline math, display equations, environments, sections and full...
 - [MES Lens & Mirror Simulator](https://mes.fm/lens-mirror-simulator): Free ray diagram simulator: drag an object in front of a converging lens, diverging lens, concave, convex or plane mirror and watch the principal rays form the image.
 - [MES Light & Metamaterials Lab](https://mes.fm/negative-index): A free light and metamaterials lab: see negative refraction and the Veselago flat lens with rays, the perfect lens and its loss limit, a live Maxwell simulation of a...
