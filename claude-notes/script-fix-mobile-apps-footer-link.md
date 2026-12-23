@@ -1,0 +1,3 @@
+# script-fix-mobile-apps-footer-link
+
+- `fix_mobile_apps_footer_link.py` -- the shared footer's "Mobile Apps" link pointed at `https://mes.fm/mobile-apps.html` on ~900 pages (classic calculator / meme / quote pages + `tool_page_template.html`); it now points at `https://mes.fm/mobile-apps`. Vercel's cleanUrls 308ed the old form, so nothing was broken, but it cost a redirect hop per click and let Google discover the `.html` address (the only Search Console "Soft 404", 2026-10-16). Only the href changes; skips `_http*`, `node_modules`, `percentagecalculator-app/`. Idempotent; **dry-runs by default (-v lists), `--apply` writes.** Pages cloned from an old template: re-run it.

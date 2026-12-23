@@ -1,0 +1,26 @@
+# elections
+
+- **MES Elections** (2026-10-27, `mes.fm/elections`, teal `#0f6e6e`, deliberately neither party colour; card in `tools.html` "Money & Markets"; tools sidebar + bottom ad; Wide by default). Short links: `/midterms`, `/election`, `/senate-map`, `/balance-of-power`, `/bc-election` (tab bc), `/canada-election` (tab ca), `/election-calendar` (tab cal) ...
+  - **Build:** `build_tool_apps.py` from `tool_apps_src/elections/` (`lib.js` = `MESElect`, `app.js`, `app.css`, `content.html` with `/main_js/panel-view.js` for Fill window / Full screen).
+  - **Strictly neutral:** party colours only, no MES forecast or race ratings; market prices are shown as the markets' own; a banned-words test guards the hand-written text.
+  - **Tabs** (`?tab=us|ca|bc|cal`):
+    - **US:** countdown, House / Senate / Governors cards with control prices from Polymarket + Kalshi.
+      - **Builder:** every race from its Polymarket market (`E.parseRaces`). Party comes from the market question, a `(D)` suffix or the `E.CAND_PARTY` hand table; click to override (`D/R/I/U`).
+      - **Shift slider** in log-odds (+ = toward D inside the lib). `E.chamber` applies 51, or 50 + the Vice President (R).
+      - **Links and state:** `?ch=&o=H-AZ-01:R,...&sh=&base=blank&ind=`; localStorage `mes-elections:v1`.
+      - **After the vote:** a closed market at 1 = "market settled", not official.
+      - **Official results:** state results pages are `E.RESULTS_URLS`.
+    - **Canada:** 2025 results + live House of Commons standings CSV.
+    - **BC:** 2024 final; the 24 Oct 2026 snap election live from `results.elections.bc.ca` (`E.parseBcEnr`; fallback `E.BC2026`, update it after the final count ~18 Nov); 2024 → 2026 comparison.
+    - **Each Canada / BC election** also gets a seats-vs-votes table, a PR what-if (`E.proportional`: dhondt / sl / hare + threshold) and a coalition builder.
+    - **Calendar:** hand-entered `E.CALENDAR` / `E.RECENT`, each row with basis + source. Re-check now and then and bump `E.CHECKED`.
+  - **Data:** `mes.fm/api/elections.js` (keyless, no client input, `s-maxage=300`) runs these jobs:
+    - `races`: every open `tag_slug=midterms` Polymarket event, `order=id`, 100 per page, plus events closed after 2 Nov.
+    - `kalshiH` / `kalshiS`: CONTROLH / CONTROLS.
+    - `commons`: the ourcommons.ca CSV.
+    - `bcenr`: the Elections BC results site.
+  - **Shared lib:** `lib.js` must stay byte-identical to `mes.fm/api/_elections-lib.js` (`cp` after editing).
+  - **Samples and tests:** `node mes.fm/api/elections.js --write` refreshes `elections/data/sample.json` (local preview / `?mock=1`). Tests: `node tool_apps_src/elections-tests.js`.
+  - **Facts:** seat facts are hand-entered, checked 2026-10-27; the tests check they add up.
+  - **Art:** PIL placeholder logos until Grok art.
+  - **Rebuild:** `build_tool_apps.py --only=elections --apply` + the usual four follow-ups.

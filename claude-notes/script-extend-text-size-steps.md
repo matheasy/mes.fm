@@ -1,0 +1,3 @@
+# script-extend-text-size-steps
+
+- `extend_text_size_steps.py` -- (2026-10-24) the header A- / A+ steps are `[75, 87.5, 100, 112.5, 125, 137.5, 150, 162.5, 175, 200]` (were 87.5-150; old saved values stay valid). Rewrites every copy of the old list: `display-controls.js`, `zoom-text-size.js`, ~275 inline pages, 20 `build.mjs`, the mirror templates, `add_text_size_control.py`, `crypto/src` (`SCALE_STEPS` + the `ThemeScript.tsx` head restore). Skips `percentagecalculator-app/`. Idempotent; dry-runs by default (`-v` lists), `--apply` writes. A new page cloned from an older one: re-run it. A new copy of the list elsewhere: add its spelling to `PAIRS`.

@@ -1,0 +1,3 @@
+# pronounce
+
+- **MES Pronounce** (`mes.fm/pronounce`, `#9d174d`; `/pronunciation`, `/how-to-pronounce`, `/syllables`, `/ipa` ...): CMU Pronouncing Dictionary (BSD) in 471 lazy shards `pronounce/data/<2 letters>.json` written by `build_pronounce_data.py --apply` (bump `DATA_V`), maximal-onset syllables, US/UK IPA + respelling, hand-written UK/usual forms + heteronyms in `EXTRA`/`HETERO`, recordings via dictionaryapi.dev with a Commons MP3 fallback (its media URLs 502'd), voices through SRLib (`lib_from=["speedreader"]`, shares `mes-speedreader:badvoices`). Dark rule must be `html body.dark-mode #pr.pr`. Tests `node tool_apps_src/pronounce-tests.js`.

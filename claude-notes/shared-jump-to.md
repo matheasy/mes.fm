@@ -1,0 +1,11 @@
+# shared-jump-to
+
+- **Jump-to scrollspy** (`main_js/jump-to.js` second block): `.toc-active` + `aria-current` (+ `.toc-parent` on the chapter) in the sidebar, mobile list and floating panel; current = last target past max(90px, 30% of the window), collapsed chapters skipped. All Jump-to pages load jump-to.js, so new clones get it free.
+- **Jump-to search** (2026-10-27, `main_js/jump-to.js` third block):
+  - **Where:** a "Search the article…" box at the top of the fixed `.toc-sidebar`, the `.toc-mobile` "Jump to section" list and the floating `#compact-jump-panel`.
+  - **What:** the article text (root = the closest element holding every TOC target; nav / toc / buttons / comments / aside skipped), ignoring case and accents, from 2 letters. The index is built on first focus (~60 ms for a whole book) and again on a focus more than a minute later.
+  - **Results:** "N matches in M sections", grouped by TOC section with snippets; the first 300 shown, counted up to 5,000. Prev / Next, Enter / Shift+Enter, Esc clears.
+  - **Jumping:** opens `.chapter-toggle-list.hidden` (via the page's `toggleChapter()`), `.section-body.collapsed` and `<details>`, centres the match below the floating bar and highlights it with `::highlight(mes-find)` / `::highlight(mes-find-cur)`. Nothing is wrapped in `<mark>`.
+  - **Floating panel:** the results replace the section list (`.mf-searching`); after a jump the panel shrinks to its search row (`.mf-mini`).
+  - Every page that loads jump-to.js gets it. A new way of collapsing sections needs a case in `reveal()`.
+- **Jump-to sidebar padding + Comments entry** (2026-10-31, shared files, no rebuild): `toc-flip.css` gives `.toc-sidebar` 16px padding on its inner edge (where toc-flip.js draws the resize line) and 10px outside, mirrored for `aside-left` / Theatre. `jump-to.js` (last block) appends a muted `button.toc-comments` (speech-bubble icon + "Comments", top border) to the sidebar, `.toc-mobile .toc-links` and `#compact-jump-panel` when the page has `#comments-button`: it clicks the bar if `#comments-box` is collapsed (FastComments loads as for a reader) and scrolls there, re-aiming at 0.7-3.5 s while lazy content grows (stops on wheel / touch / key). A button, not `a[href^='#']`, so scrollspy / search / page TOC handlers skip it.

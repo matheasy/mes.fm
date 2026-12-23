@@ -1,0 +1,3 @@
+# script-fix-image-case-references
+
+- `fix_image_case_references.py` -- rewrites image references (src / data-src / srcset / og:image / twitter:image, root-relative, relative or `https://mes.fm/...`) whose filename differs from the file on disk only by letter case (`eyebrows.jpg` vs `eyebrows.JPG`): macOS ignores case so it looked fine locally, Vercel (Linux) 404ed (2026-10-05: 255 refs in 54 meme / dream-home / quote pages; found via Site Index "og:image file missing" + "broken local reference"). Only the filename part changes; files are not renamed, so external links to the current URLs keep working. Uses directory listings, not `os.path.exists()` (case-insensitive on macOS). Idempotent; **dry-runs by default (`-v` lists), `--apply` writes.**

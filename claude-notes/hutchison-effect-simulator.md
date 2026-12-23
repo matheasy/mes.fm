@@ -1,0 +1,16 @@
+# hutchison-effect-simulator
+
+- **Hutchison Effect Simulator** (`mes.fm/hutchison-effect-simulator`, `#b45309`; `/hutchison-simulator`, `/lads` ...; tiles on `/hutchison` (Nancy Hutchison tile is now the hub's LAST tile, owner request), `/science`, and a card at the top of the hand-made `/ufo`). `MESHut` lib: point-source E/B fields, phase-locked cabled devices add as phasors, tank Q-tuning, spark-gap pulse factor, wall images above 1 MHz, drive D = 1 - e^(-H/3), 10 effect rates calibrated to ~1 event/hour in the LADS active area (Hutchison 1989 / Hathaway 1993). Presets LADS Phase I, Vancouver, Toronto, starter. `hx` prefix in stage-ctl.js. Tests `node tool_apps_src/hutchison-effect-simulator-tests.js`.
+- **Hutchison Effect Simulator round 2** (2026-10-27, js_v 2; short link `/hes`):
+  - **Toolbar:** `#hx-tb` sits inside `.hx-stage`. `layout()` measures its height (`VB`) and draws the floor below it, so it never covers the plan and stays in Fill window / `.mes-nopanel`. It holds:
+    - Move / Connect / Remove.
+    - ＋ Add (`#hx-addpop`; the palettes are also built into `#hx-ppal` / `#hx-pspal`) and Delete selected.
+    - Pause / Restart, speeds `SPEEDS` 1-3600×, zoom.
+    - Camera views, Displays, PNG, full screen.
+  - **Zoom and pan:** `zm` = {z, px, py} on top of the fitted `view0` (`applyView`, `zoomAt`). The plain wheel zooms only in fill / full screen, otherwise Ctrl+wheel; pinch zooms; dragging the empty floor pans.
+  - **Camera views** (`ui.opts.view`): a `viewPoly` wedge out to the walls. A round handle turns the camera and a square handle sets `fov` (per-camera key, default 50, kept in share links); `[ ]` and Alt+arrows do the same from the keyboard. What the focused camera sees gets a dashed ring (`camSees`).
+  - **Recording:** follows the selected camera (`recCam`) and shows only the samples in its view, sorted by `viewAngle`. Noise = `camNoise(Eac, imm)`; dropouts = `camDropout(level, realSeconds, seed)` bursts plus spark-gap shots. Event timeline `#hx-tl` and "▶ replay" buttons in the log (`doReplay`).
+  - **Displays** (`ui.opts.disp`, saved) hides the recording and the readouts.
+  - **Equation box:** long formulas are `aligned` and fitted by `eqFit()` (min 72%), with mjx-container as a block (no scroll bars).
+  - **Gotcha:** the derived TOOL-DARK block rewrites the `--hx-*` custom properties (the stage turned blue), so `app.css` ends with `body.dark-mode #hx.hx {...}` restating them. Keep that rule in step when adding a `--hx-*` variable, and never put a colour word in a variable name.
+  - **Round 3 (2026-10-28, js_v 3):** cables are typed by the feeding device (`CABT`/`cabType`: Power, High voltage, Signal dashed, RF dotted), drawn on a dark halo with arrowheads and white flow dots while running, hover / click a cable = white glow + tag (Delete removes it), and the legend lists the cable types in use; labels sit on a dark plate with outlined text. Toolbar **🏷 Labels** (key **L**, `ui.opts.lab`) and **▤ Show ▾** (`#hx-showpop`, `ui.show` = plan / leg / tb / rec / tl / ro, saved with the state; replaces the old Displays button; a `#hx-showpill` brings it back when the toolbar is hidden); the state classes go on `#hx`, never on `.hx-stage` (stage-ctl finds the stage by a class ending in `-stage`).

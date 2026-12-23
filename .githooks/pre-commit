@@ -36,4 +36,8 @@ fi
 if git diff --cached --name-only | grep -qE '^mes\.fm/([^/]+/index\.html|[^/]+/sections\.mjs)$'; then
   python3 check_hub_all.py 2>/dev/null | grep -v '^All pages are complete' >&2
 fi
+# claude-notes/INDEX.md (list of the per-tool notes, see build_notes_index.py)
+if git diff --cached --name-only | grep -qE '^claude-notes/'; then
+  python3 build_notes_index.py >/dev/null 2>&1 && git add claude-notes/INDEX.md
+fi
 exit 0

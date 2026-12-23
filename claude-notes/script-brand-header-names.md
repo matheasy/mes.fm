@@ -1,0 +1,3 @@
+# script-brand-header-names
+
+- `brand_header_names.py` (2026-12-09) -- the header name of every calculator / tool page reads "MES <name>" (owner: people should remember and search "MES ..."): "<X> by MES" -> "MES <X>", tool pages with a bare name ("Grade Calculator") -> "MES Grade Calculator" via `build_tool_apps.mes_name` / `mes_header` (also applied on every rebuild; `plain_header=True` in an APPS entry opts out: /reminder, /things-i-use). Only `<p class="calculator-title">` changes; `<title>` / og / JSON-LD keep the plain names for Google. Percentage translations put MES first in `build_percentage_translations.py` brands. New classic page cloned from an old one: re-run it. Idempotent; dry run default, `-v`, `--apply`.

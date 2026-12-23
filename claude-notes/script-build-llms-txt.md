@@ -1,0 +1,3 @@
+# script-build-llms-txt
+
+- `build_llms_txt.py` (2026-11-28) -- writes `mes.fm/llms.txt` (the llmstxt.org convention: a plain-text guide for AI tools / AI search) from `search/index.json` + the cards of `calculators.html` / `tools.html`: hubs, every calculator and tool card, the math tutorials, with one-line descriptions (~52 KB). The pre-commit hook re-runs it when a commit touches the search index or a hub page; otherwise run it after `build_search_index.py`. Dry run default, `--apply`. **When writing Hive code**, read https://developers.hive.io/llms.txt first (and the method list https://developers.hive.io/openrpc.json) instead of guessing API calls.
