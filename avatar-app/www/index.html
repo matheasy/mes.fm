@@ -167,9 +167,9 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#av .av-zoom {position:absolute;left:50%;top:10px;transform:translateX(-50%);display:flex;gap:3px;background:var(--av-card);border:1px solid var(--av-line);border-radius:999px;padding:3px;}
 	#av .av-zoom button {border:0;background:transparent;color:var(--av-sub);font-weight:700;font-size:0.82em;border-radius:999px;min-height:32px;padding:0 0.8em;cursor:pointer;}
 	#av .av-zoom button[aria-pressed="true"] {background:var(--av-lilac);color:var(--av-ink);}
-	#av .av-tip {position:absolute;left:50%;bottom:58px;transform:translateX(-50%);background:rgba(36,24,58,0.92);color:#ffffff;border-radius:12px;padding:0.5em 0.9em;font-weight:700;font-size:0.92em;max-width:88%;text-align:center;z-index:6;pointer-events:none;}
-	#av .av-vtools {position:absolute;left:50%;top:10px;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:4px;background:var(--av-card);border:1px solid var(--av-line);border-radius:16px;padding:5px;max-width:96%;z-index:4;box-shadow:0 6px 22px rgba(30,16,60,0.22);}
-	#av .av-vtools .av-b {min-height:38px;}
+	#av .av-tip {position:absolute;left:50%;bottom:58px;transform:translateX(-50%);background:rgba(36,24,58,0.92);color:#ffffff;border-radius:12px;padding:0.5em 0.9em;font-weight:700;font-size:0.92em;width:max-content;max-width:88%;text-align:center;z-index:6;pointer-events:none;}
+	#av .av-vtools {position:absolute;left:50%;top:10px;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:4px;background:var(--av-card);border:1px solid var(--av-line);border-radius:16px;padding:5px;width:max-content;max-width:96%;z-index:4;box-shadow:0 6px 22px rgba(30,16,60,0.22);}
+	#av .av-vtools .av-b {min-height:38px;} @media (max-width:420px) {#av .av-vtools .av-b {padding-left:9px;padding-right:9px;}}
 	/* people and friends */
 	#av .av-grid {position:absolute;inset:0;overflow:auto;padding:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;align-content:start;touch-action:pan-y;}
 	#av .av-p {cursor:pointer;border:3px solid transparent;border-radius:16px;background:var(--av-card);padding:6px 6px 8px;color:var(--av-ink);font-weight:800;font-size:0.92em;display:block;width:100%;text-align:center;box-shadow:0 1px 4px rgba(40,20,80,0.12);}
@@ -461,6 +461,6 @@ body.dark-mode{background:#221d2e;}
 <script src="js/panel-view.js"></script>
 <script src="js/avatar-kit.js"></script>
 <script src="js/avatar.js"></script>
-<script src="js/app-update.js" data-app="avatar" data-ios="" data-android="fm.mes.avatar" data-v-ios="1.0" data-v-android="1.0" data-code-android="1"></script>
+<script src="js/app-update.js" data-app="avatar" data-ios="6851374973" data-android="fm.mes.avatar" data-v-ios="1.0" data-v-android="1.0" data-code-android="1"></script>
 </body>
 </html>

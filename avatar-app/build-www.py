@@ -21,7 +21,7 @@ SITE = REPO / "mes.fm"
 SRC = SITE / "avatar"
 WWW = APP / "www"
 EXT = "https://mes.fm"
-IOS_ID = ""   # App Store Connect app id: fill in once the store record exists
+IOS_ID = "6851374973"   # App Store Connect app id: fill in once the store record exists
 
 APP_CSS = """
 *,*:before,*:after{box-sizing:border-box;}

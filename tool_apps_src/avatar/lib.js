@@ -116,6 +116,7 @@
     function put(k, v, why) { a[k] = v; set[k] = 1; if (why) used.push(why); }
     // whole looks first, details said in words win over them
     Object.keys(LOOK).sort(function (x, y) { return y.length - x.length; }).some(function (w) { if (t.indexOf(" " + w + " ") < 0) return false; if (/^(cowboy|santa|chef|witch|pirate|viking)$/.test(w) && new RegExp(" " + w + " (hat|boots|top|jacket) ").test(t)) return false; var l = LOOK[w]; Object.keys(l).forEach(function (k) { a[k] = l[k]; }); if (l.dress == null && (l.top || l.jacket || l.jersey)) a.dress = "none"; if (!l.jersey && l.top) a.jersey = "none"; used.push(w); t = t.replace(" " + w + " ", " , "); return true; });
+    t = t.replace(/ (golden|yellow|black|chocolate|gold)? ?(retriever|labrador|lab) (?!coat)/g, " dog ");      // the colour of the breed is not a colour for the thing before it
     // "long red hair" -> "red long hair", "hair is long and curly" -> "long curly hair": the style words belong next to the noun
     var ST = "(?:long|short|curly|wavy|straight|spiky|messy|medium)";
     t = t.replace(/ hair (?:is|was) ((?:[a-z]+ ){1,5})/g, function (x, q) { var st = (q.match(new RegExp("\\b" + ST + "\\b", "g")) || []), c = q.trim().split(" ").filter(function (y) { return HCOL[y] || COL[y] || /^(light|dark)$/.test(y); }), rest = q.trim().split(" ").filter(function (y) { return st.indexOf(y) < 0 && c.indexOf(y) < 0 && y !== "and" && y !== "very"; }); return st.length || c.length ? " " + c.concat(st).join(" ") + " hair " + (rest.length ? rest.join(" ") + " " : "") : x; });

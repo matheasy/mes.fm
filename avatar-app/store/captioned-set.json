@@ -1,0 +1,46 @@
+{
+ "name": "MES Avatar",
+ "sizes": [
+  "ios69"
+ ],
+ "style": {
+  "bg": "blobs",
+  "frame": "iphone",
+  "autoBrand": false,
+  "brand": "#8b5cf6",
+  "bold": 800,
+  "statusBar": true
+ },
+ "slides": [
+  {
+   "file": "raw/1-make.png",
+   "head": "Make your own avatar",
+   "sub": "Hair, clothes, jewellery, pets",
+   "layout": "top"
+  },
+  {
+   "file": "raw/2-boy.png",
+   "head": "Team shirts and boots",
+   "sub": "Countries and invented clubs",
+   "layout": "top"
+  },
+  {
+   "file": "raw/3-village.png",
+   "head": "Give them a village",
+   "sub": "Houses, cars and gardens",
+   "layout": "top"
+  },
+  {
+   "file": "raw/4-words.png",
+   "head": "Say it, and it is drawn",
+   "sub": "Type, talk or use a picture",
+   "layout": "top"
+  },
+  {
+   "file": "raw/5-save.png",
+   "head": "Save your profile picture",
+   "sub": "No ads, no account",
+   "layout": "top"
+  }
+ ]
+}
