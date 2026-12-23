@@ -227,6 +227,7 @@
     { "source": "/:k(rack-and-pinion|ackermann|ackermann-steering)", "destination": "/how-a-car-works?l=steering", "permanent": true },
     { "source": "/:k(torque-converter|cvt|planetary-gear|how-automatic-transmission-works)", "destination": "/how-a-car-works?l=auto", "permanent": true },
     { "source": "/:k(how-gearbox-works|how-clutch-works|gear-ratios)", "destination": "/how-a-car-works?l=manual", "permanent": true },
+    { "source": "/:k(plant|plant-care|houseplants|water-plants|planta-alternative)", "destination": "/plants", "permanent": true },
     { "source": "/:k(jump-start-car|jumpstart|jump-start-a-car|how-to-jump-start-a-car|boost-car|boost-a-car|dead-battery|jumper-cables|car-battery)", "destination": "/jump-start", "permanent": true },
     { "source": "/:k(car-battery-age|battery-age|battery-date-code|car-battery-date-code)", "destination": "/jump-start#jp-age", "permanent": true },
     { "source": "/:k(car-battery-voltage|battery-voltage)", "destination": "/jump-start#jp-volt", "permanent": true },

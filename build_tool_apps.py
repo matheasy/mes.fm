@@ -292,7 +292,7 @@ APPS = {
                tag="Free AI on your own computer, 10 free messages a day with Hive, or top AI models paid per message.", accent="#4f46e5", dark="#3730a3", tint="#ecebfd",
                desc="Chat with AI for free: small models run privately in your browser with no account, and every Hive account gets 10 free messages a day. For harder work use Claude, ChatGPT, GPT Image 2 or Grok Imagine and pay per message in HBD, with the exact price shown first. No plan, no sign-up; chats stay in your browser.",
                meta_desc="Free AI chat that runs privately in your browser, 10 free messages a day with Hive, or Claude, ChatGPT and Grok paid per message in HBD. No plan, no sign-up.",
-               js_v="33", js_parts=["rich.js", "local.js", "agent.js"], pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5", "/main_js/cloud-files.js?v=3", "/main_js/link-open.js?v=2"]),
+               js_v="34", js_parts=["rich.js", "local.js", "agent.js"], pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5", "/main_js/cloud-files.js?v=3", "/main_js/link-open.js?v=2"]),
     "email": dict(title="MES Mail", page_title="MES Mail: Quantum-Safe Encrypted Email for Hive",
                   tag="Private, end-to-end encrypted mail between Hive accounts.", accent="#3b4cca", dark="#2c3a9e", tint="#e6e9fb",
                   desc="Free encrypted email for Hive: send end-to-end encrypted messages to any Hive account, stored on the blockchain and readable only by the people you write to. Quantum-safe (ML-KEM-768 + X25519 and AES-256), threads and replies, Sent folder, classic memo reader. No server, no sign-up.",
@@ -539,6 +539,13 @@ APPS = {
                        desc="Free interactive guide to jump-starting a car: drag the jumper cable clamps in the right order on a simulated engine bay and see what goes wrong if you don't, use a jump pack, push-start a manual, decode your battery's date code (like F-15), see how cold cuts cranking power, and check the battery's voltage.",
                        meta_desc="Jump-start a car step by step: drag the clamps in order on a simulator, decode your battery's date code, and check its voltage and cold cranking power.",
                        js_v="5"),
+    # MES Plant Care (2026-12-23, mes.fm/plants): my plants with a learned "check the soil" gap, a sourced guide to 64 house plants, a symptom checker and a
+    # light / pot helper. lib.js = MESPlants (pure, tests tool_apps_src/plants-tests.js), data.js = MESPlantData. Notes: claude-notes/plants.md.
+    "plants": dict(title="MES Plant Care", page_title="Plant Care: When to Water House Plants, Free Guide and Problem Checker",
+                   tag="See which plants need a look today, how to care for 64 house plants, and what is wrong with a sick one.", accent="#2f7d3b", dark="#215a2a", tint="#e4f3e6",
+                   desc="Free house plant care with no account: add your plants and get a check-the-soil day that learns from what you find, reminders in your phone's calendar, a guide to 64 house plants with light, water and pet safety from named sources, a picture symptom checker, and a light and pot size helper.",
+                   meta_desc="Free plant care: when to check and water each house plant, a sourced guide to 64 plants with pet safety, a picture symptom checker and light help.",
+                   js_v="1", js_parts=["data.js"], pre_js=["/main_js/select-search.js?v=1", "/main_js/cloud-files.js?v=3"]),
     # MES How a Car Works (2026-11-30, mes.fm/how-a-car-works): 16 interactive lessons, one system at a time (engine, ignition, fuel, cooling, oil, electrics,
     # manual / automatic gearboxes, differential, brakes + ABS, steering, suspension, tyres, EV / hybrid, exhaust). Own SVG drawings; lib.js = MESHow (pure maths,
     # tests tool_apps_src/how-a-car-works-tests.js); lessons in lessons1-3.js (window.HCW_DEFS), page core app.js. Progress in localStorage. Keeps ads.
