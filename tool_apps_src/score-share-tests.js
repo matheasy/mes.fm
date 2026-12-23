@@ -115,7 +115,7 @@ const IMG = 'https://images.hive.blog/DQmbZ9DXMgFEqUHeu2Uw6p6JeFhUeTW1RzCmM5QXfj
     assert.strictEqual(S.DEST.waves.link('mes', 'p'), 'https://ecency.com/@mes/p');
   });
   await t('every game: button wired, script loaded before the game, no post without the window', () => {
-    const G = { blocks: 0, solitaire: 0, 'spider-solitaire': 'solitaire', minesweeper: 0, 'free-kick': 0, 'hover-racer': 0, dyeburst: 0, billiards: 0, '8-ball': 'billiards', '9-ball': 'billiards', snooker: 'billiards', chess: 0, 'connect-four': 0, droplet: 0 };
+    const G = { blocks: 0, solitaire: 0, 'spider-solitaire': 'solitaire', minesweeper: 0, 'free-kick': 0, 'hover-racer': 0, dyeburst: 0, billiards: 0, '8-ball': 'billiards', '9-ball': 'billiards', snooker: 'billiards', chess: 0, 'connect-four': 0, droplet: 0, landsnip: 0 };
     for (const g of Object.keys(G)) {
       const src = G[g] || g, js = fs.readFileSync(path.join(ROOT, 'mes.fm', src, 'js', src + '.js'), 'utf8'), html = fs.readFileSync(path.join(ROOT, 'mes.fm', g, 'index.html'), 'utf8');
       assert.ok(js.includes('MESScoreShare.open({') || js.includes('MESScoreShare.open(o)'), g + ': no call');

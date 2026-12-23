@@ -159,6 +159,7 @@ TOOLS = [  # (directory, compact-bar title[, home path of the site the page belo
     ("hover-racer", "Hover Racer"),   # 2026-11-30
     ("droplet", "Droplet"),   # 2026-12-14
     ("dyeburst", "Dyeburst"),   # 2026-12-21
+    ("landsnip", "Landsnip"),   # 2026-12-23
     ("click-test", "Click Speed Test"),   # 2026-11-18
     ("connect-four", "Connect Four"),   # 2026-11-07
     ("free-kick", "Free Kicks & Penalties"),   # 2026-11-23

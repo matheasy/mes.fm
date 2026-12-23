@@ -3,6 +3,7 @@
   "cleanUrls": true,
   "redirects": [
     { "source": "/judy-wood-asks-dust-baggie", "destination": "/judy-wood-dust-baggie-question", "permanent": true },
+    { "source": "/:k(turf|land-snip|land-game|land-capture|land-capture-game|capture-land|territory-game|territory-capture|area-capture)", "destination": "/landsnip", "permanent": true },
     { "source": "/:k(bubble-shooter|bubble-game|bubble-shooter-game|bubble-pop|bubble-pop-game|bubbles|bubble-popper|bubble-puzzle|bubble-shooter-online|free-bubble-shooter|dye-burst)", "destination": "/dyeburst", "permanent": true },
     { "source": "/:k(wtc-3d|wtc3d|911-model|wtc-model|twin-towers-3d|ground-zero-3d|wtc-lidar|911-lidar|911-3d-model|wtc-3d-print|911-3d-print|wtc-before-after)", "destination": "/911-3d", "permanent": true },
     { "source": "/:k(spooks-calculator|shill-calculator|bot-calculator|spook-meter|spook-test)", "destination": "/spook-calculator", "permanent": true },

@@ -2165,6 +2165,13 @@ APPS = {
                 desc="A free bubble shooter in your browser with a twist: every bubble you burst pays a coin, and coins buy dye to change the colour of the bubble you shoot or of the bubbles on the board. 60 levels that can all be won without spending, a daily board that is the same for everyone, endless and relax modes, bombs, fireballs, rainbows, undo and hints, shapes for colour-blind players, mouse, touch, keyboard and gamepad, and a Hive-verified leaderboard. No real money, and it works offline.",
                 meta_desc="Free bubble shooter with a twist: burst bubbles, earn coins and repaint the board. 60 levels, a daily board, endless mode, power-ups. Works offline.",
                 js_v="2", js_parts=["levels.js"], pre_js=["/main_js/hive.js?v=2", "/main_js/score-share.js?v=1"]),
+    # MES Landsnip (2026-12-23, mes.fm/landsnip): land-capture game (leave your land, draw a loop, come home). tool_apps_src/landsnip (lib.js = MESSnip rules + maps +
+    # computer players, skins.js = the shop, art.js = drawing, app.js = the page). Tests: landsnip-tests.js. Avatars come from /main_js/avatar-kit.js when it exists.
+    "landsnip": dict(title="MES Landsnip", page_title="Landsnip: Capture Land, Snip Trails, Free Online Game",
+                tag="Draw a loop. Take the land. Mind your trail.", accent="#d9480f", dark="#a63608", tint="#ffeadd",
+                desc="A free land-capture game in your browser: leave your land, draw a loop with your trail and come home to take everything inside, but do not let anybody snip the trail while you are out. Six modes (classic, two minutes, small arena, teams, party and relaxed), eight maps, computer players from easy to expert, two players on one screen, and more than 100 skins, trails and effects you buy with coins earned by playing. Touch, mouse, keyboard and gamepad. No real money, and it works offline.",
+                meta_desc="Free land-capture game: draw loops to take land and snip rival trails. 6 modes, 8 maps, 2 players, 100+ skins for coins you earn. Works offline.",
+                js_v="1", js_parts=["skins.js", "art.js"], pre_js=["/main_js/hive.js?v=2", "/main_js/score-share.js?v=1"]),
     # MES Droplet (2026-12-14, mes.fm/droplet): tool_apps_src/droplet (lib.js = MESDroplet rules + 18 levels + solver, node tests droplet-tests.js;
     # app.js = the page, canvas drawing, keyboard / touch / gamepad, stars + best times in localStorage). Original game, own art.
     "droplet": dict(title="MES Droplet", page_title="Droplet: Water, Ice and Steam Puzzle Platformer, Free Online",

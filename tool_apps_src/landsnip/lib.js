@@ -240,7 +240,7 @@
 	function pay(g, p) {
 		var r = ranking(g), pl = 1, i; for (i = 0; i < r.length; i++) if (r[i].land === p.land) pl = i + 1;
 		if (g.over === "win") pl = 1; else if (g.over === "out") { pl = 1; r.forEach(function (x) { if (x.land !== p.land && x.n > (p.last || 0)) pl++; }); }
-		var o = { land: Math.min(120, Math.round(p.cap / g.free * 100)), cuts: Math.min(80, p.kills * 4), found: p.coins, time: Math.min(20, Math.floor(g.t / HZ / 10)), place: g.M.relax ? 0 : g.over === "win" ? 25 : [0, 15, 10, 6][pl] || 0, pl: pl };
+		var o = { land: Math.min(120, Math.round(p.cap / g.free * 100)), cuts: Math.min(80, p.kills * 4), found: p.coins, time: Math.min(20, Math.floor(g.t / HZ / 10)), place: g.M.relax || (g.t < 40 * HZ && g.over !== "win") ? 0 : g.over === "win" ? 25 : [0, 15, 10, 6][pl] || 0, pl: pl };
 		o.sum = o.land + o.cuts + o.found + o.time + o.place; return o;
 	}
 
