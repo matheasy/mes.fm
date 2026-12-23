@@ -193,6 +193,7 @@ def page(css: str, tool: str) -> str:
 <script src="js/native.js"></script>
 <script src="js/panel-view.js"></script>
 <script src="js/hive.js"></script>
+<script src="js/score-share.js"></script>
 <script src="js/blocks.js"></script>
 <script>%(controls)s</script>
 </body>
@@ -232,6 +233,7 @@ def main() -> None:
     shutil.copy(APP / "native.js", WWW / "js" / "native.js")
     shutil.copy(SITE / "main_js" / "panel-view.js", WWW / "js" / "panel-view.js")
     shutil.copy(SITE / "main_js" / "hive.js", WWW / "js" / "hive.js")
+    shutil.copy(SITE / "main_js" / "score-share.js", WWW / "js" / "score-share.js")
     shutil.copy(vendor("three.module.min.js", THREE), WWW / "vendor" / "three.module.min.js")
 
     from PIL import Image

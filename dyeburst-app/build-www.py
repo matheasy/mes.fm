@@ -101,6 +101,7 @@ def main():
 <div id="app-back"><button type="button">‹ Back to the game</button></div>
 <script>window.MESDyeAbout=%s;%s</script>
 <script src="js/hive.js"></script>
+<script src="js/score-share.js"></script>
 <script src="js/dyeburst.js"></script>
 <script>%s</script>
 </body>
@@ -112,7 +113,8 @@ def main():
     ], "dyeburst.js")
     (WWW / "js/dyeburst.js").write_text(js, encoding="utf-8")
     shutil.copy(SITE / "main_js/hive.js", WWW / "js/hive.js")
-    for f in ("bg.jpg", "dye.png", "brush.png", "bucket.png", "rainbow.png", "bomb.png", "fire.png", "coin.png", "purse.png", "stone.png"):
+    shutil.copy(SITE / "main_js/score-share.js", WWW / "js/score-share.js")
+    for f in ("bg.jpg", "dye.png", "brush.png", "bucket.png", "rainbow.png", "bomb.png", "fire.png", "coin.png", "purse.png", "stone.png", "logo.png"):
         shutil.copy(SRC / "img" / f, WWW / "img" / f)
     out = (WWW / "index.html").read_text(encoding="utf-8")
     bad = [p for p in ("googletagmanager", "adsbygoogle.js", "fastcomments", 'src="/', 'href="/') if p in out]

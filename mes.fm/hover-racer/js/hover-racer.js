@@ -1374,6 +1374,7 @@
 		var o = b.getAttribute("data-o");
 		if (o === "go" || o === "restart") start(); else if (o === "resume") resume();
 		else if (o === "stop") { run.state = "done"; engineOff(); finishTrial(); }
+		else if (o === "share") shareScore();
 		else if (o === "next") { var i = H.TRACKS.findIndex(function (d) { return d.id === S.track; }); S.track = H.TRACKS[(i + 1) % H.TRACKS.length].id; S.rtab = S.track; save(); syncSetup(); renderRecs(); start(); }
 	});
 	function msg(html, ms) { var m = $("hr-msg"); m.innerHTML = html; m.classList.add("on"); clearTimeout(run.msgT); run.msgT = setTimeout(function () { m.classList.remove("on"); }, ms || 1400); }
@@ -1403,7 +1404,7 @@
 		var rows = order.map(function (s) { return '<tr class="' + (s === me ? "me" : "") + '"><td>' + s.place + "</td><td>" + esc(s === me ? (S.name || "You") : s.name) + "</td><td>" + (s.done ? H.fmt(s.finishT) : "racing") + "</td><td>" + (s.best ? H.fmt(s.best) : "") + "</td></tr>"; }).join("");
 		var title = race.ships.length === 1 ? "Finished!" : place === 1 ? "You win!" : H.ordinal(place) + " place";
 		if (S.mode === "attack") { title = "Time attack: " + H.fmt(me.finishT); afterHive(); }
-		showOv('<div><span class="hr-ovt">' + title + "</span><p>" + esc(d.name) + ", " + (S.mode === "attack" ? "Time attack" : H.LEVELS[S.lvl].name) + ", " + race.laps + " lap" + (race.laps > 1 ? "s" : "") + ": " + H.fmt(me.finishT) + (me.finishT < prev ? " · <b>your best</b>" : "") + "</p>" + (S.mode === "attack" ? '<div class="hr-ovhive" id="hr-ovhive"></div>' : "") + "<table><tr><th></th><th>Pilot</th><th>Time</th><th>Best lap</th></tr>" + rows + '</table><button type="button" class="hr-ovbtn" data-o="restart">↺ Race again</button><button type="button" class="hr-ovbtn alt" data-o="next">Next track ▶</button></div>');
+		showOv('<div><span class="hr-ovt">' + title + "</span><p>" + esc(d.name) + ", " + (S.mode === "attack" ? "Time attack" : H.LEVELS[S.lvl].name) + ", " + race.laps + " lap" + (race.laps > 1 ? "s" : "") + ": " + H.fmt(me.finishT) + (me.finishT < prev ? " · <b>your best</b>" : "") + "</p>" + (S.mode === "attack" ? '<div class="hr-ovhive" id="hr-ovhive"></div>' : "") + "<table><tr><th></th><th>Pilot</th><th>Time</th><th>Best lap</th></tr>" + rows + '</table><button type="button" class="hr-ovbtn" data-o="restart">↺ Race again</button><button type="button" class="hr-ovbtn alt" data-o="next">Next track ▶</button>' + shareBtn() + "</div>");
 		if (S.mode === "attack") ovHive();
 		tone(place === 1 ? 784 : 523, 0.2, "triangle", 0.2); tone(place === 1 ? 988 : 659, 0.2, "triangle", 0.2, 0, 0.18); tone(place === 1 ? 1318 : 784, 0.5, "triangle", 0.2, 0, 0.36);
 		$("hr-status").textContent = title + " in " + H.fmt(me.finishT) + ".";
@@ -1411,8 +1412,28 @@
 	}
 	function finishTrial() {
 		var me = run.race.me;
-		showOv('<div><span class="hr-ovt">Time trial</span><p>' + me.laps.length + " lap" + (me.laps.length === 1 ? "" : "s") + (me.best ? ", best " + H.fmt(me.best) : "") + '</p><button type="button" class="hr-ovbtn" data-o="restart">↺ Again</button></div>');
+		showOv('<div><span class="hr-ovt">Time trial</span><p>' + me.laps.length + " lap" + (me.laps.length === 1 ? "" : "s") + (me.best ? ", best " + H.fmt(me.best) : "") + '</p><button type="button" class="hr-ovbtn" data-o="restart">↺ Again</button>' + (me.best ? shareBtn() : "") + "</div>");
 		buttons();
+	}
+	function shareBtn() { return window.MESScoreShare ? '<button type="button" class="hr-ovbtn alt" data-o="share">' + esc(MESScoreShare.label()) + "</button>" : ""; }
+	/* the picture + text for "Share my score" (main_js/score-share.js) */
+	function shareScore() {
+		var race = run.race, me = race && race.me; if (!me) return;
+		var d = H.track(S.track), tr = race.tr, trial = race.mode !== "race", attack = !trial && S.mode === "attack", n = race.ships.length, t = trial ? me.best : me.finishT;
+		MESScoreShare.open({
+			game: "hover-racer", name: "MES Hover Racer", accent: "#0b7fae", icon: "/hover-racer/img/logo.png", tag: "hoverracer",
+			url: "https://mes.fm/hover-racer?track=" + d.id + (trial ? "&mode=trial" : attack ? "&mode=attack" : ""),
+			title: H.fmt(t), sub: d.name + ", " + (trial ? "best lap" : attack ? "time attack" : H.ordinal(me.place) + " of " + n),
+			stats: [["Laps", trial ? me.laps.length : race.laps]].concat(me.best ? [["Best lap", H.fmt(me.best)]] : [], [["Ship", me.spec.name]], trial || attack ? [] : [["Rivals", H.LEVELS[S.lvl].name]]),
+			text: "🏁 " + (trial ? "My best lap on " + d.name + ": " + H.fmt(t) : attack ? "I finished the time attack on " + d.name + " in " + H.fmt(t) : (n > 1 && me.place === 1 ? "I won the race" : n > 1 ? "I came " + H.ordinal(me.place) + " of " + n : "I finished the race") + " on " + d.name + " in " + H.fmt(t)) + " in MES Hover Racer!",
+			board: { w: 480, h: 400, draw: function (c) {
+				var m = H.mapPoints(tr, 480, 400, 34), th = window.HR3D ? window.HR3D.THEMES[{ mesa: "sunset", orbit: "space", coil: "city", aurora: "aurora" }[d.id]] : null, g = c.createLinearGradient(0, 0, 0, 400);
+				(th ? th.sky : ["#101626", "#2b3a5c"]).forEach(function (col, i, a) { g.addColorStop(i / (a.length - 1), col); }); c.fillStyle = g; c.fillRect(0, 0, 480, 400);
+				c.lineJoin = "round"; c.beginPath(); for (var i = 0; i <= tr.N; i += 4) { var p = m.map(tr.P[(i % tr.N) * 3], tr.P[(i % tr.N) * 3 + 2]); if (!i) c.moveTo(p[0], p[1]); else c.lineTo(p[0], p[1]); } c.closePath();
+				c.lineWidth = 15; c.strokeStyle = "rgba(0,0,0,.45)"; c.stroke(); c.lineWidth = 9; c.strokeStyle = th ? th.edge : "#22b8cf"; c.stroke(); c.lineWidth = 3; c.strokeStyle = "#fff"; c.stroke();
+				var s = m.map(tr.P[0], tr.P[2]); c.fillStyle = "#ffd43b"; c.beginPath(); c.arc(s[0], s[1], 9, 0, 7); c.fill(); c.strokeStyle = "#111"; c.stroke();
+			} }
+		});
 	}
 	function renderRecs() {
 		$("hr-rtabs").innerHTML = H.TRACKS.map(function (d) { return '<button type="button" class="hr-rtab" role="tab" data-t="' + d.id + '" aria-selected="' + (d.id === S.rtab) + '">' + esc(d.name) + "</button>"; }).join("");

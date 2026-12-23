@@ -68,6 +68,7 @@
 	#hr .hr-ovbtn.alt {background:#2c3446;}
 	/* touch */
 	#hr .hr-touch {position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:flex-end;padding:10px;pointer-events:none;}
+	#hr .hr-ov:not([hidden]) + .hr-touch {visibility:hidden;}   /* the results box is not covered by the pads on a phone held sideways */
 	#hr .hr-touch button {pointer-events:auto;touch-action:none;border:1px solid rgba(255,255,255,0.35);background:rgba(20,26,40,0.55);color:#fff;border-radius:14px;font:inherit;font-weight:800;min-width:64px;min-height:64px;font-size:1.25em;-webkit-tap-highlight-color:transparent;}
 	#hr .hr-touch button.on {background:rgba(255,255,255,0.35);}
 	#hr .hr-tleft, #hr .hr-tright {display:flex;gap:10px;align-items:flex-end;}

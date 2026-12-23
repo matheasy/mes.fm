@@ -1,0 +1,174 @@
+{
+ "_": "Recorded from api.hive.blog on 2026-12-22 (bridge.get_account_posts, fields trimmed; snapOp = the comment operation of a real Holo Goal snap from the account history).",
+ "containers": {
+  "snaps": [
+   {
+    "author": "peak.snaps",
+    "permlink": "snap-container-1797900480",
+    "created": "2026-12-22T00:48:00",
+    "depth": 0,
+    "is_paidout": false,
+    "community": "hive-124838",
+    "title": "Snaps Container // 12/22/2026, 12:48:00 AM",
+    "payout_at": "2026-12-29T00:48:00"
+   },
+   {
+    "author": "peak.snaps",
+    "permlink": "snap-container-1797772320",
+    "created": "2026-12-20T13:12:00",
+    "depth": 0,
+    "is_paidout": false,
+    "community": "hive-124838",
+    "title": "Snaps Container // 12/20/2026, 1:12:00 PM",
+    "payout_at": "2026-12-27T13:12:00"
+   },
+   {
+    "author": "peak.snaps",
+    "permlink": "snap-container-1797660720",
+    "created": "2026-12-19T06:12:00",
+    "depth": 0,
+    "is_paidout": false,
+    "community": "hive-124838",
+    "title": "Snaps Container // 12/19/2026, 6:12:00 AM",
+    "payout_at": "2026-12-26T06:12:00"
+   },
+   {
+    "author": "peak.snaps",
+    "permlink": "snap-container-1797498720",
+    "created": "2026-12-17T09:12:03",
+    "depth": 0,
+    "is_paidout": false,
+    "community": "hive-124838",
+    "title": "Snaps Container // 12/17/2026, 9:12:00 AM",
+    "payout_at": "2026-12-24T09:12:03"
+   },
+   {
+    "author": "peak.snaps",
+    "permlink": "snap-container-1797401520",
+    "created": "2026-12-16T06:12:00",
+    "depth": 0,
+    "is_paidout": true,
+    "community": "hive-124838",
+    "title": "Snaps Container // 12/16/2026, 6:12:00 AM",
+    "payout_at": "2026-12-23T06:12:00"
+   }
+  ],
+  "threads": [
+   {
+    "author": "leothreads",
+    "permlink": "leothread-2026-12-23-03-54",
+    "created": "2026-12-23T03:54:03",
+    "depth": 0,
+    "is_paidout": false,
+    "community": "hive-167922",
+    "title": "LeoThread 2026-12-23 03-54",
+    "payout_at": "2026-12-30T03:54:03"
+   },
+   {
+    "author": "leothreads",
+    "permlink": "leothread-2026-12-18-14-32",
+    "created": "2026-12-18T14:32:42",
+    "depth": 0,
+    "is_paidout": false,
+    "community": "hive-167922",
+    "title": "LeoThread 2026-12-18 14-32",
+    "payout_at": "2026-12-25T14:32:42"
+   },
+   {
+    "author": "leothreads",
+    "permlink": "leothread-20261213-2241-f1b",
+    "created": "2026-12-13T13:57:00",
+    "depth": 0,
+    "is_paidout": true,
+    "community": "hive-167922",
+    "title": "LeoThread 2026-12-13 22-41",
+    "payout_at": "2026-12-20T13:57:00"
+   },
+   {
+    "author": "leothreads",
+    "permlink": "leothread-2026-11-21-22-41",
+    "created": "2026-11-21T22:41:54",
+    "depth": 0,
+    "is_paidout": true,
+    "community": "hive-167922",
+    "title": "LeoThread 2026-11-21 22-41",
+    "payout_at": "2026-11-28T22:41:54"
+   },
+   {
+    "author": "leothreads",
+    "permlink": "leothread-2026-11-14-17-46",
+    "created": "2026-11-14T17:46:45",
+    "depth": 0,
+    "is_paidout": true,
+    "community": "hive-167922",
+    "title": "LeoThread 2026-11-14 17-46",
+    "payout_at": "2026-11-21T17:46:45"
+   }
+  ],
+  "waves": [
+   {
+    "author": "ecency.waves",
+    "permlink": "waves-202612232n3lkr",
+    "created": "2026-12-23T05:49:06",
+    "depth": 0,
+    "is_paidout": false,
+    "community": "hive-125125",
+    "title": "Ecency waves Dec 23",
+    "payout_at": "2026-12-30T05:49:06"
+   },
+   {
+    "author": "ecency.waves",
+    "permlink": "waves-20261222hqjuiq",
+    "created": "2026-12-22T17:31:00",
+    "depth": 0,
+    "is_paidout": false,
+    "community": "hive-125125",
+    "title": "Ecency waves Dec 22",
+    "payout_at": "2026-12-29T17:31:00"
+   },
+   {
+    "author": "ecency.waves",
+    "permlink": "waves-20261222nlrv79",
+    "created": "2026-12-22T01:25:00",
+    "depth": 0,
+    "is_paidout": false,
+    "community": "hive-125125",
+    "title": "Ecency waves Dec 22",
+    "payout_at": "2026-12-29T01:25:00"
+   },
+   {
+    "author": "ecency.waves",
+    "permlink": "waves-202612213mfkwk",
+    "created": "2026-12-21T11:00:00",
+    "depth": 0,
+    "is_paidout": false,
+    "community": "hive-125125",
+    "title": "Ecency waves Dec 21",
+    "payout_at": "2026-12-28T11:00:00"
+   },
+   {
+    "author": "ecency.waves",
+    "permlink": "waves-2026122005v3y9",
+    "created": "2026-12-20T20:54:00",
+    "depth": 0,
+    "is_paidout": false,
+    "community": "hive-125125",
+    "title": "Ecency waves Dec 20",
+    "payout_at": "2026-12-27T20:54:00"
+   }
+  ]
+ },
+ "snapOp": [
+  "comment",
+  {
+   "body": "![run card](https://images.hive.blog/DQmTnBmXJRws6WTWSZqNHSbQuDZCBW1kTsiYbaHNY5J2to1/holo-goal-lWj0n5bK69.jpg)\n\n⚽ I beat the All-Star bot 19–2 in Holo Goal as Fern! Can you do better?\nhttps://scrobble.life/holo-goal/\n\n#hologoal #scrobblelife",
+   "title": "",
+   "author": "mobi72",
+   "permlink": "holo-goal-mxzad3sp",
+   "json_metadata": "{\"app\":\"zingit/1.0\",\"tags\":[\"scrobblelife\",\"hologoal\"],\"users\":[],\"zingit\":{\"type\":\"game_share\",\"game\":\"holo-goal\",\"image\":\"https://images.hive.blog/DQmTnBmXJRws6WTWSZqNHSbQuDZCBW1kTsiYbaHNY5J2to1/holo-goal-lWj0n5bK69.jpg\"}}",
+   "parent_author": "peak.snaps",
+   "parent_permlink": "snap-container-1797900480"
+  }
+ ],
+ "snapTrx": "700c7662829eb9bd61a6605c9bb2dbeeda5649e4"
+}

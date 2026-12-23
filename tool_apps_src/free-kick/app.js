@@ -263,6 +263,47 @@
 			if (ok) { S.stats.ch = S.stats.ch || {}; S.stats.ch[M.ch.id] = 1; save(); }
 		}
 		banner(h, "Play again ↺", function () { newMatch(M.v); });
+		if (window.MESScoreShare && !(M.kind === "challenge" && M.goals < M.ch.need)) {
+			var b = document.createElement("button"); b.type = "button"; b.className = "fk-shoot fk-bbtn fk-bshare"; b.textContent = MESScoreShare.label();
+			b.addEventListener("click", shareScore); $("fk-banner").firstChild.appendChild(document.createTextNode(" ")); $("fk-banner").firstChild.appendChild(b);
+		}
+	}
+	/* the picture + text for "Share my score" (main_js/score-share.js) */
+	function shareScore() {
+		var o = { game: "free-kick", name: "MES Free Kicks & Penalties", accent: "#1b7a3a", icon: "/free-kick/img/logo.png", tag: "freekick", url: "https://mes.fm/free-kick?mode=" + M.v }, st = M.st;
+		if (M.kind === "match") {
+			var cpu = M.opp === "cpu", me = cpu ? M.me : Math.max(0, st.win.p), a = st.score[me], b = st.score[1 - me], w = st.win.p, lv = cpu ? B.LEVELS[M.lv].name : "", ks = [[], []];
+			st.kicks.forEach(function (k, i) { ks[i % 2].push(k.res === "goal"); });
+			var rows = [ks[me], ks[1 - me]], n = Math.max(5, rows[0].length, rows[1].length), names = cpu ? ["You", lv + " computer"] : ["Player " + (me + 1), "Player " + (2 - me)];
+			o.title = a + "–" + b; o.sub = M.md.name + (cpu ? " against the " + lv + " computer" : " between friends");
+			o.stats = [["Kicks each", st.taken[0]], ["Scored", a], [cpu ? "Let in" : "Other side", b]];
+			o.text = "⚽ " + (cpu ? (w === M.me ? "I beat the " + lv + " computer " : w < 0 ? "I drew with the " + lv + " computer " : "I lost to the " + lv + " computer ") + a + "–" + b : w < 0 ? "We drew " + a + "–" + b : "A " + a + "–" + b + " win") + " in a " + (M.v === "F" ? "free-kick match" : "penalty shootout") + "!";
+			o.board = { w: 20, h: 13, draw: function (c) {   // the shootout as on television: a green dot for a goal, a red cross for a miss
+				c.fillStyle = "#14532d"; c.fillRect(0, 0, 20, 13); c.fillStyle = "rgba(255,255,255,.05)"; for (var s = 0; s < 20; s += 4) c.fillRect(s, 0, 2, 13);
+				rows.forEach(function (r, y) {
+					var cy = 4.4 + y * 5.6, step = Math.min(3.6, 18.4 / n), rad = Math.min(1.25, step * 0.4);
+					c.fillStyle = "#fff"; c.font = "700 1.35px system-ui,sans-serif"; c.textAlign = "left"; c.textBaseline = "alphabetic"; c.fillText(names[y], 0.9, cy - 1.9);
+					for (var i = 0; i < n; i++) {
+						var x = 0.9 + step * (i + 0.5);
+						c.beginPath(); c.arc(x, cy, rad, 0, 7); c.fillStyle = r[i] === undefined ? "rgba(255,255,255,.16)" : r[i] ? "#37d067" : "#d92f2f"; c.fill();
+						if (r[i] === false) { c.strokeStyle = "#fff"; c.lineWidth = rad * 0.28; c.beginPath(); c.moveTo(x - rad * 0.4, cy - rad * 0.4); c.lineTo(x + rad * 0.4, cy + rad * 0.4); c.moveTo(x + rad * 0.4, cy - rad * 0.4); c.lineTo(x - rad * 0.4, cy + rad * 0.4); c.stroke(); }
+					}
+				});
+			} };
+		} else if (M.kind === "target") {
+			o.title = M.pts + " points"; o.sub = "Target practice, 10 balls"; o.stats = [["Your best", S.stats.Tbest || M.pts]];
+			o.text = "🎯 I scored " + M.pts + " points with 10 balls in target practice!";
+			o.board = { w: 8.4, h: 4.2, draw: function (c) {
+				c.fillStyle = "#17633a"; c.fillRect(0, 0, 8.4, 4.2); c.strokeStyle = "rgba(255,255,255,.18)"; c.lineWidth = 0.02; for (var i = 1; i < 21; i++) { c.beginPath(); c.moveTo(0.54 + i * 0.35, 1); c.lineTo(0.54 + i * 0.35, 3.44); if (i < 7) { c.moveTo(0.54, 1 + i * 0.35); c.lineTo(7.86, 1 + i * 0.35); } c.stroke(); }
+				c.strokeStyle = "#fff"; c.lineWidth = 0.12; c.beginPath(); c.moveTo(0.54, 3.44); c.lineTo(0.54, 1); c.lineTo(7.86, 1); c.lineTo(7.86, 3.44); c.stroke();
+				c.textAlign = "center"; c.textBaseline = "middle"; B.TARGETS.forEach(function (t) { c.beginPath(); c.arc(4.2 + t.x, 3.44 - t.z, t.r, 0, 7); c.fillStyle = "#e03131"; c.fill(); c.lineWidth = 0.06; c.stroke(); c.fillStyle = "#fff"; c.font = "800 0.4px system-ui,sans-serif"; c.fillText(t.pts, 4.2 + t.x, 3.46 - t.z); });
+			} };
+		} else {
+			o.title = "Challenge done!"; o.sub = M.ch.name; o.stats = [["Goals", M.goals], ["Balls used", M.n], ["Allowed", M.ch.balls]];
+			o.text = "⭐ I finished the \"" + M.ch.name + "\" challenge with " + M.n + " ball" + (M.n === 1 ? "" : "s") + "!";
+		}
+		o.text = o.text.replace(/!$/, " in MES Free Kicks!");
+		MESScoreShare.open(o);
 	}
 	function statusText() {
 		if (mode === "online") return onStatus();

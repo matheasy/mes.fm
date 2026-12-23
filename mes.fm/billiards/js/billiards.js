@@ -3299,6 +3299,8 @@
 		var sv = $("bl-hsave"), saveable = st.win && (mode === "cpu" || mode === "local" || mode === "solo") && st.win.p >= 0 && st.win.why !== "resign";
 		var key = st.v + ":" + st.seed + ":" + st.hist.length;
 		sv.hidden = !saveable; sv.disabled = !!S.saved[key];
+		var sh = $("bl-share"); sh.hidden = !(window.MESScoreShare && st.win && st !== linkEnd && !anim && ((mode !== "online" && mode !== "hive") || youAre(0) || youAre(1)) && !(st.np === 1 && st.win.p !== 0));
+		if (window.MESScoreShare) sh.textContent = MESScoreShare.label();
 		$("bl-hsaved").innerHTML = saveable && S.saved[key] ? "Saved on Hive: " + txLinks(S.saved[key]) : "";
 		renderObar();
 		need();
@@ -3321,6 +3323,33 @@
 		if (st.np === 1) toast(st.msg);
 		else toast((youAre(w) && mode !== "local" ? "You win! 🎱" : nameOf(w) + " wins.") + ((mode === "cpu" || mode === "local") && st.win.why !== "resign" ? " Save it to your Hive account with ⬢ Save result to Hive above the table." : ""));
 	}
+
+	/* the picture + text for "Share my score" (main_js/score-share.js) */
+	var linkEnd = null;   // a finished game opened from a link is somebody else's: no share button for it
+	$("bl-share").addEventListener("click", function () {
+		if (!st.win || !window.MESScoreShare) return;
+		var w = st.win.p, one = st.np === 1, local = mode === "local", me = one ? 0 : local ? Math.max(0, w) : youAre(0) ? 0 : 1, won = w === me, name = B.describe(st.v), snk = st.g.type === "S", page = { "8": "8-ball", "9": "9-ball", "S15": "snooker" }[st.v];
+		var opp = mode === "cpu" ? "the " + LEVEL_NAMES[S.lv] + " computer" : nameOf(1 - me), T = st.T, e = 0.1, x = st.x.slice(), y = st.y.slice(), on2 = st.on.slice(), k = st.k, tb = st.g.table;
+		MESScoreShare.open({
+			game: page || "billiards", name: snk ? "MES Snooker" : "MES Billiards", accent: "#0f7a4a", icon: "/billiards/img/logo.png", tag: snk ? "snooker" : "billiards",
+			url: "https://mes.fm/" + (one ? "billiards?v=" + st.v + (st.seed ? "&sd=" + encodeURIComponent(st.seed) : "") : page || "billiards?g=" + st.v),
+			title: one ? st.shots[0] + " shot" + (st.shots[0] === 1 ? "" : "s") : snk ? st.score[me] + "–" + st.score[1 - me] : local ? nameOf(w) + " wins!" : won ? "I won!" : "I lost", sub: name + (one ? "" : local ? "" : ", against " + opp),
+			stats: one ? [["Balls potted", st.pots[0]], ["Fouls", st.fouls[0]]] : [["Shots", st.shots[me]], ["Potted", st.pots[me]], ["Fouls", st.fouls[me]]].concat(snk ? [["Best break", st.best[me]]] : []),
+			text: "🎱 " + (one ? "I finished \"" + name.replace(/^(Challenge|Practice): /, "") + "\" in " + st.shots[0] + " shot" + (st.shots[0] === 1 ? "" : "s") : (local ? nameOf(w) + " won" : (won ? "I beat " : "I lost to ") + opp) + (local ? " a game of " : " at ") + (/^\d/.test(name) ? name : name.charAt(0).toLowerCase() + name.slice(1)) + (snk ? ", " + st.score[me] + "–" + st.score[1 - me] : "")) + " in MES Billiards!",
+			board: { w: T.L + 2 * e, h: T.W + 2 * e, draw: function (c) {   // the table as it stood at the end
+				var L = T.L, W = T.W, R = T.R * 1.25;
+				c.fillStyle = "#6b3a1e"; c.fillRect(0, 0, L + 2 * e, W + 2 * e); c.translate(e, e); c.fillStyle = T.cloth; c.fillRect(-0.03, -0.03, L + 0.06, W + 0.06);
+				c.strokeStyle = "rgba(255,255,255,.3)"; c.lineWidth = 0.006; c.beginPath(); c.moveTo(tb === "snooker" ? T.baulk : L / 4, 0); c.lineTo(tb === "snooker" ? T.baulk : L / 4, W); c.stroke();
+				c.fillStyle = "#0a0a0a"; [[0, 0], [L / 2, -0.02], [L, 0], [0, W], [L / 2, W + 0.02], [L, W]].forEach(function (p) { c.beginPath(); c.arc(p[0], p[1], T.mc / 2, 0, 7); c.fill(); });
+				for (var i = 0; i < x.length; i++) if (on2[i]) {
+					var px = x[i] + L / 2, py = y[i] + W / 2, col = ballColor(k[i], tb === "snooker"), g;
+					c.fillStyle = "rgba(0,0,0,.35)"; c.beginPath(); c.arc(px + R * 0.25, py + R * 0.3, R, 0, 7); c.fill();
+					c.save(); c.beginPath(); c.arc(px, py, R, 0, 7); c.clip(); c.fillStyle = tb !== "snooker" && k[i] > 8 ? "#f8f8f2" : col; c.fillRect(px - R, py - R, 2 * R, 2 * R); if (tb !== "snooker" && k[i] > 8) { c.fillStyle = col; c.fillRect(px - R, py - R * 0.55, 2 * R, R * 1.1); }
+					g = c.createRadialGradient(px - R * 0.4, py - R * 0.4, R * 0.1, px, py, R); g.addColorStop(0, "rgba(255,255,255,.7)"); g.addColorStop(0.3, "rgba(255,255,255,0)"); g.addColorStop(1, "rgba(0,0,0,.35)"); c.fillStyle = g; c.fillRect(px - R, py - R, 2 * R, 2 * R); c.restore();
+				}
+			} }
+		});
+	});
 
 	/* ===================================================================== setup ===================================================================== */
 	function fillGameSelect() {
@@ -4075,6 +4104,7 @@
 		S.online = null; S.hive = null; S.game = qv; save(); syncSetup();
 		mode = B.game(qv).np === 1 ? "solo" : "local";
 		st = s0 || B.create(qv, sd0); seed = st.seed; human = 0;
+		linkEnd = st.win ? st : null;
 		place = st.bih ? defaultPlace() : null;
 		relayout(); render();
 		toast(s0 && mv.length ? "Game loaded from the link (" + mv.length + " shots)." : "Game loaded from the link.");

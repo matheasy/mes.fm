@@ -14,10 +14,10 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `audio.md`: Audio Editor in 9 more languages; MES Audio Editor + shared noise removal; Audio Editor round 2
 - `backgammon.md`: Backgammon
 - `bible.md`: MES Bible
-- `billiards.md`: MES Billiards
+- `billiards.md`: MES Billiards; Share my score on Hive
 - `birthday.md`: Famous Birthdays + Zodiac & Birth Chart
 - `black-hole-simulator.md`: Black Hole Simulator
-- `blocks.md`: MES Falling Blocks app + phone fixes; MES Falling Blocks
+- `blocks.md`: MES Falling Blocks app + phone fixes; MES Falling Blocks; Share my score on Hive
 - `bmicalculator.md`: BMI Calculator 2.0; BMI Calculator in 11 more languages; BMI chart; BMI Calculator for Kids and Teens; BMI formula page fit
 - `brick-builder.md`: MES Brick Builder
 - `browser-extensions.md`: MES browser extensions; Chrome Web Store; Dark Mode 1.1.0 / Read Aloud 1.5.x; Extensions tab on the browser-extension pages; Dark Mode 1.5.0; Text Size 1.1.0; Read Aloud 1.7.0; Read Aloud 1.9.0; Read Aloud 1.9.2; Read Aloud 1.9.5 + comments
@@ -26,12 +26,12 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `calendar.md`: Calendar
 - `car-sandbox.md`: MES Car Sandbox; Car Sandbox / Flight Simulator phone pass; MES Flight Simulator
 - `cas-calculator.md`: CAS / Derivative / Integral calculators; CAS units
-- `chess.md`: MES Chess
+- `chess.md`: MES Chess; Share my score on Hive
 - `clocks.md`: Clock; Atomic Clock Simulator; Caesium Fountain Clock page; B.C. permanent UTC-7
 - `compound-interest-calculator.md`: Compound Interest Calculator: chart sliders + formula fit + Explained 
 - `compress-video.md`: Video Compressor: constant quality; MES Video Compressor; Video Compressor vs HandBrake
 - `compress.md`: MES Compressor
-- `connect-four.md`: MES Connect Four
+- `connect-four.md`: MES Connect Four; Share my score on Hive
 - `contact.md`: Contact page rebuilt
 - `convert-video.md`: MES Video Converter
 - `copy-text.md`: Copy Text; Copy Text ☁ Sync; Copy Text "Show big"
@@ -47,8 +47,8 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `docx.md`: MES Word Viewer
 - `double-pendulum.md`: Double Pendulum
 - `draw.md`: MES Draw
-- `droplet.md`: MES Droplet
-- `dyeburst.md`: MES Dyeburst
+- `droplet.md`: MES Droplet; Share my score on Hive
+- `dyeburst.md`: MES Dyeburst; Share my score on Hive
 - `edits.md`: MES Edits; Won't do button
 - `elections.md`: MES Elections
 - `electromagnetic-fields-simulator.md`: Electromagnetic Fields Simulator; Magnets tab + Magnetic Isopotentials page
@@ -64,7 +64,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `fluid-simulator.md`: Fluid Simulator; 3D Fluid Simulator
 - `font-finder.md`: MES Font Finder
 - `fonts.md`: MES Font Preview and Finder
-- `free-kick.md`: MES Free Kicks & Penalties
+- `free-kick.md`: MES Free Kicks & Penalties; Share my score on Hive
 - `ftl-shadow-simulator.md`: Shadow Simulator
 - `galleries.md`: MES Galleries
 - `gallery.md`: MES Gallery; MES Gallery search + apps
@@ -83,7 +83,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `heart-simulator.md`: MES Heart Simulator
 - `hologram.md`: Hologram Simulator
 - `home-wiring.md`: Home Wiring Simulator
-- `hover-racer.md`: MES Hover Racer
+- `hover-racer.md`: MES Hover Racer; Share my score on Hive
 - `how-a-car-works.md`: MES How a Car Works
 - `hubs-build-mjs.md`: `build.mjs` pages: never rebuild without diffing first
 - `hubs.md`: MES Science sections; PizzaGate hub; Debunking the "Debunkers" mirror; MES Experiments hub; MES Anti-Gravity hub; MES Free Energy hub + cross-hub tiles; Cross-hub tiles trimmed; MH370 Posts; Hub pages: Standard | Wide | Theatre, Wide default, sidebar in Standar; YouTube hubs; MES Truth YouTube; Filt...
@@ -108,7 +108,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `metric-tensor.md`: Metric Tensor Explorer
 - `mic-test.md`: MES Mic Test
 - `michelson-morley-experiment.md`: Michelson-Morley Experiment Simulator
-- `minesweeper.md`: MES Minesweeper
+- `minesweeper.md`: MES Minesweeper; Share my score on Hive
 - `mortgagecalculator.md`: Mortgage Calculator 2.0
 - `multibody-simulator.md`: MES Multibody Dynamics Simulator
 - `nancy-articles.md`: `build_nancy_physics_article.py`; Imagining Motion; Nancy articles
@@ -204,7 +204,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `shared-calculator-layout.md`: "Hide options" toggle; Dashboard view for the tool-shell calculators; Dashboard round 2; Dashboard round 3
 - `shared-cloud-files.md`: ☁ Cloud on /excel, /docx, /pdf, /text, /photo, /draw, /3d-studio; AutoSave switch on every ☁ Cloud page; Save As never empties a file
 - `shared-header-and-width.md`: Header buttons on phones; Hide the floating top bar on phones; Wide / Theatre keep the sidebar + ad on any widescreen; Width switch floats; Header buttons on phones: always ONE row + a More panel; Titles; hub-theatre float; Mobile Apps in every burger menu
-- `shared-hive-login.md`: Hive login without the extension: HiveAuth; Hive Keychain 4
+- `shared-hive-login.md`: Hive login without the extension: HiveAuth; Hive Keychain 4; Share my score on Hive
 - `shared-jump-to.md`: Jump-to scrollspy; Jump-to search; Jump-to sidebar padding + Comments entry
 - `shared-mobile-apps.md`: iPhone apps: camera + microphone texts; Mobile apps refresh; Android tester notes; Offline copies; Card views + Polls / Timer on the App Store; App hubs: search + chips, "your Mac"
 - `shared-page-scripts.md`: MES Comments; Site search; Dark-mode contrast pass; Equation boxes typeset with MathJax; Dark-mode fix for FAQ text on tool pages; Share images + short meta descriptions for the classic calculator site; Privacy policy; Progress in the browser tab; Type it in words; Burger menu MES logo; Spoken alert...
@@ -213,7 +213,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `signals.md`: MES Market Signals; Market Signals: News + Geopolitics tabs; Market Signals in 12 more languages; Stock Fear & Greed data; Market Signals
 - `site-traffic.md`: Site Traffic & Rank
 - `solar-system-today.md`: Solar System Today
-- `solitaire.md`: MES Solitaire
+- `solitaire.md`: MES Solitaire; Share my score on Hive
 - `space-shuttle-columbia.md`: Space Shuttle Columbia exam page
 - `space-shuttle-simulator.md`: MES Space Shuttle Simulator
 - `speedreader.md`: Speed Reader 2.0; Speed Reader saved texts; Voices that don't speak
