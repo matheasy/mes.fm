@@ -1,10 +1,11 @@
-// asc-submit.mjs -- sends MES Screenshot for Mac 1.0.2 to App Review as soon as Apple has finished with 1.0 (no new version can be created before that).
+// asc-submit.mjs -- sends MES Screenshot for Mac 1.1.0 to App Review as soon as Apple has finished with 1.0 (no new version can be created before that).
 // node screenshot-desktop/asc-submit.mjs          = only say where it stands
 // node screenshot-desktop/asc-submit.mjs --apply  = create the version, attach the uploaded build, write "What's new", submit (safe to run again)
 // Key: ~/.appstoreconnect/private_keys/AuthKey_PAZX29S7Z3.p8 (never commit it). For a later version change VER and NEWS, upload the .pkg first (README of pdf-desktop / CLAUDE.md).
 import crypto from 'crypto';import fs from 'fs';import os from 'os';
-const APP='6847989439', VER='1.0.2', APPLY=process.argv.includes('--apply');
-const NEWS=`• Pen, line, highlighter, text and blur sizes: presets, a slider and a box to type any size, from hair-thin to several hundred pixels
+const APP='6847989439', VER='1.1.0', APPLY=process.argv.includes('--apply');
+const NEWS=`• Save asks where to put the picture, or always uses a folder you choose (beside Save, or in Settings)
+• Pen, line, highlighter, text and blur sizes: presets, a slider and a box to type any size, from hair-thin to several hundred pixels
 • Change the size of text while you type it, or of a mark you already made
 • No black flash when you press Copy
 • Shift+Command+S captures an area, and the shortcut labels follow your settings`;

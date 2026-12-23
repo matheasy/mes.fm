@@ -37,3 +37,9 @@ Re-run build-www.py after changing the web editor or tools (build_tool_apps.py -
 - mes.fm/apps/latest.json has key "pdf" (android 1).
 - Left: push (privacy policy #pdf-app must be live for review); after approval add the links (mobile-apps.html card,
   android-testers.js, APP_STORE in build_tool_apps.py for the PDF pages, installs lib I.APPS).
+
+## 1.2 (2026-12-23): zoom to 6400%, "Open on mes.fm" in the ... menu
+- iPhone: build 5 uploaded to App Store Connect with `xcrun altool` (archive as above; export with destination "export", signingStyle automatic: the
+  team store profile is Xcode managed, so manual signing refuses it). Android: code 4, `bundleRelease`.
+- Tested in the Android emulator and the iPhone simulator: the button, the save sheet, and the website opening in the browser.
+- After Play shows 1.2: mes.fm/apps/latest.json pdf -> android 4, name 1.2.

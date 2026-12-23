@@ -13,7 +13,9 @@
     "www": "python3 build-www.py",
     "dist:mac": "python3 build-www.py && electron-builder --mac --arm64 --x64",
     "dist:win": "python3 build-www.py && electron-builder --win --x64",
-    "dist:mas": "python3 build-www.py && electron-builder --mac mas --universal"
+    "dist:mas": "python3 build-www.py && electron-builder --mac mas --universal",
+    "test:app": "node test/app-test.js",
+    "dist:msix": "python3.14 build-msix.py"
   },
   "build": {
     "appId": "fm.mes.screenshot",

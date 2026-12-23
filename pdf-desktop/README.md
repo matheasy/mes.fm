@@ -24,6 +24,8 @@ The mes.fm/pdf editor as a desktop app (Electron 45), made the same way as `scre
 3. `build_desktop_apps.py` APPS `pdf`: `mac="/download/pdf-mac"`, `macIntel="/download/pdf-mac-intel"`, `win="/download/pdf-windows"`, `release="https://github.com/matheasy/mes.fm/releases/tag/pdf-v1.0.0"`; run it with `--apply`, then `build_all_apps.py --apply`.
 4. `mes.fm/pdf/desktop.json`: version and the same three links (the page then shows the download buttons; no rebuild).
 
+**1.1.0** (built 2026-12-23): same steps with tag `pdf-v1.1.0` and the 1.1.0 file names. Mac App Store: upload the .pkg, then `node pdf-desktop/asc-submit.mjs --apply` once Apple has finished with 1.0.0.
+
 ## Stores (every version goes to both)
 
 - **Microsoft Store:** product MES PDF, Store ID 9NVN1FD0MVVB, identity `MathEasySolutions.MESPDF`. `npm run dist:win && npm run dist:msix`, upload the .msix in Partner Center. Texts and pictures: `store/listing.md`, `store/win-*.png`. The `runFullTrust` warning is expected (reason: a desktop program that opens and saves the PDFs the person picks).
