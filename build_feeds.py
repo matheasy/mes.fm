@@ -73,7 +73,7 @@ def clean(s):
 # ---------- dates ----------
 def git_add_dates():
     """Path (relative to the repo) -> earliest git add date, in one git call."""
-    out = subprocess.run(["git", "log", "--diff-filter=A", "--name-only", "--format=@%aI", "--",
+    out = subprocess.run(["git", "log", "--no-renames", "--diff-filter=A", "--name-only", "--format=@%aI", "--",
                           "mes.fm/*index.html", "mes.fm/*.html"], cwd=ROOT, capture_output=True, text=True).stdout
     dates, cur = {}, None
     for line in out.splitlines():

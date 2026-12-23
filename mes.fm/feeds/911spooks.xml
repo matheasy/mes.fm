@@ -5,13 +5,22 @@
   <link>https://mes.fm/911spooks</link>
   <description>New MES 9/11 Spooks posts on mes.fm.</description>
   <language>en</language>
-  <lastBuildDate>Thu, 17 Dec 2026 21:48:35 GMT</lastBuildDate>
+  <lastBuildDate>Wed, 23 Dec 2026 06:02:11 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/911spooks.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>MES 9/11 Spooks Posts</title><link>https://mes.fm/911spooks</link></image>
   <podcast:guid>aebf7767-60c0-5777-9628-8f608636a028</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Dr. Judy Wood asks: What does a dust baggie have to do with what happened to the towers on 9/11?</title>
+    <link>https://mes.fm/judy-wood-asks-dust-baggie</link>
+    <guid isPermaLink="true">https://mes.fm/judy-wood-asks-dust-baggie</guid>
+    <pubDate>Wed, 23 Dec 2026 06:02:11 GMT</pubDate>
+    <category>9/11 Spooks</category>
+    <description>Dr. Judy Wood asks what a dust baggie has to do with what happened to the towers on 9/11: a short clip from the 9/11 Observable Evidence video, with sources.</description>
+    <media:thumbnail url="https://i.ytimg.com/vi/5OHeLE6DiM8/maxresdefault.jpg"/>
+  </item>
   <item>
     <title>Jerm Warfare says he&#x27;s not a 9/11 spook (he is)</title>
     <link>https://mes.fm/jerm-warfare-911-spook</link>
@@ -110,6 +119,15 @@
     <category>9/11 Spooks</category>
     <description>Abby Martin outed herself as a 9/11 spook as far back as 2012 when she replied to a MES subscriber&#x27;s now deleted X account with the usual disinfo talking points. Mirrored from the Hive blockchain and Telegram.</description>
     <media:thumbnail url="https://snipboard.io/hKE7BS.jpg"/>
+  </item>
+  <item>
+    <title>9/11 Revisionist Slanders MES</title>
+    <link>https://mes.fm/911-revisionist-slander-mes</link>
+    <guid isPermaLink="true">https://mes.fm/911-revisionist-slander-mes</guid>
+    <pubDate>Tue, 06 Oct 2026 22:45:40 GMT</pubDate>
+    <category>9/11 Spooks</category>
+    <description>MES checks up on 9/11 Revisionist (Norman Swanepoel): the dust baggie spam, fake AI 9/11 images, a re-uploaded Curt Weldon video, slander in his Substack article, and blocking MES on X and Substack. Mirrored from the Hive blockchain.</description>
+    <media:thumbnail url="https://mes.fm/img/911-revisionist-slander-mes-thumbnail.jpg"/>
   </item>
   <item>
     <title>Bob Greenyer&#x27;s Claims About Dr. Judy Wood &amp; 9/11</title>

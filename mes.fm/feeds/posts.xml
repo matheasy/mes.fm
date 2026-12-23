@@ -5,13 +5,22 @@
   <link>https://mes.fm/feeds</link>
   <description>Every new post on mes.fm: 9/11, Hutchison Effect, conspiracy, science and crypto.</description>
   <language>en</language>
-  <lastBuildDate>Wed, 23 Dec 2026 03:37:09 GMT</lastBuildDate>
+  <lastBuildDate>Wed, 23 Dec 2026 06:02:11 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/posts.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>MES Posts</title><link>https://mes.fm/feeds</link></image>
   <podcast:guid>3b3fc869-e01c-5372-a1c0-dd48025d2f57</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Dr. Judy Wood asks: What does a dust baggie have to do with what happened to the towers on 9/11?</title>
+    <link>https://mes.fm/judy-wood-asks-dust-baggie</link>
+    <guid isPermaLink="true">https://mes.fm/judy-wood-asks-dust-baggie</guid>
+    <pubDate>Wed, 23 Dec 2026 06:02:11 GMT</pubDate>
+    <category>9/11 Truth</category>
+    <description>Dr. Judy Wood asks what a dust baggie has to do with what happened to the towers on 9/11: a short clip from the 9/11 Observable Evidence video, with sources.</description>
+    <media:thumbnail url="https://i.ytimg.com/vi/5OHeLE6DiM8/maxresdefault.jpg"/>
+  </item>
   <item>
     <title>New punching bag world record wow 🥊🥊🥊</title>
     <link>https://mes.fm/punching-bag-record</link>
@@ -452,15 +461,6 @@
     <category>Hutchison Effect</category>
     <description>In this video I have uploaded, with permission, the first song titled &quot;Intro&quot; of the digital album 1109 by Keor Meteor.</description>
     <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/244AAhPLEBCofvkWTk3e6W2Wui7yqxN4stRB3z1aoPMoGsLhu8d8nhqiM1EqSGzuf3BY9.jpeg"/>
-  </item>
-  <item>
-    <title>Hutchison Effect: Stop Motion Photos of Levitating WATER</title>
-    <link>https://mes.fm/hutchison-levitating-water-photos</link>
-    <guid isPermaLink="true">https://mes.fm/hutchison-levitating-water-photos</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>Hutchison Effect</category>
-    <description>Here are some amazing stop motion photographs of water droplets literally levitating in the air that John Hutchison took in 2007 during his &quot;mini&quot;…</description>
-    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/Eos1McX1hDrTwP8GUx8GhY7VsBhufMNgUygaCrcZY3W6ihMnwByRBQBKiWWfKyfBoit.png"/>
   </item>
 </channel>
 </rss>

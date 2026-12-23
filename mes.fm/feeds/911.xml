@@ -5,13 +5,22 @@
   <link>https://mes.fm/911</link>
   <description>New MES 9/11 Truth posts on mes.fm.</description>
   <language>en</language>
-  <lastBuildDate>Sat, 19 Dec 2026 06:31:15 GMT</lastBuildDate>
+  <lastBuildDate>Wed, 23 Dec 2026 06:02:11 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/911.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>MES 9/11 Truth Posts</title><link>https://mes.fm/911</link></image>
   <podcast:guid>1512b0cf-a06a-511b-a4f1-a174070666a4</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Dr. Judy Wood asks: What does a dust baggie have to do with what happened to the towers on 9/11?</title>
+    <link>https://mes.fm/judy-wood-asks-dust-baggie</link>
+    <guid isPermaLink="true">https://mes.fm/judy-wood-asks-dust-baggie</guid>
+    <pubDate>Wed, 23 Dec 2026 06:02:11 GMT</pubDate>
+    <category>9/11 Truth</category>
+    <description>Dr. Judy Wood asks what a dust baggie has to do with what happened to the towers on 9/11: a short clip from the 9/11 Observable Evidence video, with sources.</description>
+    <media:thumbnail url="https://i.ytimg.com/vi/5OHeLE6DiM8/maxresdefault.jpg"/>
+  </item>
   <item>
     <title>Gen. Wesley Clark Warns of a &quot;9/11 of AI&quot; in 2027 + His 2007 &quot;7 Countries in 5 Years&quot; Memo</title>
     <link>https://mes.fm/wesley-clark-ai-911-2027</link>
@@ -452,15 +461,6 @@
     <category>9/11 Truth</category>
     <description>Amaterasu Solar bought a Dr. Judy Wood quote coffee mug (&quot;Know what you know&quot;) from the MES store. Mirrored from the Hive blockchain and Telegram.</description>
     <media:thumbnail url="https://mes.fm/amaterasu-solar-judy-wood-quote/img/amaterasu-solar-judy-wood-quote-1.png"/>
-  </item>
-  <item>
-    <title>YouTube Reinstated My Curt Weldon Video After Muting the &quot;Hate Speech&quot; Part 🤐▶️</title>
-    <link>https://mes.fm/curt-weldon-911-dew-muted</link>
-    <guid isPermaLink="true">https://mes.fm/curt-weldon-911-dew-muted</guid>
-    <pubDate>Thu, 01 Oct 2026 22:10:38 GMT</pubDate>
-    <category>9/11 Truth</category>
-    <description>YouTube reinstated my edited Curt Weldon 9/11 directed energy video after I muted the &quot;hate speech&quot; part. Mirrored from the Hive blockchain.</description>
-    <media:thumbnail url="https://mes.fm/curt-weldon-911-dew-muted/img/youtube-reinstated-email.jpg"/>
   </item>
 </channel>
 </rss>

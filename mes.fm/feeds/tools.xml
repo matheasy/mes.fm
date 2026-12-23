@@ -211,6 +211,15 @@
     <media:thumbnail url="https://mes.fm/img/notes-logo.png"/>
   </item>
   <item>
+    <title>Screen Recorder</title>
+    <link>https://mes.fm/record</link>
+    <guid isPermaLink="true">https://mes.fm/record</guid>
+    <pubDate>Mon, 07 Dec 2026 22:03:57 GMT</pubDate>
+    <category>Tools</category>
+    <description>Record your screen, a window or a tab with your camera and microphone, take screenshots, mix the sound and save MP4. No install, nothing uploaded.</description>
+    <media:thumbnail url="https://mes.fm/img/screen-recorder-logo.png"/>
+  </item>
+  <item>
     <title>CRM</title>
     <link>https://mes.fm/crm</link>
     <guid isPermaLink="true">https://mes.fm/crm</guid>
@@ -452,15 +461,6 @@
     <category>Tools</category>
     <description>A free Lightroom alternative: rate and keyword your photos, develop RAW files with curves, colour grading, masks and healing, then batch export. Nothing is uploaded.</description>
     <media:thumbnail url="https://mes.fm/img/darkroom-logo.png"/>
-  </item>
-  <item>
-    <title>Transcript &amp; Timestamps</title>
-    <link>https://mes.fm/transcript</link>
-    <guid isPermaLink="true">https://mes.fm/transcript</guid>
-    <pubDate>Sat, 14 Nov 2026 18:13:19 GMT</pubDate>
-    <category>Tools</category>
-    <description>Get a YouTube video&#x27;s transcript with clickable times, make chapter timestamps for your description, download TXT, SRT or VTT. 3Speak, Odysee and files too.</description>
-    <media:thumbnail url="https://mes.fm/img/transcript-logo.png"/>
   </item>
 </channel>
 </rss>
