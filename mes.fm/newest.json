@@ -10,18 +10,18 @@
    "kind": "calculator"
   },
   {
-   "href": "/half-life-simulator",
-   "title": "Half-Life Simulator",
-   "icon": "/img/half-life-simulator-logo.png",
-   "desc": "Watch unstable nuclei decay at random beside the decay curve. Pick real isotopes, and work out what is left, the activity or the age.",
-   "added": "2026-12-23",
-   "kind": "calculator"
-  },
-  {
    "href": "/ideal-gas-simulator",
    "title": "Ideal Gas Simulator",
    "icon": "/img/ideal-gas-simulator-logo.png",
    "desc": "Push a piston, heat the gas and watch the molecules and the pressure gauge. Boyle's and Charles's laws and pV = nRT, worked out.",
+   "added": "2026-12-23",
+   "kind": "calculator"
+  },
+  {
+   "href": "/half-life-simulator",
+   "title": "Half-Life Simulator",
+   "icon": "/img/half-life-simulator-logo.png",
+   "desc": "Watch unstable nuclei decay at random beside the decay curve. Pick real isotopes, and work out what is left, the activity or the age.",
    "added": "2026-12-23",
    "kind": "calculator"
   },
@@ -206,18 +206,18 @@
    "kind": "calculator"
   },
   {
-   "href": "/half-life-simulator",
-   "title": "Half-Life Simulator",
-   "icon": "/img/half-life-simulator-logo.png",
-   "desc": "Watch unstable nuclei decay at random beside the decay curve. Pick real isotopes, and work out what is left, the activity or the age.",
-   "added": "2026-12-23",
-   "kind": "calculator"
-  },
-  {
    "href": "/ideal-gas-simulator",
    "title": "Ideal Gas Simulator",
    "icon": "/img/ideal-gas-simulator-logo.png",
    "desc": "Push a piston, heat the gas and watch the molecules and the pressure gauge. Boyle's and Charles's laws and pV = nRT, worked out.",
+   "added": "2026-12-23",
+   "kind": "calculator"
+  },
+  {
+   "href": "/half-life-simulator",
+   "title": "Half-Life Simulator",
+   "icon": "/img/half-life-simulator-logo.png",
+   "desc": "Watch unstable nuclei decay at random beside the decay curve. Pick real isotopes, and work out what is left, the activity or the age.",
    "added": "2026-12-23",
    "kind": "calculator"
   },

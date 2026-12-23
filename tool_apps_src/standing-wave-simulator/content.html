@@ -1,0 +1,55 @@
+	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<div class="tu ph" id="sw">
+		<p class="ph-lead">Shake a string or the air in a pipe. At most speeds of shaking nothing much happens. At the right ones the wave fits and grows: that is a <b>standing wave</b>. Drag the red dot along the frequency line to find them, then press <b>Hear it</b>.</p>
+		<div class="ph-chips" id="sw-ex" role="group" aria-label="Examples"></div>
+		<div class="ph-wrap" data-mes-free="1" id="sw-wrap">
+			<div class="ph-stage"><canvas id="sw-c" tabindex="0" role="img" aria-label="A standing wave above a line of frequencies. Drag the red dot to change the frequency, drag the green dot to change the length. Keys: left and right change the frequency, up and down go to the next harmonic, space pauses."></canvas>
+				<div class="ph-views"><button type="button" id="sw-play" aria-label="Pause">❚❚</button><button type="button" id="sw-hear" aria-pressed="false" title="Play this frequency">Hear it</button><button type="button" id="sw-pluck" title="Play it the way an instrument does, with its overtones">Pluck</button><button type="button" id="sw-two" aria-pressed="false" title="Show the two moving waves that add up to it">Two waves</button><span class="ph-sp"></span><button type="button" id="sw-full" title="Full screen" aria-label="Full screen">⛶</button></div></div>
+			<div class="ph-cards" id="sw-cards"></div>
+			<div class="ph-warn ph-info" id="sw-say" role="status"></div>
+		</div>
+		<div class="tu-card">
+			<input type="hidden"><span class="tu-label">What is shaking</span>
+			<div class="ph-chips" id="sw-kind" role="group" aria-label="String or pipe"></div>
+			<div id="sw-wbox"><span class="tu-label">Show</span><div class="ph-chips" id="sw-what" role="group" aria-label="What to show"></div></div>
+			<span class="tu-label">When the length or tension changes, keep</span>
+			<div class="ph-chips" id="sw-lock" role="group" aria-label="What to keep"></div>
+		</div>
+		<div class="tu-card">
+			<input type="hidden"><div class="ph-grid" id="sw-f"></div>
+			<div class="ph-run" style="padding:0.5em 0 0;border:0"><button type="button" class="tu-btn" id="sw-link">Copy link</button><button type="button" class="tu-btn" id="sw-reset">Reset</button></div>
+		</div>
+		<h2>Worked out with your numbers</h2>
+		<div class="ph-two" data-masonry>
+			<div class="tu-card" id="sw-work"></div>
+			<div class="tu-card"><h3>The notes that fit</h3><div class="ph-tw" id="sw-tab"></div><p class="tu-note" id="sw-tn"></p></div>
+			<div class="tu-card"><h3>Graph</h3><div class="ph-chips" id="sw-gsel" role="group" aria-label="Graph"></div><div class="ph-plot"><canvas id="sw-g" role="img" aria-label="Graph of the frequency against the length"></canvas></div><p class="tu-note" id="sw-gn"></p></div>
+			<div class="tu-card" id="sw-quiz"></div>
+		</div>
+		<div class="tu-seo">
+			<h2>Standing waves in plain words</h2>
+			<p>A wave runs along a string, bounces off the end and meets itself coming back. At most frequencies the two get in each other's way. At some frequencies they line up every time, and the string swings in still loops. Points that never move are <b>nodes</b>. Points that move most are <b>antinodes</b>. From one node to the next is half a wavelength.</p>
+			<div class="ph-eq" role="math" aria-label="Key equations">
+				<div><span class="ph-eq__n">every wave</span> <span class="ph-eq__f mes-tex">\(\displaystyle v = f\lambda\)</span></div>
+				<div><span class="ph-eq__n">string, or pipe open at both ends</span> <span class="ph-eq__f mes-tex">\(\displaystyle f_n = \frac{n v}{2L},\quad n = 1, 2, 3 \dots\)</span></div>
+				<div><span class="ph-eq__n">pipe closed at one end</span> <span class="ph-eq__f mes-tex">\(\displaystyle f_n = \frac{n v}{4L},\quad n = 1, 3, 5 \dots\)</span></div>
+				<div><span class="ph-eq__n">wave speed on a string</span> <span class="ph-eq__f mes-tex">\(\displaystyle v = \sqrt{\frac{T}{\mu}}\)</span></div>
+				<div><span class="ph-eq__n">speed of sound in air</span> <span class="ph-eq__f mes-tex">\(\displaystyle v \approx 331.3\sqrt{1 + \frac{\theta}{273.15}}\ \text{m/s}\)</span></div>
+			</div>
+			<p>Here T is the tension in newtons, μ the mass of one metre of string and θ the air temperature in °C.</p>
+			<h3>Things to try</h3>
+			<ul>
+				<li><b>Tune a guitar.</b> Pick the low E string and raise the tension. Four times the tension gives twice the frequency, one octave up.</li>
+				<li><b>Close one end.</b> Switch from the open pipe to the closed one. The note drops by an octave, and every second harmonic is gone.</li>
+				<li><b>Measure the speed of sound.</b> Open "Tuning fork over a tube" and drag the length until the air rings.</li>
+			</ul>
+			<h3>Questions</h3>
+			<h4>What is the difference between pitch and loudness?</h4><p>Pitch is how high a note sounds. It goes up with frequency. Loudness goes up with amplitude, the size of the swing. Doubling the frequency raises any note by one octave.</p>
+			<h4>Why do a guitar and a flute sound different on the same note?</h4><p>Both make the main frequency and a mix of higher harmonics on top. The mix is different, and your ear hears it as tone colour. "Pluck" plays such a mix, "Hear it" plays the pure tone alone.</p>
+			<h4>Where are the nodes in a pipe?</h4><p>Air cannot move through a closed end, so that is a movement node. At an open end it moves most, so that is a movement antinode. For the <b>pressure</b> it is the other way round. Use the Show buttons to switch, because textbooks draw both.</p>
+			<h4>What is the end correction?</h4><p>The air just outside an open end moves too, so a pipe acts a little longer than it is, by about 0.6 times its radius for each open end. Set the radius to 0 to get the simple textbook answer.</p>
+			<h4>What is exact here and what is simplified?</h4><p>The picture is the exact steady state of a wave with a little loss, shaken at its left end. It is slowed down so that you can see it. Swings away from resonance are drawn larger than they really are, and the height is stretched. Real strings are slightly stiff, and real flutes and clarinets have holes and mouthpieces that shift the notes.</p>
+			<p>More: <a href="/school-physics">School Physics</a> · <a href="/hookes-law-simulator">Hooke's Law &amp; Springs</a> · <a href="/light-in-a-medium">Light in a Medium</a> · <a href="/redshift-simulator">Doppler &amp; Redshift</a> · <a href="/audio">Audio Editor</a></p>
+		</div>
+		<script src="/main_js/mes-math.js" defer></script>
+	</div>

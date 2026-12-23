@@ -5,13 +5,22 @@
   <link>https://mes.fm/tools</link>
   <description>New free calculators and tools on mes.fm.</description>
   <language>en</language>
-  <lastBuildDate>Wed, 23 Dec 2026 07:19:09 GMT</lastBuildDate>
+  <lastBuildDate>Wed, 23 Dec 2026 17:07:54 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/tools.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>New MES Calculators &amp; Tools</title><link>https://mes.fm/tools</link></image>
   <podcast:guid>d20538e6-7ed6-5439-8d17-06a28a7778f2</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Half-Life Simulator</title>
+    <link>https://mes.fm/half-life-simulator</link>
+    <guid isPermaLink="true">https://mes.fm/half-life-simulator</guid>
+    <pubDate>Wed, 23 Dec 2026 17:07:54 GMT</pubDate>
+    <category>Calculators</category>
+    <description>Watch unstable nuclei decay at random beside the decay curve. Pick real isotopes, and work out what is left, the activity or the age.</description>
+    <media:thumbnail url="https://mes.fm/img/half-life-simulator-logo.png"/>
+  </item>
   <item>
     <title>School Physics</title>
     <link>https://mes.fm/school-physics</link>
@@ -452,15 +461,6 @@
     <category>Tools</category>
     <description>Chat with top AI models (Claude Sonnet and Opus) for coding, research and writing, and make pictures. See the price first, pay per message in HBD. No plan.</description>
     <media:thumbnail url="https://mes.fm/img/ai-logo.png"/>
-  </item>
-  <item>
-    <title>Voids &amp; Ductile Fracture Simulator</title>
-    <link>https://mes.fm/ductile-fracture-simulator</link>
-    <guid isPermaLink="true">https://mes.fm/ductile-fracture-simulator</guid>
-    <pubDate>Wed, 18 Nov 2026 22:10:50 GMT</pubDate>
-    <category>Calculators</category>
-    <description>Watch microscopic voids grow and link inside a necking bar until it cracks from the middle: cup and cone, dimples, triaxiality.</description>
-    <media:thumbnail url="https://mes.fm/img/ductile-fracture-simulator-logo.png"/>
   </item>
 </channel>
 </rss>

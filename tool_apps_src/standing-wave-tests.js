@@ -1,0 +1,16 @@
+/* node tool_apps_src/standing-wave-tests.js */
+const W = require("./standing-wave-simulator/lib.js"); let n = 0, bad = 0;
+function ok(c, m) { n++; if (!c) { bad++; console.log("FAIL " + m); } } function near(a, b, t, m) { ok(Math.abs(a - b) <= t * Math.max(Math.abs(b), 1e-9), m + ": " + a + " not " + b); }
+near(W.vAir(20), 343.2, 0.001, "sound at 20 °C"); near(W.vAir(0), 331.3, 1e-9, "sound at 0 °C"); near(W.vString(73.2, 0.000401), 427.2, 0.001, "guitar string");
+near(W.freq("string", 1, 427.2, 0.648), 329.6, 0.001, "top E"); near(W.freq("open", 1, 343.2, 0.656), 261.6, 0.001, "flute C4"); near(W.freq("closed", 1, 343.2, 0.025), 3432, 0.001, "ear canal"); near(W.freq("closed", 2, 340, 0.5) / W.freq("closed", 1, 340, 0.5), 3, 1e-12, "closed pipe: odd only"); near(W.leff("open", 1, 0.01), 1.012, 1e-12, "two ends"); near(W.leff("closed", 1, 0.01), 1.006, 1e-12, "one end"); ok(W.leff("string", 1, 5) === 1, "string has none");
+for (const k of ["string", "open", "closed"]) for (let i = 1; i <= 8; i++) {
+	const v = 300, L = 0.7, f = W.freq(k, i, v, L), ph = 2 * Math.PI * f / v * L; ok(W.near(k, f, v, L) === i, "near " + k + i); near(ph, k === "closed" ? (2 * i - 1) * Math.PI / 2 : i * Math.PI, 1e-12, "phase");
+	for (const w of ["move", "press"]) { const q = W.nodes(k, i, w); ok(q.n.length + q.a.length === (k === "closed" ? 2 * i : 2 * i + 1), "count " + k + i); const max = Math.max(...q.a.map(u => Math.hypot(...W.amp(k, k === "string" ? "move" : w, ph, 1e-6, u)))); q.n.forEach(u => ok(Math.hypot(...W.amp(k, k === "string" ? "move" : w, ph, 1e-6, u)) < 1e-4 * max || k === "string" && w === "press", "node " + k + i + w + u)); q.a.forEach(u => ok(Math.hypot(...W.amp(k, k === "string" ? "move" : w, ph, 1e-6, u)) > 0.99 * max || k === "string" && w === "press", "antinode " + k + i + w + u)); }
+	const G = (p) => W.gain(k, p, 0.03); ok(G(ph) > G(ph * 1.02) && G(ph) > G(ph * 0.98) && G(ph) > 20, "peak " + k + i);
+}
+/* the ends: a string / open pipe pressure is the shaken end on the left (1) and 0 on the right; the driven wave obeys y'' = -K² y */
+near(W.amp("string", "move", 2.2, 0.1, 0)[0], 1, 1e-12, "driven end"); ok(Math.hypot(...W.amp("string", "move", 2.2, 0.1, 1)) < 1e-12, "fixed end"); near(W.amp("closed", "press", 2.2, 0.1, 0)[0], 1, 1e-12, "mouth"); ok(Math.hypot(...W.amp("closed", "move", 2.2, 0.1, 1)) < 1e-12, "air cannot move at the closed end");
+{ const h = 1e-4, y = u => W.amp("string", "move", 4, 0, u)[0]; near((y(0.3 + h) - 2 * y(0.3) + y(0.3 - h)) / h / h, -16 * y(0.3), 1e-5, "wave equation"); }
+ok(W.note(440).name === "A4" && W.note(440).cents === 0, "A4"); ok(W.note(261.63).name === "C4", "C4"); ok(W.note(82.41).name === "E2", "E2"); ok(W.note(450).cents === 39, "cents"); ok(W.note(5) === null, "too low");
+{ let s = 0; for (let i = 1; i < 4000; i++) s += W.pluck(0.2, i) * Math.sin(i * Math.PI * 0.2); near(s, 1, 0.001, "plucked shape reaches 1"); s = 0; for (let i = 1; i < 4000; i++) s += W.pluck(0.2, i) * Math.sin(i * Math.PI * 0.6); near(s, 0.5, 0.001, "and is straight"); ok(Math.abs(W.pluck(0.5, 2)) < 1e-12, "no 2nd harmonic when plucked in the middle"); }
+console.log(bad ? bad + " of " + n + " FAILED" : "all " + n + " passed"); process.exit(bad ? 1 : 0);

@@ -5,13 +5,22 @@
   <link>https://mes.fm</link>
   <description>New calculators, tools, posts, livestreams and videos from MES.</description>
   <language>en</language>
-  <lastBuildDate>Wed, 23 Dec 2026 07:19:09 GMT</lastBuildDate>
+  <lastBuildDate>Wed, 23 Dec 2026 17:07:54 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/everything.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>Everything new on MES</title><link>https://mes.fm</link></image>
   <podcast:guid>03507b1a-39b2-589d-a981-78282814b3f3</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Half-Life Simulator</title>
+    <link>https://mes.fm/half-life-simulator</link>
+    <guid isPermaLink="true">https://mes.fm/half-life-simulator</guid>
+    <pubDate>Wed, 23 Dec 2026 17:07:54 GMT</pubDate>
+    <category>Calculators</category>
+    <description>Watch unstable nuclei decay at random beside the decay curve. Pick real isotopes, and work out what is left, the activity or the age.</description>
+    <media:thumbnail url="https://mes.fm/img/half-life-simulator-logo.png"/>
+  </item>
   <item>
     <title>School Physics</title>
     <link>https://mes.fm/school-physics</link>
@@ -722,15 +731,6 @@
     <category>Hutchison Effect</category>
     <description>In this video I have uploaded a rare May 14, 1993 presentation of the Hutchison Effect and its history by Professional Engineer George Hathaway, a business…</description>
     <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23uFRQ9rBT8SgFqiZKinXqjUi8eACNQSQopk5DCk5XjwfUShqNuZrHgHqY322g51Y1dSx.jpeg"/>
-  </item>
-  <item>
-    <title>MES Hanging out with John Hutchison in the Lab!</title>
-    <link>https://mes.fm/mes-hutchison-lab</link>
-    <guid isPermaLink="true">https://mes.fm/mes-hutchison-lab</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>Hutchison Effect</category>
-    <description>In this video, John Hutchison, Mr. EVO, and I explore his lab, documents, and operate various electromagnetic and radio wave equipment.</description>
-    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23xp3xvJntnHm8hnDkvKRUHVPZLQ6MnJqe7bSY8uQk3Fc3gBM2ApR7VMhNH6AT7ewABe4.jpeg"/>
   </item>
 </channel>
 </rss>
