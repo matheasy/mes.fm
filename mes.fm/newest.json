@@ -2,14 +2,6 @@
  "generated": "2026-12-23",
  "calculators": [
   {
-   "href": "/projectile-motion-simulator",
-   "title": "Projectile Motion Simulator",
-   "icon": "/img/projectile-motion-simulator-logo.png",
-   "desc": "Drag an arrow to throw a ball. Range, height and time worked out step by step, with or without air, on Earth, the Moon or Mars.",
-   "added": "2026-12-23",
-   "kind": "calculator"
-  },
-  {
    "href": "/circuit-simulator",
    "title": "Circuit Simulator",
    "icon": "/img/circuit-simulator-logo.png",
@@ -30,6 +22,14 @@
    "title": "Lens & Mirror Simulator",
    "icon": "/img/lens-mirror-simulator-logo.png",
    "desc": "Drag an object in front of a lens or curved mirror and see the rays form the image: where it is, how big, real or virtual.",
+   "added": "2026-12-23",
+   "kind": "calculator"
+  },
+  {
+   "href": "/projectile-motion-simulator",
+   "title": "Projectile Motion Simulator",
+   "icon": "/img/projectile-motion-simulator-logo.png",
+   "desc": "Drag an arrow to throw a ball. Range, height and time worked out step by step, with or without air, on Earth, the Moon or Mars.",
    "added": "2026-12-23",
    "kind": "calculator"
   },
@@ -206,14 +206,6 @@
    "kind": "tool"
   },
   {
-   "href": "/projectile-motion-simulator",
-   "title": "Projectile Motion Simulator",
-   "icon": "/img/projectile-motion-simulator-logo.png",
-   "desc": "Drag an arrow to throw a ball. Range, height and time worked out step by step, with or without air, on Earth, the Moon or Mars.",
-   "added": "2026-12-23",
-   "kind": "calculator"
-  },
-  {
    "href": "/circuit-simulator",
    "title": "Circuit Simulator",
    "icon": "/img/circuit-simulator-logo.png",
@@ -234,6 +226,14 @@
    "title": "Lens & Mirror Simulator",
    "icon": "/img/lens-mirror-simulator-logo.png",
    "desc": "Drag an object in front of a lens or curved mirror and see the rays form the image: where it is, how big, real or virtual.",
+   "added": "2026-12-23",
+   "kind": "calculator"
+  },
+  {
+   "href": "/projectile-motion-simulator",
+   "title": "Projectile Motion Simulator",
+   "icon": "/img/projectile-motion-simulator-logo.png",
+   "desc": "Drag an arrow to throw a ball. Range, height and time worked out step by step, with or without air, on Earth, the Moon or Mars.",
    "added": "2026-12-23",
    "kind": "calculator"
   },

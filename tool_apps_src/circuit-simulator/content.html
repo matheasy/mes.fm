@@ -1,0 +1,53 @@
+	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<div class="tu ph" id="cs">
+		<p class="ph-lead">Drag parts from the bar onto the grid and draw wires between them with your finger or mouse. Tap a switch to open or close it, tap a part to change its value. The dots show the charge moving.</p>
+		<div class="ph-chips" id="cs-ex" role="group" aria-label="Example circuits"></div>
+		<div class="ph-wrap" data-mes-free="1" id="cs-wrap">
+			<div class="ph-stage"><canvas id="cs-c" tabindex="0" role="application" aria-label="Circuit board. Tab to the part bar below to add parts. Keys on the board: arrows move the selected part, R turns it, N selects the next part, Enter flips a switch, Delete removes it, Control Z undoes."></canvas>
+				<div class="ph-views"><button type="button" id="cs-play" aria-label="Pause the moving charges">❚❚</button><button type="button" id="cs-elec" aria-pressed="false" title="Show electrons (− to +) instead of conventional current (+ to −)">Electrons</button><button type="button" id="cs-volt" aria-pressed="false" title="Colour the wires by their voltage">Voltages</button><span class="ph-sp"></span><button type="button" id="cs-undo" title="Undo (Ctrl Z)" aria-label="Undo">↶</button><button type="button" id="cs-redo" title="Redo (Ctrl Y)" aria-label="Redo">↷</button><button type="button" id="cs-fit" title="Show the whole circuit">Fit</button><button type="button" id="cs-full" title="Full screen" aria-label="Full screen">⛶</button></div>
+				<div class="cs-bar" id="cs-bar" role="toolbar" aria-label="Parts"></div>
+			</div>
+			<div class="ph-warn" id="cs-warn" role="status" hidden></div>
+			<div class="cs-sel" id="cs-sel"></div>
+			<div class="ph-cards" id="cs-cards"></div>
+		</div>
+		<div class="tu-card" id="cs-about">
+			<div class="ph-run" style="padding:0;border:0"><button type="button" class="tu-btn" id="cs-sym">Symbols: UK / world</button><button type="button" class="tu-btn" id="cs-clear">Clear the board</button><button type="button" class="tu-btn" id="cs-link">Copy link to this circuit</button></div>
+			<p class="tu-note" id="cs-dot"></p>
+		</div>
+		<h2>Worked out with your numbers</h2>
+		<div class="ph-two" data-masonry>
+			<div class="tu-card" id="cs-work"></div>
+			<div class="tu-card"><h3>Every part</h3><div class="ph-tw" id="cs-table"></div><div id="cs-kcl"></div></div>
+			<div class="tu-card"><h3 id="cs-ivt">Current against voltage</h3><div class="ph-plot"><canvas id="cs-iv" role="img" aria-label="Current-voltage graph of the selected part"></canvas></div><p class="tu-note" id="cs-ivn"></p></div>
+			<div class="tu-card" id="cs-quiz"></div>
+		</div>
+		<div class="tu-seo">
+			<h2>Electric circuits, in plain words</h2>
+			<p>A battery pushes charge round a closed loop. The push is the <b>voltage</b> (potential difference, in volts), the flow is the <b>current</b> (in amperes: coulombs of charge per second) and <b>resistance</b> (in ohms) is how hard it is to push the charge through a part. If the loop is broken anywhere, nothing flows.</p>
+			<div class="ph-eq" role="math" aria-label="Key equations">
+				<div><span class="ph-eq__n">Ohm's law</span> <span class="ph-eq__f mes-tex">\(\displaystyle V = I R\)</span></div>
+				<div><span class="ph-eq__n">power</span> <span class="ph-eq__f mes-tex">\(\displaystyle P = I V = I^2 R = \frac{V^2}{R}\)</span></div>
+				<div><span class="ph-eq__n">charge</span> <span class="ph-eq__f mes-tex">\(\displaystyle Q = I t\)</span></div>
+				<div><span class="ph-eq__n">in series</span> <span class="ph-eq__f mes-tex">\(\displaystyle R = R_1 + R_2 + \dots\)</span></div>
+				<div><span class="ph-eq__n">in parallel</span> <span class="ph-eq__f mes-tex">\(\displaystyle \frac1R = \frac1{R_1} + \frac1{R_2} + \dots\)</span></div>
+				<div><span class="ph-eq__n">battery with internal resistance</span> <span class="ph-eq__f mes-tex">\(\displaystyle V = \varepsilon - I r\)</span></div>
+				<div><span class="ph-eq__n">Kirchhoff's laws</span> <span class="ph-eq__f mes-tex">\(\displaystyle \sum I_\text{in} = \sum I_\text{out},\qquad \sum_\text{loop}\varepsilon = \sum_\text{loop} I R\)</span></div>
+			</div>
+			<h3>Things to try</h3>
+			<ul>
+				<li><b>Series or parallel?</b> Load "Two bulbs in series", then "in parallel". In series both are dim and one switch controls both. In parallel both are bright, and the battery gives twice the current.</li>
+				<li><b>Why does a voltmeter go across and an ammeter go in line?</b> Put the ammeter across a bulb and see the short-circuit warning.</li>
+				<li><b>Voltage sag.</b> In "Internal resistance", make the load resistance smaller and watch the battery's own voltage drop.</li>
+				<li><b>A light sensor.</b> In "Light sensor", tap the LDR and turn the light down: its resistance rises, and so does the voltage across it.</li>
+			</ul>
+			<h3>Questions</h3>
+			<h4>What is a short circuit?</h4><p>A path from one side of the battery to the other with almost no resistance. The current becomes very large, the wires and the battery get hot, and it can start a fire. A fuse in the loop melts and breaks the circuit first: try the "Short circuit and fuse" example.</p>
+			<h4>Does current get used up in a bulb?</h4><p>No. The same current that goes into a bulb comes out. What the charge loses is energy: it arrives with a high voltage and leaves with a lower one. Follow the dots: as many leave as arrive.</p>
+			<h4>Which way does current really flow?</h4><p>By agreement, current is drawn from + to −. In a metal wire the moving charges are electrons, which are negative and go the other way. Press "Electrons" to switch the picture.</p>
+			<h4>Do electrons really race round the circuit?</h4><p>No, they drift at well under a millimetre per second. The dots are sped up so you can see them. The push itself travels near the speed of light, so a bulb lights at once.</p>
+			<h4>How exact is this simulator?</h4><p>Voltages and currents come from solving Kirchhoff's laws for the whole circuit (nodal analysis), the same method real circuit software uses. Wires, closed switches and ammeters have no resistance, and voltmeters take no current. The filament bulb follows the usual tungsten curve (I grows as V to the power 0.55), diodes follow the Shockley equation with typical values, and the LDR and thermistor use typical data-sheet curves. Everything is steady direct current: no capacitors, coils or alternating current yet.</p>
+			<p>More: <a href="/school-physics">School Physics</a> · <a href="/home-wiring">Home Wiring Simulator</a> · <a href="/electromagnetic-fields-simulator">Electromagnetic Fields Simulator</a> · <a href="/grounding-rod-simulator">Ground Rod Simulator</a> · <a href="/fuel-cost-calculator">Fuel cost</a></p>
+		</div>
+		<script src="/main_js/mes-math.js" defer></script>
+	</div>

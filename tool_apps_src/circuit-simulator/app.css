@@ -1,0 +1,11 @@
+	/* MES Circuit Simulator */
+	#cs .cs-bar {position:absolute;left:0;right:0;bottom:0;display:flex;gap:0.3em;padding:0.35em 0.5em;overflow-x:auto;touch-action:pan-x;line-height:1.1;scrollbar-width:thin;}
+	html body #cs.tu.ph .cs-bar {background:var(--ph-soft);border-top:1px solid var(--ph-line);}
+	html body #cs.tu.ph .cs-bar button {flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:1px;border:1px solid var(--ph-line);background:var(--ph-card);color:var(--ph-ink);border-radius:0.5em;padding:0.2em 0.45em;font:inherit;font-size:0.76em;cursor:grab;min-width:56px;user-select:none;-webkit-user-select:none;touch-action:pan-x;}
+	html body #cs.tu.ph .cs-bar button[aria-pressed=true] {border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset;}
+	#cs .cs-bar canvas {width:46px;height:28px;display:block;pointer-events:none;}
+	#cs .cs-sel {padding:0.5em 0.8em;} html body #cs.tu.ph .cs-sel {background:var(--ph-card);border-top:1px solid var(--ph-line);color:var(--ph-ink);}
+	#cs .cs-sh {display:flex;flex-wrap:wrap;gap:0.4em 0.8em;align-items:center;} #cs .cs-sh .tu-btn {min-height:36px;padding:0.3em 0.8em;} #cs .cs-sh b {font-size:1.05em;}
+	#cs .cs-table tr[data-id] {cursor:pointer;}
+	html body .cs-ghost {position:fixed;z-index:9999;pointer-events:none;transform:translate(-50%,-130%);background:#fff;border:2px solid #1d4ed8;border-radius:0.6em;padding:0.2em;}
+	html body.dark-mode .cs-ghost {background:#23272d;}
