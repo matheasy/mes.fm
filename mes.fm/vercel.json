@@ -553,6 +553,7 @@
     { "source": "/:k(globe|world-globe)", "destination": "/maps?tab=globe", "permanent": true },
     { "source": "/:k(capitals|world-capitals|countries)", "destination": "/maps?tab=countries", "permanent": true },
     { "source": "/:k(true-size|thetruesize)", "destination": "/maps?tab=truesize", "permanent": true },
+    { "source": "/:k(3d-city|3d-map|3d-cities|city-3d)", "destination": "/maps?tab=city", "permanent": true },
     { "source": "/:k(great-circle|great-circle-distance|distance-between-cities)", "destination": "/maps?tab=dist", "permanent": true },
     { "source": "/:k(geography-quiz|map-quiz|capitals-quiz)", "destination": "/maps?tab=quiz", "permanent": true },
     { "source": "/:k(illusions|illusion|optical-illusion|opticalillusions|visual-illusions|eye-tricks|brain-tricks|mind-tricks)", "destination": "/optical-illusions", "permanent": true },

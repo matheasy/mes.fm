@@ -99,7 +99,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `light-in-a-medium.md`: Light in a Medium Simulator
 - `machine-learning-tools.md`: Machine-learning teaching tools
 - `mandelbrot.md`: Julia Set Explorer + Julia inset controls; Mandelbrot Explorer
-- `maps.md`: MES Maps; MES Maps: Engraved paper look + Stories
+- `maps.md`: MES Maps; MES Maps: Engraved paper look + Stories; 3D city tab
 - `march-madness.md`: MES March Madness
 - `market-cap.md`: MES Market Cap
 - `materials.md`: MES Mechanics of Materials; Materials figures; Materials; Bending tab + Bending Stress Calculator; Tensile unload / reload cycles; Voids & Ductile Fracture Simulator

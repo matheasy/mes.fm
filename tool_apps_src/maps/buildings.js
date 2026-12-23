@@ -127,11 +127,21 @@
     }
     return out || {extent: 4096, feats: []};
   };
-  function parseLayer(pb, end, name, want) {
+  /* decode several layers at once, points and lines too: want = {layer: [property keys]} -> {layer: {extent, feats: [{type 1 point / 2 line / 3 polygon, rings, p}]}} */
+  B.mvtLayers = function (buf, want) {
+    var u = new Uint8Array(buf), pb = new Pbf(u), out = {};
+    while (pb.p < pb.end) {
+      var tag = pb.v();
+      if (tag === 26) { var len = pb.v(), end = pb.p + len, L = parseLayer(pb, end, null, null, want); pb.p = end; if (L) out[L.name] = L; }
+      else pb.skip(tag & 7);
+    }
+    return out;
+  };
+  function parseLayer(pb, end, name, want, many) {
     var start = pb.p, lname = null, extent = 4096, keys = [], vals = [], featPos = [];
     while (pb.p < end) {
       var tag = pb.v(), f = Math.floor(tag / 8), wt = tag & 7;
-      if (f === 1) { var l = pb.v(); lname = str(pb.u, pb.p, pb.p + l); pb.p += l; if (lname !== name) return null; }
+      if (f === 1) { var l = pb.v(); lname = str(pb.u, pb.p, pb.p + l); pb.p += l; if (many) { if (!Object.prototype.hasOwnProperty.call(many, lname)) return null; name = lname; want = many[lname]; } else if (lname !== name) return null; }
       else if (f === 2) { var fl = pb.v(); featPos.push([pb.p, pb.p + fl]); pb.p += fl; }
       else if (f === 3) { var kl = pb.v(); keys.push(str(pb.u, pb.p, pb.p + kl)); pb.p += kl; }
       else if (f === 4) { var vl = pb.v(), ve = pb.p + vl; vals.push(readValue(pb, ve)); pb.p = ve; }
@@ -150,10 +160,10 @@
         else if (f === 4) { var gl = pb.v(), ge = pb.p + gl; geom = []; while (pb.p < ge) geom.push(pb.v()); }
         else pb.skip(wt);
       }
-      if (type === 3 && geom) feats.push({rings: B.mvtRings(geom), p: props});
+      if ((many || type === 3) && geom) feats.push(many ? {type: type, rings: B.mvtRings(geom), p: props} : {rings: B.mvtRings(geom), p: props});
     });
     void start;
-    return {extent: extent, feats: feats};
+    return {name: lname, extent: extent, feats: feats};
   }
 
   /* ---------- sources, colours ---------- */
@@ -203,21 +213,54 @@
     });
   }
 
+  /* one PMTiles file on a CORS-open server: get(z, x, y) -> Promise(unzipped tile bytes | null) */
+  B.pmtiles = function (url) {
+    var h = null, root = null, leafs = new Map();
+    var ready = range(url, 0, 16384).then(function (b) {
+      h = B.pmHeader(b);
+      var rootP = h.rootOff + h.rootLen <= 16384 ? Promise.resolve(b.slice(h.rootOff, h.rootOff + h.rootLen)) : range(url, h.rootOff, h.rootLen);
+      return rootP.then(gunzip).then(function (d) { root = B.pmDir(d); return h; });
+    });
+    function leaf(e) {
+      var k = e.off;
+      if (leafs.has(k)) return leafs.get(k);
+      var p = range(url, h.leafOff + e.off, e.len).then(gunzip).then(B.pmDir);
+      leafs.set(k, p); p.catch(function () { leafs.delete(k); });
+      if (leafs.size > 60) leafs.delete(leafs.keys().next().value);
+      return p;
+    }
+    return {url: url, ready: ready, get: function (z, x, y) {
+      return ready.then(function () {
+        var id = B.pmTileId(z, x, y);
+        function look(entries, depth) {
+          var f = B.pmFind(entries, id);
+          if (!f) return null;
+          if (f.tile) return range(url, h.dataOff + f.tile.off, f.tile.len).then(gunzip);
+          if (depth > 3) return null;
+          return leaf(f.leaf).then(function (d) { return look(d, depth + 1); });
+        }
+        return look(root, 0);
+      });
+    }};
+  };
+  // newest Overture release (they keep only the last two), asked once per page
+  var relP = null;
+  B.release = function () {
+    if (!relP) { relP = fetch(B.STAC).then(function (r) { return r.json(); }).then(function (c) { return c.latest; }); relP.catch(function () { relP = null; }); }
+    return relP;
+  };
+
   /* opt: {onTile(), onError(msg, src)} ; returns {draw, setSource, stats, ...} */
   B.layer = function (opt) {
     var cache = new Map(), queue = [], inflight = 0, MAXF = 6, MAXC = 220;
-    var src = "ovt", pm = null, pmP = null, ofmP = null, leafCache = new Map();
+    var src = "ovt", pm = null, pmP = null, ofmP = null;
     var stats = {n: 0, groups: {}, tiles: 0, loading: 0, z: null, why: ""};
     function key(z, x, y) { return src + "/" + z + "/" + x + "/" + y; }
     function ovt() {
       if (pmP) return pmP;
-      pmP = fetch(B.STAC).then(function (r) { return r.json(); }).then(function (cat) {
-        var url = B.OVT_URL(cat.latest);
-        return range(url, 0, 16384).then(function (h) {
-          var hd = B.pmHeader(h);
-          var rootP = hd.rootOff + hd.rootLen <= 16384 ? Promise.resolve(h.slice(hd.rootOff, hd.rootOff + hd.rootLen)) : range(url, hd.rootOff, hd.rootLen);
-          return rootP.then(gunzip).then(function (d) { pm = {url: url, h: hd, root: B.pmDir(d), rel: cat.latest}; return pm; });
-        });
+      pmP = B.release().then(function (rel) {
+        var f = B.pmtiles(B.OVT_URL(rel));
+        return f.ready.then(function () { pm = {file: f, rel: rel}; return pm; });
       });
       pmP.catch(function () { pmP = null; });
       return pmP;
@@ -228,27 +271,7 @@
       ofmP.catch(function () { ofmP = null; });
       return ofmP;
     }
-    function leaf(e) {
-      var k = e.off;
-      if (leafCache.has(k)) return leafCache.get(k);
-      var p = range(pm.url, pm.h.leafOff + e.off, e.len).then(gunzip).then(B.pmDir);
-      leafCache.set(k, p); p.catch(function () { leafCache.delete(k); });
-      if (leafCache.size > 60) leafCache.delete(leafCache.keys().next().value);
-      return p;
-    }
-    function ovtTile(z, x, y) {
-      return ovt().then(function () {
-        var id = B.pmTileId(z, x, y);
-        function look(entries, depth) {
-          var f = B.pmFind(entries, id);
-          if (!f) return null;
-          if (f.tile) return range(pm.url, pm.h.dataOff + f.tile.off, f.tile.len).then(gunzip);
-          if (depth > 3) return null;
-          return leaf(f.leaf).then(function (d) { return look(d, depth + 1); });
-        }
-        return look(pm.root, 0);
-      });
-    }
+    function ovtTile(z, x, y) { return ovt().then(function (o) { return o.file.get(z, x, y); }); }
     function osmTile(z, x, y) {
       return ofm().then(function (tpl) {
         return fetch(tpl.replace("{z}", z).replace("{x}", x).replace("{y}", y)).then(function (r) {
