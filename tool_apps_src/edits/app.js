@@ -285,7 +285,8 @@
         } else if (mode !== "edit") {
             var closed = it.st === "done" || it.st === "wont";
             h += '<div class="ed-acts">' + (closed ? '<button type="button" class="tu-btn tu-btn--ghost" data-a="reopen">↺ Reopen</button>'
-                : '<button type="button" class="tu-btn tu-btn--ghost ed-ok" data-a="done"' + (it.rt ? ' title="Log this run (a copy goes under Done; this stays open)"' : "") + '>✓ Done' + (it.rt ? " again" : "") + '</button>' + (it.st === "doing" ? "" : '<button type="button" class="tu-btn tu-btn--ghost" data-a="doing">▶ Doing</button>'))
+                : '<button type="button" class="tu-btn tu-btn--ghost ed-ok" data-a="done"' + (it.rt ? ' title="Log this run (a copy goes under Done; this stays open)"' : "") + '>✓ Done' + (it.rt ? " again" : "") + '</button>' + (it.st === "doing" ? "" : '<button type="button" class="tu-btn tu-btn--ghost" data-a="doing">▶ Doing</button>')
+                    + '<button type="button" class="tu-btn tu-btn--ghost" data-a="wont" title="Close it without doing it (find it again under Won\'t do, Reopen brings it back)">✕ Won\'t do</button>')
                 + (it.qo ? (pref.k === "queue" ? '<button type="button" class="tu-btn tu-btn--ghost" data-a="qup" title="Do this sooner">↑</button><button type="button" class="tu-btn tu-btn--ghost" data-a="qdown" title="Do this later">↓</button><button type="button" class="tu-btn tu-btn--ghost" data-a="qtop" title="Do this first">⤒ First</button>' : "")
                     + '<button type="button" class="tu-btn tu-btn--ghost ed-qon" data-a="qoff" title="Take it off the queue">✓ Queued' + (qPos[it.id] ? " #" + qPos[it.id] : "") + "</button>"
                     : '<button type="button" class="tu-btn tu-btn--ghost" data-a="qon" title="Add to the end of the queue">＋ Queue</button>')
@@ -898,6 +899,7 @@
         else if (a === "done" && it.rt) { var oRn = it.rn || 0, oRl = it.rl || 0, oQo = it.qo || 0; change({ op: "update", id: id, st: "done" }).then(function (r) { if (r && r.copy) toast("Logged · done " + r.item.rn + "×", function () { change({ op: "delete", id: r.copy.id }).then(function () { change({ op: "update", id: id, rn: oRn, rl: oRl, qo: oQo }); }); }); }); }
         else if (a === "rt") change({ op: "update", id: id, rt: !it.rt }).then(function (r) { if (r) toast(it.rt ? "Now a normal item" : "Now a routine: Done logs a copy and keeps it open"); });
         else if (a === "done" || a === "doing") change({ op: "update", id: id, st: a }).then(function (r) { if (r && a === "done" && pref.st === "open") toast("Marked done", function () { change({ op: "update", id: id, st: it.st }); }); });
+        else if (a === "wont") { var wQo = it.qo || 0, wSt = it.st; change({ op: "update", id: id, st: "wont" }).then(function (r) { if (r) toast("Closed as won't do", function () { change({ op: "update", id: id, st: wSt }).then(function () { if (wQo) change({ op: "update", id: id, qo: wQo }); }); }); }); }
         else if (a === "reopen") change({ op: "update", id: id, st: "todo" });
         else if (a === "pv") { var hid = pref.pv !== false ? (pref.pvHide = pref.pvHide || {}) : (pref.pvShow = pref.pvShow || {}); if (hid[id]) delete hid[id]; else hid[id] = 1; savePref(); render(); }
         else if (a === "more") { if (exp[id]) delete exp[id]; else exp[id] = true; li.classList.toggle("is-exp", !!exp[id]); b.textContent = exp[id] ? "Show less ▴" : "Show more ▾"; if (!exp[id]) li.scrollIntoView({ block: "nearest" }); }

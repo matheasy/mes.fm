@@ -347,6 +347,15 @@
 	/* where the caption box sits: y = % from the top of the picture to the box's centre (8..92), x = % from the left (10..90).
 	   Presets: bottom 86, middle 50, top 12. */
 	W.CAP_Y = { top: 12, middle: 50, bottom: 86 };
+	/* the time-left pill: a saved place {x, y} = % of the free room (0 = left / top edge, 100 = right / bottom), or null = its corner */
+	W.pillPlace = function (p) {
+		if (!p || typeof p !== 'object' || !isFinite(p.x) || !isFinite(p.y) || p.x === null || p.y === null) return null;
+		return { x: Math.max(0, Math.min(100, +p.x)), y: Math.max(0, Math.min(100, +p.y)) };
+	};
+	W.pillPct = function (left, top, roomW, roomH) {
+		var f = function (v, r) { return r > 0 ? Math.round(Math.max(0, Math.min(100, v / r * 100)) * 10) / 10 : 0; };
+		return { x: f(left, roomW), y: f(top, roomH) };
+	};
 	W.capPlace = function (c) {
 		c = c || {}; var y = +c.y, x = +c.x;
 		return { y: isFinite(y) ? Math.max(8, Math.min(92, y)) : 86, x: isFinite(x) ? Math.max(10, Math.min(90, x)) : 50, sz: /^(s|m|l|xl)$/.test(c.sz) ? c.sz : "m" };

@@ -49,7 +49,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `draw.md`: MES Draw
 - `droplet.md`: MES Droplet
 - `dyeburst.md`: MES Dyeburst
-- `edits.md`: MES Edits
+- `edits.md`: MES Edits; Won't do button
 - `elections.md`: MES Elections
 - `electromagnetic-fields-simulator.md`: Electromagnetic Fields Simulator; Magnets tab + Magnetic Isopotentials page
 - `email.md`: MES Mail
@@ -122,7 +122,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `password-check.md`: MES Password Breach Check
 - `paste.md`: MES Paste
 - `pdf.md`: PDF Tools family; PDF Editor; PDF Tools landing page; MES PDF for Mac and Windows + /pdf as an installable PDF app
-- `percentagecalculator.md`: Percentage Calculator in 5 more languages; Percentage Calculator SEO pass; Percentage Calculator kit: charts, smart boxes, columns, Fill window; Percentage Calculator scripts deferred; Percentage Calculator; Percentage Calculator on the App Store; Percentage language menu
+- `percentagecalculator.md`: Percentage Calculator in 5 more languages; Percentage Calculator SEO pass; Percentage Calculator kit: charts, smart boxes, columns, Fill window; Percentage Calculator scripts deferred; Percentage Calculator; Percentage Calculator on the App Store; Percentage language menu; 11th calculation: percent ...
 - `photo.md`: Photo Editor; Layer groups + comps; Shared ONNX helpers; Photo Editor round 3; Photo Editor round 4; Photo Editor round 5; Photo Editor round 2; Photo Editor: open GIMP .xcf; Photo Editor round 6; Photo Editor round 7; Photo Editor round 8; Photo Editor round 9; Photo Editor round 10; Photo Editor r...
 - `ping.md`: MES Ping Test
 - `polls.md`: MES Polls; MES Polls Stats
@@ -231,7 +231,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `upscale.md`: MES Upscale
 - `vatcalculator.md`: VAT Calculator 2.0
 - `video.md`: Video Editor: source times, project file, cloud + media folder; Video Editor: cursor effects + auto zoom on clicks; Video Editor: search + sound over the pictures; MES Video Editor; Video Editor round 2; Video Editor round 3; Video Editor round 4; Narration pane; Start over + hold frame; Easier prop...
-- `watch.md`: MES Watch: Your YouTube playlists; Watch: 3Speak titles + captions; Watch: X videos in the own player
+- `watch.md`: MES Watch: Your YouTube playlists; Watch: 3Speak titles + captions; Watch: X videos in the own player; Time-left pill can be moved
 - `weather-and-moon.md`: mes.fm/moon alignment pass; Moon Weather + Tonight's Moon; Moon page tables + interactive "Reading the Sky"; MES Weather; Sky pages strip, weather layout, seasons on /moon
 - `workout-planner.md`: Workout Planner
 - `world-war-odds.md`: MES World War Odds

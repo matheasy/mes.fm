@@ -147,6 +147,9 @@ W.keepTrack = true; eq(W.item('https://x.com/mes/status/123?s=20').u, 'https://x
 	var v = W.parseSubs('WEBVTT\n\n00:01.500 --> 00:03.000 line:80%\nhi\n\n01:00:00.000 --> 01:00:01.000\nlate');
 	ok(v.length === 2 && v[0].s === 1.5 && v[1].s === 3600, 'VTT parsed');
 	ok(W.cueAt(c, 5) === 'Hey everyone,\nhere' && W.cueAt(c, 7.9) === '' && W.cueAt(c, 9) === 'next', 'caption at a time');
+	ok(W.pillPlace(null) === null && W.pillPlace({}) === null && W.pillPlace({ x: 'a', y: 1 }) === null, 'time-left pill: no saved place');
+	ok(W.pillPlace({ x: 140, y: -3 }).x === 100 && W.pillPlace({ x: 140, y: -3 }).y === 0, 'time-left pill: kept inside the picture');
+	ok(W.pillPct(50, 30, 200, 60).x === 25 && W.pillPct(50, 30, 200, 60).y === 50 && W.pillPct(5, 5, 0, -2).x === 0, 'time-left pill: place in %');
 	ok(W.capPlace({ y: 200, x: -5, sz: 'q' }).y === 92 && W.capPlace({}).y === 86 && W.capPlace({ x: -5 }).x === 10 && W.capPlace({}).sz === 'm', 'caption place clamped');
 	ok(W.capName(12) === 'top' && W.capName(86) === 'bottom' && W.capName(60) === 'custom', 'caption preset names');
 })();

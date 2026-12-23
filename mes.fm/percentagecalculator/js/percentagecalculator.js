@@ -245,7 +245,18 @@ $(document).ready(function(){
 				}
 			},
 
-			// equations in their canonical order (equation-1 ... equation-10), whatever order the user has arranged them in on the page
+			// where C sits between A (0%) and B (100%): "if 13 is 0% and 24 is 100%, what % is 20.35?" (2026-12-22, equation-11). It is the LAST
+			// entry of saved data and share links: older ones have 10 entries, so this calculation just stays blank for them.
+			calcAnswerBetween: function (inputs) {
+				var A = inputs[0], B = inputs[1], C = inputs[2], a = inputs['answer'], f = inputs['formula'];
+				var answer = (C - A) / (B - A) * 100, p = function (x) { return x < 0 ? '(' + x + ')' : x; };
+				if (isNaN(answer) || !isFinite(answer)) { a.html(''); f.html('(C - A) / (B - A) * 100'); return; }
+				answer = CALCULATOR.preciseAnswer(answer);
+				a.html(answer + '%');
+				f.html('(' + C + ' - ' + p(A) + ') / (' + B + ' - ' + p(A) + ') * 100 = ' + answer + '%');
+			},
+
+			// equations in their canonical order (equation-1 ... equation-11), whatever order the user has arranged them in on the page
 			canonicalEquations: function () {
 				return $('.equation').get().sort(function (a, b) {
 					return parseInt(a.id.replace('equation-', ''), 10) - parseInt(b.id.replace('equation-', ''), 10);
@@ -271,6 +282,7 @@ $(document).ready(function(){
 					case 8: CALCULATOR.calcAnswer7(inputs); break;
 					case 9: CALCULATOR.calcAnswer8(inputs); break;
 					case 10: CALCULATOR.calcAnswer9(inputs); break;
+					case 11: CALCULATOR.calcAnswerBetween(inputs); break;
 				}
 				if (DEC !== '.') [inputs['answer'], inputs['formula']].forEach(function ($e) { $e.html($e.html().replace(/(\d)\.(\d)/g, '$1' + DEC + '$2')); });   // 12.5 -> 12,5
 				[inputs['answer'], inputs['formula']].forEach(function ($e) { var h = $e.html(), g = CALCULATOR.group(h); if (g !== h) $e.html(g); });   // 1234567.5 -> 1,234,567.5
@@ -477,7 +489,8 @@ $(document).ready(function(){
 			4: 'Going from {A} to {B} is an increase of {R}.', '4-': 'Going from {A} to {B} is a decrease of {R}.', '40': 'Going from {A} to {B} is no change.',
 			5: 'The percentage difference between {A} and {B} is {R}.', 6: '{A} and {B} over {C} is {R}.',
 			7: '{A} times {B}% is {R}.', 8: '{A} divided by {B}% is {R}.',
-			9: 'Increasing {A} by {B}% results in {R}.', 10: 'Decreasing {A} by {B}% results in {R}.'
+			9: 'Increasing {A} by {B}% results in {R}.', 10: 'Decreasing {A} by {B}% results in {R}.',
+			11: 'If {A} is 0% and {B} is 100%, {C} is {R}.'
 		};
 		var LANG = document.documentElement.getAttribute('lang') || 'en';
 		var ICON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M4 9.5v5a1 1 0 0 0 1 1h3l4 3.5a.6.6 0 0 0 1-.45V5.45a.6.6 0 0 0-1-.45L8 8.5H5a1 1 0 0 0-1 1zm12.1-2.6a1 1 0 0 0-.2 1.4 6.2 6.2 0 0 1 0 7.4 1 1 0 1 0 1.6 1.2 8.2 8.2 0 0 0 0-9.8 1 1 0 0 0-1.4-.2zm-2.4 2.4a1 1 0 0 0-.1 1.4 2.3 2.3 0 0 1 0 2.6 1 1 0 0 0 1.6 1.2 4.3 4.3 0 0 0 0-5 1 1 0 0 0-1.5-.2z"/></svg>';
@@ -791,8 +804,10 @@ $(document).ready(function(){
 
 		try {
 			var saved = JSON.parse(localStorage.getItem(KEY) || 'null');
-			if (saved && saved.order && saved.order.length === DEFAULT.length && DEFAULT.every(function (id) { return saved.order.indexOf(id) > -1; })) {
-				state.order = saved.order;
+			// a saved order from before a calculation was added keeps working: the new one goes to the end (2026-12-22)
+			if (saved && Array.isArray(saved.order)) {
+				var known = saved.order.filter(function (id, i, l) { return DEFAULT.indexOf(id) > -1 && l.indexOf(id) === i; });
+				if (known.length) state.order = known.concat(DEFAULT.filter(function (id) { return known.indexOf(id) < 0; }));
 			}
 			if (saved && saved.collapsed) state.collapsed = saved.collapsed.filter(function (id) { return DEFAULT.indexOf(id) > -1; });
 		} catch (e) {}
@@ -1894,16 +1909,16 @@ $(document).ready(function(){
 	// /percentagecalculator?eq=2&a=20&b=50(&a=..&b=..) fills that one calculation, a row per pair, (in an empty row, or a new row when every row is in use)
 	// and leaves the person's other saved numbers alone; nothing is saved until they type, so a reload shows their own numbers again.
 	(function deepLink() {
-		var q = new URLSearchParams(window.location.search), n = parseInt(q.get('eq'), 10), A = q.getAll('a'), B = q.getAll('b');
-		if (!(n >= 1 && n <= 10) || n === 6 || !A.length || A.length !== B.length) return;
+		var q = new URLSearchParams(window.location.search), n = parseInt(q.get('eq'), 10), A = q.getAll('a'), B = q.getAll('b'), C = q.getAll('c');
+		if (!(n >= 1 && n <= 11) || n === 6 || (n === 11 && C.length !== A.length) || !A.length || A.length !== B.length) return;
 		var ok = function (v) { return v.length <= 30 && /^[-+0-9.,\s%$]*$/.test(v); };
 		var eq = document.getElementById('equation-' + n);
-		if (eq && A.length <= 30 && A.every(ok) && B.every(ok)) {
+		if (eq && A.length <= 30 && A.every(ok) && B.every(ok) && C.every(ok)) {
 			A.forEach(function (a, k) {
 				var row = $(eq).find('.input-row').filter(function () { return $(this).find('.input').get().every(function (i) { return !i.value; }); }).first();
 				if (!row.length) { $(eq).find('.plus-sign-button')[0].click(); row = $(eq).find('.input-row').last(); }
 				var loc = function (v) { return DEC === '.' || v.indexOf(',') >= 0 ? v : v.replace('.', DEC); };   // 49.99 -> 49,99 on the comma pages
-				var ins = row.find('.input'); ins.eq(0).val(loc(a)); ins.eq(1).val(loc(B[k]));
+				var ins = row.find('.input'); ins.eq(0).val(loc(a)); ins.eq(1).val(loc(B[k])); if (n === 11) ins.eq(2).val(loc(C[k]));
 			});
 			if (eq.classList.contains('pc-collapsed')) { var tg = eq.querySelector('.pc-toggle'); if (tg) tg.click(); }
 			CALCULATOR.calcAll();

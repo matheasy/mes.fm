@@ -121,6 +121,11 @@
 		if ((m = new RegExp('^' + NUM + ' is ' + NUM + P + ' of what$').exec(s)) || (m = new RegExp('^' + NUM + P + ' of what (?:number )?is ' + NUM + '$').exec(s)))
 			return /of what/.test(s) && /^\S+ percent/.test(s) ? r(3, m[2], m[1]) : r(3, m[1], m[2]);
 		if ((m = new RegExp('^(?:the )?percent (?:change|increase|decrease) from ' + NUM + ' to ' + NUM + '$').exec(s)) || (m = new RegExp('^(?:increase|decrease|change) from ' + NUM + ' to ' + NUM + '$').exec(s))) return r(4, m[1], m[2]);
+		// 11: where C sits between A (0%) and B (100%)
+		if ((m = new RegExp('^(?:if |when )?' + NUM + ' (?:is|=|equals) 0' + P + ',? (?:and )?' + NUM + ' (?:is|=|equals) 100' + P + ',? (?:then )?(?:what percent (?:is|of the way is) ' + NUM + '|' + NUM + ' is what percent)$').exec(s))) {
+			var r11 = r(11, m[1], m[2]); r11.c = n(m[3] != null ? m[3] : m[4]); return r11;
+		}
+		if ((m = new RegExp('^(?:what percent of the way (?:is )?|where is )' + NUM + ' between ' + NUM + ' and ' + NUM + '$').exec(s))) { var r12 = r(11, m[2], m[3]); r12.c = n(m[1]); return r12; }
 		if ((m = new RegExp('^(?:the )?percent difference between ' + NUM + ' and ' + NUM + '$').exec(s))) return r(5, m[1], m[2]);
 		if ((m = new RegExp('^(?:increase|raise|add) ' + NUM + ' by ' + NUM + P + '$').exec(s)) || (m = new RegExp('^' + NUM + ' plus ' + NUM + P + '$').exec(s))) return r(9, m[1], m[2]);
 		if ((m = new RegExp('^(?:decrease|reduce|lower|discount) ' + NUM + ' by ' + NUM + P + '$').exec(s)) || (m = new RegExp('^' + NUM + ' minus ' + NUM + P + '$').exec(s))) return r(10, m[1], m[2]);

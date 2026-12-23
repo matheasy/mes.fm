@@ -516,6 +516,29 @@ SAY = {
        7: "{A} ضرب {B}% يساوي {R}.", 8: "{A} قسمة {B}% يساوي {R}.",
        9: "زيادة {A} بنسبة {B}% تعطي {R}.", 10: "إنقاص {A} بنسبة {B}% يعطي {R}."},
 }
+# calculation 11, "percent between two numbers" (2026-12-22): the sentence is the question of this language's guide page
+# (percentage_guides_i18n.py, ex["between"]); the spoken answers are here.
+SAY_BETWEEN = {
+"es": "Si {A} es el 0 % y {B} es el 100 %, {C} es el {R}.",
+"pt": "Se {A} é 0% e {B} é 100%, {C} é {R}.",
+"id": "Jika {A} adalah 0% dan {B} adalah 100%, {C} adalah {R}.",
+"fr": "Si {A} vaut 0 % et {B} vaut 100 %, {C} vaut {R}.",
+"de": "Wenn {A} 0 % und {B} 100 % sind, ist {C} gleich {R}.",
+"hi": "अगर {A} शून्य प्रतिशत और {B} सौ प्रतिशत है, तो {C} {R} है।",
+"vi": "Nếu {A} là 0% và {B} là 100%, thì {C} là {R}.",
+"tr": "{A} yüzde sıfır ve {B} yüzde yüz ise {C} değeri {R} olur.",
+"ja": "{A} を0%、{B} を100%とすると、{C} は {R} です。",
+"ar": "إذا كان {A} يساوي 0% و{B} يساوي 100%، فإن {C} يساوي {R}.",
+}
+for _c, _t in SAY_BETWEEN.items():
+    SAY[_c][11] = _t
+
+
+def between_eq(code):
+    import percentage_guides_i18n as GI
+    return GI.LANGS[code]["ex"]["between"][0].replace("{a}", "{A}").replace("{b}", "{B}").replace("{x}", "{C}")
+
+
 SAY_JS = {
 "es": {"Read the answer aloud": "Leer el resultado en voz alta", "times ten to the power of {n}": "por diez elevado a {n}", "Speak": "Voz", "Voice": "Voz", "Speed": "Velocidad",
        "Test": "Probar", "Close": "Cerrar", "Automatic (this device)": "Automática (este dispositivo)", "This device": "Este dispositivo", "Search voices…": "Buscar voces…",
@@ -748,6 +771,11 @@ def sentence(tpl, inputs):
     such a row's .eq-text gets data-ord and the flex style (js/percentagecalculator.js reads data-ord for the collapsed label)."""
     def span(s):
         return "<span>%s</span>" % s.replace(" ", "&nbsp;")
+    if "{C}" in tpl:                                   # calculation 11: three boxes, always A, B, C in reading order; spaces may wrap (long sentence)
+        assert tpl.index("{A}") < tpl.index("{B}") < tpl.index("{C}"), tpl
+        parts = re.split(r"\{[ABC]\}", tpl)
+        sp = lambda t: "<span>%s</span>" % re.sub(r"^ | $", "&nbsp;", t) if t else ""
+        return sp(parts[0]) + "".join(inp + sp(t) for inp, t in zip(inputs, parts[1:])), False
     if tpl.index("{A}") < tpl.index("{B}"):
         out, rest = [], tpl
         for key, inp in zip(("{A}", "{B}"), inputs):
@@ -788,7 +816,7 @@ def ask_html(code):
 def ask_js(code):
     """The English page's PC-ASK-JS block, with this language's words (and its decimal mark) passed in as data."""
     A, L = ASK[code], LANGS[code]
-    names = {n: re.sub(r"^[¿]|\s*[?？؟]$", "", t.replace("{A}", "A").replace("{B}", "B")) for n, t in L["eq"].items() if n != 6}
+    names = {n: re.sub(r"^[¿]|\s*[?？؟]$", "", t.replace("{A}", "A").replace("{B}", "B")) for n, t in list(L["eq"].items()) + [(11, between_eq(code).replace("{C}", "C"))] if n != 6}
     if L.get("rtl"):                                   # "A%" inside an Arabic sentence: keep it A% (not %A)
         import percentage_guides_i18n as GI
         names = {n: GI.iso(v) for n, v in names.items()}
@@ -811,12 +839,12 @@ def ask_js(code):
             '\t\t\tif (!r) { out.innerHTML = C.unsure; return; }\n'
             "\t\t\tvar eq = document.getElementById('equation-' + r.eq); if (!eq) return;\n"
             "\t\t\tvar ins = eq.querySelectorAll('.eq-text input.input'); if (ins.length < 2) return;\n"
-            "\t\t\t[r.a, r.b].forEach(function (v, i) { ins[i].value = num(v); ins[i].dispatchEvent(new Event('input', {bubbles: true})); ins[i].dispatchEvent(new Event('keyup', {bubbles: true})); ins[i].dispatchEvent(new Event('change', {bubbles: true})); });\n"
+            "\t\t\t(r.c == null ? [r.a, r.b] : [r.a, r.b, r.c]).forEach(function (v, i) { ins[i].value = num(v); ins[i].dispatchEvent(new Event('input', {bubbles: true})); ins[i].dispatchEvent(new Event('keyup', {bubbles: true})); ins[i].dispatchEvent(new Event('change', {bubbles: true})); });\n"
             "\t\t\tvar body = eq.closest('.pc-item') || eq; if (body.classList.contains('pc-collapsed')) { var tg = body.querySelector('.pc-toggle'); if (tg) tg.click(); }\n"
             "\t\t\teq.classList.remove('pc-flash'); void eq.offsetWidth; eq.classList.add('pc-flash');\n"
             "\t\t\ttry { eq.scrollIntoView({behavior: 'smooth', block: 'center'}); } catch (e) {}\n"
             "\t\t\tsetTimeout(function () { var a = eq.querySelector('.answer'), ans = a ? a.textContent.trim() : '';\n"
-            "\t\t\t\tout.innerHTML = C.filled.replace('{name}', esc(C.names[r.eq])).replace('{a}', num(r.a)).replace('{b}', num(r.b)) + (ans ? C.answer.replace('{ans}', esc(ans)) : '') + (C.end || '.'); }, 120);\n"
+            "\t\t\t\tout.innerHTML = C.filled.replace('{name}', esc(C.names[r.eq])).replace('{a}', num(r.a)).replace('{b}', num(r.b) + (r.c == null ? '' : ', ' + num(r.c))) + (ans ? C.answer.replace('{ans}', esc(ans)) : '') + (C.end || '.'); }, 120);\n"
             '\t\t}\n'
             "\t\tdocument.getElementById('pc-ask-go').addEventListener('click', fill);\n"
             "\t\tinp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); fill(); } });\n"
@@ -865,9 +893,9 @@ def translate(src, code):
     rep('<div id="share-calc-button" class="button button--share-calc">Share Calculations</div>',
         '<div id="share-calc-button" class="button button--share-calc">%s</div>' % L["share"])
     # the 10 calculations
-    for n, tpl in L["eq"].items():
+    for n, tpl in list(L["eq"].items()) + [(11, between_eq(code))]:
         a = h.index('<div class="equation" id="equation-%d">' % n)
-        b = h.index('<div class="equation" id="equation-%d">' % (n + 1)) if n < 10 else h.index('<div class="hide-div-button button selected">Important Notes')
+        b = h.index('<div class="equation" id="equation-%d">' % (n + 1)) if n < 11 else h.index('<div class="hide-div-button button selected">Important Notes')
         block = h[a:b]
         if n == 6:
             assert "<span>Percentage of the mixed fraction:&nbsp;</span>" in block
@@ -878,9 +906,9 @@ def translate(src, code):
             y = block.rindex("</div>", x, block.index('<div class="input-container">')) + 6   # the eq-text div ends just before the answer box
             eqtext = block[x:y]
             inputs = re.findall(r"<input [^>]*>", eqtext)
-            assert len(inputs) == 2, (code, n, inputs)
-            plain = re.sub(r"\{[AB]\}", "…", tpl).replace("  ", " ")
-            inputs = [re.sub(r'aria-label="[^"]*"', 'aria-label="%s"' % esc(plain + (" (A)" if k == 0 else " (B)")), inp) for k, inp in enumerate(inputs)]
+            assert len(inputs) == (3 if n == 11 else 2), (code, n, inputs)
+            plain = re.sub(r"\{[ABC]\}", "…", tpl).replace("  ", " ")
+            inputs = [re.sub(r'aria-label="[^"]*"', 'aria-label="%s"' % esc(plain + " (%s)" % "ABC"[k]), inp) for k, inp in enumerate(inputs)]
             body, ordered = sentence(tpl, inputs)
             new = ('<div class="eq-text" data-ord style="display:flex;flex-wrap:wrap;align-items:center">' if ordered else '<div class="eq-text">') \
                 + '<div class="button-icon question-mark-button">?</div>' + body + "</div>"

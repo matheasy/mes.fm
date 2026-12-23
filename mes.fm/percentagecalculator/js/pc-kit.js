@@ -358,6 +358,10 @@
 					set1: function (x) { var p = n === 9 ? Math.max(0, (x / A - 1) * 100) : Math.min(100, Math.max(0, (1 - x / A) * 100)); return [[1, p, pctStep(p)]]; } };
 			case 5: if (!(ok(A) && ok(B) && A >= 0 && B >= 0 && A + B > 0)) return null;
 				return { kind: 'change', diff: true, a: A, b: B, set0: function (x, s) { return [[0, x, s]]; }, set1: function (x, s) { return [[1, x, s]]; } };
+			case 11: var X = v[2]; if (!(ok(A) && ok(B) && ok(X)) || A === B) return null;   // X between A (0%) and B (100%); works downwards too (150 -> 120)
+				var sg = B > A ? 1 : -1, len = Math.abs(B - A), st = stepFor(Math.max(Math.abs(A), Math.abs(B)));
+				return part({ part: sg * (X - A), whole: len, pct: (X - A) / (B - A) * 100, from: A, sg: sg,
+					setPct: function (p) { return [[2, A + sg * p / 100 * len, st]]; }, setPart: function (x, s) { return [[2, A + sg * x, s]]; }, setWhole: function (x, s) { return x > 0 ? [[1, A + sg * x, s]] : null; } });
 			case 6: var W = ok(A) ? A : 0, C = v[2];
 				if (!(ok(B) && ok(C) && C > 0 && W >= 0 && B >= 0)) return null;
 				var val = W + B / C; if (val > 12) return null;
@@ -449,8 +453,11 @@
 						if ((xm - xw) / (m - 1) >= 34 && Math.abs(xm - xp) > 22) h += txt(xm, y + 21, m * 100 + '%', 'pcc-m pcc-lapt');
 					}
 				}
-				h += txt(clampX(xp, W, 22), y - 14, lab(s.part), 'pcc-k');
-				h += txt(clampX(xw, W, 34), y + 36, lab(s.whole) + ' = 100%', 'pcc-m');
+				// calculation 11 starts at A, not at 0: the labels show the real numbers and where 0% is
+				var real = function (d) { return s.from == null ? d : +(s.from + s.sg * d).toPrecision(12); };
+				h += txt(clampX(xp, W, 22), y - 14, lab(real(s.part)), 'pcc-k');
+				if (s.from != null && xw > 120) h += txt(x0, y + 36, lab(s.from) + ' = 0%', 'pcc-m', 'start');
+				h += txt(clampX(xw, W, 34), y + 36, lab(real(s.whole)) + ' = 100%', 'pcc-m');
 				// two handles: the part on the bar, the whole (100%) under its mark
 				h += handle(xw.toFixed(1), y + 17, 1, true) + handle(xp.toFixed(1), y, 0);
 				s.hp = [[xp, y], [xw, y + 17]];

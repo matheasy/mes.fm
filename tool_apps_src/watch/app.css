@@ -320,6 +320,12 @@ html body.dark-mode #wt .wt-spd button {background:rgba(30,32,36,.92);color:#e3e
 #wt .wt-ytcover .wt-ytcx:hover {opacity:1;}
 #wt .wt-left:hover, #wt .wt-left:focus-visible {opacity:1;}
 #wt .wt-player:not(.mes-pfill) .wt-left {font-size:11px;padding:4px 7px;top:6px;right:6px;}
+/* moved by the person (is-placed), or below YouTube's own top buttons on a touch screen (is-under): placeLeft() in app.js */
+#wt .wt-left {touch-action:none;-webkit-touch-callout:none;}
+#wt .wt-player .wt-left.is-placed {right:auto;}
+#wt .wt-player .wt-left.is-under {top:52px;}
+#wt .wt-left.is-grip {opacity:1;cursor:move;outline:2px solid rgba(255,255,255,.85);outline-offset:1px;}
+#wt .wt-left.is-grip::before {content:"\2725\FE0E  drag to move";font-size:11px;font-weight:600;padding-bottom:2px;}
 html body.dark-mode #wt .wt-ytcover {background:rgba(10,10,12,.55);}
 html body.dark-mode #wt .wt-ytcover .wt-ytcx {background:rgba(0,0,0,.6);color:#fff;}
 	/* files from this computer: the note under the link box and the drop cover */

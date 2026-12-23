@@ -710,6 +710,14 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 					<div class="box-container hide"><div class="box-border__inside"><span>Formula:&nbsp;&nbsp;<span class="formula">A * ( 1 - B / 100)</span></span></div></div>
 				</div>
 			</div>
+
+			<div class="equation" id="equation-11">
+				<div class="input-row">
+					<div class="eq-text"><div class="button-icon question-mark-button">?</div><span>If&nbsp;</span><input aria-label="Start (0%)" autocomplete="off" class="input" type="text"><span>&nbsp;is&nbsp;0%&nbsp;and&nbsp;</span><input aria-label="End (100%)" autocomplete="off" class="input" type="text"><span>&nbsp;is&nbsp;100%,&nbsp;</span><span>what&nbsp;%&nbsp;is&nbsp;</span><input aria-label="Your value" autocomplete="off" class="input" type="text"><span>&nbsp;?</span></div>
+					<div class="input-container"><span class="text--answer">Answer:&nbsp;</span><div class="answer"></div><div class="plus-sign-container"><div class="button-icon plus-sign-button">+</div></div></div>
+					<div class="box-container hide"><div class="box-border__inside"><span>Formula:&nbsp;&nbsp;<span class="formula">(C - A) / (B - A) * 100</span></span></div></div>
+				</div>
+			</div>
 	</div>		<!-- PC-STUCK --><p class="pc-stuck">Stuck on a word problem? Type it in words at the top, or follow a step-by-step guide: <a class="link" href="/percentagecalculator/what-is-x-percent-of-y">X% of Y</a> &middot; <a class="link" href="/percentagecalculator/x-is-what-percent-of-y">X is what % of Y</a> &middot; <a class="link" href="/percentagecalculator/percent-increase-calculator">increase / decrease</a> &middot; <a class="link" href="/percentagecalculator/reverse-percentage-calculator">find the original number</a> &middot; <a class="link" href="/percentagecalculator/discount-calculator">discounts</a> &middot; <a class="link" href="/percentagecalculator/percent-difference-calculator">difference</a> &middot; <a class="link" href="/percentagecalculator/percent-between-two-numbers">between two numbers</a></p><!-- /PC-STUCK -->
 	<!-- PC (Responsive) Rectangle -->
 		
@@ -794,24 +802,24 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
             hide_search:true,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/percentagecalculator/js/pc-kit.js?v=8" defer></script>            <script src="https://mes.fm/main_js/main.js?v=1.0.5" defer></script><script src="/percentagecalculator/js/percentagecalculator.js?v=3.31" defer></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script src="/main_js/display-controls.js?v=1.7" data-scale="main" data-dark="derive" defer></script><!-- PC-ASK-JS --><script src="/main_js/mes-ask.js?v=1" defer></script><script>
+	<script src="/percentagecalculator/js/pc-kit.js?v=9" defer></script>            <script src="https://mes.fm/main_js/main.js?v=1.0.5" defer></script><script src="/percentagecalculator/js/percentagecalculator.js?v=3.32" defer></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script src="/main_js/display-controls.js?v=1.7" data-scale="main" data-dark="derive" defer></script><!-- PC-ASK-JS --><script src="/main_js/mes-ask.js?v=1" defer></script><script>
 (function () {
 	function go() {
 		var box = document.getElementById('pc-ask'); if (!box || !window.MESAsk) return; box.hidden = false;
 		var inp = document.getElementById('pc-ask-in'), out = document.getElementById('pc-ask-out');
 		if (MESAsk.mic) MESAsk.mic(inp, {after: inp, onFinal: fill});   // speak it (voice-input.js, loaded by mes-ask.js; not shown where the browser cannot)
-		var NAMES = {1: 'A is what % of B', 2: 'What is A % of B', 3: 'A is B % of what', 4: 'Increase / decrease from A to B', 5: 'Percentage difference between A and B', 7: 'A x B %', 8: 'A / B %', 9: 'Increase A by B %', 10: 'Decrease A by B %'};
+		var NAMES = {1: 'A is what % of B', 2: 'What is A % of B', 3: 'A is B % of what', 4: 'Increase / decrease from A to B', 5: 'Percentage difference between A and B', 7: 'A x B %', 8: 'A / B %', 9: 'Increase A by B %', 10: 'Decrease A by B %', 11: 'Percent between two numbers (A = 0%, B = 100%)'};
 		function fill() {
 			var t = inp.value.trim(); if (!t) { out.textContent = ''; return; }
 			var r = MESAsk.percent(t);
 			if (!r) { out.innerHTML = 'Not sure which calculation that is. Try: <b>what is 38 percent of 75</b>, <b>20 is what % of 80</b>, <b>15 is 30% of what</b>, <b>percent change from 50 to 75</b>, <b>increase 80 by 15%</b>, <b>20% off 60</b>.'; return; }
 			var eq = document.getElementById('equation-' + r.eq); if (!eq) return;
 			var ins = eq.querySelectorAll('.eq-text input.input'); if (ins.length < 2) return;
-			[r.a, r.b].forEach(function (v, i) { ins[i].value = String(v); ins[i].dispatchEvent(new Event('input', {bubbles: true})); ins[i].dispatchEvent(new Event('keyup', {bubbles: true})); ins[i].dispatchEvent(new Event('change', {bubbles: true})); });
+			(r.c == null ? [r.a, r.b] : [r.a, r.b, r.c]).forEach(function (v, i) { ins[i].value = String(v); ins[i].dispatchEvent(new Event('input', {bubbles: true})); ins[i].dispatchEvent(new Event('keyup', {bubbles: true})); ins[i].dispatchEvent(new Event('change', {bubbles: true})); });
 			var body = eq.closest('.pc-item') || eq; if (body.classList.contains('pc-collapsed')) { var tg = body.querySelector('.pc-toggle'); if (tg) tg.click(); }
 			eq.classList.remove('pc-flash'); void eq.offsetWidth; eq.classList.add('pc-flash');
 			try { eq.scrollIntoView({behavior: 'smooth', block: 'center'}); } catch (e) {}
-			setTimeout(function () { var a = eq.querySelector('.answer'); out.innerHTML = 'Filled in <b>' + NAMES[r.eq] + '</b> with ' + r.a + ' and ' + r.b + (a && a.textContent.trim() ? ': answer <b>' + a.textContent.trim() + '</b>' : '') + '.'; }, 120);
+			setTimeout(function () { var a = eq.querySelector('.answer'); out.innerHTML = 'Filled in <b>' + NAMES[r.eq] + '</b> with ' + r.a + (r.c == null ? ' and ' + r.b : ', ' + r.b + ' and ' + r.c) + (a && a.textContent.trim() ? ': answer <b>' + a.textContent.trim() + '</b>' : '') + '.'; }, 120);
 		}
 		document.getElementById('pc-ask-go').addEventListener('click', fill);
 		inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); fill(); } });
