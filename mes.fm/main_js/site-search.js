@@ -922,6 +922,23 @@
         var s = document.createElement("script"); s.id = "mes-offline-js"; s.src = "/main_js/offline.js?v=1"; s.async = true; document.head.appendChild(s);
     }
     if (document.readyState === "complete") offlineLoader(); else window.addEventListener("load", offlineLoader);
+    /* right key names on a Mac (2026-12-22, main_js/key-names.js): Cmd / Option instead of Ctrl / Alt, or a PC keyboard's Windows / Alt once
+       that is ticked on any page. ui = buttons, tips, keys and notes; tips = pages that show people's own text: only tips and messages.
+       /video, /photo, /audio and /draw load it themselves; /notes, /record and /excel have their own; /blocks and /storage mean Ctrl. */
+    var KEY_PAGES = {
+        ui: "screenshot 3d-studio app-screenshots archive ascii billiards brick-builder brick-crash-test bridge-builder browser car-sandbox flight-simulator chess dark-mode " +
+            "darkroom exif-viewer fav font-finder fonts gallery grounding-rod-simulator gta gta-6-map gta-stunt-jump-simulator gyroscope-simulator hutchison-effect-simulator " +
+            "image-converter maps moon parallax quantum-computing reverse-image-search search solitaire spider-solitaire speedreader spin-wave-field text-size tracking " +
+            "typing-test-transcribe typing-test-voice upscale watch watermark-remover workout-planner youtube-audio",
+        tips: "ai ai-ar ai-de ai-es ai-fa ai-fr ai-hi ai-id ai-pt ai-ru ai-tr ai-vi ai-zh ai-detector copy-text docx edits image-to-text latex notes-record paste pdf text translate"
+    };
+    function keyNamesLoader() {
+        if (window.MESKeys || !/Mac|iPhone|iPad/.test(navigator.platform || "") || document.getElementById("mes-keynames-js")) return;
+        var p = location.pathname.replace(/\/index\.html$/, "").replace(/\.html$/, "").replace(/^\/+|\/+$/g, ""), only = "";
+        Object.keys(KEY_PAGES).forEach(function (k) { if (KEY_PAGES[k].split(" ").indexOf(p) >= 0) only = k; }); if (!only) return;
+        var s = document.createElement("script"); s.id = "mes-keynames-js"; s.dataset.only = only; s.src = "/main_js/key-names.js?v=1"; s.async = true; document.head.appendChild(s);
+    }
+    if (document.readyState === "complete") keyNamesLoader(); else window.addEventListener("load", keyNamesLoader);
     /* "− 1.00× +" speed buttons under every .video-embed (3Speak / YouTube players on mirror pages), main_js/video-speed.js. */
     function vspeedLoader() {
         if (window.MESVideoSpeed || !document.querySelector(".video-embed") || document.getElementById("mes-vspeed-js")) return;

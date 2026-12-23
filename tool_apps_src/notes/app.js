@@ -2004,7 +2004,7 @@
 		if (!MAC) return; var m = keyMode();
 		function put(el, at) { var k = "ntKey" + at, was = at === "Text" ? el.textContent : el.getAttribute(at.toLowerCase()); if (el.dataset[k] == null) el.dataset[k] = was; var t = N.keyText(el.dataset[k], m); if (at === "Text") el.textContent = t; else el.setAttribute(at.toLowerCase(), t); }
 		root.querySelectorAll("kbd").forEach(function (el) { if (el.dataset.ntKeyText != null || /^(Ctrl|Alt)$/.test(el.textContent)) put(el, "Text"); });
-		["Title", "Placeholder"].forEach(function (at) { root.querySelectorAll("[" + at.toLowerCase() + "]").forEach(function (el) { if (el.dataset["ntKey" + at] != null || /\((Shift\+)?(Ctrl|Alt)\+/.test(el.getAttribute(at.toLowerCase()))) put(el, at); }); });
+		["Title", "Placeholder"].forEach(function (at) { root.querySelectorAll("[" + at.toLowerCase() + "]").forEach(function (el) { if (el.dataset["ntKey" + at] != null || /\((Shift\+)?(Ctrl|Alt)[+ ]/.test(el.getAttribute(at.toLowerCase()))) put(el, at); }); });
 		root.querySelectorAll("[data-nomac]").forEach(function (el) { el.hidden = true; }); root.querySelectorAll("[data-mac], .nt-pckey").forEach(function (el) { el.hidden = false; });
 		root.querySelectorAll("[data-pckey]").forEach(function (el) { el.checked = !!ui.pckb; });
 		if (api.recKeys) api.recKeys();
