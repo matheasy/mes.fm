@@ -1087,7 +1087,7 @@ APPS = {
                     tag="Make small pictures 2, 4 or 8 times bigger with AI. Free, private, in your browser.", accent="#6d28d9", dark="#5b21b6", tint="#efe9fb",
                     desc="Free AI image upscaler: make photos, screenshots, logos, anime and drawings 2x, 3x, 4x or 8x bigger, or exactly 1080p, 4K or 8K wide, with sharp edges and real-looking detail. Real-ESRGAN runs in your browser on your own device: nothing is uploaded, no account, no watermark.",
                     meta_desc="Free AI image upscaler: make photos, anime and drawings 2x, 4x or 8x bigger or 4K wide with sharp detail. Runs in your browser, nothing uploaded, no watermark.",
-                    js_v="4", lib_from=["image-converter"], pre_js=["/main_js/tab-progress.js?v=1"], share_img="upscale/img/share.jpg",
+                    js_v="4", lib_from=["image-converter"], pre_js=["/main_js/desktop-card.js?v=1", "/main_js/tab-progress.js?v=1"], share_img="upscale/img/share.jpg",
                     nav_extra="".join("<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/%s'>%s</a></li>" % x for x in [("photo", "Photo Editor"), ("compress", "Compressor"), ("image-converter", "Image Converter")]),
                     menu_extra="".join('<li class="navbar__item"><a class="navbar__link" href="/%s">%s</a></li>' % x for x in [("photo", "Photo Editor"), ("compress", "Compressor"), ("image-converter", "Image Converter")])),
     # MES Watermark Remover (2026-12-09, /edits 928107935ed6): paint over a watermark / small object on your own picture, LaMa inpainting fills it (same model + cache as the

@@ -47,11 +47,11 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `days-between-dates-calculator.md`: Days Between Dates
 - `debt-clock.md`: MES Debt Clock
 - `define.md`: MES Dictionary
-- `desktop-shell.md`: One shell for all MES desktop apps; Pages; Files; Stores; Traps; Tests; 1.0.1; MES Audio; Partner Center; Tray part; More store traps
+- `desktop-shell.md`: One shell for all MES desktop apps; Pages; Files; Stores; Traps; Tests; 1.0.1; MES Audio; Partner Center; MES Video Editor; Big files into GitHub / Partner Center / Play in the browser; Tray part; More store traps; New in the shell for MES Upscale; Sending files to a store page; Audio's test is touc...
 - `djw.md`: Dr. Judy Wood Columbia emails; Dr. Judy Wood hub
 - `docx.md`: Kept edits are asked about again; MES Word Viewer; Fonts; MES Docx phone app
 - `double-pendulum.md`: Double Pendulum
-- `draw.md`: MES Draw
+- `draw.md`: MES Draw; Apps
 - `droplet.md`: MES Droplet; Share my score on Hive
 - `dyeburst.md`: MES Bubble Burst; Share my score on Hive; Rename, bubble looks, honest aim, 100 levels
 - `edits.md`: MES Edits; Won't do button; Speak + Move to… list
@@ -136,6 +136,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `paste.md`: MES Paste
 - `pdf.md`: Zoom to 6400% + "Open in app" / "Open on mes.fm"; PDF Tools family; PDF Editor; PDF Tools landing page; MES PDF for Mac and Windows + /pdf as an installable PDF app
 - `percentagecalculator.md`: Percentage Calculator in 5 more languages; Percentage Calculator SEO pass; Percentage Calculator kit: charts, smart boxes, columns, Fill window; Percentage Calculator scripts deferred; Percentage Calculator; Percentage Calculator on the App Store; Percentage language menu; x 1.13 searches; 11th calc...
+- `photo-draw-apps.md`: MES Photo Editor and MES Draw: the apps of /photo and /draw
 - `photo.md`: Photo Editor; Layer groups + comps; Shared ONNX helpers; Photo Editor round 3; Photo Editor round 4; Photo Editor round 5; Photo Editor round 2; Photo Editor: open GIMP .xcf; Photo Editor round 6; Photo Editor round 7; Photo Editor round 8; Photo Editor round 9; Photo Editor round 10; Photo Editor r...
 - `ping.md`: MES Ping Test
 - `plants.md`: MES Plant Care; Files; Facts rule; Ours, not sourced (say so on the page); Wording; Storage; Ask with a photo; Links; Pictures; Dark mode trap
@@ -248,9 +249,10 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `translate.md`: MES Translate + Image to Text; Translate / Image to Text round 2 + shared photo editor; Translate round 3
 - `tuner.md`: Tuner
 - `typing-test.md`: Voice Typing Test; Transcription Typing Test
-- `upscale.md`: MES Upscale
+- `upscale.md`: MES Upscale; MES Upscale for Mac and Windows
 - `vatcalculator.md`: VAT Calculator 2.0
-- `video.md`: Free old footage; No floating light / dark button; Zoom buttons in the bar under the preview; Playhead line; Your own sections; Corner resize keeps the opposite corner; Video Editor: source times, project file, cloud + media folder; Video Editor: cursor effects + auto zoom on clicks; Video Editor: s...
+- `video-app.md`: MES Video Editor as an app; Commands (phones); Commands (computers); Store texts; How the export works; Licences; Traps, Android; Traps, layout; Traps, iPhone / Safari; Traps, computers; Projects; Tested 2026-12-24; Ids and state; Signing
+- `video.md`: Apps; Free old footage; No floating light / dark button; Zoom buttons in the bar under the preview; Playhead line; Your own sections; Corner resize keeps the opposite corner; Video Editor: source times, project file, cloud + media folder; Video Editor: cursor effects + auto zoom on clicks; Video Edi...
 - `watch.md`: MES Watch: Your YouTube playlists; Watch: 3Speak titles + captions; Watch: X videos in the own player; Time-left pill can be moved
 - `weather-and-moon.md`: mes.fm/moon alignment pass; Moon Weather + Tonight's Moon; Moon page tables + interactive "Reading the Sky"; MES Weather; Sky pages strip, weather layout, seasons on /moon; /moon weather from MET Norway, air quality from FMI SILAM; One Earth, not two, on the orbit pictures
 - `workout-planner.md`: Workout Planner
