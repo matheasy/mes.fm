@@ -219,7 +219,9 @@ def page(css: str, tool: str) -> str:
   <a href="%(ext)s/timezone" target="_blank" rel="noopener">Time zone converter</a>
   <a href="%(ext)s/timer/inspirational-quotes" target="_blank" rel="noopener">Inspirational quotes</a>
   <div class="sec">About</div>
-  <a href="%(ext)s/timer" target="_blank" rel="noopener">MES Timer website</a>
+  <a href="%(ext)s/timer" target="_blank" rel="noopener">Open on mes.fm</a>
+  <a href="%(ext)s/desktop-apps#timer" target="_blank" rel="noopener">MES Timer for Mac and Windows</a>
+  <a href="%(ext)s/all" target="_blank" rel="noopener">More MES apps</a>
   <a href="%(ext)s/privacy-policy#timer-app" target="_blank" rel="noopener">Privacy Policy</a>
   <a href="%(ext)s/contact" target="_blank" rel="noopener">Contact us</a>
 </nav>
@@ -250,6 +252,7 @@ def main() -> None:
 
     css, tool = extract((SRC / "index.html").read_text(encoding="utf-8"))
     tool = re.sub(r'\s*<script src="/main_js/[^"]*"[^>]*></script>', "", tool)  # the page's own tags for the libs; the app loads its copies
+    tool = re.sub(r'\s*<div class="mes-deskcard".*?</div>', "", tool, flags=re.S)  # the page's card of the computer version; the menu has a link
     tool = rewrite_links(tool)
     note = ('<p id="tm-native-note">When you leave the app, running timers and alarms become phone notifications, '
             'so they still go off with the screen locked.</p>')
