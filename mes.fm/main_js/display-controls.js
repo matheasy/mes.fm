@@ -33,6 +33,22 @@
 (function () {
     "use strict";
 
+    /* Sortable table headings on touch screens (2026-12-23): at least 44 px high, so a finger that wants "Clicks" does not hit the
+       first row. One rule for every sortable table of the site: a heading counts as sortable when it carries aria-sort, data-k,
+       data-s, data-c, data-sort-key or class sortable, or holds only a button (then the button fills the heading, with no dead edge around it).
+       `height` on a table cell is a minimum. build_awc_dashboard.py reads this same block for the Alpine West pages. */
+    var TOUCH_TH = "@media (any-pointer:coarse),(max-width:767px){" +
+        "table thead th:is([aria-sort],[data-k],[data-s],[data-c],[data-sort-key],.sortable,:has(>button:only-child)){height:44px;min-width:44px;vertical-align:middle !important;touch-action:manipulation;}" +
+        "table thead th:has(>button:only-child){padding-top:0 !important;padding-bottom:0 !important;}" +
+        "table thead th>button:only-child{min-height:44px !important;min-width:100% !important;box-sizing:border-box;text-align:inherit;touch-action:manipulation;}" +
+        "}";
+    if (!document.getElementById("mes-touch-th")) {
+        var tst = document.createElement("style");
+        tst.id = "mes-touch-th";
+        tst.textContent = TOUCH_TH;
+        document.head.appendChild(tst);
+    }
+
     var header = document.getElementById("header");
     var host = header || document.querySelector(".inner-container");
     if (!host || document.getElementById("header-controls")) return;

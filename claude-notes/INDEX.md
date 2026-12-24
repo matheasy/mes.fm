@@ -5,7 +5,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `3d-studio.md`: MES 3D Studio
 - `911-3d.md`: MES 9/11 3D
 - `911spooks.md`: 9/11 Spooks hub; 9/11 Spooks Database; 9/11 Truth ↔ Spooks nav
-- `ads.md`: MES Ads money page; MES Premium income on /ads + hbd-no-ads mirror
+- `ads.md`: MES Ads money page; MES Premium income on /ads + hbd-no-ads mirror; Views with ads
 - `ai.md`: Pictures from other pages; MES AI; MES AI: Auto, free first; MES AI: 🧭 Browser tasks + MES AI Helper extension; Improve this answer + dictation clean-up
 - `aj-books.md`: Andrew Johnson's 9/11 books; AJ books low-res pictures
 - `animal-personality.md`: Animal Personality test
@@ -41,7 +41,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `crm.md`: MES CRM
 - `cryptography.md`: MES Cryptography Lab; Quantum Cryptography + Quantum-Safe Website Checker
 - `darkroom.md`: MES Darkroom
-- `dashboard.md`: MES Dashboard
+- `dashboard.md`: MES Dashboard; Pixagram
 - `days-between-dates-calculator.md`: Days Between Dates
 - `debt-clock.md`: MES Debt Clock
 - `define.md`: MES Dictionary
@@ -95,7 +95,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `ideal-gas-simulator.md`: Ideal Gas Simulator
 - `image-converter.md`: Bulk Image Converter
 - `inflationcalculator.md`: Inflation Calculator 2.0
-- `installs.md`: MES App Installs; mes.fm/installs credentials (set up 2026-11-01); Desktop downloads on /installs + Instagram on /dashboard
+- `installs.md`: MES App Installs; mes.fm/installs credentials (set up 2026-11-01); Desktop downloads on /installs + Instagram on /dashboard; Overview card + honest desktop numbers
 - `iran-war-tracker.md`: MES Iran War Tracker
 - `jump-start.md`: Jump-Start a Car
 - `karo-awc.md`: karo.mes.fm; Karo's dashboard for alpinewestcreative.com
@@ -231,7 +231,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `speedreader.md`: Speed Reader 2.0; Speed Reader saved texts; Voices that don't speak
 - `spin-simulator.md`: Spin & Angular Momentum Simulator
 - `standing-wave-simulator.md`: Standing Wave Simulator
-- `stats.md`: Stats: per-page chart lines; Stats icon dark-mode fringe; Stats 24-hour note; Do Google Ads visitors come back?
+- `stats.md`: Stats: per-page chart lines; Stats icon dark-mode fringe; Stats 24-hour note; Do Google Ads visitors come back?; With ads
 - `storage.md`: MES Storage Analyzer; Storage Analyzer: whole computer + browsers; Browser Storage & Memory
 - `stream-chat.md`: MES Stream Chat
 - `stream-prep.md`: MES Stream Prep; Simpler, with a Math Q/A tab

@@ -314,5 +314,62 @@
     return { first: first, last: last };
   };
 
+  // ---- Overview: phone apps + browser extensions + desktop apps in one place. The three are counted differently (installs /
+  // people who have it now / presses of our buttons / files fetched), so nothing here ever adds one kind to another.
+  // ds = the installs dataset, ext = /api/ext-stats, desk = /api/desktop-stats (either may be null: not loaded).
+  // opt = {from, to, last (newest phone day), app, plat, top (phone apps with a line of their own)}
+  // -> {dates, phone, ext, press, file}: each {ok, now, add, since, asOf, vals: [running number per date | null], apps: [{k, name, now, add, vals}]}
+  I.OV = {
+    phone: { label: 'Phone app installs', one: 'install' }, ext: { label: 'Extension users', one: 'user' },
+    press: { label: 'Desktop download presses', one: 'press', many: 'presses' }, file: { label: 'Desktop files fetched, bots included', one: 'file' }
+  };
+  I.overview = function (ds, ext, desk, opt) {
+    var dates = opt.from && opt.to ? I.daysBetween(opt.from, opt.to) : [], n = dates.length, app = opt.app || '', out = { dates: dates };
+    // steps = [[day, value so far]] ascending -> the value on each date (last known one), null before the first
+    var level = function (steps) {
+      var j = 0, cur = null;
+      return dates.map(function (d) { while (j < steps.length && steps[j][0] <= d) { if (steps[j][1] != null) cur = steps[j][1]; j++; } return cur; });
+    };
+    var addUp = function (lists) { return dates.map(function (_, i) { var t = null; lists.forEach(function (l) { if (l.vals[i] != null) t = (t || 0) + l.vals[i]; }); return t; }); };
+    // now = latest value; add = change over the dates shown (from the day before the first one when it is known, else from the first known day)
+    var row = function (k, name, steps, zero) {
+      steps = steps.filter(function (x) { return x[1] != null; });
+      var vals = level(steps), before = null, first = null;
+      steps.forEach(function (x) { if (x[0] < dates[0]) before = x[1]; if (!first) first = x[0]; });
+      var last = n ? vals[n - 1] : null, base = before != null ? before : zero ? 0 : (vals.filter(function (v) { return v != null; })[0]);
+      return { k: k, name: name, vals: vals, now: last, add: last == null || base == null ? null : last - base, first: first };
+    };
+    var kind = function (apps, o) {
+      var some = apps.filter(function (a) { return a.now != null; }), sum = function (f) { return some.reduce(function (t, a) { return t + (a[f] || 0); }, 0); };
+      var firsts = some.map(function (a) { return a.first; }).filter(Boolean).sort();
+      return Object.assign({ ok: some.length > 0, now: some.length ? sum('now') : null, add: some.length ? sum('add') : null, since: firsts[0] || null, vals: addUp(some), apps: some.sort(function (a, b) { return b.now - a.now; }) }, o || {});
+    };
+    // phone installs: running total of every app from its first install, up to the newest day the stores have reported
+    var by = {}, plats = { i: 0, a: 0 };
+    ((ds && ds.daily) || []).forEach(function (r) {
+      if ((app && r[1] !== app) || (opt.plat && r[2] !== opt.plat)) return;
+      var ins = r[2] === 'i' ? r[3] + r[5] : r[3]; if (!ins || (opt.to && r[0] > opt.to)) return;
+      (by[r[1]] = by[r[1]] || {})[r[0]] = (by[r[1]][r[0]] || 0) + ins; plats[r[2]] += ins;
+    });
+    var names = {}; ((ds && ds.apps) || []).forEach(function (a) { names[a.k] = a.name; });
+    var phones = Object.keys(by).map(function (k) { var t = 0; return row(k, names[k] || k, Object.keys(by[k]).sort().map(function (d) { t += by[k][d]; return [d, t]; }), true); });
+    out.phone = kind(phones, { i: plats.i, a: plats.a, asOf: opt.last || null });
+    out.phone.vals = out.phone.vals.map(function (v, i) { return opt.last && dates[i] > opt.last ? null : v; });
+    out.phone.apps.forEach(function (a) { a.vals = a.vals.map(function (v, i) { return opt.last && dates[i] > opt.last ? null : v; }); });
+    var top = opt.top || 8;
+    if (out.phone.apps.length > top + 1) {
+      var rest = out.phone.apps.slice(top);
+      out.phone.apps = out.phone.apps.slice(0, top).concat([{ k: '_rest', name: rest.length + ' other phone apps', vals: addUp(rest), now: rest.reduce(function (t, a) { return t + a.now; }, 0), add: rest.reduce(function (t, a) { return t + (a.add || 0); }, 0) }]);
+    }
+    // the iPhone / Android filter is about phones only: the other two kinds are left out then
+    var mine = function (x) { return !opt.plat && (!app || x.slug === app); };
+    var exts = ((ext && ext.exts) || []).filter(mine), stale = exts.map(function (x) { return x.usersDay; }).filter(Boolean).sort();
+    out.ext = kind(exts.map(function (x) { return row(x.slug, x.name, (x.h || []).map(function (h) { return [h[0], h[1]]; }).concat(x.users != null && ext.generated && !x.usersDay ? [[ext.generated.slice(0, 10), x.users]] : []), false); }), { asOf: stale[0] || null });
+    var dk = ((desk && desk.apps) || []).filter(mine);
+    out.file = kind(dk.map(function (x) { return row(x.slug, x.name, x.h || [], false); }));
+    out.press = kind(dk.filter(function (x) { return x.press; }).map(function (x) { return row(x.slug, x.name, x.press.h || [], true); }), { since: (desk && desk.pressSince) || null });
+    return out;
+  };
+
   if (typeof module !== 'undefined' && module.exports) module.exports = I; else root.MESInst = I;
 })(this);

@@ -7,7 +7,7 @@
   var RANGE = '30d';
   try { RANGE = localStorage.getItem('mes-ads:range') || '30d'; } catch (e) {}
   if (!/^(today|yesterday|7d|30d|90d|365d)$/.test(RANGE)) RANGE = '30d';
-  var DATA = null, RET = null, GSC = null, VS = null;
+  var DATA = null, RET = null, GSC = null, VS = null, AS = null, ASEL = -1;   // AS = views with ads (?adshare=1)
   // Search Console lines on the daily chart (right axis): gc / gi = Google clicks / impressions, bc / bi = Bing (localStorage)
   var SEOL = ['gc'];
   try { var sv = localStorage.getItem('mes-ads:seo'); if (sv != null) SEOL = sv ? sv.split(',') : []; } catch (e) {}
@@ -67,7 +67,7 @@
   var DEV = { desktop: 'Desktop', mobile: 'Mobile', tablet: 'Tablet', tv: 'TV', other: 'Other' };
 
   // the shell's moon button toggles body.dark-mode: redraw the chart in the other colours
-  new MutationObserver(function () { if (DATA) drawChart(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  new MutationObserver(function () { if (DATA) drawChart(); if (AS) drawShare(); if (VS) drawVs(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
   // ---- sortable table helper (same idea as /stats: click a heading, ▼ ▲, sticky first column, top N + Show all)
   var TABLES = {};
@@ -234,6 +234,9 @@
       var r0 = RANGE;
       fetch('/api/earnings?gsc=1&range=' + RANGE, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
         .then(function (g) { if (r0 !== RANGE) return; GSC = g; render(); });
+      AS = null; drawShare();
+      fetch('/api/earnings?adshare=1&range=' + RANGE, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(function () { return { error: 1 }; })
+        .then(function (a) { if (r0 !== RANGE) return; AS = a; ASEL = -1; render(); drawShare(); });
       if (!VS) loadVs();
     }).catch(function (e) {
       $('ad-meta').textContent = 'Could not load the data (' + e.message + ').';
@@ -290,6 +293,7 @@
       tile((net < 0 ? '−' : '') + money(Math.abs(net)), 'earnings + Premium + AI profit − spend', net >= 0 ? 'pos' : 'neg'));
     if (shows('pk')) T.push(tile(R(perK(t.rev, t.pv)), 'AdSense earned per 1,000 views'), tile(C(perK(t.spend, t.pv)), 'ad spend per 1,000 views'),
       tile((net < 0 ? '−' : '') + perK(Math.abs(net), t.pv), 'net per 1,000 views (with Premium + AI)', net >= 0 ? 'pos' : 'neg'));
+    if (AS && AS.share != null) T.push(tile(AS.share + '%', 'of our views had ads (' + (AS.totals.days === 1 ? AS.days[AS.days.length - 1].d : AS.totals.days + ' whole days') + ')'));
     T.push(tile(int(t.pv), 'page views (AdSense)'),
       tile(t.spend ? ((net + t.spend) / t.spend).toFixed(2) + '×' : '–', 'earnings + Premium + AI profit ÷ spend', t.spend ? (net >= 0 ? 'pos' : 'neg') : ''),
       tile(int(t.clicks), 'ad clicks bought', 'ad-x'), tile(C(cpc(t.spend, t.clicks)), 'average cost per click', 'ad-x'));
@@ -576,6 +580,40 @@
     $('ad-notes').onclick = function () { window.MESNotes.manage(); };
   })();
 
+  // ---- Views with ads: our own page views per day next to AdSense's (api/earnings ?adshare=1, mes.fm domains only, whole days)
+  function drawShare() {
+    var svg = $('ad-shsvg'), box = $('ad-shchart'), note = $('ad-shnote'), big = $('ad-shbig');
+    var W = box.clientWidth || 600, H = box.clientHeight || 200, padL = 46, padR = 8, padB = 22, padT = 8;
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    var days = (AS && AS.days) || [], t = AS && AS.totals;
+    if (!days.length) {
+      svg.innerHTML = ''; $('ad-shread').innerHTML = ''; note.textContent = '';
+      big.textContent = !AS ? 'Loading…' : AS.error ? 'These numbers could not be loaded just now.' : 'No day has both numbers yet.'; return;
+    }
+    big.innerHTML = AS.share == null ? 'No day has both numbers yet.' : '<b>' + AS.share + '%</b> of views had ads: ' + int(t.ads) + ' of ' + int(t.views) + ' in ' + t.days + ' whole day' + (t.days === 1 ? '' : 's') + '.';
+    note.textContent = (RANGE === 'today' ? 'Today is still filling in on both sides, so this shows yesterday. ' : '') +
+      (AS.exactFrom ? 'From ' + AS.exactFrom + ' both counts use the same day (midnight to midnight in Vancouver); earlier days of ours run from midnight UTC, 7 to 8 hours apart from Google’s.' : 'Our days run from midnight UTC and Google’s from midnight in Vancouver, 7 to 8 hours apart, so read a single day loosely. New days are now also counted by the Vancouver day.') +
+      (t.other ? ' Left out: ' + int(t.other) + ' AdSense views on other addresses (test pages, other sites).' : '');
+    var css = getComputedStyle($('ad')), cv = function (k) { return css.getPropertyValue(k).trim(); }, max = 0;
+    days.forEach(function (x) { max = Math.max(max, x.views || 0, x.ads || 0); });
+    var top = niceTop(max), iw = W - padL - padR, ih = H - padT - padB, bw = iw / days.length, s = '';
+    var y = function (v) { return padT + ih - v / top * ih; }, cx = function (i) { return padL + i * bw + bw / 2; };
+    for (var g = 0; g <= 4; g++) { var gy = y(top * g / 4); s += '<line x1="' + padL + '" x2="' + (W - padR) + '" y1="' + gy + '" y2="' + gy + '" stroke="' + cv('--ad-line') + '"/><text x="' + (padL - 6) + '" y="' + (gy + 4) + '" text-anchor="end" font-size="11" fill="' + cv('--ad-muted') + '">' + shortN(top * g / 4) + '</text>'; }
+    var bar = function (i, v, w, col) { return v ? '<rect x="' + (cx(i) - w / 2).toFixed(1) + '" y="' + y(v).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + (padT + ih - y(v)).toFixed(1) + '" fill="' + col + '" rx="1.5"/>' : ''; };
+    days.forEach(function (x, i) { s += bar(i, x.views, Math.max(1, bw * 0.78), cv('--ad-all')) + bar(i, x.ads, Math.max(0.8, bw * 0.5), cv('--ad-rev')); });
+    var every = Math.ceil(days.length / Math.max(2, Math.floor(iw / 60)));
+    days.forEach(function (x, i) { if (i % every === 0) s += '<text x="' + cx(i) + '" y="' + (H - 6) + '" text-anchor="middle" font-size="11" fill="' + cv('--ad-muted') + '">' + x.d.slice(5) + '</text>'; });
+    svg.innerHTML = s + '<g class="ad-mark"></g>';
+    chartPick({ box: box, read$: $('ad-shread'), n: days.length, W: W, padL: padL, bw: bw, cx: cx, y0: padT + ih, y1: padT,
+      sel: ASEL, setSel: function (i) { ASEL = i; }, getSel: function () { return ASEL; }, day: function (i) { return days[i].d; },
+      dots: function (i) { var x = days[i]; return [[x.views == null ? null : y(x.views), cv('--ad-muted')], [x.ads == null ? null : y(x.ads), cv('--ad-rev')]]; },
+      read: function (i) {
+        var x = days[i];
+        return '<b>' + esc(wdDay(x.d)) + '</b><span class="ad-read__s">All views <b>' + (x.views == null ? '–' : int(x.views)) + '</b></span><span class="ad-read__s">With ads <b>' + R(x.ads == null ? '–' : int(x.ads)) + '</b></span>' +
+          '<span class="ad-read__s ad-read__m">' + (x.views && x.ads != null ? pct(x.ads, x.views) + (x.ads > x.views ? ' (the two days do not match exactly)' : '') : x.ads == null ? 'no AdSense number for this day' : 'no count of ours') + '</span>';
+      } });
+  }
+
   // ---- Ads vs SEO: one country and / or landing page, per day (api/earnings ?vs=1)
   var VSSEL = { cc: '', page: '', days: '90' };
   try { var vsv = JSON.parse(localStorage.getItem('mes-ads:vs') || 'null'); if (vsv && typeof vsv === 'object') VSSEL = { cc: String(vsv.cc || ''), page: String(vsv.page || ''), days: /^(30|60|90|180)$/.test(vsv.days) ? vsv.days : '90' }; } catch (e) {}
@@ -709,13 +747,13 @@
       } });
     if (window.MESNotes) window.MESNotes.attach(box);
   }
-  window.addEventListener('resize', function () { if (DATA) drawChart(); if (VS) drawVs(); });
+  window.addEventListener('resize', function () { if (DATA) drawChart(); if (VS) drawVs(); if (AS) drawShare(); });
   // Fill window / Full screen for the chart and every table (main_js/panel-view.js)
   (function panels() {
     if (!window.MESPanel) { setTimeout(panels, 60); return; }
     document.querySelectorAll('#ad .ad-sec').forEach(function (sec) {
       var head = sec.querySelector('.ad-head');
-      if (head) window.MESPanel.add(sec, { bar: head, onChange: function () { if (DATA && sec.contains($('ad-chart'))) drawChart(); if (VS && sec.contains($('ad-vschart'))) drawVs(); } });
+      if (head) window.MESPanel.add(sec, { bar: head, onChange: function () { if (DATA && sec.contains($('ad-chart'))) drawChart(); if (VS && sec.contains($('ad-vschart'))) drawVs(); if (AS && sec.contains($('ad-shchart'))) drawShare(); } });
     });
   })();
   load();

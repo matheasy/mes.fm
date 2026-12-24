@@ -35,6 +35,21 @@
     referrer: (document.referrer || '').replace(/(\/pb\/).*/, '$1'),   // never the id of a shared paste
     ad: paid
   });
+  // Presses of our own desktop download buttons (/download/<app>-<mac|mac-intel|windows>), for /installs: GitHub's own count
+  // includes every program that fetches the file. A real click or key press only, once per file per page load, never on the
+  // owner's own browsers (localStorage mes-owner, set by the private pages). Not a page view.
+  var pressed = {};
+  var press = function (e) {
+    if (e.isTrusted === false || (e.type === 'auxclick' && e.button !== 1)) return;
+    var a = e.target && e.target.closest && e.target.closest('a[href*="/download/"]');
+    var m = a && /(^|\.)mes\.fm$|^(127\.0\.0\.1|localhost)$/.test(a.hostname) && /^\/download\/([a-z0-9-]+-(?:mac|mac-intel|windows))\/?$/.exec(a.pathname);
+    if (!m || pressed[m[1]]) return;
+    try { if (localStorage.getItem('mes-owner') === '1') return; } catch (err) {}
+    pressed[m[1]] = 1;
+    navigator.sendBeacon('https://mes.fm/api/track', new URLSearchParams({ site: location.hostname, path: location.pathname, dl: m[1] }));
+  };
+  addEventListener('click', press, true);
+  addEventListener('auxclick', press, true);
   function send() {
   // Do Google Ads visitors come back? The first ad click remembers its landing page and day in this browser only
   // (localStorage 'mes-adv', never a cookie, forgotten after 180 days); a later non-ad visit on another day reports

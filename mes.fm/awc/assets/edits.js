@@ -264,9 +264,9 @@
         var s = f.k === "queue" ? "queue" : f.sort || "new";
         out.sort(function (a, b) {
             if (s === "queue") return a.qo - b.qo;
+            if (!!a.rt !== !!b.rt) return a.rt ? -1 : 1;   // routine items stay at the top of every list, whatever the sort (2026-12-22)
             if (s === "star" && a.star !== b.star) return a.star ? -1 : 1;
             if (s === "star" && (a.st === "doing") !== (b.st === "doing")) return a.st === "doing" ? -1 : 1;
-            if (s === "routine" && !!a.rt !== !!b.rt) return a.rt ? -1 : 1;   // 2026-12-06: routine items first, newest first inside each half
             if (s === "old") return a.c - b.c;
             if (s === "upd") return b.u - a.u;
             if (s === "mine") return orderKey(a) - orderKey(b) || b.c - a.c;
@@ -406,6 +406,7 @@
     function lsJson(k, d) { try { var v = JSON.parse(lsGet(k, "null")); return v == null ? d : v; } catch (e) { return d; } }
 
     var pref = Object.assign({ k: "fix", st: "open", sort: "new", star: false, tool: "", cols: 1, picEdit: true, pv: true, pvHide: {}, pvShow: {} }, lsJson(PREF, {}));
+    if (pref.sort === "routine") pref.sort = "new";   // routine items are first in every sort now
     var KINDS_KEY = "awc-edits:kinds"; try { if (localStorage.getItem(KINDS_KEY) == null) localStorage.setItem(KINDS_KEY, JSON.stringify(["bugs"])); } catch (e) {}      /* the user's own lists that have no items yet */
     function userKinds() { var a = lsJson(KINDS_KEY, []); return Array.isArray(a) ? a.filter(E.okKind) : []; }
     var exp = {};           /* id -> true while "Show more" is open */
@@ -674,7 +675,8 @@
         } else if (mode !== "edit") {
             var closed = it.st === "done" || it.st === "wont";
             h += '<div class="ed-acts">' + (closed ? '<button type="button" class="tu-btn tu-btn--ghost" data-a="reopen">↺ Reopen</button>'
-                : '<button type="button" class="tu-btn tu-btn--ghost ed-ok" data-a="done"' + (it.rt ? ' title="Log this run (a copy goes under Done; this stays open)"' : "") + '>✓ Done' + (it.rt ? " again" : "") + '</button>' + (it.st === "doing" ? "" : '<button type="button" class="tu-btn tu-btn--ghost" data-a="doing">▶ Doing</button>'))
+                : '<button type="button" class="tu-btn tu-btn--ghost ed-ok" data-a="done"' + (it.rt ? ' title="Log this run (a copy goes under Done; this stays open)"' : "") + '>✓ Done' + (it.rt ? " again" : "") + '</button>' + (it.st === "doing" ? "" : '<button type="button" class="tu-btn tu-btn--ghost" data-a="doing">▶ Doing</button>')
+                    + '<button type="button" class="tu-btn tu-btn--ghost" data-a="wont" title="Close it without doing it (find it again under Won\'t do, Reopen brings it back)">✕ Won\'t do</button>')
                 + (it.qo ? (pref.k === "queue" ? '<button type="button" class="tu-btn tu-btn--ghost" data-a="qup" title="Do this sooner">↑</button><button type="button" class="tu-btn tu-btn--ghost" data-a="qdown" title="Do this later">↓</button><button type="button" class="tu-btn tu-btn--ghost" data-a="qtop" title="Do this first">⤒ First</button>' : "")
                     + '<button type="button" class="tu-btn tu-btn--ghost ed-qon" data-a="qoff" title="Take it off the queue">✓ Queued' + (qPos[it.id] ? " #" + qPos[it.id] : "") + "</button>"
                     : '<button type="button" class="tu-btn tu-btn--ghost" data-a="qon" title="Add to the end of the queue">＋ Queue</button>')
@@ -709,6 +711,31 @@
     }
     function setHash(k) { var want = k ? "#" + k : ""; if (location.hash !== want && history.replaceState) history.replaceState(null, "", location.pathname + location.search + want); }
     window.addEventListener("hashchange", function () { var h = hashNow(); if (h && h !== pref.k) { hashK = h; render(); } });
+    /* Redrawing the list must not move the page (2026-12-22). It did: the pictures were made anew, so for a moment they had no
+       height, the page got shorter and the browser jumped up. Now pictures already loaded are put back as they were, and the item
+       being worked on (else the first one on screen) stays where it is, also while late pictures come in, until the person scrolls. */
+    var viewKey = "", touched = "", holdStop = null;
+    function keepPlace(L, key) {
+        var same = key === viewKey; viewKey = key;
+        if (holdStop) holdStop();
+        var imgs = {}, tops = [], ids = [];
+        L.querySelectorAll("img").forEach(function (im) { if (im.complete && im.naturalWidth) (imgs[im.src] = imgs[im.src] || []).push(im); });
+        if (same) [].forEach.call(L.children, function (li, i) { var id = li.dataset.id; if (!id) return; ids.push(id); var r = li.getBoundingClientRect(); if (r.bottom > 70 && r.top < window.innerHeight) tops.push({ id: id, top: r.top, at: ids.length - 1 }); });
+        tops.sort(function (a, b) { return (b.id === touched) - (a.id === touched) || a.at - b.at; });
+        return function () {
+            L.querySelectorAll("img").forEach(function (im) { var q = imgs[im.src]; if (q && q.length) { var o = q.shift(); o.className = im.className; im.replaceWith(o); } });
+            if (!tops.length) return;
+            var now = {}, n = 0; [].forEach.call(L.children, function (li) { if (li.dataset.id) now[li.dataset.id] = { li: li, at: n++ }; });
+            var a = tops.find(function (t) { return now[t.id] && (t.id !== touched || now[t.id].at === t.at); }); if (!a) return;
+            var li = now[a.id].li, fix = function () { var d = li.isConnected ? li.getBoundingClientRect().top - a.top : 0; if (Math.abs(d) > 1) window.scrollBy({ top: d, behavior: "instant" }); };
+            fix();
+            var ev = ["wheel", "touchstart", "pointerdown", "keydown"], ro = window.ResizeObserver ? new ResizeObserver(fix) : null, tm = setTimeout(function () { stop(); }, 2500);
+            function stop() { clearTimeout(tm); if (ro) ro.disconnect(); ev.forEach(function (n) { window.removeEventListener(n, stop, true); }); if (holdStop === stop) holdStop = null; }
+            if (ro) ro.observe(L);
+            ev.forEach(function (n) { window.addEventListener(n, stop, true); });
+            holdStop = stop;
+        };
+    }
     function render() {
         pendingRender = false;
         qPos = {}; queueList().forEach(function (x, i) { qPos[x.id] = i + 1; });
@@ -730,11 +757,13 @@
         var f = { k: pref.k, st: pref.st, sort: pref.sort, star: pref.star, tool: pref.tool, q: $("ed-q").value, hide: hideKs() };
         var list = E.filter(items, f);
         var L = $("ed-list");
+        var back = keepPlace(L, JSON.stringify(f));
         L.innerHTML = list.map(itemHtml).join("");
         L.className = "ed-list cols-" + (pref.cols == null ? 1 : pref.cols);   // 0 = Auto (as many ~28em columns as fit)
         L.querySelectorAll("textarea.ed-ta").forEach(livePaint);
         pvNext();
         paintMore();
+        back();
         var em = $("ed-empty");
         em.hidden = list.length > 0;
         if (!list.length) em.textContent = !items.length ? (online === false ? "Can't reach mes.fm and there's no saved copy in this browser yet." : online ? "Nothing here yet. Add the first one above, or bring the Telegram groups over (bottom of the page)." : "Loading…") : "Nothing matches. Try “Everything” or clear the search.";
@@ -1236,12 +1265,14 @@
         }
         var s = e.target.closest(".ed-st"); if (!s) return;
         var id = s.closest(".ed-it").dataset.id;
+        touched = id;
         change({ op: "update", id: id, st: s.value });
     });
     $("ed-list").addEventListener("click", function (e) {
         var b = e.target.closest("[data-a]"); if (!b || b.tagName === "SELECT" || b.dataset.a === "grip") return;
         var li = b.closest(".ed-it"), id = li && li.dataset.id, it = items[byId(id)], a = b.dataset.a;
         if (!it) return;
+        touched = id;
         if (a === "star") change({ op: "update", id: id, star: !it.star });
         else if (a === "qon") { var ql = queueList(); change({ op: "update", id: id, qo: (ql.length ? ql[ql.length - 1].qo : 0) + 1 }).then(function (r) { if (r) toast("Added to the queue (#" + (ql.length + 1) + ")"); }); }
         else if (a === "qoff") change({ op: "update", id: id, qo: 0 }).then(function (r) { if (r) toast("Taken off the queue", function () { change({ op: "update", id: id, qo: it.qo }); }); });
@@ -1258,6 +1289,7 @@
         else if (a === "done" && it.rt) { var oRn = it.rn || 0, oRl = it.rl || 0, oQo = it.qo || 0; change({ op: "update", id: id, st: "done" }).then(function (r) { if (r && r.copy) toast("Logged · done " + r.item.rn + "×", function () { change({ op: "delete", id: r.copy.id }).then(function () { change({ op: "update", id: id, rn: oRn, rl: oRl, qo: oQo }); }); }); }); }
         else if (a === "rt") change({ op: "update", id: id, rt: !it.rt }).then(function (r) { if (r) toast(it.rt ? "Now a normal item" : "Now a routine: Done logs a copy and keeps it open"); });
         else if (a === "done" || a === "doing") change({ op: "update", id: id, st: a }).then(function (r) { if (r && a === "done" && pref.st === "open") toast("Marked done", function () { change({ op: "update", id: id, st: it.st }); }); });
+        else if (a === "wont") { var wQo = it.qo || 0, wSt = it.st; change({ op: "update", id: id, st: "wont" }).then(function (r) { if (r) toast("Closed as won't do", function () { change({ op: "update", id: id, st: wSt }).then(function () { if (wQo) change({ op: "update", id: id, qo: wQo }); }); }); }); }
         else if (a === "reopen") change({ op: "update", id: id, st: "todo" });
         else if (a === "pv") { var hid = pref.pv !== false ? (pref.pvHide = pref.pvHide || {}) : (pref.pvShow = pref.pvShow || {}); if (hid[id]) delete hid[id]; else hid[id] = 1; savePref(); render(); }
         else if (a === "more") { if (exp[id]) delete exp[id]; else exp[id] = true; li.classList.toggle("is-exp", !!exp[id]); b.textContent = exp[id] ? "Show less ▴" : "Show more ▾"; if (!exp[id]) li.scrollIntoView({ block: "nearest" }); }
@@ -1270,7 +1302,7 @@
         else if (a === "tool") { pref.tool = b.dataset.v; savePref(); render(); window.scrollTo({ top: root.querySelector(".ed-bar").getBoundingClientRect().top + window.scrollY - 90, behavior: "smooth" }); }
         else if (a === "edit" || a === "reply") {
             open[id] = a; render();
-            var ta = $("ed-list").querySelector('.ed-it[data-id="' + id + '"] textarea'); if (ta) { grow(ta); ta.focus(); if (a === "edit") ta.setSelectionRange(ta.value.length, ta.value.length); }
+            var ta = $("ed-list").querySelector('.ed-it[data-id="' + id + '"] textarea'); if (ta) { grow(ta); ta.focus({ preventScroll: true }); if (a === "edit") ta.setSelectionRange(ta.value.length, ta.value.length); }
         }
         else if (a === "editpic") { editPicTa = li.querySelector('[data-f="t"]'); $("ed-picin2").click(); }
         else if (a === "cancel") closeBox(id);
@@ -1315,6 +1347,8 @@
     function shownIds() { return [].map.call($("ed-list").querySelectorAll(".ed-it"), function (li) { return li.dataset.id; }); }
     /* Save where id now sits among ids (the order on screen). */
     function placeAt(id, ids) {
+        // routine items are always on top: an item is only ordered among its own half
+        if (pref.k !== "queue") { var half = function (x) { var y = items[byId(x)]; return !!(y && y.rt); }, mineH = half(id); ids = ids.filter(function (x) { return half(x) === mineH; }); }
         var i = ids.indexOf(id); if (i < 0) return;
         var q = pref.k === "queue", key = function (x) { var it = items[byId(x)]; return !it ? null : q ? it.qo : E.orderKey(it); };
         var prev = i > 0 ? key(ids[i - 1]) : null, next = i < ids.length - 1 ? key(ids[i + 1]) : null;

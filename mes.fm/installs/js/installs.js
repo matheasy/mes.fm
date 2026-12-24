@@ -314,6 +314,63 @@
     return { first: first, last: last };
   };
 
+  // ---- Overview: phone apps + browser extensions + desktop apps in one place. The three are counted differently (installs /
+  // people who have it now / presses of our buttons / files fetched), so nothing here ever adds one kind to another.
+  // ds = the installs dataset, ext = /api/ext-stats, desk = /api/desktop-stats (either may be null: not loaded).
+  // opt = {from, to, last (newest phone day), app, plat, top (phone apps with a line of their own)}
+  // -> {dates, phone, ext, press, file}: each {ok, now, add, since, asOf, vals: [running number per date | null], apps: [{k, name, now, add, vals}]}
+  I.OV = {
+    phone: { label: 'Phone app installs', one: 'install' }, ext: { label: 'Extension users', one: 'user' },
+    press: { label: 'Desktop download presses', one: 'press', many: 'presses' }, file: { label: 'Desktop files fetched, bots included', one: 'file' }
+  };
+  I.overview = function (ds, ext, desk, opt) {
+    var dates = opt.from && opt.to ? I.daysBetween(opt.from, opt.to) : [], n = dates.length, app = opt.app || '', out = { dates: dates };
+    // steps = [[day, value so far]] ascending -> the value on each date (last known one), null before the first
+    var level = function (steps) {
+      var j = 0, cur = null;
+      return dates.map(function (d) { while (j < steps.length && steps[j][0] <= d) { if (steps[j][1] != null) cur = steps[j][1]; j++; } return cur; });
+    };
+    var addUp = function (lists) { return dates.map(function (_, i) { var t = null; lists.forEach(function (l) { if (l.vals[i] != null) t = (t || 0) + l.vals[i]; }); return t; }); };
+    // now = latest value; add = change over the dates shown (from the day before the first one when it is known, else from the first known day)
+    var row = function (k, name, steps, zero) {
+      steps = steps.filter(function (x) { return x[1] != null; });
+      var vals = level(steps), before = null, first = null;
+      steps.forEach(function (x) { if (x[0] < dates[0]) before = x[1]; if (!first) first = x[0]; });
+      var last = n ? vals[n - 1] : null, base = before != null ? before : zero ? 0 : (vals.filter(function (v) { return v != null; })[0]);
+      return { k: k, name: name, vals: vals, now: last, add: last == null || base == null ? null : last - base, first: first };
+    };
+    var kind = function (apps, o) {
+      var some = apps.filter(function (a) { return a.now != null; }), sum = function (f) { return some.reduce(function (t, a) { return t + (a[f] || 0); }, 0); };
+      var firsts = some.map(function (a) { return a.first; }).filter(Boolean).sort();
+      return Object.assign({ ok: some.length > 0, now: some.length ? sum('now') : null, add: some.length ? sum('add') : null, since: firsts[0] || null, vals: addUp(some), apps: some.sort(function (a, b) { return b.now - a.now; }) }, o || {});
+    };
+    // phone installs: running total of every app from its first install, up to the newest day the stores have reported
+    var by = {}, plats = { i: 0, a: 0 };
+    ((ds && ds.daily) || []).forEach(function (r) {
+      if ((app && r[1] !== app) || (opt.plat && r[2] !== opt.plat)) return;
+      var ins = r[2] === 'i' ? r[3] + r[5] : r[3]; if (!ins || (opt.to && r[0] > opt.to)) return;
+      (by[r[1]] = by[r[1]] || {})[r[0]] = (by[r[1]][r[0]] || 0) + ins; plats[r[2]] += ins;
+    });
+    var names = {}; ((ds && ds.apps) || []).forEach(function (a) { names[a.k] = a.name; });
+    var phones = Object.keys(by).map(function (k) { var t = 0; return row(k, names[k] || k, Object.keys(by[k]).sort().map(function (d) { t += by[k][d]; return [d, t]; }), true); });
+    out.phone = kind(phones, { i: plats.i, a: plats.a, asOf: opt.last || null });
+    out.phone.vals = out.phone.vals.map(function (v, i) { return opt.last && dates[i] > opt.last ? null : v; });
+    out.phone.apps.forEach(function (a) { a.vals = a.vals.map(function (v, i) { return opt.last && dates[i] > opt.last ? null : v; }); });
+    var top = opt.top || 8;
+    if (out.phone.apps.length > top + 1) {
+      var rest = out.phone.apps.slice(top);
+      out.phone.apps = out.phone.apps.slice(0, top).concat([{ k: '_rest', name: rest.length + ' other phone apps', vals: addUp(rest), now: rest.reduce(function (t, a) { return t + a.now; }, 0), add: rest.reduce(function (t, a) { return t + (a.add || 0); }, 0) }]);
+    }
+    // the iPhone / Android filter is about phones only: the other two kinds are left out then
+    var mine = function (x) { return !opt.plat && (!app || x.slug === app); };
+    var exts = ((ext && ext.exts) || []).filter(mine), stale = exts.map(function (x) { return x.usersDay; }).filter(Boolean).sort();
+    out.ext = kind(exts.map(function (x) { return row(x.slug, x.name, (x.h || []).map(function (h) { return [h[0], h[1]]; }).concat(x.users != null && ext.generated && !x.usersDay ? [[ext.generated.slice(0, 10), x.users]] : []), false); }), { asOf: stale[0] || null });
+    var dk = ((desk && desk.apps) || []).filter(mine);
+    out.file = kind(dk.map(function (x) { return row(x.slug, x.name, x.h || [], false); }));
+    out.press = kind(dk.filter(function (x) { return x.press; }).map(function (x) { return row(x.slug, x.name, x.press.h || [], true); }), { since: (desk && desk.pressSince) || null });
+    return out;
+  };
+
   if (typeof module !== 'undefined' && module.exports) module.exports = I; else root.MESInst = I;
 })(this);
 
@@ -327,10 +384,12 @@
   var esc = function (s) { var d = document.createElement('div'); d.textContent = String(s == null ? '' : s); return d.innerHTML; };
   var int = function (v) { return v == null ? '–' : Math.round(v).toLocaleString(); };
   var MOCK = /^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname) || /[?&]mock=1/.test(location.search);
-  var ST = { r: '30d', app: '', plat: '', split: 'plat', show: 'ins', hide: [] };
+  var ST = { r: '30d', app: '', plat: '', split: 'plat', show: 'ins', hide: [], osplit: 'kind', ofiles: false, ohide: [] };
   try { var sv = JSON.parse(localStorage.getItem('mes-installs:v1') || '{}'); if (sv && typeof sv === 'object') ST = Object.assign(ST, sv); } catch (e) {}
   if (!I.RANGES.hasOwnProperty(ST.r)) ST.r = '30d';
   if (!Array.isArray(ST.hide)) ST.hide = [];
+  if (!Array.isArray(ST.ohide)) ST.ohide = [];
+  var STORE = { desk: null, ext: null, done: {} };   // answers of the two sections at the bottom, for the overview
   var save = function () { try { localStorage.setItem('mes-installs:v1', JSON.stringify(ST)); } catch (e) {} };
   var DATA = null, SUM = null, PREV = null, DATES = [];
   var SHOW = { cc: 15, dev: 15, os: 15, ver: 15 };
@@ -338,7 +397,7 @@
   // one clearly different colour per app (hues spread round the wheel, readable on light and dark); an app added later
   // without an entry gets a colour from the golden angle, so it still never matches its neighbours
   var APPC = { pct: '#2563eb', bmi: '#c026d3', grade: '#8b5cf6', gpa: '#65a30d', fit: '#f97316', polls: '#06b6d4', timer: '#eab308',
-    copytext: '#e11d48', audio: '#10b981', dimvolume: '#a16207', openlimits: '#f9a8d4' };
+    copytext: '#e11d48', audio: '#10b981', dimvolume: '#a16207', openlimits: '#f9a8d4', screenshot: '#0ea5e9', 'read-aloud': '#7c5cfc', 'site-traffic': '#ea580c', _rest: '#8a94a3' };
   var appCol = function (k) {
     if (APPC[k]) return APPC[k];
     var i = DATA ? DATA.apps.map(function (a) { return a.k; }).indexOf(k) : 0;
@@ -363,10 +422,13 @@
     // the tiles with a matching kind pick it too (Installs, First downloads, Updates ...)
     $('in-tiles').onclick = function (e) { var t = e.target.closest('[data-show]'); if (t) setShow(t.dataset.show); };
     $('in-tiles').onkeydown = function (e) { var t = e.target.closest('[data-show]'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setShow(t.dataset.show); } };
+    $('in-osplit').onclick = function (e) { var b = e.target.closest('button[data-o]'); if (!b) return; if (b.dataset.o === 'files') ST.ofiles = !ST.ofiles; else ST.osplit = b.dataset.o; save(); overview(); };
+    document.addEventListener('in-store', function (e) { STORE[e.detail.k] = e.detail.d; STORE.done[e.detail.k] = 1; if (DATA) overview(); });
+    document.addEventListener('in-theme', function () { if (DATA) drawOverview(); });
     ['cc', 'dev', 'os', 'ver'].forEach(function (k) { $('m-' + k).onclick = function () { SHOW[k] = SHOW[k] >= 1e6 ? 15 : 1e6; render(); }; });
-    var t; window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(function () { if (SUM) drawChart(); }, 120); });
+    var t; window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(function () { if (SUM) { drawChart(); drawOverview(); } }, 120); });
     // the height grip under the chart changes its height without a window resize
-    if (window.ResizeObserver) { var lastH = 0; new ResizeObserver(function () { var hh = $('in-chart').clientHeight; if (hh === lastH) return; lastH = hh; clearTimeout(t); t = setTimeout(function () { if (SUM) drawChart(); }, 80); }).observe($('in-chart')); }
+    if (window.ResizeObserver) { var lastH = 0; new ResizeObserver(function () { var hh = $('in-chart').clientHeight; if (hh === lastH) return; lastH = hh; clearTimeout(t); t = setTimeout(function () { if (SUM) drawChart(); }, 80); }).observe($('in-chart')); var lastO = 0, t2; new ResizeObserver(function () { var hh = $('in-ochart').clientHeight; if (hh === lastO) return; lastO = hh; clearTimeout(t2); t2 = setTimeout(function () { if (SUM) drawOverview(); }, 80); }).observe($('in-ochart')); }
     // the chart's colours are read from CSS when it is drawn: redraw when light / dark mode changes (2026-12-13: switched after the
     // first draw, the bars kept white gaps and white grid lines on the dark page)
     if (window.MutationObserver) { var lastDk = document.body.classList.contains('dark-mode'); new MutationObserver(function () { var dk = document.body.classList.contains('dark-mode'); if (dk === lastDk) return; lastDk = dk; if (SUM) drawChart(); document.dispatchEvent(new CustomEvent('in-theme')); }).observe(document.body, { attributes: true, attributeFilter: ['class'] }); }
@@ -442,9 +504,87 @@
     meta += sp.last ? 'Showing <b>' + I.addDays(from, 0) + '</b> to <b>' + to + '</b>' + (ST.app ? ' · ' + esc(appName(ST.app)) : '') + (ST.plat ? ' · ' + platName(ST.plat) : '') + '.' : 'No install numbers yet.';
     if (DATA.generated) meta += ' <span class="in-dim">Updated ' + new Date(DATA.generated).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) + '.</span>';
     $('in-meta').innerHTML = meta;
-    showChips(); tiles(); drawChart(); appTable(); ccTable();
+    overview(); showChips(); tiles(); drawChart(); appTable(); ccTable();
     dimTable('dev', SUM.devices, 'Device'); dimTable('os', SUM.os.filter(function (x) { return x.plat === 'a'; }), 'Android version'); dimTable('ver', SUM.versions, 'Version');
     $('in-ossec').hidden = ST.plat === 'i';
+  }
+
+  // ---- Overview (2026-12-23): the three kinds side by side, never summed (I.overview in lib.js does the numbers)
+  var OV = null;
+  var day1 = function (d) { return d ? new Date(d + 'T12:00:00Z').toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : ''; };
+  var many = function (k, n) { var o = I.OV[k]; return Math.round(n) === 1 ? o.one : o.many || o.one + 's'; };
+  var KCOL = { phone: '--ov-phone', ext: '--ov-ext', press: '--ov-press', file: '--ov-file' };
+  var KDASH = { phone: '', ext: '9 4', press: '3 4', file: '1 4' };
+  function overview() {
+    var sp = I.span(DATA), today = [STORE.desk, STORE.ext].map(function (x) { return x && x.generated ? x.generated.slice(0, 10) : ''; }).concat(sp.last || '').sort().pop();
+    OV = I.overview(DATA, STORE.ext, STORE.desk, { from: DATES[0], to: today, last: sp.last, app: ST.app, plat: ST.plat });
+    chips('in-osplit', 'data-o', ST.osplit); var fb = document.querySelector('#in-osplit [data-o="files"]'); fb.setAttribute('aria-pressed', String(!!ST.ofiles)); fb.hidden = !OV.file.ok;
+    var card = function (k, title, main, small, how) { return '<div class="in-xc" style="--xc:var(' + KCOL[k] + ')"><div class="in-xc-n">' + title + '</div>' + main + (small || '') + '<div class="in-xc-h">' + how + '</div></div>'; };
+    var big = function (n, words) { return '<div class="in-xc-u"><b>' + int(n) + '</b> ' + words + '</div>'; };
+    var plus = function (x, zero) { return x.add == null ? '' : '<div class="in-xc-d ' + (x.add > 0 ? 'in-up' : x.add < 0 ? 'in-dn' : 'in-dim') + '">' + (x.add ? (x.add > 0 ? '+' : '−') + int(Math.abs(x.add)) : zero) + ' since ' + esc(day1(x.since && x.since > DATES[0] ? x.since : DATES[0])) + '</div>'; };
+    var none = function (t) { return '<div class="in-xc-u2 in-dim">' + t + '</div>'; };
+    var off = function (k) { return ST.plat ? none('Not shown while only ' + platName(ST.plat) + ' is chosen.') : !STORE.done[k] ? none('Loading…') : !STORE[k] ? none('Could not be loaded just now.') : ''; };
+    var p = OV.phone, x = OV.ext, d = OV.press, f = OV.file, h = '';
+    h += card('phone', 'Phone apps', p.ok ? big(p.now, many('phone', p.now) + ' so far') + plus(p, 'No new ones') : none('No installs yet.'),
+      p.ok && !ST.plat ? '<div class="in-dk-p"><span><b>' + int(p.i) + '</b> iPhone &amp; iPad</span><span><b>' + int(p.a) + '</b> Android</span></div>' : '',
+      'Counted by Apple and Google: every install, re-downloads included, updates not. Up to ' + esc(day1(p.asOf)) + '.');
+    h += card('ext', 'Browser extensions', x.ok ? big(x.now, many('ext', x.now) + ' now') + plus(x, 'No change') : (off('ext') || none(ST.app ? 'This app has no listed extension.' : 'No numbers yet.')), '',
+      'Counted by the Chrome Web Store: browsers that have it switched on now, so it can also go down.' + (x.ok && x.asOf ? ' Last known on ' + esc(day1(x.asOf)) + '.' : ''));
+    h += card('press', 'Desktop apps (Mac and Windows)', d.ok ? big(d.now, many('press', d.now) + ' of our download buttons') + '<div class="in-xc-d in-dim">counted since ' + esc(day1(d.since)) + '</div>' : (off('desk') || none(ST.app ? 'This app has no desktop version.' : 'Presses are not counted yet.')),
+      f.ok ? '<div class="in-xc-u2"><b>' + int(f.now) + '</b> files fetched from GitHub, <b>bots included</b></div>' : '',
+      'A press is a person clicking a download button here. Files fetched is mostly automatic programs, not people.');
+    $('in-ov').innerHTML = h;
+    drawOverview();
+  }
+  function ovSeries() {
+    var kinds = ['phone', 'ext', 'press'].concat(ST.ofiles ? ['file'] : []), out = [];
+    var tag = { phone: 'phone installs', ext: 'extension users', press: 'desktop presses', file: 'desktop files fetched' };
+    kinds.forEach(function (k) {
+      var x = OV[k]; if (!x.ok) return;
+      if (ST.osplit === 'app') x.apps.forEach(function (a) { out.push({ id: k + ':' + a.k, kind: k, name: a.name.replace(/ Calculators?$/, '') + ' (' + tag[k] + ')', col: appCol(a.k), dash: KDASH[k], vals: a.vals, now: a.now }); });
+      else out.push({ id: k, kind: k, name: I.OV[k].label, col: css(KCOL[k]), dash: '', vals: x.vals, now: x.now });
+    });
+    return out;
+  }
+  function drawOverview() {
+    if (!OV) return;
+    var ALL = ovSeries(), D = OV.dates, box = $('in-ochart'), svg = $('in-osvg'), tip = $('in-otip'), lg = $('in-olegend');
+    var S = ALL.filter(function (s) { return ST.ohide.indexOf(s.id) < 0; });
+    lg.innerHTML = ALL.map(function (s) {
+      var off = ST.ohide.indexOf(s.id) >= 0;
+      return '<button type="button" class="in-lg' + (off ? ' is-off' : '') + '" data-k="' + esc(s.id) + '" aria-pressed="' + !off + '"><svg width="22" height="8" aria-hidden="true"><line x1="1" x2="21" y1="4" y2="4" stroke="' + s.col + '" stroke-width="3"' + (s.dash ? ' stroke-dasharray="' + s.dash + '"' : '') + '/></svg>' + esc(s.name) + ' <b>' + int(s.now) + '</b></button>';
+    }).join('');
+    lg.onclick = function (e) { var b = e.target.closest('button[data-k]'); if (!b) return; var k = b.dataset.k; ST.ohide = ST.ohide.indexOf(k) >= 0 ? ST.ohide.filter(function (y) { return y !== k; }) : ST.ohide.concat([k]); save(); drawOverview(); };
+    var W = box.clientWidth || 600, H = box.clientHeight || 240, padL = 40, padR = 12, padT = 10, padB = 22, iw = W - padL - padR, ih = H - padT - padB;
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    var cMuted = css('--in-muted'), cLine = css('--in-line');
+    if (!S.length || !D.length) { svg.innerHTML = '<text x="' + W / 2 + '" y="' + H / 2 + '" text-anchor="middle" font-size="13" fill="' + cMuted + '">' + (ALL.length ? 'Every line is hidden: click a name below' : 'No numbers yet') + '</text>'; box.onmousemove = box.onclick = null; return; }
+    var max = 1; S.forEach(function (s) { s.vals.forEach(function (v) { if (v > max) max = v; }); });
+    var top = Math.max(4, niceTop(max)), xi = function (i) { return padL + (D.length < 2 ? iw / 2 : i / (D.length - 1) * iw); }, y = function (v) { return padT + ih - v / top * ih; }, h = '';
+    for (var g = 0; g <= 4; g++) { var gv = top * g / 4; h += '<line x1="' + padL + '" x2="' + (W - padR) + '" y1="' + y(gv) + '" y2="' + y(gv) + '" stroke="' + cLine + '"/><text x="' + (padL - 6) + '" y="' + (y(gv) + 4) + '" text-anchor="end" font-size="11" fill="' + cMuted + '">' + (gv % 1 ? gv.toFixed(1) : gv.toLocaleString()) + '</text>'; }
+    var every = Math.max(1, Math.ceil(D.length / Math.max(2, Math.floor(iw / 62))));
+    D.forEach(function (d, i) { if (i % every === 0) h += '<text x="' + xi(i).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="' + (i ? 'middle' : 'start') + '" font-size="11" fill="' + cMuted + '">' + d.slice(5) + '</text>'; });
+    S.forEach(function (s) {
+      var pts = []; s.vals.forEach(function (v, i) { if (v != null) pts.push(xi(i).toFixed(1) + ',' + y(v).toFixed(1)); });
+      if (pts.length === 1) h += '<circle cx="' + pts[0].split(',')[0] + '" cy="' + pts[0].split(',')[1] + '" r="4" fill="' + s.col + '"/>';
+      else if (pts.length) h += '<polyline fill="none" stroke="' + s.col + '" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"' + (s.dash ? ' stroke-dasharray="' + s.dash + '"' : '') + ' points="' + pts.join(' ') + '"/>';
+    });
+    svg.innerHTML = h + '<line id="in-ocross" y1="' + padT + '" y2="' + (padT + ih) + '" stroke="' + cMuted + '" stroke-dasharray="3 3" visibility="hidden"/>';
+    var phone = window.matchMedia && matchMedia('(max-width: 700px)').matches;
+    if (phone) { if (tip.nextSibling !== box) box.parentNode.insertBefore(tip, box); tip.classList.add('in-tip--line'); tip.innerHTML = '<span class="in-tip__hint">Tap a day for its numbers</span>'; tip.style.display = 'flex'; tip.style.left = ''; }
+    else { if (tip.parentNode !== box) box.appendChild(tip); tip.classList.remove('in-tip--line'); tip.style.display = 'none'; }
+    var move = function (e) {
+      var pt = e.touches ? e.touches[0] : e, r = box.getBoundingClientRect(), i = Math.max(0, Math.min(D.length - 1, Math.round(((pt.clientX - r.left) / r.width * W - padL) / iw * (D.length - 1)))) || 0;
+      var rows = S.filter(function (s) { return s.vals[i] != null; }).sort(function (a, b) { return b.vals[i] - a.vals[i]; }), max = phone ? 8 : 14;
+      var el = phone ? function (t) { return '<span>' + t + '</span>'; } : function (t) { return '<br>' + t; };
+      tip.innerHTML = '<b>' + new Date(D[i] + 'T12:00:00Z').toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) + '</b>' + (rows.length ? rows.slice(0, max).map(function (s) { return el('<i class="in-key" style="background:' + s.col + '"></i>' + esc(s.name) + ': ' + int(s.vals[i])); }).join('') + (rows.length > max ? el('and ' + (rows.length - max) + ' more') : '') : el('No numbers for this day yet'));
+      tip.style.display = phone ? 'flex' : 'block';
+      var cr = $('in-ocross'); cr.setAttribute('x1', xi(i)); cr.setAttribute('x2', xi(i)); cr.setAttribute('visibility', 'visible');
+      if (phone) return;
+      var px = xi(i) / W * r.width; tip.style.left = Math.max(0, px > r.width / 2 ? px - tip.offsetWidth - 14 : Math.min(r.width - tip.offsetWidth - 4, px + 14)) + 'px';
+    };
+    box.onmousemove = box.onclick = move; box.ontouchstart = box.ontouchmove = move;
+    box.onmouseleave = function () { if (phone) return; tip.style.display = 'none'; var cr = $('in-ocross'); if (cr) cr.setAttribute('visibility', 'hidden'); };
   }
 
   function change(cur, prev) {
@@ -716,7 +856,7 @@
     document.querySelectorAll('#in .in-sec').forEach(function (sec) {
       var head = sec.querySelector('.in-head'); if (!head) return;
       var bar = head.querySelector('.in-hbtns') || head.appendChild(Object.assign(document.createElement('span'), { className: 'in-hbtns' }));
-      window.MESPanel.add(sec, { bar: bar, onChange: function () { carryFilters(); if (SUM && sec.id === 'in-daysec') drawChart(); } });
+      window.MESPanel.add(sec, { bar: bar, onChange: function () { carryFilters(); if (SUM && sec.id === 'in-daysec') drawChart(); if (SUM && sec.id === 'in-ovsec') drawOverview(); } });
     });
     document.addEventListener('fullscreenchange', carryFilters);
     document.addEventListener('webkitfullscreenchange', carryFilters);
@@ -765,8 +905,10 @@ function inStoreSection(cfg) {
   function deskCard(x, i) {
     var row = function (n, l) { return '<span><b>' + int(n) + '</b> ' + l + '</span>'; };
     var h = '<div class="in-xc" style="--xc:' + COLS[i % COLS.length] + '"><div class="in-xc-n"><a href="/desktop-apps#' + esc(x.slug) + '">' + esc(x.name) + '</a></div>';
-    h += '<div class="in-xc-u"><b>' + int(x.total) + '</b> download' + (x.total === 1 ? '' : 's') + '</div>';
-    if (x.d7 && x.d7.n) h += '<div class="in-xc-d in-up">+' + int(x.d7.n) + (x.d7.full ? ' in 7 days' : ' since ' + esc(nice(x.d7.since))) + '</div>';
+    if (x.press) h += '<div class="in-xc-u"><b>' + int(x.press.total) + '</b> press' + (x.press.total === 1 ? '' : 'es') + ' of our download buttons</div><div class="in-xc-d in-dim">counted since ' + esc(nice(DATA.pressSince)) + '</div>' +
+      (x.press.total ? '<div class="in-dk-p">' + row(x.press.w, 'Windows') + row(x.press.m, 'Mac (Apple chip)') + row(x.press.i, 'Mac (Intel)') + '</div>' : '');
+    h += '<div class="in-xc-r"><b>' + int(x.total) + '</b> file' + (x.total === 1 ? '' : 's') + ' fetched, bots included</div>';
+    if (x.d7 && x.d7.n) h += '<div class="in-xc-v in-dim">+' + int(x.d7.n) + (x.d7.full ? ' in 7 days' : ' since ' + esc(nice(x.d7.since))) + '</div>';
     h += '<div class="in-dk-p">' + row(x.w, 'Windows') + row(x.m, 'Mac (Apple chip)') + row(x.i, 'Mac (Intel)') + '</div>';
     if ((x.versions || []).length > 1) h += '<div class="in-xc-v in-dim">' + x.versions.map(function (v) { return 'v' + esc(v.version) + ': ' + int(v.total); }).join(' · ') + '</div>';
     h += '<div class="in-xc-v in-dim">v' + esc(x.version) + ' · released ' + esc(nice(x.released)) + '</div>';
@@ -777,6 +919,7 @@ function inStoreSection(cfg) {
     var h = '<div class="in-xc" style="--xc:' + COLS[i % COLS.length] + '">';
     h += '<div class="in-xc-n"><a href="/' + esc(x.slug) + '">' + esc(x.name) + '</a></div>';
     h += '<div class="in-xc-u"><b>' + (x.users == null ? '–' : int(x.users) + (x.usersPlus ? '+' : '')) + '</b> user' + (x.users === 1 ? '' : 's') + '</div>';
+    if (x.usersDay) h += '<div class="in-xc-v in-dim">last known, on ' + esc(nice(x.usersDay)) + '</div>';
     if (x.d7 && x.d7.n) h += '<div class="in-xc-d ' + (x.d7.n > 0 ? 'in-up' : 'in-dn') + '">' + (x.d7.n > 0 ? '+' : '') + int(x.d7.n) + (x.d7.full ? ' in 7 days' : ' since ' + esc(nice(x.d7.since))) + '</div>';
     else if (x.d7) h += '<div class="in-xc-d in-dim">No change in 7 days</div>';
     h += '<div class="in-xc-r">' + (x.ratings ? '<span class="in-star">★</span> ' + Number(x.rating).toFixed(1) + ' <span class="in-dim">(' + int(x.ratings) + ' rating' + (x.ratings === 1 ? '' : 's') + ')</span>' : '<span class="in-dim">No ratings yet</span>') + '</div>';
@@ -832,11 +975,12 @@ function inStoreSection(cfg) {
     };
     box.onmouseleave = function () { tip.style.display = 'none'; var cr = $('in-xcross'); if (cr) cr.setAttribute('visibility', 'hidden'); };
   }
+  var tell = function (d) { document.dispatchEvent(new CustomEvent('in-store', { detail: { k: cfg.desk ? 'desk' : 'ext', d: d } })); };
   fetch(MOCK ? cfg.sample : cfg.api, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) {
     if (d.apps) d.exts = d.apps;
-    DATA = d; render();
+    DATA = d; tell(d); render();
     if (window.ResizeObserver) { var t; new ResizeObserver(function () { clearTimeout(t); t = setTimeout(function () { if (DATA && !$('in-xchart').hidden) draw(); }, 120); }).observe($('in-extsec')); }
-  }).catch(function () { $('in-ext').innerHTML = '<p class="tu-note">' + cfg.err + '</p>'; });
+  }).catch(function () { if (!DATA) tell(null); $('in-ext').innerHTML = '<p class="tu-note">' + cfg.err + '</p>'; });
 }
-inStoreSection({ desk: true, box: 'in-desk', pre: 'in-d', sec: 'in-desksec', api: '/api/desktop-stats', sample: '/installs/data/desktop-sample.json', none: 'No desktop app downloads yet.', err: 'Could not load the desktop download numbers just now.' });
+inStoreSection({ desk: true, box: 'in-desk', pre: 'in-d', sec: 'in-desksec', api: '/api/desktop-stats', sample: '/installs/data/desktop-sample.json', none: 'No desktop app numbers yet.', err: 'Could not load the desktop download numbers just now.' });
 inStoreSection({ box: 'in-ext', pre: 'in-x', sec: 'in-extsec', api: '/api/ext-stats', sample: '/installs/data/ext-sample.json', none: 'No MES extension is listed in the Chrome Web Store yet.', err: 'Could not load the extension numbers just now.' });

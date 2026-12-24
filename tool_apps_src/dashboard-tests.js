@@ -85,6 +85,14 @@ t('Odysee', () => {
   assert.strictEqual(D.odyCounts({ success: false, error: 'authentication required' }), null);
   assert.deepStrictEqual(D.odyCounts({ success: true, data: [12, 3] }), [12, 3]);
 });
+t('Pixagram: coins received, private memos, pictures', () => {
+  const row = (i, from, to, memo) => [i, { timestamp: '2026-12-01T00:00:00', op: ['transfer', { from, to, amount: '2.000 PXS', memo }] }];
+  const x = D.pixTransfers({ result: [row(1, 'bob', 'mes', '#SecretCipherText'), row(2, 'mes', 'bob', 'out'), row(3, 'bob', 'mes', ' hi '), row(4, 'bob', 'mes', ''), [5, { op: ['vote', { to: 'mes' }] }]] }, 'mes');
+  assert.deepStrictEqual(x.map((t) => t.id), ['t1', 't3', 't4']); assert.ok(!/SecretCipher/.test(JSON.stringify(x)) && /private memo/.test(x[0].text));
+  assert.strictEqual(x[1].text.trim(), 'Sent you 2.000 PXS: hi'.trim()); assert.strictEqual(x[2].text, 'Sent you 2.000 PXS'); assert.deepStrictEqual(D.pixTransfers(null, 'mes'), []);
+  const p = D.pixPosts({ result: [{ author: 'mes', permlink: 'a', body: 'x ![t](https://i.test/1.png) y', json_metadata: { image: 'data:image/svg+xml;base64,AAAA' }, payout: 0.3, is_paidout: false }, { author: 'mes', permlink: 'b', body: 'none', json_metadata: '' }] });
+  assert.strictEqual(p[0].thumb, 'https://i.test/1.png'); assert.strictEqual(p[1].thumb, null); assert.strictEqual(p[0].url, 'https://pixagram.com/@mes/a');
+});
 t('Hive', () => {
   const p = D.hiveProfile(J('hive-profile-mes.json')); assert.ok(p.followers > 1000); assert.strictEqual(p.name, 'mes');
   const g = D.hivePerVest(J('hive-dgp.json')); assert.ok(g > 0.0004 && g < 0.001, 'hive per vest ' + g);
@@ -160,6 +168,13 @@ function fakeFetch(opts) {
     }
     if (u.hostname === 'api.odysee.com') return ok(F('odysee-reactions-mes.json'));
     if (u.hostname === 'comments.odysee.tv') return ok(F('odysee-comments-mestruth.json'));
+    if (/pixagram|merlion/.test(u.hostname)) {
+      const j = JSON.parse(body), p = j.params, a = p.account || (Array.isArray(p) && p[0] && (Array.isArray(p[0]) ? p[0][0] : p[0]));
+      const name = { 'bridge.get_profile': 'profile-', 'condenser_api.get_accounts': 'accounts-', 'bridge.account_notifications': 'notifs-', 'condenser_api.get_account_history': 'transfers-' }[j.method];
+      if (name) return ok(F('pix-' + name + a + '.json'));
+      if (j.method === 'condenser_api.get_dynamic_global_properties') return ok(F('pix-dgp.json'));
+      if (j.method === 'bridge.get_account_posts') return ok(F('pix-' + (p.sort === 'replies' ? 'replies-' : 'posts-') + a + '.json'));
+    }
     if (/hive|deathwing/.test(u.hostname)) {
       const j = JSON.parse(body), p = j.params, a = (p && (p.account || (Array.isArray(p) && p[0] && p[0][0]))) || 'mes';
       const name = { 'bridge.get_profile': 'hive-profile-', 'condenser_api.get_accounts': 'hive-accounts-', 'bridge.account_notifications': 'hive-notifs-', 'bridge.unread_notifications': 'hive-unread-' }[j.method];
@@ -191,6 +206,17 @@ function res() { const r = { code: 0, headers: {}, body: null }; r.setHeader = (
     t('build: Odysee needs its token for followers', () => { const s = by['odysee:mes']; assert.strictEqual(s.stats.followers, null); assert.ok(s.stats.videos > 1000); assert.deepStrictEqual(s.needs, ['ODYSEE_AUTH_TOKEN']); });
     t('build: Hive inbox + wallet', () => { const s = by['hive:mes']; assert.ok(s.inbox.some((x) => x.kind === 'comment')); assert.ok(s.inbox.some((x) => x.kind === 'vote')); assert.ok(!s.inbox.some((x) => x.kind === 'reply')); assert.ok(s.extra.wallet.hp > 0); });
     t('build: 3Speak = Hive video posts only', () => { const s = by['3speak:mes']; assert.ok(s.uploads.length >= 1 && s.uploads.every((v) => v.video && /^https:\/\/3speak\.tv\/watch\?v=/.test(v.url))); });
+    t('build: Pixagram inbox, wallet and coins', () => {
+      const s = by['pixagram:mes'], m = by['pixagram:mathiew'];
+      assert.ok(s.stats.followers >= 15 && m.stats.followers >= 84);
+      assert.ok(s.inbox.some((x) => x.kind === 'comment' && /^https:\/\/pixagram\.com\/@/.test(x.url)) && s.inbox.some((x) => x.kind === 'follow') && !s.inbox.some((x) => x.kind === 'reply'));
+      assert.strictEqual(s.inbox.filter((x) => x.kind === 'transfer').length, 2); assert.ok(m.inbox.some((x) => x.kind === 'reblog'));
+      assert.ok(!m.inbox.some((x) => x.kind === 'transfer'), 'coins mathiew sent are not in the inbox');
+      assert.ok(s.extra.pixWallet.power > 0 && s.extra.pendingPxs >= 0 && s.extra.unread === undefined);
+      assert.ok(s.uploads.length && s.uploads.every((v) => v.cur === 'PXS' && /^https:\/\/pixagram\.com\/@/.test(v.url) && !/^data:/.test(v.thumb)));
+      assert.ok(!/peakd\.com\/@|data:image/.test(JSON.stringify([s, m])), 'no Hive links, no data pictures');
+      assert.ok(/Private messages are not here/.test(s.notes[0]));
+    });
     t('build: inbox texts are clipped', () => d.sources.forEach((s) => (s.inbox || []).forEach((x) => assert.ok(x.text.length <= 600))));
 
     global.fetch = fakeFetch({ down: /bitchute|rumble/ });

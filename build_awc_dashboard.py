@@ -137,6 +137,8 @@ def read(p):
 
 def fix_api(js):
     js = re.sub(r"(['\"])/api/" + APIS + r"\b", r"\1/api/awc/\2", js)
+    # 'With ads' on /stats is about mes.fm's own AdSense account: never offered on her copy
+    js = js.replace("function adShareOffered() { try { return localStorage.getItem('mes-owner') === '1' && !document.body.classList.contains('awc'); } catch (e) { return false; } }", "function adShareOffered() { return false; }")
     # page links in the tables open her site, not mes.fm
     js = js.replace("'https://mes.fm' + r.k", "'https://" + HOST + "' + r.k")
     js = js.replace("'https://mes.fm' + b.getAttribute('data-check')", "'https://" + HOST + "' + b.getAttribute('data-check')")
@@ -167,6 +169,15 @@ def fix_edits(js):
     # her own Bugs list from the first visit (a list with no items yet lives in this setting)
     js = js.replace('var KINDS_KEY = "awc-edits:kinds";', 'var KINDS_KEY = "awc-edits:kinds"; try { if (localStorage.getItem(KINDS_KEY) == null) localStorage.setItem(KINDS_KEY, JSON.stringify(["bugs"])); } catch (e) {}', 1)
     return js
+
+
+def touch_heads():
+    """The site-wide "sortable headings are 44 px high on touch screens" rule, read from main_js/display-controls.js
+    (these pages have their own shell and do not load that script)."""
+    m = re.search(r'var TOUCH_TH = (.*?);\n', read(os.path.join(MES, 'main_js', 'display-controls.js')), re.S)
+    if not m:
+        raise SystemExit('TOUCH_TH not found in main_js/display-controls.js')
+    return ''.join(re.findall(r'"([^"]*)"', m.group(1)))
 
 
 def head_styles(src):
@@ -211,7 +222,7 @@ def page(slug, cfg):
 <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css">
 {HEAD_JS}
 {head_styles(src)}
-<style>{SHELL_CSS}</style>
+<style>{SHELL_CSS}{touch_heads()}</style>
 </head>
 <body class="awc">
 <header class="awc-top">

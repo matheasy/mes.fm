@@ -234,6 +234,28 @@ function res() { return { code: 0, headers: {}, setHeader(k, v) { this.headers[k
     ok(earnings.premiumByDay(rows)['2026-11-20'].hbd === 12.6, 'btc: counted in the Premium day totals');
   }
 
+  // Views with ads: mes.fm domains only, Pacific days once two in a row are counted, days missing on one side left out of the share
+  {
+    const dom = (a, b) => ({ dom: [['mes.fm', 1, a], ['www.mes.fm', 0, b], ['127.0.0.1', 0, 50], ['notmes.fm', 0, 7]] });
+    const ds = ['2026-12-19', '2026-12-20', '2026-12-21', '2026-12-22', '2026-12-23'];
+    const s = earnings.adShare(ds, { '2026-12-20': dom(60, 0), '2026-12-21': dom(50, 10), '2026-12-23': dom(90, 0) }, { '2026-12-20': 100, '2026-12-21': 120, '2026-12-22': 80, '2026-12-23': 999 }, { '2026-12-22': 30, '2026-12-23': 150 });
+    ok(s.days.length === 4 && s.days[0].d === '2026-12-20', 'ad share: leading days without any numbers are dropped');
+    ok(s.days[1].ads === 60 && s.totals.other === 171, 'ad share: other domains are kept out: ' + JSON.stringify(s.totals));
+    ok(s.days[2].views === 80 && !s.days[2].exact && s.days[2].ads === null, 'ad share: the first Pacific day is only part of a day, so the UTC day is used');
+    ok(s.days[3].views === 150 && s.days[3].exact && s.exactFrom === '2026-12-23', 'ad share: Pacific day used');
+    ok(s.totals.days === 3 && s.totals.views === 370 && s.totals.ads === 210 && s.share === 56.8, 'ad share: only days with both numbers: ' + JSON.stringify(s));
+    ok(earnings.adShare(ds, {}, {}, {}).share === null && !earnings.adShare(ds, {}, {}, {}).days.length, 'ad share: no data');
+    const env = [process.env.UPSTASH_REDIS_REST_URL, process.env.UPSTASH_REDIS_REST_TOKEN];
+    process.env.UPSTASH_REDIS_REST_URL = 'https://redis.test'; process.env.UPSTASH_REDIS_REST_TOKEN = 't';
+    const asked = [];
+    global.fetch = async (u, o) => { const c = JSON.parse(o.body); c.forEach((x) => asked.push(x)); return { ok: true, json: async () => c.map(([op, ...a]) => ({ result: op === 'MGET' ? a.map(() => JSON.stringify(dom(30, 0))) : op === 'HGETALL' ? [] : ['desktop', '40', 'mobile', '20'] })) }; };
+    let body = null; const res = { setHeader() {}, status() { return res; }, json(b) { body = b; } };
+    await earnings({ query: { adshare: '1', range: '7d' } }, res);
+    global.fetch = realFetch; [process.env.UPSTASH_REDIS_REST_URL, process.env.UPSTASH_REDIS_REST_TOKEN] = env;
+    ok(body.days.length === 7 && body.share === 50 && body.days.every((x) => x.d < body.today), 'ad share: seven whole days, today left out');
+    ok(!JSON.stringify(body).includes('"rev"'), 'ad share: no money in the answer');
+  }
+
   console.log(`${passes} passed, ${fails} failed`);
   process.exit(fails ? 1 : 0);
 })();

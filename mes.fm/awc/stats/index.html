@@ -329,6 +329,14 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 	.st .ts-tip strong {color:#fff;}
 	.st .ts-pt:hover .ts-tip, .st .ts-pt:focus-visible .ts-tip {opacity:1;visibility:visible;}
 	.st .ts-note {font-size:0.8em;color:var(--muted);margin-top:0.75em;}
+	.st .ts-ads {margin-top:0.75em;font-size:0.92em;}
+	.st .ts-ads p {margin:0 0 0.3em;line-height:1.5;}
+	.st .ts-ads__n {font-size:1.5em;color:#2b8a3e;}
+	.st .ts-ads summary {cursor:pointer;padding:0.4em 0;font-weight:600;}
+	.st .ts-ads summary::before {content:"\25B8  ";}
+	.st .ts-ads details[open] summary::before {content:"\25BE  ";}
+	body.dark-mode .st .ts-ads, body.dark-mode .st .ts-ads p, body.dark-mode .st .ts-ads b, body.dark-mode .st .ts-ads summary {color:#e3e7ec;}
+	body.dark-mode .st .ts-ads .ts-ads__n {color:#69db7c;}
 	/* Device / source breakdown: donut + share bars */
 	.st .brk {display:flex;gap:1.5em;align-items:center;flex-wrap:wrap;}
 	.st .brk-donut {flex:0 0 11em;width:11em;margin:0 auto;}
@@ -608,7 +616,7 @@ body.awc.dark-mode { background:#141414; }
 body.dark-mode .awc-page .inner-container { background:#1d1d1d !important; box-shadow:none !important; }
 body.dark-mode .awc-page .page-title, body.dark-mode .awc-page .page-description { color:#eee !important; }
 @media (max-width: 600px) { .awc-ctl { margin-left:0; } .awc-page .inner-container { padding:1em .75em !important; } }
-</style>
+@media (any-pointer:coarse),(max-width:767px){table thead th:is([aria-sort],[data-k],[data-s],[data-c],[data-sort-key],.sortable,:has(>button:only-child)){height:44px;min-width:44px;vertical-align:middle !important;touch-action:manipulation;}table thead th:has(>button:only-child){padding-top:0 !important;padding-bottom:0 !important;}table thead th>button:only-child{min-height:44px !important;min-width:100% !important;box-sizing:border-box;text-align:inherit;touch-action:manipulation;}}</style>
 </head>
 <body class="awc">
 <header class="awc-top">

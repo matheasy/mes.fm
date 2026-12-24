@@ -226,6 +226,8 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 	.tu-btn {cursor:pointer;padding:0.5em 0.95em;border-radius:0.35em;border:0.125em solid var(--accent);background:#fff;color:var(--accent);font-size:0.9em;line-height:1.1;}
 	.tu-btn:hover {background:var(--accent);color:#fff;}
 	.tu-btn--primary {background:var(--accent);color:#fff;}
+	.tu a.tu-btn--primary, .tu a.tu-btn--primary:hover {color:#fff;}   /* a link styled as the main button: ".tu a" made it accent on accent */
+	body.dark-mode .tu a.tu-btn--primary, body.dark-mode .tu a.tu-btn--primary:hover {color:#0b1416;}
 	.tu-btn--primary:hover {background:var(--accent-dark);border-color:var(--accent-dark);}
 	.tu-btn--ghost {border-color:#c3c9d2;color:#555;}
 	.tu-btn--ghost:hover {background:#eef1f5;color:#222;border-color:#c3c9d2;}
@@ -710,7 +712,7 @@ body.awc.dark-mode { background:#141414; }
 body.dark-mode .awc-page .inner-container { background:#1d1d1d !important; box-shadow:none !important; }
 body.dark-mode .awc-page .page-title, body.dark-mode .awc-page .page-description { color:#eee !important; }
 @media (max-width: 600px) { .awc-ctl { margin-left:0; } .awc-page .inner-container { padding:1em .75em !important; } }
-</style>
+@media (any-pointer:coarse),(max-width:767px){table thead th:is([aria-sort],[data-k],[data-s],[data-c],[data-sort-key],.sortable,:has(>button:only-child)){height:44px;min-width:44px;vertical-align:middle !important;touch-action:manipulation;}table thead th:has(>button:only-child){padding-top:0 !important;padding-bottom:0 !important;}table thead th>button:only-child{min-height:44px !important;min-width:100% !important;box-sizing:border-box;text-align:inherit;touch-action:manipulation;}}</style>
 </head>
 <body class="awc">
 <header class="awc-top">
@@ -763,7 +765,6 @@ body.dark-mode .awc-page .page-title, body.dark-mode .awc-page .page-description
 				<option value="old">Oldest first</option>
 				<option value="star">Important first</option>
 				<option value="upd">Recently changed</option>
-				<option value="routine">&#128257; Routine first</option>
 				<option value="mine">My order (drag &#10303;)</option>
 			</select>
 			<select id="ed-cols" class="tu-select" aria-label="Columns">

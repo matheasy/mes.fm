@@ -424,6 +424,15 @@ body.in-col-resizing {cursor:col-resize;user-select:none;-webkit-user-select:non
 	@media (orientation: landscape) and (max-height: 540px) {
 		.in-chart:not(.in-xchart) {height:var(--mes-gh, max(220px, calc(100svh - 96px)));}
 	}
+	/* the overview filling a phone held sideways: only the line chart and its buttons, the cards stay on the page */
+	@media (orientation: landscape) and (max-height: 540px) {
+		#in #in-ovsec.mes-pfill .in-ov, #in #in-ovsec.mes-pfill > .tu-note {display:none;}
+		#in #in-ovsec.mes-pfill .in-chart {min-height:max(180px, calc(100svh - 185px));}
+		/* every filled section: the filters are one line that scrolls sideways, not five rows above the chart */
+		#in .mes-pfill .in-fcarry {display:flex;flex:0 0 auto;flex-wrap:nowrap;gap:0.8em;overflow-x:auto;overscroll-behavior-x:contain;}
+		#in .mes-pfill .in-fcarry > * {display:flex;flex-wrap:nowrap;flex:0 0 auto;margin:0;}
+		#in .mes-pfill .in-fcarry .tu-chip {white-space:nowrap;flex:0 0 auto;}
+	}
 	/* the colour reset above (needed: the shell paints section / td #333) also beats class colours, so restate the muted ones */
 	#in .in-legend, #in .tu-note, #in .in-t small, #in .tu-stat__label {color:var(--in-muted);}
 	#in .tu-stat__value {color:var(--in-ink);}
@@ -444,6 +453,14 @@ body.in-col-resizing {cursor:col-resize;user-select:none;-webkit-user-select:non
 	body.dark-mode #in .in-star {color:#ffc94d;}
 	#in .in-xc-v, #in .in-xc-l {font-size:0.86em;}
 	#in .in-xc-e {font-size:0.85em;color:var(--in-bad);margin-top:0.3em;}
+	/* overview card */
+	.in-h {font-size:1.25em;margin:0.2em 0 0.6em;}
+	#in {--ov-phone:#1d6fd1;--ov-ext:#7048e8;--ov-press:#c2410c;--ov-file:#5f6b7a;}
+	body.dark-mode #in.tu {--ov-phone:#6ea8fe;--ov-ext:#b197fc;--ov-press:#ff922b;--ov-file:#a3adb9;}
+	#in .in-ov {grid-template-columns:repeat(auto-fit,minmax(min(100%,17em),1fr));}
+	#in .in-ov .in-xc-h {font-size:0.86em;margin-top:0.35em;color:var(--in-muted);}
+	#in .in-ov .in-xc-u2 {font-size:0.92em;margin-top:0.15em;}
+	#in .in-lg svg {vertical-align:middle;margin-right:0.35em;}
 	#in .in-dk-p {display:flex;flex-wrap:wrap;gap:0.1em 0.9em;font-size:0.92em;margin-top:0.3em;}
 	.in-xchart {height:220px;}
 
@@ -581,6 +598,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .in-bar{background:rgba(82,82,82,0.18)}
 	body.dark-mode .in-ib{background:rgba(82,82,82,0.14)}
 	body.dark-mode #in .in-star{color:#ffcf5c}
+	body.dark-mode #in{--ov-phone:#287ce1;--ov-press:#f15718}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
@@ -653,6 +671,23 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 		<p class="tu-note in-meta" id="in-meta" role="status">Loading…</p>
 		<noscript><p class="tu-note">This page needs JavaScript.</p></noscript>
 		<div class="in-setup" id="in-setup"></div>
+
+		<section class="tu-card in-sec" id="in-ovsec">
+			<div class="in-head"><h2>Overview: phones, browsers and computers</h2><span class="in-hbtns"></span></div>
+			<div class="in-xgrid in-ov" id="in-ov"></div>
+			<p class="tu-note" id="in-ovnote">These are three different counts, so they are <b>not added together</b>: an install, a person who has an extension today and a press of a download button are not the same thing.</p>
+			<div class="in-tabs in-split" id="in-osplit" role="group" aria-label="Split the lines by">
+				<span class="in-lab">Lines:</span>
+				<button type="button" class="tu-chip" data-o="kind" aria-pressed="true">By kind</button>
+				<button type="button" class="tu-chip" data-o="app" aria-pressed="false">By app</button>
+				<button type="button" class="tu-chip" data-o="files" aria-pressed="false" title="GitHub's count of every fetch of a desktop installer, automatic programs included">+ Desktop files fetched (bots included)</button>
+			</div>
+			<div class="in-chart" id="in-ochart" data-mes-grip="mes-installs:oh" data-mes-grip-min="160"><svg id="in-osvg" preserveAspectRatio="none" role="img" aria-label="Phone installs, extension users and desktop download presses over time"></svg><div class="in-tip" id="in-otip"></div></div>
+			<div class="in-legend" id="in-olegend"></div>
+			<p class="tu-note">Each line is a running number: how many there were up to that day. Use the range and app buttons at the top of the page to change it. Click a name to hide or show its line: hiding the biggest one makes the small ones easier to see.</p>
+		</section>
+
+		<h2 class="in-h" id="in-phoneh">Phone apps in detail</h2>
 		<div class="tu-stats in-tiles" id="in-tiles"></div>
 
 		<section class="tu-card in-sec" id="in-daysec">
@@ -698,10 +733,11 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 
 		<section class="tu-card in-sec" id="in-desksec">
 			<div class="in-head"><h2>Desktop apps (Mac and Windows)</h2><span class="in-hbtns"></span></div>
-			<p class="tu-note">Downloads of the installers from this site (kept on GitHub), all versions together. Microsoft Store installs are not counted here, and one person can download more than once. <a href="/desktop-apps">All MES desktop apps</a></p>
+			<p class="tu-note"><b>Presses</b> are real clicks on the download buttons on mes.fm. <b>Files fetched</b> is GitHub's own count of the installer files, all versions together, and most of it is <b>not people</b>: automatic programs copy every file of a new release. The sign is that the three files of a release (Apple chip, Intel, Windows) get almost the same count, while a person takes only one. So files fetched is not a number of users, and there is no honest way to work out the people from it. Microsoft Store and Mac App Store installs are not counted here. <a href="/desktop-apps">All MES desktop apps</a></p>
 			<div class="in-ext" id="in-desk"><p class="tu-note">Loading…</p></div>
-			<div class="in-chart in-xchart" id="in-dchart" hidden><svg id="in-dsvg" preserveAspectRatio="none" role="img" aria-label="Desktop app downloads, running total per day"></svg><div class="in-tip" id="in-dtip"></div></div>
+			<div class="in-chart in-xchart" id="in-dchart" hidden><svg id="in-dsvg" preserveAspectRatio="none" role="img" aria-label="Desktop installer files fetched from GitHub, running total per day, automatic programs included"></svg><div class="in-tip" id="in-dtip"></div></div>
 			<div class="in-legend" id="in-dlegend"></div>
+			<p class="tu-note">The chart shows files fetched from GitHub (programs included), as a running total. The presses are in the overview chart at the top.</p>
 		</section>
 
 		<section class="tu-card in-sec" id="in-extsec">
@@ -718,7 +754,8 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<li><b>iPhone &amp; iPad:</b> Apple's daily Sales and Trends reports (App Store Connect). A day's report arrives the next morning (Pacific time), so the newest day is yesterday. Apple counts <b>first-time downloads</b>, <b>re-downloads</b> (the same Apple account installing again, e.g. on a new phone) and <b>updates</b>. Apple does not report uninstalls or how many phones still have the app.</li>
 				<li><b>Android:</b> Google Play's installs reports. Google writes them once a day and they run 1-3 days behind. <b>Uninstalls</b> and <b>active devices</b> (phones with the app installed now) come only from Google.</li>
 				<li><b>Browser extensions:</b> the public Chrome Web Store page of each extension, read a few times a day. "Users" is the store&rsquo;s own count of browsers that have the extension installed and switched on (it moves slowly and is rounded once it is large). One snapshot is kept per day, so "+N in 7 days" compares with the number a week ago.</li>
-				<li><b>Desktop apps:</b> GitHub's own download count of each installer file, read a few times a day. It counts downloads, not installs, and also includes automatic visits by bots and virus scanners, so real use is lower. One snapshot is kept per day for the chart.</li>
+				<li><b>Desktop apps, presses:</b> each press of a download button on a mes.fm page, counted once per file and page visit. Automatic browsers and the owner's own browsers are left out. No name, address or device is stored, only "one more press of this file today". Someone who downloads straight from GitHub is not in it, and a press does not prove the app was installed.</li>
+				<li><b>Desktop apps, files fetched:</b> GitHub's own download count of each installer file, read a few times a day. It counts every fetch, including bots, mirrors and virus scanners, which on a small project are nearly all of it. One snapshot is kept per day for the chart.</li>
 				<li><b>Ratings:</b> the App Store's public rating (US store) and Google Play's average rating.</li>
 				<li>Numbers are refreshed every few hours. Nothing about you is collected by this page; the counts are the stores' own totals.</li>
 			</ul>
@@ -786,7 +823,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/installs/js/installs.js?v=13" defer></script>
+	<script src="/installs/js/installs.js?v=15" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit
