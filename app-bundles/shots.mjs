@@ -8,6 +8,8 @@ const TYPE = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".
 const serve = dir => new Promise(ok => { const s = http.createServer((q, r) => { let p = path.join(dir, decodeURIComponent(q.url.split("?")[0])); if (!p.startsWith(dir)) { r.writeHead(403); return r.end(); } if (fs.existsSync(p) && fs.statSync(p).isDirectory()) p = path.join(p, "index.html"); if (!fs.existsSync(p)) p += ".html"; if (!fs.existsSync(p)) { r.writeHead(404); return r.end(); } r.writeHead(200, { "content-type": TYPE[path.extname(p)] || "application/octet-stream" }); fs.createReadStream(p).pipe(r); }).listen(0, "127.0.0.1", () => ok(s)); });
 const srv = await serve(path.join(here, "out", key)), base = "http://127.0.0.1:" + srv.address().port, tmp = fs.mkdtempSync(path.join(os.tmpdir(), "mesbs-")), port = 9400 + Math.floor(Math.random() * 400);
 const ch = spawn("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", ["--headless=new", "--remote-debugging-port=" + port, "--user-data-dir=" + tmp, "--no-first-run", "--enable-unsafe-swiftshader", "about:blank"], { stdio: "ignore" });
+/* however it ends: end Chrome and remove its profile (its helpers may still write for a moment, so try again) */
+const nap = new Int32Array(new SharedArrayBuffer(4)); process.on("exit", () => { try { ch.kill("SIGKILL"); } catch (e) { } for (let i = 0; i < 25 && fs.existsSync(tmp); i++) { if (i) Atomics.wait(nap, 0, 0, 200); try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) { } } }); for (const g of ["SIGINT", "SIGTERM", "SIGHUP"]) process.on(g, () => process.exit(1));
 let list = []; for (let i = 0; i < 80 && !list.length; i++) { try { list = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json(); } catch (e) { } await sleep(250); }
 const ws = new WebSocket(list.find(t => t.type === "page").webSocketDebuggerUrl); await new Promise(r => ws.onopen = r); let id = 0; const pend = {}; ws.onmessage = m => { const d = JSON.parse(m.data); if (d.id) { pend[d.id]?.(d.result || {}); delete pend[d.id]; } };
 const cdp = (method, params = {}) => new Promise(r => { pend[++id] = r; ws.send(JSON.stringify({ id, method, params })); }), ev = async x => (await cdp("Runtime.evaluate", { expression: "(async()=>{" + x + "})()", awaitPromise: true, returnByValue: true, userGesture: true })).result?.value;
@@ -35,4 +37,4 @@ if (!process.argv.includes("--raw")) {
 	}
 	web.close(); execFileSync("sips", ["-z", "512", "512", path.join(here, key, "icon.png"), "--out", path.join(st, "android", "icon-512.png")]);
 }
-fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 5 }); process.exit(0);
+process.exit(0);
