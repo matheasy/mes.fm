@@ -1204,7 +1204,7 @@
 		var h = Math.max(minH, Math.min(maxH, w * ratio)); if (w < 520) h = Math.max(minH, w * (ratio + 0.25));
 		if (window.MESStage && MESStage.sh) h = MESStage.sh(stage, h);
 		if (fs) { var other = 0; Array.prototype.forEach.call(wrap.children, function (c) { if (c !== stage) other += c.offsetHeight; }); h = Math.max(200, window.innerHeight - other); }
-		stage.style.height = Math.round(h) + "px";
+		stage.style.height = Math.round(h) + "px"; h = stage.clientHeight || h;   /* Fill window caps it: draw in the height there really is */
 		var dpr = Math.min(2, window.devicePixelRatio || 1);
 		if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
 		return { w: w, h: h, dpr: dpr };

@@ -674,7 +674,8 @@
 		drawChart();
 	}
 	function drawChart() {
-		var c = $("fl-chart"), g = c.getContext("2d"), W = c.width, H = c.height, probe = !!sim.probe, accent = getComputedStyle(root).getPropertyValue("--accent").trim() || "#0369a1";
+		var c = $("fl-chart"); if (c.clientHeight) { var cw = Math.round(c.clientWidth * c.height / c.clientHeight); if (Math.abs(c.width - cw) > 2) c.width = cw; }   /* same shape as its place, or the curve is stretched */
+		var g = c.getContext("2d"), W = c.width, H = c.height, probe = !!sim.probe, accent = getComputedStyle(root).getPropertyValue("--accent").trim() || "#0369a1";
 		var dark = document.body.classList.contains("dark-mode"), fg = dark ? "#cfd6e2" : "#4b5563", grid = dark ? "#3a3f4a" : "#d7dce4";
 		g.clearRect(0, 0, W, H);
 		$("fl-chart-t").textContent = probe ? "Sideways speed behind the obstacle" : P.exact ? "Energy: simulated vs exact" : "Energy in the flow";

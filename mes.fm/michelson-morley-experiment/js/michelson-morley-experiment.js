@@ -174,7 +174,9 @@
 		if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
 		c.setTransform(dpr, 0, 0, dpr, 0, 0); return c;
 	}
-	function sizeStage(stage, ratioWide, ratioNarrow) { var w = stage.clientWidth || 600; var h = Math.max(w < 640 ? w * ratioNarrow : w * ratioWide, 260); stage.style.height = Math.round(h) + "px"; return { w: w, h: h }; }
+	/* the upright layout only where there is height for it: filling a phone held sideways, the picture is under 640 px wide too */
+	function sideways(stage) { var w = stage.parentNode; return innerWidth > innerHeight && (document.fullscreenElement === w || w.classList.contains("mes-fill") || w.classList.contains("ba-fs")); }
+	function sizeStage(stage, ratioWide, ratioNarrow) { var w = stage.clientWidth || 600; var nar = w < 640 && !sideways(stage), h = Math.max(nar ? w * ratioNarrow : w * ratioWide, 260); stage.style.height = Math.round(h) + "px"; return { w: w, h: stage.clientHeight || h, narrow: nar }; }
 	function label(c, txt, x, y, col, size, align) { c.fillStyle = col || COL.text; c.font = (size || 12) + "px system-ui,-apple-system,Segoe UI,Roboto,sans-serif"; c.textAlign = align || "left"; c.textBaseline = "middle"; c.fillText(txt, x, y); }
 	function arrowHead(c, x, y, a, col, s) { s = s || 8; c.fillStyle = col; c.beginPath(); c.moveTo(x, y); c.lineTo(x - s * Math.cos(a - 0.4), y - s * Math.sin(a - 0.4)); c.lineTo(x - s * Math.cos(a + 0.4), y - s * Math.sin(a + 0.4)); c.closePath(); c.fill(); }
 	function wl2rgb(w) {
@@ -205,7 +207,7 @@
 		c.fillStyle = COL.bg; c.fillRect(0, 0, sz.w, sz.h);
 		tt += dt;
 		if (S.spin) { S.th = (S.th + S.spinspd * dt) % 360; $("mm-th").value = S.th; }
-		var narrow = sz.w < 640, A = narrow ? { x: 0, y: 0, w: sz.w, h: sz.h * 0.54 } : { x: 0, y: 0, w: sz.w * 0.54, h: sz.h }, F = narrow ? { x: 0, y: sz.h * 0.54, w: sz.w, h: sz.h * 0.46 } : { x: sz.w * 0.54, y: 0, w: sz.w * 0.46, h: sz.h };
+		var narrow = sz.narrow, A = narrow ? { x: 0, y: 0, w: sz.w, h: sz.h * 0.54 } : { x: 0, y: 0, w: sz.w * 0.54, h: sz.h }, F = narrow ? { x: 0, y: sz.h * 0.54, w: sz.w, h: sz.h * 0.46 } : { x: sz.w * 0.54, y: 0, w: sz.w * 0.46, h: sz.h };
 		var fs = clamp(sz.w / 62, 11, 15), rgb = wl2rgb(S.lam), th = S.th * Math.PI / 180;
 		var cx = A.x + A.w / 2, cy = A.y + A.h / 2 + fs * 0.6, R = Math.min(A.w, A.h) * 0.42, La = R * 0.64;
 		var u1 = [Math.cos(th), -Math.sin(th)], u2 = [-Math.sin(th), -Math.cos(th)];

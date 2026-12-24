@@ -37,6 +37,8 @@ else{e.click();await w(25)}
 if(document.fullscreenElement)await document.exitFullscreen();if(Date.now()-tq>1500)console.warn('SLOW '+(Date.now()-tq)+' ms '+(e.id||e.textContent.slice(0,30)))}}
 const tabs=[...R.querySelectorAll('[role=tab]')].filter(vis);if(!tabs.length)await sweep();for(const t of tabs){if(vis(t))t.click();await w(250);await sweep()}
 return n`;
+/* a drawing whose pixels have another shape than its place on the screen is stretched (or squeezed) */
+const STRETCH = `return[...document.querySelectorAll('canvas')].filter(c=>c.checkVisibility()&&c.width>60&&c.height>60).map(c=>{const r=c.getBoundingClientRect(),s=getComputedStyle(c);return[c.id||c.className,r.width/r.height/(c.width/c.height),r.width*r.height,s.objectFit]}).filter(x=>x[2]>8000&&x[3]==='fill'&&(x[1]>1.04||x[1]<.96)).map(x=>'stretched '+x[1].toFixed(2)+' times: '+x[0])`;
 const LOOK = `const W=innerWidth,out=[];if(document.documentElement.scrollWidth>W+1){const l=[...document.querySelectorAll('#ba-main *')].filter(e=>{const r=e.getBoundingClientRect();if(r.right<=W+1||!r.width||!e.checkVisibility())return false;for(let p=e.parentElement;p&&p.id!=='ba-main';p=p.parentElement)if(/auto|scroll|hidden|clip/.test(getComputedStyle(p).overflowX))return false;return true}).slice(0,3).map(e=>e.tagName+'.'+e.className);out.push('wider than the screen: '+document.documentElement.scrollWidth+' '+l.join(' '))}return out`;
 const BOX = `const l=[...document.querySelectorAll('#main-content canvas,#main-content svg')].map(e=>[e,e.getBoundingClientRect()]).filter(x=>x[1].width>120&&x[1].height>80&&x[0].checkVisibility()).sort((a,b)=>b[1].width*b[1].height-a[1].width*a[1].height);if(!l.length)return null;l[0][0].scrollIntoView({block:'center'});const r=l[0][0].getBoundingClientRect(),x=Math.max(0,r.x),y=Math.max(0,r.y);return{x:x+scrollX,y:y+scrollY,width:Math.min(innerWidth-x,r.right-x),height:Math.min(innerHeight-y,r.bottom-y)}`;
 const HOOK = `(()=>{const L=window.__baAudio=[];for(const k of['AudioContext','webkitAudioContext']){const C=window[k];if(!C)continue;window[k]=class extends C{constructor(...a){super(...a);L.push(this)}}}})()`;
@@ -67,7 +69,7 @@ async function check(slug) {
 				info.side = s.f ? s.part + "%" : s.btn ? "not filled" : "page"; if (!s.f && s.btn) say("turned sideways: the picture does not fill the app"); if (s.f && s.part < 28) say("sideways the picture gets only " + s.part + "% of the screen");
 			}
 			if (opt("probe")) console.log(slug, name, JSON.stringify(await T.ev(opt("probe"))));   /* --probe="return ..." : look at something in the page */
-			(await T.ev(LOOK)).forEach(say); (await T.ev(FAINT)).filter(faint).slice(0, 6).forEach(x => say("hard to read: " + x));
+			(await T.ev(LOOK)).forEach(say); (await T.ev(STRETCH)).forEach(say); (await T.ev(FAINT)).filter(faint).slice(0, 6).forEach(x => say("hard to read: " + x));
 			const shot = await T.send("Page.captureScreenshot", { format: "jpeg", quality: 70 }); fs.writeFileSync(path.join(out, slug + "-" + name + ".jpg"), Buffer.from(shot.data, "base64"));
 			const box = await T.ev(BOX); if (box && box.width > 40 && box.height > 40) {
 				const pic = async () => (await T.send("Page.captureScreenshot", { format: "png", clip: { ...box, scale: 1 } })).data; const a = await pic(); await sleep(700); const b = await pic(); info.moves = info.moves || a !== b;

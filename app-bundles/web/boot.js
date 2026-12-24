@@ -47,5 +47,5 @@
 		/* styles the scripts add later */
 		new MutationObserver(function (l) { l.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeName === "STYLE" && /:fullscreen/.test(n.textContent)) n.textContent = n.textContent.replace(/:(?:-webkit-full-screen|fullscreen)/g, ".ba-fs"); }); }); }).observe(R, { childList: true, subtree: true });
 	}
-	window.MESAPP = { name: B.name, folder: B.folder, noHold: true, back: function () { return window.MESBundleBack ? window.MESBundleBack() : false; } };
+	window.MESAPP = { name: B.name, folder: B.folder, noHold: true, noBars: true, back: function () { return window.MESBundleBack ? window.MESBundleBack() : false; } };
 })();
