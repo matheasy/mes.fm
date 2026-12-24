@@ -1259,6 +1259,7 @@ body.dark-mode #main-content .sp-db { color:#ddd; }
 .sp-table td.sp-tn { font-weight:600; position:sticky; left:0; background:#fff; z-index:0; min-width:6.5em; max-width:12em; overflow-wrap:anywhere; }
 /* Drag the edge of a heading to change that column's width (saved in localStorage mes-spooks:colw) */
 .sp-table thead th { position:sticky; }
+@media (any-pointer:coarse), (max-width:767px) { .sp-table thead th button { min-height:44px; } }  /* touch screens: same rule as main_js/display-controls.js */
 .sp-table th .sp-rsz { position:absolute; top:0; right:-6px; width:12px; height:100%; cursor:col-resize; touch-action:none; z-index:3; outline:none; }
 .sp-table th .sp-rsz::after { content:""; position:absolute; top:22%; bottom:22%; left:5px; width:2px; border-radius:2px; background:#c4cad2; }
 .sp-table th .sp-rsz:hover::after, .sp-table th .sp-rsz:focus-visible::after, .sp-table th .sp-rsz.is-drag::after { background:#1d6fa5; top:0; bottom:0; }

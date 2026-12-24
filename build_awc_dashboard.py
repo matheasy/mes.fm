@@ -169,6 +169,15 @@ def fix_edits(js):
     return js
 
 
+def touch_heads():
+    """The site-wide "sortable headings are 44 px high on touch screens" rule, read from main_js/display-controls.js
+    (these pages have their own shell and do not load that script)."""
+    m = re.search(r'var TOUCH_TH = (.*?);\n', read(os.path.join(MES, 'main_js', 'display-controls.js')), re.S)
+    if not m:
+        raise SystemExit('TOUCH_TH not found in main_js/display-controls.js')
+    return ''.join(re.findall(r'"([^"]*)"', m.group(1)))
+
+
 def head_styles(src):
     head = src[:src.index('</head>')]
     return '\n'.join(re.findall(r'<style[^>]*>.*?</style>', head, re.S))
@@ -211,7 +220,7 @@ def page(slug, cfg):
 <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css">
 {HEAD_JS}
 {head_styles(src)}
-<style>{SHELL_CSS}</style>
+<style>{SHELL_CSS}{touch_heads()}</style>
 </head>
 <body class="awc">
 <header class="awc-top">
