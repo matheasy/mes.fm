@@ -7,7 +7,7 @@ const flat = m => m.filter(x => x !== "-").map(x => x.label);
 /* the small window is a page of its own */
 async function mini(D) {
 	let t; for (let i = 0; i < 60 && !t; i++) { t = (await (await fetch("http://127.0.0.1:" + D.port + "/json")).json()).find(x => /mini\.html/.test(x.url)); if (!t) await sleep(100); } if (!t) return null;
-	const ws = new WebSocket(t.webSocketDebuggerUrl), w = {}; let i = 0; await new Promise(r => { ws.onopen = r; }); ws.onmessage = m => { m = JSON.parse(m.data); if (w[m.id]) w[m.id](m.result); };
+	const ws = new WebSocket(t.webSocketDebuggerUrl), w = {}; let i = 0; await new Promise(r => { ws.onopen = r; }); ws.onmessage = m => { m = JSON.parse(m.data); if (w[m.id]) w[m.id](m.result); }; ws.onclose = () => { for (const k in w) w[k]({ result: {} }); };   // a click that closes this window may never be answered
 	const cdp = (method, params) => new Promise(r => { w[++i] = r; ws.send(JSON.stringify({ id: i, method, params })); });
 	return { ev: async x => (await cdp("Runtime.evaluate", { expression: "(()=>{" + x + "})()", returnByValue: true, awaitPromise: true })).result.value, dark: v => cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: v ? "dark" : "light" }] }), shot: async f => require("fs").writeFileSync(f, Buffer.from((await cdp("Page.captureScreenshot", { format: "png" })).data, "base64")) };
 }
