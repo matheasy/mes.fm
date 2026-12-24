@@ -1,0 +1,63 @@
+:root{--st:max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px));--sb:max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px));--sl:max(env(safe-area-inset-left,0px),var(--safe-area-inset-left,0px));--sr:max(env(safe-area-inset-right,0px),var(--safe-area-inset-right,0px))}
+html.kb{--sb:0px}
+html,body{overscroll-behavior:none;background:#181d26!important;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+body{-webkit-touch-callout:none}
+#vd .vd.vd-winmode{inset:auto;left:0;right:0;top:var(--app-t,0px);height:var(--app-h,100dvh);padding:var(--st) var(--sr) var(--sb) var(--sl);background:#181d26}
+#menu-btn svg{display:block;margin:auto} #vd-filebtn,#vd-help,#vd-projst,#vd-saved,#vd .vd-tpgrip,#vd-mfold,#vd .vd-top kbd,#vd .vd-pop kbd,#vd .vd-search-k,#vd-status{display:none!important}
+#vd .vd-btn{min-height:40px} #vd .vd-sm{min-height:38px} #vd .vd-ico{min-width:40px} #vd .vd-top{flex-wrap:nowrap}
+#vd .vd input,#vd .vd select,#vd .vd textarea{min-height:38px} #vd .vd-tbtns button{min-width:30px;min-height:30px}
+html.is-ios #vd .vd :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea){font-size:16px}   /* smaller text in a box makes the iPhone zoom in */
+#ph-edit[aria-pressed=true]{background:#0c4a6e;border-color:var(--vd-sel)}
+.ph-x{display:none}
+/* the library's own scrolling and dragging: a finger scrolls, press and hold drags */
+#vd .vd-mi,#vd .vd-card{touch-action:pan-y}
+#vd .vd-xvid{max-height:34vh} .ph-xrow{display:flex;flex-wrap:wrap;gap:.5em;margin-top:.7em} .ph-xrow .vd-btn{flex:1 1 auto;min-height:44px}
+.ph-pl{display:flex;flex-direction:column;gap:.5em;margin:.6em 0;max-height:52vh;overflow:auto} .ph-p{display:flex;align-items:center;gap:.4em;background:var(--vd-panel2);border:1px solid var(--vd-line);border-radius:.6em;padding:.35em} .ph-p.is-cur{border-color:var(--vd-sel)}
+.ph-po{flex:1;min-width:0;display:flex;align-items:center;gap:.7em;background:none;border:0;padding:0;font:inherit;text-align:left} .ph-po>span:last-child{min-width:0} .ph-po b,.ph-po small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .ph-po small{color:var(--vd-dim);margin-top:.2em}
+.ph-pi{flex:none;width:86px;height:50px;border-radius:.4em;background:#000;overflow:hidden;display:flex;align-items:center;justify-content:center} .ph-pi img{max-width:100%;max-height:100%}
+
+/* ---------- phones and upright tablets ---------- */
+html.ph #vd .vd.vd-winmode{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) 14px auto var(--vd-tlh,34%) auto}
+html.ph #vd .vd-main{display:contents}
+html.ph #vd .vd-top{grid-row:1;grid-column:1;padding:4px 6px;gap:5px} html.ph #vd .vd-main>.vd-center{grid-row:2;grid-column:1;order:0;min-height:0;display:flex;flex-direction:column} html.ph #vd .vd-stagewrap{flex:1 1 0;aspect-ratio:auto;min-height:0}
+html.ph #vd #vd-tlgrip{grid-row:3;grid-column:1} html.ph #vd .vd-tools{grid-row:4;grid-column:1;flex-wrap:nowrap;overflow-x:auto;padding:4px 6px;scrollbar-width:none} html.ph #vd .vd-tools>*{flex:none} html.ph #vd .vd-tools .vd-sp{display:none}
+html.ph #vd .vd-tl{grid-row:5;grid-column:1;min-height:0}
+html.ph #vd .vd-main>.vd-rail{grid-row:6;grid-column:1;order:0;flex-direction:row;overflow-x:auto;padding:2px;scrollbar-width:none;border-top:1px solid var(--vd-line)} html.ph #vd .vd-rail button{flex:0 0 auto;min-width:66px;min-height:50px}
+html.ph #vd .vd-vgrip,html.ph #vd-tgl-left,html.ph #vd-tgl-right,html.ph #vd .vd-top>.vd-cvs,html.ph #vd .vd-vz,html.ph #vd .vd-speed,html.ph #vd .vd-sec1,html.ph #vd .vd-jbtn,html.ph #vd-name,html.ph #vd [data-tact=lock],html.ph #vd [data-tact=mag],html.ph #vd .vd-tgrip,html.ph #vd .vd-twh{display:none!important}
+html.ph #vd .vd-search{display:none} html.ph.ph-find #vd .vd-search{display:block;position:fixed;z-index:80;left:calc(var(--sl) + 6px);right:calc(var(--sr) + 6px);top:calc(var(--st) + 4px);max-width:none;background:var(--vd-panel)} html.ph #vd .vd-sres{width:100%;max-width:none;max-height:50vh}
+html.ph #vd .vd-main>.vd-left,html.ph #vd .vd-main>.vd-insp{grid-row:3/6;grid-column:1;order:0;z-index:20;max-height:none;border:0;border-top:1px solid var(--vd-line);border-radius:14px 14px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.5);background:var(--vd-panel);position:absolute;inset:-7vh 0 0 0;width:auto}
+html.ph #vd .vd-pane{max-height:none} html.ph #vd .vd-main>.vd-insp{overflow:auto;padding:26px .7em 1em}
+html.ph .ph-x{display:block;flex:none;width:100%;height:26px;border:0;background:none;padding:0} html.ph .ph-x i{display:block;width:52px;height:5px;margin:8px auto;border-radius:3px;background:#64748b}
+html.ph #ph-inspx{background:var(--vd-panel);border-radius:14px 14px 0 0;grid-row:3;grid-column:1;z-index:21;position:absolute;inset:-7vh 0 auto 0} html.ph #vd .vd.vd-noright #ph-inspx{display:none}
+html #vd .vd-thead{width:var(--ph-head);flex-basis:var(--ph-head)} html.ph #vd .vd-thead{padding:.2em .3em} html.ph #vd .vd-tname{font-size:.72em}
+html.ph #vd .vd-transport{flex-wrap:nowrap;gap:3px;padding:2px 6px 4px;position:relative;padding-top:22px!important;justify-content:space-between} html.ph #vd .vd-seek{position:absolute;left:8px;right:8px;top:0;margin:0} html.ph #vd .vd-transport .vd-btn{background:none;border-color:transparent;min-width:36px;padding:.2em} html.ph #vd .vd-transport .vd-play{background:var(--vd-acc);min-width:52px;border-radius:999px} html.ph #vd .vd-snapwrap,html.ph #vd #vd-pvwin,html.ph #vd #vd-fs{flex:none}
+html.ph #vd .vd-pop{max-height:70vh;overflow:auto} html.ph #vd .vd-pop button{min-height:42px}
+html.ph #vd .vd-bin .vd-binlist{max-height:none}
+html.ph #vd .vd-modal{align-items:flex-end;padding:0} html.ph #vd .vd-dlg{width:100%;max-width:none;border-radius:16px 16px 0 0;max-height:92%;padding:1em 1em calc(1em + var(--sb))}
+/* a phone held sideways: the preview on the left, the timeline beside it, the library's tabs down the edge */
+html.ph-l #vd .vd.vd-winmode{grid-template-columns:54px minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:auto auto minmax(0,1fr)}
+html.ph-l #vd .vd-main>.vd-rail{grid-row:1/4;grid-column:1;flex-direction:column;overflow:hidden auto;border:0;border-right:1px solid var(--vd-line)} html.ph-l #vd .vd-rail button{min-width:0;min-height:48px;font-size:.58em}
+html.ph-l #vd .vd-top{grid-column:2/4;padding:2px 6px} html.ph-l #vd .vd-main>.vd-center{grid-row:2/4;grid-column:2} html.ph-l #vd .vd-tools{grid-row:2;grid-column:3;padding:2px 4px} html.ph-l #vd .vd-tl{grid-row:3;grid-column:3} html.ph-l #vd #vd-tlgrip{display:none}
+html.ph-l #vd .vd-main>.vd-left,html.ph-l #vd .vd-main>.vd-insp{grid-row:2/4;grid-column:3/4;inset:0;border-radius:12px 0 0 0} html.ph-l #vd #ph-inspx{grid-row:2/3;grid-column:3/4;inset:0 0 auto 0} html.ph-l #vd .vd-btn{min-height:34px}
+html.ph-l #vd .vd-dlg{width:min(34em,100%);margin:0 auto;max-height:100%} html.ph-l #vd .vd-xvid{max-height:46vh}
+
+/* the app menu and the save sheet (as the other MES apps) */
+#menu{position:fixed;left:50%;transform:translateX(-50%);bottom:0;z-index:2147483601;width:min(30em,100vw);background:#23262d;color:#e9ecf1;border-radius:16px 16px 0 0;box-shadow:0 -6px 28px rgba(0,0,0,.5);padding:.5em 0 calc(var(--sb) + .6em);display:none;max-height:calc(100dvh - var(--st) - 20px);overflow:auto;overscroll-behavior:contain;font-size:16px;line-height:1.3} #menu.open{display:block}
+#menu .h{display:flex;align-items:center;gap:.7em;padding:.6em 1.1em .7em} #menu .h img{width:40px;height:40px;border-radius:9px;flex:none} #menu .h b{display:block;font-size:1.1em} #menu .h span{display:block;font-size:.85em;color:#a9b1be}
+#menu a,#menu button.r{display:flex;align-items:center;width:100%;box-sizing:border-box;padding:.72em 1.1em;color:#e9ecf1;font:inherit;font-weight:600;text-align:left;text-decoration:none;border:0;border-top:1px solid #383d47;background:none} #menu p{margin:0;padding:.8em 1.1em .3em;font-size:.86em;line-height:1.45;color:#a9b1be;border-top:1px solid #383d47} #menu p b{color:#dfe4ec}
+#menu-scrim{position:fixed;inset:0;z-index:2147483600;display:none;background:rgba(0,0,0,.5)} #menu-scrim.open{display:block}
+.app-toast{position:fixed;z-index:2147483647;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + 5em);background:#2c3442;color:#fff!important;padding:.7em 1.1em;border-radius:10px;width:max-content;max-width:90vw;font-size:15px;line-height:1.35;box-shadow:0 4px 16px rgba(0,0,0,.45)}
+#as-scrim{position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;font-size:16px} #as-box{background:#23262d;color:#e9ecf1;width:min(30em,100%);max-height:100%;overflow:auto;border-radius:16px 16px 0 0;padding:.6em .7em calc(var(--sb) + .8em)} #as-box .t{font-size:.92em;color:#c3cad6;text-align:center;padding:.4em .5em .7em;word-break:break-word;line-height:1.35}
+#as-box button{display:block;width:100%;margin:.35em 0;padding:.8em;border-radius:12px;border:0;font:inherit;font-weight:700;background:#343944;color:#e9ecf1} #as-box button.p{background:#e11d48;color:#fff}
+@media (max-height:480px){#as-box button{margin:.22em 0;padding:.55em}#menu a,#menu button.r{padding:.5em 1.1em}}
+/* one row of playback buttons: the time, five steps, full screen */
+html.ph #vd :is(#vd-undo2,#vd-redo2,#vd-split2,.vd-bz,.vd-snapwrap,#vd-tleft,#vd-trrec,[data-tp=start],[data-tp=end],.vd-transport .vd-sp,#vd-fs,#vd-tpreset){display:none!important}
+html.ph #vd .vd-time{flex:0 0 auto;font-size:.74em;display:flex;align-items:center;gap:.3em} html.ph #vd #vd-tin{width:5.6em;min-width:0;padding:.2em;text-align:center;font-size:1em!important;min-height:32px} html.ph #vd .vd-time{order:-1}
+html.ph #vd .vd-tbtns button{min-width:25px} html.ph #vd .vd-tbtns{flex-wrap:nowrap}
+html.ph #vd .vd-toast{bottom:calc(var(--sb) + 64px);width:max-content} html.ph-l #vd .vd-toast{bottom:10px}
+html.ph.ph-kb{--sb:0px} html.ph.ph-kb #vd .vd-main>.vd-rail{display:none} html.ph.ph-kb.ph-sheet:not(.ph-l) #vd :is(.vd-transport,.vd-tools,#vd-tlgrip){visibility:hidden}
+#vd #vd-sync{display:none!important}
+html.ph-l #vd #vd-mode,html.ph-l #vd .vd-transport>button:last-of-type{display:none}
+#vd label:has(#vd-ndl){display:none!important}
+#vd #vd-barbtn,#vd .vd-twh,#vd .vd-tgrip,#vd [data-tact=lock],#vd [data-tact=mag]{display:none!important}
+#vd .vd-insp .vd-btn{white-space:normal;max-width:100%}

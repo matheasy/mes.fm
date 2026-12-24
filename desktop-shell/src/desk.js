@@ -18,8 +18,53 @@
 	function samePath(a, b) { function k(s) { s = String(s || "").normalize("NFC").replace(/\\/g, "/"); return s.toLowerCase(); } return !!a && !!b && k(a) === k(b); }
 	P.queryPermission = P.requestPermission = function () { return Promise.resolve("granted"); };
 	P.isSameEntry = function (o) { return o && o.deskPath ? call("same", this.deskPath, o.deskPath) : Promise.resolve(false); };
-	P.getFile = function () { return call("read", this.deskPath).then(function (r) { var f = new File([r.bytes], r.name, { lastModified: r.mtime, type: "" }); f.deskPath = r.path; return f; }); };
-	P.createWritable = function () {   // kept in memory until close(): the file on the disk is never half written
+	P.getFile = function () { if (BIG) return bigFile(this.deskPath); return call("read", this.deskPath).then(function (r) { var f = new File([r.bytes], r.name, { lastModified: r.mtime, type: "" }); f.deskPath = r.path; return f; }); };
+	/* "bigFiles" apps (video): a File that stays on the disk (the shell puts it into a hidden file box), and writing piece by piece */
+	var BIG = !!(window.MESDeskApp && window.MESDeskApp.bigFiles), boxN = 0;
+	function bigFile(path) {
+		return new Promise(function (res, rej) {
+			var i = document.createElement("input"), done = function () { i.remove(); }; i.type = "file"; i.id = "desk-file-" + (++boxN); i.hidden = true; document.body.appendChild(i);
+			i.onchange = function () { var f = i.files[0]; done(); if (f) res(f); else rej(new Error("The file could not be opened.")); };
+			call("file", path, "#" + i.id).catch(function (e) { done(); rej(e); });
+		});
+	}
+	function bigWritable(path) {
+		var MAX = 8388608, id = 0, buf = null, at0 = 0, len = 0, at = 0, q = Promise.resolve(), over = false;
+		function flush() { if (!len) return Promise.resolve(); var b = buf.subarray(0, len), p0 = at0; buf = null; len = 0; return (id ? Promise.resolve(id) : call("wopen", path)).then(function (x) { id = x; return call("wwrite", id, p0, b); }); }
+		function put(u, pos) {   // small neighbouring pieces go out together
+			if (len && (pos !== at0 + len || len + u.length > MAX)) return flush().then(function () { return put(u, pos); });
+			if (u.length >= MAX) return (id ? Promise.resolve(id) : call("wopen", path)).then(function (x) { id = x; return call("wwrite", id, pos, u); });
+			if (!buf) { buf = new Uint8Array(MAX); at0 = pos; } buf.set(u, len); len += u.length; return Promise.resolve();
+		}
+		function take(d) {
+			var w = d && !(d instanceof Blob) && d.type, x = w ? d.data : d;
+			if (w === "seek") { at = d.position; return Promise.resolve(); } if (w === "truncate") return Promise.resolve();
+			var pos = w && d.position != null ? d.position : at;
+			if (x instanceof Blob) { var o = 0; at = pos + x.size; return (function step() { if (o >= x.size) return; var from = o; o += MAX; return x.slice(from, o).arrayBuffer().then(function (b) { return put(new Uint8Array(b), pos + from); }).then(step); })() || Promise.resolve(); }
+			var u = typeof x === "string" ? new TextEncoder().encode(x) : x instanceof Uint8Array ? x : x.buffer ? new Uint8Array(x.buffer, x.byteOffset, x.byteLength) : new Uint8Array(x); at = pos + u.length; return put(u.slice(), pos);
+		}
+		function job(f) { var r = q.then(f); q = r; r.catch(function () { }); return r; }
+		var W = window.FileSystemWritableFileStream ? Object.create(FileSystemWritableFileStream.prototype) : {}, fns = {   // mp4-muxer only takes the real class
+			write: function (d) { return job(function () { return take(d); }); }, seek: function (n) { return job(function () { at = n; }); }, truncate: function () { return q; },
+			abort: function () { over = true; buf = null; len = 0; return q.catch(function () { }).then(function () { return id ? call("wabort", id) : null; }); },
+			close: function () { return job(function () {
+				if (over) throw new DOMException("closed", "InvalidStateError"); over = true;
+				if (!id && at0 === 0) return call("write", path, buf ? buf.subarray(0, len) : new Uint8Array(0));   // small: the careful way that keeps the old file until the new one is complete
+				return flush().then(function () { return call("wclose", id); });
+			}).then(function () { }, function (e) { if (id) call("wabort", id).catch(function () { }); throw e; }); }
+		};
+		Object.keys(fns).forEach(function (k) { Object.defineProperty(W, k, { value: fns[k] }); }); return Promise.resolve(W);
+	}
+	/* every "choose a file" button opens the program's own dialog */
+	if (BIG) {
+		var click0 = HTMLInputElement.prototype.click;
+		HTMLInputElement.prototype.click = function () {
+			if (this.type !== "file") return click0.call(this); if (!this.id) this.id = "desk-box-" + (++boxN); this.value = "";
+			var ac = this.accept.split(",").map(function (x) { return x.trim().toLowerCase(); }), ex = /\*/.test(this.accept) ? [] : ac.filter(function (x) { return x[0] === "."; }).map(function (x) { return x.slice(1); });
+			call("fill", "#" + this.id, this.multiple, ex, "").catch(function (e) { (A && A.toast || alert)(String(e && e.message || e)); });
+		};
+	}
+	P.createWritable = function () { if (BIG) return bigWritable(this.deskPath);   // kept in memory until close(): the file on the disk is never half written
 		var path = this.deskPath, parts = [], at = 0, open = true;
 		function put(d) {
 			if (d && d.type && d.type !== "write" && !(d instanceof Blob)) { if (d.type === "seek") at = d.position; else if (d.type === "truncate" && d.size === 0) { parts = []; at = 0; } return Promise.resolve(); }
@@ -47,7 +92,7 @@
 	/* a handle read back from IndexedDB is a plain copy of its fields: give it its functions again */
 	(function () {
 		var d = Object.getOwnPropertyDescriptor(IDBRequest.prototype, "result");
-		Object.defineProperty(IDBRequest.prototype, "result", { configurable: true, enumerable: true, get: function () { var v = d.get.call(this); if (v && typeof v === "object" && v.deskPath && Object.getPrototypeOf(v) === Object.prototype) Object.setPrototypeOf(v, P); return v; } });
+		Object.defineProperty(IDBRequest.prototype, "result", { configurable: true, enumerable: true, get: function () { var v = d.get.call(this); function plain(x) { return x && typeof x === "object" && x.deskPath && x.kind && Object.getPrototypeOf(x) === Object.prototype; } if (plain(v)) Object.setPrototypeOf(v, P); else if (v && plain(v.h)) Object.setPrototypeOf(v.h, P); return v; } });
 	})();
 	window.close = function () { call("close"); };
 	window.prompt = function (t, v) { return B.prompt(t == null ? "" : String(t), v == null ? "" : String(v)); };
@@ -74,6 +119,7 @@
 		var name = p.split(/[\\/]/).pop();
 		return call("which", p).then(function (q) { return A.isOpen ? A.isOpen(q) : null; }).then(function (there) {
 			if (there) return A.show(there);
+			if (A.openPath) { lastPath = p; return A.openPath(p, name); }   // big files: never read as a whole
 			return call("read", p).then(function (r) {
 				lastPath = p; var h = new Handle("file", r.path, r.name), T = api();
 				return Promise.resolve(A.open(r.bytes, r.name, h)).then(function (d) {
@@ -108,7 +154,7 @@
 	}
 	/* a finished file (an export): asks where, beside the document it came from. Resolves to its name, or null when the person cancelled */
 	function saveFile(blob, name) {
-		return call("saveAs", name, near(), true).then(function (r) { if (!r) return null; return blob.arrayBuffer().then(function (b) { return call("write", r.path, new Uint8Array(b)); }).then(function () { return r.name; }); });
+		return call("saveAs", name, near(), true).then(function (r) { if (!r) return null; if (BIG) return bigWritable(r.path).then(function (w) { return w.write(blob).then(w.close); }).then(function () { return r.name; }); return blob.arrayBuffer().then(function (b) { return call("write", r.path, new Uint8Array(b)); }).then(function () { return r.name; }); });
 	}
 	function closeDlg() { var g = document.getElementById("mcl-dlg"); if (g) g.hidden = true; }
 	function saveAs() {
@@ -152,7 +198,7 @@
 
 	window.MESDesk = {
 		samePath: samePath,
-		mac: B.mac, bridge: B, has: function (c) { return !!CMD[c]; }, run: function (c) { return Promise.resolve(CMD[c] && CMD[c]()); }, call: call, Handle: Handle, typing: typing, report: report, closeTab: closeTab, saveFile: saveFile, image: function (u) { return call("image", u).then(function (x) { return new Response(new Blob([x.bytes], { type: x.type }), { headers: { "Content-Type": x.type } }); }); }, other: other, save: save, saveAs: saveAs, openDialog: function () { return call("open"); },
+		mac: B.mac, bridge: B, has: function (c) { return !!CMD[c]; }, run: function (c) { return Promise.resolve(CMD[c] && CMD[c]()); }, call: call, Handle: Handle, bigFile: bigFile, pathOf: function (f) { return B.pathOf(f); }, typing: typing, report: report, closeTab: closeTab, saveFile: saveFile, image: function (u) { return call("image", u).then(function (x) { return new Response(new Blob([x.bytes], { type: x.type }), { headers: { "Content-Type": x.type } }); }); }, other: other, save: save, saveAs: saveAs, openDialog: function () { return call("open"); },
 		/* files dropped on the window: opened like a double-click when they are real files of a kind this app opens */
 		drop: function (files) {
 			var l = [].slice.call(files || []).map(function (f) { return B.pathOf(f); }).filter(Boolean); if (!l.length || !C) return false;

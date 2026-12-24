@@ -113,6 +113,18 @@
 	VE.idbGet = function (store, k) { return db().then(function (d) { return new Promise(function (res, rej) { var r = d.transaction(store).objectStore(store).get(k); r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); }; }); }); };
 	VE.idbPut = function (store, k, v) { return tx(store, "readwrite", function (s) { s.put(v, k); }); };
 	VE.idbDel = function (store, k) { return tx(store, "readwrite", function (s) { s.delete(k); }); };
+	/* The apps (desktop-shell/apps/video, video-app) can keep a reference to a file on the disk instead of a second copy of it:
+	   window.MESVideoHost = { refOf(file) -> something small to store, or null (then the file itself is stored); fileOf(ref, media) -> Promise<File> } */
+	function host() { return window.MESVideoHost || null; }
+	VE.mediaKeep = function (m) { return Promise.resolve(host() && host().refOf ? host().refOf(m.file) : null).catch(function () { return null; }).then(function (ref) { m.ref = ref || null; return VE.idbPut("blobs", "m:" + m.id, ref || m.file); }); };
+	// the stored file of a media item, or null; ref0 = where a project file says it is, tried when nothing is stored
+	VE.mediaStored = async function (id, ref0) {
+		var v = await VE.idbGet("blobs", "m:" + id).catch(function () { return null; });
+		if (v instanceof Blob) return { file: v, ref: null };
+		if (!host() || !host().fileOf) return null;
+		for (var i = 0, l = [v, ref0]; i < 2; i++) if (l[i]) { try { var f = await host().fileOf(l[i]); if (f) { if (!v || i) VE.idbPut("blobs", "m:" + id, l[i]).catch(function () { }); return { file: f, ref: l[i] }; } } catch (e) { /* not there any more */ } }
+		return null;
+	};
 	function binMeta() {
 		return VE.bin.filter(function (m) { return m.state === "ready" || m.state === "working" || m.state === "missing"; }).map(function (m) {   // missing ones too: their names are what relinks them after a reload
 			return { id: m.id, name: m.name, origName: m.origName || "", size: m.size, kind: m.kind, dur: m.dur, w: m.w, h: m.h, fps: m.fps, rot: m.rot || 0, hasAudio: !!m.hasAudio, converted: !!m.converted, note: m.note || "", peaks: m.peaks || null, wave: m.wave || null, thumbTimes: m.thumbTimes || null, thumbW: m.thumbW || 0, thumbH: m.thumbH || 0, origName: m.origName || "", only: !!m.only, use: m.use || null, cur: m.cur || null, pz: m.pz || null, sc: (m.scOv ? m.sc0 : m.sc) || null, s1: (m.scOv ? m.s10 : m.s1) || "" };
@@ -169,7 +181,7 @@
 				}
 				Object.assign(m, { dur: info.dur, w: info.w, h: info.h, fps: info.fps, rot: info.rot, hasAudio: !!info.at, vt: info.vt, at: info.at });
 			}
-			if (fresh) { m.size = m.file.size; VE.idbPut("blobs", "m:" + m.id, m.file).catch(function (e) { VE.emit("notice", "This browser could not keep " + m.name + " for next time (" + (e && e.message || e) + "). It works until you close the tab."); }); }
+			if (fresh) { m.size = m.file.size; VE.mediaKeep(m).catch(function (e) { VE.emit("notice", "This browser could not keep " + m.name + " for next time (" + (e && e.message || e) + "). It works until you close the tab."); }); }
 			m.url = m.url || URL.createObjectURL(m.file);
 			m.state = "ready"; m.status = ""; delete m.err;
 			VE.emit("binItem", m); VE.emit("mediaReady", m); VE.save();
@@ -222,6 +234,8 @@
 				if (done) return; done = true;
 				try {
 					var vt = i.videoTracks[0], at = i.audioTracks[0]; if (!vt) return resolve({ ok: false, why: "no picture" });
+					// a sound track of a kind mp4box does not know (PCM in a .mov): convert, or the video would come in silent without a word
+					if (!at && (mp4.moov.traks || []).some(function (t) { return t.mdia && t.mdia.hdlr && t.mdia.hdlr.handler === "soun"; })) return resolve({ ok: false, why: "the sound format cannot be decoded here" });
 					var vtr = mp4.getTrackById(vt.id), desc = descOf(vtr), sup = null;
 					try { sup = await VideoDecoder.isConfigSupported({ codec: vt.codec, codedWidth: vt.video.width, codedHeight: vt.video.height, description: desc }); } catch (e) { /* ignore */ }
 					if (!sup || !sup.supported) return resolve({ ok: false, why: "the picture format cannot be decoded here" });
@@ -832,7 +846,7 @@
 			VE.hist = new V.History(200); VE.hist.push(JSON.stringify(root));
 			VE.emit("scope"); VE.emit("change", "restore"); VE.emit("bin");
 			for (var j = 0; j < VE.bin.length; j++) {
-				var m = VE.bin[j], f = await VE.idbGet("blobs", "m:" + m.id);
+				var m = VE.bin[j], st = await VE.mediaStored(m.id), f = st && st.file; m.ref = st && st.ref || null;
 				if (!f) { m.state = "missing"; m.status = "Missing: add " + (m.origName || m.name) + " again to relink it."; VE.emit("binItem", m); continue; }
 				m.file = f instanceof File ? f : new File([f], m.name, { type: f.type });
 				VE.prepare(m, false);

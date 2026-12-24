@@ -9,7 +9,7 @@ const all=await api('GET',`apps/${APP}/appStoreVersions?filter[platform]=MAC_OS&
 let v=all.find(x=>x.attributes.versionString===VER)||all.find(x=>['PREPARE_FOR_SUBMISSION','DEVELOPER_REJECTED','REJECTED','METADATA_REJECTED'].includes(st(x)));
 if(v&&DONE.includes(st(v))){console.log(`DONE: ${VER} is submitted (${st(v)}).`);process.exit(0)}
 const busy=all.find(x=>x!==v&&!['READY_FOR_SALE','REPLACED_WITH_NEW_VERSION'].includes(st(x)));if(busy){console.log(`WAIT: ${busy.attributes.versionString} is ${st(busy)}.`);process.exit(0)}
-const build=(await api('GET',`builds?filter[app]=${APP}&filter[version]=${VER}&filter[preReleaseVersion.platform]=MAC_OS&sort=-uploadedDate&limit=1`))[0];
+const build=(await api('GET',`builds?filter[app]=${APP}&filter[version]=${cfg.build||VER}&filter[preReleaseVersion.platform]=MAC_OS&sort=-uploadedDate&limit=1`))[0];
 console.log('build:',build?build.attributes.processingState:'not there yet');if(!APPLY)process.exit(0);
 if(!v)v=await api('POST','appStoreVersions',{type:'appStoreVersions',attributes:{platform:'MAC_OS',versionString:VER,releaseType:'AFTER_APPROVAL'},relationships:{app:{data:{type:'apps',id:APP}}}});
 await api('PATCH','appStoreVersions/'+v.id,{type:'appStoreVersions',id:v.id,attributes:{versionString:VER,copyright:new Date().getFullYear()+' Math Easy Solutions',releaseType:'AFTER_APPROVAL'}});

@@ -445,7 +445,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#vd .vd-tname {font-size:0.8em;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:text;} #vd .vd-tbtns {display:flex;gap:1px;flex-wrap:wrap;} #vd .vd-tsub {font-size:0.68em;color:var(--vd-dim);}
 	#vd .vd-tbtns svg {vertical-align:middle;}
 	#vd .vd-rgrip {position:absolute;left:0;right:0;top:-3px;height:7px;cursor:row-resize;z-index:7;touch-action:none;} #vd .vd-rgrip:hover {background:linear-gradient(transparent 2px,var(--vd-sel) 2px,var(--vd-sel) 4px,transparent 4px);}
-	#vd .vd-tbtns button {background:transparent;border:0;cursor:pointer;font-size:0.85em;min-width:25px;min-height:24px;border-radius:0.3em;padding:0;color:var(--vd-dim);} #vd .vd-tbtns button:hover {background:var(--vd-btnh);} #vd .vd-tbtns button[aria-pressed="true"] {color:var(--vd-acc2);}
+	#vd .vd-tbtns button {background:transparent;border:0;cursor:pointer;font-size:0.85em;min-width:24px;min-height:24px;border-radius:0.3em;padding:0;color:var(--vd-dim);} #vd .vd-tbtns button:hover {background:var(--vd-btnh);} #vd .vd-tbtns button[aria-pressed="true"] {color:var(--vd-acc2);}
 	#vd .vd-lane {position:relative;flex:1;}
 	#vd .vd-clip {position:absolute;top:2px;bottom:2px;border-radius:5px;overflow:hidden;background:var(--vd-video);border:1px solid rgba(255,255,255,0.25);cursor:grab;touch-action:none;}
 	#vd .vd-clip--audio {background:var(--vd-audio);} #vd .vd-clip--image {background:var(--vd-image);} #vd .vd-clip--text {background:var(--vd-text);} #vd .vd-clip--shape {background:#be123c;}
@@ -853,6 +853,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 
 	/* search box (Ctrl+K): commands, effects, media, clips, words in titles / captions */
 	#vd .vd-search {position:relative;flex:1 1 13em;max-width:22em;min-width:9em;}
+	#vd #vd-binsearch {flex:none;max-width:none;min-width:0;}   /* the media search is in a column: the rule above made it 13em tall */
 	#vd .vd .vd-search input {width:100%;border:1.5px solid var(--vd-acc);border-radius:999px;padding:0.3em 3.6em 0.3em 2em;font-weight:600;}
 	#vd .vd-search input::placeholder {color:var(--vd-fg);opacity:0.7;font-weight:500;} #vd .vd .vd-search input:focus {outline:none;box-shadow:0 0 0 3px rgba(225,29,72,0.4);}
 	#vd .vd-search-i {position:absolute;left:0.65em;top:50%;transform:translateY(-50%);color:var(--vd-fg);opacity:0.85;pointer-events:none;}
@@ -1590,6 +1591,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<input type="file" id="vd-projfile" hidden accept=".mesvideo,application/json">
 		</div>
 
+		<div class="mes-deskcard" data-desktop-app="video" data-name="MES Video Editor" hidden>MES Video Editor is this page as a program for your computer: exports go straight into a file, projects open with a double-click, videos stay where they are on your disk, and it works without the internet.</div>
 		<div class="tu-seo">
 			<h2>A free video editor in your browser</h2>
 			<dl>
@@ -1605,7 +1607,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<dt>How the export works</dt><dd>Every frame is decoded with your computer's video decoder (WebCodecs), drawn with the titles and overlays, and encoded again with its H.264 encoder, usually on the graphics chip; the sound is mixed and encoded to AAC. In Chrome, Edge and Brave (with the File System Access API on) the MP4 can be written straight to disk, so even long exports do not fill the memory.</dd>
 				<dt>Animations, like Camtasia</dt><dd>Open <b>Animations</b> in the library: zoom in or out, <b>zoom-n-pan</b> to a box you draw on the preview, slide in and out, fade, scale, pop in, spin or a custom move. Each one is an arrow on the clip in the timeline: drag it to move it, drag its ends to change how long it takes, and pick the easing in the properties. Put the playhead at the end of an animation and drag the clip, its corner or its turn handle in the preview to change where it ends up. Animations work on videos, pictures and titles, go into the export exactly as you see them, and are saved in the project.</dd>
 				<dt>See the whole frame</dt><dd>The preview shows the frame with a grey margin around it: anything that hangs over the edge is drawn there, darkened, so you can see what is cut off. Zoom out to see more, zoom in to check the edges (Ctrl + wheel, pinch, or the zoom menu), drag the grey area to move around, and press Fit to see it all again. Fit and the zoom are in the bar under the preview too, also when the floating buttons are hidden with their arrow. Guides show the title-safe and action-safe areas.</dd>
-				<dt>Limits of this version</dt><dd>No green screen or cursor effects yet, and the speed change also changes the pitch of the sound. The compressor works on 10 ms steps, so it evens out speech rather than catching every single sharp peak (the export's limiter stops clipping). Firefox and Safari cannot export (no H.264 encoder there yet); use Chrome, Edge or Brave on a computer.</dd>
+				<dt>Limits of this version</dt><dd>No green screen or cursor effects yet, and the speed change also changes the pitch of the sound. The compressor works on 10 ms steps, so it evens out speech rather than catching every single sharp peak (the export's limiter stops clipping). Exporting works in Chrome, Edge, Brave and Safari 26 or newer; Firefox has no H.264 encoder yet.</dd>
 			</dl>
 			<h2>Is it private?</h2>
 			<p>Yes. Your videos, sound and pictures stay on your computer; nothing is uploaded to mes.fm or anywhere else. The only downloads are the open-source libraries the editor uses (mp4box.js, mp4-muxer, and ffmpeg.wasm when a file needs converting) and the noise-removal model the first time you use it.</p>
@@ -1678,7 +1680,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/key-names.js?v=1" defer></script><script src="/main_js/tab-progress.js?v=1" defer></script><script src="/main_js/cloud-files.js?v=5" defer></script><script src="/main_js/select-search.js?v=1" defer></script><script src="/main_js/mic-pick.js?v=1" defer></script><script src="/main_js/vfx.js?v=1" defer></script><script src="/main_js/shader-art.js?v=1" defer></script><script src="/video/js/video.js?v=124" defer></script>
+	<script src="/main_js/desktop-card.js?v=1" defer></script><script src="/main_js/key-names.js?v=1" defer></script><script src="/main_js/tab-progress.js?v=1" defer></script><script src="/main_js/cloud-files.js?v=5" defer></script><script src="/main_js/select-search.js?v=1" defer></script><script src="/main_js/mic-pick.js?v=1" defer></script><script src="/main_js/vfx.js?v=1" defer></script><script src="/main_js/shader-art.js?v=1" defer></script><script src="/video/js/video.js?v=125" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

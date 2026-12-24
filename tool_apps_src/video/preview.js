@@ -30,6 +30,9 @@
 		mg.connect(a.destination);
 		chanNodes[k] = { ctx: a, input: inp }; return inp;
 	}
+	// Safari and every iPhone browser read only the description of a file until load() is asked for: the preview stayed black
+	var WEBKIT = /AppleWebKit/.test(navigator.userAgent) && !/Chrom(e|ium)|Android/.test(navigator.userAgent);
+	function fetchNow(el) { if (WEBKIT) try { el.load(); } catch (e) { /* ignore */ } }
 	function connect(e) { if (!ac || e.gain) return; try { e.node = ac.createMediaElementSource(e.el); e.gain = ac.createGain(); e.gain.gain.value = 0; e.node.connect(e.gain).connect(ac.destination); } catch (x) { /* already connected */ } }
 	function elFor(c) {
 		var e = els[c.id], m = VE.media(c.media), now = performance.now();
@@ -48,7 +51,7 @@
 		var el = document.createElement(c.type === "audio" ? "audio" : "video");
 		el.preload = "auto"; el.playsInline = true; el.muted = false; el.preservesPitch = false; el.src = m.url;
 		el.addEventListener("seeked", draw); el.addEventListener("loadeddata", draw); el.addEventListener("error", function () { setTimeout(function () { if (els[c.id] && els[c.id].el === el) { sync(); draw(); } }, 50); });
-		e = els[c.id] = { el: el, media: c.media, used: performance.now() };
+		e = els[c.id] = { el: el, media: c.media, used: performance.now() }; fetchNow(el);
 		connect(e);
 		return e;
 	}
@@ -235,7 +238,7 @@
 	var cleanUrls = {};
 	function cleanEl(a, c, cp, from, now, off, len) {
 		var url = cleanUrls[c.clean.key] || (cleanUrls[c.clean.key] = URL.createObjectURL(new Blob([V.wav16(cp.ch, cp.rate)], { type: "audio/wav" })));
-		var el = new Audio(); el.preload = "auto"; el.src = url; el.preservesPitch = true; el.playbackRate = Math.max(0.0625, Math.min(16, (c.speed || 1) * P.rate));
+		var el = new Audio(); el.preload = "auto"; el.src = url; fetchNow(el); el.preservesPitch = true; el.playbackRate = Math.max(0.0625, Math.min(16, (c.speed || 1) * P.rate));
 		var sn = a.createMediaElementSource(el), gain = a.createGain(); gain.gain.value = 0; sn.connect(gain).connect(chanIn(a, c.ch));
 		var timer = setTimeout(function () { el.currentTime = off; var pp = el.play(); if (pp && pp.catch) pp.catch(function () { }); }, Math.max(0, (from - now) / P.rate * 1000));
 		cleanNodes.push({ id: c.id, gain: gain, el: el, cs: c.speed || 1, node: { stop: function () { clearTimeout(timer); el.pause(); el.removeAttribute("src"); }, disconnect: function () { sn.disconnect(); } } });
@@ -251,7 +254,7 @@
 		function make(k) {
 			var s0 = k * ELSEG, s1 = Math.min(dur, s0 + ELSEG), i0 = Math.round(s0 * cp.rate), i1 = Math.round(s1 * cp.rate);
 			var url = URL.createObjectURL(new Blob([V.wav16(cp.ch.map(function (x) { return x.subarray(i0, i1); }), cp.rate)], { type: "audio/wav" }));
-			var el = new Audio(); el.preload = "auto"; el.src = url; el.preservesPitch = true; el.mozPreservesPitch = true; el.webkitPreservesPitch = true; el.playbackRate = rate;
+			var el = new Audio(); el.preload = "auto"; el.src = url; fetchNow(el); el.preservesPitch = true; el.mozPreservesPitch = true; el.webkitPreservesPitch = true; el.playbackRate = rate;
 			var sn = a.createMediaElementSource(el); sn.connect(gain);
 			var sg = { k: k, s0: s0, s1: s1, el: el, sn: sn, url: url };
 			el.addEventListener("ended", function () { if (e.dead) return; var nx = e.segs.filter(function (q) { return q.k === k + 1; })[0]; if (nx && nx.s0 < end - 1e-3) { nx.el.currentTime = 0; play(nx); } drop(sg); });
@@ -410,6 +413,7 @@
 		dpr = d; draw();
 	}
 	P.fit = fit;
+	P.rect = function () { return { x: view.ox, y: view.oy, w: VE.P.w * view.k, h: VE.P.h * view.k }; };   // where the frame is on the preview's canvas
 	if (window.ResizeObserver) { var ro = new ResizeObserver(function () { fit(); }); ro.observe(wrap); var tb = wrap.parentNode && wrap.parentNode.querySelector(".vd-transport"); if (tb) ro.observe(tb); } else window.addEventListener("resize", fit);
 	// how far down the zoom bar reaches inside the stage (CSS px)
 	function clearTop() { var bar = document.getElementById("vd-vz"); if (!bar || bar.offsetParent === null) return 0; var a = bar.getBoundingClientRect(), b = wrap.getBoundingClientRect(); return Math.max(0, a.bottom - b.top + 6); }

@@ -3163,6 +3163,18 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	VE.idbGet = function (store, k) { return db().then(function (d) { return new Promise(function (res, rej) { var r = d.transaction(store).objectStore(store).get(k); r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); }; }); }); };
 	VE.idbPut = function (store, k, v) { return tx(store, "readwrite", function (s) { s.put(v, k); }); };
 	VE.idbDel = function (store, k) { return tx(store, "readwrite", function (s) { s.delete(k); }); };
+	/* The apps (desktop-shell/apps/video, video-app) can keep a reference to a file on the disk instead of a second copy of it:
+	   window.MESVideoHost = { refOf(file) -> something small to store, or null (then the file itself is stored); fileOf(ref, media) -> Promise<File> } */
+	function host() { return window.MESVideoHost || null; }
+	VE.mediaKeep = function (m) { return Promise.resolve(host() && host().refOf ? host().refOf(m.file) : null).catch(function () { return null; }).then(function (ref) { m.ref = ref || null; return VE.idbPut("blobs", "m:" + m.id, ref || m.file); }); };
+	// the stored file of a media item, or null; ref0 = where a project file says it is, tried when nothing is stored
+	VE.mediaStored = async function (id, ref0) {
+		var v = await VE.idbGet("blobs", "m:" + id).catch(function () { return null; });
+		if (v instanceof Blob) return { file: v, ref: null };
+		if (!host() || !host().fileOf) return null;
+		for (var i = 0, l = [v, ref0]; i < 2; i++) if (l[i]) { try { var f = await host().fileOf(l[i]); if (f) { if (!v || i) VE.idbPut("blobs", "m:" + id, l[i]).catch(function () { }); return { file: f, ref: l[i] }; } } catch (e) { /* not there any more */ } }
+		return null;
+	};
 	function binMeta() {
 		return VE.bin.filter(function (m) { return m.state === "ready" || m.state === "working" || m.state === "missing"; }).map(function (m) {   // missing ones too: their names are what relinks them after a reload
 			return { id: m.id, name: m.name, origName: m.origName || "", size: m.size, kind: m.kind, dur: m.dur, w: m.w, h: m.h, fps: m.fps, rot: m.rot || 0, hasAudio: !!m.hasAudio, converted: !!m.converted, note: m.note || "", peaks: m.peaks || null, wave: m.wave || null, thumbTimes: m.thumbTimes || null, thumbW: m.thumbW || 0, thumbH: m.thumbH || 0, origName: m.origName || "", only: !!m.only, use: m.use || null, cur: m.cur || null, pz: m.pz || null, sc: (m.scOv ? m.sc0 : m.sc) || null, s1: (m.scOv ? m.s10 : m.s1) || "" };
@@ -3219,7 +3231,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 				}
 				Object.assign(m, { dur: info.dur, w: info.w, h: info.h, fps: info.fps, rot: info.rot, hasAudio: !!info.at, vt: info.vt, at: info.at });
 			}
-			if (fresh) { m.size = m.file.size; VE.idbPut("blobs", "m:" + m.id, m.file).catch(function (e) { VE.emit("notice", "This browser could not keep " + m.name + " for next time (" + (e && e.message || e) + "). It works until you close the tab."); }); }
+			if (fresh) { m.size = m.file.size; VE.mediaKeep(m).catch(function (e) { VE.emit("notice", "This browser could not keep " + m.name + " for next time (" + (e && e.message || e) + "). It works until you close the tab."); }); }
 			m.url = m.url || URL.createObjectURL(m.file);
 			m.state = "ready"; m.status = ""; delete m.err;
 			VE.emit("binItem", m); VE.emit("mediaReady", m); VE.save();
@@ -3272,6 +3284,8 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 				if (done) return; done = true;
 				try {
 					var vt = i.videoTracks[0], at = i.audioTracks[0]; if (!vt) return resolve({ ok: false, why: "no picture" });
+					// a sound track of a kind mp4box does not know (PCM in a .mov): convert, or the video would come in silent without a word
+					if (!at && (mp4.moov.traks || []).some(function (t) { return t.mdia && t.mdia.hdlr && t.mdia.hdlr.handler === "soun"; })) return resolve({ ok: false, why: "the sound format cannot be decoded here" });
 					var vtr = mp4.getTrackById(vt.id), desc = descOf(vtr), sup = null;
 					try { sup = await VideoDecoder.isConfigSupported({ codec: vt.codec, codedWidth: vt.video.width, codedHeight: vt.video.height, description: desc }); } catch (e) { /* ignore */ }
 					if (!sup || !sup.supported) return resolve({ ok: false, why: "the picture format cannot be decoded here" });
@@ -3882,7 +3896,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 			VE.hist = new V.History(200); VE.hist.push(JSON.stringify(root));
 			VE.emit("scope"); VE.emit("change", "restore"); VE.emit("bin");
 			for (var j = 0; j < VE.bin.length; j++) {
-				var m = VE.bin[j], f = await VE.idbGet("blobs", "m:" + m.id);
+				var m = VE.bin[j], st = await VE.mediaStored(m.id), f = st && st.file; m.ref = st && st.ref || null;
 				if (!f) { m.state = "missing"; m.status = "Missing: add " + (m.origName || m.name) + " again to relink it."; VE.emit("binItem", m); continue; }
 				m.file = f instanceof File ? f : new File([f], m.name, { type: f.type });
 				VE.prepare(m, false);
@@ -3945,6 +3959,9 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		mg.connect(a.destination);
 		chanNodes[k] = { ctx: a, input: inp }; return inp;
 	}
+	// Safari and every iPhone browser read only the description of a file until load() is asked for: the preview stayed black
+	var WEBKIT = /AppleWebKit/.test(navigator.userAgent) && !/Chrom(e|ium)|Android/.test(navigator.userAgent);
+	function fetchNow(el) { if (WEBKIT) try { el.load(); } catch (e) { /* ignore */ } }
 	function connect(e) { if (!ac || e.gain) return; try { e.node = ac.createMediaElementSource(e.el); e.gain = ac.createGain(); e.gain.gain.value = 0; e.node.connect(e.gain).connect(ac.destination); } catch (x) { /* already connected */ } }
 	function elFor(c) {
 		var e = els[c.id], m = VE.media(c.media), now = performance.now();
@@ -3963,7 +3980,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		var el = document.createElement(c.type === "audio" ? "audio" : "video");
 		el.preload = "auto"; el.playsInline = true; el.muted = false; el.preservesPitch = false; el.src = m.url;
 		el.addEventListener("seeked", draw); el.addEventListener("loadeddata", draw); el.addEventListener("error", function () { setTimeout(function () { if (els[c.id] && els[c.id].el === el) { sync(); draw(); } }, 50); });
-		e = els[c.id] = { el: el, media: c.media, used: performance.now() };
+		e = els[c.id] = { el: el, media: c.media, used: performance.now() }; fetchNow(el);
 		connect(e);
 		return e;
 	}
@@ -4150,7 +4167,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	var cleanUrls = {};
 	function cleanEl(a, c, cp, from, now, off, len) {
 		var url = cleanUrls[c.clean.key] || (cleanUrls[c.clean.key] = URL.createObjectURL(new Blob([V.wav16(cp.ch, cp.rate)], { type: "audio/wav" })));
-		var el = new Audio(); el.preload = "auto"; el.src = url; el.preservesPitch = true; el.playbackRate = Math.max(0.0625, Math.min(16, (c.speed || 1) * P.rate));
+		var el = new Audio(); el.preload = "auto"; el.src = url; fetchNow(el); el.preservesPitch = true; el.playbackRate = Math.max(0.0625, Math.min(16, (c.speed || 1) * P.rate));
 		var sn = a.createMediaElementSource(el), gain = a.createGain(); gain.gain.value = 0; sn.connect(gain).connect(chanIn(a, c.ch));
 		var timer = setTimeout(function () { el.currentTime = off; var pp = el.play(); if (pp && pp.catch) pp.catch(function () { }); }, Math.max(0, (from - now) / P.rate * 1000));
 		cleanNodes.push({ id: c.id, gain: gain, el: el, cs: c.speed || 1, node: { stop: function () { clearTimeout(timer); el.pause(); el.removeAttribute("src"); }, disconnect: function () { sn.disconnect(); } } });
@@ -4166,7 +4183,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		function make(k) {
 			var s0 = k * ELSEG, s1 = Math.min(dur, s0 + ELSEG), i0 = Math.round(s0 * cp.rate), i1 = Math.round(s1 * cp.rate);
 			var url = URL.createObjectURL(new Blob([V.wav16(cp.ch.map(function (x) { return x.subarray(i0, i1); }), cp.rate)], { type: "audio/wav" }));
-			var el = new Audio(); el.preload = "auto"; el.src = url; el.preservesPitch = true; el.mozPreservesPitch = true; el.webkitPreservesPitch = true; el.playbackRate = rate;
+			var el = new Audio(); el.preload = "auto"; el.src = url; fetchNow(el); el.preservesPitch = true; el.mozPreservesPitch = true; el.webkitPreservesPitch = true; el.playbackRate = rate;
 			var sn = a.createMediaElementSource(el); sn.connect(gain);
 			var sg = { k: k, s0: s0, s1: s1, el: el, sn: sn, url: url };
 			el.addEventListener("ended", function () { if (e.dead) return; var nx = e.segs.filter(function (q) { return q.k === k + 1; })[0]; if (nx && nx.s0 < end - 1e-3) { nx.el.currentTime = 0; play(nx); } drop(sg); });
@@ -4325,6 +4342,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		dpr = d; draw();
 	}
 	P.fit = fit;
+	P.rect = function () { return { x: view.ox, y: view.oy, w: VE.P.w * view.k, h: VE.P.h * view.k }; };   // where the frame is on the preview's canvas
 	if (window.ResizeObserver) { var ro = new ResizeObserver(function () { fit(); }); ro.observe(wrap); var tb = wrap.parentNode && wrap.parentNode.querySelector(".vd-transport"); if (tb) ro.observe(tb); } else window.addEventListener("resize", fit);
 	// how far down the zoom bar reaches inside the stage (CSS px)
 	function clearTop() { var bar = document.getElementById("vd-vz"); if (!bar || bar.offsetParent === null) return 0; var a = bar.getBoundingClientRect(), b = wrap.getBoundingClientRect(); return Math.max(0, a.bottom - b.top + 6); }
@@ -5136,6 +5154,30 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	var V = VE.V;
 
 	/* ---------- frames of one clip, in order ---------- */
+	// Safari / iPhone: the AAC header comes wrapped in an MPEG-4 "ES descriptor"; written into the file like that, no player finds the sound. This takes the real
+	// header (tag 5) out of it.
+	function plainAac(meta) {
+		var d = meta && meta.decoderConfig && meta.decoderConfig.description; if (!d) return meta;
+		var u = d instanceof ArrayBuffer ? new Uint8Array(d) : new Uint8Array(d.buffer, d.byteOffset, d.byteLength), p = 0; if (u[0] !== 3) return meta;
+		function len() { var n = 0, b; do { b = u[p++]; n = n * 128 + (b & 127); } while (b & 128 && p < u.length); return n; }
+		p = 1; len(); var fl = u[p + 2]; p += 3; if (fl & 128) p += 2; if (fl & 64) p += 1 + u[p]; if (fl & 32) p += 2;
+		if (u[p] !== 4) return meta; p++; len(); p += 13; if (u[p] !== 5) return meta; p++; var n = len();
+		return Object.assign({}, meta, { decoderConfig: Object.assign({}, meta.decoderConfig, { description: u.slice(p, p + n) }) });
+	}
+	VE.plainAac = plainAac;
+	// Safari / iPhone write the whole memory block behind a part of an array (15 MB of zeros after a short video, damage in a long one): give it exact copies
+	function exact(w) {
+		return Object.create(w, { write: { value: function (x) { var d = x && x.data; return w.write(d && ArrayBuffer.isView(d) && d.byteLength !== d.buffer.byteLength ? { type: x.type, position: x.position, data: d.slice() } : x); } } });   // the stream itself stays as it is (the desktop app's is locked)
+	}
+	// Android's browser engine loses a decoded frame on a canvas as soon as a filled path (a title's box) is drawn over it: the clip was black behind the title
+	// in the exported file, though right in the preview. A copy of the frame in an ordinary canvas in memory stays. keep = where the canvas is kept (the reader).
+	var ANDROID = /Android/i.test(navigator.userAgent);
+	function steady(f, keep) {
+		if (!ANDROID || !f || typeof VideoFrame === "undefined" || !(f instanceof VideoFrame)) return f;
+		if (keep.cv && keep.cvOf === f) return keep.cv;
+		var w = f.displayWidth, h = f.displayHeight, c = keep.cv; if (!c || c.width !== w || c.height !== h) { c = keep.cv = document.createElement("canvas"); c.width = w; c.height = h; keep.cx = c.getContext("2d", { willReadFrequently: true }); }
+		keep.cx.clearRect(0, 0, w, h); keep.cx.drawImage(f, 0, 0, w, h); keep.cvOf = f; return c;
+	}
 	function VReader(m) { this.m = m; this.vt = m.vt; this.frames = []; this.sig = VE.signal(); this.dec = null; this.lastReq = -1; }
 	VReader.prototype.start = function (s) {
 		this.close(); var self = this, vt = this.vt;
@@ -5196,11 +5238,12 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		var cfg = { codec: V.avcCodec(W, H, fps), width: W, height: H, bitrate: V.bitrate(W, H, fps, o.quality), bitrateMode: "variable", framerate: fps, latencyMode: "quality", avc: { format: "avc" } }, sup = null;
 		var hws = ["prefer-hardware", "no-preference", "prefer-software"];
 		for (var q = 0; q < hws.length; q++) { cfg.hardwareAcceleration = hws[q]; try { sup = await VideoEncoder.isConfigSupported(cfg); } catch (e) { sup = null; } if (sup && sup.supported) break; }
+		if (window.MESVideoHost && MESVideoHost.encoder) { var tried = await MESVideoHost.encoder(cfg); sup = tried ? { supported: true, config: tried } : null; }   // the phone app tries the encoder first
 		if (!sup || !sup.supported) throw new Error("This browser cannot make H.264 video at " + W + "×" + H + ". Choose a smaller size.");
 		var hasSound = F.clips.some(function (c) { return VE.hasSound(c); }), aOk = false;
 		if (hasSound && window.AudioEncoder) { try { var as = await AudioEncoder.isConfigSupported({ codec: "mp4a.40.2", sampleRate: RATE, numberOfChannels: 2, bitrate: 192000 }); aOk = !!(as && as.supported); } catch (e) { aOk = false; } }
 		var writable = null, target;
-		if (o.handle) { writable = await o.handle.createWritable(); target = new Mp4Muxer.FileSystemWritableFileStreamTarget(writable); } else target = new Mp4Muxer.ArrayBufferTarget();
+		if (o.handle) { writable = await o.handle.createWritable(); target = new Mp4Muxer.FileSystemWritableFileStreamTarget(exact(writable)); } else target = new Mp4Muxer.ArrayBufferTarget();
 		var mopt = { target: target, video: { codec: "avc", width: W, height: H }, fastStart: o.handle ? false : "in-memory", firstTimestampBehavior: "offset" };
 		if (Math.abs(fps - Math.round(fps)) < 1e-6) mopt.video.frameRate = Math.round(fps);
 		if (aOk) mopt.audio = { codec: "aac", numberOfChannels: 2, sampleRate: RATE };
@@ -5209,9 +5252,10 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		var venc = new VideoEncoder({ output: function (ch, meta) { try { muxer.addVideoChunk(ch, meta); } catch (e) { fail(e); } }, error: fail });
 		venc.configure(sup.config || cfg); venc.addEventListener("dequeue", sig.wake);
 		var aenc = null;
-		if (aOk) { aenc = new AudioEncoder({ output: function (ch, meta) { try { muxer.addAudioChunk(ch, meta); } catch (e) { fail(e); } }, error: fail }); aenc.configure({ codec: "mp4a.40.2", sampleRate: RATE, numberOfChannels: 2, bitrate: 192000 }); }
+		if (aOk) { aenc = new AudioEncoder({ output: function (ch, meta) { try { muxer.addAudioChunk(ch, plainAac(meta)); } catch (e) { fail(e); } }, error: fail }); aenc.configure({ codec: "mp4a.40.2", sampleRate: RATE, numberOfChannels: 2, bitrate: 192000 }); }
 		var canvas = typeof OffscreenCanvas !== "undefined" ? new OffscreenCanvas(W, H) : Object.assign(document.createElement("canvas"), { width: W, height: H });
-		var ctx = canvas.getContext("2d", { alpha: false }); ctx.imageSmoothingQuality = "high";
+		// Android: a canvas in normal memory (see steady) also exports faster there
+		var ctx = canvas.getContext("2d", { alpha: false, willReadFrequently: ANDROID }); ctx.imageSmoothingQuality = "high";
 		var readers = {}, audioPos = 0, total = b - a, keyEvery = Math.max(1, Math.round(fps * 2));
 		async function audioUpTo(tt) {
 			if (!aenc) return;
@@ -5231,7 +5275,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 				for (var j = 0; j < layers.length; j++) {
 					var c = layers[j].clip; if (c.type !== "video") continue;
 					var m = VE.media(c.media), rd = readers[c.id] || (readers[c.id] = new VReader(m));
-					frames[c.id] = await rd.frameAt(Math.min(layers[j].src, Math.max(0, m.dur - 1e-3)));
+					frames[c.id] = steady(await rd.frameAt(Math.min(layers[j].src, Math.max(0, m.dur - 1e-3))), rd);
 				}
 				VE.draw(ctx, W, H, t, function (cl) {
 					var m2 = VE.media(cl.media); if (!m2) return null;
@@ -5285,8 +5329,8 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	VE.snapshot = async function (type, quality) {
 		await VE.ensureFonts(); var p = VE.P, c = document.createElement("canvas"); c.width = p.w; c.height = p.h;
 		var layers = V.layersAt(VE.flat(p), VE.t), frames = {}, readers = [];
-		for (var j = 0; j < layers.length; j++) { var cl = layers[j].clip; if (cl.type !== "video") continue; var m = VE.media(cl.media); if (!m || !m.vt) continue; var rd = new VReader(m); readers.push(rd); frames[cl.id] = await rd.frameAt(layers[j].src); }
-		VE.draw(c.getContext("2d"), p.w, p.h, VE.t, function (cl) { var m = VE.media(cl.media); if (!m) return null; if (m.kind === "image") return { img: m.bitmap, w: m.w, h: m.h }; var f = frames[cl.id]; return f ? { img: f, w: m.w, h: m.h, rot: m.rot || 0 } : null; }, { export: true });
+		for (var j = 0; j < layers.length; j++) { var cl = layers[j].clip; if (cl.type !== "video") continue; var m = VE.media(cl.media); if (!m || !m.vt) continue; var rd = new VReader(m); readers.push(rd); frames[cl.id] = steady(await rd.frameAt(layers[j].src), rd); }
+		VE.draw(c.getContext("2d", { willReadFrequently: ANDROID }), p.w, p.h, VE.t, function (cl) { var m = VE.media(cl.media); if (!m) return null; if (m.kind === "image") return { img: m.bitmap, w: m.w, h: m.h }; var f = frames[cl.id]; return f ? { img: f, w: m.w, h: m.h, rot: m.rot || 0 } : null; }, { export: true });
 		readers.forEach(function (r) { r.close(); });
 		type = type || "image/png";
 		if (type === "image/jpeg") { var o = document.createElement("canvas"); o.width = c.width; o.height = c.height; var ox = o.getContext("2d"); ox.fillStyle = "#000"; ox.fillRect(0, 0, o.width, o.height); ox.drawImage(c, 0, 0); c = o; }
@@ -5324,7 +5368,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		async function getJson(url, ms) {
 			var ac = new AbortController(), t = setTimeout(function () { ac.abort(); }, ms || 30000), r;
 			try { r = await fetch(url, { signal: ac.signal, credentials: "omit" }); if (!r.ok) throw F.err("busy", "The archive did not answer (" + r.status + "). Try again in a minute."); return await r.json(); }
-			catch (e) { if (e.code === "busy") throw e; throw F.err("net", ac.signal.aborted ? "The archive is very slow right now. Try again in a few minutes." : "The archive could not be reached. Check the connection and try again."); }
+			catch (e) { if (e.code === "busy") throw e; throw F.err("net", navigator.onLine === false ? "No internet connection. The old films come from the Internet Archive; everything else in the editor works without it." : ac.signal.aborted ? "The archive is very slow right now. Try again in a few minutes." : "The archive could not be reached. Check the connection and try again."); }
 			finally { clearTimeout(t); }
 		}
 		async function find(o) {
@@ -6586,7 +6630,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	   that same file again (no new name each time). Needs the File System Access API (Chrome, Edge, Opera on a computer; Brave behind
 	   brave://flags/#file-system-access-api); elsewhere every save is a download. The link survives a reload (handle in IndexedDB). */
 	var proj = { h: null, name: "", lm: 0, savedRev: -1 }, FSA = !!window.showSaveFilePicker, rev = 0;
-	VE.on("change", function (label) { rev++; if (label === "restore") { proj.savedRev = rev; cloudRev = rev; } projState(); if (cloud) cloud.changed(vdoc); projAuto(); renderSync(); });
+	VE.on("change", function (label) { rev++; if (label === "restore") { proj.savedRev = rev; cloudRev = rev; proj.restored = true; } projState(); if (cloud) cloud.changed(vdoc); projAuto(); renderSync(); });
 	/* AutoSave to the linked project file (2026-12-15, like /excel): the AutoSave switch next to ☁ Cloud (cloud-files.js, one setting with
 	   the cloud link) writes the .mesvideo 3 s after changes stop; never during a drag, a dialog or an export; a file changed somewhere
 	   else is never overwritten by itself (Ctrl+S asks Keep mine / Open theirs) */
@@ -6600,7 +6644,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 			saveProject(false, true);
 		}, ms || 3000);
 	}   // the autosave coming back is not a new change
-	function projData() { return { format: "mes-video", v: 1, saved: new Date().toISOString(), project: VE.root, media: VE.bin.map(function (m) { return { id: m.id, name: m.name, origName: m.origName || "", size: m.size, kind: m.kind, dur: m.dur, only: !!m.only || undefined, cur: m.cur || undefined, pz: m.pz || undefined, sc: (m.scOv ? m.sc0 : m.sc) || undefined, s1: (m.scOv ? m.s10 : m.s1) || undefined }; }) }; }
+	function projData() { return { format: "mes-video", v: 1, saved: new Date().toISOString(), project: VE.root, media: VE.bin.map(function (m) { return { id: m.id, name: m.name, origName: m.origName || "", size: m.size, kind: m.kind, dur: m.dur, ref: m.ref || undefined, only: !!m.only || undefined, cur: m.cur || undefined, pz: m.pz || undefined, sc: (m.scOv ? m.sc0 : m.sc) || undefined, s1: (m.scOv ? m.s10 : m.s1) || undefined }; }) }; }
 	function projBlob() { return new Blob([JSON.stringify(projData(), null, 1)], { type: "application/json" }); }
 	function projFileName() { return (VE.P.name || "video").replace(/[\\/:*?"<>|]+/g, "-").replace(/(\.mesvideo)+$/i, "") + ".mesvideo"; }
 	function linkProject(h, lm) {
@@ -6709,9 +6753,9 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 			var bin = [];
 			for (var j = 0; j < (d.media || []).length; j++) {
 				var x = d.media[j]; if (keep[x.id]) { bin.push(keep[x.id]); continue; }
-				var blob = await VE.idbGet("blobs", "m:" + x.id).catch(function () { return null; });
+				var st = await VE.mediaStored(x.id, x.ref), blob = st && st.file;
 				var m = Object.assign({}, x, { state: blob ? "working" : "missing", status: blob ? "Opening..." : "Missing: add " + (x.origName || x.name) + " to relink it." });
-				if (blob) m.file = blob instanceof File ? blob : new File([blob], x.name);
+				m.ref = st && st.ref || null; if (blob) m.file = blob instanceof File ? blob : new File([blob], x.name);
 				m.cur = V.cursorClean(x.cur); m.pz = V.cleanPauses(x.pz); m.sc = V.cleanSections(x.sc); m.s1 = String(x.s1 || "").slice(0, 80);
 				bin.push(m);
 			}
@@ -7902,7 +7946,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	async function sendToParallax(m) {
 		var tab = null; try { tab = window.open("about:blank", "_blank"); } catch (e) { tab = null; }
 		try {
-			var blob = m.file || await VE.idbGet("blobs", "m:" + m.id); if (!blob) throw new Error("the picture is not in this browser any more");
+			var blob = m.file || (await VE.mediaStored(m.id) || {}).file; if (!blob) throw new Error("the picture is not in this browser any more");
 			var id = Date.now().toString(36) + Math.random().toString(36).slice(2, 10), db = await handoffDb();
 			await new Promise(function (res, rej) { var t = db.transaction("h", "readwrite"); t.objectStore("h").put({ t: Date.now(), files: [{ name: m.name || "picture.png", type: blob.type || "image/png", blob: blob }] }, id); t.oncomplete = res; t.onerror = function () { rej(t.error); }; });
 			db.close();
@@ -7966,7 +8010,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		};
 	}
 	var dlgClose = null;
-	function dialog(h) { if (dlgClose) { var f0 = dlgClose; dlgClose = null; f0(); } $("vd-dlg").className = "vd-dlg"; $("vd-dlg").innerHTML = h; $("vd-modal").hidden = false; setTimeout(function () { var f = $("vd-dlg").querySelector("select, input, button"); if (f) f.focus(); }, 30); }
+	function dialog(h) { if (dlgClose) { var f0 = dlgClose; dlgClose = null; f0(); } $("vd-dlg").className = "vd-dlg"; $("vd-dlg").innerHTML = h; $("vd-modal").hidden = false; setTimeout(function () { var f = $("vd-dlg").querySelector(matchMedia("(pointer: coarse)").matches ? "button" : "select, input, button"); if (f) f.focus(); }, 30); }
 	function closeDialog() { if (exporting) return; $("vd-modal").hidden = true; if (dlgClose) { var f0 = dlgClose; dlgClose = null; f0(); } }
 	$("vd-modal").addEventListener("click", function (e) { if (e.target === this) closeDialog(); });
 	$("vd-export").onclick = openExport;
@@ -8624,6 +8668,8 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		var sec = Math.round(it.dur || 0), d = !it.dur ? "" : it.dur < 10 ? (Math.round(it.dur * 10) / 10) + " s" : Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0");
 		return '<div class="vd-mur" data-mu="' + esc(it.id) + '"><button type="button" class="vd-btn vd-ico vd-muplay" aria-label="Listen" title="Listen">&#9654;</button><span class="vd-murt"><b title="' + esc(it.title) + '">' + esc(it.title) + "</b><small>" + esc([it.by, d, it.genres.join(", "), it.src].filter(Boolean).join(" · ")) + '</small></span><span class="vd-mulic' + (it.needsCredit ? " is-by" : "") + '" title="' + (it.needsCredit ? "Free to use; give credit (added to the credits below)" : "Free to use, no credit needed") + '">' + esc(it.licName) + '</span><button type="button" class="vd-btn vd-sm vd-primary vd-muadd" title="Put it on the timeline at the playhead">+ Add</button></div>';
 	}
+	// a browser says only "Failed to fetch" / "Load failed" when there is no connection
+	function netMsg(e, what) { return navigator.onLine === false ? "No internet connection. The free library (music, sounds, pictures, old films) is online; everything else in the editor works without it." : e instanceof TypeError ? what + " could not be reached. Check the connection and try again." : e && e.message || String(e); }
 	async function muSearch(more) {
 		var list = $("vd-mu-list"), tok = ++muTok; muPage = more ? muPage + 1 : 1;
 		if (foot) foot.show(MS.kind === "footage"); if (MS.kind === "footage") { muStop(); return; }
@@ -8636,7 +8682,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 				if (!more) list.innerHTML = res.items.length ? "" : '<p class="vd-sub">Nothing found. Try another word or a category.</p>';
 				list.insertAdjacentHTML("beforeend", res.items.map(picRow).join(""));
 				$("vd-mu-more").hidden = !(res.pages > muPage);
-			} catch (e) { if (tok !== muTok) return; if (!more) list.innerHTML = ""; list.insertAdjacentHTML("beforeend", '<p class="vd-sub">' + esc(e && e.code === 429 ? "Too many searches for now (Openverse allows about 100 a minute). Try again in a minute." : e && e.code ? "The picture library did not answer (" + e.code + "). Try again in a moment." : (e.message || String(e))) + "</p>"); }
+			} catch (e) { if (tok !== muTok) return; if (!more) list.innerHTML = ""; list.insertAdjacentHTML("beforeend", '<p class="vd-sub">' + esc(e && e.code === 429 ? "Too many searches for now (Openverse allows about 100 a minute). Try again in a minute." : e && e.code ? "The picture library did not answer (" + e.code + "). Try again in a moment." : netMsg(e, "The free pictures")) + "</p>"); }
 			return;
 		}
 		try {
@@ -8649,7 +8695,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 			if (!its.length && !more) list.innerHTML = '<p class="vd-sub">Nothing found. Try another word or a category.</p>';
 			list.insertAdjacentHTML("beforeend", its.map(muRow).join(""));
 			$("vd-mu-more").hidden = !(j.page_count > muPage);
-		} catch (e) { if (tok !== muTok) return; if (!more) list.innerHTML = ""; list.insertAdjacentHTML("beforeend", '<p class="vd-sub">' + esc(e.message || String(e)) + "</p>"); }
+		} catch (e) { if (tok !== muTok) return; if (!more) list.innerHTML = ""; list.insertAdjacentHTML("beforeend", '<p class="vd-sub">' + esc(netMsg(e, MS.kind === "sound_effect" ? "The free sound effects" : "The free music")) + "</p>"); }
 	}
 	function muCredits() {
 		var c = VE.P.credits || [], t = V.creditsText(VE.P);
@@ -8675,7 +8721,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 			if (!binOnly) VE.tl.placeMedia(m, null, null, VE.t); else VE.commit("Add a picture");
 			muCredits(); btn.textContent = "✓ Added";
 			toast("“" + it.title + "” " + (binOnly ? "added to your media" : "added at the playhead") + (it.needsCredit ? ". Its credit is in “Credits for your video description”." : " (no credit needed)."), 4500);
-		} catch (e) { btn.disabled = false; btn.textContent = label; toast(e.message || String(e), 5000); }
+		} catch (e) { btn.disabled = false; btn.textContent = label; toast(netMsg(e, "The free music, sounds and pictures"), 5000); }
 	}
 	$("vd-mu-list").addEventListener("click", function (e) {
 		var row = e.target.closest(".vd-mur,.vd-mupic"); if (!row) return; var it = muItems[row.getAttribute("data-mu")]; if (!it) return;
@@ -9534,5 +9580,10 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		document.addEventListener("keydown", function (e) { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.key === "k" || e.key === "K") && app.getClientRects().length) { e.preventDefault(); e.stopPropagation(); inp.focus(); inp.select(); } }, true);
 		VE.search = { build: build, open: function (q) { inp.value = q || ""; inp.focus(); run(); } };
 	})();
+	// what the apps need of this page's own functions
+	VE.app = {
+		proj: proj, ui: UI, toast: toast, saveProject: saveProject, askOpenProject: askOpenProject, openProject: openProject, importFiles: importFiles, openExport: openExport, exporting: function () { return exporting; }, cancelExport: function () { if (exporting) exporting.cancel = true; },
+		dirty: function () { return !!proj.h && proj.savedRev !== rev; }, link: linkProject, projText: function () { return JSON.stringify(projData()); }, openText: openProjectText, setWin: setWin, relayout: relayout, menu: function (a) { var b = fm.querySelector('[data-act="' + a + '"]'); if (b) b.click(); }, edit: function (a) { renderEdit(); var b = em.querySelector('[data-ea="' + a + '"]'); if (b) b.click(); }, closeDialog: closeDialog, dialog: dialog
+	};
 	window.MESVideoEditor = VE;   // for testing from the console
 })();

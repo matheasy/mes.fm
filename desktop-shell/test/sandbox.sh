@@ -9,4 +9,4 @@ printf '<?xml version="1.0"?><plist version="1.0"><dict><key>com.apple.security.
 codesign -f --deep -s - --entitlements $T/i.plist "$A" 2>/dev/null; codesign -f -s - --entitlements $T/e.plist "$A" 2>/dev/null
 B="$A/Contents/MacOS/$N"; run() { MES_DESK_HIDDEN=1 "$B" > $T/$1.log 2>&1 & P=$!; sleep 4; kill -0 $P 2>/dev/null && r=yes || r=no; kill -9 $P 2>/dev/null; sleep 1; echo $r }
 echo "starts: $(run 1), after a crash: $(run 2), and again: $(run 3)"; rm -rf $C/tmp/S; mkdir -p $C/tmp
-TMPDIR=$C/tmp/ MES_OPEN="$A" MES_BIN="$B" node apps/$a/test.js | grep -v "^ok"; rm -rf $T $C/tmp/mesdesk-*(N)
+TMPDIR=$C/tmp/ MES_BOX=1 MES_OPEN="$A" MES_BIN="$B" node apps/$a/test.js | grep -v "^ok"; rm -rf $T $C/tmp/mesdesk-*(N)

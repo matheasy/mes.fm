@@ -47,6 +47,9 @@ LIBS = {
     "ort": {"ort/" + n: NPM + "onnxruntime-web@1.22.0/dist/" + n for n in ("ort.all.min.js", "ort-wasm-simd-threaded.jsep.mjs", "ort-wasm-simd-threaded.jsep.wasm")},
     "ag-psd": {"ag-psd.js": NPM + "ag-psd@30.1.1/dist/bundle.js"},
     "modnet": {"modnet.onnx": "https://huggingface.co/Xenova/modnet/resolve/fa2fa546052fba4c08921230a26cc69a333fca12/onnx/model_uint8.onnx"},   # Apache-2.0
+    "mp4box": {"mp4box.all.min.js": NPM + "mp4box@0.5.2/dist/mp4box.all.min.js"},
+    "mediabunny": {"mediabunny.min.mjs": NPM + "mediabunny@1.66.8/dist/bundles/mediabunny.min.mjs"},
+    "transformers": {"transformers/" + n: NPM + "@huggingface/transformers@3.7.6/dist/" + n for n in ("transformers.min.js", "ort-wasm-simd-threaded.jsep.mjs", "ort-wasm-simd-threaded.jsep.wasm")},
     "rnnoise": {"rnnoise.js": NPM + "@shiguredo/rnnoise-wasm@2025.1.5/dist/rnnoise.js"},
 }
 MATHJAX_URL = CDNJS + "mathjax/3.2.2/es5/tex-svg.min.js"
@@ -140,16 +143,17 @@ def bundle(app, cfg):
     shutil.copy(HERE / "apps" / app / "icon.png", www / "icon.png")
 
 
-def build(app):
-    cfg = json.loads((HERE / "apps" / app / "app.json").read_text(encoding="utf-8"))
-    if cfg.get("bundle"):
-        return bundle(app, cfg)
-    spec = importlib.util.spec_from_file_location("app_" + app, HERE / "apps" / app / "build.py")
+def build(app, src=None, www=None, shell=None):
+    """src = the folder with build.py, app.json, page.js; www = where to write; shell = the script that takes desk.js's place (video-app/ builds its phone page with these)"""
+    src = Path(src or HERE / "apps" / app)
+    if json.loads((src / "app.json").read_text(encoding="utf-8")).get("bundle"):
+        return bundle(app, json.loads((src / "app.json").read_text(encoding="utf-8")))
+    spec = importlib.util.spec_from_file_location("app_" + app, src / "build.py")
     A = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(A)
     get = lambda k, d: getattr(A, k, d)
-    cfg = json.loads((HERE / "apps" / app / "app.json").read_text())
-    www = HERE / "out" / app / "www"
+    cfg = json.loads((src / "app.json").read_text())
+    www = Path(www or HERE / "out" / app / "www")
     if www.exists():
         shutil.rmtree(www)
     (www / "js").mkdir(parents=True)
@@ -199,22 +203,25 @@ def build(app):
         if n == own:
             js = patch(js, get("JS", []), f)
         js = local(patch(js, get("SHARED", {}).get(f, []), f))
+        if n == own:
+            js = get("WORDS", lambda t: t)(js)
         (www / "js" / f).write_text(js, encoding="utf-8")
         seen.append(js)
-    for src, dst in get("FILES", []):
+    for f, dst in get("FILES", []):
         (www / dst).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy(SITE / src, www / dst)
+        shutil.copy(SITE / f, www / dst)
     img = SITE / A.SLUG / "img"
     for f in re.findall(r'src="/page/([^"?]+)', tool):
         (www / "page" / f).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(SITE / A.SLUG / f, www / "page" / f)
-    shutil.copy(HERE / "src" / "desk.js", www / "js" / "desk.js")
-    shutil.copy(HERE / "apps" / app / "page.js", www / "js" / "page.js")
+    shutil.copy(shell or HERE / "src" / "desk.js", www / "js" / "desk.js")
+    shutil.copy(src / "page.js", www / "js" / "page.js")
     csp = dict(CSP)
     for k, v in get("CSP", {}).items():
         csp[k] = (csp.get(k, "'self'") + " " + v).strip()
-    public = {k: cfg.get(k) for k in ("id", "name", "docs", "types", "anyFile", "never", "defExt")}
-    order = ["desk.js"] + [n.split("/")[-1] for n in names] + ["page.js"]
+    public = {k: cfg.get(k) for k in ("id", "name", "docs", "types", "anyFile", "never", "defExt", "bigFiles")}
+    order = ["desk.js"] + get("FIRST", []) + [n.split("/")[-1] for n in names] + ["page.js"]
+    tool = get("WORDS", lambda t: t)(tool)
     page = """<!DOCTYPE html>
 <html lang="en" class="mes-desk"><head>
 <meta charset="utf-8">
@@ -234,8 +241,9 @@ def build(app):
 """ % ("; ".join("%s %s" % kv for kv in csp.items()), cfg["name"], css, BASE_CSS + get("CSS", ""), tool, json.dumps(public).replace("</", "<\\/"),
        "\n".join('<script src="/js/%s"></script>' % n for n in order))
     (www / "index.html").write_text(page, encoding="utf-8")
-    shutil.copy(HERE / "apps" / app / "app.json", www / "app.json")
-    shutil.copy(HERE / "apps" / app / "icon.png", www / "icon.png")
+    if not shell:
+        shutil.copy(src / "app.json", www / "app.json")
+        shutil.copy(src / "icon.png", www / "icon.png")
     if hasattr(A, "after"):
         A.after(www)
     bad = [p for p in ("adsbygoogle", "fastcomments", 'src="/main_js/', "googlesyndication", 'href="/main', 'class="tu-seo"') if p in tool]

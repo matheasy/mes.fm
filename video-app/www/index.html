@@ -1,0 +1,1515 @@
+<!DOCTYPE html>
+<html lang="en" class="mes-phone"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' blob: data: https:; font-src 'self' blob: data: https://fonts.gstatic.com; media-src 'self' blob: data: https:; connect-src 'self' blob: data: https:; object-src 'none'; frame-src 'self' blob: data:">
+<title>MES Video Editor</title>
+<link rel="stylesheet" href="/vendor/bootstrap.min.css">
+<style>html, body, div, span, applet, object, iframe, h1, h2, h3, h4, h5, h6, p, blockquote, pre, a, abbr, acronym, address, big, cite, code,del, dfn, em, img,
+ins, kbd, q, s, samp, small, strike, strong, sub, tt, var, u, i, center, dl, dt, dd, ol, ul, li, fieldset, form, label, legend, table, caption, tbody,
+tfoot, thead, tr, th, td, article, aside, canvas, details, embed, figure, figcaption, footer, header, hgroup, menu, nav, output, ruby, section, summary,
+time, mark, audio, video {margin:0;padding:0;border:0;font-size:100%;font-family:Helvetica,Arial,Optima,Sans Pro;vertical-align:baseline;color:#333333;}
+sup {margin:0;padding:0;border:0;font-size:100%;font-family:Helvetica,Arial,Optima,Sans Pro;vertical-align:super;color:black;}
+b {margin:0;padding:0;border:0;font-size:100%;font-family:Helvetica,Arial,Optima,Sans Pro;vertical-align:baseline;}
+/* HTML5 display-role reset for older browsers */
+article, aside, details, figcaption, figure, footer, header, hgroup, menu, nav, section {display:block;}
+body {background-color:#e2e2e2;line-height:1;}
+ol, ul {list-style:none;}
+blockquote, q {quotes:none;}
+blockquote:before, blockquote:after,
+q:before, q:after {content:'';content:none;}
+table {border-collapse:collapse;border-spacing:0;}
+a {text-decoration:none;}
+sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:center;padding:0.5em;background-color:#be123c;color:white;}
+        .button {color:#be123c;border:0.125em solid#be123c;margin:0.7em 0;padding:0.5em 0.2em;text-align:center;-moz-user-select:none; -webkit-user-select:none; -ms-user-select:none; user-select:none; cursor:pointer;}
+        .button--subscribe {line-height:1.2;}
+        .button--share-calc {display: inline-block;padding-left: 1em;padding-right: 1em;margin-top: 0.5em;margin-bottom: 0.5em;}
+        .italic {font-style:italic;}
+        .bold {font-weight:700;}
+        .list {list-style-type:disc;}
+        .list__indent {line-height:1.2;margin-left:2em;margin-top:0.4em;margin-bottom:0.2em;font-size: 0.95em;}
+        .time {font-style:italic;font-weight:100;color:#939393;}
+        .small-text {font-size:0.9em;}
+        .big-text {font-size:1.1em;}
+        .link {color:#be123c; font-weight:700;}
+        .link--dark {color: blue; font-weight: 700;}
+        .link--dark:hover {text-decoration: underline;}
+        .basic-table {margin:1em auto;}
+        .basic-table td, .basic-table th {border: 1px solid black; padding:0.5em 1em; text-align: center;}
+        .basic-table th {background-color: #ededed}
+        .basic-table--full {width:100%;}
+        .sponsored-ad {text-align:right;display:block;font-size:0.7em;margin-bottom:0.3em;font-style:italic;}
+        .box-border {border:0.1em solid#be123c; padding:1em;margin-bottom: 1.2em;}
+        .selected {background-color:#be123c;color:white;}
+        .right-arrow {font-size:2em;vertical-align:middle;margin:0 0.2em;display:inline-block;color:#be123c;}
+        .share-calc-url {border: 2px solid black;font-size:0.9em;display:inline-block;width:15.5em;padding:0.45em 0.8em;font-weight:700;vertical-align:middle;color:#be123c;background-color:#fdc010;}
+        .share-calc-url-container {margin-bottom: 0.5em;display: inline-block;}
+        .scissors-icon {vertical-align:middle;cursor: pointer;}
+        .hide {display:none;}
+        .crypto-container {background-color: #257bb6; padding: 10px; border-radius: 5px;}
+        .crypto-text {color: white; line-height: 1.4; padding: 5px;}.header2 {font-size:1.1em; margin-top:1.3em;margin-bottom:0.5em;}
+.header3 {font-size:1.0em; margin-top:1.0em;margin-bottom:0.3em;}
+.sentence {margin-top:0.5em; margin-bottom:0.5em;line-height:1.5}
+.sentence--indent {margin-left:1.5em;}
+
+.shadow {box-shadow:0.2em 0.2em 0.5em #999999;}
+.link:hover {color:#9f1239;text-decoration:underline; cursor:pointer;}
+
+.outer-container {width:68.25em;margin:0 auto;}
+.inner-container {padding:1em 2em 1em 2em;overflow:hidden;background-color:white;box-shadow:0 0 1em #BBBBBB;}
+.header {position:relative;margin-bottom: 0.7em;}
+.logo-image-container {display:table-cell;}
+.logo {display:block;}
+.logo-text-container {display:table-cell;vertical-align:middle;padding-left:1.5em;}
+.calculator-title-link {display: block;}
+.calculator-title {margin-bottom:0.3em;font-size:1.8em;}
+.tag-line {font-size:1.2em;}
+
+.social-container {position:absolute;right:0;top:0;}
+.social-container--bottom {position:absolute;right:0;bottom:0;}
+.social {display: table-cell;}
+.social__text {display:table-cell;font-size:1.2em;vertical-align:middle;padding-right:0.6em;font-style:italic;color:#be123c;}.social__logo {float:left;}
+.social__logo:not(:last-child) {margin-right:0.5em;}
+.social__link {height:2em;width:2em;display:block;}
+.social__fb {background: url(https://mes.fm/main_img/social-sprites.png) 0 0;}
+.social__gplus {background: url(https://mes.fm/main_img/social-sprites.png) -2em 0;}
+.social__insta {background: url(https://mes.fm/main_img/social-sprites.png) -4em 0;}
+.social__pin {background: url(https://mes.fm/main_img/social-sprites.png) -6em 0;}
+.social__twitter {background: url(https://mes.fm/main_img/social-sprites.png) -8em 0;}
+.social__yt {background: url(https://mes.fm/main_img/social-sprites.png) -10em 0;}
+.social__patreon {background: url(https://mes.fm/main_img/social-sprites.png) -12em 0;}
+.social__steemit {background: url(https://mes.fm/main_img/social-sprites.png) -14em 0;}
+.social__hive {background: url(https://mes.fm/main_img/social-sprites.png) -16em 0;}
+.social__telegram {background: url(https://mes.fm/main_img/social-sprites.png) -18em 0;}
+
+.info-bar-container {display: table-cell;}
+.info-bar {display:inline-block;margin-left:-2em;padding-left:1.1em;overflow:hidden;}
+.info-bar__item {float:left;}
+.info-bar__item__text {display:block;text-align:center;padding:0.7em 1em 0.7em 1em;font-size:0.9em;color:white}
+.info-bar__logo-container {display: table-cell;vertical-align: middle;}
+.info-bar__logo {display: block; margin-left: 0.8em;}
+
+.outer-page-content {width:45.5em;display:inline-block;}
+.page-content {padding:1.2em 2.25em 0 0;}
+.color-box {width:1.2em;height:1.2em;display:inline-block;margin-right:0.5em;}
+.page-title {display:inline-block;font-size:1.5em;font-weight:400;margin-bottom:0.3em;}
+.page-description {line-height:1.3;}
+#main-content {margin:1.5em 0;position:relative;}
+
+.side-bar {width:18.75em;float:right;}
+.navbar-container {margin:2.1em 0.8em;}
+.navbar {margin-bottom:-1em;}
+.button--navbar {padding:0.7em 0.2em;font-size:1.2em;margin-bottom:0;color:#be123c;border:0.125em solid#be123c;}
+
+.navbar__item:hover {cursor:pointer;}
+.navbar__link  {display:block;color:white;padding:0.7em 1em 0.7em 1.4em;}
+.navbar__link--first {padding-top:0.8em;}
+.navbar__dropdown-item {color:#222222;}
+.navbar__dropdown-item:hover {text-decoration:underline;}
+.dropdown-symbol {margin-left:1em;color:white;}
+
+.latest-article {margin-top:1em;padding:0.5em;text-align:center;box-shadow:0 0 1em #BBBBBB;}
+.latest-article__tag:first-child {margin-bottom:0.5em;line-height:normal;}
+.latest-article__title:last-child {text-align:left;font-weight:700;}
+.latest-article__logo {vertical-align:bottom;margin-bottom:0.5em;}
+
+.footer {padding:2em;}
+.footer__item-container {display:table;width:100%;margin-bottom:1.6em;}
+.footer__item {display:table-cell;}
+.footer__item--extra-padding {padding-left:2.5em;}
+.footer__text {color:white;line-height:1.5;}
+.footer__text--title {display:inline-block;margin-bottom:1.6em;font-size:1.3em;font-style:italic;}
+.footer__text--extra-info {float:right;}
+.footer__text:not(.footer__text--copyright):hover {text-decoration:underline; cursor:pointer;}
+.footer__text--black {color:#000;}
+.footer__separator {color:white;}
+#copyright-year {color:white;}
+
+.active-tab {background-color:#fdc010;color: #222222;}
+.navbar__link:hover:not(.navbar__dropdown-item):not(.active-tab),.info-bar__item__text:hover:not(.active-tab) {background-color:#9f1239;}
+        .info-bar,.color-box,.navbar,.footer {background-color:#be123c;}
+        .dropdown-symbol--dark {color:#be123c;}
+        .button--active {background-color:#be123c;color:white;}
+        .navbar__dropdown-container {color: #222222;background-color:#fdc010;}
+        .header2--top {margin-top: 0.5em;}
+        .basic-table td, .basic-table th {border: 1px solid black; padding:0.3em 0.5em; text-align: center;}
+        /* RESPONSIVE-FIX-INSERTED */
+@media (max-width: 768px) {
+  .outer-container { width: 100% !important; margin: 0 !important; }
+  .outer-page-content { width: 100% !important; display: block !important; }
+  .side-bar { width: 100% !important; float: none !important; }
+  .page-box { width: auto !important; display: block !important; margin: 0 auto 0.5em auto !important; }
+  img { max-width: 100% !important; height: auto !important; }
+  table { max-width: 100% !important; }
+
+  #info-bar > .info-bar__item:has(a[href$="index.html"]),
+  #info-bar > .info-bar__item:has(a[href*="donate"]),
+  #info-bar > .info-bar__item:has(a[href*="substack.com"]),
+  #info-bar > .info-bar__item:has(a[href*="mes.fm/links"]) { display: none !important; }
+}
+
+.inner-container { position: relative !important; }
+.header .social-container { display: none !important; }
+.side-bar { width: auto !important; float: none !important; }
+.navbar-container { margin: 0 !important; box-shadow: none !important; }
+.navbar__item--social { display: list-item; padding: 1em 1.6em 1em 1.4em; border-bottom: 1px solid rgba(255,255,255,0.25); }
+.navbar__item--social .social-container--navbar { position: static !important; display: flex; flex-wrap: wrap; align-items: center; gap: 0.6em; }
+.navbar__item--social .social__text { color: white; margin: 0; }
+.navbar__item--social .social { display: flex; flex-wrap: wrap; gap: 0.5em; margin: 0; padding: 0; }
+.navbar__item--social .info-bar__logo-container { display: block; margin-top: 0.4em; }
+#navbar-button {
+  position: absolute !important; top: 16px !important; right: 16px !important; z-index: 20;
+  width: 44px; height: 44px; padding: 0; margin: 0 !important;
+  background: transparent !important; border: none !important;
+  font-size: 0;
+}
+
+@media (max-width: 768px) {
+  .header { padding-right: 4em !important; box-sizing: border-box; }
+}
+#navbar-button::before {
+  content: ""; display: block; margin: 0 auto;
+  width: 26px; height: 4px; background: currentColor; border-radius: 1px;
+  box-shadow: 0 7px 0 currentColor, 0 -7px 0 currentColor;
+}
+#navbar { display: none; }
+#navbar.hide {
+  display: block !important; box-sizing: border-box;
+  position: absolute; top: 76px; right: 16px; z-index: 19;
+  width: 16em; max-width: 90vw; max-height: 75vh; overflow-y: auto;
+  scrollbar-gutter: stable;
+  box-shadow: 0 0.25em 1em rgba(0,0,0,0.3);
+  border-radius: 0.25em;
+}
+
+#navbar.hide { display: flex !important; flex-direction: column; }
+.navbar__item--social { order: 999; }
+.navbar__item--social .info-bar__logo-container { display: block !important; }
+
+.outer-container { width: auto !important; max-width: 50em; margin: 0 auto !important; }
+.outer-page-content { width: 100% !important; display: block !important; }
+.page-content { padding-right: 0 !important; }
+
+
+
+	.hide {display:none;}
+	a,a:hover {text-decoration: none !important;color:white;}
+	a.active-tab:hover {color:#222222;}
+	.navbar {border:none;}
+
+	/* the tool itself (scoped to #main-content) */
+	/* shared widget kit for the calculator tool pages (build_tool_apps.py prepends this to each app's own CSS) */
+	.tu {margin:1em 0;--accent:#be123c;--accent-dark:#9f1239;--tint:#fde4ea;}
+	.tu *, .tu *::before, .tu *::after {box-sizing:border-box;}
+	.tu a {color:var(--accent);text-decoration:underline !important;}
+	.tu a:hover {color:var(--accent-dark);}
+	.tu button, .tu input, .tu select {font:inherit;}
+	.tu h2 {font-size:1.05em;color:#1e2733;margin:1.4em 0 0.6em;padding-bottom:0.3em;border-bottom:2px solid #fde4ea;}
+	.tu h3 {font-size:0.98em;color:#1e2733;margin:1em 0 0.4em;}
+	.tu p {line-height:1.5;margin:0.5em 0;}
+	.tu-card {background:#fff;border:1px solid #dfe4ea;border-radius:0.55em;padding:1em 1.1em;}
+	.tu-card--tint {background:#fde4ea;border-color:#fde4ea;}
+	.tu-row {display:flex;flex-wrap:wrap;gap:0.9em 1.1em;align-items:flex-end;}
+	.tu-field {display:flex;flex-direction:column;gap:0.3em;flex:1 1 11em;min-width:0;}
+	.tu-field--sm {flex:0 1 8em;}
+	.tu-field > label, .tu-label {font-size:0.75em;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:#667;}
+	.tu-input, .tu-select {width:100%;font-size:1.05em;padding:0.55em 0.65em;border:1px solid #b9c1cc;border-radius:0.4em;background:#fff;color:#222;}
+	.tu-input:focus, .tu-select:focus {outline:none;border-color:var(--accent);box-shadow:0 0 0 2px #fde4ea;}
+	.tu-input--big {font-size:1.35em;padding:0.55em 0.7em;}
+	.tu-suffix {position:relative;}
+	.tu-suffix .tu-input {padding-right:3.2em;}
+	.tu-suffix span {position:absolute;right:0.7em;top:50%;transform:translateY(-50%);font-size:0.85em;color:#667085;pointer-events:none;}
+	.tu-btn {cursor:pointer;padding:0.5em 0.95em;border-radius:0.35em;border:0.125em solid var(--accent);background:#fff;color:var(--accent);font-size:0.9em;line-height:1.1;}
+	.tu-btn:hover {background:var(--accent);color:#fff;}
+	.tu-btn--primary {background:var(--accent);color:#fff;}
+	.tu a.tu-btn--primary, .tu a.tu-btn--primary:hover {color:#fff;}   /* a link styled as the main button: ".tu a" made it accent on accent */
+	body.dark-mode .tu a.tu-btn--primary, body.dark-mode .tu a.tu-btn--primary:hover {color:#0b1416;}
+	.tu-btn--primary:hover {background:var(--accent-dark);border-color:var(--accent-dark);}
+	.tu-btn--ghost {border-color:#c3c9d2;color:#555;}
+	.tu-btn--ghost:hover {background:#eef1f5;color:#222;border-color:#c3c9d2;}
+	.tu-seg {display:inline-flex;border:1px solid #b9c1cc;border-radius:0.4em;overflow:hidden;background:#fff;}
+	.tu-seg button {cursor:pointer;border:0;background:transparent;padding:0.55em 0.9em;color:#555;font-size:0.95em;border-right:1px solid #dfe4ea;}
+	.tu-seg button:last-child {border-right:0;}
+	.tu-seg button:hover {background:#f4f6f9;}
+	.tu-seg button[aria-pressed="true"] {background:var(--accent);color:#fff;}
+	.tu-chips {display:flex;flex-wrap:wrap;gap:0.4em;margin:0.6em 0 0;}
+	.tu-chip {cursor:pointer;font-size:0.82em;padding:0.35em 0.8em;border-radius:1.2em;border:1px solid #c3c9d2;background:#fff;color:#555;}
+	.tu-chip:hover {border-color:var(--accent);color:var(--accent);}
+	.tu-chip[aria-pressed="true"] {background:var(--accent);border-color:var(--accent);color:#fff;}
+	.tu-stats {display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:0.8em;margin:1em 0;}
+	.tu-stat {background:#fff;border:1px solid #dfe4ea;border-radius:0.55em;padding:0.8em 1em;}
+	.tu-stat--hero {background:#fde4ea;border-color:#fde4ea;}
+	.tu-stat__label {font-size:0.72em;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#667;}
+	.tu-stat__value {font-size:1.7em;font-weight:700;color:#1e2733;line-height:1.2;margin:0.15em 0;word-break:break-word;}
+	.tu-stat__sub {font-size:0.85em;color:#555d6b;line-height:1.35;}
+	.tu-pos {color:#1f7a3d !important;}
+	.tu-neg {color:#b3261e !important;}
+	.tu-table-wrap {overflow-x:auto;}
+	.tu-table {width:100%;border-collapse:collapse;font-size:0.95em;}
+	.tu-table th, .tu-table td {text-align:right;padding:0.5em 0.7em;border-bottom:1px solid #e3e7ec;color:#333;white-space:nowrap;}
+	.tu-table th:first-child, .tu-table td:first-child {text-align:left;}
+	.tu-table th {font-size:0.75em;text-transform:uppercase;letter-spacing:0.03em;color:#6a7280;background:#fff;}
+	.tu-table tr.is-active td {background:#fde4ea;font-weight:700;}
+	.tu-note {font-size:0.85em;color:#6a7280;line-height:1.45;}
+	.tu-toast {position:fixed;left:50%;bottom:2em;transform:translateX(-50%) translateY(0.5em);background:#1e2733;color:#fff;padding:0.6em 1.1em;border-radius:2em;font-size:0.9em;box-shadow:0 0.4em 1.2em rgba(0,0,0,0.25);opacity:0;pointer-events:none;transition:opacity 0.15s, transform 0.15s;z-index:60;}
+	.tu-toast--show {opacity:1;transform:translateX(-50%) translateY(0);}
+	.tu-seo {margin-top:2em;border-top:1px solid #e3e3e3;padding-top:1.2em;}
+	/* SEO-HEADINGS: headlines and questions stand out from the body text (also added to built pages by add_seo_heading_style.py) */
+	body .tu-seo {font-size:1.04em;line-height:1.65;}
+	body .tu-seo h2 {font-size:1.45em;font-weight:800;line-height:1.25;margin:0 0 0.6em;color:#1e2733;border-bottom:0;padding-bottom:0;}
+	body .tu-seo h3 {font-size:1.2em;font-weight:800;line-height:1.3;margin:1.6em 0 0.5em;padding:0.15em 0 0.15em 0.65em;border-left:5px solid var(--accent,#4a6fa5);color:#1e2733;}
+	body .tu-seo h4, body .tu-seo dt {font-size:1.08em;font-weight:700;font-style:normal;line-height:1.35;margin:1.3em 0 0.3em;color:#1e2733;}
+	body .tu-seo dd {margin:0 0 0.6em;} body .tu-seo p, body .tu-seo li, body .tu-seo dd {line-height:1.65;}
+	body.dark-mode .tu-seo h2, body.dark-mode .tu-seo h3, body.dark-mode .tu-seo h4, body.dark-mode .tu-seo dt {color:#f2f2f2;}
+	.tu sup, .tu sub {font-size:0.72em !important;line-height:0;vertical-align:baseline;position:relative;} .tu sup {top:-0.5em;} .tu sub {top:0.3em;}
+	.tu div[class$="-eq"] {overflow-y:hidden;}
+	.tu-seo ul {list-style:disc;margin:0.5em 0 0.5em 1.5em;line-height:1.5;}
+	.tu-svg-line {fill:none;stroke:#1e2733;stroke-width:2;}
+	.tu-svg-accent {fill:none;stroke:var(--accent);stroke-width:3;}
+	.tu-svg-fill {fill:var(--accent);}
+	.tu-svg-tint {fill:#fde4ea;}
+	.tu-svg-text {font-size:13px;fill:#333;}
+	.tu-svg-grid {stroke:#dfe4ea;stroke-width:1;fill:none;}
+	/* selected states: the derived dark theme would darken these, so restate them for dark mode */
+	/* the dark theme lightens --accent so it reads on dark; text on filled accent surfaces then has to be dark */
+	body.dark-mode .tu .tu-seg button[aria-pressed="true"], body.dark-mode .tu .tu-chip[aria-pressed="true"], body.dark-mode .tu .uc-cat[aria-selected="true"],
+	body.dark-mode .tu .tu-btn:hover, body.dark-mode .tu .tu-btn--primary, body.dark-mode .tu .tu-btn--primary:hover {background:var(--accent);border-color:var(--accent);color:#0b1416;}
+	body.dark-mode .tu .tu-btn--ghost:hover {background:#2e2e2e;border-color:#666;color:#eee;}
+	body.dark-mode .tu .uc-cat[aria-selected="true"] span {color:#0b1416;}
+	body.dark-mode .tu .tu-svg-tint {fill:rgba(255,255,255,0.09);}
+	body.dark-mode .tu .gm-card[aria-pressed="true"] {border-color:var(--accent);background:rgba(255,255,255,0.08);}
+	/* dark mode: the tool's accent lightened (same hue) so links, outlines and the text on filled buttons keep their contrast on the dark page */
+	body.dark-mode .tu {--accent:#f16e8e !important;--accent-dark:#f16e8e !important;}
+	@media (max-width:600px) {
+		.tu-stat__value {font-size:1.45em;}
+		.tu-field--sm {flex:1 1 7em;}
+	}
+	@media print {
+		.tu-btn, .tu-chips, .tu-seg {display:none !important;}
+	}
+
+/* row layout options on the grade / GPA / weighted-average calculators (names on-off, table layout) */
+.tu .rw-bar {display:flex;gap:0.4em;flex-wrap:wrap;margin:0.5em 0 0.1em;}
+.tu .gc-n {display:none;}
+.tu [data-names="0"] .rw-name {display:none !important;}
+.tu [data-names="0"] .rw-num, .tu [data-table="1"] .rw-num {display:block !important;flex:0 0 1.7em;text-align:right;color:#8a93a0;font-size:0.85em;padding-bottom:0.7em;}
+.tu [data-table="1"] .rw-head, .tu [data-table="1"] .rw-row {display:grid !important;grid-template-columns:var(--rw-cols);gap:0.3em;align-items:center;}
+.tu [data-table="1"] .rw-head {font-size:0.68em;font-weight:700;text-transform:uppercase;letter-spacing:0.03em;color:#667;padding:0.4em 0 0.2em;border-bottom:2px solid #d5dae1;} .tu [data-table="1"] .rw-head span {text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .tu [data-table="1"] .rw-head span:first-child {text-align:right;}
+.tu [data-table="1"] .rw-row {padding:0.22em 0;border-bottom:1px solid #eceff3;}
+.tu [data-table="1"] .rw-row > * {order:0 !important;flex:none !important;margin:0 !important;min-width:0 !important;width:auto !important;}
+.tu [data-table="1"] .rw-row .rw-num {padding:0;}
+.tu [data-table="1"] .rw-f label {display:none;}
+.tu [data-table="1"] .rw-row .tu-input, .tu [data-table="1"] .rw-row .tu-select {padding:0.35em 0.2em;width:100%;min-width:0;text-align:center;}
+.tu [data-table="1"] .rw-row .rw-name .tu-input {text-align:left;padding-left:0.4em;}
+.tu [data-table="1"] .rw-del {padding:0.25em 0 !important;font-size:0.95em !important;}
+.tu [data-table="1"] .rw-pts {padding:0 !important;font-size:0.78em;text-align:center;}
+body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-mode .tu [data-table="1"] .rw-row {border-bottom-color:#333;}
+/* equation boxes typeset by main_js/mes-math.js (MathJax) */
+.tu [class$="-eq__f"].mes-tex {font-family:inherit;white-space:normal;display:inline-block;vertical-align:middle;max-width:100%;overflow-x:auto;overflow-y:hidden;}
+.tu [class$="-eq"] mjx-container {margin:0.15em 0 !important;}
+.tu [class$="-eq"] > div {margin:0.25em 0;}
+.tu [class$="-eq__n"] {vertical-align:middle;}
+
+	/* MES Video Editor: an always-dark workspace (every colour is a --vd-* custom property so the derived dark theme leaves it alone) */
+	.tu [hidden] {display:none !important;}
+	#vd .vd {--vd-bg:#11151c;--vd-panel:#181d26;--vd-panel2:#202734;--vd-line:#2c3442;--vd-fg:#e6e9ef;--vd-dim:#a3adbd;--vd-acc:#e11d48;--vd-acc2:#fb7185;--vd-sel:#38bdf8;--vd-btn:#273041;--vd-btnh:#334056;--vd-in:#0d1117;
+		--vd-video:#1d4ed8;--vd-audio:#047857;--vd-image:#7c3aed;--vd-text:#b45309;--vd-bad:#fca5a5;
+		position:relative;background:var(--vd-bg);color:var(--vd-fg);border-radius:0.6em;display:grid;grid-template-rows:auto minmax(0,1fr) 7px auto var(--vd-tlh,minmax(170px,36%)) auto;height:clamp(600px,86vh,1100px);overflow:hidden;font-size:15px;line-height:1.35;user-select:none;-webkit-user-select:none;}
+	#vd .vd * {color:inherit;box-sizing:border-box;}
+	#vd .vd.vd-winmode {position:fixed;inset:0;z-index:100000;height:100vh;height:100dvh;border-radius:0;}
+	html.vd-noscroll, html.vd-noscroll body {overflow:hidden;}
+	#vd .vd.is-over {box-shadow:inset 0 0 0 3px var(--vd-sel);}
+	#vd .vd-btn {background:var(--vd-btn);color:var(--vd-fg);border:1px solid var(--vd-line);border-radius:0.4em;padding:0.35em 0.75em;font:inherit;font-size:0.92em;cursor:pointer;min-height:34px;white-space:nowrap;}
+	#vd .vd-btn:hover:not(:disabled) {background:var(--vd-btnh);} #vd .vd-btn:disabled {opacity:0.45;cursor:default;} #vd .vd-btn:focus-visible, #vd .vd input:focus-visible, #vd .vd select:focus-visible, #vd .vd textarea:focus-visible, #vd .vd-mi:focus-visible {outline:2px solid var(--vd-sel);outline-offset:1px;}
+	#vd .vd-btn[aria-pressed="true"] {background:#0c4a6e;border-color:var(--vd-sel);}
+	#vd .vd-primary {background:var(--vd-acc);border-color:var(--vd-acc);color:#fff;font-weight:700;} #vd .vd-primary:hover:not(:disabled) {background:#be123c;}
+	#vd .vd-ico {min-width:34px;padding:0.3em 0.5em;text-align:center;} #vd .vd-ti {width:16px;height:16px;display:block;margin:auto;fill:currentColor;} #vd .vd-play .vd-ti {width:18px;height:18px;} #vd .vd-sm {font-size:0.85em;min-height:32px;padding:0.25em 0.6em;}
+	#vd .vd input, #vd .vd select, #vd .vd textarea {background:var(--vd-in);color:var(--vd-fg);border:1px solid var(--vd-line);border-radius:0.35em;font:inherit;font-size:0.92em;padding:0.3em 0.45em;min-height:32px;color-scheme:dark;user-select:text;-webkit-user-select:text;}
+	#vd .vd input[type=checkbox] {min-height:0;width:1.05em;height:1.05em;accent-color:var(--vd-acc);} #vd .vd input[type=color] {padding:0.1em;width:3em;height:32px;} #vd .vd input[type=range] {accent-color:var(--vd-acc);padding:0;border:0;background:transparent;}
+	#vd .vd kbd {font-size:0.8em;color:var(--vd-dim);margin-left:1em;}
+	#vd .vd-sp {flex:1;} #vd .vd-div {width:1px;height:22px;background:var(--vd-line);margin:0 0.2em;}
+	#vd .vd-top, #vd .vd-tools, #vd .vd-transport {display:flex;align-items:center;gap:0.4em;padding:0.35em 0.5em;flex-wrap:wrap;}
+	#vd .vd-top {border-bottom:1px solid var(--vd-line);background:var(--vd-panel);}
+	#vd .vd-name {width:16em;max-width:40vw;font-weight:700;} #vd .vd-saved {font-size:0.8em;color:var(--vd-dim);}
+	#vd .vd-menu {position:relative;} #vd .vd-pop {position:absolute;top:110%;left:0;z-index:30;background:var(--vd-panel2);border:1px solid var(--vd-line);border-radius:0.5em;padding:0.3em;min-width:19em;box-shadow:0 10px 30px rgba(0,0,0,0.5);display:flex;flex-direction:column;}
+	#vd .vd-pop button, #vd .vd-pop a {background:transparent;border:0;text-align:left;font:inherit;font-size:0.92em;padding:0.5em 0.7em;border-radius:0.35em;cursor:pointer;display:flex;justify-content:space-between;text-decoration:none;min-height:36px;align-items:center;} #vd .vd-pop button:hover, #vd .vd-pop a:hover {background:var(--vd-btnh);} #vd .vd-pop hr {border:0;border-top:1px solid var(--vd-line);margin:0.25em 0;width:100%;}
+	#vd .vd-main {display:grid;grid-template-columns:62px var(--vd-lw,250px) 6px minmax(0,1fr) 6px var(--vd-rw,290px);min-height:0;}
+	#vd .vd.vd-noleft .vd-main {grid-template-columns:62px 0 0 minmax(0,1fr) 6px var(--vd-rw,290px);} #vd .vd.vd-noright .vd-main {grid-template-columns:62px var(--vd-lw,250px) 6px minmax(0,1fr) 0 0;}
+	#vd .vd.vd-noleft.vd-noright .vd-main {grid-template-columns:62px 0 0 minmax(0,1fr) 0 0;}
+	#vd .vd.vd-noleft .vd-left, #vd .vd.vd-noleft #vd-lgrip, #vd .vd.vd-noright .vd-insp, #vd .vd.vd-noright #vd-rgrip {display:none;}
+	/* fixed columns: a hidden panel (display:none) must not let the picture slide into its empty column */
+	#vd .vd-main > .vd-rail {grid-column:1;} #vd .vd-main > .vd-left {grid-column:2;} #vd #vd-lgrip {grid-column:3;} #vd .vd-main > .vd-center {grid-column:4;} #vd #vd-rgrip {grid-column:5;} #vd .vd-main > .vd-insp {grid-column:6;}
+	#vd .vd-rail {background:#0d1118;border-right:1px solid var(--vd-line);display:flex;flex-direction:column;gap:2px;padding:0.3em 0.2em;overflow:auto;min-height:0;}
+	#vd .vd-rail button {background:transparent;border:0;border-radius:0.4em;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:0.15em;padding:0.45em 0.1em;font:inherit;font-size:0.68em;line-height:1.15;color:var(--vd-dim);text-align:center;min-height:52px;}
+	#vd .vd-rail button i {font-style:normal;font-size:1.65em;line-height:1;filter:grayscale(0.35);} #vd .vd-rail .vd-ri-t {font-family:Georgia,serif;font-weight:700;} #vd .vd-rail .vd-ri-s {font-size:1.3em;color:#e11d48;filter:none;}
+	#vd .vd-rail button:hover {background:var(--vd-btnh);color:var(--vd-fg);} #vd .vd-rail button[aria-selected="true"] {background:#2a1520;color:#fff;box-shadow:inset 3px 0 0 var(--vd-acc);} #vd .vd-rail button[aria-selected="true"] i {filter:none;}
+	#vd .vd-left {background:var(--vd-panel);min-height:0;overflow:hidden;display:flex;flex-direction:column;min-width:0;}
+	#vd .vd-pane {display:flex;flex-direction:column;min-height:0;flex:1 1 auto;overflow:auto;padding:0.5em;}
+	#vd .vd-bin, #vd .vd-insp {background:var(--vd-panel);display:flex;flex-direction:column;min-height:0;overflow:auto;padding:0.5em;}
+	#vd .vd-bin {overflow:hidden;}
+	#vd .vd-panehead {display:flex;align-items:center;gap:0.4em;margin-bottom:0.3em;min-height:32px;} #vd .vd-panehead select {min-height:28px;padding:0.1em 0.3em;} #vd .vd-panehead2 {margin-top:1em;}
+	#vd .vd-cards {display:grid;grid-template-columns:repeat(auto-fill,minmax(102px,1fr));gap:0.45em;margin-top:0.4em;}
+	#vd .vd-card {background:var(--vd-panel2);border:1px solid var(--vd-line);border-radius:0.5em;padding:0.35em;cursor:grab;display:flex;flex-direction:column;gap:0.25em;text-align:left;font:inherit;touch-action:none;min-height:96px;}
+	#vd .vd-card:hover {border-color:#4b5a73;background:#252e3d;} #vd .vd-card:focus-visible {outline:2px solid var(--vd-sel);}
+	#vd .vd-card .vd-cv {display:flex;align-items:center;justify-content:center;height:52px;border-radius:0.35em;background:#0b0e13;overflow:hidden;font-size:1.5em;position:relative;}
+	#vd .vd-card .vd-cv canvas {width:100%;height:100%;object-fit:cover;display:block;} #vd .vd-card[hidden] {display:none;}
+	#vd .vd-bgq {width:100%;box-sizing:border-box;margin:0.3em 0 0.2em;padding:0.45em 0.6em;border-radius:0.45em;border:1px solid var(--vd-line);background:var(--vd-panel2);color:var(--vd-fg);font:inherit;}
+	#vd .vd-bgcols {display:flex;flex-wrap:wrap;gap:0.4em 0.9em;margin:0.5em 0;} #vd .vd-bgcols label {display:flex;align-items:center;gap:0.35em;} #vd .vd-bgcols input {width:34px;height:26px;padding:0;border:1px solid var(--vd-line);border-radius:5px;background:none;cursor:pointer;}
+	#vd .vd-bgpals {display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:0.35em;margin:0.4em 0 0.6em;} #vd .vd-bgpals button {display:flex;height:24px;padding:0;border:1px solid var(--vd-line);border-radius:6px;overflow:hidden;cursor:pointer;background:none;} #vd .vd-bgpals i {flex:1;height:100%;}
+	#vd .vd-card b {font-size:0.8em;line-height:1.2;color:var(--vd-fg);} #vd .vd-card small {font-size:0.7em;color:var(--vd-dim);line-height:1.25;}
+	#vd .vd-vgrip {cursor:col-resize;background:var(--vd-line);position:relative;touch-action:none;} #vd .vd-vgrip:hover, #vd .vd-vgrip.is-on, #vd .vd-vgrip:focus-visible {background:var(--vd-sel);outline:0;}
+	#vd .vd-hgrip {cursor:row-resize;background:var(--vd-panel);border-top:1px solid var(--vd-line);position:relative;touch-action:none;display:flex;align-items:center;justify-content:center;}
+	#vd .vd-hgrip i {display:block;width:46px;height:3px;border-radius:2px;background:#4b5563;} #vd .vd-hgrip:hover i, #vd .vd-hgrip.is-on i, #vd .vd-hgrip:focus-visible i {background:var(--vd-sel);} #vd .vd-hgrip:focus-visible {outline:0;}
+	#vd .vd-cvs {display:inline-flex;align-items:center;gap:0.35em;font-size:0.82em;color:var(--vd-dim);} #vd .vd-cvs select {field-sizing:content;max-width:min(30em,80vw);min-height:32px;}   /* as wide as the size that is picked: "1080p Full HD (1920×1080)" was cut off */
+	#vd .vd-bgc {position:relative;} #vd .vd-bgbtn {display:inline-flex;align-items:center;gap:0.4em;min-height:32px;}
+	#vd .vd-sw {display:inline-block;width:1.15em;height:1.15em;border-radius:3px;border:1px solid var(--vd-dim);box-shadow:inset 0 0 0 1px rgba(0,0,0,0.35);}
+	#vd .vd-bgpop {position:absolute;top:calc(100% + 6px);left:0;z-index:60;width:15.5em;padding:0.7em;border-radius:8px;background:var(--vd-panel, #1d2228);border:1px solid var(--vd-line, #3a424c);box-shadow:0 8px 24px rgba(0,0,0,0.45);color:var(--vd-fg, #e8ecf0);font-size:1.05em;}
+	#vd .vd-bgpop b {display:block;margin-bottom:0.5em;font-size:0.95em;}
+	#vd .vd-bgsws {display:grid;grid-template-columns:repeat(6,1fr);gap:0.4em;}
+	#vd .vd-bgs {aspect-ratio:1;min-height:30px;border-radius:5px;border:1px solid rgba(128,128,128,0.6);cursor:pointer;padding:0;}
+	#vd .vd-bgs.is-on {outline:2px solid #4dabf7;outline-offset:2px;}
+	#vd .vd-bgcus {display:flex;align-items:center;justify-content:space-between;gap:0.5em;margin:0.6em 0 0.4em;font-size:0.9em;} #vd .vd-bgcus input {width:3em;height:30px;padding:0;border:0;background:none;cursor:pointer;}
+	#vd .vd-bgpop small {display:block;color:var(--vd-dim);font-size:0.8em;line-height:1.35;}
+	#vd .vd.vd-pvfill .vd-center {position:fixed;inset:0;z-index:100003;background:#000;}
+	#vd .vd.vd-pvfill .vd-transport {position:absolute;left:0;right:0;bottom:0;background:rgba(17,21,28,0.88);border-top:1px solid var(--vd-line);opacity:0.25;transition:opacity .2s;}
+	#vd .vd.vd-pvfill .vd-transport:hover, #vd .vd.vd-pvfill .vd-transport:focus-within, #vd .vd.vd-pvfill.vd-pvshow .vd-transport {opacity:1;}
+	#vd .vd.vd-pvfill .vd-stagewrap {flex:1;} #vd .vd-mi {flex:0 0 auto;} #vd .vd-insp {border-left:1px solid var(--vd-line);display:block;}
+	#vd .vd-binhead {display:flex;align-items:center;gap:0.4em;margin-bottom:0.4em;} #vd .vd-search {width:100%;margin-bottom:0.4em;}
+	#vd .vd-binlist {display:flex;flex-direction:column;gap:0.3em;flex:1 1 auto;min-height:3em;overflow:auto;}
+	#vd .vd-mi {display:grid;grid-template-columns:56px minmax(0,1fr) 28px;gap:0.4em;align-items:center;padding:0.3em;border-radius:0.4em;background:var(--vd-panel2);border:1px solid transparent;cursor:grab;touch-action:none;}
+	#vd .vd-mi.is-sel {border-color:var(--vd-sel);background:#0f2a3d;} #vd .vd-mi.is-wait {cursor:progress;}
+	#vd .vd-mth {width:56px;height:32px;border-radius:0.25em;display:block;} #vd .vd-mt {min-width:0;} #vd .vd-mn {font-weight:700;font-size:0.85em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} #vd .vd-mm {font-size:0.75em;color:var(--vd-dim);overflow-wrap:anywhere;}
+	#vd .vd-mact {display:flex;flex-direction:column;gap:0.2em;} #vd .vd-mact .vd-btn {min-height:26px;min-width:28px;padding:0;}
+	#vd .vd-miss {margin:0 0 0.5em;display:flex;flex-direction:column;gap:0.4em;flex:0 1 auto;min-height:0;max-height:55%;} #vd .vd-missh {flex:none;border:1px solid #b45309;background:#3a2a10;border-radius:0.5em;padding:0.5em 0.6em;font-size:0.85em;color:#fde68a;display:flex;flex-direction:column;gap:0.35em;} #vd .vd-missh b {color:#fde68a;} #vd .vd-misst {color:#fcd9a0;line-height:1.35;} #vd .vd-missl {display:flex;flex-direction:column;gap:0.35em;overflow:auto;min-height:0;flex:0 1 auto;padding-right:2px;max-height:min(40vh, 22em);} #vd .vd-miss[hidden] {display:none;}
+	#vd .vd-missg {border:1px solid #b45309;background:#3a2a10;border-radius:0.5em;padding:0.45em 0.55em;font-size:0.85em;color:#fde68a;} #vd .vd-missg b {display:block;margin-bottom:0.35em;color:#fde68a;}
+	#vd .vd-missr {display:flex;flex-wrap:wrap;gap:0.35em;align-items:center;} #vd .vd-missr select {flex:1 1 9em;min-width:0;background:var(--vd-in);color:var(--vd-fg);border:1px solid var(--vd-line);border-radius:0.4em;padding:0.25em;font:inherit;color-scheme:dark;}
+	#vd .vd-mbar {display:block;height:4px;background:var(--vd-line);border-radius:2px;margin-top:2px;overflow:hidden;} #vd .vd-mbar i {display:block;height:100%;background:var(--vd-sel);}
+	#vd .vd-bad {color:var(--vd-bad);} #vd .vd-empty {color:var(--vd-dim);font-size:0.85em;text-align:center;margin:1em 0;}
+	#vd .vd-binfoot {display:flex;gap:0.3em;flex-wrap:wrap;margin-top:0.4em;} #vd .vd-hint {font-size:0.78em;color:var(--vd-dim);margin:0.5em 0 0;}
+	#vd .vd-center {display:flex;flex-direction:column;min-width:0;min-height:0;background:#07090d;}
+	#vd .vd-stagewrap {flex:1;min-height:120px;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;}
+	#vd .vd-stagewrap:fullscreen {background:#000;} #vd #vd-canvas {display:block;background:#000;touch-action:none;}
+	#vd .vd-transport {background:var(--vd-panel);border-top:1px solid var(--vd-line);justify-content:flex-start;}
+	#vd .vd-play {background:var(--vd-acc);border-color:var(--vd-acc);color:#fff;min-width:44px;}
+	#vd #vd-tleft {margin-left:0.8em;color:var(--vd-dim);font-size:0.92em;}
+	#vd #vd-tleft:empty {display:none;}
+	#vd .vd-time {font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.9em;padding:0 0.4em;color:var(--vd-fg);white-space:nowrap;flex-shrink:0;}
+	#vd #vd-tin {box-sizing:content-box;flex-shrink:0;font:inherit;color:inherit;background:transparent;border:1px solid transparent;border-radius:4px;padding:0.15em 0.3em;width:8ch;min-width:7ch;cursor:text;text-align:right;}
+	#vd #vd-tin:hover {border-color:rgba(255,255,255,0.25);background:rgba(255,255,255,0.05);}
+	#vd #vd-tin:focus {outline:none;border-color:#e11d48;background:rgba(2,6,23,0.8);text-align:left;}
+	#vd #vd-tin.is-bad {border-color:#f87171;}
+	#vd .vd-src {margin:0.5em 0;padding:0.45em 0.55em;border:1px solid var(--vd-line);border-radius:6px;background:rgba(255,255,255,0.03);}
+	#vd .vd-srch {display:block;font-size:0.85em;color:var(--vd-fg);margin-bottom:0.3em;} #vd .vd-srch small {font-weight:400;color:var(--vd-dim);}
+	#vd .vd-f input.vd-tcin {font-family:ui-monospace,Menlo,Consolas,monospace;}
+	#vd .vd-cst {position:absolute;left:4px;bottom:2px;background:rgba(2,6,23,0.7);padding:0 0.3em;border-radius:3px;font:600 10px/1.2 ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;text-shadow:0 1px 2px #000,0 0 3px #000;pointer-events:none;color:#e2e8f0;opacity:0.9;}
+	#vd .vd-srclist {margin:0.3em 0 0.4em;padding-left:1.4em;font:0.78em/1.45 ui-monospace,Menlo,Consolas,monospace;color:var(--vd-fg);max-height:14em;overflow:auto;word-break:break-word;}
+	#vd .vd-insp h3 {font-size:1.05em;margin:0.1em 0 0.1em;overflow-wrap:anywhere;color:var(--vd-fg);} #vd .vd-sub {font-size:0.8em;color:var(--vd-dim);margin:0.15em 0 0.4em;}
+	#vd .vd-sec {border-top:1px solid var(--vd-line);padding:0.5em 0 0.4em;margin-top:0.4em;} #vd .vd-sec > b {display:block;font-size:0.82em;text-transform:uppercase;letter-spacing:0.04em;color:var(--vd-dim);margin-bottom:0.35em;}
+	#vd .vd-grid {display:grid;grid-template-columns:1fr 1fr;gap:0.35em 0.5em;margin:0.2em 0;}
+	#vd .vd-f {display:flex;flex-direction:column;gap:0.15em;font-size:0.82em;color:var(--vd-dim);position:relative;min-width:0;} #vd .vd-f > span {color:var(--vd-dim);} #vd .vd-f input, #vd .vd-f select {width:100%;color:var(--vd-fg);} #vd .vd-f em {position:absolute;right:0.5em;bottom:0.45em;font-style:normal;font-size:0.9em;pointer-events:none;color:var(--vd-dim);}
+	#vd .vd-f input[type=number] {padding-right:1.8em;} #vd .vd-f.vd-wide {margin:0.3em 0;} #vd .vd-f output {color:var(--vd-fg);font-weight:700;margin-left:0.3em;}
+	#vd .vd-insp textarea {width:100%;resize:vertical;margin:0.2em 0;}
+	#vd .vd-checks {display:flex;flex-wrap:wrap;gap:0.3em 0.9em;font-size:0.85em;margin:0.3em 0;} #vd .vd-checks label, #vd .vd-chk {display:inline-flex;align-items:center;gap:0.35em;cursor:pointer;min-height:30px;}
+	#vd .vd-row {display:flex;gap:0.3em;flex-wrap:wrap;margin:0.35em 0;} #vd .vd-row.vd-end {justify-content:flex-end;} #vd .vd-acts {border-top:1px solid var(--vd-line);padding-top:0.5em;}
+	#vd .vd-clean {background:var(--vd-panel2);border-radius:0.45em;padding:0.4em 0.5em;margin:0.4em 0;}
+	#vd .vd-steps {margin:0.2em 0 0.3em 1.2em;padding:0;font-size:0.85em;} #vd .vd-steps li {margin:0.2em 0;}
+	#vd .vd-tools {background:var(--vd-panel);border-top:1px solid var(--vd-line);border-bottom:1px solid var(--vd-line);} #vd #vd-zoom {width:9em;}
+	#vd .vd-tl {position:relative;min-height:0;background:#0b0e13;}
+	#vd .vd-tlscroll {position:absolute;inset:0;overflow:auto;}
+	#vd .vd-tl.has-gtabs .vd-tlscroll {top:32px;}
+	#vd .vd-gtabs {position:absolute;left:0;right:0;top:0;height:32px;display:flex;align-items:center;gap:4px;padding:0 8px;background:#1e1b4b;border-bottom:2px solid #818cf8;z-index:6;overflow-x:auto;white-space:nowrap;}
+	#vd .vd-gtab {font:inherit;font-size:13px;color:#e0e7ff;background:transparent;border:1px solid transparent;border-radius:6px;padding:3px 9px;cursor:pointer;}
+	#vd button.vd-gtab:hover {background:rgba(129,140,248,0.25);border-color:#818cf8;}
+	#vd .vd-gtab.is-on {background:#4f46e5;color:#fff;font-weight:700;cursor:default;}
+	#vd .vd-gsep {color:#a5b4fc;font-size:15px;}
+	#vd .vd-gnote {color:#c7d2fe;font-size:12px;margin-left:8px;opacity:.85;}
+	#vd .vd-gclose {margin-left:auto;border-color:#818cf8;}
+	#vd .vd-clip--group {background:#3f3f8f;background-image:repeating-linear-gradient(135deg, rgba(255,255,255,0.05) 0 8px, transparent 8px 16px);outline:1px solid #a5b4fc;outline-offset:-1px;}
+	#vd .vd-gopen {position:absolute;right:4px;top:2px;z-index:3;font:inherit;font-size:11px;line-height:1;color:#1e1b4b;background:#c7d2fe;border:0;border-radius:4px;padding:3px 6px;cursor:pointer;}
+	#vd .vd-gopen:hover {background:#fff;}
+	/* the "✓ Saved" label of cloud-files.js has light colours on a light page; this workspace is always dark, and its letters came out pale on pale */
+	#vd .vd .mcl-chip.is-ok, html body.dark-mode #vd .vd .mcl-chip.is-ok {background:#163522;color:#a8e3bb;border-color:#2b6b42;}
+	#vd .vd .mcl-chip.is-due, html body.dark-mode #vd .vd .mcl-chip.is-due {background:#3a2f0f;color:#f2d68a;border-color:#6d5a1c;}
+	#vd .vd .mcl-chip.is-err, html body.dark-mode #vd .vd .mcl-chip.is-err {background:#3d1714;color:#f6b4ac;border-color:#7a2b23;}
+	/* the workspace is always dark: keep these colours when the site is in dark mode (the derived dark block would change them) */
+	html body.dark-mode #vd .vd-gtabs {border-bottom:2px solid #818cf8;background:#1e1b4b;}
+	html body.dark-mode #vd button.vd-gtab:hover {background:rgba(129,140,248,0.25);border-color:#818cf8;}
+	html body.dark-mode #vd .vd-gtab {color:#e0e7ff;} html body.dark-mode #vd .vd-gtab.is-on {background:#4f46e5;color:#fff;}
+	html body.dark-mode #vd .vd-gclose {border-color:#818cf8;}
+	html body.dark-mode #vd .vd-clip--group {background-color:#3f3f8f;background-image:repeating-linear-gradient(135deg, rgba(255,255,255,0.05) 0 8px, transparent 8px 16px);outline:1px solid #a5b4fc;}
+	html body.dark-mode #vd .vd-gopen {color:#1e1b4b;background:#c7d2fe;} html body.dark-mode #vd .vd-gopen:hover {background:#fff;}
+	#vd .vd-tlinner {position:relative;min-height:100%;}
+	#vd .vd-marquee {position:absolute;z-index:30;pointer-events:none;border:1px solid #38bdf8;background:rgba(56,189,248,0.16);border-radius:2px;}
+	#vd .vd-tlinner.is-drop {background:rgba(56,189,248,0.06);}
+	#vd .vd-rulerwrap {position:sticky;top:0;height:26px;z-index:7;background:var(--vd-panel);border-bottom:1px solid var(--vd-line);cursor:pointer;color:var(--vd-dim);}
+	#vd #vd-ruler {position:absolute;top:0;left:0;display:block;color:var(--vd-dim);}
+	#vd .vd-trow {display:flex;border-bottom:1px solid #1b212b;position:relative;} #vd .vd-trow--a {background:#0c1210;} #vd .vd-trow.is-off .vd-lane {opacity:0.45;} #vd .vd-trow.is-mag .vd-thead {box-shadow:inset 3px 0 0 #f87171;} #vd .vd-trow.is-lock .vd-lane {background-image:repeating-linear-gradient(135deg,transparent 0 8px,rgba(255,255,255,0.03) 8px 16px);}
+	#vd .vd-thead {position:sticky;left:0;z-index:6;width:150px;flex:0 0 150px;background:var(--vd-panel);border-right:1px solid var(--vd-line);padding:0.2em 0.35em;display:flex;flex-direction:column;justify-content:center;gap:0.1em;}
+	#vd .vd-tname {font-size:0.8em;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:text;} #vd .vd-tbtns {display:flex;gap:1px;flex-wrap:wrap;} #vd .vd-tsub {font-size:0.68em;color:var(--vd-dim);}
+	#vd .vd-tbtns svg {vertical-align:middle;}
+	#vd .vd-rgrip {position:absolute;left:0;right:0;top:-3px;height:7px;cursor:row-resize;z-index:7;touch-action:none;} #vd .vd-rgrip:hover {background:linear-gradient(transparent 2px,var(--vd-sel) 2px,var(--vd-sel) 4px,transparent 4px);}
+	#vd .vd-tbtns button {background:transparent;border:0;cursor:pointer;font-size:0.85em;min-width:24px;min-height:24px;border-radius:0.3em;padding:0;color:var(--vd-dim);} #vd .vd-tbtns button:hover {background:var(--vd-btnh);} #vd .vd-tbtns button[aria-pressed="true"] {color:var(--vd-acc2);}
+	#vd .vd-lane {position:relative;flex:1;}
+	#vd .vd-clip {position:absolute;top:2px;bottom:2px;border-radius:5px;overflow:hidden;background:var(--vd-video);border:1px solid rgba(255,255,255,0.25);cursor:grab;touch-action:none;}
+	#vd .vd-clip--audio {background:var(--vd-audio);} #vd .vd-clip--image {background:var(--vd-image);} #vd .vd-clip--text {background:var(--vd-text);} #vd .vd-clip--shape {background:#be123c;}
+	#vd .vd-clip.is-sel {box-shadow:0 0 0 2px var(--vd-sel), inset 0 0 0 1px var(--vd-sel);z-index:2;} #vd .vd-clip.is-bad {box-shadow:0 0 0 2px #ef4444;opacity:0.7;} #vd .vd-clip.is-missing {background:#3f1d1d;}
+	#vd .vd-cc {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
+	#vd .vd-cl {position:absolute;left:4px;top:1px;right:4px;font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #000,0 0 3px #000;pointer-events:none;color:#fff;}
+	#vd .vd-fade {position:absolute;top:0;bottom:0;pointer-events:none;} #vd .vd-fade--in {left:0;background:linear-gradient(to bottom right,rgba(0,0,0,0.55) 50%,transparent 50%);} #vd .vd-fade--out {right:0;background:linear-gradient(to bottom left,rgba(0,0,0,0.55) 50%,transparent 50%);}
+	#vd .vd-xf {position:absolute;left:0;top:0;bottom:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,0.25) 0 4px,transparent 4px 8px);pointer-events:none;z-index:1;}
+	/* red with a white edge and a dark one outside it, so it shows on white slides, dark video, the green waveform and red / orange clips alike */
+	#vd .vd-playhead, html body.dark-mode #vd .vd-playhead {position:absolute;top:0;bottom:0;width:3px;margin-left:-1.5px;background:#ff1744;box-shadow:0 0 0 1px #fff,0 0 0 2px rgba(0,0,0,0.75),0 0 7px 2px rgba(255,23,68,0.55);z-index:8;pointer-events:none;}
+	#vd .vd-playhead i, html body.dark-mode #vd .vd-playhead i {position:absolute;top:0;left:50%;width:18px;height:17px;margin-left:-9px;border:0;background:#ff1744;clip-path:polygon(0 0,100% 0,100% 55%,50% 100%,0 55%);}
+	#vd .vd-markzone {position:absolute;top:26px;bottom:0;background:rgba(250,204,21,0.12);border-left:1px solid #facc15;border-right:1px solid #facc15;pointer-events:none;z-index:3;}
+	#vd .vd-dropline {position:absolute;top:0;bottom:0;width:2px;background:var(--vd-sel);z-index:9;pointer-events:none;}
+	#vd .vd-status {font-size:0.78em;color:var(--vd-dim);padding:0.25em 0.6em;background:var(--vd-panel);border-top:1px solid var(--vd-line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+	#vd .vd-keys {position:absolute;right:0.6em;top:3em;z-index:40;background:var(--vd-panel2);border:1px solid var(--vd-line);border-radius:0.5em;padding:0.6em 0.8em;max-width:30em;box-shadow:0 10px 30px rgba(0,0,0,0.5);font-size:0.85em;}
+	#vd .vd-keys dl {display:grid;grid-template-columns:auto 1fr;gap:0.2em 0.8em;margin:0.4em 0 0;} #vd .vd-keys dt {font-weight:700;white-space:nowrap;} #vd .vd-keys dd {margin:0;color:var(--vd-dim);}
+	#vd .vd-modal {position:absolute;inset:0;z-index:60;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;padding:1em;}
+	#vd .vd-dlg {background:var(--vd-panel);border:1px solid var(--vd-line);border-radius:0.7em;padding:1em 1.1em;width:min(34em,100%);max-height:100%;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,0.6);}
+	#vd .vd-dtxt {font-size:0.9em;line-height:1.45;color:var(--vd-dim);margin:0 0 0.6em;} #vd .vd-dtxt b {color:var(--vd-fg);}
+	#vd .vd-dlgact {display:flex;flex-wrap:wrap;gap:0.5em;margin-top:0.9em;}
+	#vd .vd-dlg h3 {margin:0 0 0.6em;font-size:1.15em;color:var(--vd-fg);} #vd .vd-dlg .vd-f {font-size:0.9em;}
+	#vd .vd-xprog {margin:0.6em 0;} #vd .vd-bar {height:8px;background:var(--vd-line);border-radius:4px;overflow:hidden;} #vd .vd-bar i {display:block;height:100%;width:0;background:var(--vd-acc);transition:width .2s;}
+	#vd .vd-xprog p {font-size:0.88em;margin:0.4em 0;} #vd .vd-xprog a.vd-btn {display:inline-flex;align-items:center;text-decoration:none;margin-left:0.4em;} #vd .vd-xvid {width:100%;max-height:40vh;background:#000;border-radius:0.4em;margin-top:0.4em;}
+	#vd .vd-toast {position:absolute;left:50%;bottom:3em;transform:translateX(-50%);z-index:70;background:#0c4a6e;color:#f0f9ff;border:1px solid var(--vd-sel);border-radius:0.5em;padding:0.5em 0.9em;max-width:min(36em,92%);font-size:0.9em;box-shadow:0 8px 24px rgba(0,0,0,0.5);}
+	#vd .vd-pastebar {position:absolute;left:50%;bottom:3em;transform:translateX(-50%);z-index:71;background:#0c4a6e;color:#f0f9ff;border:1px solid var(--vd-sel);border-radius:0.6em;padding:0.7em 0.9em;width:min(34em,94%);font-size:0.9em;box-shadow:0 10px 30px rgba(0,0,0,0.55);}
+	#vd .vd-pastebar[hidden] {display:none;}
+	#vd .vd-pb-b {display:flex;flex-wrap:wrap;gap:0.4em;margin-top:0.55em;align-items:center;}
+	#vd .vd-pb-b .vd-ico {margin-left:auto;}
+	#vd .vd-pb-r {display:flex;gap:0.4em;align-items:center;margin-top:0.5em;font-size:0.92em;color:#cfe8f7;}
+	#vd .vd-pb-n {margin-top:0.4em;font-size:0.85em;color:#bae0f5;}
+	#vd .vd-ghost {position:fixed;z-index:100001;pointer-events:none;background:var(--vd-sel);color:#00131f;padding:0.25em 0.6em;border-radius:0.4em;font-size:0.85em;font-weight:700;}
+	@media (max-width:900px) {
+		#vd .vd {height:auto;grid-template-rows:auto auto 7px auto var(--vd-tlh,260px) auto;}
+		#vd .vd.vd-winmode {grid-template-rows:auto minmax(0,1fr) 7px auto var(--vd-tlh,minmax(180px,40%)) auto;}
+		#vd .vd-main, #vd .vd.vd-noleft .vd-main, #vd .vd.vd-noright .vd-main, #vd .vd.vd-noleft.vd-noright .vd-main {grid-template-columns:minmax(0,1fr);grid-template-rows:auto;}
+		#vd .vd-vgrip {display:none;}
+		#vd .vd-main > .vd-rail, #vd .vd-main > .vd-left, #vd #vd-lgrip, #vd .vd-main > .vd-center, #vd #vd-rgrip, #vd .vd-main > .vd-insp {grid-column:auto;}
+		#vd .vd-rail {flex-direction:row;border-right:0;border-top:1px solid var(--vd-line);overflow-x:auto;} #vd .vd-rail button {flex:1 0 auto;min-width:64px;}
+		#vd .vd-rail button[aria-selected="true"] {box-shadow:inset 0 -3px 0 var(--vd-acc);}
+		#vd .vd-left {max-height:none;} #vd .vd-pane {max-height:26em;}
+		#vd .vd-center {order:-1;} #vd .vd-stagewrap {min-height:0;aspect-ratio:16 / 9;flex:none;}
+		#vd .vd.vd-winmode .vd-main {overflow:auto;}
+		#vd .vd-bin, #vd .vd-insp {border:0;border-top:1px solid var(--vd-line);max-height:none;}
+		#vd .vd-binlist {max-height:16em;overflow:auto;}
+		#vd .vd-name {width:9em;}
+	}
+	@media (max-width:560px) { #vd .vd-top kbd {display:none;} #vd .vd-pop {min-width:15em;} #vd .vd-grid {grid-template-columns:1fr 1fr;} #vd .vd-time {font-size:0.8em;} #vd #vd-zoom {width:5em;} }
+	/* preview playback speed (does not change the edit) */
+	#vd .vd-speed {display:inline-flex;align-items:center;gap:0.35em;font-size:0.85em;color:var(--vd-dim);}
+	#vd .vd-speed select {background:var(--vd-in);color:var(--vd-fg);border:1px solid var(--vd-line);border-radius:0.4em;padding:0.25em 0.3em;font:inherit;min-height:30px;color-scheme:dark;}
+	#vd .vd-speed select.is-on {border-color:var(--vd-sel);color:#7dd3fc;font-weight:700;}
+
+	/* audio effects in the properties */
+	#vd .vd-fx {background:var(--vd-panel2);border-radius:0.45em;padding:0.35em 0.5em;margin:0.4em 0;border:1px solid transparent;}
+	#vd .vd-fx.is-on {border-color:#047857;} #vd .vd-fx > label:first-child {font-weight:700;font-size:0.88em;display:flex;align-items:center;gap:0.4em;cursor:pointer;min-height:30px;}
+	#vd .vd-fx .vd-sub {margin:0.1em 0 0.3em;}
+	#vd .vd-linkrow {background:#0f2a3d;border:1px solid #1e4f72;border-radius:0.45em;padding:0.35em 0.5em;font-size:0.82em;margin:0.4em 0;}
+	#vd .vd-clip.is-target {box-shadow:0 0 0 3px #facc15;z-index:3;}
+	/* the page's dark theme must not touch this always-dark workspace: the derived TOOL-DARK block rewrites these colours, so restate them
+	   (selectors starting with html are skipped by add_tool_page_controls.py's derive step) */
+	html body.dark-mode #vd .vd {--vd-acc:#e11d48;--vd-video:#1d4ed8;--vd-audio:#047857;--vd-text:#b45309;}
+	html body.dark-mode #vd .vd-missh {border-color:#b45309;background:#3a2a10;color:#fde68a;} html body.dark-mode #vd .vd-missh b {color:#fde68a;} html body.dark-mode #vd .vd-misst {color:#fcd9a0;} html body.dark-mode #vd .vd-missg {border-color:#b45309;background:#3a2a10;color:#fde68a;} html body.dark-mode #vd .vd-missg b {color:#fde68a;}
+	html body.dark-mode #vd .vd-rail {background:#0d1118;} html body.dark-mode #vd .vd-card:hover {background:#252e3d;} html body.dark-mode #vd .vd-card .vd-cv {background:#0b0e13;}
+	html body.dark-mode #vd .vd-hgrip i {background:#4b5563;} html body.dark-mode #vd .vd.vd-pvfill .vd-center, html body.dark-mode #vd .vd-stagewrap:fullscreen, html body.dark-mode #vd #vd-canvas, html body.dark-mode #vd .vd-xvid {background:#000;}
+	html body.dark-mode #vd .vd.vd-pvfill .vd-transport {background:rgba(17,21,28,0.88);} html body.dark-mode #vd .vd-tl {background:#0b0e13;}
+	html body.dark-mode #vd .vd-trow {border-bottom:1px solid #1b212b;} html body.dark-mode #vd .vd-trow--a {background:#0c1210;}
+	html body.dark-mode #vd .vd-trow.is-lock .vd-lane {background-image:repeating-linear-gradient(135deg,transparent 0 8px,rgba(255,255,255,0.03) 8px 16px);}
+	html body.dark-mode #vd .vd-clip {border:1px solid rgba(255,255,255,0.25);}
+	html body.dark-mode #vd .vd-fade--in {background:linear-gradient(to bottom right,rgba(0,0,0,0.55) 50%,transparent 50%);} html body.dark-mode #vd .vd-fade--out {background:linear-gradient(to bottom left,rgba(0,0,0,0.55) 50%,transparent 50%);}
+	html body.dark-mode #vd .vd-xf {background:repeating-linear-gradient(45deg,rgba(255,255,255,0.25) 0 4px,transparent 4px 8px);}
+	html body.dark-mode #vd .vd-markzone {border-left:1px solid #facc15;border-right:1px solid #facc15;}
+	html body.dark-mode #vd .vd-modal {background:rgba(0,0,0,0.6);} html body.dark-mode #vd .vd-ghost {color:#00131f;}
+	html body.dark-mode #vd .vd-fx.is-on {border-color:#047857;} html body.dark-mode #vd .vd-linkrow {border:1px solid #1e4f72;}
+	#vd .vd-vgrip::after {content:"";position:absolute;top:0;bottom:0;left:-4px;right:-4px;}
+	/* preview: the canvas covers the stage; the frame sits on a pasteboard that can be zoomed and moved */
+	#vd .vd-stagewrap #vd-canvas {position:absolute;left:0;top:0;background:#14181f;}
+	html body.dark-mode #vd #vd-canvas {background:#14181f;}
+	#vd .vd-vz {position:absolute;top:6px;right:6px;z-index:2;display:flex;align-items:center;gap:0.25em;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 12px);background:rgba(13,17,23,0.78);border:1px solid var(--vd-line);border-radius:0.5em;padding:0.2em;opacity:0.55;transition:opacity .15s;}
+	#vd .vd-vz:hover, #vd .vd-vz:focus-within, #vd .vd-stagewrap:hover .vd-vz {opacity:1;}
+	#vd .vd-vz .vd-btn {min-height:28px;padding:0.15em 0.5em;font-size:0.8em;} #vd .vd-vz .vd-ico {min-width:28px;}
+	#vd .vd-vz select {min-height:28px;padding:0.1em 0.3em;font-size:0.8em;}
+	#vd .vd-vzbox {display:inline-flex;align-items:stretch;border:1px solid var(--vd-line);border-radius:0.4em;background:var(--vd-in);overflow:hidden;}
+	#vd .vd-vzbox:focus-within {border-color:var(--vd-sel);}
+	#vd .vd-vzpct {width:4.6em;min-height:28px;border:0;background:transparent;color:var(--vd-fg);font:inherit;font-size:0.82em;text-align:right;padding:0 0.2em 0 0.45em;font-variant-numeric:tabular-nums;outline:none;}
+	#vd .vd-vzbox select {width:1.7em;min-width:1.7em;border:0;border-left:1px solid var(--vd-line);border-radius:0;color:transparent;padding:0;cursor:pointer;-webkit-appearance:none;appearance:none;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23e6e9ef' stroke-width='1.6'/%3E%3C/svg%3E") center/0.7em no-repeat;}
+	#vd .vd-vzbox select:hover {background-color:var(--vd-btnh);}
+	#vd .vd-vzbox select option {color:var(--vd-fg);background:var(--vd-in);}
+	#vd .vd-sec1 {font-size:0.74em;font-weight:700;min-width:34px;padding:0 0.35em;letter-spacing:-0.02em;}
+	html body.dark-mode #vd .vd-vz {background:rgba(13,17,23,0.78);}
+	#vd .vd.vd-pvfill .vd-vz {top:8px;right:8px;}
+	#vd .vd-vz.is-min > :not(.vd-vzhide) {display:none;} #vd .vd-vz.is-min {opacity:0.7;}
+	#vd .vd-bz {display:inline-flex;align-items:center;gap:0.2em;} #vd .vd-bz .vd-btn[aria-pressed=true] {border-color:var(--vd-sel);} #vd .vd-bz .vd-vzpct {width:3.9em;} #vd .vd.vd-bzslim #vd-bzout, #vd .vd.vd-bzslim #vd-bzin {display:none;}
+	#vd .vd-vz .vd-vzhide {min-width:22px;padding:0.15em 0.3em;font-size:0.95em;}
+	#vd .vd-ctx {position:fixed;z-index:2147483600;min-width:15em;max-width:22em;background:#151b24;color:#e6e9ef;border:1px solid #2b3442;border-radius:0.55em;padding:0.3em;box-shadow:0 12px 32px rgba(0,0,0,0.55);font-size:0.86em;}
+	#vd .vd-ctx button {display:flex;width:100%;align-items:center;gap:1.2em;justify-content:space-between;background:transparent;border:0;color:#e6e9ef;font:inherit;text-align:left;padding:0.42em 0.7em;border-radius:0.35em;cursor:pointer;}
+	#vd .vd-ctx button:hover:not([disabled]), #vd .vd-ctx button:focus-visible {background:#1f6feb;color:#fff;outline:none;}
+	#vd .vd-ctx button[disabled] {color:#6b7380;cursor:default;}
+	#vd .vd-ctx kbd {font:inherit;font-size:0.85em;color:#9aa4b2;background:none;border:0;padding:0;box-shadow:none;}
+	#vd .vd-ctx button:hover:not([disabled]) kbd, #vd .vd-ctx button:focus-visible kbd {color:#dbeafe;}
+	#vd .vd-ctx hr {border:0;border-top:1px solid #2b3442;margin:0.3em 0.2em;}
+	html body.dark-mode #vd .vd-ctx, html body.dark-mode #vd .vd-ctx button {color:#e6e9ef;} html body.dark-mode #vd .vd-ctx {background:#151b24;border-color:#2b3442;} html body.dark-mode #vd .vd-ctx button[disabled] {color:#6b7380;}
+	@media (max-width:560px) { #vd .vd-vz #vd-vzdim, #vd .vd-vz #vd-vz100 {display:none;} }
+	/* animations: arrows on the timeline clips */
+	#vd .vd-an-mk {position:absolute;height:22px;z-index:3;cursor:grab;display:block;touch-action:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,0.7));}
+	#vd .vd-an-mk s {position:absolute;left:8px;right:10px;top:9px;height:4px;border-radius:2px;background:#fde047;box-shadow:0 0 0 1px rgba(0,0,0,0.55);}
+	#vd .vd-an-mk u {position:absolute;left:0;top:4px;width:14px;height:14px;border-radius:50%;background:#fde047;box-shadow:0 0 0 1.5px rgba(0,0,0,0.6);cursor:ew-resize;}
+	#vd .vd-an-mk b {position:absolute;right:0;top:0;width:0;height:0;border-top:11px solid transparent;border-bottom:11px solid transparent;border-left:15px solid #fde047;cursor:ew-resize;}
+	#vd .vd-an-mk.is-sel s, #vd .vd-an-mk.is-sel u {background:#38bdf8;} #vd .vd-an-mk.is-sel b {border-left-color:#38bdf8;}
+	#vd .vd-an-mk:hover s {height:6px;top:8px;} #vd .vd-an-mk:hover u {transform:scale(1.12);}
+	html body.dark-mode #vd .vd-an-mk s, html body.dark-mode #vd .vd-an-mk u {background:#fde047;} html body.dark-mode #vd .vd-an-mk b {border-left:15px solid #fde047;border-top:11px solid transparent;border-bottom:11px solid transparent;}
+	html body.dark-mode #vd .vd-an-mk.is-sel s, html body.dark-mode #vd .vd-an-mk.is-sel u {background:#38bdf8;} html body.dark-mode #vd .vd-an-mk.is-sel b {border-left-color:#38bdf8;}
+	/* animations: the list in the properties */
+	#vd .vd-fs {border:0;margin:0;padding:0;min-width:0;} #vd .vd-fs:disabled {opacity:0.55;}
+	#vd .vd-an {background:var(--vd-panel2);border:1px solid transparent;border-radius:0.45em;padding:0.35em 0.5em;margin:0.4em 0;}
+	#vd .vd-an.is-sel {border-color:var(--vd-sel);}
+	#vd .vd-anh {display:flex;align-items:center;gap:0.35em;flex-wrap:wrap;} #vd .vd-anh b {font-size:0.9em;} #vd .vd-anh small {font-size:0.75em;color:#fde68a;}
+	#vd .vd-anh .vd-btn {min-height:28px;min-width:28px;padding:0.1em 0.3em;}
+	#vd .vd-anease {display:flex;align-items:center;gap:0.4em;font-size:0.82em;color:var(--vd-dim);margin-bottom:0.2em;} #vd .vd-anease select {flex:1;min-width:0;}
+	html body.dark-mode #vd .vd-an.is-sel {border-color:#38bdf8;}
+	#vd .vd-an .vd-f.vd-wide {grid-column:1 / -1;margin:0;}
+	/* seek bar: always above the play buttons, also in Fill window / Full screen (the transport row goes with it) */
+	#vd .vd-seek {flex:1 0 100%;order:-1;position:relative;height:18px;margin:0 0.2em 0.1em;cursor:pointer;touch-action:none;outline:none;}
+	#vd .vd-seek-tr {position:absolute;left:0;right:0;top:7px;height:4px;border-radius:2px;background:rgba(148,163,184,0.28);transition:height .12s,top .12s;}
+	#vd .vd-seek:hover .vd-seek-tr, #vd .vd-seek.is-drag .vd-seek-tr, #vd .vd-seek:focus-visible .vd-seek-tr {top:6px;height:6px;}
+	#vd .vd-seek-fill {position:absolute;left:0;top:0;bottom:0;width:0;border-radius:inherit;background:#e11d48;}
+	#vd .vd-seek-mk {position:absolute;top:-3px;bottom:-3px;background:rgba(250,204,21,0.35);display:none;}
+	#vd .vd-seek-ticks i {position:absolute;top:-2px;bottom:-2px;width:1px;background:rgba(226,232,240,0.45);}
+	#vd .vd-seek-th {position:absolute;top:3px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #e11d48,0 1px 3px rgba(0,0,0,0.5);left:0;pointer-events:none;}
+	#vd .vd-seek:focus-visible .vd-seek-th {box-shadow:0 0 0 2px #e11d48,0 0 0 5px rgba(225,29,72,0.35);}
+	#vd .vd-seek-tip {position:absolute;bottom:20px;transform:translateX(-50%);background:#0b0e13;color:#f1f5f9;border:1px solid rgba(148,163,184,0.4);font:11px ui-monospace,Menlo,Consolas,monospace;padding:2px 5px;border-radius:4px;white-space:nowrap;pointer-events:none;z-index:3;}
+	#vd .vd-seek-tip[hidden] {display:none;}
+	html body.dark-mode #vd .vd-seek-tip {background:#0b0e13;color:#f1f5f9;} html body.dark-mode #vd .vd-seek-th {background:#fff;} html body.dark-mode #vd .vd-seek-fill {background:#e11d48;}
+	/* compare before / after (sound) */
+	#vd .vd-dlg.vd-dlg--cmp {width:min(1400px,100%);}
+	#vd .vd-cmp-bar {display:flex;flex-wrap:wrap;align-items:center;gap:0.45em;margin-bottom:0.6em;font-size:0.9em;}
+	#vd .vd-cmp-bar .vd-sp {flex:1;} #vd .vd-cmp-ab {display:inline-flex;gap:2px;} #vd .vd-cmp-ck {display:inline-flex;align-items:center;gap:0.3em;color:var(--vd-fg);white-space:nowrap;}
+	#vd .vd-cmp-rows {display:flex;flex-direction:column;gap:0.35em;}
+	#vd .vd-cmp-time {font:0.85em ui-monospace,Menlo,Consolas,monospace;color:var(--vd-dim);}
+	#vd .vd-cmp-lab {display:flex;flex-wrap:wrap;gap:0.2em 0.8em;align-items:baseline;font-size:0.85em;color:var(--vd-fg);margin-bottom:2px;} #vd .vd-cmp-lab span {color:var(--vd-dim);}
+	#vd .vd-cmp-cv {position:relative;height:clamp(70px,16vh,170px);background:#0b0e13;border:1px solid var(--vd-line);border-radius:0.35em;cursor:crosshair;touch-action:none;overflow:hidden;}
+	#vd .vd-cmp-cv canvas {position:absolute;left:0;top:0;display:block;}
+	#vd .vd-cmp-ph {position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#f43f5e;pointer-events:none;left:0;}
+	#vd .vd-cmp-sum {margin:0.4em 0 0;font-size:0.9em;color:var(--vd-fg);}
+	html body.dark-mode #vd .vd-cmp-cv {background:#0b0e13;} html body.dark-mode #vd .vd-cmp-ph {background:#f43f5e;}
+
+
+	#vd .vd-projst {font-size:0.78em;color:var(--vd-dim);margin-left:0.45em;white-space:nowrap;max-width:16em;overflow:hidden;text-overflow:ellipsis;vertical-align:middle;display:inline-block;} #vd .vd-projst.is-dirty {color:#fbbf24;}
+	#vd .vd-sync {display:flex;flex-wrap:wrap;align-items:center;gap:0.3em 0.4em;margin:0 0 0.45em;padding:0.35em 0.45em;border:1px dashed var(--vd-line);border-radius:6px;font-size:0.8em;color:var(--vd-dim);}
+	#vd .vd-sync-f {color:var(--vd-fg);font-weight:700;max-width:12em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} #vd .vd-sync-t {line-height:1.3;} #vd .vd-sync-t.is-warn {color:#fbbf24;}
+	#vd .vd-msync {display:inline-block;margin-left:0.35em;font-size:0.92em;white-space:nowrap;} #vd .vd-msync.is-in {color:#4ade80;} #vd .vd-msync.is-warn {color:#fbbf24;}
+	#vd .vd-monly {background:none;border:1px solid #fbbf24;border-radius:6px;padding:0 0.4em;font:inherit;font-size:0.92em;cursor:pointer;} #vd .vd-monly:hover {background:rgba(251,191,36,0.15);}
+	/* bar size (UI.bar): compact = one thin row each, minimal = timeline tools hidden */
+	#vd .vd-ic1 {display:none;} #vd .vd-transport, #vd .vd-tools {cursor:default;} #vd .vd-transport .vd-sp, #vd .vd-tools .vd-sp {cursor:ns-resize;align-self:stretch;}
+	#vd .vd-transport.is-drag, #vd .vd-tools.is-drag {cursor:ns-resize;}
+	#vd .vd.vd-bar1 .vd-transport, #vd .vd.vd-bar1 .vd-tools {padding:0.12em 0.4em;gap:0.25em;flex-wrap:nowrap;}
+	#vd .vd.vd-bar1 .vd-transport {flex-wrap:wrap;row-gap:0.15em;} /* one row when there is room, a second only in a narrow preview column */
+	#vd .vd.vd-bar1 .vd-tools {overflow-x:auto;scrollbar-width:none;} #vd .vd.vd-bar1 .vd-tools::-webkit-scrollbar {display:none;}
+	#vd .vd.vd-bar1 .vd-transport .vd-btn, #vd .vd.vd-bar1 .vd-tools .vd-btn {min-height:26px;padding:0.1em 0.5em;font-size:0.8em;}
+	#vd .vd.vd-bar1 .vd-transport .vd-ico, #vd .vd.vd-bar1 .vd-tools .vd-ico {min-width:26px;padding:0.1em 0.3em;}
+	#vd .vd.vd-bar1 .vd-transport .vd-ti {width:13px;height:13px;} #vd .vd.vd-bar1 .vd-play .vd-ti {width:15px;height:15px;}
+	#vd .vd.vd-bar1 .vd-transport > * {order:0;flex-shrink:0;}
+	#vd .vd.vd-bar1 .vd-seek {order:1;flex:1 1 6em;min-width:5em;height:16px;margin:0 0.35em;}
+	#vd .vd.vd-bar1 .vd-seek-tr {top:6px;} #vd .vd.vd-bar1 .vd-seek-th {top:2px;}
+	#vd .vd.vd-bar1 .vd-transport .vd-sp {display:none;}
+	#vd .vd.vd-bar1 .vd-transport > .vd-snapwrap, #vd .vd.vd-bar1 #vd-pvwin, #vd .vd.vd-bar1 #vd-fs, #vd .vd.vd-bar1 #vd-barbtn {order:2;}
+	#vd .vd.vd-bar1 .vd-transport .vd-lbl, #vd .vd.vd-bar1 .vd-speed > span {display:none;} #vd .vd.vd-bar1 #vd-snap .vd-ic1 {display:inline;}
+	#vd .vd.vd-bar1 .vd-transport select, #vd .vd.vd-bar1 .vd-tools input:not([type=checkbox]):not([type=range]) {min-height:26px;padding:0.05em 0.3em;font-size:0.82em;}
+	#vd .vd.vd-bar1 .vd-time {font-size:0.82em;} #vd .vd.vd-bar1 #vd-tin {padding:0.05em 0.25em;min-height:0;}
+	#vd .vd.vd-bar1 .vd-tools .vd-xt {display:none;} #vd .vd.vd-bar1 .vd-div {height:16px;} #vd .vd.vd-bar1 .vd-chk {font-size:0.82em;}
+	#vd .vd.vd-bar1 #vd-zoom {width:6em;}
+	#vd #vd-split2 {display:none;} #vd .vd.vd-bar2 #vd-split2 {display:inline-flex;} /* Minimal hides the tools row: keep Split one click away */
+	#vd .vd.vd-bar2 .vd-tools {height:0;min-height:0;padding:0;border:0;overflow:hidden;visibility:hidden;} /* kept in the grid so the rows below don't shift */
+	#vd .vd.vd-pvfill .vd-seek {order:-1;flex:1 0 100%;} #vd .vd.vd-pvfill .vd-transport {flex-wrap:wrap;}
+	/* Compact with room to spare: words back, still one row (fitBars in app.js decides) */
+	#vd .vd.vd-bar1.vd-lblon .vd-transport .vd-lbl, #vd .vd.vd-bar1.vd-lblon .vd-speed > span {display:inline;} #vd .vd.vd-bar1.vd-lblon #vd-snap .vd-ic1 {display:none;}
+	#vd .vd.vd-bar1.vd-xton .vd-tools .vd-xt {display:inline-block;}
+	#vd .vd.vd-bar1.vd-lblmid #vd-pvwin .vd-lbl, #vd .vd.vd-bar1.vd-lblmid #vd-fs .vd-lbl {display:inline;}
+	#vd .vd-speed .vd-spb {min-width:26px;min-height:30px;padding:0 0.35em;font-size:1.05em;line-height:1;}
+	#vd .vd-speed .vd-spin {width:6.5em;min-height:30px;padding:0.2em 0.35em;} #vd .vd-speed select[hidden], #vd .vd-speed .vd-spin[hidden] {display:none;}
+	#vd .vd.vd-bar1 .vd-speed .vd-spb {min-width:22px;min-height:26px;} #vd .vd.vd-bar1 .vd-speed .vd-spin {min-height:26px;font-size:0.82em;}
+	#vd .vd-speed select {width:5.1em;min-width:0;padding:0.25em 0.15em;font-variant-numeric:tabular-nums;} #vd .vd-speed .vd-spin {width:5.1em;font-variant-numeric:tabular-nums;}
+
+	#vd .vd-dlg .vd-cmp-dn {display:flex;align-items:center;gap:0.5em;flex-wrap:wrap;margin:0.5em 0;padding:0.5em 0.7em;border:1px solid #3b4556;border-radius:0.5em;background:rgba(251,191,36,0.06);}
+	#vd .vd-dlg .vd-cmp-dn input[type=range] {flex:1 1 12em;min-width:9em;accent-color:#fbbf24;}
+	#vd .vd-dlg .vd-cmp-dn output {min-width:3em;font-weight:700;color:#fde68a;font-variant-numeric:tabular-nums;}
+	#vd .vd-dlg .vd-cmp-dn .vd-sub {flex-basis:100%;}
+	#vd .vd-dlg .vd-cmp-rbtn.vd-primary {background:#b45309;border-color:#d97706;}
+	#vd .vd-dlg .vd-q {width:22px;height:22px;min-height:0;padding:0;border-radius:50%;border:1px solid #4b5566;background:#273041;color:#e6e9ef;font:700 12px/20px Arial,sans-serif;cursor:pointer;margin-left:-0.2em;}
+	#vd .vd-dlg .vd-q[aria-expanded=true] {background:#38bdf8;color:#0b1220;border-color:#38bdf8;}
+	#vd .vd-dlg .vd-cmp-help {margin:0.4em 0;padding:0.6em 0.8em;border-left:3px solid #38bdf8;background:rgba(56,189,248,0.08);border-radius:0.3em;font-size:0.9em;}
+	#vd .vd-dlg .vd-cmp-help p {margin:0.25em 0;}
+	#vd .vd-tedit {position:absolute;z-index:3;margin:0;box-sizing:border-box;border:1px dashed #38bdf8;outline:2px solid rgba(56,189,248,0.35);outline-offset:1px;resize:none;overflow:hidden;transform-origin:50% 50%;user-select:text;-webkit-user-select:text;word-break:break-word;overflow-wrap:anywhere;}
+	#vd .vd-tedit::selection {background:rgba(56,189,248,0.45);}
+	#vd .vd-fontpick {position:relative;} #vd .vd-fontbtn {width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:0.4em;background:var(--vd-in);font-size:1em;min-height:32px;padding:0.2em 0.5em;}
+	#vd .vd-fontpop {position:absolute;z-index:40;left:0;right:-6em;top:100%;margin-top:3px;background:var(--vd-panel);border:1px solid var(--vd-line);border-radius:0.5em;box-shadow:0 12px 30px rgba(0,0,0,0.55);padding:0.4em;}
+	#vd .vd-fontpop input {width:100%;box-sizing:border-box;background:var(--vd-in);color:var(--vd-fg);border:1px solid var(--vd-line);border-radius:0.35em;padding:0.35em 0.5em;font:inherit;font-size:0.9em;}
+	#vd .vd-fontlist {max-height:16em;overflow:auto;margin-top:0.35em;} #vd .vd-fontlist h5 {margin:0.5em 0.3em 0.15em;font-size:0.72em;color:var(--vd-dim);text-transform:uppercase;letter-spacing:0.05em;font-family:Arial,sans-serif;}
+	#vd .vd-fontlist button {display:block;width:100%;text-align:left;background:none;border:0;color:var(--vd-fg);padding:0.3em 0.45em;border-radius:0.3em;font-size:1.05em;cursor:pointer;}
+	#vd .vd-fontlist button:hover, #vd .vd-fontlist button.is-act {background:var(--vd-btnh);} #vd .vd-fontlist button[aria-selected=true] {outline:1px solid var(--vd-sel);}
+	#vd .vd-fontlist .vd-fg {font-size:0.7em;color:var(--vd-dim);margin-left:0.4em;font-family:Arial,sans-serif;}
+	#vd .vd-fck {display:flex;flex-direction:column;justify-content:flex-start;} #vd .vd-fck input {width:18px;height:18px;margin:0.45em 0 0;accent-color:var(--vd-sel);}
+	#vd .vd-thead {cursor:grab;} #vd .vd-thead button, #vd .vd-thead .vd-tname {cursor:pointer;} #vd .vd-thead {padding-left:16px;} #vd .vd-tgrip {position:absolute;left:3px;top:50%;width:9px;height:16px;margin-top:-8px;cursor:grab;opacity:0.45;background:radial-gradient(circle,#c9d1dc 1.3px,transparent 1.6px) 0 0/4.5px 5.3px;transition:opacity .12s;} #vd .vd-thead:hover .vd-tgrip {opacity:0.95;}
+	#vd #vd-rows.is-tdragging .vd-trow {transition:transform .16s ease;} #vd #vd-rows.is-tdragging .vd-trow.is-tdrag {transition:none;}
+	#vd .vd-trow.is-tdrag {z-index:9;box-shadow:0 10px 28px rgba(0,0,0,0.6),0 0 0 2px var(--vd-sel);opacity:0.96;cursor:grabbing;} #vd .vd-trow.is-tdrag .vd-thead {cursor:grabbing;background:#1f2a3a;} #vd .vd-trow.is-tdrag .vd-tgrip {opacity:1;}
+	#vd .vd-pop--edit {min-width:21em;} #vd .vd-pop--edit button[disabled] {opacity:0.45;cursor:default;}
+	#vd .vd-ta {width:100%;box-sizing:border-box;min-height:9em;resize:vertical;background:var(--vd-in);color:var(--vd-fg);border:1px solid var(--vd-line);border-radius:0.45em;padding:0.55em;font:inherit;line-height:1.5;}
+	#vd .vd-nprog {margin:0.6em 0;display:flex;flex-direction:column;gap:0.3em;} #vd .vd-nbar {height:7px;background:#1f2937;border-radius:4px;overflow:hidden;} #vd .vd-nbar i {display:block;height:100%;width:0;background:#a78bfa;transition:width .25s;} #vd #vd-npt {font-size:0.88em;color:#cbd5e1;}
+
+	/* Narration pane */
+	#vd .vd-nseg {display:flex;gap:0;margin:0.2em 0 0.4em;border:1px solid var(--vd-line);border-radius:0.5em;overflow:hidden;}
+	#vd .vd-nseg button {flex:1;min-height:34px;background:transparent;color:var(--vd-fg);border:0;cursor:pointer;font-size:0.86em;padding:0.3em 0.4em;}
+	#vd .vd-nseg button[aria-selected=true] {background:#6d28d9;color:#fff;}
+	#vd .vd-nbox {display:flex;flex-direction:column;gap:0.45em;}
+	#vd .vd-nbox .vd-ta {min-height:8em;}
+	#vd .vd-nlab {display:flex;flex-direction:column;gap:0.25em;font-size:0.85em;color:var(--vd-fg);}
+	#vd .vd-nlab select {min-height:30px;background:var(--vd-in);color:var(--vd-fg);border:1px solid var(--vd-line);border-radius:0.4em;padding:0.2em 0.4em;font:inherit;}
+	/* sections / pauses of MES recordings, above the timeline */
+	#vd .vd-recmarks {display:inline-flex;flex-wrap:nowrap;flex:none;align-items:center;gap:0.35em;} #vd .vd-recmarks[hidden], #vd .vd-recmarks [hidden] {display:none;}
+	#vd .vd-secrow {display:grid;grid-template-columns:auto minmax(0,1fr) 2.2em;gap:0.4em;align-items:center;margin:0 0 0.4em;} #vd .vd-secrow small {grid-column:2;color:var(--vd-dim);font-size:0.75em;overflow-wrap:anywhere;}
+	#vd .vd-secrow input, #vd .vd-secfind {width:100%;box-sizing:border-box;min-height:34px;background:var(--vd-in);color:var(--vd-fg);border:1px solid var(--vd-line);border-radius:0.4em;padding:0.25em 0.5em;font:inherit;} #vd .vd-secfind {margin:0 0 0.6em;} #vd .vd-secfind[hidden] {display:none;}
+	#vd #vd-secrows {max-height:55vh;overflow:auto;}
+	#vd .vd {color-scheme:dark;}   /* dark scroll bars and native lists too when the site is light */
+	/* searchable lists (select-search.js): this workspace is always dark, so their list is too, also when the site is light
+	   (it was light text on a white box there) */
+	#vd .vd .ss .ss-panel, #vd .vd .ss .ss-group, #vd .vd .ss .ss-btn {background:var(--vd-panel2);color:var(--vd-fg);border-color:var(--vd-line);}
+	#vd .vd .ss .ss-search {background:var(--vd-in);color:var(--vd-fg);border-color:var(--vd-line);}
+	#vd .vd .ss .ss-opt {color:var(--vd-fg);} #vd .vd .ss .ss-count, #vd .vd .ss .ss-group, #vd .vd .ss .ss-empty {color:var(--vd-dim);}
+	#vd .vd .ss .ss-opt:hover, #vd .vd .ss .ss-opt.ss-act {background:var(--vd-btnh);}
+	#vd .vd .vd-recmarks .ss .ss-btn {background:#5b21b6;color:#fff;border-color:#7c3aed;} #vd .vd .vd-nlab .ss .ss-btn {background:var(--vd-in);}
+	#vd .vd-recmarks .ss {min-width:9em;} #vd .vd-recmarks .ss .ss-btn, #vd #vd-seclist {background:#5b21b6;color:#fff;border-color:#7c3aed;font-size:0.85em;min-height:32px;padding:0.25em 0.6em;border-radius:0.35em;}
+	html body.dark-mode #vd .vd-recmarks .ss .ss-btn {background:#5b21b6;color:#fff;border-color:#7c3aed;}
+	#vd .vd-recmarks .ss .ss-panel {width:min(26em,80vw);}
+	#vd .vd-nlab .ss {min-width:0;width:100%;} #vd .vd-nlab .ss-btn {background:var(--vd-in);color:var(--vd-fg);border-color:var(--vd-line);}
+	#vd .vd-nlab output {color:var(--vd-dim);}
+	#vd .vd-link {background:none;border:0;padding:0;color:#93c5fd;text-decoration:underline;cursor:pointer;font:inherit;}
+	#vd .vd-narr a {color:#93c5fd;}
+	#vd .vd-nmeter {height:10px;background:#1f2937;border-radius:5px;overflow:hidden;} #vd .vd-nmeter i {display:block;height:100%;width:0;background:#22c55e;transition:width .06s linear;}
+	#vd .vd-nvid {margin-top:0.5em;} #vd .vd-nvlab {display:block;font-size:0.85em;color:var(--vd-dim);margin-bottom:0.15em;} #vd .vd-nvid .vd-nseg {margin:0;} #vd .vd-nvid .vd-nseg button {font-size:0.8em;padding:0.3em 0.25em;}
+	#vd .vd-ncol {flex-direction:column;gap:0.1em;} #vd .vd-ncol label {min-height:28px;}
+	#vd .vd-rec {color:#fecaca;border-color:#b91c1c;} #vd .vd-rec.is-on {background:#b91c1c;color:#fff;animation:vd-recp 1.2s ease-in-out infinite;}
+	@keyframes vd-recp {50% {box-shadow:0 0 0 4px rgba(239,68,68,.35);}}
+	#vd .vd-nrt {font-size:0.85em;color:#fca5a5;align-self:center;}
+	#vd .vd-nsave {margin-top:0.8em;display:flex;flex-direction:column;gap:0.35em;}
+	#vd .vd-nsave code, #vd .vd-narr code {background:#1f2937;padding:0 0.25em;border-radius:3px;}
+	html body.dark-mode #vd .vd-nseg button[aria-selected=true] {background:#6d28d9;color:#fff;} html body.dark-mode #vd .vd-nmeter, html body.dark-mode #vd .vd-nsave code, html body.dark-mode #vd .vd-narr code {background:#1f2937;}
+	html body.dark-mode #vd .vd-link, html body.dark-mode #vd .vd-narr a {color:#93c5fd;} html body.dark-mode #vd .vd-nrt {color:#fca5a5;}
+	html body.dark-mode #vd .vd-rec {color:#fecaca;border-color:#b91c1c;} html body.dark-mode #vd .vd-rec.is-on {background:#b91c1c;color:#fff;}
+	#vd .vd-nhead {display:block;font-size:0.95em;margin-top:0.2em;}
+	#vd .vd-holdghost {position:absolute;z-index:5;pointer-events:none;box-sizing:border-box;border:2px dashed #f59e0b;background:rgba(245,158,11,0.22);border-radius:4px;color:#fde68a;font:600 11px/1.2 system-ui,sans-serif;padding:3px 4px;white-space:nowrap;overflow:hidden;}
+	#vd .vd-nrecrow {align-items:center;flex-wrap:wrap;gap:0.4em;}
+	#vd .vd-nai {display:flex;flex-direction:column;gap:0.45em;margin-top:0.3em;padding-top:0.6em;border-top:1px solid var(--vd-line);}
+	#vd .vd-recbig {width:100%;min-height:52px;font-size:1.15em;font-weight:700;background:#dc2626;color:#fff;border:0;border-radius:0.6em;cursor:pointer;}
+	#vd .vd-recbig:hover {background:#ef4444;} #vd .vd-recbig.is-on {background:#991b1b;}
+	#vd .vd-nopts summary {cursor:pointer;font-size:0.85em;color:var(--vd-dim);min-height:28px;display:flex;align-items:center;}
+	#vd .vd-nopts[open] {display:flex;flex-direction:column;gap:0.4em;}
+	#vd .vd-trrec .vd-ti {fill:#ef4444;} #vd .vd-trrec.is-on {background:#b91c1c;} #vd .vd-trrec.is-on .vd-ti {fill:#fff;animation:vd-recb 1s steps(2) infinite;}
+	@keyframes vd-recb {50% {opacity:0.25;}}
+	html body.dark-mode #vd .vd-recbig {background:#dc2626;color:#fff;} html body.dark-mode #vd .vd-recbig.is-on {background:#991b1b;}
+	html body.dark-mode #vd .vd-trrec .vd-ti {fill:#ef4444;} html body.dark-mode #vd .vd-trrec.is-on {background:#b91c1c;} html body.dark-mode #vd .vd-trrec.is-on .vd-ti {fill:#fff;}
+
+	/* properties panel: sliders with number boxes, style buttons, swatches */
+	#vd .vd-grid > .vd-sl {grid-column:1 / -1;}
+	#vd .vd-sl {margin:0.15em 0 0.25em;}
+	#vd .vd-slrow {display:flex;align-items:center;gap:0.55em;}
+	#vd .vd-rng {flex:1 1 auto;min-width:0;accent-color:var(--vd-sel);height:22px;margin:0;}
+	#vd .vd-slnum {position:relative;flex:0 0 5.6em;}
+	#vd .vd-slnum input {width:100%;box-sizing:border-box;}
+	#vd .vd-slnum em {position:absolute;right:0.5em;top:50%;transform:translateY(-50%);font-style:normal;font-size:0.9em;pointer-events:none;color:var(--vd-dim);}
+	#vd .vd-sl > span {color:var(--vd-fg);}
+	#vd .vd-txt textarea {min-height:5.5em;}
+	#vd .vd-fontbtn {width:100%;justify-content:space-between;}
+	#vd .vd-tbar {display:flex;flex-wrap:wrap;align-items:center;gap:0.3em;margin:0.45em 0;}
+	#vd .vd-tsep {width:1px;height:22px;background:var(--vd-line);margin:0 0.15em;}
+	#vd .vd-tog, #vd .vd-seg button {min-width:34px;min-height:32px;padding:0.2em 0.55em;background:var(--vd-in);color:var(--vd-fg);border:1px solid var(--vd-line);border-radius:0.4em;cursor:pointer;font:inherit;font-size:0.88em;display:inline-flex;align-items:center;justify-content:center;}
+	#vd .vd-tog b, #vd .vd-tog i {font-size:1.1em;}
+	#vd .vd-tog[aria-pressed=true], #vd .vd-seg button[aria-pressed=true] {background:var(--vd-sel);border-color:var(--vd-sel);color:#fff;}
+	#vd .vd-seg {display:inline-flex;} #vd .vd-seg button {border-radius:0;margin-left:-1px;} #vd .vd-seg button:first-child {border-radius:0.4em 0 0 0.4em;margin-left:0;} #vd .vd-seg button:last-child {border-radius:0 0.4em 0.4em 0;}
+	#vd .vd-seg .vd-ti {width:16px;height:16px;fill:currentColor;}
+	#vd .vd-swr {display:flex;flex-wrap:wrap;gap:0.3em;align-items:center;margin-top:0.15em;}
+	#vd .vd-swr button {width:24px;height:24px;border-radius:50%;border:2px solid #4b5563;cursor:pointer;padding:0;}
+	#vd .vd-swr button[aria-pressed=true] {outline:2px solid var(--vd-sel);outline-offset:2px;}
+	#vd .vd-swc {position:relative;width:24px;height:24px;border-radius:50%;overflow:hidden;border:2px solid #4b5563;background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);cursor:pointer;}
+	#vd .vd-swc input {position:absolute;inset:-6px;width:40px;height:40px;opacity:0;cursor:pointer;}
+	#vd .vd-subsec {margin-top:0.4em;padding:0.4em 0.5em;border-left:2px solid var(--vd-line);}
+	#vd .vd-more {margin-top:0.5em;} #vd .vd-more summary {cursor:pointer;font-size:0.85em;color:var(--vd-dim);min-height:28px;display:flex;align-items:center;}
+	#vd .vd-more[open] summary {color:var(--vd-fg);}
+	html body.dark-mode #vd .vd-tog[aria-pressed=true], html body.dark-mode #vd .vd-seg button[aria-pressed=true] {color:#fff;}
+	html body.dark-mode #vd .vd-swr button, html body.dark-mode #vd .vd-swc {border-color:#4b5563;}
+	#vd .vd-clip.is-grp {box-shadow:inset 0 -3px 0 #fbbf24;}
+	html body.dark-mode #vd .vd-clip.is-grp {box-shadow:inset 0 -3px 0 #fbbf24;}
+	#vd .vd-chk[hidden] {display:none;}
+	#vd .vd-nboost {margin-top:0.45em;display:flex;flex-direction:column;gap:0.2em;} #vd .vd-nboost input[type=range] {width:100%;accent-color:#22c55e;} #vd .vd-nboost output {color:var(--vd-dim);margin-left:0.3em;}
+
+	/* Fill window: the playback bar can be dragged anywhere (grip on its left), "Bottom" puts it back */
+	#vd .vd-tpgrip, #vd .vd-tpreset {display:none;}
+	#vd .vd.vd-pvfill .vd-tpgrip {display:inline-flex;cursor:grab;touch-action:none;font-size:1.1em;}
+	#vd .vd.vd-pvfill .vd-tpgrip:active, #vd .vd.vd-pvfill .vd-transport.is-move .vd-tpgrip {cursor:grabbing;}
+	#vd .vd.vd-pvfill .vd-tpreset:not([hidden]) {display:inline-flex;}
+	#vd .vd.vd-pvfill .vd-transport.is-float {right:auto;bottom:auto;width:min(calc((100% - 16px) / var(--vd-tps, 1)), 1100px);transform:scale(var(--vd-tps, 1));transform-origin:0 0;box-sizing:border-box;border:1px solid var(--vd-line);border-radius:0.6em;box-shadow:0 8px 28px rgba(0,0,0,0.55);}
+	#vd .vd.vd-pvfill .vd-transport.is-move {opacity:1;transition:none;user-select:none;}
+	/* size grip in the bar's bottom-right corner (Fill window): drag = bigger / smaller */
+	#vd .vd-tpsize {display:none;}
+	#vd .vd.vd-pvfill .vd-tpsize {display:block;position:absolute;right:0;bottom:0;width:18px;height:18px;cursor:nwse-resize;touch-action:none;z-index:2;border-bottom-right-radius:0.6em;background:linear-gradient(135deg, transparent 0 45%, #64748b 45% 52%, transparent 52% 64%, #64748b 64% 71%, transparent 71% 83%, #64748b 83% 90%, transparent 90%);opacity:0.85;}
+	#vd .vd.vd-pvfill .vd-tpsize:hover, #vd .vd.vd-pvfill .vd-tpsize:focus-visible {opacity:1;background:linear-gradient(135deg, transparent 0 45%, #e2e8f0 45% 52%, transparent 52% 64%, #e2e8f0 64% 71%, transparent 71% 83%, #e2e8f0 83% 90%, transparent 90%);outline:none;}
+	html body.dark-mode #vd .vd.vd-pvfill .vd-tpsize {background:linear-gradient(135deg, transparent 0 45%, #64748b 45% 52%, transparent 52% 64%, #64748b 64% 71%, transparent 71% 83%, #64748b 83% 90%, transparent 90%);}
+	html body.dark-mode #vd .vd.vd-pvfill .vd-tpsize:hover, html body.dark-mode #vd .vd.vd-pvfill .vd-tpsize:focus-visible {background:linear-gradient(135deg, transparent 0 45%, #e2e8f0 45% 52%, transparent 52% 64%, #e2e8f0 64% 71%, transparent 71% 83%, #e2e8f0 83% 90%, transparent 90%);}
+
+	/* Keys panel + shortcut editor */
+	#vd .vd-keyshead {display:flex;align-items:center;justify-content:space-between;gap:1em;} #vd .vd-keyssub {display:block;margin-top:0.7em;}
+	#vd .vd-keys {max-height:calc(100vh - 8em);overflow:auto;}
+	#vd .vd-kdlg {width:min(40em, 94vw);}
+	#vd .vd-ksearch {width:100%;box-sizing:border-box;margin:0.3em 0 0.5em;padding:0.45em 0.6em;border-radius:0.4em;border:1px solid var(--vd-line);background:var(--vd-in);color:var(--vd-fg);font:inherit;}
+	#vd .vd-klist {max-height:min(55vh, 34em);overflow:auto;border:1px solid var(--vd-line);border-radius:0.5em;padding:0.2em 0.6em 0.5em;}
+	#vd .vd-klist h4 {margin:0.7em 0 0.25em;font-size:0.78em;letter-spacing:0.04em;color:var(--vd-dim);text-transform:uppercase;}
+	#vd .vd-krow {display:flex;align-items:center;gap:0.6em;padding:0.3em 0.3em;border-radius:0.35em;}
+	#vd .vd-krow:hover {background:rgba(255,255,255,0.04);} #vd .vd-krow.is-chg .vd-kname::after {content:" •";color:#fbbf24;}
+	#vd .vd-kname {flex:1 1 auto;min-width:0;}
+	#vd .vd-kkeys {display:flex;flex-wrap:wrap;gap:0.3em;justify-content:flex-end;align-items:center;}
+	#vd .vd-kchip {display:inline-flex;align-items:stretch;border:1px solid var(--vd-line);border-radius:0.4em;overflow:hidden;background:var(--vd-in);}
+	#vd .vd-kchip button {border:0;background:transparent;color:var(--vd-fg);font:inherit;cursor:pointer;padding:0.2em 0.45em;min-height:28px;}
+	#vd .vd-kchip button:hover, #vd .vd-kchip button:focus-visible {background:var(--vd-btnh);outline:none;}
+	#vd .vd-kchip kbd {font:inherit;font-weight:700;font-size:0.88em;background:none;color:inherit;border:0;padding:0;min-width:1.2em;display:inline-block;text-align:center;}
+	#vd .vd-kdel {border-left:1px solid var(--vd-line) !important;color:var(--vd-dim) !important;padding:0.2em 0.4em !important;}
+	#vd .vd-kchip.is-wait {border-color:#e11d48;box-shadow:0 0 0 2px rgba(225,29,72,0.35);} #vd .vd-kchip.is-wait button {color:#fda4af;font-size:0.85em;animation:vdkpulse 1s ease-in-out infinite;}
+	@keyframes vdkpulse {50% {opacity:0.5;}}
+	#vd .vd-kadd, #vd .vd-krst {border:1px dashed var(--vd-line);background:transparent;color:var(--vd-dim);border-radius:0.4em;font:inherit;font-size:0.82em;padding:0.2em 0.5em;min-height:28px;cursor:pointer;}
+	#vd .vd-kadd:hover, #vd .vd-krst:hover {color:var(--vd-fg);border-style:solid;} #vd .vd-krst[hidden] {display:none;}
+	#vd .vd-knote {margin:0 0 0.5em;padding:0.4em 0.6em;border-radius:0.4em;background:rgba(251,191,36,0.12);color:#fde68a;font-size:0.88em;} #vd .vd-knote[hidden] {display:none;}
+	@media (max-width:520px) { #vd .vd-krow {flex-wrap:wrap;} #vd .vd-kname {flex-basis:100%;} }
+
+	/* frame snapshot type menu (PNG / JPEG / WebP) */
+	#vd .vd-snapwrap {display:inline-flex;align-items:stretch;gap:0;} #vd .vd-snapwrap #vd-snap {border-top-right-radius:0;border-bottom-right-radius:0;} #vd .vd-snapdd {border-top-left-radius:0;border-bottom-left-radius:0;padding-left:0.35em;padding-right:0.35em;margin-left:1px;}
+	#vd .vd-snappop {top:auto;bottom:115%;left:auto;right:0;min-width:16em;padding:0.5em 0.6em;gap:0.15em;}
+	#vd .vd-snaphd {font-weight:700;font-size:0.9em;padding:0.1em 0.2em 0.3em;}
+	#vd .vd-snapopt {display:flex;align-items:center;gap:0.45em;padding:0.4em 0.3em;border-radius:0.35em;cursor:pointer;font-size:0.92em;min-height:34px;} #vd .vd-snapopt:hover {background:var(--vd-btnh);} #vd .vd-snapopt small {opacity:0.7;margin-left:auto;font-size:0.85em;}
+	#vd .vd-snapq {display:flex;align-items:center;gap:0.5em;font-size:0.9em;padding:0.35em 0.3em;} #vd .vd-snapq[hidden] {display:none;} #vd .vd-snapq input {flex:1;min-width:0;} #vd #vd-snapqv {min-width:2em;text-align:right;font-variant-numeric:tabular-nums;}
+	#vd .vd-snapnote {font-size:0.8em;opacity:0.75;padding:0.2em 0.3em 0;line-height:1.35;max-width:16em;}
+
+	/* Leveler: before / after picture, key, numbers */
+	#vd .vd-lvpic {display:block;width:100%;height:96px;border-radius:0.4em;border:1px solid var(--vd-line);margin:0.3em 0 0.2em;background:#0b0f15;}
+	#vd .vd-lvkey {display:flex;flex-wrap:wrap;gap:0.3em 0.9em;font-size:0.76em;color:var(--vd-dim);margin-bottom:0.2em;}
+	#vd .vd-lvkey span::before {content:"";display:inline-block;width:14px;height:0;margin-right:0.35em;vertical-align:middle;border-top:3px solid;}
+	#vd .vd-lvk-b::before {border-color:#64748b !important;} #vd .vd-lvk-a::before {border-color:#4ade80 !important;}
+	#vd .vd-lvk-t::before {border-top-style:dashed !important;border-color:#e2e8f0 !important;border-top-width:2px !important;} #vd .vd-lvk-c::before {border-top-style:dashed !important;border-color:#f87171 !important;border-top-width:2px !important;}
+	#vd .vd-lvinfo {color:var(--vd-fg);line-height:1.45;} #vd .vd-lvinfo b {font-weight:700;} #vd .vd-lvbad {color:#fca5a5;}
+	#vd .vd-lvhow {margin-top:0.5em;line-height:1.45;}
+	#vd .vd-fx .vd-seg {flex-wrap:wrap;}
+	html body.dark-mode #vd .vd-lvinfo {color:var(--vd-fg);} html body.dark-mode #vd .vd-lvbad {color:#fca5a5;}
+	html body.dark-mode #vd .vd-lvpic {background:#0b0f15;}
+	@keyframes vd-mflash {0%,60% {box-shadow:0 0 0 2px #fbbf24 inset; background:rgba(251,191,36,.18);} 100% {box-shadow:none;}}
+	#vd .vd-mi.is-flash {animation:vd-mflash 1.6s ease-out;}
+	/* Keys list in Fill window: the playback bar has its own Keys button there, and the list sits above the full-window preview */
+	#vd .vd-help2 {display:none;} #vd .vd.vd-pvfill .vd-help2 {display:inline-flex;}
+	#vd .vd.vd-pvfill .vd-keys {position:fixed;top:0.8em;right:0.8em;z-index:100010;max-height:calc(100vh - 1.6em);}
+	#vd .vd-keyshead .vd-sp {flex:1;}
+	#vd .vd-cvtm {font:700 15px Arial,sans-serif;color:#fff;background:#000;padding:0.1em 0.35em;border-radius:3px;font-variant-numeric:tabular-nums;white-space:nowrap;}
+	#vd .vd-rail .vd-ri-cc {font:800 0.75em Arial,sans-serif;border:2px solid currentColor;border-radius:4px;padding:0.1em 0.25em;filter:none;}
+	#vd .vd-caps .vd-f {margin:0.35em 0;} #vd .vd-capgo {display:flex;gap:0.5em;margin:0.7em 0 0.4em;} #vd .vd-capprog {display:flex;flex-direction:column;gap:0.3em;margin:0.4em 0;font-size:0.85em;color:var(--vd-dim);} #vd .vd-capprog progress {width:100%;}
+	#vd .vd-capmore {display:flex;flex-wrap:wrap;gap:0.4em;margin-top:0.9em;padding-top:0.7em;border-top:1px solid var(--vd-line);} #vd .vd-capmore b {flex:1 0 100%;}
+	#vd .vd-mukind {display:flex;margin:0.2em 0 0.5em;} #vd .vd-mukind button {flex:1;}
+	#vd .vd-musearch {display:flex;gap:0.4em;margin-bottom:0.5em;} #vd .vd-musearch input {flex:1;min-width:0;}
+	#vd .vd-muchips {display:flex;flex-wrap:wrap;gap:0.3em;margin-bottom:0.5em;}
+	#vd .vd-muchips button {font:inherit;font-size:0.8em;padding:0.2em 0.6em;border-radius:999px;border:1px solid var(--vd-line);background:transparent;color:inherit;cursor:pointer;}
+	#vd .vd-muchips button[aria-pressed="true"] {background:#be123c;border-color:#be123c;color:#fff;}
+	#vd .vd-mulist {display:flex;flex-direction:column;gap:0.35em;margin:0.5em 0;}
+	#vd .vd-mur {display:flex;align-items:center;gap:0.5em;padding:0.4em 0.5em;border:1px solid var(--vd-line);border-radius:0.45em;}
+	#vd .vd-mur .vd-murt {flex:1;min-width:0;} #vd .vd-mur .vd-murt b {display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} #vd .vd-mur .vd-murt small {display:block;color:var(--vd-dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+	#vd .vd-mulic {font-size:0.72em;padding:0.05em 0.4em;border-radius:3px;background:#14532d;color:#dcfce7;white-space:nowrap;} #vd .vd-mulic.is-by {background:#1e3a8a;color:#dbeafe;}
+	#vd .vd-mulist.is-pics {display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5em,1fr));gap:0.45em;}
+	#vd .vd-mupic {display:flex;flex-direction:column;gap:0.2em;padding:0.35em;border:1px solid var(--vd-line);border-radius:0.45em;min-width:0;}
+	#vd .vd-mupic img {width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:0.3em;background:rgba(148,163,184,0.18);display:block;}
+	#vd .vd-mupic b {font-size:0.85em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} #vd .vd-mupic small {font-size:0.75em;color:var(--vd-dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+	#vd .vd-murow {display:flex;align-items:center;gap:0.25em;flex-wrap:wrap;} #vd .vd-murow .vd-mulic {margin-right:auto;}
+	/* old footage (footage.js) */
+	#vd .vd-mukind {flex-wrap:wrap;} #vd .vd-mukind button {flex:1 1 7em;} #vd .vd .vd-mukind button[aria-pressed="true"] {background:#0c4a6e;color:#fff;box-shadow:inset 0 0 0 1px var(--vd-sel);} #vd .vd-muchips button {min-height:26px;}
+	#vd .vd-ftf {display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:0.4em;margin-bottom:0.5em;} #vd .vd-ftf label {display:flex;flex-direction:column;gap:0.1em;font-size:0.85em;color:var(--vd-dim);min-width:0;} #vd .vd-ftf select {width:100%;min-width:0;}
+	#vd .vd-ftc {position:relative;} #vd .vd-ftc.is-open {border-color:var(--vd-sel);box-shadow:0 0 0 1px var(--vd-sel);}
+	#vd .vd-ftc b {white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.25;min-height:2.5em;}
+	#vd .vd-ftth {position:relative;display:block;width:100%;padding:0;border:0;background:transparent;cursor:pointer;border-radius:0.3em;} #vd .vd-ftth:focus-visible {outline:2px solid var(--vd-sel);}
+	#vd .vd-ftth i {position:absolute;left:50%;top:50%;width:2.2em;height:2.2em;margin:-1.1em 0 0 -1.1em;border-radius:50%;background:rgba(0,0,0,0.6);color:#fff;font-style:normal;display:flex;align-items:center;justify-content:center;} #vd .vd-ftth:hover i {background:var(--vd-acc);}
+	#vd .vd-ftlen {position:absolute;right:0.3em;bottom:0.3em;padding:0 0.35em;border-radius:3px;background:rgba(0,0,0,0.78);color:#fff;font-size:0.78em;} #vd .vd-ftlen[hidden] {display:none;}
+	#vd .vd-mulic.is-no {background:#78350f;color:#fef3c7;white-space:normal;}
+	#vd .vd-ftd {grid-column:1/-1;display:flex;flex-direction:column;gap:0.5em;padding:0.6em;border:1px solid var(--vd-sel);border-radius:0.5em;background:var(--vd-panel2);min-width:0;}
+	#vd .vd-ftdh {display:flex;gap:0.5em;align-items:flex-start;} #vd .vd-ftdh b {flex:1;min-width:0;overflow-wrap:anywhere;}
+	#vd .vd-ftv {width:100%;max-height:60vh;aspect-ratio:4/3;background:#000;border-radius:0.3em;display:block;}
+	#vd .vd-ftbar {position:relative;height:30px;margin:0 9px;border-radius:4px;background:var(--vd-in);border:1px solid var(--vd-line);touch-action:none;cursor:pointer;}
+	#vd .vd-ftsel {position:absolute;top:0;bottom:0;background:rgba(56,189,248,0.35);pointer-events:none;} #vd .vd-ftnow {position:absolute;top:-2px;bottom:-2px;width:2px;margin-left:-1px;background:#ef4444;pointer-events:none;}
+	#vd .vd-fth {position:absolute;top:-3px;width:18px;height:34px;margin-left:-18px;padding:0;border:0;border-radius:5px 0 0 5px;background:var(--vd-sel);cursor:ew-resize;touch-action:none;} #vd .vd-fth.is-b {margin-left:0;border-radius:0 5px 5px 0;} #vd .vd-fth::after {content:"";position:absolute;left:8px;top:10px;bottom:10px;width:2px;background:#0c4a6e;} #vd .vd-fth:focus-visible {outline:2px solid #fff;}
+	#vd .vd-ftio {display:flex;flex-wrap:wrap;gap:0.4em;align-items:center;font-size:0.92em;} #vd .vd-ftio input {width:5.2em;min-width:0;text-align:center;} #vd .vd-ftio .vd-primary {flex:1 1 9em;}
+	#vd .vd-ftd p {margin:0;font-size:0.85em;line-height:1.4;color:var(--vd-dim);} #vd .vd-ftd a, #vd #vd-ft-note a {color:var(--vd-sel);} #vd .vd-ftd p.is-bad, #vd .vd-ftd p.vd-ftbad {color:var(--vd-bad);}
+	#vd .vd-ftprog {display:flex;flex-wrap:wrap;gap:0.4em;align-items:center;font-size:0.85em;} #vd .vd-ftprog progress {flex:1 1 100%;height:10px;accent-color:var(--vd-sel);} #vd .vd-ftprog span {flex:1;} #vd .vd-ftprog[hidden], #vd .vd-ftd [hidden] {display:none;}
+	#vd .vd-ftr {display:flex;flex-direction:column;gap:0.45em;border-top:1px solid var(--vd-line);padding-top:0.5em;align-items:flex-start;} #vd .vd-ftr summary {cursor:pointer;font-size:0.85em;} #vd .vd-ftcr {width:100%;font-size:0.85em;} #vd .vd-ftcr textarea {width:100%;box-sizing:border-box;}
+	#vd .vd-mucred textarea {width:100%;box-sizing:border-box;margin:0.4em 0;font-size:0.85em;}
+	#vd .vd-capfind {margin-top:0.9em;padding-top:0.7em;border-top:1px solid var(--vd-line);display:flex;flex-direction:column;gap:0.35em;} #vd .vd-capfind input {width:100%;box-sizing:border-box;}
+	#vd .vd-capres {max-height:22em;overflow:auto;display:flex;flex-direction:column;gap:2px;}
+	#vd .vd-capres button {display:flex;gap:0.6em;text-align:left;font:inherit;font-size:0.88em;padding:0.3em 0.45em;border:0;border-radius:0.35em;background:transparent;color:inherit;cursor:pointer;line-height:1.35;}
+	#vd .vd-capres button:hover, #vd .vd-capres button:focus-visible {background:rgba(148,163,184,0.16);outline:none;} #vd .vd-capres button.is-now {background:rgba(190,18,60,0.22);}
+	#vd .vd-capres .vd-crt {font-variant-numeric:tabular-nums;color:#93c5fd;white-space:nowrap;flex:0 0 auto;} #vd .vd-capres mark {background:#facc15;color:#111;border-radius:2px;padding:0 1px;}
+	#vd .vd-jbtn {width:auto !important;padding:0 0.5em;gap:0.15em;font-size:1em;} #vd .vd-jbtn .vd-lbl {font-size:0.8em;} #vd .vd-jbtn:disabled {opacity:0.4;cursor:default;}
+	#vd .vd-ccbtn {font:800 0.72em Arial,sans-serif;letter-spacing:0.02em;} #vd .vd-ccbtn[aria-pressed="true"] {box-shadow:inset 0 -3px 0 #be123c;} #vd .vd-ccbtn[aria-pressed="false"] {opacity:0.55;}
+
+	/* 2026-12-01: Compact (now the default) also slims the top bar */
+	#vd .vd.vd-bar1 .vd-top {padding:0.15em 0.4em;gap:0.3em;}
+	#vd .vd.vd-bar1 .vd-top .vd-btn {min-height:28px;padding-top:0.15em;padding-bottom:0.15em;}
+
+	/* search box (Ctrl+K): commands, effects, media, clips, words in titles / captions */
+	#vd .vd-search {position:relative;flex:1 1 13em;max-width:22em;min-width:9em;}
+	#vd #vd-binsearch {flex:none;max-width:none;min-width:0;}   /* the media search is in a column: the rule above made it 13em tall */
+	#vd .vd .vd-search input {width:100%;border:1.5px solid var(--vd-acc);border-radius:999px;padding:0.3em 3.6em 0.3em 2em;font-weight:600;}
+	#vd .vd-search input::placeholder {color:var(--vd-fg);opacity:0.7;font-weight:500;} #vd .vd .vd-search input:focus {outline:none;box-shadow:0 0 0 3px rgba(225,29,72,0.4);}
+	#vd .vd-search-i {position:absolute;left:0.65em;top:50%;transform:translateY(-50%);color:var(--vd-fg);opacity:0.85;pointer-events:none;}
+	#vd .vd-search-k {position:absolute;right:0.6em;top:50%;transform:translateY(-50%);font:600 0.68em system-ui, sans-serif;padding:0.1em 0.4em;border:1px solid var(--vd-line);border-radius:0.35em;color:var(--vd-fg);opacity:0.65;pointer-events:none;background:transparent;} #vd .vd-search:focus-within .vd-search-k {display:none;}
+	html.mes-pckeys #vd .vd-search-k {display:none;}   /* "Windows K" would cover the words in the box */
+	@media (pointer:coarse) {#vd .vd-search-k {display:none;} #vd .vd .vd-search input {padding-right:0.8em;}}
+	#vd .vd-sres {position:absolute;left:0;top:100%;z-index:60;margin-top:3px;width:max(100%, 26em);max-width:92vw;background:var(--vd-panel2);border:1px solid var(--vd-line);border-radius:0.45em;box-shadow:0 10px 30px rgba(0,0,0,0.55);max-height:62vh;overflow:auto;padding:0.25em;} #vd .vd-sres[hidden] {display:none;}
+	#vd .vd-sres-i {display:flex;align-items:center;gap:0.6em;width:100%;text-align:left;background:none;border:0;color:var(--vd-fg);padding:0.4em 0.5em;border-radius:0.3em;cursor:pointer;font:inherit;font-size:0.9em;} #vd .vd-sres-i[aria-selected=true], #vd .vd-sres-i:hover {background:var(--vd-btnh);}
+	#vd .vd-sres-k {flex:none;min-width:5.6em;font-size:0.72em;text-transform:uppercase;letter-spacing:0.04em;color:var(--vd-dim);} #vd .vd-sres-l {flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} #vd .vd-sres-l mark {background:rgba(250,204,21,0.35);color:inherit;border-radius:2px;} #vd .vd-sres-i kbd {font-size:0.75em;color:var(--vd-dim);} #vd .vd-sres-none {padding:0.6em;color:var(--vd-dim);font-size:0.9em;}
+	@media (max-width:760px) {#vd .vd-search {flex:1 1 100%;max-width:none;order:5;}}
+	/* sound-height slider in the layer header (how much of a video clip the waveform covers) */
+	#vd .vd-twh {display:flex;align-items:center;gap:0.25em;font-size:0.72em;color:var(--vd-dim);cursor:default;} #vd .vd .vd-twh input {flex:1;min-width:0;min-height:0;height:14px;padding:0;border:0;background:transparent;accent-color:#7dd3fc;cursor:ew-resize;}
+	/* 3D parallax look: own camera keyframes */
+	#vd .vd-pxkw {overflow-x:auto;margin:0.3em 0;}
+	#vd .vd-pxk {border-collapse:collapse;font-size:0.78em;width:100%;}
+	#vd .vd-pxk th {color:var(--vd-dim);font-weight:600;text-align:left;padding:0 0.15em 0.2em;white-space:nowrap;}
+	#vd .vd-pxk td {padding:0.1em 0.1em;}
+	#vd .vd-pxk input {width:3.7em;min-width:0;padding:0.15em 0.2em;font-size:1em;}
+	#vd .vd-pxk tr.is-cur td {background:rgba(250,204,21,0.12);}
+	#vd .vd-pxkt, #vd .vd-pxkd {font:inherit;padding:0.15em 0.35em;border-radius:4px;border:1px solid var(--vd-line);background:transparent;color:var(--vd-fg);cursor:pointer;white-space:nowrap;}
+	#vd .vd-pxkd:disabled {opacity:0.35;cursor:default;}
+	/* noise removal running: banner, clip overlay, top-bar pill, rail badge, flash, toast buttons (literal colours restated for dark mode below) */
+	#vd .vd-job {position:absolute;left:50%;top:5.8em;transform:translateX(-50%);z-index:71;display:flex;align-items:center;gap:0.7em;background:#3b0764;color:#faf5ff;border:1px solid #c084fc;border-radius:0.6em;padding:0.6em 0.8em;width:min(34em,92%);box-shadow:0 10px 28px rgba(0,0,0,0.55);font-size:0.92em;}
+	#vd .vd-job[hidden] {display:none;}
+	#vd .vd-job-ic {font-size:1.5em;animation:vdpulse 1.2s ease-in-out infinite;}
+	#vd .vd-job-m {flex:1;min-width:0;display:flex;flex-direction:column;gap:0.25em;} #vd .vd-job-m b {color:#faf5ff;font-weight:700;overflow-wrap:anywhere;} #vd .vd-job-s {color:#e9d5ff;font-size:0.88em;}
+	#vd .vd-job .vd-bar {background:rgba(255,255,255,0.18);} #vd .vd-job .vd-bar i {background:#e879f9;}
+	#vd .vd-job.is-ind .vd-bar i {width:35% !important;animation:vdind 1.1s linear infinite;}
+	#vd .vd-job .vd-btn {background:#581c87;color:#faf5ff;border-color:#c084fc;}
+	@keyframes vdpulse {50% {transform:scale(1.18);}} @keyframes vdind {0% {margin-left:-35%;} 100% {margin-left:100%;}}
+	#vd .vd-busy {position:absolute;inset:0;z-index:4;pointer-events:none;border-radius:inherit;background:repeating-linear-gradient(135deg,rgba(192,132,252,0.32) 0 8px,rgba(76,29,149,0.32) 8px 16px);background-size:23px 23px;animation:vdstripe 0.9s linear infinite;outline:2px solid #e879f9;outline-offset:-2px;}
+	#vd .vd-busy s {position:absolute;left:0;top:0;bottom:0;width:var(--p,0%);background:rgba(232,121,249,0.35);text-decoration:none;transition:width .2s;}
+	#vd .vd-busy b {position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#3b0764;color:#fff;font-size:11px;font-weight:700;padding:1px 6px;border-radius:4px;white-space:nowrap;max-width:96%;overflow:hidden;text-overflow:ellipsis;}
+	@keyframes vdstripe {to {background-position:23px 0;}}
+	#vd .vd-busyp {background:#581c87;color:#faf5ff;border:1px solid #c084fc;border-radius:999px;padding:0.15em 0.7em;font:inherit;font-size:0.82em;font-weight:700;cursor:pointer;white-space:nowrap;animation:vdglow 1.4s ease-in-out infinite;} #vd .vd-busyp[hidden] {display:none;}
+	@keyframes vdglow {50% {box-shadow:0 0 0 3px rgba(232,121,249,0.35);}}
+	#vd .vd-rail button.is-busy {position:relative;color:#faf5ff;} #vd .vd-rail button.is-busy::after {content:attr(data-busy);position:absolute;top:2px;right:1px;background:#c026d3;color:#fff;font-size:9px;font-weight:700;border-radius:6px;padding:0 3px;line-height:1.5;}
+	#vd .vd-clean.vd-flash {animation:vdflash 2.2s ease-out;} @keyframes vdflash {0%,40% {box-shadow:0 0 0 3px #e879f9;background:rgba(192,132,252,0.18);} 100% {box-shadow:0 0 0 0 transparent;}}
+	#vd .vd-toast {display:flex;flex-wrap:wrap;align-items:center;gap:0.5em 0.7em;padding-right:2em;} #vd .vd-toast[hidden] {display:none;} #vd .vd-toast-acts {display:flex;gap:0.4em;flex-wrap:wrap;}
+	#vd .vd-toast-x {position:absolute;top:0.2em;right:0.35em;background:none;border:0;color:#f0f9ff;font-size:1.2em;cursor:pointer;line-height:1;padding:0.1em 0.2em;}
+	html body.dark-mode #vd .vd-job {background:#3b0764;color:#faf5ff;border-color:#c084fc;} html body.dark-mode #vd .vd-job-m b {color:#faf5ff;} html body.dark-mode #vd .vd-job-s {color:#e9d5ff;}
+	html body.dark-mode #vd .vd-job .vd-btn, html body.dark-mode #vd .vd-busyp {background:#581c87;color:#faf5ff;border-color:#c084fc;}
+	html body.dark-mode #vd .vd-busy b {background:#3b0764;color:#fff;} html body.dark-mode #vd .vd-toast-x {color:#f0f9ff;}
+	html body.dark-mode #vd .vd-job .vd-bar {background:rgba(255,255,255,0.18);} html body.dark-mode #vd .vd-job .vd-bar i {background:#e879f9;}
+	html body.dark-mode #vd .vd-busy {background:repeating-linear-gradient(135deg,rgba(192,132,252,0.32) 0 8px,rgba(76,29,149,0.32) 8px 16px);background-size:23px 23px;outline-color:#e879f9;} html body.dark-mode #vd .vd-busy s {background:rgba(232,121,249,0.35);}
+	html body.dark-mode #vd .vd-rail button.is-busy::after {background:#c026d3;color:#fff;}
+
+
+	@media print {
+		.header, .info-bar-container, .side-bar, #footer, #comments-button, #comments-box, .color-box { display:none !important; }
+		.outer-container, .inner-container, .outer-page-content, .page-content { width:auto !important; box-shadow:none !important; padding:0 !important; margin:0 !important; }
+	}
+	/* Mobile layout: stack header/nav/footer, full-width calculator inputs */
+	@media (max-width: 600px) {
+		.inner-container { padding: 1em 0.75em; }
+
+		.header { display: flex; flex-wrap: wrap; align-items: center; }
+		.logo-image-container { flex: 0 0 auto; }
+		.logo-text-container { display: block; flex: 1 1 0; min-width: 0; padding-left: 0.75em; vertical-align: initial; }
+		.calculator-title { font-size: 1.3em; }
+		.tag-line { font-size: 1em; }
+		.social-container, .social-container--bottom { position: static; flex: 0 0 100%; margin-top: 0.5em; }
+		.social-container { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5em; }
+		.social-container .social__text { margin: 0; font-size: 0.9em; }
+		.social { display: flex; gap: 0.4em; }
+		.social-container .info-bar__logo-container { margin-left: auto; }
+		#mes-logo { width: 110px; height: auto; }
+
+		.info-bar-container { display: block; width: 100%; }
+		.info-bar { display: flex; flex-wrap: wrap; margin-left: 0; padding-left: 0; width: 100%; }
+		.info-bar__item { float: none; flex: 1 1 33%; min-width: 0; }
+		.info-bar__item__text { padding: 0.5em 0.2em; font-size: 0.75em; text-align: center; white-space: normal; line-height: 1.2; }
+		.navbar-container { margin: 1em 0; width: 100%; box-sizing: border-box; }
+		.button--navbar { box-sizing: border-box; width: 100%; }
+		.navbar { width: 100%; }
+		.navbar__link { box-sizing: border-box; }
+
+		.page-content { padding: 1.2em 0 0 0; }
+
+		.footer { padding: 1.25em 0.75em; }
+		.footer__item-container { display: block; }
+		.footer__item { display: block; margin-bottom: 0.75em; }
+		.footer__item--extra-padding { padding-left: 0; }
+		.footer__text--extra-info { float: none; display: block; margin-top: 0.5em; }
+	}
+/* Floating compact header bar: once the full header + nav scroll out of
+   view, a slim fixed bar (small logo, title, as many nav links as fit)
+   slides in, and the hamburger is pinned into its right end. Toggled by
+   the compact-nav script below. Ported from mes.fm/math's version (see
+   its build.mjs) -- display-controls.js pins the A-/A+/moon buttons into its right end.
+
+   Hidden by default via the inline style="display:none" on the element
+   itself (not just this stylesheet's "display: none" below) -- some
+   browser extensions strip or neutralize cosmetic-looking CSS for
+   elements named "sticky-*"/"*-bar" (a common ad/cookie-bar filter
+   pattern), which left an earlier version's raw unstyled markup visible
+   above the real header on mes.fm/math. The inline attribute is a
+   fallback the JS clears itself, independent of this stylesheet
+   surviving intact. */
+#compact-nav {
+  position: fixed; top: 0; left: 0; right: 0; height: 52px; z-index: 15;
+  display: none; align-items: center; gap: 12px;
+  padding: 0 80px 0 12px; box-sizing: border-box;
+  background: #ffffff; border-bottom: 3px solid #be123c;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+  transform: translateY(-110%); transition: transform 0.2s ease;
+}
+#compact-nav.is-visible { display: flex; }
+body.is-stuck #compact-nav { transform: none; }
+#compact-nav .compact-nav-logo { display: block; width: 32px; height: 32px; border-radius: 6px; flex: 0 0 auto; }
+#compact-nav .compact-nav-title {
+  flex: 0 1 auto; min-width: 0; font-weight: 700; font-size: 1.05em; color: #1a1a1a;
+  text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#compact-nav .compact-nav-links { display: flex; flex: 1 1 0; min-width: 0; overflow: hidden; margin: 0 0 0 8px; padding: 0; list-style: none; }
+#compact-nav .compact-nav-links li { flex: 0 0 auto; }
+#compact-nav .compact-nav-links a { display: block; padding: 0 10px; line-height: 52px; font-size: 0.9em; color: #be123c; text-decoration: none; white-space: nowrap; }
+#compact-nav .compact-nav-links a:hover { background: rgba(190,18,60,0.12); }
+body.is-stuck #navbar-button { position: fixed !important; top: 4px !important; right: 8px !important; display: flex; align-items: center; }
+body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
+@media (max-width: 700px) {
+  #compact-nav .compact-nav-title { display: none; }
+  #compact-nav .compact-nav-logo { width: 36px; height: 36px; }
+}
+@media (max-width: 480px) {
+  #compact-nav { padding-right: 70px; gap: 8px; }
+}
+
+	/* TOOL-DARK:START -- generated by add_tool_page_controls.py, do not edit */
+	body.dark-mode .page-content :where(div,span,p,li,ul,ol,h1,h2,h3,h4,h5,h6,td,th,label,summary,small,strong,b,em,i,code,pre,legend,figcaption,dl,dt,dd,blockquote,caption,cite,button,input,select,textarea){color:#d8d8d8}
+	body.dark-mode .page-content :where(sub,sup){color:inherit}
+	body.dark-mode .page-content :where([aria-pressed="true"],[aria-selected="true"],.tu-btn--primary) :where(small,span,b,strong){color:inherit}
+	body.dark-mode .page-content code{background-color:#33363d;color:#f0a8bd}
+	body.dark-mode .page-content .btn-default{background-color:#2e2e2e;background-image:none;color:#ddd;border-color:#555}
+	body.dark-mode .tu{--accent:#ea1f51;--accent-dark:#e62359}
+	body.dark-mode .tu h2{color:#d1d6dc;border-bottom:2px solid #4a0616}
+	body.dark-mode .tu h3{color:#d1d6dc}
+	body.dark-mode .tu-card{background:#1a1a1a;border:1px solid #28323e}
+	body.dark-mode .tu-card--tint{background:#291218;border-color:#4a0616}
+	body.dark-mode .tu-field > label,body.dark-mode .tu-label{color:#9a9aa2}
+	body.dark-mode .tu-input,body.dark-mode .tu-select{border:1px solid #404a58;background:#1a1a1a;color:#dddddd}
+	body.dark-mode .tu-suffix span{color:#989ca4}
+	body.dark-mode .tu-btn{background:#1a1a1a}
+	body.dark-mode .tu-btn--ghost{border-color:#3a424d;color:#aaaaaa}
+	body.dark-mode .tu-btn--ghost:hover{background:#191c20;color:#dddddd;border-color:#3a424d}
+	body.dark-mode .tu-seg{border:1px solid #404a58;background:#1a1a1a}
+	body.dark-mode .tu-seg button{color:#aaaaaa;border-right:1px solid #28323e}
+	body.dark-mode .tu-seg button:hover{background:#16191d}
+	body.dark-mode .tu-chip{border:1px solid #3a424d;background:#1a1a1a;color:#aaaaaa}
+	body.dark-mode .tu-stat{background:#1a1a1a;border:1px solid #28323e}
+	body.dark-mode .tu-stat--hero{background:#291218;border-color:#4a0616}
+	body.dark-mode .tu-stat__label{color:#9a9aa2}
+	body.dark-mode .tu-stat__value{color:#d1d6dc}
+	body.dark-mode .tu-stat__sub{color:#9a9ea4}
+	body.dark-mode .tu-pos{color:#7dde9d !important}
+	body.dark-mode .tu-neg{color:#e87973 !important}
+	body.dark-mode .tu-table th,body.dark-mode .tu-table td{border-bottom:1px solid #29323d;color:#cccccc}
+	body.dark-mode .tu-table th{color:#9a9da3;background:#1a1a1a}
+	body.dark-mode .tu-table tr.is-active td{background:#291218}
+	body.dark-mode .tu-note{color:#9a9da3}
+	body.dark-mode .tu-toast{background:#3c4f67}
+	body.dark-mode .tu-seo{border-top:1px solid #333333}
+	body.dark-mode .tu-svg-line{stroke:#394a60}
+	body.dark-mode .tu-svg-text{fill:#cccccc}
+	body.dark-mode .tu-svg-grid{stroke:#28323e}
+	body.dark-mode .tu [data-names="0"] .rw-num,body.dark-mode .tu [data-table="1"] .rw-num{color:#999da3}
+	body.dark-mode .tu [data-table="1"] .rw-head{color:#9a9aa2;border-bottom:2px solid #2b323c}
+	body.dark-mode .tu [data-table="1"] .rw-row{border-bottom:1px solid #27313f}
+	body.dark-mode #vd .vd{--vd-acc:#e32650;--vd-video:#2758e2;--vd-audio:#12f7b6;--vd-text:#f37616}
+	body.dark-mode #vd .vd-rail{background:#394b6a}
+	body.dark-mode #vd .vd-rail .vd-ri-s{color:#ec6e8a}
+	body.dark-mode #vd .vd-card:hover{background:#3e4d66}
+	body.dark-mode #vd .vd-card .vd-cv{background:#3c4c67}
+	body.dark-mode #vd .vd-hgrip i{background:#46505d}
+	body.dark-mode #vd .vd-bgpop{background:var(--vd-panel, #45505f);border:1px solid var(--vd-line, #424b57)}
+	body.dark-mode #vd .vd-bgs{border:1px solid rgba(107,107,107,0.60)}
+	body.dark-mode #vd .vd-bgs.is-on{outline:2px solid #0970c3}
+	body.dark-mode #vd .vd.vd-pvfill .vd-center{background:#525252}
+	body.dark-mode #vd .vd.vd-pvfill .vd-transport{background:rgba(62,76,102,0.88)}
+	body.dark-mode #vd .vd-missh{border:1px solid #f3700c}
+	body.dark-mode #vd .vd-missg{border:1px solid #f3700c}
+	body.dark-mode #vd .vd-stagewrap:fullscreen{background:#525252}
+	body.dark-mode #vd #vd-canvas{background:#525252}
+	body.dark-mode #vd #vd-tin:hover{border-color:rgba(51,51,51,0.25);background:rgba(26,26,26,0.05)}
+	body.dark-mode #vd #vd-tin:focus{border-color:#e21d48}
+	body.dark-mode #vd #vd-tin.is-bad{border-color:#bf0909}
+	body.dark-mode #vd .vd-src{background:rgba(26,26,26,0.03)}
+	body.dark-mode #vd .vd-tl{background:#3c4c67}
+	body.dark-mode #vd .vd-gtabs{border-bottom:2px solid #0a19ae}
+	body.dark-mode #vd button.vd-gtab:hover{background:rgba(37,41,86,0.25);border-color:#0a19ae}
+	body.dark-mode #vd .vd-gclose{border-color:#0a19ae}
+	body.dark-mode #vd .vd-clip--group{background-image:repeating-linear-gradient(135deg, rgba(26,26,26,0.05) 0 8px, transparent 8px 16px);outline:1px solid #051c8b}
+	body.dark-mode #vd .vd-gopen{color:#8c87d4;background:#19203f}
+	body.dark-mode #vd .vd-gopen:hover{background:#1a1a1a}
+	body.dark-mode #vd .vd .mcl-chip.is-ok{border-color:#49b670}
+	body.dark-mode #vd .vd .mcl-chip.is-due{border-color:#cba834}
+	body.dark-mode #vd .vd .mcl-chip.is-err{border-color:#c64639}
+	body.dark-mode #vd .vd-marquee{border:1px solid #078bc5}
+	body.dark-mode #vd .vd-trow{border-bottom:1px solid #3b485e}
+	body.dark-mode #vd .vd-trow--a{background:#416257}
+	body.dark-mode #vd .vd-trow.is-lock .vd-lane{background-image:repeating-linear-gradient(135deg,transparent 0 8px,rgba(26,26,26,0.03) 8px 16px)}
+	body.dark-mode #vd .vd-clip{border:1px solid rgba(51,51,51,0.25)}
+	body.dark-mode #vd .vd-fade--in{background:linear-gradient(to bottom right,rgba(82,82,82,0.55) 50%,transparent 50%)}
+	body.dark-mode #vd .vd-fade--out{background:linear-gradient(to bottom left,rgba(82,82,82,0.55) 50%,transparent 50%)}
+	body.dark-mode #vd .vd-xf{background:repeating-linear-gradient(45deg,rgba(26,26,26,0.25) 0 4px,transparent 4px 8px)}
+	body.dark-mode #vd .vd-markzone{border-left:1px solid #c8a004;border-right:1px solid #c8a004}
+	body.dark-mode #vd .vd-modal{background:rgba(82,82,82,0.60)}
+	body.dark-mode #vd .vd-xvid{background:#525252}
+	body.dark-mode #vd .vd-ghost{color:#5cc0ff}
+	body.dark-mode #vd .vd-fx.is-on{border-color:#08f7b3}
+	body.dark-mode #vd .vd-linkrow{border:1px solid #358cca}
+	body.dark-mode #vd .vd-stagewrap #vd-canvas{background:#404d63}
+	body.dark-mode #vd .vd-vz{background:rgba(59,77,104,0.78)}
+	body.dark-mode #vd .vd-ctx{background:#3c4d67;border:1px solid #3c495d}
+	body.dark-mode #vd .vd-ctx button[disabled]{color:#9a9da2}
+	body.dark-mode #vd .vd-ctx kbd{color:#989da5}
+	body.dark-mode #vd .vd-ctx hr{border-top:1px solid #3c495d}
+	body.dark-mode #vd .vd-an-mk b{border-left:15px solid #caaa02}
+	body.dark-mode #vd .vd-an-mk.is-sel b{border-left-color:#078bc5}
+	body.dark-mode #vd .vd-seek-tr{background:rgba(33,39,49,0.28)}
+	body.dark-mode #vd .vd-seek-ticks i{background:rgba(32,37,43,0.45)}
+	body.dark-mode #vd .vd-seek-th{background:#1a1a1a}
+	body.dark-mode #vd .vd-seek-tip{background:#3c4c67;border:1px solid rgba(83,101,125,0.40)}
+	body.dark-mode #vd .vd-cmp-cv{background:#3c4c67}
+	body.dark-mode #vd .vd-projst.is-dirty{color:#fcd05f}
+	body.dark-mode #vd .vd-sync-t.is-warn{color:#fcd05f}
+	body.dark-mode #vd .vd-msync.is-in{color:#75e69e}
+	body.dark-mode #vd .vd-msync.is-warn{color:#fcd05f}
+	body.dark-mode #vd .vd-monly{border:1px solid #c89104}
+	body.dark-mode #vd .vd-dlg .vd-cmp-dn{border:1px solid #3e495b}
+	body.dark-mode #vd .vd-dlg .vd-cmp-rbtn.vd-primary{border-color:#f88807}
+	body.dark-mode #vd .vd-dlg .vd-q{background:#3d4b66}
+	body.dark-mode #vd .vd-dlg .vd-q[aria-expanded=true]{color:#86a0d5;border-color:#078bc5}
+	body.dark-mode #vd .vd-dlg .vd-cmp-help{border-left:3px solid #078bc5}
+	body.dark-mode #vd .vd-tedit{border:1px dashed #078bc5;outline:2px solid rgba(7,139,197,0.35)}
+	body.dark-mode #vd .vd-tgrip{background:radial-gradient(circle,#363b42 1.3px,transparent 1.6px) 0 0/4.5px 5.3px}
+	body.dark-mode #vd .vd-nbar{background:#3b4e68}
+	body.dark-mode #vd .vd-nbar i{background:#312456}
+	body.dark-mode #vd #vd-npt{color:#919dab}
+	body.dark-mode #vd .vd .vd-recmarks .ss .ss-btn{border-color:#5011bb}
+	body.dark-mode #vd .vd-recmarks .ss .ss-btn,body.dark-mode #vd #vd-seclist{border-color:#5011bb}
+	body.dark-mode #vd .vd-nmeter{background:#3b4e68}
+	body.dark-mode #vd .vd-rec{border-color:#dd2222}
+	body.dark-mode #vd .vd-nsave code,body.dark-mode #vd .vd-narr code{background:#3b4e68}
+	body.dark-mode #vd .vd-holdghost{border:2px dashed #c47e08}
+	body.dark-mode #vd .vd-trrec .vd-ti{fill:#f26969}
+	body.dark-mode #vd .vd.vd-pvfill .vd-tpsize{background:linear-gradient(135deg, transparent 0 45%, #444f5f 45% 52%, transparent 52% 64%, #444f5f 64% 71%, transparent 71% 83%, #444f5f 83% 90%, transparent 90%)}
+	body.dark-mode #vd .vd.vd-pvfill .vd-tpsize:hover,body.dark-mode #vd .vd.vd-pvfill .vd-tpsize:focus-visible{background:linear-gradient(135deg, transparent 0 45%, #20252b 45% 52%, transparent 52% 64%, #20252b 64% 71%, transparent 71% 83%, #20252b 83% 90%, transparent 90%)}
+	body.dark-mode #vd .vd-krow:hover{background:rgba(26,26,26,0.04)}
+	body.dark-mode #vd .vd-krow.is-chg .vd-kname::after{color:#fcd05f}
+	body.dark-mode #vd .vd-kchip.is-wait{border-color:#e21d48}
+	body.dark-mode #vd .vd-lvk-a::before{border-color:#1fad53 !important}
+	body.dark-mode #vd .vd-lvk-t::before{border-color:#202d3f !important}
+	body.dark-mode #vd .vd-lvk-c::before{border-color:#bf0909 !important}
+	body.dark-mode #vd .vd-cvtm{background:#525252}
+	body.dark-mode #vd .vd-muchips button[aria-pressed="true"]{border-color:#e9164a}
+	body.dark-mode #vd .vd-mupic img{background:rgba(33,39,49,0.18)}
+	body.dark-mode #vd .vd-ftth i{background:rgba(82,82,82,0.60)}
+	body.dark-mode #vd .vd-ftlen{background:rgba(82,82,82,0.78)}
+	body.dark-mode #vd .vd-ftv{background:#525252}
+	body.dark-mode #vd .vd-fth:focus-visible{outline:2px solid #333333}
+	body.dark-mode #vd .vd-capres button:hover,body.dark-mode #vd .vd-capres button:focus-visible{background:rgba(33,39,49,0.16)}
+	body.dark-mode #vd .vd-capres mark{color:#eeeeee}
+	body.dark-mode #vd .vd-job{border:1px solid #5804ad}
+	body.dark-mode #vd .vd-job .vd-bar{background:rgba(26,26,26,0.18)}
+	body.dark-mode #vd .vd-job .vd-bar i{background:#502456}
+	body.dark-mode #vd .vd-job .vd-btn{border-color:#5804ad}
+	body.dark-mode #vd .vd-busy{background:repeating-linear-gradient(135deg,rgba(61,35,87,0.32) 0 8px,rgba(76,29,149,0.32) 8px 16px);outline:2px solid #a008b7}
+	body.dark-mode #vd .vd-busy s{background:rgba(80,36,86,0.35)}
+	body.dark-mode #vd .vd-busyp{border:1px solid #5804ad}
+	/* TOOL-DARK:END */
+</style>
+<style>
+html{color-scheme:light}html.dark{color-scheme:dark}
+html,body{margin:0;padding:0;height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+html,body{background:#fff}html.dark,body.dark-mode{background:#16191d!important}
+[id^="mcl-btn-"],#themeToggleBtn{display:none!important}
+/* the site's reset paints every element #333, the page's dark block that undoes it only works inside the website */
+table,caption,tbody,tfoot,thead,tr,td,th,form,fieldset,label,legend,summary,details,small,strong,b,em,i,u,s,q,sub,sup,cite,big,center,p,li,ul,ol,dl,dt,dd,span,div,section,article,aside,nav,header,footer,menu,figure,figcaption,output,time,h1,h2,h3,h4,h5,h6,blockquote,pre,code{color:inherit}
+#desk-paper{display:none}
+@media print{body.desk-paper>*:not(#desk-paper){display:none!important}#desk-paper{display:block}}
+@media print{html,body{height:auto;overflow:visible;background:#fff!important}}
+
+#vd-win,#vd-novoice+div,.mes-tp-ck,[data-mes-kntick]{display:none!important}
+#vd{margin:0;padding:0;height:100%}
+#vd-binsearch{flex:none;height:34px;margin:0 0 6px}
+html.mes-app-off #vd-mu-form,html.mes-app-off #vd-ft-form{opacity:.6}
+</style>
+<style>:root{--st:max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px));--sb:max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px));--sl:max(env(safe-area-inset-left,0px),var(--safe-area-inset-left,0px));--sr:max(env(safe-area-inset-right,0px),var(--safe-area-inset-right,0px))}
+html.kb{--sb:0px}
+html,body{overscroll-behavior:none;background:#181d26!important;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+body{-webkit-touch-callout:none}
+#vd .vd.vd-winmode{inset:auto;left:0;right:0;top:var(--app-t,0px);height:var(--app-h,100dvh);padding:var(--st) var(--sr) var(--sb) var(--sl);background:#181d26}
+#menu-btn svg{display:block;margin:auto} #vd-filebtn,#vd-help,#vd-projst,#vd-saved,#vd .vd-tpgrip,#vd-mfold,#vd .vd-top kbd,#vd .vd-pop kbd,#vd .vd-search-k,#vd-status{display:none!important}
+#vd .vd-btn{min-height:40px} #vd .vd-sm{min-height:38px} #vd .vd-ico{min-width:40px} #vd .vd-top{flex-wrap:nowrap}
+#vd .vd input,#vd .vd select,#vd .vd textarea{min-height:38px} #vd .vd-tbtns button{min-width:30px;min-height:30px}
+html.is-ios #vd .vd :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea){font-size:16px}   /* smaller text in a box makes the iPhone zoom in */
+#ph-edit[aria-pressed=true]{background:#0c4a6e;border-color:var(--vd-sel)}
+.ph-x{display:none}
+/* the library's own scrolling and dragging: a finger scrolls, press and hold drags */
+#vd .vd-mi,#vd .vd-card{touch-action:pan-y}
+#vd .vd-xvid{max-height:34vh} .ph-xrow{display:flex;flex-wrap:wrap;gap:.5em;margin-top:.7em} .ph-xrow .vd-btn{flex:1 1 auto;min-height:44px}
+.ph-pl{display:flex;flex-direction:column;gap:.5em;margin:.6em 0;max-height:52vh;overflow:auto} .ph-p{display:flex;align-items:center;gap:.4em;background:var(--vd-panel2);border:1px solid var(--vd-line);border-radius:.6em;padding:.35em} .ph-p.is-cur{border-color:var(--vd-sel)}
+.ph-po{flex:1;min-width:0;display:flex;align-items:center;gap:.7em;background:none;border:0;padding:0;font:inherit;text-align:left} .ph-po>span:last-child{min-width:0} .ph-po b,.ph-po small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .ph-po small{color:var(--vd-dim);margin-top:.2em}
+.ph-pi{flex:none;width:86px;height:50px;border-radius:.4em;background:#000;overflow:hidden;display:flex;align-items:center;justify-content:center} .ph-pi img{max-width:100%;max-height:100%}
+
+/* ---------- phones and upright tablets ---------- */
+html.ph #vd .vd.vd-winmode{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) 14px auto var(--vd-tlh,34%) auto}
+html.ph #vd .vd-main{display:contents}
+html.ph #vd .vd-top{grid-row:1;grid-column:1;padding:4px 6px;gap:5px} html.ph #vd .vd-main>.vd-center{grid-row:2;grid-column:1;order:0;min-height:0;display:flex;flex-direction:column} html.ph #vd .vd-stagewrap{flex:1 1 0;aspect-ratio:auto;min-height:0}
+html.ph #vd #vd-tlgrip{grid-row:3;grid-column:1} html.ph #vd .vd-tools{grid-row:4;grid-column:1;flex-wrap:nowrap;overflow-x:auto;padding:4px 6px;scrollbar-width:none} html.ph #vd .vd-tools>*{flex:none} html.ph #vd .vd-tools .vd-sp{display:none}
+html.ph #vd .vd-tl{grid-row:5;grid-column:1;min-height:0}
+html.ph #vd .vd-main>.vd-rail{grid-row:6;grid-column:1;order:0;flex-direction:row;overflow-x:auto;padding:2px;scrollbar-width:none;border-top:1px solid var(--vd-line)} html.ph #vd .vd-rail button{flex:0 0 auto;min-width:66px;min-height:50px}
+html.ph #vd .vd-vgrip,html.ph #vd-tgl-left,html.ph #vd-tgl-right,html.ph #vd .vd-top>.vd-cvs,html.ph #vd .vd-vz,html.ph #vd .vd-speed,html.ph #vd .vd-sec1,html.ph #vd .vd-jbtn,html.ph #vd-name,html.ph #vd [data-tact=lock],html.ph #vd [data-tact=mag],html.ph #vd .vd-tgrip,html.ph #vd .vd-twh{display:none!important}
+html.ph #vd .vd-search{display:none} html.ph.ph-find #vd .vd-search{display:block;position:fixed;z-index:80;left:calc(var(--sl) + 6px);right:calc(var(--sr) + 6px);top:calc(var(--st) + 4px);max-width:none;background:var(--vd-panel)} html.ph #vd .vd-sres{width:100%;max-width:none;max-height:50vh}
+html.ph #vd .vd-main>.vd-left,html.ph #vd .vd-main>.vd-insp{grid-row:3/6;grid-column:1;order:0;z-index:20;max-height:none;border:0;border-top:1px solid var(--vd-line);border-radius:14px 14px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.5);background:var(--vd-panel);position:absolute;inset:-7vh 0 0 0;width:auto}
+html.ph #vd .vd-pane{max-height:none} html.ph #vd .vd-main>.vd-insp{overflow:auto;padding:26px .7em 1em}
+html.ph .ph-x{display:block;flex:none;width:100%;height:26px;border:0;background:none;padding:0} html.ph .ph-x i{display:block;width:52px;height:5px;margin:8px auto;border-radius:3px;background:#64748b}
+html.ph #ph-inspx{background:var(--vd-panel);border-radius:14px 14px 0 0;grid-row:3;grid-column:1;z-index:21;position:absolute;inset:-7vh 0 auto 0} html.ph #vd .vd.vd-noright #ph-inspx{display:none}
+html #vd .vd-thead{width:var(--ph-head);flex-basis:var(--ph-head)} html.ph #vd .vd-thead{padding:.2em .3em} html.ph #vd .vd-tname{font-size:.72em}
+html.ph #vd .vd-transport{flex-wrap:nowrap;gap:3px;padding:2px 6px 4px;position:relative;padding-top:22px!important;justify-content:space-between} html.ph #vd .vd-seek{position:absolute;left:8px;right:8px;top:0;margin:0} html.ph #vd .vd-transport .vd-btn{background:none;border-color:transparent;min-width:36px;padding:.2em} html.ph #vd .vd-transport .vd-play{background:var(--vd-acc);min-width:52px;border-radius:999px} html.ph #vd .vd-snapwrap,html.ph #vd #vd-pvwin,html.ph #vd #vd-fs{flex:none}
+html.ph #vd .vd-pop{max-height:70vh;overflow:auto} html.ph #vd .vd-pop button{min-height:42px}
+html.ph #vd .vd-bin .vd-binlist{max-height:none}
+html.ph #vd .vd-modal{align-items:flex-end;padding:0} html.ph #vd .vd-dlg{width:100%;max-width:none;border-radius:16px 16px 0 0;max-height:92%;padding:1em 1em calc(1em + var(--sb))}
+/* a phone held sideways: the preview on the left, the timeline beside it, the library's tabs down the edge */
+html.ph-l #vd .vd.vd-winmode{grid-template-columns:54px minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:auto auto minmax(0,1fr)}
+html.ph-l #vd .vd-main>.vd-rail{grid-row:1/4;grid-column:1;flex-direction:column;overflow:hidden auto;border:0;border-right:1px solid var(--vd-line)} html.ph-l #vd .vd-rail button{min-width:0;min-height:48px;font-size:.58em}
+html.ph-l #vd .vd-top{grid-column:2/4;padding:2px 6px} html.ph-l #vd .vd-main>.vd-center{grid-row:2/4;grid-column:2} html.ph-l #vd .vd-tools{grid-row:2;grid-column:3;padding:2px 4px} html.ph-l #vd .vd-tl{grid-row:3;grid-column:3} html.ph-l #vd #vd-tlgrip{display:none}
+html.ph-l #vd .vd-main>.vd-left,html.ph-l #vd .vd-main>.vd-insp{grid-row:2/4;grid-column:3/4;inset:0;border-radius:12px 0 0 0} html.ph-l #vd #ph-inspx{grid-row:2/3;grid-column:3/4;inset:0 0 auto 0} html.ph-l #vd .vd-btn{min-height:34px}
+html.ph-l #vd .vd-dlg{width:min(34em,100%);margin:0 auto;max-height:100%} html.ph-l #vd .vd-xvid{max-height:46vh}
+
+/* the app menu and the save sheet (as the other MES apps) */
+#menu{position:fixed;left:50%;transform:translateX(-50%);bottom:0;z-index:2147483601;width:min(30em,100vw);background:#23262d;color:#e9ecf1;border-radius:16px 16px 0 0;box-shadow:0 -6px 28px rgba(0,0,0,.5);padding:.5em 0 calc(var(--sb) + .6em);display:none;max-height:calc(100dvh - var(--st) - 20px);overflow:auto;overscroll-behavior:contain;font-size:16px;line-height:1.3} #menu.open{display:block}
+#menu .h{display:flex;align-items:center;gap:.7em;padding:.6em 1.1em .7em} #menu .h img{width:40px;height:40px;border-radius:9px;flex:none} #menu .h b{display:block;font-size:1.1em} #menu .h span{display:block;font-size:.85em;color:#a9b1be}
+#menu a,#menu button.r{display:flex;align-items:center;width:100%;box-sizing:border-box;padding:.72em 1.1em;color:#e9ecf1;font:inherit;font-weight:600;text-align:left;text-decoration:none;border:0;border-top:1px solid #383d47;background:none} #menu p{margin:0;padding:.8em 1.1em .3em;font-size:.86em;line-height:1.45;color:#a9b1be;border-top:1px solid #383d47} #menu p b{color:#dfe4ec}
+#menu-scrim{position:fixed;inset:0;z-index:2147483600;display:none;background:rgba(0,0,0,.5)} #menu-scrim.open{display:block}
+.app-toast{position:fixed;z-index:2147483647;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + 5em);background:#2c3442;color:#fff!important;padding:.7em 1.1em;border-radius:10px;width:max-content;max-width:90vw;font-size:15px;line-height:1.35;box-shadow:0 4px 16px rgba(0,0,0,.45)}
+#as-scrim{position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;font-size:16px} #as-box{background:#23262d;color:#e9ecf1;width:min(30em,100%);max-height:100%;overflow:auto;border-radius:16px 16px 0 0;padding:.6em .7em calc(var(--sb) + .8em)} #as-box .t{font-size:.92em;color:#c3cad6;text-align:center;padding:.4em .5em .7em;word-break:break-word;line-height:1.35}
+#as-box button{display:block;width:100%;margin:.35em 0;padding:.8em;border-radius:12px;border:0;font:inherit;font-weight:700;background:#343944;color:#e9ecf1} #as-box button.p{background:#e11d48;color:#fff}
+@media (max-height:480px){#as-box button{margin:.22em 0;padding:.55em}#menu a,#menu button.r{padding:.5em 1.1em}}
+/* one row of playback buttons: the time, five steps, full screen */
+html.ph #vd :is(#vd-undo2,#vd-redo2,#vd-split2,.vd-bz,.vd-snapwrap,#vd-tleft,#vd-trrec,[data-tp=start],[data-tp=end],.vd-transport .vd-sp,#vd-fs,#vd-tpreset){display:none!important}
+html.ph #vd .vd-time{flex:0 0 auto;font-size:.74em;display:flex;align-items:center;gap:.3em} html.ph #vd #vd-tin{width:5.6em;min-width:0;padding:.2em;text-align:center;font-size:1em!important;min-height:32px} html.ph #vd .vd-time{order:-1}
+html.ph #vd .vd-tbtns button{min-width:25px} html.ph #vd .vd-tbtns{flex-wrap:nowrap}
+html.ph #vd .vd-toast{bottom:calc(var(--sb) + 64px);width:max-content} html.ph-l #vd .vd-toast{bottom:10px}
+html.ph.ph-kb{--sb:0px} html.ph.ph-kb #vd .vd-main>.vd-rail{display:none} html.ph.ph-kb.ph-sheet:not(.ph-l) #vd :is(.vd-transport,.vd-tools,#vd-tlgrip){visibility:hidden}
+#vd #vd-sync{display:none!important}
+html.ph-l #vd #vd-mode,html.ph-l #vd .vd-transport>button:last-of-type{display:none}
+#vd label:has(#vd-ndl){display:none!important}
+#vd #vd-barbtn,#vd .vd-twh,#vd .vd-tgrip,#vd [data-tact=lock],#vd [data-tact=mag]{display:none!important}
+#vd .vd-insp .vd-btn{white-space:normal;max-width:100%}
+</style>
+</head>
+<body>
+
+<div class="tu" id="vd">
+		<div class="vd" id="vd-app" tabindex="-1" data-always-dark>
+			<div class="vd-top" role="toolbar" aria-label="Project"><button type="button" class="vd-btn vd-ico" id="menu-btn" aria-label="App menu" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+				<div class="vd-menu">
+					<button type="button" class="vd-btn" id="vd-filebtn" aria-haspopup="true" aria-expanded="false">File &#9662;</button><span class="vd-projst" id="vd-projst" hidden></span>
+					<div class="vd-pop" id="vd-filemenu" hidden role="menu">
+						<button type="button" role="menuitem" data-act="import">Import videos, sound, pictures&hellip; <kbd>Ctrl+I</kbd></button>
+						<button type="button" role="menuitem" data-act="title">Add a title <kbd>T</kbd></button>
+						<button type="button" role="menuitem" data-act="narrate">Narration (type or record)&hellip; <kbd>N</kbd></button>
+						<hr>
+						<button type="button" role="menuitem" data-act="saveproj">Save project file (.mesvideo) <kbd>Ctrl+S</kbd></button>
+						<button type="button" role="menuitem" data-act="saveprojas">Save project as&hellip; <kbd>Ctrl+Shift+S</kbd></button>
+						<button type="button" role="menuitem" data-act="openproj">Open project file&hellip;</button>
+						<button type="button" role="menuitem" data-act="new">New project&hellip;</button>
+						<hr>
+						<button type="button" role="menuitem" data-act="snapshot" id="vd-snapmi">Save this frame as PNG</button>
+						<button type="button" role="menuitem" data-act="export">Export MP4&hellip; <kbd>Ctrl+E</kbd></button>
+						<a role="menuitem" href="https://mes.fm/video" target="_blank" rel="noopener">Open on mes.fm</a>
+						<a role="menuitem" href="https://mes.fm/all" target="_blank" rel="noopener">More MES apps</a>
+					</div>
+				</div>
+				<div class="vd-menu">
+					<button type="button" class="vd-btn" id="vd-editbtn" aria-haspopup="true" aria-expanded="false">Edit &#9662;</button>
+					<div class="vd-pop vd-pop--edit" id="vd-editmenu" hidden role="menu"></div>
+				</div>
+				<button type="button" class="vd-btn vd-ico" id="vd-undo" title="Undo (Ctrl+Z)" aria-label="Undo">&#8630;</button>
+				<button type="button" class="vd-btn vd-ico" id="vd-redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo">&#8631;</button>
+				<input type="text" class="vd-name" id="vd-name" aria-label="Project name" maxlength="120">
+				<span class="vd-saved" id="vd-saved" aria-live="polite"></span>
+				<div class="vd-search" id="vd-searchw"><svg class="vd-search-i" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><input type="search" id="vd-search" placeholder="Search: noise, fade, title…" title="Find any command, effect, file, clip or words in a title or caption (Ctrl+K)" aria-label="Search commands, effects, media, clips and captions" autocomplete="off"><kbd class="vd-search-k" aria-hidden="true">Ctrl K</kbd><div class="vd-sres" id="vd-sres" role="listbox" hidden></div></div>
+				<label class="vd-cvs" title="Canvas size: the picture size of the video you make"><span>Canvas</span><select id="vd-cvsize" aria-label="Canvas size"></select></label>
+				<span class="vd-cvs vd-bgc"><button type="button" class="vd-btn vd-bgbtn" id="vd-bgbtn" aria-haspopup="true" aria-expanded="false" title="Canvas colour: what shows behind your clips where nothing covers the canvas"><i class="vd-sw" id="vd-bgsw"></i><span class="vd-lbl">Colour</span></button>
+				<div class="vd-bgpop" id="vd-bgpop" role="dialog" aria-label="Canvas colour" hidden><b>Canvas colour</b><div class="vd-bgsws" id="vd-bgsws"></div><label class="vd-bgcus"><span>Any colour</span><input type="color" id="vd-bgcol"></label><small>Shows wherever no clip covers the canvas (also in the exported video).</small></div></span>
+				<span class="vd-sp"></span>
+				<button type="button" class="vd-btn vd-ico" id="vd-tgl-left" aria-pressed="true" title="Show or hide the library on the left (media, titles, effects)" aria-label="Library panel"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5" fill="none" stroke="currentColor"/><rect x="2" y="3" width="4" height="10" fill="currentColor"/></svg></button>
+				<button type="button" class="vd-btn vd-ico" id="vd-tgl-right" aria-pressed="true" title="Show or hide the properties on the right" aria-label="Properties panel"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5" fill="none" stroke="currentColor"/><rect x="10" y="3" width="4" height="10" fill="currentColor"/></svg></button>
+				<button type="button" class="vd-btn" id="vd-help" aria-expanded="false" title="Keyboard shortcuts">Keys</button>
+				<button type="button" class="vd-btn" id="vd-win" aria-pressed="false" title="Fill the app window (W)">&#10530; Fill window</button>
+				<button type="button" class="vd-btn vd-primary" id="vd-export">Export MP4</button>
+			</div>
+			<div class="vd-main">
+				<nav class="vd-rail" id="vd-rail" role="tablist" aria-label="Library" aria-orientation="vertical">
+					<button type="button" role="tab" data-cat="media" aria-selected="true"><i aria-hidden="true">&#127902;</i><span>Media</span></button>
+					<button type="button" role="tab" data-cat="narr" aria-selected="false"><i aria-hidden="true">&#127897;</i><span>Narration</span></button>
+					<button type="button" role="tab" data-cat="titles" aria-selected="false"><i aria-hidden="true" class="vd-ri-t">T</i><span>Titles</span></button>
+					<button type="button" role="tab" data-cat="timers" aria-selected="false"><i aria-hidden="true">&#9201;</i><span>Timers</span></button>
+					<button type="button" role="tab" data-cat="caps" aria-selected="false"><i aria-hidden="true" class="vd-ri-cc">CC</i><span>Captions</span></button>
+					<button type="button" role="tab" data-cat="shapes" aria-selected="false"><i aria-hidden="true" class="vd-ri-s">&#9650;</i><span>Shapes</span></button>
+					<button type="button" role="tab" data-cat="bg" aria-selected="false"><i aria-hidden="true">&#127756;</i><span>Back<wbr>grounds</span></button>
+					<button type="button" role="tab" data-cat="fx" aria-selected="false"><i aria-hidden="true">&#9889;</i><span>Effects</span></button>
+					<button type="button" role="tab" data-cat="music" aria-selected="false"><i aria-hidden="true">&#127925;</i><span>Music &amp; sounds</span></button>
+					<button type="button" role="tab" data-cat="trans" aria-selected="false"><i aria-hidden="true">&#10697;</i><span>Transitions</span></button>
+					<button type="button" role="tab" data-cat="afx" aria-selected="false"><i aria-hidden="true">&#128266;</i><span>Audio effects</span></button>
+					<button type="button" role="tab" data-cat="vfx" aria-selected="false"><i aria-hidden="true">&#10024;</i><span>Visual effects</span></button>
+					<button type="button" role="tab" data-cat="anim" aria-selected="false"><i aria-hidden="true">&#10148;</i><span>Animations</span></button>
+				</nav>
+				<aside class="vd-left" id="vd-left" aria-label="Library">
+					<section class="vd-pane vd-bin" data-pane="media" role="tabpanel" aria-label="Media">
+						<div class="vd-binhead"><b>Media</b><span class="vd-sp"></span><button type="button" class="vd-btn vd-sm" id="vd-ft-go" title="Search free old films: 1930s to 1970s, public domain">&#127902; Old footage</button><button type="button" class="vd-btn vd-sm" id="vd-import">+ Import</button></div>
+						<div class="vd-sync" id="vd-sync" aria-live="polite"></div>
+						<input type="search" class="vd-search" id="vd-binsearch" placeholder="Search media" aria-label="Search media">
+						<div class="vd-binlist" id="vd-binlist" role="listbox" aria-label="Media files" aria-multiselectable="true"></div>
+						<div class="vd-binfoot">
+							<button type="button" class="vd-btn vd-sm" id="vd-addsel" disabled title="Put the selected files one after another at the end of the timeline">Add selected in order</button>
+							<button type="button" class="vd-btn vd-sm" id="vd-addtitle">+ Title</button>
+							<button type="button" class="vd-btn vd-sm" id="vd-rmunused" hidden title="Remove every file that no clip on the timeline uses. The files on your computer are not touched.">Remove unused</button>
+						</div>
+						<p class="vd-hint" id="vd-binhint">Tap + to put one on the timeline at the playhead. AVI, MKV and WebM are turned into MP4 first.</p>
+					</section>
+					<section class="vd-pane vd-narr" data-pane="narr" role="tabpanel" aria-label="Narration" hidden>
+						<div class="vd-panehead"><b>Narration</b></div>
+						<div class="vd-nbox" id="vd-nr-type">
+							<p class="vd-hint">Type what you'll say, then record yourself reading it and it lands at the playhead as a sound clip.</p>
+							<textarea id="vd-nt" rows="7" class="vd-ta" spellcheck="true" placeholder="Type or paste your script&hellip;" aria-label="Narration script"></textarea>
+							<div class="vd-row vd-nrecrow" id="vd-nr-rec"><button type="button" class="vd-btn vd-rec" id="vd-nrec" title="Record your voice from the playhead (R; Space or Esc stops)">&#9679; Record my voice</button><button type="button" class="vd-btn vd-nredo" id="vd-nredo" hidden title="Throw this take away and record again from the same spot (Backspace while recording)">&#8634; Start over</button><span class="vd-nrt" id="vd-nrt" aria-live="polite"></span></div>
+							<label class="vd-nlab vd-nmicl">&#127908; Microphone<select id="vd-nmic" aria-label="Microphone"><option value="">Device default microphone</option></select></label>
+							<div class="vd-nmeter" aria-hidden="true"><i id="vd-nmf"></i></div>
+							<div class="vd-nboost"><label class="vd-nlab" for="vd-nboost">Mic boost <output id="vd-nboostv">+0 dB</output></label><input type="range" id="vd-nboost" min="0" max="24" step="1" value="0" aria-describedby="vd-nboosth">
+								<label class="vd-chk"><input type="checkbox" id="vd-nauto"> Make each take loud enough by itself (evens it out to normal video loudness)</label>
+								<p class="vd-hint" id="vd-nboosth">Too quiet? Turn the boost up until your loudest words reach the yellow on the meter (red = too loud). Your computer's own input volume (Mac: System Settings &gt; Sound &gt; Input) changes it too.</p></div>
+							<div class="vd-nvid"><span class="vd-nvlab" id="vd-nvlab">While I record, the video:</span><div class="vd-nseg" id="vd-nvid" role="radiogroup" aria-labelledby="vd-nvlab"><button type="button" role="radio" data-v="play" title="The timeline plays with its sound">&#9654; Plays</button><button type="button" role="radio" data-v="mute" title="The timeline plays without sound (no headphones needed)">&#128263; Plays muted</button><button type="button" role="radio" data-v="still" title="The timeline stays still: just record your voice">&#10074;&#10074; Stays still</button></div></div>
+							<details class="vd-nopts"><summary>Mic test and recording options</summary>
+								<p class="vd-hint" id="vd-nmicst">Press Test my mic to see the level (it stays on this device).</p>
+								<div class="vd-checks vd-ncol">
+									<label><input type="checkbox" id="vd-ncount"> Count down 3 seconds first</label>
+									<label><input type="checkbox" id="vd-nclean"> Clean up the sound (noise / echo / auto level)</label>
+								</div>
+								<div class="vd-row"><button type="button" class="vd-btn vd-sm" id="vd-ntest">Test my mic</button></div>
+								<p class="vd-hint">Tip: headphones keep the video's sound out of the recording. The red &#9679; next to Play records too.</p>
+							</details>
+							<p class="vd-hint" id="vd-novoice">Want a computer voice? Make it on <a href="https://mes.fm/narration" target="_blank" rel="noopener">mes.fm/narration</a>, save the sound file and import it here.</p>
+							<div class="vd-nai" hidden>
+								<label class="vd-nlab">Computer voice<select id="vd-nv" aria-label="Computer voice"></select></label>
+								<label class="vd-nlab" id="vd-nspw">Speed <output id="vd-nspv">1.00&times;</output><input type="range" id="vd-nsp" min="0.6" max="1.6" step="0.05" aria-label="Speed"></label>
+								<div class="vd-row"><button type="button" class="vd-btn" id="vd-nhear">&#9654; Listen first</button><button type="button" class="vd-btn" id="vd-ngo">&#128483; Add with this voice</button></div>
+								<p class="vd-hint" id="vd-nown">Want it in <b>your own voice</b>? <a href="https://mes.fm/narration#own" target="_blank" rel="noopener">Set up my voice on MES Narration</a> (record 15 seconds once), then <button type="button" class="vd-link" id="vd-nrefresh">refresh the voice list</button>.</p>
+								<p class="vd-hint">A blank line = a longer pause, <code>[pause 2]</code> = 2 seconds.</p>
+								<div class="vd-nprog" id="vd-nprog" hidden><div class="vd-nbar"><i id="vd-nbf"></i></div><span id="vd-npt"></span></div>
+							</div>
+						</div>
+						<div class="vd-sec vd-nsave">
+							<b>Where narrations are saved</b>
+							<label class="vd-nlab">File type<select id="vd-nfmt" aria-label="File type"><option value="wav">WAV (best for editing)</option><option value="mp3">MP3 (small)</option><option value="m4a">M4A (small)</option></select></label>
+							<p class="vd-hint" id="vd-ndir"></p>
+							<div class="vd-row"><button type="button" class="vd-btn vd-sm" id="vd-ndirpick">Choose a folder&hellip;</button><button type="button" class="vd-btn vd-sm" id="vd-ndiroff" hidden>Stop saving there</button></div>
+							<label class="vd-chk" id="vd-ndlrow"><input type="checkbox" id="vd-ndl"> Download each one as a file (goes to your Downloads folder; recommended while no folder is chosen)</label>
+						</div>
+					</section>
+					<section class="vd-pane" data-pane="titles" role="tabpanel" aria-label="Titles" hidden><div class="vd-panehead"><b>Titles</b></div><p class="vd-hint">Tap to put one at the playhead, or drag it onto the timeline.</p><div class="vd-cards" data-cards="titles"></div></section>
+					<section class="vd-pane" data-pane="timers" role="tabpanel" aria-label="Timers" hidden><div class="vd-panehead"><b>Timers</b></div><p class="vd-hint">Count up, countdown and stopwatch clocks that run in your video, with tenths, hundredths or milliseconds if you like. Tap to put one at the playhead, or drag it onto the timeline; the clip's length is how long it runs. Change the font, colour, box and format in the properties on the right.</p><div class="vd-cards" data-cards="timers"></div></section>
+					<section class="vd-pane vd-caps" data-pane="caps" role="tabpanel" aria-label="Captions" hidden><div class="vd-panehead"><b>Captions</b></div>
+						<p class="vd-hint">Listens to the sound of your video right here in the app (nothing is uploaded) and writes captions on their own &ldquo;Captions&rdquo; layer, timed word by word, so the word being spoken can light up. The speech model downloads once (your app keeps it).</p>
+						<label class="vd-f"><span>Listen to</span><select id="vd-cap-src"><option value="all">The whole video</option><option value="marks">Only the marked part (I / O)</option><option value="sel">Only where the selected clips are</option></select></label>
+						<label class="vd-f"><span>Language</span><select id="vd-cap-lang"></select></label>
+						<label class="vd-f"><span>Accuracy</span><select id="vd-cap-model"></select></label>
+						<label class="vd-f"><span>Look</span><select id="vd-cap-style"></select></label>
+						<label class="vd-f" id="vd-cap-hlrow"><span>Spoken word colour</span><input type="color" id="vd-cap-hl"></label>
+						<label class="vd-f"><span>Letters per line</span><input type="number" id="vd-cap-chars" min="12" max="80" step="1"></label>
+						<label class="vd-f"><span>Lines</span><select id="vd-cap-lines"><option value="1">1</option><option value="2">2</option></select></label>
+						<label class="vd-f"><span>Where</span><select id="vd-cap-pos"><option value="0.88">Bottom</option><option value="0.5">Middle</option><option value="0.12">Top</option></select></label>
+						<label class="vd-f"><span>Text size</span><select id="vd-cap-size"><option value="0.045">Small</option><option value="0.055">Medium</option><option value="0.07">Large</option><option value="0.09">Huge</option></select></label>
+						<div class="vd-capgo"><button type="button" class="vd-btn vd-primary" id="vd-cap-go">&#127897; Make captions</button><button type="button" class="vd-btn" id="vd-cap-stop" hidden>Stop</button></div>
+						<div class="vd-capprog" id="vd-cap-prog" hidden><progress id="vd-cap-bar" max="1" value="0"></progress><span id="vd-cap-msg"></span></div>
+						<div class="vd-capfind"><b>Search the words</b><input type="search" id="vd-cap-q" placeholder="Find a word or phrase in the captions…" aria-label="Search the captions" autocomplete="off"><span class="vd-sub" id="vd-cap-qn" aria-live="polite"></span><div class="vd-capres" id="vd-cap-res" role="list"></div></div>
+						<div class="vd-capmore"><b>All captions</b>
+							<button type="button" class="vd-btn vd-sm" id="vd-cap-apply" title="Use the look, colour, place and size above on every caption">Use these settings on all captions</button>
+							<button type="button" class="vd-btn vd-sm" id="vd-cap-fix" title="Listens to the sound again and trims every word to where it is really said, so no caption shows over silence. Captions made before this fix need it once.">Fix timing (no text over silence)</button>
+							<button type="button" class="vd-btn vd-sm" id="vd-cap-srt">Save as SRT</button> <button type="button" class="vd-btn vd-sm" id="vd-cap-vtt">Save as VTT</button>
+							<button type="button" class="vd-btn vd-sm" id="vd-cap-imp">Open an SRT / VTT file</button><input type="file" id="vd-cap-file" accept=".srt,.vtt,text/vtt" hidden>
+							<button type="button" class="vd-btn vd-sm" id="vd-cap-del">Delete all captions</button>
+							<p class="vd-sub">Fix a word: tap its caption and type in the properties (or double-tap it in the preview). Words keep their times when you only fix spelling.</p>
+						</div>
+					</section>
+					<section class="vd-pane" data-pane="shapes" role="tabpanel" aria-label="Shapes" hidden><div class="vd-panehead"><b>Shapes &amp; annotations</b></div><p class="vd-hint">Arrows, boxes, bars, highlights and more. Tap to put one at the playhead, or drag it onto the timeline; then drag its handles in the preview to size it.</p><div class="vd-cards" data-cards="shapes"></div></section>
+					<section class="vd-pane" data-pane="bg" role="tabpanel" aria-label="Animated backgrounds" hidden><div class="vd-panehead"><b>Animated backgrounds</b></div><p class="vd-hint">Moving pictures made by code, for behind titles and intros. Click one to put it under everything at the playhead (select a title first to make it as long as that title), or drag it onto the timeline. Change its colours and sliders in the properties on the right.</p><input type="search" id="vd-bg-q" class="vd-bgq" placeholder="Search: snow, neon, calm&hellip;" aria-label="Search animated backgrounds" autocomplete="off"><div class="vd-cards" data-cards="bg"></div><p class="vd-sub" id="vd-bg-none" hidden>Nothing found. Try another word, like water, party or space.</p><p class="vd-sub">See them big in the <a href="https://mes.fm/shaders" target="_blank" rel="noopener">MES Shader Gallery</a>. Some are by G&ouml;kay Aydo&#287;an (<a href="https://mes.fm/shaders/LICENSE-glsl-studies.txt" target="_blank" rel="noopener">MIT licence</a>), free to use in any video.</p></section>
+					<section class="vd-pane" data-pane="fx" role="tabpanel" aria-label="Effects" hidden><div class="vd-panehead"><b>Effects</b><span class="vd-sp"></span><label class="vd-chk"><input type="checkbox" id="vd-fxsnd" checked> Add the matching sound</label></div><p class="vd-hint">Lightning, rain, snow, light rays, a lens flare, sparkles, fire or a flash, drawn fresh for every frame. Tap to put one at the playhead (or drag it onto the timeline); lightning comes with thunder at the moments it strikes, rain and snow with rain and wind. Change it in the properties on the right.</p><div class="vd-cards" data-cards="fx"></div></section>
+					<section class="vd-pane vd-music" data-pane="music" role="tabpanel" aria-label="Music, sounds, pictures and old footage" hidden><div class="vd-panehead"><b>Music, sounds, pictures &amp; old footage</b></div>
+						<div class="vd-seg vd-mukind" id="vd-mu-kind" role="group" aria-label="What to look for"><button type="button" data-v="music" aria-pressed="true">&#127925; Music</button><button type="button" data-v="sound_effect" aria-pressed="false">&#128264; Sound effects</button><button type="button" data-v="image" aria-pressed="false">&#128444;&#65038; Pictures</button><button type="button" data-v="footage" aria-pressed="false">&#127902; Old footage</button></div>
+						<div id="vd-mu-std">
+						<form class="vd-musearch" id="vd-mu-form"><input type="search" id="vd-mu-q" placeholder="Search: piano, happy, whoosh…" aria-label="Search free music, sounds and pictures" autocomplete="off"><button type="submit" class="vd-btn vd-primary">Search</button></form>
+						<div class="vd-muchips" id="vd-mu-chips" role="group" aria-label="Categories"></div>
+						<label class="vd-f" id="vd-mu-lenf"><span>Length</span><select id="vd-mu-len"></select></label>
+						<div class="vd-mulist" id="vd-mu-list" aria-live="polite"></div>
+						<button type="button" class="vd-btn vd-sm" id="vd-mu-more" hidden>Show more</button>
+						</div>
+						<div class="vd-ft" id="vd-ft" hidden>
+							<form class="vd-musearch" id="vd-ft-form"><input type="search" id="vd-ft-q" list="vd-ft-sug" placeholder="Search old films: moon, factory&hellip;" aria-label="Search old public films" autocomplete="off"><datalist id="vd-ft-sug"></datalist><button type="submit" class="vd-btn vd-primary">Search</button></form>
+							<div class="vd-muchips" id="vd-ft-chips" role="group" aria-label="Topics"></div>
+							<div class="vd-ftf"><label><span>Years</span><select id="vd-ft-years"></select></label><label><span>Length</span><select id="vd-ft-len"></select></label><label><span>Collection</span><select id="vd-ft-coll"></select></label><label><span>Colour</span><select id="vd-ft-color"></select></label></div>
+							<label class="vd-chk"><input type="checkbox" id="vd-ft-all"> Also show films without a clear licence</label>
+							<p class="vd-sub" id="vd-ft-stat" role="status"></p>
+							<div class="vd-mulist is-pics" id="vd-ft-list"></div>
+							<button type="button" class="vd-btn vd-sm" id="vd-ft-more" hidden>Show more</button>
+						</div>
+						<details class="vd-mucred" id="vd-mu-cred"><summary>Credits for your video description <span id="vd-mu-ccount"></span></summary><textarea id="vd-mu-ctext" rows="5" readonly aria-label="Credits"></textarea><button type="button" class="vd-btn vd-sm" id="vd-mu-ccopy">Copy credits</button></details>
+						<p class="vd-sub" id="vd-ft-note" hidden>Old films from public collections kept by the <a href="https://archive.org/details/movies" target="_blank" rel="noopener">Internet Archive</a>: the Prelinger Archives, US government films (also those of the US National Archives), Universal newsreels and NASA. Your search words go to archive.org, and the films come straight from there. Preview one, choose a part, and only that part is added to your video. More films are in the <a id="vd-ft-nara" href="https://catalog.archives.gov/" target="_blank" rel="noopener">US National Archives catalog</a>: save one there and drop it into the editor.</p>
+						<p class="vd-sub" id="vd-mu-note">Free music (Jamendo), sound effects (Freesound) and pictures (Flickr, Wikimedia and more), found through <a href="https://openverse.org" target="_blank" rel="noopener">Openverse</a>. Pictures: + Add puts one at the playhead, Bin only adds it to your media. Only licences that let you use them in any video, also one with ads, are shown: CC0 and public domain (no credit needed) and CC BY / BY-SA (give credit: the credits are collected above as you add them). Click &#9654; to listen, + Add to put it at the playhead.</p>
+					</section>
+					<section class="vd-pane" data-pane="trans" role="tabpanel" aria-label="Transitions" hidden><div class="vd-panehead"><b>Transitions</b><span class="vd-sp"></span><label class="vd-chk">Length <select id="vd-trdur" aria-label="Transition length"><option value="0.5">0.5 s</option><option value="1" selected>1 s</option><option value="2">2 s</option><option value="3">3 s</option></select></label></div><p class="vd-hint">Tap to use it on the selected clips, or drag it onto a clip.</p><div class="vd-cards" data-cards="trans"></div></section>
+					<section class="vd-pane" data-pane="afx" role="tabpanel" aria-label="Audio effects" hidden><div class="vd-panehead"><b>Audio effects</b></div><p class="vd-hint">Tap to use it on the selected clips, or drag it onto a clip. Nothing is changed in your files: the effects are worked out as you play and export, and you can change or remove them in the properties.</p><div class="vd-cards" data-cards="afx"></div></section>
+					<section class="vd-pane" data-pane="vfx" role="tabpanel" aria-label="Visual effects" hidden><div class="vd-panehead"><b>Visual effects</b></div><p class="vd-hint">Tap to use it on the selected clips, or drag it onto a clip.</p><div class="vd-cards" data-cards="vfx"></div></section>
+					<section class="vd-pane" data-pane="anim" role="tabpanel" aria-label="Animations" hidden><div class="vd-panehead"><b>Animations</b><span class="vd-sp"></span><label class="vd-chk">Length <select id="vd-andur" aria-label="Animation length"><option value="0.5">0.5 s</option><option value="1" selected>1 s</option><option value="1.5">1.5 s</option><option value="2">2 s</option><option value="3">3 s</option><option value="5">5 s</option></select></label></div>
+						<label class="vd-chk vd-anease">Easing <select id="vd-anease" aria-label="Easing of new animations"></select></label>
+						<p class="vd-hint">Tap to add one to the selected clip at the playhead (slide in and fade in go at its start, slide out and fade out at its end), or drag it onto a clip. Each animation shows as an arrow on the clip: drag it to move it, drag its ends to change its length, tap it to jump to its end. With the playhead at an animation's end, drag the clip in the preview to change where it ends up.</p>
+						<div class="vd-cards" data-cards="anim"></div></section>
+				</aside>
+				<div class="vd-vgrip" id="vd-lgrip" role="separator" aria-orientation="vertical" aria-label="Library width" tabindex="0" title="Drag to change the width (double-tap: normal)"></div>
+				<div class="vd-center">
+					<div class="vd-stagewrap" id="vd-stagewrap"><canvas id="vd-canvas" width="640" height="360" aria-label="Preview"></canvas>
+						<div class="vd-vz" id="vd-vz" role="toolbar" aria-label="Preview zoom">
+							<button type="button" class="vd-btn vd-sm vd-ico vd-vzhide" id="vd-vzhide" aria-expanded="true" title="Hide these buttons" aria-label="Hide the preview zoom buttons">&#8250;</button>
+							<button type="button" class="vd-btn vd-sm" id="vd-vzfit" title="Fit the whole frame in the preview, with a margin around it (these buttons may cover its top corner)">Fit</button>
+							<button type="button" class="vd-btn vd-sm" id="vd-vzfit2" title="Fit the frame below these buttons, so nothing covers it (a little smaller)">Fit clear</button>
+							<button type="button" class="vd-btn vd-sm vd-ico" id="vd-vzout" title="Zoom out 1% (hold to keep going; Ctrl + wheel, pinch)" aria-label="Zoom the preview out 1%">&minus;</button>
+							<span class="vd-vzbox"><input type="text" id="vd-vzpct" class="vd-vzpct" value="100%" spellcheck="false" autocomplete="off" inputmode="decimal" aria-label="Preview zoom in percent: type a number and press Enter" title="Type a zoom and press Enter: 82, 150% or 1.5x. 100% = one video pixel per screen pixel. Up / Down arrows = 1% (Shift = 10%)."><select id="vd-vzsel" aria-label="Preview zoom presets" title="Preview zoom presets"></select></span>
+							<button type="button" class="vd-btn vd-sm vd-ico" id="vd-vzin" title="Zoom in 1% (hold to keep going; Ctrl + wheel, pinch)" aria-label="Zoom the preview in 1%">+</button>
+							<button type="button" class="vd-btn vd-sm vd-ico" id="vd-vzhand" aria-pressed="false" title="Hand: drag anywhere in the preview to move the view, even over a clip (H). Or hold Space and drag, or drag with the middle mouse button." aria-label="Hand tool: drag to move the view">&#9995;</button>
+							<button type="button" class="vd-btn vd-sm" id="vd-vzguide" aria-pressed="false" title="Safe-area guides (title safe 80%, action safe 90%), thirds and the centre (G)">Guides</button>
+							<button type="button" class="vd-btn vd-sm" id="vd-vzdim" aria-pressed="true" title="Darken what is outside the frame (it is never in the video)">Dim outside</button>
+						</div>
+					</div>
+					<div class="vd-transport" role="toolbar" aria-label="Playback"><button type="button" class="vd-btn vd-ico vd-tpgrip" id="vd-tpgrip" title="Drag to move this bar anywhere on the screen (double-tap: back to the bottom)" aria-label="Move the playback bar">&#10303;</button><button type="button" class="vd-btn vd-sm vd-tpreset" id="vd-tpreset" hidden title="Put this bar back at the bottom">&#10515; <span class="vd-lbl">Bottom</span></button>
+						<div class="vd-seek" id="vd-seek" role="slider" tabindex="0" aria-label="Position in the video" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-valuetext="0:00;00" title="Drag to move through the video (arrow keys: a frame, Shift: 1 s, Page Up / Down: 10 s)"><div class="vd-seek-tr"><i class="vd-seek-mk" id="vd-seek-mk"></i><i class="vd-seek-fill" id="vd-seek-fill"></i><span class="vd-seek-ticks" id="vd-seek-ticks"></span></div><b class="vd-seek-th" id="vd-seek-th"></b><span class="vd-seek-tip" id="vd-seek-tip" hidden></span></div>
+						<button type="button" class="vd-btn vd-ico vd-jbtn" id="vd-jback" disabled title="Back to where you were before the last jump (Alt+&larr;): after clicking the timeline, start / end, Home / End or typing a time" aria-label="Back to where you were">&#10229;<span class="vd-lbl"> Back</span></button><button type="button" class="vd-btn vd-ico vd-jbtn" id="vd-jfwd" hidden title="Forward again (Alt+&rarr;)" aria-label="Forward again">&#10230;</button>
+						<button type="button" class="vd-btn vd-ico" data-tp="start" title="To the start (Home)" aria-label="To the start"><svg class="vd-ti" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="2" height="10"/><path d="M9 3v10L4.5 8zM14 3v10L9.5 8z"/></svg></button>
+						<button type="button" class="vd-btn vd-ico" data-tp="prevclip" title="Previous clip edge (Up arrow, or Ctrl+Alt+Left as in Camtasia)" aria-label="Previous clip edge"><svg class="vd-ti" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="3" width="1.8" height="10"/><path d="M12.5 3v10L6.5 8z"/></svg></button>
+						<button type="button" class="vd-btn vd-ico vd-sec1" data-tp="back1s" title="One second back (Z or Shift+Left; hold to keep going)" aria-label="One second back">&minus;1s</button>
+						<button type="button" class="vd-btn vd-ico" data-tp="back" title="One frame back (, or Left arrow; hold to keep stepping; Shift = 1 s)" aria-label="One frame back"><svg class="vd-ti" viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 3v10L3.5 8z"/><rect x="10.5" y="3" width="2.4" height="10" rx="0.4"/></svg></button>
+						<button type="button" class="vd-btn vd-ico vd-play" id="vd-play" title="Play / pause (Space)" aria-label="Play"><svg class="vd-ti" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11L13.5 8z"/></svg></button>
+						<button type="button" class="vd-btn vd-ico vd-trrec" id="vd-trrec" title="Record narration with your microphone from the playhead (R)" aria-label="Record narration"><svg class="vd-ti" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.2"/></svg></button>
+						<button type="button" class="vd-btn vd-ico" data-tp="fwd" title="One frame forward (V, . or Right arrow; hold to keep stepping; Shift = 1 s)" aria-label="One frame forward"><svg class="vd-ti" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.1" y="3" width="2.4" height="10" rx="0.4"/><path d="M6.5 3v10l6-5z"/></svg></button>
+						<button type="button" class="vd-btn vd-ico vd-sec1" data-tp="fwd1s" title="One second forward (X or Shift+Right; hold to keep going)" aria-label="One second forward">+1s</button>
+						<button type="button" class="vd-btn vd-ico" data-tp="nextclip" title="Next clip edge (Down arrow, or Ctrl+Alt+Right as in Camtasia)" aria-label="Next clip edge"><svg class="vd-ti" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3v10l6-5z"/><rect x="10.7" y="3" width="1.8" height="10"/></svg></button>
+						<button type="button" class="vd-btn vd-ico" data-tp="end" title="To the end (End)" aria-label="To the end"><svg class="vd-ti" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3v10l4.5-5zM7 3v10l4.5-5z"/><rect x="12" y="3" width="2" height="10"/></svg></button>
+						<button type="button" class="vd-btn vd-ico vd-ccbtn" id="vd-cc" hidden aria-pressed="true" title="Hide the captions (C)" aria-label="Captions on or off">CC</button>
+						<span class="vd-speed" role="group" aria-label="Preview playback speed (does not change the video)" title="Playback speed of the preview only. The exported video keeps its normal speed. - / + = 0.05 steps (hold to go faster). Keys: [ = slower and ] = faster by 0.05, Y (or U) = 1&times;, P = 2&times; (press either again: back to the speed you had), Shift+&lt; / Shift+&gt; = the next preset. From 1 frame per second to 45&times;; above 16&times; or below 1/16&times; frames are skipped and there is no sound."><span>Speed</span><button type="button" class="vd-btn vd-ico vd-spb" id="vd-spdn" aria-label="Slower by 0.05">&minus;</button><select id="vd-speed" aria-label="Preview playback speed"></select><input type="text" id="vd-spin" class="vd-spin" hidden spellcheck="false" autocomplete="off" aria-label="Type a speed: 2.35, 300%, 1/2 or 5 fps"><button type="button" class="vd-btn vd-ico vd-spb" id="vd-spup" aria-label="Faster by 0.05">+</button></span>
+						<span class="vd-time" id="vd-time"><input type="text" id="vd-tin" value="0:00;00" spellcheck="false" autocomplete="off" inputmode="text" aria-label="Playhead time: type a time and press Enter to go there" title="Type a time and press Enter to go there: 4:23;13, 1:02:03, 263, 2m30s, +10 or -5 (from here). Ctrl+G jumps here."> / <span id="vd-tdur">0:00;00</span><span id="vd-tleft" title="How long it takes to watch the rest, from the playhead to the end, at this preview speed"></span></span>
+						<span class="vd-sp"></span>
+						<button type="button" class="vd-btn vd-sm vd-ico" id="vd-undo2" title="Undo (Ctrl+Z)" aria-label="Undo">&#8630;</button><button type="button" class="vd-btn vd-sm vd-ico" id="vd-redo2" title="Redo (Ctrl+Shift+Z)" aria-label="Redo">&#8631;</button>
+						<button type="button" class="vd-btn vd-sm" id="vd-split2" title="Split at the playhead (S)">&#9986; <span class="vd-lbl">Split</span></button>
+						<span class="vd-bz" role="group" aria-label="Preview zoom"><button type="button" class="vd-btn vd-sm" id="vd-bzfit" title="Fit the whole frame in the preview">Fit</button><button type="button" class="vd-btn vd-sm vd-ico" id="vd-bzout" title="Zoom the preview out 1% (hold to keep going)" aria-label="Zoom the preview out 1%">&minus;</button><span class="vd-vzbox"><input type="text" id="vd-bzpct" class="vd-vzpct" value="100%" spellcheck="false" autocomplete="off" inputmode="decimal" aria-label="Preview zoom in percent: type a number and press Enter"><select id="vd-bzsel" aria-label="Preview zoom presets" title="Preview zoom presets"></select></span><button type="button" class="vd-btn vd-sm vd-ico" id="vd-bzin" title="Zoom the preview in 1% (hold to keep going)" aria-label="Zoom the preview in 1%">+</button></span>
+						<span class="vd-menu vd-snapwrap"><button type="button" class="vd-btn vd-sm" id="vd-snap" title="Save this frame as a picture (PNG, JPEG or WebP: choose with the arrow)"><span class="vd-ic1" aria-hidden="true">&#128247;</span><span class="vd-lbl" id="vd-snaplbl">PNG</span></button><button type="button" class="vd-btn vd-sm vd-snapdd" id="vd-snapdd" aria-haspopup="true" aria-expanded="false" title="Picture type for saved frames" aria-label="Picture type for saved frames">&#9662;</button><div class="vd-pop vd-snappop" id="vd-snappop" hidden><div class="vd-snaphd">Save frames as</div><label class="vd-snapopt"><input type="radio" name="vd-snapfmt" value="png"> <b>PNG</b> <small>exact, biggest files</small></label><label class="vd-snapopt"><input type="radio" name="vd-snapfmt" value="jpg"> <b>JPEG</b> <small>about 5-10&times; smaller</small></label><label class="vd-snapopt"><input type="radio" name="vd-snapfmt" value="webp"> <b>WebP</b> <small>smallest, newer apps</small></label><label class="vd-snapq" id="vd-snapqrow">Quality <input type="range" id="vd-snapq" min="50" max="100" step="1"> <span id="vd-snapqv">90</span></label><div class="vd-snapnote" id="vd-snapnote"></div></div></span>
+						<button type="button" class="vd-btn vd-sm" id="vd-pvwin" aria-pressed="false" title="Play the preview filling the app window (F; Esc leaves)">&#10530; <span class="vd-lbl">Fill window</span></button>
+						<button type="button" class="vd-btn vd-sm" id="vd-fs" title="Preview full screen (Shift+F)">&#9974; <span class="vd-lbl">Full screen</span></button>
+						<button type="button" class="vd-btn vd-sm vd-help2" id="vd-help2" aria-expanded="false" title="Keyboard shortcuts (?)">&#9000; <span class="vd-lbl">Keys</span></button>
+						<button type="button" class="vd-btn vd-sm" id="vd-barbtn" title="Size of these bars: Normal, Compact (one thin row each) or Minimal (the timeline tools hide; their keys still work). Key B. You can also drag an empty part of a bar up or down.">&#9636; <span class="vd-lbl" id="vd-barlbl">Normal</span></button>
+					</div>
+				</div>
+				<div class="vd-vgrip" id="vd-rgrip" role="separator" aria-orientation="vertical" aria-label="Properties width" tabindex="0" title="Drag to change the width (double-tap: normal)"></div>
+				<aside class="vd-insp" id="vd-insp" aria-label="Properties"></aside>
+			</div>
+			<div class="vd-hgrip" id="vd-tlgrip" role="separator" aria-orientation="horizontal" aria-label="Timeline height" tabindex="0" title="Drag to make the preview or the timeline bigger (double-tap: normal)"><i></i></div>
+			<div class="vd-tools" role="toolbar" aria-label="Timeline tools">
+				<button type="button" class="vd-btn vd-sm" id="ph-edit" aria-pressed="false" title="Size, sound, speed, effects of the picked clip">&#9881; Adjust</button><button type="button" class="vd-btn vd-sm" id="vd-split" title="Split at the playhead (S)">&#9986; Split</button>
+				<button type="button" class="vd-btn vd-sm" id="vd-del" title="Delete (Delete)">Delete</button>
+				<button type="button" class="vd-btn vd-sm" id="vd-ripple" title="Delete and close the gap (Shift+Delete)">Ripple delete</button>
+				<span class="vd-div"></span>
+				<button type="button" class="vd-btn vd-sm" id="vd-in" title="Mark in (I)">[ In</button>
+				<button type="button" class="vd-btn vd-sm" id="vd-out" title="Mark out (O)">Out ]</button>
+				<button type="button" class="vd-btn vd-sm" id="vd-cutrange" title="Cut out the marked part on every track and close the gap" disabled>Cut out marked</button>
+				<button type="button" class="vd-btn vd-sm" id="vd-clearmarks" title="Clear the marks" disabled>&times;</button>
+				<span class="vd-div"></span>
+				<span class="vd-recmarks" id="vd-recmarks"><button type="button" class="vd-btn vd-sm" id="vd-secadd" title="Start a section at the playhead (M): a flag you can jump to, without splitting the clip">&#9873; + Section</button><button type="button" class="vd-btn vd-sm" id="vd-secprev" title="Previous section ({)" aria-label="Previous section" hidden>&#9664;</button><span id="vd-secwrap"><select id="vd-seclist" aria-label="Sections" title="Where the sections start: pick one to go there, name or delete them"></select></span><button type="button" class="vd-btn vd-sm" id="vd-secnext" title="Next section (})" aria-label="Next section" hidden>&#9654;</button><button type="button" class="vd-btn vd-sm" id="vd-pauses" aria-pressed="false" title="Show where the recordings were paused (amber dashed lines). Sections are always shown.">&#10074;&#10074; Pauses</button><span class="vd-div"></span></span>
+				<button type="button" class="vd-btn vd-sm vd-xt" id="vd-addv" title="Add a layer at the top. Any layer can hold video, pictures, titles and sound; higher layers show on top.">+ Layer</button>
+				<button type="button" class="vd-btn vd-sm vd-xt" id="vd-sep" title="Put the sound of the selected video clips on its own clip on the layer below, linked to the video (Ctrl+Shift+A)">Separate video and audio</button>
+				<button type="button" class="vd-btn vd-sm vd-xt" id="vd-wavemode" title="Waveform scale: dB shows quiet parts too, linear shows the spikes in proportion">Waveform: dB</button>
+				<label class="vd-cvs vd-xt" title="How video clips with sound show on the timeline (right-click a layer to set it for one layer only)"><span>Video clips</span><select id="vd-vlook" aria-label="How video clips show on the timeline"><option value="ov">Pictures + sound over them</option><option value="strip">Pictures + thin sound strip</option><option value="pics">Pictures only</option><option value="snd">Sound only (big waveform)</option></select></label>
+				<span class="vd-sp"></span>
+				<label class="vd-chk" title="Snap: clips on the timeline snap to the playhead, marks and each other, and pictures in the preview snap to the frame edges, its middle and the other pictures (pink guide). Hold Alt while dragging to do the opposite."><input type="checkbox" id="vd-snapchk" checked> Snap</label>
+				<button type="button" class="vd-btn vd-ico vd-sm" id="vd-zout" title="Zoom out (-)" aria-label="Zoom out">&minus;</button>
+				<input type="range" id="vd-zoom" min="0" max="1000" aria-label="Timeline zoom">
+				<button type="button" class="vd-btn vd-ico vd-sm" id="vd-zin" title="Zoom in (+)" aria-label="Zoom in">+</button>
+				<button type="button" class="vd-btn vd-sm" id="vd-zfit" title="Show the whole timeline">Fit</button>
+			</div>
+			<div class="vd-tl" id="vd-tl">
+				<div class="vd-tlscroll" id="vd-tlscroll">
+					<div class="vd-tlinner" id="vd-tlinner">
+						<div class="vd-rulerwrap" id="vd-rulerwrap"><canvas id="vd-ruler"></canvas></div>
+						<div id="vd-rows"></div>
+						<div class="vd-markzone" id="vd-markzone" hidden></div>
+						<div class="vd-playhead" id="vd-playhead"><i></i></div>
+						<div class="vd-dropline" id="vd-dropline" hidden></div>
+					</div>
+				</div>
+			</div>
+			<div class="vd-status" id="vd-status" role="status" aria-live="polite"></div>
+			<div class="vd-keys" id="vd-keys" hidden>
+				<div class="vd-keyshead"><b>Keyboard</b><span class="vd-sp"></span><button type="button" class="vd-btn vd-sm vd-primary" id="vd-keyedit" title="Pick your own keys for playing, speed, splitting and more">&#9998; Change keys</button><button type="button" class="vd-btn vd-sm vd-ico" id="vd-keysx" aria-label="Close the list of keys" title="Close (?)">&times;</button></div>
+				<span data-mes-kntick></span>
+				<dl id="vd-keysdyn"></dl>
+				<b class="vd-keyssub">Always these keys</b>
+				<dl>
+					<dt>&larr; &rarr;</dt><dd>One frame (hold to keep stepping; Shift: 1 second)</dd><dt>&uarr; &darr;, Ctrl+Alt+&larr; &rarr;</dt><dd>Previous / next clip edge (start or end of a clip, or a mark), as in Camtasia</dd><dt>Home / End</dt><dd>Start / end</dd><dt>Alt+&larr; / Alt+&rarr;</dt><dd>Back to where you were before a big jump (clicking the timeline, start / end, Home / End, typing a time) / forward again</dd><dt>Ctrl+G</dt><dd>Type a time to go to (also click the time under the preview)</dd>
+					<dt>Delete</dt><dd>Delete; Shift+Delete closes the gap</dd>
+					
+					<dt>Ctrl+Z / Ctrl+Shift+Z</dt><dd>Undo / redo</dd><dt>Ctrl+X / C / V</dt><dd>Cut / copy / paste clips (paste goes to the playhead; right-click a track for &ldquo;Paste here&rdquo;)</dd><dt>Ctrl+D</dt><dd>Duplicate</dd><dt>Arrows after clicking the preview</dt><dd>Move the selected picture or title 1 pixel (Shift: 10); click the timeline to get the frame-stepping arrows back</dd><dt>Alt+&uarr; / &darr;</dt><dd>Move the selected clips up / down a track (or drag them; several clips move together)</dd><dt>Right-click</dt><dd>Menu for a clip, an empty spot or a track</dd>
+					<dt>Drag a corner or side in the preview</dt><dd>Resize the clip; the opposite corner or side stays put and the one you drag snaps to the edges of the frame (Shift: resize from the centre, Alt: snapping off / on)</dd><dt>Ctrl + wheel / pinch</dt><dd>Zoom the preview (drag the grey area around the frame, the middle button, or Space + drag, to move it)</dd><dt>Ctrl+G / Ctrl+Shift+G</dt><dd>Group the selected clips / ungroup (a click then selects the whole group; Alt + click picks one)</dd><dt>Ctrl+Shift+A</dt><dd>Separate video and audio</dd><dt>Alt + drag a linked clip</dt><dd>Move it without its partner</dd><dt>Ctrl+S / Ctrl+E</dt><dd>Save project file / export</dd><dt>Alt + drag</dt><dd>Move without snapping</dd>
+				</dl>
+			</div>
+			<div class="vd-modal" id="vd-modal" hidden><div class="vd-dlg" id="vd-dlg" role="dialog" aria-modal="true"></div></div>
+			<div class="vd-toast" id="vd-toast" role="status" aria-live="polite" hidden></div>
+			<input type="file" id="vd-file" multiple hidden accept="video/*,audio/*,image/*,.avi,.mkv,.mov,.ts,.mts,.m2ts,.3gp,.webm,.mp3,.wav,.m4a,.aac,.flac,.ogg,.opus">
+			<input type="file" id="vd-projfile" hidden accept=".mesvideo,application/json">
+		</div>
+
+		
+		
+	</div>
+<div id="menu-scrim"></div>
+<nav id="menu" aria-label="App menu">
+  <div class="h"><img src="/logo.png" alt=""><div><b>MES Video Editor</b><span>Version 1.0 &middot; Math Easy Solutions</span></div></div>
+  <button type="button" class="r" data-ph="projects">My projects</button>
+  <button type="button" class="r" data-ph="new">New project</button>
+  <button type="button" class="r" data-ph="rename">Name this project&hellip;</button>
+  <button type="button" class="r" data-ph="import">Add videos, sound, pictures&hellip;</button>
+  <button type="button" class="r" data-ph="search">Find a command or effect&hellip;</button>
+  <button type="button" class="r" data-ph="project">Picture size, frame rate, colour&hellip;</button>
+  <button type="button" class="r" data-ph="frame">Save this frame as a picture</button>
+  <button type="button" class="r" data-ph="saveproj">Save a project file&hellip;</button>
+  <button type="button" class="r" data-ph="openproj">Open a project file&hellip;</button>
+  <a href="https://mes.fm/video" target="_blank" rel="noopener">Open on mes.fm</a>
+  <a href="https://mes.fm/all" target="_blank" rel="noopener">More MES apps</a>
+  <a href="https://mes.fm/contact" target="_blank" rel="noopener">Contact us</a>
+  <a href="https://mes.fm/privacy-policy#video-app" target="_blank" rel="noopener">Privacy Policy</a>
+  <p><b>Your videos stay on this device.</b> They are cut and exported here; nothing is uploaded. No account, no ads, no tracking. Free music, sounds, pictures and old films, and the speech model for captions, come from the internet when you ask for them.</p>
+</nav>
+
+<script>window.MESAPP={name:"MES Video Editor",folder:"MES Video Editor",open:function(l){return MESVideoApp.open(l)},back:function(){return MESVideoApp.back()}};window.MESDeskApp={"id": "video", "name": "MES Video Editor", "docs": "library", "types": [], "anyFile": true, "never": null, "defExt": "mesvideo", "bigFiles": null};</script>
+<script src="/js/native.js"></script>
+<script src="/js/host.js"></script>
+<script src="/js/convert.js"></script>
+<script src="/js/key-names.js"></script>
+<script src="/js/select-search.js"></script>
+<script src="/js/mic-pick.js"></script>
+<script src="/js/vfx.js"></script>
+<script src="/js/shader-art.js"></script>
+<script src="/js/video.js"></script>
+<script src="/js/page.js"></script>
+<script src="js/app-update.js" data-app="video" data-ios="6851840033" data-android="fm.mes.video" data-v-ios="1.0" data-v-android="1.0" data-code-android="2"></script>
+</body></html>

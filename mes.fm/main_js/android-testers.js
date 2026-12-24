@@ -82,7 +82,9 @@
     text: { name: "MES Text", pkg: "fm.mes.text", key: "textAppBannerHidden",
       ios: "", extra: " (text files, Markdown, logs and code)" },
     music: { name: "MES Music", pkg: "fm.mes.music", key: "musicAppBannerHidden",
-      ios: "", extra: " (chords and scales, metronome and tuner)" }
+      ios: "", extra: " (chords and scales, metronome and tuner)" },
+    video: { name: "MES Video Editor", pkg: "fm.mes.video", key: "videoAppBannerHidden",
+      ios: "", extra: " (cut and join videos, titles, captions, music, MP4 export)" }
   };
   function joinUrl(a) { return "https://play.google.com/apps/testing/" + a.pkg; }   // "Join on the web" (Play Console)
   function storeUrl(a) { return "https://play.google.com/store/apps/details?id=" + a.pkg; }   // "Join on Android" (Play Console)
