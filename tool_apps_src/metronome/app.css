@@ -1,0 +1,22 @@
+	.mu .mu-stage#mm-stage {display:flex;flex-direction:column;padding:0.7em;gap:0.5em;overflow:hidden;}
+	#mm-stage > * {position:relative;}
+	#mm .mm-flash {position:absolute;inset:0;opacity:0;pointer-events:none;background:var(--accent);}
+	#mm .mm-top {display:flex;align-items:center;justify-content:center;gap:0.35em;}
+	#mm .mm-step {min-width:44px;min-height:44px;font-weight:700;padding:0.3em 0.4em;}
+	#mm .mm-num {display:flex;flex-direction:column;align-items:center;min-width:0;}
+	html body .tu.mu #mm-bpm {width:3.3em;text-align:center;font-size:2.9em;font-weight:800;line-height:1.1;border:0;border-bottom:2px dashed var(--mu-line);background:transparent;color:var(--mu-ink);padding:0;font-variant-numeric:tabular-nums;}
+	html body .tu.mu #mm-name {font-size:0.88em;color:var(--mu-mut);text-align:center;}
+	#mm .mm-pic {flex:1 1 auto;min-height:clamp(180px,34vh,340px);position:relative;} #mm .mm-pic canvas {position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;}
+	#mm .mm-beats {display:flex;gap:4px;justify-content:center;flex-wrap:wrap;}
+	html body .tu.mu .mm-beat {flex:1 1 34px;max-width:72px;min-width:32px;height:54px;border:1px solid var(--mu-line);border-radius:0.45em;background:var(--mu-card);color:var(--mu-ink);padding:0;position:relative;overflow:hidden;cursor:pointer;font:inherit;font-weight:700;}
+	#mm .mm-beat i {position:absolute;left:0;right:0;bottom:0;background:var(--accent);opacity:0.3;} #mm .mm-beat[data-lv="3"] i {height:100%;opacity:0.55;} #mm .mm-beat[data-lv="2"] i {height:66%;opacity:0.42;} #mm .mm-beat[data-lv="1"] i {height:33%;} #mm .mm-beat[data-lv="0"] i {height:0;}
+	#mm .mm-beat span {position:relative;} html body .tu.mu #mm .mm-beat[data-lv="0"] span {color:var(--mu-mut);text-decoration:line-through;}
+	html body .tu.mu #mm .mm-beat.on {outline:3px solid var(--accent);outline-offset:-1px;}
+	#mm .mm-go {display:flex;gap:0.5em;justify-content:center;} html body .tu.mu #mm .mm-go .mu-b {min-height:52px;font-size:1.1em;padding:0.4em 1.4em;} html body .tu.mu #mm-start {min-width:8.5em;}
+	html body .tu.mu .mm-say {margin:0;text-align:center;color:var(--mu-mut);font-size:0.9em;min-height:1.4em;}
+	#mm .mm-sm {margin:0.1em 0 0.4em 1.8em;font-size:0.95em;}
+	#mm .mm-list {margin-top:0.4em;max-height:15em;overflow:auto;} html body .tu.mu .mm-it {display:flex;gap:0.3em;align-items:center;border-bottom:1px solid var(--mu-line);} html body .tu.mu .mm-it button {background:none;border:0;color:var(--mu-ink);font:inherit;min-height:40px;cursor:pointer;padding:0.2em 0.4em;} .mm-it button:first-child {flex:1;text-align:left;overflow-wrap:anywhere;} html body .tu.mu .mm-it button:hover {color:var(--accent);}
+	#mm .mes-pside .mm-pic {min-height:0;}
+	@media (max-height:520px) {html body .tu.mu .mes-pfill #mm-bpm {font-size:1.9em;} #mm .mes-pfill .mu-stage#mm-stage {padding:0.35em 0.6em;gap:0.25em;} html body .tu.mu .mes-pfill .mm-beat {height:34px;} html body .tu.mu #mm .mes-pfill .mm-go .mu-b {min-height:40px;font-size:1em;} #mm .mes-pfill .mm-step {min-height:38px;} #mm .mes-pfill #mm-sl {min-height:22px;} #mm .mes-pside .mm-say {display:none;}}
+	@media (max-width:400px) {#mm .mm-top {gap:0.2em;} #mm .mm-step {min-width:40px;} html body .tu.mu #mm-bpm {font-size:2.4em;}}
+	@media (max-width:420px) {html body .tu.mu #mm-name {min-height:2.5em;}}

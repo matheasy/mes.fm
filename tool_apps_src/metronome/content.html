@@ -1,0 +1,60 @@
+	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<div class="tu mu" id="mm">
+		<nav class="mu-nav" aria-label="Music tools"><a href="/chords">Chords &amp; Scales</a><a href="/metronome" aria-current="page">Metronome</a><a href="/tuner">Tuner</a></nav>
+		<section class="mu-app" id="mm-app" aria-label="Metronome">
+			<div class="mu-bar" id="mm-bar"><div class="mu-chips" id="mm-view" role="group" aria-label="Picture"></div><span class="mu-sp"></span><button type="button" class="mu-b" id="mm-helpb" aria-controls="mm-help"></button></div>
+			<div class="mu-stage" id="mm-stage">
+				<div class="mm-flash" id="mm-flash" aria-hidden="true"></div>
+				<div class="mm-top">
+					<button type="button" class="mu-b mm-step" data-d="-5" aria-label="5 slower">−5</button><button type="button" class="mu-b mm-step" data-d="-1" aria-label="1 slower">−1</button>
+					<label class="mm-num"><input id="mm-bpm" inputmode="decimal" autocomplete="off" aria-label="Beats per minute" value="100"><span id="mm-name">beats per minute</span></label>
+					<button type="button" class="mu-b mm-step" data-d="1" aria-label="1 faster">+1</button><button type="button" class="mu-b mm-step" data-d="5" aria-label="5 faster">+5</button>
+				</div>
+				<input type="range" id="mm-sl" min="20" max="300" step="1" aria-label="Tempo from 20 to 300 beats per minute">
+				<div class="mm-pic"><canvas id="mm-c" role="img" aria-label="Moving picture of the beat"></canvas></div>
+				<div class="mm-beats" id="mm-beats" role="group" aria-label="Beats of the bar. Press one to change how loud it is"></div>
+				<div class="mm-go"><button type="button" class="mu-b mu-b--main" id="mm-start">▶ Start</button><button type="button" class="mu-b" id="mm-tap" title="Tap the speed you want (T)">Tap the beat</button></div>
+				<p class="mm-say" id="mm-say" role="status"></p>
+			</div>
+			<div class="mu-ctl">
+				<div class="mu-help" id="mm-help">Press <b>Start</b>. Drag the weight on the pendulum, use the slider or tap along with a song to set the speed.
+					<ul><li><kbd>Space</kbd> start and stop</li><li><kbd>↑</kbd> <kbd>↓</kbd> one beat faster or slower, with <kbd>Shift</kbd> ten</li><li><kbd>T</kbd> tap the beat</li><li>Press a beat box to make it strong, medium, normal or silent.</li></ul></div>
+				<div class="mu-box"><label class="mu-l" for="mm-sig">Time signature</label><div class="mu-row"><select class="tu-select" id="mm-sig" style="width:auto"></select><label class="mu-ck" id="mm-bigw"><input type="checkbox" id="mm-big"> Count in big beats</label></div></div>
+				<div class="mu-box"><span class="mu-l">Clicks inside each beat</span><div class="mu-chips" id="mm-sub" role="group" aria-label="Clicks inside each beat"></div>
+					<div id="mm-swbox"><label class="mu-s" for="mm-swing">Swing: <b id="mm-swv"></b></label><input type="range" id="mm-swing" min="50" max="75" step="1"></div></div>
+				<div class="mu-box"><span class="mu-l">Sound</span><div class="mu-chips" id="mm-snd" role="group" aria-label="Sound"></div><label class="mu-s" for="mm-vol">Volume</label><input type="range" id="mm-vol"></div>
+				<div class="mu-box"><span class="mu-l">Practise</span>
+					<label class="mu-ck"><input type="checkbox" id="mm-cin"> Count one bar first</label>
+					<label class="mu-ck"><input type="checkbox" id="mm-tr"> Get faster as I play</label>
+					<div class="mu-row mm-sm" id="mm-trb">from <input class="tu-input mu-n" type="number" id="mm-t0" min="20" max="300" aria-label="Start speed"> to <input class="tu-input mu-n" type="number" id="mm-t1" min="20" max="300" aria-label="End speed">, <input class="tu-input mu-n" type="number" id="mm-t2" min="1" max="50" aria-label="Beats per minute added each time"> more every <input class="tu-input mu-n" type="number" id="mm-t3" min="1" max="64" aria-label="Bars between the steps"> bars</div>
+					<label class="mu-ck"><input type="checkbox" id="mm-gap"> Silent bars, to test my timing</label>
+					<div class="mu-row mm-sm" id="mm-gapb">play <input class="tu-input mu-n" type="number" id="mm-g0" min="1" max="32" aria-label="Bars with sound"> then <input class="tu-input mu-n" type="number" id="mm-g1" min="1" max="32" aria-label="Silent bars"> silent</div>
+					<label class="mu-ck"><input type="checkbox" id="mm-end"> Stop after <input class="tu-input mu-n" type="number" id="mm-e0" min="1" max="180" aria-label="Minutes"> minutes</label></div>
+				<div class="mu-box"><label class="mu-l" for="mm-poly">Second rhythm in the same bar</label><select class="tu-select" id="mm-poly" style="width:auto"></select><p class="mu-s" id="mm-polys"></p></div>
+				<div class="mu-box"><label class="mu-l" for="mm-sname">My tempos</label><div class="mu-row"><input class="tu-input" id="mm-sname" maxlength="60" placeholder="Name of the song" style="flex:1;min-width:8em;width:auto"><button type="button" class="mu-b" id="mm-save">Save</button></div><input class="tu-input" type="search" id="mm-find" placeholder="Search my tempos…" aria-label="Search my tempos" style="margin-top:0.4em"><div class="mm-list" id="mm-list"></div></div>
+				<div class="mu-box mu-row"><button type="button" class="mu-b" id="mm-link">Copy link</button><button type="button" class="mu-b" id="mm-reset">Reset</button></div>
+			</div>
+		</section>
+		<div class="tu-seo">
+			<h2>Online metronome: keep a steady beat</h2>
+			<p>A metronome clicks at an even speed so that you can play along. The speed is given in <b>beats per minute</b>, or BPM: at 60 there is one click every second, at 120 there are two. This one goes from 20 to 300 BPM, in any time signature, and stays on the beat however long it runs.</p>
+			<h3>Tempo names</h3>
+			<p>Sheet music often gives the speed as an Italian word. The borders differ a little from book to book. Press a speed to try it.</p>
+			<div class="mu-tw"><table class="mu-t"><thead><tr><th>Name</th><th>Beats per minute</th><th>Feels like</th></tr></thead><tbody id="mm-names"></tbody></table></div>
+			<h3>How to practise with a metronome</h3>
+			<ul>
+				<li><b>Start slow.</b> Pick a speed at which you make no mistakes. Then go up in small steps. "Get faster as I play" does that by itself.</li>
+				<li><b>Let the clicks go away.</b> With silent bars you keep playing while the metronome is quiet. If you are still together when it comes back, your timing is good.</li>
+				<li><b>Turn beats off.</b> Many jazz and rock players leave only beats 2 and 4. Press the boxes of 1 and 3 until they are silent.</li>
+				<li><b>Split the beat.</b> If fast notes come out uneven, add 2, 3 or 4 clicks per beat for a while.</li>
+			</ul>
+			<h3>Questions</h3>
+			<h4>What is the difference between 3/4 and 6/8?</h4><p>Both hold six eighth notes. 3/4 is felt as three beats of two (one-and two-and three-and), like a waltz. 6/8 is felt as two big beats of three (<b>one</b>-two-three <b>four</b>-five-six), like a jig. "Count in big beats" makes the speed count those two big beats.</p>
+			<h4>What is swing?</h4><p>In swing, the two halves of a beat are not equal: the first is longer. 50% is even. At 67% the first part lasts twice as long as the second, the classic shuffle.</p>
+			<h4>What is 3 against 2?</h4><p>Two rhythms at the same time: one hand plays three even notes while the other plays two. Choose it under "Second rhythm" and switch to the Wheel to see how the two fit together.</p>
+			<h4>How exact is it?</h4><p>Every click is placed on the clock of the sound card, not on the timer of the page, so the clicks stay even when the browser is busy. Bluetooth headphones play everything a moment late. The clicks stay even, but the picture is a little early.</p>
+			<h4>Does it keep running in another tab or with the phone locked?</h4><p>In another tab on a computer, yes. While it runs, the screen of a phone stays on. If you lock the phone or switch to another app, many phones stop the sound of web pages, and an iPhone always may.</p>
+			<h4>Why does the pendulum weight go down when it gets faster?</h4><p>As on a real wind-up metronome: a weight close to the pivot swings quickly, one far up swings slowly.</p>
+			<p>More: <a href="/chords">Chords &amp; Scales</a> · <a href="/tuner">Tuner</a> · <a href="/standing-wave-simulator">Standing Wave Simulator</a> · <a href="/audio">Audio Editor</a> · <a href="/interval-timer">Interval Timer</a></p>
+		</div>
+	</div>

@@ -31,6 +31,33 @@
     <media:thumbnail url="https://mes.fm/img/landsnip-logo.png"/>
   </item>
   <item>
+    <title>Ideal Gas Simulator</title>
+    <link>https://mes.fm/ideal-gas-simulator</link>
+    <guid isPermaLink="true">https://mes.fm/ideal-gas-simulator</guid>
+    <pubDate>Wed, 23 Dec 2026 17:10:11 GMT</pubDate>
+    <category>Calculators</category>
+    <description>Push a piston, heat the gas and watch the molecules and the pressure gauge. Boyle&#x27;s and Charles&#x27;s laws and pV = nRT, worked out.</description>
+    <media:thumbnail url="https://mes.fm/img/ideal-gas-simulator-logo.png"/>
+  </item>
+  <item>
+    <title>Standing Wave Simulator</title>
+    <link>https://mes.fm/standing-wave-simulator</link>
+    <guid isPermaLink="true">https://mes.fm/standing-wave-simulator</guid>
+    <pubDate>Wed, 23 Dec 2026 17:09:03 GMT</pubDate>
+    <category>Calculators</category>
+    <description>Shake a string or the air in a pipe, find the harmonics with their nodes and antinodes, and hear the notes.</description>
+    <media:thumbnail url="https://mes.fm/img/standing-wave-simulator-logo.png"/>
+  </item>
+  <item>
+    <title>Half-Life Simulator</title>
+    <link>https://mes.fm/half-life-simulator</link>
+    <guid isPermaLink="true">https://mes.fm/half-life-simulator</guid>
+    <pubDate>Wed, 23 Dec 2026 17:07:54 GMT</pubDate>
+    <category>Calculators</category>
+    <description>Watch unstable nuclei decay at random beside the decay curve. Pick real isotopes, and work out what is left, the activity or the age.</description>
+    <media:thumbnail url="https://mes.fm/img/half-life-simulator-logo.png"/>
+  </item>
+  <item>
     <title>School Physics</title>
     <link>https://mes.fm/school-physics</link>
     <guid isPermaLink="true">https://mes.fm/school-physics</guid>
@@ -704,33 +731,6 @@
     <category>Hutchison Effect</category>
     <description>AMAZING April 24, 1984 report by Thomas E. Bearden titled Star Wars Now! The Bohm Aharonov Effect, Scalar Interferometry, and Soviet Weaponization!</description>
     <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/Ep5oc2Fz96HEDqCL67g6QFCAFBFWVbA8L1Qk3RazjrwYGTcbezwqktSdt2acDWZuy3Y.png"/>
-  </item>
-  <item>
-    <title>Unedited Hutchison Effect: 5 Hours of 1985 Footage Filmed by Jack Houck</title>
-    <link>https://mes.fm/hutchison-unedited-1985</link>
-    <guid isPermaLink="true">https://mes.fm/hutchison-unedited-1985</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>Hutchison Effect</category>
-    <description>In this video I have uploaded 5 hours of Unedited Hutchison Effect footage from 1985, filmed by famous &quot;spoon bending&quot; telekinesis expert, and Boeing Systems…</description>
-    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23wqbqanr7gZBSavserMjJZPWtzcPm7oeDMfasPGxmiBh5kXjwt5CDRMen4uQ9tWEHbAw.jpeg"/>
-  </item>
-  <item>
-    <title>Unedited Hutchison Effect: 2 Hours of Rare 1988 Footage</title>
-    <link>https://mes.fm/hutchison-unedited-1988</link>
-    <guid isPermaLink="true">https://mes.fm/hutchison-unedited-1988</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>Hutchison Effect</category>
-    <description>In this video I have uploaded rare 1988 footage of the Hutchison Effect as well as several news stories covering John Hutchison&#x27;s lab from the 1980s.</description>
-    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23uFRQAP4eGkVCSwz6dRvHBMpy7nN6nyzo3wd9nUkfJu66i62JTDcMdKBCyXBZJS1e2nt.jpeg"/>
-  </item>
-  <item>
-    <title>Unedited Hutchison Effect: 4 Hours of Rare 1989 Footage</title>
-    <link>https://mes.fm/hutchison-unedited-1989</link>
-    <guid isPermaLink="true">https://mes.fm/hutchison-unedited-1989</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>Hutchison Effect</category>
-    <description>In this video I have uploaded 4 hours of rare 1989 footage of the Hutchison Effect from John Hutchison&#x27;s Vancouver lab.</description>
-    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23t7azvxeVt8Mvj7nRFSTB1vE79cqmEDnyWfrva8q7swUUH9xarLvJE3wfc75feCU5wiK.jpeg"/>
   </item>
 </channel>
 </rss>
