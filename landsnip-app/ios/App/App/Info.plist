@@ -72,5 +72,7 @@
 	<true/>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<false/>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>MES Landsnip saves a picture into Photos only when you tap Save to Photos.</string>
 </dict>
 </plist>

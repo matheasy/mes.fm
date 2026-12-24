@@ -72,5 +72,7 @@
 	<true/>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<false/>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>MES Bubble Burst saves a picture into Photos only when you tap Save to Photos.</string>
 </dict>
 </plist>

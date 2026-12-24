@@ -68,5 +68,7 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>MES Polls saves a picture into Photos only when you tap Save to Photos.</string>
 </dict>
 </plist>

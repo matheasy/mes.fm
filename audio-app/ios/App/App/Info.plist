@@ -78,5 +78,7 @@
 	<true/>
 	<key>NSCameraUsageDescription</key>
 	<string>MES Audio uses the camera only when you choose to take a video whose sound you want to edit. The video stays on this device.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>MES Audio saves a picture into Photos only when you tap Save to Photos.</string>
 </dict>
 </plist>

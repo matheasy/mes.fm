@@ -68,5 +68,7 @@
 	<true/>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+  <key>NSPhotoLibraryAddUsageDescription</key>
+  <string>GPA Calc saves a picture into Photos only when you tap Save to Photos.</string>
 </dict>
 </plist>

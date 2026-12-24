@@ -68,5 +68,7 @@
 	<false/>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
+  <key>NSPhotoLibraryAddUsageDescription</key>
+  <string>Percent Calc saves a picture into Photos only when you tap Save to Photos.</string>
 </dict>
 </plist>
