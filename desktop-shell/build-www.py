@@ -41,6 +41,10 @@ LIBS = {
              "tess/tesseract-core-simd-lstm.wasm.js": NPM + "tesseract.js-core@6.0.0/tesseract-core-simd-lstm.wasm.js",
              "tess/eng.traineddata.gz": NPM + "@tesseract.js-data/eng@1.0.0/4.0.0_best_int/eng.traineddata.gz"},
     "mathjax": {},
+    "lame": {"lame.min.js": CDNJS + "lamejs/1.2.1/lame.min.js"},
+    "mp4-muxer": {"mp4-muxer.min.js": NPM + "mp4-muxer@5.2.2/build/mp4-muxer.min.js", "mp4-muxer.js": NPM + "mp4-muxer@5.2.2/build/mp4-muxer.js"},
+    "ort": {"ort/" + n: NPM + "onnxruntime-web@1.22.0/dist/" + n for n in ("ort.all.min.js", "ort-wasm-simd-threaded.jsep.mjs", "ort-wasm-simd-threaded.jsep.wasm")},
+    "rnnoise": {"rnnoise.js": NPM + "@shiguredo/rnnoise-wasm@2025.1.5/dist/rnnoise.js"},
 }
 MATHJAX_URL = CDNJS + "mathjax/3.2.2/es5/tex-svg.min.js"
 BOOTSTRAP = "https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css"

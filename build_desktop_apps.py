@@ -38,6 +38,10 @@ APPS = [
          desc="Read and edit .docx documents: double-click to open, change the words, lists, tables and pictures, then save, print, or turn them into a PDF, web page or text. Several documents open as tabs. Works offline.",
          mac="/download/docx-mac", macIntel="/download/docx-mac-intel", win="/download/docx-windows",
          release="https://github.com/matheasy/mes.fm/releases/tag/docx-v1.0.1", cat="docs"),
+    dict(id="audio", name="MES Audio", color="#0369a1", icon="/audio/img/logo.png", web="/audio", version="1.0.0", new=True,
+         desc="Record, cut and clean up sound. Remove background noise with AI on your own computer, work with several tracks, set the loudness, and save as MP3, WAV or M4A. Opens recordings, music and the sound of videos with a double-click. Works offline.",
+         mac="/download/audio-mac", macIntel="/download/audio-mac-intel", win="/download/audio-windows",
+         release="https://github.com/matheasy/mes.fm/releases/tag/audio-v1.0.0", cat="photo"),
     dict(id="screenshot", name="MES Screenshot", color="#2563eb", icon="/screenshot/img/logo.png", web="/screenshot", version="1.1.0", new=True,
          desc="Take a screenshot of any part of the screen with one shortcut (Cmd+Shift+S on a Mac, Ctrl+Alt+A on Windows), then mark it up: arrows, boxes, text, numbered steps, blur. Every screenshot opens in its own tab, and you can copy it, save it into a folder by itself, or pin it on top of every window.",
          mac="/download/screenshot-mac", macIntel="/download/screenshot-mac-intel", win="/download/screenshot-windows", msstore="https://apps.microsoft.com/detail/9MX7005GD2K9",
@@ -173,7 +177,7 @@ def build():
     s = s.replace('data-cur="apps" aria-label="MES apps"', 'data-cur="desktop" aria-label="MES apps"', 1)
     start = s.index('\t\t<div id="ma-apps"')
     end = s.index('<script src="/main_js/android-testers.js" defer></script>', start) + len('<script src="/main_js/android-testers.js" defer></script>')
-    body = ('\t\t<p class="dk-you" id="dk-you" hidden></p>\n\t\t<div id="dk-apps" data-card-views="desktop-apps" data-cv-item=".app-card" data-cv-title="h2" data-cv-desc="p" data-cv-find="Find an app" data-cv-cats="photo:Photos &amp; video|docs:Documents|tools:Tools">\n' + "".join(card(a) for a in APPS) + "\t\t</div>\n" + HELP + CSS + '<script src="/main_js/card-views.js?v=9" defer></script>')
+    body = ('\t\t<p class="dk-you" id="dk-you" hidden></p>\n\t\t<div id="dk-apps" data-card-views="desktop-apps" data-cv-item=".app-card" data-cv-title="h2" data-cv-desc="p" data-cv-find="Find an app" data-cv-cats="photo:Photos, video &amp; sound|docs:Documents|tools:Tools">\n' + "".join(card(a) for a in APPS) + "\t\t</div>\n" + HELP + CSS + '<script src="/main_js/card-views.js?v=9" defer></script>')
     s = s[:start] + body + s[end:]
     s = s.replace("info_bar_tab:3", "info_bar_tab:99", 1)
     s = s.replace('compact-nav-title" href="/mobile-apps" tabindex="-1">Mobile Apps</a>', 'compact-nav-title" href="/desktop-apps" tabindex="-1">Desktop Apps</a>', 1)

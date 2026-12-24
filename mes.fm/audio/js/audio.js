@@ -1308,7 +1308,7 @@
 		stopAll(); var b = busy(files.length === 1 ? T("Opening {name}", { name: files[0].name }) : T("Opening {n} files", { n: files.length })), i = 0, added = 0, firstEmpty = !S.tracks.length;
 		function next() {
 			if (i >= files.length || b.signal.aborted) {
-				b.done(); if (added) { if (firstEmpty) { S.name = files[0].name.replace(/\.[^.]+$/, ""); zoomFit(); } commit(added > 1 ? T("Open {n} files", { n: added }) : T("Open {name}", { name: files[0].name }));  runTask(); }
+				b.done(); if (added) { if (firstEmpty) { S.name = files[0].name.replace(/\.[^.]+$/, ""); zoomFit(); } commit(added > 1 ? T("Open {n} files", { n: added }) : T("Open {name}", { name: files[0].name }));  if (firstEmpty && !(cloud && cloud.linked(adoc))) { aSaved = aRev; if (cloud) cloud.refresh(); }   /* a file that was only opened is not an unsaved change */ runTask(); }
 				return;
 			}
 			var f = files[i++]; b.set((i - 1) / files.length, T("Decoding {name}", { name: f.name }));
@@ -1329,7 +1329,7 @@
 				addTrackFrom(ch, f.name.replace(/\.[^.]+$/, ""), 0); added++;
 			}).catch(function (e) { toast(T("Could not open {name}: {why}", { name: f.name, why: e && e.message ? T(e.message) : T("not an audio or video file") })); }).then(tick).then(next);
 		}
-		next();
+		return Promise.resolve(next());
 	}
 
 	/* ---------------- sound effects made in the browser (/main_js/vfx.js = MESVfx: thunder, rain, wind ...) ---------------- */
@@ -2347,22 +2347,36 @@
 
 	/* ---------------- autosave (IndexedDB) ---------------- */
 	var DB = null, saveT = null;
+	/* every tab (and every window of the desktop app) keeps its own session, so two open editors do not overwrite each other. The key holds the
+	   time it began; a lock that lives as long as the tab tells which sessions are still in use. Older version: one key, "auto". */
+	var SKEY = "auto", LK = navigator.locks, oldKeys = [];
+	if (LK && LK.request) { SKEY = "auto:" + Date.now() + ":" + Math.random().toString(36).slice(2, 8); LK.request("mes-audio:" + SKEY, function () { return new Promise(function () { }); }).catch(function () { }); }
+	function keyTime(k) { return +String(k).split(":")[1] || 0; }
+	/* sessions nobody has open any more, newest first */
+	function leftSessions() {
+		return Promise.all([idb("readonly", function (s) { return s.getAllKeys(); }), LK && LK.query ? LK.query() : null]).then(function (r) {
+			var held = r[1] ? (r[1].held || []).map(function (l) { return l.name; }) : [];
+			return (r[0] || []).filter(function (k) { return /^auto(:|$)/.test(k) && k !== SKEY && held.indexOf("mes-audio:" + k) < 0; }).sort(function (a, b) { return keyTime(b) - keyTime(a); });
+		});
+	}
+	function dropSession(k) { return idb("readwrite", function (s) { return s.delete(k); }).catch(function () { }); }
 	function db() { return DB = DB || new Promise(function (res, rej) { if (!window.indexedDB) return rej(new Error("no IndexedDB")); var r = indexedDB.open("mes-audio", 1); r.onupgradeneeded = function () { r.result.createObjectStore("kv"); }; r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); }; }); }
 	function idb(mode, fn) { return db().then(function (d) { return new Promise(function (res, rej) { var tx = d.transaction("kv", mode), st = tx.objectStore("kv"), q = fn(st); tx.oncomplete = function () { res(q && q.result); }; tx.onerror = function () { rej(tx.error); }; }); }); }
 	function schedSave() { clearTimeout(saveT); saveT = setTimeout(save, 2500); }
 	function save() {
-		if (!S.tracks.length) { idb("readwrite", function (s) { return s.delete("auto"); }).catch(function () {}); return; }
-		var data = { v: 1, t: Date.now(), sr: S.sr, name: S.name, markers: S.markers, tracks: S.tracks.map(function (t) { return { id: t.id, name: t.name, nch: t.nch, gain: t.gain, pan: t.pan, mute: t.mute, solo: t.solo, clips: t.clips.map(function (c) { return { id: c.id, start: c.start, ch: c.ch }; }) }; }) };
-		idb("readwrite", function (s) { return s.put(data, "auto"); }).then(function () { dirty = false; }).catch(function (e) { toast(T("Could not autosave ({why})", { why: e && e.name || T("storage full?") })); });
+		if (!S.tracks.length) return dropSession(SKEY);
+		var data = { v: 1, t: Date.now(), link: linkInfo(), sr: S.sr, name: S.name, markers: S.markers, tracks: S.tracks.map(function (t) { return { id: t.id, name: t.name, nch: t.nch, gain: t.gain, pan: t.pan, mute: t.mute, solo: t.solo, clips: t.clips.map(function (c) { return { id: c.id, start: c.start, ch: c.ch }; }) }; }) };
+		return idb("readwrite", function (s) { return s.put(data, SKEY); }).then(function () { dirty = false; oldKeys.splice(0).forEach(dropSession); return leftSessions().then(function (l) { l.slice(2).forEach(dropSession); }); }).catch(function (e) { toast(T("Could not autosave ({why})", { why: e && e.name || T("storage full?") })); });
 	}
 	function offerRestore() {
-		idb("readonly", function (s) { return s.get("auto"); }).then(function (d) {
+		var key = "auto";
+		(SKEY === "auto" ? Promise.resolve([SKEY]) : leftSessions()).then(function (l) { key = l[0]; return key ? idb("readonly", function (s) { return s.get(key); }) : null; }).then(function (d) {
 			if (!d || !d.tracks || !d.tracks.length || S.tracks.length) return;
 			var len = d.tracks.reduce(function (m, t) { return Math.max(m, t.clips.reduce(function (mm, c) { return Math.max(mm, c.start + c.ch[0].length); }, 0)); }, 0), ago = Math.round((Date.now() - d.t) / 60000);
 			var box = $("au-restore"); box.hidden = false; box.innerHTML = '<button type="button" class="au-btn">' + T("↺ Restore last session") + '</button> <span class="au-note">' + esc(d.name || T("Untitled")) + " · " + T(d.tracks.length > 1 ? "{n} tracks" : "{n} track", { n: d.tracks.length }) + " · " + A.fmtTime(len / d.sr, 0) + " · " + (ago < 1 ? T("saved just now") : ago < 120 ? T("saved {n} min ago", { n: ago }) : T("saved {n} h ago", { n: Math.round(ago / 60) })) + ' </span><button type="button" class="au-btn au-btn--sm" title="' + esc(T("Delete the saved session")) + '">' + T("Forget") + '</button>';
 			var bs = box.querySelectorAll("button");
-			bs[0].onclick = function () { S.sr = d.sr; S.name = d.name || ""; S.markers = d.markers || []; S.tracks = d.tracks.map(function (t) { return A.track(t); }); H = new A.History(1.5e9); H.push(T("Restore"), snap()); box.hidden = true; afterChange(); if (!restorePos()) zoomFit(); toast(T("Session restored")); };
-			bs[1].onclick = function () { idb("readwrite", function (s) { return s.delete("auto"); }); box.hidden = true; };
+			bs[0].onclick = function () { S.sr = d.sr; S.name = d.name || ""; S.markers = d.markers || []; S.tracks = d.tracks.map(function (t) { return A.track(t); }); H = new A.History(1.5e9); H.push(T("Restore"), snap()); box.hidden = true; aSaved = -1; if (key !== SKEY) oldKeys.push(key); var lk = d.link; if (lk === undefined && key === "auto") { try { lk = JSON.parse(localStorage.getItem(ACKEY) || "null"); } catch (e) { /* ignore */ } } relink(lk); afterChange(); if (!restorePos()) zoomFit(); schedSave(); toast(T("Session restored")); };
+			bs[1].onclick = function () { dropSession(key); box.hidden = true; };
 		}).catch(function () {});
 	}
 	window.addEventListener("beforeunload", function () { if (dirty) save(); });
@@ -2375,7 +2389,10 @@
 	var adoc = { name: "" }, aRev = 0, aSaved = 0, ACKEY = "mes-audio:cloud";
 	function projChanged() { aRev++; if (cloud && cloud.linked(adoc)) cloud.changed(adoc); else if (cloud) cloud.refresh(); }
 	function projName() { return ((S.name || "audio").replace(/[\\/:*?"<>|]+/g, "-").replace(/(\.mesaudio)+$/i, "")) + ".mesaudio"; }
-	function aKeep() { var l = cloud && cloud.link(adoc); try { if (!l) localStorage.removeItem(ACKEY); else localStorage.setItem(ACKEY, JSON.stringify({ p: l.p, ref: l.p === "file" ? null : l.ref, hid: l.hid || null, name: l.name, ver: l.ver, dir: l.dir })); } catch (e) { /* ignore */ } }
+	/* where this project is kept: saved with the session, so only a restored session gets its file back. (Until 2026-12-24 every start took over the
+	   last file, and another sound opened then was saved over that project.) */
+	function linkInfo() { var l = cloud && cloud.link(adoc); return l ? { p: l.p, ref: l.p === "file" ? null : l.ref, hid: l.hid || null, name: l.name, ver: l.ver, dir: l.dir } : null; }
+	function aKeep() { try { localStorage.removeItem(ACKEY); } catch (e) { /* ignore */ } if (S.tracks.length) schedSave(); }
 	function openProject(u8, name) {
 		var o; try { o = A.unpackProject(u8); } catch (e) { toast(e.message); return null; }
 		if (S.tracks.length && dirty && !(cloud && cloud.linked(adoc)) && !confirm(T("Replace the project that is open now? (Undo can bring it back)"))) return null;
@@ -2398,15 +2415,14 @@
 		saved: function (d, name) { d.name = name; aSaved = d.__try != null ? d.__try : aRev; aKeep(); },
 		busy: function () { return !!rec || !!document.querySelector(".au-busy"); }
 	}) : null;
-	(function relink() {
-		var k = null; try { k = JSON.parse(localStorage.getItem(ACKEY) || "null"); } catch (e) { /* ignore */ }
+	function relink(k) {
 		if (!k || !cloud) return;
-		function put(ref) { adoc = { name: k.name, __mcl: { p: k.p, ref: ref, name: k.name, ver: k.ver, at: Date.now(), hid: k.hid || undefined, dir: k.dir } }; aSaved = aRev; cloud.refresh(); }
+		function put(ref) { adoc = { name: k.name, __mcl: { p: k.p, ref: ref, name: k.name, ver: k.ver, at: Date.now(), hid: k.hid || undefined, dir: k.dir } }; if (ref && ref.deskPath) adoc.deskPath = ref.deskPath; aSaved = -1; cloud.refresh(); }
 		if (k.p !== "file") return put(k.ref);
 		if (!k.hid || !window.indexedDB) return;
 		var q = indexedDB.open("mes-cloud", 1); q.onupgradeneeded = function () { q.result.createObjectStore("h"); };
 		q.onsuccess = function () { try { var r = q.result.transaction("h").objectStore("h").get(k.hid); r.onsuccess = function () { if (r.result) { r.result.__mclId = k.hid; put(r.result); } }; } catch (e) { /* ignore */ } };
-	})();
+	}
 	function saveProjectNow() {
 		if (!S.tracks.length) { toast(T("Nothing to save yet")); return; }
 		if (cloud && cloud.save(adoc)) return;
@@ -2427,7 +2443,7 @@
 		{ m: "File", name: T("Find free sounds and music (Openverse)…"), keys: "openverse sound effects music free library", fn: openSounds },
 		{ m: "File", name: T("Load the noisy test clip"), fn: testClip },
 		{ m: "File", name: T("Screen Recorder (record screen, camera, voice)…"), fn: function () { window.open("/record", "_blank", "noopener"); } },
-		{ m: "File", name: T("New project (clear everything)"), fn: function () { if (S.tracks.length && !confirm(T("Clear the whole project? (Undo can bring it back)"))) return; stopAll(); S.tracks = []; S.markers = []; S.sel = null; S.selT = []; S.cursor = 0; commit(T("New project")); } },
+		{ m: "File", name: T("New project (clear everything)"), fn: function () { if (S.tracks.length && !confirm(T("Clear the whole project? (Undo can bring it back)"))) return; stopAll(); S.tracks = []; S.markers = []; S.sel = null; S.selT = []; S.cursor = 0; S.name = ""; adoc = { name: "" }; commit(T("New project")); } },
 		{ m: "Edit", name: T("Undo"), kid: "undo", fn: undo }, { m: "Edit", name: T("Redo"), kid: "redo", fn: redo }, { sep: "Edit" },
 		{ m: "Edit", name: T("Cut"), kid: "cut", fn: doCut }, { m: "Edit", name: T("Copy"), kid: "copy", fn: doCopy }, { m: "Edit", name: T("Paste"), kid: "paste", fn: doPaste },
 		{ m: "Edit", name: T("Delete"), kb: "Del", keys: "remove", fn: function () { doDelete(); } }, { m: "Edit", name: T("Silence selection"), kid: "silence", keys: "mute", fn: doSilence },
@@ -2580,5 +2596,7 @@
 			t.oncomplete = function () { db.close(); if (!got || !got.files || !got.files.length) { toast(T("The handed-over file was not found (it is kept for an hour).")); return; } openFiles(got.files.filter(function (f) { return f.blob; }).map(function (f) { return new File([f.blob], f.name || "recording.webm", { type: f.type || f.blob.type || "" }); })); };
 		};
 	}
-	window.MESAudioEditor = { state: S, openFiles: openFiles, applyFx: applyFx, effects: EFFECTS, commit: commit, testClip: testClip, makeExport: makeExport, setSimple: setSimple, stopRec: stopRec, isRecording: function () { return !!rec; } };
+	window.MESAudioEditor = { state: S, openFiles: openFiles, applyFx: applyFx, effects: EFFECTS, commit: commit, testClip: testClip, makeExport: makeExport, setSimple: setSimple, stopRec: stopRec, isRecording: function () { return !!rec; },
+		/* for the desktop app (desktop-shell/apps/audio) */
+		doc: function () { return adoc; }, dirty: function () { return aRev !== aSaved; }, markSaved: function () { aSaved = aRev; if (cloud) cloud.refresh(); }, commands: CMDS, zoomFit: zoomFit, toast: toast, saveSession: save, dropSession: function () { clearTimeout(saveT); dirty = false; return dropSession(SKEY); } };
 })();

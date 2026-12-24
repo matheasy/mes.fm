@@ -106,6 +106,10 @@
 		closeDlg();
 		return call("ask", { type: "error", message: l.name + " was not saved", detail: (l.err || "Something went wrong.") + "\n\nYour changes are still open here.", buttons: ["Save As…", "Cancel"], cancel: 1 }).then(function (n) { return n === 0 ? saveAs() : false; });
 	}
+	/* a finished file (an export): asks where, beside the document it came from. Resolves to its name, or null when the person cancelled */
+	function saveFile(blob, name) {
+		return call("saveAs", name, near()).then(function (r) { if (!r) return null; return blob.arrayBuffer().then(function (b) { return call("write", r.path, new Uint8Array(b)); }).then(function () { return r.name; }); });
+	}
 	function closeDlg() { var g = document.getElementById("mcl-dlg"); if (g) g.hidden = true; }
 	function saveAs() {
 		var d = A.doc(), T = api(); if (!d || !T) return Promise.resolve(false);
@@ -148,7 +152,7 @@
 
 	window.MESDesk = {
 		samePath: samePath,
-		mac: B.mac, bridge: B, run: function (c) { return Promise.resolve(CMD[c] && CMD[c]()); }, call: call, Handle: Handle, typing: typing, report: report, closeTab: closeTab, image: function (u) { return call("image", u).then(function (x) { return new Response(new Blob([x.bytes], { type: x.type }), { headers: { "Content-Type": x.type } }); }); }, other: other, save: save, saveAs: saveAs, openDialog: function () { return call("open"); },
+		mac: B.mac, bridge: B, run: function (c) { return Promise.resolve(CMD[c] && CMD[c]()); }, call: call, Handle: Handle, typing: typing, report: report, closeTab: closeTab, saveFile: saveFile, image: function (u) { return call("image", u).then(function (x) { return new Response(new Blob([x.bytes], { type: x.type }), { headers: { "Content-Type": x.type } }); }); }, other: other, save: save, saveAs: saveAs, openDialog: function () { return call("open"); },
 		/* files dropped on the window: opened like a double-click when they are real files of a kind this app opens */
 		drop: function (files) {
 			var l = [].slice.call(files || []).map(function (f) { return B.pathOf(f); }).filter(Boolean); if (!l.length || !C) return false;

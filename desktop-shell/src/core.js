@@ -88,7 +88,7 @@ function pushRecent(list, item, platform, max) {
 }
 /* the endings a Save window offers: the one the document has first, then the others the page can write */
 function saveFilters(cfg, name) {
-	const e = extOf(name), w = (cfg.writes || [cfg.defExt]).slice(), nm = x => (cfg.types.find(t => t.exts.includes(x)) || { name: x.toUpperCase() + " file" }).name;
+	const e = extOf(name), w = cfg.exactSave && e ? [e] : (cfg.writes || [cfg.defExt]).slice(), nm = x => (cfg.types.find(t => t.exts.includes(x)) || { name: x.toUpperCase() + " file" }).name;
 	if (e && !w.includes(e) && (cfg.anyFile || !w.length)) w.unshift(e);
 	w.sort((a, b) => (b === e) - (a === e));
 	const f = w.map(x => ({ name: nm(x) + " (." + x + ")", extensions: [x] }));

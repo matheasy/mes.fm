@@ -4,7 +4,7 @@ const fs = require("fs"), path = require("path"), A = require("./app-info")(proc
 if (!fs.existsSync(path.join(A.out, "www", "index.html"))) throw new Error("run: python3 build-www.py " + A.id);
 fs.mkdirSync(gen, { recursive: true });
 fs.writeFileSync(path.join(gen, "entitlements.mas.plist"), A.masPlist); fs.writeFileSync(path.join(gen, "entitlements.mac.plist"), A.macPlist); fs.writeFileSync(path.join(gen, "installer.nsh"), A.nsh);
-const WHO = "Mathiew Estepho (BS5YQPDA5X)", icon = rel(path.join(A.dir, "icon.png")), info = Object.assign({ CFBundleDocumentTypes: A.docTypes }, A.media ? { NSMicrophoneUsageDescription: A.media.mic, NSCameraUsageDescription: A.media.cam, NSAudioCaptureUsageDescription: A.media.mic } : {});
+const WHO = "Mathiew Estepho (BS5YQPDA5X)", icon = rel(path.join(A.dir, "icon.png")), info = Object.assign({ CFBundleDocumentTypes: A.docTypes }, A.media ? { NSMicrophoneUsageDescription: A.media.mic, NSAudioCaptureUsageDescription: A.media.mic } : {}, A.media && A.media.cam ? { NSCameraUsageDescription: A.media.cam } : {});
 module.exports = {
 	appId: A.appId, productName: A.name, copyright: "Math Easy Solutions", buildVersion: A.version, electronLanguages: ["en", "en-US"],
 	extraMetadata: { name: "mes-" + A.id + "-desktop", productName: A.name, version: A.version, description: A.desc, homepage: A.web, dependencies: {} },

@@ -1,0 +1,10 @@
+/* a noisy voice recording (the page's own test clip), its noise removed, and a project with several tracks */
+const E = "MESAudioEditor", idle = "!document.querySelector('.au-busy')", clip = async (D, sleep) => { await D.until("window." + E, "the editor"); await D.ev(E + ".testClip(); return 1"); await D.until(E + ".state.tracks.length && " + idle, "the clip", 20000); await sleep(4500); await D.ev("const s=document.createElement('style');s.textContent='#au-mic{display:none!important}';document.head.append(s);const m=document.createElement('select');m.className='au-micsel';m.innerHTML='<option>Default microphone</option>';document.getElementById('au-mic').after(m);return 1"); };
+const fx = (id, set) => `const f=${E}.effects.find(x=>x.id==='${id}'),p={}; f.params.forEach(x=>p[x.k]=x.def); Object.assign(p,${JSON.stringify(set || {})}); ${E}.applyFx(f,p); return 1`;
+module.exports = [
+	{ dark: true, run: async (D, sleep) => { await clip(D, sleep); await D.ev(fx("noise")); await sleep(500); await D.until(idle, "noise removal", 40000); await sleep(4500); await D.ev(E + ".zoomFit(); return 1"); await sleep(500); } },
+	{ dark: true, run: async (D, sleep) => { await clip(D, sleep); await D.ev(`const S=${E}.state,sr=S.sr,t=S.tracks[0],A=window.MESAudio; t.name='Voice'; const n=t.clips[0].ch[0].length, mk=(name,f)=>{const c=new Float32Array(n);for(let i=0;i<n;i++)c[i]=f(i/sr);const k=A.track({name,nch:1,clips:[{start:0,ch:[c]}]});S.tracks.push(k);return k};
+mk('Music',x=>{const b=Math.floor(x*2)%8,h=[220,261.6,329.6,261.6,174.6,220,261.6,220][b],e=Math.exp(-(x*2%1)*2.2);return .22*e*(Math.sin(6.283*h*x)+.5*Math.sin(6.283*2*h*x))*Math.min(1,x/3)}); mk('Drums',x=>{const p=x%1,q=(x+.5)%1;return .5*Math.exp(-p*22)*Math.sin(6.283*70*p)+.12*Math.exp(-q*40)*(Math.random()*2-1)});
+S.markers=[{t:2*sr,name:'Intro'},{t:9*sr,name:'Main part'}]; S.sel={a:5*sr,b:8*sr}; S.selT=S.tracks.map(t=>t.id); ${E}.commit('Tracks'); ${E}.zoomFit(); return 1`); await sleep(600); } },
+	{ dark: true, run: async (D, sleep) => { await clip(D, sleep); await D.ev("document.getElementById('au-spec').click(); await MESDesk.run('fx-eq'); return 1"); await sleep(2500); } }
+];

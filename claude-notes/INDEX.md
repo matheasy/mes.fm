@@ -11,7 +11,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `animal-personality.md`: Animal Personality test
 - `app-screenshots.md`: MES App Store Screenshot Maker
 - `ascii.md`: MES ASCII Camera
-- `audio.md`: Audio Editor in 9 more languages; MES Audio Editor + shared noise removal; Audio Editor round 2
+- `audio.md`: Audio Editor in 9 more languages; MES Audio Editor + shared noise removal; Audio Editor round 2; Sessions per tab, desktop app
 - `avatar.md`: MES Avatar; Source; Kit contract; Children use this; Landsnip; Save; Photo guess is approximate; Traps; App (`avatar-app/`, fm.mes.avatar); `cd avatar-app && python3 build-www.py && npx cap sync`; Stores; After approval; Testing
 - `backgammon.md`: Backgammon
 - `bible.md`: MES Bible
@@ -45,7 +45,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `days-between-dates-calculator.md`: Days Between Dates
 - `debt-clock.md`: MES Debt Clock
 - `define.md`: MES Dictionary
-- `desktop-shell.md`: One shell for all MES desktop apps; Pages; Files; Stores; Traps; Tests
+- `desktop-shell.md`: One shell for all MES desktop apps; Pages; Files; Stores; Traps; Tests; 1.0.1; MES Audio; Partner Center
 - `djw.md`: Dr. Judy Wood Columbia emails; Dr. Judy Wood hub
 - `docx.md`: MES Word Viewer; Fonts
 - `double-pendulum.md`: Double Pendulum
