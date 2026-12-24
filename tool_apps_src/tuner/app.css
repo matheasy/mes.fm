@@ -1,0 +1,14 @@
+	.mu .mu-stage#tn-stage {display:flex;flex-direction:column;padding:0.6em;gap:0.45em;overflow:hidden;}
+	#tn .tn-pic {flex:1 1 auto;min-height:clamp(260px,42vh,420px);position:relative;} #tn .tn-pic canvas {position:absolute;inset:0;width:100%;height:100%;}
+	html body .tu.mu .tn-say {margin:0;text-align:center;font-size:1.15em;font-weight:700;min-height:1.4em;color:var(--mu-ink);} html body .tu.mu .tn-say.is-good {color:var(--mu-good);}
+	#tn .tn-live {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
+	html body .tu.mu .tn-err {background:var(--mu-card);border:2px solid var(--mu-bad);border-radius:0.6em;padding:0.6em 0.9em;line-height:1.5;color:var(--mu-ink);}
+	#tn .tn-strs {display:flex;flex-wrap:wrap;gap:0.35em;justify-content:center;align-items:center;}
+	html body .tu.mu .tn-str {min-width:46px;min-height:50px;border:1px solid var(--mu-line);border-radius:0.6em;background:var(--mu-card);color:var(--mu-ink);font:inherit;font-weight:700;font-size:1.05em;cursor:pointer;padding:0.15em 0.4em;line-height:1.15;position:relative;} html body .tu.mu .tn-str small {display:block;font-weight:400;font-size:0.7em;color:var(--mu-mut);}
+	html body .tu.mu .tn-str.near {border-color:var(--accent);box-shadow:0 0 0 2px var(--accent);} html body .tu.mu .tn-str[aria-pressed=true] {background:var(--accent);color:var(--mu-on);border-color:var(--accent);} html body .tu.mu .tn-str[aria-pressed=true] small {color:var(--mu-on);}
+	html body .tu.mu .tn-str.ok::after {content:"✓";position:absolute;right:-5px;top:-7px;width:20px;height:20px;line-height:20px;border-radius:50%;background:var(--mu-good);color:var(--mu-on);font-size:13px;text-align:center;}
+	#tn .tn-go {display:flex;flex-wrap:wrap;gap:0.5em;justify-content:center;} html body .tu.mu #tn .tn-go .mu-b {min-height:46px;}
+	#tn .tn-demo {text-align:center;line-height:1.4;} #tn .tn-demo input {max-width:32em;display:block;margin:0.2em auto;}
+	html body .tu.mu .tn-lev {position:relative;height:8px;border-radius:4px;background:var(--mu-line);overflow:hidden;} #tn .tn-lev i {position:absolute;left:0;top:0;bottom:0;width:0;background:var(--accent);} html body .tu.mu .tn-lev b {position:absolute;top:0;bottom:0;width:3px;background:var(--mu-ink);}
+	#tn .mes-pside .tn-pic {min-height:0;}
+	@media (max-height:520px) {#tn .mes-pfill .mu-stage#tn-stage {padding:0.3em 0.6em;gap:0.25em;} html body .tu.mu .mes-pfill .tn-str {min-height:36px;min-width:42px;} html body .tu.mu #tn .mes-pfill .tn-go .mu-b {min-height:38px;} html body .tu.mu .mes-pfill .tn-say {font-size:1em;} #tn .mes-pfill .tn-demo label {display:none;}}

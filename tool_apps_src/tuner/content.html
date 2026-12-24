@@ -1,0 +1,49 @@
+	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<div class="tu mu" id="tn">
+		<nav class="mu-nav" aria-label="Music tools"><a href="/chords">Chords &amp; Scales</a><a href="/metronome">Metronome</a><a href="/tuner" aria-current="page">Tuner</a></nav>
+		<section class="mu-app" id="tn-app" aria-label="Tuner">
+			<div class="mu-bar" id="tn-bar"><button type="button" class="mu-b" id="tn-mode" title="Show every note, or the strings of an instrument"></button><span class="mu-sp"></span><button type="button" class="mu-b" id="tn-helpb" aria-controls="tn-help"></button></div>
+			<div class="mu-stage" id="tn-stage">
+				<div class="tn-pic"><canvas id="tn-c" role="img" aria-label="Tuning dial. The text below says how far off the note is"></canvas></div>
+				<p class="tn-say" id="tn-say">Press the button and play one note.</p>
+				<p class="tn-live" id="tn-live" role="status"></p>
+				<div class="tn-err" id="tn-err" role="alert" hidden></div>
+				<div class="tn-strs" id="tn-strs" role="group" aria-label="Strings and reference tones"></div>
+				<div class="tn-go"><button type="button" class="mu-b mu-b--main" id="tn-mic">🎙 Turn on the microphone</button><button type="button" class="mu-b" id="tn-demo" aria-pressed="false">Try without a microphone</button></div>
+				<div class="tn-demo" id="tn-demob" hidden><label for="tn-peg">This made-up string is out of tune. Turn the peg until the needle is in the middle.</label><input type="range" id="tn-peg" min="-120" max="120" step="0.5"><button type="button" class="mu-b" id="tn-next">Another string</button></div>
+				<div class="tn-lev" title="How loud the microphone hears you"><i id="tn-lev"></i><b id="tn-gatem"></b></div>
+			</div>
+			<div class="mu-ctl">
+				<div class="mu-help" id="tn-help">Choose your instrument, turn on the microphone and play <b>one string at a time</b>.
+					<ul><li>Needle left of the middle: the note is too low, so tighten the string. Right: too high, so loosen it.</li><li>The stripes under the dial stand still when the note is right.</li><li>Press a string to hear its note and to tune only that one. Press it again to go back to automatic.</li><li><kbd>M</kbd> microphone, <kbd>1</kbd> to <kbd>9</kbd> strings, <kbd>0</kbd> automatic</li></ul>
+					<p class="mu-s">Your sound is worked out here, on your device. Nothing is recorded or sent.</p></div>
+				<div class="mu-box"><label class="mu-l" for="tn-tun">Instrument and tuning</label><select class="tu-select" id="tn-tun"></select><div id="tn-cbox"><label class="mu-s" for="tn-cust">Notes from the thickest string, for example <b>D A D G A D</b> or <b>D2 A2 D3</b></label><input class="tu-input" id="tn-cust" maxlength="80" style="width:100%"></div></div>
+				<div class="mu-box"><label class="mu-l" for="tn-a4">A4, the note orchestras tune to</label><div class="mu-row"><input class="tu-input mu-n" type="number" id="tn-a4" min="400" max="480" step="0.1"> Hz <span class="mu-chips" id="tn-a4s" role="group" aria-label="Common A4 values"></span></div></div>
+				<div class="mu-box"><span class="mu-l">Note names</span><div class="mu-chips" id="tn-fl" role="group" aria-label="Note names"></div><div id="tn-trb"><label class="mu-s" for="tn-tr">Names for</label><select class="tu-select" id="tn-tr"></select></div></div>
+				<div class="mu-box"><label class="mu-l" for="tn-gate">Ignore sounds quieter than</label><input type="range" id="tn-gate" min="0" max="100"><p class="mu-s">Move it to the right in a noisy room. The bar under the dial shows how loud you are.</p><label class="mu-l" for="tn-micsel" style="margin-top:0.6em">Microphone</label><select class="tu-select" id="tn-micsel" data-native></select></div>
+				<div class="mu-box"><label class="mu-l" for="tn-vol">Volume of the reference tones</label><input type="range" id="tn-vol"></div>
+				<div class="mu-box mu-row"><button type="button" class="mu-b" id="tn-link">Copy link</button><button type="button" class="mu-b" id="tn-reset">Reset</button></div>
+			</div>
+		</section>
+		<div class="tu-seo">
+			<h2>Tune a guitar, bass, ukulele or violin online</h2>
+			<p>Play a string, and the tuner shows which note it hears, how far off it is and which way to turn the peg. It works for any instrument that plays one note at a time, and for your voice.</p>
+			<h3>Common tunings</h3>
+			<div class="mu-tw"><table class="mu-t"><thead><tr><th>Instrument</th><th>Strings, thickest first</th><th>Lowest string</th></tr></thead><tbody id="tn-tab"></tbody></table></div>
+			<h3>Tips for tuning strings</h3>
+			<ul>
+				<li><b>Come from below.</b> If the string is too high, loosen it until it is too low, then tighten it up to the note. The peg holds better that way.</li>
+				<li><b>Pluck gently, near the middle.</b> A hard pluck starts a little sharp and then settles.</li>
+				<li><b>Go round twice.</b> Tightening one string bends the neck a little and lowers the others.</li>
+				<li><b>Low strings on a phone.</b> Hold the phone close to the sound hole or the speaker. Small microphones hear the lowest notes poorly, but this tuner also uses the overtones.</li>
+			</ul>
+			<h3>Questions</h3>
+			<h4>What is a cent?</h4><p>One hundredth of the step from one piano key to the next. An octave has 1,200 cents. Most people start to hear a difference at about 5 cents, so a needle within 3 cents of the middle counts as in tune here.</p>
+			<h4>Why is A4 440 Hz, and when should I change it?</h4><p>440 vibrations a second is the agreed pitch of the A above middle C. Many orchestras play at 442 or 443, some early-music groups at 415. Change it when you play with them, or with a piano that is off.</p>
+			<h4>Why does the tuner jump between two notes?</h4><p>Usually two strings ring at the same time. Lay a finger on the others. If it hears other sounds in the room, raise "Ignore sounds quieter than".</p>
+			<h4>The microphone does not work. What can I do?</h4><p>Press the icon at the left of the address bar, allow the microphone for mes.fm and turn it on again. On a phone or Mac, the browser itself also needs permission in the system settings. You can always tune by ear: press a string to hear its note.</p>
+			<h4>How exact is it?</h4><p>On clean test tones the error is well under one cent, from the lowest string of a bass to the top of a violin. A real string moves around by a few cents while it rings, so the needle shows the middle of the last readings.</p>
+			<h4>Is my sound recorded?</h4><p>No. The page looks at the last fraction of a second in memory and forgets it. Nothing is stored or sent anywhere.</p>
+			<p>More: <a href="/chords">Chords &amp; Scales</a> · <a href="/metronome">Metronome</a> · <a href="/mic-test">Microphone Test</a> · <a href="/standing-wave-simulator">Standing Wave Simulator</a></p>
+		</div>
+	</div>

@@ -5,13 +5,40 @@
   <link>https://mes.fm/tools</link>
   <description>New free calculators and tools on mes.fm.</description>
   <language>en</language>
-  <lastBuildDate>Wed, 23 Dec 2026 20:58:19 GMT</lastBuildDate>
+  <lastBuildDate>Thu, 24 Dec 2026 06:47:34 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/tools.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>New MES Calculators &amp; Tools</title><link>https://mes.fm/tools</link></image>
   <podcast:guid>d20538e6-7ed6-5439-8d17-06a28a7778f2</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Chords &amp; Scales</title>
+    <link>https://mes.fm/chords</link>
+    <guid isPermaLink="true">https://mes.fm/chords</guid>
+    <pubDate>Thu, 24 Dec 2026 06:47:34 GMT</pubDate>
+    <category>Tools</category>
+    <description>See and hear any chord or scale on piano, guitar, bass and ukulele. Circle of fifths, a map of chords, and the name of any chord you play.</description>
+    <media:thumbnail url="https://mes.fm/img/chords-logo.png"/>
+  </item>
+  <item>
+    <title>Tuner</title>
+    <link>https://mes.fm/tuner</link>
+    <guid isPermaLink="true">https://mes.fm/tuner</guid>
+    <pubDate>Thu, 24 Dec 2026 06:46:23 GMT</pubDate>
+    <category>Tools</category>
+    <description>Tune a guitar, bass, ukulele, violin or any instrument with your microphone. Exact to a cent, nothing is recorded.</description>
+    <media:thumbnail url="https://mes.fm/img/tuner-logo.png"/>
+  </item>
+  <item>
+    <title>Metronome</title>
+    <link>https://mes.fm/metronome</link>
+    <guid isPermaLink="true">https://mes.fm/metronome</guid>
+    <pubDate>Thu, 24 Dec 2026 06:45:11 GMT</pubDate>
+    <category>Tools</category>
+    <description>A steady beat from 20 to 300, tap tempo, any time signature, accents, swing, a speed trainer and silent bars.</description>
+    <media:thumbnail url="https://mes.fm/img/metronome-logo.png"/>
+  </item>
   <item>
     <title>Avatar Maker</title>
     <link>https://mes.fm/avatar</link>
@@ -29,6 +56,33 @@
     <category>Tools</category>
     <description>Draw a loop to capture land and snip rival trails. Six modes, eight maps, two players on one screen, and 96 skins for coins you earn.</description>
     <media:thumbnail url="https://mes.fm/img/landsnip-logo.png"/>
+  </item>
+  <item>
+    <title>Ideal Gas Simulator</title>
+    <link>https://mes.fm/ideal-gas-simulator</link>
+    <guid isPermaLink="true">https://mes.fm/ideal-gas-simulator</guid>
+    <pubDate>Wed, 23 Dec 2026 17:10:11 GMT</pubDate>
+    <category>Calculators</category>
+    <description>Push a piston, heat the gas and watch the molecules and the pressure gauge. Boyle&#x27;s and Charles&#x27;s laws and pV = nRT, worked out.</description>
+    <media:thumbnail url="https://mes.fm/img/ideal-gas-simulator-logo.png"/>
+  </item>
+  <item>
+    <title>Standing Wave Simulator</title>
+    <link>https://mes.fm/standing-wave-simulator</link>
+    <guid isPermaLink="true">https://mes.fm/standing-wave-simulator</guid>
+    <pubDate>Wed, 23 Dec 2026 17:09:03 GMT</pubDate>
+    <category>Calculators</category>
+    <description>Shake a string or the air in a pipe, find the harmonics with their nodes and antinodes, and hear the notes.</description>
+    <media:thumbnail url="https://mes.fm/img/standing-wave-simulator-logo.png"/>
+  </item>
+  <item>
+    <title>Half-Life Simulator</title>
+    <link>https://mes.fm/half-life-simulator</link>
+    <guid isPermaLink="true">https://mes.fm/half-life-simulator</guid>
+    <pubDate>Wed, 23 Dec 2026 17:07:54 GMT</pubDate>
+    <category>Calculators</category>
+    <description>Watch unstable nuclei decay at random beside the decay curve. Pick real isotopes, and work out what is left, the activity or the age.</description>
+    <media:thumbnail url="https://mes.fm/img/half-life-simulator-logo.png"/>
   </item>
   <item>
     <title>School Physics</title>
@@ -407,60 +461,6 @@
     <category>Tools</category>
     <description>See the planes flying near you or anywhere on a live map, coloured by altitude: flight number, aircraft type, usual route, speed, climb and trail. Follow a plane, filter and search.</description>
     <media:thumbnail url="https://mes.fm/img/flights-logo.png"/>
-  </item>
-  <item>
-    <title>Gyroscope &amp; Spinning Top Simulator</title>
-    <link>https://mes.fm/gyroscope-simulator</link>
-    <guid isPermaLink="true">https://mes.fm/gyroscope-simulator</guid>
-    <pubDate>Tue, 24 Nov 2026 21:22:44 GMT</pubDate>
-    <category>Tools</category>
-    <description>Precession, nutation, a sleeping top, tops that rise by friction, a tippe top that flips, a gyroscope on ice, and the MES / Owen Liang Gyrotop experiments next to the textbook model.</description>
-    <media:thumbnail url="https://mes.fm/img/gyroscope-simulator-logo.png"/>
-  </item>
-  <item>
-    <title>Free Kicks &amp; Penalties</title>
-    <link>https://mes.fm/free-kick</link>
-    <guid isPermaLink="true">https://mes.fm/free-kick</guid>
-    <pubDate>Mon, 23 Nov 2026 18:39:46 GMT</pubDate>
-    <category>Tools</category>
-    <description>Curl it round the wall, dip it, knuckle it, win the shootout. Kick or keep vs the computer, a friend or online.</description>
-    <media:thumbnail url="https://mes.fm/img/free-kick-logo.png"/>
-  </item>
-  <item>
-    <title>Investment Tracker</title>
-    <link>https://mes.fm/investment-tracker</link>
-    <guid isPermaLink="true">https://mes.fm/investment-tracker</guid>
-    <pubDate>Mon, 23 Nov 2026 18:17:05 GMT</pubDate>
-    <category>Tools</category>
-    <description>A private portfolio tracker for stocks, ETFs and crypto: live prices, gains, dividends, realized gains by tax year, wallet balances and CSV import.</description>
-    <media:thumbnail url="https://mes.fm/img/investment-tracker-logo.png"/>
-  </item>
-  <item>
-    <title>RSS Feeds</title>
-    <link>https://mes.fm/feeds</link>
-    <guid isPermaLink="true">https://mes.fm/feeds</guid>
-    <pubDate>Mon, 23 Nov 2026 18:14:59 GMT</pubDate>
-    <category>Tools</category>
-    <description>Follow everything new on MES in any feed reader: tools, posts, livestreams and videos. No account, no algorithm; updates announced on Hive with Podping.</description>
-    <media:thumbnail url="https://mes.fm/img/feeds-logo.png"/>
-  </item>
-  <item>
-    <title>Falling Blocks</title>
-    <link>https://mes.fm/blocks</link>
-    <guid isPermaLink="true">https://mes.fm/blocks</guid>
-    <pubDate>Fri, 20 Nov 2026 18:19:58 GMT</pubDate>
-    <category>Tools</category>
-    <description>Marathon, Sprint 40, Ultra and Zen with T-spins, hold and ghost, in 2D or 3D; daily race, live races and a Hive leaderboard.</description>
-    <media:thumbnail url="https://mes.fm/img/blocks-logo.png"/>
-  </item>
-  <item>
-    <title>AI Detector</title>
-    <link>https://mes.fm/ai-detector</link>
-    <guid isPermaLink="true">https://mes.fm/ai-detector</guid>
-    <pubDate>Fri, 20 Nov 2026 18:14:31 GMT</pubDate>
-    <category>Tools</category>
-    <description>Was a picture, video or text made with AI? Reads Content Credentials and AI labels, runs an on-device model and checks text patterns. Evidence, not guesses.</description>
-    <media:thumbnail url="https://mes.fm/img/ai-detector-logo.png"/>
   </item>
 </channel>
 </rss>

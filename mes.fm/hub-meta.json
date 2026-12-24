@@ -196,6 +196,11 @@
 "updated":"2026-12-22",
 "type":"Game"
 },
+"/chords":{
+"added":"2026-12-23",
+"updated":"2026-12-23",
+"type":"Tool"
+},
 "/circuit-simulator":{
 "added":"2026-12-23",
 "updated":"2026-12-23",
@@ -741,6 +746,11 @@
 "updated":"2026-10-23",
 "type":"Simulation"
 },
+"/metronome":{
+"added":"2026-12-23",
+"updated":"2026-12-23",
+"type":"Tool"
+},
 "/mic-test":{
 "added":"2026-10-28",
 "updated":"2026-12-22",
@@ -1275,6 +1285,11 @@
 "added":"2026-10-18",
 "updated":"2026-12-12",
 "type":"Calculator"
+},
+"/tuner":{
+"added":"2026-12-23",
+"updated":"2026-12-23",
+"type":"Tool"
 },
 "/typing-test":{
 "added":"2026-10-04",

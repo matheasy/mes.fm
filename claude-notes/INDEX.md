@@ -28,6 +28,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `car-sandbox.md`: MES Car Sandbox; Car Sandbox / Flight Simulator phone pass; MES Flight Simulator
 - `cas-calculator.md`: CAS / Derivative / Integral calculators; CAS units
 - `chess.md`: MES Chess; Share my score on Hive
+- `chords.md`: Chords & Scales
 - `circuit-simulator.md`: Circuit Simulator
 - `clocks.md`: Clock; Atomic Clock Simulator; Caesium Fountain Clock page; Places that stopped changing their clocks in 2026
 - `compound-interest-calculator.md`: Compound Interest Calculator: chart sliders + formula fit + Explained 
@@ -113,6 +114,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `matrix-calculator.md`: Matrix Calculator
 - `merch.md`: MES merch shop
 - `metric-tensor.md`: Metric Tensor Explorer
+- `metronome.md`: Metronome
 - `mic-test.md`: MES Mic Test
 - `michelson-morley-experiment.md`: Michelson-Morley Experiment Simulator
 - `minesweeper.md`: MES Minesweeper; Share my score on Hive
@@ -240,6 +242,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `time-dilation.md`: Time Dilation Explained; Time Dilation Simulator; Spacetime tab
 - `timer.md`: Timer family
 - `translate.md`: MES Translate + Image to Text; Translate / Image to Text round 2 + shared photo editor; Translate round 3
+- `tuner.md`: Tuner
 - `typing-test.md`: Voice Typing Test; Transcription Typing Test
 - `upscale.md`: MES Upscale
 - `vatcalculator.md`: VAT Calculator 2.0

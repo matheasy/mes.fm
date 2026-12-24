@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-23",
+ "generated": "2026-12-24",
  "calculators": [
   {
    "href": "/ideal-gas-simulator",
@@ -100,6 +100,30 @@
  ],
  "tools": [
   {
+   "href": "/chords",
+   "title": "Chords & Scales",
+   "icon": "/img/chords-logo.png",
+   "desc": "See and hear any chord or scale on piano, guitar, bass and ukulele. Circle of fifths, a map of chords, and the name of any chord you play.",
+   "added": "2026-12-24",
+   "kind": "tool"
+  },
+  {
+   "href": "/metronome",
+   "title": "Metronome",
+   "icon": "/img/metronome-logo.png",
+   "desc": "A steady beat from 20 to 300, tap tempo, any time signature, accents, swing, a speed trainer and silent bars.",
+   "added": "2026-12-24",
+   "kind": "tool"
+  },
+  {
+   "href": "/tuner",
+   "title": "Tuner",
+   "icon": "/img/tuner-logo.png",
+   "desc": "Tune a guitar, bass, ukulele, violin or any instrument with your microphone. Exact to a cent, nothing is recorded.",
+   "added": "2026-12-24",
+   "kind": "tool"
+  },
+  {
    "href": "/avatar",
    "title": "Avatar Maker",
    "icon": "/img/avatar-logo.png",
@@ -170,33 +194,33 @@
    "desc": "Bubble shooter where every burst pays coins, and coins repaint the bubbles. 100 levels, hearts, blocks and glass looks, a daily board, endless mode and power-ups.",
    "added": "2026-12-21",
    "kind": "tool"
-  },
-  {
-   "href": "/app-screenshots",
-   "title": "App Store Screenshot Maker",
-   "icon": "/img/app-screenshots-logo.png",
-   "desc": "Turn plain app screenshots into store pictures: headline, pill caption, phone frame, brand-coloured background. Every App Store and Google Play size in one ZIP.",
-   "added": "2026-12-18",
-   "kind": "tool"
-  },
-  {
-   "href": "/pet-lookalike",
-   "title": "Pet & Owner Lookalike",
-   "icon": "/img/pet-lookalike-logo.png",
-   "desc": "Do pets look like their owners? Match owners to their pets like the studies did, try eyes only, and score you and your pet.",
-   "added": "2026-12-16",
-   "kind": "tool"
-  },
-  {
-   "href": "/spook-calculator",
-   "title": "Spook Calculator",
-   "icon": "/img/spook-calculator-logo.png",
-   "desc": "How many of your followers and chatters are spooks, bots or AI? Live chart, real people per 100 comments, and a spook-signs checklist linked to the 9/11 Spooks Database.",
-   "added": "2026-12-16",
-   "kind": "tool"
   }
  ],
  "latest": [
+  {
+   "href": "/chords",
+   "title": "Chords & Scales",
+   "icon": "/img/chords-logo.png",
+   "desc": "See and hear any chord or scale on piano, guitar, bass and ukulele. Circle of fifths, a map of chords, and the name of any chord you play.",
+   "added": "2026-12-24",
+   "kind": "tool"
+  },
+  {
+   "href": "/metronome",
+   "title": "Metronome",
+   "icon": "/img/metronome-logo.png",
+   "desc": "A steady beat from 20 to 300, tap tempo, any time signature, accents, swing, a speed trainer and silent bars.",
+   "added": "2026-12-24",
+   "kind": "tool"
+  },
+  {
+   "href": "/tuner",
+   "title": "Tuner",
+   "icon": "/img/tuner-logo.png",
+   "desc": "Tune a guitar, bass, ukulele, violin or any instrument with your microphone. Exact to a cent, nothing is recorded.",
+   "added": "2026-12-24",
+   "kind": "tool"
+  },
   {
    "href": "/avatar",
    "title": "Avatar Maker",
@@ -234,30 +258,6 @@
    "title": "Half-Life Simulator",
    "icon": "/img/half-life-simulator-logo.png",
    "desc": "Watch unstable nuclei decay at random beside the decay curve. Pick real isotopes, and work out what is left, the activity or the age.",
-   "added": "2026-12-23",
-   "kind": "calculator"
-  },
-  {
-   "href": "/school-physics",
-   "title": "School Physics",
-   "icon": "/img/school-physics-logo.png",
-   "desc": "Every GCSE, A-Level and high school physics topic with a simulator or calculator to try. Tick off what you know.",
-   "added": "2026-12-23",
-   "kind": "tool"
-  },
-  {
-   "href": "/lens-mirror-simulator",
-   "title": "Lens & Mirror Simulator",
-   "icon": "/img/lens-mirror-simulator-logo.png",
-   "desc": "Drag an object in front of a lens or curved mirror and see the rays form the image: where it is, how big, real or virtual.",
-   "added": "2026-12-23",
-   "kind": "calculator"
-  },
-  {
-   "href": "/hookes-law-simulator",
-   "title": "Hooke's Law & Springs Simulator",
-   "icon": "/img/hookes-law-simulator-logo.png",
-   "desc": "Hang masses on springs in series and parallel, plot force against extension, find the elastic limit, then let go and time the bounce.",
    "added": "2026-12-23",
    "kind": "calculator"
   }

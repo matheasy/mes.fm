@@ -5,13 +5,40 @@
   <link>https://mes.fm</link>
   <description>New calculators, tools, posts, livestreams and videos from MES.</description>
   <language>en</language>
-  <lastBuildDate>Wed, 23 Dec 2026 20:58:19 GMT</lastBuildDate>
+  <lastBuildDate>Thu, 24 Dec 2026 06:47:34 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/everything.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>Everything new on MES</title><link>https://mes.fm</link></image>
   <podcast:guid>03507b1a-39b2-589d-a981-78282814b3f3</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Chords &amp; Scales</title>
+    <link>https://mes.fm/chords</link>
+    <guid isPermaLink="true">https://mes.fm/chords</guid>
+    <pubDate>Thu, 24 Dec 2026 06:47:34 GMT</pubDate>
+    <category>Tools</category>
+    <description>See and hear any chord or scale on piano, guitar, bass and ukulele. Circle of fifths, a map of chords, and the name of any chord you play.</description>
+    <media:thumbnail url="https://mes.fm/img/chords-logo.png"/>
+  </item>
+  <item>
+    <title>Tuner</title>
+    <link>https://mes.fm/tuner</link>
+    <guid isPermaLink="true">https://mes.fm/tuner</guid>
+    <pubDate>Thu, 24 Dec 2026 06:46:23 GMT</pubDate>
+    <category>Tools</category>
+    <description>Tune a guitar, bass, ukulele, violin or any instrument with your microphone. Exact to a cent, nothing is recorded.</description>
+    <media:thumbnail url="https://mes.fm/img/tuner-logo.png"/>
+  </item>
+  <item>
+    <title>Metronome</title>
+    <link>https://mes.fm/metronome</link>
+    <guid isPermaLink="true">https://mes.fm/metronome</guid>
+    <pubDate>Thu, 24 Dec 2026 06:45:11 GMT</pubDate>
+    <category>Tools</category>
+    <description>A steady beat from 20 to 300, tap tempo, any time signature, accents, swing, a speed trainer and silent bars.</description>
+    <media:thumbnail url="https://mes.fm/img/metronome-logo.png"/>
+  </item>
   <item>
     <title>Avatar Maker</title>
     <link>https://mes.fm/avatar</link>
@@ -29,6 +56,33 @@
     <category>Tools</category>
     <description>Draw a loop to capture land and snip rival trails. Six modes, eight maps, two players on one screen, and 96 skins for coins you earn.</description>
     <media:thumbnail url="https://mes.fm/img/landsnip-logo.png"/>
+  </item>
+  <item>
+    <title>Ideal Gas Simulator</title>
+    <link>https://mes.fm/ideal-gas-simulator</link>
+    <guid isPermaLink="true">https://mes.fm/ideal-gas-simulator</guid>
+    <pubDate>Wed, 23 Dec 2026 17:10:11 GMT</pubDate>
+    <category>Calculators</category>
+    <description>Push a piston, heat the gas and watch the molecules and the pressure gauge. Boyle&#x27;s and Charles&#x27;s laws and pV = nRT, worked out.</description>
+    <media:thumbnail url="https://mes.fm/img/ideal-gas-simulator-logo.png"/>
+  </item>
+  <item>
+    <title>Standing Wave Simulator</title>
+    <link>https://mes.fm/standing-wave-simulator</link>
+    <guid isPermaLink="true">https://mes.fm/standing-wave-simulator</guid>
+    <pubDate>Wed, 23 Dec 2026 17:09:03 GMT</pubDate>
+    <category>Calculators</category>
+    <description>Shake a string or the air in a pipe, find the harmonics with their nodes and antinodes, and hear the notes.</description>
+    <media:thumbnail url="https://mes.fm/img/standing-wave-simulator-logo.png"/>
+  </item>
+  <item>
+    <title>Half-Life Simulator</title>
+    <link>https://mes.fm/half-life-simulator</link>
+    <guid isPermaLink="true">https://mes.fm/half-life-simulator</guid>
+    <pubDate>Wed, 23 Dec 2026 17:07:54 GMT</pubDate>
+    <category>Calculators</category>
+    <description>Watch unstable nuclei decay at random beside the decay curve. Pick real isotopes, and work out what is left, the activity or the age.</description>
+    <media:thumbnail url="https://mes.fm/img/half-life-simulator-logo.png"/>
   </item>
   <item>
     <title>School Physics</title>
@@ -677,60 +731,6 @@
     <category>Hutchison Effect</category>
     <description>In this video I have uploaded rare 1994 Japanese news coverage of the Hutchison Effect, including footage of a seminar that John Hutchison gave in Hiroshima…</description>
     <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23wCJNGynEWvNECQihzX8JX5bUtmJZWter8Mo9LMbf2RusyadPcVPtFnHNAQJxN5KVRFQ.jpeg"/>
-  </item>
-  <item>
-    <title>BCIT Magazine Visits John Hutchison&#x27;s New Westminster Apartment (2007)</title>
-    <link>https://mes.fm/hutchison-bcit-magazine-2007</link>
-    <guid isPermaLink="true">https://mes.fm/hutchison-bcit-magazine-2007</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>Hutchison Effect</category>
-    <description>ln this video I have uploaded a rare 2007 (or 2006) BCIT Magazine news clip inside John Hutchison&#x27;s previous New Westminster apartment, which has the famous…</description>
-    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23tvefZmYrPzZChNWJRAmntVTURrVjNfsbF28HcwauvySUPqrShHRAo3kizXSmqshsVpH.jpeg"/>
-  </item>
-  <item>
-    <title>Rare Footage of the Hutchison Effect inside John&#x27;s Vancouver Apartment (2007)</title>
-    <link>https://mes.fm/hutchison-vancouver-apartment-2007</link>
-    <guid isPermaLink="true">https://mes.fm/hutchison-vancouver-apartment-2007</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>Hutchison Effect</category>
-    <description>In this video I have uploaded a rare 2007 look inside John Hutchison&#x27;s Vancouver, Canada apartment which also shows him operating his military equipment for…</description>
-    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23tmDmbgyv1LY3k8wTyjK7GrHPWrXg1qTKniFjcwRGgLDxc8Y8oYEhyFzNA7mL6EURtyC.jpeg"/>
-  </item>
-  <item>
-    <title>Thomas Bearden explains the Hutchison Effect via Scalar Interferometry</title>
-    <link>https://mes.fm/bearden-scalar-interferometry</link>
-    <guid isPermaLink="true">https://mes.fm/bearden-scalar-interferometry</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>Hutchison Effect</category>
-    <description>AMAZING April 24, 1984 report by Thomas E. Bearden titled Star Wars Now! The Bohm Aharonov Effect, Scalar Interferometry, and Soviet Weaponization!</description>
-    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/Ep5oc2Fz96HEDqCL67g6QFCAFBFWVbA8L1Qk3RazjrwYGTcbezwqktSdt2acDWZuy3Y.png"/>
-  </item>
-  <item>
-    <title>Unedited Hutchison Effect: 5 Hours of 1985 Footage Filmed by Jack Houck</title>
-    <link>https://mes.fm/hutchison-unedited-1985</link>
-    <guid isPermaLink="true">https://mes.fm/hutchison-unedited-1985</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>Hutchison Effect</category>
-    <description>In this video I have uploaded 5 hours of Unedited Hutchison Effect footage from 1985, filmed by famous &quot;spoon bending&quot; telekinesis expert, and Boeing Systems…</description>
-    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23wqbqanr7gZBSavserMjJZPWtzcPm7oeDMfasPGxmiBh5kXjwt5CDRMen4uQ9tWEHbAw.jpeg"/>
-  </item>
-  <item>
-    <title>Unedited Hutchison Effect: 2 Hours of Rare 1988 Footage</title>
-    <link>https://mes.fm/hutchison-unedited-1988</link>
-    <guid isPermaLink="true">https://mes.fm/hutchison-unedited-1988</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>Hutchison Effect</category>
-    <description>In this video I have uploaded rare 1988 footage of the Hutchison Effect as well as several news stories covering John Hutchison&#x27;s lab from the 1980s.</description>
-    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23uFRQAP4eGkVCSwz6dRvHBMpy7nN6nyzo3wd9nUkfJu66i62JTDcMdKBCyXBZJS1e2nt.jpeg"/>
-  </item>
-  <item>
-    <title>Unedited Hutchison Effect: 4 Hours of Rare 1989 Footage</title>
-    <link>https://mes.fm/hutchison-unedited-1989</link>
-    <guid isPermaLink="true">https://mes.fm/hutchison-unedited-1989</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>Hutchison Effect</category>
-    <description>In this video I have uploaded 4 hours of rare 1989 footage of the Hutchison Effect from John Hutchison&#x27;s Vancouver lab.</description>
-    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23t7azvxeVt8Mvj7nRFSTB1vE79cqmEDnyWfrva8q7swUUH9xarLvJE3wfc75feCU5wiK.jpeg"/>
   </item>
 </channel>
 </rss>
