@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-ASC, MS = "6851840033", ""
+ASC, MS = "6851840033", "9P1B2JCLP11M"
 NAME, SUB = "MES Video Editor: Cut & Join", "Titles, captions, music, MP4"
 KEYS = "movie,maker,clip,trim,split,merge,text,subtitle,voice,over,timeline,layers,effects,export,4k,shorts"
 SHORT = "Cut and join videos, add titles, music and your voice, export MP4. No watermark."
