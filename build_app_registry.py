@@ -49,7 +49,7 @@ def literal(text, start):
 def build():
     bad, apps = [], {}
     say = bad.append
-    lib = node("const I=require('./tool_apps_src/installs/lib.js');console.log(JSON.stringify(I.APPS.map(a=>({k:a.k,id:a.bundle,ios:a.ios,play:a.android,web:a.web}))))")
+    lib = node("const I=require('./tool_apps_src/installs/lib.js');console.log(JSON.stringify(I.APPS.map(a=>({k:a.k,name:a.name,id:a.bundle,ios:a.ios,play:a.android,web:a.web}))))")
     testers = node("const A=%s;console.log(JSON.stringify(A))" % literal((SITE / "main_js/android-testers.js").read_text(encoding="utf-8"), "var APPS = "))
     sys.path.insert(0, str(ROOT))
     argv, sys.argv = sys.argv, ["x"]
@@ -61,10 +61,9 @@ def build():
     for a in lib:
         k = NAMES.get(a["k"], a["k"])
         t = testers.get(k)
-        name = t["name"] if t else a["k"]
         if not t:
-            say("%s: in installs/lib.js, not in android-testers.js" % k)
-            t = {"pkg": a["play"], "ios": ""}
+            t = {"pkg": a["play"], "ios": "", "name": "MES " + a["name"], "new": True}   # made, but not yet in Google Play's testing: no link
+        name = t["name"]
         seen.add(k)
         if t["pkg"] != a["play"]:
             say("%s: Android id %s in installs/lib.js, %s in android-testers.js" % (k, a["play"], t["pkg"]))
@@ -84,8 +83,9 @@ def build():
             if t.get("ios"):
                 app["links"]["ios"] = t["ios"]
         app["ids"]["play"] = a["play"]
-        app["state"]["android"] = "closed testing"
-        app["links"]["android"] = "/mobile-apps#android-" + k
+        app["state"]["android"] = "not live yet" if t.get("new") else "closed testing"
+        if not t.get("new"):
+            app["links"]["android"] = "/mobile-apps#android-" + k
         apps[k] = app
     for k in testers:
         if k not in seen:

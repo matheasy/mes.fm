@@ -22,6 +22,10 @@ SITE = ROOT / "mes.fm"
 APPLY = "--apply" in sys.argv
 
 APPS = [
+    dict(id="simulators", name="MES Simulators", color="#2456c9", icon="/img/simulators-app-icon.png", web="/all#sim-21", version="1.0.0", new=True,
+         desc="55 science simulators in one program: planets and orbits, black holes, light and waves, circuits, quantum physics, pendulums, bridges, fractals, the heart and more. Search, favourites, and the picture can fill the window or the whole screen. Works offline.",
+         mac="/download/simulators-mac", macIntel="/download/simulators-mac-intel", win="/download/simulators-windows",
+         release="https://github.com/matheasy/mes.fm/releases/tag/simulators-v1.0.0", cat="tools"),
     dict(id="notes", name="MES Notes", color="#7c3aed", icon="/notes/img/logo.png", web="/notes", version="1.0.1", new=True,
          desc="A notebook for typing, writing by hand and drawing on the same page. Add pictures, PDF pages and equations, and record a lesson as a video while you write and talk. Everything is saved as you go, and you can keep your notes in a file of your own.",
          mac="/download/notes-mac", macIntel="/download/notes-mac-intel", win="/download/notes-windows",
