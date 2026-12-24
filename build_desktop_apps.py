@@ -110,6 +110,7 @@ CSS = """
 			#main-content .dk-btn:hover { background:#0f5ea3; border-color:#0f5ea3; }
 			#main-content .dk-btn.is-you { box-shadow:0 0 0 3px #f5b301; }
 			#main-content .dk-btn small { font-weight:400; opacity:0.9; color:inherit; }
+			#main-content .dk-btn span { color:inherit; }
 			#main-content .dk-btn--ghost { background:transparent; color:#1479c7; }
 			#main-content .dk-btn--ghost:hover { background:#e8f2fb; color:#0f5ea3; }
 			#main-content .dk-fit { font-style:normal; font-size:0.78em; font-weight:700; padding:0.1em 0.55em; border-radius:999px; background:#f5b301; color:#1a1a1a !important; }

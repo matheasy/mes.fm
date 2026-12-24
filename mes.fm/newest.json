@@ -104,15 +104,7 @@
    "title": "Chords & Scales",
    "icon": "/img/chords-logo.png",
    "desc": "See and hear any chord or scale on piano, guitar, bass and ukulele. Circle of fifths, a map of chords, and the name of any chord you play.",
-   "added": "2026-12-24",
-   "kind": "tool"
-  },
-  {
-   "href": "/metronome",
-   "title": "Metronome",
-   "icon": "/img/metronome-logo.png",
-   "desc": "A steady beat from 20 to 300, tap tempo, any time signature, accents, swing, a speed trainer and silent bars.",
-   "added": "2026-12-24",
+   "added": "2026-12-23",
    "kind": "tool"
   },
   {
@@ -120,7 +112,15 @@
    "title": "Tuner",
    "icon": "/img/tuner-logo.png",
    "desc": "Tune a guitar, bass, ukulele, violin or any instrument with your microphone. Exact to a cent, nothing is recorded.",
-   "added": "2026-12-24",
+   "added": "2026-12-23",
+   "kind": "tool"
+  },
+  {
+   "href": "/metronome",
+   "title": "Metronome",
+   "icon": "/img/metronome-logo.png",
+   "desc": "A steady beat from 20 to 300, tap tempo, any time signature, accents, swing, a speed trainer and silent bars.",
+   "added": "2026-12-23",
    "kind": "tool"
   },
   {
@@ -202,15 +202,7 @@
    "title": "Chords & Scales",
    "icon": "/img/chords-logo.png",
    "desc": "See and hear any chord or scale on piano, guitar, bass and ukulele. Circle of fifths, a map of chords, and the name of any chord you play.",
-   "added": "2026-12-24",
-   "kind": "tool"
-  },
-  {
-   "href": "/metronome",
-   "title": "Metronome",
-   "icon": "/img/metronome-logo.png",
-   "desc": "A steady beat from 20 to 300, tap tempo, any time signature, accents, swing, a speed trainer and silent bars.",
-   "added": "2026-12-24",
+   "added": "2026-12-23",
    "kind": "tool"
   },
   {
@@ -218,7 +210,15 @@
    "title": "Tuner",
    "icon": "/img/tuner-logo.png",
    "desc": "Tune a guitar, bass, ukulele, violin or any instrument with your microphone. Exact to a cent, nothing is recorded.",
-   "added": "2026-12-24",
+   "added": "2026-12-23",
+   "kind": "tool"
+  },
+  {
+   "href": "/metronome",
+   "title": "Metronome",
+   "icon": "/img/metronome-logo.png",
+   "desc": "A steady beat from 20 to 300, tap tempo, any time signature, accents, swing, a speed trainer and silent bars.",
+   "added": "2026-12-23",
    "kind": "tool"
   },
   {

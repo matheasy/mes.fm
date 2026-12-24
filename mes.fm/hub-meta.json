@@ -493,7 +493,7 @@
 },
 "/go":{
 "added":"2026-10-06",
-"updated":"2026-12-23",
+"updated":"2026-12-24",
 "type":"Tool"
 },
 "/gpacalculator":{
@@ -1073,7 +1073,7 @@
 },
 "/search":{
 "added":"2026-09-28",
-"updated":"2026-12-23",
+"updated":"2026-12-24",
 "type":"Tool"
 },
 "/search-engines":{
@@ -1118,7 +1118,7 @@
 },
 "/site-index":{
 "added":"2026-10-03",
-"updated":"2026-12-23",
+"updated":"2026-12-24",
 "type":"Tool"
 },
 "/site-traffic":{

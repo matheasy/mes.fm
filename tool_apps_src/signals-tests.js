@@ -185,7 +185,7 @@ async function t(name, fn) { try { await fn(); n++; } catch (e) { fail++; consol
 		assert.strictEqual(S.WAR_START, '2026-02-28');
 	});
 	await t('polymarket', () => {
-		const p = S.parsePolymarket(fj('polymarket_fed.json'), 'Fed');
+		const p = S.parsePolymarket(fj('polymarket_fed.json'), 'Fed', { now: Date.parse('2026-10-20T12:00:00Z') });   // the sample's own time: its events end
 		assert(p.length >= 2); assert(/^https:\/\/polymarket\.com\/event\//.test(p[0].url));
 		p.forEach((e) => { assert(e.outcomes.length >= 1 && e.outcomes.length <= 5); for (let i = 1; i < e.outcomes.length; i++) assert(e.outcomes[i - 1].p >= e.outcomes[i].p); e.outcomes.forEach((o) => assert(o.p >= 0 && o.p <= 100)); });
 		const single = S.parsePolymarket([{ id: 1, slug: 's', title: 'T', markets: [{ active: true, closed: false, outcomes: '["Yes","No"]', outcomePrices: '["0.25","0.75"]' }] }]);

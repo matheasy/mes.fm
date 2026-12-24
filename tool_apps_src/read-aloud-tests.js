@@ -101,7 +101,7 @@ eq(/Speech/.test(R.speechHelp('Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/
   eq(R.fcParas(J), ['2 comments.', 'John A. wrote:', 'The amount is $35.', 'MES replied to John A.:', 'Thanks, John!', 'See this & that.'], 'fcParas: threads, replies under their parent, spam dropped');
   eq(R.fcParas({ status: 'failed' }), [], 'fcParas: nothing on a failed answer'); }
 { // readOrder: same function as the PDF editor's; columns read one at a time (doc.html PDFs)
-  const fs = require('fs'), path = require('path'), cut = (src) => src.slice(src.indexOf('\tfunction readOrder(lines)'), src.indexOf('\tfunction readLines(') >= 0 ? src.indexOf('\tfunction readLines(') : src.indexOf('  function pdfParas('));
+  const fs = require('fs'), path = require('path'), cut = (src) => { const a = src.indexOf('\tfunction readOrder(lines)'); return src.slice(a, src.indexOf('\n\t}\n', a) + 3); };
   const lib = fs.readFileSync(path.join(__dirname, 'pdf-editor/lib.js'), 'utf8'), sh = fs.readFileSync(path.join(__dirname, '../mes.fm/read-aloud/extension/shared.js'), 'utf8');
   eq(cut(sh).replace(/\s+/g, ' ').trim(), cut(lib).replace(/\s+/g, ' ').trim(), 'readOrder: same as tool_apps_src/pdf-editor/lib.js');
   const L = (text, x, y) => ({ text, x, y, w: 150, size: 10 }), ls = [L('A0', 40, 650), L('B0', 220, 650), L('A1', 40, 637), L('B1', 220, 637), L('A2', 40, 624), L('B2', 220, 624)];

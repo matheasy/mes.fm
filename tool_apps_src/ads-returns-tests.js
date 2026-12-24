@@ -18,7 +18,7 @@ function visit(store, day, url) {
   const ctx = {
     Date: FakeDate, URLSearchParams, JSON, String, Array, Number,
     location: { search: u.search, pathname: u.pathname, hostname: u.hostname },
-    document: { referrer: '' },
+    document: { referrer: u.searchParams.has('gclid') ? 'https://www.google.com/' : '', addEventListener() {} }, addEventListener() {}, window: {},
     navigator: { sendBeacon: (_u, d) => { sent = Object.fromEntries(d.entries()); return true; } },
     localStorage: { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } },
   };
