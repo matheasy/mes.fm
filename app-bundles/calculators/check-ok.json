@@ -1,0 +1,22 @@
+{
+ "geometry": [
+  "filling in the boxes changes nothing (0 boxes)"
+ ],
+ "midterm-grade-calculator": [
+  "hard to read: now ",
+  "hard to read: want "
+ ],
+ "gradecalculator": [
+  "hard to read: now 1.0",
+  "hard to read: goal 1.0"
+ ],
+ "contraction-timer": [
+  "changes nothing (0 boxes)"
+ ],
+ "baby-feeding-log": [
+  "changes nothing"
+ ],
+ "cas-calculator": [
+  "is zero or undefined"
+ ]
+}

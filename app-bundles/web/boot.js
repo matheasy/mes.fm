@@ -15,7 +15,7 @@
 	/* addresses of the app are never given to other people: they get the page on mes.fm */
 	function web(t) { return typeof t === "string" ? t.split(location.protocol + "//" + location.host + "/").join("https://mes.fm/").replace(/(https:\/\/mes\.fm\/[a-z0-9-]+)\/index\.html/g, "$1") : t; }
 	window.MESBundleWeb = web;
-	if (navigator.clipboard && navigator.clipboard.writeText) { try { var wt = navigator.clipboard.writeText.bind(navigator.clipboard); navigator.clipboard.writeText = function (t) { return wt(web(t)); }; } catch (e) { /* ignore */ } }
+	if (navigator.clipboard && navigator.clipboard.writeText) { try { var wt = navigator.clipboard.writeText.bind(navigator.clipboard); navigator.clipboard.writeText = function (t) { return wt(web(t)).then(function (r) { if (window.MESBundleCopied) window.MESBundleCopied(web(t)); return r; }); }; } catch (e) { /* ignore */ } }
 	/* Android's web view cannot share: links and text go to the app's own share sheet (native/MesShellPlugin.java) */
 	if (!navigator.share && /Android/.test(navigator.userAgent) && window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) navigator.share = function (d) { return d && d.files && d.files.length ? Promise.reject(new TypeError("files")) : window.Capacitor.Plugins.MesShell.share({ title: String(d.title || ""), text: String(d.text || ""), url: String(d.url || "") }); };
 	if (navigator.share) { try { var sh = navigator.share.bind(navigator); navigator.share = function (d) { d = Object.assign({}, d); if (d.url) d.url = web(new URL(d.url, location.href).href); if (d.text) d.text = web(d.text); return sh(d); }; } catch (e) { /* ignore */ } }

@@ -123,7 +123,7 @@
 },
 "/bmi-calculator-kids":{
 "added":"2026-10-27",
-"updated":"2026-12-04",
+"updated":"2026-12-24",
 "type":"Calculator"
 },
 "/bmicalculator":{
@@ -133,12 +133,12 @@
 },
 "/bmr-calculator":{
 "added":"2026-10-14",
-"updated":"2026-12-18",
+"updated":"2026-12-24",
 "type":"Calculator"
 },
 "/body-fat-calculator":{
 "added":"2026-10-14",
-"updated":"2026-12-06",
+"updated":"2026-12-24",
 "type":"Calculator"
 },
 "/body-surface-area-calculator":{
@@ -233,7 +233,7 @@
 },
 "/conception-date-calculator":{
 "added":"2026-10-14",
-"updated":"2026-10-18",
+"updated":"2026-12-24",
 "type":"Calculator"
 },
 "/connect-four":{
@@ -243,7 +243,7 @@
 },
 "/contraction-timer":{
 "added":"2026-10-14",
-"updated":"2026-10-17",
+"updated":"2026-12-24",
 "type":"Calculator"
 },
 "/convert-video":{
@@ -358,7 +358,7 @@
 },
 "/due-date-calculator":{
 "added":"2026-10-14",
-"updated":"2026-10-18",
+"updated":"2026-12-24",
 "type":"Calculator"
 },
 "/dyeburst":{
@@ -548,7 +548,7 @@
 },
 "/heart-rate-zone-calculator":{
 "added":"2026-10-14",
-"updated":"2026-12-18",
+"updated":"2026-12-24",
 "type":"Calculator"
 },
 "/heart-simulator":{
@@ -848,7 +848,7 @@
 },
 "/ovulation-calculator":{
 "added":"2026-10-14",
-"updated":"2026-10-18",
+"updated":"2026-12-24",
 "type":"Calculator"
 },
 "/pace-calculator":{
@@ -893,7 +893,7 @@
 },
 "/period-calculator":{
 "added":"2026-10-14",
-"updated":"2026-10-18",
+"updated":"2026-12-24",
 "type":"Calculator"
 },
 "/pet-lookalike":{
@@ -953,7 +953,7 @@
 },
 "/pregnancy-test-calculator":{
 "added":"2026-10-14",
-"updated":"2026-10-18",
+"updated":"2026-12-24",
 "type":"Calculator"
 },
 "/premier-league-picks":{
@@ -1218,7 +1218,7 @@
 },
 "/tdee-calculator":{
 "added":"2026-10-14",
-"updated":"2026-12-18",
+"updated":"2026-12-24",
 "type":"Calculator"
 },
 "/tensile-test-simulator":{
@@ -1318,7 +1318,7 @@
 },
 "/vatcalculator":{
 "added":"2026-08-31",
-"updated":"2026-12-21",
+"updated":"2026-12-24",
 "type":"Calculator"
 },
 "/video":{
@@ -1348,7 +1348,7 @@
 },
 "/water-intake-calculator":{
 "added":"2026-10-14",
-"updated":"2026-12-18",
+"updated":"2026-12-24",
 "type":"Calculator"
 },
 "/watermark-remover":{
@@ -1363,7 +1363,7 @@
 },
 "/weeks-pregnant-calculator":{
 "added":"2026-10-14",
-"updated":"2026-10-18",
+"updated":"2026-12-24",
 "type":"Calculator"
 },
 "/weighted-average-calculator":{

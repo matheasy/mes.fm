@@ -36,7 +36,7 @@
 	#kb .kb-sw--under {background:#f6e7b4;} #kb .kb-sw--healthy {background:#d5efdc;} #kb .kb-sw--over {background:#f9dcc0;} #kb .kb-sw--obese {background:#f4c6c1;} #kb .kb-sw--severe {background:#eaa8a1;}
 	#kb .kb-care {margin-top:1.2em;line-height:1.55;} #kb .kb-care p {margin:0;} #kb .kb-care p + p {margin-top:0.6em;}
 	#kb .tu-seo dt {margin-top:0.8em;}
-	@media (max-width:560px) {#kb .kb-num {width:4.4em;} #kb .kb-num--s {width:3.2em;} #kb .kb-date {width:9.6em;} #kb .tu-seg button {padding:0.45em 0.7em;}}
+	@media (max-width:560px) {#kb .kb-num {width:5.7em;} #kb .kb-num--s {width:4.2em;} #kb .kb-date {width:9.6em;} #kb .tu-seg button {padding:0.45em 0.7em;}}
 	@media print {#kb .kb-in, #kb .kb-acts, #kb .kb-chartbar {display:none !important;}}
 	/* dark mode (the #kb prefix keeps these ahead of the generated TOOL-DARK block) */
 	body.dark-mode #kb .kb-pair span, body.dark-mode #kb .kb-charthint, body.dark-mode #kb .kb-bar__ticks {color:#aeb6c1;} body.dark-mode #kb .kb-pair i {color:#9aa3ae;}

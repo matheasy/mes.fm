@@ -1,0 +1,18 @@
+{
+  "appId": "fm.mes.calculators",
+  "appName": "MES Calculators",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#0f5f59"
+  },
+  "android": {
+    "backgroundColor": "#0f5f59"
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "disable",
+      "style": "DARK"
+    }
+  }
+}

@@ -21,6 +21,14 @@
 	}
 	function toast(t) { if (window.MESAppToast) return window.MESAppToast(t); var e = D.createElement("div"); e.className = "app-toast"; e.setAttribute("role", "status"); e.textContent = t; D.body.appendChild(e); setTimeout(function () { e.remove(); }, 3200); }
 	window.MESBundleToast = toast;
+	/* what a tool copies can go straight to somebody: "Share" for some seconds after every copy (phones and tablets) */
+	var cb = null, ct = 0;
+	if (!desk && navigator.share) window.MESBundleCopied = function (t) {
+		if (!t || B.kind !== "tool") return; if (!cb) { cb = D.createElement("button"); cb.type = "button"; cb.id = "ba-share"; cb.textContent = "Share it…"; D.body.appendChild(cb); }
+		cb.onclick = function () { hide(); var url = /^https:\/\/\S+$/.test(t); navigator.share(url ? { title: D.title, url: t } : { title: D.title, text: t }).catch(function () { }); };
+		(D.fullscreenElement || D.body).appendChild(cb); cb.classList.add("on"); clearTimeout(ct); ct = setTimeout(hide, 7000);
+	};
+	function hide() { cb.classList.remove("on"); }
 
 	/* ---------- menu ---------- */
 	var menu = $("menu");

@@ -59,3 +59,4 @@
 	#cy [hidden] {display:none !important;}   /* .tu-row is display:flex, which beat the hidden attribute (the IVF and scan rows showed on the due date page) */
 
 	#cy .tu-card > .tu-row + .tu-row, #cy .tu-card > .tu-row + .tu-field {margin-top:1em;}
+	body.dark-mode #cy .cy-d.peak {color:#06210f;}

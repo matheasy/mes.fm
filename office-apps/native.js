@@ -28,10 +28,10 @@
 
 	// ---- size: the page always fills what the keyboard leaves free ----
 	// iOS sometimes shrinks innerHeight together with the visible part, and only for a moment: compare with the page's own height, and look again a little later
-	var vv = window.visualViewport, again = 0;
+	var vv = window.visualViewport, fitT = 0;
 	function fit(e) {
 		var h = vv ? vv.height : innerHeight, kb = Math.max(window.innerHeight, android ? 0 : doc.clientHeight) - h > 90;
-		if (e) { clearTimeout(again); again = setTimeout(fit, 350); }
+		if (e) { clearTimeout(fitT); fitT = setTimeout(fit, 350); }
 		doc.style.setProperty("--app-h", Math.round(h) + "px"); doc.style.setProperty("--app-t", Math.round(vv ? vv.offsetTop : 0) + "px");
 		if (kb !== doc.classList.contains("kb")) { doc.classList.toggle("kb", kb); }
 	}

@@ -12,8 +12,16 @@ How it stays simple with 50+ pages:
   - files a page loads later are found by reading its scripts; libraries from a CDN are packed in (VENDOR); nothing needs a connection.
 
 app-bundles/<key>/bundle.json   name, ids, colours, groups with page slugs, apps of ours to point to, pages left out and why
-app-bundles/<key>/patches.py    optional: PATCH = {slug: {"js": [(old, new)], "html": [(old, new)], "css": "...", "cut": ["<div ..."]}}
+app-bundles/<key>/patches.py    optional: PATCH = {slug: {"js": [(old, new)], "html": [(old, new)], "css": "...", "cut": ["<div ..."],
+                                "first": ["/main_js/jquery-1.11.3.min.js"]  scripts it needs that are left out of the others (or /vendor/<dir>/...),
+                                "inline": ["text"]  the page's inline script that holds this text,
+                                "derive": True      a page without dark rules of its own (the website works them out in display-controls.js)}}
                                 a text that is gone stops the build: the page changed, look at it again
+                                EXTRA = function(bundle): more files of the bundle's own (home-extra.js below); called before the home page is made
+                                FILE_WORDS = {"/main_js/x.js": [(old, new)]}  changes to shared scripts, for this bundle only
+app-bundles/<key>/home-extra.js optional: more for the home page. window.MESBundleAnswer(text) -> html above the search results
+bundle.json: "only_named": true = pack pictures and data only when a page or script names them; "words_js": true = "in this browser" -> "on this device"
+                                in the pages' scripts too; "keywords": {slug: "more words for the search"}
 app-bundles/web/                boot.js, bundle.js, bundle.css, home.js: the app around the pages, the same for every bundle
 """
 import html as H
@@ -54,6 +62,16 @@ WEB_WORDS = {
     "/main_js/stage-ctl.js": [("Fill the browser window with the simulation (Esc leaves). Your browser\\'s own full screen: F11 on Windows, Ctrl+Cmd+F on a Mac", "Fill the app with the picture"), ("Fill window", "Fill the screen"), ("'✕ Close (Esc)'", "'✕ Close'")],
     "/main_js/panel-view.js": [("Fill window", "Fill the screen")],
 }
+def derive():
+    """the website's own code that works out a dark theme from the page's styles, without the buttons around it"""
+    s = (SITE / "main_js/display-controls.js").read_text(encoding="utf-8")
+    a, b = s.index("    function deriveDark() {"), s.index("    /* dark / light -- defaults to")
+    s = patch(s[a:b], [('if (derived || !self || self.getAttribute("data-dark") !== "derive" || isTool) return;', "if (derived) return;"), ('".page-content [style]"', '"#main-content [style]"'),
+                       ("if (sh.ownerNode && ", 'if (sh.ownerNode && sh.ownerNode.nodeName === "LINK") continue;\n            if (sh.ownerNode && ')], "display-controls.js")
+    return ('/* dark theme of a page that has no dark rules of its own; made by bundle.py from main_js/display-controls.js */\n(function () {\n    var derived = false;\n' + s +
+            '    function go() { var d = document.body.classList.contains("dark-mode"); if (d) deriveDark(); paintInline(d); }\n    go(); new MutationObserver(go).observe(document.body, { attributes: true, attributeFilter: ["class"] });\n})();\n')
+
+
 CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; "
        "font-src 'self' blob: data:; media-src 'self' blob: data:; connect-src 'self' blob: data:; object-src 'none'; frame-src 'self' blob: data:")
 
@@ -86,6 +104,12 @@ def box(html, i, tag="div"):
     raise SystemExit("no end of " + html[i:i + 80])
 
 
+def source(slug):
+    """the built page of a slug: a folder, or a single file (weighted-average-calculator.html)"""
+    f = SITE / slug / "index.html"
+    return f if f.exists() else SITE / (slug + ".html")
+
+
 def cut(html, start):
     while start in html:
         i = html.index(start)
@@ -110,13 +134,15 @@ class Bundle:
         self.key, self.desktop = key, desktop
         self.cfg = json.loads((HERE / key / "bundle.json").read_text(encoding="utf-8"))
         self.www = Path(out) if out else HERE / "out" / (key + ("-desktop" if desktop else ""))
-        self.P = {}
+        self.P, self.extra, self.file_words = {}, None, {}
         p = HERE / key / "patches.py"
         if p.exists():
             spec = importlib.util.spec_from_file_location("patches_" + key, p)
             mod = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(mod)
             self.P = mod.PATCH
+            self.extra = getattr(mod, "EXTRA", None)
+            self.file_words = getattr(mod, "FILE_WORDS", {})
             for v in getattr(mod, "VENDOR", []):
                 VENDOR.insert(0, v)
         self.slugs = [s for g in self.cfg["groups"] for s in g["tools"]]
@@ -135,10 +161,10 @@ class Bundle:
             self.notes.append("%s still loads %s" % (where, ", ".join(left)))
         return s
 
-    def add(self, path, pairs=()):
+    def add(self, path, pairs=(), force=False):
         """a file of the site by its address, and the files it names"""
         path = path.split("?")[0]
-        if path in self.done or SITE_JS.search(path):
+        if path in self.done or SITE_JS.search(path) and not force:
             return
         f = SITE / path.lstrip("/")
         if not f.is_file():
@@ -152,7 +178,9 @@ class Bundle:
                 s = (WEB / "fetch-fix.js").read_text(encoding="utf-8") + s
             for a, b in WEB_WORDS.get(path, []):
                 s = s.replace(a, b)
-            s = self.text(patch(s, pairs, path), path)
+            s = self.text(patch(patch(s, self.file_words.get(path, []), path), pairs, path), path)
+            if self.cfg.get("words_js") and f.suffix == ".js":
+                s = self.words(s, False)
             dst.write_text(s, encoding="utf-8")
             self.find(s)
         else:
@@ -174,22 +202,32 @@ class Bundle:
     def folder(self, slug):
         """a page's own files; pictures made only for sharing stay out"""
         d = SITE / slug
+        if not d.is_dir():
+            return
+        named = ""
+        if self.cfg.get("only_named"):
+            named = "".join([source(slug).read_text(encoding="utf-8").split('id="main-content"', 1)[1]] + [f.read_text(encoding="utf-8") for f in d.rglob("*.js")])
         for f in sorted(d.rglob("*")):
+            if named and f.name not in named:
+                continue
             rel = "/" + str(f.relative_to(SITE))
-            if f.is_file() and f.name not in ("index.html", "desktop.json", ".DS_Store") and not re.search(r"logo-big|/img/logo\.png|/og-|share-image", rel) and f.suffix not in (".js", ".html"):
+            if f.is_file() and f.name not in ("index.html", "desktop.json", ".DS_Store") and not re.search(r"logo-big|/img/memes|/tutorial|/img/logo\.png|/og-|share-image", rel) and f.suffix not in (".js", ".html"):
                 self.add(rel)
 
-    def words(self, s):
+    def words(self, s, page=True):
         """the web says "browser"; in an app it is the phone, tablet or computer itself"""
         me = "computer" if self.desktop else "device"
         for a, b in ((r"\bin (this|your)(?: own)? browser\b", r"on \1 " + me), (r"\b(T|t)his browser\b", r"\1his " + me), (r"\b(Y|y)our (?:own )?browser\b", r"\1our " + me), (r"\b(T|t)he browser\b", r"\1he " + me), (r"\bin a browser\b", "on a " + me), (r"\b([Tt])his page\b", r"\1his " + self.cfg["noun"])):
-            s = re.sub(a, b, s)
+            if page or "browser" in a:
+                s = re.sub(a, b, s)
+        if self.cfg.get("words_js"):
+            s = s.replace("Fill window", "Fill the screen")
         return s
 
     # ---------- one tool ----------
     def tool(self, slug, card):
         P = self.P.get(slug, {})
-        src = (SITE / slug / "index.html").read_text(encoding="utf-8")
+        src = source(slug).read_text(encoding="utf-8")
         head = src.split("<body", 1)[0]
         css = "\n".join(re.findall(r"<style[^>]*>(.*?)</style>", src[:src.index('id="main-content"')], flags=re.S))
         i = src.index('<div id="main-content"')
@@ -197,6 +235,7 @@ class Bundle:
         names = [u.split("?")[0].replace("https://mes.fm", "") for u in re.findall(r'<script[^>]*src="([^"]+)"', src)]
         names = [n for k, n in enumerate(names) if n.startswith("/") and not SITE_JS.search(n) and n not in names[:k]]
         own = [n for n in names if not n.startswith("/main_js/")]
+        inline = [next(x for x in re.findall(r"<script(?![^>]*(?:src=|json))[^>]*>(.*?)</script>", src, flags=re.S) if t in x) for t in P.get("inline", [])]
         maps = re.findall(r'<script type="importmap">.*?</script>', src, flags=re.S)
         body = re.sub(r"<!-- ANDROID-TESTERS-BANNER -->.*?<!-- /ANDROID-TESTERS-BANNER -->", "", body, flags=re.S)
         body = re.sub(r"<script\b.*?</script>", "", body, flags=re.S)
@@ -213,6 +252,12 @@ class Bundle:
             body = body[:k] + '<details class="tu-seo ba-how"><summary>' + H.escape(self.cfg.get("how", "How it works")) + "</summary>" + inner + "</details>" + body[e:]
         for n in names:
             self.add(n, P.get("js", []) if n in own[-1:] else [])
+        first = P.get("first", [])
+        for n in first:
+            if n.startswith("/vendor/"):
+                self.used.add(n.split("/")[2])
+            else:
+                self.add(n, force=True)
         self.folder(slug)
         self.find(body + css)
         body = "".join(x if x.startswith("<") else self.words(x) for x in re.split(r"(<[^>]*>)", self.text(body, slug)))
@@ -221,13 +266,15 @@ class Bundle:
         page = self.page(card[0], css, P.get("css", ""), "tool", slug, """
 <header id="ba-bar"><button type="button" id="ba-home" aria-label="All %s" title="All %s">%s</button><h1>%s</h1><button type="button" id="ba-fav" aria-pressed="false" aria-label="Favourite" title="Favourite">%s</button>%s</header>
 <main id="ba-main">%s</main>""" % (self.cfg["nouns"], self.cfg["nouns"], ICON["grid"], H.escape(card[0]), ICON["star"], MENU_BTN, body),
-                         self.text("".join(maps), slug), names)
+                         self.text("".join(maps), slug), first + names + (["/%s/inline.js" % slug] if inline else []) + (["/bundle/derive.js"] if P.get("derive") else []))
         (self.www / slug).mkdir(exist_ok=True)
+        if inline:
+            (self.www / slug / "inline.js").write_text(self.text("\n".join(inline), slug), encoding="utf-8")
         (self.www / slug / "index.html").write_text(page, encoding="utf-8")
 
     def page(self, title, css, more, kind, slug, body, head="", scripts=()):
         c = self.cfg
-        env = dict(key=c["key"], name=c["name"], slug=slug, kind=kind, version=c["version"], tools=self.slugs, folder=c["name"], web=c.get("web", "all"))
+        env = dict(key=c["key"], name=c["name"], slug=slug, kind=kind, version=c["version"], tools=self.slugs, folder=c["name"], web=c.get("web", "all"), hint=c.get("try", "“light” or “wave”"))
         sc = ["/bundle/desktop.js"] if self.desktop else ["/bundle/native.js"]
         return """<!DOCTYPE html>
 <html lang="en" class="ba">
@@ -250,7 +297,7 @@ class Bundle:
 %s
 %s
 </body></html>
-""" % ('<meta http-equiv="Content-Security-Policy" content="%s">\n' % CSP if self.desktop else "", H.escape(title), json.dumps(env).replace("</", "<\\/"), css, c["color"], c["bar"], c["bard"], more, head, kind, body, self.menu(slug if kind == "tool" else "", title),
+""" % ('<meta http-equiv="Content-Security-Policy" content="%s">\n' % CSP if self.desktop else "", H.escape(title), json.dumps(env).replace("</", "<\\/"), css, c["color"], c["bar"], c["bard"], c.get("css", "") + more, head, kind, body, self.menu(slug if kind == "tool" else "", title),
                "\n".join('<script src="%s" defer></script>' % s for s in list(scripts) + ["/bundle/bundle.js"] + sc))
 
     def menu(self, slug, title):
@@ -274,21 +321,24 @@ class Bundle:
     def home(self, C):
         c, data = self.cfg, []
         for g in c["groups"]:
-            data.append(dict(name=g["name"], tools=[dict(s=s, t=self.names[s][0], d=self.names[s][1]) for s in g["tools"]]))
+            data.append(dict(name=g["name"], tools=[dict(s=s, t=self.names[s][0], d=self.names[s][1], **({"k": c["keywords"][s]} if s in c.get("keywords", {}) else {})) for s in g["tools"]]))
         others = []
         for o in c.get("others", []):
+            if "url" in o:   # another collection of ours
+                others.append(dict(s=o["slug"], u=o["url"], t=o["name"], a=o["name"], d=o["desc"]))
+                continue
             others.append(dict(s=o["slug"], t=C[o["slug"]][0] if o["slug"] in C else o["name"], a=o["name"], d=C[o["slug"]][1] if o["slug"] in C else ""))
         body = """
 <header id="ba-bar" class="ba-homebar"><img src="/bundle/logo.png" alt=""><h1>%s</h1><button type="button" id="ba-dice" aria-label="Open a random %s" title="Surprise me">%s</button>%s</header>
-<main id="ba-main" class="ba-list"><div class="ba-search"><input type="search" id="ba-q" placeholder="Search %d %s" aria-label="Search" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+<main id="ba-main" class="ba-list"><div class="ba-search"><input type="search" id="ba-q" placeholder="%s" aria-label="Search" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
 <div class="ba-chips" id="ba-chips" role="group" aria-label="Groups"></div><div id="ba-out"></div></main>
-<script>window.MESBUNDLE_LIST=%s;</script>""" % (H.escape(c["name"]), c["noun"], ICON["dice"], MENU_BTN, len(self.slugs), c["nouns"], json.dumps(dict(groups=data, others=others), ensure_ascii=False).replace("</", "<\\/"))
-        (self.www / "index.html").write_text(self.page(c["name"], "", "", "home", "", body, "", ["/bundle/home.js"]), encoding="utf-8")
+<script>window.MESBUNDLE_LIST=%s;</script>""" % (H.escape(c["name"]), c["noun"], ICON["dice"], MENU_BTN, H.escape(c.get("search") or "Search %d %s" % (len(self.slugs), c["nouns"])), json.dumps(dict(groups=data, others=others), ensure_ascii=False).replace("</", "<\\/"))
+        (self.www / "index.html").write_text(self.page(c["name"], "", "", "home", "", body, "", ["/bundle/" + f.name for f in sorted((self.www / "bundle").glob("home-extra*.js"))] + ["/bundle/home.js"]), encoding="utf-8")
 
     def build(self):
         from PIL import Image
         www, C = self.www, cards()
-        miss = [s for s in self.slugs if s not in C or not (SITE / s / "index.html").exists()]
+        miss = [s for s in self.slugs if s not in C or not source(s).exists()]
         if miss or len(set(self.slugs)) != len(self.slugs):
             raise SystemExit("not a page with a card on /all, or listed twice: %s" % (miss or sorted(s for s in set(self.slugs) if self.slugs.count(s) > 1)))
         if www.exists():
@@ -299,7 +349,14 @@ class Bundle:
         for s in self.slugs:
             self.tool(s, self.names[s])
         for s in self.slugs + [o["slug"] for o in self.cfg.get("others", [])]:
-            Image.open(SITE / C[s][2]).convert("RGBA").resize((176, 176), Image.LANCZOS).save(www / "bundle" / "icons" / (s + ".webp"), quality=86)
+            own = next((ROOT / o["icon"] for o in self.cfg.get("others", []) if o["slug"] == s and "icon" in o), None)
+            Image.open(own or SITE / C[s][2]).convert("RGBA").resize((176, 176), Image.LANCZOS).save(www / "bundle" / "icons" / (s + ".webp"), quality=86)
+        if self.extra:
+            self.extra(self)
+        if (HERE / self.key / "home-extra.js").exists():
+            shutil.copy(HERE / self.key / "home-extra.js", www / "bundle" / "home-extra.js")
+        if any(p.get("derive") for p in self.P.values()):
+            (www / "bundle" / "derive.js").write_text(derive(), encoding="utf-8")
         self.home(C)
         for f in ("boot.js", "bundle.js", "bundle.css", "home.js") + (("desktop.js",) if self.desktop else ()):
             shutil.copy(WEB / f, www / "bundle" / f)

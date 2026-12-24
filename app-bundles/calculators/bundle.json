@@ -1,0 +1,223 @@
+{
+ "key": "calculators",
+ "name": "MES Calculators",
+ "id": "fm.mes.calculators",
+ "version": "1.0",
+ "noun": "calculator",
+ "nouns": "calculators",
+ "web": "calculators",
+ "color": "#0f766e",
+ "bar": "#0f5f59",
+ "bard": "#10312f",
+ "try": "“loan” or “angle”",
+ "private": "Everything is worked out on this device, also with no connection. No account, no ads, no tracking.",
+ "groups": [
+  {
+   "name": "Everyday",
+   "tools": [
+    "calculator",
+    "percentagecalculator",
+    "unit-conversion",
+    "tip-calculator",
+    "fuel-cost-calculator",
+    "age-calculator",
+    "days-between-dates-calculator",
+    "time-calculator",
+    "relative-time-calculator",
+    "gematria"
+   ]
+  },
+  {
+   "name": "School & grades",
+   "tools": [
+    "gradecalculator",
+    "gpacalculator",
+    "weighted-average-calculator",
+    "midterm-grade-calculator",
+    "cwa-calculator"
+   ]
+  },
+  {
+   "name": "Money",
+   "tools": [
+    "mortgagecalculator",
+    "loan-calculator",
+    "compound-interest-calculator",
+    "vatcalculator",
+    "inflationcalculator",
+    "expense-splitter",
+    "impermanent-loss-calculator"
+   ]
+  },
+  {
+   "name": "Algebra & calculus",
+   "tools": [
+    "cas-calculator",
+    "2d-graphing-calculator",
+    "3d-graphing-calculator",
+    "derivative-calculator",
+    "integral-calculator",
+    "matrix-calculator",
+    "statistics-calculator",
+    "primes",
+    "sum-of-integers-calculator"
+   ]
+  },
+  {
+   "name": "Geometry",
+   "tools": [
+    "geometry",
+    "trigonometry",
+    "shapes-calculator"
+   ]
+  },
+  {
+   "name": "Body & fitness",
+   "tools": [
+    "bmicalculator",
+    "bmi-calculator-kids",
+    "body-fat-calculator",
+    "ideal-weight-calculator",
+    "waist-to-hip-ratio-calculator",
+    "body-surface-area-calculator",
+    "bmr-calculator",
+    "tdee-calculator",
+    "macro-calculator",
+    "protein-intake-calculator",
+    "water-intake-calculator",
+    "calories-burned-calculator",
+    "heart-rate-zone-calculator",
+    "one-rep-max-calculator",
+    "pace-calculator",
+    "sleep-calculator"
+   ]
+  },
+  {
+   "name": "Pregnancy & baby",
+   "tools": [
+    "due-date-calculator",
+    "weeks-pregnant-calculator",
+    "ovulation-calculator",
+    "period-calculator",
+    "conception-date-calculator",
+    "pregnancy-test-calculator",
+    "pregnancy-calorie-calculator",
+    "contraction-timer",
+    "baby-growth-percentile-calculator",
+    "baby-feeding-log"
+   ]
+  },
+  {
+   "name": "Physics & engineering",
+   "tools": [
+    "materials",
+    "bending-stress-calculator",
+    "shear-stress-calculator",
+    "youngs-modulus-calculator",
+    "reynolds-number-calculator",
+    "quantum-calculator",
+    "relative-speed-calculator",
+    "earth-curvature-calculator"
+   ]
+  }
+ ],
+ "others": [
+  {
+   "slug": "simulators",
+   "name": "MES Simulators",
+   "url": "https://mes.fm/simulators",
+   "icon": "app-bundles/simulators/icon.png",
+   "desc": "55 interactive science simulators: space, light, circuits, quantum physics, the body and more."
+  }
+ ],
+ "left_out": {
+  "youtubemoney": "Named after another company's product (YouTube); no other company's trademark goes into our apps.",
+  "pokemongocalculator": "Named after another company's game (Pokemon).",
+  "practice-tests": "A quiz with practice tests, not a calculator; a candidate for MES Tools.",
+  "gradecalculator/br": "The Portuguese copy of the Grade Calculator; the app is in English.",
+  "atomic-clock-simulator": "Belongs to MES Simulators (a simulator, not a calculator).",
+  "circuit-simulator": "Belongs to MES Simulators (a simulator, not a calculator).",
+  "faster-than-light-shadow-simulator": "Belongs to MES Simulators (a simulator, not a calculator).",
+  "half-life-simulator": "Belongs to MES Simulators (a simulator, not a calculator).",
+  "hookes-law-simulator": "Belongs to MES Simulators (a simulator, not a calculator).",
+  "ideal-gas-simulator": "Belongs to MES Simulators (a simulator, not a calculator).",
+  "lens-mirror-simulator": "Belongs to MES Simulators (a simulator, not a calculator).",
+  "luders-bands": "Belongs to MES Simulators (a simulator, not a calculator).",
+  "michelson-morley-experiment": "Belongs to MES Simulators (a simulator, not a calculator).",
+  "photoelectric-effect-simulator": "Belongs to MES Simulators (a simulator, not a calculator).",
+  "projectile-motion-simulator": "Belongs to MES Simulators (a simulator, not a calculator).",
+  "standing-wave-simulator": "Belongs to MES Simulators (a simulator, not a calculator).",
+  "tensile-test-simulator": "Belongs to MES Simulators (a simulator, not a calculator).",
+  "time-dilation": "Belongs to MES Simulators (a simulator, not a calculator).",
+  "ductile-fracture-simulator": "Belongs to MES Simulators (a simulator, not a calculator)."
+ },
+ "search": "Search, or type 15% of 80",
+ "only_named": true,
+ "words_js": true,
+ "keywords": {
+  "calculator": "scientific sum add subtract multiply divide roman binary hex fraction factor logarithm",
+  "percentagecalculator": "percent increase decrease discount off sale markup difference",
+  "unit-conversion": "convert converter metric imperial miles km kg lb pounds feet inches cups celsius fahrenheit litre gallon",
+  "tip-calculator": "restaurant bill split gratuity",
+  "fuel-cost-calculator": "gas petrol trip mileage car mpg",
+  "age-calculator": "birthday old birth date",
+  "days-between-dates-calculator": "countdown date difference weeks working business days",
+  "time-calculator": "hours minutes work timesheet add time clock",
+  "relative-time-calculator": "year feels faster age perception",
+  "gematria": "numerology letters words value",
+  "gradecalculator": "final exam needed marks school pass",
+  "gpacalculator": "grade point average college university credits",
+  "weighted-average-calculator": "mean weights marks",
+  "midterm-grade-calculator": "exam marks course",
+  "cwa-calculator": "wam credit weighted average university",
+  "mortgagecalculator": "house home property payment interest amortization",
+  "loan-calculator": "car student credit payment interest borrow debt",
+  "compound-interest-calculator": "savings investment growth deposit retirement",
+  "vatcalculator": "sales tax gst hst net gross invoice",
+  "inflationcalculator": "cpi prices worth today buying power",
+  "expense-splitter": "trip group shared costs friends owe settle bill",
+  "impermanent-loss-calculator": "crypto liquidity pool defi",
+  "cas-calculator": "algebra solve equation simplify factor expand symbolic",
+  "2d-graphing-calculator": "graph plot function curve",
+  "3d-graphing-calculator": "graph plot surface function",
+  "derivative-calculator": "differentiate calculus steps",
+  "integral-calculator": "integrate antiderivative area calculus steps",
+  "matrix-calculator": "determinant inverse eigenvalue linear algebra system",
+  "statistics-calculator": "mean median standard deviation regression normal probability",
+  "primes": "prime factor numbers sieve",
+  "sum-of-integers-calculator": "gauss triangular arithmetic series",
+  "geometry": "triangle angles circle",
+  "trigonometry": "sin cos tan sine triangle angle degrees radians",
+  "shapes-calculator": "sphere cylinder cone cube volume area perimeter",
+  "bmicalculator": "body mass index weight height",
+  "body-fat-calculator": "navy tape lean mass",
+  "bmr-calculator": "metabolism calories",
+  "tdee-calculator": "calories maintenance lose weight",
+  "macro-calculator": "protein carbs fat diet",
+  "calories-burned-calculator": "exercise activity walking running",
+  "heart-rate-zone-calculator": "pulse max training",
+  "one-rep-max-calculator": "1rm gym bench squat plates lifting",
+  "pace-calculator": "run marathon speed splits 5k 10k",
+  "sleep-calculator": "bedtime wake nap cycles",
+  "water-intake-calculator": "drink hydration",
+  "body-surface-area-calculator": "bsa mosteller",
+  "ideal-weight-calculator": "healthy weight height",
+  "due-date-calculator": "pregnancy baby birth",
+  "weeks-pregnant-calculator": "trimester how far along",
+  "ovulation-calculator": "fertile window cycle",
+  "period-calculator": "menstrual cycle next",
+  "contraction-timer": "labour labor birth 5-1-1",
+  "baby-growth-percentile-calculator": "who weight length head chart infant",
+  "baby-feeding-log": "breastfeeding bottle diaper nappy pump",
+  "materials": "stress strain torsion steel engineering",
+  "bending-stress-calculator": "beam moment deflection",
+  "shear-stress-calculator": "bolt beam torsion",
+  "youngs-modulus-calculator": "elastic stiffness steel",
+  "reynolds-number-calculator": "flow pipe laminar turbulent fluid",
+  "quantum-calculator": "photon wavelength bohr tunnelling uncertainty",
+  "relative-speed-calculator": "compare times stronger faster",
+  "earth-curvature-calculator": "horizon hidden distance"
+ },
+ "dashboard": true,
+ "css": ".mes-ptheme,html.ba-touch .mes-pbtns>.mes-pbtn~.mes-pbtn{display:none!important}@media (max-height:520px) and (min-width:560px){html.ba-touch .mes-askbox__ex,html.ba-touch.mes-pfill-on .mcd-in .ns-st{display:none!important}}"
+}
