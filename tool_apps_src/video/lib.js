@@ -177,9 +177,10 @@
 			credit: "\u201C" + title + "\u201D" + (by ? " by " + by : "") + " (" + name + (r.license_url ? ", " + r.license_url : "") + ")" + (r.foreign_landing_url ? " " + r.foreign_landing_url : "") };
 	};
 	V.creditsText = function (p) {
-		var c = (p.credits || []); if (!c.length) return "";
+		var all = (p.credits || []), films = all.filter(function (x) { return x.k === "film"; }), c = all.filter(function (x) { return x.k !== "film"; });
+		var ft = films.length ? "Old footage:\n" + films.map(function (x) { return x.text; }).join("\n") : ""; if (!c.length) return ft;
 		var pics = c.filter(function (x) { return x.k === "image"; }).length, head = !pics ? "Music and sounds:" : pics === c.length ? "Pictures:" : "Music, sounds and pictures:";
-		return head + "\n" + c.map(function (x) { return x.text; }).join("\n");
+		return head + "\n" + c.map(function (x) { return x.text; }).join("\n") + (ft ? "\n\n" + ft : "");
 	};
 	/* ---------- ASCII art look (drawn by /main_js/ascii-art.js = MESAscii in the compositor, so preview = export) ---------- */
 	V.ASCII_SETS = [["standard", "Standard"], ["detailed", "Detailed"], ["blocks", "Blocks"], ["simple", "Simple"], ["dots", "Dots"], ["binary", "Binary 0 1"]];

@@ -570,9 +570,10 @@
 			credit: "\u201C" + title + "\u201D" + (by ? " by " + by : "") + " (" + name + (r.license_url ? ", " + r.license_url : "") + ")" + (r.foreign_landing_url ? " " + r.foreign_landing_url : "") };
 	};
 	V.creditsText = function (p) {
-		var c = (p.credits || []); if (!c.length) return "";
+		var all = (p.credits || []), films = all.filter(function (x) { return x.k === "film"; }), c = all.filter(function (x) { return x.k !== "film"; });
+		var ft = films.length ? "Old footage:\n" + films.map(function (x) { return x.text; }).join("\n") : ""; if (!c.length) return ft;
 		var pics = c.filter(function (x) { return x.k === "image"; }).length, head = !pics ? "Music and sounds:" : pics === c.length ? "Pictures:" : "Music, sounds and pictures:";
-		return head + "\n" + c.map(function (x) { return x.text; }).join("\n");
+		return head + "\n" + c.map(function (x) { return x.text; }).join("\n") + (ft ? "\n\n" + ft : "");
 	};
 	/* ---------- ASCII art look (drawn by /main_js/ascii-art.js = MESAscii in the compositor, so preview = export) ---------- */
 	V.ASCII_SETS = [["standard", "Standard"], ["detailed", "Detailed"], ["blocks", "Blocks"], ["simple", "Simple"], ["dots", "Dots"], ["binary", "Binary 0 1"]];
@@ -2705,6 +2706,348 @@ var MESNotesRecs = (function () {
 })();
 if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 
+/* MES Video Editor, "Old footage": the parts without a page (tests: node tool_apps_src/video-footage-tests.js).
+ * Searching the Internet Archive (query, rights, length, which file to use) and cutting a part out of an MP4 while it streams in:
+ * archive.org/cors/<id>/<file> answers other sites but only with the whole file from its first byte, so cutPart() reads the file's index
+ * (it sits at the front), drops everything before the chosen part and stops the download right after it. No proxy, nothing re-encoded. */
+(function (root) {
+	"use strict";
+	var F = {};
+	F.HOST = "https://archive.org";
+	F.PER = 24;
+
+	/* ---------- choices ---------- */
+	F.TOPICS = [["", "Most watched"], ["atomic bomb", "Atomic tests"], ["apollo moon", "Moon & Apollo"], ["civil defense", "Civil defense"], ["factory", "Factories"], ["steel", "Steel"], ["electricity", "Electricity"], ["science", "Science"], ["airplane", "Airplanes"], ["train railroad", "Trains"], ["new york city", "New York"], ["hurricane", "Storms"], ["fire", "Fire"], ["world war", "World war"], ["television", "Television"], ["school", "School"], ["kitchen", "Kitchens"], ["farm", "Farms"], ["automobile", "Cars"], ["advertising", "Adverts"]];
+	// offered while typing
+	F.SUGGEST = ["atomic bomb", "radiation", "civil defense", "nuclear power", "rocket launch", "apollo moon", "space", "satellite", "astronaut", "airplane", "helicopter", "airport", "train railroad", "ship", "submarine", "automobile", "highway", "traffic", "bridge", "dam", "skyscraper", "construction", "demolition", "steel", "factory", "coal mine", "oil", "electricity", "telephone", "radio", "television", "computer", "science", "laboratory", "microscope", "chemistry", "physics", "mathematics", "school", "teenagers", "family", "kitchen", "housewife", "supermarket", "money", "bank", "election", "president", "propaganda", "communism", "cold war", "world war", "pearl harbor", "hiroshima", "army training", "police", "crime", "fire", "firefighters", "hurricane", "tornado", "flood", "earthquake", "volcano", "weather", "ocean", "farm", "forest", "animals", "health", "hospital", "vaccine", "smoking", "safety", "advertising", "cartoon", "dance", "sports", "new york city", "san francisco", "chicago", "japan", "germany", "russia", "vietnam"];
+	F.YEARS = [["", "Old (before 1980)"], ["any", "Any time"], ["-1929", "Before 1930"], ["1930-1939", "1930s"], ["1940-1949", "1940s"], ["1950-1959", "1950s"], ["1960-1969", "1960s"], ["1970-1979", "1970s"], ["1980-", "1980 and later"]];
+	F.LENS = [["", "Any length"], ["0-120", "Under 2 min"], ["120-600", "2 to 10 min"], ["600-1800", "10 to 30 min"], ["1800-", "Over 30 min"]];
+	F.COLORS = [["", "Colour or not"], ["color", "Colour"], ["bw", "Black and white"]];
+	F.COLLS = [["", "All collections"], ["prelinger", "Prelinger Archives"], ["gov", "US government films"], ["nara", "US National Archives"], ["news", "Universal newsreels"], ["nasa", "NASA"]];
+	// house hearings and C-SPAN sit in the government collection: hours of meetings, not old film
+	var GOV = "collection:(FedFlix OR usgovfilms) AND NOT identifier:(gov.house* OR org.c-span*)", NARA = '(identifier:gov.archives* OR creator:"National Archives and Records Administration")';
+	var COLLQ = { prelinger: "collection:prelinger", gov: GOV, nara: "collection:(FedFlix OR usgovfilms) AND " + NARA, news: "collection:universal_newsreels", nasa: "collection:nasa",
+		"": "collection:(prelinger OR FedFlix OR usgovfilms OR universal_newsreels OR nasa) AND NOT identifier:(gov.house* OR org.c-span*)" };
+	// licences that let anyone use the film in any video, also one with ads: public domain, CC0, CC BY, CC BY-SA
+	var FREEQ = '(licenseurl:(*publicdomain* OR *licenses\\/by\\/* OR *licenses\\/by-sa\\/*) OR rights:"public domain")';
+
+	/* ---------- the query ---------- */
+	// the words of a search: "quoted phrases" stay together, everything the search engine would read as a command is taken out
+	F.words = function (q) {
+		var out = [], s = String(q || "").slice(0, 200).replace(/[“”]/g, '"').replace(/[‘’]/g, "'");
+		s = s.replace(/"([^"]*)"/g, function (_, p) { p = clean(p); if (p) out.push(p.indexOf(" ") >= 0 ? '"' + p + '"' : p); return " "; });
+		clean(s).split(" ").forEach(function (w) { if (w) out.push(/-/.test(w) ? '"' + w + '"' : w); });
+		return out.slice(0, 8);
+		function clean(x) { return x.replace(/[^\p{L}\p{N}\s'-]+/gu, " ").replace(/(^|\s)['-]+|['-]+(?=\s|$)/g, " ").replace(/\s+/g, " ").trim().toLowerCase(); }
+	};
+	// o = {q, years, color, coll, all (also without a clear licence)} -> the search text
+	F.query = function (o) {
+		o = o || {};
+		var p = ["mediatype:movies", COLLQ[o.coll] || COLLQ[""]];
+		// every word in the title, the topics or the description; the reviews people wrote are not searched (they matched everything)
+		F.words(o.q).forEach(function (w) { p.push("(title:" + w + " OR subject:" + w + " OR description:" + w + ")"); });
+		var y = /^(\d*)-(\d*)$/.exec(o.years || ""); if (y && (y[1] || y[2])) p.push("year:[" + (y[1] || "1880") + " TO " + (y[2] || "2030") + "]"); else if (o.years !== "any") p.push("NOT year:[1980 TO 2030]");   // films without a year stay in: many old ones have none
+		if (o.color === "color") p.push("color:(color OR colour OR C)"); else if (o.color === "bw") p.push('color:("B&W" OR bw OR "black and white")');
+		if (!o.all) p.push(FREEQ);
+		return p.join(" AND ");
+	};
+	F.searchUrl = function (o) {
+		var u = ["q=" + encodeURIComponent(F.query(o))];
+		["identifier", "title", "creator", "year", "date", "runtime", "color", "licenseurl", "rights", "collection"].forEach(function (f) { u.push("fl%5B%5D=" + f); });
+		u.push("sort%5B%5D=" + encodeURIComponent("downloads desc"));   // most watched first: the archive's own order put news items with one passing word on top
+		u.push("rows=" + F.PER, "page=" + (o.page || 1), "output=json");
+		return F.HOST + "/advancedsearch.php?" + u.join("&");
+	};
+
+	/* ---------- reading a record ---------- */
+	function one(v) { return v == null ? "" : String(Array.isArray(v) ? v[0] : v); }
+	function many(v) { return (v == null ? [] : Array.isArray(v) ? v : [v]).map(String); }
+	F.plain = function (h) { return String(h || "").replace(/<(br|\/p|\/div|\/li)[^>]*>/gi, " ").replace(/<[^>]*>/g, "").replace(/&nbsp;|&#160;/g, " ").replace(/&quot;|&#34;/g, '"').replace(/&#0?39;|&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim(); };
+	// "9:15", "0:09:56", "1h 21' 03\"", "28' 02\"", "ca. 12 min", "45 seconds" -> seconds (0 = not known)
+	F.seconds = function (s) {
+		s = one(s).trim(); var m;
+		if (!s) return 0;
+		if ((m = /(\d+):(\d{1,2})(?::(\d{1,2}))?/.exec(s))) return m[3] != null ? +m[1] * 3600 + +m[2] * 60 + +m[3] : +m[1] * 60 + +m[2];
+		var h = /(\d+)\s*h/i.exec(s), mi = /(\d+(?:\.\d+)?)\s*(?:'(?!')|′|m(?!s))/i.exec(s), se = /(\d+(?:\.\d+)?)\s*(?:"|″|''|s)/i.exec(s);
+		var t = (h ? +h[1] * 3600 : 0) + (mi ? +mi[1] * 60 : 0) + (se ? +se[1] : 0);
+		return t || (/^\d+(\.\d+)?$/.test(s) ? +s : 0);
+	};
+	F.year = function (d) { var m = /\b(1[89]\d\d|20\d\d)\b/.exec(one(d.year) || one(d.date)); return m ? +m[1] : 0; };
+	F.colour = function (c) { c = one(c); var bw = /b\s*(&|\/|and)?\s*w|black/i.test(c), co = /colou?r|\bc\b/i.test(c); return bw && co ? "Colour and B&W" : bw ? "B&W" : co ? "Colour" : ""; };
+	F.clock = function (s, tenths) { s = Math.max(0, s || 0); var t = tenths ? Math.round(s * 10) / 10 : Math.round(s), h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, x = t % 60, xs = tenths ? x.toFixed(1) : String(x); if (x < 10) xs = "0" + xs; return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + xs; };
+	// what someone types in a time box -> seconds, or null
+	F.parseClock = function (s) { var p = String(s).trim().replace(",", ".").split(":"); if (!p.length || p.length > 3 || p.some(function (x) { return !/^\d+(\.\d+)?$/.test(x); })) return null; return p.reduce(function (a, x) { return a * 60 + +x; }, 0); };
+
+	// rights, only from the film's own record -> {ok, id, name, credit (must be given), says (the record's words), url}
+	F.rights = function (d) {
+		var url = one(d.licenseurl).trim(), txt = F.plain(many(d.rights).join(" ")), r = { ok: false, id: "none", name: "No licence stated", credit: false, says: txt, url: /^https?:\/\//.test(url) ? url : "" }, m;
+		function set(id, name, ok, credit) { r.id = id; r.name = name; r.ok = ok; r.credit = !!credit; return r; }
+		// a sentence that claims or limits rights beats a licence button someone pressed while uploading
+		var held = /\(c\)|©|copyright(ed)? (by|held|owned)|all rights reserved|rights owned|permission|non-?commercial|not (in the |in )?public domain|may (still )?be|unknown|undetermined/i.test(txt);
+		if (/creativecommons\.org\/(publicdomain\/zero|licenses\/publicdomain\/zero)/i.test(url)) return held ? set("held", "Check the rights", false) : set("cc0", "CC0", true);
+		if (/creativecommons\.org\/(licenses\/publicdomain|publicdomain\/mark|licenses\/mark)/i.test(url)) return held ? set("held", "Check the rights", false) : set("pd", "Public domain", true);
+		if ((m = /creativecommons\.org\/licenses\/(by(?:-(?:nc|nd|sa))*)\/(\d\.\d)?/i.exec(url))) {
+			var k = m[1].toLowerCase(), free = k === "by" || k === "by-sa";
+			return set(k, "CC " + k.toUpperCase() + (m[2] ? " " + m[2] : ""), free && !held, free);
+		}
+		if (held) return set("held", "Check the rights", false);
+		if (/\bpublic domain\b/i.test(txt)) return set("pd", "Public domain", true);
+		return r;
+	};
+	F.rightsText = function (r) {
+		if (r.ok && r.credit) return "Free to use in any video, also one with ads, if you give credit (the line below)" + (r.id === "by-sa" ? ". Share-alike: a video that uses it should carry the same licence." : ".");
+		if (r.ok) return "Its record says it is free to use in any video, also one with ads. No credit is required; naming the source is good manners.";
+		if (/^by-/.test(r.id)) return "This licence does not allow every use (" + (/nc/.test(r.id) ? "no commercial use, so not in a video with ads" : "") + (/nc/.test(r.id) && /nd/.test(r.id) ? "; " : "") + (/nd/.test(r.id) ? "no changed versions, so no cutting" : "") + ").";
+		if (r.id === "held") return "Its record names an owner or a limit. Ask the owner, or pick another film.";
+		return "Its record does not say it is free to use. Find out who owns it before you publish a video with it.";
+	};
+	var CNAME = [["prelinger", "Prelinger Archives"], ["universal_newsreels", "Universal Newsreels"], ["nasa", "NASA"], ["fedflix", "FedFlix"], ["usgovfilms", "US government films"]];
+	F.collection = function (d) {
+		var id = one(d.identifier), cr = many(d.creator).join(" "), cs = many(d.collection).map(function (x) { return x.toLowerCase(); });
+		if (/^gov\.archives/i.test(id) || /National Archives and Records Administration/i.test(cr)) return "US National Archives";
+		for (var i = 0; i < CNAME.length; i++) if (cs.indexOf(CNAME[i][0]) >= 0) return CNAME[i][1];
+		return "Internet Archive";
+	};
+	// a search result or a full record -> what the list shows; null when it has no usable name
+	F.item = function (d) {
+		var id = one(d && d.identifier); if (!/^[A-Za-z0-9._-]{1,150}$/.test(id)) return null;
+		var it = { id: id, title: F.plain(one(d.title)).slice(0, 160) || id, by: F.plain(many(d.creator).join(", ")).slice(0, 120), year: F.year(d), dur: F.seconds(d.runtime), color: F.colour(d.color), coll: F.collection(d), rights: F.rights(d), page: F.HOST + "/details/" + id, thumb: F.HOST + "/services/img/" + id };
+		it.credit = F.credit(it); return it;
+	};
+	F.credit = function (it) {
+		var r = it.rights, by = it.by && it.by.toLowerCase() !== "unknown" && it.by.toLowerCase().indexOf(it.coll.toLowerCase().replace(/^us /, "")) < 0 ? it.by.replace(/\.$/, "") : "";
+		return "“" + it.title + "”" + (it.year ? " (" + it.year + ")" : "") + (by ? ", " + by : "") + ". " + (r.ok ? r.name + (r.credit && r.url ? " (" + r.url + ")" : "") : "Rights not confirmed") + ". " + (it.coll === "Internet Archive" ? "" : it.coll + ", ") + "Internet Archive: " + it.page;
+	};
+	// films with all the words in the title go first, otherwise the order stays
+	F.rank = function (its, q) {
+		var ws = F.words(q).map(function (w) { return w.replace(/"/g, ""); }); if (!ws.length) return its;
+		function hit(it) { var t = " " + it.title.toLowerCase().replace(/[^\p{L}\p{N}'-]+/gu, " "); return ws.every(function (w) { return t.indexOf(" " + w) >= 0; }) ? 0 : 1; }
+		return its.map(function (it, i) { return [hit(it), i, it]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).map(function (x) { return x[2]; });
+	};
+	F.lenOk = function (sec, want) { var m = /^(\d*)-(\d*)$/.exec(want || ""); return !m || (sec > 0 && sec >= +(m[1] || 0) && sec < +(m[2] || Infinity)); };
+
+	/* ---------- which file ---------- */
+	// the record's file list -> films [{name, dur, files: [{name, size, w, h, dur, small}]}], best copy first; one record can hold many films
+	F.films = function (files) {
+		var by = {}, order = [];
+		(files || []).forEach(function (f) {
+			var n = String(f.name || ""), fmt = String(f.format || "");
+			if (!/\.(mp4|m4v)$/i.test(n) || f.private === "true" || f.private === true) return;
+			if (/HiRes/i.test(fmt) || (/^MPEG4$/i.test(fmt) && +f.mtime > 0 && +f.mtime < 1167609600)) return;   // before 2007 these were MPEG-4 part 2, which browsers cannot show
+			var size = +f.size || 0, dur = F.seconds(f.length); if (!size) return;
+			var key = n.replace(/\.(mp4|m4v)$/i, "").replace(/(\.ia|_512kb|_h264|_hd|_edit|_archive)+$/i, "").toLowerCase(), g = by[key];
+			if (!g) { g = by[key] = { name: n.replace(/^.*\//, "").replace(/\.(mp4|m4v)$/i, "").replace(/(\.ia|_512kb|_edit)+$/i, "").replace(/_/g, " "), dur: 0, files: [] }; order.push(g); }
+			g.dur = Math.max(g.dur, dur);
+			g.files.push({ name: n, size: size, w: +f.width || 0, h: +f.height || 0, dur: dur, small: /512kb/i.test(fmt + n) });
+		});
+		order.forEach(function (g) { g.files.sort(function (a, b) { return (b.h - a.h) || (a.size - b.size); }); });
+		return order;
+	};
+	// the copy to start with: the sharpest one up to 720 lines that does not weigh more than about 5 Mbit/s, else the lightest
+	F.pick = function (film) {
+		var fs = film.files, dur = film.dur || 600;
+		return fs.filter(function (f) { return f.h > 0 && f.h <= 720 && f.size / dur <= 650000; })[0] || fs.slice().sort(function (a, b) { return a.size - b.size; })[0] || null;
+	};
+	function path(id, name) { return encodeURIComponent(id) + "/" + String(name).split("/").map(encodeURIComponent).join("/"); }
+	F.playUrl = function (id, name) { return F.HOST + "/download/" + path(id, name); };
+	F.readUrl = function (id, name) { return F.HOST + "/cors/" + path(id, name); };
+	// the archive cuts by itself too, but that answer is not open to other sites: only good as a link the person opens
+	F.partUrl = function (id, name, a, b) { return F.playUrl(id, name) + "?start=" + (Math.round(a * 10) / 10) + "&end=" + (Math.round(b * 10) / 10); };
+	// bytes that must come in to get a..b, and about how many of them are kept
+	F.cost = function (f, dur, a, b) { dur = f.dur || dur || 1; return { read: Math.min(f.size, f.size * Math.min(1, b / dur) * 1.02 + 1e6), keep: Math.min(f.size, f.size * Math.min(1, Math.max(0, b - a) / dur) * 1.05) }; };
+	F.mb = function (n) { return n >= 1e9 ? (n / 1e9).toFixed(1) + " GB" : n >= 9.95e6 ? Math.round(n / 1e6) + " MB" : Math.max(0.1, n / 1e6).toFixed(1) + " MB"; };
+	F.MAX_READ = 2e9; F.MAX_KEEP = 400e6; F.WARN_READ = 200e6;
+	F.checkCost = function (c) {
+		if (c.keep > F.MAX_KEEP) return "This part is too big (" + F.mb(c.keep) + "; the limit is " + F.mb(F.MAX_KEEP) + "). Choose a shorter part or the smaller copy.";
+		if (c.read > F.MAX_READ) return "The archive sends a film from its beginning, and up to this part that is " + F.mb(c.read) + ". Choose the smaller copy or an earlier part, or use the link “Open just this part at the archive”.";
+		return "";
+	};
+	F.fileName = function (it, a, b) { return (it.title + (it.year ? " (" + it.year + ")" : "")).replace(/[\\/:*?"<>|]+/g, "-").replace(/\s+/g, " ").slice(0, 80).trim() + " " + F.clock(a).replace(/:/g, ".") + "-" + F.clock(b).replace(/:/g, ".") + ".mp4"; };
+	// old copies squeezed to a narrow picture (368 x 480): these films are 4:3
+	F.shape = function (w, h) { return w > 0 && h > 0 && w / h < 1.25 ? [Math.round(h * 4 / 3 / 2) * 2, h] : [w, h]; };
+
+	/* ---------- MP4: read the index, choose the samples, write a new small file ---------- */
+	function u32(b, o) { return ((b[o] << 24) | (b[o + 1] << 16) | (b[o + 2] << 8) | b[o + 3]) >>> 0; }
+	function u64(b, o) { return u32(b, o) * 4294967296 + u32(b, o + 4); }
+	function s32(b, o) { return (b[o] << 24) | (b[o + 1] << 16) | (b[o + 2] << 8) | b[o + 3]; }
+	function cc(b, o) { return String.fromCharCode(b[o], b[o + 1], b[o + 2], b[o + 3]); }
+	// the boxes in b[from, to) -> [{t, o (start), d (data start), e (end)}]; e may lie past the bytes read so far
+	F.boxes = function (b, from, to) {
+		var out = [], o = from || 0; to = to == null ? b.length : to;
+		while (o + 8 <= to) {
+			var n = u32(b, o), d = o + 8; if (n === 1) { if (o + 16 > to) break; n = u64(b, o + 8); d = o + 16; } else if (n === 0) n = Infinity;
+			if (n < 8) break;
+			out.push({ t: cc(b, o + 4), o: o, d: d, e: o + n }); o += n;
+		}
+		return out;
+	};
+	function kid(b, p, t) { return p && F.boxes(b, p.d, p.e).filter(function (x) { return x.t === t; })[0]; }
+	function err(code, msg) { var e = new Error(msg); e.code = code; return e; }
+	F.err = err;
+	var CODECS = { avc1: 1, avc3: 1, hvc1: 1, hev1: 1, av01: 1, vp09: 1 };
+	// b holds the moov box m -> {ftyp?, v, a}: per track the sample tables (dts / cts in track time, off, size, key) and the boxes to copy
+	F.parseMoov = function (b, m) {
+		var out = { v: null, a: null }, mvhd = kid(b, m, "mvhd"), mts = mvhd ? u32(b, mvhd.d + (b[mvhd.d] ? 20 : 12)) : 1000, other = "";
+		F.boxes(b, m.d, m.e).forEach(function (tr) {
+			if (tr.t !== "trak") return;
+			var mdia = kid(b, tr, "mdia"), hd = kid(b, mdia, "hdlr"), minf = kid(b, mdia, "minf"), st = kid(b, minf, "stbl"), sd = kid(b, st, "stsd"); if (!hd || !sd) return;
+			var type = cc(b, hd.d + 8), k = type === "vide" ? "v" : type === "soun" ? "a" : ""; if (!k || out[k]) return;
+			var codec = cc(b, sd.d + 12); if (k === "v" ? !CODECS[codec] : codec !== "mp4a") { other = codec; return; }
+			var mh = kid(b, mdia, "mdhd"), T = { codec: codec, ts: u32(b, mh.d + (b[mh.d] ? 20 : 12)), shift: 0 }, i, j, n, o;
+			// edit list: how much of the track's start is skipped (sound: the encoder's run-up), or an empty lead-in
+			var el = kid(b, kid(b, tr, "edts"), "elst");
+			if (el) for (n = u32(b, el.d + 4), o = el.d + 8, i = 0; i < n; i++) {
+				var v1 = b[el.d], sdur = v1 ? u64(b, o) : u32(b, o), mt = v1 ? s32(b, o + 8) * 4294967296 + u32(b, o + 12) : s32(b, o + 4); o += v1 ? 20 : 12;
+				if (mt < 0) T.shift += sdur / mts; else { T.shift -= mt / T.ts; break; }
+			}
+			var sz = kid(b, st, "stsz"), N = u32(b, sz.d + 8), fix = u32(b, sz.d + 4); T.n = N;
+			T.size = new Uint32Array(N); for (i = 0; i < N; i++) T.size[i] = fix || u32(b, sz.d + 12 + 4 * i);
+			T.dts = new Float64Array(N); T.dur = new Uint32Array(N); T.co = new Int32Array(N);
+			var tt = kid(b, st, "stts"), t = 0, s = 0; for (n = u32(b, tt.d + 4), i = 0; i < n; i++) for (var c = u32(b, tt.d + 8 + 8 * i), dl = u32(b, tt.d + 12 + 8 * i); c-- > 0 && s < N; s++) { T.dts[s] = t; T.dur[s] = dl; t += dl; }
+			var ct = kid(b, st, "ctts"); if (ct) { T.ctv = b[ct.d]; for (s = 0, n = u32(b, ct.d + 4), i = 0; i < n; i++) for (c = u32(b, ct.d + 8 + 8 * i), dl = s32(b, ct.d + 12 + 8 * i); c-- > 0 && s < N; s++) T.co[s] = dl; T.hasCo = true; }
+			var ss = kid(b, st, "stss"); T.key = new Uint8Array(N); if (ss) for (n = u32(b, ss.d + 4), i = 0; i < n; i++) T.key[u32(b, ss.d + 8 + 4 * i) - 1] = 1; else T.key.fill(1); T.hasSync = !!ss;
+			var co = kid(b, st, "stco"), big = !co; co = co || kid(b, st, "co64"); var sc = kid(b, st, "stsc"), chunks = u32(b, co.d + 4), runs = u32(b, sc.d + 4);
+			T.off = new Float64Array(N); s = 0;
+			for (i = 0; i < runs; i++) {
+				var first = u32(b, sc.d + 8 + 12 * i), per = u32(b, sc.d + 12 + 12 * i), last = i + 1 < runs ? u32(b, sc.d + 8 + 12 * (i + 1)) : chunks + 1;
+				for (j = first; j < last && j <= chunks; j++) { o = big ? u64(b, co.d + 8 + 8 * (j - 1)) : u32(b, co.d + 8 + 4 * (j - 1)); for (c = 0; c < per && s < N; c++, s++) { T.off[s] = o; o += T.size[s]; } }
+			}
+			function copy(x) { return x ? b.slice(x.o, x.e) : null; }
+			T.tkhd = copy(kid(b, tr, "tkhd")); T.mdhd = copy(mh); T.hdlr = copy(hd); T.mh = copy(kid(b, minf, k === "v" ? "vmhd" : "smhd")); T.dinf = copy(kid(b, minf, "dinf")); T.stsd = copy(sd);
+			if (k === "v") { T.w = (T.stsd[48] << 8) | T.stsd[49]; T.h = (T.stsd[50] << 8) | T.stsd[51]; }
+			out[k] = T;
+		});
+		if (!out.v || !out.v.n) throw err("codec", other ? "This copy is in an old format the browser cannot show (" + other + ")." : "This file has no picture.");
+		return out;
+	};
+	function pres(T, i) { return (T.dts[i] + T.co[i]) / T.ts + T.shift; }
+	// the samples for start..end (seconds as the player shows them) -> {lo, hi (bytes to keep), v: [i, j), a: [i, j), lead (where the part begins in the new file), len}
+	F.plan = function (mv, a, b) {
+		var v = mv.v, k = 0, j, end = 0, lo = Infinity, hi = 0;
+		for (j = 0; j < v.n; j++) if (v.key[j]) { if (pres(v, j) <= a + 1e-3) k = j; else break; }
+		for (j = k; j < v.n; j++) { if (pres(v, j) < b - 1e-4) end = j + 1; else if (v.dts[j] / v.ts + v.shift > b + 1) break; }
+		if (end <= k || a >= pres(v, v.n - 1) + v.dur[v.n - 1] / v.ts) throw err("range", "That part is outside the film.");
+		// a file starts at its first sample, so the sound starts where the picture's own first moment (c0) is counted from
+		var c0 = v.co[k] / v.ts, from = pres(v, k) - c0, P = { v: [k, end], a: null, lead: Math.max(c0, a - from), len: 0 };
+		P.len = Math.min(b, pres(v, end - 1) + v.dur[end - 1] / v.ts) - Math.max(a, pres(v, k));
+		if (mv.a && mv.a.n) {
+			var s = mv.a, i = 0; while (i + 1 < s.n && Math.abs(pres(s, i + 1) - from) <= Math.abs(pres(s, i) - from)) i++;
+			for (j = i; j < s.n && pres(s, j) < b + 0.05; j++);
+			if (j > i) P.a = [i, j];
+		}
+		[[v, P.v], [mv.a, P.a]].forEach(function (q) { if (q[1]) for (var x = q[1][0]; x < q[1][1]; x++) { lo = Math.min(lo, q[0].off[x]); hi = Math.max(hi, q[0].off[x] + q[0].size[x]); } });
+		P.lo = lo; P.hi = hi; return P;
+	};
+	function num(v) { return [v >>> 24 & 255, v >>> 16 & 255, v >>> 8 & 255, v & 255]; }
+	function cat(list) { var n = 0, o = 0; list.forEach(function (x) { n += x.length; }); var r = new Uint8Array(n); list.forEach(function (x) { r.set(x, o); o += x.length; }); return r; }
+	function box(t, parts) { var d = cat(parts); return cat([num(d.length + 8), [t.charCodeAt(0), t.charCodeAt(1), t.charCodeAt(2), t.charCodeAt(3)], d]); }
+	function table(t, ver, rows, extra) { var n = 0; rows.forEach(function (r) { n += r.length; }); var d = new Uint8Array(8 + (extra ? extra.length : 0) + 4 * n), dv = new DataView(d.buffer), o = 4; d[0] = ver; if (extra) { d.set(extra, 4); o += extra.length; } dv.setUint32(o, rows.length); o += 4; rows.forEach(function (r) { r.forEach(function (x) { dv.setUint32(o, x >>> 0); o += 4; }); }); return box(t, [d]); }
+	function runs(T, r, f) { var out = []; for (var i = r[0]; i < r[1]; i++) { var x = f(T, i), l = out[out.length - 1]; if (l && l[1] === x) l[0]++; else out.push([1, x]); } return out; }
+	function put32(b, o, v) { b[o] = v >>> 24 & 255; b[o + 1] = v >>> 16 & 255; b[o + 2] = v >>> 8 & 255; b[o + 3] = v & 255; }
+	// everything before the kept bytes: ftyp + moov + the head of mdat. The kept bytes [lo, hi) follow as they came
+	F.header = function (mv, P) {
+		var shape = F.shape(mv.v.w, mv.v.h), MS = 1000;
+		function secs(T, r) { return (T.dts[r[1] - 1] + T.dur[r[1] - 1] - T.dts[r[0]]) / T.ts; }
+		function trak(T, r, id, base) {
+			var tk = T.tkhd.slice(), md = T.mdhd.slice(), sd = T.stsd.slice(), d = secs(T, r);
+			if (tk[8]) { put32(tk, 28, id); put32(tk, 36, 0); put32(tk, 40, Math.round(d * MS)); } else { put32(tk, 20, id); put32(tk, 28, Math.round(d * MS)); }
+			if (md[8]) { put32(md, 32, 0); put32(md, 36, Math.round(d * T.ts)); } else put32(md, 24, Math.round(d * T.ts));
+			if (T === mv.v && shape[0] !== mv.v.w) { sd[48] = shape[0] >> 8; sd[49] = shape[0] & 255; put32(tk, tk.length - 8, shape[0] * 65536); }
+			var sizes = [], offs = [], keys = [], i;
+			for (i = r[0]; i < r[1]; i++) { sizes.push([T.size[i]]); offs.push([T.off[i] - P.lo + base]); if (T.key[i]) keys.push([i - r[0] + 1]); }
+			var st = [sd, table("stts", 0, runs(T, r, function (t, x) { return t.dur[x]; }))];
+			if (T.hasCo) st.push(table("ctts", T.ctv || 0, runs(T, r, function (t, x) { return t.co[x]; })));
+			if (T.hasSync) st.push(table("stss", 0, keys));
+			st.push(table("stsc", 0, [[1, 1, 1]]), table("stsz", 0, sizes, num(0)), table("stco", 0, offs));
+			return box("trak", [tk, box("mdia", [md, T.hdlr, box("minf", [T.mh || [], T.dinf || [], box("stbl", st)])])]);
+		}
+		function build(base) {
+			var ts = [trak(mv.v, P.v, 1, base)], d = secs(mv.v, P.v); if (P.a) { ts.push(trak(mv.a, P.a, 2, base)); d = Math.max(d, secs(mv.a, P.a)); }
+			var mvhd = box("mvhd", [num(0), num(0), num(0), num(MS), num(Math.round(d * MS)), num(65536), [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], num(65536), num(0), num(0), num(0), num(65536), num(0), num(0), num(0), num(0x40000000), new Uint8Array(24), num(3)]);
+			return cat([box("ftyp", [[105, 115, 111, 109], num(512), [105, 115, 111, 109, 105, 115, 111, 50, 97, 118, 99, 49, 109, 112, 52, 49]]), box("moov", [mvhd].concat(ts)), num(P.hi - P.lo + 8), [109, 100, 97, 116]]);
+		}
+		return build(build(0).length);   // the tables have the same size whatever the offsets are
+	};
+
+	/* ---------- streaming the part in ---------- */
+	/* o = {url, a, b, signal, fetch, onProgress({read, total, need, keep, bps}), onSlow(bool), slowMs, dead Ms} -> {blob, lead, len, read, w, h}
+	 * errors have a code: cancel, slow, busy, gone, net, codec, range, big */
+	F.cutPart = async function (o) {
+		var ac = new AbortController(), why = "", slowT = 0, deadT = 0, fetcher = o.fetch || function (u, x) { return fetch(u, x); };
+		function stop() { why = why || "cancel"; ac.abort(); }
+		if (o.signal) { if (o.signal.aborted) throw err("cancel", "Stopped."); o.signal.addEventListener("abort", stop); }
+		function alive() { clearTimeout(slowT); clearTimeout(deadT); if (o.onSlow) o.onSlow(false); slowT = setTimeout(function () { if (o.onSlow) o.onSlow(true); }, o.slowMs || 8000); deadT = setTimeout(function () { why = "slow"; ac.abort(); }, o.deadMs || 60000); }
+		try {
+			alive();
+			var r = await fetcher(o.url, { signal: ac.signal, credentials: "omit" });
+			if (!r.ok) throw r.status === 429 || r.status >= 500 ? err("busy", "The archive is too busy right now (" + r.status + "). Try again in a minute.") : err("gone", "The archive does not give out this copy (" + r.status + "). Try another copy or film.");
+			var rd = r.body.getReader(), total = +(r.headers.get("content-length") || 0), pos = 0, t0 = Date.now(), head = [], hn = 0, mv = null, P = null, keep = [], next = 0, all = false, done = false;
+			var take = function (chunk, at) { var x = Math.max(0, P.lo - at), y = Math.min(chunk.length, P.hi - at); if (y > x) keep.push(chunk.slice(x, y)); };
+			while (!done) {
+				var q = await rd.read(); if (q.done) break;
+				alive(); var ch = q.value, at = pos; pos += ch.length;
+				if (!mv) {
+					head.push(ch); hn += ch.length;
+					if (hn < next) { tell(); continue; }
+					var b = cat(head); head = [b];
+					var bs = F.boxes(b, 0, b.length), m = bs.filter(function (x) { return x.t === "moov"; })[0], md = bs.filter(function (x) { return x.t === "mdat"; })[0];
+					if (!m) {
+						// the index is at the end: the whole film has to come in first
+						if (md && total > 250e6) throw err("big", "This copy can only be read as a whole, and it is too big for that (" + F.mb(total) + "). Try another copy.");
+						if (!bs.length || (b.length >= 16 && bs[0].t !== "ftyp" && !md)) throw err("codec", "This file is not an MP4 the browser can read.");
+						all = !!md; next = Math.max(hn + 65536, bs[bs.length - 1].e + 16); if (total) next = Math.min(next, total);
+						tell(); continue;
+					}
+					if (m.e > b.length) { next = m.e; tell(); continue; }
+					ready(b, m); at = 0; ch = b; head = [];
+				}
+				take(ch, at); tell();
+				if (pos >= P.hi) done = true;
+			}
+			if (!mv && all && head.length) { var w = cat(head), wm = F.boxes(w, 0, w.length).filter(function (x) { return x.t === "moov"; })[0]; if (wm && wm.e <= w.length) { ready(w, wm); take(w, 0); done = true; } }
+			if (!done) throw err("net", "The archive stopped sending before the part was complete. Try again.");
+			why = "done"; try { ac.abort(); } catch (e) { /* the rest of the film is not needed */ }
+			return { blob: new Blob([F.header(mv, P)].concat(keep), { type: "video/mp4" }), lead: P.lead, len: P.len, read: pos, w: mv.v.w, h: mv.v.h };
+		} catch (e) {
+			if (why === "cancel") throw err("cancel", "Stopped.");
+			if (why === "slow") throw err("slow", "The archive stopped answering. It is often slow at busy times: try again in a few minutes, or pick the smaller copy.");
+			if (e && e.code && typeof e.code === "string") { try { ac.abort(); } catch (x) { /* already over */ } throw e; }
+			throw err("net", "The film could not be read from the archive. Check the connection and try again.");
+		} finally { clearTimeout(slowT); clearTimeout(deadT); if (o.signal) o.signal.removeEventListener("abort", stop); }
+		function ready(b, m) {
+			mv = F.parseMoov(b, m); P = F.plan(mv, o.a, o.b);
+			if (P.hi - P.lo > F.MAX_KEEP) throw err("big", F.checkCost({ keep: P.hi - P.lo, read: 0 }));
+			if (P.hi > F.MAX_READ) throw err("big", F.checkCost({ keep: 0, read: P.hi }));
+		}
+		function tell() { if (o.onProgress) o.onProgress({ read: pos, total: total, need: P ? P.hi : 0, keep: P ? P.hi - P.lo : 0, bps: pos / Math.max(0.3, (Date.now() - t0) / 1000) }); }
+	};
+
+	/* ---------- made-up results for a local preview (?mock=1): the film is a short test clip on this site ---------- */
+	F.MOCK_FILE = "/video/img/footage-sample.mp4";
+	F.MOCK = [
+		{ identifier: "sample-atom-town", title: "Sample: The Atom Comes to Town", creator: "Sample Pictures, Inc.", year: 1953, runtime: "0:20", color: "B&W", licenseurl: "http://creativecommons.org/licenses/publicdomain/", collection: ["prelinger"], description: "A made-up record for trying the search without the internet." },
+		{ identifier: "gov.archives.sample.1", title: "Sample: Building the Dam", creator: "National Archives and Records Administration", year: 1937, color: "B&W", licenseurl: "http://creativecommons.org/publicdomain/zero/1.0/", collection: ["FedFlix"] },
+		{ identifier: "sample-kitchen", title: "Sample: Kitchen of Tomorrow, with a rather long title that needs two lines", year: 1957, runtime: "0:20", color: "color", rights: "Public Domain", collection: ["nasa"] },
+		{ identifier: "sample-credit", title: "Sample: Harbour, needs a credit", creator: "Ann Example", year: 1968, runtime: "0:20", color: "color", licenseurl: "https://creativecommons.org/licenses/by/4.0/", collection: ["prelinger"] },
+		{ identifier: "sample-unclear", title: "Sample: Family Trip, no licence stated", year: 1949, runtime: "0:20", color: "b&w", collection: ["prelinger"] },
+		{ identifier: "sample-held", title: "Sample: City Lights, owned by someone", year: 1962, runtime: "0:20", color: "color", rights: "Copyright by Example Films. Shown here by permission.", collection: ["prelinger"] }
+	];
+	F.mockSearch = function (o) {
+		var ws = F.words(o.q).map(function (w) { return w.replace(/"/g, ""); }), docs = F.MOCK.filter(function (d) {
+			var it = F.item(d), y = /^(\d*)-(\d*)$/.exec(o.years || "");
+			return (o.all || it.rights.ok) && (!ws.length || ws.every(function (w) { return it.title.toLowerCase().indexOf(w) >= 0; })) && (!y || (it.year >= +(y[1] || 0) && it.year <= +(y[2] || 9999))) && (!o.color || (o.color === "bw" ? it.color === "B&W" : it.color === "Colour"));
+		});
+		return { response: { numFound: docs.length, docs: (o.page || 1) > 1 ? [] : docs } };
+	};
+	F.mockRecord = function (id) {
+		var d = F.MOCK.filter(function (x) { return x.identifier === id; })[0];
+		return { metadata: d, files: [{ name: "sample.mp4", format: "h.264", size: "200732", length: "20.0", width: "640", height: "480" }, { name: "sample_512kb.mp4", format: "512Kb MPEG4", size: "150000", length: "20.0", width: "320", height: "240" }] };
+	};
+
+	if (typeof module !== "undefined" && module.exports) module.exports = F;
+	root.MESFoot = F;
+})(typeof window !== "undefined" ? window : globalThis);
+
 /* MES Video Editor core: state, storage (IndexedDB), importing media (anything the converter reads), MP4 sample tables (mp4box.js),
  * thumbnails, waveforms, sound access by time range (WebCodecs AudioDecoder, cached in 10 s windows) and the compositor that draws a frame
  * (used by the preview and by the export). Shares window.VE with preview.js / timeline.js / export.js / app.js. */
@@ -2822,7 +3165,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	VE.idbDel = function (store, k) { return tx(store, "readwrite", function (s) { s.delete(k); }); };
 	function binMeta() {
 		return VE.bin.filter(function (m) { return m.state === "ready" || m.state === "working" || m.state === "missing"; }).map(function (m) {   // missing ones too: their names are what relinks them after a reload
-			return { id: m.id, name: m.name, origName: m.origName || "", size: m.size, kind: m.kind, dur: m.dur, w: m.w, h: m.h, fps: m.fps, rot: m.rot || 0, hasAudio: !!m.hasAudio, converted: !!m.converted, note: m.note || "", peaks: m.peaks || null, wave: m.wave || null, thumbTimes: m.thumbTimes || null, thumbW: m.thumbW || 0, thumbH: m.thumbH || 0, origName: m.origName || "", only: !!m.only, cur: m.cur || null, pz: m.pz || null, sc: (m.scOv ? m.sc0 : m.sc) || null, s1: (m.scOv ? m.s10 : m.s1) || "" };
+			return { id: m.id, name: m.name, origName: m.origName || "", size: m.size, kind: m.kind, dur: m.dur, w: m.w, h: m.h, fps: m.fps, rot: m.rot || 0, hasAudio: !!m.hasAudio, converted: !!m.converted, note: m.note || "", peaks: m.peaks || null, wave: m.wave || null, thumbTimes: m.thumbTimes || null, thumbW: m.thumbW || 0, thumbH: m.thumbH || 0, origName: m.origName || "", only: !!m.only, use: m.use || null, cur: m.cur || null, pz: m.pz || null, sc: (m.scOv ? m.sc0 : m.sc) || null, s1: (m.scOv ? m.s10 : m.s1) || "" };
 		});
 	}
 	var saveTimer = null;
@@ -3236,6 +3579,10 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 				s = { img: gc.canvas, w: W, h: H };
 			} else s = src(pre ? Object.assign({}, c, { id: pre + c.id }) : c, L[j].src);
 			if (!s || !s.img) continue;
+			if (!s.rot && c.type === "video") {   // a file whose real pixels have another shape than its picture (old films squeezed to 368 x 480): stretch it first
+				var nw = s.img.videoWidth || s.img.displayWidth || s.img.width, nh = s.img.videoHeight || s.img.displayHeight || s.img.height;
+				if (nw && nh && Math.abs(nw / nh / (s.w / s.h) - 1) > 0.03) { var wd = VE.tmpCanvas("wide", s.w, s.h); wd.ctx.setTransform(1, 0, 0, 1, 0, 0); wd.ctx.globalAlpha = 1; wd.ctx.clearRect(0, 0, s.w, s.h); wd.ctx.drawImage(s.img, 0, 0, s.w, s.h); s = { img: wd.canvas, w: s.w, h: s.h }; }
+			}
 			if (c.px && c.px.on) s = pxSrc(c, s, t, opt);
 			if (c.ascii && c.ascii.on) s = asciiSrc(c, s, pre + c.id);
 			var r = V.place(s.w, s.h, pos, W, H), turned = !!pos.rot;
@@ -4721,12 +5068,12 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		var type = m.kind === "image" ? "image" : m.kind === "audio" ? "audio" : "video", kind = V.kindFor(type);
 		var t = atTime != null ? atTime : clientX != null ? x2t(clientX) : VE.t, tr = null, isSnd = type === "audio";
 		if (clientY != null) { var row = null; rows.querySelectorAll(".vd-trow").forEach(function (r) { var b = r.getBoundingClientRect(); if (clientY >= b.top && clientY < b.bottom) row = r; }); if (row) { var q = V.track(VE.P, row.getAttribute("data-track")); if (q && q.kind === kind && !q.lock) tr = q; } }
-		var dur = type === "image" ? 5 : m.dur;
+		var use = type === "image" ? [0, 5] : m.use || [0, m.dur], dur = use[1] - use[0];   // m.use = the chosen part of old footage (its file starts a little earlier)
 		// no layer under the pointer: the lowest free layer that already holds the same sort of clip (sound with sound, pictures with pictures) or nothing
 		// top = a narration: the top layer if it is free there and holds only sound (or nothing), else a new layer above all the others
 		if (!tr && top) { var t0 = VE.P.tracks[0], cs0 = t0 && V.onTrack(VE.P, t0.id); tr = t0 && !t0.lock && !t0.mag && cs0.every(function (q) { return q.type === "audio"; }) && V.fitOnTrack(VE.P, t0.id, Math.max(0, t), dur) === Math.max(0, t) ? t0 : VE.addTrack("v"); }
 		var tracks = tr ? [tr] : VE.P.tracks.filter(function (x) { if (x.lock) return false; var cs = V.onTrack(VE.P, x.id); return !cs.length || cs.every(function (q) { return (q.type === "audio") === isSnd; }); }).reverse();
-		var c = V.clipDefaults({ id: V.uid("c"), type: type, media: m.id, track: null, start: 0, in: 0, out: dur });
+		var c = V.clipDefaults({ id: V.uid("c"), type: type, media: m.id, track: null, start: 0, in: use[0], out: use[1] });
 		for (var j = 0; j < tracks.length; j++) {
 			if (tracks[j].mag) { c.track = tracks[j].id; c.start = Math.max(0, t); break; }
 			var s = V.fitOnTrack(VE.P, tracks[j].id, Math.max(0, t), dur); if (s != null && (tr || Math.abs(s - t) < 1e-6)) { c.track = tracks[j].id; c.start = s; break; }
@@ -4735,7 +5082,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		if (type === "image" && m.w && m.h) c.scale = Math.min(1, 1 / Math.min(VE.P.w / m.w, VE.P.h / m.h));   // a picture comes in at its own pixel size (at most the frame)
 		VE.P.clips.push(c); VE.sel = [c.id];
 		if (V.track(VE.P, c.track).mag) V.magnetInsert(VE.P, c.track, c.id, c.start);
-		if (VE.P.clips.length === 1 && type === "video" && m.w) setProjectFromMedia(m);
+		if (VE.P.clips.length === 1 && type === "video" && m.w && !m.use) setProjectFromMedia(m);   // a small old film does not make the project small
 		VE.commit("Add " + m.name);
 		return c;
 	};
@@ -4748,9 +5095,9 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 			if (!q[0].length) return; var tr = q[1] || VE.addTrack(q[0][0].kind === "audio" ? "a" : "v");
 			var at = V.onTrack(VE.P, tr.id).reduce(function (a, c) { return Math.max(a, V.end(c)); }, 0);
 			q[0].forEach(function (m) {
-				var type = m.kind === "image" ? "image" : m.kind === "audio" ? "audio" : "video", dur = type === "image" ? 5 : m.dur;
-				var c = V.clipDefaults({ id: V.uid("c"), type: type, media: m.id, track: tr.id, start: at, in: 0, out: dur }); VE.P.clips.push(c); at += dur;
-				if (VE.P.clips.length === 1 && type === "video" && m.w) setProjectFromMedia(m);
+				var type = m.kind === "image" ? "image" : m.kind === "audio" ? "audio" : "video", use = type === "image" ? [0, 5] : m.use || [0, m.dur], dur = use[1] - use[0];
+				var c = V.clipDefaults({ id: V.uid("c"), type: type, media: m.id, track: tr.id, start: at, in: use[0], out: use[1] }); VE.P.clips.push(c); at += dur;
+				if (VE.P.clips.length === 1 && type === "video" && m.w && !m.use) setProjectFromMedia(m);
 			});
 		});
 		VE.commit("Add " + list.length + " clips");
@@ -4944,6 +5291,221 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		type = type || "image/png";
 		if (type === "image/jpeg") { var o = document.createElement("canvas"); o.width = c.width; o.height = c.height; var ox = o.getContext("2d"); ox.fillStyle = "#000"; ox.fillRect(0, 0, o.width, o.height); ox.drawImage(c, 0, 0); c = o; }
 		return new Promise(function (r) { c.toBlob(r, type, type === "image/png" ? undefined : quality || 0.9); });
+	};
+})();
+
+/* MES Video Editor: "Old footage" next to the free music, sounds and pictures: search the public film collections of the Internet Archive, look at
+ * a film in place, choose a part, bring only that part in. The parts without a page are in footage-lib.js (MESFoot). app.js calls VE.initFootage(). */
+(function () {
+	"use strict";
+	var VE = window.VE, F = window.MESFoot; if (!VE || !F) return;
+	VE.initFootage = function (H) {
+		var $ = function (id) { return document.getElementById(id); }, esc = VE.esc, V = VE.V, box = $("vd-ft"), list = $("vd-ft-list"), stat = $("vd-ft-stat"), KEY = "mes-video-editor:footage";
+		var S = { q: "", years: "", len: "", color: "", coll: "", all: false }, page = 0, tok = 0, items = {}, recs = {}, D = null, started = false, busy = null;
+		var local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname), mock = /[?&]mock=1\b/.test(location.search);
+		try { var sv = JSON.parse(localStorage.getItem(KEY) || "{}"); Object.keys(S).forEach(function (k) { if (typeof sv[k] === typeof S[k]) S[k] = sv[k]; }); } catch (e) { /* ignore */ }
+		function keep() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } }
+		[["years", F.YEARS], ["len", F.LENS], ["color", F.COLORS], ["coll", F.COLLS]].forEach(function (q) {
+			var s = $("vd-ft-" + q[0]); s.innerHTML = q[1].map(function (x) { return '<option value="' + esc(x[0]) + '">' + esc(x[1]) + "</option>"; }).join("");
+			s.value = S[q[0]]; if (s.selectedIndex < 0) { S[q[0]] = ""; s.value = ""; }
+			s.onchange = function () { S[q[0]] = s.value; keep(); search(); };
+		});
+		$("vd-ft-sug").innerHTML = F.SUGGEST.map(function (x) { return '<option value="' + esc(x) + '">'; }).join("");
+		$("vd-ft-all").checked = S.all; $("vd-ft-all").onchange = function () { S.all = this.checked; keep(); search(); };
+		function chips() {
+			$("vd-ft-chips").innerHTML = F.TOPICS.map(function (t) { return '<button type="button" data-q="' + esc(t[0]) + '" aria-pressed="' + (t[0] === S.q) + '">' + esc(t[1]) + "</button>"; }).join("");
+			$("vd-ft-nara").href = "https://catalog.archives.gov/search?q=" + encodeURIComponent(S.q || "film") + "&typeOfMaterials=Moving%20Images";
+		}
+		$("vd-ft-chips").addEventListener("click", function (e) { var b = e.target.closest("[data-q]"); if (!b) return; S.q = b.getAttribute("data-q"); $("vd-ft-q").value = S.q; keep(); search(); });
+		$("vd-ft-form").addEventListener("submit", function (e) { e.preventDefault(); S.q = $("vd-ft-q").value.trim(); keep(); search(); });
+		$("vd-ft-more").onclick = function () { search(true); };
+
+		/* ---------- the archive ---------- */
+		async function getJson(url, ms) {
+			var ac = new AbortController(), t = setTimeout(function () { ac.abort(); }, ms || 30000), r;
+			try { r = await fetch(url, { signal: ac.signal, credentials: "omit" }); if (!r.ok) throw F.err("busy", "The archive did not answer (" + r.status + "). Try again in a minute."); return await r.json(); }
+			catch (e) { if (e.code === "busy") throw e; throw F.err("net", ac.signal.aborted ? "The archive is very slow right now. Try again in a few minutes." : "The archive could not be reached. Check the connection and try again."); }
+			finally { clearTimeout(t); }
+		}
+		async function find(o) {
+			if (mock) return F.mockSearch(o);
+			try {   // now and then the archive's search answers "OK" with only an error in it: ask once more
+				var j = await getJson(F.searchUrl(o)); if (j && j.response) return j;
+				await new Promise(function (r) { setTimeout(r, 1200); }); j = await getJson(F.searchUrl(o)); if (j && j.response) return j;
+				throw F.err("busy", "The archive's search has a hiccup right now. Try again in a minute, or use other words.");
+			}
+			catch (e) { if (!local || e.code !== "net") throw e; mock = true; return F.mockSearch(o); }   // a local preview without internet
+		}
+		// the full record (files, lengths), kept for the session
+		function record(id) {
+			if (!recs[id]) { recs[id] = mock ? Promise.resolve(F.mockRecord(id)) : getJson(F.HOST + "/metadata/" + encodeURIComponent(id)); recs[id].catch(function () { delete recs[id]; }); }
+			return recs[id];
+		}
+		function longest(rec) { return F.films(rec.files).reduce(function (a, f) { return Math.max(a, f.dur); }, 0); }
+		// some work on every item, a few at a time
+		async function pool(arr, n, fn) { var i = 0; await Promise.all(Array.from({ length: n }, async function () { while (i < arr.length) { var x = arr[i++]; try { await fn(x); } catch (e) { /* that one stays without a length */ } } })); }
+
+		/* ---------- results ---------- */
+		function lic(r) { return '<span class="vd-mulic' + (r.ok ? r.credit ? " is-by" : "" : " is-no") + '" title="' + esc(F.rightsText(r)) + '">' + esc(r.name) + "</span>"; }
+		function facts(it) { return [it.year || "no year", it.color].filter(Boolean).join(" · "); }
+		function card(it) {
+			return '<div class="vd-mupic vd-ftc" data-ft="' + esc(it.id) + '"><button type="button" class="vd-ftth" aria-label="Preview ' + esc(it.title) + '"><img loading="lazy" alt="" src="' + esc(mock ? "/video/img/logo.png" : it.thumb) + '"><i aria-hidden="true">&#9654;</i><span class="vd-ftlen"' + (it.dur ? "" : " hidden") + ">" + F.clock(it.dur) + "</span></button>" +
+				'<b title="' + esc(it.title) + '">' + esc(it.title) + "</b><small>" + esc(facts(it)) + '</small><small title="' + esc(it.by) + '">' + esc(it.coll) + '</small><span class="vd-murow">' + lic(it.rights) + '<button type="button" class="vd-btn vd-sm vd-ftopen">Preview</button></span></div>';
+		}
+		async function search(more) {
+			var my = ++tok; if (!more) { page = 0; items = {}; closeDetail(); list.innerHTML = ""; }
+			started = true; chips(); $("vd-ft-more").hidden = true; stat.textContent = "Searching the archive…";
+			var shown = 0, total = 0, pages = 1, looked = 0;
+			try {
+				do {
+					page++; looked++;
+					var j = await find(Object.assign({ page: page }, S)); if (my !== tok) return;
+					total = j.response.numFound; pages = Math.ceil(total / F.PER);
+					var its = (j.response.docs || []).map(F.item).filter(function (it) { return it && !items[it.id] && (S.all || it.rights.ok); });
+					if (S.len) {   // the archive cannot filter by length, and many records do not state one: look it up in their file lists
+						await pool(its.filter(function (it) { return !it.dur; }), 6, async function (it) { it.dur = longest(await record(it.id)); }); if (my !== tok) return;
+						its = its.filter(function (it) { return F.lenOk(it.dur, S.len); });
+					}
+					its = F.rank(its, S.q);
+					its.forEach(function (it) { items[it.id] = it; }); shown += its.length;
+					list.insertAdjacentHTML("beforeend", its.map(card).join("")); lengths(its);
+				} while (shown < 8 && page < pages && looked < 5);
+				var n = Object.keys(items).length;
+				stat.textContent = (mock ? "Sample results (no internet search here). " : "") + (n ? S.len ? n + " shown from the first " + Math.min(total, page * F.PER) + " of " + total.toLocaleString() + " films" : n + " of " + total.toLocaleString() + (total === 1 ? " film" : " films") : "Nothing found" + (S.years && S.years !== "any" ? ". Many films have no year in their record: try “Old” or “Any time”." : S.all ? ". Try fewer or other words." : ". Try fewer or other words, or tick the box to see films without a clear licence too."));
+				$("vd-ft-more").hidden = page >= pages;
+			} catch (e) { if (my !== tok) return; page = Math.max(0, page - 1); stat.textContent = e.message || String(e); $("vd-ft-more").hidden = !Object.keys(items).length; }
+		}
+		// lengths missing in the search result are looked up only for the cards that come into view
+		var io = window.IntersectionObserver ? new IntersectionObserver(function (es) {
+			es.forEach(function (e) {
+				if (!e.isIntersecting) return; io.unobserve(e.target); var it = items[e.target.getAttribute("data-ft")]; if (!it || it.dur) return;
+				record(it.id).then(function (r) { setLen(it, longest(r)); }, function () { /* no length then */ });
+			});
+		}) : null;
+		function cardOf(id) { return list.querySelector('.vd-ftc[data-ft="' + id + '"]'); }
+		function lengths(its) { if (io && !mock) its.forEach(function (it) { if (!it.dur) { var c = cardOf(it.id); if (c) io.observe(c); } }); }
+		function setLen(it, s) { if (!s) return; it.dur = s; var c = cardOf(it.id), l = c && c.querySelector(".vd-ftlen"); if (l) { l.textContent = F.clock(s); l.hidden = false; } }
+		list.addEventListener("click", function (e) { var c = e.target.closest(".vd-ftc"); if (!c || !e.target.closest("button")) return; var id = c.getAttribute("data-ft"); if (D && D.it.id === id) closeDetail(); else open(items[id], c); });
+
+		/* ---------- one film: look, choose the part, add ---------- */
+		function closeDetail() { if (!D) return; if (busy) busy.abort(); var d = D; D = null; d.vid.pause(); d.vid.removeAttribute("src"); d.vid.load(); d.el.remove(); var c = cardOf(d.it.id); if (c) c.classList.remove("is-open"); }
+		async function open(it, c) {
+			closeDetail(); c.classList.add("is-open");
+			var el = document.createElement("div"); el.className = "vd-ftd"; el.setAttribute("role", "group"); el.setAttribute("aria-label", it.title);
+			el.innerHTML = '<div class="vd-ftdh"><b>' + esc(it.title) + '</b><button type="button" class="vd-btn vd-ico vd-sm" data-x aria-label="Close this film">&#10005;</button></div>' +
+				'<video controls playsinline preload="metadata" class="vd-ftv"' + (mock ? "" : ' poster="' + esc(it.thumb) + '"') + "></video>" +
+				'<label class="vd-f" data-filmf hidden><span>Film</span><select data-film></select></label>' +
+				'<div class="vd-ftbar" data-bar><i class="vd-ftsel" data-sel></i><i class="vd-ftnow" data-now></i><button type="button" role="slider" class="vd-fth" data-h="a" aria-label="Start of the part" aria-valuemin="0"></button><button type="button" role="slider" class="vd-fth is-b" data-h="b" aria-label="End of the part" aria-valuemin="0"></button></div>' +
+				'<div class="vd-ftio"><button type="button" class="vd-btn vd-sm" data-seta title="The part starts at the picture you see">Start here</button><input data-ta aria-label="Start time" inputmode="decimal" autocomplete="off"><span>to</span><input data-tb aria-label="End time" inputmode="decimal" autocomplete="off"><button type="button" class="vd-btn vd-sm" data-setb title="The part ends at the picture you see">End here</button></div>' +
+				'<div class="vd-ftio"><button type="button" class="vd-btn vd-sm" data-play>&#9654; Play the part</button><span data-len></span></div>' +
+				'<label class="vd-f" data-copyf><span>Copy</span><select data-copy></select></label><p class="vd-sub" data-cost>Reading the record…</p>' +
+				'<div class="vd-ftio"><button type="button" class="vd-btn vd-primary" data-add disabled title="Put this part on the timeline at the playhead">+ Add this part</button><button type="button" class="vd-btn" data-bin disabled title="Add this part to your media only">Bin only</button></div>' +
+				'<div class="vd-ftprog" data-prog hidden><progress max="1" aria-label="Reading the film"></progress><span data-ptext aria-live="polite"></span><button type="button" class="vd-btn vd-sm" data-stop>Cancel</button></div><p class="vd-ftbad" data-err role="alert" hidden></p>' +
+				'<div class="vd-ftr" data-rights></div>';
+			// under the row its card is in
+			var after = c, top = c.offsetTop, n = c.nextElementSibling; while (n && n.classList.contains("vd-ftc") && Math.abs(n.offsetTop - top) < 8) { after = n; n = n.nextElementSibling; }
+			after.after(el);
+			var q = function (s) { return el.querySelector(s); }, d = D = { it: it, el: el, q: q, vid: q("video"), a: 0, b: 0, dur: 0, film: null, file: null, played: false, tried: {} };
+			q("[data-x]").onclick = function () { closeDetail(); var b = c.querySelector("button"); if (b) b.focus(); };
+			rights(d, it, ""); wire(d); el.scrollIntoView({ block: "nearest" });
+			try {
+				var rec = await record(it.id); if (D !== d) return;
+				var full = F.item(Object.assign({ identifier: it.id }, rec.metadata)) || it; if (full.title === it.id) full.title = it.title; full.credit = F.credit(full); full.dur = it.dur; d.it = full;
+				rights(d, full, F.plain([].concat((rec.metadata || {}).description || "").join(" ")));
+				d.films = F.films(rec.files); if (!d.films.length) throw F.err("codec", "The archive has no copy of this film that a browser can play. Its source page may offer other formats.");
+				if (d.films.length > 1) {
+					var fs = q("[data-film]"); q("[data-filmf]").hidden = false;
+					fs.innerHTML = d.films.map(function (f, i) { return '<option value="' + i + '">' + esc(f.name) + (f.dur ? " (" + F.clock(f.dur) + ")" : "") + "</option>"; }).join("");
+					fs.onchange = function () { useFilm(d, d.films[+fs.value]); }; if (d.films.length >= 10 && window.MESSelect) window.MESSelect.enhance(fs, { placeholder: "Search films…", noun: "films" });
+				}
+				useFilm(d, d.films[0]);
+			} catch (e) { if (D === d) { q("[data-cost]").textContent = ""; fail(d, e.message || String(e)); } }
+		}
+		function rights(d, it, about) {
+			var r = it.rights, bx = d.q("[data-rights]");
+			bx.innerHTML = '<p>' + lic(r) + " " + esc(F.rightsText(r)) + "</p>" + (r.says ? '<p>The record says: “' + esc(r.says.slice(0, 400)) + "”</p>" : "") + (r.url ? '<p><a href="' + esc(r.url) + '" target="_blank" rel="noopener">The licence</a></p>' : "") +
+				'<p><a href="' + esc(it.page) + '" target="_blank" rel="noopener">Source page at the archive</a>' + (it.by ? " · " + esc(it.by) : "") + (it.year ? " · " + it.year : "") + "</p>" +
+				"<p>What the record says comes from whoever put the film there; nobody guarantees it. Even a government film can contain music, scenes, logos or people that belong to someone else, so take care with those, above all with the sound.</p>" +
+				(about ? "<details><summary>About this film</summary><p>" + esc(about.slice(0, 1200)) + (about.length > 1200 ? "…" : "") + "</p></details>" : "") +
+				'<label class="vd-ftcr"><span>Credit line</span><textarea rows="3" readonly>' + esc(it.credit) + '</textarea></label><button type="button" class="vd-btn vd-sm" data-ccopy>Copy the credit</button>';
+			bx.querySelector("[data-ccopy]").onclick = function () { var ta = bx.querySelector("textarea"); navigator.clipboard.writeText(it.credit).then(function () { H.toast("Credit copied."); }, function () { ta.select(); H.toast("Press Ctrl+C (Cmd+C on a Mac) to copy it."); }); };
+		}
+		function useFilm(d, film) {
+			d.film = film; d.tried = {}; d.dur = film.dur; if (film.dur) setLen(items[d.it.id] || d.it, film.dur);
+			var a = Math.min(5, film.dur * 0.1); d.a = Math.round(a * 10) / 10; d.b = Math.min(film.dur || 15, d.a + 10); if (d.b - d.a < 1) { d.a = 0; d.b = film.dur || 10; }
+			var cs = d.q("[data-copy]"); cs.innerHTML = film.files.map(function (f, i) { return '<option value="' + i + '">' + (f.w ? f.w + "×" + f.h : "copy " + (i + 1)) + ", whole film " + F.mb(f.size) + "</option>"; }).join("");
+			cs.onchange = function () { useFile(d, film.files[+cs.value], true); }; d.q("[data-copyf]").hidden = film.files.length < 2;
+			useFile(d, F.pick(film));
+		}
+		function useFile(d, f, keepTime) {
+			var t = keepTime ? d.vid.currentTime : 0; d.file = f; d.q("[data-copy]").value = String(d.film.files.indexOf(f)); fail(d, "");
+			var sh = F.shape(f.w, f.h), sq = sh[0] !== f.w; d.vid.style.aspectRatio = f.w ? sh[0] + " / " + sh[1] : ""; d.vid.style.objectFit = sq ? "fill" : "";
+			d.vid.src = mock ? F.MOCK_FILE : F.playUrl(d.it.id, f.name); if (t) d.vid.currentTime = t;
+			paint(d);
+		}
+		function fail(d, msg) { var p = d.q("[data-err]"); p.textContent = msg; p.hidden = !msg; }
+		function paint(d) {
+			var D0 = d.dur || 1, q = d.q, c = F.cost(d.file, d.dur, d.a, d.b), why = F.checkCost(c), len = d.b - d.a, smaller = d.film.files.filter(function (f) { return f.size < d.file.size * 0.75; }).length;
+			q("[data-sel]").style.left = d.a / D0 * 100 + "%"; q("[data-sel]").style.right = 100 - d.b / D0 * 100 + "%";
+			["a", "b"].forEach(function (k) { var h = q('[data-h="' + k + '"]'), i = q("[data-t" + k + "]"); h.style.left = d[k] / D0 * 100 + "%"; h.setAttribute("aria-valuemax", Math.round(D0)); h.setAttribute("aria-valuenow", d[k].toFixed(1)); h.setAttribute("aria-valuetext", F.clock(d[k], true)); if (document.activeElement !== i) i.value = F.clock(d[k], true); });
+			q("[data-len]").textContent = F.clock(len, true) + " long, film " + F.clock(d.dur);
+			var cp = q("[data-cost]"); cp.innerHTML = why ? "" : esc("Reads about " + F.mb(c.read) + ", keeps about " + F.mb(c.keep) + (c.read > F.WARN_READ ? ". The archive sends a film from its beginning, so a late part takes longer" + (smaller ? "; the smaller copy is quicker" : "") : "") + ".") + (mock ? "" : ' <a href="' + esc(F.partUrl(d.it.id, d.file.name, d.a, d.b)) + '" target="_blank" rel="noopener" title="Opens the cut film in a new tab: save it there and drop it into the editor">Open just this part at the archive</a>');
+			if (why) { cp.textContent = why; } cp.classList.toggle("is-bad", !!why);
+			q("[data-add]").disabled = q("[data-bin]").disabled = !!why || !!busy || !(len >= 0.1);
+		}
+		function setAB(d, k, t) {
+			var max = d.dur || Infinity; t = Math.round(t * 10) / 10;
+			if (k === "a") { d.a = V.clamp(t, 0, Math.max(0, max - 0.2)); if (d.b < d.a + 0.2) d.b = Math.min(max, d.a + 10); } else { d.b = V.clamp(t, 0.2, max); if (d.a > d.b - 0.2) d.a = Math.max(0, d.b - 10); }
+			d.played = false; paint(d);
+		}
+		function wire(d) {
+			var q = d.q, vid = d.vid, bar = q("[data-bar]"), drag = null;
+			vid.addEventListener("loadedmetadata", function () { if (!d.dur && isFinite(vid.duration)) { d.dur = vid.duration; d.b = Math.min(d.dur, d.a + 10); } if (d.film) paint(d); });
+			vid.addEventListener("timeupdate", function () { if (!d.dur) return; q("[data-now]").style.left = Math.min(100, vid.currentTime / d.dur * 100) + "%"; if (d.played && vid.currentTime >= d.b) { vid.pause(); d.played = false; } });
+			vid.addEventListener("pause", function () { q("[data-play]").innerHTML = "&#9654; Play the part"; }); vid.addEventListener("seeking", function () { if (d.played && (vid.currentTime < d.a - 0.5 || vid.currentTime > d.b + 0.5)) d.played = false; });
+			vid.addEventListener("error", function () {   // a copy this browser cannot play: try the next one by itself
+				if (D !== d || !d.film || !vid.getAttribute("src")) return; d.tried[d.file.name] = 1; var nx = d.film.files.filter(function (f) { return !d.tried[f.name]; })[0];
+				if (nx) useFile(d, nx); else fail(d, "This film does not play here right now. The archive may be busy: try again in a minute, or open its source page.");
+			});
+			vid.addEventListener("play", function () { if (VE.preview && VE.preview.playing) VE.preview.pause(); });
+			function play() { if (!vid.paused && d.played) { vid.pause(); return; } vid.currentTime = d.a; d.played = true; q("[data-play]").innerHTML = "&#10074;&#10074; Stop"; var p = vid.play(); if (p) p.catch(function () { d.played = false; q("[data-play]").innerHTML = "&#9654; Play the part"; }); }
+			q("[data-play]").onclick = play;
+			q("[data-seta]").onclick = function () { setAB(d, "a", vid.currentTime); }; q("[data-setb]").onclick = function () { setAB(d, "b", vid.currentTime); };
+			["a", "b"].forEach(function (k) {
+				var i = q("[data-t" + k + "]"); i.onchange = function () { var t = F.parseClock(i.value); if (t == null) { H.toast("Type a time like 1:25 or 85.5."); i.value = F.clock(d[k], true); return; } setAB(d, k, t); i.value = F.clock(d[k], true); vid.currentTime = d[k]; };
+				var h = q('[data-h="' + k + '"]');
+				h.addEventListener("keydown", function (e) { var s = e.shiftKey ? 10 : 1, x = { ArrowLeft: -s, ArrowDown: -s, ArrowRight: s, ArrowUp: s, PageDown: -30, PageUp: 30 }[e.key]; if (x == null) return; e.preventDefault(); e.stopPropagation(); setAB(d, k, d[k] + x); vid.currentTime = d[k]; });
+			});
+			function at(e) { var r = bar.getBoundingClientRect(); return V.clamp((e.clientX - r.left) / r.width, 0, 1) * d.dur; }
+			bar.addEventListener("pointerdown", function (e) {
+				if (e.button > 0 || !d.dur) return; var h = e.target.closest("[data-h]"); drag = h ? h.getAttribute("data-h") : "now"; bar.setPointerCapture(e.pointerId); if (h) h.focus(); if (drag === "now") vid.currentTime = at(e); e.preventDefault();
+			});
+			bar.addEventListener("pointermove", function (e) { if (!drag) return; var t = at(e); if (drag === "now") { vid.currentTime = t; return; } if (drag === "a") t = Math.min(t, d.b - 0.5); else t = Math.max(t, d.a + 0.5); setAB(d, drag, t); vid.currentTime = d[drag]; });
+			["pointerup", "pointercancel"].forEach(function (n) { bar.addEventListener(n, function () { drag = null; }); });
+			d.el.addEventListener("keydown", function (e) { if (e.key === "Escape") return; e.stopPropagation(); });   // the editor's own keys (space, I, O, arrows) stay out of the film's controls
+			q("[data-add]").onclick = function () { add(d, false); }; q("[data-bin]").onclick = function () { add(d, true); }; q("[data-stop]").onclick = function () { if (busy) busy.abort(); };
+		}
+		async function add(d, binOnly) {
+			if (busy) return; var it = d.it, a = d.a, b = d.b, ac = busy = new AbortController(), q = d.q, pr = q("[data-prog]"), bar = pr.querySelector("progress"), tx = q("[data-ptext]"), slow = false, est = F.cost(d.file, d.dur, a, b).read;
+			var tl = VE.t; fail(d, ""); pr.hidden = false; bar.removeAttribute("value"); tx.textContent = "Asking the archive…"; paint(d); d.vid.pause();
+			try {
+				var r = await F.cutPart({ url: mock ? F.MOCK_FILE : F.readUrl(it.id, d.file.name), a: a, b: b, signal: ac.signal, onSlow: function (x) { slow = x; if (x) tx.textContent = "The archive is slow right now, still waiting…"; },
+					onProgress: function (p) { var need = p.need || est, left = (need - p.read) / Math.max(1, p.bps); bar.value = Math.min(1, p.read / need); if (!slow) tx.textContent = F.mb(p.read) + " of " + F.mb(need) + (left > 3 && p.read > 2e6 ? ", about " + (left > 90 ? Math.round(left / 60) + " min" : Math.round(left) + " s") + " left" : ""); } });
+				bar.removeAttribute("value"); tx.textContent = "Opening it…"; q("[data-stop]").disabled = true;
+				var m = (await VE.addFiles([new File([r.blob], F.fileName(it, a, b), { type: "video/mp4" })]))[0];
+				if (!m || m.state !== "ready") throw new Error((m && m.status) || "That part could not be opened.");
+				m.use = [r.lead, Math.min(m.dur, r.lead + r.len)]; m.attribution = it.credit;   // the file begins at a key frame a little earlier: the clip shows only the chosen part
+				var cr = VE.P.credits = VE.P.credits || []; if (!cr.some(function (c) { return c.id === "ia:" + it.id; })) cr.push({ id: "ia:" + it.id, text: it.credit, lic: it.rights.id, k: "film" });
+				if (binOnly) VE.commit("Add old footage"); else VE.tl.placeMedia(m, null, null, tl);
+				H.credits();
+				H.toast("“" + it.title + "” " + (binOnly ? "added to your media" : "added to the timeline") + ". " + (it.rights.ok ? it.rights.credit ? "Its credit is in “Credits for your video description”." : "Its source is in “Credits for your video description”." : "Its record gives no clear licence: check the rights before you publish."), 6000);
+			} catch (e) { if (e.code !== "cancel") fail(d, e.message || String(e)); else H.toast("Stopped."); }
+			finally { busy = null; pr.hidden = true; q("[data-stop]").disabled = false; if (D === d) paint(d); }
+		}
+
+		$("vd-ft-q").value = S.q; chips();
+		VE.footage = { search: function (o) { Object.assign(S, o || {}); return search(); }, state: function () { return { S: S, items: items, D: D, mock: mock }; } };   // for testing
+		return { show: function (on) { box.hidden = !on; if (on && !started) search(); if (!on && D) D.vid.pause(); } };
 	};
 })();
 
@@ -8050,8 +8612,11 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	function picRow(it) {
 		return '<div class="vd-mupic" data-mu="' + esc(it.id) + '"><img loading="lazy" alt="' + esc(it.title) + '" src="' + esc(it.thumb || it.url) + '"><b title="' + esc(it.title) + '">' + esc(it.title) + '</b><small title="' + esc(it.creator) + '">' + esc([it.creator, it.source].filter(Boolean).join(" · ")) + '</small><span class="vd-murow"><span class="vd-mulic' + (it.needsCredit ? " is-by" : "") + '" title="' + (it.needsCredit ? "Free to use; give credit (added to the credits below)" : "Free to use, no credit needed") + '">' + esc(it.licName) + '</span><button type="button" class="vd-btn vd-sm vd-mubin" title="Add it to your media only">Bin</button><button type="button" class="vd-btn vd-sm vd-primary vd-muadd" title="Put it on the timeline at the playhead">+ Add</button></span></div>';
 	}
+	var foot = VE.initFootage ? VE.initFootage({ toast: toast, credits: function () { muCredits(); } }) : null;   // the fourth kind, "Old footage", has its own box (footage.js)
+	if (!V.MUSIC_CATS[MS.kind] && !(foot && MS.kind === "footage")) MS.kind = "music";
 	function muChips() {
-		$("vd-mu-chips").innerHTML = V.MUSIC_CATS[MS.kind].map(function (q) { return '<button type="button" data-q="' + esc(q[0]) + '" aria-pressed="' + (q[0] === MS.q) + '">' + esc(q[1]) + "</button>"; }).join("");
+		var ft = MS.kind === "footage"; $("vd-mu-std").hidden = ft; $("vd-mu-note").hidden = ft; $("vd-ft-note").hidden = !ft;
+		$("vd-mu-chips").innerHTML = (V.MUSIC_CATS[MS.kind] || []).map(function (q) { return '<button type="button" data-q="' + esc(q[0]) + '" aria-pressed="' + (q[0] === MS.q) + '">' + esc(q[1]) + "</button>"; }).join("");
 		app.querySelectorAll("#vd-mu-kind [data-v]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-v") === MS.kind)); });
 	}
 	function muStop() { if (muAudio) { muAudio.pause(); muAudio = null; } app.querySelectorAll(".vd-muplay").forEach(function (b) { b.innerHTML = "&#9654;"; b.setAttribute("aria-label", "Listen"); }); }
@@ -8061,6 +8626,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	}
 	async function muSearch(more) {
 		var list = $("vd-mu-list"), tok = ++muTok; muPage = more ? muPage + 1 : 1;
+		if (foot) foot.show(MS.kind === "footage"); if (MS.kind === "footage") { muStop(); return; }
 		if (!more) { muStop(); muItems = {}; list.innerHTML = '<p class="vd-sub">Searching…</p>'; }
 		$("vd-mu-more").hidden = true; $("vd-mu-lenf").hidden = MS.kind === "image"; list.classList.toggle("is-pics", MS.kind === "image");
 		if (MS.kind === "image") {
@@ -8124,7 +8690,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		var bb = e.target.closest(".vd-mubin"); if (bb && !bb.disabled) muAdd(it, bb, true);
 	});
 	$("vd-mu-chips").addEventListener("click", function (e) { var b = e.target.closest("[data-q]"); if (!b) return; MS.q = b.getAttribute("data-q"); $("vd-mu-q").value = ""; mKeep(); muChips(); muSearch(); });
-	$("vd-mu-kind").addEventListener("click", function (e) { var b = e.target.closest("[data-v]"); if (!b || b.getAttribute("data-v") === MS.kind) return; MS.kind = b.getAttribute("data-v"); MS.q = V.MUSIC_CATS[MS.kind][0][0]; $("vd-mu-q").value = ""; mKeep(); muChips(); muSearch(); });
+	$("vd-mu-kind").addEventListener("click", function (e) { var b = e.target.closest("[data-v]"); if (!b || b.getAttribute("data-v") === MS.kind) return; MS.kind = b.getAttribute("data-v"); MS.q = (V.MUSIC_CATS[MS.kind] || [[""]])[0][0]; $("vd-mu-q").value = ""; mKeep(); muChips(); muSearch(); });
 	$("vd-mu-form").addEventListener("submit", function (e) { e.preventDefault(); var q = $("vd-mu-q").value.trim(); if (!q) return; MS.q = q; mKeep(); muChips(); muSearch(); });
 	$("vd-mu-len").onchange = function () { MS.len = this.value; mKeep(); muSearch(); };
 	$("vd-mu-more").onclick = function () { muSearch(true); };
@@ -8132,6 +8698,9 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	muChips(); muCredits();
 	var muStarted = false;
 	app.querySelector("#vd-rail").addEventListener("click", function (e) { var b = e.target.closest('[data-cat="music"]'); if (b && !muStarted) { muStarted = true; muSearch(); } });
+	if (UI.cat === "music") { muStarted = true; muSearch(); }   // the page opens on this panel again: do not leave it empty
+	VE.freeMedia = function (kind) { UI.cat = "music"; UI.noLeft = false; muStarted = true; relayout(); if (MS.kind !== kind) app.querySelector('#vd-mu-kind [data-v="' + kind + '"]').click(); else muSearch(); };
+	$("vd-ft-go").onclick = function () { VE.freeMedia("footage"); };
 	VE.on("change", function () { if (!$("vd-mu-cred").hidden) muCredits(); });
 
 	/* ---------- captions: Whisper (transformers.js, word times) listens to the timeline's sound in this browser ---------- */
@@ -8916,6 +9485,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 			editItems().forEach(function (q) { if (q === "-" || q[3]) return; list.push({ k: "Edit", l: q[1].replace(/…$/, ""), sub: q[2] || "", hay: q[1], run: function () { renderEdit(); var b = em.querySelector('[data-ea="' + q[0] + '"]'); if (b) b.click(); } }); });
 			app.querySelectorAll("#vd-rail [data-cat]").forEach(function (b) { var c = b.getAttribute("data-cat"), sp = b.querySelector("span"), l = (sp || b).textContent.trim(); list.push({ k: "Panel", l: l, sub: "", hay: l + " panel library", run: function () { openCat(c); } }); });
 			Object.keys(CATN).forEach(function (cat) { (CARDS[cat] || []).forEach(function (c) { list.push({ k: CATN[cat], l: c.name, sub: c.desc || "", hay: c.name + " " + (c.desc || "") + " " + (c.tags || "") + " " + CATN[cat], run: function () { openCat(cat); applyCard(cat + ":" + c.id); } }); }); });
+			[["music", "Free music", "songs background"], ["sound_effect", "Free sound effects", "sounds whoosh"], ["image", "Free pictures", "photos images"], ["footage", "Free old footage", "archive films stock video public domain 1950s prelinger government nasa newsreel vintage"]].forEach(function (q) { list.push({ k: "Panel", l: q[1], sub: "", hay: q[1] + " " + q[2], run: function () { VE.freeMedia(q[0]); } }); });
 			[["vd-win", "Fill window", "W"], ["vd-help", "Keyboard shortcuts", ""], ["vd-wavemode", "Waveform scale (dB / linear)", ""], ["vd-addv", "Add a layer", ""], ["vd-snapchk", "Snap on / off", ""], ["vd-zfit", "Show the whole timeline", ""], ["vd-in", "Mark in", "I"], ["vd-out", "Mark out", "O"]].forEach(function (q) { var b = $(q[0]); if (b) list.push({ k: "View", l: q[1], sub: q[2], hay: q[1] + " " + (b.title || ""), run: function () { b.click(); } }); });
 			Object.keys(V.VLOOKS).forEach(function (k) { list.push({ k: "View", l: "Video clips: " + V.VLOOKS[k].toLowerCase(), sub: "", hay: "waveform sound pictures thumbnails timeline look " + V.VLOOKS[k], run: function () { var s = $("vd-vlook"); s.value = k; s.onchange(); } }); });
 			VE.bin.forEach(function (m) { if (m.state !== "ready") return; list.push({ k: m.kind === "audio" ? "Sound file" : m.kind === "image" ? "Picture" : "Video file", l: m.name, sub: "add at playhead", hay: m.name + " " + (m.origName || "") + " media file", run: function () { var c = VE.tl.placeMedia(m, null, null, VE.t); if (c) { VE.sel = [c.id]; VE.emit("select"); } } }); });
