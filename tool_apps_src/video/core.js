@@ -115,7 +115,7 @@
 	VE.idbDel = function (store, k) { return tx(store, "readwrite", function (s) { s.delete(k); }); };
 	function binMeta() {
 		return VE.bin.filter(function (m) { return m.state === "ready" || m.state === "working" || m.state === "missing"; }).map(function (m) {   // missing ones too: their names are what relinks them after a reload
-			return { id: m.id, name: m.name, origName: m.origName || "", size: m.size, kind: m.kind, dur: m.dur, w: m.w, h: m.h, fps: m.fps, rot: m.rot || 0, hasAudio: !!m.hasAudio, converted: !!m.converted, note: m.note || "", peaks: m.peaks || null, wave: m.wave || null, thumbTimes: m.thumbTimes || null, thumbW: m.thumbW || 0, thumbH: m.thumbH || 0, origName: m.origName || "", only: !!m.only, cur: m.cur || null, pz: m.pz || null, sc: (m.scOv ? m.sc0 : m.sc) || null, s1: (m.scOv ? m.s10 : m.s1) || "" };
+			return { id: m.id, name: m.name, origName: m.origName || "", size: m.size, kind: m.kind, dur: m.dur, w: m.w, h: m.h, fps: m.fps, rot: m.rot || 0, hasAudio: !!m.hasAudio, converted: !!m.converted, note: m.note || "", peaks: m.peaks || null, wave: m.wave || null, thumbTimes: m.thumbTimes || null, thumbW: m.thumbW || 0, thumbH: m.thumbH || 0, origName: m.origName || "", only: !!m.only, use: m.use || null, cur: m.cur || null, pz: m.pz || null, sc: (m.scOv ? m.sc0 : m.sc) || null, s1: (m.scOv ? m.s10 : m.s1) || "" };
 		});
 	}
 	var saveTimer = null;
@@ -529,6 +529,10 @@
 				s = { img: gc.canvas, w: W, h: H };
 			} else s = src(pre ? Object.assign({}, c, { id: pre + c.id }) : c, L[j].src);
 			if (!s || !s.img) continue;
+			if (!s.rot && c.type === "video") {   // a file whose real pixels have another shape than its picture (old films squeezed to 368 x 480): stretch it first
+				var nw = s.img.videoWidth || s.img.displayWidth || s.img.width, nh = s.img.videoHeight || s.img.displayHeight || s.img.height;
+				if (nw && nh && Math.abs(nw / nh / (s.w / s.h) - 1) > 0.03) { var wd = VE.tmpCanvas("wide", s.w, s.h); wd.ctx.setTransform(1, 0, 0, 1, 0, 0); wd.ctx.globalAlpha = 1; wd.ctx.clearRect(0, 0, s.w, s.h); wd.ctx.drawImage(s.img, 0, 0, s.w, s.h); s = { img: wd.canvas, w: s.w, h: s.h }; }
+			}
 			if (c.px && c.px.on) s = pxSrc(c, s, t, opt);
 			if (c.ascii && c.ascii.on) s = asciiSrc(c, s, pre + c.id);
 			var r = V.place(s.w, s.h, pos, W, H), turned = !!pos.rot;

@@ -819,6 +819,25 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#vd .vd-mupic img {width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:0.3em;background:rgba(148,163,184,0.18);display:block;}
 	#vd .vd-mupic b {font-size:0.85em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} #vd .vd-mupic small {font-size:0.75em;color:var(--vd-dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 	#vd .vd-murow {display:flex;align-items:center;gap:0.25em;flex-wrap:wrap;} #vd .vd-murow .vd-mulic {margin-right:auto;}
+	/* old footage (footage.js) */
+	#vd .vd-mukind {flex-wrap:wrap;} #vd .vd-mukind button {flex:1 1 7em;} #vd .vd .vd-mukind button[aria-pressed="true"] {background:#0c4a6e;color:#fff;box-shadow:inset 0 0 0 1px var(--vd-sel);} #vd .vd-muchips button {min-height:26px;}
+	#vd .vd-ftf {display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:0.4em;margin-bottom:0.5em;} #vd .vd-ftf label {display:flex;flex-direction:column;gap:0.1em;font-size:0.85em;color:var(--vd-dim);min-width:0;} #vd .vd-ftf select {width:100%;min-width:0;}
+	#vd .vd-ftc {position:relative;} #vd .vd-ftc.is-open {border-color:var(--vd-sel);box-shadow:0 0 0 1px var(--vd-sel);}
+	#vd .vd-ftc b {white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.25;min-height:2.5em;}
+	#vd .vd-ftth {position:relative;display:block;width:100%;padding:0;border:0;background:transparent;cursor:pointer;border-radius:0.3em;} #vd .vd-ftth:focus-visible {outline:2px solid var(--vd-sel);}
+	#vd .vd-ftth i {position:absolute;left:50%;top:50%;width:2.2em;height:2.2em;margin:-1.1em 0 0 -1.1em;border-radius:50%;background:rgba(0,0,0,0.6);color:#fff;font-style:normal;display:flex;align-items:center;justify-content:center;} #vd .vd-ftth:hover i {background:var(--vd-acc);}
+	#vd .vd-ftlen {position:absolute;right:0.3em;bottom:0.3em;padding:0 0.35em;border-radius:3px;background:rgba(0,0,0,0.78);color:#fff;font-size:0.78em;} #vd .vd-ftlen[hidden] {display:none;}
+	#vd .vd-mulic.is-no {background:#78350f;color:#fef3c7;white-space:normal;}
+	#vd .vd-ftd {grid-column:1/-1;display:flex;flex-direction:column;gap:0.5em;padding:0.6em;border:1px solid var(--vd-sel);border-radius:0.5em;background:var(--vd-panel2);min-width:0;}
+	#vd .vd-ftdh {display:flex;gap:0.5em;align-items:flex-start;} #vd .vd-ftdh b {flex:1;min-width:0;overflow-wrap:anywhere;}
+	#vd .vd-ftv {width:100%;max-height:60vh;aspect-ratio:4/3;background:#000;border-radius:0.3em;display:block;}
+	#vd .vd-ftbar {position:relative;height:30px;margin:0 9px;border-radius:4px;background:var(--vd-in);border:1px solid var(--vd-line);touch-action:none;cursor:pointer;}
+	#vd .vd-ftsel {position:absolute;top:0;bottom:0;background:rgba(56,189,248,0.35);pointer-events:none;} #vd .vd-ftnow {position:absolute;top:-2px;bottom:-2px;width:2px;margin-left:-1px;background:#ef4444;pointer-events:none;}
+	#vd .vd-fth {position:absolute;top:-3px;width:18px;height:34px;margin-left:-18px;padding:0;border:0;border-radius:5px 0 0 5px;background:var(--vd-sel);cursor:ew-resize;touch-action:none;} #vd .vd-fth.is-b {margin-left:0;border-radius:0 5px 5px 0;} #vd .vd-fth::after {content:"";position:absolute;left:8px;top:10px;bottom:10px;width:2px;background:#0c4a6e;} #vd .vd-fth:focus-visible {outline:2px solid #fff;}
+	#vd .vd-ftio {display:flex;flex-wrap:wrap;gap:0.4em;align-items:center;font-size:0.92em;} #vd .vd-ftio input {width:5.2em;min-width:0;text-align:center;} #vd .vd-ftio .vd-primary {flex:1 1 9em;}
+	#vd .vd-ftd p {margin:0;font-size:0.85em;line-height:1.4;color:var(--vd-dim);} #vd .vd-ftd a, #vd #vd-ft-note a {color:var(--vd-sel);} #vd .vd-ftd p.is-bad, #vd .vd-ftd p.vd-ftbad {color:var(--vd-bad);}
+	#vd .vd-ftprog {display:flex;flex-wrap:wrap;gap:0.4em;align-items:center;font-size:0.85em;} #vd .vd-ftprog progress {flex:1 1 100%;height:10px;accent-color:var(--vd-sel);} #vd .vd-ftprog span {flex:1;} #vd .vd-ftprog[hidden], #vd .vd-ftd [hidden] {display:none;}
+	#vd .vd-ftr {display:flex;flex-direction:column;gap:0.45em;border-top:1px solid var(--vd-line);padding-top:0.5em;align-items:flex-start;} #vd .vd-ftr summary {cursor:pointer;font-size:0.85em;} #vd .vd-ftcr {width:100%;font-size:0.85em;} #vd .vd-ftcr textarea {width:100%;box-sizing:border-box;}
 	#vd .vd-mucred textarea {width:100%;box-sizing:border-box;margin:0.4em 0;font-size:0.85em;}
 	#vd .vd-capfind {margin-top:0.9em;padding-top:0.7em;border-top:1px solid var(--vd-line);display:flex;flex-direction:column;gap:0.35em;} #vd .vd-capfind input {width:100%;box-sizing:border-box;}
 	#vd .vd-capres {max-height:22em;overflow:auto;display:flex;flex-direction:column;gap:2px;}
@@ -1091,6 +1110,10 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode #vd .vd-cvtm{background:#525252}
 	body.dark-mode #vd .vd-muchips button[aria-pressed="true"]{border-color:#e9164a}
 	body.dark-mode #vd .vd-mupic img{background:rgba(33,39,49,0.18)}
+	body.dark-mode #vd .vd-ftth i{background:rgba(82,82,82,0.60)}
+	body.dark-mode #vd .vd-ftlen{background:rgba(82,82,82,0.78)}
+	body.dark-mode #vd .vd-ftv{background:#525252}
+	body.dark-mode #vd .vd-fth:focus-visible{outline:2px solid #333333}
 	body.dark-mode #vd .vd-capres button:hover,body.dark-mode #vd .vd-capres button:focus-visible{background:rgba(33,39,49,0.16)}
 	body.dark-mode #vd .vd-capres mark{color:#eeeeee}
 	body.dark-mode #vd .vd-job{border:1px solid #5804ad}
@@ -1361,7 +1384,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				</nav>
 				<aside class="vd-left" id="vd-left" aria-label="Library">
 					<section class="vd-pane vd-bin" data-pane="media" role="tabpanel" aria-label="Media">
-						<div class="vd-binhead"><b>Media</b><span class="vd-sp"></span><button type="button" class="vd-btn vd-sm" id="vd-import">+ Import</button></div>
+						<div class="vd-binhead"><b>Media</b><span class="vd-sp"></span><button type="button" class="vd-btn vd-sm" id="vd-ft-go" title="Search free old films: 1930s to 1970s, public domain">&#127902; Old footage</button><button type="button" class="vd-btn vd-sm" id="vd-import">+ Import</button></div>
 						<div class="vd-sync" id="vd-sync" aria-live="polite"></div>
 						<input type="search" class="vd-search" id="vd-binsearch" placeholder="Search media" aria-label="Search media">
 						<div class="vd-binlist" id="vd-binlist" role="listbox" aria-label="Media files" aria-multiselectable="true"></div>
@@ -1438,15 +1461,27 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<section class="vd-pane" data-pane="shapes" role="tabpanel" aria-label="Shapes" hidden><div class="vd-panehead"><b>Shapes &amp; annotations</b></div><p class="vd-hint">Arrows, boxes, bars, highlights and more. Click to put one at the playhead, or drag it onto the timeline; then drag its handles in the preview to size it.</p><div class="vd-cards" data-cards="shapes"></div></section>
 					<section class="vd-pane" data-pane="bg" role="tabpanel" aria-label="Animated backgrounds" hidden><div class="vd-panehead"><b>Animated backgrounds</b></div><p class="vd-hint">Moving pictures made by code, for behind titles and intros. Click one to put it under everything at the playhead (select a title first to make it as long as that title), or drag it onto the timeline. Change its colours and sliders in the properties on the right.</p><input type="search" id="vd-bg-q" class="vd-bgq" placeholder="Search: snow, neon, calm&hellip;" aria-label="Search animated backgrounds" autocomplete="off"><div class="vd-cards" data-cards="bg"></div><p class="vd-sub" id="vd-bg-none" hidden>Nothing found. Try another word, like water, party or space.</p><p class="vd-sub">See them big in the <a href="/shaders" target="_blank" rel="noopener">MES Shader Gallery</a>. Some are by G&ouml;kay Aydo&#287;an (<a href="/shaders/LICENSE-glsl-studies.txt" target="_blank" rel="noopener">MIT licence</a>), free to use in any video.</p></section>
 					<section class="vd-pane" data-pane="fx" role="tabpanel" aria-label="Effects" hidden><div class="vd-panehead"><b>Effects</b><span class="vd-sp"></span><label class="vd-chk"><input type="checkbox" id="vd-fxsnd" checked> Add the matching sound</label></div><p class="vd-hint">Lightning, rain, snow, light rays, a lens flare, sparkles, fire or a flash, drawn fresh for every frame. Click to put one at the playhead (or drag it onto the timeline); lightning comes with thunder at the moments it strikes, rain and snow with rain and wind. Change it in the properties on the right.</p><div class="vd-cards" data-cards="fx"></div></section>
-					<section class="vd-pane vd-music" data-pane="music" role="tabpanel" aria-label="Music and sounds" hidden><div class="vd-panehead"><b>Music, sounds &amp; pictures</b></div>
-						<div class="vd-seg vd-mukind" id="vd-mu-kind" role="group" aria-label="Music or sound effects"><button type="button" data-v="music" aria-pressed="true">&#127925; Music</button><button type="button" data-v="sound_effect" aria-pressed="false">&#128264; Sound effects</button><button type="button" data-v="image" aria-pressed="false">&#128444;&#65038; Pictures</button></div>
+					<section class="vd-pane vd-music" data-pane="music" role="tabpanel" aria-label="Music, sounds, pictures and old footage" hidden><div class="vd-panehead"><b>Music, sounds, pictures &amp; old footage</b></div>
+						<div class="vd-seg vd-mukind" id="vd-mu-kind" role="group" aria-label="What to look for"><button type="button" data-v="music" aria-pressed="true">&#127925; Music</button><button type="button" data-v="sound_effect" aria-pressed="false">&#128264; Sound effects</button><button type="button" data-v="image" aria-pressed="false">&#128444;&#65038; Pictures</button><button type="button" data-v="footage" aria-pressed="false">&#127902; Old footage</button></div>
+						<div id="vd-mu-std">
 						<form class="vd-musearch" id="vd-mu-form"><input type="search" id="vd-mu-q" placeholder="Search: piano, happy, whoosh…" aria-label="Search free music, sounds and pictures" autocomplete="off"><button type="submit" class="vd-btn vd-primary">Search</button></form>
 						<div class="vd-muchips" id="vd-mu-chips" role="group" aria-label="Categories"></div>
 						<label class="vd-f" id="vd-mu-lenf"><span>Length</span><select id="vd-mu-len"></select></label>
 						<div class="vd-mulist" id="vd-mu-list" aria-live="polite"></div>
 						<button type="button" class="vd-btn vd-sm" id="vd-mu-more" hidden>Show more</button>
+						</div>
+						<div class="vd-ft" id="vd-ft" hidden>
+							<form class="vd-musearch" id="vd-ft-form"><input type="search" id="vd-ft-q" list="vd-ft-sug" placeholder="Search old films: moon, factory&hellip;" aria-label="Search old public films" autocomplete="off"><datalist id="vd-ft-sug"></datalist><button type="submit" class="vd-btn vd-primary">Search</button></form>
+							<div class="vd-muchips" id="vd-ft-chips" role="group" aria-label="Topics"></div>
+							<div class="vd-ftf"><label><span>Years</span><select id="vd-ft-years"></select></label><label><span>Length</span><select id="vd-ft-len"></select></label><label><span>Collection</span><select id="vd-ft-coll"></select></label><label><span>Colour</span><select id="vd-ft-color"></select></label></div>
+							<label class="vd-chk"><input type="checkbox" id="vd-ft-all"> Also show films without a clear licence</label>
+							<p class="vd-sub" id="vd-ft-stat" role="status"></p>
+							<div class="vd-mulist is-pics" id="vd-ft-list"></div>
+							<button type="button" class="vd-btn vd-sm" id="vd-ft-more" hidden>Show more</button>
+						</div>
 						<details class="vd-mucred" id="vd-mu-cred"><summary>Credits for your video description <span id="vd-mu-ccount"></span></summary><textarea id="vd-mu-ctext" rows="5" readonly aria-label="Credits"></textarea><button type="button" class="vd-btn vd-sm" id="vd-mu-ccopy">Copy credits</button></details>
-						<p class="vd-sub">Free music (Jamendo), sound effects (Freesound) and pictures (Flickr, Wikimedia and more), found through <a href="https://openverse.org" target="_blank" rel="noopener">Openverse</a>. Pictures: + Add puts one at the playhead, Bin only adds it to your media. Only licences that let you use them in any video, also one with ads, are shown: CC0 and public domain (no credit needed) and CC BY / BY-SA (give credit: the credits are collected above as you add them). Click &#9654; to listen, + Add to put it at the playhead.</p>
+						<p class="vd-sub" id="vd-ft-note" hidden>Old films from public collections kept by the <a href="https://archive.org/details/movies" target="_blank" rel="noopener">Internet Archive</a>: the Prelinger Archives, US government films (also those of the US National Archives), Universal newsreels and NASA. Your search words go to archive.org, and the films come straight from there. Preview one, choose a part, and only that part is added to your video. More films are in the <a id="vd-ft-nara" href="https://catalog.archives.gov/" target="_blank" rel="noopener">US National Archives catalog</a>: save one there and drop it into the editor.</p>
+						<p class="vd-sub" id="vd-mu-note">Free music (Jamendo), sound effects (Freesound) and pictures (Flickr, Wikimedia and more), found through <a href="https://openverse.org" target="_blank" rel="noopener">Openverse</a>. Pictures: + Add puts one at the playhead, Bin only adds it to your media. Only licences that let you use them in any video, also one with ads, are shown: CC0 and public domain (no credit needed) and CC BY / BY-SA (give credit: the credits are collected above as you add them). Click &#9654; to listen, + Add to put it at the playhead.</p>
 					</section>
 					<section class="vd-pane" data-pane="trans" role="tabpanel" aria-label="Transitions" hidden><div class="vd-panehead"><b>Transitions</b><span class="vd-sp"></span><label class="vd-chk">Length <select id="vd-trdur" aria-label="Transition length"><option value="0.5">0.5 s</option><option value="1" selected>1 s</option><option value="2">2 s</option><option value="3">3 s</option></select></label></div><p class="vd-hint">Click to use it on the selected clips, or drag it onto a clip.</p><div class="vd-cards" data-cards="trans"></div></section>
 					<section class="vd-pane" data-pane="afx" role="tabpanel" aria-label="Audio effects" hidden><div class="vd-panehead"><b>Audio effects</b></div><p class="vd-hint">Click to use it on the selected clips, or drag it onto a clip. Nothing is changed in your files: the effects are worked out as you play and export, and you can change or remove them in the properties.</p><div class="vd-cards" data-cards="afx"></div></section>
@@ -1643,7 +1678,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/key-names.js?v=1" defer></script><script src="/main_js/tab-progress.js?v=1" defer></script><script src="/main_js/cloud-files.js?v=5" defer></script><script src="/main_js/select-search.js?v=1" defer></script><script src="/main_js/mic-pick.js?v=1" defer></script><script src="/main_js/vfx.js?v=1" defer></script><script src="/main_js/shader-art.js?v=1" defer></script><script src="/video/js/video.js?v=123" defer></script>
+	<script src="/main_js/key-names.js?v=1" defer></script><script src="/main_js/tab-progress.js?v=1" defer></script><script src="/main_js/cloud-files.js?v=5" defer></script><script src="/main_js/select-search.js?v=1" defer></script><script src="/main_js/mic-pick.js?v=1" defer></script><script src="/main_js/vfx.js?v=1" defer></script><script src="/main_js/shader-art.js?v=1" defer></script><script src="/video/js/video.js?v=124" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

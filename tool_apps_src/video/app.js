@@ -3101,8 +3101,11 @@
 	function picRow(it) {
 		return '<div class="vd-mupic" data-mu="' + esc(it.id) + '"><img loading="lazy" alt="' + esc(it.title) + '" src="' + esc(it.thumb || it.url) + '"><b title="' + esc(it.title) + '">' + esc(it.title) + '</b><small title="' + esc(it.creator) + '">' + esc([it.creator, it.source].filter(Boolean).join(" · ")) + '</small><span class="vd-murow"><span class="vd-mulic' + (it.needsCredit ? " is-by" : "") + '" title="' + (it.needsCredit ? "Free to use; give credit (added to the credits below)" : "Free to use, no credit needed") + '">' + esc(it.licName) + '</span><button type="button" class="vd-btn vd-sm vd-mubin" title="Add it to your media only">Bin</button><button type="button" class="vd-btn vd-sm vd-primary vd-muadd" title="Put it on the timeline at the playhead">+ Add</button></span></div>';
 	}
+	var foot = VE.initFootage ? VE.initFootage({ toast: toast, credits: function () { muCredits(); } }) : null;   // the fourth kind, "Old footage", has its own box (footage.js)
+	if (!V.MUSIC_CATS[MS.kind] && !(foot && MS.kind === "footage")) MS.kind = "music";
 	function muChips() {
-		$("vd-mu-chips").innerHTML = V.MUSIC_CATS[MS.kind].map(function (q) { return '<button type="button" data-q="' + esc(q[0]) + '" aria-pressed="' + (q[0] === MS.q) + '">' + esc(q[1]) + "</button>"; }).join("");
+		var ft = MS.kind === "footage"; $("vd-mu-std").hidden = ft; $("vd-mu-note").hidden = ft; $("vd-ft-note").hidden = !ft;
+		$("vd-mu-chips").innerHTML = (V.MUSIC_CATS[MS.kind] || []).map(function (q) { return '<button type="button" data-q="' + esc(q[0]) + '" aria-pressed="' + (q[0] === MS.q) + '">' + esc(q[1]) + "</button>"; }).join("");
 		app.querySelectorAll("#vd-mu-kind [data-v]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-v") === MS.kind)); });
 	}
 	function muStop() { if (muAudio) { muAudio.pause(); muAudio = null; } app.querySelectorAll(".vd-muplay").forEach(function (b) { b.innerHTML = "&#9654;"; b.setAttribute("aria-label", "Listen"); }); }
@@ -3112,6 +3115,7 @@
 	}
 	async function muSearch(more) {
 		var list = $("vd-mu-list"), tok = ++muTok; muPage = more ? muPage + 1 : 1;
+		if (foot) foot.show(MS.kind === "footage"); if (MS.kind === "footage") { muStop(); return; }
 		if (!more) { muStop(); muItems = {}; list.innerHTML = '<p class="vd-sub">Searching…</p>'; }
 		$("vd-mu-more").hidden = true; $("vd-mu-lenf").hidden = MS.kind === "image"; list.classList.toggle("is-pics", MS.kind === "image");
 		if (MS.kind === "image") {
@@ -3175,7 +3179,7 @@
 		var bb = e.target.closest(".vd-mubin"); if (bb && !bb.disabled) muAdd(it, bb, true);
 	});
 	$("vd-mu-chips").addEventListener("click", function (e) { var b = e.target.closest("[data-q]"); if (!b) return; MS.q = b.getAttribute("data-q"); $("vd-mu-q").value = ""; mKeep(); muChips(); muSearch(); });
-	$("vd-mu-kind").addEventListener("click", function (e) { var b = e.target.closest("[data-v]"); if (!b || b.getAttribute("data-v") === MS.kind) return; MS.kind = b.getAttribute("data-v"); MS.q = V.MUSIC_CATS[MS.kind][0][0]; $("vd-mu-q").value = ""; mKeep(); muChips(); muSearch(); });
+	$("vd-mu-kind").addEventListener("click", function (e) { var b = e.target.closest("[data-v]"); if (!b || b.getAttribute("data-v") === MS.kind) return; MS.kind = b.getAttribute("data-v"); MS.q = (V.MUSIC_CATS[MS.kind] || [[""]])[0][0]; $("vd-mu-q").value = ""; mKeep(); muChips(); muSearch(); });
 	$("vd-mu-form").addEventListener("submit", function (e) { e.preventDefault(); var q = $("vd-mu-q").value.trim(); if (!q) return; MS.q = q; mKeep(); muChips(); muSearch(); });
 	$("vd-mu-len").onchange = function () { MS.len = this.value; mKeep(); muSearch(); };
 	$("vd-mu-more").onclick = function () { muSearch(true); };
@@ -3183,6 +3187,9 @@
 	muChips(); muCredits();
 	var muStarted = false;
 	app.querySelector("#vd-rail").addEventListener("click", function (e) { var b = e.target.closest('[data-cat="music"]'); if (b && !muStarted) { muStarted = true; muSearch(); } });
+	if (UI.cat === "music") { muStarted = true; muSearch(); }   // the page opens on this panel again: do not leave it empty
+	VE.freeMedia = function (kind) { UI.cat = "music"; UI.noLeft = false; muStarted = true; relayout(); if (MS.kind !== kind) app.querySelector('#vd-mu-kind [data-v="' + kind + '"]').click(); else muSearch(); };
+	$("vd-ft-go").onclick = function () { VE.freeMedia("footage"); };
 	VE.on("change", function () { if (!$("vd-mu-cred").hidden) muCredits(); });
 
 	/* ---------- captions: Whisper (transformers.js, word times) listens to the timeline's sound in this browser ---------- */
@@ -3967,6 +3974,7 @@
 			editItems().forEach(function (q) { if (q === "-" || q[3]) return; list.push({ k: "Edit", l: q[1].replace(/…$/, ""), sub: q[2] || "", hay: q[1], run: function () { renderEdit(); var b = em.querySelector('[data-ea="' + q[0] + '"]'); if (b) b.click(); } }); });
 			app.querySelectorAll("#vd-rail [data-cat]").forEach(function (b) { var c = b.getAttribute("data-cat"), sp = b.querySelector("span"), l = (sp || b).textContent.trim(); list.push({ k: "Panel", l: l, sub: "", hay: l + " panel library", run: function () { openCat(c); } }); });
 			Object.keys(CATN).forEach(function (cat) { (CARDS[cat] || []).forEach(function (c) { list.push({ k: CATN[cat], l: c.name, sub: c.desc || "", hay: c.name + " " + (c.desc || "") + " " + (c.tags || "") + " " + CATN[cat], run: function () { openCat(cat); applyCard(cat + ":" + c.id); } }); }); });
+			[["music", "Free music", "songs background"], ["sound_effect", "Free sound effects", "sounds whoosh"], ["image", "Free pictures", "photos images"], ["footage", "Free old footage", "archive films stock video public domain 1950s prelinger government nasa newsreel vintage"]].forEach(function (q) { list.push({ k: "Panel", l: q[1], sub: "", hay: q[1] + " " + q[2], run: function () { VE.freeMedia(q[0]); } }); });
 			[["vd-win", "Fill window", "W"], ["vd-help", "Keyboard shortcuts", ""], ["vd-wavemode", "Waveform scale (dB / linear)", ""], ["vd-addv", "Add a layer", ""], ["vd-snapchk", "Snap on / off", ""], ["vd-zfit", "Show the whole timeline", ""], ["vd-in", "Mark in", "I"], ["vd-out", "Mark out", "O"]].forEach(function (q) { var b = $(q[0]); if (b) list.push({ k: "View", l: q[1], sub: q[2], hay: q[1] + " " + (b.title || ""), run: function () { b.click(); } }); });
 			Object.keys(V.VLOOKS).forEach(function (k) { list.push({ k: "View", l: "Video clips: " + V.VLOOKS[k].toLowerCase(), sub: "", hay: "waveform sound pictures thumbnails timeline look " + V.VLOOKS[k], run: function () { var s = $("vd-vlook"); s.value = k; s.onchange(); } }); });
 			VE.bin.forEach(function (m) { if (m.state !== "ready") return; list.push({ k: m.kind === "audio" ? "Sound file" : m.kind === "image" ? "Picture" : "Video file", l: m.name, sub: "add at playhead", hay: m.name + " " + (m.origName || "") + " media file", run: function () { var c = VE.tl.placeMedia(m, null, null, VE.t); if (c) { VE.sel = [c.id]; VE.emit("select"); } } }); });

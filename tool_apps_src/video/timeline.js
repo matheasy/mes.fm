@@ -505,12 +505,12 @@
 		var type = m.kind === "image" ? "image" : m.kind === "audio" ? "audio" : "video", kind = V.kindFor(type);
 		var t = atTime != null ? atTime : clientX != null ? x2t(clientX) : VE.t, tr = null, isSnd = type === "audio";
 		if (clientY != null) { var row = null; rows.querySelectorAll(".vd-trow").forEach(function (r) { var b = r.getBoundingClientRect(); if (clientY >= b.top && clientY < b.bottom) row = r; }); if (row) { var q = V.track(VE.P, row.getAttribute("data-track")); if (q && q.kind === kind && !q.lock) tr = q; } }
-		var dur = type === "image" ? 5 : m.dur;
+		var use = type === "image" ? [0, 5] : m.use || [0, m.dur], dur = use[1] - use[0];   // m.use = the chosen part of old footage (its file starts a little earlier)
 		// no layer under the pointer: the lowest free layer that already holds the same sort of clip (sound with sound, pictures with pictures) or nothing
 		// top = a narration: the top layer if it is free there and holds only sound (or nothing), else a new layer above all the others
 		if (!tr && top) { var t0 = VE.P.tracks[0], cs0 = t0 && V.onTrack(VE.P, t0.id); tr = t0 && !t0.lock && !t0.mag && cs0.every(function (q) { return q.type === "audio"; }) && V.fitOnTrack(VE.P, t0.id, Math.max(0, t), dur) === Math.max(0, t) ? t0 : VE.addTrack("v"); }
 		var tracks = tr ? [tr] : VE.P.tracks.filter(function (x) { if (x.lock) return false; var cs = V.onTrack(VE.P, x.id); return !cs.length || cs.every(function (q) { return (q.type === "audio") === isSnd; }); }).reverse();
-		var c = V.clipDefaults({ id: V.uid("c"), type: type, media: m.id, track: null, start: 0, in: 0, out: dur });
+		var c = V.clipDefaults({ id: V.uid("c"), type: type, media: m.id, track: null, start: 0, in: use[0], out: use[1] });
 		for (var j = 0; j < tracks.length; j++) {
 			if (tracks[j].mag) { c.track = tracks[j].id; c.start = Math.max(0, t); break; }
 			var s = V.fitOnTrack(VE.P, tracks[j].id, Math.max(0, t), dur); if (s != null && (tr || Math.abs(s - t) < 1e-6)) { c.track = tracks[j].id; c.start = s; break; }
@@ -519,7 +519,7 @@
 		if (type === "image" && m.w && m.h) c.scale = Math.min(1, 1 / Math.min(VE.P.w / m.w, VE.P.h / m.h));   // a picture comes in at its own pixel size (at most the frame)
 		VE.P.clips.push(c); VE.sel = [c.id];
 		if (V.track(VE.P, c.track).mag) V.magnetInsert(VE.P, c.track, c.id, c.start);
-		if (VE.P.clips.length === 1 && type === "video" && m.w) setProjectFromMedia(m);
+		if (VE.P.clips.length === 1 && type === "video" && m.w && !m.use) setProjectFromMedia(m);   // a small old film does not make the project small
 		VE.commit("Add " + m.name);
 		return c;
 	};
@@ -532,9 +532,9 @@
 			if (!q[0].length) return; var tr = q[1] || VE.addTrack(q[0][0].kind === "audio" ? "a" : "v");
 			var at = V.onTrack(VE.P, tr.id).reduce(function (a, c) { return Math.max(a, V.end(c)); }, 0);
 			q[0].forEach(function (m) {
-				var type = m.kind === "image" ? "image" : m.kind === "audio" ? "audio" : "video", dur = type === "image" ? 5 : m.dur;
-				var c = V.clipDefaults({ id: V.uid("c"), type: type, media: m.id, track: tr.id, start: at, in: 0, out: dur }); VE.P.clips.push(c); at += dur;
-				if (VE.P.clips.length === 1 && type === "video" && m.w) setProjectFromMedia(m);
+				var type = m.kind === "image" ? "image" : m.kind === "audio" ? "audio" : "video", use = type === "image" ? [0, 5] : m.use || [0, m.dur], dur = use[1] - use[0];
+				var c = V.clipDefaults({ id: V.uid("c"), type: type, media: m.id, track: tr.id, start: at, in: use[0], out: use[1] }); VE.P.clips.push(c); at += dur;
+				if (VE.P.clips.length === 1 && type === "video" && m.w && !m.use) setProjectFromMedia(m);
 			});
 		});
 		VE.commit("Add " + list.length + " clips");
