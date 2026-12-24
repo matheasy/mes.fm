@@ -1,0 +1,40 @@
+{
+ "name": "MES Docx",
+ "sizes": [
+  "ios69"
+ ],
+ "style": {
+  "bg": "grad",
+  "frame": "iphone",
+  "autoBrand": false,
+  "brand": "#2b579a",
+  "bold": 800,
+  "statusBar": true
+ },
+ "slides": [
+  {
+   "file": "raw/iphone-1.png",
+   "head": "Read .docx, made to fit",
+   "sub": "Text wraps to your screen",
+   "layout": "top"
+  },
+  {
+   "file": "raw/iphone-2.png",
+   "head": "Find any word",
+   "sub": "Jump straight to it",
+   "layout": "top"
+  },
+  {
+   "file": "raw/iphone-3.png",
+   "head": "Edit and save",
+   "sub": "Text, lists and tables",
+   "layout": "top"
+  },
+  {
+   "file": "raw/iphone-4.png",
+   "head": "Dark pages at night",
+   "sub": "No ads, no account",
+   "layout": "top"
+  }
+ ]
+}

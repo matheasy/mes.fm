@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>MES Notes</title>
+<style>html, body, div, span, applet, object, iframe, h1, h2, h3, h4, h5, h6, p, blockquote, pre, a, abbr, acronym, address, big, cite, code,del, dfn, em, img,
+ins, kbd, q, s, samp, small, strike, strong, sub, tt, var, u, i, center, dl, dt, dd, ol, ul, li, fieldset, form, label, legend, table, caption, tbody,
+tfoot, thead, tr, th, td, article, aside, canvas, details, embed, figure, figcaption, footer, header, hgroup, menu, nav, output, ruby, section, summary,
+time, mark, audio, video {margin:0;padding:0;border:0;font-size:100%;font-family:Helvetica,Arial,Optima,Sans Pro;vertical-align:baseline;color:#333333;}
+sup {margin:0;padding:0;border:0;font-size:100%;font-family:Helvetica,Arial,Optima,Sans Pro;vertical-align:super;color:black;}
+b {margin:0;padding:0;border:0;font-size:100%;font-family:Helvetica,Arial,Optima,Sans Pro;vertical-align:baseline;}
+/* HTML5 display-role reset for older browsers */
+article, aside, details, figcaption, figure, footer, header, hgroup, menu, nav, section {display:block;}
+body {background-color:#e2e2e2;line-height:1;}
+ol, ul {list-style:none;}
+blockquote, q {quotes:none;}
+blockquote:before, blockquote:after,
+q:before, q:after {content:'';content:none;}
+table {border-collapse:collapse;border-spacing:0;}
+a {text-decoration:none;}
+sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:center;padding:0.5em;background-color:#6d3fc4;color:white;}
+        .button {color:#6d3fc4;border:0.125em solid#6d3fc4;margin:0.7em 0;padding:0.5em 0.2em;text-align:center;-moz-user-select:none; -webkit-user-select:none; -ms-user-select:none; user-select:none; cursor:pointer;}
+        .button--subscribe {line-height:1.2;}
+        .button--share-calc {display: inline-block;padding-left: 1em;padding-right: 1em;margin-top: 0.5em;margin-bottom: 0.5em;}
+        .italic {font-style:italic;}
+        .bold {font-weight:700;}
+        .list {list-style-type:disc;}
+        .list__indent {line-height:1.2;margin-left:2em;margin-top:0.4em;margin-bottom:0.2em;font-size: 0.95em;}
+        .time {font-style:italic;font-weight:100;color:#939393;}
+        .small-text {font-size:0.9em;}
+        .big-text {font-size:1.1em;}
+        .link {color:#6d3fc4; font-weight:700;}
+        .link--dark {color: blue; font-weight: 700;}
+        .link--dark:hover {text-decoration: underline;}
+        .basic-table {margin:1em auto;}
+        .basic-table td, .basic-table th {border: 1px solid black; padding:0.5em 1em; text-align: center;}
+        .basic-table th {background-color: #ededed}
+        .basic-table--full {width:100%;}
+        .sponsored-ad {text-align:right;display:block;font-size:0.7em;margin-bottom:0.3em;font-style:italic;}
+        .box-border {border:0.1em solid#6d3fc4; padding:1em;margin-bottom: 1.2em;}
+        .selected {background-color:#6d3fc4;color:white;}
+        .right-arrow {font-size:2em;vertical-align:middle;margin:0 0.2em;display:inline-block;color:#6d3fc4;}
+        .share-calc-url {border: 2px solid black;font-size:0.9em;display:inline-block;width:15.5em;padding:0.45em 0.8em;font-weight:700;vertical-align:middle;color:#6d3fc4;background-color:#fdc010;}
+        .share-calc-url-container {margin-bottom: 0.5em;display: inline-block;}
+        .scissors-icon {vertical-align:middle;cursor: pointer;}
+        .hide {display:none;}
+        .crypto-container {background-color: #257bb6; padding: 10px; border-radius: 5px;}
+        .crypto-text {color: white; line-height: 1.4; padding: 5px;}.header2 {font-size:1.1em; margin-top:1.3em;margin-bottom:0.5em;}
+.header3 {font-size:1.0em; margin-top:1.0em;margin-bottom:0.3em;}
+.sentence {margin-top:0.5em; margin-bottom:0.5em;line-height:1.5}
+.sentence--indent {margin-left:1.5em;}
+
+.shadow {box-shadow:0.2em 0.2em 0.5em #999999;}
+.link:hover {color:#4f2b93;text-decoration:underline; cursor:pointer;}
+
+.outer-container {width:68.25em;margin:0 auto;}
+.inner-container {padding:1em 2em 1em 2em;overflow:hidden;background-color:white;box-shadow:0 0 1em #BBBBBB;}
+.header {position:relative;margin-bottom: 0.7em;}
+.logo-image-container {display:table-cell;}
+.logo {display:block;}
+.logo-text-container {display:table-cell;vertical-align:middle;padding-left:1.5em;}
+.calculator-title-link {display: block;}
+.calculator-title {margin-bottom:0.3em;font-size:1.8em;}
+.tag-line {font-size:1.2em;}
+
+.social-container {position:absolute;right:0;top:0;}
+.social-container--bottom {position:absolute;right:0;bottom:0;}
+.social {display: table-cell;}
+.social__text {display:table-cell;font-size:1.2em;vertical-align:middle;padding-right:0.6em;font-style:italic;color:#6d3fc4;}.social__logo {float:left;}
+.social__logo:not(:last-child) {margin-right:0.5em;}
+.social__link {height:2em;width:2em;display:block;}
+.social__fb {background: url(https://mes.fm/main_img/social-sprites.png) 0 0;}
+.social__gplus {background: url(https://mes.fm/main_img/social-sprites.png) -2em 0;}
+.social__insta {background: url(https://mes.fm/main_img/social-sprites.png) -4em 0;}
+.social__pin {background: url(https://mes.fm/main_img/social-sprites.png) -6em 0;}
+.social__twitter {background: url(https://mes.fm/main_img/social-sprites.png) -8em 0;}
+.social__yt {background: url(https://mes.fm/main_img/social-sprites.png) -10em 0;}
+.social__patreon {background: url(https://mes.fm/main_img/social-sprites.png) -12em 0;}
+.social__steemit {background: url(https://mes.fm/main_img/social-sprites.png) -14em 0;}
+.social__hive {background: url(https://mes.fm/main_img/social-sprites.png) -16em 0;}
+.social__telegram {background: url(https://mes.fm/main_img/social-sprites.png) -18em 0;}
+
+.info-bar-container {display: table-cell;}
+.info-bar {display:inline-block;margin-left:-2em;padding-left:1.1em;overflow:hidden;}
+.info-bar__item {float:left;}
+.info-bar__item__text {display:block;text-align:center;padding:0.7em 1em 0.7em 1em;font-size:0.9em;color:white}
+.info-bar__logo-container {display: table-cell;vertical-align: middle;}
+.info-bar__logo {display: block; margin-left: 0.8em;}
+
+.outer-page-content {width:45.5em;display:inline-block;}
+.page-content {padding:1.2em 2.25em 0 0;}
+.color-box {width:1.2em;height:1.2em;display:inline-block;margin-right:0.5em;}
+.page-title {display:inline-block;font-size:1.5em;font-weight:400;margin-bottom:0.3em;}
+.page-description {line-height:1.3;}
+#main-content {margin:1.5em 0;position:relative;}
+
+.side-bar {width:18.75em;float:right;}
+.navbar-container {margin:2.1em 0.8em;}
+.navbar {margin-bottom:-1em;}
+.button--navbar {padding:0.7em 0.2em;font-size:1.2em;margin-bottom:0;color:#6d3fc4;border:0.125em solid#6d3fc4;}
+
+.navbar__item:hover {cursor:pointer;}
+.navbar__link  {display:block;color:white;padding:0.7em 1em 0.7em 1.4em;}
+.navbar__link--first {padding-top:0.8em;}
+.navbar__dropdown-item {color:#222222;}
+.navbar__dropdown-item:hover {text-decoration:underline;}
+.dropdown-symbol {margin-left:1em;color:white;}
+
+.latest-article {margin-top:1em;padding:0.5em;text-align:center;box-shadow:0 0 1em #BBBBBB;}
+.latest-article__tag:first-child {margin-bottom:0.5em;line-height:normal;}
+.latest-article__title:last-child {text-align:left;font-weight:700;}
+.latest-article__logo {vertical-align:bottom;margin-bottom:0.5em;}
+
+.footer {padding:2em;}
+.footer__item-container {display:table;width:100%;margin-bottom:1.6em;}
+.footer__item {display:table-cell;}
+.footer__item--extra-padding {padding-left:2.5em;}
+.footer__text {color:white;line-height:1.5;}
+.footer__text--title {display:inline-block;margin-bottom:1.6em;font-size:1.3em;font-style:italic;}
+.footer__text--extra-info {float:right;}
+.footer__text:not(.footer__text--copyright):hover {text-decoration:underline; cursor:pointer;}
+.footer__text--black {color:#000;}
+.footer__separator {color:white;}
+#copyright-year {color:white;}
+
+.active-tab {background-color:#fdc010;color: #222222;}
+.navbar__link:hover:not(.navbar__dropdown-item):not(.active-tab),.info-bar__item__text:hover:not(.active-tab) {background-color:#4f2b93;}
+        .info-bar,.color-box,.navbar,.footer {background-color:#6d3fc4;}
+        .dropdown-symbol--dark {color:#6d3fc4;}
+        .button--active {background-color:#6d3fc4;color:white;}
+        .navbar__dropdown-container {color: #222222;background-color:#fdc010;}
+        .header2--top {margin-top: 0.5em;}
+        .basic-table td, .basic-table th {border: 1px solid black; padding:0.3em 0.5em; text-align: center;}
+        /* RESPONSIVE-FIX-INSERTED */
+@media (max-width: 768px) {
+  .outer-container { width: 100% !important; margin: 0 !important; }
+  .outer-page-content { width: 100% !important; display: block !important; }
+  .side-bar { width: 100% !important; float: none !important; }
+  .page-box { width: auto !important; display: block !important; margin: 0 auto 0.5em auto !important; }
+  img { max-width: 100% !important; height: auto !important; }
+  table { max-width: 100% !important; }
+
+  #info-bar > .info-bar__item:has(a[href$="index.html"]),
+  #info-bar > .info-bar__item:has(a[href*="donate"]),
+  #info-bar > .info-bar__item:has(a[href*="substack.com"]),
+  #info-bar > .info-bar__item:has(a[href*="mes.fm/links"]) { display: none !important; }
+}
+
+.inner-container { position: relative !important; }
+.header .social-container { display: none !important; }
+.side-bar { width: auto !important; float: none !important; }
+.navbar-container { margin: 0 !important; box-shadow: none !important; }
+.navbar__item--social { display: list-item; padding: 1em 1.6em 1em 1.4em; border-bottom: 1px solid rgba(255,255,255,0.25); }
+.navbar__item--social .social-container--navbar { position: static !important; display: flex; flex-wrap: wrap; align-items: center; gap: 0.6em; }
+.navbar__item--social .social__text { color: white; margin: 0; }
+.navbar__item--social .social { display: flex; flex-wrap: wrap; gap: 0.5em; margin: 0; padding: 0; }
+.navbar__item--social .info-bar__logo-container { display: block; margin-top: 0.4em; }
+#navbar-button {
+  position: absolute !important; top: 16px !important; right: 16px !important; z-index: 20;
+  width: 44px; height: 44px; padding: 0; margin: 0 !important;
+  background: transparent !important; border: none !important;
+  font-size: 0;
+}
+
+@media (max-width: 768px) {
+  .header { padding-right: 4em !important; box-sizing: border-box; }
+}
+#navbar-button::before {
+  content: ""; display: block; margin: 0 auto;
+  width: 26px; height: 4px; background: currentColor; border-radius: 1px;
+  box-shadow: 0 7px 0 currentColor, 0 -7px 0 currentColor;
+}
+#navbar { display: none; }
+#navbar.hide {
+  display: block !important; box-sizing: border-box;
+  position: absolute; top: 76px; right: 16px; z-index: 19;
+  width: 16em; max-width: 90vw; max-height: 75vh; overflow-y: auto;
+  scrollbar-gutter: stable;
+  box-shadow: 0 0.25em 1em rgba(0,0,0,0.3);
+  border-radius: 0.25em;
+}
+
+#navbar.hide { display: flex !important; flex-direction: column; }
+.navbar__item--social { order: 999; }
+.navbar__item--social .info-bar__logo-container { display: block !important; }
+
+.outer-container { width: auto !important; max-width: 50em; margin: 0 auto !important; }
+.outer-page-content { width: 100% !important; display: block !important; }
+.page-content { padding-right: 0 !important; }
+
+
+
+	.hide {display:none;}
+	a,a:hover {text-decoration: none !important;color:white;}
+	a.active-tab:hover {color:#222222;}
+	.navbar {border:none;}
+
+	/* the tool itself (scoped to #main-content) */
+	/* shared widget kit for the calculator tool pages (build_tool_apps.py prepends this to each app's own CSS) */
+	.tu {margin:1em 0;--accent:#6d3fc4;--accent-dark:#4f2b93;--tint:#efe8fb;}
+	.tu *, .tu *::before, .tu *::after {box-sizing:border-box;}
+	.tu a {color:var(--accent);text-decoration:underline !important;}
+	.tu a:hover {color:var(--accent-dark);}
+	.tu button, .tu input, .tu select {font:inherit;}
+	.tu h2 {font-size:1.05em;color:#1e2733;margin:1.4em 0 0.6em;padding-bottom:0.3em;border-bottom:2px solid #efe8fb;}
+	.tu h3 {font-size:0.98em;color:#1e2733;margin:1em 0 0.4em;}
+	.tu p {line-height:1.5;margin:0.5em 0;}
+	.tu-card {background:#fff;border:1px solid #dfe4ea;border-radius:0.55em;padding:1em 1.1em;}
+	.tu-card--tint {background:#efe8fb;border-color:#efe8fb;}
+	.tu-row {display:flex;flex-wrap:wrap;gap:0.9em 1.1em;align-items:flex-end;}
+	.tu-field {display:flex;flex-direction:column;gap:0.3em;flex:1 1 11em;min-width:0;}
+	.tu-field--sm {flex:0 1 8em;}
+	.tu-field > label, .tu-label {font-size:0.75em;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:#667;}
+	.tu-input, .tu-select {width:100%;font-size:1.05em;padding:0.55em 0.65em;border:1px solid #b9c1cc;border-radius:0.4em;background:#fff;color:#222;}
+	.tu-input:focus, .tu-select:focus {outline:none;border-color:var(--accent);box-shadow:0 0 0 2px #efe8fb;}
+	.tu-input--big {font-size:1.35em;padding:0.55em 0.7em;}
+	.tu-suffix {position:relative;}
+	.tu-suffix .tu-input {padding-right:3.2em;}
+	.tu-suffix span {position:absolute;right:0.7em;top:50%;transform:translateY(-50%);font-size:0.85em;color:#667085;pointer-events:none;}
+	.tu-btn {cursor:pointer;padding:0.5em 0.95em;border-radius:0.35em;border:0.125em solid var(--accent);background:#fff;color:var(--accent);font-size:0.9em;line-height:1.1;}
+	.tu-btn:hover {background:var(--accent);color:#fff;}
+	.tu-btn--primary {background:var(--accent);color:#fff;}
+	.tu a.tu-btn--primary, .tu a.tu-btn--primary:hover {color:#fff;}   /* a link styled as the main button: ".tu a" made it accent on accent */
+	body.dark-mode .tu a.tu-btn--primary, body.dark-mode .tu a.tu-btn--primary:hover {color:#0b1416;}
+	.tu-btn--primary:hover {background:var(--accent-dark);border-color:var(--accent-dark);}
+	.tu-btn--ghost {border-color:#c3c9d2;color:#555;}
+	.tu-btn--ghost:hover {background:#eef1f5;color:#222;border-color:#c3c9d2;}
+	.tu-seg {display:inline-flex;border:1px solid #b9c1cc;border-radius:0.4em;overflow:hidden;background:#fff;}
+	.tu-seg button {cursor:pointer;border:0;background:transparent;padding:0.55em 0.9em;color:#555;font-size:0.95em;border-right:1px solid #dfe4ea;}
+	.tu-seg button:last-child {border-right:0;}
+	.tu-seg button:hover {background:#f4f6f9;}
+	.tu-seg button[aria-pressed="true"] {background:var(--accent);color:#fff;}
+	.tu-chips {display:flex;flex-wrap:wrap;gap:0.4em;margin:0.6em 0 0;}
+	.tu-chip {cursor:pointer;font-size:0.82em;padding:0.35em 0.8em;border-radius:1.2em;border:1px solid #c3c9d2;background:#fff;color:#555;}
+	.tu-chip:hover {border-color:var(--accent);color:var(--accent);}
+	.tu-chip[aria-pressed="true"] {background:var(--accent);border-color:var(--accent);color:#fff;}
+	.tu-stats {display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:0.8em;margin:1em 0;}
+	.tu-stat {background:#fff;border:1px solid #dfe4ea;border-radius:0.55em;padding:0.8em 1em;}
+	.tu-stat--hero {background:#efe8fb;border-color:#efe8fb;}
+	.tu-stat__label {font-size:0.72em;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#667;}
+	.tu-stat__value {font-size:1.7em;font-weight:700;color:#1e2733;line-height:1.2;margin:0.15em 0;word-break:break-word;}
+	.tu-stat__sub {font-size:0.85em;color:#555d6b;line-height:1.35;}
+	.tu-pos {color:#1f7a3d !important;}
+	.tu-neg {color:#b3261e !important;}
+	.tu-table-wrap {overflow-x:auto;}
+	.tu-table {width:100%;border-collapse:collapse;font-size:0.95em;}
+	.tu-table th, .tu-table td {text-align:right;padding:0.5em 0.7em;border-bottom:1px solid #e3e7ec;color:#333;white-space:nowrap;}
+	.tu-table th:first-child, .tu-table td:first-child {text-align:left;}
+	.tu-table th {font-size:0.75em;text-transform:uppercase;letter-spacing:0.03em;color:#6a7280;background:#fff;}
+	.tu-table tr.is-active td {background:#efe8fb;font-weight:700;}
+	.tu-note {font-size:0.85em;color:#6a7280;line-height:1.45;}
+	.tu-toast {position:fixed;left:50%;bottom:2em;transform:translateX(-50%) translateY(0.5em);background:#1e2733;color:#fff;padding:0.6em 1.1em;border-radius:2em;font-size:0.9em;box-shadow:0 0.4em 1.2em rgba(0,0,0,0.25);opacity:0;pointer-events:none;transition:opacity 0.15s, transform 0.15s;z-index:60;}
+	.tu-toast--show {opacity:1;transform:translateX(-50%) translateY(0);}
+	.tu-seo {margin-top:2em;border-top:1px solid #e3e3e3;padding-top:1.2em;}
+	/* SEO-HEADINGS: headlines and questions stand out from the body text (also added to built pages by add_seo_heading_style.py) */
+	body .tu-seo {font-size:1.04em;line-height:1.65;}
+	body .tu-seo h2 {font-size:1.45em;font-weight:800;line-height:1.25;margin:0 0 0.6em;color:#1e2733;border-bottom:0;padding-bottom:0;}
+	body .tu-seo h3 {font-size:1.2em;font-weight:800;line-height:1.3;margin:1.6em 0 0.5em;padding:0.15em 0 0.15em 0.65em;border-left:5px solid var(--accent,#4a6fa5);color:#1e2733;}
+	body .tu-seo h4, body .tu-seo dt {font-size:1.08em;font-weight:700;font-style:normal;line-height:1.35;margin:1.3em 0 0.3em;color:#1e2733;}
+	body .tu-seo dd {margin:0 0 0.6em;} body .tu-seo p, body .tu-seo li, body .tu-seo dd {line-height:1.65;}
+	body.dark-mode .tu-seo h2, body.dark-mode .tu-seo h3, body.dark-mode .tu-seo h4, body.dark-mode .tu-seo dt {color:#f2f2f2;}
+	.tu sup, .tu sub {font-size:0.72em !important;line-height:0;vertical-align:baseline;position:relative;} .tu sup {top:-0.5em;} .tu sub {top:0.3em;}
+	.tu div[class$="-eq"] {overflow-y:hidden;}
+	.tu-seo ul {list-style:disc;margin:0.5em 0 0.5em 1.5em;line-height:1.5;}
+	.tu-svg-line {fill:none;stroke:#1e2733;stroke-width:2;}
+	.tu-svg-accent {fill:none;stroke:var(--accent);stroke-width:3;}
+	.tu-svg-fill {fill:var(--accent);}
+	.tu-svg-tint {fill:#efe8fb;}
+	.tu-svg-text {font-size:13px;fill:#333;}
+	.tu-svg-grid {stroke:#dfe4ea;stroke-width:1;fill:none;}
+	/* selected states: the derived dark theme would darken these, so restate them for dark mode */
+	/* the dark theme lightens --accent so it reads on dark; text on filled accent surfaces then has to be dark */
+	body.dark-mode .tu .tu-seg button[aria-pressed="true"], body.dark-mode .tu .tu-chip[aria-pressed="true"], body.dark-mode .tu .uc-cat[aria-selected="true"],
+	body.dark-mode .tu .tu-btn:hover, body.dark-mode .tu .tu-btn--primary, body.dark-mode .tu .tu-btn--primary:hover {background:var(--accent);border-color:var(--accent);color:#0b1416;}
+	body.dark-mode .tu .tu-btn--ghost:hover {background:#2e2e2e;border-color:#666;color:#eee;}
+	body.dark-mode .tu .uc-cat[aria-selected="true"] span {color:#0b1416;}
+	body.dark-mode .tu .tu-svg-tint {fill:rgba(255,255,255,0.09);}
+	body.dark-mode .tu .gm-card[aria-pressed="true"] {border-color:var(--accent);background:rgba(255,255,255,0.08);}
+	/* dark mode: the tool's accent lightened (same hue) so links, outlines and the text on filled buttons keep their contrast on the dark page */
+	body.dark-mode .tu {--accent:#a88ddc !important;--accent-dark:#a88ddc !important;}
+	@media (max-width:600px) {
+		.tu-stat__value {font-size:1.45em;}
+		.tu-field--sm {flex:1 1 7em;}
+	}
+	@media print {
+		.tu-btn, .tu-chips, .tu-seg {display:none !important;}
+	}
+
+/* row layout options on the grade / GPA / weighted-average calculators (names on-off, table layout) */
+.tu .rw-bar {display:flex;gap:0.4em;flex-wrap:wrap;margin:0.5em 0 0.1em;}
+.tu .gc-n {display:none;}
+.tu [data-names="0"] .rw-name {display:none !important;}
+.tu [data-names="0"] .rw-num, .tu [data-table="1"] .rw-num {display:block !important;flex:0 0 1.7em;text-align:right;color:#8a93a0;font-size:0.85em;padding-bottom:0.7em;}
+.tu [data-table="1"] .rw-head, .tu [data-table="1"] .rw-row {display:grid !important;grid-template-columns:var(--rw-cols);gap:0.3em;align-items:center;}
+.tu [data-table="1"] .rw-head {font-size:0.68em;font-weight:700;text-transform:uppercase;letter-spacing:0.03em;color:#667;padding:0.4em 0 0.2em;border-bottom:2px solid #d5dae1;} .tu [data-table="1"] .rw-head span {text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .tu [data-table="1"] .rw-head span:first-child {text-align:right;}
+.tu [data-table="1"] .rw-row {padding:0.22em 0;border-bottom:1px solid #eceff3;}
+.tu [data-table="1"] .rw-row > * {order:0 !important;flex:none !important;margin:0 !important;min-width:0 !important;width:auto !important;}
+.tu [data-table="1"] .rw-row .rw-num {padding:0;}
+.tu [data-table="1"] .rw-f label {display:none;}
+.tu [data-table="1"] .rw-row .tu-input, .tu [data-table="1"] .rw-row .tu-select {padding:0.35em 0.2em;width:100%;min-width:0;text-align:center;}
+.tu [data-table="1"] .rw-row .rw-name .tu-input {text-align:left;padding-left:0.4em;}
+.tu [data-table="1"] .rw-del {padding:0.25em 0 !important;font-size:0.95em !important;}
+.tu [data-table="1"] .rw-pts {padding:0 !important;font-size:0.78em;text-align:center;}
+body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-mode .tu [data-table="1"] .rw-row {border-bottom-color:#333;}
+/* equation boxes typeset by main_js/mes-math.js (MathJax) */
+.tu [class$="-eq__f"].mes-tex {font-family:inherit;white-space:normal;display:inline-block;vertical-align:middle;max-width:100%;overflow-x:auto;overflow-y:hidden;}
+.tu [class$="-eq"] mjx-container {margin:0.15em 0 !important;}
+.tu [class$="-eq"] > div {margin:0.25em 0;}
+.tu [class$="-eq__n"] {vertical-align:middle;}
+
+	/* MES Notes */
+	#nt [hidden] {display:none !important;}
+	:where(#nt) :is(div, span, p, li, label, small, b, strong, em, h1, h2, h3, h4, ol, ul, section, aside, dt, dd, code, pre, blockquote, td, th) {color:inherit;}
+	#nt {--nt-bar:#f3f4f6; --nt-line:#d9dde3; --nt-side:#f7f8fa; --nt-side2:#eef0f3; --nt-sel:#e2e8f5; --nt-ink:#1d2129; --nt-muted:#5f6876; --nt-paper:#ffffff; --nt-rule:#c9dcef; --nt-card:#ffffff; --nt-hov:#e8ebf0; --nt-acc:#6d3fc4;
+		display:flex; flex-direction:column; height:var(--mes-gh, calc(100vh - 120px)); min-height:520px; border:1px solid var(--nt-line); border-radius:0.6em; overflow:hidden; background:var(--nt-side); color:var(--nt-ink); position:relative;}
+	html body.dark-mode #nt.nt {--nt-bar:#23262b; --nt-line:#3a3f47; --nt-side:#1b1d21; --nt-side2:#25282e; --nt-sel:#323a4d; --nt-ink:#e8eaee; --nt-muted:#a3abb7; --nt-paper:#1e1f22; --nt-rule:#2f3a48; --nt-card:#26292e; --nt-hov:#2e3238; --nt-acc:#b79bff;}
+	html body.dark-mode #nt.nt.nt-lightpage {--nt-paper:#ffffff; --nt-rule:#c9dcef;}
+	#nt.mes-pfill {height:100%; border-radius:0; border:0;}
+	/* toolbar */
+	#nt .nt-bar {display:flex; flex-wrap:wrap; align-items:center; gap:0.2em; padding:0.35em 0.5em; background:var(--nt-bar); border-bottom:1px solid var(--nt-line); position:relative; z-index:20;}
+	#nt .nt-b {display:inline-flex; align-items:center; justify-content:center; gap:0.25em; min-width:2.2em; min-height:2.2em; padding:0 0.45em; border:1px solid transparent; border-radius:0.4em; background:none; color:var(--nt-ink); font:inherit; font-size:0.92em; cursor:pointer; white-space:nowrap; position:relative;}
+	#nt .nt-b:hover, #nt .nt-b:focus-visible {background:var(--nt-hov);}
+	#nt .nt-b[aria-pressed="true"], #nt .nt-b.is-on {background:var(--nt-sel); border-color:var(--nt-acc);}
+	#nt .nt-sep {width:1px; align-self:stretch; background:var(--nt-line); margin:0.2em 0.25em;}
+	#nt .nt-grow {flex:1 1 0;}
+	#nt .nt-tools, #nt .nt-pens, #nt .nt-fmt, #nt .nt-zoom, #nt .nt-penopt {display:inline-flex; flex-wrap:wrap; align-items:center; gap:0.15em;}
+	#nt .nt-penopt {position:fixed; top:0; left:0; z-index:65; max-width:calc(100vw - 12px); padding:0.3em 0.45em; background:var(--nt-card); border:1px solid var(--nt-line); border-radius:0.5em; box-shadow:0 0.4em 1.2em rgba(0,0,0,0.2);}
+	#nt .nt-pen {width:2.4em;}
+	#nt .nt-pen i {display:block; width:1.5em; height:1.5em; border-radius:50%; border:2px solid rgba(0,0,0,0.15); box-sizing:border-box;}
+	#nt .nt-pen.is-hl i {border-radius:0.25em; opacity:0.75;}
+	#nt .nt-pen.is-hl {margin-left:0.25em; border-left:1px solid var(--nt-line); border-radius:0 0.4em 0.4em 0; padding-left:0.3em;}
+	#nt .nt-pen.is-hl + .nt-pen.is-hl {margin-left:0; border-left:0; padding-left:0;}
+	#nt .nt-hlico {display:block; line-height:0;}
+	#nt .nt-pen.is-hl.is-on .nt-hlico {outline:2px solid var(--nt-acc); outline-offset:2px; border-radius:0.3em;}
+	#nt .nt-pen.is-on i {box-shadow:0 0 0 2px var(--nt-bar), 0 0 0 4px var(--nt-acc);}
+	#nt .nt-swatches {display:inline-flex; gap:0.15em; flex-wrap:wrap;}
+	#nt .nt-sw {width:1.4em; height:1.4em; border-radius:50%; border:2px solid rgba(0,0,0,0.2); padding:0; cursor:pointer;}
+	#nt .nt-sw.is-on {box-shadow:0 0 0 2px var(--nt-bar), 0 0 0 4px var(--nt-acc);}
+	#nt .nt-swc {position:relative; overflow:hidden; background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);}
+	#nt .nt-swc input, #nt .nt-colb input {position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100%;}
+	#nt .nt-mini {display:inline-flex; align-items:center; gap:0.3em; font-size:0.85em; margin-left:0.3em;}
+	#nt .nt-mini input[type=range] {width:6em;}
+	#nt .nt-sel {font:inherit; font-size:0.88em; padding:0.25em 0.3em; border:1px solid var(--nt-line); border-radius:0.35em; background:var(--nt-card); color:var(--nt-ink); max-width:9em;}
+	#nt .nt-zv {min-width:3.6em; font-variant-numeric:tabular-nums;}
+	#nt input.nt-zv {width:4.3em; text-align:center; font:inherit; color:var(--nt-ink); background:var(--nt-card); cursor:text;}
+	#nt input.nt-zv:focus {outline:2px solid var(--nt-acc); outline-offset:0;}
+	/* record window: the microphone / file lists show their whole text */
+	#nt .nt-pop .nt-sel {max-width:none; flex:1 1 12em; min-width:0;}
+	#nt .nt-pop .nt-poprow .nt-plab {flex:0 0 auto;}
+	/* the page's date and time: a button that opens date + time boxes */
+	#nt .nt-dtbtn {display:inline-flex; gap:2em; background:none; border:1px solid transparent; border-radius:0.35em; padding:0.1em 0.35em; margin-left:-0.35em; font:inherit; color:inherit; cursor:pointer;}
+	#nt .nt-dtbtn:hover, #nt .nt-dtbtn:focus-visible {border-color:var(--nt-line); background:var(--nt-hov);}
+	#nt .nt-dted {display:inline-flex; flex-wrap:wrap; align-items:center; gap:0.4em;}
+	#nt .nt-dted input {font:inherit; font-size:13px; padding:0.15em 0.3em; border:1px solid var(--nt-line); border-radius:0.35em; background:var(--nt-card); color:var(--nt-ink);}
+	html body.dark-mode #nt .nt-dted input {color-scheme:dark;}
+	#nt .nt-dted .nt-b {font-size:12.5px;}
+	#nt .nt-destb {border-color:var(--nt-acc);}
+	#nt .nt-rdir {margin:0.5em 0; padding:0.5em 0.7em; border:1px solid var(--nt-line); border-left:4px solid var(--nt-acc); border-radius:0.45em; background:var(--nt-hov); color:var(--nt-ink); overflow-wrap:anywhere;}
+	#nt .nt-rdir[hidden] {display:none;}
+	#nt .nt-rdir .nt-rdirt, #nt .nt-rdir .nt-rdirt b {color:var(--nt-ink); font-size:1em;}
+	#nt .nt-rdir .nt-rdirt b {font-weight:700;}
+	#nt .nt-rdir .nt-rdirl {color:var(--nt-muted); font-size:0.85em; margin-top:0.2em;}
+	#nt .nt-rdir .nt-rdirl:empty {display:none;}
+	#nt .nt-rto.is-bad {color:#c62828; font-weight:600;} html body.dark-mode #nt .nt-rto.is-bad {color:#ff9d94;}
+	#nt .nt-rto.is-ok {color:#1c6b34;} html body.dark-mode #nt .nt-rto.is-ok {color:#8fd6a4;}
+	/* recordings list in the record window */
+	#nt .nt-rhead {display:flex; justify-content:space-between; align-items:center; gap:0.5em; margin-top:0.8em;}
+	#nt .nt-rhead .nt-h3 {margin:0;}
+	#nt .nt-rnow {margin:0.4em 0 0.3em; font-weight:600; font-size:0.92em; overflow-wrap:anywhere;}
+	#nt .nt-rplayer[hidden] {display:none;}
+	#nt .nt-rtools {display:flex; flex-wrap:wrap; align-items:center; gap:0.5em; margin:0.8em 0 0.4em;}
+	#nt .nt-rtools .nt-sel {flex:0 1 auto;}
+	#nt .nt-rq {flex:1 1 10em; min-width:0; font:inherit; font-size:0.88em; padding:0.25em 0.45em; border:1px solid var(--nt-line); border-radius:0.35em; background:var(--nt-card); color:var(--nt-ink);}
+	#nt .nt-rlist {display:flex; flex-direction:column; gap:0.3em;}
+	#nt .nt-rgrp {font-size:0.8em; font-weight:600; color:var(--nt-muted); margin:0.6em 0 0.1em; display:flex; gap:0.5em; align-items:baseline;}
+	#nt .nt-rgrp button {background:none; border:0; padding:0; color:var(--nt-acc); cursor:pointer; font:inherit; font-weight:400;}
+	#nt .nt-ritem {display:flex; align-items:center; gap:0.35em; border:1px solid var(--nt-line); border-radius:0.45em; padding:0.3em 0.4em; background:var(--nt-card);}
+	#nt .nt-ritem.is-on {border-color:var(--nt-acc); background:var(--nt-sel);}
+	#nt .nt-ritem.is-drag {opacity:0.55;}
+	#nt .nt-rgrip {cursor:grab; touch-action:none; color:var(--nt-muted); padding:0 0.15em; user-select:none;}
+	#nt .nt-rmain {flex:1; min-width:0; display:flex; flex-direction:column; gap:0.1em;}
+	#nt .nt-rname {font:inherit; font-size:0.9em; border:1px solid transparent; border-radius:0.3em; padding:0.1em 0.3em; background:transparent; color:var(--nt-ink); min-width:0; width:100%;}
+	#nt .nt-rname:hover, #nt .nt-rname:focus {border-color:var(--nt-line); background:var(--nt-paper);}
+	#nt .nt-rmeta {font-size:0.76em; color:var(--nt-muted); padding-left:0.35em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+	#nt .nt-ritem .nt-b {padding:0.15em 0.35em; font-size:0.85em;}
+	#nt .nt-rempty {color:var(--nt-muted); font-size:0.88em; margin:0.3em 0;}
+	#nt .nt-rec {color:#d11d1d; font-weight:600;}
+	#nt .nt-b.nt-needcloud {color:var(--nt-acc); font-weight:600; box-shadow:inset 0 0 0 1.5px var(--nt-acc);}
+	html body.dark-mode #nt .nt-rec {color:#ff6b6b;}
+	#nt .nt-recbar {display:inline-flex; align-items:center; gap:0.3em; padding:0 0.3em; border-radius:0.4em; background:#fde8e8; color:#8c1111;}
+	html body.dark-mode #nt .nt-recbar {background:#4a1c1c; color:#ffd2d2;}
+	#nt .nt-recdot {width:0.7em; height:0.7em; border-radius:50%; background:#e11; animation:ntblink 1s infinite;}
+	#nt .nt-recbar.is-paused .nt-recdot {animation:none; background:#999;}
+	@keyframes ntblink {50% {opacity:0.2;}}
+	#nt .nt-dd {position:relative;}
+	#nt .nt-menu {position:absolute; left:0; top:100%; z-index:60; margin-top:0.25em; min-width:15em; max-width:24em; max-height:70vh; overflow:auto; background:var(--nt-card); color:var(--nt-ink); border:1px solid var(--nt-line); border-radius:0.5em; box-shadow:0 0.6em 1.6em rgba(0,0,0,0.22); padding:0.35em; display:flex; flex-direction:column;}
+	#nt .nt-menu--r {left:auto; right:0;}
+	#nt .nt-menu.nt-fixed {position:fixed; right:auto; margin-top:0; max-width:min(24em, calc(100vw - 12px));}
+	#nt .nt-menu > button {text-align:left; background:none; border:0; padding:0.55em 0.7em; border-radius:0.35em; cursor:pointer; font:inherit; font-size:0.93em; color:var(--nt-ink);}
+	#nt .nt-menu > button:hover, #nt .nt-menu > button:focus-visible {background:var(--nt-hov);}
+	#nt .nt-menu .nt-danger {color:#b3261e;}
+	html body.dark-mode #nt .nt-menu .nt-danger {color:#ff8a80;}
+	#nt .nt-mh {font-size:0.76em; text-transform:uppercase; letter-spacing:0.05em; color:var(--nt-muted); padding:0.6em 0.7em 0.2em;}
+	#nt .nt-state {font-size:0.85em; color:var(--nt-muted); padding:0.4em 0.7em;}
+	#nt .nt-cloudrow {display:flex; flex-wrap:wrap; gap:0.4em; padding:0.2em 0.6em 0.4em;}
+	#nt .nt-chk {display:flex; gap:0.5em; align-items:flex-start; padding:0.35em 0.7em; font-size:0.92em; cursor:pointer;}
+	#nt .nt-chk input {margin-top:0.2em;}
+	#nt .nt-seg {display:inline-flex; flex-wrap:wrap; border:1px solid var(--nt-line); border-radius:0.45em; overflow:hidden; margin:0.2em 0.6em;}
+	#nt .nt-seg button {border:0; background:var(--nt-card); color:var(--nt-ink); padding:0.45em 0.8em; font:inherit; font-size:0.9em; cursor:pointer; border-right:1px solid var(--nt-line);}
+	#nt .nt-seg button:last-child {border-right:0;}
+	#nt .nt-seg button.is-on {background:var(--nt-acc); color:#fff;}
+	html body.dark-mode #nt.nt .nt-seg button.is-on {color:#17181b;}
+	/* body */
+	#nt .nt-body {flex:1 1 0; display:flex; min-height:0; position:relative;}
+	#nt .nt-side {width:var(--nt-sw, 13.5em); flex:none; display:flex; flex-direction:column; background:var(--nt-side); border-right:1px solid var(--nt-line); position:relative; min-height:0;}
+	#nt .nt-pagesp {width:var(--nt-pw, 15em); flex:none; display:flex; flex-direction:column; background:var(--nt-side2); border-right:1px solid var(--nt-line); position:relative; min-height:0;}
+	#nt.nt-nopanes .nt-side, #nt.nt-nopanes .nt-pagesp {display:none;}
+	#nt.nt-noside .nt-side, #nt.nt-nopages .nt-pagesp {display:none;}
+	/* the button that shrinks the toolbar to one row and brings the rest back: always the first thing in the bar */
+	/* the screen is still shared: one press records it again */
+	#nt .nt-recquick {display:inline-flex; align-items:center; border-radius:0.45em; background:#dc2626;}
+	#nt .nt-recquick .nt-b {color:#fff; font-weight:600;} #nt .nt-recquick .nt-b:hover, #nt .nt-recquick .nt-b:focus-visible {background:#b01c1c;}
+	#nt #nt-recunshare {min-width:1.8em; border-left:1px solid rgba(255,255,255,0.4); border-radius:0 0.4em 0.4em 0;}
+	#nt .nt-barbtn {order:-2; border-color:var(--nt-acc); background:var(--nt-sel); font-weight:600; padding:0 0.7em; margin-right:0.25em;}
+	#nt .nt-barbtn:hover, #nt .nt-barbtn:focus-visible {background:var(--nt-hov); box-shadow:0 0 0 1px var(--nt-acc);}
+	/* small toolbar: one row (it scrolls sideways when the window is narrow) with undo, pens, text, insert and record */
+	#nt.nt-nobar .nt-bar {flex-wrap:nowrap; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; padding:0.2em 0.5em;} /* no scroll bar: it would change the height, and so the filmed page, when a recording starts (the wheel scrolls it) */
+	#nt.nt-nobar .nt-bar > *, #nt.nt-nobar .nt-tools, #nt.nt-nobar .nt-pens, #nt.nt-nobar .nt-fmt {flex:none; flex-wrap:nowrap;}
+	#nt.nt-nobar .nt-bar > .nt-grow {flex:1 1 0;}
+	#nt.nt-nobar .nt-bar > .nt-penopt {flex-wrap:wrap;}
+	#nt.nt-nobar .nt-barbtn {position:sticky; left:0; z-index:2;}
+	#nt.nt-nobar .nt-recbar {order:-1;}
+	/* the main tools come first, everything else follows further right in the same row; the saved status, Record and the
+	   scroll arrow are last in the row and pinned to its right end, so they never scroll away (right offsets: pinBar() in app.js) */
+	#nt.nt-nobar .nt-fmt, #nt.nt-nobar .nt-bar > .nt-dd:has(#nt-filebtn) {display:contents;} /* so each button in them can be ordered (the saved status is inside the Open / Save group) */
+	#nt.nt-nobar .nt-fmt > *, #nt.nt-nobar .nt-bar > .nt-dd > * {flex:none;}
+	#nt.nt-nobar .nt-fmt :is([data-cmd="strikeThrough"], [data-cmd="superscript"], [data-cmd="subscript"], [data-cmd="removeFormat"]) {order:1;}
+	#nt.nt-nobar #nt-filebtn, #nt.nt-nobar .mcl-asw, #nt.nt-nobar .mcl-btn {order:2;}
+	#nt.nt-nobar :is(#nt-panes, #nt-tocbtn, .nt-zoom), #nt.nt-nobar .nt-bar > .nt-dd:has(#nt-viewbtn) {order:3;}
+	#nt.nt-nobar :is(#nt-keysbtn, #nt-helpbtn, .mes-pbtns) {order:4;}
+	#nt.nt-nobar .mes-pbtns {flex-wrap:nowrap;}
+	#nt.nt-nobar #nt-tocbtn + .nt-sep {display:none;}
+	#nt.nt-nobar .nt-bar > .nt-grow {order:7;}
+	#nt.nt-nobar .mcl-chip {order:8;}
+	#nt.nt-nobar :is(#nt-recbtn, #nt-recquick) {order:9;}
+	#nt.nt-nobar #nt-barmore {order:10; border-color:var(--nt-line); font-weight:700;}
+	#nt.nt-nobar :is(.mcl-chip, #nt-recbtn, #nt-recquick, #nt-barmore) {position:sticky; right:0; z-index:2; box-shadow:0 0 0 0.2em var(--nt-bar);}
+	#nt.nt-nobar :is(#nt-recbtn, #nt-barmore) {background:var(--nt-card);}
+	#nt.nt-nobar #nt-recbtn {border-color:var(--nt-line);}
+	#nt:not(.nt-nobar) #nt-barmore {display:none;}
+	#nt.nt-nobar .nt-tools .nt-lbl {display:none;}
+	@media (max-width:1850px) {#nt.nt-nobar.nt-recording :is(.nt-recsecb, #nt-insbtn) .nt-lbl {display:none;}}
+	#nt.nt-nobar .nt-barbtn {box-shadow:-0.6em 0 0 var(--nt-bar), 0.2em 0 0 var(--nt-bar);} /* cover what scrolls past the ends */
+	#nt.nt-nobar #nt-barmore {box-shadow:0 0 0 0.2em var(--nt-bar), 0.6em 0 0 var(--nt-bar);}
+	@media (max-width:760px) {#nt.nt-nobar .mcl-chip {width:2.3em; padding:0.3em 0 0.3em 0.65em; text-align:left; text-overflow:clip;}} /* phones: only its ✓ or ● */
+	/* its own stacking context, so Element Capture can film just the page */
+	#nt .nt-stage {isolation:isolate;}
+	#nt .nt-szh {display:inline-flex; max-width:100%; color:var(--nt-ink); margin-left:0.3em;}
+	#nt .nt-fszmenu {padding:0.6em 0.7em; color:var(--nt-ink);}
+	#nt .nt-fszmenu .mes-size {max-width:min(22em, 88vw);}
+	#nt .nt-pohide {font-size:0.85em; opacity:0.75;}
+	#nt .nt-pohide:hover {opacity:1;}
+	#nt .nt-phead #nt-showside[hidden] {display:none;}
+	#nt .nt-phead #nt-sechead {flex:1; min-width:0;}
+	#nt .nt-mnote {margin:0.2em 0.8em 0.5em; font-size:0.8em; max-width:24em;}
+	#nt .nt-scroll {touch-action:pan-x pan-y;}
+	#nt .nt-ask {position:absolute; left:50%; top:4.5em; transform:translateX(-50%); z-index:90; width:min(30em, calc(100% - 1.5em));}
+	#nt .nt-ask .nt-askin {width:100%; box-sizing:border-box; padding:0.45em 0.6em; border:1px solid var(--nt-line); border-radius:0.4em; background:var(--nt-paper); color:var(--nt-ink); font:inherit; margin:0.3em 0 0.6em;}
+	#nt .nt-ask .nt-asktext {margin:0.2em 0 0.4em; color:var(--nt-ink);}
+	#nt .nt-dangerbtn {background:#c62828; color:#fff; border-color:#c62828;}
+	#nt .nt-keys {margin:0.5em 0; border:1px solid var(--nt-line); border-radius:0.5em; padding:0.3em 0.6em;}
+	#nt .nt-keys summary {cursor:pointer; font-weight:600; padding:0.2em 0;}
+	#nt .nt-keyrow {display:flex; flex-wrap:wrap; align-items:center; gap:0.4em; padding:0.25em 0; border-top:1px solid var(--nt-line);}
+	#nt .nt-keyrow > span {flex:1 1 14em; min-width:0;}
+	#nt .nt-kname {min-width:5.5em; text-align:center; padding:0.15em 0.5em; border:1px solid var(--nt-line); border-radius:0.35em; background:var(--nt-side2); color:var(--nt-ink); font:inherit; font-size:0.85em; font-weight:700;}
+	#nt .nt-pckey {margin:0.7em 0;}
+	#nt .nt-kname.is-off {font-weight:400; color:var(--nt-muted);}
+	#nt .nt-book {position:relative; padding:0.5em 0.5em 0.3em;}
+	#nt .nt-bookbtn {display:flex; align-items:center; gap:0.5em; width:100%; background:none; border:1px solid transparent; border-radius:0.4em; padding:0.4em 0.5em; font:inherit; font-weight:700; color:var(--nt-ink); cursor:pointer; text-align:left;}
+	#nt .nt-bookbtn:hover {background:var(--nt-hov);}
+	#nt .nt-bookbtn span:nth-child(2) {flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+	#nt .nt-bookdot {width:0.9em; height:1.15em; border-radius:0.15em; flex:none;}
+	#nt .nt-search {margin:0 0.5em 0.4em; padding:0.45em 0.6em; border:1px solid var(--nt-line); border-radius:0.4em; background:var(--nt-card); color:var(--nt-ink); font:inherit; font-size:0.9em; min-width:0;}
+	#nt .nt-secs, #nt .nt-plist {flex:1 1 0; overflow:auto; min-height:0; padding:0.1em 0.3em 0.5em;}
+	#nt .nt-sec, #nt .nt-pg {display:flex; align-items:center; gap:0.55em; width:100%; text-align:left; background:none; border:0; border-radius:0.35em; padding:0.5em 0.55em; font:inherit; font-size:0.92em; color:var(--nt-ink); cursor:pointer; user-select:none;}
+	#nt .nt-sec:hover, #nt .nt-pg:hover {background:var(--nt-hov);}
+	#nt .nt-sec.is-on, #nt .nt-pg.is-on {background:var(--nt-sel); font-weight:600;}
+	#nt .nt-sec i {width:0.45em; height:1.3em; border-radius:0.15em; flex:none;}
+	#nt .nt-sec span, #nt .nt-pg span {overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1;}
+	#nt .nt-pg[data-lv="1"] {padding-left:1.6em;}
+	#nt .nt-pg[data-lv="2"] {padding-left:2.7em;}
+	#nt .nt-pg small {color:var(--nt-muted); font-size:0.78em; display:block; white-space:normal; font-weight:400;}
+	#nt .nt-pg.nt-res {flex-direction:column; align-items:flex-start; gap:0.15em;}
+	#nt .nt-pg.nt-res span {white-space:normal;}
+	#nt .nt-drag-over {box-shadow:inset 0 2px 0 var(--nt-acc);}
+	#nt .nt-add {margin:0.3em 0.5em 0.6em; background:none; border:1px dashed var(--nt-line); border-radius:0.4em; padding:0.45em; color:var(--nt-muted); font:inherit; font-size:0.9em; cursor:pointer;}
+	#nt .nt-add:hover {color:var(--nt-ink); background:var(--nt-hov);}
+	#nt .nt-phead {display:flex; align-items:center; justify-content:space-between; gap:0.4em; padding:0.55em 0.5em 0.35em 0.8em; font-weight:700; font-size:0.92em;}
+	#nt .nt-phead span {overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+	#nt .nt-addp {font-weight:600; color:var(--nt-acc);}
+	/* stage + page */
+	#nt .nt-stage {flex:1 1 0; position:relative; min-width:0; background:var(--nt-paper); overflow:hidden;}
+	#nt .nt-scroll {position:absolute; inset:0; overflow:auto; overscroll-behavior:contain;}
+	#nt .nt-sizer {position:relative;}
+	#nt .nt-page {position:absolute; left:0; top:0; transform-origin:0 0; background:var(--nt-paper); color:var(--nt-ink);}
+	#nt .nt-page.bg-lines {background-image:linear-gradient(var(--nt-rule) 1px, transparent 1px); background-size:100% 32px; background-position:0 31px;}
+	#nt .nt-page.bg-grid {background-image:linear-gradient(var(--nt-rule) 1px, transparent 1px), linear-gradient(90deg, var(--nt-rule) 1px, transparent 1px); background-size:32px 32px;}
+	#nt .nt-page.bg-dots {background-image:radial-gradient(var(--nt-rule) 1.5px, transparent 1.6px); background-size:32px 32px;}
+	#nt .nt-head {position:absolute; left:48px; top:22px; width:640px;}
+	#nt .nt-title {width:100%; border:0; border-bottom:1px solid var(--nt-line); background:transparent; color:var(--nt-ink); font:inherit; font-size:26px; font-weight:400; padding:0.1em 0 0.2em; outline:none;}
+	#nt .nt-title:focus {border-bottom-color:var(--nt-acc);}
+	#nt .nt-date {font-size:12.5px; color:var(--nt-muted); margin-top:0.35em; display:flex; gap:2em;}
+	#nt .nt-ink {position:absolute; left:0; top:0; pointer-events:none; z-index:3;}
+	#nt .nt-live {z-index:4;}
+	#nt .nt-page {cursor:text;}
+	#nt.nt-inking .nt-page {cursor:crosshair; touch-action:none;}
+	#nt.nt-penhover .nt-page {touch-action:none;}
+	#nt.nt-inking .nt-blk, #nt.nt-inking .nt-head {pointer-events:none;}
+	#nt.nt-hand .nt-page, #nt.nt-hand .nt-blk {cursor:grab;}
+	#nt.nt-hand .nt-blk, #nt.nt-hand .nt-head {pointer-events:none;}
+	#nt.nt-hidecur .nt-page {cursor:none;}
+	/* blocks */
+	#nt .nt-blk {position:absolute; min-width:20px; border:1px solid transparent; border-radius:3px;}
+	#nt .nt-blk:hover {border-color:var(--nt-line);}
+	#nt .nt-blk.is-focus, #nt .nt-blk.is-sel {border-color:var(--nt-acc);}
+	#nt .nt-bh {position:absolute; left:-1px; right:-1px; top:-22px; height:21px; display:none; align-items:center; gap:2px; background:var(--nt-side2); border:1px solid var(--nt-line); border-bottom:0; border-radius:4px 4px 0 0; font-size:11px;}
+	#nt .nt-blk:hover > .nt-bh, #nt .nt-blk.is-focus > .nt-bh, #nt .nt-blk.is-sel > .nt-bh {display:flex;}
+	#nt .nt-bh .nt-mv {flex:1; height:100%; cursor:move; padding-left:4px; color:var(--nt-muted); line-height:20px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; touch-action:none;}
+	#nt .nt-bh button {white-space:nowrap; border:0; background:none; color:var(--nt-ink); cursor:pointer; font-size:12px; padding:0 5px; height:100%;}
+	#nt .nt-bh button:hover {background:var(--nt-hov);}
+	#nt .nt-bw {position:absolute; right:-6px; top:0; bottom:0; width:10px; cursor:ew-resize; touch-action:none; display:none;}
+	#nt .nt-bc {position:absolute; right:-7px; bottom:-7px; width:13px; height:13px; border-radius:50%; background:var(--nt-acc); border:2px solid var(--nt-paper); cursor:nwse-resize; touch-action:none; display:none;}
+	#nt .nt-blk:hover > .nt-bw, #nt .nt-blk.is-focus > .nt-bw, #nt .nt-blk:hover > .nt-bc, #nt .nt-blk.is-sel > .nt-bc {display:block;}
+	#nt .nt-lzico {vertical-align:-0.35em; filter:drop-shadow(0 0 2px rgba(255,40,40,0.55));}
+	#nt .mes-size.is-time .mz-dot {display:none;}
+	/* a picture that was clicked: frame, four corner grips and (inside a text) a small bar */
+	#nt .nt-blk.is-pic {border-color:var(--nt-acc);} #nt .nt-blk.is-pic > .nt-bh {display:flex;} #nt .nt-blk.is-pic > .nt-bc {display:none;}
+	#nt #nt-undo:disabled, #nt #nt-redo:disabled {opacity:0.35;cursor:default;}
+	#nt .nt-tx img {cursor:pointer;} #nt img.nt-im {cursor:move;}
+	#nt .nt-picsel {position:absolute; z-index:2; pointer-events:none; outline:2px solid var(--nt-acc);}
+	#nt .nt-picsel[hidden], #nt .nt-picbar[hidden] {display:none;}
+	#nt.nt-inking:not(.nt-mtype) .nt-picsel, #nt.nt-hand .nt-picsel {display:none;}
+	#nt .nt-picg {position:absolute; width:14px; height:14px; border-radius:50%; background:var(--nt-acc); border:2px solid #fff; pointer-events:auto; touch-action:none;}
+	#nt .nt-picg::after {content:""; position:absolute; inset:-9px;}   /* easier to hit with a finger */
+	#nt .nt-picg--nw {left:-8px; top:-8px; cursor:nwse-resize;} #nt .nt-picg--se {right:-8px; bottom:-8px; cursor:nwse-resize;}
+	#nt .nt-picg--ne {right:-8px; top:-8px; cursor:nesw-resize;} #nt .nt-picg--sw {left:-8px; bottom:-8px; cursor:nesw-resize;}
+	#nt .nt-picbar {position:absolute; right:14px; top:8px; display:flex; gap:4px; pointer-events:auto;}
+	#nt .nt-picbar button {font:inherit; font-size:12.5px; padding:0.25em 0.6em; border:1px solid var(--nt-line); border-radius:0.4em; background:var(--nt-card); color:var(--nt-ink); cursor:pointer; white-space:nowrap;}
+	#nt .nt-picbar button:hover {background:var(--nt-hov);}
+	#nt .nt-tx {outline:none; padding:3px 6px; min-height:1.5em; font-size:16px; line-height:1.45; word-wrap:break-word; overflow-wrap:anywhere; color:var(--nt-ink);}
+	#nt .nt-tx h1 {font-size:1.7em; margin:0.2em 0;} #nt .nt-tx h2 {font-size:1.4em; margin:0.2em 0;} #nt .nt-tx h3 {font-size:1.2em; margin:0.2em 0;}
+	#nt .nt-tx ul, #nt .nt-tx ol {margin:0.1em 0; padding-left:1.6em;}
+	/* the site's reset takes the bullets and numbers off every list: give them back inside text boxes */
+	#nt .nt-tx ul {list-style:disc outside;} #nt .nt-tx ul ul {list-style-type:circle;} #nt .nt-tx ul ul ul {list-style-type:square;}
+	#nt .nt-tx ol {list-style:decimal outside;} #nt .nt-tx ol ol {list-style-type:lower-alpha;} #nt .nt-tx ol ol ol {list-style-type:lower-roman;}
+	#nt .nt-tx li {display:list-item; margin:0.05em 0;}
+	#nt .nt-tx li::marker {color:var(--nt-ink);}
+	#nt .nt-tx p {margin:0;}
+	#nt .nt-tx pre {background:var(--nt-side2); padding:0.4em 0.6em; border-radius:0.3em; white-space:pre-wrap; font-size:0.9em;}
+	#nt .nt-tx a {color:#2563eb; text-decoration:underline;}
+	html body.dark-mode #nt:not(.nt-lightpage) .nt-tx a {color:#7fb2ff;}
+	#nt .nt-tx a * {color:inherit !important;}
+	#nt .nt-tx img {max-width:100%; height:auto;}
+	#nt .nt-tx table {border-collapse:collapse;} #nt .nt-tx td, #nt .nt-tx th {border:1px solid var(--nt-line); padding:0.2em 0.5em;}
+	html body.dark-mode #nt:not(.nt-lightpage) .nt-tx [style*="color: rgb(0, 0, 0)"], html body.dark-mode #nt:not(.nt-lightpage) .nt-tx font[color="#000000"] {color:var(--nt-ink) !important;}
+	#nt .nt-blk img.nt-im, #nt .nt-blk video {display:block; width:100%; height:100%; object-fit:contain; border-radius:2px;}
+	#nt .nt-emb iframe {display:block; width:100%; height:100%; border:0; border-radius:4px; background:#000;}
+	#nt .nt-card {display:flex; gap:0.7em; align-items:center; padding:0.7em 0.8em; border:1px solid var(--nt-line); border-radius:0.5em; background:var(--nt-card); text-decoration:none; color:var(--nt-ink);}
+	#nt .nt-card b {display:block;} #nt .nt-card small {color:var(--nt-muted); word-break:break-all;}
+	#nt .nt-card .nt-cico {font-size:1.6em;}
+	#nt .nt-math {font-size:20px; padding:6px 10px; overflow:auto; cursor:pointer; color:var(--nt-ink);}
+	#nt .nt-math svg {max-width:100%;}
+	#nt mjx-container, #nt mjx-container * {color:inherit;}
+	/* overlays */
+	#nt .nt-cursor {position:absolute; z-index:6; pointer-events:none; border-radius:50%; transform:translate(-50%,-50%); border:2px solid #fff; box-shadow:0 0 0 1px rgba(0,0,0,0.6), 0 0 6px rgba(0,0,0,0.35);}
+	#nt .nt-cursor.is-big {width:26px !important; height:26px !important; background:rgba(255,214,0,0.35) !important; border-color:rgba(255,170,0,0.9);}
+	#nt .nt-cam {position:absolute; right:18px; bottom:18px; width:190px; height:190px; border-radius:50%; overflow:hidden; z-index:7; box-shadow:0 4px 18px rgba(0,0,0,0.4); border:3px solid #fff; cursor:move; touch-action:none;}
+	#nt .nt-cam video {width:100%; height:100%; object-fit:cover; transform:scaleX(-1);}
+	#nt .nt-count {position:absolute; inset:0; z-index:8; display:flex; align-items:center; justify-content:center; font-size:110px; font-weight:800; color:#fff; text-shadow:0 4px 24px rgba(0,0,0,0.6); background:rgba(0,0,0,0.18); pointer-events:none;}
+	#nt .nt-selbar {position:absolute; z-index:8; display:flex; gap:0.2em; background:var(--nt-card); border:1px solid var(--nt-line); border-radius:0.45em; padding:0.2em; box-shadow:0 4px 14px rgba(0,0,0,0.2);}
+	/* popups */
+	#nt .nt-pop {position:absolute; z-index:70; top:3.4em; right:0.6em; width:min(30em, calc(100% - 1.2em)); max-height:calc(100% - 4em); overflow:auto; background:var(--nt-card); color:var(--nt-ink); border:1px solid var(--nt-line); border-radius:0.7em; box-shadow:0 1em 2.5em rgba(0,0,0,0.28); padding:0.8em 1em 1em;}
+	#nt .nt-pop.nt-pop--full {width:calc(100% - 1.2em);}
+	#nt .nt-pop--wide {width:min(52em, calc(100% - 1.2em));}
+	#nt .nt-pophead {display:flex; justify-content:space-between; align-items:center; gap:0.5em; margin-bottom:0.4em;}
+	#nt .nt-pophead h2 {font-size:1.2em; margin:0;}
+	#nt .nt-h3 {font-size:1.02em; margin:0.6em 0 0.3em;}
+	#nt .nt-poprow {display:flex; flex-wrap:wrap; align-items:center; gap:0.5em; margin:0.5em 0;}
+	#nt .nt-plab {font-weight:600; font-size:0.92em; min-width:7.5em;}
+	#nt .nt-pop .nt-chk {padding:0.3em 0;}
+	#nt .nt-pop .nt-seg {margin:0;}
+	#nt .nt-meter {border-radius:4px; background:var(--nt-side2);}
+	#nt .nt-popacts {display:flex; flex-wrap:wrap; align-items:center; gap:0.5em; margin-top:0.7em;}
+	/* the recording window: its size is the person's (drag an edge), two columns when wide, or the whole browser window */
+	#nt .nt-recp {width:min(var(--nt-rw, 30em), calc(100% - 1.2em)); height:var(--nt-rh, auto); padding:0; overflow:hidden; display:flex; flex-direction:column;}
+	#nt .nt-recp.nt-pop--full {width:calc(100% - 1.2em);}
+	#nt .nt-recp.nt-pop--max {position:fixed; inset:0; width:auto; height:auto; max-height:none; border:0; border-radius:0; z-index:2147483000;}
+	#nt .nt-recscroll {flex:1 1 auto; min-height:0; overflow:auto; padding:0.8em 1em 1em;}
+	#nt .nt-recheadb {display:inline-flex; flex-wrap:wrap; justify-content:flex-end; align-items:center; gap:0.2em;}
+	#nt .nt-recheadb .nt-b {font-size:0.85em; border-color:var(--nt-line); text-decoration:none !important; color:var(--nt-ink);}
+	#nt .nt-recp.is-wide .nt-reccols {display:grid; grid-template-columns:minmax(20em, 2fr) minmax(0, 3fr); gap:1.6em; align-items:start;}
+	#nt .nt-recp.is-wide .nt-rhead {margin-top:0;}
+	#nt .nt-reccol {min-width:0;}
+	#nt .nt-rz {position:absolute; z-index:3; touch-action:none;}
+	#nt .nt-rz--l {left:0; top:0; bottom:14px; width:8px; cursor:ew-resize;}
+	#nt .nt-rz--b {left:14px; right:0; bottom:0; height:8px; cursor:ns-resize;}
+	#nt .nt-rz--c {left:0; bottom:0; width:20px; height:20px; cursor:nesw-resize; background:linear-gradient(45deg, var(--nt-muted) 0 2px, transparent 2px 5px, var(--nt-muted) 5px 7px, transparent 7px 10px, var(--nt-muted) 10px 12px, transparent 12px); opacity:0.7; border-radius:0 0 0 0.6em;}
+	#nt .nt-rz--l:hover, #nt .nt-rz--b:hover {background:var(--nt-acc); opacity:0.45;}
+	#nt .nt-rz--c:hover, #nt .nt-rz--c:focus-visible {opacity:1; outline:2px solid var(--nt-acc); outline-offset:-2px;}
+	#nt .nt-pop--max .nt-rz {display:none;}
+	/* versions and trash */
+	#nt .nt-histp {width:min(76em, calc(100% - 1.2em)); height:calc(100% - 4em); overflow:hidden; display:flex; flex-direction:column;}
+	#nt .nt-histp[hidden] {display:none;}
+	#nt .nt-histp.nt-pop--max {position:fixed; inset:0; width:auto; height:auto; max-height:none; border:0; border-radius:0; z-index:2147483000;}
+	#nt .nt-htabs {display:flex; flex-wrap:wrap; align-items:center; gap:0.6em;}
+	#nt .nt-hkeep {border-color:var(--nt-line);}
+	#nt .nt-hbody {flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(14em, 21em) minmax(0, 1fr); gap:0.9em;}
+	#nt .nt-hlist {overflow:auto; border:1px solid var(--nt-line); border-radius:0.5em; padding:0.35em;}
+	#nt .nt-hday, #nt .nt-hgrp {font-size:0.85em; color:var(--nt-muted); padding:0.55em 0.5em 0.25em;}
+	#nt .nt-hgrp {display:flex; flex-wrap:wrap; align-items:center; gap:0.4em; color:var(--nt-ink); border-top:1px solid var(--nt-line); margin-top:0.4em;}
+	#nt .nt-hgrp .nt-b, #nt .nt-hempty {font-size:0.92em; border-color:var(--nt-line);}
+	#nt .nt-hrow {display:block; width:100%; text-align:left; border:0; border-radius:0.4em; background:none; color:var(--nt-ink); padding:0.45em 0.5em; cursor:pointer; font:inherit;}
+	#nt .nt-hrow:hover {background:var(--nt-hov);}
+	#nt .nt-hrow.is-on {background:var(--nt-sel);}
+	#nt .nt-hrow b {display:block; font-weight:600; overflow-wrap:anywhere;}
+	#nt .nt-hrow small {color:var(--nt-muted); font-size:0.84em;}
+	#nt .nt-hview {min-width:0; min-height:0; display:flex; flex-direction:column; gap:0.5em;}
+	#nt .nt-hacts {display:flex; flex-wrap:wrap; gap:0.45em;}
+	#nt .nt-hprev {flex:1 1 auto; min-height:0; overflow:auto; border:1px solid var(--nt-line); border-radius:0.5em; background:var(--nt-paper);}
+	#nt .nt-hsheet {position:relative; overflow:hidden;}
+	#nt .nt-hpage {position:relative; transform-origin:0 0; color:var(--nt-ink);}
+	#nt .nt-htitle {position:absolute; left:48px; top:26px; font-size:28px;}
+	#nt .nt-hpage .nt-blk {position:absolute; pointer-events:none;}
+	#nt .nt-trashb {margin-top:0;}
+	@media (max-width:760px) {
+		#nt .nt-hbody {grid-template-columns:minmax(0, 1fr); grid-template-rows:minmax(7em, 2fr) 3fr;}
+	}
+	#nt .nt-rroom.is-low {color:#a33a00; font-weight:600;}
+	html body.dark-mode #nt .nt-rroom.is-low {color:#ffb27a;}
+	#nt .nt-recsecn {font-size:0.85em; font-variant-numeric:tabular-nums; white-space:nowrap;}
+	#nt .nt-recbar.is-new .nt-recsecn {animation:ntsec 1.1s ease-out;}
+	@keyframes ntsec {0% {background:#5b34ad; color:#fff; box-shadow:0 0 0 5px #5b34ad; border-radius:3px;}}
+	/* fixed heights and widths: a bar that grows or wraps would change the size of the filmed page */
+	#nt .nt-recbar .nt-b {height:2.2em; line-height:1; overflow:hidden;} #nt #nt-recpause {width:2.6em;} #nt #nt-rectime {min-width:3.4em; text-align:right; font-variant-numeric:tabular-nums;} #nt .nt-recsecn {min-width:9.5em;}
+	#nt .nt-recbar .nt-recsecb {background:#5b34ad; color:#fff;}
+	#nt .nt-recbar .nt-recsecb:hover, #nt .nt-recbar .nt-recsecb:focus-visible {background:#4a2894;}
+	#nt .nt-recwarn {font-size:0.82em; font-weight:700; background:#ffd27a; color:#4a2b00; border-radius:0.3em; padding:0.15em 0.4em; white-space:nowrap;}
+	html body.dark-mode #nt .nt-recbar .nt-recsecb {background:#5b34ad; color:#fff;}
+	html body.dark-mode #nt .nt-recwarn {background:#ffd27a; color:#4a2b00;}
+	@media (max-width:700px) {#nt .nt-recbar {flex-wrap:wrap;} #nt .nt-recsecb .nt-lbl {display:inline;}}
+	#nt .is-wide #nt-rvideo {max-height:min(60vh, 34em);}
+	#nt #nt-rvideo {width:100%; max-height:16em; background:#000; border-radius:0.4em;}
+	#nt .nt-impgrid {display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 19em), 1fr)); gap:1em;}
+	#nt .nt-impblk {border:1px solid var(--nt-line); border-radius:0.6em; padding:0.6em 0.8em; background:var(--nt-side);}
+	#nt .nt-drop {border:2px dashed var(--nt-line); border-radius:0.6em; padding:1.2em; text-align:center; color:var(--nt-muted);}
+	#nt .nt-drop.is-over {border-color:var(--nt-acc); background:var(--nt-sel);}
+	#nt .nt-impstat {margin-top:0.6em; font-size:0.9em;}
+	#nt .nt-onlist {margin-top:0.5em; max-height:22em; overflow:auto;}
+	#nt .nt-onbook {margin:0.4em 0;}
+	#nt .nt-onbook > b {display:block; margin-bottom:0.2em;}
+	#nt .nt-onsec {display:flex; align-items:center; gap:0.5em; padding:0.2em 0 0.2em 0.6em; font-size:0.92em;}
+	#nt .nt-mtex {width:100%; box-sizing:border-box; font:15px ui-monospace, Menlo, Consolas, monospace; padding:0.5em; border:1px solid var(--nt-line); border-radius:0.4em; background:var(--nt-paper); color:var(--nt-ink);}
+	#nt .nt-mchips {display:flex; flex-wrap:wrap; gap:0.3em; margin:0.4em 0;}
+	#nt .nt-mchips button {border:1px solid var(--nt-line); background:var(--nt-side); color:var(--nt-ink); border-radius:0.35em; padding:0.2em 0.5em; font-size:0.85em; cursor:pointer;}
+	#nt .nt-mprev {min-height:3em; padding:0.6em; border:1px solid var(--nt-line); border-radius:0.4em; overflow:auto; text-align:center; background:var(--nt-paper); color:var(--nt-ink);}
+	#nt .nt-toast {position:absolute; left:50%; bottom:1em; transform:translateX(-50%); z-index:90; background:#222; color:#fff; padding:0.6em 1em; border-radius:0.5em; font-size:0.92em; box-shadow:0 4px 18px rgba(0,0,0,0.3); max-width:90%;}
+	#nt .nt-toast button {margin-left:0.6em; background:none; border:1px solid #fff8; color:#fff; border-radius:0.3em; padding:0.1em 0.5em; cursor:pointer;}
+	#nt .nt-grip {position:absolute; top:0; bottom:0; right:-5px; width:10px; cursor:col-resize; z-index:6; touch-action:none; outline:none;}
+	#nt .nt-grip::after {content:""; position:absolute; top:50%; left:3px; width:4px; height:2.6em; margin-top:-1.3em; border-radius:2px; background:var(--nt-line); opacity:0; transition:opacity .15s;}
+	#nt .nt-side:hover > .nt-grip::after, #nt .nt-pagesp:hover > .nt-grip::after, #nt .nt-tocp:hover > .nt-grip::after {opacity:1;}
+	#nt .nt-grip:hover::after, #nt .nt-grip:focus-visible::after, #nt .nt-grip.is-drag::after {opacity:1; top:0; height:100%; margin-top:0; background:var(--nt-acc);}
+	#nt.nt-resizing, #nt.nt-resizing * {cursor:col-resize !important; user-select:none !important;}
+	/* side tools: hide / other side */
+	#nt .nt-sidetools {display:flex; gap:0.2em; justify-content:space-between; padding:0.35em 0.4em 0;}
+	#nt .nt-sb {font-size:0.8em; min-height:1.9em; color:var(--nt-muted);}
+	#nt .nt-sb:hover {color:var(--nt-ink);}
+	#nt .nt-showp {position:absolute; left:0; top:50%; transform:translateY(-50%); z-index:9; writing-mode:vertical-rl; display:flex; align-items:center; gap:0.4em; padding:0.8em 0.3em; border:1px solid var(--nt-line); border-left:0; border-radius:0 0.5em 0.5em 0; background:var(--nt-card); color:var(--nt-ink); font:inherit; font-size:0.85em; cursor:pointer; box-shadow:2px 0 8px rgba(0,0,0,0.15); opacity:0.85;}
+	#nt .nt-showp:hover, #nt .nt-showp:focus-visible {opacity:1; background:var(--nt-hov);}
+	#nt.nt-right .nt-showp {left:auto; right:0; border-left:1px solid var(--nt-line); border-right:0; border-radius:0.5em 0 0 0.5em; box-shadow:-2px 0 8px rgba(0,0,0,0.15);}
+	/* lists on the right */
+	#nt.nt-right .nt-body {flex-direction:row-reverse;}
+	#nt.nt-right .nt-side, #nt.nt-right .nt-pagesp {border-right:0; border-left:1px solid var(--nt-line);}
+	#nt.nt-right .nt-side > .nt-grip, #nt.nt-right .nt-pagesp > .nt-grip {right:auto; left:-5px;}
+	/* contents (table of contents of the page) */
+	#nt .nt-tocp {width:var(--nt-tw, 15em); flex:none; display:flex; flex-direction:column; background:var(--nt-side2); border-left:1px solid var(--nt-line); position:relative; min-height:0;}
+	#nt.nt-right .nt-tocp {border-left:0; border-right:1px solid var(--nt-line);}
+	#nt .nt-tocp > .nt-grip {right:auto; left:-5px;}
+	#nt.nt-right .nt-tocp > .nt-grip {left:auto; right:-5px;}
+	#nt .nt-tocmode {margin:0.1em 0.6em 0.4em; align-self:flex-start;}
+	#nt .nt-tocmode button {padding:0.3em 0.7em; font-size:0.82em;}
+	#nt .nt-toclist {flex:1 1 0; overflow:auto; min-height:0; padding:0.1em 0.3em 0.6em;}
+	#nt .nt-tocit {display:block; width:100%; text-align:left; background:none; border:0; border-left:3px solid transparent; border-radius:0 0.3em 0.3em 0; padding:0.35em 0.5em; font:inherit; font-size:0.9em; line-height:1.3; color:var(--nt-ink); cursor:pointer; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+	#nt .nt-tocit:hover, #nt .nt-tocit:focus-visible {background:var(--nt-hov);}
+	#nt .nt-tocit.is-on {border-left-color:var(--nt-acc); background:var(--nt-sel);}
+	#nt .nt-tocit[data-lv="1"] {font-weight:700;}
+	#nt .nt-tocit[data-lv="2"] {padding-left:1.3em; font-weight:600;}
+	#nt .nt-tocit[data-lv="3"] {padding-left:2.1em;}
+	#nt .nt-tocit[data-lv="4"] {padding-left:1em; color:var(--nt-muted); font-size:0.85em;}
+	#nt .nt-tocit[data-in="1"] {padding-left:1.3em;} #nt .nt-tocit[data-in="2"] {padding-left:2.1em;} #nt .nt-tocit[data-in="3"], #nt .nt-tocit[data-in="4"] {padding-left:2.9em;}
+	#nt .nt-tocit i {font-style:normal; margin-right:0.35em;}
+	#nt .nt-tochint {padding:0 0.8em 0.6em; margin:0; font-size:0.82em;}
+	#nt .nt-flash {animation:ntflash 1.6s ease-out;}
+	@keyframes ntflash {0%, 35% {box-shadow:0 0 0 3px var(--nt-acc); background-color:var(--nt-sel);} 100% {box-shadow:0 0 0 3px transparent;}}
+	/* narrow screens */
+	@media (max-width:760px) {
+		#nt .nt-lbl {display:none;}
+		#nt .nt-side {position:absolute; left:0; top:0; bottom:0; z-index:15; box-shadow:4px 0 14px rgba(0,0,0,0.2);}
+		#nt .nt-pagesp {position:absolute; left:var(--nt-sw, 13.5em); top:0; bottom:0; z-index:15; box-shadow:4px 0 14px rgba(0,0,0,0.2);}
+		#nt .nt-head {width:calc(100vw - 80px); max-width:640px;}
+		#nt.nt-right .nt-side {left:auto; right:0; box-shadow:-4px 0 14px rgba(0,0,0,0.2);}
+		#nt.nt-right .nt-pagesp {left:auto; right:min(var(--nt-sw, 13.5em), 46vw); box-shadow:-4px 0 14px rgba(0,0,0,0.2);}
+		#nt .nt-side {max-width:46vw;}
+		#nt .nt-pagesp {left:min(var(--nt-sw, 13.5em), 46vw); max-width:calc(100% - min(var(--nt-sw, 13.5em), 46vw) - 2.5em);}
+		#nt.nt-noside .nt-pagesp {left:0; max-width:calc(100% - 2.5em);}
+		#nt.nt-right.nt-noside .nt-pagesp {left:auto; right:0;}
+		#nt .nt-tocp {position:absolute; right:0; top:0; bottom:0; z-index:16; max-width:82%; box-shadow:-4px 0 14px rgba(0,0,0,0.2);}
+		#nt.nt-right .nt-tocp {right:auto; left:0; box-shadow:4px 0 14px rgba(0,0,0,0.2);}
+		#nt .nt-sidetools span {display:none;}
+		#nt .nt-bar {flex-wrap:nowrap; overflow-x:auto; overflow-y:hidden; scrollbar-width:thin; -webkit-overflow-scrolling:touch;}
+		#nt .nt-bar > *, #nt .nt-tools, #nt .nt-pens, #nt .nt-fmt, #nt .nt-zoom {flex:none; flex-wrap:nowrap;}
+		#nt .nt-bar > .nt-penopt {flex-wrap:wrap;}
+		#nt .nt-penopt > .nt-swatches, #nt .nt-penopt > .nt-szh {flex:1 1 100%; margin-left:0;}
+		#nt .nt-grow {display:none;}
+	}
+	/* printing one page */
+	@media print {
+		body.nt-printing > *:not(#nt-print) {display:none !important;}
+		#nt-print {position:relative !important; display:block !important;}
+	}
+	#nt .nt-pop kbd {background:var(--nt-side2); color:var(--nt-ink); border:1px solid var(--nt-line); border-radius:0.3em; padding:0 0.35em; font:inherit; font-size:0.9em;}
+
+	#nt .nt-hgrid {display:grid; grid-template-columns:repeat(auto-fit, minmax(19em, 1fr)); gap:0.4em 1.2em;}
+	#nt .nt-help h3, #nt .nt-kh {font-size:1em; margin:0.6em 0 0.2em;}
+	#nt .nt-help ul {margin:0; padding-left:1.2em;} #nt .nt-help li {margin:0.25em 0; line-height:1.4;}
+	#nt .nt-help code {background:var(--nt-side2); color:var(--nt-ink); border-radius:0.25em; padding:0 0.3em; font-size:0.88em;}
+	#nt .nt-help a, #nt .nt-pop .tu-note a {color:var(--nt-acc);}
+	#nt .nt-keylist {display:grid; grid-template-columns:repeat(auto-fit, minmax(17em, 1fr)); gap:0.2em 1.2em; margin:0.4em 0;}
+	#nt .nt-krow {display:flex; align-items:center; gap:0.4em; padding:0.15em 0; border-bottom:1px solid var(--nt-line);}
+	#nt .nt-krow > span {flex:1;}
+	#nt .nt-kbtn {min-width:6.5em; justify-content:center;}
+	#nt .nt-kbtn.is-wait {border-color:var(--nt-acc); color:var(--nt-acc);}
+	#nt .nt-kx {width:2em; flex:none;}
+	#nt .nt-ktab {border-collapse:collapse; width:100%; font-size:0.92em;}
+	#nt .nt-ktab td {padding:0.25em 0.4em; border-bottom:1px solid var(--nt-line); vertical-align:top;}
+	#nt .nt-ktab td:first-child {white-space:nowrap; width:1%;}
+	#nt .nt-keynote:empty {display:none;}
+
+	/* font + exact size (2026-12-19) */
+	#nt .nt-ffbtn {max-width:11em; justify-content:space-between; border-color:var(--nt-line); background:var(--nt-card);}
+	#nt .nt-ffbtn #nt-ffname {overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:9em;}
+	#nt .nt-fsz {display:inline-flex; align-items:center; position:relative;}
+	#nt #nt-fsz {width:4.6em; font:inherit; font-size:0.9em; padding:0.3em 0.35em; border:1px solid var(--nt-line); border-radius:0.35em; background:var(--nt-card); color:var(--nt-ink);}
+	#nt .nt-ffpop {position:absolute; z-index:60; width:min(22em, 92vw); max-height:min(26em, 70vh); display:flex; flex-direction:column; background:var(--nt-card); color:var(--nt-ink); border:1px solid var(--nt-line); border-radius:0.55em; box-shadow:0 10px 30px rgba(0,0,0,0.25); overflow:hidden;}
+	#nt .nt-ffpop[hidden] {display:none;}
+	#nt .nt-ffq {margin:0.5em 0.5em 0.3em; font:inherit; padding:0.4em 0.5em; border:1px solid var(--nt-line); border-radius:0.4em; background:var(--nt-paper); color:var(--nt-ink);}
+	#nt .nt-ffchips {display:flex; flex-wrap:wrap; gap:0.25em; padding:0 0.5em 0.4em;}
+	#nt .nt-ffchips button {font:inherit; font-size:0.8em; padding:0.2em 0.6em; border:1px solid var(--nt-line); border-radius:1em; background:none; color:var(--nt-ink); cursor:pointer;}
+	#nt .nt-ffchips button[aria-pressed="true"] {background:var(--nt-acc); border-color:var(--nt-acc); color:#fff;}
+	#nt .nt-fflist {overflow:auto; flex:1 1 auto; border-top:1px solid var(--nt-line);}
+	#nt .nt-ffrow {display:flex; align-items:baseline; gap:0.5em; width:100%; height:2.3em; padding:0 0.7em; border:0; background:none; color:var(--nt-ink); text-align:left; cursor:pointer;}
+	#nt .nt-ffrow:hover, #nt .nt-ffrow.is-cur {background:var(--nt-hov);}
+	#nt .nt-ffrow.is-on {background:var(--nt-sel);}
+	#nt .nt-ffrow b {font-weight:400; font-size:1.15em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex:1 1 auto;}
+	#nt .nt-ffrow small {font-family:system-ui, sans-serif; font-size:0.72em; color:var(--nt-muted); white-space:nowrap;}
+	#nt .nt-ffhead {padding:0.45em 0.7em 0.2em; font-size:0.75em; color:var(--nt-muted); font-family:system-ui, sans-serif;}
+	#nt .nt-ffnote {padding:0.4em 0.7em; font-size:0.75em; color:var(--nt-muted); border-top:1px solid var(--nt-line);}
+	/* pen tablet: the mouse types and clicks while a pen tool is picked for the pen */
+	#nt.nt-inking.nt-mtype .nt-page {cursor:auto; touch-action:auto;}
+	#nt.nt-inking.nt-mtype .nt-blk, #nt.nt-inking.nt-mtype .nt-head {pointer-events:auto;}
+	html body #nt button u, html body #nt button s, html body #nt button i {color:inherit;}
+
+
+	@media print {
+		.header, .info-bar-container, .side-bar, #footer, #comments-button, #comments-box, .color-box { display:none !important; }
+		.outer-container, .inner-container, .outer-page-content, .page-content { width:auto !important; box-shadow:none !important; padding:0 !important; margin:0 !important; }
+	}
+	/* Mobile layout: stack header/nav/footer, full-width calculator inputs */
+	@media (max-width: 600px) {
+		.inner-container { padding: 1em 0.75em; }
+
+		.header { display: flex; flex-wrap: wrap; align-items: center; }
+		.logo-image-container { flex: 0 0 auto; }
+		.logo-text-container { display: block; flex: 1 1 0; min-width: 0; padding-left: 0.75em; vertical-align: initial; }
+		.calculator-title { font-size: 1.3em; }
+		.tag-line { font-size: 1em; }
+		.social-container, .social-container--bottom { position: static; flex: 0 0 100%; margin-top: 0.5em; }
+		.social-container { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5em; }
+		.social-container .social__text { margin: 0; font-size: 0.9em; }
+		.social { display: flex; gap: 0.4em; }
+		.social-container .info-bar__logo-container { margin-left: auto; }
+		#mes-logo { width: 110px; height: auto; }
+
+		.info-bar-container { display: block; width: 100%; }
+		.info-bar { display: flex; flex-wrap: wrap; margin-left: 0; padding-left: 0; width: 100%; }
+		.info-bar__item { float: none; flex: 1 1 33%; min-width: 0; }
+		.info-bar__item__text { padding: 0.5em 0.2em; font-size: 0.75em; text-align: center; white-space: normal; line-height: 1.2; }
+		.navbar-container { margin: 1em 0; width: 100%; box-sizing: border-box; }
+		.button--navbar { box-sizing: border-box; width: 100%; }
+		.navbar { width: 100%; }
+		.navbar__link { box-sizing: border-box; }
+
+		.page-content { padding: 1.2em 0 0 0; }
+
+		.footer { padding: 1.25em 0.75em; }
+		.footer__item-container { display: block; }
+		.footer__item { display: block; margin-bottom: 0.75em; }
+		.footer__item--extra-padding { padding-left: 0; }
+		.footer__text--extra-info { float: none; display: block; margin-top: 0.5em; }
+	}
+/* Floating compact header bar: once the full header + nav scroll out of
+   view, a slim fixed bar (small logo, title, as many nav links as fit)
+   slides in, and the hamburger is pinned into its right end. Toggled by
+   the compact-nav script below. Ported from mes.fm/math's version (see
+   its build.mjs) -- display-controls.js pins the A-/A+/moon buttons into its right end.
+
+   Hidden by default via the inline style="display:none" on the element
+   itself (not just this stylesheet's "display: none" below) -- some
+   browser extensions strip or neutralize cosmetic-looking CSS for
+   elements named "sticky-*"/"*-bar" (a common ad/cookie-bar filter
+   pattern), which left an earlier version's raw unstyled markup visible
+   above the real header on mes.fm/math. The inline attribute is a
+   fallback the JS clears itself, independent of this stylesheet
+   surviving intact. */
+#compact-nav {
+  position: fixed; top: 0; left: 0; right: 0; height: 52px; z-index: 15;
+  display: none; align-items: center; gap: 12px;
+  padding: 0 80px 0 12px; box-sizing: border-box;
+  background: #ffffff; border-bottom: 3px solid #6d3fc4;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+  transform: translateY(-110%); transition: transform 0.2s ease;
+}
+#compact-nav.is-visible { display: flex; }
+body.is-stuck #compact-nav { transform: none; }
+#compact-nav .compact-nav-logo { display: block; width: 32px; height: 32px; border-radius: 6px; flex: 0 0 auto; }
+#compact-nav .compact-nav-title {
+  flex: 0 1 auto; min-width: 0; font-weight: 700; font-size: 1.05em; color: #1a1a1a;
+  text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#compact-nav .compact-nav-links { display: flex; flex: 1 1 0; min-width: 0; overflow: hidden; margin: 0 0 0 8px; padding: 0; list-style: none; }
+#compact-nav .compact-nav-links li { flex: 0 0 auto; }
+#compact-nav .compact-nav-links a { display: block; padding: 0 10px; line-height: 52px; font-size: 0.9em; color: #6d3fc4; text-decoration: none; white-space: nowrap; }
+#compact-nav .compact-nav-links a:hover { background: rgba(109,63,196,0.12); }
+body.is-stuck #navbar-button { position: fixed !important; top: 4px !important; right: 8px !important; display: flex; align-items: center; }
+body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
+@media (max-width: 700px) {
+  #compact-nav .compact-nav-title { display: none; }
+  #compact-nav .compact-nav-logo { width: 36px; height: 36px; }
+}
+@media (max-width: 480px) {
+  #compact-nav { padding-right: 70px; gap: 8px; }
+}
+
+	/* TOOL-DARK:START -- generated by add_tool_page_controls.py, do not edit */
+	body.dark-mode .page-content :where(div,span,p,li,ul,ol,h1,h2,h3,h4,h5,h6,td,th,label,summary,small,strong,b,em,i,code,pre,legend,figcaption,dl,dt,dd,blockquote,caption,cite,button,input,select,textarea){color:#d8d8d8}
+	body.dark-mode .page-content :where(sub,sup){color:inherit}
+	body.dark-mode .page-content :where([aria-pressed="true"],[aria-selected="true"],.tu-btn--primary) :where(small,span,b,strong){color:inherit}
+	body.dark-mode .page-content code{background-color:#33363d;color:#f0a8bd}
+	body.dark-mode .page-content .btn-default{background-color:#2e2e2e;background-image:none;color:#ddd;border-color:#555}
+	body.dark-mode .tu{--accent:#7144c5;--accent-dark:#7042c8}
+	body.dark-mode .tu h2{color:#d1d6dc;border-bottom:2px solid #200c42}
+	body.dark-mode .tu h3{color:#d1d6dc}
+	body.dark-mode .tu-card{background:#1a1a1a;border:1px solid #28323e}
+	body.dark-mode .tu-card--tint{background:#1a1426;border-color:#200c42}
+	body.dark-mode .tu-field > label,body.dark-mode .tu-label{color:#9a9aa2}
+	body.dark-mode .tu-input,body.dark-mode .tu-select{border:1px solid #404a58;background:#1a1a1a;color:#dddddd}
+	body.dark-mode .tu-suffix span{color:#989ca4}
+	body.dark-mode .tu-btn{background:#1a1a1a}
+	body.dark-mode .tu-btn--ghost{border-color:#3a424d;color:#aaaaaa}
+	body.dark-mode .tu-btn--ghost:hover{background:#191c20;color:#dddddd;border-color:#3a424d}
+	body.dark-mode .tu-seg{border:1px solid #404a58;background:#1a1a1a}
+	body.dark-mode .tu-seg button{color:#aaaaaa;border-right:1px solid #28323e}
+	body.dark-mode .tu-seg button:hover{background:#16191d}
+	body.dark-mode .tu-chip{border:1px solid #3a424d;background:#1a1a1a;color:#aaaaaa}
+	body.dark-mode .tu-stat{background:#1a1a1a;border:1px solid #28323e}
+	body.dark-mode .tu-stat--hero{background:#1a1426;border-color:#200c42}
+	body.dark-mode .tu-stat__label{color:#9a9aa2}
+	body.dark-mode .tu-stat__value{color:#d1d6dc}
+	body.dark-mode .tu-stat__sub{color:#9a9ea4}
+	body.dark-mode .tu-pos{color:#7dde9d !important}
+	body.dark-mode .tu-neg{color:#e87973 !important}
+	body.dark-mode .tu-table th,body.dark-mode .tu-table td{border-bottom:1px solid #29323d;color:#cccccc}
+	body.dark-mode .tu-table th{color:#9a9da3;background:#1a1a1a}
+	body.dark-mode .tu-table tr.is-active td{background:#1a1426}
+	body.dark-mode .tu-note{color:#9a9da3}
+	body.dark-mode .tu-toast{background:#3c4f67}
+	body.dark-mode .tu-seo{border-top:1px solid #333333}
+	body.dark-mode .tu-svg-line{stroke:#394a60}
+	body.dark-mode .tu-svg-text{fill:#cccccc}
+	body.dark-mode .tu-svg-grid{stroke:#28323e}
+	body.dark-mode .tu [data-names="0"] .rw-num,body.dark-mode .tu [data-table="1"] .rw-num{color:#999da3}
+	body.dark-mode .tu [data-table="1"] .rw-head{color:#9a9aa2;border-bottom:2px solid #2b323c}
+	body.dark-mode .tu [data-table="1"] .rw-row{border-bottom:1px solid #27313f}
+	body.dark-mode #nt{--nt-acc:#7144c5}
+	body.dark-mode #nt .nt-pen i{border:2px solid rgba(76,76,76,0.15)}
+	body.dark-mode #nt .nt-sw{border:2px solid rgba(76,76,76,0.20)}
+	body.dark-mode #nt .nt-rto.is-bad{color:#e47777}
+	body.dark-mode #nt .nt-rto.is-ok{color:#7edd9b}
+	body.dark-mode #nt .nt-rec{color:#eb7070}
+	body.dark-mode #nt .nt-recbar{background:#261111;color:#ed6d6d}
+	body.dark-mode #nt .nt-recbar.is-paused .nt-recdot{background:#292929}
+	body.dark-mode #nt .nt-menu .nt-danger{color:#e87973}
+	body.dark-mode #nt #nt-recunshare{border-left:1px solid rgba(51,51,51,0.40)}
+	body.dark-mode #nt .nt-dangerbtn{border-color:#d42b2b}
+	body.dark-mode #nt .nt-picg{border:2px solid #333333}
+	body.dark-mode #nt .nt-tx a{color:#6a94f1}
+	body.dark-mode #nt .nt-emb iframe{background:#525252}
+	body.dark-mode #nt .nt-cursor{border:2px solid #333333}
+	body.dark-mode #nt .nt-cursor.is-big{border-color:rgba(204,136,0,0.90)}
+	body.dark-mode #nt .nt-cam{border:3px solid #333333}
+	body.dark-mode #nt .nt-count{background:rgba(82,82,82,0.18)}
+	body.dark-mode #nt .nt-rroom.is-low{color:#ff965c}
+	body.dark-mode #nt .nt-recwarn{background:#594622;color:#ffbb5c}
+	body.dark-mode #nt #nt-rvideo{background:#525252}
+	body.dark-mode #nt .nt-toast{background:#525252}
+	/* TOOL-DARK:END */
+</style>
+<style>:root{--app-col:#6d3fc4;--app-bar:#f3f4f6;}
+body.dark-mode{--app-bar:#20232a;}
+
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%;overflow:hidden;overscroll-behavior:none;}
+body,button,a,input,label,summary,select{touch-action:manipulation;}
+body{background:var(--app-bg,#f3f4f6);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;}
+body.dark-mode{background:var(--app-bgd,#16181d);color:#e6e9ee;}
+body.dark-mode :where(div,span,p,h1,h2,h3,h4,h5,h6,b,strong,em,small,label,ul,ol,li,dl,dt,dd,table,thead,tbody,tr,td,th,caption,i,u,blockquote,article,section,legend,figcaption){color:inherit;}
+:root{--st:max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px));--sb:max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px));
+  --sl:max(env(safe-area-inset-left,0px),var(--safe-area-inset-left,0px));--sr:max(env(safe-area-inset-right,0px),var(--safe-area-inset-right,0px));}
+html.kb{--sb:0px;}
+#app-main{position:fixed;left:0;right:0;top:var(--app-t,0px);height:var(--app-h,100dvh);padding:var(--st) var(--sr) var(--sb) var(--sl);display:flex;flex-direction:column;background:var(--app-bar);}
+#app-main>.tu{flex:1 1 0;min-height:0;min-width:0;width:100%;max-width:none;margin:0 !important;padding:0;}
+#menu-btn{flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:0;border-radius:10px;background:var(--app-col);color:#fff;cursor:pointer;-webkit-appearance:none;}
+#menu-btn svg{width:22px;height:22px;stroke:#fff;}
+#menu{position:fixed;left:50%;transform:translateX(-50%);bottom:0;z-index:2147483601;width:min(30em,100vw);background:#fff;color:#222;border-radius:16px 16px 0 0;box-shadow:0 -6px 28px rgba(0,0,0,.3);
+  padding:.5em 0 calc(var(--sb) + .6em);display:none;max-height:calc(100dvh - var(--st) - 20px);overflow:auto;overscroll-behavior:contain;}
+body.dark-mode #menu{background:#23262d;color:#e9ecf1;}
+#menu.open{display:block;}
+#menu .h{display:flex;align-items:center;gap:.7em;padding:.6em 1.1em .7em;} #menu .h img{width:40px;height:40px;border-radius:9px;flex:none;}
+#menu .h b{display:block;font-size:1.1em;} #menu .h span{display:block;font-size:.85em;color:#5d6675;} body.dark-mode #menu .h span{color:#a9b1be;}
+#menu a,#menu label.r,#menu button.r{display:flex;align-items:center;justify-content:space-between;gap:1em;width:100%;box-sizing:border-box;padding:.78em 1.1em;color:inherit;font:inherit;font-weight:600;text-align:left;text-decoration:none;border:0;border-top:1px solid #e7eaef;background:none;font-size:1em;}
+body.dark-mode #menu a,body.dark-mode #menu label.r,body.dark-mode #menu button.r{border-top-color:#383d47;color:#e9ecf1;}
+#menu a:hover{color:inherit;}
+#menu select{font:inherit;font-weight:400;padding:.35em .6em;border-radius:8px;border:1px solid #b9c0ca;background:#fff;color:#222;} body.dark-mode #menu select{background:#15171c;color:#e9ecf1;border-color:#4a505c;}
+#menu p{margin:0;padding:.8em 1.1em .3em;font-size:.86em;line-height:1.45;color:#5d6675;border-top:1px solid #e7eaef;} body.dark-mode #menu p{color:#a9b1be;border-top-color:#383d47;}
+#menu-scrim{position:fixed;inset:0;z-index:2147483600;display:none;background:rgba(0,0,0,.45);} #menu-scrim.open{display:block;}
+.app-toast{position:fixed;z-index:2147483647;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + 5em);background:#22252b;color:#fff !important;padding:.7em 1.1em;border-radius:10px;max-width:90vw;font-size:.92em;box-shadow:0 4px 16px rgba(0,0,0,.35);}
+.tu-toast{z-index:2147483647 !important;bottom:calc(var(--sb) + 5em) !important;}
+#as-scrim{position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;}
+#as-box{background:#fff;color:#222;width:min(30em,100%);max-height:100%;overflow:auto;border-radius:16px 16px 0 0;padding:.6em .7em calc(var(--sb) + .8em);}
+body.dark-mode #as-box{background:#23262d;color:#e9ecf1;}
+#as-box .t{font-size:.88em;color:#5d6675;text-align:center;padding:.4em .5em .7em;word-break:break-all;} body.dark-mode #as-box .t{color:#a9b1be;}
+#as-box button{display:block;width:100%;margin:.35em 0;padding:.8em;border-radius:12px;border:0;font:inherit;font-weight:700;font-size:1.02em;background:#eceef2;color:#22262e;}
+#as-box button.p{background:var(--app-col);color:#fff;}
+body.dark-mode #as-box button{background:#343944;color:#e9ecf1;} body.dark-mode #as-box button.p{background:var(--app-col);color:#fff;}
+@media (max-height:480px){#as-box button{margin:.22em 0;padding:.55em;}#as-box .t{padding:.1em .5em .3em;}#menu a,#menu label.r,#menu button.r{padding:.5em 1.1em;}}
+html.is-print,html.is-print body{height:auto !important;overflow:visible !important;background:#fff !important;} html.is-print #app-main{position:static;height:auto;display:block;padding:0;background:#fff;}
+/* phones zoom the page in when a box with small text gets the cursor */
+html.is-ios :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea){font-size:max(16px,1em);}
+
+
+#nt{height:auto !important;min-height:0 !important;border:0 !important;border-radius:0 !important;}
+#nt-recbtn,#nt-recquick,#nt-recbar,#nt-recp,#nt .mes-pbtns,#nt .mes-pbtn,#nt .mes-grip,#nt [data-file=cloudopen],#nt [data-file=keep],#nt-cloudrow,#nt-filemenu .nt-mnote,#nt-dailybtn,#nt [data-app-hide],#nt-keysbtn,#nt-hidebar,#nt-panebtn{display:none !important;}
+#nt-filebtn.nt-needcloud{display:inline-flex;}
+#nt .nt-bar{flex:none;}
+#nt .nt-scroll{overscroll-behavior:contain;}
+#nt .nt-bar .nt-b{min-height:38px;}
+html.is-ios #nt .nt-title{font-size:inherit;}
+#menu-btn{position:sticky;left:0;z-index:12;}
+@media (max-width:760px),(max-height:480px){
+  #nt .nt-bar{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;} #nt .nt-bar::-webkit-scrollbar{display:none;} #nt .nt-bar>*{flex:none;}
+  #nt .nt-penopt{flex-wrap:wrap;gap:4px;} #nt .nt-penopt>.nt-swatches{flex:0 1 auto;} #nt .nt-penopt>.nt-szh{flex:1 1 auto;} #nt .nt-penopt .mz-dot{display:none;}
+  #nt .nt-bar .nt-menu,#nt .nt-bar .nt-menu--r{position:fixed;left:8px !important;right:8px !important;top:auto !important;bottom:calc(var(--sb) + 8px);width:auto;max-width:none;max-height:72%;overflow:auto;z-index:90;}
+  #nt .nt-pop{position:fixed !important;left:6px !important;right:6px !important;top:calc(var(--st) + 6px) !important;bottom:auto;transform:none !important;width:auto !important;max-width:none !important;max-height:calc(var(--app-h) - var(--st) - var(--sb) - 12px);overflow:auto;z-index:95;}
+}
+@media (max-height:480px){#nt .nt-bar{padding-top:2px;padding-bottom:2px;} #nt .nt-bar .nt-b{min-height:34px;}}
+html.is-print #app-main{display:none !important;} html.is-print #nt-print{margin:10mm !important;} html.is-print #nt-print ul{list-style:disc outside !important;padding-left:1.4em !important;} html.is-print #nt-print ol{list-style:decimal outside !important;padding-left:1.6em !important;} html.is-print #nt-print li{display:list-item !important;} html.is-print #nt-print,html.is-print #nt-print *{color:#111 !important;visibility:visible !important;}
+</style>
+</head>
+<body class="app-notes">
+<main id="app-main">
+<div class="tu nt" id="nt" data-mes-grip="mes-notes:h" data-mes-grip-min="420">
+		<div class="nt-bar" id="nt-bar" role="toolbar" aria-label="Notes tools">
+			<button type="button" id="menu-btn" aria-label="App menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><button type="button" class="nt-b nt-barbtn" id="nt-hidebar" aria-controls="nt-bar" aria-expanded="true"><span id="nt-hidebari" aria-hidden="true">⌃</span> <span id="nt-hidebart">Less</span></button>
+			<button type="button" class="nt-b" id="nt-panes" title="Show / hide the notebook and page lists (\)" aria-pressed="true">☰</button>
+			<button type="button" class="nt-b" id="nt-tocbtn" title="Contents of this page: click a heading to go to it (O)" aria-pressed="false">☷ <span class="nt-lbl">Contents</span></button>
+			<span class="nt-sep"></span>
+			<div class="nt-tools" id="nt-tools">
+				<button type="button" class="nt-b nt-tool" data-tool="type" title="Type and select (T)">𝐓 <span class="nt-lbl">Type</span></button>
+				<span class="nt-pens" id="nt-pens"></span>
+				<button type="button" class="nt-b nt-tool" data-tool="eraser" title="Eraser: touch a stroke to remove it. Hold E (or a pen button mapped to E) to erase only while held. The back of a pen erases too.">⌫ <span class="nt-lbl">Eraser</span></button>
+				<button type="button" class="nt-b nt-tool" data-tool="lasso" title="Lasso: circle ink and boxes to move or delete them (L)">◌ <span class="nt-lbl">Lasso</span></button>
+				<button type="button" class="nt-b nt-tool" data-tool="laser" title="Laser pointer: lines that fade, for pointing at things while you record (K)"><svg class="nt-lzico" viewBox="0 0 24 24" width="1.5em" height="1.5em" aria-hidden="true"><defs><linearGradient id="nt-lzb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a80"/><stop offset=".45" stop-color="#e01b1b"/><stop offset="1" stop-color="#8e0b0b"/></linearGradient><radialGradient id="nt-lzg"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#ff5a5a"/><stop offset=".55" stop-color="#ff1f1f" stop-opacity=".55"/><stop offset="1" stop-color="#ff1f1f" stop-opacity="0"/></radialGradient></defs><path d="M12.2 11.8 6.2 17.8" stroke="#ff2a2a" stroke-width="1.7" stroke-linecap="round"/><circle cx="5.8" cy="18.2" r="5.6" fill="url(#nt-lzg)"/><path d="M17.7 1.9l4.4 4.4-7.6 7.6-4.4-4.4z" fill="url(#nt-lzb)" stroke="#6d0808" stroke-width=".7" stroke-linejoin="round"/><path d="M10.1 9.5l4.4 4.4-1.7 1-3.7-3.7z" fill="#5b6470"/><path d="M17.4 4 12.6 8.8" stroke="#fff" stroke-width="1.1" stroke-linecap="round" opacity=".75"/></svg> <span class="nt-lbl">Laser</span></button>
+				<button type="button" class="nt-b nt-tool" data-tool="hand" title="Move the page around (H, or hold Space)">✋</button>
+			</div>
+			<div class="nt-penopt" id="nt-penopt" hidden>
+				<span class="nt-swatches" id="nt-swatches"></span>
+				<span class="nt-szh" id="nt-szh"></span>
+				<button type="button" class="nt-b nt-pohide" id="nt-pohide" title="Hide this strip. Click the pen you are using (or View ▾) to show it again.">✕</button>
+			</div>
+			<span class="nt-sep"></span>
+			<button type="button" class="nt-b" id="nt-undo" title="Undo (Ctrl+Z)">↶</button>
+			<button type="button" class="nt-b" id="nt-redo" title="Redo (Ctrl+Shift+Z)">↷</button>
+			<span class="nt-sep"></span>
+			<div class="nt-dd">
+				<button type="button" class="nt-b" id="nt-insbtn" aria-expanded="false" aria-controls="nt-insmenu">＋ <span class="nt-lbl">Insert</span> ▾</button>
+				<div class="nt-menu" id="nt-insmenu" hidden>
+					<button type="button" data-ins="text">𝐓 Text box</button>
+					<button type="button" data-ins="img">🖼 Picture…</button>
+					<button type="button" data-ins="link">▶ Video or link (YouTube, Vimeo, Odysee…)</button>
+					<button type="button" data-ins="video">🎞 Video file…</button>
+					<button type="button" data-ins="math">∑ Equation (LaTeX)</button>
+					<button type="button" data-ins="pdf">📄 PDF pages to write on…</button>
+					<button type="button" data-ins="space">↕ Add space below</button>
+				</div>
+			</div>
+			<div class="nt-fmt" id="nt-fmt" aria-label="Text format">
+				<button type="button" class="nt-b" data-cmd="bold" title="Bold (Ctrl+B)"><b>B</b></button>
+				<button type="button" class="nt-b" data-cmd="italic" title="Italic (Ctrl+I)"><i>I</i></button>
+				<button type="button" class="nt-b" data-cmd="underline" title="Underline (Ctrl+U)"><u>U</u></button>
+				<button type="button" class="nt-b" data-cmd="strikeThrough" title="Strike through"><s>S</s></button>
+				<button type="button" class="nt-b" data-cmd="superscript" title="Superscript, like x² (Shift+Alt+=)" aria-label="Superscript">x<sup>²</sup></button>
+				<button type="button" class="nt-b" data-cmd="subscript" title="Subscript, like H₂O (Shift+Alt+-)" aria-label="Subscript">x<sub>₂</sub></button>
+				<select class="nt-sel" id="nt-block" title="Heading or normal text" aria-label="Heading or normal text">
+					<option value="div">Normal</option><option value="h1">Heading 1</option><option value="h2">Heading 2</option><option value="h3">Heading 3</option><option value="pre">Code</option>
+				</select>
+				<button type="button" class="nt-b nt-ffbtn" id="nt-ffbtn" title="Font" aria-label="Font" aria-haspopup="dialog"><span id="nt-ffname">Default font</span><span aria-hidden="true">▾</span></button>
+				<span class="nt-fsz" data-num-step title="Text size in points, like Word and OneNote (type any size, or use ▲ ▼ / the arrow keys)"><input id="nt-fsz" inputmode="decimal" value="12" data-step="1" min="0.5" aria-label="Text size in points" autocomplete="off"></span>
+				<span class="nt-dd"><button type="button" class="nt-b" id="nt-fszbtn" aria-expanded="false" aria-controls="nt-fszmenu" title="Text size: quick sizes and a slider (0.5 to 1000 pt)" aria-label="Text size: quick sizes and a slider">▾</button><span class="nt-menu nt-fszmenu" id="nt-fszmenu" hidden></span></span>
+				<button type="button" class="nt-b" data-cmd="insertUnorderedList" title="Bullets">•≡</button>
+				<button type="button" class="nt-b" data-cmd="insertOrderedList" title="Numbers">1≡</button>
+				<button type="button" class="nt-b" data-cmd="ntOutdent" title="Move the line left (Shift+Tab)" aria-label="Decrease indent">⇤</button>
+				<button type="button" class="nt-b" data-cmd="ntIndent" title="Move the line right (Tab)" aria-label="Increase indent">⇥</button>
+				<button type="button" class="nt-b" data-cmd="link" title="Link (Ctrl+K)">🔗</button>
+				<label class="nt-b nt-colb" title="Text colour"><span style="text-decoration:underline;text-decoration-color:#d62828;text-decoration-thickness:3px">A</span><input type="color" id="nt-fc" value="#d62828"></label>
+				<label class="nt-b nt-colb" title="Highlight the text"><span style="background:#ffe066;color:#222;padding:0 0.2em">ab</span><input type="color" id="nt-hc" value="#ffe066"></label>
+				<button type="button" class="nt-b" data-cmd="removeFormat" title="Clear formatting">⌀</button>
+			</div>
+			<span class="nt-grow"></span>
+			<div class="nt-zoom">
+				<button type="button" class="nt-b" id="nt-zout" title="Zoom out (Ctrl -)">−</button>
+				<input type="text" class="nt-b nt-zv" id="nt-zv" value="100%" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="Zoom (type a size in % and press Enter)" title="Zoom: type a size (25-400) and press Enter. Double-click = 100% (Ctrl 0). Pinch with two fingers or Ctrl + scroll to zoom too.">
+				<button type="button" class="nt-b" id="nt-zin" title="Zoom in (Ctrl +)">+</button>
+			</div>
+			<div class="nt-dd">
+				<button type="button" class="nt-b" id="nt-viewbtn" aria-expanded="false" aria-controls="nt-viewmenu">⚙ <span class="nt-lbl">View</span> ▾</button>
+				<div class="nt-menu nt-menu--r" id="nt-viewmenu" hidden>
+					<div class="nt-mh">Page lines</div>
+					<div class="nt-seg" id="nt-bgseg"><button type="button" data-bg="none">None</button><button type="button" data-bg="lines">Lines</button><button type="button" data-bg="grid">Grid</button><button type="button" data-bg="dots">Dots</button></div>
+					<div class="nt-mh">Typing</div>
+					<label class="nt-chk"><input type="checkbox" id="nt-o-calc"> Work out sums: type 4*5+sqrt(9) = then a space (<a href="https://mes.fm/calculator" target="_blank" rel="noopener">Calculator ↗</a>)</label>
+					<label class="nt-chk"><input type="checkbox" id="nt-o-follow"> Handwriting and pictures move with the text: add or remove a line and what is written below it moves too</label>
+					<div class="nt-mh">Pen</div>
+					<label class="nt-chk"><input type="checkbox" id="nt-o-press"> Thicker when I press harder</label>
+					<label class="nt-chk"><input type="checkbox" id="nt-o-autopen"> A pen writes even in Type mode</label>
+					<label class="nt-chk"><input type="checkbox" id="nt-o-mdraw"> The mouse draws too (off: once you use a pen, the pen writes and the mouse types and clicks)</label>
+					<label class="nt-chk"><input type="checkbox" id="nt-o-popt"> Show the colour and size strip under the pens</label>
+					<label class="nt-chk"><input type="checkbox" id="nt-o-finger"> Draw with a finger too (else a finger scrolls)</label>
+					<label class="nt-chk"><input type="checkbox" id="nt-o-cur"> Show where the pen is while it hovers</label>
+					<label class="nt-chk"><input type="checkbox" id="nt-o-mcur"> Big pointer for the mouse too (for recordings)</label>
+					<label class="nt-chk"><input type="checkbox" id="nt-o-light"> Keep the page white in dark mode</label>
+				</div>
+			</div>
+			<button type="button" class="nt-b nt-rec" id="nt-recbtn" title="Record your notes as a video (R)">● <span class="nt-lbl">Record</span></button>
+			<span class="nt-recquick" id="nt-recquick" hidden><button type="button" class="nt-b" id="nt-recnow" title="Record the same screen again: starts at once, nothing to pick">● <span class="nt-lbl">Record again</span></button><button type="button" class="nt-b" id="nt-recunshare" title="Stop sharing the screen" aria-label="Stop sharing the screen">✕</button></span>
+			<span class="nt-recbar" id="nt-recbar" hidden><span class="nt-recdot"></span><b id="nt-rectime">0:00</b><span class="nt-recsecn" id="nt-recsecn">Section 1</span><button type="button" class="nt-b" id="nt-recpause" title="Pause / resume">❚❚</button><button type="button" class="nt-b nt-recsecb" id="nt-recsec" title="New section: marks where a new part, or a re-recorded one, starts (F3 unless you changed the key)">⚑ <span class="nt-lbl">New section</span></button><button type="button" class="nt-b nt-stop" id="nt-recstop">■ Stop</button><button type="button" class="nt-b" id="nt-recpip" aria-pressed="false" title="Small always-on-top window with the time, section and buttons">⧉</button><span class="nt-recwarn" id="nt-recwarn" role="status" hidden></span></span>
+			<button type="button" class="nt-b" id="nt-barmore" title="More tools: move this row along (or scroll the mouse wheel over it)" aria-label="More tools">»</button>
+			<button type="button" class="nt-b" id="nt-keysbtn" title="Keyboard shortcuts: see them and change them (/)" aria-label="Keyboard shortcuts">⌨</button>
+			<button type="button" class="nt-b" id="nt-helpbtn" title="How Notes works: equations, headings, pens and more (?)" aria-label="Help">?</button>
+			<div class="nt-dd">
+				<button type="button" class="nt-b nt-needcloud" id="nt-filebtn" aria-expanded="false" aria-controls="nt-filemenu" title="Open your notes from OneDrive, Dropbox or Google Drive, or save these notes there">📂 <span class="nt-lbl">Open / Save</span> ▾</button>
+				<div class="nt-menu nt-menu--r" id="nt-filemenu" hidden>
+					<div class="nt-state" id="nt-state">Saved in this device.</div>
+					
+					<button type="button" data-file="cloudopen">📂 Open my notes from OneDrive, Dropbox or Google Drive</button>
+					<p class="tu-note nt-mnote">On another computer: press the button above, sign in to the same account and pick your notes file. Pictures and videos are inside the file.</p>
+					
+					<button type="button" data-file="keep">💾 Save to a file and keep it saved (AutoSave)</button>
+					<div class="nt-cloudrow" id="nt-cloudrow"></div>
+					<div class="nt-mh">Earlier versions</div>
+					<button type="button" data-file="versions">🕘 Versions of this page or section</button>
+					<button type="button" data-file="trash">🗑 Trash (deleted pages, 30 days)</button>
+					<button type="button" data-file="daily" id="nt-dailybtn">📁 Keep a backup folder (one copy for each day)</button>
+					<div class="nt-mh">Files</div>
+					<button type="button" data-file="backup">⬇ Save a copy of all notes (.mesnotes)</button>
+					<button type="button" data-file="restore">⬆ Open a .mesnotes file (adds to these)</button>
+					<button type="button" data-file="print">🖨 Print or save this page as PDF</button>
+					<button type="button" data-file="html">⬇ This page as a web page (.html)</button>
+					<div class="nt-mh">Bring notes in</div>
+					<button type="button" data-file="import">📥 Import Word, PDF, pictures, text…</button>
+				</div>
+			</div>
+		</div>
+
+		<div class="nt-body" id="nt-body">
+			<aside class="nt-side" id="nt-side" aria-label="Notebooks and sections">
+				<div class="nt-sidetools">
+					<button type="button" class="nt-b nt-sb" id="nt-flip" title="Move the lists to the other side">⇄ <span>Other side</span></button>
+					<button type="button" class="nt-b nt-sb" id="nt-hidep" title="Hide this list (the page list stays). Bring it back with ☰ at the top of the page list, or the tab at the edge of the page.">‹ <span>Hide</span></button>
+				</div>
+				<div class="nt-book">
+					<button type="button" class="nt-bookbtn" id="nt-bookbtn" aria-expanded="false"><span class="nt-bookdot" id="nt-bookdot"></span><span id="nt-bookname">Notebook</span> ▾</button>
+					<div class="nt-menu" id="nt-bookmenu" hidden></div>
+				</div>
+				<input type="search" class="nt-search" id="nt-q" placeholder="Search all notes" aria-label="Search all notes" autocomplete="off">
+				<div class="nt-secs" id="nt-secs" role="listbox" aria-label="Sections"></div>
+				<button type="button" class="nt-add" id="nt-addsec">＋ Section</button>
+				<button type="button" class="nt-add nt-trashb" id="nt-trashbtn" title="Deleted pages, kept for 30 days">🗑 Trash</button>
+				<div class="nt-grip nt-grip--side" id="nt-sgrip" role="separator" aria-orientation="vertical" aria-label="Width of the notebook list" tabindex="0" title="Drag to make it wider or narrower (double-click = normal width)"></div>
+			</aside>
+			<aside class="nt-pagesp" id="nt-pagesp" aria-label="Pages">
+				<div class="nt-phead"><button type="button" class="nt-b nt-sb" id="nt-showside" title="Show the notebook and section list" hidden>☰</button><span id="nt-sechead">Pages</span><button type="button" class="nt-b nt-addp" id="nt-addpage" title="New page (Ctrl+Alt+N)">＋ Page</button><button type="button" class="nt-b nt-sb" id="nt-hidepg" title="Hide the page list (the notebook list stays)">‹</button></div>
+				<div class="nt-plist" id="nt-plist" role="listbox" aria-label="Pages"></div>
+				<div class="nt-grip nt-grip--pages" id="nt-pgrip" role="separator" aria-orientation="vertical" aria-label="Width of the page list" tabindex="0" title="Drag to make it wider or narrower (double-click = normal width)"></div>
+			</aside>
+			<div class="nt-stage" id="nt-stage">
+				<div class="nt-scroll" id="nt-scroll">
+					<div class="nt-sizer" id="nt-sizer">
+						<div class="nt-page" id="nt-page">
+							<div class="nt-head" id="nt-head">
+								<input class="nt-title" id="nt-title" placeholder="Page title" aria-label="Page title" autocomplete="off" spellcheck="true">
+								<div class="nt-date" id="nt-date"></div>
+							</div>
+							<div class="nt-blocks" id="nt-blocks"></div>
+						</div>
+					</div>
+				</div>
+				<canvas class="nt-ink" id="nt-ink" aria-hidden="true"></canvas>
+				<canvas class="nt-ink nt-live" id="nt-live" aria-hidden="true"></canvas>
+				<div class="nt-cursor" id="nt-cursor" hidden></div>
+				<div class="nt-cam" id="nt-cam" hidden><video playsinline muted autoplay></video></div>
+				<div class="nt-count" id="nt-count" hidden></div>
+				<button type="button" class="nt-showp" id="nt-showp" hidden title="Show the notebook and page lists (\)">☰ <span>Lists</span></button>
+				<div class="nt-selbar" id="nt-selbar" hidden><button type="button" class="nt-b" data-sel="copy">Copy</button><button type="button" class="nt-b" data-sel="dup">Duplicate</button><button type="button" class="nt-b" data-sel="del">Delete</button></div>
+			</div>
+			<aside class="nt-tocp" id="nt-tocp" aria-label="Contents of this page" hidden>
+				<div class="nt-phead"><span>Contents</span><button type="button" class="nt-b nt-sb" id="nt-tocx" title="Close the contents (O)" aria-label="Close the contents">✕</button></div>
+				<div class="nt-seg nt-tocmode" id="nt-tocmode"><button type="button" data-m="h">Headings</button><button type="button" data-m="all">Everything</button></div>
+				<nav class="nt-toclist" id="nt-toclist"></nav>
+				<p class="tu-note nt-tochint" id="nt-tochint"></p>
+				<div class="nt-grip nt-grip--toc" id="nt-tgrip" role="separator" aria-orientation="vertical" aria-label="Width of the contents" tabindex="0" title="Drag to make it wider or narrower (double-click = normal width)"></div>
+			</aside>
+		</div>
+
+		<div class="nt-pop nt-pop--wide nt-help" id="nt-helpp" hidden role="dialog" aria-labelledby="nt-helph">
+			<div class="nt-pophead"><h2 id="nt-helph">? How MES Notes works</h2><button type="button" class="nt-b" data-close aria-label="Close">✕</button></div>
+			<div class="nt-hgrid">
+				<section><h3>𝐓 Typing</h3><ul>
+					<li>Tap the page and type: a text box starts there.</li>
+					<li><b>Headings</b>: pick Heading 1, 2 or 3 in the <b>Normal ▾</b> menu. They show in <b>☷ Contents</b>, which jumps to them.</li>
+					<li><b>Indent</b>: <kbd>Tab</kbd> moves a line right, <kbd>Shift</kbd>+<kbd>Tab</kbd> moves it back (or ⇥ ⇤). In a list it makes a sub-point.</li>
+					<li><b>Lists</b>: type <kbd>-</kbd> or <kbd>1.</kbd> then a space.</li>
+					<li><b>Sums</b>: type <code>4*5+sqrt(9) =</code> and a space: the answer is filled in (⚙ View to turn off).</li>
+					<li><b>Handwriting moves with the text</b>: press <kbd>Enter</kbd> above your writing and everything below that line moves down with it (⚙ View to turn off).</li>
+					<li><b>Pictures</b>: click one, then drag a corner to resize it. Press ⋯ on it to edit, copy, save or set its size. A picture inside a text can be taken out, to move it freely.</li>
+					<li>Paste a web address and it becomes a link. <kbd>Ctrl</kbd>+<kbd>K</kbd> links selected words.</li>
+				</ul></section>
+				<section><h3>∑ Equations</h3><ul>
+					<li><b>＋ Insert ▸ Equation</b> takes LaTeX, for example <code>\frac{\partial f}{\partial x}</code> or <code>\int_0^1 x^2\,dx</code>, with a live preview.</li>
+					<li>Double-click an equation to change it; <b>TeX ↗</b> opens it in the LaTeX page.</li>
+				</ul></section>
+				<section><h3>✎ Pens</h3><ul>
+					<li>Pick a pen or press <kbd>1</kbd> to <kbd>9</kbd>. Press harder for a thicker line (⚙ View).</li>
+					<li>With a pen tablet (Huion, Wacom...): the pen writes and the mouse types and clicks, with no switching. Turn on "The mouse draws too" in ⚙ View to draw with the mouse.</li>
+					<li>The back of a pen erases. <b>Lasso</b> circles ink and boxes to move, copy or delete them.</li>
+					<li>Hold the pen's <b>side button</b> (or drag with the right mouse button) to lasso; the next stroke goes back to your pen.</li>
+					<li><b>Laser</b> draws lines that fade: handy while you record. Pick it to set how long they stay (0.5 to 60 seconds).</li>
+					<li>Hold <kbd>Space</kbd> (or ✋) to move the page. A finger scrolls unless "Draw with a finger" is on; two fingers pinch to zoom (or <kbd>Ctrl</kbd> + scroll), or type a size in the % box.</li>
+				</ul></section>
+				<section><h3>🖼 Pictures, videos, PDFs</h3><ul>
+					<li>Paste pictures, or use ＋ Insert. On a picture: <b>✎ Edit</b> (crop, turn, draw), <b>Copy text</b> (reads the words in it), <b>Photo Editor ↗</b>.</li>
+					<li>Paste a YouTube, Vimeo or Odysee link to play it on the page.</li>
+					<li><b>＋ Insert ▸ PDF pages</b> turns a PDF into pages you can write on.</li>
+				</ul></section>
+				<section><h3>☷ Pages and finding things</h3><ul>
+					<li><b>Contents</b>: <i>Headings</i> lists the headings, <i>Everything</i> also lists the lines between them.</li>
+					<li>Drag pages to reorder them; press and hold a page to make it a subpage or a section's template page.</li>
+					<li><kbd>Ctrl</kbd>+<kbd>E</kbd> searches every page.</li>
+					<li><b>🕘 Versions</b> (the 📂 menu) shows how it was earlier and puts it back. <b>🗑 Trash</b> keeps deleted pages for 30 days.</li>
+					<li>Notes can be open in two tabs or browsers: they stay in step. A page open in both shows what you do in the other one.</li>
+				</ul></section>
+				<section><h3>Saving</h3><ul><li>Every change is saved on this device at once.</li><li><b>📂 Open / Save</b> prints a page, saves it as a web page or PDF, saves a copy of all notes, and brings in files.</li></ul></section>
+			</div>
+			<p class="tu-note">All keys: <a href="#" data-openkeys>⌨ Keyboard shortcuts</a> (you can change them).</p>
+		</div>
+		<div class="nt-pop nt-pop--wide" id="nt-keysp" hidden role="dialog" aria-labelledby="nt-keysh">
+			<div class="nt-pophead"><h2 id="nt-keysh">⌨ Keyboard shortcuts</h2><button type="button" class="nt-b" data-close aria-label="Close">✕</button></div>
+			<p class="tu-note">Click a key, then press the new one (Esc cancels). Taking a key that is already used moves it here.</p>
+			<div class="nt-keylist" id="nt-keylist"></div>
+			<p class="tu-note nt-keynote" id="nt-keynote" aria-live="polite"></p>
+			<label class="nt-chk nt-pckey" hidden><input type="checkbox" data-pckey> I use a PC keyboard on this Mac (show its key names)</label>
+			<div class="nt-popacts"><button type="button" class="tu-btn tu-btn--ghost" id="nt-keyreset">Put every key back</button></div>
+			<h3 class="nt-kh">Always</h3>
+			<table class="nt-ktab"><tbody>
+				<tr><td><kbd>1</kbd>–<kbd>9</kbd></td><td>Pens 1 to 9</td></tr>
+				<tr><td><kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>Indent / outdent while typing</td></tr>
+				<tr><td><kbd>Ctrl</kbd>+<kbd>B</kbd> <kbd>I</kbd> <kbd>U</kbd></td><td>Bold, italic, underline</td></tr>
+				<tr><td><kbd>Shift</kbd>+<kbd>Alt</kbd>+<kbd>=</kbd> / <kbd>-</kbd></td><td>Superscript (x²) / subscript (H₂O) while typing</td></tr>
+				<tr><td><kbd>Ctrl</kbd>+<kbd>K</kbd></td><td>Link</td></tr>
+				<tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <span data-nomac><kbd>Ctrl</kbd>+<kbd>Y</kbd></span><span data-mac hidden><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd></span></td><td>Undo / redo</td></tr>
+				<tr><td><kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>Ctrl</kbd>+<kbd>V</kbd></td><td>Copy / paste what the lasso picked</td></tr>
+				<tr><td><kbd>Ctrl</kbd>+<kbd>E</kbd></td><td>Search every page</td></tr>
+				<tr><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>N</kbd></td><td>New page</td></tr>
+				<tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Save now</td></tr>
+				<tr><td><kbd>Ctrl</kbd> <kbd>+</kbd> / <kbd>-</kbd> / <kbd>0</kbd></td><td>Zoom in / out / 100%</td></tr>
+				<tr><td><kbd>Space</kbd> (hold)</td><td>Move the page while a pen is picked</td></tr>
+				<tr><td><kbd>Delete</kbd></td><td>Delete what the lasso picked</td></tr>
+				<tr><td><kbd>Esc</kbd></td><td>Leave a text box, back to Type, then leave the full window</td></tr>
+			</tbody></table>
+			
+		</div>
+		<div class="nt-pop nt-recp" id="nt-recp" hidden role="dialog" aria-labelledby="nt-rech">
+			<div class="nt-rz nt-rz--l" data-rz="l" title="Drag to make this window wider (double-click = normal)"></div><div class="nt-rz nt-rz--b" data-rz="b" title="Drag to make this window taller (double-click = normal)"></div><div class="nt-rz nt-rz--c" data-rz="c" tabindex="0" role="separator" aria-label="Size of this window: arrow keys" title="Drag to resize (double-click = normal)"></div>
+			<div class="nt-recscroll">
+			<div class="nt-pophead"><h2 id="nt-rech">● Record a video</h2><span class="nt-recheadb"><a class="nt-b" id="nt-rall" href="https://mes.fm/notes-record" target="_blank" rel="noopener" title="All your recordings on their own page: sort, search, play by section, open several in the Video Editor">▦ Recordings page ↗</a><button type="button" class="nt-b" id="nt-rmax" aria-pressed="false">⤢ Fill window</button><button type="button" class="nt-b" data-close aria-label="Close">✕</button></span></div>
+			<div class="nt-reccols"><div class="nt-reccol">
+			<div class="nt-poprow">
+				<span class="nt-plab">What to record</span>
+				<div class="nt-seg" id="nt-rwhat"><button type="button" data-v="page">This notes page</button><button type="button" data-v="screen">A screen or window</button></div>
+			</div>
+			<p class="tu-note" id="nt-rwhatnote"></p>
+			<div class="nt-poprow"><label class="nt-plab" for="nt-rmic">Microphone</label><select id="nt-rmic" class="nt-sel"><option value="">No microphone</option><option value="default">Default microphone</option></select><canvas id="nt-rmeter" width="120" height="10" class="nt-meter"></canvas></div>
+			<label class="nt-chk"><input type="checkbox" id="nt-rsys"> <span id="nt-rsyslab">Record the sound playing too (videos on the page, or the computer's sound)</span></label>
+			<label class="nt-chk"><input type="checkbox" id="nt-rcam"> Show my camera in a small circle</label>
+			<label class="nt-chk"><input type="checkbox" id="nt-rhide"> Hide the notebook and page lists while recording</label>
+			<label class="nt-chk"><input type="checkbox" id="nt-rcount"> Count down 3, 2, 1 before it starts</label>
+			<label class="nt-chk"><input type="checkbox" id="nt-rstay"> Keep the screen shared after I press Stop, so the next recording starts at once and stays in full screen</label>
+			<label class="nt-chk"><input type="checkbox" id="nt-rsecgo"> ⚑ New section while paused also starts recording again</label>
+			<div class="nt-poprow"><label class="nt-plab" for="nt-rfmt">File</label><select id="nt-rfmt" class="nt-sel"><option value="mp4">MP4 (works everywhere)</option><option value="webm">WebM</option></select></div>
+			<div class="nt-poprow"><label class="nt-plab" for="nt-rdest">Save recordings to</label><select id="nt-rdest" class="nt-sel"><option value="">This device only</option><option value="folder">📁 A folder on this computer</option><option value="onedrive">☁ OneDrive</option><option value="dropbox">☁ Dropbox</option><option value="gdrive">☁ Google Drive</option></select><button type="button" class="nt-b nt-destb" id="nt-rdestb" hidden></button></div>
+			<div class="nt-rdir" id="nt-rdir" role="status" hidden><div class="nt-rdirt">📁 Saving into: <b id="nt-rdirn"></b></div><div class="nt-rdirl" id="nt-rdirl"></div></div>
+			<p class="tu-note" id="nt-rdestn" role="status"></p>
+			<label class="nt-chk" id="nt-rfreel" hidden><input type="checkbox" id="nt-rfree"> Then remove it from this device, to save space (it can be put back for a day)</label>
+			<details class="nt-keys" id="nt-rkeysbox"><summary>⌨ Keyboard shortcuts for recording</summary>
+				<p class="tu-note">Press <b>Change</b>, then the key (or key combination) you want. Function keys such as <kbd>F4</kbd> also work while you type in a text box.</p>
+				<div class="nt-keylist" id="nt-rkeys"></div>
+				<label class="nt-chk nt-pckey" hidden><input type="checkbox" data-pckey> I use a PC keyboard on this Mac (show its key names)</label>
+			</details>
+			<div class="nt-popacts"><button type="button" class="tu-btn tu-btn--primary" id="nt-rgo">● Start recording</button><button type="button" class="tu-btn tu-btn--ghost" id="nt-rother" hidden>Pick something else to share…</button></div>
+			<p class="tu-note" id="nt-rshared" role="status"></p>
+			<p class="tu-note nt-rroom" id="nt-rroom" role="status"></p>
+			<p class="tu-note">While recording, <b>⚑ New section</b> (F3) marks where a new part or a second try starts: the Video Editor shows and splits at these marks.</p>
+			<p class="tu-note">The video is made in your device and only goes where you choose above. Your keys here (F4 = pause, F3 = new section) work in every tab with the tiny <a href="https://mes.fm/record/mes-recorder-keys.zip" target="_blank" rel="noopener" download>MES Recorder Keys</a> extension (its button: <b>Turn on keys in every tab</b>). From OneNote or any other app: the keyboard's ▶❚❚ media key pauses, and with the extension <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>8</kbd> pauses and <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>6</kbd> starts a new section<span data-nomac> (Cmd on a Mac)</span>. Start / stop and screenshot have no key until you set one in the extension.</p>
+			</div><div class="nt-reccol" id="nt-rdone" hidden>
+				<div class="nt-rhead"><h3 class="nt-h3">Your recordings</h3><button type="button" class="nt-b" id="nt-rmin" aria-expanded="true" title="Show or hide the video player">▾ Hide player</button></div>
+				<div class="nt-rplayer" id="nt-rplayer">
+					<p class="nt-rnow" id="nt-rnow"></p>
+					<video id="nt-rvideo" controls playsinline></video>
+					<div class="nt-popacts">
+						<button type="button" class="tu-btn tu-btn--primary" id="nt-rsave">⬇ Save the video</button>
+						<button type="button" class="tu-btn tu-btn--ghost" id="nt-rsend" hidden></button>
+						<button type="button" class="tu-btn tu-btn--ghost" id="nt-rvideoed">✂ Open in Video Editor</button>
+						<span class="tu-note" id="nt-rinfo"></span>
+					</div>
+				</div>
+				<div class="nt-rtools">
+					<label class="nt-plab" for="nt-rshow">Show</label>
+					<select id="nt-rshow" class="nt-sel"><option value="page">This page</option><option value="sec">This notebook section</option><option value="book">This notebook</option><option value="all">All recordings</option></select>
+					<input type="search" id="nt-rq" class="nt-rq" placeholder="Find a recording" aria-label="Find a recording" autocomplete="off">
+				</div>
+				<div class="nt-rlist" id="nt-rlist" role="list"></div>
+				<label class="nt-chk"><input type="checkbox" id="nt-rkeep"> Keep my recordings in this device (so they are still here next time)</label>
+			</div></div></div>
+		</div>
+
+		<div class="nt-pop nt-pop--wide" id="nt-impp" hidden role="dialog" aria-labelledby="nt-imph">
+			<div class="nt-pophead"><h2 id="nt-imph">📥 Bring in your notes</h2><button type="button" class="nt-b" data-close aria-label="Close">✕</button></div>
+			<div class="nt-impgrid">
+				<section class="nt-impblk" data-app-hide><h3 class="nt-h3">From OneNote</h3>
+					<p class="tu-note">Sign in with the Microsoft account your OneNote notebooks are in. MES Notes reads them straight from Microsoft in your device (never through mes.fm): typed text, pictures, links and your handwriting come across. Microsoft asks once to allow reading your notebooks.</p>
+					<div class="nt-popacts" id="nt-msrow"><button type="button" class="tu-btn tu-btn--primary" id="nt-mssign">Sign in with Microsoft</button></div>
+					<div class="nt-onlist" id="nt-onlist"></div>
+				</section>
+				<section class="nt-impblk">
+					<h3 class="nt-h3">From files</h3>
+					<p class="tu-note">Pick files: Word (.docx), PDF (pages to write on), pictures, text or Markdown, or a MES Notes backup (.mesnotes). Each becomes a new page in the section you have open.</p>
+					<div class="nt-drop" id="nt-impdrop" tabindex="0"><button type="button" class="tu-btn tu-btn--ghost" id="nt-imppick">Choose files</button></div>
+					<p class="tu-note">OneNote's own <b>.one</b> files can't be read here. In OneNote use <i>File &gt; Export</i> and pick Word or PDF.</p>
+				</section>
+			</div>
+			<div class="nt-impstat" id="nt-impstat" aria-live="polite"></div>
+		</div>
+
+		<div class="nt-pop" id="nt-mathp" hidden role="dialog" aria-labelledby="nt-mathh">
+			<div class="nt-pophead"><h2 id="nt-mathh">∑ Equation</h2><button type="button" class="nt-b" data-close aria-label="Close">✕</button></div>
+			<textarea id="nt-mtex" class="nt-mtex" rows="3" spellcheck="false" placeholder="\frac{\partial f}{\partial x} = 2xy"></textarea>
+			<div class="nt-mchips" id="nt-mchips"></div>
+			<div class="nt-mprev" id="nt-mprev"></div>
+			<div class="nt-popacts"><button type="button" class="tu-btn tu-btn--primary" id="nt-mok">Insert</button><span class="tu-note"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> inserts. Uses <a href="https://mes.fm/latex" target="_blank" rel="noopener">LaTeX</a>.</span></div>
+		</div>
+
+		<input type="file" id="nt-fimg" accept="image/*" multiple hidden>
+		<input type="file" id="nt-fvid" accept="video/*" hidden>
+		<input type="file" id="nt-fpdf" accept="application/pdf,.pdf" hidden>
+		<input type="file" id="nt-fany" multiple hidden accept=".docx,.pdf,.txt,.md,.markdown,.html,.htm,.mesnotes,image/*">
+	</div>
+	
+	                                    
+</main>
+<div id="menu-scrim"></div>
+<nav id="menu" aria-label="App menu">
+  <div class="h"><img src="img/logo.png" alt=""><div><b>MES Notes</b><span>Version 1.0 &middot; Math Easy Solutions</span></div></div>
+  <button type="button" class="r" data-app="backup">Save a copy of all notes&hellip;</button>
+  <button type="button" class="r" data-app="restore">Open a copy (.mesnotes)&hellip;</button>
+  <label class="r">Automatic copy, once a day <select id="app-daily"><option value="1">On</option><option value="0">Off</option></select></label>
+  <label class="r">Look <select id="app-look"><option value="auto">Follow the phone</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+  <a href="https://mes.fm/notes" target="_blank" rel="noopener">MES Notes on the web</a>
+  <a href="https://mes.fm/contact" target="_blank" rel="noopener">Contact us</a>
+  <a href="https://mes.fm/privacy-policy#notes-app" target="_blank" rel="noopener">Privacy Policy</a>
+  <p><b>Your notes stay on this device.</b> Nothing is uploaded. No account, no ads, no tracking. <span id="app-where"></span></p>
+</nav>
+<script>window.MESAPP={name:"MES Notes",folder:"MES Notes",open:function(files){window.NTImportFiles(files)},title:function(){var t=document.getElementById("nt-title");return t&&t.value||"Note"}};(function(){try{var U="mes-notes:ui",u=JSON.parse(localStorage.getItem(U)||"null");if(!u)localStorage.setItem(U,JSON.stringify({finger:true,panes:innerWidth>760,mdraw:true}));var D="mes-notes:daily";if(!localStorage.getItem(D))localStorage.setItem(D,JSON.stringify({mode:"app"}))}catch(e){}})();</script>
+<script src="js/native.js"></script>
+<script src="js/select-search.js"></script>
+<script src="js/mini-player.js"></script>
+<script src="js/num-step.js"></script>
+<script src="js/notes.js"></script>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)}, api=window.MESNotesApp, ios=document.documentElement.classList.contains("is-ios"), DK="mes-notes:daily";
+  $("app-where").textContent="The daily copy is kept in "+(ios?"the Files app: On My iPhone (or iPad) > MES Notes.":"your Downloads, folder MES Notes.");
+  var d={}; try{d=JSON.parse(localStorage.getItem(DK)||"{}")||{};}catch(e){}
+  $("app-daily").value=d.mode?"1":"0";
+  $("app-daily").addEventListener("change",function(){ try{localStorage.setItem(DK,JSON.stringify(this.value==="1"?{mode:"app"}:{off:1}));}catch(e){} });
+  document.querySelectorAll("[data-app]").forEach(function(b){ b.addEventListener("click",function(){ document.querySelector('#nt [data-file="'+b.dataset.app+'"]').click(); }); });
+  // a real pen: from then on the finger scrolls and the pen writes
+  if(!localStorage.getItem("mes-notes:pen")) document.addEventListener("pointerdown",function p(e){ if(e.pointerType!=="pen") return; document.removeEventListener("pointerdown",p,true); try{localStorage.setItem("mes-notes:pen","1");}catch(x){} var c=$("nt-o-finger"); if(c.checked) c.click(); },true);
+  var was=null;
+  window.MESAPP.pencil=function(){ var on=document.querySelector("#nt-tools [aria-pressed=true]"), er=document.querySelector('#nt-tools [data-tool="eraser"]'); if(on===er&&was&&document.contains(was)) was.click(); else { was=on; er.click(); } };
+  window.MESAPP.back=function(){
+    var pop=[].filter.call(document.querySelectorAll("#nt .nt-pop:not([hidden])"),function(x){return x.offsetParent!==null||getComputedStyle(x).position==="fixed"}).pop();
+    if(pop){ var c=pop.querySelector("[data-close]"); if(c){c.click(); return true;} }
+    var m=[].filter.call(document.querySelectorAll("#nt .nt-menu:not([hidden])"),function(x){return x.id})[0]; if(m){ m.hidden=true; document.querySelectorAll('[aria-controls="'+m.id+'"]').forEach(function(b){b.setAttribute("aria-expanded","false")}); return true; }
+    if(innerWidth<=760&&!$("nt").classList.contains("nt-nopanes")){ $("nt-panes").click(); return true; }
+    return false;
+  };
+})();
+</script>
+<script src="js/app-update.js" data-app="notes" data-ios="6851542052" data-android="fm.mes.notes" data-v-ios="1.0" data-v-android="1.0" data-code-android="1"></script>
+</body>
+</html>

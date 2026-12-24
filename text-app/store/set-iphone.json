@@ -1,0 +1,40 @@
+{
+ "name": "MES Text",
+ "sizes": [
+  "ios69"
+ ],
+ "style": {
+  "bg": "grad",
+  "frame": "iphone",
+  "autoBrand": false,
+  "brand": "#0f766e",
+  "bold": 800,
+  "statusBar": true
+ },
+ "slides": [
+  {
+   "file": "raw/iphone-1.png",
+   "head": "Text files, easy to read",
+   "sub": "Markdown, RTF, logs and more",
+   "layout": "top"
+  },
+  {
+   "file": "raw/iphone-2.png",
+   "head": "Code in colour",
+   "sub": "With line numbers",
+   "layout": "top"
+  },
+  {
+   "file": "raw/iphone-3.png",
+   "head": "Write and see the result",
+   "sub": "Live preview",
+   "layout": "top"
+  },
+  {
+   "file": "raw/iphone-4.png",
+   "head": "Dark at night",
+   "sub": "No ads, no account",
+   "layout": "top"
+  }
+ ]
+}

@@ -1,0 +1,40 @@
+{
+ "name": "MES Notes",
+ "sizes": [
+  "ios69"
+ ],
+ "style": {
+  "bg": "grad",
+  "frame": "iphone",
+  "autoBrand": false,
+  "brand": "#6d3fc4",
+  "bold": 800,
+  "statusBar": true
+ },
+ "slides": [
+  {
+   "file": "raw/iphone-1.png",
+   "head": "Write, draw and type",
+   "sub": "All on the same page",
+   "layout": "top"
+  },
+  {
+   "file": "raw/iphone-2.png",
+   "head": "Mark up pictures and PDFs",
+   "sub": "With a finger or a pen",
+   "layout": "top"
+  },
+  {
+   "file": "raw/iphone-3.png",
+   "head": "Notebooks and sections",
+   "sub": "With search over everything",
+   "layout": "top"
+  },
+  {
+   "file": "raw/iphone-4.png",
+   "head": "Equations and dark mode",
+   "sub": "Plain, lined or squared paper",
+   "layout": "top"
+  }
+ ]
+}

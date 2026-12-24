@@ -1,0 +1,40 @@
+{
+ "name": "MES Sheets",
+ "sizes": [
+  "ipad13"
+ ],
+ "style": {
+  "bg": "grad",
+  "frame": "tablet",
+  "autoBrand": false,
+  "brand": "#217346",
+  "bold": 800,
+  "statusBar": false
+ },
+ "slides": [
+  {
+   "file": "raw/ipad-1.png",
+   "head": "Your spreadsheets anywhere",
+   "sub": "Open, edit and save",
+   "layout": "top"
+  },
+  {
+   "file": "raw/ipad-2.png",
+   "head": "Charts from your numbers",
+   "sub": "Column, line, pie and more",
+   "layout": "top"
+  },
+  {
+   "file": "raw/ipad-3.png",
+   "head": "Save it the way you need",
+   "sub": ".xlsx, .ods or .csv",
+   "layout": "top"
+  },
+  {
+   "file": "raw/ipad-4.png",
+   "head": "Easy on the eyes at night",
+   "sub": "No ads, no account",
+   "layout": "top"
+  }
+ ]
+}

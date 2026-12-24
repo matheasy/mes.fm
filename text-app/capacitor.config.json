@@ -1,0 +1,12 @@
+{
+  "appId": "fm.mes.text",
+  "appName": "MES Text",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#0f766e"
+  },
+  "android": {
+    "backgroundColor": "#14161b"
+  }
+}

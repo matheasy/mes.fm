@@ -72,7 +72,15 @@
     avatar: { name: "MES Avatar", pkg: "fm.mes.avatar", key: "avatarAppBannerHidden",
       ios: "", extra: " (make your own avatar, dress it up and build a village)" },
     dyeburst: { name: "MES Bubble Burst", pkg: "fm.mes.dyeburst", key: "dyeburstAppBannerHidden",
-      ios: "", extra: " (a bubble game where your coins repaint the bubbles)" }
+      ios: "", extra: " (a bubble game where your coins repaint the bubbles)" },
+    notes: { name: "MES Notes", pkg: "fm.mes.notes", key: "notesAppBannerHidden",
+      ios: "", extra: " (handwriting, typing, PDFs and pictures on one page)" },
+    sheets: { name: "MES Sheets", pkg: "fm.mes.sheets", key: "sheetsAppBannerHidden",
+      ios: "", extra: " (open, edit and save .xlsx, .xls, .ods and .csv files)" },
+    docx: { name: "MES Docx", pkg: "fm.mes.docx", key: "docxAppBannerHidden",
+      ios: "", extra: " (read, edit and print .docx documents)" },
+    text: { name: "MES Text", pkg: "fm.mes.text", key: "textAppBannerHidden",
+      ios: "", extra: " (text files, Markdown, logs and code)" }
   };
   function joinUrl(a) { return "https://play.google.com/apps/testing/" + a.pkg; }   // "Join on the web" (Play Console)
   function storeUrl(a) { return "https://play.google.com/store/apps/details?id=" + a.pkg; }   // "Join on Android" (Play Console)
