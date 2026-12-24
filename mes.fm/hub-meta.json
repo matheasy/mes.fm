@@ -8,7 +8,7 @@
 },
 "/3d-fluid-simulator":{
 "added":"2026-10-09",
-"updated":"2026-11-05",
+"updated":"2026-12-24",
 "type":"Simulation"
 },
 "/3d-graphing-calculator":{
@@ -58,7 +58,7 @@
 },
 "/atomic-clock-simulator":{
 "added":"2026-10-09",
-"updated":"2026-10-14",
+"updated":"2026-12-24",
 "type":"Simulation"
 },
 "/audio":{
@@ -113,7 +113,7 @@
 },
 "/black-hole-simulator":{
 "added":"2026-10-12",
-"updated":"2026-11-02",
+"updated":"2026-12-24",
 "type":"Simulation"
 },
 "/blocks":{
@@ -153,7 +153,7 @@
 },
 "/bridge-builder":{
 "added":"2026-11-11",
-"updated":"2026-11-11",
+"updated":"2026-12-24",
 "type":"Simulation"
 },
 "/browser":{
@@ -163,7 +163,7 @@
 },
 "/buddhabrot":{
 "added":"2026-10-13",
-"updated":"2026-10-14",
+"updated":"2026-12-24",
 "type":"Simulation"
 },
 "/calculator":{
@@ -268,7 +268,7 @@
 },
 "/crash-physics":{
 "added":"2026-11-05",
-"updated":"2026-11-12",
+"updated":"2026-12-24",
 "type":"Simulation"
 },
 "/crm":{
@@ -338,7 +338,7 @@
 },
 "/double-pendulum":{
 "added":"2026-10-12",
-"updated":"2026-11-02",
+"updated":"2026-12-24",
 "type":"Simulation"
 },
 "/draw":{
@@ -378,7 +378,7 @@
 },
 "/electromagnetic-fields-simulator":{
 "added":"2026-10-12",
-"updated":"2026-10-25",
+"updated":"2026-12-24",
 "type":"Simulation"
 },
 "/email":{
@@ -413,7 +413,7 @@
 },
 "/faster-than-light-shadow-simulator":{
 "added":"2026-10-10",
-"updated":"2026-10-13",
+"updated":"2026-12-24",
 "type":"Simulation"
 },
 "/fav":{
@@ -443,7 +443,7 @@
 },
 "/fluid-simulator":{
 "added":"2026-10-09",
-"updated":"2026-10-14",
+"updated":"2026-12-24",
 "type":"Simulation"
 },
 "/font-finder":{
@@ -458,7 +458,7 @@
 },
 "/fountain-clock":{
 "added":"2026-10-09",
-"updated":"2026-10-14",
+"updated":"2026-12-24",
 "type":"Simulation"
 },
 "/free-kick":{
@@ -533,7 +533,7 @@
 },
 "/gyroscope-simulator":{
 "added":"2026-11-24",
-"updated":"2026-12-14",
+"updated":"2026-12-24",
 "type":"Simulation"
 },
 "/half-life-simulator":{
@@ -543,7 +543,7 @@
 },
 "/hand-anatomy":{
 "added":"2026-11-30",
-"updated":"2026-12-06",
+"updated":"2026-12-24",
 "type":"Simulation"
 },
 "/heart-rate-zone-calculator":{
@@ -553,7 +553,7 @@
 },
 "/heart-simulator":{
 "added":"2026-10-31",
-"updated":"2026-11-02",
+"updated":"2026-12-24",
 "type":"Simulation"
 },
 "/hive-security":{
@@ -588,7 +588,7 @@
 },
 "/hutchison-effect-simulator":{
 "added":"2026-10-26",
-"updated":"2026-12-22",
+"updated":"2026-12-24",
 "type":"Simulation"
 },
 "/ideal-gas-simulator":{
@@ -638,7 +638,7 @@
 },
 "/julia-set-explorer":{
 "added":"2026-10-14",
-"updated":"2026-10-14",
+"updated":"2026-12-24",
 "type":"Simulation"
 },
 "/jump-start":{
@@ -678,7 +678,7 @@
 },
 "/light-in-a-medium":{
 "added":"2026-10-12",
-"updated":"2026-11-06",
+"updated":"2026-12-24",
 "type":"Simulation"
 },
 "/llm-simulator":{
@@ -703,12 +703,12 @@
 },
 "/magnetic-isopotentials":{
 "added":"2026-10-25",
-"updated":"2026-11-11",
+"updated":"2026-12-24",
 "type":"Simulation"
 },
 "/mandelbrot":{
 "added":"2026-10-12",
-"updated":"2026-10-14",
+"updated":"2026-12-24",
 "type":"Simulation"
 },
 "/maps":{
@@ -738,12 +738,12 @@
 },
 "/maxwell-vortices":{
 "added":"2026-11-03",
-"updated":"2026-11-12",
+"updated":"2026-12-24",
 "type":"Simulation"
 },
 "/metric-tensor":{
 "added":"2026-10-12",
-"updated":"2026-10-23",
+"updated":"2026-12-24",
 "type":"Simulation"
 },
 "/metronome":{
@@ -758,7 +758,7 @@
 },
 "/michelson-morley-experiment":{
 "added":"2026-10-09",
-"updated":"2026-11-11",
+"updated":"2026-12-24",
 "type":"Simulation"
 },
 "/midterm-grade-calculator":{
@@ -788,7 +788,7 @@
 },
 "/multibody-simulator":{
 "added":"2026-12-14",
-"updated":"2026-12-23",
+"updated":"2026-12-24",
 "type":"Simulation"
 },
 "/narration":{
@@ -803,7 +803,7 @@
 },
 "/negative-index":{
 "added":"2026-11-01",
-"updated":"2026-11-12",
+"updated":"2026-12-24",
 "type":"Simulation"
 },
 "/neural-network-playground":{
@@ -813,7 +813,7 @@
 },
 "/neuron-simulator":{
 "added":"2026-10-31",
-"updated":"2026-10-31",
+"updated":"2026-12-24",
 "type":"Simulation"
 },
 "/nfl-picks":{
@@ -843,7 +843,7 @@
 },
 "/orbit-simulator":{
 "added":"2026-10-12",
-"updated":"2026-10-14",
+"updated":"2026-12-24",
 "type":"Simulation"
 },
 "/ovulation-calculator":{
@@ -908,7 +908,7 @@
 },
 "/photoelectric-effect-simulator":{
 "added":"2026-10-09",
-"updated":"2026-10-14",
+"updated":"2026-12-24",
 "type":"Simulation"
 },
 "/ping":{
@@ -983,7 +983,7 @@
 },
 "/quantum":{
 "added":"2026-11-10",
-"updated":"2026-11-12",
+"updated":"2026-12-24",
 "type":"Simulation"
 },
 "/quantum-calculator":{
@@ -993,7 +993,7 @@
 },
 "/quantum-computing":{
 "added":"2026-11-13",
-"updated":"2026-11-13",
+"updated":"2026-12-24",
 "type":"Simulation"
 },
 "/quantum-cryptography":{
@@ -1008,7 +1008,7 @@
 },
 "/quaternions":{
 "added":"2026-11-03",
-"updated":"2026-11-12",
+"updated":"2026-12-24",
 "type":"Simulation"
 },
 "/random-number-generator":{
@@ -1028,7 +1028,7 @@
 },
 "/redshift-simulator":{
 "added":"2026-10-16",
-"updated":"2026-12-22",
+"updated":"2026-12-24",
 "type":"Simulation"
 },
 "/relative-speed-calculator":{
@@ -1158,17 +1158,17 @@
 },
 "/spin-half":{
 "added":"2026-11-03",
-"updated":"2026-11-12",
+"updated":"2026-12-24",
 "type":"Simulation"
 },
 "/spin-simulator":{
 "added":"2026-11-01",
-"updated":"2026-11-12",
+"updated":"2026-12-24",
 "type":"Simulation"
 },
 "/spin-wave-field":{
 "added":"2026-11-03",
-"updated":"2026-11-03",
+"updated":"2026-12-24",
 "type":"Simulation"
 },
 "/spook-calculator":{
@@ -1248,7 +1248,7 @@
 },
 "/time-dilation":{
 "added":"2026-10-13",
-"updated":"2026-12-22",
+"updated":"2026-12-24",
 "type":"Simulation"
 },
 "/timer":{

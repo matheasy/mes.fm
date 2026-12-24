@@ -1,0 +1,2 @@
+/* iOS answers fetch() of the app's own files with status 0: report them as 200 (put in front of workers) */
+(function () { var f = self.fetch && self.fetch.bind(self); if (!f) return; self.fetch = function (i, o) { return f(i, o).then(function (r) { if (r.status !== 0 || r.type === "opaque") return r; return r.arrayBuffer().then(function (b) { var u = String((i && i.url) || i); return new Response(b, { status: 200, headers: { "Content-Type": r.headers.get("Content-Type") || (/\.wasm$/.test(u) ? "application/wasm" : "application/octet-stream") } }); }); }); }; })();

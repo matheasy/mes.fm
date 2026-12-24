@@ -1,5 +1,5 @@
 /* Shared glue of the MES document apps (Notes, Sheets, Docs, Text) between the web tool and the phone (Capacitor plugin AppSave).
- * window.MESAPP = {name, folder, input, open} is set by each app's page before this file.
+ * window.MESAPP = {name, folder, input, open, noHold} is set by each app's page before this file.
  *  - every "download" the tool makes opens a small sheet: Save to Files / Downloads, Share, (pictures) Save to Photos;
  *  - printing goes to the phone's print window (printer or PDF): window.print, and MESAppPrintDoc(document, title) for the tool's own frame;
  *  - files other apps open in or share with the app are given to the tool as if they had been picked;
@@ -119,7 +119,7 @@
 	}
 
 	// ---- iPhone / iPad: press and hold = the tools' right-click menus (Android sends "contextmenu" by itself) ----
-	if (!android) {
+	if (!android && !A.noHold) {
 		var hold = 0, hx = 0, hy = 0, held = false;
 		document.addEventListener("touchstart", function (e) {
 			clearTimeout(hold); held = false; if (e.touches.length !== 1) return;

@@ -4,7 +4,7 @@ const path = require("path");
 
 const extOf = p => (/\.([a-z0-9]+)$/i.exec(String(p || "")) || ["", ""])[1].toLowerCase();
 /* the files this app opens: app.json "types" = [{ name, exts, main?, mime?, uti?, role? }] */
-const allExts = cfg => cfg.types.reduce((a, t) => a.concat(t.exts), []).concat(cfg.alsoOpen || []);   /* alsoOpen: read, but never offered as this app's own kind of file */
+const allExts = cfg => (cfg.types || []).reduce((a, t) => a.concat(t.exts), []).concat(cfg.alsoOpen || []);   /* alsoOpen: read, but never offered as this app's own kind of file */
 function canOpen(cfg, p) {
 	if (typeof p !== "string" || !p) return false;
 	const e = extOf(p); return allExts(cfg).includes(e) || (!!cfg.anyFile && !(cfg.never || []).includes(e));
@@ -88,7 +88,7 @@ function pushRecent(list, item, platform, max) {
 }
 /* the endings a Save window offers: the one the document has first, then the others the page can write */
 function saveFilters(cfg, name) {
-	const e = extOf(name), w = cfg.exactSave && e ? [e] : (cfg.writes || [cfg.defExt]).slice(), nm = x => (cfg.types.find(t => t.exts.includes(x)) || { name: x.toUpperCase() + " file" }).name;
+	const e = extOf(name), w = cfg.exactSave && e ? [e] : (cfg.writes || [cfg.defExt]).slice(), nm = x => ((cfg.types || []).find(t => t.exts.includes(x)) || { name: x.toUpperCase() + " file" }).name;
 	if (e && !w.includes(e) && (cfg.anyFile || !w.length)) w.unshift(e);
 	w.sort((a, b) => (b === e) - (a === e));
 	const f = w.map(x => ({ name: nm(x) + " (." + x + ")", extensions: [x] }));

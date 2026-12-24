@@ -842,6 +842,7 @@
 	var DEST = [["Proxima Centauri", 4.24], ["Sirius", 8.6], ["Vega", 25], ["Pleiades", 444], ["Galactic centre", 26000], ["Andromeda", 2537000]];
 	var tr = { mode: "g", d: 4.24, beta: 0.9, age: 20, round: true, s: 0, play: false, model: null }, TRIP_SECS = 16, setPreT;
 	function tripModel() {
+		tr.beta = Math.max(+tr.beta || 0, R.fromSlider(0.001));   /* at speed 0 the trip never ends: the drawing looped for ever and the page froze (also from a saved 0) */
 		if (tr.mode === "const") { var m = R.tripConst(tr.d, tr.beta, tr.round); m.kind = "const"; m.beta = tr.beta; return m; }
 		var m2 = R.trip1g(tr.d, tr.round); m2.kind = "g"; return m2;
 	}

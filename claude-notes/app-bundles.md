@@ -1,0 +1,44 @@
+# app-bundles
+
+- **One generator for apps that hold many tools** (2026-12-24, `app-bundles/`). First bundle: MES Simulators (`fm.mes.simulators`, 55 tools). It takes built pages (`mes.fm/<slug>/`) and makes one app out of them: a start page (search, groups, favourites, recently used), one tool at a time in its own document, libraries packed once, shared light / dark and text size. The same config feeds the phone shell (Capacitor, `<key>-app/`) and `desktop-shell/` (Mac, Windows).
+
+## The next bundle, step by step
+
+1. **Config:** copy `app-bundles/simulators/bundle.json` to `app-bundles/<key>/bundle.json`: `key` (a-z only), `name` ("MES ..."), `id` (`fm.mes.<key>`), `version`, `build`, `ios_id` (once it exists), colours `color` / `bar` / `bard` (bar in dark mode), `nouns`, `groups` (title + slugs), `others` (tools with an app of their own: shown as a link), `left_out` (slug: reason). Every slug needs a card on `/all`: name, sentence and icon come from there.
+2. **Try it:** `python3.14 app-bundles/bundle.py <key>` -> `app-bundles/out/<key>/` (python3 has no PIL). It stops when a file is missing or advertising / counting code is left, and lists what is still loaded from the internet. Libraries from a CDN: add them to `VENDOR` in bundle.py (or `VENDOR` in the bundle's own `patches.py`).
+3. **What only makes sense on the website** goes into `app-bundles/<key>/patches.py`: `PATCH = {slug: {html: [(old, new)], js: [...], css: "...", cut: ['<div class="..."']}}`. A change whose old text is gone stops the build.
+4. **Check every tool:** `for i in 1 2 3; do node app-bundles/check.mjs <key> --part=$i/9 --jobs=3 & done; wait`, then 4 5 6 and 7 8 9 (about 2 minutes for 55 tools; a run is stopped after 80 s; add `--desktop` after `bundle.py <key> --desktop`). Upright, dark and sideways: errors, missing files, internet requests, overflow, faint text, empty picture, how much of the screen the picture gets sideways, Back, every control used once, sound. A tool that fails is tried again alone. Look at the pictures in `out/check-<key>/` too. `--only=slug --probe='return ...'` looks at something in the page. Accepted messages: `check-ok.json`.
+   A real fault is fixed in `tool_apps_src/<slug>/` (then `build_tool_apps.py --only=a,b,c --apply` once for all), not in the bundle.
+5. **Icon:** a square picture without rounded corners, 1024 px, as `app-bundles/<key>/icon.png`. For the computer: `python3.14 desktop-shell/icon.py <key> app-bundles/<key>/icon.png`.
+6. **Phone:** `python3.14 app-bundles/phone.py <key> --new` makes `<key>-app/` from `text-app/` (no file types, photo permission text, colours). Then `cd <key>-app && npm ci && npx capacitor-assets generate && npx cap sync`. Later only `python3 build-www.py && npx cap sync`. Raise `build` in bundle.json for every upload; phone.py writes it into both projects. `www/` is not in Git.
+7. **Mac and Windows:** `desktop-shell/apps/<key>/app.json` with `"bundle": "<key>", "docs": "bundle", "types": []`, `noun` / `plural`; `test.js` = one line (`../../test/bundle-test.js`); then `release.sh <key>` as for the other apps (`desktop-shell.md`).
+8. **Links:** `python3 build_app_registry.py --apply`, then `node app-bundles/test-registry.mjs`.
+
+## How it works
+
+- Folders in the app are the same as on the website, so page scripts run unchanged. `boot.js` changes the address from `/orbit-simulator/index.html` to `/orbit-simulator`; if the web view restarts there it gets the start page, which sends it on.
+- `web/boot.js` (first script): address, look, text size, and a stand-in for the full screen of a browser, which web views do not have (`.ba-fs`; `:fullscreen` in styles is rewritten). `web/bundle.js`: bar, menu, favourites, links (a tool of this app opens here, anything else on mes.fm in the browser), Back. Turning a phone sideways presses the page's own "Fill window" button (setting in the menu).
+- `native/`: the web view stays inside the safe area, because the pages use `position: fixed; 0`. The native side paints the strips under the clock and the home line. `MesShell.immersive` hides the clock while a picture fills a phone held sideways. Saving and sharing: `office-apps/native.js` + AppSave.
+- Settings in localStorage: `ba:fav`, `ba:recent`, `ba:size`, `ba:rot`, `mes-app:look`; every tool keeps its own keys as on the website.
+
+## Which app holds which page
+
+- `mes.fm/apps/apps.json` is the one list of all apps (pages, single or bundle, ids, links and state per store). It is made by `build_app_registry.py` from the places where these facts are entered: `tool_apps_src/installs/lib.js` (ids), `main_js/android-testers.js` (`ios` filled in = live), `APP_STORE` in `build_tool_apps.py`, `build_desktop_apps.py` + `desktop.json`, `app-bundles/*/bundle.json`. Pages in none of those: `PAGES` in the script. Run it after every store approval; it names disagreements.
+- `main_js/app-links.js` (loaded by `site-search.js`, so no page is rebuilt) shows "Get the app" on a tool page: own app first, then its bundle; never beside another app note, never inside our apps, never without a link for this device; the x hides it for 90 days.
+
+## MES Simulators: decisions
+
+- Left out: Brick Builder and Car Sandbox (own apps, linked), GTA stunt jump (another company's game), GNM (health claims against accepted medicine: both phone stores refuse that).
+- Videos open on YouTube; the hand tracker (20 MB, camera) of hand-anatomy stays on the website, its page says so.
+
+## Traps
+
+- `add_tool_page_controls.py` lightened every coloured variable for dark mode, also near-black picture backgrounds (`--xx-bg:#05070d` became bright blue). Fixed 2026-12-24 (`SURFACE_VAR`) and applied to the simulators only: `python3 add_tool_page_controls.py --apply` does the other ~35 pages.
+- A picture centred with `margin: 0 auto` had no width in Fill window with hidden controls (stage-ctl.js), so it vanished on a phone held sideways. In `.mes-pfill` (panel-view.js) a page that sets `display: flex` itself breaks the side panel.
+- Time Dilation froze for good at cruising speed 0 (endless loop, saved). The check's "SLOW" lines name a control that blocks the page.
+- The check needs a real drawing (`Page.captureScreenshot`) before it measures: a tab behind the others does not run requestAnimationFrame.
+- Full screen ended at once on every simulator with the controls panel beside it (website and desktop app): `stage-ctl.js` took the stage out of the panel's box, and moving an element ends its full screen. `cpRelease(cp, keep)` leaves it there. The first test only looked whether full screen was *asked* for; `bundle-test.js` waits 0.9 s and looks again.
+- The check once photographed the wrong part of scrolled pages (`Page.captureScreenshot` clips in page coordinates, not window coordinates), so "picture is not empty" proved nothing there. Fixed 2026-12-24; look at the pictures as well.
+- `quantum-computing`: its picture is a circuit made of page elements, so the check counts `.qx-circ`. No tool has an accepted fault (`check-ok.json` does not exist).
+
+- Readability is checked in light mode too since 2026-12-24 (site reset `#333` on words over dark boxes): found and fixed in orbit-simulator, double-pendulum (speed box) and mandelbrot / julia (the *c* in a button).

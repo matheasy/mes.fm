@@ -52,6 +52,7 @@
 	.bz-view.mes-pfill {overflow:hidden !important;}
 	.bz-view.mes-pfill > * {flex:0 0 auto;}
 	.bz-view.mes-pfill .bz-stage {flex:1 1 0;min-height:0;height:auto;}
+	.bz-view.mes-pfill.mes-pside > .bz-stage {align-self:stretch;position:relative;height:auto !important;overflow:hidden;}   /* a phone held sideways: the side-panel rules of panel-view.js left the picture without a width */
 	.bz-view.mes-pfill .bz-bar {flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding:0.3em 0.5em;}
 	.bz-view.mes-pfill .bz-seg, .bz-view.mes-pfill .bz-mats, .bz-view.mes-pfill .bz-size, .bz-view.mes-pfill .bz-bar .mes-pbtns {flex:0 0 auto;flex-wrap:nowrap;}
 	.bz-view.mes-pfill .bz-chart {display:none !important;}
