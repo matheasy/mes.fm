@@ -62,7 +62,8 @@ def parts():
     read = lambda p: p.read_text(encoding="utf-8")
     tabs = "".join('<button type="button" role="tab" id="tab-%s" data-tab="%s" aria-controls="p-%s" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true">%s</svg><span>%s</span></button>' % (i, i, i, svg, n) for i, n, svg in TABS)
     cal = patch(read(SRC / "calendar/lib.js"), [], "") + "\n" + patch(read(SRC / "calendar/app.js"), CAL, "calendar/app.js")
-    js = {"zone-fix.js": read(SITE / "main_js/zone-fix.js"), "select-search.js": read(SITE / "main_js/select-search.js"), "when-parse.js": read(SITE / "main_js/when-parse.js"),
+    js = {"zone-fix.js": read(SITE / "main_js/zone-fix.js"), "select-search.js": read(SITE / "main_js/select-search.js"), "when-parse.js": patch(read(SITE / "main_js/when-parse.js"), [("if (cfg.mic !== false) mic(inp, { after: inp });", "")], "when-parse.js"),   # no speech recognition in the web views
+         
           "clock.js": read(SRC / "clock/lib.js"), "reminder.js": read(SRC / "reminder/lib.js"), "plan.js": read(APP / "plan.js"), "app.js": read(APP / "app.js"), "calendar.js": cal}
     menu = '<a href="https://mes.fm/calendar" target="_blank" rel="noopener" data-web="cal">Calendar on mes.fm</a><a href="https://mes.fm/reminder" target="_blank" rel="noopener" data-web="rem">Reminders on mes.fm</a><a href="https://mes.fm/all" target="_blank" rel="noopener">More MES apps</a>'
     return dict(css=css() + "\n" + read(APP / "app.css"), html=read(APP / "app.html").replace("{{TABS}}", tabs), js=js, order=list(js), menu=menu)

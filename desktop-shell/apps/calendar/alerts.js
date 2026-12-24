@@ -17,7 +17,7 @@
 	function next() {
 		clearTimeout(timer); var now = Date.now(), l = list(now, 400), seen = {}, first = []; timer = setTimeout(check, l.length ? Math.max(20, Math.min(30000, l[0].at - now + 5)) : 30000);
 		l.forEach(function (x) { if (!seen[x.item] && first.length < 6) { seen[x.item] = 1; first.push(x); } });
-		var st = { items: first.map(function (x) { var p = CK.partsIn(new Date(x.at), ""), gap = Math.round((Date.UTC(p.y, p.mo - 1, p.d) - (function (q) { return Date.UTC(q.y, q.mo - 1, q.d); })(CK.partsIn(new Date(now), ""))) / 864e5); return { key: x.item, label: x.title, kind: "r", far: true, state: "run", time: (gap === 0 ? "" : gap === 1 ? "tomorrow " : new Date(x.at).toLocaleDateString(undefined, { month: "short", day: "numeric" }) + " ") + CP.clock(p, opt.h24), acts: [["show", "Show"]] }; }), title: "", ring: [], run: false, alarm: l.length > 0 };
+		var st = { items: first.map(function (x) { var p = CK.partsIn(new Date(x.at), ""), gap = Math.round((Date.UTC(p.y, p.mo - 1, p.d) - (function (q) { return Date.UTC(q.y, q.mo - 1, q.d); })(CK.partsIn(new Date(now), ""))) / 864e5); return { key: x.item, label: x.title, kind: "r", far: true, state: "run", time: (gap === 0 ? "" : gap === 1 ? "tomorrow " : new Date(x.at).toLocaleDateString(undefined, { month: "short", day: "numeric" }) + " ") + CP.clock(p, opt.h24), acts: [["show", "Show"]] }; }), title: "", ring: [], run: false, alarm: keep && l.length > 0 };   /* alarm: quitting asks first. Not when the person chose to let it end with its window */
 		var s = JSON.stringify(st); if (s !== next.last) { next.last = s; D.call("live", st).catch(function () { }); }
 		var k = keep && l.length > 0; if (k !== next.keep) { next.keep = k; D.call("tray", { opts: { keep: k } }).catch(function () { }); }
 	}

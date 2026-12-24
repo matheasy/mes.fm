@@ -30,7 +30,7 @@ def make(www, cfg, B):
         (www / "js" / f).write_text(text, encoding="utf-8")
     here = B.HERE / "apps/calendar"
     shutil.copy(B.HERE / "src" / "desk.js", www / "js" / "desk.js")
-    for f, to in (("alerts.js", "js/alerts.js"), ("page.js", "js/page.js"), ("app.json", "app.json"), ("icon.png", "icon.png"), ("trayTemplate.png", "trayTemplate.png"), ("trayTemplate@2x.png", "trayTemplate@2x.png"), ("tray.png", "tray.png")):
+    for f, to in (("alerts.js", "js/alerts.js"), ("page.js", "js/page.js"), ("app.json", "app.json"), ("icon.png", "icon.png"), ("tray/trayTemplate.png", "trayTemplate.png"), ("tray/trayTemplate@2x.png", "trayTemplate@2x.png"), ("tray/tray.png", "tray.png")):
         shutil.copy(here / f, www / to)
     public = {k: cfg.get(k) for k in ("id", "name", "docs", "types", "anyFile")}
     page = ('<!DOCTYPE html>\n<html lang="en" class="mes-desk"><head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'

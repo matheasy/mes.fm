@@ -512,7 +512,7 @@
 		inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); clearTimeout(timer); render(); apply(); } else if (e.key === "Escape") { inp.value = ""; render(); } });
 		btn.addEventListener("click", function () { clearTimeout(timer); render(); apply(); });
 		var api = { el: box, input: inp, render: render, apply: apply, setVal: setVal };
-		if (cfg.mic !== false) mic(inp, { after: inp });   // speak it instead: the Enter it presses fills the fields
+		   // speak it instead: the Enter it presses fills the fields
 		return api;
 	}
 	API.attach = attach; API.setVal = setVal;

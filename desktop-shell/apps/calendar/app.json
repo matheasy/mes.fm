@@ -3,7 +3,7 @@
  "desc": "A calendar with holidays, moon phases and eclipses, and reminders that alert you.",
  "category": "public.app-category.productivity", "msIdentity": "MathEasySolutions.MESCalendar", "about": "Your reminders stay on this computer.",
  "docs": "none", "types": [], "anyFile": false, "print": false, "steady": true, "permissions": [],
- "tray": {"timers": false, "mini": false, "told": "It stays there so your reminders can alert you. Quit it from there too.",
+ "tray": {"menu": [{"label": "New Reminder…", "act": "show:new"}], "timers": false, "mini": false, "told": "It stays there so your reminders can alert you. Quit it from there too.",
   "quit": {"message": "Quit MES Calendar?", "detail": "Reminders can't alert you while MES Calendar is not running. What you miss is shown when you open it again.\n\nIt can stay in the background with its window closed instead."}},
  "window": {"width": 1240, "height": 840},
  "menu": {
