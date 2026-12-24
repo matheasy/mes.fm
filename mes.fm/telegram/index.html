@@ -219,6 +219,8 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 	.tu-btn {cursor:pointer;padding:0.5em 0.95em;border-radius:0.35em;border:0.125em solid var(--accent);background:#fff;color:var(--accent);font-size:0.9em;line-height:1.1;}
 	.tu-btn:hover {background:var(--accent);color:#fff;}
 	.tu-btn--primary {background:var(--accent);color:#fff;}
+	.tu a.tu-btn--primary, .tu a.tu-btn--primary:hover {color:#fff;}   /* a link styled as the main button: ".tu a" made it accent on accent */
+	body.dark-mode .tu a.tu-btn--primary, body.dark-mode .tu a.tu-btn--primary:hover {color:#0b1416;}
 	.tu-btn--primary:hover {background:var(--accent-dark);border-color:var(--accent-dark);}
 	.tu-btn--ghost {border-color:#c3c9d2;color:#555;}
 	.tu-btn--ghost:hover {background:#eef1f5;color:#222;border-color:#c3c9d2;}
@@ -774,7 +776,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 		<div class="tu-card tga-ctl">
 			<div class="tga-srow">
 				<label class="tga-sr" for="tga-q">Search the posts</label>
-				<input class="tu-input tga-q" id="tga-q" type="search" placeholder="Search every post… (press / to start typing)" autocomplete="off" spellcheck="false">
+				<input class="tu-input tga-q" id="tga-q" data-mes-mic="fill" type="search" placeholder="Search every post… (press / to start typing)" autocomplete="off" spellcheck="false">
 				<div class="tu-seg tga-views" id="tga-views" role="group" aria-label="View"><button type="button" data-v="grid" aria-pressed="true">▦ Grid</button><button type="button" data-v="list" aria-pressed="false">☰ List</button></div>
 			</div>
 			<div class="tga-opts" id="tga-opts">

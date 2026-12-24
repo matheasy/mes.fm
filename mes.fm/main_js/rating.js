@@ -72,7 +72,7 @@
     for (var i = 1; i <= 5; i++) html += '<button type="button" class="mes-rate__s" role="radio" aria-checked="false" data-v="' + i + '" aria-label="' + i + (i === 1 ? " star" : " stars") + ' out of 5" tabindex="-1">★</button>';
     html += '</span><span class="mes-rate__info" aria-live="polite"></span></div>' +
         '<div class="mes-rate__more" hidden><label class="mes-rate__lab" for="mes-rate-ta">Tell us more (optional)</label>' +
-        '<textarea class="mes-rate__ta" id="mes-rate-ta" maxlength="1000" placeholder="What was useful? What was missing, confusing or broken?"></textarea>' +
+        '<textarea class="mes-rate__ta" id="mes-rate-ta" data-mes-mic="text" maxlength="1000" placeholder="What was useful? What was missing, confusing or broken?"></textarea>' +
         '<div class="mes-rate__acts"><a class="mes-rate__btn" id="mes-rate-form" href="/contact" target="_blank" rel="noopener">Send feedback</a>' +
         '<button type="button" class="mes-rate__lnk" id="mes-rate-close">Close</button></div>' +
         '<p class="mes-rate__note">Opens our contact form in a new tab with your message filled in: add your name and email there and press its Send button. Prefer email? Write to ' + EMAIL + '. Nothing you write is posted on this page or kept by the rating.</p></div>' +
@@ -123,7 +123,7 @@
     box.querySelector("#mes-rate-close").addEventListener("click", function () { more.hidden = true; });
     info.addEventListener("click", function (e) {
         var b = e.target.closest("[data-act]"); if (!b) return;
-        if (b.getAttribute("data-act") === "more") { more.hidden = !more.hidden; feedbackLinks(); if (!more.hidden) ta.focus(); }
+        if (b.getAttribute("data-act") === "more") { more.hidden = !more.hidden; feedbackLinks(); if (window.MESMic) window.MESMic(); if (!more.hidden) ta.focus(); }
         else { render("Pick a new rating."); (stars[mine - 1] || stars[0]).focus(); }
     });
 

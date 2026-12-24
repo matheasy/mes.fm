@@ -3,10 +3,30 @@
    The <select> stays the source of truth: the page keeps filling it, reading .value and listening for "change"; this only mirrors it
    (a MutationObserver rebuilds the list, a setter-free poll keeps the button label in step when a script sets .value).
    Site rule: any list with 10 or more choices gets a search box.
+   The open list is laid over the page in the browser's top layer (popover), so nothing clips it and no fixed bar, Fill window or full
+   screen covers it; place() keeps it inside the part of the window that can be seen (also above a phone's keyboard) and it follows its button.
      MESSelect.enhance(select, {placeholder: "Search countries…", noun: "countries"})
      MESSelect.auto(root, min = 10)   enhances every select under root with >= min options (skip one with data-native) */
 (function () {
 	"use strict";
+	/* Where the list goes. b = the button {left, top, right, bottom}, v = what can be seen {left, top, width, height}, w = the wanted width,
+	   head = height of the search box and count, list = wanted height of the choices. Down where it fits, else the roomier side; when both
+	   sides are too small (a phone held sideways with its keyboard open) it covers the button. -> {left, top, width, list, side} */
+	function place(b, v, w, head, list) {
+		var M = 6, G = 4, MIN = Math.min(list, 90), R = v.left + v.width, B = v.top + v.height;
+		w = Math.min(w, v.width - 2 * M);
+		var left = b.left + w <= R - M ? b.left : b.right - w;   // no room to the right: line up with the button's right edge
+		left = Math.max(v.left + M, Math.min(R - M - w, left));
+		b = { left: b.left, right: b.right, top: Math.min(b.top, B), bottom: Math.max(b.bottom, v.top) };   // a button partly out of sight
+		var below = B - M - (b.bottom + G), above = b.top - G - (v.top + M), full = head + list, side, room;
+		if (below >= full) side = "down"; else if (above >= full) side = "up"; else side = above > below ? "up" : "down";
+		room = side === "up" ? above : below;
+		if (room < head + MIN) { side = "over"; room = v.height - 2 * M; }
+		var l = Math.max(40, Math.min(list, room - head)), h = head + l, top = side === "up" ? b.top - G - h : b.bottom + G;
+		top = Math.max(v.top + M, Math.min(B - M - h, top));
+		return { left: Math.round(left), top: Math.round(top), width: Math.floor(w), list: Math.floor(l), side: side };
+	}
+	if (typeof module !== "undefined" && module.exports) { module.exports = { place: place }; return; }
 	/* every rule is scoped under .ss: the site search overlay (site-search.js) also uses .ss-panel, and an unscoped position:absolute moved it to the bottom left */
 	if (window.MESSelect) return;
 	var CSS = ".ss-native{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}" +
@@ -14,11 +34,11 @@
 		".ss .ss-btn{display:flex;align-items:center;justify-content:space-between;gap:.6em;width:100%;box-sizing:border-box;text-align:left;font:inherit;padding:.45em .7em;border:1px solid #b9c1cc;border-radius:.4em;background:#fff;color:#222;cursor:pointer}" +
 		".ss .ss-btn:hover,.ss .ss-btn[aria-expanded=true]{border-color:var(--accent,#2563eb)}" +
 		".ss .ss-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ss .ss-btn i{font-style:normal;opacity:.6;flex:none}" +
-		".ss .ss-panel{position:absolute;z-index:70;left:0;top:calc(100% + 4px);background:#fff;color:#222;border:1px solid #b9c1cc;border-radius:.5em;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:.5em;width:max(100%,min(20em,92vw));box-sizing:border-box}" +
-		".ss .ss-panel.ss-up{top:auto;bottom:calc(100% + 4px)}.ss .ss-panel[hidden]{display:none}" +
+		".ss .ss-panel{position:fixed;inset:auto;margin:0;height:auto;overflow:visible;z-index:2147483600;font-size:1em;background:#fff;color:#222;border:1px solid #b9c1cc;border-radius:.5em;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:.5em;width:min(20em,92vw);box-sizing:border-box}" +
+		".ss .ss-panel[hidden]{display:none}" +
 		".ss .ss-search{display:block;width:100%;box-sizing:border-box;font:inherit;padding:.45em .7em;border:1px solid #b9c1cc;border-radius:.4em;background:#fff;color:#222}" +
 		".ss .ss-count{font-size:.8em;color:#5f6773;margin:.35em .2em}" +
-		".ss .ss-list{max-height:16em;overflow:auto;margin:0;padding:0;list-style:none}" +
+		".ss .ss-list{max-height:16em;overflow:auto;overscroll-behavior:contain;position:relative;margin:0;padding:0;list-style:none}" +
 		".ss .ss-group{font-size:.75em;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#5f6773;padding:.5em .4em .15em;position:sticky;top:0;background:#fff}" +
 		".ss .ss-opt{padding:.35em .5em;border-radius:.3em;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}" +
 		".ss .ss-opt:hover,.ss .ss-opt.ss-act{background:rgba(37,99,235,.12)}.ss .ss-opt[aria-selected=true]{font-weight:700}" +
@@ -40,6 +60,7 @@
 		btn.type = "button"; btn.setAttribute("aria-haspopup", "listbox"); btn.setAttribute("aria-expanded", "false");
 		btn.appendChild(btnTxt); btn.appendChild(caret);
 		var panel = el("div", "ss-panel"); panel.hidden = true;
+		var POP = typeof panel.showPopover === "function"; if (POP) panel.setAttribute("popover", "manual");   // manual: this script opens and closes it
 		var search = el("input", "ss-search"); search.type = "search"; search.placeholder = opts.placeholder || "Type to search…";
 		search.setAttribute("aria-label", opts.placeholder || "Search"); search.autocomplete = "off"; search.spellcheck = false;
 		var count = el("div", "ss-count"), list = el("ul", "ss-list"); list.setAttribute("role", "listbox");
@@ -88,24 +109,38 @@
 		}
 		function toggle(open) {
 			if (open === undefined) open = panel.hidden;
+			if (open === !panel.hidden) return;
 			panel.hidden = !open; btn.setAttribute("aria-expanded", open ? "true" : "false");
-			if (open) {
-				search.value = ""; render();
-				var r = btn.getBoundingClientRect(); panel.classList.toggle("ss-up", window.innerHeight - r.bottom < 320 && r.top > window.innerHeight - r.bottom);
-				unclip(r);
-				search.focus({ preventScroll: true });
-			}
+			if (POP) try { if (open) panel.showPopover(); else panel.hidePopover(); } catch (e) {}
+			var on = open ? "addEventListener" : "removeEventListener", vv = window.visualViewport;
+			window[on]("resize", settle); window[on]("scroll", onScroll, true); document[on]("pointerdown", outside, true);
+			document[on]("fullscreenchange", shut);
+			if (vv) { vv[on]("resize", settle); vv[on]("scroll", settle); }
+			if (open) { opened = Date.now(); search.value = ""; render(); layout(); search.focus({ preventScroll: true }); }
 		}
-		/* inside a low box that scrolls or cuts off (a one-row toolbar) the list would be hidden: lay it over the window there instead */
-		function clipper() { for (var e = wrap.parentElement; e && e !== document.body; e = e.parentElement) if (e.clientHeight < 320 && /auto|scroll|hidden|clip/.test(getComputedStyle(e).overflowY)) return e; return null; }
-		function unclip(r) {
-			var st = panel.style; ["position", "left", "top", "bottom"].forEach(function (k) { st[k] = ""; }); if (!clipper()) return;
-			st.position = "fixed"; st.bottom = "auto"; st.left = st.top = "0px"; var z = panel.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight;   // z = where 0,0 really is
-			var y = panel.classList.contains("ss-up") ? r.top - z.height - 4 : r.bottom + 4;
-			st.left = Math.max(6, Math.min(W - z.width - 6, r.left)) - z.left + "px"; st.top = Math.max(6, Math.min(H - z.height - 6, y)) - z.top + "px";
+		var opened = 0;
+		function shut() { toggle(false); }
+		function outside(e) { if (!wrap.contains(e.target)) toggle(false); }
+		function settle() { opened = Date.now(); layout(); }   // the phone's keyboard opening or closing, or the window changing size
+		function onScroll(e) {
+			if (panel.contains(e.target)) return;
+			if (Date.now() - opened > 700 && !inSight()) toggle(false); else layout();   // the button has scrolled away: the list goes too
 		}
-		window.addEventListener("resize", function () { if (!panel.hidden && panel.style.position === "fixed") toggle(false); });
-		window.addEventListener("scroll", function (e) { if (!panel.hidden && panel.style.position === "fixed" && !panel.contains(e.target)) toggle(false); }, true);
+		function inSight() {
+			var r = btn.getBoundingClientRect(), t = Math.max(0, r.top), b = Math.min(window.innerHeight, r.bottom);
+			for (var e = wrap.parentElement; e && e !== document.body && e !== document.documentElement; e = e.parentElement) if (/auto|scroll|hidden|clip/.test(getComputedStyle(e).overflowY)) { var c = e.getBoundingClientRect(); t = Math.max(t, c.top); b = Math.min(b, c.bottom); }
+			return b > t;
+		}
+		function layout() {
+			if (panel.hidden) return; if (!wrap.isConnected) return shut();
+			var r = btn.getBoundingClientRect(), vv = window.visualViewport, st = panel.style, keep = list.scrollTop;
+			var v = vv ? { left: vv.offsetLeft, top: vv.offsetTop, width: vv.width, height: vv.height } : { left: 0, top: 0, width: document.documentElement.clientWidth, height: window.innerHeight };
+			v.width = Math.min(v.width, document.documentElement.clientWidth);   // not under a scroll bar
+			st.width = list.style.maxHeight = ""; st.left = st.top = "0px"; st.maxWidth = v.width - 12 + "px"; st.minWidth = Math.min(r.width, v.width - 12) + "px";
+			var z = panel.getBoundingClientRect();   // z.left / z.top: where 0,0 really is without the top layer (a transformed parent)
+			var h0 = list.offsetHeight, p = place(r, v, z.width, z.height - h0, h0);
+			list.style.maxHeight = p.list + "px"; st.width = p.width + "px"; st.left = p.left - z.left + "px"; st.top = p.top - z.top + "px"; list.scrollTop = keep;
+		}
 		function choose(i) {
 			var r = rows[i]; if (!r) return;
 			toggle(false); btn.focus();
@@ -118,7 +153,7 @@
 				e.preventDefault(); toggle(true); if (e.key.length === 1) { search.value = e.key; render(); }
 			}
 		});
-		search.addEventListener("input", render);
+		search.addEventListener("input", function () { render(); layout(); });
 		list.addEventListener("click", function (e) { var li = e.target.closest(".ss-opt"); if (li) choose(+li.dataset.i); });
 		panel.addEventListener("keydown", function (e) {
 			var o = list.querySelectorAll(".ss-opt");
@@ -130,16 +165,15 @@
 			else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); toggle(false); btn.focus(); }
 			else if (e.key === "Tab") toggle(false);
 		});
-		document.addEventListener("pointerdown", function (e) { if (!panel.hidden && !wrap.contains(e.target)) toggle(false); });
 		sel.addEventListener("change", label);
 		var queued = false;
 		new MutationObserver(function () { if (queued) return; queued = true; requestAnimationFrame(function () { queued = false; build(); }); }).observe(sel, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["selected", "disabled", "label"] });
-		setInterval(function () { if (!document.hidden) label(); }, 700);   // a script setting .value changes nothing in the DOM
+		var tick = setInterval(function () { if (!wrap.isConnected && !sel.isConnected && ++gone > 90) return clearInterval(tick); if (!document.hidden) label(); }, 700), gone = 0;   // a script setting .value changes nothing in the DOM
 		build();
 	}
 	function auto(root, min) {
 		min = min || 10;
 		Array.prototype.forEach.call((root || document).querySelectorAll("select:not([multiple]):not([data-native])"), function (s) { if (s.options.length >= min) enhance(s); });
 	}
-	window.MESSelect = { enhance: enhance, auto: auto };
+	window.MESSelect = { enhance: enhance, auto: auto, place: place };
 })();

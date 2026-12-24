@@ -2110,21 +2110,18 @@
 
 	if (H && H.onChange) H.onChange(function () { paintAcct(); });
 	paintAcct(); renderLog(); showTab(S.tab); paintOff(); if (mock) loadFree(); paintPrice(); vjobsSave(vjobs().map(function (j) { j.dl = false; return j; })); vpoll();
-	/* Microphone in every message box (main_js/voice-input.js, loaded only where speech typing works): what you say is added to the box, never sent by itself */
+	/* Microphone in every message box (main_js/voice-input.js): what you say goes in at the cursor, never sent by itself. Where the
+	   browser has no speech service (Brave, Firefox) the button is grey and says what to do instead. */
 	(function () {
-		if (!(window.SpeechRecognition || window.webkitSpeechRecognition) || window.Capacitor || (navigator.brave)) return;
+		if (window.Capacitor) return;
 		function go() {
 			["ai-in", "ai-prompt", "ai-vprompt", "ag-in"].forEach(function (id) {
 				var ta = document.getElementById(id); if (!ta || !window.MESVoiceIn) return;
-				MESVoiceIn.add(ta, { className: "ai-mic", onFinal: function (t) {
-					t = String(t || "").trim(); if (LANG === "en") t = A.cleanSpeech(t); if (!t) return;   // "um" is a word in German / Portuguese, so English pages only
-					var v = ta.value; ta.value = v + (v && !/\s$/.test(v) ? " " : "") + t; ta.focus();
-					ta.dispatchEvent(new Event("input", { bubbles: true }));
-				} });
+				MESVoiceIn.add(ta, { mode: "text", className: "ai-mic", clean: LANG === "en" ? A.cleanSpeech : null });   // "um" is a word in German / Portuguese, so English pages only
 			});
 		}
 		if (window.MESVoiceIn) return go();
-		var sc = document.createElement("script"); sc.src = "/main_js/voice-input.js"; sc.defer = true; sc.onload = go; document.head.appendChild(sc);
+		var sc = document.createElement("script"); sc.src = "/main_js/voice-input.js?v=2"; sc.defer = true; sc.onload = go; document.head.appendChild(sc);
 	})();
 	// ?q= from another MES page (e.g. MES Bible's "Ask MES AI"): a fresh chat with the question typed in, ready to send (2026-12-15)
 	(function () {

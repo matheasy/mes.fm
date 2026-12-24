@@ -77,7 +77,7 @@
         dlg.innerHTML = '<form class="mes-bug__card" novalidate>' +
             '<div class="mes-bug__h">' + BUG + '<span id="mes-bug-h">Found a bug? Report it</span><button type="button" class="mes-bug__close" aria-label="Close">×</button></div>' +
             '<label for="mes-bug-what">What is wrong?</label>' +
-            '<textarea id="mes-bug-what" maxlength="2000" required placeholder="What did you do, what did you expect, and what happened instead?"></textarea>' +
+            '<textarea id="mes-bug-what" data-mes-mic="text" maxlength="2000" required placeholder="What did you do, what did you expect, and what happened instead?"></textarea>' +
             '<label for="mes-bug-shot">Screenshot link <small>(optional)</small></label>' +
             '<input id="mes-bug-shot" type="url" maxlength="500" autocomplete="off" placeholder="https://snipboard.io/...">' +
             '<p class="mes-bug__hint">Paste a screenshot at <a href="https://snipboard.io" target="_blank" rel="noopener">snipboard.io</a> (or any picture host) and copy its link here.</p>' +
@@ -115,6 +115,7 @@
         dlg.querySelector(".mes-bug__cancel").textContent = "Cancel";
         msg("");
         dlg.hidden = false;
+        if (window.MESMic) window.MESMic();
         setTimeout(function () { dlg.querySelector("#mes-bug-what").focus(); }, 30);
     }
     function close() {

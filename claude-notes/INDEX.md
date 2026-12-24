@@ -51,7 +51,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `draw.md`: MES Draw
 - `droplet.md`: MES Droplet; Share my score on Hive
 - `dyeburst.md`: MES Bubble Burst; Share my score on Hive; Rename, bubble looks, honest aim, 100 levels
-- `edits.md`: MES Edits; Won't do button
+- `edits.md`: MES Edits; Won't do button; Speak + Move to… list
 - `elections.md`: MES Elections
 - `electromagnetic-fields-simulator.md`: Electromagnetic Fields Simulator; Magnets tab + Magnetic Isopotentials page
 - `email.md`: MES Mail
