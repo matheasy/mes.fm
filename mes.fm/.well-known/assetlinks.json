@@ -1,0 +1,13 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "fm.mes.calendar",
+      "sha256_cert_fingerprints": [
+        "71:E0:21:2C:7B:F7:6D:4E:3E:B1:45:A3:93:A1:43:A4:BD:7E:61:3A:B5:93:1C:63:42:37:8E:66:79:28:29:0D",
+        "C0:51:AC:9E:C0:1E:A5:DA:0A:72:38:02:6A:F3:A0:40:01:36:C8:D8:FC:9C:70:E6:E3:3A:A8:94:26:2D:F9:D8"
+      ]
+    }
+  }
+]
