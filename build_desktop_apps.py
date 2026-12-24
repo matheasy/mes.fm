@@ -32,7 +32,7 @@ APPS = [
          release="https://github.com/matheasy/mes.fm/releases/tag/pdf-v1.1.0", cat="docs"),
     dict(id="gallery", name="MES Gallery", color="#7c3aed", icon="/gallery/img/logo.png", web="/gallery", version="1.0.0", new=True,
          desc="Look through the photos and videos in your folders: a fast grid, a full-window viewer, stars and tags, and search in plain words (a place, a date, what is in the picture). MES Watch is built in for your videos and playlists. Your files stay on your computer.",
-         mac="/download/gallery-mac", macIntel="/download/gallery-mac-intel", win="/download/gallery-windows",
+         mac="/download/gallery-mac", macIntel="/download/gallery-mac-intel", win="/download/gallery-windows", msstore="https://apps.microsoft.com/detail/9ND2P06VBHL9",
          release="https://github.com/matheasy/mes.fm/releases/tag/gallery-v1.0.0", cat="photo"),
 ]
 
@@ -73,7 +73,7 @@ HELP = """
 			<summary>Questions</summary>
 			<dl>
 				<dt>Is it free?</dt><dd>Yes. No account, no ads, and your files never leave your computer.</dd>
-				<dt>Is it in the app stores?</dt><dd><a href="https://apps.microsoft.com/detail/9MX7005GD2K9" target="_blank" rel="noopener">MES Screenshot</a> and <a href="https://apps.microsoft.com/detail/9NVN1FD0MVVB" target="_blank" rel="noopener">MES PDF</a> are in the Microsoft Store. MES Gallery for the Microsoft Store and the Mac App Store versions are waiting for review. The downloads here are the same apps, kept on GitHub, where MES keeps its code.</dd>
+				<dt>Is it in the app stores?</dt><dd><a href="https://apps.microsoft.com/detail/9MX7005GD2K9" target="_blank" rel="noopener">MES Screenshot</a>, <a href="https://apps.microsoft.com/detail/9NVN1FD0MVVB" target="_blank" rel="noopener">MES PDF</a> and <a href="https://apps.microsoft.com/detail/9ND2P06VBHL9" target="_blank" rel="noopener">MES Gallery</a> are in the Microsoft Store. The Mac App Store versions are waiting for review. The downloads here are the same apps, kept on GitHub, where MES keeps its code.</dd>
 				<dt>Can I use it without installing anything?</dt><dd>Yes: <a href="/screenshot">mes.fm/screenshot</a>, <a href="/pdf">mes.fm/pdf</a> and <a href="/gallery">mes.fm/gallery</a> run in your browser. The desktop apps add what a web page cannot do, such as shortcuts that work everywhere and opening files with a double-click.</dd>
 			</dl>
 		</details>"""
