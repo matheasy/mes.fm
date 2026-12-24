@@ -3,6 +3,7 @@
  "name": "MES Simulators",
  "id": "fm.mes.simulators",
  "version": "1.0",
+ "ios_id": "6851836183",
  "noun": "simulator",
  "nouns": "simulators",
  "web": "all#sim-21",

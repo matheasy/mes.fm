@@ -9,7 +9,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `ai.md`: Pictures from other pages; MES AI; MES AI: Auto, free first; MES AI: 🧭 Browser tasks + MES AI Helper extension; Improve this answer + dictation clean-up
 - `aj-books.md`: Andrew Johnson's 9/11 books; AJ books low-res pictures
 - `animal-personality.md`: Animal Personality test
-- `app-bundles.md`: One generator for apps that hold many tools; The next bundle, step by step; How it works; `web/boot.js`; `native/`; Which app holds which page; `mes.fm/apps/apps.json`; `main_js/app-links.js`; MES Simulators: decisions; Traps; `add_tool_page_controls.py`; `quantum-computing`; Stretched drawings; `sh...
+- `app-bundles.md`: One generator for apps that hold many tools; The next bundle, step by step; How it works; `web/boot.js`; `native/`; Which app holds which page; `mes.fm/apps/apps.json`; `main_js/app-links.js`; MES Simulators: decisions; MES Simulators: ids and store state; After approval; Big files into store pages;...
 - `app-screenshots.md`: MES App Store Screenshot Maker
 - `ascii.md`: MES ASCII Camera
 - `audio.md`: Audio Editor in 9 more languages; MES Audio Editor + shared noise removal; Audio Editor round 2; Sessions per tab, desktop app

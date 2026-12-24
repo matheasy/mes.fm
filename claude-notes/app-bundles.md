@@ -32,6 +32,14 @@
 - Quantum Cryptography goes without its live post-quantum tab: ML-KEM is real encryption, and the apps state that they hold none that must be reported (`ITSAppUsesNonExemptEncryption` false).
 - Videos open on YouTube; the hand tracker (20 MB, camera) of hand-anatomy stays on the website, its page says so.
 
+## MES Simulators: ids and store state (2026-12-24)
+
+- App Store 6851836183 ("MES Simulators: Science Lab", iPhone + Mac, one record), Microsoft 9N4PSCWHKP54 ("MES Simulators"), GitHub release `simulators-v1.0.0`, Google Play package `fm.mes.simulators`.
+- iPhone build 2 (build 1 plus its App Store id for the update notice; the export raised the number by itself, `project.yml` still says 1) and Mac 1.0.0 are uploaded; the App Store pages are filled by `app-bundles/asc-phone.mjs simulators --fill|--submit` and `desktop-shell/asc-submit.mjs simulators --apply`.
+- **After approval:** store links (`msstore`, `macstore`, `ios_id` in `build_desktop_apps.py`, cards on /mobile-apps), `simulators` in `main_js/android-testers.js` + `androidMenu()` in site-search, `apps/latest.json` `{"android": 1, "name": "1.0"}`, then `build_app_registry.py --apply`.
+- **Big files into store pages:** a small local page (own free port, check that nobody else has it: 8467 was another session's) opened by a real click on an injected button sends the files with `postMessage` to the site's tab, which puts them on the file input. Works for GitHub (three files at once) and Partner Center (one picture at a time; the currency list loses spaces when typed, click the option).
+- Microsoft asks for a privacy address as soon as a package with `runFullTrust` is uploaded, whatever was answered before.
+
 ## Traps
 
 - `add_tool_page_controls.py` lightened every coloured variable for dark mode, also near-black picture backgrounds (`--xx-bg:#05070d` became bright blue). Fixed 2026-12-24 (`SURFACE_VAR`) and applied to the simulators only: `python3 add_tool_page_controls.py --apply` does the other ~35 pages.
