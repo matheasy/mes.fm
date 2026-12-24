@@ -5,4 +5,4 @@
   - "Try without a microphone" plays a made-up string that is out of tune, with a peg to turn: also the way to test without a microphone.
   - Checked with a stand-in microphone stream (-20 cents read as -20.03), NOT with a real instrument.
   - Debug: `MESTunerDebug` (`feed(hz, n)`, `frame(dt)`).
-  - Icon and share picture are drawn stand-ins: on 2026-12-23 ChatGPT was out of images, Gemini gave errors, Grok hung. Prompts are at the end of `grok-prompts-placeholders.md`; import with `/usr/bin/python3 import_grok_art.py tuner --apply` and bump the card's `?v=`.
+  - Icon and share picture made in Brave with ChatGPT and Gemini (2026-12-24). The phone and desktop app with all three music tools: `music-app.md`.

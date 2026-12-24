@@ -1,0 +1,62 @@
+/* MES Music: three tools as tabs that fill the app. Phones: tabs at the bottom, options as a sheet; wide windows: tabs at the left, options beside the picture; a phone held sideways: tabs at the left, options as a drawer */
+#mu-tabs-root{--mu-top:var(--st,0px);position:relative;flex:1 1 0;min-height:0;width:100%;height:100%;display:flex;flex-direction:column;}
+#mu-panes{flex:1 1 0;min-height:0;min-width:0;position:relative;}
+html body #mu-panes>.tu{position:absolute;inset:0;margin:0 !important;padding:0;max-width:none;display:flex;flex-direction:column;} html body #mu-panes>.tu[hidden]{display:none !important;}
+html body .tu.mu .mu-app{flex:1 1 0;min-height:0;border:0;border-radius:0;padding:6px 8px;display:flex;flex-direction:column;background:var(--mu-bg);}
+.mu .mu-app>.mu-bar{flex:none;margin:0 0 4px;flex-wrap:nowrap;gap:5px;} .mu .mu-app>.mu-bar .mu-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;min-width:0;} .mu .mu-app>.mu-bar .mu-chips button{white-space:nowrap;flex:none;} .mu .mu-app>.mu-bar .mu-chips::-webkit-scrollbar{display:none;} .mu .mu-app>.mu-bar>.mu-b{flex:none;}
+html body .tu.mu .mu-app>.mu-stage{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;border-radius:0;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;}
+#mm .mm-pic{min-height:110px;} #tn .tn-pic{min-height:170px;}
+#mm-stage>*:not(.mm-pic),#tn-stage>*:not(.tn-pic){flex:none;}
+#ch #ch-map{max-height:min(62vh,680px);}
+/* tabs */
+#mu-tabs{flex:none;display:flex;background:var(--app-bar,#fff);border-top:1px solid #d9dfe8;} body.dark-mode #mu-tabs{border-color:#3d444f;}
+#mu-tabs>button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:54px;padding:0;border:0;border-radius:0;background:none;color:#566070;font:600 12px/1.1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;cursor:pointer;position:relative;width:auto;-webkit-appearance:none;}
+#mu-tabs>button svg{width:25px;height:25px;stroke:currentColor;} body.dark-mode #mu-tabs>button{color:#adb6c4;} #mu-tabs>button span{color:inherit !important;}
+#mu-tabs>button:focus-visible{outline:3px solid #6d3fc0;outline-offset:-3px;}
+#mu-tabs>#tab-ch[aria-selected=true]{color:#6d3fc0;} #mu-tabs>#tab-mm[aria-selected=true]{color:#b4400e;} #mu-tabs>#tab-tn[aria-selected=true]{color:#0b7a63;}
+body.dark-mode #mu-tabs>#tab-ch[aria-selected=true]{color:#b9a3e6;} body.dark-mode #mu-tabs>#tab-mm[aria-selected=true]{color:#f58d62;} body.dark-mode #mu-tabs>#tab-tn[aria-selected=true]{color:#2cc9a8;}
+#mu-tabs>button[aria-selected=true]::before{content:"";position:absolute;left:22%;right:22%;top:0;height:3px;border-radius:0 0 3px 3px;background:currentColor;}
+/* the beat goes on in another tab: a dot on the metronome's tab */
+body.beat-on #tab-mm::after{content:"";position:absolute;right:calc(50% - 21px);top:7px;width:9px;height:9px;border-radius:50%;background:#d4500f;box-shadow:0 0 0 2px var(--app-bar,#fff);}
+/* options: a sheet over the lower part, the picture stays in view */
+html body .tu.mu .mu-app>.mu-ctl{display:none;margin:0;background:var(--mu-card);}
+html body .tu.mu .mu-app.opt>.mu-ctl{display:block;position:absolute;z-index:30;left:0;right:0;bottom:0;max-height:58%;overflow:auto;overscroll-behavior:contain;padding:0 14px 10px;border-radius:16px 16px 0 0;box-shadow:0 -6px 26px rgba(0,0,0,.32);}
+.mu .mu-ctl>.mu-oh{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:8px 0;background:var(--mu-card);border-bottom:1px solid var(--mu-line);} .mu .mu-ctl>.mu-oh+.mu-box{border-top:0 !important;}
+/* help */
+.mu-sheet{display:none;position:absolute;inset:0;z-index:40;background:rgba(0,0,0,.45);justify-content:center;align-items:stretch;} .mu-sheet.open{display:flex;}
+html body .tu.mu .mu-sh-in{background:var(--mu-card);width:min(46em,100%);overflow:auto;overscroll-behavior:contain;padding:0 16px 20px;color:var(--mu-ink);} .mu .mu-sh-top{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:8px 0;background:var(--mu-card);font-size:1.1em;}
+html body .tu.mu .mu-more{margin:0;padding:0;border:0;line-height:1.55;max-width:none;} .mu-more ul{list-style:disc outside;margin:0 0 .8em 1.2em;} .mu-more li{margin:.3em 0;} .mu-more h3{font-size:1.1em;font-weight:700;margin:1.1em 0 .4em;} .mu-more h4{font-weight:700;margin:.9em 0 .2em;} .mu-more p{margin:0 0 .6em;}
+.mu-sheet .mu-help kbd{white-space:nowrap;} body.no-keys .mu-help li:has(kbd){display:none;}
+/* wide: iPad sideways, computers */
+@media (min-width:900px) and (min-height:521px){
+	#mu-tabs-root{flex-direction:row-reverse;} #mu-tabs{flex-direction:column;width:92px;border-top:0;border-right:1px solid #d9dfe8;padding-top:6px;gap:4px;} #mu-tabs>button{flex:none;height:70px;font-size:12.5px;} #mu-tabs>button svg{width:29px;height:29px;}
+	#mu-tabs>button[aria-selected=true]::before{left:0;right:auto;top:14px;bottom:14px;width:4px;height:auto;border-radius:0 4px 4px 0;} #mu-tabs>.mu-last{margin-top:auto;}
+	html body .tu.mu .mu-app{padding:10px 12px;} html body .tu.mu .mu-app.optw{display:grid;grid-template-columns:minmax(0,1fr) minmax(19em,23em);grid-template-rows:auto minmax(0,1fr);column-gap:12px;} .mu .mu-app.optw>.mu-bar{grid-column:1/-1;}
+	html body .tu.mu .mu-app>.mu-stage{border-radius:.7em;} html body .tu.mu .mu-app.optw>.mu-ctl{display:block;overflow:auto;border-radius:.7em;padding:4px 14px 12px;border:1px solid var(--mu-line);} html body .tu.mu .mu-app.optw .mu-oh{display:none;}
+	html body .tu.mu .mu-app.opt:not(.optw)>.mu-ctl{display:none;} .mu .mu-app .mu-bar{margin-bottom:8px;} .mu .mu-app>.mu-stage#mm-stage,.mu .mu-app>.mu-stage#tn-stage{padding:14px;} #ch #ch-map{max-height:min(66vh,720px);}
+	.mu-sheet{align-items:center;padding:24px;} html body .tu.mu .mu-sh-in{border-radius:14px;max-height:100%;}
+}
+/* a phone held sideways: the picture on the left at full height, the buttons on the right */
+@media (max-height:520px){
+	#mu-tabs-root{flex-direction:row-reverse;} #mu-tabs{flex-direction:column;width:62px;border-top:0;border-right:1px solid #d9dfe8;} #mu-tabs>button{font-size:10px;height:auto;} #mu-tabs>button[aria-selected=true]::before{left:0;right:auto;top:12px;bottom:12px;width:3px;height:auto;}
+	html body .tu.mu .mu-app{padding:4px 6px;} html body .tu.mu .mu-app>.mu-bar .mu-chips button,html body .tu.mu .mu-app>.mu-bar>.mu-b{min-height:32px;padding:.15em .7em;font-size:.86em;}
+	html body .tu.mu .mu-app.opt>.mu-ctl{left:auto;top:0;max-height:none;width:min(23em,62%);border-radius:0;box-shadow:-6px 0 26px rgba(0,0,0,.32);}
+	.mu .mu-app>.mu-stage#mm-stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto auto minmax(0,1fr);column-gap:12px;row-gap:5px;padding:4px;align-content:stretch;} #mm-stage>.mm-pic{grid-column:1;grid-row:1/-1;min-height:0;} #mm-stage>*:not(.mm-pic):not(.mm-flash){grid-column:2;} #mm-stage .mm-sl{min-height:24px;}
+	html body .tu.mu #mm-bpm{font-size:2em;} html body .tu.mu .mm-beat{height:40px;} html body .tu.mu #mm .mm-go .mu-b{min-height:46px;padding:.3em .8em;} #mm .mm-step{min-height:42px;} html body .tu.mu #mm-name{min-height:0;white-space:nowrap;}
+	.mu .mu-app>.mu-stage#tn-stage{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-auto-rows:min-content;column-gap:12px;padding:4px;align-content:center;} #tn-stage>.tn-pic{grid-column:1;grid-row:1/20;position:sticky;top:0;align-self:start;height:calc(100vh - var(--st,0px) - var(--sb,0px) - 54px);min-height:0;} #tn-stage>*:not(.tn-pic):not(.tn-live){grid-column:2;}
+	/* chords: what you pick at the left, the keys and the neck at the right, always in view */
+	#ch-stage:has(>#ch-keyv[hidden]):has(>#ch-mapv[hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:auto auto auto auto minmax(0,1fr);column-gap:14px;align-content:start;padding:6px;}
+	#ch-stage:has(>#ch-keyv[hidden]):has(>#ch-mapv[hidden])>*{grid-column:1;min-width:0;} #ch-stage:has(>#ch-keyv[hidden]):has(>#ch-mapv[hidden])>#ch-shapes,#ch-stage:has(>#ch-keyv[hidden]):has(>#ch-mapv[hidden])>#ch-rel{grid-column:1/-1;}
+	#ch-stage:has(>#ch-keyv[hidden]):has(>#ch-mapv[hidden])>#ch-pbox,#ch-stage:has(>#ch-keyv[hidden]):has(>#ch-mapv[hidden])>#ch-nbox{grid-column:2;grid-row:1/6;align-self:start;} html body #ch-stage:has(>#ch-keyv[hidden]):has(>#ch-mapv[hidden])>#ch-pbox svg{min-width:0 !important;width:100%;} #ch-stage:has(>#ch-keyv[hidden]):has(>#ch-mapv[hidden])>#ch-pbox:not([hidden])+#ch-nbox{margin-top:31%;}
+	#ch-stage:has(>#ch-keyv[hidden]):has(>#ch-mapv[hidden]) .ch-roots{grid-template-columns:repeat(6,minmax(0,1fr));} html body .tu.mu #ch-stage .ch-roots button{min-height:36px;padding-top:.1em;padding-bottom:.1em;}
+	/* circle and map: the picture first, as high as the screen; pressing it picks the chord, the buttons follow below */
+	#ch-stage:has(>#ch-keyv:not([hidden])),#ch-stage:has(>#ch-mapv:not([hidden])){display:flex;flex-direction:column;} #ch-stage>#ch-keyv,#ch-stage>#ch-mapv{order:-1;}
+	#ch #ch-circle,#ch #ch-map{max-height:calc(100vh - var(--st,0px) - var(--sb,0px) - 58px);}
+	html body .tu.mu .tn-str{min-height:42px;min-width:42px;}
+}
+@media (max-width:440px){html body .tu.mu .mu-app>.mu-bar .mu-chips button{padding:.35em .6em;} html body .tu.mu .mu-app>.mu-bar>.mu-b{padding:.35em .7em;}}
+@media (max-width:400px){#mm .mm-step{min-width:42px;} html body .tu.mu #mm .mm-go .mu-b{padding:.4em .9em;}}
+html body .tu .ss-pop,html body .ss-pop{z-index:60;}
+/* the menu button sits in the tab bar */
+#mu-tabs #menu-btn{background:none;height:54px;} #mu-tabs #menu-btn svg{stroke:currentColor;}
+html body .tu.mu summary,html body .tu.mu summary *{color:var(--mu-ink);}

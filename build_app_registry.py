@@ -27,6 +27,7 @@ OUT = SITE / "apps" / "apps.json"
 PAGES = {
     "pct": ["percentagecalculator"], "bmi": ["bmi-calculator-kids"], "notes": ["notes"], "sheets": ["excel"], "docx": ["docx"], "text": ["text"],
     "brickbuilder": ["brick-builder", "brick-crash-test"], "dyeburst": ["dyeburst"], "avatar": ["avatar"], "landsnip": ["landsnip"],
+    "music": ["chords", "metronome", "tuner"],
     "loudness": ["youtube-audio"], "upscale": ["upscale"], "ai": ["ai"],
 }
 NAMES = {"fit": "fitness"}   # the installs page and the Android notes use two keys for one app

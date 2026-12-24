@@ -1,0 +1,12 @@
+{
+  "appId": "fm.mes.music",
+  "appName": "MES Music",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#241a4a"
+  },
+  "android": {
+    "backgroundColor": "#14161b"
+  }
+}

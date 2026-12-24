@@ -49,7 +49,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `define.md`: MES Dictionary
 - `desktop-shell.md`: One shell for all MES desktop apps; Pages; Files; Stores; Traps; Tests; 1.0.1; MES Audio; Partner Center
 - `djw.md`: Dr. Judy Wood Columbia emails; Dr. Judy Wood hub
-- `docx.md`: MES Word Viewer; Fonts; MES Docx phone app
+- `docx.md`: Kept edits are asked about again; MES Word Viewer; Fonts; MES Docx phone app
 - `double-pendulum.md`: Double Pendulum
 - `draw.md`: MES Draw
 - `droplet.md`: MES Droplet; Share my score on Hive
@@ -59,7 +59,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `electromagnetic-fields-simulator.md`: Electromagnetic Fields Simulator; Magnets tab + Magnetic Isopotentials page
 - `email.md`: MES Mail
 - `enigma.md`: Enigma Machine
-- `excel.md`: Spreadsheet editor: Excel-like entry, clipboard, fill, tables, charts; Spreadsheet editor round 2; Spreadsheet editor: pivot tables; Spreadsheet editor round 4; Spreadsheet editor: password files + "+" menu; Spreadsheet editor: table filters by value + AutoFit; Spreadsheet editor: rows under a filte...
+- `excel.md`: A tap on a cell also focuses the sheet; Spreadsheet editor: Excel-like entry, clipboard, fill, tables, charts; Spreadsheet editor round 2; Spreadsheet editor: pivot tables; Spreadsheet editor round 4; Spreadsheet editor: password files + "+" menu; Spreadsheet editor: table filters by value + AutoFit...
 - `expense-splitter.md`: MES Expense Splitter
 - `eyes-mes-fm.md`: eyes.mes.fm
 - `fav.md`: MES Favourites
@@ -122,11 +122,12 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `minesweeper.md`: MES Minesweeper; Share my score on Hive
 - `mortgagecalculator.md`: Mortgage Calculator 2.0
 - `multibody-simulator.md`: MES Multibody Dynamics Simulator
+- `music-app.md`: MES Music; The metronome is native on phones; Desktop; Tuner; Only network use; Art; Stores; After approval; Tests under load; Big files into store pages
 - `nancy-articles.md`: `build_nancy_physics_article.py`; Imagining Motion; Nancy articles
 - `nba-picks.md`: MES NBA Picks; MES Picks: NBA, NFL, MLB, NHL, La Liga, Premier League
 - `negative-index.md`: Light & Metamaterials Lab
 - `neuron-simulator.md`: MES Neuron Simulator
-- `notes.md`: Undo shows its end; Pictures pasted, inserted (Insert > Picture) or dropped into a text bo; Recorder keys from other apps + shared mini player; MES Notes; Recording sections + `mes.fm/notes-record`; MES Notes: one-row toolbar + where recordings go; MES Notes: tabs in step, versions, trash, ink that ...
+- `notes.md`: Pen strip under the menus, black pen follows the look; Menus on touch screens, pages open at their top; Undo shows its end; Pictures pasted, inserted (Insert > Picture) or dropped into a text bo; Recorder keys from other apps + shared mini player; MES Notes; Recording sections + `mes.fm/notes-record...
 - `office-apps.md`: MES Notes, MES Sheets, MES Docx, MES Text: the phone apps of /notes, /
 - `optical-illusions.md`: MES Optical Illusions
 - `orbit-simulator.md`: Orbit Simulator

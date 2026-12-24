@@ -1,0 +1,14 @@
+{
+ "id": "music", "appId": "fm.mes.music", "name": "MES Music", "file": "MES-Music", "version": "1.0.1", "web": "https://mes.fm/chords",
+ "desc": "Chords and scales on piano and guitar, a steady metronome, and a tuner for any instrument.",
+ "category": "public.app-category.music", "msIdentity": "MathEasySolutions.MESMusic", "about": "Nothing is recorded or sent.",
+ "docs": "none", "types": [], "anyFile": false, "print": false, "steady": true, "permissions": ["screen-wake-lock", "midi", "midiSysex"],
+ "media": {"mic": "The tuner listens to your instrument to show which note it plays. Nothing is recorded or sent."},
+ "window": {"width": 1180, "height": 800},
+ "menu": {
+  "file": [{"label": "Copy a Link to This Page", "cmd": "link", "always": true}],
+  "view": [{"label": "Chords", "cmd": "tab-ch", "key": "CmdOrCtrl+1", "always": true}, {"label": "Metronome", "cmd": "tab-mm", "key": "CmdOrCtrl+2", "always": true}, {"label": "Tuner", "cmd": "tab-tn", "key": "CmdOrCtrl+3", "always": true}, "-", {"label": "Show or Hide the Options", "cmd": "options", "key": "CmdOrCtrl+Alt+O", "always": true}, {"label": "Help for This Page", "cmd": "help", "always": true}],
+  "more": [{"label": "Metronome", "items": [{"label": "Start or Stop", "cmd": "beat", "key": "CmdOrCtrl+Return", "always": true}, {"label": "Tap the Beat", "cmd": "tap", "key": "CmdOrCtrl+T", "always": true}, "-", {"label": "Faster", "cmd": "faster", "key": "CmdOrCtrl+Up", "always": true}, {"label": "Slower", "cmd": "slower", "key": "CmdOrCtrl+Down", "always": true}]}],
+  "help": [{"label": "Chords & Scales on mes.fm", "url": "https://mes.fm/chords"}, {"label": "Metronome on mes.fm", "url": "https://mes.fm/metronome"}, {"label": "Tuner on mes.fm", "url": "https://mes.fm/tuner"}, {"label": "More MES Apps", "url": "https://mes.fm/all"}]
+ }
+}

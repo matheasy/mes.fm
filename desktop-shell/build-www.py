@@ -11,6 +11,7 @@ One generic builder for every app; what differs is in apps/<app>/build.py:
   VENDOR  libraries the page loads from a CDN, by the names in LIBS below; they are packed in, so the app works offline
   AUTOSAVE  the first setting of the AutoSave switch        CSP  extra Content-Security-Policy sources
   after(www)  optional last step
+  make(www, cfg, B)  instead of all this: the app writes www/ itself (B = this file)
 and apps/<app>/app.json (names, file types, menus), apps/<app>/page.js (connects the page to the shell).
 
 Re-run after `build_tool_apps.py --only=<slug> --apply`. Wipes and rewrites out/<app>/www/. Downloads are kept in vendor-cache/.
@@ -151,6 +152,10 @@ def build(app):
         shutil.rmtree(www)
     (www / "js").mkdir(parents=True)
     (www / "vendor").mkdir()
+    if hasattr(A, "make"):   # an app made of several pages puts its page together itself (apps/music)
+        A.make(www, cfg, sys.modules[__name__])
+        print("%s: www/ written, %.1f MB" % (app, sum(f.stat().st_size for f in www.rglob("*") if f.is_file()) / 1e6))
+        return
     html = (SITE / A.SLUG / "index.html").read_text(encoding="utf-8")
     head = html.split("<body", 1)[0]
     css = "\n".join(re.findall(r"<style[^>]*>(.*?)</style>", head, flags=re.S))

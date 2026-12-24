@@ -5,4 +5,4 @@
   - A phone may still pause a page whose screen is locked: the page says so and keeps the screen on while it runs.
   - Checked in the browser: exact 0.6 s at 100, trainer, silent bars, tap, keys, saved tempos, links. Not checked: long runs in a background tab, a real phone.
   - Debug: `MESMetroDebug` (`seen()` = the latest clicks, `frame()` draws by hand, because animation frames stop in a hidden pane).
-  - Icon and share picture are drawn stand-ins: on 2026-12-23 ChatGPT was out of images, Gemini gave errors, Grok hung. Prompts are at the end of `grok-prompts-placeholders.md`; import with `/usr/bin/python3 import_grok_art.py metronome --apply` and bump the card's `?v=`.
+  - Icon and share picture made in Brave with ChatGPT and Gemini (2026-12-24). The phone and desktop app with all three music tools: `music-app.md`.
