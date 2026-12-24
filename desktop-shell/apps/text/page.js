@@ -17,7 +17,7 @@
 			if (k === "pdf" || k === "docx") { LO.sendTo(k, { name: name }); return null; }
 			T.open(bytes, name); return T.doc;
 		},
-		isOpen: function (p) { return T.doc && T.doc.deskPath === p ? T.doc : null; }, show: function () { },
+		isOpen: function (p) { return T.doc && MESDesk.samePath(T.doc.deskPath, p) ? T.doc : null; }, show: function () { },
 		dirty: function (d) { if (d === T.doc) T.syncEdit(); return !!d.dirty; },
 		nameOf: function (d) { return d.name; }, toast: toast,
 		discard: function () { if (T.doc) T.doc.dirty = false; },

@@ -1,6 +1,7 @@
 /* node apps/text/test.js : the real MES Text app in a hidden window */
 "use strict";
 const { FAINT, start, ok, sleep, done, tmp } = require("../../test/drive.js"), fs = require("fs"), path = require("path");
+const ODD = p => { const n = path.basename(p); return path.join(path.dirname(p), n.normalize("NFD").replace(/^./, c => c.toLowerCase())); };   // the same file, its name written the other way
 (async () => {
 	const dir = tmp("text"), f = (n, b) => { const p = path.join(dir, n); fs.writeFileSync(p, b); return p; };
 	const a = f("läs mig.md", "# Title\r\n\r\nSome **bold** text and $x^2$ and [a link](https://example.com/x).\r\n"), b = f("old.txt", Buffer.from([0x43, 0x61, 0x66, 0xe9, 0x0d, 0x0a, 0x32])), c = f("code.py", "def f(x):\n    return x + 1\n"), bin = f("x.dat", Buffer.from([1, 0, 2, 0, 3])), out = path.join(dir, "new one.txt"), pdfOut = path.join(dir, "print.pdf");
@@ -26,6 +27,7 @@ const { FAINT, start, ok, sleep, done, tmp } = require("../../test/drive.js"), f
 		await W.ev("MESTextDebug.startEdit(); const e=document.getElementById('tx-editor'); e.focus(); e.setSelectionRange(5,5); return 1"); await W.type("é"); await sleep(80); await W.ev("return MESDesk.save()");
 		ok(Buffer.compare(fs.readFileSync(b), Buffer.from([0x43, 0x61, 0x66, 0xe9, 0x0d, 0x0a, 0xe9, 0x32])) === 0, "saved in the same characters, not as UTF-8", [...fs.readFileSync(b)]);
 		D.second([a]); await sleep(500); ok((await D.windows(2)).length === 2, "a file that is already open is shown, not opened twice");
+		await W.ev("const e=document.getElementById('tx-editor'); e.focus(); e.setSelectionRange(0,0); return 1"); await W.type("zz"); D.second([ODD(b)]); await sleep(500); ok((await D.windows(2)).length === 2 && await W.ev("return document.getElementById('tx-editor').value.slice(0,2)") === "zz", "opening it again under another spelling keeps the unsaved words"); await W.ev("document.getElementById('tx-editor').focus(); document.execCommand('undo'); return 1"); await W.ev("const e=document.getElementById('tx-editor'); if(e.value.slice(0,2)==='zz'){e.setRangeText('',0,2);e.dispatchEvent(new Event('input',{bubbles:true}))} return 1"); await sleep(80); await W.ev("return MESDesk.save()");
 		/* changed by another program */
 		await sleep(20); fs.appendFileSync(b, "zz"); await W.type("x"); await sleep(80); ok(await W.ev("const o=MESDesk.call; return new Promise(async r=>{ const T=__mesAttach, d=MESTextDebug.doc, l=T.L(d); const s=await T.save(d,{ask:true}); r(s+l.code); })") === "falseconflict", "a change by another program is noticed, not overwritten"); ok(/zz$/.test(fs.readFileSync(b, "latin1")), "the other program's text is still there");
 		await W.ev("MESTextDebug.doc.dirty=false; MESTextDebug.leave&&0; const e=document.getElementById('tx-editor'); MESTextDebug.doc.lf=e.value; return 1");

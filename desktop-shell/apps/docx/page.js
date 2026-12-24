@@ -11,7 +11,7 @@
 	MESDesk.app({
 		doc: X.current, docs: function () { return X.docs.slice(); }, empty: function () { return !X.docs.length; }, show: X.show,
 		open: function (bytes, name) { return X.open(bytes, name, {}).then(function (d) { if (d) { d.key = null; X.status(); } return d || null; }); },
-		isOpen: function (p) { return X.docs.find(function (d) { return d.deskPath === p; }); },
+		isOpen: function (p) { return X.docs.find(function (d) { return MESDesk.samePath(d.deskPath, p); }); },
 		dirty: function (d) { return !!d.dirty; }, toast: X.toast, close: function (d) { d.goAway = true; X.close(d); },
 		discard: function (l) { l.forEach(function (d) { d.dirty = false; }); },
 		/* editing gives a simplified copy: never written over somebody's original without a word */

@@ -1,6 +1,7 @@
 /* node apps/docx/test.js : the real MES Docx app in a hidden window */
 "use strict";
 const { FAINT, start, ok, sleep, done, tmp } = require("../../test/drive.js"), fs = require("fs"), path = require("path"), make = require("../../test/make-docx.js");
+const ODD = p => { const n = path.basename(p); return path.join(path.dirname(p), n.normalize("NFD").replace(/^./, c => c.toLowerCase())); };   // the same file, its name written the other way
 (async () => {
 	const dir = tmp("docx"), f = (n, b) => { const p = path.join(dir, n); fs.writeFileSync(p, b); return p; }, orig = await make(), a = f("Brief.docx", orig), b = f("Two.docx", await make({ title: "Second one" })), bad = f("broken.docx", "not a zip"), out = path.join(dir, "copy.docx"), pdfOut = path.join(dir, "p.pdf");
 	const D = await start("docx", { dir, files: [a], env: { MES_DESK_SAVE: out, MES_DESK_PDF: pdfOut } }), X = "MESDocxApp";
@@ -11,7 +12,7 @@ const { FAINT, start, ok, sleep, done, tmp } = require("../../test/drive.js"), f
 		ok(await D.ev("return ['dx-fill','dx-fs','dx-openlink','dx-recent'].every(i=>!document.getElementById(i).getClientRects().length) && !document.querySelector('.tu-seo') && !document.querySelector('[role=switch]:not([hidden])')"), "no web-only buttons, no AutoSave switch");
 		await D.ev("return MESDesk.run('pdf')"); const pdf = fs.readFileSync(pdfOut), pages = (pdf.toString("latin1").match(/\/Type \/Page\b/g) || []).length; ok(pages === 2, "PDF has the document's two pages", pages); if (process.env.SHOTS) fs.writeFileSync(process.env.SHOTS + "/docx.pdf", pdf); ok(await D.ev("return !document.getElementById('desk-paper')"), "nothing left of the printer's copy");
 		/* tabs */
-		D.second([b]); await D.until(X + ".docs.length===2 && " + X + ".current().name==='Two.docx'", "the second tab"); ok((await D.windows()).length === 1, "another file opens as a tab"); D.second([a]); await D.until(X + ".current().name==='Brief.docx'", "back to the first"); ok(await D.ev("return " + X + ".docs.length") === 2, "an open file is shown, not opened twice");
+		D.second([b]); await D.until(X + ".docs.length===2 && " + X + ".current().name==='Two.docx'", "the second tab"); ok((await D.windows()).length === 1, "another file opens as a tab"); D.second([a]); await D.until(X + ".current().name==='Brief.docx'", "back to the first"); ok(await D.ev("return " + X + ".docs.length") === 2, "an open file is shown, not opened twice"); D.second([ODD(b)]); await D.until(X + ".current().name==='Two.docx'", "the second again"); ok(await D.ev("return " + X + ".docs.length") === 2, "nor when its name is written with other capitals"); D.second([a]); await D.until(X + ".current().name==='Brief.docx'", "the first again");
 		await D.ev("return MESDesk.run('next-tab')"); ok(await D.ev("return " + X + ".current().name") === "Two.docx", "Next Tab"); await D.ev("return MESDesk.run('prev-tab')");
 		/* editing: the original is not written over without a question */
 		await D.ev("return MESDesk.run('edit')"); await D.until(X + ".current().editEl", "the editor"); await D.ev("const e=" + X + ".current().editEl; e.focus(); const s=getSelection(); s.selectAllChildren(e.querySelector('p')); s.collapseToEnd(); return 1"); await D.first.type(" ADDED"); await sleep(100);

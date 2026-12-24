@@ -1,5 +1,5 @@
 {
- "id": "docx", "appId": "fm.mes.docx", "name": "MES Docx", "file": "MES-Docx", "version": "1.0.0", "web": "https://mes.fm/docx",
+ "id": "docx", "appId": "fm.mes.docx", "name": "MES Docx", "file": "MES-Docx", "version": "1.0.1", "web": "https://mes.fm/docx",
  "desc": "Open, read, edit, print and convert Word documents (.docx), offline.",
  "category": "public.app-category.productivity", "msIdentity": "MathEasySolutions.MESDocx",
  "plural": "documents", "docs": "tabs", "defExt": "docx", "writes": ["docx"], "anyFile": false,

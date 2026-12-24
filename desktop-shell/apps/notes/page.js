@@ -23,7 +23,7 @@
 		start: function () { return new Promise(function (res) { (function look() { if (window.NTImportFiles && X.cloud) res(); else setTimeout(look, 40); })(); }); },
 		doc: function () { return X.cloudDoc() || {}; }, docs: function () { return []; }, empty: function () { return false; }, show: function () { },
 		nameOf: function () { var p = X.page(), m = p && X.N.find(X.lib().pages, p.id); return m && m.title || ""; }, dirty: function () { return false; }, toast: X.toast,
-		isOpen: function (p) { var l = linked(); return l && l.ref && l.ref.deskPath === p ? l : null; },
+		isOpen: function (p) { var l = linked(); return l && l.ref && MESDesk.samePath(l.ref.deskPath, p) ? l : null; },
 		open: function (bytes, name) { if (/\.mesnotes$/i.test(name)) return notesFile(bytes, name); window.NTImportFiles([new File([bytes], name, { type: /\.(png|gif|webp)$/i.test(name) ? "image/" + name.split(".").pop().toLowerCase() : /\.jpe?g$/i.test(name) ? "image/jpeg" : "" })]); return null; },
 		/* closing: what was just typed is written; a running recording is not cut off without a word */
 		beforeClose: function () {

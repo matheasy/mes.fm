@@ -14,6 +14,8 @@
 	/* ---------- file handles ---------- */
 	function Handle(kind, path, name) { this.kind = kind; this.name = name; this.deskPath = path; }
 	var P = Handle.prototype;
+	/* one file can be written in two ways: "é" as one sign or as e + accent (Finder), and capitals don't matter on Mac and Windows disks */
+	function samePath(a, b) { function k(s) { s = String(s || "").normalize("NFC").replace(/\\/g, "/"); return s.toLowerCase(); } return !!a && !!b && k(a) === k(b); }
 	P.queryPermission = P.requestPermission = function () { return Promise.resolve("granted"); };
 	P.isSameEntry = function (o) { return o && o.deskPath ? call("same", this.deskPath, o.deskPath) : Promise.resolve(false); };
 	P.getFile = function () { return call("read", this.deskPath).then(function (r) { var f = new File([r.bytes], r.name, { lastModified: r.mtime, type: "" }); f.deskPath = r.path; return f; }); };
@@ -70,7 +72,7 @@
 
 	function openPath(p) {
 		var name = p.split(/[\\/]/).pop();
-		return Promise.resolve(A.isOpen ? A.isOpen(p) : null).then(function (there) {
+		return call("which", p).then(function (q) { return A.isOpen ? A.isOpen(q) : null; }).then(function (there) {
 			if (there) return A.show(there);
 			return call("read", p).then(function (r) {
 				lastPath = p; var h = new Handle("file", r.path, r.name), T = api();
@@ -145,6 +147,7 @@
 	var CMD = { "save": save, "save-as": saveAs, "undo": function () { editDo("undo"); }, "redo": function () { editDo("redo"); }, "close-tab": function () { return closeTab(); }, "next-tab": function () { return step(1); }, "prev-tab": function () { return step(-1); }, "print": function () { return ready(true).then(function () { window.print(); }).then(function () { return ready(false); }); }, "pdf": function () { var d = A.doc(), back = function (n) { window.dispatchEvent(new Event("afterprint")); return ready(false).then(function () { return n; }); }; return ready(true).then(function () { window.dispatchEvent(new Event("beforeprint")); return call("pdf", d && (A.nameOf ? A.nameOf(d) : d.name)); }).then(back, function (e) { back(); throw e; }).then(function (n) { if (n && A.toast) A.toast("Saved " + n); }); } };
 
 	window.MESDesk = {
+		samePath: samePath,
 		mac: B.mac, bridge: B, run: function (c) { return Promise.resolve(CMD[c] && CMD[c]()); }, call: call, Handle: Handle, typing: typing, report: report, closeTab: closeTab, image: function (u) { return call("image", u).then(function (x) { return new Response(new Blob([x.bytes], { type: x.type }), { headers: { "Content-Type": x.type } }); }); }, other: other, save: save, saveAs: saveAs, openDialog: function () { return call("open"); },
 		/* files dropped on the window: opened like a double-click when they are real files of a kind this app opens */
 		drop: function (files) {

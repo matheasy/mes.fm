@@ -6,7 +6,7 @@ import {api} from './asc.mjs';import fs from 'fs';import crypto from 'crypto';
 const id=process.argv[2],APPLY=process.argv.includes('--apply'),cfg=JSON.parse(fs.readFileSync(`apps/${id}/app.json`)),L=JSON.parse(fs.readFileSync(`apps/${id}/store/listing.json`)),APP=L.asc,VER=cfg.version;
 const ni=process.argv.indexOf('--news'),NEWS=ni>0?process.argv[ni+1]:'',st=v=>v.attributes.appStoreState,DONE=['READY_FOR_SALE','WAITING_FOR_REVIEW','IN_REVIEW','PENDING_APPLE_RELEASE','PROCESSING_FOR_APP_STORE'];
 const all=await api('GET',`apps/${APP}/appStoreVersions?filter[platform]=MAC_OS&limit=10`);console.log(cfg.name,all.map(v=>v.attributes.versionString+' '+st(v)).join(', '));
-let v=all.find(x=>x.attributes.versionString===VER)||all.find(x=>st(x)==='PREPARE_FOR_SUBMISSION');
+let v=all.find(x=>x.attributes.versionString===VER)||all.find(x=>['PREPARE_FOR_SUBMISSION','DEVELOPER_REJECTED','REJECTED','METADATA_REJECTED'].includes(st(x)));
 if(v&&DONE.includes(st(v))){console.log(`DONE: ${VER} is submitted (${st(v)}).`);process.exit(0)}
 const busy=all.find(x=>x!==v&&!['READY_FOR_SALE','REPLACED_WITH_NEW_VERSION'].includes(st(x)));if(busy){console.log(`WAIT: ${busy.attributes.versionString} is ${st(busy)}.`);process.exit(0)}
 const build=(await api('GET',`builds?filter[app]=${APP}&filter[version]=${VER}&filter[preReleaseVersion.platform]=MAC_OS&sort=-uploadedDate&limit=1`))[0];

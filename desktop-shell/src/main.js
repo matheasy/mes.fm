@@ -156,6 +156,7 @@ on("read", async (r, p) => { const a = known(p), st = await fs.promises.stat(a.f
 on("write", async (r, p, bytes) => { const a = known(p); await C.writeSafely(fs.promises, a.file, bytes, SAVING()); return info(a.file, await fs.promises.stat(a.file)); });
 on("opened", (r, p) => { known(p); addRecent(p); });
 on("same", (r, a, b) => same(a, b));
+on("which", (r, p) => (r.state.paths || []).find(x => same(x, p)) || p);   // the way an open file is already called in this window (accents, capitals, links)
 on("saveAs", async (r, name, near) => {
 	const def = C.safeName(name, CFG.defExt), filters = C.saveFilters(CFG, def); let dir = "";
 	if (near) { try { dir = path.dirname(known(near).file); } catch (e) {} }

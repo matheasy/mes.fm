@@ -1,5 +1,5 @@
 {
- "id": "text", "appId": "fm.mes.text", "name": "MES Text", "file": "MES-Text", "version": "1.0.0", "web": "https://mes.fm/text",
+ "id": "text", "appId": "fm.mes.text", "name": "MES Text", "file": "MES-Text", "version": "1.0.1", "web": "https://mes.fm/text",
  "desc": "Read and edit text, Markdown, RTF, CSV and code files, and save into the same file.",
  "category": "public.app-category.productivity", "msIdentity": "MathEasySolutions.MESText",
  "plural": "files", "docs": "windows", "defExt": "txt", "writes": ["txt", "md", "csv", "json", "html"], "anyFile": true,

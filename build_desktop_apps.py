@@ -6,7 +6,7 @@ cards made from APPS below, so the header, menus, footer and Comments stay the s
 
 Downloads are short links on mes.fm (`/download/<app>-mac` ...) set in mes.fm/vercel.json, which point at the files of a
 GitHub release (github.com/matheasy/mes.fm/releases): the builds are ~120 MB each, too big for git / Vercel. A new
-version = new release + change the three destinations in vercel.json (+ `version` here and in <app>/desktop.json).
+version = new release + change the three destinations in vercel.json (+ `version` here and in <page>/desktop.json).
 
 To add a desktop app: add an APPS entry, run `python3 build_desktop_apps.py --apply`, then `build_all_apps.py --apply`
 (the /all page lists desktop apps), `build_sitemap.py`, `build_search_index.py`.
@@ -22,6 +22,22 @@ SITE = ROOT / "mes.fm"
 APPLY = "--apply" in sys.argv
 
 APPS = [
+    dict(id="notes", name="MES Notes", color="#7c3aed", icon="/notes/img/logo.png", web="/notes", version="1.0.1", new=True,
+         desc="A notebook for typing, writing by hand and drawing on the same page. Add pictures, PDF pages and equations, and record a lesson as a video while you write and talk. Everything is saved as you go, and you can keep your notes in a file of your own.",
+         mac="/download/notes-mac", macIntel="/download/notes-mac-intel", win="/download/notes-windows",
+         release="https://github.com/matheasy/mes.fm/releases/tag/notes-v1.0.1", cat="docs"),
+    dict(id="sheets", name="MES Sheets", color="#15803d", icon="/excel/img/logo.png", web="/excel", version="1.0.1", new=True,
+         desc="Open spreadsheets (.xlsx, .xls, .ods, .csv) with a double-click. Edit cells, formulas, colours and borders, sort and filter, and Save writes into the same file. Several files open as tabs. Works offline.",
+         mac="/download/sheets-mac", macIntel="/download/sheets-mac-intel", win="/download/sheets-windows",
+         release="https://github.com/matheasy/mes.fm/releases/tag/sheets-v1.0.1", cat="docs"),
+    dict(id="text", name="MES Text", color="#0f766e", icon="/text/img/logo.png", web="/text", version="1.0.1", new=True,
+         desc="Open text, Markdown and code files with a double-click. Read them nicely laid out or as code with line numbers, edit, and Save writes into the same file. CSV files show as a table. Works offline.",
+         mac="/download/text-mac", macIntel="/download/text-mac-intel", win="/download/text-windows",
+         release="https://github.com/matheasy/mes.fm/releases/tag/text-v1.0.1", cat="docs"),
+    dict(id="docx", name="MES Docx", color="#2b579a", icon="/docx/img/logo.png", web="/docx", version="1.0.1", new=True,
+         desc="Read and edit .docx documents: double-click to open, change the words, lists, tables and pictures, then save, print, or turn them into a PDF, web page or text. Several documents open as tabs. Works offline.",
+         mac="/download/docx-mac", macIntel="/download/docx-mac-intel", win="/download/docx-windows",
+         release="https://github.com/matheasy/mes.fm/releases/tag/docx-v1.0.1", cat="docs"),
     dict(id="screenshot", name="MES Screenshot", color="#2563eb", icon="/screenshot/img/logo.png", web="/screenshot", version="1.1.0", new=True,
          desc="Take a screenshot of any part of the screen with one shortcut (Cmd+Shift+S on a Mac, Ctrl+Alt+A on Windows), then mark it up: arrows, boxes, text, numbered steps, blur. Every screenshot opens in its own tab, and you can copy it, save it into a folder by itself, or pin it on top of every window.",
          mac="/download/screenshot-mac", macIntel="/download/screenshot-mac-intel", win="/download/screenshot-windows", msstore="https://apps.microsoft.com/detail/9MX7005GD2K9",
@@ -38,7 +54,7 @@ APPS = [
 
 TITLE = "Desktop Apps"
 DOC_TITLE = "Desktop Apps for Mac and Windows | Math Easy Solutions"
-DESC = "Free desktop apps from Math Easy Solutions for Mac and Windows, such as MES Screenshot (capture any part of the screen and mark it up), MES PDF (open, sign and edit PDFs) and MES Gallery (browse and search your photos and videos)."
+DESC = "Free desktop apps from Math Easy Solutions for Mac and Windows, such as MES PDF (open, sign and edit PDFs), MES Docx, MES Sheets, MES Text and MES Notes (open, edit and save your files), MES Screenshot and MES Gallery."
 INTRO = ('Free apps for your Mac or Windows computer. They do what a web page can\'t, such as keyboard shortcuts that work in every app. '
          'No account, no ads, nothing uploaded. Looking for phone apps? See <a href="/mobile-apps">Mobile Apps</a>.')
 
@@ -74,7 +90,7 @@ HELP = """
 			<dl>
 				<dt>Is it free?</dt><dd>Yes. No account, no ads, and your files never leave your computer.</dd>
 				<dt>Is it in the app stores?</dt><dd><a href="https://apps.microsoft.com/detail/9MX7005GD2K9" target="_blank" rel="noopener">MES Screenshot</a> and <a href="https://apps.microsoft.com/detail/9NVN1FD0MVVB" target="_blank" rel="noopener">MES PDF</a> are in the Microsoft Store. MES Gallery for the Microsoft Store and the Mac App Store versions are waiting for review. The downloads here are the same apps, kept on GitHub, where MES keeps its code.</dd>
-				<dt>Can I use it without installing anything?</dt><dd>Yes: <a href="/screenshot">mes.fm/screenshot</a>, <a href="/pdf">mes.fm/pdf</a> and <a href="/gallery">mes.fm/gallery</a> run in your browser. The desktop apps add what a web page cannot do, such as shortcuts that work everywhere and opening files with a double-click.</dd>
+				<dt>Can I use it without installing anything?</dt><dd>Yes: <a href="/screenshot">mes.fm/screenshot</a>, <a href="/pdf">mes.fm/pdf</a>, <a href="/gallery">mes.fm/gallery</a>, <a href="/docx">mes.fm/docx</a>, <a href="/excel">mes.fm/excel</a>, <a href="/text">mes.fm/text</a> and <a href="/notes">mes.fm/notes</a> run in your browser. The desktop apps add what a web page cannot do, such as shortcuts that work everywhere and opening files with a double-click.</dd>
 			</dl>
 		</details>"""
 
