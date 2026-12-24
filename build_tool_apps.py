@@ -719,7 +719,7 @@ APPS = {
     "calendar": dict(title="MES Calendar", page_title="Calendar",
                      tag="Moon phases, holidays and more, month by month.", accent="#2f5fd0", dark="#1f44a0", tint="#e6edfb",
                      desc="Free online calendar for any year: month and year views with today highlighted, new and full moon times, Canada, USA, UK, Australia and Vietnam holidays, Christian, Jewish and Islamic dates, seasons, eclipses, daylight-saving changes and a days-between calculator.",
-                     js_v="3"),
+                     pre_js=["/main_js/desktop-card.js?v=1"], js_v="4"),
     # VAT Calculator 2.0 (rewritten 2026-10-03 from the 2013 jQuery page): lib.js = exact-rational maths + the country rate table (node-testable:
     # tool_apps_src/vatcalculator-tests.js), app.js = UI. Keeps ads (not an ad-free page); old /vatcalculator/s/<id> links still resolve via /api/share?calc=vat.
     "vatcalculator": dict(meta_desc="Free VAT calculator for 60+ countries: add or remove VAT, find the VAT amount or rate, and total itemised invoices with up-to-date rates.", share_img="vatcalculator/img/logo-big.png",
@@ -1646,7 +1646,7 @@ APPS = {
     "reminder": dict(plain_header=True, title="Event Reminder", page_title="Livestream and Event Reminder",
                      tag="One link: a countdown and a calendar reminder in everyone's time zone.", accent="#b4235a", dark="#86183f", tint="#fbe6ee",
                      desc="Free event reminder link: make one link for a livestream, class or meeting and share it. Everyone who opens it sees a countdown and the time in their own time zone, and can add it to Google Calendar, Apple Calendar, Outlook or their phone with alerts, or get a browser notification that reads their own message aloud.",
-                     pre_js=["/main_js/voice-picker.js?v=1", "/main_js/say-aloud.js?v=1"], js_v="16", lib_from=["clock"],
+                     pre_js=["/main_js/voice-picker.js?v=1", "/main_js/say-aloud.js?v=1", "/main_js/desktop-card.js?v=1"], js_v="17", lib_from=["clock"],
                      nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/timezone'>Time Zones</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/timer'>Timer</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/calendar'>Calendar</a></li>",
                      menu_extra="<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/timezone\">Time Zone Converter</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/timer\">Timer</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/calendar\">Calendar</a></li>"),
     # Workout Planner (2026-10-29, mes.fm/workout-planner): weekly plan with a rotating "Currently at" marker, training lists (checklists +

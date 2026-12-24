@@ -609,11 +609,6 @@
     $("cl-next").addEventListener("click", function () { step(1); });
     $("cl-side-prev").addEventListener("click", function () { step(-1); });
     $("cl-side-next").addEventListener("click", function () { step(1); });
-    document.addEventListener("keydown", function (e) {      // left / right arrow = previous / next month (year in year view), unless typing or using a modifier
-        var t = e.target, tag = t && t.tagName;
-        if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || (tag && /^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(tag)) || (t && t.isContentEditable)) return;
-        if (e.key === "ArrowLeft") { step(-1); e.preventDefault(); } else if (e.key === "ArrowRight") { step(1); e.preventDefault(); }
-    });
     (function () {                                           // swipe left / right on the calendar (touch screens)
         var st = $("cl-stage"), x0 = 0, y0 = 0, t0 = 0;
         st.addEventListener("touchstart", function (e) { if (e.touches.length !== 1) return; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = Date.now(); }, { passive: true });
@@ -648,7 +643,7 @@
     $("cl-b-swap").addEventListener("click", function () { var a = $("cl-b1").value; setVal("cl-b1", $("cl-b2").value); setVal("cl-b2", a); renderBetween(); });
     ["cl-filters", "cl-daysec", "cl-listsec", "cl-between"].forEach(function (id) { $(id).addEventListener("toggle", function () { state.sec[id] = this.open; save(); $("cl-foldall").textContent = allFolded() ? "Expand all" : "Collapse all"; }); });
     document.addEventListener("keydown", function (e) {
-        if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test((e.target.tagName || ""))) return;
+        if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || /^(INPUT|SELECT|TEXTAREA)$/.test((e.target.tagName || "")) || e.target.isContentEditable) return;
         if (e.key === "ArrowLeft") { step(-1); e.preventDefault(); } else if (e.key === "ArrowRight") { step(1); e.preventDefault(); }
         else if (e.key === "t" || e.key === "T") $("cl-today").click(); else if (e.key === "m" || e.key === "M") $("cl-v-month").click(); else if (e.key === "y" || e.key === "Y") $("cl-v-year").click();
     });

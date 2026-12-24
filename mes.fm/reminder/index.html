@@ -828,6 +828,8 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<p class="tu-note" style="margin-bottom:0;">The full link holds everything (title, time, time zone, link, notes), so nothing is stored on a server. The short link (mes.fm/r/...) keeps the same details on mes.fm for a year after the event (two years for a weekly one); it is made only when you press Copy short link or Copy text. Everyone who opens either link sees the time in their own time zone.</p>
 		</div>
 
+		<div class="mes-deskcard" data-desktop-app="calendar" data-name="MES Calendar" hidden>Reminders and the <a href="/calendar">Calendar</a> in one program: alerts arrive with the window closed, while it stays in the menu bar (Mac) or the tray (Windows), and mes.fm reminder links open in it. Works offline.</div>
+
 		<div class="tu-seo">
 			<h2>Reminders for livestreams and events</h2>
 			<p>Make one link for a livestream, a class, a meeting or any event and share it in a video description, a chat or a post. Whoever opens it sees a live countdown, the time in their own time zone and one-click buttons to put it in Google Calendar, Apple Calendar, Outlook or their phone&rsquo;s calendar, with alerts before it starts.</p>
@@ -918,7 +920,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/voice-picker.js?v=1" defer></script><script src="/main_js/say-aloud.js?v=1" defer></script><script src="/reminder/js/reminder.js?v=16" defer></script>
+	<script src="/main_js/voice-picker.js?v=1" defer></script><script src="/main_js/say-aloud.js?v=1" defer></script><script src="/main_js/desktop-card.js?v=1" defer></script><script src="/reminder/js/reminder.js?v=17" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

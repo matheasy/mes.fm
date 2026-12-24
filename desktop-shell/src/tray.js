@@ -6,7 +6,7 @@ const { app, BrowserWindow, Menu, Notification, Tray, ipcMain, nativeImage, nati
 const path = require("path"), fs = require("fs"), T = require("./tray-core");
 
 module.exports = function (X) {   /* X = { CFG, NAME, WWW, HIDDEN, IS_MAC, IS_WIN, settings(), save(), box(), showMain(), main(), on() } from main.js */
-	const { CFG, NAME, WWW, HIDDEN, IS_MAC, IS_WIN } = X; let st = null, tray = null, mini = null, auto = false, blocker = null, sure = false, asking = false, down = false, badge = "", plain = null, lastTitle = null, lastTip = "", test = { notes: [] }, notes = [];
+	const { CFG, NAME, WWW, HIDDEN, IS_MAC, IS_WIN } = X; let st = null, tray = null, mini = null, auto = false, blocker = null, sure = false, asking = false, down = false, badge = "", plain = null, lastTitle = null, lastTip = "", test = { notes: [] }, notes = [], plainNotes = [];
 	if (IS_WIN && !process.windowsStore) app.setAppUserModelId(CFG.appId);   /* else Windows shows no notifications for it */
 	const o = () => T.opts(X.settings().tray), quietStart = process.argv.includes("--hidden") || !!(IS_MAC && app.isPackaged && app.getLoginItemSettings().wasOpenedAtLogin);
 	const canLogin = app.isPackaged && (IS_MAC ? parseInt(process.getSystemVersion(), 10) >= 13 : IS_WIN && !process.windowsStore), LOGIN = IS_MAC ? { type: "mainAppService" } : { args: ["--hidden"] };
@@ -16,9 +16,9 @@ module.exports = function (X) {   /* X = { CFG, NAME, WWW, HIDDEN, IS_MAC, IS_WI
 	function run(act) {
 		const m = /^(\w+)(?::(\w+))?(?::(.*))?$/.exec(act) || [];
 		if (m[1] === "open") X.showMain(); else if (m[1] === "quit") app.quit(); else if (m[1] === "mini") setMini(!mini || auto);
-		else if (m[1] === "ring") send("ring", m[2]); else if (m[1] === "new") send("new", +m[2]); else if (m[1] === "item") send("item", { key: m[3], act: m[2] }); else send(m[1], m[2]);
+		else if (m[1] === "ring") send("ring", m[2]); else if (m[1] === "new") send("new", +m[2]); else if (m[1] === "item") { if (m[2] === "show") X.showMain(); send("item", { key: m[3], act: m[2] }); } else if (m[1] === "show") { X.showMain(); send(m[2], m[3]); } else send(m[1], m[2]);
 	}
-	const model = () => T.menu(st, { name: NAME, mini: !!mini && !auto, more: CFG.tray.menu });
+	const model = () => T.menu(st, { name: NAME, mini: !!mini && !auto, more: CFG.tray.menu, timers: CFG.tray.timers, small: CFG.tray.mini });
 	const build = l => Menu.buildFromTemplate(l.map(x => x === "-" ? { type: "separator" } : x.items ? { label: x.label.replace(/&/g, "&&"), submenu: x.items.map(y => ({ label: y.label, click: () => run(y.act) })) } : { label: x.label.replace(/&/g, "&&"), enabled: !x.off, type: x.check === undefined ? "normal" : "checkbox", checked: !!x.check, click: () => run(x.act) }));
 	function start() {
 		if (HIDDEN) return;
@@ -70,13 +70,22 @@ module.exports = function (X) {   /* X = { CFG, NAME, WWW, HIDDEN, IS_MAC, IS_WI
 			n.on("click", () => X.showMain()); n.on("action", (e, i) => { const k = typeof i === "number" ? i : e && e.actionIndex; if (acts[k]) send("ring", acts[k][0]); });
 			notes.push(n); n.show();
 		}
-		if (o().ringWin && kinds && !(seen() && X.main().win.isFocused())) setMini(true, true);
+		if (o().ringWin && CFG.tray.mini !== false && kinds && !(seen() && X.main().win.isFocused())) setMini(true, true);
+	}
+	/* a plain message with the system's sound (MES Calendar): pressing it opens the window and tells the page which one it was */
+	function notify(n) {
+		n = n || {}; const id = String(n.id || ""), acts = (Array.isArray(n.acts) ? n.acts : []).slice(0, 3), title = String(n.title || NAME).slice(0, 200), body = String(n.body || "").slice(0, 300);
+		if (HIDDEN) { test.notes.push({ id, title, body, acts }); return; } if (!Notification.isSupported()) return;
+		const x = new Notification(Object.assign({ title, body, silent: false }, IS_MAC ? { actions: acts.map(a => ({ type: "button", text: String(a[1]) })) } : { icon: path.join(WWW, "icon.png") }));
+		x.on("click", () => { X.showMain(); send("note", { id, act: "open" }); }); x.on("action", (e, i) => { const k = typeof i === "number" ? i : e && e.actionIndex; if (acts[k]) send("note", { id, act: String(acts[k][0]) }); });
+		plainNotes.push(x); if (plainNotes.length > 40) plainNotes.shift(); x.show();   /* kept, or its buttons stop working */
 	}
 	function quiet() { notes.forEach(n => { try { n.close(); } catch (e) {} }); notes = []; if (auto) setMini(false); }
 
 	/* ---------- what the page says and asks ---------- */
 	X.on("live", (r, s) => { const was = !!(st && st.ring && st.ring.length); st = s || null; if (was && !(st && st.ring && st.ring.length)) quiet(); paint(); });
 	X.on("ring", (r, t, b, kind, note) => ring(String(t || NAME).slice(0, 200), String(b || "").slice(0, 300), kind, note));
+	X.on("notify", (r, n) => notify(n));
 	X.on("tray", (r, ch) => {
 		if (ch && ch.login !== undefined && canLogin) app.setLoginItemSettings(Object.assign({ openAtLogin: !!ch.login }, LOGIN));
 		if (ch && ch.mini !== undefined) setMini(!!ch.mini);
@@ -94,14 +103,14 @@ module.exports = function (X) {   /* X = { CFG, NAME, WWW, HIDDEN, IS_MAC, IS_WI
 		start, quiet: () => quietStart,
 		/* true = the window was only hidden */
 		closing: r => {
-			if (!o().keep) { if (!sure && T.quitQuestion(st, NAME, IS_MAC)) { app.quit(); return true; } return false; }
+			if (!o().keep) { if (!sure && T.quitQuestion(st, NAME, IS_MAC, CFG.tray.quit)) { app.quit(); return true; } return false; }
 			if (r.win.isFullScreen()) { r.win.once("leave-full-screen", () => r.win.hide()); r.win.setFullScreen(false); } else r.win.hide();
-			if (!X.settings().trayTold) { X.settings().trayTold = true; X.save(); const w = IS_MAC ? "menu bar" : "tray"; if (HIDDEN) test.notes.push({ told: true }); else if (Notification.isSupported()) { const n = new Notification({ title: NAME + " is still running", body: "Your timers go on and will ring. Find them in the " + w + ", and quit there.", silent: true }); n.on("click", () => X.showMain()); notes.push(n); n.show(); } }
+			if (!X.settings().trayTold) { X.settings().trayTold = true; X.save(); const w = IS_MAC ? "menu bar" : "tray"; if (HIDDEN) test.notes.push({ told: true }); else if (Notification.isSupported()) { const n = new Notification({ title: NAME + " is still running", body: CFG.tray.told ? "Find it in the " + w + ". " + CFG.tray.told : "Your timers go on and will ring. Find them in the " + w + ", and quit there.", silent: true }); n.on("click", () => X.showMain()); notes.push(n); n.show(); } }
 			return true;
 		},
 		/* true = quitting has to wait for the answer */
 		holdQuit: e => {
-			if (sure || down) return false; const q = T.quitQuestion(st, NAME, IS_MAC); if (!q) { shut(); return false; }
+			if (sure || down) return false; const q = T.quitQuestion(st, NAME, IS_MAC, CFG.tray.quit); if (!q) { shut(); return false; }
 			e.preventDefault(); if (asking) return true; asking = true;
 			X.box(seen() ? X.main().win : undefined, Object.assign({ type: "warning", noLink: true }, q)).then(a => { asking = false; if (a.response === 1) { sure = true; shut(); app.quit(); } else if (!HIDDEN && seen()) X.main().win.hide(); });
 			return true;

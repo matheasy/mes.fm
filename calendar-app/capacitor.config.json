@@ -1,0 +1,13 @@
+{
+  "appId": "fm.mes.calendar",
+  "appName": "MES Calendar",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#173a94",
+    "handleApplicationNotifications": false
+  },
+  "android": {
+    "backgroundColor": "#14161b"
+  }
+}

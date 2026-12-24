@@ -704,6 +704,9 @@
     { "source": "/download/music-mac", "destination": "https://github.com/matheasy/mes.fm/releases/download/music-v1.0.1/MES-Music-1.0.1-mac-arm64.dmg", "permanent": false },
     { "source": "/download/music-mac-intel", "destination": "https://github.com/matheasy/mes.fm/releases/download/music-v1.0.1/MES-Music-1.0.1-mac-x64.dmg", "permanent": false },
     { "source": "/download/music-windows", "destination": "https://github.com/matheasy/mes.fm/releases/download/music-v1.0.1/MES-Music-Setup-1.0.1.exe", "permanent": false },
+    { "source": "/download/calendar-mac", "destination": "https://github.com/matheasy/mes.fm/releases/download/calendar-v1.0.0/MES-Calendar-1.0.0-mac-arm64.dmg", "permanent": false },
+    { "source": "/download/calendar-mac-intel", "destination": "https://github.com/matheasy/mes.fm/releases/download/calendar-v1.0.0/MES-Calendar-1.0.0-mac-x64.dmg", "permanent": false },
+    { "source": "/download/calendar-windows", "destination": "https://github.com/matheasy/mes.fm/releases/download/calendar-v1.0.0/MES-Calendar-Setup-1.0.0.exe", "permanent": false },
     { "source": "/download/timer-mac", "destination": "https://github.com/matheasy/mes.fm/releases/download/timer-v1.0.0/MES-Timer-1.0.0-mac-arm64.dmg", "permanent": false },
     { "source": "/download/timer-mac-intel", "destination": "https://github.com/matheasy/mes.fm/releases/download/timer-v1.0.0/MES-Timer-1.0.0-mac-x64.dmg", "permanent": false },
     { "source": "/download/timer-windows", "destination": "https://github.com/matheasy/mes.fm/releases/download/timer-v1.0.0/MES-Timer-Setup-1.0.0.exe", "permanent": false },
@@ -868,6 +871,8 @@
     { "source": "/assets/:path*", "destination": "https://mes-fm-crypto.vercel.app/finance/assets/:path*" }
   ],
   "headers": [
+    { "source": "/.well-known/apple-app-site-association", "headers": [{ "key": "Content-Type", "value": "application/json" }] },
+    { "source": "/.well-known/assetlinks.json", "headers": [{ "key": "Content-Type", "value": "application/json" }] },
     { "source": "/apps/latest.json", "headers": [{ "key": "Access-Control-Allow-Origin", "value": "*" }, { "key": "Cache-Control", "value": "public, max-age=300" }] },
     { "source": "/v/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },
     { "source": "/p/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },

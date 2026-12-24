@@ -28,17 +28,17 @@ function menu(st, o) {
 	}
 	l.slice(0, 12).forEach(i => m.push({ label: short(i.label, 32) + "   " + i.time + (i.state === "pause" ? "   (paused)" : ""), items: (i.acts || []).map(a => ({ label: a[1], act: "item:" + a[0] + ":" + i.key })) }));
 	if (l.length) m.push("-");
-	m.push({ label: "New Timer", items: QUICK.map(n => ({ label: minutes(n), act: "new:" + n })) });
+	if (o.timers !== false) m.push({ label: "New Timer", items: QUICK.map(n => ({ label: minutes(n), act: "new:" + n })) });
 	(o.more || []).forEach(x => m.push(x));
-	m.push("-", { label: "Open " + o.name, act: "open" }, { label: "Small Window on Top", act: "mini", check: !!o.mini }, "-", { label: "Quit " + o.name, act: "quit" });
+	m.push("-", { label: "Open " + o.name, act: "open" }, ...(o.small === false ? [] : [{ label: "Small Window on Top", act: "mini", check: !!o.mini }]), "-", { label: "Quit " + o.name, act: "quit" });
 	return m;
 }
 /* asked before quitting while something would still ring; null = nothing to ask */
-function quitQuestion(st, name, mac) {
-	if (!st || (!st.run && !st.alarm)) return null;
+function quitQuestion(st, name, mac, own) {   /* own = { message, detail } of a program that is not about timers ("tray": {"quit"} in app.json) */
+	if (!st || (!st.run && !st.alarm)) return null; const keep = "Keep Running in the " + (mac ? "Menu Bar" : "Tray"); if (own) return { message: own.message, detail: own.detail, buttons: [keep, "Quit"], defaultId: 0, cancelId: 0 };
 	const what = [st.run ? "A timer is running" : "", st.alarm ? (st.run ? "an alarm is set" : "An alarm is set") : ""].filter(Boolean).join(" and ");
 	return { message: what + ". Quit anyway?", detail: "Nothing can ring while " + name + " is not running. Running timers go on by the clock, and what ends in the meantime is listed when you open it again.\n\nTo keep them ringing, let it run in the " + (mac ? "menu bar" : "tray") + " instead.",
-		buttons: ["Keep Running in the " + (mac ? "Menu Bar" : "Tray"), "Quit"], defaultId: 0, cancelId: 0 };
+		buttons: [keep, "Quit"], defaultId: 0, cancelId: 0 };
 }
 const OPTS = { keep: true, ringWin: true, bar: "next", awakeRun: true, awakeAlarm: false };
 function opts(o) { const r = Object.assign({}, OPTS); Object.keys(OPTS).forEach(k => { if (o && typeof o[k] === typeof OPTS[k]) r[k] = o[k]; }); if (!["next", "all", "icon"].includes(r.bar)) r.bar = "next"; return r; }

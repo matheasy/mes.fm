@@ -1,0 +1,17 @@
+{
+ "applinks": {
+  "details": [
+   {
+    "appIDs": [
+     "BS5YQPDA5X.fm.mes.calendar"
+    ],
+    "components": [
+     {
+      "/": "/r/*",
+      "comment": "reminder links open in MES Calendar"
+     }
+    ]
+   }
+  ]
+ }
+}
