@@ -21,3 +21,5 @@
     else its presses are refused (the tests compare NAMES with the `/download/` rules in vercel.json).
   - **Chrome Web Store user count:** Google split "40 users" into two spans about 2026-12-10 and `users` was null until this fix. When the
     page has no count, the last known one is shown with its day (`usersDay`) while the daily snapshot keeps null.
+- Filled section on a phone held sideways (2026-12-23): `.in-fcarry` (the page filters carried into it) is one line that scrolls sideways; it needs
+  `flex:0 0 auto`, or the filled column squeezes it to zero height.

@@ -427,7 +427,11 @@ body.in-col-resizing {cursor:col-resize;user-select:none;-webkit-user-select:non
 	/* the overview filling a phone held sideways: only the line chart and its buttons, the cards stay on the page */
 	@media (orientation: landscape) and (max-height: 540px) {
 		#in #in-ovsec.mes-pfill .in-ov, #in #in-ovsec.mes-pfill > .tu-note {display:none;}
-		#in #in-ovsec.mes-pfill .in-chart {min-height:max(220px, calc(100svh - 110px));}
+		#in #in-ovsec.mes-pfill .in-chart {min-height:max(180px, calc(100svh - 185px));}
+		/* every filled section: the filters are one line that scrolls sideways, not five rows above the chart */
+		#in .mes-pfill .in-fcarry {display:flex;flex:0 0 auto;flex-wrap:nowrap;gap:0.8em;overflow-x:auto;overscroll-behavior-x:contain;}
+		#in .mes-pfill .in-fcarry > * {display:flex;flex-wrap:nowrap;flex:0 0 auto;margin:0;}
+		#in .mes-pfill .in-fcarry .tu-chip {white-space:nowrap;flex:0 0 auto;}
 	}
 	/* the colour reset above (needed: the shell paints section / td #333) also beats class colours, so restate the muted ones */
 	#in .in-legend, #in .tu-note, #in .in-t small, #in .tu-stat__label {color:var(--in-muted);}
@@ -819,7 +823,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/installs/js/installs.js?v=14" defer></script>
+	<script src="/installs/js/installs.js?v=15" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

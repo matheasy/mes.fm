@@ -118,7 +118,11 @@ body.in-col-resizing {cursor:col-resize;user-select:none;-webkit-user-select:non
 	/* the overview filling a phone held sideways: only the line chart and its buttons, the cards stay on the page */
 	@media (orientation: landscape) and (max-height: 540px) {
 		#in #in-ovsec.mes-pfill .in-ov, #in #in-ovsec.mes-pfill > .tu-note {display:none;}
-		#in #in-ovsec.mes-pfill .in-chart {min-height:max(220px, calc(100svh - 110px));}
+		#in #in-ovsec.mes-pfill .in-chart {min-height:max(180px, calc(100svh - 185px));}
+		/* every filled section: the filters are one line that scrolls sideways, not five rows above the chart */
+		#in .mes-pfill .in-fcarry {display:flex;flex:0 0 auto;flex-wrap:nowrap;gap:0.8em;overflow-x:auto;overscroll-behavior-x:contain;}
+		#in .mes-pfill .in-fcarry > * {display:flex;flex-wrap:nowrap;flex:0 0 auto;margin:0;}
+		#in .mes-pfill .in-fcarry .tu-chip {white-space:nowrap;flex:0 0 auto;}
 	}
 	/* the colour reset above (needed: the shell paints section / td #333) also beats class colours, so restate the muted ones */
 	#in .in-legend, #in .tu-note, #in .in-t small, #in .tu-stat__label {color:var(--in-muted);}
