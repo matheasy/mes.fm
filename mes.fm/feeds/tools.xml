@@ -5,13 +5,22 @@
   <link>https://mes.fm/tools</link>
   <description>New free calculators and tools on mes.fm.</description>
   <language>en</language>
-  <lastBuildDate>Thu, 24 Dec 2026 06:45:11 GMT</lastBuildDate>
+  <lastBuildDate>Thu, 24 Dec 2026 06:46:23 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/tools.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>New MES Calculators &amp; Tools</title><link>https://mes.fm/tools</link></image>
   <podcast:guid>d20538e6-7ed6-5439-8d17-06a28a7778f2</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Tuner</title>
+    <link>https://mes.fm/tuner</link>
+    <guid isPermaLink="true">https://mes.fm/tuner</guid>
+    <pubDate>Thu, 24 Dec 2026 06:46:23 GMT</pubDate>
+    <category>Tools</category>
+    <description>Tune a guitar, bass, ukulele, violin or any instrument with your microphone. Exact to a cent, nothing is recorded.</description>
+    <media:thumbnail url="https://mes.fm/img/tuner-logo.png"/>
+  </item>
   <item>
     <title>Metronome</title>
     <link>https://mes.fm/metronome</link>
@@ -452,15 +461,6 @@
     <category>Tools</category>
     <description>Precession, nutation, a sleeping top, tops that rise by friction, a tippe top that flips, a gyroscope on ice, and the MES / Owen Liang Gyrotop experiments next to the textbook model.</description>
     <media:thumbnail url="https://mes.fm/img/gyroscope-simulator-logo.png"/>
-  </item>
-  <item>
-    <title>Free Kicks &amp; Penalties</title>
-    <link>https://mes.fm/free-kick</link>
-    <guid isPermaLink="true">https://mes.fm/free-kick</guid>
-    <pubDate>Mon, 23 Nov 2026 18:39:46 GMT</pubDate>
-    <category>Tools</category>
-    <description>Curl it round the wall, dip it, knuckle it, win the shootout. Kick or keep vs the computer, a friend or online.</description>
-    <media:thumbnail url="https://mes.fm/img/free-kick-logo.png"/>
   </item>
 </channel>
 </rss>
