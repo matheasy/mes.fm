@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>MES Music</title>
+<style>html, body, div, span, applet, object, iframe, h1, h2, h3, h4, h5, h6, p, blockquote, pre, a, abbr, acronym, address, big, cite, code,del, dfn, em, img,
+ins, kbd, q, s, samp, small, strike, strong, sub, tt, var, u, i, center, dl, dt, dd, ol, ul, li, fieldset, form, label, legend, table, caption, tbody,
+tfoot, thead, tr, th, td, article, aside, canvas, details, embed, figure, figcaption, footer, header, hgroup, menu, nav, output, ruby, section, summary,
+time, mark, audio, video {margin:0;padding:0;border:0;font-size:100%;font-family:Helvetica,Arial,Optima,Sans Pro;vertical-align:baseline;color:#333333;}
+sup {margin:0;padding:0;border:0;font-size:100%;font-family:Helvetica,Arial,Optima,Sans Pro;vertical-align:super;color:black;}
+b {margin:0;padding:0;border:0;font-size:100%;font-family:Helvetica,Arial,Optima,Sans Pro;vertical-align:baseline;}
+article, aside, details, figcaption, figure, footer, header, hgroup, menu, nav, section {display:block;}
+body {background-color:#e2e2e2;line-height:1;}
+ol, ul {list-style:none;}
+blockquote, q {quotes:none;}
+blockquote:before, blockquote:after,
+q:before, q:after {content:'';content:none;}
+table {border-collapse:collapse;border-spacing:0;}
+a {text-decoration:none;}
+sub {vertical-align:sub;}
+.warning-message {font-size:1em;text-align:center;padding:0.5em;background-color:#6d3fc0;color:white;}
+.button {color:#6d3fc0;border:0.125em solid#6d3fc0;margin:0.7em 0;padding:0.5em 0.2em;text-align:center;-moz-user-select:none; -webkit-user-select:none; -ms-user-select:none; user-select:none; cursor:pointer;}
+.button--subscribe {line-height:1.2;}
+.button--share-calc {display: inline-block;padding-left: 1em;padding-right: 1em;margin-top: 0.5em;margin-bottom: 0.5em;}
+.italic {font-style:italic;}
+.bold {font-weight:700;}
+.list {list-style-type:disc;}
+.list__indent {line-height:1.2;margin-left:2em;margin-top:0.4em;margin-bottom:0.2em;font-size: 0.95em;}
+.time {font-style:italic;font-weight:100;color:#939393;}
+.small-text {font-size:0.9em;}
+.big-text {font-size:1.1em;}
+.link {color:#6d3fc0; font-weight:700;}
+.link--dark {color: blue; font-weight: 700;}
+.link--dark:hover {text-decoration: underline;}
+.basic-table {margin:1em auto;}
+.basic-table td, .basic-table th {border: 1px solid black; padding:0.5em 1em; text-align: center;}
+.basic-table th {background-color: #ededed}
+.basic-table--full {width:100%;}
+.sponsored-ad {text-align:right;display:block;font-size:0.7em;margin-bottom:0.3em;font-style:italic;}
+.box-border {border:0.1em solid#6d3fc0; padding:1em;margin-bottom: 1.2em;}
+.selected {background-color:#6d3fc0;color:white;}
+.right-arrow {font-size:2em;vertical-align:middle;margin:0 0.2em;display:inline-block;color:#6d3fc0;}
+.share-calc-url {border: 2px solid black;font-size:0.9em;display:inline-block;width:15.5em;padding:0.45em 0.8em;font-weight:700;vertical-align:middle;color:#6d3fc0;background-color:#fdc010;}
+.share-calc-url-container {margin-bottom: 0.5em;display: inline-block;}
+.scissors-icon {vertical-align:middle;cursor: pointer;}
+.hide {display:none;}
+.crypto-container {background-color: #257bb6; padding: 10px; border-radius: 5px;}
+.crypto-text {color: white; line-height: 1.4; padding: 5px;}
+.sentence {margin-top:0.5em; margin-bottom:0.5em;line-height:1.5}
+.sentence--indent {margin-left:1.5em;}
+.shadow {box-shadow:0.2em 0.2em 0.5em #999999;}
+.link:hover {color:#4f2b91;text-decoration:underline; cursor:pointer;}
+.outer-container {width:68.25em;margin:0 auto;}
+.logo-image-container {display:table-cell;}
+.logo {display:block;}
+.logo-text-container {display:table-cell;vertical-align:middle;padding-left:1.5em;}
+.calculator-title-link {display: block;}
+.calculator-title {margin-bottom:0.3em;font-size:1.8em;}
+.tag-line {font-size:1.2em;}
+.social-container {position:absolute;right:0;top:0;}
+.social-container--bottom {position:absolute;right:0;bottom:0;}
+.social {display: table-cell;}
+.social__text {display:table-cell;font-size:1.2em;vertical-align:middle;padding-right:0.6em;font-style:italic;color:#6d3fc0;}
+.social__logo {float:left;}
+.social__logo:not(:last-child) {margin-right:0.5em;}
+.social__link {height:2em;width:2em;display:block;}
+.social__fb {background: url(https://mes.fm/main_img/social-sprites.png) 0 0;}
+.social__gplus {background: url(https://mes.fm/main_img/social-sprites.png) -2em 0;}
+.social__insta {background: url(https://mes.fm/main_img/social-sprites.png) -4em 0;}
+.social__pin {background: url(https://mes.fm/main_img/social-sprites.png) -6em 0;}
+.social__twitter {background: url(https://mes.fm/main_img/social-sprites.png) -8em 0;}
+.social__yt {background: url(https://mes.fm/main_img/social-sprites.png) -10em 0;}
+.social__patreon {background: url(https://mes.fm/main_img/social-sprites.png) -12em 0;}
+.social__steemit {background: url(https://mes.fm/main_img/social-sprites.png) -14em 0;}
+.social__hive {background: url(https://mes.fm/main_img/social-sprites.png) -16em 0;}
+.social__telegram {background: url(https://mes.fm/main_img/social-sprites.png) -18em 0;}
+.outer-page-content {width:45.5em;display:inline-block;}
+.page-content {padding:1.2em 2.25em 0 0;}
+.color-box {width:1.2em;height:1.2em;display:inline-block;margin-right:0.5em;}
+.page-title {display:inline-block;font-size:1.5em;font-weight:400;margin-bottom:0.3em;}
+.page-description {line-height:1.3;}
+#main-content {margin:1.5em 0;position:relative;}
+.side-bar {width:18.75em;float:right;}
+.dropdown-symbol {margin-left:1em;color:white;}
+.latest-article {margin-top:1em;padding:0.5em;text-align:center;box-shadow:0 0 1em #BBBBBB;}
+.latest-article__tag:first-child {margin-bottom:0.5em;line-height:normal;}
+.latest-article__title:last-child {text-align:left;font-weight:700;}
+.latest-article__logo {vertical-align:bottom;margin-bottom:0.5em;}
+#copyright-year {color:white;}
+.active-tab {background-color:#fdc010;color: #222222;}
+.dropdown-symbol--dark {color:#6d3fc0;}
+.button--active {background-color:#6d3fc0;color:white;}
+.basic-table td, .basic-table th {border: 1px solid black; padding:0.3em 0.5em; text-align: center;}
+@media (max-width: 768px) {
+  .outer-container { width: 100% !important; margin: 0 !important; }
+  .outer-page-content { width: 100% !important; display: block !important; }
+  .side-bar { width: 100% !important; float: none !important; }
+  .page-box { width: auto !important; display: block !important; margin: 0 auto 0.5em auto !important; }
+  img { max-width: 100% !important; height: auto !important; }
+  table { max-width: 100% !important; }
+
+  #info-bar > .info-bar__item:has(a[href$="index.html"]),
+  #info-bar > .info-bar__item:has(a[href*="donate"]),
+  #info-bar > .info-bar__item:has(a[href*="substack.com"]),
+  #info-bar > .info-bar__item:has(a[href*="mes.fm/links"]) { display: none !important; }
+}
+.side-bar { width: auto !important; float: none !important; }
+@media (max-width: 768px) {
+  .header { padding-right: 4em !important; box-sizing: border-box; }
+}
+.outer-container { width: auto !important; max-width: 50em; margin: 0 auto !important; }
+.outer-page-content { width: 100% !important; display: block !important; }
+.page-content { padding-right: 0 !important; }
+a,a:hover {text-decoration: none !important;color:white;}
+a.active-tab:hover {color:#222222;}
+#ch.tu {margin:1em 0;--accent:#6d3fc0;--accent-dark:#4f2b91;--tint:#eee7fb;}
+.tu *, .tu *::before, .tu *::after {box-sizing:border-box;}
+.tu a {color:var(--accent);text-decoration:underline !important;}
+.tu a:hover {color:var(--accent-dark);}
+.tu button, .tu input, .tu select {font:inherit;}
+.tu h2 {font-size:1.05em;color:#1e2733;margin:1.4em 0 0.6em;padding-bottom:0.3em;border-bottom:2px solid #eee7fb;}
+.tu h3 {font-size:0.98em;color:#1e2733;margin:1em 0 0.4em;}
+.tu p {line-height:1.5;margin:0.5em 0;}
+.tu-card {background:#fff;border:1px solid #dfe4ea;border-radius:0.55em;padding:1em 1.1em;}
+.tu-card--tint {background:#eee7fb;border-color:#eee7fb;}
+.tu-row {display:flex;flex-wrap:wrap;gap:0.9em 1.1em;align-items:flex-end;}
+.tu-field {display:flex;flex-direction:column;gap:0.3em;flex:1 1 11em;min-width:0;}
+.tu-field--sm {flex:0 1 8em;}
+.tu-field > label, .tu-label {font-size:0.75em;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:#667;}
+.tu-input, .tu-select {width:100%;font-size:1.05em;padding:0.55em 0.65em;border:1px solid #b9c1cc;border-radius:0.4em;background:#fff;color:#222;}
+.tu-input:focus, .tu-select:focus {outline:none;border-color:var(--accent);box-shadow:0 0 0 2px #eee7fb;}
+.tu-input--big {font-size:1.35em;padding:0.55em 0.7em;}
+.tu-suffix {position:relative;}
+.tu-suffix .tu-input {padding-right:3.2em;}
+.tu-suffix span {position:absolute;right:0.7em;top:50%;transform:translateY(-50%);font-size:0.85em;color:#667085;pointer-events:none;}
+.tu-btn {cursor:pointer;padding:0.5em 0.95em;border-radius:0.35em;border:0.125em solid var(--accent);background:#fff;color:var(--accent);font-size:0.9em;line-height:1.1;}
+.tu-btn:hover {background:var(--accent);color:#fff;}
+.tu-btn--primary {background:var(--accent);color:#fff;}
+.tu a.tu-btn--primary, .tu a.tu-btn--primary:hover {color:#fff;}
+body.dark-mode .tu a.tu-btn--primary, body.dark-mode .tu a.tu-btn--primary:hover {color:#0b1416;}
+.tu-btn--primary:hover {background:var(--accent-dark);border-color:var(--accent-dark);}
+.tu-btn--ghost {border-color:#c3c9d2;color:#555;}
+.tu-btn--ghost:hover {background:#eef1f5;color:#222;border-color:#c3c9d2;}
+.tu-seg {display:inline-flex;border:1px solid #b9c1cc;border-radius:0.4em;overflow:hidden;background:#fff;}
+.tu-seg button {cursor:pointer;border:0;background:transparent;padding:0.55em 0.9em;color:#555;font-size:0.95em;border-right:1px solid #dfe4ea;}
+.tu-seg button:last-child {border-right:0;}
+.tu-seg button:hover {background:#f4f6f9;}
+.tu-seg button[aria-pressed="true"] {background:var(--accent);color:#fff;}
+.tu-chips {display:flex;flex-wrap:wrap;gap:0.4em;margin:0.6em 0 0;}
+.tu-chip {cursor:pointer;font-size:0.82em;padding:0.35em 0.8em;border-radius:1.2em;border:1px solid #c3c9d2;background:#fff;color:#555;}
+.tu-chip:hover {border-color:var(--accent);color:var(--accent);}
+.tu-chip[aria-pressed="true"] {background:var(--accent);border-color:var(--accent);color:#fff;}
+.tu-stats {display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:0.8em;margin:1em 0;}
+.tu-stat {background:#fff;border:1px solid #dfe4ea;border-radius:0.55em;padding:0.8em 1em;}
+.tu-stat--hero {background:#eee7fb;border-color:#eee7fb;}
+.tu-stat__label {font-size:0.72em;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#667;}
+.tu-stat__value {font-size:1.7em;font-weight:700;color:#1e2733;line-height:1.2;margin:0.15em 0;word-break:break-word;}
+.tu-stat__sub {font-size:0.85em;color:#555d6b;line-height:1.35;}
+.tu-pos {color:#1f7a3d !important;}
+.tu-neg {color:#b3261e !important;}
+.tu-table-wrap {overflow-x:auto;}
+.tu-table {width:100%;border-collapse:collapse;font-size:0.95em;}
+.tu-table th, .tu-table td {text-align:right;padding:0.5em 0.7em;border-bottom:1px solid #e3e7ec;color:#333;white-space:nowrap;}
+.tu-table th:first-child, .tu-table td:first-child {text-align:left;}
+.tu-table th {font-size:0.75em;text-transform:uppercase;letter-spacing:0.03em;color:#6a7280;background:#fff;}
+.tu-table tr.is-active td {background:#eee7fb;font-weight:700;}
+.tu-note {font-size:0.85em;color:#6a7280;line-height:1.45;}
+.tu-toast {position:fixed;left:50%;bottom:2em;transform:translateX(-50%) translateY(0.5em);background:#1e2733;color:#fff;padding:0.6em 1.1em;border-radius:2em;font-size:0.9em;box-shadow:0 0.4em 1.2em rgba(0,0,0,0.25);opacity:0;pointer-events:none;transition:opacity 0.15s, transform 0.15s;z-index:60;}
+.tu-toast--show {opacity:1;transform:translateX(-50%) translateY(0);}
+.tu-seo {margin-top:2em;border-top:1px solid #e3e3e3;padding-top:1.2em;}
+body .tu-seo {font-size:1.04em;line-height:1.65;}
+body .tu-seo h2 {font-size:1.45em;font-weight:800;line-height:1.25;margin:0 0 0.6em;color:#1e2733;border-bottom:0;padding-bottom:0;}
+body .tu-seo h3 {font-size:1.2em;font-weight:800;line-height:1.3;margin:1.6em 0 0.5em;padding:0.15em 0 0.15em 0.65em;border-left:5px solid var(--accent,#4a6fa5);color:#1e2733;}
+body .tu-seo h4, body .tu-seo dt {font-size:1.08em;font-weight:700;font-style:normal;line-height:1.35;margin:1.3em 0 0.3em;color:#1e2733;}
+body .tu-seo dd {margin:0 0 0.6em;}
+body .tu-seo p, body .tu-seo li, body .tu-seo dd {line-height:1.65;}
+body.dark-mode .tu-seo h2, body.dark-mode .tu-seo h3, body.dark-mode .tu-seo h4, body.dark-mode .tu-seo dt {color:#f2f2f2;}
+.tu sup, .tu sub {font-size:0.72em !important;line-height:0;vertical-align:baseline;position:relative;}
+.tu sup {top:-0.5em;}
+.tu sub {top:0.3em;}
+.tu div[class$="-eq"] {overflow-y:hidden;}
+.tu-seo ul {list-style:disc;margin:0.5em 0 0.5em 1.5em;line-height:1.5;}
+.tu-svg-line {fill:none;stroke:#1e2733;stroke-width:2;}
+.tu-svg-accent {fill:none;stroke:var(--accent);stroke-width:3;}
+.tu-svg-fill {fill:var(--accent);}
+.tu-svg-tint {fill:#eee7fb;}
+.tu-svg-text {font-size:13px;fill:#333;}
+.tu-svg-grid {stroke:#dfe4ea;stroke-width:1;fill:none;}
+body.dark-mode .tu .tu-seg button[aria-pressed="true"], body.dark-mode .tu .tu-chip[aria-pressed="true"], body.dark-mode .tu .uc-cat[aria-selected="true"],
+	body.dark-mode .tu .tu-btn:hover, body.dark-mode .tu .tu-btn--primary, body.dark-mode .tu .tu-btn--primary:hover {background:var(--accent);border-color:var(--accent);color:#0b1416;}
+body.dark-mode .tu .tu-btn--ghost:hover {background:#2e2e2e;border-color:#666;color:#eee;}
+body.dark-mode .tu .uc-cat[aria-selected="true"] span {color:#0b1416;}
+body.dark-mode .tu .tu-svg-tint {fill:rgba(255,255,255,0.09);}
+body.dark-mode .tu .gm-card[aria-pressed="true"] {border-color:var(--accent);background:rgba(255,255,255,0.08);}
+body.dark-mode #ch.tu {--accent:#a78cd9 !important;--accent-dark:#a78cd9 !important;}
+@media (max-width:600px) {
+		.tu-stat__value {font-size:1.45em;}
+		.tu-field--sm {flex:1 1 7em;}
+	}
+@media print {
+		.tu-btn, .tu-chips, .tu-seg {display:none !important;}
+	}
+.tu .rw-bar {display:flex;gap:0.4em;flex-wrap:wrap;margin:0.5em 0 0.1em;}
+.tu .gc-n {display:none;}
+.tu [data-names="0"] .rw-name {display:none !important;}
+.tu [data-names="0"] .rw-num, .tu [data-table="1"] .rw-num {display:block !important;flex:0 0 1.7em;text-align:right;color:#8a93a0;font-size:0.85em;padding-bottom:0.7em;}
+.tu [data-table="1"] .rw-head, .tu [data-table="1"] .rw-row {display:grid !important;grid-template-columns:var(--rw-cols);gap:0.3em;align-items:center;}
+.tu [data-table="1"] .rw-head {font-size:0.68em;font-weight:700;text-transform:uppercase;letter-spacing:0.03em;color:#667;padding:0.4em 0 0.2em;border-bottom:2px solid #d5dae1;}
+.tu [data-table="1"] .rw-head span {text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.tu [data-table="1"] .rw-head span:first-child {text-align:right;}
+.tu [data-table="1"] .rw-row {padding:0.22em 0;border-bottom:1px solid #eceff3;}
+.tu [data-table="1"] .rw-row > * {order:0 !important;flex:none !important;margin:0 !important;min-width:0 !important;width:auto !important;}
+.tu [data-table="1"] .rw-row .rw-num {padding:0;}
+.tu [data-table="1"] .rw-f label {display:none;}
+.tu [data-table="1"] .rw-row .tu-input, .tu [data-table="1"] .rw-row .tu-select {padding:0.35em 0.2em;width:100%;min-width:0;text-align:center;}
+.tu [data-table="1"] .rw-row .rw-name .tu-input {text-align:left;padding-left:0.4em;}
+.tu [data-table="1"] .rw-del {padding:0.25em 0 !important;font-size:0.95em !important;}
+.tu [data-table="1"] .rw-pts {padding:0 !important;font-size:0.78em;text-align:center;}
+body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;}
+body.dark-mode .tu [data-table="1"] .rw-row {border-bottom-color:#333;}
+.tu [class$="-eq__f"].mes-tex {font-family:inherit;white-space:normal;display:inline-block;vertical-align:middle;max-width:100%;overflow-x:auto;overflow-y:hidden;}
+.tu [class$="-eq"] mjx-container {margin:0.15em 0 !important;}
+.tu [class$="-eq"] > div {margin:0.25em 0;}
+.tu [class$="-eq__n"] {vertical-align:middle;}
+@font-face {font-family:MESAcc;src:local("Arial Unicode MS"),local("ArialUnicodeMS"),local("Apple Symbols"),local("AppleSymbols"),local("Segoe UI Symbol"),local("Noto Sans Symbols");unicode-range:U+266D-266F;}
+.tu [hidden] {display:none !important;}
+html .mu {--mu-card:#ffffff;--mu-line:#d9dfe8;--mu-ink:#1d2430;--mu-mut:#566070;--mu-bg:#f5f6fa;--mu-soft:#edf0f6;--mu-on:#ffffff;--mu-root:#c2410c;--mu-third:#1d63c4;--mu-fifth:#15803d;--mu-other:#7e3fbf;--mu-good:#15803d;--mu-mid:#b45309;--mu-bad:#c62828;--mu-key:#ffffff;--mu-bkey:#262b35;--mu-wood:#e9d3b4;--mu-fret:#a58d6b;--mu-str:#6d6250;}
+html body.dark-mode .tu.mu {--mu-card:#22262d;--mu-line:#3d444f;--mu-ink:#eceff4;--mu-mut:#adb6c4;--mu-bg:#14181f;--mu-soft:#1b2029;--mu-on:#10141a;--mu-root:#ff9d5c;--mu-third:#79b4ff;--mu-fifth:#74d892;--mu-other:#cfa5ff;--mu-good:#74d892;--mu-mid:#ffb454;--mu-bad:#ff8a80;--mu-key:#d9dde4;--mu-bkey:#0c0f14;--mu-wood:#3a2f23;--mu-fret:#80705a;--mu-str:#c9bda8;}
+.mu :where(div, span, b, small, p, li, i, em, strong, label, summary, td, th, sup, sub, output) {color:inherit;}
+html body .tu.mu {color:var(--mu-ink);}
+html body .tu.mu .mu-lead {margin:0 0 0.7em;line-height:1.55;color:var(--mu-ink);}
+.mu .mu-nav {display:flex;gap:0.4em;flex-wrap:wrap;margin:0 0 0.8em;}
+html body .tu.mu .mu-nav a {display:inline-flex;align-items:center;min-height:38px;padding:0 1em;border-radius:2em;border:1px solid var(--mu-line);background:var(--mu-card);color:var(--mu-ink);text-decoration:none !important;}
+html body .tu.mu .mu-nav a:hover {border-color:var(--accent);}
+html body .tu.mu .mu-nav a[aria-current] {border-color:var(--accent);color:var(--accent);font-weight:700;box-shadow:inset 0 0 0 1px var(--accent);}
+html body .tu.mu .mu-app {border:1px solid var(--mu-line);border-radius:0.8em;background:var(--mu-card);color:var(--mu-ink);padding:0.7em;outline:none;}
+html body .tu.mu .mu-app.mes-pfill {background:var(--mu-card) !important;}
+.mu .mu-bar {display:flex;flex-wrap:wrap;gap:0.4em;align-items:center;margin-bottom:0.6em;}
+.mu .mu-sp {flex:1 1 0;}
+.mu .mu-app.mu-wide:not(.mes-pside) {display:grid;grid-template-columns:minmax(0,1fr) minmax(17em,21em);column-gap:1em;align-items:start;}
+.mu .mu-app.mu-wide:not(.mes-pside) > .mu-bar {grid-column:1/-1;}
+.mu .mu-app.mu-wide:not(.mes-pside) > .mu-ctl {grid-column:2;}
+.mu .mu-app.mu-wide:not(.mes-pside) > .mu-stage {grid-column:1;}
+.mu .mu-app.mes-pfill:not(.mes-pside) > .mu-stage {flex:1 0 auto;}
+html body .tu.mu .mu-stage {background:var(--mu-bg);border-radius:0.6em;color:var(--mu-ink);min-width:0;position:relative;}
+.mu .mu-ctl {min-width:0;margin-top:0.7em;}
+.mu .mu-wide:not(.mes-pside) > .mu-ctl {margin-top:0;}
+html body .tu.mu .mu-box {border-top:1px solid var(--mu-line);padding:0.65em 0;margin:0;}
+.mu .mu-ctl > .mu-box:first-child {border-top:0;padding-top:0;}
+html body .tu.mu .mu-l {display:block;font-weight:700;font-size:0.92em;margin:0 0 0.35em;color:var(--mu-ink);}
+html body .tu.mu .mu-s {color:var(--mu-mut);font-size:0.88em;line-height:1.45;margin:0.3em 0 0;}
+.mu .mu-chips {display:flex;flex-wrap:wrap;gap:0.35em;}
+html body .tu.mu .mu-chips button, html body .tu.mu .mu-b {border:1px solid var(--mu-line);background:var(--mu-card);color:var(--mu-ink);border-radius:2em;padding:0.35em 0.85em;min-height:38px;min-width:40px;font:inherit;font-size:0.92em;line-height:1.2;cursor:pointer;text-align:center;}
+html body .tu.mu .mu-chips button:hover, html body .tu.mu .mu-b:hover {border-color:var(--accent);}
+html body .tu.mu .mu-chips button[aria-pressed=true], html body .tu.mu .mu-b[aria-pressed=true], html body .tu.mu .mu-b--main {background:var(--accent);border-color:var(--accent);color:var(--mu-on);font-weight:700;}
+html body .tu.mu .mu-b[disabled] {opacity:0.45;cursor:default;}
+.mu button:focus-visible, .mu input:focus-visible, .mu select:focus-visible, .mu [tabindex]:focus-visible {outline:3px solid var(--accent);outline-offset:2px;}
+.mu .mu-row {display:flex;flex-wrap:wrap;gap:0.4em 0.7em;align-items:center;}
+.mu .mu-ck {display:flex;gap:0.5em;align-items:center;min-height:36px;cursor:pointer;font-weight:600;}
+.mu .mu-ck input {width:1.2em;height:1.2em;accent-color:var(--accent);flex:none;margin:0;}
+.mu input[type=range] {width:100%;min-height:34px;accent-color:var(--accent);margin:0;}
+html body .tu.mu .tu-input, html body .tu.mu .tu-select {background:var(--mu-card);color:var(--mu-ink);border-color:var(--mu-line);font-size:1em;padding:0.4em 0.55em;min-height:38px;}
+html body .tu.mu .mu-n {width:4.8em;}
+html body .tu.mu .mu-help {background:var(--mu-soft);border-radius:0.6em;padding:0.7em 1em;margin:0 0 0.7em;line-height:1.55;color:var(--mu-ink);}
+.mu .mu-help ul {margin:0.3em 0 0 1.2em;list-style:disc;}
+html body .tu.mu .mu-help li {color:var(--mu-ink);}
+html body .tu.mu kbd {font:inherit;font-size:0.86em;border:1px solid var(--mu-line);border-radius:0.3em;padding:0.05em 0.45em;background:var(--mu-card);color:var(--mu-ink);}
+.mu .mu-tw {overflow-x:auto;}
+.mu .mu-t {width:100%;border-collapse:collapse;}
+html body .tu.mu .mu-t th, html body .tu.mu .mu-t td {text-align:left;padding:0.4em 0.6em;border-bottom:1px solid var(--mu-line);background:transparent;color:var(--mu-ink);}
+html body .tu.mu .mu-t th {color:var(--mu-mut);}
+html body .tu.mu .mu-t button {background:none;border:0;padding:0.3em 0;color:var(--accent);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;}
+html body .tu.mu :is(h2, h3, h4) {color:var(--mu-ink);}
+html body .tu.mu .tu-seo :is(p, li, dd) {color:var(--mu-ink);}
+html body .tu.mu .tu-note {color:var(--mu-mut);}
+.mu canvas {display:block;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}
+@media (max-width:480px) {html body .tu.mu .mu-app {padding:0.45em;}}
+html body .tu.mu, html body .tu.mu * {font-family:MESAcc,Helvetica,Arial,sans-serif;}
+html body .tu.mu label.mu-s {display:block;}
+.mu .mu-stage#ch-stage {padding:0.6em;}
+#ch #ch-stage > * + * {margin-top:0.55em;}
+#ch .ch-roots {display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;}
+html body .tu.mu .ch-roots button {min-height:46px;padding:0.1em;border:1px solid var(--mu-line);border-radius:0.4em;background:var(--mu-card);color:var(--mu-ink);font:inherit;font-weight:700;cursor:pointer;line-height:1.1;}
+html body .tu.mu .ch-roots button.bk {background:var(--mu-soft);}
+html body .tu.mu .ch-roots button small {display:block;font-weight:400;font-size:0.72em;color:var(--mu-mut);}
+html body .tu.mu .ch-roots button:hover {border-color:var(--accent);}
+html body .tu.mu .ch-roots button[aria-pressed=true] {background:var(--accent);border-color:var(--accent);color:var(--mu-on);}
+html body .tu.mu .ch-roots button[aria-pressed=true] small {color:var(--mu-on);}
+#ch .ch-type {margin-top:0.45em;}
+#ch .ch-quick {margin-top:0.4em;}
+html body .tu.mu .ch-quick button {min-height:34px;padding:0.25em 0.7em;}
+#ch .ch-head {display:flex;flex-wrap:wrap;gap:0.4em 1em;align-items:center;justify-content:space-between;}
+#ch .ch-now {flex:1 1 13em;min-width:0;}
+html body .tu.mu #ch-title {margin:0;padding:0;border:0;font-size:1.7em;font-weight:800;line-height:1.15;color:var(--mu-ink);}
+html body .tu.mu #ch-title small {font-size:0.55em;font-weight:600;color:var(--mu-mut);margin-left:0.4em;}
+html body .tu.mu #ch-sub {margin:0.15em 0 0;}
+#ch .ch-play {display:flex;flex-wrap:wrap;gap:0.35em;}
+#ch .ch-notes {display:flex;flex-wrap:wrap;gap:0.3em;}
+html body .tu.mu .ch-nt {border:0;border-radius:0.5em;padding:0.25em 0.6em;min-width:44px;min-height:44px;text-align:center;font:inherit;font-weight:800;line-height:1.15;color:var(--mu-on);cursor:pointer;}
+html body .tu.mu .ch-nt small {display:block;font-weight:600;font-size:0.72em;color:var(--mu-on);}
+html body .tu.mu .f1 {background:var(--mu-root);}
+html body .tu.mu .f3 {background:var(--mu-third);}
+html body .tu.mu .f5 {background:var(--mu-fifth);}
+html body .tu.mu .f7 {background:var(--mu-other);}
+html body .tu.mu .ch-tip {margin-bottom:0;line-height:1.5;color:var(--mu-ink);}
+html body .tu.mu .ch-lk {background:none;border:0;padding:0.2em 0;color:var(--accent);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;}
+#ch .ch-scroll {overflow-x:auto;overflow-y:hidden;}
+#ch .ch-scroll svg {display:block;width:100%;height:auto;touch-action:pan-x pan-y;-webkit-user-select:none;user-select:none;}
+#ch svg text {pointer-events:none;}
+#ch svg [tabindex]:focus {outline:none;}
+#ch svg [tabindex]:focus-visible .fo {stroke:var(--mu-ink);stroke-width:4;}
+#ch .wk {fill:var(--mu-key);stroke:var(--mu-mut);stroke-width:1;cursor:pointer;}
+#ch .bkk {fill:var(--mu-bkey);stroke:var(--mu-mut);stroke-width:1;cursor:pointer;}
+#ch .wk.dn, #ch .bkk.dn {fill:var(--accent);}
+#ch .d1 {fill:var(--mu-root);}
+#ch .d3 {fill:var(--mu-third);}
+#ch .d5 {fill:var(--mu-fifth);}
+#ch .d7 {fill:var(--mu-other);}
+#ch .dl {fill:var(--mu-on);font-weight:700;}
+#ch .dim {opacity:0.34;}
+#ch .kl {fill:#4b5563;font-size:11px;}
+#ch .bkl {fill:#ffffff;font-size:10px;}
+#ch g.nd {pointer-events:none;}
+#ch .nk {fill:var(--mu-wood);}
+#ch .fr {stroke:var(--mu-fret);stroke-width:2;}
+#ch .nut {stroke:var(--mu-ink);stroke-width:6;}
+#ch .st {stroke:var(--mu-str);}
+#ch .inl {fill:var(--mu-fret);opacity:0.5;}
+#ch .fn {fill:var(--mu-mut);font-size:12px;}
+#ch .hit {fill:transparent;cursor:pointer;}
+#ch .hit:hover {fill:var(--accent);opacity:0.25;}
+#ch .ch-shs {display:flex;flex-wrap:wrap;gap:0.4em;margin:0.4em 0;}
+html body .tu.mu .ch-sh {border:1px solid var(--mu-line);border-radius:0.5em;background:var(--mu-card);color:var(--mu-ink);padding:0.25em;cursor:pointer;font:inherit;font-size:0.8em;width:92px;text-align:center;}
+html body .tu.mu .ch-sh:hover {border-color:var(--accent);}
+html body .tu.mu .ch-sh[aria-pressed=true] {border-color:var(--accent);box-shadow:0 0 0 2px var(--accent);}
+#ch .ch-sh svg {display:block;width:100%;height:auto;}
+#ch .sg {stroke:var(--mu-mut);stroke-width:1;}
+#ch .sn {stroke:var(--mu-ink);stroke-width:3.5;}
+#ch .sd {fill:var(--mu-ink);}
+#ch .sdt {fill:var(--mu-card);font-weight:700;}
+#ch .so {fill:none;stroke:var(--mu-ink);stroke-width:1.3;}
+#ch .sx {fill:var(--mu-mut);}
+#ch .ch-two {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(19em,100%),1fr));gap:0.8em;align-items:start;}
+#ch .ch-two > * {min-width:0;}
+#ch .ch-circ svg {display:block;width:100%;max-width:440px;margin:0 auto;height:auto;}
+#ch .ch-mid {justify-content:center;margin-top:0.4em;}
+#ch .cg, #ch .cg text {transition:transform 0.6s ease;}
+#ch .cs {cursor:pointer;}
+#ch .cs path {fill:var(--mu-card);stroke:var(--mu-line);stroke-width:1.5;}
+#ch .cs text {fill:var(--mu-ink);font-weight:700;}
+#ch .cs:hover path {stroke:var(--accent);stroke-width:3;}
+#ch .cs.in path {fill:var(--accent);}
+#ch .cs.in text {fill:var(--mu-on);}
+#ch .cs.hm path {fill:var(--mu-root);}
+#ch .cs.hm text {fill:var(--mu-on);}
+#ch .csig {fill:var(--mu-mut);font-size:12px;}
+#ch .ch-deg {display:grid;grid-template-columns:repeat(auto-fill,minmax(8.2em,1fr));gap:0.35em;margin-top:0.45em;}
+html body .tu.mu .ch-dg {position:relative;border:1px solid var(--mu-line);border-left:6px solid var(--mu-line);border-radius:0.5em;background:var(--mu-card);}
+html body .tu.mu .ch-dg.home {border-left-color:var(--mu-root);}
+html body .tu.mu .ch-dg.away {border-left-color:var(--mu-third);}
+html body .tu.mu .ch-dg.pull {border-left-color:var(--mu-other);}
+html body .tu.mu .ch-dg button {background:none;border:0;color:var(--mu-ink);font:inherit;cursor:pointer;text-align:left;}
+#ch .ch-dg .a {width:100%;padding:0.4em 2.2em 0.4em 0.5em;}
+#ch .ch-dg b {font-size:1.15em;display:block;}
+html body .tu.mu .ch-dg small {color:var(--mu-mut);font-size:0.82em;}
+html body .tu.mu .ch-dg .p {position:absolute;right:0;top:0;width:38px;height:38px;text-align:center;font-weight:700;color:var(--accent);font-size:1.2em;}
+html body .tu.mu .ch-dg.on, html body .tu.mu .ch-chip.on {box-shadow:0 0 0 3px var(--accent);}
+#ch #ch-map {display:block;width:100%;max-height:min(74vh,680px);margin:0 auto;}
+#ch .rg {fill:none;stroke:var(--mu-line);stroke-width:1.5;}
+#ch .rgt {fill:var(--mu-mut);font-size:12px;}
+#ch .mn {transition:transform 0.75s cubic-bezier(0.3,0.7,0.2,1),opacity 0.4s;cursor:pointer;}
+#ch .mn circle {fill:var(--mu-card);stroke:var(--mu-third);stroke-width:2.5;}
+#ch .mn.ma circle {fill:var(--mu-third);}
+#ch .mn text {fill:var(--mu-ink);font-weight:700;font-size:16px;}
+#ch .mn.ma text {fill:var(--mu-on);}
+#ch .mn.c circle {fill:var(--mu-root);stroke:var(--mu-root);}
+#ch .mn.c text {fill:var(--mu-on);font-size:26px;}
+#ch .mn.c.lg text {font-size:18px;}
+#ch .mn.off {opacity:0.28;}
+#ch .mn:hover circle {stroke:var(--mu-ink);}
+#ch .ln {stroke:var(--mu-mut);transition:opacity 0.4s;}
+#ch .trl {fill:none;stroke:var(--mu-root);stroke-width:3;stroke-dasharray:2 7;stroke-linecap:round;opacity:0.7;}
+html body .tu.mu .ch-mapsay {text-align:center;margin:0;min-height:2.9em;line-height:1.45;color:var(--mu-ink);}
+html body .tu.mu .ch-found {text-align:center;font-size:1.15em;line-height:1.45;margin:0;color:var(--mu-ink);}
+html body .tu.mu .ch-found b {display:block;font-size:2.4em;font-weight:800;line-height:1.2;color:var(--accent);}
+#ch .ch-tray {display:flex;flex-wrap:wrap;gap:0.35em;margin-top:0.45em;min-height:44px;}
+html body .tu.mu .ch-chip {display:inline-flex;border:1px solid var(--mu-line);border-radius:0.5em;background:var(--mu-soft);}
+html body .tu.mu .ch-chip button {border:0;background:none;color:var(--mu-ink);font:inherit;font-weight:700;min-height:40px;padding:0.2em 0.35em 0.2em 0.6em;cursor:pointer;}
+html body .tu.mu .ch-chip button + button {font-weight:400;color:var(--mu-mut);padding:0.2em 0.55em 0.2em 0.2em;}
+#ch .ch-prs {max-height:17em;overflow:auto;margin-top:0.35em;}
+html body .tu.mu .ch-pr {display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--mu-line);background:none;color:var(--mu-ink);font:inherit;padding:0.5em 0.3em;cursor:pointer;line-height:1.35;}
+html body .tu.mu .ch-pr:hover {color:var(--accent);}
+html body .tu.mu .ch-pr small {display:block;color:var(--mu-mut);font-size:0.85em;}
+html body .tu.mu #ch-rel details {border:1px solid var(--mu-line);border-radius:0.5em;background:var(--mu-card);margin-top:0.4em;}
+#ch #ch-rel summary {cursor:pointer;padding:0.6em 0.8em;font-weight:700;}
+#ch #ch-rel .in {padding:0 0.8em 0.8em;}
+#ch .ss {min-width:10em;}
+@media (max-width:560px) {#ch .ch-roots {grid-template-columns:repeat(6,minmax(0,1fr));} html body .tu.mu .ch-roots button {min-height:42px;} #ch .ch-scroll svg {width:auto;} html body .tu.mu #ch-title {font-size:1.45em;} #ch .mn text {font-size:17px;} #ch .rgt {font-size:16px;}}
+@media (prefers-reduced-motion:reduce) {#ch .mn, #ch .cg, #ch .cg text {transition:none;}}
+@media (max-height:520px) {#ch .mes-pside > #ch-stage {display:flex;flex-direction:column;} #ch .mes-pside > #ch-stage > [hidden] {display:none;} #ch .mes-pside > #ch-stage > * {flex:none;} #ch .mes-pside #ch-mapv, #ch .mes-pside #ch-keyv {order:-2;margin-top:0;} #ch .mes-pside #ch-help {order:9;} #ch .mes-pside #ch-notes {order:1;} #ch .mes-pside #ch-shapes, #ch .mes-pside #ch-rel {order:2;} #ch .mes-pside .ch-quick, #ch .mes-pside #ch-sub {display:none;} #ch .mes-pside #ch-map {max-height:calc(100vh - 66px);} #ch .mes-pside .ch-circ svg {max-height:calc(100vh - 40px);} html body .tu.mu .mes-pside .ch-roots button {min-height:40px;}}
+@media print {
+		.header, .info-bar-container, .side-bar, #footer, #comments-button, #comments-box, .color-box { display:none !important; }
+		.outer-container, .inner-container, .outer-page-content, .page-content { width:auto !important; box-shadow:none !important; padding:0 !important; margin:0 !important; }
+	}
+@media (max-width: 600px) {
+		.inner-container { padding: 1em 0.75em; }
+
+		.header { display: flex; flex-wrap: wrap; align-items: center; }
+		.logo-image-container { flex: 0 0 auto; }
+		.logo-text-container { display: block; flex: 1 1 0; min-width: 0; padding-left: 0.75em; vertical-align: initial; }
+		.calculator-title { font-size: 1.3em; }
+		.tag-line { font-size: 1em; }
+		.social-container, .social-container--bottom { position: static; flex: 0 0 100%; margin-top: 0.5em; }
+		.social-container { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5em; }
+		.social-container .social__text { margin: 0; font-size: 0.9em; }
+		.social { display: flex; gap: 0.4em; }
+		.social-container .info-bar__logo-container { margin-left: auto; }
+		#mes-logo { width: 110px; height: auto; }
+
+		.info-bar-container { display: block; width: 100%; }
+		.info-bar { display: flex; flex-wrap: wrap; margin-left: 0; padding-left: 0; width: 100%; }
+		.info-bar__item { float: none; flex: 1 1 33%; min-width: 0; }
+		.info-bar__item__text { padding: 0.5em 0.2em; font-size: 0.75em; text-align: center; white-space: normal; line-height: 1.2; }
+		.navbar-container { margin: 1em 0; width: 100%; box-sizing: border-box; }
+		.button--navbar { box-sizing: border-box; width: 100%; }
+		.navbar { width: 100%; }
+		.navbar__link { box-sizing: border-box; }
+
+		.page-content { padding: 1.2em 0 0 0; }
+
+		.footer { padding: 1.25em 0.75em; }
+		.footer__item-container { display: block; }
+		.footer__item { display: block; margin-bottom: 0.75em; }
+		.footer__item--extra-padding { padding-left: 0; }
+		.footer__text--extra-info { float: none; display: block; margin-top: 0.5em; }
+	}
+@media (max-width: 700px) {
+  #compact-nav .compact-nav-title { display: none; }
+  #compact-nav .compact-nav-logo { width: 36px; height: 36px; }
+}
+@media (max-width: 480px) {
+  #compact-nav { padding-right: 70px; gap: 8px; }
+}
+body.dark-mode .page-content :where(div,span,p,li,ul,ol,h1,h2,h3,h4,h5,h6,td,th,label,summary,small,strong,b,em,i,code,pre,legend,figcaption,dl,dt,dd,blockquote,caption,cite,button,input,select,textarea){color:#d8d8d8}
+body.dark-mode .page-content :where(sub,sup){color:inherit}
+body.dark-mode .page-content :where([aria-pressed="true"],[aria-selected="true"],.tu-btn--primary) :where(small,span,b,strong){color:inherit}
+body.dark-mode .page-content code{background-color:#33363d;color:#f0a8bd}
+body.dark-mode .page-content .btn-default{background-color:#2e2e2e;background-image:none;color:#ddd;border-color:#555}
+body.dark-mode #ch.tu{--accent:#7347c3;--accent-dark:#7142c7}
+body.dark-mode .tu h2{color:#d1d6dc;border-bottom:2px solid #1f0b44}
+body.dark-mode .tu h3{color:#d1d6dc}
+body.dark-mode .tu-card{background:#1a1a1a;border:1px solid #28323e}
+body.dark-mode .tu-card--tint{background:#1a1427;border-color:#1f0b44}
+body.dark-mode .tu-field > label,body.dark-mode .tu-label{color:#9a9aa2}
+body.dark-mode .tu-input,body.dark-mode .tu-select{border:1px solid #404a58;background:#1a1a1a;color:#dddddd}
+body.dark-mode .tu-suffix span{color:#989ca4}
+body.dark-mode .tu-btn{background:#1a1a1a}
+body.dark-mode .tu-btn--ghost{border-color:#3a424d;color:#aaaaaa}
+body.dark-mode .tu-btn--ghost:hover{background:#191c20;color:#dddddd;border-color:#3a424d}
+body.dark-mode .tu-seg{border:1px solid #404a58;background:#1a1a1a}
+body.dark-mode .tu-seg button{color:#aaaaaa;border-right:1px solid #28323e}
+body.dark-mode .tu-seg button:hover{background:#16191d}
+body.dark-mode .tu-chip{border:1px solid #3a424d;background:#1a1a1a;color:#aaaaaa}
+body.dark-mode .tu-stat{background:#1a1a1a;border:1px solid #28323e}
+body.dark-mode .tu-stat--hero{background:#1a1427;border-color:#1f0b44}
+body.dark-mode .tu-stat__label{color:#9a9aa2}
+body.dark-mode .tu-stat__value{color:#d1d6dc}
+body.dark-mode .tu-stat__sub{color:#9a9ea4}
+body.dark-mode .tu-pos{color:#7dde9d !important}
+body.dark-mode .tu-neg{color:#e87973 !important}
+body.dark-mode .tu-table th,body.dark-mode .tu-table td{border-bottom:1px solid #29323d;color:#cccccc}
+body.dark-mode .tu-table th{color:#9a9da3;background:#1a1a1a}
+body.dark-mode .tu-table tr.is-active td{background:#1a1427}
+body.dark-mode .tu-note{color:#9a9da3}
+body.dark-mode .tu-toast{background:#3c4f67}
+body.dark-mode .tu-seo{border-top:1px solid #333333}
+body.dark-mode .tu-svg-line{stroke:#394a60}
+body.dark-mode .tu-svg-text{fill:#cccccc}
+body.dark-mode .tu-svg-grid{stroke:#28323e}
+body.dark-mode .tu [data-names="0"] .rw-num,body.dark-mode .tu [data-table="1"] .rw-num{color:#999da3}
+body.dark-mode .tu [data-table="1"] .rw-head{color:#9a9aa2;border-bottom:2px solid #2b323c}
+body.dark-mode .tu [data-table="1"] .rw-row{border-bottom:1px solid #27313f}
+body.dark-mode #ch .kl{fill:#a2a7ae}
+.warning-message {font-size:1em;text-align:center;padding:0.5em;background-color:#b4400e;color:white;}
+.button {color:#b4400e;border:0.125em solid#b4400e;margin:0.7em 0;padding:0.5em 0.2em;text-align:center;-moz-user-select:none; -webkit-user-select:none; -ms-user-select:none; user-select:none; cursor:pointer;}
+.link {color:#b4400e; font-weight:700;}
+.box-border {border:0.1em solid#b4400e; padding:1em;margin-bottom: 1.2em;}
+.selected {background-color:#b4400e;color:white;}
+.right-arrow {font-size:2em;vertical-align:middle;margin:0 0.2em;display:inline-block;color:#b4400e;}
+.share-calc-url {border: 2px solid black;font-size:0.9em;display:inline-block;width:15.5em;padding:0.45em 0.8em;font-weight:700;vertical-align:middle;color:#b4400e;background-color:#fdc010;}
+.link:hover {color:#8a2f08;text-decoration:underline; cursor:pointer;}
+.social__text {display:table-cell;font-size:1.2em;vertical-align:middle;padding-right:0.6em;font-style:italic;color:#b4400e;}
+.dropdown-symbol--dark {color:#b4400e;}
+.button--active {background-color:#b4400e;color:white;}
+#mm.tu {margin:1em 0;--accent:#b4400e;--accent-dark:#8a2f08;--tint:#fdebe1;}
+.tu h2 {font-size:1.05em;color:#1e2733;margin:1.4em 0 0.6em;padding-bottom:0.3em;border-bottom:2px solid #fdebe1;}
+.tu-card--tint {background:#fdebe1;border-color:#fdebe1;}
+.tu-input:focus, .tu-select:focus {outline:none;border-color:var(--accent);box-shadow:0 0 0 2px #fdebe1;}
+.tu-stat--hero {background:#fdebe1;border-color:#fdebe1;}
+.tu-table tr.is-active td {background:#fdebe1;font-weight:700;}
+.tu-svg-tint {fill:#fdebe1;}
+body.dark-mode #mm.tu {--accent:#f07642 !important;--accent-dark:#f07642 !important;}
+.mu .mu-stage#mm-stage {display:flex;flex-direction:column;padding:0.7em;gap:0.5em;overflow:hidden;}
+#mm-stage > * {position:relative;}
+#mm .mm-flash {position:absolute;inset:0;opacity:0;pointer-events:none;background:var(--accent);}
+#mm .mm-top {display:flex;align-items:center;justify-content:center;gap:0.35em;}
+#mm .mm-step {min-width:44px;min-height:44px;font-weight:700;padding:0.3em 0.4em;}
+#mm .mm-num {display:flex;flex-direction:column;align-items:center;min-width:0;}
+html body .tu.mu #mm-bpm {width:3.3em;text-align:center;font-size:2.9em;font-weight:800;line-height:1.1;border:0;border-bottom:2px dashed var(--mu-line);background:transparent;color:var(--mu-ink);padding:0;font-variant-numeric:tabular-nums;}
+html body .tu.mu #mm-name {font-size:0.88em;color:var(--mu-mut);text-align:center;}
+#mm .mm-pic {flex:1 1 auto;min-height:clamp(180px,34vh,340px);position:relative;}
+#mm .mm-pic canvas {position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;}
+#mm .mm-beats {display:flex;gap:4px;justify-content:center;flex-wrap:wrap;}
+html body .tu.mu .mm-beat {flex:1 1 34px;max-width:72px;min-width:32px;height:54px;border:1px solid var(--mu-line);border-radius:0.45em;background:var(--mu-card);color:var(--mu-ink);padding:0;position:relative;overflow:hidden;cursor:pointer;font:inherit;font-weight:700;}
+#mm .mm-beat i {position:absolute;left:0;right:0;bottom:0;background:var(--accent);opacity:0.3;}
+#mm .mm-beat[data-lv="3"] i {height:100%;opacity:0.55;}
+#mm .mm-beat[data-lv="2"] i {height:66%;opacity:0.42;}
+#mm .mm-beat[data-lv="1"] i {height:33%;}
+#mm .mm-beat[data-lv="0"] i {height:0;}
+#mm .mm-beat span {position:relative;}
+html body .tu.mu #mm .mm-beat[data-lv="0"] span {color:var(--mu-mut);text-decoration:line-through;}
+html body .tu.mu #mm .mm-beat.on {outline:3px solid var(--accent);outline-offset:-1px;}
+#mm .mm-go {display:flex;gap:0.5em;justify-content:center;}
+html body .tu.mu #mm .mm-go .mu-b {min-height:52px;font-size:1.1em;padding:0.4em 1.4em;}
+html body .tu.mu #mm-start {min-width:8.5em;}
+html body .tu.mu .mm-say {margin:0;text-align:center;color:var(--mu-mut);font-size:0.9em;min-height:1.4em;}
+#mm .mm-sm {margin:0.1em 0 0.4em 1.8em;font-size:0.95em;}
+#mm .mm-list {margin-top:0.4em;max-height:15em;overflow:auto;}
+html body .tu.mu .mm-it {display:flex;gap:0.3em;align-items:center;border-bottom:1px solid var(--mu-line);}
+html body .tu.mu .mm-it button {background:none;border:0;color:var(--mu-ink);font:inherit;min-height:40px;cursor:pointer;padding:0.2em 0.4em;}
+.mm-it button:first-child {flex:1;text-align:left;overflow-wrap:anywhere;}
+html body .tu.mu .mm-it button:hover {color:var(--accent);}
+#mm .mes-pside .mm-pic {min-height:0;}
+@media (max-height:520px) {html body .tu.mu .mes-pfill #mm-bpm {font-size:1.9em;} #mm .mes-pfill .mu-stage#mm-stage {padding:0.35em 0.6em;gap:0.25em;} html body .tu.mu .mes-pfill .mm-beat {height:34px;} html body .tu.mu #mm .mes-pfill .mm-go .mu-b {min-height:40px;font-size:1em;} #mm .mes-pfill .mm-step {min-height:38px;} #mm .mes-pfill #mm-sl {min-height:22px;} #mm .mes-pside .mm-say {display:none;}}
+@media (max-width:400px) {#mm .mm-top {gap:0.2em;} #mm .mm-step {min-width:40px;} html body .tu.mu #mm-bpm {font-size:2.4em;}}
+@media (max-width:420px) {html body .tu.mu #mm-name {min-height:2.5em;}}
+body.dark-mode #mm.tu{--accent:#ed5b1c;--accent-dark:#f25918}
+body.dark-mode .tu h2{color:#d1d6dc;border-bottom:2px solid #4e1f05}
+body.dark-mode .tu-card--tint{background:#2c1c13;border-color:#4e1f05}
+body.dark-mode .tu-stat--hero{background:#2c1c13;border-color:#4e1f05}
+body.dark-mode .tu-table tr.is-active td{background:#2c1c13}
+.warning-message {font-size:1em;text-align:center;padding:0.5em;background-color:#0b7a63;color:white;}
+.button {color:#0b7a63;border:0.125em solid#0b7a63;margin:0.7em 0;padding:0.5em 0.2em;text-align:center;-moz-user-select:none; -webkit-user-select:none; -ms-user-select:none; user-select:none; cursor:pointer;}
+.link {color:#0b7a63; font-weight:700;}
+.box-border {border:0.1em solid#0b7a63; padding:1em;margin-bottom: 1.2em;}
+.selected {background-color:#0b7a63;color:white;}
+.right-arrow {font-size:2em;vertical-align:middle;margin:0 0.2em;display:inline-block;color:#0b7a63;}
+.share-calc-url {border: 2px solid black;font-size:0.9em;display:inline-block;width:15.5em;padding:0.45em 0.8em;font-weight:700;vertical-align:middle;color:#0b7a63;background-color:#fdc010;}
+.link:hover {color:#075646;text-decoration:underline; cursor:pointer;}
+.social__text {display:table-cell;font-size:1.2em;vertical-align:middle;padding-right:0.6em;font-style:italic;color:#0b7a63;}
+.dropdown-symbol--dark {color:#0b7a63;}
+.button--active {background-color:#0b7a63;color:white;}
+#tn.tu {margin:1em 0;--accent:#0b7a63;--accent-dark:#075646;--tint:#dcf4ee;}
+.tu h2 {font-size:1.05em;color:#1e2733;margin:1.4em 0 0.6em;padding-bottom:0.3em;border-bottom:2px solid #dcf4ee;}
+.tu-card--tint {background:#dcf4ee;border-color:#dcf4ee;}
+.tu-input:focus, .tu-select:focus {outline:none;border-color:var(--accent);box-shadow:0 0 0 2px #dcf4ee;}
+.tu-stat--hero {background:#dcf4ee;border-color:#dcf4ee;}
+.tu-table tr.is-active td {background:#dcf4ee;font-weight:700;}
+.tu-svg-tint {fill:#dcf4ee;}
+body.dark-mode #tn.tu {--accent:#10ad8d !important;--accent-dark:#10ad8d !important;}
+.mu .mu-stage#tn-stage {display:flex;flex-direction:column;padding:0.6em;gap:0.45em;overflow:hidden;}
+#tn .tn-pic {flex:1 1 auto;min-height:clamp(260px,42vh,420px);position:relative;}
+#tn .tn-pic canvas {position:absolute;inset:0;width:100%;height:100%;}
+html body .tu.mu .tn-say {margin:0;text-align:center;font-size:1.15em;font-weight:700;min-height:1.4em;color:var(--mu-ink);}
+html body .tu.mu .tn-say.is-good {color:var(--mu-good);}
+#tn .tn-live {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
+html body .tu.mu .tn-err {background:var(--mu-card);border:2px solid var(--mu-bad);border-radius:0.6em;padding:0.6em 0.9em;line-height:1.5;color:var(--mu-ink);}
+#tn .tn-strs {display:flex;flex-wrap:wrap;gap:0.35em;justify-content:center;align-items:center;}
+html body .tu.mu .tn-str {min-width:46px;min-height:50px;border:1px solid var(--mu-line);border-radius:0.6em;background:var(--mu-card);color:var(--mu-ink);font:inherit;font-weight:700;font-size:1.05em;cursor:pointer;padding:0.15em 0.4em;line-height:1.15;position:relative;}
+html body .tu.mu .tn-str small {display:block;font-weight:400;font-size:0.7em;color:var(--mu-mut);}
+html body .tu.mu .tn-str.near {border-color:var(--accent);box-shadow:0 0 0 2px var(--accent);}
+html body .tu.mu .tn-str[aria-pressed=true] {background:var(--accent);color:var(--mu-on);border-color:var(--accent);}
+html body .tu.mu .tn-str[aria-pressed=true] small {color:var(--mu-on);}
+html body .tu.mu .tn-str.ok::after {content:"✓";position:absolute;right:-5px;top:-7px;width:20px;height:20px;line-height:20px;border-radius:50%;background:var(--mu-good);color:var(--mu-on);font-size:13px;text-align:center;}
+#tn .tn-go {display:flex;flex-wrap:wrap;gap:0.5em;justify-content:center;}
+html body .tu.mu #tn .tn-go .mu-b {min-height:46px;}
+#tn .tn-demo {text-align:center;line-height:1.4;}
+#tn .tn-demo input {max-width:32em;display:block;margin:0.2em auto;}
+html body .tu.mu .tn-lev {position:relative;height:8px;border-radius:4px;background:var(--mu-line);overflow:hidden;}
+#tn .tn-lev i {position:absolute;left:0;top:0;bottom:0;width:0;background:var(--accent);}
+html body .tu.mu .tn-lev b {position:absolute;top:0;bottom:0;width:3px;background:var(--mu-ink);}
+#tn .mes-pside .tn-pic {min-height:0;}
+@media (max-height:520px) {#tn .mes-pfill .mu-stage#tn-stage {padding:0.3em 0.6em;gap:0.25em;} html body .tu.mu .mes-pfill .tn-str {min-height:36px;min-width:42px;} html body .tu.mu #tn .mes-pfill .tn-go .mu-b {min-height:38px;} html body .tu.mu .mes-pfill .tn-say {font-size:1em;} #tn .mes-pfill .tn-demo label {display:none;}}
+body.dark-mode #tn.tu{--accent:#1eebc0;--accent-dark:#1dedc2}
+body.dark-mode .tu h2{color:#d1d6dc;border-bottom:2px solid #174a3d}
+body.dark-mode .tu-card--tint{background:#1d2f2b;border-color:#174a3d}
+body.dark-mode .tu-stat--hero{background:#1d2f2b;border-color:#174a3d}
+body.dark-mode .tu-table tr.is-active td{background:#1d2f2b}
+/* MES Music: three tools as tabs that fill the app. Phones: tabs at the bottom, options as a sheet; wide windows: tabs at the left, options beside the picture; a phone held sideways: tabs at the left, options as a drawer */
+#mu-tabs-root{--mu-top:var(--st,0px);position:relative;flex:1 1 0;min-height:0;width:100%;height:100%;display:flex;flex-direction:column;}
+#mu-panes{flex:1 1 0;min-height:0;min-width:0;position:relative;}
+html body #mu-panes>.tu{position:absolute;inset:0;margin:0 !important;padding:0;max-width:none;display:flex;flex-direction:column;} html body #mu-panes>.tu[hidden]{display:none !important;}
+html body .tu.mu .mu-app{flex:1 1 0;min-height:0;border:0;border-radius:0;padding:6px 8px;display:flex;flex-direction:column;background:var(--mu-bg);}
+.mu .mu-app>.mu-bar{flex:none;margin:0 0 4px;flex-wrap:nowrap;gap:5px;} .mu .mu-app>.mu-bar .mu-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;min-width:0;} .mu .mu-app>.mu-bar .mu-chips button{white-space:nowrap;flex:none;} .mu .mu-app>.mu-bar .mu-chips::-webkit-scrollbar{display:none;} .mu .mu-app>.mu-bar>.mu-b{flex:none;}
+html body .tu.mu .mu-app>.mu-stage{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;border-radius:0;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;}
+#mm .mm-pic{min-height:110px;} #tn .tn-pic{min-height:170px;}
+#mm-stage>*:not(.mm-pic),#tn-stage>*:not(.tn-pic){flex:none;}
+#ch #ch-map{max-height:min(62vh,680px);}
+/* tabs */
+#mu-tabs{flex:none;display:flex;background:var(--app-bar,#fff);border-top:1px solid #d9dfe8;} body.dark-mode #mu-tabs{border-color:#3d444f;}
+#mu-tabs>button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:54px;padding:0;border:0;border-radius:0;background:none;color:#566070;font:600 12px/1.1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;cursor:pointer;position:relative;width:auto;-webkit-appearance:none;}
+#mu-tabs>button svg{width:25px;height:25px;stroke:currentColor;} body.dark-mode #mu-tabs>button{color:#adb6c4;} #mu-tabs>button span{color:inherit !important;}
+#mu-tabs>button:focus-visible{outline:3px solid #6d3fc0;outline-offset:-3px;}
+#mu-tabs>#tab-ch[aria-selected=true]{color:#6d3fc0;} #mu-tabs>#tab-mm[aria-selected=true]{color:#b4400e;} #mu-tabs>#tab-tn[aria-selected=true]{color:#0b7a63;}
+body.dark-mode #mu-tabs>#tab-ch[aria-selected=true]{color:#b9a3e6;} body.dark-mode #mu-tabs>#tab-mm[aria-selected=true]{color:#f58d62;} body.dark-mode #mu-tabs>#tab-tn[aria-selected=true]{color:#2cc9a8;}
+#mu-tabs>button[aria-selected=true]::before{content:"";position:absolute;left:22%;right:22%;top:0;height:3px;border-radius:0 0 3px 3px;background:currentColor;}
+/* the beat goes on in another tab: a dot on the metronome's tab */
+body.beat-on #tab-mm::after{content:"";position:absolute;right:calc(50% - 21px);top:7px;width:9px;height:9px;border-radius:50%;background:#d4500f;box-shadow:0 0 0 2px var(--app-bar,#fff);}
+/* options: a sheet over the lower part, the picture stays in view */
+html body .tu.mu .mu-app>.mu-ctl{display:none;margin:0;background:var(--mu-card);}
+html body .tu.mu .mu-app.opt>.mu-ctl{display:block;position:absolute;z-index:30;left:0;right:0;bottom:0;max-height:58%;overflow:auto;overscroll-behavior:contain;padding:0 14px 10px;border-radius:16px 16px 0 0;box-shadow:0 -6px 26px rgba(0,0,0,.32);}
+.mu .mu-ctl>.mu-oh{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:8px 0;background:var(--mu-card);border-bottom:1px solid var(--mu-line);} .mu .mu-ctl>.mu-oh+.mu-box{border-top:0 !important;}
+/* help */
+.mu-sheet{display:none;position:absolute;inset:0;z-index:40;background:rgba(0,0,0,.45);justify-content:center;align-items:stretch;} .mu-sheet.open{display:flex;}
+html body .tu.mu .mu-sh-in{background:var(--mu-card);width:min(46em,100%);overflow:auto;overscroll-behavior:contain;padding:0 16px 20px;color:var(--mu-ink);} .mu .mu-sh-top{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:8px 0;background:var(--mu-card);font-size:1.1em;}
+html body .tu.mu .mu-more{margin:0;padding:0;border:0;line-height:1.55;max-width:none;} .mu-more ul{list-style:disc outside;margin:0 0 .8em 1.2em;} .mu-more li{margin:.3em 0;} .mu-more h3{font-size:1.1em;font-weight:700;margin:1.1em 0 .4em;} .mu-more h4{font-weight:700;margin:.9em 0 .2em;} .mu-more p{margin:0 0 .6em;}
+.mu-sheet .mu-help kbd{white-space:nowrap;} body.no-keys .mu-help li:has(kbd){display:none;}
+/* wide: iPad sideways, computers */
+@media (min-width:900px) and (min-height:521px){
+	#mu-tabs-root{flex-direction:row-reverse;} #mu-tabs{flex-direction:column;width:92px;border-top:0;border-right:1px solid #d9dfe8;padding-top:6px;gap:4px;} #mu-tabs>button{flex:none;height:70px;font-size:12.5px;} #mu-tabs>button svg{width:29px;height:29px;}
+	#mu-tabs>button[aria-selected=true]::before{left:0;right:auto;top:14px;bottom:14px;width:4px;height:auto;border-radius:0 4px 4px 0;} #mu-tabs>.mu-last{margin-top:auto;}
+	html body .tu.mu .mu-app{padding:10px 12px;} html body .tu.mu .mu-app.optw{display:grid;grid-template-columns:minmax(0,1fr) minmax(19em,23em);grid-template-rows:auto minmax(0,1fr);column-gap:12px;} .mu .mu-app.optw>.mu-bar{grid-column:1/-1;}
+	html body .tu.mu .mu-app>.mu-stage{border-radius:.7em;} html body .tu.mu .mu-app.optw>.mu-ctl{display:block;overflow:auto;border-radius:.7em;padding:4px 14px 12px;border:1px solid var(--mu-line);} html body .tu.mu .mu-app.optw .mu-oh{display:none;}
+	html body .tu.mu .mu-app.opt:not(.optw)>.mu-ctl{display:none;} .mu .mu-app .mu-bar{margin-bottom:8px;} .mu .mu-app>.mu-stage#mm-stage,.mu .mu-app>.mu-stage#tn-stage{padding:14px;} #ch #ch-map{max-height:min(66vh,720px);}
+	.mu-sheet{align-items:center;padding:24px;} html body .tu.mu .mu-sh-in{border-radius:14px;max-height:100%;}
+}
+/* a phone held sideways: the picture on the left at full height, the buttons on the right */
+@media (max-height:520px){
+	#mu-tabs-root{flex-direction:row-reverse;} #mu-tabs{flex-direction:column;width:62px;border-top:0;border-right:1px solid #d9dfe8;} #mu-tabs>button{font-size:10px;height:auto;} #mu-tabs>button[aria-selected=true]::before{left:0;right:auto;top:12px;bottom:12px;width:3px;height:auto;}
+	html body .tu.mu .mu-app{padding:4px 6px;} html body .tu.mu .mu-app>.mu-bar .mu-chips button,html body .tu.mu .mu-app>.mu-bar>.mu-b{min-height:32px;padding:.15em .7em;font-size:.86em;}
+	html body .tu.mu .mu-app.opt>.mu-ctl{left:auto;top:0;max-height:none;width:min(23em,62%);border-radius:0;box-shadow:-6px 0 26px rgba(0,0,0,.32);}
+	.mu .mu-app>.mu-stage#mm-stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto auto minmax(0,1fr);column-gap:12px;row-gap:5px;padding:4px;align-content:stretch;} #mm-stage>.mm-pic{grid-column:1;grid-row:1/-1;min-height:0;} #mm-stage>*:not(.mm-pic):not(.mm-flash){grid-column:2;} #mm-stage .mm-sl{min-height:24px;}
+	html body .tu.mu #mm-bpm{font-size:2em;} html body .tu.mu .mm-beat{height:40px;} html body .tu.mu #mm .mm-go .mu-b{min-height:46px;padding:.3em .8em;} #mm .mm-step{min-height:42px;} html body .tu.mu #mm-name{min-height:0;white-space:nowrap;}
+	.mu .mu-app>.mu-stage#tn-stage{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-auto-rows:min-content;column-gap:12px;padding:4px;align-content:center;} #tn-stage>.tn-pic{grid-column:1;grid-row:1/20;height:calc(100vh - var(--st,0px) - var(--sb,0px) - 54px);min-height:0;} #tn-stage>*:not(.tn-pic):not(.tn-live){grid-column:2;}
+	html body .tu.mu .tn-str{min-height:42px;min-width:42px;}
+}
+@media (max-width:440px){html body .tu.mu .mu-app>.mu-bar .mu-chips button{padding:.35em .6em;} html body .tu.mu .mu-app>.mu-bar>.mu-b{padding:.35em .7em;}}
+@media (max-width:400px){#mm .mm-step{min-width:42px;} html body .tu.mu #mm .mm-go .mu-b{padding:.4em .9em;}}
+html body .tu .ss-pop,html body .ss-pop{z-index:60;}
+/* the menu button sits in the tab bar */
+#mu-tabs #menu-btn{background:none;height:54px;} #mu-tabs #menu-btn svg{stroke:currentColor;}
+</style>
+<style>:root{--app-col:#5b2fb5;--app-bar:#ffffff;}
+body.dark-mode{--app-bar:#1b1f24;}
+
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%;overflow:hidden;overscroll-behavior:none;}
+body,button,a,input,label,summary,select{touch-action:manipulation;}
+body{background:var(--app-bg,#f3f4f6);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;}
+body.dark-mode{background:var(--app-bgd,#16181d);color:#e6e9ee;}
+body.dark-mode :where(div,span,p,h1,h2,h3,h4,h5,h6,b,strong,em,small,label,ul,ol,li,dl,dt,dd,table,thead,tbody,tr,td,th,caption,i,u,blockquote,article,section,legend,figcaption){color:inherit;}
+:root{--st:max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px));--sb:max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px));
+  --sl:max(env(safe-area-inset-left,0px),var(--safe-area-inset-left,0px));--sr:max(env(safe-area-inset-right,0px),var(--safe-area-inset-right,0px));}
+html.kb{--sb:0px;}
+#app-main{position:fixed;left:0;right:0;top:var(--app-t,0px);height:var(--app-h,100dvh);padding:var(--st) var(--sr) var(--sb) var(--sl);display:flex;flex-direction:column;background:var(--app-bar);}
+#app-main>.tu{flex:1 1 0;min-height:0;min-width:0;width:100%;max-width:none;margin:0 !important;padding:0;}
+#menu-btn{flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:0;border-radius:10px;background:var(--app-col);color:#fff;cursor:pointer;-webkit-appearance:none;}
+#menu-btn svg{width:22px;height:22px;stroke:#fff;}
+#menu{position:fixed;left:50%;transform:translateX(-50%);bottom:0;z-index:2147483601;width:min(30em,100vw);background:#fff;color:#222;border-radius:16px 16px 0 0;box-shadow:0 -6px 28px rgba(0,0,0,.3);
+  padding:.5em 0 calc(var(--sb) + .6em);display:none;max-height:calc(100dvh - var(--st) - 20px);overflow:auto;overscroll-behavior:contain;}
+body.dark-mode #menu{background:#23262d;color:#e9ecf1;}
+#menu.open{display:block;}
+#menu .h{display:flex;align-items:center;gap:.7em;padding:.6em 1.1em .7em;} #menu .h img{width:40px;height:40px;border-radius:9px;flex:none;}
+#menu .h b{display:block;font-size:1.1em;} #menu .h span{display:block;font-size:.85em;color:#5d6675;} body.dark-mode #menu .h span{color:#a9b1be;}
+#menu a,#menu label.r,#menu button.r{display:flex;align-items:center;justify-content:space-between;gap:1em;width:100%;box-sizing:border-box;padding:.78em 1.1em;color:inherit;font:inherit;font-weight:600;text-align:left;text-decoration:none;border:0;border-top:1px solid #e7eaef;background:none;font-size:1em;}
+body.dark-mode #menu a,body.dark-mode #menu label.r,body.dark-mode #menu button.r{border-top-color:#383d47;color:#e9ecf1;}
+#menu a:hover{color:inherit;}
+#menu select{font:inherit;font-weight:400;padding:.35em .6em;border-radius:8px;border:1px solid #b9c0ca;background:#fff;color:#222;} body.dark-mode #menu select{background:#15171c;color:#e9ecf1;border-color:#4a505c;}
+#menu p{margin:0;padding:.8em 1.1em .3em;font-size:.86em;line-height:1.45;color:#5d6675;border-top:1px solid #e7eaef;} body.dark-mode #menu p{color:#a9b1be;border-top-color:#383d47;}
+#menu-scrim{position:fixed;inset:0;z-index:2147483600;display:none;background:rgba(0,0,0,.45);} #menu-scrim.open{display:block;}
+.app-toast{position:fixed;z-index:2147483647;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + 5em);background:#22252b;color:#fff !important;padding:.7em 1.1em;border-radius:10px;max-width:90vw;font-size:.92em;box-shadow:0 4px 16px rgba(0,0,0,.35);}
+.tu-toast{z-index:2147483647 !important;bottom:calc(var(--sb) + 5em) !important;}
+#as-scrim{position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;}
+#as-box{background:#fff;color:#222;width:min(30em,100%);max-height:100%;overflow:auto;border-radius:16px 16px 0 0;padding:.6em .7em calc(var(--sb) + .8em);}
+body.dark-mode #as-box{background:#23262d;color:#e9ecf1;}
+#as-box .t{font-size:.88em;color:#5d6675;text-align:center;padding:.4em .5em .7em;word-break:break-all;} body.dark-mode #as-box .t{color:#a9b1be;}
+#as-box button{display:block;width:100%;margin:.35em 0;padding:.8em;border-radius:12px;border:0;font:inherit;font-weight:700;font-size:1.02em;background:#eceef2;color:#22262e;}
+#as-box button.p{background:var(--app-col);color:#fff;}
+body.dark-mode #as-box button{background:#343944;color:#e9ecf1;} body.dark-mode #as-box button.p{background:var(--app-col);color:#fff;}
+@media (max-height:480px){#as-box button{margin:.22em 0;padding:.55em;}#as-box .t{padding:.1em .5em .3em;}#menu a,#menu label.r,#menu button.r{padding:.5em 1.1em;}}
+html.is-print,html.is-print body{height:auto !important;overflow:visible !important;background:#fff !important;} html.is-print #app-main{position:static;height:auto;display:block;padding:0;background:#fff;}
+/* phones zoom the page in when a box with small text gets the cursor */
+html.is-ios :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea){font-size:max(16px,1em);}
+
+</style>
+</head>
+<body class="app-music">
+<main id="app-main">
+<div id="mu-tabs-root"><div id="mu-panes"><div class="tu mu" id="ch">
+		
+		<section class="mu-app" id="ch-app" aria-label="Chords and scales">
+			<div class="mu-bar" id="ch-bar"><div class="mu-chips" id="ch-view" role="group" aria-label="What to do"></div><span class="mu-sp"></span><button type="button" class="mu-b" id="ch-helpb" aria-controls="ch-help"></button></div>
+			<div class="mu-stage" id="ch-stage">
+				
+				<div id="ch-pick">
+					<div class="ch-roots" id="ch-roots" role="group" aria-label="Root note"></div>
+					<div class="mu-row ch-type"><span class="mu-chips" id="ch-kind" role="group" aria-label="Chord or scale"></span><span id="ch-cw"><select class="tu-select" id="ch-c" aria-label="Kind of chord"></select></span><span id="ch-sw"><select class="tu-select" id="ch-s" aria-label="Kind of scale"></select></span><span id="ch-kw"><select class="tu-select" id="ch-km" aria-label="Kind of key"></select></span></div>
+					<div class="mu-chips ch-quick" id="ch-quick" role="group" aria-label="Common ones"></div>
+				</div>
+				<div class="ch-head"><div class="ch-now"><h2 id="ch-title"></h2><p class="mu-s" id="ch-sub"></p></div><div class="ch-play"><button type="button" class="mu-b mu-b--main" id="ch-p1">▶ Play</button><button type="button" class="mu-b" id="ch-p2">One by one</button><button type="button" class="mu-b" id="ch-p3">Up and down</button><button type="button" class="mu-b" id="ch-add" title="Put it in My chords">+ Add</button></div></div>
+				<div class="ch-notes" id="ch-notes"></div>
+				<p class="ch-tip" id="ch-tip" hidden></p>
+				<div id="ch-keyv" hidden>
+					<div class="ch-two"><div class="ch-circ"><svg id="ch-circle" viewBox="-205 -205 410 410" role="group" aria-label="Circle of fifths"></svg><div class="mu-chips ch-mid" id="ch-cmode" role="group" aria-label="What a press on the circle does"></div></div>
+					<div><div class="mu-row"><span class="mu-l" id="ch-kl" style="margin:0"></span><span class="mu-chips" id="ch-size" role="group" aria-label="Notes in each chord"></span></div><div class="ch-deg" id="ch-deg"></div><p class="mu-s" id="ch-degs"></p></div></div>
+				</div>
+				<div id="ch-mapv" hidden>
+					<svg id="ch-map" viewBox="-310 -310 620 620" role="group" aria-label="Chord map: the chord in the middle and all others around it, the closest sounding ones nearest"></svg>
+					<p class="ch-mapsay" id="ch-mapsay" role="status"></p>
+					<div class="mu-row ch-mid"><button type="button" class="mu-b" id="ch-wander" aria-pressed="false">Wander by itself</button><button type="button" class="mu-b" id="ch-back">↶ Back</button><button type="button" class="mu-b" id="ch-keep">Keep this path</button><label class="mu-ck"><input type="checkbox" id="ch-mk"> Only light up chords in <span id="ch-mkn"></span></label></div>
+				</div>
+				<div id="ch-namev" hidden>
+					<p class="ch-found" id="ch-found" role="status"></p><div class="mu-chips ch-mid" id="ch-also"></div>
+					<div class="mu-row ch-mid"><button type="button" class="mu-b" id="ch-clear">Clear</button><button type="button" class="mu-b" id="ch-midi">Connect a MIDI keyboard</button></div>
+				</div>
+				<div class="ch-scroll" id="ch-pbox"><svg id="ch-piano" role="group" aria-label="Piano"></svg></div>
+				<div class="ch-scroll" id="ch-nbox"><svg id="ch-neck" role="group" aria-label="Neck"></svg></div>
+				<div id="ch-shapes"><div class="mu-row"><span class="mu-l" id="ch-shl" style="margin:0"></span></div><div class="ch-shs" id="ch-shs"></div><button type="button" class="mu-b" id="ch-moresh">More shapes</button></div>
+				<div id="ch-rel"></div>
+			</div>
+			<div class="mu-ctl">
+				<div class="mu-box"><div class="mu-row"><span class="mu-l" style="margin:0">My chords</span><button type="button" class="mu-b" id="ch-run">▶ Play all</button><label class="mu-ck"><input type="checkbox" id="ch-loop"> Repeat</label></div>
+					<div class="ch-tray" id="ch-tray"></div><p class="mu-s" id="ch-fits"></p>
+					<label class="mu-s" for="ch-bpm">Speed: <b id="ch-bpmv"></b></label><input type="range" id="ch-bpm" min="40" max="200" step="1"></div>
+				<div class="mu-box"><label class="mu-l" for="ch-pfind">Famous chord orders <span id="ch-pin"></span></label><input class="tu-input" type="search" id="ch-pfind" placeholder="Search: blues, jazz, sad…" style="width:100%"><div class="ch-prs" id="ch-prs"></div></div>
+				<div class="mu-box"><span class="mu-l">Show</span><label class="mu-s" for="ch-n">Strings</label><select class="tu-select" id="ch-n"></select>
+					<div class="mu-row"><label class="mu-ck"><input type="checkbox" id="ch-lh"> Left-handed</label><label class="mu-ck"><input type="checkbox" id="ch-pi"> Piano</label><label class="mu-ck"><input type="checkbox" id="ch-ne"> Neck</label></div>
+					<div class="mu-row"><span class="mu-chips" id="ch-lab" role="group" aria-label="Text on the notes"></span><span class="mu-chips" id="ch-fr" role="group" aria-label="Number of frets"></span></div>
+					<div id="ch-invb"><span class="mu-s">Lowest note of the chord</span><div class="mu-chips" id="ch-inv" role="group" aria-label="Lowest note"></div></div></div>
+				<div class="mu-box"><span class="mu-l">Sound</span><div class="mu-chips" id="ch-inst" role="group" aria-label="Sound"></div><label class="mu-s" for="ch-vol">Volume</label><input type="range" id="ch-vol"></div>
+				<div class="mu-box mu-row"><button type="button" class="mu-b" id="ch-link">Copy link</button><button type="button" class="mu-b" id="ch-reset">Reset</button></div>
+			</div>
+		</section><div class="mu-sheet" id="ch-hsheet" role="dialog" aria-label="Chords &amp; Scales: help"><div class="mu-sh-in"><div class="mu-sh-top"><b>Chords &amp; Scales</b><button type="button" class="mu-b" data-close>Close</button></div><div class="mu-help" id="ch-help"></div><div class="tu-seo mu-more">
+			<h2>Chords and scales, seen and heard</h2>
+			<p>A <b>scale</b> is a set of notes in order. A <b>chord</b> is a few of them played together. Pick a root note and a kind, and this app shows it on the piano and on the neck of your guitar, bass or ukulele, plays it, and tells you which chords go with it.</p>
+			<h3>How a chord is built</h3>
+			<p>Count up the major scale from the root: 1 2 3 4 5 6 7. A major chord takes 1, 3 and 5. For C that is C, E and G. Lower the 3 by one key (written ♭3) and the chord turns minor: C, E♭, G. Add the ♭7 and you have a 7th chord. The numbers under each note tell you its job, and they are the same for every root.</p>
+			<h3>Which chords fit a key?</h3>
+			<p>Build a chord on every note of a scale, using only notes of that scale, and you get seven chords that always sound related. In C major they are C, Dm, Em, F, G, Am and Bdim. Musicians number them with Roman numerals: capitals for major, small letters for minor. So "I V vi IV" means C G Am F in C and G D Em C in G. That is why one chord order can be sung in any key.</p>
+			<h3>The circle of fifths</h3>
+			<p>Go up a fifth (seven keys on the piano) again and again and you pass all twelve notes and come home. Neighbours on the circle share six of their seven notes, so they mix well. The chords of any key sit together in one small patch, which lights up under "Key and circle". The numbers outside tell you how many sharps or flats the key has.</p>
+			<h3>What the chord map shows</h3>
+			<p>The chord you hear is in the middle. All other major and minor chords stand around it. Their direction is their place on the circle of fifths. Their distance is how far your fingers have to move, counted in half steps when each note takes the shortest way. A chord on the first ring changes one note by one key and slides in smoothly. One on the outer ring sounds like a jump cut, which film music loves.</p>
+			<h3>Questions</h3>
+			<h4>What is an inversion?</h4><p>The same chord with another note at the bottom. C with E lowest is written C/E and called the first inversion. It has the same notes and a lighter feel.</p>
+			<h4>Why does one chord have two names?</h4><p>C, E, G and A can be C6 or Am7. The notes are the same. The name depends on the lowest note and on the chords around it. "Name my chord" gives the likeliest name first and the others next to it.</p>
+			<h4>C♯ or D♭?</h4><p>They are the same key on the piano. Written music uses each letter once per scale, so the right one depends on the key. The page picks the easier spelling. Press the same root again to switch.</p>
+			<h4>How are the guitar shapes chosen?</h4><p>The page tries the positions on the neck and keeps those one hand can hold: four fingers, no stretch over more than four frets low on the neck, and a flat finger only where nothing under it has to ring open. Easy shapes low on the neck come first. Every shape has the root as its lowest note, unless you choose another one.</p>
+			<h4>What does the computer keyboard do?</h4><p>The middle row (<kbd>A</kbd> to <kbd>;</kbd>) plays the white keys, the row above the black ones, <kbd>Z</kbd> and <kbd>X</kbd> move an octave. Some keyboards cannot send three or more letters at once. A MIDI keyboard can, in Chrome, Edge and Firefox. Safari does not offer MIDI to web pages.</p>
+			<h4>What is simplified here?</h4><p>Blues, jazz and rock break the "only notes of the scale" rule all the time, and it sounds great. Take the chords of a key as a safe start. Scales such as Pelog are only close to the real thing, because a piano cannot play their exact pitches.</p>
+			
+		</div></div></div>
+		
+	</div>
+<div class="tu mu" id="mm">
+		
+		<section class="mu-app" id="mm-app" aria-label="Metronome">
+			<div class="mu-bar" id="mm-bar"><div class="mu-chips" id="mm-view" role="group" aria-label="Picture"></div><span class="mu-sp"></span><button type="button" class="mu-b" id="mm-helpb" aria-controls="mm-help"></button></div>
+			<div class="mu-stage" id="mm-stage">
+				<div class="mm-flash" id="mm-flash" aria-hidden="true"></div>
+				<div class="mm-top">
+					<button type="button" class="mu-b mm-step" data-d="-5" aria-label="5 slower">−5</button><button type="button" class="mu-b mm-step" data-d="-1" aria-label="1 slower">−1</button>
+					<label class="mm-num"><input id="mm-bpm" inputmode="decimal" autocomplete="off" aria-label="Beats per minute" value="100"><span id="mm-name">beats per minute</span></label>
+					<button type="button" class="mu-b mm-step" data-d="1" aria-label="1 faster">+1</button><button type="button" class="mu-b mm-step" data-d="5" aria-label="5 faster">+5</button>
+				</div>
+				<input type="range" id="mm-sl" min="20" max="300" step="1" aria-label="Tempo from 20 to 300 beats per minute">
+				<div class="mm-pic"><canvas id="mm-c" role="img" aria-label="Moving picture of the beat"></canvas></div>
+				<div class="mm-beats" id="mm-beats" role="group" aria-label="Beats of the bar. Press one to change how loud it is"></div>
+				<div class="mm-go"><button type="button" class="mu-b mu-b--main" id="mm-start">▶ Start</button><button type="button" class="mu-b" id="mm-tap" title="Tap the speed you want (T)">Tap the beat</button></div>
+				<p class="mm-say" id="mm-say" role="status"></p>
+			</div>
+			<div class="mu-ctl">
+				
+				<div class="mu-box"><label class="mu-l" for="mm-sig">Time signature</label><div class="mu-row"><select class="tu-select" id="mm-sig" style="width:auto"></select><label class="mu-ck" id="mm-bigw"><input type="checkbox" id="mm-big"> Count in big beats</label></div></div>
+				<div class="mu-box"><span class="mu-l">Clicks inside each beat</span><div class="mu-chips" id="mm-sub" role="group" aria-label="Clicks inside each beat"></div>
+					<div id="mm-swbox"><label class="mu-s" for="mm-swing">Swing: <b id="mm-swv"></b></label><input type="range" id="mm-swing" min="50" max="75" step="1"></div></div>
+				<div class="mu-box"><span class="mu-l">Sound</span><div class="mu-chips" id="mm-snd" role="group" aria-label="Sound"></div><label class="mu-s" for="mm-vol">Volume</label><input type="range" id="mm-vol"></div>
+				<div class="mu-box"><span class="mu-l">Practise</span>
+					<label class="mu-ck"><input type="checkbox" id="mm-cin"> Count one bar first</label>
+					<label class="mu-ck"><input type="checkbox" id="mm-tr"> Get faster as I play</label>
+					<div class="mu-row mm-sm" id="mm-trb">from <input class="tu-input mu-n" type="number" id="mm-t0" min="20" max="300" aria-label="Start speed"> to <input class="tu-input mu-n" type="number" id="mm-t1" min="20" max="300" aria-label="End speed">, <input class="tu-input mu-n" type="number" id="mm-t2" min="1" max="50" aria-label="Beats per minute added each time"> more every <input class="tu-input mu-n" type="number" id="mm-t3" min="1" max="64" aria-label="Bars between the steps"> bars</div>
+					<label class="mu-ck"><input type="checkbox" id="mm-gap"> Silent bars, to test my timing</label>
+					<div class="mu-row mm-sm" id="mm-gapb">play <input class="tu-input mu-n" type="number" id="mm-g0" min="1" max="32" aria-label="Bars with sound"> then <input class="tu-input mu-n" type="number" id="mm-g1" min="1" max="32" aria-label="Silent bars"> silent</div>
+					<label class="mu-ck"><input type="checkbox" id="mm-end"> Stop after <input class="tu-input mu-n" type="number" id="mm-e0" min="1" max="180" aria-label="Minutes"> minutes</label></div>
+				<div class="mu-box"><label class="mu-l" for="mm-poly">Second rhythm in the same bar</label><select class="tu-select" id="mm-poly" style="width:auto"></select><p class="mu-s" id="mm-polys"></p></div>
+				<div class="mu-box"><label class="mu-l" for="mm-sname">My tempos</label><div class="mu-row"><input class="tu-input" id="mm-sname" maxlength="60" placeholder="Name of the song" style="flex:1;min-width:8em;width:auto"><button type="button" class="mu-b" id="mm-save">Save</button></div><input class="tu-input" type="search" id="mm-find" placeholder="Search my tempos…" aria-label="Search my tempos" style="margin-top:0.4em"><div class="mm-list" id="mm-list"></div></div>
+				<div class="mu-box"><span class="mu-l">While it plays</span><label class="mu-ck"><input type="checkbox" id="mm-scr"> Keep the screen on</label>
+					<label class="mu-ck" id="mm-mixw"><input type="checkbox" id="mm-mix"> Let music from other apps play along</label></div>
+				<div class="mu-box mu-row"><button type="button" class="mu-b" id="mm-link">Copy link</button><button type="button" class="mu-b" id="mm-reset">Reset</button></div>
+			</div>
+		</section><div class="mu-sheet" id="mm-hsheet" role="dialog" aria-label="Metronome: help"><div class="mu-sh-in"><div class="mu-sh-top"><b>Metronome</b><button type="button" class="mu-b" data-close>Close</button></div><div class="mu-help" id="mm-help">Press <b>Start</b>. Drag the weight on the pendulum, use the slider or tap along with a song to set the speed.
+					<ul><li><kbd>Space</kbd> start and stop</li><li><kbd>↑</kbd> <kbd>↓</kbd> one beat faster or slower, with <kbd>Shift</kbd> ten</li><li><kbd>T</kbd> tap the beat</li><li>Press a beat box to make it strong, medium, normal or silent.</li></ul></div><div class="tu-seo mu-more">
+			<h2>Keep a steady beat</h2>
+			<p>A metronome clicks at an even speed so that you can play along. The speed is given in <b>beats per minute</b>, or BPM: at 60 there is one click every second, at 120 there are two. This one goes from 20 to 300 BPM, in any time signature, and stays on the beat however long it runs.</p>
+			<h3>Tempo names</h3>
+			<p>Sheet music often gives the speed as an Italian word. The borders differ a little from book to book. Press a speed to try it.</p>
+			<div class="mu-tw"><table class="mu-t"><thead><tr><th>Name</th><th>Beats per minute</th><th>Feels like</th></tr></thead><tbody id="mm-names"></tbody></table></div>
+			<h3>How to practise with a metronome</h3>
+			<ul>
+				<li><b>Start slow.</b> Pick a speed at which you make no mistakes. Then go up in small steps. "Get faster as I play" does that by itself.</li>
+				<li><b>Let the clicks go away.</b> With silent bars you keep playing while the metronome is quiet. If you are still together when it comes back, your timing is good.</li>
+				<li><b>Turn beats off.</b> Many jazz and rock players leave only beats 2 and 4. Press the boxes of 1 and 3 until they are silent.</li>
+				<li><b>Split the beat.</b> If fast notes come out uneven, add 2, 3 or 4 clicks per beat for a while.</li>
+			</ul>
+			<h3>Questions</h3>
+			<h4>What is the difference between 3/4 and 6/8?</h4><p>Both hold six eighth notes. 3/4 is felt as three beats of two (one-and two-and three-and), like a waltz. 6/8 is felt as two big beats of three (<b>one</b>-two-three <b>four</b>-five-six), like a jig. "Count in big beats" makes the speed count those two big beats.</p>
+			<h4>What is swing?</h4><p>In swing, the two halves of a beat are not equal: the first is longer. 50% is even. At 67% the first part lasts twice as long as the second, the classic shuffle.</p>
+			<h4>What is 3 against 2?</h4><p>Two rhythms at the same time: one hand plays three even notes while the other plays two. Choose it under "Second rhythm" and switch to the Wheel to see how the two fit together.</p>
+			<h4>How exact is it?</h4><p>Every click is placed on the clock of the sound itself, so the clicks stay even when the device is busy. Bluetooth headphones play everything a moment late. The clicks stay even, but the picture is a little early.</p>
+			
+			<h4>Why does the pendulum weight go down when it gets faster?</h4><p>As on a real wind-up metronome: a weight close to the pivot swings quickly, one far up swings slowly.</p>
+			
+		</div></div></div>
+		
+	</div>
+<div class="tu mu" id="tn">
+		
+		<section class="mu-app" id="tn-app" aria-label="Tuner">
+			<div class="mu-bar" id="tn-bar"><button type="button" class="mu-b" id="tn-mode" title="Show every note, or the strings of an instrument"></button><span class="mu-sp"></span><button type="button" class="mu-b" id="tn-helpb" aria-controls="tn-help"></button></div>
+			<div class="mu-stage" id="tn-stage">
+				<div class="tn-pic"><canvas id="tn-c" role="img" aria-label="Tuning dial. The text below says how far off the note is"></canvas></div>
+				<p class="tn-say" id="tn-say">Press the button and play one note.</p>
+				<p class="tn-live" id="tn-live" role="status"></p>
+				<div class="tn-err" id="tn-err" role="alert" hidden></div>
+				<div class="tn-strs" id="tn-strs" role="group" aria-label="Strings and reference tones"></div>
+				<div class="tn-go"><button type="button" class="mu-b mu-b--main" id="tn-mic">🎙 Turn on the microphone</button><button type="button" class="mu-b" id="tn-demo" aria-pressed="false">Try without a microphone</button></div>
+				<div class="tn-demo" id="tn-demob" hidden><label for="tn-peg">This made-up string is out of tune. Turn the peg until the needle is in the middle.</label><input type="range" id="tn-peg" min="-120" max="120" step="0.5"><button type="button" class="mu-b" id="tn-next">Another string</button></div>
+				<div class="tn-lev" title="How loud the microphone hears you"><i id="tn-lev"></i><b id="tn-gatem"></b></div>
+			</div>
+			<div class="mu-ctl">
+				
+				<div class="mu-box"><label class="mu-l" for="tn-tun">Instrument and tuning</label><select class="tu-select" id="tn-tun"></select><div id="tn-cbox"><label class="mu-s" for="tn-cust">Notes from the thickest string, for example <b>D A D G A D</b> or <b>D2 A2 D3</b></label><input class="tu-input" id="tn-cust" maxlength="80" style="width:100%"></div></div>
+				<div class="mu-box"><label class="mu-l" for="tn-a4">A4, the note orchestras tune to</label><div class="mu-row"><input class="tu-input mu-n" type="number" id="tn-a4" min="400" max="480" step="0.1"> Hz <span class="mu-chips" id="tn-a4s" role="group" aria-label="Common A4 values"></span></div></div>
+				<div class="mu-box"><span class="mu-l">Note names</span><div class="mu-chips" id="tn-fl" role="group" aria-label="Note names"></div><div id="tn-trb"><label class="mu-s" for="tn-tr">Names for</label><select class="tu-select" id="tn-tr"></select></div></div>
+				<div class="mu-box"><label class="mu-l" for="tn-gate">Ignore sounds quieter than</label><input type="range" id="tn-gate" min="0" max="100"><p class="mu-s">Move it to the right in a noisy room. The bar under the dial shows how loud you are.</p><label class="mu-l" for="tn-micsel" style="margin-top:0.6em">Microphone</label><select class="tu-select" id="tn-micsel" data-native></select></div>
+				<div class="mu-box"><label class="mu-l" for="tn-vol">Volume of the reference tones</label><input type="range" id="tn-vol"></div>
+				<div class="mu-box mu-row"><button type="button" class="mu-b" id="tn-link">Copy link</button><button type="button" class="mu-b" id="tn-reset">Reset</button></div>
+			</div>
+		</section><div class="mu-sheet" id="tn-hsheet" role="dialog" aria-label="Tuner: help"><div class="mu-sh-in"><div class="mu-sh-top"><b>Tuner</b><button type="button" class="mu-b" data-close>Close</button></div><div class="mu-help" id="tn-help">Choose your instrument, turn on the microphone and play <b>one string at a time</b>.
+					<ul><li>Needle left of the middle: the note is too low, so tighten the string. Right: too high, so loosen it.</li><li>The stripes under the dial stand still when the note is right.</li><li>Press a string to hear its note and to tune only that one. Press it again to go back to automatic.</li><li><kbd>M</kbd> microphone, <kbd>1</kbd> to <kbd>9</kbd> strings, <kbd>0</kbd> automatic</li></ul>
+					<p class="mu-s">Your sound is worked out here, on your device. Nothing is recorded or sent.</p></div><div class="tu-seo mu-more">
+			<h2>Tune a guitar, bass, ukulele or violin</h2>
+			<p>Play a string, and the tuner shows which note it hears, how far off it is and which way to turn the peg. It works for any instrument that plays one note at a time, and for your voice.</p>
+			<h3>Common tunings</h3>
+			<div class="mu-tw"><table class="mu-t"><thead><tr><th>Instrument</th><th>Strings, thickest first</th><th>Lowest string</th></tr></thead><tbody id="tn-tab"></tbody></table></div>
+			<h3>Tips for tuning strings</h3>
+			<ul>
+				<li><b>Come from below.</b> If the string is too high, loosen it until it is too low, then tighten it up to the note. The peg holds better that way.</li>
+				<li><b>Pluck gently, near the middle.</b> A hard pluck starts a little sharp and then settles.</li>
+				<li><b>Go round twice.</b> Tightening one string bends the neck a little and lowers the others.</li>
+				<li><b>Low strings on a phone.</b> Hold the phone close to the sound hole or the speaker. Small microphones hear the lowest notes poorly, but this tuner also uses the overtones.</li>
+			</ul>
+			<h3>Questions</h3>
+			<h4>What is a cent?</h4><p>One hundredth of the step from one piano key to the next. An octave has 1,200 cents. Most people start to hear a difference at about 5 cents, so a needle within 3 cents of the middle counts as in tune here.</p>
+			<h4>Why is A4 440 Hz, and when should I change it?</h4><p>440 vibrations a second is the agreed pitch of the A above middle C. Many orchestras play at 442 or 443, some early-music groups at 415. Change it when you play with them, or with a piano that is off.</p>
+			<h4>Why does the tuner jump between two notes?</h4><p>Usually two strings ring at the same time. Lay a finger on the others. If it hears other sounds in the room, raise "Ignore sounds quieter than".</p>
+			
+			<h4>How exact is it?</h4><p>On clean test tones the error is well under one cent, from the lowest string of a bass to the top of a violin. A real string moves around by a few cents while it rings, so the needle shows the middle of the last readings.</p>
+			<h4>Is my sound recorded?</h4><p>No. The app looks at the last fraction of a second in memory and forgets it. Nothing is stored or sent anywhere.</p>
+			
+		</div></div></div>
+		
+	</div></div><nav id="mu-tabs" role="tablist" aria-label="MES Music"><button type="button" class="mu-tab" role="tab" id="tab-ch" data-tab="ch" aria-controls="ch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 5h16v14H4zM9.3 5v14M14.7 5v14"/><path d="M8 5h2.6v7H8zM13.4 5H16v7h-2.6z" fill="currentColor"/></svg><span>Chords</span></button><button type="button" class="mu-tab" role="tab" id="tab-mm" data-tab="mm" aria-controls="mm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9 3h6l4 18H5zM7 15h10M12 15l5-9"/></svg><span>Metronome</span></button><button type="button" class="mu-tab" role="tab" id="tab-tn" data-tab="tn" aria-controls="tn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 17a9 9 0 0 1 18 0M12 17l3-8"/><circle cx="12" cy="17" r="1.6" fill="currentColor"/></svg><span>Tuner</span></button><button type="button" id="menu-btn" class="mu-last" aria-label="App menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button></nav></div>
+</main>
+<div id="menu-scrim"></div>
+<nav id="menu" aria-label="App menu">
+  <div class="h"><img src="img/logo.png" alt=""><div><b>MES Music</b><span>Version 1.0 &middot; Math Easy Solutions</span></div></div>
+  <a href="https://mes.fm/chords" target="_blank" rel="noopener" data-web="ch">Chords &amp; Scales on mes.fm</a><a href="https://mes.fm/metronome" target="_blank" rel="noopener" data-web="mm">Metronome on mes.fm</a><a href="https://mes.fm/tuner" target="_blank" rel="noopener" data-web="tn">Tuner on mes.fm</a><a href="https://mes.fm/all" target="_blank" rel="noopener">More MES apps</a>
+  <label class="r">Look <select id="app-look"><option value="auto">Follow the phone</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+  <a href="https://mes.fm/contact" target="_blank" rel="noopener">Contact us</a>
+  <a href="https://mes.fm/privacy-policy#music-app" target="_blank" rel="noopener">Privacy Policy</a>
+  <p><b>Nothing is recorded or sent.</b> The tuner listens only after you press the button, and the sound is worked out on this device. No account, no ads, no tracking.</p>
+</nav>
+<script>window.MESAPP={name:"MES Music",folder:"MES Music",back:function(){return window.MESTabs?MESTabs.back():false;}};</script>
+<script src="js/native.js"></script>
+<script src="js/phone.js"></script>
+<script src="js/select-search.js"></script>
+<script src="js/mic-pick.js"></script>
+<script src="js/kit.js"></script>
+<script src="js/beat-plan.js"></script>
+<script src="js/app.js"></script>
+<script src="js/chords.js"></script>
+<script src="js/metronome.js"></script>
+<script src="js/tuner.js"></script>
+<script></script>
+<script src="js/app-update.js" data-app="music" data-ios="{{IOS_ID}}" data-android="fm.mes.music" data-v-ios="1.0" data-v-android="1.0" data-code-android="1"></script>
+</body>
+</html>

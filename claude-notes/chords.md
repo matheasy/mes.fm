@@ -8,4 +8,4 @@
   - MIDI is asked for only after the button (Safari has none: the button hides). Letter keys play notes, 1-7 the chords of the key.
   - Traps: `stop()` before `start()` on a sound source throws, so K.play starts first. `.mu-wide` (two columns) must stay `:not(.mes-pside)`, or Fill window squeezes the stage into the panel column. Helvetica has no flat sign: `MESAcc` maps ♭ ♮ ♯ to a font on the device. On a phone held sideways the stage is a flex column so the picture comes first.
   - Debug: `MESChordsDebug` (`sel([midis])` names a chord, `go(un("G.maj")[0])` moves the map).
-  - Icon and share picture are drawn stand-ins: on 2026-12-23 ChatGPT was out of images, Gemini gave errors, Grok hung. Prompts are at the end of `grok-prompts-placeholders.md`; import with `/usr/bin/python3 import_grok_art.py chords --apply` and bump the card's `?v=`.
+  - Icon and share picture made in Brave with ChatGPT and Gemini (2026-12-24). The phone and desktop app with all three music tools: `music-app.md`.

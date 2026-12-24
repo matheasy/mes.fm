@@ -198,7 +198,7 @@
 },
 "/chords":{
 "added":"2026-12-23",
-"updated":"2026-12-23",
+"updated":"2026-12-24",
 "type":"Tool"
 },
 "/circuit-simulator":{
@@ -748,7 +748,7 @@
 },
 "/metronome":{
 "added":"2026-12-23",
-"updated":"2026-12-23",
+"updated":"2026-12-24",
 "type":"Tool"
 },
 "/mic-test":{
@@ -1288,7 +1288,7 @@
 },
 "/tuner":{
 "added":"2026-12-23",
-"updated":"2026-12-23",
+"updated":"2026-12-24",
 "type":"Tool"
 },
 "/typing-test":{

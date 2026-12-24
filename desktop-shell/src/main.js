@@ -73,7 +73,7 @@ function newWindow(files) {
 	const base = C.fitBounds(S.bounds, screen.getAllDisplays().map(d => d.workArea)), prev = front(), size = CFG.window || { width: 1280, height: 860 }, b = Object.assign({}, size, base || {});
 	if (prev && prev.win && !prev.win.isDestroyed()) { const q = prev.win.getNormalBounds(); Object.assign(b, { x: q.x + 26, y: q.y + 26, width: q.width, height: q.height }); }
 	const win = new BrowserWindow(Object.assign(b, { minWidth: 520, minHeight: 420, show: false, title: NAME, backgroundColor: nativeTheme.shouldUseDarkColors ? "#1b1f24" : "#ffffff", icon: path.join(WWW, "icon.png"), tabbingIdentifier: CFG.docs === "windows" ? CFG.id : undefined,
-		webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, sandbox: true, spellcheck: !!CFG.spellcheck, backgroundThrottling: !HIDDEN } }));
+		webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, sandbox: true, spellcheck: !!CFG.spellcheck, backgroundThrottling: !HIDDEN && !CFG.steady } }));
 	const r = { win, ready: false, closeOk: false, asking: false, queue: files || [], state: { name: "", path: "", dirty: false, empty: true, unsaved: [] } };
 	wins.push(r); guard(win); win.loadURL(ORIGIN + "/index.html");
 	win.once("ready-to-show", () => {
@@ -231,7 +231,7 @@ async function openDialog(r) {
 let shareMode = "";
 on("shareMode", (r, m) => { shareMode = m; });
 function media() {
-	const ses = session.defaultSession, ok = CFG.media ? ["media", "display-capture", "clipboard-read", "clipboard-sanitized-write", "fullscreen", "speaker-selection", "window-management"] : ["clipboard-read", "clipboard-sanitized-write", "fullscreen"];
+	const ses = session.defaultSession, ok = (CFG.media ? ["media", "display-capture", "clipboard-read", "clipboard-sanitized-write", "fullscreen", "speaker-selection", "window-management"] : ["clipboard-read", "clipboard-sanitized-write", "fullscreen"]).concat(CFG.permissions || []);
 	const mine = u => String(u || "").startsWith(ORIGIN), any = ["fullscreen"];   /* a video of another site on the page may only fill the screen */
 	ses.setPermissionCheckHandler((wc, perm, from) => ok.includes(perm) && (mine(from) || any.includes(perm)));
 	ses.setPermissionRequestHandler(async (wc, perm, cb, d) => {
@@ -283,35 +283,38 @@ function syncMenu(r) {
 const SEP = { type: "separator" }, acc = a => a && (typeof a === "string" ? a : IS_MAC ? a.mac : a.win);
 const item = x => x === "-" ? SEP : x.role ? { role: x.role, label: x.label } : x.menu ? { label: x.label, submenu: x.menu.map(item) } : { id: x.always ? undefined : "doc:" + x.cmd, label: x.label, accelerator: acc(x.key), click: () => send(x.cmd) };
 function buildMenu() {
-	const t = [], tabs = CFG.docs === "tabs", lib = CFG.docs === "library", extra = CFG.menu || {};
-	if (IS_MAC) t.push({ label: NAME, submenu: [{ role: "about", label: "About " + NAME }, { label: "Make " + NAME + " the Default…", click: () => defaultHelp(front()) }, SEP, { role: "services" }, SEP, { role: "hide" }, { role: "hideOthers" }, { role: "unhide" }, SEP, { role: "quit" }] });
+	const t = [], tabs = CFG.docs === "tabs", lib = CFG.docs === "library", none = CFG.docs === "none" /* no files at all */, extra = CFG.menu || {};
+	if (IS_MAC) t.push({ label: NAME, submenu: [{ role: "about", label: "About " + NAME }].concat(none ? [] : [{ label: "Make " + NAME + " the Default…", click: () => defaultHelp(front()) }], [SEP, { role: "services" }, SEP, { role: "hide" }, { role: "hideOthers" }, { role: "unhide" }, SEP, { role: "quit" }]) });
 	const recent = S.recent.map(x => ({ label: path.basename(x.path).replace(/&/g, "&&"), sublabel: IS_MAC ? undefined : path.dirname(x.path), click: () => { try { known(x.path); } catch (e) {} openPaths([x.path]); showMain(); } }));
 	const file = [];
+	if (none) { if (extra.file) file.push(...extra.file.map(item), SEP); } else {
 	if (!lib) file.push({ label: CFG.newLabel || "New", accelerator: "CmdOrCtrl+N", click: () => { if (CFG.docs === "windows") { const r = wins.find(x => x.state.empty && x.ready); if (r) { r.win.webContents.send("desk:cmd", "new"); if (!HIDDEN) r.win.focus(); } else newWindow().fresh = true; } else { showMain(); send("new"); } } });
 	else file.push(...(extra.fileNew || []).map(item));
 	file.push({ label: CFG.openLabel || "Open…", accelerator: "CmdOrCtrl+O", click: () => openDialog() }, { label: "Open Recent", submenu: recent.length ? recent.concat([SEP, { label: "Clear This List", click: () => { S.recent = []; app.clearRecentDocuments(); saveSettings(); rebuildMenu(); } }]) : [{ label: "No recent files", enabled: false }] }, SEP);
 	file.push({ id: "doc:save", label: CFG.saveLabel || "Save", accelerator: "CmdOrCtrl+S", click: () => send("save") }, { id: "doc:save-as", label: CFG.saveAsLabel || "Save As…", accelerator: "CmdOrCtrl+Shift+S", click: () => send("save-as") });
 	if (extra.file) file.push(...extra.file.map(item));
 	file.push(SEP, ...(CFG.print === false ? [] : [{ id: "doc:print", label: "Print…", accelerator: "CmdOrCtrl+P", click: () => send("print") }]), { id: "reveal", label: IS_MAC ? "Show in Finder" : "Show in Folder", click: () => { const r = front(); if (r && r.state.path) shell.showItemInFolder(r.state.path); } }, SEP);
+	}
 	file.push({ label: tabs ? "Close Tab" : "Close", accelerator: "CmdOrCtrl+W", click: () => { const w = BrowserWindow.getFocusedWindow(), r = recOf(w); if (!r) { if (w) w.close(); } else if (tabs && !r.state.empty) r.win.webContents.send("desk:cmd", "close-tab"); else r.win.close(); } });
 	if (!IS_MAC) file.push(SEP, { label: "Exit", accelerator: "Ctrl+Q", click: () => app.quit() });
 	t.push({ label: "File", submenu: file });
-	t.push({ label: "Edit", submenu: [{ id: "doc:undo", label: "Undo", accelerator: "CmdOrCtrl+Z", click: () => send("undo") }, { id: "doc:redo", label: "Redo", accelerator: IS_MAC ? "Cmd+Shift+Z" : "Ctrl+Y", click: () => send("redo") }, SEP, { role: "cut" }, { role: "copy" }, { role: "paste" }, extra.selectAll ? { id: "doc:select-all", label: "Select All", accelerator: "CmdOrCtrl+A", click: () => send("select-all") } : { role: "selectAll" }, SEP, { id: "doc:find", label: extra.find || "Find…", accelerator: "CmdOrCtrl+F", click: () => send("find") }].concat((extra.edit || []).map(item)) });
-	t.push({ label: "View", submenu: [{ id: "doc:zoom-in", label: "Zoom In", accelerator: "CmdOrCtrl+=", click: () => send("zoom-in") }, { id: "doc:zoom-out", label: "Zoom Out", accelerator: "CmdOrCtrl+-", click: () => send("zoom-out") }, { id: "doc:zoom-reset", label: extra.fit || "Actual Size", accelerator: "CmdOrCtrl+0", click: () => send("zoom-reset") }, SEP].concat((extra.view || []).map(item), extra.view ? [SEP] : [],
+	if (none) t.push({ label: "Edit", submenu: [{ role: "cut" }, { role: "copy" }, { role: "paste" }, { role: "selectAll" }] });
+	else t.push({ label: "Edit", submenu: [{ id: "doc:undo", label: "Undo", accelerator: "CmdOrCtrl+Z", click: () => send("undo") }, { id: "doc:redo", label: "Redo", accelerator: IS_MAC ? "Cmd+Shift+Z" : "Ctrl+Y", click: () => send("redo") }, SEP, { role: "cut" }, { role: "copy" }, { role: "paste" }, extra.selectAll ? { id: "doc:select-all", label: "Select All", accelerator: "CmdOrCtrl+A", click: () => send("select-all") } : { role: "selectAll" }, SEP, { id: "doc:find", label: extra.find || "Find…", accelerator: "CmdOrCtrl+F", click: () => send("find") }].concat((extra.edit || []).map(item)) });
+	t.push({ label: "View", submenu: (none ? [] : [{ id: "doc:zoom-in", label: "Zoom In", accelerator: "CmdOrCtrl+=", click: () => send("zoom-in") }, { id: "doc:zoom-out", label: "Zoom Out", accelerator: "CmdOrCtrl+-", click: () => send("zoom-out") }, { id: "doc:zoom-reset", label: extra.fit || "Actual Size", accelerator: "CmdOrCtrl+0", click: () => send("zoom-reset") }, SEP]).concat((extra.view || []).map(item), extra.view ? [SEP] : [],
 		CFG.look === false ? [] : [{ label: "Appearance", submenu: [["system", "Same as the Computer"], ["light", "Light"], ["dark", "Dark"]].map(x => ({ label: x[1], type: "radio", checked: S.theme === x[0], click: () => setLook(x[0]) })) }, SEP], tabs ? [{ label: "Next Tab", accelerator: "Ctrl+Tab", click: () => send("next-tab") }, { label: "Previous Tab", accelerator: "Ctrl+Shift+Tab", click: () => send("prev-tab") }, SEP] : [], [{ role: "togglefullscreen" }], app.isPackaged ? [] : [{ role: "toggleDevTools" }]) });
 	(extra.more || []).forEach(m => t.push({ label: m.label, submenu: m.items.map(item) }));
 	t.push({ role: "windowMenu" });
-	t.push({ role: "help", submenu: [{ label: "Make " + NAME + " the Default…", click: () => defaultHelp(front()) }].concat(IS_STORE ? [] : [{ label: "Check for a New Version", click: () => shell.openExternal("https://mes.fm/desktop-apps#" + CFG.id) }], [{ label: NAME + " Website", click: () => shell.openExternal(CFG.web) }, { label: "Report a Problem", click: () => shell.openExternal("https://mes.fm/contact?subject=" + encodeURIComponent(NAME + " desktop app " + app.getVersion())) }], IS_MAC ? [] : [SEP, { label: "About " + NAME, click: () => app.showAboutPanel() }]) });
+	t.push({ role: "help", submenu: (none ? [] : [{ label: "Make " + NAME + " the Default…", click: () => defaultHelp(front()) }]).concat((extra.help || []).map(x => ({ label: x.label, click: () => shell.openExternal(x.url) })), IS_STORE ? [] : [{ label: "Check for a New Version", click: () => shell.openExternal("https://mes.fm/desktop-apps#" + CFG.id) }], [{ label: NAME + " Website", click: () => shell.openExternal(CFG.web) }, { label: "Report a Problem", click: () => shell.openExternal("https://mes.fm/contact?subject=" + encodeURIComponent(NAME + " desktop app " + app.getVersion())) }], IS_MAC ? [] : [SEP, { label: "About " + NAME, click: () => app.showAboutPanel() }]) });
 	return Menu.buildFromTemplate(t);
 }
 
 app.whenReady().then(() => {
 	loadSettings(); nativeTheme.themeSource = S.theme;
 	protocol.handle("mes-app", async req => { const f = C.assetPath(WWW, req.url); return f && fs.existsSync(f) ? net.fetch(pathToFileURL(f).href) : new Response("Not found", { status: 404 }); });
-	app.setAboutPanelOptions({ applicationName: NAME, applicationVersion: app.getVersion(), version: "", copyright: "Math Easy Solutions · " + CFG.web.replace("https://", "") + "\nYour files stay on this computer.", iconPath: path.join(WWW, "icon.png") });
+	app.setAboutPanelOptions({ applicationName: NAME, applicationVersion: app.getVersion(), version: "", copyright: "Math Easy Solutions · " + CFG.web.replace("https://", "") + "\n" + (CFG.about || "Your files stay on this computer."), iconPath: path.join(WWW, "icon.png") });
 	media(); Menu.setApplicationMenu(buildMenu());
 	const f = early; early = []; if (f.length) openPaths(f); if (!wins.length) newWindow();
 	app.on("activate", () => { if (!wins.length) newWindow(); else showMain(); });
 });
 app.on("before-quit", () => { quitting = true; saveSettings(true); });
-app.on("window-all-closed", () => { if (!IS_MAC || quitting || CFG.docs === "library") app.quit(); });
+app.on("window-all-closed", () => { if (!IS_MAC || quitting || CFG.docs === "library" || CFG.docs === "none") app.quit(); });
