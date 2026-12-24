@@ -1,0 +1,12 @@
+{
+  "appId": "fm.mes.notes",
+  "appName": "MES Notes",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#6d3fc4"
+  },
+  "android": {
+    "backgroundColor": "#14161b"
+  }
+}

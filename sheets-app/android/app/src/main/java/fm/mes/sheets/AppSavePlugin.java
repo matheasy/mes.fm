@@ -1,0 +1,253 @@
+package fm.mes.sheets;
+
+import android.app.Activity;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.ContentUris;
+import android.content.ContentValues;
+import android.content.Context;
+import android.content.Intent;
+import android.database.Cursor;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.print.PrintAttributes;
+import android.print.PrintManager;
+import android.provider.MediaStore;
+import android.provider.OpenableColumns;
+import android.util.Base64;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+
+import androidx.activity.result.ActivityResult;
+import androidx.core.content.FileProvider;
+
+import com.getcapacitor.JSArray;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.ActivityCallback;
+import com.getcapacitor.annotation.CapacitorPlugin;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+
+/**
+ * Shared by the MES document apps (source: office-apps/native/, copied in by build-www.py; do not edit the copy).
+ *  saveBegin({name}), saveChunk({data: base64}), saveEnd({mode, mime, folder}):
+ *    "save"     pictures into the gallery (Pictures/<folder>), anything else into Download/<folder>
+ *    "download" Download/<folder>
+ *    "files"    the system's "save as" window (any folder, Google Drive, OneDrive...)
+ *    "keep"     Download/<folder>, writing over the file of that name this app made before (automatic copies)
+ *    "share"    the share sheet
+ *    "print"    an HTML page to the print window (printer or Save as PDF)
+ *  takeOpened() + "opened" event: files and texts other apps opened in or shared with this app.
+ */
+@CapacitorPlugin(name = "AppSave")
+public class AppSavePlugin extends Plugin {
+    private static final ArrayList<File> opened = new ArrayList<>();
+    private static AppSavePlugin live;
+    private File out;
+    private String outName;
+    private WebView printView;   // kept while the print window reads from it
+
+    @Override
+    public void load() { live = this; }
+
+    public static void addFromIntent(Activity a, Intent it) {
+        if (it == null) return;
+        ArrayList<Uri> uris = new ArrayList<>();
+        String act = it.getAction(), text = null;
+        if (Intent.ACTION_VIEW.equals(act) && it.getData() != null) uris.add(it.getData());
+        else if (Intent.ACTION_SEND.equals(act)) {
+            Uri u = it.getParcelableExtra(Intent.EXTRA_STREAM);
+            if (u != null) uris.add(u);
+            else if (it.getCharSequenceExtra(Intent.EXTRA_TEXT) != null) text = it.getCharSequenceExtra(Intent.EXTRA_TEXT).toString();
+        } else if (Intent.ACTION_SEND_MULTIPLE.equals(act)) {
+            ArrayList<Uri> l = it.getParcelableArrayListExtra(Intent.EXTRA_STREAM);
+            if (l != null) uris.addAll(l);
+        }
+        if (uris.isEmpty() && text == null) return;
+        File dir = new File(a.getCacheDir(), "in");
+        dir.mkdirs();
+        boolean added = false;
+        if (text != null) {
+            String subject = it.getStringExtra(Intent.EXTRA_SUBJECT);
+            File f = place(dir, (subject == null || subject.trim().isEmpty() ? "Shared text" : subject.trim()) + ".txt");
+            try (OutputStream os = new FileOutputStream(f)) {
+                os.write(text.getBytes(StandardCharsets.UTF_8));
+                synchronized (opened) { opened.add(f); }
+                added = true;
+            } catch (Exception ignored) { }
+        }
+        for (Uri u : uris) {
+            String name = null;
+            try (Cursor c = a.getContentResolver().query(u, new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+                if (c != null && c.moveToFirst()) name = c.getString(0);
+            } catch (Exception ignored) { }
+            if (name == null) name = u.getLastPathSegment() != null ? u.getLastPathSegment() : "file";
+            File f = place(dir, name);
+            try (InputStream in = a.getContentResolver().openInputStream(u); OutputStream os = new FileOutputStream(f)) {
+                copy(in, os);
+                synchronized (opened) { opened.add(f); }
+                added = true;
+            } catch (Exception ignored) { }
+        }
+        it.setAction(null);
+        it.setData(null);
+        if (added && live != null) live.notifyListeners("opened", new JSObject());
+    }
+
+    private static File place(File dir, String name) {
+        File sub = new File(dir, Long.toString(System.nanoTime(), 36));
+        sub.mkdirs();
+        name = clean(name);
+        return new File(sub, name.length() > 120 ? name.substring(name.length() - 120) : name);
+    }
+
+    private static String clean(String n) { return n.replaceAll("[\\\\/:*?\"<>|\\x00-\\x1f]", "_"); }
+
+    private static void copy(InputStream in, OutputStream os) throws java.io.IOException {
+        byte[] b = new byte[65536];
+        int n;
+        while ((n = in.read(b)) > 0) os.write(b, 0, n);
+    }
+
+    @PluginMethod
+    public void takeOpened(PluginCall call) {
+        JSArray arr = new JSArray();
+        synchronized (opened) {
+            for (File f : opened) { JSObject o = new JSObject(); o.put("name", f.getName()); o.put("path", f.getAbsolutePath()); arr.put(o); }
+            opened.clear();
+        }
+        JSObject r = new JSObject();
+        r.put("files", arr);
+        call.resolve(r);
+    }
+
+    /** Text on the clipboard (Android's WebView does not let a page read it). */
+    @PluginMethod
+    public void clipText(PluginCall call) {
+        JSObject r = new JSObject();
+        ClipboardManager cm = (ClipboardManager) getContext().getSystemService(Context.CLIPBOARD_SERVICE);
+        ClipData d = cm == null ? null : cm.getPrimaryClip();
+        CharSequence t = d == null || d.getItemCount() == 0 ? null : d.getItemAt(0).coerceToText(getContext());
+        r.put("text", t == null ? "" : t.toString());
+        call.resolve(r);
+    }
+
+    @PluginMethod
+    public void saveBegin(PluginCall call) {
+        outName = clean(call.getString("name", "file"));
+        File dir = new File(getContext().getCacheDir(), "out");
+        dir.mkdirs();
+        File[] old = dir.listFiles();
+        if (old != null) for (File f : old) f.delete();
+        out = new File(dir, outName);
+        try { new FileOutputStream(out).close(); call.resolve(); } catch (Exception e) { call.reject(e.getMessage()); }
+    }
+
+    @PluginMethod
+    public void saveChunk(PluginCall call) {
+        if (out == null) { call.reject("saveBegin first"); return; }
+        try (FileOutputStream o = new FileOutputStream(out, true)) {
+            o.write(Base64.decode(call.getString("data", ""), Base64.DEFAULT));
+            call.resolve();
+        } catch (Exception e) { call.reject(e.getMessage()); }
+    }
+
+    @PluginMethod
+    public void saveEnd(PluginCall call) {
+        if (out == null) { call.reject("saveBegin first"); return; }
+        String mode = call.getString("mode", "share"), mime = call.getString("mime", "application/octet-stream"), folder = call.getString("folder", "MES");
+        if ("print".equals(mode)) { print(call); return; }
+        if ("files".equals(mode)) {
+            Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(mime).putExtra(Intent.EXTRA_TITLE, outName);
+            try { startActivityForResult(call, i, "picked"); return; } catch (Exception e) { mode = "download"; }
+        }
+        JSObject r = new JSObject();
+        if (!"share".equals(mode) && Build.VERSION.SDK_INT >= 29) {
+            boolean img = "save".equals(mode) && mime.startsWith("image/");
+            Uri base = img ? MediaStore.Images.Media.EXTERNAL_CONTENT_URI : MediaStore.Downloads.EXTERNAL_CONTENT_URI;
+            String rel = (img ? "Pictures/" : "Download/") + folder;
+            try {
+                Uri u = "keep".equals(mode) ? mine(base, rel) : null;
+                if (u == null) {
+                    ContentValues v = new ContentValues();
+                    v.put(MediaStore.MediaColumns.DISPLAY_NAME, outName);
+                    v.put(MediaStore.MediaColumns.MIME_TYPE, mime);
+                    v.put(MediaStore.MediaColumns.RELATIVE_PATH, rel);
+                    u = getContext().getContentResolver().insert(base, v);
+                }
+                if (u == null) throw new Exception("could not create the file");
+                try (InputStream in = new FileInputStream(out); OutputStream os = getContext().getContentResolver().openOutputStream(u, "rwt")) { copy(in, os); }
+                r.put("msg", (img ? "Saved to your gallery (Pictures / " + folder + "): " : "Saved to Downloads / " + folder + ": ") + outName);
+                r.put("saved", true);
+                call.resolve(r);
+                return;
+            } catch (Exception e) {
+                if ("keep".equals(mode)) { call.reject(e.getMessage()); return; }
+                r.put("msg", "Could not save (" + e.getMessage() + "), opened the share sheet instead");
+            }
+        }
+        if ("keep".equals(mode)) { call.reject("needs Android 10"); return; }
+        Uri uri = FileProvider.getUriForFile(getContext(), getContext().getPackageName() + ".fileprovider", out);
+        Intent send = new Intent(Intent.ACTION_SEND).setType(mime).putExtra(Intent.EXTRA_STREAM, uri)
+                .putExtra(Intent.EXTRA_TITLE, outName).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        send.setClipData(ClipData.newRawUri(outName, uri));
+        Intent ch = Intent.createChooser(send, "Share " + outName);
+        ch.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        getActivity().startActivity(ch);
+        call.resolve(r);
+    }
+
+    /** The file of this name this app put there before (Android only shows an app its own files). */
+    private Uri mine(Uri base, String rel) {
+        try (Cursor c = getContext().getContentResolver().query(base, new String[]{MediaStore.MediaColumns._ID},
+                MediaStore.MediaColumns.DISPLAY_NAME + "=? AND " + MediaStore.MediaColumns.RELATIVE_PATH + "=?", new String[]{outName, rel + "/"}, null)) {
+            return c != null && c.moveToFirst() ? ContentUris.withAppendedId(base, c.getLong(0)) : null;
+        } catch (Exception e) { return null; }
+    }
+
+    @ActivityCallback
+    private void picked(PluginCall call, ActivityResult res) {
+        if (call == null) return;
+        JSObject r = new JSObject();
+        Uri u = res.getResultCode() == Activity.RESULT_OK && res.getData() != null ? res.getData().getData() : null;
+        if (u == null) { r.put("saved", false); call.resolve(r); return; }
+        try (InputStream in = new FileInputStream(out); OutputStream os = getContext().getContentResolver().openOutputStream(u, "rwt")) {
+            copy(in, os);
+            r.put("saved", true);
+            r.put("msg", "Saved " + outName);
+            call.resolve(r);
+        } catch (Exception e) { call.reject(e.getMessage()); }
+    }
+
+    private void print(PluginCall call) {
+        final File f = out;
+        final String title = outName.replaceAll("(?i)\\.html$", "");
+        getActivity().runOnUiThread(() -> {
+            try {
+                printView = new WebView(getActivity());
+                printView.getSettings().setAllowFileAccess(true);
+                printView.setWebViewClient(new WebViewClient() {
+                    private boolean done;
+                    @Override public void onPageFinished(WebView v, String url) {
+                        if (done) return;
+                        done = true;
+                        PrintManager pm = (PrintManager) getActivity().getSystemService(Context.PRINT_SERVICE);
+                        pm.print(title, v.createPrintDocumentAdapter(title), new PrintAttributes.Builder().build());
+                        call.resolve(new JSObject());
+                    }
+                });
+                printView.loadUrl(Uri.fromFile(f).toString());
+            } catch (Exception e) { call.reject(e.getMessage()); }
+        });
+    }
+}

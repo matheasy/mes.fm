@@ -1,0 +1,12 @@
+{
+  "appId": "fm.mes.docx",
+  "appName": "MES Docx",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#2b579a"
+  },
+  "android": {
+    "backgroundColor": "#14161b"
+  }
+}

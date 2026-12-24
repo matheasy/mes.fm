@@ -1,0 +1,12 @@
+{
+  "appId": "fm.mes.sheets",
+  "appName": "MES Sheets",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#217346"
+  },
+  "android": {
+    "backgroundColor": "#14161b"
+  }
+}

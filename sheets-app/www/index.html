@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>MES Sheets</title>
+<style>html, body, div, span, applet, object, iframe, h1, h2, h3, h4, h5, h6, p, blockquote, pre, a, abbr, acronym, address, big, cite, code,del, dfn, em, img,
+ins, kbd, q, s, samp, small, strike, strong, sub, tt, var, u, i, center, dl, dt, dd, ol, ul, li, fieldset, form, label, legend, table, caption, tbody,
+tfoot, thead, tr, th, td, article, aside, canvas, details, embed, figure, figcaption, footer, header, hgroup, menu, nav, output, ruby, section, summary,
+time, mark, audio, video {margin:0;padding:0;border:0;font-size:100%;font-family:Helvetica,Arial,Optima,Sans Pro;vertical-align:baseline;color:#333333;}
+sup {margin:0;padding:0;border:0;font-size:100%;font-family:Helvetica,Arial,Optima,Sans Pro;vertical-align:super;color:black;}
+b {margin:0;padding:0;border:0;font-size:100%;font-family:Helvetica,Arial,Optima,Sans Pro;vertical-align:baseline;}
+/* HTML5 display-role reset for older browsers */
+article, aside, details, figcaption, figure, footer, header, hgroup, menu, nav, section {display:block;}
+body {background-color:#e2e2e2;line-height:1;}
+ol, ul {list-style:none;}
+blockquote, q {quotes:none;}
+blockquote:before, blockquote:after,
+q:before, q:after {content:'';content:none;}
+table {border-collapse:collapse;border-spacing:0;}
+a {text-decoration:none;}
+sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:center;padding:0.5em;background-color:#1e7145;color:white;}
+        .button {color:#1e7145;border:0.125em solid#1e7145;margin:0.7em 0;padding:0.5em 0.2em;text-align:center;-moz-user-select:none; -webkit-user-select:none; -ms-user-select:none; user-select:none; cursor:pointer;}
+        .button--subscribe {line-height:1.2;}
+        .button--share-calc {display: inline-block;padding-left: 1em;padding-right: 1em;margin-top: 0.5em;margin-bottom: 0.5em;}
+        .italic {font-style:italic;}
+        .bold {font-weight:700;}
+        .list {list-style-type:disc;}
+        .list__indent {line-height:1.2;margin-left:2em;margin-top:0.4em;margin-bottom:0.2em;font-size: 0.95em;}
+        .time {font-style:italic;font-weight:100;color:#939393;}
+        .small-text {font-size:0.9em;}
+        .big-text {font-size:1.1em;}
+        .link {color:#1e7145; font-weight:700;}
+        .link--dark {color: blue; font-weight: 700;}
+        .link--dark:hover {text-decoration: underline;}
+        .basic-table {margin:1em auto;}
+        .basic-table td, .basic-table th {border: 1px solid black; padding:0.5em 1em; text-align: center;}
+        .basic-table th {background-color: #ededed}
+        .basic-table--full {width:100%;}
+        .sponsored-ad {text-align:right;display:block;font-size:0.7em;margin-bottom:0.3em;font-style:italic;}
+        .box-border {border:0.1em solid#1e7145; padding:1em;margin-bottom: 1.2em;}
+        .selected {background-color:#1e7145;color:white;}
+        .right-arrow {font-size:2em;vertical-align:middle;margin:0 0.2em;display:inline-block;color:#1e7145;}
+        .share-calc-url {border: 2px solid black;font-size:0.9em;display:inline-block;width:15.5em;padding:0.45em 0.8em;font-weight:700;vertical-align:middle;color:#1e7145;background-color:#fdc010;}
+        .share-calc-url-container {margin-bottom: 0.5em;display: inline-block;}
+        .scissors-icon {vertical-align:middle;cursor: pointer;}
+        .hide {display:none;}
+        .crypto-container {background-color: #257bb6; padding: 10px; border-radius: 5px;}
+        .crypto-text {color: white; line-height: 1.4; padding: 5px;}.header2 {font-size:1.1em; margin-top:1.3em;margin-bottom:0.5em;}
+.header3 {font-size:1.0em; margin-top:1.0em;margin-bottom:0.3em;}
+.sentence {margin-top:0.5em; margin-bottom:0.5em;line-height:1.5}
+.sentence--indent {margin-left:1.5em;}
+
+.shadow {box-shadow:0.2em 0.2em 0.5em #999999;}
+.link:hover {color:#155a36;text-decoration:underline; cursor:pointer;}
+
+.outer-container {width:68.25em;margin:0 auto;}
+.inner-container {padding:1em 2em 1em 2em;overflow:hidden;background-color:white;box-shadow:0 0 1em #BBBBBB;}
+.header {position:relative;margin-bottom: 0.7em;}
+.logo-image-container {display:table-cell;}
+.logo {display:block;}
+.logo-text-container {display:table-cell;vertical-align:middle;padding-left:1.5em;}
+.calculator-title-link {display: block;}
+.calculator-title {margin-bottom:0.3em;font-size:1.8em;}
+.tag-line {font-size:1.2em;}
+
+.social-container {position:absolute;right:0;top:0;}
+.social-container--bottom {position:absolute;right:0;bottom:0;}
+.social {display: table-cell;}
+.social__text {display:table-cell;font-size:1.2em;vertical-align:middle;padding-right:0.6em;font-style:italic;color:#1e7145;}.social__logo {float:left;}
+.social__logo:not(:last-child) {margin-right:0.5em;}
+.social__link {height:2em;width:2em;display:block;}
+.social__fb {background: url(https://mes.fm/main_img/social-sprites.png) 0 0;}
+.social__gplus {background: url(https://mes.fm/main_img/social-sprites.png) -2em 0;}
+.social__insta {background: url(https://mes.fm/main_img/social-sprites.png) -4em 0;}
+.social__pin {background: url(https://mes.fm/main_img/social-sprites.png) -6em 0;}
+.social__twitter {background: url(https://mes.fm/main_img/social-sprites.png) -8em 0;}
+.social__yt {background: url(https://mes.fm/main_img/social-sprites.png) -10em 0;}
+.social__patreon {background: url(https://mes.fm/main_img/social-sprites.png) -12em 0;}
+.social__steemit {background: url(https://mes.fm/main_img/social-sprites.png) -14em 0;}
+.social__hive {background: url(https://mes.fm/main_img/social-sprites.png) -16em 0;}
+.social__telegram {background: url(https://mes.fm/main_img/social-sprites.png) -18em 0;}
+
+.info-bar-container {display: table-cell;}
+.info-bar {display:inline-block;margin-left:-2em;padding-left:1.1em;overflow:hidden;}
+.info-bar__item {float:left;}
+.info-bar__item__text {display:block;text-align:center;padding:0.7em 1em 0.7em 1em;font-size:0.9em;color:white}
+.info-bar__logo-container {display: table-cell;vertical-align: middle;}
+.info-bar__logo {display: block; margin-left: 0.8em;}
+
+.outer-page-content {width:45.5em;display:inline-block;}
+.page-content {padding:1.2em 2.25em 0 0;}
+.color-box {width:1.2em;height:1.2em;display:inline-block;margin-right:0.5em;}
+.page-title {display:inline-block;font-size:1.5em;font-weight:400;margin-bottom:0.3em;}
+.page-description {line-height:1.3;}
+#main-content {margin:1.5em 0;position:relative;}
+
+.side-bar {width:18.75em;float:right;}
+.navbar-container {margin:2.1em 0.8em;}
+.navbar {margin-bottom:-1em;}
+.button--navbar {padding:0.7em 0.2em;font-size:1.2em;margin-bottom:0;color:#1e7145;border:0.125em solid#1e7145;}
+
+.navbar__item:hover {cursor:pointer;}
+.navbar__link  {display:block;color:white;padding:0.7em 1em 0.7em 1.4em;}
+.navbar__link--first {padding-top:0.8em;}
+.navbar__dropdown-item {color:#222222;}
+.navbar__dropdown-item:hover {text-decoration:underline;}
+.dropdown-symbol {margin-left:1em;color:white;}
+
+.latest-article {margin-top:1em;padding:0.5em;text-align:center;box-shadow:0 0 1em #BBBBBB;}
+.latest-article__tag:first-child {margin-bottom:0.5em;line-height:normal;}
+.latest-article__title:last-child {text-align:left;font-weight:700;}
+.latest-article__logo {vertical-align:bottom;margin-bottom:0.5em;}
+
+.footer {padding:2em;}
+.footer__item-container {display:table;width:100%;margin-bottom:1.6em;}
+.footer__item {display:table-cell;}
+.footer__item--extra-padding {padding-left:2.5em;}
+.footer__text {color:white;line-height:1.5;}
+.footer__text--title {display:inline-block;margin-bottom:1.6em;font-size:1.3em;font-style:italic;}
+.footer__text--extra-info {float:right;}
+.footer__text:not(.footer__text--copyright):hover {text-decoration:underline; cursor:pointer;}
+.footer__text--black {color:#000;}
+.footer__separator {color:white;}
+#copyright-year {color:white;}
+
+.active-tab {background-color:#fdc010;color: #222222;}
+.navbar__link:hover:not(.navbar__dropdown-item):not(.active-tab),.info-bar__item__text:hover:not(.active-tab) {background-color:#155a36;}
+        .info-bar,.color-box,.navbar,.footer {background-color:#1e7145;}
+        .dropdown-symbol--dark {color:#1e7145;}
+        .button--active {background-color:#1e7145;color:white;}
+        .navbar__dropdown-container {color: #222222;background-color:#fdc010;}
+        .header2--top {margin-top: 0.5em;}
+        .basic-table td, .basic-table th {border: 1px solid black; padding:0.3em 0.5em; text-align: center;}
+        /* RESPONSIVE-FIX-INSERTED */
+@media (max-width: 768px) {
+  .outer-container { width: 100% !important; margin: 0 !important; }
+  .outer-page-content { width: 100% !important; display: block !important; }
+  .side-bar { width: 100% !important; float: none !important; }
+  .page-box { width: auto !important; display: block !important; margin: 0 auto 0.5em auto !important; }
+  img { max-width: 100% !important; height: auto !important; }
+  table { max-width: 100% !important; }
+
+  #info-bar > .info-bar__item:has(a[href$="index.html"]),
+  #info-bar > .info-bar__item:has(a[href*="donate"]),
+  #info-bar > .info-bar__item:has(a[href*="substack.com"]),
+  #info-bar > .info-bar__item:has(a[href*="mes.fm/links"]) { display: none !important; }
+}
+
+.inner-container { position: relative !important; }
+.header .social-container { display: none !important; }
+.side-bar { width: auto !important; float: none !important; }
+.navbar-container { margin: 0 !important; box-shadow: none !important; }
+.navbar__item--social { display: list-item; padding: 1em 1.6em 1em 1.4em; border-bottom: 1px solid rgba(255,255,255,0.25); }
+.navbar__item--social .social-container--navbar { position: static !important; display: flex; flex-wrap: wrap; align-items: center; gap: 0.6em; }
+.navbar__item--social .social__text { color: white; margin: 0; }
+.navbar__item--social .social { display: flex; flex-wrap: wrap; gap: 0.5em; margin: 0; padding: 0; }
+.navbar__item--social .info-bar__logo-container { display: block; margin-top: 0.4em; }
+#navbar-button {
+  position: absolute !important; top: 16px !important; right: 16px !important; z-index: 20;
+  width: 44px; height: 44px; padding: 0; margin: 0 !important;
+  background: transparent !important; border: none !important;
+  font-size: 0;
+}
+
+@media (max-width: 768px) {
+  .header { padding-right: 4em !important; box-sizing: border-box; }
+}
+#navbar-button::before {
+  content: ""; display: block; margin: 0 auto;
+  width: 26px; height: 4px; background: currentColor; border-radius: 1px;
+  box-shadow: 0 7px 0 currentColor, 0 -7px 0 currentColor;
+}
+#navbar { display: none; }
+#navbar.hide {
+  display: block !important; box-sizing: border-box;
+  position: absolute; top: 76px; right: 16px; z-index: 19;
+  width: 16em; max-width: 90vw; max-height: 75vh; overflow-y: auto;
+  scrollbar-gutter: stable;
+  box-shadow: 0 0.25em 1em rgba(0,0,0,0.3);
+  border-radius: 0.25em;
+}
+
+#navbar.hide { display: flex !important; flex-direction: column; }
+.navbar__item--social { order: 999; }
+.navbar__item--social .info-bar__logo-container { display: block !important; }
+
+.outer-container { width: auto !important; max-width: 50em; margin: 0 auto !important; }
+.outer-page-content { width: 100% !important; display: block !important; }
+.page-content { padding-right: 0 !important; }
+
+
+
+	.hide {display:none;}
+	a,a:hover {text-decoration: none !important;color:white;}
+	a.active-tab:hover {color:#222222;}
+	.navbar {border:none;}
+
+	/* the tool itself (scoped to #main-content) */
+	/* shared widget kit for the calculator tool pages (build_tool_apps.py prepends this to each app's own CSS) */
+	.tu {margin:1em 0;--accent:#1e7145;--accent-dark:#155a36;--tint:#e1f1e7;}
+	.tu *, .tu *::before, .tu *::after {box-sizing:border-box;}
+	.tu a {color:var(--accent);text-decoration:underline !important;}
+	.tu a:hover {color:var(--accent-dark);}
+	.tu button, .tu input, .tu select {font:inherit;}
+	.tu h2 {font-size:1.05em;color:#1e2733;margin:1.4em 0 0.6em;padding-bottom:0.3em;border-bottom:2px solid #e1f1e7;}
+	.tu h3 {font-size:0.98em;color:#1e2733;margin:1em 0 0.4em;}
+	.tu p {line-height:1.5;margin:0.5em 0;}
+	.tu-card {background:#fff;border:1px solid #dfe4ea;border-radius:0.55em;padding:1em 1.1em;}
+	.tu-card--tint {background:#e1f1e7;border-color:#e1f1e7;}
+	.tu-row {display:flex;flex-wrap:wrap;gap:0.9em 1.1em;align-items:flex-end;}
+	.tu-field {display:flex;flex-direction:column;gap:0.3em;flex:1 1 11em;min-width:0;}
+	.tu-field--sm {flex:0 1 8em;}
+	.tu-field > label, .tu-label {font-size:0.75em;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:#667;}
+	.tu-input, .tu-select {width:100%;font-size:1.05em;padding:0.55em 0.65em;border:1px solid #b9c1cc;border-radius:0.4em;background:#fff;color:#222;}
+	.tu-input:focus, .tu-select:focus {outline:none;border-color:var(--accent);box-shadow:0 0 0 2px #e1f1e7;}
+	.tu-input--big {font-size:1.35em;padding:0.55em 0.7em;}
+	.tu-suffix {position:relative;}
+	.tu-suffix .tu-input {padding-right:3.2em;}
+	.tu-suffix span {position:absolute;right:0.7em;top:50%;transform:translateY(-50%);font-size:0.85em;color:#667085;pointer-events:none;}
+	.tu-btn {cursor:pointer;padding:0.5em 0.95em;border-radius:0.35em;border:0.125em solid var(--accent);background:#fff;color:var(--accent);font-size:0.9em;line-height:1.1;}
+	.tu-btn:hover {background:var(--accent);color:#fff;}
+	.tu-btn--primary {background:var(--accent);color:#fff;}
+	.tu a.tu-btn--primary, .tu a.tu-btn--primary:hover {color:#fff;}   /* a link styled as the main button: ".tu a" made it accent on accent */
+	body.dark-mode .tu a.tu-btn--primary, body.dark-mode .tu a.tu-btn--primary:hover {color:#0b1416;}
+	.tu-btn--primary:hover {background:var(--accent-dark);border-color:var(--accent-dark);}
+	.tu-btn--ghost {border-color:#c3c9d2;color:#555;}
+	.tu-btn--ghost:hover {background:#eef1f5;color:#222;border-color:#c3c9d2;}
+	.tu-seg {display:inline-flex;border:1px solid #b9c1cc;border-radius:0.4em;overflow:hidden;background:#fff;}
+	.tu-seg button {cursor:pointer;border:0;background:transparent;padding:0.55em 0.9em;color:#555;font-size:0.95em;border-right:1px solid #dfe4ea;}
+	.tu-seg button:last-child {border-right:0;}
+	.tu-seg button:hover {background:#f4f6f9;}
+	.tu-seg button[aria-pressed="true"] {background:var(--accent);color:#fff;}
+	.tu-chips {display:flex;flex-wrap:wrap;gap:0.4em;margin:0.6em 0 0;}
+	.tu-chip {cursor:pointer;font-size:0.82em;padding:0.35em 0.8em;border-radius:1.2em;border:1px solid #c3c9d2;background:#fff;color:#555;}
+	.tu-chip:hover {border-color:var(--accent);color:var(--accent);}
+	.tu-chip[aria-pressed="true"] {background:var(--accent);border-color:var(--accent);color:#fff;}
+	.tu-stats {display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:0.8em;margin:1em 0;}
+	.tu-stat {background:#fff;border:1px solid #dfe4ea;border-radius:0.55em;padding:0.8em 1em;}
+	.tu-stat--hero {background:#e1f1e7;border-color:#e1f1e7;}
+	.tu-stat__label {font-size:0.72em;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#667;}
+	.tu-stat__value {font-size:1.7em;font-weight:700;color:#1e2733;line-height:1.2;margin:0.15em 0;word-break:break-word;}
+	.tu-stat__sub {font-size:0.85em;color:#555d6b;line-height:1.35;}
+	.tu-pos {color:#1f7a3d !important;}
+	.tu-neg {color:#b3261e !important;}
+	.tu-table-wrap {overflow-x:auto;}
+	.tu-table {width:100%;border-collapse:collapse;font-size:0.95em;}
+	.tu-table th, .tu-table td {text-align:right;padding:0.5em 0.7em;border-bottom:1px solid #e3e7ec;color:#333;white-space:nowrap;}
+	.tu-table th:first-child, .tu-table td:first-child {text-align:left;}
+	.tu-table th {font-size:0.75em;text-transform:uppercase;letter-spacing:0.03em;color:#6a7280;background:#fff;}
+	.tu-table tr.is-active td {background:#e1f1e7;font-weight:700;}
+	.tu-note {font-size:0.85em;color:#6a7280;line-height:1.45;}
+	.tu-toast {position:fixed;left:50%;bottom:2em;transform:translateX(-50%) translateY(0.5em);background:#1e2733;color:#fff;padding:0.6em 1.1em;border-radius:2em;font-size:0.9em;box-shadow:0 0.4em 1.2em rgba(0,0,0,0.25);opacity:0;pointer-events:none;transition:opacity 0.15s, transform 0.15s;z-index:60;}
+	.tu-toast--show {opacity:1;transform:translateX(-50%) translateY(0);}
+	.tu-seo {margin-top:2em;border-top:1px solid #e3e3e3;padding-top:1.2em;}
+	/* SEO-HEADINGS: headlines and questions stand out from the body text (also added to built pages by add_seo_heading_style.py) */
+	body .tu-seo {font-size:1.04em;line-height:1.65;}
+	body .tu-seo h2 {font-size:1.45em;font-weight:800;line-height:1.25;margin:0 0 0.6em;color:#1e2733;border-bottom:0;padding-bottom:0;}
+	body .tu-seo h3 {font-size:1.2em;font-weight:800;line-height:1.3;margin:1.6em 0 0.5em;padding:0.15em 0 0.15em 0.65em;border-left:5px solid var(--accent,#4a6fa5);color:#1e2733;}
+	body .tu-seo h4, body .tu-seo dt {font-size:1.08em;font-weight:700;font-style:normal;line-height:1.35;margin:1.3em 0 0.3em;color:#1e2733;}
+	body .tu-seo dd {margin:0 0 0.6em;} body .tu-seo p, body .tu-seo li, body .tu-seo dd {line-height:1.65;}
+	body.dark-mode .tu-seo h2, body.dark-mode .tu-seo h3, body.dark-mode .tu-seo h4, body.dark-mode .tu-seo dt {color:#f2f2f2;}
+	.tu sup, .tu sub {font-size:0.72em !important;line-height:0;vertical-align:baseline;position:relative;} .tu sup {top:-0.5em;} .tu sub {top:0.3em;}
+	.tu div[class$="-eq"] {overflow-y:hidden;}
+	.tu-seo ul {list-style:disc;margin:0.5em 0 0.5em 1.5em;line-height:1.5;}
+	.tu-svg-line {fill:none;stroke:#1e2733;stroke-width:2;}
+	.tu-svg-accent {fill:none;stroke:var(--accent);stroke-width:3;}
+	.tu-svg-fill {fill:var(--accent);}
+	.tu-svg-tint {fill:#e1f1e7;}
+	.tu-svg-text {font-size:13px;fill:#333;}
+	.tu-svg-grid {stroke:#dfe4ea;stroke-width:1;fill:none;}
+	/* selected states: the derived dark theme would darken these, so restate them for dark mode */
+	/* the dark theme lightens --accent so it reads on dark; text on filled accent surfaces then has to be dark */
+	body.dark-mode .tu .tu-seg button[aria-pressed="true"], body.dark-mode .tu .tu-chip[aria-pressed="true"], body.dark-mode .tu .uc-cat[aria-selected="true"],
+	body.dark-mode .tu .tu-btn:hover, body.dark-mode .tu .tu-btn--primary, body.dark-mode .tu .tu-btn--primary:hover {background:var(--accent);border-color:var(--accent);color:#0b1416;}
+	body.dark-mode .tu .tu-btn--ghost:hover {background:#2e2e2e;border-color:#666;color:#eee;}
+	body.dark-mode .tu .uc-cat[aria-selected="true"] span {color:#0b1416;}
+	body.dark-mode .tu .tu-svg-tint {fill:rgba(255,255,255,0.09);}
+	body.dark-mode .tu .gm-card[aria-pressed="true"] {border-color:var(--accent);background:rgba(255,255,255,0.08);}
+	/* dark mode: the tool's accent lightened (same hue) so links, outlines and the text on filled buttons keep their contrast on the dark page */
+	body.dark-mode .tu {--accent:#2ead6a !important;--accent-dark:#2ead6a !important;}
+	@media (max-width:600px) {
+		.tu-stat__value {font-size:1.45em;}
+		.tu-field--sm {flex:1 1 7em;}
+	}
+	@media print {
+		.tu-btn, .tu-chips, .tu-seg {display:none !important;}
+	}
+
+/* row layout options on the grade / GPA / weighted-average calculators (names on-off, table layout) */
+.tu .rw-bar {display:flex;gap:0.4em;flex-wrap:wrap;margin:0.5em 0 0.1em;}
+.tu .gc-n {display:none;}
+.tu [data-names="0"] .rw-name {display:none !important;}
+.tu [data-names="0"] .rw-num, .tu [data-table="1"] .rw-num {display:block !important;flex:0 0 1.7em;text-align:right;color:#8a93a0;font-size:0.85em;padding-bottom:0.7em;}
+.tu [data-table="1"] .rw-head, .tu [data-table="1"] .rw-row {display:grid !important;grid-template-columns:var(--rw-cols);gap:0.3em;align-items:center;}
+.tu [data-table="1"] .rw-head {font-size:0.68em;font-weight:700;text-transform:uppercase;letter-spacing:0.03em;color:#667;padding:0.4em 0 0.2em;border-bottom:2px solid #d5dae1;} .tu [data-table="1"] .rw-head span {text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .tu [data-table="1"] .rw-head span:first-child {text-align:right;}
+.tu [data-table="1"] .rw-row {padding:0.22em 0;border-bottom:1px solid #eceff3;}
+.tu [data-table="1"] .rw-row > * {order:0 !important;flex:none !important;margin:0 !important;min-width:0 !important;width:auto !important;}
+.tu [data-table="1"] .rw-row .rw-num {padding:0;}
+.tu [data-table="1"] .rw-f label {display:none;}
+.tu [data-table="1"] .rw-row .tu-input, .tu [data-table="1"] .rw-row .tu-select {padding:0.35em 0.2em;width:100%;min-width:0;text-align:center;}
+.tu [data-table="1"] .rw-row .rw-name .tu-input {text-align:left;padding-left:0.4em;}
+.tu [data-table="1"] .rw-del {padding:0.25em 0 !important;font-size:0.95em !important;}
+.tu [data-table="1"] .rw-pts {padding:0 !important;font-size:0.78em;text-align:center;}
+body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-mode .tu [data-table="1"] .rw-row {border-bottom-color:#333;}
+/* equation boxes typeset by main_js/mes-math.js (MathJax) */
+.tu [class$="-eq__f"].mes-tex {font-family:inherit;white-space:normal;display:inline-block;vertical-align:middle;max-width:100%;overflow-x:auto;overflow-y:hidden;}
+.tu [class$="-eq"] mjx-container {margin:0.15em 0 !important;}
+.tu [class$="-eq"] > div {margin:0.25em 0;}
+.tu [class$="-eq__n"] {vertical-align:middle;}
+
+/* MES Spreadsheet Viewer & Editor (mes.fm/excel). Every colour is an --xl-* custom property, restated under html body.dark-mode #xl.xl,
+   so the generated TOOL-DARK block leaves the workspace alone. */
+#xl.xl {
+	--xl-bg: #f3f5f4; --xl-panel: #ffffff; --xl-line: #d4dad6; --xl-grid: #e2e6e3; --xl-ink: #1d2721; --xl-mute: #5d6a62; --xl-acc: #1e7145; --xl-acc2: #155a36;
+	--xl-head: #f0f3f1; --xl-headon: #d5ead9; --xl-headink: #4a564f; --xl-cell: #ffffff; --xl-sel: rgba(30, 113, 69, .12); --xl-selb: #1e7145;
+	--xl-hov: #e6ece8; --xl-on: #d6eadc; --xl-note: #fff6db; --xl-noteink: #5c4300; --xl-err: #b42318; --xl-hit: #fde047; --xl-hitink: #111111; --xl-stale: #d97706;
+	color: var(--xl-ink);
+}
+html body.dark-mode #xl.xl {
+	--xl-bg: #1a1f1c; --xl-panel: #222924; --xl-line: #3a443d; --xl-grid: #313a34; --xl-ink: #e3e8e4; --xl-mute: #a1aea6; --xl-acc: #6fcf97; --xl-acc2: #9be0b6;
+	--xl-head: #283029; --xl-headon: #2f4a37; --xl-headink: #b7c3bb; --xl-cell: #1c211e; --xl-sel: rgba(111, 207, 151, .16); --xl-selb: #6fcf97;
+	--xl-hov: #2c352f; --xl-on: #2b4334; --xl-note: #3a3216; --xl-noteink: #f2dc9b; --xl-err: #ff8a80; --xl-hit: #fde047; --xl-hitink: #111111; --xl-stale: #fbbf24;
+}
+:where(#xl) :is(div, span, p, li, label, b, small, strong, em, i, u, s, sup, td, th, dt, dd, h2, h3, h4, button) { color: inherit; }
+#xl [hidden] { display: none !important; }
+#xl .xl-app { position: relative; background: var(--xl-bg); border: 1px solid var(--xl-line); border-radius: 10px; display: flex; flex-direction: column; overflow: hidden; }
+#xl .xl-top, #xl .xl-bar, #xl .xl-filter, #xl .xl-fx { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 7px 8px; background: var(--xl-panel); border-bottom: 1px solid var(--xl-line); }
+#xl .xl-filter { background: var(--xl-bg); }
+#xl .xl-fx { flex-wrap: nowrap; gap: 5px; padding: 5px 8px; }
+#xl .xl-grow { flex: 1; }
+#xl .xl-sep { width: 1px; height: 22px; background: var(--xl-line); margin: 0 2px; }
+#xl .xl-fname { font-weight: 600; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 46%; min-width: 0; }
+#xl .xl-fname .xl-dot { color: var(--xl-acc); }
+#xl .xl-btn, #xl .xl-ib, #xl .xl-in {
+	font: inherit; font-size: 14px; line-height: 1.2; border: 1px solid var(--xl-line); background: var(--xl-panel); color: var(--xl-ink); border-radius: 7px; padding: 6px 10px; cursor: pointer; min-height: 34px; box-sizing: border-box;
+}
+#xl .xl-in { cursor: text; }
+#xl select.xl-in { cursor: pointer; }
+#xl .xl-btn:hover, #xl .xl-ib:hover { background: var(--xl-hov); }
+#xl .xl-btn--primary { background: var(--xl-acc); border-color: var(--xl-acc); color: #fff; font-weight: 600; }
+html body.dark-mode #xl .xl-btn--primary { background: #1e7145; border-color: #3f9a68; color: #fff; }
+#xl .xl-btn--primary:hover { background: var(--xl-acc2); }
+html body.dark-mode #xl .xl-btn--primary:hover { background: #24834f; }
+#xl .xl-ib { min-width: 34px; padding: 6px 8px; }
+#xl .xl-ib[aria-pressed="true"] { background: var(--xl-on); border-color: var(--xl-acc); }
+#xl button:disabled { opacity: .45; cursor: default; }
+#xl .xl-link { font: inherit; font-size: 14px; border: 0; background: none; color: var(--xl-acc); text-decoration: underline; cursor: pointer; padding: 2px 4px; }
+#xl .xl-dd { position: relative; }
+#xl .xl-menu { position: absolute; left: 0; top: calc(100% + 4px); z-index: 40; background: var(--xl-panel); border: 1px solid var(--xl-line); border-radius: 9px; box-shadow: 0 8px 28px rgba(0,0,0,.22); padding: 5px; width: 270px; }
+#xl .xl-menu--r { left: auto; right: 0; }
+#xl .xl-menu button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 7px 10px; border-radius: 6px; cursor: pointer; font: inherit; font-size: 14px; color: var(--xl-ink); }
+#xl .xl-menu button:hover, #xl .xl-menu button:focus-visible { background: var(--xl-hov); }
+#xl .xl-menu small { display: block; color: var(--xl-mute); font-size: 12.5px; }
+#xl .xl-find { display: inline-flex; align-items: center; gap: 4px; }
+#xl .xl-find .xl-in { width: 170px; }
+#xl .xl-qn { font-size: 13px; color: var(--xl-mute); min-width: 4em; }
+#xl .xl-ftitle { font-weight: 600; font-size: 14px; }
+#xl .xl-sel { padding-right: 6px; }
+#xl #xl-fval { width: 140px; }
+#xl .xl-fchips { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+#xl .xl-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; background: var(--xl-on); border: 1px solid var(--xl-acc); border-radius: 999px; padding: 3px 4px 3px 10px; }
+#xl .xl-chip button { border: 0; background: none; cursor: pointer; font-size: 15px; line-height: 1; padding: 0 5px; color: var(--xl-ink); }
+#xl .xl-namebox { width: 92px; flex: none; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13.5px; text-align: center; padding: 5px 6px; }
+#xl .xl-fxlbl { color: var(--xl-mute); font-family: Georgia, serif; font-size: 15px; padding: 0 2px; flex: none; }
+#xl .xl-fxin { flex: 1; min-width: 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13.5px; height: 34px; line-height: 24px; padding: 4px 10px; resize: none; margin: 0; white-space: pre; overflow: auto hidden; scrollbar-width: none; }
+#xl .xl-editbtn { flex: none; }
+#xl .xl-note { padding: 8px 12px; background: var(--xl-note); color: var(--xl-noteink); border-bottom: 1px solid var(--xl-line); font-size: 14px; }
+#xl .xl-note.is-err { color: var(--xl-err); }
+#xl .xl-note a, #xl .xl-note .xl-link { color: inherit; font-weight: 600; }
+
+/* grid */
+#xl .xl-grid { position: relative; height: var(--mes-gh, clamp(420px, 70vh, 1400px)); background: var(--xl-cell); overflow: hidden; font-size: calc(13.5px * var(--xl-z, 1)); font-family: Calibri, Carlito, "Segoe UI", system-ui, -apple-system, sans-serif; user-select: none; -webkit-user-select: none; }
+#xl .xl-app.mes-pfill { padding: 0 !important; border: 0; }
+#xl .xl-app.mes-pfill .xl-grid { height: auto; flex: 1; min-height: 0; }
+#xl .xl-corner, #xl .xl-colh, #xl .xl-rowh, #xl .xl-frzh, #xl .xl-frz, #xl .xl-frzc, #xl .xl-fcols { position: absolute; overflow: hidden; background: var(--xl-head); z-index: 3; }
+#xl .xl-corner { left: 0; top: 0; border-right: 1px solid var(--xl-line); border-bottom: 1px solid var(--xl-line); cursor: pointer; z-index: 4; }
+#xl .xl-corner::after { content: ""; position: absolute; right: 3px; bottom: 3px; border: 5px solid transparent; border-right-color: var(--xl-mute); border-bottom-color: var(--xl-mute); opacity: .6; }
+#xl .xl-colh { top: 0; right: 0; border-bottom: 1px solid var(--xl-line); }
+#xl .xl-rowh { left: 0; bottom: 0; border-right: 1px solid var(--xl-line); }
+#xl .xl-frz { right: 0; background: var(--xl-cell); border-bottom: 2px solid var(--xl-line); z-index: 2; }
+#xl .xl-frzh { left: 0; border-right: 1px solid var(--xl-line); border-bottom: 2px solid var(--xl-line); }
+#xl .xl-frzc { background: var(--xl-cell); border-right: 2px solid var(--xl-line); border-bottom: 2px solid var(--xl-line); z-index: 3; }
+#xl .xl-fcols { background: var(--xl-cell); border-right: 2px solid var(--xl-line); z-index: 2; }
+#xl .xl-colhf { position: absolute; left: 0; top: 0; background: var(--xl-head); border-right: 2px solid var(--xl-line); box-sizing: content-box; z-index: 1; overflow: hidden; }
+#xl .xl-fcol-in { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+#xl .xl-ch.is-hid, #xl .xl-rh.is-hid { background-image: repeating-linear-gradient(135deg, transparent 0 4px, rgba(127,127,127,.22) 4px 7px); font-style: italic; }
+#xl .xl-c.ha { text-overflow: clip; }
+/* wrapped text: 1.6 lines, so a row height set in Excel (1.6 screen px a point here) shows its lines the way Excel does */
+#xl .xl-c.wrap { white-space: pre-wrap; line-height: 1.6; overflow-wrap: anywhere; display: flex; align-items: flex-end; padding-top: 2px; padding-bottom: 2px; }
+#xl .xl-c.tall { display: flex; align-items: flex-end; padding-bottom: 3px; }
+#xl .xl-c.nl { white-space: pre; line-height: 1.6; padding-top: 2px; padding-bottom: 2px; }
+#xl .xl-c.mg { z-index: 1; }
+#xl .xl-nogrid .xl-c { border-right-color: transparent; border-bottom-color: transparent; }
+#xl .xl-c > .xl-ct { width: 100%; }
+#xl .xl-c.va-center { align-items: center; } #xl .xl-c.va-top { align-items: flex-start; } #xl .xl-c.va-bottom { align-items: flex-end; }
+#xl .xl-objs { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 4; }
+#xl .xl-obj { position: absolute; box-sizing: border-box; }
+#xl .xl-chart { overflow: hidden; border-radius: 3px; box-shadow: 0 1px 4px rgba(0,0,0,.18); }
+#xl .xl-chart svg { display: block; width: 100%; height: 100%; }
+#xl .xl-pic { object-fit: fill; pointer-events: none; }
+#xl .xl-stab.is-hid { font-style: italic; opacity: .82; }
+#xl .xl-stab .xl-hidl { font-size: 11.5px; color: var(--xl-mute); font-weight: 400; }
+#xl .xl-stab .xl-eye { font-style: normal; color: var(--xl-mute); }
+#xl .xl-colh-in, #xl .xl-rowh-in, #xl .xl-frz-in { position: absolute; left: 0; top: 0; will-change: transform; }
+#xl .xl-ch, #xl .xl-rh { position: absolute; display: flex; align-items: center; justify-content: center; color: var(--xl-headink); font-size: 12.5px; box-sizing: border-box; border-right: 1px solid var(--xl-line); border-bottom: 1px solid var(--xl-line); cursor: pointer; overflow: hidden; white-space: nowrap; }
+#xl .xl-rh { justify-content: flex-end; padding-right: 6px; font-variant-numeric: tabular-nums; }
+#xl .xl-ch.is-on, #xl .xl-rh.is-on { background: var(--xl-headon); color: var(--xl-ink); font-weight: 600; }
+#xl .xl-ch.is-th { justify-content: flex-start; padding: 0 6px; font-weight: 600; color: var(--xl-ink); box-shadow: inset 0 -2px 0 var(--xl-acc); }
+#xl .xl-ch .xl-thn { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+#xl .xl-ch .xl-sorti { margin-left: 3px; color: var(--xl-acc); }
+#xl .xl-rz { position: absolute; top: 0; width: 10px; cursor: col-resize; z-index: 2; touch-action: none; }
+#xl .xl-rrz { position: absolute; left: 0; height: 9px; cursor: row-resize; z-index: 2; touch-action: none; }
+#xl .xl-rz::after, #xl .xl-rrz::after { content: ""; position: absolute; background: var(--xl-acc); opacity: 0; transition: opacity .12s; }
+#xl .xl-rz::after { left: 4px; top: 0; width: 2px; height: 100%; }
+#xl .xl-rrz::after { left: 0; top: 3px; height: 3px; width: 100%; }
+#xl .xl-rz:hover::after, #xl .xl-rz.is-drag::after, #xl .xl-rrz:hover::after { opacity: .85; }
+#xl .xl-scroll { position: absolute; right: 0; bottom: 0; overflow: auto; outline: none; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+#xl .xl-scroll:focus-visible { box-shadow: inset 0 0 0 2px var(--xl-acc); }
+#xl .xl-sizer { position: relative; }
+#xl .xl-cells { position: absolute; left: 0; top: 0; }
+#xl .xl-c { position: absolute; box-sizing: border-box; border-right: 1px solid var(--xl-grid); border-bottom: 1px solid var(--xl-grid); padding: 0 calc(4px * var(--xl-z, 1)); white-space: nowrap; overflow: hidden; text-overflow: clip; line-height: calc(23px * var(--xl-z, 1)); background: var(--xl-cell); }
+#xl .xl-c.n { text-align: right; font-variant-numeric: tabular-nums; }
+#xl .xl-c.b, #xl .xl-c.e { text-align: center; }
+#xl .xl-c.e { color: var(--xl-err); }
+#xl .xl-c.f-fill { color: #111; }
+html body.dark-mode #xl .xl-c.f-fill { color: #111; }   /* fills come from the file and stay light: keep dark text on them */
+#xl .xl-c.stale::after { content: ""; position: absolute; right: 0; top: 0; border: 4px solid transparent; border-top-color: var(--xl-stale); border-right-color: var(--xl-stale); }
+#xl .xl-c.hit { background: var(--xl-hit) !important; color: var(--xl-hitink) !important; }
+#xl .xl-c.ofl { overflow: visible; z-index: 1; background: transparent; }
+#xl .xl-selbox { position: absolute; background: var(--xl-sel); border: 1px solid var(--xl-selb); pointer-events: none; z-index: 2; box-sizing: border-box; }
+#xl .xl-act { position: absolute; border: 2px solid var(--xl-selb); pointer-events: none; z-index: 3; box-sizing: border-box; }
+#xl .xl-ed { position: absolute; z-index: 6; box-sizing: border-box; margin: 0; border: 2px solid var(--xl-selb); padding: 1px 3px; font: inherit; font-size: calc(13.5px * var(--xl-z, 1)); line-height: calc(19px * var(--xl-z, 1)); background: var(--xl-cell); color: var(--xl-ink); resize: none; outline: none; overflow: hidden; white-space: pre; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+#xl .xl-empty { position: absolute; inset: 0; z-index: 8; background: var(--xl-bg); overflow: auto; display: flex; flex-direction: column; align-items: center; padding: 26px 14px; gap: 14px; }
+#xl .xl-drop { width: min(560px, 100%); box-sizing: border-box; border: 2px dashed var(--xl-line); border-radius: 14px; padding: 26px 18px; text-align: center; background: var(--xl-panel); cursor: pointer; }
+#xl .xl-app.is-over .xl-drop { border-color: var(--xl-acc); background: var(--xl-on); }
+#xl .xl-drop-ic { display: inline-grid; grid-template-columns: repeat(3, 26px); gap: 2px; margin-bottom: 10px; }
+#xl .xl-drop-ic span { height: 20px; border: 1px solid var(--xl-acc); border-radius: 3px; font-size: 11px; font-weight: 700; line-height: 20px; color: var(--xl-acc); }
+#xl .xl-drop-t { font-size: 20px; font-weight: 600; }
+#xl .xl-drop-s { color: var(--xl-mute); margin: 6px 0 14px; font-size: 14.5px; }
+#xl .xl-big { font-size: 15px; padding: 9px 16px; margin: 3px; }
+#xl .xl-priv { color: var(--xl-mute); font-size: 13px; margin: 12px 0 0; }
+#xl .xl-recent { width: min(560px, 100%); background: var(--xl-panel); border: 1px solid var(--xl-line); border-radius: 10px; padding: 10px 12px; box-sizing: border-box; }
+#xl .xl-recent-h { display: flex; gap: 8px; align-items: baseline; margin-bottom: 6px; font-size: 14px; }
+#xl .xl-recent-s { color: var(--xl-mute); font-size: 12.5px; flex: 1; }
+#xl .xl-ritem { display: flex; align-items: center; gap: 6px; border-top: 1px solid var(--xl-line); }
+#xl .xl-ropen { flex: 1; min-width: 0; text-align: left; border: 0; background: none; padding: 8px 4px; cursor: pointer; font: inherit; font-size: 14px; color: var(--xl-ink); }
+#xl .xl-ropen:hover { background: var(--xl-hov); }
+#xl .xl-ropen b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#xl .xl-ropen small { color: var(--xl-mute); font-size: 12.5px; }
+#xl .xl-chk { display: flex; gap: 6px; align-items: center; font-size: 13.5px; color: var(--xl-mute); }
+#xl .xl-sheets { display: flex; align-items: stretch; gap: 4px; padding: 0 6px; background: var(--xl-panel); border-top: 1px solid var(--xl-line); min-height: 36px; }
+#xl .xl-stabs { display: flex; gap: 2px; overflow-x: auto; flex: 1; min-width: 0; scrollbar-width: thin; }
+#xl .xl-stab { font: inherit; font-size: 13.5px; border: 1px solid transparent; border-top: 0; background: none; padding: 6px 14px; cursor: pointer; white-space: nowrap; border-radius: 0 0 7px 7px; color: var(--xl-mute); }
+#xl .xl-stab:hover { background: var(--xl-hov); }
+#xl .xl-stab.is-on { background: var(--xl-cell); color: var(--xl-acc); font-weight: 700; border-color: var(--xl-line); border-bottom: 3px solid var(--xl-acc); }
+#xl .xl-sheets .xl-ib { align-self: center; min-height: 28px; padding: 2px 8px; }
+#xl .xl-status { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 5px 10px; font-size: 13px; color: var(--xl-mute); background: var(--xl-bg); border-top: 1px solid var(--xl-line); min-height: 18px; }
+#xl .xl-status b { color: var(--xl-ink); font-weight: 600; }
+#xl .xl-status .xl-warn { color: var(--xl-stale); }
+#xl .xl-pv .mes-pbtn { font-size: 13px; }
+#xl .xl-cross { margin-top: 14px; }
+#xl .xl-credit { font-size: 13px; color: var(--xl-mute); }
+@media (max-width: 760px) {
+	#xl .xl-lbl { display: none; }
+	#xl .xl-find .xl-in { width: 120px; }
+	#xl .xl-fname { max-width: 100%; order: 5; flex-basis: 100%; font-size: 14px; }
+	#xl .xl-ftabs { order: 5; flex-basis: 100%; }
+	#xl .xl-grid { height: var(--mes-gh, clamp(380px, 64vh, 900px)); }
+	#xl .xl-btn, #xl .xl-ib { min-height: 38px; }
+	#xl .xl-menu { width: min(270px, 80vw); }
+	#xl #xl-fval { width: 110px; }
+}
+@media (max-width: 420px) {
+	#xl .xl-namebox { width: 66px; }
+	#xl .xl-find { flex-basis: 100%; }
+	#xl .xl-find .xl-in { flex: 1; width: auto; }
+}
+
+/* formula entry, clipboard, fill, tables, charts (2026-11-03) */
+#xl .xl-refbox { position: absolute; border: 2px solid; pointer-events: none; z-index: 3; box-sizing: border-box; }
+#xl .xl-act.is-ed { border-style: dashed; }
+#xl .xl-spill { position: absolute; border: 2px solid #2a6df4; pointer-events: none; z-index: 2; box-sizing: border-box; }
+#xl .xl-clip { position: absolute; pointer-events: none; z-index: 3; box-sizing: border-box; border: 2px dashed #1e7145; animation: xl-ants .6s linear infinite; }
+@keyframes xl-ants { to { border-color: #1e7145 transparent; } }
+#xl .xl-fillprev { position: absolute; pointer-events: none; z-index: 3; box-sizing: border-box; border: 2px dashed var(--xl-selb); }
+#xl .xl-fh { position: absolute; width: 9px; height: 9px; background: var(--xl-selb); border: 1px solid var(--xl-cell); box-sizing: border-box; z-index: 5; cursor: crosshair; touch-action: none; }
+#xl .xl-edhl { position: absolute; z-index: 5; box-sizing: border-box; margin: 0; border: 2px solid var(--xl-selb); padding: 1px 3px; font: inherit; font-size: calc(13.5px * var(--xl-z, 1)); line-height: calc(19px * var(--xl-z, 1)); background: var(--xl-cell); color: var(--xl-ink); white-space: pre-wrap; overflow-wrap: anywhere; overflow: hidden; pointer-events: none; }
+#xl .xl-ed.xl-ed--hl { background: transparent; color: transparent; caret-color: var(--xl-ink); z-index: 6; }
+html body.dark-mode #xl .xl-edhl span { filter: brightness(1.45); }
+#xl .xl-tfb { position: absolute; right: 1px; top: 50%; transform: translateY(-50%); width: 17px; height: 17px; padding: 0; border: 1px solid rgba(255,255,255,.7); background: rgba(255,255,255,.92); color: #333; border-radius: 3px; font-size: 10px; line-height: 15px; cursor: pointer; z-index: 3; }
+#xl .xl-tfb.is-on { background: #fff3c4; }
+#xl .has-tfb { padding-right: 22px; }
+#xl .xl-mychart { cursor: move; }
+#xl .xl-mychart.is-sel { outline: 2px solid var(--xl-selb); }
+#xl .xl-mcx { position: absolute; right: 3px; top: 3px; width: 22px; height: 22px; border: 0; border-radius: 11px; background: rgba(0,0,0,.55); color: #fff; font-size: 15px; line-height: 20px; padding: 0; cursor: pointer; display: none; }
+#xl .xl-mychart:hover .xl-mcx, #xl .xl-mychart:focus .xl-mcx, #xl .xl-mychart.is-sel .xl-mcx { display: block; }
+#xl .xl-fxin::-webkit-scrollbar { display: none; }
+#xl .xl-fxin.is-ghost { color: var(--xl-mute); }
+/* wrapped / tall cell text is a span: it must take the cell's own colour (the site's dark theme paints spans light grey) */
+#xl .xl-c > .xl-ct, html body.dark-mode #xl .xl-c > .xl-ct { color: inherit; }
+/* light / dark switch in the top bar (also reachable in Fill window and full screen) */
+#xl .xl-theme { font-size: 15px; line-height: 1; min-width: 34px; }
+/* right-click menu */
+#xl .xl-cmenu { position: fixed; left: 0; top: 0; z-index: 2147483000; width: 250px; max-height: calc(100vh - 16px); overflow-y: auto; padding: 4px; }
+#xl .xl-cmenu button { display: flex; align-items: center; gap: 8px; padding: 6px 10px; font-size: 13.5px; }
+#xl .xl-cmenu button > span:first-child { flex: 1; }
+#xl .xl-cmenu button kbd { font: inherit; font-size: 12px; color: var(--xl-mute); background: none; border: 0; padding: 0; }
+#xl .xl-cmenu button:disabled { opacity: .45; cursor: default; background: none; }
+#xl .xl-cmenu hr { border: 0; border-top: 1px solid var(--xl-line); margin: 4px 6px; }
+#xl .xl-cmenu .xl-cmh { font-size: 11.5px; font-weight: 700; color: var(--xl-mute); padding: 6px 10px 2px; }
+#xl .xl-cmenu .xl-sub { position: relative; }
+/* AutoComplete list under the cell being typed */
+#xl .xl-ac { position: absolute; z-index: 30; background: var(--xl-panel); border: 1px solid var(--xl-line); border-radius: 7px; box-shadow: 0 6px 20px rgba(0,0,0,.22); padding: 3px; min-width: 140px; max-width: 360px; }
+#xl .xl-ac button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 4px 8px; border-radius: 5px; cursor: pointer; font: inherit; font-size: 13px; color: var(--xl-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#xl .xl-ac button.is-on, #xl .xl-ac button:hover { background: var(--xl-hov); }
+#xl .xl-ac small { display: block; padding: 2px 8px 3px; font-size: 11.5px; color: var(--xl-mute); }
+/* file tabs above the top bar (several spreadsheets open at once) */
+#xl .xl-ftabs { display: flex; align-items: center; gap: 3px; flex: 1 1 12em; min-width: 0; overflow-x: auto; scrollbar-width: thin; }
+#xl .xl-ftabs[hidden], #xl.xl-hastabs .xl-fname { display: none; }
+#xl.xl-hastabs .xl-top > .xl-grow { flex: 0 0 0; }
+#xl .xl-ftab { display: flex; align-items: center; max-width: 240px; min-width: 6em; flex: 0 1 auto; border: 1px solid var(--xl-line); border-radius: 7px; background: var(--xl-bg); color: var(--xl-mute); }
+#xl .xl-ftab.is-on { background: var(--xl-panel); color: var(--xl-ink); border-color: var(--xl-acc); }
+#xl .xl-ftab-b { font: inherit; font-size: 13px; color: inherit; background: none; border: 0; padding: 5px 4px 5px 10px; cursor: pointer; display: flex; align-items: center; gap: 5px; min-width: 0; }
+#xl .xl-ftab.is-on .xl-ftab-b { font-weight: 600; }
+#xl .xl-ftab-n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#xl .xl-ftab-ln { color: var(--xl-acc); font-size: 12px; }
+#xl .xl-ftab .xl-dot { color: var(--xl-acc); }
+#xl .xl-ftab-x { font: inherit; font-size: 15px; line-height: 1; color: inherit; background: none; border: 0; border-radius: 5px; width: 24px; height: 24px; margin-right: 4px; cursor: pointer; flex: none; }
+#xl .xl-ftab-x:hover, #xl .xl-ftab-add:hover { background: var(--xl-grid); color: var(--xl-ink); }
+#xl .xl-ftab-lk { font: inherit; font-size: 13px; line-height: 1; color: inherit; background: none; border: 0; border-radius: 5px; width: 24px; height: 24px; cursor: pointer; flex: none; opacity: .65; }
+#xl .xl-ftab-lk:hover { opacity: 1; background: var(--xl-grid); color: var(--xl-ink); }
+#xl .xl-ftab.is-lk .xl-ftab-lk { opacity: 1; color: var(--xl-acc); }
+#xl .xl-ftab.is-lk .xl-ftab-n { font-style: italic; }
+#xl .xl-ftab-lk:focus-visible { outline: 2px solid var(--xl-acc); outline-offset: -2px; }
+#xl .xl-lockov[hidden] { display: none; }
+#xl .xl-lockov { display: flex; justify-content: center; align-items: flex-start; padding: 40px 16px 60px; min-height: 360px; background: var(--xl-bg); }
+#xl .xl-lockov select { flex: 1; min-width: 0; font: inherit; font-size: 15px; padding: 7px 8px; border: 1px solid var(--xl-line); border-radius: 7px; background: var(--xl-bg); color: var(--xl-ink); }
+#xl.xl-tablocked .xl-app > :not(.xl-top):not(.xl-lockov):not(.xl-addmenu):not(.xl-pwbg), #xl.xl-tablocked .xl-top > :not(.xl-ftabs):not(.xl-theme), #xl.xl-tablocked > :not(.xl-app):not(.xl-addmenu):not(.xl-pwbg):not(.xl-cross):not(.tu-seo):not(script):not(style) { display: none !important; }
+#xl .xl-ftab-add { font: inherit; font-size: 18px; line-height: 1; color: var(--xl-mute); background: none; border: 0; border-radius: 6px; width: 30px; height: 30px; margin: 0 0 0 2px; cursor: pointer; flex: none; }
+#xl .xl-ftab-b:focus-visible, #xl .xl-ftab-x:focus-visible, #xl .xl-ftab-add:focus-visible { outline: 2px solid var(--xl-acc); outline-offset: -2px; }
+
+/* zoom (2026-12-13) */
+#xl .xl-zoom { display: flex; align-items: center; gap: 4px; margin-left: 6px; flex: none; }
+#xl .xl-zoom input[type=range] { width: 110px; accent-color: var(--xl-acc); }
+#xl .xl-zoom .xl-ib { min-width: 30px; }
+#xl .xl-zoom .xl-zpct { min-width: 54px; font-variant-numeric: tabular-nums; font-size: 13px; }
+@media (max-width: 640px) { #xl .xl-zoom input[type=range] { display: none; } }
+/* hidden sheets: one menu instead of a tab each */
+#xl .xl-shid { font-size: 13px; white-space: nowrap; color: var(--xl-mute); }
+#xl .xl-shmenu { width: 300px; max-height: min(70vh, 520px); }
+#xl .xl-shmenu .xl-shr { display: flex; align-items: center; gap: 4px; }
+#xl .xl-shmenu .xl-shr[hidden] { display: none; }
+#xl .xl-shmenu .xl-shr > button:first-child { flex: 1; min-width: 0; }
+#xl .xl-shmenu .xl-shr > button:first-child span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#xl .xl-shmenu .xl-shr small { display: inline; margin-left: 4px; }
+#xl .xl-shmenu .xl-shu { flex: none; width: auto; font-size: 12.5px; color: var(--xl-acc); border: 1px solid var(--xl-line); padding: 3px 8px; }
+#xl .xl-shmenu .xl-shq { width: calc(100% - 12px); margin: 4px 6px; box-sizing: border-box; }
+/* table header menu: sort + value checklist */
+#xl .xl-tfmenu { max-height: calc(100vh - 16px); overflow-y: auto; display: flex; flex-direction: column; }
+#xl .xl-tfmenu .xl-tfh { font-size: 12px; font-weight: 700; color: var(--xl-mute); padding: 4px 10px 2px; }
+#xl .xl-tfmenu hr { border: 0; border-top: 1px solid var(--xl-line); margin: 4px 6px; width: auto; }
+#xl .xl-tfmenu .xl-tfq { margin: 2px 6px 4px; box-sizing: border-box; width: calc(100% - 12px); }
+#xl .xl-tfmenu .xl-tflist { max-height: 240px; overflow-y: auto; border: 1px solid var(--xl-line); border-radius: 6px; margin: 0 6px; padding: 2px 0; }
+#xl .xl-tfmenu .xl-tfv { display: flex; align-items: center; gap: 6px; padding: 3px 8px; font-size: 13.5px; color: var(--xl-ink); cursor: pointer; }
+#xl .xl-tfmenu .xl-tfv span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#xl .xl-tfmenu .xl-tfv small { display: inline; flex: none; }
+#xl .xl-tfmenu .xl-tfall { padding: 2px 14px; }
+#xl .xl-tfmenu .xl-tfmore { margin-top: 4px; }
+#xl .xl-tfmenu .xl-tfok { display: flex; gap: 6px; justify-content: flex-end; padding: 6px; }
+#xl .xl-tfmenu .xl-tfok .xl-btn { width: auto; display: inline-block; }
+#xl .xl-tfmenu .xl-tfok .xl-btn--primary { background: var(--xl-acc); color: #fff; }
+
+/* pivot tables: the PivotTable panel (right side of the grid) */
+#xl .xl-pvp { position: absolute; right: 0; top: 0; bottom: 0; width: min(330px, 92%); z-index: 30; overflow: auto; background: var(--xl-panel); border-left: 1px solid var(--xl-line); box-shadow: -6px 0 18px rgba(0, 0, 0, .18); padding: 8px 10px 14px; font-size: 13px; color: var(--xl-ink); }
+#xl .xl-pvh { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+#xl .xl-pvh b { font-size: 14px; }
+#xl .xl-pvname { flex: 1; min-width: 0; font-size: 13px; padding: 3px 6px; }
+#xl .xl-pvsrc { color: var(--xl-mute); margin: 2px 0 6px; }
+#xl .xl-pvsrc b { color: var(--xl-ink); }
+#xl .xl-pvwarn { color: #c0392b; font-weight: 600; }
+body.dark-mode #xl .xl-pvwarn { color: #ff8a80; }
+#xl .xl-pvrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0; }
+#xl .xl-pvck { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+#xl .xl-pvsec { font-weight: 700; margin: 12px 0 4px; padding-top: 6px; border-top: 1px solid var(--xl-line); }
+#xl .xl-pvsec small { font-weight: 400; color: var(--xl-mute); margin-left: 4px; }
+#xl .xl-pvq { width: 100%; margin-bottom: 4px; }
+#xl .xl-pvfl { max-height: 260px; overflow: auto; border: 1px solid var(--xl-line); border-radius: 6px; }
+#xl .xl-pvf { display: flex; align-items: center; gap: 3px; padding: 3px 5px; border-bottom: 1px solid var(--xl-line); }
+#xl .xl-pvf:last-child { border-bottom: 0; }
+#xl .xl-pvf.is-used .xl-pvfn { font-weight: 700; }
+#xl .xl-pvfn { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#xl .xl-pvt { font: inherit; font-size: 11px; padding: 2px 5px; border-radius: 4px; border: 1px solid var(--xl-line); background: var(--xl-bg); color: var(--xl-ink); cursor: pointer; }
+#xl .xl-pvt:hover { border-color: var(--xl-acc); }
+#xl .xl-pvt.is-on { background: var(--xl-acc); border-color: var(--xl-acc); color: #fff; font-weight: 700; }
+body.dark-mode #xl .xl-pvt.is-on { background: #2e8b57; border-color: #2e8b57; color: #fff; }
+#xl .xl-pva { display: flex; align-items: center; gap: 3px; padding: 3px 0; flex-wrap: wrap; }
+#xl .xl-pva > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#xl .xl-pva > span small { color: var(--xl-mute); }
+#xl .xl-pva .xl-ib { min-width: 24px; height: 24px; padding: 0 4px; }
+#xl .xl-pvav input.xl-in { flex: 1 1 120px; min-width: 0; padding: 3px 6px; }
+#xl .xl-pvav select.xl-in { padding: 3px 4px; }
+#xl .xl-pvav > small { flex-basis: 100%; }
+#xl .xl-pvnone { color: var(--xl-mute); font-style: italic; padding: 2px 0; }
+#xl .xl-pvopts { display: flex; flex-direction: column; gap: 6px; }
+#xl .xl-pvopts label:not(.xl-pvck) { display: flex; align-items: center; gap: 6px; }
+#xl .xl-pvopts select { flex: 1; min-width: 0; }
+#xl .xl-pvfoot { margin-top: 14px; }
+#xl .xl-pvbtn { font-weight: 600; }
+
+/* keyboard shortcuts window (Keys button) */
+#xl .xl-kbg { position: fixed; inset: 0; z-index: 2147483600; background: rgba(0,0,0,.45); display: flex; align-items: flex-start; justify-content: center; padding: 5vh 12px; overflow: auto; }
+#xl .xl-kdlg { background: var(--xl-panel); color: var(--xl-ink); border: 1px solid var(--xl-line); border-radius: 12px; box-shadow: 0 16px 50px rgba(0,0,0,.35); width: min(640px, 100%); padding: 16px 18px; font-size: 14px; }
+#xl .xl-kdlg h3 { margin: 0 0 6px; font-size: 18px; color: var(--xl-ink); }
+#xl .xl-kdlg h4 { margin: 12px 0 4px; font-size: 12.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--xl-mute); }
+#xl .xl-ksub { color: var(--xl-mute); font-size: 13px; margin: 4px 0 8px; line-height: 1.45; }
+#xl .xl-ksearch { width: 100%; box-sizing: border-box; margin: 4px 0 6px; }
+#xl .xl-kpc { display: flex; align-items: center; gap: 7px; margin: 4px 0 8px; font-size: 14px; cursor: pointer; color: inherit; }
+#xl .xl-knote { background: var(--xl-hov); border-radius: 7px; padding: 6px 9px; margin: 4px 0; font-size: 13px; }
+#xl .xl-knote[hidden] { display: none; }
+#xl .xl-klist { max-height: 52vh; overflow: auto; border: 1px solid var(--xl-line); border-radius: 8px; padding: 2px 10px 8px; }
+#xl .xl-kr { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--xl-line); }
+#xl .xl-kr:last-child { border-bottom: 0; }
+#xl .xl-kr.is-chg .xl-kn { font-weight: 600; }
+#xl .xl-kn { flex: 1 1 auto; min-width: 0; }
+#xl .xl-kk { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; align-items: center; }
+#xl .xl-kc { display: inline-flex; align-items: center; border: 1px solid var(--xl-line); border-radius: 6px; background: var(--xl-bg); }
+#xl .xl-kc.is-wait { border-color: var(--xl-acc); box-shadow: 0 0 0 2px var(--xl-sel); }
+#xl .xl-kdlg button { font: inherit; color: inherit; cursor: pointer; }
+#xl .xl-kset { background: none; border: 0; padding: 3px 7px; font-size: 13px; }
+#xl .xl-kset kbd { font: inherit; font-weight: 600; color: var(--xl-ink); background: none; }
+#xl .xl-kdel { background: none; border: 0; border-left: 1px solid var(--xl-line); padding: 3px 6px; color: var(--xl-mute); }
+#xl .xl-kadd, #xl .xl-krst { background: none; border: 1px dashed var(--xl-line); border-radius: 6px; padding: 3px 7px; font-size: 12.5px; color: var(--xl-mute); }
+#xl .xl-krst { border-style: solid; }
+#xl .xl-kadd:hover, #xl .xl-krst:hover, #xl .xl-kdel:hover, #xl .xl-kset:hover { color: var(--xl-ink); background: var(--xl-hov); }
+#xl .xl-krow2 { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+@media (max-width: 560px) { #xl .xl-kr { flex-wrap: wrap; } #xl .xl-kk { justify-content: flex-start; } }
+
+/* AutoSave switch in the top bar (like Excel's) */
+#xl .xl-asw { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 13px; font-weight: 600; color: var(--xl-mute); background: none; border: 1px solid var(--xl-line); border-radius: 999px; padding: 4px 6px 4px 10px; cursor: pointer; }
+#xl .xl-asw:hover { color: var(--xl-ink); background: var(--xl-hov); }
+#xl .xl-asw-k { position: relative; width: 30px; height: 17px; border-radius: 999px; background: var(--xl-line); transition: background .15s; }
+#xl .xl-asw-k span { position: absolute; top: 2px; left: 2px; width: 13px; height: 13px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.3); transition: left .15s; }
+#xl .xl-asw[aria-checked="true"] { color: var(--xl-ink); }
+#xl .xl-asw[aria-checked="true"] .xl-asw-k { background: var(--xl-acc); }
+#xl .xl-asw[aria-checked="true"] .xl-asw-k span { left: 15px; }
+#xl .xl-asw:focus-visible { outline: 2px solid var(--xl-acc); outline-offset: 2px; }
+
+/* Format chart button (on a file's chart, shown on hover / focus) and its window */
+#xl .xl-chfmt { position: absolute; top: 6px; right: 6px; font: inherit; font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--xl-line); background: var(--xl-panel); color: var(--xl-ink); cursor: pointer; opacity: 0; transition: opacity .12s; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+#xl .xl-chart:hover .xl-chfmt, #xl .xl-chfmt:focus-visible { opacity: 1; }
+@media (hover: none) { #xl .xl-chfmt { opacity: .85; } }
+#xl .xl-chfmtm { padding: 8px 10px 10px; }
+#xl .xl-menu.xl-chfmtm .xl-cfr { display: flex; width: auto; align-items: center; gap: 6px; margin: 7px 0; flex-wrap: wrap; }
+#xl .xl-chfmtm .xl-cfr > b { flex: 1 1 auto; font-size: 13px; }
+#xl .xl-menu.xl-chfmtm button { display: inline-block; width: auto; text-align: center; white-space: nowrap; font: inherit; font-size: 13px; color: var(--xl-ink); background: var(--xl-bg); border: 1px solid var(--xl-line); border-radius: 6px; padding: 3px 8px; cursor: pointer; min-width: 30px; }
+#xl .xl-menu.xl-chfmtm button.is-on { background: var(--xl-acc); border-color: var(--xl-acc); color: #fff; }
+#xl .xl-chfmtm .xl-cfsz { display: inline-flex; align-items: center; gap: 4px; }
+#xl .xl-chfmtm .xl-cfsz span { min-width: 40px; text-align: center; font-size: 13px; }
+#xl .xl-chfmtm .xl-cfpos button { flex: 1 1 0; padding: 3px 4px; }
+#xl .xl-menu.xl-chfmtm .xl-cfdk { display: flex; flex-wrap: wrap; padding: 0; font-size: 13px; gap: 6px; cursor: pointer; }
+#xl .xl-chfmtm .xl-cfdk small { color: var(--xl-mute); }
+#xl .xl-chfmtm .xl-cfnote { margin: 6px 0 0; font-size: 12px; color: var(--xl-mute); }
+/* password dialog (unlock) and the + menu after the file tabs */
+#xl .xl-pwbg { position: fixed; inset: 0; z-index: 2147483000; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; padding: 16px; }
+#xl .xl-pw { background: var(--xl-panel); color: var(--xl-ink); border: 1px solid var(--xl-line); border-radius: 12px; box-shadow: 0 16px 48px rgba(0,0,0,.35); padding: 18px 20px; width: min(430px, 100%); }
+#xl .xl-pw h3 { margin: 0 0 4px; font-size: 18px; color: var(--xl-ink); }
+#xl .xl-pw label { display: block; font-size: 14px; font-weight: 600; margin: 10px 0 5px; color: var(--xl-ink); }
+#xl .xl-pwf { margin: 0; color: var(--xl-mute); font-size: 13.5px; word-break: break-all; }
+#xl .xl-pwrow { display: flex; gap: 6px; }
+#xl .xl-pwrow input { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 8px 10px; border: 1px solid var(--xl-line); border-radius: 7px; background: var(--xl-bg); color: var(--xl-ink); }
+#xl .xl-pwrow input:focus { outline: 2px solid var(--xl-acc); outline-offset: 0; }
+#xl .xl-pweye { font: inherit; font-size: 13px; padding: 0 10px; border: 1px solid var(--xl-line); border-radius: 7px; background: var(--xl-bg); color: var(--xl-ink); cursor: pointer; }
+#xl .xl-pwmsg { min-height: 1.3em; margin: 8px 0 0; font-size: 14px; color: var(--xl-mute); }
+#xl .xl-pwmsg.is-err { color: #c0392b; }
+html body.dark-mode #xl .xl-pwmsg.is-err { color: #ff8a80; }
+#xl .xl-pwhelp { font-size: 13px; color: var(--xl-mute); margin: 8px 0 14px; line-height: 1.45; }
+#xl .xl-pwhelp b { color: var(--xl-ink); }
+#xl .xl-pwbtns { display: flex; justify-content: flex-end; gap: 8px; }
+#xl .xl-addmenu { z-index: 2147482000; width: 290px; }
+/* Format bar (Excel's Home tab): font, size, B I U S, colours, borders, alignment, wrap, merge, number formats, Format Painter */
+#xl .xl-fbar { gap: 4px; padding: 5px 8px; }
+#xl .xl-fbar .xl-ib { min-width: 30px; padding: 5px 6px; min-height: 32px; display: inline-flex; align-items: center; justify-content: center; gap: 3px; }
+#xl .xl-fbar .xl-ib sup { font-size: 10px; line-height: 0; }
+#xl .xl-fbar .xl-sep { height: 20px; }
+#xl .xl-ffont { width: 150px; padding: 5px 6px; min-height: 32px; }
+#xl .xl-fsz { width: 54px; padding: 5px 6px; min-height: 32px; text-align: center; }
+#xl .xl-fnf { width: 132px; padding: 5px 6px; min-height: 32px; }
+#xl .xl-split { display: inline-flex; }
+#xl .xl-split .xl-cbtn { border-top-right-radius: 0; border-bottom-right-radius: 0; flex-direction: column; gap: 1px; padding: 3px 7px; }
+#xl .xl-split .xl-cdd { min-width: 18px; padding: 5px 3px; border-left: 0; border-top-left-radius: 0; border-bottom-left-radius: 0; font-size: 11px; }
+#xl .xl-cA { font-weight: 700; line-height: 1; }
+#xl .xl-cbar { display: block; width: 18px; height: 4px; border-radius: 1px; box-shadow: 0 0 0 1px var(--xl-line); }
+#xl .xl-al { display: inline-block; width: 16px; height: 12px; --l: linear-gradient(currentColor, currentColor); }
+#xl .xl-al--l { background: var(--l) 0 0 / 100% 2px no-repeat, var(--l) 0 5px / 62% 2px no-repeat, var(--l) 0 10px / 100% 2px no-repeat; }
+#xl .xl-al--c { background: var(--l) 0 0 / 100% 2px no-repeat, var(--l) 50% 5px / 62% 2px no-repeat, var(--l) 0 10px / 100% 2px no-repeat; }
+#xl .xl-al--r { background: var(--l) 0 0 / 100% 2px no-repeat, var(--l) 100% 5px / 62% 2px no-repeat, var(--l) 0 10px / 100% 2px no-repeat; }
+#xl .xl-va { display: inline-block; width: 13px; height: 13px; border: 1.5px solid currentColor; border-radius: 2px; box-sizing: border-box; --l: linear-gradient(currentColor, currentColor); }
+#xl .xl-va--t { background: var(--l) 50% 1px / 64% 2px no-repeat; }
+#xl .xl-va--m { background: var(--l) 50% 50% / 64% 2px no-repeat; }
+#xl .xl-va--b { background: var(--l) 50% calc(100% - 1px) / 64% 2px no-repeat; }
+#xl .xl-bdico { display: inline-block; width: 14px; height: 14px; border: 1.5px solid currentColor; box-sizing: border-box; background: linear-gradient(currentColor, currentColor) 50% 0 / 1px 100% no-repeat, linear-gradient(currentColor, currentColor) 0 50% / 100% 1px no-repeat; opacity: .9; }
+#xl .xl-brush { width: 1.45em; height: 1.45em; display: block; margin: 0 auto; }
+#xl .xl-painter.is-sticky { box-shadow: inset 0 0 0 2px var(--xl-acc); }
+#xl .xl-pal { width: 252px; padding: 8px; }
+#xl .xl-pal .xl-palh { font-size: 12px; color: var(--xl-mute); margin: 6px 2px 4px; }
+#xl .xl-pal .xl-palg { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; }
+#xl .xl-pal button.xl-sw { width: 20px; height: 20px; padding: 0; border-radius: 3px; border: 1px solid rgba(0,0,0,.25); display: block; }
+#xl .xl-pal button.xl-sw:hover, #xl .xl-pal button.xl-sw:focus-visible { outline: 2px solid var(--xl-acc); outline-offset: 1px; background-image: none; }
+html body.dark-mode #xl .xl-pal button.xl-sw { border-color: rgba(255,255,255,.28); }
+#xl .xl-pal button.xl-palauto { border: 1px solid var(--xl-line); text-align: center; margin-bottom: 2px; }
+#xl .xl-pal .xl-palmore { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 8px; font-size: 13.5px; cursor: pointer; }
+#xl .xl-pal .xl-palmore input { width: 40px; height: 26px; padding: 0; border: 1px solid var(--xl-line); background: none; cursor: pointer; }
+#xl.xl-painting #xl-scroll, #xl.xl-painting #xl-scroll *, #xl.xl-painting #xl-frz, #xl.xl-painting #xl-fcols, #xl.xl-painting #xl-frzc { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M4 3v8M0 7h8' stroke='%23000' stroke-width='3'/%3E%3Cpath d='M4 3v8M0 7h8' stroke='%23fff' stroke-width='1.4'/%3E%3Cpath d='M12 4h9v6h-9z' fill='%23fde047' stroke='%23000'/%3E%3Cpath d='M16 10v4h2v8h-2' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3C/svg%3E") 4 7, copy; }
+#xl .xl-c.lnk { color: #0b57d0; text-decoration: underline; }
+html body.dark-mode #xl .xl-c.lnk { color: #8ab4f8; }
+/* the black down arrow over the top edge of a table's header cell (click: select that table column) */
+#xl .xl-tcolcur, #xl .xl-tcolcur * { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='20' viewBox='0 0 16 20'%3E%3Cpath d='M5 1h6v10h4l-7 8-7-8h4z' fill='%23000' stroke='%23fff' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E") 8 19, s-resize !important; }
+
+/* version history (side panel like the PivotTable one) */
+#xl .xl-verr { border: 1px solid var(--xl-line); border-radius: 8px; padding: 6px 8px; margin: 6px 0; }
+#xl .xl-vert { display: flex; align-items: center; gap: 6px; }
+#xl .xl-vert span { flex: 1; min-width: 0; color: var(--xl-mute); }
+#xl .xl-vert small { color: var(--xl-mute); }
+#xl .xl-verb { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px; }
+#xl .xl-ver .xl-grow { flex: 1; }
+#xl .xl-verf { margin-top: 12px; line-height: 1.45; }
+
+
+	@media print {
+		.header, .info-bar-container, .side-bar, #footer, #comments-button, #comments-box, .color-box { display:none !important; }
+		.outer-container, .inner-container, .outer-page-content, .page-content { width:auto !important; box-shadow:none !important; padding:0 !important; margin:0 !important; }
+	}
+	/* Mobile layout: stack header/nav/footer, full-width calculator inputs */
+	@media (max-width: 600px) {
+		.inner-container { padding: 1em 0.75em; }
+
+		.header { display: flex; flex-wrap: wrap; align-items: center; }
+		.logo-image-container { flex: 0 0 auto; }
+		.logo-text-container { display: block; flex: 1 1 0; min-width: 0; padding-left: 0.75em; vertical-align: initial; }
+		.calculator-title { font-size: 1.3em; }
+		.tag-line { font-size: 1em; }
+		.social-container, .social-container--bottom { position: static; flex: 0 0 100%; margin-top: 0.5em; }
+		.social-container { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5em; }
+		.social-container .social__text { margin: 0; font-size: 0.9em; }
+		.social { display: flex; gap: 0.4em; }
+		.social-container .info-bar__logo-container { margin-left: auto; }
+		#mes-logo { width: 110px; height: auto; }
+
+		.info-bar-container { display: block; width: 100%; }
+		.info-bar { display: flex; flex-wrap: wrap; margin-left: 0; padding-left: 0; width: 100%; }
+		.info-bar__item { float: none; flex: 1 1 33%; min-width: 0; }
+		.info-bar__item__text { padding: 0.5em 0.2em; font-size: 0.75em; text-align: center; white-space: normal; line-height: 1.2; }
+		.navbar-container { margin: 1em 0; width: 100%; box-sizing: border-box; }
+		.button--navbar { box-sizing: border-box; width: 100%; }
+		.navbar { width: 100%; }
+		.navbar__link { box-sizing: border-box; }
+
+		.page-content { padding: 1.2em 0 0 0; }
+
+		.footer { padding: 1.25em 0.75em; }
+		.footer__item-container { display: block; }
+		.footer__item { display: block; margin-bottom: 0.75em; }
+		.footer__item--extra-padding { padding-left: 0; }
+		.footer__text--extra-info { float: none; display: block; margin-top: 0.5em; }
+	}
+/* Floating compact header bar: once the full header + nav scroll out of
+   view, a slim fixed bar (small logo, title, as many nav links as fit)
+   slides in, and the hamburger is pinned into its right end. Toggled by
+   the compact-nav script below. Ported from mes.fm/math's version (see
+   its build.mjs) -- display-controls.js pins the A-/A+/moon buttons into its right end.
+
+   Hidden by default via the inline style="display:none" on the element
+   itself (not just this stylesheet's "display: none" below) -- some
+   browser extensions strip or neutralize cosmetic-looking CSS for
+   elements named "sticky-*"/"*-bar" (a common ad/cookie-bar filter
+   pattern), which left an earlier version's raw unstyled markup visible
+   above the real header on mes.fm/math. The inline attribute is a
+   fallback the JS clears itself, independent of this stylesheet
+   surviving intact. */
+#compact-nav {
+  position: fixed; top: 0; left: 0; right: 0; height: 52px; z-index: 15;
+  display: none; align-items: center; gap: 12px;
+  padding: 0 80px 0 12px; box-sizing: border-box;
+  background: #ffffff; border-bottom: 3px solid #1e7145;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+  transform: translateY(-110%); transition: transform 0.2s ease;
+}
+#compact-nav.is-visible { display: flex; }
+body.is-stuck #compact-nav { transform: none; }
+#compact-nav .compact-nav-logo { display: block; width: 32px; height: 32px; border-radius: 6px; flex: 0 0 auto; }
+#compact-nav .compact-nav-title {
+  flex: 0 1 auto; min-width: 0; font-weight: 700; font-size: 1.05em; color: #1a1a1a;
+  text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#compact-nav .compact-nav-links { display: flex; flex: 1 1 0; min-width: 0; overflow: hidden; margin: 0 0 0 8px; padding: 0; list-style: none; }
+#compact-nav .compact-nav-links li { flex: 0 0 auto; }
+#compact-nav .compact-nav-links a { display: block; padding: 0 10px; line-height: 52px; font-size: 0.9em; color: #1e7145; text-decoration: none; white-space: nowrap; }
+#compact-nav .compact-nav-links a:hover { background: rgba(30,113,69,0.12); }
+body.is-stuck #navbar-button { position: fixed !important; top: 4px !important; right: 8px !important; display: flex; align-items: center; }
+body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
+@media (max-width: 700px) {
+  #compact-nav .compact-nav-title { display: none; }
+  #compact-nav .compact-nav-logo { width: 36px; height: 36px; }
+}
+@media (max-width: 480px) {
+  #compact-nav { padding-right: 70px; gap: 8px; }
+}
+
+	/* TOOL-DARK:START -- generated by add_tool_page_controls.py, do not edit */
+	body.dark-mode .page-content :where(div,span,p,li,ul,ol,h1,h2,h3,h4,h5,h6,td,th,label,summary,small,strong,b,em,i,code,pre,legend,figcaption,dl,dt,dd,blockquote,caption,cite,button,input,select,textarea){color:#d8d8d8}
+	body.dark-mode .page-content :where(sub,sup){color:inherit}
+	body.dark-mode .page-content :where([aria-pressed="true"],[aria-selected="true"],.tu-btn--primary) :where(small,span,b,strong){color:inherit}
+	body.dark-mode .page-content code{background-color:#33363d;color:#f0a8bd}
+	body.dark-mode .page-content .btn-default{background-color:#2e2e2e;background-image:none;color:#ddd;border-color:#555}
+	body.dark-mode .tu{--accent:#3ecc80;--accent-dark:#39d181}
+	body.dark-mode .tu h2{color:#d1d6dc;border-bottom:2px solid #1e412b}
+	body.dark-mode .tu h3{color:#d1d6dc}
+	body.dark-mode .tu-card{background:#1a1a1a;border:1px solid #28323e}
+	body.dark-mode .tu-card--tint{background:#1f2b24;border-color:#1e412b}
+	body.dark-mode .tu-field > label,body.dark-mode .tu-label{color:#9a9aa2}
+	body.dark-mode .tu-input,body.dark-mode .tu-select{border:1px solid #404a58;background:#1a1a1a;color:#dddddd}
+	body.dark-mode .tu-suffix span{color:#989ca4}
+	body.dark-mode .tu-btn{background:#1a1a1a}
+	body.dark-mode .tu-btn--ghost{border-color:#3a424d;color:#aaaaaa}
+	body.dark-mode .tu-btn--ghost:hover{background:#191c20;color:#dddddd;border-color:#3a424d}
+	body.dark-mode .tu-seg{border:1px solid #404a58;background:#1a1a1a}
+	body.dark-mode .tu-seg button{color:#aaaaaa;border-right:1px solid #28323e}
+	body.dark-mode .tu-seg button:hover{background:#16191d}
+	body.dark-mode .tu-chip{border:1px solid #3a424d;background:#1a1a1a;color:#aaaaaa}
+	body.dark-mode .tu-stat{background:#1a1a1a;border:1px solid #28323e}
+	body.dark-mode .tu-stat--hero{background:#1f2b24;border-color:#1e412b}
+	body.dark-mode .tu-stat__label{color:#9a9aa2}
+	body.dark-mode .tu-stat__value{color:#d1d6dc}
+	body.dark-mode .tu-stat__sub{color:#9a9ea4}
+	body.dark-mode .tu-pos{color:#7dde9d !important}
+	body.dark-mode .tu-neg{color:#e87973 !important}
+	body.dark-mode .tu-table th,body.dark-mode .tu-table td{border-bottom:1px solid #29323d;color:#cccccc}
+	body.dark-mode .tu-table th{color:#9a9da3;background:#1a1a1a}
+	body.dark-mode .tu-table tr.is-active td{background:#1f2b24}
+	body.dark-mode .tu-note{color:#9a9da3}
+	body.dark-mode .tu-toast{background:#3c4f67}
+	body.dark-mode .tu-seo{border-top:1px solid #333333}
+	body.dark-mode .tu-svg-line{stroke:#394a60}
+	body.dark-mode .tu-svg-text{fill:#cccccc}
+	body.dark-mode .tu-svg-grid{stroke:#28323e}
+	body.dark-mode .tu [data-names="0"] .rw-num,body.dark-mode .tu [data-table="1"] .rw-num{color:#999da3}
+	body.dark-mode .tu [data-table="1"] .rw-head{color:#9a9aa2;border-bottom:2px solid #2b323c}
+	body.dark-mode .tu [data-table="1"] .rw-row{border-bottom:1px solid #27313f}
+	body.dark-mode #xl.xl{--xl-acc:#3ecc80;--xl-acc2:#39d181;--xl-sel:rgba(62,204,128,0.12);--xl-selb:#3ecc80;--xl-noteink:#ffbc0a;--xl-err:#e23427;--xl-stale:#f88d11}
+	body.dark-mode #xl .xl-ch.is-hid,body.dark-mode #xl .xl-rh.is-hid{background-image:repeating-linear-gradient(135deg, transparent 0 4px, rgba(82,82,82,0.22) 4px 7px)}
+	body.dark-mode #xl .xl-c.f-fill{color:#eeeeee}
+	body.dark-mode #xl .xl-spill{border:2px solid #0a47c2}
+	body.dark-mode #xl .xl-clip{border:2px dashed #35ca7b}
+	body.dark-mode #xl .xl-tfb{border:1px solid rgba(51,51,51,0.70);background:rgba(26,26,26,0.92);color:#cccccc}
+	body.dark-mode #xl .xl-tfb.is-on{background:#413919}
+	body.dark-mode #xl .xl-mcx{background:rgba(82,82,82,0.55)}
+	body.dark-mode #xl .xl-pvwarn{color:#e1837a}
+	body.dark-mode #xl .xl-kbg{background:rgba(82,82,82,0.45)}
+	body.dark-mode #xl .xl-asw-k span{background:#1a1a1a}
+	body.dark-mode #xl .xl-pwbg{background:rgba(82,82,82,0.45)}
+	body.dark-mode #xl .xl-pwmsg.is-err{color:#e1837a}
+	body.dark-mode #xl .xl-pal button.xl-sw{border:1px solid rgba(76,76,76,0.25)}
+	body.dark-mode #xl .xl-c.lnk{color:#649df7}
+	/* TOOL-DARK:END */
+</style>
+<style>:root{--app-col:#217346;--app-bar:#f3f6f4;}
+body.dark-mode{--app-bar:#1f2421;}
+
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%;overflow:hidden;overscroll-behavior:none;}
+body,button,a,input,label,summary,select{touch-action:manipulation;}
+body{background:var(--app-bg,#f3f4f6);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;}
+body.dark-mode{background:var(--app-bgd,#16181d);color:#e6e9ee;}
+body.dark-mode :where(div,span,p,h1,h2,h3,h4,h5,h6,b,strong,em,small,label,ul,ol,li,dl,dt,dd,table,thead,tbody,tr,td,th,caption,i,u,blockquote,article,section,legend,figcaption){color:inherit;}
+:root{--st:max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px));--sb:max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px));
+  --sl:max(env(safe-area-inset-left,0px),var(--safe-area-inset-left,0px));--sr:max(env(safe-area-inset-right,0px),var(--safe-area-inset-right,0px));}
+html.kb{--sb:0px;}
+#app-main{position:fixed;left:0;right:0;top:var(--app-t,0px);height:var(--app-h,100dvh);padding:var(--st) var(--sr) var(--sb) var(--sl);display:flex;flex-direction:column;background:var(--app-bar);}
+#app-main>.tu{flex:1 1 0;min-height:0;min-width:0;width:100%;max-width:none;margin:0 !important;padding:0;}
+#menu-btn{flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:0;border-radius:10px;background:var(--app-col);color:#fff;cursor:pointer;-webkit-appearance:none;}
+#menu-btn svg{width:22px;height:22px;stroke:#fff;}
+#menu{position:fixed;left:50%;transform:translateX(-50%);bottom:0;z-index:2147483601;width:min(30em,100vw);background:#fff;color:#222;border-radius:16px 16px 0 0;box-shadow:0 -6px 28px rgba(0,0,0,.3);
+  padding:.5em 0 calc(var(--sb) + .6em);display:none;max-height:calc(100dvh - var(--st) - 20px);overflow:auto;overscroll-behavior:contain;}
+body.dark-mode #menu{background:#23262d;color:#e9ecf1;}
+#menu.open{display:block;}
+#menu .h{display:flex;align-items:center;gap:.7em;padding:.6em 1.1em .7em;} #menu .h img{width:40px;height:40px;border-radius:9px;flex:none;}
+#menu .h b{display:block;font-size:1.1em;} #menu .h span{display:block;font-size:.85em;color:#5d6675;} body.dark-mode #menu .h span{color:#a9b1be;}
+#menu a,#menu label.r,#menu button.r{display:flex;align-items:center;justify-content:space-between;gap:1em;width:100%;box-sizing:border-box;padding:.78em 1.1em;color:inherit;font:inherit;font-weight:600;text-align:left;text-decoration:none;border:0;border-top:1px solid #e7eaef;background:none;font-size:1em;}
+body.dark-mode #menu a,body.dark-mode #menu label.r,body.dark-mode #menu button.r{border-top-color:#383d47;color:#e9ecf1;}
+#menu a:hover{color:inherit;}
+#menu select{font:inherit;font-weight:400;padding:.35em .6em;border-radius:8px;border:1px solid #b9c0ca;background:#fff;color:#222;} body.dark-mode #menu select{background:#15171c;color:#e9ecf1;border-color:#4a505c;}
+#menu p{margin:0;padding:.8em 1.1em .3em;font-size:.86em;line-height:1.45;color:#5d6675;border-top:1px solid #e7eaef;} body.dark-mode #menu p{color:#a9b1be;border-top-color:#383d47;}
+#menu-scrim{position:fixed;inset:0;z-index:2147483600;display:none;background:rgba(0,0,0,.45);} #menu-scrim.open{display:block;}
+.app-toast{position:fixed;z-index:2147483647;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + 5em);background:#22252b;color:#fff !important;padding:.7em 1.1em;border-radius:10px;max-width:90vw;font-size:.92em;box-shadow:0 4px 16px rgba(0,0,0,.35);}
+.tu-toast{z-index:2147483647 !important;bottom:calc(var(--sb) + 5em) !important;}
+#as-scrim{position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;}
+#as-box{background:#fff;color:#222;width:min(30em,100%);max-height:100%;overflow:auto;border-radius:16px 16px 0 0;padding:.6em .7em calc(var(--sb) + .8em);}
+body.dark-mode #as-box{background:#23262d;color:#e9ecf1;}
+#as-box .t{font-size:.88em;color:#5d6675;text-align:center;padding:.4em .5em .7em;word-break:break-all;} body.dark-mode #as-box .t{color:#a9b1be;}
+#as-box button{display:block;width:100%;margin:.35em 0;padding:.8em;border-radius:12px;border:0;font:inherit;font-weight:700;font-size:1.02em;background:#eceef2;color:#22262e;}
+#as-box button.p{background:var(--app-col);color:#fff;}
+body.dark-mode #as-box button{background:#343944;color:#e9ecf1;} body.dark-mode #as-box button.p{background:var(--app-col);color:#fff;}
+@media (max-height:480px){#as-box button{margin:.22em 0;padding:.55em;}#as-box .t{padding:.1em .5em .3em;}#menu a,#menu label.r,#menu button.r{padding:.5em 1.1em;}}
+html.is-print,html.is-print body{height:auto !important;overflow:visible !important;background:#fff !important;} html.is-print #app-main{position:static;height:auto;display:block;padding:0;background:#fff;}
+/* phones zoom the page in when a box with small text gets the cursor */
+html.is-ios :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea){font-size:max(16px,1em);}
+
+
+#xl{display:flex;flex-direction:column;}
+#xl .xl-app{flex:1 1 0;min-height:0;border:0;border-radius:0;}
+#xl .xl-grid{flex:1 1 0;height:auto !important;min-height:0;}
+#xl-pv,#xl-theme,#xl-autosave,#xl-keys,#xl .mes-grip,#xl [data-save=link],#xl [data-ca] small:not(.k),#xl .xl-drop-ic{display:none !important;}
+#xl .xl-top{flex:none;} #xl .xl-top .xl-dd{margin-left:auto;order:1;}
+#xl .xl-drop{cursor:default;}
+#xl .xl-scroll{-webkit-overflow-scrolling:touch;overscroll-behavior:none;}
+@media (max-width:760px){
+  #xl .xl-bar{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;} #xl .xl-bar>*{flex:none;} #xl .xl-bar .xl-grow{display:none;} #xl .xl-bar::-webkit-scrollbar{display:none;}
+  #xl :is(.xl-bar,.xl-top) .xl-menu{position:fixed;left:10px !important;right:10px;top:auto !important;bottom:calc(var(--sb) + 10px);width:auto;max-height:70%;overflow:auto;z-index:80;}
+  #xl .xl-fname{order:0;flex:1 1 0;min-width:0;} #xl .xl-ftabs{order:5;} #xl .xl-find{flex-basis:auto;}
+}
+@media (max-height:480px){#xl .xl-bar{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;} #xl .xl-bar>*{flex:none;} #xl .xl-bar .xl-grow{display:none;} #xl .xl-bar::-webkit-scrollbar{display:none;}
+  #xl :is(.xl-bar,.xl-top) .xl-menu{position:fixed;left:auto !important;right:10px;top:10px !important;bottom:auto;width:min(420px,90vw);max-height:calc(100% - 20px);overflow:auto;z-index:80;} #xl .xl-find{flex-basis:auto;}
+  #xl .xl-top,#xl .xl-bar,#xl .xl-fx{padding-top:2px;padding-bottom:2px;} #xl .xl-btn,#xl .xl-ib{min-height:34px;} #xl .xl-status{display:none;} html.kb #xl :is(.xl-top,.xl-bar,.xl-sheets){display:none;}}
+html.kb #xl .xl-status{display:none;}
+</style>
+</head>
+<body class="app-sheets">
+<main id="app-main">
+<div class="tu xl" id="xl">
+		<div class="xl-app" id="xl-app">
+			<div class="xl-top">
+				<button type="button" id="menu-btn" aria-label="App menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><button type="button" class="xl-btn xl-btn--primary" id="xl-open" title="Open a spreadsheet (Ctrl+O)">Open</button>
+				<button type="button" class="xl-btn" id="xl-new" title="Start a new blank spreadsheet">New</button>
+				<input type="file" id="xl-input" multiple accept=".xlsx,.xlsm,.xltx,.xltm,.xlsb,.xls,.ods,.fods,.csv,.tsv,.tab,.txt,.numbers,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,application/vnd.oasis.opendocument.spreadsheet,text/csv,text/tab-separated-values" hidden>
+				<button type="button" class="xl-asw" id="xl-autosave" role="switch" aria-checked="false" title="AutoSave: keep this spreadsheet saved to its file by itself, like Excel's AutoSave"><span class="xl-asw-t">AutoSave</span><span class="xl-asw-k" aria-hidden="true"><span></span></span></button>
+				<span class="xl-fname" id="xl-fname" title="">No file open</span>
+				<div class="xl-ftabs" id="xl-ftabs" role="tablist" aria-label="Open spreadsheets" hidden></div>
+				<span class="xl-grow"></span>
+				<span class="xl-pv" id="xl-pv"></span>
+				<button type="button" class="xl-btn xl-theme" id="xl-theme" title="Switch between light and dark" aria-label="Switch between light and dark">&#9790;</button>
+			</div>
+			<div class="xl-bar" id="xl-bar" role="toolbar" aria-label="Spreadsheet tools">
+				<button type="button" class="xl-ib" id="xl-undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>&#8630;</button>
+				<button type="button" class="xl-ib" id="xl-redo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>&#8631;</button>
+				<span class="xl-sep"></span>
+				<div class="xl-dd">
+					<button type="button" class="xl-btn" id="xl-editm" aria-haspopup="true" aria-expanded="false" title="Cut, copy, paste, clear and fill (or right-click a cell)">Edit &#9662;</button>
+					<div class="xl-menu" id="xl-editmenu" hidden role="menu">
+						<button type="button" role="menuitem" data-ca="cut"><b>Cut</b><small>Ctrl+X</small></button>
+						<button type="button" role="menuitem" data-ca="copy"><b>Copy</b><small>Ctrl+C</small></button>
+						<button type="button" role="menuitem" data-ca="paste"><b>Paste</b><small>Ctrl+V</small></button>
+						<button type="button" role="menuitem" data-ca="pastev"><b>Paste values only</b><small>no formulas or formats</small></button>
+						<button type="button" role="menuitem" data-ca="clear"><b>Clear contents</b><small>Delete</small></button>
+						<button type="button" role="menuitem" data-ca="filld"><b>Fill down</b><small>Ctrl+D</small></button>
+						<button type="button" role="menuitem" data-ca="fillr"><b>Fill right</b><small>Ctrl+R</small></button>
+						<button type="button" role="menuitem" data-ca="edit"><b>Edit the cell</b><small>F2 or double-click</small></button>
+						<button type="button" role="menuitem" data-ca="fitr"><b>AutoFit row height</b><small>selected rows, or the whole table the cursor is in</small></button>
+						<button type="button" role="menuitem" data-ca="fitc"><b>AutoFit column width</b><small>selected columns, or the whole table</small></button>
+						<button type="button" role="menuitem" data-ca="fitrs"><b>AutoFit all rows of the sheet</b><small>row heights fit the text</small></button>
+						<button type="button" role="menuitem" data-ca="fitcs"><b>AutoFit all columns of the sheet</b><small>widths fit the longest text</small></button>
+						<button type="button" role="menuitem" data-ca="all"><b>Select all</b><small>Ctrl+A</small></button>
+						<button type="button" role="menuitem" data-ca="find"><b>Find</b><small>Ctrl+F</small></button>
+					</div>
+				</div>
+				<div class="xl-dd">
+					<button type="button" class="xl-btn" id="xl-rcbtn" aria-haspopup="true" aria-expanded="false" title="Add or delete rows and columns">Rows &amp; columns &#9662;</button>
+					<div class="xl-menu" id="xl-rcmenu" hidden role="menu">
+						<button type="button" role="menuitem" data-rc="row-above"><b>Insert row above</b><small>Ctrl+Shift+= with a row selected</small></button>
+						<button type="button" role="menuitem" data-rc="row-below"><b>Insert row below</b></button>
+						<button type="button" role="menuitem" data-rc="row-del"><b>Delete selected rows</b><small>Ctrl+-</small></button>
+						<button type="button" role="menuitem" data-rc="col-left"><b>Insert column left</b></button>
+						<button type="button" role="menuitem" data-rc="col-right"><b>Insert column right</b></button>
+						<button type="button" role="menuitem" data-rc="col-del"><b>Delete selected columns</b></button>
+						<button type="button" role="menuitem" data-rc="sheet-add"><b>Add a sheet</b></button>
+						<button type="button" role="menuitem" data-rc="sheet-ren"><b>Rename this sheet</b><small>or double-click its tab</small></button>
+						<button type="button" role="menuitem" data-rc="sheet-del"><b>Delete this sheet</b></button>
+					</div>
+				</div>
+				<div class="xl-dd">
+					<button type="button" class="xl-btn" id="xl-insbtn" aria-haspopup="true" aria-expanded="false" title="Insert a table or a chart from the selected cells, or fill cells">Insert &#9662;</button>
+					<div class="xl-menu" id="xl-insmenu" hidden role="menu">
+						<button type="button" role="menuitem" data-ins="table"><b>Table</b><small>banded rows with sort / filter arrows, from the selected cells</small></button>
+						<button type="button" role="menuitem" data-ins="pivot"><b>PivotTable</b><small>add up the data of a table or the selected cells, on a new sheet</small></button>
+						<button type="button" role="menuitem" data-ins="chart:column"><b>Column chart</b><small>from the selected cells</small></button>
+						<button type="button" role="menuitem" data-ins="chart:bar"><b>Bar chart</b></button>
+						<button type="button" role="menuitem" data-ins="chart:line"><b>Line chart</b></button>
+						<button type="button" role="menuitem" data-ins="chart:pie"><b>Pie chart</b></button>
+						<button type="button" role="menuitem" data-ins="chart:scatter"><b>Scatter chart</b><small>first column = x</small></button>
+						<button type="button" role="menuitem" data-ins="chart:area"><b>Area chart</b></button>
+						<button type="button" role="menuitem" data-ins="fill-down"><b>Fill down</b><small>Ctrl+D (drag the square at the corner of a selection to fill)</small></button>
+						<button type="button" role="menuitem" data-ins="fill-right"><b>Fill right</b><small>Ctrl+R</small></button>
+					</div>
+				</div>
+				<button type="button" class="xl-btn xl-pvbtn" id="xl-pvbtn" hidden title="Fields, sort, filters and layout of this pivot table">&#9638; PivotTable</button>
+				<button type="button" class="xl-ib xl-ib--txt" id="xl-sasc" title="Sort the rows by the selected column, A to Z / smallest first (only the view: the file is not changed)">A&#8595;Z</button>
+				<button type="button" class="xl-ib xl-ib--txt" id="xl-sdesc" title="Sort by the selected column, Z to A / largest first">Z&#8595;A</button>
+				<button type="button" class="xl-ib xl-ib--txt" id="xl-filt" aria-pressed="false" title="Filter the rows by a column (only the view)">&#9660; <span class="xl-lbl">Filter</span></button>
+				<div class="xl-dd">
+					<button type="button" class="xl-ib xl-ib--txt" id="xl-hdr" aria-pressed="true" aria-haspopup="true" aria-expanded="false" title="Freeze panes: keep rows at the top and columns at the left while scrolling (frozen rows also stay out of sorting)">&#9776; <span class="xl-lbl" id="xl-frzl">Freeze</span> &#9662;</button>
+					<div class="xl-menu" id="xl-frzmenu" hidden role="menu">
+						<button type="button" role="menuitem" data-frz="top"><b>Freeze top row</b><small>row 1 stays at the top and out of sorting</small></button>
+						<button type="button" role="menuitem" data-frz="col"><b>Freeze first column</b></button>
+						<button type="button" role="menuitem" data-frz="sel"><b>Freeze panes at the selected cell</b><small>rows above it and columns left of it</small></button>
+						<button type="button" role="menuitem" data-frz="file" id="xl-frzfile" hidden><b>As in the file</b><small></small></button>
+						<button type="button" role="menuitem" data-frz="none"><b>Unfreeze</b></button>
+					</div>
+				</div>
+				<button type="button" class="xl-ib xl-ib--txt" id="xl-gridbtn" aria-pressed="true" title="Show or hide the gridlines of this sheet (saved in the file, like Excel's View &gt; Gridlines)">&#9638; <span class="xl-lbl">Gridlines</span></button>
+				<button type="button" class="xl-ib xl-ib--txt" id="xl-hid" aria-pressed="false" hidden>&#9680; <span class="xl-lbl">Hidden: <span id="xl-hidn"></span></span></button>
+				<button type="button" class="xl-ib xl-ib--txt" id="xl-objbtn" aria-pressed="true" hidden title="Show or hide the charts and pictures of this sheet">&#128200; <span class="xl-lbl">Charts</span></button>
+				<span class="xl-sep"></span>
+				<div class="xl-find">
+					<input type="search" class="xl-in" id="xl-q" placeholder="Find in sheet" aria-label="Find in this sheet" autocomplete="off">
+					<button type="button" class="xl-ib" id="xl-qprev" title="Previous match (Shift+Enter)" aria-label="Previous match">&#8593;</button>
+					<button type="button" class="xl-ib" id="xl-qnext" title="Next match (Enter)" aria-label="Next match">&#8595;</button>
+					<span class="xl-qn" id="xl-qn" aria-live="polite"></span>
+				</div>
+				<span class="xl-grow"></span>
+				<button type="button" class="xl-btn" id="xl-keys" title="Keyboard shortcuts: see them and change them" aria-haspopup="dialog">&#9000;&#xFE0E; <span class="xl-lbl">Keys</span></button>
+				<button type="button" class="xl-btn" id="xl-print" title="Print this sheet, or choose Save as PDF in the print window (Ctrl+P)">Print / PDF</button>
+				<div class="xl-dd">
+					<button type="button" class="xl-btn xl-btn--primary" id="xl-save" aria-haspopup="true" aria-expanded="false" title="Save (Ctrl+S)">Save &#9662;</button>
+					<div class="xl-menu xl-menu--r" id="xl-savemenu" hidden role="menu">
+						<button type="button" role="menuitem" data-save="link"><b>&#128190; Save to a file and keep it saved</b><small>pick a folder (OneDrive, Dropbox, iCloud...): changes are saved there by themselves</small></button>
+						<button type="button" role="menuitem" data-save="xlsx"><b>Excel workbook (.xlsx)</b><small>all sheets, formulas and number formats</small></button>
+						<button type="button" role="menuitem" data-save="xlsm" id="xl-save-xlsm" hidden><b>Workbook with macros (.xlsm)</b><small>keeps the file's macros</small></button>
+						<button type="button" role="menuitem" data-save="ods"><b>OpenDocument (.ods)</b><small>for LibreOffice</small></button>
+						<button type="button" role="menuitem" data-save="csv"><b>CSV of this sheet (.csv)</b><small>values as shown, comma separated</small></button>
+						<button type="button" role="menuitem" data-save="tsv"><b>Tab separated (.tsv)</b><small>this sheet</small></button>
+						<button type="button" role="menuitem" data-save="pw" id="xl-save-pw"><b>&#128274;&#xFE0E; <span id="xl-pwlab">Add a password</span></b><small id="xl-pwsub">.xlsx files you save then ask for it to open, in Excel too</small></button>
+						<button type="button" role="menuitem" data-save="hist"><b>&#128339; Version history</b><small>earlier saved versions: look at one or go back to it</small></button>
+						<button type="button" role="menuitem" data-save="orig" id="xl-save-orig"><b>Original file</b><small>exactly as you opened it</small></button>
+					</div>
+				</div>
+			</div>
+			<div class="xl-bar xl-fbar" id="xl-fbar" role="toolbar" aria-label="Cell formatting">
+				<button type="button" class="xl-ib xl-painter" id="xl-painter" aria-pressed="false" title="Format Painter: copy the formatting of the selected cells, then click or drag over other cells. Double-click to keep it on for several places (Esc stops)." aria-label="Format Painter"><svg class="xl-brush" viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(45 12 12)"><path d="M10.4 1.6h3.2a1.2 1.2 0 0 1 1.2 1.2V9H9.2V2.8a1.2 1.2 0 0 1 1.2-1.2z" fill="#fff" stroke="#3d3d3d" stroke-width="1.3"/><path d="M6 9h12v4H6z" fill="#8d99a6" stroke="#3d3d3d" stroke-width="1.3" stroke-linejoin="round"/><path d="M6 13h12v8.2l-2.4-1.5-2.1 2.3-2.2-2-2.3 1.7L6 20.300z" fill="#f6c343" stroke="#3d3d3d" stroke-width="1.3" stroke-linejoin="round"/><path d="M9.300 15v3M12.200 15v3.200M15 15v2.800" stroke="#a87708" stroke-width="1.100" stroke-linecap="round"/></g></svg></button>
+				<span class="xl-sep"></span>
+				<select class="xl-in xl-ffont" id="xl-ffont" aria-label="Font" title="Font"></select>
+				<input type="text" class="xl-in xl-fsz" id="xl-fsz" list="xl-fszl" inputmode="decimal" aria-label="Font size" title="Font size" autocomplete="off">
+				<datalist id="xl-fszl"><option value="8"><option value="9"><option value="10"><option value="11"><option value="12"><option value="14"><option value="16"><option value="18"><option value="20"><option value="24"><option value="28"><option value="36"></datalist>
+				<button type="button" class="xl-ib" data-fx="szup" title="Bigger text" aria-label="Bigger text">A<sup>+</sup></button>
+				<button type="button" class="xl-ib" data-fx="szdn" title="Smaller text" aria-label="Smaller text">A<sup>&minus;</sup></button>
+				<span class="xl-sep"></span>
+				<button type="button" class="xl-ib xl-fb" data-fx="b" aria-pressed="false" title="Bold (Ctrl+B)" aria-label="Bold"><b>B</b></button>
+				<button type="button" class="xl-ib xl-fb" data-fx="i" aria-pressed="false" title="Italic (Ctrl+I)" aria-label="Italic"><i>I</i></button>
+				<button type="button" class="xl-ib xl-fb" data-fx="u" aria-pressed="false" title="Underline (Ctrl+U)" aria-label="Underline"><u>U</u></button>
+				<button type="button" class="xl-ib xl-fb" data-fx="s" aria-pressed="false" title="Strikethrough" aria-label="Strikethrough"><s>S</s></button>
+				<div class="xl-dd xl-split">
+					<button type="button" class="xl-ib xl-cbtn" data-fx="color" title="Font colour" aria-label="Font colour"><span class="xl-cA">A</span><span class="xl-cbar" id="xl-fcolbar"></span></button><button type="button" class="xl-ib xl-cdd" data-pal="color" aria-haspopup="true" aria-expanded="false" title="Choose the font colour" aria-label="Choose the font colour">&#9662;</button>
+				</div>
+				<div class="xl-dd xl-split">
+					<button type="button" class="xl-ib xl-cbtn" data-fx="fill" title="Fill colour" aria-label="Fill colour"><span class="xl-cA">&#9638;&#xFE0E;</span><span class="xl-cbar" id="xl-fillbar"></span></button><button type="button" class="xl-ib xl-cdd" data-pal="fill" aria-haspopup="true" aria-expanded="false" title="Choose the fill colour" aria-label="Choose the fill colour">&#9662;</button>
+				</div>
+				<div class="xl-dd">
+					<button type="button" class="xl-ib" id="xl-bdbtn" aria-haspopup="true" aria-expanded="false" title="Borders" aria-label="Borders"><span class="xl-bdico"></span>&#9662;</button>
+					<div class="xl-menu" id="xl-bdmenu" hidden role="menu">
+						<button type="button" role="menuitem" data-bd="bottom"><b>Bottom border</b></button>
+						<button type="button" role="menuitem" data-bd="top"><b>Top border</b></button>
+						<button type="button" role="menuitem" data-bd="left"><b>Left border</b></button>
+						<button type="button" role="menuitem" data-bd="right"><b>Right border</b></button>
+						<button type="button" role="menuitem" data-bd="all"><b>All borders</b></button>
+						<button type="button" role="menuitem" data-bd="outside"><b>Outside borders</b></button>
+						<button type="button" role="menuitem" data-bd="thick"><b>Thick outside borders</b></button>
+						<button type="button" role="menuitem" data-bd="dbottom"><b>Double bottom border</b></button>
+						<button type="button" role="menuitem" data-bd="tbottom"><b>Thick bottom border</b></button>
+						<button type="button" role="menuitem" data-bd="none"><b>No border</b></button>
+					</div>
+				</div>
+				<span class="xl-sep"></span>
+				<button type="button" class="xl-ib xl-fb" data-fx="ha:left" aria-pressed="false" title="Align left" aria-label="Align left"><span class="xl-al xl-al--l"></span></button>
+				<button type="button" class="xl-ib xl-fb" data-fx="ha:center" aria-pressed="false" title="Centre" aria-label="Centre"><span class="xl-al xl-al--c"></span></button>
+				<button type="button" class="xl-ib xl-fb" data-fx="ha:right" aria-pressed="false" title="Align right" aria-label="Align right"><span class="xl-al xl-al--r"></span></button>
+				<button type="button" class="xl-ib xl-fb" data-fx="va:top" aria-pressed="false" title="Top align" aria-label="Top align"><span class="xl-va xl-va--t"></span></button>
+				<button type="button" class="xl-ib xl-fb" data-fx="va:center" aria-pressed="false" title="Middle align" aria-label="Middle align"><span class="xl-va xl-va--m"></span></button>
+				<button type="button" class="xl-ib xl-fb" data-fx="va:bottom" aria-pressed="false" title="Bottom align" aria-label="Bottom align"><span class="xl-va xl-va--b"></span></button>
+				<button type="button" class="xl-ib xl-ib--txt xl-fb" data-fx="wrap" aria-pressed="false" title="Wrap text: show long text on several lines in the cell">&#8629;&#xFE0E; <span class="xl-lbl">Wrap</span></button>
+				<button type="button" class="xl-ib xl-ib--txt xl-fb" data-fx="merge" aria-pressed="false" title="Merge &amp; Centre: join the selected cells into one (click again to unmerge)">&#8676;&#8677; <span class="xl-lbl">Merge</span></button>
+				<span class="xl-sep"></span>
+				<select class="xl-in xl-fnf" id="xl-fnf" aria-label="Number format" title="Number format">
+					<option value="General">General</option><option value="#,##0.00">Number</option><option value="&quot;$&quot;#,##0.00">Currency</option><option value="_(&quot;$&quot;* #,##0.00_);_(&quot;$&quot;* (#,##0.00);_(&quot;$&quot;* &quot;-&quot;??_);_(@_)">Accounting</option>
+					<option value="m/d/yyyy">Short date</option><option value="dddd, mmmm d, yyyy">Long date</option><option value="d-mmm-yy">Date 15-Jun-26</option><option value="d-mmm-yyyy">Date 15-Jun-2026</option><option value="yyyy-mm-dd">Date 2026-06-15</option>
+					<option value="h:mm:ss AM/PM">Time</option><option value="h:mm">Time 13:30</option><option value="0.00%">Percentage</option><option value="# ?/?">Fraction</option><option value="0.00E+00">Scientific</option><option value="@">Text</option>
+				</select>
+				<button type="button" class="xl-ib" data-fx="cur" title="Currency format" aria-label="Currency format">$</button>
+				<button type="button" class="xl-ib" data-fx="pct" title="Percent format" aria-label="Percent format">%</button>
+				<button type="button" class="xl-ib" data-fx="comma" title="Thousands separator" aria-label="Thousands separator">,</button>
+				<button type="button" class="xl-ib xl-ib--txt" data-fx="dec+" title="More decimals" aria-label="More decimals">.0&#8594;.00</button>
+				<button type="button" class="xl-ib xl-ib--txt" data-fx="dec-" title="Fewer decimals" aria-label="Fewer decimals">.00&#8594;.0</button>
+				<span class="xl-sep"></span>
+				<button type="button" class="xl-ib xl-ib--txt" data-fx="clear" title="Clear formats: back to plain cells (the values stay)">&#10006;&#xFE0E; <span class="xl-lbl">Clear formats</span></button>
+				<div class="xl-menu xl-pal" id="xl-pal" hidden role="dialog" aria-label="Colours"></div>
+			</div>
+			<div class="xl-filter" id="xl-filterbar" hidden>
+				<span class="xl-ftitle">Filter</span>
+				<select class="xl-in xl-sel" id="xl-fcol" aria-label="Column to filter"></select>
+				<select class="xl-in xl-sel" id="xl-fop" aria-label="Condition">
+					<option value="contains">contains</option><option value="notcontains">does not contain</option><option value="eq">equals</option><option value="neq">is not</option>
+					<option value="begins">begins with</option><option value="ends">ends with</option><option value="gt">&gt;</option><option value="ge">&ge;</option><option value="lt">&lt;</option><option value="le">&le;</option>
+					<option value="blank">is empty</option><option value="notblank">is not empty</option>
+				</select>
+				<input type="text" class="xl-in" id="xl-fval" placeholder="value" aria-label="Filter value" autocomplete="off">
+				<button type="button" class="xl-btn" id="xl-fadd">Add filter</button>
+				<span class="xl-fchips" id="xl-fchips"></span>
+				<button type="button" class="xl-link" id="xl-fclear">Clear sort and filters</button>
+			</div>
+			<div class="xl-fx">
+				<input type="text" class="xl-in xl-namebox" id="xl-name" aria-label="Cell address (type one to jump)" title="Type a cell address such as B12 and press Enter" autocomplete="off" spellcheck="false" value="A1">
+				<span class="xl-fxlbl" aria-hidden="true">f<i>x</i></span>
+				<textarea rows="1" wrap="off" class="xl-in xl-fxin" id="xl-fxin" aria-label="Cell contents or formula" autocomplete="off" spellcheck="false" placeholder="Select a cell, then type here or in the cell"></textarea>
+				<button type="button" class="xl-ib xl-ib--txt xl-editbtn" id="xl-editbtn" title="Edit the selected cell (F2)">&#9998; <span class="xl-lbl">Edit</span></button>
+			</div>
+			<div class="xl-note" id="xl-note" hidden role="status"></div>
+			<div class="xl-grid" id="xl-grid">
+				<div class="xl-corner" id="xl-corner" title="Select the whole sheet"></div>
+				<div class="xl-colh" id="xl-colh"><div class="xl-colh-in" id="xl-colh-in"></div><div class="xl-colhf" id="xl-colhf"></div></div>
+				<div class="xl-frzh" id="xl-frzh"></div>
+				<div class="xl-frzc" id="xl-frzc"></div>
+				<div class="xl-frz" id="xl-frz"><div class="xl-frz-in" id="xl-frz-in"></div></div>
+				<div class="xl-fcols" id="xl-fcols"><div class="xl-fcol-in" id="xl-fcol-in"></div></div>
+				<div class="xl-rowh" id="xl-rowh"><div class="xl-rowh-in" id="xl-rowh-in"></div></div>
+				<div class="xl-scroll" id="xl-scroll" tabindex="0" role="grid" aria-label="Spreadsheet cells" aria-readonly="false">
+					<div class="xl-sizer" id="xl-sizer"><div class="xl-cells" id="xl-cells"></div><div class="xl-objs" id="xl-objs"></div></div>
+				</div>
+				<textarea class="xl-ed" id="xl-ed" hidden spellcheck="false" aria-label="Edit cell"></textarea>
+				<div class="xl-empty" id="xl-empty">
+					<div class="xl-drop" id="xl-drop" tabindex="0" role="button" aria-label="Open a spreadsheet">
+						<div class="xl-drop-ic" aria-hidden="true"><span>A</span><span>B</span><span>C</span><span>1</span><span></span><span></span><span>2</span><span></span><span></span></div>
+						<div class="xl-drop-t">Open or start a spreadsheet</div>
+						<div class="xl-drop-s">.xlsx, .xlsm, .xls, .ods, .csv or .tsv. From another app (Files, Mail...), use <b>Share</b> or <b>Open with</b> and pick MES Sheets.</div>
+						<div class="xl-drop-b"><button type="button" class="xl-btn xl-btn--primary xl-big" id="xl-e-open">Open a spreadsheet</button> <button type="button" class="xl-btn xl-big" id="xl-e-new">New blank sheet</button></div>
+						<p class="xl-priv">Private: the file is read and shown by your device. Nothing is uploaded.</p>
+					</div>
+					<div class="xl-recent" id="xl-recent" hidden>
+						<div class="xl-recent-h"><b>Recent files</b> <span class="xl-recent-s">kept on this device only</span> <button type="button" class="xl-link" id="xl-rclear">Forget all</button></div>
+						<div id="xl-rlist"></div>
+					</div>
+					<label class="xl-chk xl-remember"><input type="checkbox" id="xl-remember"> Remember files I open here and keep my edits (in this device only)</label>
+				</div>
+			</div>
+			<div class="xl-sheets" id="xl-sheets">
+				<div class="xl-stabs" id="xl-stabs" role="tablist" aria-label="Sheets"></div>
+				<button type="button" class="xl-ib xl-shid" id="xl-shid" hidden></button>
+				<button type="button" class="xl-ib" id="xl-sadd" title="Add a sheet" aria-label="Add a sheet">+</button>
+				<div class="xl-zoom" id="xl-zoom" role="group" aria-label="Zoom">
+					<button type="button" class="xl-ib" id="xl-zout" title="Zoom out (Ctrl + minus, or Ctrl + mouse wheel)" aria-label="Zoom out">&minus;</button>
+					<input type="range" id="xl-zr" min="25" max="400" step="5" value="100" aria-label="Zoom">
+					<button type="button" class="xl-ib xl-zpct" id="xl-zpct" title="Back to 100%">100%</button>
+					<button type="button" class="xl-ib" id="xl-zin" title="Zoom in (Ctrl + plus, or Ctrl + mouse wheel)" aria-label="Zoom in">+</button>
+				</div>
+			</div>
+			<div class="xl-status" id="xl-status" aria-live="polite"></div>
+		</div>
+		
+
+		
+	</div>
+	
+	                                    
+</main>
+<div id="menu-scrim"></div>
+<nav id="menu" aria-label="App menu">
+  <div class="h"><img src="img/logo.png" alt=""><div><b>MES Sheets</b><span>Version 1.0 &middot; Math Easy Solutions</span></div></div>
+  
+  <label class="r">Look <select id="app-look"><option value="auto">Follow the phone</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+  <a href="https://mes.fm/excel" target="_blank" rel="noopener">MES Sheets on the web</a>
+  <a href="https://mes.fm/contact" target="_blank" rel="noopener">Contact us</a>
+  <a href="https://mes.fm/privacy-policy#sheets-app" target="_blank" rel="noopener">Privacy Policy</a>
+  <p><b>Your spreadsheets stay on this device.</b> They are opened, worked out, changed and saved here. Nothing is uploaded. No account, no ads, no tracking.</p>
+</nav>
+<script>window.MESAPP={name:"MES Sheets",folder:"MES Sheets",input:"xl-input",back:function(){var m=[].filter.call(document.querySelectorAll("#xl .xl-menu"),function(x){return !x.hidden&&x.offsetParent!==null});if(m.length){document.body.click();document.dispatchEvent(new PointerEvent("pointerdown",{bubbles:true}));return true}var o=document.querySelector("#xl .xl-pwbg,#xl [role=dialog]:not([hidden]):not(.xl-menu)");if(o&&o.offsetParent!==null){document.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true}));return true}return false}};</script>
+<script src="js/native.js"></script>
+<script src="js/excel.js"></script>
+<script>document.querySelector("#xl .xl-top").appendChild(document.getElementById("xl-save").parentNode);</script>
+<script src="js/app-update.js" data-app="sheets" data-ios="6851542807" data-android="fm.mes.sheets" data-v-ios="1.0" data-v-android="1.0" data-code-android="1"></script>
+</body>
+</html>
