@@ -5,13 +5,22 @@
   <link>https://mes.fm</link>
   <description>New calculators, tools, posts, livestreams and videos from MES.</description>
   <language>en</language>
-  <lastBuildDate>Wed, 23 Dec 2026 20:58:19 GMT</lastBuildDate>
+  <lastBuildDate>Thu, 24 Dec 2026 06:45:11 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/everything.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>Everything new on MES</title><link>https://mes.fm</link></image>
   <podcast:guid>03507b1a-39b2-589d-a981-78282814b3f3</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Metronome</title>
+    <link>https://mes.fm/metronome</link>
+    <guid isPermaLink="true">https://mes.fm/metronome</guid>
+    <pubDate>Thu, 24 Dec 2026 06:45:11 GMT</pubDate>
+    <category>Tools</category>
+    <description>A steady beat from 20 to 300, tap tempo, any time signature, accents, swing, a speed trainer and silent bars.</description>
+    <media:thumbnail url="https://mes.fm/img/metronome-logo.png"/>
+  </item>
   <item>
     <title>Avatar Maker</title>
     <link>https://mes.fm/avatar</link>
@@ -722,15 +731,6 @@
     <category>Hutchison Effect</category>
     <description>In this video I have uploaded a rare 2007 look inside John Hutchison&#x27;s Vancouver, Canada apartment which also shows him operating his military equipment for…</description>
     <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23tmDmbgyv1LY3k8wTyjK7GrHPWrXg1qTKniFjcwRGgLDxc8Y8oYEhyFzNA7mL6EURtyC.jpeg"/>
-  </item>
-  <item>
-    <title>Thomas Bearden explains the Hutchison Effect via Scalar Interferometry</title>
-    <link>https://mes.fm/bearden-scalar-interferometry</link>
-    <guid isPermaLink="true">https://mes.fm/bearden-scalar-interferometry</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>Hutchison Effect</category>
-    <description>AMAZING April 24, 1984 report by Thomas E. Bearden titled Star Wars Now! The Bohm Aharonov Effect, Scalar Interferometry, and Soviet Weaponization!</description>
-    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/Ep5oc2Fz96HEDqCL67g6QFCAFBFWVbA8L1Qk3RazjrwYGTcbezwqktSdt2acDWZuy3Y.png"/>
   </item>
 </channel>
 </rss>

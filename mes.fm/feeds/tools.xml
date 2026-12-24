@@ -5,13 +5,22 @@
   <link>https://mes.fm/tools</link>
   <description>New free calculators and tools on mes.fm.</description>
   <language>en</language>
-  <lastBuildDate>Wed, 23 Dec 2026 20:58:19 GMT</lastBuildDate>
+  <lastBuildDate>Thu, 24 Dec 2026 06:45:11 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/tools.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>New MES Calculators &amp; Tools</title><link>https://mes.fm/tools</link></image>
   <podcast:guid>d20538e6-7ed6-5439-8d17-06a28a7778f2</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Metronome</title>
+    <link>https://mes.fm/metronome</link>
+    <guid isPermaLink="true">https://mes.fm/metronome</guid>
+    <pubDate>Thu, 24 Dec 2026 06:45:11 GMT</pubDate>
+    <category>Tools</category>
+    <description>A steady beat from 20 to 300, tap tempo, any time signature, accents, swing, a speed trainer and silent bars.</description>
+    <media:thumbnail url="https://mes.fm/img/metronome-logo.png"/>
+  </item>
   <item>
     <title>Avatar Maker</title>
     <link>https://mes.fm/avatar</link>
@@ -452,15 +461,6 @@
     <category>Tools</category>
     <description>Curl it round the wall, dip it, knuckle it, win the shootout. Kick or keep vs the computer, a friend or online.</description>
     <media:thumbnail url="https://mes.fm/img/free-kick-logo.png"/>
-  </item>
-  <item>
-    <title>Investment Tracker</title>
-    <link>https://mes.fm/investment-tracker</link>
-    <guid isPermaLink="true">https://mes.fm/investment-tracker</guid>
-    <pubDate>Mon, 23 Nov 2026 18:17:05 GMT</pubDate>
-    <category>Tools</category>
-    <description>A private portfolio tracker for stocks, ETFs and crypto: live prices, gains, dividends, realized gains by tax year, wallet balances and CSV import.</description>
-    <media:thumbnail url="https://mes.fm/img/investment-tracker-logo.png"/>
   </item>
 </channel>
 </rss>
