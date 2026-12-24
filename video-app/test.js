@@ -60,6 +60,12 @@ app.whenReady().then(async () => {
 		await ev("M.projects();await sleep(500);document.querySelector('[data-o]').click();return 1"); ok(await ev("return until(()=>E.root.clips.length>1&&E.bin.every(m=>m.state==='ready'))"), "an older project opens again with its files");
 		w.webContents.reload(); for (let i = 0; i < 60; i++) { await sleep(300); if (await ev("return !!M&&!!E&&E.bin.length>0").catch(() => 0)) break; } ok(await ev("return until(()=>E.root.clips.length>1&&E.bin.length&&E.bin.every(m=>m.state==='ready'))"), "after a restart everything is still there", await ev("return [E.root.clips.map(c=>c.type),E.bin.map(m=>[m.name,m.state,m.status,m.ref]),await opfs(),M.cur,M.list.map(p=>[p.id,p.n,p.used])]"));
 		await ev("M.projects();await sleep(500);document.querySelector('[data-d]').click();await sleep(200);document.querySelector('#as-box button').click();await sleep(1200);return 1"); r = await ev("return [M.list.length,E.root.clips.length,await opfs()]"); ok(!r[0] && !r[1] && !r[2].some(k => /^in-/.test(k)), "deleting a project frees its files", r);
+		// ---- the clips start where the ruler says 0:00, on every size of screen (a tablet upright had them 60 px too far left)
+		for (const [a, b, name] of [[390, 844, "phone"], [844, 390, "phone sideways"], [820, 1180, "tablet upright"], [1180, 820, "tablet sideways"], [500, 1180, "tablet, half the window"]]) {
+			await dbg.sendCommand("Emulation.setDeviceMetricsOverride", { width: a, height: b, deviceScaleFactor: 2, mobile: true, screenWidth: a === 500 ? 820 : a, screenHeight: b }); w.webContents.reload(); await sleep(1500); await ev("return until(()=>window.MESVideoEditor&&MESVideoEditor.tl)");
+			r = await ev("const m=await(await fetch('/__f?f=clip.mp4')).blob();if(!E.root.clips.length){await M.bring([new File([m],'c.mp4',{type:'video/mp4'})]);await until(()=>E.root.clips.length)}E.preview.seek(0);await sleep(300);const c=E.root.clips.find(x=>!x.start);const lane=document.querySelector('#vd .vd-lane').getBoundingClientRect(),h=document.querySelector('#vd .vd-playhead').getBoundingClientRect(),el=document.querySelector('#vd .vd-clip').getBoundingClientRect();return [lane.left,h.left+h.width/2,el.left]");
+			ok(Math.abs(r[0] - r[1]) < 3 && r[2] >= r[0] - 1, name + ": the clips line up with the ruler", r);
+		}
 		ok(!errs.length, "no errors on the page", errs.slice(0, 3));
 	} catch (e) { ok(false, "the test itself", e.message); }
 	end();

@@ -16,8 +16,10 @@
 		return at;
 	}
 	function bytes(s) { var t = atob(s), u = new Uint8Array(t.length); for (var i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); return u; }
+	var HEAD = Math.min(screen.width, screen.height) < 600 ? 88 : 150;   // the column with the names of the layers: the timeline counts from it and phone.css draws it (--ph-head)
+	document.documentElement.style.setProperty("--ph-head", HEAD + "px");
 	var goodCfg = {}, H = window.MESVideoHost = {
-		android: android, head: Math.min(screen.width, screen.height) < 600 ? 88 : 150, plugin: P, dir: dir, busyCopies: 0,
+		android: android, head: HEAD, plugin: P, dir: dir, busyCopies: 0,
 		refOf: async function (f) {
 			if (f.__opfs) return { opfs: f.__opfs, type: f.type };
 			var n = newName("in", f.name); H.busyCopies++;
