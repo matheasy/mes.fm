@@ -674,13 +674,14 @@
         box.setAttribute("aria-label", "Search mes.fm");
         box.innerHTML =
             '<div class="ss-panel"><form class="ss-bar" role="search" action="/search" method="get">' + ICON.replace('width="15" height="15"', 'width="20" height="20"') +
-            '<input type="search" name="q" autocomplete="off" spellcheck="false" placeholder="Search mes.fm" aria-label="Search mes.fm" ' +
+            '<input type="search" name="q" data-mes-mic="fill" autocomplete="off" spellcheck="false" placeholder="Search mes.fm" aria-label="Search mes.fm" ' +
             'role="combobox" aria-expanded="true" aria-controls="mes-search-list" aria-autocomplete="list">' +
             '<button type="button" class="ss-close" aria-label="Close search">Esc</button></form>' +
             '<p class="ss-status" role="status"></p><ul id="mes-search-list" role="listbox"></ul>' +
             '<div class="ss-foot"><a class="ss-all" href="/search">Search page &rarr;</a>' +
             '<span class="ss-hint"><kbd>&uarr;</kbd> <kbd>&darr;</kbd> to move &middot; <kbd>Enter</kbd> to open &middot; <kbd>Esc</kbd> to close</span></div></div>';
         document.body.appendChild(box);
+        micLoader();
         input = box.querySelector("input");
         list = box.querySelector("ul");
         status = box.querySelector(".ss-status");
@@ -809,7 +810,7 @@
         function go() {
             if (done) return; done = true;
             window.removeEventListener("scroll", onScroll);
-            var s = document.createElement("script"); s.src = "/main_js/rating.js?v=2"; s.defer = true; document.head.appendChild(s);
+            var s = document.createElement("script"); s.src = "/main_js/rating.js?v=3"; s.defer = true; document.head.appendChild(s);
         }
         function near() { var r = a.getBoundingClientRect(); return (r.width || r.height) && r.top < (window.innerHeight || 800) + 600; }
         function onScroll() { if (!t) t = setTimeout(function () { t = 0; if (near()) go(); }, 200); }
@@ -822,7 +823,7 @@
        into the "Bugs" list of /edits through /api/bug-report. Loaded when the page is idle; bug-report.js skips private pages itself. */
     function bugLoader() {
         if (window.__mesBugLoad) return; window.__mesBugLoad = 1;
-        var go = function () { var s = document.createElement("script"); s.src = "/main_js/bug-report.js?v=1"; s.defer = true; document.head.appendChild(s); };
+        var go = function () { var s = document.createElement("script"); s.src = "/main_js/bug-report.js?v=2"; s.defer = true; document.head.appendChild(s); };
         var idle = function () { if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 4000 }); else setTimeout(go, 1500); };
         if (document.readyState === "complete") idle(); else window.addEventListener("load", idle);
     }
@@ -894,6 +895,14 @@
         var s = document.createElement("script"); s.id = "mes-speak-js"; s.src = "/main_js/speak-answer.js?v=1"; s.async = true; document.head.appendChild(s);
     }
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", sayAnswerLoader); else sayAnswerLoader();
+    /* "Speak instead of typing" buttons: any box with data-mes-mic="text | fill | enter" (main_js/voice-input.js). MESMic() = a script just
+       added such a box to the page (the search overlay, the problem report, the rating form). */
+    function micLoader() {
+        if (window.MESVoiceIn || window.Capacitor || document.getElementById("mes-mic-js") || !document.querySelector("[data-mes-mic]")) return;
+        var s = document.createElement("script"); s.id = "mes-mic-js"; s.src = "/main_js/voice-input.js?v=2"; s.async = true; document.head.appendChild(s);
+    }
+    window.MESMic = micLoader;
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", micLoader); else micLoader();
     /* A- / 100% / A+ pill for single text boxes: any element with data-mes-tsize="<localStorage key>" (main_js/text-size.js). */
     function tsizeLoader() {
         if (window.MESTextSize || !document.querySelector("[data-mes-tsize]") || document.getElementById("mes-tsize-js")) return;

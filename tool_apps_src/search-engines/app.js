@@ -206,7 +206,7 @@
 	/* speak the search (Chrome, Edge, Safari; the button is not shown elsewhere) */
 	(function () {
 		if (!(window.SpeechRecognition || window.webkitSpeechRecognition) || navigator.brave) return;
-		var s = document.createElement("script"); s.src = "/main_js/voice-input.js?v=1"; s.async = true;
+		var s = document.createElement("script"); s.src = "/main_js/voice-input.js?v=2"; s.async = true;
 		s.onload = function () { if (window.MESVoiceIn) MESVoiceIn.add($("se-q"), { title: "Speak your search", onFinal: function (t) { $("se-q").value = t; render(); $("se-go").focus({ preventScroll: true }); } }); };
 		document.head.appendChild(s);
 	})();

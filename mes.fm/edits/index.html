@@ -529,6 +529,8 @@ html body.dark-mode #ed .ed-rtn.ed-rtlog {background:var(--ed-soft); color:var(-
 #ed .ed-rfolded {opacity:0.9;}
 #ed #ed-iconres {max-height:12em; overflow:auto; margin-top:0.45em;}
 #ed #ed-iconres a.ed-note {padding:0.3em 0.1em;}
+/* "Move to…" once it is a searchable list: no wider than its card, the size of the buttons beside it */
+#ed .ed-acts .ss {min-width:0; width:13em; max-width:100%; font-size:0.85em;}
 
 
 	@media print {
@@ -733,7 +735,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 
 		<div class="tu-card ed-add">
 			<div class="ed-lblrow"><label class="tu-label" for="ed-t" id="ed-addlbl">New fix</label><span class="ed-listact" id="ed-listact" hidden><button type="button" class="tu-btn tu-btn--ghost" id="ed-rename" title="Rename this list">✎ Rename list</button><button type="button" class="tu-btn tu-btn--ghost" id="ed-dellist" title="Delete this list (its items move to another list)">🗑 Delete list</button></span></div>
-			<textarea id="ed-t" class="tu-input ed-ta" rows="2" placeholder="What should change? Paste page links (mes.fm/photo). Paste a screenshot here or tap 📷 Picture." spellcheck="true"></textarea>
+			<textarea id="ed-t" data-mes-mic="text" data-mes-mic-at="#ed-picbtn" class="tu-input ed-ta" rows="2" placeholder="What should change? Paste page links (mes.fm/photo). Paste a screenshot here or tap 📷 Picture." spellcheck="true"></textarea>
 			<div class="ed-addrow">
 				<label class="ed-kindpick" id="ed-kindwrap">List <select id="ed-kind" class="tu-select"><option value="fix">Fixes</option><option value="app">New apps</option><option value="mirror">Mirrors</option><option value="other">Other</option></select></label>
 				<label class="ed-chk"><input type="checkbox" id="ed-star"> &#9733; Important</label>
@@ -747,7 +749,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 		</div>
 
 		<div class="ed-bar">
-			<input id="ed-q" type="search" class="tu-input" placeholder="Search the list" aria-label="Search the list" autocomplete="off">
+			<input id="ed-q" data-mes-mic="fill" type="search" class="tu-input" placeholder="Search the list" aria-label="Search the list" autocomplete="off">
 			<div class="ed-chips" role="group" aria-label="Status">
 				<button type="button" class="ed-chip" data-st="open">Open</button>
 				<button type="button" class="ed-chip" data-st="todo" title="Open items not started yet (Doing hidden)">To do</button>
@@ -873,7 +875,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/hive-store.js?v=5" defer></script><script src="/main_js/select-search.js" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/edits/js/edits.js?v=24" defer></script>
+	<script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/hive-store.js?v=5" defer></script><script src="/main_js/select-search.js?v=2" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/edits/js/edits.js?v=25" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

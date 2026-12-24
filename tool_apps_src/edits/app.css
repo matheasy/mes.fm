@@ -220,3 +220,5 @@ html body.dark-mode #ed .ed-rtn.ed-rtlog {background:var(--ed-soft); color:var(-
 #ed .ed-rfolded {opacity:0.9;}
 #ed #ed-iconres {max-height:12em; overflow:auto; margin-top:0.45em;}
 #ed #ed-iconres a.ed-note {padding:0.3em 0.1em;}
+/* "Move to…" once it is a searchable list: no wider than its card, the size of the buttons beside it */
+#ed .ed-acts .ss {min-width:0; width:13em; max-width:100%; font-size:0.85em;}

@@ -30,7 +30,7 @@
 							</div>
 							<p class="tu-note pa-plusnote" id="pa-plusnote" hidden></p>
 							<div id="pa-qs"></div>
-							<div class="tu-field"><label for="pa-note">Note to the host <span class="pa-opt">(optional)</span></label><textarea id="pa-note" class="tu-input" rows="2" maxlength="400" placeholder="Can't wait! / Running a bit late / ..."></textarea></div>
+							<div class="tu-field"><label for="pa-note">Note to the host <span class="pa-opt">(optional)</span></label><textarea id="pa-note" data-mes-mic="text" class="tu-input" rows="2" maxlength="400" placeholder="Can't wait! / Running a bit late / ..."></textarea></div>
 							<input type="text" id="pa-hp" class="pa-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
 							<div class="pa-formact">
 								<button type="submit" class="tu-btn tu-btn--primary pa-send" id="pa-send">Send my reply</button>
@@ -69,7 +69,7 @@
 						</div>
 						<div class="pa-hpanel" id="pa-hpost" hidden>
 							<label class="tu-label" for="pa-upmsg">Message to every guest (shown on this page)</label>
-							<textarea id="pa-upmsg" class="tu-input" rows="3" maxlength="600" placeholder="e.g. Parking is on 2nd Avenue. Bring a sweater, we'll be outside!"></textarea>
+							<textarea id="pa-upmsg" data-mes-mic="text" class="tu-input" rows="3" maxlength="600" placeholder="e.g. Parking is on 2nd Avenue. Bring a sweater, we'll be outside!"></textarea>
 							<div class="pa-formact"><button type="button" class="tu-btn tu-btn--primary" id="pa-upsend">Post update</button><button type="button" class="tu-btn tu-btn--ghost" data-close="pa-hpost">Cancel</button></div>
 						</div>
 						<div class="pa-hpanel" id="pa-hadd" hidden>
@@ -152,7 +152,7 @@
 						<legend>What</legend>
 						<div class="tu-field"><label for="pa-t">Event name</label><input id="pa-t" class="tu-input tu-input--big" type="text" maxlength="120" placeholder="e.g. Mia's 30th Birthday"></div>
 						<div class="tu-field" style="margin-top:0.7em;"><label for="pa-hn">Hosted by</label><input id="pa-hn" class="tu-input" type="text" maxlength="60" placeholder="Your name" autocomplete="name"></div>
-						<div class="tu-field" style="margin-top:0.7em;"><label for="pa-d">Description <span class="pa-opt">(optional)</span></label><textarea id="pa-d" class="tu-input" rows="4" maxlength="3000" placeholder="What's happening, dress code, parking, what to expect..."></textarea></div>
+						<div class="tu-field" style="margin-top:0.7em;"><label for="pa-d">Description <span class="pa-opt">(optional)</span></label><textarea id="pa-d" data-mes-mic="text" class="tu-input" rows="4" maxlength="3000" placeholder="What's happening, dress code, parking, what to expect..."></textarea></div>
 					</fieldset>
 
 					<fieldset class="tu-card pa-fs">

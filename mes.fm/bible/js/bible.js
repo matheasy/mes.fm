@@ -306,6 +306,8 @@
     msgs.forEach(function (m) {
       if (!m) return;
       if (m.role === "user" && m.price != null && isFinite(parseFloat(m.price))) { milli += Math.round(parseFloat(m.price) * 1000); paid++; }
+      // earlier paid answers to the same question (asked again with a better model)
+      if (m.role === "user" && Array.isArray(m.more)) m.more.forEach(function (p) { if (isFinite(parseFloat(p))) { milli += Math.round(parseFloat(p) * 1000); paid++; } });
       if (!m.error && typeof m.content === "string") chars += m.content.length;
     });
     var tokens = Math.ceil(chars / 4), next = MODELS[modelKey] && MODELS[modelKey].caps[len] ? chatQuote(modelKey, tokens, len) : null;
@@ -572,12 +574,107 @@
     return n;
   }
 
+  /* ---------- Auto: free first (2026-12-21, /edits 7aee7290456e; the idea is Desk's "Local $0 -> Free -> Paid", TheyCallMeDan) ----------
+     The page starts every message on the cheapest step that can take it: a model already downloaded to this device -> the free daily
+     messages -> a cheap paid model -> Claude / ChatGPT. Everything here runs in the page and costs nothing (no AI call decides it), and it
+     only CHOOSES: a paid step still needs the person's own payment of the server's exact quote, and the server runs only the model that
+     was quoted and paid for (or, for op "free", a model marked free). */
+  var AUTO = { steps: ["local", "free", "cheap", "top"], code: "dsflash", text: "qwen", locals: ["local3b", "localqwen", "local1b"],
+    // who to ask next: a stronger cheap model, then the two companies' everyday models, then their best ones
+    up: ["dspro", "sonnet", "gpt", "opus", "gptpro"] };
+  function stepOf(k) { var m = MODELS[k]; return !m ? "" : m.prov === "local" ? "local" : m.prov === "openrouter" ? "cheap" : "top"; }
+  /* how hard is a question, from its text alone -> {hard: bool, kind: "code"|"math"|"long"|"deep"|""}. Rough on purpose: it only picks
+     between free models and words a hint. Code and formulas look the same in every language; the word lists cover the page's languages. */
+  var CODE_RE = /```|\b(?:function|const|let|var|def|class)\s+[\w$]+\s*[({=:]|\bSELECT\s.{1,80}\sFROM\b|=>|<\/?[a-z]+[^>]*>|\b(?:javascript|typescript|python|java|c\+\+|c#|php|golang|kotlin|sql|html|css|reactjs|react\.js|node\.?js|regex|bash|json|api|dockerfile|git)\b/i;
+  var MATH_RE = /\\(?:frac|int|sum|sqrt|lim)|[∫∑√∂∞≤≥≠π]|\d\s*[\^=]\s*\(?-?\d|[a-z]\s*\^\s*\d|\b(?:integral|derivative|derivada|dérivée|ableitung|türev|matrix|eigenvalue|theorem|teorema|théorème|equation|ecuación|equação|gleichung|denklem|probability)\b|équation|производн|интеграл|уравнени|матриц|теорем|导数|积分|方程|矩阵|定理|अवकलज|समाकलन|समीकरण|đạo hàm|tích phân|phương trình|turunan|persamaan|مشتق|تكامل|معادلة|انتگرال|معادله/i;
+  var DEEP_RE = /\b(?:prove|proof|analy[sz]e|compare|refactor|debug|optimi[sz]e|research|essay|in detail|step by step|business plan|contract|legal|diagnos\w*|demuestra|analiza|compara|investiga|prove que|analise|pesquise|démontre|analyse|compare[rz]?|beweise|analysiere|vergleiche|kanıtla|analiz et|karşılaştır|buktikan|analisis|bandingkan)\b|докажи|проанализируй|сравни|证明|分析|比较|सिद्ध करो|विश्लेषण|तुलना|chứng minh|phân tích|so sánh|أثبت|حلل|قارن|ثابت کن|تحلیل|مقایسه/i;
+  function judgeQuestion(text) {
+    var t = String(text || "");
+    if (CODE_RE.test(t)) return { hard: true, kind: "code" };
+    if (MATH_RE.test(t)) return { hard: true, kind: "math" };
+    if (t.length > 1200) return { hard: true, kind: "long" };
+    if (DEEP_RE.test(t)) return { hard: true, kind: "deep" };
+    return { hard: false, kind: "" };
+  }
+  /* pick the step for the next message. x = {text, files (any picture / PDF in the chat), local: key of a model that is downloaded and runs
+     here (or null), localFits, freeOn, logged, freeLeft, freeFits, on: function(company) -> its key is set}
+     -> {model, step, why} ; step "free" with why "login" = it needs the Hive login first */
+  function autoPick(x) {
+    x = x || {};
+    var on = x.on || function () { return true; }, q = judgeQuestion(x.text), cheap = q.kind === "code" || q.kind === "math" ? AUTO.code : AUTO.text;
+    var top = on("anthropic") ? "sonnet" : "gpt", router = on("openrouter");
+    if (x.files) return { model: top, step: "top", why: "files" };
+    var local = x.local && x.localFits !== false ? x.local : null;
+    var free = !!(x.freeOn && router && x.logged && x.freeLeft > 0 && x.freeFits !== false);
+    if (local && (!q.hard || !free)) return { model: local, step: "local", why: q.hard ? "localonly" : "easy" };
+    if (free) return { model: cheap, step: "free", why: q.hard && x.local ? "hard" : "free" };
+    if (x.freeOn && router && !x.logged) return { model: cheap, step: "free", why: "login" };
+    var why = x.freeOn && x.logged && x.freeLeft > 0 && x.freeFits === false ? "long" : x.freeOn ? "nofree" : "off";
+    return router ? { model: cheap, step: "cheap", why: why } : { model: top, step: "top", why: why };
+  }
+  /* the models worth asking after an answer by k, the next step up first. x = {files, on, free: a free message can be sent now} */
+  function betterThan(k, x) {
+    x = x || {};
+    var on = x.on || function () { return true; }, out = [], m = MODELS[k];
+    if (!m) return out;
+    if (m.prov === "local" && on("openrouter") && !x.files) out.push(judgeQuestion(x.text).kind === "code" || judgeQuestion(x.text).kind === "math" ? AUTO.code : AUTO.text);
+    var at = AUTO.up.indexOf(k);
+    AUTO.up.forEach(function (u, i) {
+      var w = MODELS[u];
+      if (!on(w.prov) || (x.files && w.text) || i <= at) return;
+      if (k === "sonnet" && u === "gpt") return;              // the same class of model: not a step up
+      out.push(u);
+    });
+    return out;
+  }
+  // an answer that says it can't / doesn't know, in the page's languages (looked for near its start only)
+  var CANT_RE = /\b(?:i(?:'m| am) (?:not sure|unable|sorry,? but i)|i (?:can(?:'|no)t|do not|don't) (?:help|assist|answer|know|have (?:access|enough)|provide|do that)|as an ai|beyond my|no puedo|lo siento|não (?:posso|sei|consigo)|desculpe|je ne (?:peux|sais) pas|ich (?:kann|weiß)[^.]{0,30} nicht|es tut mir leid|yapamam|bilmiyorum|saya tidak (?:bisa|tahu|dapat)|maaf)\b|no sé|désolé|üzgünüm|я не (?:могу|знаю)|к сожалению|我(?:无法|不能|不知道|不确定)|抱歉|मैं नहीं|मुझे नहीं पता|माफ़ करें|tôi không (?:thể|biết)|xin lỗi|لا أستطيع|لا أعرف|آسف|عذر[اً]|نمی‌?توانم|نمی‌?دانم|متأسف/i;
+  /* does an answer look weak? -> null or "cut" | "cant" | "loop" | "thin" | "hard" (a small model on a hard question) */
+  /* "Improve this answer": sent as the next message after the model's own answer; the reply replaces it */
+  var SIMMER_MAX = 3, SIMMER = "Improve your last answer. Check it for mistakes, gaps and unclear parts, fix them, and keep what was right. Answer in the same language as before. Write only the improved answer itself: no comments about what you changed.";
+  function simmerLeft(am) { return Math.max(0, SIMMER_MAX - ((am && am.simmer) || 0)); }
+  /* dictated text: "um", "uh", "erm" and words said twice in a row are dropped ("had had" / "that that" can be right, so they stay) */
+  function cleanSpeech(t) {
+    var s = String(t || "").replace(/(^|[\s,])(?:u+m+|u+h+|e+r+m+|h+m+m+|uh-huh)(?=[\s,.?!]|$),?/gi, "$1");
+    s = s.replace(/(^|\s)([^\s,.?!]+)((?:\s+\2)+)(?=[\s,.?!]|$)/gi, function (m, a, w) { return /^(had|that|very|no|yes|bye|ha|\d.*)$/i.test(w) ? m : a + w; });
+    return s.replace(/\s+([,.?!])/g, "$1").replace(/[ \t]{2,}/g, " ").replace(/^[\s,]+/, "").trim();
+  }
+  function judgeAnswer(question, answer, stop, k) {
+    var a = String(answer || "").replace(/[’‘]/g, "'").trim(), q = judgeQuestion(question);
+    if (!a || stop === "stopped" || stop === "refusal") return null;
+    if (stop === "max_tokens") return "cut";
+    if (CANT_RE.test(a.slice(0, 300))) return "cant";
+    // small models sometimes write the same line over and over
+    var seen = {}, loop = false;
+    a.split(/\n|[.!?]\s|。/).forEach(function (l) { l = l.trim(); if (l.length > 25 && !/^[|#\-*`}\])]/.test(l)) { seen[l] = (seen[l] || 0) + 1; if (seen[l] >= 4) loop = true; } });
+    if (loop) return "loop";
+    if ((q.kind === "code" || q.kind === "deep" || q.kind === "long") && a.length < 80) return "thin";
+    return q.hard && isLocal(k) ? "hard" : null;
+  }
+  /* "saved" counter: what the answers got for nothing would have cost on the everyday paid model with a Short answer (about) */
+  function savedSoFar(chats) {
+    var n = 0, milli = 0;
+    (chats || []).forEach(function (c) {
+      var chars = 0;
+      (c && c.msgs || []).forEach(function (m) {
+        if (!m || m.error || typeof m.content !== "string") return;
+        chars += m.content.length;
+        if (m.role === "assistant" && !m.pending && (m.cost === "free" || m.cost === "local")) { n++; milli += Math.round(chatQuote(DEFAULT_MODEL, Math.ceil(chars / 4), "short").hbd * 1000); }
+      });
+    });
+    return { n: n, hbd: milli / 1000, price: fmtHbd(milli / 1000) };
+  }
+
   /* ---------- saving chats (cloud file, Hive backup, file backup) ---------- */
   // a chat = {id, title, at, msgs:[{role, content, ...}]}; only finished messages are kept in a backup
   function cleanChat(c) {
     if (!c || typeof c.id !== "string" || !Array.isArray(c.msgs)) return null;
     var msgs = c.msgs.filter(function (m) { return m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string" && !m.pending; })
-      .map(function (m) { var o = { role: m.role, content: m.content }; ["at", "price", "memo", "model", "len", "stop", "acct"].forEach(function (k) { if (m[k] != null) o[k] = m[k]; }); return o; });
+      .map(function (m) { var o = { role: m.role, content: m.content }; ["at", "price", "memo", "model", "len", "stop", "acct", "cost", "free", "local"].forEach(function (k) { if (m[k] != null) o[k] = m[k]; });
+        // asked again with a better model: the earlier answers and what was paid for them
+        if (Array.isArray(m.old)) o.old = m.old.filter(function (x) { return x && typeof x.content === "string"; }).slice(-6).map(function (x) { return { content: x.content, model: String(x.model || ""), cost: String(x.cost || "") }; });
+        if (Array.isArray(m.more)) o.more = m.more.slice(-6).map(String);
+        return o; });
     var o = { id: c.id.slice(0, 40), title: String(c.title || "Chat").slice(0, 120), at: Number(c.at) || 0, msgs: msgs };
     // chat-list extras (2026-11-20): pinned on top, a folder name, and when they / the title were last changed (mt: newest wins in a merge)
     if (c.pin === true) o.pin = true;
@@ -814,7 +911,8 @@
     parseAmount: parseAmount, findPayment: findPayment, sseSplit: sseSplit, streamPiece: streamPiece,
     AGENT: AGENT, AGENT_TOOLS: AGENT_TOOLS, AGENT_TOOL_NAMES: AGENT_TOOL_NAMES, agentSystem: agentSystem, agentQuote: agentQuote, agentStepWorst: agentStepWorst, agentStepCost: agentStepCost, agentMaxOut: agentMaxOut,
     checkAgentMessages: checkAgentMessages, cleanAgentMessages: cleanAgentMessages, agentTrimImages: agentTrimImages, agentRisky: agentRisky, agentStepText: agentStepText,
-    LOCAL: LOCAL, LOCAL_WHY: LOCAL_WHY, isLocal: isLocal, localCheck: localCheck, localTrim: localTrim, splitThink: splitThink
+    LOCAL: LOCAL, LOCAL_WHY: LOCAL_WHY, isLocal: isLocal, localCheck: localCheck, localTrim: localTrim, splitThink: splitThink,
+    AUTO: AUTO, stepOf: stepOf, judgeQuestion: judgeQuestion, judgeAnswer: judgeAnswer, SIMMER: SIMMER, simmerLeft: simmerLeft, cleanSpeech: cleanSpeech, autoPick: autoPick, betterThan: betterThan, savedSoFar: savedSoFar
   };
 });
 
@@ -1485,6 +1583,16 @@
 		return envP;
 	}
 	function has(id) { return webllm().then(function (w) { return w.hasModelInCache(id); }).catch(function () { return false; }); }
+	// which of these model ids have files in this browser, WITHOUT loading WebLLM (several MB): only a hint, has() then checks properly
+	function traces(ids) {
+		if (!window.caches) return Promise.resolve([]);
+		return caches.has("webllm/model").then(function (yes) {
+			if (!yes) return [];
+			return caches.open("webllm/model").then(function (c) { return c.keys(); }).then(function (ks) {
+				return ids.filter(function (id) { return ks.some(function (k) { return k.url.indexOf("/" + id + "/") > 0; }); });
+			});
+		}).catch(function () { return []; });
+	}
 	function unload() {
 		var e = engine; engine = null; engineId = null;
 		if (e) try { e.unload(); } catch (x) {}
@@ -1588,7 +1696,7 @@
 		});
 	}
 	function stop() { if (engine) try { engine.interruptGenerate(); } catch (e) {} }
-	window.AILocal = { detect: detect, has: has, remove: remove, load: loadRetry, chat: chat, stop: stop, unload: unload, loaded: function () { return engineId; } };
+	window.AILocal = { detect: detect, has: has, traces: traces, remove: remove, load: loadRetry, chat: chat, stop: stop, unload: unload, loaded: function () { return engineId; } };
 })();
 
 /* MES Bible page (mes.fm/bible). Rules: lib.js (MESBible). Data: /bible/data (build_bible_data.py). AI on this device: ../ai/local.js

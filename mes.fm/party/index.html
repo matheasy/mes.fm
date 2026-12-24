@@ -219,6 +219,8 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 	.tu-btn {cursor:pointer;padding:0.5em 0.95em;border-radius:0.35em;border:0.125em solid var(--accent);background:#fff;color:var(--accent);font-size:0.9em;line-height:1.1;}
 	.tu-btn:hover {background:var(--accent);color:#fff;}
 	.tu-btn--primary {background:var(--accent);color:#fff;}
+	.tu a.tu-btn--primary, .tu a.tu-btn--primary:hover {color:#fff;}   /* a link styled as the main button: ".tu a" made it accent on accent */
+	body.dark-mode .tu a.tu-btn--primary, body.dark-mode .tu a.tu-btn--primary:hover {color:#0b1416;}
 	.tu-btn--primary:hover {background:var(--accent-dark);border-color:var(--accent-dark);}
 	.tu-btn--ghost {border-color:#c3c9d2;color:#555;}
 	.tu-btn--ghost:hover {background:#eef1f5;color:#222;border-color:#c3c9d2;}
@@ -951,7 +953,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 							</div>
 							<p class="tu-note pa-plusnote" id="pa-plusnote" hidden></p>
 							<div id="pa-qs"></div>
-							<div class="tu-field"><label for="pa-note">Note to the host <span class="pa-opt">(optional)</span></label><textarea id="pa-note" class="tu-input" rows="2" maxlength="400" placeholder="Can't wait! / Running a bit late / ..."></textarea></div>
+							<div class="tu-field"><label for="pa-note">Note to the host <span class="pa-opt">(optional)</span></label><textarea id="pa-note" data-mes-mic="text" class="tu-input" rows="2" maxlength="400" placeholder="Can't wait! / Running a bit late / ..."></textarea></div>
 							<input type="text" id="pa-hp" class="pa-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
 							<div class="pa-formact">
 								<button type="submit" class="tu-btn tu-btn--primary pa-send" id="pa-send">Send my reply</button>
@@ -990,7 +992,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 						</div>
 						<div class="pa-hpanel" id="pa-hpost" hidden>
 							<label class="tu-label" for="pa-upmsg">Message to every guest (shown on this page)</label>
-							<textarea id="pa-upmsg" class="tu-input" rows="3" maxlength="600" placeholder="e.g. Parking is on 2nd Avenue. Bring a sweater, we'll be outside!"></textarea>
+							<textarea id="pa-upmsg" data-mes-mic="text" class="tu-input" rows="3" maxlength="600" placeholder="e.g. Parking is on 2nd Avenue. Bring a sweater, we'll be outside!"></textarea>
 							<div class="pa-formact"><button type="button" class="tu-btn tu-btn--primary" id="pa-upsend">Post update</button><button type="button" class="tu-btn tu-btn--ghost" data-close="pa-hpost">Cancel</button></div>
 						</div>
 						<div class="pa-hpanel" id="pa-hadd" hidden>
@@ -1073,7 +1075,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 						<legend>What</legend>
 						<div class="tu-field"><label for="pa-t">Event name</label><input id="pa-t" class="tu-input tu-input--big" type="text" maxlength="120" placeholder="e.g. Mia's 30th Birthday"></div>
 						<div class="tu-field" style="margin-top:0.7em;"><label for="pa-hn">Hosted by</label><input id="pa-hn" class="tu-input" type="text" maxlength="60" placeholder="Your name" autocomplete="name"></div>
-						<div class="tu-field" style="margin-top:0.7em;"><label for="pa-d">Description <span class="pa-opt">(optional)</span></label><textarea id="pa-d" class="tu-input" rows="4" maxlength="3000" placeholder="What's happening, dress code, parking, what to expect..."></textarea></div>
+						<div class="tu-field" style="margin-top:0.7em;"><label for="pa-d">Description <span class="pa-opt">(optional)</span></label><textarea id="pa-d" data-mes-mic="text" class="tu-input" rows="4" maxlength="3000" placeholder="What's happening, dress code, parking, what to expect..."></textarea></div>
 					</fieldset>
 
 					<fieldset class="tu-card pa-fs">
@@ -1169,7 +1171,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 <!-- /MES-BOTTOM-AD -->
                             </div>
                         <!-- MES-ASIDE -->
-<aside id="mes-aside" class="mes-aside" data-aside-family="tools" aria-label="More from MES Tools"><div class="mes-aside__sticky"><div class="mes-aside__ad" data-ad-slot="8429975111"></div><div class="mes-aside__head"><h2 class="mes-aside__title-h">More like this</h2><button type="button" class="mes-aside__flip" aria-label="Move this sidebar to the other side" title="Move sidebar to the other side">&#8644;</button></div><ul class="mes-aside__list"><li><a class="mes-aside__card" href="/mic-test"><img class="mes-aside__img mes-aside__img--logo" src="/mic-test/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">Mic Test: Check Your Microphone Level in dBFS (OBS, Yeti, Mac)</span><span class="mes-aside__tag">Tool</span></span></a></li><li><a class="mes-aside__card" href="/shapes-calculator"><img class="mes-aside__img mes-aside__img--logo" src="/shapes-calculator/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">Volume, Area and Surface Area Calculator: Cylinder, Sphere, Cone, Box and More</span><span class="mes-aside__tag">Calculator</span></span></a></li><li><a class="mes-aside__card" href="/tools"><img class="mes-aside__img" src="/img/tools-icon.jpg" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">All MES Tools</span><span class="mes-aside__tag">Gallery</span></span></a></li><li><a class="mes-aside__card" href="/percentagecalculator"><img class="mes-aside__img mes-aside__img--logo" src="/percentagecalculator/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">Percentage Calculator</span><span class="mes-aside__tag">Calculator</span></span></a></li></ul></div></aside>
+<aside id="mes-aside" class="mes-aside" data-aside-family="tools" aria-label="More from MES Tools"><div class="mes-aside__sticky"><div class="mes-aside__ad" data-ad-slot="8429975111"></div><div class="mes-aside__head"><h2 class="mes-aside__title-h">More like this</h2><button type="button" class="mes-aside__flip" aria-label="Move this sidebar to the other side" title="Move sidebar to the other side">&#8644;</button></div><ul class="mes-aside__list"><li><a class="mes-aside__card" href="/stream-chat"><img class="mes-aside__img mes-aside__img--logo" src="/stream-chat/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">Stream Chat: YouTube, Twitch, Odysee, Rumble and BitChute Live Chat in One Window (OBS Dock and Overlay)</span><span class="mes-aside__tag">Tool</span></span></a></li><li><a class="mes-aside__card" href="/shapes-calculator"><img class="mes-aside__img mes-aside__img--logo" src="/shapes-calculator/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">Volume, Area and Surface Area Calculator: Cylinder, Sphere, Cone, Box and More</span><span class="mes-aside__tag">Calculator</span></span></a></li><li><a class="mes-aside__card" href="/tools"><img class="mes-aside__img" src="/img/tools-icon.jpg" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">All MES Tools</span><span class="mes-aside__tag">Gallery</span></span></a></li><li><a class="mes-aside__card" href="/percentagecalculator"><img class="mes-aside__img mes-aside__img--logo" src="/percentagecalculator/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">Percentage Calculator</span><span class="mes-aside__tag">Calculator</span></span></a></li></ul></div></aside>
 <!-- /MES-ASIDE -->
 </div>
 
