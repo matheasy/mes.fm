@@ -37,7 +37,7 @@ function skinBody(a, M) {
   });
   C.restore(); neckShade(s);
 }
-function neckShade(s) { clip("M-17 160L17 160L19 197Q0 206 -19 197Z", function () { C.fillStyle = vg(172, 200, al(dk(s, .5), .5), al(dk(s, .5), 0)); C.fillRect(-30, 160, 60, 50); }); }
+function neckShade(s) { clip("M-17 160L17 160L19 197Q0 206 -19 197Z", function () { C.fillStyle = vg(170, 206, al(dk(s, .55), .72), al(dk(s, .5), 0)); C.fillRect(-30, 160, 60, 50); }); }
 function eachArm(M, fn) { [1, -1].forEach(function (d, i) { C.save(); if (d < 0) C.scale(-1, 1); fn(M.arm[i], d, i); C.restore(); }); }
 function holding(a, M, i) { return M.arm[i][2][1] < 260 && !(a.pose === "wave" || a.pose === "star") || M.grip && M.grip[i]; }
 var noArms = false;
@@ -48,7 +48,7 @@ function skinArms(a, M) { if (noArms) return;
     // hand + arm as one silhouette
     var hd = hand(e, M, h), th = thumb(h), up = p[2][1] < 200;
     line(l.d, ln(s), LW * 2); at(e.x, e.y, e.a, [1, up ? -1 : 1], function () { line(hd, ln(s), LW * 2); line(th, ln(s), LW * 2); });
-    fill(l.d, g); at(e.x, e.y, e.a, [1, up ? -1 : 1], function () { fill(hd, s); fill(th, s); if (!h) { line("M30 -4L50 -3", al(ln(s), .45), 1.4); line("M30 1.5L48 2", al(ln(s), .45), 1.4); } else line("M20 -5Q26 0 21 6", al(ln(s), .45), 1.4); });
+    cast([l.d]); fill(l.d, g); puff(l.d, s, .85); at(e.x, e.y, e.a, [1, up ? -1 : 1], function () { fill(hd, s); puff(hd, s, .7); fill(th, s); puff(th, s, .6); if (!h) { line("M30 -4L50 -3", al(ln(s), .45), 1.4); line("M30 1.5L48 2", al(ln(s), .45), 1.4); } else line("M20 -5Q26 0 21 6", al(ln(s), .45), 1.4); });
   });
 }
 function wristAt(M, i) { return limb(M.arm[i], M.aw, 0, 1, 0).end; }

@@ -299,7 +299,16 @@
   // a code or link pasted by the person, or the address of the page
   function readShare(text) { return A.decode(String(text || "").replace(/^.*[#?&]f=/, "")) || A.decode(text); }
 
-  return { SKIN: SKIN, HAIR: HAIR, EYE: EYE, CLOTH: CLOTH, MAKE: MAKE, METAL: METAL, rng: rng, starter: starter, surprise: surprise, nickname: nickname, describe: describe, findFace: findFace, fromPhoto: fromPhoto, uid: uid, W: W, H: H, HORIZON: HORIZON, ROOMW: ROOMW, MAXOBJ: MAXOBJ, cleanVillage: cleanVillage, newVillage: newVillage, newRoom: newRoom, cleanObj: cleanObj, backup: backup, readBackup: readBackup, merge: merge, readShare: readShare };
+  /* the small floating boxes on the picture (name bar, map, arrows): kept as a share of the free room (0 to 1), so they never end up outside it */
+  function c01(v) { return v > 0 ? Math.min(1, v) : 0; }
+  function floatAt(f, W, H, w, h, m) { return { x: Math.round(m + c01(f.x) * Math.max(0, W - w - 2 * m)), y: Math.round(m + c01(f.y) * Math.max(0, H - h - 2 * m)) }; }
+  function floatOf(x, y, W, H, w, h, m) { var a = W - w - 2 * m, b = H - h - 2 * m; return { x: a > 0 ? c01((x - m) / a) : 0, y: b > 0 ? c01((y - m) / b) : 0 }; }
+  function mapWidth(w, W, H, ratio, head) { return Math.round(Math.max(Math.min(118, W - 16), Math.min(W - 16, (H * .62 - head) / ratio, w || (W < 520 ? 138 : 200)))); }
+  // one step of a walk: moves o at most d towards (x, y); true = there
+  function walk(o, x, y, d) { var dx = x - o.x, dy = y - o.y, r = Math.hypot(dx, dy); if (r <= d) { o.x = x; o.y = y; return true; } o.x += dx / r * d; o.y += dy / r * d; return false; }
+  // the left edge of the view so that x stays at least m inside it
+  function follow(vx, vis, w, x, m) { m = Math.min(m, vis / 2); if (x < vx + m) vx = x - m; else if (x > vx + vis - m) vx = x - vis + m; return vis >= w ? (w - vis) / 2 : Math.max(0, Math.min(w - vis, vx)); }
+  return { floatAt: floatAt, floatOf: floatOf, mapWidth: mapWidth, walk: walk, follow: follow, SKIN: SKIN, HAIR: HAIR, EYE: EYE, CLOTH: CLOTH, MAKE: MAKE, METAL: METAL, rng: rng, starter: starter, surprise: surprise, nickname: nickname, describe: describe, findFace: findFace, fromPhoto: fromPhoto, uid: uid, W: W, H: H, HORIZON: HORIZON, ROOMW: ROOMW, MAXOBJ: MAXOBJ, cleanVillage: cleanVillage, newVillage: newVillage, newRoom: newRoom, cleanObj: cleanObj, backup: backup, readBackup: readBackup, merge: merge, readShare: readShare };
 });
 
 /* MESAvatarScene: the houses, garden things, furniture and backgrounds of the village on mes.fm/avatar. Everything stands on (0, 0) = the middle
@@ -482,7 +491,18 @@
     if (o.k === "person") { var m = av ? A.metrics(av) : { toe: 715 }; return { k: k * (inside ? .56 : .27), w: 250, h: m.toe + 40 }; }
     if (o.k === "pet") return { k: k * (inside ? .85 : .5), w: 150, h: 170 }; return { k: k * .82, w: 300, h: 150 };
   }
+  /* every thing is painted once for its look and size and kept as a small picture (shading people and houses for each frame of a walk would be
+     slow). Sizes go in steps of 5%, so somebody walking nearer does not need a new picture for each step. */
+  var KEPT = new Map(), IDS = typeof WeakMap === "undefined" ? null : new WeakMap(), idN = 0, SPILL = { person: [1.4, .3], pet: [.8, .6], car: [.75, .9] };
   function draw(ctx, o, av, inside) {
+    var T = ctx.getTransform && typeof document !== "undefined" && IDS && ctx.getTransform(); if (!T) return paint(ctx, o, av, inside);
+    var z = size(o, av, inside), S = Math.hypot(T.a, T.b) * z.k, st = Math.ceil(Math.log(S) / .05) + 3, q = Math.exp(st * .05), id = 0; if (av && typeof av === "object") { id = IDS.get(av); if (!id) { IDS.set(av, id = ++idN); } }
+    var sp = SPILL[o.k] || [.75, .35], L0 = Math.ceil(z.w * sp[0] * q) + 6, up = Math.ceil(z.h * (z.wall ? .5 + sp[1] : 1 + sp[1]) * q) + 6, dn = Math.ceil((z.wall ? z.h * (.5 + sp[1]) : z.flat ? z.h : 60) * q) + 6, key = [o.k, o.t, o.c, o.c2, o.c3, id, st, o.f, o.k === "person" ? 0 : inside].join("|"), im = KEPT.get(key);
+    if (2 * L0 * (up + dn) > 9e6) return paint(ctx, o, av, inside);
+    if (!im) { im = document.createElement("canvas"); im.width = 2 * L0; im.height = up + dn; var x = im.getContext("2d"); x.translate(L0, up); x.scale(q / z.k, q / z.k); x.translate(-o.x, -o.y); paint(x, o, av, inside); if (KEPT.size > 140) KEPT.delete(KEPT.keys().next().value); } else KEPT.delete(key); KEPT.set(key, im);
+    var r = z.k / q; ctx.drawImage(im, o.x - L0 * r, o.y - up * r, im.width * r, im.height * r);
+  }
+  function paint(ctx, o, av, inside) {
     var z = size(o, av, inside); ctx.save(); ctx.translate(o.x, o.y); ctx.scale(o.f ? -z.k : z.k, z.k);
     A.scene(ctx, function (K) {
       if (z.d) z.d.d(K, o.c || z.d.c, o.c2 || z.d.c2, o.c3 || z.d.c3, { av: av });
@@ -503,13 +523,13 @@
 	"use strict";
 	var A = window.MESAvatar, L = window.MESAvatarLib, S = window.MESAvatarScene, root = document.getElementById("av"); if (!A || !L || !S || !root) return;
 	var $ = function (id) { return document.getElementById(id); }, APP = window.MESAvatarApp || null, IMG = "/avatar/img/";
-	var app = $("av-app"), stage = $("av-stage"), cv = $("av-cv"), panel = $("av-panel"), ov = $("av-ov"), acts = $("av-acts"), grid = $("av-grid"), tip = $("av-tip"), vtools = $("av-vtools"), zoom = $("av-zoom");
+	var app = $("av-app"), stage = $("av-stage"), cv = $("av-cv"), panel = $("av-panel"), ov = $("av-ov"), acts = $("av-acts"), grid = $("av-grid"), tip = $("av-tip"), vtools = $("av-vtools"), zoom = $("av-zoom"), split = $("av-split");
 	var calm = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches, C = cv.getContext("2d");
 	function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 	function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (tag === "button") e.type = "button"; return e; }
 	function btn(label, fn, cls, title) { var b = el("button", "av-b" + (cls ? " " + cls : ""), label); if (title) b.title = title; b.addEventListener("click", fn); return b; }
 	function ls(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return v === undefined ? null : false; } }
-	var tipT = 0; function say(t, ms) { tip.textContent = t; tip.classList.toggle("is-top", !ov.hidden); tip.hidden = false; clearTimeout(tipT); tipT = setTimeout(function () { tip.hidden = true; }, ms || 2600); }
+	var tipT = 0; function say(t, ms) { tip.textContent = t; tip.classList.toggle("is-top", !ov.hidden); tip.classList.toggle("is-vil", ui.tab === "village"); tip.style.top = ui.tab === "village" && ov.hidden ? (vtools.hidden ? 10 : vtools.offsetTop + vtools.offsetHeight + 6) + "px" : ""; tip.hidden = false; clearTimeout(tipT); tipT = setTimeout(function () { tip.hidden = true; }, ms || 2600); }
 	// requestAnimationFrame sleeps in a hidden tab; the page must still be right when it comes back
 	function frame(fn) { if (document.hidden) setTimeout(fn, 30); else requestAnimationFrame(fn); }
 
@@ -577,17 +597,17 @@
 	var find = {}, sport = ui.sport || "Countries";
 
 	/* ================= the stage ================= */
-	var W = 0, H = 0, D = 1, need = false, bump = 0, blink = false, V = null, gem = Object.assign({ t: "round", c: "#ff5d8f", s: 6, mode: "add", mirror: false }, ui.gem || {});
+	var flKey = "", W = 0, H = 0, D = 1, need = false, bump = 0, blink = false, V = null, gem = Object.assign({ t: "round", c: "#ff5d8f", s: 6, mode: "add", mirror: false }, ui.gem || {});
 	function drawSoon() { if (need) return; need = true; frame(function () { need = false; draw(); }); }
 	function size() {
 		var r = stage.getBoundingClientRect(); W = Math.max(50, r.width); H = Math.max(50, r.height); D = Math.min(3, window.devicePixelRatio || 1); var w = Math.round(W * D), h = Math.round(H * D); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
 		var narrow = W < 620 && ui.tab === "make"; stage.classList.toggle("is-narrow", narrow); var old = panel.dataset.narrow === "1"; panel.dataset.narrow = narrow ? "1" : "";
-		var cs = Math.max(46, Math.min(88, (H - 40) / 6 - 16, W / 9.5)); stage.style.setProperty("--av-cs", cs + "px"); stage.style.setProperty("--av-al", narrow ? "6px" : Math.max(cs * 2 + 34, W * .24) + "px");
+		var cs = Math.max(46, Math.min(88, (H - 40) / 6 - 16, W / 9.5)); stage.style.setProperty("--av-cs", cs + "px"); stage.style.setProperty("--av-al", narrow ? "6px" : Math.max(cs * 2 + 34, W * .24) + "px"); if (W + "x" + H + narrow !== flKey) { flKey = W + "x" + H + narrow; $("av-top").style.maxWidth = (narrow ? W - 12 : Math.max(250, W - cs * 4 - 46)) + "px"; layFloats(); }
 		if (narrow !== old && ui.tab === "make") paintPanel();
 	}
 	function crop() { if (ui.zoom !== "auto") return ui.zoom; return cat().v; }
 	function drawDoll() {
-		var c = crop(), a = av, narrow = stage.classList.contains("is-narrow"), room = narrow ? W - 20 : W - 2 * (parseFloat(getComputedStyle(stage).getPropertyValue("--av-cs")) * 2 + 34), bar = c === "full" ? 12 : 0;
+		var c = crop(), a = av, narrow = stage.classList.contains("is-narrow"), room = narrow ? W - 20 : W - 2 * (parseFloat(getComputedStyle(stage).getPropertyValue("--av-cs")) * 2 + 34), bar = c === "full" ? 26 : 0;
 		if (blink && /^(almond|round|big|cat|sleepy|soft|down|sparkle|narrow|wide|hooded|side|up|anime|kitten|old)$/.test(a.eyes)) { a = Object.assign({}, a, { eyes: "closed" }); }
 		var pet = c === "full" && a.pet !== "none", car = c === "full" && ui.cat === "cars" && a.car !== "none", h = H - 60 - bar, s = c === "full" ? h : Math.min(h + 14, room * (c === "face" ? 1.35 : 1.75)), o = { crop: c, pet: pet };
 		V = A.view(a, o); if (c === "full") s = Math.min(s, room * V.s / (pet ? 560 : 340));
@@ -596,8 +616,13 @@
 		if (car) { C.save(); var k = s / V.s * 1.65; C.translate(W / 2 + Math.min(room * .16, 90), y + s - 10); C.scale(k, k); A.scene(C, function (K) { K.car(a); }); C.restore(); }
 		C.save(); if (bump) { var q = 1 + Math.sin(bump * Math.PI) * .018; C.translate(W / 2, H); C.scale(2 - q, q); C.translate(-W / 2, -H); }
 		if (c === "full") { C.fillStyle = "rgba(60,30,110,.16)"; C.beginPath(); C.ellipse(x + (0 - V.x) * s / V.s, y + (V.floor - V.y) * s / V.s, 105 * s / V.s, 13 * s / V.s, 0, 0, 7); C.fill(); }
-		if (c === "full") A.draw(C, a, x, y, s, o); else { C.beginPath(); C.rect(0, 0, W, H); C.clip(); face(a, x, y, s, c); } C.restore();
+		C.drawImage(dollPic(a, x, y, s, c, o), 0, 0, W, H); if (loose && c === "full") a.gems.forEach(function (g) { var q = toStage(g.x, g.y); A.gem(C, g.t, q[0], q[1], g.s * s / V.s, g.c); }); C.restore();
 		if (ui.cat === "gems" && gem.hover) { var g = toStage(gem.hover.x, gem.hover.y); C.globalAlpha = .6; if (gem.mode === "add") A.gem(C, gem.t, g[0], g[1], gem.s * s / V.s, gem.c); else { C.strokeStyle = "#e63946"; C.lineWidth = 2; C.beginPath(); C.arc(g[0], g[1], 14, 0, 7); C.stroke(); } C.globalAlpha = 1; }
+	}
+	// the shaded person takes a moment to paint, so it is kept as a picture until something about it changes (the hop, the blink and the gem tool reuse it)
+	var KEPT = [], loose = false; function dollPic(a, x, y, s, c, o) {
+		loose = ui.cat === "gems" && c === "full"; var b = loose ? Object.assign({}, a, { gems: [] }) : a, key = JSON.stringify([b, Math.round(x * 10), Math.round(y * 10), Math.round(s * 10), c, o.pet, cv.width, cv.height]), i, k; for (i = 0; i < KEPT.length; i++) if (KEPT[i].key === key) { k = KEPT.splice(i, 1)[0]; KEPT.unshift(k); return k.cv; }
+		k = KEPT.length > 2 ? KEPT.pop() : { cv: document.createElement("canvas") }; k.key = key; k.cv.width = cv.width; k.cv.height = cv.height; var X = k.cv.getContext("2d"), was = C; X.scale(D, D); if (c === "full") A.draw(X, b, x, y, s, o); else { C = X; try { face(b, x, y, s, c); } finally { C = was; } } KEPT.unshift(k); return k.cv;
 	}
 	// close-ups fill the stage: the kit clips to a square, here the shoulders may run on to the edges
 	function face(a, x, y, s, c) { C.save(); C.translate(x, y); C.scale(s / V.s, s / V.s); C.translate(-V.x, -V.y); A.scene(C, function (K) { K.doll(a, { still: 1 }); }); C.restore(); }
@@ -618,30 +643,31 @@
 	function clearThumbs() { thumbs = thumbs.filter(function (c) { var k = c.isConnected && !panel.contains(c); if (!k && seen) seen.unobserve(c); return k; }); }
 	var stamp = 1; function paintThumbs() { clearTimeout(thumbT); thumbT = setTimeout(function go() { var t0 = performance.now(), left = false; for (var i = 0; i < thumbs.length; i++) { var c = thumbs[i]; if (!c.__on || c.__done === stamp || !c.isConnected) continue; if (performance.now() - t0 > 14) { left = true; break; } var x = c.getContext("2d"); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height); try { c.__draw(x, c.width); } catch (e) { if (window.console) console.error(e); } c.__done = stamp; } if (left) thumbT = setTimeout(go, 8); }, 12); }
 	function swatches(k, name, pal, get, set) {
-		var box = el("div"), v = get(); box.appendChild(el("p", "av-colh", esc(name))); var row = el("div", "av-col"); row.dataset.k = k;
+		var box = el("div", "av-sws"), v = get(); box.appendChild(el("p", "av-colh", esc(name))); var row = el("div", "av-col"); row.dataset.k = k;
 		PAL[pal].forEach(function (c) { var b = el("button", "av-sw"); b.style.setProperty("--c", c); b.setAttribute("aria-label", name + " " + c); b.setAttribute("aria-pressed", String(c === v)); b.dataset.c = c; b.addEventListener("click", function () { set(c); mark(row, c); inp.value = c; }); row.appendChild(b); });
-		var l = el("label", "av-any"), inp = el("input"); inp.type = "color"; inp.value = v; inp.setAttribute("aria-label", name + ": any colour"); inp.addEventListener("input", function () { set(inp.value); mark(row, inp.value); }); l.appendChild(inp); l.appendChild(document.createTextNode("Any colour")); row.appendChild(l); box.appendChild(row); return box;
+		var l = el("label", "av-any"), inp = el("input"); inp.type = "color"; inp.value = v; inp.setAttribute("aria-label", name + ": any colour"); inp.addEventListener("input", function () { set(inp.value); mark(row, inp.value); }); l.appendChild(inp); l.appendChild(el("span", "", "Any colour")); l.title = name + ": any colour"; row.appendChild(l); box.appendChild(row); return box;
 	}
 	function mark(row, c) { row.querySelectorAll(".av-sw").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.c === c)); }); }
 	function pills(list, now, fn, label) { var d = el("div", "av-pills"); d.setAttribute("role", "group"); if (label) d.setAttribute("aria-label", label); list.forEach(function (x) { var b = el("button", "av-pill", esc(x[1])); b.setAttribute("aria-pressed", String(x[0] === now)); b.addEventListener("click", function () { fn(x[0]); }); d.appendChild(b); }); return d; }
-	function catBtn(c) { var b = el("button", "av-cat", '<img src="' + IMG + "c/" + c.id + '.webp" alt="" draggable="false"><span>' + esc(c.n) + "</span>"); b.dataset.cat = c.id; b.setAttribute("aria-pressed", String(ui.cat === c.id)); b.addEventListener("click", function () { ui.cat = c.id; ui.zoom = "auto"; keepUi(); paintCats(); paintZoom(); paintPanel(); drawSoon(); }); return b; }
+	function catBtn(c) { var b = el("button", "av-cat", '<img src="' + IMG + "c/" + c.id + '.webp" alt="" draggable="false"><span>' + esc(c.n) + "</span>"); b.dataset.cat = c.id; b.setAttribute("aria-pressed", String(ui.cat === c.id)); b.addEventListener("click", function () { ui.cat = c.id; ui.zoom = "auto"; keepUi(); panStage(); paintCats(); paintZoom(); paintPanel(); drawSoon(); }); return b; }
 	function paintCats() { root.querySelectorAll(".av-cat").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.cat === ui.cat)); }); }
 	CATS.forEach(function (c, i) { $(i < 12 ? "av-catl" : "av-catr").appendChild(catBtn(c)); });
 	function paintPanel(soft) {
 		stamp++; if (soft && ui.tab === "make" && panel.__for === ui.cat + ":" + (part() ? part()[0] : "")) { softPaint(); return paintThumbs(); }
-		var strip = panel.querySelector(".av-strip"), sx = strip ? strip.scrollLeft : 0; clearThumbs(); panel.textContent = ""; panel.__for = "";
-		if (ui.tab === "make") { if (panel.dataset.narrow) { strip = el("div", "av-strip"); CATS.slice(0, 1).concat(CATS.slice(2, 3), CATS.slice(12, 18), CATS.slice(1, 2), CATS.slice(3, 12), CATS.slice(18)).forEach(function (c) { strip.appendChild(catBtn(c)); }); panel.appendChild(strip); strip.scrollLeft = sx; var on = strip.querySelector('[aria-pressed="true"]'); if (on && !sx) strip.scrollLeft = Math.max(0, on.offsetLeft - 120); } if (av) makePanel(); }
+		var strip = panel.querySelector(".av-strip"), sx = strip ? strip.scrollLeft : 0, same = [ui.tab, ui.tab === "make" ? ui.cat + partOf[ui.cat] : ui.tab === "village" ? vIn + vGrp : ""].join(), top = panel.__same === same ? panel.scrollTop : 0; panel.__same = same; clearThumbs(); panel.textContent = ""; panel.__for = "";
+		if (ui.tab === "make") { if (panel.dataset.narrow) { strip = el("div", "av-strip"); CATS.slice(0, 1).concat(CATS.slice(2, 3), CATS.slice(12, 18), CATS.slice(1, 2), CATS.slice(3, 12), CATS.slice(18)).forEach(function (c) { strip.appendChild(catBtn(c)); }); panel.appendChild(strip); strip.scrollLeft = sx; var on = strip.querySelector('[aria-pressed="true"]'); if (on) { var ox = on.getBoundingClientRect().left - strip.getBoundingClientRect().left; if (ox < 0 || ox + on.offsetWidth > strip.clientWidth) strip.scrollLeft += ox - (strip.clientWidth - on.offsetWidth) / 2; } } if (av) makePanel(); }
 		else if (ui.tab === "people") peoplePanel(); else if (ui.tab === "village") villagePanel(); else friendsPanel();
-		paintThumbs();
+		panel.scrollTop = top; paintThumbs();
 	}
 	function softPaint() { var p = part(); panel.querySelectorAll(".av-o[data-id]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.id === String(av[b.dataset.k]))); }); if (p && p[2]) p[2].forEach(function (c) { var r = panel.querySelector('.av-col[data-k="' + c[0] + '"]'); if (r) mark(r, av[c[0]]); }); var n = panel.querySelector("#av-num"); if (n && document.activeElement !== n) n.value = av.num; }
 	function makePanel() {
 		var c = cat(), p = part(); if (c.tool === "gems") return gemPanel(); panel.__for = c.id + ":" + p[0];
-		if (c.p.length > 1) panel.appendChild(pills(c.p.map(function (x) { return [x[0], x[1]]; }), p[0], function (k) { partOf[c.id] = k; paintPanel(); drawSoon(); }, c.n)); else panel.appendChild(el("h2", "av-h", esc(p[1])));
+		var small = window.matchMedia && matchMedia("(max-width:760px),(max-height:520px)").matches, top = panel; if (small) { top = el("div", "av-hrow"); panel.appendChild(top); }
+		if (c.p.length > 1) top.appendChild(pills(c.p.map(function (x) { return [x[0], x[1]]; }), p[0], function (k) { partOf[c.id] = k; paintPanel(); drawSoon(); }, c.n)); else top.appendChild(el("h2", "av-h", esc(p[1])));
 		if (p[0] === "jersey") jerseyTop();
 		if (p[2]) p[2].forEach(function (q, i) { if (p[0] === "skin" || i < 2) panel.appendChild(swatches(q[0], q[1], q[2], function () { return av[q[0]]; }, function (v) { change(q[0], v); })); });
 		var list = optsOf(p[0]); if (!list.length) return;
-		if (list.length >= 10) { var s = el("input", "av-search"); s.type = "search"; s.placeholder = "Search " + list.length + " styles…"; s.setAttribute("aria-label", "Search " + p[1]); s.value = find[p[0]] || ""; s.addEventListener("input", function () { find[p[0]] = s.value; fillOpts(box, p); }); panel.appendChild(s); }
+		if (list.length >= 10) { var s = el("input", "av-search"); s.type = "search"; s.placeholder = small ? "🔍 " + list.length : "Search " + list.length + " styles…"; s.setAttribute("aria-label", "Search " + p[1]); s.value = find[p[0]] || ""; s.addEventListener("input", function () { find[p[0]] = s.value; fillOpts(box, p); }); top.appendChild(s); }
 		var box = el("div", "av-opts"); panel.appendChild(box); fillOpts(box, p);
 	}
 	function fillOpts(box, p) {
@@ -698,28 +724,33 @@
 	}
 	function step(d) {      // the arrows beside the person: previous / next style of the open part
 		var p = part(); if (!p || !av) return; var k = p[0]; if (k === "skin") { var i0 = L.SKIN.indexOf(av.skin); return change("skin", L.SKIN[(i0 + d + L.SKIN.length) % L.SKIN.length]); }
-		var l = optsOf(k); if (k === "jersey") l = l.filter(function (o) { return o.id === "none" || o.group === sport; }); var i = l.findIndex(function (o) { return o.id === av[k]; }), o = l[(i + d + l.length) % l.length]; change(k, o.id); say(o.label, 1100); var b = panel.querySelector('.av-o[data-id="' + o.id + '"]'); if (b && !panel.dataset.narrow) b.scrollIntoView({ block: "nearest" });
+		var l = optsOf(k); if (k === "jersey") l = l.filter(function (o) { return o.id === "none" || o.group === sport; }); var i = l.findIndex(function (o) { return o.id === av[k]; }), o = l[(i + d + l.length) % l.length]; change(k, o.id); say(o.label, 1100); var b = panel.querySelector('.av-o[data-id="' + o.id + '"]'); reveal(b);
 	}
+	function reveal(b) { if (!b || panel.scrollHeight <= panel.clientHeight + 2) return; var r = b.getBoundingClientRect(), p = panel.getBoundingClientRect(); if (r.top < p.top) panel.scrollTop += r.top - p.top - 6; else if (r.bottom > p.bottom) panel.scrollTop += r.bottom - p.bottom + 6; }
 	$("av-prev").addEventListener("click", function () { step(-1); }); $("av-next").addEventListener("click", function () { step(1); });
 	stage.addEventListener("keydown", function (e) {
-		if (e.target !== stage) return; if (ui.tab === "village" && vKey(e)) { e.preventDefault(); return; } if (ui.tab !== "make" || !av || !ov.hidden) return;
+		if (e.target !== stage) return; if (ui.tab !== "make" || !av || !ov.hidden) return;
 		if (e.key === "ArrowRight") step(1); else if (e.key === "ArrowLeft") step(-1); else if ((e.key === "ArrowDown" || e.key === "ArrowUp") && !e.altKey) { var i = CATS.indexOf(cat()) + (e.key === "ArrowDown" ? 1 : -1); ui.cat = CATS[(i + CATS.length) % CATS.length].id; keepUi(); paintCats(); paintPanel(); drawSoon(); } else return; e.preventDefault();
 	});
+	app.addEventListener("keydown", function (e) {      // the village listens wherever the focus is, except in boxes, tabs and the handles
+		if (ui.tab !== "village" || !ov.hidden || e.ctrlKey || e.metaKey || e.altKey || /^(input|textarea|select)$/i.test(e.target.tagName) || e.target.closest(".av-tab,.av-grab,.av-mapz,.av-split,.mes-pgrip,.mes-hgrip")) return; if (vKey(e)) e.preventDefault();
+	});
+	document.addEventListener("keyup", function (e) { if (e.key && HELD[e.key]) letGo(e.key); }); window.addEventListener("blur", function () { letGo(); });
 	document.addEventListener("keydown", function (e) {
 		if (!ov.hidden && e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeWin(); return; } if (!(e.ctrlKey || e.metaKey) || /^(input|textarea|select)$/i.test(e.target.tagName) || !app.contains(e.target) && e.target !== document.body) return; var k = e.key.toLowerCase(); if (k !== "z" && k !== "y") return; e.preventDefault(); var r = k === "y" || e.shiftKey; if (ui.tab === "make") goBack(r ? redo : undo, r ? undo : redo); else if (ui.tab === "village") vBack(r);
 	}, true);
 
 	/* ================= tabs and actions ================= */
-	function tab(t) { ui.tab = t; keepUi(); vSel = null; ov.hidden = true; paintAll(); }
+	function tab(t) { stopAll(); tip.hidden = true; ui.tab = t; keepUi(); vSel = null; ov.hidden = true; paintAll(); }
 	root.querySelectorAll(".av-tab").forEach(function (b, i, all) { b.addEventListener("click", function () { tab(b.dataset.t); }); b.addEventListener("keydown", function (e) { var d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (!d) return; e.preventDefault(); var n = all[(i + d + all.length) % all.length]; n.focus(); tab(n.dataset.t); }); });
 	function paintAll() {
 		root.querySelectorAll(".av-tab").forEach(function (b) { var on = b.dataset.t === ui.tab; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; }); $("av-npeople").textContent = store.list.length || "";
-		var mk = ui.tab === "make" && !!av; ["av-catl", "av-catr", "av-prev", "av-next", "av-name", "av-zoom"].forEach(function (id) { $(id).hidden = !mk; }); cv.hidden = ui.tab === "people" || ui.tab === "friends"; grid.hidden = !cv.hidden; vtools.hidden = true;
-		size(); paintActs(); paintZoom(); paintCats(); paintPanel(); if (ui.tab === "people") peopleGrid(); if (ui.tab === "friends") friendsGrid(); if (ui.tab === "village") paintVTools(); draw(); if (ui.tab === "make" && !av) starterWin(true);
+		var mk = ui.tab === "make" && !!av; ["av-catl", "av-catr", "av-prev", "av-next", "av-top"].forEach(function (id) { $(id).hidden = !mk; }); cv.hidden = ui.tab === "people" || ui.tab === "friends"; grid.hidden = !cv.hidden; vtools.hidden = true; var gs = grid.scrollTop; mapBox.hidden = ui.tab !== "village"; if (ui.tab !== "village") pad.hidden = true; panStage();
+		size(); paintActs(); paintZoom(); paintCats(); paintPanel(); if (ui.tab === "people") peopleGrid(); if (ui.tab === "friends") friendsGrid(); grid.scrollTop = gs; if (ui.tab === "village") { mapT = 0; paintVTools(); } layFloats(); draw(); if (ui.tab === "make" && !av) starterWin(true);
 	}
 	function paintZoom() { zoom.textContent = ""; [["full", "Whole"], ["bust", "Half"], ["face", "Face"]].forEach(function (z) { var b = el("button", "", z[1]); b.setAttribute("aria-pressed", String(av && crop() === z[0])); b.addEventListener("click", function () { ui.zoom = z[0]; paintZoom(); drawSoon(); }); zoom.appendChild(b); }); }
 	function paintActs() {
-		acts.textContent = ""; $("av-name").textContent = av ? (av.name || "Nickname") + " ✎" : ""; function a(l, f, c, t, dis, short) { var i = l.indexOf(" "), ic = i < 0 ? l : l.slice(0, i), tx = i < 0 ? "" : l.slice(i + 1), b = btn('<i>' + ic + "</i>" + (tx ? '<span class="av-l">' + tx + "</span>" : "") + '<span class="av-s">' + (short || tx) + "</span>", f, c, t); if (!tx) b.setAttribute("aria-label", t); b.disabled = !!dis; acts.appendChild(b); }
+		acts.textContent = ""; $("av-name").textContent = av ? (av.name || "Nickname") + " ✎" : ""; layFloats(); function a(l, f, c, t, dis, short) { var i = l.indexOf(" "), ic = i < 0 ? l : l.slice(0, i), tx = i < 0 ? "" : l.slice(i + 1), b = btn('<i>' + ic + "</i>" + (tx ? '<span class="av-l">' + tx + "</span>" : "") + '<span class="av-s">' + (short || tx) + "</span>", f, c, t); if (!tx) b.setAttribute("aria-label", t); b.disabled = !!dis; acts.appendChild(b); }
 		if (ui.tab === "make") { a("＋ New", function () { starterWin(); }, "av-b--go", "Make another person"); a("↶", function () { goBack(undo, redo); }, "av-ib", "Undo (Ctrl+Z)", !undo.length, "Undo"); a("↷", function () { goBack(redo, undo); }, "av-ib", "Redo (Ctrl+Y)", !redo.length, "Redo"); a("🎲 Surprise", function () { if (!av) return; var n = L.surprise({ g: av.g, age: av.age }); n.name = av.name; setAv(n); }, "", "Change everything at random (Undo brings it back)", !av); a("💬 From words", wordsWin, "", "Type or say what the person looks like", false, "Words"); a("🖼 From a picture", photoWin, "", "Make a similar person from a photo, on this device only", false, "Photo"); a("⬇\ufe0e Picture", pictureWin, "", "Save a profile picture", !av, "Save"); a("🔗 Share", shareWin, "", "A link or code for a friend", !av); }
 		else if (ui.tab === "people") { a("＋ New person", function () { starterWin(); }, "av-b--go"); a("☁ Save / cloud", backupWin, "", "Keep everything safe in a file, your cloud or on Hive", false, "Backup"); if (APP && APP.about) a("ⓘ About", function () { win("About MES Avatar", function (b) { b.innerHTML = APP.about; }); }, "", "About this app", false, "About"); }
 		else if (ui.tab === "village") { a("↶", function () { vBack(false); }, "av-ib", "Undo (Ctrl+Z)", !vUndo.length, "Undo"); a("↷", function () { vBack(true); }, "av-ib", "Redo (Ctrl+Y)", !vRedo.length, "Redo"); a(vZoom ? "🔍 Closer" : "🔍 See it all", function () { vZoom = !vZoom; paintActs(); drawSoon(); }, "", "Show the whole village or walk through it"); a("⬇\ufe0e Picture", villagePicture, "", "Save the village as a picture"); }
@@ -757,7 +788,7 @@
 
 	/* ================= windows ================= */
 	var winClose = null, winBack = null;
-	function win(title, fill, o) { o = o || {}; if (winClose) { var f = winClose; winClose = null; f(); } winBack = document.activeElement; ov.textContent = ""; var w = el("div", "av-win"); if (o.wide) w.style.maxWidth = o.wide + "px"; var h = el("div", "av-wh", "<h2>" + title + "</h2>"); if (!o.stay) { var x = btn("✕", closeWin, "av-ib", "Close (Esc)"); x.setAttribute("aria-label", "Close"); h.appendChild(x); } w.appendChild(h); var b = el("div"); w.appendChild(b); ov.appendChild(w); ov.setAttribute("aria-label", title.replace(/<[^>]*>/g, "")); ov.hidden = false; ov.scrollTop = 0; ov.__stay = o.stay; fill(b); winClose = o.close || null; var fx = w.querySelector("[autofocus]") || (o.focus === false ? null : w.querySelector(".av-win button:not([aria-label='Close'])")); if (fx) fx.focus({ preventScroll: true }); if (stage.getBoundingClientRect().top < 0) stage.scrollIntoView({ block: "start" }); return b; }
+	function win(title, fill, o) { o = o || {}; if (winClose) { var f = winClose; winClose = null; f(); } winBack = document.activeElement; ov.textContent = ""; var w = el("div", "av-win"); if (o.wide) w.style.maxWidth = o.wide + "px"; var h = el("div", "av-wh", "<h2>" + title + "</h2>"); if (!o.stay) { var x = btn("✕", closeWin, "av-ib", "Close (Esc)"); x.setAttribute("aria-label", "Close"); h.appendChild(x); } w.appendChild(h); var b = el("div"); w.appendChild(b); ov.appendChild(w); ov.setAttribute("aria-label", title.replace(/<[^>]*>/g, "")); ov.hidden = false; ov.scrollTop = 0; ov.__stay = o.stay; fill(b); winClose = o.close || null; var fx = w.querySelector("[autofocus]") || (o.focus === false ? null : w.querySelector(".av-win button:not([aria-label='Close'])")); if (fx) fx.focus({ preventScroll: true }); if (getComputedStyle(ov).position !== "fixed" && stage.getBoundingClientRect().top < 0) stage.scrollIntoView({ block: "start" }); return b; }
 	function closeWin() { if (ov.hidden) return; if (ov.__stay && !av) return; ov.hidden = true; ov.textContent = ""; if (winClose) { var f = winClose; winClose = null; f(); } if (winBack && winBack.isConnected) winBack.focus({ preventScroll: true }); drawSoon(); }
 	ov.addEventListener("pointerdown", function (e) { if (e.target === ov && !ov.__stay) closeWin(); });
 	function bigDoll(a, crop) { var c = el("canvas"); c.width = 340; c.height = 520; A.draw(c.getContext("2d"), a, -90, 0, 520, { crop: crop || "full" }); return c; }
@@ -838,8 +869,8 @@
 
 	/* ---------- keep it safe: file, cloud, Hive ---------- */
 	function backupText() { return L.backup(store, village, friends); }
-	function restore(text) { var j = L.readBackup(text); if (!j) return false; store.list = L.merge(store.list, j.list); if (!cur() || !store.cur) store.cur = j.cur; if (!cur()) store.cur = store.list[0] ? store.list[0].id : ""; friends = L.merge(friends, j.friends); var mine = village && village.objs.length > 11; if (!mine) { village = j.village; vUndo = []; vRedo = []; keepVillage(true); } av = cur() ? cur().av : null; keepFriends(); keep(); return j.list.length; }
-	function readFile(f) { return f.text().then(function (t) { var n = restore(t); if (n === false) say("That is not a MES Avatar file."); else { closeStay(); tab(av ? "people" : "make"); say(n + (n === 1 ? " person" : " people") + " from the file."); } }); }
+	var keptVillage = false; function restore(text) { var j = L.readBackup(text); if (!j) return false; store.list = L.merge(store.list, j.list); if (!cur() || !store.cur) store.cur = j.cur; if (!cur()) store.cur = store.list[0] ? store.list[0].id : ""; friends = L.merge(friends, j.friends); var mine = village && village.objs.length > 11; if (!mine) { village = j.village; vUndo = []; vRedo = []; keepVillage(true); } av = cur() ? cur().av : null; keepFriends(); keep(); keptVillage = mine && j.village.objs.length > 0 && JSON.stringify(j.village.objs) !== JSON.stringify(village.objs); return j.list.length; }
+	function readFile(f) { return f.text().then(function (t) { var n = restore(t); if (n === false) say("That is not a MES Avatar file."); else { closeStay(); tab(av ? "people" : "make"); say(n + (n === 1 ? " person" : " people") + " from the file." + (keptVillage ? " The village you built here stays." : ""), 4500); } }); }
 	function backupWin() {
 		win("Keep my people safe", function (b) {
 			b.appendChild(el("p", "", "All your people, friends and the village in one small file. Opening a file adds its people to the ones here; the newer version of the same person wins.")); var f = el("input"); f.type = "file"; if (!APP) f.accept = ".mesavatar,.json,application/json"; f.hidden = true; b.appendChild(f); f.addEventListener("change", function () { if (f.files[0]) readFile(f.files[0]); }); var r = el("div", "av-row"); r.appendChild(btn("⬇\ufe0e Save a file", function () { saveBlob(new Blob([backupText()], { type: "application/json" }), "my-avatars.mesavatar"); }, "av-b--go")); r.appendChild(btn("📂 Open a file", function () { f.click(); })); b.appendChild(r);
@@ -861,11 +892,11 @@
 
 	/* ================= the village ================= */
 	var village = ls("mes-avatar:village"); village = village && Array.isArray(village.objs) ? L.cleanVillage(village) : L.newVillage();
-	var vUndo = [], vRedo = [], vSel = null, vIn = null, vX = 200, vZoom = false, vT = 0, vGrp = ui.vg || "house", vK = 1, vOX = 0, vOY = 0, scCv = null, scKey = "", vFind = "", vDrag = null, codeMemo = {};
+	var vUndo = [], vRedo = [], vSel = null, vIn = null, vX = 200, vZoom = false, vT = 0, vGrp = ui.vg || "house", vK = 1, vOX = 0, vOY = 0, scCv = null, scKey = "", vFind = "", vDrag = null, codeMemo = {}, walks = {}, held = {}, goT = 0, goOn = false;
 	function keepVillage(now) { clearTimeout(vT); if (now) return ls("mes-avatar:village", village); vT = setTimeout(function () { ls("mes-avatar:village", village); cloudChanged(); }, 400); }
 	function place() { return vIn ? village.rooms[vIn] : village; } function objs() { return place().objs; }
 	function snap() { vUndo.push(JSON.stringify(village)); if (vUndo.length > 60) vUndo.shift(); vRedo = []; }
-	function vBack(r) { var f = r ? vRedo : vUndo, t = r ? vUndo : vRedo; if (!f.length) return; t.push(JSON.stringify(village)); village = JSON.parse(f.pop()); if (vIn && !village.rooms[vIn]) vIn = null; vSel = null; keepVillage(); paintAll(); }
+	function vBack(r) { walks = {}; vDrag = null; var f = r ? vRedo : vUndo, t = r ? vUndo : vRedo; if (!f.length) return; t.push(JSON.stringify(village)); village = JSON.parse(f.pop()); if (vIn && !village.rooms[vIn]) vIn = null; vSel = null; keepVillage(); paintAll(); }
 	function who(o) { var i; if (o.pid) { for (i = 0; i < store.list.length; i++) if (store.list[i].id === o.pid) return store.list[i].av; for (i = 0; i < friends.length; i++) if (friends[i].id === o.pid) return friends[i].av; } if (o.code) return codeMemo[o.code] || (codeMemo[o.code] = A.decode(o.code)); return null; }
 	function vw() { return vIn ? L.ROOMW : L.W; }
 	function vView() { var w = vw(), k = Math.max(H / L.H, vIn ? 0 : 0), fit = Math.min(W / w, H / L.H); if (vZoom || vIn && W / w > k) k = vZoom ? fit : W / w; if (vIn && !vZoom) k = Math.max(H / L.H, Math.min(W / w, H / L.H)); vK = k; var vis = W / k; vX = vis >= w ? (w - vis) / 2 : Math.max(0, Math.min(w - vis, vX)); vOX = -vX * k; vOY = H - L.H * k; if (vOY > 0) vOY = vOY / (vZoom ? 2 : 1); }
@@ -873,28 +904,60 @@
 	function drawVillage() {
 		vView(); var w = vw(); C.fillStyle = vIn ? place().wall : (S.SKY[village.sky] || S.SKY.day)[1]; C.fillRect(0, 0, W, H); if (vOY > 0 || W / vK > w) { C.fillStyle = vIn ? place().floor : (S.GROUND[village.ground] || S.GROUND.grass)[2]; C.fillRect(0, vOY + L.H * vK * .5, W, H); }
 		C.drawImage(sceneCanvas(), vOX, vOY, w * vK, L.H * vK); C.save(); C.translate(vOX, vOY); C.scale(vK, vK); var l = S.order(objs()), x0 = vX - 260, x1 = vX + W / vK + 260;
-		l.forEach(function (o) { if (o.x < x0 || o.x > x1) return; var a = who(o); if ((o.k === "person" || o.k === "pet" || o.k === "car") && !a) return; if (o.t === "selfie") a = av; S.draw(C, o, a, !!vIn); });
+		l.forEach(function (o) { if (o.x < x0 || o.x > x1) return; var a = who(o); if ((o.k === "person" || o.k === "pet" || o.k === "car") && !a) return; if (o.t === "selfie") a = av; if (walks[o.id] && !walks[o.id].still) { var q = performance.now() / 95; C.save(); C.translate(o.x, o.y); C.rotate(Math.sin(q) * .045); C.translate(-o.x, -o.y - Math.abs(Math.sin(q)) * 7); S.draw(C, o, a, !!vIn); C.restore(); } else S.draw(C, o, a, !!vIn); });
+		Object.keys(walks).forEach(function (id) { var g = walks[id]; C.strokeStyle = "rgba(255,255,255,.95)"; C.lineWidth = 5 / vK; C.beginPath(); C.ellipse(g.x, g.y, 20 / vK, 8 / vK, 0, 0, 7); C.stroke(); C.strokeStyle = "#7c4dea"; C.lineWidth = 2.4 / vK; C.stroke(); });
 		var s = sel(); if (s) { var z = S.size(s, who(s), !!vIn), bw = z.w * z.k, bh = z.h * z.k, y = z.wall ? s.y - bh / 2 : s.y - bh; C.setLineDash([12 / vK, 8 / vK]); C.lineWidth = 3.5 / vK; C.strokeStyle = "#ffffff"; C.strokeRect(s.x - bw / 2 - 4, y - 4, bw + 8, bh + 12); C.lineDashOffset = 10 / vK; C.strokeStyle = "#7c4dea"; C.strokeRect(s.x - bw / 2 - 4, y - 4, bw + 8, bh + 12); C.setLineDash([]); C.lineDashOffset = 0; }
 		if (!vIn) S.weather(C, village, calm ? 0 : performance.now()); C.restore(); if (!objs().length) { C.fillStyle = "rgba(36,24,58,.8)"; C.font = "700 17px sans-serif"; C.textAlign = "center"; C.fillText("Add something from the list", W / 2, H / 2); }
+		under(s, s && S.size(s, who(s), !!vIn)); drawMap();
 	}
 	if (!calm) setInterval(function () { if (!document.hidden && ui.tab === "village" && !vIn && village.sky === "snow" && ov.hidden) draw(); }, 60);
 	function sel() { return objs().filter(function (o) { return o.id === vSel; })[0] || null; }
 	function toScene(p) { return { x: (p.x - vOX) / vK, y: (p.y - vOY) / vK }; }
-	function vDown(p, e) { var s = toScene(p), l = S.order(objs()).reverse(), h = null; l.some(function (o) { var a = who(o); if ((o.k === "person" || o.k === "pet" || o.k === "car") && !a) return false; if (S.hit(o, s.x, s.y, a, !!vIn)) { h = o; return true; } return false; }); var c = sel(); if (c && S.hit(c, s.x, s.y, who(c), !!vIn)) h = c; vDrag = { p: p, s: s, o: h, x: vX, ox: h && h.x, oy: h && h.y, was: JSON.stringify(village), moved: false }; if (h) { vSel = h.id; paintVTools(); drawSoon(); } }
-	function vMove(p) { if (!vDrag) return; var d = vDrag; if (!d.moved && Math.hypot(p.x - d.p.x, p.y - d.p.y) < 6) return; d.moved = true; if (d.o) { var s = toScene(p); move(d.o, d.ox + s.x - d.s.x, d.oy + s.y - d.s.y); if (p.x < 26) vX -= 10; else if (p.x > W - 26) vX += 10; } else vX = d.x - (p.x - d.p.x) / vK; draw(); }
-	function vUp() { if (!vDrag) return; var d = vDrag; vDrag = null; if (d.o && d.moved) { vUndo.push(d.was); vRedo = []; keepVillage(); paintActs(); paintVTools(); } else if (!d.o && !d.moved && vSel) { vSel = null; paintVTools(); if (/colour/.test(vGrp)) paintPanel(); } if (!d.moved && ui.tab === "village" && vGrp === "colour") paintPanel(); drawSoon(); }
-	function move(o, x, y) { var d = S.find(o.k, o.t), wall = d && d.wall; o.x = Math.round(Math.max(0, Math.min(vw(), x))); o.y = Math.round(wall ? Math.max(70, Math.min(vIn ? S.FLOORY - 60 : L.H, y)) : Math.max(o.k === "item" && /hotair|rainbow|balloons/.test(o.t) ? 120 : vIn ? S.FLOORY + 8 : L.HORIZON + 26, Math.min(L.H - 6, y))); }
+	function mover(o) { return !!o && /^(person|pet|car)$/.test(o.k); }
+	function vDown(p, e) {
+		if (vDrag) return; var s = toScene(p), l = S.order(objs()).reverse(), h = null, c = sel(); l.some(function (o) { var a = who(o); if (mover(o) && !a) return false; if (S.hit(o, s.x, s.y, a, !!vIn)) { h = o; return true; } return false; });
+		if (c && S.hit(c, s.x, s.y, who(c), !!vIn)) h = c; else if (h && mover(c)) { var d = S.find(h.k, h.t); if (d && d.flat) h = null; }      // a rug or a pond is ground for somebody who walks
+		vDrag = { id: e.pointerId, p: p, last: p, s: s, o: h, x: vX, ox: h && h.x, oy: h && h.y, was: JSON.stringify(village), moved: false }; if (h) { delete walks[h.id]; if (vSel !== h.id) { vSel = h.id; paintVTools(); if (vGrp === "colour") paintPanel(); } drawSoon(); }
+	}
+	function vMove(p, e) { if (!vDrag || e.pointerId !== vDrag.id) return; var d = vDrag; d.last = p; if (!d.moved && Math.hypot(p.x - d.p.x, p.y - d.p.y) < 6) return; d.moved = true; if (d.o) { dragTo(p); go(); } else vX = d.x - (p.x - d.p.x) / vK; draw(); }
+	function dragTo(p) { var d = vDrag, s = toScene(p); move(d.o, d.ox + s.x - d.s.x, d.oy + s.y - d.s.y); }
+	function vUp(p, e) {
+		if (!vDrag || e.pointerId !== vDrag.id) return; var d = vDrag, o = sel(); vDrag = null;
+		if (d.o && d.moved) { vUndo.push(d.was); if (vUndo.length > 60) vUndo.shift(); vRedo = []; keepVillage(); paintActs(); }
+		else if (!d.o && !d.moved && o && e.type === "pointerup") { if (mover(o)) walkTo(o, d.s.x, d.s.y); else { vSel = null; paintVTools(); if (vGrp === "colour") paintPanel(); } }
+		drawSoon();
+	}
+	/* walking: tap the ground, hold an arrow (key or button), or drag. One loop does all of it and the edge scrolling of a drag. */
+	var HELD = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+	function walkTo(o, x, y) { var t = { k: o.k, t: o.t, x: o.x, y: o.y }; move(t, x, y); snap(); paintActs(); if (calm) { o.x = t.x; o.y = t.y; watch(o); keepVillage(); drawSoon(); return; } walks[o.id] = { x: t.x, y: t.y }; go(); }
+	function watch(o) { vX = L.follow(vX, W / vK, vw(), o.x, 90 / vK); }
+	function hold(k, v) { if (held[k]) return; if (sel() && !Object.keys(held).length) { snap(); paintActs(); delete walks[vSel]; } held[k] = v; stepHeld(.03); draw(); go(); }
+	function letGo(k) { if (!Object.keys(held).length) return; if (k) delete held[k]; else held = {}; if (!Object.keys(held).length) { keepVillage(); drawSoon(); } }
+	function stepHeld(dt) { var x = 0, y = 0, k, o = sel(); for (k in held) { x += held[k][0] * (held[k][2] || 1); y += held[k][1] * (held[k][2] || 1); } if (!x && !y) return; if (o) { o.fx = (o.fx === undefined ? o.x : o.fx) + x * dt * 330; o.fy = (o.fy === undefined ? o.y : o.fy) + y * dt * 240; var a = o.fx, b = o.fy; delete o.fx; delete o.fy; move(o, a, b, 1); watch(o); } else vX += x * dt * 900; }
+	function stopAll() { var id, was = Object.keys(walks).length; for (id in walks) { objs().forEach(function (o) { if (o.id === id) { o.x = walks[id].x; o.y = walks[id].y; } }); } walks = {}; held = {}; if (vDrag && vDrag.o && vDrag.moved) was = 1; vDrag = null; if (was) keepVillage(); }
+	function go() { if (goOn) return; goOn = true; goT = performance.now(); frame(tick); }
+	function tick() {
+		var t = performance.now(), dt = Math.min(.06, (t - goT) / 1000), busy = false, d = vDrag; goT = t; if (ui.tab !== "village") { goOn = false; return; }
+		objs().forEach(function (o) { var g = walks[o.id]; if (!g) return; if (L.walk(o, g.x, g.y, dt * 430)) { delete walks[o.id]; o.x = Math.round(o.x); o.y = Math.round(o.y); keepVillage(); } else busy = true; if (o.id === vSel && !(d && !d.o)) watch(o); });
+		if (Object.keys(held).length) { busy = true; stepHeld(dt); }
+		if (d && d.o && d.moved) { var e = d.last.x < 34 ? -1 : d.last.x > W - 34 ? 1 : 0; busy = true; if (e) { vX += e * dt * 620; vView(); dragTo(d.last); } }
+		draw(); if (busy) frame(tick); else goOn = false;
+	}
+	function move(o, x, y, fine) { var d = S.find(o.k, o.t), wall = d && d.wall, r = fine ? function (v) { return Math.round(v * 10) / 10; } : Math.round; o.x = r(Math.max(0, Math.min(vw(), x))); o.y = r(wall ? Math.max(70, Math.min(vIn ? S.FLOORY - 60 : L.H, y)) : Math.max(o.k === "item" && /hotair|rainbow|balloons/.test(o.t) ? 120 : vIn ? S.FLOORY + 8 : L.HORIZON + 26, Math.min(L.H - 6, y))); }
 	function vAdd(o) {
-		if (objs().length >= L.MAXOBJ) { say("This place is full: take something away first."); return; } snap(); o.id = L.uid(); o.s = o.s || 1; var mid = vX + Math.min(W / vK, vw()) / 2, d = S.find(o.k, o.t); if (o.pid && !o.code) { var a = who(o); if (a) o.code = A.encode(a); } move(o, mid + (Math.random() * 2 - 1) * Math.min(160, W / vK / 4), d && d.wall ? 250 : o.k === "house" ? 560 : vIn ? 740 : o.k === "car" ? 790 : 690 + Math.random() * 120); objs().push(o); vSel = o.id; keepVillage(); paintActs(); paintVTools(); drawSoon(); say(d ? d.label + ": drag it where you want it." : "Drag it where you want it.", 1800);
+		if (objs().length >= L.MAXOBJ) { say("This place is full: take something away first."); return; } snap(); o.id = L.uid(); o.s = o.s || 1; var mid = vX + Math.min(W / vK, vw()) / 2, d = S.find(o.k, o.t); if (o.pid && !o.code) { var a = who(o); if (a) o.code = A.encode(a); } move(o, mid + (Math.random() * 2 - 1) * Math.min(160, W / vK / 4), d && d.wall ? 250 : o.k === "house" ? 560 : vIn ? 740 : o.k === "car" ? 790 : 690 + Math.random() * 120); objs().push(o); vSel = o.id; keepVillage(); paintActs(); paintVTools(); drawSoon(); say(d ? d.label + ": drag it where you want it." : o.k === "person" ? "Drag them, or tap where to walk." : "Drag it, or tap the ground: it goes there.", 2600);
 	}
 	function paintVTools() {
-		var o = sel(); vtools.textContent = ""; vtools.hidden = ui.tab !== "village" || !o; if (vtools.hidden) return; function t(l, f, title, c) { var b = btn(l, f, "av-ib" + (c ? " " + c : ""), title); b.setAttribute("aria-label", title); vtools.appendChild(b); } function up(fn) { return function () { snap(); fn(); keepVillage(); paintActs(); drawSoon(); }; }
+		var o = sel(); vtools.textContent = ""; vtools.hidden = ui.tab !== "village" || !o; pad.hidden = vtools.hidden; layFloats(); if (vtools.hidden) return; function t(l, f, title, c) { var b = btn(l, f, "av-ib" + (c ? " " + c : ""), title); b.setAttribute("aria-label", title); vtools.appendChild(b); } function up(fn) { return function () { snap(); fn(); keepVillage(); paintActs(); drawSoon(); }; }
 		if (o.k === "house") { var g = btn("🚪 Go inside", function () { goIn(o.id); }, "av-b--go"); vtools.appendChild(g); } t("−", up(function () { o.s = Math.max(.4, Math.round(o.s * 87) / 100); }), "Smaller"); t("+", up(function () { o.s = Math.min(2.6, Math.round(o.s * 115) / 100); }), "Bigger"); t("⇄", up(function () { if (o.f) delete o.f; else o.f = 1; }), "Turn around");
-		if (S.find(o.k, o.t)) t("🎨", function () { vGrp = "colour"; paintPanel(); if (panel.dataset.narrow || W < 700) panel.scrollIntoView({ block: "nearest" }); }, "Colours"); t("⧉", up(function () { var n = JSON.parse(JSON.stringify(o)); n.id = L.uid(); move(n, o.x + 70, o.y + 10); objs().push(n); vSel = n.id; setTimeout(paintVTools, 0); }), "One more"); if (o.k === "person" && store.list.some(function (x) { return x.id === o.pid; })) t("✎", function () { choose(o.pid); tab("make"); }, "Change this person"); t("🗑", up(function () { place().objs = objs().filter(function (x) { return x !== o; }); if (o.k === "house") delete village.rooms[o.id]; vSel = null; setTimeout(paintVTools, 0); }), "Take it away", "av-b--bad");
+		if (S.find(o.k, o.t)) t("🎨", function () { vGrp = "colour"; paintPanel(); if (panel.dataset.narrow || W < 700) panel.scrollIntoView({ block: "nearest" }); }, "Colours"); t("⧉", up(function () { var n = JSON.parse(JSON.stringify(o)); n.id = L.uid(); move(n, o.x + 70, o.y + 10); objs().push(n); vSel = n.id; setTimeout(paintVTools, 0); }), "One more"); if (o.k === "person" && store.list.some(function (x) { return x.id === o.pid; })) t("✎", function () { choose(o.pid); tab("make"); }, "Change this person"); t("🗑", up(function () { place().objs = objs().filter(function (x) { return x !== o; }); if (o.k === "house") delete village.rooms[o.id]; vSel = null; setTimeout(paintVTools, 0); }), "Take it away", "av-b--bad"); t("✓", function () { vSel = null; paintVTools(); if (vGrp === "colour") paintPanel(); drawSoon(); }, "Done");
 	}
-	function goIn(id) { if (!village.rooms[id]) village.rooms[id] = L.newRoom(); vIn = id; vSel = null; vX = 0; vZoom = false; vGrp = "furn"; vFind = ""; keepVillage(); paintAll(); }
-	function goOut() { var h = village.objs.filter(function (o) { return o.id === vIn; })[0]; vIn = null; vSel = null; vGrp = "house"; vFind = ""; if (h) vX = h.x - W / vK / 2; paintAll(); }
-	function vKey(e) { var o = sel(), d = e.shiftKey ? 40 : 10; if (e.key === "Escape" && (o || vIn)) { if (o) { vSel = null; paintVTools(); drawSoon(); } else goOut(); e.stopPropagation(); return true; } if (!o) { if (e.key === "ArrowLeft") vX -= 80; else if (e.key === "ArrowRight") vX += 80; else return false; drawSoon(); return true; } var m = { ArrowLeft: [-d, 0], ArrowRight: [d, 0], ArrowUp: [0, -d], ArrowDown: [0, d] }[e.key]; if (m) { snap(); move(o, o.x + m[0], o.y + m[1]); } else if (e.key === "Delete" || e.key === "Backspace") { snap(); place().objs = objs().filter(function (x) { return x !== o; }); vSel = null; paintVTools(); } else if (e.key === "+" || e.key === "=") { snap(); o.s = Math.min(2.6, o.s * 1.1); } else if (e.key === "-") { snap(); o.s = Math.max(.4, o.s / 1.1); } else return false; keepVillage(); drawSoon(); return true; }
+	function goIn(id) { stopAll(); if (!village.rooms[id]) village.rooms[id] = L.newRoom(); vIn = id; vSel = null; vX = 0; vZoom = false; vGrp = "furn"; vFind = ""; keepVillage(); paintAll(); }
+	function goOut() { stopAll(); var h = village.objs.filter(function (o) { return o.id === vIn; })[0]; vIn = null; vSel = null; vGrp = "house"; vFind = ""; if (h) vX = h.x - W / vK / 2; paintAll(); }
+	function vKey(e) {
+		var o = sel(); if (e.key === "Escape" && (o || vIn)) { if (o) { vSel = null; paintVTools(); if (vGrp === "colour") paintPanel(); drawSoon(); } else goOut(); e.stopPropagation(); return true; } if (HELD[e.key]) { hold(e.key, HELD[e.key].concat(e.shiftKey ? 2.5 : 1)); return true; }
+		if (!o) return false; if (e.key === "Delete" || e.key === "Backspace") { snap(); place().objs = objs().filter(function (x) { return x !== o; }); if (o.k === "house") delete village.rooms[o.id]; vSel = null; paintVTools(); if (vGrp === "colour") paintPanel(); } else if (e.key === "+" || e.key === "=") { snap(); o.s = Math.min(2.6, o.s * 1.1); } else if (e.key === "-") { snap(); o.s = Math.max(.4, o.s / 1.1); } else return false; keepVillage(); paintActs(); drawSoon(); return true;
+	}
 	function villagePanel() {
 		if (vIn) { var r = el("div", "av-row"); r.appendChild(btn("‹ Back to the village", goOut, "av-b--go")); panel.appendChild(r); }
 		var G = vIn ? [["furn", "Furniture"], ["person", "People"], ["pet", "Pets"], ["wall", "Walls & floor"]] : [["house", "Houses"], ["item", "Garden & street"], ["person", "People"], ["pet", "Pets"], ["car", "Cars"], ["sky", "Sky & ground"]]; var o = sel(); if (o && S.find(o.k, o.t)) G.push(["colour", "🎨 Colours"]); if (!G.some(function (g) { return g[0] === vGrp; })) vGrp = G[0][0]; panel.appendChild(pills(G, vGrp, function (v) { vGrp = v; ui.vg = v; vFind = ""; keepUi(); paintPanel(); }, "What to add"));
@@ -913,6 +976,58 @@
 	}
 	function villagePicture() { var c = document.createElement("canvas"), w = vw(), k = vIn ? 1.4 : 1, x; c.width = w * k; c.height = L.H * k; x = c.getContext("2d"); x.scale(k, k); if (vIn) S.room(x, place()); else S.village(x, village); S.order(objs()).forEach(function (o) { var a = who(o); if ((o.k === "person" || o.k === "pet" || o.k === "car") && !a) return; if (o.t === "selfie") a = av; S.draw(x, o, a, !!vIn); }); if (!vIn) S.weather(x, village, 0); out(c, (vIn ? "my-room" : "my-village") + ".png"); }
 
+	/* ================= the floating boxes: name bar, map, arrows ================= */
+	// each can be dragged by its handle and folded to one small button; the place is a share of the free room, so a smaller window never loses them
+	var mapBox = $("av-map"), mapC = $("av-mapc"), pad = $("av-pad"), FL = { top: { el: $("av-top"), x: .5, y: 0 }, map: { el: mapBox, x: 0, y: 1 }, pad: { el: pad, x: 1, y: 1 } }, mapT = 0, mapCv = null, mapR = L.H / L.W;
+	Object.keys(FL).forEach(function (k) {
+		var f = FL[k], g = f.el.querySelector(".av-grab"), fold = f.el.querySelector(".av-fold"), d = null, was = ui.fl && ui.fl[k]; if (was && isFinite(was.x) && isFinite(was.y)) { f.x = +was.x; f.y = +was.y; f.off = !!was.off; f.w = +was.w || 0; }
+		function put(x, y) { var q = L.floatOf(x, y, W, H, f.el.offsetWidth, f.el.offsetHeight, 6); f.x = q.x; f.y = q.y; lay(f); }
+		g.addEventListener("pointerdown", function (e) { if (e.button || d) return; e.preventDefault(); e.stopPropagation(); g.focus({ preventScroll: true }); try { g.setPointerCapture(e.pointerId); } catch (x) { } d = { id: e.pointerId, x: e.clientX - f.el.offsetLeft, y: e.clientY - f.el.offsetTop }; f.el.classList.add("is-drag"); });
+		g.addEventListener("pointermove", function (e) { if (d && e.pointerId === d.id) put(e.clientX - d.x, e.clientY - d.y); }); function end(e) { if (!d || e.pointerId !== d.id) return; d = null; f.el.classList.remove("is-drag"); keepFl(); } g.addEventListener("pointerup", end); g.addEventListener("pointercancel", end);
+		g.addEventListener("dblclick", function () { f.x = { top: .5, map: 0, pad: 1 }[k]; f.y = k === "top" ? 0 : 1; lay(f); keepFl(); });
+		g.addEventListener("keydown", function (e) { var m = HELD[e.key]; if (!m) return; e.preventDefault(); e.stopPropagation(); put(f.el.offsetLeft + m[0] * 20, f.el.offsetTop + m[1] * 20); keepFl(); });
+		fold.addEventListener("click", function () { f.off = !f.off; paintFold(f, fold); lay(f); keepFl(); drawSoon(); }); paintFold(f, fold);
+	});
+	function paintFold(f, b) { f.el.classList.toggle("is-off", !!f.off); b.textContent = f.off ? b.dataset.ico : "\u2212"; b.title = (f.off ? "Show " : "Hide ") + b.dataset.what; b.setAttribute("aria-label", b.title); b.setAttribute("aria-expanded", String(!f.off)); }
+	function keepFl() { ui.fl = {}; Object.keys(FL).forEach(function (k) { var f = FL[k]; ui.fl[k] = { x: +f.x.toFixed(4), y: +f.y.toFixed(4), off: f.off ? 1 : 0, w: f.w || 0 }; }); keepUi(); }
+	function lay(f) { if (f.el.hidden) return; if (f === FL.map) { mapR = L.H / vw(); var w = L.mapWidth(f.w, W, H, mapR, 34); mapC.style.width = w + "px"; mapC.style.height = Math.round(w * mapR) + "px"; } var p = L.floatAt(f, W, H, f.el.offsetWidth, f.el.offsetHeight, 6); f.el.style.left = p.x + "px"; f.el.style.top = p.y + "px"; }
+	// on a small picture the arrows are a cross, so the map and the arrows fit side by side; a box over the chosen person goes see-through
+	function under(s, z) { var b = null; if (s) { var bw = z.w * z.k * vK, bh = z.h * z.k * vK, x = s.x * vK + vOX - bw / 2, y = (z.wall ? s.y * vK - bh / 2 : s.y * vK - bh) + vOY; b = [x, y, x + bw, y + bh]; } [mapBox, pad].forEach(function (e) { e.classList.toggle("is-under", !!b && !e.hidden && e.offsetLeft < b[2] && e.offsetLeft + e.offsetWidth > b[0] && e.offsetTop < b[3] && e.offsetTop + e.offsetHeight > b[1]); }); }
+	function layFloats() { if (!W) return; stage.classList.toggle("is-small", W < 560); lay(FL.top); lay(FL.map); lay(FL.pad); }
+	(function () {      // the corner of the map: the left bottom corner stays where it is
+		var z = $("av-mapz"), f = FL.map, d = null; function to(w) { var b = mapBox.offsetTop + mapBox.offsetHeight, x = mapBox.offsetLeft; f.w = L.mapWidth(Math.max(118, w), W, H, mapR, 34); lay(f); var q = L.floatOf(x, b - mapBox.offsetHeight, W, H, mapBox.offsetWidth, mapBox.offsetHeight, 6); f.x = q.x; f.y = q.y; lay(f); mapT = 0; draw(); }
+		z.addEventListener("pointerdown", function (e) { if (e.button || d) return; e.preventDefault(); e.stopPropagation(); z.focus({ preventScroll: true }); try { z.setPointerCapture(e.pointerId); } catch (x) { } d = { id: e.pointerId, x: e.clientX, y: e.clientY, w: mapC.offsetWidth }; });
+		z.addEventListener("pointermove", function (e) { if (d && e.pointerId === d.id) { var a = e.clientX - d.x, b = (d.y - e.clientY) / mapR; to(d.w + (Math.abs(a) > Math.abs(b) ? a : b)); } }); function end(e) { if (d && e.pointerId === d.id) { d = null; keepFl(); } } z.addEventListener("pointerup", end); z.addEventListener("pointercancel", end);
+		z.addEventListener("dblclick", function () { f.w = 0; to(L.mapWidth(0, W, H, mapR, 34)); f.w = 0; keepFl(); }); z.addEventListener("keydown", function (e) { var m = HELD[e.key]; if (!m) return; e.preventDefault(); e.stopPropagation(); to(mapC.offsetWidth + (m[0] - m[1]) * 20); keepFl(); });
+		var on = null; function look(e) { var r = mapC.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * vw(); if (vZoom) { vZoom = false; paintActs(); vView(); } vX = x - W / vK / 2; draw(); }
+		mapC.addEventListener("pointerdown", function (e) { if (e.button || on !== null) return; e.preventDefault(); e.stopPropagation(); on = e.pointerId; try { mapC.setPointerCapture(on); } catch (x) { } look(e); }); mapC.addEventListener("pointermove", function (e) { if (e.pointerId === on) look(e); }); function off(e) { if (e.pointerId === on) on = null; } mapC.addEventListener("pointerup", off); mapC.addEventListener("pointercancel", off);
+	})();
+	function drawMap() {      // the picture of the whole place is redrawn a few times a second at most; the frame and the dots every time
+		if (mapBox.hidden || FL.map.off) return; var w = Math.round(mapC.offsetWidth * D), h = Math.round(mapC.offsetHeight * D), t = performance.now(), k = w / vw(), key = w + "|" + vIn; if (!w || !h) return; if (mapC.width !== w || mapC.height !== h) { mapC.width = w; mapC.height = h; }
+		if (!mapCv || mapCv.__k !== key || t - mapT > 300) { mapT = t; mapCv = mapCv || document.createElement("canvas"); mapCv.width = w; mapCv.height = h; mapCv.__k = key; var m = mapCv.getContext("2d"); m.drawImage(sceneCanvas(), 0, 0, w, h); m.scale(k, k); S.order(objs()).forEach(function (o) { if (o.k === "person") return; var a = who(o); if (mover(o) && !a) return; S.draw(m, o, o.t === "selfie" ? av : a, !!vIn); }); clearTimeout(drawMap.t); }
+		else { clearTimeout(drawMap.t); drawMap.t = setTimeout(function () { mapT = -1e9; drawSoon(); }, 340); }
+		var x = mapC.getContext("2d"); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(mapCv, 0, 0); objs().forEach(function (o) { if (o.k !== "person" && o.id !== vSel) return; if (mover(o) && !who(o)) return; x.beginPath(); x.arc(o.x * k, o.y * k - 3 * D, (o.id === vSel ? 4.6 : 3.4) * D, 0, 7); x.fillStyle = o.id === vSel ? "#7c4dea" : "#ff5d8f"; x.fill(); x.lineWidth = 1.5 * D; x.strokeStyle = "#ffffff"; x.stroke(); });
+		var vis = Math.min(vw(), W / vK), a = Math.max(0, vX) * k; x.fillStyle = "rgba(20,8,46,.38)"; x.fillRect(0, 0, a, h); x.fillRect(a + vis * k, 0, w, h); x.lineWidth = 2 * D; x.strokeStyle = "#ffffff"; x.strokeRect(a + D, D, Math.max(4, vis * k - 2 * D), h - 2 * D);
+	}
+	pad.querySelectorAll(".av-go").forEach(function (b, i) {
+		var v = b.dataset.d.split(",").map(Number), k = "pad" + i; b.addEventListener("pointerdown", function (e) { if (e.button) return; e.preventDefault(); e.stopPropagation(); try { b.setPointerCapture(e.pointerId); } catch (x) { } b.classList.add("is-on"); hold(k, v); }); function up2() { b.classList.remove("is-on"); letGo(k); } b.addEventListener("pointerup", up2); b.addEventListener("pointercancel", up2); b.addEventListener("lostpointercapture", up2); b.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+		b.addEventListener("click", function (e) { if (e.detail) return; hold(k, v); letGo(k); });      // Enter or space
+	});
+	/* ---------- scrolling and sharing the height ---------- */
+	function panStage() { stage.classList.toggle("is-pan", ui.tab === "people" || ui.tab === "friends" || ui.tab === "make" && ui.cat !== "gems"); }
+	stage.addEventListener("wheel", function (e) {
+		if (!ov.hidden || e.ctrlKey || grid.contains(e.target)) return; var fill = app.classList.contains("mes-pfill"), u = e.deltaMode === 1 ? 24 : e.deltaMode === 2 ? 300 : 1, dx = e.deltaX * u, dy = e.deltaY * u;
+		if (ui.tab === "village") { if (vZoom) return; var d = Math.abs(dx) > Math.abs(dy) || e.shiftKey ? dx || dy : fill ? dy : 0; if (!d) return; e.preventDefault(); vX += d / vK; draw(); } else if (fill && panel.scrollHeight > panel.clientHeight) { e.preventDefault(); panel.scrollTop += dy; }
+	}, { passive: false });
+	// the bar under the picture (main_js/height-grip.js) sets --mes-gh on the picture only: the choices beside it take the same height
+	function sameHeight() { var h = stage.style.getPropertyValue("--mes-gh"); if (h !== panel.style.getPropertyValue("--mes-gh")) { if (h) panel.style.setProperty("--mes-gh", h); else panel.style.removeProperty("--mes-gh"); } } sameHeight(); if (window.MutationObserver) new MutationObserver(sameHeight).observe(stage, { attributes: true, attributeFilter: ["style"] });
+	(function () {      // Fill window on an upright phone or tablet: the line between picture and choices
+		var d = null; function set(v, done) { if (v) { v = Math.max(20, Math.min(80, v)); app.style.setProperty("--av-sp", v.toFixed(1)); } else app.style.removeProperty("--av-sp"); ui.sp = v || 0; if (done) keepUi(); drawSoon(); } if (ui.sp > 0) set(+ui.sp);
+		function now() { return stage.offsetHeight / Math.max(1, stage.offsetHeight + panel.offsetHeight) * 100; }
+		split.addEventListener("pointerdown", function (e) { if (e.button || d) return; e.preventDefault(); try { split.setPointerCapture(e.pointerId); } catch (x) { } d = { id: e.pointerId, y: e.clientY, h: stage.offsetHeight, all: stage.offsetHeight + panel.offsetHeight }; }); split.addEventListener("pointermove", function (e) { if (d && e.pointerId === d.id) set((d.h + e.clientY - d.y) / d.all * 100); }); function end(e) { if (d && e.pointerId === d.id) { d = null; keepUi(); } } split.addEventListener("pointerup", end); split.addEventListener("pointercancel", end);
+		split.addEventListener("dblclick", function () { set(0, 1); }); split.addEventListener("keydown", function (e) { if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); e.stopPropagation(); set(now() + (e.key === "ArrowDown" ? 5 : -5), 1); } else if (e.key === "Enter" || e.key === "Home") { e.preventDefault(); set(0, 1); } });
+	})();
+
 	/* ================= start ================= */
 	if (window.MESPanel) setPanel(); else window.addEventListener("DOMContentLoaded", setPanel); var hadPanel = false;
 	function setPanel() { if (hadPanel || !window.MESPanel) return; hadPanel = true; if (APP) { app.classList.add("mes-pfill"); MESPanel.side(app, { stage: stage, open: function () { return true; }, onChange: function () { frame(function () { size(); draw(); paintPanel(); }); } }).apply(); return; } MESPanel.add(app, { bar: $("av-bar"), stage: stage, title: "Avatar maker", remember: "avatar", step: false, onChange: function () { frame(function () { size(); draw(); paintPanel(); }); } }); }
@@ -920,5 +1035,5 @@
 	function fromHash() { var m = /[#&]f=(A1[\w-]+)/.exec(location.hash); if (!m) return false; var a = A.decode(m[1]); try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { } if (!a) { say("That link is not complete. Ask your friend to send it again.", 5000); return false; } ui.tab = "make"; paintAll(); friendWin(a); return true; }
 	window.addEventListener("hashchange", fromHash);
 	if (!/^(make|people|village|friends)$/.test(ui.tab)) ui.tab = "make"; if (!fromHash()) paintAll();
-	window.MESAvatarPage = { get av() { return av; }, set: setAv, draw: draw, tab: tab, ui: ui, get village() { return village; }, get friends() { return friends; }, readFile: readFile, open: function (t) { var a = L.readShare(t); if (a) friendWin(a); }, wins: { words: wordsWin, photo: photoWin, picture: pictureWin, share: shareWin, backup: backupWin, starter: starterWin }, toStage: toStage, back: function () { if (!ov.hidden && !(ov.__stay && !av)) { closeWin(); return true; } if (vIn) { goOut(); return true; } if (ui.tab !== "make" && av) { tab("make"); return true; } return false; } };
+	window.MESAvatarPage = { get av() { return av; }, set: setAv, draw: draw, tab: tab, ui: ui, get village() { return village; }, get friends() { return friends; }, readFile: readFile, open: function (t) { var a = L.readShare(t); if (a) friendWin(a); }, wins: { words: wordsWin, photo: photoWin, picture: pictureWin, share: shareWin, backup: backupWin, starter: starterWin }, toStage: toStage, get v() { return { sel: vSel, x: vX, k: vK, ox: vOX, oy: vOY, inside: vIn, walks: Object.keys(walks).length }; }, select: function (id) { vSel = id; paintVTools(); drawSoon(); }, goIn: goIn, back: function () { if (!ov.hidden && !(ov.__stay && !av)) { closeWin(); return true; } if (vIn) { goOut(); return true; } if (ui.tab !== "make" && av) { tab("make"); return true; } return false; } };
 })();

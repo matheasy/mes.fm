@@ -28,9 +28,12 @@ var PARTX = { side: -22, emo: -34, sidem: -34, part: -36, straight: 0 };
 function hairOf(a) { var s = HAIR[a.hair]; if (!s) return null; s = Object.assign({}, s); if (a.fringe !== "auto" && s.f !== "thin") s.f = a.fringe === "none" ? (s.L > 100 && !s.m ? "centre" : "slick") : a.fringe; return s; }
 function hatHides(a) { return { hijab: 2, turban: 2, space: 1, dino: 1, beanie: 1, pom: 1, cap: 1, back: 1, bucket: 1, sun: 1, cowboy: 1, top: 1, fedora: 1, santa: 1, witch: 1, pirate: 1, hard: 1, helmet: 1, chef: 1, viking: 1, grad: 1, beret: 1 }[a.hat] || 0; }
 function hgrad(a, y1) { var c = a.hairC, e = a.hairC2 === a.hairC ? dk(c, .16) : a.hairC2, g = C.createLinearGradient(0, -10, 0, y1); g.addColorStop(0, lt(c, .05)); g.addColorStop(a.hairC2 === c ? .5 : .42, c); g.addColorStop(1, e); return g; }
-function strands(c, list, w) { list.forEach(function (d, i) { line(d, al(i % 3 ? dk(c, .38) : lt(c, .3), i % 3 ? .5 : .55), w || 1.7); }); }
+function strands(c, list, w) { list.forEach(function (d, i) { line(d, al(i % 3 ? dk(c, .42) : lt(c, .4), i % 3 ? .34 : .42), w || 2); }); }
 function outer(v, y) { return "C" + [-68 - v, y - 40, -70 - v, 40, -52 - v * .7, 14 - v * .5].join(" ") + "C" + [-38 - v * .4, -8 - v, -18, -12 - v, 0, -12 - v].join(" ") + "C" + [18, -12 - v, 38 + v * .4, -8 - v, 52 + v * .7, 14 - v * .5].join(" ") + "C" + [70 + v, 40, 68 + v, y - 40, 63, 98].join(" "); }
-function shine(v) { C.save(); C.setLineDash([13, 5, 30, 6, 9, 6, 20, 400]); C.lineDashOffset = -6; line("M" + (-50 - v * .5) + " 40Q" + -34 + " " + (4 - v * .5) + " 2 " + (2 - v * .6) + "Q" + 36 + " " + (4 - v * .5) + " " + (52 + v * .5) + " 42", al("#ffffff", .24), 7, "butt"); C.restore(); }
+function shine(v, c) {      // gloss: a broad soft light on the upper left and a curved band of light, broken into locks
+  var l = lt(c, .6), k = .34 + .26 * lum(c), i; glow(-24, 10 - v * .5, 46, 30, l, k); glow(64 + v, 74, 24, 74, shd(c, .5), .45); glow(-74 - v, 96, 16, 60, shd(c, .5), .3);
+  for (i = -8; i < 9; i++) { var x = i * 6.4 - 4, y = 16 - v * .5 + i * i * .42, h = 7 + ((i * 7 + 70) % 5) * 1.5; at(x, y, i * .085, 1, function () { glow(0, 0, 3.7, h, l, k * (i < 3 ? 1.05 : .6)); }); }
+}
 function bunAt(x, y, r, a, seed) {
   var c = a.hairC; sh(blob(x, y, r * 1.06, 11, seed || 3, .1), c, { g: rg(x - r * .3, y - r * .4, r * 1.6, lt(c, .16), dk(c, .25)), in: function () { strands(c, ["M" + (x - r * .8) + " " + (y + r * .3) + "Q" + x + " " + (y - r * 1.1) + " " + (x + r * .8) + " " + (y + r * .2), "M" + (x - r * .6) + " " + (y + r * .6) + "Q" + (x - r * .1) + " " + (y - r * .5) + " " + (x + r * .6) + " " + (y + r * .5), "M" + (x - r * .3) + " " + (y + r * .8) + "Q" + x + " " + y + " " + (x + r * .5) + " " + (y + r * .8)]); } });
 }
@@ -89,15 +92,15 @@ function hairFront(a) {
     ds += f + smooth(lp, 1).replace(/^M[-\d.]+ [-\d.]+/, "") + smooth(up, 1).replace(/^M[-\d.]+ [-\d.]+/, "") + "C" + [-38 - v * .4, -8 - v, -18, -12 - v, 0, -12 - v].join(" ") + "Z";
   }
   // a little shadow on the forehead
-  clip(headD(a), function () { C.save(); C.translate(0, 5); fill(ds, al(dk(a.skin, .55), .22)); C.restore(); });
-  sh(ds, c, { g: hgrad(a, Math.max(150, L)), in: function () {
+  clip(headD(a), function () { [[9, .1], [6.5, .13], [4, .17]].forEach(function (q) { C.save(); C.translate(q[0] * .35, q[0]); fill(ds, al(dk(a.skin, .6), q[1])); C.restore(); }); });
+  sh(ds, c, { p: .62, g: hgrad(a, Math.max(150, L)), in: function () {
     var z = [], e = Math.max(L, 100), bang = /straight|shortf|bowl|wispy|crop|spike|shag/.test(s.f);
     if (s.rows) for (i = -5; i < 6; i++) line("M" + i * 6 + " 30Q" + i * 10 + " 0 " + i * 13 + " -16", dk(c, .5), 3);
     else if (bang) for (i = -6; i < 7; i++) z.push("M" + i * 2 + " " + (-8 - v) + "Q" + i * 9 + " 20 " + i * 9.2 + " 76");
     else if (s.f === "slick" || s.f === "quiff" || s.f === "cloudf") for (i = -6; i < 7; i++) z.push("M" + i * 9.6 + " " + (28 + i * i * 1.5) + "Q" + i * 9 + " " + (6 + i * i * .5) + " " + i * 5 + " " + (-12 - v));
     else for (i = 0; i < 6; i++) { z.push("M" + px + " " + (10 - i * 3) + "C" + [px + 20 + i * 4, 18 - i * 3, 60 + i * 2, 50 - i * 6, 64 + i * 2.6, 104].join(" ")); z.push("M" + px + " " + (10 - i * 3) + "C" + [px - 18 - i * 4, 18 - i * 3, -60 - i * 2, 50 - i * 6, -64 - i * 2.6, 104].join(" ")); }
     if (lock && !s.curl) for (i = 0; i < 5; i++) { var h = function (d) { return smooth([[d * (65 + i * 2.6), 100], [d * (60 + i * 4.6 + (s.w ? 4 : 0)), 100 + (e - 100) * .33], [d * (54 + i * 6 - (s.w ? 4 : 0)), 100 + (e - 100) * .66], [d * (50 + i * 6), e]], 1); }; z.push(h(1), h(-1)); }
-    strands(c, z); if (!s.rows) shine(v);
+    strands(c, z); if (!s.rows) shine(v, c);
   } });
   if (/centre|side|part|emo/.test(s.f) && !hid) line("M" + px + " 18Q" + px * .9 + " 4 " + px * .7 + " " + (-10 - v * .9), al(dk(c, .55), .75), 2);
   if (s.f === "curlyf") cloud([[-48, 40], [-28, 44], [-8, 46], [12, 46], [32, 44], [50, 40], [-38, 22], [-14, 24], [12, 24], [38, 22]], 14, a, 120);
@@ -108,7 +111,7 @@ function tops(a, s, hid, under) {
   var c = a.hairC, i, p; if (hid) return;
   switch (s.top) {
     case "quiff": sh("M-50 34C-64 8 -44 -18 -14 -24C16 -36 52 -26 56 4C58 18 54 28 48 34C30 22 -20 20 -50 34Z", c, { g: hgrad(a, 60), in: function () { strands(c, [0, 1, 2, 3, 4, 5].map(function (i) { return "M" + (-42 + i * 15) + " 30C" + (-50 + i * 17) + " 0 " + (-20 + i * 14) + " -20 " + (4 + i * 11) + " -30"; })); } }); break;
-    case "sweep": sh("M-56 40C-66 10 -42 -14 -10 -18C30 -24 66 -10 64 30C62 44 58 48 54 52C40 34 0 26 -56 40Z", c, { g: hgrad(a, 60), in: function () { strands(c, [0, 1, 2, 3, 4, 5, 6].map(function (i) { return "M-52 " + (36 - i * 7) + "C-20 " + (6 - i * 5) + " 30 " + (4 - i * 4) + " 62 " + (44 - i * 9); })); shine(0); } }); break;
+    case "sweep": sh("M-56 40C-66 10 -42 -14 -10 -18C30 -24 66 -10 64 30C62 44 58 48 54 52C40 34 0 26 -56 40Z", c, { g: hgrad(a, 60), in: function () { strands(c, [0, 1, 2, 3, 4, 5, 6].map(function (i) { return "M-52 " + (36 - i * 7) + "C-20 " + (6 - i * 5) + " 30 " + (4 - i * 4) + " 62 " + (44 - i * 9); })); shine(0, c); } }); break;
     case "spikes": p = "M-66 60"; [[-84, 22], [-56, 22], [-66, -14], [-38, 0], [-36, -34], [-14, -10], [2, -42], [14, -12], [38, -34], [40, -1], [68, -14], [57, 22], [84, 24], [66, 60]].forEach(function (q) { p += "L" + q[0] + " " + q[1]; }); sh(p + "Q0 10 -66 60Z", c, { g: hgrad(a, 60) }); break;
     case "curls": p = []; for (i = 0; i < 7; i++) p.push([-48 + i * 16, 18 - Math.sin(i / 6 * 3.14) * 6]); for (i = 0; i < 6; i++) p.push([-40 + i * 16, 0 - Math.sin(i / 5 * 3.14) * 7]); for (i = 0; i < 4; i++) p.push([-24 + i * 16, -16]); cloud(p, 12.5, a, 60); break;
     case "mohawk": p = "M-15 34"; [[-20, 6], [-24, -22], [-14, -18], [-14, -44], [-3, -30], [0, -56], [5, -30], [16, -44], [14, -18], [25, -22], [20, 6], [15, 34]].forEach(function (q) { p += "L" + q[0] + " " + q[1]; }); sh(p + "Q0 40 -15 34Z", c, { g: vg(-56, 34, a.hairC2, c) }); break;

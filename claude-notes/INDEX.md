@@ -12,7 +12,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `app-screenshots.md`: MES App Store Screenshot Maker
 - `ascii.md`: MES ASCII Camera
 - `audio.md`: Audio Editor in 9 more languages; MES Audio Editor + shared noise removal; Audio Editor round 2
-- `avatar.md`: MES Avatar; Source; Kit contract; Children use this; Landsnip; Save; Photo guess is approximate; Traps; App (`avatar-app/`, fm.mes.avatar); `cd avatar-app && python3 build-www.py && npx cap sync`; Stores; After approval; Testing
+- `avatar.md`: MES Avatar; Source; Kit contract; Children use this; Landsnip; Save; Photo guess is approximate; Traps; Rounded look, floating boxes, map and walking; 3D look; It costs 10 to 30 times the old flat drawing; Floating boxes; Village moving; Fill window / Full screen; Hide the explanations; Browser chec...
 - `backgammon.md`: Backgammon
 - `bible.md`: MES Bible
 - `billiards.md`: MES Billiards; Share my score on Hive

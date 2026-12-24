@@ -22,7 +22,7 @@ function drawEye(a, side) {
   // soft socket shade
   C.fillStyle = rg(0, -2, 34, al(dk(sk, .5), .13), al(sk, 0), 8); C.beginPath(); C.ellipse(0, -2, 34, 26, 0, 0, 6.3); C.fill();
   fill(d, "#fffdfb");
-  clip(d, function () {
+  clip(d, function () { C.fillStyle = rg(-4, 2, e[0] * 1.15, "rgba(120,96,140,0)", "rgba(112,84,130,.42)", e[0] * .35); C.fillRect(-40, -40, 80, 80);
     if (st === "spiral") { var z = "M0 0", t; for (t = .3; t < 14; t += .3) z += "L" + (Math.cos(t) * t).toFixed(1) + " " + (Math.sin(t) * t).toFixed(1); line(z, dark, 2); }
     else {
       var g = C.createRadialGradient(ix, iy + r * .5, 1, ix, iy, r); g.addColorStop(0, lt(c, .42)); g.addColorStop(.55, c); g.addColorStop(.86, dk(c, .45)); g.addColorStop(1, dk(c, .8));
@@ -31,7 +31,7 @@ function drawEye(a, side) {
       fill("E" + (ix - r * .34) + " " + (iy - r * .4) + " " + r * .3 + " " + r * .33, "#fff"); fill("E" + (ix + r * .36) + " " + (iy + r * .38) + " " + r * .15 + " " + r * .15, al("#ffffff", .85));
       if (st === "sparkle" || st === "anime") { fill(starD(ix + r * .32, iy - r * .3, r * .34, 4, .3), "#fff"); fill("E" + (ix - r * .3) + " " + (iy + r * .5) + " " + r * .16 + " " + r * .16, "#fff"); }
     }
-    C.fillStyle = vg(-e[1], -e[1] * .15, al("#3b1626", .38), al("#3b1626", 0)); C.fillRect(-30, -30, 60, 30);
+    C.fillStyle = vg(-e[1], -e[1] * .05, al("#3b1626", .5), al("#3b1626", 0)); C.fillRect(-30, -30, 60, 30);
   });
   line("M" + -e[0] * .8 + " 8C" + [-e[0] * .4, e[2] * .98, e[0] * .4, e[2] * 1.12, e[0] * .92, 2 - e[3] * .7].join(" "), al(dark, .5), 1.5);
   // upper lid: thicker towards the outer corner
@@ -59,10 +59,11 @@ function brow(a, side) {
   if (a.brows === "uni") fill("M" + -w * .9 + " " + 3 + "L" + -w * 1.32 + " 5L" + -w * 1.32 + " 1L" + -w * .7 + " -4Z", c);
 }
 function nose(a) {
-  var s = a.skin, l = ln(s), n = a.nose, y = 132, w = { small: 8, button: 9.5, soft: 9, long: 9, wide: 14, snub: 9, straight: 9.5, round: 13, bridge: 11 }[n] || 8, m = a.g === "m" && a.age !== "kid"; if (m) w += 1.5; if (n === "long") y = 137; if (a.age === "kid") { y -= 2; w *= .88; }
+  var s = a.skin, l = mix(ln(s), s, .25), n = a.nose, y = 132, w = { small: 8, button: 9.5, soft: 9, long: 9, wide: 14, snub: 9, straight: 9.5, round: 13, bridge: 11 }[n] || 8, m = a.g === "m" && a.age !== "kid"; if (m) w += 1.5; if (n === "long") y = 137; if (a.age === "kid") { y -= 2; w *= .88; }
   if (n === "dot") { fill("E-3.2 " + y + " 1.8 1.6E3.2 " + y + " 1.8 1.6", al(l, .7)); return; }
-  C.fillStyle = rg(0, y - 3, w * 1.5, al(dk(s, .45), .3), al(s, 0)); C.beginPath(); C.ellipse(0, y - 2, w * 1.5, 11, 0, 0, 6.3); C.fill();
-  C.fillStyle = rg(0, y - 9, 8, al("#ffffff", .2), al("#ffffff", 0)); C.beginPath(); C.ellipse(0, y - 9, 5, 9, 0, 0, 6.3); C.fill();
+  var nd = shd(mix(s, "#ff6a4a", .15), .45), nl = mix(lt(s, .85), "#fff0dc", .4), na = .3 + .32 * lum(s);
+  glow(w * .55, y - 16, w * .85, 24, nd, .24); glow(1, y + 7, w * 1.55, 7, nd, .5); glow(0, y - 3, w * 1.5, 12, nd, .22);      // side of the bridge, shade under the tip
+  glow(0, y - 3, w * 1.02, 8.5, lt(s, .16), .95); both(function () { glow(w * .82, y, w * .5, 5, lt(s, .1), .8); }); glow(-w * .12, y - 20, w * .3, 17, nl, na * .75); glow(-w * .22, y - 6, w * .5, 4.4, nl, na * 1.5);
   line("M" + -w * .5 + " " + (y + 1.5) + "Q0 " + (y + (n === "snub" || n === "button" ? 4 : 6.5)) + " " + w * .5 + " " + (y + 1.5), al(l, .75), 2);
   both(function () { line("M" + w * .92 + " " + (y - 4.5) + "C" + [w * 1.25, y - 1, w * 1.05, y + 3.4, w * .62, y + 2.4].join(" "), al(l, .7), 1.9); });
   if (n === "bridge" || n === "straight" || n === "long" || m) line("M" + w * .62 + " " + (y - 28) + "Q" + w * .3 + " " + (y - 18) + " " + w * .5 + " " + (y - 10), al(l, .28), 2.2);
@@ -207,7 +208,11 @@ function beard(a) {
 function ears(a) { var s = a.skin; both(function () { sh("M64 92C70 82 83 84 82 102C81 118 74 130 65 126Z", s, { g: rg(66, 104, 22, dk(s, .16), s) }); line("M70 97C76 95 77 106 72 116", al(ln(s), .55), 1.9); }); }
 function face(a) {
   var s = a.skin, H = headD(a);
-  sh(H, s, { g: rg(-6, 78, 118, lt(s, .1), dk(s, .1), 20), in: function () { C.fillStyle = vg(140, 186, al(dk(s, .5), 0), al(dk(s, .5), .2)); C.fillRect(-80, 130, 160, 60); C.fillStyle = al(dk(s, .5), .1); P("M72 40C62 90 62 130 30 178L90 178L90 40Z"); C.fill(); } });
+  sh(H, s, { g: rg(-16, 70, 122, lt(s, .13), dk(s, .16), 14), in: function () {
+    var w = shd(mix(s, "#ff6a4a", .12), .42), l = mix(lt(s, .8), "#fff0dc", .5), b = .14 + .2 * lum(s);
+    glow(62, 118, 40, 74, w, .34); glow(-70, 124, 26, 60, w, .2); glow(4, 184, 62, 32, w, .42); glow(-14, 44, 46, 34, l, b * 1.5); glow(-37, 121, 21, 15, l, b); glow(35, 121, 19, 14, l, b * .8); glow(-2, 168, 15, 8, l, b);
+    both(function () { glow(EX, EY - 6, 30, 21, w, .2); });                                    // the eyes sit a little deeper
+  } });
 }
 function features(a) {
   cheeks(a); if (a.mark !== "cat" && a.mark !== "bunny" && a.mark !== "tiger" && a.mark !== "clown" && a.mark !== "dog") marks(a);
