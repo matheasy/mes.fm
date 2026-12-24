@@ -1,0 +1,28 @@
+{
+ "asc": "6851872045",
+ "ms": "",
+ "web": "calendar",
+ "short": "Month and year calendar with holidays, moon phases and reminders from the menu bar or tray.",
+ "keywords": "reminder,planner,holidays,moon phase,date calculator,countdown,schedule,year,birthday,week number",
+ "ms_keywords": [
+  "calendar",
+  "reminder",
+  "holidays",
+  "moon phases",
+  "date calculator",
+  "countdown",
+  "planner"
+ ],
+ "desc": "MES Calendar is a calendar and a reminder app in one. See the month or the whole year with holidays, moon phases and eclipses, and get a notification when something is due, also with the window closed.\n\nCALENDAR\n• Month and year. Press a day to see everything about it: day of the year, week number, moon.\n• Holidays of Canada, the United States, the United Kingdom, Australia and Vietnam, moon phases, solstices, equinoxes, eclipses and more. Choose what is shown.\n• Your reminders are on their days.\n• Drag the edge of the side panel to make it wider or narrower.\n\nREMINDERS\n• Notifications arrive with the window closed: MES Calendar stays in the menu bar or the tray, with your next reminders in its menu.\n• Snooze for 10 minutes or an hour.\n• Repeat every day, every weekday, every week, every two weeks, every month or every year.\n• Be told at the start, minutes, hours or days before. Choose as many as you like.\n• Type the time in words: \"next Friday 3 pm\", \"in 20 minutes\".\n• Whole-day reminders for birthdays and holidays.\n• Time zones: a call at 3 pm in London rings at the right moment where you are, also when the clocks change.\n• A big countdown to any reminder, on the whole screen if you want.\n\nSHARE\n• Send a reminder as a mes.fm link. Anybody can open it in a browser.\n• Open or paste a reminder link and keep it.\n• Save as a calendar file (.ics) for other calendar programs.\n\nDATES\n• Days, weeks and working days between two dates.\n• Add or take away days from a date.\n\nALSO\n• Works offline. Light and dark. Keyboard shortcuts. The page can fill the whole window.\n• It does not read or change your other calendars.\n\nGOOD TO KNOW\nMES Calendar can only alert you while it is running and the computer is awake. If you quit it or the computer sleeps, it tells you afterwards what you missed. It can open by itself when you log in, if you want.\n\nPrivate by design: your reminders stay on your computer. Only when you make a short link, that one reminder is saved at mes.fm so that the link works. No account, no ads, no tracking.\n\nMade by MES (Math Easy Solutions). The same calendar works in any browser at mes.fm/calendar.",
+ "features": [
+  "Month and year calendar",
+  "Holidays, moon phases and eclipses",
+  "Reminders with the window closed",
+  "Repeating reminders and lead times",
+  "Time zones and daylight saving",
+  "Type the time in words",
+  "Days between two dates",
+  "Works offline, no account"
+ ],
+ "review": "Free, by Math Easy Solutions (mes.fm). No account, no ads, no purchases, no sign-in.\n\nHow to try it:\n1. Calendar: press a day. \"Show…\" chooses holidays, moon phases and eclipses. \"Year\" shows the whole year.\n2. Reminders, New: type a name and \"in 2 minutes\" in the box for words, press Save. The app asks for notifications now, at the first reminder, never before. Close the window: the app stays in the menu bar / tray, says so once, and the notification arrives at that minute. The icon's menu lists the next reminders, \"New Reminder…\", \"Open MES Calendar\" and Quit. \"Stay in the background\" can be switched off in Reminders; opening at log-in is off until the user switches it on.\n3. Dates: days between two dates.\n4. \"Share a short link\" saves only that one reminder at mes.fm so that the link opens elsewhere. Everything else stays on the computer. The app does not read the person's calendars and asks for no calendar permission."
+}

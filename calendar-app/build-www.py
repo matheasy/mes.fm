@@ -11,7 +11,7 @@ sys.path[:0] = [str(APP), str(APP.parent / "office-apps")]
 import compose
 import office_app as O
 
-CFG = dict(key="calendar", web="calendar", id="fm.mes.calendar", name="MES Calendar", version="1.0", ios_id="0", color="#2f5fd0", bar="#ffffff", bard="#1e2127",
+CFG = dict(key="calendar", web="calendar", id="fm.mes.calendar", name="MES Calendar", version="1.0", ios_id="6851872045", color="#2f5fd0", bar="#ffffff", bard="#1e2127",
            private="<b>Your reminders stay on this device.</b> No account, no ads, no tracking. Only a short link that you ask for is stored on mes.fm.")
 
 

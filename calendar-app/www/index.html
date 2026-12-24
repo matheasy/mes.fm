@@ -575,6 +575,7 @@ body.dark-mode #cl{--ca-line:#3a404b;--ca-card:#1e2127;--ca-ink:#e8ebf0;--ca-dim
 /* the month alone on an upright phone: high cells with words in them */
 @media (max-width:640px){
 	#cl .ca-bar{gap:5px;padding:5px 6px;} #cl #ca-jump{min-width:7em;font-size:1.08em;padding:0;} .ca-nav{flex:1 1 100%;justify-content:space-between;} #p-cal .ca-bar .ca-gap{display:none;} #p-rem .ca-bar .ca-b{padding:.3em .6em;font-size:.88em;} #p-rem .ca-h{font-size:1.05em;} #p-cal .ca-bar .ca-seg:not([hidden]){flex:1 1 auto;} #p-cal .ca-seg button{flex:1 1 auto;}
+	#cl .ca-size:not([hidden])~#ca-sidebtn{display:none;}
 	#cl.noside .cl-stage{height:100%;} #cl.noside #cl-main,#cl.noside .cl-grid{height:100%;} #cl.noside .cl-grid{grid-template-rows:auto;grid-auto-rows:minmax(0,1fr);} #cl.noside .cl-grid .cl-dots{display:none;} #cl.noside .cl-grid .cl-evs{display:block;width:100%;text-align:left;} #cl.noside .cl-ev{font-size:10.5px;-webkit-line-clamp:1;padding:1px 2px;border-left-width:2px;word-break:break-all;} #cl.noside .cl-ev b{display:none;} #cl.noside .cl-more{font-size:10px;}
 }
 #ca-grip{display:none;} .noside #ca-side,#cl.noside #ca-grip{display:none;}
@@ -758,6 +759,6 @@ body:not(.has-keys) #ca-keys{display:none}</style>
 <script src="js/app.js"></script>
 <script src="js/calendar.js"></script>
 <script></script>
-<script src="js/app-update.js" data-app="calendar" data-ios="0" data-android="fm.mes.calendar" data-v-ios="1.0" data-v-android="1.0" data-code-android="1"></script>
+<script src="js/app-update.js" data-app="calendar" data-ios="6851872045" data-android="fm.mes.calendar" data-v-ios="1.0" data-v-android="1.0" data-code-android="1"></script>
 </body>
 </html>
