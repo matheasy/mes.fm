@@ -1,0 +1,38 @@
+{
+ "brand": "#0f766e",
+ "shots": [
+  {
+   "slug": "",
+   "head": "68 calculators in one app",
+   "sub": "Offline, no ads, no account"
+  },
+  {
+   "slug": "",
+   "js": "const i=document.querySelector('input[type=search]');i.value='15% of 80';i.dispatchEvent(new Event('input',{bubbles:true}))",
+   "head": "Just type the sum",
+   "sub": "The search box answers it"
+  },
+  {
+   "slug": "mortgagecalculator",
+   "head": "See where the money goes",
+   "sub": "Loans, mortgages, savings"
+  },
+  {
+   "slug": "2d-graphing-calculator",
+   "dark": true,
+   "head": "Graph and solve",
+   "sub": "Algebra, calculus, geometry"
+  },
+  {
+   "slug": "gradecalculator",
+   "head": "Know the mark you need",
+   "sub": "Grades, GPA, averages"
+  },
+  {
+   "slug": "bmicalculator",
+   "dark": true,
+   "head": "Health and fitness",
+   "sub": "General estimates, kept private"
+  }
+ ]
+}

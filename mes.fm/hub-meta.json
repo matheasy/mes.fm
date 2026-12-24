@@ -73,7 +73,7 @@
 },
 "/baby-feeding-log":{
 "added":"2026-10-14",
-"updated":"2026-10-17",
+"updated":"2026-12-24",
 "type":"Calculator"
 },
 "/baby-growth-percentile-calculator":{
@@ -88,7 +88,7 @@
 },
 "/bending-stress-calculator":{
 "added":"2026-10-29",
-"updated":"2026-11-18",
+"updated":"2026-12-24",
 "type":"Calculator"
 },
 "/bible":{
@@ -128,7 +128,7 @@
 },
 "/bmicalculator":{
 "added":"2026-09-01",
-"updated":"2026-12-21",
+"updated":"2026-12-24",
 "type":"Calculator"
 },
 "/bmr-calculator":{
@@ -728,7 +728,7 @@
 },
 "/materials":{
 "added":"2026-10-20",
-"updated":"2026-11-18",
+"updated":"2026-12-24",
 "type":"Collection"
 },
 "/matrix-calculator":{
@@ -1053,7 +1053,7 @@
 },
 "/reynolds-number-calculator":{
 "added":"2026-10-09",
-"updated":"2026-12-04",
+"updated":"2026-12-24",
 "type":"Calculator"
 },
 "/scan":{
@@ -1108,7 +1108,7 @@
 },
 "/shear-stress-calculator":{
 "added":"2026-10-20",
-"updated":"2026-11-18",
+"updated":"2026-12-24",
 "type":"Calculator"
 },
 "/signals":{
@@ -1183,7 +1183,7 @@
 },
 "/statistics-calculator":{
 "added":"2026-10-23",
-"updated":"2026-12-04",
+"updated":"2026-12-24",
 "type":"Calculator"
 },
 "/stats":{
@@ -1383,7 +1383,7 @@
 },
 "/youngs-modulus-calculator":{
 "added":"2026-10-20",
-"updated":"2026-11-18",
+"updated":"2026-12-24",
 "type":"Calculator"
 },
 "/youtube-audio":{

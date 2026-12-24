@@ -4,6 +4,8 @@
 	var B = window.MESBUNDLE, D = document, R = D.documentElement, desk = !!window.MESDeskBridge, C = window.Capacitor, native = !!(C && C.isNativePlatform && C.isNativePlatform());
 	var touch = native || (!desk && matchMedia("(pointer:coarse)").matches);
 	R.classList.add(desk ? "ba-desk" : "ba-touch");
+	/* speaking to a page needs a service on the internet and the microphone, which the apps do not use: without these the pages hide their microphone buttons (the keyboard of a phone has its own) */
+	["SpeechRecognition", "webkitSpeechRecognition"].forEach(function (k) { try { delete window[k]; if (window[k]) Object.defineProperty(window, k, { value: undefined, configurable: true }); } catch (e) { } });
 	window.__baErr = []; addEventListener("error", function (e) { if (e.message) window.__baErr.push(e.message + " " + (e.filename || "") + ":" + (e.lineno || "")); }); addEventListener("unhandledrejection", function (e) { window.__baErr.push("promise: " + ((e.reason && (e.reason.stack || e.reason.message)) || e.reason)); });
 	function lget(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 

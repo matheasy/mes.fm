@@ -90,7 +90,8 @@
     "one-rep-max-calculator",
     "pace-calculator",
     "sleep-calculator"
-   ]
+   ],
+   "note": "General information from published formulas, not medical advice. For decisions about your health, or your baby’s, ask a doctor, nurse or midwife."
   },
   {
    "name": "Pregnancy & baby",
@@ -105,7 +106,8 @@
     "contraction-timer",
     "baby-growth-percentile-calculator",
     "baby-feeding-log"
-   ]
+   ],
+   "note": "General information from published formulas, not medical advice. For decisions about your health, or your baby’s, ask a doctor, nurse or midwife."
   },
   {
    "name": "Physics & engineering",
@@ -219,5 +221,5 @@
   "earth-curvature-calculator": "horizon hidden distance"
  },
  "dashboard": true,
- "css": ".mes-ptheme,html.ba-touch .mes-pbtns>.mes-pbtn~.mes-pbtn{display:none!important}@media (max-height:520px) and (min-width:560px){html.ba-touch .mes-askbox__ex,html.ba-touch.mes-pfill-on .mcd-in .ns-st{display:none!important}}"
+ "css": ".mes-ptheme,html.ba-touch .mes-pbtns>.mes-pbtn~.mes-pbtn{display:none!important}@media (max-height:520px) and (min-width:560px){html.ba-touch .mes-askbox__ex,html.ba-touch.mes-pfill-on .mcd-in .ns-st{display:none!important}html.ba-touch.mes-pfill-on .mcd-in .tu-suffix.ns-suf>input.ns-in{padding-right:3em!important}html.ba-touch.mes-pfill-on .mcd-in .tu-suffix.ns-suf>span:not(.ns-st){right:.65em!important}}"
 }

@@ -69,3 +69,4 @@ html.ba-desk #menu{left:auto;right:8px;bottom:auto;top:52px;transform:none;width
 .dark-mode #as-box button{background:#343944;color:#e9ecf1}.dark-mode #as-box button.p{background:var(--app-col);color:#fff}
 @media (max-height:480px){#as-box button{margin:.22em 0;padding:.55em}#as-box .t{padding:.1em .5em .3em}#menu a,#menu .r{min-height:42px;padding:.25em 1.1em}}
 #ba-share{position:fixed;right:max(.8rem,calc(50vw - 370px));bottom:.9rem;z-index:2147483646;display:none;min-height:46px;padding:.5em 1.2em;border:2px solid #fff;border-radius:999px;background:var(--app-col);color:#fff;font:inherit;font-weight:700;box-shadow:0 4px 16px rgba(0,0,0,.35);cursor:pointer}#ba-share.on{display:block}
+.ba-note{margin:1.2rem .2rem 0!important;font-size:.85rem;line-height:1.45;opacity:.85}

@@ -224,6 +224,10 @@ class Bundle:
             s = s.replace("Fill window", "Fill the screen")
         return s
 
+    def note(self, slug):   # bundle.json "note" of a group: a line under each of its tools (health: general information, not advice)
+        t = next((g["note"] for g in self.cfg["groups"] if slug in g["tools"] and g.get("note")), "")
+        return '<p class="ba-note">%s</p>' % H.escape(t) if t else ""
+
     # ---------- one tool ----------
     def tool(self, slug, card):
         P = self.P.get(slug, {})
@@ -265,7 +269,7 @@ class Bundle:
             css = css.replace(":fullscreen", ":is(:fullscreen,.ba-fs)")
         page = self.page(card[0], css, P.get("css", ""), "tool", slug, """
 <header id="ba-bar"><button type="button" id="ba-home" aria-label="All %s" title="All %s">%s</button><h1>%s</h1><button type="button" id="ba-fav" aria-pressed="false" aria-label="Favourite" title="Favourite">%s</button>%s</header>
-<main id="ba-main">%s</main>""" % (self.cfg["nouns"], self.cfg["nouns"], ICON["grid"], H.escape(card[0]), ICON["star"], MENU_BTN, body),
+<main id="ba-main">%s</main>""" % (self.cfg["nouns"], self.cfg["nouns"], ICON["grid"], H.escape(card[0]), ICON["star"], MENU_BTN, body + self.note(slug)),
                          self.text("".join(maps), slug), first + names + (["/%s/inline.js" % slug] if inline else []) + (["/bundle/derive.js"] if P.get("derive") else []))
         (self.www / slug).mkdir(exist_ok=True)
         if inline:

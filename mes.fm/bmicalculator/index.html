@@ -219,6 +219,8 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 	.tu-btn {cursor:pointer;padding:0.5em 0.95em;border-radius:0.35em;border:0.125em solid var(--accent);background:#fff;color:var(--accent);font-size:0.9em;line-height:1.1;}
 	.tu-btn:hover {background:var(--accent);color:#fff;}
 	.tu-btn--primary {background:var(--accent);color:#fff;}
+	.tu a.tu-btn--primary, .tu a.tu-btn--primary:hover {color:#fff;}   /* a link styled as the main button: ".tu a" made it accent on accent */
+	body.dark-mode .tu a.tu-btn--primary, body.dark-mode .tu a.tu-btn--primary:hover {color:#0b1416;}
 	.tu-btn--primary:hover {background:var(--accent-dark);border-color:var(--accent-dark);}
 	.tu-btn--ghost {border-color:#c3c9d2;color:#555;}
 	.tu-btn--ghost:hover {background:#eef1f5;color:#222;border-color:#c3c9d2;}
@@ -420,6 +422,7 @@ body.dark-mode #bm .bm-yout {fill:#fff;stroke:#1a1a1a;}
 }
 @media (max-width: 300px) { #bm #bm-hero {grid-template-columns:1fr;} }
 	@media (pointer:coarse) {#bm-opttoggle {min-height:36px;padding:0.35em 0.5em;}}
+	@media (max-width:600px) {#bm .tu-row:has(> .tu-field #bm-lb) {flex-wrap:wrap !important;} #bm .tu-field:has(#bm-lb) {flex:1 1 100% !important;} #bm .tu-field:has(#bm-ft), #bm .tu-field:has(#bm-in) {flex:1 1 7em !important;min-width:0;} #bm #bm-ft, #bm #bm-in {min-width:0 !important;}}   /* pounds on their own line, feet and inches beside each other */
 
 
 	@media print {

@@ -8,7 +8,7 @@
 	#kb .tu-seg {display:inline-flex;} #kb .tu-seg button {padding:0.45em 0.9em;}
 	#kb .kb-sel {width:5em;} #kb .kb-date {width:10.5em;}
 	#kb .kb-pair {display:flex;gap:0.35em;align-items:center;flex-wrap:wrap;} #kb .kb-pair span {color:#5d6673;font-size:0.9em;} #kb .kb-pair i {color:#6f7782;font-size:0.85em;font-style:normal;margin:0 0.25em;}
-	#kb .kb-num {width:5em;flex:none;padding:0.45em 0.5em;font-size:1.05em;} #kb .kb-num--s {width:3.6em;}
+	#kb .kb-num {width:5.4em;flex:none;padding:0.45em 0.5em;font-size:1.05em;} #kb .kb-num--s {width:3.6em;}
 	#kb .kb-unitnote {margin:0 0 0.4em;} #kb .kb-meas {flex-direction:column;align-items:flex-start;gap:0.8em;}
 	#kb .kb-acts0 {gap:0.5em;align-items:center;margin-top:0.3em;} #kb .kb-acts0 .tu-chips {margin:0;}
 	#kb .kb-msg:empty {display:none;} #kb .kb-empty {padding:1.2em;border:1px dashed #c3c9d2;border-radius:0.55em;text-align:center;color:#4a5260;}
