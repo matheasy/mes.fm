@@ -176,6 +176,12 @@ body.dark-mode{--app-bar:%(bard)s;}
            scripts="\n".join('<script src="js/%s"></script>' % s for s in scripts))
 
 
+def bars(www, root):
+    """The bar and tool row shared by the picture apps (bars.js + bars.css). root = "#pe" or "#dr"; gives the CSS."""
+    shutil.copy(SHARED / "bars.js", www / "js" / "bars.js")
+    return (SHARED / "bars.css").read_text(encoding="utf-8").replace("{{R}}", root)
+
+
 def vendor(www, *names):
     (www / "vendor").mkdir(parents=True, exist_ok=True)
     CACHE.mkdir(exist_ok=True)

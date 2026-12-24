@@ -1,0 +1,17 @@
+{
+ "id": "draw", "appId": "fm.mes.draw", "name": "MES Draw", "file": "MES-Draw", "version": "1.0.0", "web": "https://mes.fm/draw", "desc": "Draw, sketch and doodle with brushes, shapes, emoji and text. Every part stays editable. Works offline.", "category": "public.app-category.graphics-design", "msIdentity": "MathEasySolutions.MESDraw", "plural": "drawings", "docs": "windows", "defExt": "mesdraw", "writes": ["mesdraw"], "anyFile": false, "network": true, "alsoOpen": ["json"], "window": {"width": 1280, "height": 860}, "newLabel": "New Drawing", "openLabel": "Open…", "openName": "Drawings and pictures",
+ "types": [
+  {"name": "MES Draw drawing", "exts": ["mesdraw"], "rank": "Owner"},
+  {"name": "Picture", "exts": ["png", "jpg", "jpeg", "webp", "gif", "bmp", "avif", "svg"], "role": "Viewer", "uti": ["public.png", "public.jpeg", "org.webmproject.webp", "com.compuserve.gif", "com.microsoft.bmp", "public.avif", "public.svg-image"], "mime": "image/png"}
+ ],
+ "menu": {
+  "selectAll": true, "fit": "Fit in the Window",
+  "file": [{"label": "Export as PNG, JPEG or SVG…", "cmd": "export", "key": "CmdOrCtrl+Shift+E"}, {"label": "Save as a PDF…", "cmd": "pdf"}, "-", {"label": "Insert a Picture…", "cmd": "insert", "key": "CmdOrCtrl+Shift+O"}],
+  "edit": ["-", {"label": "Copy as a Picture", "cmd": "copy-picture", "key": "CmdOrCtrl+Shift+C"}, "-", {"label": "Deselect", "cmd": "deselect"}, {"label": "Duplicate", "cmd": "duplicate", "key": "CmdOrCtrl+D"}, {"label": "Delete", "cmd": "delete"}],
+  "view": [{"label": "Show or Hide the Side Panel", "cmd": "panel", "key": "CmdOrCtrl+\\"}, {"label": "Show or Hide the Menu Rows", "cmd": "rows"}, {"label": "Show or Hide the Tools", "cmd": "tools"}],
+  "more": [
+   {"label": "Page", "items": [{"label": "Page Size, Paper and Background…", "cmd": "page"}, "-", {"label": "Shapes", "cmd": "tab-shapes"}, {"label": "Emoji", "cmd": "tab-emoji"}, {"label": "Symbols", "cmd": "tab-symbols"}, {"label": "Templates", "cmd": "tab-tpl"}, {"label": "Free Pictures (internet)", "cmd": "tab-pics"}, {"label": "Drawings Not Saved Yet", "cmd": "tab-mine"}]},
+   {"label": "Arrange", "items": [{"label": "Bring to Front", "cmd": "front", "key": "CmdOrCtrl+]"}, {"label": "Send to Back", "cmd": "back", "key": "CmdOrCtrl+["}, "-", {"label": "Group", "cmd": "group", "key": "CmdOrCtrl+G"}, {"label": "Ungroup", "cmd": "ungroup", "key": "CmdOrCtrl+Shift+G"}, "-", {"label": "Flip Left to Right", "cmd": "flip-h"}, {"label": "Flip Upside Down", "cmd": "flip-v"}]}
+  ]
+ }
+}

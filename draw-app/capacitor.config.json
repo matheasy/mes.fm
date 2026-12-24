@@ -1,0 +1,12 @@
+{
+  "appId": "fm.mes.draw",
+  "appName": "MES Draw",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#23262b"
+  },
+  "android": {
+    "backgroundColor": "#23262b"
+  }
+}

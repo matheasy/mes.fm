@@ -142,7 +142,7 @@
 	var last = "";
 	function report() {
 		if (!A) return; var d = A.doc(), docs = all();
-		var s = { name: d ? (A.nameOf ? A.nameOf(d) : d.name) || "" : "", path: pathOf(d), dirty: dirty(d), empty: A.empty ? !!A.empty() : !d, unsaved: docs.filter(dirty).map(function (x) { return x.name; }), paths: docs.map(pathOf).filter(Boolean), can: A.can ? A.can(d) : {} }, k = JSON.stringify(s);
+		var s = { name: d ? (A.nameOf ? A.nameOf(d) : d.name) || "" : "", path: pathOf(d), dirty: dirty(d), empty: A.empty ? !!A.empty() : !d, blank: !!(A.blank && A.blank()), unsaved: docs.filter(dirty).map(function (x) { return x.name; }), paths: docs.map(pathOf).filter(Boolean), can: A.can ? A.can(d) : {} }, k = JSON.stringify(s);
 		if (k !== last) { last = k; B.state(s); } return s;
 	}
 	function typing() { var a = document.activeElement; return !!a && (/^(INPUT|TEXTAREA)$/.test(a.tagName) || a.isContentEditable); }
