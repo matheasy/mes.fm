@@ -11,6 +11,8 @@
 // Keyless sources: YouTube (about page, RSS feed, watch page + youtubei/next comments, like api/yt-chat.js), Rumble (channel page),
 // BitChute (api.bitchute.com/api/beta), Odysee (SDK proxy claim_search / resolve, comments.odysee.tv, api.odysee.com reactions),
 // Hive (api.hive.blog bridge + condenser), 3Speak (its videos are Hive posts: read from the same Hive answers).
+// Pixagram (api.pixagram.com, a public node of a chain built like Hive: same calls, no key). Private chat sits behind the site's own login
+//   and is not read; encrypted transfer memos are only said to be there.
 // Instagram (@matheasysolutions): Meta's official API only (graph.instagram.com; reading the site itself is against its terms). Needs env
 // INSTAGRAM_ACCESS_TOKEN = a long-lived token made in the Meta app dashboard; it lasts 60 days, so the server renews it by itself about once
 // a week and keeps the renewed one in Upstash (`dash:igtok`). It is never sent to the browser or put in an error.
@@ -29,6 +31,7 @@ const L = require('./_dash-lib.js');
 const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0 Safari/537.36';
 const YT_HDR = { 'User-Agent': UA, 'Accept-Language': 'en', Cookie: 'CONSENT=YES+1; SOCS=CAI' };
 const HIVE_NODES = ['https://api.hive.blog', 'https://api.deathwing.me', 'https://api.openhive.network'];
+const PIX_NODES = ['https://api.pixagram.com', 'https://merlion.surf/'];
 const OD_API = 'https://api.na-backend.odysee.com/api/v1/proxy';
 const IG = 'https://graph.instagram.com/', IG_V = 'v27.0/', IG_FB = 'https://graph.facebook.com/';
 const SOURCE_MS = 11000;
@@ -53,11 +56,11 @@ function mkctx(env, rec) {
   ctx.json = async (url, opt, ms, tag) => JSON.parse(await ctx.fetch(url, opt, ms, tag));
   ctx.post = (url, body, ms, tag, type) => ctx.json(url, { method: 'POST', headers: { 'Content-Type': type || 'application/json' }, body: JSON.stringify(body) }, ms, tag);
   // Hive: try the nodes in turn; same call within one build is memoised (3Speak reuses the Hive answers).
-  ctx.hive = (method, params, tag) => {
-    const k = method + JSON.stringify(params);
+  const rpc = (nodes) => (method, params, tag) => {
+    const k = nodes[0] + method + JSON.stringify(params);
     if (!ctx.memo[k]) ctx.memo[k] = (async () => {
       let last;
-      for (const n of HIVE_NODES) {
+      for (const n of nodes) {
         try {
           const j = await ctx.post(n, { jsonrpc: '2.0', method, params, id: 1 }, 6000, tag);
           if (j.error) throw new Error(method + ': ' + (j.error.message || 'error'));
@@ -68,6 +71,7 @@ function mkctx(env, rec) {
     })();
     return ctx.memo[k];
   };
+  ctx.hive = rpc(HIVE_NODES); ctx.pix = rpc(PIX_NODES);
   return ctx;
 }
 async function pool(items, n, fn) {
@@ -213,6 +217,34 @@ async function hive(acct, ctx) {
   };
 }
 
+async function pixagram(acct, ctx) {
+  const q = (m, p, tag) => ctx.pix(m, p, 'pix-' + tag);
+  // the last argument of get_account_history is a bit mask: 4 = transfers only (the node looks through the newest operations)
+  const [prof, po, acc, dgp, rep, notif, hist] = await Promise.all([
+    q('bridge.get_profile', { account: acct.name }, 'profile-' + acct.key),
+    q('bridge.get_account_posts', { account: acct.name, sort: 'posts', limit: 20 }, 'posts-' + acct.key),
+    q('condenser_api.get_accounts', [[acct.name]], 'accounts-' + acct.key).catch(() => null),
+    q('condenser_api.get_dynamic_global_properties', [], 'dgp').catch(() => null),
+    q('bridge.get_account_posts', { account: acct.name, sort: 'replies', limit: 20 }, 'replies-' + acct.key).catch(() => null),
+    q('bridge.account_notifications', { account: acct.name, limit: 60 }, 'notifs-' + acct.key).catch(() => null),
+    q('condenser_api.get_account_history', [acct.name, -1, 1000, 4], 'transfers-' + acct.key).catch(() => null),
+  ]);
+  const pf = L.hiveProfile(prof), posts = L.pixPosts(po);
+  if (!pf) throw new Error('Pixagram account not found');
+  const titles = {}; posts.forEach((p) => { titles[p.id] = p.title; });
+  const inbox = L.pixReplies(rep).map((r) => ({ id: r.id, kind: 'comment', author: r.author, own: r.author === acct.name, text: r.text, ts: r.ts, on: titles[r.parent] || r.parent, url: r.url, votes: r.votes }))
+    // reply notifications are the comments above; without the comment list they stay in, so nothing goes missing
+    .concat(L.pixNotifs(notif).filter((n) => !rep || n.kind !== 'reply').map((n) => ({ id: 'n' + n.id, kind: n.kind, author: n.author, text: n.text, ts: n.ts, url: n.url })), L.pixTransfers(hist, acct.name));
+  const notes = ['Private messages are not here: Pixagram keeps them behind its own login. Comments, follows, mentions, reblogs and coins received are public'];
+  const miss = [[acc, 'wallet'], [rep, 'comments'], [notif, 'notifications'], [hist, 'coins received']].filter((x) => !x[0]).map((x) => x[1]);
+  if (miss.length) notes.unshift('No answer this time for: ' + miss.join(', '));
+  return {
+    stats: { followers: pf.followers, views: null, videos: null, posts: pf.posts },
+    extra: { following: pf.following, pendingPxs: Math.round(posts.filter((p) => p.pending).reduce((s, p) => s + p.payout, 0) * 1000) / 1000, pixWallet: L.pixAccount(((acc || {}).result || [])[0], L.pixPerVest(dgp)) },
+    uploads: posts, inbox, notes,
+  };
+}
+
 async function threespeak(acct, ctx) {
   const base = await hiveCommon(acct, ctx);
   const vids = base.posts.filter((p) => p.video);
@@ -306,6 +338,11 @@ const ADAPTERS = [
     { key: 'mes', label: '@mes', name: 'mes', url: 'https://peakd.com/@mes', studio: 'https://peakd.com/@mes/notifications' },
     { key: 'mestruth', label: '@mestruth', name: 'mestruth', url: 'https://peakd.com/@mestruth', studio: 'https://peakd.com/@mestruth/notifications' },
   ] },
+  { id: 'pixagram', name: 'Pixagram', run: pixagram, accounts: [
+    // no notifications link: pixagram.com/@mes/notifications only opens the profile (checked signed out, 2026-12-23)
+    { key: 'mes', label: '@mes', name: 'mes', url: 'https://pixagram.com/@mes' },
+    { key: 'mathiew', label: '@mathiew', name: 'mathiew', url: 'https://pixagram.com/@mathiew' },
+  ] },
   { id: 'instagram', name: 'Instagram', run: instagram, accounts: [
     { key: 'mes', label: '@matheasysolutions', url: 'https://www.instagram.com/matheasysolutions/', studio: 'https://www.instagram.com/direct/inbox/' },
   ] },
@@ -387,13 +424,14 @@ function sample(now) {
   const words = ['Great explanation, thanks!', 'Can you do one on integrals by parts?', 'This helped me pass my exam', 'Where can I find the notes?', 'Interesting, never thought of it that way', 'What software do you use?', 'More of these please', 'Is there a part 2?'];
   const people = ['alice', 'bob_math', 'carla', 'dmitri', 'eyesiswatchin', 'fran', 'gus', 'hiveuser'];
   const sources = [];
-  const base = { 'yt:mes': [60100, 13660614, 1900], 'yt:mestruth': [3400, 410000, 160], 'rumble:mes': [1340, null, null], 'rumble:mestruth': [268, null, null], 'odysee:mes': [null, null, 2020], 'odysee:mestruth': [null, null, 33], 'bitchute:mes': [178, 803556, 1767], '3speak:mes': [null, null, null], '3speak:mestruth': [null, null, null], 'hive:mes': [1707, null, null], 'hive:mestruth': [24, null, null], 'instagram:mes': [310, null, 120] };
+  const base = { 'yt:mes': [60100, 13660614, 1900], 'yt:mestruth': [3400, 410000, 160], 'rumble:mes': [1340, null, null], 'rumble:mestruth': [268, null, null], 'odysee:mes': [null, null, 2020], 'odysee:mestruth': [null, null, 33], 'bitchute:mes': [178, 803556, 1767], '3speak:mes': [null, null, null], '3speak:mestruth': [null, null, null], 'hive:mes': [1707, null, null], 'hive:mestruth': [24, null, null], 'pixagram:mes': [15, null, null], 'pixagram:mathiew': [84, null, null], 'instagram:mes': [310, null, 120] };
+  const chain = (id) => id === 'hive' || id === 'pixagram';
   ADAPTERS.forEach((ad) => ad.accounts.forEach((a) => {
     const k = ad.id + ':' + a.key, b = base[k] || [null, null, null];
-    const uploads = Array.from({ length: 8 }, (_, i) => ({ id: k + i, title: (ad.id === 'hive' ? 'Post ' : 'Video ') + (40 - i) + ': sample upload', url: a.url, published: now - (i * 2.5 + rnd()) * 864e5, views: ad.id === 'hive' ? null : Math.round(rnd() * 900 + 20), likes: Math.round(rnd() * 60), comments: Math.round(rnd() * 12), payout: ad.id === 'hive' || ad.id === '3speak' ? Math.round(rnd() * 400) / 100 : undefined, votes: ad.id === 'hive' || ad.id === '3speak' ? Math.round(rnd() * 200) : undefined }));
-    const inbox = ad.id === 'rumble' || ad.id === 'bitchute' || ad.id === '3speak' ? [] : Array.from({ length: 6 }, (_, i) => ({ id: 's' + i, kind: ad.id === 'hive' ? ['comment', 'vote', 'follow', 'mention', 'reblog'][i % 5] : ad.id === 'instagram' && i % 2 ? 'message' : 'comment', author: people[Math.floor(rnd() * people.length)], text: words[Math.floor(rnd() * words.length)], ts: now - rnd() * 6 * 864e5, on: uploads[i % 3].title, url: a.url }));
+    const uploads = Array.from({ length: 8 }, (_, i) => ({ id: k + i, title: (chain(ad.id) ? 'Post ' : 'Video ') + (40 - i) + ': sample upload', url: a.url, published: now - (i * 2.5 + rnd()) * 864e5, views: chain(ad.id) ? null : Math.round(rnd() * 900 + 20), likes: Math.round(rnd() * 60), comments: Math.round(rnd() * 12), payout: chain(ad.id) || ad.id === '3speak' ? Math.round(rnd() * 400) / 100 : undefined, cur: ad.id === 'pixagram' ? 'PXS' : undefined, votes: chain(ad.id) || ad.id === '3speak' ? Math.round(rnd() * 200) : undefined }));
+    const inbox = ad.id === 'rumble' || ad.id === 'bitchute' || ad.id === '3speak' ? [] : Array.from({ length: 6 }, (_, i) => ({ id: 's' + i, kind: ad.id === 'hive' ? ['comment', 'vote', 'follow', 'mention', 'reblog'][i % 5] : ad.id === 'pixagram' ? ['comment', 'follow', 'reblog', 'transfer', 'mention'][i % 5] : ad.id === 'instagram' && i % 2 ? 'message' : 'comment', author: people[Math.floor(rnd() * people.length)], text: words[Math.floor(rnd() * words.length)], ts: now - rnd() * 6 * 864e5, on: uploads[i % 3].title, url: a.url }));
     const fail = k === 'bitchute:mes' && false;
-    sources.push({ p: ad.id, a: a.key, label: a.label, url: a.url || a.link, studio: a.studio || null, ok: !fail, ms: Math.round(rnd() * 3000), stats: { followers: b[0], views: b[1], videos: b[2] }, extra: ad.id === 'hive' ? { pendingPayout: 12.3, unread: 4, wallet: { hive: 100, hbd: 50, hp: 3000 } } : null, uploads, inbox, notes: ad.id === 'odysee' ? ['Followers and views need ODYSEE_AUTH_TOKEN'] : [], needs: ad.id === 'odysee' ? ['ODYSEE_AUTH_TOKEN'] : ad.id === 'yt' ? ['YOUTUBE_API_KEY'] : [] });
+    sources.push({ p: ad.id, a: a.key, label: a.label, url: a.url || a.link, studio: a.studio || null, ok: !fail, ms: Math.round(rnd() * 3000), stats: { followers: b[0], views: b[1], videos: b[2] }, extra: ad.id === 'hive' ? { pendingPayout: 12.3, unread: 4, wallet: { hive: 100, hbd: 50, hp: 3000 } } : ad.id === 'pixagram' ? { pendingPxs: 0.42, pixWallet: { pixa: 120, pxs: 1.5, power: 1000, unclaimed: { pixa: 0, pxs: 0.25, power: 3 } } } : null, uploads, inbox, notes: ad.id === 'pixagram' ? ['Private messages are not here: Pixagram keeps them behind its own login'] : ad.id === 'odysee' ? ['Followers and views need ODYSEE_AUTH_TOKEN'] : [], needs: ad.id === 'odysee' ? ['ODYSEE_AUTH_TOKEN'] : ad.id === 'yt' ? ['YOUTUBE_API_KEY'] : [] });
   }));
   const history = [];
   for (let i = 59; i >= 0; i--) {
@@ -419,6 +457,8 @@ if (require.main === module) {
     fs.writeFileSync(out, JSON.stringify(sample(Date.now())));
     console.log('wrote', out);
   } else if (arg === '--live' || arg === '--fixtures') {
+    // a platform id after it limits the run to that platform (so one platform's fixtures can be recorded alone)
+    if (process.argv[3]) { const keep = ADAPTERS.filter((a) => a.id === process.argv[3]); ADAPTERS.length = 0; keep.forEach((a) => ADAPTERS.push(a)); }
     const rec = arg === '--fixtures' ? {} : null;
     build(process.env, rec).then((d) => {
       d.sources.forEach((s) => console.log((s.ok ? 'ok   ' : 'FAIL ') + s.p + ':' + s.a, s.ms + 'ms', s.ok ? JSON.stringify(s.stats) + ' uploads=' + s.uploads.length + ' inbox=' + s.inbox.length : s.error));
@@ -434,8 +474,9 @@ if (require.main === module) {
         else if (/^yt-(videos|streams)/.test(k)) { const lk = []; (function w(o) { if (!o || typeof o !== 'object' || lk.length >= 12) return; if (Array.isArray(o)) return o.forEach(w); if (o.lockupViewModel) { const l = o.lockupViewModel; const md = (l.metadata || {}).lockupMetadataViewModel || {}; lk.push({ lockupViewModel: { contentId: l.contentId, contentType: l.contentType, metadata: { lockupMetadataViewModel: { title: md.title, metadata: { contentMetadataViewModel: { metadataRows: ((((md.metadata || {}).contentMetadataViewModel) || {}).metadataRows || []).map((r) => ({ metadataParts: (r.metadataParts || []).map((q) => ({ text: q.text, accessibilityLabel: q.accessibilityLabel })) })) } } } } } }); return; } Object.values(o).forEach(w); })(L.ytData(t)); t = '<script>var ytInitialData = ' + JSON.stringify({ contents: lk }) + ';</script>'; }
         else if (/^yt-next/.test(k)) { try { const j = JSON.parse(t), cnt = (/"commentsHeaderRenderer":\{"countText":\{"runs":\[\{"text":"[^"]*"\}\]/.exec(t) || [''])[0]; const muts = (((j.frameworkUpdates || {}).entityBatchUpdate || {}).mutations || []).filter((x) => x.payload && x.payload.commentEntityPayload).slice(0, 12).map((x) => { const p = x.payload.commentEntityPayload; return { payload: { commentEntityPayload: { properties: { commentId: p.properties.commentId, publishedTime: p.properties.publishedTime, replyLevel: p.properties.replyLevel, content: { content: p.properties.content.content } }, author: { displayName: p.author.displayName, channelId: p.author.channelId, isCreator: p.author.isCreator }, toolbar: { likeCountNotliked: p.toolbar.likeCountNotliked, likeCountA11y: p.toolbar.likeCountA11y, replyCount: p.toolbar.replyCount } } } }; }); t = JSON.stringify({ header: cnt ? JSON.parse('{' + cnt + '}]}}}') : null, frameworkUpdates: { entityBatchUpdate: { mutations: muts } } }); } catch (e) {} }
         else if (/^odysee-claims/.test(k)) { try { const j = JSON.parse(t); j.result.items = j.result.items.map((c) => ({ claim_id: c.claim_id, name: c.name, canonical_url: c.canonical_url, timestamp: c.timestamp, value: { title: (c.value || {}).title, release_time: (c.value || {}).release_time, thumbnail: (c.value || {}).thumbnail } })); t = JSON.stringify(j); } catch (e) {} }
-        else if (/^hive-posts|^hive-replies/.test(k)) { try { const j = JSON.parse(t); (j.result || []).forEach((p) => { p.body = String(p.body).slice(0, 300); p.active_votes = (p.active_votes || []).slice(0, 2); const m = p.json_metadata || {}; p.json_metadata = { app: m.app, type: m.type, image: (m.image || []).slice(0, 1) }; delete p.beneficiaries; delete p.blacklists; }); t = JSON.stringify(j); } catch (e) {} }
-        else if (/^hive-accounts/.test(k)) { try { const j = JSON.parse(t); (j.result || []).forEach((a) => { delete a.posting_json_metadata; delete a.json_metadata; delete a.owner; delete a.active; delete a.posting; }); t = JSON.stringify(j); } catch (e) {} }
+        else if (/^(hive|pix)-(posts|replies)/.test(k)) { try { const j = JSON.parse(t); (j.result || []).forEach((p) => { p.body = String(p.body).slice(0, 300); p.active_votes = (p.active_votes || []).slice(0, 2); const m = p.json_metadata || {}; p.json_metadata = { app: m.app, type: m.type, image: typeof m.image === 'string' ? m.image.slice(0, 40) : (m.image || []).slice(0, 1) }; delete p.beneficiaries; delete p.blacklists; }); t = JSON.stringify(j); } catch (e) {} }
+        else if (/^(hive|pix)-accounts/.test(k)) { try { const j = JSON.parse(t); (j.result || []).forEach((a) => { delete a.posting_json_metadata; delete a.json_metadata; delete a.owner; delete a.active; delete a.posting; delete a.memo_key; }); t = JSON.stringify(j); } catch (e) {} }
+        else if (/^pix-profile/.test(k)) { try { const j = JSON.parse(t); delete j.result.metadata; t = JSON.stringify(j); } catch (e) {} }
         else if (/^bitchute-(videos|channel)/.test(k)) { try { const j = JSON.parse(t); (j.videos || []).forEach((v) => { v.description = String(v.description || '').slice(0, 120); }); if (j.description) j.description = j.description.slice(0, 120); t = JSON.stringify(j); } catch (e) {} }
         const ext = /^(yt-about|yt-watch|yt-videos|yt-streams|rumble)/.test(k) ? '.html' : /^yt-feed/.test(k) ? '.xml' : '.json';
         fs.writeFileSync(path.join(dir, k + ext), t);

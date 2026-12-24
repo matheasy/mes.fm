@@ -41,7 +41,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `crm.md`: MES CRM
 - `cryptography.md`: MES Cryptography Lab; Quantum Cryptography + Quantum-Safe Website Checker
 - `darkroom.md`: MES Darkroom
-- `dashboard.md`: MES Dashboard
+- `dashboard.md`: MES Dashboard; Pixagram
 - `days-between-dates-calculator.md`: Days Between Dates
 - `debt-clock.md`: MES Debt Clock
 - `define.md`: MES Dictionary

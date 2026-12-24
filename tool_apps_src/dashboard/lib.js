@@ -13,6 +13,7 @@
     { id: 'bitchute', name: 'BitChute', color: '#ef4136' },
     { id: '3speak', name: '3Speak', color: '#3b5bdb' },
     { id: 'hive', name: 'Hive', color: '#e31337' },
+    { id: 'pixagram', name: 'Pixagram', color: '#0d9488' },
     { id: 'instagram', name: 'Instagram', color: '#c13584' },
   ];
   D.platform = function (id) { for (var i = 0; i < D.PLATFORMS.length; i++) if (D.PLATFORMS[i].id === id) return D.PLATFORMS[i]; return { id: id, name: id, color: '#64748b' }; };
@@ -262,6 +263,39 @@
     return (((j || {}).result) || []).map(function (n) {
       return { id: n.id, kind: n.type, text: n.msg || '', ts: D.utc(n.date), url: n.url ? 'https://peakd.com/' + String(n.url).replace(/^\//, '') : null, author: ((/^@([a-z0-9.-]+)/.exec(n.msg || '') || [])[1]) || '', score: n.score };
     });
+  };
+
+  // ---------------------------------------------------------------- Pixagram (a chain built like Hive: same bridge / condenser answers,
+  // other coins: PIXA, PXS and PIXA powered up; amounts are never dollars, 1 PXS was about 5.8 USD in December 2026)
+  var toPix = function (u) { return u ? String(u).replace(/^https:\/\/peakd\.com\//, 'https://pixagram.com/') : null; };
+  D.pixPerVest = function (g) { g = (g || {}).result || g || {}; var v = D.amount(g.total_vesting_shares); return v ? D.amount(g.total_vesting_fund_pixa) / v : null; };
+  D.pixAccount = function (a, perVest) {
+    if (!a) return null;
+    return { pixa: D.amount(a.balance), pxs: D.amount(a.pxs_balance), power: perVest ? Math.round(D.amount(a.vesting_shares) * perVest * 1000) / 1000 : null,
+      unclaimed: { pixa: D.amount(a.reward_pixa_balance), pxs: D.amount(a.reward_pxs_balance), power: D.amount(a.reward_vesting_pixa) } };
+  };
+  /** Posts: the picture is the first web picture in the text (json_metadata.image is often a whole data: picture, too big to keep). */
+  D.pixPosts = function (j) {
+    var raw = ((j || {}).result) || [];
+    return D.hivePosts(j).map(function (p, i) {
+      var m = /!\[[^\]]*\]\((https:\/\/[^)\s]+)/.exec(String(raw[i].body || ''));
+      p.url = 'https://pixagram.com/@' + p.id; p.thumb = m ? m[1] : null; p.cur = 'PXS'; p.video = false;
+      return p;
+    });
+  };
+  D.pixReplies = function (j) { return D.hiveReplies(j).map(function (r) { r.url = 'https://pixagram.com/@' + r.id; return r; }); };
+  D.pixNotifs = function (j) { return D.hiveNotifs(j).map(function (n) { n.url = toPix(n.url); return n; }); };
+  /** Account history -> coins received. A memo starting with # is encrypted: only said to be there, never shown. */
+  D.pixTransfers = function (j, name) {
+    var out = [];
+    (((j || {}).result) || []).forEach(function (row) {
+      var x = (row || [])[1] || {}, op = x.op || [], o = op[1] || {};
+      if (op[0] !== 'transfer' || o.to !== name || o.from === name) return;
+      var memo = String(o.memo || '').trim();
+      out.push({ id: 't' + row[0], kind: 'transfer', author: o.from, ts: D.utc(x.timestamp), url: 'https://pixagram.com/@' + o.from,
+        text: 'Sent you ' + o.amount + (!memo ? '' : memo.charAt(0) === '#' ? ' with a private memo (encrypted, only your own key can open it)' : ': ' + D.plain(memo)) });
+    });
+    return out;
   };
 
   // ---------------------------------------------------------------- Instagram (graph.instagram.com, the owner's own professional account, needs a token)

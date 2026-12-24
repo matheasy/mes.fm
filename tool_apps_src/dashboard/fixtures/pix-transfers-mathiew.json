@@ -1,0 +1,1 @@
+{"jsonrpc":"2.0","result":[[2468,{"trx_id":"d1ae3d4da32e610b0faa0aefcb40a6960f2e82d1","block":2627760,"trx_in_block":0,"op_in_trx":3,"virtual_op":false,"timestamp":"2026-12-04T19:00:36","op":["transfer",{"from":"mathiew","to":"adamsreborn","amount":"1000.000 PIXA","memo":"Welcome to Pixagram"}]}]],"id":1}

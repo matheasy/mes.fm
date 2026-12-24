@@ -11,7 +11,8 @@
   var MOCK = /^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname) || /[?&]mock=1/.test(location.search);
   var LS = 'mes-dash:v1';
   try { localStorage.setItem('mes-owner', '1'); } catch (e) {} // behind the password: the homepage then shows its owner-only Dashboard tile
-  var NAMES = { mes: '@mes', mestruth: '@mestruth' };
+  var NAMES = { mes: '@mes', mestruth: '@mestruth', mathiew: '@mathiew' };
+  var money = function (v, cur) { return cur ? (+v).toFixed(2) + ' ' + cur : '$' + (+v).toFixed(2); };   // Pixagram pays in PXS, which is not a dollar
   var st = load();
   var DATA = null, busy = false, shown = 60;
 
@@ -124,9 +125,10 @@
       var x = T.per[p.id] || {}, fails = ss.filter(function (s) { return !s.ok; }).length;
       var big = x.has && x.has.followers ? D.fmt(x.followers) + ' <small>followers</small>' : x.has && x.has.videos ? D.fmt(x.videos) + ' <small>uploads</small>' : '–';
       var hiveExtra = p.id === 'hive' || p.id === '3speak' ? ss.reduce(function (a, s) { var e = s.extra || {}; return a + (e.pendingPayout || e.payout || 0); }, 0) : 0;
+      var pxs = ss.reduce(function (a, s) { return a + ((s.extra || {}).pendingPxs || 0); }, 0);
       h += '<button type="button" class="db-pt" style="--pc:' + p.color + '" data-goto="' + p.id + '"><b>' + esc(p.name) + '</b><span class="db-big">' + big + '</span><small>' +
         (fails ? '<span class="db-bad">' + fails + ' failed</span> · ' : '') + ss.length + ' account' + (ss.length > 1 ? 's' : '') +
-        (x.has && x.has.views ? ' · ' + D.fmt(x.views) + ' views' : '') + (hiveExtra ? ' · $' + hiveExtra.toFixed(2) + ' pending' : '') + '</small></button>';
+        (x.has && x.has.views ? ' · ' + D.fmt(x.views) + ' views' : '') + (hiveExtra ? ' · $' + hiveExtra.toFixed(2) + ' pending' : '') + (pxs ? ' · ' + money(pxs, 'PXS') + ' pending' : '') + '</small></button>';
     });
     $('db-ptiles').innerHTML = h;
   }
@@ -212,7 +214,7 @@
     else if (st.h.s === 'plat') D.PLATFORMS.forEach(function (p) { var pts = D.sumSeries(rows, m, function (k) { return k.indexOf(p.id + ':') === 0; }); if (pts.length) out.push({ name: p.name, color: p.color, pts: pts }); });
     else {
       var keys = {}; rows.forEach(function (r) { Object.keys(r.a || {}).forEach(function (k) { keys[k] = 1; }); });
-      Object.keys(keys).sort().forEach(function (k, i) { var pts = D.series(rows, k, m); if (pts.length) { var p = k.split(':'); out.push({ name: pname(p[0]) + ' ' + (NAMES[p[1]] || p[1]), color: p[1] === 'mestruth' ? shade(pcol(p[0])) : pcol(p[0]), dash: p[1] === 'mestruth', pts: pts }); } });
+      Object.keys(keys).sort().forEach(function (k, i) { var pts = D.series(rows, k, m); if (pts.length) { var p = k.split(':'); out.push({ name: pname(p[0]) + ' ' + (NAMES[p[1]] || p[1]), color: p[1] !== 'mes' ? shade(pcol(p[0])) : pcol(p[0]), dash: p[1] !== 'mes', pts: pts }); } });
     }
     if (st.h.chg) out.forEach(function (l) { var b = l.pts[0].y; l.pts = l.pts.map(function (q) { return { d: q.d, y: q.y - b }; }); });
     return { rows: rows, lines: out };
@@ -293,6 +295,13 @@
       if (e.recentVideos != null) cells.push(['Videos in the last 20 posts', String(e.recentVideos)]);
       if (e.unread != null) cells.push(['Unread on Hive', String(e.unread)]);
       if (e.wallet) { var w = e.wallet; if (w.hp != null) cells.push(['Hive Power', D.fmt(w.hp)]); cells.push(['Wallet', D.fmt(w.hive) + ' HIVE · ' + D.fmt(w.hbd) + ' HBD']); if (w.unclaimed && (w.unclaimed.hive || w.unclaimed.hbd || w.unclaimed.hp)) cells.push(['To claim', [w.unclaimed.hive ? w.unclaimed.hive + ' HIVE' : '', w.unclaimed.hbd ? w.unclaimed.hbd + ' HBD' : '', w.unclaimed.hp ? w.unclaimed.hp + ' HP' : ''].filter(Boolean).join(' · ')]); }
+      if (e.pendingPxs != null) cells.push(['Pending payout', money(e.pendingPxs, 'PXS')]);
+      if (e.pixWallet) {
+        var x2 = e.pixWallet, c2 = x2.unclaimed || {};
+        if (x2.power != null) cells.push(['Powered up', D.fmt(x2.power) + ' PIXA']);
+        cells.push(['Wallet', D.fmt(x2.pixa) + ' PIXA · ' + (+x2.pxs || 0).toFixed(2) + ' PXS']);
+        if (c2.pixa || c2.pxs || c2.power) cells.push(['To claim', [c2.pixa ? c2.pixa + ' PIXA' : '', c2.pxs ? c2.pxs + ' PXS' : '', c2.power ? c2.power + ' PIXA powered up' : ''].filter(Boolean).join(' · ')]);
+      }
       var badge = !s.ok ? '<span class="db-badge db-badge--bad">failed</span>' : s.stale ? '<span class="db-badge db-badge--warn" title="This source failed now (' + esc(s.error || '') + '); these are its numbers from ' + esc(D.ago(Date.parse(s.staleFrom))) + '">last good: ' + esc(D.ago(Date.parse(s.staleFrom))) + '</span>' : (s.needs && s.needs.length ? '<span class="db-badge db-badge--warn">partial: needs ' + esc(s.needs.join(', ')) + '</span>' : '<span class="db-badge">' + (s.ms != null ? (s.ms / 1000).toFixed(1) + ' s' : 'ok') + '</span>');
       var ups = (s.uploads || []).slice(0, 6).map(function (v) {
         var u = safeUrl(v.url), th = safeUrl(v.thumb);
@@ -301,7 +310,7 @@
         if (v.likes != null) bits.push('♥ ' + D.fmt(v.likes));
         if (v.votes != null && s.p !== 'yt') bits.push(D.fmt(v.votes) + ' votes');
         if (v.comments != null) bits.push(D.fmt(v.comments) + ' comments');
-        if (v.payout) bits.push('$' + (+v.payout).toFixed(2));
+        if (v.payout) bits.push(money(v.payout, v.cur));
         if (v.published) bits.push((v.published > now ? 'in ' : '') + (v.approx ? '≈ ' : '') + D.ago(v.published, now));
         return '<li>' + (th ? '<img src="' + esc(th) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '') + '<span class="db-up-l">' + (u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(v.title || v.id) + '</a>' : '<span class="db-ut">' + esc(v.title || v.id) + '</span>') + '<small>' + esc(bits.join(' · ')) + '</small></span></li>';
       }).join('');

@@ -13,6 +13,7 @@
     { id: 'bitchute', name: 'BitChute', color: '#ef4136' },
     { id: '3speak', name: '3Speak', color: '#3b5bdb' },
     { id: 'hive', name: 'Hive', color: '#e31337' },
+    { id: 'pixagram', name: 'Pixagram', color: '#0d9488' },
     { id: 'instagram', name: 'Instagram', color: '#c13584' },
   ];
   D.platform = function (id) { for (var i = 0; i < D.PLATFORMS.length; i++) if (D.PLATFORMS[i].id === id) return D.PLATFORMS[i]; return { id: id, name: id, color: '#64748b' }; };
@@ -264,6 +265,39 @@
     });
   };
 
+  // ---------------------------------------------------------------- Pixagram (a chain built like Hive: same bridge / condenser answers,
+  // other coins: PIXA, PXS and PIXA powered up; amounts are never dollars, 1 PXS was about 5.8 USD in December 2026)
+  var toPix = function (u) { return u ? String(u).replace(/^https:\/\/peakd\.com\//, 'https://pixagram.com/') : null; };
+  D.pixPerVest = function (g) { g = (g || {}).result || g || {}; var v = D.amount(g.total_vesting_shares); return v ? D.amount(g.total_vesting_fund_pixa) / v : null; };
+  D.pixAccount = function (a, perVest) {
+    if (!a) return null;
+    return { pixa: D.amount(a.balance), pxs: D.amount(a.pxs_balance), power: perVest ? Math.round(D.amount(a.vesting_shares) * perVest * 1000) / 1000 : null,
+      unclaimed: { pixa: D.amount(a.reward_pixa_balance), pxs: D.amount(a.reward_pxs_balance), power: D.amount(a.reward_vesting_pixa) } };
+  };
+  /** Posts: the picture is the first web picture in the text (json_metadata.image is often a whole data: picture, too big to keep). */
+  D.pixPosts = function (j) {
+    var raw = ((j || {}).result) || [];
+    return D.hivePosts(j).map(function (p, i) {
+      var m = /!\[[^\]]*\]\((https:\/\/[^)\s]+)/.exec(String(raw[i].body || ''));
+      p.url = 'https://pixagram.com/@' + p.id; p.thumb = m ? m[1] : null; p.cur = 'PXS'; p.video = false;
+      return p;
+    });
+  };
+  D.pixReplies = function (j) { return D.hiveReplies(j).map(function (r) { r.url = 'https://pixagram.com/@' + r.id; return r; }); };
+  D.pixNotifs = function (j) { return D.hiveNotifs(j).map(function (n) { n.url = toPix(n.url); return n; }); };
+  /** Account history -> coins received. A memo starting with # is encrypted: only said to be there, never shown. */
+  D.pixTransfers = function (j, name) {
+    var out = [];
+    (((j || {}).result) || []).forEach(function (row) {
+      var x = (row || [])[1] || {}, op = x.op || [], o = op[1] || {};
+      if (op[0] !== 'transfer' || o.to !== name || o.from === name) return;
+      var memo = String(o.memo || '').trim();
+      out.push({ id: 't' + row[0], kind: 'transfer', author: o.from, ts: D.utc(x.timestamp), url: 'https://pixagram.com/@' + o.from,
+        text: 'Sent you ' + o.amount + (!memo ? '' : memo.charAt(0) === '#' ? ' with a private memo (encrypted, only your own key can open it)' : ': ' + D.plain(memo)) });
+    });
+    return out;
+  };
+
   // ---------------------------------------------------------------- Instagram (graph.instagram.com, the owner's own professional account, needs a token)
   D.igTime = function (s) { if (s == null || s === '') return null; if (/^\d{9,11}$/.test(String(s))) return +s * 1000; var t = Date.parse(String(s).replace(/([+-]\d\d)(\d\d)$/, '$1:$2')); return isNaN(t) ? null : t; };
   D.igProfile = function (j) { j = j || {}; if (!j.username) return null; return { id: String(j.user_id || j.id || ''), username: j.username, followers: j.followers_count != null ? +j.followers_count : null, following: j.follows_count != null ? +j.follows_count : null, posts: j.media_count != null ? +j.media_count : null }; };
@@ -366,7 +400,8 @@
   var MOCK = /^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname) || /[?&]mock=1/.test(location.search);
   var LS = 'mes-dash:v1';
   try { localStorage.setItem('mes-owner', '1'); } catch (e) {} // behind the password: the homepage then shows its owner-only Dashboard tile
-  var NAMES = { mes: '@mes', mestruth: '@mestruth' };
+  var NAMES = { mes: '@mes', mestruth: '@mestruth', mathiew: '@mathiew' };
+  var money = function (v, cur) { return cur ? (+v).toFixed(2) + ' ' + cur : '$' + (+v).toFixed(2); };   // Pixagram pays in PXS, which is not a dollar
   var st = load();
   var DATA = null, busy = false, shown = 60;
 
@@ -479,9 +514,10 @@
       var x = T.per[p.id] || {}, fails = ss.filter(function (s) { return !s.ok; }).length;
       var big = x.has && x.has.followers ? D.fmt(x.followers) + ' <small>followers</small>' : x.has && x.has.videos ? D.fmt(x.videos) + ' <small>uploads</small>' : '–';
       var hiveExtra = p.id === 'hive' || p.id === '3speak' ? ss.reduce(function (a, s) { var e = s.extra || {}; return a + (e.pendingPayout || e.payout || 0); }, 0) : 0;
+      var pxs = ss.reduce(function (a, s) { return a + ((s.extra || {}).pendingPxs || 0); }, 0);
       h += '<button type="button" class="db-pt" style="--pc:' + p.color + '" data-goto="' + p.id + '"><b>' + esc(p.name) + '</b><span class="db-big">' + big + '</span><small>' +
         (fails ? '<span class="db-bad">' + fails + ' failed</span> · ' : '') + ss.length + ' account' + (ss.length > 1 ? 's' : '') +
-        (x.has && x.has.views ? ' · ' + D.fmt(x.views) + ' views' : '') + (hiveExtra ? ' · $' + hiveExtra.toFixed(2) + ' pending' : '') + '</small></button>';
+        (x.has && x.has.views ? ' · ' + D.fmt(x.views) + ' views' : '') + (hiveExtra ? ' · $' + hiveExtra.toFixed(2) + ' pending' : '') + (pxs ? ' · ' + money(pxs, 'PXS') + ' pending' : '') + '</small></button>';
     });
     $('db-ptiles').innerHTML = h;
   }
@@ -567,7 +603,7 @@
     else if (st.h.s === 'plat') D.PLATFORMS.forEach(function (p) { var pts = D.sumSeries(rows, m, function (k) { return k.indexOf(p.id + ':') === 0; }); if (pts.length) out.push({ name: p.name, color: p.color, pts: pts }); });
     else {
       var keys = {}; rows.forEach(function (r) { Object.keys(r.a || {}).forEach(function (k) { keys[k] = 1; }); });
-      Object.keys(keys).sort().forEach(function (k, i) { var pts = D.series(rows, k, m); if (pts.length) { var p = k.split(':'); out.push({ name: pname(p[0]) + ' ' + (NAMES[p[1]] || p[1]), color: p[1] === 'mestruth' ? shade(pcol(p[0])) : pcol(p[0]), dash: p[1] === 'mestruth', pts: pts }); } });
+      Object.keys(keys).sort().forEach(function (k, i) { var pts = D.series(rows, k, m); if (pts.length) { var p = k.split(':'); out.push({ name: pname(p[0]) + ' ' + (NAMES[p[1]] || p[1]), color: p[1] !== 'mes' ? shade(pcol(p[0])) : pcol(p[0]), dash: p[1] !== 'mes', pts: pts }); } });
     }
     if (st.h.chg) out.forEach(function (l) { var b = l.pts[0].y; l.pts = l.pts.map(function (q) { return { d: q.d, y: q.y - b }; }); });
     return { rows: rows, lines: out };
@@ -648,6 +684,13 @@
       if (e.recentVideos != null) cells.push(['Videos in the last 20 posts', String(e.recentVideos)]);
       if (e.unread != null) cells.push(['Unread on Hive', String(e.unread)]);
       if (e.wallet) { var w = e.wallet; if (w.hp != null) cells.push(['Hive Power', D.fmt(w.hp)]); cells.push(['Wallet', D.fmt(w.hive) + ' HIVE · ' + D.fmt(w.hbd) + ' HBD']); if (w.unclaimed && (w.unclaimed.hive || w.unclaimed.hbd || w.unclaimed.hp)) cells.push(['To claim', [w.unclaimed.hive ? w.unclaimed.hive + ' HIVE' : '', w.unclaimed.hbd ? w.unclaimed.hbd + ' HBD' : '', w.unclaimed.hp ? w.unclaimed.hp + ' HP' : ''].filter(Boolean).join(' · ')]); }
+      if (e.pendingPxs != null) cells.push(['Pending payout', money(e.pendingPxs, 'PXS')]);
+      if (e.pixWallet) {
+        var x2 = e.pixWallet, c2 = x2.unclaimed || {};
+        if (x2.power != null) cells.push(['Powered up', D.fmt(x2.power) + ' PIXA']);
+        cells.push(['Wallet', D.fmt(x2.pixa) + ' PIXA · ' + (+x2.pxs || 0).toFixed(2) + ' PXS']);
+        if (c2.pixa || c2.pxs || c2.power) cells.push(['To claim', [c2.pixa ? c2.pixa + ' PIXA' : '', c2.pxs ? c2.pxs + ' PXS' : '', c2.power ? c2.power + ' PIXA powered up' : ''].filter(Boolean).join(' · ')]);
+      }
       var badge = !s.ok ? '<span class="db-badge db-badge--bad">failed</span>' : s.stale ? '<span class="db-badge db-badge--warn" title="This source failed now (' + esc(s.error || '') + '); these are its numbers from ' + esc(D.ago(Date.parse(s.staleFrom))) + '">last good: ' + esc(D.ago(Date.parse(s.staleFrom))) + '</span>' : (s.needs && s.needs.length ? '<span class="db-badge db-badge--warn">partial: needs ' + esc(s.needs.join(', ')) + '</span>' : '<span class="db-badge">' + (s.ms != null ? (s.ms / 1000).toFixed(1) + ' s' : 'ok') + '</span>');
       var ups = (s.uploads || []).slice(0, 6).map(function (v) {
         var u = safeUrl(v.url), th = safeUrl(v.thumb);
@@ -656,7 +699,7 @@
         if (v.likes != null) bits.push('♥ ' + D.fmt(v.likes));
         if (v.votes != null && s.p !== 'yt') bits.push(D.fmt(v.votes) + ' votes');
         if (v.comments != null) bits.push(D.fmt(v.comments) + ' comments');
-        if (v.payout) bits.push('$' + (+v.payout).toFixed(2));
+        if (v.payout) bits.push(money(v.payout, v.cur));
         if (v.published) bits.push((v.published > now ? 'in ' : '') + (v.approx ? '≈ ' : '') + D.ago(v.published, now));
         return '<li>' + (th ? '<img src="' + esc(th) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '') + '<span class="db-up-l">' + (u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(v.title || v.id) + '</a>' : '<span class="db-ut">' + esc(v.title || v.id) + '</span>') + '<small>' + esc(bits.join(' · ')) + '</small></span></li>';
       }).join('');
