@@ -134,6 +134,7 @@
 	}
 	/* Save: into the file it came from, else ask where. The site's own code does both (and notices when another program changed the file) */
 	function save() {
+		if (A.save) return Promise.resolve(A.save(A.doc())).then(function (ok) { report(); return ok; });   // apps that make files instead of keeping documents
 		var d = A.doc(), T = api(); if (!d || !T) return Promise.resolve(false);
 		return Promise.resolve(A.beforeSave ? A.beforeSave(d) : true).then(function (go) {
 			if (go === false) return false; if (go === "as") return saveAs();
@@ -165,7 +166,7 @@
 	function dirty(d) { return !!d && (A.dirty ? A.dirty(d) : api() ? !!api().cfg.dirty(d) : false); }
 	function all() { return A.docs ? A.docs() : A.doc() ? [A.doc()] : []; }
 	function saveAll() {
-		var list = all().filter(dirty), i = 0;
+		var list = all().filter(dirty), i = 0; if (A.saveAll) return Promise.resolve(list.length ? A.saveAll(list) : true);
 		return (function step() { if (i >= list.length) return true; var d = list[i++]; return Promise.resolve(A.show ? A.show(d) : null).then(save).then(function (ok) { return ok ? step() : false; }); })();
 	}
 	/* closing one tab: the same three answers as closing a window */

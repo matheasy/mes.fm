@@ -23,6 +23,7 @@ function box(w, o) {
 	if (HIDDEN) { const d = app.getPath("userData"), f = path.join(d, "answers.json"); fs.appendFileSync(path.join(d, "asked.log"), JSON.stringify(o) + "\n"); let a = []; try { a = JSON.parse(fs.readFileSync(f, "utf8")); } catch (e) {} const n = a.shift(); fs.writeFileSync(f, JSON.stringify(a)); return Promise.resolve({ response: n === undefined ? (o.cancelId || 0) : n }); }
 	return w ? dialog.showMessageBox(w, o) : dialog.showMessageBox(o);
 }
+if (CFG.fastGpu) app.commandLine.appendSwitch("force_high_performance_gpu");   /* laptops with two graphics chips: the strong one */
 let quitting = false, wins = [], early = C.filesFromArgv(process.argv.slice(app.isPackaged ? 0 : 1), process.cwd(), CFG);
 /* App Store version: after a crash a leftover lock in the sandbox's temporary folder makes the first try fail (and removes it): ask once more */
 let lock = app.requestSingleInstanceLock({ files: early });
@@ -122,8 +123,13 @@ function showMain() {
 let askN = 0; const waits = new Map();
 function ask(r, what, ms) {
 	if (!r.ready || r.win.isDestroyed()) return Promise.resolve(null);
-	return new Promise(res => { const id = ++askN, t = setTimeout(() => { waits.delete(id); res(null); }, ms || 8000); waits.set(id, { r, done: v => { clearTimeout(t); waits.delete(id); res(v); } }); r.win.webContents.send("desk:ask", id, what); });
+	return new Promise(res => {
+		const id = ++askN; let t = null; const w = { r, hold: 0, arm: () => { clearTimeout(t); if (!w.hold) t = setTimeout(() => { waits.delete(id); res(null); }, ms || 8000); }, done: v => { clearTimeout(t); waits.delete(id); res(v); } };
+		waits.set(id, w); w.arm(); r.win.webContents.send("desk:ask", id, what);
+	});
 }
+/* while the page's own question to the person is on the screen, the clock of ask() stands still */
+async function held(r, fn) { const l = [...waits.values()].filter(w => w.r === r); l.forEach(w => { w.hold++; w.arm(); }); try { return await fn(); } finally { l.forEach(w => { w.hold--; w.arm(); }); } }
 ipcMain.on("desk:answer", (e, id, v) => { const w = waits.get(id); if (w && w.r.win.webContents === e.sender) w.done(v); });
 
 function openPaths(list) {
@@ -189,7 +195,7 @@ on("child", async (r, dir, name, kind, create) => {   /* a file or folder inside
 });
 on("list", async (r, dir) => (await fs.promises.readdir(known(dir, true).file, { withFileTypes: true })).filter(x => x.isFile() || x.isDirectory()).map(x => ({ name: x.name, dir: x.isDirectory() })));
 on("remove", async (r, dir, name) => { const d = known(dir, true).file, p = path.join(d, C.safeName(name)); if (path.dirname(p) !== d) throw new Error("not allowed"); await shell.trashItem(p); });
-on("ask", async (r, o) => (await box(r.win, { type: o.type || "question", message: String(o.message || ""), detail: String(o.detail || ""), buttons: (o.buttons || ["OK"]).map(String), defaultId: o.def || 0, cancelId: o.cancel === undefined ? (o.buttons || ["OK"]).length - 1 : o.cancel, noLink: true })).response);
+on("ask", (r, o) => held(r, async () => (await box(r.win, { type: o.type || "question", message: String(o.message || ""), detail: String(o.detail || ""), buttons: (o.buttons || ["OK"]).map(String), defaultId: o.def || 0, cancelId: o.cancel === undefined ? (o.buttons || ["OK"]).length - 1 : o.cancel, noLink: true })).response));
 on("pdf", async (r, name, o) => {   /* what printing would give, as a PDF file */
 	r.win.setBackgroundColor("#ffffff");   /* else the paper's margins get the window's dark colour */
 	let b; try { b = await r.win.webContents.printToPDF(Object.assign({ printBackground: true, preferCSSPageSize: true }, o && o.landscape ? { landscape: true } : {})); } finally { r.win.setBackgroundColor(nativeTheme.shouldUseDarkColors ? "#1b1f24" : "#ffffff"); }
@@ -374,7 +380,9 @@ const TRAY = CFG.tray ? require("./tray")({ CFG, NAME, WWW, HIDDEN, IS_MAC, IS_W
 
 app.whenReady().then(() => {
 	loadSettings(); nativeTheme.themeSource = S.theme;
-	protocol.handle("mes-app", async req => { let f = C.assetPath(WWW, req.url); if (BUNDLE && f && fs.existsSync(path.join(f, "index.html"))) f = path.join(f, "index.html"); return f && fs.existsSync(f) ? net.fetch(pathToFileURL(f).href) : new Response("Not found", { status: 404 }); });
+	protocol.handle("mes-app", async req => { let f = C.assetPath(WWW, req.url); if (BUNDLE && f && fs.existsSync(path.join(f, "index.html"))) f = path.join(f, "index.html"); if (!f || !fs.existsSync(f)) return new Response("Not found", { status: 404 });
+		const x = await net.fetch(pathToFileURL(f).href); if (!CFG.isolated) return x;   /* "isolated": the page may use all processor cores (threads share memory only then) */
+		const h = new Headers(x.headers); h.set("Cross-Origin-Opener-Policy", "same-origin"); h.set("Cross-Origin-Embedder-Policy", "require-corp"); h.set("Cross-Origin-Resource-Policy", "same-origin"); return new Response(x.body, { status: x.status, headers: h }); });
 	app.setAboutPanelOptions({ applicationName: NAME, applicationVersion: app.getVersion(), version: "", copyright: "Math Easy Solutions · " + CFG.web.replace("https://", "") + "\n" + (CFG.about || (BUNDLE ? "Works without the internet." : "Your files stay on this computer.")), iconPath: path.join(WWW, "icon.png") });
 	media(); Menu.setApplicationMenu(buildMenu());
 	if (TRAY) TRAY.start();
