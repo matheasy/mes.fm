@@ -7,11 +7,12 @@
 	var rt = PE.aiRt = {
 		ort: function () { return window.ort ? Promise.resolve(window.ort) : (ortP = ortP || new Promise(function (res, rej) { var s = document.createElement("script"); s.src = ORT; s.onload = function () { res(window.ort); }; s.onerror = function () { ortP = null; rej(new Error("Could not load the AI engine (offline?)")); }; document.head.appendChild(s); })); },
 		fetchModel: function (url, mb, onProg) {
-			var c = window.caches ? caches.open(CACHE) : Promise.resolve(null);
+			var own = PE.localModels && PE.localModels[url]; if (own) return fetch(own).then(function (r) { return r.arrayBuffer(); });   // packed into our apps
+			var c = window.caches ? caches.open(CACHE).catch(function () { return null; }) : Promise.resolve(null);
 			return c.then(function (cache) {
 				return (cache ? cache.match(url) : Promise.resolve(null)).then(function (hit) {
 					if (hit) return hit.arrayBuffer();
-					return fetch(url).then(function (r) {
+					return fetch(url).catch(function (e) { throw rt.offline(mb) || e; }).then(function (r) {
 						if (!r.ok) throw new Error("Model download failed (" + r.status + ")"); var total = +r.headers.get("content-length") || mb * 1e6, rd = r.clone().body.getReader(), got = 0, parts = [];
 						function pump() { return rd.read().then(function (x) { if (x.done) return; parts.push(x.value); got += x.value.length; onProg(got, total); return pump(); }); }
 						return pump().then(function () { var buf = new Uint8Array(got), p = 0; parts.forEach(function (a) { buf.set(a, p); p += a.length; }); if (cache) cache.put(url, new Response(buf, { headers: { "content-type": "application/octet-stream" } })).catch(function () {}); return buf.buffer; });
@@ -19,6 +20,8 @@
 				});
 			});
 		},
+		/* the plain answer when a model is still missing and there is no connection */
+		offline: function (mb) { return new Error("this tool downloads its AI model once (" + Math.round(mb) + " MB), and there is no connection to it right now. Connect to the internet and try again; after that it works offline too"); },
 		/* -> {run(feeds) -> outputs, provider} */
 		session: function (key, url, mb, onProg, forceWasm) {
 			var s = sessions[key]; if (s && !forceWasm) return Promise.resolve(s);

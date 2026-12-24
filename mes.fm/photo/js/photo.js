@@ -1034,7 +1034,16 @@ var MESPixel = (function () {
 		var any = false; ADJKEYS.forEach(function (k) { if (a[k]) any = true; }); if (any) adjCore(d, a);
 	}
 
-	var api = { FXDEF: FXDEF, FXKEYS: FXKEYS, fxNorm: fxNorm, fxAny: fxAny, fxAngle: fxAngle, fxOffset: fxOffset, fxReach: fxReach, sdField: sdField, sdCover: sdCover, blurF: blurF, shiftF: shiftF, gradAt: gradAt, gradPlane: gradPlane, bevelPlanes: bevelPlanes, alphaBox: alphaBox, fxPlanes: fxPlanes, fxFromPsd: fxFromPsd, fxToPsd: fxToPsd, colorFromPsd: colorFromPsd, modeFromPsd: modeFromPsd, modeToPsd: modeToPsd, rgbToHsv: rgbToHsv, hsvToRgb: hsvToRgb, parseColor: parseColor, lightness: lightness, edt: edt, outlineAlpha: outlineAlpha, normToolLayout: normToolLayout, moveTool: moveTool, clampCrop: clampCrop, dragCrop: dragCrop, shiftCrop: shiftCrop, projectKind: projectKind, projectBase: projectBase, projectFileName: projectFileName, isZipBytes: isZipBytes, zipEntries: zipEntries, projectPrefix: projectPrefix, pruneRecent: pruneRecent, upsertRecent: upsertRecent, agoText: agoText, diskChanged: diskChanged, layerFileNames: layerFileNames, newProjectId: newProjectId,
+	/* what a device can hold: longest side, pixels of one picture, bytes of undo history. Phones and tablets close a page that uses too much memory, and
+	   iPhones / iPads give a blank canvas over 4096 x 4096 pixels (an iPad calls itself a Mac, but has a touch screen) */
+	function deviceLimit(o) {
+		o = o || {}; var ua = o.ua || "", small = /Android|iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && o.touch > 1);
+		if (!small) return { px: 16384, area: 120e6, history: 700e6, small: false };
+		var weak = !!o.mem && o.mem <= 3; return { px: 8192, area: weak ? 8388608 : 16777216, history: weak ? 120e6 : 300e6, small: true };
+	}
+	function maxScale(w, h, px, area) { return Math.min(px / w, px / h, Math.sqrt(area / (w * h))); }
+	function limitScale(w, h, px, area) { return Math.min(1, maxScale(w, h, px, area)); }   // 1 = fits
+	var api = { deviceLimit: deviceLimit, maxScale: maxScale, limitScale: limitScale, FXDEF: FXDEF, FXKEYS: FXKEYS, fxNorm: fxNorm, fxAny: fxAny, fxAngle: fxAngle, fxOffset: fxOffset, fxReach: fxReach, sdField: sdField, sdCover: sdCover, blurF: blurF, shiftF: shiftF, gradAt: gradAt, gradPlane: gradPlane, bevelPlanes: bevelPlanes, alphaBox: alphaBox, fxPlanes: fxPlanes, fxFromPsd: fxFromPsd, fxToPsd: fxToPsd, colorFromPsd: colorFromPsd, modeFromPsd: modeFromPsd, modeToPsd: modeToPsd, rgbToHsv: rgbToHsv, hsvToRgb: hsvToRgb, parseColor: parseColor, lightness: lightness, edt: edt, outlineAlpha: outlineAlpha, normToolLayout: normToolLayout, moveTool: moveTool, clampCrop: clampCrop, dragCrop: dragCrop, shiftCrop: shiftCrop, projectKind: projectKind, projectBase: projectBase, projectFileName: projectFileName, isZipBytes: isZipBytes, zipEntries: zipEntries, projectPrefix: projectPrefix, pruneRecent: pruneRecent, upsertRecent: upsertRecent, agoText: agoText, diskChanged: diskChanged, layerFileNames: layerFileNames, newProjectId: newProjectId,
 		unionBox: unionBox, boxesTouch: boxesTouch, rectFrom: rectFrom, snapTargets: snapTargets, snapAxis: snapAxis, snapBox: snapBox, guidesOn: guidesOn, linSolve: linSolve, scaleAbout: scaleAbout, wrapLines: wrapLines, textAnchorShift: textAnchorShift, ellipseTable: ellipseTable, ellipseAt: ellipseAt, pathPlace: pathPlace, ellipseDist: ellipseDist, textFrameBox: textFrameBox, textHold: textHold, fontFileMatch: fontFileMatch, angleDeg: angleDeg, degToRot: degToRot, snapAngle: snapAngle, versionedName: versionedName, nameVersion: nameVersion, pixelSig: pixelSig, psdMetaEncode: psdMetaEncode, psdMetaDecode: psdMetaDecode, psdXmp: psdXmp, carryUiState: carryUiState, richMask: richMask, richEdit: richEdit, richSet: richSet, richAll: richAll, richNorm: richNorm, richSegs: richSegs, sizeEdit: sizeEdit, sizeSet: sizeSet, sizeNorm: sizeNorm, textSegs: textSegs, lineScales: lineScales, fitFontSize: fitFontSize, folderProject: folderProject, caretLine: caretLine, hitInLine: hitInLine, wordAt: wordAt, describeSource: describeSource, bytesText: bytesText, panelClamp: panelClamp, panelKey: panelKey, clamp: clamp, hexToRgb: hexToRgb, rgbToHex: rgbToHex, rgbToHsl: rgbToHsl, hslToRgb: hslToRgb, histogram: histogram, identityLUT: identityLUT, applyLUT: applyLUT, levelsLUT: levelsLUT, curveLUT: curveLUT,
 		brightnessContrast: brightnessContrast, exposure: exposure, hueSat: hueSat, vibrance: vibrance, temperature: temperature, invert: invert, grayscale: grayscale, sepia: sepia, threshold: threshold, posterize: posterize,
 		gaussianBlur: gaussianBlur, boxBlur: boxBlur, unsharp: unsharp, noise: noise, pixelate: pixelate, vignette: vignette, convolve: convolve, floodMask: floodMask, growShrinkMask: growShrinkMask, featherMask: featherMask, invertMask: invertMask, spillChannel: spillChannel, despill: despill,
@@ -1187,7 +1196,17 @@ var MESPixel = (function () {
 	PE.emit = function (ev, a, b) { (listeners[ev] || []).forEach(function (f) { try { f(a, b); } catch (e) { console.error(e); } }); };
 	PE.doc = null; PE.fg = "#000000"; PE.bg = "#ffffff"; PE.sel = null; PE.dirty = false; PE.view = { zoom: 1, px: 0, py: 0, w: 0, h: 0, dpr: 1 };
 	PE.BLENDS = [["source-over", "Normal"], ["multiply", "Multiply"], ["screen", "Screen"], ["overlay", "Overlay"], ["darken", "Darken"], ["lighten", "Lighten"], ["color-dodge", "Color Dodge"], ["color-burn", "Color Burn"], ["hard-light", "Hard Light"], ["soft-light", "Soft Light"], ["difference", "Difference"], ["exclusion", "Exclusion"], ["hue", "Hue"], ["saturation", "Saturation"], ["color", "Color"], ["luminosity", "Luminosity"]];
-	PE.MAXPX = 16384; PE.MAXAREA = 120e6;
+	/* the largest picture the editor keeps in memory, and how much undo may use. A phone or tablet closes a page (or an app) that uses too much, and
+	   iPhones refuse canvases over 4096 x 4096: MESPixel.deviceLimit says what is safe there */
+	var LIM = P.deviceLimit(typeof navigator === "undefined" ? {} : { ua: navigator.userAgent, touch: navigator.maxTouchPoints, mem: navigator.deviceMemory });
+	PE.MAXPX = LIM.px; PE.MAXAREA = LIM.area; PE.HISTMEM = LIM.history; PE.SMALLDEV = LIM.small;
+	/* a picture (image, bitmap, canvas) no bigger than that: {src, w, h, scaled} */
+	PE.fitSource = function (src) {
+		var w = src.naturalWidth || src.width, h = src.naturalHeight || src.height, s = P.limitScale(w, h, PE.MAXPX, PE.MAXAREA); if (s >= 1) return { src: src, w: w, h: h, scaled: false };
+		var c = mk(Math.max(1, Math.floor(w * s)), Math.max(1, Math.floor(h * s))), x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(src, 0, 0, c.width, c.height); if (src.close) src.close(); return { src: c, w: c.width, h: c.height, scaled: true, w0: w, h0: h };
+	};
+	function mp(w, h) { var v = w * h / 1e6; return v >= 10 ? Math.round(v) : v.toFixed(1); }
+	PE.scaledNote = function (f) { return PE.SMALLDEV ? "This picture has " + mp(f.w0, f.h0) + " megapixels (" + f.w0 + " × " + f.h0 + "). A phone or tablet can safely edit about " + mp(PE.MAXAREA, 1) + ", so it is opened at " + f.w + " × " + f.h + ". Your original file is not changed." : "Very large image: scaled down to " + f.w + " × " + f.h + " to fit the browser"; };
 
 	function mk(w, h) { var c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }
 	function clone(c) { var n = mk(c.width, c.height); n.getContext("2d").drawImage(c, 0, 0); return n; }
@@ -1773,7 +1792,7 @@ var MESPixel = (function () {
 		if (H.idx >= 0 && H.idx === H.stack.length - 1 && sameState(H.stack[H.idx], snap)) { PE.emit("layers"); PE.invalidate(); return; }
 		PE.dirty = true;
 		H.stack.length = H.idx + 1; H.stack.push(snap); H.idx = H.stack.length - 1;
-		var budget = 700e6, total = function () { var seen = new Set(), t = 0; H.stack.forEach(function (e) { e.layers.forEach(function (l) { if (!seen.has(l.snap)) { seen.add(l.snap); t += l.snap.c.width * l.snap.c.height * 4 + (l.snap.m ? l.snap.m.width * l.snap.m.height * 4 : 0); } }); }); return t; };
+		var budget = PE.HISTMEM, total = function () { var seen = new Set(), t = 0; H.stack.forEach(function (e) { e.layers.forEach(function (l) { if (!seen.has(l.snap)) { seen.add(l.snap); t += l.snap.c.width * l.snap.c.height * 4 + (l.snap.m ? l.snap.m.width * l.snap.m.height * 4 : 0); } }); }); return t; };
 		while (H.stack.length > 2 && (H.stack.length > 100 || total() > budget)) { H.stack.shift(); H.idx--; }
 		PE.emit("history"); PE.emit("layers"); PE.invalidate(); PE.scheduleAutosave && PE.scheduleAutosave();
 	};
@@ -1806,7 +1825,7 @@ var MESPixel = (function () {
 
 	/* ---------- documents ---------- */
 	PE.newDoc = function (w, h, bg, name) {
-		w = Math.round(w); h = Math.round(h); if (!(w > 0 && h > 0) || w > PE.MAXPX || h > PE.MAXPX || w * h > PE.MAXAREA) { PE.toast("That size is too large for a browser (max " + PE.MAXPX + " px a side)"); return false; }
+		w = Math.round(w); h = Math.round(h); if (!(w > 0 && h > 0) || w > PE.MAXPX || h > PE.MAXPX || w * h > PE.MAXAREA) { PE.toast(PE.SMALLDEV ? "That size is too large for a phone or tablet (about " + mp(PE.MAXAREA, 1) + " megapixels at most)" : "That size is too large for a browser (max " + PE.MAXPX + " px a side)"); return false; }
 		if (PE.beforeNewDoc) PE.beforeNewDoc(null);   // round 13: tabs.js keeps the open document in its own tab
 		PE.doc = { w: w, h: h, layers: [], activeId: 0, next: 1, name: name || "Untitled", comps: [], pid: P.newProjectId() }; PE.sel = null; H.stack = []; H.idx = -1; lastSel = { ver: -1 };
 		var L = PE.makeLayer({ name: bg ? "Background" : "Layer 1" }); if (bg) { var x = L.canvas.getContext("2d"); x.fillStyle = bg; x.fillRect(0, 0, w, h); }
@@ -1814,19 +1833,20 @@ var MESPixel = (function () {
 	};
 	PE.openImageSource = function (src, name, meta) {
 		var w = src.naturalWidth || src.width, h = src.naturalHeight || src.height, w0 = w, h0 = h;
-		if (w > PE.MAXPX || h > PE.MAXPX || w * h > PE.MAXAREA) { var s = Math.min(PE.MAXPX / w, PE.MAXPX / h, Math.sqrt(PE.MAXAREA / (w * h))), c = mk(w * s, h * s), x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(src, 0, 0, c.width, c.height); src = c; w = c.width; h = c.height; PE.toast("Very large image: scaled down to " + w + " × " + h + " to fit the browser"); }
+		var fs = PE.fitSource(src); src = fs.src; w = fs.w; h = fs.h; if (fs.scaled) setTimeout(function () { PE.toast(PE.scaledNote(fs), 9000); }, 350);   // after the "opened" messages
 		if (!PE.newDoc(w, h, null, I.baseName(name || "image"))) return false;
-		var L = PE.doc.layers[0]; L.name = "Background"; L.canvas.getContext("2d").drawImage(src, 0, 0); L.rev++; L.src = PE.mkSrc(meta || { how: "open", file: name }, w0, h0); PE.doc.file = L.src; PE.commit("Open " + (name || "image")); PE.historyStartHere(); PE.dirty = false; PE.fit(); return true;
+		var L = PE.doc.layers[0]; L.name = "Background"; L.canvas.getContext("2d").drawImage(src, 0, 0); if (src.close) src.close(); L.rev++; L.src = PE.mkSrc(meta || { how: "open", file: name }, w0, h0); PE.doc.file = L.src; PE.commit("Open " + (name || "image")); PE.historyStartHere(); PE.dirty = false; PE.fit(); return true;
 	};
 	PE.decodeFile = function (file) {
-		if (window.createImageBitmap && !/svg/.test(file.type)) return createImageBitmap(file).catch(function () { return viaImg(file); });
+		if (window.createImageBitmap && !PE.SMALLDEV && !/svg/.test(file.type)) return createImageBitmap(file)   /* a phone reads a huge photo through <img>, which it can shrink while reading */
+			.catch(function () { return viaImg(file); });
 		return viaImg(file);
 	};
 	function viaImg(file) { return new Promise(function (res, rej) { var u = URL.createObjectURL(file), im = new Image(); im.onload = function () { URL.revokeObjectURL(u); res(im); }; im.onerror = function () { URL.revokeObjectURL(u); rej(new Error("Can't read this image")); }; im.src = u; }); }
 	/* add an image / canvas as a new layer, centred (scaled down if bigger than the document) */
 	PE.placeSource = function (src, name, at, meta) {
-		var w = src.naturalWidth || src.width, h = src.naturalHeight || src.height, c = mk(w, h); c.getContext("2d").drawImage(src, 0, 0);
-		var L = PE.makeLayer({ canvas: c, name: name || "Layer", cx: at ? at.x : PE.doc.w / 2, cy: at ? at.y : PE.doc.h / 2, src: meta ? PE.mkSrc(meta, w, h) : null });
+		var w0 = src.naturalWidth || src.width, h0 = src.naturalHeight || src.height, fs = PE.fitSource(src), w = fs.w, h = fs.h, c = fs.scaled ? fs.src : mk(w, h); if (!fs.scaled) c.getContext("2d").drawImage(src, 0, 0);
+		var L = PE.makeLayer({ canvas: c, name: name || "Layer", cx: at ? at.x : PE.doc.w / 2, cy: at ? at.y : PE.doc.h / 2, src: meta ? PE.mkSrc(meta, w0, h0) : null });
 		var fitted = 0; if (!at && !PE.placeFull && (w > PE.doc.w || h > PE.doc.h)) { var s = Math.min(PE.doc.w / w, PE.doc.h / h); L.sx = L.sy = s; fitted = s; }   // PE.placeFull = Edit → "Paste big pictures at their original size"
 		if (!at) { L.cx = Math.round(PE.doc.w / 2 * 2) / 2; L.cy = Math.round(PE.doc.h / 2 * 2) / 2; if (PE.isIdentity(L)) { L.cx = Math.round(L.cx - w / 2) + w / 2; L.cy = Math.round(L.cy - h / 2) + h / 2; } }
 		PE.addLayer(L); PE.commit("Place " + (name || "image"));
@@ -2001,7 +2021,7 @@ var MESPixel = (function () {
 
 	/* ---------- export ---------- */
 	PE.exportBlob = function (fmt, quality, opts) {
-		opts = opts || {}; var F = I.FORMATS[fmt], d = PE.doc, sc = opts.scale || 1;
+		opts = opts || {}; var F = I.FORMATS[fmt], d = PE.doc, sc = opts.scale || 1; if (sc > 1) sc = Math.max(1, sc * P.limitScale(d.w * sc, d.h * sc, PE.MAXPX, PE.MAXAREA));   // never more than the device can draw
 		var c = PE.flatten({ scale: sc, fill: F.alpha ? null : (opts.bg || "#ffffff") });
 		return new Promise(function (res, rej) { c.toBlob(function (b) { b && b.type === F.mime ? res(b) : rej(new Error("This browser can't save " + F.name)); }, F.mime, quality); });
 	};
@@ -3750,8 +3770,9 @@ var MESPixel = (function () {
 	};
 	PE.dlgExport = function () {
 		var d = PE.doc; if (!d) return; var wrap = el("div", "pe-exp"), saved = Object.assign({ fmt: "png", q: 90, scale: 100, bg: "#ffffff" }, PE.savedParams.export || {});
+		var maxSc = Math.max(100, Math.min(400, Math.floor(100 * window.MESPixel.maxScale(d.w, d.h, PE.MAXPX, PE.MAXAREA))));   // never bigger than the device can draw
 		if (saved.pid !== d.pid || !saved.name) saved.name = PE.docBaseName();   // a name typed earlier is kept only for the same project
-		var f = PE.form([{ k: "fmt", label: "Format", help: HELP_FMT, type: "seg", options: [["png", "PNG"], ["jpg", "JPEG"], ["webp", "WebP"]], val: saved.fmt }, { k: "q", label: "Quality", help: "How much detail JPEG and WebP keep. Higher looks better but makes a bigger file. 85-92% is a good balance: the picture looks the same and the file is much smaller than PNG. PNG is lossless, so it has no quality setting.", type: "range", min: 30, max: 100, step: 1, val: saved.q, unit: "%" }, { k: "scale", label: "Scale", help: "Makes the exported picture bigger or smaller than the image you are editing. 100% keeps the size. 50% halves the width and height (a quarter of the pixels), handy for web use; 200% doubles it (the pixels are enlarged, it does not add detail).", type: "range", min: 10, max: 400, step: 1, val: saved.scale, unit: "%" }, { k: "bg", label: "Background (JPEG)", help: "JPEG cannot be see-through. Any transparent parts of your image are filled with this colour. PNG and WebP keep transparency, so they ignore this.", type: "color", val: saved.bg }, { k: "name", label: "File name", help: "The name of the downloaded file, without the ending (the ending comes from the format).", type: "text", val: saved.name }], function () { vis(); est(); });
+		var f = PE.form([{ k: "fmt", label: "Format", help: HELP_FMT, type: "seg", options: [["png", "PNG"], ["jpg", "JPEG"], ["webp", "WebP"]], val: saved.fmt }, { k: "q", label: "Quality", help: "How much detail JPEG and WebP keep. Higher looks better but makes a bigger file. 85-92% is a good balance: the picture looks the same and the file is much smaller than PNG. PNG is lossless, so it has no quality setting.", type: "range", min: 30, max: 100, step: 1, val: saved.q, unit: "%" }, { k: "scale", label: "Scale", help: "Makes the exported picture bigger or smaller than the image you are editing. 100% keeps the size. 50% halves the width and height (a quarter of the pixels), handy for web use; 200% doubles it (the pixels are enlarged, it does not add detail).", type: "range", min: 10, max: maxSc, step: 1, val: Math.min(maxSc, saved.scale), unit: "%" }, { k: "bg", label: "Background (JPEG)", help: "JPEG cannot be see-through. Any transparent parts of your image are filled with this colour. PNG and WebP keep transparency, so they ignore this.", type: "color", val: saved.bg }, { k: "name", label: "File name", help: "The name of the downloaded file, without the ending (the ending comes from the format).", type: "text", val: saved.name }], function () { vis(); est(); });
 		wrap.appendChild(f.el); var info = el("div", "pe-exp-info", ""); wrap.appendChild(info);
 		// round 10: the sister tools, with this picture already in them (MESImg hand-over: same browser, nothing uploaded)
 		if (PE.sendPicture) { var more = el("div", "pe-exp-more", "Need it smaller, or many files at once? "); var b1 = el("button", "pe-linkbtn", "Compress it (aim for a size in KB)"), b2 = el("button", "pe-linkbtn", "Image Converter"); b1.type = b2.type = "button"; b1.addEventListener("click", function () { PE.sendPicture("/compress", "the Compressor"); }); b2.addEventListener("click", function () { PE.sendPicture("/image-converter", "the Image Converter"); }); more.appendChild(b1); more.appendChild(document.createTextNode(" · ")); more.appendChild(b2); wrap.appendChild(more); }
@@ -3913,8 +3934,11 @@ var MESPixel = (function () {
 	var MODELS = { object: { id: "Ko033/isnet-general-use-onnx", label: "Any object (best quality)", mb: function (gpu) { return gpu ? 88 : 46; } }, people: { id: "Xenova/modnet", label: "People and portraits (small, fast)", mb: function () { return 7; }, dtype: "uint8", dev: "wasm" } };
 	function hasGpu() { return !!(navigator.gpu); }
 	function gpuF16() { return (navigator.gpu ? navigator.gpu.requestAdapter().then(function (a) { return !!(a && a.features.has("shader-f16")); }).catch(function () { return false; }) : Promise.resolve(false)); }
+	/* our apps bring their own engine (photo-ai.js: the same models without transformers.js, so nothing but a model is ever downloaded) */
+	function local() { return PE.aiEngine || null; }
 	function loadLib() { return T ? Promise.resolve(T) : new Function("u", "return import(u)")(LIB).then(function (m) { T = m; return m; }); }
 	function getModel(kind, onProgress) {
+		if (local()) return local().get(kind, onProgress);
 		return Promise.all([loadLib(), gpuF16()]).then(function (r) {
 			var M = MODELS[kind], gpu = r[1] && !M.dev, key = kind + (gpu ? ":gpu" : ":cpu"); if (cache[key]) return cache[key];
 			var opts = { progress_callback: onProgress, dtype: M.dtype || (gpu ? "fp16" : "q8"), device: M.dev || (gpu ? "webgpu" : "wasm") };
@@ -3924,6 +3948,7 @@ var MESPixel = (function () {
 	}
 	/* canvas -> Float32 mask [0..1] at the model's output size */
 	function infer(m, canvas, onStatus) {
+		if (local()) { onStatus("Finding the subject…"); return local().infer(m, canvas); }
 		return Promise.resolve(T.RawImage.fromCanvas(canvas)).then(function (img) { return m.proc(img); }).then(function (inp) {
 			var s = m.model.sessions.model, feed = {}; feed[s.inputNames[0]] = inp.pixel_values; onStatus("Finding the subject…");
 			return m.model(feed).then(function (res) {
@@ -3948,7 +3973,7 @@ var MESPixel = (function () {
 			{ k: "result", label: "Result", type: "select", options: [["mask", "Hide the background with a layer mask (editable)"], ["cut", "Cut it out permanently"], ["sel", "Select the subject only"]], val: PE.savedParams.ai ? PE.savedParams.ai.result : "mask" },
 			{ k: "edge", label: "Edge", type: "seg", options: [["soft", "Soft"], ["normal", "Normal"], ["sharp", "Sharp"]], val: PE.savedParams.ai ? PE.savedParams.ai.edge : "normal" }], function () { size(); });
 		wrap.appendChild(f.el); var note = el("p", "pe-hint2"), bar = el("div", "pe-aibar"), fill = el("i"), st = el("div", "pe-hint2"); bar.appendChild(fill); bar.hidden = true; wrap.appendChild(note); wrap.appendChild(bar); wrap.appendChild(st);
-		function size() { var M = MODELS[f.get().model]; note.textContent = "First use downloads a small AI model (about " + M.mb(gpuNote) + " MB, from huggingface.co) and keeps it in your browser, so later runs start instantly. Your picture never leaves your device."; } size();
+		function size() { var M = MODELS[f.get().model]; if (local()) { note.textContent = local().note(f.get().model); return; } note.textContent = "First use downloads a small AI model (about " + M.mb(gpuNote) + " MB, from huggingface.co) and keeps it in your browser, so later runs start instantly. Your picture never leaves your device."; } size();
 		var busy = false, cancelled = false, run;
 		var m = PE.modal({ title: "Remove background (AI)", body: wrap, sticky: true, onClose: function () { cancelled = true; }, buttons: [{ label: "Cancel", act: function (mm) { mm.close(); } }, { label: "Remove background", primary: true, act: function (mm) { if (busy) return; go(mm); } }] });
 		function go(mm) {
@@ -3976,11 +4001,12 @@ var MESPixel = (function () {
 	var rt = PE.aiRt = {
 		ort: function () { return window.ort ? Promise.resolve(window.ort) : (ortP = ortP || new Promise(function (res, rej) { var s = document.createElement("script"); s.src = ORT; s.onload = function () { res(window.ort); }; s.onerror = function () { ortP = null; rej(new Error("Could not load the AI engine (offline?)")); }; document.head.appendChild(s); })); },
 		fetchModel: function (url, mb, onProg) {
-			var c = window.caches ? caches.open(CACHE) : Promise.resolve(null);
+			var own = PE.localModels && PE.localModels[url]; if (own) return fetch(own).then(function (r) { return r.arrayBuffer(); });   // packed into our apps
+			var c = window.caches ? caches.open(CACHE).catch(function () { return null; }) : Promise.resolve(null);
 			return c.then(function (cache) {
 				return (cache ? cache.match(url) : Promise.resolve(null)).then(function (hit) {
 					if (hit) return hit.arrayBuffer();
-					return fetch(url).then(function (r) {
+					return fetch(url).catch(function (e) { throw rt.offline(mb) || e; }).then(function (r) {
 						if (!r.ok) throw new Error("Model download failed (" + r.status + ")"); var total = +r.headers.get("content-length") || mb * 1e6, rd = r.clone().body.getReader(), got = 0, parts = [];
 						function pump() { return rd.read().then(function (x) { if (x.done) return; parts.push(x.value); got += x.value.length; onProg(got, total); return pump(); }); }
 						return pump().then(function () { var buf = new Uint8Array(got), p = 0; parts.forEach(function (a) { buf.set(a, p); p += a.length; }); if (cache) cache.put(url, new Response(buf, { headers: { "content-type": "application/octet-stream" } })).catch(function () {}); return buf.buffer; });
@@ -3988,6 +4014,8 @@ var MESPixel = (function () {
 				});
 			});
 		},
+		/* the plain answer when a model is still missing and there is no connection */
+		offline: function (mb) { return new Error("this tool downloads its AI model once (" + Math.round(mb) + " MB), and there is no connection to it right now. Connect to the internet and try again; after that it works offline too"); },
 		/* -> {run(feeds) -> outputs, provider} */
 		session: function (key, url, mb, onProg, forceWasm) {
 			var s = sessions[key]; if (s && !forceWasm) return Promise.resolve(s);
@@ -7603,7 +7631,7 @@ $("pe-share").addEventListener("click", function () { if (needDoc()) PE.dlgShare
 	PE.loadPsdBuffer = loadPsd; PE.savePsd = savePsd;
 	function openFiles(files, opts) {
 		opts = opts || {}; files = Array.prototype.slice.call(files); if (!files.length) return;
-		var proj = files.filter(function (f) { return /\.(mesproj|zip)$/i.test(f.name); })[0], psd = files.filter(function (f) { return /\.psd$/i.test(f.name); })[0], xcfs = files.filter(function (f) { return /\.xcf$/i.test(f.name); }), imgs = files.filter(function (f) { return /^image\//.test(f.type) || /\.(png|jpe?g|webp|gif|bmp|avif|svg|ico)$/i.test(f.name); });
+		var proj = files.filter(function (f) { return /\.(mesproj|zip)$/i.test(f.name); })[0], psd = files.filter(function (f) { return /\.psd$/i.test(f.name); })[0], xcfs = files.filter(function (f) { return /\.xcf$/i.test(f.name); }), imgs = files.filter(function (f) { return /^image\//.test(f.type) || /\.(png|jpe?g|jfif|webp|gif|bmp|avif|svg|ico|heic|heif)$/i.test(f.name); });
 		var meta = function (f) { return { how: opts.how || "open", file: f.name, path: f.webkitRelativePath || "", bytes: f.size || 0, dir: opts.dir || "", hk: opts.hk || "" }; };
 		if (proj) { openProjectFile(proj, opts, meta(proj)); return; }
 		if (psd) {   // a PSD is opened as the image (also when dropped on an open one: you are asked first); with a file handle, Save writes back into it
@@ -7699,6 +7727,7 @@ $("pe-share").addEventListener("click", function () { if (needDoc()) PE.dlgShare
 		{ label: "Help", items: [{ label: "Keyboard shortcuts", act: shortcuts }, { label: "Tips for labels, arrows and callouts", act: tips }] }
 	];
 	var openMenu = null;
+	PE.menus = MENUS; PE.copySel = copySel; PE.pasteInternal = pasteInternal; PE.clearSelected = clearSel;   // for the apps (desktop-shell/apps/photo, photo-app)
 	function lab(it) { return typeof it.label === "function" ? it.label() : it.label; }
 	PE.rebuildMenus = function () { buildMenus(); };
 	function buildMenus() {

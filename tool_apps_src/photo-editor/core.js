@@ -10,7 +10,17 @@
 	PE.emit = function (ev, a, b) { (listeners[ev] || []).forEach(function (f) { try { f(a, b); } catch (e) { console.error(e); } }); };
 	PE.doc = null; PE.fg = "#000000"; PE.bg = "#ffffff"; PE.sel = null; PE.dirty = false; PE.view = { zoom: 1, px: 0, py: 0, w: 0, h: 0, dpr: 1 };
 	PE.BLENDS = [["source-over", "Normal"], ["multiply", "Multiply"], ["screen", "Screen"], ["overlay", "Overlay"], ["darken", "Darken"], ["lighten", "Lighten"], ["color-dodge", "Color Dodge"], ["color-burn", "Color Burn"], ["hard-light", "Hard Light"], ["soft-light", "Soft Light"], ["difference", "Difference"], ["exclusion", "Exclusion"], ["hue", "Hue"], ["saturation", "Saturation"], ["color", "Color"], ["luminosity", "Luminosity"]];
-	PE.MAXPX = 16384; PE.MAXAREA = 120e6;
+	/* the largest picture the editor keeps in memory, and how much undo may use. A phone or tablet closes a page (or an app) that uses too much, and
+	   iPhones refuse canvases over 4096 x 4096: MESPixel.deviceLimit says what is safe there */
+	var LIM = P.deviceLimit(typeof navigator === "undefined" ? {} : { ua: navigator.userAgent, touch: navigator.maxTouchPoints, mem: navigator.deviceMemory });
+	PE.MAXPX = LIM.px; PE.MAXAREA = LIM.area; PE.HISTMEM = LIM.history; PE.SMALLDEV = LIM.small;
+	/* a picture (image, bitmap, canvas) no bigger than that: {src, w, h, scaled} */
+	PE.fitSource = function (src) {
+		var w = src.naturalWidth || src.width, h = src.naturalHeight || src.height, s = P.limitScale(w, h, PE.MAXPX, PE.MAXAREA); if (s >= 1) return { src: src, w: w, h: h, scaled: false };
+		var c = mk(Math.max(1, Math.floor(w * s)), Math.max(1, Math.floor(h * s))), x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(src, 0, 0, c.width, c.height); if (src.close) src.close(); return { src: c, w: c.width, h: c.height, scaled: true, w0: w, h0: h };
+	};
+	function mp(w, h) { var v = w * h / 1e6; return v >= 10 ? Math.round(v) : v.toFixed(1); }
+	PE.scaledNote = function (f) { return PE.SMALLDEV ? "This picture has " + mp(f.w0, f.h0) + " megapixels (" + f.w0 + " × " + f.h0 + "). A phone or tablet can safely edit about " + mp(PE.MAXAREA, 1) + ", so it is opened at " + f.w + " × " + f.h + ". Your original file is not changed." : "Very large image: scaled down to " + f.w + " × " + f.h + " to fit the browser"; };
 
 	function mk(w, h) { var c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }
 	function clone(c) { var n = mk(c.width, c.height); n.getContext("2d").drawImage(c, 0, 0); return n; }
@@ -596,7 +606,7 @@
 		if (H.idx >= 0 && H.idx === H.stack.length - 1 && sameState(H.stack[H.idx], snap)) { PE.emit("layers"); PE.invalidate(); return; }
 		PE.dirty = true;
 		H.stack.length = H.idx + 1; H.stack.push(snap); H.idx = H.stack.length - 1;
-		var budget = 700e6, total = function () { var seen = new Set(), t = 0; H.stack.forEach(function (e) { e.layers.forEach(function (l) { if (!seen.has(l.snap)) { seen.add(l.snap); t += l.snap.c.width * l.snap.c.height * 4 + (l.snap.m ? l.snap.m.width * l.snap.m.height * 4 : 0); } }); }); return t; };
+		var budget = PE.HISTMEM, total = function () { var seen = new Set(), t = 0; H.stack.forEach(function (e) { e.layers.forEach(function (l) { if (!seen.has(l.snap)) { seen.add(l.snap); t += l.snap.c.width * l.snap.c.height * 4 + (l.snap.m ? l.snap.m.width * l.snap.m.height * 4 : 0); } }); }); return t; };
 		while (H.stack.length > 2 && (H.stack.length > 100 || total() > budget)) { H.stack.shift(); H.idx--; }
 		PE.emit("history"); PE.emit("layers"); PE.invalidate(); PE.scheduleAutosave && PE.scheduleAutosave();
 	};
@@ -629,7 +639,7 @@
 
 	/* ---------- documents ---------- */
 	PE.newDoc = function (w, h, bg, name) {
-		w = Math.round(w); h = Math.round(h); if (!(w > 0 && h > 0) || w > PE.MAXPX || h > PE.MAXPX || w * h > PE.MAXAREA) { PE.toast("That size is too large for a browser (max " + PE.MAXPX + " px a side)"); return false; }
+		w = Math.round(w); h = Math.round(h); if (!(w > 0 && h > 0) || w > PE.MAXPX || h > PE.MAXPX || w * h > PE.MAXAREA) { PE.toast(PE.SMALLDEV ? "That size is too large for a phone or tablet (about " + mp(PE.MAXAREA, 1) + " megapixels at most)" : "That size is too large for a browser (max " + PE.MAXPX + " px a side)"); return false; }
 		if (PE.beforeNewDoc) PE.beforeNewDoc(null);   // round 13: tabs.js keeps the open document in its own tab
 		PE.doc = { w: w, h: h, layers: [], activeId: 0, next: 1, name: name || "Untitled", comps: [], pid: P.newProjectId() }; PE.sel = null; H.stack = []; H.idx = -1; lastSel = { ver: -1 };
 		var L = PE.makeLayer({ name: bg ? "Background" : "Layer 1" }); if (bg) { var x = L.canvas.getContext("2d"); x.fillStyle = bg; x.fillRect(0, 0, w, h); }
@@ -637,19 +647,20 @@
 	};
 	PE.openImageSource = function (src, name, meta) {
 		var w = src.naturalWidth || src.width, h = src.naturalHeight || src.height, w0 = w, h0 = h;
-		if (w > PE.MAXPX || h > PE.MAXPX || w * h > PE.MAXAREA) { var s = Math.min(PE.MAXPX / w, PE.MAXPX / h, Math.sqrt(PE.MAXAREA / (w * h))), c = mk(w * s, h * s), x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(src, 0, 0, c.width, c.height); src = c; w = c.width; h = c.height; PE.toast("Very large image: scaled down to " + w + " × " + h + " to fit the browser"); }
+		var fs = PE.fitSource(src); src = fs.src; w = fs.w; h = fs.h; if (fs.scaled) setTimeout(function () { PE.toast(PE.scaledNote(fs), 9000); }, 350);   // after the "opened" messages
 		if (!PE.newDoc(w, h, null, I.baseName(name || "image"))) return false;
-		var L = PE.doc.layers[0]; L.name = "Background"; L.canvas.getContext("2d").drawImage(src, 0, 0); L.rev++; L.src = PE.mkSrc(meta || { how: "open", file: name }, w0, h0); PE.doc.file = L.src; PE.commit("Open " + (name || "image")); PE.historyStartHere(); PE.dirty = false; PE.fit(); return true;
+		var L = PE.doc.layers[0]; L.name = "Background"; L.canvas.getContext("2d").drawImage(src, 0, 0); if (src.close) src.close(); L.rev++; L.src = PE.mkSrc(meta || { how: "open", file: name }, w0, h0); PE.doc.file = L.src; PE.commit("Open " + (name || "image")); PE.historyStartHere(); PE.dirty = false; PE.fit(); return true;
 	};
 	PE.decodeFile = function (file) {
-		if (window.createImageBitmap && !/svg/.test(file.type)) return createImageBitmap(file).catch(function () { return viaImg(file); });
+		if (window.createImageBitmap && !PE.SMALLDEV && !/svg/.test(file.type)) return createImageBitmap(file)   /* a phone reads a huge photo through <img>, which it can shrink while reading */
+			.catch(function () { return viaImg(file); });
 		return viaImg(file);
 	};
 	function viaImg(file) { return new Promise(function (res, rej) { var u = URL.createObjectURL(file), im = new Image(); im.onload = function () { URL.revokeObjectURL(u); res(im); }; im.onerror = function () { URL.revokeObjectURL(u); rej(new Error("Can't read this image")); }; im.src = u; }); }
 	/* add an image / canvas as a new layer, centred (scaled down if bigger than the document) */
 	PE.placeSource = function (src, name, at, meta) {
-		var w = src.naturalWidth || src.width, h = src.naturalHeight || src.height, c = mk(w, h); c.getContext("2d").drawImage(src, 0, 0);
-		var L = PE.makeLayer({ canvas: c, name: name || "Layer", cx: at ? at.x : PE.doc.w / 2, cy: at ? at.y : PE.doc.h / 2, src: meta ? PE.mkSrc(meta, w, h) : null });
+		var w0 = src.naturalWidth || src.width, h0 = src.naturalHeight || src.height, fs = PE.fitSource(src), w = fs.w, h = fs.h, c = fs.scaled ? fs.src : mk(w, h); if (!fs.scaled) c.getContext("2d").drawImage(src, 0, 0);
+		var L = PE.makeLayer({ canvas: c, name: name || "Layer", cx: at ? at.x : PE.doc.w / 2, cy: at ? at.y : PE.doc.h / 2, src: meta ? PE.mkSrc(meta, w0, h0) : null });
 		var fitted = 0; if (!at && !PE.placeFull && (w > PE.doc.w || h > PE.doc.h)) { var s = Math.min(PE.doc.w / w, PE.doc.h / h); L.sx = L.sy = s; fitted = s; }   // PE.placeFull = Edit → "Paste big pictures at their original size"
 		if (!at) { L.cx = Math.round(PE.doc.w / 2 * 2) / 2; L.cy = Math.round(PE.doc.h / 2 * 2) / 2; if (PE.isIdentity(L)) { L.cx = Math.round(L.cx - w / 2) + w / 2; L.cy = Math.round(L.cy - h / 2) + h / 2; } }
 		PE.addLayer(L); PE.commit("Place " + (name || "image"));
@@ -824,7 +835,7 @@
 
 	/* ---------- export ---------- */
 	PE.exportBlob = function (fmt, quality, opts) {
-		opts = opts || {}; var F = I.FORMATS[fmt], d = PE.doc, sc = opts.scale || 1;
+		opts = opts || {}; var F = I.FORMATS[fmt], d = PE.doc, sc = opts.scale || 1; if (sc > 1) sc = Math.max(1, sc * P.limitScale(d.w * sc, d.h * sc, PE.MAXPX, PE.MAXAREA));   // never more than the device can draw
 		var c = PE.flatten({ scale: sc, fill: F.alpha ? null : (opts.bg || "#ffffff") });
 		return new Promise(function (res, rej) { c.toBlob(function (b) { b && b.type === F.mime ? res(b) : rej(new Error("This browser can't save " + F.name)); }, F.mime, quality); });
 	};

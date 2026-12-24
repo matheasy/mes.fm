@@ -488,4 +488,8 @@ t("despill: green / blue / red screens only, inside the region", function () {
 	var d = new Uint8ClampedArray([20, 90, 30, 255, 200, 200, 200, 255, 10, 120, 10, 255, 0, 255, 0, 0]);
 	assert.strictEqual(P.despill(d, 4, 1, [0, 255, 0], [1, 1, 0, 1]), 1); assert.deepStrictEqual(Array.from(d.slice(0, 12)), [20, 30, 30, 255, 200, 200, 200, 255, 10, 120, 10, 255]);
 	assert.strictEqual(P.despill(d, 4, 1, [255, 255, 255], null), 0); });
+t("what a device can hold", function () {
+	var pc = P.deviceLimit({ ua: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)", touch: 0 }), ipad = P.deviceLimit({ ua: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)", touch: 5 }), iph = P.deviceLimit({ ua: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0)" }), weak = P.deviceLimit({ ua: "Linux; Android 14", mem: 2 });
+	assert.ok(!pc.small && pc.area === 120e6 && P.deviceLimit().area === 120e6); assert.ok(ipad.small && iph.small && iph.area === 4096 * 4096 && weak.area < iph.area);
+	var s = P.limitScale(8064, 6048, iph.px, iph.area); assert.ok(Math.floor(8064 * s) * Math.floor(6048 * s) <= iph.area && s > 0.58); assert.strictEqual(P.limitScale(4032, 3024, iph.px, iph.area), 1); assert.ok(20000 * P.limitScale(20000, 100, iph.px, iph.area) <= 8192); });
 console.log(n + " checks ok");
