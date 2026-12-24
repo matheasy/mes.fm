@@ -1,0 +1,52 @@
+{
+ "name": "MES Simulators",
+ "sizes": [
+  "ipad13"
+ ],
+ "style": {
+  "bg": "grad",
+  "frame": "tablet",
+  "autoBrand": false,
+  "brand": "#2456c9",
+  "bold": 800,
+  "statusBar": false
+ },
+ "slides": [
+  {
+   "file": "raw/ipad-1.png",
+   "head": "55 simulators in one app",
+   "sub": "Offline, no ads, no account",
+   "layout": "top"
+  },
+  {
+   "file": "raw/ipad-2.png",
+   "head": "Launch your own planets",
+   "sub": "Drag, and gravity does the rest",
+   "layout": "top"
+  },
+  {
+   "file": "raw/ipad-3.png",
+   "head": "Light around a black hole",
+   "sub": "Aim a ray and see it bend",
+   "layout": "top"
+  },
+  {
+   "file": "raw/ipad-4.png",
+   "head": "Look inside a heart",
+   "sub": "Watch it beat, step by step",
+   "layout": "top"
+  },
+  {
+   "file": "raw/ipad-5.png",
+   "head": "Build circuits",
+   "sub": "Move the parts, see the current",
+   "layout": "top"
+  },
+  {
+   "file": "raw/ipad-6.png",
+   "head": "See the invisible",
+   "sub": "Fields of charges and magnets",
+   "layout": "top"
+  }
+ ]
+}

@@ -29,6 +29,7 @@
 ## MES Simulators: decisions
 
 - Left out: Brick Builder and Car Sandbox (own apps, linked), GTA stunt jump (another company's game), GNM (health claims against accepted medicine: both phone stores refuse that).
+- Quantum Cryptography goes without its live post-quantum tab: ML-KEM is real encryption, and the apps state that they hold none that must be reported (`ITSAppUsesNonExemptEncryption` false).
 - Videos open on YouTube; the hand tracker (20 MB, camera) of hand-anatomy stays on the website, its page says so.
 
 ## Traps
@@ -43,5 +44,8 @@
 
 - Readability is checked in light mode too since 2026-12-24 (site reset `#333` on words over dark boxes): found and fixed in orbit-simulator, double-pendulum (speed box) and mandelbrot / julia (the *c* in a button).
 - **Stretched drawings** (2026-12-24): a canvas sized by its own code can end up shown in another shape, mostly when Fill window caps the stage. `check.mjs` compares each canvas's pixels with its place on the screen (4 % allowed). Found and fixed in atomic-clock / fountain-clock, michelson-morley, quantum (tunnelling), fluid, luders-bands and hutchison: after setting a stage's height read `clientHeight` back, use the canvas's own `clientWidth` (the parent's includes padding), and choose the upright layout by the shape of the window, not by width < 640 alone.
+- Android's web view has no `navigator.share`: `boot.js` sends links to `MesShell.share` (the phone's share sheet).
+- `shots.mjs <key>` makes the store pictures of the phones from `<key>/shots.json`.
+- iPhone archive without a registered device: archive with `CODE_SIGNING_ALLOWED=NO`, then `-exportArchive` with manual signing and an App Store profile made through the API.
 - `check-android.mjs <key> [--sideways]` opens every tool in the real app (debug build) on an emulator: errors, missing files, width, empty screen, filled sideways. About 3 s per tool.
 - Android's status bar: the bar of the app is blue in both looks, so the icons are always light (`SystemBars` style DARK, `MainActivity.bars()` again after 700 ms and after a turn, `noBars` for `office-apps/native.js`, which would set them back).

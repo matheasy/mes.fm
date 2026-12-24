@@ -1,0 +1,8 @@
+{"brand": "#2456c9", "shots": [
+ {"slug": "", "head": "55 simulators in one app", "sub": "Offline, no ads, no account"},
+ {"slug": "orbit-simulator", "dark": true, "fill": true, "js": "[...document.querySelectorAll('#main-content button')].find(e=>e.textContent.trim()==='Inner planets')?.click()", "head": "Launch your own planets", "sub": "Drag, and gravity does the rest"},
+ {"slug": "black-hole-simulator", "dark": true, "fill": true, "head": "Light around a black hole", "sub": "Aim a ray and see it bend"},
+ {"slug": "heart-simulator", "head": "Look inside a heart", "sub": "Watch it beat, step by step"},
+ {"slug": "circuit-simulator", "head": "Build circuits", "sub": "Move the parts, see the current"},
+ {"slug": "electromagnetic-fields-simulator", "dark": true, "fill": true, "head": "See the invisible", "sub": "Fields of charges and magnets"}
+]}
