@@ -1,0 +1,370 @@
+#!/usr/bin/env python3
+"""
+bundle.py -- turns many built pages of mes.fm into ONE app: a home page with search, groups, favourites and recently used, and one tool
+at a time. Used by the phone apps (<key>-app/build-www.py) and by desktop-shell/build-www.py (app.json with "bundle").
+
+    python3 app-bundles/bundle.py <key> [--desktop] [--out=<folder>]      (default: app-bundles/out/<key>)
+
+How it stays simple with 50+ pages:
+  - every tool keeps its own document (<slug>/index.html), so styles, ids and memory never meet; leaving a tool frees all of it;
+  - the app's folder has the same layout as the website (/main_js/..., /<slug>/js/...), so the pages' scripts run unchanged and a shared
+    script or library is packed once. boot.js shows the page under its own address (/<slug>), as on the web;
+  - files a page loads later are found by reading its scripts; libraries from a CDN are packed in (VENDOR); nothing needs a connection.
+
+app-bundles/<key>/bundle.json   name, ids, colours, groups with page slugs, apps of ours to point to, pages left out and why
+app-bundles/<key>/patches.py    optional: PATCH = {slug: {"js": [(old, new)], "html": [(old, new)], "css": "...", "cut": ["<div ..."]}}
+                                a text that is gone stops the build: the page changed, look at it again
+app-bundles/web/                boot.js, bundle.js, bundle.css, home.js: the app around the pages, the same for every bundle
+"""
+import html as H
+import importlib.util
+import hashlib
+import json
+import re
+import shutil
+import sys
+import tarfile
+import urllib.request
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+SITE = ROOT / "mes.fm"
+CACHE = HERE / "vendor-cache"
+WEB = HERE / "web"
+CDNJS, NPM = "https://cdnjs.cloudflare.com/ajax/libs/", "https://cdn.jsdelivr.net/npm/"
+PYO = "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/"
+# address in a page's script -> place in the app, and the files it needs. "tgz" = taken from the npm package
+VENDOR = [
+    dict(url=CDNJS + "mathjax/3.2.2/es5/tex-svg.min.js", to="/vendor/mathjax/tex-svg.js", tgz="mathjax-3.2.2", strip="package/es5/",
+         want=r"tex-svg\.js|input/tex/extensions/.*\.js", dir="mathjax"),
+    dict(url=NPM + "three@0.170.0/", to="/vendor/three/", dir="three",
+         files=["build/three.module.min.js"] + ["examples/jsm/" + n for n in ("controls/OrbitControls.js",)]),
+    dict(url=PYO, to="/vendor/pyodide/", dir="pyodide", files=["pyodide.js", "pyodide.asm.js", "pyodide.asm.wasm", "python_stdlib.zip", "pyodide-lock.json",
+         "mpmath-1.3.0-py3-none-any.whl", "sympy-1.13.3-py3-none-any.whl"]),
+]
+BOOTSTRAP = "https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css"
+# scripts of the website around the tool: none of them belongs in an app
+SITE_JS = re.compile(r"jquery|lazysizes|/main\.js|/track\.js|info-bar-fit|display-controls|/aside\.js|bottom-ad|site-search|desktop-card|android-testers|app-links|offline\.js|adsbygoogle|fastcomments|mac-chip")
+ASSET = re.compile(r"""["'`(](/[A-Za-z0-9_@.\-]+(?:/[A-Za-z0-9_@.\-]+)*\.(?:js|mjs|css|json|geojson|csv|txt|png|jpe?g|webp|svg|gif|glb|gltf|bin|wasm|mp3|ogg|wav|m4a|mp4|webm|woff2?|ttf|py|onnx|dat|gz))(?=["'`)?])""")
+# shared scripts that say or do something that only fits the web
+WEB_WORDS = {
+    "/main_js/cas/cas-ui.js": [("https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js", CDNJS + "mathjax/3.2.2/es5/tex-svg.min.js"), ("(first use only, ~10 MB, cached afterwards)", "(some seconds the first time)")],
+    "/main_js/cas/cas-client.js": [("The math engine could not be downloaded (offline, or the CDN is blocked). Check your connection and try again.", "The math engine could not start. Please try again.")],
+    "/main_js/stage-ctl.js": [("Fill the browser window with the simulation (Esc leaves). Your browser\\'s own full screen: F11 on Windows, Ctrl+Cmd+F on a Mac", "Fill the app with the picture"), ("Fill window", "Fill the screen"), ("'✕ Close (Esc)'", "'✕ Close'")],
+    "/main_js/panel-view.js": [("Fill window", "Fill the screen")],
+}
+CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; "
+       "font-src 'self' blob: data:; media-src 'self' blob: data:; connect-src 'self' blob: data:; object-src 'none'; frame-src 'self' blob: data:")
+
+
+def get(name, url):
+    f = CACHE / name
+    if not f.exists() or not f.stat().st_size:
+        f.parent.mkdir(parents=True, exist_ok=True)
+        print("  downloading", url)
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=300) as r:
+            f.write_bytes(r.read())
+    return f
+
+
+def patch(text, pairs, what):
+    for old, new in pairs:
+        if old not in text:
+            raise SystemExit("%s: the page changed, this text is gone: %r (app-bundles/<key>/patches.py)" % (what, old[:120]))
+        text = text.replace(old, new)
+    return text
+
+
+def box(html, i, tag="div"):
+    """end of the element that begins at i"""
+    depth = 0
+    for m in re.compile(r"<(/?)%s\b" % tag).finditer(html, i):
+        depth += -1 if m.group(1) else 1
+        if not depth:
+            return html.index(">", m.start()) + 1
+    raise SystemExit("no end of " + html[i:i + 80])
+
+
+def cut(html, start):
+    while start in html:
+        i = html.index(start)
+        html = html[:i] + html[box(html, i, re.match(r"<(\w+)", start).group(1)):]
+    return html
+
+
+def cards():
+    """slug -> (title, description, icon file), from the site's own list of everything"""
+    out = {}
+    t = (SITE / "all.html").read_text(encoding="utf-8")
+    for m in re.finditer(r'<a class="calc-link" href="(?:https://mes\.fm)?/?([^"]+)">(.*?)</a>', t, re.S):
+        s = m.group(1).strip("/")
+        ti, de, im = re.search(r'text--title">(.*?)</span>', m.group(2), re.S), re.search(r'text--desc">(.*?)</span>', m.group(2), re.S), re.search(r'src="([^"?]+)', m.group(2))
+        if ti and s not in out:
+            out[s] = (H.unescape(re.sub("<.*?>", "", ti.group(1))).strip(), H.unescape(re.sub("<.*?>", "", de.group(1))).strip() if de else "", im.group(1).lstrip("/") if im else "")
+    return out
+
+
+class Bundle:
+    def __init__(self, key, desktop=False, out=None):
+        self.key, self.desktop = key, desktop
+        self.cfg = json.loads((HERE / key / "bundle.json").read_text(encoding="utf-8"))
+        self.www = Path(out) if out else HERE / "out" / (key + ("-desktop" if desktop else ""))
+        self.P = {}
+        p = HERE / key / "patches.py"
+        if p.exists():
+            spec = importlib.util.spec_from_file_location("patches_" + key, p)
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            self.P = mod.PATCH
+            for v in getattr(mod, "VENDOR", []):
+                VENDOR.insert(0, v)
+        self.slugs = [s for g in self.cfg["groups"] for s in g["tools"]]
+        self.done, self.used, self.notes = set(), set(), []
+
+    # ---------- files ----------
+    def text(self, s, where=""):
+        """what every packed script and page gets: libraries from the app itself, and import() without eval"""
+        for v in VENDOR:
+            if v["url"] in s:
+                s = s.replace(v["url"], v["to"])
+                self.used.add(v["dir"])
+        s = re.sub(r"""new Function\((["'])u\1, ?(["'])return import\(u\)\2\)""", "(function (u) { return import(u); })", s)
+        left = sorted(set(re.findall(r"https://(?:cdnjs|cdn\.jsdelivr|unpkg|esm\.sh|fonts\.g|maxcdn|storage\.googleapis)[^\"'\s\\)]+", s)))
+        if left:
+            self.notes.append("%s still loads %s" % (where, ", ".join(left)))
+        return s
+
+    def add(self, path, pairs=()):
+        """a file of the site by its address, and the files it names"""
+        path = path.split("?")[0]
+        if path in self.done or SITE_JS.search(path):
+            return
+        f = SITE / path.lstrip("/")
+        if not f.is_file():
+            return
+        self.done.add(path)
+        dst = self.www / path.lstrip("/")
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        if f.suffix in (".js", ".mjs", ".css"):
+            s = f.read_text(encoding="utf-8")
+            if path == "/main_js/cas/cas-worker.js":   # iOS answers fetch() of the app's own files with status 0
+                s = (WEB / "fetch-fix.js").read_text(encoding="utf-8") + s
+            for a, b in WEB_WORDS.get(path, []):
+                s = s.replace(a, b)
+            s = self.text(patch(s, pairs, path), path)
+            dst.write_text(s, encoding="utf-8")
+            self.find(s)
+        else:
+            shutil.copy(f, dst)
+
+    def find(self, s):
+        for a in ASSET.findall(s):
+            self.add(a)
+
+    def picture(self, url):
+        from PIL import Image
+        n = "img/" + hashlib.sha1(url.encode()).hexdigest()[:12]
+        im = Image.open(get(n, url)).convert("RGB")
+        im.thumbnail((900, 900))
+        (self.www / "bundle/img").mkdir(parents=True, exist_ok=True)
+        im.save(self.www / "bundle" / (n + ".webp"), quality=78)
+        return "/bundle/%s.webp" % n
+
+    def folder(self, slug):
+        """a page's own files; pictures made only for sharing stay out"""
+        d = SITE / slug
+        for f in sorted(d.rglob("*")):
+            rel = "/" + str(f.relative_to(SITE))
+            if f.is_file() and f.name not in ("index.html", "desktop.json", ".DS_Store") and not re.search(r"logo-big|/img/logo\.png|/og-|share-image", rel) and f.suffix not in (".js", ".html"):
+                self.add(rel)
+
+    def words(self, s):
+        """the web says "browser"; in an app it is the phone, tablet or computer itself"""
+        me = "computer" if self.desktop else "device"
+        for a, b in ((r"\bin (this|your)(?: own)? browser\b", r"on \1 " + me), (r"\b(T|t)his browser\b", r"\1his " + me), (r"\b(Y|y)our (?:own )?browser\b", r"\1our " + me), (r"\b(T|t)he browser\b", r"\1he " + me), (r"\bin a browser\b", "on a " + me), (r"\b([Tt])his page\b", r"\1his " + self.cfg["noun"])):
+            s = re.sub(a, b, s)
+        return s
+
+    # ---------- one tool ----------
+    def tool(self, slug, card):
+        P = self.P.get(slug, {})
+        src = (SITE / slug / "index.html").read_text(encoding="utf-8")
+        head = src.split("<body", 1)[0]
+        css = "\n".join(re.findall(r"<style[^>]*>(.*?)</style>", src[:src.index('id="main-content"')], flags=re.S))
+        i = src.index('<div id="main-content"')
+        body = src[i:box(src, i)]
+        names = [u.split("?")[0].replace("https://mes.fm", "") for u in re.findall(r'<script[^>]*src="([^"]+)"', src)]
+        names = [n for k, n in enumerate(names) if n.startswith("/") and not SITE_JS.search(n) and n not in names[:k]]
+        own = [n for n in names if not n.startswith("/main_js/")]
+        maps = re.findall(r'<script type="importmap">.*?</script>', src, flags=re.S)
+        body = re.sub(r"<!-- ANDROID-TESTERS-BANNER -->.*?<!-- /ANDROID-TESTERS-BANNER -->", "", body, flags=re.S)
+        body = re.sub(r"<script\b.*?</script>", "", body, flags=re.S)
+        for c in ['<div class="mes-deskcard"', '<div class="mes-apppill"', '<div class="mes-bottom-ad"', '<div id="comments-button"', '<div id="comments-box"', '<div id="fastcomments'] + P.get("cut", []):
+            if c in P.get("cut", []) and c not in body:
+                raise SystemExit("%s: the page changed, this box is gone: %s" % (slug, c))
+            body = cut(body, c)
+        body = patch(body, P.get("html", []), slug + " page")
+        body = re.sub(r'(<img[^>]*\bsrc=")(https://[^"]+)', lambda m: m[1] + self.picture(m[2]), body)   # pictures of other addresses (video thumbnails) are packed
+        k = body.find('<div class="tu-seo')
+        if k >= 0:   # the long text of the page: folded away, below the tool
+            e = box(body, k)
+            inner = body[body.index(">", k) + 1:e - 6]
+            body = body[:k] + '<details class="tu-seo ba-how"><summary>' + H.escape(self.cfg.get("how", "How it works")) + "</summary>" + inner + "</details>" + body[e:]
+        for n in names:
+            self.add(n, P.get("js", []) if n in own[-1:] else [])
+        self.folder(slug)
+        self.find(body + css)
+        body = "".join(x if x.startswith("<") else self.words(x) for x in re.split(r"(<[^>]*>)", self.text(body, slug)))
+        if not self.desktop:   # the app's own full screen (web/boot.js) has to look like the real one
+            css = css.replace(":fullscreen", ":is(:fullscreen,.ba-fs)")
+        page = self.page(card[0], css, P.get("css", ""), "tool", slug, """
+<header id="ba-bar"><button type="button" id="ba-home" aria-label="All %s" title="All %s">%s</button><h1>%s</h1><button type="button" id="ba-fav" aria-pressed="false" aria-label="Favourite" title="Favourite">%s</button>%s</header>
+<main id="ba-main">%s</main>""" % (self.cfg["nouns"], self.cfg["nouns"], ICON["grid"], H.escape(card[0]), ICON["star"], MENU_BTN, body),
+                         self.text("".join(maps), slug), names)
+        (self.www / slug).mkdir(exist_ok=True)
+        (self.www / slug / "index.html").write_text(page, encoding="utf-8")
+
+    def page(self, title, css, more, kind, slug, body, head="", scripts=()):
+        c = self.cfg
+        env = dict(key=c["key"], name=c["name"], slug=slug, kind=kind, version=c["version"], tools=self.slugs, folder=c["name"], web=c.get("web", "all"))
+        sc = ["/bundle/desktop.js"] if self.desktop else ["/bundle/native.js"]
+        return """<!DOCTYPE html>
+<html lang="en" class="ba">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+%s<title>%s</title>
+<script>window.MESBUNDLE=%s;</script>
+<script src="/bundle/boot.js"></script>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/vendor/bootstrap.min.css">
+<style>%s</style>
+<link rel="stylesheet" href="/bundle/bundle.css">
+<style>:root{--app-col:%s;--app-bar:%s}body.dark-mode{--app-bar:%s}
+%s</style>
+%s
+</head>
+<body class="ba-%s"><script>MESBundleLook()</script><button type="button" id="themeToggleBtn" hidden></button>
+%s
+%s
+%s
+</body></html>
+""" % ('<meta http-equiv="Content-Security-Policy" content="%s">\n' % CSP if self.desktop else "", H.escape(title), json.dumps(env).replace("</", "<\\/"), css, c["color"], c["bar"], c["bard"], more, head, kind, body, self.menu(slug if kind == "tool" else "", title),
+               "\n".join('<script src="%s" defer></script>' % s for s in list(scripts) + ["/bundle/bundle.js"] + sc))
+
+    def menu(self, slug, title):
+        c = self.cfg
+        rows = ""
+        if slug:
+            rows += '<button type="button" class="r" data-ba="home">All %s</button><a href="https://mes.fm/%s" target="_blank" rel="noopener">Open on mes.fm</a><button type="button" class="r" data-ba="share">Share this %s</button>' % (c["nouns"], slug, c["noun"])
+        rows += """
+  <label class="r">Look <select id="app-look"><option value="auto">Same as the device</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+  <div class="r">Text size <span class="ba-ts"><button type="button" data-ts="-1" aria-label="Smaller text">A&minus;</button><b id="ba-tsv">100%</b><button type="button" data-ts="1" aria-label="Bigger text">A+</button></span></div>
+  <label class="r ba-phone">Turn sideways for the big picture <input type="checkbox" id="ba-rot"></label>"""
+        if not slug:
+            rows += '<a href="https://mes.fm/%s" target="_blank" rel="noopener">%s on the web</a>' % (c.get("web", "all"), H.escape(c["name"]))
+        rows += """<a href="https://mes.fm/all" target="_blank" rel="noopener">More MES apps</a>
+  <a href="https://mes.fm/contact?subject=%s" target="_blank" rel="noopener">Contact us</a>
+  <a href="https://mes.fm/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a>
+  <p>%s</p>""" % (urllib.request.quote(c["name"] + " app"), H.escape(c["private"]))
+        return '<div id="menu-scrim"></div>\n<nav id="menu" aria-label="App menu"><div class="h"><img src="/bundle/logo.png" alt=""><div><b>%s</b><span>Version %s &middot; Math Easy Solutions</span></div></div>%s</nav>' % (H.escape(c["name"]), c["version"], rows)
+
+    # ---------- the home page ----------
+    def home(self, C):
+        c, data = self.cfg, []
+        for g in c["groups"]:
+            data.append(dict(name=g["name"], tools=[dict(s=s, t=self.names[s][0], d=self.names[s][1]) for s in g["tools"]]))
+        others = []
+        for o in c.get("others", []):
+            others.append(dict(s=o["slug"], t=C[o["slug"]][0] if o["slug"] in C else o["name"], a=o["name"], d=C[o["slug"]][1] if o["slug"] in C else ""))
+        body = """
+<header id="ba-bar" class="ba-homebar"><img src="/bundle/logo.png" alt=""><h1>%s</h1><button type="button" id="ba-dice" aria-label="Open a random %s" title="Surprise me">%s</button>%s</header>
+<main id="ba-main" class="ba-list"><div class="ba-search"><input type="search" id="ba-q" placeholder="Search %d %s" aria-label="Search" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+<div class="ba-chips" id="ba-chips" role="group" aria-label="Groups"></div><div id="ba-out"></div></main>
+<script>window.MESBUNDLE_LIST=%s;</script>""" % (H.escape(c["name"]), c["noun"], ICON["dice"], MENU_BTN, len(self.slugs), c["nouns"], json.dumps(dict(groups=data, others=others), ensure_ascii=False).replace("</", "<\\/"))
+        (self.www / "index.html").write_text(self.page(c["name"], "", "", "home", "", body, "", ["/bundle/home.js"]), encoding="utf-8")
+
+    def build(self):
+        from PIL import Image
+        www, C = self.www, cards()
+        miss = [s for s in self.slugs if s not in C or not (SITE / s / "index.html").exists()]
+        if miss or len(set(self.slugs)) != len(self.slugs):
+            raise SystemExit("not a page with a card on /all, or listed twice: %s" % (miss or sorted(s for s in set(self.slugs) if self.slugs.count(s) > 1)))
+        if www.exists():
+            shutil.rmtree(www)
+        (www / "bundle" / "icons").mkdir(parents=True)
+        (www / "vendor").mkdir()
+        self.names = {s: (self.cfg.get("titles", {}).get(s, C[s][0]), C[s][1]) for s in self.slugs}
+        for s in self.slugs:
+            self.tool(s, self.names[s])
+        for s in self.slugs + [o["slug"] for o in self.cfg.get("others", [])]:
+            Image.open(SITE / C[s][2]).convert("RGBA").resize((176, 176), Image.LANCZOS).save(www / "bundle" / "icons" / (s + ".webp"), quality=86)
+        self.home(C)
+        for f in ("boot.js", "bundle.js", "bundle.css", "home.js") + (("desktop.js",) if self.desktop else ()):
+            shutil.copy(WEB / f, www / "bundle" / f)
+        if not self.desktop:
+            shutil.copy(ROOT / "office-apps" / "native.js", www / "bundle" / "native.js")
+        icon = HERE / self.key / "icon.png"
+        if icon.exists():
+            Image.open(icon).convert("RGB").resize((160, 160), Image.LANCZOS).save(www / "bundle" / "logo.png", optimize=True)
+        else:
+            shutil.copy(SITE / C[self.slugs[0]][2], www / "bundle" / "logo.png")
+            self.notes.append("no icon.png yet")
+        shutil.copy(get("bootstrap.min.css", BOOTSTRAP), www / "vendor" / "bootstrap.min.css")
+        for v in VENDOR:
+            if v["dir"] in self.used:
+                self.vendor(v)
+        self.check()
+
+    def vendor(self, v):
+        out = self.www / "vendor" / v["dir"]
+        if "tgz" in v:
+            name, ver = v["tgz"].rsplit("-", 1)
+            with tarfile.open(get(v["tgz"] + ".tgz", "https://registry.npmjs.org/%s/-/%s.tgz" % (name, v["tgz"]))) as t:
+                for m in t.getmembers():
+                    n = m.name.replace(v["strip"], "")
+                    if m.isfile() and re.fullmatch(v["want"], n) and ".." not in n:
+                        (out / n).parent.mkdir(parents=True, exist_ok=True)
+                        (out / n).write_bytes(t.extractfile(m).read())
+        for n in v.get("files", []):
+            src, dst = (n, n) if isinstance(n, str) else n
+            (out / dst).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(get(v["dir"] + "_" + dst.replace("/", "_"), (v["url"] + src) if "://" not in src else src), out / dst)
+
+    def check(self):
+        www, bad = self.www, []
+        for f in list(www.rglob("*.html")) + list((www / "main_js").rglob("*.js")) + [f for s in self.slugs for f in (www / s).rglob("*.js")]:
+            t = f.read_text(encoding="utf-8")
+            for p in ("googletagmanager", "adsbygoogle.js", "googlesyndication", "fastcomments.com"):
+                if p in t:
+                    bad.append("%s: %s" % (f.relative_to(www), p))
+            if f.suffix == ".html":
+                for u in re.findall(r'(?:src|href)="(/[^"#?]+)', re.sub(r"<a\b[^>]*>", "", t)):
+                    if not (www / u.lstrip("/")).exists():
+                        bad.append("%s: no file %s" % (f.relative_to(www), u))
+        size = sum(f.stat().st_size for f in www.rglob("*") if f.is_file())
+        print("%s%s: %d %s, %d files, %.1f MB" % (self.cfg["name"], " (desktop)" if self.desktop else "", len(self.slugs), self.cfg["nouns"], sum(1 for f in www.rglob("*") if f.is_file()), size / 1e6))
+        for n in self.notes:
+            print("  note:", n)
+        if bad:
+            raise SystemExit("CHECK\n  " + "\n  ".join(bad))
+
+
+SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">%s</svg>'
+ICON = dict(grid=SVG % '<path d="M15 5l-7 7 7 7"/>', star=SVG % '<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.7l5.9-.8z"/>',
+            menu=SVG % '<path d="M4 7h16M4 12h16M4 17h16"/>', dice=SVG % '<rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M8.5 8.5h.01M15.5 15.5h.01M12 12h.01M15.5 8.5h.01M8.5 15.5h.01"/>')
+MENU_BTN = '<button type="button" id="menu-btn" aria-label="App menu" aria-expanded="false">%s</button>' % ICON["menu"]
+
+
+def build(key, desktop=False, out=None):
+    Bundle(key, desktop, out).build()
+
+
+if __name__ == "__main__":
+    a = [x for x in sys.argv[1:] if not x.startswith("--")]
+    o = [x[6:] for x in sys.argv[1:] if x.startswith("--out=")]
+    if not a:
+        raise SystemExit(__doc__)
+    for k in a:
+        build(k, "--desktop" in sys.argv, o[0] if o else None)

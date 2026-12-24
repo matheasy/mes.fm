@@ -1,0 +1,121 @@
+{
+ "key": "simulators",
+ "name": "MES Simulators",
+ "id": "fm.mes.simulators",
+ "version": "1.0",
+ "noun": "simulator",
+ "nouns": "simulators",
+ "web": "all#sim-21",
+ "color": "#2456c9",
+ "bar": "#1b3f97",
+ "bard": "#14213f",
+ "private": "Everything runs on this device and works with no connection. No account, no ads, no tracking.",
+ "groups": [
+  {
+   "name": "Space & time",
+   "tools": [
+    "atomic-clock-simulator",
+    "black-hole-simulator",
+    "fountain-clock",
+    "faster-than-light-shadow-simulator",
+    "metric-tensor",
+    "michelson-morley-experiment",
+    "orbit-simulator",
+    "redshift-simulator",
+    "space-shuttle-simulator",
+    "time-dilation"
+   ]
+  },
+  {
+   "name": "Light & waves",
+   "tools": [
+    "hologram",
+    "lens-mirror-simulator",
+    "negative-index",
+    "light-in-a-medium",
+    "standing-wave-simulator"
+   ]
+  },
+  {
+   "name": "Electricity & magnetism",
+   "tools": [
+    "circuit-simulator",
+    "electromagnetic-fields-simulator",
+    "grounding-rod-simulator",
+    "home-wiring",
+    "hutchison-effect-simulator",
+    "magnetic-isopotentials",
+    "maxwell-vortices"
+   ]
+  },
+  {
+   "name": "Quantum & atoms",
+   "tools": [
+    "half-life-simulator",
+    "photoelectric-effect-simulator",
+    "quantum-computing",
+    "quantum-cryptography",
+    "quantum",
+    "quaternions",
+    "spin-simulator",
+    "spin-wave-field",
+    "spin-half"
+   ]
+  },
+  {
+   "name": "Motion & materials",
+   "tools": [
+    "multibody-simulator",
+    "school-physics",
+    "3d-fluid-simulator",
+    "bridge-builder",
+    "crash-physics",
+    "double-pendulum",
+    "fluid-simulator",
+    "gyroscope-simulator",
+    "hookes-law-simulator",
+    "ideal-gas-simulator",
+    "luders-bands",
+    "projectile-motion-simulator",
+    "tensile-test-simulator",
+    "ductile-fracture-simulator"
+   ]
+  },
+  {
+   "name": "Body, brain & AI",
+   "tools": [
+    "heart-simulator",
+    "hand-anatomy",
+    "letter-recognition",
+    "neural-network-playground",
+    "neuron-simulator",
+    "optical-illusions",
+    "llm-simulator"
+   ]
+  },
+  {
+   "name": "Fractals",
+   "tools": [
+    "buddhabrot",
+    "julia-set-explorer",
+    "mandelbrot"
+   ]
+  }
+ ],
+ "others": [
+  {
+   "slug": "brick-builder",
+   "name": "MES Brick Builder"
+  },
+  {
+   "slug": "car-sandbox",
+   "name": "MES Car Sandbox"
+  }
+ ],
+ "left_out": {
+  "gnm": "Claims about disease that go against accepted medicine. Google Play forbids misleading health claims, and Apple rejects medical apps that can't be backed up.",
+  "gta-stunt-jump-simulator": "Named after another company's game.",
+  "brick-builder": "Has its own app (MES Brick Builder); the home page points to it.",
+  "car-sandbox": "Has its own app (MES Car Sandbox); the home page points to it."
+ }
+}
