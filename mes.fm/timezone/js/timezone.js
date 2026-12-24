@@ -375,17 +375,8 @@
 		return FALLBACK_ZONES.slice().sort();
 	}
 
-	/* British Columbia: the last spring-forward was 2026-03-08 02:00 PST (10:00 UTC). B.C. now stays on UTC-7 all year and calls it
-	 * Pacific Time, abbreviated PCT (news.gov.bc.ca/releases/2026CITZ0009-001073) -- no "fall back" on 1 Nov 2026. Browsers ship a
-	 * tz database that may pre-date this and would still switch Vancouver to PST in November, so from that instant the zone is pinned
-	 * to a fixed UTC-7 here (Etc/GMT+7 is POSIX-inverted, i.e. UTC-7) and named PCT, rather than trusted to Intl. Earlier dates keep the
-	 * historical PST/PDT rules. Seattle / Los Angeles are unaffected. Once every browser's data agrees this override is a harmless no-op. */
-	var BC_ZONE = "America/Vancouver";
-	var BC_FIXED_FROM = Date.UTC(2026, 2, 8, 10, 0, 0);
-	var BC_FIXED_ZONE = "Etc/GMT+7";
-	function tzAt(timeZone, instant) {
-		return timeZone === BC_ZONE && instant.getTime() >= BC_FIXED_FROM ? BC_FIXED_ZONE : timeZone;
-	}
+	/* Places that stopped changing their clocks in 2026 (B.C. = "PCT", Alberta, Manitoba ...): the shared list in main_js/zone-fix.js. */
+	function tzAt(timeZone, instant) { return MESZone.at(timeZone, instant); }
 
 	// minutes that `timeZone` is ahead of UTC at `date`
 	function offsetMin(timeZone, date) {
@@ -453,7 +444,7 @@
 		return Math.round((Date.parse(a + "T00:00:00Z") - Date.parse(b + "T00:00:00Z")) / 86400000);
 	}
 	function zoneName(timeZone, instant, style) {
-		if (tzAt(timeZone, instant) === BC_FIXED_ZONE) return style === "long" ? "Pacific Time" : "PCT";
+		var fixed = MESZone.name(timeZone, instant, style); if (fixed) return fixed;
 		try {
 			var part = new Intl.DateTimeFormat("en-US", { timeZone: timeZone, timeZoneName: style, hour: "numeric" })
 				.formatToParts(instant).find(function (x) { return x.type === "timeZoneName"; });

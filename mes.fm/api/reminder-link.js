@@ -12,6 +12,7 @@
 // ("/page"), d <= 600 chars, r = "" or "weekly", len = 5-1440 minutes. 30 new links per IP per hour.
 // Kept for one year after the event; weekly events for two years, renewed whenever the link is opened.
 const crypto = require('crypto');
+const MESZone = require('../main_js/zone-fix.js');
 
 const YEAR = 31536000;
 const PER_HOUR = 30;
@@ -38,6 +39,7 @@ function validZone(tz) {
 // wall time in tz -> UTC ms (only needs to be close: used for the expiry and the date range check)
 function wallMs(m, tz) {
   const guess = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]);
+  tz = MESZone.at(tz, guess);
   try {
     const p = {};
     new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })

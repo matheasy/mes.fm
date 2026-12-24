@@ -14,6 +14,7 @@
 // Everything expires two months after the event ends. Limits per salted IP hash per hour: 10 new events, 60 replies, 150 claims,
 // 200 host changes, 2,000 views; at most 12 browsers per network per event; Origin https://mes.fm in production; JSON <= 12 KB.
 const crypto = require('crypto');
+require('../main_js/zone-fix.js');   // sets MESZone: _party-lib.js asks it for places whose clocks changed in 2026
 const L = require('./_party-lib.js');
 
 const LIM = { n: 10, r: 60, c: 150, w: 200, v: 2000 };

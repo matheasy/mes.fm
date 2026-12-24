@@ -351,6 +351,7 @@
 	function pad(n) { return (n < 10 ? "0" : "") + n; }
 	/** wall-clock parts of ms in zone z */
 	function partsIn(ms, z) {
+		if (typeof MESZone !== "undefined") z = MESZone.at(z, ms);   // main_js/zone-fix.js
 		var f = new Intl.DateTimeFormat("en-US", { timeZone: z, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" });
 		var o = {}; f.formatToParts(new Date(ms)).forEach(function (p) { o[p.type] = p.value; });
 		return { y: +o.year, mo: +o.month, d: +o.day, h: +o.hour % 24, mi: +o.minute, s: +o.second };

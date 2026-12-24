@@ -19,7 +19,7 @@
 	function timeAt(ms, tz) {
 		var o = { hour: "numeric", minute: "2-digit", weekday: "short", month: "short", day: "numeric" }, fo = ZD.fixedOffset(tz);
 		if (fo !== null) { var d = new Date(ms + fo * 60000); o.timeZone = "UTC"; return new Intl.DateTimeFormat(undefined, o).format(d) + " (" + tz + ")"; }
-		try { o.timeZone = tz; o.timeZoneName = "short"; return new Intl.DateTimeFormat(undefined, o).format(new Date(ms)); } catch (e) { return new Date(ms).toUTCString(); }
+		try { o.timeZoneName = "short"; return MESZone.text(ms, tz, o); } catch (e) { return new Date(ms).toUTCString(); }
 	}
 
 	/* ---------- form ---------- */

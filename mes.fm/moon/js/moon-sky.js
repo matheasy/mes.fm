@@ -83,7 +83,7 @@
   // ---------- drawing ----------
   var hits = [], lastBox = { W: 0, H: 0 };
   function fmtWhen(t) {
-    return new Date(t).toLocaleString('en-US', { timeZone: tz, weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+    return new Date(t).toLocaleString('en-US', { timeZone: MESZone.at(tz, t), weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
   }
   function compass(az) { return ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'][Math.round(az / 22.5) % 16]; }
   function hm(h) { var m = Math.round(Math.abs(h) * 60); return Math.floor(m / 60) + 'h ' + ('0' + m % 60).slice(-2) + 'm'; }

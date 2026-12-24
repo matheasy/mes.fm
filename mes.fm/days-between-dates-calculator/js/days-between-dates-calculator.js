@@ -349,6 +349,7 @@ var DC = (function () {
 
 	// zone helpers, used only for the "actual elapsed time" tile
 	function offsetAt(utc, zone) {
+		if (typeof MESZone !== 'undefined') zone = MESZone.at(zone, utc);   // main_js/zone-fix.js
 		var f = new Intl.DateTimeFormat('en-US', { timeZone: zone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' }), o = {};
 		f.formatToParts(new Date(utc)).forEach(function (p) { o[p.type] = +p.value; });
 		return Date.UTC(o.year, o.month - 1, o.day, o.hour, o.minute, o.second) - Math.floor(utc / 1000) * 1000;
@@ -501,7 +502,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = DC;
 	function wallNow(z) {
 		var n = new Date();
 		if (z === 'local') return { y: n.getFullYear(), m: n.getMonth(), d: n.getDate(), h: n.getHours(), mi: n.getMinutes(), s: n.getSeconds() };
-		var f = new Intl.DateTimeFormat('en-US', { timeZone: z, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' }), o = {};
+		var f = new Intl.DateTimeFormat('en-US', { timeZone: MESZone.at(z, n), hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' }), o = {};
 		f.formatToParts(n).forEach(function (q) { o[q.type] = +q.value; });
 		return { y: o.year, m: o.month - 1, d: o.day, h: o.hour, mi: o.minute, s: o.second };
 	}

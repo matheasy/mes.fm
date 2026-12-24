@@ -39,9 +39,8 @@
 	/* ---------- formatting ---------- */
 	function fmtWhen(ms, tz, withZone) {
 		var o = { weekday: "long", month: "long", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" };
-		var z = CK.zoneAt(tz, ms), fixed = /^Etc\/GMT/.test(z) && !/^Etc/.test(tz || "");
-		o.timeZone = z; if (withZone) o.timeZoneName = "short";
-		try { var t = new Intl.DateTimeFormat(undefined, o).format(new Date(ms)); return fixed ? t.replace(/GMT-7|UTC-7|GMT−7/, "PT (UTC-7)") : t; } catch (e) { return new Date(ms).toString(); }
+		if (withZone) o.timeZoneName = "short";
+		try { return MESZone.text(ms, tz, o).replace(/\bPCT\b/, "PCT (UTC-7)"); } catch (e) { return new Date(ms).toString(); }
 	}
 	function shortWhen(ms) { try { return new Intl.DateTimeFormat(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: CK.zoneAt("", ms) }).format(new Date(ms)); } catch (e) { return new Date(ms).toLocaleString(); } }
 	function pageUrl(ev) { return ev === EV && EV_URL ? EV_URL : location.origin + "/reminder?" + RM.toQuery(ev); }

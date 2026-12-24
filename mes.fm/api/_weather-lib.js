@@ -18,12 +18,6 @@
 		return cell(lat, lon);
 	}
 
-	/* ---- places whose clocks changed for good in 2026 (tzdb 2026b-2026f). Phones and computers with older time-zone data would be an hour off, so
-	   from that day on the fixed offset is used by name; with new data the answer is the same. [from, zone, until] ---- */
-	var N1 = Date.UTC(2026, 9, 31, 12), FIXED = { "America/Vancouver": [N1, "Etc/GMT+7"], "America/Edmonton": [N1, "Etc/GMT+6"], "America/Yellowknife": [N1, "Etc/GMT+6"], "America/Inuvik": [N1, "Etc/GMT+6"], "America/Winnipeg": [N1, "Etc/GMT+5"],
-		"America/Havana": [N1, "Etc/GMT+4", Date.UTC(2027, 10, 7, 5)], "Africa/Casablanca": [Date.UTC(2026, 8, 20, 12), "Etc/GMT"], "Africa/El_Aaiun": [Date.UTC(2026, 8, 20, 12), "Etc/GMT"] };
-	function zone(tz, ms) { var f = Object.prototype.hasOwnProperty.call(FIXED, tz) ? FIXED[tz] : null; return f && ms >= f[0] && (!f[2] || ms < f[2]) ? f[1] : tz; }
-
 	/* ---- MET Norway locationforecast/2.0/complete -> compact rows ---- */
 	var COLS = ["t", "temp", "feel", "hum", "dew", "cloud", "fog", "uv", "wind", "dir", "gust", "pres", "s1", "r1", "p1", "s6", "r6", "hi6", "lo6", "p6"];
 	function num(x) { return typeof x === "number" && isFinite(x) ? x : null; }
@@ -302,7 +296,7 @@
 	function cleanName(s) { return String(s || "").replace(/[<>"\u0000-\u001f]/g, "").replace(/\s+/g, " ").trim().slice(0, 60); }
 	function link(p) { return "https://mes.fm/weather?lat=" + p.lat + "&lon=" + p.lon + "&n=" + encodeURIComponent(p.n); }
 
-	var api = { HR: HR, COLS: COLS, cell: cell, validCell: validCell, zone: zone, slim: slim, sym: sym, icon: icon, feels: feels, steps: steps, days: days, at: at, lerp: lerp, dayKey: dayKey, UNITS: UNITS, defaults: defaults, cleanUnits: cleanUnits, F: F, bft: bft, BWORD: BWORD, compass: compass, uvWord: uvWord,
+	var api = { HR: HR, COLS: COLS, cell: cell, validCell: validCell, slim: slim, sym: sym, icon: icon, feels: feels, steps: steps, days: days, at: at, lerp: lerp, dayKey: dayKey, UNITS: UNITS, defaults: defaults, cleanUnits: cleanUnits, F: F, bft: bft, BWORD: BWORD, compass: compass, uvWord: uvWord,
 		when: when, summary: summary, inside: inside, sources: sources, parseNws: parseNws, parseEccc: parseEccc, parseMet: parseMet, sortAlerts: sortAlerts, fold: fold, Towns: Towns, parseQuery: parseQuery, cleanName: cleanName, link: link };
 	if (typeof module !== "undefined" && module.exports) module.exports = api; else root.MESWx = api;
 })(typeof window !== "undefined" ? window : globalThis);

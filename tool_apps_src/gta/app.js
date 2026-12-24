@@ -11,7 +11,7 @@
 	function num(v, d) { var x = parseFloat(String(v == null ? "" : v).replace(/\s/g, "").replace(",", ".")); return isFinite(x) ? x : d; }
 	function pad(n) { return (n < 10 ? "0" : "") + n; }
 	var myTz = (function () { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"; } catch (e) { return "UTC"; } })();
-	function fmtIn(ms, tz, o) { try { return new Intl.DateTimeFormat(undefined, Object.assign({ timeZone: tz }, o)).format(new Date(ms)); } catch (e) { return new Date(ms).toUTCString(); } }
+	function fmtIn(ms, tz, o) { try { return MESZone.text(ms, tz, o); } catch (e) { return new Date(ms).toUTCString(); } }
 	function whenText(ms, tz) { return fmtIn(ms, tz, { weekday: "long", month: "long", day: "numeric", hour: "numeric", minute: "2-digit" }); }
 	function toast(msg) { var t = $("gj-toast"); if (!t) return; t.textContent = msg; t.classList.add("is-on"); clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.remove("is-on"); }, 3200); }
 	function copy(text, msg) { (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () { toast(msg); }, function () { prompt("Copy this:", text); }); }

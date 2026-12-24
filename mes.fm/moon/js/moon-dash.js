@@ -1,7 +1,8 @@
 /* MES Moon: the "Today in <place>" morning dashboard + the Visual | Table switches (mes.fm/moon).
  *
- * The page's main inline script fetches ONE Open-Meteo forecast (current + hourly + daily) and the
- * air-quality feed, then sets window.MES_MOON_CTX = {loc, tz, fc, aq, now} and fires 'moon-data'.
+ * The page's main inline script fetches ONE forecast (mes.fm/api/weather = MET Norway, shaped by /weather/js/moon-data.js) and the
+ * air quality (FMI SILAM), then sets window.MES_MOON_CTX = {loc, tz, fc, aq, now} and fires 'moon-data' ('moon-air' when the air quality comes later).
+ * MET Norway gives a chance of rain only for the Nordic countries: elsewhere the amounts are shown instead.
  * This file draws, from that context plus Astronomy Engine (no extra requests):
  *   #dhHero     big current temperature + conditions, today's high / low, rain, wind, cloud, UV, AQI
  *   #dhHourly   the next 24 hours as one SVG strip (icon, temperature line, rain chance)
@@ -44,7 +45,7 @@
   var WMO = { 0: 'Clear sky', 1: 'Mainly clear', 2: 'Partly cloudy', 3: 'Overcast', 45: 'Fog', 48: 'Rime fog',
     51: 'Light drizzle', 53: 'Drizzle', 55: 'Dense drizzle', 56: 'Freezing drizzle', 57: 'Freezing drizzle',
     61: 'Light rain', 63: 'Rain', 65: 'Heavy rain', 66: 'Freezing rain', 67: 'Heavy freezing rain',
-    71: 'Light snow', 73: 'Snow', 75: 'Heavy snow', 77: 'Snow grains', 80: 'Light showers', 81: 'Showers', 82: 'Violent showers',
+    71: 'Light snow', 73: 'Snow', 75: 'Heavy snow', 77: 'Snow grains', 68: 'Light sleet', 69: 'Sleet', 83: 'Light sleet showers', 84: 'Sleet showers', 80: 'Light showers', 81: 'Showers', 82: 'Heavy showers',
     85: 'Snow showers', 86: 'Heavy snow showers', 95: 'Thunderstorm', 96: 'Thunderstorm, hail', 99: 'Thunderstorm, heavy hail' };
   function wText(c) { return c == null ? '—' : WMO[c] || 'Weather code ' + c; }
   function wIcon(c, day) {
@@ -55,7 +56,7 @@
     if (c === 3) return '☁️';
     if (c === 45 || c === 48) return '🌫️';
     if (c >= 51 && c <= 67) return '🌧️';
-    if (c >= 71 && c <= 77) return '🌨️';
+    if ((c >= 68 && c <= 77) || c === 83 || c === 84) return '🌨️';
     if (c >= 80 && c <= 82) return day ? '🌦️' : '🌧️';
     if (c === 85 || c === 86) return '🌨️';
     if (c >= 95) return '⛈️';
@@ -64,7 +65,7 @@
   function wSky(c, day) {
     if (c == null) return 'cloud';
     if (c >= 95) return 'storm';
-    if ((c >= 71 && c <= 77) || c === 85 || c === 86) return 'snow';
+    if ((c >= 68 && c <= 77) || (c >= 83 && c <= 86)) return 'snow';
     if (c >= 51) return 'rain';
     if (c === 45 || c === 48) return 'fog';
     if (c === 3) return 'cloud';
@@ -121,8 +122,9 @@
 
   // ---------- time helpers (in the chosen place's time zone) ----------
   var tz = 'America/Vancouver';
+  function zn(d) { return MESZone.at(tz, d); }   // places that stopped changing their clocks in 2026 (main_js/zone-fix.js)
   function parts(d) {
-    return new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit',
+    return new Intl.DateTimeFormat('en-CA', { timeZone: zn(d), year: 'numeric', month: '2-digit', day: '2-digit',
       hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' })
       .formatToParts(d).reduce(function (a, p) { a[p.type] = p.value; return a; }, {});
   }
@@ -132,7 +134,7 @@
   }
   function clock(d) {
     if (!d) return '—';
-    return new Date(+d).toLocaleTimeString('en-US', { timeZone: tz, hour: 'numeric', minute: '2-digit', hour12: true });
+    return new Date(+d).toLocaleTimeString('en-US', { timeZone: zn(d), hour: 'numeric', minute: '2-digit', hour12: true });
   }
   function clockS(d) { return clock(d).replace(/\s/g, '').replace(':00', '').toLowerCase(); }
   function hm(mins) { if (mins == null) return '—'; mins = Math.round(mins); return Math.floor(mins / 60) + 'h ' + ('0' + (mins % 60)).slice(-2) + 'm'; }
@@ -262,13 +264,14 @@
       chips.push('<div class="dh-chip"' + (style ? ' style="' + style + '"' : '') + '><span class="dh-ci" aria-hidden="true">' + ic + '</span><span class="dh-cl">' + lab +
         '</span><b class="dh-cv">' + val + '</b>' + (sub ? '<span class="dh-cs">' + sub + '</span>' : '') + '</div>');
     }
-    chip('💧', 'Rain today', fc.popMax != null ? Math.round(fc.popMax) + '%' : '—',
-      fc.precipSum != null ? (unit === 'F' ? (fc.precipSum / 25.4).toFixed(2) + ' in' : fc.precipSum.toFixed(1) + ' mm') + ' expected' : '');
+    var amt = fc.precipSum != null ? rainAmt(fc.precipSum) : null;
+    if (fc.popMax != null) chip('💧', 'Rain today', Math.round(fc.popMax) + '%', amt ? amt + ' expected' : '');
+    else chip('💧', 'Rain today', amt || '—', amt ? (fc.from > 2 ? (fc.precipSum < 0.1 ? 'no more expected' : 'from ' + h12(fc.from) + 'm on') : fc.precipSum < 0.1 ? 'dry' : fc.precipSum < 2 ? 'a little' : fc.precipSum < 10 ? 'wet' : 'very wet') : '');
     var arrow = fc.windDir != null ? '<svg class="dh-warr" viewBox="0 0 20 20" aria-hidden="true" style="transform:rotate(' + Math.round(fc.windDir + 180) + 'deg)"><path d="M10 2 L15 15 L10 12 L5 15 Z" fill="currentColor"/></svg>' : '💨';
     chip(arrow, 'Wind', wind(fc.wind), (fc.windDir != null ? 'from the ' + compass(fc.windDir) : '') + (fc.gust != null ? ', gusts ' + wind(fc.gust) : ''));
     chip('☁️', 'Cloud cover', fc.cloud != null ? Math.round(fc.cloud) + '%' : '—', '');
-    chip('🌡️', '9 AM', tSU(fc.temp9F), fc.feels9F != null ? 'feels ' + tS(fc.feels9F) : '');
-    chip('🕶️', 'UV max', fc.uvMax != null ? fc.uvMax.toFixed(1) : '—', fc.uvMax != null ? uvCat(fc.uvMax) : '');
+    chip('🌡️', fc.nineDay === 1 ? '9 AM tomorrow' : '9 AM', tSU(fc.temp9F), fc.feels9F != null ? 'feels ' + tS(fc.feels9F) : '');
+    chip('🕶️', 'UV max', fc.uvMax != null ? fc.uvMax.toFixed(1) : '—', fc.uvMax != null ? uvCat(fc.uvMax) + (fc.uvMax >= 3 ? ', if clear' : '') : '');
     chip('💦', 'Humidity', fc.hum != null ? Math.round(fc.hum) + '%' : '—', '');
     if (aq.ok && aq.us != null) { var ab = aqiBand(aq.us); chip('<span class="dh-dot" style="background:' + ab[2] + '"></span>', 'Air quality', Math.round(aq.us) + ' AQI', ab[1]); }
     chip('🧭', 'Pressure', fc.presshPa != null ? Math.round(fc.presshPa) + ' hPa' : '—', fc.presshPa != null ? (fc.presshPa * 0.02953).toFixed(2) + ' inHg' : '');
@@ -283,6 +286,7 @@
     renderWeek(fc);
     renderNowTable(fc);
   }
+  function hasPop(a) { return !!a && a.some(function (v) { return v != null; }); }
   function renderHourly(fc) {
     var el = $('dhHourly'), tb = $('dhHourTbl'), h = fc.hourly;
     if (!el || !h || !h.time) { if (el) el.innerHTML = ''; return; }
@@ -310,7 +314,12 @@
         path += (path ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(temps[i]).toFixed(1);
         s += '<text class="dh-htv" x="' + X(i) + '" y="' + (Y(temps[i]) - 7).toFixed(1) + '" text-anchor="middle">' + tS(temps[i]) + '</text>';
       }
-      var p = h.pop ? h.pop[k] : null;
+      var p = h.pop ? h.pop[k] : null, q = h.mm ? h.mm[k] : null;
+      if (p == null && q != null && q >= 0.1) {   // no chance given here: the amount, 4 mm an hour = a full bar
+        var qh = Math.max(2, Math.min(1, q / 4) * 22);
+        s += '<rect class="dh-hpop" x="' + (X(i) - 9) + '" y="' + (138 - qh).toFixed(1) + '" width="18" height="' + qh.toFixed(1) + '" rx="2"/>' +
+          '<text class="dh-hpt" x="' + X(i) + '" y="151" text-anchor="middle">' + (unit === 'F' ? (q / 25.4).toFixed(2) : q.toFixed(1)) + '</text>';
+      }
       if (p != null) {
         var bh = Math.max(1, p / 100 * 22);
         s += '<rect class="dh-hpop" x="' + (X(i) - 9) + '" y="' + (138 - bh).toFixed(1) + '" width="18" height="' + bh.toFixed(1) + '" rx="2"/>';
@@ -319,7 +328,7 @@
     }
     s += '<path class="dh-hline" d="' + path + '"/>';
     for (i = 0; i < n; i++) if (temps[i] != null) s += '<circle class="dh-hdot" cx="' + X(i) + '" cy="' + Y(temps[i]).toFixed(1) + '" r="3"/>';
-    s += '<text class="dh-hpt" x="4" y="120">rain</text></svg>';
+    s += '<text class="dh-hpt" x="4" y="120">rain' + (hasPop(h.pop) ? '' : unit === 'F' ? ', in' : ', mm') + '</text></svg>';
     el.innerHTML = s;
     // table form: in-cell bars (temperature on the cold-blue -> hot-red scale, rain blue, cloud grey, wind with its arrow)
     var rows = '', tlo = 1e9, thi = -1e9, wmax = 15;
@@ -332,12 +341,13 @@
       k = i0 + i;
       var dayH = !h.day || h.day[k] !== 0, code = h.code ? h.code[k] : null;
       var pp = h.pop && h.pop[k] != null ? h.pop[k] : null, cc = h.cloud && h.cloud[k] != null ? h.cloud[k] : null;
+      var qq = h.mm && h.mm[k] != null ? h.mm[k] : null;
       var wv = h.wind ? h.wind[k] : null, wd = h.windDir ? h.windDir[k] : null;
       rows += '<tr class="' + (i === 0 ? 'tb-now' : '') + (dayH ? '' : ' tb-night') + '"><td class="tb-hour">' + (i === 0 ? 'Now' : h12(h.time[k].slice(11, 13))) + '</td>' +
         '<td class="tb-cond"><span class="tb-ic" aria-hidden="true">' + wIcon(code, dayH) + '</span>' + esc(wText(code)) + '</td>' +
         '<td>' + tempCell(h.tF[k], tlo, thi) + '</td>' +
         '<td>' + (h.feelsF ? tempCell(h.feelsF[k], tlo, thi, tS(h.feelsF[k])) : '—') + '</td>' +
-        '<td>' + (pp != null ? cbar(Math.round(pp) + '%', pp / 100, 'var(--tb-rain)') : '—') + '</td>' +
+        '<td>' + (pp != null ? cbar(Math.round(pp) + '%', pp / 100, 'var(--tb-rain)') : qq != null ? cbar(rainAmt(qq), qq / 4, 'var(--tb-rain)') : '—') + '</td>' +
         '<td>' + (cc != null ? cbar(Math.round(cc) + '%', cc / 100, 'var(--tb-cloud)') : '—') + '</td>' +
         '<td>' + (wv != null ? cbar(windArrow(wd) + wind(wv) + ' <span class="tb-mut">' + compass(wd) + '</span>', wv / wmax, 'var(--tb-wind)') : '—') + '</td></tr>';
     }
@@ -362,10 +372,10 @@
       if (d.hiF[i] != null) hi = Math.max(hi, d.hiF[i]);
     }
     if (hi - lo < 4) { var m = (hi + lo) / 2; lo = m - 2; hi = m + 2; }
-    var cur = fc.curTempF, rows = '', trows = '', wmax = 15;
+    var cur = fc.curTempF, rows = '', trows = '', wmax = 15, chance = hasPop(d.pop);
     for (i = 0; i < n; i++) if (d.wind && d.wind[i] != null) wmax = Math.max(wmax, d.wind[i]);
     for (i = 0; i < n; i++) {
-      var l = d.loF[i], h = d.hiF[i], code = d.code ? d.code[i] : null, p = d.pop ? d.pop[i] : null;
+      var l = d.loF[i], h = d.hiF[i], code = d.code ? d.code[i] : null, p = d.pop ? d.pop[i] : null, prc = d.precip ? d.precip[i] : null, wet = prc != null && prc >= 0.2;
       var bar = '';
       if (l != null && h != null) {
         var a = (l - lo) / (hi - lo) * 100, b = (h - lo) / (hi - lo) * 100;
@@ -375,23 +385,23 @@
       rows += '<div class="dh-wrow' + (i === 0 ? ' dh-wtoday' : '') + '" title="' + esc(wText(code)) + '">' +
         '<span class="dh-wday"><b>' + dayName(d.time[i], i) + '</b><small>' + dayDate(d.time[i]) + '</small></span>' +
         '<span class="dh-wic" aria-hidden="true">' + wIcon(code, true) + '</span>' +
-        '<span class="dh-wpop">' + (p != null && p >= 10 ? '💧' + Math.round(p) + '%' : '&nbsp;') + '</span>' +
+        '<span class="dh-wpop">' + (p != null ? (p >= 10 ? '💧' + Math.round(p) + '%' : '&nbsp;') : wet ? '💧' + (unit === 'F' ? rainAmt(prc) : (prc < 10 ? prc.toFixed(1) : Math.round(prc)) + ' mm') : '&nbsp;') + '</span>' +
         '<span class="dh-whi">' + tS(h) + '</span>' +
         '<span class="dh-wbar" aria-hidden="true">' + bar + '</span>' +
         '<span class="dh-wlo">' + tS(l) + '</span>' +
-        '<span class="dh-vis">' + esc(wText(code)) + ', high ' + tSU(h) + ', low ' + tSU(l) + (p != null ? ', ' + Math.round(p) + '% chance of rain' : '') + '</span>' +
+        '<span class="dh-vis">' + esc(wText(code)) + ', high ' + tSU(h) + ', low ' + tSU(l) + (p != null ? ', ' + Math.round(p) + '% chance of rain' : wet ? ', ' + rainAmt(prc) + ' of rain' : '') + '</span>' +
         '</div>';
       var uv = d.uv ? d.uv[i] : null, pr = d.precip ? d.precip[i] : null, wv = d.wind ? d.wind[i] : null;
       trows += '<tr class="' + (i === 0 ? 'tb-now' : '') + '"><td class="tb-hour">' + dayName(d.time[i], i) + ' <span class="tb-mut">' + dayDate(d.time[i]) + '</span></td>' +
         '<td class="tb-cond"><span class="tb-ic" aria-hidden="true">' + wIcon(code, true) + '</span>' + esc(wText(code)) + '</td>' +
         '<td>' + tempCell(h, lo, hi) + '</td><td>' + tempCell(l, lo, hi) + '</td>' +
-        '<td>' + (p != null ? cbar(Math.round(p) + '%', p / 100, 'var(--tb-rain)') : '—') + '</td>' +
+        (chance ? '<td>' + (p != null ? cbar(Math.round(p) + '%', p / 100, 'var(--tb-rain)') : '—') + '</td>' : '') +
         '<td>' + (pr != null ? cbar(rainAmt(pr), pr / 25, 'var(--tb-rain)') : '—') + '</td>' +
         '<td>' + (wv != null ? cbar(wind(wv), wv / wmax, 'var(--tb-wind)') : '—') + '</td>' +
         '<td>' + (uv != null ? '<span class="tb-pill" style="background:' + uvBand(uv)[2] + '">' + uv.toFixed(1) + '</span> <span class="tb-mut">' + uvBand(uv)[1] + '</span>' : '—') + '</td></tr>';
     }
     el.innerHTML = '<div class="dh-wlist" role="list" aria-label="7-day forecast">' + rows.replace(/<div class="dh-wrow/g, '<div role="listitem" class="dh-wrow') + '</div>';
-    if (tb) tb.innerHTML = '<table class="dh-gtbl tb-rich"><thead><tr><th>Day</th><th>Conditions</th><th>High</th><th>Low</th><th>Rain chance</th><th>Rain</th><th>Wind max</th><th>UV max</th></tr></thead><tbody>' + trows + '</tbody></table>';
+    if (tb) tb.innerHTML = '<table class="dh-gtbl tb-rich"><thead><tr><th>Day</th><th>Conditions</th><th>High</th><th>Low</th>' + (chance ? '<th>Rain chance</th>' : '') + '<th>Rain</th><th>Wind max</th><th>UV max</th></tr></thead><tbody>' + trows + '</tbody></table>';
   }
 
   // the "Weather now" key-value table: same numbers as before, now with icons, bars and the °C / °F choice
@@ -415,7 +425,8 @@
     if (fc.wind9 != null) put('wxWind', cbar(windArrow(fc.windDir9) + wind(fc.wind9) + (fc.windDir9 != null ? ' <span class="tb-mut">from the ' + compass(fc.windDir9) + '</span>' : ''), fc.wind9 / 30, 'var(--tb-wind)'));
     if (fc.cloud != null) put('wxCloud', cbar('<span class="tb-ic" aria-hidden="true">' + (fc.cloud < 20 ? (day ? '☀️' : '🌙') : fc.cloud < 70 ? '⛅' : '☁️') + '</span>' + Math.round(fc.cloud) + '%', fc.cloud / 100, 'var(--tb-cloud)'));
     if (fc.uvMax != null) { var ub = uvBand(fc.uvMax); put('wxUv', cbar(fc.uvMax.toFixed(1) + ' <span class="tb-pill" style="background:' + ub[2] + '">' + ub[1] + '</span>', fc.uvMax / 11, ub[2])); }
-    if (fc.popMax != null) put('wxPop', cbar('<span class="tb-ic" aria-hidden="true">💧</span>' + Math.round(fc.popMax) + '%', fc.popMax / 100, 'var(--tb-rain)'));
+    if (fc.popMax != null || fc.precipSum != null) put('wxPop', cbar('<span class="tb-ic" aria-hidden="true">💧</span>' + (fc.popMax != null ? Math.round(fc.popMax) + '%' : '') + (fc.precipSum != null ? (fc.popMax != null ? ' <span class="tb-mut">' + rainAmt(fc.precipSum) + '</span>' : rainAmt(fc.precipSum)) : ''),
+      fc.popMax != null ? fc.popMax / 100 : fc.precipSum / 25, 'var(--tb-rain)'));
     if (fc.presshPa != null) {
       var pw = fc.presshPa < 1000 ? 'low' : fc.presshPa > 1025 ? 'high' : 'normal';
       put('wxPress', cdiv(Math.round(fc.presshPa) + ' hPa <span class="tb-mut">(' + (fc.presshPa * 0.02953).toFixed(2) + ' inHg, ' + pw + ')</span>', fc.presshPa - 1013, 35, 'var(--tb-hum)', 'var(--tb-wind)'));
@@ -436,7 +447,7 @@
     ['sunDec', 'moonDec'].forEach(function (id) { var v = num(id); if (!isNaN(v)) addBar(id, v / (id === 'sunDec' ? 23.44 : 29), id === 'sunDec' ? 'var(--tb-sun)' : 'var(--tb-moon)', true); });
     var aq = ctx && ctx.aq;
     if (aq && aq.ok && aq.us != null) { var ab = aqiBand(aq.us); addBar('aqUs', aq.us / 300, ab[2]); }
-    if (aq && aq.ok && aq.eu != null) addBar('aqEu', aq.eu / 100, aq.eu <= 20 ? '#50c8b4' : aq.eu <= 40 ? '#3fa34d' : aq.eu <= 60 ? '#d9b51c' : aq.eu <= 80 ? '#ee7d1f' : '#d8343c');
+    if (aq && aq.ok && aq.eu != null) addBar('aqEu', aq.eu / 6, ['#50c8b4', '#3fa34d', '#d9b51c', '#ee7d1f', '#d8343c', '#7d2181'][aq.eu - 1]);
   }
 
   // ---------- sun & moon timeline ----------
@@ -568,6 +579,7 @@
   function renderAir() {
     var el = $('dhAir'); if (!el) return;
     var aq = ctx && ctx.aq;
+    if (aq && aq.wait) { el.innerHTML = '<p class="section-note">Getting the air quality&hellip;</p>'; return; }
     if (!aq || !aq.ok || aq.us == null) { el.innerHTML = '<p class="section-note">Air quality is not available for this place right now.</p>'; return; }
     var v = aq.us, band = aqiBand(v), max = 300, pos = Math.min(100, v / max * 100);
     var segs = '', prev = 0;
@@ -579,7 +591,7 @@
       '<div class="dh-aqchips">' +
       c('PM2.5', aq.pm25 != null ? aq.pm25.toFixed(1) + ' µg/m³' : '—') + c('PM10', aq.pm10 != null ? aq.pm10.toFixed(1) + ' µg/m³' : '—') +
       c('Ozone', aq.o3 != null ? Math.round(aq.o3) + ' µg/m³' : '—') + c('NO₂', aq.no2 != null ? aq.no2.toFixed(1) + ' µg/m³' : '—') +
-      c('European AQI', aq.eu != null ? Math.round(aq.eu) : '—') + '</div></div>';
+      c('European index', ['Good', 'Fair', 'Moderate', 'Poor', 'Very poor', 'Extremely poor'][aq.eu - 1] || '—') + '</div></div>';
   }
 
   // ---------- tables for the chart sections ----------
@@ -609,7 +621,7 @@
       var se = A.Seasons(y);
       [['mar_equinox', 'March equinox'], ['jun_solstice', 'June solstice'], ['sep_equinox', 'September equinox'], ['dec_solstice', 'December solstice']].forEach(function (s) {
         var d = se[s[0]].date, e = A.Equator(A.Body.Sun, d, ob, true, true);
-        rows.push([s[1] + ', ' + d.toLocaleDateString('en-US', { timeZone: tz, month: 'short', day: 'numeric' }) + ' ' + clockS(d), { h: cdiv(deg(e.dec), e.dec, 23.44, 'var(--tb-sun)', 'var(--tb-wind)') }, { h: cbar(raS(e.ra), e.ra / 24, 'var(--tb-moon)') }, constOf(A.Body.Sun, d)]);
+        rows.push([s[1] + ', ' + d.toLocaleDateString('en-US', { timeZone: zn(d), month: 'short', day: 'numeric' }) + ' ' + clockS(d), { h: cdiv(deg(e.dec), e.dec, 23.44, 'var(--tb-sun)', 'var(--tb-wind)') }, { h: cbar(raS(e.ra), e.ra / 24, 'var(--tb-moon)') }, constOf(A.Body.Sun, d)]);
       });
     } catch (e) {}
     tbl($('sunYearTbl'), ['Date', 'Declination', 'Right ascension', 'Constellation'], rows, 'The Sun on the 1st of each month of ' + y + ' (noon UTC), then this year\'s equinoxes and solstices.');
@@ -673,6 +685,7 @@
   syncUnit();
   if (window.MES_MOON_CTX) renderAll();
   document.addEventListener('moon-data', renderAll);
+  document.addEventListener('moon-air', function () { try { renderWeather(); renderAir(); decorateKv(); } catch (e) { console.error(e); } });
   var rzT = null, lastW = 0;
   window.addEventListener('resize', function () {
     clearTimeout(rzT);

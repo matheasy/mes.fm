@@ -168,6 +168,7 @@ def page(css: str, tool: str) -> str:
 </div>
 <script src="js/native.js"></script>
 <script src="js/select-search.js"></script>
+<script src="js/zone-fix.js"></script>
 <script src="js/gps-camera.js"></script>
 <script>%(controls)s</script>
 </body>
@@ -200,6 +201,7 @@ def main() -> None:
     js = (SRC / "js" / "gps-camera.js").read_text(encoding="utf-8")
     (WWW / "js" / "gps-camera.js").write_text(js, encoding="utf-8")
     shutil.copy(SITE / "main_js" / "select-search.js", WWW / "js" / "select-search.js")
+    shutil.copy(SITE / "main_js" / "zone-fix.js", WWW / "js" / "zone-fix.js")
     shutil.copy(APP / "native.js", WWW / "js" / "native.js")
     for n in VENDOR:
         shutil.copy(vendor(n), WWW / "vendor" / n)

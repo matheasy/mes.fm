@@ -1,6 +1,7 @@
 /* MES Clock -- pure helpers (no DOM). Browser global `CK`; node: require('./tool_apps_src/clock/lib.js'); tests: node tool_apps_src/clock-tests.js */
 (function (root) {
 	"use strict";
+	if (!root.MESZone && typeof module !== "undefined" && module.exports) { try { require("../../mes.fm/main_js/zone-fix.js"); } catch (e) { /* the page loads it itself */ } }
 	var FMT = {};
 	function fmt(tz) {
 		if (!FMT[tz]) FMT[tz] = new Intl.DateTimeFormat("en-US", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric", weekday: "short" });
@@ -8,18 +9,11 @@
 	}
 	function valid(tz) { try { fmt(tz); return true; } catch (e) { return false; } }
 	var WD = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
-	// B.C. stays on UTC-7 all year from 1 Nov 2026 (clocks did not fall back). Browsers / node with older time-zone data
-	// still put America/Vancouver on PST (UTC-8) after that date, so the zone is swapped for Etc/GMT+7 (= UTC-7) then.
-	var BC_FROM = Date.UTC(2026, 10, 1, 9), BC_OLD = null;
-	function bcOld() {
-		if (BC_OLD === null) { try { BC_OLD = new Intl.DateTimeFormat("en-US", { timeZone: "America/Vancouver", hour: "numeric", hourCycle: "h23" }).format(new Date(Date.UTC(2027, 0, 15, 12))).replace(/^0/, "") === "4"; } catch (e) { BC_OLD = false; } }
-		return BC_OLD;
-	}
-	// the IANA name to hand Intl for `tz` at `date` ("" = the browser's own zone)
+	// Places that stopped changing their clocks in 2026 (B.C., Alberta ...): the shared list in main_js/zone-fix.js (pre_js of every page that uses CK).
+	// -> the IANA name to hand Intl for `tz` at `date` ("" = the browser's own zone)
 	function zoneAt(tz, date) {
-		var z = tz || Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
-		if (z === "America/Vancouver" && +date >= BC_FROM && bcOld()) return "Etc/GMT+7";
-		return z;
+		if (root.MESZone) return root.MESZone.at(tz, date);
+		return tz || Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
 	}
 	// wall-clock parts of `date` in time zone `tz` ("" / null = the browser's own zone)
 	function partsIn(date, tz) {

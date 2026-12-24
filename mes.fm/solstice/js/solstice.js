@@ -279,7 +279,7 @@
 	if (!S || !root) return;
 	function $(id) { return document.getElementById(id); }
 	function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-	var D2R = S.D2R, ORB = 11, KEY = "mes-solstice:v1";
+	var D2R = S.D2R, ORB = 11, NEAR = 2.6 /* a season Earth this close to the main one (radius 1 + 0.55 and the axes) is left out, so there are never two in one place */, KEY = "mes-solstice:v1";
 	var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 	/* ---------- state ---------- */
@@ -544,7 +544,7 @@
 			V.controls.target.copy(ep); V.camera.position.copy(ep).add(off);
 		}
 		camAngleLast = ang;
-		V.ghosts.forEach(function (b) { b.g.position.copy(posFor(b.lam, s.n)); b.near = Math.abs(S.wrap180(s.lon - b.lam)) < 9; b.g.visible = st.show.ghosts && !b.near; b.axis.visible = b.cap.visible = st.show.axis; });
+		V.ghosts.forEach(function (b) { b.g.position.copy(posFor(b.lam, s.n)); b.near = Math.abs(S.wrap180(s.lon - b.lam)) < 90 && b.g.position.distanceTo(V.E.g.position) < NEAR; b.g.visible = st.show.ghosts && !b.near; b.axis.visible = b.cap.visible = st.show.axis; });
 		var toSun = ep.clone().negate().normalize();
 		V.sunDot.position.copy(ep).add(toSun.multiplyScalar(1.03));
 		V.circles.visible = st.show.circles; V.E.axis.visible = V.E.cap.visible = V.upLine.visible = V.arc.visible = st.show.axis;
@@ -608,7 +608,14 @@
 			var r = box[i];
 			if (!free(r) && el.children.length > 1) { el.classList.add("is-short"); r = el.getBoundingClientRect(); }
 			if (free(r)) took.push(r); else el.style.visibility = "hidden";
+			el.classList.toggle("is-sun", el !== labs.sun && overSun(el.getBoundingClientRect()));
 		});
+	}
+	/* a label in front of the bright Sun gets a dark plate, or its light text cannot be read */
+	function overSun(r) {
+		var c = V.canvas.getBoundingClientRect(), pt = function (v) { v.project(V.camera); return [c.left + (v.x + 1) / 2 * c.width, c.top + (1 - v.y) / 2 * c.height, v.z]; };
+		var o = pt(new THREE.Vector3()), e = pt(new THREE.Vector3(0, 2, 0).applyQuaternion(V.camera.quaternion)), R = Math.hypot(e[0] - o[0], e[1] - o[1]);
+		var dx = Math.max(r.left - o[0], 0, o[0] - r.right), dy = Math.max(r.top - o[1], 0, o[1] - r.bottom); return o[2] < 1 && dx * dx + dy * dy < R * R;
 	}
 
 	/* ---------- the readouts ---------- */

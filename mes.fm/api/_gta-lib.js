@@ -393,6 +393,7 @@
 	function offsetMin(tz, ms) {
 		var ck = typeof CK !== "undefined" ? CK : root.CK; /* the clock lib (lib_from) */
 		if (ck && ck.offsetMin) return ck.offsetMin(new Date(ms), tz);
+		if (typeof MESZone !== "undefined") tz = MESZone.at(tz, ms);
 		var f = new Intl.DateTimeFormat("en-US", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" });
 		var p = {}; f.formatToParts(new Date(ms)).forEach(function (x) { p[x.type] = +x.value; });
 		return Math.round((Date.UTC(p.year, p.month - 1, p.day, p.hour % 24, p.minute, p.second) - Math.floor(ms / 1000) * 1000) / 60000);
