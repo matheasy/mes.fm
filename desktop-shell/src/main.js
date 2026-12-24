@@ -157,8 +157,8 @@ on("write", async (r, p, bytes) => { const a = known(p); await C.writeSafely(fs.
 on("opened", (r, p) => { known(p); addRecent(p); });
 on("same", (r, a, b) => same(a, b));
 on("which", (r, p) => (r.state.paths || []).find(x => same(x, p)) || p);   // the way an open file is already called in this window (accents, capitals, links)
-on("saveAs", async (r, name, near) => {
-	const def = C.safeName(name, CFG.defExt), filters = C.saveFilters(CFG, def); let dir = "";
+on("saveAs", async (r, name, near, only) => {   /* only = an export: just the kind of file it is */
+	const def = C.safeName(name, CFG.defExt), filters = C.saveFilters(CFG, def, only); let dir = "";
 	if (near) { try { dir = path.dirname(known(near).file); } catch (e) {} }
 	const t = process.env.MES_DESK_SAVE, q = t ? { filePath: fs.existsSync(t) && fs.statSync(t).isDirectory() ? path.join(t, def) : t } : await dialog.showSaveDialog(r.win, { defaultPath: path.join(dir || app.getPath("documents"), def), filters, securityScopedBookmarks: !!process.mas });
 	if (q.canceled || !q.filePath) return null;
@@ -231,7 +231,7 @@ async function openDialog(r) {
 let shareMode = "";
 on("shareMode", (r, m) => { shareMode = m; });
 function media() {
-	const ses = session.defaultSession, ok = CFG.media ? ["media", "display-capture", "clipboard-read", "clipboard-sanitized-write", "fullscreen", "speaker-selection", "window-management"] : ["clipboard-read", "clipboard-sanitized-write", "fullscreen"];
+	const ses = session.defaultSession, ok = (CFG.media ? ["media", "display-capture", "clipboard-read", "clipboard-sanitized-write", "fullscreen", "speaker-selection", "window-management"] : ["clipboard-read", "clipboard-sanitized-write", "fullscreen"]).concat(CFG.permissions || []);
 	const mine = u => String(u || "").startsWith(ORIGIN), any = ["fullscreen"];   /* a video of another site on the page may only fill the screen */
 	ses.setPermissionCheckHandler((wc, perm, from) => ok.includes(perm) && (mine(from) || any.includes(perm)));
 	ses.setPermissionRequestHandler(async (wc, perm, cb, d) => {

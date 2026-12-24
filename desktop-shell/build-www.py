@@ -44,6 +44,8 @@ LIBS = {
     "lame": {"lame.min.js": CDNJS + "lamejs/1.2.1/lame.min.js"},
     "mp4-muxer": {"mp4-muxer.min.js": NPM + "mp4-muxer@5.2.2/build/mp4-muxer.min.js", "mp4-muxer.js": NPM + "mp4-muxer@5.2.2/build/mp4-muxer.js"},
     "ort": {"ort/" + n: NPM + "onnxruntime-web@1.22.0/dist/" + n for n in ("ort.all.min.js", "ort-wasm-simd-threaded.jsep.mjs", "ort-wasm-simd-threaded.jsep.wasm")},
+    "ag-psd": {"ag-psd.js": NPM + "ag-psd@30.1.1/dist/bundle.js"},
+    "modnet": {"modnet.onnx": "https://huggingface.co/Xenova/modnet/resolve/fa2fa546052fba4c08921230a26cc69a333fca12/onnx/model_uint8.onnx"},   # Apache-2.0
     "rnnoise": {"rnnoise.js": NPM + "@shiguredo/rnnoise-wasm@2025.1.5/dist/rnnoise.js"},
 }
 MATHJAX_URL = CDNJS + "mathjax/3.2.2/es5/tex-svg.min.js"

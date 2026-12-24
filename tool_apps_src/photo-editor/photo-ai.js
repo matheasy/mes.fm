@@ -10,6 +10,7 @@
 		people: { url: HF + "Xenova/modnet/resolve/main/onnx/model_uint8.onnx", mb: 6.6, std: 0.5 },
 		object: { url: HF + "Ko033/isnet-general-use-onnx/resolve/main/onnx/model_quantized.onnx", mb: 46, std: 1, size: 1024 }
 	};
+	var ready = {};   // models that are loaded: a second picture starts at once
 	PE.localModels = Object.assign({}, PE.localModels, (window.MESPhotoAI || {}).local);
 	/* the size a model reads: IS-Net always 1024 x 1024; MODNet the short side 512, both sides a multiple of 32 */
 	function inputSize(m, w, h) {
@@ -19,7 +20,7 @@
 		inputSize: function (kind, w, h) { return inputSize(M[kind], w, h); },
 		note: function (kind) { return (M[kind].mb < 10 ? "This AI model is part of the app and works without internet." : "First use downloads the AI model (" + M[kind].mb + " MB) and keeps it, so later it works without internet. “People and portraits” is part of the app already.") + " Your picture never leaves this device."; },
 		get: function (kind, onProgress) {
-			var m = M[kind]; return PE.aiRt.session("bg-" + kind, m.url, m.mb, function (got, total) { onProgress({ status: "progress", file: "model", loaded: got, total: total }); }, true).then(function (s) { return { s: s, m: m }; });
+			var m = M[kind]; if (ready[kind]) return Promise.resolve(ready[kind]); return PE.aiRt.session("bg-" + kind, m.url, m.mb, function (got, total) { onProgress({ status: "progress", file: "model", loaded: got, total: total }); }, true).then(function (s) { return (ready[kind] = { s: s, m: m }); });
 		},
 		infer: function (o, canvas) {
 			var z = inputSize(o.m, canvas.width, canvas.height), w = z[0], h = z[1], c = PE.resample ? PE.resample(canvas, w, h) : canvas, d = c.getContext("2d").getImageData(0, 0, w, h).data, n = w * h, f = new Float32Array(3 * n), feed = {};
