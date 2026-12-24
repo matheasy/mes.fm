@@ -1,0 +1,18 @@
+{
+  "appId": "fm.mes.simulators",
+  "appName": "MES Simulators",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#1b3f97"
+  },
+  "android": {
+    "backgroundColor": "#1b3f97"
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "disable",
+      "style": "DARK"
+    }
+  }
+}

@@ -41,7 +41,8 @@
     { k: 'sheets', name: 'Sheets', bundle: 'fm.mes.sheets', ios: '6851542807', android: 'fm.mes.sheets', title: /mes sheets/i, web: '/excel' },
     { k: 'docx', name: 'Docx', bundle: 'fm.mes.docx', ios: '6851543192', android: 'fm.mes.docx', title: /mes docx/i, web: '/docx' },
     { k: 'text', name: 'Text', bundle: 'fm.mes.text', ios: '6851542766', android: 'fm.mes.text', title: /mes text/i, web: '/text' },
-    { k: 'music', name: 'Music', bundle: 'fm.mes.music', ios: '6851825191', android: 'fm.mes.music', title: /mes music/i, web: '/chords' }
+    { k: 'music', name: 'Music', bundle: 'fm.mes.music', ios: '6851825191', android: 'fm.mes.music', title: /mes music/i, web: '/chords' },
+    { k: 'simulators', name: 'Simulators', bundle: 'fm.mes.simulators', ios: '6851836183', android: 'fm.mes.simulators', title: /mes simulators/i, web: '/all#sim-21' }
   ];
   I.appByKey = function (k) { for (var i = 0; i < I.APPS.length; i++) if (I.APPS[i].k === k) return I.APPS[i]; return null; };
 

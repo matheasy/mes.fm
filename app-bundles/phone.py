@@ -52,7 +52,7 @@ def new(key, C, app):
         out.write_text(t, encoding="utf-8")
         shutil.copymode(ROOT / f, out)
     cfg = dict(appId=pkg, appName=name, webDir="www", ios=dict(contentInset="never", backgroundColor=C["bar"]), android=dict(backgroundColor=C["bar"]),
-               plugins=dict(SystemBars=dict(insetsHandling="disable")))
+               plugins=dict(SystemBars=dict(insetsHandling="disable", style="DARK")))
     (app / "capacitor.config.json").write_text(json.dumps(cfg, indent=2) + "\n")
     ig = (app / ".gitignore").read_text()
     (app / ".gitignore").write_text("www/\n" + "".join(x for x in ig.splitlines(True) if not x.startswith("www/")))

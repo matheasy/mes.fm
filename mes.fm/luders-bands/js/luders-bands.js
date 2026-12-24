@@ -500,7 +500,7 @@
   var DPR = 1;
   function fit(cv, cssH) {
     DPR = Math.min(2, window.devicePixelRatio || 1);
-    var w = Math.max(200, cv.parentNode.clientWidth), h = cssH;
+    var w = Math.max(200, cv.clientWidth || cv.parentNode.clientWidth), h = cssH;
     if (cv.__w !== w || cv.__h !== h || cv.__d !== DPR) { cv.width = Math.round(w * DPR); cv.height = Math.round(h * DPR); cv.style.height = h + "px"; cv.__w = w; cv.__h = h; cv.__d = DPR; }
     var c = cv.getContext("2d"); c.setTransform(DPR, 0, 0, DPR, 0, 0); return { c: c, w: w, h: h };
   }

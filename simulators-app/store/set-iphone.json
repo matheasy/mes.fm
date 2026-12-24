@@ -1,0 +1,52 @@
+{
+ "name": "MES Simulators",
+ "sizes": [
+  "ios69"
+ ],
+ "style": {
+  "bg": "grad",
+  "frame": "iphone",
+  "autoBrand": false,
+  "brand": "#2456c9",
+  "bold": 800,
+  "statusBar": true
+ },
+ "slides": [
+  {
+   "file": "raw/iphone-1.png",
+   "head": "55 simulators in one app",
+   "sub": "Offline, no ads, no account",
+   "layout": "top"
+  },
+  {
+   "file": "raw/iphone-2.png",
+   "head": "Launch your own planets",
+   "sub": "Drag, and gravity does the rest",
+   "layout": "top"
+  },
+  {
+   "file": "raw/iphone-3.png",
+   "head": "Light around a black hole",
+   "sub": "Aim a ray and see it bend",
+   "layout": "top"
+  },
+  {
+   "file": "raw/iphone-4.png",
+   "head": "Look inside a heart",
+   "sub": "Watch it beat, step by step",
+   "layout": "top"
+  },
+  {
+   "file": "raw/iphone-5.png",
+   "head": "Build circuits",
+   "sub": "Move the parts, see the current",
+   "layout": "top"
+  },
+  {
+   "file": "raw/iphone-6.png",
+   "head": "See the invisible",
+   "sub": "Fields of charges and magnets",
+   "layout": "top"
+  }
+ ]
+}

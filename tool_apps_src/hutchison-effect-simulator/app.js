@@ -791,7 +791,7 @@
 	$("hx-table").addEventListener("click", function (e) { var b = e.target.closest("[data-sel]"); if (b) { select(b.dataset.sel); renderTable(); } });
 
 	function chartBase(c, w, h, dark) { c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h); c.font = "11px system-ui,sans-serif"; }
-	function chartCanvas(id, h) { var cvs = $(id); if (!cvs) return null; var w = cvs.parentNode.clientWidth || 300; cvs.style.height = h + "px"; cvs.width = Math.round(w * dpr); cvs.height = Math.round(h * dpr); return {c: cvs.getContext("2d"), w: w, h: h}; }
+	function chartCanvas(id, h) { var cvs = $(id); if (!cvs) return null; var w = cvs.clientWidth || cvs.parentNode.clientWidth || 300; cvs.style.height = h + "px"; cvs.width = Math.round(w * dpr); cvs.height = Math.round(h * dpr); return {c: cvs.getContext("2d"), w: w, h: h}; }
 	function ink() { return isDark() ? {fg: "#e5e7eb", dim: "#9ca3af", grid: "rgba(255,255,255,0.08)"} : {fg: "#1f2937", dim: "#6b7280", grid: "rgba(0,0,0,0.08)"}; }
 	function probePoint() { var d = ui.sel ? byId(ui.sel) : null; if (d && d.t === "sample") return {x: d.x, y: d.y, name: nameOf(d)}; var z = zone(); if (z) return {x: z.x, y: z.y, name: nameOf(z)}; var s0 = samples()[0]; if (s0) return {x: s0.x, y: s0.y, name: nameOf(s0)}; return {x: st.room.w / 2, y: st.room.h / 2, name: "the middle of the room"}; }
 	function drawCharts() { if (ui.tab !== "lab") return; chartDistance(); chartSpectrum(); chartTimeline(); }

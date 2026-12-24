@@ -184,7 +184,7 @@ def _qm(slug, views, title, page_title, tag, desc, tab, meta_desc=None):
     v = {"VIEWS": views, "PAGE": slug, "FAM": fam, "SEO": "@seo/%s.html" % slug}
     for p in ("tunnel", "box", "slit", "uncert", "ent", "sg", "atom", "calc"):
         v["P_" + p.upper()] = "@panel-%s.html" % p
-    d = dict(title=title, page_title=page_title, tag=tag, accent="#5b3fd6", dark="#4329b0", tint="#ece8fd", desc=desc, js_v="1",
+    d = dict(title=title, page_title=page_title, tag=tag, accent="#5b3fd6", dark="#4329b0", tint="#ece8fd", desc=desc, js_v="2",
              src="quantum", js_parts=QM_PARTS, nav_extra=QM_NAV_INFO, menu_extra=QM_NAV_MENU, vars=v)
     if meta_desc: d["meta_desc"] = meta_desc
     if slug != "quantum":
@@ -794,7 +794,7 @@ APPS = {
     "fluid-simulator": dict(title="MES Fluid Simulator", page_title="Fluid Simulator: Navier-Stokes in 2D",
                             tag="Stir, heat and block a live fluid.", accent="#0369a1", dark="#075985", tint="#e0f2fe",
                             desc="A free 2D fluid simulator that solves the Navier-Stokes equations live in your browser: Karman vortex streets behind a cylinder, lid-driven cavity, rising hot plumes, Kelvin-Helmholtz rolls and merging vortices. Change the Reynolds number, stir with your finger, draw walls.",
-                            js_v="3"),
+                            js_v="4"),
     # Light in a Medium: 2D wave simulator with a painted refractive index (c = 1/n), mirror walls, point / beam sources and a Snell's-law ray overlay (lib.js node-tested:
     # tool_apps_src/light-in-a-medium-tests.js). Normal-width page in the tools sidebar collection, Wide by default (inline snippet), own fullscreen button.
     "light-in-a-medium": dict(title="MES Light in a Medium Simulator", page_title="Light in a Medium: Refraction and Slow Light Simulator",
@@ -874,7 +874,7 @@ APPS = {
     "hutchison-effect-simulator": dict(title="MES Hutchison Effect Simulator", page_title="Hutchison Effect Simulator: Tesla Coils, Fields and Levitation",
                                        tag="Cross the fields. Watch the samples.", accent="#b45309", dark="#92400e", tint="#fef3c7",
                                        desc="A free Hutchison Effect simulator: lay out John Hutchison's apparatus (Tesla coils, Van de Graaff, RF transmitters, spark gaps, tank circuits, inductors, field shaper), see where their fields cross, and watch samples levitate, bend like jelly, fracture, glow, smoke and bubble. Includes George Hathaway's LADS Phase I lab, a schematic view and an equipment guide for planning a replication.",
-                                       js_v="4"),
+                                       js_v="5"),
     # Spin & Angular Momentum Simulator (2026-11-01): neutron interferometer (the 720 degree spinor turn, Rauch / Werner 1975: live Poisson counts, Larmor dial, field scan + period fit),
     # Einstein-de Haas (rod on a torsion fibre, AC resonance, g' readout, angular-momentum bookkeeping) and Barnett (magnetization by rotation). lib.js = MESSpin (node: tool_apps_src/spin-simulator-tests.js).
     # Normal-width page in the tools sidebar collection, Wide by default; boxes .sn-wrap get the stage-ctl View bar.
@@ -1173,13 +1173,13 @@ APPS = {
     "atomic-clock-simulator": dict(no_sidebar=True, title="MES Atomic Clock Simulator", page_title="Atomic Clock Simulator",
                             tag="How atoms keep time.", accent="#1e4fb3", dark="#173d8a", tint="#e4ecfa",
                             desc="Free atomic clock simulator: see how a caesium clock locks a quartz oscillator to atoms, tune Ramsey fringes in a fountain clock, race quartz against rubidium, caesium and optical clocks, compare their stability, and work out how far any clock drifts.",
-                            js_v="3"),
+                            js_v="4"),
     # Michelson-Morley Experiment Simulator: interferometer on a rotating table with live fringes, the aether-frame light-path picture, a noisy 16-point turntable run + fit, the historic experiments, and a fringe-shift calculator.
     # lib.js = exact arm-time / fringe maths (node-tested: tool_apps_src/michelson-morley-tests.js), app.js = UI. Wide page, dark stages, own Theatre button, no sidebar.
     "michelson-morley-experiment": dict(no_sidebar=True, title="MES Michelson-Morley Experiment Simulator", page_title="Michelson-Morley Experiment Simulator",
                             tag="Did the Earth move through the aether?", accent="#047857", dark="#065f46", tint="#dcf5ea",
                             desc="Free Michelson-Morley experiment simulator: turn an interferometer through an aether wind and watch the fringes shift, see why the two light paths take different times, run a 16-point turntable measurement with noise, compare the 1881 and 1887 experiments, and calculate the expected fringe shift.",
-                            js_v="1"),
+                            js_v="2"),
     # Faster-Than-Light Shadow Simulator: a swung torch beam or a finger's shadow on a far screen moves faster than c; the beam is drawn with true light-travel delay (history buffer), a space-time diagram shows why no message goes with it, calculator.
     # lib.js = exact spot-speed formula + parsers (node-tested: tool_apps_src/faster-than-light-shadow-tests.js), app.js = UI. Wide page, dark stages, own Theatre button, no sidebar.
     "faster-than-light-shadow-simulator": dict(title="MES Faster-Than-Light Shadow Simulator", page_title="Faster-Than-Light Shadow Simulator",
@@ -1191,7 +1191,7 @@ APPS = {
     "fountain-clock": dict(no_sidebar=True, title="MES Caesium Fountain Clock", page_title="Caesium Fountain Clock Simulator (3D)",
                             tag="Toss cold atoms up and keep time.", accent="#1e4fb3", dark="#173d8a", tint="#e4ecfa",
                             desc="Watch a caesium fountain atomic clock in 3D: six lasers cool a ball of atoms, it is launched up through the microwave cavity and falls back. Change the flight time and the atom temperature and see why throwing higher stops helping.",
-                            src="atomic-clock-simulator", content="content-fountain.html", js_path="atomic-clock-simulator/js/atomic-clock-simulator.js", js_v="3"),
+                            src="atomic-clock-simulator", content="content-fountain.html", js_path="atomic-clock-simulator/js/atomic-clock-simulator.js", js_v="4"),
     # Reynolds Number Calculator: Re from fluid, speed and size (any units), regime for the geometry, solve for speed / size, pipe friction, drag, shedding, boundary layer. lib.js node-tested.
     # Grounding & Ground Rod Simulator (2026-10-14): rod resistance (Dwight + mutual), shock/fault cases, lightning step voltage, static decay, regional rules, Ufer (concrete-encased) footing ground (tab 6, ?tab=ufer). lib.js node-tested: tool_apps_src/grounding-rod-simulator-tests.js
     "grounding-rod-simulator": dict(title="MES Grounding Rod Simulator", page_title="Ground Rod Calculator: Earthing, Lightning and Shock Safety",
@@ -1237,7 +1237,7 @@ APPS = {
     "luders-bands": dict(title="Lüders Band Simulator", page_title="Lüders Bands: Simulator and Explanation (Yield Point, Plateau, Stretcher Strains)",
                       tag="Watch a yield band run along a steel bar.", accent="#2f6690", dark="#22496a", tint="#e1edf6",
                       desc="Free interactive Lüders band simulator: pull a mild steel bar and watch the yield band form at the shoulder and run along the bar at 55° while the force stays flat. Upper and lower yield, the Lüders plateau, band speed, machine stiffness, notches, strain ageing and bake hardening, real photos and the full explanation.",
-                      js_v="10", share_img="luders-bands/img/logo-big.png", vars={"PHOTOS": "@photos.html", "SEO": "@seo.html"}, brand=MAT_BRAND, tab=5, nav_extra=MAT_NAV_INFO, menu_extra=MAT_NAV_MENU),
+                      js_v="11", share_img="luders-bands/img/logo-big.png", vars={"PHOTOS": "@photos.html", "SEO": "@seo.html"}, brand=MAT_BRAND, tab=5, nav_extra=MAT_NAV_INFO, menu_extra=MAT_NAV_MENU),
     # Voids & Ductile Fracture Simulator (2026-11-18, mes.fm/ductile-fracture-simulator): 7th page of the materials brand, OWN source (tool_apps_src/ductile-fracture-simulator:
     # lib.js = MESVoid = GTN porous plasticity (growth, nucleation, shear term, coalescence) + a necking round bar with Bridgman triaxiality, crack from the centre, cup and cone,
     # dimples; tests node tool_apps_src/ductile-fracture-simulator-tests.js). Based on Cornell's "How and When Metals Fail" video (EeiwCbtJWyI).

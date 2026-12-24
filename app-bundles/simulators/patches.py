@@ -1,6 +1,4 @@
 """What the simulators need changed inside the app (everything else is the web page as it is)."""
-PQ = "https://cdn.jsdelivr.net/npm/@noble/post-quantum@0.7.1/"
-VENDOR = [dict(url=PQ, to="/vendor/pq/", dir="pq", files=[("https://esm.sh/@noble/post-quantum@0.7.1/es2022/%s.bundle.mjs" % n, n + ".js") for n in ("ml-kem", "ml-dsa", "slh-dsa")])]
 OUT = 'window.open("https://www.youtube.com/watch?v=" + %s, "_blank", "noopener"); return; '
 PATCH = {
     # a video of someone else plays in YouTube, not inside the app
@@ -14,9 +12,10 @@ PATCH = {
                  ("""The webcam option uses Google's free MediaPipe hand tracker (about 8 MB, downloaded the first time you press the button). It finds 21 points on your hand in each video frame and the page turns them into joint angles. The video stays on your device.""",
                   'On <a href="https://mes.fm/hand-anatomy">mes.fm/hand-anatomy</a> the model can also copy your own hand through the camera.')]},
     # the parts about browsers and backups of the website
+    # and without the live ML-KEM / ML-DSA demo: real encryption code would need another export statement in the stores
     "quantum-cryptography": {
-        "html": [("running in your browser", "running in this app"), ('<button type="button" role="tab" data-t="backup">Your MES backups</button>', ""), ('<a class="cg-tablink" href="/quantum-safe-check">Check a website ›</a>', "")],
+        "html": [('<button type="button" role="tab" data-t="pqc">Try post-quantum crypto</button>', ""), ("running in your browser", "running in this app"), ('<button type="button" role="tab" data-t="backup">Your MES backups</button>', ""), ('<a class="cg-tablink" href="/quantum-safe-check">Check a website ›</a>', "")],
         "css": '#qc .tu-card:has(#qc-mybr){display:none}',
-        "js": [('.js/+esm")', '.js")')]},
+        "js": [('var NOBLE = "https://cdn.jsdelivr.net/npm/@noble/post-quantum@0.7.1/"', 'var NOBLE = ""'), ('imp(NOBLE + name + ".js/+esm").catch(function () { return imp("https://esm.sh/@noble/post-quantum@0.7.1/" + name + ".js"); })', 'Promise.reject()')]},
     "metric-tensor": {"js": [("Starting the algebra engine (first use downloads ~10 MB)…", "Starting the algebra engine (some seconds the first time)…")]},
 }

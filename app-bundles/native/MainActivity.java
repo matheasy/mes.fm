@@ -43,6 +43,7 @@ public class MainActivity extends BridgeActivity {
             return WindowInsetsCompat.CONSUMED;
         });
         bars();
+        box.postDelayed(this::bars, 700);   // Capacitor sets the colours of the clock once more after the start and when night mode changes
         // Back leaves the filled picture, closes the menu, then goes to the list; on the list the app goes to the background
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
@@ -52,6 +53,12 @@ public class MainActivity extends BridgeActivity {
                 w.evaluateJavascript("!!(window.MESAppBack && window.MESAppBack())", v -> { if (!"true".equals(v)) moveTaskToBack(true); });
             }
         });
+    }
+
+    @Override
+    public void onConfigurationChanged(android.content.res.Configuration c) {
+        super.onConfigurationChanged(c);
+        if (box != null) box.postDelayed(this::bars, 300);
     }
 
     void immersive(boolean on) { immersive = on; bars(); }

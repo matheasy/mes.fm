@@ -53,8 +53,10 @@
 		c.setTransform(dpr, 0, 0, dpr, 0, 0); return c;
 	}
 	function fontPx(w) { return clamp(Math.round(w / 62), 11, 15); }
+	/* the upright layout only where there is height for it: filling a phone held sideways, the picture is under 640 px wide too */
+	function sideways(stage) { var w = stage.parentNode; return innerWidth > innerHeight && (document.fullscreenElement === w || w.classList.contains("mes-fill") || w.classList.contains("ba-fs")); }
 	function sizeStage(stage, ratioWide, ratioNarrow) {
-		var w = stage.clientWidth || 600; var h = w < 640 ? w * ratioNarrow : w * ratioWide; h = Math.max(h, 260); stage.style.height = Math.round(h) + "px"; return { w: w, h: h };
+		var w = stage.clientWidth || 600; var nar = w < 640 && !sideways(stage), h = nar ? w * ratioNarrow : w * ratioWide; h = Math.max(h, 260); stage.style.height = Math.round(h) + "px"; return { w: w, h: stage.clientHeight || h, narrow: nar };
 	}
 	function rrect(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
 	function label(c, txt, x, y, col, size, align) { c.fillStyle = col || COL.text; c.font = (size || 12) + "px system-ui,-apple-system,Segoe UI,Roboto,sans-serif"; c.textAlign = align || "left"; c.textBaseline = "middle"; c.fillText(txt, x, y); }
@@ -99,7 +101,7 @@
 	var animT = 0;
 
 	function drawLoop(dt) {
-		var st = $("ac-stage1"), dim = sizeStage(st, 0.56, 1.7), W = dim.w, H = dim.h, c = setup($("ac-loop"), W, H), fs = fontPx(W), narrow = W < 640;
+		var st = $("ac-stage1"), dim = sizeStage(st, 0.56, 1.7), W = dim.w, H = dim.h, c = setup($("ac-loop"), W, H), fs = fontPx(W), narrow = dim.narrow;
 		c.fillStyle = COL.bg; c.fillRect(0, 0, W, H);
 		var tcfg = TYPES[S.type], yA = loop.free + loop.corr, dA = yA * NU0, fw = lw();
 		var P = A.fountainP(dA, tcfg.T);
@@ -232,7 +234,7 @@
 	});
 	var fPhase = 0;
 	function drawFringe(dt) {
-		var st = $("ac-stage2"), dim = sizeStage(st, 0.5, 1.5), W = dim.w, H = dim.h, c = setup($("ac-fr"), W, H), fs = fontPx(W), narrow = W < 640;
+		var st = $("ac-stage2"), dim = sizeStage(st, 0.5, 1.5), W = dim.w, H = dim.h, c = setup($("ac-fr"), W, H), fs = fontPx(W), narrow = dim.narrow;
 		var v = fringeVals(), tau = Math.min(0.01, v.T / 5);
 		c.fillStyle = COL.bg; c.fillRect(0, 0, W, H);
 		var fR = narrow ? { x: 0, y: 0, w: W, h: H * 0.5 } : { x: 0, y: 0, w: W * 0.32, h: H }, pR = narrow ? { x: 0, y: H * 0.5, w: W, h: H * 0.5 } : { x: W * 0.32, y: 0, w: W * 0.68, h: H };
@@ -336,7 +338,7 @@
 		cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
 	})();
 	function drawBloch() {
-		var st = $("ac-stage4"), dim = sizeStage(st, 0.56, 1.55), W = dim.w, H = dim.h, c = setup($("ac-bl"), W, H), fs = fontPx(W), narrow = W < 640;
+		var st = $("ac-stage4"), dim = sizeStage(st, 0.56, 1.55), W = dim.w, H = dim.h, c = setup($("ac-bl"), W, H), fs = fontPx(W), narrow = dim.narrow;
 		c.fillStyle = COL.bg; c.fillRect(0, 0, W, H);
 		var sR = narrow ? { x: 0, y: 0, w: W, h: H * 0.62 } : { x: 0, y: 0, w: W * 0.55, h: H }, pR = narrow ? { x: 0, y: H * 0.62, w: W, h: H * 0.38 } : { x: W * 0.55, y: 0, w: W * 0.45, h: H };
 		var cx = sR.x + sR.w / 2 + 12, cy = sR.y + sR.h / 2 + 6, R = Math.min(sR.w - 150, sR.h - 150) / 2; R = Math.max(R, 60);

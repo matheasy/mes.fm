@@ -1,5 +1,5 @@
 /* Shared glue of the MES document apps (Notes, Sheets, Docs, Text) between the web tool and the phone (Capacitor plugin AppSave).
- * window.MESAPP = {name, folder, input, open, noHold} is set by each app's page before this file.
+ * window.MESAPP = {name, folder, input, open, noHold, noBars} is set by each app's page before this file.
  *  - every "download" the tool makes opens a small sheet: Save to Files / Downloads, Share, (pictures) Save to Photos;
  *  - printing goes to the phone's print window (printer or PDF): window.print, and MESAppPrintDoc(document, title) for the tool's own frame;
  *  - files other apps open in or share with the app are given to the tool as if they had been picked;
@@ -41,7 +41,7 @@
 	var mq = window.matchMedia && matchMedia("(prefers-color-scheme: dark)"), LOOK = "mes-app:look";
 	function look() { try { return localStorage.getItem(LOOK) || "auto"; } catch (e) { return "auto"; } }
 	var barsNow = "";
-	function paintLook() { var l = look(), d = l === "dark" || (l === "auto" && !!(mq && mq.matches)); if (document.body.classList.contains("dark-mode") !== d) { document.body.classList.toggle("dark-mode", d); nudge(); } if (P && P.bars && barsNow !== l + d) { barsNow = l + d; P.bars({ look: l, dark: d, bg: getComputedStyle(document.body).getPropertyValue("--app-bar").trim() }).catch(function () { }); } var s = document.getElementById("app-look"); if (s) s.value = l; }
+	function paintLook() { var l = look(), d = l === "dark" || (l === "auto" && !!(mq && mq.matches)); if (document.body.classList.contains("dark-mode") !== d) { document.body.classList.toggle("dark-mode", d); nudge(); } if (P && P.bars && !A.noBars && barsNow !== l + d) { barsNow = l + d; P.bars({ look: l, dark: d, bg: getComputedStyle(document.body).getPropertyValue("--app-bar").trim() }).catch(function () { }); } var s = document.getElementById("app-look"); if (s) s.value = l; }
 	if (mq && mq.addEventListener) mq.addEventListener("change", paintLook);
 
 	// ---- saving ----

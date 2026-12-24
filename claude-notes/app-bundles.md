@@ -29,7 +29,18 @@
 ## MES Simulators: decisions
 
 - Left out: Brick Builder and Car Sandbox (own apps, linked), GTA stunt jump (another company's game), GNM (health claims against accepted medicine: both phone stores refuse that).
+- Quantum Cryptography goes without its live post-quantum tab: ML-KEM is real encryption, and the apps state that they hold none that must be reported (`ITSAppUsesNonExemptEncryption` false).
 - Videos open on YouTube; the hand tracker (20 MB, camera) of hand-anatomy stays on the website, its page says so.
+
+## MES Simulators: ids and store state (2026-12-24)
+
+- App Store 6851836183 ("MES Simulators: Science Lab", iPhone + Mac, one record), Microsoft 9N4PSCWHKP54 ("MES Simulators"), GitHub release `simulators-v1.0.0`, Google Play package `fm.mes.simulators`.
+- iPhone build 2 (build 1 plus its App Store id for the update notice; the export raised the number by itself, `project.yml` still says 1) and Mac 1.0.0 are uploaded; the App Store pages are filled by `app-bundles/asc-phone.mjs simulators --fill|--submit` and `desktop-shell/asc-submit.mjs simulators --apply`.
+- State on 2026-12-24: iPhone 1.0 and Mac 1.0.0 waiting for review (automatic release), Microsoft in certification, Play app 4974431524702852660: closed testing (Alpha) release 1 (1.0) sent for review. App-level trader status = yes, confirmed by the owner for this app (a legal statement: ask again for each new app).
+- Play answers: Education, 13 and up, no data, no ads, no advertising ID, IARC Everyone, health = "Medical reference and education" (heart, neuron and hand explain the body and illnesses; the description says it is no medical device). Play needs both the advertising ID and the app-level trader status before "Submit for review" works, and lists them only in Publishing overview.
+- **After approval:** store links (`msstore`, `macstore`, `ios_id` in `build_desktop_apps.py`, cards on /mobile-apps), `simulators` in `main_js/android-testers.js` + `androidMenu()` in site-search, `apps/latest.json` `{"android": 1, "name": "1.0"}`, then `build_app_registry.py --apply`.
+- **Big files into store pages:** a small local page (own free port, check that nobody else has it: 8467 was another session's) opened by a real click on an injected button sends the files with `postMessage` to the site's tab, which puts them on the file input. Works for GitHub (three files at once) and Partner Center (one picture at a time; the currency list loses spaces when typed, click the option).
+- Microsoft asks for a privacy address as soon as a package with `runFullTrust` is uploaded, whatever was answered before.
 
 ## Traps
 
@@ -42,3 +53,9 @@
 - `quantum-computing`: its picture is a circuit made of page elements, so the check counts `.qx-circ`. No tool has an accepted fault (`check-ok.json` does not exist).
 
 - Readability is checked in light mode too since 2026-12-24 (site reset `#333` on words over dark boxes): found and fixed in orbit-simulator, double-pendulum (speed box) and mandelbrot / julia (the *c* in a button).
+- **Stretched drawings** (2026-12-24): a canvas sized by its own code can end up shown in another shape, mostly when Fill window caps the stage. `check.mjs` compares each canvas's pixels with its place on the screen (4 % allowed). Found and fixed in atomic-clock / fountain-clock, michelson-morley, quantum (tunnelling), fluid, luders-bands and hutchison: after setting a stage's height read `clientHeight` back, use the canvas's own `clientWidth` (the parent's includes padding), and choose the upright layout by the shape of the window, not by width < 640 alone.
+- Android's web view has no `navigator.share`: `boot.js` sends links to `MesShell.share` (the phone's share sheet).
+- `shots.mjs <key>` makes the store pictures of the phones from `<key>/shots.json`.
+- iPhone archive without a registered device: archive with `CODE_SIGNING_ALLOWED=NO`, then `-exportArchive` with manual signing and an App Store profile made through the API.
+- `check-android.mjs <key> [--sideways]` opens every tool in the real app (debug build) on an emulator: errors, missing files, width, empty screen, filled sideways. About 3 s per tool.
+- Android's status bar: the bar of the app is blue in both looks, so the icons are always light (`SystemBars` style DARK, `MainActivity.bars()` again after 700 ms and after a turn, `noBars` for `office-apps/native.js`, which would set them back).
