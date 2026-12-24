@@ -1,0 +1,7 @@
+#!/bin/zsh
+# ios-release.sh : archive for iPhone and iPad and upload it to App Store Connect (raise CURRENT_PROJECT_VERSION in ios/App/project.yml and run ./sync.sh first; node ios-profile.mjs once a year)
+set -e; cd "${0:A:h}/ios/App"; AUTH=(-authenticationKeyPath ~/.appstoreconnect/private_keys/AuthKey_PAZX29S7Z3.p8 -authenticationKeyID PAZX29S7Z3 -authenticationKeyIssuerID 48353edb-bcf4-474b-9942-58d13d645de4)
+rm -rf ../build/App.xcarchive ../build/export
+xcodebuild archive -project App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath ../build/App.xcarchive CODE_SIGNING_ALLOWED=NO -skipMacroValidation > ../build/archive.log 2>&1 || { grep -E "error:|FAILED" ../build/archive.log; exit 1; }
+printf '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>destination</key><string>upload</string><key>method</key><string>app-store-connect</string><key>signingStyle</key><string>manual</string><key>signingCertificate</key><string>Apple Distribution</string><key>provisioningProfiles</key><dict><key>fm.mes.video</key><string>fm.mes.video App Store</string></dict><key>teamID</key><string>BS5YQPDA5X</string><key>stripSwiftSymbols</key><true/><key>uploadSymbols</key><true/></dict></plist>' > ../build/ExportOptions.plist
+xcodebuild -exportArchive -archivePath ../build/App.xcarchive -exportOptionsPlist ../build/ExportOptions.plist -exportPath ../build/export "${AUTH[@]}" 2>&1 | grep -vE "^$|IDEDistribution" | tail -8

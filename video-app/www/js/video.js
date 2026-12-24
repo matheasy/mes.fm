@@ -6630,7 +6630,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	   that same file again (no new name each time). Needs the File System Access API (Chrome, Edge, Opera on a computer; Brave behind
 	   brave://flags/#file-system-access-api); elsewhere every save is a download. The link survives a reload (handle in IndexedDB). */
 	var proj = { h: null, name: "", lm: 0, savedRev: -1 }, FSA = !!window.showSaveFilePicker, rev = 0;
-	VE.on("change", function (label) { rev++; if (label === "restore") { proj.savedRev = rev; cloudRev = rev; } projState(); if (cloud) cloud.changed(vdoc); projAuto(); renderSync(); });
+	VE.on("change", function (label) { rev++; if (label === "restore") { proj.savedRev = rev; cloudRev = rev; proj.restored = true; } projState(); if (cloud) cloud.changed(vdoc); projAuto(); renderSync(); });
 	/* AutoSave to the linked project file (2026-12-15, like /excel): the AutoSave switch next to ☁ Cloud (cloud-files.js, one setting with
 	   the cloud link) writes the .mesvideo 3 s after changes stop; never during a drag, a dialog or an export; a file changed somewhere
 	   else is never overwritten by itself (Ctrl+S asks Keep mine / Open theirs) */

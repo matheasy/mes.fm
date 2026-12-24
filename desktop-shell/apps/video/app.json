@@ -1,5 +1,5 @@
 {
- "id": "video", "appId": "fm.mes.video", "name": "MES Video Editor", "file": "MES-Video-Editor", "version": "1.0.0", "web": "https://mes.fm/video",
+ "id": "video", "appId": "fm.mes.video", "name": "MES Video Editor", "file": "MES-Video-Editor", "version": "1.0.0", "build": "1.0.1", "web": "https://mes.fm/video",
  "desc": "Cut and join videos on a timeline with layers, titles, captions, music, voice-over and effects, and export an MP4.",
  "category": "public.app-category.video", "msIdentity": "MathEasySolutions.MESVideoEditor",
  "plural": "projects", "docs": "library", "defExt": "mesvideo", "writes": ["mesvideo"], "exactSave": true, "anyFile": false, "network": true, "print": false, "look": false, "bigFiles": true,

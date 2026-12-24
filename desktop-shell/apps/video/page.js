@@ -6,8 +6,11 @@
 	A.setWin(true); if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
 	function off() { document.documentElement.classList.toggle("mes-app-off", !navigator.onLine); } off(); window.addEventListener("online", off); window.addEventListener("offline", off);
 	/* unsaved changes of a project file survive a restart (or a crash) as unsaved, not as saved */
-	var restored = new Promise(function (r) { var done = false; E.on("change", function (l) { if (l === "restore") { done = true; E.idbGet("kv", "projdirty").then(function (d) { var n = 0; if (!d) return r(); (function w() { if (A.proj.h) { A.proj.savedRev = -1; r(); } else if (++n > 300) r(); else setTimeout(w, 50); })(); }, r); } }); setTimeout(function () { if (!done) r(); }, 2500); });
-	E.on("saved", function () { E.idbPut("kv", "projdirty", A.dirty()).catch(function () { }); });
+	var flag = false, restored = new Promise(function (r) { var done = false; function back() { if (done) return; done = true; E.idbGet("kv", "projdirty").then(function (d) { var n = 0; if (!d) return r(); (function w() { if (A.proj.h) { A.proj.savedRev = -1; r(); } else if (++n > 300) r(); else setTimeout(w, 50); })(); }, r); }
+		if (A.proj.restored) back();   // on a slow start the project is back before this script runs
+		E.on("change", function (l) { if (l === "restore") back(); else if (done && !flag && A.dirty()) { flag = true; E.idbPut("kv", "projdirty", true).catch(function () { }); } }); setTimeout(function () { if (!done) r(); }, 2500); });
+	E.on("saved", function () { flag = A.dirty(); E.idbPut("kv", "projdirty", flag).catch(function () { }); });
+	restored.then(function () { setInterval(function () { var d = A.dirty(); if (d !== flag) { flag = d; E.idbPut("kv", "projdirty", d).catch(function () { }); } }, 1000); });   // also after Save
 	restored.then(function () { return Promise.all(E.bin.map(function (m) { return E.idbGet("blobs", "m:" + m.id); })); }).then(function (l) { return MESConvertApp.clean(l.map(function (v) { return v && v.opfs || ""; })); });
 	function typing() { var a = document.activeElement; return !!a && (a.tagName === "TEXTAREA" || a.isContentEditable || (a.tagName === "INPUT" && !/range|checkbox|radio|button|color/.test(a.type))); }
 	function either(c, own) { return function () { if (typing()) document.execCommand(c); else own(); }; }
