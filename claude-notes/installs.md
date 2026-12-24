@@ -7,3 +7,17 @@
   - **Vercel:** all six values are Vercel project env vars.
 - **Desktop downloads on /installs + Instagram on /dashboard** (2026-12-21, /edits 191a0d39c3be + 2bafa29327d7): `mes.fm/api/desktop-stats.js` (keyless, no client input) = GitHub's download counts of the installers on this repo's releases (tags `<app>-v<version>`; .dmg / .pkg = Mac, x64 = Intel, .exe / .msi = Windows), one snapshot a day in Upstash `desk:day:<date>`; new apps appear by themselves (nice names in its `NAMES`). `--live`, `--sample`; tests `node tool_apps_src/desktop-stats-tests.js`. In `tool_apps_src/installs/app.js` `inStoreSection(cfg)` draws both this and the extensions section. Dashboard: adapter `instagram` in `api/dashboard.js` = official API only (graph.instagram.com), env `INSTAGRAM_ACCESS_TOKEN` (60-day token, renewed weekly into Upstash `dash:igtok`, never in answers); inbox kind `message` = direct messages.
   Since 2026-12-23 the key is a Unified Login system-user token (Meta app "MES Dashboard", configuration "Dashboard read only", never expires; new Meta apps can no longer make the old kind). Tokens not starting with "IG" go to graph.facebook.com, are not renewed or stored, and the account id comes from `me/assigned_instagram_accounts` (`me` is the system user). Meta documents no conversations address for this token: `<id>/conversations` is a guess, and a refusal shows Meta's reason in the notes.
+- **Overview card + honest desktop numbers** (2026-12-23, /edits 3ce1407db6f5):
+  - **Never add the kinds together.** Phone installs (stores), extension users (a level that can fall) and desktop presses are three
+    different counts. `I.overview()` in lib.js returns `phone`, `ext`, `press`, `file` apart; `ST.osplit` = kind | app, `ST.ofiles` = also
+    draw GitHub's file fetches (off by default). The iPhone / Android filter hides the other kinds, the app filter also matches the
+    desktop slug (`pdf`, `gallery`). The two sections at the bottom hand their answers over with the document event `in-store`.
+  - **GitHub's download count is not people.** Checked on 2026-12-23: in every release the three files had nearly equal counts (screenshot
+    1.0.0: 13 / 14 / 14, gallery 5 / 5 / 5), two releases a few hours old already had 11-12, and /desktop-apps had 14 views in 30 days
+    against 116 fetches. Which programs do it was not found out. No estimate of people is shown because no sound method exists at this size.
+  - **Presses:** `main_js/track.js` sends `dl=<app>-<mac|mac-intel|windows>` on a trusted click of a `/download/...` link (once per file per
+    page load, never with localStorage `mes-owner` = 1); `api/track.js` adds one to the hash `desk:press` (`<UTC day>|<file>`), no page view.
+    `since` in that hash = first day `/api/desktop-stats` ran with it. **A new desktop app must be in `NAMES` of `api/desktop-stats.js`**,
+    else its presses are refused (the tests compare NAMES with the `/download/` rules in vercel.json).
+  - **Chrome Web Store user count:** Google split "40 users" into two spans about 2026-12-10 and `users` was null until this fix. When the
+    page has no count, the last known one is shown with its day (`usersDay`) while the daily snapshot keeps null.

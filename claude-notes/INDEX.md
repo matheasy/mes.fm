@@ -95,7 +95,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `ideal-gas-simulator.md`: Ideal Gas Simulator
 - `image-converter.md`: Bulk Image Converter
 - `inflationcalculator.md`: Inflation Calculator 2.0
-- `installs.md`: MES App Installs; mes.fm/installs credentials (set up 2026-11-01); Desktop downloads on /installs + Instagram on /dashboard
+- `installs.md`: MES App Installs; mes.fm/installs credentials (set up 2026-11-01); Desktop downloads on /installs + Instagram on /dashboard; Overview card + honest desktop numbers
 - `iran-war-tracker.md`: MES Iran War Tracker
 - `jump-start.md`: Jump-Start a Car
 - `karo-awc.md`: karo.mes.fm; Karo's dashboard for alpinewestcreative.com

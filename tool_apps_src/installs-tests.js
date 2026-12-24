@@ -8,6 +8,37 @@ function ok(c, m) { if (c) passes++; else { fails++; console.log('FAIL', m); } }
 const L = require('./installs/lib.js');
 ok(fs.readFileSync(path.join(__dirname, 'installs/lib.js'), 'utf8') === fs.readFileSync(path.join(ROOT, 'api/_installs-lib.js'), 'utf8'), 'api/_installs-lib.js is a byte-identical copy of tool_apps_src/installs/lib.js');
 
+// ---- overview: three kinds, never added together
+{
+  const ds = { apps: [{ k: 'pdf', name: 'PDF' }, { k: 'bmi', name: 'BMI Calculator' }], daily: [
+    ['2026-12-01', 'pdf', 'i', 5, 9, 1, 0, null], ['2026-12-10', 'pdf', 'a', 2, 0, 0, 1, 2], ['2026-12-11', 'bmi', 'i', 3, 0, 0, 0, null]] };
+  const ext = { generated: '2026-12-13T01:00:00Z', exts: [
+    { slug: 'read-aloud', name: 'MES Read Aloud', users: 40, h: [['2026-12-08', 38, 1, 5], ['2026-12-11', null, 1, 5], ['2026-12-13', 40, 1, 5]] },
+    { slug: 'site-traffic', name: 'MES Site Rank', users: 6, usersDay: '2026-12-09', h: [['2026-12-09', 6, 0, null], ['2026-12-13', null, 0, null]] }] };
+  const desk = { generated: '2026-12-13T01:00:00Z', pressSince: '2026-12-12', apps: [
+    { slug: 'pdf', name: 'MES PDF', h: [['2026-12-11', 10], ['2026-12-13', 33]], press: { total: 2, h: [['2026-12-12', 1], ['2026-12-13', 2]] } },
+    { slug: 'screenshot', name: 'MES Screenshot', h: [['2026-12-05', 30], ['2026-12-13', 60]], press: { total: 0, h: [['2026-12-12', 0], ['2026-12-13', 0]] } }] };
+  const opt = { from: '2026-12-10', to: '2026-12-13', last: '2026-12-11' };
+  let o = L.overview(ds, ext, desk, opt);
+  ok(o.dates.length === 4 && o.phone.now === 11 && o.phone.add === 5 && o.phone.i === 9 && o.phone.a === 2, 'overview phone: running total and change in range');
+  ok(JSON.stringify(o.phone.vals) === '[8,11,null,null]', 'overview phone line stops at the newest report ' + JSON.stringify(o.phone.vals));
+  ok(o.ext.now === 46 && o.ext.add === 2 && o.ext.asOf === '2026-12-09' && JSON.stringify(o.ext.vals) === '[44,44,44,46]', 'overview extensions: last known value over gaps ' + JSON.stringify(o.ext));
+  ok(o.press.now === 2 && o.press.since === '2026-12-12' && JSON.stringify(o.press.vals) === '[null,null,1,2]', 'overview presses');
+  ok(o.file.now === 93 && o.file.apps.length === 2 && o.file.apps[0].k === 'screenshot', 'overview files');
+  o = L.overview(ds, ext, desk, Object.assign({ app: 'pdf' }, opt));
+  ok(o.phone.now === 8 && !o.ext.ok && o.ext.now === null && o.press.now === 2 && o.file.now === 33, 'overview app filter reaches the desktop app of the same name');
+  o = L.overview(ds, ext, desk, Object.assign({ plat: 'a' }, opt));
+  ok(o.phone.now === 2 && !o.ext.ok && !o.press.ok && !o.file.ok, 'overview Android filter leaves the other kinds out');
+  o = L.overview(ds, null, null, opt);
+  ok(o.phone.now === 11 && !o.ext.ok && !o.press.ok, 'overview without the other two answers');
+  o = L.overview(ds, ext, { generated: desk.generated, apps: [{ slug: 'pdf', name: 'MES PDF', h: [['2026-12-13', 33]] }] }, opt);
+  ok(o.file.now === 33 && !o.press.ok, 'overview with an old cached desktop answer (no presses yet)');
+  ok(L.overview({ apps: [], daily: [] }, null, null, { app: '' }).dates.length === 0, 'overview with no data at all');
+  const many = { apps: [], daily: Array.from({ length: 12 }, (_, i) => ['2026-12-10', 'a' + i, 'i', 20 - i, 0, 0, 0, null]) };
+  o = L.overview(many, null, null, opt);
+  ok(o.phone.apps.length === 9 && o.phone.apps[8].k === '_rest' && o.phone.apps.reduce((t, a) => t + a.now, 0) === o.phone.now, 'overview folds small phone apps into one line');
+}
+
 // ---- product types
 ok(L.iosKind('1') === 'dl' && L.iosKind('1F') === 'dl' && L.iosKind('1T') === 'dl' && L.iosKind('F1') === 'dl', 'first downloads');
 ok(L.iosKind('7') === 'up' && L.iosKind('7F') === 'up' && L.iosKind('3F') === 're' && L.iosKind('IA1') === null, 'updates / re-downloads / in-app');

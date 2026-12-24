@@ -115,6 +115,11 @@ body.in-col-resizing {cursor:col-resize;user-select:none;-webkit-user-select:non
 	@media (orientation: landscape) and (max-height: 540px) {
 		.in-chart:not(.in-xchart) {height:var(--mes-gh, max(220px, calc(100svh - 96px)));}
 	}
+	/* the overview filling a phone held sideways: only the line chart and its buttons, the cards stay on the page */
+	@media (orientation: landscape) and (max-height: 540px) {
+		#in #in-ovsec.mes-pfill .in-ov, #in #in-ovsec.mes-pfill > .tu-note {display:none;}
+		#in #in-ovsec.mes-pfill .in-chart {min-height:max(220px, calc(100svh - 110px));}
+	}
 	/* the colour reset above (needed: the shell paints section / td #333) also beats class colours, so restate the muted ones */
 	#in .in-legend, #in .tu-note, #in .in-t small, #in .tu-stat__label {color:var(--in-muted);}
 	#in .tu-stat__value {color:var(--in-ink);}
@@ -135,6 +140,14 @@ body.in-col-resizing {cursor:col-resize;user-select:none;-webkit-user-select:non
 	body.dark-mode #in .in-star {color:#ffc94d;}
 	#in .in-xc-v, #in .in-xc-l {font-size:0.86em;}
 	#in .in-xc-e {font-size:0.85em;color:var(--in-bad);margin-top:0.3em;}
+	/* overview card */
+	.in-h {font-size:1.25em;margin:0.2em 0 0.6em;}
+	#in {--ov-phone:#1d6fd1;--ov-ext:#7048e8;--ov-press:#c2410c;--ov-file:#5f6b7a;}
+	body.dark-mode #in.tu {--ov-phone:#6ea8fe;--ov-ext:#b197fc;--ov-press:#ff922b;--ov-file:#a3adb9;}
+	#in .in-ov {grid-template-columns:repeat(auto-fit,minmax(min(100%,17em),1fr));}
+	#in .in-ov .in-xc-h {font-size:0.86em;margin-top:0.35em;color:var(--in-muted);}
+	#in .in-ov .in-xc-u2 {font-size:0.92em;margin-top:0.15em;}
+	#in .in-lg svg {vertical-align:middle;margin-right:0.35em;}
 	#in .in-dk-p {display:flex;flex-wrap:wrap;gap:0.1em 0.9em;font-size:0.92em;margin-top:0.3em;}
 	.in-xchart {height:220px;}
 
