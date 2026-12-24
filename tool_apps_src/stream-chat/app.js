@@ -17,7 +17,7 @@
 	var MODE = root.getAttribute('data-mode') || 'page', KEY = 'mes-stream-chat:v1', FKEY = 'mes-stream-chat:feat';
 	var Q = {}; try { new URLSearchParams(location.search).forEach(function (v, k) { Q[k] = v; }); } catch (e) {}
 	var S = { yt: 'UCmYl-9bhOOotXaNpS-liNiQ, UCUUBq1GPBvvGNz7dpgO14Ow', tw: 'matheasysolutions', od: '@mestruth:9', rm: '', ts: '', bc: '', on: { yt: true, tw: true, od: true, rm: true, ts: true, bc: true }, show: { yt: true, tw: true, od: true, rm: true, ts: true, bc: true },
-		paidOnly: false, block: [], words: '', size: 1, avatars: true, times: false, ding: true, setup: MODE === 'page', bare: false,
+		paidOnly: false, block: [], blkOpen: false, words: '', size: 1, avatars: true, times: false, ding: true, setup: MODE === 'page', bare: false,
 		/* tmode = what each message shows: both (clock + time ago) | ago | clock | off. snd / notify = which new messages make a sound /
 		   a desktop notice: off | paid | first | all (C.wants). auto* = pop new messages on the OBS overlay by themselves. */
 		tmode: 'both', snd: 'paid', flash: true, notify: 'off', auto: false, autoSecs: 8, autoWhat: 'all' };
@@ -552,7 +552,7 @@
 		' <div class="sc-opts"><b>On the OBS overlay</b><label><input type="checkbox" id="sc-o-au"> Pop up new messages by themselves</label><label>which <select class="sc-sel" id="sc-o-aw"><option value="all">Every message</option><option value="first">First-timers + tips</option><option value="paid">Tips only</option></select></label><label>for <select class="sc-sel" id="sc-o-as"><option>4</option><option>6</option><option>8</option><option>10</option><option>15</option><option>20</option><option>30</option></select> seconds each</label></div>',
 		' <p class="sc-hint">Pop-ups go to the overlay paired with this panel, one at a time; a message you click always comes first. Or add <code>?auto=1&amp;secs=8</code> (and <code>&amp;only=paid</code> or <code>&amp;only=first</code>) to the overlay address itself.</p>',
 		' <label class="sc-wordlbl">Hide messages containing (commas between words) <input class="sc-in" id="sc-words" spellcheck="false" placeholder="e.g. streamboo, viewers, followers"></label>',
-		' <div class="sc-blk"><b>Hidden people</b> <span class="sc-hint">(hover a message, or right-click it, and press ⋯ → Hide everything from…)</span><div id="sc-blklist" class="sc-blklist"></div></div>',
+		' <div class="sc-blk"><b>Hidden people<span id="sc-blkn"></span></b> <button type="button" class="sc-btn" id="sc-blktog" aria-controls="sc-blkbody" aria-expanded="false"></button><div id="sc-blkbody"><span class="sc-hint">(hover a message, or right-click it, and press ⋯ → Hide everything from…)</span><div id="sc-blklist" class="sc-blklist"></div></div></div>',
 		'</div>',
 		'<div class="sc-status" id="sc-status" aria-live="polite"></div>',
 		'<div class="sc-feedwrap"><div class="sc-list" id="sc-list" role="log" aria-label="Chat"></div><button type="button" class="sc-newpill" id="sc-newpill" hidden></button></div>',
@@ -605,6 +605,9 @@
 	$('sc-newpill').onclick = function () { pinned = true; toBottom(); };
 	function paintBlock() {
 		var box = $('sc-blklist'); if (!box) return; box.innerHTML = '';
+		/* the names stay out of sight until asked for (S.blkOpen, saved); closing the list does not un-hide anyone */
+		$('sc-blkn').textContent = ' (' + S.block.length + ')'; $('sc-blkbody').hidden = !S.blkOpen;
+		$('sc-blktog').textContent = S.blkOpen ? 'Hide list' : 'Show list'; $('sc-blktog').setAttribute('aria-expanded', String(!!S.blkOpen));
 		if (!S.block.length) { box.appendChild(el('span', 'sc-hint', 'Nobody yet.')); return; }
 		S.block.forEach(function (b, i) {
 			var row = el('span', 'sc-blkrow'); row.appendChild(badge(b.p)); row.appendChild(document.createTextNode(' ' + b.n + ' '));
@@ -612,6 +615,7 @@
 			row.appendChild(u); box.appendChild(row);
 		});
 	}
+	$('sc-blktog').onclick = function () { S.blkOpen = !S.blkOpen; save(); paintBlock(); };
 	$('sc-words').addEventListener('change', function () { S.words = this.value.trim(); save(); redraw(); });
 	/* these apply at once (no reconnect needed) */
 	$('sc-o-tm').onchange = function () { S.tmode = this.value; save(); redraw(); };

@@ -1178,7 +1178,7 @@
 },
 "/stream-chat":{
 "added":"2026-10-31",
-"updated":"2026-12-12",
+"updated":"2026-12-23",
 "type":"Tool"
 },
 "/sum-of-integers-calculator":{
