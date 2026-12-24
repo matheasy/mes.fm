@@ -84,6 +84,7 @@
     {"source": "/:k(markup-vs-margin|markup-calculator|margin-calculator|markup-and-margin)", "destination": "/percentagecalculator/markup-vs-margin", "permanent": true},
     {"source": "/:k(percentage-points|percentage-point|percent-vs-percentage-points)", "destination": "/percentagecalculator/percentage-points", "permanent": true},
     {"source": "/:k(tip-percentage|tip-percent)", "destination": "/percentagecalculator/tip-percentage", "permanent": true},
+    {"source": "/:k(hst|hst-calculator|add-hst|times-1-13|13-percent-tax)", "destination": "/percentagecalculator/add-13-percent-tax", "permanent": true},
     {"source": "/:k(average-percentage|average-percent|weighted-percentage)", "destination": "/percentagecalculator/average-percentage", "permanent": true},
     {"source": "/:k(grade-percentage|score-percentage|test-score-percentage)", "destination": "/percentagecalculator/grade-percentage", "permanent": true},
     {"source": "/:k(percent|percentage|percentage-calculator|percent-calculator|percentcalculator|percentages|percentage-calc)", "destination": "/percentagecalculator", "permanent": true},

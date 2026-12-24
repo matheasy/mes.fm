@@ -445,7 +445,38 @@ GUIDES.append(dict(   # 2026-12-12, /edits 4e8c57bbc321: a reader asked "if 13 i
     see=[("/percentagecalculator/x-is-what-percent-of-y", "X is what percent of Y"), ("/percentagecalculator/percent-increase-calculator", "Percent change")],
 ))
 
-KIND_JS = {"of", "whatpct", "change", "diff", "reverse", "discount", "pofp", "frac", "markup", "points", "tip", "avgpct", "grade", "between"}
+HST_AMOUNTS = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100, 110, 120, 125, 130, 140, 150, 160, 175, 180, 200, 225, 250, 300, 350, 400, 450, 500, 600, 700, 750, 800, 900, 1000, 1200, 1500, 2000]
+
+
+def ex_tax(p, t):
+    tax = p * t / 100
+    return ("%s × %s?" % (fmt(p), fmt(1 + t / 100)),
+            "%s × %s = <b>%s</b>, which is %s plus %s%% (%s)." % (fmt(p), fmt(1 + t / 100), money2(p + tax), fmt(p), fmt(t), money2(tax)), 9, p, t)
+
+
+GUIDES.append(dict(   # 2026-12-23, /edits 76c459b7550b: Search Console shows many "120*1.13", "65*1.13" searches = adding 13% tax. ONE page with a table, not one thin page per number.
+    slug="add-13-percent-tax", tab="Add 13% tax (× 1.13)", kind="tax", eq=9, extra=True,
+    title="× 1.13 Calculator: Add 13% Tax (Ontario HST)",
+    h1="Multiply by 1.13: Add 13% Tax (HST)",
+    desc="Multiplying by 1.13 adds 13%, like Ontario HST: 120 × 1.13 = 135.60, 65 × 1.13 = 73.45, 90 × 1.13 = 101.70. Table of amounts and a calculator for any tax rate.",
+    labels=("Price before tax", "Tax %"), default=(120, 13),
+    intro="Multiplying a price by 1.13 adds 13% to it, the harmonized sales tax (HST) in Ontario, Canada. Type any price here, change the rate if yours is different, or look the amount up in the table.",
+    answer="<b>Total = price × 1.13</b>, and the tax alone is price × 0.13. Example: 120 × 1.13 = <b>135.60</b> ($120 plus $15.60 HST). To go back from a total that includes the tax, divide by 1.13.",
+    formula="Total = Price × (1 + Tax% ÷ 100) = Price × 1.13",
+    steps=["Turn the tax rate into a decimal: 13% = 0.13.",
+           "Add 1 for the price itself: 1 + 0.13 = 1.13.",
+           "Multiply the price by it: 120 × 1.13 = 135.60. The tax is the difference, 15.60."],
+    table=HST_AMOUNTS,
+    examples=[ex_tax(120, 13), ex_tax(65, 13), ex_tax(90, 13), ex_tax(50, 13), ex_tax(45, 13), ex_tax(29.99, 13), ex_tax(100, 15)],
+    faq=[("What is 120 times 1.13?", "135.60. It is $120 plus 13% tax: 120 × 0.13 = 15.60, and 120 + 15.60 = 135.60."),
+         ("Why multiply by 1.13?", "The 1 keeps the whole price and the 0.13 adds 13% of it, so one multiplication gives the price with tax. For 5% use 1.05, for 15% use 1.15."),
+         ("How do I take 13% HST off a total?", "Divide by 1.13; do not subtract 13%. A total of $113 was 113 ÷ 1.13 = $100 before tax, while 113 minus 13% would wrongly give $98.31."),
+         ("How do I add 13% in my head?", "Take 10%, then 3% (three times 1%). For $60: 6 + 1.80 = 7.80, so the total is $67.80."),
+         ("Who pays 13%?", "Ontario charges 13% HST on most goods and services. Other provinces have other rates, and some goods are taxed less or not at all. Our VAT, GST and HST calculator has the rates of many countries.")],
+    see=[("/vatcalculator", "VAT, GST and HST calculator (add or remove tax)"), ("/percentagecalculator/reverse-percentage-calculator", "Find the price before the percent"), ("/percentagecalculator/discount-calculator", "Discount")],
+))
+
+KIND_JS = {"tax", "of", "whatpct", "change", "diff", "reverse", "discount", "pofp", "frac", "markup", "points", "tip", "avgpct", "grade", "between"}
 RELATED_TOOLS = [("/tip-calculator", "Tip calculator"), ("/vatcalculator", "VAT calculator"),
                  ("/gradecalculator", "Grade calculator"), ("/compound-interest-calculator", "Compound interest calculator")]
 
@@ -516,7 +547,8 @@ html body.dark-mode .pcg-row input {background:#1f1f1f;color:#eee;border-color:#
 html body.dark-mode .pcg-more a {color:#9fcbf2;border-color:#4a5868;}
 html body.dark-mode .pcg-more a:hover {background:#2f3b48;}
 html body.dark-mode .pcg-more a[aria-current] {background:#1479c7;color:#fff !important;}
-html body.dark-mode .pcg-ex {border-color:#3a3a3a;}
+html body.dark-mode .pcg-ex {border-color:#3a3a3a;color:#e0e0e0;}
+html body.dark-mode .pcg-cta, html body.dark-mode .pcg-row label {color:#e0e0e0;}
 .pcg-tabs--more {align-items:center;margin-top:-0.4em;}
 .pcg-more-l {font-size:0.85em;color:#555;font-weight:700;}
 html body.dark-mode .pcg-more-l {color:#c8c8c8;}
@@ -525,6 +557,14 @@ html body.dark-mode .pcg-more-l {color:#c8c8c8;}
 [dir=rtl] .pcg-steps-list {margin:0.4em 1.6em 0.4em 0;}
 [dir=rtl] .pcg-li {text-align:right;}
 [dir=rtl] .pcg-row input {direction:ltr;text-align:right;}
+.pcg-tbl {display:grid;grid-template-columns:repeat(auto-fill,minmax(11.5em,1fr));gap:0.35em;margin:0.6em 0;}
+.pcg-tbl a {display:flex;justify-content:space-between;gap:0.6em;padding:0.45em 0.7em;border:1px solid #dde6ef;border-radius:0.35em;color:#333;text-decoration:none;}
+.pcg-tbl a:hover {background:#eef6fd;}
+.pcg-tbl span {color:inherit;}
+.pcg-tbl b {color:#0b4f88;}
+html body.dark-mode .pcg-tbl a {color:#e6e6e6;border-color:#3a3a3a;}
+html body.dark-mode .pcg-tbl a:hover {background:#2f3b48;}
+html body.dark-mode .pcg-tbl b {color:#9fcbf2;}
 /* 2026-12-04: chart (js/pc-kit.js), chart toggle + Fill window row, and Fill window itself */
 .pcg-row .pck-w {display:block;width:100%;}
 .pcg-chart {margin:0.7em 0 0.2em;}
@@ -714,6 +754,9 @@ def body(C, G, g, urls):
     out.append('<div class="box-border"><h2 class="header2 header2--top">%s</h2><p class="pcg-formula">%s</p><ol class="pcg-steps-list">%s</ol>%s</div>'
                % (U["formula"], e(g["formula"]), "".join("<li>%s</li>" % e(s) for s in g["steps"]),
                   ('<p class="pcg-note">See also: %s</p>' % " &middot; ".join('<a class="link" href="%s">%s</a>' % (u, e(x)) for u, x in g["see"])) if g.get("see") else ""))
+    if g.get("table"):
+        out.append('<div class="box-border"><h2 class="header2 header2--top">Table: amount &times; 1.13</h2><div class="pcg-tbl">%s</div></div>'
+                   % "".join('<a href="%s"><span>%s &times; 1.13</span> <b>%s</b></a>' % (deep2(M, 9, n, 13), fmt(n), money2(n * 1.13)) for n in g["table"]))
     exs = ['<div class="pcg-ex"><b>%s</b> %s <a href="%s">%s</a></div>' % (e(q), how, deep2(M, eq, xa, xb), U["open_short"]) for q, how, eq, xa, xb in g["examples"]]
     out.append('<div class="box-border"><h2 class="header2 header2--top">%s</h2>%s</div>' % (U["examples"], "".join(exs)))
     out.append('<div class="box-border pcg-faq"><h2 class="header2 header2--top">%s</h2>%s</div>'
@@ -778,7 +821,7 @@ def build(shell, code, g):
     rep(r"</head>", CSS + alt_head + jsonld(C, g, url) + "</head>")
     rep(r'<h1 class="page-title">.*?</div>(?=\s*<!-- PC \(Responsive/Rectangle\) Matched Content -->)',
         '<h1 class="page-title"%s>%s</h1>%s' % (' dir="rtl"' if C.get("rtl") else "", e(g["h1"]), body(C, G, g, urls)), 1, re.S)
-    h = h.replace("<!-- /MES-BOTTOM-AD-JS --></body>", '<!-- /MES-BOTTOM-AD-JS -->%s<script src="/percentagecalculator/js/pc-kit.js?v=8" defer></script><script src="/percentagecalculator/js/guides.js?v=6" defer></script></body>' % js, 1)
+    h = h.replace("<!-- /MES-BOTTOM-AD-JS --></body>", '<!-- /MES-BOTTOM-AD-JS -->%s<script src="/percentagecalculator/js/pc-kit.js?v=8" defer></script><script src="/percentagecalculator/js/guides.js?v=7" defer></script></body>' % js, 1)
     assert "guides.js" in h
     h = h.replace("<!DOCTYPE html>", "<!DOCTYPE html><!-- GENERATED by build_percentage_guides.py: do not edit by hand -->", 1)
     return h

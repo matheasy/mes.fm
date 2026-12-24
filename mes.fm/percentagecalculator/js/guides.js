@@ -71,6 +71,10 @@
 			var tip = b * t / 100;
 			return ['Tip ' + m2(tip) + '  ·  total ' + m2(b + tip), f(b) + ' × ' + f(t) + ' ÷ 100 = ' + m2(tip) + ';  ' + f(b) + ' + ' + m2(tip) + ' = ' + m2(b + tip)];
 		},
+		tax: function (p, t) {                  // a price plus sales tax (add-13-percent-tax)
+			var x = p * t / 100;
+			return [m2(p + x) + '  ·  tax ' + m2(x), f(p) + ' × ' + f(1 + t / 100) + ' = ' + m2(p + x) + ';  ' + f(p) + ' × ' + f(t / 100) + ' = ' + m2(x)];
+		},
 		avgpct: function (ps, ns) {
 			if (!ns.length) ns = ps.map(function () { return 1; });
 			var cs = ps.map(function (p, i) { return p * ns[i] / 100; }), sc = sum(cs), sn = sum(ns);
@@ -105,7 +109,7 @@
 		whatpct: [1, function (a, b) { return [a, b]; }, [0, 1]], grade: [1, function (a, b) { return [a, b]; }, [0, 1]],
 		change: [4, function (a, b) { return [a, b]; }, [0, 1]], markup: [4, function (a, b) { return [a, b]; }, [0, 1]], points: [4, function (a, b) { return [a, b]; }, [0, 1]],
 		diff: [5, function (a, b) { return [a, b]; }, [0, 1]], reverse: [8, function (a, b) { return [a, b]; }, [0, 1]],
-		discount: [10, function (a, b) { return [a, b]; }, [0, 1]], tip: [9, function (a, b) { return [a, b]; }, [0, 1]],
+		discount: [10, function (a, b) { return [a, b]; }, [0, 1]], tip: [9, function (a, b) { return [a, b]; }, [0, 1]], tax: [9, function (a, b) { return [a, b]; }, [0, 1]],
 		frac: [2, function (a) { return [a, 100]; }, [0, -1]]
 	};
 	var CKEY = 'mes-percentagecalculator:charts';   // "Hide chart" is shared with the main calculator's "Hide charts"
