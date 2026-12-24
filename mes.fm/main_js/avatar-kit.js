@@ -155,13 +155,13 @@ function list() { return store().list.filter(function (x) { return x && x.av; })
 function useCode(code) { var a = decode(code); if (!a) return null; var s = store(), id = "p" + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36); s.list.unshift({ id: id, t: Date.now(), av: a }); s.cur = id; put(s); return a; }
 
 /* ---------- drawing helpers. Doll units: x 0 = middle, y 0 = top of the head, 178 = chin, ~715 = soles (adult) ---------- */
-var C = null, LW = 2.6, SCALE = 1;      // the canvas context in use, outline width
+var C = null, LW0 = 1.5, LW = LW0, SCALE = 1;      // the canvas context in use, outline width
 function mix(a, b, t) { var p = rgb3(a), q = rgb3(b); return hex3(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t); }
 function dk(c, t) { return mix(c, "#3b1626", t == null ? .22 : t); }
 function lt(c, t) { return mix(c, "#ffffff", t == null ? .25 : t); }
 function al(c, a) { var p = rgb3(c); return "rgba(" + p[0] + "," + p[1] + "," + p[2] + "," + a + ")"; }
 function lum(c) { var p = rgb3(c); return (p[0] * .299 + p[1] * .587 + p[2] * .114) / 255; }
-function ln(c) { return mix(mix(c, "#5a2a12", .45), "#2a0f1c", .42); }                       // outline colour that suits a fill
+function ln(c) { return mix(mix(c, "#5a2a12", .3), "#2a0f1c", .3); }                       // outline colour that suits a fill
 function rnd(seed) { var s = seed * 9301 + 49297; return function () { s = (s * 9301 + 49297) % 233280; return s / 233280; }; }
 var PARSED = {}, PN = 0;
 function parse(d) {
@@ -191,21 +191,71 @@ function line(d, c, w, cap) { P(d); C.strokeStyle = c; C.lineWidth = w || LW; C.
 function clip(d, fn) { C.save(); P(d); C.clip(); fn(); C.restore(); }
 function at(x, y, r, s, fn) { C.save(); C.translate(x, y); if (r) C.rotate(r); if (s != null && s !== 1) { if (s.length) C.scale(s[0], s[1]); else C.scale(s, s); } fn(); C.restore(); }
 function both(fn) { fn(1); C.save(); C.scale(-1, 1); fn(-1); C.restore(); }
-function hg(x0, x1, c, d) { var g = C.createLinearGradient(x0, 0, x1, 0), e = dk(c, d || .2); g.addColorStop(0, e); g.addColorStop(.28, c); g.addColorStop(.6, lt(c, .07)); g.addColorStop(1, e); return g; }
+function hg(x0, x1, c, d) { var g = C.createLinearGradient(x0, 0, x1, 0); d = d || .2; g.addColorStop(0, shd(c, d * .8)); g.addColorStop(.16, c); g.addColorStop(.36, lt(c, .05 + .13 * (1 - lum(c)) + d * .3)); g.addColorStop(.6, c); g.addColorStop(1, shd(c, .1 + d * 1.35)); return g; }      // a round thing lit from the left
 function vg(y0, y1, a, b) { var g = C.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, a); g.addColorStop(1, b); return g; }
 function rg(x, y, r, a, b, r0) { var g = C.createRadialGradient(x, y, r0 || 0, x, y, r); g.addColorStop(0, a); g.addColorStop(1, b); return g; }
+/* The rounded, lit look (2026-12-24): every shape gets a band of light on its upper left and shade on its lower right, both soft, so it
+   reads as a solid thing instead of a flat sticker. The light is the blurred shadow of the area AROUND the shape falling into it, so it
+   follows any outline. The light always comes from the upper left, also in mirrored parts. Shapes smaller than a few pixels skip it. */
+var BOX = {}, BN = 0;
+function bounds(d) {
+  var b = BOX[d]; if (b) return b; b = [1e9, 1e9, -1e9, -1e9]; function g(x, y) { if (x < b[0]) b[0] = x; if (y < b[1]) b[1] = y; if (x > b[2]) b[2] = x; if (y > b[3]) b[3] = y; }
+  parse(d).forEach(function (a) { if (a[0] === "E") g(a[1] - a[3], a[2] - a[4]), g(a[1] + a[3], a[2] + a[4]); else if (a[0] === "R") g(a[1], a[2]), g(a[1] + a[3], a[2] + a[4]); else for (var i = 1; i < a.length; i += 2) g(a[i], a[i + 1]); });
+  if (++BN > 4000) { BOX = {}; BN = 0; } return (BOX[d] = b);
+}
+function shd(c, t) { var p = rgb3(c), g = lum(c) * 255 * .12; t = 1 - t; return mix(hex3(Math.max(0, p[0] * 1.12 - g) * t, Math.max(0, p[1] * 1.12 - g) * t, Math.max(0, p[2] * 1.12 - g) * t), "#4a1a5c", .1); }      // a shade that keeps its colour (skin, pink and yellow do not go grey)
+var SCR = [], RIMS = [[.5, .56, .8], [-.55, -.5, 1.9], [0, 0, .55]];
+// kept in plain memory (willReadFrequently): on the graphics chip the Android emulator's WebView 149 did not wipe a used sheet, so a boy got the pigtails of the girl drawn before him
+function scratch(i, w, h) { var c = SCR[i]; if (!c) { c = SCR[i] = document.createElement("canvas"); } if (c.width < w || c.height < h) { c.width = Math.max(c.width, w); c.height = Math.max(c.height, h); } var x = c.getContext("2d", { willReadFrequently: true }); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = "source-over"; x.clearRect(0, 0, w + 1, h + 1); return x; }
+// ds = one path, or several that count as one body
+function puff(ds, c, k) {
+  if (!C.getTransform || typeof document === "undefined") return; if (typeof ds === "string") ds = [ds]; var T = C.getTransform(), S = T ? Math.sqrt(Math.abs(T.a * T.d - T.b * T.c)) : 0, b = [1e9, 1e9, -1e9, -1e9], sm = 1e9, L = lum(c), i; k = k || 1;
+  ds.forEach(function (d) { var q = bounds(d); b = [Math.min(b[0], q[0]), Math.min(b[1], q[1]), Math.max(b[2], q[2]), Math.max(b[3], q[3])]; sm = Math.min(sm, Math.max(q[2] - q[0], 0), Math.max(q[3] - q[1], 0)); }); if (ds.length > 1) sm = Math.max(sm, Math.min(b[2] - b[0], b[3] - b[1]) * .4);
+  var q = Math.max(2, Math.min(24, sm * .3)) * S; if (!(q >= 1.6)) return;
+  // the part of the canvas it covers, in device pixels
+  var xs = [], ys = []; [[0, 1], [2, 1], [0, 3], [2, 3]].forEach(function (p) { xs.push(b[p[0]] * T.a + b[p[1]] * T.c + T.e); ys.push(b[p[0]] * T.b + b[p[1]] * T.d + T.f); });
+  var cw = C.canvas ? C.canvas.width : 4096, ch = C.canvas ? C.canvas.height : 4096, x0 = Math.floor(Math.max(-q * 3, Math.min.apply(0, xs))) - 2, y0 = Math.floor(Math.max(-q * 3, Math.min.apply(0, ys))) - 2, w = Math.ceil(Math.min(cw + q * 3, Math.max.apply(0, xs))) + 3 - x0, h = Math.ceil(Math.min(ch + q * 3, Math.max.apply(0, ys))) + 3 - y0; if (w < 4 || h < 4 || w > 5000 || h > 5000) return;
+  // big shapes: the soft light is worked out at half size (four times less work, no difference to see: the outline covers the edge)
+  var z = q > 9 ? .5 : 1, w1 = w, h1 = h; if (z < 1) { q *= z; w = Math.ceil(w * z); h = Math.ceil(h * z); }
+  var m = Math.ceil(q * 3) + 2, W = w + 2 * m, H = h + 2 * m, A0 = scratch(0, W, H), A1 = scratch(1, W, H), keep = C, col = [al(lt(c, .55), (L > .85 ? .8 : .3 + .3 * L) * k), al(shd(c, .46), (L > .8 ? .36 : .62) * k), al(shd(c, .55), .26 * k)];
+  // A0 = everything that is not the shape; A1 = its three blurred shadows, cut to the shape
+  A0.fillStyle = "#000"; A0.fillRect(0, 0, W, H); A0.globalCompositeOperation = "destination-out"; A0.setTransform(T.a * z, T.b * z, T.c * z, T.d * z, (T.e - x0) * z + m, (T.f - y0) * z + m); C = A0; for (i = 0; i < ds.length; i++) { P(ds[i]); C.fill(); } C = keep;
+  A1.save(); for (i = 0; i < (q / z < 6 ? 2 : 3); i++) { A1.shadowColor = col[i]; A1.shadowOffsetX = RIMS[i][0] * q + 9000; A1.shadowOffsetY = RIMS[i][1] * q; A1.shadowBlur = RIMS[i][2] * q; A1.drawImage(A0.canvas, 0, 0, W, H, -9000, 0, W, H); } A1.restore();
+  A1.globalCompositeOperation = "destination-out"; A1.drawImage(A0.canvas, 0, 0, W, H, 0, 0, W, H);
+  C.save(); C.setTransform(1, 0, 0, 1, 0, 0); C.drawImage(A1.canvas, m, m, w1 * z, h1 * z, x0, y0, w1, h1); C.restore();
+}
+/* A whole figure is drawn on its own see-through sheet first. That is what lets one part throw a soft shadow on the parts under it without
+   any shadow falling on the background (cast), and one light run over everything at the end. b = [left, top, right, bottom] in doll units. */
+var LAYER = 0;
+function layer(b, fn) {
+  if (LAYER || typeof document === "undefined" || !C.getTransform) return fn(); var T = C.getTransform(); if (!T || T.b || T.c) return fn();
+  var cw = C.canvas ? C.canvas.width : 4096, ch = C.canvas ? C.canvas.height : 4096, xa = Math.min(b[0] * T.a, b[2] * T.a) + T.e, xb = Math.max(b[0] * T.a, b[2] * T.a) + T.e, x0 = Math.floor(Math.max(0, xa)), y0 = Math.floor(Math.max(0, b[1] * T.d + T.f)), w = Math.ceil(Math.min(cw, xb)) - x0, h = Math.ceil(Math.min(ch, b[3] * T.d + T.f)) - y0, keep = C; if (w < 1 || h < 1) return;
+  var X = scratch(2, w, h); X.save(); X.setTransform(T.a, 0, 0, T.d, T.e - x0, T.f - y0); C = X; LAYER = 1;
+  try { fn(); C.globalCompositeOperation = "source-atop"; var g = C.createLinearGradient(b[0] * .35, b[1] * .4, b[2] * .5, b[3]); g.addColorStop(0, "rgba(255,248,230,.05)"); g.addColorStop(.42, "rgba(255,248,230,0)"); g.addColorStop(.62, "rgba(48,18,80,0)"); g.addColorStop(1, "rgba(48,18,80,.17)"); C.fillStyle = g; C.fillRect(b[0], b[1], b[2] - b[0], b[3] - b[1]); }
+  finally { X.restore(); C = keep; LAYER = 0; }
+  C.save(); C.setTransform(1, 0, 0, 1, 0, 0); C.drawImage(X.canvas, 0, 0, w, h, x0, y0, w, h); C.restore();
+}
+function cast(ds) {
+  if (!LAYER) return; var T = C.getTransform(), S = Math.sqrt(Math.abs(T.a * T.d - T.b * T.c)); if (S < .22) return; var i, b, z = 0; for (i = 0; i < ds.length; i++) { b = bounds(ds[i]); z = Math.max(z, Math.min(b[2] - b[0], b[3] - b[1])); } if (z < 14) return; z = Math.min(1, z / 40);
+  C.save(); C.globalCompositeOperation = "source-atop"; C.shadowColor = "rgba(44,14,58,.5)"; C.shadowOffsetX = 2.4 * z * S; C.shadowOffsetY = 5.5 * z * S; C.shadowBlur = 11 * z * S; C.fillStyle = "#2c0e3a"; for (i = 0; i < ds.length; i++) { P(ds[i]); C.fill(); } C.restore();
+}
+// a soft pool of light or shade; and the shade one thing casts on the thing below it (call inside a clip of the lower thing)
+function glow(x, y, rx, ry, col, a) { C.save(); C.translate(x, y); C.scale(rx, ry); C.fillStyle = rg(0, 0, 1, al(col, a), al(col, 0)); C.beginPath(); C.arc(0, 0, 1, 0, 6.3); C.fill(); C.restore(); }
 // one shape: fill, soft shading inside, outline
 function sh(d, c, o) {
-  o = o || {}; P(d); C.fillStyle = o.g || c; C.fill();
+  o = o || {}; if (o.p !== 0) cast([d]); P(d); C.fillStyle = o.g || c; C.fill();
   if (o.in) clip(d, o.in);
+  if (o.p !== 0) puff(d, c, o.p);
   if (o.o !== 0) line(d, o.o || ln(c), o.w || LW);
 }
 // several shapes that become one silhouette (no lines where they overlap)
 function uni(ds, c, o) {
-  o = o || {}; var i;
+  o = o || {}; var i; if (o.p !== 0) cast(ds);
   if (o.o !== 0) for (i = 0; i < ds.length; i++) line(ds[i], o.o || ln(c), (o.w || LW) * 2);
-  for (i = 0; i < ds.length; i++) { P(ds[i]); C.fillStyle = o.gs && o.gs[i] || o.g || c; C.fill(); }
-  if (o.in) for (i = 0; i < ds.length; i++) clip(ds[i], function () { o.in(i); });
+  for (i = 0; i < ds.length; i++) { P(ds[i]); C.fillStyle = o.gs && o.gs[i] || o.g || c; C.fill(); if (o.seq) { if (o.in) clip(ds[i], one); puff(ds[i], c, o.p); } }
+  if (o.in && !o.seq) for (i = 0; i < ds.length; i++) clip(ds[i], one);
+  if (o.p !== 0 && !o.seq) puff(ds, c, o.p);
+  function one() { o.in(i); }
 }
 /* a limb: smooth tube through points with a half-width at each, from t0 to t1 (0-1). Returns {d, end:{x,y,a,w}} */
 function limb(ps, ws, t0, t1, ex, o) {
@@ -319,7 +369,7 @@ function skinBody(a, M) {
   });
   C.restore(); neckShade(s);
 }
-function neckShade(s) { clip("M-17 160L17 160L19 197Q0 206 -19 197Z", function () { C.fillStyle = vg(172, 200, al(dk(s, .5), .5), al(dk(s, .5), 0)); C.fillRect(-30, 160, 60, 50); }); }
+function neckShade(s) { clip("M-17 160L17 160L19 197Q0 206 -19 197Z", function () { C.fillStyle = vg(170, 206, al(dk(s, .55), .72), al(dk(s, .5), 0)); C.fillRect(-30, 160, 60, 50); }); }
 function eachArm(M, fn) { [1, -1].forEach(function (d, i) { C.save(); if (d < 0) C.scale(-1, 1); fn(M.arm[i], d, i); C.restore(); }); }
 function holding(a, M, i) { return M.arm[i][2][1] < 260 && !(a.pose === "wave" || a.pose === "star") || M.grip && M.grip[i]; }
 var noArms = false;
@@ -330,7 +380,7 @@ function skinArms(a, M) { if (noArms) return;
     // hand + arm as one silhouette
     var hd = hand(e, M, h), th = thumb(h), up = p[2][1] < 200;
     line(l.d, ln(s), LW * 2); at(e.x, e.y, e.a, [1, up ? -1 : 1], function () { line(hd, ln(s), LW * 2); line(th, ln(s), LW * 2); });
-    fill(l.d, g); at(e.x, e.y, e.a, [1, up ? -1 : 1], function () { fill(hd, s); fill(th, s); if (!h) { line("M30 -4L50 -3", al(ln(s), .45), 1.4); line("M30 1.5L48 2", al(ln(s), .45), 1.4); } else line("M20 -5Q26 0 21 6", al(ln(s), .45), 1.4); });
+    cast([l.d]); fill(l.d, g); puff(l.d, s, .85); at(e.x, e.y, e.a, [1, up ? -1 : 1], function () { fill(hd, s); puff(hd, s, .7); fill(th, s); puff(th, s, .6); if (!h) { line("M30 -4L50 -3", al(ln(s), .45), 1.4); line("M30 1.5L48 2", al(ln(s), .45), 1.4); } else line("M20 -5Q26 0 21 6", al(ln(s), .45), 1.4); });
   });
 }
 function wristAt(M, i) { return limb(M.arm[i], M.aw, 0, 1, 0).end; }
@@ -359,7 +409,7 @@ function drawEye(a, side) {
   // soft socket shade
   C.fillStyle = rg(0, -2, 34, al(dk(sk, .5), .13), al(sk, 0), 8); C.beginPath(); C.ellipse(0, -2, 34, 26, 0, 0, 6.3); C.fill();
   fill(d, "#fffdfb");
-  clip(d, function () {
+  clip(d, function () { C.fillStyle = rg(-4, 2, e[0] * 1.15, "rgba(120,96,140,0)", "rgba(112,84,130,.42)", e[0] * .35); C.fillRect(-40, -40, 80, 80);
     if (st === "spiral") { var z = "M0 0", t; for (t = .3; t < 14; t += .3) z += "L" + (Math.cos(t) * t).toFixed(1) + " " + (Math.sin(t) * t).toFixed(1); line(z, dark, 2); }
     else {
       var g = C.createRadialGradient(ix, iy + r * .5, 1, ix, iy, r); g.addColorStop(0, lt(c, .42)); g.addColorStop(.55, c); g.addColorStop(.86, dk(c, .45)); g.addColorStop(1, dk(c, .8));
@@ -368,7 +418,7 @@ function drawEye(a, side) {
       fill("E" + (ix - r * .34) + " " + (iy - r * .4) + " " + r * .3 + " " + r * .33, "#fff"); fill("E" + (ix + r * .36) + " " + (iy + r * .38) + " " + r * .15 + " " + r * .15, al("#ffffff", .85));
       if (st === "sparkle" || st === "anime") { fill(starD(ix + r * .32, iy - r * .3, r * .34, 4, .3), "#fff"); fill("E" + (ix - r * .3) + " " + (iy + r * .5) + " " + r * .16 + " " + r * .16, "#fff"); }
     }
-    C.fillStyle = vg(-e[1], -e[1] * .15, al("#3b1626", .38), al("#3b1626", 0)); C.fillRect(-30, -30, 60, 30);
+    C.fillStyle = vg(-e[1], -e[1] * .05, al("#3b1626", .5), al("#3b1626", 0)); C.fillRect(-30, -30, 60, 30);
   });
   line("M" + -e[0] * .8 + " 8C" + [-e[0] * .4, e[2] * .98, e[0] * .4, e[2] * 1.12, e[0] * .92, 2 - e[3] * .7].join(" "), al(dark, .5), 1.5);
   // upper lid: thicker towards the outer corner
@@ -396,10 +446,11 @@ function brow(a, side) {
   if (a.brows === "uni") fill("M" + -w * .9 + " " + 3 + "L" + -w * 1.32 + " 5L" + -w * 1.32 + " 1L" + -w * .7 + " -4Z", c);
 }
 function nose(a) {
-  var s = a.skin, l = ln(s), n = a.nose, y = 132, w = { small: 8, button: 9.5, soft: 9, long: 9, wide: 14, snub: 9, straight: 9.5, round: 13, bridge: 11 }[n] || 8, m = a.g === "m" && a.age !== "kid"; if (m) w += 1.5; if (n === "long") y = 137; if (a.age === "kid") { y -= 2; w *= .88; }
+  var s = a.skin, l = mix(ln(s), s, .25), n = a.nose, y = 132, w = { small: 8, button: 9.5, soft: 9, long: 9, wide: 14, snub: 9, straight: 9.5, round: 13, bridge: 11 }[n] || 8, m = a.g === "m" && a.age !== "kid"; if (m) w += 1.5; if (n === "long") y = 137; if (a.age === "kid") { y -= 2; w *= .88; }
   if (n === "dot") { fill("E-3.2 " + y + " 1.8 1.6E3.2 " + y + " 1.8 1.6", al(l, .7)); return; }
-  C.fillStyle = rg(0, y - 3, w * 1.5, al(dk(s, .45), .3), al(s, 0)); C.beginPath(); C.ellipse(0, y - 2, w * 1.5, 11, 0, 0, 6.3); C.fill();
-  C.fillStyle = rg(0, y - 9, 8, al("#ffffff", .2), al("#ffffff", 0)); C.beginPath(); C.ellipse(0, y - 9, 5, 9, 0, 0, 6.3); C.fill();
+  var nd = shd(mix(s, "#ff6a4a", .15), .45), nl = mix(lt(s, .85), "#fff0dc", .4), na = .3 + .32 * lum(s);
+  glow(w * .55, y - 16, w * .85, 24, nd, .24); glow(1, y + 7, w * 1.55, 7, nd, .5); glow(0, y - 3, w * 1.5, 12, nd, .22);      // side of the bridge, shade under the tip
+  glow(0, y - 3, w * 1.02, 8.5, lt(s, .16), .95); both(function () { glow(w * .82, y, w * .5, 5, lt(s, .1), .8); }); glow(-w * .12, y - 20, w * .3, 17, nl, na * .75); glow(-w * .22, y - 6, w * .5, 4.4, nl, na * 1.5);
   line("M" + -w * .5 + " " + (y + 1.5) + "Q0 " + (y + (n === "snub" || n === "button" ? 4 : 6.5)) + " " + w * .5 + " " + (y + 1.5), al(l, .75), 2);
   both(function () { line("M" + w * .92 + " " + (y - 4.5) + "C" + [w * 1.25, y - 1, w * 1.05, y + 3.4, w * .62, y + 2.4].join(" "), al(l, .7), 1.9); });
   if (n === "bridge" || n === "straight" || n === "long" || m) line("M" + w * .62 + " " + (y - 28) + "Q" + w * .3 + " " + (y - 18) + " " + w * .5 + " " + (y - 10), al(l, .28), 2.2);
@@ -544,7 +595,11 @@ function beard(a) {
 function ears(a) { var s = a.skin; both(function () { sh("M64 92C70 82 83 84 82 102C81 118 74 130 65 126Z", s, { g: rg(66, 104, 22, dk(s, .16), s) }); line("M70 97C76 95 77 106 72 116", al(ln(s), .55), 1.9); }); }
 function face(a) {
   var s = a.skin, H = headD(a);
-  sh(H, s, { g: rg(-6, 78, 118, lt(s, .1), dk(s, .1), 20), in: function () { C.fillStyle = vg(140, 186, al(dk(s, .5), 0), al(dk(s, .5), .2)); C.fillRect(-80, 130, 160, 60); C.fillStyle = al(dk(s, .5), .1); P("M72 40C62 90 62 130 30 178L90 178L90 40Z"); C.fill(); } });
+  sh(H, s, { g: rg(-16, 70, 122, lt(s, .13), dk(s, .16), 14), in: function () {
+    var w = shd(mix(s, "#ff6a4a", .12), .42), l = mix(lt(s, .8), "#fff0dc", .5), b = .14 + .2 * lum(s);
+    glow(62, 118, 40, 74, w, .34); glow(-70, 124, 26, 60, w, .2); glow(4, 184, 62, 32, w, .42); glow(-14, 44, 46, 34, l, b * 1.5); glow(-37, 121, 21, 15, l, b); glow(35, 121, 19, 14, l, b * .8); glow(-2, 168, 15, 8, l, b);
+    both(function () { glow(EX, EY - 6, 30, 21, w, .2); });                                    // the eyes sit a little deeper
+  } });
 }
 function features(a) {
   cheeks(a); if (a.mark !== "cat" && a.mark !== "bunny" && a.mark !== "tiger" && a.mark !== "clown" && a.mark !== "dog") marks(a);
@@ -599,9 +654,12 @@ var PARTX = { side: -22, emo: -34, sidem: -34, part: -36, straight: 0 };
 function hairOf(a) { var s = HAIR[a.hair]; if (!s) return null; s = Object.assign({}, s); if (a.fringe !== "auto" && s.f !== "thin") s.f = a.fringe === "none" ? (s.L > 100 && !s.m ? "centre" : "slick") : a.fringe; return s; }
 function hatHides(a) { return { hijab: 2, turban: 2, space: 1, dino: 1, beanie: 1, pom: 1, cap: 1, back: 1, bucket: 1, sun: 1, cowboy: 1, top: 1, fedora: 1, santa: 1, witch: 1, pirate: 1, hard: 1, helmet: 1, chef: 1, viking: 1, grad: 1, beret: 1 }[a.hat] || 0; }
 function hgrad(a, y1) { var c = a.hairC, e = a.hairC2 === a.hairC ? dk(c, .16) : a.hairC2, g = C.createLinearGradient(0, -10, 0, y1); g.addColorStop(0, lt(c, .05)); g.addColorStop(a.hairC2 === c ? .5 : .42, c); g.addColorStop(1, e); return g; }
-function strands(c, list, w) { list.forEach(function (d, i) { line(d, al(i % 3 ? dk(c, .38) : lt(c, .3), i % 3 ? .5 : .55), w || 1.7); }); }
+function strands(c, list, w) { list.forEach(function (d, i) { line(d, al(i % 3 ? dk(c, .42) : lt(c, .4), i % 3 ? .34 : .42), w || 2); }); }
 function outer(v, y) { return "C" + [-68 - v, y - 40, -70 - v, 40, -52 - v * .7, 14 - v * .5].join(" ") + "C" + [-38 - v * .4, -8 - v, -18, -12 - v, 0, -12 - v].join(" ") + "C" + [18, -12 - v, 38 + v * .4, -8 - v, 52 + v * .7, 14 - v * .5].join(" ") + "C" + [70 + v, 40, 68 + v, y - 40, 63, 98].join(" "); }
-function shine(v) { C.save(); C.setLineDash([13, 5, 30, 6, 9, 6, 20, 400]); C.lineDashOffset = -6; line("M" + (-50 - v * .5) + " 40Q" + -34 + " " + (4 - v * .5) + " 2 " + (2 - v * .6) + "Q" + 36 + " " + (4 - v * .5) + " " + (52 + v * .5) + " 42", al("#ffffff", .24), 7, "butt"); C.restore(); }
+function shine(v, c) {      // gloss: a broad soft light on the upper left and a curved band of light, broken into locks
+  var l = lt(c, .6), k = .34 + .26 * lum(c), i; glow(-24, 10 - v * .5, 46, 30, l, k); glow(64 + v, 74, 24, 74, shd(c, .5), .45); glow(-74 - v, 96, 16, 60, shd(c, .5), .3);
+  for (i = -8; i < 9; i++) { var x = i * 6.4 - 4, y = 16 - v * .5 + i * i * .42, h = 7 + ((i * 7 + 70) % 5) * 1.5; at(x, y, i * .085, 1, function () { glow(0, 0, 3.7, h, l, k * (i < 3 ? 1.05 : .6)); }); }
+}
 function bunAt(x, y, r, a, seed) {
   var c = a.hairC; sh(blob(x, y, r * 1.06, 11, seed || 3, .1), c, { g: rg(x - r * .3, y - r * .4, r * 1.6, lt(c, .16), dk(c, .25)), in: function () { strands(c, ["M" + (x - r * .8) + " " + (y + r * .3) + "Q" + x + " " + (y - r * 1.1) + " " + (x + r * .8) + " " + (y + r * .2), "M" + (x - r * .6) + " " + (y + r * .6) + "Q" + (x - r * .1) + " " + (y - r * .5) + " " + (x + r * .6) + " " + (y + r * .5), "M" + (x - r * .3) + " " + (y + r * .8) + "Q" + x + " " + y + " " + (x + r * .5) + " " + (y + r * .8)]); } });
 }
@@ -660,15 +718,15 @@ function hairFront(a) {
     ds += f + smooth(lp, 1).replace(/^M[-\d.]+ [-\d.]+/, "") + smooth(up, 1).replace(/^M[-\d.]+ [-\d.]+/, "") + "C" + [-38 - v * .4, -8 - v, -18, -12 - v, 0, -12 - v].join(" ") + "Z";
   }
   // a little shadow on the forehead
-  clip(headD(a), function () { C.save(); C.translate(0, 5); fill(ds, al(dk(a.skin, .55), .22)); C.restore(); });
-  sh(ds, c, { g: hgrad(a, Math.max(150, L)), in: function () {
+  clip(headD(a), function () { [[9, .1], [6.5, .13], [4, .17]].forEach(function (q) { C.save(); C.translate(q[0] * .35, q[0]); fill(ds, al(dk(a.skin, .6), q[1])); C.restore(); }); });
+  sh(ds, c, { p: .62, g: hgrad(a, Math.max(150, L)), in: function () {
     var z = [], e = Math.max(L, 100), bang = /straight|shortf|bowl|wispy|crop|spike|shag/.test(s.f);
     if (s.rows) for (i = -5; i < 6; i++) line("M" + i * 6 + " 30Q" + i * 10 + " 0 " + i * 13 + " -16", dk(c, .5), 3);
     else if (bang) for (i = -6; i < 7; i++) z.push("M" + i * 2 + " " + (-8 - v) + "Q" + i * 9 + " 20 " + i * 9.2 + " 76");
     else if (s.f === "slick" || s.f === "quiff" || s.f === "cloudf") for (i = -6; i < 7; i++) z.push("M" + i * 9.6 + " " + (28 + i * i * 1.5) + "Q" + i * 9 + " " + (6 + i * i * .5) + " " + i * 5 + " " + (-12 - v));
     else for (i = 0; i < 6; i++) { z.push("M" + px + " " + (10 - i * 3) + "C" + [px + 20 + i * 4, 18 - i * 3, 60 + i * 2, 50 - i * 6, 64 + i * 2.6, 104].join(" ")); z.push("M" + px + " " + (10 - i * 3) + "C" + [px - 18 - i * 4, 18 - i * 3, -60 - i * 2, 50 - i * 6, -64 - i * 2.6, 104].join(" ")); }
     if (lock && !s.curl) for (i = 0; i < 5; i++) { var h = function (d) { return smooth([[d * (65 + i * 2.6), 100], [d * (60 + i * 4.6 + (s.w ? 4 : 0)), 100 + (e - 100) * .33], [d * (54 + i * 6 - (s.w ? 4 : 0)), 100 + (e - 100) * .66], [d * (50 + i * 6), e]], 1); }; z.push(h(1), h(-1)); }
-    strands(c, z); if (!s.rows) shine(v);
+    strands(c, z); if (!s.rows) shine(v, c);
   } });
   if (/centre|side|part|emo/.test(s.f) && !hid) line("M" + px + " 18Q" + px * .9 + " 4 " + px * .7 + " " + (-10 - v * .9), al(dk(c, .55), .75), 2);
   if (s.f === "curlyf") cloud([[-48, 40], [-28, 44], [-8, 46], [12, 46], [32, 44], [50, 40], [-38, 22], [-14, 24], [12, 24], [38, 22]], 14, a, 120);
@@ -679,7 +737,7 @@ function tops(a, s, hid, under) {
   var c = a.hairC, i, p; if (hid) return;
   switch (s.top) {
     case "quiff": sh("M-50 34C-64 8 -44 -18 -14 -24C16 -36 52 -26 56 4C58 18 54 28 48 34C30 22 -20 20 -50 34Z", c, { g: hgrad(a, 60), in: function () { strands(c, [0, 1, 2, 3, 4, 5].map(function (i) { return "M" + (-42 + i * 15) + " 30C" + (-50 + i * 17) + " 0 " + (-20 + i * 14) + " -20 " + (4 + i * 11) + " -30"; })); } }); break;
-    case "sweep": sh("M-56 40C-66 10 -42 -14 -10 -18C30 -24 66 -10 64 30C62 44 58 48 54 52C40 34 0 26 -56 40Z", c, { g: hgrad(a, 60), in: function () { strands(c, [0, 1, 2, 3, 4, 5, 6].map(function (i) { return "M-52 " + (36 - i * 7) + "C-20 " + (6 - i * 5) + " 30 " + (4 - i * 4) + " 62 " + (44 - i * 9); })); shine(0); } }); break;
+    case "sweep": sh("M-56 40C-66 10 -42 -14 -10 -18C30 -24 66 -10 64 30C62 44 58 48 54 52C40 34 0 26 -56 40Z", c, { g: hgrad(a, 60), in: function () { strands(c, [0, 1, 2, 3, 4, 5, 6].map(function (i) { return "M-52 " + (36 - i * 7) + "C-20 " + (6 - i * 5) + " 30 " + (4 - i * 4) + " 62 " + (44 - i * 9); })); shine(0, c); } }); break;
     case "spikes": p = "M-66 60"; [[-84, 22], [-56, 22], [-66, -14], [-38, 0], [-36, -34], [-14, -10], [2, -42], [14, -12], [38, -34], [40, -1], [68, -14], [57, 22], [84, 24], [66, 60]].forEach(function (q) { p += "L" + q[0] + " " + q[1]; }); sh(p + "Q0 10 -66 60Z", c, { g: hgrad(a, 60) }); break;
     case "curls": p = []; for (i = 0; i < 7; i++) p.push([-48 + i * 16, 18 - Math.sin(i / 6 * 3.14) * 6]); for (i = 0; i < 6; i++) p.push([-40 + i * 16, 0 - Math.sin(i / 5 * 3.14) * 7]); for (i = 0; i < 4; i++) p.push([-24 + i * 16, -16]); cloud(p, 12.5, a, 60); break;
     case "mohawk": p = "M-15 34"; [[-20, 6], [-24, -22], [-14, -18], [-14, -44], [-3, -30], [0, -56], [5, -30], [16, -44], [14, -18], [25, -22], [20, 6], [15, 34]].forEach(function (q) { p += "L" + q[0] + " " + q[1]; }); sh(p + "Q0 40 -15 34Z", c, { g: vg(-56, 34, a.hairC2, c) }); break;
@@ -718,7 +776,7 @@ function garment(a, M, t, c, c2, p, o) {
   o = o || {}; p = t.pat && p === "plain" ? t.pat : p; var body = topD(M, t), ds = [], gs = [], arms = [], y1 = t.hem + 10, sc = t.sleeveC || (t.sc ? c2 : c);
   if (t.sl) M.arm.forEach(function (z, i) { var l = sleeve(M, i, t.sl, t.se); arms[i] = l; });
   function sl(i) { return i ? mir(arms[i].d) : arms[i].d; }
-  if (arms.length && sc === c) { ds = [sl(0), sl(1), body]; uni(ds, c, { gs: [hg(M.sh - 20, M.sh + 50, c, .17), hg(-M.sh - 50, -M.sh + 20, c, .17), hg(-M.hp - 8, M.hp + 8, c, .17)], in: function (k) { pat(p, c, c2, 180, y1); if (k === 2) folds(M, t, c); } }); }
+  if (arms.length && sc === c) { ds = [sl(0), sl(1), body]; uni(ds, c, { seq: 1, gs: [hg(M.sh - 20, M.sh + 50, c, .17), hg(-M.sh - 50, -M.sh + 20, c, .17), hg(-M.hp - 8, M.hp + 8, c, .17)], in: function (k) { pat(p, c, c2, 180, y1); if (k === 2) folds(M, t, c); } }); }
   else { if (arms.length) uni([sl(0), sl(1)], sc, { in: function () { if (!t.sleeveC) pat("plain", sc, c); } }); sh(body, c, { g: hg(-M.hp - 8, M.hp + 8, c, .17), in: function () { pat(p, c, c2, 180, y1); folds(M, t, c); } }); }
   if (arms.length && sc === c) both(function (d) { line("M" + (M.ch + (t.e || 0)) + " 264Q" + (M.ch + (t.e || 0) - 1) + " 246 " + (M.sh + 1) + " 232", al(ln(c), .75), 2); });
   details(a, M, t, c, c2, arms, o); return arms;
@@ -1295,18 +1353,19 @@ function car(a) {
   }
 }
 /* what the page's village scene may use */
-var K = { P: P, fill: fill, line: line, sh: sh, uni: uni, clip: clip, at: at, both: both, sym: sym, smooth: smooth, limb: limb, hg: hg, vg: vg, rg: rg, dk: dk, lt: lt, al: al, ln: ln, mix: mix, lum: lum, rnd: rnd, pat: pat, txt: txt, flower: flower, fluff: fluff, fluff2: fluff2, starD: starD, heartD: heartD, moonD: moonD, bowT: bowT, pearD: pearD, blob: blob, gem: gem, RB: RB, pet: pet, car: car, doll: doll, soccer: soccer, hoopball: hoopball, teddy: teddy, get ctx() { return C; }, set lw(v) { LW = v; } };
+var K = { P: P, fill: fill, line: line, sh: sh, uni: uni, clip: clip, at: at, both: both, sym: sym, smooth: smooth, limb: limb, hg: hg, vg: vg, rg: rg, dk: dk, lt: lt, al: al, ln: ln, mix: mix, lum: lum, rnd: rnd, pat: pat, txt: txt, flower: flower, fluff: fluff, fluff2: fluff2, starD: starD, heartD: heartD, moonD: moonD, bowT: bowT, pearD: pearD, blob: blob, gem: gem, RB: RB, pet: pet3, car: car3, doll: doll, soccer: soccer, hoopball: hoopball, teddy: teddy, get ctx() { return C; }, set lw(v) { LW = v; } };
 
 /* ---------- the whole doll ---------- */
 var SIT = .66;       // in the wheelchair the legs are drawn shorter from y = 400 down, as seen from the front
-function doll(a, o) {
+function doll(a, o) { layer([-330, -190, 330, 800], function () { doll1(a, o); }); }
+function doll1(a, o) {
   var M = metrics(a), sit = a.extra === "wheel"; M.grip = grips(a);
-  C.save(); LW = 2.6; if (sit && !o.still) C.translate(0, 316 * (1 - SIT) * M.ky);
+  C.save(); LW = LW0; if (sit && !o.still) C.translate(0, 316 * (1 - SIT) * M.ky);
   function lower() { if (!sit) return skinBody(a, M), dress(a, M); var w = M.sh + 1;
     C.save(); C.beginPath(); C.rect(-300, -200, 600, 604); C.clip(); skinBody(a, M); dress(a, M); C.restore();
     C.save(); C.translate(0, 400); C.scale(1, SIT); C.translate(0, -400); C.save(); C.beginPath(); C.rect(-w, 406, 2 * w, 400); C.clip(); skinBody(a, M); C.restore(); C.beginPath(); C.rect(-300, 400, 600, 400); C.clip(); noArms = true; dress(a, M); noArms = false; C.restore();
     C.save(); C.beginPath(); C.rect(-300, 400, 300 - w, 90); C.rect(w, 400, 300 - w, 90); C.clip(); skinArms(a, M); C.restore(); }
-  function body(fn) { C.save(); C.translate(0, 178); C.scale(M.kx, M.ky); C.translate(0, -178); var k = LW; LW = 2.6 / Math.sqrt(M.kx * M.ky); fn(); LW = k; C.restore(); }
+  function body(fn) { C.save(); C.translate(0, 178); C.scale(M.kx, M.ky); C.translate(0, -178); var k = LW; LW = LW0 / Math.sqrt(M.kx * M.ky); fn(); LW = k; C.restore(); }
   body(function () { behind(a, M); }); hatBack(a); hairBack(a);
   body(function () { bagBack(a, M); lower(); });
   ears(a); face(a); features(a); earrings(a); if (!spectacles.under) spectacles(a); hairFront(a); 
@@ -1324,7 +1383,7 @@ function draw(ctx, av, x, y, size, o) {
     ctx.translate(x, y); if (o.round) { ctx.beginPath(); ctx.arc(size / 2, size / 2, size / 2, 0, 6.2832); ctx.clip(); } else if (f || o.bg) { ctx.beginPath(); ctx.rect(0, 0, size, size); ctx.clip(); }
     if (o.bg) backdrop(a, size, o.bg === true ? null : o.bg);
     var V = view(a, o); ctx.scale(size / V.s, size / V.s); ctx.translate(-V.x, -V.y); if (f) o = { still: 1 };
-    if (o.pet && !f && a.pet !== "none") C.save(), C.translate(V.px, V.floor), pet(a), C.restore();
+    if (o.pet && !f && a.pet !== "none") C.save(), C.translate(V.px, V.floor), pet3(a), C.restore();
     doll(a, o);
   } finally { ctx.restore(); C = keep; }
 }
@@ -1336,6 +1395,8 @@ function view(a, o) {      // the square of doll units that is shown
 }
 function topOf(a) { var t = { none: -14, top: -92, witch: -108, santa: -56, party: -86, unicorn: -84, bunny: -94, chef: -88, crown: -54, tiara: -40, halo: -64, cowboy: -54, space: -44, grad: -48, viking: -54, pom: -62, catears: -40, mouse: -52, pirate: -58, fedora: -44, sun: -34, dino: -50, tiara2: 0 }[a.hat]; if (t == null) t = -34; var h = { bun: -62, messybun: -74, bigafro: -80, afro: -50, spacebuns: -42, mohawk: -60, spiky: -46, quiff: -38, curlypig: -46, bubble: -42, pony: -40, halfbun: -50, flat: -48, manbun: -42, curlytop: -34 }[a.hair]; if (h == null) h = -26; return hatHides(a) ? t : Math.min(t, h); }
 
+function pet3(a) { layer([-170, -260, 170, 40], function () { pet(a); }); }
+function car3(a) { layer([-260, -260, 260, 40], function () { car(a); }); }
 /* ---------- one part drawn alone, for the picker's little pictures: the doll cropped to the part ---------- */
 var CROPS = { hair: [-140, -78, 280], fringe: [-84, -22, 168], eyes: [-60, 74, 120, 1], lash: [-60, 74, 120, 1], brows: [-60, 44, 120, 1], nose: [-34, 100, 68, 1], lips: [-34, 120, 68, 1], lipst: [-34, 120, 68, 1], beard: [-90, 82, 180], shadow: [-60, 68, 120, 1], blush: [-84, 8, 168], mark: [-84, 8, 168], face: [-100, -16, 200, 1], glasses: [-84, 22, 168], ear: [-100, 40, 200], neck: [-84, 158, 168, 2], hat: [-120, -104, 240],
   top: [-122, 176, 244, 2], topP: [-122, 176, 244, 2], print: [-66, 210, 132, 2], jersey: [-122, 176, 244, 2], jacket: [-160, 176, 320, 2], bottom: [-170, 372, 340, 2], botP: [-120, 376, 240, 2], shoes: [-72, 584, 144, 2], socks: [-90, 540, 180, 2], wrist: [-136, 356, 96, 2] };
@@ -1346,8 +1407,8 @@ function part(ctx, av, key, x, y, size) {
   C = ctx; ctx.save();
   try {
     ctx.translate(x, y);
-    if (key === "pet" || key === "car") { if (id !== "none") { ctx.translate(size / 2, size * .9); var k = size / (key === "pet" ? 190 : id === "limo" ? 410 : 330); ctx.scale(k, k); LW = 2.6; if (key === "pet") pet(a); else car(a); } return; }
-    if (key === "bottle" || key === "click") { ctx.translate(size / 2, size / 2); ctx.scale(size / 100, size / 100); LW = 2.6; if (id !== "none") { if (key === "bottle") bottle(a, 0, 0, 1); else clicker(a, 0, -28, 1.5); } return; }
+    if (key === "pet" || key === "car") { if (id !== "none") { ctx.translate(size / 2, size * .9); var k = size / (key === "pet" ? 190 : id === "limo" ? 410 : 330); ctx.scale(k, k); LW = LW0; if (key === "pet") pet3(a); else car3(a); } return; }
+    if (key === "bottle" || key === "click") { ctx.translate(size / 2, size / 2); ctx.scale(size / 100, size / 100); LW = LW0; if (id !== "none") { if (key === "bottle") bottle(a, 0, 0, 1); else clicker(a, 0, -28, 1.5); } return; }
     if (!c) return;
     ctx.beginPath(); ctx.rect(0, 0, size, size); ctx.clip(); var M = metrics(a), s = c[2], X = c[0], Y = c[1]; if (c[3] === 2) { Y = 178 + (Y - 178) * M.ky; s *= Math.max(M.kx, M.ky); X *= M.kx; if (key === "shoes" || key === "socks") Y = M.toe + 6 - s; if (key === "wrist") { X = -(M.sh + 34) * M.kx - s / 2; Y = 178 + (412 - 178) * M.ky - s * .55; } }
     if (key !== "jersey" && /^(top|topP|print)$/.test(key)) { a.jersey = "none"; a.jacket = "none"; a.dress = "none"; } if (key === "jersey") { a.jacket = "none"; a.dress = "none"; } if (/^bot/.test(key)) a.dress = "none"; if (/^(eyes|lash|brows|shadow)$/.test(key)) { a.glasses = "none"; a.fringe = "none"; } if (key === "hair" || key === "fringe") { if (hatHides(a)) a.hat = "none"; } if (key === "hat" || key === "jacket" || key === "neck") { if (key !== "hat") { a.bag = "none"; if (HAIR[a.hair] && HAIR[a.hair].L > 200) a.hair = "bun"; } } if (key === "ear" && HAIR[a.hair]) a.hair = "bun", a.hat = "none";
@@ -1356,7 +1417,7 @@ function part(ctx, av, key, x, y, size) {
 }
 var API = { version: 1, KEY: KEY, options: O, fields: F, jerseys: JER, sports: SPORT, defaults: function () { return norm({}); }, normalize: norm, cleanName: cleanName, encode: encode, decode: decode, current: current, list: list, useCode: useCode, store: store, putStore: put,
   backdrop: function (ctx, av, size) { var k = C; C = ctx; ctx.save(); ctx.beginPath(); ctx.rect(0, 0, size, size); ctx.clip(); try { backdrop(norm(av), size, null); } finally { ctx.restore(); C = k; } },
-  draw: draw, part: part, view: view, metrics: metrics, gem: function (ctx, t, x, y, r, c) { var k = C; C = ctx; gem(t, x, y, r, c); C = k; }, scene: function (ctx, fn) { var k = C; C = ctx; ctx.save(); LW = 2.6; try { fn(K); } finally { ctx.restore(); C = k; } }, util: { mix: mix, dk: dk, lt: lt, al: al, lum: lum } };
+  draw: draw, part: part, view: view, metrics: metrics, gem: function (ctx, t, x, y, r, c) { var k = C; C = ctx; gem(t, x, y, r, c); C = k; }, scene: function (ctx, fn) { var k = C; C = ctx; ctx.save(); LW = LW0; try { fn(K); } finally { ctx.restore(); C = k; } }, util: { mix: mix, dk: dk, lt: lt, al: al, lum: lum } };
 
 root.MESAvatar = API;
 if (typeof module !== "undefined" && module.exports) module.exports = API;

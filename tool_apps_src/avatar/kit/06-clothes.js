@@ -23,7 +23,7 @@ function garment(a, M, t, c, c2, p, o) {
   o = o || {}; p = t.pat && p === "plain" ? t.pat : p; var body = topD(M, t), ds = [], gs = [], arms = [], y1 = t.hem + 10, sc = t.sleeveC || (t.sc ? c2 : c);
   if (t.sl) M.arm.forEach(function (z, i) { var l = sleeve(M, i, t.sl, t.se); arms[i] = l; });
   function sl(i) { return i ? mir(arms[i].d) : arms[i].d; }
-  if (arms.length && sc === c) { ds = [sl(0), sl(1), body]; uni(ds, c, { gs: [hg(M.sh - 20, M.sh + 50, c, .17), hg(-M.sh - 50, -M.sh + 20, c, .17), hg(-M.hp - 8, M.hp + 8, c, .17)], in: function (k) { pat(p, c, c2, 180, y1); if (k === 2) folds(M, t, c); } }); }
+  if (arms.length && sc === c) { ds = [sl(0), sl(1), body]; uni(ds, c, { seq: 1, gs: [hg(M.sh - 20, M.sh + 50, c, .17), hg(-M.sh - 50, -M.sh + 20, c, .17), hg(-M.hp - 8, M.hp + 8, c, .17)], in: function (k) { pat(p, c, c2, 180, y1); if (k === 2) folds(M, t, c); } }); }
   else { if (arms.length) uni([sl(0), sl(1)], sc, { in: function () { if (!t.sleeveC) pat("plain", sc, c); } }); sh(body, c, { g: hg(-M.hp - 8, M.hp + 8, c, .17), in: function () { pat(p, c, c2, 180, y1); folds(M, t, c); } }); }
   if (arms.length && sc === c) both(function (d) { line("M" + (M.ch + (t.e || 0)) + " 264Q" + (M.ch + (t.e || 0) - 1) + " 246 " + (M.sh + 1) + " 232", al(ln(c), .75), 2); });
   details(a, M, t, c, c2, arms, o); return arms;

@@ -299,5 +299,14 @@
   // a code or link pasted by the person, or the address of the page
   function readShare(text) { return A.decode(String(text || "").replace(/^.*[#?&]f=/, "")) || A.decode(text); }
 
-  return { SKIN: SKIN, HAIR: HAIR, EYE: EYE, CLOTH: CLOTH, MAKE: MAKE, METAL: METAL, rng: rng, starter: starter, surprise: surprise, nickname: nickname, describe: describe, findFace: findFace, fromPhoto: fromPhoto, uid: uid, W: W, H: H, HORIZON: HORIZON, ROOMW: ROOMW, MAXOBJ: MAXOBJ, cleanVillage: cleanVillage, newVillage: newVillage, newRoom: newRoom, cleanObj: cleanObj, backup: backup, readBackup: readBackup, merge: merge, readShare: readShare };
+  /* the small floating boxes on the picture (name bar, map, arrows): kept as a share of the free room (0 to 1), so they never end up outside it */
+  function c01(v) { return v > 0 ? Math.min(1, v) : 0; }
+  function floatAt(f, W, H, w, h, m) { return { x: Math.round(m + c01(f.x) * Math.max(0, W - w - 2 * m)), y: Math.round(m + c01(f.y) * Math.max(0, H - h - 2 * m)) }; }
+  function floatOf(x, y, W, H, w, h, m) { var a = W - w - 2 * m, b = H - h - 2 * m; return { x: a > 0 ? c01((x - m) / a) : 0, y: b > 0 ? c01((y - m) / b) : 0 }; }
+  function mapWidth(w, W, H, ratio, head) { return Math.round(Math.max(Math.min(118, W - 16), Math.min(W - 16, (H * .62 - head) / ratio, w || (W < 520 ? 138 : 200)))); }
+  // one step of a walk: moves o at most d towards (x, y); true = there
+  function walk(o, x, y, d) { var dx = x - o.x, dy = y - o.y, r = Math.hypot(dx, dy); if (r <= d) { o.x = x; o.y = y; return true; } o.x += dx / r * d; o.y += dy / r * d; return false; }
+  // the left edge of the view so that x stays at least m inside it
+  function follow(vx, vis, w, x, m) { m = Math.min(m, vis / 2); if (x < vx + m) vx = x - m; else if (x > vx + vis - m) vx = x - vis + m; return vis >= w ? (w - vis) / 2 : Math.max(0, Math.min(w - vis, vx)); }
+  return { floatAt: floatAt, floatOf: floatOf, mapWidth: mapWidth, walk: walk, follow: follow, SKIN: SKIN, HAIR: HAIR, EYE: EYE, CLOTH: CLOTH, MAKE: MAKE, METAL: METAL, rng: rng, starter: starter, surprise: surprise, nickname: nickname, describe: describe, findFace: findFace, fromPhoto: fromPhoto, uid: uid, W: W, H: H, HORIZON: HORIZON, ROOMW: ROOMW, MAXOBJ: MAXOBJ, cleanVillage: cleanVillage, newVillage: newVillage, newRoom: newRoom, cleanObj: cleanObj, backup: backup, readBackup: readBackup, merge: merge, readShare: readShare };
 });

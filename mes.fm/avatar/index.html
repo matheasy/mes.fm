@@ -332,7 +332,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#av .av-ib {min-width:40px;padding:0.35em 0.6em;}
 	#av .av-acts .av-b {display:inline-flex;align-items:center;justify-content:center;gap:0.35em;} #av .av-acts i {font-style:normal;color:inherit;} #av .av-acts span {color:inherit;} #av .av-s {display:none;}
 	/* the stage */
-	#av .av-stage {position:relative;height:var(--mes-gh, clamp(430px, 76vh, 860px));border-radius:14px;overflow:hidden;overflow:clip;outline:none;background:radial-gradient(circle at 50% 42%, var(--av-st1), var(--av-st2));touch-action:none;min-width:0;}
+	#av .av-stage {position:relative;height:var(--mes-gh, clamp(430px, 76vh, 860px));border-radius:14px;overflow:hidden;overflow:clip;outline:none;background:radial-gradient(circle at 50% 42%, var(--av-st1), var(--av-st2));touch-action:none;min-width:0;} #av .av-stage.is-pan {touch-action:pan-y;}
 	#av .av-app:not(.mes-pside) > .av-stage {grid-column:1;grid-row:2;} #av .av-app:not(.mes-pside) > .av-panel {grid-column:2;grid-row:2;} #av .av-app:not(.mes-pside) > .mes-hgrip {grid-column:1 / -1;grid-row:3;}
 	#av .av-stage:focus-visible {box-shadow:0 0 0 3px var(--av-on);}
 	#av .av-cv {position:absolute;inset:0;width:100%;height:100%;display:block;}
@@ -346,15 +346,30 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#av .av-cat[aria-pressed="true"] span {background:var(--av-on);color:var(--av-onink);border-color:var(--av-on);}
 	#av .av-arr {position:absolute;top:50%;transform:translateY(-50%);width:52px;height:72px;border-radius:18px;border:2px solid var(--av-lilacb);background:var(--av-lilac);color:var(--av-ink);font-size:40px;line-height:1;cursor:pointer;padding:0 0 8px;font-weight:700;}
 	#av .av-arr:hover {background:var(--av-btnh);} #av .av-arr--l {left:var(--av-al,24%);} #av .av-arr--r {right:var(--av-al,24%);}
-	#av .av-name {position:absolute;left:50%;bottom:10px;transform:translateX(-50%);border:1px solid var(--av-line);background:var(--av-card);color:var(--av-ink);border-radius:999px;padding:0.35em 1em;font-weight:800;font-size:0.95em;cursor:pointer;max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:36px;}
-	#av .av-zoom {position:absolute;left:50%;top:10px;transform:translateX(-50%);display:flex;gap:3px;background:var(--av-card);border:1px solid var(--av-line);border-radius:999px;padding:3px;}
-	#av .av-zoom button {border:0;background:transparent;color:var(--av-sub);font-weight:700;font-size:0.82em;border-radius:999px;min-height:32px;padding:0 0.8em;cursor:pointer;}
+	#av .av-name {flex:0 1 auto;min-width:0;border:0;background:transparent;color:var(--av-ink);border-radius:999px;padding:0 0.6em;font-weight:800;font-size:0.92em;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:32px;}
+	#av .av-name:hover {background:var(--av-btnh);}
+	#av .av-zoom {flex:0 0 auto;display:flex;gap:2px;}
+	/* floating boxes (name bar, map, arrows): app.js places them, a drag on the handle moves them, the last button folds them */
+	#av .av-fl {position:absolute;left:6px;top:6px;z-index:3;background:var(--av-card);border:1px solid var(--av-line);border-radius:18px;color:var(--av-ink);box-shadow:0 3px 14px rgba(30,16,60,0.18);max-width:calc(100% - 12px);box-sizing:border-box;}
+	#av .av-top, #av .av-pad {display:flex;align-items:center;gap:2px;padding:3px;}
+	#av .av-grab, #av .av-fold, #av .av-mapz {flex:0 0 auto;border:0;background:transparent;color:var(--av-sub);cursor:grab;min-width:26px;height:32px;padding:0 5px;font-size:15px;line-height:1;font-weight:800;border-radius:10px;touch-action:none;}
+	#av .av-fold {cursor:pointer;touch-action:manipulation;} #av .av-mapz {cursor:nesw-resize;font-size:17px;}
+	#av .av-grab:hover, #av .av-fold:hover, #av .av-mapz:hover {background:var(--av-btnh);color:var(--av-ink);} #av .av-fl.is-drag .av-grab {cursor:grabbing;} #av .av-fl.is-drag {opacity:0.85;}
+	#av .av-fl button:focus-visible {outline:3px solid var(--av-on);outline-offset:-1px;}
+	#av .av-fl.is-off > :not(.av-fold):not(.av-maph), #av .av-fl.is-off .av-maph > :not(.av-fold) {display:none;}
+	#av .av-fl.is-off .av-fold {min-width:36px;height:32px;font-size:17px;color:var(--av-ink);}
+	#av .av-map {border-radius:14px;overflow:hidden;} #av .av-maph {display:flex;align-items:center;} #av .av-maph .av-grab {flex:1 1 auto;text-align:left;font-size:13px;color:var(--av-ink);white-space:nowrap;} #av .av-map canvas {display:block;cursor:pointer;touch-action:none;}
+	#av .av-go {flex:0 0 auto;width:42px;height:42px;border-radius:12px;border:1px solid var(--av-line);background:var(--av-btn);color:var(--av-ink);font-size:17px;line-height:1;padding:0;cursor:pointer;touch-action:none !important;-webkit-user-select:none;user-select:none;}
+	#av .av-go:hover {background:var(--av-btnh);} #av .av-go.is-on {background:var(--av-on);color:var(--av-onink);}
+	#av .av-zoom button {border:0;background:transparent;color:var(--av-sub);font-weight:700;font-size:0.82em;border-radius:999px;min-height:32px;padding:0 0.7em;cursor:pointer;}
 	#av .av-zoom button[aria-pressed="true"] {background:var(--av-lilac);color:var(--av-ink);}
-	#av .av-tip {position:absolute;left:50%;bottom:58px;transform:translateX(-50%);background:rgba(36,24,58,0.92);color:#ffffff;border-radius:12px;padding:0.5em 0.9em;font-weight:700;font-size:0.92em;width:max-content;max-width:88%;text-align:center;z-index:6;pointer-events:none;}
+	#av .av-tip {position:absolute;left:50%;bottom:5px;transform:translateX(-50%);background:rgba(36,24,58,0.92);color:#ffffff;border-radius:12px;padding:0.3em 0.9em;font-weight:700;font-size:0.88em;line-height:1.3;width:max-content;max-width:96%;text-align:center;z-index:6;pointer-events:none;} #av .av-tip.is-vil {bottom:auto;}
 	#av .av-vtools {position:absolute;left:50%;top:10px;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:4px;background:var(--av-card);border:1px solid var(--av-line);border-radius:16px;padding:5px;width:max-content;max-width:96%;z-index:4;box-shadow:0 6px 22px rgba(30,16,60,0.22);}
 	#av .av-vtools .av-b {min-height:38px;} @media (max-width:420px) {#av .av-vtools .av-b {padding-left:9px;padding-right:9px;}}
+	#av .av-stage.is-small .av-pad:not(.is-off) {display:grid;grid-template-columns:repeat(3,42px);justify-items:center;align-items:center;gap:3px;padding:4px;} #av .av-stage.is-small .av-go[data-d="0,-1"] {grid-area:1 / 2;} #av .av-stage.is-small .av-pad > .av-grab {grid-area:1 / 1;height:42px;width:42px;} #av .av-stage.is-small .av-pad:not(.is-off) > .av-fold {grid-area:1 / 3;height:42px;width:42px;} #av .av-stage.is-small .av-go[data-d="-1,0"] {grid-area:2 / 1;} #av .av-stage.is-small .av-go[data-d="0,1"] {grid-area:2 / 2;} #av .av-stage.is-small .av-go[data-d="1,0"] {grid-area:2 / 3;}
+	#av .av-fl.is-under {opacity:0.45;} #av .av-stage.is-small .av-vtools {flex-wrap:nowrap;gap:3px;padding:4px;top:6px;} #av .av-stage.is-small .av-vtools .av-b {padding-left:8px;padding-right:8px;min-width:0;white-space:nowrap;} #av .av-stage.is-small .av-tip.is-vil {font-size:0.76em;}
 	/* people and friends */
-	#av .av-grid {position:absolute;inset:0;overflow:auto;padding:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;align-content:start;touch-action:pan-y;}
+	#av .av-grid {position:absolute;inset:0;overflow:auto;overscroll-behavior:auto;padding:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;align-content:start;touch-action:pan-y;}
 	#av .av-p {cursor:pointer;border:3px solid transparent;border-radius:16px;background:var(--av-card);padding:6px 6px 8px;color:var(--av-ink);font-weight:800;font-size:0.92em;display:block;width:100%;text-align:center;box-shadow:0 1px 4px rgba(40,20,80,0.12);}
 	#av .av-p canvas {width:100%;aspect-ratio:1;display:block;border-radius:12px;margin-bottom:4px;}
 	#av .av-p[aria-pressed="true"] {border-color:var(--av-on);}
@@ -364,8 +379,12 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#av .av-empty {grid-column:1/-1;text-align:center;padding:8% 1em;line-height:1.6;max-width:34em;margin:0 auto;}
 	#av .av-empty h3 {margin:0 0 0.4em;font-size:1.3em;}
 	/* the panel */
+	#av .av-panel > * {flex-shrink:0;}
+	#av .av-app > .mes-hgrip {height:24px;} #av .av-app > .mes-hgrip::before {width:74px;height:6px;background:var(--av-lilacb);} #av .av-app > .mes-hgrip:hover::before, #av .av-app > .mes-hgrip.is-drag::before, #av .av-app > .mes-hgrip:focus-visible::before {width:120px;background:var(--av-on);}
+	#av .av-split {display:none;}
 	#av .av-panel {display:flex;flex-direction:column;gap:0.55em;height:var(--mes-gh, clamp(430px, 76vh, 860px));overflow:auto;min-width:0;padding:2px 4px 2px 2px;overscroll-behavior:contain;scrollbar-gutter:stable;}
-	#av .av-h {margin:0;font-size:1.12em;font-weight:800;}
+	#av .av-panel, #av .av-grid, #av .av-ov, #av .av-strip, #av .av-app {scrollbar-width:thin;scrollbar-color:var(--av-lilacb) transparent;}
+	#av .av-h {margin:0;border:0;padding:0;font-size:1.12em;font-weight:800;}
 	#av .av-pills {display:flex;flex-wrap:wrap;gap:0.3em;}
 	#av .av-pill {cursor:pointer;border:1px solid var(--av-line);background:var(--av-btn);color:var(--av-ink);font-weight:700;font-size:0.86em;border-radius:999px;padding:0.3em 0.85em;min-height:36px;}
 	#av .av-pill[aria-pressed="true"] {background:var(--av-on);border-color:var(--av-on);color:var(--av-onink);}
@@ -419,25 +438,43 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	@media (min-width:761px) {#av .av-app.mes-pfill:not(.mes-pside) {display:grid !important;grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr) minmax(300px,clamp(300px,30vw,620px));align-content:stretch;} #av .av-app.mes-pfill:not(.mes-pside) > .av-stage, #av .av-app.mes-pfill:not(.mes-pside) > .av-panel {height:auto;min-height:0;}}
 	@media (max-width:760px) {#av .av-app.mes-pfill:not(.mes-pside) {display:flex !important;}}
 	#av .av-app.mes-pfill:not(.mes-pside) .av-stage {flex:1 1 56%;min-height:0;height:auto;} #av .av-app.mes-pfill:not(.mes-pside) .av-panel {flex:1 1 44%;min-height:0;}
-	#av .av-app.mes-pside .av-stage {height:calc(100dvh - 24px);} #av .av-app.mes-pside.mes-pmini .av-stage {height:100dvh;border-radius:0;}
-	#av .av-app.mes-pside {grid-template-rows:repeat(40,min-content) 1fr !important;gap:0 12px;} #av .av-app.mes-pside > .av-bar {align-content:flex-start;grid-column:1;display:flex;flex-wrap:wrap;gap:0.35em;} #av .av-app.mes-pside.mes-pright > .av-bar {grid-column:2;}
+	#av .av-app.mes-pfill:not(.mes-pside) {overflow:hidden !important;}
+	/* landscape: the column beside the picture keeps its buttons in place and only the choices scroll */
+	#av .av-app.mes-pside {overflow:hidden !important;grid-template-rows:auto auto minmax(0,1fr) !important;align-content:stretch;gap:0 12px;}
+	#av .av-app.mes-pside > .mes-ptools {grid-row:1;} #av .av-app.mes-pside > .av-bar {grid-row:2;grid-column:1;align-content:flex-start;display:flex;flex-wrap:wrap;gap:0.35em;} #av .av-app.mes-pside.mes-pright > .av-bar {grid-column:2;}
+	#av .av-app.mes-pside > .av-stage {position:relative;top:auto;grid-row:1 / 4;overflow:hidden;overflow:clip;} #av .av-app.mes-pside.mes-pmini > .av-stage {border-radius:0;}
+	#av .av-app.mes-pside > .av-panel {grid-row:3;height:auto;min-height:0;overflow:auto;margin-top:0.5em !important;}
+	#av .av-app.mes-pside .mes-pbtns .mes-pbtn[aria-pressed="true"] {display:none;}
 	#av .av-app.mes-pside .av-tabs, #av .av-app.mes-pside .av-acts {flex:1 1 100%;flex-wrap:wrap;overflow:visible;margin:0;justify-content:flex-start;} #av .av-app.mes-pside .av-tabs {flex-wrap:nowrap;justify-content:space-between;gap:0;} #av .av-app.mes-pside .av-tab {padding:0.3em 0.5em;font-size:0.8em;min-height:36px;white-space:nowrap;} #av .av-app.mes-pside .av-n {display:none;} #av .av-app.mes-pside .av-acts {gap:3px;} #av .av-app.mes-pside .av-acts .av-b {flex:1 1 22%;flex-direction:column;gap:1px;min-width:0;min-height:44px;padding:3px 1px;border-radius:12px;font-size:0.8em;} #av .av-app.mes-pside .av-l {display:none;} #av .av-app.mes-pside .av-s {display:block;font-size:10px;line-height:1.1;} #av .av-app.mes-pside .av-acts i {font-size:1.25em;line-height:1.15;}
-	#av .av-app.mes-pside .av-panel {height:auto;overflow:visible;margin-top:0.5em !important;}
 	#av .av-app.mes-pside .av-opts {grid-template-columns:repeat(auto-fill,minmax(74px,1fr));}
 	/* phones */
 	@media (max-width:760px) {
 		#av .av-app:not(.mes-pfill) {display:flex;flex-direction:column;padding:0.45em;gap:0.5em;}
-		#av .av-stage {height:var(--mes-gh, 54vh);min-height:360px;}
+		#av .av-app:not(.mes-pfill) .av-stage {height:var(--mes-gh, max(320px, min(54vh, calc(100vh - 300px))));position:sticky;top:66px;z-index:2;} #av .av-app:not(.mes-pfill) .av-stage:has(> .av-ov:not([hidden])) {position:relative;top:auto;z-index:auto;}
 		#av .av-panel {height:auto;overflow:visible;}
 		#av .av-app.mes-pfill .av-panel {overflow:auto;}
 		#av .av-tab {padding:0.45em 0.7em;font-size:0.9em;} #av .av-b {font-size:0.84em;padding:0.3em 0.7em;}
 		#av .av-arr {width:40px;height:58px;font-size:32px;}
-		#av .av-name {max-width:44%;font-size:0.85em;}
+		#av .av-name {font-size:0.85em;padding:0 0.4em;} #av .av-zoom button {padding:0 0.6em;}
 		#av .av-side {display:flex;flex-direction:column-reverse;gap:8px;} #av .av-side > .av-prev {width:auto;height:40vh;max-width:100%;margin:0 auto;} #av .av-side > .av-prev--sq {height:min(48vh, 88vw);} #av .av-win {padding:12px;}
 		#av .av-four {grid-template-columns:1fr 1fr;gap:8px;} #av .av-four .av-pick {padding:4px;font-size:0.85em;} #av .av-pick canvas {height:26vh;} #av .av-four .av-pick canvas {height:23vh;}
 		#av .av-grid {grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;padding:8px;}
 		#av .av-acts {gap:3px;flex:1 1 100%;flex-wrap:nowrap;} #av .av-tabs {flex:1 1 100%;flex-wrap:nowrap;justify-content:space-between;} #av .av-acts .av-b {flex:1 1 34px;flex-direction:column;gap:1px;min-width:0;min-height:44px;padding:3px 1px;border-radius:12px;font-size:0.8em;}
-		#av .av-l {display:none;} #av .av-s {display:block;font-size:10px;line-height:1.1;white-space:nowrap;} #av .av-acts i {font-size:1.25em;line-height:1.15;} #av .av-app.mes-pfill:not(.mes-pside) .av-stage {flex:1 1 60%;} #av .av-app.mes-pfill:not(.mes-pside) .av-panel {flex:1 1 40%;}
+		#av .av-l {display:none;} #av .av-s {display:block;font-size:10px;line-height:1.1;white-space:nowrap;} #av .av-acts i {font-size:1.25em;line-height:1.15;} #av .av-app.mes-pfill:not(.mes-pside) {gap:0.4em;} #av .av-app.mes-pfill:not(.mes-pside) .av-stage {flex:var(--av-sp, 50) 1 0;min-height:0;} #av .av-app.mes-pfill:not(.mes-pside) .av-panel {flex:calc(100 - var(--av-sp, 50)) 1 0;}
+		#av .av-app.mes-pfill:not(.mes-pside) .av-split {display:block;flex:0 0 20px;margin:-0.2em 0;cursor:ns-resize;touch-action:none;position:relative;outline:none;border-radius:8px;} #av .av-split::before {content:"";position:absolute;left:50%;top:7px;width:74px;height:6px;margin-left:-37px;border-radius:3px;background:var(--av-lilacb);} #av .av-split:focus-visible {box-shadow:inset 0 0 0 2px var(--av-on);}
+	}
+	@media (max-width:350px) {#av .av-tab {padding:0.45em 0.4em;white-space:nowrap;} #av .av-tab .av-n {display:none;}}
+	/* small screens: one line of colours that scrolls sideways, so the styles are in reach */
+	@media (max-width:760px),(max-height:520px) {
+		#av .av-sws {display:flex;align-items:center;gap:8px;min-width:0;} #av .av-sws .av-colh {flex:0 0 4.6em;margin:0;font-size:0.78em;line-height:1.2;} #av .av-sws .av-col {flex:1 1 0;min-width:0;flex-wrap:nowrap;overflow-x:auto;padding:6px;scrollbar-width:none;} #av .av-sws .av-sw, #av .av-sws .av-any {flex:0 0 auto;}
+		#av .av-sws .av-sw {width:34px;height:34px;} #av .av-sws .av-any {order:-1;padding:0 3px;} #av .av-sws .av-any span {display:none;} #av .av-panel {gap:0.35em;} #av .av-strip {scrollbar-width:none;padding-bottom:6px;}
+		#av .av-hrow {display:flex;align-items:center;gap:6px;} #av .av-hrow > :first-child {flex:1 1 auto;min-width:0;} #av .av-hrow .av-pills {flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;} #av .av-hrow .av-pill {flex:0 0 auto;} #av .av-hrow .av-search {flex:0 0 84px;min-width:0;min-height:36px;padding:0.2em 0.7em;}
+	}
+	@media (max-height:520px) {
+		#av .av-app:not(.mes-pfill) .av-stage, #av .av-app:not(.mes-pfill) .av-panel {height:var(--mes-gh, max(270px, calc(100vh - 80px)));} #av .av-app > .av-panel {gap:0.4em;}
+		#av .av-app.mes-pside .av-acts {flex-wrap:nowrap;overflow-x:auto;flex:1 1 0;min-width:0;scrollbar-width:none;} #av .av-app.mes-pside .av-acts .av-b {flex:1 0 46px;min-height:40px;} #av .av-app.mes-pside .av-tab {min-height:32px;}
+		#av .av-app.mes-pside .mes-pbtns {flex:0 0 auto;flex-wrap:nowrap;gap:3px;} #av .av-app.mes-pside .mes-pbtns .mes-ptb {display:none;} #av .av-app.mes-pside .mes-pbtn {width:36px;height:40px;border-radius:12px;overflow:hidden;white-space:nowrap;padding:0 0 0 10px;text-align:left;letter-spacing:16px;}
+		#av .av-strip .av-cat {--av-cs:46px;} #av .av-arr {width:40px;height:56px;font-size:30px;}
 	}
 	/* narrow stage: the round buttons become a strip that scrolls sideways under the person */
 	#av .av-stage.is-narrow .av-cats {position:static;}
@@ -787,23 +824,25 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				</div>
 				<div class="av-acts" id="av-acts" role="group" aria-label="Actions"></div>
 			</div>
-			<div class="av-stage" id="av-stage" tabindex="0" role="group" aria-label="Your avatar. Left and right arrows change the part you are choosing, Ctrl+Z undoes." data-mes-grip="mes-avatar:h" data-mes-grip-min="320">
+			<div class="av-stage" id="av-stage" tabindex="0" role="group" aria-label="Your avatar. Left and right arrows change the part you are choosing, Ctrl+Z undoes." data-mes-grip="mes-avatar:h" data-mes-grip-min="220">
 				<canvas class="av-cv" id="av-cv"></canvas>
 				<div class="av-cats av-cats--l" id="av-catl" role="group" aria-label="What to change"></div>
 				<div class="av-cats av-cats--r" id="av-catr" role="group" aria-label="What to change, more"></div>
 				<button type="button" class="av-arr av-arr--l" id="av-prev" aria-label="Previous one">&#8249;</button>
 				<button type="button" class="av-arr av-arr--r" id="av-next" aria-label="Next one">&#8250;</button>
-				<button type="button" class="av-name" id="av-name" title="Change the nickname"></button>
-				<div class="av-zoom" id="av-zoom" role="group" aria-label="View"></div>
+				<div class="av-fl av-top" id="av-top" hidden><button type="button" class="av-grab" title="Drag to move this bar" aria-label="Move this bar (drag, or arrow keys)">&#10303;</button><button type="button" class="av-name" id="av-name" title="Change the nickname"></button><div class="av-zoom" id="av-zoom" role="group" aria-label="View"></div><button type="button" class="av-fold" data-ico="&#9998;" data-what="the name bar"></button></div>
 				<div class="av-tip" id="av-tip" role="status" aria-live="polite" hidden></div>
 				<div class="av-vtools" id="av-vtools" role="toolbar" aria-label="The thing you chose" hidden></div>
+				<div class="av-fl av-map" id="av-map" role="group" aria-label="Map of the village" hidden><div class="av-maph"><button type="button" class="av-grab" title="Drag to move the map" aria-label="Move the map (drag, or arrow keys)">&#10303; <span>Map</span></button><button type="button" class="av-fold" data-ico="&#128506;" data-what="the map"></button><button type="button" class="av-mapz" id="av-mapz" title="Drag to make the map bigger or smaller" aria-label="Size of the map (drag, or arrow keys)">&#10530;</button></div><canvas id="av-mapc" title="Tap or drag on the map to look somewhere else"></canvas></div>
+				<div class="av-fl av-pad" id="av-pad" role="group" aria-label="Move it" hidden><button type="button" class="av-grab" title="Drag to move these buttons" aria-label="Move these buttons (drag, or arrow keys)">&#10303;</button><button type="button" class="av-go" data-d="-1,0" aria-label="Left">&#9664;&#65038;</button><button type="button" class="av-go" data-d="0,-1" aria-label="Away">&#9650;&#65038;</button><button type="button" class="av-go" data-d="0,1" aria-label="Nearer">&#9660;&#65038;</button><button type="button" class="av-go" data-d="1,0" aria-label="Right">&#9654;&#65038;</button><button type="button" class="av-fold" data-ico="&#10021;" data-what="the arrows"></button></div>
 				<div class="av-grid" id="av-grid" hidden></div>
 				<div class="av-ov" id="av-ov" role="dialog" aria-modal="true" hidden></div>
 			</div>
+			<div class="av-split" id="av-split" role="separator" aria-orientation="horizontal" tabindex="0" aria-label="Drag to share the height between the picture and the choices" title="Drag: more picture or more choices (double-click: back to normal)"></div>
 			<div class="av-panel" id="av-panel" aria-label="Choices"></div>
 		</section>
 
-		<div class="tu-card av-help">
+		<div class="tu-seo">
 			<h2>Make your own avatar, dress it up and give it a home</h2>
 			<p>Pick girl or boy and an age, then tap the round buttons beside your person: hair, eyes, make-up, clothes, football shirts, shoes, bags, bottles, clickers, pets, cars and more. Every part has 20 or more styles and any colour you like. The arrows next to the person flick through the styles one by one.</p>
 			<dl>
@@ -812,6 +851,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<dt>From a picture</dt><dd><b>From a picture</b> looks at a photo on your own device and picks similar skin, hair, glasses and clothes. The photo is never sent anywhere and never saved.</dd>
 				<dt>Everyone you make is kept</dt><dd>All your people wait under <b>My people</b>. Make a grandpa, a baby cousin, a whole football team.</dd>
 				<dt>Build a village</dt><dd>Put up houses, plant trees, park a car and place your people and pets. Tap a house and <b>Go inside</b> to furnish a room.</dd>
+				<dt>Walk around</dt><dd>Tap a person, then tap the ground: they walk there. You can also drag them, hold the arrow buttons, or use the arrow keys. The small map shows where you are: tap it to look somewhere else, drag its top edge to move it and the corner to make it bigger. Every floating box folds away with its &minus; button.</dd>
 				<dt>Friends</dt><dd>Swap codes or links with friends to see each other's avatars. There is no chat and no public list, and nothing on mes.fm knows who your friends are.</dd>
 				<dt>Profile pictures</dt><dd><b>Picture</b> saves a PNG: face, half or whole person, square or round, with or without a background.</dd>
 			</dl>
@@ -895,7 +935,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/avatar-kit.js?v=1" defer></script><script src="/main_js/voice-input.js?v=1" defer></script><script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/hive-store.js?v=5" defer></script><script src="/main_js/cloud-files.js?v=5" defer></script><script src="/avatar/js/avatar.js?v=1" defer></script>
+	<script src="/main_js/avatar-kit.js?v=2" defer></script><script src="/main_js/voice-input.js?v=1" defer></script><script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/hive-store.js?v=5" defer></script><script src="/main_js/cloud-files.js?v=5" defer></script><script src="/avatar/js/avatar.js?v=2" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

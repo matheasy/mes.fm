@@ -178,7 +178,18 @@
     if (o.k === "person") { var m = av ? A.metrics(av) : { toe: 715 }; return { k: k * (inside ? .56 : .27), w: 250, h: m.toe + 40 }; }
     if (o.k === "pet") return { k: k * (inside ? .85 : .5), w: 150, h: 170 }; return { k: k * .82, w: 300, h: 150 };
   }
+  /* every thing is painted once for its look and size and kept as a small picture (shading people and houses for each frame of a walk would be
+     slow). Sizes go in steps of 5%, so somebody walking nearer does not need a new picture for each step. */
+  var KEPT = new Map(), IDS = typeof WeakMap === "undefined" ? null : new WeakMap(), idN = 0, SPILL = { person: [1.4, .3], pet: [.8, .6], car: [.75, .9] };
   function draw(ctx, o, av, inside) {
+    var T = ctx.getTransform && typeof document !== "undefined" && IDS && ctx.getTransform(); if (!T) return paint(ctx, o, av, inside);
+    var z = size(o, av, inside), S = Math.hypot(T.a, T.b) * z.k, st = Math.ceil(Math.log(S) / .05) + 3, q = Math.exp(st * .05), id = 0; if (av && typeof av === "object") { id = IDS.get(av); if (!id) { IDS.set(av, id = ++idN); } }
+    var sp = SPILL[o.k] || [.75, .35], L0 = Math.ceil(z.w * sp[0] * q) + 6, up = Math.ceil(z.h * (z.wall ? .5 + sp[1] : 1 + sp[1]) * q) + 6, dn = Math.ceil((z.wall ? z.h * (.5 + sp[1]) : z.flat ? z.h : 60) * q) + 6, key = [o.k, o.t, o.c, o.c2, o.c3, id, st, o.f, o.k === "person" ? 0 : inside].join("|"), im = KEPT.get(key);
+    if (2 * L0 * (up + dn) > 9e6) return paint(ctx, o, av, inside);
+    if (!im) { im = document.createElement("canvas"); im.width = 2 * L0; im.height = up + dn; var x = im.getContext("2d"); x.translate(L0, up); x.scale(q / z.k, q / z.k); x.translate(-o.x, -o.y); paint(x, o, av, inside); if (KEPT.size > 140) KEPT.delete(KEPT.keys().next().value); } else KEPT.delete(key); KEPT.set(key, im);
+    var r = z.k / q; ctx.drawImage(im, o.x - L0 * r, o.y - up * r, im.width * r, im.height * r);
+  }
+  function paint(ctx, o, av, inside) {
     var z = size(o, av, inside); ctx.save(); ctx.translate(o.x, o.y); ctx.scale(o.f ? -z.k : z.k, z.k);
     A.scene(ctx, function (K) {
       if (z.d) z.d.d(K, o.c || z.d.c, o.c2 || z.d.c2, o.c3 || z.d.c3, { av: av });
