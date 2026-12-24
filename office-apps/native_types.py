@@ -45,7 +45,7 @@ def main():
             d["UTExportedTypeDeclarations"] = [imp("fm.mes.notes.mesnotes", "MES Notes copy", ["public.data", "public.content"], ["mesnotes"])]
         files = bool(a.get("files"))  # the daily copy shows up in the Files app
         d["UIFileSharingEnabled"] = files
-        d["LSSupportsOpeningDocumentsInPlace"] = files
+        d["LSSupportsOpeningDocumentsInPlace"] = True   # or the Files app does not list the app under "Open With"
         d["NSCameraUsageDescription"] = a.get("cam", CAM % a["name"])
         d["NSMicrophoneUsageDescription"] = a.get("mic", MIC % a["name"])
         d["NSPhotoLibraryAddUsageDescription"] = a.get("photos", a["name"] + " saves a picture into Photos when you tap Save.")

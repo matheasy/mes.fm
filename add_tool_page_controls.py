@@ -546,6 +546,15 @@ def blocks(css):
         i = k
 
 
+# the dark surface behind a picture (--xx-bg:#05070d) is already dark: "lighten the accent" turned it bright blue in dark mode (2026-12-24)
+SURFACE_VAR = re.compile(r"^--[\w-]*(?:bg|stage|panel|deep|frame|barc|trayc)\d*$")
+
+
+def is_dark_surface(prop, val):
+    c = parse_color(val) if COLOR_RE.fullmatch(val.strip()) else None
+    return bool(c and SURFACE_VAR.match(prop.strip()) and colorsys.rgb_to_hls(*(v / 255 for v in c[:3]))[1] < 0.3)
+
+
 def derive_dark(tool_css):
     out, seen = [], set()
     for sel, body in blocks(strip_comments(tool_css)):
@@ -556,6 +565,8 @@ def derive_dark(tool_css):
             prop, val = d.split(":", 1)
             kind = prop_kind(prop)
             if not kind or "url(" in val or "var(" in val and kind != "var" and not COLOR_RE.search(val):
+                continue
+            if kind == "var" and is_dark_surface(prop, val):
                 continue
             new = COLOR_RE.sub(lambda m: map_color(m.group(0), kind), val)
             if new != val:

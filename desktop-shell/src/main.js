@@ -11,6 +11,7 @@ const IS_MAC = process.platform === "darwin", IS_WIN = process.platform === "win
 const HERE = path.join(__dirname, ".."), DEV = !app.isPackaged ? path.join(HERE, "out", process.env.MES_APP || "text") : HERE;
 const CFG = JSON.parse(fs.readFileSync(path.join(DEV, "www", "app.json"), "utf8")), WWW = path.join(DEV, "www"), ORIGIN = "mes-app://" + CFG.id;
 const NAME = CFG.name, HIDDEN = !!process.env.MES_DESK_HIDDEN, WHAT = CFG.plural || "documents";
+const BUNDLE = CFG.docs === "bundle";   /* many tools in one program (app-bundles/): pages of its own, no files */
 app.setName(NAME);
 if (process.env.MES_DESK_DATA) app.setPath("userData", process.env.MES_DESK_DATA);   /* tests */
 else if (!app.isPackaged) app.setPath("userData", path.join(app.getPath("appData"), NAME + " (dev)"));
@@ -62,7 +63,7 @@ function addRecent(p) {
 const recOf = w => wins.find(r => r.win === w), front = () => recOf(BrowserWindow.getFocusedWindow()) || wins[wins.length - 1] || null;
 function guard(w) {   /* links open in the normal browser; only the app's own pages load here */
 	w.webContents.setWindowOpenHandler(({ url }) => { outside(url); return { action: "deny" }; });
-	w.webContents.on("will-navigate", (e, url) => { if (url === ORIGIN + "/index.html" || url === ORIGIN + "/") return; e.preventDefault(); outside(url); });
+	w.webContents.on("will-navigate", (e, url) => { if (BUNDLE && url.startsWith(ORIGIN + "/") && CFG.tools.concat("").includes(new URL(url).pathname.slice(1).replace(/\/?(index\.html)?$/, ""))) return; if (url === ORIGIN + "/index.html" || url === ORIGIN + "/") return; e.preventDefault(); outside(url); });
 }
 function outside(url) {
 	if (url.startsWith(ORIGIN + "/")) url = "https://mes.fm/" + url.slice(ORIGIN.length + 1).replace(/^index\.html/, "");
@@ -282,7 +283,20 @@ function syncMenu(r) {
 }
 const SEP = { type: "separator" }, acc = a => a && (typeof a === "string" ? a : IS_MAC ? a.mac : a.win);
 const item = x => x === "-" ? SEP : x.role ? { role: x.role, label: x.label } : x.menu ? { label: x.label, submenu: x.menu.map(item) } : { id: x.always ? undefined : "doc:" + x.cmd, label: x.label, accelerator: acc(x.key), click: () => send(x.cmd) };
+const report = () => shell.openExternal("https://mes.fm/contact?subject=" + encodeURIComponent(NAME + " desktop app " + app.getVersion()));
+/* a bundle: go to the list, find, favourites, one at random; the text size instead of a zoom */
+function bundleMenu() {
+	const c = (label, cmd, key) => ({ label, accelerator: key, click: () => { showMain(); send(cmd); } }), one = CFG.noun || "Tool", many = CFG.plural || "tools", t = [];
+	if (IS_MAC) t.push({ label: NAME, submenu: [{ role: "about", label: "About " + NAME }, SEP, { role: "services" }, SEP, { role: "hide" }, { role: "hideOthers" }, { role: "unhide" }, SEP, { role: "quit" }] });
+	t.push({ label: one, submenu: [c("All " + many, "home", "CmdOrCtrl+L"), c("Find…", "find", "CmdOrCtrl+F"), c("Any One", "random", "CmdOrCtrl+R"), SEP, c("Favourite On / Off", "fav", "CmdOrCtrl+D"), c("Open on mes.fm", "web"), SEP, { label: "New Window", accelerator: "CmdOrCtrl+N", click: () => newWindow() }, { role: "close" }].concat(IS_MAC ? [] : [SEP, { label: "Exit", accelerator: "Ctrl+Q", click: () => app.quit() }]) });
+	t.push({ label: "Edit", submenu: ["undo", "redo", "-", "cut", "copy", "paste", "selectAll"].map(x => x === "-" ? SEP : { role: x }) });
+	t.push({ label: "View", submenu: [c("Bigger Text", "bigger", "CmdOrCtrl+="), c("Smaller Text", "smaller", "CmdOrCtrl+-"), SEP, { label: "Appearance", submenu: [["system", "Same as the Computer"], ["light", "Light"], ["dark", "Dark"]].map(x => ({ label: x[1], type: "radio", checked: S.theme === x[0], click: () => setLook(x[0]) })) }, SEP, { role: "togglefullscreen" }].concat(app.isPackaged ? [] : [{ role: "toggleDevTools" }]) });
+	t.push({ role: "windowMenu" });
+	t.push({ role: "help", submenu: [{ label: "More MES Apps", click: () => shell.openExternal("https://mes.fm/all") }].concat(IS_STORE ? [] : [{ label: "Check for a New Version", click: () => shell.openExternal("https://mes.fm/desktop-apps#" + CFG.id) }], [{ label: NAME + " Website", click: () => shell.openExternal(CFG.web) }, { label: "Report a Problem", click: report }], IS_MAC ? [] : [SEP, { label: "About " + NAME, click: () => app.showAboutPanel() }]) });
+	return Menu.buildFromTemplate(t);
+}
 function buildMenu() {
+	if (BUNDLE) return bundleMenu();
 	const t = [], tabs = CFG.docs === "tabs", lib = CFG.docs === "library", none = CFG.docs === "none" /* no files at all */, extra = CFG.menu || {};
 	if (IS_MAC) t.push({ label: NAME, submenu: [{ role: "about", label: "About " + NAME }].concat(none ? [] : [{ label: "Make " + NAME + " the Default…", click: () => defaultHelp(front()) }], [SEP, { role: "services" }, SEP, { role: "hide" }, { role: "hideOthers" }, { role: "unhide" }, SEP, { role: "quit" }]) });
 	const recent = S.recent.map(x => ({ label: path.basename(x.path).replace(/&/g, "&&"), sublabel: IS_MAC ? undefined : path.dirname(x.path), click: () => { try { known(x.path); } catch (e) {} openPaths([x.path]); showMain(); } }));
@@ -310,8 +324,8 @@ function buildMenu() {
 
 app.whenReady().then(() => {
 	loadSettings(); nativeTheme.themeSource = S.theme;
-	protocol.handle("mes-app", async req => { const f = C.assetPath(WWW, req.url); return f && fs.existsSync(f) ? net.fetch(pathToFileURL(f).href) : new Response("Not found", { status: 404 }); });
-	app.setAboutPanelOptions({ applicationName: NAME, applicationVersion: app.getVersion(), version: "", copyright: "Math Easy Solutions · " + CFG.web.replace("https://", "") + "\n" + (CFG.about || "Your files stay on this computer."), iconPath: path.join(WWW, "icon.png") });
+	protocol.handle("mes-app", async req => { let f = C.assetPath(WWW, req.url); if (BUNDLE && f && fs.existsSync(path.join(f, "index.html"))) f = path.join(f, "index.html"); return f && fs.existsSync(f) ? net.fetch(pathToFileURL(f).href) : new Response("Not found", { status: 404 }); });
+	app.setAboutPanelOptions({ applicationName: NAME, applicationVersion: app.getVersion(), version: "", copyright: "Math Easy Solutions · " + CFG.web.replace("https://", "") + "\n" + (CFG.about || (BUNDLE ? "Works without the internet." : "Your files stay on this computer.")), iconPath: path.join(WWW, "icon.png") });
 	media(); Menu.setApplicationMenu(buildMenu());
 	const f = early; early = []; if (f.length) openPaths(f); if (!wins.length) newWindow();
 	app.on("activate", () => { if (!wins.length) newWindow(); else showMain(); });

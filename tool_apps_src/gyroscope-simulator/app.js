@@ -1037,7 +1037,9 @@
 		var up = '<svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1.5 6.5L6 2l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>', dn = up.replace('M1.5 6.5L6 2l4.5 4.5', 'M1.5 1.5L6 6l4.5-4.5');
 		function eff() { var tv = st.tv || 'right'; return (tv === 'right' || tv === 'left') && grid.clientWidth && grid.clientWidth < 560 ? 'below' : tv; }
 		function apply() {
-			var l = st.l || 'top', isSide = l === 'side', where = st.n ? 'off' : (st.up || (isSide ? 'panel' : 'under'));
+			/* filled on a phone held sideways: there is no room above the picture, so the controls go beside it (the saved layout stays) */
+			var low = sim.classList.contains('mes-pfill') && innerHeight < 520 && innerWidth > innerHeight;
+			var l = low ? 'side' : st.l || 'top', isSide = l === 'side', where = st.n ? 'off' : (low ? 'panel' : st.up || (isSide ? 'panel' : 'under'));
 			if (!isSide && where === 'panel') where = 'under';
 			sim.classList.toggle('gy-lay-side', isSide); sim.classList.toggle('gy-lay-over', l === 'over');
 			sim.classList.toggle('gy-noctl', !!st.c); sim.classList.toggle('gy-nonum', where === 'off'); sim.classList.toggle('gy-up-panel', where === 'panel'); sim.classList.toggle('gy-side-r', isSide && !!st.sr);
@@ -1053,7 +1055,7 @@
 				if (swg.parentNode) swg.parentNode.removeChild(swg);
 				sim.appendChild(pg); sim.appendChild(uses);
 			}
-			sim.style.setProperty('--gy-sw', (st.sw || 340) + 'px');
+			sim.style.setProperty('--gy-sw', (low ? Math.min(st.sw || 250, Math.round(innerWidth * 0.4)) : st.sw || 340) + 'px');
 			sim.style.setProperty('--gy-ph', Math.round((st.ph || 0.55) * 100) + '%');
 			var tv = eff(); ['right', 'left', 'below', 'off'].forEach(function (k) { sim.classList.toggle('gy-tv-' + k, tv === k); });
 			var a = tv === 'below' ? (st.spb || 0.6) : (st.spr || 0.66); grid.style.setProperty('--gy-a', a + 'fr'); grid.style.setProperty('--gy-b', (1 - a) + 'fr');
@@ -1071,6 +1073,7 @@
 		if (window.ResizeObserver) new ResizeObserver(function () { sizeSide(); var e = eff(); if (!sim.classList.contains('gy-tv-' + e)) setTimeout(apply, 0); dirty = true; }).observe(grid);
 		$('gy-tgc').addEventListener('click', function () { st.c = !st.c; apply(); });
 		$('gy-tgn').addEventListener('click', function () { st.n = !(st.n || sim.classList.contains('gy-nonum')) ; if (!st.n && st.up === 'off') st.up = ''; apply(); });
+		window.addEventListener('gy-layout', apply);
 		$('gy-lay').addEventListener('change', function () { st.l = this.value; apply(); });
 		$('gy-tv').addEventListener('change', function () { st.tv = this.value; apply(); });
 		$('gy-up').addEventListener('change', function () { if (this.value === 'off') st.n = true; else { st.n = false; st.up = this.value; } apply(); });
@@ -1137,6 +1140,6 @@
 	buildFields(); buildQuick(); syncFields(); statics(); addFigButtons();
 	requestAnimationFrame(function () { startRun(); requestAnimationFrame(frame); });
 	if (window.ResizeObserver) { var ro = new ResizeObserver(function () { dirty = true; }); ro.observe(root); }
-	if (window.MESPanel) MESPanel.add($('gy-sim'), { bar: $('gy-simbar'), onChange: function () { setTimeout(function () { dirty = true; }, 60); } });
+	if (window.MESPanel) MESPanel.add($('gy-sim'), { bar: $('gy-simbar'), onChange: function () { window.dispatchEvent(new Event('gy-layout')); setTimeout(function () { dirty = true; }, 60); } });
 	window.MESGyroDebug = { U: U, P: function () { return P; }, rows: function () { return rows; }, run: function () { return run; }, seek: function (t) { cur = t; drawAll(); }, finish: function () { run.all(); drawAll(); }, proof: openProof };
 })();

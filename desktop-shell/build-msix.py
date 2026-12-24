@@ -40,10 +40,7 @@ MANIFEST = """<?xml version="1.0" encoding="utf-8"?>
         Square150x150Logo="assets\\Square150x150Logo.png" Square44x44Logo="assets\\Square44x44Logo.png">
         <uap:DefaultTile Wide310x150Logo="assets\\Wide310x150Logo.png" Square310x310Logo="assets\\Square310x310Logo.png" Square71x71Logo="assets\\SmallTile.png"/>
       </uap:VisualElements>
-      <Extensions>
-%(types)s
-      </Extensions>
-    </Application>
+%(types)s    </Application>
   </Applications>
   <Capabilities>
     <rescap:Capability Name="runFullTrust"/>%(caps)s
@@ -69,7 +66,7 @@ shutil.copytree(SRC, STAGE / "app")
 for n, size, pad in [("StoreLogo", (50, 50), 0), ("Square44x44Logo", (44, 44), 0), ("Square150x150Logo", (150, 150), .14), ("Wide310x150Logo", (310, 150), .14), ("Square310x310Logo", (310, 310), .14), ("SmallTile", (71, 71), .1)]:
     tile(size, STAGE / "assets" / (n + ".png"), pad)
 caps = '\n    <DeviceCapability Name="microphone"/>\n    <DeviceCapability Name="webcam"/>' if A.get("media") else ""
-(STAGE / "AppxManifest.xml").write_text(MANIFEST % dict(ident=A["msIdentity"], version=A["version"], name=esc(A["name"]), store=esc(A.get("msName", A["name"])), key=A["key"], desc=esc(A["desc"]), types=A["msixTypes"], caps=caps), encoding="utf-8")
+(STAGE / "AppxManifest.xml").write_text(MANIFEST % dict(ident=A["msIdentity"], version=A["version"], name=esc(A["name"]), store=esc(A.get("msName", A["name"])), key=A["key"], desc=esc(A["desc"]), types="      <Extensions>\n%s\n      </Extensions>\n" % A["msixTypes"] if A["msixTypes"] else "", caps=caps), encoding="utf-8")
 OUT.unlink(missing_ok=True)
 subprocess.run([str(MAKEMSIX), "pack", "-d", str(STAGE), "-p", str(OUT)], check=True, stdout=subprocess.DEVNULL)
 shutil.rmtree(STAGE)

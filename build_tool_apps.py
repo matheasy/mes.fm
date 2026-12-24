@@ -895,7 +895,7 @@ APPS = {
     "gyroscope-simulator": dict(title="MES Gyroscope & Spinning Top", page_title="Spinning Top Precession Step by Step: Every Equation Proved and Simulated",
                                 tag="Why doesn't it fall? Every step worked out.", accent="#0e7490", dark="#155e75", tint="#cffafe",
                                 desc="How fast a spinning top precesses and where its centre of mass goes, worked out step by step: every equation proved with free body diagrams, on ice, Teflon, wood or glass, with a simulator that shows which laws it uses and checks each formula.",
-                                js_v="33", pre_js=["/main_js/panel-view.js", "/main_js/num-step.js"]),
+                                js_v="34", pre_js=["/main_js/panel-view.js", "/main_js/num-step.js"]),
     # Maxwell's Vortices (2026-11-03): a charge going round is a magnet (3D Biot-Savart: wire, bending, loop, Bohr electron, proton / neutron models, dipole far field),
     # Maxwell's 1861 spinning cells + idle wheels on a square lattice (current, loop, induction, elastic waves), two dipole magnets with Maxwell-stress check
     # (lib.js = MESVortex, node-tested: tool_apps_src/maxwell-vortices-tests.js). Inspired by Chantal Roth's Mechanical Universe demos (credited on the page).
@@ -1042,7 +1042,7 @@ APPS = {
     "time-dilation": dict(title="MES Time Dilation Simulator", page_title="Time Dilation Calculator and Simulator: How Much Would You Age?",
                           tag="Fast ships, slow clocks.", accent="#be185d", dark="#9d174d", tint="#fce7f3",
                           desc="A free time dilation simulator and calculator: watch a traveller's clock, heartbeat and ageing slow down as a ship approaches the speed of light, see the light clock that explains why, fly the twin paradox at constant speed or a steady 1 g, explore spacetime diagrams, the interval and a 3D light cone, and calculate how much you would age.",
-                          js_v="6", js_parts=["spacetime.js"],
+                          js_v="7", js_parts=["spacetime.js"],
                           nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/time-dilation-explained'>Explained</a></li>", menu_extra="<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/time-dilation-explained\">Time Dilation Explained</a></li>"),
     # Photo Editor: layers, selections, text labels, arrows / callouts / step badges, retouch, adjustments, PSD, all in the browser (canvas). lib.js = MESPixel (pure pixel maths, node-tested:
     # tool_apps_src/photo-editor-tests.js), js_parts = engine (core.js layers / history / selection) + tools + dialogs; lib_from = image-converter's lib (MESImg: formats, zip). Wide page, always-dark workspace.
@@ -1949,7 +1949,7 @@ APPS = {
                   tag="Type, write with a pen, add videos and record lessons. Like OneNote, in your browser.", accent="#6d3fc4", dark="#4f2b93", tint="#efe8fb",
                   desc="Free OneNote-style notebook in your browser: notebooks, coloured sections and pages; click anywhere to type, write over it with a pen or tablet (pressure, highlighter, eraser, lasso, laser pointer), add pictures, YouTube and Vimeo videos, video files, PDFs and LaTeX equations. Record the page as a video while you write and talk, import your OneNote notebooks, and keep everything in your own OneDrive, Dropbox or Google Drive. Private: nothing goes through mes.fm.",
                   meta_desc="Free OneNote-style notebook: type anywhere, write with a pen, add pictures, videos and equations, record lessons as video, import OneNote. Private.",
-                  js_v="37", nav_extra=NT_NAV_INFO, menu_extra=NT_NAV_MENU, lib_from=["image-converter", "screen-recorder", "calculator"], js_parts=["../size-control/size.js", "../photo-editor/fontcat.js", "recs.js", "record.js", "history.js", "import.js"],
+                  js_v="39", nav_extra=NT_NAV_INFO, menu_extra=NT_NAV_MENU, lib_from=["image-converter", "screen-recorder", "calculator"], js_parts=["../size-control/size.js", "../photo-editor/fontcat.js", "recs.js", "record.js", "history.js", "import.js"],
                   pre_js=["/main_js/desktop-card.js?v=1", "/main_js/cloud-files.js?v=4", "/main_js/panel-view.js", "/main_js/select-search.js?v=1", "/main_js/mini-player.js?v=2", "/main_js/num-step.js"]),
     # MES Notes Recordings (2026-12-21, mes.fm/notes-record): a sub-page of the MES Notes brand over the same IndexedDB "mes-notes" recordings. Search, filter,
     # sort, group, own order, multi-select, player with section jumps, open several in /video by id, download, delete (kept a day), storage left. The store itself =
@@ -1965,7 +1965,7 @@ APPS = {
                  tag="Open, read and edit Word documents in your browser.", accent="#2b579a", dark="#1e3f73", tint="#e3ebf7",
                  desc="Free online DOCX viewer and editor: open Word documents in your browser with the real page layout, zoom, outline, search, word count, comments and tracked changes. Print or save as PDF, edit the text and download a new .docx, or save as HTML, Markdown or text. Private: nothing is uploaded.",
                  meta_desc="Free DOCX viewer and editor: open Word files with the real page layout, search, word count and comments, edit, then save as .docx, PDF, HTML or text. No upload.",
-                 js_v="34", pre_js=["/main_js/desktop-card.js?v=1", "/main_js/height-grip.js?v=2", "/main_js/cloud-files.js?v=3", "/main_js/link-open.js?v=2", "/main_js/text-size.js?v=2", "/main_js/find-bar.js?v=1", "/main_js/omml.js?v=1"]),
+                 js_v="35", pre_js=["/main_js/desktop-card.js?v=1", "/main_js/height-grip.js?v=2", "/main_js/cloud-files.js?v=3", "/main_js/link-open.js?v=2", "/main_js/text-size.js?v=2", "/main_js/find-bar.js?v=1", "/main_js/omml.js?v=1"]),
     # MES Spreadsheet Viewer & Editor (2026-10-30, mes.fm/excel): .xlsx / .xlsm / .xls / .ods / .csv / .tsv read and written by SheetJS CE 0.20.3 (Apache-2.0,
     # self-hosted in /main_js/sheetjs/0.20.3/, loaded on first open), virtualised grid, own formula engine + dependency recalc in lib.js (MESXL, node tests
     # tool_apps_src/excel-tests.js), sort / filter view, rows / columns / sheets, undo, print, recent files + autosave in IndexedDB "mes-excel". Nothing is uploaded.
@@ -1974,7 +1974,7 @@ APPS = {
                   tag="Open, view and edit spreadsheets in your browser.", accent="#1e7145", dark="#155a36", tint="#e1f1e7",
                   desc="Free online spreadsheet viewer and editor: open Excel files (.xlsx, .xlsm, .xls), LibreOffice .ods and CSV in your browser, with every sheet, number formats and formulas. Edit cells and simple formulas, find, sort and filter, add rows and columns, then save as .xlsx, .ods or CSV, or print to PDF. Fast with big files. Private: nothing is uploaded.",
                   meta_desc="Free spreadsheet viewer and editor: open Excel .xlsx / .xls, .ods and CSV files, edit cells and formulas, sort, filter, save as .xlsx or CSV. No upload.",
-                  js_v="53", js_parts=["formulas.js", "edit.js", "ooxml.js", "parts.js", "pivot.js", "crypt.js"], pre_js=["/main_js/desktop-card.js?v=1", "/main_js/height-grip.js?v=2", "/main_js/cloud-files.js?v=3"]),
+                  js_v="54", js_parts=["formulas.js", "edit.js", "ooxml.js", "parts.js", "pivot.js", "crypt.js"], pre_js=["/main_js/desktop-card.js?v=1", "/main_js/height-grip.js?v=2", "/main_js/cloud-files.js?v=3"]),
     "compress": dict(title="MES Compressor", page_title="Compressor: Compress Images, PDFs and Audio Online",
                        tag="Make pictures, PDFs and audio smaller.", accent="#4338ca", dark="#3730a3", tint="#e8e9fb",
                        desc="Free online compressor for pictures, PDFs and audio: shrink JPG, PNG and WebP to a quality or file size you choose, make PDFs smaller while keeping text selectable, and save audio as smaller MP3s. Before and after preview, ZIP download. Private: nothing is uploaded.",

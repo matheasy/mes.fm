@@ -17,15 +17,16 @@ CSS = """
 #tx .tx-stage{flex:1 1 0;height:auto !important;min-height:0;border-left:0;border-right:0;border-radius:0;-webkit-overflow-scrolling:touch;}
 #tx .tx-top{border-radius:0;border-left:0;border-right:0;flex:none;}
 #tx .tx-top .tx-btn,#tx .tx-ib,#tx .tx-seg button{min-height:40px;}
-#tx-fill,#tx-fs,#tx-openlink,#tx .tx-drop-ic,#tx .mes-grip{display:none !important;}
+#tx-new,#tx .tx-info:empty,#tx-fill,#tx-fs,#tx-openlink,#tx .tx-drop-ic,#tx .mes-grip{display:none !important;}
 #tx .tx-menu{flex:none;max-height:min(60%,26em);overflow:auto;}
 #tx .tx-drop{cursor:default;padding:1.2em 1em;}
 #tx .tx-name{flex:1 1 100%;order:9;max-width:none;}
-#app-recent{margin:1.2em auto 0;max-width:40em;text-align:left;} #app-recent h2{font-size:1.05em;margin:0 0 .4em;font-weight:700;}
+#app-recent{margin:1.2em auto 0;width:100%;max-width:40em;box-sizing:border-box;text-align:left;} #app-recent h2{font-size:1.05em;margin:0 0 .4em;font-weight:700;}
 #app-recent .ar{display:flex;border-top:1px solid var(--tx-line);} #app-recent .ao{flex:1;min-width:0;text-align:left;background:none;border:0;padding:.7em .2em;font:inherit;color:inherit;}
-#app-recent .ao b,#app-recent .ao small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} #app-recent .ao small{opacity:.75;margin-top:.15em;} #app-recent .ax{width:44px;background:none;border:0;color:inherit;opacity:.7;font-size:1em;}
+#app-recent .ao b,#app-recent .ao small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} #app-recent .ao small{opacity:.75;margin-top:.15em;} #app-recent .ax{flex:none;width:44px;background:none;border:0;color:inherit;opacity:.7;font-size:1em;}
 @media (max-width:480px){#tx .tx-top{gap:5px;padding:5px;} #tx .tx-top .tx-btn{padding-left:9px;padding-right:9px;} #tx-read,#tx-findbtn{font-size:0;} #tx-read svg,#tx-findbtn svg{width:19px;height:19px;} #tx .tx-tsz,#tx-linebox{display:none;} #tx.has-doc #tx-openb{display:none;}}
-@media (max-height:480px){#tx .tx-name{flex:1 1 auto;order:0;} #tx .tx-top{padding:3px 6px;} #tx .tx-info{display:none;} #tx .tx-top .tx-btn,#tx .tx-ib,#tx .tx-seg button{min-height:36px;}}
+@media (max-height:480px){#tx .tx-name{flex:1 1 auto;order:0;} #tx .tx-top{padding:3px 6px;} #tx .tx-info{display:none;} #tx .tx-top .tx-btn,#tx .tx-ib,#tx .tx-seg button{min-height:36px;}
+  html.kb #tx :is(.tx-top,.tx-info){display:none;} html.kb #tx.msv-on .tx-stage>:is(.msv-grip,.msv-b){display:none !important;} html.kb #tx.msv-on .tx-stage>.tx-editor{flex:1 1 auto !important;min-height:0;padding:.5em .8em;}}
 html.is-print #tx .tx-stage{height:auto !important;overflow:visible !important;border:0;} html.is-print #tx>:not(.tx-stage),html.is-print .tx-stage>:not(.tx-read):not(.tx-code){display:none !important;}
 """
 
@@ -52,8 +53,9 @@ def main():
         (O.LIBS["marked.js"], "vendor/marked.js"), (O.LIBS["purify.js"], "vendor/purify.js"), (O.LIBS["highlight.js"], "vendor/highlight.js"), (O.LIBS["mathjax.js"], "vendor/mathjax.js"),
         ('"/main_js/site-read-aloud.js?v=1"', '"js/site-read-aloud.js"'),
         # the typing is kept in the list of recent files, so nothing is dropped
-        ('function confirmDrop() { return !D', 'function confirmDrop() { if (window.MESTextKeep) return window.MESTextKeep(); return !D'),
-        # "saved" only once the person picked a place in the sheet is not known here: the copy in the list stays either way
+        ('function confirmDrop() { syncEdit(); return !D', 'function confirmDrop() { syncEdit(); if (window.MESTextKeep) return window.MESTextKeep(); return !D'),
+        # "saved" only once the person really put the file somewhere, not on Cancel
+        ('if (!asTxt) { D.dirty = false; $("tx-name").textContent = D.name; }', 'if (!asTxt) { var d0 = D; window.MESAPP.saved = function () { d0.dirty = false; if (d0 === D) $("tx-name").textContent = D.name; }; }'),
         ('kind === "pdf" || kind === "docx") return LO.sendTo(kind, f, { busy: !!D });', 'kind === "pdf" || kind === "docx") return info((f.name || "That file") + " is a " + (kind === "pdf" ? "PDF" : "Word document") + ". MES Text opens text files: .txt, .md, .rtf, .csv, .json, .html, code...", true);'),
         ('k2 === "pdf" || k2 === "docx") return LO.sendTo(k2, f, { busy: !!D });', 'k2 === "pdf" || k2 === "docx") return info((f.name || "That file") + " is a " + (k2 === "pdf" ? "PDF" : "Word document") + ". MES Text opens text files: .txt, .md, .rtf, .csv, .json, .html, code...", true);'),
         ('Open it in Word or Google Docs and save it as .docx (then open it in the Word Viewer).', 'It is not a text file.'),

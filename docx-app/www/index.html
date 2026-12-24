@@ -222,6 +222,8 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 	.tu-btn {cursor:pointer;padding:0.5em 0.95em;border-radius:0.35em;border:0.125em solid var(--accent);background:#fff;color:var(--accent);font-size:0.9em;line-height:1.1;}
 	.tu-btn:hover {background:var(--accent);color:#fff;}
 	.tu-btn--primary {background:var(--accent);color:#fff;}
+	.tu a.tu-btn--primary, .tu a.tu-btn--primary:hover {color:#fff;}   /* a link styled as the main button: ".tu a" made it accent on accent */
+	body.dark-mode .tu a.tu-btn--primary, body.dark-mode .tu a.tu-btn--primary:hover {color:#0b1416;}
 	.tu-btn--primary:hover {background:var(--accent-dark);border-color:var(--accent-dark);}
 	.tu-btn--ghost {border-color:#c3c9d2;color:#555;}
 	.tu-btn--ghost:hover {background:#eef1f5;color:#222;border-color:#c3c9d2;}
@@ -668,9 +670,10 @@ html.is-ios :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):n
 #dx-fill,#dx-fs,#dx-openlink,#dx .dx-drop-ic,#dx .mes-grip,#dx .dx-linkform,#dx .dx-linknote{display:none !important;}
 #dx .dx-top{flex:none;flex-wrap:nowrap;} #dx .dx-top>*{flex:none;} #dx .dx-top .dx-tabs{flex:1 1 0;min-width:0;overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap;} #dx .dx-top .dx-tabs>*{flex:none;}
 #dx .dx-view{-webkit-overflow-scrolling:touch;}
+#dx .dx-recent .dx-link{flex:none;border:0;background:none;padding:8px 4px;color:var(--dx-acc);white-space:nowrap;} #dx .dx-recent-s{display:none;} #dx .dx-recent-h{flex-wrap:nowrap;}
 #dx .dx-drop{cursor:default;} #dx-phone[hidden]{display:none !important;}
 #dx .dx-status{flex:none;}
-@media (max-width:760px){
+@media (max-width:760px),(max-height:480px){
   #dx .dx-bar{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;} #dx .dx-bar>*{flex:none;} #dx .dx-grow{display:none;}
   #dx .dx-edbar{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;} #dx .dx-edbar>*{flex:none;}
   #dx .dx-bar::-webkit-scrollbar,#dx .dx-edbar::-webkit-scrollbar{display:none;}
@@ -680,7 +683,10 @@ html.is-ios :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):n
   #dx-read{font-size:0;} #dx-read svg{width:19px;height:19px;}
 }
 @media (max-height:480px){#dx .dx-status{display:none;} #dx .dx-top,#dx .dx-bar,#dx .dx-edbar{padding-top:3px;padding-bottom:3px;} #dx .dx-btn,#dx .dx-ib,#dx .dx-zoom,#dx .dx-segb,#dx .dx-eb,#dx .dx-esel{min-height:34px;}
-  html.kb #dx .dx-bar{display:none;}}
+  #dx.is-edit #dx-note:not(.is-err){display:none;}
+  html.kb #dx.is-edit :is(.dx-top,.dx-bar,.dx-edbar):not(:focus-within){display:none;} html.kb #dx .dx-edwrap{padding:0;} html.kb #dx .dx-ed{padding:8px 14px !important;}}
+/* typing: only the file row and the formatting row stay, the rest is for the text (a row with the cursor in it stays too, such as Find) */
+@media (max-width:760px),(max-height:480px),(orientation:landscape) and (max-height:1100px){html.kb #dx.is-edit :is(.dx-bar,.dx-status,#dx-note:not(.is-err)):not(:focus-within){display:none;}}
 </style>
 </head>
 <body class="app-docx">
@@ -814,6 +820,7 @@ html.is-ios :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):n
 			<span>Picture width:</span> <button type="button" data-w="25">25%</button><button type="button" data-w="50">50%</button><button type="button" data-w="75">75%</button><button type="button" data-w="100">100%</button><button type="button" data-w="0" title="Remove the picture">Remove</button>
 		</div>
 		</div>
+		<div class="mes-deskcard" data-desktop-app="docx" data-name="MES Docx" hidden>MES Docx is this page as a program for your computer: double-click a Word document to open it, Save writes into the same file, and it works without the internet.</div>
 		
 
 		
@@ -825,7 +832,8 @@ html.is-ios :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):n
   <div class="h"><img src="img/logo.png" alt=""><div><b>MES Docx</b><span>Version 1.0 &middot; Math Easy Solutions</span></div></div>
   
   <label class="r">Look <select id="app-look"><option value="auto">Follow the phone</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
-  <a href="https://mes.fm/docx" target="_blank" rel="noopener">MES Docx on the web</a>
+  <a href="https://mes.fm/docx" target="_blank" rel="noopener">Open on mes.fm</a>
+  <a href="https://mes.fm/all" target="_blank" rel="noopener">More MES apps</a>
   <a href="https://mes.fm/contact" target="_blank" rel="noopener">Contact us</a>
   <a href="https://mes.fm/privacy-policy#docx-app" target="_blank" rel="noopener">Privacy Policy</a>
   <p><b>Your documents stay on this device.</b> They are opened, changed and saved here. Nothing is uploaded. No account, no ads, no tracking. Editing keeps the words, headings, lists, links, tables, pictures and equations; a complicated page design is simplified in the edited copy, and your original file is never changed.</p>
@@ -840,6 +848,6 @@ html.is-ios :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):n
 <script>(function(){var $=function(i){return document.getElementById(i)};document.querySelector("#dx .dx-top").appendChild($("dx-dl").parentNode);
 var b=document.createElement("button");b.type="button";b.id="dx-phone";b.className="dx-btn";b.hidden=true;b.title="Phone view fits the text to the screen, Page view shows the page as it prints";b.onclick=function(){MESDocxPhone()};document.querySelector("#dx .dx-bar").insertBefore(b,$("dx-zout"));
 new MutationObserver(function(){$("dx").classList.toggle("is-edit",!$("dx-edbar").hidden)}).observe($("dx-edbar"),{attributes:true,attributeFilter:["hidden"]});})();</script>
-<script src="js/app-update.js" data-app="docx" data-ios="6851543192" data-android="fm.mes.docx" data-v-ios="1.0" data-v-android="1.0" data-code-android="1"></script>
+<script src="js/app-update.js" data-app="docx" data-ios="6851543192" data-android="fm.mes.docx" data-v-ios="1.0" data-v-android="1.0" data-code-android="2"></script>
 </body>
 </html>

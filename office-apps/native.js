@@ -1,5 +1,5 @@
 /* Shared glue of the MES document apps (Notes, Sheets, Docs, Text) between the web tool and the phone (Capacitor plugin AppSave).
- * window.MESAPP = {name, folder, input, open} is set by each app's page before this file.
+ * window.MESAPP = {name, folder, input, open, noHold} is set by each app's page before this file.
  *  - every "download" the tool makes opens a small sheet: Save to Files / Downloads, Share, (pictures) Save to Photos;
  *  - printing goes to the phone's print window (printer or PDF): window.print, and MESAppPrintDoc(document, title) for the tool's own frame;
  *  - files other apps open in or share with the app are given to the tool as if they had been picked;
@@ -24,13 +24,16 @@
 	}
 
 	// ---- size: the page always fills what the keyboard leaves free ----
-	var vv = window.visualViewport;
-	function fit() {
-		var h = vv ? vv.height : innerHeight, kb = window.innerHeight - h > 90;
+	// iOS sometimes shrinks innerHeight together with the visible part, and only for a moment: compare with the page's own height, and look again a little later
+	var vv = window.visualViewport, again = 0;
+	function fit(e) {
+		var h = vv ? vv.height : innerHeight, kb = Math.max(window.innerHeight, android ? 0 : doc.clientHeight) - h > 90;
+		if (e) { clearTimeout(again); again = setTimeout(fit, 350); }
 		doc.style.setProperty("--app-h", Math.round(h) + "px"); doc.style.setProperty("--app-t", Math.round(vv ? vv.offsetTop : 0) + "px");
 		if (kb !== doc.classList.contains("kb")) { doc.classList.toggle("kb", kb); }
 	}
 	fit(); addEventListener("resize", fit); if (vv) { vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit); }
+	document.addEventListener("focusin", fit); document.addEventListener("focusout", fit);
 	function nudge() { setTimeout(function () { window.dispatchEvent(new Event("resize")); }, 60); }
 	if (vv) { var lastH = 0; vv.addEventListener("resize", function () { if (Math.abs(vv.height - lastH) > 60) { lastH = vv.height; nudge(); } }); }
 
@@ -38,7 +41,7 @@
 	var mq = window.matchMedia && matchMedia("(prefers-color-scheme: dark)"), LOOK = "mes-app:look";
 	function look() { try { return localStorage.getItem(LOOK) || "auto"; } catch (e) { return "auto"; } }
 	var barsNow = "";
-	function paintLook() { var l = look(), d = l === "dark" || (l === "auto" && !!(mq && mq.matches)); if (P && P.bars && barsNow !== l + d) { barsNow = l + d; P.bars({ look: l, dark: d }).catch(function () { }); } if (document.body.classList.contains("dark-mode") !== d) { document.body.classList.toggle("dark-mode", d); nudge(); } var s = document.getElementById("app-look"); if (s) s.value = l; }
+	function paintLook() { var l = look(), d = l === "dark" || (l === "auto" && !!(mq && mq.matches)); if (document.body.classList.contains("dark-mode") !== d) { document.body.classList.toggle("dark-mode", d); nudge(); } if (P && P.bars && barsNow !== l + d) { barsNow = l + d; P.bars({ look: l, dark: d, bg: getComputedStyle(document.body).getPropertyValue("--app-bar").trim() }).catch(function () { }); } var s = document.getElementById("app-look"); if (s) s.value = l; }
 	if (mq && mq.addEventListener) mq.addEventListener("change", paintLook);
 
 	// ---- saving ----
@@ -56,7 +59,8 @@
 		busy = job.catch(function () { });
 		return job;
 	}
-	function run(blob, name, mode) { return send(blob, name, mode).then(function (r) { if (r && r.msg) toast(r.msg); return r; }).catch(function (e) { toast("Could not save: " + ((e && e.message) || e)); }); }
+	// A.saved: set by a tool right after its "download"; called once the file really is somewhere, not on Cancel (the edits then stay "unsaved")
+	function run(blob, name, mode, ok) { return send(blob, name, mode).then(function (r) { if (r && r.msg) toast(r.msg); if (ok && r && r.saved === true) ok(); return r; }).catch(function (e) { toast("Could not save: " + ((e && e.message) || e)); }); }
 	function sheet(name, items) {
 		var old = document.getElementById("as-scrim"); if (old) old.remove();
 		var s = document.createElement("div"); s.id = "as-scrim"; s.innerHTML = '<div id="as-box" role="dialog" aria-label="Save"><div class="t"></div></div>';
@@ -70,11 +74,12 @@
 	}
 	window.MESAppSave = function (blob, name) {
 		if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+		var ok = A.saved; A.saved = null;
 		var items = [], pic = /^image\/(png|jpe?g|gif|webp)/.test(mimeOf(name, blob.type));
-		if (pic) items.push([android ? "Save to gallery" : "Save to Photos", function () { run(blob, name, "save"); }]);
-		if (android) items.push(["Save to Downloads", function () { run(blob, name, "download"); }], ["Save to…", function () { run(blob, name, "files"); }]);
-		else items.push(["Save to Files", function () { run(blob, name, "files"); }]);
-		items.push(["Share…", function () { run(blob, name, "share"); }]);
+		if (pic) items.push([android ? "Save to gallery" : "Save to Photos", function () { run(blob, name, "save", ok); }]);
+		if (android) items.push(["Save to Downloads", function () { run(blob, name, "download", ok); }], ["Save to…", function () { run(blob, name, "files", ok); }]);
+		else items.push(["Save to Files", function () { run(blob, name, "files", ok); }]);
+		items.push(["Share…", function () { run(blob, name, "share", ok); }]);
 		sheet(name, items);
 	};
 	window.MESAppKeep = P ? function (data, name) { return send(data instanceof Blob ? data : new Blob([data]), name, "keep"); } : null;
@@ -94,12 +99,15 @@
 		root.querySelectorAll("script,#as-scrim,.app-toast,#menu,#menu-scrim").forEach(function (x) { x.remove(); });
 		root.querySelectorAll("[src^='blob:'],[srcset]").forEach(function (el) { el.removeAttribute("srcset"); var s = el.getAttribute("src"); if (/^blob:/.test(s || "")) jobs.push(f1(s).then(function (r) { return r.blob(); }).then(dataUrl).then(function (u) { el.setAttribute("src", u); }).catch(function () { })); });
 		root.classList.add("is-print");
+		// paper is always light: in dark mode the letters came out pale grey
+		var bd = root.querySelector("body"), cs = root.querySelector("meta[name='color-scheme']"); if (bd) bd.classList.remove("dark-mode"); if (cs) cs.setAttribute("content", "light");
 		return Promise.all(jobs).then(function () {
 			var html = "<!doctype html>" + root.outerHTML, name = String(title || d.title || A.name).replace(/[\\/:*?"<>|]+/g, "-").replace(/\.(docx|xlsx|txt|md|html?)$/i, "").slice(0, 80) + ".html";
 			return send(new Blob([html], { type: "text/html" }), name, "print");
 		}).catch(function (e) { toast("Could not print: " + ((e && e.message) || e)); });
 	};
-	if (P) window.print = function () { window.MESAppPrintDoc(document, A.title ? A.title() : ""); };
+	// the tools get ready for paper on beforeprint (light colours, every line of long code) and go back on afterprint; the copy is taken in between
+	if (P) window.print = function () { window.dispatchEvent(new Event("beforeprint")); try { window.MESAppPrintDoc(document, A.title ? A.title() : ""); } finally { window.dispatchEvent(new Event("afterprint")); } };
 
 	// ---- the clipboard on Android can only be read by the app, not by the page ----
 	if (P && android && navigator.clipboard) { try { navigator.clipboard.readText = function () { return P.clipText().then(function (r) { return r.text || ""; }); }; } catch (e) { /* ignore */ } }
@@ -119,7 +127,7 @@
 	}
 
 	// ---- iPhone / iPad: press and hold = the tools' right-click menus (Android sends "contextmenu" by itself) ----
-	if (!android) {
+	if (!android && !A.noHold) {
 		var hold = 0, hx = 0, hy = 0, held = false;
 		document.addEventListener("touchstart", function (e) {
 			clearTimeout(hold); held = false; if (e.touches.length !== 1) return;

@@ -128,7 +128,20 @@ CSP = {"default-src": "'self'", "script-src": "'self' 'unsafe-inline' 'wasm-unsa
        "img-src": "'self' blob: data: https:", "font-src": "'self' blob: data:", "media-src": "'self' blob: data:", "connect-src": "'self' blob: data:", "object-src": "'none'", "frame-src": "'self' blob: data:"}
 
 
+def bundle(app, cfg):
+    """an app with "bundle" in its app.json holds many tools: app-bundles/bundle.py makes its pages"""
+    www = HERE / "out" / app / "www"
+    subprocess.run(["python3.14", str(HERE.parent / "app-bundles" / "bundle.py"), cfg["bundle"], "--desktop", "--out=" + str(www)], check=True)
+    b = json.loads((HERE.parent / "app-bundles" / cfg["bundle"] / "bundle.json").read_text(encoding="utf-8"))
+    cfg["tools"] = [t for g in b["groups"] for t in g["tools"]]
+    (www / "app.json").write_text(json.dumps(cfg, ensure_ascii=False), encoding="utf-8")
+    shutil.copy(HERE / "apps" / app / "icon.png", www / "icon.png")
+
+
 def build(app):
+    cfg = json.loads((HERE / "apps" / app / "app.json").read_text(encoding="utf-8"))
+    if cfg.get("bundle"):
+        return bundle(app, cfg)
     spec = importlib.util.spec_from_file_location("app_" + app, HERE / "apps" / app / "build.py")
     A = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(A)
@@ -230,5 +243,5 @@ def build(app):
 
 
 if __name__ == "__main__":
-    for a in sys.argv[1:] or sorted(p.parent.name for p in (HERE / "apps").glob("*/build.py")):
+    for a in sys.argv[1:] or sorted(p.parent.name for p in (HERE / "apps").glob("*/app.json")):
         build(a)

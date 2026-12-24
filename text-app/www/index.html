@@ -222,6 +222,8 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 	.tu-btn {cursor:pointer;padding:0.5em 0.95em;border-radius:0.35em;border:0.125em solid var(--accent);background:#fff;color:var(--accent);font-size:0.9em;line-height:1.1;}
 	.tu-btn:hover {background:var(--accent);color:#fff;}
 	.tu-btn--primary {background:var(--accent);color:#fff;}
+	.tu a.tu-btn--primary, .tu a.tu-btn--primary:hover {color:#fff;}   /* a link styled as the main button: ".tu a" made it accent on accent */
+	body.dark-mode .tu a.tu-btn--primary, body.dark-mode .tu a.tu-btn--primary:hover {color:#0b1416;}
 	.tu-btn--primary:hover {background:var(--accent-dark);border-color:var(--accent-dark);}
 	.tu-btn--ghost {border-color:#c3c9d2;color:#555;}
 	.tu-btn--ghost:hover {background:#eef1f5;color:#222;border-color:#c3c9d2;}
@@ -393,13 +395,16 @@ html body.dark-mode #tx.tx {
 #tx .tx-read .tx-csv { font-size: 0.85em; white-space: nowrap; }
 #tx .tx-read .tx-csv thead th { position: sticky; top: 0; }
 #tx .tx-read .tx-morenote { color: var(--tx-pmute); font-size: 0.9em; }
+/* the site's reset gives every element Helvetica: the reading font, and the fixed-width font of code, have to reach the words inside */
+#tx :where(.tx-read, .tx-code) :where(div, span, p, li, ul, ol, table, thead, tbody, tr, td, th, b, i, u, s, em, strong, h1, h2, h3, h4, h5, h6, dt, dd, blockquote, a, small, sup, sub, del) { font-family: inherit; }
+#tx .tx-read ul { list-style: disc; } #tx .tx-read ul ul { list-style: circle; } #tx .tx-read ol { list-style: decimal; }
 #tx .tx-read.tx-nocolor [style*="color"] { color: inherit !important; }
 
 /* code view */
 #tx .tx-code { font: calc(14px * var(--tf)) / 1.55 ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; background: var(--tx-panel); min-height: 100%; min-width: max-content; }
 #tx.tx-wrap .tx-code { min-width: 0; }
 #tx .tx-l { display: grid; grid-template-columns: auto 1fr; }
-#tx .tx-n { position: sticky; left: 0; padding: 0 0.9em 0 0.6em; text-align: right; color: var(--tx-num); background: var(--tx-gut); user-select: none; min-width: 3ch; border-right: 1px solid var(--tx-line); }
+#tx .tx-n { position: sticky; left: 0; padding: 0 0.9em 0 0.6em; text-align: right; color: var(--tx-num); background: var(--tx-gut); user-select: none; box-sizing: content-box; min-width: var(--nd, 3ch); border-right: 1px solid var(--tx-line); }
 #tx .tx-c { padding: 0 1em 0 0.8em; white-space: pre; tab-size: 4; }
 #tx.tx-wrap .tx-c { white-space: pre-wrap; overflow-wrap: anywhere; }
 #tx.tx-nonums .tx-n { display: none; }
@@ -433,11 +438,12 @@ body.tx-filling #compact-nav, body.tx-filling ins.adsbygoogle, body.tx-filling i
 	#tx .tx-name { flex-basis: 100%; order: 9; max-width: none; }
 	#tx .tx-stage { height: var(--mes-gh, 72vh); }
 }
+/* paper: only the text itself, black on white, every page of it (app.js drops the dark look while printing) */
 @media print {
-	body * { visibility: hidden; }
-	#tx .tx-read, #tx .tx-read *, #tx .tx-code, #tx .tx-code * { visibility: visible; }
-	#tx .tx-stage { height: auto; overflow: visible; border: 0; }
-	#tx .tx-read { position: absolute; left: 0; top: 0; box-shadow: none; margin: 0; max-width: none; }
+	*:has(#tx) > *:not(:has(#tx)):not(#tx), #tx.tx > *:not(.tx-stage) { display: none !important; }
+	html, *:has(#tx), #tx.tx, #tx.tx .tx-stage { position: static !important; display: block !important; height: auto !important; max-height: none !important; width: auto !important; max-width: none !important; margin: 0 !important; padding: 0 !important; border: 0 !important; overflow: visible !important; background: #fff !important; }
+	#tx.tx .tx-read, #tx.tx .tx-code { margin: 0 !important; padding: 0 !important; border: 0 !important; box-shadow: none !important; max-width: none !important; background: #fff !important; }
+	#tx.tx .tx-l { break-inside: avoid; }
 }
 #tx input[type="file"][hidden] { display: none !important; }
 
@@ -645,15 +651,16 @@ html.is-ios :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):n
 #tx .tx-stage{flex:1 1 0;height:auto !important;min-height:0;border-left:0;border-right:0;border-radius:0;-webkit-overflow-scrolling:touch;}
 #tx .tx-top{border-radius:0;border-left:0;border-right:0;flex:none;}
 #tx .tx-top .tx-btn,#tx .tx-ib,#tx .tx-seg button{min-height:40px;}
-#tx-fill,#tx-fs,#tx-openlink,#tx .tx-drop-ic,#tx .mes-grip{display:none !important;}
+#tx-new,#tx .tx-info:empty,#tx-fill,#tx-fs,#tx-openlink,#tx .tx-drop-ic,#tx .mes-grip{display:none !important;}
 #tx .tx-menu{flex:none;max-height:min(60%,26em);overflow:auto;}
 #tx .tx-drop{cursor:default;padding:1.2em 1em;}
 #tx .tx-name{flex:1 1 100%;order:9;max-width:none;}
-#app-recent{margin:1.2em auto 0;max-width:40em;text-align:left;} #app-recent h2{font-size:1.05em;margin:0 0 .4em;font-weight:700;}
+#app-recent{margin:1.2em auto 0;width:100%;max-width:40em;box-sizing:border-box;text-align:left;} #app-recent h2{font-size:1.05em;margin:0 0 .4em;font-weight:700;}
 #app-recent .ar{display:flex;border-top:1px solid var(--tx-line);} #app-recent .ao{flex:1;min-width:0;text-align:left;background:none;border:0;padding:.7em .2em;font:inherit;color:inherit;}
-#app-recent .ao b,#app-recent .ao small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} #app-recent .ao small{opacity:.75;margin-top:.15em;} #app-recent .ax{width:44px;background:none;border:0;color:inherit;opacity:.7;font-size:1em;}
+#app-recent .ao b,#app-recent .ao small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} #app-recent .ao small{opacity:.75;margin-top:.15em;} #app-recent .ax{flex:none;width:44px;background:none;border:0;color:inherit;opacity:.7;font-size:1em;}
 @media (max-width:480px){#tx .tx-top{gap:5px;padding:5px;} #tx .tx-top .tx-btn{padding-left:9px;padding-right:9px;} #tx-read,#tx-findbtn{font-size:0;} #tx-read svg,#tx-findbtn svg{width:19px;height:19px;} #tx .tx-tsz,#tx-linebox{display:none;} #tx.has-doc #tx-openb{display:none;}}
-@media (max-height:480px){#tx .tx-name{flex:1 1 auto;order:0;} #tx .tx-top{padding:3px 6px;} #tx .tx-info{display:none;} #tx .tx-top .tx-btn,#tx .tx-ib,#tx .tx-seg button{min-height:36px;}}
+@media (max-height:480px){#tx .tx-name{flex:1 1 auto;order:0;} #tx .tx-top{padding:3px 6px;} #tx .tx-info{display:none;} #tx .tx-top .tx-btn,#tx .tx-ib,#tx .tx-seg button{min-height:36px;}
+  html.kb #tx :is(.tx-top,.tx-info){display:none;} html.kb #tx.msv-on .tx-stage>:is(.msv-grip,.msv-b){display:none !important;} html.kb #tx.msv-on .tx-stage>.tx-editor{flex:1 1 auto !important;min-height:0;padding:.5em .8em;}}
 html.is-print #tx .tx-stage{height:auto !important;overflow:visible !important;border:0;} html.is-print #tx>:not(.tx-stage),html.is-print .tx-stage>:not(.tx-read):not(.tx-code){display:none !important;}
 </style>
 </head>
@@ -662,6 +669,7 @@ html.is-print #tx .tx-stage{height:auto !important;overflow:visible !important;b
 <div class="tu tx" id="tx">
 		<div class="tx-top">
 			<button type="button" id="menu-btn" aria-label="App menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><button type="button" class="tx-btn" id="app-new">New</button><button type="button" class="tx-btn tx-btn--pri" id="tx-open">Open</button>
+			<button type="button" class="tx-btn" id="tx-new" title="Start an empty text file">New</button>
 			<button type="button" class="tx-btn" id="tx-openlink" title="Open a file from a web link (or paste a link anywhere on the page)">&#128279; Link</button>
 			<span class="tx-name" id="tx-name">No file open</span>
 			<span class="tx-sp"></span>
@@ -711,6 +719,8 @@ html.is-print #tx .tx-stage{height:auto !important;overflow:visible !important;b
 		<input type="file" id="tx-file" hidden>
 	</div>
 
+	<div class="mes-deskcard" data-desktop-app="text" data-name="MES Text" hidden>The same viewer and editor as a program: open text files with a double click, and Save writes into the same file. Works offline, and your files stay on your computer.</div>
+
 	
 	                                    
 </main>
@@ -719,7 +729,8 @@ html.is-print #tx .tx-stage{height:auto !important;overflow:visible !important;b
   <div class="h"><img src="img/logo.png" alt=""><div><b>MES Text</b><span>Version 1.0 &middot; Math Easy Solutions</span></div></div>
   
   <label class="r">Look <select id="app-look"><option value="auto">Follow the phone</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
-  <a href="https://mes.fm/text" target="_blank" rel="noopener">MES Text on the web</a>
+  <a href="https://mes.fm/text" target="_blank" rel="noopener">Open on mes.fm</a>
+  <a href="https://mes.fm/all" target="_blank" rel="noopener">More MES apps</a>
   <a href="https://mes.fm/contact" target="_blank" rel="noopener">Contact us</a>
   <a href="https://mes.fm/privacy-policy#text-app" target="_blank" rel="noopener">Privacy Policy</a>
   <p><b>Your files stay on this device.</b> They are opened, changed and saved here. Nothing is uploaded. No account, no ads, no tracking.</p>
@@ -733,6 +744,6 @@ html.is-print #tx .tx-stage{height:auto !important;overflow:visible !important;b
 <script src="js/text.js"></script>
 <script src="js/app.js"></script>
 <script>new MutationObserver(function(){document.getElementById("tx").classList.toggle("has-doc",document.getElementById("tx-empty").hidden);}).observe(document.getElementById("tx-empty"),{attributes:true});</script>
-<script src="js/app-update.js" data-app="text" data-ios="6851542766" data-android="fm.mes.text" data-v-ios="1.0" data-v-android="1.0" data-code-android="1"></script>
+<script src="js/app-update.js" data-app="text" data-ios="6851542766" data-android="fm.mes.text" data-v-ios="1.0" data-v-android="1.0" data-code-android="2"></script>
 </body>
 </html>

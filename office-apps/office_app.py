@@ -161,7 +161,8 @@ body.dark-mode{--app-bar:%(bard)s;}
   <div class="h"><img src="img/logo.png" alt=""><div><b>%(name)s</b><span>Version %(version)s &middot; Math Easy Solutions</span></div></div>
   %(menu)s
   <label class="r">Look <select id="app-look"><option value="auto">Follow the phone</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
-  <a href="%(ext)s/%(web)s" target="_blank" rel="noopener">%(name)s on the web</a>
+  <a href="%(ext)s/%(web)s" target="_blank" rel="noopener">Open on mes.fm</a>
+  <a href="%(ext)s/all" target="_blank" rel="noopener">More MES apps</a>
   <a href="%(ext)s/contact" target="_blank" rel="noopener">Contact us</a>
   <a href="%(ext)s/privacy-policy#%(key)s-app" target="_blank" rel="noopener">Privacy Policy</a>
   <p>%(private)s</p>
