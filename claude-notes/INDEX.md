@@ -184,6 +184,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `script-fix-broken-internal-links.md`: `fix_broken_internal_links.py`
 - `script-fix-chapter-headings.md`: `fix_chapter_headings.py`
 - `script-fix-compact-nav-controls-zindex.md`: `fix_compact_nav_controls_zindex.py`
+- `script-fix-dead-youtube-embeds.md`: `fix_dead_youtube_embeds.py`; Odysee probe; 3Speak lost many of our old videos
 - `script-fix-image-case-references.md`: `fix_image_case_references.py`
 - `script-fix-malformed-urls.md`: `fix_malformed_urls.py`
 - `script-fix-mobile-apps-footer-link.md`: `fix_mobile_apps_footer_link.py`

@@ -1,0 +1,5 @@
+# script-fix-dead-youtube-embeds
+
+- **`fix_dead_youtube_embeds.py`** (2026-12-23, /edits 3ae6451a9c97): mirror pages whose video is gone from YouTube and from 3Speak get a player that shows Odysee, then Rumble or BitChute if Odysee does not answer (`PAGES` = slug -> hosts in order). `--check` asks YouTube and 3Speak about every mirror page and lists those with neither (about 15 seconds). First run: 5 pages (#911Truth 7 and 2, Experiments 47, the Pope Paul VI hall, Hutchison's Vancouver apartment). `hutchison-levitating-water-photos` has no copy anywhere that we know of: its 3Speak video is gone and it never had a YouTube one.
+- **Odysee probe**: an iframe never reports a failure, so `api.na-backend.odysee.com` is asked with `Content-Type: text/plain`. With `application/json` the browser sends a permission request first, Odysee refuses it, and every visitor would get Rumble.
+- **3Speak lost many of our old videos** (seen 2026-12-23: 10 of 14 sampled pages answered "Video not found"). Those pages play the YouTube copy instead, so nothing looks broken, but a video removed by YouTube no longer has 3Speak behind it.

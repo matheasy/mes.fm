@@ -965,63 +965,59 @@ Free Energy video series: <a target="_blank" rel="noopener" href="https://www.yo
   <script src="/main_js/video-chapters.js?v=1" defer></script>
 
   <script>
-    // speak-video-hls (build_math_article_mirrors.py): the 3Speak manifest is resolved at RUNTIME from
-    // play.3speak.tv/api/embed; if 3Speak fails (or the video has no 3Speak copy) the player becomes the YouTube embed.
-    // Timestamp links (a.ts-link[data-t]) seek whichever player is showing.
+    // other-hosts player (fix_dead_youtube_embeds.py): this video is gone from YouTube and 3Speak, so the player is the first
+    // of HOSTS that answers. An iframe never says that it failed, so Odysee is asked first whether it still has the video
+    // (text/plain on purpose: with application/json the browser asks for permission first and Odysee refuses that).
+    // Timestamp links (a.ts-link[data-t]) start the showing player at that time.
     (function () {
-      var SLUG = 'mes/iqafjmkp', YT_ID = '6JJPi2JWKDo';
+      var HOSTS = [{"kind": "odysee", "id": "MESExperiments-47-Ball-Floats-Water-Vortex-Vacuum-Chamber:a8e40b87ff1e4cddf58d9e304fa205e3912f227b", "url": "https://odysee.com/MESExperiments-47-Ball-Floats-Water-Vortex-Vacuum-Chamber:a8e40b87ff1e4cddf58d9e304fa205e3912f227b"}, {"kind": "rumble", "id": "v6l3dbu", "url": "https://rumble.com/v6nba09-mesexperiments-47-ping-pong-ball-floats-in-a-water-vortex-when-inside-a-vac.html"}];
       var embed = document.getElementById('videoEmbed');
       var video = document.getElementById('pVideo');
       if (!embed || !video) return;
-      var fellBack = false, frame = null;
-      function toYouTube(start) {
-        if (fellBack || !YT_ID) return;
-        fellBack = true;
-        frame = document.createElement('iframe');
-        frame.src = 'https://www.youtube-nocookie.com/embed/' + YT_ID + '?enablejsapi=1&origin=' + encodeURIComponent(location.origin) +
-          (start ? '&start=' + start + '&autoplay=1' : '');
-        frame.title = 'YouTube video';
-        frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
-        frame.allowFullscreen = true;
-        embed.replaceChild(frame, video);
+      var cur = -1, frame = null, timer = null;
+      var NAMES = { odysee: 'Odysee', rumble: 'Rumble', bitchute: 'BitChute' };
+      function address(h, t) {
+        if (h.kind === 'odysee') return 'https://odysee.com/$/embed/' + h.id + (t ? '?t=' + t + '&autoplay=true' : '');
+        if (h.kind === 'rumble') return 'https://rumble.com/embed/' + h.id + '/' + (t ? '?start=' + t + '&autoplay=2' : '');
+        return 'https://www.bitchute.com/embed/' + h.id + '/' + (t ? '?start=' + t : '');
+      }
+      function show(i, t) {
+        if (i >= HOSTS.length) return;
+        cur = i;
+        var h = HOSTS[i], f = document.createElement('iframe');
+        f.src = address(h, t);
+        f.title = NAMES[h.kind] + ' video';
+        f.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
+        f.allowFullscreen = true;
+        clearTimeout(timer);
+        timer = setTimeout(function () { if (frame === f) show(i + 1, t); }, 15000);
+        f.addEventListener('load', function () { if (frame === f) clearTimeout(timer); });
+        embed.replaceChild(f, frame || video);
+        frame = f;
         var badge = embed.querySelector('.video-badge');
-        if (badge) { badge.href = 'https://youtu.be/' + YT_ID; badge.innerHTML = 'View on YouTube &nearr;'; }
+        if (badge) { badge.href = h.url; badge.innerHTML = 'View on ' + NAMES[h.kind] + ' &nearr;'; }
         embed.classList.remove('controls-hidden');
       }
-      function play(src) {
-        if (!src) { toYouTube(); return; }
-        if (window.Hls && Hls.isSupported()) {
-          var hls = new Hls();
-          hls.loadSource(src);
-          hls.attachMedia(video);
-          hls.on(Hls.Events.ERROR, function (e, data) { if (data && data.fatal) toYouTube(); });
-        } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
-          video.src = src;
-          video.addEventListener('error', function () { toYouTube(); });
-        } else {
-          toYouTube();
-        }
+      show(0);
+      if (HOSTS[0].kind === 'odysee') {
+        var uri = 'lbry://' + HOSTS[0].id.replace(/:/g, '#'), ctl = window.AbortController ? new AbortController() : null;
+        var late = setTimeout(function () { if (ctl) ctl.abort(); }, 10000);
+        fetch('https://api.na-backend.odysee.com/api/v1/proxy?m=resolve', {
+          method: 'POST', headers: { 'Content-Type': 'text/plain' }, signal: ctl ? ctl.signal : undefined,
+          body: JSON.stringify({ jsonrpc: '2.0', method: 'resolve', params: { urls: [uri] }, id: 1 })
+        }).then(function (r) { if (!r.ok) throw new Error('odysee'); return r.json(); })
+          .then(function (d) { var c = d && d.result && d.result[uri]; if (!c || c.error) throw new Error('gone'); })
+          .catch(function () { if (cur === 0) show(1); })
+          .then(function () { clearTimeout(late); });
       }
-      if (!SLUG) toYouTube();
-      else fetch('https://play.3speak.tv/api/embed?v=' + SLUG)
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (d) { play(d && d.success !== false && d.videoUrl); })
-        .catch(function () { toYouTube(); });
 
       document.addEventListener('click', function (e) {
         var a = e.target.closest && e.target.closest('a.ts-link[data-t]');
         if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
         e.preventDefault();
-        var t = parseInt(a.getAttribute('data-t'), 10) || 0;
-        if (window.MESChapters && window.MESChapters.seek(t, embed)) return;
         var y = embed.getBoundingClientRect().top + window.pageYOffset - 70;
         window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
-        if (fellBack) {
-          if (frame) frame.src = 'https://www.youtube-nocookie.com/embed/' + YT_ID + '?enablejsapi=1&start=' + t + '&autoplay=1';
-          return;
-        }
-        try { video.currentTime = t; } catch (err) {}
-        var p = video.play(); if (p && p.catch) p.catch(function () {});
+        show(cur < 0 ? 0 : cur, parseInt(a.getAttribute('data-t'), 10) || 0);
       });
     })();
   </script>
