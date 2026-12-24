@@ -18,7 +18,7 @@
 },
 "/3d-studio":{
 "added":"2026-10-31",
-"updated":"2026-12-20",
+"updated":"2026-12-24",
 "type":"Tool"
 },
 "/age-calculator":{
@@ -83,7 +83,7 @@
 },
 "/backgammon":{
 "added":"2026-10-23",
-"updated":"2026-11-04",
+"updated":"2026-12-24",
 "type":"Game"
 },
 "/bending-stress-calculator":{
@@ -98,7 +98,7 @@
 },
 "/billiards":{
 "added":"2026-11-09",
-"updated":"2026-12-22",
+"updated":"2026-12-24",
 "type":"Game"
 },
 "/birthday":{
@@ -118,7 +118,7 @@
 },
 "/blocks":{
 "added":"2026-11-20",
-"updated":"2026-12-22",
+"updated":"2026-12-24",
 "type":"Game"
 },
 "/bmi-calculator-kids":{
@@ -213,7 +213,7 @@
 },
 "/clock":{
 "added":"2026-10-06",
-"updated":"2026-12-23",
+"updated":"2026-12-24",
 "type":"Tool"
 },
 "/compound-interest-calculator":{
@@ -308,7 +308,7 @@
 },
 "/debt-clock":{
 "added":"2026-10-25",
-"updated":"2026-10-25",
+"updated":"2026-12-24",
 "type":"Tool"
 },
 "/define":{
@@ -363,7 +363,7 @@
 },
 "/dyeburst":{
 "added":"2026-12-21",
-"updated":"2026-12-23",
+"updated":"2026-12-24",
 "type":"Game"
 },
 "/earth-curvature-calculator":{
@@ -473,7 +473,7 @@
 },
 "/gallery":{
 "added":"2026-11-02",
-"updated":"2026-12-23",
+"updated":"2026-12-24",
 "type":"Tool"
 },
 "/gematria":{
@@ -523,12 +523,12 @@
 },
 "/gta":{
 "added":"2026-11-07",
-"updated":"2026-12-23",
+"updated":"2026-12-24",
 "type":"Game"
 },
 "/gta-stunt-jump-simulator":{
 "added":"2026-11-07",
-"updated":"2026-12-23",
+"updated":"2026-12-24",
 "type":"Simulation"
 },
 "/gyroscope-simulator":{
@@ -578,7 +578,7 @@
 },
 "/hover-racer":{
 "added":"2026-11-30",
-"updated":"2026-12-22",
+"updated":"2026-12-24",
 "type":"Game"
 },
 "/how-a-car-works":{
@@ -658,7 +658,7 @@
 },
 "/landsnip":{
 "added":"2026-12-23",
-"updated":"2026-12-23",
+"updated":"2026-12-24",
 "type":"Game"
 },
 "/latex":{
@@ -713,7 +713,7 @@
 },
 "/maps":{
 "added":"2026-11-07",
-"updated":"2026-12-23",
+"updated":"2026-12-24",
 "type":"Tool"
 },
 "/march-madness":{
@@ -858,7 +858,7 @@
 },
 "/parallax":{
 "added":"2026-12-12",
-"updated":"2026-12-13",
+"updated":"2026-12-24",
 "type":"Tool"
 },
 "/party":{
@@ -913,7 +913,7 @@
 },
 "/ping":{
 "added":"2026-10-28",
-"updated":"2026-12-22",
+"updated":"2026-12-24",
 "type":"Tool"
 },
 "/plants":{
@@ -988,7 +988,7 @@
 },
 "/quantum-calculator":{
 "added":"2026-11-10",
-"updated":"2026-12-22",
+"updated":"2026-12-24",
 "type":"Calculator"
 },
 "/quantum-computing":{
@@ -1088,12 +1088,12 @@
 },
 "/sfx":{
 "added":"2026-11-28",
-"updated":"2026-12-22",
+"updated":"2026-12-24",
 "type":"Tool"
 },
 "/shaders":{
 "added":"2026-12-23",
-"updated":"2026-12-23",
+"updated":"2026-12-24",
 "type":"Tool"
 },
 "/shapes-calculator":{
@@ -1143,7 +1143,7 @@
 },
 "/solstice":{
 "added":"2026-12-12",
-"updated":"2026-12-23",
+"updated":"2026-12-24",
 "type":"Tool"
 },
 "/space-shuttle-simulator":{
@@ -1188,7 +1188,7 @@
 },
 "/stats":{
 "added":"2026-09-24",
-"updated":"2026-12-23",
+"updated":"2026-12-24",
 "type":"Tool"
 },
 "/stopwatch":{
@@ -1198,7 +1198,7 @@
 },
 "/storage":{
 "added":"2026-10-29",
-"updated":"2026-12-22",
+"updated":"2026-12-24",
 "type":"Tool"
 },
 "/stream-chat":{
@@ -1403,7 +1403,7 @@
 },
 "/zodiac":{
 "added":"2026-10-21",
-"updated":"2026-12-23",
+"updated":"2026-12-24",
 "type":"Tool"
 }
 }
