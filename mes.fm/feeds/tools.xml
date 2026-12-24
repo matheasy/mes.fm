@@ -5,13 +5,22 @@
   <link>https://mes.fm/tools</link>
   <description>New free calculators and tools on mes.fm.</description>
   <language>en</language>
-  <lastBuildDate>Thu, 24 Dec 2026 06:46:23 GMT</lastBuildDate>
+  <lastBuildDate>Thu, 24 Dec 2026 06:47:34 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/tools.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>New MES Calculators &amp; Tools</title><link>https://mes.fm/tools</link></image>
   <podcast:guid>d20538e6-7ed6-5439-8d17-06a28a7778f2</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Chords &amp; Scales</title>
+    <link>https://mes.fm/chords</link>
+    <guid isPermaLink="true">https://mes.fm/chords</guid>
+    <pubDate>Thu, 24 Dec 2026 06:47:34 GMT</pubDate>
+    <category>Tools</category>
+    <description>See and hear any chord or scale on piano, guitar, bass and ukulele. Circle of fifths, a map of chords, and the name of any chord you play.</description>
+    <media:thumbnail url="https://mes.fm/img/chords-logo.png"/>
+  </item>
   <item>
     <title>Tuner</title>
     <link>https://mes.fm/tuner</link>
@@ -452,15 +461,6 @@
     <category>Tools</category>
     <description>See the planes flying near you or anywhere on a live map, coloured by altitude: flight number, aircraft type, usual route, speed, climb and trail. Follow a plane, filter and search.</description>
     <media:thumbnail url="https://mes.fm/img/flights-logo.png"/>
-  </item>
-  <item>
-    <title>Gyroscope &amp; Spinning Top Simulator</title>
-    <link>https://mes.fm/gyroscope-simulator</link>
-    <guid isPermaLink="true">https://mes.fm/gyroscope-simulator</guid>
-    <pubDate>Tue, 24 Nov 2026 21:22:44 GMT</pubDate>
-    <category>Tools</category>
-    <description>Precession, nutation, a sleeping top, tops that rise by friction, a tippe top that flips, a gyroscope on ice, and the MES / Owen Liang Gyrotop experiments next to the textbook model.</description>
-    <media:thumbnail url="https://mes.fm/img/gyroscope-simulator-logo.png"/>
   </item>
 </channel>
 </rss>

@@ -84,6 +84,13 @@ PAGE3_HEAD = ('<!-- HUB-THEATRE-HEAD --><link rel="stylesheet" href="/main_js/hu
 KIDS_BRAND = dict(slug="kids", title="MES Kids", tag="Talking flashcards, animal sounds, ABC, counting, math and Bible stories.")
 KIDS_PAGES = [("kids-flashcards", "Flashcards"), ("kids-animal-sounds", "Animal Sounds"), ("kids-abc", "ABC"), ("kids-shapes", "Shapes"), ("kids-numbers", "Numbers"), ("kids-math", "Math"), ("kids-bible", "Bible Stories")]
 # Photo tools family (2026-11-14): Photo Editor, Darkroom, Draw, Gallery and Image Converter link each other in the info bar + burger menu.
+# Music family (2026-12-23): Chords & Scales, Metronome, Tuner link to each other; shared parts = tool_apps_src/music-kit (lib.js = MESMusic, kit.js = MESKitM) + _music.css
+MUSIC_FAM = [("chords", "Chords &amp; Scales"), ("metronome", "Metronome"), ("tuner", "Tuner")]
+def _music(me):
+    o = [(sl, nm) for sl, nm in MUSIC_FAM if sl != me]
+    return dict(nav_extra="".join("<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/%s'>%s</a></li>" % x for x in o),
+                menu_extra="".join('<li class="navbar__item"><a class="navbar__link" href="/%s">%s</a></li>' % x for x in o),
+                css_extra=["_music.css"], lib_from=["music-kit"], js_parts=["../music-kit/kit.js"], faq_ld=True)
 PHOTO_FAM = [("photo", "Photo Editor"), ("darkroom", "Darkroom"), ("draw", "Draw"), ("gallery", "Gallery"), ("image-converter", "Image Converter")]
 def _photo_nav(me):
     o = [(sl, nm) for sl, nm in PHOTO_FAM if sl != me]
@@ -2075,6 +2082,22 @@ APPS = {
                   tag="Random atoms, a perfect curve.", accent="#a16207", dark="#7c4a03", tint="#fdf3d0", css_extra=["_phys.css"], lib_from=["school-physics-kit"], faq_ld=True,
                   desc="Free half-life simulator and calculator: watch hundreds of unstable nuclei decay at random, compare the count with the decay curve, drag the half-life, pick from 16 real isotopes, and work out what is left, the activity and the age of a sample step by step.",
                   js_v="1"),
+    # Music tools (2026-12-23, /edits ab6fe52128be): notes in claude-notes/chords.md, metronome.md, tuner.md
+    "chords": dict(title="MES Chords & Scales", page_title="Chords and Scales: Piano, Guitar, Circle of Fifths and Chord Finder",
+                  tag="See it, hear it, play it.", accent="#6d3fc0", dark="#4f2b91", tint="#eee7fb", **_music("chords"),
+                  desc="Free chord and scale finder with sound: see any chord or scale on piano, guitar, ukulele and bass, get guitar shapes you can really play, find which chords fit a key, explore the circle of fifths and a map of neighbouring chords, and name the chord you are playing.",
+                  meta_desc="Free chord and scale finder with sound: piano, guitar, ukulele and bass, playable shapes, circle of fifths, chords in a key, and a chord namer.",
+                  pre_js=["/main_js/select-search.js", "/main_js/panel-view.js"], js_v="1"),
+    "metronome": dict(title="MES Metronome", page_title="Online Metronome: Steady Beat, Tap Tempo, Any Time Signature",
+                  tag="A steady beat from 20 to 300.", accent="#b4400e", dark="#8a2f08", tint="#fdebe1", **_music("metronome"),
+                  desc="Free online metronome from 20 to 300 BPM: rock-steady clicks, tap tempo, any time signature, accents on each beat, triplets, swing, a speed trainer, silent bars, two rhythms at once and a pendulum you can drag. No sign-up.",
+                  meta_desc="Free online metronome, 20 to 300 BPM: tap tempo, time signatures, accents, swing, speed trainer, silent bars and a pendulum you can drag.",
+                  pre_js=["/main_js/select-search.js", "/main_js/panel-view.js"], js_v="1"),
+    "tuner": dict(title="MES Tuner", page_title="Online Tuner: Guitar, Bass, Ukulele, Violin and Any Note",
+                  tag="Play a note, see how far off it is.", accent="#0b7a63", dark="#075646", tint="#dcf4ee", **_music("tuner"),
+                  desc="Free online tuner that uses your microphone: guitar, bass, ukulele, violin, cello, banjo, mandolin and many other tunings, or any note. Needle, note, cents and frequency, reference tones, adjustable A4. The sound stays on your device.",
+                  meta_desc="Free online tuner with your microphone: guitar, bass, ukulele, violin and more, or any note, with cents and reference tones. Nothing is recorded.",
+                  pre_js=["/main_js/select-search.js", "/main_js/panel-view.js", "/main_js/mic-pick.js"], js_v="1"),
     "standing-wave-simulator": dict(title="MES Standing Wave Simulator", page_title="Standing Wave Simulator: Strings, Pipes, Harmonics and Sound",
                   tag="See the notes, then hear them.", accent="#0369a1", dark="#024a72", tint="#dff1fb", css_extra=["_phys.css"], lib_from=["school-physics-kit"], faq_ld=True,
                   desc="Free standing wave simulator with sound: drag the frequency to find the harmonics of a string, an open pipe or a closed pipe, see nodes and antinodes, split the wave into two moving waves, and hear the note. Guitar, violin, flute, clarinet and resonance tube examples, worked out step by step.",

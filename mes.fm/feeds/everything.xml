@@ -5,13 +5,22 @@
   <link>https://mes.fm</link>
   <description>New calculators, tools, posts, livestreams and videos from MES.</description>
   <language>en</language>
-  <lastBuildDate>Thu, 24 Dec 2026 06:46:23 GMT</lastBuildDate>
+  <lastBuildDate>Thu, 24 Dec 2026 06:47:34 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/everything.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>Everything new on MES</title><link>https://mes.fm</link></image>
   <podcast:guid>03507b1a-39b2-589d-a981-78282814b3f3</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Chords &amp; Scales</title>
+    <link>https://mes.fm/chords</link>
+    <guid isPermaLink="true">https://mes.fm/chords</guid>
+    <pubDate>Thu, 24 Dec 2026 06:47:34 GMT</pubDate>
+    <category>Tools</category>
+    <description>See and hear any chord or scale on piano, guitar, bass and ukulele. Circle of fifths, a map of chords, and the name of any chord you play.</description>
+    <media:thumbnail url="https://mes.fm/img/chords-logo.png"/>
+  </item>
   <item>
     <title>Tuner</title>
     <link>https://mes.fm/tuner</link>
@@ -722,15 +731,6 @@
     <category>Hutchison Effect</category>
     <description>In this video I have uploaded rare 1994 Japanese news coverage of the Hutchison Effect, including footage of a seminar that John Hutchison gave in Hiroshima…</description>
     <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23wCJNGynEWvNECQihzX8JX5bUtmJZWter8Mo9LMbf2RusyadPcVPtFnHNAQJxN5KVRFQ.jpeg"/>
-  </item>
-  <item>
-    <title>BCIT Magazine Visits John Hutchison&#x27;s New Westminster Apartment (2007)</title>
-    <link>https://mes.fm/hutchison-bcit-magazine-2007</link>
-    <guid isPermaLink="true">https://mes.fm/hutchison-bcit-magazine-2007</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>Hutchison Effect</category>
-    <description>ln this video I have uploaded a rare 2007 (or 2006) BCIT Magazine news clip inside John Hutchison&#x27;s previous New Westminster apartment, which has the famous…</description>
-    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23tvefZmYrPzZChNWJRAmntVTURrVjNfsbF28HcwauvySUPqrShHRAo3kizXSmqshsVpH.jpeg"/>
   </item>
 </channel>
 </rss>
