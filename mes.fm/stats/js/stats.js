@@ -945,6 +945,8 @@ function renderLineChart(svg, ptsEl, series, mode) {
     if (withArea) {
       parts.push('<path class="ts-area" style="fill:' + x.color + '" d="M' + xAt(0) + ',' + (H - bottom) + ' L' + pts.join(' L') + ' L' + xAt(n - 1) + ',' + (H - bottom) + ' Z"/>');
     }
+    // a series of whole days only ('With ads') has no unfinished last point
+    if (x.whole) { parts.push(n > 1 ? '<path class="ts-line"' + style + ' d="M' + pts.join(' L') + '"/>' : '<circle class="ts-dot" style="stroke:' + x.color + '" cx="' + xAt(0) + '" cy="' + yAt(x.points[0].views) + '" r="3.5"/>'); parts.push('</g>'); return; }
     if (n > 2) parts.push('<path class="ts-line"' + style + ' d="M' + pts.slice(0, -1).join(' L') + '"/>');
     parts.push('<path class="ts-line partial"' + style + ' d="M' + pts.slice(-2).join(' L') + '"/>');
     parts.push('<circle class="ts-dot partial" style="stroke:' + x.color + '" cx="' + xAt(n - 1) + '" cy="' + yAt(x.points[n - 1].views) + '" r="3.5"/>');
@@ -985,10 +987,12 @@ function showTsHover(clientX) {
   c.cross.style.display = 'block';
   c.cross.style.left = pct + '%';
   const d = c.series[0].points[i];
-  let html = '<strong>' + escapeHtml(d.tipLabel || fmtPointTip(d.key)) + '</strong>' + (d.partialLabel ? escapeHtml(d.partialLabel) : (i === c.n - 1 ? ' (partial, so far)' : ''));
+  let html = '<strong>' + escapeHtml(d.tipLabel || fmtPointTip(d.key)) + '</strong>' + (d.partialLabel ? escapeHtml(d.partialLabel) : (i === c.n - 1 && !c.series[0].whole ? ' (partial, so far)' : ''));
   c.series.forEach(function (x) {
     html += '<br><i style="background:' + x.color + '"></i>' + x.points[i].views.toLocaleString() + ' &middot; ' + escapeHtml(x.label);
   });
+  const sv = c.series.filter(function (x) { return x.id === 'adall'; })[0], sa = c.series.filter(function (x) { return x.id === 'adon'; })[0];
+  if (sv && sa && sv.points[i].views) html += '<br>' + Math.round(sa.points[i].views / sv.points[i].views * 100) + '% had ads';
   c.tip.innerHTML = html;
   c.tip.style.display = 'block';
   c.tip.style.top = '4px';
@@ -1060,7 +1064,14 @@ let splitTopN = 5;
 try { const n = parseInt(localStorage.getItem('statsSplitTop'), 10); if (SPLIT_TOP_CHOICES.indexOf(n) !== -1) splitTopN = n; } catch (e) {}
 const PAGE_SPLIT_COLORS = ['#2272c3', '#e8590c', '#2f9e44', '#9c36b5', '#d6336c', '#f08c00', '#0c8599', '#5f3dc4', '#c92a2a', '#5c940d'];
 const OTHERS_COLOR = '#a0a8b2';
-function isSplit() { return breakdown === 'devices' || breakdown === 'sources' || breakdown === 'pages' || breakdown === 'countries'; }
+// 'With ads' (2026-12-23): AdSense's page views next to ours, from the password-protected /api/earnings?adshare=1. Only offered on a
+// browser that has opened one of the private pages (mes-owner), and only asked for on a click, so no visitor ever sees a password box.
+const adShareCache = {}; // range -> answer of ?adshare=1, or { error: true }
+const AD_RANGE = { '7d': '7d', '30d': '30d', '365d': '365d', all: '365d' };
+function adShareOffered() { try { return localStorage.getItem('mes-owner') === '1' && !document.body.classList.contains('awc'); } catch (e) { return false; } }
+function adShareDays() { const a = adShareCache[currentRange]; return ((a && a.days) || []).filter(function (x) { return x.views != null && x.ads != null; }); }
+
+function isSplit() { return (breakdown === 'ads' && adShareDays().length > 0) || breakdown === 'devices' || breakdown === 'sources' || breakdown === 'pages' || breakdown === 'countries'; }
 function pickedCountry() { return breakdown.indexOf('cc:') === 0 ? breakdown.slice(3) : ''; }
 function topCountryKeys() {
   return countryTotalsData.slice().sort(function (a, b) { return b.views - a.views; }).filter(function (r) { return r.country !== 'XX'; })
@@ -1090,6 +1101,12 @@ function pickLabel(key) {
 }
 
 function splitSeries(mode, agg) {
+  if (breakdown === 'ads') {
+    const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#2272c3';
+    return [['adall', 'All views', 'views', accent], ['adon', 'Views with ads', 'ads', '#2f9e44']].map(function (x) {
+      return { id: x[0], kind: x[0] === 'adall' ? 'total' : 'page', whole: true, label: x[1], color: x[3], points: agg(adShareDays().map(function (p) { return { key: p.d, views: p[x[2]] }; })) };
+    });
+  }
   if (breakdown === 'pages') {
     const keys = topSplitKeys();
     const cache = pageSeriesCache[currentRange] || {};
@@ -1140,6 +1157,7 @@ function buildSeries(mode) {
 
   if (isSplit()) {
     const all = splitSeries(mode, agg);
+    if (breakdown === 'ads') { const on = all.filter(function (x) { return !hiddenSplit.has(x.id); }); return on.length ? on : all; }
     if (all.length) {
       let split = all.filter(function (x) { return !hiddenSplit.has(x.id); });
       if (splitTotal || !split.length) split = split.concat([{ id: 'total', kind: 'total', label: 'Total', color: accent, points: agg(tsRawPoints) }]);
@@ -1188,7 +1206,8 @@ function renderBreakRow() {
     .map(function (b) { return btn('bk', b[0], b[1], breakdown === b[0]); }).join('') + '</div>';
   html += '<div class="ts-grp">' + btn('bk', 'devices', 'Split by device', breakdown === 'devices') + btn('bk', 'sources', 'Split by source', breakdown === 'sources', 'Loads the traffic-source history for this range') +
     btn('bk', 'pages', 'Split by page', breakdown === 'pages', 'The most viewed pages of this range as their own lines, plus Others') +
-    btn('bk', 'countries', 'Split by country', breakdown === 'countries', 'The ' + COUNTRY_SPLIT_TOP + ' biggest countries of this range as their own lines, plus Other countries') + '</div>';
+    btn('bk', 'countries', 'Split by country', breakdown === 'countries', 'The ' + COUNTRY_SPLIT_TOP + ' biggest countries of this range as their own lines, plus Other countries') +
+    (adShareOffered() ? btn('bk', 'ads', 'With ads', breakdown === 'ads', 'How many views had ads (AdSense). Private: only shown in this browser') : '') + '</div>';
   if (countryTotalsData.length) {
     const pc = pickedCountry();
     const opts = countryTotalsData.slice().sort(function (a, b) { return b.views - a.views; }).map(function (r) {
@@ -1200,7 +1219,7 @@ function renderBreakRow() {
     html += '<div class="ts-grp" title="How many pages get their own line">' + SPLIT_TOP_CHOICES.map(function (n) { return btn('tn', n, 'Top ' + n, splitTopN === n); }).join('') + '</div>';
   }
   const split = isSplit();
-  if (picks.length > 1 || split) {
+  if (breakdown !== 'ads' && (picks.length > 1 || split)) {
     const modes = [['lines', 'Lines'], ['stacked', 'Stacked']];
     if (!split && picks.length > 1) modes.push(['combined', 'Combined']);
     html += '<span class="ts-sep"></span><div class="ts-grp">' + modes.map(function (m) {
@@ -1212,6 +1231,36 @@ function renderBreakRow() {
   if (sel) sel.addEventListener('change', function () { setCountryFilter(sel.value); });
   /* site rule: a list of 10+ choices gets a search box (main_js/select-search.js) */
   if (sel && window.MESSelect && sel.options.length >= 10) MESSelect.enhance(sel, { placeholder: 'Search countries…', noun: 'countries' });
+}
+
+// The numbers line under the chart for 'With ads', and what they mean
+const tsAdsEl = document.createElement('div');
+tsAdsEl.className = 'ts-ads'; tsAdsEl.hidden = true;
+tsNoteEl.parentNode.insertBefore(tsAdsEl, tsNoteEl);
+function renderAdShare() {
+  tsAdsEl.hidden = breakdown !== 'ads';
+  if (tsAdsEl.hidden) return;
+  const a = adShareCache[currentRange];
+  if (currentRange === '24h') { tsAdsEl.innerHTML = '<p>AdSense has no hourly numbers. Pick 7 days or more to see how many views had ads.</p>'; return; }
+  if (!a) { tsAdsEl.innerHTML = '<p>Loading the AdSense numbers&hellip;</p>'; return; }
+  if (a.error || a.share == null) { tsAdsEl.innerHTML = '<p>' + (a.error ? 'The AdSense numbers could not be loaded just now.' : 'No day has both numbers yet.') + '</p>'; return; }
+  const open = tsAdsEl.querySelector('details') && tsAdsEl.querySelector('details').open;
+  const t = a.totals, ds = adShareDays();
+  tsAdsEl.innerHTML = '<p><b class="ts-ads__n">' + a.share + '%</b> of views had ads: ' + t.ads.toLocaleString() + ' of ' + t.views.toLocaleString() + ' in ' + t.days + ' whole day' + (t.days === 1 ? '' : 's') + ' (' + fmtDate(ds[0].d) + ' to ' + fmtDate(ds[ds.length - 1].d) + ', today left out).</p>' +
+    '<details' + (open ? ' open' : '') + '><summary>What this means</summary><p><b>All views</b> is our own count. <b>Views with ads</b> is Google AdSense’s count of mes.fm page views where its ad code ran. The rest had no ads: ad blockers, pages we keep free of ads, MES Premium, and visits that ended before the ad code loaded. The two are separate counters, and ' +
+    (a.exactFrom ? 'before ' + fmtDate(a.exactFrom) + ' their days start at different hours (ours at midnight UTC, Google’s at midnight in Vancouver)' : 'their days start at different hours (ours at midnight UTC, Google’s at midnight in Vancouver)') +
+    ', so one day can be off, even above 100%; a week or more is a fair picture. Only this browser shows it, because it has opened the private pages. More on <a href="/ads#ad-share">/ads</a>.</p></details>';
+}
+async function ensureAdShare() {
+  const range = currentRange, r = AD_RANGE[range];
+  if (!r || (adShareCache[range] && !adShareCache[range].error)) { renderTsChart(); return; }
+  delete adShareCache[range]; renderAdShare();
+  try {
+    const res = await fetch('/api/earnings?adshare=1&range=' + r, { cache: 'no-store' });
+    if (!res.ok) throw new Error('bad response');
+    adShareCache[range] = await res.json();
+  } catch (e) { adShareCache[range] = { error: true }; }
+  if (range === currentRange && breakdown === 'ads') renderTsChart();
 }
 
 async function ensureCountrySeries() {
@@ -1291,6 +1340,7 @@ tsBreakEl.addEventListener('click', function (e) {
     if (breakdown === 'sources') ensureSourceSeries();
     if (breakdown === 'pages') ensureTopPageSeries();
     if (breakdown === 'countries') ensureCountrySeries();
+    if (breakdown === 'ads') { hiddenSplit.clear(); ensureAdShare(); }
     renderCountryTotals();
   } else if (b.dataset.tn) {
     splitTopN = parseInt(b.dataset.tn, 10);
@@ -1309,12 +1359,13 @@ function renderLegend() {
     const parts = splitSeries('daily', function (pts) { return pts; });
     tsLegendEl.hidden = !parts.length;
     const nothingHidden = !parts.some(function (x) { return hiddenSplit.has(x.id); });
-    let html = '<button type="button" class="ts-chip' + (nothingHidden && !splitTotal ? '' : ' off') + '" data-sp="all" title="Show every category"><span>All</span></button>';
+    const ads = breakdown === 'ads';
+    let html = ads ? '' : '<button type="button" class="ts-chip' + (nothingHidden && !splitTotal ? '' : ' off') + '" data-sp="all" title="Show every category"><span>All</span></button>';
     html += parts.map(function (x) {
       const t = x.points.reduce(function (a, p) { return a + p.views; }, 0);
       return '<button type="button" class="ts-chip' + (hiddenSplit.has(x.id) ? ' off' : '') + '" data-sp="' + x.id + '" title="Click to show / hide · shift-click to show only this"><i style="background:' + x.color + '"></i><span>' + escapeHtml(x.label) + '</span><b>' + compactNum(t) + '</b></button>';
     }).join('');
-    html += '<button type="button" class="ts-chip' + (splitTotal ? '' : ' off') + '" data-sp="total" title="Overlay the overall total"><i style="background:' + (getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#2272c3') + '"></i><span>Total</span></button>';
+    if (!ads) html += '<button type="button" class="ts-chip' + (splitTotal ? '' : ' off') + '" data-sp="total" title="Overlay the overall total"><i style="background:' + (getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#2272c3') + '"></i><span>Total</span></button>';
     tsLegendEl.innerHTML = html;
     return;
   }
@@ -1362,6 +1413,7 @@ function renderTsChart() {
   if (!tsRawPoints.length) return;
   renderBreakRow();
   renderLegend();
+  renderAdShare();
   const split = isSplit();
   renderLineChart(tsSvgEl, tsPtsEl, buildSeries(mode), split && chartMode === 'combined' ? 'lines' : chartMode);
 
@@ -1374,6 +1426,7 @@ function renderTsChart() {
     const partialWord = tsUnit === 'hourly' ? 'the current hour' : 'today';
     note = unitWord + ' totals for ' + rangeDesc + '. The dashed segment is ' + partialWord + ', still filling in' + periodEndsText(tsUnit) + '.';
   }
+  if (breakdown === 'ads' && isSplit()) note = (mode === 'weekly' ? 'Monday-start weeks' : 'Daily totals') + ', whole days only' + (currentRange === 'all' ? ' (the last 365 days)' : '') + '.';
   if (breakdown === 'devices') note += ' One line per device type.';
   else if (breakdown === 'sources') note += ' One line per traffic source.';
   else if (breakdown === 'countries') note += ' One line for each of the ' + COUNTRY_SPLIT_TOP + ' biggest countries of this range; countries are counted from ' + fmtDate(countriesSince) + '.';
@@ -1527,6 +1580,7 @@ async function loadTimeSeries() {
     if (breakdown === 'sources') ensureSourceSeries();
     if (breakdown === 'pages') ensureTopPageSeries();
     if (breakdown === 'countries' || pickedCountry()) ensureCountrySeries();
+    if (breakdown === 'ads') ensureAdShare();
   } catch (e) {
     tsNoteEl.textContent = 'Views-over-time data is temporarily unavailable.';
   }

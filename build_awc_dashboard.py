@@ -137,6 +137,8 @@ def read(p):
 
 def fix_api(js):
     js = re.sub(r"(['\"])/api/" + APIS + r"\b", r"\1/api/awc/\2", js)
+    # 'With ads' on /stats is about mes.fm's own AdSense account: never offered on her copy
+    js = js.replace("function adShareOffered() { try { return localStorage.getItem('mes-owner') === '1' && !document.body.classList.contains('awc'); } catch (e) { return false; } }", "function adShareOffered() { return false; }")
     # page links in the tables open her site, not mes.fm
     js = js.replace("'https://mes.fm' + r.k", "'https://" + HOST + "' + r.k")
     js = js.replace("'https://mes.fm' + b.getAttribute('data-check')", "'https://" + HOST + "' + b.getAttribute('data-check')")

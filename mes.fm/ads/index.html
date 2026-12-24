@@ -219,6 +219,8 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 	.tu-btn {cursor:pointer;padding:0.5em 0.95em;border-radius:0.35em;border:0.125em solid var(--accent);background:#fff;color:var(--accent);font-size:0.9em;line-height:1.1;}
 	.tu-btn:hover {background:var(--accent);color:#fff;}
 	.tu-btn--primary {background:var(--accent);color:#fff;}
+	.tu a.tu-btn--primary, .tu a.tu-btn--primary:hover {color:#fff;}   /* a link styled as the main button: ".tu a" made it accent on accent */
+	body.dark-mode .tu a.tu-btn--primary, body.dark-mode .tu a.tu-btn--primary:hover {color:#0b1416;}
 	.tu-btn--primary:hover {background:var(--accent-dark);border-color:var(--accent-dark);}
 	.tu-btn--ghost {border-color:#c3c9d2;color:#555;}
 	.tu-btn--ghost:hover {background:#eef1f5;color:#222;border-color:#c3c9d2;}
@@ -469,6 +471,19 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 		#ad .ad-cbar .tu-chip {flex:0 0 auto;white-space:nowrap;}
 		#ad .ad-vsf select {max-width:42vw;}
 	}
+	/* Views with ads */
+	#ad {--ad-all:#c5d3e4;}
+	body.dark-mode #ad.tu {--ad-all:#3d4c60;}
+	.ad-key--all {background:var(--ad-all);}
+	#ad .ad-shbig {margin:0 0 0.5em;color:var(--ad-ink);}
+	#ad .ad-shbig b {font-size:1.5em;color:var(--ad-rev);}
+	#ad .ad-shwhy {margin:0.5em 0 0;color:var(--ad-ink);}
+	#ad .ad-shwhy summary {cursor:pointer;padding:0.5em 0;font-weight:600;color:var(--ad-ink);}
+	#ad .ad-shwhy summary::before {content:"▸ ";}
+	#ad .ad-shwhy[open] summary::before {content:"▾ ";}
+	#ad .ad-shwhy ul {margin:0;padding-left:1.2em;}
+	#ad .ad-shwhy li {margin:0.4em 0;line-height:1.5;color:var(--ad-ink);}
+	#ad .ad-shwhy li b {color:var(--ad-ink);}
 
 
 	@media print {
@@ -708,6 +723,22 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<p class="tu-note ad-ends" id="ad-ends"></p>
 		</section>
 
+		<section class="tu-card ad-sec" id="ad-share">
+			<div class="ad-head"><h2>Views with ads</h2></div>
+			<p class="ad-shbig" id="ad-shbig" role="status">Loading…</p>
+			<div class="ad-read" id="ad-shread" aria-live="polite"></div>
+			<div class="ad-chart" id="ad-shchart"><svg id="ad-shsvg" preserveAspectRatio="none" role="img" aria-label="All page views and page views with ads per day"></svg></div>
+			<div class="ad-legend"><span><i class="ad-key ad-key--all"></i>All views (our count, /stats)</span><span><i class="ad-key ad-key--rev"></i>Views with ads (AdSense)</span></div>
+			<p class="tu-note" id="ad-shnote"></p>
+			<details class="ad-shwhy"><summary>What the two numbers mean, and why they differ</summary><ul>
+				<li><b>All views</b> = every page opened on mes.fm, counted by our own script. Known bots are left out, and some ad blockers stop our script too, so those visitors are in neither number.</li>
+				<li><b>Views with ads</b> = page views AdSense reports for mes.fm: Google's ad code ran on the page. It does not promise that an ad was seen, or that Google had one to show.</li>
+				<li><b>The rest had no ads:</b> visitors with an ad blocker, pages we keep free of ads (this one, the contact page and others), people who paid for MES Premium, and visits that ended before the ad code loaded. The numbers cannot say how many of each.</li>
+				<li><b>Two different counters</b> never match exactly. Google may also leave out views it thinks are not real, and on one day the share can even pass 100%. A week or more gives a fair picture; one day does not.</li>
+				<li>AdSense names only part of the pages, so there is no share per page here.</li>
+			</ul></details>
+		</section>
+
 		<section class="tu-card ad-sec">
 			<div class="ad-head"><h2>MES Premium payments</h2></div>
 			<p class="tu-note">People who paid HBD on <a href="/premium">mes.fm/premium</a> for no ads: transfers and subscription payments to @mes with the memo “mes.fm ad-free”, read from the public Hive blockchain (other HBD sent to @mes is not counted). 1 HBD is counted as 1 US dollar. These are in the earnings tiles and the chart above.</p>
@@ -845,7 +876,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/earnings/js/earnings.js?v=23" defer></script>
+	<script src="/earnings/js/earnings.js?v=24" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

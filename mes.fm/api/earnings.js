@@ -7,6 +7,8 @@
 //   from the Search Console page's 6-hour cache), read from the gscdash:* keys (see api/search-console.js, _gsc-join.js).
 // ?vs=1&days=30|60|90|180&cc=<alpha-2>&page=<path>: "Ads vs SEO", one country and / or landing page per day: ad spend,
 //   ad clicks, organic clicks and impressions, and a before / after comparison around the first day with ad spend.
+// ?adshare=1&range=...: "views with ads": AdSense's page views on mes.fm next to our own count per day (adShare below). Private
+//   like the rest of this file (AdSense's terms limit what may be shown in public): /stats asks for it on the owner's browser only.
 // MES Premium income (people paying HBD on mes.fm/premium for no ads) is read from the public Hive blockchain: @mes's
 //   account history, transfers and recurrent-transfer executions of HBD with the page's memo "mes.fm ad-free" (other
 //   HBD sent to @mes, e.g. 3Speak shares, is not Premium and is left out). HBD is counted as 1 USD, converted to CAD with
@@ -379,6 +381,50 @@ function adSeries(dates, gads, perCad, page, cc) {
   return { rows, campaigns: [...camps] };
 }
 
+// Pure: how many of our page views had ads. dates = Pacific days, oldest first (today's unfinished day must not be in it).
+// adsense = { day: blob }, utc = { UTC day: our views }, pac = { Pacific day: our views, counted since Dec 2026 }.
+// AdSense counts a page view when its ad code runs, on every site of the account: only the mes.fm rows of its domain report count
+// here (127.0.0.1 test pages and other sites are left out). A Pacific day of ours is used once the day before it was counted too
+// (the first one is only part of a day); older days use the UTC day of the same date, 7-8 hours off, so single days are approximate.
+const MES_DOM = /(^|\.)mes\.fm$/i;
+function adShare(dates, adsense, utc, pac) {
+  const before = (d) => new Date(Date.parse(d + 'T12:00:00Z') - 864e5).toISOString().slice(0, 10);
+  const t = { views: 0, ads: 0, days: 0, other: 0 };
+  let exactFrom = null;
+  const days = dates.map((d) => {
+    const a = adsense[d], exact = pac[d] != null && pac[before(d)] != null;
+    const views = exact ? Number(pac[d]) : utc[d] != null ? Number(utc[d]) : null;
+    let ads = null, other = 0;
+    if (a && (a.dom || []).length) { ads = 0; for (const [dom, , pv] of a.dom) { if (MES_DOM.test(String(dom))) ads += pv; else other += pv; } }
+    if (exact && !exactFrom) exactFrom = d;
+    if (views != null && ads != null) { t.views += views; t.ads += ads; t.other += other; t.days++; }
+    return { d, views, ads, exact };
+  });
+  const first = days.findIndex((x) => x.views != null || x.ads != null);
+  return { days: first < 0 ? [] : days.slice(first), totals: t, share: t.views ? Math.round(t.ads / t.views * 1000) / 10 : null, exactFrom };
+}
+
+async function adShareHandler(req, res) {
+  const q = req.query || {}, today = pacificDay(new Date());
+  // whole days only: today is still filling in on both sides
+  const range = q.range === 'yesterday' || q.range === 'today' ? 'yesterday' : ['7d', '30d', '90d', '365d'].includes(q.range) ? q.range : '30d';
+  const dates = pacificDays((RANGES[range] || 1) + 1).slice(0, -1);
+  try {
+    const cmds = dates.map((d) => ['ZRANGE', 'pageviews:devicetotals:daily:' + d, '0', '-1', 'WITHSCORES']);
+    const [ad, vw] = await Promise.all([mget(dates.map((d) => 'adsdash:adsense:' + d)), redis(cmds.concat([['HGETALL', 'pageviews:pacific']]))]);
+    const adsense = {}, utc = {}, pac = {};
+    dates.forEach((d, j) => {
+      const a = pj(ad[j]); if (a) adsense[d] = a;
+      const z = (vw[j] && vw[j].result) || []; let n = 0;
+      for (let k = 1; k < z.length; k += 2) n += Number(z[k]) || 0;
+      if (z.length) utc[d] = n;
+    });
+    const h = (vw[dates.length] && vw[dates.length].result) || [];
+    for (let k = 0; k + 1 < h.length; k += 2) pac[h[k]] = Number(h[k + 1]) || 0;
+    return res.status(200).json(Object.assign({ range, today, tz: TZ }, adShare(dates, adsense, utc, pac)));
+  } catch (e) { return res.status(502).json({ error: 'data unavailable' }); }
+}
+
 async function vsHandler(req, res) {
   const q = req.query || {};
   const n = [30, 60, 90, 180].includes(Number(q.days)) ? Number(q.days) : 90;
@@ -407,6 +453,7 @@ async function handler(req, res) {
   res.setHeader('Cache-Control', 'private, no-store');
   if (req.query && req.query.gsc) return gscHandler(req, res);
   if (req.query && req.query.vs) return vsHandler(req, res);
+  if (req.query && req.query.adshare) return adShareHandler(req, res);
   const range = RANGES[req.query.range] ? req.query.range : '30d';
   const today = pacificDay(new Date());
   const yesterday = new Date(Date.parse(today + 'T12:00:00Z') - 864e5).toISOString().slice(0, 10);
@@ -460,6 +507,7 @@ module.exports.groupPage = groupPage;
 module.exports.normDevice = normDevice;
 module.exports.pacificDay = pacificDay;
 module.exports.adSeries = adSeries;
+module.exports.adShare = adShare;
 module.exports.pacificDays = pacificDays;
 module.exports.premiumPayments = premiumPayments;
 module.exports.premiumByDay = premiumByDay;
