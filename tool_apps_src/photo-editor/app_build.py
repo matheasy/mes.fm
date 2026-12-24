@@ -3,10 +3,11 @@ and the sentences of the page that speak about a browser. where = "computer" or 
 MJ, PSD = "https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js", "https://cdn.jsdelivr.net/npm/ag-psd@30.1.1/dist/bundle.js"
 ORT = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/"
 MODNET = "https://huggingface.co/Xenova/modnet/resolve/main/onnx/model_uint8.onnx"
+MODNET_REV = "fa2fa546052fba4c08921230a26cc69a333fca12"
 ESRGAN = "https://huggingface.co/CoderViking/realesr-general-x4v3-onnx/resolve/main/realesr-general-x4v3.onnx"
 LOCAL_MODELS = {MODNET: "/models/modnet.onnx", ESRGAN: "/models/realesr-general-x4v3.onnx"}
 FILES = [("upscale/models/realesr-general-x4v3.onnx", "models/realesr-general-x4v3.onnx"), ("upscale/models/LICENSE-Real-ESRGAN.txt", "models/LICENSE-Real-ESRGAN.txt"),
-         ("../tool_apps_src/photo-editor/photo-ai.js", "js/photo-ai.js")]
+         ("../tool_apps_src/photo-editor/photo-ai.js", "js/photo-ai.js"), ("main_js/ascii-art.js", "js/ascii-art.js")]
 CUT = []   # nothing: the box of the tool ends before the page's text
 
 
@@ -25,7 +26,7 @@ def js(where, save):
         ("	function toggleFs() {\n", "	function toggleFs() {\n		if (window.MESPhotoAI) return;\n"),
         ('ORT = "%sort.all.min.js"' % ORT, 'ORT = "/vendor/ort/ort.all.min.js"'),
         ("s.onload = function () { res(window.ort); }", 's.onload = function () { window.ort.env.wasm.wasmPaths = location.origin + "/vendor/ort/"; window.ort.env.wasm.numThreads = 1; res(window.ort); }'),
-        (PSD, "/vendor/ag-psd.js", 2), (MJ, "/vendor/mathjax/tex-svg.js"),
+        ('"/main_js/ascii-art.js?v=1"', '"/js/ascii-art.js"'), (PSD, "/vendor/ag-psd.js", 2), (MJ, "/vendor/mathjax/tex-svg.js"),
         ("The model downloads once on first use.", "The model for people is part of the app; the one for objects downloads once."),
         ("Adds real detail to small or soft pictures (photos, screenshots, logos). First use downloads a 5 MB AI model and keeps it in your browser; everything", "Adds real detail to small or soft pictures (photos, screenshots, logos). The AI model is part of the app; everything"),
         ("MB AI model is downloaded and kept in your browser.", "MB AI model is downloaded and kept by the app."),

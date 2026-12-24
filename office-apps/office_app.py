@@ -1,4 +1,4 @@
-"""Shared by the four MES document apps (notes-app, sheets-app, docs-app, text-app): everything their build-www.py have in common.
+"""Shared by the MES apps that open and save files (notes-app, sheets-app, docx-app, text-app, photo-app, draw-app): everything their build-www.py have in common.
 
 Each app = ONE page: the web tool's block + its CSS + its script, filling the whole screen (no web header, footer, ads, FAQ, cloud
 button), with the app's menu button put into the tool's own toolbar. office-apps/native.js joins it to the phone and
@@ -162,7 +162,7 @@ body.dark-mode{--app-bar:%(bard)s;}
   %(menu)s
   <label class="r">Look <select id="app-look"><option value="auto">Follow the phone</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
   <a href="%(ext)s/%(web)s" target="_blank" rel="noopener">%(name)s on the web</a>
-  <a href="%(ext)s/contact" target="_blank" rel="noopener">Contact us</a>
+  %(more)s<a href="%(ext)s/contact" target="_blank" rel="noopener">Contact us</a>
   <a href="%(ext)s/privacy-policy#%(key)s-app" target="_blank" rel="noopener">Privacy Policy</a>
   <p>%(private)s</p>
 </nav>
@@ -172,7 +172,7 @@ body.dark-mode{--app-bar:%(bard)s;}
 </body>
 </html>
 """ % dict(name=cfg["name"], key=cfg["key"], web=cfg["web"], color=cfg["color"], bar=cfg["bar"], bard=cfg["bard"], css=css, app=APP_CSS, own=app_css,
-           tool=tool, version=cfg["version"], menu=menu_extra, ext=EXT, private=cfg["private"], before=before_js, after=after_js,
+           tool=tool, version=cfg["version"], menu=menu_extra, more='<a href="%s/all" target="_blank" rel="noopener">More MES apps</a>\n  ' % EXT if cfg.get("more") else "", ext=EXT, private=cfg["private"], before=before_js, after=after_js,
            scripts="\n".join('<script src="js/%s"></script>' % s for s in scripts))
 
 

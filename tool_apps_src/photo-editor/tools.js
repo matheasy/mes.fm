@@ -12,23 +12,28 @@
 	function ev2(e) { var p = PE.toDoc(e.clientX, e.clientY); return { x: p.x, y: p.y, sx: e.clientX, sy: e.clientY, shift: e.shiftKey, alt: e.altKey, ctrl: e.ctrlKey || e.metaKey, pressure: e.pointerType === "pen" ? (e.pressure || 0.5) : 1, pen: e.pointerType === "pen", e: e }; }
 
 	/* ---------- pointer dispatch ---------- */
+	/* a pen (Apple Pencil, S Pen, tablet) draws; once one was used, a finger moves the page instead of painting, and the hand that rests on the screen does nothing */
+	var PAINT = /^(brush|eraser|smudge|clone|retouch|objerase|lasso)$/, penSeen = false;
+	function penDown() { return Object.keys(down).some(function (k) { return down[k].pen; }); }
 	var down = {}, gesture = null, panning = null, spaceDown = false, current = null;
 	PE.setSpace = function (v) { spaceDown = v; };
 	PE.pointerBusy = function () { return Object.keys(down).length > 0 || !!current; };   // a stroke / drag is going on (auto-save to the project file waits)
 	PE.initPointer = function () {
 		var el = PE.els.over;
 		el.addEventListener("pointerdown", function (e) {
-			if (!PE.doc) return; el.setPointerCapture(e.pointerId); down[e.pointerId] = { x: e.clientX, y: e.clientY };
+			if (!PE.doc) return; var pen = e.pointerType === "pen", palm = e.pointerType === "touch" && penSeen && PAINT.test(PE.toolId);
+			if (pen) { penSeen = true; if (Object.keys(down).length) { if (current && current.abort) current.abort(); current = gesture = panning = null; down = {}; } } else if (penDown()) return;
+			el.setPointerCapture(e.pointerId); down[e.pointerId] = { x: e.clientX, y: e.clientY, pen: pen };
 			var n = Object.keys(down).length;
 			if (n === 2) { if (current && current.abort) current.abort(); current = null; startGesture(); return; }
 			if (n > 2) return;
-			if (e.button === 1 || e.button === 2 && false || spaceDown || PE.toolId === "hand") { panning = { x: e.clientX, y: e.clientY }; el.style.cursor = "grabbing"; return; }
+			if (e.button === 1 || e.button === 2 && false || spaceDown || palm || PE.toolId === "hand") { panning = { x: e.clientX, y: e.clientY }; el.style.cursor = "grabbing"; return; }
 			if (e.button !== 0) return;
 			var t = PE.tool(); if (t.down) { current = t; t.down(ev2(e)); }
 		});
 		el.addEventListener("pointermove", function (e) {
 			var r = el.getBoundingClientRect(); PE.ptr.x = e.clientX - r.left; PE.ptr.y = e.clientY - r.top; PE.ptr.inside = true;
-			if (down[e.pointerId]) down[e.pointerId] = { x: e.clientX, y: e.clientY };
+			if (down[e.pointerId]) down[e.pointerId] = { x: e.clientX, y: e.clientY, pen: down[e.pointerId].pen }; else if (e.pointerType === "touch") return;
 			if (gesture) { moveGesture(); return; }
 			if (panning) { PE.panBy(e.clientX - panning.x, e.clientY - panning.y); panning = { x: e.clientX, y: e.clientY }; return; }
 			var evs = (e.getCoalescedEvents && e.getCoalescedEvents()) || [e]; if (!evs.length) evs = [e];

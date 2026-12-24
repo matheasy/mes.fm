@@ -1,0 +1,12 @@
+{
+  "appId": "fm.mes.photo",
+  "appName": "MES Photo Editor",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#1d1d23"
+  },
+  "android": {
+    "backgroundColor": "#1d1d23"
+  }
+}

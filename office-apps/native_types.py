@@ -28,6 +28,13 @@ A = {
                       ("Code and data", "Alternate", ["public.source-code", "public.script", "public.json", "public.xml", "public.html", "public.yaml", "com.netscape.javascript-source", "public.css"])],
                  mime=["text/*", "application/json", "application/xml", "application/rtf", "application/javascript", "application/x-javascript", "application/x-sh", "application/x-yaml", "application/sql", "application/x-subrip"]),
 }
+PIC = dict(files=False, mime=["image/*"], mic="iOS asks for this only if you record a video in the file picker. %s does not use the sound.")
+A["photo"] = dict(PIC, name="MES Photo Editor", own=("fm.mes.photo.mesproj", "MES Photo project", ["mesproj"]),
+                  ios=[("MES Photo project", "Owner", ["fm.mes.photo.mesproj"]), ("Picture", "Alternate", ["public.image", "com.adobe.photoshop-image", "org.gimp.xcf"])], mime=["image/*", "application/x-photoshop", "application/photoshop"],
+                  cam="MES Photo Editor uses the camera only when you choose to take a photo. The picture stays on this device.", photos="MES Photo Editor saves your edited picture into Photos when you tap Save to Photos.")
+A["draw"] = dict(PIC, name="MES Draw", own=("fm.mes.draw.mesdraw", "MES Draw picture", ["mesdraw"]),
+                 ios=[("MES Draw picture", "Owner", ["fm.mes.draw.mesdraw"]), ("Picture", "Alternate", ["public.image"])],
+                 cam="MES Draw uses the camera only when you choose to take a photo to draw on. The picture stays on this device.", photos="MES Draw saves your drawing into Photos when you tap Save to Photos.")
 CAM = "iOS asks for this only if you pick \u201cTake Photo\u201d in the file picker to add a picture. %s keeps it on this device."
 MIC = "iOS asks for this only if you record a video in the file picker. %s does not use the sound."
 
@@ -35,6 +42,8 @@ MIC = "iOS asks for this only if you record a video in the file picker. %s does 
 def main():
     for key, a in A.items():
         p = ROOT / (key + "-app") / "ios/App/App/Info.plist"
+        if not p.exists():
+            continue
         d = plistlib.loads(p.read_bytes())
         d["CFBundleDocumentTypes"] = [dict(CFBundleTypeName=n, CFBundleTypeRole="Editor", LSHandlerRank=r, LSItemContentTypes=t) for n, r, t in a["ios"]]
         imp = lambda i, desc, conf, exts: dict(UTTypeIdentifier=i, UTTypeDescription=desc, UTTypeConformsTo=conf, UTTypeTagSpecification={"public.filename-extension": exts})
@@ -43,11 +52,16 @@ def main():
             d["UTImportedTypeDeclarations"] = [imp("net.daringfireball.markdown", "Markdown text", ["public.plain-text"], ["md", "markdown"])]
         if key == "notes":
             d["UTExportedTypeDeclarations"] = [imp("fm.mes.notes.mesnotes", "MES Notes copy", ["public.data", "public.content"], ["mesnotes"])]
+        if a.get("own"):
+            i, desc, exts = a["own"]
+            d["UTExportedTypeDeclarations"] = [imp(i, desc, ["public.data", "public.content"], exts)]
+        if key == "photo":
+            d["UTImportedTypeDeclarations"] = [imp("org.gimp.xcf", "GIMP picture", ["public.image"], ["xcf"])]
         files = bool(a.get("files"))  # the daily copy shows up in the Files app
         d["UIFileSharingEnabled"] = files
         d["LSSupportsOpeningDocumentsInPlace"] = files
         d["NSCameraUsageDescription"] = a.get("cam", CAM % a["name"])
-        d["NSMicrophoneUsageDescription"] = a.get("mic", MIC % a["name"])
+        d["NSMicrophoneUsageDescription"] = (a.get("mic") or MIC) % a["name"] if "%s" in (a.get("mic") or MIC) else a["mic"]
         d["NSPhotoLibraryAddUsageDescription"] = a.get("photos", a["name"] + " saves a picture into Photos when you tap Save.")
         p.write_bytes(plistlib.dumps(d, sort_keys=False))
 
