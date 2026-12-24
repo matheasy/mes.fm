@@ -219,6 +219,8 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 	.tu-btn {cursor:pointer;padding:0.5em 0.95em;border-radius:0.35em;border:0.125em solid var(--accent);background:#fff;color:var(--accent);font-size:0.9em;line-height:1.1;}
 	.tu-btn:hover {background:var(--accent);color:#fff;}
 	.tu-btn--primary {background:var(--accent);color:#fff;}
+	.tu a.tu-btn--primary, .tu a.tu-btn--primary:hover {color:#fff;}   /* a link styled as the main button: ".tu a" made it accent on accent */
+	body.dark-mode .tu a.tu-btn--primary, body.dark-mode .tu a.tu-btn--primary:hover {color:#0b1416;}
 	.tu-btn--primary:hover {background:var(--accent-dark);border-color:var(--accent-dark);}
 	.tu-btn--ghost {border-color:#c3c9d2;color:#555;}
 	.tu-btn--ghost:hover {background:#eef1f5;color:#222;border-color:#c3c9d2;}
@@ -1082,7 +1084,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<p>Yes: the <a href="/reminder">Reminder</a> makes a link for a livestream, class or meeting that shows everyone a countdown in their own time zone, with buttons to add it to Google, Apple or Outlook calendar.</p>
 		</div>
 	</div>
-<script src="/main_js/when-parse.js?v=1" defer></script>
+<script src="/main_js/zone-fix.js?v=1" defer></script><script src="/main_js/when-parse.js?v=2" defer></script>
 	</div>                                    <!-- PC (Responsive/Rectangle) Matched Content -->
                                                                         <div id="comments-button" class="hide-div-button button">Comments</div>
                                     <div id="comments-box" class="hide">

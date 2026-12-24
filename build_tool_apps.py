@@ -158,7 +158,7 @@ GTA_NAV_INFO = "".join("<li class=\"info-bar__item\"><a class=\"info-bar__item__
 GTA_NAV_MENU = "".join('<li class="navbar__item"><a class="navbar__link" href="/%s">GTA 6 %s</a></li>' % (sl, nm) for sl, nm in GTA_PAGES[1:])
 def _gta(slug, page, title, page_title, desc, tab, meta_desc):
     fam = "".join('<a href="/%s"%s>%s</a>' % (sl, ' aria-current="page"' if sl == slug else "", "GTA 6 Hub" if sl == "gta" else nm) for sl, nm in GTA_PAGES)
-    d = dict(title=title, page_title=page_title, tag=GTA_BRAND["tag"], accent="#c2185b", dark="#8e1145", tint="#fce4ec", desc=desc, meta_desc=meta_desc, js_v="23",
+    d = dict(title=title, page_title=page_title, tag=GTA_BRAND["tag"], accent="#c2185b", dark="#8e1145", tint="#fce4ec", desc=desc, meta_desc=meta_desc, js_v="24", pre_js=["/main_js/zone-fix.js?v=1"],
              src="gta", lib_from=["clock"], js_parts=["sim3d.js", "sim.js", "map.js"], nav_extra=GTA_NAV_INFO, menu_extra=GTA_NAV_MENU,
              vars={"PAGE": page, "FAM": fam, "BODY": "@%s.html" % page, "SEO": "@seo/%s.html" % page})
     if slug != "gta":
@@ -214,7 +214,7 @@ APPS = {
     "share": dict(title="MES Share Launcher", page_title="Share Launcher",
                   tag="Cross-post one video or link to 30+ sites.", accent="#5b3cc4", dark="#43299a", tint="#eeeafb",
                   desc="Free social media share launcher: paste your post once and get ready-to-paste text for X, Facebook, Instagram, TikTok, YouTube, Threads, Bluesky, Reddit and 20+ more sites, with the link placed where each site wants it.",
-                  js_v="32", pre_js=["/main_js/panel-view.js", "/main_js/split-view.js"]),
+                  js_v="33", pre_js=["/main_js/zone-fix.js?v=1", "/main_js/panel-view.js", "/main_js/split-view.js"]),
     # site search: the page is only the results UI; the engine + index loader is /main_js/site-search.js (also the header
     # magnifier on every page), loaded first via pre_js. The index itself comes from build_search_index.py.
     "search": dict(title="MES Site Search", page_title="Site Search",
@@ -339,7 +339,7 @@ APPS = {
                   tag="Make an invite, send one link, see who's coming.", accent="#d6246e", dark="#a8164f", tint="#fde7f0",
                   desc="Free online party invitations with RSVP: pick a theme, add the date, place and details, send one short link by text, WhatsApp or email, and guests reply Going, Maybe or Can't go with no app or account. Plus-ones, guest limit with a waitlist, reply-by date, questions, a what-to-bring list, updates to guests, calendar buttons and a guest list download.",
                   meta_desc="Free party invitation maker with RSVP: themes, one short link, Going / Maybe / Can't go replies, plus-ones, waitlist, what to bring. No sign-up for anyone.",
-                  js_v="2"),
+                  js_v="3", pre_js=["/main_js/zone-fix.js?v=1"]),
     # MES Narration (2026-11-12, mes.fm/narration): text -> voice-over in the browser. Engine = /main_js/narrate.js + narrate-worker.js (shared with
     # the Video Editor's Narration button): Kokoro-82M stock voices (Apache-2.0, kokoro-js 1.2.1) or Chatterbox (Resemble AI, MIT, Transformers.js 4.3.2)
     # copying the visitor's own voice from a 10-20 s sample (IndexedDB "mes-narrate"; ~1.5 GB model, WebGPU). Tests tool_apps_src/narration-tests.js.
@@ -473,7 +473,7 @@ APPS = {
                        tag="Photos with the place, coordinates, date and time stamped on them.", accent="#0f766e", dark="#0a5750", tint="#dcf2ef",
                        desc="Free GPS camera: take photos with the address, latitude and longitude, map, altitude, compass direction, date and time stamped on them, or stamp photos you already have. Six stamp styles, your logo and notes, UTM / MGRS / DMS coordinates, location saved in the photo file. Private: photos never leave your device.",
                        meta_desc="Free GPS map camera: stamp address, coordinates, map, date and time on photos. Your logo, notes, UTM / DMS. Stamp old photos too. Nothing uploaded.",
-                       js_v="2", share_img="gps-camera/img/share.jpg", lib_from=["exif-viewer", "image-converter"], pre_js=["/main_js/select-search.js"], vars={"SEO": "@seo.html"}),
+                       js_v="3", share_img="gps-camera/img/share.jpg", lib_from=["exif-viewer", "image-converter"], pre_js=["/main_js/zone-fix.js?v=1", "/main_js/select-search.js"], vars={"SEO": "@seo.html"}),
     "exif-viewer": dict(title="MES EXIF Viewer", page_title="EXIF Viewer: Photo Metadata, GPS Location and AI Flags",
                         tag="See the hidden data in a photo.", accent="#0f766e", dark="#0a5750", tint="#dcf2ef",
                         desc="Free EXIF viewer: drop a photo to see the camera, date, settings, GPS location, editing software and AI / Content Credentials flags hidden in it, and save a clean copy with all metadata removed. Private: the photo never leaves your browser.",
@@ -557,6 +557,7 @@ APPS = {
     # MES Flight Tracker (2026-11-24, mes.fm/flights): live air traffic on a MapLibre GL 5.24.1 map (OpenFreeMap tiles). Positions = mes.fm/api/flights.js
     # (adsb.lol, ODbL; grid-snapped cells cached in Upstash so visitors share upstream calls); lib.js = MESFlights, byte-identical copy at
     # mes.fm/api/_flights-lib.js; tests: node tool_apps_src/flights-tests.js. Local / ?mock=1 = mes.fm/flights/data/sample.json (node mes.fm/api/flights.js --sample).
+    # extra_js moon-data.js = the forecast for mes.fm/moon (bump its ?v= in moon/index.html).
     # MES Weather (2026-12-22, mes.fm/weather; next to mes.fm/moon, which keeps its own page): plain-word forecast, hours, 10 days, draggable chart, official warnings.
     # Data = mes.fm/api/weather.js (MET Norway, CC BY 4.0, cached per 1 km cell in Upstash; warnings NWS / ECCC / MET Norway); lib.js = MESWx, byte-identical copy at
     # mes.fm/api/_weather-lib.js. Town search + nearest town = gallery/data/places.json; Moon = moon/js/moon-phase.js (shared with /moon). Tests: node tool_apps_src/weather-tests.js.
@@ -565,8 +566,8 @@ APPS = {
                     tag="When the rain starts, how cold it gets, what to take with you.", accent="#0b63a5", dark="#084a7c", tint="#dcecfa",
                     desc="Free weather forecast that says it in plain words: when rain starts and stops, how cold it gets and what to take with you. Hour by hour and ten days for any town, with charts you can slide along for temperature, rain, wind, pressure, UV, humidity and cloud, official warnings for Canada, the United States and Norway, sunrise, sunset and the Moon. Saved places, your own units, and the last forecast stays readable offline. No account.",
                     meta_desc="Free weather forecast in plain words: when rain starts, how cold it gets, what to take. Hourly and 10-day charts, warnings, sunrise and Moon.",
-                    js_v="3", lib_from=["clock"], js_parts=["../gallery/meta.js"], share_img="weather/img/share.jpg", faq_ld=True,
-                    pre_js=["/main_js/panel-view.js", "/moon/js/astronomy.browser.min.js", "/moon/js/moon-phase.js?v=1"]),
+                    js_v="4", extra_js={"moon-data.js": ["lib.js", "moon.js"]}, lib_from=["clock"], js_parts=["../gallery/meta.js"], share_img="weather/img/share.jpg", faq_ld=True,
+                    pre_js=["/main_js/zone-fix.js?v=1", "/main_js/panel-view.js", "/moon/js/astronomy.browser.min.js", "/moon/js/moon-phase.js?v=1"]),
     "flights": dict(title="MES Flight Tracker", page_title="Flight Tracker: Live Air Traffic Map of Planes Near You",
                     tag="Every plane in the sky near you, live, free and without an account.", accent="#0e5aa7", dark="#0a3f78", tint="#dbeafe",
                     desc="Free live flight tracker: see the planes flying near you or anywhere on a world map, coloured by altitude and moving almost in real time. Click a plane for its flight number, registration, aircraft type, altitude, speed, climb rate, squawk, usual route and the trail it has flown; follow it, filter by altitude, military, helicopters or emergencies, and search by callsign or registration. Open ADS-B data from adsb.lol.",
@@ -683,7 +684,7 @@ APPS = {
     "days-between-dates-calculator": dict(title="MES Days Between Dates Calculator", page_title="Days Between Dates Calculator",
                                           tag="Days, weeks, months, hours and business days between two dates.", accent="#2f7d32", dark="#1f5a23", tint="#e4f2e4",
                                           desc="Free days between dates calculator: count the days, weeks, months, years, hours, minutes and seconds between any two dates, with optional end-date inclusion, business days (custom weekends and holidays), time of day and shareable links.",
-                                          js_v="3", lib_from=["calendar"]),
+                                          js_v="4", lib_from=["calendar"]),
     # the three CAS pages: SymPy running in the browser (Pyodide in a Web Worker), shared engine + UI in mes.fm/main_js/cas/ (engine.py,
     # cas-worker.js, cas-client.js, cas-ui.js; loaded via pre_js) and the shared CSS tool_apps_src/_cas.css (css_extra, inlined so the
     # derived dark theme covers it). Each page's own app.js only builds requests and renders results. Tests: tool_apps_src/cas-engine-tests.py.
@@ -780,7 +781,7 @@ APPS = {
                      tag="Why seasons happen, and when the solstices are.", accent="#c2570c", dark="#9a3412", tint="#ffedd5",
                      desc="See why we have seasons in 3D: the Earth goes round the Sun with its axis tilted 23.44 degrees. Exact solstice and equinox times for this year in your time zone, day length, sunrise and the sun's path at your place, sunshine per square metre, and what would happen with no tilt or a 90 degree tilt.",
                      meta_desc="Earth's tilt and the seasons in 3D: exact solstice and equinox times in your time zone, day length and the sun's path at your place, and a what-if tilt slider.",
-                     js_v="4", extra_js={"season-embed.js": ["lib.js", "embed.js"]}, pre_js=["/moon/js/astronomy.browser.min.js", "/main_js/select-search.js"], js_parts=["../space-shuttle-simulator/map.js"]),
+                     js_v="5", extra_js={"season-embed.js": ["lib.js", "orbit-layout.js", "embed.js"]}, pre_js=["/moon/js/astronomy.browser.min.js", "/main_js/select-search.js"], js_parts=["../space-shuttle-simulator/map.js"]),
     # Fluid Simulator: incompressible Navier-Stokes in 2D (stable-fluids solver with MacCormack advection, node-tested: tool_apps_src/fluid-simulator-tests.js).
     # lib.js = solver + scenarios, app.js = UI + canvas. Wide page (like the graphing calculators), not in add_sidebar.py.
     "fluid-simulator": dict(title="MES Fluid Simulator", page_title="Fluid Simulator: Navier-Stokes in 2D",
@@ -1579,7 +1580,7 @@ APPS = {
     "clock": dict(title="Clock by MES", page_title="Online Clock",
                   tag="A big, clean clock for any time zone.", accent="#2563a8", dark="#1c4a80", tint="#e3eefb",
                   desc="Free online clock: a big digital, analog or both clock for your location or any city, 12 or 24 hour, with colour themes including a red night mode, a full-screen display that keeps your screen awake, and world clocks for up to eight cities.",
-                  js_v="4",
+                  js_v="5", pre_js=["/main_js/zone-fix.js?v=1"],
                   nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/timer'>Timer</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/timezone'>Time Zones</a></li>",
                   menu_extra="<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/timer\">Timer</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/timezone\">Time Zone Converter</a></li>"),
     # Reminder (new 2026-10-21, mes.fm/reminder; aliases /remind /remindme /reminders /notify): share link for a livestream / event (the whole event is in the query string,
@@ -1638,7 +1639,7 @@ APPS = {
     "reminder": dict(plain_header=True, title="Event Reminder", page_title="Livestream and Event Reminder",
                      tag="One link: a countdown and a calendar reminder in everyone's time zone.", accent="#b4235a", dark="#86183f", tint="#fbe6ee",
                      desc="Free event reminder link: make one link for a livestream, class or meeting and share it. Everyone who opens it sees a countdown and the time in their own time zone, and can add it to Google Calendar, Apple Calendar, Outlook or their phone with alerts, or get a browser notification that reads their own message aloud.",
-                     pre_js=["/main_js/voice-picker.js?v=1", "/main_js/say-aloud.js?v=1"], js_v="15", lib_from=["clock"],
+                     pre_js=["/main_js/voice-picker.js?v=1", "/main_js/say-aloud.js?v=1"], js_v="16", lib_from=["clock"],
                      nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/timezone'>Time Zones</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/timer'>Timer</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/calendar'>Calendar</a></li>",
                      menu_extra="<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/timezone\">Time Zone Converter</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/timer\">Timer</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/calendar\">Calendar</a></li>"),
     # Workout Planner (2026-10-29, mes.fm/workout-planner): weekly plan with a rotating "Currently at" marker, training lists (checklists +
@@ -1655,7 +1656,7 @@ APPS = {
     "birthday": dict(title="MES Famous Birthdays", page_title="Famous Birthdays: Who Shares Your Birthday?",
                      tag="Who was born on your day?", accent="#b45309", dark="#8a3f06", tint="#fdf0e1",
                      desc="Free famous birthdays finder: see which celebrities, scientists, athletes, musicians and leaders were born today or on your birthday, who shares your exact birth date and year, with their zodiac signs. Search 10,000 famous people by name.",
-                     js_v="5", pre_js=["/moon/js/astronomy.browser.min.js"], lib_from=["clock", "zodiac", "birthday-personality"],
+                     js_v="6", pre_js=["/main_js/zone-fix.js?v=1", "/moon/js/astronomy.browser.min.js"], lib_from=["clock", "zodiac", "birthday-personality"],
                      nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/zodiac'>Zodiac</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/calendar'>Calendar</a></li>",
                      menu_extra="<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/zodiac\">Zodiac &amp; Birth Chart</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/calendar\">Calendar</a></li>"),
     # Zodiac & Birth Chart (new 2026-10-21, mes.fm/zodiac; aliases /birth-chart /natal-chart /horoscope /star-sign ...): Sun / Moon / rising sign, planets in signs + retrograde,
@@ -1664,7 +1665,7 @@ APPS = {
     "zodiac": dict(title="MES Zodiac & Birth Chart", page_title="Zodiac Sign and Birth Chart Calculator",
                    tag="Sun, Moon and rising sign, for fun.", accent="#6b3fa0", dark="#4e2c78", tint="#efe8f8",
                    desc="Free birth chart calculator: find your Sun sign, Moon sign and rising sign, where the planets were when you were born, the Moon phase and your Chinese zodiac animal, with a chart wheel. Compare your signs with famous people born on your day.",
-                   js_v="5", pre_js=["/moon/js/astronomy.browser.min.js", "/main_js/panel-view.js"], lib_from=["clock", "birthday", "birthday-personality"],
+                   js_v="6", pre_js=["/main_js/zone-fix.js?v=1", "/moon/js/astronomy.browser.min.js", "/main_js/panel-view.js"], lib_from=["clock", "birthday", "birthday-personality"],
                    nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/birthday'>Birthdays</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/moon'>Moon</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/solar-system-today'>Solar System</a></li>",
                    menu_extra="<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/birthday\">Famous Birthdays</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/moon\">Moon</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/solar-system-today\">Solar System Today</a></li>"),
     # Short Links (new 2026-10-06, mes.fm/go; aliases /redirects /short-links /shortlinks /urls): every redirect of vercel.json, categorized + searchable + a helper that writes the next line.
@@ -2253,7 +2254,7 @@ APPS = {
     "age-calculator": dict(title="MES Age Calculator", page_title="Age Calculator: Exact Age in Years, Months and Days",
                 tag="How old, exactly?", accent="#b45309", dark="#8a3f06", tint="#fdf0e1",
                 desc="Free age calculator: exact age in years, months and days from a date of birth, total months, weeks, days, hours and seconds lived, next birthday countdown, the weekday you were born, age on any date and the age difference between two people.",
-                js_v="1", lib_from=["days-between-dates-calculator"]),
+                js_v="2", lib_from=["days-between-dates-calculator"]),
     "tip-calculator": dict(title="MES Tip Calculator", page_title="Tip Calculator and Bill Splitter",
                 tag="Tip, tax and who pays what.", accent="#0e7490", dark="#155e75", tint="#dcf2f7",
                 desc="Free tip calculator and bill splitter: tip by percent or amount, before or after tax, split evenly or by what each person ordered, round up to whole amounts, and tipping customs for the US, Canada, UK, Europe, Australia and more.",

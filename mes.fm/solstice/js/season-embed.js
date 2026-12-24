@@ -155,6 +155,65 @@
 	root.MESSeason = M;
 })(typeof window !== "undefined" ? window : globalThis);
 
+/* Where everything goes in the "Where we are in the seasons" picture (embed.js, shown on mes.fm/moon): pure, no DOM.  window.MESOrbit; node: require().
+   The big Earth is "now", four small ones mark the solstices and equinoxes. Within a couple of weeks of one of those days the big Earth stands on the
+   small one, so the small one is left out (one Earth, never two on top of each other) and its name and date move aside just far enough to stay
+   clear of the globe, its axis, the Sun and the other names. Tests (every day of the year, many widths): node tool_apps_src/solstice-tests.js */
+(function (root) {
+	"use strict";
+	var R = Math.PI / 180, EPS = 23.4393 * R, ALT = 19 * R, AX = Math.sin(EPS), AY = -Math.cos(EPS) * Math.cos(ALT), POLE = 1.55;   // the axis as drawn: from the centre to AX, AY times r x POLE
+	function size(w) {
+		var sm = w < 520, h = Math.round(Math.max(270, Math.min(430, w * 0.5))), rx = w / 2 - (sm ? 44 : 92);
+		return { w: w, h: h, sm: sm, cx: w / 2, cy: h / 2 + 4, rx: rx, ry: Math.min(rx * 0.42, h / 2 - (sm ? 74 : 78)), fs: sm ? 11 : 13, rg: sm ? 11 : 15, re: sm ? 21 : 29, sun: sm ? 34 : 48 };
+	}
+	function at(g, lon) { var p = (lon + 90) * R; return [g.cx + g.rx * Math.cos(p), g.cy - g.ry * Math.sin(p), p]; }   // sun longitude -> the Earth's place (270 = December = right)
+	function toSeg(x, y, ax, ay, bx, by) { var dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy, t = L ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / L)) : 0; return Math.hypot(x - ax - t * dx, y - ay - t * dy); }
+	// one drawn Earth as simple shapes: disc, axis from pole to pole, the box of the "N"
+	function globe(x, y, r, n) { var a = AX * r * POLE, b = AY * r * POLE; return { x: x, y: y, r: r, ax: [x - a, y - b, x + a, y + b], n: n ? [x + AX * r * 1.7 + 2, y + AY * r * 1.7 - 8, x + AX * r * 1.7 + 12, y + AY * r * 1.7 + 3] : null }; }
+	function hitBox(a, b, m) { return a[0] < b[2] + m && a[2] > b[0] - m && a[1] < b[3] + m && a[3] > b[1] - m; }
+	function discBox(x, y, r, b, m) { return Math.hypot(x - Math.max(b[0], Math.min(b[2], x)), y - Math.max(b[1], Math.min(b[3], y))) < r + m; }
+	function globeBox(g, b, m) {
+		if (discBox(g.x, g.y, g.r, b, m) || (g.n && hitBox(g.n, b, m))) return true;
+		for (var i = 0; i <= 12; i++) { var t = i / 12; if (discBox(g.ax[0] + (g.ax[2] - g.ax[0]) * t, g.ax[1] + (g.ax[3] - g.ax[1]) * t, 1.2, b, m)) return true; }
+		return false;
+	}
+	function globesTouch(a, b, m) {
+		return Math.hypot(a.x - b.x, a.y - b.y) < a.r + b.r + m || toSeg(b.x, b.y, a.ax[0], a.ax[1], a.ax[2], a.ax[3]) < b.r + m || toSeg(a.x, a.y, b.ax[0], b.ax[1], b.ax[2], b.ax[3]) < a.r + m ||
+			!!(a.n && globeBox({ x: b.x, y: b.y, r: b.r, ax: b.ax }, a.n, m)) || !!(b.n && globeBox(a, b.n, m));
+	}
+	function onOrbit(g, b) { var i, j, inn = 0, out = 0; for (i = 0; i <= 6; i++) for (j = 0; j <= 2; j++) { var x = (b[0] + (b[2] - b[0]) * i / 6 - g.cx) / g.rx, y = (b[1] + (b[3] - b[1]) * j / 2 - g.cy) / g.ry; if (x * x + y * y < 1) inn++; else out++; } return inn && out; }
+	/* w = width of the picture; lon = the Sun's longitude now; texts = [[name, date line] x 4] for March, June, September, December;
+	   measure(text, fontSize, bold) -> width. -> {g, now: [x, y, angle], marks: [{x, y, phi, show, side, tx, ty, box}]} */
+	function layout(w, lon, texts, measure) {
+		var g = size(w), m = measure || function (t, fs, b) { return t.length * fs * (b ? 0.58 : 0.53); }, e = at(g, lon), big = globe(e[0], e[1], g.re, true);
+		var L = texts.map(function (tt, j) {
+			var p = at(g, j * 90), side = j === 1 ? "start" : j === 3 ? "end" : "middle", W = Math.max(m(tt[0], g.fs, true), m(tt[1], g.fs - 1, false)), small = globe(p[0], p[1], g.rg, false);
+			var tx = j === 1 ? (g.sm ? 6 : 14) : j === 3 ? w - (g.sm ? 6 : 14) : p[0], ty = j === 0 ? p[1] - g.rg - 32 : j === 2 ? p[1] + g.rg + 22 : p[1] + (g.sm ? 48 : 58);
+			return { x: p[0], y: p[1], phi: p[2], small: small, show: !globesTouch(big, small, 4), side: side, tx: tx, ty: ty, W: W };
+		});
+		function boxAt(q, tx, ty) { var x = q.side === "start" ? tx : q.side === "end" ? tx - q.W : tx - q.W / 2; return [x, ty - g.fs * 0.8, x + q.W, ty + g.fs + 3 + g.fs * 0.25]; }
+		function bad(q, b) {
+			if (b[0] < 3 || b[2] > w - 3 || b[1] < 3 || b[3] > g.h - 3 || globeBox(big, b, 4) || discBox(g.cx, g.cy, g.sun * 0.75, b, 2)) return true;
+			return L.some(function (o) { return (o.show && globeBox(o.small, b, 3)) || (o !== q && hitBox(b, o.box, 5)); });
+		}
+		L.forEach(function (q) { q.box = boxAt(q, q.tx, q.ty); });
+		L.forEach(function (q) {
+			if (!bad(q, q.box)) return;
+			var best = null, c0 = 1e9, sx = q.tx, sy = q.ty;
+			for (var dy = -120; dy <= 120; dy += 3) for (var dx = -168; dx <= 168; dx += 4) {
+				var d = Math.hypot(dx, dy); if (d >= c0) continue;
+				var b = boxAt(q, sx + dx, sy + dy); if (bad(q, b)) continue;
+				var c = d + (onOrbit(g, b) ? 60 : 0); if (c < c0) { c0 = c; best = [sx + dx, sy + dy, b]; }
+			}
+			if (best) { q.tx = best[0]; q.ty = best[1]; q.box = best[2]; }
+		});
+		return { g: g, now: e, big: big, marks: L };
+	}
+	var api = { size: size, at: at, layout: layout, globeBox: globeBox, globesTouch: globesTouch, hitBox: hitBox, POLE: POLE };
+	if (typeof module !== "undefined" && module.exports) module.exports = api;
+	root.MESOrbit = api;
+})(typeof window !== "undefined" ? window : globalThis);
+
 /* "Where we are in the seasons" on mes.fm/moon (host: #seasonEmbed). Bundled with solstice/lib.js (MESSeason) as /solstice/js/season-embed.js
    through extra_js in build_tool_apps.py; the full 3D view is mes.fm/solstice. Exact times: Astronomy Engine, already on the page.
    The picture: the orbit seen from the north side, a little above it. The axis always leans the same way (to the right), so the
@@ -181,7 +240,7 @@
 		if (cache[y]) return cache[y]; var q = null; try { q = A && A.Seasons(y); } catch (e) { q = null; }
 		return (cache[y] = NAMES.map(function (n) { var d = q ? q[n[0]].date : null; if (!d) { var t = Date.UTC(y, n[2] / 30 + 2, 20); for (var i = 0; i < 6; i++) t -= S.wrap180(S.sun(t).lon - n[2]) / 0.9856 * DAY; d = new Date(t); } return { n: n, t: +d }; }));
 	}
-	function f(d, o) { try { return new Date(d).toLocaleString("en-CA", Object.assign({ timeZone: tz }, o)); } catch (e) { return new Date(d).toLocaleString("en-CA", o); } }
+	function f(d, o) { try { return new Date(d).toLocaleString("en-CA", Object.assign({ timeZone: window.MESZone ? MESZone.at(tz, d) : tz }, o)); } catch (e) { return new Date(d).toLocaleString("en-CA", o); } }
 	function dm(d) { return f(d, { month: "short", day: "numeric" }); }
 
 	/* one Earth: centre x, y, radius r, orbit angle phi (0 = right = December) */
@@ -198,24 +257,27 @@
 		if (full) o += '<text x="' + (px * 1.7 + 2).toFixed(1) + '" y="' + (py * 1.7 + 2).toFixed(1) + '" font-size="12" font-weight="700" style="fill:#ffd9a0">N</text>';
 		return o + "</g>";
 	}
+	var mc = null;
+	function measure(t, size, bold) { if (!mc) mc = document.createElement("canvas").getContext("2d"); mc.font = (bold ? "700 " : "") + size + "px " + (getComputedStyle(pic).fontFamily || "sans-serif"); return mc.measureText(t).width + 1; }
 	function draw() {
 		var w = Math.round(pic.clientWidth); if (w < 60) return;
-		var sm = w < 520, h = Math.round(Math.max(270, Math.min(430, w * 0.5))), cx = w / 2, cy = h / 2 + 4, rx = w / 2 - (sm ? 44 : 92), ry = Math.min(rx * 0.42, h / 2 - (sm ? 74 : 78)), fs = sm ? 11 : 13, rg = sm ? 11 : 15, re = sm ? 21 : 29;
-		var at = function (lon) { var p = (lon + 90) * R; return [cx + rx * Math.cos(p), cy - ry * Math.sin(p), p]; };
+		var y = +f(date, { year: "numeric" }) || date.getFullYear(), evs = events(y), nameOf = function (v, j) { var nm = v.n[1].split(" "); return w < 520 && j % 2 ? nm[0].slice(0, 3) + " " + nm[1] : v.n[1]; };
+		var texts = evs.map(function (v, j) { return [nameOf(v, j), dm(v.t) + (w < 520 ? "" : " · " + v.n[lat < 0 ? 4 : 3])]; });
+		var lay = window.MESOrbit.layout(w, S.sun(date).lon, texts, measure), G = lay.g, sm = G.sm, h = G.h, cx = G.cx, cy = G.cy, rx = G.rx, ry = G.ry, fs = G.fs, rg = G.rg, re = G.re;
+		var at = function (lon) { return window.MESOrbit.at(G, lon); };
 		var o = '<svg viewBox="0 0 ' + w + " " + h + '" height="' + h + '" role="img" aria-label="Earth on its orbit on ' + dm(date) + '">', i, seed = 7;
 		for (i = 0; i < 70; i++) { seed = (seed * 16807) % 2147483647; var a = seed % w; seed = (seed * 16807) % 2147483647; o += '<circle cx="' + a + '" cy="' + (seed % h) + '" r="' + (i % 9 ? 0.6 : 1.1) + '" fill="#fff" opacity=".55"/>'; }
 		o += '<defs><radialGradient id="seSun"><stop offset="0" stop-color="#fff6c9"/><stop offset=".35" stop-color="#ffc83d"/><stop offset="1" stop-color="#ff9a1f" stop-opacity="0"/></radialGradient></defs>';
 		o += '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="' + ry + '" fill="none" stroke="#7f8fbd" stroke-width="1.300" stroke-dasharray="3 5"/>';
 		// the way done since the last solstice or equinox
-		var ev = around(date), a0 = at(ev.last.n[2]), e = at(S.sun(date).lon);
+		var ev = around(date), a0 = at(ev.last.n[2]), e = lay.now;
 		o += '<path d="M' + a0[0].toFixed(1) + " " + a0[1].toFixed(1) + "A" + rx + " " + ry + " 0 0 0 " + e[0].toFixed(1) + " " + e[1].toFixed(1) + '" fill="none" stroke="#ffb347" stroke-width="3"/>';
-		var y = +f(date, { year: "numeric" }) || date.getFullYear(), items = [];
-		events(y).forEach(function (v, j) {
-			var p = at(v.n[2]), top = j === 0, bot = j === 2, side = j === 1 ? "start" : j === 3 ? "end" : "middle", tx = j === 1 ? (sm ? 6 : 14) : j === 3 ? w - (sm ? 6 : 14) : p[0], ty = top ? p[1] - rg - 32 : bot ? p[1] + rg + 22 : p[1] + (sm ? 48 : 58), nm = v.n[1].split(" ");
-			var line = nm[0] + " " + nm[1];
-			items.push([p[1], '<g class="se-g" tabindex="0" role="button" data-t="' + v.t + '" aria-label="Go to the ' + v.n[1] + '">' + earth(p[0], p[1], rg, p[2]) + '<text x="' + tx + '" y="' + ty + '" text-anchor="' + side + '" font-size="' + fs + '" font-weight="700">' + (sm && !top && !bot ? nm[0].slice(0, 3) + " " + nm[1] : line) + '</text><text x="' + tx + '" y="' + (ty + fs + 3) + '" text-anchor="' + side + '" font-size="' + (fs - 1) + '">' + dm(v.t) + (sm ? "" : " · " + v.n[lat < 0 ? 4 : 3]) + "</text></g>"]);
+		var items = [];
+		evs.forEach(function (v, j) {
+			var q = lay.marks[j];   // near its own day the big Earth stands in for the small one (orbit-layout.js); the name and date stay
+			items.push([q.y, '<g class="se-g" tabindex="0" role="button" data-t="' + v.t + '" aria-label="Go to the ' + v.n[1] + '">' + (q.show ? earth(q.x, q.y, rg, q.phi) : "") + '<text x="' + q.tx.toFixed(1) + '" y="' + q.ty.toFixed(1) + '" text-anchor="' + q.side + '" font-size="' + fs + '" font-weight="700">' + texts[j][0] + '</text><text x="' + q.tx.toFixed(1) + '" y="' + (q.ty + fs + 3).toFixed(1) + '" text-anchor="' + q.side + '" font-size="' + (fs - 1) + '">' + texts[j][1] + "</text></g>"]);
 		});
-		items.push([cy, '<circle cx="' + cx + '" cy="' + cy + '" r="' + (sm ? 34 : 48) + '" fill="url(#seSun)"/>']);
+		items.push([cy, '<circle cx="' + cx + '" cy="' + cy + '" r="' + G.sun + '" fill="url(#seSun)"/>']);
 		items.push([e[1] + 0.5, '<g class="se-me">' + earth(e[0], e[1], re, e[2], true) + "</g>"]);
 		items.sort(function (p, q) { return p[0] - q[0]; }); items.forEach(function (q) { o += q[1]; });
 		pic.innerHTML = o + "</svg>";

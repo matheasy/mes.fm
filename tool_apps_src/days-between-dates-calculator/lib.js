@@ -76,6 +76,7 @@ var DC = (function () {
 
 	// zone helpers, used only for the "actual elapsed time" tile
 	function offsetAt(utc, zone) {
+		if (typeof MESZone !== 'undefined') zone = MESZone.at(zone, utc);   // main_js/zone-fix.js
 		var f = new Intl.DateTimeFormat('en-US', { timeZone: zone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' }), o = {};
 		f.formatToParts(new Date(utc)).forEach(function (p) { o[p.type] = +p.value; });
 		return Date.UTC(o.year, o.month - 1, o.day, o.hour, o.minute, o.second) - Math.floor(utc / 1000) * 1000;

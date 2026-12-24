@@ -98,5 +98,30 @@ var sky = JSON.parse(fs.readFileSync(path.join(__dirname, "../mes.fm/solstice/da
 ok(sky.s.length / 4 > 1500 && sky.l.length > 80 && sky.n.length >= 88, "sky data present");
 var bi = 0; for (var q = 4; q < sky.s.length; q += 4) if (sky.s[q + 2] < sky.s[bi + 2]) bi = q;
 near(sky.s[bi] / 100, 101.29, 0.1, "brightest star is Sirius (RA)"); near(sky.s[bi + 1] / 100, -16.72, 0.1, "Sirius dec");
+// the picture on mes.fm/moon (orbit-layout.js): on every day of the year and at every width there is never a second Earth under the big one, and every
+// name + date is inside the picture and clear of the globes, the big Earth's axis and "N", the Sun and the other names
+var O = require("./solstice/orbit-layout.js"), TX = function (sm) { return [["March equinox", sm ? "Mar 20" : "Mar 20 · autumn starts"], [sm ? "Jun solstice" : "June solstice", sm ? "Jun 21" : "Jun 21 · longest day"], ["September equinox", sm ? "Sep 22" : "Sep 22 · autumn starts"], [sm ? "Dec solstice" : "December solstice", sm ? "Dec 21" : "Dec 21 · shortest day"]]; };
+var hiddenDays = {}, away = 0;
+[300, 335, 375, 430, 519, 520, 600, 760, 900, 965, 1200, 1600].forEach(function (w) {
+	var probs = []; hiddenDays[w] = [0, 0, 0, 0];
+	for (var i = 0; i < 366; i++) {
+		var sl = S.sun(new Date(Date.UTC(2028, 0, 1 + i, 12))).lon, L = O.layout(w, sl, TX(w < 520)), g = L.g;
+		L.marks.forEach(function (q, k) {
+			var tag = w + "px day " + i + " label " + k;
+			if (q.show && O.globesTouch(L.big, q.small, 3.9)) probs.push(tag + ": two Earths");
+			if (!q.show) hiddenDays[w][k]++;
+			if (Math.abs(S.wrap180(sl - k * 90)) < 1 && q.show) probs.push(tag + ": small Earth still there on its own day");
+			if (O.globeBox(L.big, q.box, 3)) probs.push(tag + ": text on the big Earth");
+			if (q.box[0] < 0 || q.box[2] > w || q.box[1] < 0 || q.box[3] > g.h) probs.push(tag + ": text outside");
+			if (Math.hypot(g.cx - Math.max(q.box[0], Math.min(q.box[2], g.cx)), g.cy - Math.max(q.box[1], Math.min(q.box[3], g.cy))) < g.sun * 0.6) probs.push(tag + ": text on the Sun");
+			L.marks.forEach(function (o, m) { if (o.show && O.globeBox(o.small, q.box, 1)) probs.push(tag + ": text on small Earth " + m); if (m > k && O.hitBox(q.box, o.box, 1)) probs.push(tag + ": on label " + m); });
+			away = Math.max(away, Math.hypot((q.box[0] + q.box[2]) / 2 - q.x, (q.box[1] + q.box[3]) / 2 - q.y));
+		});
+	}
+	ok(!probs.length, "season picture at " + w + " px: " + probs.length + " problems, first: " + probs.slice(0, 4).join("; "));
+	ok(hiddenDays[w].every(function (d) { return d >= 2 && d < 95; }), "small Earths hidden only near their day at " + w + " px: " + hiddenDays[w]);
+});
+ok(away < 190, "names stay near their place (farthest " + Math.round(away) + " px)");
+
 console.log(n + " checks, " + bad + " failed");
 process.exit(bad ? 1 : 0);

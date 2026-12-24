@@ -71,6 +71,7 @@ table.dh-ctbl th { width: 34%; white-space: normal; }
 .dh-wday { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; align-items: center; }
 .dh-wday small { color: var(--dh-mut); font-size: 0.8em; white-space: nowrap; }
 .dh-wic { font-size: 1.6em; line-height: 1; }
+body.light .dh-wpop { --tb-rain: #1f6db0; }
 .dh-wpop { color: var(--tb-rain); font-size: 0.86em; font-weight: bold; white-space: nowrap; min-height: 1.2em; }
 .dh-wlo { color: var(--dh-mut); }
 .dh-whi { font-weight: bold; }

@@ -306,7 +306,7 @@
 	function defaultZone() { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { return ""; } }
 	function zoneParts(z, ts) {
 		var o = {};
-		new Intl.DateTimeFormat("en-US", { timeZone: z, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" })
+		new Intl.DateTimeFormat("en-US", { timeZone: MESZone.at(z, ts), hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" })
 			.formatToParts(new Date(ts)).forEach(function (p) { o[p.type] = +p.value; });
 		return Date.UTC(o.year, o.month - 1, o.day, o.hour, o.minute, o.second) - ts;  // zone offset from UTC in ms
 	}
@@ -317,7 +317,7 @@
 		var wall = Date.UTC(+m[1], +m[2] - 1, +m[3], +t[1], +t[2]);
 		var ts = wall - zoneParts(zone, wall); ts = wall - zoneParts(zone, ts);  // second pass settles DST edges
 		var day = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric" }).format(new Date(wall));
-		var clock = new Intl.DateTimeFormat("en-US", { timeZone: zone, hour: "numeric", minute: "2-digit", timeZoneName: "short" }).format(new Date(ts));
+		var clock = MESZone.text(ts, zone, { hour: "numeric", minute: "2-digit", timeZoneName: "short" }, "en-US");
 		var utc = new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(ts));
 		return { text: day + ", " + clock + (/UTC|GMT/.test(clock) ? "" : " (" + utc + " UTC)"), ts: ts };
 	}

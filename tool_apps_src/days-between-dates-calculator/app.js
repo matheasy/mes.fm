@@ -136,7 +136,7 @@
 	function wallNow(z) {
 		var n = new Date();
 		if (z === 'local') return { y: n.getFullYear(), m: n.getMonth(), d: n.getDate(), h: n.getHours(), mi: n.getMinutes(), s: n.getSeconds() };
-		var f = new Intl.DateTimeFormat('en-US', { timeZone: z, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' }), o = {};
+		var f = new Intl.DateTimeFormat('en-US', { timeZone: MESZone.at(z, n), hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' }), o = {};
 		f.formatToParts(n).forEach(function (q) { o[q.type] = +q.value; });
 		return { y: o.year, m: o.month - 1, d: o.day, h: o.hour, mi: o.minute, s: o.second };
 	}

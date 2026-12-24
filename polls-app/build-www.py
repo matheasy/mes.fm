@@ -25,7 +25,7 @@ SRC = SITE / "polls"
 WWW = APP / "www"
 EXT = "https://mes.fm"
 VERSION = "1.0"
-LIBS = ["hive.js", "panel-view.js", "time-input.js", "when-parse.js"]
+LIBS = ["hive.js", "panel-view.js", "time-input.js", "zone-fix.js", "when-parse.js"]
 
 
 def balanced(fragment: str) -> str:

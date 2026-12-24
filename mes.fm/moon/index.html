@@ -485,7 +485,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://mes.fm/moon/img/logo-big.png">
 <!-- JUMP-ASIDE --><link rel="stylesheet" href="/main_js/jump-aside.css?v=1"><!-- /JUMP-ASIDE -->
-<link rel="stylesheet" href="/moon/js/moon-weather.css?v=1"><link rel="stylesheet" href="/moon/js/moon-dash.css?v=5"><link rel="stylesheet" href="/moon/js/moon-sky.css?v=1"><!-- TOC-FLIP-HEAD --><link rel="stylesheet" href="/main_js/toc-flip.css?v=7"><script>try{var L=localStorage,H=document.documentElement.classList;if(L.getItem('asideSide')==='left')H.add('aside-left');if(L.getItem('pageWide')==='1')H.add('page-wide');if(L.getItem('pageMode')==='theatre')H.add('page-theatre');if(L.getItem('tocHidden')==='1')H.add('toc-hidden');var w=+L.getItem('tocWidth');if(w>=120&&w<=900)document.documentElement.style.setProperty('--toc-swp',w+'px')}catch(e){}</script><!-- /TOC-FLIP-HEAD -->
+<link rel="stylesheet" href="/moon/js/moon-weather.css?v=1"><link rel="stylesheet" href="/moon/js/moon-dash.css?v=6"><link rel="stylesheet" href="/moon/js/moon-sky.css?v=1"><!-- TOC-FLIP-HEAD --><link rel="stylesheet" href="/main_js/toc-flip.css?v=7"><script>try{var L=localStorage,H=document.documentElement.classList;if(L.getItem('asideSide')==='left')H.add('aside-left');if(L.getItem('pageWide')==='1')H.add('page-wide');if(L.getItem('pageMode')==='theatre')H.add('page-theatre');if(L.getItem('tocHidden')==='1')H.add('toc-hidden');var w=+L.getItem('tocWidth');if(w>=120&&w<=900)document.documentElement.style.setProperty('--toc-swp',w+'px')}catch(e){}</script><!-- /TOC-FLIP-HEAD -->
 </head>
 <body class="dark">
   <nav class="toc-sidebar" aria-label="Jump to section">
@@ -574,7 +574,7 @@
     <h1>MES Moon, Sun, Planets &amp; Astronomy &#127765;&#9728;&#65039;</h1>
     <div class="page-subtitle">Your morning check: the weather where you are, sunrise and sunset, the Moon and
       what is in the sky tonight. Opens on <strong>Richmond, BC</strong>; type another place or use your location
-      (remembered on this device). Sky figures are computed in your browser; weather and air quality come from Open-Meteo.</div>
+      (remembered on this device). Sky figures are computed in your browser; the weather comes from MET Norway and the air quality from the Finnish Meteorological Institute.</div>
 
     <div class="location-bar">
       <input id="locInput" type="text" autocomplete="off" spellcheck="false"
@@ -620,18 +620,18 @@
           <div class="dh-weekwrap"><div class="dh-sub">Next 7 days</div><div class="dh-week" id="dhWeek"></div></div>
         </div>
         <div class="vt-table">
-          <p class="section-note">For <span id="locName2">Richmond, BC</span>. &ldquo;9&nbsp;AM&rdquo; rows are for 9&nbsp;AM local; the daily high/low, UV and
-          rain chance cover the whole day.</p>
+          <p class="section-note">For <span id="locName2">Richmond, BC</span>. &ldquo;9&nbsp;AM&rdquo; rows are for 9&nbsp;AM local (tomorrow's once this morning's is no longer in the
+          forecast). The high, low and rain are for today, as far as the forecast covers it.</p>
           <table>
       <tbody>
         <tr><th>Now</th><td class="big-value" id="wxNow">&mdash;</td></tr>
         <tr><th>Today's high / low</th><td class="big-value" id="wxHiLo">&mdash;</td></tr>
-        <tr><th>Feels like (9&nbsp;AM)</th><td id="wxFeels">&mdash;</td></tr>
-        <tr><th>Humidity (9&nbsp;AM)</th><td id="wxHum">&mdash;</td></tr>
-        <tr><th>Wind (9&nbsp;AM)</th><td id="wxWind">&mdash;</td></tr>
+        <tr><th>Feels like (9&nbsp;AM <span id="nineA">today</span>)</th><td id="wxFeels">&mdash;</td></tr>
+        <tr><th>Humidity (9&nbsp;AM <span id="nineB">today</span>)</th><td id="wxHum">&mdash;</td></tr>
+        <tr><th>Wind (9&nbsp;AM <span id="nineC">today</span>)</th><td id="wxWind">&mdash;</td></tr>
         <tr><th>Cloud cover (now)</th><td id="wxCloud">&mdash;</td></tr>
-        <tr><th>Max UV index today</th><td id="wxUv">&mdash;</td></tr>
-        <tr><th>Chance of rain today</th><td id="wxPop">&mdash;</td></tr>
+        <tr><th>Max UV index today <span class="muted">(clear sky)</span></th><td id="wxUv">&mdash;</td></tr>
+        <tr><th>Rain today</th><td id="wxPop">&mdash;</td></tr>
         <tr><th>Pressure (now)</th><td id="wxPress">&mdash;</td></tr>
       </tbody>
     </table>
@@ -647,7 +647,7 @@
       <tbody>
         <tr><th>Temperature now</th><td class="big-value" id="tempNow">&mdash;</td></tr>
         <tr>
-          <th>Temperature at 9&nbsp;AM <span id="tempTzLabel" class="muted">local</span></th>
+          <th>Temperature at 9&nbsp;AM <span id="nineD">today</span> <span id="tempTzLabel" class="muted">local</span></th>
           <td class="big-value" id="temp9am">&mdash;</td>
         </tr>
         <tr><th>Sunrise</th><td class="big-value" id="sunrise">&mdash;</td></tr>
@@ -686,9 +686,10 @@
       </tbody>
     </table></div>
       </div>
-      <p class="source-line">Weather: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> forecast
+      <p class="source-line">Weather: based on data from <a href="https://api.met.no/" target="_blank" rel="noopener">MET Norway</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>)
         (compare with <a id="wxTodayLink" href="https://weather.com/weather/today/l/49.17,-123.14" target="_blank" rel="noopener">weather.com</a>);
-        air quality: Copernicus (CAMS) via Open-Meteo. Sun, Moon and planets: computed with
+        air quality: <a href="https://silam.fmi.fi/" target="_blank" rel="noopener">SILAM</a> model, <a href="https://en.ilmatieteenlaitos.fi/silam-opendata-on-aws-s3" target="_blank" rel="noopener">Finnish Meteorological Institute</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>), index worked out by MES;
+        towns: <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). Sun, Moon and planets: computed with
         <a href="https://github.com/cosinekitty/astronomy" target="_blank" rel="noopener">Astronomy&nbsp;Engine</a>.</p>
     </div>
 
@@ -815,7 +816,7 @@
       water in Cabeus crater (<a href="https://doi.org/10.1126/science.1186986" target="_blank" rel="noopener">Colaprete et al. 2010, LCROSS</a>);
       about 12,500 moonquakes recorded by the Apollo seismometers (<a href="https://science.nasa.gov/moon/moonquakes/" target="_blank" rel="noopener">NASA</a>);
       Earth's temperature records from the <a href="https://wmo.asu.edu/" target="_blank" rel="noopener">WMO archive</a>.
-      Your local temperature is the same Open-Meteo reading shown in Today's weather at the top of the page.</p>
+      Your local temperature is the same MET Norway figure shown in Today's weather at the top of the page.</p>
     </details>
 
     <h2 id="more-data">Planets &amp; Live Sky Data</h2>
@@ -874,10 +875,11 @@
 
     <p class="section-note" id="methodNote" style="margin:0;">The Sun and Moon figures, the Moon-phase
     drawing and both charts are computed on your device with Astronomy&nbsp;Engine (an offline
-    astronomy library). Place search and time-zone lookup use Open-Meteo's geocoding API; conditions
-    come from Open-Meteo's forecast and air quality from its Copernicus (CAMS) feed. Choosing
-    &ldquo;Use my location&rdquo; shares your coordinates with Open-Meteo for those lookups only &mdash;
-    nothing is stored off your device. Values may differ by up to a minute (rise / set) or a degree
+    astronomy library). Place search
+    runs in your browser over a list of towns (GeoNames). The forecast is MET Norway's and the air quality is the Finnish
+    Meteorological Institute's SILAM model: a forecast on a 20&nbsp;km grid, not a reading from a station near you, so it can miss
+    local smoke or traffic. The US index uses the last 24&nbsp;hours of fine dust and 8&nbsp;hours of ozone, as the EPA defines it.
+    Your position, rounded to about 1&nbsp;km, goes to mes.fm, which asks those two services; it is not stored with anything about you. Values may differ by up to a minute (rise / set) or a degree
     or two (temperature) from weather.com and TheSkyLive, which use their own models.</p>
 
     <!-- FASTCOMMENTS-BLOCK: Comments toggle + lazy FastComments widget, see main_js/comments.js -->
@@ -1019,23 +1021,25 @@
   </script>
 
   <script src="/moon/js/astronomy.browser.min.js"></script>
+  <script src="/main_js/zone-fix.js?v=1"></script>
+  <script src="/weather/js/moon-data.js?v=1"></script>
   <script src="/moon/js/moon-row.js?v=3" defer></script>
   <script src="/moon/js/moon-weather-lib.js?v=1" defer></script>
-  <script src="/moon/js/moon-weather.js?v=1" defer></script>
+  <script src="/moon/js/moon-weather.js?v=2" defer></script>
   <script src="/moon/js/moon-phase.js?v=1" defer></script>
-  <script src="/moon/js/moon-dash.js?v=6" defer></script>
+  <script src="/moon/js/moon-dash.js?v=7" defer></script>
   <script src="/moon/js/moon-sky-lib.js?v=1" defer></script>
-  <script src="/moon/js/moon-sky.js?v=1" defer></script>
+  <script src="/moon/js/moon-sky.js?v=2" defer></script>
   <script src="/solar-system-today/js/orrery-embed.js?v=1" defer></script>
-  <script src="/solstice/js/season-embed.js?v=1" defer></script>
+  <script src="/solstice/js/season-embed.js?v=2" defer></script>
   <script>
     // Live Sun / Moon dashboard.
     //
     // Sun & Moon positions, phase, rise/set times, the Moon-phase drawing and both SVG charts
     // are computed on-device with Astronomy Engine (github.com/cosinekitty/astronomy, MIT),
-    // vendored at /moon/js/. Network use is limited to Open-Meteo: geocoding a typed place,
-    // the hourly + daily weather forecast (also the authoritative time zone), and the CAMS
-    // air-quality feed. All are key-less and CORS-open.
+    // vendored at /moon/js/. Network use: the town list for a typed place,
+    // the hourly + daily weather forecast (also the authoritative time zone) and the air quality.
+    // All go through mes.fm/api/weather (MET Norway, FMI SILAM), read by /weather/js/moon-data.js (MESMoonFc).
     //
     // Default location is Richmond, BC. A different pick (typed place, "lat, lon", or the
     // device's geolocation) is applied immediately and remembered in localStorage.
@@ -1077,7 +1081,7 @@
 
       function fmtClock(date) {
         return date.toLocaleTimeString('en-US', {
-          timeZone: state.tz, hour: 'numeric', minute: '2-digit', hour12: true
+          timeZone: MESZone.at(state.tz, date), hour: 'numeric', minute: '2-digit', hour12: true
         });
       }
 
@@ -1086,6 +1090,7 @@
       }
 
       function tzAbbrev(date) {
+        var nm = MESZone.name(state.tz, date); if (nm) return nm;   // PCT for B.C.: main_js/zone-fix.js
         try {
           var parts = new Intl.DateTimeFormat('en-US', {
             timeZone: state.tz, timeZoneName: 'short'
@@ -1182,20 +1187,14 @@
         return 'Hazardous';
       }
 
-      function euAqiCat(v) {
-        if (v <= 20) return 'Good';
-        if (v <= 40) return 'Fair';
-        if (v <= 60) return 'Moderate';
-        if (v <= 80) return 'Poor';
-        if (v <= 100) return 'Very poor';
-        return 'Extremely poor';
-      }
+      // 1-6, the European index has words, not a 0-500 scale
+      function euAqiCat(v) { return ['Good', 'Fair', 'Moderate', 'Poor', 'Very poor', 'Extremely poor'][v - 1] || '—'; }
 
       function isLeap(y) { return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
 
       function localParts(now) {
         return new Intl.DateTimeFormat('en-CA', {
-          timeZone: state.tz, year: 'numeric', month: '2-digit', day: '2-digit',
+          timeZone: MESZone.at(state.tz, now), year: 'numeric', month: '2-digit', day: '2-digit',
           hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
         }).formatToParts(now).reduce(function (a, p) { a[p.type] = p.value; return a; }, {});
       }
@@ -1273,74 +1272,25 @@
 
       function fmtOrNone(d) { return d ? fmtClock(d) : 'none this day'; }
 
-      // --- Open-Meteo: forecast (temperature, conditions, time zone) ------
-      function fetchForecast() {
-        var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + state.loc.lat +
-          '&longitude=' + state.loc.lon +
-          '&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,cloud_cover,surface_pressure,' +
-            'wind_speed_10m,wind_direction_10m,wind_gusts_10m,is_day,precipitation' +
-          '&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_direction_10m,' +
-            'weather_code,precipitation_probability,cloud_cover,is_day' +
-          '&daily=temperature_2m_max,temperature_2m_min,uv_index_max,precipitation_probability_max,precipitation_sum,weather_code,wind_speed_10m_max' +
-          '&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto&forecast_days=7';
-        return fetch(url)
-          .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-          .then(function (d) {
-            var t = d.hourly ? d.hourly.time : [];
-            function at9(arr) {
-              if (!arr) return null;
-              for (var i = 0; i < t.length; i++) if (t[i].slice(11, 16) === '09:00') return arr[i];
-              return null;
-            }
-            var cur = d.current || {}, day = d.daily || {};
-            function d0(a) { return a && a.length ? a[0] : null; }
-            return {
-              ok: true, tz: d.timezone,
-              temp9F: at9(d.hourly && d.hourly.temperature_2m),
-              feels9F: at9(d.hourly && d.hourly.apparent_temperature),
-              hum9: at9(d.hourly && d.hourly.relative_humidity_2m),
-              wind9: at9(d.hourly && d.hourly.wind_speed_10m),
-              windDir9: at9(d.hourly && d.hourly.wind_direction_10m),
-              curTempF: cur.temperature_2m, code: cur.weather_code,
-              cloud: cur.cloud_cover, presshPa: cur.surface_pressure,
-              hiF: d0(day.temperature_2m_max), loF: d0(day.temperature_2m_min),
-              uvMax: d0(day.uv_index_max), popMax: d0(day.precipitation_probability_max),
-              precipSum: d0(day.precipitation_sum),
-              curTime: cur.time, feelsF: cur.apparent_temperature, hum: cur.relative_humidity_2m,
-              wind: cur.wind_speed_10m, windDir: cur.wind_direction_10m, gust: cur.wind_gusts_10m,
-              isDay: cur.is_day, precip: cur.precipitation,
-              // daily series (7 days, local dates) for the dashboard's 7-day forecast (moon-dash.js)
-              daily: day.time ? {
-                time: day.time, hiF: day.temperature_2m_max, loF: day.temperature_2m_min, code: day.weather_code,
-                pop: day.precipitation_probability_max, precip: day.precipitation_sum, uv: day.uv_index_max, wind: day.wind_speed_10m_max
-              } : null,
-              // hourly series (local times, seven days) for the dashboard's hourly strip (moon-dash.js)
-              hourly: d.hourly ? {
-                time: t, tF: d.hourly.temperature_2m, code: d.hourly.weather_code,
-                pop: d.hourly.precipitation_probability, cloud: d.hourly.cloud_cover,
-                day: d.hourly.is_day, wind: d.hourly.wind_speed_10m, windDir: d.hourly.wind_direction_10m,
-                feelsF: d.hourly.apparent_temperature
-              } : null
-            };
-          })
-          .catch(function () { return { ok: false, tz: null, temp9F: null }; });
+      // --- weather (mes.fm/api/weather through /weather/js/moon-data.js) ------
+      function sunUp(ms) {
+        try { var t = new Date(ms), e = A.Equator(A.Body.Sun, t, observer, true, true); return A.Horizon(t, observer, e.ra, e.dec, 'normal').altitude > -0.8; } catch (e) { return true; }
       }
-
-      function fetchAirQuality() {
-        var url = 'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=' + state.loc.lat +
-          '&longitude=' + state.loc.lon +
-          '&current=us_aqi,european_aqi,pm2_5,pm10,ozone,nitrogen_dioxide&timezone=auto';
-        return fetch(url)
-          .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-          .then(function (d) {
-            var c = d.current || {};
-            return {
-              ok: true, us: c.us_aqi, eu: c.european_aqi,
-              pm25: c.pm2_5, pm10: c.pm10, o3: c.ozone, no2: c.nitrogen_dioxide
-            };
-          })
-          .catch(function () { return { ok: false }; });
+      function placeParts(tz) {
+        return function (ms) {
+          var o = {}; new Intl.DateTimeFormat('en-US', { timeZone: MESZone.at(tz, ms), hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' })
+            .formatToParts(new Date(ms)).forEach(function (p) { o[p.type] = +p.value; });
+          return { y: o.year, mo: o.month, d: o.day, h: o.hour % 24, m: o.minute, wd: new Date(Date.UTC(o.year, o.month - 1, o.day)).getUTCDay() };
+        };
       }
+      function fetchForecast(loc) {
+        return MESMoonFc.load(loc).then(function (b) {
+          if (!validTz(b.tz)) b.tz = BROWSER_TZ;
+          observer = new A.Observer(loc.lat, loc.lon, loc.elev || 0);
+          return MESMoonFc.shape(b, Date.now(), placeParts(b.tz), sunUp);
+        }).catch(function () { return { ok: false, tz: null, temp9F: null }; });
+      }
+      function fetchAirQuality(loc) { return MESMoonFc.air(loc).catch(function () { return { ok: false }; }); }
 
       function fillConditions(fc) {
         var ids = ['wxNow', 'wxHiLo', 'wxFeels', 'wxHum', 'wxWind', 'wxCloud', 'wxUv', 'wxPop', 'wxPress'];
@@ -1355,16 +1305,19 @@
         set('wxWind', fc.wind9 != null ? Math.round(fc.wind9) + ' mph ' + compass(fc.windDir9) : '—');
         set('wxCloud', fc.cloud != null ? Math.round(fc.cloud) + '%' : '—');
         set('wxUv', fc.uvMax != null ? fc.uvMax.toFixed(1) + '  ' + uvCat(fc.uvMax) : '—');
-        set('wxPop', fc.popMax != null ? Math.round(fc.popMax) + '%' : '—');
+        set('wxPop', (fc.popMax != null ? Math.round(fc.popMax) + '%, ' : '') + (fc.precipSum != null ? fc.precipSum.toFixed(1) + ' mm' : '—'));
+        var nd = fc.nineDay === 1 ? 'tomorrow' : 'today';
+        ['nineA', 'nineB', 'nineC', 'nineD'].forEach(function (id) { set(id, nd); });
         set('wxPress', fc.presshPa != null
           ? Math.round(fc.presshPa) + ' hPa (' + (fc.presshPa * 0.02953).toFixed(2) + ' inHg)' : '—');
       }
 
       function fillAirQuality(aq) {
         var ids = ['aqUs', 'aqEu', 'aqPm', 'aqO3', 'aqNo2'];
+        if (aq.wait) { ids.forEach(function (id) { set(id, '…'); }); return; }
         if (!aq.ok) { ids.forEach(function (id) { set(id, 'unavailable'); }); return; }
         set('aqUs', aq.us != null ? Math.round(aq.us) + ' — ' + usAqiCat(aq.us) : '—');
-        set('aqEu', aq.eu != null ? Math.round(aq.eu) + ' — ' + euAqiCat(aq.eu) : '—');
+        set('aqEu', aq.eu != null ? euAqiCat(aq.eu) + ' (' + aq.eu + ' of 6)' : '—');
         set('aqPm', (aq.pm25 != null ? aq.pm25.toFixed(1) : '—') + ' / ' +
           (aq.pm10 != null ? aq.pm10.toFixed(1) : '—') + ' µg/m³');
         set('aqO3', aq.o3 != null ? Math.round(aq.o3) + ' µg/m³' : '—');
@@ -1671,7 +1624,7 @@
         var ds = localDayStart(now);
         var sr = riseSetDate(A.Body.Sun, 1, ds), ss = riseSetDate(A.Body.Sun, -1, ds);
         var mr = riseSetDate(A.Body.Moon, 1, ds), ms = riseSetDate(A.Body.Moon, -1, ds);
-        raw.date = new Intl.DateTimeFormat('en-CA', { timeZone: state.tz }).format(now);
+        raw.date = new Intl.DateTimeFormat('en-CA', { timeZone: MESZone.at(state.tz, now) }).format(now);
         raw.sunrise = sr ? fmtClock(sr) : '';
         raw.sunset = ss ? fmtClock(ss) : '';
         raw.moonrise = mr ? fmtClock(mr) : '';
@@ -1699,13 +1652,16 @@
         function c1(f) { return f == null ? '' : ((f - 32) / 1.8).toFixed(1); }
         function f0(f) { return f == null ? '' : String(Math.round(f)); }
         raw.tempNowC = c1(fc.curTempF); raw.tempNowF = f0(fc.curTempF);
-        raw.temp9C = c1(fc.temp9F); raw.temp9F = f0(fc.temp9F);
-        raw.tempHiC = c1(fc.hiF); raw.tempLoC = c1(fc.loF);
+        var t9 = fc.nineDay === 0 ? fc.temp9F : null;   // the row is about today: never tomorrow's 9 am
+        raw.temp9C = c1(t9); raw.temp9F = f0(t9);
+        // opened late with nothing known about the morning: an empty cell, not the evening's figures as the day's
+        raw.tempHiC = c1(fc.from > 12 ? null : fc.hiF); raw.tempLoC = c1(fc.from > 8 ? null : fc.loF);
         raw.aqiUs = aq && aq.us != null ? String(Math.round(aq.us)) : '';
-        raw.uvMax = fc.uvMax != null ? fc.uvMax.toFixed(1) : '';
+        raw.uvMax = fc.ok && fc.uvMax != null ? fc.uvMax.toFixed(1) : '';
         return raw;
       }
 
+      var asked = 0;
       function refresh() {
         if (!A) {
           set('updatedLine', 'Astronomy library did not load — use the source links below.');
@@ -1714,10 +1670,25 @@
         refreshBtn.disabled = true;
         set('updatedLine', 'Computing…');
 
-        Promise.all([fetchForecast(), fetchAirQuality()]).then(function (r) {
-          var fc = r[0], aq = r[1];
+        // the air quality is a slower service: the page does not wait for it more than a moment, it fills in when it comes
+        var loc = state.loc, my = ++asked, aqAsk = fetchAirQuality(loc), shown = null, came = null;
+        aqAsk.then(function (aq) {
+          came = aq;
+          if (my !== asked || !shown) return;
+          fillAirQuality(aq); shown.aq = aq;
+          if (window.MES_MOON_RAW) window.MES_MOON_RAW.aqiUs = aq.us != null ? String(Math.round(aq.us)) : '';
+          document.dispatchEvent(new CustomEvent('moon-air'));
+        });
+        Promise.all([fetchForecast(loc), Promise.race([aqAsk, new Promise(function (ok) { setTimeout(function () { ok({ ok: false, wait: true }); }, 700); })])]).then(function (r) {
+          if (my !== asked) return;
+          var fc = r[0], aq = came || r[1];
+          if (fc.ok && fc.alt && !loc.elev) loc.elev = fc.alt;
           state.tz = validTz(fc.tz) ? fc.tz
             : validTz(state.loc.tz) ? state.loc.tz : BROWSER_TZ;
+
+          if (fc.ok && loc.tz !== fc.tz) {   // remember the zone, so the times are right too when the forecast cannot be had
+            loc.tz = fc.tz; try { if (localStorage.getItem(STORE_KEY)) localStorage.setItem(STORE_KEY, JSON.stringify(loc)); } catch (e) {}
+          }
 
           var now = new Date();
           set('tempTzLabel', tzAbbrev(now));
@@ -1743,13 +1714,13 @@
           drawVisuals(now, dayStart);
           try {
             window.MES_MOON_RAW = collectRaw(now, fc, aq);
-            window.MES_MOON_CTX = { loc: state.loc, tz: state.tz, fc: fc, aq: aq, now: now };
+            shown = window.MES_MOON_CTX = { loc: state.loc, tz: state.tz, fc: fc, aq: aq, now: now };
             document.dispatchEvent(new CustomEvent('moon-data'));
           } catch (e) {}
 
           set('locName2', state.loc.label);
           set('updatedLine', 'As of ' + now.toLocaleString('en-US', {
-            timeZone: state.tz, dateStyle: 'medium', timeStyle: 'short'
+            timeZone: MESZone.at(state.tz, now), dateStyle: 'medium', timeStyle: 'short'
           }) + ' ' + tzAbbrev(now));
 
           refreshBtn.disabled = false;
@@ -1798,47 +1769,6 @@
         };
       }
 
-      var COUNTRY_ALIAS = {
-        'uk': 'united kingdom', 'u.k.': 'united kingdom', 'gb': 'united kingdom',
-        'usa': 'united states', 'us': 'united states', 'u.s.': 'united states',
-        'u.s.a.': 'united states', 'uae': 'united arab emirates'
-      };
-
-      function geocodePlace(q) {
-        // Open-Meteo's geocoder matches on the place NAME only, so "London, UK" must be
-        // split: the part before the first comma is the query, the rest is a country /
-        // region hint used to disambiguate among the results.
-        var bits = q.split(',');
-        var name = bits[0].trim();
-        var hint = bits.slice(1).join(',').trim().toLowerCase();
-        hint = COUNTRY_ALIAS[hint] || hint;
-        var url = 'https://geocoding-api.open-meteo.com/v1/search?name=' +
-          encodeURIComponent(name) + '&count=' + (hint ? 10 : 1) + '&language=en&format=json';
-        return fetch(url)
-          .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-          .then(function (d) {
-            if (!d.results || !d.results.length) throw new Error('not found');
-            var g = d.results[0];
-            if (hint) {
-              var m = d.results.filter(function (x) {
-                var hay = [x.country, x.country_code, x.admin1, x.admin2]
-                  .filter(Boolean).join(' ').toLowerCase();
-                return hay.indexOf(hint) !== -1;
-              })[0];
-              if (m) g = m;
-            }
-            var parts = [g.name, g.admin1, g.country].filter(Boolean);
-            var seen = {}, label = parts.filter(function (x) {
-              var k = x.toLowerCase();
-              if (seen[k]) return false; seen[k] = 1; return true;
-            }).join(', ');
-            return {
-              lat: +g.latitude.toFixed(4), lon: +g.longitude.toFixed(4),
-              elev: g.elevation || 0, tz: g.timezone || null, label: label
-            };
-          });
-      }
-
       function lockLocUI(locked) {
         locSetBtn.disabled = locked;
         locGeoBtn.disabled = locked;
@@ -1854,7 +1784,7 @@
 
         lockLocUI(true);
         status('Looking up “' + q + '”…');
-        geocodePlace(q)
+        MESMoonFc.place(q)
           .then(function (loc) { locInput.value = ''; applyLoc(loc, true); })
           .catch(function () {
             status('Couldn’t find “' + q + '”. Try “City, Country” or “lat, lon”.');

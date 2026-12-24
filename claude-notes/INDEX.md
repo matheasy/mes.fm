@@ -29,7 +29,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `cas-calculator.md`: CAS / Derivative / Integral calculators; CAS units
 - `chess.md`: MES Chess; Share my score on Hive
 - `circuit-simulator.md`: Circuit Simulator
-- `clocks.md`: Clock; Atomic Clock Simulator; Caesium Fountain Clock page; B.C. permanent UTC-7
+- `clocks.md`: Clock; Atomic Clock Simulator; Caesium Fountain Clock page; Places that stopped changing their clocks in 2026
 - `compound-interest-calculator.md`: Compound Interest Calculator: chart sliders + formula fit + Explained 
 - `compress-video.md`: Video Compressor: constant quality; MES Video Compressor; Video Compressor vs HandBrake
 - `compress.md`: MES Compressor
@@ -244,7 +244,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `vatcalculator.md`: VAT Calculator 2.0
 - `video.md`: No floating light / dark button; Zoom buttons in the bar under the preview; Playhead line; Your own sections; Corner resize keeps the opposite corner; Video Editor: source times, project file, cloud + media folder; Video Editor: cursor effects + auto zoom on clicks; Video Editor: search + sound over...
 - `watch.md`: MES Watch: Your YouTube playlists; Watch: 3Speak titles + captions; Watch: X videos in the own player; Time-left pill can be moved
-- `weather-and-moon.md`: mes.fm/moon alignment pass; Moon Weather + Tonight's Moon; Moon page tables + interactive "Reading the Sky"; MES Weather; Sky pages strip, weather layout, seasons on /moon
+- `weather-and-moon.md`: mes.fm/moon alignment pass; Moon Weather + Tonight's Moon; Moon page tables + interactive "Reading the Sky"; MES Weather; Sky pages strip, weather layout, seasons on /moon; /moon weather from MET Norway, air quality from FMI SILAM; One Earth, not two, on the orbit pictures
 - `workout-planner.md`: Workout Planner
 - `world-war-odds.md`: MES World War Odds
 - `x.md`: MES X Archive

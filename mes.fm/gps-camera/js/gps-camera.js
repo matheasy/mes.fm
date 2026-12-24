@@ -353,7 +353,8 @@ var MESGeoCam = (function () {
 	/* ---------- dates in a chosen zone ---------- */
 	function zoneParts(date, tz) {
 		var o = { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' };
-		if (tz) o.timeZone = tz;
+		if (typeof MESZone !== 'undefined') o.timeZone = MESZone.at(tz, date);   // main_js/zone-fix.js
+		else if (tz) o.timeZone = tz;
 		var p = {};
 		try { new Intl.DateTimeFormat('en-US', o).formatToParts(date).forEach(function (x) { p[x.type] = x.value; }); }
 		catch (e) { o.timeZone = undefined; new Intl.DateTimeFormat('en-US', o).formatToParts(date).forEach(function (x) { p[x.type] = x.value; }); }
@@ -364,6 +365,7 @@ var MESGeoCam = (function () {
 	}
 	function offStr(off, colon) { var s = off < 0 ? '-' : '+', a = Math.abs(off); return s + pad(Math.floor(a / 60), 2) + (colon === false ? '' : ':') + pad(a % 60, 2); }
 	function zoneAbbr(date, tz) {
+		var nm = typeof MESZone !== 'undefined' && MESZone.name(tz, date); if (nm) return nm;
 		try { var p = new Intl.DateTimeFormat('en-US', { timeZone: tz || undefined, timeZoneName: 'short' }).formatToParts(date); for (var i = 0; i < p.length; i++) if (p[i].type === 'timeZoneName') return p[i].value; } catch (e) {}
 		return '';
 	}

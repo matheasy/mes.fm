@@ -56,7 +56,7 @@
 	var cache = {};
 	var DATE_FMT = {};
 	function dateText(now, tz) {
-		var k = tz; if (!DATE_FMT[k]) DATE_FMT[k] = new Intl.DateTimeFormat(navigator.language || "en-US", { timeZone: tz, weekday: "long", year: "numeric", month: "long", day: "numeric" });
+		var k = tz = CK.zoneAt(tz, now); if (!DATE_FMT[k]) DATE_FMT[k] = new Intl.DateTimeFormat(navigator.language || "en-US", { timeZone: tz, weekday: "long", year: "numeric", month: "long", day: "numeric" });
 		return DATE_FMT[k].format(now);
 	}
 	function render(force) {

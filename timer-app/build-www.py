@@ -28,7 +28,7 @@ SRC = SITE / "timer"
 WWW = APP / "www"
 EXT = "https://mes.fm"
 VERSION = "1.0"
-LIBS = ["when-parse.js", "voice-picker.js", "say-aloud.js"]
+LIBS = ["zone-fix.js", "when-parse.js", "voice-picker.js", "say-aloud.js"]
 
 
 def balanced(fragment: str) -> str:

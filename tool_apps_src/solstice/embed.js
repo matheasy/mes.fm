@@ -24,7 +24,7 @@
 		if (cache[y]) return cache[y]; var q = null; try { q = A && A.Seasons(y); } catch (e) { q = null; }
 		return (cache[y] = NAMES.map(function (n) { var d = q ? q[n[0]].date : null; if (!d) { var t = Date.UTC(y, n[2] / 30 + 2, 20); for (var i = 0; i < 6; i++) t -= S.wrap180(S.sun(t).lon - n[2]) / 0.9856 * DAY; d = new Date(t); } return { n: n, t: +d }; }));
 	}
-	function f(d, o) { try { return new Date(d).toLocaleString("en-CA", Object.assign({ timeZone: tz }, o)); } catch (e) { return new Date(d).toLocaleString("en-CA", o); } }
+	function f(d, o) { try { return new Date(d).toLocaleString("en-CA", Object.assign({ timeZone: window.MESZone ? MESZone.at(tz, d) : tz }, o)); } catch (e) { return new Date(d).toLocaleString("en-CA", o); } }
 	function dm(d) { return f(d, { month: "short", day: "numeric" }); }
 
 	/* one Earth: centre x, y, radius r, orbit angle phi (0 = right = December) */
@@ -41,24 +41,27 @@
 		if (full) o += '<text x="' + (px * 1.7 + 2).toFixed(1) + '" y="' + (py * 1.7 + 2).toFixed(1) + '" font-size="12" font-weight="700" style="fill:#ffd9a0">N</text>';
 		return o + "</g>";
 	}
+	var mc = null;
+	function measure(t, size, bold) { if (!mc) mc = document.createElement("canvas").getContext("2d"); mc.font = (bold ? "700 " : "") + size + "px " + (getComputedStyle(pic).fontFamily || "sans-serif"); return mc.measureText(t).width + 1; }
 	function draw() {
 		var w = Math.round(pic.clientWidth); if (w < 60) return;
-		var sm = w < 520, h = Math.round(Math.max(270, Math.min(430, w * 0.5))), cx = w / 2, cy = h / 2 + 4, rx = w / 2 - (sm ? 44 : 92), ry = Math.min(rx * 0.42, h / 2 - (sm ? 74 : 78)), fs = sm ? 11 : 13, rg = sm ? 11 : 15, re = sm ? 21 : 29;
-		var at = function (lon) { var p = (lon + 90) * R; return [cx + rx * Math.cos(p), cy - ry * Math.sin(p), p]; };
+		var y = +f(date, { year: "numeric" }) || date.getFullYear(), evs = events(y), nameOf = function (v, j) { var nm = v.n[1].split(" "); return w < 520 && j % 2 ? nm[0].slice(0, 3) + " " + nm[1] : v.n[1]; };
+		var texts = evs.map(function (v, j) { return [nameOf(v, j), dm(v.t) + (w < 520 ? "" : " · " + v.n[lat < 0 ? 4 : 3])]; });
+		var lay = window.MESOrbit.layout(w, S.sun(date).lon, texts, measure), G = lay.g, sm = G.sm, h = G.h, cx = G.cx, cy = G.cy, rx = G.rx, ry = G.ry, fs = G.fs, rg = G.rg, re = G.re;
+		var at = function (lon) { return window.MESOrbit.at(G, lon); };
 		var o = '<svg viewBox="0 0 ' + w + " " + h + '" height="' + h + '" role="img" aria-label="Earth on its orbit on ' + dm(date) + '">', i, seed = 7;
 		for (i = 0; i < 70; i++) { seed = (seed * 16807) % 2147483647; var a = seed % w; seed = (seed * 16807) % 2147483647; o += '<circle cx="' + a + '" cy="' + (seed % h) + '" r="' + (i % 9 ? 0.6 : 1.1) + '" fill="#fff" opacity=".55"/>'; }
 		o += '<defs><radialGradient id="seSun"><stop offset="0" stop-color="#fff6c9"/><stop offset=".35" stop-color="#ffc83d"/><stop offset="1" stop-color="#ff9a1f" stop-opacity="0"/></radialGradient></defs>';
 		o += '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="' + ry + '" fill="none" stroke="#7f8fbd" stroke-width="1.300" stroke-dasharray="3 5"/>';
 		// the way done since the last solstice or equinox
-		var ev = around(date), a0 = at(ev.last.n[2]), e = at(S.sun(date).lon);
+		var ev = around(date), a0 = at(ev.last.n[2]), e = lay.now;
 		o += '<path d="M' + a0[0].toFixed(1) + " " + a0[1].toFixed(1) + "A" + rx + " " + ry + " 0 0 0 " + e[0].toFixed(1) + " " + e[1].toFixed(1) + '" fill="none" stroke="#ffb347" stroke-width="3"/>';
-		var y = +f(date, { year: "numeric" }) || date.getFullYear(), items = [];
-		events(y).forEach(function (v, j) {
-			var p = at(v.n[2]), top = j === 0, bot = j === 2, side = j === 1 ? "start" : j === 3 ? "end" : "middle", tx = j === 1 ? (sm ? 6 : 14) : j === 3 ? w - (sm ? 6 : 14) : p[0], ty = top ? p[1] - rg - 32 : bot ? p[1] + rg + 22 : p[1] + (sm ? 48 : 58), nm = v.n[1].split(" ");
-			var line = nm[0] + " " + nm[1];
-			items.push([p[1], '<g class="se-g" tabindex="0" role="button" data-t="' + v.t + '" aria-label="Go to the ' + v.n[1] + '">' + earth(p[0], p[1], rg, p[2]) + '<text x="' + tx + '" y="' + ty + '" text-anchor="' + side + '" font-size="' + fs + '" font-weight="700">' + (sm && !top && !bot ? nm[0].slice(0, 3) + " " + nm[1] : line) + '</text><text x="' + tx + '" y="' + (ty + fs + 3) + '" text-anchor="' + side + '" font-size="' + (fs - 1) + '">' + dm(v.t) + (sm ? "" : " · " + v.n[lat < 0 ? 4 : 3]) + "</text></g>"]);
+		var items = [];
+		evs.forEach(function (v, j) {
+			var q = lay.marks[j];   // near its own day the big Earth stands in for the small one (orbit-layout.js); the name and date stay
+			items.push([q.y, '<g class="se-g" tabindex="0" role="button" data-t="' + v.t + '" aria-label="Go to the ' + v.n[1] + '">' + (q.show ? earth(q.x, q.y, rg, q.phi) : "") + '<text x="' + q.tx.toFixed(1) + '" y="' + q.ty.toFixed(1) + '" text-anchor="' + q.side + '" font-size="' + fs + '" font-weight="700">' + texts[j][0] + '</text><text x="' + q.tx.toFixed(1) + '" y="' + (q.ty + fs + 3).toFixed(1) + '" text-anchor="' + q.side + '" font-size="' + (fs - 1) + '">' + texts[j][1] + "</text></g>"]);
 		});
-		items.push([cy, '<circle cx="' + cx + '" cy="' + cy + '" r="' + (sm ? 34 : 48) + '" fill="url(#seSun)"/>']);
+		items.push([cy, '<circle cx="' + cx + '" cy="' + cy + '" r="' + G.sun + '" fill="url(#seSun)"/>']);
 		items.push([e[1] + 0.5, '<g class="se-me">' + earth(e[0], e[1], re, e[2], true) + "</g>"]);
 		items.sort(function (p, q) { return p[0] - q[0]; }); items.forEach(function (q) { o += q[1]; });
 		pic.innerHTML = o + "</svg>";

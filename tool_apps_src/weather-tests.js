@@ -2,10 +2,10 @@
 'use strict';
 const fs = require('fs'), path = require('path'), assert = require('assert');
 const D = path.join(__dirname, 'weather'), SITE = path.join(__dirname, '..', 'mes.fm');
-const W = require('./weather/lib.js'), CK = require('./clock/lib.js'), MP = require('../mes.fm/moon/js/moon-phase.js'), tzOf = require('../mes.fm/api/_tz-lookup.js');
+const W = require('./weather/lib.js'), CK = require('./clock/lib.js'), MP = require('../mes.fm/moon/js/moon-phase.js'), tzOf = require('../mes.fm/api/_tz-lookup.js'), Z = require('../mes.fm/main_js/zone-fix.js'), MF = require('./weather/moon.js'), AQ = require('../mes.fm/api/_air-lib.js');
 const fx = (f) => JSON.parse(fs.readFileSync(path.join(D, 'fixtures', f), 'utf8'));
 let n = 0; const ok = (c, m) => { n++; assert.ok(c, m || 'failed'); }, eq = (a, b, m) => { n++; try { assert.deepStrictEqual(a, b); } catch (e) { if (m) e.message = m + '\n' + e.message; throw e; } };
-const HR = 36e5, VAN = (ms) => CK.partsIn(new Date(ms), W.zone('America/Vancouver', ms));
+const HR = 36e5, VAN = (ms) => CK.partsIn(new Date(ms), 'America/Vancouver');
 const C = W.cleanUnits({ temp: 'c', wind: 'kmh', rain: 'mm', pres: 'hpa', clock: '12' }, 'en-CA'), US = W.defaults('en-US');
 
 // --- copies, privacy
@@ -38,9 +38,8 @@ ok(W.sym(days.filter((x) => x.mm > 5)[0].sym).wet, 'a wet day gets a wet picture
 assert.throws(() => W.slim({}), /no forecast/);
 eq(VAN(Date.UTC(2027, 0, 15, 12)).h, 5, 'B.C. stays on UTC-7');
 
-// --- clocks that changed for good in 2026, whatever time-zone data this machine has
-[['America/Edmonton', 2], ['America/Winnipeg', 3], ['America/Vancouver', 1], ['America/Havana', 4], ['Africa/Casablanca', 8]].forEach(([z, h]) => { const t = Date.UTC(2026, 11, 22, 8); eq(CK.partsIn(new Date(t), W.zone(z, t)).h, h, z); });
-eq(W.zone('America/Edmonton', Date.UTC(2026, 6, 1)), 'America/Edmonton'); eq(W.zone('America/Havana', Date.UTC(2027, 11, 1)), 'America/Havana'); eq(W.zone('Europe/Oslo', 1), 'Europe/Oslo');
+// --- clocks that changed for good in 2026 (main_js/zone-fix.js, its own tests: zone-fix-tests.js)
+[['America/Edmonton', 2], ['America/Winnipeg', 3], ['America/Vancouver', 1], ['America/Havana', 4], ['Africa/Casablanca', 8]].forEach(([z, h]) => { const t = Date.UTC(2026, 11, 22, 8); eq(CK.partsIn(new Date(t), z).h, h, z); });
 
 // --- symbols: every code MET Norway documents
 const kinds = ['clearsky', 'fair', 'partlycloudy', 'cloudy', 'fog'];
@@ -96,6 +95,32 @@ eq(MP.name(0.5, true), 'First Quarter'); eq(MP.name(0.2, false), 'Waning Crescen
 { const A = require('../mes.fm/moon/js/astronomy.browser.min.js'), m = MP.now(A, new Date(Date.UTC(2026, 11, 22))); ok(m.lit > 0.9 && m.wax, JSON.stringify(m)); eq(m.full.toISOString().slice(0, 10), '2026-12-24'); }
 ok(/MESMoonPhase/.test(fs.readFileSync(path.join(SITE, 'moon/js/moon-dash.js'), 'utf8')));
 
+// --- mes.fm/moon's view of the same answer (moon.js)
+{ const P = (ms) => CK.partsIn(new Date(ms), 'America/Vancouver'), up = (ms) => { const h = P(ms).h; return h >= 8 && h < 16; }, body = { v: 1, tz: 'America/Vancouver', t: 1, d }, t0 = st[0].t;
+  const now = t0 + 90 * 60e3, f = MF.shape(body, now, P, up), h = f.hourly, dd = f.daily; ok(f.ok); eq(f.tz, body.tz);
+  ok(Math.abs(f.curTempF - (W.lerp(st, now, 'temp') * 9 / 5 + 32)) < 1e-9); ok(Math.abs(f.wind - W.lerp(st, now, 'wind') * 2.236936) < 1e-9);
+  ok(h.time.length >= 72 && Object.keys(h).every((k) => h[k].length === h.time.length), 'every hour has every column'); eq(new Set(h.time).size, h.time.length); ok(h.time.every((x) => /^\d{4}-\d\d-\d\dT\d\d:00$/.test(x)));
+  ok(h.time.includes(f.curTime), 'the page finds the present hour'); ok(h.tF.every((x) => x != null) && h.code.every((x) => x != null) && h.cloud.every((x) => x != null)); ok(h.pop.every((x) => x == null), 'no chance of rain outside the Nordic countries');
+  eq(dd.time.length, 7); eq(dd.time[0], W.dayKey(P(now))); ok(dd.hiF.every((x, i) => x >= dd.loF[i])); eq(f.hiF, dd.hiF[0]); ok(Object.keys(dd).every((k) => dd[k].length === 7));
+  { const a = st.filter((x) => x.t >= t0 && x.t < t0 + 48 * HR).reduce((q, x) => q + x.mm, 0), b = h.mm.slice(0, 48).reduce((q, x) => q + x, 0); ok(Math.abs(a - b) < 0.5, 'rain by the hour ' + a + ' ' + b); }
+  // 9 am: today's before nine; tomorrow's in the evening when nothing earlier is known; today's again when an earlier forecast had it
+  const nine = days[1].key, at = (hh) => { let t = t0; while (!(W.dayKey(P(t)) === nine && P(t).h === hh)) t += HR; return t; }, eve = at(20), cut = { v: 1, tz: body.tz, d: { alt: 1, rows: d.rows.filter((r) => r[0] * HR >= eve) } }, t9 = W.at(st, at(9)).temp * 9 / 5 + 32;
+  let g2 = MF.shape(body, at(7), P, up); eq([g2.nineDay, g2.temp9F], [0, t9]); g2 = MF.shape(cut, eve, P, up); eq(g2.nineDay, 1); ok(g2.temp9F != null); eq([g2.from, g2.uvMax], [20, null], 'opened late: the evening is not the day'); eq(g2.daily.time[0], nine);
+  g2 = MF.shape(Object.assign({ past: d.rows.filter((r) => r[0] * HR < eve && r[0] * HR >= eve - 26 * HR) }, cut), eve, P, up); eq([g2.nineDay, g2.temp9F], [0, t9]); eq(g2.daily.time[0], nine, 'yesterday is not a card'); ok(g2.hiF >= t9);
+  const no = JSON.parse(JSON.stringify(body)); no.d.rows.forEach((r) => { r[14] = 40; r[19] = 70; }); g2 = MF.shape(no, now, P, up); eq(g2.popMax != null && g2.hourly.pop[0], 40, 'Norway: a chance');
+  const wmo = fs.readFileSync(path.join(SITE, 'moon/js/moon-dash.js'), 'utf8'); kinds.forEach((k) => ['', '_day'].forEach((v) => { const c = MF.code(k + v); ok(Number.isInteger(c) && new RegExp('\\b' + c + ': \'').test(wmo), k + ' -> ' + c); }));
+  eq(['clearsky_day', 'lightrain', 'heavysnow', 'sleetshowers_day', 'rainandthunder', 'fog'].map(MF.code), [0, 61, 75, 84, 95, 45]); eq(MF.code(null), null); }
+{ const m = fs.readFileSync(path.join(SITE, 'moon/index.html'), 'utf8') + fs.readFileSync(path.join(SITE, 'moon/js/moon-dash.js'), 'utf8'); ok(!/open-?meteo/i.test(m), 'the ad-supported /moon page must not use Open-Meteo'); ok(/api\.met\.no[^]{0,200}CC BY 4\.0/.test(m) && /Finnish Meteorological Institute<\/a> \(<a[^>]*>CC BY 4\.0/.test(m), 'credits');
+  ok(fs.readFileSync(path.join(SITE, 'weather/js/moon-data.js'), 'utf8').includes(fs.readFileSync(path.join(D, 'moon.js'), 'utf8').slice(-400).trim()), 'moon-data.js is stale: build weather'); }
+
+// --- air quality (api/_air-lib.js)
+eq(AQ.cell(49.25, -123.15), { lat: 49.2, lon: -123.2, key: '49.2,-123.2' }); eq(AQ.cell(90, 179.95).lat, 89.6); eq(AQ.cell(90, 179.95).lon, -180); eq(AQ.cell(-0.05, 0.02).key, '0.0,0.0');
+eq([0, 9, 9.1, 35.4, 35.49, 55.5, 125.4, 225.5, 900].map((x) => AQ.sub('pm25', x)), [0, 50, 51, 100, 100, 151, 200, 301, 500], 'EPA table, fine dust'); eq([54, 55, 70, 71, 105, 201].map((x) => AQ.sub('o3', x)), [50, 51, 100, 101, 200, 300]); eq(AQ.sub('no2', 53), 50); eq(AQ.sub('pm10', 154), 100); eq(AQ.sub('pm10', null), null);
+const airCsv = (now) => 'time,station,latitude[unit="degrees_north"],longitude[unit="degrees_east"],cnc_PM2_5[unit="kg/m3"],cnc_PM10[unit="kg/m3"],vmr_O3_gas[unit="mole/mole"],vmr_NO2_gas[unit="mole/mole"],air_dens[unit="kg/m3"],AQI[unit=""]\n' + Array.from({ length: 24 }, (_, i) => [new Date(Math.floor(now / HR) * HR - i * HR).toISOString().slice(0, 13) + ':00:00Z', 'x', 49.2, -123.2, '1.2E-8', '2.0E-8', '3.0E-8', '1.0E-8', '1.2', '2.0'].join(',')).join('\n');
+{ const now = Date.UTC(2026, 11, 22, 8, 20), r = AQ.parse(airCsv(now)), s = AQ.summary(r); eq(r.length, 24); eq(s.t, Date.UTC(2026, 11, 22, 8)); eq([s.us, s.from, s.eu, s.pm25, s.pm10], [AQ.sub('pm25', 12), 'pm25', 2, 12, 20]); ok(Math.abs(s.o3 - 59.7) < 0.2, 'ppb to ug/m3 ' + s.o3);
+  assert.throws(() => AQ.parse('<html>'), /table/); assert.throws(() => AQ.summary([]), /no air/); ok(/time_start=2026-12-21T09:00:00Z&time_end=2026-12-22T08:00:00Z/.test(AQ.url(AQ.cell(49.25, -123.1), now)));
+  eq(AQ.summary(r.slice(-10)).from, 'o3', 'too few hours for a day average: the other parts still count'); }
+
 // --- the server function
 (async () => {
   const api = require('../mes.fm/api/weather.js'), store = new Map(), calls = []; let mode = 'ok', alertMode = 'ok', now = Date.UTC(2026, 11, 22, 8); const RN = Date.now; Date.now = () => now;
@@ -105,11 +130,12 @@ ok(/MESMoonPhase/.test(fs.readFileSync(path.join(SITE, 'moon/js/moon-dash.js'), 
     if (u.startsWith('https://redis.test')) return { ok: true, json: async () => JSON.parse(o.body).map(([c, k, v]) => { if (c === 'GET') return { result: store.get(k) || null }; if (c === 'SET') { store.set(k, v); return { result: 'OK' }; } if (c === 'INCR') { store.set(k, (+store.get(k) || 0) + 1); return { result: store.get(k) }; } return { result: 1 }; }) };
     calls.push([u, o.headers]);
     if (u.includes('locationforecast')) { if (mode === 'down') throw new Error('x'); if (mode === '304') return { status: 304, headers: H({ expires: exp() }), json: async () => null }; if (mode === '429') return { status: 429, headers: H({}) }; return { status: 200, headers: H({ expires: exp(), 'last-modified': 'LM' }), json: async () => fx('met-vancouver.json') }; }
+    if (u.includes('silam')) { if (mode === 'down') throw new Error('x'); return { status: 200, headers: H({}), text: async () => airCsv(now) }; }
     if (alertMode === 'down') return { status: 500, headers: H({}) };
     if (u.includes('weather.gov')) return { status: 200, headers: H({}), json: async () => fx('nws.json') };
     return { status: 200, headers: H({}), json: async () => ({ features: [] }) };
   };
-  const met = () => calls.filter((c) => c[0].includes('locationforecast')).length, Q = { lat: '49.25', lon: '-123.1' };
+  const air = () => calls.filter((c) => c[0].includes('silam')).length, met = () => calls.filter((c) => c[0].includes('locationforecast')).length, Q = { lat: '49.25', lon: '-123.1' };
   let a = await api.answer(Q, '1.2.3.4'); eq(a.status, 200); eq(a.body.tz, 'America/Vancouver'); eq(a.body.d.rows.length, 92); eq(a.body.as, { eccc: 'ok', nws: 'ok' }); eq(a.body.al[0].ev, 'Freeze Warning'); ok(a.body.next >= now + 30 * 60e3 && a.ttl <= 300);
   ok(calls.every((c) => /^mes\.fm-weather\/1\.0 \(\+https:\/\/mes\.fm\/weather\)$/.test(c[1]['user-agent'])), 'identifies the site, no personal address');
   ok(![...store.entries()].some(([k, v]) => /1\.2\.3\.4/.test(k + v)), 'no plain address stored');
@@ -120,6 +146,12 @@ ok(/MESMoonPhase/.test(fs.readFileSync(path.join(SITE, 'moon/js/moon-dash.js'), 
   api._reset(); store.clear(); mode = 'down'; eq((await api.answer(Q, '')).status, 503);
   for (const q of [{}, { lat: '49.2512', lon: '-123.1' }, { lat: '99', lon: '0' }, { lat: ['1'], lon: '2x' }]) eq((await api.answer(q, '')).status, 400);
   mode = 'ok'; alertMode = 'ok'; api._reset(); let last; for (let i = 0; i < 245; i++) last = await api.answer({ lat: '-20.' + String(10 + (i % 80)), lon: String(20 + Math.floor(i / 80)) }, '9.9.9.9'); eq(last.status, 429, 'one address cannot walk the whole map'); eq((await api.answer({ lat: '-20.10', lon: '20' }, '9.9.9.9')).status, 200, 'kept places still answer');
+  // hours gone by stay known for a day
+  api._reset(); store.clear(); now = Date.UTC(2026, 11, 22, 8); a = await api.answer(Q, ''); eq(a.body.past, undefined); { const real = fx('met-vancouver.json'), ts = real.properties.timeseries, keepFetch = global.fetch; real.properties.timeseries = ts.slice(5);
+    global.fetch = async (u, o) => (u.includes('locationforecast') ? { status: 200, headers: H({ expires: exp() }), json: async () => real } : keepFetch(u, o)); now += 5 * HR; api._reset(); a = await api.answer(Q, ''); const first = a.body.d.rows[0][0]; eq(a.body.past.map((r) => r[0]), [5, 4, 3, 2, 1].map((x) => first - x)); global.fetch = keepFetch; }
+  // the air: kept an hour, neighbours share, an old answer for a few hours when the service is down, then nothing
+  api._reset(); store.clear(); const AQQ = { lat: '49.25', lon: '-123.1', air: '1' }; a = await api.answer(AQQ, '1.2.3.4'); eq(a.status, 200); eq(a.body.air.eu, 2); eq(air(), 1); await api.answer({ lat: '49.22', lon: '-123.05', air: '1' }, ''); eq(air(), 1); api._reset(); await api.answer(AQQ, ''); eq(air(), 1, 'kept in Redis');
+  now += 2 * HR; mode = 'down'; a = await api.answer(AQQ, ''); eq(a.status, 200); eq(air(), 2); await api.answer(AQQ, ''); eq(air(), 2, 'not asked again at once'); now += 6 * HR; eq((await api.answer(AQQ, '')).status, 503); eq((await api.answer({ lat: 'x', air: '1' }, '')).status, 400); mode = 'ok';
   const res = { h: {}, setHeader(k, v) { this.h[k] = v; }, status(s) { this.s = s; return this; }, json(j) { this.j = j; } }; await api({ method: 'POST', headers: {} }, res); eq(res.s, 405); await api({ method: 'GET', headers: {}, query: Q }, res); eq(res.s, 200); ok(/s-maxage/.test(res.h['Cache-Control'])); eq(res.h['Access-Control-Allow-Origin'], '*');
   Date.now = RN; console.log('weather: all ' + n + ' checks passed');
 })().catch((e) => { console.error(e); process.exit(1); });

@@ -23,7 +23,7 @@
 },
 "/age-calculator":{
 "added":"2026-10-23",
-"updated":"2026-12-04",
+"updated":"2026-12-23",
 "type":"Calculator"
 },
 "/ai":{
@@ -38,7 +38,7 @@
 },
 "/alarm-clock":{
 "added":"2026-10-06",
-"updated":"2026-12-16",
+"updated":"2026-12-23",
 "type":"Tool"
 },
 "/app-screenshots":{
@@ -103,7 +103,7 @@
 },
 "/birthday":{
 "added":"2026-10-21",
-"updated":"2026-12-20",
+"updated":"2026-12-23",
 "type":"Tool"
 },
 "/birthday-personality":{
@@ -173,7 +173,7 @@
 },
 "/calendar":{
 "added":"2026-09-30",
-"updated":"2026-10-23",
+"updated":"2026-12-23",
 "type":"Tool"
 },
 "/calories-burned-calculator":{
@@ -208,7 +208,7 @@
 },
 "/clock":{
 "added":"2026-10-06",
-"updated":"2026-10-21",
+"updated":"2026-12-23",
 "type":"Tool"
 },
 "/compound-interest-calculator":{
@@ -253,12 +253,12 @@
 },
 "/countdown-timer":{
 "added":"2026-10-06",
-"updated":"2026-12-16",
+"updated":"2026-12-23",
 "type":"Tool"
 },
 "/countdown-to-date":{
 "added":"2026-10-06",
-"updated":"2026-12-16",
+"updated":"2026-12-23",
 "type":"Tool"
 },
 "/crash-physics":{
@@ -298,7 +298,7 @@
 },
 "/days-between-dates-calculator":{
 "added":"2026-10-01",
-"updated":"2026-12-04",
+"updated":"2026-12-23",
 "type":"Calculator"
 },
 "/debt-clock":{
@@ -498,7 +498,7 @@
 },
 "/gps-camera":{
 "added":"2026-12-14",
-"updated":"2026-12-21",
+"updated":"2026-12-23",
 "type":"Tool"
 },
 "/gradecalculator":{
@@ -518,12 +518,12 @@
 },
 "/gta":{
 "added":"2026-11-07",
-"updated":"2026-12-22",
+"updated":"2026-12-23",
 "type":"Game"
 },
 "/gta-stunt-jump-simulator":{
 "added":"2026-11-07",
-"updated":"2026-12-22",
+"updated":"2026-12-23",
 "type":"Simulation"
 },
 "/gyroscope-simulator":{
@@ -618,7 +618,7 @@
 },
 "/interval-timer":{
 "added":"2026-10-06",
-"updated":"2026-12-16",
+"updated":"2026-12-23",
 "type":"Tool"
 },
 "/investment-tracker":{
@@ -853,7 +853,7 @@
 },
 "/party":{
 "added":"2026-11-07",
-"updated":"2026-11-07",
+"updated":"2026-12-23",
 "type":"Tool"
 },
 "/password-check":{
@@ -923,12 +923,12 @@
 },
 "/polls":{
 "added":"2026-10-31",
-"updated":"2026-12-06",
+"updated":"2026-12-23",
 "type":"Tool"
 },
 "/pomodoro-timer":{
 "added":"2026-10-06",
-"updated":"2026-12-16",
+"updated":"2026-12-23",
 "type":"Tool"
 },
 "/practice-tests":{
@@ -1093,7 +1093,7 @@
 },
 "/share":{
 "added":"2026-09-28",
-"updated":"2026-11-24",
+"updated":"2026-12-23",
 "type":"Tool"
 },
 "/shear-stress-calculator":{
@@ -1133,7 +1133,7 @@
 },
 "/solstice":{
 "added":"2026-12-12",
-"updated":"2026-12-22",
+"updated":"2026-12-23",
 "type":"Tool"
 },
 "/space-shuttle-simulator":{
@@ -1183,7 +1183,7 @@
 },
 "/stopwatch":{
 "added":"2026-10-06",
-"updated":"2026-12-16",
+"updated":"2026-12-23",
 "type":"Tool"
 },
 "/storage":{
@@ -1243,12 +1243,12 @@
 },
 "/timer":{
 "added":"2026-08-31",
-"updated":"2026-12-16",
+"updated":"2026-12-23",
 "type":"Tool"
 },
 "/timezone":{
 "added":"2026-09-07",
-"updated":"2026-10-28",
+"updated":"2026-12-23",
 "type":"Tool"
 },
 "/tip-calculator":{
@@ -1343,7 +1343,7 @@
 },
 "/weather":{
 "added":"2026-12-22",
-"updated":"2026-12-22",
+"updated":"2026-12-23",
 "type":"Tool"
 },
 "/weeks-pregnant-calculator":{
@@ -1388,7 +1388,7 @@
 },
 "/zodiac":{
 "added":"2026-10-21",
-"updated":"2026-12-20",
+"updated":"2026-12-23",
 "type":"Tool"
 }
 }

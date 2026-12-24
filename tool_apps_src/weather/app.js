@@ -29,7 +29,7 @@
 	/* a temperature on a tile: in "both" the °F goes small under (or beside) the °C */
 	function dg(c, cls) { if (U.temp !== "b") return F.deg(c, U); return F.deg(c, { temp: "c" }) + '<small class="wx-f2' + (cls ? " " + cls : "") + '">' + F.degF(c) + "</small>"; }
 	function say(t) { var m = $("wx-msg"); m.hidden = !t; m.textContent = t || ""; }
-	function P(ms) { return window.CK.partsIn(new Date(ms), M ? W.zone(M.tz, ms) : ""); }
+	function P(ms) { return window.CK.partsIn(new Date(ms), M ? M.tz : ""); }
 	function clock(ms) { return ms == null ? "–" : F.hour(P(ms), U); }
 	var WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], MO = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 	function dayName(d) { var k = W.dayKey(P(Date.now())); if (d.key === k) return "Today"; if (d.key === W.dayKey(P(Date.now() + 864e5)) && d.key !== k) return "Tomorrow"; return WD[d.wd]; }

@@ -46,14 +46,14 @@
     return d ? d + ' d ' + Math.round(h - d * 24) + ' h' : Math.round(h) + ' h';
   }
   var BTZ; try { BTZ = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) { BTZ = 'UTC'; }
-  function tz() { return (window.MES_MOON_CTX && window.MES_MOON_CTX.tz) || BTZ; }
+  function tz(ms) { return MESZone.at((window.MES_MOON_CTX && window.MES_MOON_CTX.tz) || BTZ, ms); }   // main_js/zone-fix.js
   function fDate(ms, withTime) {
-    var o = { timeZone: tz(), month: 'short', day: 'numeric' };
+    var o = { timeZone: tz(ms), month: 'short', day: 'numeric' };
     if (withTime) { o.hour = 'numeric'; o.minute = '2-digit'; }
     try { return new Date(ms).toLocaleString('en-US', o); } catch (e) { return new Date(ms).toUTCString(); }
   }
   function fTime(ms) {
-    try { return new Date(ms).toLocaleTimeString('en-US', { timeZone: tz(), hour: 'numeric', minute: '2-digit' }); } catch (e) { return ''; }
+    try { return new Date(ms).toLocaleTimeString('en-US', { timeZone: tz(ms), hour: 'numeric', minute: '2-digit' }); } catch (e) { return ''; }
   }
 
   // ---------- small SVG pictures ----------

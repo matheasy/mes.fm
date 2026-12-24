@@ -110,6 +110,7 @@ def main():
 <script src="js/native.js"></script>
 <script src="js/astronomy.browser.min.js"></script>
 <script src="js/moon-phase.js"></script>
+<script src="js/zone-fix.js"></script>
 <script src="js/weather.js"></script>
 </body>
 </html>
@@ -120,6 +121,7 @@ def main():
     shutil.copy(APP / "native.js", WWW / "js/native.js")
     for f in ("astronomy.browser.min.js", "moon-phase.js"):
         shutil.copy(SITE / "moon/js" / f, WWW / "js" / f)
+    shutil.copy(SITE / "main_js/zone-fix.js", WWW / "js/zone-fix.js")
     shutil.copy(SRC / "data/zones.json", WWW / "data/zones.json")
     shutil.copy(SITE / "gallery/data/places.json", WWW / "data/places.json")
     out = (WWW / "index.html").read_text(encoding="utf-8")
