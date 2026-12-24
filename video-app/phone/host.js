@@ -45,9 +45,9 @@
 		   tried with a few pictures before the export starts; the first one that answers is used */
 		encoder: async function (cfg) {
 			var key = [cfg.codec, cfg.width, cfg.height, cfg.framerate].join(); if (goodCfg[key]) return Object.assign({}, cfg, goodCfg[key]);
-			var ways = [["prefer-hardware", "quality"], ["no-preference", "quality"], ["no-preference", "realtime"], ["prefer-software", "quality"], ["prefer-software", "realtime"]];
+			var base = String(cfg.codec).replace(/^avc1\.[0-9a-f]{4}/i, "avc1.4200"), ways = [["prefer-hardware", "quality"], ["no-preference", "quality"], ["no-preference", "realtime"], ["prefer-software", "quality"], ["prefer-software", "realtime"], ["prefer-software", "realtime", base], ["prefer-hardware", "realtime", base]];
 			for (var i = 0; i < ways.length; i++) {
-				var w = { hardwareAcceleration: ways[i][0], latencyMode: ways[i][1] }, c = Object.assign({}, cfg, w);
+				var w = { hardwareAcceleration: ways[i][0], latencyMode: ways[i][1], codec: ways[i][2] || cfg.codec }, c = Object.assign({}, cfg, w);
 				try { var s = await VideoEncoder.isConfigSupported(c); if (s && s.supported && await answers(c)) { goodCfg[key] = w; H.encoderUsed = ways[i].join(" "); return c; } } catch (e) { /* next */ }
 			}
 			return null;
@@ -70,7 +70,7 @@
 	};
 	function answers(c) {
 		return new Promise(function (done) {
-			var n = 0, e = null, t = setTimeout(function () { end(false); }, 4000), cv = new OffscreenCanvas(c.width, c.height), g = cv.getContext("2d");
+			var n = 0, e = null, t = setTimeout(function () { end(false); }, 2500), cv = new OffscreenCanvas(c.width, c.height), g = cv.getContext("2d");
 			function end(ok) { clearTimeout(t); t = 0; try { if (e && e.state !== "closed") e.close(); } catch (x) { /* gone */ } done(ok); }
 			e = new VideoEncoder({ output: function () { n++; }, error: function () { if (t) end(false); } }); e.configure(c);
 			for (var i = 0; i < 6; i++) { g.fillStyle = "hsl(" + i * 50 + ",80%,50%)"; g.fillRect(0, 0, c.width, c.height); var f = new VideoFrame(cv, { timestamp: Math.round(i * 1e6 / c.framerate) }); e.encode(f, { keyFrame: !i }); f.close(); }

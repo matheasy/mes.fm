@@ -2455,7 +2455,7 @@
 		};
 	}
 	var dlgClose = null;
-	function dialog(h) { if (dlgClose) { var f0 = dlgClose; dlgClose = null; f0(); } $("vd-dlg").className = "vd-dlg"; $("vd-dlg").innerHTML = h; $("vd-modal").hidden = false; setTimeout(function () { var f = $("vd-dlg").querySelector("select, input, button"); if (f) f.focus(); }, 30); }
+	function dialog(h) { if (dlgClose) { var f0 = dlgClose; dlgClose = null; f0(); } $("vd-dlg").className = "vd-dlg"; $("vd-dlg").innerHTML = h; $("vd-modal").hidden = false; setTimeout(function () { var f = $("vd-dlg").querySelector(matchMedia("(pointer: coarse)").matches ? "button" : "select, input, button"); if (f) f.focus(); }, 30); }
 	function closeDialog() { if (exporting) return; $("vd-modal").hidden = true; if (dlgClose) { var f0 = dlgClose; dlgClose = null; f0(); } }
 	$("vd-modal").addEventListener("click", function (e) { if (e.target === this) closeDialog(); });
 	$("vd-export").onclick = openExport;

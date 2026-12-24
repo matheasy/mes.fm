@@ -14,6 +14,10 @@
 		A.relayout();
 	}
 	shape(); window.addEventListener("resize", shape);
+	// a text box with the keyboard open: more room for it (class ph-kb)
+	var full = {};
+	function keys() { var v = window.visualViewport, o = screen.width > screen.height ? "l" : "p", h = v ? v.height : innerHeight, f = document.activeElement; full[o] = Math.max(full[o] || 0, h); root.classList.toggle("ph-kb", !!f && /^(INPUT|TEXTAREA)$/.test(f.tagName) && h < full[o] * 0.78); }
+	if (window.visualViewport) visualViewport.addEventListener("resize", keys); document.addEventListener("focusin", keys); document.addEventListener("focusout", function () { setTimeout(keys, 60); });
 	function sheets(l, r) { A.ui.noLeft = !l; A.ui.noRight = !r; A.relayout(); editBtn(); }
 	function editBtn() { $("ph-edit").setAttribute("aria-pressed", String(!A.ui.noRight)); root.classList.toggle("ph-sheet", !!small && (!A.ui.noLeft || !A.ui.noRight)); }
 	$("ph-edit").onclick = function () { sheets(small ? false : !A.ui.noLeft, !!A.ui.noRight); };
@@ -75,7 +79,7 @@
 		if (blocked()) return; if (id === cur) return A.closeDialog();
 		return flush().then(function () { busy = true; return op("readonly", function (s) { return s.get("t:" + id); }); }).then(function (t) {
 			if (!t) throw new Error("it is not there any more"); A.closeDialog(); cur = id; return op("readwrite", function (s) { s.put(cur, "cur"); }).then(function () { return A.openText(t, "", null, 0, false); });
-		}).then(function () { busy = false; setTimeout(function () { E.tl.fit(); }, 300); }).catch(function (e) { busy = false; A.toast("Could not open the project: " + (e && e.message || e)); });
+		}).then(function () { busy = false; E.save(); setTimeout(function () { E.tl.fit(); }, 300); }).catch(function (e) { busy = false; A.toast("Could not open the project: " + (e && e.message || e)); });
 	}
 	function openFile(f) { if (blocked()) return; return flush().then(function () { return f.text(); }).then(function (t) { var d = JSON.parse(t); if (!d || d.format !== "mes-video") throw new Error("this is not a MES Video Editor project file"); cur = V.uid("p"); return A.openText(t, f.name, null, 0, false); }).catch(function (e) { A.toast("Could not open it: " + (e && e.message || e)); }); }
 	function removeIt(id) {
@@ -121,6 +125,8 @@
 			return !!A.exporting();
 		}
 	};
+	// closed right after another project was opened, before the page had written it down: open it again from the list
+	setTimeout(function () { ready.then(function () { var p = list.filter(function (x) { return x.id === cur; })[0]; if (p && !E.bin.length && !E.root.clips.length && !busy) { var id = cur; cur = ""; openIt(id); } }); }, 2500);
 	// when everything of the last time is open again, throw away copies nothing uses
 	setTimeout(function () { ready.then(tidy); }, 6000);
 })();

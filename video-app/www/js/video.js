@@ -3959,6 +3959,9 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		mg.connect(a.destination);
 		chanNodes[k] = { ctx: a, input: inp }; return inp;
 	}
+	// Safari and every iPhone browser read only the description of a file until load() is asked for: the preview stayed black
+	var WEBKIT = /AppleWebKit/.test(navigator.userAgent) && !/Chrom(e|ium)|Android/.test(navigator.userAgent);
+	function fetchNow(el) { if (WEBKIT) try { el.load(); } catch (e) { /* ignore */ } }
 	function connect(e) { if (!ac || e.gain) return; try { e.node = ac.createMediaElementSource(e.el); e.gain = ac.createGain(); e.gain.gain.value = 0; e.node.connect(e.gain).connect(ac.destination); } catch (x) { /* already connected */ } }
 	function elFor(c) {
 		var e = els[c.id], m = VE.media(c.media), now = performance.now();
@@ -3977,7 +3980,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		var el = document.createElement(c.type === "audio" ? "audio" : "video");
 		el.preload = "auto"; el.playsInline = true; el.muted = false; el.preservesPitch = false; el.src = m.url;
 		el.addEventListener("seeked", draw); el.addEventListener("loadeddata", draw); el.addEventListener("error", function () { setTimeout(function () { if (els[c.id] && els[c.id].el === el) { sync(); draw(); } }, 50); });
-		e = els[c.id] = { el: el, media: c.media, used: performance.now() };
+		e = els[c.id] = { el: el, media: c.media, used: performance.now() }; fetchNow(el);
 		connect(e);
 		return e;
 	}
@@ -4164,7 +4167,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	var cleanUrls = {};
 	function cleanEl(a, c, cp, from, now, off, len) {
 		var url = cleanUrls[c.clean.key] || (cleanUrls[c.clean.key] = URL.createObjectURL(new Blob([V.wav16(cp.ch, cp.rate)], { type: "audio/wav" })));
-		var el = new Audio(); el.preload = "auto"; el.src = url; el.preservesPitch = true; el.playbackRate = Math.max(0.0625, Math.min(16, (c.speed || 1) * P.rate));
+		var el = new Audio(); el.preload = "auto"; el.src = url; fetchNow(el); el.preservesPitch = true; el.playbackRate = Math.max(0.0625, Math.min(16, (c.speed || 1) * P.rate));
 		var sn = a.createMediaElementSource(el), gain = a.createGain(); gain.gain.value = 0; sn.connect(gain).connect(chanIn(a, c.ch));
 		var timer = setTimeout(function () { el.currentTime = off; var pp = el.play(); if (pp && pp.catch) pp.catch(function () { }); }, Math.max(0, (from - now) / P.rate * 1000));
 		cleanNodes.push({ id: c.id, gain: gain, el: el, cs: c.speed || 1, node: { stop: function () { clearTimeout(timer); el.pause(); el.removeAttribute("src"); }, disconnect: function () { sn.disconnect(); } } });
@@ -4180,7 +4183,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		function make(k) {
 			var s0 = k * ELSEG, s1 = Math.min(dur, s0 + ELSEG), i0 = Math.round(s0 * cp.rate), i1 = Math.round(s1 * cp.rate);
 			var url = URL.createObjectURL(new Blob([V.wav16(cp.ch.map(function (x) { return x.subarray(i0, i1); }), cp.rate)], { type: "audio/wav" }));
-			var el = new Audio(); el.preload = "auto"; el.src = url; el.preservesPitch = true; el.mozPreservesPitch = true; el.webkitPreservesPitch = true; el.playbackRate = rate;
+			var el = new Audio(); el.preload = "auto"; el.src = url; fetchNow(el); el.preservesPitch = true; el.mozPreservesPitch = true; el.webkitPreservesPitch = true; el.playbackRate = rate;
 			var sn = a.createMediaElementSource(el); sn.connect(gain);
 			var sg = { k: k, s0: s0, s1: s1, el: el, sn: sn, url: url };
 			el.addEventListener("ended", function () { if (e.dead) return; var nx = e.segs.filter(function (q) { return q.k === k + 1; })[0]; if (nx && nx.s0 < end - 1e-3) { nx.el.currentTime = 0; play(nx); } drop(sg); });
@@ -5151,6 +5154,23 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	var V = VE.V;
 
 	/* ---------- frames of one clip, in order ---------- */
+	// Safari / iPhone: the AAC header comes wrapped in an MPEG-4 "ES descriptor"; written into the file like that, no player finds the sound. This takes the real
+	// header (tag 5) out of it.
+	function plainAac(meta) {
+		var d = meta && meta.decoderConfig && meta.decoderConfig.description; if (!d) return meta;
+		var u = d instanceof ArrayBuffer ? new Uint8Array(d) : new Uint8Array(d.buffer, d.byteOffset, d.byteLength), p = 0; if (u[0] !== 3) return meta;
+		function len() { var n = 0, b; do { b = u[p++]; n = n * 128 + (b & 127); } while (b & 128 && p < u.length); return n; }
+		p = 1; len(); var fl = u[p + 2]; p += 3; if (fl & 128) p += 2; if (fl & 64) p += 1 + u[p]; if (fl & 32) p += 2;
+		if (u[p] !== 4) return meta; p++; len(); p += 13; if (u[p] !== 5) return meta; p++; var n = len();
+		return Object.assign({}, meta, { decoderConfig: Object.assign({}, meta.decoderConfig, { description: u.slice(p, p + n) }) });
+	}
+	VE.plainAac = plainAac;
+	// Safari / iPhone write the whole memory block behind a part of an array (15 MB of zeros after a short video, damage in a long one): give it exact copies
+	function exact(w) {
+		var write = w.write.bind(w);
+		w.write = function (x) { var d = x && x.data; return write(d && ArrayBuffer.isView(d) && d.byteLength !== d.buffer.byteLength ? { type: x.type, position: x.position, data: d.slice() } : x); };
+		return w;
+	}
 	// Android's browser engine loses a decoded frame on a canvas as soon as a filled path (a title's box) is drawn over it: the clip was black behind the title
 	// in the exported file, though right in the preview. A copy of the frame in an ordinary canvas in memory stays. keep = where the canvas is kept (the reader).
 	var ANDROID = /Android/i.test(navigator.userAgent);
@@ -5225,7 +5245,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		var hasSound = F.clips.some(function (c) { return VE.hasSound(c); }), aOk = false;
 		if (hasSound && window.AudioEncoder) { try { var as = await AudioEncoder.isConfigSupported({ codec: "mp4a.40.2", sampleRate: RATE, numberOfChannels: 2, bitrate: 192000 }); aOk = !!(as && as.supported); } catch (e) { aOk = false; } }
 		var writable = null, target;
-		if (o.handle) { writable = await o.handle.createWritable(); target = new Mp4Muxer.FileSystemWritableFileStreamTarget(writable); } else target = new Mp4Muxer.ArrayBufferTarget();
+		if (o.handle) { writable = exact(await o.handle.createWritable()); target = new Mp4Muxer.FileSystemWritableFileStreamTarget(writable); } else target = new Mp4Muxer.ArrayBufferTarget();
 		var mopt = { target: target, video: { codec: "avc", width: W, height: H }, fastStart: o.handle ? false : "in-memory", firstTimestampBehavior: "offset" };
 		if (Math.abs(fps - Math.round(fps)) < 1e-6) mopt.video.frameRate = Math.round(fps);
 		if (aOk) mopt.audio = { codec: "aac", numberOfChannels: 2, sampleRate: RATE };
@@ -5234,7 +5254,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		var venc = new VideoEncoder({ output: function (ch, meta) { try { muxer.addVideoChunk(ch, meta); } catch (e) { fail(e); } }, error: fail });
 		venc.configure(sup.config || cfg); venc.addEventListener("dequeue", sig.wake);
 		var aenc = null;
-		if (aOk) { aenc = new AudioEncoder({ output: function (ch, meta) { try { muxer.addAudioChunk(ch, meta); } catch (e) { fail(e); } }, error: fail }); aenc.configure({ codec: "mp4a.40.2", sampleRate: RATE, numberOfChannels: 2, bitrate: 192000 }); }
+		if (aOk) { aenc = new AudioEncoder({ output: function (ch, meta) { try { muxer.addAudioChunk(ch, plainAac(meta)); } catch (e) { fail(e); } }, error: fail }); aenc.configure({ codec: "mp4a.40.2", sampleRate: RATE, numberOfChannels: 2, bitrate: 192000 }); }
 		var canvas = typeof OffscreenCanvas !== "undefined" ? new OffscreenCanvas(W, H) : Object.assign(document.createElement("canvas"), { width: W, height: H });
 		// Android: a canvas in normal memory (see steady) also exports faster there
 		var ctx = canvas.getContext("2d", { alpha: false, willReadFrequently: ANDROID }); ctx.imageSmoothingQuality = "high";
@@ -7992,7 +8012,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		};
 	}
 	var dlgClose = null;
-	function dialog(h) { if (dlgClose) { var f0 = dlgClose; dlgClose = null; f0(); } $("vd-dlg").className = "vd-dlg"; $("vd-dlg").innerHTML = h; $("vd-modal").hidden = false; setTimeout(function () { var f = $("vd-dlg").querySelector("select, input, button"); if (f) f.focus(); }, 30); }
+	function dialog(h) { if (dlgClose) { var f0 = dlgClose; dlgClose = null; f0(); } $("vd-dlg").className = "vd-dlg"; $("vd-dlg").innerHTML = h; $("vd-modal").hidden = false; setTimeout(function () { var f = $("vd-dlg").querySelector(matchMedia("(pointer: coarse)").matches ? "button" : "select, input, button"); if (f) f.focus(); }, 30); }
 	function closeDialog() { if (exporting) return; $("vd-modal").hidden = true; if (dlgClose) { var f0 = dlgClose; dlgClose = null; f0(); } }
 	$("vd-modal").addEventListener("click", function (e) { if (e.target === this) closeDialog(); });
 	$("vd-export").onclick = openExport;
