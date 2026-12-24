@@ -1516,7 +1516,7 @@ var MESDocx = (function () {
 		if (kind === "pdf") { printDoc(); return; }
 		if (kind === "docx") {
 			if (!d.everEdited && !d.blank) { download(new Blob([d.bytes], { type: DOCX_MIME }), d.name); return; }
-			buildEdited(d).then(function (u8) { download(new Blob([u8], { type: DOCX_MIME }), base + (d.blank ? "" : " (edited)") + ".docx"); d.dirty = false; renderTabs(); recentClearDraft(d); toast("Saved " + base + ".docx to your downloads"); }).catch(fail);
+			buildEdited(d).then(function (u8) { download(new Blob([u8], { type: DOCX_MIME }), base + (d.blank ? "" : " (edited)") + ".docx"); d.dirty = false; renderTabs(); status(); recentClearDraft(d); toast("Saved " + base + ".docx to your downloads"); }).catch(fail);
 			return;
 		}
 		currentModel(d).then(function (model) {

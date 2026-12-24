@@ -237,7 +237,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `stream-chat.md`: MES Stream Chat
 - `stream-prep.md`: MES Stream Prep; Simpler, with a Math Q/A tab
 - `telegram.md`: MES Telegram Archive
-- `text.md`: MES Text Viewer + file hand-offs; Line numbers
+- `text.md`: MES Text Viewer + file hand-offs; Line numbers; Preview switch on narrow windows
 - `time-dilation.md`: Time Dilation Explained; Time Dilation Simulator; Spacetime tab
 - `timer.md`: Timer family
 - `translate.md`: MES Translate + Image to Text; Translate / Image to Text round 2 + shared photo editor; Translate round 3

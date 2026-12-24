@@ -504,7 +504,13 @@
 	// ---------- edit / save ----------
 	// live preview while editing: the formatted view beside / under the editor (main_js/split-view.js, panel:false; Off = the editor alone)
 	var prev = window.MESSplitView ? MESSplitView.add({ root: root, area: stage, a: editor, b: readV, bar: $("tx-prevbar"), key: "mes-text:prev", panel: false,
-		lays: ["r", "b", "h"], labels: { r: "Right", b: "Below", h: "Off" }, title: "Preview:", onChange: function () { if (D && D.editing) previewSoon(0); } }) : null;
+		lays: ["r", "b", "h"], labels: { r: "Right", b: "Below", h: "Off" }, title: "Preview:", onChange: function () { prevNames(); if (D && D.editing) previewSoon(0); } }) : null;
+	// a narrow window has no room beside the editor: the preview is below then, whatever was chosen, so only Below and Off are offered
+	function prevNames() {
+		var n = window.innerWidth <= 700, r = root.querySelector('.msv-lay [data-lay="r"]'), b = root.querySelector('.msv-lay [data-lay="b"]'); if (!r || !b) return;
+		r.style.display = n ? "none" : ""; b.setAttribute("aria-pressed", String(root.classList.contains("msv-b") || (n && root.classList.contains("msv-r"))));
+	}
+	window.addEventListener("resize", prevNames);
 	var prevT = 0;
 	function previewSoon(ms) {
 		clearTimeout(prevT);
@@ -521,7 +527,7 @@
 	function startEdit() {
 		if (!D || D.editing) return; var at = firstLine();
 		D.editing = true; readV.hidden = codeV.hidden = true; editor.hidden = false; editor.value = D.text; D.lf = editor.value;
-		if (prev) { root.classList.add("msv-on"); prev.apply(); previewSoon(0); }
+		if (prev) { root.classList.add("msv-on"); prev.apply(); prevNames(); previewSoon(0); }
 		var pos = at > 1 ? T.lineStarts(D.lf)[at - 1] || 0 : 0; editor.setSelectionRange(pos, pos);   // start where you were reading, not at the end of the file
 		editor.focus(); if (at > 1) editor.scrollTop = (at - 1) / Math.max(1, lineCount()) * editor.scrollHeight;
 		$("tx-edit").textContent = "Done editing"; $("tx-edit").setAttribute("aria-pressed", "true");

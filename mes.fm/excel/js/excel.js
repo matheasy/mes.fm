@@ -6671,7 +6671,7 @@
 	function openBytes(u8, name, opt) {
 		opt = opt || {};
 		if (!u8 || !u8.length) { note(esc(name) + " is empty (0 bytes): there is nothing in it to open. A save may have been cut short. Look for an older copy: <b>Save &#9662; &rarr; Version history</b> here, or the file's version history on OneDrive / Dropbox.", true); return Promise.resolve(); }
-		if (!opt.key) { var same = tabs.find(function (t) { var f = t === cur ? file : t.file; return f ? f.name === name && f.size === u8.length && !f.dirty && (!f.bytes || f.locked || sameBytes(f.bytes, u8)) : t.name === name && t.size === u8.length; }); if (same) { switchTab(same); toast(name + " is already open"); return Promise.resolve(); } }
+		if (!opt.key) { var same = tabs.find(function (t) { var f = t === cur ? file : t.file; return f ? f.name === name && f.size === u8.length && !f.dirty && (!f.bytes || f.locked || sameBytes(f.bytes, u8)) : t.name === name && t.size === u8.length; }); if (same) { note(""); switchTab(same); toast(name + " is already open"); return Promise.resolve(); } }
 		var enc = window.MESXLCrypt && !opt.locked ? window.MESXLCrypt.kind(u8) : null;
 		if (enc === "xls") { note(esc(name) + ": this older .xls file has a password, which can only be opened here as .xlsx. In Excel: File &rarr; Save As &rarr; Excel Workbook (.xlsx) (the password can stay), then open that file here.", true); return Promise.resolve(); }
 		if (enc) return unlock(u8, name, enc).then(function (r) { if (r) return openBytes(r.plain, name, Object.assign({}, opt, { locked: u8, pw: r.pw })); });
@@ -6768,7 +6768,7 @@
 		$("xl-save-orig").hidden = !file.bytes;
 		$("xl-hdr").setAttribute("aria-pressed", String(S.freeze));
 		dims(); layout(); renderSheets(); renderName();
-		sel = { ar: 0, ac: 0, fr: 0, fc: 0, mode: "" }; scroll.scrollTop = 0; scroll.scrollLeft = 0; clampSel(); showActive(); renderFilterBar(); render();
+		sel = { ar: 0, ac: 0, fr: 0, fc: 0, mode: "" }; scroll.scrollTop = 0; scroll.scrollLeft = 0; clampSel(); showActive(); renderFilterBar(); render(); drawObjects(true);   // the charts of the file shown before go away
 		scroll.focus({ preventScroll: true });
 		clip = null; bookNamesCache = null; cssCache = {}; dver++;
 		tabsAfterLoad(opt);
