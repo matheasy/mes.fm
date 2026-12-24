@@ -4,7 +4,7 @@ const path = require("path");
 
 const extOf = p => (/\.([a-z0-9]+)$/i.exec(String(p || "")) || ["", ""])[1].toLowerCase();
 /* the files this app opens: app.json "types" = [{ name, exts, main?, mime?, uti?, role? }] */
-const allExts = cfg => cfg.types.reduce((a, t) => a.concat(t.exts), []);
+const allExts = cfg => cfg.types.reduce((a, t) => a.concat(t.exts), []).concat(cfg.alsoOpen || []);   /* alsoOpen: read, but never offered as this app's own kind of file */
 function canOpen(cfg, p) {
 	if (typeof p !== "string" || !p) return false;
 	const e = extOf(p); return allExts(cfg).includes(e) || (!!cfg.anyFile && !(cfg.never || []).includes(e));

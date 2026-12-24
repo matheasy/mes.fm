@@ -1,6 +1,6 @@
 /* node apps/text/test.js : the real MES Text app in a hidden window */
 "use strict";
-const { start, ok, sleep, done, tmp } = require("../../test/drive.js"), fs = require("fs"), path = require("path");
+const { FAINT, start, ok, sleep, done, tmp } = require("../../test/drive.js"), fs = require("fs"), path = require("path");
 (async () => {
 	const dir = tmp("text"), f = (n, b) => { const p = path.join(dir, n); fs.writeFileSync(p, b); return p; };
 	const a = f("läs mig.md", "# Title\r\n\r\nSome **bold** text and $x^2$ and [a link](https://example.com/x).\r\n"), b = f("old.txt", Buffer.from([0x43, 0x61, 0x66, 0xe9, 0x0d, 0x0a, 0x32])), c = f("code.py", "def f(x):\n    return x + 1\n"), bin = f("x.dat", Buffer.from([1, 0, 2, 0, 3])), out = path.join(dir, "new one.txt"), pdfOut = path.join(dir, "print.pdf");
@@ -41,7 +41,7 @@ const { start, ok, sleep, done, tmp } = require("../../test/drive.js"), fs = req
 		const long = f("long.txt", Array.from({ length: 400 }, (_, i) => "Paragraph " + i).join("\n\n")); await D.ev("MESTextDebug.doc.dirty=false; return MESDesk.call('grant'," + JSON.stringify(long) + ").then(()=>0)"); D.second([long]); w = await D.windows(5); const R = w[4]; await R.until("MESTextDebug.doc && document.querySelectorAll('#tx-readv p').length>300", "the long text");
 		await R.size(1100, 820, true); await sleep(150); await R.ev("return MESDesk.run('pdf')"); ok(await R.ev("return document.body.classList.contains('dark-mode')"), "back to dark after printing"); const pdf = fs.readFileSync(pdfOut); if (process.env.SHOTS) fs.writeFileSync(process.env.SHOTS + "/text-print.pdf", pdf); const pages = (pdf.toString("latin1").match(/\/Type \/Page\b/g) || []).length; ok(pages > 5, "prints every page, not only what is on the screen", pages); await R.ev("window.close(); return 1").catch(() => {}); await D.windows(4);
 		/* dark mode */
-		await D.first.size(1100, 820, true); await sleep(200); ok(await D.ev("return document.body.classList.contains('dark-mode')"), "follows the computer's dark mode");
+		await D.first.size(1100, 820, true); await sleep(200); ok(await D.ev("return document.body.classList.contains('dark-mode')"), "follows the computer's dark mode"); { const x = await D.ev(FAINT); ok(!x.length, "every word can be read in dark mode", x); }
 		if (process.env.SHOTS) { await D.shot(process.env.SHOTS + "/text-dark.png"); await P.size(1100, 820, false); await sleep(200); await P.shot(process.env.SHOTS + "/text-code.png"); await N.size(1100, 820, true); await sleep(200); await N.shot(process.env.SHOTS + "/text-new.png"); }
 		/* closing: nothing unsaved -> closes; the program goes on */
 		await N.ev("window.close(); return 1").catch(() => {}); ok((await D.windows(3)).length === 3, "a saved window closes without a question");

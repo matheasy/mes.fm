@@ -7,6 +7,7 @@ One generic builder for every app; what differs is in apps/<app>/build.py:
   SLUG    the page (mes.fm/<slug>)          START  the opening tag of the tool's box
   CSS     extra styles (fill the window, hide what a program does not need)
   HTML / JS / SHARED   text replacements (each must match, or the build stops: the page changed)
+  CUT     opening tags of boxes to leave out
   VENDOR  libraries the page loads from a CDN, by the names in LIBS below; they are packed in, so the app works offline
   AUTOSAVE  the first setting of the AutoSave switch        CSP  extra Content-Security-Policy sources
   after(www)  optional last step
@@ -78,7 +79,9 @@ def patch(text, pairs, what):
     for old, new, *n in pairs:
         want = n[0] if n else 1
         got = text.count(old)
-        if (want == "*" and not got) or (want != "*" and got != want):
+        if want == "?":
+            pass
+        elif (want == "*" and not got) or (want != "*" and got != want):
             raise SystemExit("%s: expected %s x %d, found %d: the page changed, update apps/<app>/build.py" % (what, repr(old[:110]), 1 if want == "*" else want, got))
         text = text.replace(old, new)
     return text
@@ -110,6 +113,10 @@ html{color-scheme:light}html.dark{color-scheme:dark}
 html,body{margin:0;padding:0;height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 html,body{background:#fff}html.dark,body.dark-mode{background:#16191d!important}
 [id^="mcl-btn-"],#themeToggleBtn{display:none!important}
+/* the site's reset paints every element #333, the page's dark block that undoes it only works inside the website */
+table,caption,tbody,tfoot,thead,tr,td,th,form,fieldset,label,legend,summary,details,small,strong,b,em,i,u,s,q,sub,sup,cite,big,center,p,li,ul,ol,dl,dt,dd,span,div,section,article,aside,nav,header,footer,menu,figure,figcaption,output,time,h1,h2,h3,h4,h5,h6,blockquote,pre,code{color:inherit}
+#desk-paper{display:none}
+@media print{body.desk-paper>*:not(#desk-paper){display:none!important}#desk-paper{display:block}}
 @media print{html,body{height:auto;overflow:visible;background:#fff!important}}
 """
 CSP = {"default-src": "'self'", "script-src": "'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:", "worker-src": "'self' blob:", "style-src": "'self' 'unsafe-inline'",
@@ -132,6 +139,10 @@ def build(app):
     css = "\n".join(re.findall(r"<style[^>]*>(.*?)</style>", head, flags=re.S))
     tool = "\n".join(box(html, s) for s in [A.START] + get("ALSO", []))
     tool = re.sub(r"<script\b.*?</script>", "", tool, flags=re.S)
+    if '<div class="mes-deskcard"' in tool:   # "get the program" makes no sense inside the program
+        tool = tool.replace(box(tool, '<div class="mes-deskcard"'), "")
+    for c in get("CUT", []):   # parts of the page that belong to the website only
+        tool = tool.replace(box(tool, c), "")
     tool = patch(tool, get("HTML", []), A.SLUG + " page")
     tool = re.sub(r'href="/(?!/)([^"]*)"', r'href="https://mes.fm/\1"', tool)
     tool = re.sub(r'src="/%s/' % A.SLUG, 'src="/page/', tool)
@@ -154,7 +165,7 @@ def build(app):
     # scripts: the page's own order (shared ones, then the tool's)
     names = [u.split("?")[0] for u in re.findall(r'<script[^>]*src="(/[^"]+)"', html)]
     own = "/%s/js/%s.js" % (A.SLUG, A.SLUG)
-    names = [n for n in names[:names.index(own) + 1] if n not in get("DROP", [])]
+    names = [n for n in names[:names.index(own) + 1] if n not in get("DROP", []) + ["/main_js/desktop-card.js"]]
     seen = []
     for n in names + get("LAZY", []):
         js = (SITE / n.lstrip("/")).read_text(encoding="utf-8")

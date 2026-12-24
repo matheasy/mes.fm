@@ -1,0 +1,49 @@
+/* node apps/notes/test.js : the real MES Notes app in a hidden window */
+"use strict";
+const { FAINT, start, ok, sleep, done, tmp } = require("../../test/drive.js"), fs = require("fs"), path = require("path"), make = require("../../test/make-docx.js");
+const PNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
+(async () => {
+	const dir = tmp("notes"), f = (n, b) => { const p = path.join(dir, n); fs.writeFileSync(p, b); return p; }, out = path.join(dir, "MES Notes.mesnotes"), pdfOut = path.join(dir, "page.pdf"), N = "MESNotesApp";
+	let D = await start("notes", { dir, env: { MES_DESK_SAVE: out, MES_DESK_PDF: pdfOut } });
+	const pages = () => D.ev("return " + N + ".lib().pages.map(p=>p.title)"), text = () => D.ev("await " + N + ".flushAll(); return (await " + N + ".pageGet(" + N + ".page().id)).blocks.map(b=>b.html||b.t).join('|')");
+	try {
+		await D.until("window." + N + " && " + N + ".page() && window.NTImportFiles && MESDesk.report", "the notebook"); await sleep(300);
+		ok(await D.ev("const r=document.getElementById('nt').getBoundingClientRect();return r.width===innerWidth&&r.height===innerHeight"), "the notebook fills the window");
+		ok(await D.ev("return ['nt-cloudrow','nt-recpip','nt-rall'].every(i=>!document.getElementById(i)||!document.getElementById(i).offsetParent)"), "website-only parts are not shown");
+		ok(!(await D.ev("return [...document.querySelectorAll('#nt *')].filter(e=>e.children.length===0&&!e.closest('section[hidden]')&&/your browser|this browser|Dropbox account/i.test(e.textContent)).map(e=>e.textContent)")).length, "no words about a browser");
+		/* typing */
+		await D.ev("return MESDesk.run('new-page')"); await sleep(300); await D.ev("document.getElementById('nt-title').focus(); return 1"); await D.first.type("Physics"); await sleep(100);
+		await D.ev(N + ".addBlock({t:'text',x:60,y:140,w:400,html:'<b>Force</b> is mass times acceleration'}); return 1"); await sleep(400); ok((await pages()).includes("Physics") && /Force/.test(await text()), "a new page with a title and text", await pages());
+		await D.ev("document.activeElement.blur(); return MESDesk.run('undo')"); await sleep(200); const u = await text(); await D.ev("return MESDesk.run('redo')"); await sleep(200); ok(!/Force/.test(u) && /Force/.test(await text()), "Undo and Redo from the menu", u);
+		ok(await D.ev("return MESDesk.run('save').then(()=>1)") === 1 && !fs.existsSync(out) && !(await D.ev("return MESDesk.report().unsaved")).length, "Save keeps them in the app and asks nothing");
+		/* files brought in */
+		D.second([f("Lesson.docx", await make({ title: "Newton's laws" }))]); await D.until(N + ".lib().pages.some(p=>p.title==='Lesson')", "a Word file as a page"); ok(/Newton/.test(await text()), "with its text");
+		D.second([f("pic.png", Buffer.from(PNG, "base64"))]); await D.until(N + ".lib().pages.some(p=>p.title==='pic')", "a picture as a page"); await D.until(N + ".page().blocks.some(b=>b.t==='img')", "with the picture on it");
+		/* print and PDF: the page on paper, then PDF pages to write on */
+		await D.ev(N + ".openPage(" + N + ".lib().pages.find(p=>p.title==='Physics').id); return 1"); await sleep(400); await D.ev("return MESDesk.run('pdf')"); const pdf = fs.readFileSync(pdfOut); ok(/^%PDF/.test(pdf.toString("latin1")) && pdf.length > 5000, "a PDF of the page", pdf.length); ok(!(await D.ev("return !!document.getElementById('nt-print')||document.body.classList.contains('nt-printing')")), "the paper copy is put away again");
+		if (process.env.SHOTS) fs.writeFileSync(process.env.SHOTS + "/notes.pdf", pdf);
+		D.second([f("Slides.pdf", pdf)]); await D.until(N + ".lib().pages.some(p=>p.title==='Slides') && " + N + ".page().blocks.some(b=>b.t==='img')", "a PDF to write on", 15000);
+		/* equation and words of a picture work without the internet */
+		await D.ev("const d=document.createElement('div');d.id='eqt';document.body.appendChild(d);" + N + ".typeset(d,'E=mc^2');return 1"); ok(await D.until("document.querySelector('#eqt svg path')", "an equation drawn"), "equations are drawn from the app's own files"); await D.ev("document.getElementById('eqt').remove();return 1");
+		/* a notes file */
+		await D.ev("return MESDesk.run('keep')"); await D.until("(" + N + ".cloud.link(" + N + ".cloudDoc())||{}).p==='file'", "kept in a file"); await sleep(400); ok(fs.existsSync(out) && fs.readFileSync(out).subarray(0, 2).toString() === "PK", "the file is written");
+		const size = fs.statSync(out).size; await D.ev("return MESDesk.run('new-page')"); await sleep(200); await D.ev(N + ".addBlock({t:'text',x:60,y:140,w:400,html:'typed just before closing'}); return 1"); await D.ev("window.close(); return 1").catch(() => { }); await Promise.race([D.gone, sleep(12000)]);
+		ok(fs.readFileSync(out).includes("typed just before closing"), "closing writes the last words into the file first", [size, fs.statSync(out).size]); await D.end(true);
+		/* started again: everything is there, the file is still linked */
+		D = await start("notes", { dir, env: { MES_DESK_SAVE: out } }); await D.until("window." + N + " && " + N + ".page() && window.NTImportFiles", "started again"); ok(["Physics", "Lesson", "pic", "Slides"].every(async t => (await pages()).includes(t)) && (await pages()).includes("Physics"), "the notes are still there", await pages());
+		await D.until("(" + N + ".cloud.link(" + N + ".cloudDoc())||{}).p==='file'", "still kept in the file"); await sleep(1200);
+		await D.ev(N + ".newPage(); return 1"); await sleep(200); await D.ev(N + ".addBlock({t:'text',x:60,y:140,w:400,html:'second run'}); return 1"); await D.ev("return MESDesk.run('save')"); let saw = false; for (let i = 0; i < 40 && !saw; i++) { await sleep(200); saw = fs.readFileSync(out).includes("second run"); } ok(saw, "Save writes into the same file without asking for permission");
+		/* links go to the browser, a website video may load, other sites may not use the microphone */
+		await D.ev("const a=document.createElement('a');a.href='https://mes.fm/notes';a.target='_blank';document.body.appendChild(a);a.click();return 1"); await sleep(300); ok(D.outside().includes("https://mes.fm/notes"), "links open in the normal browser");
+		await D.first.size(1320, 860, true); await sleep(300); ok(await D.ev("return document.body.classList.contains('dark-mode')"), "dark mode");
+		let faint = await D.ev(FAINT); for (const x of ["nt-filebtn", "nt-insbtn", "nt-viewbtn", "nt-helpbtn", "nt-keysbtn", "nt-recbtn"]) { await D.ev("const b=document.getElementById('" + x + "');b&&b.click();return 1"); await sleep(150); faint = faint.concat(await D.ev(FAINT)); } for (const x of ["nt-impp", "nt-mathp"]) { await D.ev(N + ".openPop('" + x + "');return 1"); await sleep(120); faint = faint.concat(await D.ev(FAINT)); } ok(!faint.length, "every word can be read in dark mode", [...new Set(faint)]);
+		/* recording this page needs no question: the page's own picture, stopped, and kept */
+		await D.ev("document.querySelectorAll('.nt-pop').forEach(p=>p.hidden=true); document.getElementById('nt-recbtn').click(); return 1"); await sleep(300); await D.ev("[['nt-rkeep',1]].forEach(a=>{const c=document.getElementById(a[0]);if(!c.checked)c.click()}); document.getElementById('nt-rgo').click(); return 1");
+		if (await D.until("document.documentElement.dataset.mesRec==='rec'", "a recording runs", 12000)) { await sleep(2500); await D.ev("return MESDesk.run('rec-pause')"); await sleep(200); ok(await D.ev("return document.documentElement.dataset.mesRec") === "paused", "pause from the menu"); await D.ev("return MESDesk.run('rec-pause')"); await sleep(500); await D.ev("document.getElementById('nt-recstop').click();return 1"); await D.until("!document.documentElement.dataset.mesRec && document.getElementById('nt-rvideo').duration>1.5", "the recording plays", 10000); console.log("     " + await D.ev("const v=document.getElementById('nt-rvideo');return v.videoWidth+'x'+v.videoHeight+' '+v.duration+' '+document.getElementById('nt-rinfo').textContent")); await D.ev(N + ".closePop('nt-recp');return 1"); }
+		if (process.env.SHOTS) { await D.ev(N + ".openPage(" + N + ".lib().pages.find(p=>/Welcome/.test(p.title)).id); return 1"); await sleep(500); await D.shot(process.env.SHOTS + "/notes-dark.png"); await D.ev("document.getElementById('nt-filebtn').click(); return 1"); await sleep(200); await D.shot(process.env.SHOTS + "/notes-menu.png"); await D.ev("document.getElementById('nt-recbtn').click(); return 1"); await sleep(400); await D.shot(process.env.SHOTS + "/notes-rec.png"); }
+		/* a second notebook file: asked, then added */
+		D.answers([1]); D.second([f("Old notes.mesnotes", fs.readFileSync(out))]); await sleep(900); ok(D.asked().some(q => /Old notes/.test(q.message)), "a notes file from elsewhere is asked about first", D.asked());
+		ok(!D.logs.length, "no errors in the page", D.logs);
+	} catch (e) { ok(false, e.message, D.logs); }
+	await D.end(); done();
+})();

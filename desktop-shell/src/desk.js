@@ -116,6 +116,23 @@
 		var list = all().filter(dirty), i = 0;
 		return (function step() { if (i >= list.length) return true; var d = list[i++]; return Promise.resolve(A.show ? A.show(d) : null).then(save).then(function (ok) { return ok ? step() : false; }); })();
 	}
+	/* closing one tab: the same three answers as closing a window */
+	function closeTab(d) {
+		d = d || A.doc(); if (!d) return Promise.resolve(true);
+		return (dirty(d) ? Promise.resolve(A.show(d)).then(function () { return call("ask", { type: "warning", message: "Save the changes to “" + (A.nameOf ? A.nameOf(d) : d.name) + "”?", detail: "Your changes are lost if you don't save them.", buttons: ["Save", "Cancel", "Don't Save"], def: 0, cancel: 1 }); }) : Promise.resolve(2)).then(function (n) {
+			return n === 1 ? false : n === 2 ? true : save();
+		}).then(function (ok) { if (!ok) return false; return Promise.resolve(A.close(d)).then(function () { report(); return true; }); });
+	}
+	function step(n) { var l = all(), i = l.indexOf(A.doc()); if (l.length > 1) return A.show(l[(i + n + l.length) % l.length]); }
+	/* Printing a layout of its own (A.paper() gives a whole page as text): it goes into a box that only the printer sees (#desk-paper, base CSS) */
+	function ready(on) {
+		var old = document.getElementById("desk-paper"), css = document.getElementById("desk-page"); if (old) old.remove(); if (css) css.remove(); document.body.classList.remove("desk-paper");
+		if (A.paperDom) return Promise.resolve(A.paperDom(on));   // the app puts its own copy into the page
+		var html = on && A.paper ? A.paper() : ""; if (!html) return Promise.resolve();
+		var box = document.createElement("div"), st = document.createElement("style"), page = /@page\s*{[^}]*}/.exec(html); box.id = "desk-paper"; st.id = "desk-page"; st.textContent = page ? page[0] : "";
+		box.attachShadow({ mode: "open" }).innerHTML = html.replace(/<!doctype[^>]*>|<\/?(html|head|body)>|<meta[^>]*>|<title>[\s\S]*?<\/title>/gi, "").replace(/(@page\s*{[^}]*})\s*(html,\s*body|body)\s*{/, "$1:host{color:#000;"); document.head.appendChild(st); document.body.appendChild(box); document.body.classList.add("desk-paper");
+		return Promise.all([].map.call(box.shadowRoot.querySelectorAll("img"), function (i) { return i.decode().catch(function () { }); })).then(function () { });
+	}
 	var last = "";
 	function report() {
 		if (!A) return; var d = A.doc(), docs = all();
@@ -124,10 +141,11 @@
 	}
 	function typing() { var a = document.activeElement; return !!a && (/^(INPUT|TEXTAREA)$/.test(a.tagName) || a.isContentEditable); }
 	function editDo(c) { document.execCommand(c); }
-	var CMD = { "save": save, "save-as": saveAs, "undo": function () { editDo("undo"); }, "redo": function () { editDo("redo"); }, "print": function () { window.print(); }, "pdf": function () { var d = A.doc(), back = function (n) { window.dispatchEvent(new Event("afterprint")); return n; }; window.dispatchEvent(new Event("beforeprint")); return call("pdf", d && (A.nameOf ? A.nameOf(d) : d.name)).then(back, function (e) { back(); throw e; }).then(function (n) { if (n && A.toast) A.toast("Saved " + n); }); } };
+	function other(name, app) { (A.toast || alert)(name + " opens in " + app + "."); }
+	var CMD = { "save": save, "save-as": saveAs, "undo": function () { editDo("undo"); }, "redo": function () { editDo("redo"); }, "close-tab": function () { return closeTab(); }, "next-tab": function () { return step(1); }, "prev-tab": function () { return step(-1); }, "print": function () { return ready(true).then(function () { window.print(); }).then(function () { return ready(false); }); }, "pdf": function () { var d = A.doc(), back = function (n) { window.dispatchEvent(new Event("afterprint")); return ready(false).then(function () { return n; }); }; return ready(true).then(function () { window.dispatchEvent(new Event("beforeprint")); return call("pdf", d && (A.nameOf ? A.nameOf(d) : d.name)); }).then(back, function (e) { back(); throw e; }).then(function (n) { if (n && A.toast) A.toast("Saved " + n); }); } };
 
 	window.MESDesk = {
-		mac: B.mac, bridge: B, run: function (c) { return Promise.resolve(CMD[c] && CMD[c]()); }, call: call, Handle: Handle, typing: typing, report: report, save: save, saveAs: saveAs, openDialog: function () { return call("open"); },
+		mac: B.mac, bridge: B, run: function (c) { return Promise.resolve(CMD[c] && CMD[c]()); }, call: call, Handle: Handle, typing: typing, report: report, closeTab: closeTab, image: function (u) { return call("image", u).then(function (x) { return new Response(new Blob([x.bytes], { type: x.type }), { headers: { "Content-Type": x.type } }); }); }, other: other, save: save, saveAs: saveAs, openDialog: function () { return call("open"); },
 		/* files dropped on the window: opened like a double-click when they are real files of a kind this app opens */
 		drop: function (files) {
 			var l = [].slice.call(files || []).map(function (f) { return B.pathOf(f); }).filter(Boolean); if (!l.length || !C) return false;
@@ -141,7 +159,7 @@
 			B.onOpen(function (list) { list.forEach(function (p) { busy = busy.then(function () { return openPath(p); }).then(report, report); }); });
 			B.onCommand(function (c) { if (CMD[c]) Promise.resolve(CMD[c]()).then(function () { setTimeout(report, 50); }, function (e) { if (A.toast) A.toast(String(e && e.message || e)); }); });
 			B.onAsk(function (what, answer) {
-				var p = what === "save-all" ? saveAll().then(function (ok) { return { ok: !!ok }; }) : what === "discard" ? Promise.resolve(A.discard ? A.discard(all().filter(dirty)) : null).then(function () { return {}; }) : what === "before-close" ? Promise.resolve(A.beforeClose ? A.beforeClose() : null).then(report) : Promise.resolve(report());
+				var p = what === "save-all" ? saveAll().then(function (ok) { return { ok: !!ok }; }) : what === "discard" ? Promise.resolve(A.discard ? A.discard(all().filter(dirty)) : null).then(function () { return {}; }) : what === "before-close" ? Promise.resolve(A.beforeClose ? A.beforeClose() : null).then(function (x) { return x === false ? { stay: true } : report(); }) : Promise.resolve(report());
 				p.then(answer, function () { answer(null); });
 			});
 			/* keys that belong to the menu: the page must not also act on them (the menu still gets the key when the page leaves it alone) */

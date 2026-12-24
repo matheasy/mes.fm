@@ -1,0 +1,48 @@
+/* MES Notes for the desktop: joins mes.fm/notes's own functions (window.MESNotesApp) to the shell (desk.js). The notes live in the program's
+   own storage and are saved as you write; a .mesnotes file (File > Keep the Notes in a File) is a second home that other computers can open. */
+(function () {
+	"use strict";
+	var X = window.MESNotesApp, $ = function (id) { return document.getElementById(id); }; if (!window.MESDesk || !X) return;
+	function click(q) { return function () { var b = document.querySelector(q); if (b) b.click(); }; }
+	function menu(k) { return click('#nt-filemenu [data-file="' + k + '"]'); }
+	function fmt(c) { return function () { if (X.editing()) document.execCommand(c); }; }
+	function inBox() { var a = document.activeElement; return !!a && (/^(INPUT|TEXTAREA)$/.test(a.tagName) || a.isContentEditable); }
+	function back(c, own) { return function () { var on = inBox(); try { on = on && document.queryCommandEnabled(c); } catch (e) { on = false; } if (on) document.execCommand(c); else own(); }; }
+	function rec() { return document.documentElement.dataset.mesRec || ""; }
+	function linked() { return X.cloud && X.cloud.link(X.cloudDoc()); }
+	/* a second place for the notes: asked before two notebooks are joined */
+	function notesFile(bytes, name) {
+		var l = linked();
+		return MESDesk.call("ask", { message: "Open the notes in “" + name + "”?", detail: "They are added to the notes you have here; nothing here is replaced.\n\nKeep in This File: from now on every change is also saved into it" + (l ? " (instead of " + l.name + ")" : "") + ", so another computer that opens the same file has the same notes.\n\nAdd a Copy: the file stays as it is.", buttons: ["Keep in This File", "Add a Copy", "Cancel"], def: 0, cancel: 2 }).then(function (n) {
+			if (n === 0) return window.__mesAttach.cfg.open(bytes, name);
+			if (n === 1) return Promise.resolve(window.NTImportFiles([new File([bytes], name)])).then(function () { return null; });
+			return null;
+		});
+	}
+	MESDesk.app({
+		start: function () { return new Promise(function (res) { (function look() { if (window.NTImportFiles && X.cloud) res(); else setTimeout(look, 40); })(); }); },
+		doc: function () { return X.cloudDoc() || {}; }, docs: function () { return []; }, empty: function () { return false; }, show: function () { },
+		nameOf: function () { var p = X.page(), m = p && X.N.find(X.lib().pages, p.id); return m && m.title || ""; }, dirty: function () { return false; }, toast: X.toast,
+		isOpen: function (p) { var l = linked(); return l && l.ref && l.ref.deskPath === p ? l : null; },
+		open: function (bytes, name) { if (/\.mesnotes$/i.test(name)) return notesFile(bytes, name); window.NTImportFiles([new File([bytes], name, { type: /\.(png|gif|webp)$/i.test(name) ? "image/" + name.split(".").pop().toLowerCase() : /\.jpe?g$/i.test(name) ? "image/jpeg" : "" })]); return null; },
+		/* closing: what was just typed is written; a running recording is not cut off without a word */
+		beforeClose: function () {
+			function end() { return Promise.resolve(X.flushAll()).then(function () { return X.cloud && X.cloud.linked(X.cloudDoc()) && X.cloudDirty() ? Promise.race([X.cloud.flush(X.cloudDoc()), new Promise(function (r) { setTimeout(r, 8000); })]) : null; }).then(function () { return true; }); }
+			if (!rec()) return end();
+			return MESDesk.call("ask", { type: "warning", message: "A recording is running", detail: "Stop it and keep the video in MES Notes, or go on recording?", buttons: ["Stop and Close", "Go On Recording"], def: 1, cancel: 1 }).then(function (n) {
+				if (n) return false; $("nt-recstop").click();
+				return new Promise(function (r) { var t = 0; (function w() { if (!rec() || ++t > 60) setTimeout(r, 800); else setTimeout(w, 200); })(); }).then(end);
+			});
+		},
+		paperDom: X.paper, openButtons: ["#nt-imppick"], menuKeys: "opwn",
+		cmd: {
+			save: function () { return Promise.resolve(X.flushAll()).then(function () { if (linked()) X.cloud.save(X.cloudDoc()); else X.toast("Saved. Your notes are kept in this app and saved as you write."); }); }, "save-as": menu("backup"),
+			"new-page": function () { X.newPage(); }, undo: back("undo", X.undo), redo: back("redo", X.redo), find: function () { $("nt-q").focus(); }, "search-all": function () { if (!X.panesOn()) X.setPanes(true); $("nt-q").focus(); },
+			"open-linked": function () { return MESDesk.openDialog(); }, keep: menu("keep"), "backup-folder": menu("daily"), versions: menu("versions"), trash: menu("trash"), html: function () { X.pageHtmlFile(); },
+			bold: fmt("bold"), italic: fmt("italic"), underline: fmt("underline"), link: click('#nt-fmt [data-cmd="link"]'), lists: click("#nt-panes"), contents: click("#nt-tocbtn"), less: click("#nt-hidebar"), keys: click("#nt-keysbtn"),
+			"ins-text": click('[data-ins="text"]'), "ins-img": click('[data-ins="img"]'), "ins-link": click('[data-ins="link"]'), "ins-video": click('[data-ins="video"]'), "ins-math": click('[data-ins="math"]'), "ins-pdf": click('[data-ins="pdf"]'), "ins-space": click('[data-ins="space"]'),
+			record: function () { if (!rec()) $("nt-recbtn").click(); }, "rec-pause": function () { if (rec()) $("nt-recpause").click(); }, "rec-section": function () { if (rec()) $("nt-recsec").click(); },
+			"zoom-in": function () { X.zoomTo(X.ui.z * 1.2); }, "zoom-out": function () { X.zoomTo(X.ui.z / 1.2); }, "zoom-reset": function () { X.zoomTo(1); }
+		}
+	});
+})();

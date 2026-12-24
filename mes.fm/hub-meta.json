@@ -323,7 +323,7 @@
 },
 "/docx":{
 "added":"2026-10-26",
-"updated":"2026-11-23",
+"updated":"2026-12-23",
 "type":"Tool"
 },
 "/domain-lookup":{
@@ -393,7 +393,7 @@
 },
 "/excel":{
 "added":"2026-10-30",
-"updated":"2026-12-22",
+"updated":"2026-12-23",
 "type":"Tool"
 },
 "/exif-viewer":{

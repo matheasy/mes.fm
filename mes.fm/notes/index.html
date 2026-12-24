@@ -468,7 +468,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#nt .nt-ask .nt-asktext {margin:0.2em 0 0.4em; color:var(--nt-ink);}
 	#nt .nt-dangerbtn {background:#c62828; color:#fff; border-color:#c62828;}
 	#nt .nt-keys {margin:0.5em 0; border:1px solid var(--nt-line); border-radius:0.5em; padding:0.3em 0.6em;}
-	#nt .nt-keys summary {cursor:pointer; font-weight:600; padding:0.2em 0;}
+	#nt .nt-keys summary {color:var(--nt-ink); cursor:pointer; font-weight:600; padding:0.2em 0;}
 	#nt .nt-keyrow {display:flex; flex-wrap:wrap; align-items:center; gap:0.4em; padding:0.25em 0; border-top:1px solid var(--nt-line);}
 	#nt .nt-keyrow > span {flex:1 1 14em; min-width:0;}
 	#nt .nt-kname {min-width:5.5em; text-align:center; padding:0.15em 0.5em; border:1px solid var(--nt-line); border-radius:0.35em; background:var(--nt-side2); color:var(--nt-ink); font:inherit; font-size:0.85em; font-weight:700;}
@@ -1435,6 +1435,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 		<input type="file" id="nt-fpdf" accept="application/pdf,.pdf" hidden>
 		<input type="file" id="nt-fany" multiple hidden accept=".docx,.pdf,.txt,.md,.markdown,.html,.htm,.mesnotes,image/*">
 	</div>
+	<div class="mes-deskcard" data-desktop-app="notes" data-name="MES Notes" hidden>MES Notes is also a program for your computer: it opens from the Dock or the Start menu, works without the internet, and can keep your notes in a file that this page opens too.</div>
 	<div class="tu-seo">
 		<h2>A free notebook for typing and writing with a pen</h2>
 		<p>MES Notes is a free OneNote-style notebook in your browser. Click anywhere on a page to type, write or draw over it with a pen tablet, an iPad or a touch screen, and drop in pictures, links, YouTube or Vimeo videos, your own video files, PDFs and LaTeX equations. Notebooks have coloured sections, and sections have pages and subpages, like OneNote.</p>
@@ -1517,7 +1518,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/cloud-files.js?v=4" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/main_js/select-search.js?v=1" defer></script><script src="/main_js/mini-player.js?v=2" defer></script><script src="/main_js/num-step.js" defer></script><script src="/notes/js/notes.js?v=36" defer></script>
+	<script src="/main_js/desktop-card.js?v=1" defer></script><script src="/main_js/cloud-files.js?v=4" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/main_js/select-search.js?v=1" defer></script><script src="/main_js/mini-player.js?v=2" defer></script><script src="/main_js/num-step.js" defer></script><script src="/notes/js/notes.js?v=37" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

@@ -576,11 +576,11 @@
 		accept: [{ description: "Text file", accept: { "text/plain": [".txt", ".md", ".rtf", ".csv", ".tsv", ".json", ".html", ".log", ".xml", ".srt"] } }],
 		doc: function () { return D; },
 		name: function (d) { return d.name; },
-		bytes: function (d) { if (d !== D) return Promise.reject(new Error("That file was closed.")); syncEdit(); return Promise.resolve(toBytes(d)); },
+		bytes: function (d) { if (d !== D) return Promise.reject(new Error("That file was closed.")); syncEdit(); var b = toBytes(d); d.sent = d.text; return Promise.resolve(b); },
 		open: function (u8, name) { openBytes(u8, name); return D; },
 		dirty: function (d) { if (d === D) syncEdit(); return !!d.dirty; },
 		markDirty: function (d) { d.dirty = true; render(); },
-		saved: function (d, name) { if (name && name !== d.name) { d.name = name; document.title = d.name + " · MES Text Viewer"; } d.dirty = false; if (d === D) $("tx-name").textContent = d.name; },
+		saved: function (d, name) { if (name && name !== d.name) { d.name = name; document.title = d.name + " · MES Text Viewer"; } syncEdit(); d.dirty = d.text !== d.sent; if (d === D) $("tx-name").textContent = d.name + (d.dirty ? " •" : ""); },
 		replaces: true
 	}) : null;
 	editor.addEventListener("input", function () { if (!D || !cloud || !cloud.linked(D)) return; syncEdit(); cloud.changed(D); });

@@ -77,6 +77,7 @@ function newWindow(files) {
 		if (HIDDEN) return;
 		if (IS_MAC && CFG.docs === "windows" && prev && prev.win && !prev.win.isDestroyed() && prev.win.isVisible()) { prev.win.addTabbedWindow(win); win.focus(); } else win.show();
 	});
+	win.webContents.on("will-prevent-unload", e => e.preventDefault());   /* the shell has asked already: a page must not keep the window open without a word */
 	win.on("page-title-updated", e => e.preventDefault());
 	win.on("focus", () => syncMenu(r));
 	win.on("close", e => {
@@ -96,7 +97,7 @@ async function askClose(r) {
 	if (r.asking) return; r.asking = true;
 	try {
 		/* the page may still hold a change it has not told about (typing, a pending auto-save): ask it first */
-		const now = await ask(r, "before-close"); if (now && now.unsaved) r.state.unsaved = now.unsaved;
+		const now = await ask(r, "before-close"); if (now && now.stay) { quitting = false; return; } if (now && now.unsaved) r.state.unsaved = now.unsaved;
 		const q = C.closeQuestion(r.state.unsaved, WHAT); if (!q) { r.closeOk = true; return finishClose(r); }
 		if (r.win.isMinimized()) r.win.restore(); if (!HIDDEN) r.win.show();
 		const a = await box(r.win, { type: "warning", message: q.message, detail: q.detail, buttons: q.buttons, defaultId: 0, cancelId: 1, noLink: true });
@@ -190,6 +191,13 @@ on("pdf", async (r, name, o) => {   /* what printing would give, as a PDF file *
 });
 on("help", r => defaultHelp(r));
 on("window", (r, fresh) => { newWindow().fresh = !!fresh; });
+/* a picture pasted from a website: the page itself can't fetch it (other sites don't allow that), the program can */
+on("image", async (r, u) => {
+	if (!CFG.network) throw new Error("This program does not use the internet."); u = new URL(String(u));
+	if (u.protocol !== "https:" || /^(localhost|\[|\d+(\.\d+){3}$)|\.(local|internal|lan|home)$/i.test(u.hostname) || !u.hostname.includes(".")) throw new Error("That address can't be used.");
+	const x = await net.fetch(u.href, { credentials: "omit", signal: AbortSignal.timeout(30000) }), t = x.headers.get("content-type") || ""; if (!x.ok || !/^image\//i.test(t) || +(x.headers.get("content-length") || 0) > 4e7) throw new Error("No picture there.");
+	const b = await x.arrayBuffer(); if (b.byteLength > 4e7) throw new Error("That picture is too big."); return { bytes: new Uint8Array(b), type: t };
+});
 on("close", r => { setImmediate(() => { if (!r.win.isDestroyed()) r.win.close(); }); });   /* window.close() itself would skip the question about unsaved work */
 on("look", (r, v) => setLook(v));
 ipcMain.on("desk:state", (e, s) => {
@@ -220,12 +228,16 @@ let shareMode = "";
 on("shareMode", (r, m) => { shareMode = m; });
 function media() {
 	const ses = session.defaultSession, ok = CFG.media ? ["media", "display-capture", "clipboard-read", "clipboard-sanitized-write", "fullscreen", "speaker-selection", "window-management"] : ["clipboard-read", "clipboard-sanitized-write", "fullscreen"];
-	ses.setPermissionCheckHandler((wc, perm) => ok.includes(perm));
+	const mine = u => String(u || "").startsWith(ORIGIN), any = ["fullscreen"];   /* a video of another site on the page may only fill the screen */
+	ses.setPermissionCheckHandler((wc, perm, from) => ok.includes(perm) && (mine(from) || any.includes(perm)));
 	ses.setPermissionRequestHandler(async (wc, perm, cb, d) => {
-		if (!ok.includes(perm)) return cb(false);
+		if (!ok.includes(perm) || (!mine(d.requestingUrl) && !any.includes(perm))) return cb(false);
 		if (perm === "media" && IS_MAC && !HIDDEN) for (const t of d.mediaTypes || []) if (!(await systemPreferences.askForMediaAccess(t === "video" ? "camera" : "microphone"))) return cb(false);
 		cb(true);
 	});
+	ses.on("will-download", (e, it) => { if (HIDDEN) { const d = path.join(app.getPath("userData"), "downloads"); fs.mkdirSync(d, { recursive: true }); it.setSavePath(path.join(d, C.safeName(it.getFilename()))); } });
+	/* video players of other sites (YouTube ...) want to know which site they are shown on; a program has no address, so its page is named */
+	if (CFG.network) ses.webRequest.onBeforeSendHeaders({ urls: ["https://www.youtube-nocookie.com/*", "https://www.youtube.com/*", "https://player.vimeo.com/*"] }, (d, cb) => { const h = d.requestHeaders; if (!h.Referer) h.Referer = CFG.web; cb({ requestHeaders: h }); });
 	if (!CFG.media) return;
 	ses.setDisplayMediaRequestHandler(async (req, cb) => {
 		if (shareMode === "page") return cb({ video: req.frame });
@@ -280,7 +292,7 @@ function buildMenu() {
 	file.push({ label: tabs ? "Close Tab" : "Close", accelerator: "CmdOrCtrl+W", click: () => { const w = BrowserWindow.getFocusedWindow(), r = recOf(w); if (!r) { if (w) w.close(); } else if (tabs && !r.state.empty) r.win.webContents.send("desk:cmd", "close-tab"); else r.win.close(); } });
 	if (!IS_MAC) file.push(SEP, { label: "Exit", accelerator: "Ctrl+Q", click: () => app.quit() });
 	t.push({ label: "File", submenu: file });
-	t.push({ label: "Edit", submenu: [{ id: "doc:undo", label: "Undo", accelerator: "CmdOrCtrl+Z", click: () => send("undo") }, { id: "doc:redo", label: "Redo", accelerator: IS_MAC ? "Cmd+Shift+Z" : "Ctrl+Y", click: () => send("redo") }, SEP, { role: "cut" }, { role: "copy" }, { role: "paste" }, { role: "selectAll" }, SEP, { id: "doc:find", label: "Find…", accelerator: "CmdOrCtrl+F", click: () => send("find") }].concat((extra.edit || []).map(item)) });
+	t.push({ label: "Edit", submenu: [{ id: "doc:undo", label: "Undo", accelerator: "CmdOrCtrl+Z", click: () => send("undo") }, { id: "doc:redo", label: "Redo", accelerator: IS_MAC ? "Cmd+Shift+Z" : "Ctrl+Y", click: () => send("redo") }, SEP, { role: "cut" }, { role: "copy" }, { role: "paste" }, extra.selectAll ? { id: "doc:select-all", label: "Select All", accelerator: "CmdOrCtrl+A", click: () => send("select-all") } : { role: "selectAll" }, SEP, { id: "doc:find", label: "Find…", accelerator: "CmdOrCtrl+F", click: () => send("find") }].concat((extra.edit || []).map(item)) });
 	t.push({ label: "View", submenu: [{ id: "doc:zoom-in", label: "Zoom In", accelerator: "CmdOrCtrl+=", click: () => send("zoom-in") }, { id: "doc:zoom-out", label: "Zoom Out", accelerator: "CmdOrCtrl+-", click: () => send("zoom-out") }, { id: "doc:zoom-reset", label: "Actual Size", accelerator: "CmdOrCtrl+0", click: () => send("zoom-reset") }, SEP].concat((extra.view || []).map(item), extra.view ? [SEP] : [],
 		[{ label: "Appearance", submenu: [["system", "Same as the Computer"], ["light", "Light"], ["dark", "Dark"]].map(x => ({ label: x[1], type: "radio", checked: S.theme === x[0], click: () => setLook(x[0]) })) }, SEP], tabs ? [{ label: "Next Tab", accelerator: "Ctrl+Tab", click: () => send("next-tab") }, { label: "Previous Tab", accelerator: "Ctrl+Shift+Tab", click: () => send("prev-tab") }, SEP] : [], [{ role: "togglefullscreen" }], app.isPackaged ? [] : [{ role: "toggleDevTools" }]) });
 	(extra.more || []).forEach(m => t.push({ label: m.label, submenu: m.items.map(item) }));

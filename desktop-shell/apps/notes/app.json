@@ -1,0 +1,23 @@
+{
+ "id": "notes", "appId": "fm.mes.notes", "name": "MES Notes", "file": "MES-Notes", "version": "1.0.0", "web": "https://mes.fm/notes",
+ "desc": "A notebook to type and write in with a pen, with pictures, equations, PDFs and recording.",
+ "category": "public.app-category.productivity", "msIdentity": "MathEasySolutions.MESNotes",
+ "plural": "notes", "docs": "library", "defExt": "mesnotes", "writes": ["mesnotes"], "anyFile": false, "spellcheck": true, "network": true,
+ "media": {"mic": "MES Notes records your voice when you record a lesson.", "cam": "MES Notes shows your camera in a small circle when you turn that on for a recording."},
+ "types": [
+  {"name": "MES Notes file", "exts": ["mesnotes"], "rank": "Owner"}
+ ],
+ "alsoOpen": ["docx", "pdf", "txt", "md", "markdown", "html", "htm", "png", "jpg", "jpeg", "gif", "webp"],
+ "window": {"width": 1360, "height": 900},
+ "openLabel": "Open or Import…", "openName": "Notes, documents and pictures", "saveLabel": "Save Now", "saveAsLabel": "Save a Copy of All Notes…",
+ "menu": {
+  "fileNew": [{"label": "New Page", "cmd": "new-page", "key": "CmdOrCtrl+N", "always": true}],
+  "edit": [{"label": "Search All Notes", "cmd": "search-all", "key": "CmdOrCtrl+Shift+F"}, "-", {"label": "Bold", "cmd": "bold", "key": "CmdOrCtrl+B"}, {"label": "Italic", "cmd": "italic", "key": "CmdOrCtrl+I"}, {"label": "Underline", "cmd": "underline", "key": "CmdOrCtrl+U"}, {"label": "Link…", "cmd": "link", "key": "CmdOrCtrl+K"}],
+  "view": [{"label": "Notebook and Page Lists", "cmd": "lists", "key": "CmdOrCtrl+Alt+S"}, {"label": "Contents of This Page", "cmd": "contents", "key": "CmdOrCtrl+Alt+C"}, {"label": "Small Toolbar", "cmd": "less"}, {"label": "Keyboard Shortcuts", "cmd": "keys"}],
+  "file": [{"label": "Keep the Notes in a File…", "cmd": "keep"}, {"label": "Backup Folder (One Copy a Day)…", "cmd": "backup-folder"}, {"label": "Versions of This Page…", "cmd": "versions"}, {"label": "Trash…", "cmd": "trash"}, "-", {"label": "Save This Page as PDF…", "cmd": "pdf"}, {"label": "Save This Page as a Web Page…", "cmd": "html"}],
+  "more": [
+   {"label": "Insert", "items": [{"label": "Text Box", "cmd": "ins-text"}, {"label": "Picture…", "cmd": "ins-img"}, {"label": "Video or Link…", "cmd": "ins-link"}, {"label": "Video File…", "cmd": "ins-video"}, {"label": "Equation…", "cmd": "ins-math"}, {"label": "PDF Pages to Write On…", "cmd": "ins-pdf"}, {"label": "Space Below", "cmd": "ins-space"}]},
+   {"label": "Record", "items": [{"label": "Record a Video…", "cmd": "record"}, {"label": "Pause or Go On", "cmd": "rec-pause"}, {"label": "New Section", "cmd": "rec-section"}]}
+  ]
+ }
+}

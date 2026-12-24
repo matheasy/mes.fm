@@ -30,7 +30,7 @@
 	function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 	function note(html, err) { var n = $("dx-note"); n.hidden = !html; n.innerHTML = html || ""; n.classList.toggle("is-err", !!err); }
 	function download(blob, name) { var a = document.createElement("a"), u = URL.createObjectURL(blob); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 5000); }
-	function toast(msg) { var old = document.querySelector(".tu-toast"); if (old) old.remove(); var t = document.createElement("div"); t.className = "tu-toast tu-toast--show"; t.textContent = msg; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2600); }
+	function toast(msg) { var old = document.querySelector(".tu-toast"); if (old) old.remove(); var t = document.createElement("div"); t.className = "tu-toast tu-toast--show"; t.textContent = msg; (document.fullscreenElement || document.body).appendChild(t); setTimeout(function () { t.remove(); }, Math.max(2600, msg.length * 60)); }
 	var debounce = function (fn, ms) { var t; return function () { clearTimeout(t); t = setTimeout(fn, ms); }; };
 	var DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
@@ -525,7 +525,15 @@
 	function sel() { return getSelection(); }
 	var saveDraft = debounce(function () { if (cur && cur.dirty) recentDraft(cur); }, 2500);
 	var refreshSoon = debounce(function () { if (cur) cur.edText = null; if (S.tab === "outline" || S.tab === "info") fillPane(); status(); }, 600);
-	function markDirty() { if (!cur) return; var was = cur.dirty; cur.dirty = cur.everEdited = true; cur.src = cur.mode === "edit" ? "edited" : cur.src; cur.editedBytes = null; if (!was) renderTabs(); saveDraft(); refreshSoon(); if (cloud) cloud.changed(cur); }
+	/* The edited version is a simplified copy. A document that was opened from a file it stays linked to (this computer, OneDrive ...) must not
+	   replace that file by itself: the first change unlinks it, and Save / AutoSave ask where the copy goes. (The desktop app asks its own question.) */
+	function ownMade(d) { return d.blank || !d.bytes || /^MES /.test((d.props || {}).application || ""); }
+	function keepOriginal(d) {
+		if (window.MESDesk || !cloud || !cloud.linked(d) || ownMade(d) || d.copyOk) return;
+		var n = cloud.link(d).name; d.__mcl = null; d.copyOk = true; cloud.refresh();
+		toast("The original " + n + " stays as it is. Save asks where to keep your edited copy.");
+	}
+	function markDirty() { if (!cur) return; var was = cur.dirty; if (!was) keepOriginal(cur); cur.dirty = cur.everEdited = true; cur.src = cur.mode === "edit" ? "edited" : cur.src; cur.editedBytes = null; cur.rev = (cur.rev || 0) + 1; if (!was) renderTabs(); saveDraft(); refreshSoon(); if (cloud) cloud.changed(cur); }
 	function inEditor(node) { return cur && cur.editEl && node && cur.editEl.contains(node.nodeType === 1 ? node : node.parentNode); }
 	function syncBar() {
 		if (!cur || cur.mode !== "edit") return;
@@ -747,12 +755,13 @@
 	function buildEdited(d) {
 		if (d.editedBytes) return Promise.resolve(d.editedBytes);
 		if (!d.editEl) return Promise.resolve(d.bytes);
+		var rev = d.rev || 0;   // typed on while the file is being made: that text belongs to the next save
 		return Promise.all([libZip(), editModel(d)]).then(function (x) {
 			var model = x[1], p = d.props;
 			var parts = D.toDocxParts(model, { title: p.title || (d.blank ? "" : D.baseName(d.name)), subject: p.subject, author: p.author, keywords: p.keywords, description: p.description, created: p.created, page: d.page });
 			var z = new window.JSZip(); parts.forEach(function (f) { z.file(f.name, f.data, { createFolders: false }); });
 			return z.generateAsync({ type: "uint8array", compression: "DEFLATE", compressionOptions: { level: 6 }, mimeType: DOCX_MIME }).then(function (u8) {
-				d.editedBytes = u8; d.editedText = D.toText(model); d.model = model; return u8;
+				if ((d.rev || 0) === rev) d.editedBytes = u8; d.editedText = D.toText(model); d.model = model; return u8;
 			});
 		});
 	}
@@ -794,30 +803,35 @@
 		doc: function () { return cur; },
 		name: function (d) { return d.name; },
 		writeName: function (n) { return /\.docx$/i.test(n || "") ? n : D.baseName(n || "Untitled") + ".docx"; },
-		bytes: function (d) { if (docs.indexOf(d) < 0) return Promise.reject(new Error("That document was closed.")); return !d.everEdited && !d.blank ? Promise.resolve(d.bytes) : buildEdited(d); },
+		bytes: function (d) { if (docs.indexOf(d) < 0) return Promise.reject(new Error("That document was closed.")); d.sent = d.rev || 0; return !d.everEdited && !d.blank ? Promise.resolve(d.bytes) : buildEdited(d); },
 		open: function (u8, name, replace) {
 			if (replace && docs.indexOf(replace) >= 0) { replace.dirty = false; closeDoc(replace); }
 			return openBytes(u8, name, {}).then(function (d) { return d || null; });
 		},
 		dirty: function (d) { return !!d.dirty; },
-		saved: function (d, name) { if (name && name !== d.name) d.name = name; d.dirty = false; renderTabs(); recentClearDraft(d); status(); }
+		saved: function (d, name) { if (name && name !== d.name) d.name = name; d.dirty = (d.rev || 0) !== d.sent; renderTabs(); if (!d.dirty) recentClearDraft(d); status(); }
 	}) : null;
 	function recentClearDraft(d) { if (!d.key) return; store("readwrite", function (st) { var g = st.get(d.key); g.onsuccess = function () { var r = g.result; if (r && r.draft) { delete r.draft; st.put(r); } }; }).catch(function () { }); }
 	function fail(err) { note("Something went wrong: " + esc(err && err.message || err), true); }
-	function printDoc() {
-		if (!cur) { toast("Open a document first."); return; }
-		var d = cur, ps = d.page, fr = document.createElement("iframe");
-		fr.setAttribute("aria-hidden", "true"); fr.style.cssText = "position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none";
-		document.body.appendChild(fr);
-		var w = fr.contentWindow, doc = w.document, html;
+	/* the open document as it goes to paper: its own styles, one sheet per page */
+	function paperHtml(d) {
+		var ps = d.page, html;
 		if (d.mode === "edit") {
 			html = "<style>@page{size:" + (ps.w / 1440) + "in " + (ps.h / 1440) + "in;margin:" + [ps.top, ps.right, ps.bottom, ps.left].map(function (t) { return t / 1440 + "in"; }).join(" ") + "}body{margin:0;font:11pt/1.45 Calibri,Carlito,'Segoe UI',Arial,sans-serif;color:#000}" +
 				"h1,h2,h3,h4{color:#1f3864;font-weight:400;margin:14pt 0 4pt}h1{font-size:20pt}h1.dx-title{font-size:28pt;color:#000}h2{font-size:16pt}h3{font-size:14pt;font-weight:700}p{margin:0 0 8pt}table{border-collapse:collapse;width:100%}td,th{border:1px solid #7a7a7a;padding:3pt 5pt;vertical-align:top}td p,th p{margin:0}img{max-width:100%;height:auto}blockquote{margin:8pt .5in;font-style:italic}pre{background:#f2f2f2;padding:6pt;white-space:pre-wrap;font:10pt Consolas,monospace}a{color:#0563c1}</style>" + d.editEl.innerHTML;
 		} else {
-			var r = activeRoot(); if (!r) return;
+			var r = activeRoot(); if (!r) return "";
 			var sty = d.shadow.querySelector(".sty").innerHTML, body = r.innerHTML;
 			html = sty + "<style>@page{size:" + (ps.w / 1440) + "in " + (ps.h / 1440) + "in;margin:0}html,body{margin:0;padding:0;background:#fff}[data-dxw]{background:none!important;padding:0!important;display:block!important;zoom:1!important}[data-dxw]>section{box-shadow:none!important;margin:0 auto!important;break-after:page;page-break-after:always}[data-dxw]>section:last-child{break-after:auto;page-break-after:auto}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style>" + body;
 		}
+		return html;
+	}
+	function printDoc() {
+		if (!cur) { toast("Open a document first."); return; }
+		var d = cur, html = paperHtml(d), fr = document.createElement("iframe"); if (!html) return;
+		fr.setAttribute("aria-hidden", "true"); fr.style.cssText = "position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none";
+		document.body.appendChild(fr);
+		var w = fr.contentWindow, doc = w.document;
 		doc.open(); doc.write("<!doctype html><html><head><meta charset='utf-8'><title>" + esc(D.baseName(d.name)) + "</title></head><body>" + html + "</body></html>"); doc.close();
 		var imgs = [].slice.call(doc.images), done = false;
 		var fire = function () { if (done) return; done = true; try { w.focus(); w.print(); } catch (e) { fail(e); } setTimeout(function () { fr.remove(); }, 60000); };
@@ -910,5 +924,5 @@
 	// text size while editing (A- / 100% / A+ in the formatting bar; the top-bar zoom still enlarges the whole page)
 	if (window.MESTextSize) MESTextSize.add({ key: "mes-docx:edfz", into: document.getElementById("dx-tsz"), label: "Text size while editing",
 		apply: function (sc) { document.getElementById("dx").style.setProperty("--dx-tfz", sc); } });
-	window.MESDocxApp = { docs: docs, open: openBytes, build: buildEdited, current: function () { return cur; }, setMode: setMode };     // for testing in the console
+	window.MESDocxApp = { ownMade: ownMade, status: status, newDoc: newDoc, close: closeDoc, show: showDoc, find: openFind, paperHtml: paperHtml, zoom: stepZoom, setZoom: setZoom, cloud: cloud, cmd: cmd, openEq: openEq, toast: toast, S: S, docs: docs, open: openBytes, build: buildEdited, current: function () { return cur; }, setMode: setMode };     // for testing in the console
 })();
