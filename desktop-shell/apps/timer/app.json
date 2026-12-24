@@ -1,0 +1,14 @@
+{
+ "id": "timer", "appId": "fm.mes.timer", "name": "MES Timer", "file": "MES-Timer", "version": "1.0.0", "web": "https://mes.fm/timer",
+ "desc": "Countdowns, stopwatches, alarms, Pomodoro, intervals and date countdowns that ring from the menu bar or tray.",
+ "category": "public.app-category.utilities", "msIdentity": "MathEasySolutions.MESTimer", "about": "Your timers stay on this computer.",
+ "docs": "none", "types": [], "anyFile": false, "print": false, "steady": true, "permissions": ["screen-wake-lock"],
+ "tray": {"menu": [{"label": "Start the Stopwatch", "act": "stopwatch"}, {"label": "Start Pomodoro", "act": "pomodoro"}]},
+ "window": {"width": 1240, "height": 820},
+ "menu": {
+  "file": [{"label": "New 5 Minute Timer", "cmd": "new-5", "key": "CmdOrCtrl+N", "always": true}, {"label": "New 10 Minute Timer", "cmd": "new-10", "always": true}, {"label": "New 25 Minute Timer", "cmd": "new-25", "always": true}, "-", {"label": "Stop Ringing", "cmd": "stop", "key": "CmdOrCtrl+.", "always": true}, "-", {"label": "Settings…", "cmd": "settings", "key": "CmdOrCtrl+,", "always": true}],
+  "view": [{"label": "Small Window on Top", "cmd": "mini", "key": "CmdOrCtrl+Shift+M", "always": true}, {"label": "Display: Only the Times", "cmd": "display", "key": "CmdOrCtrl+D", "always": true}, "-", {"label": "Bigger", "cmd": "bigger", "key": "CmdOrCtrl+=", "always": true}, {"label": "Smaller", "cmd": "smaller", "key": "CmdOrCtrl+-", "always": true}, {"label": "Normal Size", "cmd": "normal", "key": "CmdOrCtrl+0", "always": true}],
+  "more": [{"label": "Panels", "items": [{"label": "Countdown", "cmd": "go-cd", "key": "CmdOrCtrl+1", "always": true}, {"label": "Stopwatch", "cmd": "go-sw", "key": "CmdOrCtrl+2", "always": true}, {"label": "Alarm", "cmd": "go-al", "key": "CmdOrCtrl+3", "always": true}, {"label": "Pomodoro", "cmd": "go-po", "key": "CmdOrCtrl+4", "always": true}, {"label": "Intervals", "cmd": "go-iv", "key": "CmdOrCtrl+5", "always": true}, {"label": "Countdown to a Date", "cmd": "go-ev", "key": "CmdOrCtrl+6", "always": true}]}],
+  "help": [{"label": "MES Timer on mes.fm", "url": "https://mes.fm/timer"}, {"label": "More MES Apps", "url": "https://mes.fm/all"}]
+ }
+}

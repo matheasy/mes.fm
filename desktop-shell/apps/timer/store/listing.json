@@ -1,0 +1,28 @@
+{
+ "asc": "6833587925",
+ "ms": "",
+ "web": "timer",
+ "short": "Timers, stopwatches, alarms, Pomodoro and intervals. The time left stays beside your clock.",
+ "keywords": "countdown,stopwatch,alarm,pomodoro,interval,menu bar,clock,focus,kitchen,study,workout,hiit,tabata",
+ "ms_keywords": [
+  "timer",
+  "countdown",
+  "stopwatch",
+  "alarm clock",
+  "pomodoro",
+  "interval timer",
+  "focus timer"
+ ],
+ "desc": "MES Timer keeps all your times in one place: countdowns, stopwatches, alarms, Pomodoro, interval training and countdowns to a date. The time left shows in the menu bar or the tray while you do something else.\n\nSIX TOOLS IN ONE\n• Countdown timers: up to eight, each with its own name. Type 10, 1:30 or 1h 20m.\n• Up to six stopwatches, with laps.\n• Alarms: once or every day, with snooze.\n• Pomodoro: work and break rounds that follow each other.\n• Interval training: work, rest and rounds for sport.\n• Countdown to a date: a holiday, an exam, a birthday.\n\nMADE FOR THE COMPUTER\n• The running time beside the clock. Pause, start and stop from its menu.\n• A small window that stays on top of your work.\n• Close the window: everything goes on and still rings, with a notification.\n• Display mode: huge numbers for a class, a meeting or the gym, in the window or on the whole screen.\n• Keeps the computer awake while a timer runs, if you want.\n• Timers survive a restart. What ended meanwhile is listed when you come back.\n• Light and dark. Keyboard shortcuts.\n\nGOOD TO KNOW\nMES Timer can only ring while it is running and the computer is awake. If you quit it or the computer sleeps, it tells you what you missed afterwards.\n\nPrivate by design: everything stays on your computer. Works offline. No account, no ads, no tracking.\n\nMade by MES (Math Easy Solutions). The same timers work in any browser at mes.fm/timer.",
+ "features": [
+  "Countdown timers, stopwatches and alarms",
+  "Pomodoro and interval training",
+  "Countdown to a date",
+  "The time left beside the clock",
+  "A small window on top of your work",
+  "Rings with the window closed",
+  "Huge numbers for class, meetings and sport",
+  "Works offline, no account"
+ ],
+ "review": "Free, by Math Easy Solutions (mes.fm). No account, no ads, no purchases, no sign-in.\n\nHow to try it:\n1. Type 1 in the countdown box and press Start. The time left shows in the menu bar (Mac) or in the tray (Windows).\n2. Close the window. The app goes on in the menu bar / tray, and says so once. When the minute is over it rings, shows a notification and a small window with Stop.\n3. Click the icon in the menu bar / tray: pause, new timers, \"Small Window\", \"Open MES Timer\" and Quit.\n4. Settings: \"Keep running when I close the window\" can be switched off; then closing the window quits. Opening at log-in is off until the user switches it on.\n5. The network is not used, only links to mes.fm open in the browser."
+}

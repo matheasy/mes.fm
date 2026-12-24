@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Timers</title>
+<style>
+:root{color-scheme:light dark;--bg:#fff;--fg:#1f2733;--dim:#5b6675;--line:#e2e6ec;--bar:#a86706;--hov:#eef1f5}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1f24;--fg:#f2f4f7;--dim:#a9b3c0;--line:#343b45;--bar:#f0b45a;--hov:#2b323b}}
+*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--fg);font:13px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;user-select:none;-webkit-user-select:none;cursor:default}
+body{display:flex;flex-direction:column;-webkit-app-region:drag}
+button{-webkit-app-region:no-drag;all:unset;-webkit-app-region:no-drag;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;color:var(--dim);cursor:default}
+button:hover{background:var(--hov);color:var(--fg)}button:focus-visible{outline:2px solid var(--bar)}button svg{width:62%;height:62%;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#top{flex:none;height:24px;display:flex;align-items:center;gap:2px;padding:0 4px 0 9px;color:var(--dim);font-size:11px}#top span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#top button{width:22px;height:20px}
+#list{flex:1;min-height:0;display:flex;flex-direction:column}
+.r{flex:1;min-height:0;position:relative;display:flex;align-items:center;gap:6px;padding:0 8px 0 10px;border-top:1px solid var(--line)}
+.r .x{flex:1;min-width:0}.r .l{color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.r .t{font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-.01em;line-height:1.05;white-space:nowrap}
+.r.pause .t{opacity:.55}.r.done .t{color:#d1453b}.r i{position:absolute;left:0;bottom:0;height:3px;background:var(--bar)}
+.r.ph-work .t{color:#c23b2e}.r.ph-rest .t{color:#1f8a4c}@media (prefers-color-scheme:dark){.r.done .t,.r.ph-work .t{color:#ff8a7d}.r.ph-rest .t{color:#6fdc9a}}
+.r button{flex:none}
+#none{flex:1;display:none;align-items:center;justify-content:center;gap:6px;padding:0 8px;border-top:1px solid var(--line);color:var(--dim)}#none button{border:1px solid var(--line);padding:6px 9px;color:var(--fg)}
+#ring{flex:1;display:none;flex-direction:column;justify-content:center;gap:6px;padding:4px 10px;background:#c0392b;color:#fff}#ring b{font-size:15px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}#ring div{display:flex;gap:5px;flex-wrap:wrap}
+#ring button{color:#fff;border:1.5px solid #fff;padding:3px 9px;font-weight:600}#ring button.m{background:#fff;color:#9c2418}#ring button:hover{background:#8f2317;color:#fff}
+body.ring #ring{display:flex}body.ring #list,body.ring #none{display:none}body.none:not(.ring) #none{display:flex}body.none #list{display:none}
+</style></head><body>
+<div id="top"><span id="name">MES Timer</span><button id="open" title="Open the big window" aria-label="Open the big window"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button><button id="close" title="Close this small window" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div id="list"></div><div id="none"><button data-a="new:5">5 min</button><button data-a="new:15">15 min</button><button data-a="new:25">25 min</button></div>
+<div id="ring" role="alert"><b></b><div></div></div>
+<script>
+(function () {
+	"use strict";
+	var $ = function (i) { return document.getElementById(i); }, st = { items: [], ring: [] }, sig = "", PLAY = '<svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>', PAUSE = '<svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>', BACK = '<svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5"/></svg>';
+	function btn(a, html, t) { var b = document.createElement("button"); b.dataset.a = a; b.innerHTML = html; b.title = t; b.setAttribute("aria-label", t); return b; }
+	function draw() {
+		var ring = st.ring.length > 0, s = ring ? "R" + st.ring.map(function (r) { return r.type; }).join() : st.items.map(function (i) { return i.key + i.state; }).join();
+		document.body.classList.toggle("ring", ring); document.body.classList.toggle("none", !st.items.length);
+		if (ring) {
+			$("ring").firstChild.textContent = "⏰ " + st.ring.map(function (r) { return r.msg; }).join(" · ");
+			if (s !== sig) { var box = $("ring").lastChild, has = function (k) { return st.ring.some(function (r) { return r.type === k; }); }, l = [["stop", "Stop"]]; if (has("a")) l.push(["snooze5", "Snooze 5 min"]); if (has("t")) l.push(["add1", "+1 min"], ["add5", "+5 min"]); box.textContent = ""; l.forEach(function (x, i) { var b = btn("ring:" + x[0], x[1], x[1]); if (!i) b.className = "m"; box.appendChild(b); }); }
+			sig = s; return;
+		}
+		if (s !== sig) {
+			sig = s; $("list").textContent = "";
+			st.items.forEach(function (i) { var r = document.createElement("div"); r.innerHTML = '<div class="x"><div class="l"></div><div class="t"></div></div><i></i>'; r.dataset.k = i.key; var bar = r.lastChild; (i.acts || []).forEach(function (a) { if (a[0] === "go") r.insertBefore(btn("item:go:" + i.key, i.state === "run" ? PAUSE : PLAY, a[1]), bar); else if (a[0] === "reset") r.insertBefore(btn("item:reset:" + i.key, BACK, a[1]), bar); }); $("list").appendChild(r); });
+		}
+		st.items.forEach(function (i, n) { var r = $("list").children[n]; r.className = "r " + i.state + (i.phase ? " ph-" + i.phase : ""); r.querySelector(".l").textContent = i.label + (i.state === "pause" ? " · paused" : ""); r.querySelector(".t").textContent = i.time; r.querySelector("i").style.width = i.pct >= 0 ? Math.min(100, i.pct) + "%" : "0"; });
+		size();
+	}
+	/* the time fills its line: as big as the window allows */
+	function size() {
+		[].forEach.call($("list").children, function (r) {
+			var h = r.clientHeight, b = Math.max(20, Math.min(44, h * 0.42)), k = r.querySelectorAll("button"); [].forEach.call(k, function (x) { x.style.width = x.style.height = b + "px"; });
+			var w = r.clientWidth - 18 - k.length * (b + 6), t = r.querySelector(".t"), n = Math.max(4, t.textContent.length), l = r.querySelector(".l"), lf = Math.max(10, Math.min(20, h * 0.18)); l.style.fontSize = lf + "px"; t.style.fontSize = Math.max(13, Math.min((h - lf * 1.3 - 6) * 0.92, w / (n * 0.58))) + "px";
+		});
+	}
+	addEventListener("resize", size); document.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; Mini.act(b.id || b.dataset.a); });
+	Mini.onState(function (s) { st = s; draw(); }); draw();
+})();
+</script></body></html>
