@@ -60,3 +60,4 @@ html.ph.ph-kb{--sb:0px} html.ph.ph-kb #vd .vd-main>.vd-rail{display:none} html.p
 html.ph-l #vd #vd-mode,html.ph-l #vd .vd-transport>button:last-of-type{display:none}
 #vd label:has(#vd-ndl){display:none!important}
 #vd #vd-barbtn,#vd .vd-twh,#vd .vd-tgrip,#vd [data-tact=lock],#vd [data-tact=mag]{display:none!important}
+#vd .vd-insp .vd-btn{white-space:normal;max-width:100%}

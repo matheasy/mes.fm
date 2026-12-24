@@ -1,0 +1,28 @@
+{
+ "asc": "6851840033",
+ "ms": "",
+ "web": "video",
+ "short": "Cut and join videos on a timeline, add titles, captions and music, export MP4. No watermark.",
+ "keywords": "movie,maker,clip,trim,split,merge,text,subtitle,voice,over,timeline,layers,effects,export,4k,shorts",
+ "ms_keywords": [
+  "video editor",
+  "cut video",
+  "join videos",
+  "video maker",
+  "subtitles",
+  "voice over",
+  "trim video"
+ ],
+ "desc": "MES Video Editor is a free video editor for your computer, with a real timeline and layers.\n\nCUT AND ARRANGE\n• Split, trim, delete a part and close the gap, change the speed.\n• Several layers: put a video, picture or title on top of another.\n• Undo everything. Your project is kept, even if the computer closes.\n\nADD\n• Titles, countdowns and timers, shapes and arrows, animated backgrounds.\n• Captions made from the speech in your video. This happens on your computer; the speech model is downloaded once (40 to 200 MB).\n• Record your voice while the video plays.\n• Transitions, animations, blur, zoom, colour, rain, snow, lightning and more effects.\n• Background noise removal for the sound of a clip.\n\nFREE THINGS TO USE\n• Search free music, sound effects, pictures and old public footage, and get the credit lines you need for your description. This part uses the internet.\n\nEXPORT\n• MP4 (H.264 and AAC), from 480p to 4K, sideways, upright (9:16) or square.\n• The video is written straight to the file you choose, so long videos work too.\n• No watermark and no limit on the length.\n\n• Projects are files: save, open with a double-click, continue later. Drop videos from any folder into the window.\n\nOpens videos (MP4, MOV, M4V, MKV, WebM, AVI, TS), sound files and pictures.\n\nPrivate by design: your videos stay on your computer. Nothing is uploaded, and the editor works offline. No account, no ads, no tracking.\n\nMade by Math Easy Solutions (mes.fm). The same editor works in a browser at mes.fm/video.",
+ "features": [
+  "Timeline with layers: cut, split, trim, join",
+  "Titles, timers, shapes and animated backgrounds",
+  "Captions made from speech on your computer",
+  "Record your voice over the video",
+  "Transitions, animations and visual effects",
+  "Free music, sounds, pictures and old footage",
+  "MP4 export up to 4K, no watermark",
+  "Works offline, no account"
+ ],
+ "review": "Free, by Math Easy Solutions (mes.fm). No account, no ads, no purchases, no sign-in.\n\nHow to try it:\n1. File > Import Videos, Sound, Pictures (or drop a video on the window). It is put on the timeline.\n2. Move the red line, Edit > Split at the Playhead, click a part, Edit > Delete and Close the Gap.\n3. Insert > Title and type. Insert > Record Narration uses the microphone (the only time it is asked for).\n4. File > Export MP4 writes the video to the file you choose. File > Save Project (Cmd+S) saves a .mesvideo project.\n\nNothing is uploaded. The network permission is only used when the person searches free music, sounds, pictures and old footage (Openverse and the Internet Archive), and once to download the speech model for automatic captions."
+}

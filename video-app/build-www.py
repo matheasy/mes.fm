@@ -12,7 +12,7 @@ ROOT = APP.parent
 sys.path.insert(0, str(ROOT))
 import app_update  # noqa: E402
 
-IOS_ID = "0"     # the App Store record, see claude-notes/video-app.md
+IOS_ID = "6851840033"     # the App Store record, see claude-notes/video-app.md
 
 
 def load(name, p):

@@ -50,6 +50,12 @@ CSS = W.CSS
 def after(www):
     shutil.copy(ROOT / "video-app" / "shared" / "convert.js", www / "js" / "convert.js")
     shutil.copy(HERE / "host.js", www / "js" / "host.js")
+    # a finger taps
+    for f in (www / "js" / "video.js", www / "index.html"):
+        t = f.read_text(encoding="utf-8")
+        for x, y in (("Double-click", "Double-tap"), ("double-click", "double-tap"), ("Click to ", "Tap to "), ("click to ", "tap to "), ("Click it", "Tap it"), ("click it", "tap it")):
+            t = t.replace(x, y)
+        f.write_text(t, encoding="utf-8")
     p = www / "index.html"
     s = p.read_text(encoding="utf-8")
 

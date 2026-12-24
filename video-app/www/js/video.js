@@ -4426,7 +4426,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		}
 		if (VE.sel.indexOf(hitC.id) < 0) { VE.sel = e.altKey ? [hitC.id] : V.withGroup(VE.P, [hitC.id]); VE.emit("select"); }
 		var rel = VE.t - hitC.start, fpsTol = 0.5 / VE.P.fps;
-		if (hitC.anims && V.animRunning(hitC, rel, fpsTol)) { VE.emit("notice", "The playhead is inside an animation. Move it to the animation's start or end (double-click its arrow on the timeline) to move the clip there."); draw(); return; }
+		if (hitC.anims && V.animRunning(hitC, rel, fpsTol)) { VE.emit("notice", "The playhead is inside an animation. Move it to the animation's start or end (double-tap its arrow on the timeline) to move the clip there."); draw(); return; }
 		var pos = V.posAt(hitC, VE.t), cxp = pos.x * PW, cyp = pos.y * PH;
 		drag = { c: hitC, mode: mode, rel: rel, tol: fpsTol, x0: pos.x, y0: pos.y, s0: pos.scale, r0: pos.rot, p0: pt, a0: Math.atan2(pt.y - cyp, pt.x - cxp), cx: cxp, cy: cyp, moved: false, ax: typeof sideAx === "undefined" ? null : sideAx, th0: r0 && r0.th, dh0: r0 && r0.dh, p0l: r0 ? V.rotPt(pt.x, pt.y, cxp, cyp, -(pos.rot || 0)).y : 0 };
 		if (mode === "corner" || mode === "wrap") { var k0 = V.boxCorner(r0, ci); drag.ci = ci; drag.r = r0; drag.gx = k0.x - pt.x; drag.gy = k0.y - pt.y; }   // gx, gy: from the pointer to the exact corner / side
@@ -4619,22 +4619,22 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		p.tracks.forEach(function (tr) {
 			var h = V.rowH(tr, p), canDel = p.tracks.length > 1 && !p.clips.some(function (c) { return c.track === tr.id; }), snd = V.soundOnly(p, tr), hasSnd = p.clips.some(function (c) { return c.track === tr.id && (c.type === "audio" || (c.type === "video" && VE.hasSound(c))); });
 			html += '<div class="vd-trow vd-trow--' + (snd ? "a" : "v") + (tr.hide || tr.mute ? " is-off" : "") + (tr.lock ? " is-lock" : "") + (tr.mag ? " is-mag" : "") + '" data-track="' + tr.id + '" style="height:' + h + 'px">' +
-				'<div class="vd-thead"><span class="vd-tgrip" title="Drag to move this layer up or down" aria-hidden="true"></span><span class="vd-tname" title="Double-click to rename. Drag the empty part of this header up or down to move the layer; right-click for more">' + VE.esc(tr.name) + "</span><span class=\"vd-tbtns\">" +
+				'<div class="vd-thead"><span class="vd-tgrip" title="Drag to move this layer up or down" aria-hidden="true"></span><span class="vd-tname" title="Double-tap to rename. Drag the empty part of this header up or down to move the layer; right-click for more">' + VE.esc(tr.name) + "</span><span class=\"vd-tbtns\">" +
 				(snd ? "" : '<button type="button" data-tact="hide" aria-pressed="' + !!tr.hide + '" title="' + (tr.hide ? "Show" : "Hide") + ' the pictures on this layer">' + (tr.hide ? EYE_OFF : EYE_ON) + "</button>") +
 				'<button type="button" data-tact="mute" aria-pressed="' + !!tr.mute + '" title="' + (tr.mute ? "Unmute" : "Mute") + ' this layer">' + (tr.mute ? "&#128263;" : "&#128266;") + "</button>" +
 				'<button type="button" data-tact="lock" aria-pressed="' + !!tr.lock + '" title="' + (tr.lock ? "Unlock" : "Lock") + ' this layer">' + (tr.lock ? "&#128274;" : "&#128275;") + "</button>" +
-				'<button type="button" data-tact="mag" aria-pressed="' + !!tr.mag + '" title="' + (tr.mag ? "Magnetic layer: clips close up with no gaps (click to turn off)" : "Make this layer magnetic: clips close up to the left with no gaps") + '"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 2h3v6a2 2 0 0 0 4 0V2h3v6a5 5 0 0 1-10 0z" fill="currentColor"/><path d="M3 2h3v2H3zM10 2h3v2h-3z" fill="#f87171"/></svg></button>' +
+				'<button type="button" data-tact="mag" aria-pressed="' + !!tr.mag + '" title="' + (tr.mag ? "Magnetic layer: clips close up with no gaps (tap to turn off)" : "Make this layer magnetic: clips close up to the left with no gaps") + '"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 2h3v6a2 2 0 0 0 4 0V2h3v6a5 5 0 0 1-10 0z" fill="currentColor"/><path d="M3 2h3v2H3zM10 2h3v2h-3z" fill="#f87171"/></svg></button>' +
 				(canDel ? '<button type="button" data-tact="del" title="Delete this empty layer">&times;</button>' : "") + "</span>" + (h >= 70 && hasSnd ? '<span class="vd-tsub">' + (T.wave === "db" ? "dB scale" : "linear scale") + "</span>" : "") +
-				(h >= 52 && hasVsnd(p, tr) ? '<label class="vd-twh" title="How much of the video clips the sound covers: drag left for a thinner band (see the pictures better), right to cover the whole clip. Double-click: back to normal."><span aria-hidden="true">&#8597;</span><input type="range" min="15" max="100" step="5" value="' + (tr.wh || 60) + '" data-twh="' + tr.id + '" aria-label="Sound height over the video clips on ' + VE.esc(tr.name) + '"></label>' : "") + "</div><div class=\"vd-lane\">";
+				(h >= 52 && hasVsnd(p, tr) ? '<label class="vd-twh" title="How much of the video clips the sound covers: drag left for a thinner band (see the pictures better), right to cover the whole clip. Double-tap: back to normal."><span aria-hidden="true">&#8597;</span><input type="range" min="15" max="100" step="5" value="' + (tr.wh || 60) + '" data-twh="' + tr.id + '" aria-label="Sound height over the video clips on ' + VE.esc(tr.name) + '"></label>' : "") + "</div><div class=\"vd-lane\">";
 			V.onTrack(p, tr.id).forEach(function (c) {
 				var m = VE.media(c.media), x = c.start * VE.pps, w = Math.max(4, V.dur(c) * VE.pps), label = c.type === "text" ? (c.text && c.text.cap ? "CC  " + (c.text.s || "") : c.text && c.text.tm ? "\u23F1  " + V.titleStr(c, c.start) + (c.text.tm.mode === "down" ? " \u2192 0" : " \u2192") : "T  " + (c.text && c.text.s || "").split("\n")[0]) : V.isGroup(c) ? "\u25A3  " + (c.name || "Group") + " \u00B7 " + c.sub.clips.length + " clip" + (c.sub.clips.length === 1 ? "" : "s") : c.type === "shape" ? (c.shape && c.shape.k === "fx" ? "\u26A1  " : V.isBg(c) ? "\u2728  " : "\u25B2  ") + V.shapeName(c) + (c.shape && c.shape.k === "badge" ? " " + c.shape.n : "") : m && m.state !== "missing" ? (m.sc ? "\u2691 " + V.sectionAt(m.sc, m.s1, c.in + 0.03).n + " \u00B7 " : "") + m.name : "⚠ missing file (fix it in Media)";
 				var badges = (c.link ? "🔗 " : "") + (c.grp ? "📎 " : "") + (c.speed && c.speed !== 1 ? c.speed + "×  " : "") + (c.clean && c.clean.key ? "✓ clean  " : "") + (V.afxOn(c) ? "fx  " : "") + (c.mute ? "muted  " : "") + (c.type === "video" && c.noAudio ? "no sound  " : "");
-				html += '<div class="vd-clip vd-clip--' + c.type + (sel[c.id] ? " is-sel" : "") + (m && m.state === "missing" ? " is-missing" : "") + (c.grp ? " is-grp" : "") + '" data-id="' + c.id + '" style="left:' + x + "px;width:" + w + 'px" title="' + VE.esc(label) + " · " + V.short(V.dur(c)) + (V.isGroup(c) ? " · double-click to open it" : "") + (V.hasSource(c) ? " · from " + VE.esc(V.srcText(c, p.fps)) + " of the file" : "") + '">' +
+				html += '<div class="vd-clip vd-clip--' + c.type + (sel[c.id] ? " is-sel" : "") + (m && m.state === "missing" ? " is-missing" : "") + (c.grp ? " is-grp" : "") + '" data-id="' + c.id + '" style="left:' + x + "px;width:" + w + 'px" title="' + VE.esc(label) + " · " + V.short(V.dur(c)) + (V.isGroup(c) ? " · double-tap to open it" : "") + (V.hasSource(c) ? " · from " + VE.esc(V.srcText(c, p.fps)) + " of the file" : "") + '">' +
 					(c.xin > 0 ? '<i class="vd-xf" style="width:' + c.xin * VE.pps + 'px"></i>' : "") +
 					'<canvas class="vd-cc" data-h="' + (h - 4) + '"></canvas><span class="vd-cl">' + VE.esc(badges + label) + "</span>" + (V.hasSource(c) && w >= 150 && h >= 40 ? '<span class="vd-cst">' + VE.esc(V.srcText(c, p.fps)) + "</span>" : "") +
-					(V.isGroup(c) && w >= 46 ? '<button type="button" class="vd-gopen" data-gopen="' + c.id + '" title="Open this group to edit what is inside (or double-click it)">Open &#9656;</button>' : "") + (c.fin > 0 ? '<i class="vd-fade vd-fade--in" style="width:' + c.fin * VE.pps + 'px"></i>' : "") + (c.fout > 0 ? '<i class="vd-fade vd-fade--out" style="width:' + c.fout * VE.pps + 'px"></i>' : "") + animMarks(c, w) + busyMark(c) + "</div>";
+					(V.isGroup(c) && w >= 46 ? '<button type="button" class="vd-gopen" data-gopen="' + c.id + '" title="Open this group to edit what is inside (or double-tap it)">Open &#9656;</button>' : "") + (c.fin > 0 ? '<i class="vd-fade vd-fade--in" style="width:' + c.fin * VE.pps + 'px"></i>' : "") + (c.fout > 0 ? '<i class="vd-fade vd-fade--out" style="width:' + c.fout * VE.pps + 'px"></i>' : "") + animMarks(c, w) + busyMark(c) + "</div>";
 			});
-			html += '</div><i class="vd-rgrip" data-rgrip="' + tr.id + '" title="Drag the top edge to make this layer taller or shorter (double-click: normal height)"></i></div>';
+			html += '</div><i class="vd-rgrip" data-rgrip="' + tr.id + '" title="Drag the top edge to make this layer taller or shorter (double-tap: normal height)"></i></div>';
 		});
 		rows.innerHTML = html;
 		rows.querySelectorAll(".vd-clip").forEach(function (el) { paintClip(el, true); });
@@ -4650,7 +4650,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		if (!c.anims || c.type === "audio") return "";
 		return c.anims.map(function (a, i) {
 			var x = a.t * VE.pps, aw = Math.max(22, a.d * VE.pps), n = c.anims.length > 1 ? 2 : 1, dy = n > 1 ? (i % 2 ? 13 : -13) : 0; if (x + aw < 0 || x > w) return "";
-			return '<i class="vd-an-mk' + (VE.animSel === a.id ? " is-sel" : "") + '" data-aid="' + VE.esc(a.id) + '" style="left:' + x + "px;width:" + aw + "px;top:calc(50% - 11px + " + dy + 'px)" title="' + VE.esc(V.animName(a)) + " · " + (Math.round(a.d * 100) / 100) + ' s. Drag to move, drag an end to change its length, click to jump to its end (and select it: Delete removes just this animation)."><u></u><s></s><b></b></i>';
+			return '<i class="vd-an-mk' + (VE.animSel === a.id ? " is-sel" : "") + '" data-aid="' + VE.esc(a.id) + '" style="left:' + x + "px;width:" + aw + "px;top:calc(50% - 11px + " + dy + 'px)" title="' + VE.esc(V.animName(a)) + " · " + (Math.round(a.d * 100) / 100) + ' s. Drag to move, drag an end to change its length, tap to jump to its end (and select it: Delete removes just this animation)."><u></u><s></s><b></b></i>';
 		}).join("");
 	}
 	// the canvas only covers the part of the clip that is on screen (plus a screen on each side), drawn at real size: a long clip zoomed
@@ -4861,7 +4861,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		}
 		var c = V.clip(VE.P, clipEl.getAttribute("data-id")); if (!c) return;
 		// a second press on the same group within a moment opens it (the timeline redraws between the clicks, so the app's own
-		// double-click never arrives on the same element)
+		// double-tap never arrives on the same element)
 		var nowD = performance.now(), ld = T.lastDown;
 		T.lastDown = { id: c.id, at: nowD, x: e.clientX, y: e.clientY };
 		if (V.isGroup(c) && ld && ld.id === c.id && nowD - ld.at < 450 && Math.abs(ld.x - e.clientX) < 6 && Math.abs(ld.y - e.clientY) < 6 && !e.shiftKey && !e.ctrlKey && !e.metaKey) { T.lastDown = null; e.preventDefault(); VE.enterGroup(c.id); return; }
@@ -5167,9 +5167,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	VE.plainAac = plainAac;
 	// Safari / iPhone write the whole memory block behind a part of an array (15 MB of zeros after a short video, damage in a long one): give it exact copies
 	function exact(w) {
-		var write = w.write.bind(w);
-		w.write = function (x) { var d = x && x.data; return write(d && ArrayBuffer.isView(d) && d.byteLength !== d.buffer.byteLength ? { type: x.type, position: x.position, data: d.slice() } : x); };
-		return w;
+		return Object.create(w, { write: { value: function (x) { var d = x && x.data; return w.write(d && ArrayBuffer.isView(d) && d.byteLength !== d.buffer.byteLength ? { type: x.type, position: x.position, data: d.slice() } : x); } } });   // the stream itself stays as it is (the desktop app's is locked)
 	}
 	// Android's browser engine loses a decoded frame on a canvas as soon as a filled path (a title's box) is drawn over it: the clip was black behind the title
 	// in the exported file, though right in the preview. A copy of the frame in an ordinary canvas in memory stays. keep = where the canvas is kept (the reader).
@@ -5245,7 +5243,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		var hasSound = F.clips.some(function (c) { return VE.hasSound(c); }), aOk = false;
 		if (hasSound && window.AudioEncoder) { try { var as = await AudioEncoder.isConfigSupported({ codec: "mp4a.40.2", sampleRate: RATE, numberOfChannels: 2, bitrate: 192000 }); aOk = !!(as && as.supported); } catch (e) { aOk = false; } }
 		var writable = null, target;
-		if (o.handle) { writable = exact(await o.handle.createWritable()); target = new Mp4Muxer.FileSystemWritableFileStreamTarget(writable); } else target = new Mp4Muxer.ArrayBufferTarget();
+		if (o.handle) { writable = await o.handle.createWritable(); target = new Mp4Muxer.FileSystemWritableFileStreamTarget(exact(writable)); } else target = new Mp4Muxer.ArrayBufferTarget();
 		var mopt = { target: target, video: { codec: "avc", width: W, height: H }, fastStart: o.handle ? false : "in-memory", firstTimestampBehavior: "offset" };
 		if (Math.abs(fps - Math.round(fps)) < 1e-6) mopt.video.frameRate = Math.round(fps);
 		if (aOk) mopt.audio = { codec: "aac", numberOfChannels: 2, sampleRate: RATE };
@@ -5852,7 +5850,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	window.addEventListener("storage", function (e) { if (e.key === CLIPKEY) clipMem = null; });
 	VE.copy = function (quiet) {
 		var list = V.withLinks(VE.P, targets().map(function (c) { return c.id; })).map(function (id) { return V.clip(VE.P, id); }).filter(Boolean);
-		if (!list.length) { toast("Select a clip first (click it; Shift- or Ctrl/Cmd-click adds more)."); return false; }
+		if (!list.length) { toast("Select a clip first (tap it; Shift- or Ctrl/Cmd-click adds more)."); return false; }
 		var t0 = Math.min.apply(null, list.map(function (c) { return c.start; }));
 		clipMem = { t0: t0, at: Date.now(), clips: list.map(function (c) {
 			var tr = V.track(VE.P, c.track), kind = V.kindFor(c.type), same = VE.P.tracks.filter(function (t) { return t.kind === kind; });
@@ -6061,7 +6059,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 			sep();
 			it("Move up a layer", "Alt+↑", function () { VE.moveRow(-1); }); it("Move down a layer", "Alt+↓", function () { VE.moveRow(1); });
 			sep();
-			if (V.isGroup(c)) it("Open the group", "double-click", function () { VE.enterGroup(c.id); });
+			if (V.isGroup(c)) it("Open the group", "double-tap", function () { VE.enterGroup(c.id); });
 			if (!(sel.length === 1 && V.isGroup(c))) it(sel.length > 1 ? "Group these " + sel.length + " clips" : "Make a group of this clip", K + "G", function () { VE.groupSel(); });
 			if (sel.some(V.isGroup)) it("Ungroup", K + "Shift+G", function () { VE.ungroupSel(); });
 			if (V.isGroup(c)) it("Rename the group…", "", function () { var nm = window.prompt("Group name", c.name || "Group"); if (nm && nm.trim()) { c.name = nm.trim().slice(0, 60); VE.commit("Rename group"); } });
@@ -6170,7 +6168,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	function secSave(id, sc, s1, label) { var r = VE.root; r.sc = r.sc || {}; r.sc[id] = { sc: sc || [], s1: s1 || "" }; VE.commit(label); }
 	function secTime(t) { return V.tc(t + 0.04, VE.P.fps).replace(/;\d+$/, ""); }
 	VE.addSectionHere = function () {
-		var c = secClip(); if (!c) { toast(VE.P.clips.length ? "Put the playhead on a video or sound clip first: a section starts there." + (VE.P.clips.some(function (q) { return V.isGroup(q) && V.active(q, VE.t); }) ? " Open the group (double-click it) to add one inside it." : "") : "Add a video or sound to the timeline first."); return; }
+		var c = secClip(); if (!c) { toast(VE.P.clips.length ? "Put the playhead on a video or sound clip first: a section starts there." + (VE.P.clips.some(function (q) { return V.isGroup(q) && V.active(q, VE.t); }) ? " Open the group (double-tap it) to add one inside it." : "") : "Add a video or sound to the timeline first."); return; }
 		var m = VE.media(c.media), s = V.srcAt(c, VE.t), n = V.addSection(m.sc, s);
 		if (!n) { toast("A section starts here already."); return; }
 		var t = VE.t; secSave(m.id, n, m.s1, "Add section");
@@ -6247,13 +6245,13 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		if (!ids.length) { toast("Select a clip first."); return; }
 		V.removeClips(VE.P, ids, ripple); VE.sel = []; VE.commit(ripple ? "Ripple delete" : "Delete");
 	};
-	// group (Camtasia): the selected clips (and the sound linked to them) become one clip on one layer; double-click it to edit inside
+	// group (Camtasia): the selected clips (and the sound linked to them) become one clip on one layer; double-tap it to edit inside
 	VE.groupSel = function () {
 		var ids = V.withLinks(VE.P, targets().map(function (c) { return c.id; })).filter(function (id) { var c = V.clip(VE.P, id), tr = c && V.track(VE.P, c.track); return c && !(tr && tr.lock); });
 		if (!ids.length) { toast("Select the clips to group first (Shift- or Ctrl-click them, or drag a box round them), then group them."); return; }
 		var g = V.makeGroup(VE.P, ids, V.uid("g"), V.groupName(VE.root)); if (!g) return;
 		VE.sel = [g.id]; VE.commit("Group");
-		toast("Grouped " + ids.length + " clip" + (ids.length === 1 ? "" : "s") + " into " + g.name + ": one clip on one layer. Double-click it (or press Open) to edit what is inside. " + (/Mac|iP/.test(navigator.platform || "") ? "⌘" : "Ctrl+") + "Shift+G takes them out again.", 7000);
+		toast("Grouped " + ids.length + " clip" + (ids.length === 1 ? "" : "s") + " into " + g.name + ": one clip on one layer. Double-tap it (or press Open) to edit what is inside. " + (/Mac|iP/.test(navigator.platform || "") ? "⌘" : "Ctrl+") + "Shift+G takes them out again.", 7000);
 	};
 	VE.ungroupSel = function (list) {
 		var gs = (list || targets()).filter(V.isGroup); if (!gs.length) { toast("Select a group first."); return; }
@@ -7176,7 +7174,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		if (c.type === "text") {
 			var T = c.text;
 			if (T.tm) h += timerSec(c, T.tm);
-			else h += '<div class="vd-sec vd-txt"><b>Text</b><textarea id="vd-ttext" rows="4" aria-label="Title text">' + esc(T.s) + '</textarea><p class="vd-sub">Or double-click the title in the preview and type there. The white handles on its sides set the box width (where lines wrap), the top / bottom ones its height.</p>';
+			else h += '<div class="vd-sec vd-txt"><b>Text</b><textarea id="vd-ttext" rows="4" aria-label="Title text">' + esc(T.s) + '</textarea><p class="vd-sub">Or double-tap the title in the preview and type there. The white handles on its sides set the box width (where lines wrap), the top / bottom ones its height.</p>';
 			if (T.cap) h += '<label class="vd-f"><span>Caption look</span><select id="vd-ci-style">' + V.CAP_STYLES.map(function (q) { return '<option value="' + q[0] + '"' + (q[0] === T.cap.style ? " selected" : "") + ">" + esc(q[1]) + "</option>"; }).join("") + '</select></label>' +
 				((T.cap.style === "hl" || T.cap.style === "box") ? '<label class="vd-f"><span>Spoken word colour</span><input type="color" id="vd-ci-hl" value="' + esc(T.cap.hl || "#facc15") + '"></label>' : "") +
 				'<p class="vd-sub">A caption made from the speech: each word keeps its own time. Fixing spelling keeps the times; adding or removing words spreads them evenly. The Captions tab on the left changes all captions at once.</p>';
@@ -7600,7 +7598,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		}
 		var pill = $("vd-busyp");
 		if (!pill) {
-			pill = document.createElement("button"); pill.type = "button"; pill.className = "vd-busyp"; pill.id = "vd-busyp"; pill.hidden = true; pill.title = "Noise removal is running: click to see it";
+			pill = document.createElement("button"); pill.type = "button"; pill.className = "vd-busyp"; pill.id = "vd-busyp"; pill.hidden = true; pill.title = "Noise removal is running: tap to see it";
 			var sv = $("vd-saved"); sv.parentNode.insertBefore(pill, sv.nextSibling);
 			pill.onclick = function () { $("vd-job-show").click(); };
 		}
@@ -8476,7 +8474,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		// size grip in the bottom-right corner (like the Read Aloud player): drag = bigger / smaller, so the small text is easy to read
 		var sz = document.createElement("span"); sz.className = "vd-tpsize"; sz.id = "vd-tpsize"; sz.tabIndex = 0; sz.setAttribute("role", "slider");
 		sz.setAttribute("aria-label", "Size of the playback bar"); sz.setAttribute("aria-valuemin", "60"); sz.setAttribute("aria-valuemax", "250");
-		sz.title = "Drag to make this bar bigger or smaller (arrow keys too; double-click: normal size)"; bar.appendChild(sz);
+		sz.title = "Drag to make this bar bigger or smaller (arrow keys too; double-tap: normal size)"; bar.appendChild(sz);
 		function scl() { return Math.max(0.6, Math.min(2.5, +UI.tpScale || 1)); }
 		var wasFloat = null;
 		function place() {
@@ -8543,7 +8541,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 
 	/* ---------- bar size: the playback bar + timeline tools take a lot of height when you only want to watch and cut.
 	   0 Normal, 1 Compact (one thin row each, seek bar beside the time, icons only), 2 Minimal (timeline tools hidden, keys
-	   still work). Button / key B, double-click an empty part of a bar, or drag an empty part down (thinner) / up (taller). */
+	   still work). Button / key B, double-tap an empty part of a bar, or drag an empty part down (thinner) / up (taller). */
 	var BAR_NAMES = ["Normal", "Compact", "Minimal"];
 	function setBar(n, quiet) {
 		n = Math.max(0, Math.min(2, n | 0)); UI.bar = n; saveUI();
@@ -8613,7 +8611,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	});
 	$("vd-tgl-left").onclick = function () { UI.noLeft = !UI.noLeft; relayout(); };
 	$("vd-tgl-right").onclick = function () { UI.noRight = !UI.noRight; relayout(); };
-	// a draggable divider: get() = size now, set(v) = new size (px), step for the arrow keys, reset on double-click
+	// a draggable divider: get() = size now, set(v) = new size (px), step for the arrow keys, reset on double-tap
 	function grip(el, axis, get, set, reset) {
 		var d = null;
 		el.addEventListener("pointerdown", function (e) { if (e.button > 0) return; d = { p: axis === "x" ? e.clientX : e.clientY, v: get() }; el.setPointerCapture(e.pointerId); el.classList.add("is-on"); e.preventDefault(); });

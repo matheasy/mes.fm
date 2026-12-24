@@ -5167,9 +5167,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	VE.plainAac = plainAac;
 	// Safari / iPhone write the whole memory block behind a part of an array (15 MB of zeros after a short video, damage in a long one): give it exact copies
 	function exact(w) {
-		var write = w.write.bind(w);
-		w.write = function (x) { var d = x && x.data; return write(d && ArrayBuffer.isView(d) && d.byteLength !== d.buffer.byteLength ? { type: x.type, position: x.position, data: d.slice() } : x); };
-		return w;
+		return Object.create(w, { write: { value: function (x) { var d = x && x.data; return w.write(d && ArrayBuffer.isView(d) && d.byteLength !== d.buffer.byteLength ? { type: x.type, position: x.position, data: d.slice() } : x); } } });   // the stream itself stays as it is (the desktop app's is locked)
 	}
 	// Android's browser engine loses a decoded frame on a canvas as soon as a filled path (a title's box) is drawn over it: the clip was black behind the title
 	// in the exported file, though right in the preview. A copy of the frame in an ordinary canvas in memory stays. keep = where the canvas is kept (the reader).
@@ -5245,7 +5243,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		var hasSound = F.clips.some(function (c) { return VE.hasSound(c); }), aOk = false;
 		if (hasSound && window.AudioEncoder) { try { var as = await AudioEncoder.isConfigSupported({ codec: "mp4a.40.2", sampleRate: RATE, numberOfChannels: 2, bitrate: 192000 }); aOk = !!(as && as.supported); } catch (e) { aOk = false; } }
 		var writable = null, target;
-		if (o.handle) { writable = exact(await o.handle.createWritable()); target = new Mp4Muxer.FileSystemWritableFileStreamTarget(writable); } else target = new Mp4Muxer.ArrayBufferTarget();
+		if (o.handle) { writable = await o.handle.createWritable(); target = new Mp4Muxer.FileSystemWritableFileStreamTarget(exact(writable)); } else target = new Mp4Muxer.ArrayBufferTarget();
 		var mopt = { target: target, video: { codec: "avc", width: W, height: H }, fastStart: o.handle ? false : "in-memory", firstTimestampBehavior: "offset" };
 		if (Math.abs(fps - Math.round(fps)) < 1e-6) mopt.video.frameRate = Math.round(fps);
 		if (aOk) mopt.audio = { codec: "aac", numberOfChannels: 2, sampleRate: RATE };

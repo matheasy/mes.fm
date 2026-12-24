@@ -8,7 +8,7 @@
 	/* ---------- layout: on a small screen the library and the properties are sheets over the timeline ---------- */
 	var small = null;
 	function shape() {
-		var w = innerWidth, h = innerHeight, kb = root.classList.contains("kb"), s = w <= 900 || h <= 500; if (kb && small !== null) return;   // the keyboard makes the page low, not sideways
+		var w = innerWidth, h = innerHeight, kb = root.classList.contains("kb"), s = w <= 1100 || h <= 500; if (kb && small !== null) return;   // the keyboard makes the page low, not sideways
 		root.classList.toggle("ph", s); root.classList.toggle("ph-l", s && w > h && h <= 500);
 		if (s !== small) { small = s; if (s) { A.ui.noLeft = true; A.ui.noRight = true; delete A.ui.tlh; } else { A.ui.noLeft = false; A.ui.noRight = false; } }
 		A.relayout();

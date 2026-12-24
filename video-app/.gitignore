@@ -20,3 +20,4 @@ vendor-cache/
 www/vendor/ort/
 www/vendor/transformers/
 www/models/
+store/raw/
