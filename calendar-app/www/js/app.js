@@ -77,7 +77,7 @@
 		$("ed-h").textContent = isNew ? "New reminder" : "Change the reminder"; $("ed-title").value = it.title === "Reminder" && isNew ? "" : it.title; $("ed-date").value = it.t.slice(0, 10); $("ed-time").value = it.t.slice(11); $("ed-all").checked = !!it.all; $("ed-until").value = it.until; $("ed-url").value = it.u; $("ed-d").value = it.d;
 		if (![].some.call($("ed-len").options, function (o) { return +o.value === it.len; })) $("ed-len").add(new Option(it.len + " min", it.len)); $("ed-len").value = String(it.len); $("ed-own").hidden = true; zone(it.tz); reps(it.rep); $("ed-more").open = !!(it.u || it.d || (it.tz && it.tz !== CP.here())); var w = document.querySelector("#s-edit .mes-when__in"); if (w) { w.value = ""; w.dispatchEvent(new Event("input")); } leads(); say(); if (isNew && matchMedia("(hover:hover)").matches) $("ed-title").focus();
 	}
-	function make(o) { var t = soon(60), d = window.MESCalView && MESCalView.sel(), today = t[0]; o = o || {}; edit(Object.assign({ id: CP.newId(), title: "", t: (o.day || (tab === "cal" && d && d >= plus(today, 0) ? d : today)) + "T" + (tab === "cal" && d && d > today ? "09:00" : t[1].slice(0, 3) + "00"), tz: "", all: 0, rep: "", until: "", leads: [15, 0], len: 60, u: "", d: "", off: 0, added: Date.now() }, o), true); }
+	function make(o) { var t = soon(60), d = window.MESCalView && MESCalView.sel(), today = t[0]; o = o || {}; edit(Object.assign({ id: CP.newId(), title: "", t: (o.day || (tab === "cal" && d && d >= plus(today, 0) ? d : today)) + "T" + (tab === "cal" && d && d > today ? "09:00" : t[1].slice(0, 3) + "00"), tz: "", all: 0, rep: "", until: "", leads: [15, 0], len: 30, u: "", d: "", off: 0, added: Date.now() }, o), true); }
 	function reps(v) { var s = $("ed-rep"), t = RM.parseWall(wall()) ? wall() : CP.dayStr(CP.ofDn(0)) + "T09:00"; v = v == null ? s.value : v; s.innerHTML = CP.REPS.map(function (r) { return '<option value="' + r + '">' + esc(CP.repText({ rep: r, t: t, until: "" })) + "</option>"; }).join(""); s.value = v; $("ed-untilf").hidden = !v; }
 	function leads() {
 		var all = $("ed-all").checked, L = (all ? [0, 1440, 2880, 10080] : [0, 5, 15, 30, 60, 120, 1440]); if (all) draft.leads = draft.leads.filter(function (m) { return m % 1440 === 0; }); draft.leads.forEach(function (m) { if (L.indexOf(m) < 0) L.push(m); }); L.sort(function (a, b) { return a - b; });
@@ -86,12 +86,12 @@
 	}
 	function value() { var all = $("ed-all").checked, r = $("ed-rep").value; return CP.clean({ id: draft.id, added: draft.added, title: $("ed-title").value, t: wall(), tz: all ? "" : $("ed-tz").value, all: all, rep: r, until: r ? $("ed-until").value : "", leads: draft.leads, len: +$("ed-len").value, u: $("ed-url").value, d: $("ed-d").value }); }
 	function say() {
-		var it = value(), s = $("ed-say"); if (!it) { s.textContent = "Pick a date and a time."; return; } var n = CP.next(it, Date.now()); if (!n) { s.textContent = "That time has already passed."; return; }
+		var it = value(), s = $("ed-say"); if (!it) { s.textContent = "Pick a date and a time."; return; } var n = CP.next(it, Date.now()); if (!n || (!it.all && n.ms <= Date.now())) { s.textContent = "That time has already passed."; return; }
 		s.textContent = (it.rep ? "Next: " : "") + dateText(n.ms) + (it.all ? "" : ", " + clock(n.ms) + (it.tz && it.tz !== CP.here() ? " where you are" : "")) + (it.rep ? ". " + CP.repText(it) : "") + (it.leads.length ? "." : ". No alert is chosen.");
 	}
 	function saveEdit(e) {
 		e.preventDefault(); var it = value(); if (!it) { toast("Pick a date and a time first."); return; } if ($("ed-url").value.trim() && !it.u) { toast("That link does not look like a web address."); $("ed-more").open = true; return; }
-		if (!it.rep && !CP.next(it, Date.now()) && draft.isNew) { toast("That time has already passed."); return; }
+		var nx = CP.next(it, Date.now()); if (!it.rep && draft.isNew && (!nx || (!it.all && nx.ms <= Date.now()))) { toast("That time has already passed."); return; }
 		var old = byId(it.id); if (old) items[items.indexOf(old)] = it; else items.push(it); closeSheet(); changed(); toast(old ? "Changed" : "Saved: " + it.title); permission(it).then(replan);
 	}
 
@@ -148,10 +148,12 @@
 	$("ca-export").addEventListener("click", function () { save("MES Calendar reminders", items); }); $("ca-find").addEventListener("input", list); $("ca-form").addEventListener("submit", saveEdit);
 	["ed-date", "ed-time", "ed-tz", "ed-rep", "ed-until", "ed-all"].forEach(function (id) { $(id).addEventListener("change", function () { if (id === "ed-all") leads(); if (id !== "ed-until") reps(); say(); }); });
 	$("ed-ownb").addEventListener("click", function () { var m = Math.round(+$("ed-ownn").value * +$("ed-ownu").value); if (!(m > 0 && m <= 86400)) return toast("At most 60 days before."); if (draft.leads.indexOf(m) < 0) draft.leads.push(m); $("ed-own").hidden = true; leads(); say(); });
-	$("vw-edit").addEventListener("click", function () { var it = shown.it; closeSheet(); edit(it, false); }); $("vw-fill").addEventListener("click", function () { var on = $("s-view").classList.toggle("fill"); this.textContent = on ? "Leave" : "⤢ Fill window"; });
-	new MutationObserver(function () { if (!$("s-view").classList.contains("fill")) $("vw-fill").textContent = "⤢ Fill window"; }).observe($("s-view"), { attributes: true, attributeFilter: ["class"] });
+	$("vw-edit").addEventListener("click", function () { var it = shown.it; closeSheet(); edit(it, false); }); $("vw-fill").addEventListener("click", function () { var on = $("s-view").classList.toggle("fill"); this.textContent = on ? "Leave" : "Fill window"; });
+	new MutationObserver(function () { if (!$("s-view").classList.contains("fill")) $("vw-fill").textContent = "Fill window"; }).observe($("s-view"), { attributes: true, attributeFilter: ["class"] });
 	/* the day and the list beside (or under) the month */
-	function side(on) { root.classList.toggle("noside", !on); $("ca-sidebtn").setAttribute("aria-pressed", on ? "true" : "false"); put("mes-calendar-app:side", on ? "1" : "0"); } $("ca-sidebtn").addEventListener("click", function () { side(root.classList.contains("noside")); }); side(get("mes-calendar-app:side", "1") === "1");
+	/* with the side hidden, a pressed day opens as a sheet: the same card, moved */
+	function side(on) { var d = $("cl-daysec"); if (on) $("ca-side").insertBefore(d, $("ca-side").firstChild); else $("ca-daybox").appendChild(d); root.classList.toggle("noside", !on); $("ca-sidebtn").setAttribute("aria-pressed", on ? "true" : "false"); put("mes-calendar-app:side", on ? "1" : "0"); } $("ca-sidebtn").addEventListener("click", function () { side(root.classList.contains("noside")); }); side(get("mes-calendar-app:side", "1") === "1");
+	$("cl-main").addEventListener("click", function (e) { if (root.classList.contains("noside") && e.target.closest(".cl-grid [data-k]")) setTimeout(function () { sheet("day"); }, 0); });
 	$("ca-tabs").addEventListener("keydown", function (e) { var s = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key]; if (!s || !e.target.dataset.tab) return; e.preventDefault(); e.stopPropagation(); show(TABS[(TABS.indexOf(tab) + s + 3) % 3]); $("tab-" + tab).focus(); });
 	document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !document.querySelector(".ss-pop:popover-open") && back()) { e.preventDefault(); e.stopImmediatePropagation(); } else if ((e.key === "n" || e.key === "N") && !open && !e.metaKey && !e.ctrlKey && !e.altKey && !/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName || "")) { e.preventDefault(); make(); } }, true);
 	/* a new minute, a new day, coming back to the app */

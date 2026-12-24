@@ -47,6 +47,8 @@
 </div>
 <nav id="ca-tabs" role="tablist" aria-label="MES Calendar">{{TABS}}{{MENU}}</nav>
 
+<div class="ca-sheet" id="s-day" role="dialog" aria-label="Selected day"><div class="ca-in"><div class="ca-top"><b>Day</b><button type="button" class="ca-b" data-close>Done</button></div><div id="ca-daybox"></div></div></div>
+
 <div class="ca-sheet" id="s-jump" role="dialog" aria-label="Go to a date"><div class="ca-in"><div class="ca-top"><b>Go to a date</b><button type="button" class="ca-b" data-close>Done</button></div>
 	<div class="tu-row cl-jump"><div class="tu-field tu-field--sm"><label for="cl-jm">Month</label><select id="cl-jm" class="tu-select" data-native></select></div><div class="tu-field tu-field--sm"><label for="cl-jy">Year</label><input id="cl-jy" class="tu-input" type="number" min="1583" max="2500" step="1" inputmode="numeric"></div><div class="tu-field"><label for="cl-jd">Date</label><input id="cl-jd" class="tu-input" type="date"></div></div></div></div>
 
@@ -61,7 +63,7 @@
 	<div class="tu-chips" id="ed-quick"><button type="button" class="tu-chip" data-q="m15">In 15 min</button><button type="button" class="tu-chip" data-q="h1">In 1 hour</button><button type="button" class="tu-chip" data-q="d1">Tomorrow</button><button type="button" class="tu-chip" data-q="d7">In 1 week</button><button type="button" class="tu-chip" data-q="t09">9 AM</button><button type="button" class="tu-chip" data-q="t12">Noon</button><button type="button" class="tu-chip" data-q="t18">6 PM</button><button type="button" class="tu-chip" data-q="t21">9 PM</button></div>
 	<div class="tu-field"><span class="tu-label">Alert me</span><div class="tu-chips" id="ed-leads"></div>
 		<div class="ca-line" id="ed-own" hidden><input id="ed-ownn" class="tu-input" type="number" min="1" max="999" value="45" inputmode="numeric" aria-label="How long before"><select id="ed-ownu" class="tu-select" aria-label="Unit"><option value="1">minutes before</option><option value="60">hours before</option><option value="1440">days before</option></select><button type="button" class="ca-b" id="ed-ownb">Add</button></div></div>
-	<div class="tu-row"><div class="tu-field"><label for="ed-rep">Repeats</label><select id="ed-rep" class="tu-select"></select></div><div class="tu-field" id="ed-untilf" hidden><label for="ed-until">Until (empty = for ever)</label><input id="ed-until" class="tu-input" type="date"></div></div>
+	<div class="tu-row"><div class="tu-field"><label for="ed-rep">Repeats</label><select id="ed-rep" class="tu-select"></select></div><div class="tu-field" id="ed-untilf" hidden><label for="ed-until">Until (optional)</label><input id="ed-until" class="tu-input" type="date"></div></div>
 	<p class="tu-note" id="ed-say" aria-live="polite"></p>
 	<details class="cl-sec" id="ed-more"><summary><span class="cl-sec__t">Time zone, link, notes</span></summary>
 		<div class="tu-field" id="ed-tzf"><label for="ed-tz">Time zone of that time</label><select id="ed-tz" class="tu-select"></select></div>
@@ -70,7 +72,7 @@
 		<div class="tu-field" id="ed-lenf"><label for="ed-len">Length (for other calendars)</label><select id="ed-len" class="tu-select"><option value="15">15 min</option><option value="30">30 min</option><option value="60">1 hour</option><option value="90">1.5 hours</option><option value="120">2 hours</option><option value="180">3 hours</option><option value="240">4 hours</option><option value="480">8 hours</option></select></div>
 	</details></form></div>
 
-<div class="ca-sheet" id="s-view" role="dialog" aria-label="Reminder"><div class="ca-in"><div class="ca-top"><button type="button" class="ca-b" data-close>Close</button><span class="ca-gap"></span><button type="button" class="ca-b" id="vw-fill">⤢ Fill window</button><button type="button" class="ca-b" id="vw-edit">Edit</button></div><div id="ca-view"></div></div></div>
+<div class="ca-sheet" id="s-view" role="dialog" aria-label="Reminder"><div class="ca-in"><div class="ca-top"><button type="button" class="ca-b" data-close>Close</button><span class="ca-gap"></span><button type="button" class="ca-b" id="vw-fill">Fill window</button><button type="button" class="ca-b" id="vw-edit">Edit</button></div><div id="ca-view"></div></div></div>
 
 <div class="ca-sheet" id="s-link" role="dialog" aria-label="Open a reminder link"><form class="ca-in" id="ca-lform"><div class="ca-top"><button type="button" class="ca-b" data-close>Cancel</button><b>Open a reminder link</b><button type="submit" class="ca-b ca-p">Open</button></div>
 	<div class="tu-field"><label for="ln-in">Paste the link or the whole message</label><textarea id="ln-in" class="tu-input" rows="3" placeholder="https://mes.fm/r/…"></textarea></div><p class="tu-note" id="ln-msg" role="status">Links look like mes.fm/r/abc1234 or mes.fm/reminder?title=…</p></form></div>

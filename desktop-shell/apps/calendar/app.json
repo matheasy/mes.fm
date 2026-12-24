@@ -1,0 +1,15 @@
+{
+ "id": "calendar", "appId": "fm.mes.calendar", "name": "MES Calendar", "file": "MES-Calendar", "version": "1.0.0", "web": "https://mes.fm/calendar",
+ "desc": "A calendar with holidays, moon phases and eclipses, and reminders that alert you.",
+ "category": "public.app-category.productivity", "msIdentity": "MathEasySolutions.MESCalendar", "about": "Your reminders stay on this computer.",
+ "docs": "none", "types": [], "anyFile": false, "print": false, "steady": true, "permissions": [],
+ "tray": {"timers": false, "mini": false, "told": "It stays there so your reminders can alert you. Quit it from there too.",
+  "quit": {"message": "Quit MES Calendar?", "detail": "Reminders can't alert you while MES Calendar is not running. What you miss is shown when you open it again.\n\nIt can stay in the background with its window closed instead."}},
+ "window": {"width": 1240, "height": 840},
+ "menu": {
+  "file": [{"label": "New Reminder…", "cmd": "new", "key": "CmdOrCtrl+N", "always": true}, {"label": "Open a Reminder Link…", "cmd": "link", "key": "CmdOrCtrl+L", "always": true}, "-", {"label": "Export Reminders (.ics)…", "cmd": "export", "key": "CmdOrCtrl+E", "always": true}],
+  "view": [{"label": "Calendar", "cmd": "tab-cal", "key": "CmdOrCtrl+1", "always": true}, {"label": "Reminders", "cmd": "tab-rem", "key": "CmdOrCtrl+2", "always": true}, {"label": "Date Calculator", "cmd": "tab-dates", "key": "CmdOrCtrl+3", "always": true}, "-", {"label": "Show or Hide the Day and the List", "cmd": "side", "key": "CmdOrCtrl+Alt+O", "always": true}],
+  "more": [{"label": "Calendar", "items": [{"label": "Today", "cmd": "today", "key": "CmdOrCtrl+T", "always": true}, {"label": "Next", "cmd": "next", "key": "CmdOrCtrl+Right", "always": true}, {"label": "Previous", "cmd": "prev", "key": "CmdOrCtrl+Left", "always": true}, "-", {"label": "Month", "cmd": "month", "always": true}, {"label": "Year", "cmd": "year", "always": true}, "-", {"label": "What to Show…", "cmd": "show", "always": true}, {"label": "Go to a Date…", "cmd": "goto", "key": "CmdOrCtrl+G", "always": true}]}],
+  "help": [{"label": "How It Works", "cmd": "help", "always": true}, {"label": "Calendar on mes.fm", "url": "https://mes.fm/calendar"}, {"label": "Reminders on mes.fm", "url": "https://mes.fm/reminder"}, {"label": "More MES Apps", "url": "https://mes.fm/all"}]
+ }
+}

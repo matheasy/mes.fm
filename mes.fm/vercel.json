@@ -856,6 +856,7 @@
     { "source": "/assets/:path*", "destination": "https://mes-fm-crypto.vercel.app/finance/assets/:path*" }
   ],
   "headers": [
+    { "source": "/.well-known/apple-app-site-association", "headers": [{ "key": "Content-Type", "value": "application/json" }] },
     { "source": "/apps/latest.json", "headers": [{ "key": "Access-Control-Allow-Origin", "value": "*" }, { "key": "Cache-Control", "value": "public, max-age=300" }] },
     { "source": "/v/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },
     { "source": "/p/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] },
