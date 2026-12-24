@@ -1,0 +1,52 @@
+	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<div class="tu ph" id="ig">
+		<p class="ph-lead">A gas is a crowd of tiny molecules that never stop moving. Each time one hits a wall it gives a small push, and all the pushes together are the <b>pressure</b>. Drag the <b>piston</b> to squeeze the gas, or drag the <b>thermometer</b> to heat it.</p>
+		<div class="ph-chips" id="ig-ex" role="group" aria-label="Examples"></div>
+		<div class="ph-wrap" data-mes-free="1" id="ig-wrap">
+			<div class="ph-stage"><canvas id="ig-c" tabindex="0" role="img" aria-label="Molecules in a cylinder with a piston, a thermometer and a pressure gauge. Drag the piston to change the volume and the thermometer to change the temperature. Keys: left and right move the piston, up and down change the temperature, space pauses."></canvas>
+				<div class="ph-views"><button type="button" id="ig-play" aria-label="Pause">❚❚</button><button type="button" id="ig-trail" aria-pressed="false" title="Follow one molecule">Follow one</button><span class="ph-sp"></span><button type="button" id="ig-full" title="Full screen" aria-label="Full screen">⛶</button></div></div>
+			<div class="ph-cards" id="ig-cards"></div>
+			<div class="ph-warn ph-info" id="ig-say" role="status"></div>
+		</div>
+		<div class="tu-card">
+			<input type="hidden"><span class="tu-label">What stays the same</span>
+			<div class="ph-chips" id="ig-mode" role="group" aria-label="What stays the same"></div>
+			<span class="tu-label">Gas</span>
+			<div class="ph-chips" id="ig-gas" role="group" aria-label="Gas"></div>
+		</div>
+		<div class="tu-card">
+			<input type="hidden"><div class="ph-grid" id="ig-f"></div>
+			<div class="ph-run" style="padding:0.5em 0 0;border:0"><button type="button" class="tu-btn tu-btn--primary" id="ig-mark">Start from here</button><button type="button" class="tu-btn" id="ig-link">Copy link</button><button type="button" class="tu-btn" id="ig-reset">Reset</button></div>
+		</div>
+		<h2>Worked out with your numbers</h2>
+		<div class="ph-two" data-masonry>
+			<div class="tu-card"><h3>Graph</h3><div class="ph-chips" id="ig-gsel" role="group" aria-label="Graph"></div><div class="ph-plot"><canvas id="ig-g" role="img" aria-label="Graph of the gas"></canvas></div><p class="tu-note" id="ig-gn"></p></div>
+			<div class="tu-card" id="ig-work"></div>
+			<div class="tu-card" id="ig-ba"></div>
+			<div class="tu-card" id="ig-quiz"></div>
+		</div>
+		<div class="tu-seo">
+			<h2>The gas laws in plain words</h2>
+			<ul>
+				<li><b>Boyle's law.</b> Squeeze a gas into half the space at the same temperature and the pressure doubles. The molecules hit the walls twice as often.</li>
+				<li><b>Charles's law.</b> Heat a gas that is free to push a piston and it takes up more room.</li>
+				<li><b>Pressure law.</b> Heat a gas in a locked box and the pressure goes up. The molecules hit harder and more often.</li>
+			</ul>
+			<div class="ph-eq" role="math" aria-label="Key equations">
+				<div><span class="ph-eq__n">ideal gas</span> <span class="ph-eq__f mes-tex">\(\displaystyle pV = nRT\)</span></div>
+				<div><span class="ph-eq__n">same gas, before and after</span> <span class="ph-eq__f mes-tex">\(\displaystyle \frac{p_1V_1}{T_1} = \frac{p_2V_2}{T_2}\)</span></div>
+				<div><span class="ph-eq__n">from the molecules</span> <span class="ph-eq__f mes-tex">\(\displaystyle pV = \tfrac13 N m\,\overline{c^2}\)</span></div>
+				<div><span class="ph-eq__n">energy of one molecule</span> <span class="ph-eq__f mes-tex">\(\displaystyle \tfrac12 m\,\overline{c^2} = \tfrac32 k T\)</span></div>
+				<div><span class="ph-eq__n">no heat in or out</span> <span class="ph-eq__f mes-tex">\(\displaystyle pV^{\gamma} = \text{constant}\)</span></div>
+			</div>
+			<p>Here T is always in <b>kelvin</b>: add 273.15 to the temperature in °C. R = 8.314 J/(mol K), n is the amount in moles, and one mole is 6.02 × 10²³ molecules.</p>
+			<h3>Questions</h3>
+			<h4>Why must I use kelvin?</h4><p>Because 0 K is the point where an ideal gas would have no pressure at all. Going from 10 °C to 20 °C does not double anything: it is only 283 K to 293 K. The Pressure and temperature graph shows the straight line reaching zero at −273 °C.</p>
+			<h4>Why does a bicycle pump get hot?</h4><p>You push the piston in fast, so heat has no time to leave. The moving piston hits the molecules and speeds them up. Choose "No heat in or out" and squeeze to see it.</p>
+			<h4>Do heavy molecules move slower?</h4><p>Yes. At the same temperature all gases have the same average energy, so heavy molecules must be slower. Helium moves about 3.3 times faster than carbon dioxide.</p>
+			<h4>When is a real gas not ideal?</h4><p>At very high pressure or close to the point where it turns to liquid. Then the size of the molecules and the pull between them matter. At room conditions the error for air is well under 1 %.</p>
+			<h4>What is exact here and what is simplified?</h4><p>The numbers come from pV = nRT. The dots are a flat (2D) model with far fewer and much larger molecules than a real gas, with real collisions. The needle of the gauge shakes because it counts their actual hits on the walls. The size of the dots, which would make it read too high, is corrected for. After each change the speeds are set to the new temperature.</p>
+			<p>More: <a href="/school-physics">School Physics</a> · <a href="/fluid-simulator">Fluid Simulator</a> · <a href="/how-a-car-works">How a Car Works</a> · <a href="/unit-conversion">Unit Converter</a></p>
+		</div>
+		<script src="/main_js/mes-math.js" defer></script>
+	</div>

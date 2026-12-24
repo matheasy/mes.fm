@@ -79,6 +79,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `grounding-rod-simulator.md`: Ground Rod & Earthing Simulator
 - `gta.md`: MES GTA 6 Hub; GTA 6 community map; GTA 6 map: Hive; GTA 6 map: finds, notes, private markers, known places, clusters
 - `gyroscope-simulator.md`: Gyroscope & Spinning Top Simulator
+- `half-life-simulator.md`: Half-Life Simulator
 - `hand-anatomy.md`: MES How Your Hand Works
 - `hands.md`: Illuminati Hand Signs Database
 - `health-calculators.md`: BMR Calculator; Body Fat Calculator; Macro Calculator; Ideal Weight / Water Intake / TDEE; Heart Rate Zones / Waist-to-Hip / Running Pace / Protein Intake; Calories Burned / Sleep; Protein Intake: eating style; One-Rep Max / Body Surface Area / Pregnancy Calories; Health & everyday tools, 2026-10-14
@@ -91,6 +92,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `hubs-build-mjs.md`: `build.mjs` pages: never rebuild without diffing first
 - `hubs.md`: MES Science sections; PizzaGate hub; Debunking the "Debunkers" mirror; MES Experiments hub; MES Anti-Gravity hub; MES Free Energy hub + cross-hub tiles; Cross-hub tiles trimmed; MH370 Posts; Hub pages: Standard | Wide | Theatre, Wide default, sidebar in Standar; YouTube hubs; MES Truth YouTube; Filt...
 - `hutchison-effect-simulator.md`: Hutchison Effect Simulator; Hutchison Effect Simulator round 2
+- `ideal-gas-simulator.md`: Ideal Gas Simulator
 - `image-converter.md`: Bulk Image Converter
 - `inflationcalculator.md`: Inflation Calculator 2.0
 - `installs.md`: MES App Installs; mes.fm/installs credentials (set up 2026-11-01); Desktop downloads on /installs + Instagram on /dashboard
@@ -227,6 +229,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `space-shuttle-simulator.md`: MES Space Shuttle Simulator
 - `speedreader.md`: Speed Reader 2.0; Speed Reader saved texts; Voices that don't speak
 - `spin-simulator.md`: Spin & Angular Momentum Simulator
+- `standing-wave-simulator.md`: Standing Wave Simulator
 - `stats.md`: Stats: per-page chart lines; Stats icon dark-mode fringe; Stats 24-hour note; Do Google Ads visitors come back?
 - `storage.md`: MES Storage Analyzer; Storage Analyzer: whole computer + browsers; Browser Storage & Memory
 - `stream-chat.md`: MES Stream Chat

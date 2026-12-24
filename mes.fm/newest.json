@@ -2,6 +2,30 @@
  "generated": "2026-12-23",
  "calculators": [
   {
+   "href": "/standing-wave-simulator",
+   "title": "Standing Wave Simulator",
+   "icon": "/img/standing-wave-simulator-logo.png",
+   "desc": "Shake a string or the air in a pipe, find the harmonics with their nodes and antinodes, and hear the notes.",
+   "added": "2026-12-23",
+   "kind": "calculator"
+  },
+  {
+   "href": "/half-life-simulator",
+   "title": "Half-Life Simulator",
+   "icon": "/img/half-life-simulator-logo.png",
+   "desc": "Watch unstable nuclei decay at random beside the decay curve. Pick real isotopes, and work out what is left, the activity or the age.",
+   "added": "2026-12-23",
+   "kind": "calculator"
+  },
+  {
+   "href": "/ideal-gas-simulator",
+   "title": "Ideal Gas Simulator",
+   "icon": "/img/ideal-gas-simulator-logo.png",
+   "desc": "Push a piston, heat the gas and watch the molecules and the pressure gauge. Boyle's and Charles's laws and pV = nRT, worked out.",
+   "added": "2026-12-23",
+   "kind": "calculator"
+  },
+  {
    "href": "/lens-mirror-simulator",
    "title": "Lens & Mirror Simulator",
    "icon": "/img/lens-mirror-simulator-logo.png",
@@ -71,30 +95,6 @@
    "icon": "/img/luders-bands-logo.png",
    "desc": "Pull a mild steel bar and watch the yield band run along it at 55° while the force stays flat. Notches, machine stiffness, strain ageing.",
    "added": "2026-11-10",
-   "kind": "calculator"
-  },
-  {
-   "href": "/primes",
-   "title": "Prime Numbers",
-   "icon": "/img/primes-logo.png",
-   "desc": "Is it prime? Prime factors, divisors, coprime, GCD and LCM, the sieve and the prime spiral.",
-   "added": "2026-11-10",
-   "kind": "calculator"
-  },
-  {
-   "href": "/quantum-calculator",
-   "title": "Quantum Calculators",
-   "icon": "/img/quantum-logo.png",
-   "desc": "de Broglie wavelength, photon energy, the uncertainty principle, tunnelling probability, particle in a box, the Bohr model, Compton shift and blackbody radiation, with every formula shown.",
-   "added": "2026-11-10",
-   "kind": "calculator"
-  },
-  {
-   "href": "/relative-speed-calculator",
-   "title": "Relative Speed & Strength Calculator",
-   "icon": "/img/relative-speed-calculator-logo.png",
-   "desc": "Animal speeds (running, flying, swimming), strength, jumps and falls scaled to human size.",
-   "added": "2026-11-07",
    "kind": "calculator"
   }
  ],
@@ -198,6 +198,30 @@
  ],
  "latest": [
   {
+   "href": "/standing-wave-simulator",
+   "title": "Standing Wave Simulator",
+   "icon": "/img/standing-wave-simulator-logo.png",
+   "desc": "Shake a string or the air in a pipe, find the harmonics with their nodes and antinodes, and hear the notes.",
+   "added": "2026-12-23",
+   "kind": "calculator"
+  },
+  {
+   "href": "/half-life-simulator",
+   "title": "Half-Life Simulator",
+   "icon": "/img/half-life-simulator-logo.png",
+   "desc": "Watch unstable nuclei decay at random beside the decay curve. Pick real isotopes, and work out what is left, the activity or the age.",
+   "added": "2026-12-23",
+   "kind": "calculator"
+  },
+  {
+   "href": "/ideal-gas-simulator",
+   "title": "Ideal Gas Simulator",
+   "icon": "/img/ideal-gas-simulator-logo.png",
+   "desc": "Push a piston, heat the gas and watch the molecules and the pressure gauge. Boyle's and Charles's laws and pV = nRT, worked out.",
+   "added": "2026-12-23",
+   "kind": "calculator"
+  },
+  {
    "href": "/avatar",
    "title": "Avatar Maker",
    "icon": "/img/avatar-logo.png",
@@ -234,30 +258,6 @@
    "title": "Hooke's Law & Springs Simulator",
    "icon": "/img/hookes-law-simulator-logo.png",
    "desc": "Hang masses on springs in series and parallel, plot force against extension, find the elastic limit, then let go and time the bounce.",
-   "added": "2026-12-23",
-   "kind": "calculator"
-  },
-  {
-   "href": "/plants",
-   "title": "Plant Care",
-   "icon": "/img/plants-logo.png",
-   "desc": "See which house plants to check today, look up 64 plants with light, water and pet safety, and find out from pictures what is wrong with a sick one.",
-   "added": "2026-12-23",
-   "kind": "tool"
-  },
-  {
-   "href": "/circuit-simulator",
-   "title": "Circuit Simulator",
-   "icon": "/img/circuit-simulator-logo.png",
-   "desc": "Drag batteries, bulbs, resistors, switches and meters onto a board, join them with wires and watch the current flow. Every voltage and current shown.",
-   "added": "2026-12-23",
-   "kind": "calculator"
-  },
-  {
-   "href": "/projectile-motion-simulator",
-   "title": "Projectile Motion Simulator",
-   "icon": "/img/projectile-motion-simulator-logo.png",
-   "desc": "Drag an arrow to throw a ball. Range, height and time worked out step by step, with or without air, on Earth, the Moon or Mars.",
    "added": "2026-12-23",
    "kind": "calculator"
   }
