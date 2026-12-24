@@ -17,7 +17,7 @@ html.kb #pa-tools{display:none;}
 {{R}} #pa-show{display:none;position:absolute;right:10px;top:10px;z-index:40;background:#000a !important;border:1px solid #fff5 !important;} {{R}}.pa-clean :is(#pa-bar,#pa-tools,.pa-hide){display:none !important;} {{R}}.pa-clean #pa-show{display:inline-flex;}
 @media (max-width:389px){{{R}} .pa-b{min-width:38px;padding:0 6px;}{{R}} .pa-t{min-width:54px;}{{R}} .pa-b.p{padding:0 10px;}}
 @media (max-height:520px){
-	:root{--pa-t:42px;} {{R}}{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;}
+	:root{--pa-t:42px;} {{R}}{display:grid !important;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;}
 	#pa-bar{grid-column:1/-1;grid-row:1;} #pa-tools{grid-column:1;grid-row:3/5;flex-direction:column;overflow-x:hidden;overflow-y:auto;border-top:0;border-right:1px solid var(--b-line);}
 	{{R}} .pa-b{height:38px;} {{R}} .pa-t{height:46px;} {{R}} .pa-sep{width:auto;height:1px;margin:3px 8px;}
 }

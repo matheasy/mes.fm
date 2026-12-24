@@ -29,7 +29,7 @@
 	function shaped() { var r = $("dr-stage").getBoundingClientRect(), w = 1400, h = 1400; if (r.width > 60 && r.height > 60) { if (r.width < r.height) w = Math.round(1400 * r.width / r.height); else h = Math.round(1400 * r.height / r.width); } return [Math.max(600, w), Math.max(600, h)]; }
 	function fresh() { side(false); A.newDoc("blank"); shape(); A.setTool("brush"); }
 	function shape() { var z = shaped(), d = A.doc; d.w = z[0]; d.h = z[1]; A.setDoc(d, true); }
-	function onPhoto(f) { A.newDoc("blank", String(f.name || "Photo").replace(/\.[^.]+$/, "")); A.addImage(f, null, { page: true, max: 3072 }).then(function (r) { if (r && r.k < 1) A.toast("The photo was made smaller to fit this device: " + A.doc.w + " × " + A.doc.h + " instead of " + r.w + " × " + r.h); }); }
+	function onPhoto(f) { A.newDoc("blank", String(f.name || "Photo").replace(/\.[^.]+$/, "")); A.addImage(f, null, { page: true, max: 3072 }).then(function (r) { if (r && r.k < 1) A.toast("The photo was made smaller to fit this device: " + A.doc.w + " × " + A.doc.h + " pixels"); }); }
 	A.newClick = function () { fresh(); return true; }; $("pa-m-new").onclick = fresh; $("pa-m-mine").onclick = function () { side(true, "mine"); }; $("pa-m-tpl").onclick = function () { side(true, "tpl"); };
 
 	/* ---------- tools: the page's own row, in the order of a phone, with names ---------- */

@@ -30,9 +30,9 @@ A = {
 }
 PIC = dict(files=False, mime=["image/*"], mic="iOS asks for this only if you record a video in the file picker. %s does not use the sound.")
 A["photo"] = dict(PIC, name="MES Photo Editor", own=("fm.mes.photo.mesproj", "MES Photo project", ["mesproj"]),
-                  ios=[("MES Photo project", "Owner", ["fm.mes.photo.mesproj"]), ("Picture", "Alternate", ["public.image", "com.adobe.photoshop-image", "org.gimp.xcf"])], mime=["image/*", "application/x-photoshop", "application/photoshop"],
+                  ios=[("MES Photo project", "Owner", ["fm.mes.photo.mesproj"]), ("Picture", "Alternate", ["public.image", "com.adobe.photoshop-image", "org.gimp.xcf"])], mime=["image/*", "application/x-photoshop", "application/photoshop", "application/octet-stream"],
                   cam="MES Photo Editor uses the camera only when you choose to take a photo. The picture stays on this device.", photos="MES Photo Editor saves your edited picture into Photos when you tap Save to Photos.")
-A["draw"] = dict(PIC, name="MES Draw", own=("fm.mes.draw.mesdraw", "MES Draw picture", ["mesdraw"]),
+A["draw"] = dict(PIC, mime=["image/*", "application/octet-stream", "application/json"], name="MES Draw", own=("fm.mes.draw.mesdraw", "MES Draw picture", ["mesdraw"]),
                  ios=[("MES Draw picture", "Owner", ["fm.mes.draw.mesdraw"]), ("Picture", "Alternate", ["public.image"])],
                  cam="MES Draw uses the camera only when you choose to take a photo to draw on. The picture stays on this device.", photos="MES Draw saves your drawing into Photos when you tap Save to Photos.")
 CAM = "iOS asks for this only if you pick \u201cTake Photo\u201d in the file picker to add a picture. %s keeps it on this device."

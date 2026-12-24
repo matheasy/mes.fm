@@ -1206,7 +1206,7 @@ var MESPixel = (function () {
 		var c = mk(Math.max(1, Math.floor(w * s)), Math.max(1, Math.floor(h * s))), x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(src, 0, 0, c.width, c.height); if (src.close) src.close(); return { src: c, w: c.width, h: c.height, scaled: true, w0: w, h0: h };
 	};
 	function mp(w, h) { var v = w * h / 1e6; return v >= 10 ? Math.round(v) : v.toFixed(1); }
-	PE.scaledNote = function (f) { return PE.SMALLDEV ? "This picture has " + mp(f.w0, f.h0) + " megapixels (" + f.w0 + " × " + f.h0 + "). A phone or tablet can safely edit about " + mp(PE.MAXAREA, 1) + ", so it is opened at " + f.w + " × " + f.h + ". Your original file is not changed." : "Very large image: scaled down to " + f.w + " × " + f.h + " to fit the browser"; };
+	PE.scaledNote = function (f) { return PE.SMALLDEV ? "This picture is larger than a phone or tablet can safely edit (about " + mp(PE.MAXAREA, 1) + " megapixels), so it is opened at " + f.w + " × " + f.h + ". Your original file is not changed." : "Very large image: scaled down to " + f.w + " × " + f.h + " to fit the browser"; };
 
 	function mk(w, h) { var c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }
 	function clone(c) { var n = mk(c.width, c.height); n.getContext("2d").drawImage(c, 0, 0); return n; }

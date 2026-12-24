@@ -17,8 +17,10 @@
 	btn("pa-full", ic(I.full), "Only the picture", function () { clean(true); }, "need"); btn("pa-more", ic(I.more), "All commands", function () { commands(); }); var bl = btn("pa-layers", ic(I.layers), "Layers, colours, history", function () { side(root.classList.contains("pa-side") ? "" : "layers"); }, "need"); btn("pa-save", "Save", "Save or share", function () { save(); }, "p need");
 	var show = mk("button", "pa-b", ic(I.full)); show.id = "pa-show"; show.setAttribute("aria-label", "Show the tools"); show.onclick = function () { clean(false); }; root.appendChild(show);
 	function clean(on) { root.classList.toggle("pa-clean", on); if (on) setTimeout(function () { PE.fitScreen(); }, 80); }
+	function project() { return PE.projectBlob().then(function (b) { window.MESAppSave(b, (PE.doc.name || "picture").replace(/[\\/:*?"<>|]+/g, "-") + ".mesproj"); PE.dirty = false; }).catch(function (e) { PE.toast("Could not save the project: " + ((e && e.message) || e)); }); }
+	PE.saveProject = PE.saveProjectAs = project;
 	function save() {
-		sheet("Save “" + (PE.doc.name || "picture") + "”", [["Picture (PNG, JPEG, WebP…)", function () { PE.dlgExport(); }], ["Project: keeps every layer", function () { PE.saveProject(); }], ["Photoshop file (PSD)", function () { PE.psdBlob().then(function (r) { window.MESAppSave(r.blob, (PE.doc.name || "picture").replace(/\.[^.]+$/, "") + ".psd"); }).catch(function (e) { PE.toast("Could not save: " + (e && e.message || e)); }); }]]);
+		sheet("Save “" + (PE.doc.name || "picture") + "”", [["Picture (PNG, JPEG, WebP…)", function () { PE.dlgExport(); }], ["Project: keeps every layer", project], ["Photoshop file (PSD)", function () { PE.psdBlob().then(function (r) { window.MESAppSave(r.blob, (PE.doc.name || "picture").replace(/\.[^.]+$/, "") + ".psd"); }).catch(function (e) { PE.toast("Could not save: " + (e && e.message || e)); }); }]]);
 	}
 
 	/* ---------- tools ---------- */

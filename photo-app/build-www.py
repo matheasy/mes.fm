@@ -53,7 +53,7 @@ def main():
         shutil.copy(O.SITE / src, www / dst)
     shutil.copy(APP / "phone.js", www / "js" / "phone.js")
     before = ("window.MESPhotoAI=%s;window.__mesCloudLeaving=true;"
-              'window.MESAPP={name:"MES Photo Editor",folder:"MES Photo Editor",input:"pe-file",open:function(f){return window.MESPhotoApp.open(f)},back:function(){return window.MESPhotoApp.back()},pencil:function(){window.MESPhotoApp.pencil()}};') % json.dumps({"local": B.LOCAL_MODELS})
+              'window.MESAPP={dark:true,name:"MES Photo Editor",folder:"MES Photo Editor",input:"pe-file",open:function(f){return window.MESPhotoApp.open(f)},back:function(){return window.MESPhotoApp.back()},pencil:function(){window.MESPhotoApp.pencil()}};') % json.dumps({"local": B.LOCAL_MODELS})
     O.finish(APP, CFG, O.page(CFG, css, tool, O.bars(www, "#pe") + (APP / "phone.css").read_text(encoding="utf-8"), before, ["native.js", "key-names.js", "cloud-files.js", "vfx.js", "photo.js", "photo-ai.js", "bars.js", "phone.js"]))
 
 

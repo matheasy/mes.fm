@@ -947,7 +947,7 @@ html.kb #pa-tools{display:none;}
 #pe #pa-show{display:none;position:absolute;right:10px;top:10px;z-index:40;background:#000a !important;border:1px solid #fff5 !important;} #pe.pa-clean :is(#pa-bar,#pa-tools,.pa-hide){display:none !important;} #pe.pa-clean #pa-show{display:inline-flex;}
 @media (max-width:389px){#pe .pa-b{min-width:38px;padding:0 6px;}#pe .pa-t{min-width:54px;}#pe .pa-b.p{padding:0 10px;}}
 @media (max-height:520px){
-	:root{--pa-t:42px;} #pe{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;}
+	:root{--pa-t:42px;} #pe{display:grid !important;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;}
 	#pa-bar{grid-column:1/-1;grid-row:1;} #pa-tools{grid-column:1;grid-row:3/5;flex-direction:column;overflow-x:hidden;overflow-y:auto;border-top:0;border-right:1px solid var(--b-line);}
 	#pe .pa-b{height:38px;} #pe .pa-t{height:46px;} #pe .pa-sep{width:auto;height:1px;margin:3px 8px;}
 }
@@ -1088,7 +1088,7 @@ html.kb #pa-tools{display:none;}
   <a href="https://mes.fm/privacy-policy#photo-app" target="_blank" rel="noopener">Privacy Policy</a>
   <p><b>Your pictures stay on this device.</b> They are opened, changed and saved here. Nothing is uploaded. No account, no ads, no tracking.</p>
 </nav>
-<script>window.MESPhotoAI={"local": {"https://huggingface.co/Xenova/modnet/resolve/main/onnx/model_uint8.onnx": "/models/modnet.onnx", "https://huggingface.co/CoderViking/realesr-general-x4v3-onnx/resolve/main/realesr-general-x4v3.onnx": "/models/realesr-general-x4v3.onnx"}};window.__mesCloudLeaving=true;window.MESAPP={name:"MES Photo Editor",folder:"MES Photo Editor",input:"pe-file",open:function(f){return window.MESPhotoApp.open(f)},back:function(){return window.MESPhotoApp.back()},pencil:function(){window.MESPhotoApp.pencil()}};</script>
+<script>window.MESPhotoAI={"local": {"https://huggingface.co/Xenova/modnet/resolve/main/onnx/model_uint8.onnx": "/models/modnet.onnx", "https://huggingface.co/CoderViking/realesr-general-x4v3-onnx/resolve/main/realesr-general-x4v3.onnx": "/models/realesr-general-x4v3.onnx"}};window.__mesCloudLeaving=true;window.MESAPP={dark:true,name:"MES Photo Editor",folder:"MES Photo Editor",input:"pe-file",open:function(f){return window.MESPhotoApp.open(f)},back:function(){return window.MESPhotoApp.back()},pencil:function(){window.MESPhotoApp.pencil()}};</script>
 <script src="js/native.js"></script>
 <script src="js/key-names.js"></script>
 <script src="js/cloud-files.js"></script>

@@ -27,6 +27,7 @@
                 <data android:mimeType="image/*" />
                 <data android:mimeType="application/x-photoshop" />
                 <data android:mimeType="application/photoshop" />
+                <data android:mimeType="application/octet-stream" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
@@ -35,6 +36,7 @@
                 <data android:mimeType="image/*" />
                 <data android:mimeType="application/x-photoshop" />
                 <data android:mimeType="application/photoshop" />
+                <data android:mimeType="application/octet-stream" />
             </intent-filter>
         </activity>
 
