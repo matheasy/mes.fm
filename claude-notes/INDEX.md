@@ -46,7 +46,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `debt-clock.md`: MES Debt Clock
 - `define.md`: MES Dictionary
 - `djw.md`: Dr. Judy Wood Columbia emails; Dr. Judy Wood hub
-- `docx.md`: MES Word Viewer
+- `docx.md`: MES Word Viewer; MES Docx phone app
 - `double-pendulum.md`: Double Pendulum
 - `draw.md`: MES Draw
 - `droplet.md`: MES Droplet; Share my score on Hive
@@ -123,6 +123,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `negative-index.md`: Light & Metamaterials Lab
 - `neuron-simulator.md`: MES Neuron Simulator
 - `notes.md`: Undo shows its end; Pictures pasted, inserted (Insert > Picture) or dropped into a text bo; Recorder keys from other apps + shared mini player; MES Notes; Recording sections + `mes.fm/notes-record`; MES Notes: one-row toolbar + where recordings go; MES Notes: tabs in step, versions, trash, ink that ...
+- `office-apps.md`: MES Notes, MES Sheets, MES Docx, MES Text: the phone apps of /notes, /
 - `optical-illusions.md`: MES Optical Illusions
 - `orbit-simulator.md`: Orbit Simulator
 - `parallax.md`: MES 3D Photo & Parallax
@@ -235,7 +236,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `stream-chat.md`: MES Stream Chat
 - `stream-prep.md`: MES Stream Prep; Simpler, with a Math Q/A tab
 - `telegram.md`: MES Telegram Archive
-- `text.md`: MES Text Viewer + file hand-offs
+- `text.md`: MES Text Viewer + file hand-offs; MES Text phone app
 - `time-dilation.md`: Time Dilation Explained; Time Dilation Simulator; Spacetime tab
 - `timer.md`: Timer family
 - `translate.md`: MES Translate + Image to Text; Translate / Image to Text round 2 + shared photo editor; Translate round 3
