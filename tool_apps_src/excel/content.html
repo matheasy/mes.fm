@@ -224,6 +224,7 @@
 			</div>
 			<div class="xl-status" id="xl-status" aria-live="polite"></div>
 		</div>
+		<div class="mes-deskcard" data-desktop-app="excel" data-name="MES Sheets" hidden>MES Sheets is this page as a program for your computer: double-click a spreadsheet to open it, Save writes into the same file, and it works without the internet.</div>
 		<div class="tu-card tu-card--tint xl-cross">
 			<b>Other document tools:</b> open Word files in the <a href="/docx">Word Viewer</a>, sign and fill in PDFs in the <a href="/pdf">PDF Editor</a>, and merge, split or compress PDFs with <a href="/pdf-tools">PDF Tools</a>.
 		</div>
@@ -242,10 +243,11 @@
 			<h2>Questions</h2>
 			<dl>
 				<dt>Is my spreadsheet uploaded anywhere?</dt><dd>No. The page and the open-source library that reads spreadsheets run in your browser. If you tick &ldquo;Remember files I open here&rdquo;, recent files and your unsaved edits are kept in this browser's own storage on this device, and you can forget them at any time.</dd>
-				<dt>What is kept when I save as .xlsx?</dt><dd>Every sheet, the values, formulas, number formats and column widths. Charts, pictures, pivot tables, conditional formatting, comments and most cell styles (fonts, borders, colours) are not written back, so keep your original file; <b>Save &rarr; Original file</b> always gives it back exactly.</dd>
+				<dt>What is kept when I save as .xlsx?</dt><dd>Every sheet with its values, formulas, number formats, cell styles, column widths, freeze panes, tables, charts, pictures, pivot tables and conditional formatting. If something of the file could not be kept (this can happen when you add or remove columns inside an Excel table), the page says so before it saves.</dd>
+				<dt>Does saving a CSV change my data?</dt><dd>No. Cells you did not touch keep their exact text (such as 007 or 2026-06-15), and the file keeps its separator and line ends.</dd>
 				<dt>Why does a formula show a small corner mark?</dt><dd>It uses a function this page cannot calculate. It shows the value Excel saved in the file, which may be out of date after you change the cells it uses. Open the saved file in Excel, LibreOffice or Google Sheets to recalculate it.</dd>
 				<dt>Does it work on a phone?</dt><dd>Yes. Open a file from your Files app, scroll the grid with your finger, tap a cell to select it and tap it again (or press Edit) to change it.</dd>
-				<dt>Can it open password-protected files?</dt><dd>No. Remove the password in Excel first (File &rarr; Info &rarr; Protect Workbook).</dd>
+				<dt>Can it open password-protected files?</dt><dd>Yes, .xlsx and .xlsm files that need a password to open: type the password here and the file is unlocked on your own device. Saving keeps the password; you can also add, change or remove one in the Save menu.</dd>
 			</dl>
 			<p class="xl-credit">Made with the open-source <a href="https://sheetjs.com/" rel="noopener">SheetJS Community Edition</a> library (Apache-2.0), served from mes.fm. Excel is a trademark of Microsoft; this page is not made by Microsoft.</p>
 		</div>

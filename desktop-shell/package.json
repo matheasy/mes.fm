@@ -1,0 +1,18 @@
+{
+  "name": "mes-desktop-shell",
+  "version": "1.0.0",
+  "private": true,
+  "description": "One Electron shell for the MES desktop apps (apps/<id>). See README.md.",
+  "main": "src/main.js",
+  "author": "Math Easy Solutions",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "test": "node test/core-tests.js",
+    "test:app": "node test/apps.js"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  }
+}

@@ -1,0 +1,28 @@
+{
+ "asc": "6837411404",
+ "ms": "",
+ "web": "audio",
+ "short": "Record, cut and clean up sound with AI noise removal. Free, offline, no account.",
+ "keywords": "audio,editor,recorder,noise,removal,mp3,wav,m4a,voice,podcast,cut,trim,denoise,loudness,fade,convert",
+ "ms_keywords": [
+  "audio editor",
+  "noise removal",
+  "voice recorder",
+  "mp3 cutter",
+  "podcast",
+  "trim audio",
+  "mp3 converter"
+ ],
+ "desc": "MES Audio opens recordings, music and the sound of videos, and lets you cut them, clean them up and save them as MP3, WAV or M4A.\n\nCLEAN UP\n• Remove noise: a neural network takes away fans, traffic, hiss and room noise and keeps the voice. It runs on your computer.\n• Enhance speech in one click: noise, hum, tone and loudness together.\n• Compare before and after while it plays.\n\nEDIT\n• Cut, copy, paste, trim, split, silence, and fade in or out.\n• Several tracks with volume, pan, mute and solo. Drag clips, add markers, undo everything.\n• Waveform or spectrogram view.\n• Equalizer, compressor, limiter, hum and click removal, reverse.\n• Loudness for YouTube, Spotify, podcasts or broadcast.\n\nRECORD\n• Record your voice with any microphone and watch the level.\n• Make sound effects such as rain, thunder or a whoosh, or search free sounds on Openverse.\n\nLIKE A REAL PROGRAM\n• Open sound files with a double-click. Every project has its own window.\n• Save a project with all its tracks, and open it again later.\n• Closing a window never loses work: you are asked first, and after a crash the last session comes back.\n\nOpens .mp3, .wav, .m4a, .aac, .flac, .ogg, .opus, and the sound of .mp4, .mov, .webm, .mkv and .avi videos.\n\nPrivate by design: your sound is never uploaded. Works offline (only the search for free sounds uses the internet). No account, no ads, no tracking.\n\nMade by MES (Math Easy Solutions). The same tool works in any browser at mes.fm/audio.",
+ "features": [
+  "AI noise removal that runs on your computer",
+  "Enhance speech in one click",
+  "Cut, trim, split, fade and arrange on several tracks",
+  "Record with any microphone",
+  "Loudness for YouTube, Spotify and podcasts",
+  "Equalizer, compressor, hum and click removal",
+  "Export MP3, WAV or M4A",
+  "Works offline, no account"
+ ],
+ "review": "Free, by Math Easy Solutions (mes.fm). No account, no ads, no purchases, no sign-in.\n\nHow to try it:\n1. On the first page press \"Try a noisy test clip\", then Remove noise at the top right and Apply. Press Play and compare before and after.\n2. Drag across the waveform to select a part, then press Delete. File > Export as MP3, WAV or M4A saves the result.\n3. File > Save Project (Cmd+S) keeps all tracks in one .mesaudio file.\n4. Record > Record or Stop uses the microphone (the only time it is asked for).\n\nNothing is uploaded. The network permission is only used by File > Find Free Sounds and Music, which searches openverse.org when the person asks for it."
+}

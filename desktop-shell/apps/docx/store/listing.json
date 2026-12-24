@@ -1,0 +1,28 @@
+{
+ "asc": "6851543192",
+ "ms": "9NJCJTHQPDB7",
+ "web": "docx",
+ "short": "Read, edit, print and convert .docx documents. Free, offline, no account.",
+ "keywords": "document,reader,viewer,editor,letter,resume,office,open,print,pdf,write,text,aloud,convert,markdown",
+ "ms_keywords": [
+  "docx",
+  "document viewer",
+  "document editor",
+  "docx reader",
+  "letter",
+  "resume",
+  "docx to pdf"
+ ],
+ "desc": "MES Docx opens .docx documents with a double-click. Read them page by page, change the words, print, or save as another kind of file.\n\nREAD\n• The pages as they print, with tables, pictures, headers, footnotes, comments and equations.\n• An outline of the headings, search with a list of results, zoom and dark paper.\n• Read aloud: listen to the document, with each word highlighted.\n• Several documents at once, each in its own tab.\n\nEDIT\n• Change the words, add headings, lists, tables, links and pictures.\n• Bold, italic, underline, colours, alignment.\n• Start a new document from scratch.\n\nSAVE AND SHARE\n• Save as .docx, web page, Markdown or plain text.\n• Print, or save as a PDF.\n• Your original is safe: before a document made by another program is replaced, the app tells you what would be simplified and offers to save a copy.\n\nEditing keeps the words, lists, tables and pictures. Complicated page design (columns, text boxes, special fonts) is simplified in the edited copy.\n\nPrivate by design: everything happens on your computer. Your files are never uploaded. Works offline. No account, no ads, no tracking.\n\nMade by MES (Math Easy Solutions). The same tool works in any browser at mes.fm/docx.",
+ "features": [
+  "Opens .docx with a double-click",
+  "Pages, tables, pictures, comments and equations",
+  "Edit words, lists, tables and pictures",
+  "Save as .docx, web page, Markdown or text",
+  "Print or save as PDF",
+  "Outline and search",
+  "Read aloud",
+  "Works offline, no account"
+ ],
+ "review": "Free, by Math Easy Solutions (mes.fm). No account, no ads, no purchases, no sign-in.\n\nHow to try it:\n1. File > New Document, type, press Save (Cmd+S) and pick a place. Later saves go into the same file.\n2. File > Open (or right-click a .docx in Finder > Open With > MES Docx). Several documents open as tabs.\n3. Edit at the top switches to editing. Saving over a document made by another program asks first, because complicated layout is simplified.\n4. File > Save as PDF, and the Export button for web page, Markdown and text.\n\nNothing is sent anywhere: the app has no network permission."
+}

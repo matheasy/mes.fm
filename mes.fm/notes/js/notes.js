@@ -5340,10 +5340,17 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		var im = new Image(); im.src = ink.url; im.style.cssText = "position:absolute;left:0;top:0;width:" + ink.w + "px;height:" + ink.h + "px;pointer-events:none;"; area.appendChild(im);
 		return box;
 	}
+	/* the page as it goes to paper: put in (true) or taken away (false). A page wider than the paper is made smaller, so nothing is cut off at the right */
+	function paper(on) {
+		var old = $("nt-print"); if (old) old.remove(); document.body.classList.remove("nt-printing"); if (!on || !page) return Promise.resolve(false);
+		var box = pageClone(), w = parseFloat(box.lastChild.style.width) || 0; if (w > 720) box.style.zoom = Math.max(0.3, 720 / w).toFixed(3);
+		document.body.appendChild(box); document.body.classList.add("nt-printing");
+		var st = document.createElement("style"); st.textContent = "@page{margin:12mm}@media print{#nt-print *{color:#111 !important}#nt-print .nt-tx a{color:#1d4ed8 !important}#nt-print .nt-blk{border:0 !important}}"; box.appendChild(st);
+		return Promise.all(Array.prototype.map.call(box.querySelectorAll("img"), function (i) { return i.decode ? i.decode().catch(function () { }) : 0; })).then(function () { return true; });
+	}
 	function printPage() {
-		if (!page) return; var box = pageClone(); document.body.appendChild(box); document.body.classList.add("nt-printing");
-		var st = document.createElement("style"); st.textContent = "@media print{#nt-print *{color:#111 !important}#nt-print .nt-tx a{color:#1d4ed8 !important}#nt-print .nt-blk{border:0 !important}}"; box.appendChild(st);
-		setTimeout(function () { window.print(); setTimeout(function () { box.remove(); document.body.classList.remove("nt-printing"); }, 500); }, 200);
+		if (!page) return;
+		paper(true).then(function () { return new Promise(function (res) { setTimeout(res, 120); }); }).then(function () { window.print(); setTimeout(function () { paper(false); }, 500); });
 	}
 	function pageHtmlFile() {
 		if (!page) return; var box = pageClone(), imgs = box.querySelectorAll("img.nt-im, video, .nt-tx img[data-key]"), m = N.find(L.pages, page.id) || {};
@@ -5365,6 +5372,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		snap: snap, tell: tell, touchLibQuiet: function () { dirtyLib = true; clearTimeout(libTimer); libTimer = setTimeout(flushLib, 50); }, busy: function () { return !!live || now() - inkAt < 2500; }, pullPage: pullPage, repaintLib: repaintLib, now: now, strokeOn: strokeOn, blockHtml: blockHtml, placeBlock: placeBlock, blobUrl: blobUrl, typeset: typeset, menuAt: menuAt, changed: changed, paintPages: paintPages, renderPage: renderPage, localizeAll: localizeAll, onChange: function (f) { changeHooks.push(f); },
 		cloud: null, cloudDoc: function () { return null; }, cloudDirty: function () { return false; }
 	};
+	api.paper = paper; api.printPage = printPage; api.pageHtmlFile = pageHtmlFile; api.undo = undo; api.redo = redoIt; api.zoomTo = zoomTo; api.editing = editing;
 	api.paintState = paintState;
 	api.keyName = function (k) { return N.keyName(k, keyMode()); }; paintKeyNames();
 	window.MESNotesApp = api;

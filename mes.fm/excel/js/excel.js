@@ -82,6 +82,12 @@
 		return rows.map(function (r) { return r.map(function (x) { return quoteField(x, delim); }).join(delim); }).join(eol);
 	}
 
+	// how a text file is written: separator, line ends, byte-order mark, line end after the last row
+	function textStyle(text, delim) {
+		var m = /\r\n|\r|\n/.exec(text);
+		return { delim: delim, eol: m ? m[0] : "\r\n", bom: text.charCodeAt(0) === 0xFEFF, end: /[\r\n]$/.test(text), utf8: true };
+	}
+
 	/* ---------- typed input -> value ---------- */
 	function parseNumberText(s) {
 		var t = String(s).trim();
@@ -1133,7 +1139,7 @@
 
 	var api = {
 		colName: colName, colIndex: colIndex, parseA1: parseA1, a1: a1, parseRange: parseRange, rangeA1: rangeA1, inRange: inRange, MAXR: MAXR, MAXC: MAXC,
-		detectDelimiter: detectDelimiter, parseDelimited: parseDelimited, toDelimited: toDelimited,
+		detectDelimiter: detectDelimiter, parseDelimited: parseDelimited, toDelimited: toDelimited, textStyle: textStyle,
 		parseNumberText: parseNumberText, parseInput: parseInput, parseDateText: parseDateText, parseTimeText: parseTimeText, isDateFmt: isDateFmt, isTimeFmt: isTimeFmt,
 		Err: Err, isErr: isErr, err: err, ERRCODE: ERRCODE, ERRNUM: ERRNUM, Unknown: Unknown,
 		tokenize: tokenize, parse: parse, refsOf: refsOf, unknownFunctions: unknownFunctions, evaluate: evaluate, calc: calc, FUNCTIONS: FUNCTIONS, refreshFunctions: refreshFunctions,
@@ -4803,7 +4809,7 @@
 		app.querySelectorAll("[title]").forEach(function (el) { if (el.id === "xl-undo" || el.id === "xl-autosave" || el.closest(".xl-kbg")) return; var w = kWas.get(el); if (w == null && /\bCtrl\b/.test(el.title)) kWas.set(el, w = el.title); if (w != null) el.title = kT(w); });
 		app.querySelectorAll("[role=menuitem] > small").forEach(function (el) { var w = kWas.get(el); if (w == null && /\bCtrl\b/.test(el.textContent)) kWas.set(el, w = el.textContent); if (w != null) el.textContent = kT(w); });
 	}
-	function toast(msg) { msg = kT(msg); var t = document.createElement("div"); t.className = "tu-toast tu-toast--show"; t.textContent = msg; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2600); }
+	function toast(msg) { msg = kT(msg); [].forEach.call(document.querySelectorAll(".tu-toast"), function (x) { x.remove(); }); var t = document.createElement("div"); t.className = "tu-toast tu-toast--show"; t.textContent = msg; document.body.appendChild(t); setTimeout(function () { t.remove(); }, Math.max(2600, msg.length * 55)); }
 	var nf = function (n) { return Number(n).toLocaleString(); };
 
 	/* ---------- state ---------- */
@@ -6526,8 +6532,10 @@
 		return f.arrayBuffer().then(function (b) { return openBytes(new Uint8Array(b), f.name, {}); }).catch(function (err) { note(esc(f.name) + ": " + esc(err.message || "could not be read."), true); });
 	}
 	function decodeText(u8) {
-		var t = new TextDecoder("utf-8").decode(u8);
-		if (/�/.test(t.slice(0, 200000))) { try { t = new TextDecoder("windows-1252").decode(u8); } catch (e) { /* keep utf-8 */ } }
+		var t = new TextDecoder("utf-8", { ignoreBOM: true }).decode(u8);
+		if (u8[0] === 0xFF && u8[1] === 0xFE && (decodeText.old = true)) return new TextDecoder("utf-16le").decode(u8);   // Excel's "Unicode text"
+		if (u8[0] === 0xFE && u8[1] === 0xFF && (decodeText.old = true)) return new TextDecoder("utf-16be").decode(u8);
+		if (/�/.test(t.slice(0, 200000))) { try { t = new TextDecoder("windows-1252").decode(u8); decodeText.old = true; } catch (e) { /* keep utf-8 */ } }
 		return t;
 	}
 	function bookFromText(text, name, X2) {
@@ -6539,12 +6547,14 @@
 			for (var c = 0; c < row.length; c++) {
 				var p = row[c] === "" ? { t: "z" } : X.parseInput(dec && /^-?\d+(\.\d{3})*,\d+$/.test(row[c].trim()) ? row[c].trim().replace(/\./g, "").replace(",", ".") : row[c]);
 				if (p.f != null) { try { X.parse(p.f); out[c] = { t: "z", f: p.f }; } catch (e) { out[c] = { t: "s", v: row[c] }; } }
-				else if (p.t !== "z") out[c] = p.z ? { t: p.t, v: p.v, z: p.z } : { t: p.t, v: p.v };
+				else if (p.t !== "z") { var cl = out[c] = p.z ? { t: p.t, v: p.v, z: p.z } : { t: p.t, v: p.v }; if (p.t !== "s" || p.v !== row[c]) cl.raw = { x: row[c], v: p.v, z: p.z || "" }; }
 			}
+			out.tw = row.length;
 			d.push(out);
 		}
 		var book = X2.utils.book_new();
 		X2.utils.book_append_sheet(book, { "!data": d, "!ref": "A1" }, X.safeSheetName(X.baseName(name)));
+		book.__txt = X.textStyle(text, delim);
 		return book;
 	}
 	/* ---------- password-protected files (crypt.js = MESXLCrypt): ask for the password, decrypt here, then open as normal ---------- */
@@ -6657,10 +6667,11 @@
 		}
 		show(false);
 	}
+	function sameBytes(a, b) { if (a.length !== b.length) return false; for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return false; return true; }
 	function openBytes(u8, name, opt) {
 		opt = opt || {};
 		if (!u8 || !u8.length) { note(esc(name) + " is empty (0 bytes): there is nothing in it to open. A save may have been cut short. Look for an older copy: <b>Save &#9662; &rarr; Version history</b> here, or the file's version history on OneDrive / Dropbox.", true); return Promise.resolve(); }
-		if (!opt.key) { var same = tabs.find(function (t) { var f = t === cur ? file : t.file; return f ? f.name === name && f.size === u8.length && !f.dirty : t.name === name && t.size === u8.length; }); if (same) { switchTab(same); toast(name + " is already open"); return Promise.resolve(); } }
+		if (!opt.key) { var same = tabs.find(function (t) { var f = t === cur ? file : t.file; return f ? f.name === name && f.size === u8.length && !f.dirty && (!f.bytes || f.locked || sameBytes(f.bytes, u8)) : t.name === name && t.size === u8.length; }); if (same) { note(""); switchTab(same); toast(name + " is already open"); return Promise.resolve(); } }
 		var enc = window.MESXLCrypt && !opt.locked ? window.MESXLCrypt.kind(u8) : null;
 		if (enc === "xls") { note(esc(name) + ": this older .xls file has a password, which can only be opened here as .xlsx. In Excel: File &rarr; Save As &rarr; Excel Workbook (.xlsx) (the password can stay), then open that file here.", true); return Promise.resolve(); }
 		if (enc) return unlock(u8, name, enc).then(function (r) { if (r) return openBytes(r.plain, name, Object.assign({}, opt, { locked: u8, pw: r.pw })); });
@@ -6669,7 +6680,7 @@
 		if (/\.(docx|docm|dotx|doc)$/i.test(name)) { note(esc(name) + ' is a Word document. <a href="/docx">Open it in the Word Viewer</a>.', true); return Promise.resolve(); }
 		return loadLib().then(function (XL) {
 			var t0 = performance.now(), book;
-			if (kind === "text") book = bookFromText(decodeText(u8), name, XL);
+			if (kind === "text") { decodeText.old = false; book = bookFromText(decodeText(u8), name, XL); if (decodeText.old) book.__txt.utf8 = false; }
 			else book = XL.read(u8, { type: "array", dense: true, cellFormula: true, cellNF: true, cellStyles: true, bookVBA: true, cellDates: false, WTF: false });
 			if (!book.SheetNames.length) throw new Error("this file has no sheets.");
 			var redo = X.cleanFormulas(book);   // file prefixes off (_xlfn. ...); cells an earlier save broke are worked out again below
@@ -6757,7 +6768,7 @@
 		$("xl-save-orig").hidden = !file.bytes;
 		$("xl-hdr").setAttribute("aria-pressed", String(S.freeze));
 		dims(); layout(); renderSheets(); renderName();
-		sel = { ar: 0, ac: 0, fr: 0, fc: 0, mode: "" }; scroll.scrollTop = 0; scroll.scrollLeft = 0; clampSel(); showActive(); renderFilterBar(); render();
+		sel = { ar: 0, ac: 0, fr: 0, fc: 0, mode: "" }; scroll.scrollTop = 0; scroll.scrollLeft = 0; clampSel(); showActive(); renderFilterBar(); render(); drawObjects(true);   // the charts of the file shown before go away
 		scroll.focus({ preventScroll: true });
 		clip = null; bookNamesCache = null; cssCache = {}; dver++;
 		tabsAfterLoad(opt);
@@ -6766,7 +6777,7 @@
 		else if (opt.key) recentUpdate(opt.key, function (r) { r.time = Date.now(); });
 	}
 	function newBook() {
-		loadLib().then(function (XL) {
+		return loadLib().then(function (XL) {
 			var book = XL.utils.book_new(); XL.utils.book_append_sheet(book, { "!data": [], "!ref": "A1" }, "Sheet1");
 			load(book, { name: "Untitled.xlsx", size: 0, bytes: null, kind: "new", key: "x" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) }, {});
 			note("");
@@ -6988,12 +6999,12 @@
 		if (editing && !commitEdit()) return null;
 		flushAutosave();
 		var f = file;
-		return Promise.resolve(cloud && cloud.flush && f ? cloud.flush(f) : null).catch(function () { });
+		return Promise.resolve(cloud && cloud.flush && f && cloud.auto() ? cloud.flush(f) : null).catch(function () { });
 	}
 	function switchTab(t) {
-		if (!t || t === cur) return;
-		var go = leaveCur(); if (!go) return;
-		go.then(function () { snap(); if (t.lazy) openTab(t); else applyTab(t); });
+		if (!t || t === cur) return Promise.resolve();
+		var go = leaveCur(); if (!go) return Promise.resolve();
+		return go.then(function () { snap(); if (t.lazy) return openTab(t); applyTab(t); });
 	}
 	function openTab(t) {
 		note("Opening " + esc(t.name || "file") + "…");
@@ -7017,7 +7028,7 @@
 		if (f && f.dirty && !f.autosaved && !f.saved && !confirm("“" + f.name + "” has changes that are not saved yet. Close it anyway?")) return;
 		var go = t === cur ? leaveCur() : Promise.resolve();
 		if (!go) return;
-		go.then(function () {
+		return go.then(function () {
 			var i = tabs.indexOf(t); if (i < 0) return;
 			tabs.splice(i, 1); t.wb = null; t.file = null;
 			if (t === cur) {
@@ -7239,7 +7250,7 @@
 		var types = [{ description: "Spreadsheet", accept: {} }]; types[0].accept[MIME[ext] || MIME.xlsx] = ["." + ext];
 		// the bytes are made BEFORE the Save window: Chrome empties an existing file as soon as it is picked there (MESCloud.saveNewFile)
 		var gen = 0;
-		window.MESCloud.saveNewFile({ opts: { suggestedName: name, types: types }, make: function (n) { if (f !== file) throw new Error("Switch back to that spreadsheet and try again."); gen = f.asGen || 0; return cloudBytes(f, n); } }).then(function (w) {
+		return window.MESCloud.saveNewFile({ opts: { suggestedName: name, types: types }, make: function (n) { if (f !== file) throw new Error("Switch back to that spreadsheet and try again."); gen = f.asGen || 0; return cloudBytes(f, n); } }).then(function (w) {
 			var h = w.h;
 			return Promise.resolve(w.f).then(function (g) {
 				return rememberHandle(h).then(function (id) {
@@ -7247,7 +7258,7 @@
 					f.name = h.name; f.dirty = (f.asGen || 0) !== gen; f.saved = !f.dirty; renderName(); if (f.dirty && cloud) cloud.changed(f);
 					keepSaved(f);
 					if (cloud) cloud.refresh(); sessionSave();
-					toast("Saved to " + h.name + ". From now on your changes are saved there by themselves.");
+					toast("Saved to " + h.name + "." + (cloud && !cloud.auto() ? "" : " From now on your changes are saved there by themselves."));
 					if (piv) note("This file had pivot tables, which MES can't keep, so it was saved under a new name. The original is untouched.");
 				});
 			});
@@ -7274,7 +7285,23 @@
 	$("xl-redo").onclick = function () { doUndo(true); };
 
 	/* ---------- save ---------- */
-	function sheetRows() { var d = data(), out = []; for (var r = 0; r < nRows; r++) { var row = d[r], o = []; for (var c = 0; c < nCols; c++) o.push(disp(row ? row[c] : undefined)); out.push(o); } return out; }
+	/* This sheet as a .csv / .tsv file. A file that came as text keeps its own separator, line ends and byte-order mark, and every cell that was
+	   not changed keeps the exact text it had (007, 1.50, 2026-06-15 ...): opening and saving must not rewrite somebody's data. */
+	function sheetText(kind) {
+		var d = data(), T = wb.__txt || null, delim = kind === "tsv" ? "\t" : T && T.delim !== "\t" ? T.delim : ",", dec = delim === ";", out = [];
+		for (var r = 0; r < nRows; r++) {
+			var row = d[r] || [], o = [], w = nCols;
+			if (row.tw != null) { w = row.length; while (w > 0 && !(row[w - 1] && row[w - 1].t !== "z")) w--; w = Math.max(w, Math.min(row.tw, nCols)); }
+			for (var c = 0; c < w; c++) {
+				var cl = row[c], x = cl && cl.raw;
+				if (x && !cl.f && cl.v === x.v && (cl.z || "") === x.z) o.push(x.x);
+				else { var t = disp(cl); o.push(dec && cl && cl.t === "n" && /^-?\d+\.\d+$/.test(t) ? t.replace(".", ",") : t); }
+			}
+			out.push(o);
+		}
+		var txt = X.toDelimited(out, delim, T ? T.eol : "\r\n") + (T && T.end && out.length ? T.eol : "");
+		return (T && !T.bom && (T.utf8 || !/[^\x00-\x7f]/.test(txt)) ? "" : "\ufeff") + txt;
+	}
 	function saveAs(kind) {
 		if (!wb) return;
 		if (editing && !commitEdit()) return;
@@ -7282,8 +7309,8 @@
 		try {
 			if (kind === "orig") { var ob = file.locked || file.bytes; if (ob) download(new Blob([ob]), file.name); return; }
 			if (kind === "csv" || kind === "tsv") {
-				var txt = X.toDelimited(sheetRows(), kind === "csv" ? "," : "\t");
-				download(new Blob(["﻿" + txt], { type: kind === "csv" ? "text/csv;charset=utf-8" : "text/tab-separated-values;charset=utf-8" }), b + (wb.SheetNames.length > 1 ? " - " + wb.SheetNames[si] : "") + "." + kind);
+				var txt = sheetText(kind);
+				download(new Blob([txt], { type: kind === "csv" ? "text/csv;charset=utf-8" : "text/tab-separated-values;charset=utf-8" }), b + (wb.SheetNames.length > 1 ? " - " + wb.SheetNames[si] : "") + "." + kind);
 				toast("Saved this sheet as ." + kind); return;
 			}
 			var bt = kind === "xlsm" ? "xlsm" : kind === "ods" ? "ods" : "xlsx";
@@ -7325,7 +7352,7 @@
 		var e = ((/\.([a-z0-9]+)$/i.exec(name) || [])[1] || "xlsx").toLowerCase();
 		if (e === "csv" || e === "tsv") {
 			if (wb.SheetNames.length > 1 && f.__mclCsvNote !== 1) { f.__mclCsvNote = 1; toast("A ." + e + " file holds one sheet: saving the sheet on screen"); }
-			return Promise.resolve(new TextEncoder().encode("\ufeff" + X.toDelimited(sheetRows(), e === "csv" ? "," : "\t")));
+			return Promise.resolve(new TextEncoder().encode(sheetText(e)));
 		}
 		if (e === "ods") { prepWrite(); return Promise.resolve(new Uint8Array(window.XLSX.write(wb, { bookType: "ods", type: "array", compression: true }))); }
 		return xlsxBytes(e === "xlsm" ? "xlsm" : "xlsx").then(function (res) {
@@ -7634,14 +7661,15 @@
 	}
 
 	/* ---------- print ---------- */
-	function printSheet() {
-		if (!wb) return;
+	function paperHtml() {   // this sheet as a page of its own, wide sheets made smaller so that every column is on the paper
 		var d = data(), v = view(), maxRows = 5000, rows = [];
 		if (base && nRows) rows.push(0);
 		var n = v ? v.rows.length : Math.max(0, nRows - base);
 		for (var i = 0; i < n && rows.length < maxRows; i++) rows.push(v ? v.rows[i] : i + base);
-		var nc = Math.min(nCols, 80), html = [];
-		html.push("<table><colgroup>"); for (var c = 0; c < nc; c++) if (colW(c)) html.push('<col style="width:' + colW(c) + 'px">'); html.push("</colgroup>");
+		var nc = Math.min(nCols, 80), html = [], wide = 0;
+		for (var c0 = 0; c0 < nc; c0++) wide += colW(c0) || 0;
+		var land = wide > 720, zm = Math.max(0.35, Math.min(1, (land ? 960 : 720) / (wide || 1)));
+		html.push('<table style="zoom:' + zm.toFixed(3) + '"><colgroup>'); for (var c = 0; c < nc; c++) if (colW(c)) html.push('<col style="width:' + colW(c) + 'px">'); html.push("</colgroup>");
 		rows.forEach(function (r, i) {
 			var row = d[r], tag = base && i === 0 ? "th" : "td";
 			html.push("<tr>"); for (var c2 = 0; c2 < nc; c2++) { if (!colW(c2)) continue; var cell = row ? row[c2] : undefined, sa = styleAt(r, c2, cell), css = sa ? sa.css.css.replace(/color:#([0-9A-F]{6});/i, function (m0, h) { return sa.css.fill ? m0 : (O.luminance(h) > 0.6 ? "" : m0); }) : ""; html.push("<" + tag + (cell && cell.t === "n" ? ' class="n"' : "") + (css || hasNl(disp(cell)) ? ' style="' + css + ((sa && sa.css.wrap) || hasNl(disp(cell)) ? "white-space:pre-wrap;overflow-wrap:anywhere;" : "") + '"' : "") + ">" + esc(disp(cell)) + "</" + tag + ">"); }
@@ -7649,8 +7677,12 @@
 		});
 		html.push("</table>");
 		var more = n + base > maxRows ? "<p>Only the first " + nf(maxRows) + " rows are printed. Save the file and print it from a spreadsheet app for all " + nf(n) + ".</p>" : "";
-		var doc = "<!doctype html><html><head><meta charset=\"utf-8\"><title>" + esc(file.name + " - " + wb.SheetNames[si]) + "</title><style>@page{margin:12mm}body{font:10pt Calibri,Carlito,Arial,sans-serif;color:#000;margin:0}h1{font-size:12pt;margin:0 0 6px}table{border-collapse:collapse;table-layout:fixed}td,th{border:1px solid #bbb;padding:2px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:400px;font-weight:normal;text-align:left}th{background:#eef2ef;font-weight:bold}td.n{text-align:right}tr{break-inside:avoid}thead{display:table-header-group}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style></head><body><h1>" + esc(file.name + " – " + wb.SheetNames[si]) + "</h1>" + html.join("") + more + "</body></html>";
-		var fr = document.createElement("iframe"); fr.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0"; document.body.appendChild(fr);
+		var doc = "<!doctype html><html><head><meta charset=\"utf-8\"><title>" + esc(file.name + " - " + wb.SheetNames[si]) + "</title><style>@page{margin:12mm" + (land ? ";size:landscape" : "") + "}body{font:10pt Calibri,Carlito,Arial,sans-serif;color:#000;margin:0}h1{font-size:12pt;margin:0 0 6px}table{border-collapse:collapse;table-layout:fixed}td,th{border:1px solid #bbb;padding:2px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:400px;font-weight:normal;text-align:left}th{background:#eef2ef;font-weight:bold}td.n{text-align:right}tr{break-inside:avoid}thead{display:table-header-group}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style></head><body><h1>" + esc(file.name + " – " + wb.SheetNames[si]) + "</h1>" + html.join("") + more + "</body></html>";
+		return doc;
+	}
+	function printSheet() {
+		if (!wb || (editing && !commitEdit())) return;
+		var doc = paperHtml(), fr = document.createElement("iframe"); fr.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0"; document.body.appendChild(fr);
 		var w = fr.contentWindow; w.document.open(); w.document.write(doc); w.document.close();
 		setTimeout(function () { try { w.focus(); w.print(); } catch (e) { note("Printing is blocked here.", true); } setTimeout(function () { fr.remove(); }, 60000); }, 250);
 		toast("In the print window, choose “Save as PDF” to make a PDF.");
@@ -9426,6 +9458,7 @@
 		paint(); srch.focus();
 	}
 	$("xl-keys").onclick = openKeys; paintKeyNames(); undoBtns();
+	window.MESExcelApp = { S: S, get file() { return file; }, get wb() { return wb; }, get editing() { return !!editing; }, get tabs() { return tabs; }, tabOf: function (f) { return tabs.find(function (t) { return tabFile(t) === f; }); }, fileOf: tabFile, open: openBytes, show: switchTab, close: closeTab, newBook: newBook, commit: function () { return !editing || commitEdit(); }, undo: doUndo, act: cellAct, rows: rowsCols, fmt: fmtToggle, saveAs: saveAs, keep: linkToFile, sheetText: sheetText, paperHtml: paperHtml, zoom: zoomStep, setZoom: setZoom, find: gotoHit, step: stepSheet, versions: verOpen, password: pwDialog, freeze: setFreeze, table: insertTable, pivot: insertPivot, chart: insertChart, cloud: cloud, toast: toast, status: status };
 	window.MESExcelDebug = { get wb() { return wb; }, get views() { return views; }, insertRows: insertRows, lockTab: function (i) { lockTab(tabs[i || 0]); }, lockAll: lockAll, xlsxBytes: function (bt) { return xlsxBytes(bt || "xlsx"); }, painterPick: painterPick, stepSheet: stepSheet, get tabs() { return tabs; }, switchTab: switchTab, closeTab: closeTab, sessionSave: sessionSave, flushAutosave: flushAutosave, get sel() { return sel; }, openBytes: openBytes, setCells: setCells, pasteText: pasteText, get stale() { return stale; }, select: select, actualRow: actualRow,
 		xlsxBytes: xlsxBytes, setFreeze: setFreeze, showSheet: showSheet, drawObjects: drawObjects, draw: draw, autoFit: autoFit, cellAct: cellAct, doUndo: doUndo };
 })();

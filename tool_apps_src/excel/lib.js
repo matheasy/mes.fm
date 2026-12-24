@@ -82,6 +82,12 @@
 		return rows.map(function (r) { return r.map(function (x) { return quoteField(x, delim); }).join(delim); }).join(eol);
 	}
 
+	// how a text file is written: separator, line ends, byte-order mark, line end after the last row
+	function textStyle(text, delim) {
+		var m = /\r\n|\r|\n/.exec(text);
+		return { delim: delim, eol: m ? m[0] : "\r\n", bom: text.charCodeAt(0) === 0xFEFF, end: /[\r\n]$/.test(text), utf8: true };
+	}
+
 	/* ---------- typed input -> value ---------- */
 	function parseNumberText(s) {
 		var t = String(s).trim();
@@ -1133,7 +1139,7 @@
 
 	var api = {
 		colName: colName, colIndex: colIndex, parseA1: parseA1, a1: a1, parseRange: parseRange, rangeA1: rangeA1, inRange: inRange, MAXR: MAXR, MAXC: MAXC,
-		detectDelimiter: detectDelimiter, parseDelimited: parseDelimited, toDelimited: toDelimited,
+		detectDelimiter: detectDelimiter, parseDelimited: parseDelimited, toDelimited: toDelimited, textStyle: textStyle,
 		parseNumberText: parseNumberText, parseInput: parseInput, parseDateText: parseDateText, parseTimeText: parseTimeText, isDateFmt: isDateFmt, isTimeFmt: isTimeFmt,
 		Err: Err, isErr: isErr, err: err, ERRCODE: ERRCODE, ERRNUM: ERRNUM, Unknown: Unknown,
 		tokenize: tokenize, parse: parse, refsOf: refsOf, unknownFunctions: unknownFunctions, evaluate: evaluate, calc: calc, FUNCTIONS: FUNCTIONS, refreshFunctions: refreshFunctions,

@@ -25,6 +25,38 @@
     if (bom) return { text: td(bom, b.subarray(bom === "utf-8" ? 3 : 2)), enc: bom, bom: bom };
     try { return { text: td("utf-8", b, true), enc: "utf-8", bom: "" }; } catch (e) { return { text: cp1252(b), enc: "windows-1252", bom: "" }; }
   }
+  /* The way back (2026-12-23): an edited file is written as it was found: same line endings, same characters, same byte-order mark.
+     eolOf = the line ending most lines have; toLf = the text as an edit box holds it (\n only); withEol puts the file's own back. */
+  function eolOf(t) { t = String(t || ""); var rn = (t.match(/\r\n/g) || []).length, r = (t.match(/\r(?!\n)/g) || []).length, n = (t.match(/\n/g) || []).length - rn; return rn && rn >= n && rn >= r ? "\r\n" : r > n ? "\r" : "\n"; }
+  function toLf(t) { return String(t || "").replace(/\r\n?/g, "\n"); }
+  function withEol(t, eol) { t = toLf(t); return eol && eol !== "\n" ? t.replace(/\n/g, eol) : t; }
+  var TABLES = {};
+  function tableOf(enc) {   // letter -> bytes for a one or two byte character set, made by reading every byte (pair) once
+    if (TABLES[enc]) return TABLES[enc]; var m = new Map(), i, j, c, d;
+    if (enc === "windows-1252") { for (i = 0; i < 256; i++) m.set(cp1252([i]), [i]); return (TABLES[enc] = m); }
+    d = new TextDecoder(enc); for (i = 0; i < 256; i++) { c = d.decode(new Uint8Array([i])); if (c.length === 1 && c !== "\ufffd" && !m.has(c)) m.set(c, [i]); }
+    if (/^(shift_jis|gbk|big5|euc-kr)$/.test(enc)) for (i = 0x81; i < 0xff; i++) for (j = 0x40; j < 0xff; j++) { c = d.decode(new Uint8Array([i, j])); if (c.length === 1 && c !== "\ufffd" && !m.has(c)) m.set(c, [i, j]); }
+    return (TABLES[enc] = m);
+  }
+  /* encode(text, enc, bom) -> {bytes, enc}: enc comes back as "utf-8" when the text has a letter the old character set can't hold */
+  function encode(text, enc, bom) {
+    var t = String(text == null ? "" : text), out, i, k = 0;
+    if (enc === "utf-16le" || enc === "utf-16be") {
+      out = new Uint8Array(t.length * 2 + (bom ? 2 : 0)); var be = enc === "utf-16be"; if (bom) { out[0] = be ? 0xfe : 0xff; out[1] = be ? 0xff : 0xfe; k = 2; }
+      for (i = 0; i < t.length; i++, k += 2) { var u = t.charCodeAt(i); out[k + (be ? 1 : 0)] = u & 255; out[k + (be ? 0 : 1)] = u >> 8; }
+      return { bytes: out, enc: enc };
+    }
+    if (enc && enc !== "utf-8" && enc !== "auto") {
+      try {
+        var tb = tableOf(enc), arr = [], ok = true;
+        for (i = 0; i < t.length; i++) { var b = tb.get(t[i]); if (!b) { ok = false; break; } arr.push(b[0]); if (b.length > 1) arr.push(b[1]); }
+        if (ok) return { bytes: Uint8Array.from(arr), enc: enc };
+      } catch (e) { /* unknown name: UTF-8 */ }
+      return { bytes: new TextEncoder().encode(t), enc: "utf-8" };
+    }
+    var u8 = new TextEncoder().encode(t); if (bom) { out = new Uint8Array(u8.length + 3); out.set([0xef, 0xbb, 0xbf]); out.set(u8, 3); u8 = out; }
+    return { bytes: u8, enc: "utf-8" };
+  }
 
   // ---------- what kind of file ----------
   var LANG = {
@@ -251,7 +283,7 @@
     return String(html).replace(/<p>\s*MESTEX(\d+)Z\s*<\/p>/g, function (m, n) { var x = list[+n]; return x ? one(x, true) : m; })
       .replace(/MESTEX(\d+)Z/g, function (m, n) { var x = list[+n]; return x ? one(x, x.d) : m; });
   }
-  var api = { pullMath: pullMath, putMath: putMath, lineStarts: lineStarts, lineCol: lineCol, decode: decode, info: info, extOf: extOf, rtfToHtml: rtfToHtml, parseCsv: parseCsv, guessSep: guessSep, stats: stats, shouldUnwrap: shouldUnwrap, paragraphs: paragraphs, linkify: linkify, splitHtmlLines: splitHtmlLines, escapeHtml: escapeHtml, isJson: isJson, LANG: LANG };
+  var api = { pullMath: pullMath, putMath: putMath, lineStarts: lineStarts, lineCol: lineCol, decode: decode, encode: encode, eolOf: eolOf, toLf: toLf, withEol: withEol, info: info, extOf: extOf, rtfToHtml: rtfToHtml, parseCsv: parseCsv, guessSep: guessSep, stats: stats, shouldUnwrap: shouldUnwrap, paragraphs: paragraphs, linkify: linkify, splitHtmlLines: splitHtmlLines, escapeHtml: escapeHtml, isJson: isJson, LANG: LANG };
   root.MESText = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

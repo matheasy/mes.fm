@@ -1,0 +1,24 @@
+{
+ "id": "audio", "appId": "fm.mes.audio", "name": "MES Audio", "file": "MES-Audio", "version": "1.0.0", "web": "https://mes.fm/audio",
+ "desc": "Record, cut and clean up sound: several tracks, AI noise removal, and export as MP3, WAV or M4A.",
+ "category": "public.app-category.music", "msIdentity": "MathEasySolutions.MESAudio",
+ "plural": "projects", "docs": "windows", "defExt": "mesaudio", "writes": ["mesaudio"], "exactSave": true, "anyFile": false, "network": true, "print": false, "look": false,
+ "media": {"mic": "MES Audio records your voice when you press Record."},
+ "types": [
+  {"name": "Audio file", "exts": ["mp3", "wav", "m4a", "aac", "flac", "ogg", "oga", "opus"], "uti": ["public.mp3", "com.microsoft.waveform-audio", "com.apple.m4a-audio", "public.aac-audio", "org.xiph.flac"], "mime": "audio/mpeg"},
+  {"name": "MES Audio project", "exts": ["mesaudio"], "rank": "Owner"}
+ ],
+ "alsoOpen": ["mp4", "m4v", "mov", "webm", "mkv", "avi"],
+ "window": {"width": 1320, "height": 840},
+ "newLabel": "New Window", "openLabel": "Open Audio or Video…", "openName": "Audio, video and projects", "saveLabel": "Save Project", "saveAsLabel": "Save Project As…",
+ "menu": {
+  "selectAll": true, "fit": "Fit the Whole Sound", "find": "Find a Command or Effect…",
+  "file": [{"label": "Export as MP3, WAV or M4A…", "cmd": "export", "key": "CmdOrCtrl+E"}, {"label": "Export Markers as Text…", "cmd": "labels"}, "-", {"label": "Add Audio as a Track…", "cmd": "add", "key": "CmdOrCtrl+Shift+O"}, {"label": "Add a Sound Effect…", "cmd": "sfx", "always": true}, {"label": "Find Free Sounds and Music…", "cmd": "sounds", "always": true}],
+  "edit": ["-", {"label": "Delete Selection", "cmd": "del"}, {"label": "Keep Only the Selection", "cmd": "trim", "key": "CmdOrCtrl+T"}, {"label": "Silence Selection", "cmd": "silence", "key": "CmdOrCtrl+L"}, {"label": "Split", "cmd": "split", "key": "CmdOrCtrl+I"}, {"label": "Insert Silence…", "cmd": "insert"}, {"label": "Selection to a New Track", "cmd": "dup"}, "-", {"label": "Add an Empty Track", "cmd": "track"}, {"label": "Add Marker", "cmd": "marker"}, {"label": "Markers…", "cmd": "markers"}],
+  "view": [{"label": "Zoom to Selection", "cmd": "zoomsel"}, {"label": "Waveform or Spectrogram", "cmd": "spec"}, {"label": "Taller Tracks", "cmd": "taller"}, {"label": "Shorter Tracks", "cmd": "shorter"}, {"label": "Keyboard Shortcuts", "cmd": "keys", "always": true}],
+  "more": [
+   {"label": "Effects", "items": [{"label": "Remove Noise…", "cmd": "fx-noise"}, {"label": "Enhance Speech…", "cmd": "fx-enhance"}, {"label": "Loudness…", "cmd": "fx-loud"}, {"label": "Louder or Quieter…", "cmd": "fx-gain"}, "-", {"label": "Fade In…", "cmd": "fx-fadein"}, {"label": "Fade Out…", "cmd": "fx-fadeout"}, {"label": "Equalizer…", "cmd": "fx-eq"}, {"label": "Compressor…", "cmd": "fx-comp"}, {"label": "Limiter…", "cmd": "fx-limit"}, {"label": "Remove Hum…", "cmd": "fx-hum"}, {"label": "Remove Clicks…", "cmd": "fx-declick"}, {"label": "Reverse…", "cmd": "fx-reverse"}, "-", {"label": "All Effects…", "cmd": "fx"}]},
+   {"label": "Record", "items": [{"label": "Record or Stop", "cmd": "rec", "always": true}, "-", {"label": "Play or Pause", "cmd": "play"}, {"label": "Loop the Selection", "cmd": "loop"}, {"label": "Go to Start", "cmd": "home"}, {"label": "Go to End", "cmd": "end"}]}
+  ]
+ }
+}

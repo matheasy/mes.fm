@@ -530,7 +530,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 		<!-- APPS-NAV --><nav class="mes-anav" data-cur="all" aria-label="MES apps"><a href="/calculators">Calculators</a> <a href="/tools">Tools</a> <a href="/games">Games</a> <a href="/simulators">Simulators</a> <a href="/mobile-apps">Mobile Apps</a> <a href="/desktop-apps">Desktop Apps</a> <a href="/browser">Extensions</a> <a href="/all">All apps</a></nav><script src="/main_js/apps-nav.js"></script><!-- /APPS-NAV -->
 		<div class="hub-filter">
 			<input type="search" id="hub-search" placeholder="Search all MES apps&hellip;" aria-label="Search all MES apps" autocomplete="off">
-			<div class="hub-chips" id="hub-chips"><button type="button" data-c="all" aria-pressed="true">All (312)</button><button type="button" data-c="calc" aria-pressed="false">Calculators (72)</button><button type="button" data-c="tools" aria-pressed="false">Tools (120)</button><button type="button" data-c="games" aria-pressed="false">Games (30)</button><button type="button" data-c="sim" aria-pressed="false">Simulators (59)</button><button type="button" data-c="apps" aria-pressed="false">Mobile Apps (28)</button><button type="button" data-c="desk" aria-pressed="false">Desktop Apps (3)</button></div>
+			<div class="hub-chips" id="hub-chips"><button type="button" data-c="all" aria-pressed="true">All (317)</button><button type="button" data-c="calc" aria-pressed="false">Calculators (72)</button><button type="button" data-c="tools" aria-pressed="false">Tools (120)</button><button type="button" data-c="games" aria-pressed="false">Games (30)</button><button type="button" data-c="sim" aria-pressed="false">Simulators (59)</button><button type="button" data-c="apps" aria-pressed="false">Mobile Apps (28)</button><button type="button" data-c="desk" aria-pressed="false">Desktop Apps (8)</button></div>
 		</div>
 		<section class="hub-cat hub-cat--mini hub-cat--newest" data-cat="newest" id="newest">
 			<h2 class="hub-cat__title">Newest</h2>
@@ -3152,23 +3152,62 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<h2 class="hub-cat__title">Desktop apps (Mac &amp; Windows)</h2>
 		<table class="tbl tbl--stack">
 			<tr class="calc-row">
-				<td class="calc-container"><a class="calc-link" href="/desktop-apps#screenshot">
+				<td class="calc-container"><a class="calc-link" href="/desktop-apps#notes">
+					<div class="calc__img-container"><img class="calc__img" src="/notes/img/logo.png" alt="MES Notes icon" width="88" height="88" loading="lazy"></div>
+					<div class="calc__text">
+						<span class="calc__text--title">MES Notes (Mac &amp; Windows)</span>
+						<span class="calc__text--desc">A notebook for typing, writing by hand and drawing on the same page. Add pictures, PDF pages and equations, and record a lesson as a video while you write and talk. Everything is saved as you go, and you can keep your notes in a file of your own.</span>
+					</div></a>
+		        </td>
+				<td class="calc-container calc-container--last"><a class="calc-link" href="/desktop-apps#sheets">
+					<div class="calc__img-container"><img class="calc__img" src="/excel/img/logo.png" alt="MES Sheets icon" width="88" height="88" loading="lazy"></div>
+					<div class="calc__text">
+						<span class="calc__text--title">MES Sheets (Mac &amp; Windows)</span>
+						<span class="calc__text--desc">Open spreadsheets (.xlsx, .xls, .ods, .csv) with a double-click. Edit cells, formulas, colours and borders, sort and filter, and Save writes into the same file. Several files open as tabs. Works offline.</span>
+					</div></a>
+		        </td>
+			</tr>
+			<tr class="calc-row">
+				<td class="calc-container"><a class="calc-link" href="/desktop-apps#text">
+					<div class="calc__img-container"><img class="calc__img" src="/text/img/logo.png" alt="MES Text icon" width="88" height="88" loading="lazy"></div>
+					<div class="calc__text">
+						<span class="calc__text--title">MES Text (Mac &amp; Windows)</span>
+						<span class="calc__text--desc">Open text, Markdown and code files with a double-click. Read them nicely laid out or as code with line numbers, edit, and Save writes into the same file. CSV files show as a table. Works offline.</span>
+					</div></a>
+		        </td>
+				<td class="calc-container calc-container--last"><a class="calc-link" href="/desktop-apps#docx">
+					<div class="calc__img-container"><img class="calc__img" src="/docx/img/logo.png" alt="MES Docx icon" width="88" height="88" loading="lazy"></div>
+					<div class="calc__text">
+						<span class="calc__text--title">MES Docx (Mac &amp; Windows)</span>
+						<span class="calc__text--desc">Read and edit .docx documents: double-click to open, change the words, lists, tables and pictures, then save, print, or turn them into a PDF, web page or text. Several documents open as tabs. Works offline.</span>
+					</div></a>
+		        </td>
+			</tr>
+			<tr class="calc-row">
+				<td class="calc-container"><a class="calc-link" href="/desktop-apps#audio">
+					<div class="calc__img-container"><img class="calc__img" src="/audio/img/logo.png" alt="MES Audio icon" width="88" height="88" loading="lazy"></div>
+					<div class="calc__text">
+						<span class="calc__text--title">MES Audio (Mac &amp; Windows)</span>
+						<span class="calc__text--desc">Record, cut and clean up sound. Remove background noise with AI on your own computer, work with several tracks, set the loudness, and save as MP3, WAV or M4A. Opens recordings, music and the sound of videos with a double-click. Works offline.</span>
+					</div></a>
+		        </td>
+				<td class="calc-container calc-container--last"><a class="calc-link" href="/desktop-apps#screenshot">
 					<div class="calc__img-container"><img class="calc__img" src="/screenshot/img/logo.png" alt="MES Screenshot icon" width="88" height="88" loading="lazy"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">MES Screenshot (Mac &amp; Windows)</span>
 						<span class="calc__text--desc">Take a screenshot of any part of the screen with one shortcut (Cmd+Shift+S on a Mac, Ctrl+Alt+A on Windows), then mark it up: arrows, boxes, text, numbered steps, blur. Every screenshot opens in its own tab, and you can copy it, save it into a folder by itself, or pin it on top of every window.</span>
 					</div></a>
 		        </td>
-				<td class="calc-container calc-container--last"><a class="calc-link" href="/desktop-apps#pdf">
+			</tr>
+			<tr class="calc-row">
+				<td class="calc-container"><a class="calc-link" href="/desktop-apps#pdf">
 					<div class="calc__img-container"><img class="calc__img" src="/pdf/img/logo.png" alt="MES PDF icon" width="88" height="88" loading="lazy"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">MES PDF (Mac &amp; Windows)</span>
 						<span class="calc__text--desc">Open PDFs with a double-click and sign, fill in, highlight, comment, edit text, redact, or reorder pages. Every PDF opens in its own tab, and Save writes into the same file. Merge, split, compress and convert too. Works offline.</span>
 					</div></a>
 		        </td>
-			</tr>
-			<tr class="calc-row">
-				<td class="calc-container"><a class="calc-link" href="/desktop-apps#gallery">
+				<td class="calc-container calc-container--last"><a class="calc-link" href="/desktop-apps#gallery">
 					<div class="calc__img-container"><img class="calc__img" src="/gallery/img/logo.png" alt="MES Gallery icon" width="88" height="88" loading="lazy"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">MES Gallery (Mac &amp; Windows)</span>

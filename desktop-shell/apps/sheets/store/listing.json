@@ -1,0 +1,28 @@
+{
+ "asc": "6851542807",
+ "ms": "9N4P1NSH9TQ2",
+ "web": "excel",
+ "short": "Open, edit and save spreadsheets: .xlsx, .xls, .ods, .csv. Free, offline.",
+ "keywords": "xlsx,xls,csv,ods,tsv,workbook,table,formula,budget,cells,chart,viewer,editor,reader,office,sum",
+ "ms_keywords": [
+  "spreadsheet",
+  "xlsx",
+  "csv editor",
+  "ods",
+  "workbook",
+  "xlsx viewer",
+  "budget"
+ ],
+ "desc": "MES Sheets opens spreadsheets with a double-click, lets you change them, and saves into the same file.\n\nOPEN AND SAVE\n• Opens .xlsx, .xlsm, .xls, .ods, .csv and .tsv files.\n• Saves as .xlsx, .ods, .csv or .tsv.\n• Opens .xlsx files that have a password, and can add a password.\n• A CSV keeps everything you did not touch exactly as it was: long numbers, dates, separators.\n• Several files at once, each in its own tab.\n\nEDIT\n• Formulas, with a list to pick from while you type.\n• Fonts, colours, borders, number formats, merged cells and wrapped text.\n• Insert, delete, move, hide and resize rows and columns.\n• Sort, filter, find, and keep the top rows in view.\n• Charts and pictures in the sheet are shown.\n\nLIKE A REAL PROGRAM\n• Recent files, native menus and the usual shortcuts.\n• Closing never loses work: you are asked first.\n• Print a sheet or save it as a PDF: wide sheets are made to fit.\n• Light and dark.\n\nPrivate by design: everything happens on your computer. Your files are never uploaded. Works offline. No account, no ads, no tracking.\n\nMade by MES (Math Easy Solutions). The same tool works in any browser at mes.fm/excel.",
+ "features": [
+  "Opens .xlsx, .xls, .ods, .csv and .tsv",
+  "Formulas with suggestions",
+  "Fonts, colours, borders and number formats",
+  "Sort, filter and freeze rows",
+  "Shows charts and pictures",
+  "Files with a password",
+  "CSV files stay exactly as they were where you did not edit",
+  "Works offline, no account"
+ ],
+ "review": "Free, by Math Easy Solutions (mes.fm). No account, no ads, no purchases, no sign-in.\n\nHow to try it:\n1. File > New Spreadsheet, type numbers and a formula such as =SUM(A1:A3), press Save (Cmd+S) and pick a place. Later saves go into the same file.\n2. File > Open (or right-click a .xlsx or .csv in Finder > Open With > MES Sheets). Several files open as tabs.\n3. The bars at the top format cells, insert rows, sort, filter and freeze. File > Save as PDF prints the sheet to a file.\n\nNothing is sent anywhere: the app has no network permission."
+}

@@ -1,0 +1,317 @@
+/* The MES desktop shell (Electron): one program for every MES app that opens and saves files. What differs per app is in
+ * apps/<id>/app.json (names, file types, menus) and apps/<id>/page.js (how the page's own functions are reached); the page itself is
+ * the mes.fm page (www/, made by build-www.py). This file is what a web page can't do: opening files by double-click, saving into the
+ * same file, native menus and dialogs, several windows, and asking before unsaved changes are lost. Works offline. */
+"use strict";
+const { app, BrowserWindow, Menu, dialog, ipcMain, shell, protocol, net, nativeTheme, screen, session, systemPreferences, desktopCapturer } = require("electron");
+const path = require("path"), fs = require("fs"), { pathToFileURL } = require("url");
+const C = require("./core");
+
+const IS_MAC = process.platform === "darwin", IS_WIN = process.platform === "win32", IS_STORE = !!(process.mas || process.windowsStore);
+const HERE = path.join(__dirname, ".."), DEV = !app.isPackaged ? path.join(HERE, "out", process.env.MES_APP || "text") : HERE;
+const CFG = JSON.parse(fs.readFileSync(path.join(DEV, "www", "app.json"), "utf8")), WWW = path.join(DEV, "www"), ORIGIN = "mes-app://" + CFG.id;
+const NAME = CFG.name, HIDDEN = !!process.env.MES_DESK_HIDDEN, WHAT = CFG.plural || "documents";
+app.setName(NAME);
+if (process.env.MES_DESK_DATA) app.setPath("userData", process.env.MES_DESK_DATA);   /* tests */
+else if (!app.isPackaged) app.setPath("userData", path.join(app.getPath("appData"), NAME + " (dev)"));
+
+protocol.registerSchemesAsPrivileged([{ scheme: "mes-app", privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, codeCache: true } }]);
+/* every native question; the tests answer it from a file (one button number per question) and read what was asked */
+function box(w, o) {
+	if (!o) { o = w; w = undefined; }
+	if (HIDDEN) { const d = app.getPath("userData"), f = path.join(d, "answers.json"); fs.appendFileSync(path.join(d, "asked.log"), JSON.stringify(o) + "\n"); let a = []; try { a = JSON.parse(fs.readFileSync(f, "utf8")); } catch (e) {} const n = a.shift(); fs.writeFileSync(f, JSON.stringify(a)); return Promise.resolve({ response: n === undefined ? (o.cancelId || 0) : n }); }
+	return w ? dialog.showMessageBox(w, o) : dialog.showMessageBox(o);
+}
+let quitting = false, wins = [], early = C.filesFromArgv(process.argv.slice(app.isPackaged ? 0 : 1), process.cwd(), CFG);
+/* App Store version: after a crash a leftover lock in the sandbox's temporary folder makes the first try fail (and removes it): ask once more */
+let lock = app.requestSingleInstanceLock({ files: early });
+if (!lock && process.mas && !fs.existsSync(path.join(app.getPath("temp"), "S"))) lock = app.requestSingleInstanceLock({ files: early });
+if (!lock) app.exit(0);
+app.on("second-instance", (e, argv, cwd, data) => { const f = (data && data.files) || C.filesFromArgv(argv, cwd, CFG); if (f.length) openPaths(f); else if (CFG.docs === "windows") newWindow(); showMain(); });
+app.on("open-file", (e, p) => { e.preventDefault(); if (app.isReady()) { openPaths([p]); showMain(); } else early.push(p); });
+
+/* ---------- small settings file (window place, look, recent files, files the page may open again) ---------- */
+const FILE = () => path.join(app.getPath("userData"), "desktop.json"), SAVING = () => path.join(app.getPath("userData"), "saving");
+let S = { theme: "system", bounds: null, recent: [], grants: [] }, setT = null;
+function loadSettings() { try { S = Object.assign(S, JSON.parse(fs.readFileSync(FILE(), "utf8"))); } catch (e) {} if (!Array.isArray(S.recent)) S.recent = []; if (!Array.isArray(S.grants)) S.grants = []; }
+function saveSettings(now) { clearTimeout(setT); const go = () => { try { fs.writeFileSync(FILE() + ".new", JSON.stringify(S)); fs.renameSync(FILE() + ".new", FILE()); } catch (e) {} }; if (now) go(); else setT = setTimeout(go, 300); }
+
+/* ---------- which files the page may touch: only those the person opened, picked or dropped (now or in an earlier session) ---------- */
+const key = p => C.pathKey(p, process.platform), allowed = new Map();
+function remember(p, kind, bm) {
+	const k = key(p), old = S.grants.find(g => g.k === k); S.grants = [{ k, p, d: kind === "dir" ? 1 : undefined, bm: bm || (old && old.bm) || undefined }].concat(S.grants.filter(g => g.k !== k)).slice(0, 300);
+	allowed.set(k, { file: p, dir: kind === "dir" }); saveSettings();
+}
+function allow(p, bm) { if (typeof p !== "string" || !path.isAbsolute(p)) return false; let st; try { st = fs.statSync(p); } catch (e) { return false; } if (!st.isFile()) return false; remember(p, "file", bm); return true; }
+function known(p, dir) {
+	const k = key(p); let a = allowed.get(k);
+	if (!a) {
+		const g = S.grants.find(x => x.k === k); if (g) { if (g.bm && process.mas) { try { app.startAccessingSecurityScopedResource(g.bm); } catch (e) {} } allowed.set(k, a = { file: g.p, dir: !!g.d }); }
+	}
+	if (!a) {   /* a file inside a folder the person picked (daily backups, recordings) */
+		for (const g of S.grants) if (g.d && k.startsWith(g.k + (IS_WIN ? "\\" : "/")) && path.normalize(p) === p) { known(g.p, true); a = { file: p, dir }; break; }
+	}
+	if (!a || (dir && !a.dir)) throw Object.assign(new Error("That file was not opened here."), { deskName: "NotAllowedError" }); return a;
+}
+function addRecent(p) {
+	const g = S.grants.find(x => x.k === key(p)); S.recent = C.pushRecent(S.recent, { path: p, bm: g && g.bm }, process.platform); saveSettings();
+	if (!process.mas && !HIDDEN) { try { app.addRecentDocument(p); } catch (e) {} } rebuildMenu();
+}
+
+/* ---------- windows ---------- */
+const recOf = w => wins.find(r => r.win === w), front = () => recOf(BrowserWindow.getFocusedWindow()) || wins[wins.length - 1] || null;
+function guard(w) {   /* links open in the normal browser; only the app's own pages load here */
+	w.webContents.setWindowOpenHandler(({ url }) => { outside(url); return { action: "deny" }; });
+	w.webContents.on("will-navigate", (e, url) => { if (url === ORIGIN + "/index.html" || url === ORIGIN + "/") return; e.preventDefault(); outside(url); });
+}
+function outside(url) {
+	if (url.startsWith(ORIGIN + "/")) url = "https://mes.fm/" + url.slice(ORIGIN.length + 1).replace(/^index\.html/, "");
+	if (!/^(https?|mailto|tel):/i.test(url)) return;
+	if (HIDDEN) { fs.appendFileSync(path.join(app.getPath("userData"), "outside.log"), url + "\n"); return; } shell.openExternal(url);
+}
+function newWindow(files) {
+	const base = C.fitBounds(S.bounds, screen.getAllDisplays().map(d => d.workArea)), prev = front(), size = CFG.window || { width: 1280, height: 860 }, b = Object.assign({}, size, base || {});
+	if (prev && prev.win && !prev.win.isDestroyed()) { const q = prev.win.getNormalBounds(); Object.assign(b, { x: q.x + 26, y: q.y + 26, width: q.width, height: q.height }); }
+	const win = new BrowserWindow(Object.assign(b, { minWidth: 520, minHeight: 420, show: false, title: NAME, backgroundColor: nativeTheme.shouldUseDarkColors ? "#1b1f24" : "#ffffff", icon: path.join(WWW, "icon.png"), tabbingIdentifier: CFG.docs === "windows" ? CFG.id : undefined,
+		webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, sandbox: true, spellcheck: !!CFG.spellcheck, backgroundThrottling: !HIDDEN } }));
+	const r = { win, ready: false, closeOk: false, asking: false, queue: files || [], state: { name: "", path: "", dirty: false, empty: true, unsaved: [] } };
+	wins.push(r); guard(win); win.loadURL(ORIGIN + "/index.html");
+	win.once("ready-to-show", () => {
+		if (HIDDEN) return;
+		if (IS_MAC && CFG.docs === "windows" && prev && prev.win && !prev.win.isDestroyed() && prev.win.isVisible()) { prev.win.addTabbedWindow(win); win.focus(); } else win.show();
+	});
+	win.webContents.on("will-prevent-unload", e => e.preventDefault());   /* the shell has asked already: a page must not keep the window open without a word */
+	win.on("page-title-updated", e => e.preventDefault());
+	win.on("focus", () => syncMenu(r));
+	win.on("close", e => {
+		if (!win.isMinimized() && !win.isFullScreen()) { S.bounds = win.getNormalBounds(); saveSettings(true); }
+		if (r.closeOk) return;
+		if (!r.ready) return;
+		e.preventDefault(); askClose(r);
+	});
+	win.on("closed", () => { wins = wins.filter(x => x !== r); rebuildMenu(); });
+	win.webContents.on("render-process-gone", (e, d) => {
+		if (d.reason === "clean-exit" || win.isDestroyed()) return; r.ready = false; r.state.unsaved = [];
+		box(win, { type: "error", message: NAME + " ran into a problem and has to start again", detail: "Your files on disk are as you last saved them." }).then(() => { if (!win.isDestroyed()) win.reload(); });
+	});
+	return r;
+}
+async function askClose(r) {
+	if (r.asking) return; r.asking = true;
+	try {
+		/* the page may still hold a change it has not told about (typing, a pending auto-save): ask it first */
+		const now = await ask(r, "before-close"); if (now && now.stay) { quitting = false; return; } if (now && now.unsaved) r.state.unsaved = now.unsaved;
+		const q = C.closeQuestion(r.state.unsaved, WHAT); if (!q) { r.closeOk = true; return finishClose(r); }
+		if (r.win.isMinimized()) r.win.restore(); if (!HIDDEN) r.win.show();
+		const a = await box(r.win, { type: "warning", message: q.message, detail: q.detail, buttons: q.buttons, defaultId: 0, cancelId: 1, noLink: true });
+		if (a.response === 1) { quitting = false; return; }
+		if (a.response === 0) { const s = await ask(r, "save-all", 600000); if (!s || !s.ok) { quitting = false; return; } }
+		else await ask(r, "discard");
+		r.closeOk = true; finishClose(r);
+	} finally { r.asking = false; }
+}
+function finishClose(r) { const q = quitting; if (!r.win.isDestroyed()) r.win.close(); if (q) setImmediate(() => app.quit()); }
+function showMain() {
+	if (!wins.length) { newWindow(); return; } if (HIDDEN) return;
+	const w = (front() || wins[0]).win; if (w.isMinimized()) w.restore(); w.show(); w.focus();
+}
+/* a question to the page that it answers (desk:answer), or null after a while */
+let askN = 0; const waits = new Map();
+function ask(r, what, ms) {
+	if (!r.ready || r.win.isDestroyed()) return Promise.resolve(null);
+	return new Promise(res => { const id = ++askN, t = setTimeout(() => { waits.delete(id); res(null); }, ms || 8000); waits.set(id, { r, done: v => { clearTimeout(t); waits.delete(id); res(v); } }); r.win.webContents.send("desk:ask", id, what); });
+}
+ipcMain.on("desk:answer", (e, id, v) => { const w = waits.get(id); if (w && w.r.win.webContents === e.sender) w.done(v); });
+
+function openPaths(list) {
+	const ok = [], bad = [];
+	(list || []).forEach(p => (allow(p) ? ok : bad).push(p));
+	if (!app.isReady()) { early = early.concat(ok); return; }
+	ok.forEach(p => {
+		addRecent(p);
+		const open = wins.find(r => (r.state.paths || []).some(x => same(x, p)) || r.queue.some(x => same(x, p)));
+		if (open) { if (!open.queue.some(x => same(x, p))) open.win.webContents.send("desk:open", [p]); if (!HIDDEN) { open.win.show(); open.win.focus(); } return; }
+		let r = CFG.docs === "windows" ? wins.find(x => x.state.empty && !x.queue.length && !x.closeOk) : wins[0];
+		if (!r) { newWindow([p]); return; }
+		r.queue.push(p); r.state.empty = false; flush(r);
+	});
+	if (bad.length) box({ type: "warning", message: "Could not open " + bad.map(p => path.basename(p)).join(", "), detail: "The file is not there any more, or it can't be read." });
+}
+function flush(r) { if (!r.ready || !r.queue.length) return; const q = r.queue; r.queue = []; r.win.webContents.send("desk:open", q); }
+function same(a, b) { if (!a || !b) return false; if (key(a) === key(b)) return true; try { const x = fs.statSync(a), y = fs.statSync(b); return !!x.ino && x.ino === y.ino && x.dev === y.dev; } catch (e) { return false; } }
+
+/* ---------- what the page asks for ---------- */
+function on(ch, fn) {
+	ipcMain.handle("desk:" + ch, async (e, ...a) => {
+		const r = wins.find(x => x.win.webContents === e.sender);
+		if (!r || !e.senderFrame || !e.senderFrame.url.startsWith(ORIGIN + "/")) return { error: "not allowed" };
+		try { return { value: await fn(r, ...a) }; } catch (er) { return { error: C.friendly(er, typeof a[0] === "string" ? path.basename(a[0]) : ""), name: er.deskName || C.domName(er) }; }
+	});
+}
+const info = (p, st) => ({ path: p, name: path.basename(p), size: st.size, mtime: Math.floor(st.mtimeMs) });
+on("ready", r => { r.ready = true; r.win.webContents.send("desk:look", S.theme); flush(r); if (r.fresh) { r.fresh = false; r.win.webContents.send("desk:cmd", "new"); } });
+on("grant", (r, p) => C.canOpen(CFG, p) && allow(p));
+on("stat", async (r, p) => { const a = known(p); return info(a.file, await fs.promises.stat(a.file)); });
+on("read", async (r, p) => { const a = known(p), st = await fs.promises.stat(a.file), b = await fs.promises.readFile(a.file); return Object.assign(info(a.file, st), { bytes: new Uint8Array(b.buffer, b.byteOffset, b.byteLength) }); });
+on("write", async (r, p, bytes) => { const a = known(p); await C.writeSafely(fs.promises, a.file, bytes, SAVING()); return info(a.file, await fs.promises.stat(a.file)); });
+on("opened", (r, p) => { known(p); addRecent(p); });
+on("same", (r, a, b) => same(a, b));
+on("which", (r, p) => (r.state.paths || []).find(x => same(x, p)) || p);   // the way an open file is already called in this window (accents, capitals, links)
+on("saveAs", async (r, name, near) => {
+	const def = C.safeName(name, CFG.defExt), filters = C.saveFilters(CFG, def); let dir = "";
+	if (near) { try { dir = path.dirname(known(near).file); } catch (e) {} }
+	const t = process.env.MES_DESK_SAVE, q = t ? { filePath: fs.existsSync(t) && fs.statSync(t).isDirectory() ? path.join(t, def) : t } : await dialog.showSaveDialog(r.win, { defaultPath: path.join(dir || app.getPath("documents"), def), filters, securityScopedBookmarks: !!process.mas });
+	if (q.canceled || !q.filePath) return null;
+	let f = q.filePath; if (!C.extOf(f) && C.extOf(def)) f += "." + C.extOf(def);
+	if (IS_WIN && C.reserved(path.basename(f))) throw new Error("Windows does not allow the name " + path.basename(f) + ".");
+	let fresh = false; try { fs.statSync(f); } catch (e) { fresh = true; }
+	remember(f, "file", q.bookmark); return { path: f, name: path.basename(f), fresh };
+});
+on("open", r => openDialog(r));
+on("openPath", (r, p) => { known(p); openPaths([p]); });   /* a dropped file: a window or tab of its own, like a double-click */
+on("pickOpen", async (r, multiple) => {
+	const q = await dialog.showOpenDialog(r.win, { properties: ["openFile"].concat(multiple ? ["multiSelections"] : []), filters: openFilters(), securityScopedBookmarks: !!process.mas });
+	return q.canceled ? null : q.filePaths.filter((p, i) => allow(p, (q.bookmarks || [])[i])).map(p => ({ path: p, name: path.basename(p) }));
+});
+on("pickDir", async r => {
+	const q = process.env.MES_DESK_DIR ? { filePaths: [process.env.MES_DESK_DIR] } : await dialog.showOpenDialog(r.win, { properties: ["openDirectory", "createDirectory"], securityScopedBookmarks: !!process.mas });
+	if (q.canceled || !q.filePaths.length) return null; remember(q.filePaths[0], "dir", (q.bookmarks || [])[0]); return { path: q.filePaths[0], name: path.basename(q.filePaths[0]) };
+});
+on("child", async (r, dir, name, kind, create) => {   /* a file or folder inside a picked folder */
+	const d = known(dir, true).file, n = C.safeName(name); if (n !== name) throw Object.assign(new Error("That name can't be used."), { deskName: "TypeError" });
+	const p = path.join(d, n); let st = null; try { st = fs.statSync(p); } catch (e) { if (e.code !== "ENOENT" || !create) throw e; }
+	if (!st) { if (kind === "dir") await fs.promises.mkdir(p); else await (await fs.promises.open(p, "a")).close(); }
+	else if (st.isDirectory() !== (kind === "dir")) throw Object.assign(new Error(name + " is not a " + (kind === "dir" ? "folder" : "file") + "."), { deskName: "TypeMismatchError" });
+	return { path: p, name: n };
+});
+on("list", async (r, dir) => (await fs.promises.readdir(known(dir, true).file, { withFileTypes: true })).filter(x => x.isFile() || x.isDirectory()).map(x => ({ name: x.name, dir: x.isDirectory() })));
+on("remove", async (r, dir, name) => { const d = known(dir, true).file, p = path.join(d, C.safeName(name)); if (path.dirname(p) !== d) throw new Error("not allowed"); await shell.trashItem(p); });
+on("ask", async (r, o) => (await box(r.win, { type: o.type || "question", message: String(o.message || ""), detail: String(o.detail || ""), buttons: (o.buttons || ["OK"]).map(String), defaultId: o.def || 0, cancelId: o.cancel === undefined ? (o.buttons || ["OK"]).length - 1 : o.cancel, noLink: true })).response);
+on("pdf", async (r, name, o) => {   /* what printing would give, as a PDF file */
+	r.win.setBackgroundColor("#ffffff");   /* else the paper's margins get the window's dark colour */
+	let b; try { b = await r.win.webContents.printToPDF(Object.assign({ printBackground: true, preferCSSPageSize: true }, o && o.landscape ? { landscape: true } : {})); } finally { r.win.setBackgroundColor(nativeTheme.shouldUseDarkColors ? "#1b1f24" : "#ffffff"); }
+	const q = process.env.MES_DESK_PDF ? { filePath: process.env.MES_DESK_PDF } : await dialog.showSaveDialog(r.win, { defaultPath: path.join(app.getPath("documents"), C.safeName(String(name || "").replace(/\.[a-z0-9]+$/i, "") + ".pdf", "pdf")), filters: [{ name: "PDF document", extensions: ["pdf"] }] });
+	if (q.canceled || !q.filePath) return null; await C.writeSafely(fs.promises, q.filePath, b, SAVING()); return path.basename(q.filePath);
+});
+on("help", r => defaultHelp(r));
+on("window", (r, fresh) => { newWindow().fresh = !!fresh; });
+/* a picture pasted from a website: the page itself can't fetch it (other sites don't allow that), the program can */
+on("image", async (r, u) => {
+	if (!CFG.network) throw new Error("This program does not use the internet."); u = new URL(String(u));
+	if (u.protocol !== "https:" || /^(localhost|\[|\d+(\.\d+){3}$)|\.(local|internal|lan|home)$/i.test(u.hostname) || !u.hostname.includes(".")) throw new Error("That address can't be used.");
+	const x = await net.fetch(u.href, { credentials: "omit", signal: AbortSignal.timeout(30000) }), t = x.headers.get("content-type") || ""; if (!x.ok || !/^image\//i.test(t) || +(x.headers.get("content-length") || 0) > 4e7) throw new Error("No picture there.");
+	const b = await x.arrayBuffer(); if (b.byteLength > 4e7) throw new Error("That picture is too big."); return { bytes: new Uint8Array(b), type: t };
+});
+on("close", r => { setImmediate(() => { if (!r.win.isDestroyed()) r.win.close(); }); });   /* window.close() itself would skip the question about unsaved work */
+on("look", (r, v) => setLook(v));
+ipcMain.on("desk:state", (e, s) => {
+	const r = wins.find(x => x.win.webContents === e.sender); if (!r || !s) return;
+	r.state = { name: String(s.name || ""), path: String(s.path || ""), dirty: !!s.dirty, empty: !!s.empty && !r.queue.length, unsaved: (s.unsaved || []).map(String), paths: (s.paths || []).map(String), can: s.can || {} };
+	r.win.setTitle(C.windowTitle(r.state, NAME)); if (IS_MAC) { r.win.setRepresentedFilename(r.state.path); r.win.setDocumentEdited(r.state.dirty || r.state.unsaved.length > 0); }
+	if (r === front()) syncMenu(r);
+});
+/* window.prompt() does not exist in Electron: a small window of our own; the page waits for the answer like in a browser */
+ipcMain.on("desk:prompt", (e, text, value) => {
+	const r = wins.find(x => x.win.webContents === e.sender); let done = false; const end = v => { if (done) return; done = true; e.returnValue = v; if (w && !w.isDestroyed()) w.destroy(); };
+	if (!r) { e.returnValue = null; return; } if (process.env.MES_DESK_PROMPT !== undefined) { e.returnValue = process.env.MES_DESK_PROMPT; return; }
+	const lines = String(text || "").split("\n").length;
+	const w = new BrowserWindow({ parent: r.win, modal: true, width: 460, height: 172 + 20 * Math.min(6, lines), resizable: false, minimizable: false, maximizable: false, fullscreenable: false, show: false, title: NAME, backgroundColor: nativeTheme.shouldUseDarkColors ? "#22272e" : "#ffffff", webPreferences: { preload: path.join(__dirname, "ask-preload.js"), contextIsolation: true, sandbox: true } });
+	w.setMenuBarVisibility(false); w.on("closed", () => end(null));
+	w.webContents.ipc.handle("ask:get", () => ({ text: String(text || ""), value: String(value === undefined || value === null ? "" : value) })); w.webContents.ipc.on("ask:done", (x, v) => end(v === null ? null : String(v)));
+	w.once("ready-to-show", () => w.show()); w.loadFile(path.join(__dirname, "prompt.html"));
+});
+
+const openFilters = () => [{ name: CFG.openName || "Files", extensions: C.allExts(CFG) }].concat(CFG.anyFile ? [{ name: "All files", extensions: ["*"] }] : []);
+async function openDialog(r) {
+	r = r || front(); const q = await dialog.showOpenDialog(r && r.win, { properties: ["openFile", "multiSelections"], filters: openFilters(), securityScopedBookmarks: !!process.mas });
+	if (q.canceled) return; q.filePaths.forEach((p, i) => { if ((q.bookmarks || [])[i]) allow(p, q.bookmarks[i]); }); openPaths(q.filePaths); showMain();
+}
+
+/* ---------- screen recording and microphone (only for apps with "media" in app.json) ---------- */
+let shareMode = "";
+on("shareMode", (r, m) => { shareMode = m; });
+function media() {
+	const ses = session.defaultSession, ok = CFG.media ? ["media", "display-capture", "clipboard-read", "clipboard-sanitized-write", "fullscreen", "speaker-selection", "window-management"] : ["clipboard-read", "clipboard-sanitized-write", "fullscreen"];
+	const mine = u => String(u || "").startsWith(ORIGIN), any = ["fullscreen"];   /* a video of another site on the page may only fill the screen */
+	ses.setPermissionCheckHandler((wc, perm, from) => ok.includes(perm) && (mine(from) || any.includes(perm)));
+	ses.setPermissionRequestHandler(async (wc, perm, cb, d) => {
+		if (!ok.includes(perm) || (!mine(d.requestingUrl) && !any.includes(perm))) return cb(false);
+		if (perm === "media" && IS_MAC && !HIDDEN) for (const t of d.mediaTypes || []) if (!(await systemPreferences.askForMediaAccess(t === "video" ? "camera" : "microphone"))) return cb(false);
+		cb(true);
+	});
+	ses.on("will-download", (e, it) => { if (HIDDEN) { const d = path.join(app.getPath("userData"), "downloads"); fs.mkdirSync(d, { recursive: true }); it.setSavePath(path.join(d, C.safeName(it.getFilename()))); } });
+	/* video players of other sites (YouTube ...) want to know which site they are shown on; a program has no address, so its page is named */
+	if (CFG.network) ses.webRequest.onBeforeSendHeaders({ urls: ["https://www.youtube-nocookie.com/*", "https://www.youtube.com/*", "https://player.vimeo.com/*"] }, (d, cb) => { const h = d.requestHeaders; if (!h.Referer) h.Referer = CFG.web; cb({ requestHeaders: h }); });
+	if (!CFG.media) return;
+	ses.setDisplayMediaRequestHandler(async (req, cb) => {
+		if (shareMode === "page") return cb(Object.assign({ video: req.frame }, req.audioRequested ? { audio: req.frame } : {}));
+		try { const s = await pickSource(recOf(BrowserWindow.fromWebContents(require("electron").webContents.fromFrame(req.frame)))); if (!s) return cb({}); cb(Object.assign({ video: s }, req.audioRequested && IS_WIN ? { audio: "loopback" } : {})); } catch (e) { cb({}); }
+	});
+}
+async function pickSource(r) {
+	const list = await desktopCapturer.getSources({ types: ["screen", "window"], thumbnailSize: { width: 320, height: 200 }, fetchWindowIcons: false });
+	if (HIDDEN) return list[0]; if (!list.length) return null;
+	return new Promise(res => {
+		let done = false; const end = i => { if (done) return; done = true; res(list[i] || null); if (!w.isDestroyed()) w.destroy(); };
+		const w = new BrowserWindow({ parent: r && r.win, modal: !!r, width: 780, height: 560, show: false, title: "What do you want to record?", minimizable: false, maximizable: false, fullscreenable: false, backgroundColor: nativeTheme.shouldUseDarkColors ? "#22272e" : "#ffffff", webPreferences: { preload: path.join(__dirname, "ask-preload.js"), contextIsolation: true, sandbox: true } });
+		w.setMenuBarVisibility(false); w.on("closed", () => end(-1));
+		w.webContents.ipc.handle("ask:get", () => list.map(s => ({ name: s.name, screen: s.id.startsWith("screen"), pic: s.thumbnail.isEmpty() ? "" : s.thumbnail.toDataURL() }))); w.webContents.ipc.on("ask:done", (x, v) => end(v === null ? -1 : +v));
+		w.once("ready-to-show", () => w.show()); w.loadFile(path.join(__dirname, "sources.html"));
+	});
+}
+
+/* ---------- "make this the default" ---------- */
+async function defaultHelp(r) {
+	const ext = "." + CFG.types[0].exts[0], w = r ? r.win : undefined;
+	if (IS_WIN) {
+		const a = await box(w, { type: "info", message: "Open every " + ext + " file with " + NAME, buttons: ["Open Windows Settings", "Close"], defaultId: 0, cancelId: 1, noLink: true,
+			detail: "1. In Settings › Apps › Default apps, pick " + NAME + ".\n2. Click " + ext + ", choose " + NAME + " and press Set default.\n\nOr: right-click any " + ext + " file › Open with › Choose another app › " + NAME + " › Always." });
+		if (a.response === 0) shell.openExternal("ms-settings:defaultapps" + (IS_STORE ? "" : "?registeredAppUser=" + encodeURIComponent(NAME))); return;
+	}
+	await box(w, { type: "info", message: "Open every " + ext + " file with " + NAME, buttons: ["OK"],
+		detail: "1. In Finder, click any " + ext + " file once and press Cmd+I (Get Info).\n2. Under “Open with”, choose " + NAME + ".\n3. Press “Change All…”, then “Continue”.\n\nFrom then on, a double-click on such a file opens it here. To go back, do the same and choose the other app." });
+}
+
+/* ---------- menu ---------- */
+function setLook(v) { S.theme = v === "toggle" ? (nativeTheme.shouldUseDarkColors ? "light" : "dark") : ["light", "dark"].includes(v) ? v : "system"; nativeTheme.themeSource = S.theme; saveSettings(); rebuildMenu(); }
+const send = c => { const r = front(); if (r && r.ready) r.win.webContents.send("desk:cmd", c); };
+let menuT = null; function rebuildMenu() { clearTimeout(menuT); menuT = setTimeout(() => { if (quitting && !wins.length) return; Menu.setApplicationMenu(buildMenu()); syncMenu(front()); }, 50); }
+function syncMenu(r) {
+	const m = Menu.getApplicationMenu(), st = r ? r.state : { can: {} }; if (!m) return;
+	(function walk(items) { items.forEach(it => { if (it.submenu) walk(it.submenu.items); if (/^doc:/.test(it.id || "")) it.enabled = !!r && !st.empty && (!st.can || st.can[it.id.slice(4)] !== false); if (it.id === "reveal") it.enabled = !!st.path; }); })(m.items);
+}
+const SEP = { type: "separator" }, acc = a => a && (typeof a === "string" ? a : IS_MAC ? a.mac : a.win);
+const item = x => x === "-" ? SEP : x.role ? { role: x.role, label: x.label } : x.menu ? { label: x.label, submenu: x.menu.map(item) } : { id: x.always ? undefined : "doc:" + x.cmd, label: x.label, accelerator: acc(x.key), click: () => send(x.cmd) };
+function buildMenu() {
+	const t = [], tabs = CFG.docs === "tabs", lib = CFG.docs === "library", extra = CFG.menu || {};
+	if (IS_MAC) t.push({ label: NAME, submenu: [{ role: "about", label: "About " + NAME }, { label: "Make " + NAME + " the Default…", click: () => defaultHelp(front()) }, SEP, { role: "services" }, SEP, { role: "hide" }, { role: "hideOthers" }, { role: "unhide" }, SEP, { role: "quit" }] });
+	const recent = S.recent.map(x => ({ label: path.basename(x.path).replace(/&/g, "&&"), sublabel: IS_MAC ? undefined : path.dirname(x.path), click: () => { try { known(x.path); } catch (e) {} openPaths([x.path]); showMain(); } }));
+	const file = [];
+	if (!lib) file.push({ label: CFG.newLabel || "New", accelerator: "CmdOrCtrl+N", click: () => { if (CFG.docs === "windows") { const r = wins.find(x => x.state.empty && x.ready); if (r) { r.win.webContents.send("desk:cmd", "new"); if (!HIDDEN) r.win.focus(); } else newWindow().fresh = true; } else { showMain(); send("new"); } } });
+	else file.push(...(extra.fileNew || []).map(item));
+	file.push({ label: CFG.openLabel || "Open…", accelerator: "CmdOrCtrl+O", click: () => openDialog() }, { label: "Open Recent", submenu: recent.length ? recent.concat([SEP, { label: "Clear This List", click: () => { S.recent = []; app.clearRecentDocuments(); saveSettings(); rebuildMenu(); } }]) : [{ label: "No recent files", enabled: false }] }, SEP);
+	file.push({ id: "doc:save", label: CFG.saveLabel || "Save", accelerator: "CmdOrCtrl+S", click: () => send("save") }, { id: "doc:save-as", label: CFG.saveAsLabel || "Save As…", accelerator: "CmdOrCtrl+Shift+S", click: () => send("save-as") });
+	if (extra.file) file.push(...extra.file.map(item));
+	file.push(SEP, ...(CFG.print === false ? [] : [{ id: "doc:print", label: "Print…", accelerator: "CmdOrCtrl+P", click: () => send("print") }]), { id: "reveal", label: IS_MAC ? "Show in Finder" : "Show in Folder", click: () => { const r = front(); if (r && r.state.path) shell.showItemInFolder(r.state.path); } }, SEP);
+	file.push({ label: tabs ? "Close Tab" : "Close", accelerator: "CmdOrCtrl+W", click: () => { const w = BrowserWindow.getFocusedWindow(), r = recOf(w); if (!r) { if (w) w.close(); } else if (tabs && !r.state.empty) r.win.webContents.send("desk:cmd", "close-tab"); else r.win.close(); } });
+	if (!IS_MAC) file.push(SEP, { label: "Exit", accelerator: "Ctrl+Q", click: () => app.quit() });
+	t.push({ label: "File", submenu: file });
+	t.push({ label: "Edit", submenu: [{ id: "doc:undo", label: "Undo", accelerator: "CmdOrCtrl+Z", click: () => send("undo") }, { id: "doc:redo", label: "Redo", accelerator: IS_MAC ? "Cmd+Shift+Z" : "Ctrl+Y", click: () => send("redo") }, SEP, { role: "cut" }, { role: "copy" }, { role: "paste" }, extra.selectAll ? { id: "doc:select-all", label: "Select All", accelerator: "CmdOrCtrl+A", click: () => send("select-all") } : { role: "selectAll" }, SEP, { id: "doc:find", label: extra.find || "Find…", accelerator: "CmdOrCtrl+F", click: () => send("find") }].concat((extra.edit || []).map(item)) });
+	t.push({ label: "View", submenu: [{ id: "doc:zoom-in", label: "Zoom In", accelerator: "CmdOrCtrl+=", click: () => send("zoom-in") }, { id: "doc:zoom-out", label: "Zoom Out", accelerator: "CmdOrCtrl+-", click: () => send("zoom-out") }, { id: "doc:zoom-reset", label: extra.fit || "Actual Size", accelerator: "CmdOrCtrl+0", click: () => send("zoom-reset") }, SEP].concat((extra.view || []).map(item), extra.view ? [SEP] : [],
+		CFG.look === false ? [] : [{ label: "Appearance", submenu: [["system", "Same as the Computer"], ["light", "Light"], ["dark", "Dark"]].map(x => ({ label: x[1], type: "radio", checked: S.theme === x[0], click: () => setLook(x[0]) })) }, SEP], tabs ? [{ label: "Next Tab", accelerator: "Ctrl+Tab", click: () => send("next-tab") }, { label: "Previous Tab", accelerator: "Ctrl+Shift+Tab", click: () => send("prev-tab") }, SEP] : [], [{ role: "togglefullscreen" }], app.isPackaged ? [] : [{ role: "toggleDevTools" }]) });
+	(extra.more || []).forEach(m => t.push({ label: m.label, submenu: m.items.map(item) }));
+	t.push({ role: "windowMenu" });
+	t.push({ role: "help", submenu: [{ label: "Make " + NAME + " the Default…", click: () => defaultHelp(front()) }].concat(IS_STORE ? [] : [{ label: "Check for a New Version", click: () => shell.openExternal("https://mes.fm/desktop-apps#" + CFG.id) }], [{ label: NAME + " Website", click: () => shell.openExternal(CFG.web) }, { label: "Report a Problem", click: () => shell.openExternal("https://mes.fm/contact?subject=" + encodeURIComponent(NAME + " desktop app " + app.getVersion())) }], IS_MAC ? [] : [SEP, { label: "About " + NAME, click: () => app.showAboutPanel() }]) });
+	return Menu.buildFromTemplate(t);
+}
+
+app.whenReady().then(() => {
+	loadSettings(); nativeTheme.themeSource = S.theme;
+	protocol.handle("mes-app", async req => { const f = C.assetPath(WWW, req.url); return f && fs.existsSync(f) ? net.fetch(pathToFileURL(f).href) : new Response("Not found", { status: 404 }); });
+	app.setAboutPanelOptions({ applicationName: NAME, applicationVersion: app.getVersion(), version: "", copyright: "Math Easy Solutions · " + CFG.web.replace("https://", "") + "\nYour files stay on this computer.", iconPath: path.join(WWW, "icon.png") });
+	media(); Menu.setApplicationMenu(buildMenu());
+	const f = early; early = []; if (f.length) openPaths(f); if (!wins.length) newWindow();
+	app.on("activate", () => { if (!wins.length) newWindow(); else showMain(); });
+});
+app.on("before-quit", () => { quitting = true; saveSettings(true); });
+app.on("window-all-closed", () => { if (!IS_MAC || quitting || CFG.docs === "library") app.quit(); });

@@ -19,7 +19,7 @@
 		return scripts[u];
 	}
 	function esc(s) { return T.escapeHtml(s == null ? "" : s); }
-	function toast(msg, ms) { var t = document.createElement("div"); t.className = "tu-toast tu-toast--show"; t.textContent = msg; document.body.appendChild(t); setTimeout(function () { t.remove(); }, ms || 2600); }
+	function toast(msg, ms) { var old = document.querySelector(".tu-toast"); if (old) old.remove(); var t = document.createElement("div"); t.className = "tu-toast tu-toast--show"; t.textContent = msg; document.body.appendChild(t); setTimeout(function () { t.remove(); }, ms || 2600); }
 	function info(msg, err) { infoEl.textContent = msg || ""; infoEl.classList.toggle("is-err", !!err); }
 	function fmtSize(n) { return n < 1024 ? n + " bytes" : n < 1048576 ? (n / 1024).toFixed(n < 10240 ? 1 : 0) + " KB" : (n / 1048576).toFixed(1) + " MB"; }
 
@@ -38,7 +38,7 @@
 	$("tx-wrap").onchange = function () { S.wrap = this.checked; save(); applyLook(); };
 	$("tx-nums").onchange = function () { S.nums = this.checked; save(); applyLook(); };
 	$("tx-colors").onchange = function () { S.colors = this.checked; save(); applyLook(); };
-	$("tx-enc").onchange = function () { if (!D || !D.bytes) return; if (D.dirty && !confirm("Re-reading the file with other characters drops your edits. Go on?")) { this.value = D.encPick || "auto"; return; } D.encPick = this.value; var r = T.decode(D.bytes, this.value); D.text = r.text; D.enc = r.enc; D.dirty = false; D.info = T.info(D.name, D.text); render(); };
+	$("tx-enc").onchange = function () { if (!D || !D.bytes) return; if (D.dirty && !confirm("Re-reading the file with other characters drops your edits. Go on?")) { this.value = D.encPick || "auto"; return; } D.encPick = this.value; var r = T.decode(D.bytes, this.value); leaveEdit(); D.text = r.text; D.enc = r.enc; D.bom = r.bom; D.eol = T.eolOf(r.text); D.dirty = false; D.info = T.info(D.name, D.text); render(); };
 	function setFs(v) { S.fs = Math.round(Math.max(0.6, Math.min(2.6, v)) * 100) / 100; save(); applyLook(); }
 	// A- / 100% / A+ pill (main_js/text-size.js); keys + - 0 still step by 10%
 	var tsz = window.MESTextSize ? MESTextSize.add({ into: $("tx-tsz"), label: "Text size",
@@ -47,11 +47,12 @@
 	$("tx-more").onclick = function () { var m = $("tx-menu"); m.hidden = !m.hidden; this.setAttribute("aria-expanded", String(!m.hidden)); };
 
 	// ---------- opening ----------
-	function confirmDrop() { return !D || !D.dirty || confirm("You have unsaved edits. Open another file and drop them?"); }
+	function confirmDrop() { syncEdit(); return !D || !D.dirty || confirm("You have unsaved edits. Open another file and drop them?"); }
 	function openBytes(buf, name, opt) {
 		opt = opt || {};
 		var bytes = new Uint8Array(buf), r = T.decode(bytes);
-		D = { name: name || "Untitled.txt", bytes: bytes, text: r.text, enc: r.enc, encPick: "auto", info: T.info(name, r.text), src: opt.src || "", dirty: false, size: bytes.length };
+		leaveEdit();
+		D = { name: name || "Untitled.txt", bytes: bytes, text: r.text, enc: r.enc, bom: r.bom, eol: T.eolOf(r.text), encPick: "auto", info: T.info(name, r.text), src: opt.src || "", dirty: false, size: bytes.length };
 		D.view = S.views[D.info.kind] || (D.info.kind === "code" || D.info.kind === "json" ? "code" : "read");
 		$("tx-enc").value = "auto";
 		document.title = D.name + " · MES Text Viewer";
@@ -72,6 +73,8 @@
 			if (f.mesFromExt) toast("Opened from MES Read Aloud. Press Read aloud to listen.", 4500);
 		}, function () { info("The file could not be read.", true); });
 	}
+	function newFile() { if (!confirmDrop()) return; openBytes(new Uint8Array(0), "Untitled.txt"); D.fresh = true; startEdit(); }
+	$("tx-new").onclick = newFile;
 	function openText(text, name) { if (!confirmDrop()) return; openBytes(new TextEncoder().encode(text), name || "Pasted text.txt"); }
 	$("tx-open").onclick = $("tx-e-open").onclick = function (e) { e.stopPropagation(); $("tx-file").click(); };
 	$("tx-drop").onclick = function () { $("tx-file").click(); };
@@ -116,6 +119,7 @@
 	}
 	$("tx-vread").onclick = function () { setView("read"); }; $("tx-vcode").onclick = function () { setView("code"); };
 	function enable(on) { ["tx-read", "tx-edit", "tx-copy", "tx-dl", "tx-dltxt", "tx-print", "tx-close"].forEach(function (id) { $(id).disabled = !on; }); }
+	function stats() { var st = T.stats(D.text); info(D.info.label + " · " + st.lines.toLocaleString() + " lines · " + st.words.toLocaleString() + " words · " + fmtSize(D.size || D.text.length) + " · " + (D.enc || "utf-8").toUpperCase()); }
 	var renderGen = 0;
 	function render() {
 		var my = ++renderGen;
@@ -124,8 +128,7 @@
 		$("tx-name").textContent = D.name + (D.dirty ? " •" : "");
 		$("tx-vread").setAttribute("aria-pressed", String(D.view === "read")); $("tx-vcode").setAttribute("aria-pressed", String(D.view === "code"));
 		$("tx-share").hidden = !/^https?:/.test(D.src || "");
-		var st = T.stats(D.text);
-		info(D.info.label + " · " + st.lines.toLocaleString() + " lines · " + st.words.toLocaleString() + " words · " + fmtSize(D.size || D.text.length) + " · " + (D.enc || "utf-8").toUpperCase());
+		stats();
 		editor.hidden = true;
 		if (D.view === "code") { readV.hidden = true; codeV.hidden = false; renderCode(my); onRendered(); }
 		else { codeV.hidden = true; readV.hidden = false; renderRead(my).catch(function (e) { if (my === renderGen) readV.innerHTML = "<p>" + esc(e.message || e) + "</p>"; }).then(function () { if (my === renderGen) onRendered(); }); }
@@ -133,7 +136,7 @@
 	function purify(html, keepStyle) {
 		return window.DOMPurify.sanitize(html, { FORBID_TAGS: ["style", "link", "meta", "base", "form", "input", "button", "textarea", "select", "iframe", "object", "embed", "script"], FORBID_ATTR: keepStyle ? [] : ["style", "class", "id"], ALLOW_DATA_ATTR: false });
 	}
-	function fixLinks(el) { el.querySelectorAll("a[href]").forEach(function (a) { if (/^\s*javascript:/i.test(a.getAttribute("href"))) a.removeAttribute("href"); else if (!/^#/.test(a.getAttribute("href"))) { a.target = "_blank"; a.rel = "noopener nofollow ugc"; } }); }
+	function fixLinks(el) { el.querySelectorAll("li").forEach(function (li) { if (/^\s*[☑☐]/.test(li.textContent)) li.style.listStyle = "none"; }); el.querySelectorAll("a[href]").forEach(function (a) { if (/^\s*javascript:/i.test(a.getAttribute("href"))) a.removeAttribute("href"); else if (!/^#/.test(a.getAttribute("href"))) { a.target = "_blank"; a.rel = "noopener nofollow ugc"; } }); }
 	function renderRead(my) {
 		var k = D.info.kind, t = D.text;
 		if (k === "md" || k === "html") {
@@ -141,7 +144,7 @@
 			return Promise.all([loadScript(LIB.purify), k === "md" ? loadScript(LIB.marked) : null]).then(function () {
 				if (my !== renderGen) return;
 				var pm = k === "md" ? T.pullMath(t) : null;
-				var html = k === "md" ? window.marked.parse(pm.text, { gfm: true, breaks: false }) : t.replace(/^[\s\S]*?<body[^>]*>/i, "").replace(/<\/body>[\s\S]*$/i, "");
+				var html = k === "md" ? window.marked.parse(pm.text, { gfm: true, breaks: false }).replace(/<li>(\s*(?:<p>)?)<input\b[^>]*type="checkbox"[^>]*>/g, function (m, p) { return "<li>" + p + (/\bchecked\b/.test(m) ? "☑ " : "☐ "); }) : t.replace(/^[\s\S]*?<body[^>]*>/i, "").replace(/<\/body>[\s\S]*$/i, "");
 				html = purify(html); if (pm && pm.list.length) html = T.putMath(html, pm.list);
 				readV.innerHTML = html; fixLinks(readV);
 				if (pm && pm.list.length) typesetTex(readV, my);
@@ -200,6 +203,7 @@
 	function addLines(n) {
 		var old = codeV.querySelector(".tx-moreb"); if (old) old.remove();
 		var end = Math.min(codeLines.length, codeShown + (n || BATCH)), out = [];
+		codeV.style.setProperty("--nd", String(codeLines.length).length + "ch");   // every number column as wide as the longest number
 		for (var i = codeShown; i < end; i++) out.push('<div class="tx-l"><span class="tx-n">' + (i + 1) + '</span><span class="tx-c">' + (codeLines[i] || " ") + "</span></div>");
 		codeV.insertAdjacentHTML("beforeend", out.join("")); codeShown = end;
 		findLinesAdded();
@@ -210,31 +214,41 @@
 	// ---------- edit / save ----------
 	// live preview while editing: the formatted view beside / under the editor (main_js/split-view.js, panel:false; Off = the editor alone)
 	var prev = window.MESSplitView ? MESSplitView.add({ root: root, area: stage, a: editor, b: readV, bar: $("tx-prevbar"), key: "mes-text:prev", panel: false,
-		lays: ["r", "b", "h"], labels: { r: "Right", b: "Below", h: "Off" }, title: "Preview:", onChange: function () { if (D && D.editing) previewSoon(0); } }) : null;
+		lays: ["r", "b", "h"], labels: { r: "Right", b: "Below", h: "Off" }, title: "Preview:", onChange: function () { prevNames(); if (D && D.editing) previewSoon(0); } }) : null;
+	// a narrow window has no room beside the editor: the preview is below then, whatever was chosen, so only Below and Off are offered
+	function prevNames() {
+		var n = window.innerWidth <= 700, r = root.querySelector('.msv-lay [data-lay="r"]'), b = root.querySelector('.msv-lay [data-lay="b"]'); if (!r || !b) return;
+		r.style.display = n ? "none" : ""; b.setAttribute("aria-pressed", String(root.classList.contains("msv-b") || (n && root.classList.contains("msv-r"))));
+	}
+	window.addEventListener("resize", prevNames);
 	var prevT = 0;
 	function previewSoon(ms) {
 		clearTimeout(prevT);
 		prevT = setTimeout(function () {
 			if (!D || !D.editing || !prev || root.classList.contains("msv-h")) return;
-			syncEdit(); D.info = T.info(D.name, D.text);
+			syncEdit(); D.info = T.info(D.name, D.text); stats(); syncLine();
 			var ratio = editor.scrollHeight > editor.clientHeight ? editor.scrollTop / (editor.scrollHeight - editor.clientHeight) : 0;
 			var my = ++renderGen; readV.hidden = false;
 			renderRead(my).then(function () { if (my === renderGen && readV.scrollHeight > readV.clientHeight) readV.scrollTop = ratio * (readV.scrollHeight - readV.clientHeight); }, function () {});
 		}, ms == null ? 350 : ms);
 	}
-	editor.addEventListener("input", function () { previewSoon(); });
+	var statT = 0; editor.addEventListener("input", function () { previewSoon(); if (!statT) statT = setTimeout(function () { statT = 0; if (D && D.editing) { syncEdit(); stats(); syncLine(); } }, 600); });
 	editor.addEventListener("scroll", function () { if (root.classList.contains("msv-on") && editor.scrollHeight > editor.clientHeight) readV.scrollTop = editor.scrollTop / (editor.scrollHeight - editor.clientHeight) * (readV.scrollHeight - readV.clientHeight); });
 	function startEdit() {
-		if (!D) return; D.editing = true; readV.hidden = codeV.hidden = true; editor.hidden = false; editor.value = D.text;
-		if (prev) { root.classList.add("msv-on"); prev.apply(); previewSoon(0); }
-		editor.focus();
+		if (!D || D.editing) return; var at = firstLine();
+		D.editing = true; readV.hidden = codeV.hidden = true; editor.hidden = false; editor.value = D.text; D.lf = editor.value;
+		if (prev) { root.classList.add("msv-on"); prev.apply(); prevNames(); previewSoon(0); }
+		var pos = at > 1 ? T.lineStarts(D.lf)[at - 1] || 0 : 0; editor.setSelectionRange(pos, pos);   // start where you were reading, not at the end of the file
+		editor.focus(); if (at > 1) editor.scrollTop = (at - 1) / Math.max(1, lineCount()) * editor.scrollHeight;
 		$("tx-edit").textContent = "Done editing"; $("tx-edit").setAttribute("aria-pressed", "true");
 	}
 	function finishEdit() {
+		if (!D || !D.editing) return; syncEdit(); D.info = T.info(D.name, D.text); leaveEdit(); render();
+	}
+	function leaveEdit() {   // the edit box closes; also when another file is opened over it
 		if (!D || !D.editing) return; D.editing = false; clearTimeout(prevT);
 		if (prev) { root.classList.remove("msv-on"); prev.apply(); }
-		if (editor.value !== D.text) { D.text = editor.value; D.dirty = true; D.bytes = null; D.size = new Blob([D.text]).size; D.enc = "utf-8"; D.info = T.info(D.name, D.text); }
-		$("tx-edit").textContent = "Edit"; $("tx-edit").setAttribute("aria-pressed", "false"); render();
+		$("tx-edit").textContent = "Edit"; $("tx-edit").setAttribute("aria-pressed", "false");
 	}
 	$("tx-edit").onclick = function () { if (D && D.editing) finishEdit(); else startEdit(); };
 	editor.addEventListener("keydown", function (e) { if (e.key === "Tab" && !e.shiftKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); var a = editor.selectionStart, b = editor.selectionEnd; editor.setRangeText("\t", a, b, "end"); } else if (e.key === "Escape") finishEdit(); });
@@ -242,21 +256,36 @@
 		if (!D) return; if (D.editing) finishEdit();
 		var name = asTxt ? D.name.replace(/\.[a-z0-9]+$/i, "") + ".txt" : D.name, text = D.text;
 		if (asTxt && D.info.kind === "rtf") text = T.rtfToHtml(D.text).text;
-		var blob = !asTxt && !D.dirty && D.bytes ? new Blob([D.bytes]) : new Blob([text], { type: "text/plain;charset=utf-8" });
+		var blob = asTxt ? new Blob([text], { type: "text/plain;charset=utf-8" }) : new Blob([toBytes(D)]);
 		var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
-		D.dirty = false; $("tx-name").textContent = D.name;
+		if (!asTxt) { D.dirty = false; $("tx-name").textContent = D.name; }
 	}
 	$("tx-dl").onclick = function () { download(false); }; $("tx-dltxt").onclick = function () { download(true); };
 	$("tx-copy").onclick = function () { if (!D) return; var t = D.info.kind === "rtf" ? T.rtfToHtml(D.text).text : D.text; navigator.clipboard.writeText(t).then(function () { toast("Copied"); }, function () { toast("The browser did not allow copying"); }); };
 	$("tx-share").onclick = function () { if (!D || !D.src) return; var u = location.origin + "/text?url=" + encodeURIComponent(D.src); navigator.clipboard.writeText(u).then(function () { toast("Link copied: it opens this file here"); }, function () { prompt("Copy this link:", u); }); };
 	$("tx-print").onclick = function () { if (D && D.editing) finishEdit(); window.print(); };
-	$("tx-close").onclick = function () { if (!confirmDrop()) return; D = null; document.title = "MES Text Viewer"; render(); };
-	window.addEventListener("beforeunload", function (e) { if (!window.__mesCloudLeaving && D && (D.dirty || (D.editing && editor.value !== D.text))) { e.preventDefault(); e.returnValue = ""; } });
+	// on paper: light colours whatever the look is, and in the code view every line (they are drawn a few thousand at a time)
+	var wasDark = false;
+	window.addEventListener("beforeprint", function () {
+		if (!D) return; if (D.editing) finishEdit();
+		if (document.body.classList.contains("dark-mode")) { wasDark = true; document.body.classList.remove("dark-mode"); }
+		root.dataset.look = "paper"; if (D.view === "code" && codeLines && codeShown < codeLines.length) addLines(Math.min(codeLines.length, 60000) - codeShown);
+	});
+	window.addEventListener("afterprint", function () { root.dataset.look = S.look; if (wasDark) { wasDark = false; document.body.classList.add("dark-mode"); } });
+	$("tx-close").onclick = function () { if (!confirmDrop()) return; leaveEdit(); D = null; document.title = "MES Text Viewer"; render(); };
+	window.addEventListener("beforeunload", function (e) { if (!window.__mesCloudLeaving && (syncEdit(), D && D.dirty)) { e.preventDefault(); e.returnValue = ""; } });
 
 	// ---------- ☁ Cloud: keep the file saved to a synced folder, Dropbox, OneDrive or Google Drive (main_js/cloud-files.js) ----------
 	function syncEdit() {   // typed text counts at once (not only when "Done editing" is pressed), so auto-save sees it
-		if (!D || !D.editing || editor.value === D.text) return;
-		D.text = editor.value; D.dirty = true; D.bytes = null; D.size = new Blob([D.text]).size; D.enc = "utf-8"; $("tx-name").textContent = D.name + " •";
+		if (!D || !D.editing || editor.value === D.lf) return;   // D.lf = what the box held last (it knows only \n; the file may use \r\n)
+		D.lf = editor.value; D.text = T.withEol(D.lf, D.eol); D.dirty = true; D.bytes = null; D.size = new Blob([D.text]).size; $("tx-name").textContent = D.name + " •";
+	}
+	/* the bytes to write: the file's own characters, byte-order mark and line endings; UTF-8 when the old characters can't hold the text */
+	function toBytes(d) {
+		if (!d.dirty && d.bytes) return d.bytes;
+		var e = T.encode(d.text, d.enc, d.bom);
+		if (e.enc !== d.enc) { toast("Saved as UTF-8: " + String(d.enc).toUpperCase() + " has no room for some of the letters in it.", 5000); d.enc = e.enc; d.bom = ""; }
+		return e.bytes;
 	}
 	var cloud = window.MESCloud ? window.MESCloud.attach({
 		app: "text", folder: "MES Apps/Text", what: "text file", title: "Text", defExt: "txt", btnClass: "tx-btn", before: $("tx-read"), toast: toast,
@@ -264,11 +293,11 @@
 		accept: [{ description: "Text file", accept: { "text/plain": [".txt", ".md", ".rtf", ".csv", ".tsv", ".json", ".html", ".log", ".xml", ".srt"] } }],
 		doc: function () { return D; },
 		name: function (d) { return d.name; },
-		bytes: function (d) { if (d !== D) return Promise.reject(new Error("That file was closed.")); syncEdit(); return Promise.resolve(!d.dirty && d.bytes ? d.bytes : new TextEncoder().encode(d.text)); },
+		bytes: function (d) { if (d !== D) return Promise.reject(new Error("That file was closed.")); syncEdit(); var b = toBytes(d); d.sent = d.text; return Promise.resolve(b); },
 		open: function (u8, name) { openBytes(u8, name); return D; },
 		dirty: function (d) { if (d === D) syncEdit(); return !!d.dirty; },
 		markDirty: function (d) { d.dirty = true; render(); },
-		saved: function (d, name) { if (name && name !== d.name) { d.name = name; document.title = d.name + " · MES Text Viewer"; } d.dirty = false; if (d === D) $("tx-name").textContent = d.name; },
+		saved: function (d, name) { if (name && name !== d.name) { d.name = name; document.title = d.name + " · MES Text Viewer"; } syncEdit(); d.dirty = d.text !== d.sent; if (d === D) $("tx-name").textContent = d.name + (d.dirty ? " •" : ""); },
 		replaces: true
 	}) : null;
 	editor.addEventListener("input", function () { if (!D || !cloud || !cloud.linked(D)) return; syncEdit(); cloud.changed(D); });
@@ -388,5 +417,5 @@
 	// a file handed over by another MES page or the Read Aloud extension, else ?url=
 	if (LO) LO.receive().then(function (f) { if (f) openFile(f); else if (LO.fromQuery()) { $("tx-link").value = LO.fromQuery(); openLink(LO.fromQuery()); } }, function (e) { info(e.message, true); });
 	if (window.MESGrip) MESGrip.add($("tx-stage"), { key: "mes-text:h", min: 200 });
-	window.MESTextDebug = { gotoLine: gotoLine, find: function () { return bar; }, open: openBytes, openText: openText, get doc() { return D; }, render: render, setView: setView };
+	window.MESTextDebug = { toast: toast, newFile: newFile, startEdit: startEdit, finishEdit: finishEdit, syncEdit: syncEdit, openFind: openFind, setFs: setFs, cloud: cloud, S: S, close: function () { D = null; document.title = "MES Text Viewer"; render(); }, gotoLine: gotoLine, find: function () { return bar; }, open: openBytes, openText: openText, get doc() { return D; }, render: render, setView: setView };
 })();
