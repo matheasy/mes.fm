@@ -35,7 +35,8 @@ function parse(html, id) {
   html = String(html || '');
   if (!id || html.indexOf(id) < 0) return null;
   const out = { users: null, usersPlus: false, rating: null, ratings: null, version: null, updated: null, name: null };
-  const u = />\s*([\d][\d,.]*)(\+?)\s+users?\s*</.exec(html);
+  // "30 users" in one piece, or (since about 2026-12-10) number and word in neighbouring spans: <span>40</span><span>users</span>
+  const u = />\s*([\d][\d,.]*)(\+?)(?:\s+|\s*<\/span>\s*<span[^>]*>\s*)users?\s*</.exec(html);
   if (u) { out.users = num(u[1]); out.usersPlus = u[2] === '+'; }
   const esc = id.replace(/[^a-p]/g, '');
   const b = new RegExp('"' + esc + '","[^"]*","((?:[^"\\\\]|\\\\.)*)",(null|[\\d.]+),(null|\\d+)').exec(html);
@@ -115,8 +116,8 @@ async function build(now, opts) {
   const vals = (r && r[0] && r[0].result) || [];
   const days = {};
   dates.forEach((d, i) => { const v = pj(vals[i]); if (v) days[d] = v; });
-  const last = {};
-  Object.keys(days).sort().forEach((d) => Object.keys(days[d]).forEach((s) => { last[s] = days[d][s]; }));
+  const last = {}, lastU = {};   // lastU = the newest day whose user count is known
+  Object.keys(days).sort().forEach((d) => Object.keys(days[d]).forEach((s) => { last[s] = days[d][s]; if (days[d][s] && days[d][s].u != null) lastU[s] = [days[d][s].u, d]; }));
 
   const got = await Promise.all(exts.map(async (e) => {
     try {
@@ -137,6 +138,8 @@ async function build(now, opts) {
       const l = last[e.slug];
       if (l) Object.assign(x, { stale: true, users: l.u, ratings: l.n, rating: l.r, version: l.v });
     }
+    // the store page answered but without a user count: show the last known one and say from which day
+    if (x.users == null && lastU[e.slug]) Object.assign(x, { users: lastU[e.slug][0], usersDay: lastU[e.slug][1] });
     return x;
   });
   if (got.some((g) => g.p)) {

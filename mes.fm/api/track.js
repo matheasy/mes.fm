@@ -71,6 +71,24 @@ function detectCountry(headers) {
   return /^[A-Z]{2}$/.test(cc) ? cc : 'XX';
 }
 
+async function send(commands) {
+  try {
+    await fetch(`${process.env.UPSTASH_REDIS_REST_URL}/pipeline`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${process.env.UPSTASH_REDIS_REST_TOKEN}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(commands),
+    });
+  } catch {
+    // best-effort tracking, never block the page for it
+  }
+}
+
+// The date in Vancouver, the day Google's ad reports use (pageviews:pacific, read by api/earnings.js ?adshare=1).
+const PACIFIC = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Vancouver', year: 'numeric', month: '2-digit', day: '2-digit' });
+
 module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
@@ -99,6 +117,16 @@ module.exports = async (req, res) => {
   // Bots are not tracked at all: every counted view costs a dozen Upstash
   // commands, and crawler traffic is pure quota burn with no analytics value.
   if (device === 'bot') {
+    res.status(204).end();
+    return;
+  }
+
+  // A person pressed one of our own desktop download buttons (main_js/track.js sends dl=<app>-<mac|mac-intel|windows>): one
+  // counter per day and file for /installs (api/desktop-stats.js), and NOT a page view. Unknown names are dropped.
+  if (body.dl != null) {
+    const f = other ? null : require('./desktop-stats.js').pressFile(body.dl);
+    if (!f) { res.status(400).json({ error: 'unknown download' }); return; }
+    await send([['HINCRBY', 'desk:press', `${dayKey(new Date())}|${f.file}`, '1']]);
     res.status(204).end();
     return;
   }
@@ -164,6 +192,9 @@ module.exports = async (req, res) => {
     ['ZINCRBY', dailyPageCountries, '1', pageCountryMember],
   ];
 
+  // One total per Pacific day (since Dec 2026): AdSense's days start at midnight in Vancouver, ours at midnight UTC.
+  if (!other) commands.push(['HINCRBY', 'pageviews:pacific', PACIFIC.format(now), '1']);
+
   // A bucket's TTL only needs setting once, not on every view. Remember which
   // keys this warm instance has already expired; a cold instance just sets it
   // again, which is harmless.
@@ -198,18 +229,7 @@ module.exports = async (req, res) => {
     });
   }
 
-  try {
-    await fetch(`${process.env.UPSTASH_REDIS_REST_URL}/pipeline`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${process.env.UPSTASH_REDIS_REST_TOKEN}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(SITE.prefixWith(other ? SITE.SITES[other].prefix : '', commands)),
-    });
-  } catch {
-    // best-effort tracking, never block the page for it
-  }
+  await send(SITE.prefixWith(other ? SITE.SITES[other].prefix : '', commands));
 
   res.status(204).end();
 };
