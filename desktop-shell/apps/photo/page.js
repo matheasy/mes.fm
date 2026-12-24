@@ -55,6 +55,8 @@
 	PE.pickOpen = PE.openProjectPicker = MESDesk.openDialog;
 
 	/* ---------- menus: every command of the page's own menus can be called from the program's (app.json); what only a browser needs goes ---------- */
+	/* the ⋯ button of the compact header: no picture upload ("Get a link") and no cloud accounts in the program */
+	var popMenu = PE.popMenu; PE.popMenu = function (items, x, y) { items = items.filter(function (it) { return it === "-" || !/Get a link|☁/.test(it.label); }); while (items[0] === "-") items.shift(); return popMenu(items, x, y); };
 	var GONE = /^(Open project f|Open recent|Close this tab|.*Auto-save to|Where are my|Keep working on|Connect a folder|Share as a link|Open in the Watermark|Compress this|Convert this|Bulk convert|Develop this|Organise and|Save to |Save as PSD|Full window)/, KEYS = { "Export as PNG / JPEG / WebP…": "Shift+E", "Save as a new PSD…": "", "Save project as…": "Shift+S" }, M = MESDesk.mac ? "⌘" : "Ctrl+", cmd = {};
 	function lab(it) { return String(typeof it.label === "function" ? it.label() : it.label).replace(/^✓ /, ""); }
 	PE.menus.forEach(function (m) {

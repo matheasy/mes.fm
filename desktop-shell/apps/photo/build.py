@@ -21,7 +21,7 @@ JS = B.js("computer", "Save…") + [
     (" (your browser may ask to allow it)", ""), ("(a browser can only check full names)", "(only full names can be checked)"),
 ]
 CSS = """
-#pe-menubar,#pe-winbtn,#pe-fsbtn,.pe-vsep--fill,#pe-projst{display:none!important}
+#pe-menubar,#pe-share,#pe-winbtn,#pe-fsbtn,.pe-vsep--fill,#pe-projst{display:none!important}
 #pe.pe-win{z-index:1}
 .pe-tools{overflow-x:hidden!important}
 #pe ::-webkit-scrollbar{width:9px;height:9px}#pe ::-webkit-scrollbar-thumb{background:#4a4a55;border-radius:6px;border:2px solid transparent;background-clip:padding-box}#pe ::-webkit-scrollbar-track,#pe ::-webkit-scrollbar-corner{background:transparent}
