@@ -19,3 +19,4 @@ vendor-cache/
 www/vendor/ort-wasm-*
 www/vendor/ort.all.min.js
 www/models/
+store/raw/

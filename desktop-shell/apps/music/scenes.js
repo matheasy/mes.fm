@@ -1,0 +1,3 @@
+/* the same pictures as on the phones (music-app/scenes.js): metronome, chords, circle of fifths, tuner, chord map in the dark */
+const { S, swing } = require("../../../music-app/scenes.js"), up = "window.MESTabs && window.MESMetroDebug && window.MESTunerDebug", one = (k, dark, more) => ({ dark, run: async (D, sleep) => { await D.until(up, "the three tools"); await D.ev(S[k] + (more || "") + "return 1"); await sleep(300); } });
+module.exports = [one("beat", false, swing), one("chord", false), one("circle", false), one("tuner", false, "document.querySelectorAll('#tn-micsel option').forEach((o,i)=>o.textContent=i?'Microphone '+i:'Default microphone');"), one("map", true)];

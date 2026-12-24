@@ -366,8 +366,8 @@
 	$("ch-also").addEventListener("click", function (e) { var b = e.target.closest("[data-c]"); if (b) { var c = un(b.dataset.c)[0]; look(c); } });
 	function look(c) { S.v = "look"; S.t = "c"; S.r = X.id(c.root); S.c = c.chord.id; S.i = 0; all(); play1(); }
 	$("ch-clear").addEventListener("click", function () { sel = []; strFret = {}; named(); });
-	var midi = null; if (!navigator.requestMIDIAccess) $("ch-midi").hidden = true;
-	$("ch-midi").addEventListener("click", function () { K.audio(); navigator.requestMIDIAccess().then(function (a) { midi = a; function wire() { var n = []; a.inputs.forEach(function (i) { n.push(i.name || "keyboard"); i.onmidimessage = msg; }); $("ch-midi").textContent = n.length ? "Connected: " + n.join(", ").slice(0, 40) : "Plug in a MIDI keyboard…"; } wire(); a.onstatechange = wire; }, function () { K.toast("The device did not allow MIDI"); }); });
+	var midi = null; if (!navigator.requestMIDIAccess) { $("ch-midi").hidden = true; document.querySelectorAll(".mu-midi").forEach(function (e) { e.hidden = true; }); }
+	$("ch-midi").addEventListener("click", function () { K.audio(); navigator.requestMIDIAccess().then(function (a) { midi = a; function wire() { var n = []; a.inputs.forEach(function (i) { n.push(i.name || "keyboard"); i.onmidimessage = msg; }); $("ch-midi").textContent = n.length ? "Connected: " + n.join(", ").slice(0, 40) : "Plug in a MIDI keyboard…"; } wire(); a.onstatechange = wire; }, function () { K.toast("MIDI keyboards are not allowed on this device"); }); });
 	function msg(e) { var d = e.data, c = d[0] & 0xf0; if (c === 0x90 && d[2] > 0) down(d[1]); else if (c === 0x80 || c === 0x90) up(d[1]); }
 
 	/* ---------- look it up ---------- */

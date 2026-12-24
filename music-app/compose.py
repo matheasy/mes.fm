@@ -48,6 +48,9 @@ KEYS = ('document.addEventListener("keydown", function (e) {', 'document.addEven
 CHORDS = [
     KEYS, ("K = window.MESKitM, root", 'K = window.MESKitM && window.MESKitM.tool("ch"), root'),
     ("The page tells you what the chord is called.", "The app tells you what the chord is called."),
+    # MIDI keyboards: the button and the sentence of the help hide where the system has no MIDI for the app (iPhone)
+    ('$("ch-midi").hidden = true;', '{ $("ch-midi").hidden = true; document.querySelectorAll(".mu-midi").forEach(function (e) { e.hidden = true; }); }'),
+    ("The browser did not allow MIDI", "MIDI keyboards are not allowed on this device"),
     ('if (m != null) up(m + oct * 12); });', 'if (m != null && !root.hidden) up(m + oct * 12); });'),
 ]
 METRO = [
@@ -149,6 +152,8 @@ def tool(slug, rid, title):
         t = patch(t, [('<div class="mu-box mu-row"><button type="button" class="mu-b" id="mm-link">', MM_NEW)], slug)
         seo = re.sub(r"<h4>Does it keep running in another tab.*?</p>", "", seo, flags=re.S)
         seo = patch(seo, [("Every click is placed on the clock of the sound card, not on the timer of the page, so the clicks stay even when the browser is busy.", "Every click is placed on the clock of the sound itself, so the clicks stay even when the device is busy."), ("Online metronome: keep a steady beat", "Keep a steady beat")], slug)
+    if rid == "ch":
+        seo = patch(seo, [(" A MIDI keyboard can, in Chrome, Edge and Firefox. Safari does not offer MIDI to web pages.", '<span class="mu-midi"> A MIDI keyboard can.</span>')], slug)
     if rid == "tn":
         seo = re.sub(r"<h4>The microphone does not work.*?</p>", "", seo, flags=re.S)
         seo = patch(seo, [("The page looks at the last fraction", "The app looks at the last fraction"), ("Tune a guitar, bass, ukulele or violin online", "Tune a guitar, bass, ukulele or violin")], slug)

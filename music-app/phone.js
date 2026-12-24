@@ -27,5 +27,8 @@
 	document.addEventListener("visibilitychange", function () { if (!document.hidden && off != null) { off = null; poll(); } });
 	window.MESPhoneAwake = function (on) { P.awake({ on: !!on }).catch(function () { }); };
 	document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("[data-mes=mic-settings]")) P.openSettings().catch(function () { }); });
+	/* the clock and battery at the top keep fitting the app's own light or dark look, also after turning the phone (Capacitor would go back to the phone's look) */
+	var SB = C.Plugins.SystemBars, was = null; function bars() { var d = document.body.classList.contains("dark-mode"); if (SB && d !== was) { was = d; SB.setStyle({ style: d ? "DARK" : "LIGHT" }).catch(function () { }); } }
+	new MutationObserver(bars).observe(document.body, { attributes: true, attributeFilter: ["class"] }); bars();
 	document.body.classList.add("no-keys"); document.addEventListener("keydown", function (e) { if (e.key && e.key.length > 1 && e.key !== "Enter" && e.key !== "Backspace" && e.key !== "Unidentified") document.body.classList.remove("no-keys"); }, { passive: true });
 })();

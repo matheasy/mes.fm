@@ -10,7 +10,7 @@ sys.path[:0] = [str(APP), str(APP.parent / "office-apps")]
 import compose
 import office_app as O
 
-CFG = dict(key="music", web="chords", id="fm.mes.music", name="MES Music", version="1.0", ios_id="{{IOS_ID}}", color="#5b2fb5", bar="#ffffff", bard="#1b1f24",
+CFG = dict(key="music", web="chords", id="fm.mes.music", name="MES Music", version="1.0", ios_id="6851825191", color="#5b2fb5", bar="#ffffff", bard="#1b1f24",
            private="<b>Nothing is recorded or sent.</b> The tuner listens only after you press the button, and the sound is worked out on this device. No account, no ads, no tracking.")
 
 

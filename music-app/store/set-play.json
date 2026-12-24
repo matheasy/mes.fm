@@ -1,0 +1,53 @@
+{
+ "name": "MES Music",
+ "sizes": [
+  "play",
+  "feature"
+ ],
+ "style": {
+  "bg": "grad",
+  "frame": "android",
+  "autoBrand": false,
+  "brand": "#4a2f9a",
+  "bold": 800,
+  "statusBar": true
+ },
+ "slides": [
+  {
+   "file": "raw/iphone-1.png",
+   "head": "A metronome that stays steady",
+   "sub": "Also with the screen off",
+   "layout": "top"
+  },
+  {
+   "file": "raw/iphone-2.png",
+   "head": "Every chord and scale",
+   "sub": "On the piano and on the neck",
+   "layout": "top"
+  },
+  {
+   "file": "raw/iphone-3.png",
+   "head": "Which chords fit together?",
+   "sub": "Press a key on the circle",
+   "layout": "top"
+  },
+  {
+   "file": "raw/iphone-4.png",
+   "head": "Tune any string",
+   "sub": "Nothing is recorded",
+   "layout": "top"
+  },
+  {
+   "file": "raw/iphone-5.png",
+   "head": "Find the next chord",
+   "sub": "The closest sounding ones are nearest",
+   "layout": "top"
+  },
+  {
+   "file": "raw/iphone-6.png",
+   "head": "See the beat go round",
+   "sub": "Free, no ads, no account",
+   "layout": "top"
+  }
+ ]
+}

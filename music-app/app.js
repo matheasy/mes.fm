@@ -26,6 +26,8 @@
 		var t = e.target.closest && e.target.closest("[data-tab]"); if (t) { closeSheets(); show(t.dataset.tab); return; }
 		if (e.target.closest && e.target.closest("[data-close]") || e.target.classList && e.target.classList.contains("mu-sheet")) back();
 	});
+	/* a view picked in the row at the top is scrolled fully into sight */
+	document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest(".mu-bar .mu-chips button"); if (b) setTimeout(function () { var n = document.getElementById(b.id) || b, c = n.parentNode; c.scrollTo({ left: n.offsetLeft - c.offsetLeft - (c.clientWidth - n.offsetWidth) / 2, behavior: "smooth" }); }, 60); });
 	function closeSheets() { [].forEach.call(document.querySelectorAll(".mu-sheet.open"), function (s) { s.classList.remove("open"); }); if (!wideMq.matches) { app().classList.remove("opt"); paintOpt(cur); } }
 	$("mu-tabs").addEventListener("keydown", function (e) { var d = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key]; if (!d || !e.target.dataset.tab) return; e.preventDefault(); e.stopPropagation(); show(IDS[(IDS.indexOf(cur) + d + 3) % 3]); $("tab-" + cur).focus(); });
 	document.addEventListener("keydown", function (e) { if (e.key === "Escape" && back()) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);

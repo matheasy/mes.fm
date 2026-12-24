@@ -633,7 +633,15 @@ html body .tu.mu .mu-more{margin:0;padding:0;border:0;line-height:1.55;max-width
 	html body .tu.mu .mu-app.opt>.mu-ctl{left:auto;top:0;max-height:none;width:min(23em,62%);border-radius:0;box-shadow:-6px 0 26px rgba(0,0,0,.32);}
 	.mu .mu-app>.mu-stage#mm-stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto auto minmax(0,1fr);column-gap:12px;row-gap:5px;padding:4px;align-content:stretch;} #mm-stage>.mm-pic{grid-column:1;grid-row:1/-1;min-height:0;} #mm-stage>*:not(.mm-pic):not(.mm-flash){grid-column:2;} #mm-stage .mm-sl{min-height:24px;}
 	html body .tu.mu #mm-bpm{font-size:2em;} html body .tu.mu .mm-beat{height:40px;} html body .tu.mu #mm .mm-go .mu-b{min-height:46px;padding:.3em .8em;} #mm .mm-step{min-height:42px;} html body .tu.mu #mm-name{min-height:0;white-space:nowrap;}
-	.mu .mu-app>.mu-stage#tn-stage{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-auto-rows:min-content;column-gap:12px;padding:4px;align-content:center;} #tn-stage>.tn-pic{grid-column:1;grid-row:1/20;height:calc(100vh - var(--st,0px) - var(--sb,0px) - 54px);min-height:0;} #tn-stage>*:not(.tn-pic):not(.tn-live){grid-column:2;}
+	.mu .mu-app>.mu-stage#tn-stage{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-auto-rows:min-content;column-gap:12px;padding:4px;align-content:center;} #tn-stage>.tn-pic{grid-column:1;grid-row:1/20;position:sticky;top:0;align-self:start;height:calc(100vh - var(--st,0px) - var(--sb,0px) - 54px);min-height:0;} #tn-stage>*:not(.tn-pic):not(.tn-live){grid-column:2;}
+	/* chords: what you pick at the left, the keys and the neck at the right, always in view */
+	#ch-stage:has(>#ch-keyv[hidden]):has(>#ch-mapv[hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:auto auto auto auto minmax(0,1fr);column-gap:14px;align-content:start;padding:6px;}
+	#ch-stage:has(>#ch-keyv[hidden]):has(>#ch-mapv[hidden])>*{grid-column:1;min-width:0;} #ch-stage:has(>#ch-keyv[hidden]):has(>#ch-mapv[hidden])>#ch-shapes,#ch-stage:has(>#ch-keyv[hidden]):has(>#ch-mapv[hidden])>#ch-rel{grid-column:1/-1;}
+	#ch-stage:has(>#ch-keyv[hidden]):has(>#ch-mapv[hidden])>#ch-pbox,#ch-stage:has(>#ch-keyv[hidden]):has(>#ch-mapv[hidden])>#ch-nbox{grid-column:2;grid-row:1/6;align-self:start;} html body #ch-stage:has(>#ch-keyv[hidden]):has(>#ch-mapv[hidden])>#ch-pbox svg{min-width:0 !important;width:100%;} #ch-stage:has(>#ch-keyv[hidden]):has(>#ch-mapv[hidden])>#ch-pbox:not([hidden])+#ch-nbox{margin-top:31%;}
+	#ch-stage:has(>#ch-keyv[hidden]):has(>#ch-mapv[hidden]) .ch-roots{grid-template-columns:repeat(6,minmax(0,1fr));} html body .tu.mu #ch-stage .ch-roots button{min-height:36px;padding-top:.1em;padding-bottom:.1em;}
+	/* circle and map: the picture first, as high as the screen; pressing it picks the chord, the buttons follow below */
+	#ch-stage:has(>#ch-keyv:not([hidden])),#ch-stage:has(>#ch-mapv:not([hidden])){display:flex;flex-direction:column;} #ch-stage>#ch-keyv,#ch-stage>#ch-mapv{order:-1;}
+	#ch #ch-circle,#ch #ch-map{max-height:calc(100vh - var(--st,0px) - var(--sb,0px) - 58px);}
 	html body .tu.mu .tn-str{min-height:42px;min-width:42px;}
 }
 @media (max-width:440px){html body .tu.mu .mu-app>.mu-bar .mu-chips button{padding:.35em .6em;} html body .tu.mu .mu-app>.mu-bar>.mu-b{padding:.35em .7em;}}
@@ -641,6 +649,7 @@ html body .tu.mu .mu-more{margin:0;padding:0;border:0;line-height:1.55;max-width
 html body .tu .ss-pop,html body .ss-pop{z-index:60;}
 /* the menu button sits in the tab bar */
 #mu-tabs #menu-btn{background:none;height:54px;} #mu-tabs #menu-btn svg{stroke:currentColor;}
+html body .tu.mu summary,html body .tu.mu summary *{color:var(--mu-ink);}
 </style>
 <style>:root{--app-col:#5b2fb5;--app-bar:#ffffff;}
 body.dark-mode{--app-bar:#1b1f24;}
@@ -748,10 +757,11 @@ html.is-ios :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):n
 			<h4>Why does one chord have two names?</h4><p>C, E, G and A can be C6 or Am7. The notes are the same. The name depends on the lowest note and on the chords around it. "Name my chord" gives the likeliest name first and the others next to it.</p>
 			<h4>C♯ or D♭?</h4><p>They are the same key on the piano. Written music uses each letter once per scale, so the right one depends on the key. The page picks the easier spelling. Press the same root again to switch.</p>
 			<h4>How are the guitar shapes chosen?</h4><p>The page tries the positions on the neck and keeps those one hand can hold: four fingers, no stretch over more than four frets low on the neck, and a flat finger only where nothing under it has to ring open. Easy shapes low on the neck come first. Every shape has the root as its lowest note, unless you choose another one.</p>
-			<h4>What does the computer keyboard do?</h4><p>The middle row (<kbd>A</kbd> to <kbd>;</kbd>) plays the white keys, the row above the black ones, <kbd>Z</kbd> and <kbd>X</kbd> move an octave. Some keyboards cannot send three or more letters at once. A MIDI keyboard can, in Chrome, Edge and Firefox. Safari does not offer MIDI to web pages.</p>
+			<h4>What does the computer keyboard do?</h4><p>The middle row (<kbd>A</kbd> to <kbd>;</kbd>) plays the white keys, the row above the black ones, <kbd>Z</kbd> and <kbd>X</kbd> move an octave. Some keyboards cannot send three or more letters at once.<span class="mu-midi"> A MIDI keyboard can.</span></p>
 			<h4>What is simplified here?</h4><p>Blues, jazz and rock break the "only notes of the scale" rule all the time, and it sounds great. Take the chords of a key as a safe start. Scales such as Pelog are only close to the real thing, because a piano cannot play their exact pitches.</p>
 			
 		</div></div></div>
+		
 		
 	</div>
 <div class="tu mu" id="mm">
@@ -814,6 +824,7 @@ html.is-ios :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):n
 			
 		</div></div></div>
 		
+		
 	</div>
 <div class="tu mu" id="tn">
 		
@@ -862,6 +873,7 @@ html.is-ios :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):n
 			
 		</div></div></div>
 		
+		
 	</div></div><nav id="mu-tabs" role="tablist" aria-label="MES Music"><button type="button" class="mu-tab" role="tab" id="tab-ch" data-tab="ch" aria-controls="ch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 5h16v14H4zM9.3 5v14M14.7 5v14"/><path d="M8 5h2.6v7H8zM13.4 5H16v7h-2.6z" fill="currentColor"/></svg><span>Chords</span></button><button type="button" class="mu-tab" role="tab" id="tab-mm" data-tab="mm" aria-controls="mm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9 3h6l4 18H5zM7 15h10M12 15l5-9"/></svg><span>Metronome</span></button><button type="button" class="mu-tab" role="tab" id="tab-tn" data-tab="tn" aria-controls="tn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 17a9 9 0 0 1 18 0M12 17l3-8"/><circle cx="12" cy="17" r="1.6" fill="currentColor"/></svg><span>Tuner</span></button><button type="button" id="menu-btn" class="mu-last" aria-label="App menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button></nav></div>
 </main>
 <div id="menu-scrim"></div>
@@ -885,6 +897,6 @@ html.is-ios :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):n
 <script src="js/metronome.js"></script>
 <script src="js/tuner.js"></script>
 <script></script>
-<script src="js/app-update.js" data-app="music" data-ios="{{IOS_ID}}" data-android="fm.mes.music" data-v-ios="1.0" data-v-android="1.0" data-code-android="1"></script>
+<script src="js/app-update.js" data-app="music" data-ios="6851825191" data-android="fm.mes.music" data-v-ios="1.0" data-v-android="1.0" data-code-android="1"></script>
 </body>
 </html>

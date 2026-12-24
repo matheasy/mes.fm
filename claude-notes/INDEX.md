@@ -121,6 +121,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `minesweeper.md`: MES Minesweeper; Share my score on Hive
 - `mortgagecalculator.md`: Mortgage Calculator 2.0
 - `multibody-simulator.md`: MES Multibody Dynamics Simulator
+- `music-app.md`: MES Music; The metronome is native on phones; Desktop; Tuner; Only network use; Art; Stores; After approval; Tests under load; Big files into store pages
 - `nancy-articles.md`: `build_nancy_physics_article.py`; Imagining Motion; Nancy articles
 - `nba-picks.md`: MES NBA Picks; MES Picks: NBA, NFL, MLB, NHL, La Liga, Premier League
 - `negative-index.md`: Light & Metamaterials Lab

@@ -1,8 +1,8 @@
 {
- "id": "music", "appId": "fm.mes.music", "name": "MES Music", "file": "MES-Music", "version": "1.0.0", "web": "https://mes.fm/chords",
+ "id": "music", "appId": "fm.mes.music", "name": "MES Music", "file": "MES-Music", "version": "1.0.1", "web": "https://mes.fm/chords",
  "desc": "Chords and scales on piano and guitar, a steady metronome, and a tuner for any instrument.",
  "category": "public.app-category.music", "msIdentity": "MathEasySolutions.MESMusic", "about": "Nothing is recorded or sent.",
- "docs": "none", "types": [], "anyFile": false, "print": false, "steady": true, "permissions": ["screen-wake-lock"],
+ "docs": "none", "types": [], "anyFile": false, "print": false, "steady": true, "permissions": ["screen-wake-lock", "midi", "midiSysex"],
  "media": {"mic": "The tuner listens to your instrument to show which note it plays. Nothing is recorded or sent."},
  "window": {"width": 1180, "height": 800},
  "menu": {
