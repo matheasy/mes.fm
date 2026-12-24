@@ -31,6 +31,7 @@ html.ba-fs-on,html.ba-fs-on body{overflow:hidden!important}
 /* home */
 .ba-list{max-width:1180px;margin:0 auto;padding:.7rem .7rem 3rem;font-size:calc(1em * var(--ba-size,1))}
 .ba-search input{width:100%;height:2.9em;padding:0 1em;font:inherit;font-size:max(16px,1em);color:#222;background:#f1f3f6;border:1px solid #cfd5dd;border-radius:999px;-webkit-appearance:none;appearance:none;box-shadow:none}
+.ba-search{position:relative}.ba-search input{padding-right:3em}.ba-search input::-webkit-search-cancel-button{display:none}#ba-qx{position:absolute;right:.35em;top:.35em;width:2.2em;height:2.2em;padding:0;border:0;border-radius:50%;background:none;color:inherit;font:inherit;line-height:1;cursor:pointer;opacity:.75}#ba-qx[hidden]{display:none}
 .ba-search input:focus{outline:3px solid var(--app-col);outline-offset:-1px}
 .dark-mode .ba-search input{background:#22272e;color:#eef1f5;border-color:#434b56}.ba-search input::placeholder{color:#5f6875;opacity:1}.dark-mode .ba-search input::placeholder{color:#a4adba}
 .ba-chips{display:flex;gap:.45em;overflow-x:auto;padding:.7em 0 .5em;scrollbar-width:none}.ba-chips::-webkit-scrollbar{display:none}
@@ -70,3 +71,9 @@ html.ba-desk #menu{left:auto;right:8px;bottom:auto;top:52px;transform:none;width
 @media (max-height:480px){#as-box button{margin:.22em 0;padding:.55em}#as-box .t{padding:.1em .5em .3em}#menu a,#menu .r{min-height:42px;padding:.25em 1.1em}}
 #ba-share{position:fixed;right:max(.8rem,calc(50vw - 370px));bottom:.9rem;z-index:2147483646;display:none;min-height:46px;padding:.5em 1.2em;border:2px solid #fff;border-radius:999px;background:var(--app-col);color:#fff;font:inherit;font-weight:700;box-shadow:0 4px 16px rgba(0,0,0,.35);cursor:pointer}#ba-share.on{display:block}
 .ba-note{margin:1.2rem .2rem 0!important;font-size:.85rem;line-height:1.45;opacity:.85}
+/* iPhone and iPad: a date or time box is wider than its frame, and an empty one shows nothing at all (bundle.js sets the class) */
+.ba-ios #main-content input:is([type=date],[type=time],[type=month],[type=datetime-local]){-webkit-appearance:none;appearance:none;box-sizing:border-box;min-width:0;max-width:100%;min-height:2.6em}
+.ba-ios #main-content input:is([type=date],[type=time],[type=month],[type=datetime-local])::-webkit-date-and-time-value{text-align:left}
+.ba-ios #main-content input.ba-empty::before{content:"Tap to choose";white-space:nowrap;color:#5f6875;margin-right:auto}.ba-ios .dark-mode #main-content input.ba-empty::before{color:#a4adba}
+/* the tool itself takes the focus when it leaves the big picture: no frame around the whole page */
+.ba-touch #main-content [tabindex="-1"]:focus{outline:none!important;box-shadow:none}

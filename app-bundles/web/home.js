@@ -12,6 +12,7 @@
 	}
 	function sec(name, list, favs, extra) { return list.length ? '<section class="ba-sec"><h2>' + esc(name) + (extra || "") + '</h2><div class="ba-grid">' + list.map(function (t) { return card(t, favs); }).join("") + "</div></section>" : ""; }
 	function paint() {
+		$("ba-qx").hidden = !q.value;
 		var S = window.MESBundleStore, favs = S.fav(), w = norm(q.value).split(/\s+/).filter(Boolean), h = "";
 		if (w.length) {
 			var hit = Object.keys(T).map(function (k) { return T[k]; }).filter(function (t) { return w.every(function (x) { return t.x.indexOf(x) >= 0; }); }).sort(function (a, b) { var A = norm(a.t).indexOf(w[0]), C = norm(b.t).indexOf(w[0]); return (A < 0 ? 99 : A) - (C < 0 ? 99 : C); });
@@ -30,6 +31,7 @@
 	chips.innerHTML = [["", "All"], ["*", "★ Favourites"]].concat(L.groups.map(function (g) { return [g.name, g.name]; })).map(function (c) { return '<button type="button" data-g="' + esc(c[0]) + '">' + esc(c[1]) + "</button>"; }).join("");
 	chips.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; group = b.dataset.g; q.value = ""; keep(); paint(); scrollTo(0, 0); });
 	q.addEventListener("input", function () { keep(); paint(); }); q.addEventListener("search", function () { keep(); paint(); });
+	$("ba-qx").addEventListener("click", function () { q.value = ""; keep(); paint(); q.focus(); });
 	q.addEventListener("keydown", function (e) { if (e.key === "Enter") { var a = out.querySelector(".ba-card a"); q.blur(); if (q.value && a) a.click(); } });
 	out.addEventListener("click", function (e) {
 		var b = e.target.closest("[data-fav]"); if (b) { e.preventDefault(); window.MESBundleStore.toggle(b.dataset.fav); var y = scrollY; paint(); scrollTo(0, y); return; }

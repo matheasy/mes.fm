@@ -1,0 +1,52 @@
+{
+ "name": "MES Calculators",
+ "sizes": [
+  "ios69"
+ ],
+ "style": {
+  "bg": "grad",
+  "frame": "iphone",
+  "autoBrand": false,
+  "brand": "#0f766e",
+  "bold": 800,
+  "statusBar": true
+ },
+ "slides": [
+  {
+   "file": "raw/iphone-1.png",
+   "head": "68 calculators in one app",
+   "sub": "Offline, no ads, no account",
+   "layout": "top"
+  },
+  {
+   "file": "raw/iphone-2.png",
+   "head": "Just type the sum",
+   "sub": "Words, fractions, powers",
+   "layout": "top"
+  },
+  {
+   "file": "raw/iphone-3.png",
+   "head": "See where the money goes",
+   "sub": "Loans, mortgages, savings",
+   "layout": "top"
+  },
+  {
+   "file": "raw/iphone-4.png",
+   "head": "Graph and solve",
+   "sub": "Algebra, calculus, geometry",
+   "layout": "top"
+  },
+  {
+   "file": "raw/iphone-5.png",
+   "head": "Know the mark you need",
+   "sub": "Grades, GPA, averages",
+   "layout": "top"
+  },
+  {
+   "file": "raw/iphone-6.png",
+   "head": "Health and fitness",
+   "sub": "General estimates, kept private",
+   "layout": "top"
+  }
+ ]
+}

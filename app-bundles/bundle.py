@@ -334,7 +334,7 @@ class Bundle:
             others.append(dict(s=o["slug"], t=C[o["slug"]][0] if o["slug"] in C else o["name"], a=o["name"], d=C[o["slug"]][1] if o["slug"] in C else ""))
         body = """
 <header id="ba-bar" class="ba-homebar"><img src="/bundle/logo.png" alt=""><h1>%s</h1><button type="button" id="ba-dice" aria-label="Open a random %s" title="Surprise me">%s</button>%s</header>
-<main id="ba-main" class="ba-list"><div class="ba-search"><input type="search" id="ba-q" placeholder="%s" aria-label="Search" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+<main id="ba-main" class="ba-list"><div class="ba-search"><input type="search" id="ba-q" placeholder="%s" aria-label="Search" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" id="ba-qx" aria-label="Clear the search" hidden>&#10005;</button></div>
 <div class="ba-chips" id="ba-chips" role="group" aria-label="Groups"></div><div id="ba-out"></div></main>
 <script>window.MESBUNDLE_LIST=%s;</script>""" % (H.escape(c["name"]), c["noun"], ICON["dice"], MENU_BTN, H.escape(c.get("search") or "Search %d %s" % (len(self.slugs), c["nouns"])), json.dumps(dict(groups=data, others=others), ensure_ascii=False).replace("</", "<\\/"))
         (self.www / "index.html").write_text(self.page(c["name"], "", "", "home", "", body, "", ["/bundle/" + f.name for f in sorted((self.www / "bundle").glob("home-extra*.js"))] + ["/bundle/home.js"]), encoding="utf-8")

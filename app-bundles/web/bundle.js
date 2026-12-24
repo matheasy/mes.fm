@@ -84,6 +84,10 @@
 	if (!desk) Array.prototype.forEach.call(D.querySelectorAll('#main-content p[class*="-lead"]'), function (p) { if (p.textContent.length < 110) return; p.classList.add("ba-clamp"); p.title = "Tap to read all"; p.addEventListener("click", function (e) { if (!e.target.closest("a,button")) p.classList.toggle("ba-clamp"); }); });
 	/* equations inside the folded text need a size when they are typeset: MathJax runs on load, the text is opened later */
 	var how = D.querySelector(".ba-how"); if (how) how.addEventListener("toggle", function () { dispatchEvent(new Event("resize")); });
+	/* an empty date or time box shows nothing on an iPhone: bundle.css writes "Tap to choose" into it. The pages fill boxes themselves too, so look now and then */
+	if (R.classList.contains("ba-ios")) { var dates = function () { D.querySelectorAll("input[type=date],input[type=time],input[type=month],input[type=datetime-local]").forEach(function (e) { e.classList.toggle("ba-empty", !e.value); }); }; dates(); D.addEventListener("input", dates, true); setInterval(dates, 600); }
+	/* Enter on a phone: the answer stands behind the keyboard, so put it away, unless the page went on to another box or Enter was a new line */
+	if (R.classList.contains("ba-touch") && B.kind === "tool") addEventListener("keydown", function (e) { var t = e.target; if (e.key !== "Enter" || e.isComposing || !t.matches || !t.matches("input,textarea")) return; setTimeout(function () { if (D.activeElement === t && (t.tagName === "INPUT" || e.defaultPrevented)) t.blur(); }, 80); }, true);
 	/* Alt+Left / Escape on a computer: back to the list is a menu command there (desktop.js) */
 	window.MESBundleUI = { big: big, leave: leave, share: share, toast: toast };
 })();
