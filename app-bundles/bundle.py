@@ -74,6 +74,9 @@ def derive():
 
 CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; "
        "font-src 'self' blob: data:; media-src 'self' blob: data:; connect-src 'self' blob: data:; object-src 'none'; frame-src 'self' blob: data:")
+# these compile what is typed (a formula, a value) with new Function: only their pages may do that. desktop: without it the graph stays empty, the phones have no such rule
+EVAL = {"2d-graphing-calculator", "3d-graphing-calculator", "trigonometry", "quaternions"}
+COMPILES = re.compile(r"(?<![\w.])(?:new Function|Function|eval)\(")
 
 
 def get(name, url):
@@ -301,7 +304,7 @@ class Bundle:
 %s
 %s
 </body></html>
-""" % ('<meta http-equiv="Content-Security-Policy" content="%s">\n' % CSP if self.desktop else "", H.escape(title), json.dumps(env).replace("</", "<\\/"), css, c["color"], c["bar"], c["bard"], c.get("css", "") + more, head, kind, body, self.menu(slug if kind == "tool" else "", title),
+""" % ('<meta http-equiv="Content-Security-Policy" content="%s">\n' % (CSP.replace("'wasm-unsafe-eval'", "'wasm-unsafe-eval' 'unsafe-eval'") if slug in EVAL else CSP) if self.desktop else "", H.escape(title), json.dumps(env).replace("</", "<\\/"), css, c["color"], c["bar"], c["bard"], c.get("css", "") + more, head, kind, body, self.menu(slug if kind == "tool" else "", title),
                "\n".join('<script src="%s" defer></script>' % s for s in list(scripts) + ["/bundle/bundle.js"] + sc))
 
     def menu(self, slug, title):
@@ -400,6 +403,8 @@ class Bundle:
             for p in ("googletagmanager", "adsbygoogle.js", "googlesyndication", "fastcomments.com"):
                 if p in t:
                     bad.append("%s: %s" % (f.relative_to(www), p))
+            if COMPILES.search(t) and "jquery" not in f.name and f.relative_to(www).parts[0] not in EVAL:
+                bad.append("%s builds a function from text: the computer app refuses that; write it without, or add the page to EVAL" % f.relative_to(www))
             if f.suffix == ".html":
                 for u in re.findall(r'(?:src|href)="(/[^"#?]+)', re.sub(r"<a\b[^>]*>", "", t)):
                     if not (www / u.lstrip("/")).exists():

@@ -22,6 +22,10 @@ SITE = ROOT / "mes.fm"
 APPLY = "--apply" in sys.argv
 
 APPS = [
+    dict(id="calculators", name="MES Calculators", color="#0f766e", icon="/img/calculators-app-icon.png", web="/calculators", version="1.0.0", new=True,
+         desc="68 calculators in one program: everyday math with steps, percentages, tips and loans, grades and GPA, BMI and body fat, due dates, derivatives and integrals, statistics, physics and chemistry. Search (type 15% of 80 and see the answer), favourites, history. Works offline.",
+         mac="/download/calculators-mac", macIntel="/download/calculators-mac-intel", win="/download/calculators-windows",
+         release="https://github.com/matheasy/mes.fm/releases/tag/calculators-v1.0.0", cat="tools"),
     dict(id="simulators", name="MES Simulators", color="#2456c9", icon="/img/simulators-app-icon.png", web="/all#sim-21", version="1.0.0", new=True,
          desc="55 science simulators in one program: planets and orbits, black holes, light and waves, circuits, quantum physics, pendulums, bridges, fractals, the heart and more. Search, favourites, and the picture can fill the window or the whole screen. Works offline.",
          mac="/download/simulators-mac", macIntel="/download/simulators-mac-intel", win="/download/simulators-windows",
