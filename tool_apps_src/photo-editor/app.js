@@ -636,7 +636,7 @@ $("pe-share").addEventListener("click", function () { if (needDoc()) PE.dlgShare
 	PE.loadPsdBuffer = loadPsd; PE.savePsd = savePsd;
 	function openFiles(files, opts) {
 		opts = opts || {}; files = Array.prototype.slice.call(files); if (!files.length) return;
-		var proj = files.filter(function (f) { return /\.(mesproj|zip)$/i.test(f.name); })[0], psd = files.filter(function (f) { return /\.psd$/i.test(f.name); })[0], xcfs = files.filter(function (f) { return /\.xcf$/i.test(f.name); }), imgs = files.filter(function (f) { return /^image\//.test(f.type) || /\.(png|jpe?g|webp|gif|bmp|avif|svg|ico)$/i.test(f.name); });
+		var proj = files.filter(function (f) { return /\.(mesproj|zip)$/i.test(f.name); })[0], psd = files.filter(function (f) { return /\.psd$/i.test(f.name); })[0], xcfs = files.filter(function (f) { return /\.xcf$/i.test(f.name); }), imgs = files.filter(function (f) { return /^image\//.test(f.type) || /\.(png|jpe?g|jfif|webp|gif|bmp|avif|svg|ico|heic|heif)$/i.test(f.name); });
 		var meta = function (f) { return { how: opts.how || "open", file: f.name, path: f.webkitRelativePath || "", bytes: f.size || 0, dir: opts.dir || "", hk: opts.hk || "" }; };
 		if (proj) { openProjectFile(proj, opts, meta(proj)); return; }
 		if (psd) {   // a PSD is opened as the image (also when dropped on an open one: you are asked first); with a file handle, Save writes back into it
@@ -732,6 +732,7 @@ $("pe-share").addEventListener("click", function () { if (needDoc()) PE.dlgShare
 		{ label: "Help", items: [{ label: "Keyboard shortcuts", act: shortcuts }, { label: "Tips for labels, arrows and callouts", act: tips }] }
 	];
 	var openMenu = null;
+	PE.menus = MENUS; PE.copySel = copySel; PE.pasteInternal = pasteInternal; PE.clearSelected = clearSel;   // for the apps (desktop-shell/apps/photo, photo-app)
 	function lab(it) { return typeof it.label === "function" ? it.label() : it.label; }
 	PE.rebuildMenus = function () { buildMenus(); };
 	function buildMenus() {

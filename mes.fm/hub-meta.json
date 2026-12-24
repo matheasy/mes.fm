@@ -343,7 +343,7 @@
 },
 "/draw":{
 "added":"2026-11-10",
-"updated":"2026-12-22",
+"updated":"2026-12-24",
 "type":"Tool"
 },
 "/droplet":{
@@ -903,7 +903,7 @@
 },
 "/photo":{
 "added":"2026-10-16",
-"updated":"2026-12-23",
+"updated":"2026-12-24",
 "type":"Tool"
 },
 "/photoelectric-effect-simulator":{

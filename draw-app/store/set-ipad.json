@@ -1,0 +1,40 @@
+{
+ "name": "MES Draw",
+ "sizes": [
+  "ipad13"
+ ],
+ "style": {
+  "bg": "grad",
+  "frame": "tablet",
+  "autoBrand": false,
+  "brand": "#e8590c",
+  "bold": 800,
+  "statusBar": false
+ },
+ "slides": [
+  {
+   "file": "raw/ipad-1.png",
+   "head": "Just start drawing",
+   "sub": "With a finger or a pen",
+   "layout": "top"
+  },
+  {
+   "file": "raw/ipad-2.png",
+   "head": "Colouring pages",
+   "sub": "Tap a part to fill it",
+   "layout": "top"
+  },
+  {
+   "file": "raw/ipad-3.png",
+   "head": "Shapes and text",
+   "sub": "Every part stays editable",
+   "layout": "top"
+  },
+  {
+   "file": "raw/ipad-4.png",
+   "head": "Your pictures, your device",
+   "sub": "Works offline, no account",
+   "layout": "top"
+  }
+ ]
+}

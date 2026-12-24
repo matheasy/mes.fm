@@ -1,0 +1,39 @@
+/* ANDROID_SERIAL=emulator-5584 node photo-app/test/device.mjs [1|2] : the real MES Photo Editor on Android (debug build installed; p12, p48 and p108.jpg in Pictures) */
+import { device, sh, sleep } from "../../office-apps/device.mjs";
+const D = await device("fm.mes.photo", 9472), SHOTS = process.env.SHOTS, part = process.argv[2], shot = n => SHOTS && D.shot(SHOTS + "/ap-" + n + ".png"), layers = () => D.ev("return PE.doc?PE.doc.layers.length:0"), sheet = t => D.press({ css: "#as-box button", text: t }), ready = () => D.until("window.PE&&window.MESAppBack&&document.getElementById('pa-tools')", "the page");
+const open = async (name, type = "images/media", mime = "image/jpeg") => { const id = (sh(`content query --uri content://media/external/${type} --projection _id:_display_name --where "_display_name='${name}'"`).match(/_id=(\d+)/) || [])[1]; sh(`am start -a android.intent.action.VIEW -t ${mime} -d content://media/external/${type}/${id} -f 1 -n fm.mes.photo/.MainActivity`); };
+const scan = () => sh("content call --uri content://media --method scan_volume --arg external_primary");
+try {
+	await D.start(true); await ready(); await sleep(600); shot("home");
+	D.ok(await D.ev("return !document.querySelector('.tu-seo,.mes-pbtns,.adsbygoogle')&&['on the web','More MES apps'].every(t=>document.getElementById('menu').textContent.includes(t))"), "no web-only parts, the links are in the menu");
+	if (part !== "2") {
+		sh("rm -rf '/sdcard/Download/MES Photo Editor' '/sdcard/Pictures/MES Photo Editor'"); await sleep(200);
+		/* the phone's own photo window */
+		await D.press("#pa-photo"); await sleep(2500); shot("picker"); await D.back(); D.ok(await layers() === 0 && D.alive(), "the photo window opens and closes");
+		await open("p12.jpg"); await D.until("PE.doc&&PE.doc.layers.length===1", "the photo", 40000); const z = await D.ev("return [PE.doc.w,PE.doc.h]"); D.ok(z[0] * z[1] > 11e6, "a 12 MP photo opens at full size", z);
+		/* text layer, a filter, an adjustment, undo and redo */
+		await D.press("#pa-tools [data-t=text]"); await D.press("#pe-stage"); await sleep(900); sh("input text Holiday"); await sleep(600); shot("text"); await D.back(); await sleep(400); await D.press("#pa-tools [data-t=move]"); await sleep(400); D.ok(await layers() === 2, "text is a layer of its own", await layers());
+		await D.ev("PE.setActive?PE.setActive(PE.doc.layers[0].id):0"); const px = "const c=document.createElement('canvas');c.width=c.height=40;const x=c.getContext('2d'),b=await PE.exportBlob?0:0;return 1"; void px;
+		await D.press({ css: "#pa-tools .pa-t", text: "^Filters" }); await sleep(400); shot("filters"); D.ok(await D.ev("return document.querySelectorAll('#pa-cmd.open .l button').length>8"), "the filters"); await D.press({ css: "#pa-cmd .l button", text: "^Gaussian" }); await sleep(2500); shot("filter"); const h0 = await D.ev("return PE.hist.idx"); if (await D.ev("return !!document.querySelector('.pe-modal:not([hidden]) .pe-dlg')")) { await D.press({ css: ".pe-modal:not([hidden]) .pe-dlg button", text: "^(Apply|OK)$" }); await sleep(2500); } const h1 = await D.ev("return PE.hist.idx"); D.ok(h1 >= 2, "a filter is applied", [h0, h1]);
+		await D.press("#pa-undo"); D.ok(await D.ev("return PE.hist.idx") === h1 - 1, "Undo"); await D.press("#pa-redo"); D.ok(await D.ev("return PE.hist.idx") === h1, "Redo");
+		await D.press("#pa-layers"); await sleep(400); shot("layers"); D.ok(await D.ev("return document.querySelectorAll('.pe-layers > *').length>=2"), "the layers"); await D.back(); D.ok(await D.ev("return !document.getElementById('pe').classList.contains('pa-side')"), "Back closes them");
+		/* the project and the picture, both opened again */
+		await D.press("#pa-save"); await sheet("Project"); await D.until("document.querySelector('#as-box')", "the save sheet", 30000); await sheet("Downloads"); await sleep(3000); const pr = sh("find /sdcard/Download -name '*.mesproj'"); D.ok(/p12\.mesproj$/.test(pr), "the project is in Downloads under its own name", pr);
+		await D.press("#pa-save"); await sheet("Picture"); await sleep(1500); shot("export"); await D.press({ css: ".pe-modal:not([hidden]) button", text: "Save / Share|Download|^Save" }); await D.until("document.querySelector('#as-box')", "the save sheet", 40000); await sheet("gallery"); await sleep(4000); const pics = sh("find /sdcard/Pictures -path '*MES Photo Editor*' -type f"); D.ok(/p12/.test(pics), "the picture is in the gallery", pics);
+		await D.start(true); await ready(); await sleep(500); scan(); await open("p12.mesproj", "file", "application/octet-stream"); await D.until("PE.doc&&PE.doc.layers.length===2", "the project", 30000).catch(() => 0); D.ok(await layers() === 2 && await D.ev("return PE.doc.layers.some(l=>/Holiday/.test(JSON.stringify([l.name,l.text||'',l.txt||''])))"), "the project opens again with the text layer", await layers());
+		const nm = pics.split("\n").pop().split("/").pop(); await open(nm, "images/media", /png$/.test(nm) ? "image/png" : "image/jpeg"); await D.until("document.getElementById('as-box')", "what to do with it"); await sheet("^Open$"); await D.until("PE.doc.layers.length===1", "the saved picture", 40000).catch(() => 0); D.ok(await D.ev("return PE.doc.w===" + z[0] + "&&PE.doc.h===" + z[1]), "the saved picture opens with its size", await D.ev("return [PE.doc.w,PE.doc.h]"));
+	}
+	if (part !== "1") {
+		/* large photos: the app must live, and say what it did */
+		for (const f of ["p48", "p108"]) { await open(f + ".jpg"); if (await layers()) { await D.until("document.getElementById('as-box')", "what to do with it"); await sheet("^Open$"); } await D.until("PE.doc&&PE.doc.name==='" + f + "'", f, 60000).catch(() => 0); await sleep(1500); const q = await D.ev("return PE.doc?[PE.doc.name,PE.doc.w,PE.doc.h,(document.querySelector('.pe-toast')||{}).textContent||'']:[]"); D.ok(D.alive() && q[0] === f && q[1] * q[2] >= 11e6, f + " opens", q); if (f === "p108") shot("p108"); }
+		/* the cut-out model is in the app: works without internet */
+		sh("svc wifi disable; svc data disable"); await sleep(1500); await open("p12.jpg"); await D.until("document.getElementById('as-box')", "what to do with it"); await sheet("^Open$"); await D.until("PE.doc&&PE.doc.name==='p12'", "p12", 40000); D.ok(await D.ev("return fetch(location.origin+'/vendor/ort/ort.all.min.js').then(r=>r.ok)").catch(() => false), "the model files are in the app"); await D.press({ css: ".pe-opts button", text: "90°" }); await sleep(15000);
+		await D.start(); await ready(); await D.until("PE.doc||document.querySelector('.pe-empty')", "after a restart"); await sleep(1500); D.ok(await D.ev("return !!PE.doc||/p12/.test(document.querySelector('.pe-empty').textContent)"), "the work is still there after a restart", await D.ev("return document.querySelector('.pe-empty').textContent.slice(0,300)")); sh("svc wifi enable; svc data enable");
+		if (!await D.ev("return !!PE.doc")) { await open("p12.jpg"); await D.until("PE.doc", "p12"); }
+		sh("cmd uimode night no"); await sleep(1200); shot("light"); sh("cmd uimode night yes"); await sleep(1200); D.ok(await D.ev("return document.body.classList.contains('dark-mode')"), "dark follows the phone");
+		sh("settings put system accelerometer_rotation 0; settings put system user_rotation 1"); await sleep(2500); const h = await D.ev("const s=document.getElementById('pe-stage').getBoundingClientRect();return [innerWidth,innerHeight,s.width,s.height,document.documentElement.scrollWidth]"); D.ok(h[0] > h[1] && h[3] > h[1] * .6 && h[2] > h[0] * .7 && h[4] <= h[0], "sideways: the picture keeps most of the screen", h); shot("side");
+	}
+	D.ok(!D.logs.length, "no errors in the page", D.logs); const c = D.crash(); D.ok(!/fm\.mes\.photo/.test(c), "no crash", c);
+} catch (e) { D.ok(false, e.message.slice(0, 900), D.logs); shot("fail"); }
+try { sh("settings put system user_rotation 0; cmd uimode night no; svc wifi enable; svc data enable"); } catch (e) { /* gone */ }
+D.end();

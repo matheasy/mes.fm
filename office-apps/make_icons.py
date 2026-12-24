@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Cuts the four icon pictures (one 2x2 sheet from ChatGPT, asked for in Brave) into the capacitor-assets masters of each app.
-   python3 office-apps/make_icons.py sheet.png     then in each app: npx capacitor-assets generate"""
+   python3 office-apps/make_icons.py sheet.png     then in each app: npx capacitor-assets generate
+One picture for one app (photo, draw): python3.14 office-apps/make_icons.py photo picture.png"""
 import sys, os
 from PIL import Image, ImageFilter, ImageDraw, ImageChops
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sheet = Image.open(sys.argv[1]).convert("RGB"); h = sheet.width // 2
-for key, q in {"notes": (0, 0), "sheets": (1, 0), "docx": (0, 1), "text": (1, 1)}.items():
-    im = sheet.crop((q[0] * h + 4, q[1] * h + 4, q[0] * h + h - 4, q[1] * h + h - 4)); n = im.width
+ONE = sys.argv[1] if len(sys.argv) > 2 else ""
+sheet = Image.open(sys.argv[-1]).convert("RGB"); h = sheet.width // 2
+for key, q in ({ONE: None} if ONE else {"notes": (0, 0), "sheets": (1, 0), "docx": (0, 1), "text": (1, 1)}).items():
+    im = sheet.crop((4, 4, sheet.width - 4, sheet.height - 4)) if ONE else sheet.crop((q[0] * h + 4, q[1] * h + 4, q[0] * h + h - 4, q[1] * h + h - 4)); n = im.width
     px = [im.getpixel((x, y)) for x in range(6, n - 6, 9) for y in (6, n - 7)]
     bg = tuple(sorted(p[c] for p in px)[len(px) // 2] for c in range(3))
     diff = ImageChops.difference(im, Image.new("RGB", im.size, bg)).convert("L").point(lambda v: 255 if v > 60 else 0)

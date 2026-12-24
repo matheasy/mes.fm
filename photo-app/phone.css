@@ -1,0 +1,53 @@
+/* MES Photo Editor for phones and tablets: one bar on top, the picture, one line of options, one line of tools. Everything else is a sheet over it. */
+#pe{--b-panel:var(--pe-panel);--b-panel2:var(--pe-panel2);--b-line:var(--pe-line);--b-text:var(--pe-text);--b-hover:var(--pe-hover);--b-on:var(--pe-on);--b-onfg:var(--pe-onfg);position:relative !important;inset:auto !important;height:auto !important;min-height:0 !important;border:0;border-radius:0;font-size:14px;overflow:hidden !important;display:flex;flex-direction:column;z-index:auto;}
+#pe .pe-top,#pe .pe-status,#pe .pe-tools,#pe .pe-sbar,#pe .pe-tres,#pe .pe-sgrip,#pe .pe-sshow,#pe .pe-rail,#pe .pe-tab-hide,#pe .pe-lgrip,#pe .pe-ttip{display:none !important;}
+#pe.pa-empty :is(#pa-tools,.pe-opts,.pe-side,.need){display:none !important;}
+/* open pictures: only when there is more than one */
+#pe>.pe-tabs{order:-8;flex:none;margin:0;padding:3px 6px 0;overflow-x:auto;scrollbar-width:none;} #pe.pa-one>.pe-tabs{display:none !important;}
+#pe .pe-tabl{flex-wrap:nowrap;} #pe .pe-tab{flex:none;max-width:11em;} #pe .pe-tab-x{padding:.5em .7em;}
+#pe .pe-main{flex:1 1 0 !important;min-height:0;flex-direction:row !important;position:relative;order:0;}
+#pe .pe-stage{flex:1 1 0 !important;height:auto !important;min-height:0;order:0;}
+/* options of the tool: one line that scrolls */
+#pe .pe-opts{order:3;flex:none;flex-wrap:nowrap;min-height:48px;padding:3px 10px;gap:14px;overflow-x:auto;overflow-y:hidden;border-bottom:0;border-top:1px solid var(--pe-line);scrollbar-width:none;-webkit-overflow-scrolling:touch;}
+#pe .pe-opts::-webkit-scrollbar,#pa-tools::-webkit-scrollbar,#pe>.pe-tabs::-webkit-scrollbar{display:none;}
+#pe .pe-opts>*{flex:none;} #pe .pe-opts .pe-opt-name,#pe .pe-opts .pe-qh{display:none;} #pe.pa-noopt .pe-opts{display:none;}
+#pe .pe-opts input[type=range]{width:8.5em;height:32px;} #pe .pe-opts :is(button,select,input[type=number],input[type=text]){min-height:36px;} #pe .pe-opts .pe-num{width:4.6em;} #pe .pe-opts .pe-opt-v{min-width:0;}
+#pe .pe-opts .pe-seg button{padding:.3em .8em;} #pe .pe-opts input[type=checkbox]{width:22px;height:22px;min-height:0;} #pe .pe-opts input[type=color]{width:36px;height:34px;}
+/* layers, colours, history */
+#pe .pe-side{display:none !important;position:absolute;left:0 !important;right:0;bottom:0;top:auto;z-index:30;width:auto !important;max-width:none !important;max-height:62%;border:0;border-top:1px solid var(--pe-line);border-radius:16px 16px 0 0;box-shadow:0 -8px 30px #000a;overflow:auto;overscroll-behavior:contain;order:9;}
+#pe.pa-side .pe-side{display:flex !important;}
+#pa-sideh{position:sticky;top:0;z-index:3;display:flex;gap:4px;padding:6px 8px;background:var(--pe-panel2);border-bottom:1px solid var(--pe-line);flex:none;} #pa-sideh .pa-b{flex:1;} #pa-sideh .pa-b.x{flex:none;}
+#pe .pe-side .pe-panel{border:0;display:none;padding:10px 12px;} #pe .pe-side .pe-panel.pa-cur{display:flex;flex-direction:column;flex:1 0 auto;} #pe .pe-ph:not(.pe-ph--l){display:none;}
+#pe .pe-side :is(.pe-mini,.pe-btn){min-height:36px;min-width:36px;} #pe .pe-layers{max-height:none !important;height:auto !important;overflow:visible;} #pe .pe-layer{min-height:46px;} #pe .pe-chip{width:30px;height:30px;}
+#pe .pe-lhb{display:none;} #pe .pe-ph--l{margin:0;font-size:0;} #pe .pe-lbtns{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:8px 0;} #pe .pe-lbtns>*{flex:none;} #pe .pe-lfilter{min-height:36px;}
+#pe .pe-panel--adj[hidden]{display:none !important;} #pe .pe-adj-x{display:none;} #pe.pa-adj .pe-side{max-height:46%;} #pe .pe-panel--adj>#pa-moreadj{width:100%;border:1px solid var(--pe-line);margin-top:10px;}
+#pe .pe-adj-fl{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;max-height:none !important;height:auto;gap:6px;padding-bottom:4px;scrollbar-width:none;} #pe .pe-adj-fl>*{flex:none;width:62px;}
+/* all commands */
+#pa-cmd{position:absolute;inset:0;z-index:60;background:#0008;display:none;align-items:flex-end;justify-content:center;} #pa-cmd.open{display:flex;}
+#pa-cmd .b{width:min(40em,100%);height:min(78%,46em);display:flex;flex-direction:column;background:var(--pe-panel);border-radius:16px 16px 0 0;overflow:hidden;box-shadow:0 -8px 30px #000a;}
+#pa-cmd .h{display:flex;gap:6px;padding:8px;flex:none;} #pa-cmd input{flex:1;min-width:0;height:42px;border-radius:10px;padding:0 12px;}
+#pa-cmd .c{display:flex;gap:6px;overflow-x:auto;padding:0 8px 8px;flex:none;scrollbar-width:none;} #pe #pa-cmd .c button{flex:none;height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--pe-line);background:var(--pe-panel2);color:var(--pe-text);} #pe #pa-cmd .c button[aria-pressed="true"]{background:var(--pe-on);border-color:var(--pe-on);color:var(--pe-onfg);}
+#pa-cmd .l{flex:1;overflow:auto;overscroll-behavior:contain;border-top:1px solid var(--pe-line);} #pe #pa-cmd .l button{display:flex;justify-content:space-between;gap:1em;width:100%;min-height:46px;align-items:center;text-align:left;padding:6px 16px;border:0;border-bottom:1px solid var(--pe-line);background:none;color:var(--pe-text);font-size:15px;} #pe #pa-cmd .l button:active{background:var(--pe-hover);} #pa-cmd .l small{color:var(--pe-dim);flex:none;} #pa-cmd .l p{padding:1em 16px;color:var(--pe-dim);}
+/* windows of the editor */
+#pe .pe-modal{position:absolute;inset:0;z-index:70;padding:0;align-items:flex-end;} #pe .pe-dlg,#pe .pe-dlg.is-placed{position:relative;left:auto !important;top:auto !important;width:min(46em,100%) !important;max-width:none;max-height:86%;border-radius:16px 16px 0 0;display:flex;flex-direction:column;}
+#pe .pe-modal--float .pe-dlg,#pe .pe-modal--clear .pe-dlg{max-height:50%;} #pe .pe-dlg-b{overflow:auto;overscroll-behavior:contain;} #pe .pe-dlg-f{flex-wrap:wrap;} #pe .pe-dlg :is(.pe-btn,select,.pe-x){min-height:40px;} #pe .pe-x{min-width:40px;} #pe .pe-dlg input[type=range]{min-height:30px;}
+#pe .pe-fpop{left:0 !important;right:0;top:auto !important;bottom:var(--sb);width:auto !important;height:70% !important;max-width:none;z-index:120;} #pe .pe-fp-rz{display:none;}
+#pe .pe-empty{overflow:auto;align-items:flex-start;padding:7vh 1em 2em;} #pe .pe-empty .pe-btn{min-height:46px;} #pe .pe-empty-b{gap:10px;}
+/* only the picture */
+#pe.pa-clean :is(.pe-opts,.pe-side,.pe-tabs){display:none !important;}
+@media (max-width:699px),(max-height:520px){#pe.pa-side .pe-opts{display:none;}}
+/* upright phone: a panel takes the lower part and the picture moves up, so what a slider does stays in view */
+@media (max-width:699px) and (min-height:521px){#pe.pa-side .pe-main{flex-direction:column !important;} #pe.pa-side .pe-side{position:relative;flex:0 1 auto;box-shadow:none;max-height:60%;} #pe.pa-adj .pe-side{max-height:52%;}}
+/* a phone held sideways: tools in a column, sheets at the right side */
+@media (max-height:520px){
+	#pe>.pe-tabs{grid-column:1/-1;grid-row:2;} #pe .pe-main{grid-column:2;grid-row:3;} #pe .pe-opts{grid-column:2;grid-row:4;min-height:42px;}
+	#pe .pe-side{top:0;left:auto !important;width:min(21em,60%) !important;max-height:none;border-radius:0;border-left:1px solid var(--pe-line);border-top:0;}
+	#pe .pe-modal{align-items:stretch;justify-content:flex-end;} #pe .pe-dlg,#pe .pe-dlg.is-placed{width:min(27em,58%) !important;max-height:none !important;height:100%;border-radius:0;} #pe .pe-dlg-b{flex:1;} #pe .pe-fpop{left:auto !important;width:min(27em,60%) !important;top:0 !important;height:auto !important;}
+	#pe .pe-ls{flex-direction:column;} #pe .pe-ls-list{width:auto;display:flex;overflow-x:auto;overflow-y:hidden;border-right:0;border-bottom:1px solid var(--pe-line);padding:.3em;flex:none;} #pe .pe-ls-item{flex:none;padding:0 .3em;} #pe .pe-ls-name{white-space:nowrap;}
+	#pa-cmd{align-items:stretch;justify-content:flex-end;} #pa-cmd .b{width:min(28em,64%);height:100%;border-radius:0;} #pe .pe-empty{padding-top:1em;}
+}
+/* a tablet: layers beside the picture, windows in the middle */
+@media (min-width:700px) and (min-height:521px){
+	#pe .pe-side{position:relative;width:19em !important;max-height:none;border-radius:0;border-top:0;border-left:1px solid var(--pe-line);box-shadow:none;flex:none;}
+	#pe .pe-modal{justify-content:center;} #pe .pe-modal:not(.pe-modal--float,.pe-modal--clear){align-items:center;} #pe .pe-modal:not(.pe-modal--float,.pe-modal--clear) .pe-dlg{border-radius:16px;} #pe .pe-fpop{left:auto !important;width:28em !important;right:8px;}
+}

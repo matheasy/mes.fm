@@ -738,7 +738,7 @@ var MESImg = (function () {
 	function saveS() { clearTimeout(saveTimerS); saveTimerS = setTimeout(function () { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }, 250); }
 
 	/* ---------- state ---------- */
-	var doc = null, sel = [], hist = [], hpos = -1, op = null, live = null, editing = null, spaceDown = false, penSeen = false, active = false;
+	var doc = null, sel = [], hist = [], hpos = -1, op = null, live = null, editing = null, spaceDown = false, penSeen = false, penId = null, active = false;
 	var view = { s: 1, ox: 0, oy: 0, fit: true }, dpr = 1, W = 0, H = 0;
 	var stage = $("dr-stage"), cv = $("dr-cv"), ctx = cv.getContext("2d"), ink = document.createElement("canvas"), ictx = ink.getContext("2d"), lv = document.createElement("canvas"), lctx = lv.getContext("2d");
 	var hcv = document.createElement("canvas"), hctx = hcv.getContext("2d"), mcv = document.createElement("canvas"), mctx = mcv.getContext("2d");
@@ -775,10 +775,10 @@ var MESImg = (function () {
 	function tx(mode, fn) { return db().then(function (d) { return new Promise(function (res, rej) { var t = d.transaction("docs", mode), st = t.objectStore("docs"), out = fn(st); t.oncomplete = function () { res(out && out.result !== undefined ? out.result : out); }; t.onerror = function () { rej(t.error); }; }); }); }
 	function getAll() { return tx("readonly", function (st) { return st.getAll(); }).catch(function () { return []; }); }
 	function getDoc(id) { return tx("readonly", function (st) { return st.get(id); }).catch(function () { return null; }); }
-	var saveTimer = 0, saving = false;
+	var saveTimer = 0, saving = false, APP = {};   // APP = window.MESDrawApp: what the desktop and phone apps use and replace
 	function scheduleSave() { clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 700); status("Saving…"); }
 	function saveNow() {
-		clearTimeout(saveTimer); if (!doc) return Promise.resolve();
+		clearTimeout(saveTimer); saveTimer = 0; if (!doc || (APP.keep && !APP.keep(doc))) return Promise.resolve();
 		var rec = { id: doc.id, name: doc.name, w: doc.w, h: doc.h, bg: doc.bg, objs: doc.objs.map(D.cleanObj).filter(Boolean), t: Date.now(), made: doc.made || Date.now(), thumb: thumb(doc, 260) };
 		return tx("readwrite", function (st) { st.put(rec); }).then(function () { status("Saved in this browser · " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })); if (S.tab === "mine") paneMine(); }, function () { status("Could not save in this browser (private window?). Use Export → Save as .mesdraw file."); });
 	}
@@ -792,6 +792,8 @@ var MESImg = (function () {
 		if (fresh) scheduleSave();
 	}
 	function commitNoSave() { hist.push(snap()); hpos = hist.length - 1; uiHist(); }
+	/* before another drawing takes the place of this one: a program asks about unsaved changes, the page keeps them in My drawings */
+	function leave(fn) { if (APP.leave) APP.leave(fn); else fn(); }
 	function newDoc(t, name) {
 		var src = D.template(t) || D.template("blank"); src.name = name || "Untitled drawing";
 		if (doc) saveNow(); setDoc(src, true);
@@ -805,7 +807,7 @@ var MESImg = (function () {
 		W = w; H = h; [cv, ink, lv].forEach(function (c) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); });
 		if (view.fit) fit(); else dirty();
 	}
-	function fit() { if (!doc || !W) return; var pad = Math.min(36, W * 0.05); view.s = Math.min((W - pad * 2) / doc.w, (H - pad * 2) / doc.h); view.ox = (W - doc.w * view.s) / 2; view.oy = (H - doc.h * view.s) / 2; view.fit = true; uiZoom(); dirty(); }
+	function fit() { if (!doc || !W) return; var pad = Math.min(36, W * 0.05); view.s = Math.min((W - pad * 2) / doc.w, (H - pad * 2) / doc.h); view.ox = (W - doc.w * view.s) / 2; view.oy = (H - doc.h * view.s) / 2; view.fit = true; uiZoom(); dirty(); placeEditor(); }
 	function zoomAt(f, sx, sy) { var ns = Math.max(0.03, Math.min(16, view.s * f)); f = ns / view.s; view.ox = sx - (sx - view.ox) * f; view.oy = sy - (sy - view.oy) * f; view.s = ns; view.fit = false; uiZoom(); dirty(); placeEditor(); }
 	function uiZoom() { $("dr-zfit").textContent = Math.round(view.s * 100) + "%"; }
 	function toBoard(cx, cy) { var r = cv.getBoundingClientRect(); return [(cx - r.left - view.ox) / view.s, (cy - r.top - view.oy) / view.s]; }
@@ -924,7 +926,8 @@ var MESImg = (function () {
 	}
 	function hit(x, y, tolPx) { for (var i = doc.objs.length - 1; i >= 0; i--) if (hitObj(doc.objs[i], x, y, tolPx || 6)) return doc.objs[i]; return null; }
 	function withGroup(ids) { var gs = {}; doc.objs.forEach(function (o) { if (ids.indexOf(o.id) >= 0 && o.g) gs[o.g] = 1; }); return doc.objs.filter(function (o) { return ids.indexOf(o.id) >= 0 || (o.g && gs[o.g]); }).map(function (o) { return o.id; }); }
-	function handleAt(sx, sy) { var b = selBox(); if (!b || S.tool !== "select") return null; var h = handles(b); for (var k in h) if (Math.abs(sx - h[k][0]) <= 9 && Math.abs(sy - h[k][1]) <= 9) return k; return null; }
+	/* the nearest handle; a finger may miss it by more than a mouse */
+	function handleAt(sx, sy, rad) { var b = selBox(); if (!b || S.tool !== "select") return null; var h = handles(b), best = null, bd = 1e9; rad = rad || 9; for (var k in h) { var d = Math.max(Math.abs(sx - h[k][0]), Math.abs(sy - h[k][1])); if (d <= rad && d < bd) { bd = d; best = k; } } return best; }
 
 	/* ---------- pointer ---------- */
 	var ptrs = new Map(), hover = null, pinch = null;
@@ -932,17 +935,18 @@ var MESImg = (function () {
 	cv.addEventListener("pointerdown", function (e) {
 		active = true; if (editing) { finishText(); if (S.tool === "text") return; }
 		cv.focus({ preventScroll: true });
+		/* a pen wins over the hand that rests on the screen: fingers already down are forgotten, and nothing they do counts until the pen is up */
+		if (e.pointerType === "pen") { penSeen = true; if (ptrs.size) { ptrs.clear(); pinch = null; cancelOp(); } penId = e.pointerId; } else if (e.pointerType === "touch" && penId !== null) return;
 		var sp = local(e); ptrs.set(e.pointerId, sp); try { cv.setPointerCapture(e.pointerId); } catch (x) {}
 		if (ptrs.size === 2) { cancelOp(); var a = Array.from(ptrs.values()); pinch = { d: Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]), cx: (a[0][0] + a[1][0]) / 2, cy: (a[0][1] + a[1][1]) / 2 }; return; }
 		if (ptrs.size > 2) return;
-		if (e.pointerType === "pen") penSeen = true;
 		var b = toBoard(e.clientX, e.clientY), pr = e.pointerType === "pen" ? e.pressure || 0.5 : 0.5;
 		if (e.button === 1 || spaceDown || S.tool === "hand" || (e.pointerType === "touch" && penSeen)) { op = { kind: "pan", sx: sp[0], sy: sp[1], ox: view.ox, oy: view.oy }; e.preventDefault(); return; }
 		if (e.button === 2) return;
 		e.preventDefault();
 		var t = S.tool;
 		if (t === "select") {
-			var hk = handleAt(sp[0], sp[1]);
+			var hk = handleAt(sp[0], sp[1], e.pointerType === "touch" ? 20 : 9);
 			if (hk) { startTransform(hk, b, e); return; }
 			var o = hit(b[0], b[1]);
 			if (o) {
@@ -972,6 +976,7 @@ var MESImg = (function () {
 		if (t === "picker") { pick(sp); return; }
 	});
 	cv.addEventListener("pointermove", function (e) {
+		if (e.pointerType === "touch" && !ptrs.has(e.pointerId)) return;
 		var sp = local(e);
 		if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, sp);
 		if (pinch && ptrs.size === 2) { var a = Array.from(ptrs.values()), d = Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]), cx = (a[0][0] + a[1][0]) / 2, cy = (a[0][1] + a[1][1]) / 2; view.ox += cx - pinch.cx; view.oy += cy - pinch.cy; zoomAt(d / (pinch.d || d), cx, cy); pinch.d = d; pinch.cx = cx; pinch.cy = cy; return; }
@@ -996,6 +1001,7 @@ var MESImg = (function () {
 		if (op.kind === "rot") { var c = op.c, a1 = Math.atan2(b[1] - c[1], b[0] - c[0]), da = a1 - op.a0; if (e.shiftKey) da = Math.round(da / (Math.PI / 12)) * (Math.PI / 12); applyM(D.rotateAt(da, c[0], c[1])); tip(Math.round(((da * 180 / Math.PI) % 360 + 540) % 360 - 180) + "°"); }
 	});
 	function endPtr(e) {
+		if (e.pointerId === penId) penId = null; if (!ptrs.has(e.pointerId)) return;
 		ptrs.delete(e.pointerId); if (pinch) { if (ptrs.size < 2) pinch = null; return; }
 		if (!op) return; var o = op; op = null;
 		if (o.kind === "draw") finishStroke(o);
@@ -1005,7 +1011,7 @@ var MESImg = (function () {
 		else if (o.kind === "marquee") { uiSel(); dirty(false); }
 		else dirty(false);
 	}
-	cv.addEventListener("pointerup", endPtr); cv.addEventListener("pointercancel", function (e) { if (op && op.kind === "draw") { live = null; op = null; dirty(false); } endPtr(e); });
+	cv.addEventListener("pointerup", endPtr); cv.addEventListener("pointercancel", function (e) { if (ptrs.has(e.pointerId) && op && op.kind === "draw") { live = null; op = null; dirty(false); } endPtr(e); });
 	cv.addEventListener("pointerleave", function () { hover = null; if (!op) dirty(false); });
 	cv.addEventListener("contextmenu", function (e) { e.preventDefault(); });
 	cv.addEventListener("dblclick", function (e) { var b = toBoard(e.clientX, e.clientY), o = hit(b[0], b[1]); if (o && o.t === "text") editText(o); });
@@ -1096,7 +1102,7 @@ var MESImg = (function () {
 	}
 	function editText(o) { sel = [o.id]; editing = { id: o.id, obj: o, fresh: false }; openEditor(o); dirty(); }
 	function openEditor(o) {
-		ted.hidden = false; ted.value = o.s; placeEditor(); setTimeout(function () { ted.focus(); if (!editing.fresh) ted.select(); }, 0);
+		ted.hidden = false; ted.value = o.s; placeEditor(); setTimeout(function () { ted.focus(); if (editing && !editing.fresh) ted.select(); }, 0);
 		tip("Type, then click outside or press Ctrl+Enter. Esc cancels.");
 	}
 	function placeEditor() {
@@ -1136,18 +1142,22 @@ var MESImg = (function () {
 		list.forEach(function (o) { var n = prep(clone(o, { id: uid(), m: D.mul(D.tr(offset || 0, offset || 0), o.m || D.I) })); if (n.g) { gmap[n.g] = gmap[n.g] || uid(); n.g = gmap[n.g]; } doc.objs.push(n); ids.push(n.id); });
 		doc.objs = doc.objs.slice(); sel = ids; setTool("select"); commit();
 	}
-	function addImageFile(file, at) {
+	/* o.page: the page takes the size of the picture (opened as a drawing of its own), o.max: longest side that is kept */
+	function addImageFile(file, at, o) {
+		o = o || {}; return new Promise(function (done) {
 		var url = URL.createObjectURL(file), im = new Image();
 		im.onload = function () {
-			var mx = 2048, w = im.naturalWidth, h = im.naturalHeight, k = Math.min(1, mx / Math.max(w, h)), c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+			var mx = o.max || 2048, w = im.naturalWidth, h = im.naturalHeight, k = Math.min(1, mx / Math.max(w, h)), c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
 			c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
 			var src = c.toDataURL("image/webp", 0.92); if (!/^data:image\/webp/.test(src)) src = c.toDataURL("image/png");
-			var fitK = Math.min(doc.w * 0.7 / c.width, doc.h * 0.7 / c.height, 1), dw = c.width * fitK, dh = c.height * fitK, ctr = at || viewCentre();
-			var o = prep({ t: "img", src: src, x: ctr[0] - dw / 2, y: ctr[1] - dh / 2, w: dw, h: dh, o: 1, m: D.I.slice() });
-			doc.objs = doc.objs.concat([o]); sel = [o.id]; setTool("select"); commit(); tip("Picture added");
+			if (o.page) { doc.w = c.width; doc.h = c.height; uiPage(); }
+			var fitK = o.page ? 1 : Math.min(doc.w * 0.7 / c.width, doc.h * 0.7 / c.height, 1), dw = c.width * fitK, dh = c.height * fitK, ctr = o.page ? [dw / 2, dh / 2] : at || viewCentre();
+			var ob = prep({ t: "img", src: src, x: ctr[0] - dw / 2, y: ctr[1] - dh / 2, w: dw, h: dh, o: 1, m: D.I.slice() });
+			doc.objs = doc.objs.concat([ob]); if (o.page) { sel = []; hist = []; hpos = -1; commitNoSave(); uiSel(); setTool("brush"); fit(); scheduleSave(); } else { sel = [ob.id]; setTool("select"); commit(); tip("Picture added"); }
+			done({ w: w, h: h, k: k });
 		};
-		im.onerror = function () { URL.revokeObjectURL(url); toast("That picture could not be opened"); };
-		im.src = url;
+		im.onerror = function () { URL.revokeObjectURL(url); toast("That picture could not be opened"); done(null); };
+		im.src = url; });
 	}
 	function openFiles(files, at) {
 		Array.from(files || []).forEach(function (f) {
@@ -1291,7 +1301,7 @@ var MESImg = (function () {
 	}
 	function wireBar() {
 		$("dr-name").addEventListener("input", function () { doc.name = this.value.trim() || "Untitled drawing"; scheduleSave(); cloudTick(); });
-		$("dr-new").addEventListener("click", function () { newDoc("blank"); toast("New drawing. Your last one is in My drawings."); });
+		$("dr-new").addEventListener("click", function () { if (APP.newClick && APP.newClick()) return; newDoc("blank"); toast("New drawing. Your last one is in My drawings."); });
 		$("dr-undo").addEventListener("click", undo); $("dr-redo").addEventListener("click", redo);
 		$("dr-zin").addEventListener("click", function () { zoomAt(1.25, W / 2, H / 2); }); $("dr-zout").addEventListener("click", function () { zoomAt(0.8, W / 2, H / 2); }); $("dr-zfit").addEventListener("click", fit);
 		$("dr-pagebtn").addEventListener("click", function () { pop("dr-pagepop", "dr-pagebtn"); }); $("dr-pageok").addEventListener("click", function () { pop("dr-pagepop", "dr-pagebtn", false); });
@@ -1467,7 +1477,10 @@ var MESImg = (function () {
 	}
 	function thumb(d, max) { try { var k = Math.min(max / d.w, max / d.h); return renderTo(d, k, { x: 0, y: 0, w: d.w, h: d.h }, { bg: true, paper: true, white: false }).toDataURL("image/webp", 0.7); } catch (e) { return ""; } }
 	function fileBase() { return (doc.name || "drawing").replace(/[\\/:*?"<>|]+/g, "").trim().slice(0, 60) || "drawing"; }
-	function xinfo() { var c = cropBox(), k = S.fmt === "svg" ? 1 : S.scale; $("dr-xinfo").textContent = S.fmt === "svg" ? "SVG: " + c.w + " × " + c.h + " (sharp at any size)" : Math.round(c.w * k) + " × " + Math.round(c.h * k) + " pixels" + (S.fmt === "png" && (!S.xbg || !doc.bg.c) ? " · see-through background" : ""); }
+	/* a phone's browser makes an empty picture above about 16 megapixels (iPhone, iPad): export a smaller one and say so */
+	var MAXPX = window.MESDrawMax || (navigator.maxTouchPoints > 1 && /iPhone|iPad|Mac OS|Android/.test(navigator.userAgent) ? 16e6 : 200e6);
+	function scaleOf(c) { return Math.min(S.scale, Math.sqrt(MAXPX / (c.w * c.h)), 16000 / Math.max(c.w, c.h)); }
+	function xinfo() { var c = cropBox(), k = S.fmt === "svg" ? 1 : scaleOf(c); $("dr-xinfo").textContent = S.fmt === "svg" ? "SVG: " + c.w + " × " + c.h + " (sharp at any size)" : Math.round(c.w * k) + " × " + Math.round(c.h * k) + " pixels" + (S.fmt === "png" && (!S.xbg || !doc.bg.c) ? " · see-through background" : "") + (S.fmt !== "svg" && k < S.scale - 0.001 ? " · the largest this device can make" : ""); }
 	function exportBlob() {
 		var crop = cropBox(), onlySel = S.what === "sel" && sel.length > 0;
 		if (S.fmt === "svg") {
@@ -1475,10 +1488,10 @@ var MESImg = (function () {
 			if (!S.xpaper) sub.bg = { c: sub.bg.c, p: "none" };
 			return Promise.resolve(new Blob([D.toSVG(sub, { bg: S.xbg, paper: S.xpaper })], { type: "image/svg+xml" }));
 		}
-		var c = renderTo(doc, S.scale, crop, { bg: S.xbg, paper: S.xpaper, white: S.fmt === "jpeg", onlySel: onlySel });
+		var c = renderTo(doc, scaleOf(crop), crop, { bg: S.xbg, paper: S.xpaper, white: S.fmt === "jpeg", onlySel: onlySel });
 		return new Promise(function (res, rej) { c.toBlob(function (b) { b ? res(b) : rej(new Error("too big")); }, S.fmt === "jpeg" ? "image/jpeg" : "image/png", 0.92); });
 	}
-	function blobDl(b, name) { var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000); }
+	function blobDl(b, name) { if (APP.saveFile) { APP.saveFile(b, name); return; } var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000); }
 	function download() { exportBlob().then(function (b) { var ext = S.fmt === "jpeg" ? "jpg" : S.fmt; blobDl(b, fileBase() + "." + ext); toast("Downloaded " + fileBase() + "." + ext); }, function () { toast("That is too big for this browser: try a smaller size"); }); }
 	function copyImage() {
 		if (!navigator.clipboard || !window.ClipboardItem) { toast("This browser can't copy pictures: use Download"); return; }
@@ -1486,6 +1499,7 @@ var MESImg = (function () {
 		navigator.clipboard.write([new ClipboardItem({ "image/png": p })]).then(function () { toast("Copied: paste it anywhere with Ctrl+V"); }, function () { toast("Could not copy: try Download"); });
 	}
 	function toPhoto() {
+		if (APP.toPhoto) { var kf = S.fmt; S.fmt = "png"; var pp = exportBlob(); S.fmt = kf; APP.toPhoto(pp, fileBase() + ".png"); return; }
 		var I = window.MESImg; var keep = S.fmt; S.fmt = "png"; var p = exportBlob(); S.fmt = keep;
 		if (!I || !I.handoffSend) { window.open("/photo", "_blank"); return; }
 		var w = null; try { w = window.open("about:blank", "_blank"); } catch (e) {}
@@ -1556,7 +1570,7 @@ var MESImg = (function () {
 		el.onclick = function (e) {
 			var cb = e.target.closest("[data-cat]"); if (cb) { tplCat = cb.getAttribute("data-cat"); paneTpl(); return; }
 			var b = e.target.closest("[data-tpl]"); if (!b) return; var t = D.TEMPLATES.filter(function (x) { return x.id === b.getAttribute("data-tpl"); })[0];
-			newDoc(t.id, t.name); toast("Started “" + t.name + "”. Your last drawing is in My drawings.");
+			leave(function () { newDoc(t.id, t.name); toast("Started “" + t.name + "”. Your last drawing is in My drawings."); });
 		};
 		var todo = Array.prototype.slice.call(el.querySelectorAll("[data-th]"));
 		(function next() {
@@ -1583,7 +1597,7 @@ var MESImg = (function () {
 					}); return;
 				}
 				if (act && act.getAttribute("data-act") === "dup") { getDoc(id).then(function (rec) { if (!rec) return; rec.id = uid(); rec.name = rec.name + " (copy)"; rec.t = Date.now(); return tx("readwrite", function (st) { st.put(rec); }); }).then(paneMine); return; }
-				if (doc && id === doc.id) return; saveNow().then(function () { return getDoc(id); }).then(function (rec) { if (rec) { setDoc(rec, false); paneMine(); } });
+				if (doc && id === doc.id) return; leave(function () { saveNow().then(function () { return getDoc(id); }).then(function (rec) { if (rec) { setDoc(rec, false); paneMine(); if (APP.reopened) APP.reopened(); } }); });
 			};
 		});
 	}
@@ -1636,7 +1650,7 @@ var MESImg = (function () {
 	stage.addEventListener("dragover", function (e) { e.preventDefault(); e.dataTransfer.dropEffect = "copy"; });
 	stage.addEventListener("drop", function (e) {
 		e.preventDefault(); active = true; var at = toBoard(e.clientX, e.clientY);
-		if (e.dataTransfer.files && e.dataTransfer.files.length) { openFiles(e.dataTransfer.files, at); return; }
+		if (e.dataTransfer.files && e.dataTransfer.files.length) { if (APP.drop && APP.drop(e.dataTransfer.files)) return; openFiles(e.dataTransfer.files, at); return; }
 		var ovj = e.dataTransfer.getData("application/x-mes-openverse");
 		if (ovj && window.MESOpenverse) { try { var it = JSON.parse(ovj); window.MESOpenverse.fetchFile(it).then(function (f) { addImageFile(f, at); }, function () { toast("Could not download it. Open the source page instead."); }); } catch (x) { /* ignore */ } return; }
 		var ch = e.dataTransfer.getData("text/plain"), kind = e.dataTransfer.getData("application/x-mes-draw-kind");
@@ -1684,7 +1698,13 @@ var MESImg = (function () {
 	if (window.ResizeObserver) new ResizeObserver(resize).observe(stage); window.addEventListener("resize", resize);
 	uiSide(); resize();
 	function startDoc(d) { if (d) setDoc(d, false); else newDoc("blank"); setTool(S.tool || "brush"); setTab(S.tab || "shapes"); handoff(); cloudInit(); }
-	(S.last ? getDoc(S.last) : Promise.resolve(null)).then(startDoc, function () { startDoc(null); });
+	APP.ready = (S.last && !window.MESDrawFresh ? getDoc(S.last) : Promise.resolve(null)).then(startDoc, function () { startDoc(null); });
+	Object.defineProperty(APP, "doc", { get: function () { return doc; } }); Object.defineProperty(APP, "histAt", { get: function () { return [hpos, hist.length]; } });
+	Object.assign(APP, { S: S, D: D, view: view, uid: uid, getDoc: getDoc, setDoc: setDoc, newDoc: newDoc, saveNow: saveNow, scheduleSave: scheduleSave, saveS: saveS, fit: fit, resize: resize, zoomAt: function (f) { zoomAt(f, W / 2, H / 2); }, undo: undo, redo: redo, setTool: setTool, setTab: setTab, setSize: setSize, uiSide: uiSide, uiHide: uiHide,
+		finishText: finishText, openFiles: openFiles, addImage: addImageFile, exportBlob: exportBlob, fileBase: fileBase, renderTo: renderTo, toast: toast, tip: tip, copyImage: copyImage, pop: pop, xinfo: xinfo, download: download, paneMine: paneMine, duplicate: function () { duplicate(); }, group: group, order: order, flip: flip, del: delSel,
+		all: function () { setTool("select"); sel = doc.objs.filter(function (o) { return !(o.t === "path" && o.brush === "erase"); }).map(function (o) { return o.id; }); uiSel(); dirty(false); }, none: function () { sel = []; uiSel(); dirty(false); }, sel: function () { return sel.slice(); }, editing: function () { return !!editing; },
+		forget: function (id) { return tx("readwrite", function (st) { st.delete(id); }).catch(function () {}); }, isPen: function () { return penSeen; }, touch: function () { active = true; } });
+	window.MESDrawApp = APP;
 	function handoff() { var I = window.MESImg; if (I && I.handoffReceive && /[?&]handoff=/.test(location.search)) I.handoffReceive().then(function (files) { files.forEach(function (f) { addImageFile(f); }); }); }
 	window.addEventListener("pagehide", function () { if (saveTimer) saveNow(); });
 	document.addEventListener("visibilitychange", function () { if (document.hidden && saveTimer) saveNow(); });

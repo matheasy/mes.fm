@@ -132,9 +132,9 @@ function openPaths(list) {
 		addRecent(p);
 		const open = wins.find(r => (r.state.paths || []).some(x => same(x, p)) || r.queue.some(x => same(x, p)));
 		if (open) { if (!open.queue.some(x => same(x, p))) open.win.webContents.send("desk:open", [p]); if (!HIDDEN) { open.win.show(); open.win.focus(); } return; }
-		let r = CFG.docs === "windows" ? wins.find(x => x.state.empty && !x.queue.length && !x.closeOk) : wins[0];
+		let r = CFG.docs === "windows" ? wins.find(x => (x.state.empty || x.state.blank) && !x.queue.length && !x.closeOk) : wins[0];
 		if (!r) { newWindow([p]); return; }
-		r.queue.push(p); r.state.empty = false; flush(r);
+		r.queue.push(p); r.state.empty = r.state.blank = false; flush(r);
 	});
 	if (bad.length) box({ type: "warning", message: "Could not open " + bad.map(p => path.basename(p)).join(", "), detail: "The file is not there any more, or it can't be read." });
 }
@@ -158,8 +158,8 @@ on("write", async (r, p, bytes) => { const a = known(p); await C.writeSafely(fs.
 on("opened", (r, p) => { known(p); addRecent(p); });
 on("same", (r, a, b) => same(a, b));
 on("which", (r, p) => (r.state.paths || []).find(x => same(x, p)) || p);   // the way an open file is already called in this window (accents, capitals, links)
-on("saveAs", async (r, name, near) => {
-	const def = C.safeName(name, CFG.defExt), filters = C.saveFilters(CFG, def); let dir = "";
+on("saveAs", async (r, name, near, only) => {   /* only = an export: just the kind of file it is */
+	const def = C.safeName(name, CFG.defExt), filters = C.saveFilters(CFG, def, only); let dir = "";
 	if (near) { try { dir = path.dirname(known(near).file); } catch (e) {} }
 	const t = process.env.MES_DESK_SAVE, q = t ? { filePath: fs.existsSync(t) && fs.statSync(t).isDirectory() ? path.join(t, def) : t } : await dialog.showSaveDialog(r.win, { defaultPath: path.join(dir || app.getPath("documents"), def), filters, securityScopedBookmarks: !!process.mas });
 	if (q.canceled || !q.filePath) return null;
@@ -207,7 +207,7 @@ on("close", r => { setImmediate(() => { if (!r.win.isDestroyed()) r.win.close();
 on("look", (r, v) => setLook(v));
 ipcMain.on("desk:state", (e, s) => {
 	const r = wins.find(x => x.win.webContents === e.sender); if (!r || !s) return;
-	r.state = { name: String(s.name || ""), path: String(s.path || ""), dirty: !!s.dirty, empty: !!s.empty && !r.queue.length, unsaved: (s.unsaved || []).map(String), paths: (s.paths || []).map(String), can: s.can || {} };
+	r.state = { name: String(s.name || ""), path: String(s.path || ""), dirty: !!s.dirty, empty: !!s.empty && !r.queue.length, blank: !!s.blank && !r.queue.length, unsaved: (s.unsaved || []).map(String), paths: (s.paths || []).map(String), can: s.can || {} };
 	r.win.setTitle(C.windowTitle(r.state, NAME)); if (IS_MAC) { r.win.setRepresentedFilename(r.state.path); r.win.setDocumentEdited(r.state.dirty || r.state.unsaved.length > 0); }
 	if (r === front()) syncMenu(r);
 });

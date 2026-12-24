@@ -11,6 +11,9 @@
 	var android = /Android/i.test(navigator.userAgent), doc = document.documentElement;
 	doc.classList.add(android ? "is-android" : "is-ios");
 
+	// newer Android WebViews offer the computer's file windows but never show them: the tools must take their other way (a download, which lands in the sheet below)
+	if (P) ["showSaveFilePicker", "showOpenFilePicker", "showDirectoryPicker"].forEach(function (k) { if (k in window) { try { delete window[k]; delete Window.prototype[k]; } catch (e) { /* below */ } if (window[k]) try { Object.defineProperty(window, k, { value: undefined, configurable: true }); } catch (e) { /* ignore */ } } });
+
 	// iOS answers fetch() of the app's own files with status 0: report them as 200
 	if (!android && window.fetch) {
 		var f0 = window.fetch.bind(window);
@@ -41,13 +44,16 @@
 	var mq = window.matchMedia && matchMedia("(prefers-color-scheme: dark)"), LOOK = "mes-app:look";
 	function look() { try { return localStorage.getItem(LOOK) || "auto"; } catch (e) { return "auto"; } }
 	var barsNow = "";
-	function paintLook() { var l = look(), d = l === "dark" || (l === "auto" && !!(mq && mq.matches)); if (document.body.classList.contains("dark-mode") !== d) { document.body.classList.toggle("dark-mode", d); nudge(); } if (P && P.bars && !A.noBars && barsNow !== l + d) { barsNow = l + d; P.bars({ look: l, dark: d, bg: getComputedStyle(document.body).getPropertyValue("--app-bar").trim() }).catch(function () { }); } var s = document.getElementById("app-look"); if (s) s.value = l; }
-	if (mq && mq.addEventListener) mq.addEventListener("change", paintLook);
+	function paintLook() { var l = look(), d = l === "dark" || (l === "auto" && !!(mq && mq.matches)); if (document.body.classList.contains("dark-mode") !== d) { document.body.classList.toggle("dark-mode", d); nudge(); } if (P && P.bars && !A.noBars && barsNow !== l + d) { barsNow = l + d; P.bars({ look: l, dark: d || !!A.dark, bg: getComputedStyle(document.body).getPropertyValue("--app-bar").trim() }).catch(function () { }); } var s = document.getElementById("app-look"); if (s) s.value = l; }
+	// the system puts its own colours back when the phone turns or changes between light and dark: say it again afterwards
+	function again() { setTimeout(function () { barsNow = ""; paintLook(); }, 700); }
+	if (mq && mq.addEventListener) mq.addEventListener("change", function () { paintLook(); again(); });
+	if (android) { addEventListener("orientationchange", again); document.addEventListener("visibilitychange", again); }
 
 	// ---- saving ----
 	function toast(msg) { var t = document.createElement("div"); t.className = "app-toast"; t.setAttribute("role", "status"); t.textContent = msg; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 3600); }
 	function b64(u8) { var s = "", i, CH = 0x8000; for (i = 0; i < u8.length; i += CH) s += String.fromCharCode.apply(null, u8.subarray(i, i + CH)); return btoa(s); }
-	var MIME = { docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", xlsm: "application/vnd.ms-excel.sheet.macroEnabled.12", ods: "application/vnd.oasis.opendocument.spreadsheet", csv: "text/csv", tsv: "text/tab-separated-values", txt: "text/plain", md: "text/markdown", rtf: "application/rtf", json: "application/json", html: "text/html", zip: "application/zip", png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp", svg: "image/svg+xml", mp4: "video/mp4", pdf: "application/pdf" };
+	var MIME = { mesdraw: "application/octet-stream", mesproj: "application/octet-stream", psd: "image/vnd.adobe.photoshop", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", xlsm: "application/vnd.ms-excel.sheet.macroEnabled.12", ods: "application/vnd.oasis.opendocument.spreadsheet", csv: "text/csv", tsv: "text/tab-separated-values", txt: "text/plain", md: "text/markdown", rtf: "application/rtf", json: "application/json", html: "text/html", zip: "application/zip", png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp", svg: "image/svg+xml", mp4: "video/mp4", pdf: "application/pdf" };
 	function mimeOf(name, type) { var m = /\.([a-z0-9]+)$/i.exec(name || ""), t = m && MIME[m[1].toLowerCase()]; return t || String(type || "").split(";")[0] || "application/octet-stream"; }
 	var busy = Promise.resolve();
 	function send(blob, name, mode) {

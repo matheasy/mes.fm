@@ -32,7 +32,8 @@
 		if (PE.setProjectLink) PE.setProjectLink(t.link || null); if (PE.setPsdLink) PE.setPsdLink(t.psd || null, t.psdDirty);
 		if (PE.doc) PE.relink();
 		if (PE.setMulti) PE.setMulti([]);
-		PE.emit("sel"); PE.emit("history"); PE.emit("layers"); PE.emit("comps"); PE.emit("active"); PE.emit("docsize");
+		PE.showingTab = true;   // these events only redraw: nothing was edited (cloud.js)
+		try { PE.emit("sel"); PE.emit("history"); PE.emit("layers"); PE.emit("comps"); PE.emit("active"); PE.emit("docsize"); } finally { PE.showingTab = false; }
 		var v = PE.view, s = t.view;
 		if (PE.doc) { if (!s || s.fit || s.w !== v.w || s.h !== v.h) PE.fit(null, !!(s && s.fit && s.grow)); else { PE.autoFit = false; v.zoom = s.zoom; v.px = s.px; v.py = s.py; PE.emit("view"); } }
 		if (PE.toolId && /^(crop|layercrop|text)$/.test(PE.toolId)) PE.setTool("move");

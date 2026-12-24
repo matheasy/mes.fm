@@ -1,0 +1,37 @@
+/* MES Draw for phones and tablets: one bar on top, the page, one line of options, one line of tools. Everything else is a sheet over it. */
+#dr{--b-panel:var(--dr-card);--b-panel2:var(--dr-btn);--b-line:var(--dr-line);--b-text:var(--dr-ink);--b-hover:var(--dr-btnh);--b-on:var(--dr-on);--b-onfg:var(--dr-ontx);position:relative;display:flex;flex-direction:column;overflow:hidden;background:var(--dr-card);}
+#dr .dr-view{display:contents;}
+#menu-btn svg{stroke:var(--dr-ink);}
+#dr :is(.dr-bar,.dr-status,.dr-keys,.dr-fab,.dr-sgrip,.dr-thide,.dr-k,#dr-xphoto,#dr-xsave,#dr-xopen,[data-mes-kntick]){display:none !important;}
+/* the page */
+#dr.dr-ph .dr-main{display:flex !important;flex-direction:row !important;flex:1 1 0;min-height:0;height:auto !important;gap:0;order:1;position:relative;}
+#dr.dr-ph .dr-stage{flex:1 1 0 !important;height:auto !important;min-height:0;border-radius:0;}
+/* options of the tool: one line that scrolls */
+#dr.dr-ph .dr-opts{order:3;flex:none;min-height:50px;padding:4px 10px;gap:14px;border-top:1px solid var(--dr-line);scrollbar-width:none;background:var(--dr-card);} #dr .dr-opts::-webkit-scrollbar,#pa-tools::-webkit-scrollbar,#dr .dr-tabs::-webkit-scrollbar{display:none;}
+#dr.pa-noopt .dr-opts{display:none !important;} #dr .dr-pal button{width:28px;height:28px;} #dr .dr-pal{gap:7px;padding:0 4px;} #dr .dr-pal .dr-palsep{height:28px;} #dr .dr-swmain{width:38px;height:38px;}
+#dr .dr-selacts{order:-1;padding-left:0;border-left:0;} #dr .dr-opts .dr-b{min-height:38px;} #dr .dr-opts input[type=range]{height:32px;} #dr .dr-opts input[type=checkbox]{width:22px;height:22px;}
+html.kb #dr .dr-opts .dr-pal{display:none;}
+/* tools: the page's own row, with a word under every sign */
+#pa-tools .dr-tool{flex:none;width:auto;min-width:58px;height:52px;flex-direction:column;gap:3px;padding:0 5px;border:0;font:500 11px/1.1 inherit;font-size:11px;white-space:nowrap;} #pa-tools .dr-tool svg{width:22px;height:22px;}
+#pa-tools .dr-tsep{flex:none;width:1px;height:auto;background:var(--dr-line);margin:8px 3px;} #dr .dr-tools{display:contents !important;}
+/* shapes, emoji, templates, my drawings */
+#dr.dr-ph .dr-side{position:absolute;left:0;right:0;bottom:0;height:min(64%,34em) !important;z-index:30;background:var(--dr-card);border:0;border-top:1px solid var(--dr-line);border-radius:16px 16px 0 0;box-shadow:0 -8px 30px #0007;}
+#dr .dr-shead{position:absolute;right:0;top:0;z-index:2;border:0;background:var(--dr-btn);border-radius:0 16px 0 0;} #dr .dr-sx{width:46px;height:46px;border:0;font-size:1.1em;} #dr .dr-tabs{padding-right:46px;scrollbar-width:none;} #dr .dr-tabs button{min-height:46px;padding:0 14px;font-size:14px;flex:none;}
+#dr .dr-pane{overscroll-behavior:contain;padding:10px 12px;} #dr .dr-chip{min-height:34px;padding:0 13px;font-size:13px;} #dr .dr-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;} #dr .dr-chips>*{flex:none;} #dr .dr-search{min-height:42px;}
+#dr .dr-grid{grid-template-columns:repeat(auto-fill,minmax(48px,1fr));} #dr .dr-gi{height:48px;} #dr .dr-tgrid{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));} #dr .dr-mrow button{min-height:34px;padding:0 .9em;font-size:13px;} #dr .dr-tc span{font-size:13px;} #dr .dr-tc small{font-size:12px;} #dr .dr-empty,#dr .dr-gh{font-size:13px;}
+/* page and picture windows */
+#dr .dr-pop{position:absolute;left:0;right:0;bottom:0;z-index:50;max-height:86%;overflow:auto;overscroll-behavior:contain;border:0;border-radius:16px 16px 0 0;padding:14px 14px 18px;background:var(--dr-card);box-shadow:0 0 0 200vmax #0008;}
+#dr .dr-pop :is(.dr-b,select,.tu-input,.tu-seg button){min-height:42px;} #dr .dr-pop input[type=checkbox]{width:22px;height:22px;} #dr .dr-xbtns .dr-b{flex:1 1 40%;} #dr .dr-f--c input{height:42px;width:52px;} #dr .dr-chk{min-height:36px;font-size:15px;} #dr .dr-pop .dr-f>span{font-size:13px;}
+#pa-xn{display:flex;gap:8px;align-items:center;margin-bottom:10px;} #pa-xn input{display:block !important;flex:1;max-width:none;min-width:0;min-height:42px;border:1px solid var(--dr-line);} #dr .pa-x{margin-left:auto;}
+/* only the picture */
+#dr.pa-clean :is(.dr-opts,.dr-side,.dr-pop){display:none !important;} #dr #pa-show svg{stroke:#fff;}
+@media (max-width:699px),(max-height:520px){#dr:not(.dr-noside) .dr-opts{display:none !important;}}
+@media (max-height:520px){
+	#dr.dr-ph .dr-main{grid-column:2;grid-row:3;} #dr.dr-ph .dr-opts{grid-column:2;grid-row:4;min-height:44px;} #pa-tools .dr-tool{height:46px;} #pa-tools .dr-tsep{width:auto;height:1px;margin:3px 8px;}
+	#dr.dr-ph .dr-side{left:auto;top:0;width:min(23em,56%);height:auto !important;border-radius:0;border-left:1px solid var(--dr-line);border-top:0;} #dr .dr-pop{left:auto;width:min(30em,66%);max-height:100%;border-radius:16px 0 0 0;}
+}
+/* a tablet: the panel stands beside the page, windows in the middle */
+@media (min-width:700px) and (min-height:521px){
+	#dr.dr-ph .dr-side{position:relative;height:auto !important;width:20em;flex:none;border-radius:0;border-top:0;border-left:1px solid var(--dr-line);box-shadow:none;} #dr .dr-shead{border-radius:0;}
+	#dr .dr-pop{left:50%;right:auto;transform:translateX(-50%);width:min(40em,94%);bottom:12%;border-radius:16px;}
+}

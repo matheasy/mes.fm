@@ -1,4 +1,4 @@
-"""Shared by the four MES document apps (notes-app, sheets-app, docs-app, text-app): everything their build-www.py have in common.
+"""Shared by the MES apps that open and save files (notes-app, sheets-app, docx-app, text-app, photo-app, draw-app): everything their build-www.py have in common.
 
 Each app = ONE page: the web tool's block + its CSS + its script, filling the whole screen (no web header, footer, ads, FAQ, cloud
 button), with the app's menu button put into the tool's own toolbar. office-apps/native.js joins it to the phone and
@@ -173,8 +173,14 @@ body.dark-mode{--app-bar:%(bard)s;}
 </body>
 </html>
 """ % dict(name=cfg["name"], key=cfg["key"], web=cfg["web"], color=cfg["color"], bar=cfg["bar"], bard=cfg["bard"], css=css, app=APP_CSS, own=app_css,
-           tool=tool, version=cfg["version"], menu=menu_extra, ext=EXT, private=cfg["private"], before=before_js, after=after_js,
+           tool=tool, version=cfg["version"], menu=menu_extra, more='<a href="%s/all" target="_blank" rel="noopener">More MES apps</a>\n  ' % EXT if cfg.get("more") else "", ext=EXT, private=cfg["private"], before=before_js, after=after_js,
            scripts="\n".join('<script src="js/%s"></script>' % s for s in scripts))
+
+
+def bars(www, root):
+    """The bar and tool row shared by the picture apps (bars.js + bars.css). root = "#pe" or "#dr"; gives the CSS."""
+    shutil.copy(SHARED / "bars.js", www / "js" / "bars.js")
+    return (SHARED / "bars.css").read_text(encoding="utf-8").replace("{{R}}", root)
 
 
 def vendor(www, *names):

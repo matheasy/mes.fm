@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""store.py -- the store texts of the four office apps in one place; writes <app>-app/store/listing.md + review-notes.md and
+"""store.py -- the store texts of the office and picture apps in one place; writes <app>-app/store/listing.md + review-notes.md and
 store-data.json (read by the App Store / Google Play filling scripts). Lengths are checked here."""
 import json
 from pathlib import Path
@@ -127,6 +127,80 @@ Recent files are listed on the first screen. Print a file or save it as a PDF.""
 2. "Reading" shows the laid-out text, "Code" the raw text with line numbers. "Edit" changes it.
 3. "... More" has Save, Share, Print and settings.
 4. "Read aloud" uses the voices built into iOS."""),
+    "photo": dict(
+        id="6851834817", web="photo", name="MES Photo Editor: Layers", subtitle="Layers, text, filters, cut-out", cat=("PHOTO_AND_VIDEO", "GRAPHICS_AND_DESIGN"),
+        short="Edit photos with layers, text, filters and background removal. Free, no ads.",
+        keywords="picture,image,crop,blur,remove,background,collage,draw,retouch,effects,psd,sticker,resize,adjust",
+        desc="""MES Photo Editor is a real photo editor with layers, on your phone and tablet. Free, without an account.
+
+Edit
+• Crop, turn, resize and straighten.
+• Light, contrast, colour, levels and curves.
+• Blur, sharpen, pixelate, vignette and more filters.
+• Hide a face or a number plate with blur, blocks or a plain colour.
+
+Layers
+• Combine several photos, move and resize every part.
+• Blend modes, opacity, groups and masks.
+• Text with outlines and shadows, shapes, arrows and labels.
+• Undo every step.
+
+Cut out
+• Remove the background with one tap. It runs on your device.
+• Select by colour, by hand or with the lasso.
+• Draw and erase with a finger or a pen that feels pressure.
+
+Open and save
+• Opens photos, Photoshop .psd files, GIMP .xcf files and its own projects.
+• Saves as PNG, JPEG or WebP, to your photos or your files, or shares it with another app.
+• Projects keep every layer, so you can go on later.
+• Very large photos are opened at a size the device can handle, and the app tells you so. The original is never changed.
+
+The sharpest cut-out and the object eraser fetch a larger model from the internet the first time you use them. After that they work offline too.""",
+        news="First release: layers, text, filters, background removal and pen support.",
+        review="""1. Tap "Open a photo" and pick a picture from the photo library.
+2. Tap Text, then tap the picture and type. Tap Done.
+3. Tap Filters > Gaussian Blur > Apply. The arrows at the top undo and redo.
+4. Tap the layers button (top right) to see the picture and the text as two layers.
+5. Tap Save > Picture > Save / Share, then "Save to Photos".
+The camera is used only after a tap on "Take a photo"; the photo library is written to only after "Save to Photos".
+Background removal runs on the device. Two larger models are downloaded once from huggingface.co when first used; no picture is sent anywhere."""),
+    "draw": dict(
+        id="6851835165", web="draw", name="MES Draw: Sketch & Paint", subtitle="Pen, shapes, text, templates", cat=("GRAPHICS_AND_DESIGN", "ENTERTAINMENT"),
+        short="Draw, sketch and color with a finger or a pen. Free, no ads, works offline.",
+        keywords="drawing,doodle,pencil,stylus,brush,coloring,canvas,diagram,whiteboard,art,kids,svg,photo,emoji",
+        desc="""MES Draw is a simple drawing app. Open it and draw: the page fills your screen.
+
+Draw
+• Draw with a finger, Apple Pencil or another pen. A pen feels pressure, and your resting hand does not leave marks.
+• Brushes, eraser, fill and a colour picker.
+• Lines, arrows, boxes, circles and a list of shapes.
+• Symmetry for patterns, and smoothing for steady lines.
+• Undo every step.
+
+Every part stays a part
+• Tap a line, a shape or a text to move, resize, turn or recolour it.
+• Text in many fonts, emoji and symbols.
+• Copy, group and put things in front or behind.
+
+Start from something
+• Plain, squared, lined and dotted paper, music staff and more.
+• Colouring pages and templates.
+• Draw on a photo.
+
+Save
+• As a picture (PNG, JPEG or SVG), to your photos or files, or share it.
+• As a drawing file that you can open and change later.
+• Your drawings are kept in the app by themselves.
+
+The search for free pictures is the only part that uses the internet.""",
+        news="First release: draw with a finger or a pen, shapes, text, templates and colouring pages.",
+        review="""1. The app opens on an empty page. Draw with a finger (or Apple Pencil on iPad).
+2. Tap Shapes, pick one and drag on the page. Tap Select, then the shape, to move or resize it.
+3. The dots at the top right open: new drawing, my drawings, draw on a photo, page size.
+4. Tap Save > Picture > Save / Share, then "Save to Photos".
+The camera is used only after Add > Camera; the photo library is written to only after "Save to Photos".
+The internet is used only in Add > Free pictures (a search of openly licensed pictures)."""),
 }
 
 
@@ -138,9 +212,9 @@ def main():
             assert len(a[f]) <= n, (k, f, len(a[f]))
         d = ROOT / (k + "-app") / "store"
         d.mkdir(exist_ok=True)
-        (d / "listing.md").write_text("# %s: store listing (written by office-apps/store.py)\n\n**Name:** %s\n**Subtitle (iOS):** %s\n**Short description (Play):** %s\n**Keywords (iOS):** %s\n**Category:** %s (iOS), Productivity (Play)\n**Price:** free, no ads, no purchases\n"
+        (d / "listing.md").write_text("# %s: store listing (written by office-apps/store.py)\n\n**Name:** %s\n**Subtitle (iOS):** %s\n**Short description (Play):** %s\n**Keywords (iOS):** %s\n**Category:** %s (iOS), %s (Play)\n**Price:** free, no ads, no purchases\n"
                                       "**Support:** https://mes.fm/contact · **Marketing:** https://mes.fm/%s · **Privacy:** https://mes.fm/privacy-policy#%s-app\n\n## Description\n\n%s\n\n## What's new (1.0)\n%s\n\n## Privacy answers (both stores)\nNo data collected, no data shared. "
-                                      "Play: no ads, 13+, all content questions No, no advertising id, no sign-in.\n" % (a["name"].split(":")[0], a["name"], a["subtitle"], a["short"], a["keywords"], " / ".join(a["cat"]), a["web"], k, a["desc"], a["news"]), encoding="utf-8")
+                                      "Play: no ads, 13+, all content questions No, no advertising id, no sign-in.\n" % (a["name"].split(":")[0], a["name"], a["subtitle"], a["short"], a["keywords"], " / ".join(a["cat"]), {"photo": "Photography", "draw": "Art & Design"}.get(k, "Productivity"), a["web"], k, a["desc"], a["news"]), encoding="utf-8")
         rn = "%s is a free app by Math Easy Solutions (mes.fm). No account, no ads, no purchases, no sign-in.\n\nHow to try it:\n%s\n\nEverything runs on the device and the app works offline. No file is uploaded. The links in the menu open mes.fm pages in the browser." % (a["name"].split(":")[0], a["review"])
         (d / "review-notes.md").write_text(rn + "\n", encoding="utf-8")
         out[k] = dict(a, review=rn)

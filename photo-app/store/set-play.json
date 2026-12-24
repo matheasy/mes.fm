@@ -1,0 +1,41 @@
+{
+ "name": "MES Photo Editor",
+ "sizes": [
+  "play",
+  "feature"
+ ],
+ "style": {
+  "bg": "grad",
+  "frame": "android",
+  "autoBrand": false,
+  "brand": "#6d3fc4",
+  "bold": 800,
+  "statusBar": true
+ },
+ "slides": [
+  {
+   "file": "raw/iphone-1.png",
+   "head": "A real photo editor",
+   "sub": "Free, in your pocket",
+   "layout": "top"
+  },
+  {
+   "file": "raw/iphone-2.png",
+   "head": "Layers and masks",
+   "sub": "Text, shapes and photos",
+   "layout": "top"
+  },
+  {
+   "file": "raw/iphone-3.png",
+   "head": "Light and colour",
+   "sub": "Sliders you see at once",
+   "layout": "top"
+  },
+  {
+   "file": "raw/iphone-4.png",
+   "head": "Filters and effects",
+   "sub": "Blur, sharpen, pixelate",
+   "layout": "top"
+  }
+ ]
+}

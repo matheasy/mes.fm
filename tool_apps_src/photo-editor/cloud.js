@@ -37,7 +37,7 @@
 	});
 	PE.cloud = cloud;
 	// every undo step counts as a change for the cloud copy
-	PE.on("history", function () { var d = PE.doc; if (!d) return; d.__cRev = (d.__cRev || 0) + 1; if (cloud.linked(d)) cloud.changed(d); });
+	PE.on("history", function () { var d = PE.doc; if (!d || PE.showingTab) return; d.__cRev = (d.__cRev || 0) + 1; if (cloud.linked(d)) cloud.changed(d); });
 	// Save project / Ctrl+S: to the cloud when this project is linked there, else the usual (linked file / Save as / download)
 	var orig = PE.saveProject;
 	PE.saveProject = function () { if (PE.doc && cloud.save(PE.doc)) return; return orig.apply(this, arguments); };
