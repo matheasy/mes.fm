@@ -28,3 +28,11 @@ Bump versionCode / versionName (android/app/build.gradle) and MARKETING_VERSION 
 - 2026-12-17 Apple asked for information (Guideline 2.1); answered 2026-12-21 (review-reply.md). Waiting for Apple.
 - Left after approval: links (mobile-apps.html card, android-testers.js, APP_STORE in build_tool_apps.py for "brick-builder" and
   "brick-crash-test", installs lib I.APPS + api copy, mes.fm/apps/latest.json key "brickbuilder").
+
+## 1.0 build 3 (2026-12-23)
+Apple rejected build 2 on 2026-12-22 ("The app crashed after the initial launch", no crash log). Found: 📷 PNG > Save to Photos closed the app
+(no `NSPhotoLibraryAddUsageDescription`). That may or may not be what Apple saw: no other crash was found (build 2 and 3 started every time in
+the iPhone 17 and iPad Air Simulators; Info.plist, project, SceneDelegate and frameworks are the same as in blocks-app, which passed).
+Build 3 adds the text (web page current, the LEGO line is gone from the footer) and was resubmitted in submission bf370697: Waiting for Review, note in the review
+notes. If it is rejected again, ask Apple for the crash log. Not tested: a real device, a start without network.
+Signing: archive with CODE_SIGNING_ALLOWED=NO, -exportArchive with automatic signing (Xcode is signed in), then `xcrun altool --upload-app`.

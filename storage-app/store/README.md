@@ -15,3 +15,6 @@ iPhone without an Xcode sign-in: archive with CODE_SIGNING_ALLOWED=NO, then -exp
   "never deletes" files). 1.0 (code 2) is live there until then. Pictures are still the 1.0 ones (the charts look the same).
 - App Store: 1.0 is live; 1.1 (build 3) submitted 2026-12-22, automatic release, new review notes (the 1.0 ones said the app never deletes).
 - When Play shows 1.1 live: mes.fm/apps/latest.json storage -> android 3, name 1.1.
+
+- Next iPhone build (2026-12-23): Info.plist now has `NSPhotoLibraryAddUsageDescription`. No update was sent for it: 1.1 does not crash, because iOS uses
+  the photo library text it already has (tested: hold a finger on the logo > Save to Photos asks, and does not close the app).
