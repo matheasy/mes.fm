@@ -65,16 +65,19 @@ window.MESSnipArt = (function () {
 			else { c.fillStyle = mix(sk.c, "#ffffff", 0.09); c.fillRect(0, 0, N / 2, N / 2); c.fillRect(N / 2, N / 2, N / 2, N / 2); }
 			return (tiles[sk.id] = t);
 		}
-		/* the player: a ball with eyes, a sticker, or an avatar's face. key + px are cached */
+		/* the player: a cube seen from above and a little from the front (with eyes, or an avatar's face on it), or a sticker. key + px are cached. EYE = where the middle of the top is */
+		function box(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
 		function head(sk, px, face) {
 			var id = (face ? "av" + face.__n : sk.id) + ":" + (px = Math.max(16, Math.round(px / 8) * 8)); if (heads[id]) return heads[id];
-			var t = mk(px), c = t.getContext("2d"), m = px / 2, R = px * 0.42, g;
-			if (sk.m === "pic" && !face) { if (!pic(c, sk.s[0], sk.s[1], m, m, px)) { c.fillStyle = "#fff"; c.beginPath(); c.arc(m, m, R, 0, TAU); c.fill(); c.fillStyle = sk.c; c.beginPath(); c.arc(m, m, R * 0.86, 0, TAU); c.fill(); return t; } return (heads[id] = t); }
-			c.fillStyle = "#fff"; c.beginPath(); c.arc(m, m, R * 1.1, 0, TAU); c.fill();
-			c.save(); c.beginPath(); c.arc(m, m, R * 0.95, 0, TAU); c.clip();
-			if (face) { c.fillStyle = mix(sk.c, "#ffffff", 0.55); c.fillRect(0, 0, px, px); c.drawImage(face, m - R, m - R, R * 2, R * 2); }
-			else { c.drawImage(tile(sk), 0, 0, 256, 256, m - R * 1.3, m - R * 1.3, R * 2.6, R * 2.6); g = c.createRadialGradient(m - R * 0.3, m - R * 0.4, R * 0.1, m, m, R * 1.05); g.addColorStop(0, "rgba(255,255,255,0.42)"); g.addColorStop(0.5, "rgba(255,255,255,0)"); g.addColorStop(1, "rgba(0,0,0,0.3)"); c.fillStyle = g; c.fillRect(0, 0, px, px); }
-			c.restore(); return (heads[id] = t);
+			var t = mk(px), c = t.getContext("2d"), pics = sk.m === "pic" && !face, g, X = px * 0.13, Y = px * 0.08, w = px * 0.74, h = px * 0.68;
+			if (pics && pic(c, sk.s[0], sk.s[1], px / 2, px / 2, px)) return (heads[id] = t);
+			c.fillStyle = "#fff"; box(c, px * 0.08, px * 0.03, px * 0.84, px * 0.94, px * 0.17); c.fill();
+			g = c.createLinearGradient(0, Y + h, 0, px * 0.92); g.addColorStop(0, mix(sk.c, "#000000", 0.24)); g.addColorStop(1, mix(sk.c, "#000000", 0.48)); c.fillStyle = g; box(c, X, Y, w, px * 0.84, px * 0.13); c.fill();
+			c.save(); box(c, X, Y, w, h, px * 0.13); c.clip();
+			if (face) { c.fillStyle = mix(sk.c, "#ffffff", 0.55); c.fillRect(0, 0, px, px); c.drawImage(face, px / 2 - h / 2, Y, h, h); }
+			else { c.drawImage(tile(sk), 0, 0, 256, 256, X, Y, w, w); g = c.createLinearGradient(X, Y, X + w * 0.6, Y + h); g.addColorStop(0, "rgba(255,255,255,0.42)"); g.addColorStop(0.55, "rgba(255,255,255,0)"); g.addColorStop(1, "rgba(0,0,0,0.12)"); c.fillStyle = g; c.fillRect(0, 0, px, px); }
+			c.restore(); c.strokeStyle = "rgba(255,255,255,0.55)"; c.lineWidth = px * 0.022; box(c, X, Y, w, h, px * 0.13); c.stroke();
+			return pics ? t : (heads[id] = t);
 		}
 		function eyes(c, x, y, r, a, blink) {
 			var dx = Math.cos(a) * r, dy = Math.sin(a) * r, k; for (k = -1; k < 2; k += 2) {

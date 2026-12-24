@@ -3,7 +3,7 @@
    A player has an id (1..n) and a land (its own id, or the team's id in "teams"). create(opt) -> game, step(g, [angle or null per human]) -> g.ev (events of that step). */
 (function (root, make) { var m = make(); if (typeof module === "object" && module.exports) module.exports = m; else root.MESSnip = m; })(typeof self !== "undefined" ? self : this, function () {
 	"use strict";
-	var HZ = 60, SPEED = 13, TURN = 7.5, HEAD = 0.6, LAY = 0.95, SELF = 34, HOME_R = 4.6, PI = Math.PI, TAU = PI * 2;
+	var HZ = 60, SPEED = 13, TURN = 7.5, HEAD = 0.6, LAY = 0.95, SELF = 34, WALL = 45, HOME_R = 4.6, PI = Math.PI, TAU = PI * 2;
 
 	/* ---------- random numbers from a text seed ---------- */
 	function hash(s) { var h = 2166136261, i; s = String(s); for (i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
@@ -60,11 +60,12 @@
 		for (i = 0; i < solid.length; i++) if (!solid[i]) n++;
 		g.solid = solid; g.free = n; g.rocks = rocks;
 	}
+	var SPEEDS = [{ name: "Slow", k: 0.72 }, { name: "Normal", k: 1 }, { name: "Fast", k: 1.35 }, { name: "Turbo", k: 1.7 }];
 	function create(o) {
 		o = o || {};
 		var md = MODES[o.mode] ? o.mode : "classic", M = MODES[md], mp = MAPS[o.map] ? o.map : "meadow", W = o.size || M.size, humans = o.humans === 2 ? 2 : 1, i;
 		var g = { mode: md, M: M, map: mp, W: W, lv: Math.max(0, Math.min(3, o.level == null ? 1 : o.level | 0)), seed: String(o.seed == null ? 1 : o.seed), rs: hash(o.seed == null ? 1 : o.seed), t: 0, ev: [], over: "", humans: humans, auto: !!o.auto, safeSelf: !!o.safeSelf || !!M.relax };
-		g.L = LEVELS[g.lv]; g.secs = o.secs || M.secs || 0; g.goal = o.goal || M.goal || 0;
+		setSpeed(g, o.speed); g.L = LEVELS[g.lv]; g.secs = o.secs || M.secs || 0; g.goal = o.goal || M.goal || 0;
 		makeMap(g, mp, W);
 		g.own = new Uint8Array(W * W); g.tg = new Uint8Array(W * W); g.ts = new Int32Array(W * W); g.mk = new Uint8Array(W * W); g.st = new Int32Array(W * W);
 		var total = M.teams ? M.teams * M.per : humans + (o.bots == null ? M.bots : o.bots);
@@ -74,7 +75,7 @@
 		for (i = 1; i <= total; i++) {
 			var hum = i <= humans, land = M.teams ? ((i - 1) % M.teams) + 1 : i;
 			if (M.teams && humans === 2 && i === 2) land = 1; else if (M.teams && humans === 2 && i === M.teams + 1) land = 2;   // two people = one team
-			g.p.push({ id: i, land: land, human: hum, ch: order[i % order.length], name: hum ? "" : CHARS[order[i % order.length]].name, x: 0, y: 0, a: 0, ta: 0, alive: false, out: false, tr: [], cells: [], kills: 0, deaths: 0, cap: 0, best: 0, top: 0, coins: 0, born: 0, back: 0, sh: 0, sp: 0, mg: 0, bot: null });
+			g.p.push({ id: i, land: land, human: hum, ch: order[i % order.length], name: hum ? "" : CHARS[order[i % order.length]].name, x: 0, y: 0, a: 0, ta: 0, alive: false, out: false, tr: [], cells: [], kills: 0, deaths: 0, cap: 0, best: 0, top: 0, coins: 0, born: 0, wall: -999, back: 0, sh: 0, sp: 0, mg: 0, bot: null });
 		}
 		g.items = []; g.nid = 1;
 		g.p.forEach(function (p) { spawn(g, p); });
@@ -82,6 +83,8 @@
 		g.ev = [];
 		return g;
 	}
+	/* how fast everybody runs (people and computer players alike): 0 slow, 1 normal, 2 fast, 3 turbo. Turning gets quicker too, so the curves stay the same. */
+	function setSpeed(g, i) { g.pace = SPEEDS[i] ? +i : 1; g.k = SPEEDS[g.pace].k; g.self = Math.round(SELF / g.k); }
 	function at(g, x, y) { return (y | 0) * g.W + (x | 0); }
 	function isSolid(g, x, y) { return x < 0 || y < 0 || x >= g.W || y >= g.W || g.solid[(y | 0) * g.W + (x | 0)] === 1; }
 
@@ -102,7 +105,7 @@
 			s += near - bad * 30;
 			if (s > bs) { bs = s; best = [x, y]; }
 		}
-		p.x = best[0]; p.y = best[1]; p.a = p.ta = Math.atan2(W / 2 - p.y, W / 2 - p.x); p.alive = true; p.out = false; p.tr = []; p.cells = []; p.born = g.t; p.back = 0; p.sh = p.sp = p.mg = 0;
+		p.x = best[0]; p.y = best[1]; p.a = p.ta = Math.atan2(W / 2 - p.y, W / 2 - p.x); p.alive = true; p.out = false; p.tr = []; p.cells = []; p.born = g.t; p.wall = -999; p.back = 0; p.sh = p.sp = p.mg = 0;
 		p.bot = { st: "home", goal: null, next: g.t + 1 + ((rnd(g) * 12) | 0), wait: 0, R: 9, edge: 5, side: rnd(g) < 0.5 ? 1 : -1, hunt: 0, leg: 0 };
 		if (!team) {
 			var y0, x0;
@@ -157,10 +160,13 @@
 		var i, c, tr = p.tr.slice(), n = Math.min(6, 2 + Math.floor(g.cnt[p.land] / g.free * 40)), x = p.x, y = p.y;
 		p.alive = false; p.deaths++; p.top = Math.max(p.top, g.cnt[p.land]); p.last = g.cnt[p.land]; clearTrail(g, p);
 		if (by && by !== p) by.kills++;
-		if (!g.M.teams) for (i = 0; i < g.own.length; i++) if (g.own[i] === p.land) setOwn(g, i, 0);
+		/* whoever cut the trail keeps the land; without a living winner it is free again. Teams keep theirs. */
+		var heir = by && by !== p && by.alive && by.land !== p.land ? by : null, won = 0;
+		if (!g.M.teams) for (i = 0; i < g.own.length; i++) if (g.own[i] === p.land) { setOwn(g, i, heir ? heir.land : 0); if (heir) won++; }
+		if (won) heir.cap += won;
 		for (i = 0; i < n; i++) { c = tr.length ? ((rnd(g) * tr.length / 2) | 0) * 2 : -1; drop(g, c < 0 ? x + rnd(g) * 4 - 2 : tr[c], c < 0 ? y + rnd(g) * 4 - 2 : tr[c + 1]); }
 		if (g.M.respawn === 2 || (g.M.respawn === 1 && !p.human) || g.M.relax) p.back = g.t + (p.human ? 2.2 : 3 + rnd(g) * 4) * HZ;
-		g.ev.push({ k: "kill", p: p.id, by: by ? by.id : 0, why: why, x: x, y: y });
+		g.ev.push({ k: "kill", p: p.id, by: by ? by.id : 0, why: why, x: x, y: y, won: won });
 	}
 	function safe(g, p) { return p.sh > g.t || g.t - p.born < 3 * HZ || (g.M.relax && p.human); }
 
@@ -172,9 +178,10 @@
 			if (!p.alive) { if (p.back && g.t >= p.back) spawn(g, p); else continue; }
 			if (p.human && !g.auto) { var a = input && input[i]; if (a != null && isFinite(a)) p.ta = wrap(a); }
 			else if (g.t >= p.bot.next) think(g, p);
-			var d = wrap(p.ta - p.a), m = TURN / HZ; p.a = wrap(p.a + Math.max(-m, Math.min(m, d)));
-			var v = SPEED / HZ * (p.human && !g.auto ? 1 : g.L.speed) * (p.sp > g.t ? 1.45 : 1), nx = p.x + Math.cos(p.a) * v, ny = p.y + Math.sin(p.a) * v;
-			if (isSolid(g, nx, ny)) {   // slide along the shore
+			var d = wrap(p.ta - p.a), m = TURN * g.k / HZ; p.a = wrap(p.a + Math.max(-m, Math.min(m, d)));
+			var v = SPEED * g.k / HZ * (p.human && !g.auto ? 1 : g.L.speed) * (p.sp > g.t ? 1.45 : 1), nx = p.x + Math.cos(p.a) * v, ny = p.y + Math.sin(p.a) * v;
+			if (isSolid(g, nx, ny)) {   // slide along the shore; for a moment the own trail cannot hurt (step() used to end every straight run at the edge)
+				p.wall = g.t;
 				if (!isSolid(g, nx, p.y) && Math.abs(nx - p.x) > v * 0.05) ny = p.y; else if (!isSolid(g, p.x, ny) && Math.abs(ny - p.y) > v * 0.05) nx = p.x;
 				else { nx = p.x; ny = p.y; p.a = wrap(p.a + (wrap(p.ta - p.a) >= 0 ? 1 : -1) * m); }
 			}
@@ -189,7 +196,7 @@
 			for (k = 0; k < 5; k++) {
 				var c = at(g, p.x + (k === 1 ? HEAD : k === 2 ? -HEAD : 0), p.y + (k === 3 ? HEAD : k === 4 ? -HEAD : 0)), j = g.tg[c]; if (!j) continue;
 				var e = g.p[j - 1];
-				if (e === p) { if (!g.safeSelf && g.t - g.ts[c] > SELF && !safe(g, p)) hits.push([p, p, "self"]); }
+				if (e === p) { if (!g.safeSelf && g.t - g.ts[c] > g.self && g.t - p.wall > WALL && !safe(g, p)) hits.push([p, p, "self"]); }
 				else if (e.land !== p.land && e.alive && !safe(g, e) && !(g.M.relax && p.human && !e.human && false)) hits.push([e, p, "cut"]);
 			}
 		}
@@ -253,7 +260,7 @@
 			for (d = 1; d < g.W && d < best.d; d += 1) {
 				x = p.x + dx * d; y = p.y + dy * d; if (isSolid(g, x, y)) break; c = at(g, x, y);
 				if (g.own[c] === p.land) { best = { d: d, x: x + dx * 1.5, y: y + dy * 1.5 }; break; }
-				if (free && d > 2 && g.tg[c] === p.id && g.t - g.ts[c] > SELF) break;
+				if (free && d > 2 && g.tg[c] === p.id && g.t - g.ts[c] > g.self) break;
 			}
 		}
 		return best;
@@ -299,7 +306,7 @@
 		a += (rnd(g) - 0.5) * 2 * (L.noise * 0.6 + (me.wob || 0) * 0.5) * (b.st === "back" ? 0.3 : 1);
 		p.ta = wrap(steer(g, p, a));
 	}
-	function leg(g, p, b, a, R) { var W = g.W, k, x, y; for (k = 0; k < 6; k++) { x = p.x + Math.cos(a) * R; y = p.y + Math.sin(a) * R; if (!isSolid(g, x, y)) break; R *= 0.7; } b.goal = [Math.max(3, Math.min(W - 3, x)), Math.max(3, Math.min(W - 3, y))]; b.wait = g.t + (R / SPEED + 1.2) * HZ; }
+	function leg(g, p, b, a, R) { var W = g.W, k, x, y; for (k = 0; k < 6; k++) { x = p.x + Math.cos(a) * R; y = p.y + Math.sin(a) * R; if (!isSolid(g, x, y)) break; R *= 0.7; } b.goal = [Math.max(3, Math.min(W - 3, x)), Math.max(3, Math.min(W - 3, y))]; b.wait = g.t + (R / SPEED / g.k + 1.2) * HZ; }
 	/* from home: look in 10 directions and go where there is the most to win and the fewest people */
 	function plan(g, p, me) {
 		var b = p.bot, best = -1e9, ba = p.a, k, d, x, y, i, base = (6 + Math.sqrt(g.cnt[p.land]) * 0.3) * me.greed * g.L.greed; base = Math.min(base, 26);
@@ -315,7 +322,7 @@
 	/* bend the wish around rocks, the shore and my own trail */
 	var BEND = [0, 0.3, -0.3, 0.6, -0.6, 0.95, -0.95, 1.35, -1.35, 1.8, -1.8, 2.4, -2.4, PI];
 	function steer(g, p, a) {   // tries the wish first, then ever bigger bends, by driving each one ahead for most of a second
-		var i, k, bestA = a, bd = -1, W = g.W, dt = 4, m = TURN / HZ * dt, v = SPEED / HZ * g.L.speed * (p.sp > g.t ? 1.45 : 1) * dt, N = 13 + (g.lv > 1 ? 5 : 0);
+		var i, k, bestA = a, bd = -1, W = g.W, dt = 4, m = TURN * g.k / HZ * dt, v = SPEED * g.k / HZ * g.L.speed * (p.sp > g.t ? 1.45 : 1) * dt, N = 13 + (g.lv > 1 ? 5 : 0);
 		for (i = 0; i < BEND.length; i++) {
 			var t = a + BEND[i] * p.bot.side, h = p.a, x = p.x, y = p.y, ok = N;
 			for (k = 1; k <= N; k++) {
@@ -329,7 +336,7 @@
 		}
 		return bestA;
 	}
-	function mine(g, p, x, y, later) { if (isSolid(g, x, y)) return false; var c = (y | 0) * g.W + (x | 0); return g.tg[c] === p.id && g.t + later - g.ts[c] > SELF - 3; }
+	function mine(g, p, x, y, later) { if (isSolid(g, x, y)) return false; var c = (y | 0) * g.W + (x | 0); return g.tg[c] === p.id && g.t + later - g.ts[c] > g.self - 3; }
 
 	/* ---------- smooth outlines ----------
 	   outline(test, W, box) = closed loops around the cells where test(cell) is true, as flat [x, y, ...] lists; corners are rounded by averaging
@@ -364,5 +371,5 @@
 	}
 	function box(g, land) { var W = g.W, own = g.own, x0 = W, y0 = W, x1 = -1, y1 = -1, x, y; for (y = 0; y < W; y++) for (x = 0; x < W; x++) if (own[y * W + x] === land) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; y1 = y; } return [x0, y0, x1, y1]; }
 
-	return { HZ: HZ, SPEED: SPEED, MODES: MODES, LEVELS: LEVELS, MAPS: MAPS, CHARS: CHARS, create: create, step: step, ranking: ranking, pay: pay, outline: outline, box: box, safe: safe, isSolid: isSolid, home: home, hash: hash, _: { capture: capture, kill: kill, setOwn: setOwn, spawn: spawn, take: take } };
+	return { HZ: HZ, SPEED: SPEED, SPEEDS: SPEEDS, setSpeed: setSpeed, MODES: MODES, LEVELS: LEVELS, MAPS: MAPS, CHARS: CHARS, create: create, step: step, ranking: ranking, pay: pay, outline: outline, box: box, safe: safe, isSolid: isSolid, home: home, hash: hash, _: { capture: capture, kill: kill, setOwn: setOwn, spawn: spawn, take: take } };
 });
