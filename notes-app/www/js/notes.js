@@ -2953,7 +2953,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 			if (!window.showDirectoryPicker) { api.toast("This device can't write into a folder (Brave: turn on brave://flags/#file-system-access-api). With your notes in OneDrive, Dropbox or Google Drive the backups go there."); return; }
 			window.showDirectoryPicker({ id: "mes-notes-backup", mode: "readwrite", startIn: "documents" }).then(function (h) { return api.kvPut("dailydir", h).then(function () { dset({ mode: "dir", where: h.name + " › MES Notes backups" }); return daily(true); }); }).catch(function (e) { if (e && e.name !== "AbortError") api.toast(e.message || String(e)); });
 		};
-		dpaint(dget()); var dT = 0; api.onChange(function () { clearTimeout(dT); dT = setTimeout(daily, 60000); });
+		dpaint(dget()); var dT = 0; api.onChange(function () { clearTimeout(dT); dT = setTimeout(daily, 10000); }); setTimeout(daily, 8000);
 
 		/* ---------- files ---------- */
 		var fany = $("nt-fany");
@@ -3386,7 +3386,14 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	});
 	/* a toolbar menu opens under its button but never past the edges of the window (the toolbar wraps, so a
 	   right-aligned menu could run off the left side) */
+	/* iPhone / iPad: Safari cuts everything off at the edge of a toolbar that scrolls sideways, position:fixed too, so the menus
+	   opened but could not be seen. The device's top layer (popover) is outside all that; the pen settings move out of the toolbar below. */
+	function liftMenu(m) {
+		if (!m.showPopover || getComputedStyle($("nt-bar")).overflowX === "visible") return;
+		try { m.setAttribute("popover", "manual"); if (!m.matches(":popover-open")) m.showPopover(); } catch (e) { /* an older browser: as before */ }
+	}
 	function fitMenu(m, btn) {
+		liftMenu(m);
 		m.classList.add("nt-fixed"); m.style.maxHeight = ""; m.style.left = "0px"; m.style.top = "0px";
 		var br = btn.getBoundingClientRect(), vw = document.documentElement.clientWidth, vh = window.innerHeight, w = m.offsetWidth, h = m.offsetHeight;
 		var left = m.classList.contains("nt-menu--r") ? br.right - w : br.left;
@@ -3587,6 +3594,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		return save.then(function () { return id ? pageGet(id) : null; }).then(function (p) {
 			if (cur.page !== id) return;   // another page was opened meanwhile
 			hist = []; redo = []; foreign = []; histCut = false; histUi();
+			if (!page || page.id !== id) scroll.scrollTop = scroll.scrollLeft = 0;   // another page starts at its top, not where the last one was
 			page = id ? N.normPage(p || N.emptyPage(id), id) : null; if (page) cap = null;
 			renderPage(); if (page) setBase(page); paintPages();
 			if (page && api.history) api.history.opened(page);
@@ -3614,7 +3622,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		var el = document.createElement("div"); el.className = "nt-blk nt-t-" + b.t; el.dataset.id = b.id; el.innerHTML = blockHtml(b); placeBlock(el, b);
 		blocksEl.appendChild(el);
 		if (b.t === "img") { var im = el.querySelector("img"); if (b.key) blobUrl(b.key).then(function (u) { if (u) im.src = u; }); else if (b.src) im.src = b.src; }
-		if (b.t === "video" && b.key) blobUrl(b.key).then(function (u) { if (u) el.querySelector("video").src = u; });
+		if (b.t === "video" && b.key) blobUrl(b.key).then(function (u) { if (u) el.querySelector("video").src = u + "#t=0.001"; }); /* the time: iPhones show no picture before Play without it */
 		if (b.t === "math") typeset(el.querySelector(".nt-math"), b.tex);
 		if (b.t === "text") { inlinePics(el); var tx0 = el.querySelector(".nt-tx"); if (tx0) { cleanStyles(tx0); b.html = N.cleanHtml(tx0.innerHTML); loadUsedFonts(tx0); } }
 		return el;
@@ -3804,7 +3812,8 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	function drawInkNow() { band.ok = false; blitInk(); }
 	scroll.addEventListener("scroll", function () { blitInk(); if (live || laser.length) drawLive(); else clearLive(); placeSelbar(); }, { passive: true });
 	if (window.ResizeObserver) new ResizeObserver(function () { layout(); drawInkNow(); }).observe(stage);
-	new MutationObserver(function () { drawInk(); }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+	var wasDark = isDark();
+	new MutationObserver(function () { drawInk(); if (wasDark !== isDark()) { wasDark = isDark(); paintTools(); } }).observe(document.body, { attributes: true, attributeFilter: ["class"] }); /* the automatic pen button is black or white too */
 
 	/* ---------- tools ---------- */
 	var INK = { pen: 1, eraser: 1, lasso: 1, laser: 1 };
@@ -3843,6 +3852,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	}
 	/* the colour + size strip floats just under the toolbar, lined up with the pens (it used to sit in the toolbar
 	   and push the page down a row, moving everything under the pen) */
+	$("nt-bar").after($("nt-penopt")); /* not inside the toolbar: see liftMenu() */
 	function placePenopt() {
 		var o = $("nt-penopt"), bar = $("nt-bar"); if (o.hidden) return;
 		var pb = $("nt-pens").getBoundingClientRect(), r = bar.getBoundingClientRect(), vw = document.documentElement.clientWidth;
@@ -3863,7 +3873,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	});
 	$("nt-penopt").addEventListener("click", function (e) {
 		var b = e.target.closest("button"); if (!b) return; var p = curPen();
-		if (b.id === "nt-pohide") { ui.popt = false; $("nt-o-popt").checked = false; saveUi(); paintTools(); toast("Colour strip hidden. Click the pen you are using to show it again."); return; }
+		if (b.id === "nt-pohide") { ui.popt = false; $("nt-o-popt").checked = false; saveUi(); paintTools(); toast("Tap the same pen again for its colour and size."); return; }
 		if (b.dataset.c) { p.c = b.dataset.c; } else if (b.id === "nt-pkind") { p.k = p.k === "hl" ? "pen" : "hl"; p.s = p.k === "hl" ? Math.max(p.s, 10) : Math.min(p.s, 4); sortPens(); } else if (b.id === "nt-pdel") { ui.pens.splice(ui.pen, 1); ui.pen = 0; }
 		saveUi(); paintTools();
 	});
@@ -5340,10 +5350,17 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		var im = new Image(); im.src = ink.url; im.style.cssText = "position:absolute;left:0;top:0;width:" + ink.w + "px;height:" + ink.h + "px;pointer-events:none;"; area.appendChild(im);
 		return box;
 	}
+	/* the page as it goes to paper: put in (true) or taken away (false). A page wider than the paper is made smaller, so nothing is cut off at the right */
+	function paper(on) {
+		var old = $("nt-print"); if (old) old.remove(); document.body.classList.remove("nt-printing"); if (!on || !page) return Promise.resolve(false);
+		var box = pageClone(), w = parseFloat(box.lastChild.style.width) || 0; if (w > 720) box.style.zoom = Math.max(0.3, 720 / w).toFixed(3);
+		document.body.appendChild(box); document.body.classList.add("nt-printing");
+		var st = document.createElement("style"); st.textContent = "@page{margin:12mm}@media print{#nt-print *{color:#111 !important}#nt-print .nt-tx a{color:#1d4ed8 !important}#nt-print .nt-blk{border:0 !important}}"; box.appendChild(st);
+		return Promise.all(Array.prototype.map.call(box.querySelectorAll("img"), function (i) { return i.decode ? i.decode().catch(function () { }) : 0; })).then(function () { return true; });
+	}
 	function printPage() {
-		if (!page) return; var box = pageClone(); document.body.appendChild(box); document.body.classList.add("nt-printing");
-		var st = document.createElement("style"); st.textContent = "@media print{#nt-print *{color:#111 !important}#nt-print .nt-tx a{color:#1d4ed8 !important}#nt-print .nt-blk{border:0 !important}}"; box.appendChild(st);
-		setTimeout(function () { window.print(); setTimeout(function () { box.remove(); document.body.classList.remove("nt-printing"); }, 500); }, 200);
+		if (!page) return;
+		paper(true).then(function () { return new Promise(function (res) { setTimeout(res, 120); }); }).then(function () { window.print(); setTimeout(function () { paper(false); }, 500); });
 	}
 	function pageHtmlFile() {
 		if (!page) return; var box = pageClone(), imgs = box.querySelectorAll("img.nt-im, video, .nt-tx img[data-key]"), m = N.find(L.pages, page.id) || {};
@@ -5365,6 +5382,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		snap: snap, tell: tell, touchLibQuiet: function () { dirtyLib = true; clearTimeout(libTimer); libTimer = setTimeout(flushLib, 50); }, busy: function () { return !!live || now() - inkAt < 2500; }, pullPage: pullPage, repaintLib: repaintLib, now: now, strokeOn: strokeOn, blockHtml: blockHtml, placeBlock: placeBlock, blobUrl: blobUrl, typeset: typeset, menuAt: menuAt, changed: changed, paintPages: paintPages, renderPage: renderPage, localizeAll: localizeAll, onChange: function (f) { changeHooks.push(f); },
 		cloud: null, cloudDoc: function () { return null; }, cloudDirty: function () { return false; }
 	};
+	api.paper = paper; api.printPage = printPage; api.pageHtmlFile = pageHtmlFile; api.undo = undo; api.redo = redoIt; api.zoomTo = zoomTo; api.editing = editing;
 	api.paintState = paintState;
 	api.keyName = function (k) { return N.keyName(k, keyMode()); }; paintKeyNames();
 	window.MESNotesApp = api;
@@ -5395,7 +5413,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		var t = now(), m = { id: N.uid(), sec: cur.sec, title: "Welcome to MES Notes", lv: 0, o: 1, c: t, u: t };
 		L.pages.push(m); touchLib();
 		var p = N.emptyPage(m.id, t);
-		p.blocks.push({ id: N.uid(), t: "text", x: 16, y: 110, w: Math.round(Math.min(620, stage.clientWidth - 44)), html: "<h2>How it works</h2><ul><li><b>Type:</b> tap anywhere on the page and start typing. Drag the bar above a box to move it.</li><li><b>Write:</b> pick a pen at the top and write with your finger or a pen. ⌫ erases, ◌ lassos ink to move it.</li><li><b>Move around:</b> drag with two fingers, pinch to zoom, or pick ✋.</li><li><b>Add:</b> use <b>＋ Insert</b> for pictures, videos, equations and PDF pages to write on.</li><li><b>Lists</b> at the side holds your notebooks, sections and pages.</li><li>Everything is saved on this device by itself. <b>📂</b> at the end of the toolbar prints, exports and brings in files.</li></ul>" });
+		p.blocks.push({ id: N.uid(), t: "text", x: 16, y: 110, w: Math.round(Math.min(620, stage.clientWidth - 44)), html: "<h2>How it works</h2><ul><li><b>Type:</b> tap anywhere on the page and start typing. Drag the bar above a box to move it.</li><li><b>Write:</b> pick a pen at the top and write with your finger or a pen. Tap the same pen again for its colour and size. ⌫ erases, ◌ lassos ink to move it.</li><li><b>Move around:</b> drag with two fingers, pinch to zoom, or pick ✋.</li><li><b>Add:</b> use <b>＋ Insert</b> for pictures, videos, equations and PDF pages to write on.</li><li><b>Lists</b> at the side holds your notebooks, sections and pages.</li><li>Everything is saved on this device by itself. <b>📂</b> at the end of the toolbar prints, exports and brings in files.</li></ul>" });
 		if (stage.clientWidth > 900) p.ink.push({ id: N.uid(), k: "pen", c: "#d62828", s: 2.4, p: [700, 150, 0.5, 760, 140, 0.5, 820, 150, 0.5, 860, 175, 0.5] });
 		return pagePut(p).then(function () { return openSec(cur.sec); });
 	}

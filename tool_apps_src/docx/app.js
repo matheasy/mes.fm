@@ -155,11 +155,7 @@
 					else store("readwrite", function (st) { var g = st.get(d.key); g.onsuccess = function () { var r = g.result; if (r) { r.time = Date.now(); st.put(r); } }; }).catch(function () { });
 					showDoc(d);
 					note("");
-					if (opt.draft) {
-						note('This file has edits you did not download yet. <button type="button" class="dx-link" id="dx-draftgo">Continue editing them</button> <button type="button" class="dx-link" id="dx-draftno">Discard them</button>');
-						$("dx-draftgo").onclick = function () { note(""); setMode(d, "edit", opt.draft).then(function () { d.dirty = d.everEdited = true; d.src = "edited"; renderTabs(); status(); }); };
-						$("dx-draftno").onclick = function () { note(""); store("readwrite", function (st) { var g = st.get(d.key); g.onsuccess = function () { var r = g.result; if (r) { delete r.draft; st.put(r); } }; }).catch(function () { }); };
-					}
+					if (opt.draft) { d.draft = opt.draft; modeNote(d); }
 					return d;
 				});
 			});
@@ -277,6 +273,12 @@
 	function modeNote(d) {
 		if (d !== cur) return;
 		if (d.mode === "edit") { note(d.blank ? "" : "<b>Edit mode:</b> a simplified copy of the document. Words, headings, bold / italic / underline, lists, links, tables and pictures are kept; page design (fonts, colours, spacing, page breaks, columns, text boxes, headers, footers, comments, tracked changes) is simplified. Your original file is not changed. <a href=\"#dx-lossy\" id=\"dx-why\">Details</a>"); var why = $("dx-why"); if (why) why.onclick = function (e) { e.preventDefault(); var t = $("dx-lossy"); if (t) t.scrollIntoView({ behavior: "smooth" }); }; return; }
+		if (d.draft) {     // asked here and not once after opening: laying out the pages ends with modeNote(), which wiped the question
+			note('This file has edits you did not download yet. <button type="button" class="dx-link" id="dx-draftgo">Continue editing them</button> <button type="button" class="dx-link" id="dx-draftno">Discard them</button>');
+			$("dx-draftgo").onclick = function () { setMode(d, "edit"); };
+			$("dx-draftno").onclick = function () { d.draft = null; modeNote(d); recentClearDraft(d); };
+			return;
+		}
 		note(d.src === "edited" ? 'You are looking at your <b>edited</b> version, laid out the way it will be saved. <button type="button" class="dx-link" id="dx-showorig">Show the original</button>' : (d.everEdited ? 'You are looking at the <b>original</b>. <button type="button" class="dx-link" id="dx-showed">Show my edited version</button>' : ""));
 		var so = $("dx-showorig"), se = $("dx-showed");
 		if (so) so.onclick = function () { d.src = "orig"; renderView(d); };
@@ -499,8 +501,11 @@
 	function setMode(d, mode, html) {
 		if (!d) return;
 		if (mode === "edit") {
+			var draft = html == null && !d.editEl && d.draft;     // Edit goes on with the kept edits: starting over would write over them
+			if (draft) html = draft;
 			var ready = d.editEl ? Promise.resolve() : (html != null ? Promise.resolve(html) : (note("Preparing the editor&hellip;"), mammothHtml(d).then(function (res) { d.mWarn = (res.messages || []).filter(function (m) { return m.type === "warning"; }).length; return res.value; }))).then(function (h) { if (h != null) makeEditor(d, h); });
 			return ready.then(function () {
+				if (draft) { d.draft = null; d.dirty = d.everEdited = true; d.src = "edited"; renderTabs(); }
 				d.scroll = view.scrollTop; d.mode = "edit"; if (d.host) d.host.hidden = true; d.edwrap.hidden = false;
 				clearFind();
 				modeNote(d);

@@ -26,8 +26,10 @@ CSS = """
 }
 @media (max-height:480px){#xl .xl-bar{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;} #xl .xl-bar>*{flex:none;} #xl .xl-bar .xl-grow{display:none;} #xl .xl-bar::-webkit-scrollbar{display:none;}
   #xl :is(.xl-bar,.xl-top) .xl-menu{position:fixed;left:auto !important;right:10px;top:10px !important;bottom:auto;width:min(420px,90vw);max-height:calc(100% - 20px);overflow:auto;z-index:80;} #xl .xl-find{flex-basis:auto;}
-  #xl .xl-top,#xl .xl-bar,#xl .xl-fx{padding-top:2px;padding-bottom:2px;} #xl .xl-btn,#xl .xl-ib{min-height:34px;} #xl .xl-status{display:none;} html.kb #xl :is(.xl-top,.xl-bar,.xl-sheets){display:none;}}
+  #xl .xl-top,#xl .xl-bar,#xl .xl-fx{padding-top:2px;padding-bottom:2px;} #xl .xl-btn,#xl .xl-ib{min-height:34px;} #xl .xl-status{display:none;} html.kb #xl :is(.xl-top,.xl-bar,.xl-sheets):not(:focus-within){display:none;}}
 html.kb #xl .xl-status{display:none;}
+/* typing in a cell: the rows of buttons make room for the cells (not the row that has the cursor, such as the font size box) */
+@media (max-width:760px),(orientation:landscape) and (max-height:1100px){html.kb #xl :is(.xl-bar,.xl-sheets):not(:focus-within){display:none;}}
 """
 
 # Save stays in sight at the end of the top row (the tool row scrolls sideways on a phone)
@@ -44,9 +46,14 @@ def main():
     ], "excel/index.html")
     js = (O.SITE / "excel" / "js" / "excel.js").read_text(encoding="utf-8")
     js = O.patch(js, [
-        ("if (same) { switchTab(same); ", 'if (same) { note(""); switchTab(same); '),
+        # the keyboard makes the grid smaller: keep the cell being typed in sight
+        ('if (window.ResizeObserver) new ResizeObserver(function () { render(); }).observe(grid);', 'if (window.ResizeObserver) new ResizeObserver(function () { if (editing && editing.si === si && !editing.pick) { reveal(editing.dr, editing.c); render(); placeEditor(); } else render(); }).observe(grid);'),
         ("/main_js/sheetjs/0.20.3/xlsx.full.min.js", "vendor/xlsx.full.min.js"),
         ('setTimeout(function () { try { w.focus(); w.print(); } catch (e) {', 'setTimeout(function () { try { if (window.MESAppPrintDoc && window.Capacitor) window.MESAppPrintDoc(w.document, file && file.name); else { w.focus(); w.print(); } } catch (e) {'),
+        # "saved" only once the person really put the file somewhere, not on Cancel
+        ('if (f === file) { file.saved = true; file.dirty = false; renderName(); }\n				if (bt', 'window.MESAPP.saved = function () { if (f === file) { file.saved = true; file.dirty = false; renderName(); } };\n				if (bt'),
+        ('toast("Saved " + b + "." + bt + (res.pw', 'if (res.pw || f.locked || (f.pw && bt === "ods")) toast(b + "." + bt + (res.pw'),
+        ('toast("Saved this sheet as ." + kind); return;', 'return;'),
     ], "excel.js")
     (www / "js" / "excel.js").write_text(O.words(js), encoding="utf-8")
     O.shutil.copy(O.SITE / "main_js" / "sheetjs" / "0.20.3" / "xlsx.full.min.js", www / "vendor" / "xlsx.full.min.js")

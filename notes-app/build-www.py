@@ -28,11 +28,11 @@ html.is-ios #nt .nt-title{font-size:inherit;}
 #menu-btn{position:sticky;left:0;z-index:12;}
 @media (max-width:760px),(max-height:480px){
   #nt .nt-bar{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;} #nt .nt-bar::-webkit-scrollbar{display:none;} #nt .nt-bar>*{flex:none;}
-  #nt .nt-penopt{flex-wrap:wrap;gap:4px;} #nt .nt-penopt>.nt-swatches{flex:0 1 auto;} #nt .nt-penopt>.nt-szh{flex:1 1 auto;} #nt .nt-penopt .mz-dot{display:none;}
+  #nt .nt-penopt{flex-wrap:wrap;gap:4px;} #nt .nt-penopt>.nt-swatches{flex:0 1 auto;} #nt .nt-penopt>.nt-szh{flex:1 1 auto;} #nt .nt-penopt .mz-dot{display:none;} #nt .nt-penopt .nt-pohide{position:absolute;right:6px;bottom:4px;}
   #nt .nt-bar .nt-menu,#nt .nt-bar .nt-menu--r{position:fixed;left:8px !important;right:8px !important;top:auto !important;bottom:calc(var(--sb) + 8px);width:auto;max-width:none;max-height:72%;overflow:auto;z-index:90;}
   #nt .nt-pop{position:fixed !important;left:6px !important;right:6px !important;top:calc(var(--st) + 6px) !important;bottom:auto;transform:none !important;width:auto !important;max-width:none !important;max-height:calc(var(--app-h) - var(--st) - var(--sb) - 12px);overflow:auto;z-index:95;}
 }
-@media (max-height:480px){#nt .nt-bar{padding-top:2px;padding-bottom:2px;} #nt .nt-bar .nt-b{min-height:34px;}}
+@media (max-height:480px){#nt .nt-bar{padding-top:2px;padding-bottom:2px;} #nt .nt-bar .nt-b{min-height:34px;} html.kb #nt .nt-bar:not(:focus-within){display:none;}}
 html.is-print #app-main{display:none !important;} html.is-print #nt-print{margin:10mm !important;} html.is-print #nt-print ul{list-style:disc outside !important;padding-left:1.4em !important;} html.is-print #nt-print ol{list-style:decimal outside !important;padding-left:1.6em !important;} html.is-print #nt-print li{display:list-item !important;} html.is-print #nt-print,html.is-print #nt-print *{color:#111 !important;visibility:visible !important;}
 """
 
@@ -46,6 +46,24 @@ APP_JS = r"""
   document.querySelectorAll("[data-app]").forEach(function(b){ b.addEventListener("click",function(){ document.querySelector('#nt [data-file="'+b.dataset.app+'"]').click(); }); });
   // a real pen: from then on the finger scrolls and the pen writes
   if(!localStorage.getItem("mes-notes:pen")) document.addEventListener("pointerdown",function p(e){ if(e.pointerType!=="pen") return; document.removeEventListener("pointerdown",p,true); try{localStorage.setItem("mes-notes:pen","1");}catch(x){} var c=$("nt-o-finger"); if(c.checked) c.click(); },true);
+  // iPhone: right after a pen is picked WebKit still uses the page's old touch-action, so the first stroke became a scroll and was cut off
+  $("nt-stage").addEventListener("touchmove",function(e){ var c=$("nt").classList; if(e.touches.length===1&&e.cancelable&&c.contains("nt-inking")&&!c.contains("nt-mtype")&&e.target.closest("#nt-page")) e.preventDefault(); },{passive:false});
+  // phones: with the lists open, a tap on the strip of page beside them closes them (it used to start typing under them)
+  var shut=0; ["pointerdown","touchstart","mousedown","pointerup","touchend","click"].forEach(function(t){ document.addEventListener(t,function(e){
+    var first=t==="pointerdown"&&innerWidth<=760&&!$("nt").classList.contains("nt-nopanes")&&e.target.closest("#nt-scroll");
+    if(!first&&!(Date.now()<shut&&t!=="pointerdown")) return;
+    if(first) shut=Date.now()+700;
+    if(e.cancelable) e.preventDefault(); e.stopPropagation(); if(t==="click"||t==="touchend"){ shut=0; if(!$("nt").classList.contains("nt-nopanes")) $("nt-panes").click(); }
+  },{capture:true,passive:false}); });
+  // phones: a new page, or one picked from the list, is what the person wants to see: put the lists away
+  $("nt-pagesp").addEventListener("click",function(e){ if(innerWidth<=760&&e.target.closest("#nt-addpage,.nt-pg")&&!$("nt").classList.contains("nt-nopanes")) $("nt-panes").click(); });
+  // the keyboard takes most of the screen: bring the line being typed back into view when it opens or the phone is turned
+  var kt=0; addEventListener("resize",function(){ clearTimeout(kt); kt=setTimeout(function(){
+    var h=$("nt-scroll"), e=document.activeElement; if(!document.documentElement.classList.contains("kb")||!e||!h.contains(e)) return;
+    var r=e.getBoundingClientRect(), g=getSelection(), q=g.rangeCount&&e.contains(g.anchorNode)?g.getRangeAt(0).getClientRects()[0]:null, v=h.getBoundingClientRect();
+    var top=q?q.top:r.top, bot=q?q.bottom:Math.min(r.bottom,r.top+40);
+    if(top<v.top+4||bot>v.bottom-6) h.scrollTop+=top-v.top-Math.max(8,(v.height-(bot-top))/2);
+  },260); });
   var was=null;
   window.MESAPP.pencil=function(){ var on=document.querySelector("#nt-tools [aria-pressed=true]"), er=document.querySelector('#nt-tools [data-tool="eraser"]'); if(on===er&&was&&document.contains(was)) was.click(); else { was=on; er.click(); } };
   window.MESAPP.back=function(){
@@ -53,6 +71,7 @@ APP_JS = r"""
     if(pop){ var c=pop.querySelector("[data-close]"); if(c){c.click(); return true;} }
     var m=[].filter.call(document.querySelectorAll("#nt .nt-menu:not([hidden])"),function(x){return x.id})[0]; if(m){ m.hidden=true; document.querySelectorAll('[aria-controls="'+m.id+'"]').forEach(function(b){b.setAttribute("aria-expanded","false")}); return true; }
     if(innerWidth<=760&&!$("nt").classList.contains("nt-nopanes")){ $("nt-panes").click(); return true; }
+    if(Math.min(innerWidth,innerHeight)<=600&&!$("nt-penopt").hidden){ $("nt-pohide").click(); return true; }
     return false;
   };
 })();
@@ -87,7 +106,10 @@ def main():
         ('"/api/image-fetch?url="', '"https://mes.fm/api/image-fetch?url="'),
         ('"/latex?tex="', '"https://mes.fm/latex?tex="'),
         ('if (window.NTRecord) window.NTRecord(api);', '/* no screen recording in the app */'),
+        # phones: people leave soon after writing, so the daily copy is made 10 s after a change, and at the next start if that did not happen
+        ('dT = setTimeout(daily, 60000); });', 'dT = setTimeout(daily, 10000); }); setTimeout(daily, 8000);'),
         ('if (o.mode === "dir") job = api.kvGet("dailydir")', 'if (o.mode === "app") job = window.MESAppKeep ? makeBackup().then(function (u8) { return window.MESAppKeep(new Blob([u8]), nm); }).then(function () { return 1; }) : Promise.resolve(0); else if (o.mode === "dir") job = api.kvGet("dailydir")'),
+        ("Colour strip hidden. Click the pen you are using to show it again.", "Tap the same pen again for its colour and size."),
         ("Saved in this browser.", "Saved on this device."),
         (" To have your notes on other computers, open or keep them in your cloud:", ""),
         # pictures and PDF pages fit the phone's screen too when imported (zoom in to write)
@@ -101,7 +123,7 @@ def main():
         ("p.ink.push({ id: N.uid(), k: \"pen\", c: \"#d62828\"", "if (stage.clientWidth > 900) p.ink.push({ id: N.uid(), k: \"pen\", c: \"#d62828\""),
     ], "notes.js")
     js, n = re.subn(r"<h2>How it works</h2><ul>.*?</ul>", "<h2>How it works</h2><ul><li><b>Type:</b> tap anywhere on the page and start typing. Drag the bar above a box to move it.</li>"
-                    "<li><b>Write:</b> pick a pen at the top and write with your finger or a pen. ⌫ erases, ◌ lassos ink to move it.</li>"
+                    "<li><b>Write:</b> pick a pen at the top and write with your finger or a pen. Tap the same pen again for its colour and size. ⌫ erases, ◌ lassos ink to move it.</li>"
                     "<li><b>Move around:</b> drag with two fingers, pinch to zoom, or pick ✋.</li>"
                     "<li><b>Add:</b> use <b>＋ Insert</b> for pictures, videos, equations and PDF pages to write on.</li>"
                     "<li><b>Lists</b> at the side holds your notebooks, sections and pages.</li>"
@@ -111,7 +133,7 @@ def main():
     O.main_js(www, "select-search.js", "mini-player.js", "num-step.js", "photo-prep.js")
     O.vendor(www, "mathjax.js", "mammoth.js", "pdf.min.js", "pdf.worker.min.js", "tesseract.min.js", "worker.min.js", "tesseract-core-simd-lstm.wasm.js", "eng.traineddata.gz")
     before = ('window.MESAPP={name:"MES Notes",folder:"MES Notes",open:function(files){window.NTImportFiles(files)},title:function(){var t=document.getElementById("nt-title");return t&&t.value||"Note"}};'
-              '(function(){try{var U="mes-notes:ui",u=JSON.parse(localStorage.getItem(U)||"null");if(!u)localStorage.setItem(U,JSON.stringify({finger:true,panes:innerWidth>760,mdraw:true}));'
+              '(function(){try{var U="mes-notes:ui",u=JSON.parse(localStorage.getItem(U)||"null");if(!u)localStorage.setItem(U,JSON.stringify({finger:true,panes:innerWidth>760,mdraw:true,popt:Math.min(innerWidth,innerHeight)>600}));'
               'var D="mes-notes:daily";if(!localStorage.getItem(D))localStorage.setItem(D,JSON.stringify({mode:"app"}))}catch(e){}})();')
     O.finish(APP, CFG, O.page(CFG, css, O.words(tool), CSS, before, ["native.js", "select-search.js", "mini-player.js", "num-step.js", "notes.js"], APP_JS))
 

@@ -214,7 +214,14 @@
 	});
 	/* a toolbar menu opens under its button but never past the edges of the window (the toolbar wraps, so a
 	   right-aligned menu could run off the left side) */
+	/* iPhone / iPad: Safari cuts everything off at the edge of a toolbar that scrolls sideways, position:fixed too, so the menus
+	   opened but could not be seen. The browser's top layer (popover) is outside all that; the pen settings move out of the toolbar below. */
+	function liftMenu(m) {
+		if (!m.showPopover || getComputedStyle($("nt-bar")).overflowX === "visible") return;
+		try { m.setAttribute("popover", "manual"); if (!m.matches(":popover-open")) m.showPopover(); } catch (e) { /* an older browser: as before */ }
+	}
 	function fitMenu(m, btn) {
+		liftMenu(m);
 		m.classList.add("nt-fixed"); m.style.maxHeight = ""; m.style.left = "0px"; m.style.top = "0px";
 		var br = btn.getBoundingClientRect(), vw = document.documentElement.clientWidth, vh = window.innerHeight, w = m.offsetWidth, h = m.offsetHeight;
 		var left = m.classList.contains("nt-menu--r") ? br.right - w : br.left;
@@ -415,6 +422,7 @@
 		return save.then(function () { return id ? pageGet(id) : null; }).then(function (p) {
 			if (cur.page !== id) return;   // another page was opened meanwhile
 			hist = []; redo = []; foreign = []; histCut = false; histUi();
+			if (!page || page.id !== id) scroll.scrollTop = scroll.scrollLeft = 0;   // another page starts at its top, not where the last one was
 			page = id ? N.normPage(p || N.emptyPage(id), id) : null; if (page) cap = null;
 			renderPage(); if (page) setBase(page); paintPages();
 			if (page && api.history) api.history.opened(page);
@@ -442,7 +450,7 @@
 		var el = document.createElement("div"); el.className = "nt-blk nt-t-" + b.t; el.dataset.id = b.id; el.innerHTML = blockHtml(b); placeBlock(el, b);
 		blocksEl.appendChild(el);
 		if (b.t === "img") { var im = el.querySelector("img"); if (b.key) blobUrl(b.key).then(function (u) { if (u) im.src = u; }); else if (b.src) im.src = b.src; }
-		if (b.t === "video" && b.key) blobUrl(b.key).then(function (u) { if (u) el.querySelector("video").src = u; });
+		if (b.t === "video" && b.key) blobUrl(b.key).then(function (u) { if (u) el.querySelector("video").src = u + "#t=0.001"; }); /* the time: iPhones show no picture before Play without it */
 		if (b.t === "math") typeset(el.querySelector(".nt-math"), b.tex);
 		if (b.t === "text") { inlinePics(el); var tx0 = el.querySelector(".nt-tx"); if (tx0) { cleanStyles(tx0); b.html = N.cleanHtml(tx0.innerHTML); loadUsedFonts(tx0); } }
 		return el;
@@ -632,7 +640,8 @@
 	function drawInkNow() { band.ok = false; blitInk(); }
 	scroll.addEventListener("scroll", function () { blitInk(); if (live || laser.length) drawLive(); else clearLive(); placeSelbar(); }, { passive: true });
 	if (window.ResizeObserver) new ResizeObserver(function () { layout(); drawInkNow(); }).observe(stage);
-	new MutationObserver(function () { drawInk(); }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+	var wasDark = isDark();
+	new MutationObserver(function () { drawInk(); if (wasDark !== isDark()) { wasDark = isDark(); paintTools(); } }).observe(document.body, { attributes: true, attributeFilter: ["class"] }); /* the automatic pen button is black or white too */
 
 	/* ---------- tools ---------- */
 	var INK = { pen: 1, eraser: 1, lasso: 1, laser: 1 };
@@ -671,6 +680,7 @@
 	}
 	/* the colour + size strip floats just under the toolbar, lined up with the pens (it used to sit in the toolbar
 	   and push the page down a row, moving everything under the pen) */
+	$("nt-bar").after($("nt-penopt")); /* not inside the toolbar: see liftMenu() */
 	function placePenopt() {
 		var o = $("nt-penopt"), bar = $("nt-bar"); if (o.hidden) return;
 		var pb = $("nt-pens").getBoundingClientRect(), r = bar.getBoundingClientRect(), vw = document.documentElement.clientWidth;
