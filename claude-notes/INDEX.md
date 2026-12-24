@@ -169,7 +169,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `script-build-links-page.md`: `build_links_page.py`
 - `script-build-llms-txt.md`: `build_llms_txt.py`
 - `script-build-math-article-mirrors.md`: `build_math_article_mirrors.py`
-- `script-build-math-qa-mirrors.md`: `build_math_qa_mirrors.py`
+- `script-build-math-qa-mirrors.md`: `build_math_qa_mirrors.py`; Pre-stream page (Q/A 76, 2026-12-23)
 - `script-build-newest.md`: `build_newest.py`
 - `script-build-pdf-page.md`: `build_pdf_page.py`
 - `script-build-site-index.md`: `build_site_index.py`

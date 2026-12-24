@@ -1,4 +1,47 @@
 {
+  "https://mes.fm/math-qa-76-spinning-top-rise": {
+    "image": "https://mes.fm/math-qa-76-spinning-top-rise/img/thumbnail.jpg",
+    "watchLinks": [
+      {
+        "label": "YouTube",
+        "href": "https://youtube.com/live/z3FCMc5mU7k"
+      },
+      {
+        "label": "Rumble",
+        "href": "https://rumble.com/c/MathEasySolutions"
+      },
+      {
+        "label": "Odysee",
+        "href": "https://odysee.com/@mes:8/math-qa-76-spinning-top-rise"
+      },
+      {
+        "label": "BitChute",
+        "href": "https://www.bitchute.com/channel/1B8tfwAKfSbU"
+      },
+      {
+        "label": "3Speak",
+        "href": "https://3speak.tv/user/mes"
+      },
+      {
+        "label": "X",
+        "href": "https://x.com/MathEasySolns"
+      }
+    ],
+    "namedLinks": [
+      {
+        "label": "Simulator",
+        "href": "https://mes.fm/gyroscope-simulator"
+      },
+      {
+        "label": "See more",
+        "href": "https://www.youtube.com/playlist?list=PLai3U8-WIK0F1GgkU63uA9NIncxDS2q0-"
+      },
+      {
+        "label": "More math",
+        "href": "https://mes.fm/math"
+      }
+    ]
+  },
   "https://mes.fm/math-qa-75-ufer-ground": {
     "image": "https://mes.fm/math-qa-75-ufer-ground/img/thumbnail.jpg",
     "watchLinks": [
