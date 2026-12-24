@@ -123,6 +123,7 @@
 	#qx .qx-eq__n {font-size:0.8em;color:var(--qx-mut);min-width:7em;}
 	#qx .qx-eq__f {min-width:0;max-width:100%;overflow-x:auto;}
 	.mes-pfill#qx-view {background:var(--qx-card) !important;}
+	.mes-pfill#qx-view > * {flex-shrink:0;}   /* a low window (phone held sideways) squeezed the circuit to nothing */
 	@media (max-width:760px) {
 		#qx .qx-out, html.page-wide #qx .qx-out, html.page-theatre #qx .qx-out, .mes-pfill#qx-view .qx-out {grid-template-columns:minmax(0,1fr);}
 		#qx .qx-card--shots {grid-column:auto;}
@@ -130,3 +131,8 @@
 		#qx .qx-vbtns {margin-left:0;}
 		#qx .qx-pg {min-width:40px;font-size:0.88em;padding:0.2em 0.45em;}
 	}
+
+/* Fill window on a phone held sideways: the circuit and Play fit without scrolling */
+@media (orientation: landscape) and (max-height: 520px) {
+	html body #qx-view.mes-pfill > .qx-tip { display: none; }
+}

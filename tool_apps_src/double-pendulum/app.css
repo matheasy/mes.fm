@@ -58,7 +58,7 @@
 	.dp-spd {position:absolute;left:0.6em;bottom:0.6em;display:flex;align-items:center;gap:0.25em;background:rgba(10,13,20,0.78);border:1px solid var(--dp-line);border-radius:0.4em;padding:0 0.2em;color:var(--dp-text);font-size:0.85em;}
 	.dp-spd button {cursor:pointer;border:0;background:transparent;color:var(--dp-text);font:inherit;font-size:1.15em;min-width:1.9em;min-height:2em;border-radius:0.3em;}
 	.dp-spd button:hover {color:#fff;background:rgba(255,255,255,0.12);}
-	.dp-spd span {min-width:4.2em;text-align:center;font-variant-numeric:tabular-nums;}
+	.dp-spd span {color:var(--dp-text);min-width:4.2em;text-align:center;font-variant-numeric:tabular-nums;}
 	.dp-chartwrap {border-top:1px solid var(--dp-line);background:#080b12;}
 	.dp-chartwrap canvas {display:block;width:100%;height:150px;}
 	#dp-mc {cursor:crosshair;touch-action:pan-y;}   /* tap picks a start, a swipe scrolls the page */

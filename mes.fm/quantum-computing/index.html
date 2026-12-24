@@ -219,6 +219,8 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 	.tu-btn {cursor:pointer;padding:0.5em 0.95em;border-radius:0.35em;border:0.125em solid var(--accent);background:#fff;color:var(--accent);font-size:0.9em;line-height:1.1;}
 	.tu-btn:hover {background:var(--accent);color:#fff;}
 	.tu-btn--primary {background:var(--accent);color:#fff;}
+	.tu a.tu-btn--primary, .tu a.tu-btn--primary:hover {color:#fff;}   /* a link styled as the main button: ".tu a" made it accent on accent */
+	body.dark-mode .tu a.tu-btn--primary, body.dark-mode .tu a.tu-btn--primary:hover {color:#0b1416;}
 	.tu-btn--primary:hover {background:var(--accent-dark);border-color:var(--accent-dark);}
 	.tu-btn--ghost {border-color:#c3c9d2;color:#555;}
 	.tu-btn--ghost:hover {background:#eef1f5;color:#222;border-color:#c3c9d2;}
@@ -430,6 +432,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#qx .qx-eq__n {font-size:0.8em;color:var(--qx-mut);min-width:7em;}
 	#qx .qx-eq__f {min-width:0;max-width:100%;overflow-x:auto;}
 	.mes-pfill#qx-view {background:var(--qx-card) !important;}
+	.mes-pfill#qx-view > * {flex-shrink:0;}   /* a low window (phone held sideways) squeezed the circuit to nothing */
 	@media (max-width:760px) {
 		#qx .qx-out, html.page-wide #qx .qx-out, html.page-theatre #qx .qx-out, .mes-pfill#qx-view .qx-out {grid-template-columns:minmax(0,1fr);}
 		#qx .qx-card--shots {grid-column:auto;}
@@ -437,6 +440,11 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 		#qx .qx-vbtns {margin-left:0;}
 		#qx .qx-pg {min-width:40px;font-size:0.88em;padding:0.2em 0.45em;}
 	}
+
+/* Fill window on a phone held sideways: the circuit and Play fit without scrolling */
+@media (orientation: landscape) and (max-height: 520px) {
+	html body #qx-view.mes-pfill > .qx-tip { display: none; }
+}
 
 
 	@media print {
@@ -908,7 +916,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 <!-- /MES-BOTTOM-AD -->
                             </div>
                         <!-- MES-ASIDE -->
-<aside id="mes-aside" class="mes-aside" data-aside-family="tools" aria-label="More from MES Tools"><div class="mes-aside__sticky"><div class="mes-aside__ad" data-ad-slot="8429975111"></div><div class="mes-aside__head"><h2 class="mes-aside__title-h">More like this</h2><button type="button" class="mes-aside__flip" aria-label="Move this sidebar to the other side" title="Move sidebar to the other side">&#8644;</button></div><ul class="mes-aside__list"><li><a class="mes-aside__card" href="/heart-simulator"><img class="mes-aside__img mes-aside__img--logo" src="/heart-simulator/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">Heart Simulator: Cardiac Cycle, Wiggers Diagram, PV Loop and ECG Rhythms</span><span class="mes-aside__tag">Tool</span></span></a></li><li><a class="mes-aside__card" href="/birthday-personality"><img class="mes-aside__img mes-aside__img--logo" src="/birthday-personality/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">What Your Birthday Says About You: Birthday Personality for Every Day</span><span class="mes-aside__tag">Tool</span></span></a></li><li><a class="mes-aside__card" href="/tools"><img class="mes-aside__img" src="/img/tools-icon.jpg" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">All MES Tools</span><span class="mes-aside__tag">Gallery</span></span></a></li><li><a class="mes-aside__card" href="/bmicalculator"><img class="mes-aside__img mes-aside__img--logo" src="/bmicalculator/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">BMI Calculator</span><span class="mes-aside__tag">Calculator</span></span></a></li></ul></div></aside>
+<aside id="mes-aside" class="mes-aside" data-aside-family="tools" aria-label="More from MES Tools"><div class="mes-aside__sticky"><div class="mes-aside__ad" data-ad-slot="8429975111"></div><div class="mes-aside__head"><h2 class="mes-aside__title-h">More like this</h2><button type="button" class="mes-aside__flip" aria-label="Move this sidebar to the other side" title="Move sidebar to the other side">&#8644;</button></div><ul class="mes-aside__list"><li><a class="mes-aside__card" href="/heart-simulator"><img class="mes-aside__img mes-aside__img--logo" src="/heart-simulator/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">Heart Simulator: Cardiac Cycle, Wiggers Diagram, PV Loop and ECG Rhythms</span><span class="mes-aside__tag">Tool</span></span></a></li><li><a class="mes-aside__card" href="/screenshot"><img class="mes-aside__img mes-aside__img--logo" src="/screenshot/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">Free Screenshot Tool: Capture, Crop and Mark Up Your Screen Online</span><span class="mes-aside__tag">Tool</span></span></a></li><li><a class="mes-aside__card" href="/tools"><img class="mes-aside__img" src="/img/tools-icon.jpg" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">All MES Tools</span><span class="mes-aside__tag">Gallery</span></span></a></li><li><a class="mes-aside__card" href="/bmicalculator"><img class="mes-aside__img mes-aside__img--logo" src="/bmicalculator/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">BMI Calculator</span><span class="mes-aside__tag">Calculator</span></span></a></li></ul></div></aside>
 <!-- /MES-ASIDE -->
 </div>
 
