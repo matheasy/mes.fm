@@ -922,8 +922,10 @@ html.is-ios :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):n
 }
 @media (max-height:480px){#xl .xl-bar{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;} #xl .xl-bar>*{flex:none;} #xl .xl-bar .xl-grow{display:none;} #xl .xl-bar::-webkit-scrollbar{display:none;}
   #xl :is(.xl-bar,.xl-top) .xl-menu{position:fixed;left:auto !important;right:10px;top:10px !important;bottom:auto;width:min(420px,90vw);max-height:calc(100% - 20px);overflow:auto;z-index:80;} #xl .xl-find{flex-basis:auto;}
-  #xl .xl-top,#xl .xl-bar,#xl .xl-fx{padding-top:2px;padding-bottom:2px;} #xl .xl-btn,#xl .xl-ib{min-height:34px;} #xl .xl-status{display:none;} html.kb #xl :is(.xl-top,.xl-bar,.xl-sheets){display:none;}}
+  #xl .xl-top,#xl .xl-bar,#xl .xl-fx{padding-top:2px;padding-bottom:2px;} #xl .xl-btn,#xl .xl-ib{min-height:34px;} #xl .xl-status{display:none;} html.kb #xl :is(.xl-top,.xl-bar,.xl-sheets):not(:focus-within){display:none;}}
 html.kb #xl .xl-status{display:none;}
+/* typing in a cell: the rows of buttons make room for the cells (not the row that has the cursor, such as the font size box) */
+@media (max-width:760px),(orientation:landscape) and (max-height:1100px){html.kb #xl :is(.xl-bar,.xl-sheets):not(:focus-within){display:none;}}
 </style>
 </head>
 <body class="app-sheets">
@@ -1153,6 +1155,7 @@ html.kb #xl .xl-status{display:none;}
 			</div>
 			<div class="xl-status" id="xl-status" aria-live="polite"></div>
 		</div>
+		<div class="mes-deskcard" data-desktop-app="excel" data-name="MES Sheets" hidden>MES Sheets is this page as a program for your computer: double-click a spreadsheet to open it, Save writes into the same file, and it works without the internet.</div>
 		
 
 		
@@ -1165,7 +1168,8 @@ html.kb #xl .xl-status{display:none;}
   <div class="h"><img src="img/logo.png" alt=""><div><b>MES Sheets</b><span>Version 1.0 &middot; Math Easy Solutions</span></div></div>
   
   <label class="r">Look <select id="app-look"><option value="auto">Follow the phone</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
-  <a href="https://mes.fm/excel" target="_blank" rel="noopener">MES Sheets on the web</a>
+  <a href="https://mes.fm/excel" target="_blank" rel="noopener">Open on mes.fm</a>
+  <a href="https://mes.fm/all" target="_blank" rel="noopener">More MES apps</a>
   <a href="https://mes.fm/contact" target="_blank" rel="noopener">Contact us</a>
   <a href="https://mes.fm/privacy-policy#sheets-app" target="_blank" rel="noopener">Privacy Policy</a>
   <p><b>Your spreadsheets stay on this device.</b> They are opened, worked out, changed and saved here. Nothing is uploaded. No account, no ads, no tracking.</p>
@@ -1174,6 +1178,6 @@ html.kb #xl .xl-status{display:none;}
 <script src="js/native.js"></script>
 <script src="js/excel.js"></script>
 <script>document.querySelector("#xl .xl-top").appendChild(document.getElementById("xl-save").parentNode);</script>
-<script src="js/app-update.js" data-app="sheets" data-ios="6851542807" data-android="fm.mes.sheets" data-v-ios="1.0" data-v-android="1.0" data-code-android="1"></script>
+<script src="js/app-update.js" data-app="sheets" data-ios="6851542807" data-android="fm.mes.sheets" data-v-ios="1.0" data-v-android="1.0" data-code-android="2"></script>
 </body>
 </html>

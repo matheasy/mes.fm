@@ -1260,7 +1260,7 @@
 		if (drag && drag.touch && Math.abs(e.clientX - drag.x) < 10 && Math.abs(e.clientY - drag.y) < 10) {
 			var p = drag.p, again = p.dr === sel.ar && p.c === sel.ac && sel.ar === sel.fr && sel.ac === sel.fc;
 			if (painter) { select(p.dr, p.c); painterApply(); }
-			else if (again) startEdit(); else select(p.dr, p.c);
+			else if (again) startEdit(); else { select(p.dr, p.c); scroll.focus({ preventScroll: true }); }   // focus: a tablet's own keyboard types into the cell
 		} else if (drag && !drag.touch && !drag.point && painter) painterApply();
 		drag = null;
 	});

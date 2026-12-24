@@ -11,7 +11,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `animal-personality.md`: Animal Personality test
 - `app-screenshots.md`: MES App Store Screenshot Maker
 - `ascii.md`: MES ASCII Camera
-- `audio.md`: Audio Editor in 9 more languages; MES Audio Editor + shared noise removal; Audio Editor round 2
+- `audio.md`: Audio Editor in 9 more languages; MES Audio Editor + shared noise removal; Audio Editor round 2; Sessions per tab, desktop app
 - `avatar.md`: MES Avatar; Source; Kit contract; Children use this; Landsnip; Save; Photo guess is approximate; Traps; Rounded look, floating boxes, map and walking; 3D look; The working sheets are kept in plain memory; It costs 10 to 30 times the old flat drawing; Floating boxes; Village moving; Fill window / Ful...
 - `backgammon.md`: Backgammon
 - `bible.md`: MES Bible
@@ -46,8 +46,9 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `days-between-dates-calculator.md`: Days Between Dates
 - `debt-clock.md`: MES Debt Clock
 - `define.md`: MES Dictionary
+- `desktop-shell.md`: One shell for all MES desktop apps; Pages; Files; Stores; Traps; Tests; 1.0.1; MES Audio; Partner Center
 - `djw.md`: Dr. Judy Wood Columbia emails; Dr. Judy Wood hub
-- `docx.md`: MES Word Viewer; MES Docx phone app
+- `docx.md`: Kept edits are asked about again; MES Word Viewer; Fonts; MES Docx phone app
 - `double-pendulum.md`: Double Pendulum
 - `draw.md`: MES Draw
 - `droplet.md`: MES Droplet; Share my score on Hive
@@ -57,7 +58,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `electromagnetic-fields-simulator.md`: Electromagnetic Fields Simulator; Magnets tab + Magnetic Isopotentials page
 - `email.md`: MES Mail
 - `enigma.md`: Enigma Machine
-- `excel.md`: Spreadsheet editor: Excel-like entry, clipboard, fill, tables, charts; Spreadsheet editor round 2; Spreadsheet editor: pivot tables; Spreadsheet editor round 4; Spreadsheet editor: password files + "+" menu; Spreadsheet editor: table filters by value + AutoFit; Spreadsheet editor: rows under a filte...
+- `excel.md`: A tap on a cell also focuses the sheet; Spreadsheet editor: Excel-like entry, clipboard, fill, tables, charts; Spreadsheet editor round 2; Spreadsheet editor: pivot tables; Spreadsheet editor round 4; Spreadsheet editor: password files + "+" menu; Spreadsheet editor: table filters by value + AutoFit...
 - `expense-splitter.md`: MES Expense Splitter
 - `eyes-mes-fm.md`: eyes.mes.fm
 - `fav.md`: MES Favourites
@@ -124,7 +125,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `nba-picks.md`: MES NBA Picks; MES Picks: NBA, NFL, MLB, NHL, La Liga, Premier League
 - `negative-index.md`: Light & Metamaterials Lab
 - `neuron-simulator.md`: MES Neuron Simulator
-- `notes.md`: Undo shows its end; Pictures pasted, inserted (Insert > Picture) or dropped into a text bo; Recorder keys from other apps + shared mini player; MES Notes; Recording sections + `mes.fm/notes-record`; MES Notes: one-row toolbar + where recordings go; MES Notes: tabs in step, versions, trash, ink that ...
+- `notes.md`: Pen strip under the menus, black pen follows the look; Menus on touch screens, pages open at their top; Undo shows its end; Pictures pasted, inserted (Insert > Picture) or dropped into a text bo; Recorder keys from other apps + shared mini player; MES Notes; Recording sections + `mes.fm/notes-record...
 - `office-apps.md`: MES Notes, MES Sheets, MES Docx, MES Text: the phone apps of /notes, /
 - `optical-illusions.md`: MES Optical Illusions
 - `orbit-simulator.md`: Orbit Simulator
@@ -239,7 +240,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `stream-chat.md`: MES Stream Chat
 - `stream-prep.md`: MES Stream Prep; Simpler, with a Math Q/A tab
 - `telegram.md`: MES Telegram Archive
-- `text.md`: MES Text Viewer + file hand-offs; MES Text phone app
+- `text.md`: MES Text Viewer + file hand-offs; Line numbers; Preview switch on narrow windows; MES Text phone app
 - `time-dilation.md`: Time Dilation Explained; Time Dilation Simulator; Spacetime tab
 - `timer.md`: Timer family
 - `translate.md`: MES Translate + Image to Text; Translate / Image to Text round 2 + shared photo editor; Translate round 3
