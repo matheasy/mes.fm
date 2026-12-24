@@ -21,6 +21,8 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
 import androidx.activity.result.ActivityResult;
+import androidx.activity.result.PickVisualMediaRequest;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.core.content.FileProvider;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
@@ -76,11 +78,15 @@ public class AppSavePlugin extends Plugin {
             ArrayList<Uri> l = it.getParcelableArrayListExtra(Intent.EXTRA_STREAM);
             if (l != null) uris.addAll(l);
         }
+        it.setAction(null);
+        it.setData(null);
+        addUris(a, uris);
+    }
+
+    private static void addUris(Activity a, ArrayList<Uri> uris) {
         if (uris.isEmpty()) return;
         File dir = new File(a.getCacheDir(), "in");
         dir.mkdirs();
-        it.setAction(null);
-        it.setData(null);
         // a long video takes a while to copy: never on the app's main thread
         new Thread(() -> {
             int bad = 0;
@@ -187,6 +193,26 @@ public class AppSavePlugin extends Plugin {
         File f = ours(call);
         if (f != null && f.delete() && f.getParentFile() != null) f.getParentFile().delete();
         call.resolve();
+    }
+
+    /** pick(): videos and pictures from the gallery with Android's own picker; they arrive like shared files. (The web page's own file box can't read what the
+     *  picker gives: "The requested file could not be read".) Answers {n: how many were picked}. */
+    @PluginMethod
+    public void pick(PluginCall call) {
+        startActivityForResult(call, new ActivityResultContracts.PickMultipleVisualMedia(50).createIntent(getContext(),
+                new PickVisualMediaRequest.Builder().setMediaType(ActivityResultContracts.PickVisualMedia.ImageAndVideo.INSTANCE).build()), "gallery");
+    }
+
+    @ActivityCallback
+    private void gallery(PluginCall call, ActivityResult res) {
+        ArrayList<Uri> l = new ArrayList<>();
+        Intent d = res.getData();
+        if (res.getResultCode() == Activity.RESULT_OK && d != null) {
+            if (d.getClipData() != null) for (int i = 0; i < d.getClipData().getItemCount(); i++) l.add(d.getClipData().getItemAt(i).getUri());
+            else if (d.getData() != null) l.add(d.getData());
+        }
+        addUris(getActivity(), l);
+        if (call != null) { JSObject o = new JSObject(); o.put("n", l.size()); call.resolve(o); }
     }
 
     /** The screen stays on while a video is exported. */

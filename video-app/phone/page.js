@@ -33,6 +33,9 @@
 	}, 250); });
 	editBtn();
 
+	// Android forgets the colour of the clock and battery when the phone is turned or another app was in front
+	if (H.android) { var barT = 0, bars = function () { clearTimeout(barT); barT = setTimeout(function () { H.plugin.bars({ dark: document.body.classList.contains("dark-mode") }).catch(function () { }); }, 400); }; window.addEventListener("resize", bars); document.addEventListener("visibilitychange", bars); }
+
 	/* ---------- adding files ---------- */
 	var gal = document.createElement("input"); gal.type = "file"; gal.multiple = true; gal.accept = "video/*,image/*"; gal.hidden = true; gal.id = "ph-gal"; document.body.appendChild(gal);
 	gal.onchange = function () { var l = [].slice.call(gal.files); gal.value = ""; bring(l); };
@@ -43,7 +46,7 @@
 		s.addEventListener("click", function (e) { if (e.target === s) s.remove(); }); document.body.appendChild(s);
 	}
 	// iOS asks "Photo Library, Take Video, Choose Files" by itself; Android shows one place at a time
-	function add() { if (H.android) menuSheet("Add to this project", [["From the gallery", function () { gal.click(); }], ["From files (sound too)", function () { $("vd-file").click(); }]]); else $("vd-file").click(); }
+	function add() { if (H.android) menuSheet("Add to this project", [["From the gallery", function () { H.plugin.pick().then(function (r) { if (r.n) E.emit("notice", r.n === 1 ? "Adding your file…" : "Adding " + r.n + " files…"); }, function () { gal.click(); }); }], ["From files (sound too)", function () { $("vd-file").click(); }]]); else $("vd-file").click(); }
 	$("vd-import").onclick = add;
 	$("vd-canvas").addEventListener("click", function () { if (!E.root.clips.length && !E.bin.length) add(); });
 	$("vd-file").onchange = function () { var l = [].slice.call(this.files); this.value = ""; bring(l); };
