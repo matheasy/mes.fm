@@ -2,6 +2,14 @@
  "generated": "2026-12-23",
  "calculators": [
   {
+   "href": "/ideal-gas-simulator",
+   "title": "Ideal Gas Simulator",
+   "icon": "/img/ideal-gas-simulator-logo.png",
+   "desc": "Push a piston, heat the gas and watch the molecules and the pressure gauge. Boyle's and Charles's laws and pV = nRT, worked out.",
+   "added": "2026-12-23",
+   "kind": "calculator"
+  },
+  {
    "href": "/standing-wave-simulator",
    "title": "Standing Wave Simulator",
    "icon": "/img/standing-wave-simulator-logo.png",
@@ -14,14 +22,6 @@
    "title": "Half-Life Simulator",
    "icon": "/img/half-life-simulator-logo.png",
    "desc": "Watch unstable nuclei decay at random beside the decay curve. Pick real isotopes, and work out what is left, the activity or the age.",
-   "added": "2026-12-23",
-   "kind": "calculator"
-  },
-  {
-   "href": "/ideal-gas-simulator",
-   "title": "Ideal Gas Simulator",
-   "icon": "/img/ideal-gas-simulator-logo.png",
-   "desc": "Push a piston, heat the gas and watch the molecules and the pressure gauge. Boyle's and Charles's laws and pV = nRT, worked out.",
    "added": "2026-12-23",
    "kind": "calculator"
   },
@@ -198,30 +198,6 @@
  ],
  "latest": [
   {
-   "href": "/standing-wave-simulator",
-   "title": "Standing Wave Simulator",
-   "icon": "/img/standing-wave-simulator-logo.png",
-   "desc": "Shake a string or the air in a pipe, find the harmonics with their nodes and antinodes, and hear the notes.",
-   "added": "2026-12-23",
-   "kind": "calculator"
-  },
-  {
-   "href": "/half-life-simulator",
-   "title": "Half-Life Simulator",
-   "icon": "/img/half-life-simulator-logo.png",
-   "desc": "Watch unstable nuclei decay at random beside the decay curve. Pick real isotopes, and work out what is left, the activity or the age.",
-   "added": "2026-12-23",
-   "kind": "calculator"
-  },
-  {
-   "href": "/ideal-gas-simulator",
-   "title": "Ideal Gas Simulator",
-   "icon": "/img/ideal-gas-simulator-logo.png",
-   "desc": "Push a piston, heat the gas and watch the molecules and the pressure gauge. Boyle's and Charles's laws and pV = nRT, worked out.",
-   "added": "2026-12-23",
-   "kind": "calculator"
-  },
-  {
    "href": "/avatar",
    "title": "Avatar Maker",
    "icon": "/img/avatar-logo.png",
@@ -236,6 +212,30 @@
    "desc": "Draw a loop to capture land and snip rival trails. Six modes, eight maps, two players on one screen, and 96 skins for coins you earn.",
    "added": "2026-12-23",
    "kind": "tool"
+  },
+  {
+   "href": "/ideal-gas-simulator",
+   "title": "Ideal Gas Simulator",
+   "icon": "/img/ideal-gas-simulator-logo.png",
+   "desc": "Push a piston, heat the gas and watch the molecules and the pressure gauge. Boyle's and Charles's laws and pV = nRT, worked out.",
+   "added": "2026-12-23",
+   "kind": "calculator"
+  },
+  {
+   "href": "/standing-wave-simulator",
+   "title": "Standing Wave Simulator",
+   "icon": "/img/standing-wave-simulator-logo.png",
+   "desc": "Shake a string or the air in a pipe, find the harmonics with their nodes and antinodes, and hear the notes.",
+   "added": "2026-12-23",
+   "kind": "calculator"
+  },
+  {
+   "href": "/half-life-simulator",
+   "title": "Half-Life Simulator",
+   "icon": "/img/half-life-simulator-logo.png",
+   "desc": "Watch unstable nuclei decay at random beside the decay curve. Pick real isotopes, and work out what is left, the activity or the age.",
+   "added": "2026-12-23",
+   "kind": "calculator"
   },
   {
    "href": "/school-physics",

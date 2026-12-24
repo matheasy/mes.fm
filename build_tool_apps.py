@@ -383,7 +383,7 @@ APPS = {
                   tag="Just the video. No feed, no comments.", accent="#be185d", dark="#9d174d", tint="#fce7f1",
                   desc="Free distraction-free video player: paste YouTube, 3Speak, Odysee, Rumble, BitChute or X links and watch them on a plain page with no recommendations or comments. Up next list, save for later, resume where you stopped, speed up to 16x. Nothing is uploaded.",
                   meta_desc="Watch YouTube, 3Speak, Odysee and Rumble videos on a plain page: no recommendations, no comments. Up next list, save for later, resume, speed control.",
-                  js_v="48", lib_from=["youtube-audio"], js_parts=["sync.js", "youtube.js"], pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5", "/main_js/cloud-files.js?v=3"]),
+                  js_v="48", lib_from=["youtube-audio"], js_parts=["sync.js", "youtube.js"], pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5", "/main_js/cloud-files.js?v=3", "/main_js/desktop-card.js?v=1"]),
     # MES Mic Test (2026-10-28, mes.fm/mic-test): live dBFS meter (OBS style), verdict, noise floor, 10 s recording, spectrogram, speaker test; OBS / macOS / Yeti help.
     # lib.js = MESMic, tests tool_apps_src/mic-test-tests.js. Audio never leaves the browser.
     "mic-test": dict(title="MES Mic Test", page_title="Mic Test: Check Your Microphone Level in dBFS (OBS, Yeti, Mac)",
@@ -463,7 +463,7 @@ APPS = {
                     tag="Your photos and videos, beautifully, nothing uploaded.", accent="#7c3aed", dark="#5b21b6", tint="#ede7fd",
                     desc="Free photo and video viewer in your browser: open a folder (with subfolders) and see thousands of pictures and videos in rows, squares, masonry or a list, grouped by day, month, folder or type. Search in plain words by date, place, camera, tags and stars, or by what a picture shows with AI that runs on your device. Big viewer with zoom, slideshow, rotation, favourites and star ratings, and video speed controls from 0.25x to 4x with frame steps and A-B loops. Nothing is uploaded.",
                     meta_desc="Free photo and video viewer for your folders with plain-words search: dates, places, tags, stars and on-device AI. Slideshow, zoom, video speed. No uploads.",
-                    js_v="9", lib_from=["exif-viewer"], js_parts=["meta.js", "search.js", "ai.js"],
+                    js_v="9", lib_from=["exif-viewer"], js_parts=["meta.js", "search.js", "ai.js"], pre_js=["/main_js/desktop-card.js?v=1"],
                     head_extra='<link rel="manifest" href="/gallery/manifest.webmanifest"><meta name="theme-color" content="#5b21b6">', **_photo_nav("gallery")),
     # MES GPS Camera (2026-12-14, /edits be383bff37fc): camera with a live location stamp (place, address, coordinates in DD / DMS / DDM / UTM / MGRS / Plus Code,
     # altitude, accuracy, compass, date + zone, small OpenFreeMap map via MapLibre, project / note / extra line, logo), 6 stamp styles, EXIF GPS written into the JPEG,
@@ -2653,6 +2653,9 @@ APP_STORE = {
     "storage": ("MES Storage", "https://apps.apple.com/us/app/id6846637645"),
     "gps-camera": ("MES GPS Map Camera", "https://apps.apple.com/us/app/id6847478686"),
     "bible": ("MES Bible", "https://apps.apple.com/us/app/id6847975052"),
+    "scan": ("MES Scanner", "https://apps.apple.com/us/app/id6846637539"),
+    "free-kick": ("MES Free Kicks", "https://apps.apple.com/us/app/id6847472156"),
+    **{s: ("MES Gallery", "https://apps.apple.com/us/app/id6850480337") for s in ("gallery", "watch")},
     **{s: ("MES Kids", "https://apps.apple.com/us/app/id6841188586") for s in ("kids", "kids-flashcards", "kids-animal-sounds", "kids-abc", "kids-shapes",
                                                                            "kids-numbers", "kids-math", "kids-bible")},
     **{s: ("MES PDF", "https://apps.apple.com/us/app/id6840862916") for s in ("pdf", "pdf-tools", "merge-pdf", "split-pdf", "organize-pdf",
@@ -2671,7 +2674,8 @@ _PHONE = ('<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fo
 APP_ANDROID = {"MES BMI Calculator": "bmi", "MES Grade Calculator": "grade", "MES GPA Calculator": "gpa", "MES Fitness Calculators": "fitness",
                "MES Polls": "polls", "MES Copy Text": "copytext", "MES Audio Editor & Recorder": "audio", "MES Car Sandbox": "car",
                "MES PDF": "pdf", "MES Timer": "timer", "MES Falling Blocks": "blocks", "MES Storage": "storage",
-               "MES GPS Map Camera": "gpscamera", "MES Bible": "bible", "MES Kids": "kids"}
+               "MES GPS Map Camera": "gpscamera", "MES Bible": "bible", "MES Kids": "kids", "MES Scanner": "scan", "MES Free Kicks": "freekick",
+               "MES Gallery": "gallery"}
 # every app in APP_STORE is on Android too: a missing one silently lost its "Get on Android" link (GPS Camera and Bible, 2026-12-21)
 assert not {n for n, _ in APP_STORE.values()} - set(APP_ANDROID), "add these to APP_ANDROID: %s" % sorted({n for n, _ in APP_STORE.values()} - set(APP_ANDROID))
 
