@@ -1,0 +1,12 @@
+{
+  "appId": "fm.mes.video",
+  "appName": "MES Video Editor",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#11151c"
+  },
+  "android": {
+    "backgroundColor": "#11151c"
+  }
+}

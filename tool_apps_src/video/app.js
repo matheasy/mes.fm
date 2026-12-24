@@ -4028,7 +4028,7 @@
 	// what the apps need of this page's own functions
 	VE.app = {
 		proj: proj, ui: UI, toast: toast, saveProject: saveProject, askOpenProject: askOpenProject, openProject: openProject, importFiles: importFiles, openExport: openExport, exporting: function () { return exporting; }, cancelExport: function () { if (exporting) exporting.cancel = true; },
-		dirty: function () { return !!proj.h && proj.savedRev !== rev; }, link: linkProject, setWin: setWin, relayout: relayout, menu: function (a) { var b = fm.querySelector('[data-act="' + a + '"]'); if (b) b.click(); }, edit: function (a) { renderEdit(); var b = em.querySelector('[data-ea="' + a + '"]'); if (b) b.click(); }, closeDialog: closeDialog
+		dirty: function () { return !!proj.h && proj.savedRev !== rev; }, link: linkProject, projText: function () { return JSON.stringify(projData()); }, openText: openProjectText, setWin: setWin, relayout: relayout, menu: function (a) { var b = fm.querySelector('[data-act="' + a + '"]'); if (b) b.click(); }, edit: function (a) { renderEdit(); var b = em.querySelector('[data-ea="' + a + '"]'); if (b) b.click(); }, closeDialog: closeDialog, dialog: dialog
 	};
 	window.MESVideoEditor = VE;   // for testing from the console
 })();

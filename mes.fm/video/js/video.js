@@ -4339,6 +4339,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		dpr = d; draw();
 	}
 	P.fit = fit;
+	P.rect = function () { return { x: view.ox, y: view.oy, w: VE.P.w * view.k, h: VE.P.h * view.k }; };   // where the frame is on the preview's canvas
 	if (window.ResizeObserver) { var ro = new ResizeObserver(function () { fit(); }); ro.observe(wrap); var tb = wrap.parentNode && wrap.parentNode.querySelector(".vd-transport"); if (tb) ro.observe(tb); } else window.addEventListener("resize", fit);
 	// how far down the zoom bar reaches inside the stage (CSS px)
 	function clearTop() { var bar = document.getElementById("vd-vz"); if (!bar || bar.offsetParent === null) return 0; var a = bar.getBoundingClientRect(), b = wrap.getBoundingClientRect(); return Math.max(0, a.bottom - b.top + 6); }
@@ -5150,6 +5151,15 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	var V = VE.V;
 
 	/* ---------- frames of one clip, in order ---------- */
+	// Android's browser engine loses a decoded frame on a canvas as soon as a filled path (a title's box) is drawn over it: the clip was black behind the title
+	// in the exported file, though right in the preview. A copy of the frame in an ordinary canvas in memory stays. keep = where the canvas is kept (the reader).
+	var ANDROID = /Android/i.test(navigator.userAgent);
+	function steady(f, keep) {
+		if (!ANDROID || !f || typeof VideoFrame === "undefined" || !(f instanceof VideoFrame)) return f;
+		if (keep.cv && keep.cvOf === f) return keep.cv;
+		var w = f.displayWidth, h = f.displayHeight, c = keep.cv; if (!c || c.width !== w || c.height !== h) { c = keep.cv = document.createElement("canvas"); c.width = w; c.height = h; keep.cx = c.getContext("2d", { willReadFrequently: true }); }
+		keep.cx.clearRect(0, 0, w, h); keep.cx.drawImage(f, 0, 0, w, h); keep.cvOf = f; return c;
+	}
 	function VReader(m) { this.m = m; this.vt = m.vt; this.frames = []; this.sig = VE.signal(); this.dec = null; this.lastReq = -1; }
 	VReader.prototype.start = function (s) {
 		this.close(); var self = this, vt = this.vt;
@@ -5210,6 +5220,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		var cfg = { codec: V.avcCodec(W, H, fps), width: W, height: H, bitrate: V.bitrate(W, H, fps, o.quality), bitrateMode: "variable", framerate: fps, latencyMode: "quality", avc: { format: "avc" } }, sup = null;
 		var hws = ["prefer-hardware", "no-preference", "prefer-software"];
 		for (var q = 0; q < hws.length; q++) { cfg.hardwareAcceleration = hws[q]; try { sup = await VideoEncoder.isConfigSupported(cfg); } catch (e) { sup = null; } if (sup && sup.supported) break; }
+		if (window.MESVideoHost && MESVideoHost.encoder) { var tried = await MESVideoHost.encoder(cfg); sup = tried ? { supported: true, config: tried } : null; }   // the phone app tries the encoder first
 		if (!sup || !sup.supported) throw new Error("This browser cannot make H.264 video at " + W + "×" + H + ". Choose a smaller size.");
 		var hasSound = F.clips.some(function (c) { return VE.hasSound(c); }), aOk = false;
 		if (hasSound && window.AudioEncoder) { try { var as = await AudioEncoder.isConfigSupported({ codec: "mp4a.40.2", sampleRate: RATE, numberOfChannels: 2, bitrate: 192000 }); aOk = !!(as && as.supported); } catch (e) { aOk = false; } }
@@ -5225,7 +5236,8 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		var aenc = null;
 		if (aOk) { aenc = new AudioEncoder({ output: function (ch, meta) { try { muxer.addAudioChunk(ch, meta); } catch (e) { fail(e); } }, error: fail }); aenc.configure({ codec: "mp4a.40.2", sampleRate: RATE, numberOfChannels: 2, bitrate: 192000 }); }
 		var canvas = typeof OffscreenCanvas !== "undefined" ? new OffscreenCanvas(W, H) : Object.assign(document.createElement("canvas"), { width: W, height: H });
-		var ctx = canvas.getContext("2d", { alpha: false }); ctx.imageSmoothingQuality = "high";
+		// Android: a canvas in normal memory (see steady) also exports faster there
+		var ctx = canvas.getContext("2d", { alpha: false, willReadFrequently: ANDROID }); ctx.imageSmoothingQuality = "high";
 		var readers = {}, audioPos = 0, total = b - a, keyEvery = Math.max(1, Math.round(fps * 2));
 		async function audioUpTo(tt) {
 			if (!aenc) return;
@@ -5245,7 +5257,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 				for (var j = 0; j < layers.length; j++) {
 					var c = layers[j].clip; if (c.type !== "video") continue;
 					var m = VE.media(c.media), rd = readers[c.id] || (readers[c.id] = new VReader(m));
-					frames[c.id] = await rd.frameAt(Math.min(layers[j].src, Math.max(0, m.dur - 1e-3)));
+					frames[c.id] = steady(await rd.frameAt(Math.min(layers[j].src, Math.max(0, m.dur - 1e-3))), rd);
 				}
 				VE.draw(ctx, W, H, t, function (cl) {
 					var m2 = VE.media(cl.media); if (!m2) return null;
@@ -5299,8 +5311,8 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	VE.snapshot = async function (type, quality) {
 		await VE.ensureFonts(); var p = VE.P, c = document.createElement("canvas"); c.width = p.w; c.height = p.h;
 		var layers = V.layersAt(VE.flat(p), VE.t), frames = {}, readers = [];
-		for (var j = 0; j < layers.length; j++) { var cl = layers[j].clip; if (cl.type !== "video") continue; var m = VE.media(cl.media); if (!m || !m.vt) continue; var rd = new VReader(m); readers.push(rd); frames[cl.id] = await rd.frameAt(layers[j].src); }
-		VE.draw(c.getContext("2d"), p.w, p.h, VE.t, function (cl) { var m = VE.media(cl.media); if (!m) return null; if (m.kind === "image") return { img: m.bitmap, w: m.w, h: m.h }; var f = frames[cl.id]; return f ? { img: f, w: m.w, h: m.h, rot: m.rot || 0 } : null; }, { export: true });
+		for (var j = 0; j < layers.length; j++) { var cl = layers[j].clip; if (cl.type !== "video") continue; var m = VE.media(cl.media); if (!m || !m.vt) continue; var rd = new VReader(m); readers.push(rd); frames[cl.id] = steady(await rd.frameAt(layers[j].src), rd); }
+		VE.draw(c.getContext("2d", { willReadFrequently: ANDROID }), p.w, p.h, VE.t, function (cl) { var m = VE.media(cl.media); if (!m) return null; if (m.kind === "image") return { img: m.bitmap, w: m.w, h: m.h }; var f = frames[cl.id]; return f ? { img: f, w: m.w, h: m.h, rot: m.rot || 0 } : null; }, { export: true });
 		readers.forEach(function (r) { r.close(); });
 		type = type || "image/png";
 		if (type === "image/jpeg") { var o = document.createElement("canvas"); o.width = c.width; o.height = c.height; var ox = o.getContext("2d"); ox.fillStyle = "#000"; ox.fillRect(0, 0, o.width, o.height); ox.drawImage(c, 0, 0); c = o; }
@@ -9553,7 +9565,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	// what the apps need of this page's own functions
 	VE.app = {
 		proj: proj, ui: UI, toast: toast, saveProject: saveProject, askOpenProject: askOpenProject, openProject: openProject, importFiles: importFiles, openExport: openExport, exporting: function () { return exporting; }, cancelExport: function () { if (exporting) exporting.cancel = true; },
-		dirty: function () { return !!proj.h && proj.savedRev !== rev; }, link: linkProject, setWin: setWin, relayout: relayout, menu: function (a) { var b = fm.querySelector('[data-act="' + a + '"]'); if (b) b.click(); }, edit: function (a) { renderEdit(); var b = em.querySelector('[data-ea="' + a + '"]'); if (b) b.click(); }, closeDialog: closeDialog
+		dirty: function () { return !!proj.h && proj.savedRev !== rev; }, link: linkProject, projText: function () { return JSON.stringify(projData()); }, openText: openProjectText, setWin: setWin, relayout: relayout, menu: function (a) { var b = fm.querySelector('[data-act="' + a + '"]'); if (b) b.click(); }, edit: function (a) { renderEdit(); var b = em.querySelector('[data-ea="' + a + '"]'); if (b) b.click(); }, closeDialog: closeDialog, dialog: dialog
 	};
 	window.MESVideoEditor = VE;   // for testing from the console
 })();
