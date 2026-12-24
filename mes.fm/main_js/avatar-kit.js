@@ -205,7 +205,8 @@ function bounds(d) {
 }
 function shd(c, t) { var p = rgb3(c), g = lum(c) * 255 * .12; t = 1 - t; return mix(hex3(Math.max(0, p[0] * 1.12 - g) * t, Math.max(0, p[1] * 1.12 - g) * t, Math.max(0, p[2] * 1.12 - g) * t), "#4a1a5c", .1); }      // a shade that keeps its colour (skin, pink and yellow do not go grey)
 var SCR = [], RIMS = [[.5, .56, .8], [-.55, -.5, 1.9], [0, 0, .55]];
-function scratch(i, w, h) { var c = SCR[i]; if (!c) { c = SCR[i] = document.createElement("canvas"); } if (c.width < w || c.height < h) { c.width = Math.max(c.width, w); c.height = Math.max(c.height, h); } var x = c.getContext("2d"); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = "source-over"; x.clearRect(0, 0, w + 1, h + 1); return x; }
+// kept in plain memory (willReadFrequently): on the graphics chip the Android emulator's WebView 149 did not wipe a used sheet, so a boy got the pigtails of the girl drawn before him
+function scratch(i, w, h) { var c = SCR[i]; if (!c) { c = SCR[i] = document.createElement("canvas"); } if (c.width < w || c.height < h) { c.width = Math.max(c.width, w); c.height = Math.max(c.height, h); } var x = c.getContext("2d", { willReadFrequently: true }); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = "source-over"; x.clearRect(0, 0, w + 1, h + 1); return x; }
 // ds = one path, or several that count as one body
 function puff(ds, c, k) {
   if (!C.getTransform || typeof document === "undefined") return; if (typeof ds === "string") ds = [ds]; var T = C.getTransform(), S = T ? Math.sqrt(Math.abs(T.a * T.d - T.b * T.c)) : 0, b = [1e9, 1e9, -1e9, -1e9], sm = 1e9, L = lum(c), i; k = k || 1;
@@ -214,12 +215,14 @@ function puff(ds, c, k) {
   // the part of the canvas it covers, in device pixels
   var xs = [], ys = []; [[0, 1], [2, 1], [0, 3], [2, 3]].forEach(function (p) { xs.push(b[p[0]] * T.a + b[p[1]] * T.c + T.e); ys.push(b[p[0]] * T.b + b[p[1]] * T.d + T.f); });
   var cw = C.canvas ? C.canvas.width : 4096, ch = C.canvas ? C.canvas.height : 4096, x0 = Math.floor(Math.max(-q * 3, Math.min.apply(0, xs))) - 2, y0 = Math.floor(Math.max(-q * 3, Math.min.apply(0, ys))) - 2, w = Math.ceil(Math.min(cw + q * 3, Math.max.apply(0, xs))) + 3 - x0, h = Math.ceil(Math.min(ch + q * 3, Math.max.apply(0, ys))) + 3 - y0; if (w < 4 || h < 4 || w > 5000 || h > 5000) return;
+  // big shapes: the soft light is worked out at half size (four times less work, no difference to see: the outline covers the edge)
+  var z = q > 9 ? .5 : 1, w1 = w, h1 = h; if (z < 1) { q *= z; w = Math.ceil(w * z); h = Math.ceil(h * z); }
   var m = Math.ceil(q * 3) + 2, W = w + 2 * m, H = h + 2 * m, A0 = scratch(0, W, H), A1 = scratch(1, W, H), keep = C, col = [al(lt(c, .55), (L > .85 ? .8 : .3 + .3 * L) * k), al(shd(c, .46), (L > .8 ? .36 : .62) * k), al(shd(c, .55), .26 * k)];
   // A0 = everything that is not the shape; A1 = its three blurred shadows, cut to the shape
-  A0.fillStyle = "#000"; A0.fillRect(0, 0, W, H); A0.globalCompositeOperation = "destination-out"; A0.setTransform(T.a, T.b, T.c, T.d, T.e - x0 + m, T.f - y0 + m); C = A0; for (i = 0; i < ds.length; i++) { P(ds[i]); C.fill(); } C = keep;
-  A1.save(); for (i = 0; i < (q < 6 ? 2 : 3); i++) { A1.shadowColor = col[i]; A1.shadowOffsetX = RIMS[i][0] * q + 9000; A1.shadowOffsetY = RIMS[i][1] * q; A1.shadowBlur = RIMS[i][2] * q; A1.drawImage(A0.canvas, 0, 0, W, H, -9000, 0, W, H); } A1.restore();
+  A0.fillStyle = "#000"; A0.fillRect(0, 0, W, H); A0.globalCompositeOperation = "destination-out"; A0.setTransform(T.a * z, T.b * z, T.c * z, T.d * z, (T.e - x0) * z + m, (T.f - y0) * z + m); C = A0; for (i = 0; i < ds.length; i++) { P(ds[i]); C.fill(); } C = keep;
+  A1.save(); for (i = 0; i < (q / z < 6 ? 2 : 3); i++) { A1.shadowColor = col[i]; A1.shadowOffsetX = RIMS[i][0] * q + 9000; A1.shadowOffsetY = RIMS[i][1] * q; A1.shadowBlur = RIMS[i][2] * q; A1.drawImage(A0.canvas, 0, 0, W, H, -9000, 0, W, H); } A1.restore();
   A1.globalCompositeOperation = "destination-out"; A1.drawImage(A0.canvas, 0, 0, W, H, 0, 0, W, H);
-  C.save(); C.setTransform(1, 0, 0, 1, 0, 0); C.drawImage(A1.canvas, m, m, w, h, x0, y0, w, h); C.restore();
+  C.save(); C.setTransform(1, 0, 0, 1, 0, 0); C.drawImage(A1.canvas, m, m, w1 * z, h1 * z, x0, y0, w1, h1); C.restore();
 }
 /* A whole figure is drawn on its own see-through sheet first. That is what lets one part throw a soft shadow on the parts under it without
    any shadow falling on the background (cast), and one light run over everything at the end. b = [left, top, right, bottom] in doll units. */
