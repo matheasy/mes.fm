@@ -30,7 +30,7 @@ async function start(id, o) {
 		for (const t of l.reverse()) if (!pages.has(t.id)) pages.set(t.id, await attach(t)); for (const k of [...pages.keys()]) if (!l.some(t => t.id === k)) pages.delete(k); return [...pages.values()];
 	}
 	const first = (await windows())[0]; if (!first) { p.kill("SIGKILL"); throw new Error("the app did not start: " + err.slice(-800)); }
-	return { dir, env, first, ev: first.ev, until: first.until, cdp: first.cdp, shot: first.shot, windows, logs, gone, proc: p,
+	return { dir, env, port, first, ev: first.ev, until: first.until, cdp: first.cdp, shot: first.shot, windows, logs, gone, proc: p,
 		second: f => process.env.MES_OPEN ? spawnSync("open", ["-g", "-a", process.env.MES_OPEN, ...f], { cwd: dir, timeout: 15000 }) : spawnSync(bin, [...pre, ...f], { env, cwd: dir, timeout: 15000 }),   /* the program started again with files: hands them to the running one */
 		answers: l => fs.writeFileSync(path.join(dir, "data", "answers.json"), JSON.stringify(l)), asked: () => { try { return fs.readFileSync(path.join(dir, "data", "asked.log"), "utf8").trim().split("\n").map(x => JSON.parse(x)); } catch (e) { return []; } },
 		outside: () => { try { return fs.readFileSync(path.join(dir, "data", "outside.log"), "utf8").trim().split("\n"); } catch (e) { return []; } },

@@ -222,6 +222,8 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 	.tu-btn {cursor:pointer;padding:0.5em 0.95em;border-radius:0.35em;border:0.125em solid var(--accent);background:#fff;color:var(--accent);font-size:0.9em;line-height:1.1;}
 	.tu-btn:hover {background:var(--accent);color:#fff;}
 	.tu-btn--primary {background:var(--accent);color:#fff;}
+	.tu a.tu-btn--primary, .tu a.tu-btn--primary:hover {color:#fff;}   /* a link styled as the main button: ".tu a" made it accent on accent */
+	body.dark-mode .tu a.tu-btn--primary, body.dark-mode .tu a.tu-btn--primary:hover {color:#0b1416;}
 	.tu-btn--primary:hover {background:var(--accent-dark);border-color:var(--accent-dark);}
 	.tu-btn--ghost {border-color:#c3c9d2;color:#555;}
 	.tu-btn--ghost:hover {background:#eef1f5;color:#222;border-color:#c3c9d2;}
@@ -525,6 +527,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	.tu .tm-tabpin[aria-pressed="true"] {background:var(--accent);border-color:var(--accent);color:#fff;}
 	.tu .tm-sbpin {display:inline-flex;align-items:center;gap:0.3em;font-size:0.8em;white-space:nowrap;} .tu .tm-sbpin span {line-height:1;}
 	.tu .tm-sbpin[aria-pressed="true"] {border-color:var(--accent);color:var(--accent);} .tu .tm-sbpin[aria-pressed="false"] {opacity:0.7;text-decoration:line-through;}
+	.tu .tm-alarm:has(.tm-tabpin--al) .tm-alarm__st {padding-right:3.2em;} /* the pin lies on the right of this line */
 	.tu .tm-sbpin--al {position:absolute;right:0.5em;bottom:0.45em;} .tu .tm-alarm:has(.tm-sbpin--al) .tm-alarm__st {padding-right:10em;}
 	body.dark-mode #tm .tm-sbpin[aria-pressed="true"] {color:#f0b45a;border-color:#f0b45a;}
 	.tu .tm-alarm {position:relative;} .tu .tm-tabpin--al {position:absolute;right:0.5em;bottom:0.45em;}
@@ -629,6 +632,8 @@ body.dark-mode #tm .tm-dial {--tmd-face:#1d232d;--tmd-rim:#3a4250;--tmd-tick:#5b
 .tm-dp .tm-dpg__hero .tm-dial {width:min(22vmin,40%);}
 .tm-dp .tm-facesel button {background:var(--dp7);color:var(--dp13);border:1px solid var(--dp4);padding:0.35em 0.7em;font:inherit;font-size:0.85em;cursor:pointer;} .tm-dp .tm-facesel button:first-child {border-radius:0.5em 0 0 0.5em;} .tm-dp .tm-facesel button:last-child {border-radius:0 0.5em 0.5em 0;} .tm-dp .tm-facesel button[aria-pressed="true"] {background:var(--dp3);color:#fff;border-color:var(--dp3);}
 .tu .tm-sec__time {display:inline-block;margin-left:0.6em;padding:0.05em 0.5em;border-radius:0.5em;background:rgba(255,255,255,0.88);color:#3d2700;font-variant-numeric:tabular-nums;font-weight:800;} .tu .tm-sec__time[hidden] {display:none;}
+/* the alarm clock's time stays on one line in a narrow panel */
+.tu .tm-sec[data-v="al"] {container-type:inline-size;} .tu #tm-al-now {white-space:nowrap;} .tu .tm-secs:not(.tm-solo) #tm-al-now {font-size:min(3.6em, 14.5cqi);}
 
 
 	@media print {
@@ -917,7 +922,9 @@ body.dark-mode #app-foot a{color:#f0c27a;}
   <a href="https://mes.fm/timezone" target="_blank" rel="noopener">Time zone converter</a>
   <a href="https://mes.fm/timer/inspirational-quotes" target="_blank" rel="noopener">Inspirational quotes</a>
   <div class="sec">About</div>
-  <a href="https://mes.fm/timer" target="_blank" rel="noopener">MES Timer website</a>
+  <a href="https://mes.fm/timer" target="_blank" rel="noopener">Open on mes.fm</a>
+  <a href="https://mes.fm/desktop-apps#timer" target="_blank" rel="noopener">MES Timer for Mac and Windows</a>
+  <a href="https://mes.fm/all" target="_blank" rel="noopener">More MES apps</a>
   <a href="https://mes.fm/privacy-policy#timer-app" target="_blank" rel="noopener">Privacy Policy</a>
   <a href="https://mes.fm/contact" target="_blank" rel="noopener">Contact us</a>
 </nav>
@@ -978,7 +985,6 @@ body.dark-mode #app-foot a{color:#f0c27a;}
 				<a class="tu-chip" href="https://mes.fm/pomodoro-timer" target="_blank" rel="noopener">Pomodoro</a><a class="tu-chip" href="https://mes.fm/interval-timer" target="_blank" rel="noopener">Interval timer</a><a class="tu-chip" href="https://mes.fm/countdown-to-date" target="_blank" rel="noopener">Countdown to a date</a><a class="tu-chip" href="https://mes.fm/clock" target="_blank" rel="noopener">Clock</a><a class="tu-chip" href="https://mes.fm/timezone" target="_blank" rel="noopener">Time zones</a>
 			</div>
 		</div>
-
 		<div class="tu-seo">
 			<h2>Online timer, stopwatch and alarm clock, all on one page</h2>
 			<p>This free online timer puts a <strong>countdown timer</strong>, a <strong>stopwatch</strong> and an <strong>alarm clock</strong> on the same page, so you can run all of them at once: a pasta timer, a stopwatch for your workout and a meeting alarm, side by side. It works on your computer and your phone, with no sign-up and nothing to install.</p>
@@ -1015,6 +1021,7 @@ body.dark-mode #app-foot a{color:#f0c27a;}
   <p class="links"><a href="https://mes.fm/privacy-policy#timer-app" target="_blank" rel="noopener">Privacy Policy</a><a href="https://mes.fm/contact" target="_blank" rel="noopener">Contact</a><a href="https://mes.fm/timer" target="_blank" rel="noopener">Website</a></p>
   <p>Version 1.0 &middot; Math Easy Solutions &middot; mes.fm</p>
 </div>
+<script src="js/zone-fix.js"></script>
 <script src="js/when-parse.js"></script>
 <script src="js/voice-picker.js"></script>
 <script src="js/say-aloud.js"></script>
@@ -1050,6 +1057,6 @@ body.dark-mode #app-foot a{color:#f0c27a;}
 })();
 </script>
 <script src="js/native.js"></script>
-<script src="js/app-update.js" data-app="timer" data-ios="6833587925" data-android="fm.mes.timer" data-v-ios="1.0.9" data-v-android="1.0.10" data-code-android="12"></script>
+<script src="js/app-update.js" data-app="timer" data-ios="6833587925" data-android="fm.mes.timer" data-v-ios="1.0.10" data-v-android="1.0.10" data-code-android="12"></script>
 </body>
 </html>

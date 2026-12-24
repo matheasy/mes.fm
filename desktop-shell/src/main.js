@@ -78,7 +78,7 @@ function newWindow(files) {
 	const r = { win, ready: false, closeOk: false, asking: false, queue: files || [], state: { name: "", path: "", dirty: false, empty: true, unsaved: [] } };
 	wins.push(r); guard(win); win.loadURL(ORIGIN + "/index.html");
 	win.once("ready-to-show", () => {
-		if (HIDDEN) return;
+		if (HIDDEN || (TRAY && TRAY.quiet())) return;
 		if (IS_MAC && CFG.docs === "windows" && prev && prev.win && !prev.win.isDestroyed() && prev.win.isVisible()) { prev.win.addTabbedWindow(win); win.focus(); } else win.show();
 	});
 	win.webContents.on("will-prevent-unload", e => e.preventDefault());   /* the shell has asked already: a page must not keep the window open without a word */
@@ -87,9 +87,11 @@ function newWindow(files) {
 	win.on("close", e => {
 		if (!win.isMinimized() && !win.isFullScreen()) { S.bounds = win.getNormalBounds(); saveSettings(true); }
 		if (r.closeOk) return;
+		if (TRAY && !quitting && TRAY.closing(r)) { e.preventDefault(); return; }
 		if (!r.ready) return;
 		e.preventDefault(); askClose(r);
 	});
+	if (TRAY) ["show", "hide", "minimize", "restore"].forEach(x => win.on(x, () => TRAY.away()));
 	win.on("closed", () => { [...outs].forEach(x => { if (x[1].r === r) dropOut(x[0]); }); wins = wins.filter(x => x !== r); rebuildMenu(); });
 	win.webContents.on("render-process-gone", (e, d) => {
 		if (d.reason === "clean-exit" || win.isDestroyed()) return; [...outs].forEach(x => { if (x[1].r === r) dropOut(x[0]); }); r.ready = false; r.state.unsaved = [];
@@ -367,13 +369,17 @@ function buildMenu() {
 	return Menu.buildFromTemplate(t);
 }
 
+/* programs that go on in the menu bar / tray after their window is closed */
+const TRAY = CFG.tray ? require("./tray")({ CFG, NAME, WWW, HIDDEN, IS_MAC, IS_WIN, settings: () => S, save: () => saveSettings(), box, showMain, main: () => wins[0], on }) : null;
+
 app.whenReady().then(() => {
 	loadSettings(); nativeTheme.themeSource = S.theme;
 	protocol.handle("mes-app", async req => { let f = C.assetPath(WWW, req.url); if (BUNDLE && f && fs.existsSync(path.join(f, "index.html"))) f = path.join(f, "index.html"); return f && fs.existsSync(f) ? net.fetch(pathToFileURL(f).href) : new Response("Not found", { status: 404 }); });
 	app.setAboutPanelOptions({ applicationName: NAME, applicationVersion: app.getVersion(), version: "", copyright: "Math Easy Solutions · " + CFG.web.replace("https://", "") + "\n" + (CFG.about || (BUNDLE ? "Works without the internet." : "Your files stay on this computer.")), iconPath: path.join(WWW, "icon.png") });
 	media(); Menu.setApplicationMenu(buildMenu());
+	if (TRAY) TRAY.start();
 	const f = early; early = []; if (f.length) openPaths(f); if (!wins.length) newWindow();
 	app.on("activate", () => { if (!wins.length) newWindow(); else showMain(); });
 });
-app.on("before-quit", () => { quitting = true; saveSettings(true); });
+app.on("before-quit", e => { if (TRAY && TRAY.holdQuit(e)) return; quitting = true; saveSettings(true); });
 app.on("window-all-closed", () => { if (!IS_MAC || quitting || CFG.docs === "library" || CFG.docs === "none") app.quit(); });

@@ -28,6 +28,7 @@ PAGES = {
     "pct": ["percentagecalculator"], "bmi": ["bmi-calculator-kids"], "notes": ["notes"], "sheets": ["excel"], "docx": ["docx"], "text": ["text"],
     "brickbuilder": ["brick-builder", "brick-crash-test"], "dyeburst": ["dyeburst"], "avatar": ["avatar"], "landsnip": ["landsnip"],
     "music": ["chords", "metronome", "tuner"],
+    "photo": ["photo"], "draw": ["draw"],
     "loudness": ["youtube-audio"], "upscale": ["upscale"], "ai": ["ai"],
 }
 NAMES = {"fit": "fitness"}   # the installs page and the Android notes use two keys for one app

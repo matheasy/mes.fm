@@ -47,7 +47,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `days-between-dates-calculator.md`: Days Between Dates
 - `debt-clock.md`: MES Debt Clock
 - `define.md`: MES Dictionary
-- `desktop-shell.md`: One shell for all MES desktop apps; Pages; Files; Stores; Traps; Tests; 1.0.1; MES Audio; Partner Center
+- `desktop-shell.md`: One shell for all MES desktop apps; Pages; Files; Stores; Traps; Tests; 1.0.1; MES Audio; Partner Center; Tray part; More store traps
 - `djw.md`: Dr. Judy Wood Columbia emails; Dr. Judy Wood hub
 - `docx.md`: Kept edits are asked about again; MES Word Viewer; Fonts; MES Docx phone app
 - `double-pendulum.md`: Double Pendulum
@@ -244,7 +244,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `telegram.md`: MES Telegram Archive
 - `text.md`: MES Text Viewer + file hand-offs; Line numbers; Preview switch on narrow windows; MES Text phone app
 - `time-dilation.md`: Time Dilation Explained; Time Dilation Simulator; Spacetime tab
-- `timer.md`: Timer family
+- `timer.md`: Timer family; MES Timer for Mac and Windows
 - `translate.md`: MES Translate + Image to Text; Translate / Image to Text round 2 + shared photo editor; Translate round 3
 - `tuner.md`: Tuner
 - `typing-test.md`: Voice Typing Test; Transcription Typing Test

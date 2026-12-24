@@ -901,6 +901,7 @@
 		rows.forEach(function (r) { var el = tile.querySelector('[data-gc="' + r.i.key.replace(/"/g, "") + '"]'); if (el) { var v = r.nx ? alarmCd(r.a, true) : "off"; if (el.textContent !== v) el.textContent = v; } });
 	}
 	function renderDisplay() {
+		if (!dpOpen) return;   // buttons outside the page (phone notification, menu bar) act while the display is closed
 		var items = dpItems(), sel = dpSelected(items), picked = sel.map(function (k) { return items.filter(function (i) { return i.key === k; })[0]; }).filter(Boolean);
 		picked.forEach(function (i) { if (i.kind === "Alarm") i.at12 = (i.sub.match(/^alarm (.+?) ·/) || [0, ""])[1]; });
 		var shown = dpAlarmGroup(picked), keys = shown.map(function (i) { return i.key; }).join(",") + "#" + picked.length;
@@ -927,7 +928,7 @@
 		var el = ensureDisplay(); dpOpen = true; dpKeys = ""; el.hidden = false; $("tm-dp-pick").hidden = true; document.body.classList.add("tm-dp-on");
 		if (!S.display) { var items = dpItems(), act = dpSelected(items); if (!act.length) { S.display = items.filter(function (i) { return /^[tsp]/.test(i.key) && i.key !== "iv" && i.key !== "po"; }).map(function (i) { return i.key; }); } }
 		applyFace(); renderDisplay(); drawRing(); updateDpFs(); if (S.fs === "screen") enterScreen();
-		if ("wakeLock" in navigator && !lock) navigator.wakeLock.request("screen").then(function (l) { lock = l; l.addEventListener("release", function () { lock = null; }); }, function () {});
+		updateAwake();
 	}
 	function closeDisplay() { closeEd(); dpOpen = false; var el = $("tm-dp"); if (el) el.hidden = true; document.body.classList.remove("tm-dp-on"); leaveScreen(); updateAwake(); }
 	document.addEventListener("keydown", function (e) { if (dpOpen && (e.key === "Enter" || e.key === " ") && e.target.closest && e.target.closest("[data-edt]")) { e.preventDefault(); e.stopImmediatePropagation(); var et = e.target.closest("[data-edt]"), tt = et.closest(".tm-dp__tile"); openEd(et.dataset.gc || (tt && tt.dataset.k)); return; } });
@@ -1004,13 +1005,15 @@
 	};
 
 	/* ---------- screen awake / tab title ---------- */
-	var lock = null;
+	var lock = null, lockAsked = false;
 	function anyRunning() { return S.sws.some(function (w) { return w.st === "run"; }) || S.po.st === "run" || S.iv.st === "run" || S.timers.some(function (t) { return t.st === "run"; }); }
 	function updateAwake() {
 		if (!("wakeLock" in navigator)) return;
-		if (S.optAwake && anyRunning() && !lock) navigator.wakeLock.request("screen").then(function (l) { lock = l; l.addEventListener("release", function () { lock = null; }); }, function () {});
-		else if ((!S.optAwake || !anyRunning()) && lock) { lock.release().catch(function () {}); lock = null; }
+		var want = !away && (dpOpen || (S.optAwake && anyRunning()));
+		if (want && !lock && !lockAsked) { lockAsked = true; navigator.wakeLock.request("screen").then(function (l) { lockAsked = false; lock = l; l.addEventListener("release", function () { if (lock === l) lock = null; }); updateAwake(); }, function () { lockAsked = false; }); }
+		else if (!want && lock) { var old = lock; lock = null; old.release().catch(function () {}); }
 	}
+	var away = false;   // the desktop app: its window is closed or minimised while the timers go on
 	document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") { lock = null; updateAwake(); } });
 	var lastTitle = "";
 	function titleFor(key) {
@@ -1023,20 +1026,22 @@
 		if (m && m[1] === "e") return null;
 		return null;
 	}
-	function updateTitle() {
-		if (ringing.length) return; var t = BASE_TITLE;
-		if (S.optTitle) {
-			var picked = S.titleSrc !== "auto" ? titleFor(S.titleSrc) : null;
-			if (picked) t = picked;
-			else {
-				var runs = S.timers.filter(function (x) { return x.st === "run"; }).sort(function (a, b) { return a.end - b.end; }), cands = [];
-				if (runs.length) cands.push([remaining(runs[0]), TM.clock(remaining(runs[0]), true) + (runs[0].label ? " " + runs[0].label : "") + " | Timer"]);
-				if (S.po.st === "run") cands.push([poRemaining(), TM.clock(poRemaining(), true) + " " + (S.po.label || PO_LABEL[S.po.phase]) + " | Pomodoro"]);
-				if (S.iv.st === "run") { var at = TM.itvAt(ivPlan(), ivElapsed()); if (!at.done) cands.push([at.left, TM.clock(at.left, true) + " " + (at.seg.phase === "work" ? "WORK" : at.seg.phase === "rest" ? "REST" : "Get ready") + (S.iv.label ? " " + S.iv.label : "") + " | Interval"]); }
-				cands.sort(function (a, b) { return a[0] - b[0]; });
-				if (cands.length) t = cands[0][1]; else { var rw = S.sws.filter(function (w) { return w.st === "run"; })[0]; if (rw) t = TM.clock(swElapsed(rw), false) + (rw.label ? " " + rw.label : "") + " | Stopwatch"; }
-			}
+	function titleNow() {
+		var t = "";
+		var picked = S.titleSrc !== "auto" ? titleFor(S.titleSrc) : null;
+		if (picked) t = picked;
+		else {
+			var runs = S.timers.filter(function (x) { return x.st === "run"; }).sort(function (a, b) { return a.end - b.end; }), cands = [];
+			if (runs.length) cands.push([remaining(runs[0]), TM.clock(remaining(runs[0]), true) + (runs[0].label ? " " + runs[0].label : "") + " | Timer"]);
+			if (S.po.st === "run") cands.push([poRemaining(), TM.clock(poRemaining(), true) + " " + (S.po.label || PO_LABEL[S.po.phase]) + " | Pomodoro"]);
+			if (S.iv.st === "run") { var at = TM.itvAt(ivPlan(), ivElapsed()); if (!at.done) cands.push([at.left, TM.clock(at.left, true) + " " + (at.seg.phase === "work" ? "WORK" : at.seg.phase === "rest" ? "REST" : "Get ready") + (S.iv.label ? " " + S.iv.label : "") + " | Interval"]); }
+			cands.sort(function (a, b) { return a[0] - b[0]; });
+			if (cands.length) t = cands[0][1]; else { var rw = S.sws.filter(function (w) { return w.st === "run"; })[0]; if (rw) t = TM.clock(swElapsed(rw), false) + (rw.label ? " " + rw.label : "") + " | Stopwatch"; }
 		}
+		return t;
+	}
+	function updateTitle() {
+		if (ringing.length) return; var t = (S.optTitle && titleNow()) || BASE_TITLE;
 		if (t !== lastTitle) { document.title = t; lastTitle = t; }
 	}
 
@@ -1128,8 +1133,20 @@
 		else if (e.key === "f" || e.key === "F") { var first = document.querySelector(SOLO ? ".tm-timer, .tm-sec__b" : ".tm-timer"); if (first) toggleFull(first); }
 	});
 
-	/* the phone app (timer-app/native.js) applies changes made with its notification buttons (Pause, Cancel, Sound...) */
-	window.MESTimerHook = { apply: function (fn) { fn(S); renderAll(); updateAwake(); updateTitle(); save(); if (dpOpen) renderDisplay(); } };
+	/* the phone app (timer-app/native.js) applies changes made with its notification buttons (Pause, Cancel, Sound...); the desktop app
+	   (desktop-shell/apps/timer/page.js) shows the times in the menu bar / tray and in its small window, and its buttons there end up here */
+	window.MESTimerHook = {
+		apply: function (fn) { fn(S); renderAll(); updateAwake(); updateTitle(); save(); if (dpOpen) renderDisplay(); },
+		state: function () { return S; }, items: dpItems, act: dpAct, title: titleNow, alarmNext: alarmNext, stopSound: stopSound,
+		ringing: function () { return ringing.map(function (r) { return { type: r.type, id: r.id, msg: r.msg, say: r.say }; }); }, ringAct: ringAct,
+		start: function (ms, label) {   // a new countdown: the first unused one, else one more, else the one that ended first
+			var t = S.timers.filter(function (x) { return x.st === "idle" && !x.label; })[0] || (S.timers.length < 8 ? (S.timers.push(newTimer(ms)), S.timers[S.timers.length - 1]) : S.timers.filter(function (x) { return x.st === "done" || x.st === "idle"; })[0]);
+			if (!t) { toast("All eight timers are in use"); return false; }
+			clearRingFor("t", t.id); t.total = t.rem = ms; if (label) t.label = label; t.st = "run"; t.end = Date.now() + ms; if (S.show.indexOf("cd") < 0 && CUSTOM) { S.show.push("cd"); buildPanels(); } else renderTimers(); updateAwake(); updateTitle(); save(); if (dpOpen) renderDisplay(); return true;
+		},
+		show: function (v, only) { if (!CUSTOM || !PANELS[v]) return; if (only) S.show = [v]; else if (S.show.indexOf(v) < 0) S.show.push(v); else if (S.show.length > 1) S.show.splice(S.show.indexOf(v), 1); S.collapsed[v] = false; save(); buildPanels(); },
+		visible: function () { return visible.slice(); }, display: function () { if (dpOpen) closeDisplay(); else openDisplay(); }, zoom: function (z) { setZoom(z ? S.zoom * z : 1); }, away: function (on) { away = on; updateAwake(); }
+	};
 
 	/* ---------- init ---------- */
 	load(); applyCompact(); try { S.titleSrc = (sessionStorage.getItem(KEY + ":tab") || "auto").slice(0, 40); } catch (e) {} fillSettings();

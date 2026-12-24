@@ -14,6 +14,7 @@
 	var FMT = {};
 	function validZone(z) { try { new Intl.DateTimeFormat("en-US", { timeZone: z }); return true; } catch (e) { return false; } }
 	function wallIn(ms, zone) {
+		if (typeof MESZone !== "undefined") zone = MESZone.at(zone, ms);   // places that stopped changing their clocks in 2026 (main_js/zone-fix.js, loaded before this file)
 		var f = FMT[zone] || (FMT[zone] = new Intl.DateTimeFormat("en-US", { timeZone: zone, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }));
 		var o = {}; f.formatToParts(new Date(ms)).forEach(function (p) { o[p.type] = p.value; });
 		var h = +o.hour; if (h === 24) h = 0;
