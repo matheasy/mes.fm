@@ -1,0 +1,86 @@
+<div class="tu" id="cl">
+<div id="ca-panes">
+	<section class="ca-pane" id="p-cal" role="tabpanel" aria-label="Calendar">
+		<header class="ca-bar">
+			<span class="ca-nav"><button type="button" class="ca-ib" id="cl-prev" aria-label="Previous month">&#8249;</button><button type="button" id="ca-jump" title="Go to another month or date" aria-haspopup="dialog"><span id="cl-title" aria-live="polite"></span><i aria-hidden="true">▾</i></button><button type="button" class="ca-ib" id="cl-next" aria-label="Next month">&#8250;</button></span>
+			<button type="button" class="ca-b" id="cl-today">Today</button>
+			<span class="ca-seg" role="group" aria-label="View"><button type="button" id="cl-v-month" aria-pressed="true">Month</button><button type="button" id="cl-v-year" aria-pressed="false">Year</button></span>
+			<span class="ca-seg ca-size" id="cl-size" role="group" aria-label="Month size" hidden><button type="button" data-ys="1" aria-pressed="false" title="Small months">A</button><button type="button" data-ys="2" aria-pressed="true" title="Medium months">A</button><button type="button" data-ys="3" aria-pressed="false" title="Large months">A</button></span>
+			<span class="ca-gap"></span>
+			<button type="button" class="ca-b" id="ca-show" aria-haspopup="dialog">Show…</button>
+			<button type="button" class="ca-b ca-ic" id="ca-sidebtn" aria-pressed="true" title="Show or hide the day and the list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 13h16"/></svg></button>
+		</header>
+		<div class="ca-body" id="ca-body">
+			<div class="cl-stage" id="cl-stage"><div id="cl-main"></div></div>
+			<aside id="ca-side" aria-label="Selected day">
+				<details id="cl-daysec" open><summary><span class="cl-sec__t">Selected day</span><span class="cl-sum" id="cl-day-sum"></span></summary><div id="cl-day"></div></details>
+				<details class="cl-sec" id="cl-listsec" open><summary><span class="cl-sec__t" id="cl-list-t">Events this month</span></summary><div class="cl-list" id="cl-list"></div></details>
+				<details class="cl-sec" id="ca-facts"><summary><span class="cl-sec__t">Today, moon and next events</span></summary><div class="tu-stats" id="cl-stats"></div></details>
+			</aside>
+		</div>
+	</section>
+
+	<section class="ca-pane" id="p-rem" role="tabpanel" aria-label="Reminders" hidden>
+		<header class="ca-bar"><b class="ca-h">Reminders</b><span class="ca-gap"></span><button type="button" class="ca-b" id="ca-paste">Open a link</button><button type="button" class="ca-b" id="ca-export">Export</button><button type="button" class="ca-b ca-p" data-new>＋ New</button></header>
+		<div class="ca-scroll"><div class="ca-col">
+			<div class="ca-warn" id="ca-warn" hidden></div>
+			<input type="search" class="tu-input" id="ca-find" placeholder="Search your reminders" aria-label="Search your reminders" hidden>
+			<div id="ca-list"></div>
+			<p class="tu-note" id="ca-honest"></p>
+		</div></div>
+	</section>
+
+	<section class="ca-pane" id="p-dates" role="tabpanel" aria-label="Days between dates" hidden>
+		<header class="ca-bar"><b class="ca-h">Date calculator</b></header>
+		<div class="ca-scroll"><div class="ca-col">
+			<details id="cl-between" open><summary hidden></summary>
+			<div class="ca-card"><h3>Days between two dates</h3>
+				<div class="tu-row"><div class="tu-field"><label for="cl-b1">From</label><input id="cl-b1" class="tu-input" type="date"></div><div class="tu-field"><label for="cl-b2">To</label><input id="cl-b2" class="tu-input" type="date"></div></div>
+				<div class="cl-opts"><label><input type="checkbox" id="cl-b-inc"> Count the end day too</label><button type="button" class="tu-chip" id="cl-b-sel1">From = selected day</button><button type="button" class="tu-chip" id="cl-b-sel2">To = selected day</button><button type="button" class="tu-chip" id="cl-b-swap">Swap</button></div>
+				<div class="tu-stats" id="cl-b-out"></div></div>
+			<div class="ca-card"><h3>Add or subtract from a date</h3>
+				<div class="tu-row"><div class="tu-field"><label for="cl-a1">Start date</label><input id="cl-a1" class="tu-input" type="date"></div><div class="tu-field tu-field--sm"><label for="cl-an">Amount</label><input id="cl-an" class="tu-input" type="number" value="90" step="1"></div><div class="tu-field tu-field--sm"><label for="cl-au">Unit</label><select id="cl-au" class="tu-select"><option value="d">days</option><option value="b">business days</option><option value="w">weeks</option><option value="m">months</option><option value="y">years</option></select></div></div>
+				<div class="tu-stats" id="cl-a-out"></div><p class="tu-note">Use a minus sign to go back in time.</p></div>
+			</details>
+		</div></div>
+	</section>
+</div>
+<nav id="ca-tabs" role="tablist" aria-label="MES Calendar">{{TABS}}{{MENU}}</nav>
+
+<div class="ca-sheet" id="s-jump" role="dialog" aria-label="Go to a date"><div class="ca-in"><div class="ca-top"><b>Go to a date</b><button type="button" class="ca-b" data-close>Done</button></div>
+	<div class="tu-row cl-jump"><div class="tu-field tu-field--sm"><label for="cl-jm">Month</label><select id="cl-jm" class="tu-select" data-native></select></div><div class="tu-field tu-field--sm"><label for="cl-jy">Year</label><input id="cl-jy" class="tu-input" type="number" min="1583" max="2500" step="1" inputmode="numeric"></div><div class="tu-field"><label for="cl-jd">Date</label><input id="cl-jd" class="tu-input" type="date"></div></div></div></div>
+
+<div class="ca-sheet" id="s-show" role="dialog" aria-label="What the calendar shows"><div class="ca-in"><div class="ca-top"><b>Show on the calendar</b><button type="button" class="ca-b" data-close>Done</button></div>
+	<details id="cl-filters" open><summary hidden></summary><span id="cl-filter-sum" hidden></span><div id="cl-groups"></div>
+	<div class="cl-opts"><label><input type="checkbox" id="cl-o-ws"> Week starts on Monday</label><label><input type="checkbox" id="cl-o-wk"> Show ISO week numbers</label><label><input type="checkbox" id="cl-o-md"> Moon phase on every day</label></div><p class="tu-note" id="cl-tz"></p></details><button type="button" id="cl-foldall" hidden></button><button type="button" id="cl-side-prev" hidden></button><button type="button" id="cl-side-next" hidden></button></div></div>
+
+<div class="ca-sheet" id="s-edit" role="dialog" aria-label="Reminder"><form class="ca-in" id="ca-form" autocomplete="off"><div class="ca-top"><button type="button" class="ca-b" data-close>Cancel</button><b id="ed-h">New reminder</b><button type="submit" class="ca-b ca-p" id="ed-save">Save</button></div>
+	<div class="tu-field"><label for="ed-title">What is it?</label><input id="ed-title" class="tu-input" type="text" maxlength="120" placeholder="e.g. Dentist, rent, Mum's birthday"></div>
+	<div class="tu-row" id="ed-when"><div class="tu-field"><label for="ed-date">Date</label><input id="ed-date" class="tu-input" type="date" required></div><div class="tu-field"><label for="ed-time" id="ed-timel">Time</label><input id="ed-time" class="tu-input" type="time" required></div></div>
+	<div class="cl-opts"><label><input type="checkbox" id="ed-all"> Whole day (birthdays, holidays)</label></div>
+	<div class="tu-chips" id="ed-quick"><button type="button" class="tu-chip" data-q="m15">In 15 min</button><button type="button" class="tu-chip" data-q="h1">In 1 hour</button><button type="button" class="tu-chip" data-q="d1">Tomorrow</button><button type="button" class="tu-chip" data-q="d7">In 1 week</button><button type="button" class="tu-chip" data-q="t09">9 AM</button><button type="button" class="tu-chip" data-q="t12">Noon</button><button type="button" class="tu-chip" data-q="t18">6 PM</button><button type="button" class="tu-chip" data-q="t21">9 PM</button></div>
+	<div class="tu-field"><span class="tu-label">Alert me</span><div class="tu-chips" id="ed-leads"></div>
+		<div class="ca-line" id="ed-own" hidden><input id="ed-ownn" class="tu-input" type="number" min="1" max="999" value="45" inputmode="numeric" aria-label="How long before"><select id="ed-ownu" class="tu-select" aria-label="Unit"><option value="1">minutes before</option><option value="60">hours before</option><option value="1440">days before</option></select><button type="button" class="ca-b" id="ed-ownb">Add</button></div></div>
+	<div class="tu-row"><div class="tu-field"><label for="ed-rep">Repeats</label><select id="ed-rep" class="tu-select"></select></div><div class="tu-field" id="ed-untilf" hidden><label for="ed-until">Until (empty = for ever)</label><input id="ed-until" class="tu-input" type="date"></div></div>
+	<p class="tu-note" id="ed-say" aria-live="polite"></p>
+	<details class="cl-sec" id="ed-more"><summary><span class="cl-sec__t">Time zone, link, notes</span></summary>
+		<div class="tu-field" id="ed-tzf"><label for="ed-tz">Time zone of that time</label><select id="ed-tz" class="tu-select"></select></div>
+		<div class="tu-field"><label for="ed-url">Link to open</label><input id="ed-url" class="tu-input" type="url" inputmode="url" placeholder="https://"></div>
+		<div class="tu-field"><label for="ed-d">Notes</label><textarea id="ed-d" class="tu-input" rows="3" maxlength="600"></textarea></div>
+		<div class="tu-field" id="ed-lenf"><label for="ed-len">Length (for other calendars)</label><select id="ed-len" class="tu-select"><option value="15">15 min</option><option value="30">30 min</option><option value="60">1 hour</option><option value="90">1.5 hours</option><option value="120">2 hours</option><option value="180">3 hours</option><option value="240">4 hours</option><option value="480">8 hours</option></select></div>
+	</details></form></div>
+
+<div class="ca-sheet" id="s-view" role="dialog" aria-label="Reminder"><div class="ca-in"><div class="ca-top"><button type="button" class="ca-b" data-close>Close</button><span class="ca-gap"></span><button type="button" class="ca-b" id="vw-fill">⤢ Fill window</button><button type="button" class="ca-b" id="vw-edit">Edit</button></div><div id="ca-view"></div></div></div>
+
+<div class="ca-sheet" id="s-link" role="dialog" aria-label="Open a reminder link"><form class="ca-in" id="ca-lform"><div class="ca-top"><button type="button" class="ca-b" data-close>Cancel</button><b>Open a reminder link</b><button type="submit" class="ca-b ca-p">Open</button></div>
+	<div class="tu-field"><label for="ln-in">Paste the link or the whole message</label><textarea id="ln-in" class="tu-input" rows="3" placeholder="https://mes.fm/r/…"></textarea></div><p class="tu-note" id="ln-msg" role="status">Links look like mes.fm/r/abc1234 or mes.fm/reminder?title=…</p></form></div>
+
+<div class="ca-sheet" id="s-help" role="dialog" aria-label="How it works"><div class="ca-in"><div class="ca-top"><b>How it works</b><button type="button" class="ca-b" data-close>Close</button></div><div class="ca-help">
+	<h3>Calendar</h3><p>Every month and year from 1583 to 2500 with public holidays (Canada, USA, UK, Australia, Vietnam), Christian, Jewish and Islamic days, moon phases, seasons, eclipses (2026 to 2028) and clock changes. Choose what you see with <b>Show…</b>. Swipe or press the arrows for another month; press a day for its details, and the bell beside an event to be reminded of it.</p>
+	<h3>Reminders</h3><p>Once, every day, on weekdays, every week or second week, every month or every year, with as many alerts before as you like. A reminder at 9:00 stays at 9:00 when the clocks change. A reminder set in another time zone rings at the right moment where you are.</p>
+	<p id="ca-help-alerts"></p>
+	<h3>Sharing</h3><p>A reminder can be shared as a mes.fm link: whoever opens it sees a countdown in their own time zone. The short link stores the title, time, link and notes of that one reminder on mes.fm for a year after the event; the full link holds everything itself and stores nothing. Links know “once” and “every week”; other repeats are shared as their next date. <b>Export</b> makes an .ics file for any other calendar.</p>
+	<h3>What is approximate</h3><p>Islamic dates follow the Umm al-Qura calendar and can differ by a day with moon sighting. Jewish days begin at sunset the evening before. Check official sources for public holidays that matter to you.</p>
+	<h3>Private</h3><p>Your reminders stay on this device. There is no account and no tracking. This app does not read or change your Google or Apple calendar.</p>
+	<p id="ca-keys"><b>Keys:</b> ← → month · T today · M month · Y year · N new reminder · Esc close</p></div></div></div>
+</div>
