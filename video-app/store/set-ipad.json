@@ -1,0 +1,40 @@
+{
+ "name": "MES Video Editor",
+ "sizes": [
+  "ipad13"
+ ],
+ "style": {
+  "bg": "grad",
+  "frame": "tablet",
+  "autoBrand": false,
+  "brand": "#be123c",
+  "bold": 800,
+  "statusBar": false
+ },
+ "slides": [
+  {
+   "file": "raw/ipad-1.png",
+   "head": "Cut and join your videos",
+   "sub": "On a real timeline with layers",
+   "layout": "top"
+  },
+  {
+   "file": "raw/ipad-2.png",
+   "head": "Titles and captions",
+   "sub": "Any font, size and place",
+   "layout": "top"
+  },
+  {
+   "file": "raw/ipad-3.png",
+   "head": "Add music and your voice",
+   "sub": "Every sound on its own layer",
+   "layout": "top"
+  },
+  {
+   "file": "raw/ipad-4.png",
+   "head": "Transitions and effects",
+   "sub": "Export an MP4, no watermark",
+   "layout": "top"
+  }
+ ]
+}
