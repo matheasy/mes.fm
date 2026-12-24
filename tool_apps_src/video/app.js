@@ -1089,7 +1089,7 @@
 			saveProject(false, true);
 		}, ms || 3000);
 	}   // the autosave coming back is not a new change
-	function projData() { return { format: "mes-video", v: 1, saved: new Date().toISOString(), project: VE.root, media: VE.bin.map(function (m) { return { id: m.id, name: m.name, origName: m.origName || "", size: m.size, kind: m.kind, dur: m.dur, only: !!m.only || undefined, cur: m.cur || undefined, pz: m.pz || undefined, sc: (m.scOv ? m.sc0 : m.sc) || undefined, s1: (m.scOv ? m.s10 : m.s1) || undefined }; }) }; }
+	function projData() { return { format: "mes-video", v: 1, saved: new Date().toISOString(), project: VE.root, media: VE.bin.map(function (m) { return { id: m.id, name: m.name, origName: m.origName || "", size: m.size, kind: m.kind, dur: m.dur, ref: m.ref || undefined, only: !!m.only || undefined, cur: m.cur || undefined, pz: m.pz || undefined, sc: (m.scOv ? m.sc0 : m.sc) || undefined, s1: (m.scOv ? m.s10 : m.s1) || undefined }; }) }; }
 	function projBlob() { return new Blob([JSON.stringify(projData(), null, 1)], { type: "application/json" }); }
 	function projFileName() { return (VE.P.name || "video").replace(/[\\/:*?"<>|]+/g, "-").replace(/(\.mesvideo)+$/i, "") + ".mesvideo"; }
 	function linkProject(h, lm) {
@@ -1198,9 +1198,9 @@
 			var bin = [];
 			for (var j = 0; j < (d.media || []).length; j++) {
 				var x = d.media[j]; if (keep[x.id]) { bin.push(keep[x.id]); continue; }
-				var blob = await VE.idbGet("blobs", "m:" + x.id).catch(function () { return null; });
+				var st = await VE.mediaStored(x.id, x.ref), blob = st && st.file;
 				var m = Object.assign({}, x, { state: blob ? "working" : "missing", status: blob ? "Opening..." : "Missing: add " + (x.origName || x.name) + " to relink it." });
-				if (blob) m.file = blob instanceof File ? blob : new File([blob], x.name);
+				m.ref = st && st.ref || null; if (blob) m.file = blob instanceof File ? blob : new File([blob], x.name);
 				m.cur = V.cursorClean(x.cur); m.pz = V.cleanPauses(x.pz); m.sc = V.cleanSections(x.sc); m.s1 = String(x.s1 || "").slice(0, 80);
 				bin.push(m);
 			}
@@ -2391,7 +2391,7 @@
 	async function sendToParallax(m) {
 		var tab = null; try { tab = window.open("about:blank", "_blank"); } catch (e) { tab = null; }
 		try {
-			var blob = m.file || await VE.idbGet("blobs", "m:" + m.id); if (!blob) throw new Error("the picture is not in this browser any more");
+			var blob = m.file || (await VE.mediaStored(m.id) || {}).file; if (!blob) throw new Error("the picture is not in this browser any more");
 			var id = Date.now().toString(36) + Math.random().toString(36).slice(2, 10), db = await handoffDb();
 			await new Promise(function (res, rej) { var t = db.transaction("h", "readwrite"); t.objectStore("h").put({ t: Date.now(), files: [{ name: m.name || "picture.png", type: blob.type || "image/png", blob: blob }] }, id); t.oncomplete = res; t.onerror = function () { rej(t.error); }; });
 			db.close();
@@ -3113,6 +3113,8 @@
 		var sec = Math.round(it.dur || 0), d = !it.dur ? "" : it.dur < 10 ? (Math.round(it.dur * 10) / 10) + " s" : Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0");
 		return '<div class="vd-mur" data-mu="' + esc(it.id) + '"><button type="button" class="vd-btn vd-ico vd-muplay" aria-label="Listen" title="Listen">&#9654;</button><span class="vd-murt"><b title="' + esc(it.title) + '">' + esc(it.title) + "</b><small>" + esc([it.by, d, it.genres.join(", "), it.src].filter(Boolean).join(" · ")) + '</small></span><span class="vd-mulic' + (it.needsCredit ? " is-by" : "") + '" title="' + (it.needsCredit ? "Free to use; give credit (added to the credits below)" : "Free to use, no credit needed") + '">' + esc(it.licName) + '</span><button type="button" class="vd-btn vd-sm vd-primary vd-muadd" title="Put it on the timeline at the playhead">+ Add</button></div>';
 	}
+	// a browser says only "Failed to fetch" / "Load failed" when there is no connection
+	function netMsg(e, what) { return navigator.onLine === false ? "No internet connection. The free library (music, sounds, pictures, old films) is online; everything else in the editor works without it." : e instanceof TypeError ? what + " could not be reached. Check the connection and try again." : e && e.message || String(e); }
 	async function muSearch(more) {
 		var list = $("vd-mu-list"), tok = ++muTok; muPage = more ? muPage + 1 : 1;
 		if (foot) foot.show(MS.kind === "footage"); if (MS.kind === "footage") { muStop(); return; }
@@ -3125,7 +3127,7 @@
 				if (!more) list.innerHTML = res.items.length ? "" : '<p class="vd-sub">Nothing found. Try another word or a category.</p>';
 				list.insertAdjacentHTML("beforeend", res.items.map(picRow).join(""));
 				$("vd-mu-more").hidden = !(res.pages > muPage);
-			} catch (e) { if (tok !== muTok) return; if (!more) list.innerHTML = ""; list.insertAdjacentHTML("beforeend", '<p class="vd-sub">' + esc(e && e.code === 429 ? "Too many searches for now (Openverse allows about 100 a minute). Try again in a minute." : e && e.code ? "The picture library did not answer (" + e.code + "). Try again in a moment." : (e.message || String(e))) + "</p>"); }
+			} catch (e) { if (tok !== muTok) return; if (!more) list.innerHTML = ""; list.insertAdjacentHTML("beforeend", '<p class="vd-sub">' + esc(e && e.code === 429 ? "Too many searches for now (Openverse allows about 100 a minute). Try again in a minute." : e && e.code ? "The picture library did not answer (" + e.code + "). Try again in a moment." : netMsg(e, "The free pictures")) + "</p>"); }
 			return;
 		}
 		try {
@@ -3138,7 +3140,7 @@
 			if (!its.length && !more) list.innerHTML = '<p class="vd-sub">Nothing found. Try another word or a category.</p>';
 			list.insertAdjacentHTML("beforeend", its.map(muRow).join(""));
 			$("vd-mu-more").hidden = !(j.page_count > muPage);
-		} catch (e) { if (tok !== muTok) return; if (!more) list.innerHTML = ""; list.insertAdjacentHTML("beforeend", '<p class="vd-sub">' + esc(e.message || String(e)) + "</p>"); }
+		} catch (e) { if (tok !== muTok) return; if (!more) list.innerHTML = ""; list.insertAdjacentHTML("beforeend", '<p class="vd-sub">' + esc(netMsg(e, MS.kind === "sound_effect" ? "The free sound effects" : "The free music")) + "</p>"); }
 	}
 	function muCredits() {
 		var c = VE.P.credits || [], t = V.creditsText(VE.P);
@@ -3164,7 +3166,7 @@
 			if (!binOnly) VE.tl.placeMedia(m, null, null, VE.t); else VE.commit("Add a picture");
 			muCredits(); btn.textContent = "✓ Added";
 			toast("“" + it.title + "” " + (binOnly ? "added to your media" : "added at the playhead") + (it.needsCredit ? ". Its credit is in “Credits for your video description”." : " (no credit needed)."), 4500);
-		} catch (e) { btn.disabled = false; btn.textContent = label; toast(e.message || String(e), 5000); }
+		} catch (e) { btn.disabled = false; btn.textContent = label; toast(netMsg(e, "The free music, sounds and pictures"), 5000); }
 	}
 	$("vd-mu-list").addEventListener("click", function (e) {
 		var row = e.target.closest(".vd-mur,.vd-mupic"); if (!row) return; var it = muItems[row.getAttribute("data-mu")]; if (!it) return;
@@ -4023,5 +4025,10 @@
 		document.addEventListener("keydown", function (e) { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.key === "k" || e.key === "K") && app.getClientRects().length) { e.preventDefault(); e.stopPropagation(); inp.focus(); inp.select(); } }, true);
 		VE.search = { build: build, open: function (q) { inp.value = q || ""; inp.focus(); run(); } };
 	})();
+	// what the apps need of this page's own functions
+	VE.app = {
+		proj: proj, ui: UI, toast: toast, saveProject: saveProject, askOpenProject: askOpenProject, openProject: openProject, importFiles: importFiles, openExport: openExport, exporting: function () { return exporting; }, cancelExport: function () { if (exporting) exporting.cancel = true; },
+		dirty: function () { return !!proj.h && proj.savedRev !== rev; }, link: linkProject, setWin: setWin, relayout: relayout, menu: function (a) { var b = fm.querySelector('[data-act="' + a + '"]'); if (b) b.click(); }, edit: function (a) { renderEdit(); var b = em.querySelector('[data-ea="' + a + '"]'); if (b) b.click(); }, closeDialog: closeDialog
+	};
 	window.MESVideoEditor = VE;   // for testing from the console
 })();

@@ -28,7 +28,7 @@
 		async function getJson(url, ms) {
 			var ac = new AbortController(), t = setTimeout(function () { ac.abort(); }, ms || 30000), r;
 			try { r = await fetch(url, { signal: ac.signal, credentials: "omit" }); if (!r.ok) throw F.err("busy", "The archive did not answer (" + r.status + "). Try again in a minute."); return await r.json(); }
-			catch (e) { if (e.code === "busy") throw e; throw F.err("net", ac.signal.aborted ? "The archive is very slow right now. Try again in a few minutes." : "The archive could not be reached. Check the connection and try again."); }
+			catch (e) { if (e.code === "busy") throw e; throw F.err("net", navigator.onLine === false ? "No internet connection. The old films come from the Internet Archive; everything else in the editor works without it." : ac.signal.aborted ? "The archive is very slow right now. Try again in a few minutes." : "The archive could not be reached. Check the connection and try again."); }
 			finally { clearTimeout(t); }
 		}
 		async function find(o) {

@@ -1,0 +1,25 @@
+{
+ "id": "video", "appId": "fm.mes.video", "name": "MES Video Editor", "file": "MES-Video-Editor", "version": "1.0.0", "web": "https://mes.fm/video",
+ "desc": "Cut and join videos on a timeline with layers, titles, captions, music, voice-over and effects, and export an MP4.",
+ "category": "public.app-category.video", "msIdentity": "MathEasySolutions.MESVideoEditor",
+ "plural": "projects", "docs": "library", "defExt": "mesvideo", "writes": ["mesvideo"], "exactSave": true, "anyFile": false, "network": true, "print": false, "look": false, "bigFiles": true,
+ "media": {"mic": "MES Video Editor records your voice when you press Record in Narration."},
+ "types": [
+  {"name": "Video", "exts": ["mp4", "m4v", "mov", "webm", "mkv", "avi"], "uti": ["public.mpeg-4", "com.apple.m4v-video", "com.apple.quicktime-movie", "public.avi"], "mime": "video/mp4"},
+  {"name": "MES Video Editor project", "exts": ["mesvideo"], "rank": "Owner"}
+ ],
+ "alsoOpen": ["ts", "mts", "m2ts", "3gp", "mp3", "wav", "m4a", "aac", "flac", "ogg", "opus", "png", "jpg", "jpeg", "gif", "webp", "bmp", "avif", "svg"],
+ "window": {"width": 1440, "height": 900},
+ "openLabel": "Open Project or Video…", "openName": "Projects, videos, sound and pictures", "saveLabel": "Save Project", "saveAsLabel": "Save Project As…",
+ "menu": {
+  "selectAll": true, "fit": "Show the Whole Timeline", "find": "Find a Command or Effect…",
+  "fileNew": [{"label": "New Project", "cmd": "new", "key": "CmdOrCtrl+N", "always": true}],
+  "file": [{"label": "Export MP4…", "cmd": "export", "key": "CmdOrCtrl+E"}, {"label": "Save This Frame as a Picture", "cmd": "frame"}, "-", {"label": "Import Videos, Sound, Pictures…", "cmd": "import", "key": "CmdOrCtrl+I", "always": true}, {"label": "Free Music, Sounds, Pictures and Old Footage…", "cmd": "music", "always": true}],
+  "edit": ["-", {"label": "Duplicate", "cmd": "dup"}, {"label": "Delete", "cmd": "del"}, {"label": "Delete and Close the Gap", "cmd": "ripple"}, {"label": "Split at the Playhead", "cmd": "split"}, {"label": "Cut Out the Marked Part", "cmd": "cutrange"}, "-", {"label": "Mark In", "cmd": "markin"}, {"label": "Mark Out", "cmd": "markout"}, {"label": "Go to a Time…", "cmd": "goto"}],
+  "view": [{"label": "Library", "cmd": "left", "always": true}, {"label": "Properties", "cmd": "right", "always": true}, {"label": "Preview Only", "cmd": "preview", "always": true}, {"label": "Keyboard Shortcuts", "cmd": "keys", "always": true}],
+  "more": [
+   {"label": "Insert", "items": [{"label": "Title", "cmd": "title", "always": true}, {"label": "Record Narration…", "cmd": "narrate", "always": true}, {"label": "Captions from Speech…", "cmd": "caps", "always": true}, {"label": "Shape or Arrow…", "cmd": "shapes", "always": true}, {"label": "Animated Background…", "cmd": "bg", "always": true}, {"label": "Layer", "cmd": "addlayer", "always": true}]},
+   {"label": "Clip", "items": [{"label": "Transitions…", "cmd": "trans", "always": true}, {"label": "Animations…", "cmd": "anim", "always": true}, {"label": "Visual Effects…", "cmd": "vfx", "always": true}, {"label": "Audio Effects…", "cmd": "afx", "always": true}, "-", {"label": "Separate Video and Audio", "cmd": "sep"}, {"label": "Move Up a Layer", "cmd": "up"}, {"label": "Move Down a Layer", "cmd": "down"}]}
+  ]
+ }
+}

@@ -3,7 +3,7 @@
  * the mes.fm page (www/, made by build-www.py). This file is what a web page can't do: opening files by double-click, saving into the
  * same file, native menus and dialogs, several windows, and asking before unsaved changes are lost. Works offline. */
 "use strict";
-const { app, BrowserWindow, Menu, dialog, ipcMain, shell, protocol, net, nativeTheme, screen, session, systemPreferences, desktopCapturer } = require("electron");
+const { app, BrowserWindow, Menu, dialog, ipcMain, shell, protocol, net, nativeTheme, screen, session, systemPreferences, desktopCapturer, powerSaveBlocker } = require("electron");
 const path = require("path"), fs = require("fs"), { pathToFileURL } = require("url");
 const C = require("./core");
 
@@ -39,7 +39,7 @@ function saveSettings(now) { clearTimeout(setT); const go = () => { try { fs.wri
 /* ---------- which files the page may touch: only those the person opened, picked or dropped (now or in an earlier session) ---------- */
 const key = p => C.pathKey(p, process.platform), allowed = new Map();
 function remember(p, kind, bm) {
-	const k = key(p), old = S.grants.find(g => g.k === k); S.grants = [{ k, p, d: kind === "dir" ? 1 : undefined, bm: bm || (old && old.bm) || undefined }].concat(S.grants.filter(g => g.k !== k)).slice(0, 300);
+	const k = key(p), old = S.grants.find(g => g.k === k); S.grants = [{ k, p, d: kind === "dir" ? 1 : undefined, bm: bm || (old && old.bm) || undefined }].concat(S.grants.filter(g => g.k !== k)).slice(0, CFG.bigFiles ? 3000 : 300);
 	allowed.set(k, { file: p, dir: kind === "dir" }); saveSettings();
 }
 function allow(p, bm) { if (typeof p !== "string" || !path.isAbsolute(p)) return false; let st; try { st = fs.statSync(p); } catch (e) { return false; } if (!st.isFile()) return false; remember(p, "file", bm); return true; }
@@ -89,9 +89,9 @@ function newWindow(files) {
 		if (!r.ready) return;
 		e.preventDefault(); askClose(r);
 	});
-	win.on("closed", () => { wins = wins.filter(x => x !== r); rebuildMenu(); });
+	win.on("closed", () => { [...outs].forEach(x => { if (x[1].r === r) dropOut(x[0]); }); wins = wins.filter(x => x !== r); rebuildMenu(); });
 	win.webContents.on("render-process-gone", (e, d) => {
-		if (d.reason === "clean-exit" || win.isDestroyed()) return; r.ready = false; r.state.unsaved = [];
+		if (d.reason === "clean-exit" || win.isDestroyed()) return; [...outs].forEach(x => { if (x[1].r === r) dropOut(x[0]); }); r.ready = false; r.state.unsaved = [];
 		box(win, { type: "error", message: NAME + " ran into a problem and has to start again", detail: "Your files on disk are as you last saved them." }).then(() => { if (!win.isDestroyed()) win.reload(); });
 	});
 	return r;
@@ -201,6 +201,51 @@ on("image", async (r, u) => {
 	if (u.protocol !== "https:" || /^(localhost|\[|\d+(\.\d+){3}$)|\.(local|internal|lan|home)$/i.test(u.hostname) || !u.hostname.includes(".")) throw new Error("That address can't be used.");
 	const x = await net.fetch(u.href, { credentials: "omit", signal: AbortSignal.timeout(30000) }), t = x.headers.get("content-type") || ""; if (!x.ok || !/^image\//i.test(t) || +(x.headers.get("content-length") || 0) > 4e7) throw new Error("No picture there.");
 	const b = await x.arrayBuffer(); if (b.byteLength > 4e7) throw new Error("That picture is too big."); return { bytes: new Uint8Array(b), type: t };
+});
+/* ---------- big files ("bigFiles" in app.json): the page gets real files that stay on the disk, and writes long ones piece by piece ---------- */
+const fsp = fs.promises, files1 = new Map();
+/* puts files of the disk into an <input type=file> of the page: the only way to give a page a File that is not read into memory */
+function setFiles(r, sel, list) {
+	const wc = r.win.webContents, go = async () => {
+		const d = wc.debugger, had = d.isAttached(); if (!had) d.attach("1.3");
+		try { const o = await d.sendCommand("Runtime.evaluate", { expression: "document.querySelector(" + JSON.stringify(sel) + ")" }); if (!o.result || !o.result.objectId) throw new Error("no place for the file"); await d.sendCommand("DOM.setFileInputFiles", { files: list, objectId: o.result.objectId }); }
+		finally { if (!had) try { d.detach(); } catch (e) {} }
+	}, q = (files1.get(wc.id) || Promise.resolve()).then(go, go); files1.set(wc.id, q); return q;
+}
+on("file", async (r, p, sel) => { const a = known(p), st = await fsp.stat(a.file); await setFiles(r, sel, [a.file]); return info(a.file, st); });
+on("info", async (r, p) => { const a = known(p); return info(a.file, await fsp.stat(a.file)); });
+/* a file dialog for an <input type=file> (the browser's own gives no lasting permission in the App Store version) */
+on("fill", async (r, sel, multiple, exts, name) => {
+	const t = path.join(app.getPath("userData"), "pick.json"), all = (exts || []).filter(x => /^[a-z0-9]+$/.test(x));
+	const q = HIDDEN ? { filePaths: JSON.parse(fs.readFileSync(t, "utf8")) } : await dialog.showOpenDialog(r.win, { properties: ["openFile"].concat(multiple ? ["multiSelections"] : []), filters: [{ name: String(name || CFG.openName || "Files"), extensions: all.length ? all : C.allExts(CFG) }], securityScopedBookmarks: !!process.mas });
+	const l = q.canceled ? [] : q.filePaths.filter((p, i) => allow(p, (q.bookmarks || [])[i])); if (l.length) await setFiles(r, sel, l); return l.length;
+});
+/* may this file be opened again after a restart? (a file dropped on the App Store version may not: the page then keeps a copy) */
+on("keep", (r, p) => { if (!C.canOpen(CFG, p)) return false; const k = key(p), g = S.grants.find(x => x.k === k || (x.d && x.bm && k.startsWith(x.k + "/"))); if (process.mas) return !!(g && g.bm); return allow(p); });
+/* a video named in a project file: where it was, else beside the project (both moved together). Only kinds of file this program opens */
+on("find", (r, ref, proj) => {
+	const p = ref && String(ref.path || ""), n = path.basename(p.replace(/\\/g, "/")), dir = proj ? path.dirname(known(proj).file) : "", rel = ref && ref.rel ? String(ref.rel) : "";
+	for (const f of [p, dir && rel && path.join(dir, rel), dir && n && path.join(dir, n)]) {
+		if (!f || !path.isAbsolute(f) || !C.canOpen(CFG, f)) continue; try { known(f); } catch (e) { if (process.mas && !fs.existsSync(f)) continue; } if (allow(f)) return f;
+	}
+	return null;
+});
+const outs = new Map(); let outN = 0;
+on("wopen", async (r, p) => {   /* beside the target first, so a stopped export never replaces a good file; the App Store version may only write the chosen file itself */
+	const a = known(p); let part = path.join(path.dirname(a.file), "." + path.basename(a.file) + ".part"), fh = null; if (!process.mas) try { fh = await fsp.open(part, "w"); } catch (e) {} if (!fh) { part = null; fh = await fsp.open(a.file, "w"); }
+	outs.set(++outN, { r, fh, part, file: a.file }); return outN;
+});
+const outOf = (r, id) => { const o = outs.get(id); if (!o || o.r !== r) throw new Error("not open"); return o; };
+on("wwrite", async (r, id, pos, bytes) => { const o = outOf(r, id), b = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength); let n = 0; while (n < b.length) n += (await o.fh.write(b, n, b.length - n, pos + n)).bytesWritten; });
+on("wclose", async (r, id) => { const o = outOf(r, id); outs.delete(id); await o.fh.close(); if (o.part) try { await fsp.rename(o.part, o.file); } catch (e) { await fsp.rm(o.part, { force: true }).catch(() => {}); throw e; } return info(o.file, await fsp.stat(o.file)); });
+async function dropOut(id) { const o = outs.get(id); if (!o) return; outs.delete(id); await o.fh.close().catch(() => {}); await fsp.rm(o.part || o.file, { force: true }).catch(() => {}); }
+on("wabort", (r, id) => { outOf(r, id); return dropOut(id); });
+on("reveal", (r, p) => { known(p); if (HIDDEN) return; shell.showItemInFolder(p); });
+/* a long job: shown on the program's icon; the computer stays awake and the page works at full speed behind other windows */
+let awake = null;
+on("progress", (r, f) => {
+	const busy = f >= 0 && f < 1; r.win.setProgressBar(busy ? Math.max(0.001, f) : -1); if (!HIDDEN) r.win.webContents.setBackgroundThrottling(!busy);
+	if (busy && awake === null) awake = powerSaveBlocker.start("prevent-app-suspension"); else if (!busy && awake !== null) { powerSaveBlocker.stop(awake); awake = null; }
 });
 on("close", r => { setImmediate(() => { if (!r.win.isDestroyed()) r.win.close(); }); });   /* window.close() itself would skip the question about unsaved work */
 on("look", (r, v) => setLook(v));

@@ -44,6 +44,9 @@ LIBS = {
     "lame": {"lame.min.js": CDNJS + "lamejs/1.2.1/lame.min.js"},
     "mp4-muxer": {"mp4-muxer.min.js": NPM + "mp4-muxer@5.2.2/build/mp4-muxer.min.js", "mp4-muxer.js": NPM + "mp4-muxer@5.2.2/build/mp4-muxer.js"},
     "ort": {"ort/" + n: NPM + "onnxruntime-web@1.22.0/dist/" + n for n in ("ort.all.min.js", "ort-wasm-simd-threaded.jsep.mjs", "ort-wasm-simd-threaded.jsep.wasm")},
+    "mp4box": {"mp4box.all.min.js": NPM + "mp4box@0.5.2/dist/mp4box.all.min.js"},
+    "mediabunny": {"mediabunny.min.mjs": NPM + "mediabunny@1.66.8/dist/bundles/mediabunny.min.mjs"},
+    "transformers": {"transformers/" + n: NPM + "@huggingface/transformers@3.7.6/dist/" + n for n in ("transformers.min.js", "ort-wasm-simd-threaded.jsep.mjs", "ort-wasm-simd-threaded.jsep.wasm")},
     "rnnoise": {"rnnoise.js": NPM + "@shiguredo/rnnoise-wasm@2025.1.5/dist/rnnoise.js"},
 }
 MATHJAX_URL = CDNJS + "mathjax/3.2.2/es5/tex-svg.min.js"
@@ -179,6 +182,8 @@ def build(app):
         if n == own:
             js = patch(js, get("JS", []), f)
         js = local(patch(js, get("SHARED", {}).get(f, []), f))
+        if n == own:
+            js = get("WORDS", lambda t: t)(js)
         (www / "js" / f).write_text(js, encoding="utf-8")
         seen.append(js)
     for src, dst in get("FILES", []):
@@ -193,8 +198,9 @@ def build(app):
     csp = dict(CSP)
     for k, v in get("CSP", {}).items():
         csp[k] = (csp.get(k, "'self'") + " " + v).strip()
-    public = {k: cfg.get(k) for k in ("id", "name", "docs", "types", "anyFile", "never", "defExt")}
-    order = ["desk.js"] + [n.split("/")[-1] for n in names] + ["page.js"]
+    public = {k: cfg.get(k) for k in ("id", "name", "docs", "types", "anyFile", "never", "defExt", "bigFiles")}
+    order = ["desk.js"] + get("FIRST", []) + [n.split("/")[-1] for n in names] + ["page.js"]
+    tool = get("WORDS", lambda t: t)(tool)
     page = """<!DOCTYPE html>
 <html lang="en" class="mes-desk"><head>
 <meta charset="utf-8">
