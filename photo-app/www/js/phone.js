@@ -19,6 +19,8 @@
 	function clean(on) { root.classList.toggle("pa-clean", on); if (on) setTimeout(function () { PE.fitScreen(); }, 80); }
 	function project() { return PE.projectBlob().then(function (b) { window.MESAppSave(b, (PE.doc.name || "picture").replace(/[\\/:*?"<>|]+/g, "-") + ".mesproj"); PE.dirty = false; }).catch(function (e) { PE.toast("Could not save the project: " + ((e && e.message) || e)); }); }
 	PE.saveProject = PE.saveProjectAs = project;
+	/* a phone may end the app any time after it is put away: keep the work at that moment */
+	document.addEventListener("visibilitychange", function () { if (document.hidden && PE.doc && PE.flushAutosave) PE.flushAutosave(); });
 	function save() {
 		sheet("Save “" + (PE.doc.name || "picture") + "”", [["Picture (PNG, JPEG, WebP…)", function () { PE.dlgExport(); }], ["Project: keeps every layer", project], ["Photoshop file (PSD)", function () { PE.psdBlob().then(function (r) { window.MESAppSave(r.blob, (PE.doc.name || "picture").replace(/\.[^.]+$/, "") + ".psd"); }).catch(function (e) { PE.toast("Could not save: " + (e && e.message || e)); }); }]]);
 	}

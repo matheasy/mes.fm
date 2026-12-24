@@ -1,0 +1,28 @@
+{
+ "asc": "6851834817",
+ "ms": "",
+ "web": "photo",
+ "short": "Edit photos with layers, text, filters and masks. Opens PSD. Free, works offline.",
+ "keywords": "picture,image,crop,blur,remove,background,collage,retouch,effects,psd,xcf,resize,adjust,curves,mask",
+ "ms_keywords": [
+  "photo editor",
+  "layers",
+  "remove background",
+  "psd editor",
+  "image editor",
+  "crop",
+  "resize picture"
+ ],
+ "desc": "MES Photo Editor is a real photo editor with layers, for your computer. Open a picture with a double-click, change it, save it.\n\nEDIT\n• Crop, turn, resize and straighten.\n• Light, contrast, colour, levels and curves.\n• Blur, sharpen, pixelate, vignette and many more filters and effects.\n\nLAYERS\n• Combine pictures, with blend modes, opacity, groups and masks.\n• Text with outlines and shadows, shapes, arrows and labels.\n• Layer styles, and a history of every step.\n\nCUT OUT\n• Remove the background with one click, on your own computer.\n• Select by colour, by hand or with the lasso.\n\nFILES\n• Opens PNG, JPEG, WebP, GIF, BMP, AVIF, SVG, Photoshop .psd and GIMP .xcf files.\n• A picture is saved into its own file. With layers, the app asks whether to keep them in a project.\n• Several pictures open as tabs. Drop files on the window to open them.\n• Saves as PNG, JPEG, WebP, PSD, XCF or a project that keeps every layer.\n\nPRIVATE\nYour pictures never leave your computer. No account, no ads, no tracking. The sharpest cut-out and the object eraser fetch a larger model from the internet the first time you use them, and work offline after that.\n\nMade by Math Easy Solutions. The same editor works in any browser at mes.fm/photo.",
+ "features": [
+  "Layers, masks and blend modes",
+  "Opens Photoshop and GIMP files",
+  "Text, shapes and arrows",
+  "Filters, levels and curves",
+  "One-click background removal",
+  "Several pictures in tabs",
+  "Project files keep every layer",
+  "Works offline, no account"
+ ],
+ "review": "Free, by Math Easy Solutions (mes.fm). No account, no ads, no purchases, no sign-in.\n\nHow to try it:\n1. File > Open and pick any PNG or JPEG (or right-click one in Finder > Open With > MES Photo Editor). Several pictures open as tabs.\n2. Press T, click the picture and type. The text is a layer of its own, shown at the right.\n3. Filter > Blur, then Apply. Cmd+Z undoes it.\n4. Cmd+S saves. For a picture with layers the app asks whether to save a project (keeps the layers) or save over the picture.\n\nThe network is used only for three things the user starts: two larger models for the sharpest cut-out and the object eraser (downloaded once from huggingface.co), and web fonts. No picture is sent anywhere."
+}

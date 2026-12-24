@@ -12,7 +12,7 @@ sys.path.insert(0, str(APP.parent / "tool_apps_src" / "draw"))
 import app_build as B
 import office_app as O
 
-CFG = dict(key="draw", web="draw", id="fm.mes.draw", name="MES Draw", version="1.0", ios_id="0", color="#7048e8", bar="#ffffff", bard="#23262b", more=True,
+CFG = dict(key="draw", web="draw", id="fm.mes.draw", name="MES Draw", version="1.0", ios_id="6851835165", color="#7048e8", bar="#ffffff", bard="#23262b", more=True,
            private="<b>Your drawings stay on this device.</b> Nothing is uploaded. No account, no ads, no tracking. Only the search for free pictures uses the internet, when you open it.")
 CFG["menu"] = """<button type="button" class="r" id="pa-m-new">New drawing</button>
   <button type="button" class="r" id="pa-m-mine">My drawings</button>

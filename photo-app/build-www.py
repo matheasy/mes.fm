@@ -13,7 +13,7 @@ sys.path.insert(0, str(APP.parent / "tool_apps_src" / "photo-editor"))
 import app_build as B
 import office_app as O
 
-CFG = dict(key="photo", web="photo", id="fm.mes.photo", name="MES Photo Editor", version="1.0", ios_id="0", color="#6d3be0", bar="#1d1d23", bard="#1d1d23", more=True,
+CFG = dict(key="photo", web="photo", id="fm.mes.photo", name="MES Photo Editor", version="1.0", ios_id="6851834817", color="#6d3be0", bar="#1d1d23", bard="#1d1d23", more=True,
            private="<b>Your pictures stay on this device.</b> They are opened, changed and saved here. Nothing is uploaded. No account, no ads, no tracking.")
 CFG["menu"] = """<button type="button" class="r" id="pa-m-home">My projects</button>
   <button type="button" class="r" id="pa-m-close">Close this picture</button>

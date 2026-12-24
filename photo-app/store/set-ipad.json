@@ -1,0 +1,40 @@
+{
+ "name": "MES Photo Editor",
+ "sizes": [
+  "ipad13"
+ ],
+ "style": {
+  "bg": "grad",
+  "frame": "tablet",
+  "autoBrand": false,
+  "brand": "#6d3fc4",
+  "bold": 800,
+  "statusBar": false
+ },
+ "slides": [
+  {
+   "file": "raw/ipad-1.png",
+   "head": "A real photo editor",
+   "sub": "Free, in your pocket",
+   "layout": "top"
+  },
+  {
+   "file": "raw/ipad-2.png",
+   "head": "Layers and masks",
+   "sub": "Text, shapes and photos",
+   "layout": "top"
+  },
+  {
+   "file": "raw/ipad-3.png",
+   "head": "Light and colour",
+   "sub": "Sliders you see at once",
+   "layout": "top"
+  },
+  {
+   "file": "raw/ipad-4.png",
+   "head": "Filters and effects",
+   "sub": "Blur, sharpen, pixelate",
+   "layout": "top"
+  }
+ ]
+}

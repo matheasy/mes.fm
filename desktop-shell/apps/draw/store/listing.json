@@ -1,0 +1,28 @@
+{
+ "asc": "6851835165",
+ "ms": "",
+ "web": "draw",
+ "short": "Draw and sketch with a mouse, pen or tablet. Shapes, text, templates. Free, offline.",
+ "keywords": "drawing,sketch,paint,pencil,stylus,tablet,diagram,whiteboard,svg,coloring,flowchart,doodle,art",
+ "ms_keywords": [
+  "drawing app",
+  "sketch",
+  "paint",
+  "whiteboard",
+  "diagram",
+  "pen tablet",
+  "coloring pages"
+ ],
+ "desc": "MES Draw is a simple drawing program. Open it and draw: the page fills the window.\n\nDRAW\n• Draw with a mouse, a trackpad or a pen tablet. A pen feels pressure.\n• Brushes, eraser, fill and a colour picker.\n• Lines, arrows, boxes, circles and a list of shapes.\n• Symmetry for patterns, and smoothing for steady lines.\n\nEVERY PART STAYS A PART\n• Click a line, a shape or a text to move, resize, turn or recolour it.\n• Text in many fonts, emoji and symbols.\n• Copy, group, and put things in front or behind.\n\nSTART FROM SOMETHING\n• Squared, lined and dotted paper, music staff, comic pages, flowcharts and planners.\n• Colouring pages and examples.\n• Open a picture and draw on it. The original stays as it is.\n\nFILES\n• Drawings are saved as .mesdraw files that open with a double-click and stay editable.\n• Export as PNG, JPEG, SVG or PDF, up to four times the size.\n• Every drawing has its own window.\n\nPRIVATE\nYour drawings never leave your computer. No account, no ads, no tracking. The search for free pictures is the only part that uses the internet.\n\nMade by Math Easy Solutions. The same tool works in any browser at mes.fm/draw.",
+ "features": [
+  "Draw with a mouse, pen or tablet",
+  "Pen pressure",
+  "Every line and shape stays editable",
+  "Shapes, text, emoji and symbols",
+  "Paper, templates and colouring pages",
+  "Export as PNG, JPEG, SVG or PDF",
+  "Draw on a picture",
+  "Works offline, no account"
+ ],
+ "review": "Free, by Math Easy Solutions (mes.fm). No account, no ads, no purchases, no sign-in.\n\nHow to try it:\n1. The app opens on an empty page. Draw with the mouse. Cmd+Z undoes it.\n2. Pick a shape in the panel at the right and drag on the page. Press V and click the shape to move or resize it.\n3. Press Cmd+S and pick a place. The .mesdraw file opens again with a double-click, every part still editable.\n4. File > Open also takes a PNG or JPEG: it opens as a new drawing to draw on.\n5. The Export button saves a PNG, JPEG or SVG.\n\nThe network is used only for the search for openly licensed pictures in the panel. Nothing is sent anywhere."
+}
