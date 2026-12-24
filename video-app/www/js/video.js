@@ -9257,7 +9257,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 				catch (e) { where = " Could not write it into " + ndir.h.name + " (" + (e && e.message || e) + "): it is kept in this app."; }
 			}
 			var dled = false;
-			if (NS.dl2 && !wrote) { dled = true; where += " A copy was downloaded to your Downloads folder."; var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 30000); }
+			dled = true; if (false) { dled = true; where += " A copy was downloaded to your Downloads folder."; var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 30000); }
 			var c = await addAudioFile(new File([blob], name, { type: blob.type || "audio/wav" }), at);
 			if (c && !wrote && !dled) { var mm = VE.media(c.media); if (mm) { mm.only = true; VE.save && VE.save(); } where += " It is kept only in this app: choose a Narrations folder so it is also saved on your computer.";  }
 			if (c) { VE.sel = [c.id]; VE.emit("select"); }

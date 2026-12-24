@@ -38,7 +38,7 @@ html.ph #vd .vd-modal{align-items:flex-end;padding:0} html.ph #vd .vd-dlg{width:
 html.ph-l #vd .vd.vd-winmode{grid-template-columns:54px minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:auto auto minmax(0,1fr)}
 html.ph-l #vd .vd-main>.vd-rail{grid-row:1/4;grid-column:1;flex-direction:column;overflow:hidden auto;border:0;border-right:1px solid var(--vd-line)} html.ph-l #vd .vd-rail button{min-width:0;min-height:48px;font-size:.58em}
 html.ph-l #vd .vd-top{grid-column:2/4;padding:2px 6px} html.ph-l #vd .vd-main>.vd-center{grid-row:2/4;grid-column:2} html.ph-l #vd .vd-tools{grid-row:2;grid-column:3;padding:2px 4px} html.ph-l #vd .vd-tl{grid-row:3;grid-column:3} html.ph-l #vd #vd-tlgrip{display:none}
-html.ph-l #vd .vd-main>.vd-left,html.ph-l #vd .vd-main>.vd-insp{grid-row:2/4;grid-column:3;inset:0;border-radius:12px 0 0 0} html.ph-l #vd #ph-inspx{grid-row:2;grid-column:3;inset:0 0 auto 0} html.ph-l #vd .vd-btn{min-height:34px}
+html.ph-l #vd .vd-main>.vd-left,html.ph-l #vd .vd-main>.vd-insp{grid-row:2/4;grid-column:3/4;inset:0;border-radius:12px 0 0 0} html.ph-l #vd #ph-inspx{grid-row:2/3;grid-column:3/4;inset:0 0 auto 0} html.ph-l #vd .vd-btn{min-height:34px}
 html.ph-l #vd .vd-dlg{width:min(34em,100%);margin:0 auto;max-height:100%} html.ph-l #vd .vd-xvid{max-height:46vh}
 
 /* the app menu and the save sheet (as the other MES apps) */
@@ -57,3 +57,6 @@ html.ph #vd .vd-tbtns button{min-width:25px} html.ph #vd .vd-tbtns{flex-wrap:now
 html.ph #vd .vd-toast{bottom:calc(var(--sb) + 64px);width:max-content} html.ph-l #vd .vd-toast{bottom:10px}
 html.ph.ph-kb{--sb:0px} html.ph.ph-kb #vd .vd-main>.vd-rail{display:none} html.ph.ph-kb.ph-sheet:not(.ph-l) #vd :is(.vd-transport,.vd-tools,#vd-tlgrip){visibility:hidden}
 #vd #vd-sync{display:none!important}
+html.ph-l #vd #vd-mode,html.ph-l #vd .vd-transport>button:last-of-type{display:none}
+#vd label:has(#vd-ndl){display:none!important}
+#vd #vd-barbtn,#vd .vd-twh,#vd .vd-tgrip,#vd [data-tact=lock],#vd [data-tact=mag]{display:none!important}

@@ -19,7 +19,7 @@ HTML = [
     ('<a role="menuitem" href="/record" target="_blank" rel="noopener">Screen Recorder (record screen, camera, voice)</a>', '<a role="menuitem" href="/all" target="_blank" rel="noopener">More MES apps</a>'),
     # computer voices: kokoro-js needs eSpeak NG (GPL-3.0), which can't be packed into a store app
     ('<div class="vd-nai">', '<p class="vd-hint" id="vd-novoice">Want a computer voice? Make it on <a href="/narration" target="_blank" rel="noopener">mes.fm/narration</a>, save the sound file and import it here.</p>\n\t\t\t\t\t\t\t<div class="vd-nai" hidden>'),
-    ("or let a computer voice say it. Both land at the playhead as a sound clip.", "and it lands at the playhead as a sound clip."), ("then record yourself reading it, ", "then record yourself reading it"),
+    ("or let a computer voice say it. Both land at the playhead as a sound clip.", "and it lands at the playhead as a sound clip."), ("then record yourself reading it, ", "then record yourself reading it "),
     ("AVI, MKV, WMV and other formats are converted to MP4 first.", "AVI, MKV and WebM are turned into MP4 first."),
     ("(it stays in this browser)", "(it stays on this device)"), ("Let the browser clean up the sound", "Clean up the sound"),
     (",.wmv,.flv,.mov,.mpg,.mpeg,.ts,.mts,.m2ts,.3gp,", ",.mov,.ts,.mts,.m2ts,.3gp,"), (",.trec\">", "\">"),

@@ -34,6 +34,8 @@ JS = W.JS + [
     ('disk = $("vd-x-disk") && $("vd-x-disk").checked', "disk = true"),
     ('handle = await window.showSaveFilePicker({ suggestedName: name, types: [{ description: "MP4 video", accept: { "video/mp4": [".mp4"] } }] }); } catch (e) { return; }', 'handle = await MESVideoHost.exportHandle(name); } catch (e) { toast("There is no room for the export: " + (e && e.message || e)); return; }'),
     ('" Saved where you chose."', '""'),
+    # recordings are kept in the app: no safety copy in the downloads
+    ('if (NS.dl2 && !wrote) {', 'dled = true; if (false) {'),
     ('else if (a === "new") { if (window.confirm(', 'else if (a === "new") { if (window.MESVideoApp) return MESVideoApp.newProject(); if (window.confirm('),
     ('toast(dlNoted ? "Project file downloaded." : "Project file downloaded.', 'if (window.MESVideoApp) { proj.savedRev = rev; return true; } toast(dlNoted ? "Project file downloaded." : "Project file downloaded.'),
     ('download(projBlob(), projFileName());', 'window.MESAppSave(projBlob(), projFileName());'),
