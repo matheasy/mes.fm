@@ -36,7 +36,7 @@
 	// ---------- render ----------
 	function render() {
 		var r = P.run(S);
-		var ch = r ? r.ch : S.ch;
+		var ch = S.ch;
 		[].forEach.call($("sp-chan").querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", String(b.dataset.ch === ch)); });
 		root.dataset.ch = ch;
 		$("sp-empty").hidden = !!r;
@@ -52,12 +52,17 @@
 		var pr = P.progress(r);
 		$("sp-prog").hidden = !r;
 		$("sp-barfill").style.width = pr.all ? (100 * pr.done / pr.all).toFixed(1) + "%" : "0";
-		$("sp-progtxt").textContent = pr.done + " of " + pr.all + " done" + (pr.all && pr.done === pr.all ? " · ready ✓" : "");
+		$("sp-progtxt").textContent = pr.done + " of " + pr.all + " done";
+		var nx = r && P.next(r);
+		$("sp-next").hidden = !r;
+		$("sp-next").innerHTML = nx ? "Next: <b>" + esc(nx.t) + "</b>" + (nx.url ? ' <a class="sp-go" href="' + esc(nx.url) + '" target="_blank" rel="noopener">Open ↗</a>' : "") : "All done ✓";
 		renderPhases(r, pr);
 		renderHist();
 		document.title = (r && r.name ? r.name + " · " : "") + "Stream Prep | MES";
 	}
 
+	// a finished section folds itself; opening or closing one by hand wins, per stream
+	function isFolded(r, ph, complete) { var f = UI.fold[r.id + ":" + ph]; return UI.edit ? false : f === undefined ? !!complete : f; }
 	function renderPhases(r, pr) {
 		var box = $("sp-phases");
 		if (!r) { box.innerHTML = ""; return; }
@@ -66,8 +71,8 @@
 			var items = r.items.filter(function (i) { return i.ph === ph[0]; });
 			var p = pr.ph[ph[0]] || { done: 0, all: 0 };
 			if (!items.length && !UI.edit) return;
-			var folded = !!UI.fold[ph[0]];
 			var complete = p.all && p.done === p.all;
+			var folded = isFolded(r, ph[0], complete);
 			h += '<section class="tu-card sp-ph' + (complete ? " is-done" : "") + '" data-ph="' + ph[0] + '">' +
 				'<button type="button" class="sp-phh" data-fold="' + ph[0] + '" aria-expanded="' + !folded + '"><span class="sp-arr">' + (folded ? "▸" : "▾") + "</span>" +
 				"<h2>" + esc(ph[1]) + '</h2><span class="sp-phc">' + p.done + " / " + p.all + (complete ? " ✓" : "") + "</span></button>";
@@ -105,7 +110,7 @@
 		h += '<ul class="sp-hl">';
 		S.runs.forEach(function (r) {
 			var p = P.progress(r);
-			h += '<li class="' + (r.id === S.cur ? "is-cur" : "") + '" data-run="' + esc(r.id) + '"><button type="button" class="sp-hopen" data-a="open">' +
+			h += '<li class="' + (r.id === S.curs[S.ch] ? "is-cur" : "") + '" data-run="' + esc(r.id) + '"><button type="button" class="sp-hopen" data-a="open">' +
 				'<b>' + esc(r.name || "(no name)") + "</b> <span>" + esc(P.CHANNELS[r.ch].short) + (r.date ? " · " + esc(fmtDate(r.date)) : "") + " · " + p.done + "/" + p.all + "</span></button>" +
 				'<button type="button" class="sp-hdel" data-a="rdel" title="Delete this stream\'s list">🗑</button></li>';
 		});
@@ -115,20 +120,16 @@
 	// ---------- events ----------
 	$("sp-chan").addEventListener("click", function (e) {
 		var b = e.target.closest("button[data-ch]"); if (!b) return;
-		var ch = b.dataset.ch, r = P.run(S);
-		if (!r) { S.ch = ch; save(); render(); return; }
-		if (r.ch === ch) return;
-		var snap = snapshot();
-		P.switchChannel(S, r, ch); save(); render();
-		toast("This stream's list is now the " + P.CHANNELS[ch].short + " list (ticks kept where the item is the same).", function () { restoreSnap(snap); });
+		if (S.ch === b.dataset.ch) return;
+		S.ch = b.dataset.ch; UI.editing = null; save(); render();
 	});
 	$("sp-new").addEventListener("click", function () {
 		var r0 = P.run(S);
-		var ch = r0 ? r0.ch : S.ch;
-		var r = P.newRun(S, ch, "", today());
+		var ch = S.ch, up = P.upcoming(S, ch, upc);
+		var r = P.newRun(S, ch, up ? up.name : "", up ? up.date : today());
 		save(); render();
-		$("sp-name").focus();
-		toast("New " + P.CHANNELS[ch].short + " stream. Earlier ones are under Past streams.", function () { P.removeRun(S, r.id); if (r0) S.cur = r0.id; save(); render(); });
+		if (!up) $("sp-name").focus();
+		toast("New " + P.CHANNELS[ch].short + " stream. Earlier ones are under Past streams.", function () { P.removeRun(S, r.id); if (r0) P.open(S, r0.id); save(); render(); });
 	});
 	function field(id, key) {
 		$(id).addEventListener("input", function () { var r = P.run(S); if (!r) return; r[key] = this.value; r.u = Date.now(); save(); if (key !== "notes") renderHist(); });
@@ -136,19 +137,13 @@
 	field("sp-name", "name"); field("sp-date", "date"); field("sp-notes", "notes");
 	$("sp-edit").addEventListener("click", function () { UI.edit = !UI.edit; UI.editing = null; render(); });
 	$("sp-hide").addEventListener("click", function () { UI.hide = !UI.hide; saveUI(); render(); });
-	$("sp-fold").addEventListener("click", function () {
-		var anyOpen = P.PHASE_IDS.some(function (p) { return !UI.fold[p]; });
-		P.PHASE_IDS.forEach(function (p) { UI.fold[p] = anyOpen; });
-		this.textContent = anyOpen ? "Unfold all" : "Fold all";
-		saveUI(); render();
-	});
 	$("sp-untick").addEventListener("click", function () {
 		var r = P.run(S); if (!r || !Object.keys(r.done).length) return;
 		var snap = snapshot(); r.done = {}; r.u = Date.now(); save(); render();
 		toast("Unticked everything.", function () { restoreSnap(snap); });
 	});
 	$("sp-reset").addEventListener("click", function () {
-		var r = P.run(S); var ch = r ? r.ch : S.ch;
+		var ch = S.ch;
 		if (!confirm("Put the " + P.CHANNELS[ch].short + " list back to the default? This stream's list stays as it is.")) return;
 		var snap = snapshot(); P.resetTemplate(S, ch); save(); render();
 		toast("Default list back for new " + P.CHANNELS[ch].short + " streams.", function () { restoreSnap(snap); });
@@ -156,7 +151,7 @@
 
 	$("sp-phases").addEventListener("click", function (e) {
 		var f = e.target.closest("[data-fold]");
-		if (f) { UI.fold[f.dataset.fold] = !UI.fold[f.dataset.fold]; saveUI(); render(); return; }
+		if (f) { var r1 = P.run(S), pf = f.dataset.fold, q = P.progress(r1).ph[pf] || { done: 0, all: 0 }; UI.fold[r1.id + ":" + pf] = !isFolded(r1, pf, q.all && q.done === q.all); saveUI(); render(); return; }
 		var a = e.target.closest("[data-a]"); if (!a) return;
 		var li = a.closest("[data-id]"), r = P.run(S); if (!li || !r) return;
 		var id = li.dataset.id, act = a.dataset.a;
@@ -198,7 +193,7 @@
 	$("sp-hist").addEventListener("click", function (e) {
 		var a = e.target.closest("[data-a]"), li = e.target.closest("[data-run]"); if (!a || !li) return;
 		var id = li.dataset.run;
-		if (a.dataset.a === "open") { S.cur = id; var r = P.run(S); if (r) S.ch = r.ch; UI.editing = null; save(); render(); window.scrollTo({ top: root.getBoundingClientRect().top + scrollY - 70, behavior: "smooth" }); }
+		if (a.dataset.a === "open") { P.open(S, id); UI.editing = null; save(); render(); window.scrollTo({ top: root.getBoundingClientRect().top + scrollY - 70, behavior: "smooth" }); }
 		else if (a.dataset.a === "rdel") {
 			var r2 = S.runs.find(function (x) { return x.id === id; });
 			if (!confirm("Delete the list for \"" + (r2.name || "(no name)") + "\"?")) return;
@@ -229,6 +224,8 @@
 		if (e.key !== KEY) return;
 		try { S = P.normalize(JSON.parse(e.newValue || "null")); render(); } catch (x) {}
 	});
+	var upc = [];
+	fetch("/reminder/upcoming.json").then(function (x) { return x.json(); }).then(function (j) { upc = j.streams || []; }).catch(function () {});
 	window.MESStreamPrepDebug = { state: function () { return S; }, render: render };
 	render();
 })();

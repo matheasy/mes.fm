@@ -20,6 +20,15 @@ t('sources', () => {
 	assert.strictEqual(C.odChannel('https://odysee.com/$/popout/@mestruth:9/livestream'), '@mestruth:9');
 	assert.strictEqual(C.odChannel('@mestruth#9'), '@mestruth:9');
 	assert.strictEqual(C.odChannel('nope'), null);
+	// Odysee: the live stream, else the next one; never a postponed one whose date passed long ago
+	const now = Date.parse('2026-12-24T04:00:00Z'), cl = (c, t) => ({ ClaimID: c.repeat(40), ReleaseTime: t });
+	const mh = cl('c', '2026-11-27T06:00:00Z'), qa = cl('e', '2026-12-30T17:30:00Z'), late = cl('d', '2027-02-01T00:00:00Z');
+	assert.strictEqual(C.odPick({ Live: false, ActiveClaim: mh, FutureClaims: [late, qa] }, now), qa);
+	assert.strictEqual(C.odPick({ Live: false, ActiveClaim: mh, FutureClaims: null }, now), null);
+	assert.strictEqual(C.odPick({ Live: true, ActiveClaim: qa, FutureClaims: [late] }, Date.parse('2026-12-30T18:00:00Z')), qa);
+	assert.strictEqual(C.odPick({ Live: true, ActiveClaim: mh, FutureClaims: [qa] }, Date.parse('2026-12-30T17:00:00Z')), qa);
+	assert.strictEqual(C.odPick({ Live: false, ActiveClaim: qa, FutureClaims: [late] }, Date.parse('2026-12-30T19:00:00Z')), qa);
+	assert.strictEqual(C.odPick({ Live: false, ActiveClaim: { ClaimID: 'Confirming' }, FutureClaims: null }, now), null);
 	assert.deepStrictEqual(C.list('@a, @b\n@c'), ['@a', '@b', '@c']);
 });
 

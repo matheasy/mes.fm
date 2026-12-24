@@ -279,7 +279,7 @@ APPS = {
     "stream-chat": dict(title="MES Stream Chat", page_title="Stream Chat: YouTube, Twitch, Odysee, Rumble and BitChute Live Chat in One Window (OBS Dock and Overlay)",
                  tag="All your live chats in one place.", accent="#6d28d9", dark="#5b21b6", tint="#ede9fe",
                  desc="Free multistream chat: see your YouTube, Twitch and Odysee live chats in one window with Super Chats, memberships, bits and tips highlighted, then add it to OBS as a chat dock and on-screen overlay. Nothing to install.",
-                 js_parts=["send.js"], js_v="33", pre_js=["/main_js/panel-view.js"]),
+                 js_parts=["send.js"], js_v="34", pre_js=["/main_js/panel-view.js"]),
     # MES Polls (2026-10-31, mes.fm/polls; a poll = mes.fm/v/<id>, vercel.json rewrite to /polls?p=<id>): make a poll and share it. Storage = mes.fm/api/poll.js (Upstash),
     # lib.js = MESPoll (page helpers); tests: node tool_apps_src/polls-tests.js (fake Redis). On localhost the page uses an in-browser stand-in (no /api).
     # MES Mail (2026-11-17, mes.fm/email): quantum-safe encrypted mail between Hive accounts. lib.js = MESMail (X-Wing = ML-KEM-768 + X25519
@@ -1761,7 +1761,7 @@ APPS = {
     "stream-prep": dict(title="MES Stream Prep", page_title="MES Stream Prep: Livestream Checklist",
                 tag="Everything to switch before a livestream.", accent="#c0392b", dark="#962d22", tint="#fdecea",
                 desc="Private checklist for MES livestreams: YouTube, Rumble, Odysee, X, 3Speak, BitChute, OBS and chat settings per channel.",
-                js_v="4", no_ads=True, no_comments=True, logo_from="dashboard",
+                js_v="5", no_ads=True, no_comments=True, logo_from="dashboard",
                 head_extra='<meta name="robots" content="noindex, nofollow">' + PAGE3_HEAD),
     # MES Polls owner page (private, mes.fm/polls-stats, behind the middleware.js password like /ads): polls made over time, votes, /polls page
     # views, question types, the reported / hidden queue (hide / unhide / keep / delete) and a searchable list of every kept poll, read from

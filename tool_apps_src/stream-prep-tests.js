@@ -6,7 +6,7 @@ function ok(c, m) { n++; if (!c) { bad++; console.log("FAIL " + m); } }
 
 ["mes", "truth"].forEach(function (ch) {
 	var l = P.seed(ch), ids = {};
-	ok(l.length > 25, ch + " seed has items");
+	ok(l.length > 15 && l.length < 30, ch + " seed has items");
 	l.forEach(function (i) { ok(!ids[i.id], ch + " unique id " + i.id); ids[i.id] = 1; ok(P.PHASE_IDS.indexOf(i.ph) >= 0, "phase " + i.ph); });
 	P.PHASE_IDS.forEach(function (ph) { ok(l.some(function (i) { return i.ph === ph; }), ch + " has phase " + ph); });
 	// phases appear in order
@@ -24,21 +24,21 @@ ok(/whip\/mestruth\//.test(tt) && /whip\/mes\//.test(mt), "WHIP account per chan
 var s = P.normalize(null);
 ok(s.runs.length === 0 && s.tpl.mes.length && s.tpl.truth.length, "normalize empty");
 var r = P.newRun(s, "mes", "MES Math Q/A 76", "2026-12-14");
-ok(s.cur === r.id && r.items.length === s.tpl.mes.length, "new run copies template");
+ok(s.curs.mes === r.id && P.run(s) === r && r.items.length === s.tpl.mes.length, "new run copies template");
 P.toggle(r, r.items[0].id);
 ok(P.progress(r).done === 1, "toggle on");
 P.toggle(r, r.items[0].id);
 ok(P.progress(r).done === 0, "toggle off");
 
-var it = P.addItem(s, r, "hour", "Water bottle", "", "mes.fm/x");
+var it = P.addItem(s, r, "live", "Water bottle", "", "mes.fm/x");
 ok(it && it.url === "https://mes.fm/x", "add item cleans url");
 ok(r.items.some(function (i) { return i.id === it.id; }) && s.tpl.mes.some(function (i) { return i.id === it.id; }), "add goes to run and template");
 var idx = r.items.findIndex(function (i) { return i.id === it.id; });
-ok(r.items[idx + 1].ph !== "hour" || r.items[idx - 1].ph === "hour", "added at the end of its phase");
+ok(r.items[idx + 1].ph !== "live" || r.items[idx - 1].ph === "live", "added at the end of its phase");
 ok(P.moveItem(s, r, it.id, -1), "move up");
 ok(r.items.findIndex(function (i) { return i.id === it.id; }) === idx - 1, "moved one up");
-var firstHour = r.items.find(function (i) { return i.ph === "hour"; });
-ok(!P.moveItem(s, r, firstHour.id, -1) || r.items.find(function (i) { return i.ph === "hour"; }).id !== firstHour.id || true, "move never crosses phases");
+var firstHour = r.items.find(function (i) { return i.ph === "live"; });
+ok(!P.moveItem(s, r, firstHour.id, -1) || r.items.find(function (i) { return i.ph === "live"; }).id !== firstHour.id || true, "move never crosses phases");
 var before = r.items.filter(function (i) { return i.ph === "day"; }).length;
 P.moveItem(s, r, firstHour.id, -1);
 ok(r.items.filter(function (i) { return i.ph === "day"; }).length === before, "phase counts unchanged after move");
@@ -48,13 +48,30 @@ P.toggle(r, it.id, true);
 P.removeItem(s, r, it.id);
 ok(!r.done[it.id] && !s.tpl.mes.some(function (i) { return i.id === it.id; }), "remove from both + tick");
 
-// channel switch keeps shared ids
-var shared = r.items.find(function (i) { return i.id === "mic-test"; });
-P.toggle(r, shared.id, true);
-P.toggle(r, "obs-bitchute-target-on", true);
-P.switchChannel(s, r, "truth");
-ok(r.ch === "truth" && r.done["mic-test"] && !r.done["obs-bitchute-target-on"], "switch keeps matching ticks");
-ok(r.items.some(function (i) { return i.id === "obs-bitchute-target-off"; }), "switch uses the truth list");
+// each tab keeps its own stream; opening the other tab converts nothing
+P.toggle(r, "mic-test", true);
+s.ch = "truth";
+ok(P.run(s) === null, "MES Truth tab starts empty");
+var rt = P.newRun(s, "truth", "MES Livestream 146", "2027-01-02");
+ok(P.run(s) === rt && r.ch === "mes" && r.done["mic-test"], "other tab untouched");
+s.ch = "mes";
+ok(P.run(s) === r, "back to the Math Q/A stream");
+P.open(s, rt.id); ok(s.ch === "truth" && P.run(s) === rt, "open a past stream picks its tab");
+P.removeRun(s, rt.id); ok(P.run(s) === null, "removed from its tab only"); s.ch = "mes";
+ok(P.next(r).ph === "day" && P.next(r).id === "youtube-scheduled", "next step");
+
+// next scheduled stream fills in a new checklist, once
+var up = [{ title: "MES Livestream 146: X", start: "2027-01-02T22:00:00Z" }, { title: "MES Math Q/A 77: Y", start: "2027-01-06T05:30:00Z" }];
+var un = P.upcoming(s, "mes", up);
+ok(un && un.name === "MES Math Q/A 77: Y" && un.date === "2027-01-05", "upcoming Q/A, Vancouver date");
+ok(P.upcoming(s, "truth", up).name === "MES Livestream 146: X", "upcoming MES Truth");
+ok(P.upcoming(s, "mes", [{ title: r.name, start: "2026-12-30T17:30:00Z" }]) === null && P.upcoming(s, "mes", null) === null, "not offered twice");
+
+// state saved by the older page: six sections, one cur, default lists
+var old = P.normalize({ ch: "truth", cur: "o1", tu: { mes: 0, truth: 7 }, tpl: { mes: [{ id: "z", t: "Old default", ph: "hour" }], truth: [{ id: "m", t: "Mine", ph: "hour" }] }, runs: [{ id: "o1", ch: "truth", name: "145", items: [{ id: "a", t: "A", ph: "days" }, { id: "b", t: "B", ph: "hour" }], done: { a: 5 }, notes: "keep" }] });
+ok(P.run(old).id === "o1" && P.run(old).notes === "keep" && P.run(old).done.a === 5, "older stream kept with ticks and notes");
+ok(P.run(old).items[0].ph === "day" && P.run(old).items[1].ph === "live", "older sections mapped");
+ok(old.tpl.mes.length > 15 && old.tpl.truth.length === 1, "unedited list follows the default, an edited one is kept");
 
 // normalize round trip + bad data
 var s2 = P.normalize(JSON.parse(JSON.stringify(s)));
@@ -66,13 +83,13 @@ ok(s3.runs[0].ch === "mes" && s3.runs[0].items.length === 1 && s3.runs[0].items[
 var b = P.backup(s);
 var s4 = P.normalize(null);
 var res = P.restore(s4, b);
-ok(res.added === 1 && s4.runs.length === 1 && s4.cur === s4.runs[0].id, "restore adds runs");
+ok(res.added === 1 && s4.runs.length === 1 && s4.curs.mes === s4.runs[0].id, "restore adds runs");
 ok(s4.tpl.mes.length === s.tpl.mes.length, "restore takes newer template");
 s4.runs[0].u = Date.now() + 1000; s4.runs[0].name = "newer";
 res = P.restore(s4, b);
 ok(res.updated === 0 && s4.runs[0].name === "newer", "older backup does not overwrite");
 P.removeRun(s4, s4.runs[0].id);
-ok(!s4.runs.length && s4.cur === "", "remove run");
+ok(!s4.runs.length && s4.curs.mes === "", "remove run");
 
 console.log((bad ? "FAILED " + bad : "ok") + " (" + n + " checks)");
 process.exit(bad ? 1 : 0);

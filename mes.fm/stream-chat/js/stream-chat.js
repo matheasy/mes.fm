@@ -209,6 +209,16 @@
 	};
 
 	/* ---------- Odysee ---------- */
+	/* which stream's chat to read, from is_live's data -> its claim or null. Odysee's ActiveClaim is just the newest stream whose date has passed,
+	   so a postponed one that never happened stays "active" for months and hides the next one (2026-12-23). */
+	C.odPick = function (d, now) {
+		d = d || {};
+		var H = 3600000, real = function (x) { return x && /^[0-9a-f]{40}$/.test(x.ClaimID || ''); }, at = function (x) { return Date.parse(x.ReleaseTime) || 0; };
+		var act = real(d.ActiveClaim) ? d.ActiveClaim : null, fresh = act && now - at(act) < 48 * H;
+		var next = (d.FutureClaims || []).filter(real).sort(function (a, b) { return at(a) - at(b); })[0] || null;
+		if (d.Live) return next && !fresh && at(next) - now < 3 * H ? next : act || next; // started a little before its scheduled time
+		return next && !(fresh && now - at(act) < 6 * H) ? next : fresh ? act : null;
+	};
 	C.odComment = function (c) {
 		if (!c || !c.comment_id) return null;
 		var amt = +c.support_amount || 0;
@@ -939,10 +949,10 @@
 		function check() {
 			if (g !== gen) return;
 			getJSON(OD_LIVE + chanId).then(function (j) {
-				var d = j.data || {}, ac = d.ActiveClaim && d.ActiveClaim.ClaimID;
-				if (!ac) { status(key, 'od', chan + ': no livestream, checking every 2 minutes', 'off'); later(check, 120000); return; }
+				var d = j.data || {}, pick = C.odPick(d, Date.now()), ac = pick && pick.ClaimID;
+				if (!ac) { status(key, 'od', chan + ': no livestream, checking every 2 minutes', 'off'); if (claim) { claim = null; if (ws) { ws.onclose = null; ws.close(); } } later(check, 120000); return; }
 				if (ac !== claim) { claim = ac; connect(); backfill(true); }
-				var cu = /^lbry:\/\/(.+)$/.exec((d.ActiveClaim && d.ActiveClaim.CanonicalURL) || '');
+				var cu = /^lbry:\/\/(.+)$/.exec(pick.CanonicalURL || '');
 				status(key, 'od', chan + (d.Live ? ': live' : ': scheduled stream, chat open'), 'on', cu ? 'https://odysee.com/$/popout/' + cu[1].replace(/#/g, ':') : '');
 				later(check, 180000);
 			}).catch(function (e) { status(key, 'od', chan + ': ' + e.message + ', retrying', 'err'); later(check, 30000); });

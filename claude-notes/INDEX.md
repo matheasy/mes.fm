@@ -230,7 +230,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `stats.md`: Stats: per-page chart lines; Stats icon dark-mode fringe; Stats 24-hour note; Do Google Ads visitors come back?
 - `storage.md`: MES Storage Analyzer; Storage Analyzer: whole computer + browsers; Browser Storage & Memory
 - `stream-chat.md`: MES Stream Chat
-- `stream-prep.md`: MES Stream Prep
+- `stream-prep.md`: MES Stream Prep; Simpler, with a Math Q/A tab
 - `telegram.md`: MES Telegram Archive
 - `text.md`: MES Text Viewer + file hand-offs
 - `time-dilation.md`: Time Dilation Explained; Time Dilation Simulator; Spacetime tab

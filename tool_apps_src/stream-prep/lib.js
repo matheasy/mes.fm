@@ -1,7 +1,8 @@
 /* MESStreamPrep: pure rules for the private livestream checklist (mes.fm/stream-prep).
    Runs in the page and in node (tool_apps_src/stream-prep-tests.js).
    State (localStorage mes-stream-prep:v1):
-     {v:1, ch, cur, tpl:{mes:[item], truth:[item]}, tu:{mes, truth}, runs:[run]}
+     {v:1, ch, curs:{mes, truth}, tpl:{mes:[item], truth:[item]}, tu:{mes, truth}, runs:[run]}
+     ch = the open tab; curs = the stream open in each tab (cur = the older single value, migrated).
      item = {id, ph, t, how, url}
      run  = {id, ch, name, date, items:[item], done:{itemId: ms}, notes, c, u} */
 (function (root) {
@@ -9,17 +10,16 @@
 	var P = {};
 
 	P.CHANNELS = {
-		mes: { name: "@mes (Math Easy Solutions)", short: "@mes", odysee: "@mes:8", hive: "mes" },
+		mes: { name: "Math Q/A (@mes)", short: "Math Q/A", odysee: "@mes:8", hive: "mes" },
 		truth: { name: "MES Truth (@mestruth)", short: "MES Truth", odysee: "@mestruth:9", hive: "mestruth" }
 	};
 	P.PHASES = [
-		["days", "Days before"],
-		["day", "Day before"],
-		["obs", "OBS (switch per channel)"],
-		["hour", "1 hour before"],
-		["live", "Going live"],
-		["after", "After"]
+		["day", "1. Set up the pages"],
+		["obs", "2. OBS and chat"],
+		["live", "3. On the day"],
+		["after", "4. After"]
 	];
+	var OLD_PHASE = { days: "day", hour: "live" }; // lists made before 2026-12-23 had six sections
 	P.PHASE_IDS = P.PHASES.map(function (p) { return p[0]; });
 
 	// seed list; [phase, title, how, url, only ("mes" | "truth" | omitted = both)]
@@ -27,49 +27,40 @@
 		var c = P.CHANNELS[ch];
 		var truth = ch === "truth";
 		var R = [
-			["days", "YouTube: stream scheduled", "Title, description, thumbnail, playlist. On the " + (truth ? "MES Truth (@mestruth)" : "Math Easy Solutions (@mes)") + " channel.", "https://studio.youtube.com/"],
-			["days", "Reminder link in the YouTube description", "Make the mes.fm/r/... link on the Reminder page (Next MES Stream fills it in) and paste it into the description.", "https://mes.fm/reminder"],
-			["days", "Trailer page", "Trailer video / mes.fm trailer page up and linked.", ""],
-
-			truth ? null : ["day", "InLeo Premium active (Math Q/A)", "Needed for longer texts and better visibility: threadcasts, upvotes from LeoFinance etc.", "https://inleo.io/premium"],
-			["day", "Hive notes post published", "Draft and post on InLeo first (LEO tokens), then do the edits on PeakD.", "https://inleo.io/"],
-			["day", "mes.fm notes page mirrored", "Mirror the Hive post to its mes.fm page (and the hub list).", ""],
-			["day", "Rumble livestream page", "Legacy page: title, the FULL YouTube description incl. the footer, categories, thumbnail, channel, schedule a Later time. Then YOU tick the two terms boxes and press Submit.", "https://rumble.com/live?template=0"],
-			["day", "Odysee livestream", "Fill in the Details step only (channel " + c.odysee + ", title, description, thumbnail). YOU click Visibility (that publishes).", "https://odysee.com/$/livestream"],
-			["day", "X Producer broadcast scheduled", "Media Studio > Producer: new broadcast, title, scheduled time.", "https://studio.x.com/producer"],
-			["day", "3Speak template saved", "Stream Studio: title, description WITHOUT the MES / Donate footer, thumbnail, tags.", "https://3speak.tv/openpods"],
+			truth ? ["day", "Trailer page", "Trailer video / mes.fm trailer page up and linked.", ""] : null,
+			["day", "YouTube scheduled", "Title, thumbnail, playlist, description with the reminder link.", "https://studio.youtube.com/"],
+			["day", "Rumble scheduled", "Same title and full description, thumbnail, Later time. You tick the two terms boxes and Submit.", "https://rumble.com/live?template=0"],
+			["day", "X scheduled", "Producer: Create broadcast, source Prism Live Studio / OBS, Start later.", "https://studio.x.com/producer"],
+			truth ? null : ["day", "BitChute saved", "Title, full description, thumbnail, Save.", "https://www.bitchute.com/live"],
+			["day", "Odysee published", "Channel " + c.odysee + ", details, Scheduled time. The Visibility step publishes.", "https://odysee.com/$/livestream"],
+			["day", "3Speak template updated", "Title, thumbnail, tags, description WITHOUT the MES / Donate footer.", "https://3speak.tv/openpods?tab=templates"],
+			["day", "Twitch title updated", "Edit Stream Info: title and go-live notification.", "https://dashboard.twitch.tv/u/matheasysolutions/stream-manager"],
+			truth ? ["day", "Hive notes post published", "InLeo first, then edits on PeakD.", "https://inleo.io/"] : null,
+			["day", "mes.fm page up with every watch link", truth ? "Notes page mirrored, hub list updated, pushed." : "Page + /math-qa list, pushed with GitHub Desktop.", truth ? "https://mes.fm/livestreams" : "https://mes.fm/math-qa"],
+			["day", "Telegram post with the real links", "MES Links: every stream link + the mes.fm page.", "https://t.me/meslinks"],
 			truth
-				? ["day", "3Speak Pro for @mestruth: buy the 1-time 24-hour Pro", "OBS streaming to 3Speak needs a Pro account. @mestruth has no Pro: buy the one-time 24-hour Pro in the wallet before the stream (without it the stream stops at 30 minutes). The free 24-hour Pro trial was used on 2026-12-11, so from now on it is the paid 24-hour Pro.", "https://3speak.tv/wallet/mestruth"]
-				: ["day", "3Speak Pro still active on @mes", "OBS streaming to 3Speak needs a Pro account. @mes has Pro: check in the wallet that it has not run out.", "https://3speak.tv/wallet/mes"],
-			["day", "Telegram MES Links post", "One post with every stream link (YouTube, Rumble, Odysee, X, 3Speak" + (truth ? "" : ", BitChute") + ", notes page).", "https://t.me/meslinks"],
-			["day", "Rumble link added everywhere", "After Rumble Submit: put the stream's own Rumble link in the PeakD post, the mes.fm page and the Telegram post.", ""],
+				? ["day", "3Speak Pro: buy the 1-time 24-hour Pro", "@mestruth has no Pro; without it the stream stops at 30 minutes.", "https://3speak.tv/wallet/mestruth"]
+				: ["day", "3Speak Pro still active", "OBS can only stream to 3Speak with Pro.", "https://3speak.tv/wallet/mes"],
+			truth ? null : ["day", "InLeo Premium still active", "", "https://inleo.io/premium"],
 
-			["obs", "OBS: YouTube = this broadcast", "Settings > Stream > Manage Broadcast on the right account (" + (truth ? "@mestruth" : "@mes") + "), pick this scheduled broadcast.", ""],
-			["obs", "OBS: 3Speak target switched", "Multiple output dock (profile Untitled). WHIP server https://live.3speak.tv/whip/" + c.hive + "/<template> and THIS account's stream secret as the Bearer Token (Dec 9 failed with HTTP 401 = key / account mismatch, or no Pro on that account). Give 3Speak an Opus audio encoder if possible.", ""],
-			["obs", "OBS: Rumble = this stream's key", "The target still holds the LAST stream's key: paste the new one from the Rumble live page.", ""],
-			["obs", "OBS: Odysee = " + c.odysee + " key", "Switch Odysee's default channel to " + c.odysee + " and copy its stream key into the target.", "https://odysee.com/$/livestream"],
+			["obs", "3Speak target on " + (truth ? "@mestruth" : "@mes"), "Multiple output > 3Speak > Modify: server https://live.3speak.tv/whip/" + c.hive + "/" + (truth ? "<template>" : "mes-math-qa") + ", Bearer Token = this account's stream secret.", "https://3speak.tv/openpods?tab=templates"],
+			["obs", "Odysee target on " + c.odysee, "Paste the " + c.odysee + " stream key (switch Odysee's default channel first).", "https://odysee.com/$/livestream"],
 			truth
-				? ["obs", "OBS: BitChute target OFF", "MES Truth never streams to BitChute (a second BitChute channel costs extra).", ""]
-				: ["obs", "OBS: BitChute target ON", "@mes streams to BitChute.", ""],
-			["obs", "OBS: X and Twitch unchanged", "Leave as they are; just check they are enabled.", ""],
-			["obs", "OBS: encoder settings", "OBS > Settings > Output, Output Mode Advanced, Streaming tab: Rate Control CBR, Keyframe Interval 2 s, B-frames off (Apple VT: untick Use B-Frames; x264: bframes=0 in x264 Options). Targets in the Multiple output dock set to \"use stream encoder\" share these; a target with its own encoder: its Edit window.", ""],
-			["obs", "OBS scenes ready", "Starting soon, main, screen share scenes; sources working.", ""],
-			["hour", "Chat dock: links for this stream", "YouTube = this stream's video link, Odysee channel " + c.odysee + ", Rumble chat popup link (after Submit)" + (truth ? "" : ", BitChute") + ", 3Speak chat link (Templates page, Pro only).", "https://mes.fm/stream-chat/dock"],
-			["hour", "Chat dock: Send as the right YouTube channel", "\"Send as\" = " + (truth ? "MES Truth (@mestruth)" : "Math Easy Solutions (@mes)") + ".", "https://mes.fm/stream-chat/dock"],
-			["hour", "Mic test", "Level in the green / target band, right mic picked.", "https://mes.fm/mic-test"],
-			["hour", "Notes page open", "The mes.fm notes page open in a tab to read from.", ""],
-			["hour", "Test outputs: every target connects", "Start each output once (3Speak first: 401 = wrong secret / account). Stop again before going live if needed.", ""],
+				? ["obs", "BitChute target OFF", "MES Truth never streams to BitChute.", ""]
+				: ["obs", "BitChute target ON", "", ""],
+			["obs", "Chat dock links in OBS", "Docks > All Chats > settings: this stream's YouTube link, " + c.odysee + ", Rumble chat popup link" + (truth ? "" : ", BitChute link") + ", 3Speak chat link. Then Save and reconnect.", "https://mes.fm/stream-chat/dock"],
 
-			["live", "Start all OBS outputs", "Start streaming + the Multiple output targets.", ""],
-			["live", "Every platform shows the stream live", "YouTube, Rumble, Odysee, X, Twitch, 3Speak" + (truth ? "" : ", BitChute") + ".", ""],
-			["live", "Chat dock shows every chat", "Messages arrive from each platform.", "https://mes.fm/stream-chat/dock"],
-			truth ? ["live", "3Speak: still live after 30 minutes", "If it stopped at 30 min the account has no Pro.", ""] : null,
+			["live", "OBS: pick this YouTube broadcast", "Manage Broadcast on " + (truth ? "@mestruth" : "@mes") + ".", ""],
+			["live", "Mic test", "Right mic, level in the green band.", "https://mes.fm/mic-test"],
+			["live", "Scenes work, notes page open", "Starting soon, camera, screen share.", ""],
+			["live", "Start streaming + all targets", "Start 3Speak first: error 401 = wrong secret or no Pro.", ""],
+			["live", "Every site is live and chat arrives", "YouTube, Rumble, Odysee, X, Twitch, 3Speak" + (truth ? "" : ", BitChute") + ". Send as " + (truth ? "MES Truth" : "Math Easy Solutions") + ".", "https://mes.fm/stream-chat/dock"],
 
-			["after", "Stop all outputs", "Stop the stream and every Multiple output target.", ""],
-			["after", "Mirror the stream pages", "mes.fm stream page(s) and the hub / livestreams list.", "https://mes.fm/livestreams"],
-			["after", "Stats page", "Stream stats screenshot mirrored as the livestream-N-stats page.", ""],
-			["after", "YouTube timestamps", "Heading \"Timestamps (added by Claude AI):\" after the date, links + hashtags below it.", ""],
-			["after", "Update links", "Swap scheduled links for the recordings on PeakD, mes.fm, Telegram.", ""]
+			["after", "Stop the stream and all targets", "", ""],
+			["after", "3Speak replay posted, mes.fm page plays it", "", ""],
+			["after", "YouTube timestamps", "", "https://studio.youtube.com/"],
+			["after", "Replay links on mes.fm, PeakD and Telegram", "", ""],
+			["after", "Stats post and page", "", ""]
 		];
 		return R.filter(Boolean);
 	}
@@ -94,7 +85,8 @@
 		if (!x || typeof x !== "object") return null;
 		var t = String(x.t || "").trim().slice(0, 200);
 		if (!t) return null;
-		var ph = P.PHASE_IDS.indexOf(x.ph) >= 0 ? x.ph : "day";
+		var ph = OLD_PHASE[x.ph] || x.ph;
+		if (P.PHASE_IDS.indexOf(ph) < 0) ph = "day";
 		var url = String(x.url || "").trim().slice(0, 500);
 		if (url && !/^https?:\/\//i.test(url) && !/^\//.test(url)) url = "https://" + url;
 		return { id: String(x.id || uid()).slice(0, 60), ph: ph, t: t, how: String(x.how || "").slice(0, 1500), url: url };
@@ -124,15 +116,19 @@
 	};
 	P.normalize = function (s) {
 		s = s && typeof s === "object" ? s : {};
-		var o = { v: 1, ch: P.CHANNELS[s.ch] ? s.ch : "mes", tpl: {}, tu: {}, runs: [], cur: "" };
+		var o = { v: 1, ch: P.CHANNELS[s.ch] ? s.ch : "mes", tpl: {}, tu: {}, runs: [], curs: {} };
 		Object.keys(P.CHANNELS).forEach(function (ch) {
 			var l = s.tpl && Array.isArray(s.tpl[ch]) ? cleanList(s.tpl[ch]) : null;
-			o.tpl[ch] = l && l.length ? l : P.seed(ch);
 			o.tu[ch] = s.tu && +s.tu[ch] || 0;
+			o.tpl[ch] = o.tu[ch] && l && l.length ? l : P.seed(ch); // a list never edited follows the default
 		});
 		(Array.isArray(s.runs) ? s.runs : []).forEach(function (r) { r = P.cleanRun(r); if (r) o.runs.push(r); });
 		o.runs.sort(function (a, b) { return b.c - a.c; });
-		o.cur = o.runs.some(function (r) { return r.id === s.cur; }) ? s.cur : (o.runs[0] ? o.runs[0].id : "");
+		Object.keys(P.CHANNELS).forEach(function (ch) {
+			var mine = o.runs.filter(function (r) { return r.ch === ch; });
+			var want = [s.curs && s.curs[ch], s.cur].filter(function (id) { return mine.some(function (r) { return r.id === id; }); })[0];
+			o.curs[ch] = want || (mine[0] ? mine[0].id : "");
+		});
 		return o;
 	};
 
@@ -141,19 +137,24 @@
 		var now = Date.now();
 		var r = { id: uid(), ch: ch, name: name || "", date: date || "", items: s.tpl[ch].map(function (i) { return Object.assign({}, i); }), done: {}, notes: "", c: now, u: now };
 		s.runs.unshift(r);
-		s.cur = r.id;
+		s.curs[ch] = r.id;
 		s.ch = ch;
 		return r;
 	};
-	P.run = function (s) { for (var i = 0; i < s.runs.length; i++) if (s.runs[i].id === s.cur) return s.runs[i]; return null; };
-
-	// switch a run to the other channel: its list becomes that channel's template, ticks kept where the item id matches
-	P.switchChannel = function (s, r, ch) {
-		if (!P.CHANNELS[ch] || r.ch === ch) return r;
-		var done = {};
-		r.items = s.tpl[ch].map(function (i) { if (r.done[i.id]) done[i.id] = r.done[i.id]; return Object.assign({}, i); });
-		r.done = done; r.ch = ch; r.u = Date.now(); s.ch = ch;
-		return r;
+	P.run = function (s) { for (var i = 0; i < s.runs.length; i++) if (s.runs[i].id === s.curs[s.ch]) return s.runs[i]; return null; };
+	P.open = function (s, id) { s.runs.forEach(function (r) { if (r.id === id) { s.ch = r.ch; s.curs[r.ch] = id; } }); };
+	P.next = function (r) { // first unticked step, in section order
+		var hit = null;
+		P.PHASE_IDS.forEach(function (ph) { r.items.forEach(function (i) { if (!hit && i.ph === ph && !r.done[i.id]) hit = i; }); });
+		return hit;
+	};
+	// the next scheduled stream of a tab (mes.fm/reminder/upcoming.json) that has no checklist yet -> {name, date} or null
+	P.upcoming = function (s, ch, list) {
+		var u = (Array.isArray(list) ? list : []).filter(function (x) {
+			return x && x.title && x.start && (/Math Q\/A/i.test(x.title) ? "mes" : "truth") === ch && !s.runs.some(function (r) { return r.name.trim() === String(x.title).trim(); });
+		}).sort(function (a, b) { return a.start < b.start ? -1 : 1; })[0];
+		if (!u) return null;
+		return { name: String(u.title), date: new Date(u.start).toLocaleDateString("en-CA", { timeZone: "America/Vancouver" }) };
 	};
 
 	P.progress = function (r) {
@@ -229,7 +230,9 @@
 
 	P.removeRun = function (s, id) {
 		s.runs = s.runs.filter(function (r) { return r.id !== id; });
-		if (s.cur === id) s.cur = s.runs[0] ? s.runs[0].id : "";
+		Object.keys(s.curs).forEach(function (ch) {
+			if (s.curs[ch] === id) s.curs[ch] = (s.runs.filter(function (r) { return r.ch === ch; })[0] || { id: "" }).id;
+		});
 	};
 
 	// backup = the whole state; restore merges: runs by id (newer u wins), templates if the file's is newer
@@ -247,7 +250,7 @@
 		Object.keys(P.CHANNELS).forEach(function (ch) {
 			if ((d.tu[ch] || 0) > (s.tu[ch] || 0)) { s.tpl[ch] = d.tpl[ch]; s.tu[ch] = d.tu[ch]; }
 		});
-		if (!s.cur && s.runs[0]) s.cur = s.runs[0].id;
+		Object.keys(P.CHANNELS).forEach(function (ch) { if (!s.curs[ch]) s.curs[ch] = (s.runs.filter(function (r) { return r.ch === ch; })[0] || { id: "" }).id; });
 		return { added: added, updated: updated };
 	};
 

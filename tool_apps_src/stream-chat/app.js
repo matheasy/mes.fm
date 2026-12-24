@@ -363,10 +363,10 @@
 		function check() {
 			if (g !== gen) return;
 			getJSON(OD_LIVE + chanId).then(function (j) {
-				var d = j.data || {}, ac = d.ActiveClaim && d.ActiveClaim.ClaimID;
-				if (!ac) { status(key, 'od', chan + ': no livestream, checking every 2 minutes', 'off'); later(check, 120000); return; }
+				var d = j.data || {}, pick = C.odPick(d, Date.now()), ac = pick && pick.ClaimID;
+				if (!ac) { status(key, 'od', chan + ': no livestream, checking every 2 minutes', 'off'); if (claim) { claim = null; if (ws) { ws.onclose = null; ws.close(); } } later(check, 120000); return; }
 				if (ac !== claim) { claim = ac; connect(); backfill(true); }
-				var cu = /^lbry:\/\/(.+)$/.exec((d.ActiveClaim && d.ActiveClaim.CanonicalURL) || '');
+				var cu = /^lbry:\/\/(.+)$/.exec(pick.CanonicalURL || '');
 				status(key, 'od', chan + (d.Live ? ': live' : ': scheduled stream, chat open'), 'on', cu ? 'https://odysee.com/$/popout/' + cu[1].replace(/#/g, ':') : '');
 				later(check, 180000);
 			}).catch(function (e) { status(key, 'od', chan + ': ' + e.message + ', retrying', 'err'); later(check, 30000); });
