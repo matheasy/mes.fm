@@ -40,4 +40,13 @@ ok(L.nameFrom("https://x.com/f/notes.md", "text") === "notes.md" && L.nameFrom("
   ok(pm.list.length === 4 && pm.list[3].tex === "a^2+b^2=c^2" && pm.list[0].d && pm.list[1].d && !pm.list[2].d && !pm.list[3].d, "pullMath finds 4, keeps money and code");
   ok(/\$5 and \$10/.test(pm.text) && /`\$code\$`/.test(pm.text), "pullMath leaves money and code");
   const h = T.putMath("<p>MESTEX0Z</p><p>x MESTEX3Z</p>", pm.list); ok(/^<div class="tx-tex tx-texd"/.test(h) && /<span class="tx-tex tx-texi" data-tex="a\^2\+b\^2=c\^2">/.test(h), "putMath"); ok(T.putMath("MESTEX0Z", [{ tex: "<b>", d: false }]).indexOf("<b>") < 0, "putMath escapes"); }
+{ // writing a file back the way it was found
+  ok(T.eolOf("a\r\nb\r\nc\n") === "\r\n" && T.eolOf("a\nb") === "\n" && T.eolOf("a\rb\rc") === "\r" && T.eolOf("x") === "\n", "eolOf");
+  ok(T.withEol(T.toLf("a\r\nb"), "\r\n") === "a\r\nb" && T.toLf("a\r\nb\rc\n") === "a\nb\nc\n", "line endings there and back");
+  const same = (a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b)) === 0;
+  for (const [e, s] of [["windows-1252", "“Café” – €5"], ["iso-8859-2", "Łódź"], ["windows-1251", "Привет"], ["shift_jis", "日本語 abc"], ["gbk", "中文"], ["big5", "中文"], ["euc-kr", "한국어"], ["utf-16le", "Aé😀"], ["utf-16be", "Aé😀"], ["utf-8", "é😀"]]) { const r2 = T.encode(s, e, ""); ok(r2.enc === e && T.decode(r2.bytes, e).text === s, "encode " + e); }
+  const every = Uint8Array.from({ length: 256 }, (_, i) => i); ok(same(T.encode(T.decode(every, "windows-1252").text, "windows-1252").bytes, every), "all 256 bytes of windows-1252 survive");
+  for (const b of [[0xef, 0xbb, 0xbf, 0x41], [0xff, 0xfe, 0x41, 0], [0xfe, 0xff, 0, 0x41]]) { const d = T.decode(Uint8Array.from(b)); ok(same(T.encode(d.text, d.enc, d.bom).bytes, b), "byte-order mark kept " + d.enc); }
+  ok(T.encode("héllo 日本", "windows-1252").enc === "utf-8", "falls back to utf-8");
+}
 console.log(bad ? bad + " of " + n + " checks failed" : "all " + n + " checks passed"); process.exit(bad ? 1 : 0);

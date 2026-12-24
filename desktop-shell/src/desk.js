@@ -1,0 +1,154 @@
+/* The page's side of the MES desktop shell. Loaded BEFORE the page's own scripts (build-www.py copies it to www/js).
+   It gives the page what Chrome would give it for files on the disk (showOpenFilePicker, showSaveFilePicker, showDirectoryPicker, file
+   handles that can be kept in IndexedDB), only without permission questions, so the "keep it saved to this file" code of the site
+   (main_js/cloud-files.js) works unchanged. Each app's page.js then calls MESDesk.app({...}) to connect menus, opening and closing. */
+(function () {
+	"use strict";
+	var B = window.MESDeskBridge; if (!B) return;
+	window.__mesCloudLeaving = true;   // the program asks about unsaved changes itself, not the page's "leave site?" box
+	function call(n) {
+		return B[n].apply(null, [].slice.call(arguments, 1)).then(function (r) {
+			if (r && r.error) { var e = r.name ? new DOMException(r.error, r.name) : new Error(r.error); throw e; } return r ? r.value : undefined;
+		});
+	}
+	/* ---------- file handles ---------- */
+	function Handle(kind, path, name) { this.kind = kind; this.name = name; this.deskPath = path; }
+	var P = Handle.prototype;
+	P.queryPermission = P.requestPermission = function () { return Promise.resolve("granted"); };
+	P.isSameEntry = function (o) { return o && o.deskPath ? call("same", this.deskPath, o.deskPath) : Promise.resolve(false); };
+	P.getFile = function () { return call("read", this.deskPath).then(function (r) { var f = new File([r.bytes], r.name, { lastModified: r.mtime, type: "" }); f.deskPath = r.path; return f; }); };
+	P.createWritable = function () {   // kept in memory until close(): the file on the disk is never half written
+		var path = this.deskPath, parts = [], at = 0, open = true;
+		function put(d) {
+			if (d && d.type && d.type !== "write" && !(d instanceof Blob)) { if (d.type === "seek") at = d.position; else if (d.type === "truncate" && d.size === 0) { parts = []; at = 0; } return Promise.resolve(); }
+			var pos = d && d.type === "write" ? (d.position == null ? at : d.position) : at, x = d && d.type === "write" ? d.data : d;
+			return new Response(x instanceof Blob || typeof x === "string" ? x : new Blob([x])).arrayBuffer().then(function (b) { var u = new Uint8Array(b); parts.push([pos, u]); at = pos + u.length; });
+		}
+		var q = Promise.resolve();
+		return Promise.resolve({
+			write: function (d) { q = q.then(function () { return put(d); }); return q; },
+			seek: function (n) { q = q.then(function () { at = n; }); return q; }, truncate: function (n) { q = q.then(function () { if (!n) { parts = []; at = 0; } }); return q; },
+			abort: function () { open = false; parts = []; return Promise.resolve(); },
+			close: function () { return q.then(function () { if (!open) throw new DOMException("closed", "InvalidStateError"); open = false; var n = parts.reduce(function (a, p) { return Math.max(a, p[0] + p[1].length); }, 0), out = new Uint8Array(n); parts.forEach(function (p) { out.set(p[1], p[0]); }); parts = []; return call("write", path, out); }).then(function () { }); }
+		});
+	};
+	P.getFileHandle = function (name, o) { return call("child", this.deskPath, name, "file", !!(o && o.create)).then(function (r) { return new Handle("file", r.path, r.name); }); };
+	P.getDirectoryHandle = function (name, o) { return call("child", this.deskPath, name, "dir", !!(o && o.create)).then(function (r) { return new Handle("directory", r.path, r.name); }); };
+	P.removeEntry = function (name) { return call("remove", this.deskPath, name); };
+	P.values = function () { var me = this, l = null, i = 0; return { next: function () { return (l ? Promise.resolve() : call("list", me.deskPath).then(function (x) { l = x; })).then(function () { var x = l[i++]; if (!x) return { done: true, value: undefined }; return (x.dir ? me.getDirectoryHandle(x.name) : me.getFileHandle(x.name)).then(function (h) { return { done: false, value: h }; }); }); }, [Symbol.asyncIterator]: function () { return this; } }; };
+	P.entries = function () { var v = this.values(); return { next: function () { return v.next().then(function (r) { return r.done ? r : { done: false, value: [r.value.name, r.value] }; }); }, [Symbol.asyncIterator]: function () { return this; } }; };
+	P[Symbol.asyncIterator] = P.entries;
+	function abort() { return new DOMException("The user aborted a request.", "AbortError"); }
+	window.showOpenFilePicker = function (o) { return call("pickOpen", !!(o && o.multiple)).then(function (l) { if (!l || !l.length) throw abort(); return l.map(function (x) { return new Handle("file", x.path, x.name); }); }); };
+	window.showSaveFilePicker = function (o) { return call("saveAs", (o && o.suggestedName) || "", near()).then(function (r) { if (!r) throw abort(); return new Handle("file", r.path, r.name); }); };
+	window.showDirectoryPicker = function () { return call("pickDir").then(function (r) { if (!r) throw abort(); return new Handle("directory", r.path, r.name); }); };
+	/* a handle read back from IndexedDB is a plain copy of its fields: give it its functions again */
+	(function () {
+		var d = Object.getOwnPropertyDescriptor(IDBRequest.prototype, "result");
+		Object.defineProperty(IDBRequest.prototype, "result", { configurable: true, enumerable: true, get: function () { var v = d.get.call(this); if (v && typeof v === "object" && v.deskPath && Object.getPrototypeOf(v) === Object.prototype) Object.setPrototypeOf(v, P); return v; } });
+	})();
+	window.close = function () { call("close"); };
+	window.prompt = function (t, v) { return B.prompt(t == null ? "" : String(t), v == null ? "" : String(v)); };
+	if (navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia) {
+		var gdm = navigator.mediaDevices.getDisplayMedia.bind(navigator.mediaDevices);
+		navigator.mediaDevices.getDisplayMedia = function (o) { return call("shareMode", o && o.preferCurrentTab ? "page" : "screen").catch(function () { }).then(function () { return gdm(o); }); };
+	}
+	/* ---------- light / dark: follows the computer, or View > Appearance ---------- */
+	var mq = matchMedia("(prefers-color-scheme: dark)");
+	function look() { document.documentElement.classList.toggle("dark", mq.matches); if (document.body) document.body.classList.toggle("dark-mode", mq.matches); }
+	look(); mq.addEventListener("change", look); document.addEventListener("DOMContentLoaded", look);
+	window.addEventListener("beforeprint", function () { document.documentElement.classList.remove("dark"); document.body.classList.remove("dark-mode"); }); window.addEventListener("afterprint", look);   // paper is white
+	document.addEventListener("click", function (e) { if (e.target && e.target.id === "themeToggleBtn") call("look", "toggle"); });
+
+	/* ---------- the app ---------- */
+	var A = null, C = null, busy = Promise.resolve();
+	function linkOf(d) { return d && d.__mcl && d.__mcl.p === "file" ? d.__mcl : null; }
+	function pathOf(d) { var l = linkOf(d); return l && l.ref && l.ref.deskPath || (d && d.deskPath) || ""; }
+	function near() { var d = A && A.doc(); return pathOf(d) || lastPath; }
+	var lastPath = "";
+	function api() { return window.__mesAttach || null; }   // hooks into cloud-files.js (build-www.py)
+
+	function openPath(p) {
+		var name = p.split(/[\\/]/).pop();
+		return Promise.resolve(A.isOpen ? A.isOpen(p) : null).then(function (there) {
+			if (there) return A.show(there);
+			return call("read", p).then(function (r) {
+				lastPath = p; var h = new Handle("file", r.path, r.name), T = api();
+				return Promise.resolve(A.open(r.bytes, r.name, h)).then(function (d) {
+					if (!d || !T) return;
+					var can = T.cfg.writeName ? T.cfg.writeName(r.name) : r.name;
+					d.deskPath = p;
+					if (can !== r.name) { if (A.toast) A.toast("Opened " + r.name + ". Saving will make " + can + ", because this kind of file can only be read here."); report(); return; }
+					return T.rememberHandle(h).then(function (id) { h.__mclId = id; var l = { p: "file", ref: h, hid: id, name: r.name, ver: r.mtime + ":" + r.size, at: Date.now() }; T.setL(d, l); T.paint(); if (A.linked) A.linked(d, l); report(); });
+				});
+			});
+		}).catch(function (e) { (A.toast || alert)("Could not open " + name + ": " + (e && e.message || e)); });
+	}
+	/* Save: into the file it came from, else ask where. The site's own code does both (and notices when another program changed the file) */
+	function save() {
+		var d = A.doc(), T = api(); if (!d || !T) return Promise.resolve(false);
+		return Promise.resolve(A.beforeSave ? A.beforeSave(d) : true).then(function (go) {
+			if (go === false) return false; if (go === "as") return saveAs();
+			var l = T.L(d); if (!l) return saveAs();
+			if (l.code === "conflict" || (l.remote && !T.cfg.merge)) return changedOutside(d, l);
+			l.code = null; return T.save(d, { ask: true }).then(function (ok) { report(); if (!ok && l.code === "conflict") return changedOutside(d, l); if (ok && A.toast) A.toast("Saved " + l.name); else if (!ok) return trouble(l); return ok; });
+		});
+	}
+	function changedOutside(d, l) {
+		return call("ask", { type: "warning", message: l.name + " was changed by another program", detail: "Save over it with your version, or keep both by saving yours under another name?", buttons: ["Save Mine Over It", "Save As…", "Cancel"], def: 1, cancel: 2 }).then(function (n) {
+			if (n === 2) return false; if (n === 1) { l.code = null; return saveAs(); }
+			return api().P.file.head(l.ref).then(function (v) { l.ver = v; l.remote = null; l.code = null; return api().save(d, { ask: true }); }).then(function (ok) { closeDlg(); report(); return ok; });
+		});
+	}
+	function trouble(l) {
+		closeDlg();
+		return call("ask", { type: "error", message: l.name + " was not saved", detail: (l.err || "Something went wrong.") + "\n\nYour changes are still open here.", buttons: ["Save As…", "Cancel"], cancel: 1 }).then(function (n) { return n === 0 ? saveAs() : false; });
+	}
+	function closeDlg() { var g = document.getElementById("mcl-dlg"); if (g) g.hidden = true; }
+	function saveAs() {
+		var d = A.doc(), T = api(); if (!d || !T) return Promise.resolve(false);
+		var old = T.L(d);
+		return Promise.resolve(A.saveAs ? A.saveAs(d) : T.pickSave()).then(function () { var l = T.L(d = A.doc()), ok = !!l && l !== old; if (ok) { d.deskPath = l.ref.deskPath; call("opened", d.deskPath).catch(function () { }); if (A.linked) A.linked(d, l); } report(); return ok; });
+	}
+	function dirty(d) { return !!d && (A.dirty ? A.dirty(d) : api() ? !!api().cfg.dirty(d) : false); }
+	function all() { return A.docs ? A.docs() : A.doc() ? [A.doc()] : []; }
+	function saveAll() {
+		var list = all().filter(dirty), i = 0;
+		return (function step() { if (i >= list.length) return true; var d = list[i++]; return Promise.resolve(A.show ? A.show(d) : null).then(save).then(function (ok) { return ok ? step() : false; }); })();
+	}
+	var last = "";
+	function report() {
+		if (!A) return; var d = A.doc(), docs = all();
+		var s = { name: d ? (A.nameOf ? A.nameOf(d) : d.name) || "" : "", path: pathOf(d), dirty: dirty(d), empty: A.empty ? !!A.empty() : !d, unsaved: docs.filter(dirty).map(function (x) { return x.name; }), paths: docs.map(pathOf).filter(Boolean), can: A.can ? A.can(d) : {} }, k = JSON.stringify(s);
+		if (k !== last) { last = k; B.state(s); } return s;
+	}
+	function typing() { var a = document.activeElement; return !!a && (/^(INPUT|TEXTAREA)$/.test(a.tagName) || a.isContentEditable); }
+	function editDo(c) { document.execCommand(c); }
+	var CMD = { "save": save, "save-as": saveAs, "undo": function () { editDo("undo"); }, "redo": function () { editDo("redo"); }, "print": function () { window.print(); }, "pdf": function () { var d = A.doc(), back = function (n) { window.dispatchEvent(new Event("afterprint")); return n; }; window.dispatchEvent(new Event("beforeprint")); return call("pdf", d && (A.nameOf ? A.nameOf(d) : d.name)).then(back, function (e) { back(); throw e; }).then(function (n) { if (n && A.toast) A.toast("Saved " + n); }); } };
+
+	window.MESDesk = {
+		mac: B.mac, bridge: B, run: function (c) { return Promise.resolve(CMD[c] && CMD[c]()); }, call: call, Handle: Handle, typing: typing, report: report, save: save, saveAs: saveAs, openDialog: function () { return call("open"); },
+		/* files dropped on the window: opened like a double-click when they are real files of a kind this app opens */
+		drop: function (files) {
+			var l = [].slice.call(files || []).map(function (f) { return B.pathOf(f); }).filter(Boolean); if (!l.length || !C) return false;
+			var mine = l.filter(function (p) { var e = (/\.([a-z0-9]+)$/i.exec(p) || ["", ""])[1].toLowerCase(); return C.types.some(function (t) { return t.exts.indexOf(e) >= 0; }) || (C.anyFile && (C.never || []).indexOf(e) < 0); });
+			if (mine.length !== l.length) return false;
+			mine.forEach(function (p) { busy = busy.then(function () { return call("grant", p); }).then(function () { return call("openPath", p); }).catch(function () { }); }); return true;
+		},
+		app: function (a) {
+			A = a; C = window.MESDeskApp || { types: [] }; Object.keys(a.cmd || {}).forEach(function (k) { CMD[k] = a.cmd[k]; });
+			(a.openButtons || []).forEach(function (q) { [].forEach.call(document.querySelectorAll(q), function (b) { b.addEventListener("click", function (e) { e.stopImmediatePropagation(); e.preventDefault(); call("open"); }, true); }); });
+			B.onOpen(function (list) { list.forEach(function (p) { busy = busy.then(function () { return openPath(p); }).then(report, report); }); });
+			B.onCommand(function (c) { if (CMD[c]) Promise.resolve(CMD[c]()).then(function () { setTimeout(report, 50); }, function (e) { if (A.toast) A.toast(String(e && e.message || e)); }); });
+			B.onAsk(function (what, answer) {
+				var p = what === "save-all" ? saveAll().then(function (ok) { return { ok: !!ok }; }) : what === "discard" ? Promise.resolve(A.discard ? A.discard(all().filter(dirty)) : null).then(function () { return {}; }) : what === "before-close" ? Promise.resolve(A.beforeClose ? A.beforeClose() : null).then(report) : Promise.resolve(report());
+				p.then(answer, function () { answer(null); });
+			});
+			/* keys that belong to the menu: the page must not also act on them (the menu still gets the key when the page leaves it alone) */
+			var own = new RegExp("^[" + (a.menuKeys || "sopwn") + "]$", "i");
+			window.addEventListener("keydown", function (e) { if ((B.mac ? e.metaKey && !e.ctrlKey : e.ctrlKey) && !e.altKey && own.test(e.key)) e.stopImmediatePropagation(); }, true);
+			setInterval(report, 700); ["input", "click", "keyup"].forEach(function (t) { document.addEventListener(t, function () { clearTimeout(report.t); report.t = setTimeout(report, 60); }, true); });
+			return Promise.resolve(a.start ? a.start() : null).then(function () { report(); return call("ready"); });
+		}
+	};
+})();

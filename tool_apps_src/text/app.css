@@ -123,11 +123,12 @@ body.tx-filling #compact-nav, body.tx-filling ins.adsbygoogle, body.tx-filling i
 	#tx .tx-name { flex-basis: 100%; order: 9; max-width: none; }
 	#tx .tx-stage { height: var(--mes-gh, 72vh); }
 }
+/* paper: only the text itself, black on white, every page of it (app.js drops the dark look while printing) */
 @media print {
-	body * { visibility: hidden; }
-	#tx .tx-read, #tx .tx-read *, #tx .tx-code, #tx .tx-code * { visibility: visible; }
-	#tx .tx-stage { height: auto; overflow: visible; border: 0; }
-	#tx .tx-read { position: absolute; left: 0; top: 0; box-shadow: none; margin: 0; max-width: none; }
+	*:has(#tx) > *:not(:has(#tx)):not(#tx), #tx.tx > *:not(.tx-stage) { display: none !important; }
+	html, *:has(#tx), #tx.tx, #tx.tx .tx-stage { position: static !important; display: block !important; height: auto !important; max-height: none !important; width: auto !important; max-width: none !important; margin: 0 !important; padding: 0 !important; border: 0 !important; overflow: visible !important; background: #fff !important; }
+	#tx.tx .tx-read, #tx.tx .tx-code { margin: 0 !important; padding: 0 !important; border: 0 !important; box-shadow: none !important; max-width: none !important; background: #fff !important; }
+	#tx.tx .tx-l { break-inside: avoid; }
 }
 #tx input[type="file"][hidden] { display: none !important; }
 
