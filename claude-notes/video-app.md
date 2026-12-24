@@ -1,0 +1,24 @@
+# video-app
+
+- **MES Video Editor as an app** (2026-12-24, `fm.mes.video`, web page `mes.fm/video`, notes of the page itself in `video.md`). Phones: `video-app/` (Capacitor 8, iOS 26.0+, Android 10+ = minSdk 29). Computers: `desktop-shell/apps/video/` (see `desktop-shell.md`). Everything is built from the page in `tool_apps_src/video/`: fix a fault there, rebuild the page, then the apps.
+- **Commands (phones):** `video-app/sync.sh` (www + both projects), `node video-app/test.js` (27 checks in a browser), `video-app/ios-release.sh` (archive + upload), `node ios-profile.mjs fm.mes.video` once a year (Xcode's own signing has no rights with our key), `node ios-submit.mjs --apply` (texts, pictures, build, submit), Android `./gradlew bundleRelease` (JAVA_HOME = a JDK 21). Raise `CURRENT_PROJECT_VERSION` in `ios/App/project.yml` and `versionCode` for each upload.
+- **Commands (computers):** `python3 build-www.py video`, `node apps/video/test.js [edit|formats|project]`, `./release.sh video`, `test/sandbox.sh video`, `node asc-submit.mjs video --apply`. `app.json` `build` = the build number when the same version is uploaded to Apple twice. Never rebuild www while the test runs.
+- **Store texts:** `video-app/store/texts.py` writes `store-data.json`, `listing.md` and the desktop's `listing.json`: edit only there. Pictures: `store/make-shots.py`, `desktop-shell/shots.js video`, demo project `store/demo/`.
+- **How the export works:** the page's own WebCodecs export (H.264 + AAC) + mp4-muxer, on all five systems. WebKit encodes sound (`AudioEncoder`) only from version 26: hence iOS 26.0 as the minimum. No server, no ffmpeg.
+- **Licences:** ffmpeg's core (GPL) and the eSpeak NG voices (GPL) are NOT packed in. AVI / MKV / WebM are turned into MP4 with mediabunny 1.66.8 (MPL-2.0, unchanged) + the system's decoders; what those can't read gets a plain message. Captions: transformers.js (Apache-2.0); the Whisper model is downloaded when first used. The free library (old footage, music, sounds, pictures) needs internet, says so offline, and its credit lines are kept.
+- **Traps, Android:**
+  - The page's own `<input type=file accept="video/*">` gets files from Android's photo picker that the page then can't read ("The requested file could not be read"). So `AppSave.pick()` opens the picker natively and copies the files in, the same way as shared files. The Files route through the page works.
+  - A decoded VideoFrame on a canvas vanishes when a filled path is drawn over it: `steady()` in export.js copies the frame to an ordinary canvas first.
+  - The colour of the clock and battery is forgotten when the phone is turned: `bars()` again on resize.
+- **Traps, iPhone / Safari:**
+  - AAC `decoderConfig.description` is a whole ES_Descriptor there: `plainAac()` takes out the part that belongs into the MP4, or the sound is silent in other players.
+  - `writable.write()` of an array view writes its whole buffer (exports of 16 MB zeros): `exact()` hands over exact copies.
+  - `<video preload=auto>` stays black until `load()`; focusing a `<select>` opens its list. The simulator encodes H.264 only in software, Baseline, realtime.
+- **Traps, computers:**
+  - The shell's file stream is frozen, so `exact()` wraps it instead of replacing its `write`.
+  - Apple's sandbox lets the program reopen only files chosen in Apple's own window. Those stay where they are; dropped videos are copied into the project. The test knows this (`MES_BOX=1`, set by `sandbox.sh`).
+  - "Unsaved" must survive a crash: `kv/projdirty`, written by `apps/video/page.js`; it also copes with a page that restored the project before that script ran.
+- **Projects:** phones keep them in the app (videos copied into its private storage, `in-*`; exports `out-*`), the list is in IndexedDB `mes-video-projects`. Computers save `.mesvideo` files that point to the videos.
+- **Tested 2026-12-24:** Mac program 23 + 30 + 17 checks, again in Apple's sandbox; iPhone Air simulator and Android emulator by hand with the exported files checked (picture, sound, length). NOT tried: a real iPhone or Android phone, a real Windows computer, Save to Files on iPhone to its end, the iPad app in the simulator (only the page at iPad sizes).
+- **Ids and state (2026-12-24):** App Store 6851840033 "MES Video Editor: Cut & Join" (iPhone, iPad 1.0 build 1 and Mac 1.0.0 build 1.0.1: waiting for review, released automatically). GitHub release `video-v1.0.0`. Google Play and Microsoft: not created yet. After approval: store links on the cards (`mobile-apps.html` #video, `mes.fm/video/desktop.json` + `build_desktop_apps.py`, `android-testers.js`) and `apps/latest.json`.
+- **Signing:** `~/keystores/video-release.jks` + `video-keystore.properties.bak`; git-ignored copies `video-app/android/keystore.properties` and `desktop-shell/apps/video/store.provisionprofile`.

@@ -11,7 +11,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `animal-personality.md`: Animal Personality test
 - `app-screenshots.md`: MES App Store Screenshot Maker
 - `ascii.md`: MES ASCII Camera
-- `audio.md`: Audio Editor in 9 more languages; MES Audio Editor + shared noise removal; Audio Editor round 2
+- `audio.md`: Audio Editor in 9 more languages; MES Audio Editor + shared noise removal; Audio Editor round 2; Sessions per tab, desktop app
 - `avatar.md`: MES Avatar; Source; Kit contract; Children use this; Landsnip; Save; Photo guess is approximate; Traps; Rounded look, floating boxes, map and walking; 3D look; The working sheets are kept in plain memory; It costs 10 to 30 times the old flat drawing; Floating boxes; Village moving; Fill window / Ful...
 - `backgammon.md`: Backgammon
 - `bible.md`: MES Bible
@@ -46,8 +46,9 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `days-between-dates-calculator.md`: Days Between Dates
 - `debt-clock.md`: MES Debt Clock
 - `define.md`: MES Dictionary
+- `desktop-shell.md`: One shell for all MES desktop apps; Pages; Files; Stores; Traps; Tests; 1.0.1; MES Audio; Partner Center; MES Video Editor; Big files into GitHub / Partner Center / Play in the browser
 - `djw.md`: Dr. Judy Wood Columbia emails; Dr. Judy Wood hub
-- `docx.md`: MES Word Viewer; MES Docx phone app
+- `docx.md`: MES Word Viewer; Fonts; MES Docx phone app
 - `double-pendulum.md`: Double Pendulum
 - `draw.md`: MES Draw
 - `droplet.md`: MES Droplet; Share my score on Hive
@@ -239,7 +240,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `stream-chat.md`: MES Stream Chat
 - `stream-prep.md`: MES Stream Prep; Simpler, with a Math Q/A tab
 - `telegram.md`: MES Telegram Archive
-- `text.md`: MES Text Viewer + file hand-offs; MES Text phone app
+- `text.md`: MES Text Viewer + file hand-offs; Line numbers; Preview switch on narrow windows; MES Text phone app
 - `time-dilation.md`: Time Dilation Explained; Time Dilation Simulator; Spacetime tab
 - `timer.md`: Timer family
 - `translate.md`: MES Translate + Image to Text; Translate / Image to Text round 2 + shared photo editor; Translate round 3
@@ -247,7 +248,8 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `typing-test.md`: Voice Typing Test; Transcription Typing Test
 - `upscale.md`: MES Upscale
 - `vatcalculator.md`: VAT Calculator 2.0
-- `video.md`: Free old footage; No floating light / dark button; Zoom buttons in the bar under the preview; Playhead line; Your own sections; Corner resize keeps the opposite corner; Video Editor: source times, project file, cloud + media folder; Video Editor: cursor effects + auto zoom on clicks; Video Editor: s...
+- `video-app.md`: MES Video Editor as an app; Commands (phones); Commands (computers); Store texts; How the export works; Licences; Traps, Android; Traps, iPhone / Safari; Traps, computers; Projects; Tested 2026-12-24; Ids and state; Signing
+- `video.md`: Apps; Free old footage; No floating light / dark button; Zoom buttons in the bar under the preview; Playhead line; Your own sections; Corner resize keeps the opposite corner; Video Editor: source times, project file, cloud + media folder; Video Editor: cursor effects + auto zoom on clicks; Video Edi...
 - `watch.md`: MES Watch: Your YouTube playlists; Watch: 3Speak titles + captions; Watch: X videos in the own player; Time-left pill can be moved
 - `weather-and-moon.md`: mes.fm/moon alignment pass; Moon Weather + Tonight's Moon; Moon page tables + interactive "Reading the Sky"; MES Weather; Sky pages strip, weather layout, seasons on /moon; /moon weather from MET Norway, air quality from FMI SILAM; One Earth, not two, on the orbit pictures
 - `workout-planner.md`: Workout Planner
