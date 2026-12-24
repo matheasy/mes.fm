@@ -37,7 +37,8 @@
 	// ---- light / dark: follows the phone unless chosen in the menu ----
 	var mq = window.matchMedia && matchMedia("(prefers-color-scheme: dark)"), LOOK = "mes-app:look";
 	function look() { try { return localStorage.getItem(LOOK) || "auto"; } catch (e) { return "auto"; } }
-	function paintLook() { var l = look(), d = l === "dark" || (l === "auto" && !!(mq && mq.matches)); if (document.body.classList.contains("dark-mode") !== d) { document.body.classList.toggle("dark-mode", d); nudge(); } var s = document.getElementById("app-look"); if (s) s.value = l; }
+	var barsNow = "";
+	function paintLook() { var l = look(), d = l === "dark" || (l === "auto" && !!(mq && mq.matches)); if (P && P.bars && barsNow !== l + d) { barsNow = l + d; P.bars({ look: l, dark: d }).catch(function () { }); } if (document.body.classList.contains("dark-mode") !== d) { document.body.classList.toggle("dark-mode", d); nudge(); } var s = document.getElementById("app-look"); if (s) s.value = l; }
 	if (mq && mq.addEventListener) mq.addEventListener("change", paintLook);
 
 	// ---- saving ----

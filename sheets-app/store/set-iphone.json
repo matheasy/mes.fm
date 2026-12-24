@@ -1,0 +1,40 @@
+{
+ "name": "MES Sheets",
+ "sizes": [
+  "ios69"
+ ],
+ "style": {
+  "bg": "grad",
+  "frame": "iphone",
+  "autoBrand": false,
+  "brand": "#217346",
+  "bold": 800,
+  "statusBar": true
+ },
+ "slides": [
+  {
+   "file": "raw/iphone-1.png",
+   "head": "Your spreadsheets anywhere",
+   "sub": "Open, edit and save",
+   "layout": "top"
+  },
+  {
+   "file": "raw/iphone-2.png",
+   "head": "Charts from your numbers",
+   "sub": "Column, line, pie and more",
+   "layout": "top"
+  },
+  {
+   "file": "raw/iphone-3.png",
+   "head": "Save it the way you need",
+   "sub": ".xlsx, .ods or .csv",
+   "layout": "top"
+  },
+  {
+   "file": "raw/iphone-4.png",
+   "head": "Easy on the eyes at night",
+   "sub": "No ads, no account",
+   "layout": "top"
+  }
+ ]
+}

@@ -1,0 +1,40 @@
+{
+ "name": "MES Text",
+ "sizes": [
+  "ipad13"
+ ],
+ "style": {
+  "bg": "grad",
+  "frame": "tablet",
+  "autoBrand": false,
+  "brand": "#0f766e",
+  "bold": 800,
+  "statusBar": false
+ },
+ "slides": [
+  {
+   "file": "raw/ipad-1.png",
+   "head": "Text files, easy to read",
+   "sub": "Markdown, RTF, logs and more",
+   "layout": "top"
+  },
+  {
+   "file": "raw/ipad-2.png",
+   "head": "Code in colour",
+   "sub": "With line numbers",
+   "layout": "top"
+  },
+  {
+   "file": "raw/ipad-3.png",
+   "head": "Write and see the result",
+   "sub": "Live preview",
+   "layout": "top"
+  },
+  {
+   "file": "raw/ipad-4.png",
+   "head": "Dark at night",
+   "sub": "No ads, no account",
+   "layout": "top"
+  }
+ ]
+}

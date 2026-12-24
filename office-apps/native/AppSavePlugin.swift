@@ -18,7 +18,8 @@ public class AppSavePlugin: CAPPlugin, CAPBridgedPlugin, WKNavigationDelegate, U
         CAPPluginMethod(name: "saveBegin", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "saveChunk", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "saveEnd", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "takeOpened", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "takeOpened", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "bars", returnType: CAPPluginReturnPromise)
     ]
     private var outURL: URL?
     private var printView: WKWebView?      // kept while the print window reads from it
@@ -28,6 +29,15 @@ public class AppSavePlugin: CAPPlugin, CAPBridgedPlugin, WKNavigationDelegate, U
     override public func load() {
         NotificationCenter.default.addObserver(forName: OpenedFiles.note, object: nil, queue: .main) { [weak self] _ in
             self?.notifyListeners("opened", data: [:])
+        }
+    }
+
+    /// Light or dark chosen in the menu also counts for the clock at the top, the keyboard and the save window.
+    @objc func bars(_ call: CAPPluginCall) {
+        let look = call.getString("look") ?? "auto"
+        DispatchQueue.main.async {
+            self.bridge?.viewController?.view.window?.overrideUserInterfaceStyle = look == "dark" ? .dark : look == "light" ? .light : .unspecified
+            call.resolve()
         }
     }
 

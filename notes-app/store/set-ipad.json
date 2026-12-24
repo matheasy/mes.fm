@@ -1,0 +1,40 @@
+{
+ "name": "MES Notes",
+ "sizes": [
+  "ipad13"
+ ],
+ "style": {
+  "bg": "grad",
+  "frame": "tablet",
+  "autoBrand": false,
+  "brand": "#6d3fc4",
+  "bold": 800,
+  "statusBar": false
+ },
+ "slides": [
+  {
+   "file": "raw/ipad-1.png",
+   "head": "Write, draw and type",
+   "sub": "All on the same page",
+   "layout": "top"
+  },
+  {
+   "file": "raw/ipad-2.png",
+   "head": "Mark up pictures and PDFs",
+   "sub": "With a finger or a pen",
+   "layout": "top"
+  },
+  {
+   "file": "raw/ipad-3.png",
+   "head": "Notebooks and sections",
+   "sub": "With search over everything",
+   "layout": "top"
+  },
+  {
+   "file": "raw/ipad-4.png",
+   "head": "Equations and dark mode",
+   "sub": "Plain, lined or squared paper",
+   "layout": "top"
+  }
+ ]
+}

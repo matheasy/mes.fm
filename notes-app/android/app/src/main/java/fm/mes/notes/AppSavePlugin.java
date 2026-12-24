@@ -21,6 +21,8 @@ import android.webkit.WebViewClient;
 
 import androidx.activity.result.ActivityResult;
 import androidx.core.content.FileProvider;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
@@ -117,6 +119,17 @@ public class AppSavePlugin extends Plugin {
         byte[] b = new byte[65536];
         int n;
         while ((n = in.read(b)) > 0) os.write(b, 0, n);
+    }
+
+    /** the clock and battery at the top: light on a dark page, dark on a light one (the activity is not restarted when night mode changes) */
+    @PluginMethod
+    public void bars(PluginCall call) {
+        boolean dark = Boolean.TRUE.equals(call.getBoolean("dark", false));
+        getActivity().runOnUiThread(() -> {
+            WindowInsetsControllerCompat c = WindowCompat.getInsetsController(getActivity().getWindow(), getActivity().getWindow().getDecorView());
+            c.setAppearanceLightStatusBars(!dark); c.setAppearanceLightNavigationBars(!dark);
+            call.resolve();
+        });
     }
 
     @PluginMethod

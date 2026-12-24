@@ -36,7 +36,11 @@
     { k: 'brickbuilder', name: 'Brick Builder', bundle: 'fm.mes.brickbuilder', ios: '6848490759', android: 'fm.mes.brickbuilder', title: /brick builder/i, web: '/brick-builder' },
     { k: 'landsnip', name: 'Landsnip', bundle: 'fm.mes.landsnip', ios: '6851357290', android: 'fm.mes.landsnip', title: /landsnip/i, web: '/landsnip' },
     { k: 'avatar', name: 'Avatar', bundle: 'fm.mes.avatar', ios: '6851374973', android: 'fm.mes.avatar', title: /mes avatar/i, web: '/avatar' },
-    { k: 'dyeburst', name: 'Bubble Burst', bundle: 'fm.mes.dyeburst', ios: '6850784010', android: 'fm.mes.dyeburst', title: /dyeburst|bubble burst/i, web: '/dyeburst' }
+    { k: 'dyeburst', name: 'Bubble Burst', bundle: 'fm.mes.dyeburst', ios: '6850784010', android: 'fm.mes.dyeburst', title: /dyeburst|bubble burst/i, web: '/dyeburst' },
+    { k: 'notes', name: 'Notes', bundle: 'fm.mes.notes', ios: '6851542052', android: 'fm.mes.notes', title: /mes notes/i, web: '/notes' },
+    { k: 'sheets', name: 'Sheets', bundle: 'fm.mes.sheets', ios: '6851542807', android: 'fm.mes.sheets', title: /mes sheets/i, web: '/excel' },
+    { k: 'docx', name: 'Docx', bundle: 'fm.mes.docx', ios: '6851543192', android: 'fm.mes.docx', title: /mes docx/i, web: '/docx' },
+    { k: 'text', name: 'Text', bundle: 'fm.mes.text', ios: '6851542766', android: 'fm.mes.text', title: /mes text/i, web: '/text' }
   ];
   I.appByKey = function (k) { for (var i = 0; i < I.APPS.length; i++) if (I.APPS[i].k === k) return I.APPS[i]; return null; };
 
