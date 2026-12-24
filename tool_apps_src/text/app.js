@@ -136,7 +136,7 @@
 	function purify(html, keepStyle) {
 		return window.DOMPurify.sanitize(html, { FORBID_TAGS: ["style", "link", "meta", "base", "form", "input", "button", "textarea", "select", "iframe", "object", "embed", "script"], FORBID_ATTR: keepStyle ? [] : ["style", "class", "id"], ALLOW_DATA_ATTR: false });
 	}
-	function fixLinks(el) { el.querySelectorAll("a[href]").forEach(function (a) { if (/^\s*javascript:/i.test(a.getAttribute("href"))) a.removeAttribute("href"); else if (!/^#/.test(a.getAttribute("href"))) { a.target = "_blank"; a.rel = "noopener nofollow ugc"; } }); }
+	function fixLinks(el) { el.querySelectorAll("li").forEach(function (li) { if (/^\s*[☑☐]/.test(li.textContent)) li.style.listStyle = "none"; }); el.querySelectorAll("a[href]").forEach(function (a) { if (/^\s*javascript:/i.test(a.getAttribute("href"))) a.removeAttribute("href"); else if (!/^#/.test(a.getAttribute("href"))) { a.target = "_blank"; a.rel = "noopener nofollow ugc"; } }); }
 	function renderRead(my) {
 		var k = D.info.kind, t = D.text;
 		if (k === "md" || k === "html") {
@@ -144,7 +144,7 @@
 			return Promise.all([loadScript(LIB.purify), k === "md" ? loadScript(LIB.marked) : null]).then(function () {
 				if (my !== renderGen) return;
 				var pm = k === "md" ? T.pullMath(t) : null;
-				var html = k === "md" ? window.marked.parse(pm.text, { gfm: true, breaks: false }) : t.replace(/^[\s\S]*?<body[^>]*>/i, "").replace(/<\/body>[\s\S]*$/i, "");
+				var html = k === "md" ? window.marked.parse(pm.text, { gfm: true, breaks: false }).replace(/<li>(\s*(?:<p>)?)<input\b[^>]*type="checkbox"[^>]*>/g, function (m, p) { return "<li>" + p + (/\bchecked\b/.test(m) ? "☑ " : "☐ "); }) : t.replace(/^[\s\S]*?<body[^>]*>/i, "").replace(/<\/body>[\s\S]*$/i, "");
 				html = purify(html); if (pm && pm.list.length) html = T.putMath(html, pm.list);
 				readV.innerHTML = html; fixLinks(readV);
 				if (pm && pm.list.length) typesetTex(readV, my);
@@ -203,6 +203,7 @@
 	function addLines(n) {
 		var old = codeV.querySelector(".tx-moreb"); if (old) old.remove();
 		var end = Math.min(codeLines.length, codeShown + (n || BATCH)), out = [];
+		codeV.style.setProperty("--nd", String(codeLines.length).length + "ch");   // every number column as wide as the longest number
 		for (var i = codeShown; i < end; i++) out.push('<div class="tx-l"><span class="tx-n">' + (i + 1) + '</span><span class="tx-c">' + (codeLines[i] || " ") + "</span></div>");
 		codeV.insertAdjacentHTML("beforeend", out.join("")); codeShown = end;
 		findLinesAdded();

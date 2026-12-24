@@ -23,7 +23,10 @@ function box(w, o) {
 	return w ? dialog.showMessageBox(w, o) : dialog.showMessageBox(o);
 }
 let quitting = false, wins = [], early = C.filesFromArgv(process.argv.slice(app.isPackaged ? 0 : 1), process.cwd(), CFG);
-if (!app.requestSingleInstanceLock({ files: early })) app.exit(0);
+/* App Store version: after a crash a leftover lock in the sandbox's temporary folder makes the first try fail (and removes it): ask once more */
+let lock = app.requestSingleInstanceLock({ files: early });
+if (!lock && process.mas && !fs.existsSync(path.join(app.getPath("temp"), "S"))) lock = app.requestSingleInstanceLock({ files: early });
+if (!lock) app.exit(0);
 app.on("second-instance", (e, argv, cwd, data) => { const f = (data && data.files) || C.filesFromArgv(argv, cwd, CFG); if (f.length) openPaths(f); else if (CFG.docs === "windows") newWindow(); showMain(); });
 app.on("open-file", (e, p) => { e.preventDefault(); if (app.isReady()) { openPaths([p]); showMain(); } else early.push(p); });
 
@@ -240,7 +243,7 @@ function media() {
 	if (CFG.network) ses.webRequest.onBeforeSendHeaders({ urls: ["https://www.youtube-nocookie.com/*", "https://www.youtube.com/*", "https://player.vimeo.com/*"] }, (d, cb) => { const h = d.requestHeaders; if (!h.Referer) h.Referer = CFG.web; cb({ requestHeaders: h }); });
 	if (!CFG.media) return;
 	ses.setDisplayMediaRequestHandler(async (req, cb) => {
-		if (shareMode === "page") return cb({ video: req.frame });
+		if (shareMode === "page") return cb(Object.assign({ video: req.frame }, req.audioRequested ? { audio: req.frame } : {}));
 		try { const s = await pickSource(recOf(BrowserWindow.fromWebContents(require("electron").webContents.fromFrame(req.frame)))); if (!s) return cb({}); cb(Object.assign({ video: s }, req.audioRequested && IS_WIN ? { audio: "loopback" } : {})); } catch (e) { cb({}); }
 	});
 }

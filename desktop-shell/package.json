@@ -9,7 +9,7 @@
   "scripts": {
     "start": "electron .",
     "test": "node test/core-tests.js",
-    "test:app": "node test/app-test.js"
+    "test:app": "node test/apps.js"
   },
   "devDependencies": {
     "electron": "^45.7.0",

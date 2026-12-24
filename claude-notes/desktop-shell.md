@@ -1,0 +1,13 @@
+# desktop-shell
+
+- **One shell for all MES desktop apps** (2026-12-24, `desktop-shell/`, commands in its README.md). First four: MES Text, MES Docx, MES Sheets (/excel), MES Notes. `pdf-desktop/`, `screenshot-desktop/`, `gallery-desktop/` are older and separate on purpose.
+- **Pages:** `build-www.py <app>` copies the built web page, drops header / ads / tracking, makes it offline and applies the `(old, new)` text changes in `apps/<id>/build.py`. A change whose old text is gone stops the build ("?" as third item = optional). Never edit `out/<app>/www`. Fix a bug in `tool_apps_src/<slug>/` so the page and the app both get it.
+- **Files:** the pages already keep a document linked to a file through `main_js/cloud-files.js`; the shell gives it file handles that go through IPC. Only paths the person picked (dialog, double click, drop, recent list) are readable. `app.json` `docs`: `"windows"` (Text: one window per file), `"tabs"` (Docx, Sheets), `"library"` (Notes: no documents, one store, plus an optional file). `alsoOpen` = types it reads but does not register as its own.
+- **Stores:** one App Store record per app for iPhone and Mac with the same bundle id `fm.mes.<app>`; the iPhone app's session owns name, subtitle, category, price, countries, and its iOS version. `asc-submit.mjs` only touches the macOS version. The name "MES Notes" is taken in the Microsoft Store: it is reserved there as "MES Notes: Write & Record" (`msName`, and identity `MathEasySolutions.MESNotesWriteRecord`); the program itself is still "MES Notes".
+- **Traps:**
+  - After a crash the sandboxed Mac app refused to start once: Chromium's leftover single-instance lock can't be checked in the sandbox. `main.js` asks a second time under `process.mas`. The three older desktop apps probably have the same flaw.
+  - `release.sh`: a leftover 7-Zip of an earlier run gives a broken, tiny installer, so the script refuses one under 60 MB. Never run the same app's build twice at once.
+  - The site's reset paints elements `#333`; the shell's base CSS makes them inherit, or tables are unreadable in dark mode.
+  - Notes: page recording films `req.frame` (video and, on request, the page's sound). A Mac can't give the sound of other programs, so the text says so there.
+  - Three of the four apps have no network permission in Apple's sandbox. Notes has it (web videos, pictures by address, Google Fonts).
+- **Tests:** `npm test` (pure parts), `node test/apps.js` (the real program, driven through the debugging port), `test/sandbox.sh <app>` (the App Store build, re-signed for this Mac, inside the sandbox, with a crash in between). Nothing was tried on a real Windows computer.

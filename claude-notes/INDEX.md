@@ -45,8 +45,9 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `days-between-dates-calculator.md`: Days Between Dates
 - `debt-clock.md`: MES Debt Clock
 - `define.md`: MES Dictionary
+- `desktop-shell.md`: One shell for all MES desktop apps; Pages; Files; Stores; Traps; Tests
 - `djw.md`: Dr. Judy Wood Columbia emails; Dr. Judy Wood hub
-- `docx.md`: MES Word Viewer
+- `docx.md`: MES Word Viewer; Fonts
 - `double-pendulum.md`: Double Pendulum
 - `draw.md`: MES Draw
 - `droplet.md`: MES Droplet; Share my score on Hive
@@ -236,7 +237,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `stream-chat.md`: MES Stream Chat
 - `stream-prep.md`: MES Stream Prep; Simpler, with a Math Q/A tab
 - `telegram.md`: MES Telegram Archive
-- `text.md`: MES Text Viewer + file hand-offs
+- `text.md`: MES Text Viewer + file hand-offs; Line numbers
 - `time-dilation.md`: Time Dilation Explained; Time Dilation Simulator; Spacetime tab
 - `timer.md`: Timer family
 - `translate.md`: MES Translate + Image to Text; Translate / Image to Text round 2 + shared photo editor; Translate round 3

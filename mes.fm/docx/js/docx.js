@@ -926,7 +926,24 @@ var MESDocx = (function () {
 		":host(.is-dark) [data-dxw]>section img,:host(.is-dark) [data-dxw]>section svg,:host(.is-dark) [data-dxw]>section canvas{filter:invert(1) hue-rotate(180deg)}" +
 		"::highlight(mes-find){background-color:rgba(253,214,40,.6);color:#000}::highlight(mes-find-cur){background-color:#f97316;color:#fff}" +
 		"a[href]{cursor:pointer}";
+	/* Word's own fonts are missing on most Macs and phones, and the page then fell back to Times. A font that is not installed gets a stand-in of
+	   the same kind, scaled to about the same width, so lines and pages break nearly where Word breaks them. */
+	var standIns = null;
+	function fontStandIns() {
+		if (standIns !== null) return standIns;
+		var cx = document.createElement("canvas").getContext("2d"), probe = "mmmmmmmmmmlliWQ@#0123";
+		function has(n) { return ["monospace", "serif"].every(function (g) { cx.font = "40px " + g; var b = cx.measureText(probe).width; cx.font = "40px '" + n + "', " + g; return Math.abs(cx.measureText(probe).width - b) > 0.5; }); }
+		var ST = ["", " Bold", " Italic", " Bold Italic"], PS = ["", "-Bold", "-Italic", "-BoldItalic"], out = "";
+		function loc(f, i) { return f === "Arial" ? ["Arial" + ST[i], "Arial" + ["MT", "-BoldMT", "-ItalicMT", "-BoldItalicMT"][i]] : f === "Roboto" || f === "Noto Serif" || f === "Menlo" ? [f + (ST[i] || " Regular"), f.replace(" ", "") + (PS[i] || "-Regular"), f + ST[i]] : [f + ST[i], f.replace(/ /g, "") + PS[i]]; }
+		[["Calibri", "Carlito", ["Arial", "Roboto"], 90], ["Calibri Light", "Carlito", ["Arial", "Roboto"], 90], ["Aptos", "", ["Arial", "Roboto"], 97], ["Aptos Display", "", ["Arial", "Roboto"], 95], ["Candara", "", ["Arial", "Roboto"], 93], ["Corbel", "", ["Arial", "Roboto"], 93], ["Segoe UI", "", ["Arial", "Roboto"], 97], ["Cambria", "Caladea", ["Times New Roman", "Noto Serif"], 105], ["Constantia", "", ["Times New Roman", "Noto Serif"], 105], ["Consolas", "Inconsolata", ["Menlo", "Roboto Mono"], 91]].forEach(function (x) {
+			if (has(x[0])) return; var twin = x[1] && has(x[1]), from = twin ? [x[1]] : x[2];
+			for (var i = 0; i < 4; i++) out += "@font-face{font-family:'" + x[0] + "';font-weight:" + (i & 1 ? 700 : 400) + ";font-style:" + (i > 1 ? "italic" : "normal") + ";" + (twin ? "" : "size-adjust:" + x[3] + "%;") + "src:" + from.reduce(function (a, f) { return a.concat(loc(f, i)); }, []).map(function (n) { return "local('" + n + "')"; }).join(",") + "}";
+		});
+		if (out) { var st = document.createElement("style"); st.textContent = out; document.head.insertBefore(st, document.head.firstChild); }
+		return (standIns = out);
+	}
 	function renderView(d) {
+		fontStandIns();
 		var bytes = d.src === "edited" ? d.editedBytes : d.bytes;
 		if (!bytes) { refreshUi(); return Promise.resolve(); }
 		if (!d.host) {
@@ -1538,7 +1555,7 @@ var MESDocx = (function () {
 			var sty = d.shadow.querySelector(".sty").innerHTML, body = r.innerHTML;
 			html = sty + "<style>@page{size:" + (ps.w / 1440) + "in " + (ps.h / 1440) + "in;margin:0}html,body{margin:0;padding:0;background:#fff}[data-dxw]{background:none!important;padding:0!important;display:block!important;zoom:1!important}[data-dxw]>section{box-shadow:none!important;margin:0 auto!important;break-after:page;page-break-after:always}[data-dxw]>section:last-child{break-after:auto;page-break-after:auto}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style>" + body;
 		}
-		return html;
+		return "<style>" + fontStandIns() + "</style>" + html;
 	}
 	function printDoc() {
 		if (!cur) { toast("Open a document first."); return; }

@@ -7,7 +7,16 @@ export APPLE_API_KEY=$K APPLE_API_KEY_ID=PAZX29S7Z3 APPLE_API_ISSUER=$I ELECTRON
 python3 build-www.py $MES_APP
 EB=(node_modules/.bin/electron-builder --config electron-builder.config.js --publish never)
 mac() { $EB --mac --arm64 --x64; for d in $O/dist/*.dmg; do ( xcrun notarytool submit $d --key $K --key-id PAZX29S7Z3 --issuer $I --wait | tail -3; xcrun stapler staple $d ) & done; wait; }
-win() { $EB --win --x64; python3.14 build-msix.py $MES_APP; }
+win() { $EB --win --x64; [[ $(stat -f %z $O/dist/*Setup*.exe) -gt 60000000 ]] || { echo 'the installer is too small'; return 1; }; python3.14 build-msix.py $MES_APP; }
 mas() { $EB --mac mas --universal; }
-typeset -A P; for t in $@; do ( set -e; $t ) > $O/$t.log 2>&1 & P[$t]=$!; [[ $t = mac ]] && sleep 1; done
-bad=0; for t in ${(k)P}; do wait $P[$t] && echo "$t: done" || { echo "$t: FAILED (see desktop-shell/$O/$t.log)"; tail -5 $O/$t.log; bad=1; }; done; ls -la $O/dist | grep -E 'dmg$|exe$|msix$'; ls $O/dist/mas-universal/*.pkg 2>/dev/null; exit $bad
+names=() pids=()
+for t in $@; do
+	( set -e; $t ) > $O/$t.log 2>&1 &
+	pids+=(${!}) names+=($t); [[ $t = mac ]] && sleep 1
+done
+bad=0
+for i in {1..$#pids}; do
+	t=$names[$i]
+	if wait $pids[$i]; then echo "$t: done"; else echo "$t: FAILED (see desktop-shell/$O/$t.log)"; tail -5 $O/$t.log; bad=1; fi
+done
+ls -la $O/dist | grep -E 'dmg$|exe$|msix$' || true; ls $O/dist/mas-universal/*.pkg 2>/dev/null || true; exit $bad

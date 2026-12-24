@@ -13,6 +13,7 @@ HTML = [
     ("(in this browser only)", "(in this app only)"),
 ]
 JS = [
+    ("edited, not downloaded yet", "not saved yet"),
     ('app.classList.remove("is-over"); addFiles(', 'app.classList.remove("is-over"); if (window.MESDesk && MESDesk.drop(e.dataTransfer.files)) return; addFiles('),
     ('if (d.dirty && !confirm("Close " + d.name + "? Your edits have not been downloaded.")) return;', 'if (!d.goAway && window.MESDesk) { MESDesk.closeTab(d); return; }'),
     ('app: "docx", folder:', 'autoSwitch: false, app: "docx", folder:'),

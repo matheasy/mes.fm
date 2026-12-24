@@ -1,7 +1,7 @@
 {
  "id": "notes", "appId": "fm.mes.notes", "name": "MES Notes", "file": "MES-Notes", "version": "1.0.0", "web": "https://mes.fm/notes",
  "desc": "A notebook to type and write in with a pen, with pictures, equations, PDFs and recording.",
- "category": "public.app-category.productivity", "msIdentity": "MathEasySolutions.MESNotes",
+ "category": "public.app-category.productivity", "msIdentity": "MathEasySolutions.MESNotesWriteRecord", "msName": "MES Notes: Write & Record",
  "plural": "notes", "docs": "library", "defExt": "mesnotes", "writes": ["mesnotes"], "anyFile": false, "spellcheck": true, "network": true,
  "media": {"mic": "MES Notes records your voice when you record a lesson.", "cam": "MES Notes shows your camera in a small circle when you turn that on for a recording."},
  "types": [

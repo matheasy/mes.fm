@@ -1,0 +1,28 @@
+{
+ "asc": "6851542766",
+ "ms": "9PL44R8DKSR8",
+ "web": "text",
+ "short": "Open, read and edit text, Markdown and code files. Free, offline, no account.",
+ "keywords": "txt,markdown,md,rtf,json,code,log,viewer,editor,reader,notepad,plain,csv,html,syntax,xml,yaml",
+ "ms_keywords": [
+  "text editor",
+  "markdown",
+  "txt",
+  "notepad",
+  "code viewer",
+  "csv",
+  "log"
+ ],
+ "desc": "MES Text opens your text files with a double-click, shows them nicely laid out, and saves your changes into the same file.\n\nREAD\n• Reading view: Markdown, RTF and web pages with their headings, tables, check lists and pictures. CSV files as a table.\n• Code view: the raw text with line numbers and colours for many languages.\n• Find with a list of all results, jump to a line, change the text size, light or dark.\n• Read aloud, with each word highlighted.\n\nWRITE\n• Edit and press Save: the same file is written, with its own line ends and encoding.\n• AutoSave, if you want it.\n• Closing a window never loses work: you are asked first.\n\nLIKE A REAL PROGRAM\n• Every file has its own window (or tab, on a Mac).\n• Recent files, native menus and the usual shortcuts.\n• Print, or save as a PDF.\n\nOpens .txt, .md, .rtf, .log, .csv, .json, .xml, .yaml, .html, .srt and most code files (.js, .py, .css, .java, .c, .swift and more).\n\nPrivate by design: everything happens on your computer. Your files are never uploaded. Works offline. No account, no ads, no tracking.\n\nMade by MES (Math Easy Solutions). The same tool works in any browser at mes.fm/text.",
+ "features": [
+  "Markdown, RTF and web pages in a clean reading view",
+  "Code view with line numbers and colours",
+  "Saves into the same file, with its line ends and encoding",
+  "CSV files as a table",
+  "Find with a list of all results",
+  "Read aloud",
+  "Print or save as PDF",
+  "Works offline, no account"
+ ],
+ "review": "Free, by Math Easy Solutions (mes.fm). No account, no ads, no purchases, no sign-in.\n\nHow to try it:\n1. File > New File, type a few words, press Save (Cmd+S) and pick a place. Type more and press Save again: it goes into the same file.\n2. File > Open (or right-click a text file in Finder > Open With > MES Text). Each file has its own window.\n3. Switch between Reading and Code at the top. Edit > Find searches.\n\nNothing is sent anywhere: the app has no network permission."
+}

@@ -1,0 +1,28 @@
+{
+ "asc": "6851542052",
+ "ms": "9MT4VHR0RNBR",
+ "web": "notes",
+ "short": "A notebook to type, write by hand and record lessons in. Free, offline, no account.",
+ "keywords": "notebook,handwriting,pen,tablet,sketch,annotate,pdf,journal,study,math,equation,lesson,screen,memo",
+ "ms_keywords": [
+  "notebook",
+  "handwriting",
+  "pen notes",
+  "lesson recorder",
+  "math notes",
+  "annotate pdf",
+  "study"
+ ],
+ "desc": "MES Notes is a notebook for typing, writing by hand and drawing on the same page, and for recording lessons.\n\nWRITE ANYWHERE\n• Click anywhere on the page and type. Move and resize every box.\n• Write with a pen tablet, a touch screen or the mouse. Pressure makes lines thicker.\n• Five pens you set up yourself, a highlighter, an eraser, a lasso and a laser pointer that fades.\n\nPUT ANYTHING ON THE PAGE\n• Pictures, video files, web videos and links.\n• PDF pages to write on.\n• Equations written in LaTeX.\n• Copy the text out of a picture.\n\nRECORD LESSONS\n• Film the page while you write and talk, with your microphone and, if you like, your camera in a small circle. Or record a screen or window.\n• Pause, mark sections, and save the video as MP4.\n\nKEEP IT TIDY AND SAFE\n• Notebooks, coloured sections and pages, with search over all of them.\n• Everything is saved as you write. Earlier versions of each page, and a trash that keeps deleted pages for 30 days.\n• Keep all notes in a file too, for example in a cloud folder of your own, so your other computers and mes.fm/notes open the same notebook.\n• A backup folder with one copy for each day of the week.\n• Print a page, or save it as a PDF or web page.\n\nPrivate by design: everything happens on your computer. Your files are never uploaded. Works offline. No account, no ads, no tracking.\n\nMade by MES (Math Easy Solutions). The same tool works in any browser at mes.fm/notes.",
+ "features": [
+  "Type, write and draw on the same page",
+  "Pen tablets with pressure",
+  "PDF pages to write on",
+  "Equations in LaTeX",
+  "Record the page as a video while you talk",
+  "Notebooks, sections, pages and search",
+  "Earlier versions and a trash",
+  "Keep your notes in a file of your own"
+ ],
+ "review": "Free, by Math Easy Solutions (mes.fm). No account, no ads, no purchases, no sign-in.\n\nHow to try it:\n1. Click anywhere on the page and type. Pick a pen at the top and draw with the mouse or a tablet.\n2. Insert menu: a picture, an equation, or PDF pages to write on.\n3. Record > Record a Video: press Start recording. Only then does the app ask for the microphone (and the camera, if you tick it). Recording another screen or window asks for Screen Recording. The video stays in the app until you save it.\n4. File > Save This Page as PDF. File > Keep the Notes in a File writes everything into one file you choose.\n\nWhat uses the network: only what the person puts on a page (web videos, pictures from a website, Google Fonts picked from the font list). Notes are never uploaded."
+}

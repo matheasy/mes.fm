@@ -83,13 +83,16 @@ html body.dark-mode #tx.tx {
 #tx .tx-read .tx-csv { font-size: 0.85em; white-space: nowrap; }
 #tx .tx-read .tx-csv thead th { position: sticky; top: 0; }
 #tx .tx-read .tx-morenote { color: var(--tx-pmute); font-size: 0.9em; }
+/* the site's reset gives every element Helvetica: the reading font, and the fixed-width font of code, have to reach the words inside */
+#tx :where(.tx-read, .tx-code) :where(div, span, p, li, ul, ol, table, thead, tbody, tr, td, th, b, i, u, s, em, strong, h1, h2, h3, h4, h5, h6, dt, dd, blockquote, a, small, sup, sub, del) { font-family: inherit; }
+#tx .tx-read ul { list-style: disc; } #tx .tx-read ul ul { list-style: circle; } #tx .tx-read ol { list-style: decimal; }
 #tx .tx-read.tx-nocolor [style*="color"] { color: inherit !important; }
 
 /* code view */
 #tx .tx-code { font: calc(14px * var(--tf)) / 1.55 ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; background: var(--tx-panel); min-height: 100%; min-width: max-content; }
 #tx.tx-wrap .tx-code { min-width: 0; }
 #tx .tx-l { display: grid; grid-template-columns: auto 1fr; }
-#tx .tx-n { position: sticky; left: 0; padding: 0 0.9em 0 0.6em; text-align: right; color: var(--tx-num); background: var(--tx-gut); user-select: none; min-width: 3ch; border-right: 1px solid var(--tx-line); }
+#tx .tx-n { position: sticky; left: 0; padding: 0 0.9em 0 0.6em; text-align: right; color: var(--tx-num); background: var(--tx-gut); user-select: none; box-sizing: content-box; min-width: var(--nd, 3ch); border-right: 1px solid var(--tx-line); }
 #tx .tx-c { padding: 0 1em 0 0.8em; white-space: pre; tab-size: 4; }
 #tx.tx-wrap .tx-c { white-space: pre-wrap; overflow-wrap: anywhere; }
 #tx.tx-nonums .tx-n { display: none; }

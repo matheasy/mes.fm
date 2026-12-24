@@ -25,6 +25,10 @@ HTML = [
     ('<li><a href="/notes-record">All recordings</a>: a full page to sort, play and send them to the Video Editor.</li>', ""),
 ]
 JS = [
+    ('"Your browser asks what to share: pick this tab (" + (window.CropTarget ? "only the page is kept, without the lists and buttons" : "your browser films the whole tab") + "). Videos playing on the page are recorded with their sound."', '"Only this page is filmed, without the lists and buttons. Videos playing on the page are recorded with their sound."'),
+    ('"Your browser asks which screen or window to share. To record the computer\'s sound, share a whole screen and tick “Also share system audio” (Windows, ChromeOS and newer Macs; if there is no such switch, only a browser tab\'s sound can be shared)."', '"You pick the screen or window when the recording starts." + (MESDesk.mac ? " Your microphone is recorded; the sound of other programs can\'t be recorded on a Mac." : "")'),
+    ('"Record the computer\'s sound (if your browser offers it)"', '(MESDesk.mac ? "Record the computer\'s sound (Windows only)" : "Record the computer\'s sound")'),
+    ("/Macintosh/.test(navigator.userAgent) && !navigator.brave && /Chrome\\//.test(navigator.userAgent)", "false"),
     ("Use <b>📂 Open / Save</b> to open or keep them in OneDrive, Dropbox or Google Drive, or bring in your OneNote notebooks.", "Use <b>📂 Notes</b> to keep them in a file too (for example in your OneDrive, Dropbox or iCloud folder), and to bring in Word, PDF and picture files."),
     ("https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js", "/vendor/tess/tesseract.min.js"),
     ('window.Tesseract.recognize(r[1], "eng")', 'window.Tesseract.recognize(r[1], "eng", { workerPath: "/vendor/tess/worker.min.js", corePath: "/vendor/tess/tesseract-core-simd-lstm.wasm.js", langPath: "/vendor/tess", workerBlobURL: false })'),
@@ -43,6 +47,8 @@ JS = [
 CSP = {"img-src": "https:", "frame-src": "https://www.youtube-nocookie.com https://player.vimeo.com https://odysee.com https://rumble.com", "style-src": "https://fonts.googleapis.com", "font-src": "https://fonts.gstatic.com", "connect-src": "https://fonts.googleapis.com https://fonts.gstatic.com"}
 CSS = """
 #nt{position:fixed!important;inset:0;height:100%!important}
+/* AutoSave to a file: shown once there is a file (the notes themselves are always saved) */
+#nt:has(.nt-needcloud) .mcl-asw,#nt:has(.nt-needcloud) .mcl-chip{display:none!important}#nt .nt-b.nt-needcloud{color:inherit;box-shadow:none;font-weight:inherit}
 #nt-cloudrow,#nt-recpip,#nt-rall,#nt-rvideoed,#nt-rmax,#nt [data-latex-open],#nt .mes-pbtn{display:none!important}
 #nt .nt-recscroll a[href*="recorder-keys"]{display:none}
 """
