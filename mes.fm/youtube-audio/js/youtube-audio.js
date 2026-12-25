@@ -1318,8 +1318,8 @@
 		var show = function () { prog('Downloading ' + name + '… ' + (got / 1e6).toFixed(1) + (total ? ' of ' + (total / 1e6).toFixed(0) : '') + ' MB', total ? got / total : 0); };
 		var get = async function (range) {
 			for (tries = 0; ; tries++) {
-				try { var x = await fetch(url, { mode: 'cors', credentials: 'omit', headers: range ? { Range: range } : {} }); if (x.ok) return x; if ((x.status === 401 || x.status === 403) && got) throw new Error('stopped'); if (tries >= 2 || x.status < 500) throw new Error('The other site answered ' + x.status + '.'); }
-				catch (e) { if (job.cancel) throw new Error('Cancelled'); if (e.message === 'stopped') throw e; if (e instanceof TypeError && !got && !tries) throw new Error('cors'); if (tries >= 2) throw got ? new Error('stopped') : e; }
+				try { var x = await fetch(url, { mode: 'cors', credentials: 'omit', headers: range ? { Range: range } : {} }); if (x.ok) return x; if (x.status === 416 && got) return null; if (x.status === 401 || x.status === 403) throw new Error(got ? 'stopped' : 'refused'); if (tries >= 2 || x.status < 500) throw new Error('The other site answered ' + x.status + '.'); }
+				catch (e) { if (job.cancel) throw new Error('Cancelled'); if (e.message === 'stopped' || e.message === 'refused') throw e; if (e instanceof TypeError && !got && !tries) throw new Error('cors'); if (tries >= 2) throw got ? new Error('stopped') : e; }
 				await new Promise(function (res) { setTimeout(res, 800 * (tries + 1)); });
 			}
 		};
@@ -1328,9 +1328,11 @@
 		if (r.status === 206) {
 			var cr = (r.headers.get('content-range') || '').match(/\/(\d+)\s*$/); total = cr ? +cr[1] : 0;
 			parts.push(new Uint8Array(await r.arrayBuffer())); got = parts[0].length; show();
-			while (!total || got < total) {
+			/* a server that hides the size (no Access-Control-Expose-Headers): a part shorter than asked was the last one */
+			while (total ? got < total : got && got % CH === 0) {
 				if (job.cancel) throw new Error('Cancelled');
 				var x = await get('bytes=' + got + '-' + (got + CH - 1));
+				if (!x) break;
 				if (x.status !== 206) throw new Error('The download was interrupted. Try again.');
 				var u = new Uint8Array(await x.arrayBuffer()); if (!u.length) break;
 				parts.push(u); got += u.length; show();
@@ -1358,6 +1360,7 @@
 		} catch (e) {
 			if (/Cancelled/.test(e.message)) return;
 			if (e.message === 'stopped') msg('ya-linkmsg', (L.odysee ? 'Odysee stopped the download part way: it only lets other web pages read the first 32 MB of some videos.' : 'The other site stopped the download part way.') + ' Try again in a minute, or play the video and use <b>Start listening</b> (tick <b>Keep my speakers silent</b>).');
+			else if (e.message === 'refused') msg('ya-linkmsg', (L.odysee ? 'Odysee does not let other sites read its videos any more.' : 'That site does not let other sites read this file.') + ' Play it in another tab and use <b>Listen to another tab</b>, or download the file and drop it on the <b>Drop a file</b> tab.');
 			else if (e.message === 'cors') msg('ya-linkmsg', 'That site doesn\'t let other web pages read its files. <a href="' + esc(L.watch) + '" target="_blank" rel="noopener">Download the file</a> and drop it on the <b>Drop a file</b> tab, or play it in another tab and use <b>Listen to another tab</b>.');
 			else msg('ya-linkmsg', esc(e.message));
 		} finally { if (busy === job) busy = null; progOff(); }

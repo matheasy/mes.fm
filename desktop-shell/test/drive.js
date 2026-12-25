@@ -3,14 +3,15 @@
 "use strict";
 const { spawn, spawnSync } = require("child_process"), fs = require("fs"), os = require("os"), path = require("path");
 const APP = path.resolve(__dirname, ".."), sleep = ms => new Promise(r => setTimeout(r, ms));
-const T = { n: 0, bad: 0 }; setTimeout(() => { console.log("FAIL the test took too long"); process.exit(1); }, 80000).unref();
+const T = { n: 0, bad: 0 }, started = new Set();   /* a test that runs out of time closes the programs it started: a leftover one blocks the next start with the same data folder */
+setTimeout(() => { console.log("FAIL the test took too long"); for (const p of started) p.kill("SIGKILL"); process.exit(1); }, +process.env.MES_TEST_MS || 80000).unref();
 function ok(c, m, x) { T.n++; if (!c) T.bad++; console.log((c ? "ok   " : "FAIL ") + m + (c || x === undefined ? "" : "  " + JSON.stringify(x))); return c; }
 let runN = 0;
 async function start(id, o) {
 	o = o || {}; const bin = process.env.MES_BIN || require("electron"), pre = process.env.MES_BIN ? [] : [APP], port = 9200 + (process.pid * 7 + 31 * runN++) % 700;
 	const dir = o.dir || fs.mkdtempSync(path.join(os.tmpdir(), "mesdesk-" + id + "-")), env = Object.assign({}, process.env, { MES_APP: id, MES_DESK_DATA: path.join(dir, "data"), MES_DESK_HIDDEN: "1" }, o.env);
 	delete env.ELECTRON_RUN_AS_NODE;
-	const args = f => [...pre, "--remote-debugging-port=" + port, ...(f || [])], p = spawn(bin, args(o.files), { env, cwd: dir, stdio: ["ignore", "ignore", "pipe"] }); let err = ""; p.stderr.on("data", d => { err += d; }); const gone = new Promise(r => p.on("exit", r));
+	const args = f => [...pre, "--remote-debugging-port=" + port, ...(f || [])], p = spawn(bin, args(o.files), { env, cwd: dir, stdio: ["ignore", "ignore", "pipe"] }); started.add(p); let err = ""; p.stderr.on("data", d => { err += d; }); const gone = new Promise(r => p.on("exit", r));
 	const logs = [], pages = new Map();
 	async function targets() { try { return (await (await fetch("http://127.0.0.1:" + port + "/json")).json()).filter(x => x.type === "page" && /^mes-app:/.test(x.url)); } catch (e) { return []; } }
 	async function attach(t) {

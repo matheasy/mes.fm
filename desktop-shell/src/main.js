@@ -164,6 +164,7 @@ on("stat", async (r, p) => { const a = known(p); return info(a.file, await fs.pr
 on("read", async (r, p) => { const a = known(p), st = await fs.promises.stat(a.file), b = await fs.promises.readFile(a.file); return Object.assign(info(a.file, st), { bytes: new Uint8Array(b.buffer, b.byteOffset, b.byteLength) }); });
 on("write", async (r, p, bytes) => { const a = known(p); await C.writeSafely(fs.promises, a.file, bytes, SAVING()); return info(a.file, await fs.promises.stat(a.file)); });
 on("opened", (r, p) => { known(p); addRecent(p); });
+on("grantDir", (r, p) => { if (typeof p !== "string" || !path.isAbsolute(p)) return null; try { if (!fs.statSync(p).isDirectory()) return null; } catch (e) { return null; } remember(p, "dir"); return { path: p, name: path.basename(p) }; });   /* a folder dropped on the window */
 on("same", (r, a, b) => same(a, b));
 on("which", (r, p) => (r.state.paths || []).find(x => same(x, p)) || p);   // the way an open file is already called in this window (accents, capitals, links)
 on("saveAs", async (r, name, near, only) => {   /* only = an export: just the kind of file it is */

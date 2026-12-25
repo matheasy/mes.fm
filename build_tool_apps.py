@@ -374,7 +374,7 @@ APPS = {
                      tag="How loud is that video, really?", accent="#c2410c", dark="#9a3412", tint="#fdeee4",
                      desc="Free YouTube audio analyzer: measure any video's loudness in LUFS, true peak and loudness range, and see its waveform, spectrogram, silences and clipping. Works with YouTube, 3Speak, Rumble, Odysee, BitChute, X and your own audio or video files. Nothing is uploaded.",
                      meta_desc="Measure a YouTube video's loudness (LUFS, true peak, LRA) and see its waveform, spectrogram, silences and clipping. Also 3Speak, Rumble, Odysee and your own files.",
-                     js_v="6", lib_from=["convert-video"], js_parts=["../convert-video/engine.js"]),
+                     js_v="7", lib_from=["convert-video"], js_parts=["../convert-video/engine.js"], pre_js=["/main_js/desktop-card.js?v=1"]),
     # MES Transcript & Timestamps (2026-11-14, mes.fm/transcript): YouTube captions via api/yt-transcript.js (YouTube's player API as its Android app,
     # no key), Whisper (transformers.js 3.7.6) in the browser for 3Speak / Odysee / files, chapter-timestamp drafts (TextTiling) + AI request, exports.
     # lib.js = MESTx, tests tool_apps_src/transcript-tests.js. MESYA (youtube-audio lib) parses links / reads 3Speak; convert-video engine for odd files.

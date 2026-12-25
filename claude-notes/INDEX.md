@@ -258,5 +258,5 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `workout-planner.md`: Workout Planner
 - `world-war-odds.md`: MES World War Odds
 - `x.md`: MES X Archive
-- `youtube-audio.md`: MES YouTube Audio Analyzer
+- `youtube-audio.md`: MES YouTube Audio Analyzer; MES Loudness for Mac and Windows
 - `youtubemoney.md`: YouTube Money Calculator 2.0; YouTube Money charts; How much do YouTubers make?

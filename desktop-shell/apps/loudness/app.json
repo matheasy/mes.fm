@@ -1,0 +1,23 @@
+{
+ "id": "loudness", "appId": "fm.mes.loudness", "name": "MES Loudness", "file": "MES-Loudness", "version": "1.0.0", "web": "https://mes.fm/youtube-audio",
+ "desc": "Measure how loud songs, podcasts and videos really are (LUFS, true peak) and make copies at the right loudness. Whole folders at once.",
+ "category": "public.app-category.music", "msIdentity": "MathEasySolutions.MESLoudness",
+ "plural": "files", "docs": "library", "defExt": "wav", "writes": ["wav", "mp3", "m4a", "ogg", "mp4", "mov", "mkv", "webm", "csv", "png"], "exactSave": true, "anyFile": false, "bigFiles": true, "network": true, "steady": true, "print": false,
+ "media": {"mic": "MES Loudness measures how loud your microphone is when you press Listen Live."},
+ "about": "Files you add stay on this computer.\nReading files: Mediabunny (MPL-2.0). MP3 encoder: LAME via lamejs (LGPL)",
+ "types": [
+  {"name": "Audio file", "exts": ["mp3", "wav", "m4a", "aac", "flac", "ogg", "oga", "opus", "aif", "aiff"], "uti": ["public.mp3", "com.microsoft.waveform-audio", "com.apple.m4a-audio", "public.aac-audio", "org.xiph.flac", "public.aiff-audio"], "mime": "audio/mpeg", "role": "Viewer"},
+  {"name": "Video", "exts": ["mp4", "m4v", "mov", "webm", "mkv"], "uti": ["public.mpeg-4", "com.apple.m4v-video", "com.apple.quicktime-movie"], "mime": "video/mp4", "role": "Viewer"}
+ ],
+ "alsoOpen": ["aifc", "ts", "mts", "m2ts"],
+ "window": {"width": 1320, "height": 840},
+ "openLabel": "Add Files…", "openName": "Audio and video", "saveLabel": "Save This One at the Goal…", "saveAsLabel": "Make Copies of All at the Goal…",
+ "menu": {
+  "fit": "Show the Whole Timeline",
+  "fileNew": [{"label": "Add a Folder…", "cmd": "folder", "key": "CmdOrCtrl+Shift+O", "always": true}, {"label": "Measure a Link…", "cmd": "link", "key": "CmdOrCtrl+L", "always": true}],
+  "file": [{"label": "Save the Table (CSV)…", "cmd": "table", "key": "CmdOrCtrl+E"}, "-", {"label": "Remove From the List", "cmd": "remove"}, {"label": "Clear the List", "cmd": "clear"}],
+  "edit": ["-", {"label": "Copy the Table", "cmd": "copy-table", "key": "CmdOrCtrl+Shift+C"}, {"label": "Copy the Summary", "cmd": "copy-sum"}],
+  "more": [{"label": "Sound", "items": [{"label": "Play or Pause", "cmd": "play"}, {"label": "Listen Live, or Stop", "cmd": "listen", "key": "CmdOrCtrl+R", "always": true}, "-", {"label": "Stop Making Copies", "cmd": "stop", "key": "CmdOrCtrl+."}, {"label": "Show the Copy in Its Folder", "cmd": "show"}]}],
+  "help": [{"label": "MES Loudness on mes.fm", "url": "https://mes.fm/youtube-audio"}, {"label": "More MES Apps", "url": "https://mes.fm/all"}]
+ }
+}
