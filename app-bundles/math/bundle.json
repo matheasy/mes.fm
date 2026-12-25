@@ -1,11 +1,12 @@
 {
  "key": "math",
+ "first": true,
  "name": "MES Math",
  "id": "fm.mes.math",
  "version": "1.0",
  "noun": "tool",
  "nouns": "math tools",
- "web": "math",
+ "web": "calculator",
  "color": "#4347c4",
  "bar": "#2f3391",
  "bard": "#1e2150",

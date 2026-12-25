@@ -1,5 +1,5 @@
 {
- "id": "math", "appId": "fm.mes.math", "name": "MES Math", "file": "MES-Math", "version": "1.0.0", "web": "https://mes.fm/math",
+ "id": "math", "appId": "fm.mes.math", "name": "MES Math", "file": "MES-Math", "version": "1.0.0", "web": "https://mes.fm/calculator",
  "desc": "Calculator, computer algebra, 2D and 3D graphs, derivatives, integrals and matrices that work together, side by side. Works offline.",
  "category": "public.app-category.education", "msIdentity": "MathEasySolutions.MESMath",
  "bundle": "math", "docs": "bundle", "noun": "Tool", "plural": "math tools", "types": [],
