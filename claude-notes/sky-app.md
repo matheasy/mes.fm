@@ -27,3 +27,6 @@
 - **Microsoft: nothing created** (new apps from 2027-01-14 at the earliest); texts and pictures are in `desktop-shell/apps/sky/`, rebuild the msix with `release.sh sky win`.
 - After approval: links (`build_desktop_apps.py`, cards on /mobile-apps), `apps/latest.json`, `build_app_registry.py --apply`.
 - The start page opens at nightfall when it is still day at the place (else it is a blue disc with only the Sun); "Now" beside the slider shows the present sky. The tools always get the present moment unless a time was chosen.
+- **State 2026-12-25:** iPhone / iPad 1.0 (build 3) and Mac 1.0.0 are waiting for Apple's review, automatic release. Tried by hand on iPhone 18 Pro Max, iPad (A16), Android and in the packaged Mac program; `check-android.mjs sky` 6/6 upright and 6/6 sideways. Never run: a real phone, a Windows PC.
+- **Computer version 1.0.1 is due**: GitHub 1.0.0 and the Mac one in review lack the plain-letter town search (Tromso finds Tromsø) and the small fixes of 2026-12-25 in Seasons, Zodiac, Solar System and Flights.
+- Known, cosmetic: without a network the message in Flights partly covers the hint "Tap a plane for details" and says "Failed to fetch".
