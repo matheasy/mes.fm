@@ -779,7 +779,7 @@ APPS = {
     "solar-system-today": dict(no_sidebar=True, title="MES Solar System Today", page_title="Solar System Today",
                                tag="Where Earth, the Moon and planets are today.", accent="#3730a3", dark="#292477", tint="#e6e5f8",
                                desc="See where Earth, the Moon, the Sun and the planets are in the solar system today, or on any date: an interactive 3D-style map you can rotate and play forward or backward in time, with distances, light travel times, retrograde planets, eclipses and oppositions.",
-                               js_v="5", pre_js=["/moon/js/astronomy.browser.min.js"], js_parts=["view.js"],
+                               js_v="6", pre_js=["/moon/js/astronomy.browser.min.js"], js_parts=["view.js"],
                                extra_js={"orrery-embed.js": ["lib.js", "view.js", "embed.js"]}),
     # Solstice & Seasons (2026-12-12, /edits 13a21ab01a1e): 3D Sun + Earth with the tilt fixed in space (three.js 0.170.0 via import map, Earth texture from the
     # Space Shuttle simulator's map.js = SXMap), exact solstices / equinoxes / perihelion from Astronomy Engine, "stand here" day length, sun path, tilt what-if.

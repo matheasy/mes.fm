@@ -147,3 +147,8 @@ html body.dark-mode #so .so-evn i {color:#1e2733;}
 
 #so .so-lab.is-short span {display:none;}
 @media (max-width:600px) {#so .so-lab--g span + span, #so .so-lab--ap span + span {display:none;}}
+/* narrow side panel (phone held sideways, Fill window): nothing may run past its edge */
+#so .so-view.mes-pside .so-seg {flex-wrap:wrap;}
+#so .so-view.mes-pside .so-slide {grid-template-columns:minmax(0,1fr) 5.5em;}
+#so .so-view.mes-pside .so-slide span {grid-column:1 / -1;}
+#so .so-view.mes-pside .so-slide input {grid-column:1;min-width:0;}
