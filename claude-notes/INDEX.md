@@ -38,6 +38,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `connect-four.md`: MES Connect Four; Share my score on Hive
 - `contact.md`: Contact page rebuilt
 - `convert-video.md`: MES Video Converter
+- `converter-app.md`: MES Converter; Left out on purpose; Commands; Release; Who reads what; When only the container changes the picture is copied; Bit rates; Files into the iPhone app; Traps; Licences
 - `copy-text.md`: Copy Text; Copy Text ☁ Sync; Copy Text "Show big"
 - `crash-physics.md`: Crash Physics Simulator
 - `crm.md`: MES CRM
