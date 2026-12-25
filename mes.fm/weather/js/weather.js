@@ -331,7 +331,9 @@
 	function sortAlerts(L, now) { var seen = {}; return L.filter(function (a) { if (!a.ev || (a.off && a.off < now) || seen[a.id]) return false; seen[a.id] = 1; return true; }).sort(function (a, b) { return b.sev - a.sev || (a.on || 0) - (b.on || 0); }).slice(0, 12); }
 
 	/* ---- place search in the GeoNames town list of mes.fm/gallery (places.json) ---- */
-	function fold(s) { s = String(s || "").toLowerCase(); try { s = s.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); } catch (e) { /* old browser */ } return s.replace(/[’'`.]/g, "").replace(/[-,/]+/g, " ").replace(/\s+/g, " ").trim(); }
+	/* letters that normalize() leaves alone: "Tromso" must find Tromsø, "Lodz" Łódź, "Diyarbakir" Diyarbakır */
+	var PLAIN = { "ø": "o", "ł": "l", "đ": "d", "ð": "d", "ı": "i", "ß": "ss", "æ": "ae", "œ": "oe", "ə": "a", "ǝ": "a", "ħ": "h", "þ": "th" };
+	function fold(s) { s = String(s || "").toLowerCase(); try { s = s.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); } catch (e) { /* old browser */ } s = s.replace(/[øłđðıßæœəǝħþ]/g, function (c) { return PLAIN[c]; }).replace(/–/g, " "); return s.replace(/[’‘ʻ'`.]/g, "").replace(/[-,/]+/g, " ").replace(/\s+/g, " ").trim(); }
 	function Towns(raw) {
 		this.raw = raw; this.names = raw.n.split("\n"); this.f = this.names.map(fold);
 		this.reg = raw.a.map(function (a) { return fold(a[0] + " " + raw.c[a[1]][1] + " " + raw.c[a[1]][0]); });
