@@ -14,3 +14,8 @@
 
 - App Store **6851984021** "MES Weather: Plain Forecast" (iPhone, iPad, Mac), page filled in 2026-12-24. GitHub release `weather-v1.0.0`. Keystore `~/keystores/weather-release.jks`.
 - The owner confirmed on 2026-12-24 for MES Weather: the same answers as for MES Sky (`sky-app.md`, Store facts).
+- **Google Play: not created yet** (weekly limit). Bundle in the shared notes folder of the 2026-12-24 round (outside Git): `MES-Weather-1.0-code1.aab`, version code 1. Texts and pictures: `weather-app/store/android`, `set-play.json`. Form answers: app, free, category Weather, no ads, no advertising ID, no sign-in, target age 13 and up, IARC all "no" (Everyone), not news, no health features, no government app, no financial features. Data safety: approximate location, collected, not shared, optional, app functionality, sent over https, not kept. AI pictures: "Don't label assets". First release: closed testing (Alpha), group mes-android-testers.
+- **Microsoft: nothing created** (new apps from 2027-01-14 at the earliest); texts and pictures are in `desktop-shell/apps/weather/`, rebuild the msix with `release.sh weather win`.
+- After approval: links (`build_desktop_apps.py`, cards on /mobile-apps), `apps/latest.json`, `build_app_registry.py --apply`.
+- A dry day end after "Snow stops about 10 am" once hid the bigger snowfall of the afternoon: `summary()` in `tool_apps_src/weather/lib.js` names a later spell with at least 0.5 mm and a quarter of the total ("More snow from about 2 pm until about 6 pm.").
+- `tests/look.mjs` needs `build-www.py --test` first and one `sN.localhost` address per tab (tabs share localStorage otherwise); rebuild the live `www` afterwards.
