@@ -24,9 +24,9 @@
 
 - GitHub release `typing-v1.0.0` is out (Mac Apple chip, Mac Intel, Windows). The built Mac program and the App Store build in the sandbox passed all 28 tests.
 - App Store record 6851991569 (iPhone, iPad and Mac): texts, pictures, price, countries and the valid builds (iOS 1, Mac 1.0.0) are there. The owner confirmed the declarations on 2026-12-25 (both apps);
-  age rating (4+) and content rights are set. **Not submitted:** App Privacy ("Data Not Collected") is published; first Speak has to be tried on a real iPhone, because speech
-  recognition doesn't run in the simulator. TestFlight: internal group "Owner" (only the owner) made on 2026-12-25 through the API; it gets every build by itself. Then `node app-bundles/asc-phone.mjs typing --submit`, and `node asc-submit.mjs typing --apply` in `desktop-shell/`.
-  `asc-submit.mjs --apply` submits by itself as soon as a build is valid: don't run it before the yes.
+  age rating (4+) and content rights are set. App Privacy ("Data Not Collected") is published.
+  **Submitted 2026-12-25** (iPhone / iPad 1.0 build 1, Mac 1.0.0), released by themselves after approval. The owner has no iPhone and said to submit without trying Speak on a real one:
+  if Apple reports a fault in Speak, look at `native/MesSpeechPlugin.swift` first. TestFlight has an internal group "Owner".
 - Google Play: not created (weekly limit); the signed bundle and the answers are with the coordinator. Microsoft: texts and pictures ready, nothing before 2027-01-14.
 - After approval: `android-testers.js`, `androidMenu` in site-search.js (`"6851991569": "typing"`), `apps/latest.json`, store links on the cards.
 - Open check: the signed release APK was not opened on an emulator yet (the debug build before it was). Do it before the Play upload.
