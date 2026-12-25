@@ -1333,7 +1333,7 @@
     /* "Get the app" on a page whose tool is in one of our apps: main_js/app-links.js (facts: /apps/apps.json) */
     (function () {
         if (window.MESDesktop || window.Capacitor || !document.querySelector("#main-content .tu, #main-content canvas, #main-content button")) return;
-        var go = function () { var s = document.createElement("script"); s.src = "/main_js/app-links.js?v=2"; s.async = true; document.head.appendChild(s); };
+        var go = function () { var s = document.createElement("script"); s.src = "/main_js/app-links.js?v=3"; s.async = true; document.head.appendChild(s); };
         if (document.readyState === "complete") go(); else window.addEventListener("load", go);
     })();
 })();
