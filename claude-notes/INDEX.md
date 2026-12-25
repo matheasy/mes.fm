@@ -25,7 +25,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `browser-extensions.md`: MES browser extensions; Chrome Web Store; Dark Mode 1.1.0 / Read Aloud 1.5.x; Extensions tab on the browser-extension pages; Dark Mode 1.5.0; Text Size 1.1.0; Read Aloud 1.7.0; Read Aloud 1.9.0; Read Aloud 1.9.2; Read Aloud 1.9.5 + comments
 - `building-tool-pages.md`: `build_tool_apps.py`; `build_tool_apps.py --apply` now runs the follow-ups itself; Rebuild follow-ups are now stable
 - `calculator.md`: Calculator; Calculator SI prefixes
-- `calendar.md`: Calendar; MES Calendar, the app
+- `calendar.md`: Calendar; MES Calendar, the app; Today is a holiday, dark mode
 - `car-sandbox.md`: MES Car Sandbox; Car Sandbox / Flight Simulator phone pass; MES Flight Simulator
 - `cas-calculator.md`: CAS / Derivative / Integral calculators; CAS units
 - `chess.md`: MES Chess; Share my score on Hive
@@ -234,7 +234,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `shared-simulator-stage.md`: Fill window / full screen, reworked; Hide stats; Corner grip resizes both ways; stage-ctl glitches fixed; Controls beside the picture; Simulation box controls; Phone held sideways in Fill window / Full screen
 - `signals.md`: MES Market Signals; Market Signals: News + Geopolitics tabs; Market Signals in 12 more languages; Stock Fear & Greed data; Market Signals
 - `site-traffic.md`: Site Traffic & Rank
-- `sky-app.md`: MES Sky; How it works; `tonight-lib.js`; `/moon`; Which data an app may use (checked 2026-12-24); moon; flights; maps; solar-system-today, solstice, zodiac; Store facts; Google Play: not created yet; Microsoft: nothing created; State 2026-12-25; Computer version 1.0.1 is due
+- `sky-app.md`: MES Sky; How it works; `tonight-lib.js`; `/moon`; Which data an app may use (checked 2026-12-24); moon; flights; maps; solar-system-today, solstice, zodiac; Store facts; Google Play: not created yet; Microsoft: nothing created; State 2026-12-25; Computer version 1.0.1
 - `solar-system-today.md`: Solar System Today
 - `solitaire.md`: MES Solitaire; Share my score on Hive; Spider on a phone; Corner suits
 - `space-shuttle-columbia.md`: Space Shuttle Columbia exam page
@@ -260,7 +260,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `video.md`: Apps; Free old footage; No floating light / dark button; Zoom buttons in the bar under the preview; Playhead line; Your own sections; Corner resize keeps the opposite corner; Video Editor: source times, project file, cloud + media folder; Video Editor: cursor effects + auto zoom on clicks; Video Edi...
 - `watch.md`: MES Watch: Your YouTube playlists; Watch: 3Speak titles + captions; Watch: X videos in the own player; Time-left pill can be moved
 - `weather-and-moon.md`: mes.fm/moon alignment pass; Moon Weather + Tonight's Moon; Moon page tables + interactive "Reading the Sky"; MES Weather; Sky pages strip, weather layout, seasons on /moon; /moon weather from MET Norway, air quality from FMI SILAM; One Earth, not two, on the orbit pictures
-- `weather-app.md`: MES Weather; How it works; `build-www.py [--test]`; `glance.js`; `ios-release.sh [--check]`; Store facts; Google Play: not created yet; Microsoft: nothing created; `tests/look.mjs`; State 2026-12-25; Computer version 1.0.1 is due
+- `weather-app.md`: MES Weather; How it works; `build-www.py [--test]`; `glance.js`; `ios-release.sh [--check]`; Store facts; Google Play: not created yet; Microsoft: nothing created; `tests/look.mjs`; State 2026-12-25; Computer version 1.0.1
 - `workout-planner.md`: Workout Planner
 - `world-war-odds.md`: MES World War Odds
 - `x.md`: MES X Archive
