@@ -806,7 +806,7 @@ var MESDocx = (function () {
 	$("dx-open").onclick = pick; $("dx-e-open").onclick = function (e) { e.stopPropagation(); pick(); };
 	$("dx-new").onclick = $("dx-e-new").onclick = function (e) { e.stopPropagation(); newDoc(); };
 	$("dx-drop").addEventListener("click", function (e) { if (!e.target.closest("button")) pick(); });
-	$("dx-drop").addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
+	$("dx-drop").addEventListener("keydown", function (e) { if (e.target !== this) return; if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
 	input.onchange = function () { addFiles([].slice.call(input.files)); input.value = ""; };
 	var hasFiles = function (e) { return e.dataTransfer && [].indexOf.call(e.dataTransfer.types || [], "Files") >= 0; };
 	["dragenter", "dragover"].forEach(function (t) { document.addEventListener(t, function (e) { if (hasFiles(e)) { e.preventDefault(); app.classList.add("is-over"); } }); });

@@ -6518,7 +6518,7 @@
 	$("xl-open").onclick = pick; $("xl-e-open").onclick = function (e) { e.stopPropagation(); pick(); };
 	$("xl-new").onclick = $("xl-e-new").onclick = function (e) { e.stopPropagation(); if (confirmLeave()) newBook(); };
 	$("xl-drop").addEventListener("click", function (e) { if (!e.target.closest("button,label,input")) pick(); });
-	$("xl-drop").addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
+	$("xl-drop").addEventListener("keydown", function (e) { if (e.target !== this) return; if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
 	function openFiles(list) { var fs = [].slice.call(list || []); input.value = ""; fs.reduce(function (p, f) { return p.then(function () { return openFile(f); }); }, Promise.resolve()); }
 	input.onchange = function () { openFiles(input.files); };
 	var hasFiles = function (e) { return e.dataTransfer && [].indexOf.call(e.dataTransfer.types || [], "Files") >= 0; };

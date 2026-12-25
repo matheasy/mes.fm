@@ -77,8 +77,8 @@
 	$("tx-new").onclick = newFile;
 	function openText(text, name) { if (!confirmDrop()) return; openBytes(new TextEncoder().encode(text), name || "Pasted text.txt"); }
 	$("tx-open").onclick = $("tx-e-open").onclick = function (e) { e.stopPropagation(); $("tx-file").click(); };
-	$("tx-drop").onclick = function () { $("tx-file").click(); };
-	$("tx-drop").onkeydown = function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("tx-file").click(); } };
+	$("tx-drop").onclick = function (e) { if (!e.target.closest("button")) $("tx-file").click(); };
+	$("tx-drop").onkeydown = function (e) { if (e.target !== this) return; if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("tx-file").click(); } };
 	$("tx-file").onchange = function () { openFile(this.files[0]); this.value = ""; };
 	$("tx-pastego").onclick = function () { var v = $("tx-pastein").value; if (v.trim()) openText(v); };
 	var depth = 0, hasFiles = function (e) { return e.dataTransfer && [].indexOf.call(e.dataTransfer.types || [], "Files") >= 0; };
