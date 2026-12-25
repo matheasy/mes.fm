@@ -48,7 +48,8 @@
     { k: 'calculators', name: 'Calculators', bundle: 'fm.mes.calculators', ios: '6851895119', android: 'fm.mes.calculators', title: /mes calculators/i, web: '/calculators' },
     { k: 'photo', name: 'Photo Editor', bundle: 'fm.mes.photo', ios: '6851834817', android: 'fm.mes.photo', title: /mes photo editor/i, web: '/photo' },
     { k: 'draw', name: 'Draw', bundle: 'fm.mes.draw', ios: '6851835165', android: 'fm.mes.draw', title: /mes draw/i, web: '/draw' },
-    { k: 'video', name: 'Video Editor', bundle: 'fm.mes.video', ios: '6851840033', android: 'fm.mes.video', title: /mes video editor/i, web: '/video' }
+    { k: 'video', name: 'Video Editor', bundle: 'fm.mes.video', ios: '6851840033', android: 'fm.mes.video', title: /mes video editor/i, web: '/video' },
+    { k: 'converter', name: 'Converter', bundle: 'fm.mes.converter', ios: '6851990039', android: 'fm.mes.converter', title: /mes converter/i, web: '/image-converter' }
   ];
   I.appByKey = function (k) { for (var i = 0; i < I.APPS.length; i++) if (I.APPS[i].k === k) return I.APPS[i]; return null; };
 
