@@ -42,6 +42,8 @@
     { k: 'docx', name: 'Docx', bundle: 'fm.mes.docx', ios: '6851543192', android: 'fm.mes.docx', title: /mes docx/i, web: '/docx' },
     { k: 'text', name: 'Text', bundle: 'fm.mes.text', ios: '6851542766', android: 'fm.mes.text', title: /mes text/i, web: '/text' },
     { k: 'music', name: 'Music', bundle: 'fm.mes.music', ios: '6851825191', android: 'fm.mes.music', title: /mes music/i, web: '/chords' },
+    { k: 'weather', name: 'Weather', bundle: 'fm.mes.weather', ios: '6851984021', android: 'fm.mes.weather', title: /mes weather/i, web: '/weather' },
+    { k: 'sky', name: 'Sky', bundle: 'fm.mes.sky', ios: '6851990111', android: 'fm.mes.sky', title: /mes sky/i, web: '/moon' },
     { k: 'calendar', name: 'Calendar', bundle: 'fm.mes.calendar', ios: '6851872045', android: 'fm.mes.calendar', title: /mes calendar/i, web: '/calendar' },
     { k: 'simulators', name: 'Simulators', bundle: 'fm.mes.simulators', ios: '6851836183', android: 'fm.mes.simulators', title: /mes simulators/i, web: '/all#sim-21' },
     { k: 'tools', name: 'Tools', bundle: 'fm.mes.tools', ios: '6851988764', android: 'fm.mes.tools', title: /mes tools/i, web: '/tools' },

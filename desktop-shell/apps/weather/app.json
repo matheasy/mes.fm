@@ -1,0 +1,14 @@
+{
+ "id": "weather", "appId": "fm.mes.weather", "name": "MES Weather", "file": "MES-Weather", "version": "1.0.0", "web": "https://mes.fm/weather",
+ "desc": "The forecast in plain words, with the temperature in the menu bar or tray.",
+ "category": "public.app-category.weather", "msIdentity": "MathEasySolutions.MESWeather",
+ "about": "Forecast: based on data from MET Norway (CC BY 4.0). Not an official warning service: when your safety depends on the weather, ask your national weather service.",
+ "docs": "none", "types": [], "anyFile": false, "print": false, "steady": true, "network": true, "permissions": [],
+ "tray": {"menu": [{"label": "Refresh", "act": "refresh"}], "timers": false, "mini": false, "told": "It shows the temperature there. Quit it from there too."},
+ "window": {"width": 1240, "height": 860},
+ "menu": {
+  "file": [{"label": "Find a Place…", "cmd": "find", "key": "CmdOrCtrl+F", "always": true}, {"label": "Save or Remove This Place", "cmd": "star", "key": "CmdOrCtrl+D", "always": true}, "-", {"label": "Refresh", "cmd": "refresh", "key": "CmdOrCtrl+R", "always": true}, {"label": "Copy a Link to This Place", "cmd": "link", "key": "CmdOrCtrl+L", "always": true}],
+  "view": [{"label": "Next 24 Hours", "cmd": "r-24", "key": "CmdOrCtrl+1", "always": true}, {"label": "Two Days", "cmd": "r-48", "key": "CmdOrCtrl+2", "always": true}, {"label": "All Days", "cmd": "r-all", "key": "CmdOrCtrl+3", "always": true}, {"label": "Larger or Normal Chart", "cmd": "chart", "key": "CmdOrCtrl+Shift+C", "always": true}, {"label": "Every Hour as a Table", "cmd": "table", "key": "CmdOrCtrl+T", "always": true}, "-", {"label": "Celsius", "cmd": "c", "always": true}, {"label": "Fahrenheit", "cmd": "f", "always": true}, {"label": "Units and Menu Bar…", "win": "Units and Tray…", "cmd": "units", "key": "CmdOrCtrl+,", "always": true}],
+  "help": [{"label": "MES Weather on mes.fm", "url": "https://mes.fm/weather"}, {"label": "MES Sky: Moon and Planets", "url": "https://mes.fm/desktop-apps#sky"}, {"label": "More MES Apps", "url": "https://mes.fm/all"}]
+ }
+}

@@ -4,4 +4,6 @@
     <string name="title_activity_main">MES Weather</string>
     <string name="package_name">fm.mes.weather</string>
     <string name="custom_url_scheme">fm.mes.weather</string>
+    <string name="widget_name">Weather now</string>
+    <string name="widget_text">Temperature, the next hours and when it rains, at the place chosen in the app.</string>
 </resources>

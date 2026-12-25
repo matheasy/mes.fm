@@ -1,143 +1,79 @@
 #!/usr/bin/env python3
-"""
-build-www.py -- assemble weather-app/www/ (MES Weather, fm.mes.weather) from the live page mes.fm/weather/index.html + js/weather.js.
-Shell copied from dyeburst-app (2026-12-22). Keeps the tool block <div class="tu wx" id="wx">, the page's inline CSS and the script; the site
-header, AdSense, sidebar, comments, track.js and the text under the tool are left out: no ads, no tracking in the app.
-
-Bundled, so it opens without a connection: the town list (GeoNames), time-zone cities, Astronomy Engine and the Moon drawing shared with
-mes.fm/moon. Forecasts and warnings come from https://mes.fm/api/weather (which asks MET Norway once for everybody, as their terms want); the last
-ones stay readable offline. native.js = position and share sheet. Run with python3.14 (Pillow), then `npx cap sync`.
-"""
+"""build-www.py [--test] -- assemble weather-app/www/ (MES Weather, fm.mes.weather) from the built page mes.fm/weather. Shared parts: ../office-apps/office_app.py. Then `npx cap sync`.
+Never edit www/. Left out: header, ads, sidebar, comments, counting, the text under the tool.
+Packed in, so it opens without a connection: the town list (GeoNames), time-zone cities, Astronomy Engine, the Moon drawing. Forecasts and warnings come from
+https://mes.fm/api/weather, which asks MET Norway once for everybody, as their terms want; the last ones stay readable offline.
+--test = recorded forecasts (mes.fm/weather/data/sample.json) moved to today; never release such a build."""
 import re
 import shutil
 import sys
 from pathlib import Path
 
 APP = Path(__file__).resolve().parent
-REPO = APP.parent
-SITE = REPO / "mes.fm"
-SRC = SITE / "weather"
-WWW = APP / "www"
-EXT = "https://mes.fm"
-NAME = "MES Weather"
-IOS_ID = ""   # App Store Connect app id: fill in once a store record exists (none yet: the owner decides)
+sys.path.insert(0, str(APP.parent / "office-apps"))
+import office_app as O
 
-APP_CSS = """
-*,*:before,*:after{box-sizing:border-box;}
-html,body{margin:0;padding:0;overscroll-behavior-y:none;}
-html,body,button,a,input,label,summary{touch-action:manipulation;}
-body{background:#eef3f8;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;}
-body.dark-mode{background:#14171c;}
-#wx.tu{margin:0 auto;max-width:80em;padding:calc(env(safe-area-inset-top) + .6em) calc(env(safe-area-inset-right) + .8em) 0 calc(env(safe-area-inset-left) + .8em);}
-#wx .wx-vb,[data-web]{display:none !important;}
-#wx .wx-search{position:sticky;top:0;z-index:45;margin:0 -.8em;padding:calc(env(safe-area-inset-top) + .5em) .8em .5em;margin-top:calc(-1 * env(safe-area-inset-top) - .5em);background:#eef3f8;}
-body.dark-mode #wx .wx-search{background:#14171c;}
-#menu-btn{flex:none;width:2.9em;border-radius:.35em;border:1px solid #b9c4d1;background:#fff;color:#1f2937;font:inherit;display:flex;align-items:center;justify-content:center;}
-body.dark-mode #menu-btn{background:#1f2329;color:#e8ecf2;border-color:#3c444f;}
-#menu{position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;}
-#menu.open{display:flex;}
-#menu > div{background:#fff;color:#1f2937;width:min(34em,100%);max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:1.1em 1.2em calc(env(safe-area-inset-bottom) + 1.2em);line-height:1.5;}
-body.dark-mode #menu > div{background:#1f2329;color:#e8ecf2;}
-#menu h2,#menu p{color:inherit;}
-#menu h2{margin:0 0 .4em;font-size:1.25em;}
-#menu p{margin:0 0 .7em;}
-#menu a{display:block;padding:.75em 0;color:#0b63a5;font-weight:600;text-decoration:none;border-top:1px solid #d6dde6;}
-body.dark-mode #menu a{color:#7cb9ee;border-color:#3c444f;}
-#menu button{width:100%;font:inherit;font-weight:700;min-height:48px;margin-top:.8em;border:0;border-radius:12px;background:#0b63a5;color:#fff;}
-#menu small{color:#4b5563;} body.dark-mode #menu small{color:#b6bfca;}
-#app-end{height:calc(env(safe-area-inset-bottom) + 1.4em);}
-.tu-toast{z-index:2147483647 !important;bottom:calc(env(safe-area-inset-bottom) + 1.5em) !important;}
+SITE = O.SITE
+CFG = dict(key="weather", web="weather", id="fm.mes.weather", name="MES Weather", version="1.0", ios_id="6851984021", color="#0b63a5", bar="#eef3f8", bard="#14171c",
+           menu='<a href="https://mes.fm/mobile-apps#sky" target="_blank" rel="noopener">MES Sky: Moon, planets and tonight\'s sky</a>',
+           private="<b>No account, no ads, no tracking.</b> Your position is read only when you press \"Where I am\", rounded to about one kilometre on this device, and never in the background. "
+                   "Your places stay on this device.<br><br><b>Not an official warning service.</b> The app shows official warnings for Canada, the United States and Norway, but they can arrive late or not at all. "
+                   "When your safety depends on the weather, ask your national weather service.<br><br>Forecast: based on data from MET Norway (CC BY 4.0).")
+CSS = """
+#wx.tu{overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--app-bar);padding:0 .8em calc(1.2em + var(--sb));}
+#app-main{padding-bottom:0;}
+#wx>*{max-width:76em;margin-left:auto;margin-right:auto;}
+#wx .wx-search{position:sticky;top:0;z-index:45;max-width:none;margin:0 -.8em;padding:.5em .8em;background:var(--app-bar);}
+#wx .wx-search #wx-here{display:inline-flex;align-items:center;gap:.4em;padding:.4em .7em;min-height:44px;} #wx-here svg{width:21px;height:21px;flex:none;}
+#menu-btn{height:auto;min-height:44px;width:46px;}
+#wx .wx-search .tu-input{min-height:44px;}
+#wx #wx-vb,#wx [data-web],#wx .mes-ptheme,#wx .mes-pstep,#wx .wx-vb .mes-pbtn~.mes-pbtn{display:none !important;}
+#wx .wx-vb .mes-pbtn{min-height:36px;}
+#wx .mes-pfill{padding:calc(var(--st) + 10px) calc(var(--sr) + 14px) calc(var(--sb) + 10px) calc(var(--sl) + 14px) !important;}
+#wx .wx-glancebox{margin:.8em 0 .1em;display:flex;flex-wrap:wrap;gap:.3em .8em;align-items:center;} #wx .wx-glancebox label{font-size:.85em;color:var(--wx-mut);}
+#wx .wx-glancebox select{font:inherit;font-size:max(16px,1em);min-height:40px;max-width:100%;padding:.3em .6em;border-radius:10px;border:1px solid var(--wx-line);background:var(--wx-bg);color:var(--wx-fg);}
+@media (max-width:400px){#wx .wx-search #wx-here{width:46px;padding:0;justify-content:center;} #wx-here span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}}
+/* a phone held sideways: the chart gets the height */
+@media (max-height:480px){#wx .wx-search{padding:.25em .8em;} #wx .wx-saved{flex-wrap:nowrap;overflow-x:auto;} #wx .wx-pl{flex:none;}}
 """
-
-BOOT = """
-(function(){var m=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)");function t(){document.body.classList.toggle("dark-mode",!!(m&&m.matches));}t();if(m&&m.addEventListener)m.addEventListener("change",t);
-var f=document.getElementById("wx-sform"),b=document.createElement("button");b.type="button";b.id="menu-btn";b.setAttribute("aria-label","About and more");b.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';f.appendChild(b);
-var n=document.getElementById("menu");b.addEventListener("click",function(){n.classList.add("open");});n.addEventListener("click",function(e){if(e.target===n||e.target.closest("button"))n.classList.remove("open");});
-/* Android's Back button (MainActivity asks this first) */
-window.MESBack=function(){if(n.classList.contains("open")){n.classList.remove("open");return true;}var l=document.getElementById("wx-list");if(l&&!l.hidden){l.hidden=true;document.getElementById("wx-q").blur();return true;}var d=document.querySelector('#wx-ranges [data-r="day"]');if(d){d.click();return true;}return false;};})();
-"""
-
-
-def patch(s, pairs, what):
-    for old, new in pairs:
-        assert old in s, "%s changed: %s" % (what, old[:80])
-        s = s.replace(old, new)
-    return s
-
-
-def extract(html):
-    css = "\n".join(re.findall(r"<style>(.*?)</style>", html.split("<body", 1)[0], flags=re.S)[:2])
-    a = html.index('<div class="tu wx" id="wx"')
-    b = html.index('<div class="tu-seo">', a)
-    tool = html[a:b]
-    tool += "</div>" * (len(re.findall(r"<div\b", tool)) - len(re.findall(r"</div>", tool)))
-    return css, re.sub(r'href="/([^"]*)"', r'href="%s/\1" target="_blank" rel="noopener"' % EXT, tool)
 
 
 def main():
-    if WWW.exists():
-        shutil.rmtree(WWW)
-    for d in ("js", "data"):
-        (WWW / d).mkdir(parents=True)
-    css, tool = extract((SRC / "index.html").read_text(encoding="utf-8"))
-    ver = re.search(r'versionName\s+"([^"]+)', (APP / "android/app/build.gradle").read_text()).group(1)
-    about = """<div id="menu" role="dialog" aria-label="About MES Weather"><div>
-<h2>MES Weather</h2>
-<p>The forecast in plain words. No ads, no account, no tracking.</p>
-<p>Your position is read only when you press "Where I am". It is rounded to about one kilometre on the phone before a forecast is asked for, and never read in the background. Your places stay on this phone.</p>
-<p>Official warnings: Canada, the United States and Norway. Elsewhere look at your national weather service. Never rely on this app alone when your safety depends on the weather.</p>
-<a href="%(e)s/weather" target="_blank" rel="noopener">MES Weather on the web</a>
-<a href="%(e)s/moon" target="_blank" rel="noopener">Tonight's Moon, planets and sky</a>
-<a href="%(e)s/privacy-policy#weather" target="_blank" rel="noopener">Privacy policy</a>
-<a href="%(e)s/contact" target="_blank" rel="noopener">Contact</a>
-<p><small>Version %(v)s &middot; Math Easy Solutions, mes.fm</small></p>
-<button type="button">Close</button></div></div>""" % dict(e=EXT, v=ver)
-    (WWW / "index.html").write_text("""<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
-<title>%s</title>
-<style>%s</style>
-<style>%s</style>
-</head>
-<body>
-%s
-<div id="app-end"></div>
-%s
-<script>%s</script>
-<script src="js/native.js"></script>
-<script src="js/astronomy.browser.min.js"></script>
-<script src="js/moon-phase.js"></script>
-<script src="js/zone-fix.js"></script>
-<script src="js/weather.js"></script>
-</body>
-</html>
-""" % (NAME, css, APP_CSS, tool, about, BOOT), encoding="utf-8")
-    js = (SRC / "js/weather.js").read_text(encoding="utf-8")
-    patch(js, [("window.MESWeatherHost || {}", "")], "weather.js")   # the hooks native.js uses must still be there
-    (WWW / "js/weather.js").write_text(js, encoding="utf-8")
-    shutil.copy(APP / "native.js", WWW / "js/native.js")
-    for f in ("astronomy.browser.min.js", "moon-phase.js"):
-        shutil.copy(SITE / "moon/js" / f, WWW / "js" / f)
-    shutil.copy(SITE / "main_js/zone-fix.js", WWW / "js/zone-fix.js")
-    shutil.copy(SRC / "data/zones.json", WWW / "data/zones.json")
-    shutil.copy(SITE / "gallery/data/places.json", WWW / "data/places.json")
-    out = (WWW / "index.html").read_text(encoding="utf-8")
-    bad = [p for p in ("googletagmanager", "adsbygoogle.js", "fastcomments", "track.js", 'src="/', 'href="/') if p in out]
-    print("  index.html %d bytes, weather.js %d bytes%s" % (len(out), len(js), "  <-- CHECK: " + ", ".join(bad) if bad else ""))
-    if "--test" in sys.argv:   # simulator / emulator run before mes.fm/api/weather is live: forecasts recorded in mes.fm/weather/data/sample.json, moved to today
-        (WWW / "js/native.js").open("a", encoding="utf-8").write("""
-(function(){var f=window.fetch.bind(window);window.fetch=function(u,o){var m=/api\\/weather\\?lat=([-\\d.]+)&lon=([-\\d.]+)/.exec(String(u));if(!m)return f(u,o);
-return f("data/sample.json").then(function(r){return r.json();}).then(function(b){var d=Math.floor((Date.now()/36e5-b.d.rows[0][0])/24)*24;b.d.rows.forEach(function(r){r[0]+=d;});b.t=Date.now();b.next=b.t+18e5;b.lat=+m[1];b.lon=+m[2];return new Response(JSON.stringify(b),{status:200});});};})();
-""")
-        shutil.copy(SRC / "data/sample.json", WWW / "data/sample.json")
+    www = O.fresh(APP)
+    css, tool = O.extract("weather", '<div class="tu wx" id="wx"')
+    tool, n = re.subn(r'\s*<div class="mes-deskcard".*?</div>', "", tool, flags=re.S)   # "get the program" is for the website
+    assert n == 1, "the page changed: mes-deskcard"
+    end = '&#x1F4CD; Where I am</button>'
+    assert tool.count(end) == 1, "the page changed: Where I am"
+    pin = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s7-6.2 7-11.500A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg><span>Where I am</span></button>'
+    tool = tool.replace(end, pin + "\n" + O.MENU_BTN)
+    js = (SITE / "weather/js/weather.js").read_text(encoding="utf-8")
+    for hook in ("window.MESWeatherHost || {}", "HOST.shown", "HOST.warm", "HOST.share", "HOST.geo"):
+        assert hook in js, "weather.js has no " + hook
+    (www / "js/weather.js").write_text(js.replace("this site", "this app").replace("press Where I am", "press the pin (Where I am)"), encoding="utf-8")
+    for f in ("host.js", "glance.js"):
+        shutil.copy(APP / f, www / "js" / f)
+    for src in ("moon/js/astronomy.browser.min.js", "moon/js/moon-phase.js", "main_js/zone-fix.js"):
+        shutil.copy(SITE / src, www / "js" / Path(src).name)
+    panel = (SITE / "main_js/panel-view.js").read_text(encoding="utf-8")
+    assert "Fill window" in panel
+    (www / "js/panel-view.js").write_text(panel.replace("Fill window", "Larger"), encoding="utf-8")
+    (www / "data").mkdir()
+    shutil.copy(SITE / "weather/data/zones.json", www / "data/zones.json")
+    shutil.copy(SITE / "gallery/data/places.json", www / "data/places.json")
+    before = 'window.MESAPP={name:"MES Weather",folder:"MES Weather",noHold:true,back:function(){return window.MESWeatherBack?MESWeatherBack():false;}};'
+    scripts = ["native.js", "astronomy.browser.min.js", "moon-phase.js", "zone-fix.js", "panel-view.js", "host.js", "glance.js", "weather.js"]
+    if "--test" in sys.argv:
+        shutil.copy(SITE / "weather/data/sample.json", www / "data/sample.json")
+        (www / "js/test.js").write_text("""(function(){var f=window.fetch.bind(window);window.fetch=function(u,o){var m=/api\\/weather\\?lat=([-\\d.]+)&lon=([-\\d.]+)/.exec(String(u));if(!m)return f(u,o);
+return f("data/sample.json").then(function(r){return r.json();}).then(function(b){var d=Math.floor((Date.now()/36e5-b.d.rows[0][0])/24)*24;b.d.rows.forEach(function(r){r[0]+=d;});b.t=Date.now();b.next=b.t+18e5;b.lat=+m[1];b.lon=+m[2];return new Response(JSON.stringify(b),{status:200});});};})();""", encoding="utf-8")
+        scripts.insert(1, "test.js")
         print("  TEST BUILD: recorded forecasts. Run again without --test before a release.")
-    sys.path.insert(0, str(REPO))
-    import app_update
-    app_update.inject(APP, "weather", IOS_ID, "fm.mes.weather", "index.html")
-    print("done ->", WWW)
+    page = O.page(CFG, css, tool, CSS, before, scripts)
+    O.finish(APP, CFG, page)
+    ios, java = APP / "ios/App/App", APP / "android/app/src/main/java/fm/mes/weather"
+    for f in (APP / "native").iterdir():      # this app's own native files, over the shared ones
+        shutil.copy(f, (ios if f.suffix == ".swift" else java) / f.name)
 
 
 if __name__ == "__main__":

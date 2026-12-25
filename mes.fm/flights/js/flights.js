@@ -455,7 +455,7 @@
 	function status() {
 		var all = allPlanes(), vis = shown().length, el = $('fl-count');
 		var ago = lastOk ? Math.round((Date.now() - lastOk) / 1000 + (MOCK ? 0 : cellAge)) : null;
-		var txt = all.length ? vis + (vis !== all.length ? ' of ' + all.length : '') + ' planes' : (lastOk ? 'No planes here' : 'Loading…');
+		var txt = all.length ? vis + (vis !== all.length ? ' of ' + all.length : '') + (all.length === 1 ? ' plane' : ' planes') : (lastOk ? 'No planes here' : 'Loading…');
 		var live = paused ? 'Paused' : errMsg ? 'Not updating' : limited ? 'Feed busy' : ago != null ? 'Live · ' + (ago < 3 ? 'just now' : ago + ' s ago') : '';
 		el.innerHTML = '<b>' + esc(txt) + '</b>' + (live ? ' <span class="fl-live' + (paused || errMsg || limited ? ' is-off' : '') + '">' + esc(live) + '</span>' : '') + (MOCK ? ' <span class="fl-live is-off">sample data</span>' : '');
 		var msg = '', c = want();

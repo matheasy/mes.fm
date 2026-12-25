@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the home-screen widget (WeatherWidget.java); the hours show when there is room -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:theme="@style/WxWidget" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:gravity="center_vertical" android:paddingLeft="14dp" android:paddingRight="14dp" android:paddingTop="8dp" android:paddingBottom="8dp" android:background="@drawable/widget_back">
+    <TextView android:id="@+id/place" style="@style/WxSmall" android:textSize="14sp" android:textStyle="bold" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <ImageView android:id="@+id/pic" android:layout_width="42dp" android:layout_height="42dp" android:importantForAccessibility="no" />
+        <TextView android:id="@+id/temp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="6dp" android:layout_marginRight="10dp" android:textColor="#ffffff" android:textSize="32sp" android:fontFamily="sans-serif-light" android:includeFontPadding="false" android:maxLines="1" />
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+            <TextView android:id="@+id/hilo" style="@style/WxSmall" />
+            <TextView android:id="@+id/rain" style="@style/WxSmall" />
+        </LinearLayout>
+    </LinearLayout>
+    <LinearLayout android:id="@+id/hours" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:orientation="horizontal">
+        <LinearLayout android:id="@+id/h1" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center_horizontal">
+            <TextView android:id="@+id/h1t" style="@style/WxSmall" />
+            <ImageView android:id="@+id/h1p" android:layout_width="30dp" android:layout_height="30dp" android:importantForAccessibility="no" />
+            <TextView android:id="@+id/h1d" style="@style/WxSmall" android:textStyle="bold" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/h2" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center_horizontal">
+            <TextView android:id="@+id/h2t" style="@style/WxSmall" />
+            <ImageView android:id="@+id/h2p" android:layout_width="30dp" android:layout_height="30dp" android:importantForAccessibility="no" />
+            <TextView android:id="@+id/h2d" style="@style/WxSmall" android:textStyle="bold" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/h3" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center_horizontal">
+            <TextView android:id="@+id/h3t" style="@style/WxSmall" />
+            <ImageView android:id="@+id/h3p" android:layout_width="30dp" android:layout_height="30dp" android:importantForAccessibility="no" />
+            <TextView android:id="@+id/h3d" style="@style/WxSmall" android:textStyle="bold" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/h4" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center_horizontal">
+            <TextView android:id="@+id/h4t" style="@style/WxSmall" />
+            <ImageView android:id="@+id/h4p" android:layout_width="30dp" android:layout_height="30dp" android:importantForAccessibility="no" />
+            <TextView android:id="@+id/h4d" style="@style/WxSmall" android:textStyle="bold" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/h5" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center_horizontal">
+            <TextView android:id="@+id/h5t" style="@style/WxSmall" />
+            <ImageView android:id="@+id/h5p" android:layout_width="30dp" android:layout_height="30dp" android:importantForAccessibility="no" />
+            <TextView android:id="@+id/h5d" style="@style/WxSmall" android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

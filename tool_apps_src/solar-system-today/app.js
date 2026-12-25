@@ -242,7 +242,9 @@
 		mode = m; view.setMode(m); sset({ view: m });
 		Array.prototype.forEach.call($("ss-views").querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", String(b.dataset.v === m)); });
 		$("ss-fits").hidden = m !== "orrery"; $("ss-moonopts").hidden = m !== "moon";
-		$("ss-hint").textContent = m === "orrery" ? "Drag to rotate · scroll to zoom · click a planet" : m === "moon" ? "Scroll to zoom · click the Moon for details" : "Click the Sun, Moon or a planet";
+		var touch = window.matchMedia && matchMedia("(hover: none) and (pointer: coarse)").matches;
+		$("ss-hint").textContent = touch ? (m === "orrery" ? "Drag to rotate · pinch to zoom · tap a planet" : m === "moon" ? "Pinch to zoom · tap the Moon for details" : "Tap the Sun, Moon or a planet")
+			: m === "orrery" ? "Drag to rotate · scroll to zoom · click a planet" : m === "moon" ? "Scroll to zoom · click the Moon for details" : "Click the Sun, Moon or a planet";
 		if (m === "moon" && V.sel !== "moon" && V.sel !== "earth") select("moon");
 		if (m === "orrery") view.fit(fitAU);
 		urlSoon();

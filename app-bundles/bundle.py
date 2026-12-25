@@ -17,6 +17,7 @@ app-bundles/<key>/patches.py    optional: PATCH = {slug: {"js": [(old, new)], "h
                                 "drop": ["/main_js/hive.js"]  scripts of the page the app goes without (the page has to manage)
                                 "wrap": "page-content"  a class of the website around the page that its styles name
                                 "inline": ["text"]  the page's inline script that holds this text,
+                                "src": function(html) -> html  a hand-made page brought into the shape of the tool pages first (moon)
                                 "derive": True      a page without dark rules of its own (the website works them out in display-controls.js)}}
                                 a text that is gone stops the build: the page changed, look at it again
                                 EXTRA = function(bundle): more files of the bundle's own (home-extra.js below); called before the home page is made
@@ -72,6 +73,7 @@ WEB_WORDS = {
     "/main_js/stage-ctl.js": [("Fill the browser window with the simulation (Esc leaves). Your browser\\'s own full screen: F11 on Windows, Ctrl+Cmd+F on a Mac", "Fill the app with the picture"), ("Fill window", "Fill the screen"), ("'✕ Close (Esc)'", "'✕ Close'")],
     "/main_js/panel-view.js": [("Fill window", "Fill the screen")],
 }
+SRC = {}   # slug -> function(html) -> html: a hand-made page brought into the shape of the others first (patches.py "src")
 def derive():
     """the website's own code that works out a dark theme from the page's styles, without the buttons around it"""
     s = (SITE / "main_js/display-controls.js").read_text(encoding="utf-8")
@@ -117,6 +119,11 @@ def box(html, i, tag="div"):
     raise SystemExit("no end of " + html[i:i + 80])
 
 
+def page_text(slug):
+    t = source(slug).read_text(encoding="utf-8")
+    return SRC[slug](t) if slug in SRC else t
+
+
 def source(slug):
     """the built page of a slug: a folder, or a single file (weighted-average-calculator.html)"""
     f = SITE / slug / "index.html"
@@ -156,6 +163,7 @@ class Bundle:
             self.P = mod.PATCH
             self.extra = getattr(mod, "EXTRA", None)
             self.file_words = getattr(mod, "FILE_WORDS", {})
+            SRC.update({k: v["src"] for k, v in self.P.items() if "src" in v})
             for v in getattr(mod, "VENDOR", []):
                 VENDOR.insert(0, v)
         if desktop and self.cfg.get("phones"):   # tools that only the phones can run
@@ -226,7 +234,7 @@ class Bundle:
             return
         named = ""
         if self.cfg.get("only_named"):
-            named = "".join([source(slug).read_text(encoding="utf-8").split('id="main-content"', 1)[1]] + [f.read_text(encoding="utf-8") for f in d.rglob("*.js")])
+            named = "".join([page_text(slug).split('id="main-content"', 1)[1]] + [f.read_text(encoding="utf-8") for f in d.rglob("*.js")])
         for f in sorted(d.rglob("*")):
             if named and f.name not in named:
                 continue
@@ -251,7 +259,7 @@ class Bundle:
     # ---------- one tool ----------
     def tool(self, slug, card):
         P = self.P.get(slug, {})
-        src = source(slug).read_text(encoding="utf-8")
+        src = page_text(slug)
         head = src.split("<body", 1)[0]
         css = "\n".join(re.findall(r"<style[^>]*>(.*?)</style>", src[:src.index('id="main-content"')], flags=re.S))
         i = src.index('<div id="main-content"')
@@ -307,7 +315,7 @@ class Bundle:
         return '<nav id="ba-tabs" aria-label="Main tools">%s</nav>' % "".join(one(*x) for x in t + [("", *((self.cfg["last"]["t"], self.cfg["last"]["i"]) if "last" in self.cfg else ("More", "more")))])
 
     def page(self, title, css, more, kind, slug, body, head="", scripts=()):
-        c, csp = self.cfg, CSP
+        c, csp = self.cfg, self.csp(slug)
         for h in c.get("net", {}).get(slug, []):
             csp = re.sub(r"(connect-src|img-src|media-src|font-src|style-src) ", r"\1 %s " % h, csp)
         env = dict(key=c["key"], name=c["name"], slug=slug, kind=kind, version=c["version"], tools=self.slugs, subs=self.subs, folder=c["name"], web=c.get("web", "all"), hint=c.get("try", "“light” or “wave”"), start=c.get("start", ""), noside=c.get("no_side", []), tabs=[x["s"] for x in c.get("tabs", [])], **({"last": 1} if "last" in c else {}))
@@ -335,6 +343,11 @@ class Bundle:
 </body></html>
 """ % ('<meta http-equiv="Content-Security-Policy" content="%s">\n' % (csp.replace("'wasm-unsafe-eval'", "'wasm-unsafe-eval' 'unsafe-eval'") if slug in EVAL else csp) if self.desktop else "", H.escape(title), json.dumps(env).replace("</", "<\\/"), css, c["color"], c["bar"], c["bard"], c.get("css", "") + more, head, kind, body, self.menu(slug if kind == "tool" else "", title),
                "\n".join('<script src="%s" defer></script>' % s for s in ["/bundle/" + f.name for f in self.extras] + list(scripts) + ["/bundle/bundle.js"] + sc))
+
+    def csp(self, slug):
+        """bundle.json "online": {slug: ["https://..."]}: the only services on the internet a tool may ask (the desktop program needs "network" too)"""
+        on = " ".join(self.cfg.get("online", {}).get(slug, []))
+        return CSP.replace("connect-src 'self'", "connect-src 'self' " + on).replace("img-src 'self'", "img-src 'self' " + on) if on else CSP
 
     def menu(self, slug, title):
         c = self.cfg

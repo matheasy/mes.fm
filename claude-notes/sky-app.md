@@ -1,0 +1,32 @@
+# sky-app
+
+- **MES Sky** (2026-12-24, `app-bundles/sky/`, `fm.mes.sky`): tonight's sky as the start page and six tools (moon, solar-system-today, solstice, zodiac, flights, maps) that share one place and one date. Phone project `sky-app/`, computer program `desktop-shell/apps/sky/`. MES Weather and MES Sky link to each other. How bundles work: `app-bundles.md`.
+
+## How it works
+
+- `tonight-lib.js` (`MESTonight`, pure: planets, twilight, Moon, what is coming up; test `test-tonight.mjs`), `home-extra.js` (start page, debug `window.MESSkyHome`), `tool-extra-1-place.js` (`window.MESSkyPlace`, in every tool: hands place and time to the page's own boxes and takes changes back; the strip "place · Change").
+- Storage: `sky:place`, `sky:t` (chosen time, none = now), `sky:last`, `sky:gave`.
+- `/moon` is hand-made, not from `tool_apps_src`: `patches.py` `moon()` cuts its content out of the page (option `src` of a patch). A change to that page that no longer fits stops the build.
+- bundle.json `online` {slug: [hosts]}: the only addresses a page may load from; `bundle.py` writes them into the page's security rule and `check.mjs` accepts just those.
+- CSS prefix `.tn-`: `.sk` belongs to `moon-sky.css`.
+- Tests: `node app-bundles/sky/test-tonight.mjs`, `node app-bundles/sky/test-home.mjs`, `node app-bundles/check.mjs sky --part=1/1 --jobs=3` (also `--desktop`, `--tablet`), `cd desktop-shell && node test/apps.js sky` (needs the internet: live planes, 3D city).
+
+## Which data an app may use (checked 2026-12-24)
+
+- **moon**: MET Norway (CC BY 4.0) and FMI air quality (CC BY 4.0) through `mes.fm/api`. Sun, Moon, planets worked out on the device (Astronomy Engine, MIT). Allowed with credit.
+- **flights**: adsb.lol, ODbL, open to everyone; 500 requests a day per address without a key (our server caches; with many users ask adsb.lol for a free key and set `ADSBLOL_API_KEY` in Vercel). Map OpenFreeMap: commercial use allowed, attribution, no view limit.
+- **maps**: Natural Earth (public domain), OpenFreeMap, AWS Terrain Tiles (allowed with the credits), Photon search by komoot (fair use, may be slowed down, no guarantee). **Overture's PMTiles are not used in the app**: their page says they are not made for production. The app takes buildings from OpenFreeMap.
+- **solar-system-today, solstice, zodiac**: nothing from outside. Star map d3-celestial (BSD-3; Yale / Hipparcos catalogues with credit), birthdays from Wikidata (CC0), towns GeoNames (CC BY), time zones tz-lookup (CC0). Meteor showers: dates and rates after the IMO calendar.
+- Nothing had to be left out because of its source. The Stories tab of /maps (films about 9/11, MH370, Hutchison) is not in the app: not about the sky and not for "suitable for everyone".
+
+## Store facts
+
+- App Store **6851990111** "MES Sky: Moon & Planets" (iPhone, iPad, Mac). GitHub release `sky-v1.0.0`. Keystore `~/keystores/sky-release.jks`. `bundle.json` `ios_id` is set, so build 1 already knows its App Store id.
+- The owner confirmed on 2026-12-24 for MES Sky: trader yes; free, no ads, no account, no tracking; 13 and up, suitable for everyone; no health features; only https encryption. Data: approximate location (about 1 km), optional, only for the app's function, not linked, not tracking. Place searches and the map area go to the map services.
+- **Google Play: not created yet** (weekly limit). Bundle in the shared notes folder of the 2026-12-24 round (outside Git): `MES-Sky-1.0-code3.aab`, version code 3. Texts and pictures: `sky-app/store/android`, `set-play.json`. Form answers: app, free, category Education, no ads, no advertising ID, no sign-in, target age 13 and up, IARC all "no" (Everyone), not news, no health features, no government app, no financial features. Data safety: approximate location, collected, not shared, optional, app functionality, sent over https, not kept; typed place searches and the map area go to the map services. AI pictures: "Don't label assets". First release: closed testing (Alpha), group mes-android-testers.
+- **Microsoft: nothing created** (new apps from 2027-01-14 at the earliest); texts and pictures are in `desktop-shell/apps/sky/`, rebuild the msix with `release.sh sky win`.
+- After approval: links (`build_desktop_apps.py`, cards on /mobile-apps), `apps/latest.json`, `build_app_registry.py --apply`.
+- The start page opens at nightfall when it is still day at the place (else it is a blue disc with only the Sun); "Now" beside the slider shows the present sky. The tools always get the present moment unless a time was chosen.
+- **State 2026-12-25:** iPhone / iPad 1.0 (build 3) and Mac 1.0.0 are waiting for Apple's review, automatic release. Tried by hand on iPhone 18 Pro Max, iPad (A16), Android and in the packaged Mac program; `check-android.mjs sky` 6/6 upright and 6/6 sideways. Never run: a real phone, a Windows PC.
+- **Computer version 1.0.1 is due**: GitHub 1.0.0 and the Mac one in review lack the plain-letter town search (Tromso finds Tromsø) and the small fixes of 2026-12-25 in Seasons, Zodiac, Solar System and Flights.
+- Known, cosmetic: without a network the message in Flights partly covers the hint "Tap a plane for details" and says "Failed to fetch".

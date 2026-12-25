@@ -1,0 +1,18 @@
+{
+  "appId": "fm.mes.sky",
+  "appName": "MES Sky",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#17264f"
+  },
+  "android": {
+    "backgroundColor": "#17264f"
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "disable",
+      "style": "DARK"
+    }
+  }
+}

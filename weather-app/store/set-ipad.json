@@ -1,0 +1,52 @@
+{
+ "name": "MES Weather",
+ "sizes": [
+  "ipad13"
+ ],
+ "style": {
+  "bg": "grad",
+  "frame": "tablet",
+  "autoBrand": false,
+  "brand": "#0a4676",
+  "bold": 800,
+  "statusBar": false
+ },
+ "slides": [
+  {
+   "file": "raw/ipad-1.png",
+   "head": "The weather in plain words",
+   "sub": "When it rains, how cold it gets, what to take",
+   "layout": "top"
+  },
+  {
+   "file": "raw/ipad-2.png",
+   "head": "When will it rain?",
+   "sub": "Slide along the chart, hour by hour",
+   "layout": "top"
+  },
+  {
+   "file": "raw/ipad-3.png",
+   "head": "The next ten days",
+   "sub": "Press a day to see its hours",
+   "layout": "top"
+  },
+  {
+   "file": "raw/ipad-4.png",
+   "head": "A chart that fills the screen",
+   "sub": "Temperature, wind, pressure, UV and more",
+   "layout": "top"
+  },
+  {
+   "file": "raw/ipad-5.png",
+   "head": "Your places, side by side",
+   "sub": "Light and dark, phone and tablet",
+   "layout": "top"
+  },
+  {
+   "file": "raw/ipad-6.png",
+   "head": "In your own units",
+   "sub": "And choose what the widget shows",
+   "layout": "top"
+  }
+ ]
+}

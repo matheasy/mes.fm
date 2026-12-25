@@ -1,0 +1,53 @@
+{
+ "name": "MES Sky",
+ "sizes": [
+  "play",
+  "feature"
+ ],
+ "style": {
+  "bg": "grad",
+  "frame": "android",
+  "autoBrand": false,
+  "brand": "#1c2f68",
+  "bold": 800,
+  "statusBar": true
+ },
+ "slides": [
+  {
+   "file": "raw/iphone-1.png",
+   "head": "The sky above you tonight",
+   "sub": "Planets, stars and constellations",
+   "layout": "top"
+  },
+  {
+   "file": "raw/iphone-2.png",
+   "head": "When and where to look",
+   "sub": "Every planet, hour by hour",
+   "layout": "top"
+  },
+  {
+   "file": "raw/iphone-3.png",
+   "head": "The solar system on any date",
+   "sub": "Real time to 100 years a second",
+   "layout": "top"
+  },
+  {
+   "file": "raw/iphone-4.png",
+   "head": "Moon, Sun and weather",
+   "sub": "One place for all tools",
+   "layout": "top"
+  },
+  {
+   "file": "raw/iphone-5.png",
+   "head": "Why days get longer",
+   "sub": "Seasons and solstices in 3D",
+   "layout": "top"
+  },
+  {
+   "file": "raw/iphone-6.png",
+   "head": "Planes above you, live",
+   "sub": "Open data, no account",
+   "layout": "top"
+  }
+ ]
+}

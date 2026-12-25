@@ -63,6 +63,9 @@ const mk = (f, h) => { const rows = []; for (let i = 0; i <= (h || 40); i++) { c
 const say = (s, now, u) => W.summary(s, W.days(s, VAN), now || T0, VAN, u || C);
 eq(say(mk(() => ({}))).lines[0], 'Dry for the next 24 hours.');
 let r = say(mk((i) => (i >= 6 && i < 11 ? { r1: 1.2, s1: 'rain' } : {}))); eq(r.lines[0], 'Rain starts about 4 pm and stops about 9 pm.'); eq(r.lines[1], 'About 6 mm in all.'); eq(r.tips[0], ['☔', 'Take an umbrella']);
+/* a second, bigger spell is named; a trace of rain later is not */
+r = say(mk((i) => (i === 3 ? { r1: 0.2, s1: 'rain' } : i >= 8 && i < 11 ? { r1: 1.5, s1: 'rain' } : {}))); eq(r.lines[1], 'More rain from about 6 pm until about 9 pm.'); eq(r.lines[2], 'About 4.7 mm in all.');
+r = say(mk((i) => (i >= 3 && i < 6 ? { r1: 2, s1: 'rain' } : i === 9 ? { r1: 0.2, s1: 'rain' } : {}))); eq(r.lines[1].slice(0, 5), 'About');
 r = say(mk((i) => (i < 3 ? { r1: 1, s1: 'lightrain' } : {}))); eq(r.lines[0], 'Rain now, easing off about 1 pm.');
 r = say(mk(() => ({ r1: 1, s1: 'rain' }))); eq(r.lines[0], 'Rain on and off for the next 24 hours.');
 r = say(mk((i) => (i === 5 ? { r1: 0.2, s1: 'lightrain' } : {}))); eq(r.lines[0], 'Mostly dry, with a little rain possible about 3 pm.'); ok(!r.tips.some((t) => /umbrella/.test(t[1])));
@@ -87,6 +90,7 @@ eq(W.sources(49.25, -123.1).sort(), ['eccc', 'nws']); eq(W.sources(34, -118), ['
 // --- towns
 const raw = JSON.parse(fs.readFileSync(path.join(SITE, 'gallery/data/places.json'), 'utf8')), T = new W.Towns(raw), first = (q) => { const x = T.find(q)[0]; return x && x.n + ' | ' + x.r; };
 ok(/^Vancouver \| British Columbia/.test(first('vancouver'))); ok(/Washington/.test(first('Vancouver, WA'))); ok(/Texas/.test(first('paris texas'))); ok(/Ontario/.test(first('london, ontario'))); ok(/^São Paulo/.test(first('sao paulo'))); ok(/^New York City/.test(first('new york'))); ok(/Richmond \| British/.test(first('richmond bc'))); ok(/^Toronto/.test(first('toron')));
+for (const [q, n, r] of [['tromso', 'Tromsø', 'Norway'], ['Tromsø', 'Tromsø', 'Norway'], ['lodz', 'Łódź', 'Poland'], ['Diyarbakir', 'Diyarbakır', 'Türkiye|Turkey'], ['malmo', 'Malmö', 'Sweden']]) { const f = first(q); ok(f && f.startsWith(n) && new RegExp(r).test(f), q + ' -> ' + f); } // letters normalize() leaves alone
 eq(T.find('zzzzqq').length, 0); eq(T.find('a').length, 0); ok(T.find('san').length === 8); { const t = Date.now(); for (let i = 0; i < 20; i++) T.find('springf'); ok((Date.now() - t) / 20 < 60, 'quick enough while typing'); }
 const zones = JSON.parse(fs.readFileSync(path.join(SITE, 'weather/data/zones.json'), 'utf8')); ['America/Vancouver', 'America/New_York', 'Europe/London', 'Asia/Kolkata', 'Asia/Calcutta', 'Asia/Ho_Chi_Minh', 'Europe/Kyiv', 'Australia/Sydney'].forEach((z) => { ok(zones[z], z); const t = tzOf(zones[z][0], zones[z][1]); ok(CK.offsetMin(new Date(), t) === CK.offsetMin(new Date(), z), z + ' -> ' + t); });
 
