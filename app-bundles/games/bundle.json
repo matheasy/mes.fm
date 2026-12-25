@@ -4,6 +4,7 @@
  "id": "fm.mes.games",
  "version": "1.0",
  "build": 1,
+ "ios_id": "6851986903",
  "noun": "game",
  "nouns": "games",
  "web": "games",
@@ -105,97 +106,21 @@
   "pet-lookalike": "dog cat match quiz photo"
  },
  "tiles": {
-  "chess": [
-   "mes.fm/chess/img/logo-big.png",
-   620,
-   60,
-   580,
-   435
-  ],
-  "backgammon": [
-   "mes.fm/backgammon/img/logo-big.png",
-   0,
-   240,
-   520,
-   390
-  ],
-  "connect-four": [
-   "mes.fm/connect-four/img/logo-big.png",
-   10,
-   60,
-   540,
-   405
-  ],
-  "tic-tac-toe": [
-   "mes.fm/tic-tac-toe/img/logo-big.png",
-   20,
-   60,
-   540,
-   405
-  ],
-  "solitaire": [
-   "mes.fm/solitaire/img/logo-big.png",
-   540,
-   20,
-   660,
-   495
-  ],
-  "poker": [
-   "mes.fm/poker/img/logo-big.png",
-   0,
-   200,
-   570,
-   428
-  ],
-  "billiards": [
-   "mes.fm/billiards/img/logo-big.png",
-   640,
-   10,
-   560,
-   420
-  ],
-  "minesweeper": [
-   "mes.fm/minesweeper/img/logo-big.png",
-   10,
-   60,
-   540,
-   405
-  ],
-  "droplet": [
-   "mes.fm/droplet/img/logo-big.png",
-   300,
-   30,
-   760,
-   570
-  ],
-  "pet-lookalike": [
-   "mes.fm/pet-lookalike/img/logo-big.png",
-   20,
-   130,
-   460,
-   345
-  ],
-  "hover-racer": [
-   "mes.fm/hover-racer/img/logo-big.png",
-   360,
-   0,
-   840,
-   630
-  ],
-  "flight-simulator": [
-   "mes.fm/flight-simulator/img/logo-big.png",
-   540,
-   60,
-   640,
-   480
-  ],
-  "click-test": [
-   "mes.fm/click-test/img/logo-big.png",
-   50,
-   90,
-   580,
-   435
-  ]
+  "chess": ["mes.fm/chess/img/logo-big.png", 620, 60, 580, 435],
+  "backgammon": ["mes.fm/backgammon/img/logo-big.png", 0, 240, 520, 390],
+  "connect-four": ["mes.fm/connect-four/img/logo-big.png", 10, 60, 540, 405],
+  "tic-tac-toe": ["mes.fm/tic-tac-toe/img/logo-big.png", 20, 60, 540, 405],
+  "solitaire": ["mes.fm/solitaire/img/logo-big.png", 540, 20, 660, 495],
+  "poker": ["mes.fm/poker/img/logo-big.png", 0, 200, 570, 428],
+  "billiards": ["mes.fm/billiards/img/logo-big.png", 640, 10, 560, 420],
+  "minesweeper": ["mes.fm/minesweeper/img/logo-big.png", 10, 60, 540, 405],
+  "droplet": ["mes.fm/droplet/img/logo-big.png", 300, 30, 760, 570],
+  "pet-lookalike": ["mes.fm/pet-lookalike/img/logo-big.png", 20, 130, 460, 345],
+  "hover-racer": ["mes.fm/hover-racer/img/logo-big.png", 360, 0, 840, 630],
+  "flight-simulator": ["mes.fm/flight-simulator/img/logo-big.png", 540, 60, 640, 480],
+  "click-test": ["mes.fm/click-test/img/logo-big.png", 50, 90, 580, 435],
+  "snooker": ["app-bundles/games/art/snooker.jpg", 0, 0, 1200, 900],
+  "spider-solitaire": ["app-bundles/games/art/spider.jpg", 0, 0, 1200, 900]
  },
  "recent_word": "Play again",
  "search": "Search 15 games",

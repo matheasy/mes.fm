@@ -2168,7 +2168,7 @@ APPS = {
     "minesweeper": dict(title="MES Minesweeper", page_title="Minesweeper: Play Free Online, Daily Board and Hive Leaderboard",
                 tag="Classic Minesweeper, a daily board and best times.", accent="#475569", dark="#334155", tint="#e7ebf0",
                 desc="Play Minesweeper free in your browser: Beginner, Intermediate, Expert and custom boards, a daily board that is the same for everyone, no-guess boards, chording, flags, touch controls and your best times, with the option to save results to the Hive blockchain for a verified leaderboard.",
-                js_v="3", pre_js=["/main_js/hive.js?v=2", "/main_js/score-share.js?v=1"]),
+                js_v="4", pre_js=["/main_js/hive.js?v=2", "/main_js/score-share.js?v=1"]),
     # MES Solitaire (2026-11-25, mes.fm/solitaire): tool_apps_src/solitaire (lib.js = MESSolitaire rules / seeded deals / Klondike solver /
     # replay check, also mes.fm/api/_solitaire-lib.js for api/solitaire.js: cp after editing). Hive custom_json id mes_solitaire, verified
     # leaderboard in api/solitaire.js. Offline: mes.fm/solitaire-sw.js (service worker for this page only). Tests: solitaire-tests.js.

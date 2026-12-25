@@ -1,0 +1,18 @@
+{
+  "appId": "fm.mes.games",
+  "appName": "MES Games",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#3d1f8f"
+  },
+  "android": {
+    "backgroundColor": "#3d1f8f"
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "disable",
+      "style": "DARK"
+    }
+  }
+}

@@ -44,6 +44,7 @@
     { k: 'music', name: 'Music', bundle: 'fm.mes.music', ios: '6851825191', android: 'fm.mes.music', title: /mes music/i, web: '/chords' },
     { k: 'calendar', name: 'Calendar', bundle: 'fm.mes.calendar', ios: '6851872045', android: 'fm.mes.calendar', title: /mes calendar/i, web: '/calendar' },
     { k: 'simulators', name: 'Simulators', bundle: 'fm.mes.simulators', ios: '6851836183', android: 'fm.mes.simulators', title: /mes simulators/i, web: '/all#sim-21' },
+    { k: 'games', name: 'Games', bundle: 'fm.mes.games', ios: '6851986903', android: 'fm.mes.games', title: /mes games/i, web: '/games' },
     { k: 'math', name: 'Math', bundle: 'fm.mes.math', ios: '6851929877', android: 'fm.mes.math', title: /mes math(?! easy)/i, web: '/calculator' },
     { k: 'calculators', name: 'Calculators', bundle: 'fm.mes.calculators', ios: '6851895119', android: 'fm.mes.calculators', title: /mes calculators/i, web: '/calculators' },
     { k: 'photo', name: 'Photo Editor', bundle: 'fm.mes.photo', ios: '6851834817', android: 'fm.mes.photo', title: /mes photo editor/i, web: '/photo' },

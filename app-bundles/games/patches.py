@@ -33,7 +33,9 @@ PATCH = {
     "backgammon": {
         "js": [("\tfunction luck(", '\tfunction luck(q, a, b) { window.MGS("dice"); luck0(q, a, b); }\n\tfunction luck0('), ("var r = BG.applyStep(G.b, 0, st);", 'window.MGS("move"); var r = BG.applyStep(G.b, 0, st);'),
                ("view = BG.applyStep(view, 1, seq[i]).b; i++;", 'view = BG.applyStep(view, 1, seq[i]).b; i++; window.MGS("move");')]},
-    "billiards": {"css": off("bl") + ".bl-fam,#bl-mus,#bl-muspanel,#bl-ong{display:none!important}"},
+    "billiards": {"css": off("bl") + ".bl-fam,#bl-mus,#bl-muspanel,#bl-ong{display:none!important}",
+                  # pool and snooker are two games here: each keeps its own unfinished game
+                  "js": [('var KEY = "mes-billiards:v1";', 'var KEY = "mes-billiards:v1" + (/snooker/.test(location.pathname) ? ":s" : "");')]},
     "solitaire": {
         "css": off("sl") + "#sl-hivego,#sl-off{display:none!important}",
         "js": [("function apply(m, userStart) {\n\t\tif (!G.move(m[0], m[1], m[2])) return false;", 'function apply(m, userStart) {\n\t\tif (!G.move(m[0], m[1], m[2])) return false;\n\t\twindow.MGS("card");'),

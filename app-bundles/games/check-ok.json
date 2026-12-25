@@ -10,5 +10,8 @@
  ],
  "snooker": [
   "hold = charge"
+ ],
+ "tic-tac-toe": [
+  "the picture looks empty"
  ]
 }

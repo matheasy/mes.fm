@@ -1,0 +1,52 @@
+{
+ "name": "MES Games",
+ "sizes": [
+  "ipad13"
+ ],
+ "style": {
+  "bg": "grad",
+  "frame": "tablet",
+  "autoBrand": false,
+  "brand": "#7a3ff2",
+  "bold": 800,
+  "statusBar": false
+ },
+ "slides": [
+  {
+   "file": "raw/ipad-1.png",
+   "head": "15 games in one app",
+   "sub": "All of them play offline",
+   "layout": "top"
+  },
+  {
+   "file": "raw/ipad-2.png",
+   "head": "Chess in 2D and 3D",
+   "sub": "Four levels, hints, Chess960",
+   "layout": "top"
+  },
+  {
+   "file": "raw/ipad-3.png",
+   "head": "Pool and snooker",
+   "sub": "With real spin",
+   "layout": "top"
+  },
+  {
+   "file": "raw/ipad-4.png",
+   "head": "Solitaire and Spider",
+   "sub": "Winnable deals, undo, hints",
+   "layout": "top"
+  },
+  {
+   "file": "raw/ipad-5.png",
+   "head": "Backgammon",
+   "sub": "Against the computer or a friend",
+   "layout": "top"
+  },
+  {
+   "file": "raw/ipad-6.png",
+   "head": "Fly, race, solve",
+   "sub": "No ads, no account",
+   "layout": "top"
+  }
+ ]
+}

@@ -62,6 +62,15 @@
 	/* these are played with the picture filling the phone; ✕ Close brings the page with its records and texts back */
 	if (touch && act) addEventListener("load", function () { setTimeout(function () { var U = window.MESBundleUI, b = Array.prototype.filter.call(D.querySelectorAll("#main-content .mes-pbtn:not(.mg-inbig)"), function (x) { return x.offsetParent; })[0]; if (b && U && !U.big()) b.click(); }, 350); });
 
+	/* in the computer program every board fills the window from the start, so that all of it is in sight; a game somebody closed that way opens as a page next time (mg:page:<slug>) */
+	if (!touch && ["poker", "click-test", "pet-lookalike"].indexOf(B.slug) < 0) addEventListener("load", function () {
+		var PK = "mg:page:" + B.slug, U = window.MESBundleUI, page = false; try { page = localStorage.getItem(PK) === "1"; } catch (e) { /* ignore */ }
+		setTimeout(function () {
+			var b = Array.prototype.filter.call(D.querySelectorAll("#main-content .mes-pbtn:not(.mg-inbig),#tt-fill,#bgm-fill"), function (x) { return x.offsetParent; })[0]; if (b && U && !page && !U.big()) b.click();
+			setTimeout(function () { var was = U && U.big(); new MutationObserver(function () { var n = U.big(); if (!!n === !!was) return; was = n; try { if (n) localStorage.removeItem(PK); else localStorage.setItem(PK, "1"); } catch (e) { /* ignore */ } }).observe(D.documentElement, { attributes: true, attributeFilter: ["class"] }); }, 400);
+		}, 250);
+	});
+
 	/* ---------- the board first, the options in a sheet ---------- */
 	var set = D.querySelector('#main-content .tu-card[class*="-setup"]:not(#pk-setup)'); if (!set) return;
 	var line = D.createElement("button"), scrim = D.createElement("div"), head = D.createElement("div"), foot = D.createElement("div"), extra = null;
