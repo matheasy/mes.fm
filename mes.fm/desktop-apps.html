@@ -519,7 +519,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
                                     <h1 class="page-title">Desktop Apps</h1>                                        <p class="page-description">Free apps for your Mac or Windows computer. They do what a web page can't, such as keyboard shortcuts that work in every app. No account, no ads, nothing uploaded. Looking for phone apps? See <a href="/mobile-apps">Mobile Apps</a>.</p>	<div id="main-content">
 		<!-- APPS-NAV --><nav class="mes-anav" data-cur="desktop" aria-label="MES apps"><a href="/calculators">Calculators</a> <a href="/tools">Tools</a> <a href="/games">Games</a> <a href="/simulators">Simulators</a> <a href="/mobile-apps">Mobile Apps</a> <a href="/desktop-apps">Desktop Apps</a> <a href="/browser">Extensions</a> <a href="/all">All apps</a></nav><script src="/main_js/apps-nav.js"></script><!-- /APPS-NAV -->
 		<p class="dk-you" id="dk-you" hidden></p>
-		<div id="dk-apps" data-card-views="desktop-apps" data-cv-item=".app-card" data-cv-title="h2" data-cv-desc="p" data-cv-find="Find an app" data-cv-cats="photo:Photos, video &amp; sound|docs:Documents|tools:Tools">
+		<div id="dk-apps" data-card-views="desktop-apps" data-cv-item=".app-card" data-cv-title="h2" data-cv-desc="p" data-cv-find="Find an app" data-cv-cats="photo:Photos, video &amp; sound|docs:Documents|tools:Tools|play:Games">
 		<div class="app-card dk-card" id="tools" data-cv-cat="tools" data-cv-on="mac win" style="--dk:#c2410c">
 			<img src="/img/tools-app-icon.png" alt="MES Tools icon" width="96" height="96" loading="lazy">
 			<div style="flex:1 1 16em;min-width:0;">
@@ -547,6 +547,15 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<p>How fast and how exactly do you type? Tests from 15 seconds to 2 minutes or with your own text, a listen-and-type test with a voice at 80 to 180 words per minute, and a progress page: speed over time, personal bests, days in a row, and the keys that slow you down. Works offline.</p>
 				<div class="dk-dl"><a class="dk-btn" data-os="mac" data-cv-get="Mac (Apple chip)" href="/download/typing-mac" rel="nofollow"><span>⬇ Mac</span><small>Apple chip</small></a><a class="dk-btn" data-os="macIntel" data-cv-get="Mac (Intel)" href="/download/typing-mac-intel" rel="nofollow"><span>⬇ Mac</span><small>Intel</small></a><a class="dk-btn" data-os="win" data-cv-get="Windows" href="/download/typing-windows" rel="nofollow"><span>⬇ Windows</span><small>10 / 11</small></a><a class="dk-btn dk-btn--ghost" href="/typing-test"><span>Use it in the browser</span></a></div>
 				<p class="dk-meta">Version 1.0.0 · free · <a href="https://github.com/matheasy/mes.fm/releases/tag/typing-v1.0.0" target="_blank" rel="noopener">all files</a> · <a href="#install-mac">install help</a></p>
+			</div>
+		</div>
+		<div class="app-card dk-card" id="games" data-cv-cat="play" data-cv-on="mac win" style="--dk:#7a3ff2">
+			<img src="/img/games-app-icon.png" alt="MES Games icon" width="96" height="96" loading="lazy">
+			<div style="flex:1 1 16em;min-width:0;">
+				<h2>MES Games <span class="dk-new">New</span></h2>
+				<p>15 games in one app: chess, backgammon, four in a row, tic-tac-toe, solitaire, spider, poker with play money, billiards, snooker, minesweeper and more, with a flight simulator and a hover racer. Play against the computer or a friend beside you. Keyboard and mouse, full screen, saved games and scores. Works offline.</p>
+				<div class="dk-dl"><a class="dk-btn" data-os="mac" data-cv-get="Mac (Apple chip)" href="/download/games-mac" rel="nofollow"><span>⬇ Mac</span><small>Apple chip</small></a><a class="dk-btn" data-os="macIntel" data-cv-get="Mac (Intel)" href="/download/games-mac-intel" rel="nofollow"><span>⬇ Mac</span><small>Intel</small></a><a class="dk-btn" data-os="win" data-cv-get="Windows" href="/download/games-windows" rel="nofollow"><span>⬇ Windows</span><small>10 / 11</small></a><a class="dk-btn dk-btn--ghost" href="/games"><span>Use it in the browser</span></a></div>
+				<p class="dk-meta">Version 1.0.2 · free · <a href="https://github.com/matheasy/mes.fm/releases/tag/games-v1.0.2" target="_blank" rel="noopener">all files</a> · <a href="#install-mac">install help</a></p>
 			</div>
 		</div>
 		<div class="app-card dk-card" id="math" data-cv-cat="tools" data-cv-on="mac win" style="--dk:#4347c4">
@@ -695,6 +704,25 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<p>Three music tools in one window: chords and scales on piano and guitar with a circle of fifths, a steady metronome that goes on while you work in another program, and a tuner for guitar, bass, ukulele, violin and more. Works offline, nothing is recorded.</p>
 				<div class="dk-dl"><a class="dk-btn" data-os="mac" data-cv-get="Mac (Apple chip)" href="/download/music-mac" rel="nofollow"><span>⬇ Mac</span><small>Apple chip</small></a><a class="dk-btn" data-os="macIntel" data-cv-get="Mac (Intel)" href="/download/music-mac-intel" rel="nofollow"><span>⬇ Mac</span><small>Intel</small></a><a class="dk-btn" data-os="win" data-cv-get="Windows" href="/download/music-windows" rel="nofollow"><span>⬇ Windows</span><small>10 / 11</small></a><a class="dk-btn dk-btn--ghost" href="/chords"><span>Use it in the browser</span></a></div>
 				<p class="dk-meta">Version 1.0.1 · free · <a href="https://github.com/matheasy/mes.fm/releases/tag/music-v1.0.1" target="_blank" rel="noopener">all files</a> · <a href="#install-mac">install help</a></p>
+			</div>
+		</div>
+		<div class="app-card dk-card" id="weather" data-cv-cat="tools" data-cv-on="mac win" style="--dk:#0b63a5">
+			<img src="/img/weather-app-icon.png" alt="MES Weather icon" width="96" height="96" loading="lazy">
+			<div style="flex:1 1 16em;min-width:0;">
+				<h2>MES Weather <span class="dk-new">New</span></h2>
+				<p>The forecast in plain words: when the rain starts and stops, how cold it gets, what to take. The temperature stands in the Mac menu bar or on the Windows tray icon, with your saved places in its menu. A chart to slide along, ten days, warnings for Canada, the United States and Norway, and the last forecast stays readable offline. No account. Not an official warning service.</p>
+				<div class="dk-dl"><a class="dk-btn" data-os="mac" data-cv-get="Mac (Apple chip)" href="/download/weather-mac" rel="nofollow"><span>⬇ Mac</span><small>Apple chip</small></a><a class="dk-btn" data-os="macIntel" data-cv-get="Mac (Intel)" href="/download/weather-mac-intel" rel="nofollow"><span>⬇ Mac</span><small>Intel</small></a><a class="dk-btn" data-os="win" data-cv-get="Windows" href="/download/weather-windows" rel="nofollow"><span>⬇ Windows</span><small>10 / 11</small></a><a class="dk-btn dk-btn--ghost" href="/weather"><span>Use it in the browser</span></a></div>
+				<p class="dk-meta">Version 1.0.0 · free · <a href="https://github.com/matheasy/mes.fm/releases/tag/weather-v1.0.1" target="_blank" rel="noopener">all files</a> · <a href="#install-mac">install help</a></p>
+			</div>
+		</div>
+		<div class="app-card dk-card" id="sky" data-cv-cat="tools" data-cv-on="mac win" style="--dk:#2f55b8">
+			<span id="moon"></span>
+			<img src="/img/sky-app-icon.png" alt="MES Sky icon" width="96" height="96" loading="lazy">
+			<div style="flex:1 1 16em;min-width:0;">
+				<h2>MES Sky <span class="dk-new">New</span></h2>
+				<p>Tonight&#x27;s sky for your town: planets, stars and constellations minute by minute, when and where to look, the Moon, eclipses and meteor showers. Set the place and date once and six tools use it: Moon and Sun, the solar system on any date, seasons, a birth chart, live flights and world maps. The sky works offline. No account.</p>
+				<div class="dk-dl"><a class="dk-btn" data-os="mac" data-cv-get="Mac (Apple chip)" href="/download/sky-mac" rel="nofollow"><span>⬇ Mac</span><small>Apple chip</small></a><a class="dk-btn" data-os="macIntel" data-cv-get="Mac (Intel)" href="/download/sky-mac-intel" rel="nofollow"><span>⬇ Mac</span><small>Intel</small></a><a class="dk-btn" data-os="win" data-cv-get="Windows" href="/download/sky-windows" rel="nofollow"><span>⬇ Windows</span><small>10 / 11</small></a><a class="dk-btn dk-btn--ghost" href="/moon"><span>Use it in the browser</span></a></div>
+				<p class="dk-meta">Version 1.0.0 · free · <a href="https://github.com/matheasy/mes.fm/releases/tag/sky-v1.0.1" target="_blank" rel="noopener">all files</a> · <a href="#install-mac">install help</a></p>
 			</div>
 		</div>
 		<div class="app-card dk-card" id="calendar" data-cv-cat="tools" data-cv-on="mac win" style="--dk:#2f5fd0">
