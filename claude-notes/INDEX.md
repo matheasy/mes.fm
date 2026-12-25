@@ -248,6 +248,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `timer.md`: Timer family; MES Timer for Mac and Windows
 - `translate.md`: MES Translate + Image to Text; Translate / Image to Text round 2 + shared photo editor; Translate round 3
 - `tuner.md`: Tuner
+- `typing-app.md`: MES Typing Test; Decisions; Progress instead of a list; No leaderboard in the app; Speak per device; Android recognition lost words; iPhone; Digits; On-screen keyboard; Light mode fix on the website too; `few`; Tests; `node app-bundles/typing/test-typing.mjs`
 - `typing-test.md`: Voice Typing Test; Transcription Typing Test
 - `upscale.md`: MES Upscale; MES Upscale for Mac and Windows
 - `vatcalculator.md`: VAT Calculator 2.0
