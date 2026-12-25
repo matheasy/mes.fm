@@ -1,0 +1,8 @@
+{
+ "id": "typing", "appId": "fm.mes.typing", "name": "MES Typing Test", "file": "MES-Typing-Test", "version": "1.0.0", "web": "https://mes.fm/typing-test",
+ "desc": "Typing speed test, listening test and a progress page with charts, weak keys and personal bests. Works offline.",
+ "category": "public.app-category.education", "msIdentity": "MathEasySolutions.MESTypingTest",
+ "bundle": "typing", "docs": "bundle", "few": true, "noun": "Test", "plural": "typing tests", "types": [],
+ "menu": [["typing-test", "Typing Test"], ["typing-test-transcribe", "Listen and Type"], ["", "Your Progress"]],
+ "window": {"width": 1180, "height": 840}
+}

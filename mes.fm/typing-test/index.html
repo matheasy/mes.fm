@@ -219,6 +219,8 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 	.tu-btn {cursor:pointer;padding:0.5em 0.95em;border-radius:0.35em;border:0.125em solid var(--accent);background:#fff;color:var(--accent);font-size:0.9em;line-height:1.1;}
 	.tu-btn:hover {background:var(--accent);color:#fff;}
 	.tu-btn--primary {background:var(--accent);color:#fff;}
+	.tu a.tu-btn--primary, .tu a.tu-btn--primary:hover {color:#fff;}   /* a link styled as the main button: ".tu a" made it accent on accent */
+	body.dark-mode .tu a.tu-btn--primary, body.dark-mode .tu a.tu-btn--primary:hover {color:#0b1416;}
 	.tu-btn--primary:hover {background:var(--accent-dark);border-color:var(--accent-dark);}
 	.tu-btn--ghost {border-color:#c3c9d2;color:#555;}
 	.tu-btn--ghost:hover {background:#eef1f5;color:#222;border-color:#c3c9d2;}
@@ -329,12 +331,13 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 
 	.tu .tt-stage {position:relative;border-radius:0.6em;background:#f6f8fb;border:1px solid #dfe4ea;padding:0.6em 1em;cursor:text;}
 	.tu .tt-view {font-size:calc(1.5em * var(--tt-fz, 1));--tt-lh:2.1em;height:calc(var(--tt-lh) * var(--tt-rows, 3));overflow:hidden;position:relative;}
-	.tu .tt-words {position:relative;font-family:"Roboto Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;font-size:1em;line-height:var(--tt-lh);color:#8a93a0;transition:transform .12s ease;user-select:none;-webkit-user-select:none;}
-	.tu .tt-word {display:inline-block;margin:0 0.55em 0 0;}
+	.tu .tt-words {position:relative;font-family:"Roboto Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;font-size:1em;line-height:var(--tt-lh);color:#727b88;transition:transform .12s ease;user-select:none;-webkit-user-select:none;}
+	.tu .tt-word {display:inline-block;color:inherit;margin:0 0.55em 0 0;}
 	.tu .tt-word.bad {text-decoration:underline;text-decoration-color:#d93025;text-decoration-thickness:2px;text-underline-offset:0.18em;}
-	.tu .tt-l.c {color:#1b2430;}
-	.tu .tt-l.w {color:#d93025;}
-	.tu .tt-l.x {color:#d93025;opacity:0.75;}
+	.tu .tt-words .tt-l {color:inherit;} /* the site paints every div and span #333: a word still to type looked typed */
+	.tu .tt-words .tt-l.c, .tu .tt-l.c {color:#1b2430;}
+	.tu .tt-words .tt-l.w, .tu .tt-l.w {color:#d93025;}
+	.tu .tt-words .tt-l.x, .tu .tt-l.x {color:#d93025;opacity:0.75;}
 	.tu .tt-caret {position:absolute;left:0;top:0;width:2px;height:1.35em;background:var(--accent);border-radius:1px;transition:left .09s ease,top .09s ease;animation:tt-blink 1s steps(1) infinite;}
 	.tu .tt-stage.is-typing .tt-caret {animation:none;}
 	@keyframes tt-blink {50% {opacity:0;}}
@@ -632,10 +635,10 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .tu .tt-diffnote{color:#9a9da3}
 	body.dark-mode .tu .tt-banner{background:#12222d}
 	body.dark-mode .tu .tt-stage{background:#15191e;border:1px solid #28323e}
-	body.dark-mode .tu .tt-words{color:#999da3}
-	body.dark-mode .tu .tt-l.c{color:#d4d9df}
-	body.dark-mode .tu .tt-l.w{color:#e77b74}
-	body.dark-mode .tu .tt-l.x{color:#e77b74}
+	body.dark-mode .tu .tt-words{color:#9a9da2}
+	body.dark-mode .tu .tt-words .tt-l.c,body.dark-mode .tu .tt-l.c{color:#d4d9df}
+	body.dark-mode .tu .tt-words .tt-l.w,body.dark-mode .tu .tt-l.w{color:#e77b74}
+	body.dark-mode .tu .tt-words .tt-l.x,body.dark-mode .tu .tt-l.x{color:#e77b74}
 	body.dark-mode .tu .tt-focus{color:#d4d9df;background:rgba(21,25,30,0.78)}
 	body.dark-mode .tu .tt-hint{color:#999da4}
 	body.dark-mode .tu .tt-keys{color:#9a9da3}
