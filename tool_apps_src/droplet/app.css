@@ -63,6 +63,8 @@
 		#dp .dp-view.mes-pfill .dp-vbar {flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;}
 		#dp .dp-view.mes-pfill .dp-vbar > *, #dp .dp-view.mes-pfill .dp-vbtns {flex-wrap:nowrap !important;flex:0 0 auto;}
 		#dp .dp-view.mes-pfill .dp-vb {white-space:nowrap;}
+		/* Close stays in sight while the bar scrolls (2026-12-25: nobody finds it at the far end) */
+		#dp .dp-view.mes-pfill .mes-pbtns {position:sticky;right:0;z-index:2;}
 	}
 	@media (max-width:520px) {
 		#dp .dp-ov {gap:0.35em;padding:0.6em;font-size:0.9em;}

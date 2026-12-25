@@ -2232,7 +2232,7 @@ APPS = {
     "connect-four": dict(title="MES Connect Four", page_title="Connect Four: Play Free Against the Computer, a Friend or Online",
                 tag="Four in a row, and every variation.", accent="#1d4ed8", dark="#1e3a8a", tint="#e0e9ff",
                 desc="Play Connect Four free against the computer at several levels, a friend on the same device or someone online (as a guest or on the Hive blockchain), with variants: connect 3, 5 or 6, bigger and smaller boards, Pop Out, PopTen-style rules, misere, three players and your own size.",
-                js_v="3", pre_js=["/main_js/hive.js?v=2", "/main_js/score-share.js?v=1"]),
+                js_v="4", pre_js=["/main_js/hive.js?v=2", "/main_js/score-share.js?v=1"]),
     # MES Free Kicks & Penalties (2026-11-23): tool_apps_src/free-kick (lib.js = MESFreeKick physics + rules + computer + Hive protocol, also
     # mes.fm/api/_free-kick-lib.js for api/free-kick.js: cp after editing; view3d.js = FK3D). Tests: node tool_apps_src/free-kick-tests.js.
     "free-kick": dict(title="MES Free Kicks & Penalties", page_title="Free Kicks & Penalties: Curl It, Dip It, Beat the Keeper",

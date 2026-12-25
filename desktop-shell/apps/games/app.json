@@ -3,7 +3,7 @@
  "appId": "fm.mes.games",
  "name": "MES Games",
  "file": "MES-Games",
- "version": "1.0.1",
+ "version": "1.0.2",
  "web": "https://mes.fm/games",
  "desc": "15 games in one program: chess, backgammon, cards, pool, puzzles, a racer and a flight simulator. Works offline.",
  "category": "public.app-category.games",

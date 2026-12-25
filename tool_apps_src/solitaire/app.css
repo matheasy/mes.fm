@@ -59,7 +59,7 @@
 	#sl .sl-card .c1, #sl .sl-card .c2 {position:absolute;line-height:0.95;font-weight:700;text-align:center;font-family:Georgia, "Times New Roman", serif;}
 	#sl .sl-card .c1 {left:0.07em;top:0.08em;}
 	#sl .sl-card .c2 {right:0.07em;bottom:0.08em;transform:rotate(180deg);}
-	#sl .sl-card .c1 i, #sl .sl-card .c2 i {display:block;font-style:normal;font-size:0.9em;}
+	#sl .sl-card .c1 i, #sl .sl-card .c2 i {display:block;color:inherit;font-style:normal;font-size:0.9em;}
 	#sl .sl-card .mid {position:absolute;left:0;right:0;top:50%;transform:translateY(-42%);text-align:center;line-height:1;opacity:0.92;}
 	#sl .sl-card .mid.fc {font-family:Georgia, "Times New Roman", serif;font-weight:700;}
 	#sl .sl-card .bk {border:2px solid #fff;background:repeating-linear-gradient(45deg, var(--bk1) 0 6px, var(--bk2) 6px 12px);}

@@ -1,5 +1,5 @@
 {
-"generated":"2026-12-24",
+"generated":"2026-12-25",
 "pages":{
 "/2d-graphing-calculator":{
 "added":"2026-10-02",
@@ -98,7 +98,7 @@
 },
 "/billiards":{
 "added":"2026-11-09",
-"updated":"2026-12-24",
+"updated":"2026-12-25",
 "type":"Game"
 },
 "/birthday":{
@@ -238,7 +238,7 @@
 },
 "/connect-four":{
 "added":"2026-11-07",
-"updated":"2026-12-22",
+"updated":"2026-12-25",
 "type":"Game"
 },
 "/contraction-timer":{
@@ -348,7 +348,7 @@
 },
 "/droplet":{
 "added":"2026-12-14",
-"updated":"2026-12-22",
+"updated":"2026-12-25",
 "type":"Game"
 },
 "/ductile-fracture-simulator":{
@@ -1138,7 +1138,7 @@
 },
 "/solitaire":{
 "added":"2026-11-25",
-"updated":"2026-12-24",
+"updated":"2026-12-25",
 "type":"Game"
 },
 "/solstice":{

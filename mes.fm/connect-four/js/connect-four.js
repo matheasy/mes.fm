@@ -1048,7 +1048,11 @@
 			if (cur >= 0) humanMove({ t: "p", x: cur });
 		}
 	});
-	board.addEventListener("focus", function () { if (cur < 0) cur = (cfg.w - 1) >> 1; kbd = true; render(true); });
+	// A click or tap also gives the board the focus. Drawing it again then would take the pressed column away before the
+	// "click" comes, and the first move was lost (seen on the iPhone, 2026-12-25): only the keyboard shows the marker.
+	var ptrAt = 0;
+	["pointerdown", "pointerup"].forEach(function (t) { board.addEventListener(t, function () { ptrAt = Date.now(); }); });
+	board.addEventListener("focus", function () { if (Date.now() - ptrAt < 1000) return; if (cur < 0) cur = (cfg.w - 1) >> 1; kbd = true; render(true); });
 	board.addEventListener("blur", function () { if (kbd) { kbd = false; render(true); } });
 	$("c4-new").addEventListener("click", newGame);
 	$("c4-undo").addEventListener("click", undo);

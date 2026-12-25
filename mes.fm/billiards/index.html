@@ -525,6 +525,8 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#bl .bl-ohelp ol {margin:0.5em 0 0.8em;padding-left:1.2em;}
 	#bl .bl-ohelp li {margin-bottom:0.35em;}
 	#bl .bl-ohelp .bl-o3d {opacity:0.85;}
+	/* the text is longer than a phone table: Got it stays in sight while it scrolls */
+	#bl .bl-ohelp [data-ov="helpok"] {position:sticky;bottom:0;box-shadow:0 0 0 6px rgba(20,24,28,0.95);}
 	@media (max-height:420px) {#bl .bl-ohit {width:64px;height:64px;} #bl .bl-opow {top:58px;bottom:80px;width:40px;} #bl .bl-otop button {min-width:38px;min-height:38px;}}
 	/* with a mouse, the full controls sit under the table: on-table power / HIT / spin only in Fill window and full screen */
 	@media (pointer:fine) {
@@ -594,6 +596,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#bl .bl-view.mes-pfill:not(.mes-pside) .bl-vbar {flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:0.3em;margin-bottom:0.25em;}
 	#bl .bl-view.mes-pfill:not(.mes-pside) .bl-players {flex:0 0 auto;flex-wrap:nowrap;}
 	#bl .bl-view.mes-pfill:not(.mes-pside) .bl-pl {flex:1 1 0;padding:0.2em 0.45em;font-size:0.85em;}
+	#bl .bl-view.mes-pfill:not(.mes-pside) .bl-pl .bl-pg {white-space:normal;min-width:0;line-height:1.25;}
 	#bl .bl-view.mes-pfill:not(.mes-pside) .bl-pnext {display:none;}
 	#bl .bl-view.mes-pfill:not(.mes-pside) #bl-pbar {flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:1px;}
 	#bl .bl-view.mes-pfill:not(.mes-pside) #bl-pbar::-webkit-scrollbar {display:none;}
