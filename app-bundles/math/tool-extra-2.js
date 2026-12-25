@@ -72,6 +72,7 @@
 		addEventListener("storage", function (e) { if (e.key === HK) paint(); }); setInterval(paint, 6e4);
 		if (docked() && get("mm:histopen", 0)) show(true);
 	}
+	if (desk && desk.onCommand) desk.onCommand(function (c) { if (c === "history" && btn) btn.click(); });
 	window.MESBundleExtraBack = function () { if (panel && !panel.hidden && !docked()) { shut(); return true; } return false; };
 
 	/* ================= sending ================= */

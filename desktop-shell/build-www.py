@@ -139,6 +139,8 @@ def bundle(app, cfg):
     subprocess.run(["python3.14", str(HERE.parent / "app-bundles" / "bundle.py"), cfg["bundle"], "--desktop", "--out=" + str(www)], check=True)
     b = json.loads((HERE.parent / "app-bundles" / cfg["bundle"] / "bundle.json").read_text(encoding="utf-8"))
     cfg["tools"] = [t for g in b["groups"] for t in g["tools"]]
+    if b.get("start"):
+        cfg["start"] = b["start"]
     (www / "app.json").write_text(json.dumps(cfg, ensure_ascii=False), encoding="utf-8")
     shutil.copy(HERE / "apps" / app / "icon.png", www / "icon.png")
 
