@@ -16,7 +16,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `avatar.md`: MES Avatar; Source; Kit contract; Children use this; Landsnip; Save; Photo guess is approximate; Traps; Rounded look, floating boxes, map and walking; 3D look; The working sheets are kept in plain memory; It costs 10 to 30 times the old flat drawing; Floating boxes; Village moving; Fill window / Ful...
 - `backgammon.md`: Backgammon
 - `bible.md`: MES Bible
-- `billiards.md`: MES Billiards; Share my score on Hive
+- `billiards.md`: MES Billiards; Share my score on Hive; Filled window on a phone
 - `birthday.md`: Famous Birthdays + Zodiac & Birth Chart
 - `black-hole-simulator.md`: Black Hole Simulator
 - `blocks.md`: MES Falling Blocks app + phone fixes; MES Falling Blocks; Share my score on Hive
@@ -35,7 +35,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `compound-interest-calculator.md`: Compound Interest Calculator: chart sliders + formula fit + Explained 
 - `compress-video.md`: Video Compressor: constant quality; MES Video Compressor; Video Compressor vs HandBrake
 - `compress.md`: MES Compressor
-- `connect-four.md`: MES Connect Four; Share my score on Hive
+- `connect-four.md`: MES Connect Four; Share my score on Hive; The first click was lost
 - `contact.md`: Contact page rebuilt
 - `convert-video.md`: MES Video Converter
 - `copy-text.md`: Copy Text; Copy Text ☁ Sync; Copy Text "Show big"
@@ -52,7 +52,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `docx.md`: Kept edits are asked about again; MES Word Viewer; Fonts; MES Docx phone app
 - `double-pendulum.md`: Double Pendulum
 - `draw.md`: MES Draw; Apps
-- `droplet.md`: MES Droplet; Share my score on Hive
+- `droplet.md`: MES Droplet; Share my score on Hive; Filled window on a phone
 - `dyeburst.md`: MES Bubble Burst; Share my score on Hive; Rename, bubble looks, honest aim, 100 levels
 - `edits.md`: MES Edits; Won't do button; Speak + Move to… list
 - `elections.md`: MES Elections
@@ -233,7 +233,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `signals.md`: MES Market Signals; Market Signals: News + Geopolitics tabs; Market Signals in 12 more languages; Stock Fear & Greed data; Market Signals
 - `site-traffic.md`: Site Traffic & Rank
 - `solar-system-today.md`: Solar System Today
-- `solitaire.md`: MES Solitaire; Share my score on Hive; Spider on a phone
+- `solitaire.md`: MES Solitaire; Share my score on Hive; Spider on a phone; Corner suits
 - `space-shuttle-columbia.md`: Space Shuttle Columbia exam page
 - `space-shuttle-simulator.md`: MES Space Shuttle Simulator
 - `speedreader.md`: Speed Reader 2.0; Speed Reader saved texts; Voices that don't speak
