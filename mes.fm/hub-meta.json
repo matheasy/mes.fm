@@ -188,7 +188,7 @@
 },
 "/cas-calculator":{
 "added":"2026-10-02",
-"updated":"2026-12-22",
+"updated":"2026-12-24",
 "type":"Calculator"
 },
 "/chess":{
@@ -318,7 +318,7 @@
 },
 "/derivative-calculator":{
 "added":"2026-10-02",
-"updated":"2026-12-22",
+"updated":"2026-12-24",
 "type":"Calculator"
 },
 "/dice-roller":{
@@ -618,7 +618,7 @@
 },
 "/integral-calculator":{
 "added":"2026-10-02",
-"updated":"2026-12-22",
+"updated":"2026-12-24",
 "type":"Calculator"
 },
 "/interval-timer":{
