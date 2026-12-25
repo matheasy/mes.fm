@@ -1,5 +1,5 @@
 {
- "id": "sky", "appId": "fm.mes.sky", "name": "MES Sky", "file": "MES-Sky", "version": "1.0.0", "web": "https://mes.fm/moon",
+ "id": "sky", "appId": "fm.mes.sky", "name": "MES Sky", "file": "MES-Sky", "version": "1.0.1", "web": "https://mes.fm/moon",
  "desc": "Tonight's sky where you are: planets, Moon and stars, seasons, the solar system, live flights and world maps.",
  "category": "public.app-category.education", "msIdentity": "MathEasySolutions.MESSky", "network": true,
  "about": "Weather: based on data from MET Norway (CC BY 4.0). Air quality: Finnish Meteorological Institute, SILAM (CC BY 4.0). Flights: adsb.lol (ODbL). Maps: OpenFreeMap, OpenMapTiles, OpenStreetMap contributors. Star map: d3-celestial by Olaf Frohn (BSD). Not for navigation and not an official warning service.",

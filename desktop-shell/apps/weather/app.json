@@ -1,5 +1,5 @@
 {
- "id": "weather", "appId": "fm.mes.weather", "name": "MES Weather", "file": "MES-Weather", "version": "1.0.0", "web": "https://mes.fm/weather",
+ "id": "weather", "appId": "fm.mes.weather", "name": "MES Weather", "file": "MES-Weather", "version": "1.0.1", "web": "https://mes.fm/weather",
  "desc": "The forecast in plain words, with the temperature in the menu bar or tray.",
  "category": "public.app-category.weather", "msIdentity": "MathEasySolutions.MESWeather",
  "about": "Forecast: based on data from MET Norway (CC BY 4.0). Not an official warning service: when your safety depends on the weather, ask your national weather service.",
