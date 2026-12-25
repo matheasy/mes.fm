@@ -1,0 +1,14 @@
+[
+ {
+  "q": "Write a Python function that checks if a word is a palindrome, with two examples.",
+  "a": "```python\ndef is_palindrome(word: str) -> bool:\n    \"\"\"\n    Check if a word is a palindrome.\n    Ignores case and non-alphanumeric characters.\n    \"\"\"\n    cleaned = ''.join(char.lower() for char in word if char.isalnum())\n    return cleaned == cleaned[::-1]\n\n# Example 1\nprint(is_palindrome(\"Racecar\"))  # Output: True\n\n# Example 2\nprint(is_palindrome(\"Hello, world!\"))  # Output: False\n```"
+ },
+ {
+  "q": "Write a friendly message to my neighbour: my music may be loud on Saturday until 10 pm.",
+  "a": "Hello! I'm not sure if you want to keep the message formal or casual, but here are a few friendly options you can use:\n\n**Option 1 (Casual & Warm):**\n> \"Hey neighbor, just a quick heads-up that I might be playing music a bit louder on Saturday until 10 pm. I'll try to keep it reasonable, but I wanted to let you know in case you're sensitive to noise. Thanks for understanding!\"\n\n**Option 2 (Short & Direct):**\n> \"Hi neighbor, just letting you know that my music will be up on Saturday until 10 pm. I'll keep it reasonable, but I wanted to give you a heads-up. Thanks!\"\n\n**Option 3 (If you are already playing and need to stop):**\n> \"Hi neighbor, I'm currently playing music on Saturday and will continue until 10 pm. I'll stop as soon as the time is up. Sorry in advance!\"\n\nChoose the one that best fits your situation! Let me know if you need any adjustments."
+ },
+ {
+  "q": "How much notice do I have to give to move out, and may I keep a cat?",
+  "a": "Based on **Apartment lease.pdf, page 2**, you must give **60 days of written notice** to end the lease after the first year. During the first year, you can leave early only by finding a new tenant that the landlord accepts.\n\nBased on **Apartment lease.pdf, page 3**, you **may keep a cat**, as up to two cats are allowed (along with a one-time pet deposit of 200)."
+ }
+]

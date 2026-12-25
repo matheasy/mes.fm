@@ -4,3 +4,4 @@ vendor-cache/
 *.provisionprofile
 apps/photo/store/demo/
 apps/video/store/demo/
+apps/loudness/store/demo/

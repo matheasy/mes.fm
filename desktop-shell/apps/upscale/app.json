@@ -1,0 +1,18 @@
+{
+ "id": "upscale", "appId": "fm.mes.upscale", "name": "MES Upscale", "file": "MES-Upscale", "version": "1.0.0", "web": "https://mes.fm/upscale",
+ "desc": "Make photos, drawings and scans bigger and sharper with AI, on your own graphics card. Many pictures at once, up to 1,000 megapixels. Works offline.",
+ "category": "public.app-category.photography", "msIdentity": "MathEasySolutions.MESUpscale",
+ "plural": "pictures", "docs": "library", "defExt": "png", "writes": ["png", "jpg", "webp"], "exactSave": true, "anyFile": false, "bigFiles": true, "steady": true, "isolated": true, "fastGpu": true, "print": false,
+ "about": "Your pictures stay on this computer.\nAI: Real-ESRGAN (BSD-3-Clause), ONNX Runtime (MIT), Tesseract (Apache-2.0)",
+ "types": [{"name": "Picture", "exts": ["png", "jpg", "jpeg", "webp", "gif", "bmp", "avif", "jfif"], "uti": ["public.png", "public.jpeg", "org.webmproject.webp", "com.compuserve.gif", "com.microsoft.bmp", "public.avif"], "mime": "image/png", "role": "Viewer"}],
+ "window": {"width": 1240, "height": 820},
+ "openLabel": "Add Pictures…", "openName": "Pictures", "saveLabel": "Save Result…", "saveAsLabel": "Save All Results Into a Folder…",
+ "menu": {
+  "fit": "Fit in the Window",
+  "file": [{"label": "Save Each Result by Itself…", "cmd": "auto", "always": true}, "-", {"label": "Clear the List", "cmd": "clear"}],
+  "edit": ["-", {"label": "Copy the Upscaled Picture", "cmd": "copy-result", "key": "CmdOrCtrl+Shift+C"}],
+  "view": [{"label": "Compare Before and After", "cmd": "compare", "key": "CmdOrCtrl+E"}],
+  "more": [{"label": "Picture", "items": [{"label": "Upscale", "cmd": "go", "key": "CmdOrCtrl+Return"}, {"label": "Stop", "cmd": "stop", "key": "CmdOrCtrl+."}, "-", {"label": "Show the Result in Its Folder", "cmd": "show"}]}],
+  "help": [{"label": "MES Upscale on mes.fm", "url": "https://mes.fm/upscale"}, {"label": "More MES Apps", "url": "https://mes.fm/all"}]
+ }
+}

@@ -1,0 +1,15 @@
+{
+ "id": "storage", "appId": "fm.mes.storage", "name": "MES Storage", "file": "MES-Storage", "version": "1.0.0", "web": "https://mes.fm/storage",
+ "desc": "See what fills your disk: big files and folders, old files and exact copies. Unwanted ones go to the bin after you say yes.",
+ "category": "public.app-category.utilities", "msIdentity": "MathEasySolutions.MESStorage", "about": "Names and sizes never leave this computer.",
+ "plural": "folders", "docs": "none", "types": [], "anyFile": false, "print": false, "disk": true, "steady": true, "defExt": "csv", "writes": ["csv", "json"],
+ "window": {"width": 1320, "height": 860},
+ "menu": {
+  "file": [{"label": "Look at a Folder…", "cmd": "pick", "key": "CmdOrCtrl+O", "always": true}, {"label": "All Disks and Folders", "cmd": "home", "key": "CmdOrCtrl+Shift+O"}, {"label": "Refresh", "cmd": "refresh", "key": "CmdOrCtrl+R"}, {"label": "Stop", "cmd": "stop", "key": "CmdOrCtrl+.", "always": true}, "-", {"label": "Save Every File as a Table (CSV)…", "cmd": "csv", "key": "CmdOrCtrl+E"}, {"label": "Save Only the Folders (CSV)…", "cmd": "folders"}, {"label": "Save as JSON…", "cmd": "json"}],
+  "view": [{"label": "Sunburst", "cmd": "sun", "key": "CmdOrCtrl+1"}, {"label": "Treemap", "cmd": "tree", "key": "CmdOrCtrl+2"}, "-", {"label": "Up One Folder", "cmd": "up", "key": "CmdOrCtrl+Up"}],
+  "more": [
+   {"label": "Item", "items": [{"label": "Open", "cmd": "open", "key": "CmdOrCtrl+Down"}, {"label": "Quick Look", "cmd": "look", "key": "CmdOrCtrl+Y", "only": "mac"}, {"label": "Show in Its Folder", "cmd": "show", "key": "CmdOrCtrl+Shift+R"}, {"label": "Copy the Full Path", "cmd": "copy-path", "key": "CmdOrCtrl+Shift+C"}, "-", {"label": "Move to the Trash…", "win": "Move to the Recycle Bin…", "cmd": "bin", "key": "CmdOrCtrl+Backspace"}, {"label": "Open the Trash", "win": "Open the Recycle Bin", "cmd": "trash", "always": true}]},
+   {"label": "Find", "items": [{"label": "Search Names", "cmd": "find", "key": "CmdOrCtrl+F"}, "-", {"label": "Largest Files", "cmd": "big", "key": "CmdOrCtrl+Shift+1"}, {"label": "File Types", "cmd": "types", "key": "CmdOrCtrl+Shift+2"}, {"label": "Old and Large", "cmd": "old", "key": "CmdOrCtrl+Shift+3"}, {"label": "Exact Copies", "cmd": "dup", "key": "CmdOrCtrl+Shift+4"}, {"label": "Empty Folders", "cmd": "empty", "key": "CmdOrCtrl+Shift+5"}]}],
+  "help": [{"label": "MES Storage on mes.fm", "url": "https://mes.fm/storage"}, {"label": "More MES Apps", "url": "https://mes.fm/all"}]
+ }
+}

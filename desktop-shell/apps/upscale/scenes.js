@@ -1,0 +1,8 @@
+/* the store pictures: small versions of the site's own pictures, really upscaled when the picture is taken */
+const A = "MESUpscaleApp", set = o => `Object.assign(${A}.S,${JSON.stringify(o)});document.querySelectorAll('#up-mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===${A}.S.mode));document.querySelectorAll('#up-scale button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===${A}.S.scale));${A}.items().forEach(${A}.draw);return 1`;
+const all = async (D, n, o) => { await D.until(`${A}.items().length===${n}&&${A}.items().every(x=>x.w)`, "the pictures"); await D.ev(set(o)); await D.ev("document.getElementById('up-go').click();return 1"); await D.until(`${A}.items().every(x=>x.status==='done')&&!${A}.running()`, "the work", 60000); };
+module.exports = [
+	{ files: ["Tiger.jpg"], run: async (D, sleep) => { await all(D, 1, { mode: "photo", scale: "8", fmt: "png", det: 100, txt: "off" }); await D.until(A + ".C.bm", "compare"); await sleep(400); } },
+	{ files: ["Tiger.jpg", "Owl.jpg", "Peacock.jpg", "Park.jpg", "Fox.jpg"], dark: true, run: async D => { await all(D, 5, { mode: "photo", scale: "4", fmt: "png", det: 100, txt: "off" }); await D.ev(A + ".items().forEach(x=>{x.saved=x.out.name;x.blobSaved=x.out.blob;" + A + ".draw(x)});return 1"); } },
+	{ files: ["Park.jpg"], dark: true, run: async (D, sleep) => { await all(D, 1, { mode: "photo", scale: "4", fmt: "png", det: 100, txt: "off" }); await D.until(A + ".C.bm", "compare"); await D.ev("document.querySelector('#up-cmp [data-m=side]').click();return 1"); await sleep(300); const c = "document.getElementById('up-cmp-cv')"; await D.ev(`${A}.zoom(2.2,${c}.width*.22,${c}.height*.55);return 1`); } }
+];

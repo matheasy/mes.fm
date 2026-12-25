@@ -14,7 +14,7 @@ const { change } = require('./ext-stats.js');
 
 const URL_ = 'https://api.github.com/repos/matheasy/mes.fm/releases?per_page=100';
 const NAMES = { screenshot: 'MES Screenshot', pdf: 'MES PDF', gallery: 'MES Gallery',
-  notes: 'MES Notes', sheets: 'MES Sheets', docx: 'MES Docx', text: 'MES Text', audio: 'MES Audio', music: 'MES Music', simulators: 'MES Simulators', calculators: 'MES Calculators', timer: 'MES Timer', calendar: 'MES Calendar', video: 'MES Video Editor', draw: 'MES Draw', photo: 'MES Photo Editor' };
+  notes: 'MES Notes', sheets: 'MES Sheets', docx: 'MES Docx', text: 'MES Text', audio: 'MES Audio', music: 'MES Music', simulators: 'MES Simulators', calculators: 'MES Calculators', timer: 'MES Timer', calendar: 'MES Calendar', video: 'MES Video Editor', draw: 'MES Draw', photo: 'MES Photo Editor', storage: 'MES Storage', ai: 'MES AI', loudness: 'MES Loudness', upscale: 'MES Upscale' };
 const V = 2;   // answer format: a cached answer of an older format is rebuilt
 const FRESH_MS = 3 * 3600e3;
 const HISTORY_DAYS = 400;

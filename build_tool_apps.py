@@ -299,7 +299,7 @@ APPS = {
                tag="Free AI on your own computer, 10 free messages a day with Hive, or top AI models paid per message.", accent="#4f46e5", dark="#3730a3", tint="#ecebfd",
                desc="Chat with AI for free: small models run privately in your browser with no account, and every Hive account gets 10 free messages a day. For harder work use Claude, ChatGPT, GPT Image 2 or Grok Imagine and pay per message in HBD, with the exact price shown first. No plan, no sign-up; chats stay in your browser.",
                meta_desc="Free AI chat that runs privately in your browser, 10 free messages a day with Hive, or Claude, ChatGPT and Grok paid per message in HBD. No plan, no sign-up.",
-               js_v="35", js_parts=["rich.js", "local.js", "agent.js"], pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5", "/main_js/cloud-files.js?v=3", "/main_js/link-open.js?v=2"]),
+               js_v="35", js_parts=["rich.js", "local.js", "agent.js"], pre_js=["/main_js/desktop-card.js?v=1", "/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5", "/main_js/cloud-files.js?v=3", "/main_js/link-open.js?v=2"]),
     "email": dict(title="MES Mail", page_title="MES Mail: Quantum-Safe Encrypted Email for Hive",
                   tag="Private, end-to-end encrypted mail between Hive accounts.", accent="#3b4cca", dark="#2c3a9e", tint="#e6e9fb",
                   desc="Free encrypted email for Hive: send end-to-end encrypted messages to any Hive account, stored on the blockchain and readable only by the people you write to. Quantum-safe (ML-KEM-768 + X25519 and AES-256), threads and replies, Sent folder, classic memo reader. No server, no sign-up.",
@@ -374,7 +374,7 @@ APPS = {
                      tag="How loud is that video, really?", accent="#c2410c", dark="#9a3412", tint="#fdeee4",
                      desc="Free YouTube audio analyzer: measure any video's loudness in LUFS, true peak and loudness range, and see its waveform, spectrogram, silences and clipping. Works with YouTube, 3Speak, Rumble, Odysee, BitChute, X and your own audio or video files. Nothing is uploaded.",
                      meta_desc="Measure a YouTube video's loudness (LUFS, true peak, LRA) and see its waveform, spectrogram, silences and clipping. Also 3Speak, Rumble, Odysee and your own files.",
-                     js_v="6", lib_from=["convert-video"], js_parts=["../convert-video/engine.js"]),
+                     js_v="7", lib_from=["convert-video"], js_parts=["../convert-video/engine.js"], pre_js=["/main_js/desktop-card.js?v=1"]),
     # MES Transcript & Timestamps (2026-11-14, mes.fm/transcript): YouTube captions via api/yt-transcript.js (YouTube's player API as its Android app,
     # no key), Whisper (transformers.js 3.7.6) in the browser for 3Speak / Odysee / files, chapter-timestamp drafts (TextTiling) + AI request, exports.
     # lib.js = MESTx, tests tool_apps_src/transcript-tests.js. MESYA (youtube-audio lib) parses links / reads 3Speak; convert-video engine for odd files.
@@ -427,7 +427,7 @@ APPS = {
     "storage": dict(title="MES Storage Analyzer", page_title="Storage Analyzer: See What Is Taking Up Space in a Folder",
                     tag="Find what fills your disk.", accent="#0d7a5f", dark="#0a5c48", tint="#dff2ec",
                     desc="Free disk usage analyzer in your browser, like WinDirStat or DaisyDisk: look at a folder, your browsers (Brave, Chrome, Edge, Firefox, Safari) or the whole computer and see what takes up the space as a sunburst or treemap, with a folder table, largest files, file types, old and large files, duplicates, empty folders, and which OneDrive / iCloud / Dropbox files are only in the cloud. Nothing is uploaded.",
-                    js_v="10", js_parts=["places.js"], nav_extra=ST_NAV_INFO, menu_extra=ST_NAV_MENU),
+                    js_v="10", js_parts=["places.js"], pre_js=["/main_js/desktop-card.js?v=1"], nav_extra=ST_NAV_INFO, menu_extra=ST_NAV_MENU),
     # Browser Storage & Memory (2026-11-07, mes.fm/browser-storage): a sub-page of the Storage Analyzer brand. Measures what mes.fm keeps in this browser
     # (localStorage, sessionStorage, IndexedDB, Cache storage, OPFS, cookies, service workers), names the tool each piece belongs to, deletes per item / tool,
     # asks for persistent storage, backs up / restores saved settings; this tab's JS memory (performance.memory) with a live chart; a per-browser guide
@@ -1087,7 +1087,7 @@ APPS = {
                     tag="Make small pictures 2, 4 or 8 times bigger with AI. Free, private, in your browser.", accent="#6d28d9", dark="#5b21b6", tint="#efe9fb",
                     desc="Free AI image upscaler: make photos, screenshots, logos, anime and drawings 2x, 3x, 4x or 8x bigger, or exactly 1080p, 4K or 8K wide, with sharp edges and real-looking detail. Real-ESRGAN runs in your browser on your own device: nothing is uploaded, no account, no watermark.",
                     meta_desc="Free AI image upscaler: make photos, anime and drawings 2x, 4x or 8x bigger or 4K wide with sharp detail. Runs in your browser, nothing uploaded, no watermark.",
-                    js_v="3", lib_from=["image-converter"], pre_js=["/main_js/tab-progress.js?v=1"], share_img="upscale/img/share.jpg",
+                    js_v="4", lib_from=["image-converter"], pre_js=["/main_js/desktop-card.js?v=1", "/main_js/tab-progress.js?v=1"], share_img="upscale/img/share.jpg",
                     nav_extra="".join("<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/%s'>%s</a></li>" % x for x in [("photo", "Photo Editor"), ("compress", "Compressor"), ("image-converter", "Image Converter")]),
                     menu_extra="".join('<li class="navbar__item"><a class="navbar__link" href="/%s">%s</a></li>' % x for x in [("photo", "Photo Editor"), ("compress", "Compressor"), ("image-converter", "Image Converter")])),
     # MES Watermark Remover (2026-12-09, /edits 928107935ed6): paint over a watermark / small object on your own picture, LaMa inpainting fills it (same model + cache as the

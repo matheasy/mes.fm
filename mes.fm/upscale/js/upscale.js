@@ -472,10 +472,14 @@ var MESImg = (function () {
 		list.forEach(function (f) {
 			var it = { id: ++seq, file: f, name: f.name || "picture.png", status: "load" };
 			items.push(it); drawItem(it);
-			createImageBitmap(f).then(function (bm) { it.bm = bm; it.w = bm.width; it.h = bm.height; it.status = "wait"; drawItem(it); summary(); }, function () { it.status = "err"; it.err = "This browser cannot open that file"; drawItem(it); summary(); });
+			/* one after the other, and only the size is kept: 50 photos must not hold 50 decoded pictures in memory (pic() decodes again when needed) */
+			opening = opening.then(function () { return createImageBitmap(f); }).then(function (bm) { it.w = bm.width; it.h = bm.height; bm.close(); it.status = "wait"; drawItem(it); summary(); }, function () { it.status = "err"; it.err = "This browser cannot open that file"; drawItem(it); summary(); });
 		});
 		summary();
 	}
+	var opening = Promise.resolve();
+	function pic(it) { return it.bm ? Promise.resolve(it.bm) : createImageBitmap(it.file).then(function (bm) { if (it.bm) { bm.close(); return it.bm; } return it.bm = bm; }); }
+	function dropPic(it) { if (it && it.bm && C.it !== it && it.status !== "busy") { it.bm.close(); it.bm = null; } }
 	function drawItem(it) {
 		var ul = $("up-list"), li = it.li;
 		if (!li) { li = it.li = document.createElement("li"); li.className = "up-it"; li.innerHTML = '<div class="up-th"></div><div class="up-info"><div class="up-nm"></div><div class="up-meta"></div><div class="up-ibar"><i></i></div></div><div class="up-btns"></div>'; ul.appendChild(li); if (it.file) { var u = URL.createObjectURL(it.file); it.thumbUrl = u; li.querySelector(".up-th").style.backgroundImage = "url(" + u + ")"; } }
@@ -503,7 +507,7 @@ var MESImg = (function () {
 		li.querySelectorAll(".up-btns button").forEach(function (b) { b.onclick = function () { act(it, b.getAttribute("data-a")); }; });
 	}
 	function act(it, a) {
-		if (a === "rm") { if (it.out && it.out.url) URL.revokeObjectURL(it.out.url); if (it.thumbUrl) URL.revokeObjectURL(it.thumbUrl); it.li.remove(); items = items.filter(function (x) { return x !== it; }); summary(); }
+		if (a === "rm") { if (it.out && it.out.url) URL.revokeObjectURL(it.out.url); if (it.thumbUrl) URL.revokeObjectURL(it.thumbUrl); it.li.remove(); items = items.filter(function (x) { return x !== it; }); dropPic(it); summary(); }
 		else if (a === "dl") ensureBlob(it).then(function (b) { download(b, it.out.name); });
 		else if (a === "cmp") openCmp(it);
 		else if (a === "cp") copyPic(it, true);
@@ -556,8 +560,11 @@ var MESImg = (function () {
 
 	/* ---------- the work ---------- */
 	function upscaleOne(it, prog) {
+		if (target(it).tooBig) return Promise.reject(new Error("Too big for a browser: choose a smaller size"));
+		return pic(it).then(function () { return upscalePic(it, prog); });
+	}
+	function upscalePic(it, prog) {
 		var t = target(it), mode = U.MODES[S.mode], t0 = performance.now();
-		if (t.tooBig) return Promise.reject(new Error("Too big for a browser: choose a smaller size"));
 		var src = mk(it.w, it.h); src.getContext("2d").drawImage(it.bm, 0, 0);
 		var alpha = hasAlpha(src), p;
 		if (!mode.ai) p = Promise.resolve(resize(src, t.W, t.H, S.mode !== "pixel"));
@@ -582,12 +589,12 @@ var MESImg = (function () {
 		}).then(function (blob) {
 			if (it.out && it.out.url) URL.revokeObjectURL(it.out.url);
 			it.out = { blob: blob, W: t.W, H: t.H, name: U.outName(it.name, t.f, I.FORMATS[S.fmt].ext, t.W, t.H, S.scale === "w" ? "width" : "scale"), key: settingsKey(), sec: (performance.now() - t0) / 1000 };
-			it.status = "done"; it.blobStale = false;
+			it.status = "done"; it.blobStale = false; if (!it.base) it.canvas = null;   // the finished file is enough: only typed text needs the picture itself again
 		});
 	}
 	function runQueue(list) {
 		if (running) return;
-		list = (list || items).filter(function (x) { return x.bm && (x.status === "wait" || (x.status === "done" && x.out && x.out.key !== settingsKey())); });
+		list = (list || items).filter(function (x) { return x.w && (x.status === "wait" || (x.status === "done" && x.out && x.out.key !== settingsKey())); });
 		if (!list.length) return;
 		running = true; stopReq = false; summary();
 		var tp = window.MESTabProgress ? MESTabProgress.task("Upscaling") : null, total = 0, done = 0, t0 = performance.now();
@@ -602,9 +609,9 @@ var MESImg = (function () {
 			chain = chain.then(function () {
 				if (stopReq) return; var t = target(it); it._start = done; it._tiles = U.MODES[S.mode].ai ? U.countTiles(it.w, it.h, t.W, t.H, tileOpt(U.MODES[S.mode].model, provider)) : 1;
 				it.status = "busy"; drawItem(it); status("Starting…");
-				return upscaleOne(it, prog).then(function () { if (!U.MODES[S.mode].ai) prog(1); drawItem(it); summary(); }, function (e) {
-					if (e && e.message === "stopped") { it.status = it.out ? "done" : "wait"; drawItem(it); return; }
-					it.status = "err"; it.err = "Could not upscale: " + (e && e.message ? e.message : e); drawItem(it); console.error(e);
+				return upscaleOne(it, prog).then(function () { dropPic(it); if (!U.MODES[S.mode].ai) prog(1); drawItem(it); summary(); }, function (e) {
+					if (e && e.message === "stopped") { it.status = it.out ? "done" : "wait"; drawItem(it); dropPic(it); return; }
+					it.status = "err"; it.err = "Could not upscale: " + (e && e.message ? e.message : e); drawItem(it); dropPic(it); console.error(e);
 				});
 			});
 		});
@@ -736,7 +743,7 @@ var MESImg = (function () {
 			var c = it.canvas; if (c) return new Promise(function (r) { c.toBlob(r, "image/png"); });
 			return createImageBitmap(b).then(function (bm) { var k = mk(bm.width, bm.height); k.getContext("2d").drawImage(bm, 0, 0); return new Promise(function (r) { k.toBlob(r, "image/png"); }); });
 		});
-		var k = mk(it.w, it.h); k.getContext("2d").drawImage(it.bm, 0, 0); return new Promise(function (r) { k.toBlob(r, "image/png"); });
+		return pic(it).then(function (bm) { var k = mk(it.w, it.h); k.getContext("2d").drawImage(bm, 0, 0); return new Promise(function (r) { k.toBlob(r, "image/png"); }); });
 	}
 	function copyPic(it, after) {
 		var what = after ? "upscaled picture (" + it.out.W + " × " + it.out.H + ")" : "original picture (" + it.w + " × " + it.h + ")";
@@ -760,12 +767,12 @@ var MESImg = (function () {
 	var C = { it: null, bm: null, z: 0, fit: true, ox: 0, oy: 0, split: 0.5, mode: "split" };
 	function openCmp(it) {
 		if (!it.out) return;
-		(it.canvas ? Promise.resolve(it.canvas) : createImageBitmap(it.out.blob)).then(function (bm) {
-			C.it = it; C.bm = bm; C.fit = true; C.split = 0.5; $("up-cmp-t").textContent = it.out.name + " · " + it.out.W + " × " + it.out.H;
+		Promise.all([it.canvas || createImageBitmap(it.out.blob), pic(it)]).then(function (r) {
+			var bm = r[0], was = C.it; C.it = it; if (was !== it) dropPic(was); C.bm = bm; C.fit = true; C.split = 0.5; $("up-cmp-t").textContent = it.out.name + " · " + it.out.W + " × " + it.out.H;
 			$("up-cmp").hidden = false; document.body.classList.add("up-cmping"); TP.hl = 0; paintTxp(); layoutCmp(); drawCmp();
 		}, function () { toast("Could not show the result (out of memory?)"); });
 	}
-	function closeCmp() { $("up-cmp").hidden = true; document.body.classList.remove("up-cmping"); if (C.bm && C.bm.close) C.bm.close(); C.bm = null; C.it = null; TP.add = false; }
+	function closeCmp() { $("up-cmp").hidden = true; document.body.classList.remove("up-cmping"); if (C.bm && C.bm.close) C.bm.close(); C.bm = null; var was = C.it; C.it = null; dropPic(was); TP.add = false; }
 	function layoutCmp() {
 		var st = $("up-cmp-stage"), cv = $("up-cmp-cv"), dpr = window.devicePixelRatio || 1;
 		cv.width = Math.round(st.clientWidth * dpr); cv.height = Math.round(st.clientHeight * dpr); cv.style.width = st.clientWidth + "px"; cv.style.height = st.clientHeight + "px";

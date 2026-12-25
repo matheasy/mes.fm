@@ -1,0 +1,23 @@
+{
+ "id": "ai", "appId": "fm.mes.ai", "name": "MES AI", "file": "MES-AI", "version": "1.0.0", "web": "https://mes.fm/desktop-apps#ai",
+ "desc": "Chat with an AI that runs on your own computer, and ask it about your PDF, Word and text files. Private, free, works offline.",
+ "category": "public.app-category.productivity", "msIdentity": "MathEasySolutions.MESAI",
+ "plural": "files", "docs": "library", "defExt": "md", "writes": ["md", "json", "pdf", "docx", "png", "webp", "jpg", "svg", "csv"], "exactSave": true, "anyFile": false, "network": true, "steady": true, "fastGpu": true, "print": false,
+ "about": "The AI models run on this computer.\nWebLLM (Apache-2.0), Qwen models (Apache-2.0), pdf.js, Mammoth, MathJax",
+ "types": [
+  {"name": "PDF", "exts": ["pdf"], "uti": ["com.adobe.pdf"], "mime": "application/pdf", "role": "Viewer"},
+  {"name": "Word document", "exts": ["docx"], "uti": ["org.openxmlformats.wordprocessingml.document"], "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "role": "Viewer"},
+  {"name": "Text", "exts": ["txt", "md", "markdown", "csv", "tsv", "html", "htm", "json", "xml", "log", "srt", "vtt"], "uti": ["public.plain-text", "net.daringfireball.markdown", "public.comma-separated-values-text", "public.html"], "mime": "text/plain", "role": "Viewer"}
+ ],
+ "alsoOpen": ["tex", "js", "mjs", "ts", "css", "py", "java", "c", "cpp", "h", "cs", "go", "rs", "rb", "php", "sh", "sql", "yaml", "yml", "ini", "swift", "kt"],
+ "window": {"width": 1180, "height": 800},
+ "openLabel": "Add Files to the Chat…", "openName": "Documents", "saveLabel": "Save This Chat…", "saveAsLabel": "Back Up All Chats…",
+ "menu": {
+  "fileNew": [{"label": "New Chat", "cmd": "new", "key": "CmdOrCtrl+N", "always": true}],
+  "file": [{"label": "Restore Chats From a Backup…", "cmd": "restore", "always": true}],
+  "edit": ["-", {"label": "Copy the Last Answer", "cmd": "copy-answer", "key": "CmdOrCtrl+Shift+C"}],
+  "find": "Find in Chats", "findAlways": true,
+  "more": [{"label": "AI", "items": [{"label": "Models…", "cmd": "models", "key": "CmdOrCtrl+Shift+M", "always": true}, "-", {"label": "Summarize the Files", "cmd": "summarize"}, {"label": "Stop the Answer", "cmd": "stop", "key": "CmdOrCtrl+."}]}],
+  "help": [{"label": "MES AI on mes.fm", "url": "https://mes.fm/desktop-apps#ai"}, {"label": "More MES Apps", "url": "https://mes.fm/all"}, {"label": "Report an Answer", "url": "https://mes.fm/contact"}]
+ }
+}

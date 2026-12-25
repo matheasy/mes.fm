@@ -6,7 +6,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `911-3d.md`: MES 9/11 3D
 - `911spooks.md`: 9/11 Spooks hub; 9/11 Spooks Database; 9/11 Truth ↔ Spooks nav
 - `ads.md`: MES Ads money page; MES Premium income on /ads + hbd-no-ads mirror; Views with ads
-- `ai.md`: Pictures from other pages; MES AI; MES AI: Auto, free first; MES AI: 🧭 Browser tasks + MES AI Helper extension; Improve this answer + dictation clean-up
+- `ai.md`: MES AI for Mac and Windows; Pictures from other pages; MES AI; MES AI: Auto, free first; MES AI: 🧭 Browser tasks + MES AI Helper extension; Improve this answer + dictation clean-up
 - `aj-books.md`: Andrew Johnson's 9/11 books; AJ books low-res pictures
 - `animal-personality.md`: Animal Personality test
 - `app-bundles.md`: One generator for apps that hold many tools; The next bundle, step by step; How it works; `web/boot.js`; `native/`; Which app holds which page; `mes.fm/apps/apps.json`; `main_js/app-links.js`; "Get it for Mac / Windows" near the top; MES Simulators: decisions; MES Simulators: ids and store state; Co...
@@ -239,7 +239,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `spin-simulator.md`: Spin & Angular Momentum Simulator
 - `standing-wave-simulator.md`: Standing Wave Simulator
 - `stats.md`: Stats: per-page chart lines; Stats icon dark-mode fringe; Stats 24-hour note; Do Google Ads visitors come back?; With ads
-- `storage.md`: MES Storage Analyzer; Storage Analyzer: whole computer + browsers; Browser Storage & Memory
+- `storage.md`: MES Storage for Mac and Windows; MES Storage Analyzer; Storage Analyzer: whole computer + browsers; Browser Storage & Memory
 - `stream-chat.md`: MES Stream Chat
 - `stream-prep.md`: MES Stream Prep; Simpler, with a Math Q/A tab
 - `telegram.md`: MES Telegram Archive
@@ -249,7 +249,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `translate.md`: MES Translate + Image to Text; Translate / Image to Text round 2 + shared photo editor; Translate round 3
 - `tuner.md`: Tuner
 - `typing-test.md`: Voice Typing Test; Transcription Typing Test
-- `upscale.md`: MES Upscale
+- `upscale.md`: MES Upscale; MES Upscale for Mac and Windows
 - `vatcalculator.md`: VAT Calculator 2.0
 - `video-app.md`: MES Video Editor as an app; Commands (phones); Commands (computers); Store texts; How the export works; Licences; Traps, Android; Traps, layout; Traps, iPhone / Safari; Traps, computers; Projects; Tested 2026-12-24; Ids and state; Signing
 - `video.md`: Apps; Free old footage; No floating light / dark button; Zoom buttons in the bar under the preview; Playhead line; Your own sections; Corner resize keeps the opposite corner; Video Editor: source times, project file, cloud + media folder; Video Editor: cursor effects + auto zoom on clicks; Video Edi...
@@ -258,5 +258,5 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `workout-planner.md`: Workout Planner
 - `world-war-odds.md`: MES World War Odds
 - `x.md`: MES X Archive
-- `youtube-audio.md`: MES YouTube Audio Analyzer
+- `youtube-audio.md`: MES YouTube Audio Analyzer; MES Loudness for Mac and Windows
 - `youtubemoney.md`: YouTube Money Calculator 2.0; YouTube Money charts; How much do YouTubers make?

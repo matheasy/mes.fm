@@ -163,7 +163,7 @@ def build(app, src=None, www=None, shell=None):
         print("%s: www/ written, %.1f MB" % (app, sum(f.stat().st_size for f in www.rglob("*") if f.is_file()) / 1e6))
         return
     html = (SITE / A.SLUG / "index.html").read_text(encoding="utf-8")
-    head = html.split("<body", 1)[0]
+    head = re.split(r"\n\s*<body\b", html, maxsplit=1)[0]   # not the word in a comment of the styles
     css = "\n".join(re.findall(r"<style[^>]*>(.*?)</style>", head, flags=re.S))
     tool = "\n".join(box(html, s) for s in [A.START] + get("ALSO", []))
     tool = re.sub(r"<script\b.*?</script>", "", tool, flags=re.S)

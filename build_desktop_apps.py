@@ -34,6 +34,10 @@ APPS = [
          desc="Edit photos with layers, text, shapes, filters, masks and curves, and remove the background with one click on your own computer. Opens pictures, Photoshop .psd and GIMP .xcf files with a double-click, several at once in tabs, and saves into the same file. Works offline.",
          mac="/download/photo-mac", macIntel="/download/photo-mac-intel", win="/download/photo-windows",
          release="https://github.com/matheasy/mes.fm/releases/tag/photo-v1.0.0", cat="photo"),
+    dict(id="upscale", name="MES Upscale", color="#6d28d9", icon="/upscale/img/logo.png", web="/upscale", version="1.0.0", new=True,
+         desc="Make pictures bigger and sharper with AI on your own graphics card: a whole folder at once, 2x to 8x or an exact width, up to 1,000 megapixels for posters. Photos, drawings and pixel art, with a before / after view. Every finished picture can save itself into a folder. Works offline.",
+         mac="/download/upscale-mac", macIntel="/download/upscale-mac-intel", win="/download/upscale-windows",
+         release="https://github.com/matheasy/mes.fm/releases/tag/upscale-v1.0.0", cat="photo"),
     dict(id="draw", name="MES Draw", color="#e8590c", icon="/draw/img/logo.png", web="/draw", version="1.0.0", new=True,
          desc="Draw with a mouse, a pen or a tablet that feels pressure. Shapes, text, templates and colouring pages, and every part can be moved or recoloured later. Drawings open with a double-click, each in its own window, and export as PNG, JPEG, SVG or PDF. Works offline.",
          mac="/download/draw-mac", macIntel="/download/draw-mac-intel", win="/download/draw-windows",
@@ -50,6 +54,14 @@ APPS = [
          desc="Open text, Markdown and code files with a double-click. Read them nicely laid out or as code with line numbers, edit, and Save writes into the same file. CSV files show as a table. Works offline.",
          mac="/download/text-mac", macIntel="/download/text-mac-intel", win="/download/text-windows",
          release="https://github.com/matheasy/mes.fm/releases/tag/text-v1.0.1", cat="docs"),
+    dict(id="ai", name="MES AI", color="#4f46e5", icon="/ai/img/logo.png", web="/ai", version="1.0.0", new=True,
+         desc="An AI that runs on your own computer: chat, get help with writing, maths and code, and ask about your PDF, Word and text files. One download of a model (1 to 5 GB), then it works without the internet and your questions and files stay on the computer. A few online messages a day are there if you want them. Needs a Mac with an Apple chip or a recent graphics card.",
+         mac="/download/ai-mac", macIntel="/download/ai-mac-intel", win="/download/ai-windows",
+         release="https://github.com/matheasy/mes.fm/releases/tag/ai-v1.0.0", cat="tools"),
+    dict(id="storage", name="MES Storage", color="#0d7a5f", icon="/storage/img/logo.png", web="/storage", version="1.0.0", new=True,
+         desc="See what fills your disk: whole disks and folders as a wheel or a map, largest files, old files, empty folders and exact copies. Open a file, show it in its folder, or move it to the bin after you say yes. System folders are protected, and names and sizes never leave the computer.",
+         mac="/download/storage-mac", macIntel="/download/storage-mac-intel", win="/download/storage-windows",
+         release="https://github.com/matheasy/mes.fm/releases/tag/storage-v1.0.0", cat="tools"),
     dict(id="docx", name="MES Docx", color="#2b579a", icon="/docx/img/logo.png", web="/docx", version="1.0.1", new=True,
          desc="Read and edit .docx documents: double-click to open, change the words, lists, tables and pictures, then save, print, or turn them into a PDF, web page or text. Several documents open as tabs. Works offline.",
          mac="/download/docx-mac", macIntel="/download/docx-mac-intel", win="/download/docx-windows",
@@ -62,6 +74,10 @@ APPS = [
          desc="Record, cut and clean up sound. Remove background noise with AI on your own computer, work with several tracks, set the loudness, and save as MP3, WAV or M4A. Opens recordings, music and the sound of videos with a double-click. Works offline.",
          mac="/download/audio-mac", macIntel="/download/audio-mac-intel", win="/download/audio-windows",
          release="https://github.com/matheasy/mes.fm/releases/tag/audio-v1.0.0", cat="photo"),
+    dict(id="loudness", name="MES Loudness", color="#c2410c", icon="/youtube-audio/img/logo.png", web="/youtube-audio", version="1.0.0", new=True,
+         desc="Measure how loud songs, podcasts and videos really are (LUFS, true peak), whole folders at once, and make copies at the right loudness for YouTube, podcasts or TV. Waveform, spectrogram, an album mode and a live meter for your microphone.",
+         mac="/download/loudness-mac", macIntel="/download/loudness-mac-intel", win="/download/loudness-windows",
+         release="https://github.com/matheasy/mes.fm/releases/tag/loudness-v1.0.0", cat="photo"),
     dict(id="music", name="MES Music", color="#6d3fc0", icon="/img/music-app-icon.png", web="/chords", version="1.0.1", new=True,
          desc="Three music tools in one window: chords and scales on piano and guitar with a circle of fifths, a steady metronome that goes on while you work in another program, and a tuner for guitar, bass, ukulele, violin and more. Works offline, nothing is recorded.",
          mac="/download/music-mac", macIntel="/download/music-mac-intel", win="/download/music-windows",
@@ -175,19 +191,25 @@ META = 'Version %s · free · <a href="%s" target="_blank" rel="noopener">all fi
 SOON = 'Free. Downloads are being prepared. Until then you can <a href="%s#default-app">open PDFs with it from your browser</a>.'
 
 
+def slug_anchor(a):
+    """the download card of a tool page links to /desktop-apps#<page>: an anchor where the page is not called like the app (/youtube-audio = MES Loudness)"""
+    w = a.get("web", "").strip("/")
+    return '\t\t\t<span id="%s"></span>\n' % w if re.fullmatch(r"[a-z0-9-]+", w) and w != a["id"] else ""
+
+
 def card(a):
     e = html.escape
     new = ' <span class="dk-new">New</span>' if a.get("new") else ""
     btn = lambda os, href, label, sub: '<a class="dk-btn" data-os="%s" data-cv-get="%s" href="%s" rel="nofollow"><span>⬇ %s</span><small>%s</small></a>' % (os, label + (" (" + sub + ")" if label == "Mac" else ""), e(href), label, sub)
     on = ("mac " if a.get("mac") else "") + ("win" if a.get("win") or a.get("msstore") else "")
     return ('\t\t<div class="app-card dk-card" id="%s" data-cv-cat="%s" data-cv-on="%s" style="--dk:%s">\n'
-            '\t\t\t<img src="%s" alt="%s icon" width="96" height="96" loading="lazy">\n'
+            '%s\t\t\t<img src="%s" alt="%s icon" width="96" height="96" loading="lazy">\n'
             '\t\t\t<div style="flex:1 1 16em;min-width:0;">\n'
             '\t\t\t\t<h2>%s%s</h2>\n\t\t\t\t<p>%s</p>\n'
             '\t\t\t\t<div class="dk-dl">%s%s%s%s<a class="dk-btn dk-btn--ghost" href="%s"><span>Use it in the browser</span></a></div>\n'
             '\t\t\t\t<p class="dk-meta">%s</p>\n'
             '\t\t\t</div>\n\t\t</div>\n') % (
-        e(a["id"]), e(a.get("cat", "")), on, e(a["color"]), e(a["icon"]), e(a["name"]), e(a["name"]), new, e(a["desc"]),
+        e(a["id"]), e(a.get("cat", "")), on, e(a["color"]), slug_anchor(a), e(a["icon"]), e(a["name"]), e(a["name"]), new, e(a["desc"]),
         btn("mac", a["mac"], "Mac", "Apple chip") if a.get("mac") else "",
         btn("macIntel", a["macIntel"], "Mac", "Intel") if a.get("macIntel") else "",
         ('<a class="dk-btn" data-os="win" data-cv-get="Microsoft Store" href="%s" target="_blank" rel="noopener"><span>Microsoft Store</span><small>Windows 10 / 11</small></a>' % e(a["msstore"])) if a.get("msstore") else "",

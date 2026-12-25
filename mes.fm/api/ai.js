@@ -27,7 +27,7 @@
 // Limits per hour: 300 quotes per IP hash, 60 answers per Hive account, 100 per IP hash. Tests: node tool_apps_src/ai-tests.js
 
 const crypto = require('crypto');
-const APP_ORIGINS = /^(capacitor:\/\/localhost|https:\/\/localhost)$/;
+const APP_ORIGINS = /^(capacitor:\/\/localhost|https:\/\/localhost|mes-app:\/\/ai)$/;   // the phone app; MES AI for Mac and Windows
 const A = require('./_ai-lib.js');
 
 const QUOTE_TTL = 3600;
