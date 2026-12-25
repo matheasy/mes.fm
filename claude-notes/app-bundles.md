@@ -83,6 +83,17 @@
 - Microsoft: "No" to the personal information question leaves Properties incomplete for a runFullTrust package, so it is "Yes" + privacy address, as for every MES program.
 - **After approval:** the same steps as for MES Simulators above, with `"6851929877": "math"` in `androidMenu()` and `math` in android-testers.js.
 
+## MES Games: decisions (2026-12-24)
+
+- 15 offline games (`app-bundles/games/`): chess, backgammon, four in a row, tic-tac-toe | solitaire, spider, poker | billiards, snooker | minesweeper, droplet, pets & owners | hover racer, flight simulator, click test. Games with an app of their own (Falling Blocks, Bubble Burst, Free Kicks, Brick Builder, Car Sandbox, Landsnip, Avatar) are links only. Left out with their reasons: `left_out` in bundle.json (GTA, March Madness, NBA picks: other companies' brands).
+- **Offline only.** Online play, Hive saving and the leaderboards of the web pages are hidden by `patches.py`; they need the server and an account, so not a small step. Chess: the Splinterlands pieces are another company's characters and are not packed. "Connect Four" is a trademark: "Four in a Row" everywhere in the app.
+- **Options this bundle added to bundle.json:** `cards` (own names), `descs` (own sentences), `tiles` {slug: [picture, x, y, w, h]} (big picture tiles on the start page), `recent_word` ("Play again"), `drop_words` / `drop_js` (sentences and scripts of the pages that mean nothing in the app). `patches.py`: `skip` (files left out).
+- `tool-extra.js`: one sound switch for all games (`mg:sound`, wraps AudioContext), small made sounds for games without any (`MGS("move")`), the options card as a sheet behind one line (`#mg-line`), the side panel remembered per game (`mg:side:<slug>`). Action games fill a phone from the start; in the computer program every board does (the board did not fit the window). Closed once = stays a page next time (`mg:page:<slug>`).
+- Pool and snooker share one page script; in the app each has its own storage key (`:s`), or opening one threw away the other's unfinished game.
+- Poker is play chips only. Declared: infrequent simulated gambling, mild cartoon violence (dogfights).
+- Accepted check faults (`check-ok.json`): the unused radar canvas `cs-dfc` of the flight simulator; click test sideways (its "picture" is only the chart, the click box is big); the small second line in the green HIT button; tic-tac-toe's empty board counts as an empty picture on computers.
+- `shots.mjs <key> --captions` makes only the captions again. The raw pictures need about 2 minutes (3D without a graphics chip); at a busy moment the caption step failed once and simply worked the second time.
+
 ## Traps
 
 - `add_tool_page_controls.py` lightened every coloured variable for dark mode, also near-black picture backgrounds (`--xx-bg:#05070d` became bright blue). Fixed 2026-12-24 (`SURFACE_VAR`) and applied to the simulators only: `python3 add_tool_page_controls.py --apply` does the other ~35 pages.

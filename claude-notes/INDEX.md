@@ -119,7 +119,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `metronome.md`: Metronome
 - `mic-test.md`: MES Mic Test
 - `michelson-morley-experiment.md`: Michelson-Morley Experiment Simulator
-- `minesweeper.md`: MES Minesweeper; Share my score on Hive
+- `minesweeper.md`: MES Minesweeper; Share my score on Hive; A game you leave is kept
 - `mortgagecalculator.md`: Mortgage Calculator 2.0
 - `multibody-simulator.md`: MES Multibody Dynamics Simulator
 - `music-app.md`: MES Music; The metronome is native on phones; Desktop; Tuner; Only network use; Art; Stores; After approval; Tests under load; Big files into store pages
@@ -140,6 +140,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `photo.md`: Photo Editor; Layer groups + comps; Shared ONNX helpers; Photo Editor round 3; Photo Editor round 4; Photo Editor round 5; Photo Editor round 2; Photo Editor: open GIMP .xcf; Photo Editor round 6; Photo Editor round 7; Photo Editor round 8; Photo Editor round 9; Photo Editor round 10; Photo Editor r...
 - `ping.md`: MES Ping Test
 - `plants.md`: MES Plant Care; Files; Facts rule; Ours, not sourced (say so on the page); Wording; Storage; Ask with a photo; Links; Pictures; Dark mode trap
+- `poker.md`: Poker; Fill window
 - `polls.md`: MES Polls; MES Polls Stats
 - `practice-tests.md`: MES Practice Tests
 - `primes.md`: MES Prime Numbers
@@ -232,7 +233,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `signals.md`: MES Market Signals; Market Signals: News + Geopolitics tabs; Market Signals in 12 more languages; Stock Fear & Greed data; Market Signals
 - `site-traffic.md`: Site Traffic & Rank
 - `solar-system-today.md`: Solar System Today
-- `solitaire.md`: MES Solitaire; Share my score on Hive
+- `solitaire.md`: MES Solitaire; Share my score on Hive; Spider on a phone
 - `space-shuttle-columbia.md`: Space Shuttle Columbia exam page
 - `space-shuttle-simulator.md`: MES Space Shuttle Simulator
 - `speedreader.md`: Speed Reader 2.0; Speed Reader saved texts; Voices that don't speak

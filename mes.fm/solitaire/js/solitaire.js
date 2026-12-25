@@ -891,12 +891,12 @@
 	function colX(c) { return L.x0 + c * (L.cw + L.gap); }
 	function layout() {
 		var stage = $("sl-stage"), W = Math.max(280, stage.clientWidth), cols = G.g === "k" ? 7 : G.g === "s" ? 10 : 8;
-		var gap = Math.max(4, Math.round(W * 0.012)), cw = Math.floor((W - gap * (cols + 1)) / cols);
+		var gap = Math.max(W < 480 ? 3 : 4, Math.round(W * 0.012)), cw = Math.floor((W - gap * (cols + 1)) / cols);
 		var fill = root.querySelector(".sl-view.mes-pfill") !== null || document.fullscreenElement;
 		var maxCw = fill ? 200 : 128;
 		var availH = fill ? stage.clientHeight : Math.max(380, Math.min(window.innerHeight - 90, 1100));
 		cw = Math.min(cw, maxCw, Math.floor((availH - gap * 3) / 1.4 / 3.2));
-		cw = Math.max(cw, 34);
+		cw = Math.max(cw, 22);   /* Spider's ten columns on a 375px phone: 31px */
 		var ch = Math.round(cw * 1.4), used = cols * cw + (cols - 1) * gap;
 		L = { W: W, cw: cw, ch: ch, gap: gap, x0: Math.round((W - used) / 2), top: gap, cols: cols, availH: availH, fill: fill };
 		L.tabTop = L.top + ch + gap * 1.6;
