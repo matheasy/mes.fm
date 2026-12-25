@@ -1,0 +1,73 @@
+{
+ "key": "sky",
+ "name": "MES Sky",
+ "id": "fm.mes.sky",
+ "ios_id": "",
+ "version": "1.0",
+ "build": 1,
+ "noun": "tool",
+ "nouns": "sky tools",
+ "web": "moon",
+ "color": "#2f55b8",
+ "bar": "#17264f",
+ "bard": "#0f1730",
+ "try": "“moon” or “flights”",
+ "private": "No account, no ads, no tracking. Your place stays on this device; for the weather it goes to mes.fm rounded to about 1 km. Maps ask OpenFreeMap for the area you look at.",
+ "groups": [
+  {
+   "name": "Open a tool",
+   "tools": [
+    "moon",
+    "solar-system-today",
+    "solstice",
+    "zodiac",
+    "flights",
+    "maps"
+   ]
+  }
+ ],
+ "titles": {
+  "moon": "Moon, Sun & Planets",
+  "solar-system-today": "Solar System",
+  "solstice": "Seasons & Solstices",
+  "zodiac": "Zodiac & Birth Chart",
+  "flights": "Flight Tracker",
+  "maps": "World Maps"
+ },
+ "others": [
+  {
+   "slug": "weather",
+   "name": "MES Weather"
+  },
+  {
+   "slug": "earth-curvature-calculator",
+   "name": "MES Calculators"
+  },
+  {
+   "slug": "orbit-simulator",
+   "name": "MES Simulators"
+  }
+ ],
+ "left_out": {
+  "weather": "has an app of its own: MES Weather",
+  "earth-curvature-calculator": "in MES Calculators"
+ },
+ "online": {
+  "moon": [
+   "https://mes.fm/api/"
+  ],
+  "flights": [
+   "https://mes.fm/api/",
+   "https://tiles.openfreemap.org",
+   "https://vrs-standing-data.adsb.lol"
+  ],
+  "maps": [
+   "https://tiles.openfreemap.org",
+   "https://s3.amazonaws.com",
+   "https://photon.komoot.io"
+  ]
+ },
+ "only_named": true,
+ "words_js": true,
+ "css": "\n.ba-home .ba-search,.ba-home .ba-chips,.ba-home #ba-dice{display:none}.ba-list{max-width:1240px}\n.tn{color:inherit}.tn :is(p,b,span,small,div,dt,dd,h2,output){color:inherit}.tn button{font:inherit;color:inherit;cursor:pointer}.tn button:focus-visible{outline:3px solid #f5b301;outline-offset:1px}\n.tn-top{display:flex;gap:.5em}.tn-top button{flex:1 1 auto;min-width:0;min-height:44px;padding:.35em .8em;border:1px solid #c5ccd6;border-radius:12px;background:#f3f5fa;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dark-mode .tn-top button{background:#22272e;border-color:#434b56}\n.tn-pick{margin:.5em 0 0;padding:.6em;border:1px solid #c5ccd6;border-radius:12px}.tn-row{display:flex;gap:.45em}.tn-row input{flex:1 1 auto;min-width:0;width:auto;height:44px;padding:0 .8em;font:inherit;font-size:max(16px,1em);color:#222;background:#fff;border:1px solid #b9c0ca;border-radius:10px;-webkit-appearance:none;appearance:none}.dark-mode .tn-pick{border-color:#434b56}.dark-mode .tn-row input{background:#15171c;color:#e9ecf1;border-color:#4a505c}\n.tn-row button{flex:none;min-width:44px;min-height:44px;padding:0 .8em;border:1px solid #b9c0ca;border-radius:10px;background:#fff;font-weight:700}.dark-mode .tn-row button{background:#2a3039;border-color:#4a505c}\n.tn-opt{display:block;width:100%;min-height:44px;padding:.4em .5em;border:0;border-bottom:1px solid rgba(127,140,160,.3);background:none;text-align:left}.tn-opt:last-child{border:0}.tn-pick p{margin:.6em .2em .1em}.tn-opt span{opacity:.75}\n.tn-say{margin:.7em .1em .6em;font-size:1.06em;line-height:1.4}.tn-main{display:grid;gap:1em}@media (min-width:860px){.tn-main{grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);align-items:start}}\n.tn-stage{position:relative;min-width:0}.tn-stage canvas{display:block;width:100%;cursor:grab}.tn-stage canvas:active{cursor:grabbing}#tn-full{position:absolute;right:0;top:0;width:44px;height:44px;border:0;border-radius:10px;background:rgba(127,140,160,.22);font-size:1.2em}\n.tn-stage.ba-fs{background:#0b0f1a;color:#fff;padding:0}.tn-stage.ba-fs .tn-time{padding:0 .8em;height:56px}\n.tn-tip{position:absolute;left:0;top:0;max-width:15em;padding:.45em .7em;border-radius:10px;background:#fff;color:#222;box-shadow:0 2px 10px rgba(0,0,0,.3);font-size:.9em;line-height:1.35;pointer-events:none}.dark-mode .tn-tip{background:#2a3039;color:#eef1f5}\n.tn-time{display:flex;align-items:center;gap:.55em;margin-top:.3em}.tn-time button{flex:none;min-width:44px;height:44px;padding:0 .7em;border:1px solid #c5ccd6;border-radius:10px;background:#f3f5fa;font-weight:700;color:#222}.tn-time button[hidden]{display:none}.dark-mode .tn-time button{background:#2a3039;border-color:#434b56;color:#eef1f5}.tn-time input{flex:1 1 auto;min-width:0;height:44px;margin:0;accent-color:var(--app-col)}.tn-time output{flex:none;min-width:5em;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}\n.tn-side h2{margin:.9em 0 .4em;font-size:1.05em;font-weight:800}.tn-side h2:first-child{margin-top:0}.tn-pl{display:flex;align-items:center;gap:.7em;width:100%;min-height:46px;padding:.3em .4em;border:0;border-bottom:1px solid rgba(127,140,160,.25);background:none;text-align:left}.tn-pl i{flex:none;width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 1px rgba(60,70,90,.45)}.tn-pl small{display:block;font-size:.86em;opacity:.85}.tn .tn-pl.is-no{cursor:default;color:#626b78}.dark-mode .tn .tn-pl.is-no{color:#a4adba}\n.tn-dl{display:grid;grid-template-columns:1fr 1fr;gap:.15em 1.2em;margin:0}.tn-dl div{display:flex;justify-content:space-between;gap:.5em;padding:.25em 0;border-bottom:1px solid rgba(127,140,160,.25)}.tn-dl dt{font-weight:400}.tn-dl dd{margin:0;font-weight:700;white-space:nowrap}\n.tn-ev{display:grid;grid-template-columns:1fr auto;gap:0 .8em;width:100%;min-height:46px;padding:.4em .2em;border:0;border-bottom:1px solid rgba(127,140,160,.25);background:none;text-align:left}.tn-ev small{grid-column:1/3;font-size:.86em;opacity:.85}\n.tn-strip{margin:0 0 .5em;font-size:.95em}.tn-strip a{display:inline-flex;align-items:center;min-height:36px;padding:.2em .8em;border-radius:999px;background:#e8edf8;color:#1b3a78!important;font-weight:700;text-decoration:none!important}.dark-mode .tn-strip a{background:#28324a;color:#cfe0ff!important}\n@media (hover:hover){.tn-pl:not([disabled]):hover,.tn-ev:hover,.tn-opt:hover{background:rgba(127,140,160,.14)}}\n.tn-tools{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.3em;margin:.6em 0 0}.tn-tools a{display:flex;flex-direction:column;align-items:center;gap:.2em;min-height:44px;padding:.3em 0;border-radius:10px;color:inherit!important;text-decoration:none!important;font-size:.74em;font-weight:700;text-align:center;line-height:1.15}.tn-tools img{width:40px;height:40px;border-radius:10px}@media (min-width:860px){.tn-tools a{flex-direction:row;justify-content:center;gap:.6em;font-size:.95em;border:1px solid #c5ccd6}.dark-mode .tn-tools a{border-color:#434b56}}@media (hover:hover){.tn-tools a:hover{background:rgba(127,140,160,.18)}}\n"
+}

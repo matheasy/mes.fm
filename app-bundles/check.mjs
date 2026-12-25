@@ -60,7 +60,7 @@ async function check(slug) {
 		if (d.method === "Runtime.consoleAPICalled" && d.params.type === "error") say("console " + d.params.args.map(a => a.value || a.description || "").join(" "));
 		if (d.method === "Runtime.consoleAPICalled" && String(d.params.args[0]?.value).startsWith("SLOW ")) console.log("     " + slug + " " + d.params.args[0].value);   /* a control that blocks the page for a while */
 		if (d.method === "Log.entryAdded" && d.params.entry.level === "error") say("log " + d.params.entry.text + " " + (d.params.entry.url || ""));
-		if (d.method === "Network.requestWillBeSent" && !d.params.request.url.startsWith(base) && !/^(data|blob|chrome|about):/.test(d.params.request.url)) say("asks the internet: " + d.params.request.url);
+		if (d.method === "Network.requestWillBeSent" && !d.params.request.url.startsWith(base) && !/^(data|blob|chrome|about):/.test(d.params.request.url) && !(cfg.online?.[slug] || []).some(o => d.params.request.url.startsWith(o))) say("asks the internet: " + d.params.request.url);
 	});
 	await T.send("Page.addScriptToEvaluateOnNewDocument", { source: HOOK });
 	for (const [name, w, h, dark] of MODES) {
