@@ -29,4 +29,4 @@
   if Apple reports a fault in Speak, look at `native/MesSpeechPlugin.swift` first. TestFlight has an internal group "Owner".
 - Google Play: not created (weekly limit); the signed bundle and the answers are with the coordinator. Microsoft: texts and pictures ready, nothing before 2027-01-14.
 - After approval: `android-testers.js`, `androidMenu` in site-search.js (`"6851991569": "typing"`), `apps/latest.json`, store links on the cards.
-- Open check: the signed release APK was not opened on an emulator yet (the debug build before it was). Do it before the Play upload.
+- Signed release APK opened on the emulator 2026-12-25 (code 1), no network: a 30 second test with its result and Progress, Listen started and played its phrases, Speak started listening (microphone question comes once; no real voice in the emulator, so no words were recognised). No crash, same process throughout. For a later version: after Back closes the keyboard, the text box in Listen keeps the focus, so the tab bar stays hidden (`ba-typing` in `app-bundles/web/bundle.js`) until you tap outside the box; shared by all the bundle apps.
