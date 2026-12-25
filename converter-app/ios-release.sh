@@ -2,7 +2,7 @@
 # ios-release.sh : archive for iPhone and iPad and upload it to App Store Connect (raise CURRENT_PROJECT_VERSION in ios/App/project.yml and run ./sync.sh first; node ios-profile.mjs once a year)
 set -e; cd "${0:A:h}/ios/App"; AUTH=(-authenticationKeyPath ~/.appstoreconnect/private_keys/AuthKey_PAZX29S7Z3.p8 -authenticationKeyID PAZX29S7Z3 -authenticationKeyIssuerID 48353edb-bcf4-474b-9942-58d13d645de4)
 mkdir -p ../build; rm -rf ../build/App.xcarchive ../build/export
-xcodebuild archive -project App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath ../build/App.xcarchive CODE_SIGNING_ALLOWED=NO -skipMacroValidation > ../build/archive.log 2>&1 || { grep -E "error:|FAILED" ../build/archive.log; exit 1; }
+xcodebuild archive -jobs 6 -project App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath ../build/App.xcarchive CODE_SIGNING_ALLOWED=NO -skipMacroValidation > ../build/archive.log 2>&1 || { grep -E "error:|FAILED" ../build/archive.log; exit 1; }
 # The archive is unsigned, and the export keeps only the permissions it finds in a signature: sign for ourselves first, inside out, or the App Group (share extension) is lost.
 A=../build/App.xcarchive/Products/Applications/App.app
 for f in $A/Frameworks/*(N); do codesign -f -s - "$f"; done

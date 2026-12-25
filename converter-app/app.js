@@ -128,7 +128,7 @@
 	function details(it) { var i = it.info || {}, a = []; if (i.w) a.push(i.w.toLocaleString("en-US") + " × " + i.h.toLocaleString("en-US")); if (i.video && it.kind === "video") a.push(i.video.w + " × " + i.video.h); if (i.dur) a.push(C.time(i.dur)); if (i.pages) a.push(many(i.pages, "page")); if (i.list) a.push(many(i.list.length, "file")); return a.join(" · "); }
 	function button(a, t, c) { var b = el("button", "cv-b" + (c ? " " + c : ""), t); b.type = "button"; b.dataset.a = a; return b; }
 	function draw(it) {
-		var li = it.li; if (!li) { li = it.li = el("li", "cv-it"); li.dataset.id = it.id; } li.className = "cv-it is-" + it.status; li.textContent = "";
+		var li = it.li; if (!li) { li = it.li = el("li", "cv-it"); li.dataset.id = it.id; } li.className = "cv-it is-" + it.status + " k-" + it.kind; li.textContent = "";
 		var th = el("div", "cv-th", it.thumb ? "" : (it.ext || "?").toUpperCase().slice(0, 5)), m = el("div", "cv-m"), x = el("div", "cv-x"), rm = button("rm", "✕", "cv-rm"); if (it.thumb) th.style.backgroundImage = "url(" + it.thumb + ")"; rm.title = "Remove from the list"; rm.setAttribute("aria-label", "Remove " + it.name + " from the list"); li.append(th, el("div", "cv-n", it.name), m, x);
 		var b = function (t) { return el("b", "", t); }, d = details(it), res = it.outs[0], kindWord = it.ext.toUpperCase();
 		if (it.status === "look") m.textContent = "Looking at it…";
