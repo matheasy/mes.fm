@@ -15,6 +15,7 @@ class ShellViewController: UIViewController {
     static weak var current: ShellViewController?
     private let web = MainViewController()
     private let top = UIView()
+    private var tabs = false
     private var bottom: NSLayoutConstraint!, bottomFull: NSLayoutConstraint!
     private var immersive = false
     private var page = UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 22 / 255, green: 25 / 255, blue: 29 / 255, alpha: 1) : .white }
@@ -38,10 +39,11 @@ class ShellViewController: UIViewController {
         web.didMove(toParent: self)
     }
 
-    func set(immersive on: Bool, dark: Bool?) {
+    func set(immersive on: Bool, dark: Bool?, tabs t: Bool? = nil) {
+        if let t = t { tabs = t }
         if let d = dark { top.backgroundColor = d ? {{BARD_UI}} : {{BAR_UI}}; page = d ? UIColor(red: 22 / 255, green: 25 / 255, blue: 29 / 255, alpha: 1) : .white }
         immersive = on
-        view.backgroundColor = on ? UIColor(red: 5 / 255, green: 7 / 255, blue: 13 / 255, alpha: 1) : page
+        view.backgroundColor = on ? UIColor(red: 5 / 255, green: 7 / 255, blue: 13 / 255, alpha: 1) : tabs ? top.backgroundColor : page   /* a tab bar at the bottom goes on under the home line */
         bottom.isActive = false; bottomFull.isActive = false
         (on ? bottomFull : bottom).isActive = true
         setNeedsStatusBarAppearanceUpdate()
@@ -53,7 +55,7 @@ class ShellViewController: UIViewController {
     override var prefersHomeIndicatorAutoHidden: Bool { immersive }
 }
 
-/// immersive({on}): the picture fills a phone held sideways, so clock and home line go away; look({dark}): the page's colour.
+/// immersive({on}): the picture fills a phone held sideways, so clock and home line go away; look({dark, tabs}): the page's colour, tab bar at the bottom.
 @objc(MesShellPlugin)
 class MesShellPlugin: CAPPlugin, CAPBridgedPlugin {
     let identifier = "MesShellPlugin"
@@ -69,7 +71,7 @@ class MesShellPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc func look(_ call: CAPPluginCall) {
-        let d = call.getBool("dark") ?? false
-        DispatchQueue.main.async { ShellViewController.current?.set(immersive: MesShellPlugin.on, dark: d); call.resolve() }
+        let d = call.getBool("dark") ?? false, t = call.getBool("tabs") ?? false
+        DispatchQueue.main.async { ShellViewController.current?.set(immersive: MesShellPlugin.on, dark: d, tabs: t); call.resolve() }
     }
 }

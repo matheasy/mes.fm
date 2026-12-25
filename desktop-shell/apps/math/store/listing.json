@@ -1,0 +1,19 @@
+{
+ "asc": "",
+ "ms": "",
+ "web": "calculator",
+ "short": "Calculator, algebra, 2D and 3D graphs, calculus: tools that work together.",
+ "keywords": "calculator,graphing,algebra,cas,derivative,integral,calculus,matrix,equation,solver,geometry,3d,plot",
+ "ms_keywords": ["math", "graphing calculator", "algebra", "calculus", "matrix", "equation solver", "3d graph"],
+ "desc": "MES Math is a calculator that opens into a whole math desk. Type an expression once and use it everywhere: work it out, graph it, take its derivative, solve it, and find it again in one shared history.\n\nTOOLS THAT WORK TOGETHER\n• Send what you typed from the calculator, algebra, derivative or integral page straight to a 2D or 3D graph, and back.\n• Letters such as x get a slider, and the result follows.\n• One history for every tool. Tap a line to open it again where you made it.\n• On a computer, put two tools side by side: type on the left, watch the graph on the right.\n\nCALCULATOR\n• Fractions, powers, roots, trigonometry in degrees or radians, percentages in plain words.\n\nALGEBRA AND CALCULUS, WITH STEPS\n• Solve equations, inequalities and systems. Simplify, factor, limits, series, sums.\n• Derivatives with every rule explained. Indefinite and definite integrals.\n\nGRAPHS\n• 2D: functions, equations, inequalities, polar and parametric curves, with zeros, peaks and intersections marked.\n• 3D: surfaces you can turn and zoom.\n\nAND MORE\n• Matrices: multiply, invert, eigenvalues and row steps.\n• Statistics, geometry, trigonometry, prime numbers, volumes and areas, percentages.\n\nPrivate by design: no account, no ads, no tracking. Everything is worked out on your device, also with no connection. Light and dark, larger or smaller text.\n\nMade by MES (Math Easy Solutions). Every tool is also free at mes.fm.",
+ "features": [
+  "Calculator, algebra, calculus, graphs and matrices in one app",
+  "Send an expression from one tool to another",
+  "One history for all tools",
+  "Two tools side by side on a computer",
+  "Steps for equations, derivatives and integrals",
+  "2D and 3D graphs",
+  "Works offline, no account"
+ ],
+ "review": "Free, by Math Easy Solutions (mes.fm). No account, no ads, no purchases, no sign-in.\n\nHow to try it:\n1. The app opens on the calculator. Type x^2 - 4: a slider for x appears and the result follows it.\n2. Click Graph 2D next to \"Send to\": the curve appears with its zeros marked.\n3. Click the button with two halves at the top right and choose CAS: a second window opens beside this one. Send the row from the graph to CAS: it arrives in that window.\n4. The clock at the top right opens the history of all tools; a click on a line opens it again.\n\nHow it differs from MES Calculators: that app is a list of 68 separate everyday calculators (money, grades, health). MES Math is a workspace in which the math tools pass expressions to each other, share a history and stand side by side.\n\nEverything runs on the device. The pages are packed into the app. Links to mes.fm open in the browser."
+}

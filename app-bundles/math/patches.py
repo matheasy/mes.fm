@@ -25,7 +25,11 @@ _graph = lambda add, fit: ("		window.MMGraph = { rows: function () { return rows
     "				var last = null; list.forEach(function (t) { var o = rows.filter(function (r) { return r.text.replace(/\\s/g, '') === t.replace(/\\s/g, ''); })[0]; if (o) o.show = true; last = o || addRow(t); });\n"
     "				activeId = last.id; renderRows(); " + add + " " + fit + "\n				var e = rowEl(last); if (e && e.parentNode.scrollHeight > e.parentNode.clientHeight) e.parentNode.scrollTop = e.offsetTop;\n			} };\n")
 # upright phone: the graph and the first rows under it are on the screen together; computers: the graph is as high as the window allows
-_high = lambda k: ("html.ba-touch .%s-hint{display:none}@media (max-width:639.9px) and (orientation:portrait){body:not(.%s-win) #main-content .%s-layout{--%s-h:max(270px,calc(100dvh - 440px))}#main-content .%s-stage{min-height:270px}}@media (min-width:860px) and (min-height:560px){body:not(.%s-win) #main-content .%s-layout{--%s-h:calc(100vh - 178px)}}" % ((k,) * 8))
+_high = lambda k: ("html.ba-touch .%s-hint{display:none}@media (max-width:639.9px) and (orientation:portrait){body:not(.%s-win) #main-content .%s-layout{--%s-h:max(270px,calc(100dvh - 440px))}#main-content .%s-stage{min-height:270px}}@media (min-width:860px) and (min-height:560px){body:not(.%s-win) #main-content .%s-layout{--%s-h:calc(100vh - 178px)}}" % ((k,) * 8) + (
+    # filled: the graph gets all the height its buttons leave; on a phone held sideways the equations stand beside it
+    "body.K-win .K-layout.K-noside>.K-main{display:flex;flex-direction:column;height:calc(100dvh - 1.2em);min-height:0}body.K-win .K-layout.K-noside>.K-main>.K-stage{flex:1 1 0;height:auto;min-height:0}"
+    "@media (orientation:landscape) and (max-height:520px){body.K-win .K-layout:not(.K-noside){grid-template-columns:minmax(0,2fr) minmax(0,3fr) !important;overflow:hidden}body.K-win .K-layout .K-side{max-height:calc(100dvh - 1.2em);order:0}body.K-win .K-layout:not(.K-noside)>.K-main{display:flex;flex-direction:column;height:calc(100dvh - 1.2em)}body.K-win .K-layout>.K-main>.K-stage{flex:1 1 0;height:auto;min-height:0}}"
+).replace("K-", k + "-"))
 PATCH["2d-graphing-calculator"] = {"css": _high("gc"), "js": [
     # a curve that is nowhere on the screen (y = x^2 + 100): the view goes to it
     ("	firstHome = false; renderRows(); compileAll(); rows.forEach(updateMsg); renderParams(true); draw(); scheduleKeys();\n", "	firstHome = false; renderRows(); compileAll(); rows.forEach(updateMsg); renderParams(true); draw(); scheduleKeys();\n" + _graph("changed(true);",
@@ -41,6 +45,9 @@ for _k in ("cas-calculator", "derivative-calculator", "integral-calculator"):
     PATCH[_k] = {}
 
 FILE_WORDS = {"/main_js/cas/cas-ui.js": [
+    ("runtime: 'Downloading the Python runtime'", "runtime: 'Starting'"),
+    # several equations: \\ needs an environment, or "a = 1, b = 2" reads "a = 1b = 2"
+    ("(cfg.previewPrefix ? cfg.previewPrefix(r) : '') + r.latex", "(cfg.previewPrefix ? cfg.previewPrefix(r) : '') + (r.multi ? '\\\\begin{gathered}' + r.latex + '\\\\end{gathered}' : r.latex)"),
     ("			state.hist = state.hist.filter(function (h) { return !(h.q === q && JSON.stringify(h.p || {}) === JSON.stringify(p)); });", "			if (window.MMHist) MMHist.cas(q, p, r);\n			state.hist = state.hist.filter(function (h) { return !(h.q === q && JSON.stringify(h.p || {}) === JSON.stringify(p)); });"),
     ("				out.hidden = false; out.innerHTML = cfg.render(r, req);\n				after(out);\n", "				if (window.MMKeep) MMKeep.save(text, p, r);\n				out.hidden = false; out.innerHTML = cfg.render(r, req);\n				after(out); if (window.MMAnswer) MMAnswer(r);\n"),
     ("		} else schedulePreview();\n		return {", "		} else {\n			var kept = window.MMKeep && MMKeep.last();\n			if (kept) { input.value = kept.q; if (cfg.setParams) cfg.setParams(kept.p || {}, true); if (kept.r) { try { out.innerHTML = cfg.render(JSON.parse(kept.r), {}); out.hidden = false; after(out); if (window.MMAnswer) MMAnswer(JSON.parse(kept.r)); } catch (e) { out.hidden = true; } } }\n			schedulePreview();\n		}\n		window.MMCas = { input: input, params: params, run: run, set: function (q, p) { input.value = q; if (cfg.setParams) cfg.setParams(p || {}, true); input.dispatchEvent(new Event('input', { bubbles: true })); } };\n		return {"),

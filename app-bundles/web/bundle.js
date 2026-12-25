@@ -67,8 +67,10 @@
 	var wo = window.open.bind(window); window.open = function (u, t, x) { var s = String(u || ""); if (/^\/(?!\/)/.test(s)) { var p = s.slice(1).split(/[?#]/)[0]; if (B.tools.indexOf(p) >= 0) { S.open(p, s.slice(p.length + 1)); return null; } s = "https://mes.fm" + s; } return wo(s || u, t, x); };
 
 	/* ---------- the picture fills the app: leave it with Back, and by turning the phone sideways ---------- */
-	function big() { return D.fullscreenElement ? "fs" : R.classList.contains("mes-fill-on") ? "fill" : R.classList.contains("mes-pfill-on") ? "panel" : ""; }
-	function leave() { var b = big(); if (b === "fs") D.exitFullscreen(); else if (b === "fill" && window.MESStage) window.MESStage.leave(); else if (b === "panel" && window.MESPanel) window.MESPanel.close(); return !!b; }
+	/* the 2D and 3D graph have their own "Fill window" (a class on the body): the page shows it as .ba-own, so Back, turning the phone and the clock know it */
+	var own = $("gc-win") || $("g3-win"); if (own) { var ownNow = function () { R.classList.toggle("ba-own", /(^| )g[c3]-win( |$)/.test(D.body.className)); }; new MutationObserver(ownNow).observe(D.body, { attributes: true, attributeFilter: ["class"] }); ownNow(); }
+	function big() { return D.fullscreenElement ? "fs" : R.classList.contains("mes-fill-on") ? "fill" : R.classList.contains("mes-pfill-on") ? "panel" : R.classList.contains("ba-own") ? "own" : ""; }
+	function leave() { var b = big(); if (b === "fs") D.exitFullscreen(); else if (b === "fill" && window.MESStage) window.MESStage.leave(); else if (b === "panel" && window.MESPanel) window.MESPanel.close(); else if (b === "own") own.click(); return !!b; }
 	window.MESBundleBack = function () { if (leave()) return true; 
 		if (window.MESBundleExtraBack && window.MESBundleExtraBack()) return true;
 		if (B.start) { if (B.kind === "home") { if (window.MESBundleHomeBack && window.MESBundleHomeBack()) return true; S.open(B.start); return true; } if (B.slug === B.start) return false; if (B.tabs.indexOf(B.slug) >= 0) S.open(B.start); else S.home(); return true; }
@@ -78,7 +80,7 @@
 		var shown = function (sel) { return Array.prototype.filter.call(D.querySelectorAll(sel), seen)[0]; };
 		var turn = function () {
 			var side = innerWidth > innerHeight && innerHeight < 520; if (side === last) return; last = side; if (!on() || /^(INPUT|TEXTAREA|SELECT)$/.test((D.activeElement || {}).nodeName) && D.activeElement.type !== "range") return;
-			if (side && !big()) { var b = shown(".mes-sbar [data-fill]") || shown(".mes-pbtn:not([aria-pressed=true])"); if (b) { b.click(); auto = !!big(); } }
+			if (side && !big()) { var b = shown(".mes-sbar [data-fill]") || shown(".mes-pbtn:not([aria-pressed=true])") || shown("#gc-win,#g3-win"); if (b) { b.click(); auto = !!big(); } }
 			else if (!side && auto && big()) { leave(); auto = false; }
 		};
 		addEventListener("resize", function () { setTimeout(turn, 200); }); addEventListener("load", function () { setTimeout(turn, 500); });
@@ -90,7 +92,7 @@
 
 	/* the strips under the clock and the home line have the page's colours (native/) */
 	var PL = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.MesShell, was = null;
-	if (PL && PL.look) { var tell = function () { var d = R.classList.contains("dark"); if (d !== was) { was = d; PL.look({ dark: d }).catch(function () { }); } }; tell(); new MutationObserver(tell).observe(R, { attributes: true, attributeFilter: ["class"] }); }
+	if (PL && PL.look) { var tell = function () { var d = R.classList.contains("dark"), t = R.classList.contains("ba-tabbed") && !R.classList.contains("ba-typing") && innerWidth < 640 && !big(), k = d + " " + t; if (k !== was) { was = k; PL.look({ dark: d, tabs: t }).catch(function () { }); } }; tell(); new MutationObserver(tell).observe(R, { attributes: true, attributeFilter: ["class"] }); addEventListener("resize", tell); }
 
 	/* the introduction above the picture: two lines, a tap opens it (more room for the picture) */
 	if (!desk) Array.prototype.forEach.call(D.querySelectorAll('#main-content p[class*="-lead"]'), function (p) { if (p.textContent.length < 110) return; p.classList.add("ba-clamp"); p.title = "Tap to read all"; p.addEventListener("click", function (e) { if (!e.target.closest("a,button")) p.classList.toggle("ba-clamp"); }); });
