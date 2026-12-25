@@ -6,7 +6,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `911-3d.md`: MES 9/11 3D
 - `911spooks.md`: 9/11 Spooks hub; 9/11 Spooks Database; 9/11 Truth ↔ Spooks nav
 - `ads.md`: MES Ads money page; MES Premium income on /ads + hbd-no-ads mirror; Views with ads
-- `ai.md`: Pictures from other pages; MES AI; MES AI: Auto, free first; MES AI: 🧭 Browser tasks + MES AI Helper extension; Improve this answer + dictation clean-up
+- `ai.md`: MES AI for Mac and Windows; Pictures from other pages; MES AI; MES AI: Auto, free first; MES AI: 🧭 Browser tasks + MES AI Helper extension; Improve this answer + dictation clean-up
 - `aj-books.md`: Andrew Johnson's 9/11 books; AJ books low-res pictures
 - `animal-personality.md`: Animal Personality test
 - `app-bundles.md`: One generator for apps that hold many tools; The next bundle, step by step; How it works; `web/boot.js`; `native/`; Which app holds which page; `mes.fm/apps/apps.json`; `main_js/app-links.js`; MES Simulators: decisions; MES Simulators: ids and store state; After approval; Big files into store pages;...
@@ -47,7 +47,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `days-between-dates-calculator.md`: Days Between Dates
 - `debt-clock.md`: MES Debt Clock
 - `define.md`: MES Dictionary
-- `desktop-shell.md`: One shell for all MES desktop apps; Pages; Files; Stores; Traps; Tests; 1.0.1; MES Audio; Partner Center; MES Video Editor; Big files into GitHub / Partner Center / Play in the browser; Tray part; More store traps; New in the shell for MES Upscale; Sending files to a store page; Audio's test is touc...
+- `desktop-shell.md`: One shell for all MES desktop apps; Pages; Files; Stores; Traps; Tests; 1.0.1; MES Audio; Partner Center; MES Video Editor; Big files into GitHub / Partner Center / Play in the browser; Tray part; More store traps; New in the shell for MES AI; New in the shell for MES Upscale; Sending files to a sto...
 - `djw.md`: Dr. Judy Wood Columbia emails; Dr. Judy Wood hub
 - `docx.md`: Kept edits are asked about again; MES Word Viewer; Fonts; MES Docx phone app
 - `double-pendulum.md`: Double Pendulum

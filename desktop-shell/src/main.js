@@ -336,7 +336,7 @@ function syncMenu(r) {
 	(function walk(items) { items.forEach(it => { if (it.submenu) walk(it.submenu.items); if (/^doc:/.test(it.id || "")) it.enabled = !!r && !st.empty && (!st.can || st.can[it.id.slice(4)] !== false); if (it.id === "reveal") it.enabled = !!st.path; }); })(m.items);
 }
 const SEP = { type: "separator" }, acc = a => a && (typeof a === "string" ? a : IS_MAC ? a.mac : a.win);
-const item = x => x === "-" ? SEP : x.role ? { role: x.role, label: x.label } : x.menu ? { label: x.label, submenu: x.menu.map(item) } : { id: x.always ? undefined : "doc:" + x.cmd, label: x.label, accelerator: acc(x.key), click: () => send(x.cmd) };
+const item = x => x === "-" ? SEP : x.only && x.only !== (IS_MAC ? "mac" : "win") ? { label: x.label, visible: false } : IS_WIN && x.win ? item(Object.assign({}, x, { label: x.win, win: undefined })) : x.role ? { role: x.role, label: x.label } : x.menu ? { label: x.label, submenu: x.menu.map(item) } : { id: x.always ? undefined : "doc:" + x.cmd, label: x.label, accelerator: acc(x.key), click: () => send(x.cmd) };
 const report = () => shell.openExternal("https://mes.fm/contact?subject=" + encodeURIComponent(NAME + " desktop app " + app.getVersion()));
 /* a bundle: go to the list, find, favourites, one at random; the text size instead of a zoom */
 function bundleMenu() {
@@ -367,7 +367,7 @@ function buildMenu() {
 	if (!IS_MAC) file.push(SEP, { label: "Exit", accelerator: "Ctrl+Q", click: () => app.quit() });
 	t.push({ label: "File", submenu: file });
 	if (none) t.push({ label: "Edit", submenu: [{ role: "cut" }, { role: "copy" }, { role: "paste" }, { role: "selectAll" }] });
-	else t.push({ label: "Edit", submenu: [{ id: "doc:undo", label: "Undo", accelerator: "CmdOrCtrl+Z", click: () => send("undo") }, { id: "doc:redo", label: "Redo", accelerator: IS_MAC ? "Cmd+Shift+Z" : "Ctrl+Y", click: () => send("redo") }, SEP, { role: "cut" }, { role: "copy" }, { role: "paste" }, extra.selectAll ? { id: "doc:select-all", label: "Select All", accelerator: "CmdOrCtrl+A", click: () => send("select-all") } : { role: "selectAll" }, SEP, { id: "doc:find", label: extra.find || "Find…", accelerator: "CmdOrCtrl+F", click: () => send("find") }].concat((extra.edit || []).map(item)) });
+	else t.push({ label: "Edit", submenu: [{ id: "doc:undo", label: "Undo", accelerator: "CmdOrCtrl+Z", click: () => send("undo") }, { id: "doc:redo", label: "Redo", accelerator: IS_MAC ? "Cmd+Shift+Z" : "Ctrl+Y", click: () => send("redo") }, SEP, { role: "cut" }, { role: "copy" }, { role: "paste" }, extra.selectAll ? { id: "doc:select-all", label: "Select All", accelerator: "CmdOrCtrl+A", click: () => send("select-all") } : { role: "selectAll" }, SEP, { id: extra.findAlways ? undefined : "doc:find", label: extra.find || "Find…", accelerator: "CmdOrCtrl+F", click: () => send("find") }].concat((extra.edit || []).map(item)) });
 	t.push({ label: "View", submenu: (none ? [] : [{ id: "doc:zoom-in", label: "Zoom In", accelerator: "CmdOrCtrl+=", click: () => send("zoom-in") }, { id: "doc:zoom-out", label: "Zoom Out", accelerator: "CmdOrCtrl+-", click: () => send("zoom-out") }, { id: "doc:zoom-reset", label: extra.fit || "Actual Size", accelerator: "CmdOrCtrl+0", click: () => send("zoom-reset") }, SEP]).concat((extra.view || []).map(item), extra.view ? [SEP] : [],
 		CFG.look === false ? [] : [{ label: "Appearance", submenu: [["system", "Same as the Computer"], ["light", "Light"], ["dark", "Dark"]].map(x => ({ label: x[1], type: "radio", checked: S.theme === x[0], click: () => setLook(x[0]) })) }, SEP], tabs ? [{ label: "Next Tab", accelerator: "Ctrl+Tab", click: () => send("next-tab") }, { label: "Previous Tab", accelerator: "Ctrl+Shift+Tab", click: () => send("prev-tab") }, SEP] : [], [{ role: "togglefullscreen" }], app.isPackaged ? [] : [{ role: "toggleDevTools" }]) });
 	(extra.more || []).forEach(m => t.push({ label: m.label, submenu: m.items.map(item) }));
@@ -376,6 +376,7 @@ function buildMenu() {
 	return Menu.buildFromTemplate(t);
 }
 
+if (CFG.disk) require("./disk")({ CFG, WWW, HIDDEN, IS_MAC, IS_WIN, S: () => S, remember, known, forget: p => { const k = key(p); S.grants = S.grants.filter(g => g.k !== k); allowed.delete(k); saveSettings(); }, box, held, on });
 /* programs that go on in the menu bar / tray after their window is closed */
 const TRAY = CFG.tray ? require("./tray")({ CFG, NAME, WWW, HIDDEN, IS_MAC, IS_WIN, settings: () => S, save: () => saveSettings(), box, showMain, main: () => wins[0], on }) : null;
 

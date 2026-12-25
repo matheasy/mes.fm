@@ -50,6 +50,10 @@ APPS = [
          desc="Open text, Markdown and code files with a double-click. Read them nicely laid out or as code with line numbers, edit, and Save writes into the same file. CSV files show as a table. Works offline.",
          mac="/download/text-mac", macIntel="/download/text-mac-intel", win="/download/text-windows",
          release="https://github.com/matheasy/mes.fm/releases/tag/text-v1.0.1", cat="docs"),
+    dict(id="ai", name="MES AI", color="#4f46e5", icon="/ai/img/logo.png", web="/ai", version="1.0.0", new=True,
+         desc="An AI that runs on your own computer: chat, get help with writing, maths and code, and ask about your PDF, Word and text files. One download of a model (1 to 5 GB), then it works without the internet and nothing you type leaves the computer. Needs a Mac with an Apple chip or a recent graphics card.",
+         mac="/download/ai-mac", macIntel="/download/ai-mac-intel", win="/download/ai-windows",
+         release="https://github.com/matheasy/mes.fm/releases/tag/ai-v1.0.0", cat="tools"),
     dict(id="docx", name="MES Docx", color="#2b579a", icon="/docx/img/logo.png", web="/docx", version="1.0.1", new=True,
          desc="Read and edit .docx documents: double-click to open, change the words, lists, tables and pictures, then save, print, or turn them into a PDF, web page or text. Several documents open as tabs. Works offline.",
          mac="/download/docx-mac", macIntel="/download/docx-mac-intel", win="/download/docx-windows",
@@ -175,19 +179,25 @@ META = 'Version %s · free · <a href="%s" target="_blank" rel="noopener">all fi
 SOON = 'Free. Downloads are being prepared. Until then you can <a href="%s#default-app">open PDFs with it from your browser</a>.'
 
 
+def slug_anchor(a):
+    """the download card of a tool page links to /desktop-apps#<page>: an anchor where the page is not called like the app (/youtube-audio = MES Loudness)"""
+    w = a.get("web", "").strip("/")
+    return '\t\t\t<span id="%s"></span>\n' % w if re.fullmatch(r"[a-z0-9-]+", w) and w != a["id"] else ""
+
+
 def card(a):
     e = html.escape
     new = ' <span class="dk-new">New</span>' if a.get("new") else ""
     btn = lambda os, href, label, sub: '<a class="dk-btn" data-os="%s" data-cv-get="%s" href="%s" rel="nofollow"><span>⬇ %s</span><small>%s</small></a>' % (os, label + (" (" + sub + ")" if label == "Mac" else ""), e(href), label, sub)
     on = ("mac " if a.get("mac") else "") + ("win" if a.get("win") or a.get("msstore") else "")
     return ('\t\t<div class="app-card dk-card" id="%s" data-cv-cat="%s" data-cv-on="%s" style="--dk:%s">\n'
-            '\t\t\t<img src="%s" alt="%s icon" width="96" height="96" loading="lazy">\n'
+            '%s\t\t\t<img src="%s" alt="%s icon" width="96" height="96" loading="lazy">\n'
             '\t\t\t<div style="flex:1 1 16em;min-width:0;">\n'
             '\t\t\t\t<h2>%s%s</h2>\n\t\t\t\t<p>%s</p>\n'
             '\t\t\t\t<div class="dk-dl">%s%s%s%s<a class="dk-btn dk-btn--ghost" href="%s"><span>Use it in the browser</span></a></div>\n'
             '\t\t\t\t<p class="dk-meta">%s</p>\n'
             '\t\t\t</div>\n\t\t</div>\n') % (
-        e(a["id"]), e(a.get("cat", "")), on, e(a["color"]), e(a["icon"]), e(a["name"]), e(a["name"]), new, e(a["desc"]),
+        e(a["id"]), e(a.get("cat", "")), on, e(a["color"]), slug_anchor(a), e(a["icon"]), e(a["name"]), e(a["name"]), new, e(a["desc"]),
         btn("mac", a["mac"], "Mac", "Apple chip") if a.get("mac") else "",
         btn("macIntel", a["macIntel"], "Mac", "Intel") if a.get("macIntel") else "",
         ('<a class="dk-btn" data-os="win" data-cv-get="Microsoft Store" href="%s" target="_blank" rel="noopener"><span>Microsoft Store</span><small>Windows 10 / 11</small></a>' % e(a["msstore"])) if a.get("msstore") else "",
