@@ -41,5 +41,10 @@ await tool("moon"); await ev("document.querySelector('.tn-strip a').click()"); a
 await tool("solar-system-today"); ok(await ev("return /2027-06-2[12]/.test(document.getElementById('ss-date').value)"), "solar system: the date", await ev("return document.getElementById('ss-date').value"));
 await tool("zodiac"); ok(await ev("return /^10/.test(document.getElementById('zd-ll').value)"), "zodiac: seen from the place", await ev("return document.getElementById('zd-ll').value"));
 await go("/index.html"); await ev("document.getElementById('tn-now').click()"); ok(await ev("return MESSkyPlace.time()===null&&document.getElementById('tn-day').textContent==='📅 Tonight'"), "Now");
+/* where it is noon now the picture opens at nightfall, "Now" shows the day, and the tools stay at the present moment */
+await ev("MESSkyHome.set(null);return 1"); await go("/index.html");
+await ev("const h=new Date().getUTCHours()+new Date().getUTCMinutes()/60;let l=(12-h)*15;MESSkyHome.pick(20,Math.round(l),'Noon');return 1");
+ok(await ev("const S=MESSkyHome.st;return S.B[0].alt<-17&&S.t>Date.now()+36e5&&MESSkyPlace.time()===null&&!document.getElementById('tn-now').hidden&&document.getElementById('tn-day').textContent==='📅 Tonight'"), "by day the sky of nightfall", await ev("const S=MESSkyHome.st;return [S.B[0].alt,S.t-Date.now(),MESSkyPlace.time()]"));
+await ev("document.getElementById('tn-now').click()"); ok(await ev("const S=MESSkyHome.st;return S.B[0].alt>20&&Math.abs(S.t-Date.now())<5000&&document.getElementById('tn-now').hidden"), "Now shows the day");
 const real = errs.filter(e => !/^asks https:\/\/mes\.fm\/api\/weather/.test(e)); ok(!real.length, "no errors, nothing asked on the internet but the weather", real);
 console.log(bad ? bad + " of " + n + " failed" : "all " + n + " passed"); process.exit(bad ? 1 : 0);

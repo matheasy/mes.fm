@@ -10,6 +10,7 @@
 		'<div class="tn-time"><button type="button" id="tn-play" aria-label="Play the night">▶</button><input type="range" id="tn-t" min="0" max="1000" value="0" aria-label="Time"><output id="tn-tv"></output><button type="button" id="tn-now">Now</button></div></div>' +
 		'<div class="tn-side"><h2>Planets tonight</h2><div id="tn-planets"></div><h2>The night</h2><div id="tn-night"></div><h2>Coming up</h2><div id="tn-next"></div></div></div>';
 	main.insertBefore(box, main.firstChild);
+	var now_ = false, eve = null;   // by day the picture opens at nightfall; now_ = "Now" was pressed
 	var from = ""; try { if (/^#place/.test(location.hash)) from = sessionStorage.getItem("sky:from") || ""; sessionStorage.removeItem("sky:from"); } catch (e) { /* ignore */ }
 	var $ = function (i) { return D.getElementById(i); }, cv = $("tn-cv"), g = cv.getContext("2d"), P, t, N, M, PL, B = [], rot = 0, stars = null, towns = null, hits = [], play = 0, sel = null, W = 0, tw = 0;
 	function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
@@ -18,7 +19,9 @@
 
 	/* ---------- the whole night: worked out once for a place and date ---------- */
 	function load(keep) {
-		P = S.get(); var c = S.time(); t = c || Date.now(); N = TN.night(A, P.lat, P.lon, new Date(t)); M = TN.moon(A, P.lat, P.lon, N.mid, N); PL = TN.planets(A, P.lat, P.lon, N); if (!keep) { rot = P.lat >= 0 ? 180 : 0; sel = null; }
+		P = S.get(); var c = S.time(); t = c || Date.now(); N = TN.night(A, P.lat, P.lon, new Date(t)); M = TN.moon(A, P.lat, P.lon, N.mid, N); PL = TN.planets(A, P.lat, P.lon, N); eve = null;
+		if (!c && !now_ && !N.noNight) { eve = N.astro[0] || N.nautical[0] || N.civil[0] || N.set; if (eve && eve.getTime() > t) t = eve.getTime() + 6e5; else eve = null; }
+		if (!keep) { rot = P.lat >= 0 ? 180 : 0; sel = null; }
 		$("tn-place").textContent = "📍 " + P.n; $("tn-day").textContent = "📅 " + (c ? day(N.from) : "Tonight"); $("tn-date").value = ymd(N.from.getTime());
 		words(); lists(); step();
 	}
@@ -34,11 +37,11 @@
 		}).join("");
 		var r = [["Sunset", N.set], ["Twilight ends", N.civil[0]], ["Fully dark from", N.astro[0]], ["Fully dark until", N.astro[1]], ["Sunrise", N.rise], ["Moonrise", M.rise], ["Moonset", M.set]].filter(function (x) { return x[1]; });
 		$("tn-night").innerHTML = (N.noNight ? "<p>Midnight sun: the Sun stays up.</p>" : N.noDay ? "<p>Polar night: the Sun stays down.</p>" : !N.astro[0] ? "<p>It does not get fully dark tonight.</p>" : "") + '<dl class="tn-dl">' + r.map(function (x) { return "<div><dt>" + x[0] + "</dt><dd>" + clock(x[1]) + "</dd></div>"; }).join("") + "</dl>";
-		$("tn-next").innerHTML = TN.events(A, P.lat, P.lon, new Date(t)).slice(0, 7).map(function (e) { return '<button type="button" class="tn-ev" data-t="' + e.t.getTime() + '"><b>' + esc(e.name) + "</b><span>" + day(e.t) + "</span><small>" + esc(e.text) + "</small></button>"; }).join("");
+		$("tn-next").innerHTML = TN.events(A, P.lat, P.lon, new Date(S.time() || Date.now())).slice(0, 7).map(function (e) { return '<button type="button" class="tn-ev" data-t="' + e.t.getTime() + '"><b>' + esc(e.name) + "</b><span>" + day(e.t) + "</span><small>" + esc(e.text) + "</small></button>"; }).join("");
 	}
 	function span() { return [N.from.getTime() - 36e5, N.to.getTime() + 36e5]; }
-	function step() { var s = span(); B = TN.bodies(A, P.lat, P.lon, new Date(t)); $("tn-t").value = Math.round((t - s[0]) / (s[1] - s[0]) * 1000); $("tn-tv").textContent = clock(t); $("tn-now").hidden = !S.time(); draw(); if (sel) tip(); }
-	function at(x, slow) { t = x; S.setTime(Math.round(x)); step(); if (!slow) $("tn-day").textContent = "📅 " + day(N.from); }
+	function step() { var s = span(); B = TN.bodies(A, P.lat, P.lon, new Date(t)); $("tn-t").value = Math.round((t - s[0]) / (s[1] - s[0]) * 1000); $("tn-tv").textContent = clock(t); $("tn-now").hidden = !S.time() && !eve; draw(); if (sel) tip(); }
+	function at(x, slow) { eve = null; t = x; S.setTime(Math.round(x)); step(); if (!slow) $("tn-day").textContent = "📅 " + day(N.from); }
 
 	/* ---------- the picture: the sky from below, the way you face is at the bottom ---------- */
 	var COL = { Sun: "#ffd75e", Moon: "#f2efe4", Mercury: "#c9b8a5", Venus: "#fff3c9", Mars: "#ff8a5c", Jupiter: "#ffd9a0", Saturn: "#f0d58a", Uranus: "#9fe3e6", Neptune: "#8fb0ff" };
@@ -85,7 +88,7 @@
 	addEventListener("pointercancel", function () { dg = null; });
 	addEventListener("pointerup", function (e) { if (!dg) return; var d = dg; dg = null; if (d.m || e.target !== cv) return; var best = 26, s = null; hits.forEach(function (h) { var q = Math.hypot(h[0] - d.x, h[1] - d.y) + (h[2][0] === "#" ? 8 : 0); if (q < best) { best = q; s = h[2]; } }); sel = s; draw(); tip(); });
 	$("tn-t").addEventListener("input", function () { stop(); var s = span(); at(s[0] + (s[1] - s[0]) * this.value / 1000); });
-	$("tn-now").onclick = $("tn-today").onclick = function () { stop(); S.setTime(null); load(true); };
+	$("tn-now").onclick = function () { stop(); now_ = true; S.setTime(null); load(true); }; $("tn-today").onclick = function () { stop(); now_ = false; S.setTime(null); load(true); };
 	$("tn-play").onclick = function () { if (play) return stop(); var s = span(); if (t < s[0] || t > s[1] - 6e5) at(s[0]); play = 1; this.textContent = "❚❚"; this.setAttribute("aria-label", "Stop"); var o = performance.now(); (function go(n) { if (!play) return; if (n - o > 33) { var x = t + (n - o) * 1800; o = n; if (x > s[1]) return stop(); at(x, true); } requestAnimationFrame(go); })(o); };
 	function stop() { play = 0; $("tn-play").textContent = "▶"; $("tn-play").setAttribute("aria-label", "Play the night"); }
 	function full(on) { var st = $("tn-stage"); st.classList.toggle("ba-fs", on); D.documentElement.classList.toggle("ba-fs-on", on); $("tn-full").textContent = on ? "✕" : "⤢"; $("tn-full").title = on ? "Close" : "Fill the screen"; $("tn-full").setAttribute("aria-label", $("tn-full").title); draw(); }
@@ -114,7 +117,7 @@
 	};
 
 	/* ---------- start ---------- */
-	function begin() { load(); setInterval(function () { if (!S.time() && !D.hidden && !play) { t = Date.now(); if (t > N.next) load(true); else step(); } }, 30000); if (location.hash === "#place") $("tn-place").click(); }
+	function begin() { load(); setInterval(function () { if (!S.time() && !D.hidden && !play) { var q = Date.now(); if (eve) { if (q >= eve) load(true); return; } t = q; if (t > N.next) load(true); else step(); } }, 30000); if (location.hash === "#place") $("tn-place").click(); }
 	new ResizeObserver(function () { if (P && $("tn-stage").clientWidth !== W) draw(); }).observe($("tn-stage")); addEventListener("resize", function () { if (P) draw(); }); matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function () { setTimeout(draw, 60); }); new MutationObserver(function () { if (P) draw(); }).observe(D.body, { attributes: true, attributeFilter: ["class"] });
 	fetch("/solstice/data/sky.json").then(function (r) { return r.json(); }).then(function (j) { stars = j; if (P) draw(); });
 	if (S.get()) begin(); else { var z = ""; try { z = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) { /* ignore */ } fetch("/weather/data/zones.json").then(function (r) { return r.json(); }).then(function (j) { var c = j[z] || j["Europe/London"]; S.set(c[0], c[1], j[z] ? z.split("/").pop().replace(/_/g, " ") : "London"); begin(); }, function () { S.set(51.5, -0.12, "London"); begin(); }); }
