@@ -96,6 +96,8 @@
 ## MES Tools: ids and store state (2026-12-25)
 
 - `fm.mes.tools`, App Store Connect 6851988764 "MES Tools: Everyday Toolbox" (one record for iPhone, iPad and Mac; content rights "uses third-party content": Wiktionary, Wikipedia, emoji drawings, fonts), profiles "fm.mes.tools App Store" and "MES tools Mac App Store". 174 of 175 countries (not China). Age: infrequent bad language (dictionary entries).
+- Submitted 2026-12-25 with recordings, released by itself after approval: iPhone / iPad 1.0 (build 1) and Mac 1.0.1, both WAITING_FOR_REVIEW.
+- Tried by hand: iPhone 17e and iPad Pro 13" simulators (all 32 opened, sideways, dictionary, photo to text, microphone, save to Photos), Android emulator (all 32, shared picture and text, camera, microphone, voice, save), the notarized Mac program and the store version in Apple's sandbox (34/34 each). Never run: a real phone, Windows.
 - Downloads: GitHub release `tools-v1.0.1` (Mac Apple chip / Intel, Windows). 1.0.0 showed the app's own address in Timezone Converter and pinged itself instead of mes.fm.
 - Google Play and Microsoft: not created (weekly limit / not before 2027-01-14). The answers are in the hand-over note `tools.md`, the pictures in `tools-app/store/android` and `desktop-shell/apps/tools/store`.
 - After approval: `"6851988764": "tools"` in `androidMenu` (`site-search.js`), `android-testers.js`, `apps/latest.json`, store links on the cards.
