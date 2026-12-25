@@ -1,10 +1,11 @@
 /* The iPhone / iPad part of a bundle's App Store page, safe to run again. The Mac part: desktop-shell/asc-submit.mjs.
      node app-bundles/asc-phone.mjs <key>            says where things stand
      node app-bundles/asc-phone.mjs <key> --fill     shared fields (subtitle, category, age, price, countries) + the iOS version, its texts and pictures, the build
+                                                     (--no-answers: without age rating and content rights, until the owner has said yes)
      node app-bundles/asc-phone.mjs <key> --submit   fills, then sends it to review (released by itself after approval)
    Texts: <key>/store.json + desktop-shell/apps/<key>/store/listing.json (description, keywords, Apple id). Pictures: <key>-app/store/ios. App Privacy can only be answered on the website. */
 import { api } from "../desktop-shell/asc.mjs"; import fs from "node:fs"; import path from "node:path"; import crypto from "node:crypto"; import { fileURLToPath } from "node:url";
-const root = path.dirname(path.dirname(fileURLToPath(import.meta.url))), key = process.argv[2], SUBMIT = process.argv.includes("--submit"), FILL = SUBMIT || process.argv.includes("--fill");
+const root = path.dirname(path.dirname(fileURLToPath(import.meta.url))), key = process.argv[2], SUBMIT = process.argv.includes("--submit"), FILL = SUBMIT || process.argv.includes("--fill"), ANSWERS = SUBMIT || !process.argv.includes("--no-answers") /* age rating and content rights need the owner's yes for each new app */;
 const J = f => JSON.parse(fs.readFileSync(path.join(root, f))), cfg = J(`app-bundles/${key}/bundle.json`), T = J(`app-bundles/${key}/store.json`), L = J(`desktop-shell/apps/${key}/store/listing.json`), APP = L.asc, VER = cfg.version, LIKE = "6851542766" /* MES Text: same answers for age, countries and price */;
 const rel = (type, id) => ({ data: { type, id } }), st = v => v.attributes.appStoreState;
 if (L.keywords.length > 100 || T.subtitle.length > 30) { console.log("too long: subtitle", T.subtitle.length, "keywords", L.keywords.length); process.exit(1); }
@@ -17,10 +18,10 @@ const info = (await api("GET", `apps/${APP}/appInfos`)).find(x => x.attributes.s
 if (info) {
 	await api("PATCH", "appInfos/" + info.id, { type: "appInfos", id: info.id, relationships: { primaryCategory: rel("appCategories", T.categories[0]), secondaryCategory: rel("appCategories", T.categories[1]) } });
 	const il = (await api("GET", `appInfos/${info.id}/appInfoLocalizations`))[0]; await api("PATCH", "appInfoLocalizations/" + il.id, { type: "appInfoLocalizations", id: il.id, attributes: { subtitle: T.subtitle, privacyPolicyUrl: "https://mes.fm/privacy-policy" } });
-	const li = (await api("GET", `apps/${LIKE}/appInfos`))[0], a = (await api("GET", `appInfos/${li.id}/ageRatingDeclaration`)).attributes, mine = await api("GET", `appInfos/${info.id}/ageRatingDeclaration`);
-	await api("PATCH", "ageRatingDeclarations/" + mine.id, { type: "ageRatingDeclarations", id: mine.id, attributes: { ...Object.fromEntries(Object.entries(a).filter(([k, x]) => x !== null && k !== "ageRatingOverride")), ...(T.age || {}) } }); console.log("category, subtitle, age answers: set");
+	if (ANSWERS) { const li = (await api("GET", `apps/${LIKE}/appInfos`))[0], a = (await api("GET", `appInfos/${li.id}/ageRatingDeclaration`)).attributes, mine = await api("GET", `appInfos/${info.id}/ageRatingDeclaration`);
+	await api("PATCH", "ageRatingDeclarations/" + mine.id, { type: "ageRatingDeclarations", id: mine.id, attributes: { ...Object.fromEntries(Object.entries(a).filter(([k, x]) => x !== null && k !== "ageRatingOverride")), ...(T.age || {}) } }); console.log("age answers: set"); }
 }
-await api("PATCH", "apps/" + APP, { type: "apps", id: APP, attributes: { contentRightsDeclaration: "DOES_NOT_USE_THIRD_PARTY_CONTENT" } });
+if (ANSWERS) await api("PATCH", "apps/" + APP, { type: "apps", id: APP, attributes: { contentRightsDeclaration: "DOES_NOT_USE_THIRD_PARTY_CONTENT" } });
 if (!v) v = await api("POST", "appStoreVersions", { type: "appStoreVersions", attributes: { platform: "IOS", versionString: VER, releaseType: "AFTER_APPROVAL" }, relationships: { app: rel("apps", APP) } });
 await api("PATCH", "appStoreVersions/" + v.id, { type: "appStoreVersions", id: v.id, attributes: { versionString: VER, copyright: new Date().getFullYear() + " Math Easy Solutions", releaseType: "AFTER_APPROVAL" } });
 const loc = (await api("GET", `appStoreVersions/${v.id}/appStoreVersionLocalizations`))[0], at = { description: L.desc, keywords: L.keywords, supportUrl: "https://mes.fm/contact", marketingUrl: "https://mes.fm/" + L.web }; if (all.some(x => st(x) === "READY_FOR_SALE")) at.whatsNew = T.news || "Fixes and small improvements.";
