@@ -34,16 +34,16 @@
 	function busy() { return !!D.getElementById("android-testers-banner") || shows(".mes-applink,.mes-apppill,.mes-deskcard,.atb,#mes-android-pill"); }
 	function gone(k) { try { return Date.now() - (+localStorage.getItem(KEY + k) || 0) < 90 * 864e5; } catch (e) { return false; } }
 	function css(t) { var st = D.createElement("style"); st.textContent = t; D.head.appendChild(st); }
-	function spot() { return D.querySelector(".page-description") || D.querySelector("#main-content h1"); }
+	function spot() { return D.querySelector(".page-description") || D.querySelector("#main-content h1") || D.querySelector(".page-subtitle"); }
 	function closer(p, k) {
 		var x = D.createElement("button"); x.type = "button"; x.textContent = "✕"; x.title = "Don't show this"; x.setAttribute("aria-label", x.title);
 		x.onclick = function () { p.remove(); try { localStorage.setItem(KEY + k, Date.now()); } catch (e) { /* ignore */ } };
 		p.appendChild(x);
 	}
-	var CSS = ".mes-getapp{display:flex;align-items:center;justify-content:center;gap:.5em;margin:.5em auto;font-size:.95em;line-height:1.4;text-align:center}html body .mes-getapp a{color:#1a5fa8;font-weight:600;text-decoration:underline}html body.dark-mode .mes-getapp a{color:#8cc4ff}" +
-		".mes-getapp button{font:inherit;line-height:1;min-width:36px;min-height:36px;border:0;border-radius:50%;background:none;color:#5a6472;cursor:pointer}.mes-getapp button:hover{background:rgba(128,128,128,.18)}body.dark-mode .mes-getapp button{color:#b4bcc8}@media print{.mes-getapp{display:none}}" +
+	var CSS = ".mes-getapp{display:flex;align-items:center;justify-content:center;gap:.5em;margin:.5em auto;font-size:.95em;line-height:1.4;text-align:center}html body .mes-getapp a{color:#1a5fa8;font-weight:600;text-decoration:underline}html body:is(.dark-mode,.dark) .mes-getapp a{color:#8cc4ff}" +
+		".mes-getapp button{font:inherit;line-height:1;min-width:36px;min-height:36px;border:0;border-radius:50%;background:none;color:#5a6472;cursor:pointer}.mes-getapp button:hover{background:rgba(128,128,128,.18)}body:is(.dark-mode,.dark) .mes-getapp button{color:#b4bcc8}@media print{.mes-getapp{display:none}}" +
 		".mes-getapp--desk{flex-wrap:wrap;gap:.2em .7em;width:fit-content;max-width:100%;box-sizing:border-box;margin:.5em 0 .3em;padding:0 .1em 0 .85em;border:1px solid #333;border-radius:1.4em;text-align:left}html body .mes-getapp--desk a{color:#1560b0;font-weight:700;text-decoration:none;white-space:nowrap}html body .mes-getapp--desk a:hover{text-decoration:underline}" +
-		"html body .mes-getapp--desk span{display:flex;align-items:center;gap:.4em;color:#333}html body.dark-mode .mes-getapp--desk{border-color:#e6edf3}html body.dark-mode .mes-getapp--desk span{color:#e6edf3}.mes-getapp--desk svg{flex:none;margin:0}" +
+		"html body .mes-getapp--desk span{display:flex;align-items:center;gap:.4em;color:#333}html body:is(.dark-mode,.dark) .mes-getapp--desk{border-color:#e6edf3}html body:is(.dark-mode,.dark) .mes-getapp--desk span{color:#e6edf3}.mes-getapp--desk svg{flex:none;margin:0}" +
 		".mes-deskcard--here{outline:3px solid #f5b301;outline-offset:3px}";
 
 	/* phone: one centred line */
