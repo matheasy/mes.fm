@@ -171,9 +171,11 @@
 	}
 	function nice(lo, hi, n) { var r = (hi - lo) / n, p = Math.pow(10, Math.floor(Math.log(r) / Math.LN10)), m = r / p, s = (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p; return s; }
 	var G = null;
+	/* the filled chart gets all the height the buttons and the hours leave */
+	function room() { var c = $("wx-chartcard"), st = getComputedStyle(c), n = c.clientHeight - parseFloat(st.paddingTop) - parseFloat(st.paddingBottom); [].forEach.call(c.children, function (e) { if (e === ch || !e.offsetHeight) return; var m = getComputedStyle(e); n -= e.offsetHeight + parseFloat(m.marginTop) + parseFloat(m.marginBottom); }); return n - 6; }
 	function draw() {
 		if (!M) return; var box = $("wx-chart"), w = Math.round(box.clientWidth); if (w < 50) return;
-		var fill = $("wx-view").classList.contains("mes-pfill"), big = $("wx-chartcard").classList.contains("mes-pfill"), low = window.innerHeight < 480, h = Math.round(big ? (low ? Math.max(150, window.innerHeight - 118) : Math.max(170, Math.min(window.innerHeight - 300, 900))) : fill ? Math.max(170, Math.min(window.innerHeight * 0.4, 420)) : w < 460 ? 190 : 230);
+		var fill = $("wx-view").classList.contains("mes-pfill"), big = $("wx-chartcard").classList.contains("mes-pfill"), h = Math.round(big ? Math.max(150, room()) : fill ? Math.max(170, Math.min(window.innerHeight * 0.4, 420)) : w < 460 ? 190 : 230);
 		var m = MET[S.metric], R = span(), L = 44, T = 14, B = 34, both = S.metric === "temp" && U.temp === "b", x0 = L, x1 = w - (both ? 40 : 8), y0 = h - B, X = function (t) { return x0 + (t - R[0]) / (R[1] - R[0]) * (x1 - x0); };
 		var pts = M.st.filter(function (s) { return s.t >= R[0] - 6 * HR && s.t <= R[1] + 6 * HR && s[m.k] != null; }), inn = pts.filter(function (s) { return s.t >= R[0] && s.t <= R[1]; });
 		var vals = []; inn.forEach(function (s) { vals.push(m.v(s[m.k])); if (m.k2 && s[m.k2] != null) vals.push(m.v(s[m.k2])); });

@@ -30,6 +30,7 @@ PAGES = {
     "music": ["chords", "metronome", "tuner"],
     "photo": ["photo"], "draw": ["draw"],
     "calendar": ["calendar", "reminder"],
+    "weather": ["weather"],
     "loudness": ["youtube-audio"], "upscale": ["upscale"], "ai": ["ai"],
 }
 NAMES = {"fit": "fitness"}   # the installs page and the Android notes use two keys for one app

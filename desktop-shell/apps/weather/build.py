@@ -17,7 +17,8 @@ CSS = """
 #wx.tu{position:fixed;inset:0;overflow:auto;margin:0;padding:0 18px 16px;max-width:none;font-size:15px;line-height:1.45;background:var(--dk-bg);--dk-bg:#eef3f8}
 html body.dark-mode #wx.tu{--dk-bg:#14171c;background:var(--dk-bg)}
 #wx>*{max-width:88em;margin-left:auto;margin-right:auto}
-#wx .wx-search{position:sticky;top:0;z-index:45;max-width:none;margin:0 -18px;padding:12px 18px 8px;background:var(--dk-bg)}
+#wx .wx-search{position:sticky;top:0;z-index:45;max-width:none;margin:0 -18px;padding:12px max(18px,calc(50% + 18px - 44em)) 8px;background:var(--dk-bg)}
+#wx .wx-saved{width:100%;margin-left:auto;margin-right:auto}
 #wx .wx-search .wx-sbox{max-width:34em}
 #wx [data-web],#wx #wx-vb,#wx .mes-ptheme,#wx .mes-pstep,#wx .wx-vb .mes-pbtn~.mes-pbtn{display:none!important}
 #wx .wx-desk{margin-top:.9em;display:grid;gap:.2em} #wx .wx-desk label{display:flex;gap:.6em;align-items:center;min-height:30px;margin:0;font-weight:400}

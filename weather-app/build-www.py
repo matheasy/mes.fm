@@ -14,7 +14,7 @@ sys.path.insert(0, str(APP.parent / "office-apps"))
 import office_app as O
 
 SITE = O.SITE
-CFG = dict(key="weather", web="weather", id="fm.mes.weather", name="MES Weather", version="1.0", ios_id="", color="#0b63a5", bar="#eef3f8", bard="#14171c",
+CFG = dict(key="weather", web="weather", id="fm.mes.weather", name="MES Weather", version="1.0", ios_id="6851984021", color="#0b63a5", bar="#eef3f8", bard="#14171c",
            menu='<a href="https://mes.fm/mobile-apps#sky" target="_blank" rel="noopener">MES Sky: Moon, planets and tonight\'s sky</a>',
            private="<b>No account, no ads, no tracking.</b> Your position is read only when you press \"Where I am\", rounded to about one kilometre on this device, and never in the background. "
                    "Your places stay on this device.<br><br><b>Not an official warning service.</b> The app shows official warnings for Canada, the United States and Norway, but they can arrive late or not at all. "
@@ -41,6 +41,8 @@ CSS = """
 def main():
     www = O.fresh(APP)
     css, tool = O.extract("weather", '<div class="tu wx" id="wx"')
+    tool, n = re.subn(r'\s*<div class="mes-deskcard".*?</div>', "", tool, flags=re.S)   # "get the program" is for the website
+    assert n == 1, "the page changed: mes-deskcard"
     end = '&#x1F4CD; Where I am</button>'
     assert tool.count(end) == 1, "the page changed: Where I am"
     pin = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s7-6.2 7-11.500A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg><span>Where I am</span></button>'

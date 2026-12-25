@@ -304,7 +304,7 @@
         if (!key && ios.length) { var m = (ios[0].getAttribute("href") || "").match(/id(\d{6,})/); key = m && ANDROID_BY_IOS[m[1]]; }
         if (!key) {                                                     // Android-only apps (no iPhone item, no tester note on the page)
             var pth = location.pathname.replace(/(\/index)?\.html$/, "").replace(/\/$/, "");
-            key = { "/upscale": "upscale", "/ai": "ai", "/youtube-audio": "loudness", "/kids": "kids", "/gallery": "gallery", "/scan": "scan", "/free-kick": "freekick", "/brick-builder": "brickbuilder", "/dyeburst": "dyeburst", "/avatar": "avatar", "/landsnip": "landsnip", "/notes": "notes", "/excel": "sheets", "/docx": "docx", "/text": "text", "/video": "video", "/chords": "music", "/metronome": "music", "/tuner": "music", "/brick-crash-test": "brickbuilder", "/watch": "gallery" }[pth] || (/^\/kids-/.test(pth) ? "kids" : "");
+            key = { "/upscale": "upscale", "/ai": "ai", "/youtube-audio": "loudness", "/kids": "kids", "/gallery": "gallery", "/scan": "scan", "/free-kick": "freekick", "/brick-builder": "brickbuilder", "/dyeburst": "dyeburst", "/avatar": "avatar", "/landsnip": "landsnip", "/notes": "notes", "/excel": "sheets", "/docx": "docx", "/text": "text", "/video": "video", "/chords": "music", "/metronome": "music", "/tuner": "music", "/brick-crash-test": "brickbuilder", "/watch": "gallery", "/weather": "weather" }[pth] || (/^\/kids-/.test(pth) ? "kids" : "");
         }
         if (!key || document.querySelector("li[data-mandroid]")) return;
         var href = "/mobile-apps#android-" + key, tip = "Ready on Android: 2 taps to install (Google Play lists new apps after 12 installs)";

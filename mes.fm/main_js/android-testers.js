@@ -81,6 +81,8 @@
       ios: "", extra: " (read, edit and print .docx documents)" },
     text: { name: "MES Text", pkg: "fm.mes.text", key: "textAppBannerHidden",
       ios: "", extra: " (text files, Markdown, logs and code)" },
+    weather: { name: "MES Weather", pkg: "fm.mes.weather", key: "weatherAppBannerHidden",
+      ios: "", extra: " (the forecast in plain words, with a home-screen widget)" },
     calendar: { name: "MES Calendar", pkg: "fm.mes.calendar", key: "calendarAppBannerHidden",
       ios: "", extra: " (calendar, moon phases, holidays and reminders)" },
     music: { name: "MES Music", pkg: "fm.mes.music", key: "musicAppBannerHidden",

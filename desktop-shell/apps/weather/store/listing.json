@@ -1,0 +1,28 @@
+{
+ "asc": "6851984021",
+ "web": "weather",
+ "short": "The forecast in plain words, with the temperature in the menu bar or tray.",
+ "keywords": "forecast,rain,hourly,10 day,wind,uv index,tray,warnings,sunrise,temperature,snow,pressure,offline",
+ "ms_keywords": [
+  "weather",
+  "forecast",
+  "rain",
+  "hourly forecast",
+  "10 day forecast",
+  "temperature",
+  "wind"
+ ],
+ "desc": "MES Weather tells you what matters first, in a sentence: \"Rain starts about 4 pm and stops about 9 pm. Take an umbrella.\"\n\nUnder that are the numbers, hour by hour and for up to ten days:\n\n• A chart you slide along: temperature, feels like, rain, wind, pressure, UV, humidity and cloud\n• Choose a day to see it hour by hour, or read every hour as a table\n• The temperature stands in the menu bar or on the tray icon, also with the window closed. Its menu lists your saved places with the next rain\n• Official warnings for Canada, the United States and Norway\n• Sunrise, sunset, length of the day, and the Moon\n• Up to 20 saved places\n• Your units: °C or °F; km/h, mph, m/s, knots or Beaufort; mm or inches; hPa, inHg or mmHg; 12 or 24 hours\n• Light and dark, keyboard shortcuts, the chart can fill the window\n• The last forecast stays readable without a connection, with the time it was made\n\nNo ads. No account. No tracking. The program does not read your position: it starts with a city of your time zone, and you search your own. Your places stay on your device.\n\nNOT AN OFFICIAL WARNING SERVICE\nWarnings can arrive late or not at all. When your safety depends on the weather, ask your national weather service.\n\nForecast based on data from MET Norway (CC BY 4.0). Warnings from Environment and Climate Change Canada, the US National Weather Service and MET Norway. This app is not made or endorsed by any of them.\n\nMade by Math Easy Solutions (mes.fm).",
+ "features": [
+  "Rain, cold and wind in plain words",
+  "Temperature in the menu bar or tray",
+  "Hour by hour and up to ten days",
+  "A chart to slide along",
+  "Up to 20 saved places",
+  "Official warnings for Canada, the US and Norway",
+  "Your own units",
+  "The last forecast stays readable offline",
+  "No account, no ads"
+ ],
+ "review": "Free, by Math Easy Solutions (mes.fm). No account, no sign-in, no ads, no purchases.\n\nPURPOSE AND AUDIENCE: a weather forecast for everybody, said in plain words first (when rain starts and stops, how cold it gets, what to take), with the numbers and a chart below. It helps people who only want to know what to wear and when to go out.\n\nHOW TO TRY IT\n1. The program opens with a city guessed from the time zone. Type a town in \"Search a town or city\" and choose it. It does not ask for the location.\n2. The temperature stands in the menu bar; click it for the saved places. Closing the window leaves it there (it says so once); Quit is in that menu. \"Units\" has the switches: temperature in the menu bar, staying there, opening at log-in (off until the user switches it on).\n3. Move the pointer over the chart; Cmd+1, 2, 3 change how far it goes; \"Larger\" fills the window.\n4. Without a connection the last forecast stays, with its time.\n\nEXTERNAL SERVICES: https://mes.fm/api/weather, our own server. It asks MET Norway (api.met.no, open data, CC BY 4.0, credited on the main screen) for the forecast, and Environment and Climate Change Canada, the US National Weather Service and MET Norway for official warnings (open data). The app talks to no other service. No AI, no payments, no analytics.\n\nREGIONS: forecasts work everywhere. Official warnings are shown for places in Canada, the United States and Norway only; the app says so.\n\nNOT AN OFFICIAL WARNING SERVICE: the app says this on its main screen and in its About window. All data is open data that may be used in apps; no protected material."
+}
