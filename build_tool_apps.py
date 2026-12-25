@@ -30,7 +30,7 @@ TEMPLATE = ROOT / "tool_page_template.html"
 APPLY = "--apply" in sys.argv
 
 SRC = ROOT / "tool_apps_src"
-CAS_JS = ["/main_js/cas/cas-client.js?v=2", "/main_js/cas/cas-ui.js?v=2"]
+CAS_JS = ["/main_js/cas/cas-client.js?v=2", "/main_js/cas/cas-ui.js?v=3"]
 # the browser-extension pages (download pages of our extensions + the /browser hub) carry an "Extensions" tab right after Tools in the info bar (the burger menu has Browser Extensions on every page)
 EXT_TAB = "<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/browser'>Extensions</a></li>"
 

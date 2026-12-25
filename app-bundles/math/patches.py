@@ -46,8 +46,6 @@ for _k in ("cas-calculator", "derivative-calculator", "integral-calculator"):
 
 FILE_WORDS = {"/main_js/cas/cas-ui.js": [
     ("runtime: 'Downloading the Python runtime'", "runtime: 'Starting'"),
-    # several equations: \\ needs an environment, or "a = 1, b = 2" reads "a = 1b = 2"
-    ("(cfg.previewPrefix ? cfg.previewPrefix(r) : '') + r.latex", "(cfg.previewPrefix ? cfg.previewPrefix(r) : '') + (r.multi ? '\\\\begin{gathered}' + r.latex + '\\\\end{gathered}' : r.latex)"),
     ("			state.hist = state.hist.filter(function (h) { return !(h.q === q && JSON.stringify(h.p || {}) === JSON.stringify(p)); });", "			if (window.MMHist) MMHist.cas(q, p, r);\n			state.hist = state.hist.filter(function (h) { return !(h.q === q && JSON.stringify(h.p || {}) === JSON.stringify(p)); });"),
     ("				out.hidden = false; out.innerHTML = cfg.render(r, req);\n				after(out);\n", "				if (window.MMKeep) MMKeep.save(text, p, r);\n				out.hidden = false; out.innerHTML = cfg.render(r, req);\n				after(out); if (window.MMAnswer) MMAnswer(r);\n"),
     ("		} else schedulePreview();\n		return {", "		} else {\n			var kept = window.MMKeep && MMKeep.last();\n			if (kept) { input.value = kept.q; if (cfg.setParams) cfg.setParams(kept.p || {}, true); if (kept.r) { try { out.innerHTML = cfg.render(JSON.parse(kept.r), {}); out.hidden = false; after(out); if (window.MMAnswer) MMAnswer(JSON.parse(kept.r)); } catch (e) { out.hidden = true; } } }\n			schedulePreview();\n		}\n		window.MMCas = { input: input, params: params, run: run, set: function (q, p) { input.value = q; if (cfg.setParams) cfg.setParams(p || {}, true); input.dispatchEvent(new Event('input', { bubbles: true })); } };\n		return {"),
