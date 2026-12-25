@@ -3,7 +3,7 @@
      node app-bundles/asc-phone.mjs <key> --fill     shared fields (subtitle, category, age, price, countries) + the iOS version, its texts and pictures, the build
      node app-bundles/asc-phone.mjs <key> --submit   fills, then sends it to review (released by itself after approval)
    Texts: <key>/store.json + desktop-shell/apps/<key>/store/listing.json (description, keywords, Apple id). Pictures: <key>-app/store/ios. App Privacy can only be answered on the website. */
-import { api } from "../desktop-shell/asc.mjs"; import fs from "node:fs"; import path from "node:path"; import crypto from "node:crypto"; import { fileURLToPath } from "node:url";
+import { api } from "../desktop-shell/asc.mjs"; import { video } from "../desktop-shell/review-video.mjs"; import fs from "node:fs"; import path from "node:path"; import crypto from "node:crypto"; import { fileURLToPath } from "node:url";
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url))), key = process.argv[2], SUBMIT = process.argv.includes("--submit"), FILL = SUBMIT || process.argv.includes("--fill");
 const J = f => JSON.parse(fs.readFileSync(path.join(root, f))), cfg = J(`app-bundles/${key}/bundle.json`), T = J(`app-bundles/${key}/store.json`), L = J(`desktop-shell/apps/${key}/store/listing.json`), APP = L.asc, VER = cfg.version, LIKE = "6851542766" /* MES Text: same answers for age, countries and price */;
 const rel = (type, id) => ({ data: { type, id } }), st = v => v.attributes.appStoreState;
@@ -41,6 +41,7 @@ for (const [type, dev] of [["APP_IPHONE_67", "iphone"], ["APP_IPAD_PRO_3GEN_129"
 /* contact person: the same as in MES PDF's review details */
 const pdf = (await api("GET", "apps/6850415378/appStoreVersions?limit=1"))[0], c = (await api("GET", `appStoreVersions/${pdf.id}/appStoreReviewDetail`)).attributes, ra = { contactFirstName: c.contactFirstName, contactLastName: c.contactLastName, contactPhone: c.contactPhone, contactEmail: c.contactEmail, demoAccountRequired: false, notes: T.review }, rd = await api("GET", `appStoreVersions/${v.id}/appStoreReviewDetail`, null, true);
 if (rd && rd.id) await api("PATCH", "appStoreReviewDetails/" + rd.id, { type: "appStoreReviewDetails", id: rd.id, attributes: ra }); else await api("POST", "appStoreReviewDetails", { type: "appStoreReviewDetails", attributes: ra, relationships: { appStoreVersion: rel("appStoreVersions", v.id) } });
+const film = await video(v.id, path.join(root, key + "-app/store/review-recording.mp4"));
 /* free, and the same countries as MES Text (no China mainland) */
 const price = await api("GET", `apps/${APP}/appPriceSchedule`, null, true);
 if (!price || price.error || !(await api("GET", `appPriceSchedules/${APP}/manualPrices`, null, true))?.length) {
@@ -55,6 +56,7 @@ if (!av || av.error) {
 if (!build || build.attributes.processingState !== "VALID") { console.log("page filled in; the build is not ready: run again later"); process.exit(0); }
 await api("PATCH", `appStoreVersions/${v.id}/relationships/build`, { type: "builds", id: build.id }); console.log("build attached");
 if (!SUBMIT) process.exit(0);
+if (!film && !all.some(x => st(x) === "READY_FOR_SALE")) { console.log("a first version is not submitted without its recording: make it, or run again when Apple has it"); process.exit(0); }
 for (const id of sets) for (let i = 0; i < 20; i++) { if ((await api("GET", `appScreenshotSets/${id}/appScreenshots`)).every(s => s.attributes.assetDeliveryState.state === "COMPLETE")) break; await new Promise(r => setTimeout(r, 3000)); }
 let s = (await api("GET", `reviewSubmissions?filter[app]=${APP}&filter[platform]=IOS&filter[state]=READY_FOR_REVIEW`))[0]; if (!s) s = await api("POST", "reviewSubmissions", { type: "reviewSubmissions", attributes: { platform: "IOS" }, relationships: { app: rel("apps", APP) } });
 if (!(await api("GET", `reviewSubmissions/${s.id}/items`)).length) await api("POST", "reviewSubmissionItems", { type: "reviewSubmissionItems", relationships: { reviewSubmission: rel("reviewSubmissions", s.id), appStoreVersion: rel("appStoreVersions", v.id) } });
