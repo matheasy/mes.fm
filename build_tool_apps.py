@@ -573,7 +573,7 @@ APPS = {
                     tag="When the rain starts, how cold it gets, what to take with you.", accent="#0b63a5", dark="#084a7c", tint="#dcecfa",
                     desc="Free weather forecast that says it in plain words: when rain starts and stops, how cold it gets and what to take with you. Hour by hour and ten days for any town, with charts you can slide along for temperature, rain, wind, pressure, UV, humidity and cloud, official warnings for Canada, the United States and Norway, sunrise, sunset and the Moon. Saved places, your own units, and the last forecast stays readable offline. No account.",
                     meta_desc="Free weather forecast in plain words: when rain starts, how cold it gets, what to take. Hourly and 10-day charts, warnings, sunrise and Moon.",
-                    js_v="5", extra_js={"moon-data.js": ["lib.js", "moon.js"]}, lib_from=["clock"], js_parts=["../gallery/meta.js"], share_img="weather/img/share.jpg", faq_ld=True,
+                    js_v="6", extra_js={"moon-data.js": ["lib.js", "moon.js"]}, lib_from=["clock"], js_parts=["../gallery/meta.js"], share_img="weather/img/share.jpg", faq_ld=True,
                     pre_js=["/main_js/desktop-card.js?v=1", "/main_js/zone-fix.js?v=1", "/main_js/panel-view.js", "/moon/js/astronomy.browser.min.js", "/moon/js/moon-phase.js?v=1"]),
     "flights": dict(title="MES Flight Tracker", page_title="Flight Tracker: Live Air Traffic Map of Planes Near You",
                     tag="Every plane in the sky near you, live, free and without an account.", accent="#0e5aa7", dark="#0a3f78", tint="#dbeafe",

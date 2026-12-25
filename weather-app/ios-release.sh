@@ -2,7 +2,7 @@
 # weather-app/ios-release.sh [--check] : archives MES Weather (iPhone, iPad, with its widget) and uploads it to App Store Connect (--check stops after looking at the signed app).
 # Before it: python3.14 build-www.py (no --test), npx cap sync ios, a higher CURRENT_PROJECT_VERSION in ios/App/project.yml + xcodegen generate.
 # The archive is made unsigned, which drops the entitlements: they are put into both programs first, so that the export keeps the shared keychain group (tests: the last lines).
-set -e; cd "${0:A:h}"; grep -q sample.json www/index.html www/js/*.js 2>/dev/null && { echo "www/ is a --test build"; exit 1; }
+set -e; cd "${0:A:h}"; [[ -e www/js/test.js ]] && { echo "www/ is a --test build"; exit 1; }
 for i in fm.mes.weather fm.mes.weather.widget; do node ../video-app/ios-profile.mjs $i; done
 cd ios/App; B=../build; K=~/.appstoreconnect/private_keys/AuthKey_PAZX29S7Z3.p8; AUTH=(-authenticationKeyPath $K -authenticationKeyID PAZX29S7Z3 -authenticationKeyIssuerID 48353edb-bcf4-474b-9942-58d13d645de4); T=BS5YQPDA5X
 mkdir -p $B; rm -rf $B/App.xcarchive $B/export

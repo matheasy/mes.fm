@@ -63,6 +63,9 @@ const mk = (f, h) => { const rows = []; for (let i = 0; i <= (h || 40); i++) { c
 const say = (s, now, u) => W.summary(s, W.days(s, VAN), now || T0, VAN, u || C);
 eq(say(mk(() => ({}))).lines[0], 'Dry for the next 24 hours.');
 let r = say(mk((i) => (i >= 6 && i < 11 ? { r1: 1.2, s1: 'rain' } : {}))); eq(r.lines[0], 'Rain starts about 4 pm and stops about 9 pm.'); eq(r.lines[1], 'About 6 mm in all.'); eq(r.tips[0], ['☔', 'Take an umbrella']);
+/* a second, bigger spell is named; a trace of rain later is not */
+r = say(mk((i) => (i === 3 ? { r1: 0.2, s1: 'rain' } : i >= 8 && i < 11 ? { r1: 1.5, s1: 'rain' } : {}))); eq(r.lines[1], 'More rain from about 6 pm until about 9 pm.'); eq(r.lines[2], 'About 4.7 mm in all.');
+r = say(mk((i) => (i >= 3 && i < 6 ? { r1: 2, s1: 'rain' } : i === 9 ? { r1: 0.2, s1: 'rain' } : {}))); eq(r.lines[1].slice(0, 5), 'About');
 r = say(mk((i) => (i < 3 ? { r1: 1, s1: 'lightrain' } : {}))); eq(r.lines[0], 'Rain now, easing off about 1 pm.');
 r = say(mk(() => ({ r1: 1, s1: 'rain' }))); eq(r.lines[0], 'Rain on and off for the next 24 hours.');
 r = say(mk((i) => (i === 5 ? { r1: 0.2, s1: 'lightrain' } : {}))); eq(r.lines[0], 'Mostly dry, with a little rain possible about 3 pm.'); ok(!r.tips.some((t) => /umbrella/.test(t[1])));

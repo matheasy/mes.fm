@@ -197,6 +197,12 @@
 				else L.push(Cap(noun(x)) + " starts " + when(x.t, now, P, u, x.hrs > 1) + (stop ? " and stops " + when(stop.t, now, P, u, stop.hrs > 1) : " and carries on after that") + ".");
 			} else L.push(cur.sym && sym(cur.sym).kind === "fog" ? "Foggy now, and dry for the next 24 hours." : "Dry for the next 24 hours.");
 		}
+		// a later spell that matters (at least a quarter of it all) is named too: "stops about 10 am" alone would hide the snow of the afternoon
+		if (stop) for (i = F24.indexOf(stop) + 1; i < F24.length; i++) if (wet(F24[i])) {
+			var e2 = dryAfter(i), k2 = e2 ? F24.indexOf(e2) : F24.length, mm2 = 0, big = F24[i], j; for (j = i; j < k2; j++) { mm2 += wet(F24[j]) ? F24[j].rate * Math.min(F24[j].hrs, (end - F24[j].t) / HR) : 0; if (F24[j].rate > big.rate) big = F24[j]; }
+			if (mm2 >= Math.max(0.5, sum / 4)) { L.push("More " + noun(big) + " from " + when(F24[i].t, now, P, u, F24[i].hrs > 1) + (e2 ? " until " + when(e2.t, now, P, u, e2.hrs > 1) : " on") + "."); break; }
+			i = k2;
+		}
 		if (sum >= 0.5) L.push("About " + F.rain(Math.round(sum * 10) / 10, u) + " in all" + (snow > sum / 2 ? " (melted), falling mostly as snow" : "") + (thunder ? ", with a chance of thunder" : "") + ".");
 		else if (thunder) L.push("There is a chance of thunder.");
 		// temperature: how today goes and what tomorrow brings
