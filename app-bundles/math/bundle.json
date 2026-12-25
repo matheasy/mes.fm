@@ -1,0 +1,126 @@
+{
+ "key": "math",
+ "name": "MES Math",
+ "id": "fm.mes.math",
+ "version": "1.0",
+ "noun": "tool",
+ "nouns": "math tools",
+ "web": "math",
+ "color": "#4347c4",
+ "bar": "#2f3391",
+ "bard": "#1e2150",
+ "try": "“matrix” or “angle”",
+ "private": "Everything is worked out on this device, also with no connection. No account, no ads, no tracking.",
+ "start": "calculator",
+ "tabs": [
+  {
+   "s": "calculator",
+   "t": "Calculator",
+   "i": "calc"
+  },
+  {
+   "s": "cas-calculator",
+   "t": "CAS",
+   "i": "cas"
+  },
+  {
+   "s": "2d-graphing-calculator",
+   "t": "Graph 2D",
+   "i": "graph"
+  },
+  {
+   "s": "3d-graphing-calculator",
+   "t": "Graph 3D",
+   "i": "cube"
+  },
+  {
+   "s": "matrix-calculator",
+   "t": "Matrix",
+   "i": "matrix"
+  }
+ ],
+ "groups": [
+  {
+   "name": "Calculate",
+   "tools": [
+    "calculator",
+    "percentagecalculator",
+    "statistics-calculator"
+   ]
+  },
+  {
+   "name": "Algebra & calculus",
+   "tools": [
+    "cas-calculator",
+    "derivative-calculator",
+    "integral-calculator",
+    "matrix-calculator"
+   ]
+  },
+  {
+   "name": "Graphs",
+   "tools": [
+    "2d-graphing-calculator",
+    "3d-graphing-calculator"
+   ]
+  },
+  {
+   "name": "Geometry",
+   "tools": [
+    "geometry",
+    "trigonometry",
+    "shapes-calculator"
+   ]
+  },
+  {
+   "name": "Numbers",
+   "tools": [
+    "primes"
+   ]
+  }
+ ],
+ "others": [
+  {
+   "slug": "calculators",
+   "name": "MES Calculators",
+   "url": "https://mes.fm/calculators",
+   "icon": "app-bundles/calculators/icon.png",
+   "desc": "68 calculators for school, money, health and physics: grades, loans, units, BMI and more."
+  },
+  {
+   "slug": "simulators",
+   "name": "MES Simulators",
+   "url": "https://mes.fm/simulators",
+   "icon": "app-bundles/simulators/icon.png",
+   "desc": "55 interactive science simulators: space, light, circuits, quantum physics, the body and more."
+  }
+ ],
+ "left_out": {
+  "sum-of-integers-calculator": "One formula; in MES Calculators.",
+  "unit-conversion": "In MES Calculators; the CAS converts units too (its Units tab)."
+ },
+ "own_first": [
+  "percentagecalculator"
+ ],
+ "search": "Search, or type 15% of 80",
+ "only_named": true,
+ "words_js": true,
+ "dashboard": true,
+ "keywords": {
+  "calculator": "scientific sum add subtract multiply divide roman binary hex fraction factor logarithm",
+  "percentagecalculator": "percent increase decrease discount off sale markup difference",
+  "statistics-calculator": "mean median standard deviation regression normal probability",
+  "cas-calculator": "algebra solve equation simplify factor expand symbolic",
+  "derivative-calculator": "differentiate calculus steps",
+  "integral-calculator": "integrate antiderivative area calculus steps",
+  "matrix-calculator": "determinant inverse eigenvalue linear algebra system",
+  "2d-graphing-calculator": "graph plot function curve",
+  "3d-graphing-calculator": "graph plot surface function",
+  "geometry": "triangle angles circle",
+  "trigonometry": "sin cos tan sine triangle angle degrees radians",
+  "shapes-calculator": "sphere cylinder cone cube volume area perimeter",
+  "primes": "prime factor numbers sieve"
+ },
+ "css": "#main-content .mt-fam{display:none!important}.mes-ptheme,html.ba-touch .mes-pbtns>.mes-pbtn~.mes-pbtn{display:none!important}@media (max-height:520px) and (min-width:560px){html.ba-touch .mes-askbox__ex,html.ba-touch.mes-pfill-on .mcd-in .ns-st{display:none!important}html.ba-touch.mes-pfill-on .mcd-in .tu-suffix.ns-suf>input.ns-in{padding-right:3em!important}html.ba-touch.mes-pfill-on .mcd-in .tu-suffix.ns-suf>span:not(.ns-st){right:.65em!important}}",
+ "icon_scale": 0.82
+}

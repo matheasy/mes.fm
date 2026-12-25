@@ -19,6 +19,8 @@ app-bundles/<key>/patches.py    optional: PATCH = {slug: {"js": [(old, new)], "h
                                 a text that is gone stops the build: the page changed, look at it again
                                 EXTRA = function(bundle): more files of the bundle's own (home-extra.js below); called before the home page is made
                                 FILE_WORDS = {"/main_js/x.js": [(old, new)]}  changes to shared scripts, for this bundle only
+app-bundles/<key>/tool-extra*.js optional: more for every page of the app (tools and list), loaded before the pages' own scripts, in the order of their names
+bundle.json "tabs": [{"s": slug, "t": "short name", "i": "icon"}] = a tab bar (phones: at the bottom, else in the bar) that ends with "More" = the list; "start": slug = the app opens there, not on the list
 app-bundles/<key>/home-extra.js optional: more for the home page. window.MESBundleAnswer(text) -> html above the search results
 bundle.json: "only_named": true = pack pictures and data only when a page or script names them; "words_js": true = "in this browser" -> "on this device"
                                 in the pages' scripts too; "keywords": {slug: "more words for the search"}
@@ -272,16 +274,25 @@ class Bundle:
             css = css.replace(":fullscreen", ":is(:fullscreen,.ba-fs)")
         page = self.page(card[0], css, P.get("css", ""), "tool", slug, """
 <header id="ba-bar"><button type="button" id="ba-home" aria-label="All %s" title="All %s">%s</button><h1>%s</h1><button type="button" id="ba-fav" aria-pressed="false" aria-label="Favourite" title="Favourite">%s</button>%s</header>
-<main id="ba-main">%s</main>""" % (self.cfg["nouns"], self.cfg["nouns"], ICON["grid"], H.escape(card[0]), ICON["star"], MENU_BTN, body + self.note(slug)),
+<main id="ba-main">%s</main>""" % (self.cfg["nouns"], self.cfg["nouns"], ICON["grid"], H.escape(card[0]), ICON["star"], MENU_BTN + self.tabs(slug), body + self.note(slug)),
                          self.text("".join(maps), slug), first + names + (["/%s/inline.js" % slug] if inline else []) + (["/bundle/derive.js"] if P.get("derive") else []))
         (self.www / slug).mkdir(exist_ok=True)
         if inline:
             (self.www / slug / "inline.js").write_text(self.text("\n".join(inline), slug), encoding="utf-8")
         (self.www / slug / "index.html").write_text(page, encoding="utf-8")
 
+    def tabs(self, slug):
+        """bundle.json "tabs": the main tools one tap away; the list of all is the last tab"""
+        if not self.cfg.get("tabs"):
+            return ""
+        t = [(x["s"], x["t"], x["i"]) for x in self.cfg["tabs"]]
+        on = slug if slug in [x[0] for x in t] else ""
+        one = lambda s, n, i: '<a href="/%s"%s%s>%s<span>%s</span></a>' % (s, ' aria-current="page"' if s == on else "", "" if s else " data-more", SVG % TAB_ICON[i], H.escape(n))
+        return '<nav id="ba-tabs" aria-label="Main tools">%s</nav>' % "".join(one(*x) for x in t + [("", "More", "more")])
+
     def page(self, title, css, more, kind, slug, body, head="", scripts=()):
         c = self.cfg
-        env = dict(key=c["key"], name=c["name"], slug=slug, kind=kind, version=c["version"], tools=self.slugs, folder=c["name"], web=c.get("web", "all"), hint=c.get("try", "“light” or “wave”"))
+        env = dict(key=c["key"], name=c["name"], slug=slug, kind=kind, version=c["version"], tools=self.slugs, folder=c["name"], web=c.get("web", "all"), hint=c.get("try", "“light” or “wave”"), start=c.get("start", ""), tabs=[x["s"] for x in c.get("tabs", [])])
         sc = ["/bundle/desktop.js"] if self.desktop else ["/bundle/native.js"]
         return """<!DOCTYPE html>
 <html lang="en" class="ba">
@@ -305,7 +316,7 @@ class Bundle:
 %s
 </body></html>
 """ % ('<meta http-equiv="Content-Security-Policy" content="%s">\n' % (CSP.replace("'wasm-unsafe-eval'", "'wasm-unsafe-eval' 'unsafe-eval'") if slug in EVAL else CSP) if self.desktop else "", H.escape(title), json.dumps(env).replace("</", "<\\/"), css, c["color"], c["bar"], c["bard"], c.get("css", "") + more, head, kind, body, self.menu(slug if kind == "tool" else "", title),
-               "\n".join('<script src="%s" defer></script>' % s for s in list(scripts) + ["/bundle/bundle.js"] + sc))
+               "\n".join('<script src="%s" defer></script>' % s for s in ["/bundle/" + f.name for f in self.extras] + list(scripts) + ["/bundle/bundle.js"] + sc))
 
     def menu(self, slug, title):
         c = self.cfg
@@ -339,7 +350,7 @@ class Bundle:
 <header id="ba-bar" class="ba-homebar"><img src="/bundle/logo.png" alt=""><h1>%s</h1><button type="button" id="ba-dice" aria-label="Open a random %s" title="Surprise me">%s</button>%s</header>
 <main id="ba-main" class="ba-list"><div class="ba-search"><input type="search" id="ba-q" placeholder="%s" aria-label="Search" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" id="ba-qx" aria-label="Clear the search" hidden>&#10005;</button></div>
 <div class="ba-chips" id="ba-chips" role="group" aria-label="Groups"></div><div id="ba-out"></div></main>
-<script>window.MESBUNDLE_LIST=%s;</script>""" % (H.escape(c["name"]), c["noun"], ICON["dice"], MENU_BTN, H.escape(c.get("search") or "Search %d %s" % (len(self.slugs), c["nouns"])), json.dumps(dict(groups=data, others=others), ensure_ascii=False).replace("</", "<\\/"))
+<script>window.MESBUNDLE_LIST=%s;</script>""" % (H.escape(c["name"]), c["noun"], ICON["dice"], MENU_BTN + self.tabs(""), H.escape(c.get("search") or "Search %d %s" % (len(self.slugs), c["nouns"])), json.dumps(dict(groups=data, others=others), ensure_ascii=False).replace("</", "<\\/"))
         (self.www / "index.html").write_text(self.page(c["name"], "", "", "home", "", body, "", ["/bundle/" + f.name for f in sorted((self.www / "bundle").glob("home-extra*.js"))] + ["/bundle/home.js"]), encoding="utf-8")
 
     def build(self):
@@ -353,6 +364,9 @@ class Bundle:
         (www / "bundle" / "icons").mkdir(parents=True)
         (www / "vendor").mkdir()
         self.names = {s: (self.cfg.get("titles", {}).get(s, C[s][0]), C[s][1]) for s in self.slugs}
+        self.extras = sorted((HERE / self.key).glob("tool-extra*.js"))
+        for f in self.extras:
+            shutil.copy(f, www / "bundle" / f.name)
         for s in self.slugs:
             self.tool(s, self.names[s])
         for s in self.slugs + [o["slug"] for o in self.cfg.get("others", [])]:
@@ -420,6 +434,9 @@ class Bundle:
 SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">%s</svg>'
 ICON = dict(grid=SVG % '<path d="M15 5l-7 7 7 7"/>', star=SVG % '<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.7l5.9-.8z"/>',
             menu=SVG % '<path d="M4 7h16M4 12h16M4 17h16"/>', dice=SVG % '<rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M8.5 8.5h.01M15.5 15.5h.01M12 12h.01M15.5 8.5h.01M8.5 15.5h.01"/>')
+TAB_ICON = dict(calc='<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7h7M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/>', cas='<path d="M4 8c3-4 5 12 8 0M4 19h7M14 9h7M14 14h7"/>',
+                graph='<path d="M4 3v17h17"/><path d="M6.5 16c3 0 3.5-9 6.5-9s3 6 7 6"/>', cube='<path d="M12 2.8l8 4.4v9.6l-8 4.4-8-4.4V7.2z"/><path d="M4 7.2l8 4.4 8-4.4M12 11.6v9.6"/>',
+                matrix='<path d="M7 3.5H4v17h3M17 3.5h3v17h-3"/><path d="M9 8.5h.01M15 8.5h.01M9 15.5h.01M15 15.5h.01"/>', more='<path d="M4 6h16M4 12h16M4 18h16"/>')
 MENU_BTN = '<button type="button" id="menu-btn" aria-label="App menu" aria-expanded="false">%s</button>' % ICON["menu"]
 
 

@@ -12,6 +12,8 @@
 	/* ---------- the page keeps the address it has on the web (/orbit-simulator), so its own links and settings work ---------- */
 	var real = location.pathname;
 	if (B.kind === "tool" && /\/index\.html$/.test(real)) history.replaceState(history.state, "", "/" + B.slug + location.search + location.hash);
+	/* an app that opens on a tool (bundle.json "start"): the first page of a window is that tool, later the list is the list */
+	if (B.start) { try { var up = sessionStorage.getItem("ba:up"); sessionStorage.setItem("ba:up", "1"); if (!up && B.kind === "home" && !location.hash && /^\/(index\.html)?$/.test(location.pathname)) { R.style.visibility = "hidden"; location.replace("/" + B.start + "/index.html"); return; } } catch (e) { /* the list, then */ } }
 	/* the app's web part was restarted on such an address: the start page came instead of the tool */
 	if (B.kind === "home") { var s = location.pathname.replace(/^\/|\/$/g, ""); if (B.tools.indexOf(s) >= 0) { location.replace("/" + s + "/index.html" + location.search + location.hash); return; } }
 	/* addresses of the app are never given to other people: they get the page on mes.fm */

@@ -30,6 +30,15 @@
 	};
 	function hide() { cb.classList.remove("on"); }
 
+	/* ---------- tabs (bundle.json "tabs") ---------- */
+	var tabs = $("ba-tabs");
+	if (tabs) {
+		R.classList.add("ba-tabbed"); if (B.tabs.indexOf(B.slug) >= 0) R.classList.add("ba-ontab");
+		tabs.addEventListener("click", function (e) { var a = e.target.closest("a"); if (!a) return; e.preventDefault(); e.stopPropagation(); if (big()) leave(); if (a.hasAttribute("data-more")) { if (B.kind === "home") scrollTo(0, 0); else S.home(); } else if (a.getAttribute("aria-current")) scrollTo({ top: 0, behavior: "smooth" }); else S.open(a.getAttribute("href").slice(1)); });
+		/* the keyboard of a phone is open: the tabs step aside, the room belongs to the tool */
+		if (!desk) { var typing = function () { var a = D.activeElement; R.classList.toggle("ba-typing", !!a && /^(INPUT|TEXTAREA)$/.test(a.nodeName) && !a.readOnly && !/^(checkbox|radio|range|color|button|file)$/.test(a.type)); }; D.addEventListener("focusin", typing); D.addEventListener("focusout", function () { setTimeout(typing, 60); }); }
+	}
+
 	/* ---------- menu ---------- */
 	var menu = $("menu");
 	menu.addEventListener("click", function (e) {
@@ -60,7 +69,10 @@
 	/* ---------- the picture fills the app: leave it with Back, and by turning the phone sideways ---------- */
 	function big() { return D.fullscreenElement ? "fs" : R.classList.contains("mes-fill-on") ? "fill" : R.classList.contains("mes-pfill-on") ? "panel" : ""; }
 	function leave() { var b = big(); if (b === "fs") D.exitFullscreen(); else if (b === "fill" && window.MESStage) window.MESStage.leave(); else if (b === "panel" && window.MESPanel) window.MESPanel.close(); return !!b; }
-	window.MESBundleBack = function () { if (leave()) return true; if (B.kind === "tool") { S.home(); return true; } return window.MESBundleHomeBack ? window.MESBundleHomeBack() : false; };
+	window.MESBundleBack = function () { if (leave()) return true; 
+		if (window.MESBundleExtraBack && window.MESBundleExtraBack()) return true;
+		if (B.start) { if (B.kind === "home") { if (window.MESBundleHomeBack && window.MESBundleHomeBack()) return true; S.open(B.start); return true; } if (B.slug === B.start) return false; if (B.tabs.indexOf(B.slug) >= 0) S.open(B.start); else S.home(); return true; }
+		if (B.kind === "tool") { S.home(); return true; } return window.MESBundleHomeBack ? window.MESBundleHomeBack() : false; };
 	if (!desk && B.kind === "tool") {
 		var auto = false, rot = $("ba-rot"), on = function () { return lget("ba:rot", true); }, last = null, seen = function (b) { return b && !b.disabled && b.offsetParent; };
 		var shown = function (sel) { return Array.prototype.filter.call(D.querySelectorAll(sel), seen)[0]; };
