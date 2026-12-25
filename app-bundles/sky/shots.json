@@ -1,0 +1,44 @@
+{
+ "brand": "#1c2f68",
+ "shots": [
+  {
+   "slug": "",
+   "head": "The sky above you tonight",
+   "sub": "Planets, stars and constellations",
+   "js": "localStorage.setItem('sky:t',Date.parse('2026-12-31T06:30Z'));MESSkyHome.pick(49.28,-123.12,'Vancouver');scrollTo(0,0);"
+  },
+  {
+   "slug": "",
+   "dark": true,
+   "head": "When and where to look",
+   "sub": "Every planet, hour by hour",
+   "js": "localStorage.setItem('sky:t',Date.parse('2026-12-31T06:30Z'));MESSkyHome.pick(49.28,-123.12,'Vancouver');document.querySelector('.tn-side').scrollIntoView();scrollBy(0,-60)"
+  },
+  {
+   "slug": "solar-system-today",
+   "dark": true,
+   "head": "The solar system on any date",
+   "sub": "Real time to 100 years a second",
+   "js": "scrollTo(0,0)"
+  },
+  {
+   "slug": "moon",
+   "head": "Moon, Sun and weather",
+   "sub": "One place for all tools",
+   "js": "scrollTo(0,0)"
+  },
+  {
+   "slug": "solstice",
+   "dark": true,
+   "head": "Why days get longer",
+   "sub": "Seasons and solstices in 3D",
+   "js": "scrollTo(0,0)"
+  },
+  {
+   "slug": "flights",
+   "head": "Planes above you, live",
+   "sub": "Open data, no account",
+   "js": "scrollTo(0,0);await new Promise(r=>setTimeout(r,5000))"
+  }
+ ]
+}

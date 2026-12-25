@@ -83,6 +83,8 @@
       ios: "", extra: " (text files, Markdown, logs and code)" },
     weather: { name: "MES Weather", pkg: "fm.mes.weather", key: "weatherAppBannerHidden",
       ios: "", extra: " (the forecast in plain words, with a home-screen widget)" },
+    sky: { name: "MES Sky", pkg: "fm.mes.sky", key: "skyAppBannerHidden",
+      ios: "", extra: " (tonight's sky, Moon, solar system, seasons, live flights and maps)" },
     calendar: { name: "MES Calendar", pkg: "fm.mes.calendar", key: "calendarAppBannerHidden",
       ios: "", extra: " (calendar, moon phases, holidays and reminders)" },
     music: { name: "MES Music", pkg: "fm.mes.music", key: "musicAppBannerHidden",

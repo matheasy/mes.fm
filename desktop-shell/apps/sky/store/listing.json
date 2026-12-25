@@ -1,0 +1,27 @@
+{
+ "asc": "",
+ "ms": "",
+ "web": "moon",
+ "short": "Tonight's planets, Moon and stars where you are, live flights and world maps.",
+ "keywords": "stars,constellation,astronomy,night,eclipse,solstice,meteor,solar system,flight,zodiac,map,tonight",
+ "ms_keywords": [
+  "astronomy",
+  "night sky",
+  "planets",
+  "moon phase",
+  "solar system",
+  "flight tracker",
+  "world map"
+ ],
+ "desc": "MES Sky opens on the sky above you: which planets, stars and constellations are up right now, and what the rest of the night brings.\n\nTONIGHT'S SKY\n• The whole sky in one round picture. Drag to turn it to the way you face, tap a star, planet or constellation for its name and height.\n• Move the time slider or press play and watch the night go by.\n• Every planet with the hours you can see it, the best moment and the direction to look.\n• Sunset, real darkness, moonrise and moonset, and what is coming up: Moon phases, eclipses, meteor showers, solstices.\n\nSIX TOOLS, ONE PLACE\nSet your town once and all of them use it.\n• Moon, Sun and planets: phase, rise and set, heights through the day, the weather on Earth and on the Moon.\n• Solar system: where the planets are on any date, from real time to 100 years a second.\n• Seasons and solstices: why days get longer and shorter, in 3D, with your own day length.\n• Zodiac and birth chart: worked out from the real positions of the planets, for fun.\n• Flight tracker: planes in the air near you, live.\n• World maps: projections, a globe, the true size of countries, distances, a quiz and cities in 3D.\n\nThe sky, the Moon, the solar system and the seasons work without a connection. Weather, live flights and city maps need one.\n\nPrivate by design: no account, no ads, no tracking. Your position is used only if you ask for it, rounded to about 1 km. Light and dark, larger or smaller text.\n\nSources: MET Norway and the Finnish Meteorological Institute (CC BY 4.0), adsb.lol (ODbL), OpenStreetMap contributors through OpenFreeMap, Natural Earth. Not for navigation, and not an official warning service.\n\nMade by MES (Math Easy Solutions). Every tool is also free at mes.fm.",
+ "features": [
+  "Tonight's sky for your town, minute by minute",
+  "When and where to see each planet",
+  "Moon phases, eclipses, meteor showers and solstices",
+  "Solar system on any date",
+  "Live flight tracker",
+  "World maps and 3D cities",
+  "No account, no ads, no tracking"
+ ],
+ "review": "Free, by Math Easy Solutions (mes.fm). No account, no ads, no purchases, no sign-in.\n\n1. PURPOSE AND AUDIENCE: for anybody who looks up at night, and for students: what can be seen tonight from their own town, and why. It shows the sky, the Moon, the planets, the seasons, live flights and world maps.\n2. HOW TO USE: the app opens on tonight's sky. Tap the place at the top to choose a town (or \"Where I am\" on a phone or tablet), drag the round sky to turn it, move the time slider, tap a planet in the list. The six pictures at the top open the tools; each uses the same place.\n3. HOW IT DIFFERS FROM OUR OTHER APPS: MES Weather is only the forecast. MES Simulators holds physics simulations. MES Sky is about the real sky at a real place and time, with one place and date shared by all its tools.\n4. PERMISSIONS: approximate location, asked only when \"Where I am\" is tapped; the app works fully without it. \"Add to Photos\" only when a picture is saved. Camera and microphone are never opened by the app; their texts are there because the system file picker could offer them.\n5. EXTERNAL SERVICES: mes.fm (our own server) passes on the forecast of MET Norway and the air quality of the Finnish Meteorological Institute (both CC BY 4.0) and plane positions of adsb.lol (ODbL, open data). Map tiles: OpenFreeMap (OpenStreetMap data). Heights in 3D cities: AWS Terrain Tiles. Place search in 3D cities: Photon by komoot. No personal data is collected. The sky itself is worked out on the device and works in airplane mode.\n6. REGIONS: the same everywhere, in English. The flight and weather parts are for information only, not for navigation, and the app says so.\n7. MATERIAL: drawings and texts are our own. Open-source libraries: Astronomy Engine, three.js, MapLibre, D3, TopoJSON. All data above is open data that allows this use; the credits are shown next to it."
+}
