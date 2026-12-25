@@ -1,0 +1,13 @@
+/* node apps/tools/test.js : the real MES Tools app in a hidden window. More: a picture and a word go from the list into a tool, text is read out of a picture,
+   mes.fm's own services answer through the program, only the named addresses can be asked */
+require("../../test/bundle-test.js")("tools", ["clock", "enigma", "symbols", "shaders"], async (D, { go, ok, sleep }) => {
+	const list = async () => { await D.ev("location.href='/index.html';return 1").catch(() => {}); await D.until("window.MESToolsShow&&document.readyState==='complete'&&!!document.querySelector('#ba-out').children.length", "the list"); await sleep(200); };
+	const send = async (to, slug) => { ok(await D.until("!!document.querySelector('[data-to=\"" + to + "\"]')", to + " offered"), to + " is offered"); await D.ev("setTimeout(()=>document.querySelector('[data-to=\"" + to + "\"]').click(),0);return 1"); await D.until("window.MESBUNDLE&&MESBUNDLE.slug==='" + slug + "'&&document.readyState==='complete'", slug); };
+	await list(); await D.ev("const c=document.createElement('canvas');c.width=900;c.height=260;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,900,260);x.fillStyle='#000';x.font='bold 64px Georgia';x.fillText('Train leaves at 18:45',50,150);const b=await new Promise(r=>c.toBlob(r));MESToolsShow({files:[new File([b],'note.png',{type:'image/png'})]});return 1");
+	await send("translate:pic", "translate"); ok(await D.until("/18.?45/.test(document.querySelector('#tr-in').value)", "the text in the picture", 40000), "text is read out of a picture, on the computer");
+	await list(); await D.ev("const q=document.getElementById('ba-q');q.value='mes.fm';q.dispatchEvent(new Event('input'));return 1"); await send("domain-lookup:", "domain-lookup"); ok(await D.until("/Registered/i.test(document.querySelector('#dl-out').innerText)", "the owner of a website", 30000), "Domain Lookup answers");
+	ok(await D.ev("return MESDeskBridge.api('paste?x=1').then(r=>r&&r.error?0:1,()=>0)") === 0, "other services of mes.fm are refused");
+	await list(); await D.ev("const q=document.getElementById('ba-q');q.value='serendipity';q.dispatchEvent(new Event('input'));return 1"); await send("define:", "define"); ok(await D.until("/unplanned|fortunate|unsought/i.test(document.querySelector('#main-content').innerText)", "the dictionary", 30000), "the dictionary answers");
+	await go("latex"); ok(await D.until("!!document.querySelector('#latex-output mjx-container svg')", "a formula", 20000), "a formula is drawn");
+	await go("parallax"); await D.ev("document.querySelector('#px-sample').click();return 1"); ok(await D.until("/\\d, far/.test(document.querySelector('#px-ccount').textContent)", "the 3D sample", 20000), "3D Photo shows its sample");
+});

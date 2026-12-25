@@ -1,0 +1,364 @@
+{
+ "key": "tools",
+ "name": "MES Tools",
+ "id": "fm.mes.tools",
+ "version": "1.0",
+ "build": 1,
+ "noun": "tool",
+ "nouns": "tools",
+ "web": "tools",
+ "color": "#c2410c",
+ "bar": "#9a3412",
+ "bard": "#3b1a0c",
+ "try": "“picture” or “emoji”",
+ "search": "Search, or type a word or link",
+ "how": "How it works",
+ "private": "No account, no ads, no tracking. Most tools work with no connection. The ones that look something up (Dictionary, Translate, Ping, Domain Lookup and a few more) ask only the service they name, and only when you use them.",
+ "groups": [
+  {
+   "name": "Words & language",
+   "tools": [
+    "define",
+    "translate",
+    "pronounce",
+    "speedreader"
+   ]
+  },
+  {
+   "name": "Symbols, fonts & text",
+   "tools": [
+    "symbols",
+    "emoji",
+    "latex",
+    "fonts",
+    "font-finder",
+    "ascii"
+   ]
+  },
+  {
+   "name": "Pictures & sound",
+   "tools": [
+    "exif-viewer",
+    "ai-detector",
+    "parallax",
+    "shaders",
+    "sfx",
+    "mic-test"
+   ]
+  },
+  {
+   "name": "Internet & safety",
+   "tools": [
+    "password-check",
+    "file-check",
+    "domain-lookup",
+    "ping"
+   ]
+  },
+  {
+   "name": "Time & plans",
+   "tools": [
+    "clock",
+    "timezone",
+    "workout-planner"
+   ]
+  },
+  {
+   "name": "Home & car",
+   "tools": [
+    "plants",
+    "jump-start",
+    "how-a-car-works"
+   ]
+  },
+  {
+   "name": "Birthdays & personality",
+   "tools": [
+    "birthday",
+    "birthday-personality",
+    "animal-personality"
+   ]
+  },
+  {
+   "name": "Codes & practice",
+   "tools": [
+    "enigma",
+    "cryptography",
+    "practice-tests"
+   ]
+  }
+ ],
+ "subs": {
+  "practice-tests": [
+   "fsa-grade-4-numeracy",
+   "fsa-grade-4-literacy",
+   "fsa-grade-7-numeracy",
+   "fsa-grade-7-literacy",
+   "grade-3-math-practice-test",
+   "grade-5-math-practice-test",
+   "grade-6-math-practice-test",
+   "grade-8-math-practice-test",
+   "grade-10-numeracy-practice-test"
+  ]
+ },
+ "net": {
+  "define": [
+   "https://en.wiktionary.org",
+   "https://api.dictionaryapi.dev",
+   "https://upload.wikimedia.org",
+   "https://commons.wikimedia.org"
+  ],
+  "pronounce": [
+   "https://api.dictionaryapi.dev",
+   "https://upload.wikimedia.org",
+   "https://commons.wikimedia.org"
+  ],
+  "translate": [
+   "https://api.mymemory.translated.net",
+   "https://cdn.jsdelivr.net"
+  ],
+  "latex": [
+   "https://huggingface.co",
+   "https://*.huggingface.co",
+   "https://*.hf.co",
+   "https://cdn.jsdelivr.net"
+  ],
+  "symbols": [
+   "https://huggingface.co",
+   "https://*.huggingface.co",
+   "https://*.hf.co",
+   "https://cdn.jsdelivr.net"
+  ],
+  "fonts": [
+   "https://fonts.googleapis.com",
+   "https://fonts.gstatic.com"
+  ],
+  "font-finder": [
+   "https://fonts.googleapis.com",
+   "https://fonts.gstatic.com",
+   "https://cdn.jsdelivr.net"
+  ],
+  "ai-detector": [
+   "https://huggingface.co",
+   "https://*.huggingface.co",
+   "https://*.hf.co"
+  ],
+  "parallax": [
+   "https://huggingface.co",
+   "https://*.huggingface.co",
+   "https://*.hf.co"
+  ],
+  "password-check": [
+   "https://api.pwnedpasswords.com"
+  ],
+  "ping": [
+   "https:"
+  ],
+  "birthday": [
+   "https://en.wikipedia.org",
+   "https://upload.wikimedia.org",
+   "https://commons.wikimedia.org"
+  ]
+ },
+ "phone": {
+  "mic": "The Mic Test shows how loud your microphone is and can record a short clip for you to hear. The sound stays on this device.",
+  "cam": "The ASCII camera, Translate, Font Finder and the formula reader use the camera when you ask them to. Pictures stay on this device.",
+  "speak": true,
+  "share": [
+   "text/plain",
+   "image/*",
+   "video/*",
+   "application/*",
+   "font/*"
+  ],
+  "types": [
+   [
+    "Picture",
+    [
+     "public.image"
+    ]
+   ],
+   [
+    "Text",
+    [
+     "public.plain-text"
+    ]
+   ],
+   [
+    "PDF",
+    [
+     "com.adobe.pdf"
+    ]
+   ],
+   [
+    "Any file",
+    [
+     "public.data"
+    ]
+   ]
+  ]
+ },
+ "others": [
+  {
+   "slug": "copy-text",
+   "name": "MES Copy Text"
+  },
+  {
+   "slug": "timer",
+   "name": "MES Timer"
+  },
+  {
+   "slug": "calendar",
+   "name": "MES Calendar"
+  },
+  {
+   "slug": "notes",
+   "name": "MES Notes"
+  },
+  {
+   "slug": "pdf",
+   "name": "MES PDF"
+  },
+  {
+   "slug": "photo",
+   "name": "MES Photo Editor"
+  },
+  {
+   "slug": "audio",
+   "name": "MES Audio Editor"
+  },
+  {
+   "slug": "upscale",
+   "name": "MES Upscale"
+  },
+  {
+   "slug": "calculators",
+   "name": "MES Calculators",
+   "url": "https://mes.fm/calculators",
+   "icon": "app-bundles/calculators/icon.png",
+   "desc": "68 calculators: everyday sums, grades, money, algebra, geometry, fitness and physics."
+  },
+  {
+   "slug": "math",
+   "name": "MES Math",
+   "url": "https://mes.fm/calculator",
+   "icon": "app-bundles/math/icon.png",
+   "desc": "Calculator, algebra, graphs and matrices that work together."
+  },
+  {
+   "slug": "simulators",
+   "name": "MES Simulators",
+   "url": "https://mes.fm/simulators",
+   "icon": "app-bundles/simulators/icon.png",
+   "desc": "55 interactive science simulators: space, light, circuits, quantum physics and more."
+  }
+ ],
+ "left_out": {
+  "text-size": "Only the page of a browser extension.",
+  "dark-mode": "Only the page of a browser extension.",
+  "read-aloud": "Only the page of a browser extension; Speed Reader reads text aloud in the app.",
+  "videospeed": "Only the page of a browser extension.",
+  "volume-booster": "Only the page of a browser extension.",
+  "browser": "A list of browser extensions.",
+  "transcript": "Built around another company's service (YouTube).",
+  "youtube-thumbnail": "Built around other companies' services (YouTube and others).",
+  "stream-chat": "Built around other companies' services (YouTube, Twitch, Odysee).",
+  "email": "Hive accounts with the Keychain browser extension, and real encryption that would have to be reported.",
+  "hive-security": "Hive accounts with the Keychain browser extension.",
+  "stream-prep": "Owner-only page.",
+  "paste": "Private data (owner's rule).",
+  "notes-record": "Belongs to MES Notes and its recorder.",
+  "party": "Needs a public page per invitation on the website; a candidate for an app of its own.",
+  "crm": "A large program of its own; a candidate for its own app.",
+  "narration": "Needs large voice models; a candidate for its own app or MES Video Editor.",
+  "3d-studio": "A large program of its own; a candidate for its own app.",
+  "darkroom": "A large program of its own; a candidate for its own app.",
+  "app-screenshots": "For people who publish apps, needs a computer; a candidate for a desktop app.",
+  "share": "Prepares posts for other companies' sites.",
+  "search-engines": "Only opens other companies' search pages.",
+  "reverse-image-search": "Only opens other companies' search pages.",
+  "tracking": "Only opens other companies' tracking pages.",
+  "seo": "A report about websites, mostly mes.fm's own pages.",
+  "site-traffic": "Figures of other companies' ranking services.",
+  "quantum-safe-check": "For website owners; shares its script with the post-quantum part that stays on the website.",
+  "fav": "The app has favourites of its own.",
+  "go": "Lists of the website itself (also search, site-index, feeds, database).",
+  "random-number-generator": "Belongs to MES Games.",
+  "dice-roller": "Belongs to MES Games.",
+  "image-converter": "Belongs to the converter app (also archive, compress, watermark-remover and the video converters).",
+  "record": "Belongs to the recorder app (also the typing tests).",
+  "weather": "Belongs to the sky apps (also moon, solstice, solar-system-today, maps, flights, zodiac).",
+  "random": "News, politics and market pages are not tools for this app."
+ },
+ "keywords": {
+  "define": "dictionary meaning synonym antonym word definition flashcards vocabulary spelling",
+  "translate": "language spanish french german chinese ocr read text photo scan picture copy",
+  "pronounce": "say word pronunciation ipa syllable accent voice speak",
+  "speedreader": "read aloud text to speech voice listen article wpm",
+  "symbols": "greek math degree pi superscript arrow character copy",
+  "emoji": "smiley emoticon copy heart png",
+  "latex": "equation formula math render tex picture",
+  "fonts": "typeface preview lettering style png",
+  "font-finder": "identify what font typeface picture whatthefont",
+  "ascii": "camera art text webcam terminal",
+  "exif-viewer": "photo metadata gps location camera remove privacy",
+  "ai-detector": "fake generated picture deepfake chatgpt text real",
+  "parallax": "3d photo depth ken burns motion video",
+  "shaders": "background wallpaper animation loop video",
+  "sfx": "game sound 8-bit effects wav retro",
+  "mic-test": "microphone level headset speaker sound check",
+  "password-check": "leaked breach pwned strong passphrase security",
+  "file-check": "virus malware safe scan phishing link hash",
+  "domain-lookup": "whois website registrar dns hosting age",
+  "ping": "internet connection speed latency jitter wifi packet loss",
+  "clock": "time world clocks digital analog night bedside",
+  "timezone": "world time meeting convert utc gmt",
+  "workout-planner": "gym exercise training routine fitness week",
+  "plants": "houseplant water light care sick leaves garden",
+  "jump-start": "battery cables dead car booster",
+  "how-a-car-works": "engine gearbox brakes learn lessons",
+  "birthday": "famous people born today celebrities",
+  "birthday-personality": "character day numbers fun",
+  "animal-personality": "quiz spirit animal test fun",
+  "enigma": "cipher machine war code rotor",
+  "cryptography": "cipher caesar vigenere rsa hash sha md5 base64 morse decode crack",
+  "practice-tests": "school exam math literacy numeracy grade quiz fsa"
+ },
+ "only_named": false,
+ "words_js": true,
+ "css": ".mt-bar{display:flex;gap:.5em;margin:.6em 0 .2em}.mt-bar button{flex:1;min-height:44px;border:1px solid var(--app-col);border-radius:10px;background:transparent;color:var(--app-col);font:inherit;font-weight:600;padding:.4em .7em;cursor:pointer}.mt-box{border:2px solid var(--app-col);border-radius:14px;padding:.8em;margin:.7em 0}.mt-head{display:flex;gap:.7em;align-items:center}.mt-head>div{flex:1;min-width:0}.mt-head img{width:64px;height:64px;object-fit:cover;border-radius:8px}.mt-head h2{margin:0;font-size:1.05em;line-height:1.3}.mt-head p{margin:.15em 0 0;overflow-wrap:anywhere}#mt-x{border:0;background:transparent;color:inherit;font-size:1.2em;width:44px;height:44px;cursor:pointer}.mt-for{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:.5em;margin:.6em 0}.mt-for button{display:flex;align-items:center;gap:.7em;text-align:left;border:1px solid rgba(128,128,128,.4);border-radius:12px;background:transparent;color:inherit;font:inherit;padding:.5em .6em;min-height:56px;cursor:pointer}.mt-for button:hover{border-color:var(--app-col)}.mt-for img{border-radius:8px;flex:none}.mt-for span,.mt-for b,.mt-for small{display:block;color:inherit}.mt-for small{opacity:.8;font-size:.85em}.mt-box :is(h2,p,div,span),.mt-for :is(b,small,span){color:inherit}.mt-over #ba-main{outline:3px dashed var(--app-col);outline-offset:-6px}body.dark-mode .mt-bar button{color:#ffb08a;border-color:#ffb08a}input[type=file][hidden]{display:none!important}body.dark-mode .latex-pal__more{color:#8ab4f8!important}#ba-main.page-content{padding:.6rem .7rem 2.5rem!important}html.ba-touch #fc-pickdir{display:none!important}.tu .ck-check[hidden],.pg-check[hidden]{display:none!important}",
+ "cards": {
+  "translate": [
+   "Translate & Image to Text",
+   "Translate text, photos, screenshots and PDFs in 85 languages, and copy the text out of pictures.",
+   "img/translate-logo.png"
+  ],
+  "animal-personality": [
+   "Animal Personality Test",
+   "Answer 24 quick statements and see which of 20 animals is most like you, with your four traits and a map of all animals. For fun.",
+   "animal-personality/img/logo.png"
+  ]
+ },
+ "may_name": {
+  "file-check": [
+   "googletagmanager",
+   "googlesyndication"
+  ]
+ },
+ "api": [
+  "domain-lookup",
+  "image-fetch",
+  "page-text"
+ ],
+ "icon_scale": 0.82,
+ "no_side": [
+  "translate",
+  "ping",
+  "mic-test",
+  "workout-planner",
+  "ai-detector",
+  "plants",
+  "enigma",
+  "cryptography"
+ ]
+}

@@ -32,7 +32,8 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(AppSavePlugin.class);
         registerPlugin(MesShellPlugin.class);
-        super.onCreate(savedInstanceState);
+{{PLUGINS}}        super.onCreate(savedInstanceState);
+        AppSavePlugin.addFromIntent(this, getIntent());   // only apps with a share or open filter in their manifest get any
         box = (View) getBridge().getWebView().getParent();
         box.setBackground(new Strips());
         ViewCompat.setOnApplyWindowInsetsListener(box, (v, in) -> {
@@ -53,6 +54,12 @@ public class MainActivity extends BridgeActivity {
                 w.evaluateJavascript("!!(window.MESAppBack && window.MESAppBack())", v -> { if (!"true".equals(v)) moveTaskToBack(true); });
             }
         });
+    }
+
+    @Override
+    protected void onNewIntent(android.content.Intent it) {
+        super.onNewIntent(it);
+        AppSavePlugin.addFromIntent(this, it);
     }
 
     @Override

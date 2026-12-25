@@ -1,0 +1,18 @@
+{
+  "appId": "fm.mes.tools",
+  "appName": "MES Tools",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#9a3412"
+  },
+  "android": {
+    "backgroundColor": "#9a3412"
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "disable",
+      "style": "DARK"
+    }
+  }
+}

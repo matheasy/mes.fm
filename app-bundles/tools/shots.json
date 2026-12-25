@@ -1,0 +1,56 @@
+{
+ "brand": "#c2410c",
+ "shots": [
+  {
+   "slug": "",
+   "head": "What do you want to do with it?",
+   "sub": "A word, link, picture or file",
+   "js": "const c=document.createElement('canvas');c.width=900;c.height=600;const x=c.getContext('2d');x.fillStyle='#f3ead8';x.fillRect(0,0,900,600);x.fillStyle='#7a2e12';x.font='bold 96px Georgia';x.textAlign='center';x.fillText('Bakery',450,270);x.font='52px Georgia';x.fillText('Open 7:30 to 18:00',450,380);const b=await new Promise(r=>c.toBlob(r));MESToolsShow({files:[new File([b],'shop-sign.png',{type:'image/png'})]});document.activeElement.blur()"
+  },
+  {
+   "slug": "translate",
+   "head": "Text out of a picture",
+   "sub": "Read on your device",
+   "js": "const c=document.createElement('canvas');c.width=900;c.height=500;const x=c.getContext('2d');x.fillStyle='#f3ead8';x.fillRect(0,0,900,500);x.fillStyle='#7a2e12';x.font='bold 64px Georgia';x.fillText('Farmers market',60,130);x.font='46px Georgia';x.fillText('Every Saturday, 9 to 13:00',60,240);x.fillText('Fresh bread, fruit and honey',60,320);x.fillText('Main Square, by the old clock',60,400);const b=await new Promise(r=>c.toBlob(r));MESToolsIn.translate({files:[new File([b],'poster.png',{type:'image/png'})]});for(let i=0;i<30;i++){const d=[...document.querySelectorAll('button')].find(b=>/(Done|Use this picture)$/.test(b.textContent.trim())&&b.getClientRects().length);if(d){d.click();break}await new Promise(r=>setTimeout(r,150))}for(let i=0;i<80&&!/honey/.test(document.querySelector('#tr-in').value);i++)await new Promise(r=>setTimeout(r,250));scrollTo(0,0)"
+  },
+  {
+   "slug": "define",
+   "head": "A dictionary that explains",
+   "sub": "Examples, synonyms, origins",
+   "dark": true,
+   "js": "document.querySelector('#df-q').value='serendipity';document.querySelector('#df-go').click();await new Promise(r=>setTimeout(r,2500));document.activeElement.blur();scrollTo(0,0)"
+  },
+  {
+   "slug": "plants",
+   "head": "Know when to water",
+   "sub": "Plant care, step by step",
+   "js": "scrollTo(0,0)"
+  },
+  {
+   "slug": "shaders",
+   "head": "Make moving backgrounds",
+   "sub": "Save them as a picture or video",
+   "dark": true,
+   "js": "scrollTo(0,0)"
+  },
+  {
+   "slug": "how-a-car-works",
+   "head": "See how things work",
+   "sub": "Sixteen moving lessons",
+   "js": "scrollTo(0,0)"
+  },
+  {
+   "slug": "emoji",
+   "head": "Copy emoji and symbols",
+   "sub": "Search by name",
+   "js": "scrollTo(0,0)"
+  },
+  {
+   "slug": "",
+   "head": "32 tools, one app",
+   "sub": "No ads, no account",
+   "dark": true,
+   "js": "scrollTo(0,0)"
+  }
+ ]
+}

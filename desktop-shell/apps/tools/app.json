@@ -1,0 +1,9 @@
+{
+ "id": "tools", "appId": "fm.mes.tools", "name": "MES Tools", "file": "MES-Tools", "version": "1.0.1", "web": "https://mes.fm/tools",
+ "desc": "32 everyday tools in one app: dictionary, translate, text from pictures, symbols, clocks, plant care, file and link checks and more.",
+ "category": "public.app-category.utilities", "msIdentity": "MathEasySolutions.MESTools",
+ "bundle": "tools", "docs": "bundle", "noun": "Tool", "plural": "tools", "types": [], "network": true, "api": ["domain-lookup", "image-fetch", "page-text"], "permissions": ["screen-wake-lock"],
+ "media": {"mic": "The Mic Test shows how loud your microphone is and can record a short clip for you to hear. The sound stays on this computer.", "cam": "The ASCII camera, Translate and Font Finder use the camera when you ask them to. Pictures stay on this computer."},
+ "menu": [["define", "Dictionary"], ["translate", "Translate"], ["symbols", "Symbols"], ["emoji", "Emoji"], ["timezone", "Time Zones"], ["file-check", "File Check"], ["domain-lookup", "Domain Lookup"], ["mic-test", "Mic Test"]],
+ "window": {"width": 1280, "height": 860}
+}
