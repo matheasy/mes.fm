@@ -144,8 +144,21 @@
 		#wx .wx-t {font-size:3.2em;}
 		#wx .wx-big .wx-ico {width:76px;height:76px;}
 	}
+	@container (max-width:330px) {
+		#wx .wx-d {grid-template-columns:3.7em 30px 2em minmax(1em,1fr) 2em 3.9em;gap:0.2em;padding:0.3em 0;font-size:0.94em;}
+		#wx .wx-d .wx-ico {width:30px;height:30px;}
+	}
 	#wx .wx-view.mes-pfill {background:var(--wx-bg) !important;container-type:inline-size;}
 	#wx .wx-view.mes-pfill > * {flex:none;}
+	/* a phone held sideways, the chart filling the screen: one row of buttons, no hours, the rest is chart */
+	@media (max-height:479px) {
+		#wx #wx-chartcard.mes-pfill .wx-hours {display:none;}
+		#wx #wx-chartcard.mes-pfill .wx-chead {flex-wrap:nowrap;gap:0.4em;align-items:center;}
+		#wx #wx-chartcard.mes-pfill .wx-tabs {flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;flex:0 1 auto;min-width:0;}
+		#wx #wx-chartcard.mes-pfill .wx-tabs--r {flex:none;}
+		#wx #wx-chartcard.mes-pfill .wx-tabs button {font-size:0.8em;}
+		#wx #wx-chartcard.mes-pfill .wx-read {margin:0.2em 0 0;}
+	}
 	@media (max-width:560px) {
 		#wx .wx-search .tu-btn {padding:0.5em 0.7em;}
 		#wx .wx-card {padding:0.7em 0.7em;}

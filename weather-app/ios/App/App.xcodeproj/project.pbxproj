@@ -8,21 +8,61 @@
 
 /* Begin PBXBuildFile section */
 		1CA998C627766237F2232BEB /* CapApp-SPM in Frameworks */ = {isa = PBXBuildFile; productRef = FD127B870EFB46EFAC91834E /* CapApp-SPM */; };
+		251F7F48E8294951C48F2857 /* WeatherWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 53A832F507269CB0473A83B8 /* WeatherWidget.appex */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		26E51AC20D9FE4119F144870 /* public in Resources */ = {isa = PBXBuildFile; fileRef = 7E5BBB12596EE01767A6151A /* public */; };
 		2700A5422E45C887BEAE5B76 /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 9CC6C49B810BBC284BCED483 /* Main.storyboard */; };
+		2AE7CBCB270ED0CCE16CF36F /* WxStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B419882649B6218B0B84929C /* WxStore.swift */; };
+		2DB8CFC0323511276882FD0D /* WeatherWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3478823BA4DF3DFA289BC6B4 /* WeatherWidget.swift */; };
 		3FB3C8C0634A765EE81D042E /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 76989E05CECAD7B8B3C424A7 /* Assets.xcassets */; };
+		401A45C3AF336316DBB83C3D /* WxBrief.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB330BC55D5C412AC20A6DD1 /* WxBrief.swift */; };
 		4FB34C264C0E482A4F3BA9EA /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 23F8D68E28D07D16EB72E4AA /* LaunchScreen.storyboard */; };
+		581CDE81386B35D39412EECE /* WxBrief.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB330BC55D5C412AC20A6DD1 /* WxBrief.swift */; };
 		5E04533C01261A377D816DB8 /* config.xml in Resources */ = {isa = PBXBuildFile; fileRef = 8776CD2CC1249496A6F18C86 /* config.xml */; };
 		67740B5377F807ABF1532F55 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED2016878D44EAA9692D059F /* SceneDelegate.swift */; };
 		81138B00431411BE1EF97D97 /* capacitor.config.json in Resources */ = {isa = PBXBuildFile; fileRef = 68ED4E8FE0185474B6E8E85B /* capacitor.config.json */; };
+		884AD86469A3DA826B126267 /* WidgetPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C9DC7C9A71405EFC0483BB8 /* WidgetPlugin.swift */; };
+		8AF7A3182B4CB59292DB51AC /* WxStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B419882649B6218B0B84929C /* WxStore.swift */; };
+		9A6A13764F1A0A66F5635D5F /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C4CDBC4887C9075AEE649BBC /* SwiftUI.framework */; };
+		C06A099E355F4E8AF20E6F83 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BC5CE7C7F6D9EA69E8444A35 /* Assets.xcassets */; };
+		C43F650E7AF51553757E59C1 /* AppSavePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C6E75D309AE83A0264ED3AC /* AppSavePlugin.swift */; };
 		E8E03F4FB1BE61A377693A7C /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9420949282AB92AA28A975D3 /* AppDelegate.swift */; };
 		EE5028C8611DDB77C8D08233 /* MainViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B7E94E5F9BD4A8A171DAB9F /* MainViewController.swift */; };
+		F596908648F72305C4124BC6 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0D8EBBE2CF5ED24C0AFBC831 /* WidgetKit.framework */; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		52E149C7994287FB24230F93 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 6B590BF25178DC7D824D09CE /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 5EA8F79FD5A79B6A9835BDE8;
+			remoteInfo = WeatherWidget;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		7C6B2DB89D01A1E9B8F2A565 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				251F7F48E8294951C48F2857 /* WeatherWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		00974E067C806B76249CC31E /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
+		0D8EBBE2CF5ED24C0AFBC831 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
 		1613B4CACB108E77F6BBEFAA /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/Main.storyboard; sourceTree = "<group>"; };
+		1C6E75D309AE83A0264ED3AC /* AppSavePlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSavePlugin.swift; sourceTree = "<group>"; };
+		3478823BA4DF3DFA289BC6B4 /* WeatherWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherWidget.swift; sourceTree = "<group>"; };
 		49D88A349FD70A9153DD2C03 /* App.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = App.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		4C9DC7C9A71405EFC0483BB8 /* WidgetPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetPlugin.swift; sourceTree = "<group>"; };
+		53A832F507269CB0473A83B8 /* WeatherWidget.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = WeatherWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		68ED4E8FE0185474B6E8E85B /* capacitor.config.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = capacitor.config.json; sourceTree = "<group>"; };
 		6B04ADF7B81E144C4949AE51 /* CapApp-SPM */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "CapApp-SPM"; path = "CapApp-SPM"; sourceTree = SOURCE_ROOT; };
 		76989E05CECAD7B8B3C424A7 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -31,10 +71,23 @@
 		8776CD2CC1249496A6F18C86 /* config.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = config.xml; sourceTree = "<group>"; };
 		9420949282AB92AA28A975D3 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		9B7E94E5F9BD4A8A171DAB9F /* MainViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainViewController.swift; sourceTree = "<group>"; };
+		B419882649B6218B0B84929C /* WxStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WxStore.swift; sourceTree = "<group>"; };
+		BC5CE7C7F6D9EA69E8444A35 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		C4CDBC4887C9075AEE649BBC /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
+		CB330BC55D5C412AC20A6DD1 /* WxBrief.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WxBrief.swift; sourceTree = "<group>"; };
 		ED2016878D44EAA9692D059F /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		29422323C935E1F0B7145CC6 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F596908648F72305C4124BC6 /* WidgetKit.framework in Frameworks */,
+				9A6A13764F1A0A66F5635D5F /* SwiftUI.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		BC0DC3536DED64E0E8C9923E /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -52,6 +105,9 @@
 				443E9F32F0EC65EEBF466F3B /* App */,
 				92ACA850132D7931F18F9889 /* ios */,
 				A09E2501204CB86B4B2B6562 /* Packages */,
+				9D2C6B5818429C4B03B3E455 /* Shared */,
+				B457808CA1BDADB6E3E54040 /* WeatherWidget */,
+				BDD1182E50DC622819F25364 /* Frameworks */,
 				E9C3DB3EC6D7655028A9C0D3 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -60,12 +116,14 @@
 			isa = PBXGroup;
 			children = (
 				9420949282AB92AA28A975D3 /* AppDelegate.swift */,
+				1C6E75D309AE83A0264ED3AC /* AppSavePlugin.swift */,
 				76989E05CECAD7B8B3C424A7 /* Assets.xcassets */,
 				68ED4E8FE0185474B6E8E85B /* capacitor.config.json */,
 				8776CD2CC1249496A6F18C86 /* config.xml */,
 				9B7E94E5F9BD4A8A171DAB9F /* MainViewController.swift */,
 				7E5BBB12596EE01767A6151A /* public */,
 				ED2016878D44EAA9692D059F /* SceneDelegate.swift */,
+				4C9DC7C9A71405EFC0483BB8 /* WidgetPlugin.swift */,
 				23F8D68E28D07D16EB72E4AA /* LaunchScreen.storyboard */,
 				9CC6C49B810BBC284BCED483 /* Main.storyboard */,
 			);
@@ -81,6 +139,15 @@
 			path = ..;
 			sourceTree = "<group>";
 		};
+		9D2C6B5818429C4B03B3E455 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				CB330BC55D5C412AC20A6DD1 /* WxBrief.swift */,
+				B419882649B6218B0B84929C /* WxStore.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
 		A09E2501204CB86B4B2B6562 /* Packages */ = {
 			isa = PBXGroup;
 			children = (
@@ -89,10 +156,29 @@
 			name = Packages;
 			sourceTree = "<group>";
 		};
+		B457808CA1BDADB6E3E54040 /* WeatherWidget */ = {
+			isa = PBXGroup;
+			children = (
+				BC5CE7C7F6D9EA69E8444A35 /* Assets.xcassets */,
+				3478823BA4DF3DFA289BC6B4 /* WeatherWidget.swift */,
+			);
+			path = WeatherWidget;
+			sourceTree = "<group>";
+		};
+		BDD1182E50DC622819F25364 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				C4CDBC4887C9075AEE649BBC /* SwiftUI.framework */,
+				0D8EBBE2CF5ED24C0AFBC831 /* WidgetKit.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
 		E9C3DB3EC6D7655028A9C0D3 /* Products */ = {
 			isa = PBXGroup;
 			children = (
 				49D88A349FD70A9153DD2C03 /* App.app */,
+				53A832F507269CB0473A83B8 /* WeatherWidget.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -100,6 +186,25 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		5EA8F79FD5A79B6A9835BDE8 /* WeatherWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 595F7686E0A43F899E6C5EC9 /* Build configuration list for PBXNativeTarget "WeatherWidget" */;
+			buildPhases = (
+				86AC9BCAD42860348A7A40F4 /* Sources */,
+				4AD4BCB6CE04B599E27E0BDB /* Resources */,
+				29422323C935E1F0B7145CC6 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = WeatherWidget;
+			packageProductDependencies = (
+			);
+			productName = WeatherWidget;
+			productReference = 53A832F507269CB0473A83B8 /* WeatherWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		93E9E330FC2CE7458D9C925F /* App */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = FFC1863BD4026D2C17CBE82B /* Build configuration list for PBXNativeTarget "App" */;
@@ -107,10 +212,12 @@
 				B77F0AF073564580D75A2CF1 /* Sources */,
 				37BFF6A8CB5CC7FA21AD3FA3 /* Resources */,
 				BC0DC3536DED64E0E8C9923E /* Frameworks */,
+				7C6B2DB89D01A1E9B8F2A565 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				55D912E1B9614C75C7C276B3 /* PBXTargetDependency */,
 			);
 			name = App;
 			packageProductDependencies = (
@@ -129,6 +236,10 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
+					5EA8F79FD5A79B6A9835BDE8 = {
+						DevelopmentTeam = BS5YQPDA5X;
+						ProvisioningStyle = Automatic;
+					};
 					93E9E330FC2CE7458D9C925F = {
 						DevelopmentTeam = BS5YQPDA5X;
 						ProvisioningStyle = Automatic;
@@ -153,6 +264,7 @@
 			projectRoot = "";
 			targets = (
 				93E9E330FC2CE7458D9C925F /* App */,
+				5EA8F79FD5A79B6A9835BDE8 /* WeatherWidget */,
 			);
 		};
 /* End PBXProject section */
@@ -171,20 +283,50 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		4AD4BCB6CE04B599E27E0BDB /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C06A099E355F4E8AF20E6F83 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		86AC9BCAD42860348A7A40F4 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2DB8CFC0323511276882FD0D /* WeatherWidget.swift in Sources */,
+				581CDE81386B35D39412EECE /* WxBrief.swift in Sources */,
+				8AF7A3182B4CB59292DB51AC /* WxStore.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		B77F0AF073564580D75A2CF1 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 				E8E03F4FB1BE61A377693A7C /* AppDelegate.swift in Sources */,
+				C43F650E7AF51553757E59C1 /* AppSavePlugin.swift in Sources */,
 				EE5028C8611DDB77C8D08233 /* MainViewController.swift in Sources */,
 				67740B5377F807ABF1532F55 /* SceneDelegate.swift in Sources */,
+				884AD86469A3DA826B126267 /* WidgetPlugin.swift in Sources */,
+				401A45C3AF336316DBB83C3D /* WxBrief.swift in Sources */,
+				2AE7CBCB270ED0CCE16CF36F /* WxStore.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		55D912E1B9614C75C7C276B3 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 5EA8F79FD5A79B6A9835BDE8 /* WeatherWidget */;
+			targetProxy = 52E149C7994287FB24230F93 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
 		23F8D68E28D07D16EB72E4AA /* LaunchScreen.storyboard */ = {
@@ -206,11 +348,42 @@
 /* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
+		02B46F8D4E1508519828480E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = WeatherWidget/WeatherWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				INFOPLIST_FILE = WeatherWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = fm.mes.weather.widget;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		1BD421D6DEEB677D2B0EB3F8 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = WeatherWidget/WeatherWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				INFOPLIST_FILE = WeatherWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = fm.mes.weather.widget;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 		4A0C935808978B5A7673E412 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 7D2AEC5B428FFE44C9BA1261 /* debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				INFOPLIST_FILE = App/Info.plist;
@@ -221,7 +394,7 @@
 				OTHER_SWIFT_FLAGS = "$(inherited)";
 				PRODUCT_BUNDLE_IDENTIFIER = fm.mes.weather;
 				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
 		};
@@ -288,6 +461,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				INFOPLIST_FILE = App/Info.plist;
@@ -298,7 +472,7 @@
 				OTHER_SWIFT_FLAGS = "$(inherited)";
 				PRODUCT_BUNDLE_IDENTIFIER = fm.mes.weather;
 				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
 		};
@@ -371,6 +545,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		595F7686E0A43F899E6C5EC9 /* Build configuration list for PBXNativeTarget "WeatherWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				02B46F8D4E1508519828480E /* Debug */,
+				1BD421D6DEEB677D2B0EB3F8 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
 		B3FD05C59F197F398A0B04AB /* Build configuration list for PBXProject "App" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

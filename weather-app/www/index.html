@@ -222,6 +222,8 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 	.tu-btn {cursor:pointer;padding:0.5em 0.95em;border-radius:0.35em;border:0.125em solid var(--accent);background:#fff;color:var(--accent);font-size:0.9em;line-height:1.1;}
 	.tu-btn:hover {background:var(--accent);color:#fff;}
 	.tu-btn--primary {background:var(--accent);color:#fff;}
+	.tu a.tu-btn--primary, .tu a.tu-btn--primary:hover {color:#fff;}   /* a link styled as the main button: ".tu a" made it accent on accent */
+	body.dark-mode .tu a.tu-btn--primary, body.dark-mode .tu a.tu-btn--primary:hover {color:#0b1416;}
 	.tu-btn--primary:hover {background:var(--accent-dark);border-color:var(--accent-dark);}
 	.tu-btn--ghost {border-color:#c3c9d2;color:#555;}
 	.tu-btn--ghost:hover {background:#eef1f5;color:#222;border-color:#c3c9d2;}
@@ -454,8 +456,21 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 		#wx .wx-t {font-size:3.2em;}
 		#wx .wx-big .wx-ico {width:76px;height:76px;}
 	}
+	@container (max-width:330px) {
+		#wx .wx-d {grid-template-columns:3.7em 30px 2em minmax(1em,1fr) 2em 3.9em;gap:0.2em;padding:0.3em 0;font-size:0.94em;}
+		#wx .wx-d .wx-ico {width:30px;height:30px;}
+	}
 	#wx .wx-view.mes-pfill {background:var(--wx-bg) !important;container-type:inline-size;}
 	#wx .wx-view.mes-pfill > * {flex:none;}
+	/* a phone held sideways, the chart filling the screen: one row of buttons, no hours, the rest is chart */
+	@media (max-height:479px) {
+		#wx #wx-chartcard.mes-pfill .wx-hours {display:none;}
+		#wx #wx-chartcard.mes-pfill .wx-chead {flex-wrap:nowrap;gap:0.4em;align-items:center;}
+		#wx #wx-chartcard.mes-pfill .wx-tabs {flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;flex:0 1 auto;min-width:0;}
+		#wx #wx-chartcard.mes-pfill .wx-tabs--r {flex:none;}
+		#wx #wx-chartcard.mes-pfill .wx-tabs button {font-size:0.8em;}
+		#wx #wx-chartcard.mes-pfill .wx-read {margin:0.2em 0 0;}
+	}
 	@media (max-width:560px) {
 		#wx .wx-search .tu-btn {padding:0.5em 0.7em;}
 		#wx .wx-card {padding:0.7em 0.7em;}
@@ -587,41 +602,76 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode #wx .wx-facts{border-top:1px solid rgba(51,51,51,0.30)}
 	/* TOOL-DARK:END */
 </style>
-<style>
-*,*:before,*:after{box-sizing:border-box;}
-html,body{margin:0;padding:0;overscroll-behavior-y:none;}
-html,body,button,a,input,label,summary{touch-action:manipulation;}
-body{background:#eef3f8;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;}
-body.dark-mode{background:#14171c;}
-#wx.tu{margin:0 auto;max-width:80em;padding:calc(env(safe-area-inset-top) + .6em) calc(env(safe-area-inset-right) + .8em) 0 calc(env(safe-area-inset-left) + .8em);}
-#wx .wx-vb,[data-web]{display:none !important;}
-#wx .wx-search{position:sticky;top:0;z-index:45;margin:0 -.8em;padding:calc(env(safe-area-inset-top) + .5em) .8em .5em;margin-top:calc(-1 * env(safe-area-inset-top) - .5em);background:#eef3f8;}
-body.dark-mode #wx .wx-search{background:#14171c;}
-#menu-btn{flex:none;width:2.9em;border-radius:.35em;border:1px solid #b9c4d1;background:#fff;color:#1f2937;font:inherit;display:flex;align-items:center;justify-content:center;}
-body.dark-mode #menu-btn{background:#1f2329;color:#e8ecf2;border-color:#3c444f;}
-#menu{position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;}
-#menu.open{display:flex;}
-#menu > div{background:#fff;color:#1f2937;width:min(34em,100%);max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:1.1em 1.2em calc(env(safe-area-inset-bottom) + 1.2em);line-height:1.5;}
-body.dark-mode #menu > div{background:#1f2329;color:#e8ecf2;}
-#menu h2,#menu p{color:inherit;}
-#menu h2{margin:0 0 .4em;font-size:1.25em;}
-#menu p{margin:0 0 .7em;}
-#menu a{display:block;padding:.75em 0;color:#0b63a5;font-weight:600;text-decoration:none;border-top:1px solid #d6dde6;}
-body.dark-mode #menu a{color:#7cb9ee;border-color:#3c444f;}
-#menu button{width:100%;font:inherit;font-weight:700;min-height:48px;margin-top:.8em;border:0;border-radius:12px;background:#0b63a5;color:#fff;}
-#menu small{color:#4b5563;} body.dark-mode #menu small{color:#b6bfca;}
-#app-end{height:calc(env(safe-area-inset-bottom) + 1.4em);}
-.tu-toast{z-index:2147483647 !important;bottom:calc(env(safe-area-inset-bottom) + 1.5em) !important;}
+<style>:root{--app-col:#0b63a5;--app-bar:#eef3f8;}
+body.dark-mode{--app-bar:#14171c;}
+
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%;overflow:hidden;overscroll-behavior:none;}
+body,button,a,input,label,summary,select{touch-action:manipulation;}
+body{background:var(--app-bg,#f3f4f6);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;}
+body.dark-mode{background:var(--app-bgd,#16181d);color:#e6e9ee;}
+body.dark-mode :where(div,span,p,h1,h2,h3,h4,h5,h6,b,strong,em,small,label,ul,ol,li,dl,dt,dd,table,thead,tbody,tr,td,th,caption,i,u,blockquote,article,section,legend,figcaption){color:inherit;}
+:root{--st:max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px));--sb:max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px));
+  --sl:max(env(safe-area-inset-left,0px),var(--safe-area-inset-left,0px));--sr:max(env(safe-area-inset-right,0px),var(--safe-area-inset-right,0px));}
+html.kb{--sb:0px;}
+#app-main{position:fixed;left:0;right:0;top:var(--app-t,0px);height:var(--app-h,100dvh);padding:var(--st) var(--sr) var(--sb) var(--sl);display:flex;flex-direction:column;background:var(--app-bar);}
+#app-main>.tu{flex:1 1 0;min-height:0;min-width:0;width:100%;max-width:none;margin:0 !important;padding:0;}
+#menu-btn{flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:0;border-radius:10px;background:var(--app-col);color:#fff;cursor:pointer;-webkit-appearance:none;}
+#menu-btn svg{width:22px;height:22px;stroke:#fff;}
+#menu{position:fixed;left:50%;transform:translateX(-50%);bottom:0;z-index:2147483601;width:min(30em,100vw);background:#fff;color:#222;border-radius:16px 16px 0 0;box-shadow:0 -6px 28px rgba(0,0,0,.3);
+  padding:.5em 0 calc(var(--sb) + .6em);display:none;max-height:calc(100dvh - var(--st) - 20px);overflow:auto;overscroll-behavior:contain;}
+body.dark-mode #menu{background:#23262d;color:#e9ecf1;}
+#menu.open{display:block;}
+#menu .h{display:flex;align-items:center;gap:.7em;padding:.6em 1.1em .7em;} #menu .h img{width:40px;height:40px;border-radius:9px;flex:none;}
+#menu .h b{display:block;font-size:1.1em;} #menu .h span{display:block;font-size:.85em;color:#5d6675;} body.dark-mode #menu .h span{color:#a9b1be;}
+#menu a,#menu label.r,#menu button.r{display:flex;align-items:center;justify-content:space-between;gap:1em;width:100%;box-sizing:border-box;padding:.78em 1.1em;color:inherit;font:inherit;font-weight:600;text-align:left;text-decoration:none;border:0;border-top:1px solid #e7eaef;background:none;font-size:1em;}
+body.dark-mode #menu a,body.dark-mode #menu label.r,body.dark-mode #menu button.r{border-top-color:#383d47;color:#e9ecf1;}
+#menu a:hover{color:inherit;}
+#menu select{font:inherit;font-weight:400;padding:.35em .6em;border-radius:8px;border:1px solid #b9c0ca;background:#fff;color:#222;} body.dark-mode #menu select{background:#15171c;color:#e9ecf1;border-color:#4a505c;}
+#menu p{margin:0;padding:.8em 1.1em .3em;font-size:.86em;line-height:1.45;color:#5d6675;border-top:1px solid #e7eaef;} body.dark-mode #menu p{color:#a9b1be;border-top-color:#383d47;}
+#menu-scrim{position:fixed;inset:0;z-index:2147483600;display:none;background:rgba(0,0,0,.45);} #menu-scrim.open{display:block;}
+.app-toast{position:fixed;z-index:2147483647;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + 5em);background:#22252b;color:#fff !important;padding:.7em 1.1em;border-radius:10px;max-width:90vw;font-size:.92em;box-shadow:0 4px 16px rgba(0,0,0,.35);}
+.tu-toast{z-index:2147483647 !important;bottom:calc(var(--sb) + 5em) !important;}
+#as-scrim{position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;}
+#as-box{background:#fff;color:#222;width:min(30em,100%);max-height:100%;overflow:auto;border-radius:16px 16px 0 0;padding:.6em .7em calc(var(--sb) + .8em);}
+body.dark-mode #as-box{background:#23262d;color:#e9ecf1;}
+#as-box .t{font-size:.88em;color:#5d6675;text-align:center;padding:.4em .5em .7em;word-break:break-all;} body.dark-mode #as-box .t{color:#a9b1be;}
+#as-box button{display:block;width:100%;margin:.35em 0;padding:.8em;border-radius:12px;border:0;font:inherit;font-weight:700;font-size:1.02em;background:#eceef2;color:#22262e;}
+#as-box button.p{background:var(--app-col);color:#fff;}
+body.dark-mode #as-box button{background:#343944;color:#e9ecf1;} body.dark-mode #as-box button.p{background:var(--app-col);color:#fff;}
+@media (max-height:480px){#as-box button{margin:.22em 0;padding:.55em;}#as-box .t{padding:.1em .5em .3em;}#menu a,#menu label.r,#menu button.r{padding:.5em 1.1em;}}
+html.is-print,html.is-print body{height:auto !important;overflow:visible !important;background:#fff !important;} html.is-print #app-main{position:static;height:auto;display:block;padding:0;background:#fff;}
+/* phones zoom the page in when a box with small text gets the cursor */
+html.is-ios :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea){font-size:max(16px,1em);}
+
+
+#wx.tu{overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--app-bar);padding:0 .8em calc(1.2em + var(--sb));}
+#app-main{padding-bottom:0;}
+#wx>*{max-width:76em;margin-left:auto;margin-right:auto;}
+#wx .wx-search{position:sticky;top:0;z-index:45;max-width:none;margin:0 -.8em;padding:.5em .8em;background:var(--app-bar);}
+#wx .wx-search #wx-here{display:inline-flex;align-items:center;gap:.4em;padding:.4em .7em;min-height:44px;} #wx-here svg{width:21px;height:21px;flex:none;}
+#menu-btn{height:auto;min-height:44px;width:46px;}
+#wx .wx-search .tu-input{min-height:44px;}
+#wx #wx-vb,#wx [data-web],#wx .mes-ptheme,#wx .mes-pstep,#wx .wx-vb .mes-pbtn~.mes-pbtn{display:none !important;}
+#wx .wx-vb .mes-pbtn{min-height:36px;}
+#wx .mes-pfill{padding:calc(var(--st) + 10px) calc(var(--sr) + 14px) calc(var(--sb) + 10px) calc(var(--sl) + 14px) !important;}
+#wx .wx-glancebox{margin:.8em 0 .1em;display:flex;flex-wrap:wrap;gap:.3em .8em;align-items:center;} #wx .wx-glancebox label{font-size:.85em;color:var(--wx-mut);}
+#wx .wx-glancebox select{font:inherit;font-size:max(16px,1em);min-height:40px;max-width:100%;padding:.3em .6em;border-radius:10px;border:1px solid var(--wx-line);background:var(--wx-bg);color:var(--wx-fg);}
+@media (max-width:400px){#wx .wx-search #wx-here{width:46px;padding:0;justify-content:center;} #wx-here span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}}
+/* a phone held sideways: the chart gets the height */
+@media (max-height:480px){#wx .wx-search{padding:.25em .8em;} #wx .wx-saved{flex-wrap:nowrap;overflow-x:auto;} #wx .wx-pl{flex:none;}}
 </style>
 </head>
-<body>
+<body class="app-weather">
+<main id="app-main">
 <div class="tu wx" id="wx">
 		<form class="wx-search" id="wx-sform" role="search" autocomplete="off">
 			<div class="wx-sbox">
 				<input type="search" class="tu-input" id="wx-q" role="combobox" aria-expanded="false" aria-controls="wx-list" aria-autocomplete="list" maxlength="60" spellcheck="false" placeholder="Search a town or city" aria-label="Search a town or city">
 				<div class="wx-list" id="wx-list" role="listbox" aria-label="Places found" hidden></div>
 			</div>
-			<button type="button" class="tu-btn" id="wx-here">&#x1F4CD; Where I am</button>
+			<button type="button" class="tu-btn" id="wx-here"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s7-6.2 7-11.500A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg><span>Where I am</span></button>
+<button type="button" id="menu-btn" aria-label="App menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 		</form>
 		<div class="wx-saved" id="wx-saved" aria-label="Saved places"></div>
 		<p class="wx-msg" id="wx-msg" role="status" hidden></p>
@@ -666,7 +716,7 @@ body.dark-mode #menu a{color:#7cb9ee;border-color:#3c444f;}
 				<button type="button" class="tu-btn tu-btn--ghost" id="wx-refresh">&#x21BB; Refresh</button>
 				<button type="button" class="tu-btn tu-btn--ghost" id="wx-share">&#x1F517; Copy link to this place</button>
 			</div>
-			<p class="wx-credit">Forecast: based on data from <a href="https://api.met.no/" target="_blank" rel="noopener">MET Norway</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>), worded and charted by MES. Warnings: US National Weather Service, <a href="https://eccc-msc.github.io/open-data/licence/readme_en/" target="_blank" rel="noopener">Environment and Climate Change Canada</a>, MET Norway. Towns: <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> (CC BY 4.0).</p>
+			<p class="wx-credit">Forecast: based on data from <a href="https://api.met.no/" target="_blank" rel="noopener">MET Norway</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>), worded and charted by MES. Warnings: US National Weather Service, <a href="https://eccc-msc.github.io/open-data/licence/readme_en/" target="_blank" rel="noopener">Environment and Climate Change Canada</a>, MET Norway. Towns: <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> (CC BY 4.0). <b>This is not an official warning service:</b> when your safety depends on the weather, ask your national weather service.</p>
 		</section>
 
 		<details class="wx-card wx-tbl" id="wx-tbl">
@@ -676,30 +726,31 @@ body.dark-mode #menu a{color:#7cb9ee;border-color:#3c444f;}
 		</details>
 		<p class="wx-more" data-web>Looking for moonrise, planets and tonight's sky? See <a href="https://mes.fm/moon" target="_blank" rel="noopener">MES Moon, Sun and Planets</a>. Longest and shortest days: <a href="https://mes.fm/solstice" target="_blank" rel="noopener">Solstice</a>.</p>
 
-		</div>
-<div id="app-end"></div>
-<div id="menu" role="dialog" aria-label="About MES Weather"><div>
-<h2>MES Weather</h2>
-<p>The forecast in plain words. No ads, no account, no tracking.</p>
-<p>Your position is read only when you press "Where I am". It is rounded to about one kilometre on the phone before a forecast is asked for, and never read in the background. Your places stay on this phone.</p>
-<p>Official warnings: Canada, the United States and Norway. Elsewhere look at your national weather service. Never rely on this app alone when your safety depends on the weather.</p>
-<a href="https://mes.fm/weather" target="_blank" rel="noopener">MES Weather on the web</a>
-<a href="https://mes.fm/moon" target="_blank" rel="noopener">Tonight's Moon, planets and sky</a>
-<a href="https://mes.fm/privacy-policy#weather" target="_blank" rel="noopener">Privacy policy</a>
-<a href="https://mes.fm/contact" target="_blank" rel="noopener">Contact</a>
-<p><small>Version 1.0 &middot; Math Easy Solutions, mes.fm</small></p>
-<button type="button">Close</button></div></div>
-<script>
-(function(){var m=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)");function t(){document.body.classList.toggle("dark-mode",!!(m&&m.matches));}t();if(m&&m.addEventListener)m.addEventListener("change",t);
-var f=document.getElementById("wx-sform"),b=document.createElement("button");b.type="button";b.id="menu-btn";b.setAttribute("aria-label","About and more");b.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';f.appendChild(b);
-var n=document.getElementById("menu");b.addEventListener("click",function(){n.classList.add("open");});n.addEventListener("click",function(e){if(e.target===n||e.target.closest("button"))n.classList.remove("open");});
-/* Android's Back button (MainActivity asks this first) */
-window.MESBack=function(){if(n.classList.contains("open")){n.classList.remove("open");return true;}var l=document.getElementById("wx-list");if(l&&!l.hidden){l.hidden=true;document.getElementById("wx-q").blur();return true;}var d=document.querySelector('#wx-ranges [data-r="day"]');if(d){d.click();return true;}return false;};})();
-</script>
+		
+	</div>
+	                                    
+</main>
+<div id="menu-scrim"></div>
+<nav id="menu" aria-label="App menu">
+  <div class="h"><img src="img/logo.png" alt=""><div><b>MES Weather</b><span>Version 1.0 &middot; Math Easy Solutions</span></div></div>
+  <a href="https://mes.fm/mobile-apps#sky" target="_blank" rel="noopener">MES Sky: Moon, planets and tonight's sky</a>
+  <label class="r">Look <select id="app-look"><option value="auto">Follow the phone</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+  <a href="https://mes.fm/weather" target="_blank" rel="noopener">Open on mes.fm</a>
+  <a href="https://mes.fm/all" target="_blank" rel="noopener">More MES apps</a>
+  <a href="https://mes.fm/contact" target="_blank" rel="noopener">Contact us</a>
+  <a href="https://mes.fm/privacy-policy#weather-app" target="_blank" rel="noopener">Privacy Policy</a>
+  <p><b>No account, no ads, no tracking.</b> Your position is read only when you press "Where I am", rounded to about one kilometre on this device, and never in the background. Your places stay on this device.<br><br><b>Not an official warning service.</b> The app shows official warnings for Canada, the United States and Norway, but they can arrive late or not at all. When your safety depends on the weather, ask your national weather service.<br><br>Forecast: based on data from MET Norway (CC BY 4.0).</p>
+</nav>
+<script>window.MESAPP={name:"MES Weather",folder:"MES Weather",noHold:true,back:function(){return window.MESWeatherBack?MESWeatherBack():false;}};</script>
 <script src="js/native.js"></script>
 <script src="js/astronomy.browser.min.js"></script>
 <script src="js/moon-phase.js"></script>
+<script src="js/zone-fix.js"></script>
+<script src="js/panel-view.js"></script>
+<script src="js/host.js"></script>
+<script src="js/glance.js"></script>
 <script src="js/weather.js"></script>
+<script></script>
 <script src="js/app-update.js" data-app="weather" data-ios="" data-android="fm.mes.weather" data-v-ios="1.0" data-v-android="1.0" data-code-android="1"></script>
 </body>
 </html>

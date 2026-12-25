@@ -1,6 +1,7 @@
 /* MES Clock -- pure helpers (no DOM). Browser global `CK`; node: require('./tool_apps_src/clock/lib.js'); tests: node tool_apps_src/clock-tests.js */
 (function (root) {
 	"use strict";
+	if (!root.MESZone && typeof module !== "undefined" && module.exports) { try { require("../../mes.fm/main_js/zone-fix.js"); } catch (e) { /* the page loads it itself */ } }
 	var FMT = {};
 	function fmt(tz) {
 		if (!FMT[tz]) FMT[tz] = new Intl.DateTimeFormat("en-US", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric", weekday: "short" });
@@ -8,18 +9,11 @@
 	}
 	function valid(tz) { try { fmt(tz); return true; } catch (e) { return false; } }
 	var WD = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
-	// B.C. stays on UTC-7 all year from 1 Nov 2026 (clocks did not fall back). Browsers / node with older time-zone data
-	// still put America/Vancouver on PST (UTC-8) after that date, so the zone is swapped for Etc/GMT+7 (= UTC-7) then.
-	var BC_FROM = Date.UTC(2026, 10, 1, 9), BC_OLD = null;
-	function bcOld() {
-		if (BC_OLD === null) { try { BC_OLD = new Intl.DateTimeFormat("en-US", { timeZone: "America/Vancouver", hour: "numeric", hourCycle: "h23" }).format(new Date(Date.UTC(2027, 0, 15, 12))).replace(/^0/, "") === "4"; } catch (e) { BC_OLD = false; } }
-		return BC_OLD;
-	}
-	// the IANA name to hand Intl for `tz` at `date` ("" = the browser's own zone)
+	// Places that stopped changing their clocks in 2026 (B.C., Alberta ...): the shared list in main_js/zone-fix.js (pre_js of every page that uses CK).
+	// -> the IANA name to hand Intl for `tz` at `date` ("" = the browser's own zone)
 	function zoneAt(tz, date) {
-		var z = tz || Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
-		if (z === "America/Vancouver" && +date >= BC_FROM && bcOld()) return "Etc/GMT+7";
-		return z;
+		if (root.MESZone) return root.MESZone.at(tz, date);
+		return tz || Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
 	}
 	// wall-clock parts of `date` in time zone `tz` ("" / null = the browser's own zone)
 	function partsIn(date, tz) {
@@ -83,12 +77,6 @@
 		var ok = /^-?\d{1,3}(\.\d{1,2})?$/; if (!ok.test(String(lat)) || !ok.test(String(lon))) return null;
 		return cell(lat, lon);
 	}
-
-	/* ---- places whose clocks changed for good in 2026 (tzdb 2026b-2026f). Phones and computers with older time-zone data would be an hour off, so
-	   from that day on the fixed offset is used by name; with new data the answer is the same. [from, zone, until] ---- */
-	var N1 = Date.UTC(2026, 9, 31, 12), FIXED = { "America/Vancouver": [N1, "Etc/GMT+7"], "America/Edmonton": [N1, "Etc/GMT+6"], "America/Yellowknife": [N1, "Etc/GMT+6"], "America/Inuvik": [N1, "Etc/GMT+6"], "America/Winnipeg": [N1, "Etc/GMT+5"],
-		"America/Havana": [N1, "Etc/GMT+4", Date.UTC(2027, 10, 7, 5)], "Africa/Casablanca": [Date.UTC(2026, 8, 20, 12), "Etc/GMT"], "Africa/El_Aaiun": [Date.UTC(2026, 8, 20, 12), "Etc/GMT"] };
-	function zone(tz, ms) { var f = Object.prototype.hasOwnProperty.call(FIXED, tz) ? FIXED[tz] : null; return f && ms >= f[0] && (!f[2] || ms < f[2]) ? f[1] : tz; }
 
 	/* ---- MET Norway locationforecast/2.0/complete -> compact rows ---- */
 	var COLS = ["t", "temp", "feel", "hum", "dew", "cloud", "fog", "uv", "wind", "dir", "gust", "pres", "s1", "r1", "p1", "s6", "r6", "hi6", "lo6", "p6"];
@@ -368,7 +356,7 @@
 	function cleanName(s) { return String(s || "").replace(/[<>"\u0000-\u001f]/g, "").replace(/\s+/g, " ").trim().slice(0, 60); }
 	function link(p) { return "https://mes.fm/weather?lat=" + p.lat + "&lon=" + p.lon + "&n=" + encodeURIComponent(p.n); }
 
-	var api = { HR: HR, COLS: COLS, cell: cell, validCell: validCell, zone: zone, slim: slim, sym: sym, icon: icon, feels: feels, steps: steps, days: days, at: at, lerp: lerp, dayKey: dayKey, UNITS: UNITS, defaults: defaults, cleanUnits: cleanUnits, F: F, bft: bft, BWORD: BWORD, compass: compass, uvWord: uvWord,
+	var api = { HR: HR, COLS: COLS, cell: cell, validCell: validCell, slim: slim, sym: sym, icon: icon, feels: feels, steps: steps, days: days, at: at, lerp: lerp, dayKey: dayKey, UNITS: UNITS, defaults: defaults, cleanUnits: cleanUnits, F: F, bft: bft, BWORD: BWORD, compass: compass, uvWord: uvWord,
 		when: when, summary: summary, inside: inside, sources: sources, parseNws: parseNws, parseEccc: parseEccc, parseMet: parseMet, sortAlerts: sortAlerts, fold: fold, Towns: Towns, parseQuery: parseQuery, cleanName: cleanName, link: link };
 	if (typeof module !== "undefined" && module.exports) module.exports = api; else root.MESWx = api;
 })(typeof window !== "undefined" ? window : globalThis);
@@ -543,7 +531,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESGallery
 	/* a temperature on a tile: in "both" the °F goes small under (or beside) the °C */
 	function dg(c, cls) { if (U.temp !== "b") return F.deg(c, U); return F.deg(c, { temp: "c" }) + '<small class="wx-f2' + (cls ? " " + cls : "") + '">' + F.degF(c) + "</small>"; }
 	function say(t) { var m = $("wx-msg"); m.hidden = !t; m.textContent = t || ""; }
-	function P(ms) { return window.CK.partsIn(new Date(ms), M ? W.zone(M.tz, ms) : ""); }
+	function P(ms) { return window.CK.partsIn(new Date(ms), M ? M.tz : ""); }
 	function clock(ms) { return ms == null ? "–" : F.hour(P(ms), U); }
 	var WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], MO = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 	function dayName(d) { var k = W.dayKey(P(Date.now())); if (d.key === k) return "Today"; if (d.key === W.dayKey(P(Date.now() + 864e5)) && d.key !== k) return "Tomorrow"; return WD[d.wd]; }
@@ -564,14 +552,14 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESGallery
 	}
 	function keep(p, b) {
 		FC[key(p)] = b; var ks = Object.keys(FC).sort(function (a, b) { return FC[b].t - FC[a].t; }), mine = {}; S.places.concat([p]).forEach(function (q) { mine[key(q)] = 1; });
-		ks.forEach(function (k, i) { if (i >= 12 || (!mine[k] && i >= 4)) delete FC[k]; });
+		ks.forEach(function (k, i) { if (i >= 21 || (!mine[k] && i >= 4)) delete FC[k]; });
 		if (!wr(FKEY, FC)) { FC = {}; FC[key(p)] = b; wr(FKEY, FC); }
 	}
 	function open(p, opt) {
 		p = place(p); if (!p) return; opt = opt || {};
 		var moved = !cur || key(cur) !== key(p); cur = p; guess = !!opt.guess; if (!opt.guess) { S.cur = p; save(); }
 		$("wx-name").textContent = p.n; $("wx-region").textContent = p.r;
-		if (moved) { day = null; cursor = null; say(opt.guess ? "Showing " + p.n + ", a guess from your time zone. Search your town above, or press Where I am." : ""); }
+		if (moved) { day = null; cursor = null; say(opt.guess ? "Showing " + p.n + ", a guess from your time zone. Search your town above, or press the pin (Where I am)." : ""); }
 		var old = FC[key(p)]; paintSaved();
 		if (old) show(old); else { M = null; $("wx-cols").classList.add("is-old"); $("wx-cols").setAttribute("aria-busy", "true"); $("wx-ago").textContent = "Getting the forecast…"; }
 		if (!old || Date.now() >= old.next || opt.force) load(p, opt.force);
@@ -613,7 +601,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESGallery
 	function on(list, ms) { var k = W.dayKey(P(ms)); return (list || []).filter(function (t) { return W.dayKey(P(t)) === k; })[0]; }
 
 	/* ---- painting ---- */
-	function paint() { paintSaved(); paintAlerts(); paintNow(); paintWords(); paintSky(); paintTabs(); paintDays(); paintHours(); draw(); paintTable(); paintAgo(); paintUnits(); }
+	function paint() { paintSaved(); paintAlerts(); paintNow(); paintWords(); paintSky(); paintTabs(); paintDays(); paintHours(); draw(); paintTable(); paintAgo(); paintUnits(); tell(); }
+	/* the apps: the menu bar, the tray and the home-screen widget show the same place (weather-app/, desktop-shell/apps/weather/) */
+	function tell() { if (HOST.shown && M && cur) try { HOST.shown({ place: cur, places: S.places, guess: guess, units: U, b: M.b, st: M.st, tz: M.tz, night: isNight, words: M.words, fc: function (p) { return FC[key(p)]; } }); } catch (e) { /* the page goes on without */ } }
 	function paintSaved() {
 		var on_ = cur && S.places.some(function (p) { return key(p) === key(cur); }), st = $("wx-star");
 		st.setAttribute("aria-pressed", String(!!on_)); st.textContent = on_ ? "★ Saved" : "☆ Save place";
@@ -685,7 +675,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESGallery
 	var G = null;
 	function draw() {
 		if (!M) return; var box = $("wx-chart"), w = Math.round(box.clientWidth); if (w < 50) return;
-		var fill = $("wx-view").classList.contains("mes-pfill"), big = $("wx-chartcard").classList.contains("mes-pfill"), h = Math.round(big ? Math.max(170, Math.min(window.innerHeight - 300, 900)) : fill ? Math.max(170, Math.min(window.innerHeight * 0.4, 420)) : w < 460 ? 190 : 230);
+		var fill = $("wx-view").classList.contains("mes-pfill"), big = $("wx-chartcard").classList.contains("mes-pfill"), low = window.innerHeight < 480, h = Math.round(big ? (low ? Math.max(150, window.innerHeight - 118) : Math.max(170, Math.min(window.innerHeight - 300, 900))) : fill ? Math.max(170, Math.min(window.innerHeight * 0.4, 420)) : w < 460 ? 190 : 230);
 		var m = MET[S.metric], R = span(), L = 44, T = 14, B = 34, both = S.metric === "temp" && U.temp === "b", x0 = L, x1 = w - (both ? 40 : 8), y0 = h - B, X = function (t) { return x0 + (t - R[0]) / (R[1] - R[0]) * (x1 - x0); };
 		var pts = M.st.filter(function (s) { return s.t >= R[0] - 6 * HR && s.t <= R[1] + 6 * HR && s[m.k] != null; }), inn = pts.filter(function (s) { return s.t >= R[0] && s.t <= R[1]; });
 		var vals = []; inn.forEach(function (s) { vals.push(m.v(s[m.k])); if (m.k2 && s[m.k2] != null) vals.push(m.v(s[m.k2])); });
@@ -783,7 +773,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESGallery
 		hits = towns.find(q, 8); sel = hits.length ? 0 : -1; paintHits();
 	}
 	function paintHits() {
-		$("wx-list").innerHTML = hits.length ? hits.map(function (h, i) { return '<div class="wx-opt" role="option" id="wx-o' + i + '" data-i="' + i + '" aria-selected="' + (i === sel) + '">' + esc(h.n) + " <small>" + esc(h.r) + "</small></div>"; }).join("") : '<div class="wx-opt wx-opt--none">No town of that name with 15,000 people or more. Try the nearest bigger town, or press Where I am.</div>';
+		$("wx-list").innerHTML = hits.length ? hits.map(function (h, i) { return '<div class="wx-opt" role="option" id="wx-o' + i + '" data-i="' + i + '" aria-selected="' + (i === sel) + '">' + esc(h.n) + " <small>" + esc(h.r) + "</small></div>"; }).join("") : '<div class="wx-opt wx-opt--none">No town of that name with 15,000 people or more. Try the nearest bigger town, or press the pin (Where I am).</div>';
 		list(true); if (sel >= 0) { $("wx-q").setAttribute("aria-activedescendant", "wx-o" + sel); var o = $("wx-o" + sel); if (o.scrollIntoView) o.scrollIntoView({ block: "nearest" }); }
 	}
 	function pick(i) { var h = hits[i]; if (!h) return; list(false); $("wx-q").value = ""; $("wx-q").blur(); open(h); }
@@ -841,7 +831,14 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESGallery
 	});
 
 	/* ---- keeping up to date: only while someone is looking ---- */
-	setInterval(function () { if (document.hidden || !cur || !M) return; paintAgo(); if (Date.now() >= M.b.next && navigator.onLine !== false) load(cur); else if (cursor == null && Date.now() % (5 * 60e3) < 60e3) { paintNow(); draw(); } }, 60e3);
+	setInterval(function () { if (document.hidden || !cur || !M) return; paintAgo(); if (Date.now() >= M.b.next && navigator.onLine !== false) load(cur); else if (cursor == null && Date.now() % (5 * 60e3) < 60e3) { paintNow(); draw(); tell(); } if (HOST.warm) warm(); }, 60e3);
+	/* in the apps every saved place is kept fresh while the app is open, so it can be read later with no connection: one at a time, never before a new forecast is due */
+	var warming = 0;
+	function warm() {
+		if (warming || document.hidden || navigator.onLine === false) return; var now = Date.now(), p = S.places.filter(function (q) { var o = FC[key(q)]; return (!cur || key(q) !== key(cur)) && (!o || now >= o.next) && now - (warm.at[key(q)] || 0) > 10 * 60e3; })[0]; if (!p) return;
+		warming = 1; warm.at[key(p)] = now; ask(p).then(function (b) { if (b && b.d && b.d.rows) { keep(p, b); paintSaved(); tell(); } }).catch(function () { /* later */ }).then(function () { setTimeout(function () { warming = 0; warm(); }, 1200); });
+	}
+	warm.at = {}; if (HOST.warm) setTimeout(warm, 4000);
 	function back() { if (document.hidden || !cur) return; if (M) paint(); if (!M || Date.now() >= M.b.next) load(cur); }
 	document.addEventListener("visibilitychange", back); window.addEventListener("online", function () { if (cur && (!M || Date.now() >= M.b.next)) load(cur); });
 	var raf = 0, lw = 0; if (window.ResizeObserver) new ResizeObserver(function () { var w = ch.clientWidth; if (w === lw) return; lw = w; cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); }).observe(ch); else window.addEventListener("resize", draw);
@@ -857,7 +854,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESGallery
 	else {
 		var z = ""; try { z = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) { /* none */ }
 		fetch(DATA + "zones.json").then(function (r) { return r.json(); }).then(function (j) { if (cur) return; var c = j[z]; if (c) open({ lat: c[0], lon: c[1], n: window.CK.city(z), r: "" }, { guess: true }); else throw new Error("x"); })
-			.catch(function () { if (cur) return; $("wx-name").textContent = "Choose a place"; $("wx-now").innerHTML = '<p class="wx-wait">Search your town above, or press Where I am.</p>'; $("wx-cols").setAttribute("aria-busy", "false"); });
+			.catch(function () { if (cur) return; $("wx-name").textContent = "Choose a place"; $("wx-now").innerHTML = '<p class="wx-wait">Search your town above, or press the pin (Where I am).</p>'; $("wx-cols").setAttribute("aria-busy", "false"); });
 	}
-	window.MESWeatherDebug = { open: open, model: function () { return M; }, draw: draw, state: S, words: function () { return M && M.words; }, set: function (b) { show(b); } };
+	window.MESWeatherDebug = { refresh: function () { $("wx-refresh").click(); }, cur: function () { return cur; }, units: function () { return U; }, tell: tell, repaint: function () { if (M) paint(); }, open: open, model: function () { return M; }, draw: draw, state: S, words: function () { return M && M.words; }, set: function (b) { show(b); } };
 })();

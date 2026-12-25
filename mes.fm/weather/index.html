@@ -453,8 +453,21 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 		#wx .wx-t {font-size:3.2em;}
 		#wx .wx-big .wx-ico {width:76px;height:76px;}
 	}
+	@container (max-width:330px) {
+		#wx .wx-d {grid-template-columns:3.7em 30px 2em minmax(1em,1fr) 2em 3.9em;gap:0.2em;padding:0.3em 0;font-size:0.94em;}
+		#wx .wx-d .wx-ico {width:30px;height:30px;}
+	}
 	#wx .wx-view.mes-pfill {background:var(--wx-bg) !important;container-type:inline-size;}
 	#wx .wx-view.mes-pfill > * {flex:none;}
+	/* a phone held sideways, the chart filling the screen: one row of buttons, no hours, the rest is chart */
+	@media (max-height:479px) {
+		#wx #wx-chartcard.mes-pfill .wx-hours {display:none;}
+		#wx #wx-chartcard.mes-pfill .wx-chead {flex-wrap:nowrap;gap:0.4em;align-items:center;}
+		#wx #wx-chartcard.mes-pfill .wx-tabs {flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;flex:0 1 auto;min-width:0;}
+		#wx #wx-chartcard.mes-pfill .wx-tabs--r {flex:none;}
+		#wx #wx-chartcard.mes-pfill .wx-tabs button {font-size:0.8em;}
+		#wx #wx-chartcard.mes-pfill .wx-read {margin:0.2em 0 0;}
+	}
 	@media (max-width:560px) {
 		#wx .wx-search .tu-btn {padding:0.5em 0.7em;}
 		#wx .wx-card {padding:0.7em 0.7em;}
@@ -842,7 +855,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<button type="button" class="tu-btn tu-btn--ghost" id="wx-refresh">&#x21BB; Refresh</button>
 				<button type="button" class="tu-btn tu-btn--ghost" id="wx-share">&#x1F517; Copy link to this place</button>
 			</div>
-			<p class="wx-credit">Forecast: based on data from <a href="https://api.met.no/" target="_blank" rel="noopener">MET Norway</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>), worded and charted by MES. Warnings: US National Weather Service, <a href="https://eccc-msc.github.io/open-data/licence/readme_en/" target="_blank" rel="noopener">Environment and Climate Change Canada</a>, MET Norway. Towns: <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> (CC BY 4.0).</p>
+			<p class="wx-credit">Forecast: based on data from <a href="https://api.met.no/" target="_blank" rel="noopener">MET Norway</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>), worded and charted by MES. Warnings: US National Weather Service, <a href="https://eccc-msc.github.io/open-data/licence/readme_en/" target="_blank" rel="noopener">Environment and Climate Change Canada</a>, MET Norway. Towns: <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> (CC BY 4.0). <b>This is not an official warning service:</b> when your safety depends on the weather, ask your national weather service.</p>
 		</section>
 
 		<details class="wx-card wx-tbl" id="wx-tbl">
@@ -937,7 +950,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/zone-fix.js?v=1" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/moon/js/astronomy.browser.min.js" defer></script><script src="/moon/js/moon-phase.js?v=1" defer></script><script src="/weather/js/weather.js?v=4" defer></script>
+	<script src="/main_js/zone-fix.js?v=1" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/moon/js/astronomy.browser.min.js" defer></script><script src="/moon/js/moon-phase.js?v=1" defer></script><script src="/weather/js/weather.js?v=5" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

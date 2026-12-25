@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the example in the list of widgets -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:theme="@style/WxWidget" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:gravity="center_vertical" android:paddingLeft="14dp" android:paddingRight="14dp" android:paddingTop="8dp" android:paddingBottom="8dp" android:background="@drawable/widget_back">
+    <TextView android:text="Vancouver" style="@style/WxSmall" android:textSize="14sp" android:textStyle="bold" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <ImageView android:src="@drawable/wx_partlycloudy_day" android:layout_width="42dp" android:layout_height="42dp" android:importantForAccessibility="no" />
+        <TextView android:text="12°" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="6dp" android:layout_marginRight="10dp" android:textColor="#ffffff" android:textSize="32sp" android:fontFamily="sans-serif-light" android:includeFontPadding="false" android:maxLines="1" />
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+            <TextView android:text="Partly cloudy  14° / 7°" style="@style/WxSmall" />
+            <TextView android:text="Rain from 6 pm" style="@style/WxSmall" />
+        </LinearLayout>
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:orientation="horizontal">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center_horizontal">
+            <TextView android:text="1 pm" style="@style/WxSmall" />
+            <ImageView android:src="@drawable/wx_partlycloudy_day" android:layout_width="30dp" android:layout_height="30dp" android:importantForAccessibility="no" />
+            <TextView android:text="13°" style="@style/WxSmall" android:textStyle="bold" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center_horizontal">
+            <TextView android:text="2 pm" style="@style/WxSmall" />
+            <ImageView android:src="@drawable/wx_fair_day" android:layout_width="30dp" android:layout_height="30dp" android:importantForAccessibility="no" />
+            <TextView android:text="14°" style="@style/WxSmall" android:textStyle="bold" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center_horizontal">
+            <TextView android:text="3 pm" style="@style/WxSmall" />
+            <ImageView android:src="@drawable/wx_partlycloudy_day" android:layout_width="30dp" android:layout_height="30dp" android:importantForAccessibility="no" />
+            <TextView android:text="14°" style="@style/WxSmall" android:textStyle="bold" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center_horizontal">
+            <TextView android:text="4 pm" style="@style/WxSmall" />
+            <ImageView android:src="@drawable/wx_cloudy_day" android:layout_width="30dp" android:layout_height="30dp" android:importantForAccessibility="no" />
+            <TextView android:text="12°" style="@style/WxSmall" android:textStyle="bold" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center_horizontal">
+            <TextView android:text="5 pm" style="@style/WxSmall" />
+            <ImageView android:src="@drawable/wx_lightrain_day" android:layout_width="30dp" android:layout_height="30dp" android:importantForAccessibility="no" />
+            <TextView android:text="11°" style="@style/WxSmall" android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>
