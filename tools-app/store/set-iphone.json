@@ -1,0 +1,64 @@
+{
+ "name": "MES Tools",
+ "sizes": [
+  "ios69"
+ ],
+ "style": {
+  "bg": "grad",
+  "frame": "iphone",
+  "autoBrand": false,
+  "brand": "#c2410c",
+  "bold": 800,
+  "statusBar": true
+ },
+ "slides": [
+  {
+   "file": "raw/iphone-1.png",
+   "head": "What do you want to do with it?",
+   "sub": "A word, link, picture or file",
+   "layout": "top"
+  },
+  {
+   "file": "raw/iphone-2.png",
+   "head": "Text out of a picture",
+   "sub": "Read on your device",
+   "layout": "top"
+  },
+  {
+   "file": "raw/iphone-3.png",
+   "head": "A dictionary that explains",
+   "sub": "Examples, synonyms, origins",
+   "layout": "top"
+  },
+  {
+   "file": "raw/iphone-4.png",
+   "head": "Know when to water",
+   "sub": "Plant care, step by step",
+   "layout": "top"
+  },
+  {
+   "file": "raw/iphone-5.png",
+   "head": "Make moving backgrounds",
+   "sub": "Save them as a picture or video",
+   "layout": "top"
+  },
+  {
+   "file": "raw/iphone-6.png",
+   "head": "See how things work",
+   "sub": "Sixteen moving lessons",
+   "layout": "top"
+  },
+  {
+   "file": "raw/iphone-7.png",
+   "head": "Copy emoji and symbols",
+   "sub": "Search by name",
+   "layout": "top"
+  },
+  {
+   "file": "raw/iphone-8.png",
+   "head": "32 tools, one app",
+   "sub": "No ads, no account",
+   "layout": "top"
+  }
+ ]
+}

@@ -57,7 +57,8 @@ PATCH = {
     "latex": {"wrap": "page-content"},
     "symbols": {"wrap": "page-content"},
     # the names of the drawings, as @twemoji/api works them out
-    "emoji": {"wrap": "page-content", "js": [("""return window.twemoji && window.twemoji.convert && window.twemoji.convert.toCodePoint
+    "emoji": {"wrap": "page-content", "html": [("The one exception: expanding an emoji fetches its high-resolution artwork from the public Twemoji CDN (so the export looks sharp at any size, not just your device's own emoji font) &mdash; that's a request for public emoji artwork, not anything of yours.",
+        "The sharp drawings are part of the app: Twemoji, by Twitter, Inc. and other contributors, licensed under CC BY 4.0.")], "js": [("""return window.twemoji && window.twemoji.convert && window.twemoji.convert.toCodePoint
 				? window.twemoji.convert.toCodePoint(emoji)
 				: null;""", """return Array.from(emoji.indexOf("\\u200d") < 0 ? emoji.replace(/\\ufe0f/g, "") : emoji).map(function (c) { return c.codePointAt(0).toString(16); }).join("-");""")]},
     # reading posts of other sites, their picture searches and a detector on somebody's server stay on the website; pictures, videos and text are checked here

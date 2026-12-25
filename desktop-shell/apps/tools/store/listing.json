@@ -1,0 +1,27 @@
+{
+ "asc": "6851988764",
+ "ms": "",
+ "web": "tools",
+ "short": "32 everyday tools: dictionary, text from pictures, file check, clocks and more.",
+ "keywords": "translate,photo text,emoji,symbols,font,exif,metadata,ping,domain,timezone,plant,parallax,latex",
+ "ms_keywords": [
+  "tools",
+  "dictionary",
+  "translate",
+  "text from picture",
+  "file check",
+  "time zone",
+  "fonts"
+ ],
+ "desc": "MES Tools puts 32 everyday tools in one app. Type a word, paste a link, or open a picture, and it asks what you want to do with it.\n\nWHAT DO YOU WANT TO DO WITH IT?\n• A word: look it up, hear it, translate it, see it in many fonts.\n• A picture: read the text in it, see its date, camera and place, find its font, check for signs of AI, turn it into ASCII art or a 3D photo.\n• A link: see who owns the website, check it for tricks, measure the connection.\n• A file: check it for the tricks malware uses, work out its fingerprint.\nShare a picture or file from another app, or paste it.\n\nWORDS\n• Dictionary with examples, synonyms and word origins. Pronounce, with syllables. Translate, also from photos and PDFs. Speed Reader that also reads aloud.\n\nSYMBOLS AND FONTS\n• Copy any symbol or emoji. Write formulas in LaTeX. Preview fonts, or find out which font is in a picture.\n\nPICTURES AND SOUND\n• Photo data viewer and remover, AI Detector, 3D Photo, animated backgrounds, sound effect maker, Mic Test.\n\nINTERNET AND SAFETY\n• Password leak check that never sends your password, file and link check, Domain Lookup, Ping Test.\n\nTIME, HOME AND FUN\n• Clock, time zones, Workout Planner, Plant Care, how to jump-start a car, how a car works, famous birthdays, personality tests, the Enigma machine, a cryptography lab and practice tests for grades 3 to 10.\n\nSearch, favourites and recently used keep your tools close. Light and dark, larger or smaller text.\n\nNo account, no ads, no tracking. Most tools work with no connection. The ones that look something up ask only the service they need, and only when you use them. AI Detector and 3D Photo download a small AI model the first time and then work on your device.\n\nMade by MES (Math Easy Solutions). Every tool is also free at mes.fm.",
+ "features": [
+  "32 tools in one app, with search and favourites",
+  "Drop a picture, file, link or word and choose what to do with it",
+  "Text from pictures and PDFs, on your computer",
+  "Dictionary, pronunciation and translation",
+  "File, link and password checks",
+  "Symbols, emoji, fonts and formulas",
+  "No account, no ads"
+ ],
+ "review": "Free, by Math Easy Solutions (mes.fm). No account, no ads, no purchases, no sign-in.\n\n1. PURPOSE AND AUDIENCE: everyday tools for anyone: words, pictures, files, links, time, home. 32 tools packed into the app; most work in airplane mode.\n2. HOW IT DIFFERS FROM OUR OTHER APPS: MES Calculators (sums), MES Math (graphs and algebra) and MES Simulators (science) do other jobs. MES Tools is built around one question no other app of ours asks: \"What do you want to do with it?\" Whatever is typed, pasted, opened or sent from another app is recognised (word, sentence, link, formula, picture, video, PDF, font, file) and handed to the tool that fits.\n3. HOW TO USE: type serendipity in the search box and tap \"Look it up in the dictionary\". Go back, type mes.fm and tap \"Who owns this website?\". Click \"Open a picture or file\" (or drop one on the window), choose a photo with text and tap \"Read the text in it, or translate it\": the text is read on the device.\n4. PERMISSIONS: microphone only when Start is tapped in Mic Test; camera only when the camera is chosen in ASCII Art Camera, Translate, Font Finder or Picture to LaTeX; \"add to Photos\" when a picture is saved. Nothing of it leaves the device.\n5. EXTERNAL SERVICES, only when that tool is used: Wiktionary and dictionaryapi.dev (words), MyMemory (text to translate), Have I Been Pwned (first 5 characters of a hash), our own mes.fm (domain registry data, opening a picture from a link), Wikipedia (portraits), Google Fonts and jsDelivr (fonts, reading data of other languages), Hugging Face (AI model files, run on the device). No data is collected.\n6. MATERIAL: tools, drawings and texts are our own. Dictionary text comes from Wiktionary (CC BY-SA, credited), emoji drawings are Twemoji (CC BY 4.0). Open-source libraries: Tesseract, PDF.js, three.js, ONNX Runtime, Transformers.js, MathJax.\n7. ENCRYPTION: only the system's HTTPS, and classical ciphers and small-number RSA as a lesson. The app cannot encrypt files or messages securely.\n8. HEALTH: the Workout Planner is a weekly schedule. It gives no medical advice and uses no health data.\n9. The app works the same in every region, in English."
+}

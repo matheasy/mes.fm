@@ -8,7 +8,7 @@
 	var f0 = window.fetch && window.fetch.bind(window);
 	if (f0) window.fetch = function (u, o) {
 		var s = typeof u === "string" ? u : (u && u.url) || ""; if (s.indexOf(location.origin + "/api/") === 0) s = s.slice(location.origin.length); if (s.indexOf("/api/") !== 0) return f0(u, o);
-		if (W && W.api) return W.api(s.slice(5)).then(function (r) { if (r && r.error) throw new TypeError(r.error); return new Response(r.bytes, { status: r.status, headers: { "Content-Type": r.type } }); });
+		if (W && W.api) return W.api(s.slice(5)).then(function (r) { if (!r || r.error) throw new TypeError((r && r.error) || "no answer"); r = r.value; return new Response(r.bytes, { status: r.status, headers: { "Content-Type": r.type } }); });
 		if (native && C.Plugins.CapacitorHttp) return C.Plugins.CapacitorHttp.get({ url: "https://mes.fm" + s, responseType: "blob", connectTimeout: 15000, readTimeout: 30000 }).then(function (r) {
 			var h = r.headers || {}, t = h["content-type"] || h["Content-Type"] || h["Content-type"] || "", d = r.data, b;
 			if (typeof d === "string") { try { var bin = atob(d.replace(/\s/g, "")); b = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i); } catch (e) { b = d; } } else b = JSON.stringify(d);
