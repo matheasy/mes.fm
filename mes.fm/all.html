@@ -530,7 +530,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 		<!-- APPS-NAV --><nav class="mes-anav" data-cur="all" aria-label="MES apps"><a href="/calculators">Calculators</a> <a href="/tools">Tools</a> <a href="/games">Games</a> <a href="/simulators">Simulators</a> <a href="/mobile-apps">Mobile Apps</a> <a href="/desktop-apps">Desktop Apps</a> <a href="/browser">Extensions</a> <a href="/all">All apps</a></nav><script src="/main_js/apps-nav.js"></script><!-- /APPS-NAV -->
 		<div class="hub-filter">
 			<input type="search" id="hub-search" placeholder="Search all MES apps&hellip;" aria-label="Search all MES apps" autocomplete="off">
-			<div class="hub-chips" id="hub-chips"><button type="button" data-c="all" aria-pressed="true">All (338)</button><button type="button" data-c="calc" aria-pressed="false">Calculators (72)</button><button type="button" data-c="tools" aria-pressed="false">Tools (120)</button><button type="button" data-c="games" aria-pressed="false">Games (30)</button><button type="button" data-c="sim" aria-pressed="false">Simulators (59)</button><button type="button" data-c="apps" aria-pressed="false">Mobile Apps (40)</button><button type="button" data-c="desk" aria-pressed="false">Desktop Apps (17)</button></div>
+			<div class="hub-chips" id="hub-chips"><button type="button" data-c="all" aria-pressed="true">All (341)</button><button type="button" data-c="calc" aria-pressed="false">Calculators (72)</button><button type="button" data-c="tools" aria-pressed="false">Tools (120)</button><button type="button" data-c="games" aria-pressed="false">Games (30)</button><button type="button" data-c="sim" aria-pressed="false">Simulators (59)</button><button type="button" data-c="apps" aria-pressed="false">Mobile Apps (42)</button><button type="button" data-c="desk" aria-pressed="false">Desktop Apps (18)</button></div>
 		</div>
 		<section class="hub-cat hub-cat--mini hub-cat--newest" data-cat="newest" id="newest">
 			<h2 class="hub-cat__title">Newest</h2>
@@ -2924,6 +2924,22 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 		<table class="tbl tbl--stack">
 			<tr class="calc-row">
 				<td class="calc-container"><a class="calc-link" href="/mobile-apps">
+					<div class="calc__img-container"><img class="calc__img" src="/img/tools-app-icon.png" alt="MES Tools app icon" width="88" height="88" loading="lazy"></div>
+					<div class="calc__text">
+						<span class="calc__text--title">MES Tools (app)</span>
+						<span class="calc__text--desc">32 everyday tools in one app: dictionary, translate, text out of pictures, symbols and emoji, fonts, photo data, file and link checks, clocks and time zones, plant care, practice tests and more. Share or paste a text, link or picture and it asks what you want to do with it. No ads, no account.</span>
+					</div></a>
+		        </td>
+				<td class="calc-container calc-container--last"><a class="calc-link" href="/mobile-apps">
+					<div class="calc__img-container"><img class="calc__img" src="/img/typing-app-icon.png" alt="MES Typing Test app icon" width="88" height="88" loading="lazy"></div>
+					<div class="calc__text">
+						<span class="calc__text--title">MES Typing Test (app)</span>
+						<span class="calc__text--desc">How fast do you type, on the glass keyboard or with a real one? A speed test, a test where a voice reads and you type what you hear, and a test where you speak instead. Your progress over time, personal bests, and the keys that slow you down. Works offline, no ads, no account.</span>
+					</div></a>
+		        </td>
+			</tr>
+			<tr class="calc-row">
+				<td class="calc-container"><a class="calc-link" href="/mobile-apps">
 					<div class="calc__img-container"><img class="calc__img" src="/img/math-app-icon.png" alt="MES Math app icon" width="88" height="88" loading="lazy"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">MES Math (app)</span>
@@ -3248,135 +3264,142 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<h2 class="hub-cat__title">Desktop apps (Mac &amp; Windows)</h2>
 		<table class="tbl tbl--stack">
 			<tr class="calc-row">
-				<td class="calc-container"><a class="calc-link" href="/desktop-apps#calculators">
+				<td class="calc-container"><a class="calc-link" href="/desktop-apps#tools">
+					<div class="calc__img-container"><img class="calc__img" src="/img/tools-app-icon.png" alt="MES Tools icon" width="88" height="88" loading="lazy"></div>
+					<div class="calc__text">
+						<span class="calc__text--title">MES Tools (Mac &amp; Windows)</span>
+						<span class="calc__text--desc">32 everyday tools in one program: dictionary, translate, text out of pictures, symbols and emoji, LaTeX, fonts, photo data, 3D photos, file and link checks, who owns a website, ping, clocks and time zones, plant care, practice tests and more. Drop a picture or paste a text and it asks what you want to do with it.</span>
+					</div></a>
+		        </td>
+				<td class="calc-container calc-container--last"><a class="calc-link" href="/desktop-apps#calculators">
 					<div class="calc__img-container"><img class="calc__img" src="/img/calculators-app-icon.png" alt="MES Calculators icon" width="88" height="88" loading="lazy"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">MES Calculators (Mac &amp; Windows)</span>
 						<span class="calc__text--desc">68 calculators in one program: everyday math with steps, percentages, tips and loans, grades and GPA, BMI and body fat, due dates, derivatives and integrals, statistics, physics and chemistry. Search (type 15% of 80 and see the answer), favourites, history. Works offline.</span>
 					</div></a>
 		        </td>
-				<td class="calc-container calc-container--last"><a class="calc-link" href="/desktop-apps#simulators">
+			</tr>
+			<tr class="calc-row">
+				<td class="calc-container"><a class="calc-link" href="/desktop-apps#simulators">
 					<div class="calc__img-container"><img class="calc__img" src="/img/simulators-app-icon.png" alt="MES Simulators icon" width="88" height="88" loading="lazy"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">MES Simulators (Mac &amp; Windows)</span>
 						<span class="calc__text--desc">55 science simulators in one program: planets and orbits, black holes, light and waves, circuits, quantum physics, pendulums, bridges, fractals, the heart and more. Search, favourites, and the picture can fill the window or the whole screen. Works offline.</span>
 					</div></a>
 		        </td>
-			</tr>
-			<tr class="calc-row">
-				<td class="calc-container"><a class="calc-link" href="/desktop-apps#photo">
+				<td class="calc-container calc-container--last"><a class="calc-link" href="/desktop-apps#photo">
 					<div class="calc__img-container"><img class="calc__img" src="/photo/img/logo.png" alt="MES Photo Editor icon" width="88" height="88" loading="lazy"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">MES Photo Editor (Mac &amp; Windows)</span>
 						<span class="calc__text--desc">Edit photos with layers, text, shapes, filters, masks and curves, and remove the background with one click on your own computer. Opens pictures, Photoshop .psd and GIMP .xcf files with a double-click, several at once in tabs, and saves into the same file. Works offline.</span>
 					</div></a>
 		        </td>
-				<td class="calc-container calc-container--last"><a class="calc-link" href="/desktop-apps#upscale">
+			</tr>
+			<tr class="calc-row">
+				<td class="calc-container"><a class="calc-link" href="/desktop-apps#upscale">
 					<div class="calc__img-container"><img class="calc__img" src="/upscale/img/logo.png" alt="MES Upscale icon" width="88" height="88" loading="lazy"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">MES Upscale (Mac &amp; Windows)</span>
 						<span class="calc__text--desc">Make pictures bigger and sharper with AI on your own graphics card: a whole folder at once, 2x to 8x or an exact width, up to 1,000 megapixels for posters. Photos, drawings and pixel art, with a before / after view. Every finished picture can save itself into a folder. Works offline.</span>
 					</div></a>
 		        </td>
-			</tr>
-			<tr class="calc-row">
-				<td class="calc-container"><a class="calc-link" href="/desktop-apps#draw">
+				<td class="calc-container calc-container--last"><a class="calc-link" href="/desktop-apps#draw">
 					<div class="calc__img-container"><img class="calc__img" src="/draw/img/logo.png" alt="MES Draw icon" width="88" height="88" loading="lazy"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">MES Draw (Mac &amp; Windows)</span>
 						<span class="calc__text--desc">Draw with a mouse, a pen or a tablet that feels pressure. Shapes, text, templates and colouring pages, and every part can be moved or recoloured later. Drawings open with a double-click, each in its own window, and export as PNG, JPEG, SVG or PDF. Works offline.</span>
 					</div></a>
 		        </td>
-				<td class="calc-container calc-container--last"><a class="calc-link" href="/desktop-apps#notes">
+			</tr>
+			<tr class="calc-row">
+				<td class="calc-container"><a class="calc-link" href="/desktop-apps#notes">
 					<div class="calc__img-container"><img class="calc__img" src="/notes/img/logo.png" alt="MES Notes icon" width="88" height="88" loading="lazy"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">MES Notes (Mac &amp; Windows)</span>
 						<span class="calc__text--desc">A notebook for typing, writing by hand and drawing on the same page. Add pictures, PDF pages and equations, and record a lesson as a video while you write and talk. Everything is saved as you go, and you can keep your notes in a file of your own.</span>
 					</div></a>
 		        </td>
-			</tr>
-			<tr class="calc-row">
-				<td class="calc-container"><a class="calc-link" href="/desktop-apps#text">
+				<td class="calc-container calc-container--last"><a class="calc-link" href="/desktop-apps#text">
 					<div class="calc__img-container"><img class="calc__img" src="/text/img/logo.png" alt="MES Text icon" width="88" height="88" loading="lazy"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">MES Text (Mac &amp; Windows)</span>
 						<span class="calc__text--desc">Open text, Markdown and code files with a double-click. Read them nicely laid out or as code with line numbers, edit, and Save writes into the same file. CSV files show as a table. Works offline.</span>
 					</div></a>
 		        </td>
-				<td class="calc-container calc-container--last"><a class="calc-link" href="/desktop-apps#ai">
+			</tr>
+			<tr class="calc-row">
+				<td class="calc-container"><a class="calc-link" href="/desktop-apps#ai">
 					<div class="calc__img-container"><img class="calc__img" src="/ai/img/logo.png" alt="MES AI icon" width="88" height="88" loading="lazy"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">MES AI (Mac &amp; Windows)</span>
 						<span class="calc__text--desc">An AI that runs on your own computer: chat, get help with writing, maths and code, and ask about your PDF, Word and text files. One download of a model (1 to 5 GB), then it works without the internet and your questions and files stay on the computer. A few online messages a day are there if you want them. Needs a Mac with an Apple chip or a recent graphics card.</span>
 					</div></a>
 		        </td>
-			</tr>
-			<tr class="calc-row">
-				<td class="calc-container"><a class="calc-link" href="/desktop-apps#storage">
+				<td class="calc-container calc-container--last"><a class="calc-link" href="/desktop-apps#storage">
 					<div class="calc__img-container"><img class="calc__img" src="/storage/img/logo.png" alt="MES Storage icon" width="88" height="88" loading="lazy"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">MES Storage (Mac &amp; Windows)</span>
 						<span class="calc__text--desc">See what fills your disk: whole disks and folders as a wheel or a map, largest files, old files, empty folders and exact copies. Open a file, show it in its folder, or move it to the bin after you say yes. System folders are protected, and names and sizes never leave the computer.</span>
 					</div></a>
 		        </td>
-				<td class="calc-container calc-container--last"><a class="calc-link" href="/desktop-apps#docx">
+			</tr>
+			<tr class="calc-row">
+				<td class="calc-container"><a class="calc-link" href="/desktop-apps#docx">
 					<div class="calc__img-container"><img class="calc__img" src="/docx/img/logo.png" alt="MES Docx icon" width="88" height="88" loading="lazy"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">MES Docx (Mac &amp; Windows)</span>
 						<span class="calc__text--desc">Read and edit .docx documents: double-click to open, change the words, lists, tables and pictures, then save, print, or turn them into a PDF, web page or text. Several documents open as tabs. Works offline.</span>
 					</div></a>
 		        </td>
-			</tr>
-			<tr class="calc-row">
-				<td class="calc-container"><a class="calc-link" href="/desktop-apps#video">
+				<td class="calc-container calc-container--last"><a class="calc-link" href="/desktop-apps#video">
 					<div class="calc__img-container"><img class="calc__img" src="/video/img/logo.png" alt="MES Video Editor icon" width="88" height="88" loading="lazy"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">MES Video Editor (Mac &amp; Windows)</span>
 						<span class="calc__text--desc">Cut and join videos on a timeline with layers. Add titles, captions, music, your voice, transitions and effects, and export an MP4 up to 4K without a watermark, straight into a file. Projects open with a double-click, and your videos stay on your computer. Works offline.</span>
 					</div></a>
 		        </td>
-				<td class="calc-container calc-container--last"><a class="calc-link" href="/desktop-apps#audio">
+			</tr>
+			<tr class="calc-row">
+				<td class="calc-container"><a class="calc-link" href="/desktop-apps#audio">
 					<div class="calc__img-container"><img class="calc__img" src="/audio/img/logo.png" alt="MES Audio icon" width="88" height="88" loading="lazy"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">MES Audio (Mac &amp; Windows)</span>
 						<span class="calc__text--desc">Record, cut and clean up sound. Remove background noise with AI on your own computer, work with several tracks, set the loudness, and save as MP3, WAV or M4A. Opens recordings, music and the sound of videos with a double-click. Works offline.</span>
 					</div></a>
 		        </td>
-			</tr>
-			<tr class="calc-row">
-				<td class="calc-container"><a class="calc-link" href="/desktop-apps#calendar">
+				<td class="calc-container calc-container--last"><a class="calc-link" href="/desktop-apps#calendar">
 					<div class="calc__img-container"><img class="calc__img" src="/img/calendar-app-icon.png" alt="MES Calendar icon" width="88" height="88" loading="lazy"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">MES Calendar (Mac &amp; Windows)</span>
 						<span class="calc__text--desc">A month and year calendar with holidays, moon phases and eclipses, and reminders that arrive with the window closed: the program stays in the Mac menu bar or the Windows tray, with your next reminders in its menu. Type the time in words, repeat, choose how long before. Works offline, no account.</span>
 					</div></a>
 		        </td>
-				<td class="calc-container calc-container--last"><a class="calc-link" href="/desktop-apps#timer">
+			</tr>
+			<tr class="calc-row">
+				<td class="calc-container"><a class="calc-link" href="/desktop-apps#timer">
 					<div class="calc__img-container"><img class="calc__img" src="/img/timer-app-icon.png" alt="MES Timer icon" width="88" height="88" loading="lazy"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">MES Timer (Mac &amp; Windows)</span>
 						<span class="calc__text--desc">Countdowns, stopwatches, alarms, Pomodoro, interval training and countdowns to a date. The time left shows in the Mac menu bar or the Windows tray, a small window can stay on top of your work, and everything still rings with the window closed. Works offline.</span>
 					</div></a>
 		        </td>
-			</tr>
-			<tr class="calc-row">
-				<td class="calc-container"><a class="calc-link" href="/desktop-apps#screenshot">
+				<td class="calc-container calc-container--last"><a class="calc-link" href="/desktop-apps#screenshot">
 					<div class="calc__img-container"><img class="calc__img" src="/screenshot/img/logo.png" alt="MES Screenshot icon" width="88" height="88" loading="lazy"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">MES Screenshot (Mac &amp; Windows)</span>
 						<span class="calc__text--desc">Take a screenshot of any part of the screen with one shortcut (Cmd+Shift+S on a Mac, Ctrl+Alt+A on Windows), then mark it up: arrows, boxes, text, numbered steps, blur. Every screenshot opens in its own tab, and you can copy it, save it into a folder by itself, or pin it on top of every window.</span>
 					</div></a>
 		        </td>
-				<td class="calc-container calc-container--last"><a class="calc-link" href="/desktop-apps#pdf">
+			</tr>
+			<tr class="calc-row">
+				<td class="calc-container"><a class="calc-link" href="/desktop-apps#pdf">
 					<div class="calc__img-container"><img class="calc__img" src="/pdf/img/logo.png" alt="MES PDF icon" width="88" height="88" loading="lazy"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">MES PDF (Mac &amp; Windows)</span>
 						<span class="calc__text--desc">Open PDFs with a double-click and sign, fill in, highlight, comment, edit text, redact, or reorder pages. Every PDF opens in its own tab, and Save writes into the same file. Merge, split, compress and convert too. Works offline.</span>
 					</div></a>
 		        </td>
-			</tr>
-			<tr class="calc-row">
-				<td class="calc-container"><a class="calc-link" href="/desktop-apps#gallery">
+				<td class="calc-container calc-container--last"><a class="calc-link" href="/desktop-apps#gallery">
 					<div class="calc__img-container"><img class="calc__img" src="/gallery/img/logo.png" alt="MES Gallery icon" width="88" height="88" loading="lazy"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">MES Gallery (Mac &amp; Windows)</span>
