@@ -71,13 +71,15 @@ function outside(url) {
 	if (!/^(https?|mailto|tel):/i.test(url)) return;
 	if (HIDDEN) { fs.appendFileSync(path.join(app.getPath("userData"), "outside.log"), url + "\n"); return; } shell.openExternal(url);
 }
-function newWindow(files) {
+/* place = {slug, bounds}: a bundle's tool in a window at a given place (beside(), below) */
+function newWindow(files, place) {
 	const base = C.fitBounds(S.bounds, screen.getAllDisplays().map(d => d.workArea)), prev = front(), size = CFG.window || { width: 1280, height: 860 }, b = Object.assign({}, size, base || {});
 	if (prev && prev.win && !prev.win.isDestroyed()) { const q = prev.win.getNormalBounds(); Object.assign(b, { x: q.x + 26, y: q.y + 26, width: q.width, height: q.height }); }
+	if (place && place.bounds) Object.assign(b, place.bounds);
 	const win = new BrowserWindow(Object.assign(b, { minWidth: 520, minHeight: 420, show: false, title: NAME, backgroundColor: nativeTheme.shouldUseDarkColors ? "#1b1f24" : "#ffffff", icon: path.join(WWW, "icon.png"), tabbingIdentifier: CFG.docs === "windows" ? CFG.id : undefined,
 		webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, sandbox: true, spellcheck: !!CFG.spellcheck, backgroundThrottling: !HIDDEN && !CFG.steady } }));
 	const r = { win, ready: false, closeOk: false, asking: false, queue: files || [], state: { name: "", path: "", dirty: false, empty: true, unsaved: [] } };
-	wins.push(r); guard(win); win.loadURL(ORIGIN + "/index.html");
+	wins.push(r); guard(win); win.loadURL(ORIGIN + (place && place.slug ? "/" + place.slug : "") + "/index.html");
 	win.once("ready-to-show", () => {
 		if (HIDDEN || (TRAY && TRAY.quiet())) return;
 		if (IS_MAC && CFG.docs === "windows" && prev && prev.win && !prev.win.isDestroyed() && prev.win.isVisible()) { prev.win.addTabbedWindow(win); win.focus(); } else win.show();
@@ -99,6 +101,17 @@ function newWindow(files) {
 		box(win, { type: "error", message: NAME + " ran into a problem and has to start again", detail: "Your files on disk are as you last saved them." }).then(() => { if (!win.isDestroyed()) win.reload(); });
 	});
 	return r;
+}
+/* a bundle with "menu" in its app.json (MES Math): windows next to each other, as many as the screen has room for in columns, then rows */
+function tile(list) {
+	const wa = screen.getDisplayMatching(list[0].win.getBounds()).workArea, n = list.length, cols = Math.max(1, Math.min(n, Math.floor(wa.width / 520))), rows = Math.ceil(n / cols), h = Math.floor(wa.height / rows);
+	if (h < 420) return;   /* more windows than fit: they stay as they are */
+	list.forEach((r, i) => { const row = Math.floor(i / cols), inRow = row === rows - 1 ? n - row * cols : cols, w = Math.floor(wa.width / inRow); if (r.win.isFullScreen()) return; if (r.win.isMaximized()) r.win.unmaximize(); if (r.win.isMinimized()) r.win.restore(); r.win.setBounds({ x: wa.x + (i % cols) * w, y: wa.y + row * h, width: w, height: h }); });
+}
+function beside(r, slug) {
+	if (!BUNDLE || !CFG.tools.includes(slug)) return false;
+	const nw = newWindow([], { slug }), list = wins.filter(x => !x.win.isMinimized() && x !== r && x !== nw); if (list.length > 2) list.length = 0;
+	if (r && !r.win.isFullScreen()) tile([r].concat(list, nw)); return true;
 }
 async function askClose(r) {
 	if (r.asking) return; r.asking = true;
@@ -204,6 +217,7 @@ on("pdf", async (r, name, o) => {   /* what printing would give, as a PDF file *
 	if (q.canceled || !q.filePath) return null; await C.writeSafely(fs.promises, q.filePath, b, SAVING()); return path.basename(q.filePath);
 });
 on("help", r => defaultHelp(r));
+on("beside", (r, slug) => beside(r, String(slug)));
 on("window", (r, fresh) => { newWindow().fresh = !!fresh; });
 /* a picture pasted from a website: the page itself can't fetch it (other sites don't allow that), the program can */
 on("image", async (r, u) => {
@@ -342,7 +356,8 @@ const report = () => shell.openExternal("https://mes.fm/contact?subject=" + enco
 function bundleMenu() {
 	const c = (label, cmd, key) => ({ label, accelerator: key, click: () => { showMain(); send(cmd); } }), one = CFG.noun || "Tool", many = CFG.plural || "tools", t = [];
 	if (IS_MAC) t.push({ label: NAME, submenu: [{ role: "about", label: "About " + NAME }, SEP, { role: "services" }, SEP, { role: "hide" }, { role: "hideOthers" }, { role: "unhide" }, SEP, { role: "quit" }] });
-	t.push({ label: one, submenu: [c("All " + many, "home", "CmdOrCtrl+L"), c("Find…", "find", "CmdOrCtrl+F"), c("Any One", "random", "CmdOrCtrl+R"), SEP, c("Favourite On / Off", "fav", "CmdOrCtrl+D"), c("Open on mes.fm", "web"), SEP, { label: "New Window", accelerator: "CmdOrCtrl+N", click: () => newWindow() }, { role: "close" }].concat(IS_MAC ? [] : [SEP, { label: "Exit", accelerator: "Ctrl+Q", click: () => app.quit() }]) });
+	const M = CFG.menu || [], go = s => { showMain(); const r = front(); if (r) r.win.loadURL(ORIGIN + "/" + s + "/index.html"); };
+	t.push({ label: one, submenu: M.map((m, i) => ({ label: m[1], accelerator: i < 9 ? "CmdOrCtrl+" + (i + 1) : undefined, click: () => go(m[0]) })).concat(M.length ? [SEP, { label: "Open Beside This Window", submenu: M.map((m, i) => ({ label: m[1], accelerator: i < 9 ? "CmdOrCtrl+Alt+" + (i + 1) : undefined, click: () => { showMain(); beside(front(), m[0]); } })) }, { label: "Arrange Windows Side by Side", accelerator: "CmdOrCtrl+Alt+0", click: () => { const l = wins.filter(x => !x.win.isMinimized()); if (l.length) tile(l); } }, c("History", "history", "CmdOrCtrl+Y"), SEP] : [], [c("All " + many, "home", "CmdOrCtrl+L"), c("Find…", "find", "CmdOrCtrl+F"), c("Any One", "random", "CmdOrCtrl+R"), SEP, c("Favourite On / Off", "fav", "CmdOrCtrl+D"), c("Open on mes.fm", "web"), SEP, { label: "New Window", accelerator: "CmdOrCtrl+N", click: () => newWindow() }, { role: "close" }], IS_MAC ? [] : [SEP, { label: "Exit", accelerator: "Ctrl+Q", click: () => app.quit() }]) });
 	t.push({ label: "Edit", submenu: ["undo", "redo", "-", "cut", "copy", "paste", "selectAll"].map(x => x === "-" ? SEP : { role: x }) });
 	t.push({ label: "View", submenu: [c("Bigger Text", "bigger", "CmdOrCtrl+="), c("Smaller Text", "smaller", "CmdOrCtrl+-"), SEP, { label: "Appearance", submenu: [["system", "Same as the Computer"], ["light", "Light"], ["dark", "Dark"]].map(x => ({ label: x[1], type: "radio", checked: S.theme === x[0], click: () => setLook(x[0]) })) }, SEP, { role: "togglefullscreen" }].concat(app.isPackaged ? [] : [{ role: "toggleDevTools" }]) });
 	t.push({ role: "windowMenu" });

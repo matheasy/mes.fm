@@ -1,0 +1,8 @@
+{
+ "id": "math", "appId": "fm.mes.math", "name": "MES Math", "file": "MES-Math", "version": "1.0.0", "web": "https://mes.fm/calculator",
+ "desc": "Calculator, computer algebra, 2D and 3D graphs, derivatives, integrals and matrices that work together, side by side. Works offline.",
+ "category": "public.app-category.education", "msIdentity": "MathEasySolutions.MESMath",
+ "bundle": "math", "docs": "bundle", "noun": "Tool", "plural": "math tools", "types": [],
+ "menu": [["calculator", "Calculator"], ["cas-calculator", "CAS"], ["2d-graphing-calculator", "Graph 2D"], ["3d-graphing-calculator", "Graph 3D"], ["matrix-calculator", "Matrix"], ["derivative-calculator", "Derivative"], ["integral-calculator", "Integral"], ["statistics-calculator", "Statistics"], ["geometry", "Geometry"], ["trigonometry", "Trigonometry"], ["primes", "Primes"], ["shapes-calculator", "Shapes"], ["percentagecalculator", "Percentage"]],
+ "window": {"width": 1280, "height": 860}
+}

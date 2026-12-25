@@ -22,6 +22,10 @@ SITE = ROOT / "mes.fm"
 APPLY = "--apply" in sys.argv
 
 APPS = [
+    dict(id="math", name="MES Math", color="#4347c4", icon="/img/math-app-icon.png", web="/calculator", version="1.0.0", new=True,
+         desc="Calculator, computer algebra, 2D and 3D graphs, derivatives, integrals and matrices in one program, and they work together: send what you typed to a graph, open two tools side by side, one history for all. Steps for equations, derivatives and integrals. Works offline.",
+         mac="/download/math-mac", macIntel="/download/math-mac-intel", win="/download/math-windows",
+         release="https://github.com/matheasy/mes.fm/releases/tag/math-v1.0.0", cat="tools"),
     dict(id="calculators", name="MES Calculators", color="#0f766e", icon="/img/calculators-app-icon.png", web="/calculators", version="1.0.0", new=True,
          desc="68 calculators in one program: everyday math with steps, percentages, tips and loans, grades and GPA, BMI and body fat, due dates, derivatives and integrals, statistics, physics and chemistry. Search (type 15% of 80 and see the answer), favourites, history. Works offline.",
          mac="/download/calculators-mac", macIntel="/download/calculators-mac-intel", win="/download/calculators-windows",

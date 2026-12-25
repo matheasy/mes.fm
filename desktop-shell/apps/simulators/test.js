@@ -1,6 +1,6 @@
 /* node apps/simulators/test.js : the real MES Simulators app in a hidden window */
 const { ok, sleep } = require("../../test/drive.js");
-require("../../test/bundle-test.js")("simulators", ["orbit-simulator", "metric-tensor", "standing-wave-simulator", "gyroscope-simulator"], async (D, go) => {
+require("../../test/bundle-test.js")("simulators", ["orbit-simulator", "metric-tensor", "standing-wave-simulator", "gyroscope-simulator"], async (D, { go }) => {
 	/* 1.0.0 took only plain numbers here: the program's security rule refused the way the page read what was typed */
 	await go("quaternions"); await D.ev("[...document.querySelectorAll('#qn [data-tab],#qn [role=tab],#qn button')].find(b=>/calc/i.test((b.dataset.tab||'')+b.textContent)).click();return 1"); await sleep(500);
 	const type = async (id, t) => { const b = await D.ev("const e=document.getElementById('" + id + "');e.scrollIntoView({block:'center'});e.focus();e.select();return e.offsetParent?1:0"); if (!b) return "box not shown"; await D.cdp("Input.insertText", { text: t }); await sleep(250); return D.ev("const e=document.getElementById('" + id + "');return e.value+(e.classList.contains('is-bad')?' refused':'')"); };

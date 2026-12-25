@@ -10,13 +10,16 @@
 	if (window.MESAppLinks || !/^[a-z0-9-]+$/.test(slug) || window.MESDesktop || window.MESDeskBridge || window.MESBUNDLE || window.Capacitor) return;
 	var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), and = !ios && /Android/.test(ua), win = /Windows/.test(ua), mac = !ios && /Macintosh/.test(ua);
 	var X = window.MESAppLinks = {
-		/* the app for a page: its own app before a bundle, then one that has a link for this device */
-		pick: function (apps, s, os) {
-			var l = Object.keys(apps).map(function (k) { return Object.assign({ key: k }, apps[k]); }).filter(function (a) { return a.pages.indexOf(s) >= 0; });
-			l.sort(function (a, b) { return (a.kind === "bundle") - (b.kind === "bundle"); });
-			for (var i = 0; i < l.length; i++) { var u = X.link(l[i], os); if (u) return { app: l[i], url: u }; }
-			return null;
+		/* the apps for a page that have a link for this device: its own app, then a bundle marked "first" (MES Math), then any other bundle.
+		   "quiet" = pages for which a bundle says nothing, although it holds them (percentagecalculator in MES Math) */
+		all: function (apps, s, os) {
+			var l = Object.keys(apps).map(function (k) { return Object.assign({ key: k }, apps[k]); }).filter(function (a) { return a.pages.indexOf(s) >= 0 && (a.quiet || []).indexOf(s) < 0 && X.link(a, os); });
+			var rank = function (a) { return a.kind !== "bundle" ? 0 : a.first ? 1 : 2; };
+			return l.sort(function (a, b) { return rank(a) - rank(b); }).map(function (a) { return { app: a, url: X.link(a, os) }; });
 		},
+		pick: function (apps, s, os) { return X.all(apps, s, os)[0] || null; },
+		/* the second app of a page: only behind a bundle that goes first ("also in MES Calculators") */
+		second: function (apps, s, os) { var l = X.all(apps, s, os); return l[0] && l[0].app.first && l[1] || null; },
 		link: function (a, os) { var L = a.links; return os === "ios" ? L.ios : os === "android" ? L.android : os === "mac" ? L.macstore || L.mac : os === "win" ? L.msstore || L.win : ""; },
 		/* the words of the computer row: [before the link, the link]; own = the row already names this very app ("Free app:") */
 		words: function (a, os, own) {
@@ -44,13 +47,15 @@
 		".mes-deskcard--here{outline:3px solid #f5b301;outline-offset:3px}";
 
 	/* phone: one centred line */
-	function show(a, url) {
+	function show(a, url, also) {
 		if (busy() || D.querySelector(".mes-getapp")) return;
 		var at = spot(), p = D.createElement("p"); if (!at) return;
 		css(CSS); p.className = "mes-getapp";
 		var l = D.createElement("a"); l.href = url; if (/^https/.test(url)) { l.target = "_blank"; l.rel = "noopener"; }
 		l.textContent = a.kind === "bundle" ? "Get the app: one of " + a.pages.length + " tools in " + a.name + ", free" : "Get the free app: " + a.name;
-		p.appendChild(l); closer(p, a.key); at.parentNode.insertBefore(p, at.nextSibling);
+		p.appendChild(l);
+		if (also) { var m = l.cloneNode(false), t = D.createElement("span"); m.href = also.url; if (/^https/.test(also.url)) { m.target = "_blank"; m.rel = "noopener"; } else { m.removeAttribute("target"); m.removeAttribute("rel"); } m.textContent = also.app.name; t.textContent = "also in "; t.appendChild(m); p.style.flexWrap = "wrap"; p.appendChild(t); }
+		closer(p, a.key); at.parentNode.insertBefore(p, at.nextSibling);
 	}
 
 	/* computer */
@@ -65,7 +70,7 @@
 		});
 		return l;
 	}
-	function deskRow(a) {
+	function deskRow(a, also) {
 		var pill = D.getElementById("mes-apppill") || D.querySelector("#android-testers-banner.mes-apppill"), w;
 		if (pill) {                                                            /* closed by the visitor: leave it closed */
 			if (pill.hidden || !pill.getClientRects().length) return;
@@ -74,7 +79,7 @@
 		}
 		var at = spot(); if (!at || gone(a.key) || slug === "screenshot") return;   /* /screenshot opens with its own download buttons */
 		var p = D.createElement("p"), s = D.createElement("span"); w = X.words(a, os, false);
-		p.className = "mes-getapp mes-getapp--desk"; s.innerHTML = SCREEN; s.appendChild(D.createTextNode(w[0])); p.appendChild(s); p.appendChild(deskLink(a, w[1])); closer(p, a.key);
+		p.className = "mes-getapp mes-getapp--desk"; s.innerHTML = SCREEN; s.appendChild(D.createTextNode(w[0])); p.appendChild(s); p.appendChild(deskLink(a, w[1])); if (also) { var o = D.createElement("span"); o.appendChild(D.createTextNode("also in ")); o.appendChild(deskLink(also.app, also.app.name)); p.appendChild(o); } closer(p, a.key);
 		at.parentNode.insertBefore(p, at.nextSibling);
 	}
 	/* "Mac App" / "Windows App": after the page's iPhone / Android App item (menus and the header row), else above Mobile Apps in every menu */
@@ -89,10 +94,10 @@
 		have.sort(function (x, y) { return y.hasAttribute("data-mandroid") - x.hasAttribute("data-mandroid"); }).forEach(function (li) { var l = li.querySelector("a"); if (l) add(li, l.className.replace(/\bactive-tab\b/, "")); });
 		Array.prototype.forEach.call(D.querySelectorAll("li.navbar__item > a.navbar__link"), function (l) { if (/(^|mes\.fm)\/mobile-apps(\.html)?\/?$/.test(l.getAttribute("href") || "")) add(l.parentNode, "navbar__link", true); });
 	}
-	X.desk = function (a) { css(CSS); deskRow(a); deskItems(a); };
+	X.desk = function (a, also) { css(CSS); deskRow(a, also); deskItems(a); };
 
 	fetch("/apps/apps.json").then(function (r) { return r.json(); }).then(function (j) {
-		var r = X.pick(j.apps, slug, os); if (!r) return;
-		if (desk) X.desk(r.app); else if (!gone(r.app.key)) setTimeout(function () { show(r.app, r.url); }, 900);   /* the other notes come first */
+		var r = X.pick(j.apps, slug, os), also = X.second(j.apps, slug, os); if (!r) return;
+		if (desk) X.desk(r.app, also); else if (!gone(r.app.key)) setTimeout(function () { show(r.app, r.url, also); }, 900);   /* the other notes come first */
 	}).catch(function () { /* no list, no line */ });
 })();

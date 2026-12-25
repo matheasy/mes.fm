@@ -63,6 +63,24 @@
 - Play answers: Tools, 13 and up, no data, no ads, health = activity, nutrition, period, sleep, reproductive; trader = yes and health answers confirmed by the owner for this app. Apple: health topics = yes in the age questions, no medical device, no data collected. Microsoft: all age questions No; privacy question must be "Yes" to get the address box, which is required.
 - **After approval:** the same steps as for MES Simulators above, with `"6851895119": "calculators"` in `androidMenu()` and `calculators` in android-testers.js.
 
+## MES Math: decisions (2026-12-24)
+
+- 13 math tools that work together (`app-bundles/math/`): opens on the calculator, tab bar (Calculator, CAS, Graph 2D, Graph 3D, Matrix, More), "Send to" between tools, one shared history, on computers two tools side by side. Percentage Calculator is in "More" only; its page shows its own app and no MES Math line.
+- **Options this bundle added to bundle.json:** `start` (first page), `tabs`, `first` (this app before the other bundles on these pages), `own_first`; app.json `menu` (View menu of the computer program). `tool-extra*.js` in the bundle's folder is packed into every page.
+- Storage: `mm:hist` (history), `mm:vars` (letters of the calculator), `mm:histopen`; per window (session) `mm:in`, `mm:calc`, `mm:keep:<slug>`. Windows tell each other through the BroadcastChannel `mm`.
+- The hooks for sending (`MMGraph`, `MMCas`, `MMKeep`) are put into the packed pages by `patches.py`, the website has none; the build stops when a page changed so much that a patch no longer fits.
+- Tests: `test-math.mjs` (sending between notations), `test-app.mjs` (the app as a user sees it, also the contrast of the history), `desktop-shell/apps/math/test.js`.
+- Traps: the site's reset paints **every div and span `#333`**, in dark mode too, so an own panel needs `:is(div,ul,li){color:inherit}`; the history was nearly unreadable. The strip under a tab bar needs the bar's colour from the native side (`look({dark, tabs})`). The graph pages have their own Fill window (`gc-win` / `g3-win`), mirrored as `html.ba-own` so Back and turning the phone know about it. Several equations in the CAS preview need a LaTeX environment, else they run together (`patches.py`; the website's four CAS pages still show it).
+- Two checks at once are fine, four are not: `check.mjs` then runs into its 80 s limit.
+
+## MES Math: ids and store state (2026-12-24)
+
+- App Store 6851929877 ("MES Math: Graphing Calculator", iPhone, iPad and Mac): 1.0 (build 1) and Mac 1.0.0 waiting for review, automatic release. Microsoft 9N22HSDSNM8R: 1.0.0 in certification. GitHub release `math-v1.0.0` published.
+- **Google Play: not created.** "You've reached your weekly limit for creating new apps. Try again next week." Ready: `math-app/android` (`./gradlew bundleRelease`, version code 1), `math-app/store/android`, texts in `desktop-shell/apps/math/store/listing.json`. Answers confirmed by the owner for this app: trader = yes, no data, no ads, no health features, 13 and up, rated for everyone. Category Education, closed testing (Alpha) with mes-android-testers, "Don't label assets".
+- **Google Play refused MES Calculators on 2026-12-24:** its health answers need an organization account ("Some types of apps can only be distributed by organizations"). MES Math declares no health features.
+- Microsoft: "No" to the personal information question leaves Properties incomplete for a runFullTrust package, so it is "Yes" + privacy address, as for every MES program.
+- **After approval:** the same steps as for MES Simulators above, with `"6851929877": "math"` in `androidMenu()` and `math` in android-testers.js.
+
 ## Traps
 
 - `add_tool_page_controls.py` lightened every coloured variable for dark mode, also near-black picture backgrounds (`--xx-bg:#05070d` became bright blue). Fixed 2026-12-24 (`SURFACE_VAR`) and applied to the simulators only: `python3 add_tool_page_controls.py --apply` does the other ~35 pages.

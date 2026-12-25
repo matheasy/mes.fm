@@ -14,7 +14,7 @@ const size = f => { const b = fs.readFileSync(f); return b.toString("latin1", 1,
 	const D = await start("photo", { dir, files: [a], env: { MES_DESK_SAVE: out, MES_DESK_PDF: path.join(dir, "p.pdf") } }), name = "PE.doc&&PE.doc.name", rep = () => D.ev("const r=MESDesk.report();return [r.name,r.path,r.dirty]");
 	const open = async (p, n) => { D.second([p]); await D.until("MESDesk.report().name===" + JSON.stringify(n), n + " opens"); };
 	try {
-		await D.until("PE.doc && PE.doc.w===400", "the picture given at launch");
+		await D.until("PE.doc && PE.doc.w===400", "the picture given at launch"); await D.until("MESDesk.report().path", "its file is linked");   /* a few ms after the picture shows */
 		ok(JSON.stringify(await rep()) === JSON.stringify(["Beach.png", a, false]), "it belongs to its file and is not changed", await rep());
 		ok(await D.ev("const r=document.getElementById('pe').getBoundingClientRect();return r.width===innerWidth&&r.height===innerHeight"), "the editor fills the window");
 		ok(await D.ev("return ['pe-menubar','pe-winbtn','pe-fsbtn','pe-projst'].every(i=>!document.getElementById(i).getClientRects().length) && !document.querySelector('.tu-seo') && !document.querySelector('[role=switch]:not([hidden])')"), "no web-only buttons");

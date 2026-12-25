@@ -212,7 +212,7 @@
 				if (my !== pseq) return;
 				if (!r.ok) { prev.className = 'cs-preview is-err'; prev.textContent = r.error; return; }
 				if (r.empty || !r.latex) { prev.className = 'cs-preview is-dim'; prev.innerHTML = ''; return; }
-				prev.className = 'cs-preview'; prev.innerHTML = '<span class="cs-preview__lbl">I read</span>' + m((cfg.previewPrefix ? cfg.previewPrefix(r) : '') + r.latex);
+				prev.className = 'cs-preview'; prev.innerHTML = '<span class="cs-preview__lbl">I read</span>' + m((cfg.previewPrefix ? cfg.previewPrefix(r) : '') + (r.multi ? '\\begin{gathered}' + r.latex + '\\end{gathered}' : r.latex));
 				typeset(prev);
 			}, function () {});
 		}

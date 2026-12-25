@@ -24,8 +24,8 @@ import com.getcapacitor.BridgeActivity;
  * the strip under the clock has the app's bar colour, the one under the buttons the page's colour.
  */
 public class MainActivity extends BridgeActivity {
-    private boolean immersive = false, dark = false;
-    private int top = 0;
+    private boolean immersive = false, dark = false, tabs = false;
+    private int top = 0, foot = 0;
     private View box;
 
     @Override
@@ -37,7 +37,7 @@ public class MainActivity extends BridgeActivity {
         box.setBackground(new Strips());
         ViewCompat.setOnApplyWindowInsetsListener(box, (v, in) -> {
             Insets b = in.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout()), k = in.getInsets(WindowInsetsCompat.Type.ime());
-            top = b.top;
+            top = b.top; foot = b.bottom;
             v.setPadding(b.left, b.top, b.right, Math.max(b.bottom, k.bottom));
             v.invalidate();
             return WindowInsetsCompat.CONSUMED;
@@ -63,14 +63,14 @@ public class MainActivity extends BridgeActivity {
 
     void immersive(boolean on) { immersive = on; bars(); }
 
-    void look(boolean d) { dark = d; bars(); }
+    void look(boolean d, boolean t) { dark = d; tabs = t; bars(); }
 
     private void bars() {
         WindowInsetsControllerCompat c = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
         c.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
         if (immersive) c.hide(WindowInsetsCompat.Type.systemBars()); else c.show(WindowInsetsCompat.Type.systemBars());
         c.setAppearanceLightStatusBars(false);
-        c.setAppearanceLightNavigationBars(!dark && !immersive);
+        c.setAppearanceLightNavigationBars(!dark && !immersive && !tabs);
         if (box != null) box.invalidate();
     }
 
@@ -78,7 +78,7 @@ public class MainActivity extends BridgeActivity {
         private final Paint p = new Paint();
         @Override public void draw(Canvas c) {
             c.drawColor(immersive ? 0xFF05070D : dark ? 0xFF16191D : 0xFFFFFFFF);
-            if (!immersive) { p.setColor(dark ? 0xFF{{BARD}} : 0xFF{{BAR}}); c.drawRect(0, 0, getBounds().right, top, p); }
+            if (!immersive) { p.setColor(dark ? 0xFF{{BARD}} : 0xFF{{BAR}}); c.drawRect(0, 0, getBounds().right, top, p); if (tabs) c.drawRect(0, getBounds().bottom - foot, getBounds().right, getBounds().bottom, p); }
         }
         @Override public void setAlpha(int a) { }
         @Override public void setColorFilter(ColorFilter f) { }

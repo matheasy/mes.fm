@@ -119,6 +119,10 @@ def build():
         c = json.loads(f.read_text(encoding="utf-8"))
         a = apps.setdefault(c["key"], dict(name=c["name"], kind="bundle", id=c["id"], pages=[], ids={}, links={}, state={}))
         a["kind"], a["pages"] = "bundle", [s for g in c["groups"] for s in g["tools"]]
+        if c.get("first"):   # MES Math: closer to its pages than the bundle that holds everything
+            a["first"] = True
+        if c.get("own_first"):   # pages of this bundle whose own app is the one to show, with no line for the bundle
+            a["quiet"] = c["own_first"]
         if a["id"] != c["id"]:
             say("%s: id %s, but %s in %s" % (c["key"], a["id"], c["id"], f.relative_to(ROOT)))
     for k, a in apps.items():

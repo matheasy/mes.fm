@@ -1,0 +1,52 @@
+{
+ "name": "MES Math",
+ "sizes": [
+  "ipad13"
+ ],
+ "style": {
+  "bg": "grad",
+  "frame": "tablet",
+  "autoBrand": false,
+  "brand": "#4347c4",
+  "bold": 800,
+  "statusBar": false
+ },
+ "slides": [
+  {
+   "file": "raw/ipad-1.png",
+   "head": "A calculator that does more",
+   "sub": "Letters get sliders",
+   "layout": "top"
+  },
+  {
+   "file": "raw/ipad-2.png",
+   "head": "Send it to a graph",
+   "sub": "Zeros, peaks and crossings marked",
+   "layout": "top"
+  },
+  {
+   "file": "raw/ipad-3.png",
+   "head": "Every step explained",
+   "sub": "Derivatives, integrals, equations",
+   "layout": "top"
+  },
+  {
+   "file": "raw/ipad-4.png",
+   "head": "Turn surfaces in 3D",
+   "sub": "Drag to rotate, pinch to zoom",
+   "layout": "top"
+  },
+  {
+   "file": "raw/ipad-5.png",
+   "head": "One history for all tools",
+   "sub": "Tap a line to open it again",
+   "layout": "top"
+  },
+  {
+   "file": "raw/ipad-6.png",
+   "head": "Matrices, statistics, geometry",
+   "sub": "13 tools, offline, no ads",
+   "layout": "top"
+  }
+ ]
+}

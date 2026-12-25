@@ -1,0 +1,11 @@
+{
+ "brand": "#4347c4",
+ "shots": [
+  {"slug": "calculator", "head": "A calculator that does more", "sub": "Letters get sliders", "js": "const i=document.querySelector('#mc-expr');i.value='x^2 - 5x + 6';i.dispatchEvent(new Event('input',{bubbles:true}));scrollTo(0,0)"},
+  {"slug": "2d-graphing-calculator", "head": "Send it to a graph", "sub": "Zeros, peaks and crossings marked", "dark": true, "js": "MMGraph.add(['y = x^2 - 4','y = 3sin(x)']);scrollTo(0,0)"},
+  {"slug": "derivative-calculator", "head": "Every step explained", "sub": "Derivatives, integrals, equations", "js": "MMCas.set('x^2 sin(x)',{});MMCas.run();for(let i=0;i<100&&!document.querySelector('#cs-out .cs-result');i++)await new Promise(r=>setTimeout(r,250));await new Promise(r=>setTimeout(r,500));document.querySelector('#cs-out').scrollIntoView();scrollBy(0,-70)"},
+  {"slug": "3d-graphing-calculator", "head": "Turn surfaces in 3D", "sub": "Drag to rotate, pinch to zoom", "js": "MMGraph.add(['z = 3 sin(x) cos(y)']);scrollTo(0,0)"},
+  {"slug": "calculator", "head": "One history for all tools", "sub": "Tap a line to open it again", "dark": true, "js": "const a=[['calculator','x^2 - 5x + 6','2'],['2d-graphing-calculator','y = 3sin(x)',''],['derivative-calculator','x^2 sin(x)','x^2 cos(x) + 2x sin(x)'],['matrix-calculator','Inverse,  A = [1 2; 3 4]','[-2 1; 1.5 -0.5]'],['cas-calculator','x^3 - 6x^2 + 11x - 6 = 0','x = 1, x = 2, x = 3'],['integral-calculator','x e^x','(x - 1) e^x + C'],['3d-graphing-calculator','z = x^2 - y^2',''],['statistics-calculator','Describe: 3, 5, 7, 11','Mean = 6.5']];localStorage.setItem('mm:hist',JSON.stringify(a.map((x,i)=>({s:x[0],q:x[1],r:x[2],id:'h'+i,t:Date.now()-i*9e5}))));document.getElementById('mm-btn').click()"},
+  {"slug": "matrix-calculator", "head": "Matrices, statistics, geometry", "sub": "13 tools, offline, no ads", "js": "scrollTo(0,0)"}
+ ]
+}

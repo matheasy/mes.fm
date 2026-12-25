@@ -1,0 +1,18 @@
+{
+  "appId": "fm.mes.math",
+  "appName": "MES Math",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#2f3391"
+  },
+  "android": {
+    "backgroundColor": "#2f3391"
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "disable",
+      "style": "DARK"
+    }
+  }
+}
