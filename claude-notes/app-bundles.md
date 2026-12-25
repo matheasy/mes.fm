@@ -93,6 +93,8 @@
 - Poker is play chips only. Declared: infrequent simulated gambling, mild cartoon violence (dogfights).
 - Accepted check faults (`check-ok.json`): the unused radar canvas `cs-dfc` of the flight simulator; click test sideways (its "picture" is only the chart, the click box is big); the small second line in the green HIT button; tic-tac-toe's empty board counts as an empty picture on computers.
 - The first uploads (iPhone build 1, Mac 1.0.0, GitHub `games-v1.0.0`) had no dice; build 2 / 1.0.1 has them. The store texts say "15 games" and name the dice extra, so the pictures stayed.
+- **Ids and state** (2026-12-25): App Store 6851986903 ("MES Games: Chess, Cards & Pool", iPhone + iPad + Mac, SKU mes-games), GitHub release `games-v1.0.1`, Google Play and Microsoft not created (limits; texts in `desktop-shell/apps/games/store/listing.json`, pictures there and in `games-app/store/android`). The owner confirmed the store answers for this app on 2026-12-24: trader, no data, no ads or purchases, standard encryption, infrequent simulated gambling and cartoon violence, 13 and up. Apple rates it 12+.
+- **Recording for Apple (guideline 2.1):** `desktop-shell/apps/games/record.js` films the Mac program, `node app-bundles/asc-attach.mjs <App Store id> IOS|MAC_OS <file.mp4>` puts a file into the review details (works for every app). `apps/games/play.js` plays seven board and card games in the built program and checks that each goes on after leaving.
 - `shots.mjs <key> --captions` makes only the captions again. The raw pictures need about 2 minutes (3D without a graphics chip); at a busy moment the caption step failed once and simply worked the second time.
 
 ## Traps
