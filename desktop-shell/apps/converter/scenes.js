@@ -1,0 +1,9 @@
+/* the store pictures: real files, really converted when the picture is taken (demo files: converter-app/store/demo/make.sh) */
+const fs = require("fs"), os = require("os"), path = require("path"), demo = n => "../../../../../converter-app/store/demo/" + n, X = "MESConvert"; process.env.MES_DESK_DIR = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "conv-shots-")), "Converted"); fs.mkdirSync(process.env.MES_DESK_DIR, { recursive: true });
+const PICS = ["Lake at sunrise.heic", "Beach at sunset.heic", "Autumn road.tif", "Camping under the stars.png"], MIX = ["Lake at sunrise.heic", "Autumn road.tif", "Road trip.mov", "Old family film.wmv", "Guitar evening.wav", "Trip.7z"];
+const ready = async (D, n) => D.until(`${X}.items().length===${n}&&!${X}.busy()`, "the files", 40000), set = (D, o) => D.ev(`const o=${JSON.stringify(o)};for(const k in o)Object.assign(${X}.S[k],o[k]);${X}.options();return 1`), run = async D => { await D.ev(`${X}.run();return 1`); await new Promise(r => setTimeout(r, 300)); await D.until(`!${X}.running()`, "the work", 60000); };
+module.exports = [
+	{ files: MIX.map(demo), run: async (D, sleep) => { await ready(D, 6); await set(D, { picture: { act: "convert", to: "jpg", q: 90 }, video: { act: "convert", to: "mp4", quality: "balanced" }, sound: { act: "convert", to: "mp3" } }); await run(D); await D.ev(X + ".tab('picture');return 1"); await sleep(400); } },
+	{ files: PICS.map(demo), dark: true, run: async (D, sleep) => { await ready(D, 4); await set(D, { picture: { act: "shrink", level: "balanced", keepf: "jpg" } }); await run(D); await D.ev("document.querySelector('[data-a=cmp]').click();return 1"); await D.until("document.querySelector('.cv-cmp')", "Compare"); await sleep(500); } },
+	{ files: ["Road trip.mov", "Old family film.wmv"].map(demo), dark: true, run: async (D, sleep) => { await ready(D, 2); await set(D, { video: { act: "shrink", level: "balanced", mb: 0 } }); await run(D); await sleep(400); } }
+];

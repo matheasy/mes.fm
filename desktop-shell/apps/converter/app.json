@@ -1,0 +1,21 @@
+{
+ "id": "converter", "appId": "fm.mes.converter", "name": "MES Converter", "file": "MES-Converter", "version": "1.0.0", "web": "https://mes.fm/all",
+ "desc": "Convert and shrink pictures, videos, sound and files, many at once, on your own computer. Nothing is uploaded.",
+ "category": "public.app-category.utilities", "msIdentity": "MathEasySolutions.MESConverter",
+ "plural": "files", "docs": "library", "defExt": "zip", "writes": [], "exactSave": true, "anyFile": true, "bigFiles": true, "steady": true, "print": false,
+ "about": "Your files stay on this computer.\nThis software uses libraries from the FFmpeg project under the LGPLv2.1. All licences: Help > Licences",
+ "types": [
+  {"name": "Picture", "exts": ["jpg", "jpeg", "png", "webp", "gif", "bmp", "avif", "heic", "heif", "tif", "tiff", "svg", "ico", "psd", "tga", "jp2"], "uti": ["public.image"], "role": "Viewer"},
+  {"name": "Video", "exts": ["mp4", "m4v", "mov", "webm", "mkv", "avi", "wmv", "flv", "mpg", "mpeg", "vob", "ts", "mts", "m2ts", "3gp", "ogv"], "uti": ["public.movie"], "role": "Viewer"},
+  {"name": "Sound", "exts": ["mp3", "m4a", "aac", "wav", "ogg", "oga", "opus", "flac", "aif", "aiff", "wma", "amr", "ac3"], "uti": ["public.audio"], "role": "Viewer"},
+  {"name": "PDF", "exts": ["pdf"], "uti": ["com.adobe.pdf"], "role": "Viewer"},
+  {"name": "Archive", "exts": ["zip", "7z", "rar", "tar", "gz", "tgz", "bz2", "xz"], "uti": ["public.archive"], "role": "Viewer"}
+ ],
+ "window": {"width": 1180, "height": 800},
+ "openLabel": "Add Files…", "openName": "Pictures, videos, sound, PDFs, archives", "saveLabel": "Convert", "saveAsLabel": "Choose the Folder for Results…",
+ "menu": {
+  "file": [{"label": "Show the Results in Their Folder", "cmd": "show", "key": "CmdOrCtrl+R"}, "-", {"label": "Clear the List", "cmd": "clear", "key": "CmdOrCtrl+K"}],
+  "more": [{"label": "Convert", "items": [{"label": "Start", "cmd": "go", "key": "CmdOrCtrl+Return"}, {"label": "Stop", "cmd": "stop", "key": "CmdOrCtrl+."}, "-", {"label": "Pictures", "cmd": "tab-picture"}, {"label": "Videos", "cmd": "tab-video"}, {"label": "Sound", "cmd": "tab-sound"}, {"label": "PDFs", "cmd": "tab-pdf"}]}],
+  "help": [{"label": "Licences", "cmd": "licences", "always": true}, {"label": "Converters on mes.fm", "url": "https://mes.fm/image-converter"}, {"label": "More MES Apps", "url": "https://mes.fm/all"}]
+ }
+}

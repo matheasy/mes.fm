@@ -22,6 +22,10 @@ SITE = ROOT / "mes.fm"
 APPLY = "--apply" in sys.argv
 
 APPS = [
+    dict(id="converter", name="MES Converter", color="#0b6e66", icon="/img/converter-app-icon.png", web="/image-converter", version="1.0.0", new=True,
+         desc="Convert and shrink pictures, videos, sound, PDFs and archives in one program: drop a hundred files or a whole folder on it, choose what they shall become, and the results go into your folder. HEIC to JPG, MKV and WMV to MP4, WMA to MP3, 7z and RAR unpacked, sizes before and after. Works offline, nothing is uploaded.",
+         mac="/download/converter-mac", macIntel="/download/converter-mac-intel", win="/download/converter-windows",
+         release="https://github.com/matheasy/mes.fm/releases/tag/converter-v1.0.0", cat="tools"),
     dict(id="tools", name="MES Tools", color="#c2410c", icon="/img/tools-app-icon.png", web="/tools", version="1.0.1", new=True,
          desc="32 everyday tools in one program: dictionary, translate, text out of pictures, symbols and emoji, LaTeX, fonts, photo data, 3D photos, file and link checks, who owns a website, ping, clocks and time zones, plant care, practice tests and more. Drop a picture or paste a text and it asks what you want to do with it.",
          mac="/download/tools-mac", macIntel="/download/tools-mac-intel", win="/download/tools-windows",

@@ -1,0 +1,12 @@
+{
+  "appId": "fm.mes.converter",
+  "appName": "MES Converter",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#121716"
+  },
+  "android": {
+    "backgroundColor": "#121716"
+  }
+}

@@ -1,0 +1,40 @@
+{
+ "name": "MES Converter",
+ "sizes": [
+  "ipad13"
+ ],
+ "style": {
+  "bg": "grad",
+  "frame": "tablet",
+  "autoBrand": false,
+  "brand": "#0b6e66",
+  "bold": 800,
+  "statusBar": false
+ },
+ "slides": [
+  {
+   "file": "raw/ipad-1.png",
+   "head": "Convert anything, many at once",
+   "sub": "Pictures, videos, sound, archives",
+   "layout": "top"
+  },
+  {
+   "file": "raw/ipad-2.png",
+   "head": "Pick the format you need",
+   "sub": "JPG, PNG, WebP, AVIF, PDF and more",
+   "layout": "top"
+  },
+  {
+   "file": "raw/ipad-3.png",
+   "head": "Compare before and after",
+   "sub": "See what a smaller file looks like",
+   "layout": "top"
+  },
+  {
+   "file": "raw/ipad-4.png",
+   "head": "Make videos smaller",
+   "sub": "Everything stays on your device",
+   "layout": "top"
+  }
+ ]
+}
