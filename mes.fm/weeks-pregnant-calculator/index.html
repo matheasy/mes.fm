@@ -219,6 +219,8 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 	.tu-btn {cursor:pointer;padding:0.5em 0.95em;border-radius:0.35em;border:0.125em solid var(--accent);background:#fff;color:var(--accent);font-size:0.9em;line-height:1.1;}
 	.tu-btn:hover {background:var(--accent);color:#fff;}
 	.tu-btn--primary {background:var(--accent);color:#fff;}
+	.tu a.tu-btn--primary, .tu a.tu-btn--primary:hover {color:#fff;}   /* a link styled as the main button: ".tu a" made it accent on accent */
+	body.dark-mode .tu a.tu-btn--primary, body.dark-mode .tu a.tu-btn--primary:hover {color:#0b1416;}
 	.tu-btn--primary:hover {background:var(--accent-dark);border-color:var(--accent-dark);}
 	.tu-btn--ghost {border-color:#c3c9d2;color:#555;}
 	.tu-btn--ghost:hover {background:#eef1f5;color:#222;border-color:#c3c9d2;}
@@ -366,6 +368,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#cy [hidden] {display:none !important;}   /* .tu-row is display:flex, which beat the hidden attribute (the IVF and scan rows showed on the due date page) */
 
 	#cy .tu-card > .tu-row + .tu-row, #cy .tu-card > .tu-row + .tu-field {margin-top:1em;}
+	body.dark-mode #cy .cy-d.peak {color:#06210f;}
 
 
 	@media print {
@@ -709,7 +712,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
                             <div class="page-content" role="main">                                    <div class="color-box"></div>
                                     <h1 class="page-title">How Many Weeks Pregnant Am I? Week-by-Week Calculator</h1>                                        <p class="page-description">Free weeks pregnant calculator: see how many weeks and days pregnant you are today, your trimester, due date and days to go, plus a week-by-week table with start dates and baby size. From your last period, conception, IVF or ultrasound. Private.</p>                                    	<div id="main-content" data-tool data-text-scale>
 	<div class="tu cy" id="cy" data-views="weeks">
-		<p class="tu-note cy-private">&#128274; Private by design: your dates are saved only in this browser (never uploaded, no account) and are shared by the three calculators below.</p>
+		<p class="tu-note cy-private">&#128274; Private by design: your dates are saved only in this browser (never uploaded, no account) and are shared by the calculators below.</p>
 		<nav class="cy-tabs" aria-label="Calculators"><a href="/ovulation-calculator" data-tab="ov">Ovulation</a><a href="/period-calculator" data-tab="per">Period &amp; cycle</a><a href="/pregnancy-test-calculator" data-tab="dpo">When to test</a><a href="/due-date-calculator" data-tab="due">Due date</a><a href="/weeks-pregnant-calculator" data-tab="weeks">Weeks pregnant</a><a href="/conception-date-calculator" data-tab="conc">Conception date</a></nav>
 
 		<!-- ===== inputs: ovulation + period ===== -->

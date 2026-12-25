@@ -13,3 +13,6 @@
 	body.dark-mode #hr .hr-gl {stroke:#3f464f;} body.dark-mode #hr .hr-ct, body.dark-mode #hr .hr-small {fill:#a0a8b3;color:#a0a8b3;} body.dark-mode #hr .hr-bpm, body.dark-mode #hr .hr-pint {fill:#e8e8e8;} body.dark-mode #hr .hr-pin, body.dark-mode #hr .hr-ageline {stroke:#e8e8e8;}
 	body.dark-mode #hr #hr-table tr.is-on td, body.dark-mode #hr #hr-cmp tr.is-on td {background:rgba(255,255,255,0.1);color:#fff;}
 	@media print {.tu .hr-btns, .tu #hr-setup {display:none;}}
+	.tu .hr-zb.hr-z1, .tu .hr-zb.hr-z2, .tu .hr-zb.hr-z3, .tu .hr-zb.hr-z4, body.dark-mode #hr .hr-zb.hr-z1, body.dark-mode #hr .hr-zb.hr-z2, body.dark-mode #hr .hr-zb.hr-z3, body.dark-mode #hr .hr-zb.hr-z4 {color:#1b1b1b;}
+	.tu .hr-zl {paint-order:stroke;stroke:rgba(0,0,0,0.45);stroke-width:2.5px;}
+	body.dark-mode #hr .hr-zb.hr-z1 {background:#9bb7c9;}

@@ -71,7 +71,7 @@
 		var every = Math.ceil((bins.length + 1) / 9);
 		s += '<line class="sc-ax" x1="' + L + '" y1="' + B + '" x2="' + R + '" y2="' + B + '"/>';
 		for (var i = 0; i <= bins.length; i += every) { var v = i < bins.length ? bins[i].lo : bins[bins.length - 1].hi, x = X(v); s += '<line class="sc-ax" x1="' + x.toFixed(1) + '" y1="' + B + '" x2="' + x.toFixed(1) + '" y2="' + (B + 5) + '"/><text class="sc-tx" x="' + x.toFixed(1) + '" y="' + (B + 18) + '" text-anchor="middle">' + esc(tk(v)) + "</text>"; }
-		s += '<text class="sc-tx sc-tx--s" x="' + L + '" y="' + (H - 6) + '">Each bar counts the values from its left edge up to (not including) its right edge; the last bar includes its right edge.</text>';
+		s += '<text class="sc-tx sc-tx--s" x="' + L + '" y="' + (H - 6) + '">Each bar: from its left edge up to, not including, its right edge.</text>';
 		return { svg: s + "</svg>", h: h };
 	}
 	function dotSvg(sorted) {

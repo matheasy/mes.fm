@@ -219,6 +219,8 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 	.tu-btn {cursor:pointer;padding:0.5em 0.95em;border-radius:0.35em;border:0.125em solid var(--accent);background:#fff;color:var(--accent);font-size:0.9em;line-height:1.1;}
 	.tu-btn:hover {background:var(--accent);color:#fff;}
 	.tu-btn--primary {background:var(--accent);color:#fff;}
+	.tu a.tu-btn--primary, .tu a.tu-btn--primary:hover {color:#fff;}   /* a link styled as the main button: ".tu a" made it accent on accent */
+	body.dark-mode .tu a.tu-btn--primary, body.dark-mode .tu a.tu-btn--primary:hover {color:#0b1416;}
 	.tu-btn--primary:hover {background:var(--accent-dark);border-color:var(--accent-dark);}
 	.tu-btn--ghost {border-color:#c3c9d2;color:#555;}
 	.tu-btn--ghost:hover {background:#eef1f5;color:#222;border-color:#c3c9d2;}
@@ -320,6 +322,9 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	body.dark-mode #hr .hr-gl {stroke:#3f464f;} body.dark-mode #hr .hr-ct, body.dark-mode #hr .hr-small {fill:#a0a8b3;color:#a0a8b3;} body.dark-mode #hr .hr-bpm, body.dark-mode #hr .hr-pint {fill:#e8e8e8;} body.dark-mode #hr .hr-pin, body.dark-mode #hr .hr-ageline {stroke:#e8e8e8;}
 	body.dark-mode #hr #hr-table tr.is-on td, body.dark-mode #hr #hr-cmp tr.is-on td {background:rgba(255,255,255,0.1);color:#fff;}
 	@media print {.tu .hr-btns, .tu #hr-setup {display:none;}}
+	.tu .hr-zb.hr-z1, .tu .hr-zb.hr-z2, .tu .hr-zb.hr-z3, .tu .hr-zb.hr-z4, body.dark-mode #hr .hr-zb.hr-z1, body.dark-mode #hr .hr-zb.hr-z2, body.dark-mode #hr .hr-zb.hr-z3, body.dark-mode #hr .hr-zb.hr-z4 {color:#1b1b1b;}
+	.tu .hr-zl {paint-order:stroke;stroke:rgba(0,0,0,0.45);stroke-width:2.5px;}
+	body.dark-mode #hr .hr-zb.hr-z1 {background:#9bb7c9;}
 
 
 	@media print {
@@ -455,6 +460,8 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .tu .hr-pint{fill:#d1d6dc}
 	body.dark-mode .tu .hr-ageline{stroke:#394a60}
 	body.dark-mode .tu #hr-table tr.is-on td,body.dark-mode .tu #hr-cmp tr.is-on td{background:#2b1815}
+	body.dark-mode .tu .hr-zb.hr-z1,body.dark-mode .tu .hr-zb.hr-z2,body.dark-mode .tu .hr-zb.hr-z3,body.dark-mode .tu .hr-zb.hr-z4{color:#e4e4e4}
+	body.dark-mode .tu .hr-zl{stroke:rgba(76,76,76,0.45)}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />

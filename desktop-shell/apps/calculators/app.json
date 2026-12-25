@@ -1,0 +1,7 @@
+{
+ "id": "calculators", "appId": "fm.mes.calculators", "name": "MES Calculators", "file": "MES-Calculators", "version": "1.0.0", "web": "https://mes.fm/calculators",
+ "desc": "68 calculators in one app: everyday sums, school grades, money, algebra and calculus, geometry, fitness, pregnancy and physics. Works offline.",
+ "category": "public.app-category.utilities", "msIdentity": "MathEasySolutions.MESCalculators",
+ "bundle": "calculators", "docs": "bundle", "noun": "Calculator", "plural": "calculators", "types": [],
+ "window": {"width": 1280, "height": 860}
+}

@@ -73,7 +73,7 @@
 },
 "/baby-feeding-log":{
 "added":"2026-10-14",
-"updated":"2026-10-17",
+"updated":"2026-12-24",
 "type":"Calculator"
 },
 "/baby-growth-percentile-calculator":{
@@ -88,7 +88,7 @@
 },
 "/bending-stress-calculator":{
 "added":"2026-10-29",
-"updated":"2026-11-18",
+"updated":"2026-12-24",
 "type":"Calculator"
 },
 "/bible":{
@@ -123,22 +123,22 @@
 },
 "/bmi-calculator-kids":{
 "added":"2026-10-27",
-"updated":"2026-12-04",
+"updated":"2026-12-24",
 "type":"Calculator"
 },
 "/bmicalculator":{
 "added":"2026-09-01",
-"updated":"2026-12-21",
+"updated":"2026-12-24",
 "type":"Calculator"
 },
 "/bmr-calculator":{
 "added":"2026-10-14",
-"updated":"2026-12-18",
+"updated":"2026-12-24",
 "type":"Calculator"
 },
 "/body-fat-calculator":{
 "added":"2026-10-14",
-"updated":"2026-12-06",
+"updated":"2026-12-24",
 "type":"Calculator"
 },
 "/body-surface-area-calculator":{
@@ -233,7 +233,7 @@
 },
 "/conception-date-calculator":{
 "added":"2026-10-14",
-"updated":"2026-10-18",
+"updated":"2026-12-24",
 "type":"Calculator"
 },
 "/connect-four":{
@@ -243,7 +243,7 @@
 },
 "/contraction-timer":{
 "added":"2026-10-14",
-"updated":"2026-10-17",
+"updated":"2026-12-24",
 "type":"Calculator"
 },
 "/convert-video":{
@@ -358,7 +358,7 @@
 },
 "/due-date-calculator":{
 "added":"2026-10-14",
-"updated":"2026-10-18",
+"updated":"2026-12-24",
 "type":"Calculator"
 },
 "/dyeburst":{
@@ -548,7 +548,7 @@
 },
 "/heart-rate-zone-calculator":{
 "added":"2026-10-14",
-"updated":"2026-12-18",
+"updated":"2026-12-24",
 "type":"Calculator"
 },
 "/heart-simulator":{
@@ -728,7 +728,7 @@
 },
 "/materials":{
 "added":"2026-10-20",
-"updated":"2026-11-18",
+"updated":"2026-12-24",
 "type":"Collection"
 },
 "/matrix-calculator":{
@@ -848,7 +848,7 @@
 },
 "/ovulation-calculator":{
 "added":"2026-10-14",
-"updated":"2026-10-18",
+"updated":"2026-12-24",
 "type":"Calculator"
 },
 "/pace-calculator":{
@@ -893,7 +893,7 @@
 },
 "/period-calculator":{
 "added":"2026-10-14",
-"updated":"2026-10-18",
+"updated":"2026-12-24",
 "type":"Calculator"
 },
 "/pet-lookalike":{
@@ -953,7 +953,7 @@
 },
 "/pregnancy-test-calculator":{
 "added":"2026-10-14",
-"updated":"2026-10-18",
+"updated":"2026-12-24",
 "type":"Calculator"
 },
 "/premier-league-picks":{
@@ -1053,7 +1053,7 @@
 },
 "/reynolds-number-calculator":{
 "added":"2026-10-09",
-"updated":"2026-12-04",
+"updated":"2026-12-24",
 "type":"Calculator"
 },
 "/scan":{
@@ -1108,7 +1108,7 @@
 },
 "/shear-stress-calculator":{
 "added":"2026-10-20",
-"updated":"2026-11-18",
+"updated":"2026-12-24",
 "type":"Calculator"
 },
 "/signals":{
@@ -1183,7 +1183,7 @@
 },
 "/statistics-calculator":{
 "added":"2026-10-23",
-"updated":"2026-12-04",
+"updated":"2026-12-24",
 "type":"Calculator"
 },
 "/stats":{
@@ -1218,7 +1218,7 @@
 },
 "/tdee-calculator":{
 "added":"2026-10-14",
-"updated":"2026-12-18",
+"updated":"2026-12-24",
 "type":"Calculator"
 },
 "/tensile-test-simulator":{
@@ -1263,7 +1263,7 @@
 },
 "/tip-calculator":{
 "added":"2026-10-23",
-"updated":"2026-12-04",
+"updated":"2026-12-24",
 "type":"Calculator"
 },
 "/tracking":{
@@ -1318,7 +1318,7 @@
 },
 "/vatcalculator":{
 "added":"2026-08-31",
-"updated":"2026-12-21",
+"updated":"2026-12-24",
 "type":"Calculator"
 },
 "/video":{
@@ -1348,7 +1348,7 @@
 },
 "/water-intake-calculator":{
 "added":"2026-10-14",
-"updated":"2026-12-18",
+"updated":"2026-12-24",
 "type":"Calculator"
 },
 "/watermark-remover":{
@@ -1363,7 +1363,7 @@
 },
 "/weeks-pregnant-calculator":{
 "added":"2026-10-14",
-"updated":"2026-10-18",
+"updated":"2026-12-24",
 "type":"Calculator"
 },
 "/weighted-average-calculator":{
@@ -1383,7 +1383,7 @@
 },
 "/youngs-modulus-calculator":{
 "added":"2026-10-20",
-"updated":"2026-11-18",
+"updated":"2026-12-24",
 "type":"Calculator"
 },
 "/youtube-audio":{

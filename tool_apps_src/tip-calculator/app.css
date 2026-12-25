@@ -10,7 +10,7 @@
 	.tu .tp-head .tp-biglab {margin:0;}
 	.tu .tp-head .tu-seg button {min-height:40px;}
 	.tu .tp-money {position:relative;}
-	.tu .tp-money .tp-sym {position:absolute;left:0.55em;top:50%;transform:translateY(-50%);color:#555d6b;font-weight:700;pointer-events:none;font-size:1.6em;}
+	.tu .tp-money .tp-sym {position:absolute;z-index:1;left:0.55em;top:50%;transform:translateY(-50%);color:#555d6b;font-weight:700;pointer-events:none;font-size:1.6em;}
 	.tu .tp-money .tu-input {padding-left:1.6em;}
 	.tu .tp-money--long .tu-input {padding-left:2.6em;}
 	.tu .tp-money--nosym .tu-input {padding-left:0.6em;}

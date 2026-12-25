@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">MES Calculators</string>
+    <string name="title_activity_main">MES Calculators</string>
+    <string name="package_name">fm.mes.calculators</string>
+    <string name="custom_url_scheme">fm.mes.calculators</string>
+</resources>

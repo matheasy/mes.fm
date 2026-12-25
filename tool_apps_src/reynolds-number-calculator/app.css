@@ -1,4 +1,5 @@
-	.re-pair {display:flex;gap:0.4em;} .re-pair .tu-input {flex:1 1 6em;min-width:0;} .re-pair .tu-select {flex:0 0 auto;width:auto;max-width:9em;}
+	#re-v-f, #re-l-f {flex-basis:14em;}   /* arrows + unit list beside the number: room for four digits */
+	.re-pair {display:flex;gap:0.4em;} .re-pair .ns-w {flex:1 1 6em;min-width:0;} .re-pair .tu-input {flex:1 1 6em;min-width:0;} .re-pair .tu-select {flex:0 0 auto;width:auto;max-width:9em;}
 	.re-h {font-size:1.1em;margin:0 0 0.6em;border-bottom:0;padding-bottom:0;}
 	.re-scale-t {font-size:0.8em;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#667;margin-bottom:0.4em;}
 	#re-scale svg {width:100%;height:auto;display:block;}

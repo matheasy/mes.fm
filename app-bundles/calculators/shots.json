@@ -1,0 +1,41 @@
+{
+ "brand": "#0f766e",
+ "shots": [
+  {
+   "slug": "",
+   "head": "68 calculators in one app",
+   "sub": "Offline, no ads, no account",
+   "js": "document.getElementById('ba-qx').click();document.activeElement.blur();scrollTo(0,0)"
+  },
+  {
+   "slug": "calculator",
+   "js": "const i=document.querySelector('#main-content input[type=text]');i.value='15% of 80 + 5^2';i.dispatchEvent(new Event('input',{bubbles:true}));scrollTo(0,0)",
+   "head": "Just type the sum",
+   "sub": "Words, fractions, powers"
+  },
+  {
+   "slug": "mortgagecalculator",
+   "head": "See where the money goes",
+   "sub": "Loans, mortgages, savings"
+  },
+  {
+   "slug": "2d-graphing-calculator",
+   "dark": true,
+   "head": "Graph and solve",
+   "sub": "Algebra, calculus, geometry"
+  },
+  {
+   "slug": "gradecalculator",
+   "head": "Know the mark you need",
+   "sub": "Grades, GPA, averages",
+   "js": "const b=[...document.querySelectorAll('#main-content button')].filter(e=>e.offsetParent).find(e=>e.closest('#gc-examples'));b.click();await new Promise(r=>setTimeout(r,900));const r=[...document.querySelectorAll('#main-content .tu-stat')].find(e=>e.offsetParent);if(r)r.scrollIntoView({block:'center'})"
+  },
+  {
+   "slug": "bmicalculator",
+   "dark": true,
+   "head": "Health and fitness",
+   "sub": "General estimates, kept private",
+   "js": "const b=[...document.querySelectorAll('#main-content button')].filter(e=>e.offsetParent).find(e=>/145 lb/.test(e.textContent));b.click();await new Promise(r=>setTimeout(r,900));const r=[...document.querySelectorAll('#main-content .tu-stat')].find(e=>e.offsetParent);if(r)r.scrollIntoView({block:'center'})"
+  }
+ ]
+}

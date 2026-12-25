@@ -113,3 +113,4 @@ body.dark-mode #bm .bm-yout {fill:#fff;stroke:#1a1a1a;}
 }
 @media (max-width: 300px) { #bm #bm-hero {grid-template-columns:1fr;} }
 	@media (pointer:coarse) {#bm-opttoggle {min-height:36px;padding:0.35em 0.5em;}}
+	@media (max-width:600px) {#bm .tu-row:has(> .tu-field #bm-lb) {flex-wrap:wrap !important;} #bm .tu-field:has(#bm-lb) {flex:1 1 100% !important;} #bm .tu-field:has(#bm-ft), #bm .tu-field:has(#bm-in) {flex:1 1 7em !important;min-width:0;} #bm #bm-ft, #bm #bm-in {min-width:0 !important;}}   /* pounds on their own line, feet and inches beside each other */

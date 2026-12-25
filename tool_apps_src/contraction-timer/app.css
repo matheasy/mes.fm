@@ -1,6 +1,7 @@
 	.ct-main {text-align:center;padding:1.4em 1em;}
 	.ct-status {font-size:1.1em;min-height:1.6em;color:#333;margin-bottom:0.8em;font-weight:600;}
 	.ct-btn {width:min(17em,80vw);height:min(17em,80vw);border-radius:50%;border:0;background:var(--accent);color:#fff;font:inherit;cursor:pointer;box-shadow:0 0.4em 1.2em rgba(0,0,0,0.25);display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:0.2em;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none;}
+	.tu .ct-btn * {color:inherit;}
 	.ct-btn:active {transform:scale(0.98);}
 	.ct-btn.on {background:#1e2733;box-shadow:0 0 0 0.5em rgba(190,24,93,0.25),0 0.4em 1.2em rgba(0,0,0,0.3);animation:ctpulse 1.6s ease-in-out infinite;}
 	@keyframes ctpulse {50% {box-shadow:0 0 0 1em rgba(190,24,93,0.12),0 0.4em 1.2em rgba(0,0,0,0.3);}}

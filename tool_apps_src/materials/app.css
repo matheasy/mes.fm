@@ -34,7 +34,7 @@
 	#mt .mt-r2 {margin-top:0.2em;}
 	#mt .mt-q {flex:1 1 11em;}
 	#mt .mt-qin {display:flex;align-items:stretch;gap:0;min-width:0;}
-	#mt .mt-qin .tu-input {flex:1 1 auto;min-width:0;border-top-right-radius:0;border-bottom-right-radius:0;font-variant-numeric:tabular-nums;}
+	#mt .mt-qin .tu-input {flex:1 1 auto;min-width:0;padding-left:0.45em;padding-right:0.3em;border-top-right-radius:0;border-bottom-right-radius:0;font-variant-numeric:tabular-nums;}
 	#mt .mt-qin .tu-input:only-child, #mt .mt-qin .tu-input:last-child {border-radius:0.4em;}
 	#mt .mt-qin .mt-u {flex:0 0 auto;width:auto;max-width:7.2em;border-left:0;border-radius:0 0.4em 0.4em 0;padding:0.55em 0.35em;background:var(--mt-soft);font-size:0.95em;}
 	#mt .mt-qin .mt-x {flex:0 0 auto;width:2.3em;min-height:36px;margin-left:0.25em;border:1px solid var(--mt-line);background:var(--mt-card);color:var(--mt-mut);border-radius:0.4em;cursor:pointer;font-size:1.1em;line-height:1;}

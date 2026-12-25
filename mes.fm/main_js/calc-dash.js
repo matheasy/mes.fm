@@ -75,7 +75,7 @@
       '.mes-pfill.mcd-on>.mcd-grid>.mcd-outs{overflow:visible;height:auto}.mes-pfill.mcd-on>.mcd-grid>.mcd-in{height:auto}.mes-pfill.mcd-on>.mcd-grid>.mcd-in{margin-bottom:1em}' +
       '.mcd-bar .mes-pbtns{margin-left:0}.mcd-bar .mcd-lab,.mcd-bar .mcd-cols,.mcd-bar .mcd-flip,.mcd-bar .mcd-hi{display:none!important}}' +
     /* a phone held sideways: smaller input column */
-    '@media (max-height:520px) and (min-width:701px){.mcd-grid{--mcd-iw:min(var(--mcd-iw0,23em),42vw)}.mcd-bar{margin-bottom:.4em}.mcd-bar .mcd-lab{display:none}}' +
+    '@media (max-height:520px) and (min-width:701px){.mcd-grid{--mcd-iw:min(var(--mcd-iw0,23em),42vw)}.mcd-bar{margin-bottom:.4em}.mcd-bar .mcd-lab{display:none}.mcd-out[data-cols]{column-count:1}}' +
     '@media print{.mcd-bar,.mcd-grip{display:none!important}.mcd-grid{display:block}.mcd-in{position:static;max-height:none;overflow:visible}.mcd-out{column-width:auto;column-count:1}}';
   var st = document.createElement('style'); st.id = 'mes-calcdash-css'; st.textContent = css; document.head.appendChild(st);
 

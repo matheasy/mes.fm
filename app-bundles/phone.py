@@ -66,8 +66,23 @@ def art(key, C, app):
     a = app / "assets"
     a.mkdir(exist_ok=True)
     im = Image.open(HERE / key / "icon.png").convert("RGB").resize((1024, 1024), Image.LANCZOS)
-    for n in ("icon-only", "icon", "icon-background"):
+    for n in ("icon-only", "icon"):
         im.save(a / (n + ".png"), optimize=True)
+    ad, k = im, C.get("icon_scale", 1)   # Android cuts icons round: "icon_scale" 0.8 leaves room for the corners, the edge of the picture is drawn on outwards
+    if k < 1:
+        from PIL import ImageFilter
+        w = round(1024 * k)
+        m = (1024 - w) // 2
+        small = im.resize((w, w), Image.LANCZOS)
+        ad = small.transform((1024, 1024), Image.AFFINE, (1, 0, -m, 0, 1, -m))
+        for box, size, at in (((0, 0, w, 1), (w, m), (m, 0)), ((0, w - 1, w, w), (w, 1024 - m - w), (m, m + w))):
+            ad.paste(small.crop(box).resize(size), at)
+        for x, wd, at in ((m, m, 0), (m + w - 1, 1024 - m - w, m + w)):
+            ad.paste(ad.crop((x, 0, x + 1, 1024)).resize((wd, 1024)), (at, 0))
+        soft = ad.filter(ImageFilter.GaussianBlur(24))
+        soft.paste(small, (m, m))
+        ad = soft
+    ad.save(a / "icon-background.png", optimize=True)
     Image.new("RGBA", (1024, 1024), (0, 0, 0, 0)).save(a / "icon-foreground.png", optimize=True)
     from PIL import ImageDraw
     mask = Image.new("L", (600, 600), 0)
