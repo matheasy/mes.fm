@@ -83,6 +83,16 @@
 - Microsoft: "No" to the personal information question leaves Properties incomplete for a runFullTrust package, so it is "Yes" + privacy address, as for every MES program.
 - **After approval:** the same steps as for MES Simulators above, with `"6851929877": "math"` in `androidMenu()` and `math` in android-testers.js.
 
+## MES Tools: decisions (2026-12-24)
+
+- 32 everyday tools (`app-bundles/tools/`, `fm.mes.tools`, `tools-app/`, `desktop-shell/apps/tools/`). Which pages and why others are not in it: `bundle.json` "groups" and "left_out".
+- **"What do you want to do with it?"**: typed, pasted, opened, dropped or shared text / links / pictures / files are recognised (`tool-extra-1-lib.js`, `MESTake.forText / forFiles`) and offered to the tools that fit (`home-extra.js`). The hand-over goes through IndexedDB `mes-tools-take` + sessionStorage `ba:in` and is given to the page by `MESToolsIn.<slug>` (`tool-extra-2.js`).
+- **Options this bundle added to bundle.json:** `net` (hosts per tool; everything else is refused), `api` (names under mes.fm/api the app may ask, through the native side; also `"api"` in the computer program's app.json), `subs` (a page's own sub pages, without a card), `cards` (card texts for pages without one on /all), `may_name`, `no_side` (no side panel sideways), `phone` (`mic`, `cam`, `speak`, `share`, `types`: blocks in AndroidManifest and Info.plist), patches `drop` (leave a script out), `wrap` (class on `#ba-main`), `FILE_WORDS` (words for a script several tools share: a change for one tool only is lost when an earlier tool packed it, the build now stops).
+- Android's web view has no speech: `native-extra/SpeechPlugin.java` stands in for `speechSynthesis`.
+- Encryption: the AES password tab and the quantum part are cut from Cryptography, RSA is limited to small numbers, so "no non-exempt encryption" is true.
+- Tests: `node app-bundles/tools/test-take.mjs` = recognising (47), `node app-bundles/tools/test-app.mjs [--ai] [--only=a|b]` = the paths of a user, `node desktop-shell/apps/tools/test.js` = the program. Page tests as usual.
+- Trap: a hidden file input is shown by the site's bootstrap (`input[type=file]{display:block}`): `input[type=file][hidden]{display:none!important}` in the bundle's css.
+
 ## Traps
 
 - `add_tool_page_controls.py` lightened every coloured variable for dark mode, also near-black picture backgrounds (`--xx-bg:#05070d` became bright blue). Fixed 2026-12-24 (`SURFACE_VAR`) and applied to the simulators only: `python3 add_tool_page_controls.py --apply` does the other ~35 pages.
