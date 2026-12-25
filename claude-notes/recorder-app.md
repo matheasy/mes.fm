@@ -24,7 +24,8 @@
 ## State (2026-12-25)
 
 - GitHub release `recorder-v1.0.0` is out (Mac Apple chip, Mac Intel, Windows). The built Mac program and the App Store build in the sandbox passed all 41 tests; the built program recorded the real screen.
-- App Store record 6852000357 (Mac only; made with `asc-new.mjs`, texts and pictures filled in). **Not submitted:** the owner has to confirm the declarations, and to allow
+- App Store record 6852000357 (Mac only; made with `asc-new.mjs`, texts and pictures filled in). The owner confirmed the declarations on 2026-12-25; age rating (4+) and content rights are set.
+  **Not submitted:** App Privacy ("Data Not Collected") on the website is open, and the owner has to allow
   "Screen & System Audio Recording" for MES Screen Recorder and try the sound of the computer. It was never heard in a test: started from a terminal, macOS counts the terminal's
   program as the one that asks, so the sound track ends at once. Start the program from Finder for this test. The camera with a real device and Windows are untested too.
   Then `node asc-submit.mjs recorder --apply` (it submits by itself once the build is valid).
