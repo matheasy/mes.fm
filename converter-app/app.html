@@ -1,0 +1,39 @@
+<div class="cv" id="cv">
+	<header class="cv-bar"><img src="/logo.png" alt="" width="28" height="28"><b>MES Converter</b><span class="cv-sp"></span>{{LINKS}}</header>
+	<div class="cv-body">
+		<section class="cv-main" id="cv-main" aria-label="Files">
+			<div class="cv-start" id="cv-start">
+				<div class="cv-drop" id="cv-drop">
+					<svg class="cv-ico" viewBox="0 0 96 64" aria-hidden="true"><rect x="4" y="10" width="34" height="44" rx="6"/><path d="M12 42l7-10 6 7 4-5 5 8"/><circle cx="17" cy="22" r="3"/><path class="a" d="M44 32h12m-5-6 6 6-6 6"/><rect class="b" x="66" y="20" width="24" height="26" rx="5"/><path class="b" d="M75 28l7 5-7 5z"/></svg>
+					<h1>{{DROP}}</h1>
+					<p>Pictures, videos, sound, PDFs and archives, many at once. The app sees what they are and shows what can be done with them.</p>
+					<button type="button" class="cv-b cv-p cv-big" data-do="pick">Choose files</button>
+					<p class="cv-safe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Everything stays on this {{DEVICE}}. Nothing is uploaded.</span></p>
+				</div>
+				<ul class="cv-can">
+					<li><b>Pictures</b><span>HEIC, JPG, PNG, WebP, AVIF, TIFF, PSD … to JPG, PNG, WebP, AVIF, PDF and more</span></li>
+					<li><b>Videos</b><span>MOV, MKV, AVI, WMV, MPG, FLV … to MP4, MOV, WebM, GIF, or only the sound</span></li>
+					<li><b>Sound</b><span>WAV, M4A, WMA, FLAC, AIFF … to MP3, M4A, WAV, FLAC, OGG</span></li>
+					<li><b>PDFs and archives</b><span>Smaller PDFs, one ZIP from many files, ZIP, 7z, RAR and TAR unpacked</span></li>
+				</ul>
+			</div>
+			<div class="cv-work" id="cv-work" hidden>
+				<div class="cv-top"><button type="button" class="cv-b" data-do="pick">＋ Add files</button><span id="cv-count"></span><span class="cv-sp"></span><button type="button" class="cv-b cv-q" data-do="clear">Clear</button></div>
+				<ol class="cv-list" id="cv-list"></ol>
+			</div>
+		</section>
+		<aside class="cv-opt" id="cv-opt" aria-label="What to make" hidden>
+			<div class="cv-ohead"><b>What to make</b><span class="cv-sp"></span><button type="button" class="cv-b cv-q" data-do="optclose">Done</button></div>
+			<div class="cv-tabs" id="cv-tabs" role="tablist"></div>
+			<div class="cv-obody" id="cv-obody"></div>
+		</aside>
+	</div>
+	<footer class="cv-foot" id="cv-foot" hidden>
+		<div class="cv-sum" id="cv-sum" role="status" aria-live="polite"></div>
+		<div class="cv-acts" id="cv-acts"></div>
+	</footer>
+	<div class="cv-over" id="cv-over">Drop to add</div>
+	<input type="file" id="cv-file" multiple hidden>
+</div>
+<div class="cv-dlg" id="cv-dlg" hidden role="dialog" aria-modal="true" aria-labelledby="cv-dt"><div class="cv-dbox"><div class="cv-dhead"><b id="cv-dt"></b><span class="cv-sp"></span><button type="button" class="cv-b cv-q" data-do="dlgclose">Close</button></div><div class="cv-dbody" id="cv-db"></div></div></div>
+<div class="cv-toast" id="cv-toast" role="status" hidden></div>
