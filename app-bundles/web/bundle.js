@@ -1,7 +1,7 @@
 /* The app around a tool (and around the home page): bar, favourites, recently used, menu, links, Back, turning the phone. */
 (function () {
 	"use strict";
-	var B = window.MESBUNDLE, D = document, R = D.documentElement, $ = function (i) { return D.getElementById(i); }, desk = !!window.MESDeskBridge;
+	var B = window.MESBUNDLE, D = document, R = D.documentElement, $ = function (i) { return D.getElementById(i); }, desk = !!window.MESDeskBridge, all = B.tools.concat(B.subs || []), sub = (B.subs || []).indexOf(B.slug) >= 0;
 	function lget(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v === null ? d : v; } catch (e) { return d; } }
 	function lset(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* ignore */ } }
 	var S = window.MESBundleStore = {
@@ -13,7 +13,8 @@
 	};
 
 	/* ---------- the bar ---------- */
-	if (B.kind === "tool") {
+	if (sub) { $("ba-fav").hidden = true; $("ba-home").onclick = S.home; }
+	else if (B.kind === "tool") {
 		lset("ba:recent", [B.slug].concat(S.recent().filter(function (s) { return s !== B.slug; })).slice(0, 12));
 		var f = $("ba-fav"), paint = function () { var on = S.fav().indexOf(B.slug) >= 0; f.setAttribute("aria-pressed", String(on)); f.title = on ? "Remove from favourites" : "Add to favourites"; };
 		f.onclick = function () { var on = S.toggle(B.slug); paint(); toast(on ? "Added to your favourites" : "Removed from your favourites"); }; paint();
@@ -60,11 +61,11 @@
 		var p = u.pathname.replace(/^\/|\/(index\.html)?$/g, "").replace(/\.html$/, "");
 		if (own && p === B.slug && (u.hash || !u.search)) return;
 		e.preventDefault();
-		if (B.tools.indexOf(p) >= 0 && !a.closest("#menu")) S.open(p, u.search + u.hash);
+		if (all.indexOf(p) >= 0 && !a.closest("#menu")) S.open(p, u.search + u.hash);
 		else window.open("https://mes.fm" + u.pathname.replace(/\/index\.html$/, "") + u.search + u.hash, "_blank", "noopener");
 	});
 	/* scripts that go somewhere by themselves (window.open("/other-page")) */
-	var wo = window.open.bind(window); window.open = function (u, t, x) { var s = String(u || ""); if (/^\/(?!\/)/.test(s)) { var p = s.slice(1).split(/[?#]/)[0]; if (B.tools.indexOf(p) >= 0) { S.open(p, s.slice(p.length + 1)); return null; } s = "https://mes.fm" + s; } return wo(s || u, t, x); };
+	var wo = window.open.bind(window); window.open = function (u, t, x) { var s = String(u || ""); if (/^\/(?!\/)/.test(s)) { var p = s.slice(1).split(/[?#]/)[0]; if (all.indexOf(p) >= 0) { S.open(p, s.slice(p.length + 1)); return null; } s = "https://mes.fm" + s; } return wo(s || u, t, x); };
 
 	/* ---------- the picture fills the app: leave it with Back, and by turning the phone sideways ---------- */
 	/* the 2D and 3D graph have their own "Fill window" (a class on the body): the page shows it as .ba-own, so Back, turning the phone and the clock know it */
@@ -76,7 +77,7 @@
 		if (B.start) { if (B.kind === "home") { if (window.MESBundleHomeBack && window.MESBundleHomeBack()) return true; S.open(B.start); return true; } if (B.slug === B.start) return false; if (B.tabs.indexOf(B.slug) >= 0) S.open(B.start); else S.home(); return true; }
 		if (B.kind === "tool") { S.home(); return true; } return window.MESBundleHomeBack ? window.MESBundleHomeBack() : false; };
 	if (!desk && B.kind === "tool") {
-		var auto = false, rot = $("ba-rot"), on = function () { return lget("ba:rot", true); }, last = null, seen = function (b) { return b && !b.disabled && b.offsetParent; };
+		var auto = false, rot = $("ba-rot"), on = function () { return (B.noside || []).indexOf(B.slug) < 0 && lget("ba:rot", true); }, last = null, seen = function (b) { return b && !b.disabled && b.offsetParent; };
 		var shown = function (sel) { return Array.prototype.filter.call(D.querySelectorAll(sel), seen)[0]; };
 		var turn = function () {
 			var side = innerWidth > innerHeight && innerHeight < 520; if (side === last) return; last = side; if (!on() || /^(INPUT|TEXTAREA|SELECT)$/.test((D.activeElement || {}).nodeName) && D.activeElement.type !== "range") return;
@@ -84,7 +85,7 @@
 			else if (!side && auto && big()) { leave(); auto = false; }
 		};
 		addEventListener("resize", function () { setTimeout(turn, 200); }); addEventListener("load", function () { setTimeout(turn, 500); });
-		if (rot) { rot.checked = on(); rot.onchange = function () { lset("ba:rot", rot.checked); last = null; turn(); }; }
+		if (rot) { rot.checked = lget("ba:rot", true); rot.onchange = function () { lset("ba:rot", rot.checked); last = null; turn(); }; }
 		/* clock and battery line away while the picture fills a phone held sideways */
 		var P = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.MesShell, im = false;
 		if (P) { var sync = function () { var w = !!big() && innerWidth > innerHeight; if (w !== im) { im = w; P.immersive({ on: w }).catch(function () { }); } }; new MutationObserver(sync).observe(R, { attributes: true, attributeFilter: ["class"] }); addEventListener("resize", sync); }

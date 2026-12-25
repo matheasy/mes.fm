@@ -17,7 +17,7 @@
 		if (w.length) {
 			var hit = Object.keys(T).map(function (k) { return T[k]; }).filter(function (t) { return w.every(function (x) { return t.x.indexOf(x) >= 0; }); }).sort(function (a, b) { var A = norm(a.t).indexOf(w[0]), C = norm(b.t).indexOf(w[0]); return (A < 0 ? 99 : A) - (C < 0 ? 99 : C); });
 			var ans = window.MESBundleAnswer ? window.MESBundleAnswer(q.value) : "";   /* a bundle's own answer to what was typed (home-extra.js) */
-			h = ans && !hit.length ? ans : ans + (hit.length ? sec(hit.length + " found", hit, favs) : '<p class="ba-none">Nothing found for “' + esc(q.value) + '”. Try one word, like ' + esc(window.MESBUNDLE.hint) + '.</p>');
+			h = ans && !hit.length ? ans : ans + (hit.length ? sec(hit.length + " found", hit, favs) + (window.MESBundleAfter ? window.MESBundleAfter(q.value) : "") : '<p class="ba-none">Nothing found for “' + esc(q.value) + '”. Try one word, like ' + esc(window.MESBUNDLE.hint) + '.</p>');
 		} else {
 			if (!group || group === "*") h += sec("Favourites", favs.map(function (s) { return T[s]; }), favs);
 			if (group === "*" && !favs.length) h = '<p class="ba-none">No favourites yet. Tap the star of one you like.</p>';

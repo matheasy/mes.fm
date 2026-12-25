@@ -15,7 +15,7 @@
 	/* an app that opens on a tool (bundle.json "start"): the first page of a window is that tool, later the list is the list */
 	if (B.start) { try { var up = sessionStorage.getItem("ba:up"); sessionStorage.setItem("ba:up", "1"); if (!up && B.kind === "home" && !location.hash && /^\/(index\.html)?$/.test(location.pathname)) { R.style.visibility = "hidden"; location.replace("/" + B.start + "/index.html"); return; } } catch (e) { /* the list, then */ } }
 	/* the app's web part was restarted on such an address: the start page came instead of the tool */
-	if (B.kind === "home") { var s = location.pathname.replace(/^\/|\/$/g, ""); if (B.tools.indexOf(s) >= 0) { location.replace("/" + s + "/index.html" + location.search + location.hash); return; } }
+	if (B.kind === "home") { var s = location.pathname.replace(/^\/|\/$/g, ""); if (B.tools.concat(B.subs || []).indexOf(s) >= 0) { location.replace("/" + s + "/index.html" + location.search + location.hash); return; } }
 	/* addresses of the app are never given to other people: they get the page on mes.fm */
 	function web(t) { return typeof t === "string" ? t.split(location.protocol + "//" + location.host + "/").join("https://mes.fm/").replace(/(https:\/\/mes\.fm\/[a-z0-9-]+)\/index\.html/g, "$1") : t; }
 	window.MESBundleWeb = web;

@@ -226,6 +226,11 @@ on("image", async (r, u) => {
 	const x = await net.fetch(u.href, { credentials: "omit", signal: AbortSignal.timeout(30000) }), t = x.headers.get("content-type") || ""; if (!x.ok || !/^image\//i.test(t) || +(x.headers.get("content-length") || 0) > 4e7) throw new Error("No picture there.");
 	const b = await x.arrayBuffer(); if (b.byteLength > 4e7) throw new Error("That picture is too big."); return { bytes: new Uint8Array(b), type: t };
 });
+/* "api" in app.json: the services of mes.fm a page of the program may ask (/api/<name>...); the page is not on mes.fm, so the program asks for it */
+on("api", async (r, p) => {
+	p = String(p); const name = (/^[a-z-]+(?=\?|$)/.exec(p) || [""])[0]; if (!(CFG.api || []).includes(name)) throw new Error("This program does not use that service.");
+	const x = await net.fetch("https://mes.fm/api/" + p, { credentials: "omit", signal: AbortSignal.timeout(30000) }), b = await x.arrayBuffer(); if (b.byteLength > 4e7) throw new Error("That is too big."); return { status: x.status, type: x.headers.get("content-type") || "", bytes: new Uint8Array(b) };
+});
 /* ---------- big files ("bigFiles" in app.json): the page gets real files that stay on the disk, and writes long ones piece by piece ---------- */
 const fsp = fs.promises, files1 = new Map();
 /* puts files of the disk into an <input type=file> of the page: the only way to give a page a File that is not read into memory */
