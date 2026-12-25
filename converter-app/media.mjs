@@ -24,11 +24,13 @@ function frameOf(p, t) {
 	const sd = p.h <= 576, cs = { primaries: PRIM[p.prim] || (sd ? "smpte170m" : "bt709"), transfer: TRC[p.trc] || (sd ? "smpte170m" : "bt709"), matrix: p.rgba ? "rgb" : MAT[p.mat] || (sd ? "smpte170m" : "bt709"), fullRange: p.full || p.rgba };
 	return new VideoFrame(p.data, { format: p.rgba ? "RGBA" : "I420", codedWidth: p.w, codedHeight: p.h, timestamp: Math.round((t || 0) * 1e6), colorSpace: p.rgba ? undefined : cs });
 }
+/* does the colour profile inside a HEIC say Display P3 (iPhones) or ordinary colours? */
+async function wideColours(blob) { const s = new TextDecoder("latin1").decode(await blob.slice(0, 1048576).arrayBuffer()), i = s.search(/colr(prof|rICC)/); return i > 0 && /D\0?i\0?s\0?p\0?l\0?a\0?y\0? \0?P\0?3/.test(s.slice(i, i + 4000)); }
 /* a still picture no browser reads (HEIC, TIFF, PSD ...): {frame, w, h, rot} */
 async function still(blob, name) {
 	const r = new Reader(); try {
 		const i = await r.ask("open", { blob, name }); let p = i.tiles ? await r.ask("tiles") : null, rot = 0;
-		if (p) { rot = p.rot; if (!p.prim || p.prim === 2) { p.prim = 12; } p.trc = 13; if (!MAT[p.mat]) p.mat = 6; }
+		if (p) { rot = p.rot; if (!p.prim || p.prim === 2) p.prim = await wideColours(blob) ? 12 : 1; p.trc = 13; if (!MAT[p.mat]) p.mat = 6; }
 		else { const v = i.streams.filter(s => s.type === "video" && s.can).sort((a, b) => b.w * b.h - a.w * a.h)[0]; if (!v) throw new Error("This picture can't be read."); await r.ask("pick", { v: v.i, a: -1 }); p = (await r.ask("next", { max: 1, still: 1 }))[0]; rot = v.rot; if (p && !p.rgba) { p.trc = 13; if (!MAT[p.mat]) p.mat = 6; if (p.prim === 2 || !p.prim) p.prim = 1; } }
 		if (!p) throw new Error("This picture can't be read."); return { frame: frameOf(p, 0), w: p.w, h: p.h, rot };
 	} finally { r.end(); }
@@ -138,9 +140,9 @@ async function readerWay(job, v, a) {
 		if (v) { const rot = info.video.rot, turned = rot % 180 !== 0, tw = turned ? v.h : v.w, th = turned ? v.w : v.h, scale = tw !== (info.video.cw & ~1) || th !== (info.video.ch & ~1); vs = new B.VideoSampleSource(Object.assign({ codec: v.codec, keyFrameInterval: 3, sizeChangeBehavior: "fill" }, quality(v, v.codec), scale || rate ? { transform: Object.assign({}, scale ? { width: tw, height: th, fit: "fill" } : {}, rate ? { frameRate: rate } : {}) } : {})); out.addVideoTrack(vs, { rotation: rot || 0 }); }
 		if (a) { const t = {}; if (a.sampleRate) t.sampleRate = a.sampleRate; if (a.numberOfChannels === 1) t.numberOfChannels = 1; as = new B.AudioSampleSource(Object.assign({ codec: a.codec }, a.bitrate ? { bitrate: a.bitrate } : {}, Object.keys(t).length ? { transform: t } : {})); out.addAudioTrack(as); }
 		if (info.meta && out.setMetadataTags) { const m = info.meta, tags = {}; if (m.title) tags.title = m.title; if (m.artist) tags.artist = m.artist; if (m.album) tags.album = m.album; if (Object.keys(tags).length) out.setMetadataTags(tags); }
-		await out.start(); let ask = r.ask("next", { max: 4 }), end = false;
+		await out.start(); const more = () => { const q = r.ask("next", { max: 4 }); q.catch(() => { }); return q; }; let ask = more(), end = false;   /* one step ahead */
 		while (!end) {
-			const l = await ask; if (l[l.length - 1] !== null) ask = r.ask("next", { max: 4 }); else end = true;
+			const l = await ask; if (l[l.length - 1] !== null) ask = more(); else end = true;
 			for (const p of l) {
 				if (!p) break; if (p.kind === "picture") { let t = isFinite(p.t) ? p.t : last + 1 / info.video.fps; if (first === null) first = Math.max(0, t); t = Math.max(0, t); if (t <= last) t = last + 0.0005; const s = new B.VideoSample(frameOf(p, t), { timestamp: t, duration: p.d || 1 / info.video.fps }); last = t; await vs.add(s); s.close(); job.progress(info.dur ? Math.min(0.99, t / info.dur) : 0); }
 				else { const len = p.n / p.rate; let t = isFinite(p.t) ? Math.max(0, p.t) : lastA; if (Math.abs(t - lastA) < 0.08) t = lastA; if (t < lastA - 0.08) continue; const s = new B.AudioSample({ data: new Float32Array(p.data), format: "f32", numberOfChannels: p.ch, sampleRate: p.rate, timestamp: t }); lastA = t + len; await as.add(s); s.close(); if (!v) job.progress(info.dur ? Math.min(0.99, t / info.dur) : 0); }

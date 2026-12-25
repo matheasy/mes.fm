@@ -29,7 +29,8 @@
 		paint(); look(); [].forEach.call($("cv-list").children, function (e, i, a) { if (i === a.length - l.length) e.scrollIntoView({ block: "nearest" }); });
 	}
 	var looking = 0;
-	function look() { var it; while (looking < (phone ? 1 : 3) && (it = items.find(function (x) { return x.status === "look" && !x.busy; }))) { looking++; it.busy = true; lookAt(it).catch(function (e) { it.status = "err"; it.err = plain(e); }).then(function (x) { return function () { x.busy = false; looking--; draw(x); if (items.every(function (y) { return y.kind; })) tabs(); sum(); look(); }; }(it)); } }
+	function look() { var x; while (looking < (phone ? 1 : 3) && (x = items.find(function (y) { return y.status === "look" && !y.busy; }))) lookNow(x); }
+	async function lookNow(it) { looking++; it.busy = true; try { await lookAt(it); } catch (e) { it.status = "err"; it.err = plain(e); } it.busy = false; looking--; if (items.indexOf(it) >= 0) { draw(it); if (items.every(function (y) { return y.kind; })) tabs(); sum(); } look(); }
 	async function lookAt(it) {
 		var f = it.file; if (!f.size) { it.kind = "other"; throw new Error("This file is empty."); }
 		var head; try { head = new Uint8Array(await f.slice(0, 2097152).arrayBuffer()); } catch (e) { it.kind = "other"; throw new Error("This file can't be read. It may have been moved or is still in the cloud."); }
@@ -79,7 +80,7 @@
 			if (it.kind === "picture") { prog(0.15); var r = await pictureJob(it, o, p.ext, false); bytes = r.bytes; note = r.note; it.dim = [r.w, r.h]; }
 			else if (it.kind === "pdf") { var d = await MESDocs.pdf({ blob: it.file, level: o.level, progress: prog, signal: ab.signal }); bytes = d.bytes; note = d.note; }
 			if (ab.signal.aborted) throw new DOMException("Stopped", "AbortError");
-			if (bytes) { if (p.small && bytes.length >= it.size && p.ext === norm(it.ext)) return same(it); out = await mk(name); await pour(out, bytes); }
+			if (bytes) { if (p.small && bytes.length >= it.size && !(it.kind === "picture" && o.keepf !== "keep" && p.ext !== norm(it.ext))) return same(it); out = await mk(name); await pour(out, bytes); }
 			else { out = await mk(name); var job = { file: { blob: it.file, name: it.name }, info: it.info, ext: p.ext, o: o, kind: it.kind, out: out, progress: prog, signal: ab.signal }; await MESMedia.make(job); note = job.note || ""; it.copied = job.copied; if (p.small && out.size >= it.size && !(o.mute && it.info.audio)) { await out.abort(); return same(it); } }
 			var res = await out.close(); out = null; it.outs = [res]; it.note = note;
 		} catch (e) { if (out) await out.abort().catch(function () { }); throw e; } finally { it.stop = null; }
@@ -225,7 +226,13 @@
 		if (a === "rm") { drop(it); items.splice(items.indexOf(it), 1); paint(); } else if (a === "halt") { if (it.stop) it.stop(); } else if (a === "again") { it.status = it.info && (it.info.w || it.info.dur || it.info.list || it.info.pages) ? "wait" : "look"; draw(it); sum(); look(); } else if (a === "inside") { it.open = !it.open; draw(it); } else if (a === "addin") addInside(it); else if (a === "cmp") compare(it).catch(function (x) { toast(plain(x)); }); else if (a === "play") play(it).catch(function (x) { toast(plain(x)); }); else if (p[0] === "give") give(it.outs, p[1]); else if (p[0] === "sub") give([it.outs[+p[2]]], p[1]);
 	});
 	$("cv-file").addEventListener("change", function () { add(this.files); if (!window.MESDesk) this.value = ""; });
-	var depth = 0; ["dragenter", "dragover", "dragleave", "drop"].forEach(function (t) { document.addEventListener(t, function (e) { if (!e.dataTransfer || [].indexOf.call(e.dataTransfer.types || [], "Files") < 0) return; e.preventDefault(); if (t === "dragenter") depth++; if (t === "dragleave") depth--; if (t === "drop") { depth = 0; if (H().dropped) H().dropped(e.dataTransfer); else add(e.dataTransfer.files); } $("cv").classList.toggle("is-over", depth > 0); }); });
+	/* folders may be dropped too: every file in them */
+	function dropped(dt) {
+		var l = [].map.call(dt.items || [], function (x) { return x.webkitGetAsEntry && x.webkitGetAsEntry(); }).filter(Boolean), plainFiles = [].slice.call(dt.files); if (!l.some(function (x) { return x.isDirectory; })) return add(plainFiles); var got = [];
+		async function walk(d) { if (d.isFile) { if (!/^\./.test(d.name)) got.push(await new Promise(function (a, b) { d.file(a, b); })); return; } var r = d.createReader(), part; do { part = await new Promise(function (a, b) { r.readEntries(a, b); }); for (var i = 0; i < part.length && got.length < 3000; i++) await walk(part[i]); } while (part.length && got.length < 3000); }
+		(async function () { for (var i = 0; i < l.length; i++) await walk(l[i]); add(got); })().catch(function (e) { toast(plain(e)); });
+	}
+	var depth = 0; ["dragenter", "dragover", "dragleave", "drop"].forEach(function (t) { document.addEventListener(t, function (e) { if (!e.dataTransfer || [].indexOf.call(e.dataTransfer.types || [], "Files") < 0) return; e.preventDefault(); if (t === "dragenter") depth++; if (t === "dragleave") depth--; if (t === "drop") { depth = 0; dropped(e.dataTransfer); } $("cv").classList.toggle("is-over", depth > 0); }); });
 	document.addEventListener("paste", function (e) { var f = e.clipboardData && e.clipboardData.files; if (f && f.length) { e.preventDefault(); add(f); } });
 	document.addEventListener("keydown", function (e) { if (e.key === "Escape") { if (!closeDialog()) $("cv").classList.remove("opt-open"); } });
 	/* start */

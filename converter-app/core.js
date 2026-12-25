@@ -63,11 +63,11 @@
 		if (kind === "other") return { copy: true, ext: ext }; if (kind === "archive") return { ext: "", unpack: true }; if (kind === "pdf") return { ext: "pdf", small: true };
 		o = o[kind]; return o.act === "shrink" ? { ext: smallExt(kind, ext, o), small: true } : { ext: o.to, small: false };
 	}
-	function clean(s) { s = String(s).replace(/[\\\/:*?"<>|\u0000-\u001f]/g, "_").replace(/^\.+/, "").replace(/[. ]+$/, "").slice(0, 150); if (/^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i.test(s)) s = "_" + s; return s || "file"; }
+	function clean(s) { s = String(s).replace(/[\\\/:*?"<>|\u0000-\u001f]/g, "_").replace(/\s+/g, " ").replace(/^[.\s]+/, "").slice(0, 150).replace(/[.\s]+$/, ""); if (/^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i.test(s)) s = "_" + s; return s || "file"; }
 	function unique(name, used) { var e = /(\.tar)?\.[A-Za-z0-9]{1,8}$/.exec(name), b = e ? name.slice(0, e.index) : name, x = e ? e[0] : "", n = name, i = 2; while (used[n.toLowerCase()]) n = b + " " + i++ + x; used[n.toLowerCase()] = 1; return n; }
-	function outName(name, p, used) { return unique(clean(baseOf(name) + (p.small ? " small" : "") + (p.ext ? "." + p.ext : "")), used || {}); }
+	function outName(name, p, used) { return unique(clean(baseOf(name) + (p.small ? " small" : "")) + (p.ext ? "." + p.ext : ""), used || {}); }
 	function bytes(b) { if (!(b >= 0)) return ""; if (b < 1000) return b + " B"; var u = ["KB", "MB", "GB", "TB"], k = -1; do { b /= 1000; k++; } while (b >= 999.5 && k < 3); return (b < 9.95 ? b.toFixed(1) : Math.round(b)) + " " + u[k]; }
-	function change(a, b) { if (!(a > 0)) return ""; var p = Math.round((b - a) / a * 100); return p === 0 ? "same size" : p < 0 ? "−" + -p + " %" : "+" + p + " %"; }
+	function change(a, b) { if (!(a > 0)) return ""; var p = Math.round((b - a) / a * 100); if (p > 150) return Math.round(b / a) + " times the size"; return p === 0 ? "same size" : p < 0 ? "−" + -p + " %" : "+" + p + " %"; }
 	function time(s) { s = Math.max(0, Math.round(s || 0)); var h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = s % 60; return (h ? h + ":" + (m < 10 ? "0" : "") : "") + m + ":" + (x < 10 ? "0" : "") + x; }
 	function fit(w, h, side) { var s = side > 0 ? Math.min(1, side / Math.max(w, h)) : 1; return { w: Math.max(1, Math.round(w * s)), h: Math.max(1, Math.round(h * s)) }; }
 	/* never larger than a device can draw: phones about 64 million pixels, computers 250 */

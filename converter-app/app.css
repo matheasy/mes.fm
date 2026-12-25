@@ -9,7 +9,7 @@ body{margin:0;background:var(--bg)}
 .cv button,.cv-dlg button,.cv select,.cv input{font:inherit}
 .cv-bar{display:flex;align-items:center;gap:.6em;min-height:48px;padding:0 12px;background:var(--card);border-bottom:1px solid var(--line);flex:none}
 .cv-bar img{border-radius:7px}.cv-bar a{color:var(--acc);text-decoration:none;font-weight:600;padding:.5em .6em;border-radius:8px}.cv-bar a:hover{background:var(--acc2)}
-.cv-body{flex:1;min-height:0;display:flex}.cv-main{flex:1;min-width:0;overflow:auto;-webkit-overflow-scrolling:touch}
+.cv-body{flex:1;min-height:0;display:flex;position:relative}.cv-main{flex:1;min-width:0;overflow:auto;-webkit-overflow-scrolling:touch}
 .cv-b{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:.5em .95em;min-height:40px;font-weight:600;cursor:pointer;white-space:nowrap}
 select.cv-b{appearance:auto;-webkit-appearance:menulist;padding-right:.4em}.cv-b:hover{border-color:var(--acc)}.cv-b:disabled{opacity:.5;cursor:default}.cv-p{background:var(--acc);border-color:var(--acc);color:var(--on)}.cv-q{border-color:transparent;background:none;color:var(--acc)}.cv-big{font-size:1.12em;padding:.7em 1.6em;min-height:50px}
 .cv :focus-visible,.cv-dlg :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
