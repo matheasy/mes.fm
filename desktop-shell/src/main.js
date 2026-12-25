@@ -256,13 +256,15 @@ on("find", (r, ref, proj) => {
 });
 const outs = new Map(); let outN = 0;
 on("wopen", async (r, p) => {   /* beside the target first, so a stopped export never replaces a good file; the App Store version may only write the chosen file itself */
-	const a = known(p); let part = path.join(path.dirname(a.file), "." + path.basename(a.file) + ".part"), fh = null; if (!process.mas) try { fh = await fsp.open(part, "w"); } catch (e) {} if (!fh) { part = null; fh = await fsp.open(a.file, "w"); }
+	const a = known(p); let part = path.join(path.dirname(a.file), "." + path.basename(a.file) + ".part"), fh = null; if (!process.mas || CFG.recorder) try { fh = await fsp.open(part, "w"); } catch (e) {} if (!fh) { part = null; fh = await fsp.open(a.file, "w"); }
 	outs.set(++outN, { r, fh, part, file: a.file }); return outN;
 });
 const outOf = (r, id) => { const o = outs.get(id); if (!o || o.r !== r) throw new Error("not open"); return o; };
 on("wwrite", async (r, id, pos, bytes) => { const o = outOf(r, id), b = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength); let n = 0; while (n < b.length) n += (await o.fh.write(b, n, b.length - n, pos + n)).bytesWritten; });
 on("wclose", async (r, id) => { const o = outOf(r, id); outs.delete(id); await o.fh.close(); if (o.part) try { await fsp.rename(o.part, o.file); } catch (e) { await fsp.rm(o.part, { force: true }).catch(() => {}); throw e; } return info(o.file, await fsp.stat(o.file)); });
-async function dropOut(id) { const o = outs.get(id); if (!o) return; outs.delete(id); await o.fh.close().catch(() => {}); await fsp.rm(o.part || o.file, { force: true }).catch(() => {}); }
+async function dropOut(id) { const o = outs.get(id); if (!o) return; outs.delete(id); await o.fh.close().catch(() => {});
+	if (CFG.recorder && o.part) try { if (!(await fsp.stat(o.file)).size) { await fsp.rename(o.part, o.file); return; } } catch (e) {}   /* a recording that was cut short is still a recording */
+	await fsp.rm(o.part || o.file, { force: true }).catch(() => {}); }
 on("wabort", (r, id) => { outOf(r, id); return dropOut(id); });
 on("reveal", (r, p) => { known(p); if (HIDDEN) return; shell.showItemInFolder(p); });
 /* a long job: shown on the program's icon; the computer stays awake and the page works at full speed behind other windows */
@@ -314,7 +316,7 @@ function media() {
 	if (!CFG.media) return;
 	ses.setDisplayMediaRequestHandler(async (req, cb) => {
 		if (shareMode === "page") return cb(Object.assign({ video: req.frame }, req.audioRequested ? { audio: req.frame } : {}));
-		try { const s = await pickSource(recOf(BrowserWindow.fromWebContents(require("electron").webContents.fromFrame(req.frame)))); if (!s) return cb({}); cb(Object.assign({ video: s }, req.audioRequested && IS_WIN ? { audio: "loopback" } : {})); } catch (e) { cb({}); }
+		try { const s = await pickSource(recOf(BrowserWindow.fromWebContents(require("electron").webContents.fromFrame(req.frame)))); if (!s) return cb({}); cb(Object.assign({ video: s }, req.audioRequested && (IS_WIN || (CFG.recorder && IS_MAC && parseFloat(require("os").release()) >= 23.2 /* macOS 14.2 */)) ? { audio: "loopback" } : {})); } catch (e) { cb({}); }
 	});
 }
 async function pickSource(r) {
@@ -393,6 +395,7 @@ function buildMenu() {
 	return Menu.buildFromTemplate(t);
 }
 
+if (CFG.recorder) require("./recorder")({ CFG, HIDDEN, IS_MAC, IS_WIN, on, remember, known, outs, showMain });
 if (CFG.disk) require("./disk")({ CFG, WWW, HIDDEN, IS_MAC, IS_WIN, S: () => S, remember, known, forget: p => { const k = key(p); S.grants = S.grants.filter(g => g.k !== k); allowed.delete(k); saveSettings(); }, box, held, on });
 /* programs that go on in the menu bar / tray after their window is closed */
 const TRAY = CFG.tray ? require("./tray")({ CFG, NAME, WWW, HIDDEN, IS_MAC, IS_WIN, settings: () => S, save: () => saveSettings(), box, showMain, main: () => wins[0], on }) : null;

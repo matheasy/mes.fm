@@ -1,0 +1,15 @@
+{
+ "id": "recorder", "appId": "fm.mes.recorder", "name": "MES Screen Recorder", "file": "MES-Screen-Recorder", "version": "1.0.0", "web": "https://mes.fm/record",
+ "desc": "Record your screen or a window with your voice, the computer's sound and your camera in a corner. Pause, shortcuts that work in every program, and videos saved straight into a folder.",
+ "category": "public.app-category.video", "msIdentity": "MathEasySolutions.MESScreenRecorder", "about": "Your recordings stay on this computer.",
+ "docs": "none", "types": [], "anyFile": false, "print": false, "steady": true, "bigFiles": true, "recorder": true, "permissions": [],
+ "media": {"mic": "MES Screen Recorder puts your voice into the recording when you choose a microphone.", "cam": "MES Screen Recorder shows your camera picture in the recording when you add the camera.", "sys": "MES Screen Recorder puts the sound of the computer into the recording when you tick that box."},
+ "tray": {"timers": false, "mini": false, "told": "Start and stop a recording there or with the shortcuts, and quit it there too.",
+  "quit": {"message": "A recording is running", "detail": "Quit stops it and saves the video first."}},
+ "window": {"width": 1240, "height": 860},
+ "menu": {
+  "file": [{"label": "Start or Stop Recording", "cmd": "rec", "key": "CmdOrCtrl+R", "always": true}, {"label": "Pause or Go On", "cmd": "pause", "key": "CmdOrCtrl+P", "always": true}, {"label": "Take a Picture", "cmd": "shot", "key": "CmdOrCtrl+T", "always": true}, "-", {"label": "Open the Recordings Folder", "cmd": "folder", "key": "CmdOrCtrl+O", "always": true}, {"label": "Choose the Recordings Folder…", "cmd": "pick", "always": true}],
+  "more": [{"label": "Add", "items": [{"label": "Screen or Window…", "cmd": "screen", "key": "CmdOrCtrl+1", "always": true}, {"label": "Camera", "cmd": "camera", "key": "CmdOrCtrl+2", "always": true}, {"label": "Microphone", "cmd": "mic", "key": "CmdOrCtrl+3", "always": true}, "-", {"label": "Part of the Screen…", "cmd": "part", "always": true}]}],
+  "help": [{"label": "MES Video Editor", "url": "https://mes.fm/desktop-apps#video"}, {"label": "Screen Recorder on mes.fm", "url": "https://mes.fm/record"}, {"label": "More MES Apps", "url": "https://mes.fm/all"}]
+ }
+}

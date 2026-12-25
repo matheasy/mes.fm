@@ -148,6 +148,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `quantum-computing.md`: MES Quantum Computer Simulator
 - `quantum.md`: MES Quantum Lab
 - `random-and-dice.md`: Dice roller
+- `recorder-app.md`: MES Screen Recorder; Test; Files; Traps; Sound of the computer; Shortcuts; Menu bar / tray; MES Video Editor
 - `redshift-simulator.md`: Redshift & Blueshift Simulator; Redshift Simulator "Gravity as refraction" tab
 - `reminder.md`: Reminder; In an app
 - `reverse-image-search.md`: Reverse Image Search: sites open already showing the picture; Reverse Image Search paste bug; Reverse Image Search as a site-search shortcut; Reverse Image Search round 2

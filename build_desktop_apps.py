@@ -22,6 +22,10 @@ SITE = ROOT / "mes.fm"
 APPLY = "--apply" in sys.argv
 
 APPS = [
+    dict(id="recorder", name="MES Screen Recorder", color="#7c3aed", icon="/img/recorder-app-icon.png", web="/record", version="1.0.0", new=True,
+         desc="Record a screen or one window with your voice, the sound of the computer and your camera in a corner. Pause, countdown, and shortcuts that work while another program is in front. Videos are written straight into your folder, however long they are. No watermark, no time limit, works offline.",
+         mac="/download/recorder-mac", macIntel="/download/recorder-mac-intel", win="/download/recorder-windows",
+         release="https://github.com/matheasy/mes.fm/releases/tag/recorder-v1.0.0", cat="tools"),
     dict(id="typing", name="MES Typing Test", color="#0369a1", icon="/img/typing-app-icon.png", web="/typing-test", version="1.0.0", new=True,
          desc="How fast and how exactly do you type? Tests from 15 seconds to 2 minutes or with your own text, a listen-and-type test with a voice at 80 to 180 words per minute, and a progress page: speed over time, personal bests, days in a row, and the keys that slow you down. Works offline.",
          mac="/download/typing-mac", macIntel="/download/typing-mac-intel", win="/download/typing-windows",

@@ -223,7 +223,7 @@ def build(app, src=None, www=None, shell=None):
     csp = dict(CSP)
     for k, v in get("CSP", {}).items():
         csp[k] = (csp.get(k, "'self'") + " " + v).strip()
-    public = {k: cfg.get(k) for k in ("id", "name", "docs", "types", "anyFile", "never", "defExt", "bigFiles")}
+    public = {k: cfg.get(k) for k in ("id", "name", "docs", "types", "anyFile", "never", "defExt", "bigFiles", "recorder")}
     order = ["desk.js"] + get("FIRST", []) + [n.split("/")[-1] for n in names] + ["page.js"]
     tool = get("WORDS", lambda t: t)(tool)
     page = """<!DOCTYPE html>
