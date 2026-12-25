@@ -1,0 +1,47 @@
+{
+ "name": "MES Typing Test",
+ "sizes": [
+  "play",
+  "feature"
+ ],
+ "style": {
+  "bg": "grad",
+  "frame": "android",
+  "autoBrand": false,
+  "brand": "#0369a1",
+  "bold": 800,
+  "statusBar": true
+ },
+ "slides": [
+  {
+   "file": "raw/iphone-1.png",
+   "head": "How fast do you type?",
+   "sub": "15 seconds to 2 minutes",
+   "layout": "top"
+  },
+  {
+   "file": "raw/iphone-2.png",
+   "head": "See what slows you down",
+   "sub": "Speed, accuracy and your keys",
+   "layout": "top"
+  },
+  {
+   "file": "raw/iphone-3.png",
+   "head": "Watch yourself improve",
+   "sub": "Bests, averages, days in a row",
+   "layout": "top"
+  },
+  {
+   "file": "raw/iphone-4.png",
+   "head": "Type what you hear",
+   "sub": "80 to 180 words per minute",
+   "layout": "top"
+  },
+  {
+   "file": "raw/iphone-5.png",
+   "head": "Or say it out loud",
+   "sub": "How well does your phone hear you?",
+   "layout": "top"
+  }
+ ]
+}

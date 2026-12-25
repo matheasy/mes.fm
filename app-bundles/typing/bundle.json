@@ -2,7 +2,7 @@
  "key": "typing",
  "first": true,
  "name": "MES Typing Test",
- "id": "fm.mes.typing", "first": true,
+ "id": "fm.mes.typing",
  "version": "1.0",
  "build": 1,
  "noun": "test",

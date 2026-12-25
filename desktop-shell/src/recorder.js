@@ -12,7 +12,7 @@ module.exports = function (X) {   /* X = { CFG, HIDDEN, IS_MAC, IS_WIN, on, reme
 	const screenOk = () => IS_MAC ? systemPreferences.getMediaAccessStatus("screen") : "granted";
 	/* the folder used until the person picks another one. The App Store version may only write where the person said so: there it asks at the first recording */
 	function home() {
-		if (process.mas) return null; const d = path.join(process.env.MES_DESK_DIR || app.getPath("videos"), "MES Screen Recorder");
+		if (process.mas && !(HIDDEN && process.env.MES_DESK_DIR) /* the test */) return null; const d = path.join(process.env.MES_DESK_DIR || app.getPath("videos"), "MES Screen Recorder");
 		try { fs.mkdirSync(d, { recursive: true }); } catch (e) { return null; } X.remember(d, "dir"); return { path: d, name: path.basename(d) };
 	}
 	/* a recording is written as ".name.mp4.part" beside its empty final file. After a crash that part is the recording; beside a file that is complete it is only an unfinished tidy-up */
