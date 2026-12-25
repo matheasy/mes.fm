@@ -2,7 +2,7 @@
    Every single tool is opened by app-bundles/check.mjs --desktop (same pages, same security rules); here: the shell around them. */
 "use strict";
 const { FAINT, start, ok, sleep, done } = require("./drive.js"), fs = require("fs"), path = require("path");
-module.exports = async (id, tools) => {
+module.exports = async (id, tools, more) => {   /* more(D, go): what only this app has to prove */
 	const D = await start(id), cfg = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "out", id, "www", "app.json"), "utf8")), W = D.first;
 	const go = async s => { await D.ev("location.href='/" + s + "/index.html';return 1").catch(() => {}); return D.until("window.MESBUNDLE&&MESBUNDLE.slug==='" + s + "'&&document.readyState==='complete'", s); };
 	try {
@@ -21,6 +21,7 @@ module.exports = async (id, tools) => {
 		await D.ev("location.href='https://example.com/away';return 1").catch(() => {}); await sleep(300); ok(await D.ev("return location.protocol") === "mes-app:", "the window can't be led away");
 		ok(await D.ev("return fetch('https://example.com').then(()=>1,()=>0)") === 0, "the page can't talk to the internet");
 		await D.ev("return MESDeskBridge.window(false)"); const w = await D.windows(2); ok(w.length === 2, "a second window"); await w[1].until("document.querySelector('.ba-card')", "its list"); ok(true, "it starts with the list"); await w[1].ev("window.close();return 1").catch(() => {}); ok((await D.windows(1)).length === 1, "it closes without a question");
+		if (more) await more(D, go);
 		if (process.env.SHOTS) await D.shot(process.env.SHOTS + "/" + id + ".png");
 		const errs = D.logs.filter(l => !/example\.com|frame-src|Content Security/.test(l)); ok(!errs.length, "no errors in the pages", errs);
 	} catch (e) { ok(false, e.message, D.logs); }

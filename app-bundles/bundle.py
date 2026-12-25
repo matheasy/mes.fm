@@ -75,7 +75,7 @@ def derive():
 CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; "
        "font-src 'self' blob: data:; media-src 'self' blob: data:; connect-src 'self' blob: data:; object-src 'none'; frame-src 'self' blob: data:")
 # these compile what is typed (a formula, a value) with new Function: only their pages may do that. desktop: without it the graph stays empty, the phones have no such rule
-EVAL = {"2d-graphing-calculator", "3d-graphing-calculator", "trigonometry", "quaternions"}
+EVAL = {"2d-graphing-calculator", "3d-graphing-calculator", "trigonometry"}
 COMPILES = re.compile(r"(?<![\w.])(?:new Function|Function|eval)\(")
 
 

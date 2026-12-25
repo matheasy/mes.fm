@@ -1,5 +1,5 @@
 {
- "id": "simulators", "appId": "fm.mes.simulators", "name": "MES Simulators", "file": "MES-Simulators", "version": "1.0.0", "web": "https://mes.fm/all",
+ "id": "simulators", "appId": "fm.mes.simulators", "name": "MES Simulators", "file": "MES-Simulators", "version": "1.0.1", "web": "https://mes.fm/all",
  "desc": "55 science simulators in one app: space, light, electricity, quantum physics, motion, materials, the body and AI. Works offline.",
  "category": "public.app-category.education", "msIdentity": "MathEasySolutions.MESSimulators",
  "bundle": "simulators", "docs": "bundle", "noun": "Simulator", "plural": "simulators", "types": [],

@@ -908,7 +908,7 @@ APPS = {
     "quaternions": dict(title="MES Quaternion Lab", page_title="Quaternion Lab: i, j, k Half-Turns, Rotations, SLERP and Spinors",
                         tag="Half-turns, SLERP and the 720° turn.", accent="#0f766e", dark="#115e59", tint="#ccfbf1",
                         desc="A free interactive quaternion lab: multiply i, j and k and watch each one turn a 3D hand half a turn, see why i² = −1 after a full 360° turn, compare SLERP with Euler-angle blending on a robot arm (gimbal lock included), convert between axis-angle, quaternions, rotation matrices and Euler angles, and see the 720° spinor turn.",
-                        js_v="1"),
+                        js_v="2"),
     # Spin Wave Field (2026-11-03): double slit drawn with a crowd of people turning with the wave's phase (Huygens sum), a spin-1/2 phase field (arrow = phi, sign = cos(phi/2), 360 vs 720 degree flipper)
     # and a 3D height field of a driven medium with tracers. Inspired by Chantal Roth's Mechanical Universe demos. lib.js = MESSpinWave (node: tool_apps_src/spin-wave-field-tests.js). Boxes .sw-wrap get the stage-ctl View bar.
     "spin-wave-field": dict(title="MES Spin Wave Field", page_title="Spin Wave Field: Double Slit with a Wave of People and Spin-½ Phase",
