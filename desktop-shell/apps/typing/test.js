@@ -1,0 +1,14 @@
+/* node apps/typing/test.js : the real MES Typing Test in a hidden window. More: a whole test typed with real key events, the voice, the progress page, results after a restart of the page */
+require("../../test/bundle-test.js")("typing", ["typing-test", "typing-test-transcribe"], async (D, { go, ok, sleep }) => {
+	ok(!(await D.ev("return MESBUNDLE.tools.includes('typing-test-voice')||[...document.querySelectorAll('#ba-tabs a')].some(a=>/Speak/.test(a.textContent))")), "no Speak tab on a computer: Electron has no speech recognition");
+	await go("typing-test"); await sleep(500);
+	ok(await D.ev("return !document.getElementById('ba-fav')||getComputedStyle(document.getElementById('ba-fav')).display==='none'"), "no favourites with three pages");
+	await D.ev("[...document.querySelectorAll('#main-content button')].find(b=>b.textContent.trim()==='15').click();document.getElementById('tt-in').focus();return 1"); await sleep(300);
+	const typed = await D.ev("const f=document.activeElement,w=[...document.querySelectorAll('#tt-words .tt-word')].slice(0,40).map(e=>e.textContent.trim()).join(' ');window.__w=w;return [f.tagName,w.length]"); ok(/INPUT|TEXTAREA/.test(typed[0]) && typed[1] > 60, "the typing area takes the keys", typed);
+	const text = await D.ev("return window.__w"), t0 = Date.now(); for (const ch of text) { if (Date.now() - t0 > 14000) break; await D.first.type(ch); await sleep(45); }
+	ok(await D.until("(JSON.parse(localStorage.getItem('mes-typingtest:v1')||'{}').hist||[]).length>0", "the result", 20000), "a 15 second test ends with a result"); const r = await D.ev("return JSON.parse(localStorage.getItem('mes-typingtest:v1')).hist.slice(-1)[0]"); ok(r.wpm > 30 && r.acc > 97, "typed right is counted right", r);
+	await go("typing-test-transcribe"); await sleep(900); ok(await D.ev("return speechSynthesis.getVoices().length") > 0, "the computer has voices");
+	await D.ev("window.__s=0;const o=speechSynthesis.speak.bind(speechSynthesis);speechSynthesis.speak=u=>{u.volume=0;u.addEventListener('end',()=>window.__s++);o(u)};document.getElementById('tc-start').click();return 1"); ok(await D.until("window.__s>0", "a phrase", 20000), "a phrase is spoken to the end"); await D.ev("document.getElementById('tc-in').value='hello there';document.getElementById('tc-done').click();return 1"); await sleep(500);
+	await D.ev("location.href='/index.html';return 1").catch(() => {}); await D.until("window.MESBUNDLE&&MESBUNDLE.kind==='home'&&document.querySelectorAll('.ty-tiles>*').length>3", "the progress page"); ok(await D.ev("return document.querySelectorAll('#ba-main svg').length>0&&/Personal bests/.test(document.body.textContent)"), "both results are on the progress page");
+	ok((await D.ev("document.body.classList.add('dark-mode');return 1")) && !(await D.ev(require("../../test/drive.js").FAINT)).length, "it can be read in dark mode");
+});

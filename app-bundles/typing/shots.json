@@ -1,0 +1,37 @@
+{
+ "brand": "#0369a1",
+ "shots": [
+  {
+   "slug": "typing-test",
+   "head": "How fast do you type?",
+   "sub": "15 seconds to 2 minutes",
+   "js": "const f=document.getElementById('tt-in');f.focus();const w=[...document.querySelectorAll('#tt-words .tt-word')].slice(0,5).map(e=>e.textContent.trim()).join(' ')+' ';let k=0;for(const c0 of w){k++;const c=c0;f.value+=c;f.dispatchEvent(new InputEvent('input',{bubbles:true,data:c,inputType:'insertText'}));await new Promise(r=>setTimeout(r,120+k%7*22))}scrollTo(0,0)"
+  },
+  {
+   "slug": "typing-test",
+   "head": "See what slows you down",
+   "sub": "Speed, accuracy and your keys",
+   "dark": true,
+   "js": "[...document.querySelectorAll('#main-content button')].find(b=>b.textContent.trim()==='15').click();await new Promise(r=>setTimeout(r,400));const f=document.getElementById('tt-in');f.focus();const w=[...document.querySelectorAll('#tt-words .tt-word')].slice(0,20).map(e=>e.textContent.trim()).join(' ')+' ';let k=0;for(const c0 of w){k++;const c=(k%31===0&&c0!==' ')?'x':c0;f.value+=c;f.dispatchEvent(new InputEvent('input',{bubbles:true,data:c,inputType:'insertText'}));await new Promise(r=>setTimeout(r,105+k%9*17))}scrollTo(0,0);for(let i=0;i<140&&!(document.getElementById('tt-result')||{}).offsetParent;i++)await new Promise(r=>setTimeout(r,150));await new Promise(r=>setTimeout(r,700));const e=document.getElementById('tt-result');if(e)scrollTo(0,e.getBoundingClientRect().top+scrollY-(innerWidth<700?70:480))"
+  },
+  {
+   "slug": "",
+   "head": "Watch yourself improve",
+   "sub": "Bests, averages, days in a row",
+   "sample": true
+  },
+  {
+   "slug": "typing-test-transcribe",
+   "head": "Type what you hear",
+   "sub": "80 to 180 words per minute",
+   "dark": true,
+   "js": "const d=document.querySelector('.ty-opts');if(d&&innerWidth<700)d.open=false;const i=document.getElementById('tc-in');i.disabled=false;i.value='Thank you all for coming. The first item on the agenda is the budget';scrollTo(0,0)"
+  },
+  {
+   "slug": "typing-test-voice",
+   "head": "Or say it out loud",
+   "sub": "How well does your phone hear you?",
+   "js": "const g=i=>document.getElementById(i),p=g('tv-passage').textContent.split(' ').slice(0,24).join(' ');document.querySelector('.ty-opts').style.display='none';g('tv-t').textContent='0:11';g('tv-w').textContent='24';g('tv-p').textContent='48%';g('tv-heard').textContent=p.toLowerCase().replace(/[.,]/g,'');g('tv-mic').classList.add('is-on');g('tv-statustext').innerHTML='Listening… <b>read the text above out loud</b>.';g('tv-start').disabled=true;g('tv-done').disabled=false;scrollTo(0,0)"
+  }
+ ]
+}

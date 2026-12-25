@@ -29,7 +29,7 @@ function menu(st, o) {
 	l.slice(0, 12).forEach(i => m.push({ label: short(i.label, 32) + "   " + i.time + (i.state === "pause" ? "   (paused)" : ""), items: (i.acts || []).map(a => ({ label: a[1], act: "item:" + a[0] + ":" + i.key })) }));
 	if (l.length) m.push("-");
 	if (o.timers !== false) m.push({ label: "New Timer", items: QUICK.map(n => ({ label: minutes(n), act: "new:" + n })) });
-	(o.more || []).forEach(x => m.push(x));
+	((st && st.menu) || o.more || []).forEach(x => m.push(x));   /* st.menu: lines that change with what is going on (MES Screen Recorder) */
 	m.push("-", { label: "Open " + o.name, act: "open" }, ...(o.small === false ? [] : [{ label: "Small Window on Top", act: "mini", check: !!o.mini }]), "-", { label: "Quit " + o.name, act: "quit" });
 	return m;
 }

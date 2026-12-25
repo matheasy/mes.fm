@@ -1,0 +1,36 @@
+{
+ "key": "typing",
+ "first": true,
+ "name": "MES Typing Test",
+ "id": "fm.mes.typing",
+ "version": "1.0",
+ "build": 1,
+ "noun": "test",
+ "nouns": "typing tests",
+ "web": "typing-test",
+ "color": "#0369a1",
+ "bar": "#075985",
+ "bard": "#0b3a56",
+ "private": "Your results stay on this device. No account, no ads, no tracking.",
+ "how": "How it works, and tips",
+ "start": "typing-test",
+ "tabs": [
+  {"s": "typing-test", "t": "Type", "i": "keys"},
+  {"s": "typing-test-transcribe", "t": "Listen", "i": "ear"},
+  {"s": "typing-test-voice", "t": "Speak", "i": "mic"}
+ ],
+ "last": {"t": "Progress", "i": "chart", "title": "Your progress"},
+ "phones": ["typing-test-voice"],
+ "plugins": ["MesSpeechPlugin"],
+ "titles": {
+  "typing-test": "Typing Test",
+  "typing-test-transcribe": "Listen and Type",
+  "typing-test-voice": "Speak: Voice Typing"
+ },
+ "groups": [
+  {"name": "Tests", "tools": ["typing-test", "typing-test-transcribe", "typing-test-voice"]}
+ ],
+ "words_js": true,
+ "only_named": true,
+ "icon_scale": 0.74
+}

@@ -40,7 +40,7 @@
 			var w = d && !(d instanceof Blob) && d.type, x = w ? d.data : d;
 			if (w === "seek") { at = d.position; return Promise.resolve(); } if (w === "truncate") return Promise.resolve();
 			var pos = w && d.position != null ? d.position : at;
-			if (x instanceof Blob) { var o = 0; at = pos + x.size; return (function step() { if (o >= x.size) return; var from = o; o += MAX; return x.slice(from, o).arrayBuffer().then(function (b) { return put(new Uint8Array(b), pos + from); }).then(step); })() || Promise.resolve(); }
+			if (x instanceof Blob) { var o = 0; at = pos + x.size; return (function step() { if (o >= x.size) return window.MESDeskApp.recorder ? flush() : undefined;   /* a recording is on the disk at once, or a crash would cost its last seconds */ var from = o; o += MAX; return x.slice(from, o).arrayBuffer().then(function (b) { return put(new Uint8Array(b), pos + from); }).then(step); })() || Promise.resolve(); }
 			var u = typeof x === "string" ? new TextEncoder().encode(x) : x instanceof Uint8Array ? x : x.buffer ? new Uint8Array(x.buffer, x.byteOffset, x.byteLength) : new Uint8Array(x); at = pos + u.length; return put(u.slice(), pos);
 		}
 		function job(f) { var r = q.then(f); q = r; r.catch(function () { }); return r; }

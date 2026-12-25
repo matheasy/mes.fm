@@ -1,6 +1,6 @@
 /* Store pictures of a phone bundle: raw pictures of its own built pages in headless Chrome, then captions with the Screenshot Maker.
      python3.14 app-bundles/bundle.py <key> && node app-bundles/shots.mjs <key> [--raw]
-   <key>/shots.json = brand colour + list {slug ("" = home), dark, fill, js, head, sub}. Writes <key>-app/store/{raw,ios,android}/. */
+   <key>/shots.json = brand colour + list {slug ("" = home), dark, fill, sample, js, head, sub}. Writes <key>-app/store/{raw,ios,android}/. */
 import fs from "node:fs"; import http from "node:http"; import os from "node:os"; import path from "node:path"; import { spawn, execFileSync } from "node:child_process"; import { fileURLToPath } from "node:url";
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.dirname(here), key = process.argv[2], cfg = JSON.parse(fs.readFileSync(path.join(here, key, "bundle.json"))), S = JSON.parse(fs.readFileSync(path.join(here, key, "shots.json"))), st = path.join(root, key + "-app", "store"), sleep = ms => new Promise(r => setTimeout(r, ms));
 ["raw", "ios", "android"].forEach(d => fs.mkdirSync(path.join(st, d), { recursive: true }));
@@ -16,10 +16,12 @@ const cdp = (method, params = {}) => new Promise(r => { pend[++id] = r; ws.send(
 try {
 	/* the captions tool draws the status bar into the empty strip at the top (pad) */
 	for (const [dev, w, h, dpr, pad] of [["iphone", 440, 956, 3, 4], ["ipad", 1032, 1376, 2, 26]]) for (const [n, s] of S.shots.entries()) {
+		await cdp("Emulation.setFocusEmulationEnabled", { enabled: true });
 		await cdp("Emulation.setDeviceMetricsOverride", { width: w, height: h - pad, deviceScaleFactor: dpr, mobile: true }); await cdp("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
 		await cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: s.dark ? "dark" : "light" }] });
 		await cdp("Page.navigate", { url: base + (s.slug ? "/" + s.slug : "") + "/index.html" }); for (let i = 0; i < 60 && !(await ev(`return window.MESBUNDLE&&(MESBUNDLE.slug||'')==='${s.slug}'&&document.readyState==='complete'`)); i++) await sleep(150);
 		await sleep(900); if (s.fill) await ev("[...document.querySelectorAll('.mes-sbar [data-fill],.mes-pbtn')].find(e=>e.checkVisibility())?.click()"); else if (s.slug) await ev("const c=[...document.querySelectorAll('#main-content canvas,#main-content svg')].filter(e=>e.checkVisibility()&&e.getBoundingClientRect().width>200&&e.getBoundingClientRect().height>150)[0];if(c)scrollTo(0,Math.max(0,c.getBoundingClientRect().top+scrollY-130))");
+		if (s.sample) { await ev(fs.readFileSync(path.join(here, key, "sample.js"), "utf8")); await cdp("Page.reload"); await sleep(1500); }   /* a page that shows saved results: with the invented ones of <key>/sample.js */
 		await ev("if(document.getElementById('ba-tabs')&&innerWidth<640){const t=document.createElement('style');t.textContent='#ba-tabs{height:82px!important;padding-bottom:26px!important}.ba-tabbed body{padding-bottom:82px!important}';document.head.append(t)}");   /* a tab bar: with the strip under the home line, or the round corners of the drawn phone cut its words */
 		await sleep(500); if (s.js) await ev(s.js); await sleep(3500);
 		const png = (await cdp("Page.captureScreenshot", { format: "png" })).data, f = path.join(st, "raw", `${dev}-${n + 1}.png`); fs.writeFileSync(f, Buffer.from(png, "base64"));

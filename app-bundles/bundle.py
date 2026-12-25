@@ -30,6 +30,8 @@ bundle.json: "only_named": true = pack pictures and data only when a page or scr
                                 "cards": {slug: [title, description, picture]} = for a page without a card of its own on /all, or other words than its card;
                                 "no_side": [slugs] = tools that stay as they are when a phone is turned sideways (forms and lists, no picture to fill the app);
                                 "may_name": {slug: ["googletagmanager"]} = a page that only names an advertising address (a list of known sites) and never loads it
+bundle.json "phones": [slugs] = tools left out of the computer version; "last": {"t", "i", "title"} + <key>/home.html, home.css, home-extra.js = a page of its own as the last tab instead of the list;
+                                "plugins": [class names] + <key>/native/ = native parts only this app has (phone.py)
 app-bundles/web/                boot.js, bundle.js, bundle.css, home.js: the app around the pages, the same for every bundle
 """
 import html as H
@@ -61,7 +63,7 @@ VENDOR = [
 ]
 BOOTSTRAP = "https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css"
 # scripts of the website around the tool: none of them belongs in an app
-SITE_JS = re.compile(r"jquery|lazysizes|/main\.js|/track\.js|info-bar-fit|display-controls|/aside\.js|bottom-ad|site-search|desktop-card|android-testers|app-links|offline\.js|adsbygoogle|fastcomments|mac-chip")
+SITE_JS = re.compile(r"jquery|lazysizes|ad-quiet|/main\.js|/track\.js|info-bar-fit|display-controls|/aside\.js|bottom-ad|site-search|desktop-card|android-testers|app-links|offline\.js|adsbygoogle|fastcomments|mac-chip")
 ASSET = re.compile(r"""["'`(](/[A-Za-z0-9_@.\-]+(?:/[A-Za-z0-9_@.\-]+)*\.(?:js|mjs|css|json|geojson|csv|txt|png|jpe?g|webp|svg|gif|glb|gltf|bin|wasm|mp3|ogg|wav|m4a|mp4|webm|woff2?|ttf|py|onnx|dat|gz))(?=["'`)?])""")
 # shared scripts that say or do something that only fits the web
 WEB_WORDS = {
@@ -156,6 +158,10 @@ class Bundle:
             self.file_words = getattr(mod, "FILE_WORDS", {})
             for v in getattr(mod, "VENDOR", []):
                 VENDOR.insert(0, v)
+        if desktop and self.cfg.get("phones"):   # tools that only the phones can run
+            no = set(self.cfg["phones"])
+            self.cfg["groups"] = [dict(g, tools=[s for s in g["tools"] if s not in no]) for g in self.cfg["groups"]]
+            self.cfg["tabs"] = [x for x in self.cfg.get("tabs", []) if x["s"] not in no]
         self.slugs = [s for g in self.cfg["groups"] for s in g["tools"]]
         self.subs = [s for l in self.cfg.get("subs", {}).values() for s in l]
         self.done, self.used, self.notes = set(), set(), []
@@ -298,13 +304,13 @@ class Bundle:
         t = [(x["s"], x["t"], x["i"]) for x in self.cfg["tabs"]]
         on = slug if slug in [x[0] for x in t] else ""
         one = lambda s, n, i: '<a href="/%s"%s%s>%s<span>%s</span></a>' % (s, ' aria-current="page"' if s == on else "", "" if s else " data-more", SVG % TAB_ICON[i], H.escape(n))
-        return '<nav id="ba-tabs" aria-label="Main tools">%s</nav>' % "".join(one(*x) for x in t + [("", "More", "more")])
+        return '<nav id="ba-tabs" aria-label="Main tools">%s</nav>' % "".join(one(*x) for x in t + [("", *((self.cfg["last"]["t"], self.cfg["last"]["i"]) if "last" in self.cfg else ("More", "more")))])
 
     def page(self, title, css, more, kind, slug, body, head="", scripts=()):
         c, csp = self.cfg, CSP
         for h in c.get("net", {}).get(slug, []):
             csp = re.sub(r"(connect-src|img-src|media-src|font-src|style-src) ", r"\1 %s " % h, csp)
-        env = dict(key=c["key"], name=c["name"], slug=slug, kind=kind, version=c["version"], tools=self.slugs, subs=self.subs, folder=c["name"], web=c.get("web", "all"), hint=c.get("try", "“light” or “wave”"), start=c.get("start", ""), noside=c.get("no_side", []), tabs=[x["s"] for x in c.get("tabs", [])])
+        env = dict(key=c["key"], name=c["name"], slug=slug, kind=kind, version=c["version"], tools=self.slugs, subs=self.subs, folder=c["name"], web=c.get("web", "all"), hint=c.get("try", "“light” or “wave”"), start=c.get("start", ""), noside=c.get("no_side", []), tabs=[x["s"] for x in c.get("tabs", [])], **({"last": 1} if "last" in c else {}))
         sc = ["/bundle/desktop.js"] if self.desktop else ["/bundle/native.js"]
         return """<!DOCTYPE html>
 <html lang="en" class="ba">
@@ -363,7 +369,12 @@ class Bundle:
 <main id="ba-main" class="ba-list"><div class="ba-search"><input type="search" id="ba-q" placeholder="%s" aria-label="Search" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" id="ba-qx" aria-label="Clear the search" hidden>&#10005;</button></div>
 <div class="ba-chips" id="ba-chips" role="group" aria-label="Groups"></div><div id="ba-out"></div></main>
 <script>window.MESBUNDLE_LIST=%s;</script>""" % (H.escape(c["name"]), c["noun"], ICON["dice"], MENU_BTN + self.tabs(""), H.escape(c.get("search") or "Search %d %s" % (len(self.slugs), c["nouns"])), json.dumps(dict(groups=data, others=others), ensure_ascii=False).replace("</", "<\\/"))
-        (self.www / "index.html").write_text(self.page(c["name"], "", "", "home", "", body, "", ["/bundle/" + f.name for f in sorted((self.www / "bundle").glob("home-extra*.js"))] + ["/bundle/home.js"]), encoding="utf-8")
+        own = HERE / self.key / "home.html"
+        scripts, css = ["/bundle/home.js"], ""
+        if own.exists():   # an app with few tools: its last tab is a page of its own (MES Typing Test: progress), not a list
+            body = '<header id="ba-bar" class="ba-homebar"><img src="/bundle/logo.png" alt=""><h1>%s</h1>%s</header>\n<main id="ba-main" class="ba-list">%s</main>' % (H.escape(c["last"]["title"]), MENU_BTN + self.tabs(""), own.read_text(encoding="utf-8"))
+            scripts, css = [], (HERE / self.key / "home.css").read_text(encoding="utf-8")
+        (self.www / "index.html").write_text(self.page(c["name"], "", css, "home", "", body, "", ["/bundle/" + f.name for f in sorted((self.www / "bundle").glob("home-extra*.js"))] + scripts), encoding="utf-8")
 
     def build(self):
         from PIL import Image
@@ -451,6 +462,8 @@ ICON = dict(grid=SVG % '<path d="M15 5l-7 7 7 7"/>', star=SVG % '<path d="M12 3.
             menu=SVG % '<path d="M4 7h16M4 12h16M4 17h16"/>', dice=SVG % '<rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M8.5 8.5h.01M15.5 15.5h.01M12 12h.01M15.5 8.5h.01M8.5 15.5h.01"/>')
 TAB_ICON = dict(calc='<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7h7M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/>', cas='<path d="M4 8c3-4 5 12 8 0M4 19h7M14 9h7M14 14h7"/>',
                 graph='<path d="M4 3v17h17"/><path d="M6.5 16c3 0 3.5-9 6.5-9s3 6 7 6"/>', cube='<path d="M12 2.8l8 4.4v9.6l-8 4.4-8-4.4V7.2z"/><path d="M4 7.2l8 4.4 8-4.4M12 11.6v9.6"/>',
+                keys='<rect x="2.5" y="6" width="19" height="12.5" rx="2.5"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M8 14.5h8"/>', ear='<path d="M4.5 14v-2a7.5 7.5 0 0 1 15 0v2"/><rect x="3" y="13.5" width="4.5" height="6.5" rx="1.8"/><rect x="16.5" y="13.5" width="4.5" height="6.5" rx="1.8"/>',
+                mic='<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/>', chart='<path d="M4 4v16h16"/><path d="M7.5 15l3.5-4 3 2.5L19 7"/>',
                 matrix='<path d="M7 3.5H4v17h3M17 3.5h3v17h-3"/><path d="M9 8.5h.01M15 8.5h.01M9 15.5h.01M15 15.5h.01"/>', more='<path d="M4 6h16M4 12h16M4 18h16"/>')
 MENU_BTN = '<button type="button" id="menu-btn" aria-label="App menu" aria-expanded="false">%s</button>' % ICON["menu"]
 

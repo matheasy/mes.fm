@@ -145,12 +145,14 @@ def features(C, app):
 
 def native(C, app):
     ui = lambda h: "UIColor(red: %d / 255, green: %d / 255, blue: %d / 255, alpha: 1)" % rgb(h)
+    plug = C.get("plugins", [])
     words = {"PKG": C["id"], "NAME": C["name"], "BAR_UI": ui(C["bar"]), "BARD_UI": ui(C["bard"]), "BAR": C["bar"][1:].upper(), "BARD": C["bard"][1:].upper(),
-             "PLUGINS": "        registerPlugin(SpeechPlugin.class);\n" if C.get("phone", {}).get("speak") else ""}
+             "PLUGINS": "".join("        registerPlugin(%s.class);\n" % n for n in (["SpeechPlugin"] if C.get("phone", {}).get("speak") else []) + plug),
+             "PLUGINS_SWIFT": "".join("\n        bridge?.registerPluginInstance(%s())" % n for n in plug)}
     fill = lambda t: re.sub(r"\{\{(\w+)\}\}", lambda m: words[m[1]], t)
     java = app / "android/app/src/main/java" / Path(*C["id"].split("."))
     java.mkdir(parents=True, exist_ok=True)
-    for f in list((HERE / "native").iterdir()) + [ROOT / "office-apps/native" / n for n in ("AppSavePlugin.java", "AppSavePlugin.swift")] + ([HERE / "native-extra/SpeechPlugin.java"] if C.get("phone", {}).get("speak") else []):
+    for f in list((HERE / "native").iterdir()) + list((HERE / C["key"] / "native").glob("*.*")) + [ROOT / "office-apps/native" / n for n in ("AppSavePlugin.java", "AppSavePlugin.swift")] + ([HERE / "native-extra/SpeechPlugin.java"] if C.get("phone", {}).get("speak") else []):
         if f.suffix in (".swift", ".java"):
             out = (app / "ios/App/App" if f.suffix == ".swift" else java) / f.name
             t = fill(f.read_text(encoding="utf-8"))

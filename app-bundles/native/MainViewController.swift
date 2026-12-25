@@ -7,7 +7,7 @@ import Capacitor
 class MainViewController: CAPBridgeViewController {
     override open func capacitorDidLoad() {
         bridge?.registerPluginInstance(AppSavePlugin())
-        bridge?.registerPluginInstance(MesShellPlugin())
+        bridge?.registerPluginInstance(MesShellPlugin()){{PLUGINS_SWIFT}}
     }
 }
 

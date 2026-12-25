@@ -1,0 +1,30 @@
+{
+ "asc": "6852000357",
+ "subtitle": "Screen, voice and camera",
+ "categories": ["PHOTO_AND_VIDEO", "PRODUCTIVITY"],
+ "ms": "",
+ "web": "record",
+ "short": "Record your screen or a window with your voice, the computer's sound and your camera in a corner.",
+ "keywords": "video,capture,window,webcam,camera,microphone,voice,tutorial,lesson,presentation,demo,mp4,pause",
+ "ms_keywords": [
+  "screen recorder",
+  "record screen",
+  "screen capture video",
+  "webcam",
+  "tutorial video",
+  "record lesson",
+  "mp4"
+ ],
+ "desc": "MES Screen Recorder records a screen or one window, with your voice, the sound of the computer and your camera picture in a corner. No account, no ads, no watermark, no time limit.\n\nPUT THE PICTURE TOGETHER\n• Add a screen or a window, a camera and a microphone. Add several: two windows side by side, or your camera large and the slides small.\n• Drag every box to its place and pull a corner to resize it. The camera can be a circle, rounded or square.\n• Record only part of the screen: choose a box, or an exact size such as 1080p, 720p or square.\n\nRECORD\n• Countdown, pause and go on, with a level meter for every sound. (The sound of the computer: macOS 14.2 or newer, or Windows.)\n• Shortcuts that work while another program is in front: start and stop, pause, take a picture. You choose the keys.\n• While it records, a red sign with the running time is in the menu bar or the tray, with Stop and Pause in its menu.\n• The window can hide itself, so that it is not in the video.\n\nNORMAL FILES IN YOUR FOLDER\n• MP4 videos, written to the disk while you record: long recordings do not fill the memory, and if the computer stops in the middle, the next start brings back what was recorded.\n• Three qualities, 30 or 60 pictures a second.\n• Also takes still pictures, with a tool to crop them.\n• Open the finished video in MES Video Editor with one click, if you have it.\n\nEverything stays on your computer. Nothing is uploaded.",
+ "features": [
+  "Record a screen, a window or part of the screen",
+  "Your voice, the computer's sound and your camera in one video",
+  "Move and resize every part of the picture",
+  "Pause, countdown and shortcuts that work in every program",
+  "Running time in the menu bar or the tray",
+  "MP4 files saved straight into your folder",
+  "No watermark, no time limit, no account",
+  "Works offline"
+ ],
+ "review": "Free, by Math Easy Solutions (mes.fm). No account, no ads, no purchases, no sign-in.\n\nHow to try it:\n1. Click Add a screen or window and choose a screen in the list. macOS asks once for Screen & System Audio Recording: allow it, then open the app again. This permission is what the app is for: it records the screen the person chose.\n2. Optional: Add the camera (asks for the camera) and Add a microphone (asks for the microphone). The camera picture lies in a corner and can be dragged.\n3. Click Record. At the first recording the app asks for the folder where the videos go. After the countdown the window hides itself if a whole screen is recorded; the menu bar shows a red dot with the running time, with Stop and Save and Pause in its menu. Cmd+Shift+7 also stops.\n4. The finished video is in the list, with Show the file.\n\nRecording only ever starts when the person clicks Record or presses the shortcut, and the menu bar shows it the whole time. Nothing is uploaded: the app has no network permission. Links to mes.fm open in the browser."
+}
