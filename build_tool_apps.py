@@ -2243,7 +2243,7 @@ APPS = {
     "poker": dict(title="MES Poker", page_title="Texas Hold'em Poker: Play Free and Calculate Your Odds",
                 tag="Play Hold'em, see your odds.", accent="#166534", dark="#14532d", tint="#dcf3e3",
                 desc="Play Texas Hold'em poker free against computer players with play money, plus a poker odds calculator: your chance to win against random hands, outs, pot odds and hand rankings, and your session statistics kept on your device.",
-                js_v="1"),
+                js_v="2"),
 
     # MES Expense Splitter (2026-11-19): split a group trip's costs by nights stayed, shares, exact amounts or tags (no alcohol, kid half share),
     # multi-currency with typed rates, fewest payments to settle up (exact subset DP up to 14 people), share link ?s= (deflate-raw, no server),

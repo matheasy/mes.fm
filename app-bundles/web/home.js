@@ -6,11 +6,13 @@
 	function norm(s) { return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f’']/g, "").replace(/½/g, "half"); }
 	L.groups.forEach(function (g) { g.tools.forEach(function (t) { t.g = g.name; t.x = norm(t.t + " " + t.d + " " + g.name + " " + t.s + " " + (t.k || "")); T[t.s] = t; }); });
 	var STAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.7l5.9-.8z"/></svg>';
+	function tiled(t) { return (window.MESBUNDLE.tiles || []).indexOf(t.s) >= 0; }   /* bundle.json "tiles": big pictures (games) */
 	function card(t, favs) {
 		var on = favs.indexOf(t.s) >= 0;
+		if (tiled(t)) return '<div class="ba-card ba-tile"><a href="/' + t.s + '"><img src="/bundle/tiles/' + t.s + '.webp" alt="" width="320" height="240"><span class="ba-t"><b>' + esc(t.t) + "</b><span>" + esc(t.d) + '</span></span></a><button type="button" data-fav="' + t.s + '" aria-pressed="' + on + '" aria-label="' + esc(t.t) + ': favourite">' + STAR + "</button></div>";
 		return '<div class="ba-card"><a href="/' + t.s + '"><img src="/bundle/icons/' + t.s + '.webp" alt="" width="64" height="64" loading="lazy"><span class="ba-t"><b>' + esc(t.t) + "</b><span>" + esc(t.d) + '</span></span></a><button type="button" data-fav="' + t.s + '" aria-pressed="' + on + '" aria-label="' + esc(t.t) + ': favourite">' + STAR + "</button></div>";
 	}
-	function sec(name, list, favs, extra) { return list.length ? '<section class="ba-sec"><h2>' + esc(name) + (extra || "") + '</h2><div class="ba-grid">' + list.map(function (t) { return card(t, favs); }).join("") + "</div></section>" : ""; }
+	function sec(name, list, favs, extra) { return list.length ? '<section class="ba-sec"><h2>' + esc(name) + (extra || "") + '</h2><div class="ba-grid' + (list.some(tiled) ? " ba-tiles" : "") + '">' + list.map(function (t) { return card(t, favs); }).join("") + "</div></section>" : ""; }
 	function paint() {
 		$("ba-qx").hidden = !q.value;
 		var S = window.MESBundleStore, favs = S.fav(), w = norm(q.value).split(/\s+/).filter(Boolean), h = "";
@@ -21,7 +23,7 @@
 		} else {
 			if (!group || group === "*") h += sec("Favourites", favs.map(function (s) { return T[s]; }), favs);
 			if (group === "*" && !favs.length) h = '<p class="ba-none">No favourites yet. Tap the star of one you like.</p>';
-			if (!group) { h += sec("Recently used", S.recent().slice(0, 4).map(function (s) { return T[s]; }), favs, ' <button type="button" id="ba-clear">Clear</button>'); }
+			if (!group) { h += sec(window.MESBUNDLE.recent || "Recently used", S.recent().slice(0, 4).map(function (s) { return T[s]; }), favs, ' <button type="button" id="ba-clear">Clear</button>'); }
 			if (group !== "*") L.groups.forEach(function (g) { if (!group || group === g.name) h += sec(g.name, g.tools, favs); });
 			if (!group && L.others.length) h += '<section class="ba-sec"><h2>More from MES, in apps of their own</h2><div class="ba-grid">' + L.others.map(function (o) { return '<div class="ba-card ba-card--out"><a href="' + esc(o.u || "https://mes.fm/" + o.s) + '" target="_blank" rel="noopener"><img src="/bundle/icons/' + o.s + '.webp" alt="" width="64" height="64" loading="lazy"><span class="ba-t"><b>' + esc(o.a) + " ↗</b><span>" + esc(o.d) + "</span></span></a></div>"; }).join("") + '</div><p class="ba-more"><a href="https://mes.fm/all" target="_blank" rel="noopener">See all MES apps ↗</a></p></section>';
 		}

@@ -803,13 +803,16 @@
 		var all = to >= L.maxTo;
 		b.innerHTML = (all ? "All-in " + fmt(to) : (L.isBet ? "Bet " : "Raise to ") + fmt(to)) + " <kbd>R</kbd>";
 	}
+	/* Fill window / Full screen of the shared main_js/panel-view.js: the table grows, everything else stands beside it on a wide screen */
+	function addPanel() { var g = $("pk-game"); if (window.MESPanel && !g.__mesPanel) window.MESPanel.add(g, { bar: g.querySelector(".pk-topb"), stage: $("pk-table"), title: "Poker table", onChange: function () { playRender(); } }); }
+	addPanel(); if (!$("pk-game").__mesPanel) window.addEventListener("load", addPanel);
 	$("pk-start").addEventListener("click", function () {
 		if (G && !G.over && G.handNo > 0 && !confirm("Start a new game? The game in progress will be lost.")) return;
 		newGame(); setTab("play");
 		var t = $("pk-table"); if (t.scrollIntoView) t.scrollIntoView({ block: "center", behavior: "smooth" });
 	});
 	$("pk-continue").addEventListener("click", function () { $("pk-setup").hidden = true; $("pk-game").hidden = false; G._show = true; playRender(); if (G.hand && !G.hand.done) schedule(); else if (G.hand && G.hand.done && !G.hand._ended) endHand(); });
-	$("pk-quit").addEventListener("click", function () { clearTimeout(timer); G._show = false; $("pk-game").hidden = true; $("pk-setup").hidden = false; playRender(); });
+	$("pk-quit").addEventListener("click", function () { if (window.MESPanel && $("pk-game").classList.contains("mes-pfill")) window.MESPanel.close(); clearTimeout(timer); G._show = false; $("pk-game").hidden = true; $("pk-setup").hidden = false; playRender(); });
 	$("pk-next").addEventListener("click", function () { if (G && G.over) newGame(); else startNextHand(); });
 	$("pk-rebuy").addEventListener("click", function () { var h = G.players[0]; h.stack = G.cfg.start; h.rebuys++; addLog("You rebuy for " + fmt(G.cfg.start) + " play chips."); flushLog(); save(); startNextHand(); });
 	document.addEventListener("keydown", function (e) {

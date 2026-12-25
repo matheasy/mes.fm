@@ -219,6 +219,8 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 	.tu-btn {cursor:pointer;padding:0.5em 0.95em;border-radius:0.35em;border:0.125em solid var(--accent);background:#fff;color:var(--accent);font-size:0.9em;line-height:1.1;}
 	.tu-btn:hover {background:var(--accent);color:#fff;}
 	.tu-btn--primary {background:var(--accent);color:#fff;}
+	.tu a.tu-btn--primary, .tu a.tu-btn--primary:hover {color:#fff;}   /* a link styled as the main button: ".tu a" made it accent on accent */
+	body.dark-mode .tu a.tu-btn--primary, body.dark-mode .tu a.tu-btn--primary:hover {color:#0b1416;}
 	.tu-btn--primary:hover {background:var(--accent-dark);border-color:var(--accent-dark);}
 	.tu-btn--ghost {border-color:#c3c9d2;color:#555;}
 	.tu-btn--ghost:hover {background:#eef1f5;color:#222;border-color:#c3c9d2;}
@@ -479,7 +481,9 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	body.dark-mode #pk.pk {--pk-ink:#e8ecf1;--pk-mut:#a9b2be;--pk-line:#4a4f57;--pk-card:#1f1f1f;--pk-soft:#2a2c30;--pk-felt1:#17623a;--pk-felt2:#0a3a20;--pk-rail:#3e2a1a;--pk-rail2:#24170d;
 		--pk-face:#f4f4ef;--pk-faceln:#9aa1ab;--pk-plate:rgba(8,12,10,0.88);--pk-act:#e8f5ec;--pk-fold:#55606f;--pk-callb:#2f5fd0;--pk-raiseb:#1f7a45;--pk-good:#6ee7a1;--pk-bad:#ff8a80;
 		--pk-warnb:#2c2614;--pk-warnl:#6b5a2a;--pk-sel:#6ee7a1;
-		--pk-mspd:#e8ecf1;--pk-mhrt:#ff8f8f;--pk-mdia:#ff8f8f;--pk-mclb:#e8ecf1;--pk-mdia4:#8fb4ff;--pk-mclb4:#6ee7a1;}
+		--pk-mspd:#e8ecf1;--pk-mhrt:#ff8f8f;--pk-mdia:#ff8f8f;--pk-mclb:#e8ecf1;--pk-mdia4:#8fb4ff;--pk-mclb4:#6ee7a1;
+		/* the cards stay white in the dark, so their suits keep the colours of the light theme */
+		--pk-spd:#111827;--pk-hrt:#c81e1e;--pk-dia:#c81e1e;--pk-clb:#111827;--pk-dia4:#1d5fd1;--pk-clb4:#13803d;--pk-back1:#7f1d1d;--pk-back2:#a83232;--pk-chipt:#0f172a;--pk-actt:#14532d;--pk-hm0:#b91c1c;--pk-hmt:#111827;}
 	body.dark-mode #pk.pk .pk-tabs button[aria-selected="true"], body.dark-mode #pk.pk .pk-oc-rnd[aria-pressed="true"] {color:#0b1416;}
 	body.dark-mode #pk.pk .tu-input, body.dark-mode #pk.pk .tu-select {background:#2a2c30;color:#e8ecf1;border-color:#555b63;}
 	body.dark-mode #pk.pk .pk-hm button.is-sel {outline-color:#ffffff;}
@@ -494,6 +498,22 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 		#pk .pk-oc-table {font-size:0.85em;}
 		#pk .pk-oc-table th, #pk .pk-oc-table td {padding:0.45em 0.4em;}
 		#pk .pk-eqcell {min-width:5.5em;}
+	}
+
+	/* ---------- Fill window: the table gets the room, upright and sideways ---------- */
+	#pk #pk-game.mes-pfill {padding-top:max(8px, env(safe-area-inset-top)) !important;}
+	body.dark-mode #pk #pk-game.mes-pfill {background:#14181a !important;}
+	#pk #pk-game.mes-pfill .pk-table {flex:none;align-self:center;margin-left:auto;margin-right:auto;width:min(100%, calc((100vh - 17em) * 1.72));}
+	#pk #pk-game.mes-pside .pk-table {align-self:start !important;justify-self:center;width:min(calc(100% - 1em), calc((100vh - 7.6em) * 1.9)) !important;height:calc(100vh - 7.6em) !important;aspect-ratio:auto;margin:3em 0 0 !important;overflow:visible;}
+	#pk #pk-game.mes-pside .pk-btns {display:grid;grid-template-columns:1fr;}
+	#pk #pk-game.mes-pside .pk-btns[hidden] {display:none;}
+	#pk #pk-game.mes-pside .pk-logc {max-height:14em;overflow:auto;}
+	@media (max-width: 640px) {#pk #pk-game.mes-pfill .pk-table {width:min(100%, calc((100vh - 21em) * 0.73));}}
+	@media (max-height: 520px) {
+		#pk #pk-game.mes-pside .pk-table {align-self:start !important;justify-self:center;width:min(calc(100% - 1em), calc((100vh - 7.6em) * 1.9)) !important;height:calc(100vh - 7.6em) !important;aspect-ratio:auto;margin:3em 0 0 !important;overflow:visible;}
+		#pk #pk-game.mes-pside .pk-table {font-size:0.68em;height:calc(100vh - 88px) !important;width:calc(100% - 1.5em) !important;margin-top:32px !important;}
+		#pk #pk-game.mes-pside .pk-center {top:26%;bottom:34%;}
+		#pk #pk-game.mes-pside .pk-b {min-height:44px;padding:0.35em 0.6em;}
 	}
 
 
@@ -823,6 +843,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
                                                         <div class="outer-page-content">
                             <div class="page-content" role="main">                                    <div class="color-box"></div>
                                     <h1 class="page-title">Texas Hold'em Poker: Play Free and Calculate Your Odds</h1>                                        <p class="page-description">Play Texas Hold'em poker free against computer players with play money, plus a poker odds calculator: your chance to win against random hands, outs, pot odds and hand rankings, and your session statistics kept on your device.</p>                                    	<div id="main-content" data-tool data-text-scale>
+	<script src="/main_js/panel-view.js" defer></script>
 	<div class="tu pk" id="pk">
 		<p class="pk-pm"><b>Play money only.</b> No real money, no betting, no prizes: the chips here are worth nothing and nothing is uploaded. It is a game and a learning tool for the maths of poker.</p>
 		<div class="pk-tabs" role="tablist" aria-label="Poker tools">
@@ -1041,7 +1062,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/poker/js/poker.js?v=1" defer></script>
+	<script src="/poker/js/poker.js?v=2" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit
