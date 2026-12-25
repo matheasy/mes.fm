@@ -14,7 +14,7 @@
 	function f(x, d) { return M.fmt(x, d == null ? 3 : d); }
 	function fd(rad, d) { return f(rad / DEG, d == null ? 1 : d) + "°"; }
 	function vs(v, d) { return "(" + f(v[0], d) + ", " + f(v[1], d) + ", " + f(v[2], d) + ")"; }
-	function parseNum(s) { s = String(s == null ? "" : s).trim().replace(/−/g, "-").replace(/,/g, "."); if (!s) return NaN; if (/^[-+]?\s*(\d+(\.\d*)?|\.\d+)?\s*\/\s*\d+(\.\d*)?$/.test(s)) { var p = s.split("/"); return Number(p[0] || 1) / Number(p[1]); } s = s.replace(/√\s*(\d+(\.\d+)?)/g, "Math.sqrt($1)").replace(/π|pi/gi, "Math.PI"); if (!/^[\d.\s+\-*/()eMathsqrPI]*$/.test(s)) return NaN; try { var v = Function('"use strict";return (' + s + ")")(); return typeof v === "number" ? v : NaN; } catch (e) { return NaN; } }
+	var parseNum = M.parseNum;
 	var q0 = new URLSearchParams(location.search), saved = sget(), toastT;
 	function toast(msg) { var t = $("qn-toast"); if (!t) { t = document.createElement("div"); t.id = "qn-toast"; t.className = "tu-toast"; document.body.appendChild(t); } t.textContent = msg; t.classList.add("tu-toast--show"); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove("tu-toast--show"); }, 2200); }
 	function ro(box, items) { box.innerHTML = items.map(function (it) { return '<div class="qn-ro' + (it.c ? " " + it.c : "") + '"><span>' + esc(it.l) + "</span><b>" + esc(it.v) + "</b>" + (it.s ? "<small>" + esc(it.s) + "</small>" : "") + "</div>"; }).join(""); }

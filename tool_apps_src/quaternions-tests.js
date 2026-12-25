@@ -135,4 +135,10 @@ qnear(Q.beltFrame(4 * Math.PI, [1, 0, 0], 0.5, "relax"), ONE, 1e-9, "relaxed rib
 /* formatting */
 ok(Q.qString(Q.word("ij")) === "k", "qString k"); ok(Q.qString([0.5, -0.5, 0.5, 0.5], 2) === "0.50 − 0.50i + 0.50j + 0.50k", "qString general: " + Q.qString([0.5, -0.5, 0.5, 0.5], 2));
 
+/* what is typed into a number box */
+{ const r2 = Math.SQRT2, P = Math.PI, C = { "1": 1, "0,5": .5, "-.5": -.5, "1.": 1, "1/2": .5, "-3/4": -.75, "/2": .5, "√2": r2, "√2/2": r2 / 2, "-√3/2": -Math.sqrt(3) / 2, "sqrt(2)": r2, "SQRT(2)/2": r2 / 2, "sqrt 2": r2, "1/√2": 1 / r2, "1/sqrt(2)": 1 / r2,
+	"π": P, "pi/4": P / 4, "−π/4": -P / 4, "2π": 2 * P, "2√2": 2 * r2, "(1+√5)/2": (1 + Math.sqrt(5)) / 2, "1+1": 2, "1 - 2 - 3": -4, "8/4/2": 1, "2*3+4": 10, "2+3*4": 14, "--1": 1, "2*-3": -6, "2^3": 8, "2^-1": .5, "-2^2": -4, "1e-3": .001, "2(3)": 6, "√(9+16)": 5, "½": NaN };
+	for (const k in C) { const v = Q.parseNum(k); ok(isNaN(C[k]) ? isNaN(v) : Math.abs(v - C[k]) < 1e-12, "typed " + k + " (got " + v + ")"); }
+	for (const k of ["", " ", "abc", "e", "1..2", "1+", "*2", "(1", "1)", "√", "sqrt", "1/0", "√-1", "sqrt(-1)", "alert(1)", "1;2", "Math.PI", "s", "p", "2x", null, undefined]) ok(isNaN(Q.parseNum(k)), "not a number: " + k + " (got " + Q.parseNum(k) + ")"); }
+
 console.log(pass + " passed, " + fail + " failed"); if (fail) process.exit(1);

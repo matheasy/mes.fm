@@ -193,6 +193,27 @@
 		return s;
 	}
 
+	/* What people type into a number box: 0,5  1/2  √2/2  sqrt(2)  −π/4  2√3  (1+√5)/2  2^-1  1e-3. NaN when it is not a number.
+	 * Read by hand, never as code: the desktop apps refuse code made from text (MES Simulators 1.0.0 took no √ or π for that reason). */
+	function parseNum(text) {
+		var s = String(text == null ? "" : text).replace(/[−–]/g, "-").replace(/,/g, ".").replace(/[×·]/g, "*").replace(/÷/g, "/").replace(/\s+/g, "").toLowerCase(), i = 0;
+		if (!s || s.length > 200) return NaN;
+		if (/^\/\d/.test(s)) s = "1" + s;
+		function eat(t) { if (s.substr(i, t.length) !== t) return false; i += t.length; return true; }
+		function sum() { var v = product(); for (;;) { if (eat("+")) v += product(); else if (eat("-")) v -= product(); else return v; } }
+		function product() { var v = signed(); for (;;) { if (eat("*")) v *= signed(); else if (eat("/")) v /= signed(); else if (i < s.length && /[π√(ps]/.test(s.charAt(i))) v *= power(); else return v; } }
+		function signed() { if (eat("-")) return -signed(); if (eat("+")) return signed(); return power(); }
+		function power() { var v = atom(); return eat("^") ? Math.pow(v, signed()) : v; }
+		function atom() {
+			var m = /^(\d+\.?\d*|\.\d+)(e[-+]?\d+)?/.exec(s.slice(i)), v;
+			if (m) { i += m[0].length; return Number(m[0]); }
+			if (eat("π") || eat("pi")) return Math.PI;
+			if (eat("√") || eat("sqrt")) return Math.sqrt(atom());
+			if (eat("(")) { v = sum(); return eat(")") ? v : NaN; }
+			i = s.length + 1; return NaN;
+		}
+		var out = sum(); return i === s.length && isFinite(out) ? out : NaN;
+	}
 	var api = {
 		TAU: TAU, DEG: DEG, ORDERS: ORDERS, ONE: ONE, I: I, J: J, K: K, BASIS: BASIS,
 		q: q, mul: mul, mulAll: mulAll, conj: conj, neg: neg, add: add, scale: scale, dot: dot, norm: norm, normalize: normalize, inv: inv, near: near, sameRotation: sameRotation,
@@ -202,7 +223,7 @@
 		eulerToMatrix: eulerToMatrix, fromEuler: fromEuler, matrixToEuler: matrixToEuler, toEuler: toEuler, gimbalCloseness: gimbalCloseness,
 		slerp: slerp, nlerp: nlerp, delta: delta, eulerLerp: eulerLerp, angularSpeeds: angularSpeeds, pathLength: pathLength,
 		basisName: basisName, table: table, word: word, spinorAt: spinorAt, beltTwist: beltTwist, beltFrame: beltFrame,
-		wristXYX: wristXYX, ARM: ARM, POSES: POSES, poseQ: poseQ, armIK: armIK, fmt: fmt, qString: qString
+		wristXYX: wristXYX, ARM: ARM, POSES: POSES, poseQ: poseQ, armIK: armIK, fmt: fmt, qString: qString, parseNum: parseNum
 	};
 	if (typeof module !== "undefined" && module.exports) module.exports = api; else root.MESQuat = api;
 })(this);
