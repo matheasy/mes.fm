@@ -1,5 +1,5 @@
 {
-"generated":"2026-12-24",
+"generated":"2026-12-25",
 "pages":{
 "/2d-graphing-calculator":{
 "added":"2026-10-02",
@@ -68,7 +68,7 @@
 },
 "/avatar":{
 "added":"2026-12-23",
-"updated":"2026-12-23",
+"updated":"2026-12-25",
 "type":"Game"
 },
 "/baby-feeding-log":{
@@ -328,7 +328,7 @@
 },
 "/docx":{
 "added":"2026-10-26",
-"updated":"2026-12-24",
+"updated":"2026-12-25",
 "type":"Tool"
 },
 "/domain-lookup":{
@@ -363,7 +363,7 @@
 },
 "/dyeburst":{
 "added":"2026-12-21",
-"updated":"2026-12-24",
+"updated":"2026-12-25",
 "type":"Game"
 },
 "/earth-curvature-calculator":{
@@ -398,7 +398,7 @@
 },
 "/excel":{
 "added":"2026-10-30",
-"updated":"2026-12-24",
+"updated":"2026-12-25",
 "type":"Tool"
 },
 "/exif-viewer":{
@@ -658,7 +658,7 @@
 },
 "/landsnip":{
 "added":"2026-12-23",
-"updated":"2026-12-24",
+"updated":"2026-12-25",
 "type":"Game"
 },
 "/latex":{
@@ -1228,7 +1228,7 @@
 },
 "/text":{
 "added":"2026-11-12",
-"updated":"2026-12-24",
+"updated":"2026-12-25",
 "type":"Tool"
 },
 "/text-size":{

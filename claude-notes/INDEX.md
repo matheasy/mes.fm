@@ -53,7 +53,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `double-pendulum.md`: Double Pendulum
 - `draw.md`: MES Draw; Apps
 - `droplet.md`: MES Droplet; Share my score on Hive
-- `dyeburst.md`: MES Bubble Burst; Share my score on Hive; Rename, bubble looks, honest aim, 100 levels
+- `dyeburst.md`: MES Bubble Burst; Share my score on Hive; Rename, bubble looks, honest aim, 100 levels; iPhone app live
 - `edits.md`: MES Edits; Won't do button; Speak + Move to… list
 - `elections.md`: MES Elections
 - `electromagnetic-fields-simulator.md`: Electromagnetic Fields Simulator; Magnets tab + Magnetic Isopotentials page
@@ -103,7 +103,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `jump-start.md`: Jump-Start a Car
 - `karo-awc.md`: karo.mes.fm; Karo's dashboard for alpinewestcreative.com
 - `kids.md`: MES Kids; MES Kids Bible Stories; MES Kids Math + crescent fix
-- `landsnip.md`: MES Landsnip; Source; Computer players; State; Avatars; Art; MES Landsnip app; Avatars, tested; Speed, cubes, kept land, safe edge
+- `landsnip.md`: MES Landsnip; Source; Computer players; State; Avatars; Art; MES Landsnip app; Avatars, tested; Speed, cubes, kept land, safe edge; iPhone app live
 - `latex.md`: Picture to LaTeX
 - `lens-mirror-simulator.md`: Lens & Mirror Simulator
 - `light-in-a-medium.md`: Light in a Medium Simulator

@@ -2679,6 +2679,9 @@ APP_STORE = {
     "bible": ("MES Bible", "https://apps.apple.com/us/app/id6847975052"),
     "scan": ("MES Scanner", "https://apps.apple.com/us/app/id6846637539"),
     "free-kick": ("MES Free Kicks", "https://apps.apple.com/us/app/id6847472156"),
+    "landsnip": ("MES Landsnip", "https://apps.apple.com/us/app/id6851357290"),
+    "avatar": ("MES Avatar", "https://apps.apple.com/us/app/id6851374973"),
+    "dyeburst": ("MES Bubble Burst", "https://apps.apple.com/us/app/id6850784010"),
     **{s: ("MES Gallery", "https://apps.apple.com/us/app/id6850480337") for s in ("gallery", "watch")},
     **{s: ("MES Kids", "https://apps.apple.com/us/app/id6841188586") for s in ("kids", "kids-flashcards", "kids-animal-sounds", "kids-abc", "kids-shapes",
                                                                            "kids-numbers", "kids-math", "kids-bible")},
@@ -2699,7 +2702,7 @@ APP_ANDROID = {"MES BMI Calculator": "bmi", "MES Grade Calculator": "grade", "ME
                "MES Polls": "polls", "MES Copy Text": "copytext", "MES Audio Editor & Recorder": "audio", "MES Car Sandbox": "car",
                "MES PDF": "pdf", "MES Timer": "timer", "MES Falling Blocks": "blocks", "MES Storage": "storage",
                "MES GPS Map Camera": "gpscamera", "MES Bible": "bible", "MES Kids": "kids", "MES Scanner": "scan", "MES Free Kicks": "freekick",
-               "MES Gallery": "gallery"}
+               "MES Gallery": "gallery", "MES Landsnip": "landsnip", "MES Avatar": "avatar", "MES Bubble Burst": "dyeburst"}
 # every app in APP_STORE is on Android too: a missing one silently lost its "Get on Android" link (GPS Camera and Bible, 2026-12-21)
 assert not {n for n, _ in APP_STORE.values()} - set(APP_ANDROID), "add these to APP_ANDROID: %s" % sorted({n for n, _ in APP_STORE.values()} - set(APP_ANDROID))
 
