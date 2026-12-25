@@ -29,3 +29,4 @@
   `asc-submit.mjs --apply` submits by itself as soon as a build is valid: don't run it before the yes.
 - Google Play: not created (weekly limit); the signed bundle and the answers are with the coordinator. Microsoft: texts and pictures ready, nothing before 2027-01-14.
 - After approval: `android-testers.js`, `androidMenu` in site-search.js (`"6851991569": "typing"`), `apps/latest.json`, store links on the cards.
+- Open check: the signed release APK was not opened on an emulator yet (the debug build before it was). Do it before the Play upload.
