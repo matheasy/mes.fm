@@ -47,7 +47,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `days-between-dates-calculator.md`: Days Between Dates
 - `debt-clock.md`: MES Debt Clock
 - `define.md`: MES Dictionary
-- `desktop-shell.md`: One shell for all MES desktop apps; Pages; Files; Stores; Traps; Tests; 1.0.1; MES Audio; Partner Center; MES Video Editor; Big files into GitHub / Partner Center / Play in the browser; Tray part; More store traps; New in the shell for MES AI; New in the shell for MES Upscale; Sending files to a sto...
+- `desktop-shell.md`: One shell for all MES desktop apps; Pages; Files; Stores; Traps; Tests; 1.0.1; MES Audio; Partner Center; MES Video Editor; Big files into GitHub / Partner Center / Play in the browser; Tray part; More store traps; New in the shell for MES Storage; New in the shell for MES AI; New in the shell for M...
 - `djw.md`: Dr. Judy Wood Columbia emails; Dr. Judy Wood hub
 - `docx.md`: Kept edits are asked about again; MES Word Viewer; Fonts; MES Docx phone app
 - `double-pendulum.md`: Double Pendulum
@@ -239,7 +239,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `spin-simulator.md`: Spin & Angular Momentum Simulator
 - `standing-wave-simulator.md`: Standing Wave Simulator
 - `stats.md`: Stats: per-page chart lines; Stats icon dark-mode fringe; Stats 24-hour note; Do Google Ads visitors come back?; With ads
-- `storage.md`: MES Storage Analyzer; Storage Analyzer: whole computer + browsers; Browser Storage & Memory
+- `storage.md`: MES Storage for Mac and Windows; MES Storage Analyzer; Storage Analyzer: whole computer + browsers; Browser Storage & Memory
 - `stream-chat.md`: MES Stream Chat
 - `stream-prep.md`: MES Stream Prep; Simpler, with a Math Q/A tab
 - `telegram.md`: MES Telegram Archive
