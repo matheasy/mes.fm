@@ -27,7 +27,7 @@ app-bundles/<key>/home-extra.js optional: more for the home page. window.MESBund
 bundle.json: "only_named": true = pack pictures and data only when a page or script names them; "words_js": true = "in this browser" -> "on this device"
                                 in the pages' scripts too; "net": {slug: ["https://host"]} = addresses this tool may ask (desktop security rule and check.mjs), all others none;
                                 "subs": {slug: [pages below it, opened from it, not in the list]}; "keywords": {slug: "more words for the search"};
-                                "cards": {slug: [title, description, picture]} = for a page without a card of its own on /all;
+                                "cards": {slug: [title, description, picture]} = for a page without a card of its own on /all, or other words than its card;
                                 "no_side": [slugs] = tools that stay as they are when a phone is turned sideways (forms and lists, no picture to fill the app);
                                 "may_name": {slug: ["googletagmanager"]} = a page that only names an advertising address (a list of known sites) and never loads it
 app-bundles/web/                boot.js, bundle.js, bundle.css, home.js: the app around the pages, the same for every bundle
@@ -368,7 +368,7 @@ class Bundle:
     def build(self):
         from PIL import Image
         www, C = self.www, cards()
-        C.update({k: tuple(v) for k, v in self.cfg.get("cards", {}).items() if k not in C})
+        C.update({k: tuple(v) for k, v in self.cfg.get("cards", {}).items()})   # the bundle's own words win
         miss = [s for s in self.slugs if s not in C or not source(s).exists()]
         if miss or len(set(self.slugs)) != len(self.slugs):
             raise SystemExit("not a page with a card on /all, or listed twice: %s" % (miss or sorted(s for s in set(self.slugs) if self.slugs.count(s) > 1)))
@@ -456,7 +456,11 @@ MENU_BTN = '<button type="button" id="menu-btn" aria-label="App menu" aria-expan
 
 
 def build(key, desktop=False, out=None):
-    Bundle(key, desktop, out).build()
+    b = Bundle(key, desktop, out)
+    b.build()
+    gz = [str(f.relative_to(b.www)) for f in b.www.rglob("*.gz")]
+    if gz:
+        raise SystemExit("CHECK: Android's build unpacks and renames .gz files, the app would look for them forever: " + ", ".join(gz))
 
 
 if __name__ == "__main__":

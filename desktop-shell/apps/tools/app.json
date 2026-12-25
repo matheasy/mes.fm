@@ -1,5 +1,5 @@
 {
- "id": "tools", "appId": "fm.mes.tools", "name": "MES Tools", "file": "MES-Tools", "version": "1.0.0", "web": "https://mes.fm/tools",
+ "id": "tools", "appId": "fm.mes.tools", "name": "MES Tools", "file": "MES-Tools", "version": "1.0.1", "web": "https://mes.fm/tools",
  "desc": "32 everyday tools in one app: dictionary, translate, text from pictures, symbols, clocks, plant care, file and link checks and more.",
  "category": "public.app-category.utilities", "msIdentity": "MathEasySolutions.MESTools",
  "bundle": "tools", "docs": "bundle", "noun": "Tool", "plural": "tools", "types": [], "network": true, "api": ["domain-lookup", "image-fetch", "page-text"], "permissions": ["screen-wake-lock"],

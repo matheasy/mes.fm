@@ -328,6 +328,11 @@
  "words_js": true,
  "css": ".mt-bar{display:flex;gap:.5em;margin:.6em 0 .2em}.mt-bar button{flex:1;min-height:44px;border:1px solid var(--app-col);border-radius:10px;background:transparent;color:var(--app-col);font:inherit;font-weight:600;padding:.4em .7em;cursor:pointer}.mt-box{border:2px solid var(--app-col);border-radius:14px;padding:.8em;margin:.7em 0}.mt-head{display:flex;gap:.7em;align-items:center}.mt-head>div{flex:1;min-width:0}.mt-head img{width:64px;height:64px;object-fit:cover;border-radius:8px}.mt-head h2{margin:0;font-size:1.05em;line-height:1.3}.mt-head p{margin:.15em 0 0;overflow-wrap:anywhere}#mt-x{border:0;background:transparent;color:inherit;font-size:1.2em;width:44px;height:44px;cursor:pointer}.mt-for{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:.5em;margin:.6em 0}.mt-for button{display:flex;align-items:center;gap:.7em;text-align:left;border:1px solid rgba(128,128,128,.4);border-radius:12px;background:transparent;color:inherit;font:inherit;padding:.5em .6em;min-height:56px;cursor:pointer}.mt-for button:hover{border-color:var(--app-col)}.mt-for img{border-radius:8px;flex:none}.mt-for span,.mt-for b,.mt-for small{display:block;color:inherit}.mt-for small{opacity:.8;font-size:.85em}.mt-box :is(h2,p,div,span),.mt-for :is(b,small,span){color:inherit}.mt-over #ba-main{outline:3px dashed var(--app-col);outline-offset:-6px}body.dark-mode .mt-bar button{color:#ffb08a;border-color:#ffb08a}input[type=file][hidden]{display:none!important}body.dark-mode .latex-pal__more{color:#8ab4f8!important}#ba-main.page-content{padding:.6rem .7rem 2.5rem!important}html.ba-touch #fc-pickdir{display:none!important}.tu .ck-check[hidden],.pg-check[hidden]{display:none!important}",
  "cards": {
+  "translate": [
+   "Translate & Image to Text",
+   "Translate text, photos, screenshots and PDFs in 85 languages, and copy the text out of pictures.",
+   "img/translate-logo.png"
+  ],
   "animal-personality": [
    "Animal Personality Test",
    "Answer 24 quick statements and see which of 20 animals is most like you, with your four traits and a map of all animals. For fun.",

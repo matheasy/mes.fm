@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 CDNJS, NPM = "https://cdnjs.cloudflare.com/ajax/libs/", "https://cdn.jsdelivr.net/npm/"
 VENDOR = [
     dict(url=NPM + "tesseract.js@6.0.1/dist/", to="/vendor/tess/", dir="tess", files=["tesseract.min.js", "worker.min.js",
-         (NPM + "tesseract.js-core@6.0.0/tesseract-core-simd-lstm.wasm.js", "tesseract-core-simd-lstm.wasm.js"), (NPM + "@tesseract.js-data/eng@1.0.0/4.0.0_best_int/eng.traineddata.gz", "eng.traineddata.gz")]),
+         (NPM + "tesseract.js-core@6.0.0/tesseract-core-simd-lstm.wasm.js", "tesseract-core-simd-lstm.wasm.js"), (NPM + "@tesseract.js-data/eng@1.0.0/4.0.0_best_int/eng.traineddata.gz", "eng.traineddata")]),
     dict(url=CDNJS + "pdf.js/3.11.174/", to="/vendor/pdfjs/", dir="pdfjs", files=["pdf.min.js", "pdf.worker.min.js"]),
     dict(url=NPM + "onnxruntime-web@1.22.0/dist/", to="/vendor/ort/", dir="ort", files=["ort.all.min.js", "ort-wasm-simd-threaded.jsep.mjs", "ort-wasm-simd-threaded.jsep.wasm"]),
     dict(url=NPM + "@huggingface/transformers@3.7.6/dist/", to="/vendor/transformers/", dir="transformers", files=["transformers.min.js", "ort-wasm-simd-threaded.jsep.mjs", "ort-wasm-simd-threaded.jsep.wasm"]),
@@ -17,13 +17,14 @@ VENDOR = [
     dict(url=NPM + "@twemoji/svg@15.0.0/", to="/vendor/twemoji/", dir="twemoji"),
 ]
 # the reading data of English is in the app; other languages come from the internet the first time they are used
+# the reading data keeps its packed bytes (the reader looks at them) but not the name .gz: Android's build unpacks and renames such files
 TESS = 'workerPath: location.origin + "/vendor/tess/worker.min.js", corePath: location.origin + "/vendor/tess/tesseract-core-simd-lstm.wasm.js", workerBlobURL: false, '
-TESS_EN = TESS + 'cacheMethod: "none", langPath: location.origin + "/vendor/tess", '
+TESS_EN = TESS + 'cacheMethod: "none", gzip: false, langPath: location.origin + "/vendor/tess", '
 ORT = 'window.ort.env.wasm.numThreads = 1; window.ort.env.wasm.wasmPaths = location.origin + "/vendor/ort/"; '
 TF = 'm.env.backends.onnx.wasm.wasmPaths = location.origin + "/vendor/transformers/"; m.env.backends.onnx.wasm.numThreads = 1; '
 LXO = {"/latex/js/latex-ocr.js": [
     ('try { window.ort.env.logLevel = "error"; } catch (e) {}', 'try { window.ort.env.logLevel = "error"; } catch (e) {} ' + ORT),
-    ("return window.Tesseract.createWorker(S.lang, 1, {", 'return window.Tesseract.createWorker(S.lang, 1, { ' + TESS[:-2] + ', ...(S.lang === "eng" ? { cacheMethod: "none", langPath: location.origin + "/vendor/tess" } : {}),'),
+    ("return window.Tesseract.createWorker(S.lang, 1, {", 'return window.Tesseract.createWorker(S.lang, 1, { ' + TESS[:-2] + ', ...(S.lang === "eng" ? { cacheMethod: "none", gzip: false, langPath: location.origin + "/vendor/tess" } : {}),'),
 ]}
 FILE_WORDS = dict(LXO)
 MJ = """window.MathJax = { tex: { inlineMath: [['$', '$'], ['\\\\(', '\\\\)']], displayMath: [['$$', '$$'], ['\\\\[', '\\\\]']], processEnvironments: true, processRefs: true, tags: 'ams',
@@ -52,11 +53,13 @@ FILE_WORDS["/latex/js/latex.js"] = [('(function () {\n\t"use strict";\n\n\tvar s
 
 PATCH = {
     "translate": {"js": [
-        ("return window.Tesseract.createWorker(langs.split(\"+\"), 1, { logger", "return window.Tesseract.createWorker(langs.split(\"+\"), 1, { " + TESS + '...(langs === "eng" ? { cacheMethod: "none", langPath: location.origin + "/vendor/tess" } : {}), logger')]},
+        ("return window.Tesseract.createWorker(langs.split(\"+\"), 1, { logger", "return window.Tesseract.createWorker(langs.split(\"+\"), 1, { " + TESS + '...(langs === "eng" ? { cacheMethod: "none", gzip: false, langPath: location.origin + "/vendor/tess" } : {}), logger')]},
     "font-finder": {"js": [('window.Tesseract.createWorker("eng", 1, { logger', 'window.Tesseract.createWorker("eng", 1, { ' + TESS_EN + "logger")]},
     "latex": {"wrap": "page-content"},
     "symbols": {"wrap": "page-content"},
     # the names of the drawings, as @twemoji/api works them out
+    # the share link stands on the page: the address on mes.fm, not the app's own
+    "timezone": {"js": [('var base = location.href.split("#")[0], out =', 'var base = "https://mes.fm/timezone", out =')]},
     "emoji": {"wrap": "page-content", "html": [("The one exception: expanding an emoji fetches its high-resolution artwork from the public Twemoji CDN (so the export looks sharp at any size, not just your device's own emoji font) &mdash; that's a request for public emoji artwork, not anything of yours.",
         "The sharp drawings are part of the app: Twemoji, by Twitter, Inc. and other contributors, licensed under CC BY 4.0.")], "js": [("""return window.twemoji && window.twemoji.convert && window.twemoji.convert.toCodePoint
 				? window.twemoji.convert.toCodePoint(emoji)
@@ -69,13 +72,14 @@ PATCH = {
         ('return imp(THREE_URL).catch(function () { return imp("https://unpkg.com/three@0.170.0/build/three.module.min.js"); })', "return imp(THREE_URL)"),
         ("$(\"px-cloudrow\").innerHTML = '<p class=\"tu-note\">The cloud script did not load. Reload the page to try again.</p>'", "$(\"px-cloudrow\").hidden = true"),
         ('depthT = setTimeout(function () {\n', 'depthT = setTimeout(function () {\n			if (!CUT.c) return;   // closed meanwhile\n')]},
-    "ping": {"html": [("a web page can't send real <code>ping</code> (ICMP) packets, so this test sends tiny web requests instead and times the round trip.", "this test sends tiny web requests and times the round trip."),
+    # "mes.fm" would be the app itself (always 0 ms): ask the real website
+    "ping": {"js": [("url: '/ping/pong.txt', same: true", "url: 'https://mes.fm/ping/pong.txt'")], "html": [("a web page can't send real <code>ping</code> (ICMP) packets, so this test sends tiny web requests instead and times the round trip.", "this test sends tiny web requests and times the round trip."),
                       ('<label class="pg-check"><input type="checkbox" id="pg-title"> Show', '<label class="pg-check" hidden><input type="checkbox" id="pg-title"> Show'), ("keeps its pace while you use another tab, the browser tab can show the latest ping, and", "keeps its pace while you use another program, and")]},
     "clock": {"html": [('<label class="ck-check"><input type="checkbox" id="ck-title">', '<label class="ck-check" hidden><input type="checkbox" id="ck-title">'),
                        ("				<li><strong>Time in the browser tab.</strong> Turn on <em>Time in the browser tab</em> to glance at the time while you work in another window.</li>\n", "")]},
     "file-check": {"html": [("a web page can't scan your computer. It can't", "this app can't scan your whole computer. It can't")]},
     "mic-test": {"html": [("Browser sound processing", "Sound processing")]},
-    "shaders": {"css": "#shx-tovideo,#shx-tophoto,#shx-clip{display:none!important}"},
+    "shaders": {"html": [("<p class=\"tu-note\">“Use in Video Editor” adds it as a live background: you can still change its colours and sliders there. No video has to be made first.</p>", "")], "css": "#shx-tovideo,#shx-tophoto,#shx-clip{display:none!important}"},
     "sfx": {"css": "#sx-audio{display:none!important}"},
     "plants": {"drop": ["/main_js/cloud-files.js"]},
     "workout-planner": {"drop": ["/main_js/hive.js", "/main_js/hive-store.js"], "css": "#wp-hivebtn,#wp-hive{display:none!important}"},
@@ -107,3 +111,29 @@ def twemoji(b):
 
 def EXTRA(b):
     twemoji(b)
+
+# the pages say "your computer"; the app also runs on phones
+for _k, _t in {"cryptography": ["The file never leaves your computer."], "fonts": ["the only thing that leaves your computer", "see it in every font on your computer at once"],
+               "font-finder": ["Your picture never leaves your computer", "and fonts installed on your computer are checked too", "together with the fonts installed on your computer.", "Fonts on your computer count too", "Only if they are installed on your computer."], "mic-test": ["the takes stay on your computer"], "password-check": ["Compared on your computer", "among them, on your computer.", "The answer never leaves your computer."], "file-check": ["and nothing leaves your computer."]}.items():
+    PATCH.setdefault(_k, {}).setdefault("html", []).extend((t, t.replace("computer", "device")) for t in _t)
+
+# help texts about browsers: the app has no speech recognition and always translates online
+for _k, _l in {
+    'translate': [
+        ('<h3>Two ways to translate</h3>\n\t\t\t<ul>\n\t\t\t\t<li><strong>On this device.</strong> Newer versions of Chrome and Edge on a computer come with a translator built into the browser. The first time you translate a language pair the browser downloads a language pack, and after that the translation happens on your own computer: <strong>your text never leaves it</strong>, there is no daily limit, and it even works offline. The green badge under the button says when this was used.</li>',
+         '<h3>How it translates</h3>\n\t\t\t<ul>'),
+        ('<li><strong>Online.</strong> Other browsers (Firefox, Safari, phones, older Chrome) have no built-in translator, so the page sends the text to the free MyMemory translation service (translated.net) and shows its answer. The orange badge says when this happened. ',
+         '<li><strong>Online.</strong> The text you want translated is sent to the free MyMemory translation service (translated.net), which answers with the translation. Text is read out of pictures on this device. '),
+        ("<dt>Which browsers translate on the device?</dt>\n\t\t\t\t<dd>Google Chrome 138 and newer on Windows, macOS, Linux and ChromeOS, and recent Microsoft Edge. Chrome needs some free disk space for the language packs. Chrome on Android and iPhone, Safari and Firefox don't offer it to web pages yet, so they use the online service.</dd>",
+         ''),
+    ],
+    'pronounce': [
+        ("<h3>Practice</h3>\n\t\t\t<p>In Chrome, Edge and Safari you can press the microphone and say the word. The browser's own speech recognition writes down what it heard, and the page tells you whether it matches. In Chrome your voice is sent to the browser maker's speech service to do this; nothing is sent to mes.fm.</p>",
+         ''),
+    ],
+    'ascii': [
+        ('<dt>Which browsers can record video?</dt><dd>Chrome, Edge, Brave, Opera and Firefox save a WebM file. Safari may save MP4 instead.</dd>',
+         ''),
+    ],
+}.items():
+    PATCH.setdefault(_k, {}).setdefault("html", []).extend(_l)

@@ -22,10 +22,10 @@ SITE = ROOT / "mes.fm"
 APPLY = "--apply" in sys.argv
 
 APPS = [
-    dict(id="tools", name="MES Tools", color="#c2410c", icon="/img/tools-app-icon.png", web="/tools", version="1.0.0", new=True,
+    dict(id="tools", name="MES Tools", color="#c2410c", icon="/img/tools-app-icon.png", web="/tools", version="1.0.1", new=True,
          desc="32 everyday tools in one program: dictionary, translate, text out of pictures, symbols and emoji, LaTeX, fonts, photo data, 3D photos, file and link checks, who owns a website, ping, clocks and time zones, plant care, practice tests and more. Drop a picture or paste a text and it asks what you want to do with it.",
          mac="/download/tools-mac", macIntel="/download/tools-mac-intel", win="/download/tools-windows",
-         release="https://github.com/matheasy/mes.fm/releases/tag/tools-v1.0.0", cat="tools"),
+         release="https://github.com/matheasy/mes.fm/releases/tag/tools-v1.0.1", cat="tools"),
     dict(id="math", name="MES Math", color="#4347c4", icon="/img/math-app-icon.png", web="/calculator", version="1.0.0", new=True,
          desc="Calculator, computer algebra, 2D and 3D graphs, derivatives, integrals and matrices in one program, and they work together: send what you typed to a graph, open two tools side by side, one history for all. Steps for equations, derivatives and integrals. Works offline.",
          mac="/download/math-mac", macIntel="/download/math-mac-intel", win="/download/math-windows",

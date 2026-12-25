@@ -57,7 +57,7 @@
 	function press(id) { var b = $(id); if (b) b.click(); }
 	/* how each tool takes it: the same boxes and buttons a person would use */
 	var IN = {
-		"define": function (x) { setText("df-q", x.text); press("df-go"); }, "pronounce": function (x) { setText("pr-q", x.text); press("pr-go"); },
+		"define": function (x) { $("df-q").value = x.text;   /* no input event: it would open the suggestions over the answer */ press("df-go"); }, "pronounce": function (x) { setText("pr-q", x.text); press("pr-go"); },
 		"translate": function (x) { if (x.files.length) setFiles("tr-file", x.files); else { press("tr-tab-text"); setText("tr-in", x.text); } },
 		"speedreader": function (x) { if (x.files.length) setFiles("sr-file", x.files); else setText("sr-text", x.text); },
 		"latex": function (x) { if (x.files.length) { $("lxo").open = true; setFiles("lxo-file", x.files); } else { setText("latex-source", x.text); press("latex-render"); } },
