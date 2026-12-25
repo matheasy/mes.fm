@@ -176,5 +176,18 @@ enum OpenedFiles {
         if added { NotificationCenter.default.post(name: note, object: nil) }
     }
 
+    /// The files the share extension left in the common folder (ShareExt)
+    static func collect() {
+        guard let box = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "group.fm.mes.converter")?.appendingPathComponent("in", isDirectory: true),
+              let l = try? FileManager.default.contentsOfDirectory(at: box, includingPropertiesForKeys: nil), !l.isEmpty else { return }
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("in", isDirectory: true)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        for u in l.sorted(by: { $0.lastPathComponent < $1.lastPathComponent }) {
+            let dest = dir.appendingPathComponent(u.lastPathComponent)   // already "8 signs-name"
+            if (try? FileManager.default.moveItem(at: u, to: dest)) != nil { queue.append(dest) }
+        }
+        NotificationCenter.default.post(name: note, object: nil)
+    }
+
     static func take() -> [URL] { let q = queue; queue = []; return q }
 }

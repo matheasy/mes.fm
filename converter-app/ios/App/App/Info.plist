@@ -8,20 +8,6 @@
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
 	<string>MES Converter</string>
-	<key>CFBundleExecutable</key>
-	<string>$(EXECUTABLE_NAME)</string>
-	<key>CFBundleIdentifier</key>
-	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
-	<key>CFBundleInfoDictionaryVersion</key>
-	<string>6.0</string>
-	<key>CFBundleName</key>
-	<string>$(PRODUCT_NAME)</string>
-	<key>CFBundlePackageType</key>
-	<string>APPL</string>
-	<key>CFBundleShortVersionString</key>
-	<string>$(MARKETING_VERSION)</string>
-	<key>CFBundleVersion</key>
-	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>CFBundleDocumentTypes</key>
 	<array>
 		<dict>
@@ -102,12 +88,41 @@
 			</array>
 		</dict>
 	</array>
-	<key>LSSupportsOpeningDocumentsInPlace</key>
-	<false/>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>$(PRODUCT_NAME)</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(MARKETING_VERSION)</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>fm.mes.converter</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>mesconverter</string>
+			</array>
+		</dict>
+	</array>
+	<key>CFBundleVersion</key>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>LSSupportsOpeningDocumentsInPlace</key>
+	<false/>
+	<key>NSCameraUsageDescription</key>
+	<string>MES Converter uses the camera only when you choose Take Photo or Video to convert what you take. It stays on this device.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>MES Converter uses the microphone only for the sound of a video you take to convert it. It stays on this device.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>MES Converter puts converted pictures and videos into Photos when you tap Save to Photos.</string>
 	<key>UIApplicationSceneManifest</key>
@@ -154,9 +169,5 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
-	<key>NSCameraUsageDescription</key>
-	<string>MES Converter uses the camera only when you choose Take Photo or Video to convert what you take. It stays on this device.</string>
-	<key>NSMicrophoneUsageDescription</key>
-	<string>MES Converter uses the microphone only for the sound of a video you take to convert it. It stays on this device.</string>
 </dict>
 </plist>

@@ -34,7 +34,8 @@
 	async function lookAt(it) {
 		var f = it.file; if (!f.size) { it.kind = "other"; throw new Error("This file is empty."); }
 		var head; try { head = new Uint8Array(await f.slice(0, 2097152).arrayBuffer()); } catch (e) { it.kind = "other"; throw new Error("This file can't be read. It may have been moved or is still in the cloud."); }
-		var k = C.kindOf(it.name, head, f.type); it.kind = k.kind; it.ext = k.ext || it.ext; if (it.kind === "picture" && C.gifMoves(head)) it.kind = "video"; if (!tab || !items.some(function (x) { return x.kind === tab; })) tab = it.kind; it.info = {};
+		var k = C.kindOf(it.name, head, f.type); it.kind = k.kind; it.ext = k.ext || it.ext; if (it.kind === "picture" && C.gifMoves(head)) it.kind = "video"; if (!tab || !items.some(function (x) { return x !== it && x.kind === tab && x.status !== "done"; })) tab = it.kind;   /* the choices follow the files that still wait */
+		 it.info = {};
 		try {
 			if (it.kind === "picture") { var p = await picture(it); it.info = { w: p.w, h: p.h }; it.thumb = small(p.src, p.sw, p.sh, p.rot, 128); p.src.close && p.src.close(); }
 			else if (it.kind === "video" || it.kind === "sound") { await media(); it.info = await MESMedia.probe({ blob: f, name: it.name, kind: it.kind }); if (it.kind === "video" && !it.info.video) it.kind = "sound"; if (it.info.video && it.kind === "video") it.thumb = await MESMedia.thumb({ blob: f, name: it.name }, it.info, 128).catch(function () { return null; }); }

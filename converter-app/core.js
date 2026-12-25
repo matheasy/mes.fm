@@ -77,7 +77,8 @@
 	/* numbers for the video encoder. i = {w, h, fps, dur, size, abps} */
 	function videoPlan(i, o) {
 		var small = o.act === "shrink", l = VID[small ? o.level : o.quality] || VID.high, lim = o.height > 0 ? o.height : small ? l.h : 0, d = vsize(i.w, i.h, lim), fps = o.fps > 0 && i.fps > o.fps + 0.5 ? o.fps : 0, f = Math.min(60, fps || i.fps || 30), px = d.w * d.h * f, eff = { hevc: 0.65, av1: 0.55, vp9: 0.7, avc: 1 }[o.codec] || 1;
-		var r = { w: d.w, h: d.h, scale: d.w !== i.w || d.h !== i.h, fps: fps, qp: l.qp, bps: Math.round(Math.max(200000, px * l.bpp * eff)), abps: l.a * 1000, target: 0, mono: false };
+		var room = small ? 1 : Math.min(2, Math.max(1, Math.pow(921600 / (d.w * d.h), 0.4)));   /* small pictures need more bits per point (used where the device can't hold a quality, only a bit rate) */
+		var r = { w: d.w, h: d.h, scale: d.w !== i.w || d.h !== i.h, fps: fps, qp: l.qp, bps: Math.round(Math.max(200000, px * l.bpp * eff * room)), abps: l.a * 1000, target: 0, mono: false };
 		if (small && o.mb > 0 && i.dur > 0) {
 			var total = o.mb * 1e6 * 8 * 0.97 / i.dur, a = o.mute ? 0 : Math.min(r.abps, Math.max(32000, total * 0.12)); r.abps = a < 48000 ? 48000 : a < 80000 ? 64000 : a < 120000 ? 96000 : 128000; r.mono = r.abps < 64000; r.bps = Math.round(total - (o.mute ? 0 : r.abps)); r.target = o.mb * 1e6; r.qp = 0; r.tooSmall = r.bps < 60000; r.bps = Math.max(60000, r.bps);
 			if (!(o.height > 0)) { var steps = [2160, 1440, 1080, 720, 540, 480, 360, 240], s0 = Math.min(i.w, i.h); for (var k = 0; k < steps.length; k++) { var c = vsize(i.w, i.h, Math.min(s0, steps[k])); r.w = c.w; r.h = c.h; if (r.bps / (c.w * c.h * f) >= 0.035 * eff) break; } r.scale = r.w !== i.w || r.h !== i.h; }

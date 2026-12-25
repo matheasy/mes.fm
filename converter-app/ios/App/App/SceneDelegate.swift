@@ -18,7 +18,11 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
         SceneDelegateProxy.shared.scene(scene, openURLContexts: URLContexts)
         OpenedFiles.add(URLContexts.map { $0.url })
+        OpenedFiles.collect()
     }
+
+    /// also when the share extension could not open the app itself
+    func sceneDidBecomeActive(_ scene: UIScene) { OpenedFiles.collect() }
 
     func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
         SceneDelegateProxy.shared.scene(scene, continue: userActivity)

@@ -20,19 +20,39 @@ targets:
     platform: iOS
     sources:
       - path: App
-        excludes: ["Info.plist", "public", "public/**"]
+        excludes: ["Info.plist", "App.entitlements", "public", "public/**"]
       - path: App/public
         type: folder
         buildPhase: resources
     dependencies:
       - package: CapApp-SPM
+      - target: ShareExt
+        embed: true
+        codeSign: true
     configFiles:
       Debug: ../debug.xcconfig
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: fm.mes.converter
         INFOPLIST_FILE: App/Info.plist
+        CODE_SIGN_ENTITLEMENTS: App/App.entitlements
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         TARGETED_DEVICE_FAMILY: "1,2"
         CODE_SIGN_STYLE: Automatic
         OTHER_SWIFT_FLAGS: "$(inherited)"
+  # "MES Converter" in the share sheet: many files at once, also from Photos
+  ShareExt:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: ShareExt
+        excludes: ["Info.plist", "ShareExt.entitlements"]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: fm.mes.converter.share
+        INFOPLIST_FILE: ShareExt/Info.plist
+        CODE_SIGN_ENTITLEMENTS: ShareExt/ShareExt.entitlements
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGN_STYLE: Automatic
+        SKIP_INSTALL: YES
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks"

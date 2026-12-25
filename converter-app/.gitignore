@@ -18,3 +18,5 @@ android/.gradle/
 *.keystore
 store/raw/
 www/
+store/demo/*
+!store/demo/make.sh

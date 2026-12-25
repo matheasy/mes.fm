@@ -57,5 +57,6 @@
 
     <!-- Permissions -->
 
-    <uses-permission android:name="android.permission.INTERNET" /> <!-- the WebView needs it for its own local pages; the app sends nothing -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- the WebView needs it for its own local pages; the app sends nothing -->
 </manifest>

@@ -9,7 +9,7 @@ sys.path[:0] = [str(APP), str(APP.parent / "office-apps")]
 import compose
 import office_app as O
 
-CFG = dict(key="converter", web="tools", id="fm.mes.converter", name="MES Converter", version="1.0", ios_id="IOS_ID", color="#0b6e66", bar="#ffffff", bard="#1c2322",
+CFG = dict(key="converter", web="tools", id="fm.mes.converter", name="MES Converter", version="1.0", ios_id="6851990039", color="#0b6e66", bar="#ffffff", bard="#1c2322",
            menu='<button type="button" class="r" onclick="MESConvert.licences()">Licences</button>', private="<b>Your files stay on this device.</b> Nothing is uploaded. No account, no ads, no tracking.")
 CSS = """
 #app-main>.cv{position:relative;inset:auto;flex:1 1 0;min-height:0;width:100%}

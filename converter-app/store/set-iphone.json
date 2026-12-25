@@ -1,0 +1,40 @@
+{
+ "name": "MES Converter",
+ "sizes": [
+  "ios69"
+ ],
+ "style": {
+  "bg": "grad",
+  "frame": "iphone",
+  "autoBrand": false,
+  "brand": "#0b6e66",
+  "bold": 800,
+  "statusBar": true
+ },
+ "slides": [
+  {
+   "file": "raw/iphone-1.png",
+   "head": "Convert anything, many at once",
+   "sub": "Pictures, videos, sound, archives",
+   "layout": "top"
+  },
+  {
+   "file": "raw/iphone-2.png",
+   "head": "Pick the format you need",
+   "sub": "JPG, PNG, WebP, AVIF, PDF and more",
+   "layout": "top"
+  },
+  {
+   "file": "raw/iphone-3.png",
+   "head": "Compare before and after",
+   "sub": "See what a smaller file looks like",
+   "layout": "top"
+  },
+  {
+   "file": "raw/iphone-4.png",
+   "head": "Make videos smaller",
+   "sub": "Everything stays on your device",
+   "layout": "top"
+  }
+ ]
+}

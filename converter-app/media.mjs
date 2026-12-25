@@ -106,6 +106,12 @@ function soundOpt(ext, info, kbps, mono) {
 }
 /* job: {file:{blob,name}, info, ext, o (options of its kind), kind, out, progress(f), signal} */
 async function make(job) {
+	try { return await make1(job); } catch (e) {   /* the system said it could read the file and then could not (FLAC on iPhone and iPad): once more, all of it with our own reader */
+		if (job.signal.aborted || !job.info || job.info.way !== "own") throw e; let i; try { i = await viaReader(job.file); } catch (x) { throw e; } if ((job.info.video && !i.video) || (job.info.audio && !i.audio)) throw e;
+		i.dur = i.dur || job.info.dur; await job.out.restart(); job.progress(0); job.note = ""; return make1(Object.assign(job, { info: i }));
+	}
+}
+async function make1(job) {
 	let info = job.info; const { ext, o, kind } = job, small = o.act === "shrink"; if (ext === "gif") return gif(job);
 	const onlySound = !info.video || C.SOUNDS.test(ext); if (onlySound && !info.audio) throw new Error("There is no sound in this file.");
 	if (onlySound) { const l = C.SND[o.level]; const s = soundOpt(ext, info, kind === "sound" && small ? l.kbps : o.kbps, kind === "sound" && (small ? l.mono : o.mono)); return info.way === "own" ? ownWay(job, null, s) : readerWay(job, null, s); }

@@ -1,0 +1,234 @@
+{
+ "jobs": [
+  {
+   "files": [
+    "phone.heic",
+    "turned.heic",
+    "pic.jp2",
+    "pic.psd",
+    "pic.tga",
+    "scan.tiff",
+    "pic.bmp"
+   ],
+   "make": [
+    {
+     "name": "pic-jpg",
+     "set": {
+      "picture": {
+       "act": "convert",
+       "to": "jpg",
+       "kb": 0
+      }
+     }
+    },
+    {
+     "name": "pic-png",
+     "set": {
+      "picture": {
+       "act": "convert",
+       "to": "png",
+       "kb": 0
+      }
+     }
+    },
+    {
+     "name": "pic-webp",
+     "set": {
+      "picture": {
+       "act": "convert",
+       "to": "webp",
+       "kb": 0
+      }
+     }
+    },
+    {
+     "name": "pic-avif",
+     "set": {
+      "picture": {
+       "act": "convert",
+       "to": "avif",
+       "kb": 0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "files": [
+    "big.jpg",
+    "phone.heic"
+   ],
+   "make": [
+    {
+     "name": "pic-small",
+     "set": {
+      "picture": {
+       "act": "shrink",
+       "level": "balanced",
+       "kb": 50
+      }
+     }
+    }
+   ]
+  },
+  {
+   "files": [
+    "plain.mp4",
+    "hevc.mov",
+    "web.webm",
+    "xvid.avi",
+    "old.wmv",
+    "old.flv",
+    "disc.mpg",
+    "prores.mov",
+    "tenbit.mkv",
+    "h264.avi"
+   ],
+   "make": [
+    {
+     "name": "vid-mp4",
+     "set": {
+      "video": {
+       "act": "convert",
+       "to": "mp4",
+       "quality": "high",
+       "height": 0,
+       "mute": false,
+       "mb": 0
+      }
+     }
+    },
+    {
+     "name": "vid-small",
+     "set": {
+      "video": {
+       "act": "shrink",
+       "level": "strong",
+       "mb": 0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "files": [
+    "plain.mp4",
+    "hevc.mov",
+    "web.webm"
+   ],
+   "make": [
+    {
+     "name": "vid-mov",
+     "set": {
+      "video": {
+       "act": "convert",
+       "to": "mov"
+      }
+     }
+    },
+    {
+     "name": "vid-webm",
+     "set": {
+      "video": {
+       "act": "convert",
+       "to": "webm"
+      }
+     }
+    },
+    {
+     "name": "vid-gif",
+     "set": {
+      "video": {
+       "act": "convert",
+       "to": "gif"
+      }
+     }
+    },
+    {
+     "name": "vid-mp3",
+     "set": {
+      "video": {
+       "act": "convert",
+       "to": "mp3"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "files": [
+    "tone.wav",
+    "tone.flac",
+    "tone.ogg",
+    "tone.wma",
+    "tone.aiff",
+    "alac.m4a"
+   ],
+   "make": [
+    {
+     "name": "snd-mp3",
+     "set": {
+      "sound": {
+       "act": "convert",
+       "to": "mp3",
+       "kbps": 192
+      }
+     }
+    },
+    {
+     "name": "snd-m4a",
+     "set": {
+      "sound": {
+       "act": "convert",
+       "to": "m4a",
+       "kbps": 192
+      }
+     }
+    },
+    {
+     "name": "snd-flac",
+     "set": {
+      "sound": {
+       "act": "convert",
+       "to": "flac",
+       "kbps": 192
+      }
+     }
+    },
+    {
+     "name": "snd-wav",
+     "set": {
+      "sound": {
+       "act": "convert",
+       "to": "wav",
+       "kbps": 192
+      }
+     }
+    },
+    {
+     "name": "snd-ogg",
+     "set": {
+      "sound": {
+       "act": "convert",
+       "to": "ogg",
+       "kbps": 192
+      }
+     }
+    }
+   ]
+  },
+  {
+   "files": [
+    "a.zip",
+    "a.7z",
+    "a.tar.gz"
+   ],
+   "make": [
+    {
+     "name": "unpack",
+     "set": {}
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,28 @@
+{
+ "asc": "6851990039",
+ "ms": "",
+ "web": "all",
+ "short": "Convert and shrink pictures, videos, sound and files, many at once. Nothing is uploaded.",
+ "keywords": "heic,jpg,png,webp,avif,mp4,mov,mkv,gif,mp3,m4a,wav,flac,pdf,zip,unzip,compress,resize,file,format",
+ "ms_keywords": [
+  "file converter",
+  "video converter",
+  "heic to jpg",
+  "compress video",
+  "image converter",
+  "mp3 converter",
+  "unzip"
+ ],
+ "desc": "MES Converter turns files into the kind you need and makes big ones smaller. Drop any files or folders on the window: it sees what they are and shows what can be done with them.\n\nPICTURES\n• Opens HEIC, JPG, PNG, WebP, AVIF, GIF, BMP, TIFF, PSD, TGA, JPEG 2000, SVG and ICO.\n• Makes JPG, PNG, WebP, AVIF, GIF, TIFF, BMP, ICO and PDF, one page each or all pictures in one PDF.\n• Makes them smaller by quality, by size in pixels or to a limit such as 500 KB. Compare before and after with a slider.\n• Place and camera details can be taken out of the picture.\n\nVIDEOS\n• Opens MP4, MOV, MKV, WebM, AVI, WMV, FLV, MPG, 3GP, TS and more.\n• Makes MP4, MOV, MKV, WebM, GIF, or only the sound as MP3, M4A or WAV.\n• Where only the container has to change, the picture is copied without loss, in seconds.\n• Makes them smaller by quality, by height or to a limit such as 25 MB for a mail.\n\nSOUND\n• Opens MP3, M4A, WAV, FLAC, OGG, Opus, WMA, AIFF, AMR, AC3 and more.\n• Makes MP3, M4A, WAV, FLAC and OGG.\n\nPDFS, ARCHIVES AND OTHER FILES\n• Makes scanned PDFs smaller in four steps.\n• Unpacks ZIP, 7z, RAR, TAR and more, and puts any files into one ZIP.\n\nMANY AT ONCE\n• Drop a hundred files together: each kind gets its own settings, and one file can go its own way.\n• Every file shows its size before and after.\n• Results go straight into the folder you choose. Your originals are never changed or written over.\n\nPRIVATE\nEverything happens on your computer. Your files are never uploaded, and it works without the internet. No account, no ads, no watermark, no limit on the number of files.\n\nGood to know: archives with a password can't be opened, and videos with copy protection can't be converted. Videos of many gigabytes are read from the disk piece by piece.\n\nMade by Math Easy Solutions (mes.fm). This program uses libraries from the FFmpeg project under the LGPLv2.1; all licences are in the program.",
+ "features": [
+  "Pictures: HEIC, WebP, AVIF, TIFF, PSD to JPG, PNG, PDF",
+  "Videos: MKV, AVI, WMV, MOV to MP4, WebM, GIF",
+  "Sound: WMA, FLAC, M4A, WAV to MP3 and more",
+  "Make files smaller, or down to a size you type",
+  "Smaller PDFs, ZIP made and unpacked, 7z and RAR unpacked",
+  "Many files at once, sizes before and after",
+  "Compare pictures before and after",
+  "Works offline, nothing is uploaded"
+ ],
+ "review": "Free, by Math Easy Solutions (mes.fm). No account, no ads, no purchases, no sign-in.\n\nHow to try it:\n1. File > Add Files, or drop pictures, videos, sound files, PDFs or a ZIP on the window.\n2. Choose the new format on the right, or \"Make smaller\", and press Convert. The first time, the program asks for the folder for the results.\n3. Each file shows its size before and after; Compare shows the picture before and after; Show opens the folder.\n\nEverything is converted on the Mac; no file is sent anywhere and the program has no network permission. Links open mes.fm in the browser.\n\nLicences: the program contains open source libraries, among them parts of FFmpeg and LAME under the LGPL. All notices: Help > Licences; their sources and the source of the whole program are at https://github.com/matheasy/mes.fm."
+}
