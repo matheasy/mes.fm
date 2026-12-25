@@ -18,6 +18,7 @@ app-bundles/<key>/patches.py    optional: PATCH = {slug: {"js": [(old, new)], "h
                                 "wrap": "page-content"  a class of the website around the page that its styles name
                                 "inline": ["text"]  the page's inline script that holds this text,
                                 "src": function(html) -> html  a hand-made page brought into the shape of the tool pages first (moon)
+                                "skip": "regular expression"  files of the page's folder that stay out,
                                 "derive": True      a page without dark rules of its own (the website works them out in display-controls.js)}}
                                 a text that is gone stops the build: the page changed, look at it again
                                 EXTRA = function(bundle): more files of the bundle's own (home-extra.js below); called before the home page is made
@@ -33,6 +34,9 @@ bundle.json: "only_named": true = pack pictures and data only when a page or scr
                                 "may_name": {slug: ["googletagmanager"]} = a page that only names an advertising address (a list of known sites) and never loads it
 bundle.json "phones": [slugs] = tools left out of the computer version; "last": {"t", "i", "title"} + <key>/home.html, home.css, home-extra.js = a page of its own as the last tab instead of the list;
                                 "plugins": [class names] + <key>/native/ = native parts only this app has (phone.py)
+bundle.json (games): "cards": {slug: [title, sentence, icon file]} = pages without a card of their own on /all; "tiles": {slug: [picture file, x, y, w, h]} = the start page
+                                shows big pictures cut from these; "descs": {slug: sentence}; "recent_word": title above the recently used ones; "drop_js": scripts of the website left out (file names);
+                                "drop_words": a regular expression: sentences of the pages' long text that match are left out (things only the website has)
 app-bundles/web/                boot.js, bundle.js, bundle.css, home.js: the app around the pages, the same for every bundle
 """
 import html as H
@@ -149,6 +153,24 @@ def cards():
     return out
 
 
+def drop_words(html, words):
+    """leaves out the sentences (and questions, headings, list lines) that talk about what only the website has"""
+    rx, plain = re.compile(words, re.I), lambda x: re.sub("<[^>]*>", "", x)
+
+    def one(m):
+        if m[1] in ("h2", "h3", "h4", "li"):
+            return "" if rx.search(plain(m[3])) else m[0]
+        keep = [x for x in re.split(r"(?<=[.!?])\s+(?=[A-Z<\"“])", m[3]) if not rx.search(plain(x))]
+        t = " ".join(keep)
+        for tag in ("b", "a", "i", "em", "strong", "code"):   # a sentence that began or ended inside a tag
+            if len(re.findall(r"<%s\b" % tag, t)) != t.count("</%s>" % tag):
+                t = re.sub(r"</?%s\b[^>]*>" % tag, "", t)
+        return "<%s%s>%s</%s>" % (m[1], m[2], t, m[1]) if plain(t).strip() else ""
+    html = re.sub(r"<dt>((?:(?!</dt>).)*)</dt>\s*<dd>.*?</dd>", lambda m: "" if rx.search(plain(m[1])) else m[0], html, flags=re.S)
+    html = re.sub(r"<(p|dd|h2|h3|h4|li)((?:\s[^>]*)?)>((?:(?!<(?:p|dd|h2|h3|h4|li)[\s>]).)*?)</\1>", one, html, flags=re.S)
+    return re.sub(r"<dt>(?:(?!</dt>).)*</dt>\s*(?=<dt|</dl)", "", html, flags=re.S)
+
+
 class Bundle:
     def __init__(self, key, desktop=False, out=None):
         self.key, self.desktop = key, desktop
@@ -239,6 +261,8 @@ class Bundle:
             if named and f.name not in named:
                 continue
             rel = "/" + str(f.relative_to(SITE))
+            if self.P.get(slug, {}).get("skip") and re.search(self.P[slug]["skip"], rel):
+                continue
             if f.is_file() and f.name not in ("index.html", "desktop.json", ".DS_Store") and not re.search(r"logo-big|/img/memes|/tutorial|/img/logo\.png|/og-|share-image", rel) and f.suffix not in (".js", ".html"):
                 self.add(rel)
 
@@ -266,7 +290,7 @@ class Bundle:
         body = src[i:box(src, i)]
         names = [u.split("?")[0].replace("https://mes.fm", "") for u in re.findall(r'<script[^>]*src="([^"]+)"', src)]
         names = [n for k, n in enumerate(names) if n.startswith("/") and not SITE_JS.search(n) and n not in names[:k]]
-        names = [n for n in names if n not in P.get("drop", [])]
+        names = [n for n in names if n not in P.get("drop", []) and n.rsplit("/", 1)[-1] not in self.cfg.get("drop_js", [])]
         own = [n for n in names if not n.startswith("/main_js/")]
         inline = [next(x for x in re.findall(r"<script(?![^>]*(?:src=|json))[^>]*>(.*?)</script>", src, flags=re.S) if t in x) for t in P.get("inline", [])]
         maps = re.findall(r'<script type="importmap">.*?</script>', src, flags=re.S)
@@ -282,6 +306,8 @@ class Bundle:
         if k >= 0:   # the long text of the page: folded away, below the tool
             e = box(body, k)
             inner = body[body.index(">", k) + 1:e - 6]
+            if self.cfg.get("drop_words"):
+                inner = drop_words(inner, self.cfg["drop_words"])
             body = body[:k] + '<details class="tu-seo ba-how"><summary>' + H.escape(self.cfg.get("how", "How it works")) + "</summary>" + inner + "</details>" + body[e:]
         for n in names:
             self.add(n, P.get("js", []) if n in own[-1:] else [])
@@ -318,7 +344,7 @@ class Bundle:
         c, csp = self.cfg, self.csp(slug)
         for h in c.get("net", {}).get(slug, []):
             csp = re.sub(r"(connect-src|img-src|media-src|font-src|style-src) ", r"\1 %s " % h, csp)
-        env = dict(key=c["key"], name=c["name"], slug=slug, kind=kind, version=c["version"], tools=self.slugs, subs=self.subs, folder=c["name"], web=c.get("web", "all"), hint=c.get("try", "“light” or “wave”"), start=c.get("start", ""), noside=c.get("no_side", []), tabs=[x["s"] for x in c.get("tabs", [])], **({"last": 1} if "last" in c else {}))
+        env = dict(key=c["key"], name=c["name"], slug=slug, kind=kind, version=c["version"], tools=self.slugs, subs=self.subs, folder=c["name"], web=c.get("web", "all"), hint=c.get("try", "“light” or “wave”"), start=c.get("start", ""), noside=c.get("no_side", []), tiles=sorted(c.get("tiles", {})), recent=c.get("recent_word", "Recently used"), tabs=[x["s"] for x in c.get("tabs", [])], **({"last": 1} if "last" in c else {}))
         sc = ["/bundle/desktop.js"] if self.desktop else ["/bundle/native.js"]
         return """<!DOCTYPE html>
 <html lang="en" class="ba">
@@ -400,7 +426,7 @@ class Bundle:
             shutil.rmtree(www)
         (www / "bundle" / "icons").mkdir(parents=True)
         (www / "vendor").mkdir()
-        self.names = {s: (self.cfg.get("titles", {}).get(s, C[s][0]), C[s][1]) for s in self.slugs}
+        self.names = {s: (self.cfg.get("titles", {}).get(s, C[s][0]), self.cfg.get("descs", {}).get(s, C[s][1])) for s in self.slugs}
         self.extras = sorted((HERE / self.key).glob("tool-extra*.js"))
         for f in self.extras:
             shutil.copy(f, www / "bundle" / f.name)
@@ -411,6 +437,9 @@ class Bundle:
         for s in self.slugs + [o["slug"] for o in self.cfg.get("others", [])]:
             own = next((ROOT / o["icon"] for o in self.cfg.get("others", []) if o["slug"] == s and "icon" in o), None)
             Image.open(own or SITE / C[s][2]).convert("RGBA").resize((176, 176), Image.LANCZOS).save(www / "bundle" / "icons" / (s + ".webp"), quality=86)
+        for s, (f, x, y, w, h) in self.cfg.get("tiles", {}).items():
+            (www / "bundle" / "tiles").mkdir(exist_ok=True)
+            Image.open(ROOT / f).convert("RGB").crop((x, y, x + w, y + h)).resize((640, 480), Image.LANCZOS).save(www / "bundle" / "tiles" / (s + ".webp"), quality=82)
         if self.extra:
             self.extra(self)
         if (HERE / self.key / "home-extra.js").exists():

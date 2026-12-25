@@ -98,7 +98,7 @@
 },
 "/billiards":{
 "added":"2026-11-09",
-"updated":"2026-12-24",
+"updated":"2026-12-25",
 "type":"Game"
 },
 "/birthday":{
@@ -238,7 +238,7 @@
 },
 "/connect-four":{
 "added":"2026-11-07",
-"updated":"2026-12-22",
+"updated":"2026-12-25",
 "type":"Game"
 },
 "/contraction-timer":{
@@ -323,7 +323,7 @@
 },
 "/dice-roller":{
 "added":"2026-10-23",
-"updated":"2026-10-25",
+"updated":"2026-12-24",
 "type":"Game"
 },
 "/docx":{
@@ -348,7 +348,7 @@
 },
 "/droplet":{
 "added":"2026-12-14",
-"updated":"2026-12-22",
+"updated":"2026-12-25",
 "type":"Game"
 },
 "/ductile-fracture-simulator":{
@@ -768,7 +768,7 @@
 },
 "/minesweeper":{
 "added":"2026-11-07",
-"updated":"2026-12-22",
+"updated":"2026-12-24",
 "type":"Game"
 },
 "/mlb-picks":{
@@ -928,7 +928,7 @@
 },
 "/poker":{
 "added":"2026-10-23",
-"updated":"2026-10-23",
+"updated":"2026-12-24",
 "type":"Game"
 },
 "/polls":{
@@ -1013,7 +1013,7 @@
 },
 "/random-number-generator":{
 "added":"2026-10-23",
-"updated":"2026-10-25",
+"updated":"2026-12-24",
 "type":"Game"
 },
 "/read-aloud":{
@@ -1138,7 +1138,7 @@
 },
 "/solitaire":{
 "added":"2026-11-25",
-"updated":"2026-12-22",
+"updated":"2026-12-25",
 "type":"Game"
 },
 "/solstice":{

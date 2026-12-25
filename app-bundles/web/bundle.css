@@ -87,3 +87,8 @@ html.ba-desk #menu{left:auto;right:8px;bottom:auto;top:52px;transform:none;width
 .ba-tabbed body{padding-bottom:56px}.ba-tabbed.ba-typing #ba-tabs{display:none}.ba-tabbed.ba-typing body{padding-bottom:0}.ba-ontab #ba-home{display:none}.ba-ontab #ba-bar h1{padding-left:.6rem}.ba-tabbed .app-toast,.ba-tabbed .tu-toast{bottom:5em}.ba-tabbed #ba-share{bottom:68px}}
 @media (max-width:359.9px){#ba-tabs a{font-size:10px}}
 .ba-home #ba-tabs a[data-more],.ba-tabbed:not(.ba-ontab) #ba-tabs a[data-more]{opacity:1}
+/* start page with big pictures (bundle.json "tiles", games) */
+.ba-tiles{grid-template-columns:repeat(auto-fill,minmax(min(46%,13.5em),1fr));gap:.75em}
+.ba-tile a{flex-direction:column;align-items:stretch;gap:0;padding:0}.ba-tile img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:0}.ba-tile .ba-t{padding:.55em .7em .7em}
+.ba-tile [data-fav]{right:.3em;top:.3em;width:44px;height:44px;border-radius:50%;background:rgba(10,14,22,.55);color:#fff}.ba-card.ba-tile [data-fav][aria-pressed=true] svg{fill:#f5b301;stroke:#f5b301}
+@media (hover:hover){.ba-tile img{transition:transform .25s}.ba-tile:hover img{transform:scale(1.04)}}@media (prefers-reduced-motion:reduce){.ba-tile img{transition:none}}

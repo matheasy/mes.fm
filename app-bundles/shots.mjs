@@ -1,5 +1,5 @@
 /* Store pictures of a phone bundle: raw pictures of its own built pages in headless Chrome, then captions with the Screenshot Maker.
-     python3.14 app-bundles/bundle.py <key> && node app-bundles/shots.mjs <key> [--raw]
+     python3.14 app-bundles/bundle.py <key> && node app-bundles/shots.mjs <key> [--raw | --captions]   (--captions: only the captions again, on the raw pictures that are there)
    <key>/shots.json = brand colour + list {slug ("" = home), dark, fill, sample, js, head, sub}. Writes <key>-app/store/{raw,ios,android}/. */
 import fs from "node:fs"; import http from "node:http"; import os from "node:os"; import path from "node:path"; import { spawn, execFileSync } from "node:child_process"; import { fileURLToPath } from "node:url";
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.dirname(here), key = process.argv[2], cfg = JSON.parse(fs.readFileSync(path.join(here, key, "bundle.json"))), S = JSON.parse(fs.readFileSync(path.join(here, key, "shots.json"))), st = path.join(root, key + "-app", "store"), sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -15,7 +15,7 @@ const ws = new WebSocket(list.find(t => t.type === "page").webSocketDebuggerUrl)
 const cdp = (method, params = {}) => new Promise(r => { pend[++id] = r; ws.send(JSON.stringify({ id, method, params })); }), ev = async x => (await cdp("Runtime.evaluate", { expression: "(async()=>{" + x + "})()", awaitPromise: true, returnByValue: true, userGesture: true })).result?.value;
 try {
 	/* the captions tool draws the status bar into the empty strip at the top (pad) */
-	for (const [dev, w, h, dpr, pad] of [["iphone", 440, 956, 3, 4], ["ipad", 1032, 1376, 2, 26]]) for (const [n, s] of S.shots.entries()) {
+	if (!process.argv.includes("--captions")) for (const [dev, w, h, dpr, pad] of [["iphone", 440, 956, 3, 4], ["ipad", 1032, 1376, 2, 26]]) for (const [n, s] of S.shots.entries()) {
 		await cdp("Emulation.setFocusEmulationEnabled", { enabled: true });
 		await cdp("Emulation.setDeviceMetricsOverride", { width: w, height: h - pad, deviceScaleFactor: dpr, mobile: true }); await cdp("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
 		await cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: s.dark ? "dark" : "light" }] });

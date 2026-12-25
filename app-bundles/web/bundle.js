@@ -69,7 +69,8 @@
 
 	/* ---------- the picture fills the app: leave it with Back, and by turning the phone sideways ---------- */
 	/* the 2D and 3D graph have their own "Fill window" (a class on the body): the page shows it as .ba-own, so Back, turning the phone and the clock know it */
-	var own = $("gc-win") || $("g3-win"); if (own) { var ownNow = function () { R.classList.toggle("ba-own", /(^| )g[c3]-win( |$)/.test(D.body.className)); }; new MutationObserver(ownNow).observe(D.body, { attributes: true, attributeFilter: ["class"] }); ownNow(); }
+	/* (tic-tac-toe and backgammon too) */
+	var OWN = "#gc-win,#g3-win,#tt-fill,#bgm-fill", own = D.querySelector(OWN); if (own) { var ownNow = function () { var o = /(^| )(g[c3]-win|tt-filling)( |$)/.test(D.body.className) || R.classList.contains("bgm-filled"); if (o !== R.classList.contains("ba-own")) R.classList.toggle("ba-own", o); }, ownMo = new MutationObserver(ownNow); ownMo.observe(D.body, { attributes: true, attributeFilter: ["class"] }); ownMo.observe(R, { attributes: true, attributeFilter: ["class"] }); ownNow(); }
 	function big() { return D.fullscreenElement ? "fs" : R.classList.contains("mes-fill-on") ? "fill" : R.classList.contains("mes-pfill-on") ? "panel" : R.classList.contains("ba-own") ? "own" : ""; }
 	function leave() { var b = big(); if (b === "fs") D.exitFullscreen(); else if (b === "fill" && window.MESStage) window.MESStage.leave(); else if (b === "panel" && window.MESPanel) window.MESPanel.close(); else if (b === "own") own.click(); return !!b; }
 	window.MESBundleBack = function () { if (leave()) return true; 
@@ -81,7 +82,7 @@
 		var shown = function (sel) { return Array.prototype.filter.call(D.querySelectorAll(sel), seen)[0]; };
 		var turn = function () {
 			var side = innerWidth > innerHeight && innerHeight < 520; if (side === last) return; last = side; if (!on() || /^(INPUT|TEXTAREA|SELECT)$/.test((D.activeElement || {}).nodeName) && D.activeElement.type !== "range") return;
-			if (side && !big()) { var b = shown(".mes-sbar [data-fill]") || shown(".mes-pbtn:not([aria-pressed=true])") || shown("#gc-win,#g3-win"); if (b) { b.click(); auto = !!big(); } }
+			if (side && !big()) { var b = shown(".mes-sbar [data-fill]") || shown(".mes-pbtn:not([aria-pressed=true])") || shown(OWN); if (b) { b.click(); auto = !!big(); } }
 			else if (!side && auto && big()) { leave(); auto = false; }
 		};
 		addEventListener("resize", function () { setTimeout(turn, 200); }); addEventListener("load", function () { setTimeout(turn, 500); });

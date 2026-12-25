@@ -499,7 +499,7 @@
 	var G = null;          /* the lib Game, once the first cell is opened */
 	var B = null;          /* board size of the current game {w, h, m, l, daily, date, first} */
 	var cells = [];        /* cell elements */
-	var t0 = 0, tick = null, assisted = false, startedAt = 0, building = false, kb = -1, flagMode = false, hintT = null;
+	var t0 = 0, tick = null, assisted = false, startedAt = 0, building = false, kb = -1, flagMode = false, hintT = null, resumed = false;
 	var dailyCache = {};   /* date|l -> {board, g, ok} */
 	var genToken = 0;
 
@@ -516,6 +516,7 @@
 
 	/* ---------- new game ---------- */
 	function newGame() {
+		dropGame(); resumed = false;
 		genToken++;
 		stopTimer();
 		var sz = size();
@@ -626,7 +627,7 @@
 		if (!changed) return;
 		changed.forEach(paint);
 		updateLeft();
-		if (G.over) end();
+		if (G.over) end(); else keepGame();
 	}
 	function startAt(i) {
 		if (building) return;
@@ -641,7 +642,7 @@
 			$("ms-face").textContent = "🙂";
 			status(note || (B.daily ? "Go!" : ""));
 			paintAll();
-			if (G.over) end(); else updateLeft();
+			if (G.over) end(); else { updateLeft(); keepGame(); }
 		}
 		if (B.daily) {
 			var key = B.date + "|" + B.l, c = dailyCache[key];
@@ -694,7 +695,7 @@
 		if (G.over || G.st[i] === 1) return;
 		if (G.st[i] === 2 && S.q) { G.flag(i, ms()); G.question(i); paint(i); updateLeft(); return; }
 		if (G.st[i] === 3) { G.question(i); paint(i); return; }
-		G.flag(i, ms()); paint(i); updateLeft();
+		G.flag(i, ms()); paint(i); updateLeft(); keepGame();
 	}
 	function hint() {
 		if (!G || G.over) return toast(G ? "The game is over." : "Open a cell first.");
@@ -709,6 +710,30 @@
 		clearTimeout(hintT);
 		hintT = setTimeout(function () { el.classList.remove("hs", "hm"); }, 2600);
 	}
+
+	/* ---------- a game that is left goes on later (this browser only) ---------- */
+	function keepGame() {
+		if (!G || G.over) return;
+		var b = G.b, q = []; G.st.forEach(function (x, i) { if (x === 3) q.push(i); });
+		try { localStorage.setItem(LS + ":game", JSON.stringify({ B: B, s: { s: b.seed, w: b.w, h: b.h, m: b.m, f: b.first, n: b.ng ? 1 : 0, g: b.g }, mv: G.moves, q: q, t: ms(), a: assisted, r: resumed })); } catch (e) {}
+	}
+	function dropGame() { try { localStorage.removeItem(LS + ":game"); } catch (e) {} }
+	function resumeGame() {
+		var o, b, g, i;
+		try { o = JSON.parse(localStorage.getItem(LS + ":game") || "null"); } catch (e) {}
+		if (!o || !o.B || !o.s || !Array.isArray(o.mv) || !o.mv.length) return false;
+		if (new URLSearchParams(location.search).toString() && (o.B.l !== S.lv || !!o.B.daily !== isDaily())) return false;   /* the link asks for another board */
+		if (o.B.daily && o.B.date !== M.utcDate()) return false;
+		try { b = o.s.n ? M.board(o.s) : M.place(o.s.s, o.s.w, o.s.h, o.s.m, o.s.f, 0); g = new M.Game(b); for (i = 0; i < o.mv.length; i++) if (!g.apply(o.mv[i])) return false; } catch (e) { return false; }
+		if (g.over) return false;
+		S.lv = o.B.l; S.bd = o.B.daily ? "d" : "r"; syncSetup(); newGame();
+		B = o.B; G = g; assisted = !!o.a; resumed = true; (o.q || []).forEach(function (c) { G.question(c); });
+		t0 = now() - Math.max(o.t || 0, g.time()); buildBoard(); paintAll(); updateLeft(); setTime(ms()); startTimer(); keepGame();
+		status("Your game from before: go on where you left it.");
+		return true;
+	}
+	window.addEventListener("pagehide", keepGame);
+	document.addEventListener("visibilitychange", function () { if (document.hidden) keepGame(); });
 
 	/* ---------- end of a game ---------- */
 	function end() {
@@ -732,6 +757,8 @@
 		var rec = record();
 		S.last = { rec: rec, won: G.won, l: B.l };
 		addStats(rec);
+		if (resumed && !rec.a) { rec.a = 1; rec.r = 1; }   /* its clock stood still while it was away: kept in your own list, not ranked */
+		dropGame();
 		save();
 		after(rec);
 	}
@@ -749,7 +776,8 @@
 		btns += "</div>";
 		html += btns;
 		if (G.won) {
-			if (rec.a) html += '<p class="tu-note">You used a hint, so this win is not ranked (you can still save it to Hive).</p>';
+			if (rec.r) html += '<p class="tu-note">You came back to this game later, so it counts in your own times but is not ranked (you can still save it to Hive).</p>';
+			else if (rec.a) html += '<p class="tu-note">You used a hint, so this win is not ranked (you can still save it to Hive).</p>';
 			else if (!rec.mv) html += '<p class="tu-note">This board is too big to save every click, so a Hive save could not be checked or ranked.</p>';
 			else if (B.l === "c") html += '<p class="tu-note">Custom sizes are not ranked, but you can still save the win to Hive.</p>';
 		}
@@ -1165,6 +1193,6 @@
 
 	/* ---------- start ---------- */
 	syncSetup();
-	newGame();
+	if (!resumeGame()) newGame();
 	window.MESMinesDebug = { game: function () { return G; }, B: function () { return B; }, reveal: reveal, flag: flag, chord: chord, hint: hint, newGame: newGame, cells: function () { return cells; }, S: S };
 })();

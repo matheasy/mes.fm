@@ -1,0 +1,52 @@
+{
+ "name": "MES Games",
+ "sizes": [
+  "ios69"
+ ],
+ "style": {
+  "bg": "grad",
+  "frame": "iphone",
+  "autoBrand": false,
+  "brand": "#7a3ff2",
+  "bold": 800,
+  "statusBar": true
+ },
+ "slides": [
+  {
+   "file": "raw/iphone-1.png",
+   "head": "15 games in one app",
+   "sub": "All of them play offline",
+   "layout": "top"
+  },
+  {
+   "file": "raw/iphone-2.png",
+   "head": "Chess in 2D and 3D",
+   "sub": "Four levels, hints, Chess960",
+   "layout": "top"
+  },
+  {
+   "file": "raw/iphone-3.png",
+   "head": "Pool and snooker",
+   "sub": "With real spin",
+   "layout": "top"
+  },
+  {
+   "file": "raw/iphone-4.png",
+   "head": "Solitaire and Spider",
+   "sub": "Winnable deals, undo, hints",
+   "layout": "top"
+  },
+  {
+   "file": "raw/iphone-5.png",
+   "head": "Backgammon",
+   "sub": "Against the computer or a friend",
+   "layout": "top"
+  },
+  {
+   "file": "raw/iphone-6.png",
+   "head": "Fly, race, solve",
+   "sub": "No ads, no account",
+   "layout": "top"
+  }
+ ]
+}

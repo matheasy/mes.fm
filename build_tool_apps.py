@@ -151,7 +151,7 @@ SOL_NAV_INFO = "".join("<li class=\"info-bar__item\"><a class=\"info-bar__item__
 SOL_NAV_MENU = "".join('<li class="navbar__item"><a class="navbar__link" href="/%s">%s Solitaire</a></li>' % (sl, nm) for sl, nm in SOL_PAGES[1:])
 def _sol(slug, start, title, page_title, desc, tab, meta_desc):
     d = dict(title=title, page_title=page_title, tag=SOL_BRAND["tag"], accent="#15803d", dark="#14532d", tint="#e3f4e8", desc=desc, meta_desc=meta_desc,
-             js_v="5", src="solitaire", pre_js=["/main_js/hive.js?v=2", "/main_js/score-share.js?v=1"], nav_extra=SOL_NAV_INFO, menu_extra=SOL_NAV_MENU,
+             js_v="6", src="solitaire", pre_js=["/main_js/hive.js?v=2", "/main_js/score-share.js?v=1"], nav_extra=SOL_NAV_INFO, menu_extra=SOL_NAV_MENU,
              vars={"START": start, "SEO": "@seo/%s.html" % slug})
     if slug != "solitaire":
         d.update(js_path="solitaire/js/solitaire.js", brand=SOL_BRAND, tab=tab)
@@ -2137,14 +2137,14 @@ APPS = {
                 desc="Free random number generator: pick numbers in any range with or without repeats, roll any dice (2d6, 4d6 drop lowest, d20 with advantage), flip coins, draw cards, shuffle or pick from a list, with history and statistics. Uses your browser's secure random generator.",
                 nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/dice-roller'>Dice</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/statistics-calculator'>Statistics</a></li>",
                 menu_extra="<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/dice-roller\">Dice Roller</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/statistics-calculator\">Statistics Calculator</a></li>",
-                content="content.html", js_v="3", vars={"MODE": "numbers", "SEO": "@seo/numbers.html"}),
+                content="content.html", js_v="4", vars={"MODE": "numbers", "SEO": "@seo/numbers.html"}),
     "dice-roller": dict(title="MES Dice Roller", page_title="Dice Roller: Roll Any Dice Online (d4, d6, d20, 2d6+3)",
                 tag="Roll any dice, see the odds.", accent="#be185d", dark="#9d174d", tint="#fde4ef", src="random", js_path="random-number-generator/js/random-number-generator.js",
                 brand=dict(slug="random-number-generator", title="MES Random Number Generator", tag="Fair random numbers, dice, coins, cards and picks."), tab=1,
                 desc="Free online dice roller: roll d4, d6, d8, d10, d12, d20 and d100 or type dice notation like 2d6+3, 4d6 drop lowest or d20 with advantage, see every roll, totals, the exact probability of each total and a chart of your rolls.",
                 nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/dice-roller'>Dice</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/statistics-calculator'>Statistics</a></li>",
                 menu_extra="<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/dice-roller\">Dice Roller</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/statistics-calculator\">Statistics Calculator</a></li>",
-                content="content.html", js_v="3", vars={"MODE": "dice", "SEO": "@seo/dice.html"}),
+                content="content.html", js_v="4", vars={"MODE": "dice", "SEO": "@seo/dice.html"}),
     "statistics-calculator": dict(title="MES Statistics Calculator", page_title="Statistics Calculator: Mean, Median, Standard Deviation, Regression",
                 tag="Paste numbers, get every statistic.", accent="#4f46e5", dark="#3730a3", tint="#e7e7fd",
                 desc="Free statistics calculator: paste a list of numbers to get the mean, median, mode, standard deviation, variance, quartiles, box plot, histogram and z-scores, with the working shown; linear regression and correlation for x-y data, and normal, binomial and Poisson probabilities.",
@@ -2168,7 +2168,7 @@ APPS = {
     "minesweeper": dict(title="MES Minesweeper", page_title="Minesweeper: Play Free Online, Daily Board and Hive Leaderboard",
                 tag="Classic Minesweeper, a daily board and best times.", accent="#475569", dark="#334155", tint="#e7ebf0",
                 desc="Play Minesweeper free in your browser: Beginner, Intermediate, Expert and custom boards, a daily board that is the same for everyone, no-guess boards, chording, flags, touch controls and your best times, with the option to save results to the Hive blockchain for a verified leaderboard.",
-                js_v="3", pre_js=["/main_js/hive.js?v=2", "/main_js/score-share.js?v=1"]),
+                js_v="4", pre_js=["/main_js/hive.js?v=2", "/main_js/score-share.js?v=1"]),
     # MES Solitaire (2026-11-25, mes.fm/solitaire): tool_apps_src/solitaire (lib.js = MESSolitaire rules / seeded deals / Klondike solver /
     # replay check, also mes.fm/api/_solitaire-lib.js for api/solitaire.js: cp after editing). Hive custom_json id mes_solitaire, verified
     # leaderboard in api/solitaire.js. Offline: mes.fm/solitaire-sw.js (service worker for this page only). Tests: solitaire-tests.js.
@@ -2232,7 +2232,7 @@ APPS = {
     "connect-four": dict(title="MES Connect Four", page_title="Connect Four: Play Free Against the Computer, a Friend or Online",
                 tag="Four in a row, and every variation.", accent="#1d4ed8", dark="#1e3a8a", tint="#e0e9ff",
                 desc="Play Connect Four free against the computer at several levels, a friend on the same device or someone online (as a guest or on the Hive blockchain), with variants: connect 3, 5 or 6, bigger and smaller boards, Pop Out, PopTen-style rules, misere, three players and your own size.",
-                js_v="3", pre_js=["/main_js/hive.js?v=2", "/main_js/score-share.js?v=1"]),
+                js_v="4", pre_js=["/main_js/hive.js?v=2", "/main_js/score-share.js?v=1"]),
     # MES Free Kicks & Penalties (2026-11-23): tool_apps_src/free-kick (lib.js = MESFreeKick physics + rules + computer + Hive protocol, also
     # mes.fm/api/_free-kick-lib.js for api/free-kick.js: cp after editing; view3d.js = FK3D). Tests: node tool_apps_src/free-kick-tests.js.
     "free-kick": dict(title="MES Free Kicks & Penalties", page_title="Free Kicks & Penalties: Curl It, Dip It, Beat the Keeper",
@@ -2243,7 +2243,7 @@ APPS = {
     "poker": dict(title="MES Poker", page_title="Texas Hold'em Poker: Play Free and Calculate Your Odds",
                 tag="Play Hold'em, see your odds.", accent="#166534", dark="#14532d", tint="#dcf3e3",
                 desc="Play Texas Hold'em poker free against computer players with play money, plus a poker odds calculator: your chance to win against random hands, outs, pot odds and hand rankings, and your session statistics kept on your device.",
-                js_v="1"),
+                js_v="2"),
 
     # MES Expense Splitter (2026-11-19): split a group trip's costs by nights stayed, shares, exact amounts or tags (no alcohol, kid half share),
     # multi-currency with typed rates, fewest payments to settle up (exact subset DP up to 14 people), share link ?s= (deflate-raw, no server),

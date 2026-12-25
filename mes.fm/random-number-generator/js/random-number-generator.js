@@ -551,7 +551,7 @@
 			case 4: return "<polygon points='50,6 94,88 6,88' class='rn-dbody'/><polyline points='50,6 50,88' class='rn-dedge'/>";
 			case 6: return "<rect x='6' y='6' width='88' height='88' rx='16' class='rn-dbody'/>";
 			case 8: return "<polygon points='50,4 94,50 50,96 6,50' class='rn-dbody'/><polyline points='6,50 94,50' class='rn-dedge'/>";
-			case 10: case 100: return "<polygon points='50,4 94,42 50,96 6,42' class='rn-dbody'/><polyline points='6,42 50,58 94,42 M50,58 50,96' class='rn-dedge'/>";
+			case 10: case 100: return "<polygon points='50,4 94,42 50,96 6,42' class='rn-dbody'/><polyline points='6,42 50,58 94,42 50,58 50,96' class='rn-dedge'/>";
 			case 12: return "<polygon points='50,4 95,37 78,92 22,92 5,37' class='rn-dbody'/><polygon points='50,22 75,42 66,72 34,72 25,42' class='rn-dedge'/>";
 			case 20: return "<polygon points='50,3 93,27 93,73 50,97 7,73 7,27' class='rn-dbody'/><polygon points='50,20 80,70 20,70' class='rn-dedge'/>";
 			case 2: return "<circle cx='50' cy='50' r='45' class='rn-dbody'/>";

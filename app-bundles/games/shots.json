@@ -1,0 +1,43 @@
+{
+ "brand": "#7a3ff2",
+ "shots": [
+  {
+   "slug": "",
+   "head": "15 games in one app",
+   "sub": "All of them play offline",
+   "js": "localStorage.setItem('mes-billiards:v1',JSON.stringify({helpSeen:1}));scrollTo(0,0)"
+  },
+  {
+   "slug": "chess",
+   "dark": true,
+   "head": "Chess in 2D and 3D",
+   "sub": "Four levels, hints, Chess960",
+   "js": "const w=t=>new Promise(r=>setTimeout(r,t));const i=[...document.querySelectorAll('input')].find(e=>/^e4, Nf3/.test(e.placeholder));for(const m of ['e4','Nf3','Bc4','O-O','d3']){i.value=m;i.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));if(i.form)i.form.requestSubmit();await w(1800)}scrollTo(0,0)"
+  },
+  {
+   "slug": "billiards",
+   "head": "Pool and snooker",
+   "sub": "With real spin",
+   "js": "const w=t=>new Promise(r=>setTimeout(r,t));document.getElementById('bl-ohelp').hidden=true;const D=window.MESBilliardsDebug;D.shoot(0.01,1);D.finishAnim();await w(1500)"
+  },
+  {
+   "slug": "solitaire",
+   "head": "Solitaire and Spider",
+   "sub": "Winnable deals, undo, hints",
+   "js": "const w=t=>new Promise(r=>setTimeout(r,t));scrollTo(0,0);for(let i=0;i<9;i++){const h=[...document.querySelectorAll('button')].find(b=>/Hint/.test(b.textContent)&&b.offsetParent);const n=document.querySelector('.sl-stock,[data-p=stock],#sl-stock');n&&n.click();await w(250)}"
+  },
+  {
+   "slug": "backgammon",
+   "dark": true,
+   "head": "Backgammon",
+   "sub": "Against the computer or a friend",
+   "js": "const w=t=>new Promise(r=>setTimeout(r,t));[...document.querySelectorAll('button')].find(b=>/Roll to start/.test(b.textContent)&&b.offsetParent)?.click();await w(5000);scrollTo(0,0)"
+  },
+  {
+   "slug": "flight-simulator",
+   "head": "Fly, race, solve",
+   "sub": "No ads, no account",
+   "js": "const w=t=>new Promise(r=>setTimeout(r,t));const p=[...document.querySelectorAll('button')].filter(b=>/^(✕|×)$/.test(b.textContent.trim())&&b.offsetParent);p.forEach(b=>b.click());await w(400);[...document.querySelectorAll('button')].find(b=>/Start in the air/.test(b.textContent))?.click();await w(1500);[...document.querySelectorAll('button')].find(b=>/^Got it/.test(b.textContent.trim()))?.click();await w(3000)"
+  }
+ ]
+}

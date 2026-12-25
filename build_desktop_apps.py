@@ -34,6 +34,10 @@ APPS = [
          desc="How fast and how exactly do you type? Tests from 15 seconds to 2 minutes or with your own text, a listen-and-type test with a voice at 80 to 180 words per minute, and a progress page: speed over time, personal bests, days in a row, and the keys that slow you down. Works offline.",
          mac="/download/typing-mac", macIntel="/download/typing-mac-intel", win="/download/typing-windows",
          release="https://github.com/matheasy/mes.fm/releases/tag/typing-v1.0.0", cat="tools"),
+    dict(id="games", name="MES Games", color="#7a3ff2", icon="/img/games-app-icon.png", web="/games", version="1.0.2", new=True,
+         desc="15 games in one app: chess, backgammon, four in a row, tic-tac-toe, solitaire, spider, poker with play money, billiards, snooker, minesweeper and more, with a flight simulator and a hover racer. Play against the computer or a friend beside you. Keyboard and mouse, full screen, saved games and scores. Works offline.",
+         mac="/download/games-mac", macIntel="/download/games-mac-intel", win="/download/games-windows",
+         release="https://github.com/matheasy/mes.fm/releases/tag/games-v1.0.2", cat="play"),
     dict(id="math", name="MES Math", color="#4347c4", icon="/img/math-app-icon.png", web="/calculator", version="1.0.0", new=True,
          desc="Calculator, computer algebra, 2D and 3D graphs, derivatives, integrals and matrices in one program, and they work together: send what you typed to a graph, open two tools side by side, one history for all. Steps for equations, derivatives and integrals. Works offline.",
          mac="/download/math-mac", macIntel="/download/math-mac-intel", win="/download/math-windows",
@@ -256,7 +260,7 @@ def build():
     s = s.replace('data-cur="apps" aria-label="MES apps"', 'data-cur="desktop" aria-label="MES apps"', 1)
     start = s.index('\t\t<div id="ma-apps"')
     end = s.index('<script src="/main_js/android-testers.js" defer></script>', start) + len('<script src="/main_js/android-testers.js" defer></script>')
-    body = ('\t\t<p class="dk-you" id="dk-you" hidden></p>\n\t\t<div id="dk-apps" data-card-views="desktop-apps" data-cv-item=".app-card" data-cv-title="h2" data-cv-desc="p" data-cv-find="Find an app" data-cv-cats="photo:Photos, video &amp; sound|docs:Documents|tools:Tools">\n' + "".join(card(a) for a in APPS) + "\t\t</div>\n" + HELP + CSS + '<script src="/main_js/card-views.js?v=9" defer></script>')
+    body = ('\t\t<p class="dk-you" id="dk-you" hidden></p>\n\t\t<div id="dk-apps" data-card-views="desktop-apps" data-cv-item=".app-card" data-cv-title="h2" data-cv-desc="p" data-cv-find="Find an app" data-cv-cats="photo:Photos, video &amp; sound|docs:Documents|tools:Tools|play:Games">\n' + "".join(card(a) for a in APPS) + "\t\t</div>\n" + HELP + CSS + '<script src="/main_js/card-views.js?v=9" defer></script>')
     s = s[:start] + body + s[end:]
     s = s.replace("info_bar_tab:3", "info_bar_tab:99", 1)
     s = s.replace('compact-nav-title" href="/mobile-apps" tabindex="-1">Mobile Apps</a>', 'compact-nav-title" href="/desktop-apps" tabindex="-1">Desktop Apps</a>', 1)

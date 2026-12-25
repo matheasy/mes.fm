@@ -19,7 +19,7 @@ module.exports = async (id, tools, more) => {
 		await go(tools[0]); await sleep(500); ok(await D.ev("const b=[...document.querySelectorAll('#main-content button')].find(e=>e.offsetParent&&(/^full screen$/i.test(e.title)||/full screen$/i.test(e.textContent.trim())));if(!b)return 'no button';b.click();await new Promise(r=>setTimeout(r,900));const f=!!document.fullscreenElement;if(f)await document.exitFullscreen();return f") === true, tools[0] + ": real full screen");
 		if (!cfg.last) {
 		await D.ev("document.getElementById('ba-fav').click();document.getElementById('ba-home').click();return 1"); await D.until("document.querySelector('.ba-sec h2')", "back at the list");
-		ok(await D.ev("return document.querySelector('.ba-sec h2').textContent==='Favourites'&&/Recently used/.test(document.body.textContent)"), "favourites and recently used");
+		ok(await D.ev("return document.querySelector('.ba-sec h2').textContent==='Favourites'&&/Recently used|Play again/.test(document.body.textContent)"), "favourites and recently used");
 		}
 		await go(tools[0]); await D.ev("const a=document.createElement('a');a.href='https://example.com/x';document.getElementById('main-content').append(a);a.click();return 1"); await sleep(300); ok(D.outside().includes("https://example.com/x") && await D.ev("return location.pathname") === "/" + tools[0], "links open in the browser, not here");
 		await D.ev("location.href='https://example.com/away';return 1").catch(() => {}); await sleep(300); ok(await D.ev("return location.protocol") === "mes-app:", "the window can't be led away");
