@@ -31,7 +31,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(AppSavePlugin.class);
-        registerPlugin(MesShellPlugin.class);
+        registerPlugin(MesShellPlugin.class);{{PLUGINS_JAVA}}
         super.onCreate(savedInstanceState);
         box = (View) getBridge().getWebView().getParent();
         box.setBackground(new Strips());

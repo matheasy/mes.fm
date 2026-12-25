@@ -1,0 +1,18 @@
+{
+  "appId": "fm.mes.typing",
+  "appName": "MES Typing Test",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#075985"
+  },
+  "android": {
+    "backgroundColor": "#075985"
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "disable",
+      "style": "DARK"
+    }
+  }
+}
