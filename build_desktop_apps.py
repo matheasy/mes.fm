@@ -132,7 +132,7 @@ HELP = """
 
 CSS = """
 		<style>
-			#main-content .dk-card { display:flex; flex-wrap:wrap; align-items:flex-start; gap:1em 1.2em; border:0.125em solid var(--dk,#1479c7); border-radius:0.5em; padding:1em; margin:0 0 1.2em; }
+			#main-content .dk-card { display:flex; flex-wrap:wrap; align-items:flex-start; gap:1em 1.2em; border:0.125em solid var(--dk,#1479c7); border-radius:0.5em; padding:1em; margin:0 0 1.2em; scroll-margin-top:4.5em; }
 			#main-content .dk-card > img { width:6em; height:6em; border-radius:22%; flex:0 0 auto; }
 			#main-content .dk-card h2 { margin:0 0 0.2em; font-size:1.3em; }
 			#main-content .dk-card p { margin:0 0 0.8em; line-height:1.4; }

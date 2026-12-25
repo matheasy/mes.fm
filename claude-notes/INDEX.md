@@ -9,7 +9,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `ai.md`: Pictures from other pages; MES AI; MES AI: Auto, free first; MES AI: 🧭 Browser tasks + MES AI Helper extension; Improve this answer + dictation clean-up
 - `aj-books.md`: Andrew Johnson's 9/11 books; AJ books low-res pictures
 - `animal-personality.md`: Animal Personality test
-- `app-bundles.md`: One generator for apps that hold many tools; The next bundle, step by step; How it works; `web/boot.js`; `native/`; Which app holds which page; `mes.fm/apps/apps.json`; `main_js/app-links.js`; MES Simulators: decisions; MES Simulators: ids and store state; After approval; Big files into store pages;...
+- `app-bundles.md`: One generator for apps that hold many tools; The next bundle, step by step; How it works; `web/boot.js`; `native/`; Which app holds which page; `mes.fm/apps/apps.json`; `main_js/app-links.js`; "Get it for Mac / Windows" near the top; MES Simulators: decisions; MES Simulators: ids and store state; Af...
 - `app-screenshots.md`: MES App Store Screenshot Maker
 - `ascii.md`: MES ASCII Camera
 - `audio.md`: Audio Editor in 9 more languages; MES Audio Editor + shared noise removal; Audio Editor round 2; Sessions per tab, desktop app
@@ -25,7 +25,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `browser-extensions.md`: MES browser extensions; Chrome Web Store; Dark Mode 1.1.0 / Read Aloud 1.5.x; Extensions tab on the browser-extension pages; Dark Mode 1.5.0; Text Size 1.1.0; Read Aloud 1.7.0; Read Aloud 1.9.0; Read Aloud 1.9.2; Read Aloud 1.9.5 + comments
 - `building-tool-pages.md`: `build_tool_apps.py`; `build_tool_apps.py --apply` now runs the follow-ups itself; Rebuild follow-ups are now stable
 - `calculator.md`: Calculator; Calculator SI prefixes
-- `calendar.md`: Calendar
+- `calendar.md`: Calendar; MES Calendar, the app
 - `car-sandbox.md`: MES Car Sandbox; Car Sandbox / Flight Simulator phone pass; MES Flight Simulator
 - `cas-calculator.md`: CAS / Derivative / Integral calculators; CAS units
 - `chess.md`: MES Chess; Share my score on Hive
@@ -47,7 +47,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `days-between-dates-calculator.md`: Days Between Dates
 - `debt-clock.md`: MES Debt Clock
 - `define.md`: MES Dictionary
-- `desktop-shell.md`: One shell for all MES desktop apps; Pages; Files; Stores; Traps; Tests; 1.0.1; MES Audio; Partner Center; MES Video Editor; Big files into GitHub / Partner Center / Play in the browser; Tray part; More store traps
+- `desktop-shell.md`: One shell for all MES desktop apps; Pages; Files; Stores; Traps; Tests; 1.0.1; MES Audio; Partner Center; MES Video Editor; Big files into GitHub / Partner Center / Play in the browser; Tray part; More store traps; Tray without timers; Big files into a store page
 - `djw.md`: Dr. Judy Wood Columbia emails; Dr. Judy Wood hub
 - `docx.md`: Kept edits are asked about again; MES Word Viewer; Fonts; MES Docx phone app
 - `double-pendulum.md`: Double Pendulum
@@ -149,7 +149,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `quantum.md`: MES Quantum Lab
 - `random-and-dice.md`: Dice roller
 - `redshift-simulator.md`: Redshift & Blueshift Simulator; Redshift Simulator "Gravity as refraction" tab
-- `reminder.md`: Reminder
+- `reminder.md`: Reminder; In an app
 - `reverse-image-search.md`: Reverse Image Search: sites open already showing the picture; Reverse Image Search paste bug; Reverse Image Search as a site-search shortcut; Reverse Image Search round 2
 - `reynolds-number-calculator.md`: Reynolds Number Calculator + Sum of Integers Calculator
 - `rounds.md`: Round 2026-11-02 (spooks / bar switch); Audit of the simulators; Short links; Local preview gotcha; Round 2026-10-23; Round 2026-10-24; Audit of the 2026-10-14/15 health calculators and PDF tools; Gotcha; Grok art imported 2026-10-16; Round 2026-10-19 (b); Round 2026-10-21 (c); Round 2026-10-22; Rou...
