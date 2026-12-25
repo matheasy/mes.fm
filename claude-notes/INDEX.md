@@ -16,7 +16,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `avatar.md`: MES Avatar; Source; Kit contract; Children use this; Landsnip; Save; Photo guess is approximate; Traps; Rounded look, floating boxes, map and walking; 3D look; The working sheets are kept in plain memory; It costs 10 to 30 times the old flat drawing; Floating boxes; Village moving; Fill window / Ful...
 - `backgammon.md`: Backgammon
 - `bible.md`: MES Bible
-- `billiards.md`: MES Billiards; Share my score on Hive
+- `billiards.md`: MES Billiards; Share my score on Hive; Filled window on a phone
 - `birthday.md`: Famous Birthdays + Zodiac & Birth Chart
 - `black-hole-simulator.md`: Black Hole Simulator
 - `blocks.md`: MES Falling Blocks app + phone fixes; MES Falling Blocks; Share my score on Hive
@@ -35,7 +35,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `compound-interest-calculator.md`: Compound Interest Calculator: chart sliders + formula fit + Explained 
 - `compress-video.md`: Video Compressor: constant quality; MES Video Compressor; Video Compressor vs HandBrake
 - `compress.md`: MES Compressor
-- `connect-four.md`: MES Connect Four; Share my score on Hive
+- `connect-four.md`: MES Connect Four; Share my score on Hive; The first click was lost
 - `contact.md`: Contact page rebuilt
 - `convert-video.md`: MES Video Converter
 - `copy-text.md`: Copy Text; Copy Text ☁ Sync; Copy Text "Show big"
@@ -52,7 +52,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `docx.md`: Kept edits are asked about again; MES Word Viewer; Fonts; MES Docx phone app
 - `double-pendulum.md`: Double Pendulum
 - `draw.md`: MES Draw; Apps
-- `droplet.md`: MES Droplet; Share my score on Hive
+- `droplet.md`: MES Droplet; Share my score on Hive; Filled window on a phone
 - `dyeburst.md`: MES Bubble Burst; Share my score on Hive; Rename, bubble looks, honest aim, 100 levels; iPhone app live
 - `edits.md`: MES Edits; Won't do button; Speak + Move to… list
 - `elections.md`: MES Elections
@@ -119,7 +119,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `metronome.md`: Metronome
 - `mic-test.md`: MES Mic Test
 - `michelson-morley-experiment.md`: Michelson-Morley Experiment Simulator
-- `minesweeper.md`: MES Minesweeper; Share my score on Hive
+- `minesweeper.md`: MES Minesweeper; Share my score on Hive; A game you leave is kept
 - `mortgagecalculator.md`: Mortgage Calculator 2.0
 - `multibody-simulator.md`: MES Multibody Dynamics Simulator
 - `music-app.md`: MES Music; The metronome is native on phones; Desktop; Tuner; Only network use; Art; Stores; After approval; Tests under load; Big files into store pages
@@ -140,6 +140,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `photo.md`: Photo Editor; Layer groups + comps; Shared ONNX helpers; Photo Editor round 3; Photo Editor round 4; Photo Editor round 5; Photo Editor round 2; Photo Editor: open GIMP .xcf; Photo Editor round 6; Photo Editor round 7; Photo Editor round 8; Photo Editor round 9; Photo Editor round 10; Photo Editor r...
 - `ping.md`: MES Ping Test
 - `plants.md`: MES Plant Care; Files; Facts rule; Ours, not sourced (say so on the page); Wording; Storage; Ask with a photo; Links; Pictures; Dark mode trap
+- `poker.md`: Poker; Fill window
 - `polls.md`: MES Polls; MES Polls Stats
 - `practice-tests.md`: MES Practice Tests
 - `primes.md`: MES Prime Numbers
@@ -232,8 +233,9 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `shared-simulator-stage.md`: Fill window / full screen, reworked; Hide stats; Corner grip resizes both ways; stage-ctl glitches fixed; Controls beside the picture; Simulation box controls; Phone held sideways in Fill window / Full screen
 - `signals.md`: MES Market Signals; Market Signals: News + Geopolitics tabs; Market Signals in 12 more languages; Stock Fear & Greed data; Market Signals
 - `site-traffic.md`: Site Traffic & Rank
+- `sky-app.md`: MES Sky; How it works; `tonight-lib.js`; `/moon`; Which data an app may use (checked 2026-12-24); moon; flights; maps; solar-system-today, solstice, zodiac; Store facts; Google Play: not created yet; Microsoft: nothing created; State 2026-12-25; Computer version 1.0.1 is due
 - `solar-system-today.md`: Solar System Today
-- `solitaire.md`: MES Solitaire; Share my score on Hive
+- `solitaire.md`: MES Solitaire; Share my score on Hive; Spider on a phone; Corner suits
 - `space-shuttle-columbia.md`: Space Shuttle Columbia exam page
 - `space-shuttle-simulator.md`: MES Space Shuttle Simulator
 - `speedreader.md`: Speed Reader 2.0; Speed Reader saved texts; Voices that don't speak
@@ -257,6 +259,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `video.md`: Apps; Free old footage; No floating light / dark button; Zoom buttons in the bar under the preview; Playhead line; Your own sections; Corner resize keeps the opposite corner; Video Editor: source times, project file, cloud + media folder; Video Editor: cursor effects + auto zoom on clicks; Video Edi...
 - `watch.md`: MES Watch: Your YouTube playlists; Watch: 3Speak titles + captions; Watch: X videos in the own player; Time-left pill can be moved
 - `weather-and-moon.md`: mes.fm/moon alignment pass; Moon Weather + Tonight's Moon; Moon page tables + interactive "Reading the Sky"; MES Weather; Sky pages strip, weather layout, seasons on /moon; /moon weather from MET Norway, air quality from FMI SILAM; One Earth, not two, on the orbit pictures
+- `weather-app.md`: MES Weather; How it works; `build-www.py [--test]`; `glance.js`; `ios-release.sh [--check]`; Store facts; Google Play: not created yet; Microsoft: nothing created; `tests/look.mjs`; State 2026-12-25; Computer version 1.0.1 is due
 - `workout-planner.md`: Workout Planner
 - `world-war-odds.md`: MES World War Odds
 - `x.md`: MES X Archive

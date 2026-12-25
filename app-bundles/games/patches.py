@@ -56,7 +56,7 @@ PATCH = {
 PATCH["dice-roller"] = {"css": "#main-content .tu-card:has(#rn-lotto),#rn-num-link{display:none!important}",
                         "js": [("\t\tvar res = R.rollDice(rng, p);\n", '\t\tvar res = R.rollDice(rng, p); window.MGS("dice");\n'), ("\t\tvar f = R.flips(rng, n),", '\t\twindow.MGS("chip");\n\t\tvar f = R.flips(rng, n),')]}
 PATCH["spider-solitaire"] = {k: v for k, v in PATCH["solitaire"].items() if k == "css"}
-PATCH["snooker"] = dict(PATCH["billiards"])
+PATCH["snooker"] = {k: v for k, v in PATCH["billiards"].items() if k != "js"}   # the same script, already changed for billiards
 VENDOR = [dict(url="https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.14.0/", to="/vendor/rapier/", dir="rapier", files=["rapier.es.js"])]
 
 

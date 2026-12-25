@@ -139,3 +139,4 @@
 - iPhone archive without a registered device: archive with `CODE_SIGNING_ALLOWED=NO`, then `-exportArchive` with manual signing and an App Store profile made through the API.
 - `check-android.mjs <key> [--sideways]` opens every tool in the real app (debug build) on an emulator: errors, missing files, width, empty screen, filled sideways. About 3 s per tool.
 - Android's status bar: the bar of the app is blue in both looks, so the icons are always light (`SystemBars` style DARK, `MainActivity.bars()` again after 700 ms and after a turn, `noBars` for `office-apps/native.js`, which would set them back).
+- **One script, two pages** (2026-12-25): when two tools of a bundle share a script, only the first may change it in `patches.py` ("come too late" stops the build otherwise). Snooker takes the changes of billiards that way.
