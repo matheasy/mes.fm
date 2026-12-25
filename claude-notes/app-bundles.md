@@ -42,6 +42,25 @@
 - **Big files into store pages:** a small local page (own free port, check that nobody else has it: 8467 was another session's) opened by a real click on an injected button sends the files with `postMessage` to the site's tab, which puts them on the file input. Works for GitHub (three files at once) and Partner Center (one picture at a time; the currency list loses spaces when typed, click the option).
 - Microsoft asks for a privacy address as soon as a package with `runFullTrust` is uploaded, whatever was answered before.
 
+## MES Calculators: decisions (2026-12-24)
+
+- 68 calculators in 8 groups, `app-bundles/calculators/`. Left out (reasons in `left_out`): youtubemoney and pokemongocalculator (other companies' names), practice-tests (a quiz, candidate for MES Tools), gradecalculator/br (Portuguese copy), and 15 simulators that belong to MES Simulators.
+- Percentage, Grade, GPA, BMI and the fitness calculators are in this app too; their pages show their own app first, the bundle second. The App Store review text says what the collection does that the small apps do not (one search over all, answers sums).
+- The search box answers sums and unit conversions itself (`web/home.js`). The health and pregnancy groups carry a `note` under each calculator: general information, no medical device.
+- **Options this bundle added to bundle.json:** group `note`, `search` (text in the box), `keywords` (more search words per calculator), `only_named` (pack pictures only when named), `words_js` ("in this browser" becomes "on this device" in scripts too), `dashboard` (the check fills boxes with the page's examples and wants numbers, no NaN), `css`, `icon_scale` (room for Android's round icons). `store.json` `age` = extra answers for Apple's age questions.
+- `check.mjs --tablet` = tablet upright and sideways, 320 px phone, half a computer window.
+- `phone.py` writes only `<key>-app/www`; `check.mjs` and `shots.mjs` look at `out/<key>`: run `bundle.py` as well or you test the old version.
+- `app-bundles/ios-release.sh <key> [--check]` = profile, archive and upload of any bundle.
+- **Graphs were empty in the computer app** although the check was green: the desktop security rule refuses `new Function`. `EVAL` in bundle.py names the pages that may do it (2D and 3D graphs, trigonometry, quaternions), the build stops if another page builds functions from text, and check.mjs now counts a refusal as an error. Look at the store pictures too.
+- iPhone date boxes overflowed and the "$" of the tip calculator was behind its box; both fixed in the base / the page.
+
+## MES Calculators: ids and store state (2026-12-24)
+
+- App Store 6851895119 ("MES Calculators: All in One", iPhone + Mac), Microsoft 9P6Q86C5NNB1, Google Play 4974826976087613706, GitHub release `calculators-v1.0.0`.
+- iPhone / iPad 1.0 (build 1) and Mac 1.0.0 waiting for review (automatic release), Microsoft in certification, Play closed testing (Alpha) release 1 (1.0) sent for review, GitHub published. Tested by hand on iPhone 17 and iPad (A16) simulators and the Android emulator; the Mac program by a script that clicks and types; the Windows build was never run on a real PC.
+- Play answers: Tools, 13 and up, no data, no ads, health = activity, nutrition, period, sleep, reproductive; trader = yes and health answers confirmed by the owner for this app. Apple: health topics = yes in the age questions, no medical device, no data collected. Microsoft: all age questions No; privacy question must be "Yes" to get the address box, which is required.
+- **After approval:** the same steps as for MES Simulators above, with `"6851895119": "calculators"` in `androidMenu()` and `calculators` in android-testers.js.
+
 ## Traps
 
 - `add_tool_page_controls.py` lightened every coloured variable for dark mode, also near-black picture backgrounds (`--xx-bg:#05070d` became bright blue). Fixed 2026-12-24 (`SURFACE_VAR`) and applied to the simulators only: `python3 add_tool_page_controls.py --apply` does the other ~35 pages.

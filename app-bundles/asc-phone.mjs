@@ -18,7 +18,7 @@ if (info) {
 	await api("PATCH", "appInfos/" + info.id, { type: "appInfos", id: info.id, relationships: { primaryCategory: rel("appCategories", T.categories[0]), secondaryCategory: rel("appCategories", T.categories[1]) } });
 	const il = (await api("GET", `appInfos/${info.id}/appInfoLocalizations`))[0]; await api("PATCH", "appInfoLocalizations/" + il.id, { type: "appInfoLocalizations", id: il.id, attributes: { subtitle: T.subtitle, privacyPolicyUrl: "https://mes.fm/privacy-policy" } });
 	const li = (await api("GET", `apps/${LIKE}/appInfos`))[0], a = (await api("GET", `appInfos/${li.id}/ageRatingDeclaration`)).attributes, mine = await api("GET", `appInfos/${info.id}/ageRatingDeclaration`);
-	await api("PATCH", "ageRatingDeclarations/" + mine.id, { type: "ageRatingDeclarations", id: mine.id, attributes: Object.fromEntries(Object.entries(a).filter(([k, x]) => x !== null && k !== "ageRatingOverride")) }); console.log("category, subtitle, age answers: set");
+	await api("PATCH", "ageRatingDeclarations/" + mine.id, { type: "ageRatingDeclarations", id: mine.id, attributes: { ...Object.fromEntries(Object.entries(a).filter(([k, x]) => x !== null && k !== "ageRatingOverride")), ...(T.age || {}) } }); console.log("category, subtitle, age answers: set");
 }
 await api("PATCH", "apps/" + APP, { type: "apps", id: APP, attributes: { contentRightsDeclaration: "DOES_NOT_USE_THIRD_PARTY_CONTENT" } });
 if (!v) v = await api("POST", "appStoreVersions", { type: "appStoreVersions", attributes: { platform: "IOS", versionString: VER, releaseType: "AFTER_APPROVAL" }, relationships: { app: rel("apps", APP) } });
