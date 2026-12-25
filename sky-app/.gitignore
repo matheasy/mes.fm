@@ -16,3 +16,4 @@ android/.gradle/
 *.jks
 *.keystore
 vendor-cache/
+store/raw/
