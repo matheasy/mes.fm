@@ -93,6 +93,14 @@
 - Tests: `node app-bundles/tools/test-take.mjs` = recognising (47), `node app-bundles/tools/test-app.mjs [--ai] [--only=a|b]` = the paths of a user, `node desktop-shell/apps/tools/test.js` = the program. Page tests as usual.
 - Trap: a hidden file input is shown by the site's bootstrap (`input[type=file]{display:block}`): `input[type=file][hidden]{display:none!important}` in the bundle's css.
 
+## MES Tools: ids and store state (2026-12-25)
+
+- `fm.mes.tools`, App Store Connect 6851988764 "MES Tools: Everyday Toolbox" (one record for iPhone, iPad and Mac; content rights "uses third-party content": Wiktionary, Wikipedia, emoji drawings, fonts), profiles "fm.mes.tools App Store" and "MES tools Mac App Store". 174 of 175 countries (not China). Age: infrequent bad language (dictionary entries).
+- Downloads: GitHub release `tools-v1.0.1` (Mac Apple chip / Intel, Windows). 1.0.0 showed the app's own address in Timezone Converter and pinged itself instead of mes.fm.
+- Google Play and Microsoft: not created (weekly limit / not before 2027-01-14). The answers are in the hand-over note `tools.md`, the pictures in `tools-app/store/android` and `desktop-shell/apps/tools/store`.
+- After approval: `"6851988764": "tools"` in `androidMenu` (`site-search.js`), `android-testers.js`, `apps/latest.json`, store links on the cards.
+- Help texts about browsers and "your computer" are changed at the end of `patches.py`: a page that rewrites such a sentence stops the build with "the page changed, this text is gone"; copy the new sentence there.
+
 ## Traps
 
 - `add_tool_page_controls.py` lightened every coloured variable for dark mode, also near-black picture backgrounds (`--xx-bg:#05070d` became bright blue). Fixed 2026-12-24 (`SURFACE_VAR`) and applied to the simulators only: `python3 add_tool_page_controls.py --apply` does the other ~35 pages.
@@ -106,6 +114,9 @@
 - Readability is checked in light mode too since 2026-12-24 (site reset `#333` on words over dark boxes): found and fixed in orbit-simulator, double-pendulum (speed box) and mandelbrot / julia (the *c* in a button).
 - **Stretched drawings** (2026-12-24): a canvas sized by its own code can end up shown in another shape, mostly when Fill window caps the stage. `check.mjs` compares each canvas's pixels with its place on the screen (4 % allowed). Found and fixed in atomic-clock / fountain-clock, michelson-morley, quantum (tunnelling), fluid, luders-bands and hutchison: after setting a stage's height read `clientHeight` back, use the canvas's own `clientWidth` (the parent's includes padding), and choose the upright layout by the shape of the window, not by width < 640 alone.
 - Android's web view has no `navigator.share`: `boot.js` sends links to `MesShell.share` (the phone's share sheet).
+- **Android's build unpacks `.gz` files and takes `.gz` off their name** (2026-12-25): the app then asks for a file that is not there and the reader (tesseract) waits for ever, without an error, on Android only. Pack such a file under a name without `.gz` (`gzip: false` for tesseract, it still unpacks by itself). `bundle.py` stops at any `.gz`.
+- An address relative to the page is the app itself: "ping mes.fm" measured 0 ms, share links read `capacitor://localhost/...`. Look for `location.href`, `location.origin` and `/file` addresses that mean the website.
+- **First version for Apple: with a screen recording** (rule of 2026-12-24). `asc-phone.mjs` attaches `<key>-app/store/review-recording.mp4` (simulator: `xcrun simctl io <udid> recordVideo --codec h264`), `asc-submit.mjs` attaches `desktop-shell/out/<app>/review-recording.mp4` (`node apps/<app>/film.js`); both refuse a first version without one. Say in the notes that it was made in the simulator.
 - `shots.mjs <key>` makes the store pictures of the phones from `<key>/shots.json`.
 - iPhone archive without a registered device: archive with `CODE_SIGNING_ALLOWED=NO`, then `-exportArchive` with manual signing and an App Store profile made through the API.
 - `check-android.mjs <key> [--sideways]` opens every tool in the real app (debug build) on an emulator: errors, missing files, width, empty screen, filled sideways. About 3 s per tool.
