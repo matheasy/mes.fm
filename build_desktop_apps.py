@@ -51,7 +51,7 @@ APPS = [
          mac="/download/text-mac", macIntel="/download/text-mac-intel", win="/download/text-windows",
          release="https://github.com/matheasy/mes.fm/releases/tag/text-v1.0.1", cat="docs"),
     dict(id="ai", name="MES AI", color="#4f46e5", icon="/ai/img/logo.png", web="/ai", version="1.0.0", new=True,
-         desc="An AI that runs on your own computer: chat, get help with writing, maths and code, and ask about your PDF, Word and text files. One download of a model (1 to 5 GB), then it works without the internet and nothing you type leaves the computer. Needs a Mac with an Apple chip or a recent graphics card.",
+         desc="An AI that runs on your own computer: chat, get help with writing, maths and code, and ask about your PDF, Word and text files. One download of a model (1 to 5 GB), then it works without the internet and your questions and files stay on the computer. A few online messages a day are there if you want them. Needs a Mac with an Apple chip or a recent graphics card.",
          mac="/download/ai-mac", macIntel="/download/ai-mac-intel", win="/download/ai-windows",
          release="https://github.com/matheasy/mes.fm/releases/tag/ai-v1.0.0", cat="tools"),
     dict(id="storage", name="MES Storage", color="#0d7a5f", icon="/storage/img/logo.png", web="/storage", version="1.0.0", new=True,
