@@ -37,3 +37,4 @@
     in `main_js/android-testers.js` exists) and on the desktop card; `calendar/desktop.json` `msstore` / `macstore`; `build_tool_apps.py` APP_STORE / APP_ANDROID "MES Calendar";
     `main_js/site-search.js` path map `"/calendar": "calendar", "/reminder": "calendar"` (near line 307).
   - Checked by hand on 2026-12-24: iPhone 18 Pro Max and iPad Air 11 simulators, Android emulator (phone and tablet size), the Mac. The Windows build was **not** run on a PC.
+- **Today is a holiday, dark mode** (2026-12-25): the date was red on red in the month and year view, because `.is-hol` beat `.is-today`. Fixed on the page; the phone and computer apps of 1.0 still have it and get it with their next version. Such a fault shows only on the day itself: try a holiday as "today".
