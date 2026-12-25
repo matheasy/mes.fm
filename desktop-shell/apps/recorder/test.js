@@ -8,7 +8,7 @@ async function begin(dir, o) {
 	D.tray = act => D.ev(`return MESDesk.call('trayTest'${act ? "," + JSON.stringify(act) : ""})`); await D.ev("MESRecApp.S.mic='off';MESRecApp.S.cd='0';MESRecApp.S.beep=false;return 1"); return D;
 }
 async function main() {
-	const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mesrec-")), home = path.join(dir, "MES Screen Recorder"), D = await begin(dir);
+	const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mes-recorder-test-")), home = path.join(dir, "MES Screen Recorder"), D = await begin(dir);
 	try {
 		ok(fs.existsSync(home), "it has a folder of its own from the start"); await D.until("/free/.test(document.getElementById('rc-path').textContent)", "the free space"); ok(await D.ev("return /room for about \\d+/.test(document.getElementById('rc-path').textContent)"), "it says how much fits", await D.ev("return document.getElementById('rc-path').textContent"));
 		ok(!(await D.ev("return document.body.innerText.match(/browser|web page|address bar|this page|\\btab\\b|download/i)")), "no talk of a browser", await D.ev("return document.body.innerText.match(/.{0,40}(browser|web page|address bar|this page|\\btab\\b|download).{0,30}/i)"));
@@ -36,7 +36,7 @@ async function main() {
 	} catch (e) { ok(false, String(e && e.stack || e)); console.log(D.logs); } finally { await D.end().catch(() => {}); fs.rmSync(dir, { recursive: true, force: true }); }
 }
 async function crash() {
-	const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mesrec-")), home = path.join(dir, "MES Screen Recorder"); let D = await begin(dir);
+	const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mes-recorder-test-")), home = path.join(dir, "MES Screen Recorder"); let D = await begin(dir);
 	try {
 		await D.ev(STREAM + "MESRecDebug.addStream(st,'screen');return 1"); await sleep(600); await D.act("rec"); await D.until("MESRecApp.recording()==='recording'", "recording"); await sleep(5000); D.proc.kill("SIGKILL"); await sleep(500); ok(fs.readdirSync(home).some(f => /part$/.test(f)), "the program is killed while it records", fs.readdirSync(home)); await D.end().catch(() => {});
 		D = await begin(dir); await sleep(1200); const l = fs.readdirSync(home); ok(l.length === 1 && /mp4$/.test(l[0]) && probe(path.join(home, l[0])).sec > 2, "the next start brings the recording back", [l, probe(path.join(home, l[0]))]); ok(await D.ev("return /not finished last time/.test(document.body.textContent)"), "and says so");

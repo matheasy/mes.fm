@@ -5,6 +5,8 @@
   `MESDesk.call("rec", what, ...)`). MES Screenshot takes still pictures only, so the two do not double each other.
 - **Test:** `node desktop-shell/apps/recorder/test.js` (40 checks, about 35 s: real files, checked with ffprobe; a killed program; quitting while it records). It
   records a drawn stream, so no screen permission is needed. Page tests: `node tool_apps_src/screen-recorder-tests.js`, `node tool_apps_src/recorder-keys-tests.js`.
+- **Long recordings** (2026-12-25): 30 minutes of 1280x720 at 30 pictures a second: 54,027 pictures, memory of the whole program between 560 and 700 MB from the first to the last minute, 909 MB for
+  the 3 seconds in which the 328 MB file is finished.
 - **Files:** always into a folder (`S.to = "dir"`), a piece about every 2 s (`videoKeyFrameIntervalDuration`: Chrome writes an MP4 piece at each full picture).
   Default `Movies/MES Screen Recorder`; the Mac App Store version has none and asks at the first recording. While it records the file is `.name.mp4.part`
   beside its empty final file. After a stop `mp4-fix.js` writes an ordinary MP4 through a second `.part` (the shell must not write straight into the target
