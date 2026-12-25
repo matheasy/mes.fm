@@ -3,7 +3,7 @@
  "name": "MES Games",
  "id": "fm.mes.games",
  "version": "1.0",
- "build": 1,
+ "build": 2,
  "ios_id": "6851986903",
  "noun": "game",
  "nouns": "games",
@@ -25,11 +25,12 @@
    ]
   },
   {
-   "name": "Card games",
+   "name": "Cards & dice",
    "tools": [
     "solitaire",
     "spider-solitaire",
-    "poker"
+    "poker",
+    "dice-roller"
    ]
   },
   {
@@ -59,7 +60,8 @@
  "titles": {
   "connect-four": "Four in a Row",
   "billiards": "Billiards",
-  "pet-lookalike": "Pets & Owners"
+  "pet-lookalike": "Pets & Owners",
+  "dice-roller": "Dice, Coins & Cards"
  },
  "cards": {
   "spider-solitaire": [
@@ -71,6 +73,11 @@
    "Snooker",
    "The full game with 15 reds and the colours, on a big table with real spin.",
    "billiards/img/logo.png"
+  ],
+  "dice-roller": [
+   "Dice, Coins & Cards",
+   "Roll any dice, flip coins, shuffle and deal cards, or draw a name, for the games on your table.",
+   "dice-roller/img/logo.png"
   ]
  },
  "descs": {
@@ -103,27 +110,125 @@
   "hover-racer": "race racing speed 3d",
   "flight-simulator": "plane fly jet race dogfight 3d",
   "click-test": "speed taps cps",
-  "pet-lookalike": "dog cat match quiz photo"
+  "pet-lookalike": "dog cat match quiz photo",
+  "dice-roller": "dice d20 coin flip random number shuffle deck pick name draw lots"
  },
  "tiles": {
-  "chess": ["mes.fm/chess/img/logo-big.png", 620, 60, 580, 435],
-  "backgammon": ["mes.fm/backgammon/img/logo-big.png", 0, 240, 520, 390],
-  "connect-four": ["mes.fm/connect-four/img/logo-big.png", 10, 60, 540, 405],
-  "tic-tac-toe": ["mes.fm/tic-tac-toe/img/logo-big.png", 20, 60, 540, 405],
-  "solitaire": ["mes.fm/solitaire/img/logo-big.png", 540, 20, 660, 495],
-  "poker": ["mes.fm/poker/img/logo-big.png", 0, 200, 570, 428],
-  "billiards": ["mes.fm/billiards/img/logo-big.png", 640, 10, 560, 420],
-  "minesweeper": ["mes.fm/minesweeper/img/logo-big.png", 10, 60, 540, 405],
-  "droplet": ["mes.fm/droplet/img/logo-big.png", 300, 30, 760, 570],
-  "pet-lookalike": ["mes.fm/pet-lookalike/img/logo-big.png", 20, 130, 460, 345],
-  "hover-racer": ["mes.fm/hover-racer/img/logo-big.png", 360, 0, 840, 630],
-  "flight-simulator": ["mes.fm/flight-simulator/img/logo-big.png", 540, 60, 640, 480],
-  "click-test": ["mes.fm/click-test/img/logo-big.png", 50, 90, 580, 435],
-  "snooker": ["app-bundles/games/art/snooker.jpg", 0, 0, 1200, 900],
-  "spider-solitaire": ["app-bundles/games/art/spider.jpg", 0, 0, 1200, 900]
+  "chess": [
+   "mes.fm/chess/img/logo-big.png",
+   620,
+   60,
+   580,
+   435
+  ],
+  "backgammon": [
+   "mes.fm/backgammon/img/logo-big.png",
+   0,
+   240,
+   520,
+   390
+  ],
+  "connect-four": [
+   "mes.fm/connect-four/img/logo-big.png",
+   10,
+   60,
+   540,
+   405
+  ],
+  "tic-tac-toe": [
+   "mes.fm/tic-tac-toe/img/logo-big.png",
+   20,
+   60,
+   540,
+   405
+  ],
+  "solitaire": [
+   "mes.fm/solitaire/img/logo-big.png",
+   540,
+   20,
+   660,
+   495
+  ],
+  "poker": [
+   "mes.fm/poker/img/logo-big.png",
+   0,
+   200,
+   570,
+   428
+  ],
+  "billiards": [
+   "mes.fm/billiards/img/logo-big.png",
+   640,
+   10,
+   560,
+   420
+  ],
+  "minesweeper": [
+   "mes.fm/minesweeper/img/logo-big.png",
+   10,
+   60,
+   540,
+   405
+  ],
+  "droplet": [
+   "mes.fm/droplet/img/logo-big.png",
+   300,
+   30,
+   760,
+   570
+  ],
+  "pet-lookalike": [
+   "mes.fm/pet-lookalike/img/logo-big.png",
+   20,
+   130,
+   460,
+   345
+  ],
+  "hover-racer": [
+   "mes.fm/hover-racer/img/logo-big.png",
+   360,
+   0,
+   840,
+   630
+  ],
+  "flight-simulator": [
+   "mes.fm/flight-simulator/img/logo-big.png",
+   540,
+   60,
+   640,
+   480
+  ],
+  "click-test": [
+   "mes.fm/click-test/img/logo-big.png",
+   50,
+   90,
+   580,
+   435
+  ],
+  "snooker": [
+   "app-bundles/games/art/snooker.jpg",
+   0,
+   0,
+   1200,
+   900
+  ],
+  "spider-solitaire": [
+   "app-bundles/games/art/spider.jpg",
+   0,
+   0,
+   1200,
+   900
+  ],
+  "dice-roller": [
+   "mes.fm/random-number-generator/img/logo-big.png",
+   20,
+   20,
+   520,
+   390
+  ]
  },
  "recent_word": "Play again",
- "search": "Search 15 games",
+ "search": "Search the games",
  "only_named": false,
  "words_js": true,
  "drop_js": [
@@ -178,14 +283,15 @@
  "left_out": {
   "gta": "Another company's game",
   "march-madness": "Another organization's brand, needs live results",
-  "nba-picks": "Another organization's brand, needs live results (also NFL, NHL, MLB, La Liga, Premier League picks)",
+  "nba-picks": "Leagues' brands, needs live results (also NFL, NHL, MLB, La Liga, Premier League picks)",
   "party": "An invitation maker, not a game; needs the server",
   "go": "Short links of the website, not the board game",
   "8-ball": "The same game as Billiards, which opens with it",
   "9-ball": "In Billiards",
-  "dice-roller": "In MES Tools",
-  "random-number-generator": "In MES Tools",
-  "spook-calculator": "Not a game"
+  "random-number-generator": "The same tool as Dice, Coins & Cards (dice-roller)",
+  "spook-calculator": "Not a game: an estimate about social media followers, with links to the website's 9/11 pages",
+  "puzzles": "The pages of /puzzles are articles around online videos, nothing to play offline (one is also about a Pokémon)",
+  "brick-builder, car-sandbox, blocks, dyeburst, free-kick, landsnip, avatar": "Have their own apps: links only"
  },
  "icon_scale": 0.74,
  "css": "#main-content :is([id$='-lb'],[id$='-online'])[role=tabpanel]{display:none!important}.mes-ptheme{display:none!important}#mg-line{display:flex;align-items:center;gap:.55em;width:100%;min-height:44px;margin:0 0 .55em;padding:.35em .5em .35em .8em;border:1px solid #cdd3de;border-radius:12px;background:#f3f4f9;color:#242a36;font:inherit;font-size:.95em;font-weight:600;text-align:left;cursor:pointer}#mg-line span,#mg-line b{color:inherit}#mg-line .mg-sum{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#mg-line b{flex:none;padding:.3em .8em;border-radius:999px;background:var(--app-col);color:#fff!important;font-size:.88em}.dark-mode #mg-line{background:#232833;border-color:#3d4553;color:#e8ebf2}#mg-scrim{position:fixed;inset:0;z-index:2147483400;display:none;background:rgba(0,0,0,.5)}#mg-scrim.on{display:block}#main-content .mg-sheet{display:none!important}#main-content .mg-sheet.on{display:block!important;position:fixed!important;z-index:2147483401!important;left:50%!important;right:auto!important;bottom:0!important;top:auto!important;transform:translateX(-50%);width:min(46em,100vw)!important;max-width:none!important;max-height:calc(100dvh - 20px);margin:0!important;padding:0 1em 1em!important;overflow:auto;overscroll-behavior:contain;border-radius:18px 18px 0 0!important;box-shadow:0 -8px 34px rgba(0,0,0,.4)}@media (min-width:760px) and (min-height:560px){#main-content .mg-sheet.on{bottom:auto!important;top:50%!important;transform:translate(-50%,-50%);border-radius:18px!important}}.mg-head{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;margin:0 -1em .6em;padding:.5em .6em .5em 1em;background:#fff;color:#222;border-bottom:1px solid #e2e6ec}.mg-head b{font-size:1.1em;color:inherit}.mg-head button{width:44px;height:44px;border:0;border-radius:50%;background:none;color:inherit;font-size:1.15em;cursor:pointer}.dark-mode .mg-head{background:#23262d;color:#eef0f5;border-color:#3a404b}.dark-mode #main-content .mg-sheet{background:#23262d!important}.mg-foot{position:sticky;bottom:-1em;z-index:3;margin:.8em -1em -1em;padding:.7em 1em;background:#fff}.dark-mode .mg-foot{background:#23262d}.mg-foot .tu-btn{width:100%;min-height:46px;font-weight:700}html.mg-open,html.mg-open body{overflow:hidden}.mes-pbtn.mg-inbig{display:none}.mes-pfill .mes-pbtn.mg-inbig{display:inline-flex;align-items:center;justify-content:center}html.ba-touch :is(.mg-keys,#ch-otb [data-o=fs],#tt-fs,#bgm-fs,.mes-pbtns>.mes-pbtn~.mes-pbtn:not(.mg-inbig)){display:none!important}#main-content .mg-look{display:flex!important;flex-wrap:wrap;gap:.7em .9em;margin:.8em 0 0;padding:.9em 0 0;border:0;border-top:1px solid #dfe3ea}.dark-mode #main-content .mg-look{border-top-color:#3a404b}"
