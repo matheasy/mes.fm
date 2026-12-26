@@ -2,6 +2,7 @@
 	   page's own custom properties (--ink --sub --card --line --cell --cellh --acc --acct --gold), restated there for dark mode. */
 	.sp :is(div, span, p, li, ol, ul, section, label, b, h2, h3, h4, td, th, caption, legend, fieldset, dt, dd) {color:inherit;}
 	.sp.sp {color:var(--ink);}
+	html body .sp.sp.sp .tu-toast.tu-toast, html body .sp.sp.sp .tu-toast.tu-toast a {color:#fff;} /* the toast is dark in both themes */
 	.sp.sp.sp {--obon:#ffffff;--obt:#111827;}
 	html body.dark-mode .tu.sp.sp.sp {--obon:#ffffff;--obt:#111827;}
 	.sp [hidden] {display:none !important;}
