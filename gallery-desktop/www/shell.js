@@ -7,7 +7,10 @@
 	var android = !D && /Android/i.test(navigator.userAgent), phone = !D, S = { ov: "gallery", theme: "" };
 	try { Object.assign(S, JSON.parse(localStorage.getItem("mes-galapp:v1") || "{}")); } catch (e) {}
 	function save() { try { localStorage.setItem("mes-galapp:v1", JSON.stringify(S)); } catch (e) {} }
-	if (D && /Mac/.test(navigator.platform)) document.documentElement.classList.add("mac");
+	if (D && /Mac/.test(navigator.platform)) {
+		document.documentElement.classList.add("mac");
+		var fullLook = function () { document.documentElement.classList.toggle("macfull", window.innerHeight >= screen.height - 1); }; fullLook(); window.addEventListener("resize", fullLook);   /* full screen: no buttons, no strip */
+	}
 
 	/* ---- look ---- */
 	var mq = matchMedia("(prefers-color-scheme: dark)");

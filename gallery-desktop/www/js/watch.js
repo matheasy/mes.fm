@@ -826,6 +826,15 @@
 	/* where the caption box sits: y = % from the top of the picture to the box's centre (8..92), x = % from the left (10..90).
 	   Presets: bottom 86, middle 50, top 12. */
 	W.CAP_Y = { top: 12, middle: 50, bottom: 86 };
+	/* the time-left pill: a saved place {x, y} = % of the free room (0 = left / top edge, 100 = right / bottom), or null = its corner */
+	W.pillPlace = function (p) {
+		if (!p || typeof p !== 'object' || !isFinite(p.x) || !isFinite(p.y) || p.x === null || p.y === null) return null;
+		return { x: Math.max(0, Math.min(100, +p.x)), y: Math.max(0, Math.min(100, +p.y)) };
+	};
+	W.pillPct = function (left, top, roomW, roomH) {
+		var f = function (v, r) { return r > 0 ? Math.round(Math.max(0, Math.min(100, v / r * 100)) * 10) / 10 : 0; };
+		return { x: f(left, roomW), y: f(top, roomH) };
+	};
 	W.capPlace = function (c) {
 		c = c || {}; var y = +c.y, x = +c.x;
 		return { y: isFinite(y) ? Math.max(8, Math.min(92, y)) : 86, x: isFinite(x) ? Math.max(10, Math.min(90, x)) : 50, sz: /^(s|m|l|xl)$/.test(c.sz) ? c.sz : "m" };
@@ -929,9 +938,14 @@
 			msg("Sign in to " + NAMES[p] + " in the window that opened…");
 			return c.then(go, function (e) { msg(e.message || String(e), "err"); });
 		}
-		function connectFile() {
-			if (!window.showSaveFilePicker) { msg("This browser can't keep a file up to date (Chrome, Edge and Opera on a computer can; Brave after switching on brave://flags/#file-system-access-api). Use Dropbox, OneDrive or Google Drive instead.", "err"); return; }
-			window.showSaveFilePicker({ suggestedName: FNAME, types: [{ description: "MES Watch lists", accept: { "application/json": [".json"] } }] }).then(function (h) {
+		// existing = open the sync file itself; else pick the FOLDER and find or make the file in it. Never a Save window: Chrome empties
+		// an existing file as soon as it is picked there, so choosing another computer's sync file wiped its lists.
+		function connectFile(existing) {
+			if (!window.showDirectoryPicker) { msg("This browser can't keep a file up to date (Chrome, Edge and Opera on a computer can; Brave after switching on brave://flags/#file-system-access-api). Use Dropbox, OneDrive or Google Drive instead.", "err"); return; }
+			(existing ? window.showOpenFilePicker({ types: [{ description: "MES Watch lists", accept: { "application/json": [".json"] } }], multiple: false }).then(function (a) { return a[0]; })
+				: window.showDirectoryPicker({ id: "mes-sync", mode: "readwrite" }).then(function (d) { return d.getFileHandle(FNAME, { create: true }); })).then(function (h) {
+				return h.requestPermission ? h.requestPermission({ mode: "readwrite" }).then(function (s) { if (s !== "granted") throw new Error("The browser was not allowed to write to " + h.name + "."); return h; }) : h;
+			}).then(function (h) {
 				return kv("put", "file", h).catch(function () {}).then(function () { return start("file", h, null, h.name); });
 			}, function (e) { if (e && e.name !== "AbortError") msg(e.message, "err"); });
 		}
@@ -949,7 +963,7 @@
 				b.textContent = "☁ Sync & backup";
 				s.innerHTML = "Not syncing yet. Pick where to keep your lists, and they stay the same on every computer and phone where you pick the same place.";
 				var pr = P() || {};
-				acts.innerHTML = (window.showSaveFilePicker ? '<button type="button" class="tu-btn" data-s="file">📁 A file on this computer</button>' : "") +
+				acts.innerHTML = (window.showDirectoryPicker ? '<button type="button" class="tu-btn" data-s="file" title="Pick your OneDrive, Dropbox or iCloud folder: the lists file there is used, or made if there is none">📁 A folder on this computer</button><button type="button" class="tu-btn tu-btn--ghost" data-s="fopen">Open an existing sync file</button>' : "") +
 					["dropbox", "onedrive", "gdrive"].filter(function (p) { return pr[p] && pr[p].ok(); }).map(function (p) { return '<button type="button" class="tu-btn" data-s="' + p + '">' + NAMES[p] + (window.MESCloud.signedIn(p) ? " ✓" : "") + "</button>"; }).join("");
 				if (!window.MESCloud) acts.innerHTML = '<p class="wt-smsg is-err">The sync script did not load (blocked or offline). Reload to try again.</p>';
 				return;
@@ -991,7 +1005,7 @@
 		$("wt-sync-close").onclick = function () { $("wt-sync").hidden = true; $("wt-syncbtn").setAttribute("aria-expanded", "false"); };
 		$("wt-sync").addEventListener("click", function (e) {
 			var b = e.target.closest("[data-s]"); if (!b) return; var a = b.dataset.s;
-			if (a === "file") connectFile();
+			if (a === "file" || a === "fopen") connectFile(a === "fopen");
 			else if (NAMES[a]) connectCloud(a);
 			else if (a === "now") sync(true);
 			else if (a === "stop") stop();
@@ -2436,13 +2450,44 @@
 		var key = txt + '|' + sp;
 		if (el._k !== key) { el._k = key; el.innerHTML = ''; var a = document.createElement('span'); a.textContent = txt; el.appendChild(a);
 			if (sp) { var b = document.createElement('span'); b.className = 'wt-leftr'; b.textContent = sp; el.appendChild(b); } }
-		el.hidden = false;
+		el.hidden = false; placeLeft(el);
+	}
+	/* The pill sits on YouTube's own buttons (settings, CC) on a phone, so it can be moved: drag it anywhere, the place is kept
+	   (S.leftPos = {x, y} in % of the free room; none = its corner). The outline + "drag to move" shows for 3 s after a tap.
+	   On a touch screen its first place is just below YouTube's top row of buttons. */
+	function placeLeft(el) {
+		if (!el.parentNode) return;
+		var p = W.pillPlace(S.leftPos), under = !p && window.matchMedia('(pointer: coarse)').matches;
+		el.classList.toggle('is-placed', !!p); el.classList.toggle('is-under', under);
+		el.style.left = p ? 'calc((100% - ' + el.offsetWidth + 'px) * ' + (p.x / 100) + ')' : '';
+		el.style.top = p ? 'calc((100% - ' + el.offsetHeight + 'px) * ' + (p.y / 100) + ')' : '';
 	}
 	function leftPill(st) {
-		var el = document.createElement('button'); el.type = 'button'; el.className = 'wt-left'; el.hidden = true;
-		el.title = 'Time left at the current speed. Click: the time it ends (12-hour), click again: 24-hour, again: time left. Hide it in Options.';
-		['pointerdown', 'dblclick', 'touchstart'].forEach(function (ev) { el.addEventListener(ev, function (e) { e.stopPropagation(); }, { passive: true }); });
-		el.addEventListener('click', function (e) { e.stopPropagation(); S.leftClock = !S.leftClock ? 1 : (S.leftClock === 2 ? 0 : 2); save(); leftTick(); });
+		var el = document.createElement('button'), d = null, gripT = 0, moved = false; el.type = 'button'; el.className = 'wt-left'; el.hidden = true;
+		el.title = 'Time left at the current speed. Drag it to move it. Click: the time it ends (12-hour), click again: 24-hour, again: time left. Hide it in Options.';
+		function room() { return [st.clientWidth - el.offsetWidth, st.clientHeight - el.offsetHeight]; }
+		function here() { var r = el.getBoundingClientRect(), b = st.getBoundingClientRect(); return [r.left - b.left, r.top - b.top]; }
+		function grip() { el.classList.add('is-grip'); clearTimeout(gripT); gripT = setTimeout(function () { el.classList.remove('is-grip'); }, 3000); }
+		['touchstart', 'dblclick'].forEach(function (ev) { el.addEventListener(ev, function (e) { e.stopPropagation(); }, { passive: true }); });
+		el.addEventListener('pointerdown', function (e) {
+			e.stopPropagation(); if (e.button) return; moved = false;
+			var h = here(); d = { x: e.clientX, y: e.clientY, l: h[0], t: h[1], id: e.pointerId };
+			try { el.setPointerCapture(e.pointerId); } catch (er) {}
+		});
+		el.addEventListener('pointermove', function (e) {
+			if (!d || e.pointerId !== d.id) return;
+			var dx = e.clientX - d.x, dy = e.clientY - d.y; if (!moved && dx * dx + dy * dy < 36) return;
+			moved = true; clearTimeout(gripT); el.classList.add('is-grip'); e.preventDefault();
+			var r = room(); S.leftPos = W.pillPct(d.l + dx, d.t + dy, r[0], r[1]); placeLeft(el);
+		});
+		function up(e) { if (!d || e.pointerId !== d.id) return; d = null; if (moved) { save(); grip(); } }
+		el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+		el.addEventListener('click', function (e) { e.stopPropagation(); if (moved) { moved = false; return; } S.leftClock = !S.leftClock ? 1 : (S.leftClock === 2 ? 0 : 2); save(); leftTick(); grip(); });
+		el.addEventListener('keydown', function (e) {   // the arrow keys move it too
+			var k = { ArrowLeft: [-4, 0], ArrowRight: [4, 0], ArrowUp: [0, -4], ArrowDown: [0, 4] }[e.key]; if (!k) return;
+			e.preventDefault(); e.stopPropagation(); var h = here(), r = room(), p = W.pillPct(h[0], h[1], r[0], r[1]);
+			S.leftPos = W.pillPlace({ x: p.x + k[0], y: p.y + k[1] }); save(); placeLeft(el); grip();
+		});
 		st.appendChild(el); clearInterval(leftT); leftT = setInterval(leftTick, 500); leftTick();
 	}
 	function paintZm() { var m = document.querySelector('#wt-stage .wt-zmini'); if (m) { m.hidden = zmGone; m.classList.toggle('wt-zmL', !!S.zmL); } }

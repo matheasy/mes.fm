@@ -1,7 +1,7 @@
 {
   "name": "mes-gallery",
   "productName": "MES Gallery",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "MES Gallery for Mac and Windows: opens your photos and videos, finds them in plain words, plays videos at any speed. Nothing is uploaded.",
   "main": "src/main.js",
   "author": "Math Easy Solutions",

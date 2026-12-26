@@ -219,6 +219,8 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 	.tu-btn {cursor:pointer;padding:0.5em 0.95em;border-radius:0.35em;border:0.125em solid var(--accent);background:#fff;color:var(--accent);font-size:0.9em;line-height:1.1;}
 	.tu-btn:hover {background:var(--accent);color:#fff;}
 	.tu-btn--primary {background:var(--accent);color:#fff;}
+	.tu a.tu-btn--primary, .tu a.tu-btn--primary:hover {color:#fff;}   /* a link styled as the main button: ".tu a" made it accent on accent */
+	body.dark-mode .tu a.tu-btn--primary, body.dark-mode .tu a.tu-btn--primary:hover {color:#0b1416;}
 	.tu-btn--primary:hover {background:var(--accent-dark);border-color:var(--accent-dark);}
 	.tu-btn--ghost {border-color:#c3c9d2;color:#555;}
 	.tu-btn--ghost:hover {background:#eef1f5;color:#222;border-color:#c3c9d2;}
@@ -627,6 +629,12 @@ html body.dark-mode #wt .wt-spd button {background:rgba(30,32,36,.92);color:#e3e
 #wt .wt-ytcover .wt-ytcx:hover {opacity:1;}
 #wt .wt-left:hover, #wt .wt-left:focus-visible {opacity:1;}
 #wt .wt-player:not(.mes-pfill) .wt-left {font-size:11px;padding:4px 7px;top:6px;right:6px;}
+/* moved by the person (is-placed), or below YouTube's own top buttons on a touch screen (is-under): placeLeft() in app.js */
+#wt .wt-left {touch-action:none;-webkit-touch-callout:none;}
+#wt .wt-player .wt-left.is-placed {right:auto;}
+#wt .wt-player .wt-left.is-under {top:52px;}
+#wt .wt-left.is-grip {opacity:1;cursor:move;outline:2px solid rgba(255,255,255,.85);outline-offset:1px;}
+#wt .wt-left.is-grip::before {content:"\2725\FE0E  drag to move";font-size:11px;font-weight:600;padding-bottom:2px;}
 html body.dark-mode #wt .wt-ytcover {background:rgba(10,10,12,.55);}
 html body.dark-mode #wt .wt-ytcover .wt-ytcx {background:rgba(0,0,0,.6);color:#fff;}
 	/* files from this computer: the note under the link box and the drop cover */
@@ -834,6 +842,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode #wt .wt-left{background:rgba(82,82,82,0.60)}
 	body.dark-mode .wt-ytcover{background:rgba(74,74,89,0.55)}
 	body.dark-mode #wt .wt-ytcover .wt-ytcx{background:rgba(82,82,82,0.55)}
+	body.dark-mode #wt .wt-left.is-grip{outline:2px solid rgba(51,51,51,0.85)}
 	body.dark-mode #wt .wt-drop span{background:#1a1a1a;color:#d3d6dc;border:3px dashed #d62966}
 	body.dark-mode #wt .wt-cap.wt-capdrag{outline:2px dashed rgba(51,51,51,0.70)}
 	body.dark-mode #wt .wt-capt{background:rgba(82,82,82,0.78)}

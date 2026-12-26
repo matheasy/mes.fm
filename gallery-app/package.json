@@ -1,6 +1,6 @@
 {
   "name": "gallery-app",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "MES Gallery - mobile app (Gallery + Watch)",
   "private": true,
   "dependencies": {
