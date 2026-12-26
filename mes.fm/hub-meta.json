@@ -1,5 +1,5 @@
 {
-"generated":"2026-12-25",
+"generated":"2026-12-26",
 "pages":{
 "/2d-graphing-calculator":{
 "added":"2026-10-02",
@@ -1010,6 +1010,11 @@
 "added":"2026-11-03",
 "updated":"2026-12-24",
 "type":"Simulation"
+},
+"/random-generators":{
+"added":"2026-12-26",
+"updated":"2026-12-26",
+"type":"Game"
 },
 "/random-number-generator":{
 "added":"2026-10-23",

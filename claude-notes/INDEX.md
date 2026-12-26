@@ -150,6 +150,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `quantum-computing.md`: MES Quantum Computer Simulator
 - `quantum.md`: MES Quantum Lab
 - `random-and-dice.md`: Dice roller
+- `random-generators.md`: MES Random Generators; Source; Add a generator; Links are the seed
 - `recorder-app.md`: MES Screen Recorder; Test; Long recordings; Files; Traps; Sound of the computer; Shortcuts; Menu bar / tray; MES Video Editor; State
 - `redshift-simulator.md`: Redshift & Blueshift Simulator; Redshift Simulator "Gravity as refraction" tab
 - `reminder.md`: Reminder; In an app
