@@ -7,39 +7,39 @@
   "bg": "blobs",
   "frame": "iphone",
   "autoBrand": false,
-  "brand": "#7a3df0",
+  "brand": "#b8392c",
   "bold": 800,
   "statusBar": true
  },
  "slides": [
   {
-   "file": "raw/1-blocks.png",
-   "head": "Burst a block world",
+   "file": "raw/1-ink.png",
+   "head": "Pop, earn, repaint",
    "sub": "Every burst pays coins",
    "layout": "top"
   },
   {
-   "file": "raw/2-hearts.png",
-   "head": "Hearts, stars, jewels",
-   "sub": "A new board every day",
-   "layout": "top"
-  },
-  {
-   "file": "raw/3-look.png",
-   "head": "Make the bubbles yours",
-   "sub": "10 shapes, 8 materials",
-   "layout": "top"
-  },
-  {
-   "file": "raw/4-dye.png",
+   "file": "raw/2-dye.png",
    "head": "Wrong colour? Dye it",
    "sub": "Earned coins, never bought",
    "layout": "top"
   },
   {
-   "file": "raw/5-clear.png",
-   "head": "See where it lands",
-   "sub": "100 full levels, plays offline",
+   "file": "raw/3-look.png",
+   "head": "Make the bubbles yours",
+   "sub": "10 shapes, 9 materials",
+   "layout": "top"
+  },
+  {
+   "file": "raw/4-hearts.png",
+   "head": "Hearts, stars, blocks",
+   "sub": "A new board every day",
+   "layout": "top"
+  },
+  {
+   "file": "raw/5-dark.png",
+   "head": "100 full levels",
+   "sub": "Light or dark, plays offline",
    "layout": "top"
   }
  ]

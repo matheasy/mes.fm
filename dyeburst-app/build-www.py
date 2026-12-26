@@ -55,6 +55,10 @@ AFTER = """
   function back(){D.tab("play");}
   bar.querySelector("button").addEventListener("click",back);
   new MutationObserver(function(){bar.style.display=play.hidden?"block":"none";}).observe(play,{attributes:true,attributeFilter:["hidden"]});
+  /* dark clock and battery on the light paper, white ones on every other background */
+  var stage=document.getElementById("db-stage"), was="";
+  function bars(){ var st=stage.classList.contains("is-paper")&&!document.body.classList.contains("dark-mode")?"LIGHT":"DARK", P=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.SystemBars; if(st===was||!P)return; was=st; try{ P.setStyle({style:st}); }catch(e){} }
+  var mo=new MutationObserver(bars); mo.observe(stage,{attributes:true,attributeFilter:["class"]}); mo.observe(document.body,{attributes:true,attributeFilter:["class"]}); bars();
   /* Android's Back button (MainActivity asks this first) */
   window.MESBack=function(){
     if(play.hidden){back();return true;}
