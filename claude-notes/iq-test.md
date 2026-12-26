@@ -15,5 +15,6 @@
   better once there are a few hundred results.** Not ranked: over time + 90 s, under 4 s a question, more than half empty. Optional `IQ_ADMIN_KEY`
   removes a name (`{a:"admin", admin, rid}`).
 - On localhost or with `?mock=1` a stand-in in localStorage answers instead of the server. Debug: `window.__iq` (`fill(8)` answers 8 of 10 right).
+- Art (2026-12-26): icon ChatGPT, share picture Gemini.
 - Links: `?r=<rid>` checked result, `?v=<text>` unchecked result, `?q=<mode>.<seed>` the same questions for a friend (not ranked).
 - Hive: `MESScoreShare` for a post, `MESHiveStore` app `iq-test` for the list of results (locked by default).
