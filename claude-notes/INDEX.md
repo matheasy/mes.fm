@@ -70,7 +70,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `fluid-simulator.md`: Fluid Simulator; 3D Fluid Simulator
 - `font-finder.md`: MES Font Finder
 - `fonts.md`: MES Font Preview and Finder
-- `free-kick.md`: MES Free Kicks & Penalties; Share my score on Hive
+- `free-kick.md`: MES Free Kicks & Penalties; Share my score on Hive; Realistic keeper
 - `ftl-shadow-simulator.md`: Shadow Simulator
 - `galleries.md`: MES Galleries
 - `gallery.md`: MES Gallery; MES Gallery search + apps

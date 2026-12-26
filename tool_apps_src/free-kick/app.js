@@ -547,6 +547,8 @@
 	var IMG = {};
 	["keeper-ready", "keeper-dive", "wall-player", "kicker", "crowd"].forEach(function (n) { var im = new Image(); im.onload = function () { IMG[n] = im; if (!A) draw(); }; im.src = "/free-kick/img/" + n + (n === "crowd" ? ".jpg" : ".png") + "?v=1"; });
 	function drawKeeperFace(c, k) {
+		// after the ball has been and gone he drops to the grass instead of hanging in the air
+		var dv = k.dive && diveTimes(); if (dv) { var q = A ? Math.max(0, Math.min(1, (A.t - Math.max(dv.t1, dv.tc)) / 0.42)) : 1; q *= q; k = Object.assign({}, k, { az: k.az + (0.24 - k.az) * q, hz: k.hz + (0.26 - k.hz) * q }); }
 		var A2 = G2S(k.ax, k.az), H2 = G2S(k.hx, k.hz), sc = L.gs;
 		var im = k.dive && k.s > 0.15 ? IMG["keeper-dive"] : IMG["keeper-ready"];
 		if (im) {
@@ -726,6 +728,13 @@
 		$("fk-cam").value = S.cam;
 		draw();
 	}
+	/* when the dive starts, when the gloves arrive and when the ball gets to the keeper: the 3D body uses it to time his movements */
+	function diveTimes() {
+		var o = A || (ph === "result" ? last : null), a = o && o.act; if (!a || a.d < 0 || !o.sim) return null; if (o.dv && o.dv.a === a && o.dv.sim === o.sim) return o.dv;
+		var T = B.keeperTarget(o.setup, a), t0 = a.d / 1000, t1 = t0, f = o.sim.frames || [], tc = 0, i; while (t1 < t0 + 1.5 && B.keeperAt(o.setup, a, t1).s < 0.9995) t1 += 0.005;
+		(o.sim.ev || []).some(function (e) { if (e[1] === "keeper" || e[1] === "catch") { tc = e[0]; return true; } return false; }); for (i = 0; i < f.length && !tc; i += 3) if (f[i + 1] <= G.keeperY + 0.15) tc = i / 300;
+		return (o.dv = { a: a, sim: o.sim, key: (diveTimes.n = (diveTimes.n || 0) + 1), t0: t0, t1: t1, tc: tc, x: T.x, z: T.z, kx: o.setup.kx || 0 });
+	}
 	function draw3d(s) {
 		var st = $("fk-stage");
 		v3.size(st.clientWidth, st.clientHeight);
@@ -734,7 +743,7 @@
 		v3.frame({
 			setup: s, wall: A ? A.wall : B.wallSpots(s), lift: A ? B.wallLift(s, Math.max(0, A.t)) : 0, ball: bp, keeper: k, kicker: prog, flying: !!(A && A.t > 0),
 			guide: gp ? gp.pts : null, aim: ph === "aim" ? aim : null, dive: ph === "keep" ? dive : (A && A.act && A.act.d >= 0 ? { x: A.act.tx / 100, z: A.act.tz / 100 } : null),
-			targets: M && M.kind === "target" ? B.TARGETS : M && M.ch && M.ch.tgt ? [M.ch.tgt] : null, cam: S.cam, dark: dark(), foot: S.foot,
+			dv: diveTimes(), targets: M && M.kind === "target" ? B.TARGETS : M && M.ch && M.ch.tgt ? [M.ch.tgt] : null, cam: S.cam, dark: dark(), foot: S.foot,
 			t: A ? A.t : ph === "result" && last ? 9 : 0, anim: !!A, run: A ? A.run || RUN : RUN, settle: !A && ph === "result" && !!last, caught: caughtNow(), res: last && ph === "result" ? last.sim.res : null, charge: charge ? charge.v : 0
 		});
 		$("fk-camreset").hidden = !v3.isFree();
