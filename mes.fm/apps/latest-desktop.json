@@ -10,12 +10,12 @@
   }
  },
  "sheets": {
-  "v": "1.0.4",
-  "what": "Save goes straight into the same file, total rows for tables, and an Update button at the top when a new version is out.",
+  "v": "1.0.5",
+  "what": "Files opened with + > Open save straight into themselves, and show in Recent.",
   "sha": {
-   "mac": "2d79f310a27d40c1c6c69b09acf5151f05b348c384e06dff327667443cb03742",
-   "mac-intel": "71230052b3b4cea8fe70509b8e1aabefea0168424ebc584fea4ccafb7e49b6c6",
-   "windows": "db349d9a9817b2519df2e75f06108a5625a2754c6d82926da3e82c0f84109fd2"
+   "mac": "3043f4f4370b34713bbad79898b4697c37193bc6758a39fa9c6bdb516deba40c",
+   "mac-intel": "07ca070762d897866aee65140ec00457eaaeedab7387458979828167faae89ea",
+   "windows": "4dc6fd5ee1c35551ec0b3939b10606338c033ea25dca166205d6e72700df8515"
   }
  }
 }
