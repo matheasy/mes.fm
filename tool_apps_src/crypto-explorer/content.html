@@ -1,0 +1,48 @@
+	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<div class="tu cx" id="cx">
+		<section class="cx-app" id="cx-app">
+		<div class="cx-bar" id="cx-bar"></div>
+		<div class="tu-card cx-ask">
+			<form class="cx-row" id="cx-form" autocomplete="off">
+				<input class="tu-input tu-input--big cx-in" id="cx-in" placeholder="Address, @hivename, transaction or block number" aria-label="What to look up" autocapitalize="off" autocorrect="off" spellcheck="false">
+				<button type="submit" class="tu-btn tu-btn--primary cx-go">Look up</button>
+			</form>
+			<div class="cx-pick" id="cx-pick" role="group" aria-label="Which blockchain"></div>
+			<div class="cx-chips" id="cx-chips"></div>
+			<p class="tu-note">🔒 Only public data: no login, no keys. Never type a private key, seed or recovery words here or on any other explorer.</p>
+		</div>
+
+		<section class="tu-card cx-card" id="cx-out" hidden aria-live="polite"></section>
+
+		<section class="tu-card cx-card" id="cx-live">
+			<h2 class="cx-h">Live blocks</h2>
+			<p class="cx-small">Each square is one new block (XRP calls it a ledger), as it is made. Tap one to look inside.</p>
+			<div id="cx-lanes"></div>
+		</section>
+
+		<div class="tu-toast" id="cx-toast" role="status" aria-live="polite"></div>
+		</section>
+
+		<div class="tu-seo">
+			<h2>XRP, Hive and Bitcoin explorer in plain words</h2>
+			<p>A blockchain explorer shows what is written in a public blockchain: how much an address holds, who paid whom, and what is in each block. This one reads three chains with one search box, says what happened in a normal sentence, and draws <strong>where the money came from and went to</strong>, so you can follow it from account to account with a tap.</p>
+			<h3>What you can look up</h3>
+			<dl>
+				<dt>An XRP address (starts with r)</dt><dd>Balance and the reserve that is locked, tokens such as RLUSD, payments with their destination tags, trades, escrows and failed payments. A payment always shows the amount that really arrived, not only the amount that was asked for: a known trick against careless shops.</dd>
+				<dt>A Hive name (like @mes)</dt><dd>HIVE, HBD, savings and Hive Power, transfers with their memos, rewards, power ups and power downs, votes and posts. For who can sign for the account, use our <a href="/hive-security">Hive Security Check</a>.</dd>
+				<dt>A Bitcoin address (starts with 1, 3 or bc1)</dt><dd>Balance, total received and sent, and each payment with the change taken out, so you see what was really paid.</dd>
+				<dt>A transaction or a block number</dt><dd>Paste the long code of a transaction or type a number. When the same number exists on several chains you can switch between them.</dd>
+			</dl>
+			<h3>Questions</h3>
+			<dl>
+				<dt>Is it free? Do I need an account?</dt><dd>It is free and there is nothing to sign up for.</dd>
+				<dt>Does MES see what I look up?</dt><dd>No. Your browser asks public servers of each chain directly (xrplcluster.com and Ripple for XRP, api.hive.blog and other Hive nodes, mempool.space and blockstream.info for Bitcoin; prices from CoinGecko). Those servers see your internet address and the question, as with every explorer. The part of the link after # stays in your browser. Your starred accounts are saved on this device only.</dd>
+				<dt>Who owns an address?</dt><dd>XRP and Bitcoin addresses have no names in the chain. Some XRP accounts write a website into their settings, which is shown here, but anybody can write anything there. Only trust it when that website also names the address.</dd>
+				<dt>Can a wrong payment be taken back?</dt><dd>No. Nobody can reverse a confirmed payment on these chains, and people who say they can are scammers. If you forgot a destination tag or memo for an exchange, contact the exchange with the transaction code.</dd>
+				<dt>Why do the dollar amounts differ from what I paid?</dt><dd>They use today's price, not the price on the day of the payment.</dd>
+			</dl>
+			<p>More: <a href="/crypto">MES Crypto</a> · <a href="/hive-crypto-tutorial">Hive overview and how to sign up</a> · <a href="/cryptography">Cryptography Lab</a> · <a href="/impermanent-loss-calculator">Impermanent Loss Calculator</a></p>
+			<p class="cx-small">Information only, not financial advice.</p>
+		</div>
+	</div>
+	<script src="/main_js/panel-view.js?v=1" defer></script>

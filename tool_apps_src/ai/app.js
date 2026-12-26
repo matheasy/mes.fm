@@ -217,7 +217,7 @@
 				notes.push(T("{name}: only pictures, PDFs and text files can be added (save Word files as PDF).", { name: name }));
 			});
 		});
-		chain.then(function () { paintFiles(); paintPrice(); if (notes.length) msg(notes.join(" "), "err"); else msg(""); });
+		return chain.then(function () { paintFiles(); paintPrice(); if (notes.length) msg(notes.join(" "), "err"); else msg(""); });
 	}
 	function fileIcon(f) { return f.t === "pdf" ? "📄" : "🖼"; }
 	function paintFiles() {
@@ -608,6 +608,17 @@
 		{ id: "thumb", ic: "🖼️", name: T("Video thumbnail"), pic: true, f: [["title", T("Video title")], ["subject", T("What should the picture show?")]],
 			p: "A bold, eye-catching YouTube video thumbnail, 16:9: {subject}. Big readable title text: \"{title}\". High contrast, bright colors, clean background" }
 	];
+	// "📄 Science paper" (2026-12-26, paper.js): English page only, and only where the script is loaded (the apps have their own file reading)
+	var PAPER = LANG === "en" && window.AIPaper ? window.AIPaper({
+		attach: function (file) { var n = PEND.length; return Promise.resolve(addFiles([file])).then(function () { return PEND.length > n; }); },
+		fill: function (text, way, note) {
+			recOpen = null; paintRecipes();
+			// the free way goes out as plain text, which every model reads; the whole PDF needs a model that sees files (Auto asks one, price first)
+			if (way === "whole" && !S.auto && A.MODELS[S.model].text) { S.auto = true; try { autoResolve(); } catch (e) {} }
+			var ta = $("ai-in"); ta.value = text; ta.dispatchEvent(new Event("input")); paintPrice(); ta.focus(); ta.setSelectionRange(0, 0); ta.scrollTop = 0; ta.scrollIntoView({ block: "center", behavior: "smooth" });
+			msg(note || "The paper is attached. The price is next to the Send button.");
+		}
+	}) : null;
 	var recOpen = null, LS_RHIDE = "mes-ai:rechide";
 	var recHide = false; try { recHide = localStorage.getItem(LS_RHIDE) === "1"; } catch (e) {}
 	function paintRecipes() {
@@ -618,7 +629,9 @@
 		if (recHide) { box.innerHTML = '<div class="ai-rrow"><button type="button" class="ai-mini ai-rtog" data-rshow aria-expanded="false" title="' + tip + '">' + T("📋 Recipes") + ' <span aria-hidden="true">▸</span></button></div>'; return; }
 		var h = '<div class="ai-rrow"><span class="ai-rlbl" title="' + tip + '">' + T("📋 Recipes") + "</span>" +
 			RECIPES.map(function (x) { return '<button type="button" class="ai-mini ai-rchip" data-rec="' + x.id + '" aria-pressed="' + (x.id === recOpen) + '"><span aria-hidden="true">' + x.ic + "</span> " + esc(x.name) + "</button>"; }).join("") +
+			(PAPER ? '<button type="button" class="ai-mini ai-rchip" data-rec="paper" aria-pressed="' + (recOpen === "paper") + '"><span aria-hidden="true">📄</span> Science paper</button>' : "") +
 			'<button type="button" class="ai-mini ai-rtog" data-rhide aria-expanded="true"><span aria-hidden="true">◂</span> ' + T("Hide") + "</button></div>";
+		if (recOpen === "paper" && PAPER) { box.innerHTML = h + PAPER.form(); PAPER.bind(box); return; }
 		if (r) {
 			h += '<form class="ai-rform" data-rform="' + r.id + '">' + r.f.map(function (f) {
 				if (Array.isArray(f[2])) return '<div class="ai-rseg" role="group">' + f[2].map(function (o, i) { return '<label><input type="radio" name="rec-' + f[0] + '" value="' + esc(o[0]) + '"' + (i ? "" : " checked") + "> <span>" + esc(o[1]) + "</span></label>"; }).join("") + "</div>";
@@ -640,8 +653,11 @@
 		if (b) { recOpen = recOpen === b.dataset.rec ? null : b.dataset.rec; paintRecipes(); return; }
 		if (e.target.closest("[data-rclose]")) { recOpen = null; paintRecipes(); }
 	});
+	// /ai?paper=1706.03762 (or ?paper=1) opens the science paper form
+	(function () { var q = new URLSearchParams(location.search).get("paper"); if (q == null || !PAPER) return; recHide = false; recOpen = "paper"; setTimeout(function () { paintRecipes(); var i = $("ai-recipes").querySelector("[name=url]"); if (i && window.MESPaper.arxiv(q)) i.value = q; $("ai-recipes").scrollIntoView({ block: "center" }); }, 0); })();
 	$("ai-recipes").addEventListener("submit", function (e) {
 		e.preventDefault();
+		if (e.target.hasAttribute("data-pform")) return;
 		var form = e.target, r = RECIPES.filter(function (x) { return x.id === form.dataset.rform; })[0]; if (!r) return;
 		var v = {}, empty = null;
 		r.f.forEach(function (f) {

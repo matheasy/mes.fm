@@ -6,7 +6,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `911-3d.md`: MES 9/11 3D
 - `911spooks.md`: 9/11 Spooks hub; 9/11 Spooks Database; 9/11 Truth ↔ Spooks nav
 - `ads.md`: MES Ads money page; MES Premium income on /ads + hbd-no-ads mirror; Views with ads
-- `ai.md`: MES AI for Mac and Windows; Pictures from other pages; MES AI; MES AI: Auto, free first; MES AI: 🧭 Browser tasks + MES AI Helper extension; Improve this answer + dictation clean-up
+- `ai.md`: Science paper; MES AI for Mac and Windows; Pictures from other pages; MES AI; MES AI: Auto, free first; MES AI: 🧭 Browser tasks + MES AI Helper extension; Improve this answer + dictation clean-up
 - `aj-books.md`: Andrew Johnson's 9/11 books; AJ books low-res pictures
 - `animal-personality.md`: Animal Personality test
 - `app-bundles.md`: One generator for apps that hold many tools; The next bundle, step by step; How it works; `web/boot.js`; `native/`; Which app holds which page; `mes.fm/apps/apps.json`; `main_js/app-links.js`; "Get it for Mac / Windows" near the top; MES Simulators: decisions; MES Simulators: ids and store state; Co...
@@ -42,6 +42,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `copy-text.md`: Copy Text; Copy Text ☁ Sync; Copy Text "Show big"
 - `crash-physics.md`: Crash Physics Simulator
 - `crm.md`: MES CRM
+- `crypto-explorer.md`: MES Crypto Explorer
 - `cryptography.md`: MES Cryptography Lab; Quantum Cryptography + Quantum-Safe Website Checker
 - `darkroom.md`: MES Darkroom
 - `dashboard.md`: MES Dashboard; Pixagram

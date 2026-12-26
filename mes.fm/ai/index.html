@@ -861,6 +861,13 @@ html body.dark-mode #ai.ai .ai-ent { color: var(--ai-sub); }
 #ai .ai-betrow select { min-width: 0; max-width: 100%; }
 @media (max-width: 520px) { #ai .ai-betrow .ai-opt { flex: 1 1 100%; flex-direction: column; align-items: stretch; gap: .3em; } }
 
+/* the science paper form (paper.js) */
+#ai .ai-prow { display: flex; flex-wrap: wrap; gap: .5em; align-items: center; }
+#ai .ai-prow .tu-input { flex: 1 1 14em; width: auto; min-width: 0; }
+#ai .ai-pform [hidden] { display: none; }
+#ai .ai-ppmsg.is-err { color: #b42318; }
+html body.dark-mode #ai.ai .ai-ppmsg.is-err { color: #ff9c92; }
+
 
 	@media print {
 		.header, .info-bar-container, .side-bar, #footer, #comments-button, #comments-box, .color-box { display:none !important; }
@@ -1009,6 +1016,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode #ai .ai-rchip[aria-pressed="true"]{border-color:#2219b3}
 	body.dark-mode #ai .ai-rseg label:has(input:checked){border-color:#2219b3;background:#0e1125}
 	body.dark-mode #ai .ai-sgrip:focus-visible{outline:2px solid #1114bb}
+	body.dark-mode #ai .ai-ppmsg.is-err{color:#ec786f}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
@@ -1562,7 +1570,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/desktop-card.js?v=1" defer></script><script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/hive-store.js?v=5" defer></script><script src="/main_js/cloud-files.js?v=3" defer></script><script src="/main_js/link-open.js?v=2" defer></script><script src="/ai/js/ai.js?v=35" defer></script>
+	<script src="/main_js/desktop-card.js?v=1" defer></script><script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/hive-store.js?v=5" defer></script><script src="/main_js/cloud-files.js?v=3" defer></script><script src="/main_js/link-open.js?v=2" defer></script><script src="/ai/js/ai.js?v=36" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

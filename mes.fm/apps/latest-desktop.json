@@ -1,0 +1,21 @@
+{
+ "_about": "Newest version of each MES desktop program (GitHub downloads), read by desktop-shell/src/update.js. Written by desktop-shell/latest.py after a release is live.",
+ "notes": {
+  "v": "1.0.2",
+  "what": "Equations inside a sentence, a better eraser, and this notice when a new version is out.",
+  "sha": {
+   "mac": "e7d4d38838c3ff718f9ad64e84d0181579fcd570abdb7d0e643418e9379aed7f",
+   "mac-intel": "1674e993d78e88df21a5c8105aa2614aba1f93d63b91d2d9b11e22fcdc148758",
+   "windows": "12236864728b941d0abb3d5ef4cd7188948b028f63e5b7f94d610b7b84cd26fe"
+  }
+ },
+ "sheets": {
+  "v": "1.0.2",
+  "what": "A chart settings panel, several columns of a table at once, recent files, and this notice when a new version is out.",
+  "sha": {
+   "mac": "cf2f43861f370fa02b8454877ad4a51078152e84f09a46017c21598c970562ae",
+   "mac-intel": "13c4eb232a40e2411a72375fe8cf7180382c873ae98e6d1e4f51c265cbfb5e07",
+   "windows": "7ac28c93fa7c8edeb9dd600e278ba59e80dde7b4559959cf699b3e733c9f34cf"
+  }
+ }
+}

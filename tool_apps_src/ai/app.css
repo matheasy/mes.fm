@@ -551,3 +551,10 @@ html body.dark-mode #ai.ai .ai-ent { color: var(--ai-sub); }
 #ai .ai-betrow .ai-opt { min-width: 0; max-width: 100%; }
 #ai .ai-betrow select { min-width: 0; max-width: 100%; }
 @media (max-width: 520px) { #ai .ai-betrow .ai-opt { flex: 1 1 100%; flex-direction: column; align-items: stretch; gap: .3em; } }
+
+/* the science paper form (paper.js) */
+#ai .ai-prow { display: flex; flex-wrap: wrap; gap: .5em; align-items: center; }
+#ai .ai-prow .tu-input { flex: 1 1 14em; width: auto; min-width: 0; }
+#ai .ai-pform [hidden] { display: none; }
+#ai .ai-ppmsg.is-err { color: #b42318; }
+html body.dark-mode #ai.ai .ai-ppmsg.is-err { color: #ff9c92; }

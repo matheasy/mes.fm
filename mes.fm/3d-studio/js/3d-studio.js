@@ -1497,6 +1497,7 @@ var MESImg = (function () {
 		requestAnimationFrame(loop);
 	}
 	function resize() {
+		if (!renderer) return;   // the window can change size before the 3D engine is loaded
 		var w = Math.max(50, view.clientWidth), h = Math.max(50, view.clientHeight);
 		renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); dirty = true;
 	}

@@ -28,7 +28,7 @@
 },
 "/ai":{
 "added":"2026-11-18",
-"updated":"2026-12-24",
+"updated":"2026-12-26",
 "type":"Tool"
 },
 "/ai-detector":{
@@ -275,6 +275,11 @@
 "added":"2026-12-07",
 "updated":"2026-12-23",
 "type":"Tool"
+},
+"/crypto-explorer":{
+"added":"2026-12-26",
+"updated":"2026-12-26",
+"type":"Simulation"
 },
 "/cryptography":{
 "added":"2026-11-13",

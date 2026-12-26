@@ -913,6 +913,14 @@ const lines = (res) => res.out.trim().split("\n").map((l) => JSON.parse(l));
   await e.h(r.req, r.res);
   eq(r.res.statusCode, 403, "other sites cannot call it");
 
+  // science paper form (paper.js)
+  const P = require("./ai/paper.js");
+  eq(P.arxiv("https://arxiv.org/abs/1706.03762v2"), "1706.03762v2", "arXiv link"); eq(P.arxiv("arXiv:hep-th/9901001"), "hep-th/9901001", "old arXiv number"); eq(P.arxiv("https://doi.org/10.1119/1.1935800"), "", "a DOI is not an arXiv link");
+  const body = i => "Filler sentence number " + i + " about nothing in particular. ".repeat(60), pages = ["Title here\n\nAbstract. We measure the redshift of clocks.\n" + body(1), body(2), body(3), "The apparatus and the procedure used a caesium clock. " + body(4), body(5), body(6), "7 Conclusion\nThe clocks agree to 1 percent.\n" + body(7), "References\n[1] Somebody et al. Clock paper\n", "[2] More references"];
+  const cl = P.clean(pages); ok(!/Somebody|More references/.test(cl.join("")), "the list of references is left out"); eq(P.clean(["a mea-\nsurement\n12\n"])[0], "a measurement", "hyphens and page numbers");
+  const pk = P.pick(cl, "apparatus procedure", 5000); ok(pk.text.length <= 5000 && !pk.all && pk.part < 1, "fits: " + pk.text.length); ok(/redshift of clocks/.test(pk.text) && /agree to 1 percent/.test(pk.text) && /caesium/.test(pk.text), "beginning, conclusion and the passage asked for"); ok(/\[page 4\][^\[]*caesium/.test(pk.text) && pk.text.indexOf("caesium") < pk.text.indexOf("agree to"), "page numbers, reading order");
+  ok(P.pick(["short text"], "x").all, "a short paper goes in whole"); const full = P.prompt("T".repeat(160), P.ASK[4].q, P.pick(cl.map(x => x.repeat(4)), "clock")), sys = A.systemFor(A.AUTO.text, "en"); ok(A.safeTokens(sys, [{ role: "user", content: full }]) <= A.FREE.maxIn, "fits into a free message: " + A.safeTokens(sys, [{ role: "user", content: full }]));
+
   console.log(f ? f + " of " + n + " checks FAILED" : "all " + n + " checks passed");
   process.exit(f ? 1 : 0);
 })();

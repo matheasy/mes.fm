@@ -299,7 +299,7 @@ APPS = {
                tag="Free AI on your own computer, 10 free messages a day with Hive, or top AI models paid per message.", accent="#4f46e5", dark="#3730a3", tint="#ecebfd",
                desc="Chat with AI for free: small models run privately in your browser with no account, and every Hive account gets 10 free messages a day. For harder work use Claude, ChatGPT, GPT Image 2 or Grok Imagine and pay per message in HBD, with the exact price shown first. No plan, no sign-up; chats stay in your browser.",
                meta_desc="Free AI chat that runs privately in your browser, 10 free messages a day with Hive, or Claude, ChatGPT and Grok paid per message in HBD. No plan, no sign-up.",
-               js_v="35", js_parts=["rich.js", "local.js", "agent.js"], pre_js=["/main_js/desktop-card.js?v=1", "/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5", "/main_js/cloud-files.js?v=3", "/main_js/link-open.js?v=2"]),
+               js_v="36", js_parts=["rich.js", "local.js", "agent.js", "paper.js"], pre_js=["/main_js/desktop-card.js?v=1", "/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5", "/main_js/cloud-files.js?v=3", "/main_js/link-open.js?v=2"]),
     "email": dict(title="MES Mail", page_title="MES Mail: Quantum-Safe Encrypted Email for Hive",
                   tag="Private, end-to-end encrypted mail between Hive accounts.", accent="#3b4cca", dark="#2c3a9e", tint="#e6e9fb",
                   desc="Free encrypted email for Hive: send end-to-end encrypted messages to any Hive account, stored on the blockchain and readable only by the people you write to. Quantum-safe (ML-KEM-768 + X25519 and AES-256), threads and replies, Sent folder, classic memo reader. No server, no sign-up.",
@@ -455,6 +455,13 @@ APPS = {
                            desc="Free, private password breach check: see if a password appears in over a billion leaked passwords from Have I Been Pwned, without ever sending it. Only the first 5 characters of its fingerprint leave your browser, and you can see exactly what is sent. Plus how long it would take to guess, tips to fix it, a check for a whole list, and a strong random passphrase maker. Nothing is stored.",
                            meta_desc="Free private password breach check with Have I Been Pwned: only 5 characters of the hash leave your browser. Strength estimate, list check, passphrase maker.",
                            js_v="1"),
+    # MES Crypto Explorer (2026-12-26, mes.fm/crypto-explorer, /edits 2eca58d63978): XRP, Hive and Bitcoin accounts / transactions / blocks from the chains' own
+    # public servers (no key, no backend); lib.js = MESCX, tests node tool_apps_src/crypto-explorer-tests.js. What is looked up stays after the # of the address.
+    "crypto-explorer": dict(title="MES Crypto Explorer", page_title="XRP, Hive and Bitcoin Explorer: Look Up Any Address or Transaction",
+                          tag="Look up any XRP, Hive or Bitcoin account and follow the money.", accent="#0f6e84", dark="#0a5163", tint="#e0f1f5",
+                          desc="Free XRP, Hive and Bitcoin explorer in plain words: type an address, a Hive name, a transaction or a block number and see the balance, the history and a picture of where the money came from and went. Live blocks, destination tags, memos, tokens, rewards and fees, CSV download. No login, no keys, and your browser asks the public blockchain servers directly.",
+                          meta_desc="Free XRP, Hive and Bitcoin explorer: balances, payments, memos, blocks and a map of where the money went, in plain words. No login, no keys.",
+                          js_v="1"),
     # MES Hive Security Check (2026-12-13, mes.fm/hive-security, /edits e8da8936a178): who can sign for a Hive account (owner / active / posting
     # account_auths + keys), known closed services (@helios.trader ...), recovery, power-down routes, security history; Remove = account_update
     # signed in Keychain / HiveAuth (Active). lib.js = MESHiveSec, tests node tool_apps_src/hive-security-tests.js.
