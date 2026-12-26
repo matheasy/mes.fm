@@ -78,6 +78,21 @@
 		if (z && z !== "General" && window.XLSX) { try { return window.XLSX.SSF.format(z, v); } catch (e) { /* fall through */ } }
 		return X.fmtGeneral(v);
 	}
+	// a format with a fill ("* "): the accounting format puts the $ at the left edge of the cell and the number at the right one -> [left, right]
+	function fillParts(cell) {
+		if (!cell || cell.t !== "n" || typeof cell.v !== "number" || !cell.z || cell.z.indexOf("*") < 0 || !window.XLSX) return null;
+		var z = fillFmt[cell.z]; if (z === undefined) { var hit = false; z = cell.z.replace(/"[^"]*"|\\.|\[[^\]]*\]|_.|\*(.)/g, function (m, ch) { if (ch !== " ") return m; hit = true; return '"\u0001"'; }); fillFmt[cell.z] = z = hit ? z : null; }
+		if (!z) return null;
+		try { var p = window.XLSX.SSF.format(z, cell.v).split("\u0001"); return p.length === 2 ? p : null; } catch (e) { return null; }
+	}
+	var fillFmt = {}, mctx = null;
+	// a number too wide for its cell shows ####, like Excel: half of a number reads as a different number
+	function tooWide(t, w, L) {
+		if (t.length * 5 * ZM * ((L && L.sz || 11) / 11) < w - 10) return false;
+		if (!mctx) mctx = document.createElement("canvas").getContext("2d");
+		mctx.font = (L && L.b ? "700 " : "") + (14.2 * ZM * ((L && L.sz) || 11) / 11).toFixed(1) + "px Calibri, Carlito, 'MES Calibri', sans-serif";
+		return mctx.measureText(t.trim()).width > w - 1;
+	}
 	function disp(cell) {
 		if (!cell) return "";
 		if (cell.w != null) return cell.w;
@@ -303,8 +318,22 @@
 		var tb = "";
 		if (ar != null && (ws()["!mestables"] || (sx() && sx().tables && sx().tables.length))) { var tt = tableAt(ar, c); if (tt && tt.header && tt.filterBtn !== false && ar === tt.g.s.r) { var vv = views[wb.SheetNames[si]], on = vv && vv.filters && vv.filters.some(function (f) { return f.c === c && f.t === tt.name; }); tb = '<button type="button" class="xl-tfb' + (on ? " is-on" : "") + '" data-tf="' + ar + ":" + c + '" aria-label="Sort and filter ' + esc(t) + '" tabindex="-1">' + (on ? "&#9660;&#8226;" : "&#9662;") + "</button>"; cls += " has-tfb"; } }
 		if (!tb && ar != null && ws()["!mespiv"]) { var pvc = pivotAt(ar, c); if (pvc) { tb = pvHeaderBtn(pvc, ar, c); if (tb) cls += " has-tfb"; } }
-		return '<div class="' + cls + '" style="' + st + '">' + (box ? '<span class="xl-ct">' + esc(t) + "</span>" : esc(t)) + tb + "</div>";
+		var body = box ? '<span class="xl-ct">' + esc(t) + "</span>" : esc(t);
+		if (t && cell && cell.t === "n" && cell.z && cell.z !== "General") {
+			var fp = fillParts(cell);
+			if (tooWide(fp ? fp.join("") : t, width, sa && sa.css)) { body = '<span class="xl-ct xl-wide" title="' + esc(t) + '">' + "#".repeat(Math.max(1, Math.min(200, Math.floor((width - 6) / (7.6 * ZM))))) + "</span>"; }
+			else if (fp) body = '<span class="xl-ct xl-acct"><span>' + esc(fp[0]) + "</span><span>" + esc(fp[1]) + "</span></span>";
+		}
+		return '<div class="' + cls + '" style="' + st + '">' + body + tb + "</div>";
 	}
+	// text that is wider than its cell, drawn over its empty neighbours: wl / wr = how far it may go left / right of the cell
+	function overText(cell, L, x, y, w, h, wl, wr) {
+		var ha = L && L.ha, css = L ? L.css.replace(/background:[^;]*;|box-shadow:[^;]*;|text-align:[^;]*;/g, "") : "", va = L && L.va === "center" ? "center" : L && L.va === "top" ? "flex-start" : "flex-end";
+		var pos = ha === "center" ? "margin-left:" + (wl + w / 2) + "px;transform:translateX(-50%);" : ha === "right" ? "margin-left:auto;padding-right:" + (4 * ZM) + "px;" : "padding-left:" + (4 * ZM) + "px;";
+		return '<div class="xl-over" style="left:' + (x - wl) + "px;top:" + y + "px;width:" + (wl + w + wr) + "px;height:" + h + "px;" + (h > RH ? "padding-bottom:3px;" : "") + css + "align-items:" + va + ';"><span style="' + pos + '">' + esc(disp(cell)) + "</span></div>";
+	}
+	function blankAt(row, ar, c, M) { return c >= 0 && !(row && row[c] && disp(row[c]) !== "") && !(M && M.at.has(ar * 16384 + c)); }
+	function roughW(cell, L) { return disp(cell).length * 7 * ZM * Math.max(0.7, ((L && L.sz) || 11) / 11) * (L && L.b ? 1.1 : 1) * 1.08 + 8; }
 	// one quadrant of the grid. rows: [{dr, ar, y}], cols: [{c, x, w}], dom: {r0, r1 (display rows), c0, c1 (columns)} it may draw in,
 	// yOf(dr) / xOf(c) give positions inside the quadrant's container
 	function block(rows, cols, dom, yOf, xOf) {
@@ -331,13 +360,30 @@
 						continue;
 					}
 				}
-				// text runs on over empty cells to its right, like Excel
+				// the text of a cell left of this part of the grid (frozen columns, or scrolled out of sight) runs on into it
+				if (k === 0 && c > 0 && ar != null && blankAt(row, ar, c, M)) {
+					var q = c - 1, lim = c === dom.c0 && dom.still === false ? c : Math.max(c - 40, dom.still === false ? dom.c0 : 0); while (q >= lim && blankAt(row, ar, q, M)) q--;
+					var qc = q >= lim && row && row[q];
+					if (qc && (qc.t === "s" || qc.t === "str") && !(M && M.at.has(ar * 16384 + q)) && !colHid(q)) {
+						var qs = styleAt(ar, q, qc), QL = qs && qs.css, need = roughW(qc, QL);
+						if (!(QL && (QL.wrap || (QL.ha && QL.ha !== "left"))) && !hasNl(disp(qc)) && colX[q] + need > colX[c]) {
+							var qe = c; while (qe < NC && colX[qe] - colX[q] < need && blankAt(row, ar, qe, M)) qe++;
+							late += overText(qc, QL, xOf(q), rw.y, colX[q + 1] - colX[q], rowH(rw.dr), 0, colX[qe] - colX[q + 1]);
+						}
+					}
+				}
+				// text runs on over empty cells to its right, like Excel (centred text on both sides, right-aligned text to the left)
 				if (cell && (cell.t === "s" || cell.t === "str")) {
 					var tx = disp(cell), sa0 = styleAt(ar, c, cell), L0 = sa0 && sa0.css, chw = 7 * ZM * Math.max(0.7, ((L0 && L0.sz) || 11) / 11) * (L0 && L0.b ? 1.1 : 1);   // rough letter width at this font size + zoom
 					if (tx.length * chw > w && !(L0 && (L0.fill || L0.wrap || (L0.ha && L0.ha !== "left")))) {
 						var c2 = c + 1, ww = w, kk = k + 1;
 						while (kk < cols.length && cols[kk].c === c2 && ww < tx.length * chw * 1.08 + 8 && ww < 2400 && !(row[c2] && disp(row[c2]) !== "") && !(M && M.at.has(ar * 16384 + c2))) { ww += cols[kk].w; c2++; kk++; }
 						if (ww > w) { late += cellHtml(cell, ar, c, cc.x, rw.y, ww, rowH(rw.dr), " ofl"); continue; }
+					} else if (L0 && !L0.wrap && !hasNl(tx) && !tableAt(ar, c) && roughW(cell, L0) > w && /^(left|center|right)$/.test(L0.ha || "left")) {
+						var nd = roughW(cell, L0) - w, side = L0.ha === "center" ? nd / 2 : nd, wl = 0, wr = 0, cl0 = c - 1, cr0 = c + 1;
+						if (L0.ha === "center" || L0.ha === "right") while (wl < side && cl0 >= 0 && blankAt(row, ar, cl0, M)) { wl += colX[cl0 + 1] - colX[cl0]; cl0--; }
+						if (L0.ha !== "right") while (wr < side && cr0 < NC && blankAt(row, ar, cr0, M)) { wr += colX[cr0 + 1] - colX[cr0]; cr0++; }
+						if (wl || wr) { h.push(cellHtml(Object.assign({}, cell, { w: "", t: "z" }), ar, c, cc.x, rw.y, w, rowH(rw.dr), "")); late += overText(cell, L0, cc.x, rw.y, w, rowH(rw.dr), wl, wr); continue; }
 					}
 				}
 				h.push(cellHtml(cell, ar, c, cc.x, rw.y, w, rowH(rw.dr), ""));
@@ -354,7 +400,11 @@
 			var am = M && M.at.get(actualRow(sel.ar) * 16384 + sel.ac);
 			if (am != null) { var gg = M.list[am]; ax = xOf(Math.max(gg.s.c, dom.c0)); aw = colX[Math.min(gg.e.c, dom.c1) + 1] - colX[Math.max(gg.s.c, dom.c0)]; var t0 = displayRow(gg.s.r), t1 = displayRow(gg.e.r); if (t0 != null && t1 != null) { ay = yOf(Math.max(t0, dom.r0)); ah = HD(Math.max(t0, dom.r0), Math.min(t1, dom.r1)); } }
 			if (!(editing && editing.si !== si)) h.push('<div class="xl-act' + (editing && isFormulaText(edText()) ? " is-ed" : "") + '" style="left:' + ax + "px;top:" + ay + "px;width:" + aw + "px;height:" + ah + 'px"></div>');
+			var dvr = editing ? null : dvAt(actualRow(sel.ar), sel.ac), dvBox = "";
+			if (dvr && dvr.type === "list" && dvr.arrow) { var bz = Math.max(16, Math.min(22, ah)), bx = ax + aw + bz > xOf(dom.c1 + 1) || dom.c1 < FC ? ax + aw - bz - 1 : ax + aw + 1; dvBox = '<button type="button" class="xl-dvb" tabindex="-1" aria-label="Choose from the list" title="Choose from the list (Alt+Down)" style="left:' + bx + "px;top:" + (ay + ah - bz) + "px;width:" + bz + "px;height:" + bz + 'px">&#9662;</button>'; }
+			if (dvr && dvr.tip && (dvr.tipText || dvr.tipTitle)) dvBox += '<div class="xl-dvtip" style="left:' + (ax + 12) + "px;top:" + (ay + ah + 6) + 'px">' + (dvr.tipTitle ? "<b>" + esc(dvr.tipTitle) + "</b>" : "") + esc(dvr.tipText) + "</div>";
 		}
+		if (dvBox) h.push(dvBox);
 		h.push(spillBox(dom, yOf, xOf, rows), clipBox(dom, yOf, xOf, rows), refBoxes(dom, yOf, xOf, rows), fillPrevBox(dom, yOf, xOf, rows), fillHandle(dom, xOf, yOf, rows));
 		return h.join("");
 	}
@@ -369,7 +419,8 @@
 		for (var c = c0; c <= c1; c++) { var w = colX[c + 1] - colX[c]; if (w) scols.push({ c: c, x: colX[c] - FW, w: w }); }
 		for (var c3 = 0; c3 < FC; c3++) { var w3 = colX[c3 + 1] - colX[c3]; if (w3) fcols.push({ c: c3, x: colX[c3], w: w3 }); }
 		var ySc = function (d) { return I.st + YD(d) - I.P; }, yFz = function (d) { return YD(d) + FR; }, xSc = function (cc) { return colX[cc] - FW; }, xFz = function (cc) { return colX[cc]; };
-		var domS = { r0: 0, r1: NR - 1, c0: FC, c1: NC - 1 }, domF = { r0: -base, r1: -1, c0: FC, c1: NC - 1 };
+		var still = !I.sl;   // not scrolled sideways: text of the frozen columns may run on into the rest
+		var domS = { r0: 0, r1: NR - 1, c0: FC, c1: NC - 1, still: still }, domF = { r0: -base, r1: -1, c0: FC, c1: NC - 1, still: still };
 		cellsEl.innerHTML = block(srows, scols, domS, ySc, xSc);
 		var v = views[wb.SheetNames[si]], hidShown = S.showHidden;
 		// like Excel: once a table's heading row has scrolled out of sight, its headings take the place of the column letters
@@ -760,6 +811,9 @@
 		else if (e.where === "cell" && val && e.mode === "enter") { var ex = acExact(val); if (ex && ex !== val) val = ex; }
 		backToEditSheet();
 		if (val === e.orig.replace(/\r\n?/g, "\n")) { editing = null; ed.hidden = true; hlRefs = []; paintEdHL(); fxFit(); render(); return true; }
+		var bad = dvCheck(e.ar, e.c, val);
+		if (bad && bad.stop) { note(esc(bad.text) + " <small>(Esc puts the old value back.)</small>", true); if (e.where === "cell") ed.focus(); else fxin.focus(); return false; }
+		if (bad) toast(bad.text);
 		try { setCells([{ r: e.ar, c: e.c, text: val }], "Edit " + X.a1(e.ar, e.c)); }
 		catch (err) { note(esc(err.message || "That formula can't be read."), true); if (e.where === "cell") ed.focus(); else fxin.focus(); return false; }
 		editing = null; ed.hidden = true; hlRefs = []; paintEdHL(); fxFit(); note(""); render();
@@ -909,8 +963,8 @@
 		stale = {}; cssCache = {}; cfc = null;
 	}
 	// what ooxml.js read for a sheet and that moves with inserted / deleted rows: tables, conditional formatting, row styles
-	function modelSnap(w) { var x = sx(w); if (!x) return null; return { tables: x.tables.map(function (t) { return [t, t.g, t.ref]; }), cf: x.cf.map(function (r) { return [r, r.ranges, r.formulas]; }), cfRaw: x.cfRaw.slice(), rowXf: x.rowXf }; }
-	function modelRestore(w, m) { var x = sx(w); if (!x || !m) return; x.tables = m.tables.map(function (a) { a[0].g = a[1]; a[0].ref = a[2]; return a[0]; }); x.cf = m.cf.map(function (a) { a[0].ranges = a[1]; a[0].formulas = a[2]; a[0].__v = -1; return a[0]; }); x.cfRaw = m.cfRaw.slice(); x.rowXf = m.rowXf; }
+	function modelSnap(w) { var x = sx(w); if (!x) return null; return { tables: x.tables.map(function (t) { return [t, t.g, t.ref]; }), cf: x.cf.map(function (r) { return [r, r.ranges, r.formulas]; }), cfRaw: x.cfRaw.slice(), dvRaw: x.dvRaw, extRaw: x.extRaw, rowXf: x.rowXf }; }
+	function modelRestore(w, m) { var x = sx(w); if (!x || !m) return; x.tables = m.tables.map(function (a) { a[0].g = a[1]; a[0].ref = a[2]; return a[0]; }); x.cf = m.cf.map(function (a) { a[0].ranges = a[1]; a[0].formulas = a[2]; a[0].__v = -1; return a[0]; }); x.cfRaw = m.cfRaw.slice(); x.dvRaw = m.dvRaw; x.extRaw = m.extRaw; x.rowXf = m.rowXf; }
 	// a table whose file filter was changed / cleared here (view.tov) stays that way after rows or columns change: otherwise the
 	// rows Excel saved as hidden came back hidden, which looked like the file had gone back to its saved filter
 	function keepTov(old) {
@@ -1088,7 +1142,7 @@
 		struct("Rename sheet", function () {
 			var changed = [];
 			addOp({ t: "ren", from: old, to: nn });
-			wb.SheetNames.forEach(function (n) { var x = sx(wb.Sheets[n]); if (!x) return; var rn = function (f) { return X.renameSheetRefs(f, old, nn); }; x.cf.forEach(function (r) { if (r.formulas) r.formulas = r.formulas.map(function (f) { return typeof f === "string" ? rn(f) : f; }); }); x.cfRaw = x.cfRaw.map(function (raw) { return raw.replace(/(<(?:\w+:)?formula>)([\s\S]*?)(<\/(?:\w+:)?formula>)/g, function (m, a, f, b) { return a + enX(rn(unX(f))) + b; }); }); });
+			wb.SheetNames.forEach(function (n) { var x = sx(wb.Sheets[n]); if (!x) return; var rn = function (f) { return X.renameSheetRefs(f, old, nn); }; mapDv(x, null, rn); x.cf.forEach(function (r) { if (r.formulas) r.formulas = r.formulas.map(function (f) { return typeof f === "string" ? rn(f) : f; }); }); x.cfRaw = x.cfRaw.map(function (raw) { return raw.replace(/(<(?:\w+:)?formula>)([\s\S]*?)(<\/(?:\w+:)?formula>)/g, function (m, a, f, b) { return a + enX(rn(unX(f))) + b; }); }); });
 			wb.SheetNames[i] = nn; wb.Sheets[nn] = wb.Sheets[old]; delete wb.Sheets[old];
 			if (wb.Workbook && wb.Workbook.Sheets && wb.Workbook.Sheets[i]) wb.Workbook.Sheets[i].name = nn;
 			wb.SheetNames.forEach(function (n, s) { var d = wb.Sheets[n]["!data"] || []; d.forEach(function (row, r) { if (row) row.forEach(function (cell, c) { if (cell && cell.f) { var f2 = X.renameSheetRefs(cell.f, old, nn); if (f2 !== cell.f) { row[c] = Object.assign({}, cell, { f: f2 }); changed.push({ si: s, r: r, c: c }); } } }); }); });
@@ -1173,7 +1227,7 @@
 	function showSheet(i, keepEdit) {
 		if (editing && !keepEdit) commitEdit();
 		if (wb.SheetNames[si]) { var ar0 = actualRow(sel.ar); views["@" + wb.SheetNames[si]] = { st: scroll.scrollTop, sl: scroll.scrollLeft, sel: Object.assign({}, sel), ar: ar0 == null ? 0 : ar0, ac: sel.ac, vis: !restoring }; }
-		si = i; hits = []; hitSet = null; hitIx = -1; $("xl-qn").textContent = "";
+		si = i; hits = []; hitSet = null; hitIx = -1; $("xl-qn").textContent = ""; zoomSheet();
 		dims(); layout(); renderSheets();
 		var back = views["@" + wb.SheetNames[si]];
 		if (back && back.sel) { sel = back.sel; scroll.scrollTop = back.st; scroll.scrollLeft = back.sl; }
@@ -1720,6 +1774,7 @@
 		var mod = e.ctrlKey || e.metaKey, k = e.key, dr = sel.fr, c = sel.fc, page = Math.max(1, Math.floor(scroll.clientHeight / RH) - 1);
 		var mv = function (r, cc, ext) { e.preventDefault(); select(r, cc, ext); };
 		if (e.altKey && !mod && !e.shiftKey && (k === "ArrowLeft" || k === "ArrowRight")) { e.preventDefault(); stepSheet(k === "ArrowRight" ? 1 : -1); return; }
+		if (e.altKey && !mod && k === "ArrowDown") { var dvk = dvAt(actualRow(sel.ar), sel.ac); if (dvk && dvk.type === "list") { e.preventDefault(); dvOpen(); return; } }
 		if (k === "Escape" && painter) { e.preventDefault(); painterOff(); return; }
 		if (mod && !e.altKey && !e.shiftKey && /^[biu]$/i.test(k)) { e.preventDefault(); var fk = k.toLowerCase(); fmtToggle(fk, { b: "Bold", i: "Italic", u: "Underline" }[fk]); return; }
 		if (k === "ArrowDown") return mv(mod ? edgeRow(e.shiftKey ? dr : sel.ar, e.shiftKey ? c : sel.ac, 1) : (e.shiftKey ? dr : sel.ar) + 1, e.shiftKey ? c : sel.ac, e.shiftKey);
@@ -1995,7 +2050,7 @@
 		if (opt.locked) parts.push("&#128275;&#xFE0E; Unlocked with your password. Saving as .xlsx keeps the same password (change or remove it in <b>Save &#9662; &rarr; Password</b>). This browser keeps only the locked copy, so it asks for the password again next time.");
 		var prot = book.SheetNames.filter(function (n) { return book.Sheets[n] && book.Sheets[n]["!protect"]; });
 		var show = function (structure) {
-			if (prot.length) parts.push("Protected in Excel: " + (prot.length === book.SheetNames.length ? (prot.length > 1 ? "every sheet" : "this sheet") : prot.map(esc).join(", ")) + ". You can still edit it here (the copy you save here may not keep that protection).");
+			if (prot.length) parts.push("Protected in Excel: " + (prot.length === book.SheetNames.length ? (prot.length > 1 ? "every sheet" : "this sheet") : prot.map(esc).join(", ")) + ". You can still edit it here" + (/^xls[xm]$/.test(kind) || kind === "zip" ? "; the copy you save stays protected in Excel." : " (the copy you save here may not keep that protection)."));
 			if (structure) parts.push("The workbook's structure is protected in Excel (sheets cannot be added or renamed there).");
 			if (parts.length && (wb === book)) note(parts.join(" "));
 		};
@@ -2041,7 +2096,9 @@
 			if (!opt.tab && !opt.fromDraft && !opt.draft) jPut(file, null);   // a fresh open: an edit log left from before does not belong to it
 			// what SheetJS CE does not read (styles, tables, charts, pictures, freeze panes, conditional formatting): our own reader, then redraw
 			readPkg(u8, kind).then(function (pkg) { if (pkg && (wb === book || tabs.some(function (t) { return t.wb === book; }))) { try { applyPkg(book, pkg); } catch (e) { if (window.console) console.warn("[excel] package", e); } }
-				// repaired formulas are worked out once the tables they name are known
+				// repaired formulas are worked out once the tables they name are known; so are the ones Excel works out on every opening
+				// (TODAY, NOW, OFFSET...), with everything that reads them: "days left" showed the number of the day the file was saved
+				redo = redo.concat(X.volatileCells(book));
 				if (redo.length && wb === book) { resetCalc(); var rr = ensureCalc().recalc(redo); rr.stale.forEach(function (p) { stale[p.si + ":" + p.r + ":" + p.c] = p.unknown; }); dver++; showActive(); render(); drawObjects(); }
 			});
 			// formulas saved without a value (CSV files, files written by some libraries): work them out now
@@ -2097,6 +2154,7 @@
 		try { pvLoad(book, pkg); } catch (e) { if (window.console) console.warn("[excel] pivots", e); }
 		cssCache = {}; dver++;
 		if (wb !== book) return;
+		zoomSheet();
 		if (book.__pos) { var bp = book.__pos; book.__pos = null; dims(); layout(); restorePos(bp); }
 		dims(); layout(); ensureView(); renderSheets(); showActive(); render(); drawObjects(true); status();
 		var n = { charts: 0, tables: 0, pics: 0 };
@@ -2115,6 +2173,8 @@
 		if (opt.pw) { file.pw = opt.pw; file.keepPw = true; }   // kept in memory only, to lock the file again when it is saved
 		pwPaint();
 		var first = 0; if (wb.Workbook && wb.Workbook.Sheets) for (var i = 0; i < wb.SheetNames.length; i++) { var s = wb.Workbook.Sheets[i]; if (!(s && s.Hidden)) { first = i; break; } }
+		var av = ((wb.Workbook && (wb.Workbook.Views || wb.Workbook.WBView)) || [])[0], at = av ? +av.activeTab || 0 : 0;   // the sheet the file was saved on, like Excel
+		if (at > 0 && at < wb.SheetNames.length && !((wb.Workbook.Sheets || [])[at] || {}).Hidden) first = at;
 		si = first;
 		emptyEl.hidden = true;
 		$("xl-save-xlsm").hidden = !wb.vbaraw;
@@ -2801,8 +2861,8 @@
 						var cl = row[c]; if (!cl) continue;
 						var xs = cl.xs != null ? cl.xs : 0, z = cl.z, want = xs, zc = z && z !== (cl.xz || "General") ? z : null;
 						if (zc || cl.ml) want = xfFor(xs, zc, cl.ml);
-						if (cl.t === "z") { if (want) stubs.push([r, c, want]); }
-						else if (want) cells.set(r + ":" + c, want);
+						if (cl.t === "z" && want) stubs.push([r, c, want]);
+						if (want) cells.set(r + ":" + c, want);   // empty cells too: SheetJS writes some as a bare <c r="K5"></c>, which then lost its number format, fill and bold
 					}
 				}
 			}
@@ -2817,7 +2877,10 @@
 			var add = mineParts(w, info.sheets.length);
 			if (sm && sm.drawingPart && add.some(function (a) { return a.tag === "drawing"; })) { add = add.filter(function (a) { return a.tag !== "drawing"; }); lost["new charts (this sheet already has a drawing)"] = 1; }
 			var gv = w["!mesgrid"] != null ? Object.assign({}, sm && sm.view, { showGridLines: !!w["!mesgrid"] }) : null;
-			info.sheets.push({ name: n, shifts: sm ? X.sheetShifts(sm.name, wb.__ops) : [], structOk: !!pkg, rowsOk: pkg ? sheetRowsOk(n) : false, model: sm, view: gv, freeze: w["!mesfrz"] || (sm && sm.pane ? { r: sm.pane.r, c: sm.pane.c } : (!sm && !pkg && S.freeze ? { r: 1, c: 0 } : null)), cells: cells, stubs: stubs, rowAttrs: rowAttrs, add: add });
+			if (w["!meszoom"]) gv = Object.assign({}, gv || sm && sm.view, { zoom: w["!meszoom"] });
+			// cells whose text has several looks (one red word): kept as long as the text itself was not changed here
+			var rich = null; for (var rr = 0; rr < d.length; rr++) if (d[rr]) for (var rc = 0; rc < d[rr].length; rc++) { var rl = d[rr][rc]; if (rl && rl.t === "s" && !rl.f && rl.r && /^\s*<r>/.test(rl.r) && !/<\/?(?!\/|r>|rPr|t[ >\/]|b|i|u|s[ >\/tz]|sz|color|rFont|family|scheme|charset|vertAlign|outline|shadow|condense|extend)/.test(rl.r)) (rich || (rich = {}))[X.a1(rr, rc)] = rl.r; }
+			info.sheets.push({ name: n, shifts: sm ? X.sheetShifts(sm.name, wb.__ops) : [], structOk: !!pkg, rowsOk: pkg ? sheetRowsOk(n) : false, model: sm, view: gv, freeze: w["!mesfrz"] || (sm && sm.pane ? { r: sm.pane.r, c: sm.pane.c } : (!sm && !pkg && S.freeze ? { r: 1, c: 0 } : null)), cells: cells, stubs: stubs, rowAttrs: rowAttrs, add: add, rich: rich });
 		});
 		if (PV && pvSaveInfo(info)) lost["pivot tables (their data was not found)"] = 1;
 		info.chartFmt = []; wb.SheetNames.forEach(function (n) { var x2 = sx(wb.Sheets[n]); if (!x2) return; (x2 && x2.objects || []).forEach(function (o) { if (o.type === "chart" && o.fmt && o.target) info.chartFmt.push({ target: o.target, fmt: o.fmt }); }); });
@@ -3613,6 +3676,8 @@
 	}
 	grid.addEventListener("pointerdown", function (e) {
 		if (!wb || e.button > 0) return;
+		var dvb = e.target.closest && e.target.closest(".xl-dvb");
+		if (dvb) { e.preventDefault(); e.stopPropagation(); if (dvEl && !dvEl.hidden) dvHide(); else dvOpen(); return; }
 		var tf = e.target.closest && e.target.closest(".xl-tfb");
 		if (tf) { e.preventDefault(); e.stopPropagation(); if (editing && !commitEdit()) return; tfMenu(tf); return; }
 		var fh = e.target.closest && e.target.closest(".xl-fh");
@@ -4289,6 +4354,7 @@
 	}
 	function unX(t) { return String(t).replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&"); }
 	function enX(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+	function mapDv(x, fr, ff) { if (x.dvRaw && x.dvRaw.length) x.dvRaw = O.mapRules(x.dvRaw, fr, ff); if (x.extRaw && x.extRaw.length) x.extRaw = O.mapRules(x.extRaw, fr, ff); }
 	function shiftModel(w, k, at, n, name) {
 		if (w["!mespiv"]) w["!mespiv"] = w["!mespiv"].filter(function (p) {
 			var g = shiftG(p.g, k, at, n); if (!g) return false;
@@ -4297,6 +4363,8 @@
 			var src = p.spec.src; if (src && src.ref && (src.sheet || name) === name) { var sg = X.parseRange(String(src.ref).replace(/\$/g, "")); if (sg) { var g2 = shiftG(sg, k, at, n); if (g2) src.ref = X.rangeA1(g2); } }
 			return true;
 		});
+		// rules on other sheets that read this one (a drop-down list kept on its own sheet) follow it too
+		wb.SheetNames.forEach(function (n2) { var x2 = sx(wb.Sheets[n2]); if (!x2 || n2 === name) return; mapDv(x2, null, function (f) { try { return X.adjust(f, { axis: k, at: at, n: n, sheet: name, here: n2 }); } catch (e) { return f; } }); });
 		var x = sx(w); if (!x) return;
 		var op = { axis: k, at: at, n: n, sheet: name, here: name }, adj = function (f) { try { return X.adjust(f, op); } catch (e) { return f; } };
 		x.tables = x.tables.filter(function (t) { var g = shiftG(t.g, k, at, n); if (!g) return false; t.g = g; t.ref = X.rangeA1(g); return true; });
@@ -4322,6 +4390,7 @@
 			if (gone) return null;
 			return raw.replace(/(<(?:\w+:)?formula>)([\s\S]*?)(<\/(?:\w+:)?formula>)/g, function (m, a, f, b) { return a + enX(adj(unX(f))) + b; });
 		}).filter(Boolean);
+		mapDv(x, function (one) { var g = X.parseRange(one); if (!g) return one; var g2 = growG(g); return g2 ? X.rangeA1(g2) : null; }, adj);
 		if (k === "r") { var nx = {}; Object.keys(x.rowXf).forEach(function (r0) { var r = +r0, g = shiftG({ s: { r: r, c: 0 }, e: { r: r, c: 0 } }, "r", at, n); if (g) nx[g.s.r] = x.rowXf[r0]; }); x.rowXf = nx; }
 		cssCache = {};
 	}
@@ -4543,6 +4612,77 @@
 		return false;
 	}
 
+	/* ---------- data validation: drop-down lists and limits set in Excel (Data > Data Validation) ---------- */
+	function dvRules(w) { var x = sx(w); if (!x || !O.parseDv) return []; if (!x.__dv || x.__dv.a !== x.dvRaw || x.__dv.b !== x.extRaw) x.__dv = { a: x.dvRaw, b: x.extRaw, r: O.parseDv(x.dvRaw, x.extRaw) }; return x.__dv.r; }
+	function dvAt(ar, c) {
+		if (ar == null) return null; var l = dvRules();
+		for (var i = 0; i < l.length; i++) for (var j = 0; j < l[i].ranges.length; j++) { var g = l[i].ranges[j]; if (ar >= g.s.r && ar <= g.e.r && c >= g.s.c && c <= g.e.c) return l[i]; }
+		return null;
+	}
+	// a rule's formula for the cell (ar, c): written for the top-left cell of its range
+	function dvEval(R, f, ar, c) {
+		if (f == null) return null; if (/^-?\d+(\.\d+)?$/.test(f)) return +f;
+		var name = wb.SheetNames[si], g = R.ranges[0], C = ensureCalc(), src = O.shiftFormula(f, ar - g.s.r, c - g.s.c);
+		var get = function (sheet, r, cc) { var w = sheet ? wb.Sheets[sheet] : ws(), row = w && (w["!data"] || [])[r]; var v = X.cellValue(row ? row[cc] : undefined); return v == null ? 0 : v; };
+		try { var v = X.calc(src, get, name); return X.isErr(v) ? null : v; } catch (e) { return null; }
+	}
+	// the choices of a list rule, as they show in their cells -> [text] | null when the list cannot be worked out
+	function dvItems(R, ar, c) {
+		var q = O.listItems(R.f1); if (q) return q;
+		var f = String(R.f1 || "").replace(/^=/, "").trim(), nm = bookNames()[f.toUpperCase()]; if (nm) f = String(nm).replace(/^=/, "");
+		var g0 = R.ranges[0]; if (!nm) f = O.shiftFormula(f, ar - g0.s.r, c - g0.s.c);
+		var m = /^(?:(?:'((?:[^']|'')+)'|([^'!]+))!)?(\$?[A-Z]{1,3}\$?\d+(?::\$?[A-Z]{1,3}\$?\d+)?|\$?[A-Z]{1,3}:\$?[A-Z]{1,3})$/i.exec(f), sh = null, g = null;
+		if (m) { sh = m[1] ? m[1].replace(/''/g, "'") : m[2] || wb.SheetNames[si]; g = X.parseRange(m[3].replace(/\$/g, "")); if (!g) { var cm = m[3].replace(/\$/g, "").split(":"); g = { s: { r: 0, c: X.colIndex(cm[0]) }, e: { r: 1048575, c: X.colIndex(cm[1]) } }; } }
+		if (!g) { var t = /^INDIRECT\(\s*"([A-Za-z_][\w.]*)\[(?:\[[^\]]*\],)?\[?([^\]]+)\]?\]"\s*\)$/i.exec(f); if (t) wb.SheetNames.forEach(function (n) { (sx(wb.Sheets[n]) ? sx(wb.Sheets[n]).tables : []).concat(wb.Sheets[n]["!mestables"] || []).forEach(function (T) { var i = (T.columns || []).findIndex(function (cn) { return String(cn && cn.name || cn).toLowerCase() === t[2].toLowerCase(); }); if (T.name.toLowerCase() === t[1].toLowerCase() && i >= 0) { sh = n; g = { s: { r: T.g.s.r + (T.header === false ? 0 : 1), c: T.g.s.c + i }, e: { r: T.g.e.r - (T.totals ? 1 : 0), c: T.g.s.c + i } }; } }); }); }
+		var w = g && wb.Sheets[sh]; if (!w) return null;
+		var d = w["!data"] || [], out = [];
+		for (var r = g.s.r; r <= Math.min(g.e.r, d.length - 1) && out.length < 5000; r++) for (var cc = g.s.c; cc <= g.e.c; cc++) { var cl = d[r] && d[r][cc], s = cl ? disp(cl) : ""; if (s !== "") out.push(s); }
+		return out;
+	}
+	// what is wrong with typing text into the cell -> null | {stop, text}
+	function dvCheck(ar, c, text) {
+		var R = dvAt(ar, c); if (!R || !R.err || text === "" || isFormulaText(text)) return null;
+		var p = X.parseInput(text), v = p.t === "z" || p.f != null ? null : p.v, items = R.type === "list" ? dvItems(R, ar, c) : null;
+		if (R.type === "list" && items && O.dvOk(R, text, null, null, items)) return null;
+		if (O.dvOk(R, R.type === "list" || R.type === "textLength" ? text : v, dvEval(R, R.f1, ar, c), dvEval(R, R.f2, ar, c), items)) return null;
+		var say = (R.errTitle ? R.errTitle + ": " : "") + (R.errText || (R.type === "list" ? "This cell only takes a value from its list." : "This cell only takes certain values (a rule set in the file)."));
+		return { stop: R.style === "stop", text: say };
+	}
+	var dvEl = null, dvFor = null;
+	function dvHide() { if (dvEl && !dvEl.hidden) { var had = dvEl.contains(document.activeElement); dvEl.hidden = true; if (had) scroll.focus({ preventScroll: true }); } }
+	function dvPick(v) { var at = dvFor; dvHide(); if (!at || at.si !== si) return; scroll.focus({ preventScroll: true }); setCells([{ r: at.ar, c: at.c, text: v }], "Choose " + X.a1(at.ar, at.c)); }
+	function dvOpen() {
+		var ar = actualRow(sel.ar), c = sel.ac, R = dvAt(ar, c); if (!R || R.type !== "list") return;
+		var items = dvItems(R, ar, c); if (!items) { toast("The choices for this cell come from a formula this page cannot work out. You can still type a value."); return; }
+		if (!items.length) { toast("The list for this cell is empty."); return; }
+		if (!dvEl) {
+			dvEl = document.createElement("div"); dvEl.className = "xl-ac xl-dv"; grid.appendChild(dvEl);
+			dvEl.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
+			dvEl.addEventListener("click", function (e) { var b = e.target.closest("[data-dv]"); if (b) dvPick(b.getAttribute("data-dv")); });
+			dvEl.addEventListener("input", function (e) { var q = e.target.value.trim().toLowerCase(), first = null; [].forEach.call(dvEl.querySelectorAll("[data-dv]"), function (b) { b.hidden = !!q && b.textContent.toLowerCase().indexOf(q) < 0; b.classList.remove("is-on"); if (!b.hidden && !first) first = b; }); if (first) first.classList.add("is-on"); dvEl.querySelector(".xl-dvnone").hidden = !!first; });
+			dvEl.addEventListener("keydown", function (e) {
+				var bs = [].filter.call(dvEl.querySelectorAll("[data-dv]"), function (b) { return !b.hidden; }), i = bs.findIndex(function (b) { return b.classList.contains("is-on"); });
+				if (e.key === "Escape" || e.key === "Tab") { e.preventDefault(); e.stopPropagation(); dvHide(); scroll.focus({ preventScroll: true }); }
+				else if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); e.stopPropagation(); if (!bs.length) return; var n = Math.max(0, Math.min(bs.length - 1, i + (e.key === "ArrowDown" ? 1 : -1))); bs.forEach(function (b, k) { b.classList.toggle("is-on", k === n); }); bs[n].scrollIntoView({ block: "nearest" }); }
+				else if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); if (bs[i]) dvPick(bs[i].getAttribute("data-dv")); }
+				else e.stopPropagation();
+			});
+			document.addEventListener("pointerdown", function (e) { if (!dvEl.hidden && !dvEl.contains(e.target) && !(e.target.closest && e.target.closest(".xl-dvb"))) dvHide(); }, true);
+			scroll.addEventListener("scroll", dvHide);
+		}
+		dvFor = { si: si, ar: ar, c: c };
+		var now = disp(getCell(ar, c)).trim().toLowerCase(), hit = items.findIndex(function (v) { return v.trim().toLowerCase() === now; });
+		dvEl.innerHTML = (items.length >= 10 ? '<input type="search" class="xl-in" placeholder="Find one of ' + items.length + '" aria-label="Find a choice">' : "") + '<div class="xl-dvl" role="listbox" tabindex="-1">' + items.map(function (v, i) { return '<button type="button" role="option" tabindex="-1" class="' + (i === Math.max(0, hit) ? "is-on" : "") + '" aria-selected="' + (i === hit) + '" data-dv="' + esc(v) + '">' + esc(v) + "</button>"; }).join("") + '<small class="xl-dvnone" hidden>Nothing in the list matches.</small></div>';
+		dvEl.hidden = false;
+		var a = grid.querySelector(".xl-act"), G = grid.getBoundingClientRect(), r = a ? a.getBoundingClientRect() : { left: G.left + 40, bottom: G.top + 40, top: G.top + 40, width: 0 };
+		dvEl.style.minWidth = Math.max(140, Math.min(360, r.width)) + "px";
+		var h = dvEl.offsetHeight, below = G.bottom - r.bottom - 4;
+		dvEl.style.left = Math.max(2, Math.min(r.left - G.left, G.width - dvEl.offsetWidth - 4)) + "px";
+		dvEl.style.top = Math.max(2, h <= below || below >= r.top - G.top ? Math.min(r.bottom - G.top + 1, G.height - h - 2) : r.top - G.top - h - 1) + "px";
+		var on = dvEl.querySelector(".is-on"); if (on) on.scrollIntoView({ block: "nearest" });
+		(dvEl.querySelector("input") || dvEl.querySelector(".xl-dvl")).focus({ preventScroll: true });
+	}
+
 	/* ---------- Edit actions (Edit menu, right-click menu) ---------- */
 	function cellAct(a) {
 		if (!wb) return;
@@ -4660,10 +4800,15 @@
 	/* ---------- zoom (rows, columns, cell text and objects scale; the row / column headers keep their size) ---------- */
 	var ZSTEPS = [25, 33, 50, 67, 75, 80, 90, 100, 110, 125, 150, 175, 200, 250, 300, 400];
 	function zoomPaint() { var p = Math.round(ZM * 100); $("xl-zpct").textContent = p + "%"; $("xl-zr").value = p; $("xl-zout").disabled = p <= 25; $("xl-zin").disabled = p >= 400; }
+	function zoomVars(pct) { var z = pct / 100; ZM = z; RH = Math.max(6, Math.round(24 * z)); grid.style.setProperty("--xl-z", String(z)); zoomPaint(); }
+	// each sheet has its own zoom, like Excel (the file's, or the one set here); a sheet with none, and a narrow screen, use the last one set
+	function ownZoom() { return wb && grid.clientWidth >= 700; }
+	function zoomSheet() { var x = sx(), z = ownZoom() && (ws()["!meszoom"] || (x && x.view && x.view.ownZoom)) || S.zoom || 100; if (z !== Math.round(ZM * 100)) zoomVars(Math.max(25, Math.min(400, z))); }
 	function setZoom(pct, quiet) {
-		pct = Math.max(25, Math.min(400, Math.round(pct))); var z = pct / 100;
-		ZM = z; RH = Math.max(6, Math.round(24 * z)); grid.style.setProperty("--xl-z", String(z));
-		S.zoom = pct; save(); zoomPaint();
+		pct = Math.max(25, Math.min(400, Math.round(pct)));
+		var x0 = wb && !quiet ? sx() : null; if (!quiet && ownZoom()) ws()["!meszoom"] = pct;
+		if (!(x0 && x0.view && x0.view.ownZoom && ownZoom())) { S.zoom = pct; save(); }
+		zoomVars(pct);
 		if (!wb || quiet) return;
 		if (editing) commitEdit();
 		layout(); render(); drawObjects(true); showActive(); status();

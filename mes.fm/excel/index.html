@@ -349,7 +349,8 @@ html body.dark-mode #xl .xl-btn--primary:hover { background: #24834f; }
 #xl .xl-menu--r { left: auto; right: 0; }
 #xl .xl-menu button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 7px 10px; border-radius: 6px; cursor: pointer; font: inherit; font-size: 14px; color: var(--xl-ink); }
 #xl .xl-menu button:hover, #xl .xl-menu button:focus-visible { background: var(--xl-hov); }
-#xl .xl-menu small { display: block; color: var(--xl-mute); font-size: 12.5px; }
+#xl .xl-menu button { line-height: 1.35; }
+#xl .xl-menu small { display: block; margin-top: 3px; line-height: 1.35; color: var(--xl-mute); font-size: 12.5px; }
 #xl .xl-find { display: inline-flex; align-items: center; gap: 4px; }
 #xl .xl-find .xl-in { width: 170px; }
 #xl .xl-qn { font-size: 13px; color: var(--xl-mute); min-width: 4em; }
@@ -368,7 +369,11 @@ html body.dark-mode #xl .xl-btn--primary:hover { background: #24834f; }
 #xl .xl-note a, #xl .xl-note .xl-link { color: inherit; font-weight: 600; }
 
 /* grid */
-#xl .xl-grid { position: relative; height: var(--mes-gh, clamp(420px, 70vh, 1400px)); background: var(--xl-cell); overflow: hidden; font-size: calc(13.5px * var(--xl-z, 1)); font-family: Calibri, Carlito, "Segoe UI", system-ui, -apple-system, sans-serif; user-select: none; -webkit-user-select: none; }
+/* Calibri (Excel's own font) is only on computers with Office: where it is missing, Arial made as narrow as Calibri, or every
+   text would be about 10% wider than the column Excel fitted to it */
+@font-face { font-family: "MES Calibri"; font-weight: 400; size-adjust: 91%; src: local("Arial"), local("ArialMT"), local("Helvetica"), local("Liberation Sans"), local("Roboto"); }
+@font-face { font-family: "MES Calibri"; font-weight: 700; size-adjust: 89%; src: local("Arial Bold"), local("Arial-BoldMT"), local("Helvetica Bold"), local("Helvetica-Bold"), local("Liberation Sans Bold"), local("Roboto Bold"); }
+#xl .xl-grid { position: relative; height: var(--mes-gh, clamp(420px, 70vh, 1400px)); background: var(--xl-cell); overflow: hidden; font-size: calc(14.2px * var(--xl-z, 1)); --xl-font: Calibri, Carlito, "MES Calibri", "Segoe UI", system-ui, -apple-system, sans-serif; font-family: var(--xl-font); user-select: none; -webkit-user-select: none; }
 #xl .xl-app.mes-pfill { padding: 0 !important; border: 0; }
 #xl .xl-app.mes-pfill .xl-grid { height: auto; flex: 1; min-height: 0; }
 #xl .xl-corner, #xl .xl-colh, #xl .xl-rowh, #xl .xl-frzh, #xl .xl-frz, #xl .xl-frzc, #xl .xl-fcols { position: absolute; overflow: hidden; background: var(--xl-head); z-index: 3; }
@@ -386,11 +391,19 @@ html body.dark-mode #xl .xl-btn--primary:hover { background: #24834f; }
 #xl .xl-c.ha { text-overflow: clip; }
 /* wrapped text: 1.6 lines, so a row height set in Excel (1.6 screen px a point here) shows its lines the way Excel does */
 #xl .xl-c.wrap { white-space: pre-wrap; line-height: 1.6; overflow-wrap: anywhere; display: flex; align-items: flex-end; padding-top: 2px; padding-bottom: 2px; }
-#xl .xl-c.tall { display: flex; align-items: flex-end; padding-bottom: 3px; }
+#xl .xl-c.tall { display: flex; align-items: flex-end; padding-bottom: 3px; line-height: max(calc(23px * var(--xl-z, 1)), 1.2em); }
 #xl .xl-c.nl { white-space: pre; line-height: 1.6; padding-top: 2px; padding-bottom: 2px; }
 #xl .xl-c.mg { z-index: 1; }
 #xl .xl-nogrid .xl-c { border-right-color: transparent; border-bottom-color: transparent; }
 #xl .xl-c > .xl-ct { width: 100%; }
+#xl .xl-c > .xl-acct { display: flex; justify-content: space-between; white-space: pre; text-align: left; }
+#xl .xl-acct > span { color: inherit; } #xl .xl-acct > span:first-child { flex: 0 1 auto; min-width: 0; overflow: hidden; } #xl .xl-acct > span:last-child { flex: none; margin-left: auto; }
+#xl .xl-over { position: absolute; display: flex; overflow: hidden; white-space: pre; pointer-events: none; z-index: 1; box-sizing: border-box; padding-bottom: 1px; line-height: max(calc(23px * var(--xl-z, 1)), 1.2em); color: var(--xl-ink); }
+#xl .xl-over > span, html body.dark-mode #xl .xl-over > span { flex: none; color: inherit; }
+#xl .xl-dvb { position: absolute; z-index: 5; padding: 0; border: 1px solid var(--xl-line); border-radius: 3px; background: var(--xl-panel); color: var(--xl-ink); font-size: 11px; line-height: 1; cursor: pointer; }
+#xl .xl-dvb:hover { background: var(--xl-hov); }
+#xl .xl-dvtip { position: absolute; z-index: 4; max-width: 260px; padding: 5px 8px; border: 1px solid var(--xl-line); border-radius: 6px; background: var(--xl-note); color: var(--xl-noteink); font-size: 12.5px; line-height: 1.35; white-space: pre-wrap; pointer-events: none; box-shadow: 0 3px 10px rgba(0,0,0,.18); }
+#xl .xl-dvtip b { display: block; color: inherit; }
 #xl .xl-c.va-center { align-items: center; } #xl .xl-c.va-top { align-items: flex-start; } #xl .xl-c.va-bottom { align-items: flex-end; }
 #xl .xl-objs { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 4; }
 #xl .xl-obj { position: absolute; box-sizing: border-box; }
@@ -418,6 +431,8 @@ html body.dark-mode #xl .xl-btn--primary:hover { background: #24834f; }
 #xl .xl-sizer { position: relative; }
 #xl .xl-cells { position: absolute; left: 0; top: 0; }
 #xl .xl-c { position: absolute; box-sizing: border-box; border-right: 1px solid var(--xl-grid); border-bottom: 1px solid var(--xl-grid); padding: 0 calc(4px * var(--xl-z, 1)); white-space: nowrap; overflow: hidden; text-overflow: clip; line-height: calc(23px * var(--xl-z, 1)); background: var(--xl-cell); }
+/* the site's reset sets Helvetica on every div and span: the cells take the font of the grid (or their own, inline) */
+#xl .xl-c, #xl .xl-over { font-family: var(--xl-font); } #xl .xl-c > .xl-ct, #xl .xl-acct > span, #xl .xl-over > span { font-family: inherit; }
 #xl .xl-c.n { text-align: right; font-variant-numeric: tabular-nums; }
 #xl .xl-c.b, #xl .xl-c.e { text-align: center; }
 #xl .xl-c.e { color: var(--xl-err); }
@@ -428,7 +443,7 @@ html body.dark-mode #xl .xl-c.f-fill { color: #111; }   /* fills come from the f
 #xl .xl-c.ofl { overflow: visible; z-index: 1; background: transparent; }
 #xl .xl-selbox { position: absolute; background: var(--xl-sel); border: 1px solid var(--xl-selb); pointer-events: none; z-index: 2; box-sizing: border-box; }
 #xl .xl-act { position: absolute; border: 2px solid var(--xl-selb); pointer-events: none; z-index: 3; box-sizing: border-box; }
-#xl .xl-ed { position: absolute; z-index: 6; box-sizing: border-box; margin: 0; border: 2px solid var(--xl-selb); padding: 1px 3px; font: inherit; font-size: calc(13.5px * var(--xl-z, 1)); line-height: calc(19px * var(--xl-z, 1)); background: var(--xl-cell); color: var(--xl-ink); resize: none; outline: none; overflow: hidden; white-space: pre; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+#xl .xl-ed { position: absolute; z-index: 6; box-sizing: border-box; margin: 0; border: 2px solid var(--xl-selb); padding: 1px 3px; font: inherit; font-size: calc(14.2px * var(--xl-z, 1)); line-height: calc(19px * var(--xl-z, 1)); background: var(--xl-cell); color: var(--xl-ink); resize: none; outline: none; overflow: hidden; white-space: pre; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
 #xl .xl-empty { position: absolute; inset: 0; z-index: 8; background: var(--xl-bg); overflow: auto; display: flex; flex-direction: column; align-items: center; padding: 26px 14px; gap: 14px; }
 #xl .xl-drop { width: min(560px, 100%); box-sizing: border-box; border: 2px dashed var(--xl-line); border-radius: 14px; padding: 26px 18px; text-align: center; background: var(--xl-panel); cursor: pointer; }
 #xl .xl-app.is-over .xl-drop { border-color: var(--xl-acc); background: var(--xl-on); }
@@ -483,12 +498,14 @@ html body.dark-mode #xl .xl-c.f-fill { color: #111; }   /* fills come from the f
 @keyframes xl-ants { to { border-color: #1e7145 transparent; } }
 #xl .xl-fillprev { position: absolute; pointer-events: none; z-index: 3; box-sizing: border-box; border: 2px dashed var(--xl-selb); }
 #xl .xl-fh { position: absolute; width: 9px; height: 9px; background: var(--xl-selb); border: 1px solid var(--xl-cell); box-sizing: border-box; z-index: 5; cursor: crosshair; touch-action: none; }
-#xl .xl-edhl { position: absolute; z-index: 5; box-sizing: border-box; margin: 0; border: 2px solid var(--xl-selb); padding: 1px 3px; font: inherit; font-size: calc(13.5px * var(--xl-z, 1)); line-height: calc(19px * var(--xl-z, 1)); background: var(--xl-cell); color: var(--xl-ink); white-space: pre-wrap; overflow-wrap: anywhere; overflow: hidden; pointer-events: none; }
+#xl .xl-edhl { position: absolute; z-index: 5; box-sizing: border-box; margin: 0; border: 2px solid var(--xl-selb); padding: 1px 3px; font: inherit; font-size: calc(14.2px * var(--xl-z, 1)); line-height: calc(19px * var(--xl-z, 1)); background: var(--xl-cell); color: var(--xl-ink); white-space: pre-wrap; overflow-wrap: anywhere; overflow: hidden; pointer-events: none; }
 #xl .xl-ed.xl-ed--hl { background: transparent; color: transparent; caret-color: var(--xl-ink); z-index: 6; }
 html body.dark-mode #xl .xl-edhl span { filter: brightness(1.45); }
 #xl .xl-tfb { position: absolute; right: 1px; top: 50%; transform: translateY(-50%); width: 17px; height: 17px; padding: 0; border: 1px solid rgba(255,255,255,.7); background: rgba(255,255,255,.92); color: #333; border-radius: 3px; font-size: 10px; line-height: 15px; cursor: pointer; z-index: 3; }
 #xl .xl-tfb.is-on { background: #fff3c4; }
 #xl .has-tfb { padding-right: 22px; }
+/* a wrapped heading keeps the whole width for its words; its button sits in the corner below them, like Excel */
+#xl .has-tfb.wrap { padding-right: calc(4px * var(--xl-z, 1)); } #xl .has-tfb.wrap .xl-tfb { top: auto; bottom: 1px; transform: none; opacity: .92; }
 #xl .xl-mychart { cursor: move; }
 #xl .xl-mychart.is-sel { outline: 2px solid var(--xl-selb); }
 #xl .xl-mcx { position: absolute; right: 3px; top: 3px; width: 22px; height: 22px; border: 0; border-radius: 11px; background: rgba(0,0,0,.55); color: #fff; font-size: 15px; line-height: 20px; padding: 0; cursor: pointer; display: none; }
@@ -512,6 +529,7 @@ html body.dark-mode #xl .xl-edhl span { filter: brightness(1.45); }
 #xl .xl-ac { position: absolute; z-index: 30; background: var(--xl-panel); border: 1px solid var(--xl-line); border-radius: 7px; box-shadow: 0 6px 20px rgba(0,0,0,.22); padding: 3px; min-width: 140px; max-width: 360px; }
 #xl .xl-ac button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 4px 8px; border-radius: 5px; cursor: pointer; font: inherit; font-size: 13px; color: var(--xl-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #xl .xl-ac button.is-on, #xl .xl-ac button:hover { background: var(--xl-hov); }
+#xl .xl-dvl { max-height: 260px; overflow: auto; outline: none; } #xl .xl-dv .xl-in { width: 100%; box-sizing: border-box; margin-bottom: 3px; }
 #xl .xl-ac small { display: block; padding: 2px 8px 3px; font-size: 11.5px; color: var(--xl-mute); }
 /* file tabs above the top bar (several spreadsheets open at once) */
 #xl .xl-ftabs { display: flex; align-items: center; gap: 3px; flex: 1 1 12em; min-width: 0; overflow-x: auto; scrollbar-width: thin; }
@@ -1460,7 +1478,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/desktop-card.js?v=1" defer></script><script src="/main_js/height-grip.js?v=2" defer></script><script src="/main_js/cloud-files.js?v=3" defer></script><script src="/main_js/cmd-search.js?v=1" defer></script><script src="/excel/js/excel.js?v=56" defer></script>
+	<script src="/main_js/desktop-card.js?v=1" defer></script><script src="/main_js/height-grip.js?v=2" defer></script><script src="/main_js/cloud-files.js?v=3" defer></script><script src="/main_js/cmd-search.js?v=1" defer></script><script src="/excel/js/excel.js?v=57" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

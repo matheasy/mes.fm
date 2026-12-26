@@ -625,6 +625,12 @@
 		});
 		return f;
 	}
+	// the formulas Excel works out again every time a file is opened (TODAY, NOW, RAND, OFFSET...) -> [{si, r, c}]
+	function volatileCells(book) {
+		var out = [], re = new RegExp("(?:^|[^A-Z0-9_.])(?:" + Object.keys(VOLATILE).join("|") + ")\\(", "i");
+		book.SheetNames.forEach(function (n, s) { var d = book.Sheets[n]["!data"] || []; for (var r = 0; r < d.length; r++) { var row = d[r]; if (row) for (var c = 0; c < row.length; c++) if (row[c] && row[c].f && re.test(String(row[c].f).replace(/"[^"]*"/g, '""'))) out.push({ si: s, r: r, c: c }); } });
+		return out;
+	}
 	// the row / column changes of one sheet, by the name it had in the file
 	function sheetShifts(name, ops) {
 		var cur = name, out = [];
@@ -1146,7 +1152,7 @@
 		FN: FN, LAZY: LAZY, VOLATILE: VOLATILE, Range: Range, Arr: Arr, isMulti: isMulti, toArr: toArr, mapArr: mapArr, broadcast: broadcast, scalar: scalar,
 		num: num, txt: txt, bool: bool, numbersOf: numbersOf, binScalar: binScalar, Env: Env, E: E, dateText: dateText, timeText: timeText, ymdSerial: ymdSerial, normFn: normFn, walk: walk,
 		fmtGeneral: fmtGeneral, roundHalfAway: roundHalfAway, compare: compare,
-		adjust: adjust, renameSheetRefs: renameSheetRefs, chartRef: chartRef, sheetShifts: sheetShifts, moveAnchor: moveAnchor, patchDrawing: patchDrawing, versionsToDrop: versionsToDrop, shiftIdx: shiftIdx,
+		adjust: adjust, renameSheetRefs: renameSheetRefs, chartRef: chartRef, sheetShifts: sheetShifts, volatileCells: volatileCells, moveAnchor: moveAnchor, patchDrawing: patchDrawing, versionsToDrop: versionsToDrop, shiftIdx: shiftIdx,
 		cellValue: cellValue, resultCell: resultCell, Calc: Calc, srefRange: srefRange,
 		cmpValues: cmpValues, matchFilter: matchFilter, viewRows: viewRows, tableFileFilters: tableFileFilters, fitRowPt: fitRowPt, fitColPx: fitColPx, fitScope: fitScope, FILTER_OPS: FILTER_OPS,
 		fmtBytes: fmtBytes, kindOf: kindOf, baseName: baseName, safeSheetName: safeSheetName

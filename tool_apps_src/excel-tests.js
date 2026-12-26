@@ -494,6 +494,29 @@ eq(O.lookCss({ fill: { c: "C8D3CC" } }, false).css, "background:#C8D3CC;color:#1
 	D[4][0] = { t: "n", v: 0, f: "AGGREGATE(4,4,A1:A4)" }; fresh(); C.recalc([{ si: 0, r: 4, c: 0 }]); eq(D[4][0].t, "e", "AGGREGATE option 4 keeps the error");
 })();
 
+/* 2026-12-26: what an Excel file keeps when it is saved here (drop-downs, page setup, formats of empty cells) */
+(function () {
+	var NS = '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:x14="urn:x14" xmlns:xm="urn:xm">';
+	var st = { fonts: [], fills: [], borders: [], xfs: [], dxfs: [], theme: O.DEFAULT_THEME };
+	var sh = O.parseSheet(NS + '<sheetPr><tabColor rgb="FFFF0000"/></sheetPr><sheetData/><dataValidations count="2"><dataValidation type="list" allowBlank="1" showErrorMessage="1" sqref="B2:B9"><formula1>"Open, Done"</formula1></dataValidation><dataValidation type="whole" operator="between" sqref="C2:C9 E2"><formula1>1</formula1><formula2>10</formula2></dataValidation></dataValidations><pageSetup orientation="landscape" r:id="rId9"/><extLst><ext uri="{CCE}"><x14:dataValidations count="1"><x14:dataValidation type="list"><x14:formula1><xm:f>Lists!$A$1:$A$5</xm:f></x14:formula1><xm:sqref>D2:D9</xm:sqref></x14:dataValidation></x14:dataValidations></ext></extLst></worksheet>', st);
+	var dv = O.parseDv(sh.dvRaw, sh.extRaw);
+	eq(dv.map(function (r) { return [r.type, r.f1, r.f2, r.ranges.length, !!r.blank, !!r.err]; }), [["list", '"Open, Done"', null, 1, true, true], ["whole", "1", "10", 2, false, false], ["list", "Lists!$A$1:$A$5", null, 1, false, false]], "drop-downs of both kinds are read");
+	eq(O.listItems(dv[0].f1), ["Open", "Done"], "items typed in the rule");
+	eq([/tabColor/.test(sh.keep.sheetPr), sh.keep.pageSetup], [true, '<pageSetup orientation="landscape"/>'], "tab colour and page setup kept, printer link dropped");
+	var up = function (a) { return a === "D2:D9" ? "D3:D10" : a === "E2" ? null : a; }, ren = function (f) { return f.replace("Lists!", "Choices!"); };
+	eq(O.parseDv(O.mapRules(sh.dvRaw, up, null), O.mapRules(sh.extRaw, up, ren)).map(function (r) { return [r.f1, r.ranges.map(X.rangeA1)]; }), [['"Open, Done"', ["B2:B9"]], ["1", ["C2:C9"]], ["Choices!$A$1:$A$5", ["D3:D10"]]], "rules follow moved rows and a renamed sheet");
+	eq(O.mapRules(sh.dvRaw, function () { return null; }, null), [], "a rule with no cell left goes");
+	eq([O.dvOk(dv[0], "done", null, null, ["Open", "Done"]), O.dvOk(dv[0], "Late", null, null, ["Open", "Done"]), O.dvOk(dv[1], 5, 1, 10), O.dvOk(dv[1], 5.5, 1, 10), O.dvOk(dv[1], 11, 1, 10), O.dvOk(dv[1], null, 1, 10)], [true, false, true, false, false, true], "which values fit");
+	var put = O.putEl('<worksheet><sheetData/><pageMargins left="1"/><tableParts/></worksheet>', "dataValidations", "<dataValidations/>");
+	eq(O.putEl(put, "sheetPr", "<sheetPr/>"), '<worksheet><sheetPr/><sheetData/><dataValidations/><pageMargins left="1"/><tableParts/></worksheet>', "parts go where Excel wants them");
+	var G = [X.parseRange("A1:A3")], ctx = { value: function (r) { return [null, "", "text"][r]; }, evalF: function (f) { return +f; } };
+	var gt = [{ type: "cellIs", op: "equal", formulas: ["0"], dxf: { b: true }, ranges: G }];
+	eq([!!O.cfFor(gt, 0, 0, ctx), !!O.cfFor(gt, 1, 0, ctx)], [true, false], "an empty cell equals 0, an empty text does not");
+	var dx = O.parseStyles('<styleSheet><dxfs count="2"><dxf><fill><patternFill patternType="solid"><fgColor rgb="FFF8CBAD"/></patternFill></fill></dxf><dxf><fill><patternFill><bgColor rgb="FFF8CBAD"/></patternFill></fill></dxf></dxfs></styleSheet>', O.DEFAULT_THEME).dxfs;
+	eq([!!dx[0].fill.fgOnly, !!dx[1].fill.fgOnly], [true, false], "a rule's fill without a background colour is known (Excel does not show it)");
+	eq(X.volatileCells({ SheetNames: ["S"], Sheets: { S: { "!data": [[{ f: "TODAY()-A1" }, { f: '"TODAY()"' }, { f: "MYTODAY(1)" }, { f: "SUM(A1)" }]] } } }), [{ si: 0, r: 0, c: 0 }], "formulas worked out on every opening");
+})();
+
 [["Undo (Ctrl+Z)", "mac", "Undo (Cmd+Z)"], ["press Ctrl+S (Cmd+S) or Save", "pc", "press Windows+S or Save"], ["Ctrl / Cmd or Alt", "mac", "Cmd or Option"], ["Hold Ctrl (Cmd) or Alt", "pc", "Hold Windows or Alt"], ["Ctrl+-", "pc", "Windows+-"], ["Ctrl+S (Cmd+S)", "", "Ctrl+S (Cmd+S)"]].forEach(function (x) { if (X.keyText(x[0], x[1]) === x[2]) pass++; else { fail++; console.log("FAIL keyText", x, X.keyText(x[0], x[1])); } });
 console.log(pass + " passed, " + fail + " failed");
 	process.exit(fail ? 1 : 0);

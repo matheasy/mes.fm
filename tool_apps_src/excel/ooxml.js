@@ -229,6 +229,8 @@
 		var va = kid(n, "vertAlign"); if (va) f.va = val(va);
 		return f;
 	}
+	// a conditional format's solid fill is its bgColor: one that only has an fgColor (written by some programs) paints nothing in Excel
+	function cfDxf(L) { if (!L || !L.fill || !L.fill.fgOnly) return L || null; var o = Object.assign({}, L); delete o.fill; return o; }
 	function parseFill(n, theme, indexed, dxf) {
 		if (!n) return null;
 		var p = kid(n, "patternFill");
@@ -236,7 +238,7 @@
 			var pt = p.a.patternType || (dxf ? "solid" : "none");
 			if (pt === "none") return null;
 			var fg = color(kid(p, "fgColor"), theme, indexed), bg = color(kid(p, "bgColor"), theme, indexed);
-			if (dxf && pt === "solid") return bg || fg ? { c: bg || fg } : null;
+			if (dxf && pt === "solid") return bg ? { c: bg } : fg ? { c: fg, fgOnly: true } : null;
 			if (pt === "solid") return fg ? { c: fg } : (bg ? { c: bg } : null);
 			if (pt === "gray125" || pt === "gray0625") return dxf ? null : { c: fg || "D9D9D9", pat: pt };
 			return { c: fg || bg || "D9D9D9", pat: pt };
@@ -457,7 +459,7 @@
 
 	/* ---------- sheet XML (sheetData scanned with regular expressions) ---------- */
 	function parseSheet(s, styles) {
-		var out = { pane: null, view: {}, cols: [], rowsHidden: [], rowXf: {}, cells: [], cf: [], cfRaw: [], tableRids: [], drawingRid: null, tabColor: null, defaultRowHeight: 15, merges: [] };
+		var out = { keep: {}, dvRaw: [], extRaw: [], pane: null, view: {}, cols: [], rowsHidden: [], rowXf: {}, cells: [], cf: [], cfRaw: [], tableRids: [], drawingRid: null, tabColor: null, defaultRowHeight: 15, merges: [] };
 		var i0 = s.indexOf("<sheetData"), i1 = s.indexOf("</sheetData>");
 		var selfClose = i0 >= 0 && i1 < 0;
 		var head, tail, body = "";
@@ -468,7 +470,7 @@
 		var tc = path(hx, "sheetPr", "tabColor"); if (tc) out.tabColor = color(tc, styles && styles.theme, styles && styles.indexed);
 		var sv = path(hx, "sheetViews", "sheetView");
 		if (sv) {
-			out.view = { showGridLines: sv.a.showGridLines !== "0" && sv.a.showGridLines !== "false", rtl: on(sv.a.rightToLeft), zoom: +(sv.a.zoomScale || 100), tabSelected: on(sv.a.tabSelected) };
+			out.view = { showGridLines: sv.a.showGridLines !== "0" && sv.a.showGridLines !== "false", rtl: on(sv.a.rightToLeft), zoom: +(sv.a.zoomScale || 100), ownZoom: +(sv.a.zoomScale || 0) || null, tabSelected: on(sv.a.tabSelected) };
 			var pn = kid(sv, "pane");
 			if (pn && (pn.a.state === "frozen" || pn.a.state === "frozenSplit")) out.pane = { r: Math.round(+(pn.a.ySplit || 0)), c: Math.round(+(pn.a.xSplit || 0)), top: pn.a.topLeftCell || "" };
 		}
@@ -499,6 +501,12 @@
 		// extLst of its own (the link to that newer data bar), so cut at the first extLst after the last block, not at the first one
 		var lastCf = tail.lastIndexOf("</conditionalFormatting>"), extAt = tail.indexOf("<extLst>", lastCf < 0 ? 0 : lastCf);
 		var tailNoExt = extAt >= 0 ? tail.slice(0, extAt) : tail;
+		// what this page does not show but must not lose when it saves: page setup, protection, tab colour, outline settings, page
+		// breaks (keep), the rules for what a cell may hold (dvRaw) and the newer Excel features (extRaw, one string per <ext>)
+		var rootTag = (/<worksheet\b[^>]*>/.exec(head) || [""])[0];
+		KEEP.forEach(function (t) { var e = rawEl(HEAD_KEEP[t] ? head : tailNoExt, t); if (e) out.keep[t] = tidyRaw(e, rootTag); });
+		var dvr = rawEl(tailNoExt, "dataValidations"); if (dvr) out.dvRaw = (dvr.match(/<dataValidation\b[^>]*\/>|<dataValidation\b[^>]*>[\s\S]*?<\/dataValidation>/g) || []).map(function (e) { return tidyRaw(e, rootTag); });
+		if (extAt >= 0) out.extRaw = (tail.slice(extAt).match(/<ext\b[^>]*>[\s\S]*?<\/ext>/g) || []).filter(function (e) { return !/\sr:id=/.test(e); }).map(function (e) { return tidyRaw(e, rootTag); }).filter(Boolean);
 		while ((cm = cfRe.exec(tailNoExt))) out.cfRaw.push(cm[0].replace(/<(?:\w+:)?extLst>[\s\S]*?<\/(?:\w+:)?extLst>/g, ""));
 		kids(tx, "conditionalFormatting").forEach(function (cf) {
 			var ranges = sqref(cf.a.sqref);
@@ -508,8 +516,76 @@
 		kids(kid(tx, "tableParts"), "tablePart").forEach(function (t) { out.tableRids.push(att(t, "id")); });
 		return out;
 	}
+	/* ---------- parts of a sheet kept as they were ---------- */
+	var HEAD_KEEP = { sheetPr: 1, sheetFormatPr: 1 };
+	var KEEP = ["sheetPr", "sheetFormatPr", "sheetProtection", "protectedRanges", "phoneticPr", "printOptions", "pageMargins", "pageSetup", "headerFooter", "rowBreaks", "colBreaks", "ignoredErrors"];
+	var SHEET_ORDER = ["sheetPr", "dimension", "sheetViews", "sheetFormatPr", "cols", "sheetData", "sheetCalcPr", "sheetProtection", "protectedRanges", "scenarios", "autoFilter", "sortState", "dataConsolidate", "customSheetViews", "mergeCells", "phoneticPr", "conditionalFormatting", "dataValidations", "hyperlinks", "printOptions", "pageMargins", "pageSetup", "headerFooter", "rowBreaks", "colBreaks", "customProperties", "cellWatches", "ignoredErrors", "smartTags", "drawing", "legacyDrawing", "legacyDrawingHF", "picture", "oleObjects", "controls", "webPublishItems", "tableParts", "extLst"];
+	function elRe(t) { return new RegExp("<" + t + "(?:\\s[^>]*)?\\/>|<" + t + "(?:\\s[^>]*)?>[\\s\\S]*?<\\/" + t + ">"); }
+	function rawEl(s, t) { var m = elRe(t).exec(s); return m ? m[0] : null; }
+	// a piece of XML that can stand in another file: no revision ids, no link to a part that is not copied, and every prefix it uses
+	// declared on it (Excel declares some on <worksheet>); "" when a prefix is not known
+	function tidyRaw(e, rootTag) {
+		e = e.replace(/\s(?:xr\d*:\w+|x14ac:\w+|r:id)="[^"]*"/g, "");
+		var used = {}, re = /<\/?(\w+):|\s(\w+):\w+=/g, m, add = "";
+		while ((m = re.exec(e))) { var p = m[1] || m[2]; if (p !== "xmlns" && p !== "xml") used[p] = 1; }
+		for (var k in used) {
+			if (e.slice(0, e.indexOf(">")).indexOf("xmlns:" + k + "=") >= 0) continue;
+			var d = new RegExp("\\sxmlns:" + k + '="[^"]*"').exec(rootTag);
+			if (d) add += d[0]; else if (e.indexOf("xmlns:" + k + "=") < 0) return "";
+		}
+		return add ? e.replace(/^<[\w:]+/, function (t) { return t + add; }) : e;
+	}
+	// put <t> at its place in the sheet (the schema fixes the order), instead of the one SheetJS wrote
+	function putEl(s, t, raw) {
+		var i0 = s.indexOf("<sheetData"), body = "", h = s, tl = "";
+		if (i0 >= 0) { var i1 = s.indexOf("</sheetData>"); i1 = i1 < 0 ? s.indexOf(">", i0) + 1 : i1 + 12; h = s.slice(0, i0); body = s.slice(i0, i1); tl = s.slice(i1); }
+		h = h.replace(elRe(t), ""); tl = tl.replace(elRe(t), "");
+		if (!raw) return h + body + tl;
+		var after = SHEET_ORDER.slice(SHEET_ORDER.indexOf(t) + 1), inHead = SHEET_ORDER.indexOf(t) < SHEET_ORDER.indexOf("sheetData"), part = inHead ? h : tl, best = -1;
+		after.forEach(function (a) { var m = new RegExp("<" + a + "[\\s/>]").exec(part); if (m && (best < 0 || m.index < best)) best = m.index; });
+		if (best < 0) best = inHead ? part.length : part.lastIndexOf("</worksheet>");
+		part = part.slice(0, best) + raw + part.slice(best);
+		return inHead ? part + body + tl : h + body + part;
+	}
+	/* ---------- data validation: which values a cell takes (drop-down lists, number / date limits), old and new (x14) form ---------- */
+	function parseDv(dvRaw, extRaw) {
+		var items = (dvRaw || []).slice();
+		(extRaw || []).forEach(function (e) { items = items.concat(e.match(/<x14:dataValidation\b[^>]*>[\s\S]*?<\/x14:dataValidation>/g) || []); });
+		return items.map(function (s) {
+			var n = kid(xml("<r>" + s + "</r>"), "dataValidation"); if (!n) return null;
+			var a = n.a, f = function (k) { var e = kid(n, k), i = e && kid(e, "f"); return e ? (i ? i.t : e.t).trim() : null; }, sq = a.sqref || (kid(n, "sqref") || { t: "" }).t;
+			return { type: a.type || "none", op: a.operator || "between", ranges: sqref(sq), f1: f("formula1"), f2: f("formula2"), blank: on(a.allowBlank), arrow: !on(a.showDropDown), err: on(a.showErrorMessage), style: a.errorStyle || "stop", errTitle: a.errorTitle || "", errText: a.error || "", tip: on(a.showInputMessage), tipTitle: a.promptTitle || "", tipText: a.prompt || "" };
+		}).filter(function (r) { return r && r.ranges.length; });
+	}
+	// change the ranges (fnRange: "A1:B2" -> "A1:B3" or null = gone) and the formulas (fnF) in those raw rules; a rule left with no cell goes
+	function mapRules(list, fnRange, fnF) {
+		var un = function (t) { return String(t).replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&"); };
+		var one = function (raw) {
+			var gone = false, rg = function (m, a, v, b) { if (!fnRange) return m; var l = v.trim().split(/\s+/).map(fnRange).filter(Boolean); if (!l.length) gone = true; return a + l.join(" ") + b; };
+			raw = raw.replace(/(\ssqref=")([^"]*)(")/, rg).replace(/(<xm:sqref>)([^<]*)(<\/xm:sqref>)/, rg);
+			if (fnF) raw = raw.replace(/(<(?:formula1|formula2|xm:f)>)([^<]*)(<)/g, function (m, a, f, b) { return a + escX(fnF(un(f))) + b; });
+			return gone ? "" : raw;
+		};
+		return list.map(function (e) {
+			if (!/^<ext\b/.test(e)) return one(e);
+			var n = 0, out = e.replace(/<(x14:dataValidation|x14:conditionalFormatting|x14:sparkline)(?=[\s>])[^>]*>[\s\S]*?<\/\1>/g, function (m) { var r = one(m); if (r) n++; return r; });
+			if (out === e) return e;
+			return n ? out.replace(/(<x14:dataValidations\b[^>]*?\scount=")\d+/, function (m, a) { return a + n; }) : "";
+		}).filter(Boolean);
+	}
+	function listItems(f) { return /^".*"$/.test(f || "") ? f.slice(1, -1).replace(/""/g, '"').split(",").map(function (x) { return x.trim(); }) : null; }
+	// does the value v (number, text, true / false, null = empty) fit rule R? a, b: its limits worked out; items: the list's texts
+	function dvOk(R, v, a, b, items) {
+		if (v == null || v === "") return true;
+		if (R.type === "none" || R.type === "custom") return true;
+		if (R.type === "list") { if (!items) return true; var t = String(v).trim().toLowerCase(); return items.some(function (x) { return String(x).trim().toLowerCase() === t; }); }
+		var x = R.type === "textLength" ? String(v).length : v;
+		if (typeof x !== "number" || (R.type === "whole" && x % 1)) return false;
+		if (typeof a !== "number" || ((R.op === "between" || R.op === "notBetween") && typeof b !== "number")) return true;
+		return { between: x >= a && x <= b, notBetween: x < a || x > b, equal: x === a, notEqual: x !== a, greaterThan: x > a, lessThan: x < a, greaterThanOrEqual: x >= a, lessThanOrEqual: x <= a }[R.op] !== false;
+	}
 	function parseRule(n, styles) {
-		var a = n.a, r = { type: a.type, priority: +(a.priority || 0), stop: on(a.stopIfTrue), op: a.operator, text: a.text, dxf: a.dxfId != null && styles ? styles.dxfs[+a.dxfId] || null : null,
+		var a = n.a, r = { type: a.type, priority: +(a.priority || 0), stop: on(a.stopIfTrue), op: a.operator, text: a.text, dxf: a.dxfId != null && styles ? cfDxf(styles.dxfs[+a.dxfId]) : null,
 			formulas: kids(n, "formula").map(function (f) { return f.t; }), rank: +(a.rank || 10), percent: on(a.percent), bottom: on(a.bottom), above: a.aboveAverage !== "0", equal: on(a.equalAverage), stdDev: +(a.stdDev || 0) };
 		var th = styles && styles.theme;
 		var cs = kid(n, "colorScale");
@@ -651,6 +727,8 @@
 			for (var k in wrel) { if (wrel[k].type === "theme") themeT = wrel[k].target; if (wrel[k].type === "styles") stylesT = wrel[k].target; }
 			model.themePart = themeT; model.stylesPart = stylesT;
 			kids(kid(wx, "sheets"), "sheet").forEach(function (s) { var rel = wrel[att(s, "id")]; model.sheets.push({ name: s.a.name, state: s.a.state || "visible", part: rel ? rel.target : null }); });
+			var wk = {}; ["workbookProtection", "bookViews", "calcPr"].forEach(function (t) { var e = rawEl(r[0] || "", t); if (e) wk[t] = tidyRaw(e, ""); }); model.wbKeep = wk;
+			var bv = kid(kid(wx, "bookViews"), "workbookView"); model.activeTab = bv ? +(bv.a.activeTab || 0) : 0;
 			model.pivotCaches = kids(kid(wx, "pivotCaches"), "pivotCache").map(function (p) { var rel = wrel[att(p, "id")]; return { cacheId: +p.a.cacheId, part: rel ? rel.target : null }; });
 			return Promise.all([themeT ? T(themeT) : null, stylesT ? T(stylesT) : null]);
 		}).then(function (r) {
@@ -718,17 +796,18 @@
 		if (L.b) css += "font-weight:700;";
 		if (L.i) css += "font-style:italic;";
 		if (L.u || L.s) css += "text-decoration:" + (L.u ? "underline " : "") + (L.s ? "line-through" : "") + ";";
-		if (L.sz && L.sz !== 11) css += "font-size:calc(" + Math.max(7, Math.min(64, L.sz * 96 / 72 * 0.92)).toFixed(1) + "px * var(--xl-z, 1));";
-		if (L.font && !/^(Calibri|Aptos( Narrow)?|Arial)$/i.test(L.font)) css += "font-family:'" + L.font.replace(/'/g, "") + "',Calibri,Carlito,sans-serif;";
+		if (L.sz && L.sz !== 11) css += "font-size:calc(" + Math.max(7, Math.min(64, L.sz * 96 / 72 * 0.968)).toFixed(1) + "px * var(--xl-z, 1));";
+		if (L.font && !/^(Calibri|Aptos( Narrow)?)$/i.test(L.font)) css += "font-family:'" + L.font.replace(/'/g, "") + "',Calibri,Carlito,'MES Calibri',sans-serif;";
 		if (L.ha) { var ha = { center: "center", centerContinuous: "center", right: "right", left: "left", justify: "justify", distributed: "center", fill: "left" }[L.ha]; if (ha) css += "text-align:" + ha + ";"; }
 		if (L.indent) css += "padding-left:" + (4 + L.indent * 9) + "px;";
 		if (L.bd) {
 			var sh = [], b = L.bd, col = function (e) { var c = e.c || "000000"; if (dark && !fill && luminance(c) < 0.05) c = "9AA59E"; return "#" + c; };
-			if (b.l) sh.push("inset " + b.l.w + "px 0 0 0 " + col(b.l));
+			// the left / top line lies on the neighbour's last pixel, where its own right / bottom line is: two touching cells show one line
+			if (b.l) sh.push("-" + b.l.w + "px 0 0 0 " + col(b.l));
 			if (b.r) sh.push("inset -" + b.r.w + "px 0 0 0 " + col(b.r));
-			if (b.t) sh.push("inset 0 " + b.t.w + "px 0 0 " + col(b.t));
+			if (b.t) sh.push("0 -" + b.t.w + "px 0 0 " + col(b.t));
 			if (b.b) sh.push("inset 0 -" + b.b.w + "px 0 0 " + col(b.b));
-			if (sh.length) css += "box-shadow:" + sh.join(",") + ";";
+			if (sh.length) css += "box-shadow:" + sh.join(",") + ";" + (b.l || b.t ? "z-index:1;" : "");
 		}
 		return { css: css, sz: L.sz || 11, b: !!L.b, fill: !!fill, ha: L.ha || null, wrap: !!L.wrap, va: L.vaAlign || null, shadow: !!(L.bd && (L.bd.l || L.bd.r || L.bd.t || L.bd.b)) };
 	}
@@ -776,8 +855,8 @@
 			switch (R.type) {
 				case "cellIs": {
 					var a = ctx.evalF(R.formulas[0], r - g.s.r, c - g.s.c, g), b = R.formulas[1] != null ? ctx.evalF(R.formulas[1], r - g.s.r, c - g.s.c, g) : null;
-					if (v == null || v === "") v = isNum(a) ? 0 : "";
-					var cmp = function (x, y) { if (typeof x === "string" || typeof y === "string") { x = String(x).toLowerCase(); y = String(y == null ? "" : y).toLowerCase(); } return x < y ? -1 : x > y ? 1 : 0; };
+					if (v == null) v = isNum(a) ? 0 : "";   // an empty cell counts as 0; a formula's "" is text, and text is above any number
+					var cmp = function (x, y) { if (typeof x === "string" && isNum(y)) return 1; if (isNum(x) && typeof y === "string") return -1; if (typeof x === "string" || typeof y === "string") { x = String(x).toLowerCase(); y = String(y == null ? "" : y).toLowerCase(); } return x < y ? -1 : x > y ? 1 : 0; };
 					var k = cmp(v, a);
 					hit = { equal: k === 0, notEqual: k !== 0, greaterThan: k > 0, greaterThanOrEqual: k >= 0, lessThan: k < 0, lessThanOrEqual: k <= 0,
 						between: b != null && cmp(v, Math.min(a, b)) >= 0 && cmp(v, Math.max(a, b)) <= 0, notBetween: b != null && (cmp(v, Math.min(a, b)) < 0 || cmp(v, Math.max(a, b)) > 0) }[R.op] || false;
@@ -1364,6 +1443,28 @@
 		// anything else that holds a reference (multi-level categories, error bars, newer chart kinds); \u0001 marks the ones done above
 		return x.replace(/(<(?:\w+:)?f(?:\s[^>]*)?>)(\u0001?)([^<]*)(<\/(?:\w+:)?f>)/g, function (m, a, done, f, b) { return a + (done ? f : escX(fix(unesc(f)))) + b; });
 	}
+	// the default format of whole columns: SheetJS does not write it, so a cell typed later in an empty part of the column lost it
+	function colStyles(s, cols) {
+		var st = (cols || []).filter(function (c) { return c.style; }); if (!st.length) return s;
+		var rows = [], m, re = /<col\b([^>]*)\/>/g, old = rawEl(s, "cols") || "";
+		while ((m = re.exec(old))) { var a = m[1], mn = +(/\bmin="(\d+)"/.exec(a) || [])[1], mx = +(/\bmax="(\d+)"/.exec(a) || [])[1]; rows.push({ mn: mn, mx: mx, a: a.replace(/\s(?:min|max|style)="[^"]*"/g, "") }); }
+		var out = [], at = function (i) { for (var k = 0; k < st.length; k++) if (i >= st[k].min + 1 && i <= st[k].max + 1) return st[k]; return null; };
+		var cuts = {}; rows.forEach(function (r) { cuts[r.mn] = cuts[r.mx + 1] = 1; }); st.forEach(function (c) { cuts[c.min + 1] = cuts[c.max + 2] = 1; });
+		var pts = Object.keys(cuts).map(Number).sort(function (a, b) { return a - b; });
+		for (var i = 0; i + 1 < pts.length; i++) {
+			var p = pts[i], q = pts[i + 1] - 1, r = rows.filter(function (x) { return p >= x.mn && p <= x.mx; })[0], c = at(p); if (!r && !c) continue;
+			out.push('<col min="' + p + '" max="' + q + '"' + (c ? ' style="' + c.style + '"' : "") + (r ? r.a : ' width="' + (c.width || 9.140625) + '"' + (c.hidden ? ' hidden="1"' : "")) + "/>");
+		}
+		return putEl(s, "cols", "<cols>" + out.join("") + "</cols>");
+	}
+	function shiftBreaks(raw, axis, shifts) {
+		(shifts || []).forEach(function (o) {
+			if (o.axis !== axis) return;
+			raw = raw.replace(/<brk\b[^>]*?\bid="(\d+)"[^>]*?(?:\/>|>\s*<\/brk>)/g, function (m, id) { id = +id; if (o.n < 0 && id > o.at && id <= o.at - o.n) return ""; return id > o.at ? m.replace(/\bid="\d+"/, 'id="' + (id + o.n) + '"') : m; });
+		});
+		var n = (raw.match(/<brk\b/g) || []).length, man = (raw.match(/<brk\b[^>]*\bman="1"/g) || []).length;
+		return n ? raw.replace(/\scount="\d+"/, ' count="' + n + '"').replace(/\smanualBreakCount="\d+"/, ' manualBreakCount="' + man + '"') : "";
+	}
 	function graft(outU8, model, info, inflate, deflate) {
 		var z = unzip(outU8), files = {}, order = z.order.slice();
 		var T = function (n) { return entryText(z, n, inflate); };
@@ -1402,6 +1503,14 @@
 					if (/<sheetViews>[\s\S]*?<\/sheetViews>|<sheetViews\/>/.test(s)) s = s.replace(/<sheetViews>[\s\S]*?<\/sheetViews>|<sheetViews\/>/, sv);
 					else s = s.replace(/(<sheetFormatPr|<cols|<sheetData)/, sv + "$1");
 					var sm = si.model;
+					s = s.replace(/<cols>[\s\S]*?<\/cols>/, function (m) { return m.replace(/\slevel="\d+"/g, ""); });   // SheetJS writes this next to outlineLevel; it is not in the format
+					if (si.rich) s = s.replace(/<c r="([A-Z]+\d+)"([^>]*?)\s+t="(?:str|s|inlineStr)"([^>]*)>[\s\S]*?<\/c>/g, function (m, a, x1, x2) { var h = si.rich[a]; return h ? '<c r="' + a + '"' + x1 + x2 + ' t="inlineStr"><is>' + h + "</is></c>" : m; });
+					if (sm && model) {
+						if (!(si.shifts || []).some(function (o) { return o.axis === "c"; })) s = colStyles(s, sm.cols);
+						KEEP.forEach(function (t) { var raw = sm.keep && sm.keep[t]; if (raw) s = putEl(s, t, /Breaks$/.test(t) ? shiftBreaks(raw, t === "rowBreaks" ? "r" : "c", si.shifts) : raw); });
+						if (sm.dvRaw && sm.dvRaw.length) s = putEl(s, "dataValidations", '<dataValidations count="' + sm.dvRaw.length + '">' + sm.dvRaw.join("") + "</dataValidations>");
+						if (sm.extRaw && sm.extRaw.length) s = putEl(s, "extLst", "<extLst>" + sm.extRaw.join("") + "</extLst>");
+					}
 					var sOk = si.structOk != null ? si.structOk : info.structOk, rOk = si.rowsOk != null ? si.rowsOk : info.rowsOk != null ? info.rowsOk : info.structOk;
 					if (sm && model && (sOk || rOk)) {
 						if (rOk && sm.cfRaw && sm.cfRaw.length) { s = insertBefore(s, AFTER_CF, sm.cfRaw.join("")); report.cf += sm.cfRaw.length; }
@@ -1493,6 +1602,12 @@
 				var pcs = info.pivotCaches || [];
 				return Promise.all([T(W.wbPart), T(wbRelsP)]).then(function (x) {
 					var wx = x[0], rr = x[1] || '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"></Relationships>', add = [];
+					// the window, the password on the structure and the calculation settings of the file
+					var wk = model && model.wbKeep || {};
+					if (!/<bookViews/.test(wx)) wx = wx.replace(/<sheets\b/, function (m) { return (wk.bookViews || "<bookViews><workbookView/></bookViews>") + m; });
+					else if (wk.bookViews) wx = wx.replace(elRe("bookViews"), function () { return wk.bookViews; });
+					if (wk.workbookProtection && !/<workbookProtection/.test(wx)) wx = wx.replace(/<bookViews\b/, function (m) { return wk.workbookProtection + m; });
+					if (wk.calcPr && !/<calcPr/.test(wx)) wx = wx.replace(/<definedNames\b[\s\S]*?<\/definedNames>|<\/sheets>(?![\s\S]*<definedNames)/, function (m) { return m + wk.calcPr; });
 					// the active tab = the sheet marked selected (else Excel opens with two sheets grouped)
 					if (info.active != null) wx = wx.replace(/<workbookView\b[^>]*?\/?>/, function (m) {
 						var a = +info.active; m = m.replace(/\sactiveTab="\d+"/, "").replace(/<workbookView\b/, '<workbookView activeTab="' + a + '"');
@@ -1533,6 +1648,7 @@
 		BUILTIN_FMT: BUILTIN_FMT, parseStyles: parseStyles, builtinTableStyle: builtinTableStyle, tableLook: tableLook, tableElements: tableElements, parseTable: parseTable,
 		parseRange: parseRange, sqref: sqref, parseRefs: parseRefs, shiftFormula: shiftFormula, colName: colName, colIndex: colIndex,
 		parseSheet: parseSheet, parseDrawing: parseDrawing, parseChart: parseChart, readPackage: readPackage,
+		parseDv: parseDv, mapRules: mapRules, listItems: listItems, dvOk: dvOk, putEl: putEl,
 		mergeLook: mergeLook, lookCss: lookCss, ruleStats: ruleStats, cfFor: cfFor, seriesColor: seriesColor, nice: nice, chartSvg: chartSvg, patchChartXml: patchChartXml, chartTree: function (x) { return parseChart(x, null); }, fixChartRefs: fixChartRefs,
 		addStubCells: addStubCells, paneXml: paneXml, sheetViewsXml: sheetViewsXml, stylesWithXfs: stylesWithXfs, stylesAdd: stylesAdd, countOf: countOf, rawList: rawList, rawXfs: rawXfs, escX: escX, maxFmtId: maxFmtId, graft: graft, TS: TS, escName: escName, unescName: unescName
 	};

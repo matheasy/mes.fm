@@ -64,7 +64,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `electromagnetic-fields-simulator.md`: Electromagnetic Fields Simulator; Magnets tab + Magnetic Isopotentials page
 - `email.md`: MES Mail
 - `enigma.md`: Enigma Machine
-- `excel.md`: Chart panel, several table columns, one-line toolbar, zoom at the poin; A tap on a cell also focuses the sheet; Spreadsheet editor: Excel-like entry, clipboard, fill, tables, charts; Spreadsheet editor round 2; Spreadsheet editor: pivot tables; Spreadsheet editor round 4; Spreadsheet editor: passwor...
+- `excel.md`: Files from Excel come back whole, and look the same; Chart panel, several table columns, one-line toolbar, zoom at the poin; A tap on a cell also focuses the sheet; Spreadsheet editor: Excel-like entry, clipboard, fill, tables, charts; Spreadsheet editor round 2; Spreadsheet editor: pivot tables; Sp...
 - `expense-splitter.md`: MES Expense Splitter
 - `eyes-mes-fm.md`: eyes.mes.fm
 - `fav.md`: MES Favourites
