@@ -49,7 +49,9 @@
 			var f = sheetRef(ref.sheet || sheet, ref.g);
 			return "<c:" + tag + "><c:" + (num ? "numRef" : "strRef") + "><c:f>" + esc(f) + "</c:f></c:" + (num ? "numRef" : "strRef") + "></c:" + tag + ">";
 		}
-		function chartXml(m) {
+		// the Format chart choices of a chart made here travel in m.fmt (ooxml.js patchChartXml)
+		function chartXml(m) { var x = chartXml0(m); return m.fmt && O.patchChartXml ? O.patchChartXml(x, m.fmt) : x; }
+		function chartXml0(m) {
 			var t = m.type, kind = t === "column" || t === "bar" ? "barChart" : t === "line" ? "lineChart" : t === "area" ? "areaChart" : t === "pie" ? "pieChart" : t === "doughnut" ? "doughnutChart" : "scatterChart";
 			var round = t === "pie" || t === "doughnut", sc = t === "scatter", ax1 = 50010, ax2 = 50020;
 			var ser = m.series.map(function (s, i) {

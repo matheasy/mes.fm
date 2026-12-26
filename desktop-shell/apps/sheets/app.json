@@ -1,5 +1,5 @@
 {
- "id": "sheets", "appId": "fm.mes.sheets", "name": "MES Sheets", "file": "MES-Sheets", "version": "1.0.1", "web": "https://mes.fm/excel",
+ "id": "sheets", "appId": "fm.mes.sheets", "name": "MES Sheets", "file": "MES-Sheets", "version": "1.0.2", "web": "https://mes.fm/excel",
  "desc": "Open, edit and save Excel, OpenDocument and CSV spreadsheets, offline.",
  "category": "public.app-category.productivity", "msIdentity": "MathEasySolutions.MESSheets",
  "plural": "spreadsheets", "docs": "tabs", "defExt": "xlsx", "writes": ["xlsx", "xlsm", "ods", "csv", "tsv"], "anyFile": false,
@@ -15,11 +15,11 @@
  "menu": {
   "selectAll": true,
   "edit": [{"label": "Find Next", "cmd": "find-next", "key": "CmdOrCtrl+G"}, {"label": "Find Previous", "cmd": "find-prev", "key": "CmdOrCtrl+Shift+G"}, "-", {"label": "Paste Values Only", "cmd": "paste-values", "key": "CmdOrCtrl+Shift+V"}, {"label": "Clear Contents", "cmd": "clear"}, {"label": "Fill Down", "cmd": "fill-down"}, {"label": "Fill Right", "cmd": "fill-right"}],
-  "view": [{"label": "Freeze Top Row", "cmd": "freeze-top"}, {"label": "Freeze at the Selected Cell", "cmd": "freeze-cell"}, {"label": "Unfreeze", "cmd": "freeze-none"}],
+  "view": [{"label": "Freeze Top Row", "cmd": "freeze-top"}, {"label": "Freeze at the Selected Cell", "cmd": "freeze-cell"}, {"label": "Unfreeze", "cmd": "freeze-none"}, "-", {"label": "All Tools", "cmd": "tools-all"}, {"label": "One Line of Tools", "cmd": "tools-one"}, {"label": "Hide Tools", "cmd": "tools-none"}],
   "file": [{"label": "Save as PDF…", "cmd": "pdf"}, {"label": "Export", "menu": [{"label": "Excel Workbook (.xlsx)…", "cmd": "xlsx"}, {"label": "OpenDocument (.ods)…", "cmd": "ods"}, {"label": "This Sheet as CSV…", "cmd": "csv"}, {"label": "This Sheet, Tab Separated (.tsv)…", "cmd": "tsv"}]}, "-", {"label": "Version History…", "cmd": "versions"}, {"label": "Password…", "cmd": "password"}],
   "more": [
    {"label": "Insert", "items": [{"label": "Row Above", "cmd": "row-above"}, {"label": "Row Below", "cmd": "row-below"}, {"label": "Column Left", "cmd": "col-left"}, {"label": "Column Right", "cmd": "col-right"}, {"label": "Sheet", "cmd": "sheet-add"}, "-", {"label": "Table", "cmd": "table"}, {"label": "PivotTable", "cmd": "pivot"}, {"label": "Chart", "menu": [{"label": "Column", "cmd": "chart-column"}, {"label": "Bar", "cmd": "chart-bar"}, {"label": "Line", "cmd": "chart-line"}, {"label": "Pie", "cmd": "chart-pie"}, {"label": "Scatter", "cmd": "chart-scatter"}, {"label": "Area", "cmd": "chart-area"}]}, "-", {"label": "Delete Selected Rows", "cmd": "row-del"}, {"label": "Delete Selected Columns", "cmd": "col-del"}]},
-   {"label": "Format", "items": [{"label": "Bold", "cmd": "bold", "key": "CmdOrCtrl+B"}, {"label": "Italic", "cmd": "italic", "key": "CmdOrCtrl+I"}, {"label": "Underline", "cmd": "underline", "key": "CmdOrCtrl+U"}, {"label": "Strikethrough", "cmd": "strike"}, "-", {"label": "AutoFit Row Height", "cmd": "fit-rows"}, {"label": "AutoFit Column Width", "cmd": "fit-cols"}, {"label": "Clear Formats", "cmd": "clear-formats"}]}
+   {"label": "Format", "items": [{"label": "Bold", "cmd": "bold", "key": "CmdOrCtrl+B"}, {"label": "Italic", "cmd": "italic", "key": "CmdOrCtrl+I"}, {"label": "Underline", "cmd": "underline", "key": "CmdOrCtrl+U"}, {"label": "Strikethrough", "cmd": "strike"}, "-", {"label": "AutoFit Row Height", "cmd": "fit-rows"}, {"label": "AutoFit Column Width", "cmd": "fit-cols"}, {"label": "Clear Formats", "cmd": "clear-formats"}, "-", {"label": "Chart…", "cmd": "format-chart"}]}
   ]
  }
 }

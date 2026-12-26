@@ -27,6 +27,6 @@ JS = [
 ]
 CSS = """
 #xl .xl-app{position:fixed;inset:0;border-radius:0}
-#xl-theme,#xl-pv,#xl-recent,.xl-remember,#xl .xl-ftab-ln{display:none!important}
+#xl-pv,.xl-recent-s,.xl-remember,#xl .xl-ftab-ln{display:none!important}
 #xl-print{white-space:nowrap}
 """

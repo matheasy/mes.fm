@@ -1,14 +1,17 @@
 	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
 	<div class="tu xl" id="xl">
 		<div class="xl-app" id="xl-app">
+			<div class="xl-tools" id="xl-tools">
 			<div class="xl-top">
 				<button type="button" class="xl-btn xl-btn--primary" id="xl-open" title="Open a spreadsheet (Ctrl+O)">Open</button>
 				<button type="button" class="xl-btn" id="xl-new" title="Start a new blank spreadsheet">New</button>
+				<div class="xl-dd"><button type="button" class="xl-btn" id="xl-recbtn" aria-haspopup="true" aria-expanded="false" title="Files you opened before">Recent &#9662;</button><div class="xl-menu xl-recmenu" id="xl-recmenu" hidden></div></div>
 				<input type="file" id="xl-input" multiple accept=".xlsx,.xlsm,.xltx,.xltm,.xlsb,.xls,.ods,.fods,.csv,.tsv,.tab,.txt,.numbers,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,application/vnd.oasis.opendocument.spreadsheet,text/csv,text/tab-separated-values" hidden>
 				<button type="button" class="xl-asw" id="xl-autosave" role="switch" aria-checked="false" title="AutoSave: keep this spreadsheet saved to its file by itself, like Excel's AutoSave"><span class="xl-asw-t">AutoSave</span><span class="xl-asw-k" aria-hidden="true"><span></span></span></button>
 				<span class="xl-fname" id="xl-fname" title="">No file open</span>
 				<div class="xl-ftabs" id="xl-ftabs" role="tablist" aria-label="Open spreadsheets" hidden></div>
 				<span class="xl-grow"></span>
+				<button type="button" class="xl-btn" id="xl-findtool" title="Find a tool or setting (Ctrl+K)">&#128269;&#xFE0E; <span class="xl-lbl">Find a tool</span></button>
 				<span class="xl-pv" id="xl-pv"></span>
 				<button type="button" class="xl-btn xl-theme" id="xl-theme" title="Switch between light and dark" aria-label="Switch between light and dark">&#9790;</button>
 			</div>
@@ -164,6 +167,8 @@
 				<button type="button" class="xl-ib xl-ib--txt" data-fx="clear" title="Clear formats: back to plain cells (the values stay)">&#10006;&#xFE0E; <span class="xl-lbl">Clear formats</span></button>
 				<div class="xl-menu xl-pal" id="xl-pal" hidden role="dialog" aria-label="Colours"></div>
 			</div>
+			</div>
+			<div class="xl-tgrip" id="xl-tgrip" role="slider" tabindex="0" aria-label="Toolbars: all, one line or hidden" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="2" aria-valuenow="2"><span></span><b id="xl-tgl"></b></div>
 			<div class="xl-filter" id="xl-filterbar" hidden>
 				<span class="xl-ftitle">Filter</span>
 				<select class="xl-in xl-sel" id="xl-fcol" aria-label="Column to filter"></select>

@@ -414,3 +414,74 @@ html body.dark-mode #xl .xl-c.lnk { color: #8ab4f8; }
 #xl .xl-verb { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px; }
 #xl .xl-ver .xl-grow { flex: 1; }
 #xl .xl-verf { margin-top: 12px; line-height: 1.45; }
+
+/* Format chart panel (2026-12-26): beside the sheet, on a narrow screen under the chart */
+#xl .xl-chp { position: absolute; right: 0; top: 0; bottom: 0; width: min(320px, 92%); z-index: 31; overflow: auto; background: var(--xl-panel); border-left: 1px solid var(--xl-line); box-shadow: -6px 0 18px rgba(0, 0, 0, .18); padding: 0 10px 14px; font-size: 14px; color: var(--xl-ink); box-sizing: border-box; }
+#xl .xl-chp.is-low { left: 0; width: 100%; border-left: 0; border-top: 1px solid var(--xl-line); box-shadow: 0 -6px 18px rgba(0, 0, 0, .25); }
+#xl .xl-chh { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 8px; padding: 7px 0; background: var(--xl-panel); }
+#xl .xl-chh b { font-size: 15px; }
+#xl .xl-ctip { margin: 2px 0 8px; font-size: 12.5px; color: var(--xl-mute); }
+#xl .xl-csec { border-top: 1px solid var(--xl-line); }
+#xl .xl-csec > summary { padding: 9px 2px; font-weight: 600; cursor: pointer; }
+#xl .xl-csec small, #xl .xl-cchk small { font-weight: 400; color: var(--xl-mute); }
+#xl .xl-cin { padding: 0 2px 10px; }
+#xl .xl-crow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 7px 0; }
+#xl .xl-clab { color: var(--xl-mute); font-size: 13px; }
+#xl .xl-crow > .xl-clab:first-child { flex: 1 1 86px; }
+#xl .xl-crow > select { max-width: 100%; }
+#xl .xl-crow > input[type=range] { flex: 1 1 100px; min-width: 80px; accent-color: var(--xl-acc); }
+#xl .xl-crow output { min-width: 48px; text-align: right; font-size: 13px; color: var(--xl-ink); }
+#xl .xl-chp input[type=color] { width: 42px; height: 30px; padding: 2px; border: 1px solid var(--xl-line); border-radius: 6px; background: var(--xl-bg); cursor: pointer; }
+#xl .xl-ctxt { flex: 1 1 100%; width: 100%; min-width: 0; cursor: text; }
+#xl .xl-cchk { display: flex; align-items: center; gap: 7px; padding: 4px 0; cursor: pointer; color: var(--xl-ink); font-size: 14px; font-weight: 400; margin: 0; }
+#xl .xl-cin > .xl-clab { margin: 8px 0 4px; }
+#xl .xl-cseg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--xl-line); border-radius: 7px; overflow: hidden; }
+#xl .xl-cseg button, #xl .xl-cbt { font: inherit; font-size: 13px; color: var(--xl-ink); background: var(--xl-bg); border: 0; padding: 5px 9px; cursor: pointer; min-height: 30px; }
+#xl .xl-cbt { border: 1px solid var(--xl-line); border-radius: 7px; }
+#xl .xl-cseg button:hover, #xl .xl-cbt:hover { background: var(--xl-hov); }
+#xl .xl-cseg button[aria-pressed=true], #xl .xl-cbt[aria-pressed=true] { background: var(--xl-on); box-shadow: inset 0 0 0 1px var(--xl-acc); }
+#xl .xl-csz { padding: 5px 4px; min-width: 42px; text-align: center; font-size: 13px; color: var(--xl-ink); }
+#xl .xl-cpals { display: flex; flex-wrap: wrap; gap: 6px; margin: 5px 0 8px; }
+#xl .xl-cpals button { display: inline-flex; border: 1px solid var(--xl-line); border-radius: 6px; padding: 3px; background: var(--xl-bg); cursor: pointer; }
+#xl .xl-cpals i { width: 13px; height: 18px; }
+#xl .xl-cser { border-top: 1px solid var(--xl-line); }
+#xl .xl-cser > summary { display: flex; align-items: center; gap: 8px; padding: 5px 2px; cursor: pointer; list-style: none; }
+#xl .xl-cser > summary i { flex: none; width: 16px; height: 10px; border-radius: 3px; }
+#xl .xl-cser > summary span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; }
+#xl .xl-cser > summary button { font: inherit; font-size: 13px; border: 0; background: none; color: var(--xl-ink); cursor: pointer; padding: 3px 7px; }
+#xl .xl-chart [data-part] { cursor: pointer; }
+#xl .xl-chart [data-part]:hover { filter: brightness(1.15); }
+@media (pointer: coarse) { #xl .xl-cseg button, #xl .xl-cbt { min-height: 38px; } #xl .xl-chp input, #xl .xl-chp select { font-size: 16px; } }
+
+/* toolbars: all (is-2), one line that slides sideways (is-1), hidden (is-0); the handle under them */
+#xl .xl-tools.is-0 { display: none; }
+#xl .xl-tools.is-1 { display: flex; overflow-x: auto; overflow-y: hidden; background: var(--xl-panel); scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+#xl .xl-tools.is-1::-webkit-scrollbar { display: none; }
+#xl .xl-tools.is-1 > * { flex: none; flex-wrap: nowrap; border-bottom: 0; padding: 4px 6px; }
+#xl .xl-tools.is-1 > * + * { border-left: 1px solid var(--xl-line); }
+#xl .xl-tools.is-1 .xl-grow { display: none; }
+#xl .xl-tools.is-1 .xl-fname { max-width: 150px; order: 0; flex-basis: auto; }
+#xl .xl-tools.is-1 .xl-ftabs { max-width: 260px; order: 0; flex-basis: auto; overflow-x: auto; }
+#xl .xl-tools.is-1 .xl-find { flex-basis: auto; }
+#xl .xl-tools.is-1 .xl-btn, #xl .xl-tools.is-1 .xl-ib { white-space: nowrap; min-height: 34px; }
+#xl .xl-tgrip { flex: none; height: 11px; display: flex; align-items: center; justify-content: center; gap: 8px; background: var(--xl-bg); border-bottom: 1px solid var(--xl-line); cursor: ns-resize; touch-action: none; user-select: none; -webkit-user-select: none; }
+#xl .xl-tgrip span { width: 42px; height: 4px; border-radius: 3px; background: var(--xl-mute); opacity: .55; }
+#xl .xl-tgrip:hover span, #xl .xl-tgrip:focus-visible span { opacity: 1; background: var(--xl-acc); }
+#xl .xl-tgrip b { font-size: 13px; font-weight: 600; color: var(--xl-acc); }
+#xl .xl-tgrip b:empty { display: none; }
+#xl .xl-tools.is-0 + .xl-tgrip { height: 24px; cursor: pointer; }
+@media (pointer: coarse) { #xl .xl-tgrip { height: 18px; } #xl .xl-tools.is-0 + .xl-tgrip { height: 28px; } }
+/* a phone on its side (fills the screen, little height): everything around the sheet gets thin */
+#xl .xl-app.is-lowscr .xl-status { display: none; }
+#xl .xl-app.is-lowscr .xl-fx { padding: 3px 6px; }
+#xl .xl-app.is-lowscr .xl-fx .xl-in, #xl .xl-app.is-lowscr .xl-fx .xl-ib { min-height: 30px; height: 30px; padding-top: 2px; padding-bottom: 2px; }
+#xl .xl-app.is-lowscr .xl-sheets .xl-ib, #xl .xl-app.is-lowscr .xl-sheets .xl-btn { min-height: 28px; padding-top: 2px; padding-bottom: 2px; }
+#xl .xl-app.is-lowscr .xl-empty { padding: 8px; } #xl .xl-app.is-lowscr .xl-drop { padding: 10px; } #xl .xl-app.is-lowscr .xl-drop-ic { display: none; }
+#xl .xl-recmenu { width: min(380px, 92vw); }
+#xl .xl-reclist { max-height: 46vh; overflow: auto; }
+#xl .xl-recmenu .xl-ritem { display: flex; align-items: center; }
+#xl .xl-recmenu .xl-ropen { flex: 1; min-width: 0; }
+#xl .xl-recmenu .xl-ropen b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#xl .xl-recmenu .xl-ritem .xl-link { width: auto; flex: none; font-size: 13px; }
+#xl .xl-trowcur, #xl .xl-trowcur * { cursor: e-resize !important; }
+#xl .xl-tallcur, #xl .xl-tallcur * { cursor: nwse-resize !important; }

@@ -9,11 +9,19 @@
 	function act(a) { return has(function () { X.act(a); }); }
 	function rows(k) { return has(function () { X.rows(k); }); }
 	function chart(k) { return has(function () { X.chart(k); }); }
+	/* Recent (the button and the start screen): the list of File > Open Recent */
+	window.MESXLRecent = {
+		list: function () { return MESDesk.call("recent").then(function (l) { return l.map(function (x) { return { k: x.path, n: x.name, s: x.dir }; }); }, function () { return []; }); },
+		open: function (p) { return MESDesk.call("openPath", p).catch(function () { X.toast("That file is no longer there."); }); },
+		forget: function (p) { return MESDesk.call("forgetRecent", p || ""); }
+	};
+	setTimeout(X.showRecent, 0);
 	var cmd = {
 		"new": X.newBook, find: act("find"), "find-next": has(function () { X.find(1); }), "find-prev": has(function () { X.find(-1); }),
 		undo: edit("undo", function () { X.undo(false); }), redo: edit("redo", function () { X.undo(true); }), "select-all": function () { if (inBox() || !X.wb) document.execCommand("selectAll"); else X.act("all"); },
 		"paste-values": act("pastev"), clear: act("clear"), "fill-down": act("filld"), "fill-right": act("fillr"), "clear-formats": act("fclear"), "fit-rows": act("fitr"), "fit-cols": act("fitc"),
 		"freeze-top": has(function () { X.freeze("top"); }), "freeze-cell": has(function () { X.freeze("sel"); }), "freeze-none": has(function () { X.freeze("none"); }),
+		"format-chart": has(X.formatChart), "tools-all": function () { X.toolbar(2); }, "tools-one": function () { X.toolbar(1); }, "tools-none": function () { X.toolbar(0); },
 		xlsx: has(function () { X.saveAs("xlsx"); }), ods: has(function () { X.saveAs("ods"); }), csv: has(function () { X.saveAs("csv"); }), tsv: has(function () { X.saveAs("tsv"); }), versions: has(X.versions), password: has(X.password),
 		table: has(X.table), pivot: has(X.pivot), bold: has(function () { X.fmt("b", "Bold"); }), italic: has(function () { X.fmt("i", "Italic"); }), underline: has(function () { X.fmt("u", "Underline"); }), strike: has(function () { X.fmt("s", "Strikethrough"); }),
 		"zoom-in": function () { X.zoom(1); }, "zoom-out": function () { X.zoom(-1); }, "zoom-reset": function () { X.setZoom(100); }

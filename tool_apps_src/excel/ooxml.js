@@ -570,6 +570,13 @@
 		return { f: ref && kid(ref, "f") ? kid(ref, "f").t : null, cache: pts, fmt: fc ? fc.t : null, num: src.n === "numRef" || src.n === "numLit" };
 	}
 	var CHART_TYPES = { barChart: "bar", bar3DChart: "bar", lineChart: "line", line3DChart: "line", areaChart: "area", area3DChart: "area", pieChart: "pie", pie3DChart: "pie", ofPieChart: "pie", doughnutChart: "doughnut", scatterChart: "scatter", bubbleChart: "scatter", radarChart: "radar", stockChart: "line" };
+	// a title's own size / bold / colour (its text runs, else the paragraph's default)
+	function titleStyle(t, theme) {
+		var out = txStyle(t, theme) || {}, r = path(t, "tx", "rich"), d = null, q = null;
+		walkFind(r, function (e) { if (!d && e.n === "defRPr") d = e; if (!q && e.n === "rPr") q = e; });
+		[d, q].forEach(function (e) { if (!e) return; if (e.a.b != null) out.b = on(e.a.b); if (e.a.i != null) out.i = on(e.a.i); if (e.a.sz) out.sz = +e.a.sz / 100; var sf = kid(e, "solidFill"); if (sf) { try { out.color = dmlColor(sf, theme); } catch (x) { /* ignore */ } } });
+		return out;
+	}
 	function serColor(ser, theme) {
 		var sp = kid(ser, "spPr"); if (!sp) return {};
 		var o = {}, sf = kid(sp, "solidFill"), ln = kid(sp, "ln");
@@ -586,7 +593,7 @@
 		var out = { title: null, autoDel: on(val(kid(ch, "autoTitleDeleted"))), legend: null, plots: [], axes: {}, visOnly: val(kid(ch, "plotVisOnly")) !== "0" };
 		var t = kid(ch, "title");
 		if (t) { out.title = richText(path(t, "tx", "rich")) || null; var tr = path(t, "tx", "strRef"); if (tr) out.titleRef = dataRef(path(t, "tx")); if (!out.title && !tr) out.title = ""; }
-		out.text = txStyle(x, theme); if (t) out.titleText = txStyle(t, theme);
+		out.text = txStyle(x, theme); if (t) out.titleText = titleStyle(t, theme);
 		var lg = kid(ch, "legend"); if (lg) { out.legendText = txStyle(lg, theme); var lsp = kid(lg, "spPr"); if (lsp) { var lln = kid(lsp, "ln"), lsf = kid(lsp, "solidFill"); if (lln && kid(lln, "solidFill")) out.legendBorder = dmlColor(kid(lln, "solidFill"), theme); if (lsf) out.legendFill = dmlColor(lsf, theme); } out.legend = val(kid(lg, "legendPos")) || "r"; var lml = path(lg, "layout", "manualLayout"); if (lml) { var lnum = function (k) { var e = kid(lml, k); return e ? +val(e) : null; }, ly = lnum("y"), lw2 = lnum("w"), lh = lnum("h"), lx2 = lnum("x"); if (ly != null && lw2 != null && lw2 > 0.45 && (lh == null || lh < 0.4)) out.legend = ly + (lh || 0) / 2 < 0.5 ? "t" : "b"; else if (lx2 != null && lw2 != null && lw2 < 0.45) out.legend = lx2 + lw2 / 2 < 0.5 ? "l" : "r"; } }
 		var cs = kid(x, "spPr"); if (cs) { var csf = kid(cs, "solidFill"); if (csf) out.bg = dmlColor(csf, theme); if (kid(cs, "noFill")) out.noBg = true; }
 		var pa = kid(ch, "plotArea"); if (!pa) return out;
@@ -615,10 +622,11 @@
 			}
 			if (/Ax$/.test(p.n)) {
 				var id = val(kid(p, "axId")), sc = kid(p, "scaling"), nf = kid(p, "numFmt"), at = kid(p, "title");
-				out.axes[id] = { id: id, kind: p.n.replace(/Ax$/, ""), pos: val(kid(p, "axPos")) || "b", deleted: on(val(kid(p, "delete"))), cross: val(kid(p, "crossAx")),
+				out.axes[id] = { id: id, n: Object.keys(out.axes).length, kind: p.n.replace(/Ax$/, ""), pos: val(kid(p, "axPos")) || "b", deleted: on(val(kid(p, "delete"))), cross: val(kid(p, "crossAx")),
 					min: sc && kid(sc, "min") ? +val(kid(sc, "min")) : null, max: sc && kid(sc, "max") ? +val(kid(sc, "max")) : null, rev: sc && val(kid(sc, "orientation")) === "maxMin",
 					log: sc && kid(sc, "logBase") ? +val(kid(sc, "logBase")) : null, grid: !!kid(p, "majorGridlines"), fmt: nf ? nf.a.formatCode : null, linked: nf ? on(nf.a.sourceLinked) : true,
-					title: at ? richText(path(at, "tx", "rich")) || "" : null, crosses: val(kid(p, "crosses")) || null, lbl: val(kid(p, "tickLblPos")) || "nextTo", text: txStyle(p, theme) };
+					title: at ? richText(path(at, "tx", "rich")) || "" : null, titleText: at ? titleStyle(at, theme) : null, unit: kid(p, "majorUnit") ? +val(kid(p, "majorUnit")) || null : null, skip: +(val(kid(p, "tickLblSkip")) || 0) || null, crosses: val(kid(p, "crosses")) || null, lbl: val(kid(p, "tickLblPos")) || "nextTo", text: txStyle(p, theme) };
+				if (out.axes[id].lbl === "none") out.axes[id].noLbl = true;
 			}
 		});
 		return out;
@@ -678,7 +686,7 @@
 						if (!d[0]) return;
 						var objs = parseDrawing(d[0], parseRels(d[1], drel.target));
 						return Promise.all(objs.map(function (o) {
-							if (o.type === "chart") return T(o.target).then(function (cs) { try { o.chart = cs ? parseChart(cs, model.theme) : null; o.refs = cs ? (cs.match(/<(?:\w+:)?f>[^<]*<\/(?:\w+:)?f>/g) || []).map(function (m) { return m.replace(/<[^>]+>/g, "").replace(/&apos;/g, "'").replace(/&amp;/g, "&"); }).filter(function (f, i, a) { return a.indexOf(f) === i; }).slice(0, 400) : []; } catch (e) { o.chart = null; } if (o.chart) sh.objects.push(o); });
+							if (o.type === "chart") return T(o.target).then(function (cs) { try { o.xml = cs || ""; o.chart = cs ? parseChart(cs, model.theme) : null; o.refs = cs ? (cs.match(/<(?:\w+:)?f>[^<]*<\/(?:\w+:)?f>/g) || []).map(function (m) { return m.replace(/<[^>]+>/g, "").replace(/&apos;/g, "'").replace(/&amp;/g, "&"); }).filter(function (f, i, a) { return a.indexOf(f) === i; }).slice(0, 400) : []; } catch (e) { o.chart = null; } if (o.chart) sh.objects.push(o); });
 							if (o.type === "pic") return entryBytes(z, o.target, inflate).then(function (b) { if (b) { o.bytes = b; o.mime = /\.png$/i.test(o.target) ? "image/png" : /\.gif$/i.test(o.target) ? "image/gif" : /\.svg$/i.test(o.target) ? "image/svg+xml" : /\.(jpe?g)$/i.test(o.target) ? "image/jpeg" : /\.emf$/i.test(o.target) ? "" : "image/" + (o.target.split(".").pop() || "png"); if (o.mime) sh.objects.push(o); } });
 						}));
 					})); }
@@ -832,6 +840,11 @@
 		var T = theme || DEFAULT_THEME, base = T[PALETTE_K[i % 6]], round = Math.floor(i / 6);
 		return round === 0 ? base : round === 1 ? lumMod(base, 0.6, 0) : round === 2 ? lumMod(base, 0.8, 0.2) : lumMod(base, 0.5, 0);
 	}
+	// the axis' own step ("major unit"); a step that would draw hundreds of lines is left out
+	function ownTicks(nc, ax) {
+		var u = ax.unit, a = ax.min != null ? ax.min : Math.floor(nc.lo / u + 1e-9) * u, b = ax.max != null ? ax.max : Math.ceil(nc.hi / u - 1e-9) * u; if (!(u > 0) || (b - a) / u > 200) return;
+		nc.lo = a; nc.hi = b > a ? b : a + u; nc.step = u; nc.ticks = []; for (var i = 0; a + i * u <= nc.hi + u * 1e-6; i++) nc.ticks.push(+(a + i * u).toPrecision(12));
+	}
 	function nice(lo, hi, n) {
 		if (!isFinite(lo) || !isFinite(hi)) { lo = 0; hi = 1; }
 		if (lo === hi) { if (lo === 0) hi = 1; else if (lo > 0) lo = 0; else hi = 0; }
@@ -870,7 +883,7 @@
 		o.push('<rect x="0.5" y="0.5" width="' + (W - 1) + '" height="' + (H - 1) + '" fill="' + bg + '" stroke="' + (dark ? "#3a443d" : "#d9d9d9") + '" rx="2"/>');
 		var top = 8, left = 10, right = W - 10, bottom = H - 8;
 		var title = data.title;
-		if (title) { var TT = tx(mix(ch.text, ch.titleText), Math.round(fs * 1.35), ink), tfs = TT.fs; o.push('<text x="' + W / 2 + '" y="' + (top + tfs) + '" text-anchor="middle"' + TT.a + ' fill="' + TT.fill + '">' + svgEsc(clipText(title, Math.floor(W / TT.cw))) + "</text>"); top += tfs + 8; }
+		if (title) { var TT = tx(mix(ch.text, ch.titleText), Math.round(fs * 1.35), ink), tfs = TT.fs; o.push('<text data-part="title" x="' + W / 2 + '" y="' + (top + tfs) + '" text-anchor="middle"' + TT.a + ' fill="' + TT.fill + '">' + svgEsc(clipText(title, Math.floor(W / TT.cw))) + "</text>"); top += tfs + 8; }
 		var plots = data.plots.filter(function (p) { return p.series.length; });
 		if (flip) plots = plots.map(function (p) { return Object.assign({}, p, { series: p.series.map(function (s) { var c = s.color, L = c ? luminance(c) : 1; if (L >= 0.06) return s; var t = L < 0.01 ? 0.86 : 0.55, rgb = hexRgb(c).map(function (v) { return Math.round(v + (255 - v) * t); }); return Object.assign({}, s, { color: rgb.map(function (v) { return (v < 16 ? "0" : "") + v.toString(16); }).join("").toUpperCase() }); }) }); });
 		if (!plots.length) { o.push('<text x="' + W / 2 + '" y="' + H / 2 + '" text-anchor="middle" fill="' + mute + '">(no data)</text></svg>'); return o.join(""); }
@@ -879,18 +892,18 @@
 		var items = [];
 		if (ch.legend) {
 			if (isPie) { var p0 = plots[0], s0 = p0.series[0]; (s0.cats || []).forEach(function (c, i) { if (s0.values[i] != null) items.push({ name: c, color: s0.ptColors[i] }); }); }
-			else plots.forEach(function (p) { p.series.forEach(function (s) { items.push({ name: s.name, color: s.color, dash: s.dash, line: p.type === "line" || p.type === "scatter" || p.type === "radar" }); }); });
+			else plots.forEach(function (p) { p.series.forEach(function (s) { items.push({ idx: s.idx, name: s.name, color: s.color, dash: s.dash, line: p.type === "line" || p.type === "scatter" || p.type === "radar" }); }); });
 		}
 		var lp = ch.legend;
 		if (items.length) {
 			var LT = tx(mix(ch.text, ch.legendText), fs, ink), lf = LT.fs, lrow = lf + 6, longest = Math.max.apply(null, items.map(function (it) { return String(it.name).length; }));
 			var boxed = !!(ch.legendBorder || ch.legendFill), lpad = boxed ? 6 : 0;
-			var box = function (x, y, w, h) { if (boxed) o.push('<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '" fill="' + (ch.legendFill && !flip ? "#" + ch.legendFill : "none") + '" stroke="' + (ch.legendBorder ? txc(ch.legendBorder, mute) : "none") + '" stroke-width="1"/>'); };
+			var box = function (x, y, w, h) { if (boxed) o.push('<rect data-part="legend" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '" fill="' + (ch.legendFill && !flip ? "#" + ch.legendFill : "none") + '" stroke="' + (ch.legendBorder ? txc(ch.legendBorder, mute) : "none") + '" stroke-width="1"/>'); };
 			if (lp === "r" || lp === "l" || lp === "tr") {
-				var maxW = Math.min(W * 0.34, 22 + LT.cw * longest + 2 * lpad), lx = lp === "l" ? left : right - maxW;
+				var maxW = Math.min(W * 0.34, 32 + LT.cw * longest + 2 * lpad), lx = lp === "l" ? left : right - maxW;
 				var fit = items.slice(0, Math.floor((bottom - top - 2 * lpad) / lrow)), ly0 = Math.max(top, (top + bottom) / 2 - fit.length * lrow / 2);
 				box(lx, ly0 - lpad, maxW, fit.length * lrow + 2 * lpad);
-				fit.forEach(function (it, i) { o.push(legendItem(lx + lpad + 2, ly0 + i * lrow + 2, it, lf, LT, Math.floor((maxW - 22 - 2 * lpad) / LT.cw))); });
+				fit.forEach(function (it, i) { o.push('<g data-part="ser:' + (it.idx == null ? "" : it.idx) + '">' + legendItem(lx + lpad + 2, ly0 + i * lrow + 2, it, lf, LT, Math.floor((maxW - 27 - 2 * lpad) / LT.cw)) + "</g>"); });
 				if (lp === "l") left += maxW + 8; else right -= maxW + 8;
 			} else {
 				// a grid of equal columns (like Excel's legend box), as many columns as fit; names are cut only when the legend would take
@@ -900,7 +913,7 @@
 				if (Math.ceil(items.length / ncol) > maxRows) { ncol = Math.min(items.length, Math.ceil(items.length / maxRows)); colW = avail / ncol; }
 				var nrow = Math.ceil(items.length / ncol), lh2 = nrow * lrow + 2 * lpad, gw = ncol * colW, gx = left + (right - left - gw - 2 * lpad) / 2, gy = lp === "t" ? top + 2 : bottom - lh2 - 2;
 				box(gx, gy, gw + 2 * lpad, lh2);
-				items.forEach(function (it, i) { var r = Math.floor(i / ncol), c = i % ncol; o.push(legendItem(gx + lpad + c * colW + 4, gy + lpad + r * lrow + 3, it, lf, LT, Math.max(4, Math.floor((colW - 26) / LT.cw)))); });
+				items.forEach(function (it, i) { var r = Math.floor(i / ncol), c = i % ncol; o.push('<g data-part="ser:' + (it.idx == null ? "" : it.idx) + '">' + legendItem(gx + lpad + c * colW + 4, gy + lpad + r * lrow + 3, it, lf, LT, Math.max(4, Math.floor((colW - 26) / LT.cw))) + "</g>"); });
 				if (lp === "t") top += lh2 + 10; else bottom -= lh2 + 10;
 			}
 		}
@@ -929,6 +942,7 @@
 			if (g.ax && g.ax.min != null) lo = g.ax.min; if (g.ax && g.ax.max != null) hi = g.ax.max;
 			var nc = nice(lo, hi, Math.max(3, Math.min(8, Math.floor((horiz ? right - left : bottom - top) / 42))));
 			if (g.ax && g.ax.min != null) nc.lo = g.ax.min; if (g.ax && g.ax.max != null) nc.hi = g.ax.max;
+			if (g.ax && g.ax.unit > 0) ownTicks(nc, g.ax);
 			nc.ticks = nc.ticks.filter(function (t) { return t >= nc.lo - 1e-9 && t <= nc.hi + 1e-9; });
 			return nc;
 		};
@@ -937,55 +951,79 @@
 		var axFmt = function (ax, pct) { return function (v) { if (pct) return Math.round(v) + "%"; return ax && ax.fmt && ax.fmt !== "General" && !ax.linked ? fmt(v, ax.fmt) : (ax && ax.fmt && ax.fmt !== "General" ? fmt(v, ax.fmt) : fmtShort(v)); }; };
 		var f0 = axFmt(prim, pct0), f1 = sc1 ? axFmt(groups[1].ax, false) : null;
 		var VT = tx(mix(ch.text, prim && prim.text), fs, mute), V2 = sc1 ? tx(mix(ch.text, groups[1].ax && groups[1].ax.text), fs, mute) : null, CT = tx(mix(ch.text, (axisOf(plots[0], "cat") || {}).text), fs, mute);
-		var catVert = CT.rot != null && Math.abs(CT.rot) >= 80;
+		var cAx = axisOf(plots[0], "cat") || {}, vRot = VT.rot != null && !horiz && Math.abs(VT.rot) >= 60;
+		var VTT = tx(mix(mix(ch.text, { rot: 0 }), prim && prim.titleText), fs, ink), CTT = tx(mix(ch.text, cAx.titleText), fs, ink);
 		// categories
 		var cats = [], nCat = 0;
 		plots.forEach(function (p) { p.series.forEach(function (s) { nCat = Math.max(nCat, s.values.length); if (!cats.length && s.cats && s.cats.length) cats = s.cats; }); });
 		var xsc = null;
-		if (scatter) { var xl = Infinity, xh = -Infinity; plots[0].series.forEach(function (s) { (s.xs || []).forEach(function (v) { if (isNum(v)) { xl = Math.min(xl, v); xh = Math.max(xh, v); } }); }); if (xl === Infinity) { xl = 1; xh = nCat; } var xa = axisOf(plots[0], "cat"); if (xa.min != null) xl = xa.min; if (xa.max != null) xh = xa.max; xsc = nice(xl, xh, Math.max(3, Math.floor((right - left) / 70))); if (xa.min != null) xsc.lo = xa.min; if (xa.max != null) xsc.hi = xa.max; xsc.ticks = xsc.ticks.filter(function (t) { return t >= xsc.lo - 1e-9 && t <= xsc.hi + 1e-9; }); }
-		var valAxW = Math.max.apply(null, sc0.ticks.map(function (t) { return String(f0(t)).length; })) * VT.cw + 8;
+		if (scatter) { var xl = Infinity, xh = -Infinity; plots[0].series.forEach(function (s) { (s.xs || []).forEach(function (v) { if (isNum(v)) { xl = Math.min(xl, v); xh = Math.max(xh, v); } }); }); if (xl === Infinity) { xl = 1; xh = nCat; } var xa = axisOf(plots[0], "cat"); if (xa.min != null) xl = xa.min; if (xa.max != null) xh = xa.max; xsc = nice(xl, xh, Math.max(3, Math.floor((right - left) / 70))); if (xa.min != null) xsc.lo = xa.min; if (xa.max != null) xsc.hi = xa.max; if (xa.unit > 0) ownTicks(xsc, xa); xsc.ticks = xsc.ticks.filter(function (t) { return t >= xsc.lo - 1e-9 && t <= xsc.hi + 1e-9; }); }
+		var valAxW = Math.max.apply(null, sc0.ticks.map(function (t) { return String(f0(t)).length; })) * VT.cw + 8; if (vRot) valAxW = VT.fs + 9; if (prim && prim.noLbl) valAxW = 4;
 		var catLabelW = horiz ? Math.min(W * 0.3, Math.max.apply(null, [3].concat(cats.map(function (c) { return String(c == null ? "" : c).length; }))) * fs * 0.55 + 8) : 0;
 		var vTitle = prim && prim.title, cTitle = (axisOf(plots[0], "cat") || {}).title;
-		if (vTitle && !horiz) left += fs + 6; if (cTitle && !horiz) bottom -= fs + 6;
-		if (vTitle && horiz) bottom -= fs + 6; if (cTitle && horiz) left += fs + 6;
+		if (vTitle && !horiz) left += VTT.fs + 6; if (cTitle && !horiz) bottom -= CTT.fs + 6;
+		if (vTitle && horiz) bottom -= VTT.fs + 6; if (cTitle && horiz) left += CTT.fs + 6;
 		var pl = left + (horiz ? catLabelW : (prim && prim.deleted ? 4 : valAxW)), pr = right - (sc1 ? Math.max.apply(null, sc1.ticks.map(function (t) { return String(f1(t)).length; })) * V2.cw + 8 : 6), pt = top + 4, pb = bottom - (horiz ? VT.fs + 6 : (CT.fs + 8));
-		var rotate = false;
-		if (!horiz && !scatter && nCat) { var slot = (pr - pl) / nCat, longest = Math.max.apply(null, [1].concat(cats.map(function (c) { return String(c == null ? "" : c).length; }))); if (catVert) { rotate = true; pb -= Math.min(H * 0.3, longest * CT.cw + 2) - CT.fs; } else if (longest * CT.cw > slot * 1.05) { rotate = true; pb -= Math.min(H * 0.25, longest * CT.cw * 0.73); } }
+		/* the labels under the chart: flat when they fit, else slanted; an angle from the file (or the Format panel) always counts.
+		   Any angle works: negative reads upwards, positive downwards, 80 and more is upright */
+		var xTxt = scatter ? xsc.ticks.map(function (t) { return cAx.fmt && cAx.fmt !== "General" ? fmt(t, cAx.fmt) : fmtShort(t); }) : cats.map(function (c) { return String(c == null ? "" : c); });
+		var rotA = 0, longX = Math.max.apply(null, [1].concat(xTxt.map(function (t) { return String(t).length; }))), noX = cAx.deleted || cAx.noLbl;
+		if (!horiz && !noX && (scatter || nCat)) {
+			var room = (pr - pl) / Math.max(1, scatter ? xTxt.length - 1 : nCat);
+			if (CT.rot != null) rotA = Math.max(-90, Math.min(90, CT.rot)); else if (longX * CT.cw > room * (scatter ? 0.98 : 1.05) && !cAx.skip) rotA = -45;
+			if (rotA) pb -= Math.min(H * 0.32, Math.min(longX, 26) * CT.cw * Math.sin(Math.abs(rotA) * Math.PI / 180) + 2 - (Math.abs(rotA) >= 80 ? CT.fs * 0.6 : 0));
+		} else if (!horiz && noX) pb += CT.fs + 2;
+		var xLabel = function (x, t, w) {
+			t = String(t);
+			if (!rotA) o.push('<text x="' + x + '" y="' + (pb + CT.fs + 3) + '" text-anchor="middle"' + CT.a + ' fill="' + CT.fill + '">' + svgEsc(w ? clipText(t, Math.max(3, Math.floor(w / CT.cw))) : t) + "</text>");
+			else { var up = rotA < 0, st = Math.abs(rotA) >= 80; o.push('<text transform="translate(' + (x + (st ? (up ? 1 : -1) * CT.fs * 0.35 : 0)) + "," + (pb + (st ? 5 : CT.fs * 0.8)) + ") rotate(" + rotA + ')" text-anchor="' + (up ? "end" : "start") + '"' + CT.a + ' fill="' + CT.fill + '">' + svgEsc(clipText(t, 26)) + "</text>"); }
+		};
 		if (pr - pl < 20 || pb - pt < 20) { o.push("</svg>"); return o.join(""); }
 		var clipId = "xlclip" + (++chartClipN); o.push('<defs><clipPath id="' + clipId + '"><rect x="' + (pl - 3) + '" y="' + (pt - 3) + '" width="' + (pr - pl + 6) + '" height="' + (pb - pt + 6) + '"/></clipPath></defs>');
 		var vy = function (sc, v) { var t = (v - sc.lo) / (sc.hi - sc.lo || 1); return horiz ? pl + t * (pr - pl) : pb - t * (pb - pt); };
 		// grid + value axis labels
+		o.push('<g data-part="ax:' + (prim && prim.id || "") + '">');
 		sc0.ticks.forEach(function (t) {
 			var p = vy(sc0, t);
 			if (!prim || prim.grid !== false) { if (horiz) o.push('<line x1="' + p + '" y1="' + pt + '" x2="' + p + '" y2="' + pb + '" stroke="' + gridC + '"/>'); else if (!prim || prim.grid) o.push('<line x1="' + pl + '" y1="' + p + '" x2="' + pr + '" y2="' + p + '" stroke="' + gridC + '"/>'); }
-			if (prim && prim.deleted) return;
+			if (prim && (prim.deleted || prim.noLbl)) return;
 			if (horiz) o.push('<text x="' + p + '" y="' + (pb + VT.fs + 3) + '" text-anchor="middle"' + VT.a + ' fill="' + VT.fill + '">' + svgEsc(f0(t)) + "</text>");
+			else if (vRot) o.push('<text transform="translate(' + (pl - 6) + "," + p + ') rotate(' + (VT.rot < 0 ? -90 : 90) + ')" text-anchor="middle"' + VT.a + ' fill="' + VT.fill + '">' + svgEsc(f0(t)) + "</text>");
 			else o.push('<text x="' + (pl - 5) + '" y="' + (p + VT.fs * 0.35) + '" text-anchor="end"' + VT.a + ' fill="' + VT.fill + '">' + svgEsc(f0(t)) + "</text>");
 		});
-		if (sc1) sc1.ticks.forEach(function (t) { var p = vy(sc1, t); o.push('<text x="' + (pr + 5) + '" y="' + (p + V2.fs * 0.35) + '"' + V2.a + ' fill="' + V2.fill + '">' + svgEsc(f1(t)) + "</text>"); });
+		o.push("</g>");
+		if (sc1) o.push('<g data-part="ax:' + (groups[1].ax.id || "") + '">');
+		if (sc1 && !groups[1].ax.deleted && !groups[1].ax.noLbl) sc1.ticks.forEach(function (t) { var p = vy(sc1, t); o.push('<text x="' + (pr + 5) + '" y="' + (p + V2.fs * 0.35) + '"' + V2.a + ' fill="' + V2.fill + '">' + svgEsc(f1(t)) + "</text>"); });
+		if (sc1) o.push("</g>");
 		var zeroY = vy(sc0, Math.max(sc0.lo, Math.min(sc0.hi, 0)));
 		if (horiz) o.push('<line x1="' + zeroY + '" y1="' + pt + '" x2="' + zeroY + '" y2="' + pb + '" stroke="' + mute + '" stroke-width="0.8"/>');
 		else o.push('<line x1="' + pl + '" y1="' + zeroY + '" x2="' + pr + '" y2="' + zeroY + '" stroke="' + mute + '" stroke-width="0.8"/>');
-		if (vTitle) { if (horiz) o.push('<text x="' + (pl + pr) / 2 + '" y="' + (H - 8) + '" text-anchor="middle" fill="' + ink + '">' + svgEsc(vTitle) + "</text>"); else o.push('<text transform="translate(' + (left - 4) + "," + (pt + pb) / 2 + ') rotate(-90)" text-anchor="middle" fill="' + ink + '">' + svgEsc(vTitle) + "</text>"); }
-		if (cTitle) { if (horiz) o.push('<text transform="translate(' + (left - 4) + "," + (pt + pb) / 2 + ') rotate(-90)" text-anchor="middle" fill="' + ink + '">' + svgEsc(cTitle) + "</text>"); else o.push('<text x="' + (pl + pr) / 2 + '" y="' + (H - 8) + '" text-anchor="middle" fill="' + ink + '">' + svgEsc(cTitle) + "</text>"); }
+		var axTitle = function (t, T, id, side) {
+			var y0 = H - 8, at = ' data-part="ax:' + (id || "") + '" text-anchor="middle"' + T.a + ' fill="' + T.fill + '">' + svgEsc(t) + "</text>";
+			if (side) o.push('<text transform="translate(' + (left - 6) + "," + (pt + pb) / 2 + ') rotate(-90)"' + at); else o.push('<text x="' + (pl + pr) / 2 + '" y="' + (bottom + T.fs + 1 < y0 ? bottom + T.fs + 1 : y0) + '"' + at);
+		};
+		if (vTitle) axTitle(vTitle, VTT, prim.id, !horiz); if (cTitle) axTitle(cTitle, CTT, cAx.id, horiz);
 		// category axis
 		var slotW = nCat ? (horiz ? pb - pt : pr - pl) / nCat : 1;
 		var catRev = !!(axisOf(plots[0], "cat") || {}).rev;
 		// horizontal bars: the first category sits at the bottom, like Excel (unless the axis is reversed)
 		var catPos = function (i, area) { if (horiz) return catRev ? pt + (i + 0.5) * slotW : pb - (i + 0.5) * slotW; return area ? pl + (nCat > 1 ? i * (pr - pl) / (nCat - 1) : (pr - pl) / 2) : pl + (i + 0.5) * slotW; };
 		var lineMode = plots.every(function (p) { return p.type === "line" || p.type === "area"; }) && plots.some(function (p) { return p.type === "area"; });
+		o.push('<g data-part="ax:' + (cAx.id || "") + '">');
 		if (scatter) {
-			xsc.ticks.forEach(function (t) { var x = pl + (t - xsc.lo) / (xsc.hi - xsc.lo || 1) * (pr - pl); var xa2 = axisOf(plots[0], "cat") || {}; if (!xa2.deleted) o.push('<text x="' + x + '" y="' + (pb + CT.fs + 3) + '" text-anchor="middle"' + CT.a + ' fill="' + CT.fill + '">' + svgEsc(xa2.fmt && xa2.fmt !== "General" ? fmt(t, xa2.fmt) : fmtShort(t)) + "</text>"); if ((axisOf(plots[0], "cat") || {}).grid) o.push('<line x1="' + x + '" y1="' + pt + '" x2="' + x + '" y2="' + pb + '" stroke="' + gridC + '"/>'); });
-		} else if (!(axisOf(plots[0], "cat") || {}).deleted) {
-			var every = Math.max(1, Math.ceil(nCat / Math.max(1, Math.floor((horiz ? pb - pt : pr - pl) / (rotate ? CT.fs * 1.3 : CT.fs * 2.2)))));
-			for (var ci = 0; ci < nCat; ci += every) {
+			var thin = CT.rot != null && !rotA ? Math.max(1, Math.ceil(longX * CT.cw * 1.08 / ((pr - pl) / Math.max(1, xTxt.length - 1)))) : rotA ? Math.max(1, Math.ceil(CT.fs * 1.15 / ((pr - pl) / Math.max(1, xTxt.length - 1)))) : 1;
+			xsc.ticks.forEach(function (t, i) { var x = pl + (t - xsc.lo) / (xsc.hi - xsc.lo || 1) * (pr - pl); if (cAx.grid) o.push('<line x1="' + x + '" y1="' + pt + '" x2="' + x + '" y2="' + pb + '" stroke="' + gridC + '"/>'); if (!noX && i % thin === 0) xLabel(x, xTxt[i]); });
+		} else {
+			var need = horiz ? CT.fs * 2.2 : rotA ? CT.fs * 1.3 : CT.rot != null ? Math.min(longX * CT.cw * 1.08, (pr - pl) / 3) : CT.fs * 2.2;
+			var every = cAx.skip || Math.max(1, Math.ceil(nCat / Math.max(1, Math.floor((horiz ? pb - pt : pr - pl) / need))));
+			if (cAx.grid) for (var gi0 = 0; gi0 <= nCat; gi0 += every) { var gp = horiz ? pb - gi0 * slotW : pl + gi0 * slotW; o.push(horiz ? '<line x1="' + pl + '" y1="' + gp + '" x2="' + pr + '" y2="' + gp + '" stroke="' + gridC + '"/>' : '<line x1="' + gp + '" y1="' + pt + '" x2="' + gp + '" y2="' + pb + '" stroke="' + gridC + '"/>'); }
+			if (!noX) for (var ci = 0; ci < nCat; ci += every) {
 				var lab = cats[ci] != null ? cats[ci] : String(ci + 1), cp = catPos(ci, lineMode);
 				if (horiz) o.push('<text x="' + (pl - 5) + '" y="' + (cp + CT.fs * 0.35) + '" text-anchor="end"' + CT.a + ' fill="' + CT.fill + '">' + svgEsc(clipText(lab, Math.floor(catLabelW / CT.cw))) + "</text>");
-				else if (rotate && catVert) o.push('<text transform="translate(' + (cp + CT.fs * 0.35) + "," + (pb + 5) + ') rotate(-90)" text-anchor="end"' + CT.a + ' fill="' + CT.fill + '">' + svgEsc(clipText(lab, 24)) + "</text>");
-				else if (rotate) o.push('<text transform="translate(' + (cp + CT.fs * 0.3) + "," + (pb + 6) + ') rotate(-45)" text-anchor="end"' + CT.a + ' fill="' + CT.fill + '">' + svgEsc(clipText(lab, 18)) + "</text>");
-				else o.push('<text x="' + cp + '" y="' + (pb + CT.fs + 3) + '" text-anchor="middle"' + CT.a + ' fill="' + CT.fill + '">' + svgEsc(clipText(lab, Math.max(3, Math.floor(slotW * every / CT.cw)))) + "</text>");
+				else xLabel(cp, lab, slotW * every);
 			}
 		}
+		o.push("</g>");
 		// series
 		groups.forEach(function (g, gi) {
 			var sc = gi ? sc1 : sc0; if (!sc) return;
@@ -1002,8 +1040,8 @@
 						var c0 = (horiz ? pt : pl) + i * slotW + (slotW - inner) / 2 + (stacked ? 0 : si * bw * (1 - Math.max(0, p.overlap) / 100));
 						var a = vy(sc, Math.max(sc.lo, Math.min(sc.hi, b0))), b = vy(sc, Math.max(sc.lo, Math.min(sc.hi, b0 + vv)));
 						var col = s.ptColors && s.ptColors[i] || s.color;
-						if (horiz) o.push('<rect x="' + Math.min(a, b) + '" y="' + (horiz && !catRev ? (pb - (c0 - pt) - bw) : c0) + '" width="' + Math.max(0.5, Math.abs(b - a)) + '" height="' + Math.max(0.5, bw - 0.6) + '" fill="#' + col + '"><title>' + svgEsc(s.name + ": " + (cats[i] != null ? cats[i] + ", " : "") + fmt(v, s.fmt)) + "</title></rect>");
-						else o.push('<rect x="' + c0 + '" y="' + Math.min(a, b) + '" width="' + Math.max(0.5, bw - 0.6) + '" height="' + Math.max(0.5, Math.abs(b - a)) + '" fill="#' + col + '"><title>' + svgEsc(s.name + ": " + (cats[i] != null ? cats[i] + ", " : "") + fmt(v, s.fmt)) + "</title></rect>");
+						if (horiz) o.push('<rect data-part="ser:' + s.idx + '" x="' + Math.min(a, b) + '" y="' + (horiz && !catRev ? (pb - (c0 - pt) - bw) : c0) + '" width="' + Math.max(0.5, Math.abs(b - a)) + '" height="' + Math.max(0.5, bw - 0.6) + '" fill="#' + col + '"><title>' + svgEsc(s.name + ": " + (cats[i] != null ? cats[i] + ", " : "") + fmt(v, s.fmt)) + "</title></rect>");
+						else o.push('<rect data-part="ser:' + s.idx + '" x="' + c0 + '" y="' + Math.min(a, b) + '" width="' + Math.max(0.5, bw - 0.6) + '" height="' + Math.max(0.5, Math.abs(b - a)) + '" fill="#' + col + '"><title>' + svgEsc(s.name + ": " + (cats[i] != null ? cats[i] + ", " : "") + fmt(v, s.fmt)) + "</title></rect>");
 						if ((s.labels || p.labels) && (s.labels || p.labels).val) { var lx = horiz ? Math.max(a, b) + 3 : c0 + bw / 2, ly = horiz ? ((catRev ? c0 + bw / 2 : pb - (c0 - pt) - bw / 2) + fs * 0.35) : Math.min(a, b) - 3; o.push('<text x="' + lx + '" y="' + ly + '"' + (horiz ? "" : ' text-anchor="middle"') + ' fill="' + ink + '" font-size="' + (fs - 1) + '">' + svgEsc(fmt(v, s.fmt)) + "</text>"); }
 					}
 				});
@@ -1020,7 +1058,7 @@
 						var x = catPos(i, true);
 						top2.push(x + "," + vy(sc, b0 + vv)); bot.unshift(x + "," + vy(sc, b0));
 					}
-					o.push('<polygon points="' + top2.concat(bot).join(" ") + '" fill="#' + s.color + '" fill-opacity="' + (stacked ? 0.9 : 0.6) + '" stroke="#' + s.color + '"><title>' + svgEsc(s.name) + "</title></polygon>");
+					o.push('<polygon data-part="ser:' + s.idx + '" points="' + top2.concat(bot).join(" ") + '" fill="#' + s.color + '" fill-opacity="' + (stacked ? 0.9 : 0.6) + '" stroke="#' + s.color + '"><title>' + svgEsc(s.name) + "</title></polygon>");
 				});
 			});
 			g.plots.filter(function (p) { return p.type === "line" || p.type === "scatter"; }).forEach(function (p) {
@@ -1038,7 +1076,7 @@
 						pts.forEach(function (q) { if (q) cur.push(q[0].toFixed(1) + "," + q[1].toFixed(1)); else { if (cur.length) segs.push(cur); cur = []; } });
 						if (cur.length) segs.push(cur);
 						var dsh = s.dash ? ' stroke-dasharray="' + (/dot/i.test(s.dash) && !/dash/i.test(s.dash) ? "1.5,3" : /long/i.test(s.dash) ? "9,4" : "5,4") + '"' : "";
-						segs.forEach(function (sg) { o.push('<polyline points="' + sg.join(" ") + '" fill="none" stroke="#' + s.color + '" stroke-width="' + (s.lw || 2.2) + '"' + dsh + ' stroke-linejoin="round" stroke-linecap="round" clip-path="url(#' + clipId + ')"/>'); });
+						segs.forEach(function (sg) { o.push('<' + (s.smooth && sg.length > 2 && sg.length < 3000 ? 'path d="' + smoothPath(sg) : 'polyline points="' + sg.join(" ")) + '" data-part="ser:' + s.idx + '" fill="none" stroke="#' + s.color + '" stroke-width="' + (s.lw || 2.2) + '"' + dsh + ' stroke-linejoin="round" stroke-linecap="round" clip-path="url(#' + clipId + ')"/>'); });
 					}
 					var mk = s.marker && s.marker !== "none" || (scatter && s.marker !== "none") || noLine;
 					if (mk && pts.length < 400) pts.forEach(function (q) { if (q) o.push('<circle clip-path="url(#' + clipId + ')" cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="' + Math.max(2.5, fs * 0.28) + '" fill="#' + (s.markerFill || s.color) + '"><title>' + svgEsc(s.name + ": " + (scatter ? fmtShort(s.xs && s.xs[q[3]]) + ", " : cats[q[3]] != null ? cats[q[3]] + ", " : "") + fmt(q[2], s.fmt)) + "</title></circle>"); });
@@ -1049,6 +1087,11 @@
 		});
 		o.push("</svg>");
 		return o.join("");
+	}
+	function smoothPath(sg) {
+		var p = sg.map(function (q) { return q.split(",").map(Number); }), d = "M" + sg[0];
+		for (var i = 0; i < p.length - 1; i++) { var a = p[i - 1] || p[i], b = p[i], c = p[i + 1], e = p[i + 2] || c; d += "C" + [b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6, c[0] - (e[0] - b[0]) / 6, c[1] - (e[1] - b[1]) / 6, c[0], c[1]].map(function (v) { return v.toFixed(1); }).join(" "); }
+		return d;
 	}
 	// T = a text style from chartSvg's tx() (or a colour string, from older callers)
 	function legendItem(x, y, it, fs, T, maxCh) {
@@ -1202,25 +1245,106 @@
 	/* outU8: what SheetJS wrote (any compression). model: readPackage of the original (or null). info: {sheets: [{model (original sheet
 	   model or null), freeze {r, c} | null, cells: Map "r:c" -> s index for the output}], extraXfs, structOk (rows / columns / sheets
 	   unchanged since opening, so tables, charts and conditional formatting still point at the right cells), tableHeaders: {part: [names]}} */
-	// a chart part with the Format chart choices written in: f = {legB, legSz, axB, axSz, legPos: t|b|l|r|none} (any may be missing)
+	/* a chart part with the Format chart choices written in (any may be missing):
+	   f = {legB, legSz, axB, axSz (all axes), legPos: t|b|l|r|none, title ("" = none), titleB, titleSz, bg ("RRGGBB" | "none"), gap (bars, %),
+	        ax: {<axis id>: {rot, b, sz, title, titleSz, titleB, min, max, unit, skip (null = automatic), hide, grid, rev, fmt}},
+	        ser: {<series idx>: {color, lw, dash, line (false = markers only), marker, labels, smooth}}}
+	   What the page draws is the patched part read again, so the picture and the file can't differ. */
 	function patchChartXml(x, f) {
-		var rpr = function (blk, b, sz) {
-			if (b == null && !sz) return blk;
-			var set = function (tag) { var t = tag; if (sz) t = t.replace(/\ssz="[^"]*"/, ""); if (b != null) t = t.replace(/\sb="[^"]*"/, ""); return t.replace(/^<a:defRPr/, "<a:defRPr" + (sz ? ' sz="' + Math.round(sz * 100) + '"' : "") + (b != null ? ' b="' + (b ? 1 : 0) + '"' : "")); };
-			if (/<c:txPr>/.test(blk)) { var done = false; return blk.replace(/<c:txPr>[\s\S]*?<\/c:txPr>/, function (tp) { return tp.replace(/<a:defRPr\b[^>]*?\/?>/, function (m) { done = true; return set(m); }).replace(/<a:pPr\/>/, function () { return done ? "<a:pPr/>" : "<a:pPr>" + set("<a:defRPr/>") + "</a:pPr>"; }); }); }
-			var tp2 = "<c:txPr><a:bodyPr/><a:lstStyle/><a:p><a:pPr>" + set("<a:defRPr/>") + '</a:pPr><a:endParaRPr lang="en-US"/></a:p></c:txPr>';
-			if (/<c:crossAx\b/.test(blk)) return blk.replace(/<c:crossAx\b/, tp2 + "<c:crossAx");
-			return blk.replace(/(<c:extLst>[\s\S]*)?<\/c:legend>$/, function (m, ext) { return tp2 + (ext || "") + "</c:legend>"; });
+		var has = function (o, k) { return o && Object.prototype.hasOwnProperty.call(o, k); };
+		if (!f || !Object.keys(f).length) return x;
+		// some programs (openpyxl) write the chart's own tags without "c:": the same thing in the usual spelling
+		if (/<chartSpace\b/.test(x)) x = x.replace(/<(\/?)([A-Za-z]\w*)(?=[\s/>])/g, "<$1c:$2").replace(/(<c:chartSpace\b[^>]*?)\sxmlns="([^"]*)"/, function (m, a, ns) { return a + (/\sxmlns:c="/.test(m) ? "" : ' xmlns:c="' + ns + '"'); });
+		var ATTR = "[^>]*?";
+		// <c:tag .../> or <c:tag ...>...</c:tag>
+		var el = function (tag) { return new RegExp("<c:" + tag + "(?:\\s" + ATTR + ")?(?:/>|>[\\s\\S]*?</c:" + tag + ">)"); };
+		// put xml in front of the first of these tags that is there (the order Excel asks for)
+		var before = function (blk, xml, tags) { for (var i = 0; i < tags.length; i++) { var k = blk.search(new RegExp("<c:" + tags[i] + "[\\s/>]")); if (k >= 0) return blk.slice(0, k) + xml + blk.slice(k); } return blk.replace(/<\/c:\w+>$/, function (m) { return xml + m; }); };
+		var setDef = function (tag, st) {
+			if (st.sz) tag = tag.replace(/\ssz="[^"]*"/, ""); if (st.b != null) tag = tag.replace(/\sb="[^"]*"/, "");
+			return tag.replace(/^<a:defRPr/, "<a:defRPr" + (st.sz ? ' sz="' + Math.round(st.sz * 100) + '"' : "") + (st.b != null ? ' b="' + (st.b ? 1 : 0) + '"' : ""));
+		};
+		var rotBody = function (tp, rot) {
+			return tp.replace(/<a:bodyPr\b([^>]*?)(\/?)>/, function (m, a, z) { a = a.replace(/\s(?:rot|vert)="[^"]*"/g, ""); return "<a:bodyPr" + a + (rot == null ? ' rot="-60000000" vert="horz"' : ' rot="' + Math.round(rot * 60000) + '" vert="horz"') + z + ">"; });
+		};
+		// text style of an axis or the legend: st = {b, sz, rot (null = automatic)}
+		var rpr = function (blk, st) {
+			if (st.b == null && !st.sz && !has(st, "rot")) return blk;
+			// an axis title may hold a txPr of its own: only the axis' own one counts
+			var ti = el("title").exec(blk), cut = ti ? ti.index + ti[0].length : 0, head = blk.slice(0, cut), rest = blk.slice(cut);
+			if (/<c:txPr>/.test(rest)) return head + rest.replace(/<c:txPr>[\s\S]*?<\/c:txPr>/, function (tp) {
+				if (has(st, "rot")) tp = rotBody(tp, st.rot); if (st.b == null && !st.sz) return tp;
+				if (/<a:defRPr\b/.test(tp)) return tp.replace(/<a:defRPr\b[^>]*?\/?>/, function (m) { return setDef(m, st); });
+				if (/<a:pPr\b[^>]*\/>/.test(tp)) return tp.replace(/<a:pPr\b([^>]*)\/>/, function (m, a) { return "<a:pPr" + a + ">" + setDef("<a:defRPr/>", st) + "</a:pPr>"; });
+				return tp.replace(/<a:p>/, "<a:p><a:pPr>" + setDef("<a:defRPr/>", st) + "</a:pPr>");
+			});
+			var tp2 = "<c:txPr><a:bodyPr/><a:lstStyle/><a:p><a:pPr>" + setDef("<a:defRPr/>", st) + '</a:pPr><a:endParaRPr lang="en-US"/></a:p></c:txPr>'; if (has(st, "rot")) tp2 = rotBody(tp2, st.rot);
+			if (/<c:crossAx\b/.test(rest)) return head + rest.replace(/<c:crossAx\b/, tp2 + "<c:crossAx");
+			return head + rest.replace(/(<c:extLst>[\s\S]*)?<\/c:legend>$/, function (m, ext) { return tp2 + (ext || "") + "</c:legend>"; });
+		};
+		// a title element; the colour of the old one is kept
+		var titleXml = function (text, st, old, side) {
+			var col = old && /<a:solidFill>[\s\S]*?<\/a:solidFill>/.exec(old), at = (st.sz ? ' sz="' + Math.round(st.sz * 100) + '"' : "") + ' b="' + (st.b ? 1 : 0) + '"', in2 = col ? ">" + col[0] + "</a:" : "";
+			var body = side ? '<a:bodyPr rot="-5400000" vert="horz"/>' : "<a:bodyPr/>";
+			return "<c:title><c:tx><c:rich>" + body + "<a:lstStyle/>" + String(text).split("\n").map(function (l) { return "<a:p><a:pPr>" + (in2 ? "<a:defRPr" + at + in2 + "defRPr>" : "<a:defRPr" + at + "/>") + "</a:pPr><a:r>" + (in2 ? '<a:rPr lang="en-US"' + at + in2 + "rPr>" : '<a:rPr lang="en-US"' + at + "/>") + "<a:t>" + escX(l) + "</a:t></a:r></a:p>"; }).join("") + '</c:rich></c:tx><c:overlay val="0"/></c:title>';
 		};
 		if (f.legPos === "none") x = x.replace(/<c:legend>[\s\S]*?<\/c:legend>/, "");
 		else {
 			if (f.legPos && !/<c:legend>/.test(x)) x = x.replace(/<c:plotVisOnly\b/, '<c:legend><c:legendPos val="' + f.legPos + '"/><c:overlay val="0"/></c:legend><c:plotVisOnly');
 			x = x.replace(/<c:legend>[\s\S]*?<\/c:legend>/, function (blk) {
 				if (f.legPos) blk = blk.replace(/<c:legendPos val="[^"]*"\/>/, '<c:legendPos val="' + f.legPos + '"/>').replace(/<c:layout>[\s\S]*?<\/c:layout>|<c:layout\/>/, "");
-				return rpr(blk, f.legB, f.legSz);
+				return rpr(blk, { b: f.legB, sz: f.legSz });
 			});
 		}
-		x = x.replace(/<c:(catAx|valAx|dateAx|serAx)>[\s\S]*?<\/c:\1>/g, function (blk) { return rpr(blk, f.axB, f.axSz); });
+		if (f.title != null) x = x.replace(/(<c:chart>)(<c:title>[\s\S]*?<\/c:title>)?((?:<c:autoTitleDeleted\b[^>]*\/>)?)/, function (m, a, old) { return a + (f.title ? titleXml(f.title, { b: f.titleB, sz: f.titleSz || 14 }, old) : "") + '<c:autoTitleDeleted val="' + (f.title ? 0 : 1) + '"/>'; });
+		if (f.bg) x = x.replace(/(<\/c:chart>)(<c:spPr>[\s\S]*?<\/c:spPr>|<c:spPr\/>)?/, function (m, a, sp) {
+			var fill = f.bg === "none" ? "<a:noFill/>" : '<a:solidFill><a:srgbClr val="' + f.bg + '"/></a:solidFill>', ln = sp && /<a:ln\b[\s\S]*<\/a:ln>|<a:ln\b[^>]*\/>/.exec(sp); return a + "<c:spPr>" + fill + (ln ? ln[0] : "") + "</c:spPr>";
+		});
+		if (f.gap != null) x = x.replace(/<c:gapWidth val="[^"]*"\/>/g, '<c:gapWidth val="' + Math.round(f.gap) + '"/>');
+		var hbar = /<c:barDir val="bar"/.test(x), xy = /<c:(?:scatter|bubble)Chart>/.test(x);   // some programs write axPos="l" for the axis at the bottom
+		x = x.replace(/<c:(catAx|valAx|dateAx|serAx)>[\s\S]*?<\/c:\1>/g, function (blk, kind) {
+			var id = (/<c:axId val="([^"]*)"/.exec(blk) || [])[1], q = f.ax && f.ax[id] || {}, st = { b: q.b != null ? q.b : f.axB, sz: q.sz || f.axSz }, num = kind === "valAx"; if (has(q, "rot")) st.rot = q.rot;
+			var side = xy ? /<c:axPos val="[lr]"/.test(blk) : num ? !hbar : hbar, AFTER = ["numFmt", "majorTickMark", "minorTickMark", "tickLblPos", "txPr", "crossAx"];
+			if (has(q, "min") || has(q, "max") || has(q, "rev")) blk = blk.replace(el("scaling"), function (sc) {
+				var get = function (t) { var m = new RegExp("<c:" + t + ' val="([^"]*)"').exec(sc); return m ? m[1] : null; }, lg = get("logBase"), or = has(q, "rev") ? (q.rev ? "maxMin" : "minMax") : get("orientation") || "minMax", mx = has(q, "max") ? q.max : get("max"), mn = has(q, "min") ? q.min : get("min");
+				return "<c:scaling>" + (lg ? '<c:logBase val="' + lg + '"/>' : "") + '<c:orientation val="' + or + '"/>' + (mx != null ? '<c:max val="' + mx + '"/>' : "") + (mn != null ? '<c:min val="' + mn + '"/>' : "") + "</c:scaling>";
+			});
+			if (has(q, "hide")) { var dl = '<c:delete val="' + (q.hide ? 1 : 0) + '"/>'; blk = el("delete").test(blk) ? blk.replace(el("delete"), dl) : before(blk, dl, ["axPos"]); }
+			if (has(q, "title") || q.titleSz || q.titleB != null) {
+				var old = el("title").exec(blk); blk = blk.replace(el("title"), "");
+				if (q.title) blk = before(blk, titleXml(q.title, { b: q.titleB, sz: q.titleSz || 10 }, old && old[0], side), AFTER);
+			}
+			if (has(q, "grid")) { blk = blk.replace(el("majorGridlines"), ""); if (q.grid) blk = blk.replace(/<c:axPos\b[^>]*\/>/, function (m) { return m + "<c:majorGridlines/>"; }); }
+			if (q.fmt != null) { blk = blk.replace(el("numFmt"), ""); blk = before(blk, '<c:numFmt formatCode="' + escX(q.fmt || "General") + '" sourceLinked="' + (q.fmt ? 0 : 1) + '"/>', AFTER.slice(1)); }
+			if (has(q, "unit") && kind !== "catAx") { blk = blk.replace(el("majorUnit"), ""); if (q.unit > 0) blk = before(blk, '<c:majorUnit val="' + q.unit + '"/>', num ? ["minorUnit", "dispUnits", "extLst"] : ["majorTimeUnit", "minorUnit", "minorTimeUnit", "extLst"]); }
+			if (has(q, "skip") && kind === "catAx") { blk = blk.replace(el("tickLblSkip"), ""); if (q.skip > 0) blk = before(blk, '<c:tickLblSkip val="' + Math.round(q.skip) + '"/>', ["tickMarkSkip", "noMultiLvlLbl", "extLst"]); }
+			return rpr(blk, st);
+		});
+		if (f.ser) x = x.replace(/<c:(barChart|lineChart|areaChart|scatterChart|pieChart|doughnutChart|radarChart|bubbleChart|bar3DChart|line3DChart|area3DChart|pie3DChart)>[\s\S]*?<\/c:\1>/g, function (plot, kind) {
+			var lineish = /line|scatter|radar/i.test(kind);
+			return plot.replace(/<c:ser>[\s\S]*?<\/c:ser>/g, function (blk) {
+				var q = f.ser[(/<c:idx val="(\d+)"/.exec(blk) || [])[1]]; if (!q) return blk;
+				var LATE = ["dPt", "dLbls", "trendline", "errBars", "cat", "xVal", "val", "yVal", "smooth", "extLst"];
+				var hd = /<c:order\b[^>]*\/>(?:<c:tx>[\s\S]*?<\/c:tx>)?/.exec(blk); if (!hd) return blk;
+				var at = hd.index + hd[0].length, A = blk.slice(0, at), B = blk.slice(at), sp = /^\s*(?:<c:spPr\/>|<c:spPr>[\s\S]*?<\/c:spPr>)/.exec(B); if (sp) B = B.slice(sp[0].length); sp = sp ? sp[0].trim() : "";
+				if (q.color || q.lw || q.dash != null || q.line != null) {
+					var ln = /<a:ln\b[^>]*\/>|<a:ln\b[\s\S]*?<\/a:ln>/.exec(sp); ln = ln ? ln[0] : ""; var noLn = sp.replace(ln, ""), fill = (/<a:solidFill>[\s\S]*?<\/a:solidFill>|<a:gradFill[\s\S]*?<\/a:gradFill>|<a:pattFill[\s\S]*?<\/a:pattFill>|<a:noFill\/>/.exec(noLn) || [""])[0];
+					var sol = q.color ? '<a:solidFill><a:srgbClr val="' + q.color + '"/></a:solidFill>' : "";
+					if (lineish) {
+						var w = q.lw ? Math.round(q.lw * 12700) : +(/^<a:ln\b[^>]*\sw="(\d+)"/.exec(ln) || [0, 28575])[1], lf = sol || (/<a:solidFill>[\s\S]*?<\/a:solidFill>/.exec(ln) || [""])[0], off = q.line != null ? !q.line : /<a:noFill\/>/.test(ln), ds = q.dash != null ? q.dash : (/<a:prstDash val="([^"]*)"/.exec(ln) || [])[1];
+						sp = "<c:spPr>" + fill + '<a:ln w="' + w + '" cap="rnd">' + (off ? "<a:noFill/>" : lf) + (ds && ds !== "solid" ? '<a:prstDash val="' + ds + '"/>' : "") + "<a:round/></a:ln></c:spPr>";
+					} else sp = "<c:spPr>" + (sol || fill) + (/area/i.test(kind) && sol ? ln.replace(/<a:solidFill>[\s\S]*?<\/a:solidFill>/, sol) : ln) + "</c:spPr>";
+				}
+				if (lineish && (q.marker != null || q.color)) {
+					var mo = /^\s*(?:<c:marker\/>|<c:marker>[\s\S]*?<\/c:marker>)/.exec(B), sy = q.marker != null ? (q.marker ? "circle" : "none") : mo ? (/<c:symbol val="([^"]*)"/.exec(mo[0]) || [])[1] : null, c2 = q.color ? '<c:spPr><a:solidFill><a:srgbClr val="' + q.color + '"/></a:solidFill><a:ln><a:noFill/></a:ln></c:spPr>' : "";
+					if (sy) { if (mo) B = B.slice(mo[0].length); if (q.marker && mo && !/val="none"/.test(mo[0]) && !q.color) B = mo[0] + B; else B = '<c:marker><c:symbol val="' + sy + '"/>' + (sy === "none" ? "" : '<c:size val="' + ((mo && /<c:size val="(\d+)"/.exec(mo[0]) || [0, 6])[1]) + '"/>' + c2) + "</c:marker>" + B; }
+				}
+				blk = A + sp + B;
+				if (q.labels != null) { blk = blk.replace(/<c:dLbls>[\s\S]*?<\/c:dLbls>/, ""); var pc = /pie|doughnut/i.test(kind); blk = before(blk, '<c:dLbls><c:showLegendKey val="0"/><c:showVal val="' + (q.labels && !pc ? 1 : 0) + '"/><c:showCatName val="0"/><c:showSerName val="0"/><c:showPercent val="' + (q.labels && pc ? 1 : 0) + '"/><c:showBubbleSize val="0"/></c:dLbls>', LATE.slice(2)); }
+				if (q.smooth != null && /^(line|scatter)Chart$/.test(kind)) { blk = blk.replace(/<c:smooth\b[^>]*\/>/, ""); blk = before(blk, '<c:smooth val="' + (q.smooth ? 1 : 0) + '"/>', ["extLst"]); }
+				return blk;
+			});
+		});
 		return x;
 	}
 	// every <c:f> of a chart through fix(f); where it changed, the values kept beside it are written again from the cells (vals(f, isNumber) -> array | null)
@@ -1409,7 +1533,7 @@
 		BUILTIN_FMT: BUILTIN_FMT, parseStyles: parseStyles, builtinTableStyle: builtinTableStyle, tableLook: tableLook, tableElements: tableElements, parseTable: parseTable,
 		parseRange: parseRange, sqref: sqref, parseRefs: parseRefs, shiftFormula: shiftFormula, colName: colName, colIndex: colIndex,
 		parseSheet: parseSheet, parseDrawing: parseDrawing, parseChart: parseChart, readPackage: readPackage,
-		mergeLook: mergeLook, lookCss: lookCss, ruleStats: ruleStats, cfFor: cfFor, seriesColor: seriesColor, nice: nice, chartSvg: chartSvg, patchChartXml: patchChartXml, fixChartRefs: fixChartRefs,
+		mergeLook: mergeLook, lookCss: lookCss, ruleStats: ruleStats, cfFor: cfFor, seriesColor: seriesColor, nice: nice, chartSvg: chartSvg, patchChartXml: patchChartXml, chartTree: function (x) { return parseChart(x, null); }, fixChartRefs: fixChartRefs,
 		addStubCells: addStubCells, paneXml: paneXml, sheetViewsXml: sheetViewsXml, stylesWithXfs: stylesWithXfs, stylesAdd: stylesAdd, countOf: countOf, rawList: rawList, rawXfs: rawXfs, escX: escX, maxFmtId: maxFmtId, graft: graft, TS: TS, escName: escName, unescName: unescName
 	};
 	if (typeof module === "object" && module.exports) { module.exports = api; require("./parts.js").install(api); }

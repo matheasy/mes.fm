@@ -455,13 +455,15 @@
 				s.pts.forEach(function (d) { if (d.look.fill) pts[d.idx] = d.look.fill; });
 				if (p.type !== "pie" && p.type !== "doughnut" && !p.vary) pts = pts.length ? pts : null;
 				n++;
-				return { name: name, values: vals, cats: cats.length ? cats : null, xs: xs, color: col, ptColors: pts, fmt: s.val && s.val.fmt, marker: s.marker, markerFill: s.markerFill, noLine: s.look.noLine, lw: s.look.lw, dash: s.look.dash, labels: s.labels };
+				return { idx: s.idx != null ? s.idx : k, smooth: s.smooth, name: name, values: vals, cats: cats.length ? cats : null, xs: xs, color: col, ptColors: pts, fmt: s.val && s.val.fmt, marker: s.marker, markerFill: s.markerFill, noLine: s.look.noLine, lw: s.look.lw, dash: s.look.dash, labels: s.labels };
 			}) });
 		});
 		var title = ch.title;
 		if (ch.titleRef) title = readRef(ch.titleRef, false, false).join(" ") || title;
 		if (title == null && !ch.autoDel && total === 1) title = plots[0].series[0].name;
-		return { title: title || null, plots: plots };
+		var all = plots.map(function (p) { return p.series; });
+		if (ch.hid && Object.keys(ch.hid).length) plots = plots.map(function (p) { return Object.assign({}, p, { series: p.series.filter(function (s) { return !ch.hid[s.idx]; }) }); });
+		return { title: title || null, plots: plots, all: all };
 	}
 	function fmtVal(v, code) { if (typeof v !== "number") return v == null ? "" : String(v); if (code && code !== "General" && window.XLSX) { try { return window.XLSX.SSF.format(code, v); } catch (e) { /* ignore */ } } return X.fmtGeneral(+v.toPrecision(10)); }
 	function objUrl(o) { if (!o.url) { try { o.url = URL.createObjectURL(new Blob([o.bytes], { type: o.mime })); } catch (e) { o.url = ""; } } return o.url; }
@@ -481,6 +483,7 @@
 	}
 	function drawObjects(now) {
 		if (!now) { clearTimeout(objT); objT = setTimeout(function () { drawObjects(true); }, 60); return; }
+		if (chP && (!wb || chWs !== ws() || !chGet(chP))) chClose();   // another sheet or file
 		var box = $("xl-objs"); if (!box) return;
 		var x = wb && sx();
 		var mine = ws()["!mescharts"];
@@ -494,58 +497,146 @@
 			if (o.type === "pic") { var u = objUrl(o); if (u) html.push('<img class="xl-obj xl-pic" alt="' + esc(o.name || "Picture") + '" src="' + u + '" style="' + pos + '" draggable="false">'); return; }
 			var svg = "";
 			try { svg = O.chartSvg(o.chart, chartModel(o.chart), { w: Math.round(r.w), h: Math.round(r.h), dark: dark, fmt: fmtVal, z: ZM, darkChart: S.chartDark !== false }); } catch (e) { svg = ""; if (window.console) console.warn("[excel] chart", e); }
-			if (svg) html.push('<div class="xl-obj xl-chart" data-oi="' + i + '" role="img" aria-label="' + esc((o.name || "Chart") + (o.chart.title ? ": " + o.chart.title : "")) + '" style="' + pos + '">' + svg + '<button type="button" class="xl-chfmt" data-cf="' + i + '" title="Bold, text size, legend place, dark-mode colours">&#9998; Format chart</button></div>');
+			if (svg) html.push('<div class="xl-obj xl-chart" data-oi="' + i + '" role="img" aria-label="' + esc((o.name || "Chart") + (o.chart.title ? ": " + o.chart.title : "")) + '" style="' + pos + '">' + svg + '<button type="button" class="xl-chfmt" data-cf="' + i + '" title="Axis labels, colours, lines, legend, title">&#9998; Format chart</button></div>');
 		});
-		drawMyCharts(html, dark);
+		drawMyCharts(html, dark); 
 		box.innerHTML = html.join("");
 	}
-	/* ---------- Format chart (a file's chart): bold legend / axis labels, text sizes, legend place, dark-mode colours.
-	   The choices change the drawing at once and are written into the chart when the file is saved (o.fmt -> graftInfo chartFmt). */
-	var chFmtEl = null;
-	function chFmtClose() { if (chFmtEl) { chFmtEl.remove(); chFmtEl = null; } }
-	function chartFmtOpen(i, btn) {
-		chFmtClose();
-		var x = sx(), o = x && x.objects[i]; if (!o || !o.chart) return;
-		var ch = o.chart, axes = Object.keys(ch.axes).map(function (k) { return ch.axes[k]; }).filter(function (a) { return !a.deleted; });
-		var cur = function () {
-			var lt = Object.assign({}, ch.text || {}, ch.legendText || {}), at = Object.assign({}, ch.text || {}, (axes[0] && axes.filter(function (a) { return a.text; })[0] || {}).text || {});
-			return { legB: !!lt.b, legSz: lt.sz || 10, axB: axes.length ? axes.every(function (a) { return a.text ? !!a.text.b : !!(ch.text && ch.text.b); }) : false, axSz: at.sz || 10, legPos: ch.legend || "none" };
-		};
-		var set = function (k, v) {
-			var f = o.fmt || (o.fmt = {}); f[k] = v;
-			if (k === "legB" || k === "legSz") ch.legendText = Object.assign({}, ch.legendText || {}, k === "legB" ? { b: v } : { sz: v });
-			if (k === "axB" || k === "axSz") axes.forEach(function (a) { a.text = Object.assign({}, a.text || {}, k === "axB" ? { b: v } : { sz: v }); });
-			if (k === "legPos") ch.legend = v === "none" ? null : v;
-			file.dirty = true; file.saved = false; renderName(); autosave(); drawObjects(true); paint();
-		};
-		var m = document.createElement("div"); m.className = "xl-menu xl-chfmtm"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "Format chart");
-		function paint() {
-			var c = cur(), pos = [["t", "Top"], ["b", "Bottom"], ["l", "Left"], ["r", "Right"], ["none", "Off"]];
-			m.innerHTML = '<div class="xl-tfh">Format chart</div>' +
-				'<div class="xl-cfr"><b>Legend</b><button type="button" class="xl-cft' + (c.legB ? " is-on" : "") + '" data-k="legB" aria-pressed="' + c.legB + '" title="Bold"><b>B</b> Bold</button><span class="xl-cfsz"><button type="button" data-k="legSz" data-d="-1" aria-label="Smaller">&minus;</button><span>' + c.legSz + ' pt</span><button type="button" data-k="legSz" data-d="1" aria-label="Bigger">+</button></span></div>' +
-				'<div class="xl-cfr xl-cfpos">' + pos.map(function (p) { return '<button type="button" class="xl-cft' + (c.legPos === p[0] ? " is-on" : "") + '" data-k="legPos" data-v="' + p[0] + '">' + p[1] + "</button>"; }).join("") + "</div>" +
-				(axes.length ? '<div class="xl-cfr"><b>Axis labels</b><button type="button" class="xl-cft' + (c.axB ? " is-on" : "") + '" data-k="axB" aria-pressed="' + c.axB + '" title="Bold"><b>B</b> Bold</button><span class="xl-cfsz"><button type="button" data-k="axSz" data-d="-1" aria-label="Smaller">&minus;</button><span>' + c.axSz + ' pt</span><button type="button" data-k="axSz" data-d="1" aria-label="Bigger">+</button></span></div>' : "") +
-				'<label class="xl-cfr xl-cfdk"><input type="checkbox" data-k="dark"' + (S.chartDark !== false ? " checked" : "") + '> Dark colours in dark mode <small>(all charts, this browser)</small></label>' +
-				'<p class="xl-cfnote">Saved into the file with the spreadsheet, like Excel.</p>';
-		}
-		paint();
-		m.addEventListener("click", function (e) {
-			var b = e.target.closest("button[data-k]"); if (!b) return; var k = b.getAttribute("data-k"), c = cur();
-			if (k === "legB" || k === "axB") set(k, !c[k]);
-			else if (k === "legSz" || k === "axSz") set(k, Math.max(6, Math.min(28, c[k] + (+b.getAttribute("data-d")))));
-			else if (k === "legPos") set(k, b.getAttribute("data-v"));
-		});
-		m.addEventListener("change", function (e) { if (e.target.getAttribute("data-k") === "dark") { S.chartDark = e.target.checked; save(); drawObjects(true); } });
-		m.addEventListener("keydown", function (e) { if (e.key === "Escape") { e.stopPropagation(); chFmtClose(); } });
-		var r = btn.getBoundingClientRect();
-		m.style.position = "fixed"; m.style.zIndex = 2147483000; m.style.width = "290px";
-		m.style.left = Math.max(6, Math.min(r.right - 290, window.innerWidth - 296)) + "px";
-		app.appendChild(m); chFmtEl = m;
-		var top = r.bottom + 4; if (top + m.offsetHeight > window.innerHeight - 6) top = Math.max(6, r.top - m.offsetHeight - 4); m.style.top = top + "px";
-		var f0 = m.querySelector("button"); if (f0) f0.focus();
+	/* ---------- Format chart: a panel beside the sheet (like Excel's, 2026-12-26). Click any part of a chart (an axis, the legend, a
+	   line, the title) and its settings open. Works for the file's charts and for charts made here. Every choice goes into fmt
+	   (ooxml.js patchChartXml); the chart is drawn from the patched part, so the picture is what gets saved. ---------- */
+	var chP = null, chWs = null, chEl = null, chHist = [], chOpen = { look: 1 }, chQ = "";
+	var CH_PALS = [["Office", "4472C4 ED7D31 A5A5A5 FFC000 5B9BD5 70AD47 264478 9E480E 636363 997300"], ["Bright", "0072B2 D55E00 009E73 CC79A7 E69F00 56B4E9 F0E442 7F3C8D 11A579 3969AC"], ["Calm", "4E79A7 F28E2B 76B7B2 E15759 59A14F EDC948 B07AA1 FF9DA7 9C755F BAB0AC"], ["One colour", "08519C 3182BD 6BAED6 9ECAE1 08306B 2171B5 4292C6 74A9CF 0570B0 A6BDDB"], ["Sunset", "7A0403 D93806 FD8D3C FEB24C 800026 BD0026 E31A1C FC4E2A 993404 CC4C02"]];
+	var CH_FMTS = [["", "As in the cells"], ["0", "1235"], ["0.0", "1234.6"], ["0.00", "1234.57"], ["#,##0", "1,235"], ["$#,##0", "$1,235"], ["0%", "12%"], ["0.0%", "12.3%"], ["0.00E+00", "1.23E+03"], ["d mmm", "5 Jan"], ["mmm yyyy", "Jan 2026"], ["mmm/yyyy", "Jan/2026"], ["mmm", "Jan"], ["yyyy", "2026"], ["yyyy-mm-dd", "2026-01-05"], ["h:mm", "13:30"], ["h:mm AM/PM", "1:30 PM"]];
+	function chGet(ref) {
+		if (!wb || !ref) return null; var i = +ref.slice(2);
+		if (ref[0] === "m") { var c = (ws()["!mescharts"] || [])[i]; return c && { ref: ref, own: c, chart: c.chart, name: "Chart " + (i + 1), get fmt() { return c.m.fmt || {}; }, raw: c, put: function (f) { c.m.fmt = f; chartBuild(c); c.chart.hid = c.hid; } }; }
+		var x = sx(), o = x && x.objects[i]; if (!o || !o.chart) return null;
+		return { ref: ref, chart: o.chart, name: o.name || "Chart", get fmt() { return o.fmt || {}; }, raw: o, put: function (f) { o.fmt = Object.keys(f).length ? f : null; if (o.xml) { var p = pkgOf(); o.chart = O.parseChart(O.patchChartXml(o.xml, f), p ? p.theme : null); wb.__opsDone = {}; } o.chart.hid = o.hid; } };
 	}
-	document.addEventListener("pointerdown", function (e) { if (chFmtEl && !chFmtEl.contains(e.target) && !(e.target.closest && e.target.closest(".xl-chfmt"))) chFmtClose(); }, true);
-	$("xl-objs").addEventListener("click", function (e) { var b = e.target.closest && e.target.closest(".xl-chfmt"); if (!b) return; e.stopPropagation(); if (chFmtEl && chFmtEl.__i === b.getAttribute("data-cf")) { chFmtClose(); return; } chartFmtOpen(+b.getAttribute("data-cf"), b); if (chFmtEl) chFmtEl.__i = b.getAttribute("data-cf"); });
+	function chState(C) { return JSON.stringify([C.fmt, C.own ? [C.own.m.type, C.own.m.stacked] : null]); }
+	function chDone() { file.dirty = true; file.saved = false; renderName(); autosave(); drawObjects(true); }
+	// one change; quiet = in the middle of dragging a slider (no redraw of the panel, one undo step for the whole drag)
+	function chSet(path, v, quiet) {
+		var C = chGet(chP); if (!C) return; var last = chHist[chHist.length - 1];
+		if (!(last && last.live === path)) chHist.push({ s: chState(C), live: quiet ? path : "" }); if (!quiet && chHist.length) chHist[chHist.length - 1].live = "";
+		if (path === "type") { var p = String(v).split(":"); C.own.m.type = p[0]; C.own.m.stacked = p[1] ? (p[1] === "p" ? "percent" : true) : false; C.put(C.fmt); chDone(); chPaint(); return; }
+		var f = JSON.parse(JSON.stringify(C.fmt)), k = path.split("|"), q = f;
+		if (path === "titleSz" || path === "titleB") { if (f.title == null) f.title = chartModel(C.chart).title || ""; if (f.titleSz == null) f.titleSz = (C.chart.titleText || {}).sz || 14; if (f.titleB == null) f.titleB = !!(C.chart.titleText || {}).b; }
+		if (k[0] === "ax" && /^title/.test(k[2])) { var a = C.chart.axes[k[1]], t = a.titleText || {}, g = f.ax = f.ax || {}; g = g[k[1]] = g[k[1]] || {}; if (g.title == null) g.title = a.title || ""; if (g.titleSz == null) g.titleSz = t.sz || 10; if (g.titleB == null) g.titleB = !!t.b; }
+		for (var i = 0; i < k.length - 1; i++) q = q[k[i]] = q[k[i]] || {};
+		q[k[k.length - 1]] = v; if (path === "axB" || path === "axSz") Object.keys(f.ax || {}).forEach(function (id) { delete f.ax[id][path === "axB" ? "b" : "sz"]; });
+		C.put(f); chDone(); if (!quiet) chPaint();
+	}
+	function chMany(fn) { var C = chGet(chP); if (!C) return; chHist.push({ s: chState(C) }); var f = JSON.parse(JSON.stringify(C.fmt)); f = fn(f, C.chart) || f; C.put(f); chDone(); chPaint(); }
+	function chUndo() { var C = chGet(chP), h = chHist.pop(); if (!C || !h) return; var s = JSON.parse(h.s); if (C.own && s[1]) { C.own.m.type = s[1][0]; C.own.m.stacked = s[1][1]; } C.put(s[0]); chDone(); chPaint(); }
+	function chClose() { if (chEl) chEl.hidden = true; chP = null; }
+	function chPlace() { if (!chEl || chEl.hidden) return; var a = app.getBoundingClientRect(), b = scroll.getBoundingClientRect(), g = grid.getBoundingClientRect(), low = a.width < 620; chEl.classList.toggle("is-low", low); chEl.style.top = low ? "auto" : Math.max(0, Math.round((a.height < 420 ? g.top : b.top) - a.top)) + "px"; chEl.style.bottom = low ? "0" : Math.max(0, Math.round(a.bottom - b.bottom)) + "px"; chEl.style.maxHeight = low ? Math.round(a.height * 0.52) + "px" : ""; }
+	window.addEventListener("resize", chPlace);
+	function chShow(ref, part) {
+		var C = chGet(ref); if (!C) return;
+		if (chP !== ref || chWs !== ws()) { chHist = []; chQ = ""; } chP = ref; chWs = ws();
+		if (part) { chOpen = {}; chOpen[/^(title|legend)$/.test(part) ? part : /^ser:/.test(part) ? "ser" : part] = 1; }
+		if (!chEl) chBuild(); chEl.hidden = false; pvClose(); chPlace(); chPaint();
+		// the chart itself stays in sight beside (above) the panel
+		var oe = $("xl-objs").querySelector(ref[0] === "m" ? '[data-mc="' + ref.slice(2) + '"]' : '[data-oi="' + ref.slice(2) + '"]');
+		if (oe) { var r1 = oe.getBoundingClientRect(), b1 = scroll.getBoundingClientRect(), p1 = chEl.getBoundingClientRect(); if (chEl.classList.contains("is-low")) { var room = p1.top - b1.top; if (r1.bottom > p1.top || r1.top < b1.top) scroll.scrollTop += r1.top - b1.top - Math.max(4, (room - r1.height) / 2); if (r1.left < b1.left || r1.right > b1.right) scroll.scrollLeft += r1.left - b1.left - 4; } else { if (r1.right > p1.left - 8) scroll.scrollLeft += Math.max(0, Math.min(r1.right - p1.left + 12, r1.left - b1.left - 6)); if (r1.top < b1.top || r1.bottom > b1.bottom) scroll.scrollTop += Math.min(r1.top - b1.top - 6, Math.max(0, r1.bottom - b1.bottom + 8)); } }
+		if (part) { var el = chEl.querySelector('[data-sec="' + (/^ser:/.test(part) ? "ser" : part) + '"]'), row = /^ser:/.test(part) && chEl.querySelector('[data-ser="' + part.slice(4) + '"]'); if (row) row.open = true; if (row || el) { var t = row || el; chEl.scrollTop += t.getBoundingClientRect().top - chEl.getBoundingClientRect().top - 48; } }
+	}
+	function chPaint() {
+		var C = chGet(chP); if (!chEl || chEl.hidden) return; if (!C) { chClose(); return; }
+		var ch = C.chart, f = C.fmt, top = chEl.scrollTop, open = {}; [].forEach.call(chEl.querySelectorAll("[data-ser]"), function (d) { if (d.open) open[d.getAttribute("data-ser")] = 1; });
+		var A = function (p, t) { return ' data-ch="' + esc(p) + '" data-t="' + t + '"'; };
+		var seg = function (p, cur, l, t) { return '<span class="xl-cseg" role="group">' + l.map(function (o) { var on = String(cur) === String(o[0]); return '<button type="button"' + A(p, t || "s") + ' data-v="' + esc(o[0] == null ? "" : o[0]) + '" aria-pressed="' + on + '"' + (o[2] ? ' title="' + esc(o[2]) + '"' : "") + ">" + o[1] + "</button>"; }).join("") + "</span>"; };
+		var row = function (lab, h) { return '<div class="xl-crow"><span class="xl-clab">' + lab + "</span>" + h + "</div>"; };
+		var chk = function (p, on, lab) { return '<label class="xl-cchk"><input type="checkbox"' + A(p, "b") + (on ? " checked" : "") + "> " + lab + "</label>"; };
+		var txt = function (p, v, ph, w, t) { return '<input class="xl-in xl-ctxt"' + A(p, t || "s") + ' value="' + esc(v == null ? "" : v) + '" placeholder="' + esc(ph || "") + '" aria-label="' + esc(ph || "") + '"' + (w ? ' style="flex:0 1 ' + w + 'px"' : "") + ">"; };
+		var rng = function (p, v, a, b, st, unit) { return '<input type="range"' + A(p, "n") + ' min="' + a + '" max="' + b + '" step="' + st + '" value="' + v + '"><output>' + v + (unit || "") + "</output>"; };
+		var sz = function (p, v) { return '<span class="xl-cseg"><button type="button" data-step="-1"' + A(p, "n") + ' data-v="' + v + '" aria-label="Smaller">&minus;</button><span class="xl-csz">' + v + ' pt</span><button type="button" data-step="1"' + A(p, "n") + ' data-v="' + v + '" aria-label="Bigger">+</button></span>'; };
+		var bold = function (p, on) { return '<button type="button" class="xl-cbt"' + A(p, "b") + ' data-v="' + !on + '" aria-pressed="' + !!on + '" title="Bold"><b>B</b></button>'; };
+		var sec = function (id, name, h) { return '<details class="xl-csec" data-sec="' + id + '"' + (chOpen[id] ? " open" : "") + "><summary>" + name + '</summary><div class="xl-cin">' + h + "</div></details>"; };
+		var M = chartModel(ch), base = ch.text || {}, lt = Object.assign({}, base, ch.legendText || {}), tt = ch.titleText || {}, S1 = []; ch.plots.forEach(function (p, pi) { p.series.forEach(function (s, k) { S1.push({ s: s, p: p, m: M.all[pi][k] }); }); });
+		var axes = Object.keys(ch.axes).map(function (k) { return ch.axes[k]; }).filter(function (a) { return !a.deleted || f.ax && f.ax[a.id] && f.ax[a.id].hide; }), round = ch.plots[0] && /pie|doughnut/.test(ch.plots[0].type);
+		var h = '<div class="xl-chh"><b>Format chart</b><button type="button" class="xl-link" data-ca2="undo"' + (chHist.length ? "" : " disabled") + '>Undo</button><button type="button" class="xl-link" data-ca2="reset" title="Back to how the chart was in the file">Reset</button><span class="xl-grow"></span><button type="button" class="xl-ib" data-ca2="close" aria-label="Close" title="Close">&times;</button></div><p class="xl-ctip">Click any part of the chart to change it.</p>';
+		var tCur = C.own ? C.own.m.type + (C.own.m.stacked ? (C.own.m.stacked === "percent" ? ":p" : ":s") : "") : "";
+		h += sec("look", "Look", (C.own ? row("Kind", '<select class="xl-in"' + A("type", "s") + ' aria-label="Kind of chart">' + [["column", "Columns"], ["column:s", "Columns, stacked"], ["column:p", "Columns, 100%"], ["bar", "Bars"], ["bar:s", "Bars, stacked"], ["line", "Line"], ["area", "Area"], ["area:s", "Area, stacked"], ["scatter", "Scatter"], ["pie", "Pie"], ["doughnut", "Doughnut"]].map(function (t) { return '<option value="' + t[0] + '"' + (t[0] === tCur ? " selected" : "") + ">" + t[1] + "</option>"; }).join("") + "</select>") : "") +
+			row("In one click", '<span class="xl-cseg"><button type="button" data-ca2="big" title="Large bold text and thick lines, for a screen or a slide">Presentation</button><button type="button" data-ca2="clean" title="No gridlines, legend below, thin text">Clean</button></span>') +
+			'<div class="xl-clab">Colours</div><div class="xl-cpals">' + CH_PALS.map(function (p, i) { return '<button type="button" data-ca2="pal" data-i="' + i + '" title="' + p[0] + '" aria-label="' + p[0] + ' colours">' + p[1].split(" ").slice(0, 6).map(function (c) { return '<i style="background:#' + c + '"></i>'; }).join("") + "</button>"; }).join("") + "</div>" +
+			row("Background", '<input type="color"' + A("bg", "c") + ' value="#' + (ch.bg || "FFFFFF").toLowerCase() + '" aria-label="Background colour"><button type="button" class="xl-cbt"' + A("bg", "s") + ' data-v="none">None</button>') +
+			(ch.plots.some(function (p) { return p.type === "bar"; }) ? row("Gap between bars", rng("gap", ch.plots.filter(function (p) { return p.type === "bar"; })[0].gap, 0, 300, 10, "%")) : "") +
+			'<label class="xl-cchk"><input type="checkbox" data-ca2="dark"' + (S.chartDark !== false ? " checked" : "") + "> Dark colours in dark mode <small>(only how it looks here)</small></label>");
+		h += sec("title", "Title", txt("title", M.title || "", "No title") + row("Text", bold("titleB", f.titleB != null ? f.titleB : tt.b) + sz("titleSz", f.titleSz || tt.sz || base.sz || 14)));
+		h += sec("legend", "Legend", row("Place", seg("legPos", ch.legend || "none", [["t", "Top"], ["b", "Bottom"], ["l", "Left"], ["r", "Right"], ["none", "Off"]])) + (ch.legend ? row("Text", bold("legB", lt.b) + sz("legSz", lt.sz || 10)) : ""));
+		if (axes.length > 1) h += '<div class="xl-crow xl-call"><span class="xl-clab">Text of all axes</span>' + bold("axB", axes.every(function (a) { return a.text ? a.text.b : base.b; })) + sz("axSz", (axes[0].text || {}).sz || base.sz || 10) + "</div>";
+		var xy = ch.plots.some(function (p) { return p.type === "scatter" || p.type === "bubble"; }), hbar = ch.plots.some(function (p) { return p.type === "bar" && p.dir === "bar"; });
+		axes.sort(function (a, b) { return (a.kind === "val") - (b.kind === "val"); }).forEach(function (a) {
+			var side = xy ? a.pos === "l" || a.pos === "r" : (a.kind === "val") !== hbar, P = "ax|" + a.id + "|", t = Object.assign({}, base, a.text || {}), q = f.ax && f.ax[a.id] || {}, num = a.kind === "val" || a.kind === "date", fm = q.fmt != null ? q.fmt : a.linked ? "" : a.fmt || "", isD = chDate(a.fmt), rot = t.rot == null ? null : t.rot;
+			var nm = (side ? "Vertical axis" : "Horizontal axis") + ' <small>' + (side ? (a.pos === "r" ? "right" : "left") : a.pos === "t" ? "top" : "bottom") + (a.title ? ", " + esc(a.title) : "") + "</small>";
+			h += sec("ax:" + a.id, nm, chk(P + "hide", a.deleted, "Hide this axis") + (a.deleted ? "" :
+				'<div class="xl-clab">Direction of the labels</div>' + seg(P + "rot", rot == null ? "" : rot, side ? [["", "Automatic"], [0, "Flat"], [-90, "&#8593; Up"], [90, "&#8595; Down"]] : [["", "Auto"], [0, "Flat"], [-45, "&#8599; 45&deg;"], [-90, "&#8593; Up"], [45, "&#8600; 45&deg;"], [90, "&#8595; Down"]], "n") +
+				(side ? "" : row("Any angle", rng(P + "rot", rot || 0, -90, 90, 5, "&deg;"))) +
+				row("Text", bold(P + "b", t.b) + sz(P + "sz", t.sz || 10)) +
+				(a.kind === "val" || a.kind === "date" ? row("From", txt(P + "min", chOut(a.min, a.fmt), "automatic", 104, "v") + '<span class="xl-clab">to</span>' + txt(P + "max", chOut(a.max, a.fmt), "automatic", 104, "v")) + row(isD ? "A label every (days)" : "A label every", txt(P + "unit", chOut(a.unit, isD ? "" : a.fmt), "automatic", 104, "v")) : row("Show every", txt(P + "skip", a.skip || "", "automatic", 104, "n") + '<span class="xl-clab">labels</span>')) +
+				(num ? row("Numbers as", '<select class="xl-in"' + A(P + "fmt", "s") + ' aria-label="Number format">' + (CH_FMTS.some(function (x) { return x[0] === fm; }) ? "" : '<option value="' + esc(fm) + '" selected>' + esc(fm) + "</option>") + CH_FMTS.map(function (x) { return '<option value="' + esc(x[0]) + '"' + (x[0] === fm ? " selected" : "") + ">" + x[1] + "</option>"; }).join("") + "</select>") : "") +
+				chk(P + "grid", a.grid, "Gridlines") + chk(P + "rev", a.rev, "Backwards order") +
+				'<div class="xl-clab">Name of the axis</div>' + txt(P + "title", a.title || "", "No name") + (a.title ? row("", bold(P + "titleB", (a.titleText || {}).b) + sz(P + "titleSz", (a.titleText || {}).sz || 10)) : "")));
+		});
+		var hid = C.raw.hid || {}, many = S1.length > 9;
+		h += sec("ser", "Lines and bars <small>" + S1.length + "</small>", (many ? '<input type="search" class="xl-in xl-ctxt" id="xl-chq" placeholder="Find one of ' + S1.length + '" aria-label="Find a line" value="' + esc(chQ) + '">' : "") + '<p class="xl-ctip">The eye hides a line only on your screen: nothing is taken out of the file.' + (Object.keys(hid).length ? ' <button type="button" class="xl-link" data-ca2="showall">Show all</button>' : "") + "</p>" + S1.map(function (e) {
+			var s = e.s, P = "ser|" + s.idx + "|", li = /line|scatter|radar/.test(e.p.type), lb = s.labels || e.p.labels, off = !!s.look.noLine;
+			return '<details class="xl-cser" data-ser="' + s.idx + '"' + (open[s.idx] ? " open" : "") + ' data-n="' + esc(e.m.name.toLowerCase()) + '"><summary><i style="background:#' + e.m.color + '"></i><span>' + esc(e.m.name) + '</span><button type="button" data-ca2="eye" data-i="' + s.idx + '" aria-pressed="' + !hid[s.idx] + '" title="Show or hide on this screen">' + (hid[s.idx] ? "Show" : "&#128065;") + '</button></summary><div class="xl-cin">' +
+				(round ? "" : row("Colour", '<input type="color"' + A(P + "color", "c") + ' value="#' + e.m.color.toLowerCase() + '" aria-label="Colour">')) +
+				(li ? row("Thickness", rng(P + "lw", s.look.lw || 2.25, 0.5, 8, 0.25, " pt")) + row("Style", seg(P + "dash", s.look.dash || "solid", [["solid", "&#9473;&#9473;", "Solid"], ["dash", "&#9476;&#9476;", "Dashes"], ["sysDot", "&#8943;&#8943;", "Dots"], ["lgDash", "&#9473; &#9473;", "Long dashes"]])) + chk(P + "line", !off, "Draw the line") + chk(P + "marker", s.marker ? s.marker !== "none" : e.p.type === "scatter", "Dots on the points") + (e.p.type === "radar" ? "" : chk(P + "smooth", s.smooth, "Smooth curve")) : "") + chk(P + "labels", !!(lb && (lb.val || lb.pct)), "Show the values") + "</div></details>";
+		}).join(""));
+		h += '<div class="xl-crow"><button type="button" class="xl-btn" data-ca2="png">Save picture</button><button type="button" class="xl-btn" data-ca2="copy">Copy picture</button>' + (C.own ? '<button type="button" class="xl-btn" data-ca2="del">Delete chart</button>' : "") + '</div><p class="xl-ctip">Saved into the file with the spreadsheet, so Excel shows it too.</p>';
+		chEl.innerHTML = h; chEl.scrollTop = top; chFilter();
+	}
+	function chFilter() { [].forEach.call(chEl.querySelectorAll("[data-ser]"), function (d) { d.hidden = !!chQ && d.getAttribute("data-n").indexOf(chQ.toLowerCase()) < 0; }); }
+	function chDate(fm) { return !!fm && fm !== "General" && /[yd]|mmm/i.test(fm.replace(/\[[^\]]*\]|"[^"]*"/g, "")); }
+	function chOut(v, fm) { if (v == null) return ""; if (chDate(fm)) return new Date(Math.round((v - 25569) * 86400) * 1000).toISOString().slice(0, 10); if (fm && /h/i.test(fm)) { var m = Math.round(v * 1440); return Math.floor(m / 60) + ":" + ("0" + m % 60).slice(-2); } return String(+(+v).toPrecision(12)); }
+	// what is typed for an axis: a number, 12%, 7:30 or a date
+	function chIn(t) {
+		t = String(t).trim(); if (!t) return null; var m = /^(-?\d+):(\d\d)$/.exec(t); if (m) return (+m[1] + m[2] / 60) / 24;
+		if (/^-?[\d.,\s]+%$/.test(t)) return parseFloat(t.replace(/[,\s]/g, "")) / 100;
+		if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(t)) { var p = t.split("-"); return Date.UTC(+p[0], p[1] - 1, +p[2]) / 864e5 + 25569; }
+		var n = Number(t.replace(/[,\s$]/g, "")); return isFinite(n) ? n : undefined;
+	}
+	function chPicture(C, done) {
+		var svg = O.chartSvg(C.chart, chartModel(C.chart), { w: 1200, h: 750, dark: false, fmt: fmtVal, z: 1.5 }), im = new Image(), u = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
+		im.onload = function () { var c = document.createElement("canvas"); c.width = 2400; c.height = 1500; c.getContext("2d").drawImage(im, 0, 0, 2400, 1500); URL.revokeObjectURL(u); c.toBlob(done, "image/png"); }; im.onerror = function () { toast("The picture could not be made."); }; im.src = u;
+	}
+	function chBuild() {
+		chEl = document.createElement("aside"); chEl.className = "xl-chp"; chEl.setAttribute("aria-label", "Format chart"); app.appendChild(chEl);
+		var val = function (e, v) { var t = e.getAttribute("data-t"); return t === "b" ? (typeof v === "boolean" ? v : v === "true") : t === "n" ? (v === "" ? null : +v) : t === "c" ? v.slice(1).toUpperCase() : v; };
+		chEl.addEventListener("click", function (e) {
+			var b = e.target.closest("button"); if (!b) return; var a = b.getAttribute("data-ca2"), C = chGet(chP), k = b.getAttribute("data-ch"); if (!C) return;
+			if (b.closest("summary")) e.preventDefault();
+			if (k) { var v = val(b, b.getAttribute("data-v")); if (b.hasAttribute("data-step")) v = Math.max(6, Math.min(48, Math.round(v + +b.getAttribute("data-step") * (v >= 20 ? 2 : 1)))); chSet(k, v); return; }
+			if (a === "close") { chClose(); scroll.focus({ preventScroll: true }); } else if (a === "undo") chUndo(); else if (a === "reset") chMany(function () { return {}; });
+			else if (a === "pal") chMany(function (f, ch) { var l = CH_PALS[+b.getAttribute("data-i")][1].split(" "), n = 0; f.ser = f.ser || {}; ch.plots.forEach(function (p) { p.series.forEach(function (s) { (f.ser[s.idx] = f.ser[s.idx] || {}).color = l[n++ % l.length]; }); }); });
+			else if (a === "big") chMany(function (f, ch) { f.axB = f.legB = true; f.axSz = 14; f.legSz = 14; var t = chartModel(ch).title; if (t) { f.title = t; f.titleSz = 22; f.titleB = true; } f.ser = f.ser || {}; Object.keys(f.ax || {}).forEach(function (id) { delete f.ax[id].b; delete f.ax[id].sz; }); ch.plots.forEach(function (p) { p.series.forEach(function (s) { if (/line|scatter/.test(p.type) && !s.look.noLine) (f.ser[s.idx] = f.ser[s.idx] || {}).lw = 3.5; }); }); });
+			else if (a === "clean") chMany(function (f, ch) { f.axB = f.legB = false; f.axSz = f.legSz = 11; if (ch.legend) f.legPos = "b"; f.ax = f.ax || {}; Object.keys(ch.axes).forEach(function (id) { (f.ax[id] = f.ax[id] || {}).grid = false; }); });
+			else if (a === "eye") { var h = C.raw.hid = C.raw.hid || {}, i = b.getAttribute("data-i"); if (h[i]) delete h[i]; else h[i] = 1; C.chart.hid = h; drawObjects(true); chPaint(); }
+			else if (a === "showall") { C.raw.hid = {}; C.chart.hid = null; drawObjects(true); chPaint(); }
+			else if (a === "del") { chClose(); deleteChart(+C.ref.slice(2)); }
+			else if (a === "png") chPicture(C, function (bl) { var l = document.createElement("a"), u = URL.createObjectURL(bl); l.href = u; l.download = (chartModel(C.chart).title || "chart").replace(/[^\w -]+/g, "").trim().slice(0, 60) + ".png"; l.click(); setTimeout(function () { URL.revokeObjectURL(u); }, 5000); });
+			else if (a === "copy") { if (!navigator.clipboard || !window.ClipboardItem) { toast("This browser can't copy pictures. Use Save picture."); return; } navigator.clipboard.write([new ClipboardItem({ "image/png": new Promise(function (r) { chPicture(C, r); }) })]).then(function () { toast("Picture copied."); }, function () { toast("The picture could not be copied. Use Save picture."); }); }
+		});
+		chEl.addEventListener("input", function (e) { var t = e.target; if (t.id === "xl-chq") { chQ = t.value; chFilter(); return; } if (t.type === "range") { var o = t.nextElementSibling; if (o) o.textContent = t.value + (o.textContent.replace(/^-?[\d.]+/, "")); chSet(t.getAttribute("data-ch"), +t.value, true); } else if (t.type === "color" && t.hasAttribute("data-ch")) chSet(t.getAttribute("data-ch"), val(t, t.value), true); });
+		chEl.addEventListener("change", function (e) {
+			var t = e.target, k = t.getAttribute("data-ch"); if (t.getAttribute("data-ca2") === "dark") { S.chartDark = t.checked; save(); drawObjects(true); return; }
+			if (!k) return; if (t.getAttribute("data-t") === "v") { var v = chIn(t.value); if (v === undefined) { toast("Type a number, 12%, 7:30 or a date like 2026-01-31. Empty = automatic."); return; } chSet(k, v); return; }
+			chSet(k, t.type === "checkbox" ? t.checked : val(t, t.value));
+		});
+		chEl.addEventListener("toggle", function (e) { var id = e.target.getAttribute && e.target.getAttribute("data-sec"); if (id) { if (e.target.open) chOpen[id] = 1; else delete chOpen[id]; } }, true);
+		chEl.addEventListener("keydown", function (e) { if (e.key === "Escape") { e.stopPropagation(); chClose(); scroll.focus({ preventScroll: true }); } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !/^(text|search)$/.test(e.target.type || "")) { e.preventDefault(); e.stopPropagation(); chUndo(); } else e.stopPropagation(); });
+	}
+	$("xl-objs").addEventListener("pointerdown", function (e) { var o = e.target.closest(".xl-chart[data-oi]"); if (o && e.pointerType === "mouse" && !e.target.closest("button")) { e.stopPropagation(); e.preventDefault(); if (editing) commitEdit(); scroll.focus({ preventScroll: true }); } });
+	$("xl-objs").addEventListener("click", function (e) {
+		var o = e.target.closest && e.target.closest(".xl-chart[data-oi]"); if (!o) return; e.stopPropagation(); var pt = e.target.closest("[data-part]"), ref = "f:" + o.getAttribute("data-oi");
+		if (e.target.closest(".xl-chfmt") && chP === ref) { chClose(); return; } chShow(ref, pt && pt.getAttribute("data-part"));
+	});
+	[scroll, $("xl-frz"), $("xl-frzc"), $("xl-fcols")].forEach(function (el) { el.addEventListener("pointerdown", function (e) { if (chP && !e.target.closest(".xl-obj")) chClose(); }); });
 	// toolbar buttons that depend on the sheet (hidden rows / columns, charts, freeze)
 	function toolState() {
 		if (!wb) return;
@@ -1290,23 +1381,24 @@
 		if (!e.shiftKey && openLinkAt(p.dr, p.c)) return;
 		startEdit();
 	});
-	/* table columns, like Excel: point at the top edge of a table's header cell (the pointer turns into a black down arrow) and click
-	   to select that column's data; click again for the whole column with its header and total row. Ctrl+Space in a table does the same
-	   (outside a table it selects the sheet column). Works for the file's own tables and tables made here. */
+	/* table columns and rows, like Excel: point at the top edge of a table's header cell (the pointer turns into a black down arrow)
+	   and click to select that column's data; click again for the whole column with its header and total row. Drag along the header, or
+	   Shift + click another one, for several columns. The left edge of a table's first column does the same for its rows, the corner
+	   where both edges meet takes the whole table. Ctrl+Space / Shift+Space in a table do the same (outside a table they take the
+	   sheet's columns / rows). Works for the file's own tables and tables made here. */
 	function tcolHit(e, el) {
 		if (!wb || editing) return null;
-		var r = el.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, ar, c, off;
+		var r = el.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, ar, dr, c, off, xo, edge = 6 * Math.max(1, ZM);
 		if (el === scroll) {
 			if (x > scroll.clientWidth || y > scroll.clientHeight) return null;
-			var I = scrollInfo(), yy = y + I.P, dr = drAt(yy); off = yy - YD(dr); ar = actualRow(dr); c = Math.max(FC, colAt(x + I.sl + FW));
-		} else {
-			if (el.id === "xl-fcols") return null;
-			var f = frAt(y); off = y - fY[f]; ar = f; c = el.id === "xl-frzc" ? Math.min(FC - 1, colAt(x)) : Math.max(FC, colAt(x + scroll.scrollLeft + FW));
-		}
-		if (ar == null || off < 0 || off > 6 * Math.max(1, ZM)) return null;
-		var t = tableAt(ar, c); if (!t || !t.header || ar !== t.g.s.r) return null;
-		if (e.target && e.target.closest && e.target.closest(".xl-tfb")) return null;
-		return { t: t, c: c };
+			var I = scrollInfo(), yy = y + I.P; dr = drAt(yy); off = yy - YD(dr); ar = actualRow(dr); c = Math.max(FC, colAt(x + I.sl + FW)); xo = x + I.sl + FW - colX[c];
+		} else if (el.id === "xl-fcols") { var y3 = y + scrollInfo().P; dr = drAt(y3); off = y3 - YD(dr); ar = actualRow(dr); c = Math.min(FC - 1, colAt(x)); xo = x - colX[c]; }
+		else { var f = frAt(y); off = y - fY[f]; ar = f; dr = f - base; c = el.id === "xl-frzc" ? Math.min(FC - 1, colAt(x)) : Math.max(FC, colAt(x + scroll.scrollLeft + FW)); xo = el.id === "xl-frzc" ? x - colX[c] : x + scroll.scrollLeft + FW - colX[c]; }
+		if (ar == null || off < 0) return null;
+		var t = tableAt(ar, c); if (!t) return null;
+		if (e.target && e.target.closest && (e.target.closest(".xl-tfb") || e.target.closest(".xl-fh"))) return null;
+		var up = off <= edge && t.header && ar === t.g.s.r, left = xo >= 0 && xo <= Math.min(edge, 7) && c === t.g.s.c;
+		return up && left ? { t: t, c: c, dr: dr, k: "all" } : up ? { t: t, c: c, dr: dr, k: "c" } : left ? { t: t, c: c, dr: dr, k: "r" } : null;
 	}
 	function tcolRows(t, whole) {
 		var r1 = whole ? t.g.s.r : t.g.s.r + (t.header ? 1 : 0), r2 = whole ? t.g.e.r : t.g.e.r - (t.totals ? 1 : 0);
@@ -1317,23 +1409,46 @@
 		return [d1, d2];
 	}
 	// select the data of table column c (again: with the header and total row; with sheetToo, a third time: the sheet column)
-	function selectTableCol(t, c, sheetToo) {
-		var R = selRect(), data1 = tcolRows(t, false), all = tcolRows(t, true), on = function (q) { return q && R.c1 === c && R.c2 === c && R.r1 === q[0] && R.r2 === q[1]; };
-		if (sheetToo && on(all)) { sel = { ar: minRow(), ac: c, fr: Math.max(minRow(), dataN() - 1), fc: c, mode: "col" }; clampSel(); showActive(); render(); return; }
+	function selectTableCol(t, c, sheetToo, c2) {
+		if (c2 == null) c2 = c; var lo = Math.min(c, c2), hi = Math.max(c, c2);
+		var R = selRect(), data1 = tcolRows(t, false), all = tcolRows(t, true), on = function (q) { return q && R.c1 === lo && R.c2 === hi && R.r1 === q[0] && R.r2 === q[1]; };
+		if (sheetToo && on(all)) { sel = { ar: minRow(), ac: c, fr: Math.max(minRow(), dataN() - 1), fc: c2, mode: "col" }; clampSel(); showActive(); render(); return; }
 		var q = on(data1) && !on(all) ? all : data1 || all; if (!q) return;
-		sel = { ar: q[0], ac: c, fr: q[1], fc: c, mode: "" }; clampSel(); reveal(q[0], c); showActive(); render();
+		sel = { ar: q[0], ac: c, fr: q[1], fc: c2, mode: "" }; clampSel(); if (!tcolDrag) reveal(q[0], c); showActive(); render();
 	}
-	function tcolCursor(e) { if (drag || rz) return; var h = tcolHit(e, this); this.classList.toggle("xl-tcolcur", !!h); }
+	// the table's rows from display row d1 to d2; again: the whole sheet rows (sheetToo)
+	function selectTableRow(t, d1, d2, sheetToo) {
+		if (d2 == null) d2 = d1; var R = selRect();
+		if (sheetToo && R.c1 === t.g.s.c && R.c2 === t.g.e.c && R.r1 === Math.min(d1, d2) && R.r2 === Math.max(d1, d2)) { sel = { ar: d1, ac: 0, fr: d2, fc: Math.max(0, Math.max(nCols, 1) - 1), mode: "row" }; clampSel(); showActive(); render(); return; }
+		sel = { ar: d1, ac: t.g.s.c, fr: d2, fc: t.g.e.c, mode: "" }; clampSel(); showActive(); render();
+	}
+	var tcolDrag = null;
+	function tcolCursor(e) { if (drag || rz || tcolDrag) return; var h = e.pointerType === "mouse" || !e.pointerType ? tcolHit(e, this) : null; this.classList.toggle("xl-tcolcur", !!h && h.k === "c"); this.classList.toggle("xl-trowcur", !!h && h.k === "r"); this.classList.toggle("xl-tallcur", !!h && h.k === "all"); }
 	function tcolDown(e) {
-		if (e.button > 0 || e.shiftKey || e.ctrlKey || e.metaKey || painter || (e.pointerType && e.pointerType !== "mouse")) return false;
+		if (e.button > 0 || e.ctrlKey || e.metaKey || painter || (e.pointerType && e.pointerType !== "mouse")) return false;
 		var h = tcolHit(e, this); if (!h) return false;
 		e.preventDefault(); e.stopImmediatePropagation(); scroll.focus({ preventScroll: true });
-		selectTableCol(h.t, h.c);
+		var t = h.t, R = selRect(), q = tcolRows(t, false) || tcolRows(t, true), whole = tcolRows(t, true);
+		if (h.k === "all") { var fullOn = R.c1 === t.g.s.c && R.c2 === t.g.e.c && q && R.r1 === q[0] && R.r2 === q[1]; q = fullOn ? whole : q; if (q) { sel = { ar: q[0], ac: t.g.s.c, fr: q[1], fc: t.g.e.c, mode: "" }; clampSel(); showActive(); render(); } return true; }
+		// Shift: from the columns (rows) that are selected now to this one
+		var ext = e.shiftKey && sel.ac >= t.g.s.c && sel.ac <= t.g.e.c && (h.k === "c" ? (q && R.r1 === q[0] && R.r2 === q[1] || whole && R.r1 === whole[0] && R.r2 === whole[1]) : R.c1 === t.g.s.c && R.c2 === t.g.e.c);
+		if (h.k === "c") { if (ext) { sel.fc = h.c; showActive(); render(); } else if (e.shiftKey) { tcolDrag = 1; selectTableCol(t, Math.max(t.g.s.c, Math.min(t.g.e.c, sel.ac)), false, h.c); } else selectTableCol(t, h.c); }
+		else if (ext) { sel.fr = h.dr; showActive(); render(); } else selectTableRow(t, e.shiftKey ? sel.ar : h.dr, h.dr);
+		tcolDrag = { t: t, k: h.k, x: e.clientX, y: e.clientY, tm: 0 };
+		var lim = whole || q, go = function () {
+			var D = tcolDrag; if (!D) return; var b = scroll.getBoundingClientRect(), I = scrollInfo(), x = D.x - b.left, y = D.y - b.top;
+			if (D.k === "c") { var c = x < 0 && FC ? colAt(Math.max(0, x + FW)) : Math.max(FC, colAt(Math.min(x, scroll.clientWidth) + I.sl + FW)); c = Math.max(t.g.s.c, Math.min(t.g.e.c, c)); if (c !== sel.fc) { sel.fc = c; showActive(); render(); } }
+			else { var d = y < 0 && base ? frAt(Math.max(0, y + fY[base])) - base : drAt(Math.max(0, Math.min(y, scroll.clientHeight)) + I.P); d = Math.max(lim[0], Math.min(lim[1], d)); if (d !== sel.fr) { sel.fr = d; showActive(); render(); } }
+		};
+		var tick = function () { var D = tcolDrag; if (!D) return; var b = scroll.getBoundingClientRect(), dx = D.k === "c" ? (D.x > b.left + scroll.clientWidth - 8 ? 22 : D.x < b.left + 8 && scroll.scrollLeft ? -22 : 0) : 0, dy = D.k === "r" ? (D.y > b.top + scroll.clientHeight - 8 ? RH : D.y < b.top + 8 && scroll.scrollTop ? -RH : 0) : 0; if (D.moved && (dx || dy)) { scroll.scrollLeft += dx; scroll.scrollTop += dy; go(); } };
+		var mv = function (ev) { tcolDrag.x = ev.clientX; tcolDrag.y = ev.clientY; if (!tcolDrag.moved && Math.abs(ev.clientX - e.clientX) + Math.abs(ev.clientY - e.clientY) < 5) return; tcolDrag.moved = true; go(); };
+		var iv = setInterval(tick, 45), up = function () { clearInterval(iv); tcolDrag = null; document.removeEventListener("pointermove", mv); document.removeEventListener("pointerup", up); document.removeEventListener("pointercancel", up); };
+		document.addEventListener("pointermove", mv); document.addEventListener("pointerup", up); document.addEventListener("pointercancel", up);
 		return true;
 	}
-	[scroll, $("xl-frz"), $("xl-frzc")].forEach(function (el) {
+	[scroll, $("xl-frz"), $("xl-frzc"), $("xl-fcols")].forEach(function (el) {
 		el.addEventListener("pointermove", tcolCursor);
-		el.addEventListener("pointerleave", function () { this.classList.remove("xl-tcolcur"); });
+		el.addEventListener("pointerleave", function () { this.classList.remove("xl-tcolcur", "xl-trowcur", "xl-tallcur"); });
 		el.addEventListener("pointerdown", tcolDown, true);
 	});
 	// clicks in the frozen parts: frozen rows (xl-frz), the corner block (xl-frzc) and frozen columns (xl-fcols)
@@ -1624,7 +1739,12 @@
 		if (k === "Delete" || k === "Backspace") { e.preventDefault(); clearSel(); return; }
 		if (e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && (k === " " || k === "Spacebar")) {
 			e.preventDefault(); var tt = tableAt(actualRow(sel.ar), sel.ac);
-			if (tt) selectTableCol(tt, sel.ac, true); else { sel = { ar: minRow(), ac: sel.ac, fr: Math.max(minRow(), dataN() - 1), fc: sel.ac, mode: "col" }; clampSel(); showActive(); render(); }
+			if (tt) selectTableCol(tt, sel.ac, true, Math.max(tt.g.s.c, Math.min(tt.g.e.c, sel.fc))); else { sel = { ar: minRow(), ac: sel.ac, fr: Math.max(minRow(), dataN() - 1), fc: sel.fc, mode: "col" }; clampSel(); showActive(); render(); }
+			return;
+		}
+		if (e.shiftKey && !mod && !e.altKey && !e.ctrlKey && (k === " " || k === "Spacebar")) {
+			e.preventDefault(); var tr = tableAt(actualRow(sel.ar), sel.ac);
+			if (tr) selectTableRow(tr, sel.ar, sel.fr, true); else { sel = { ar: sel.ar, ac: 0, fr: sel.fr, fc: Math.max(0, Math.max(nCols, 1) - 1), mode: "row" }; clampSel(); showActive(); render(); }
 			return;
 		}
 		if (mod && k.toLowerCase() === "a") { e.preventDefault(); $("xl-corner").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })); return; }
@@ -2131,26 +2251,38 @@
 			recentUpdate(f.key, function (r) { r.draft = buf; r.draftLost = res.lost && res.lost.length && !f.lossyOk ? res.lost : f.draftLost || null; r.draftTime = Date.now(); r.time = Date.now(); r.name = f.name; }, function () { return { key: f.key, name: f.name, size: f.size || buf.byteLength, time: Date.now(), bytes: null }; }).then(function () { jDrop(f, jn); if (f.asGen === gen) { f.autosaved = true; sessionSoon(); } });
 			}).catch(function () { /* autosave is best effort */ });
 	}
+	function recentItems() {
+		var R = window.MESXLRecent; if (R) return R.list();
+		return S.remember ? recentList().then(function (all) { return all.map(function (r) { return { k: r.key, n: r.name, s: (r.size ? X.fmtBytes(r.size) + " \u00b7 " : "") + new Date(r.time).toLocaleString() + (r.draft ? " \u00b7 has unsaved edits" : "") }; }); }) : Promise.resolve([]);
+	}
+	function recentHtml(all) { return all.map(function (r) { return '<div class="xl-ritem"><button type="button" class="xl-ropen" data-k="' + esc(r.k) + '" title="' + esc(r.n) + '"><b>' + esc(r.n) + "</b><small>" + esc(r.s) + '</small></button><button type="button" class="xl-link" data-del="' + esc(r.k) + '" aria-label="Forget ' + esc(r.n) + '">Forget</button></div>'; }).join(""); }
 	function showRecent() {
 		$("xl-remember").checked = !!S.remember;
-		recentList().then(function (all) {
-			var box = $("xl-recent"); box.hidden = !all.length || !S.remember;
-			$("xl-rlist").innerHTML = all.map(function (r) {
-				return '<div class="xl-ritem"><button type="button" class="xl-ropen" data-k="' + esc(r.key) + '"><b>' + esc(r.name) + "</b><small>" + (r.size ? esc(X.fmtBytes(r.size)) + " &middot; " : "") + esc(new Date(r.time).toLocaleString()) + (r.draft ? " &middot; has unsaved edits" : "") + '</small></button><button type="button" class="xl-link" data-del="' + esc(r.key) + '" aria-label="Forget ' + esc(r.name) + '">Forget</button></div>';
-			}).join("");
-		});
+		return recentItems().then(function (all) { $("xl-recent").hidden = !all.length; $("xl-rlist").innerHTML = recentHtml(all); return all; });
 	}
-	$("xl-rlist").addEventListener("click", function (e) {
-		var o = e.target.closest("[data-k]"), d = e.target.closest("[data-del]");
-		if (d) { recentDel(d.getAttribute("data-del")).then(showRecent); return; }
-		if (o) { var ot = tabs.find(function (t) { return t.key === o.getAttribute("data-k"); }); if (ot) { switchTab(ot); return; } }
-		if (o) recentList().then(function (all) {
-			var r = all.find(function (x) { return x.key === o.getAttribute("data-k"); }); if (!r) return;
+	function recentClick(e) {
+		var o = e.target.closest("[data-k]"), d = e.target.closest("[data-del]"), R = window.MESXLRecent, inMenu = !!e.target.closest("#xl-recmenu");
+		if (d) { e.stopPropagation(); (R ? R.forget(d.getAttribute("data-del")) : recentDel(d.getAttribute("data-del"))).then(showRecent).then(function () { if (inMenu) recentMenu(); }); return; }
+		if (!o) return; closeMenus(); var k = o.getAttribute("data-k"); if (R) { R.open(k); return; }
+		var ot = tabs.find(function (t) { return t.key === k; }); if (ot) { switchTab(ot); return; }
+		recentList().then(function (all) {
+			var r = all.find(function (x) { return x.key === k; }); if (!r) return;
 			if (r.bytes) openBytes(new Uint8Array(r.bytes), r.name, { key: r.key, draft: r.draft, draftLost0: r.draftLost });
 			else if (r.draft) openBytes(new Uint8Array(r.draft), /\.xlsx$/i.test(r.name) ? r.name : X.baseName(r.name) + ".xlsx", { key: r.key, fromDraft: true });
 		});
-	});
-	$("xl-rclear").onclick = function () { if (confirm("Forget all recent files and saved edits on this device?")) recentDel(null).then(showRecent); };
+	}
+	$("xl-rlist").addEventListener("click", recentClick); $("xl-recmenu").addEventListener("click", recentClick);
+	// the Recent button beside Open: the same list while a spreadsheet is open; a box to search it when it is long
+	function recentMenu() {
+		var m = $("xl-recmenu");
+		return recentItems().then(function (all) {
+			m.innerHTML = '<div class="xl-tfh">Recent files</div>' + (all.length > 9 ? '<input type="search" class="xl-in xl-ctxt" id="xl-recq" placeholder="Find a file" aria-label="Find a recent file">' : "") + '<div class="xl-reclist">' + recentHtml(all) + "</div>" + (all.length ? "" : '<p class="xl-ctip">' + (window.MESXLRecent || S.remember ? "Files you open show up here." : "Nothing is kept. Tick \u201cRemember files I open here\u201d on the start screen to see them here.") + "</p>");
+			var q = $("xl-recq"); if (q) { q.oninput = function () { [].forEach.call(m.querySelectorAll(".xl-ritem"), function (d) { d.hidden = d.textContent.toLowerCase().indexOf(q.value.toLowerCase()) < 0; }); }; q.focus({ preventScroll: true }); }
+		});
+	}
+	$("xl-recbtn").addEventListener("click", function (e) { e.stopPropagation(); var m = $("xl-recmenu"), open = m.hidden; closeMenus(); if (!open) return; recentMenu().then(function () { m.hidden = false; $("xl-recbtn").setAttribute("aria-expanded", "true"); menuPlace($("xl-recbtn"), m); }); });
+	$("xl-recmenu").addEventListener("keydown", function (e) { if (e.key === "Escape") { e.stopPropagation(); closeMenus(); $("xl-recbtn").focus(); } });
+	$("xl-rclear").onclick = function () { var R = window.MESXLRecent; if (R) { R.forget(null).then(showRecent); return; } if (confirm("Forget all recent files and saved edits on this device?")) recentDel(null).then(showRecent); };
 	$("xl-remember").onchange = function () { S.remember = this.checked; save(); if (!S.remember) recentDel(null).then(showRecent); sessionSave(); };
 	/* ---------- file tabs (several spreadsheets open at once) + bring them back after a refresh or a restart ----------
 	   Each tab keeps its own workbook, sheet, selection, scroll, sort / filter views and undo. The list of tabs, the place in each
@@ -2315,7 +2447,7 @@
 			'<p class="xl-pwhelp">The other tabs still work. Your unsaved edits are kept. Closing the browser tab, or a refresh, drops the unlocked copy: the file then asks for its password when it opens.</p>' +
 			'<label for="xl-lkauto">Lock password files by themselves</label><div class="xl-pwrow"><select id="xl-lkauto" class="xl-in"><option value="0">Only when I click &#128275;&#xFE0E;</option><option value="2">after 2 minutes doing nothing</option><option value="5">after 5 minutes doing nothing</option><option value="15">after 15 minutes doing nothing</option><option value="30">after 30 minutes doing nothing</option><option value="60">after 1 hour doing nothing</option></select></div>' +
 			'<div class="xl-pwbtns" style="margin-top:14px"><button type="submit" class="xl-btn xl-btn--primary">Unlock</button></div></form>';
-		var app = $("xl-app"), top = app.querySelector(".xl-top"); app.insertBefore(ov, top ? top.nextSibling : app.firstChild);
+		var app = $("xl-app"), top = app.querySelector(".xl-top"); (top ? top.parentNode : app).insertBefore(ov, top ? top.nextSibling : app.firstChild);
 		var inp = ov.querySelector("#xl-lkin"), msg = ov.querySelector(".xl-pwmsg"), eye = ov.querySelector(".xl-pweye");
 		eye.onclick = function () { var sh = inp.type === "password"; inp.type = sh ? "text" : "password"; eye.textContent = sh ? "Hide" : "Show"; eye.setAttribute("aria-pressed", String(sh)); inp.focus(); };
 		ov.querySelector("#xl-lkauto").onchange = function () { S.autoLock = +this.value || 0; save(); };
@@ -2504,11 +2636,17 @@
 
 
 	/* ---------- menus ---------- */
+	// in the one-line toolbar (and on low screens) a menu is placed by hand: the line scrolls sideways and would cut it off
+	function menuPlace(btn, m) {
+		var st = m.style; st.position = st.left = st.top = st.right = st.maxHeight = st.overflowY = ""; if (!$("xl-tools").classList.contains("is-1") && window.innerHeight > 560) return;
+		var r = btn.getBoundingClientRect(), h = window.innerHeight; st.position = "fixed"; st.right = "auto"; st.overflowY = "auto"; st.zIndex = 2147483000; st.maxHeight = Math.max(150, h - 12) + "px"; var mh = Math.min(m.offsetHeight, h - 12);
+		st.left = Math.max(6, Math.min(r.left, window.innerWidth - m.offsetWidth - 6)) + "px"; st.top = Math.max(6, Math.min(r.bottom + 4, h - mh - 6)) + "px";
+	}
 	function menu(btn, m) {
-		btn.addEventListener("click", function (e) { e.stopPropagation(); var open = m.hidden; closeMenus(); if (open && wb) { m.hidden = false; btn.setAttribute("aria-expanded", "true"); var f = m.querySelector("button:not([hidden])"); if (f) f.focus(); } });
+		btn.addEventListener("click", function (e) { e.stopPropagation(); var open = m.hidden; closeMenus(); if (open && wb) { m.hidden = false; btn.setAttribute("aria-expanded", "true"); menuPlace(btn, m); var f = m.querySelector("button:not([hidden])"); if (f) f.focus({ preventScroll: true }); } });
 		m.addEventListener("keydown", function (e) { if (e.key === "Escape") { e.stopPropagation(); closeMenus(); btn.focus(); } });
 	}
-	function closeMenus() { [["xl-bdbtn", "xl-bdmenu"], ["xl-editm", "xl-editmenu"], ["xl-rcbtn", "xl-rcmenu"], ["xl-insbtn", "xl-insmenu"], ["xl-save", "xl-savemenu"], ["xl-hdr", "xl-frzmenu"]].forEach(function (p) { $(p[1]).hidden = true; $(p[0]).setAttribute("aria-expanded", "false"); }); }
+	function closeMenus() { [["xl-bdbtn", "xl-bdmenu"], ["xl-editm", "xl-editmenu"], ["xl-rcbtn", "xl-rcmenu"], ["xl-insbtn", "xl-insmenu"], ["xl-save", "xl-savemenu"], ["xl-hdr", "xl-frzmenu"], ["xl-recbtn", "xl-recmenu"]].forEach(function (p) { $(p[1]).hidden = true; $(p[0]).setAttribute("aria-expanded", "false"); }); }
 	document.addEventListener("click", function (e) { if (!e.target.closest(".xl-dd")) closeMenus(); });
 	menu($("xl-editm"), $("xl-editmenu")); $("xl-editmenu").addEventListener("click", function (e) { var b = e.target.closest("[data-ca]"); if (!b) return; closeMenus(); cellAct(b.getAttribute("data-ca")); });
 	menu($("xl-rcbtn"), $("xl-rcmenu")); menu($("xl-insbtn"), $("xl-insmenu")); menu($("xl-save"), $("xl-savemenu")); menu($("xl-hdr"), $("xl-frzmenu"));
@@ -4270,17 +4408,17 @@
 		var from = { c: g.e.c + 2, co: 0, r: g.s.r, ro: 0 }, to = { c: g.e.c + 10, co: 0, r: g.s.r + 15, ro: 0 };
 		var ch = chartBuild({ m: m, at: { from: from, to: to }, id: Date.now() });
 		struct("Insert chart", function () { myCharts().push(ch); return []; }, true);
-		S.objs = true; save(); toolState(); drawObjects(true);
-		toast("Added a " + type + " chart. Drag it to move it; the × deletes it.");
+		S.objs = true; save(); toolState(); drawObjects(true); chShow("m:" + (myCharts().length - 1));
+		toast("Added a " + type + " chart. Click it to change how it looks, drag it to move it.");
 	}
-	function deleteChart(i) { struct("Delete chart", function () { myCharts().splice(i, 1); return []; }, true); mcSel = -1; drawObjects(true); }
+	function deleteChart(i) { struct("Delete chart", function () { myCharts().splice(i, 1); return []; }, true); mcSel = -1; chClose(); drawObjects(true); }
 	var mcDrag = null;
 	$("xl-objs").addEventListener("pointerdown", function (e) {
 		var x = e.target.closest("[data-mcx]"); if (x) { e.preventDefault(); e.stopPropagation(); deleteChart(+x.getAttribute("data-mcx")); return; }
 		var o = e.target.closest("[data-mc]"); if (!o || e.button > 0) return;
 		var i = +o.getAttribute("data-mc"), c = ws()["!mescharts"][i]; if (!c) return;
 		mcSel = i; var p = hitCell(e, scroll);
-		mcDrag = { i: i, dr: p.dr, c: p.c, from: JSON.parse(JSON.stringify(c.at)), moved: false };
+		var pt = e.target.closest("[data-part]"); mcDrag = { i: i, part: pt && pt.getAttribute("data-part"), dr: p.dr, c: p.c, from: JSON.parse(JSON.stringify(c.at)), moved: false };
 		try { o.setPointerCapture(e.pointerId); } catch (er) { /* ignore */ }
 		e.preventDefault(); drawObjects(true);
 	});
@@ -4293,7 +4431,7 @@
 		c.at = { from: { c: nc, co: f0.co, r: nr, ro: f0.ro }, to: { c: t0.c + (nc - f0.c), co: t0.co, r: t0.r + (nr - f0.r), ro: t0.ro } };
 		drawObjects(true);
 	});
-	$("xl-objs").addEventListener("pointerup", function () { if (mcDrag && mcDrag.moved && file) { file.dirty = true; renderName(); autosave(); } mcDrag = null; });
+	$("xl-objs").addEventListener("pointerup", function () { var d = mcDrag; mcDrag = null; if (d && d.moved && file) { file.dirty = true; renderName(); autosave(); } else if (d) chShow("m:" + d.i, d.part); });
 	$("xl-objs").addEventListener("keydown", function (e) { var o = e.target.closest && e.target.closest("[data-mc]"); if (o && (e.key === "Delete" || e.key === "Backspace")) { e.preventDefault(); deleteChart(+o.getAttribute("data-mc")); scroll.focus({ preventScroll: true }); } });
 	// the editor's own tables and charts, as new parts for the .xlsx
 	function mineParts(w, k) {
@@ -4535,15 +4673,56 @@
 	$("xl-zin").onclick = function () { zoomStep(1); };
 	$("xl-zpct").onclick = function () { setZoom(100); };
 	$("xl-zr").addEventListener("input", function () { setZoom(+this.value); });
-	grid.addEventListener("wheel", function (e) { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); if (!wb) return; var p = ZM * 100 * Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0025)); setZoom(Math.abs(p - 100) < 3 ? 100 : p); }, { passive: false });
+	/* zoom with Ctrl / Cmd + wheel or a pinch on the trackpad: the cell under the pointer stays under the pointer */
+	var zLive = 0, zGoal = 0, zT = 0, zAt = null;
+	function zoomAt(pct, cx, cy) {
+		var r = scroll.getBoundingClientRect(), px = Math.max(0, Math.min(scroll.clientWidth, cx - r.left)), py = Math.max(0, Math.min(scroll.clientHeight, cy - r.top)), I = scrollInfo();
+		var X0 = px + I.sl + FW, Y0 = py + I.P, c = Math.max(FC, colAt(X0)), dr = Math.max(0, Math.min(NR - 1, drAt(Y0))), fx = (X0 - colX[c]) / Math.max(1, colX[c + 1] - colX[c]), fy = (Y0 - YD(dr)) / Math.max(1, rowH(dr));
+		setZoom(pct); r = scroll.getBoundingClientRect(); px = cx - r.left; py = cy - r.top; I = scrollInfo();
+		scroll.scrollLeft = Math.max(0, colX[c] + fx * (colX[c + 1] - colX[c]) - FW - px);
+		var P = Math.max(0, YD(dr) + fy * rowH(dr) - py); scroll.scrollTop = (I.T > I.H && I.H > I.vh) ? P * (I.H + RH - I.vh) / (I.T + RH - I.vh) : P; render();
+	}
+	grid.addEventListener("wheel", function (e) {
+		if (!wb) return;
+		if (e.ctrlKey || e.metaKey) {
+			e.preventDefault(); if (Date.now() - zLive > 250) zGoal = ZM * 100; zLive = Date.now();
+			/* one notch of a mouse wheel = about 6%, a pinch follows the fingers */
+			var d = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 100 : 1); zGoal = Math.max(25, Math.min(400, zGoal * Math.exp(-(Math.abs(d) >= 50 ? (d > 0 ? 1 : -1) * 0.06 : d * 0.006))));
+			zAt = [e.clientX, e.clientY]; if (!zT) zT = setTimeout(function () { zT = 0; var g = Math.abs(zGoal - 100) < 2 ? 100 : zGoal; if (Math.round(g) !== Math.round(ZM * 100)) zoomAt(g, zAt[0], zAt[1]); }, 16);
+			return;
+		}
+		/* over the frozen rows / columns, the row numbers and the letters the sheet itself has to be told to move */
+		if (scroll.contains(e.target) || e.target.closest(".xl-chp, .xl-pvp, .xl-menu, textarea, select")) return;
+		var k = e.deltaMode === 1 ? RH : e.deltaMode === 2 ? scroll.clientHeight : 1, dx = e.deltaX * k, dy = e.deltaY * k; if (e.shiftKey && !dx) { dx = dy; dy = 0; }
+		var t0 = scroll.scrollTop, l0 = scroll.scrollLeft; scroll.scrollTop += dy; scroll.scrollLeft += dx; if (scroll.scrollTop !== t0 || scroll.scrollLeft !== l0) e.preventDefault();
+	}, { passive: false });
 	root.addEventListener("keydown", function (e) {
 		if (!(e.ctrlKey || e.metaKey) || e.altKey || !wb || e.defaultPrevented) return;
 		if (e.key === "=" || e.key === "+") { e.preventDefault(); zoomStep(1); } else if (e.key === "-" && !e.shiftKey && !(document.activeElement === scroll && sel.mode)) { e.preventDefault(); zoomStep(-1); } else if (e.key === "0") { e.preventDefault(); setZoom(100); }
 	});
 	setZoom(S.zoom || 100, true);
 
+	/* ---------- the toolbars: all of them, one line that slides sideways, or hidden (drag the handle under them, or press it) ---------- */
+	var tools = $("xl-tools"), tgrip = $("xl-tgrip");
+	function lowScreen() { return app.classList.contains("mes-pfill") && (app.clientHeight < 520 || app.clientWidth < 560); }
+	function toolsState() { var k = lowScreen() ? "toolsLow" : "tools"; return S[k] == null ? (lowScreen() ? 1 : 2) : S[k]; }
+	function toolsPaint() {
+		var n = toolsState(), low = lowScreen(); app.classList.toggle("is-lowscr", low && app.clientHeight < 520); [0, 1, 2].forEach(function (i) { tools.classList.toggle("is-" + i, i === n); });
+		tgrip.setAttribute("aria-valuenow", n); tgrip.title = ["Show the tools", "One line of tools: drag down for all, up to hide", "Drag up for one line of tools or none"][n]; $("xl-tgl").textContent = n ? "" : "\u25be Tools";
+	}
+	function toolsSet(n) { n = Math.max(0, Math.min(2, n)); if (n === toolsState()) return; S[lowScreen() ? "toolsLow" : "tools"] = n; save(); closeMenus(); toolsPaint(); layout(); render(); if (editing) placeEditor(); chPlace(); }
+	(function () {
+		var y0 = 0, n0 = 0, moved = false, on = false;
+		tgrip.addEventListener("pointerdown", function (e) { on = true; moved = false; y0 = e.clientY; n0 = toolsState(); try { tgrip.setPointerCapture(e.pointerId); } catch (x) { /* ignore */ } e.preventDefault(); });
+		tgrip.addEventListener("pointermove", function (e) { if (!on) return; var d = e.clientY - y0; if (Math.abs(d) > 6) moved = true; if (moved && Math.abs(d) > 22) toolsSet(n0 + (d > 0 ? Math.ceil((d - 22) / 60) : -Math.ceil((-d - 22) / 60))); });
+		tgrip.addEventListener("pointerup", function () { if (on && !moved) toolsSet(toolsState() ? 0 : lowScreen() ? 1 : 2); on = false; });
+		tgrip.addEventListener("pointercancel", function () { on = false; });
+		tgrip.addEventListener("keydown", function (e) { if (e.key === "ArrowUp" || e.key === "ArrowDown") { e.preventDefault(); e.stopPropagation(); toolsSet(toolsState() + (e.key === "ArrowUp" ? -1 : 1)); } else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); toolsSet(toolsState() ? 0 : lowScreen() ? 1 : 2); } });
+		window.addEventListener("resize", toolsPaint); toolsPaint();
+	})();
+
 	/* ---------- fill window / full screen ---------- */
-	function addPanel() { if (window.MESPanel) window.MESPanel.add(app, { bar: $("xl-pv"), noEsc: true, noTheme: true, remember: "excel", onChange: function () { layout(); render(); } }); }
+	function addPanel() { if (window.MESPanel) window.MESPanel.add(app, { bar: $("xl-pv"), noEsc: true, noTheme: true, remember: "excel", onChange: function () { toolsPaint(); layout(); render(); } }); toolsPaint(); }
 	if (window.MESPanel) addPanel(); else window.addEventListener("load", addPanel);
 
 	/* ---------- start ---------- */
@@ -4691,7 +4870,12 @@
 		paint(); srch.focus();
 	}
 	$("xl-keys").onclick = openKeys; paintKeyNames(); undoBtns();
-	window.MESExcelApp = { S: S, get file() { return file; }, get wb() { return wb; }, get editing() { return !!editing; }, get tabs() { return tabs; }, tabOf: function (f) { return tabs.find(function (t) { return tabFile(t) === f; }); }, fileOf: tabFile, open: openBytes, show: switchTab, close: closeTab, newBook: newBook, commit: function () { return !editing || commitEdit(); }, undo: doUndo, act: cellAct, rows: rowsCols, fmt: fmtToggle, saveAs: saveAs, keep: linkToFile, sheetText: sheetText, paperHtml: paperHtml, zoom: zoomStep, setZoom: setZoom, find: gotoHit, step: stepSheet, versions: verOpen, password: pwDialog, freeze: setFreeze, table: insertTable, pivot: insertPivot, chart: insertChart, cloud: cloud, toast: toast, status: status };
+	function formatAnyChart() { var x = sx(), i = x ? x.objects.findIndex(function (o) { return o.chart; }) : -1, m = ws()["!mescharts"]; if (i >= 0) chShow("f:" + i); else if (m && m.length) chShow("m:" + Math.max(0, Math.min(m.length - 1, mcSel))); else toast("This sheet has no chart. Select cells, then Insert > a chart."); }
+	/* find any tool or setting: Ctrl / Cmd + K, or the button (main_js/cmd-search.js reads the list from the page) */
+	if (window.MESCmd) window.MESCmd.add(app, { btn: $("xl-findtool"), key: "k", busy: function () { return !!editing; }, toast: toast, eg: "freeze, percent, chart, pivot, gridlines, password", before: closeMenus,
+		scan: [[".xl-top", "File"], ["#xl-editmenu", "Edit"], ["#xl-rcmenu", "Rows and columns"], ["#xl-insmenu", "Insert"], ["#xl-frzmenu", "Freeze"], ["#xl-bdmenu", "Borders"], ["#xl-savemenu", "Save"], ["#xl-bar", "Tools"], ["#xl-fbar", "Format"], [".xl-sheets", "Sheets and zoom"]],
+		extra: function () { return [["One line of tools", "toolbar smaller compact ribbon", 1], ["Hide the toolbars", "ribbon collapse more room", 0], ["Show all toolbars", "ribbon expand", 2]].map(function (x) { return { l: x[0], g: "View", hay: (x[0] + " " + x[1]).toLowerCase(), run: function () { toolsSet(x[2]); } }; }).concat(ws() ? [{ l: "Format chart", g: "Chart", hay: "format chart axis labels orientation angle legend colours title gridlines line", run: formatAnyChart }] : []); } });
+	window.MESExcelApp = { S: S, showRecent: showRecent, formatChart: formatAnyChart, toolbar: toolsSet, get file() { return file; }, get wb() { return wb; }, get editing() { return !!editing; }, get tabs() { return tabs; }, tabOf: function (f) { return tabs.find(function (t) { return tabFile(t) === f; }); }, fileOf: tabFile, open: openBytes, show: switchTab, close: closeTab, newBook: newBook, commit: function () { return !editing || commitEdit(); }, undo: doUndo, act: cellAct, rows: rowsCols, fmt: fmtToggle, saveAs: saveAs, keep: linkToFile, sheetText: sheetText, paperHtml: paperHtml, zoom: zoomStep, setZoom: setZoom, find: gotoHit, step: stepSheet, versions: verOpen, password: pwDialog, freeze: setFreeze, table: insertTable, pivot: insertPivot, chart: insertChart, cloud: cloud, toast: toast, status: status };
 	window.MESExcelDebug = { get wb() { return wb; }, get views() { return views; }, insertRows: insertRows, lockTab: function (i) { lockTab(tabs[i || 0]); }, lockAll: lockAll, xlsxBytes: function (bt) { return xlsxBytes(bt || "xlsx"); }, painterPick: painterPick, stepSheet: stepSheet, get tabs() { return tabs; }, switchTab: switchTab, closeTab: closeTab, sessionSave: sessionSave, flushAutosave: flushAutosave, get sel() { return sel; }, openBytes: openBytes, setCells: setCells, pasteText: pasteText, get stale() { return stale; }, select: select, actualRow: actualRow,
 		xlsxBytes: xlsxBytes, setFreeze: setFreeze, showSheet: showSheet, drawObjects: drawObjects, draw: draw, autoFit: autoFit, cellAct: cellAct, doUndo: doUndo };
 })();

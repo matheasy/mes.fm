@@ -451,6 +451,27 @@ eq(O.lookCss({ fill: { c: "C8D3CC" } }, false).css, "background:#C8D3CC;color:#1
 	});
 }).catch(function (e) { fail++; console.log("FAIL package tests threw: " + (e && e.stack || e)); }).then(function () {
 	
+/* 2026-12-26: the Format chart panel: every choice is written into the chart part and read back */
+(function () {
+	var m = { type: "line", sheet: "S 1", title: "Old", legend: "r", series: [0, 1].map(function (c) { return { name: "L" + c, val: { g: { s: { r: 1, c: c + 1 }, e: { r: 5, c: c + 1 } } }, cat: { g: { s: { r: 1, c: 0 }, e: { r: 5, c: 0 } } } }; }) };
+	var x0 = O.chartXml(m), ids = Object.keys(O.parseChart(x0).axes), f = { title: "A & <B>", titleB: true, titleSz: 20, legPos: "b", legB: true, legSz: 13, axB: true, axSz: 12, bg: "FFEEDD", ax: {}, ser: { 0: { color: "FF0000", lw: 3, dash: "dash", marker: true, labels: true, smooth: true }, 1: { line: false, marker: true } } };
+	f.ax[ids[0]] = { rot: -90, title: "Across", skip: 2, rev: true, grid: true, b: false }; f.ax[ids[1]] = { min: -5, max: 25, unit: 7.5, title: "Up", titleSz: 15, grid: false, fmt: "0.0%" };
+	var bal = function (x) { var st = [], ok = true; x.replace(/<\?[^>]*>/g, "").replace(/<(\/?)([\w:]+)[^>]*?(\/?)>/g, function (q, z, n, e) { if (z) { if (st.pop() !== n) ok = false; } else if (!e) st.push(n); }); return ok && !st.length; };
+	var once = O.patchChartXml(x0, f), twice = O.patchChartXml(once, f), c = O.parseChart(once), a = c.axes[ids[0]], b = c.axes[ids[1]], s0 = c.plots[0].series[0], s1 = c.plots[0].series[1];
+	eq(bal(once), true, "chart patch: tags closed"); eq(twice, once, "chart patch: the same choices twice change nothing"); eq(O.patchChartXml(x0, {}), x0, "chart patch: no choices, no change");
+	eq([c.title, c.titleText.sz, c.titleText.b, c.legend, c.legendText.b, c.legendText.sz, c.bg], ["A & <B>", 20, true, "b", true, 13, "FFEEDD"], "chart patch: title, legend, background");
+	eq([a.text.rot, a.text.b, a.text.sz, a.title, a.skip, a.rev, a.grid], [-90, false, 12, "Across", 2, true, true], "chart patch: horizontal axis"); eq([b.min, b.max, b.unit, b.title, b.titleText.sz, b.grid, b.fmt, b.linked, b.text.b], [-5, 25, 7.5, "Up", 15, false, "0.0%", false, true], "chart patch: vertical axis");
+	eq([s0.look.line, s0.look.lw, s0.look.dash, s0.marker, s0.labels.val, s0.smooth, s1.look.noLine, s1.marker], ["FF0000", 3, "dash", "circle", true, true, true, "circle"], "chart patch: lines");
+	var order = function (blk, l) { var at = l.map(function (t) { return blk.search(new RegExp("<c:" + t + "[ />]")); }).filter(function (i) { return i >= 0; }); return at.every(function (v, i) { return !i || v > at[i - 1]; }); };
+	eq(once.match(/<c:(catAx|valAx)>[\s\S]*?<\/c:\1>/g).every(function (k) { return order(k.replace(/<c:title>[\s\S]*?<\/c:title>/, "<c:title/>"), ["axId", "scaling", "delete", "axPos", "majorGridlines", "title", "numFmt", "majorTickMark", "minorTickMark", "tickLblPos", "txPr", "crossAx", "crosses", "crossBetween", "majorUnit", "auto", "lblAlgn", "lblOffset", "tickLblSkip", "noMultiLvlLbl"]); }), true, "chart patch: axis parts in Excel's order");
+	eq(once.match(/<c:ser>[\s\S]*?<\/c:ser>/g).every(function (k) { return order(k.replace(/<c:marker>[\s\S]*?<\/c:marker>/, "<c:marker/>"), ["idx", "order", "tx", "spPr", "marker", "dLbls", "cat", "val", "smooth"]); }), true, "chart patch: line parts in Excel's order");
+	var g = JSON.parse(JSON.stringify(f)); g.ax[ids[1]].min = null; g.ax[ids[0]].rot = null; g.title = ""; var d = O.parseChart(O.patchChartXml(once, g)); eq([d.axes[ids[1]].min, d.axes[ids[0]].text.rot == null, d.title, d.autoDel], [null, true, null, true], "chart patch: back to automatic, no title");
+	var plain = x0.replace(/<(\/?)c:/g, "<$1").replace("xmlns:c=", "xmlns="), pc = O.patchChartXml(plain, f); eq([bal(pc), O.parseChart(pc).title, /xmlns:c="/.test(pc), / xmlns="/.test(pc)], [true, "A & <B>", true, false], "chart patch: a chart written without c:");
+	var bars = { type: "column", sheet: "S", series: m.series }; eq(bal(O.patchChartXml(O.chartXml(bars), { gap: 40, ser: { 0: { color: "00FF00", labels: true } } })), true, "chart patch: bars closed"); var bc = O.parseChart(O.patchChartXml(O.chartXml(bars), { gap: 40, ser: { 0: { color: "00FF00" } } })); eq([bc.plots[0].gap, bc.plots[0].series[0].look.fill], [40, "00FF00"], "chart patch: bars");
+	var svg = O.chartSvg(c, { title: "T", plots: [Object.assign({}, c.plots[0], { series: [{ idx: 0, name: "L0", values: [1, 2, 3, 4], cats: ["January 2026", "February 2026", "March 2026", "April 2026"], color: "FF0000", smooth: true }] })] }, { w: 500, h: 300 });
+	eq([/rotate\(-90\)/.test(svg), /<path d="M/.test(svg), /data-part="ax:/.test(svg), /NaN|undefined/.test(svg)], [true, true, true, false], "chart drawing: upright labels, curve, parts, no NaN");
+})();
+
 /* 2026-12-22: newer functions keep the prefix Excel needs when saved, and files that lost it are repaired */
 (function () {
 	eq(X.toFile("AGGREGATE(4,6,Table2[Sleep Length])"), "_xlfn.AGGREGATE(4,6,Table2[Sleep Length])", "toFile AGGREGATE");
