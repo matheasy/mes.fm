@@ -5,6 +5,8 @@ CUT = ['<div class="tu-card tu-card--tint xl-cross">', '<div class="tu-seo">']
 DROP = ["/main_js/panel-view.js", "/main_js/height-grip.js"]
 FILES = [("main_js/sheetjs/0.20.3/xlsx.full.min.js", "vendor/xlsx.full.min.js")]
 HTML = [
+    # Save = into the file it came from at once, like Excel; the other kinds are behind the arrow (one button with a menu had no plain Save in it, so every save asked "Replace?")
+    ('<button type="button" class="xl-btn xl-btn--primary" id="xl-save" aria-haspopup="true" aria-expanded="false" title="Save (Ctrl+S)">Save &#9662;</button>', '<button type="button" class="xl-btn xl-btn--primary" id="xl-save1" title="Save (Ctrl+S)">Save</button><button type="button" class="xl-btn xl-btn--primary" id="xl-save" aria-haspopup="true" aria-expanded="false" aria-label="Save as another kind of file" title="Save as another kind of file, version history, password">&#9662;</button>'),
     ('<div class="xl-app" id="xl-app">', '<div class="xl-app mes-pfill" id="xl-app">'),
     ('<div class="xl-drop-t">Drop a spreadsheet here</div>', '<div class="xl-drop-t">Open a spreadsheet</div>'),
     (".xlsx, .xlsm, .xls, .ods, .csv or .tsv. You can also paste a file or press Open.", "Or drop files anywhere in this window: .xlsx, .xlsm, .xls, .ods, .csv or .tsv. Each one opens in its own tab."),
@@ -29,4 +31,6 @@ CSS = """
 #xl .xl-app{position:fixed;inset:0;border-radius:0}
 #xl-pv,.xl-recent-s,.xl-remember,#xl .xl-ftab-ln{display:none!important}
 #xl-print{white-space:nowrap}
+#xl #xl-save1{border-top-right-radius:0;border-bottom-right-radius:0}#xl #xl-save{border-top-left-radius:0;border-bottom-left-radius:0;margin-left:1px;padding-left:8px;padding-right:8px}
+#xl .xl-dd:has(#xl-save1){display:inline-flex}
 """

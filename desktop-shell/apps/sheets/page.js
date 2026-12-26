@@ -28,6 +28,7 @@
 	};
 	["row-above", "row-below", "col-left", "col-right", "sheet-add", "row-del", "col-del"].forEach(function (k) { cmd[k] = rows(k); });
 	["column", "bar", "line", "pie", "scatter", "area"].forEach(function (k) { cmd["chart-" + k] = chart(k); });
+	$("xl-save1").addEventListener("click", function () { if (X.wb) MESDesk.save(); });
 	MESDesk.app({
 		doc: function () { return X.wb ? X.file : null; }, docs: files, empty: function () { return !X.tabs.length; },
 		show: function (f) { return X.show(X.tabOf(f)); },

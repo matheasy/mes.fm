@@ -1002,9 +1002,9 @@
 		if (file && (soft === "rows" || !soft)) {
 			file.structN = (file.structN || 0) + 1;   // something moved: pivot tables are written new instead of copied (columns cut through a table: insertCols)
 		}
-		var after = snapshot();
 		resetCalc();
 		if (changedF && changedF.length) { var C = ensureCalc(), res = C.recalc(changedF); res.stale.forEach(function (p) { stale[p.si + ":" + p.r + ":" + p.c] = p.unknown; }); }
+		var after = snapshot();   // with the results worked out: Redo brought new formulas back as 0
 		pushUndo({ k: "struct", before: before, after: after, si: s0, label: label });
 		afterStruct(oldViews); jStruct();
 		afterChange(true);
