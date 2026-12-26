@@ -36,3 +36,6 @@ Web change first: `python3 build_tool_apps.py --only=gallery,watch --apply`, the
 4. After approval: links in mobile-apps.html, android-testers.js, APP_STORE in build_tool_apps.py, installs lib, apps/latest.json.
 
 Listing text, review notes and declaration answers: `listing.md`.
+
+## 1.0.1 (2026-12-26)
+Mac window strip, current Watch page. iPhone build 5 submitted (`node submit_app_update.mjs gallery-app 6850480337 1.0.1`), Play Alpha release 3 (1.0.1) sent for review, GitHub release gallery-v1.0.1 (Mac notarized, Windows installer). Not sent to Microsoft (no new submissions before 2027-01-14). Android builds need ANDROID_HOME. After Play shows it: apps/latest.json gallery -> android 3, name 1.0.1. Tested: Android emulator (YouTube captions button), iPhone simulator (start, library).
