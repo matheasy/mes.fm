@@ -39,7 +39,7 @@ NAV_RE = re.compile(r'<!-- APPS-NAV -->.*?<!-- /APPS-NAV -->', re.S)
 
 GAME_GROUPS = [
     ("board", "Board, card &amp; arcade", None),   # default
-    ("sports", "Sports", lambda s: s.endswith("-picks") or s in ("march-madness", "free-kick", "billiards")),
+    ("sports", "Sports", lambda s: s.endswith("-picks") or s in ("march-madness", "free-kick", "billiards", "curling")),
     ("chance", "Chance &amp; random", lambda s: s in ("random-number-generator", "dice-roller", "click-test")),
     ("kids", "Kids &amp; toddlers", lambda s: s.startswith("kids")),
 ]

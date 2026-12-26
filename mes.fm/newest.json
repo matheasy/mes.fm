@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-24",
+ "generated": "2026-12-26",
  "calculators": [
   {
    "href": "/ideal-gas-simulator",
@@ -100,6 +100,14 @@
  ],
  "tools": [
   {
+   "href": "/curling",
+   "title": "Curling Simulator",
+   "icon": "/img/curling-logo.png",
+   "desc": "Throw stones, sweep and hit on a real 3D sheet: matches with ends and the hammer vs the computer or a friend, draw contest, shot puzzles.",
+   "added": "2026-12-26",
+   "kind": "tool"
+  },
+  {
    "href": "/chords",
    "title": "Chords & Scales",
    "icon": "/img/chords-logo.png",
@@ -186,17 +194,17 @@
    "desc": "A free pastebin: share text or code with one short link. Encrypted private pastes, delete after reading, PDF and Word export, Hive and cloud saves.",
    "added": "2026-12-21",
    "kind": "tool"
-  },
-  {
-   "href": "/dyeburst",
-   "title": "Bubble Burst",
-   "icon": "/img/dyeburst-logo.png",
-   "desc": "Bubble shooter where every burst pays coins, and coins repaint the bubbles. 100 levels, hearts, blocks and glass looks, a daily board, endless mode and power-ups.",
-   "added": "2026-12-21",
-   "kind": "tool"
   }
  ],
  "latest": [
+  {
+   "href": "/curling",
+   "title": "Curling Simulator",
+   "icon": "/img/curling-logo.png",
+   "desc": "Throw stones, sweep and hit on a real 3D sheet: matches with ends and the hammer vs the computer or a friend, draw contest, shot puzzles.",
+   "added": "2026-12-26",
+   "kind": "tool"
+  },
   {
    "href": "/chords",
    "title": "Chords & Scales",
@@ -250,14 +258,6 @@
    "title": "Standing Wave Simulator",
    "icon": "/img/standing-wave-simulator-logo.png",
    "desc": "Shake a string or the air in a pipe, find the harmonics with their nodes and antinodes, and hear the notes.",
-   "added": "2026-12-23",
-   "kind": "calculator"
-  },
-  {
-   "href": "/half-life-simulator",
-   "title": "Half-Life Simulator",
-   "icon": "/img/half-life-simulator-logo.png",
-   "desc": "Watch unstable nuclei decay at random beside the decay curve. Pick real isotopes, and work out what is left, the activity or the age.",
    "added": "2026-12-23",
    "kind": "calculator"
   }

@@ -1,5 +1,5 @@
 {
-"generated":"2026-12-25",
+"generated":"2026-12-26",
 "pages":{
 "/2d-graphing-calculator":{
 "added":"2026-10-02",
@@ -280,6 +280,11 @@
 "added":"2026-11-13",
 "updated":"2026-11-24",
 "type":"Tool"
+},
+"/curling":{
+"added":"2026-12-26",
+"updated":"2026-12-26",
+"type":"Game"
 },
 "/cwa-calculator":{
 "added":"2026-12-03",

@@ -1,0 +1,47 @@
+	/* MES Curling Simulator: colours (restated for dark mode); layout is in _sport.css */
+	#cu {--ink:#1b2531;--sub:#4f5b6b;--card:#ffffff;--line:#d5dde6;--cell:#eef3f8;--cellh:#dfe8f1;--acc:#1c5fb8;--acct:#1c5fb8;--gold:#f2b705;--red:#c92a2a;--yel:#8a6500;}
+	html body.dark-mode #cu.cu {--ink:#ececec;--sub:#b4bfcc;--card:#1f252c;--line:#3b4653;--cell:#29313a;--cellh:#33404d;--acc:#2368c4;--acct:#8fc1ff;--gold:#fcc419;--red:#ff8a8a;--yel:#ffd95e;}
+	#cu .cu-score {overflow-x:auto;margin:0 0 0.5em;}
+	#cu .cu-stbl {border-collapse:collapse;font-size:0.95em;min-width:min(100%, 24em);}
+	#cu .cu-stbl th, #cu .cu-stbl td {border:1px solid var(--line);padding:0.25em 0.55em;text-align:center;min-width:2em;background:var(--card);}
+	#cu .cu-stbl th {background:var(--cell);font-weight:700;}
+	#cu .cu-stbl .cu-nm {text-align:left;white-space:nowrap;}
+	#cu .cu-stbl .cu-tot {font-weight:800;font-size:1.1em;}
+	#cu .cu-stbl tr.is-turn .cu-nm {box-shadow:inset 4px 0 0 var(--acc);}
+	#cu .cu-dotr, #cu .cu-doty {display:inline-block;width:0.8em;height:0.8em;border-radius:50%;margin-right:0.4em;background:#d92f2f;border:1px solid rgba(0,0,0,0.35);}
+	#cu .cu-doty {background:#f2c40f;}
+	#cu .cu-map {position:absolute;right:10px;top:10px;z-index:3;border-radius:10px;border:2px solid rgba(255,255,255,0.8);box-shadow:0 2px 12px rgba(0,0,0,0.4);cursor:crosshair;touch-action:none;}
+	#cu .cu-maptools {position:absolute;z-index:4;right:10px;display:flex;gap:4px;}
+	#cu .cu-maptools .sp-ob {min-width:36px;min-height:36px;font-size:13px;}
+	#cu .cu-mapshow {position:absolute;right:10px;top:10px;z-index:4;}
+	#cu .cu-left {position:absolute;left:10px;bottom:10px;z-index:4;display:flex;flex-direction:column;gap:6px;width:min(270px, 52%);background:rgba(10,15,24,0.66);border:1px solid rgba(255,255,255,0.35);border-radius:13px;padding:8px 10px;color:#fff;}
+	#cu .cu-left label {font-size:12.5px;font-weight:600;color:#fff;display:flex;justify-content:space-between;gap:6px;line-height:1.25;}
+	#cu .cu-left label b {color:#ffe08a;font-weight:700;text-align:right;}
+	#cu .cu-left input[type="range"] {height:28px;--trk:rgba(255,255,255,0.4);}
+	#cu .cu-turn {display:flex;gap:6px;}
+	#cu .cu-turn .sp-ob {flex:1 1 0;padding:0 6px;min-height:38px;font-size:12.5px;}
+	#cu .cu-energy {position:absolute;right:118px;bottom:26px;z-index:4;width:120px;height:14px;border-radius:8px;background:rgba(0,0,0,0.55);border:1px solid rgba(255,255,255,0.7);overflow:hidden;}
+	#cu .cu-energy i {display:block;height:100%;width:100%;background:#40c057;}
+	#cu .cu-time {position:absolute;z-index:4;right:24px;bottom:112px;height:180px;width:46px;border-radius:12px;background:rgba(0,0,0,0.6);border:2px solid rgba(255,255,255,0.8);overflow:hidden;}
+	#cu .cu-time i {position:absolute;left:0;right:0;top:44%;height:12%;background:#40c057;}
+	#cu .cu-time b {position:absolute;left:0;right:0;height:5px;background:#fff;top:0;}
+	#cu .cu-camreset {position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:4;}
+	#cu .cu-puz {display:grid;grid-template-columns:repeat(auto-fill, minmax(14em, 1fr));gap:0.5em;margin-top:0.7em;}
+	#cu .cu-puz button {cursor:pointer;text-align:left;padding:0.6em 0.75em;min-height:54px;border-radius:10px;border:2px solid var(--line);background:var(--cell);color:var(--ink);line-height:1.4;}
+	#cu .cu-puz button:hover {background:var(--cellh);}
+	#cu .cu-puz button[aria-pressed="true"] {border-color:var(--acct);}
+	#cu .cu-puz small {display:block;color:var(--sub);}
+	#cu .cu-fig {display:block;width:100%;max-width:640px;height:auto;margin:0.6em auto;background:#eef4fa;border-radius:10px;}
+	#cu .cu-prac {display:flex;flex-wrap:wrap;gap:0.4em;margin-top:0.6em;align-items:center;}
+	@media (max-width: 700px) {
+		#cu .cu-left {width:min(230px, 56%);padding:6px 8px;}
+		#cu .cu-energy {right:98px;width:80px;}
+		#cu .cu-time {height:140px;bottom:96px;}
+	}
+	@media (max-height: 480px) {
+		#cu .cu-left {width:210px;padding:5px 8px;gap:3px;}
+		#cu .cu-left input[type="range"] {height:24px;}
+	}
+	/* the hint keeps clear of the house map */
+	#cu .sp-hint {left:10px;transform:none;max-width:min(24em, 60%);text-align:left;}
+	@media (max-width: 700px) { #cu .sp-hint {max-width:58%;} }
