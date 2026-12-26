@@ -10,12 +10,12 @@
   }
  },
  "sheets": {
-  "v": "1.0.5",
-  "what": "Files opened with + > Open save straight into themselves, and show in Recent.",
+  "v": "1.0.6",
+  "what": "The Update button now puts new versions in by itself and opens your files again.",
   "sha": {
-   "mac": "3043f4f4370b34713bbad79898b4697c37193bc6758a39fa9c6bdb516deba40c",
-   "mac-intel": "07ca070762d897866aee65140ec00457eaaeedab7387458979828167faae89ea",
-   "windows": "4dc6fd5ee1c35551ec0b3939b10606338c033ea25dca166205d6e72700df8515"
+   "mac": "a93b34b314d46a6c6d7667688c507d74fddf6473985b0d00aa6cc76afe7cd479",
+   "mac-intel": "98209979b4d8fae9590a5c92a71b562073a4d91dcbc43379f2b18053ba7ace07",
+   "windows": "e364bd5dfcac428e5923ed9392d2ba3a6c16ae3a155b5964ea232a0e6ec861b3"
   }
  }
 }
