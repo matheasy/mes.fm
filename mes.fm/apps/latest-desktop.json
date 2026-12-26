@@ -10,12 +10,12 @@
   }
  },
  "sheets": {
-  "v": "1.0.3",
-  "what": "Files from Excel keep their drop-down lists, page setup and formats when saved, drop-down lists work, and sheets look closer to Excel.",
+  "v": "1.0.4",
+  "what": "Save goes straight into the same file, total rows for tables, and an Update button at the top when a new version is out.",
   "sha": {
-   "mac": "01a2aca006fca5fce7c6b8fda6639340bef977d7012002545979fea81fcba84c",
-   "mac-intel": "985d69e21cf0c39e41ab8a1da208af002c435f90f78b37b9b77e61f1597f12b0",
-   "windows": "076092dfc75ce22e6ddb88fdc88c173339aa6ec0fe89b97ebc82f413aca70492"
+   "mac": "2d79f310a27d40c1c6c69b09acf5151f05b348c384e06dff327667443cb03742",
+   "mac-intel": "71230052b3b4cea8fe70509b8e1aabefea0168424ebc584fea4ccafb7e49b6c6",
+   "windows": "db349d9a9817b2519df2e75f06108a5625a2754c6d82926da3e82c0f84109fd2"
   }
  }
 }
