@@ -411,6 +411,10 @@ O.readPackage(sample, inflate).then(function (pkg) {
 eq(O.escName("Completed?\r\nYes"), "Completed?_x000A_Yes", "table column name: line break coded like Excel");
 eq(O.unescName("Completed?_x000a_Yes"), "Completed?\nYes", "table column name: read back");
 eq(O.lookCss({ fill: { c: "C8D3CC" }, color: "000000" }, true).css, "background:#405046;color:#E6ECE8;", "dark mode: pale grey fill turns soft dark, text light");
+eq(/color:#E6ECE8/.test(O.lookCss({ fill: { c: "D9D9D9" }, color: "C00000" }, true).css), false, "dark mode: red text on a grey table band stays red");
+var tt = O.tableTotals('<table id="1" ref="A1:C3" totalsRowShown="0"><tableColumns count="3"><tableColumn id="1" name="M"/><tableColumn id="2" name="A"><calculatedColumnFormula>1+1</calculatedColumnFormula></tableColumn><tableColumn id="3" name="B"/></tableColumns></table>', [{ label: "Total" }, { fn: "sum" }, { fx: "A3<1" }]);
+eq(tt, '<table id="1" ref="A1:C3" totalsRowCount="1"><tableColumns count="3"><tableColumn id="1" name="M" totalsRowLabel="Total"/><tableColumn id="2" name="A" totalsRowFunction="sum"><calculatedColumnFormula>1+1</calculatedColumnFormula></tableColumn><tableColumn id="3" name="B" totalsRowFunction="custom"><totalsRowFormula>A3&lt;1</totalsRowFormula></tableColumn></tableColumns></table>', "total row written into a table part");
+eq(O.tableTotals(tt, []).replace(' totalsRowShown="0"', ""), '<table id="1" ref="A1:C3"><tableColumns count="3"><tableColumn id="1" name="M"/><tableColumn id="2" name="A"><calculatedColumnFormula>1+1</calculatedColumnFormula></tableColumn><tableColumn id="3" name="B"/></tableColumns></table>', "total row taken out again");
 eq(O.lookCss({ fill: { c: "FFFF00" } }, true).css, "background:#FFFF00;color:#111111;", "dark mode: strong colours kept");
 eq(O.lookCss({ fill: { c: "C8D3CC" } }, false).css, "background:#C8D3CC;color:#111111;", "light mode unchanged");
 

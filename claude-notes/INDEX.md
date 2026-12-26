@@ -52,7 +52,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `days-between-dates-calculator.md`: Days Between Dates
 - `debt-clock.md`: MES Debt Clock
 - `define.md`: MES Dictionary
-- `desktop-shell.md`: MES Sheets 1.0.3; "A new version is ready"; Notes: "This Page in a New Window"; One shell for all MES desktop apps; Pages; Files; Stores; Traps; Tests; 1.0.1; MES Audio; Microsoft counts submissions; Partner Center; MES Video Editor; Big files into GitHub / Partner Center / Play in the browser; Tray...
+- `desktop-shell.md`: MES Sheets 1.0.3; MES Sheets 1.0.4; "A new version is ready"; Notes: "This Page in a New Window"; One shell for all MES desktop apps; Pages; Files; Stores; Traps; Tests; 1.0.1; MES Audio; Microsoft counts submissions; Partner Center; MES Video Editor; Big files into GitHub / Partner Center / Play in...
 - `djw.md`: Dr. Judy Wood Columbia emails; Dr. Judy Wood hub
 - `docx.md`: Kept edits are asked about again; MES Word Viewer; Fonts; MES Docx phone app
 - `double-pendulum.md`: Double Pendulum
@@ -64,7 +64,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `electromagnetic-fields-simulator.md`: Electromagnetic Fields Simulator; Magnets tab + Magnetic Isopotentials page
 - `email.md`: MES Mail
 - `enigma.md`: Enigma Machine
-- `excel.md`: Files from Excel come back whole, and look the same; Chart panel, several table columns, one-line toolbar, zoom at the poin; A tap on a cell also focuses the sheet; Spreadsheet editor: Excel-like entry, clipboard, fill, tables, charts; Spreadsheet editor round 2; Spreadsheet editor: pivot tables; Sp...
+- `excel.md`: Total row, red text on bands; Files from Excel come back whole, and look the same; Chart panel, several table columns, one-line toolbar, zoom at the poin; A tap on a cell also focuses the sheet; Spreadsheet editor: Excel-like entry, clipboard, fill, tables, charts; Spreadsheet editor round 2; Spread...
 - `expense-splitter.md`: MES Expense Splitter
 - `eyes-mes-fm.md`: eyes.mes.fm
 - `fav.md`: MES Favourites

@@ -23,11 +23,12 @@
 				var fn = t.totals && t.totalFns && t.totalFns[i], lab = t.totals && t.totalLabel && t.totalLabel[i];
 				return '<tableColumn id="' + (i + 1) + '" name="' + (O.escName ? O.escName(n) : esc(n)) + '"' + (lab ? ' totalsRowLabel="' + esc(lab) + '"' : "") + (fn ? ' totalsRowFunction="' + fn + '"' : "") + "/>";
 			});
-			return HDR + '<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" id="' + t.id + '" name="' + esc(t.name) + '" displayName="' + esc(t.name) + '" ref="' + ref + '"' +
+			var xml = HDR + '<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" id="' + t.id + '" name="' + esc(t.name) + '" displayName="' + esc(t.name) + '" ref="' + ref + '"' +
 				(t.header ? "" : ' headerRowCount="0"') + (t.totals ? ' totalsRowCount="1"' : ' totalsRowShown="0"') + ">" +
 				(af ? '<autoFilter ref="' + af + '"/>' : "") +
 				'<tableColumns count="' + cols.length + '">' + cols.join("") + "</tableColumns>" +
 				'<tableStyleInfo name="' + esc(t.style || "TableStyleMedium2") + '" showFirstColumn="' + (t.firstCol ? 1 : 0) + '" showLastColumn="' + (t.lastCol ? 1 : 0) + '" showRowStripes="' + (t.rowStripes === false ? 0 : 1) + '" showColumnStripes="' + (t.colStripes ? 1 : 0) + '"/></table>';
+			return t.totals && t.tot && O.tableTotals ? O.tableTotals(xml, t.tot) : xml;
 		}
 		// unique, non-empty column names (Excel needs them to match the header cells)
 		function tableColNames(texts) {

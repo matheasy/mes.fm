@@ -107,29 +107,55 @@
 	window.addEventListener("beforeprint", function () { document.documentElement.classList.remove("dark"); document.body.classList.remove("dark-mode"); }); window.addEventListener("afterprint", look);   // paper is white
 	document.addEventListener("click", function (e) { if (e.target && e.target.id === "themeToggleBtn") call("look", "toggle"); });
 
-	/* ---------- a new version is ready (update.js): a small card, never in the way of what is being typed ---------- */
+	/* ---------- a new version is ready (update.js): a button in the top bar until it is installed, and a small card, never in the way of what is being typed ---------- */
 	(function () {
-		var c = null, txt, bar, go, later;
+		var c = null, txt, bar, go, later, b = null, news = null, doing = false;
+		/* where the button goes, and what it stands in front of; an app without a bar here shows the card alone */
+		var BARS = [["#xl .xl-top", ".xl-grow"], ["#nt-bar", "#nt-tools"], ["#dx .dx-top", ".dx-tabs"]];
 		if (!B.onUpdate) return;
-		B.onUpdate(function (v) {
-			if (v.progress != null) { if (c) { txt.textContent = "Downloading… " + v.progress + "%"; bar.style.width = v.progress + "%"; } return; }
-			if (c) c.remove(); c = document.createElement("div"); c.setAttribute("role", "status"); c.className = "desk-upd";
-			c.innerHTML = "<style>.desk-upd{position:fixed;right:14px;bottom:14px;z-index:2147483600;width:min(340px,calc(100vw - 28px));box-sizing:border-box;padding:12px 14px;border-radius:12px;background:#fffbe6;border:1px solid #d9b84a;box-shadow:0 8px 28px rgba(0,0,0,.3);font:14px/1.4 system-ui,sans-serif;text-align:left}.desk-upd *{color:#2b2410!important;font-family:inherit}.desk-upd p{margin:4px 0 10px}.desk-upd i{display:block;height:4px;width:0;border-radius:2px;background:#a07a00;margin-bottom:8px}.desk-upd button{font:inherit;padding:6px 14px;border-radius:7px;border:1px solid #a07a00;background:#fff;cursor:pointer;margin-right:8px}.desk-upd button.is-go{background:#a07a00;color:#fff!important;font-weight:700}.desk-upd button[hidden]{display:none}</style><b></b><p></p><i></i><button type='button' class='is-go'>Update</button><button type='button'>Later</button>";
+		var st = document.createElement("style");
+		st.textContent = ".desk-upd{position:fixed;right:14px;bottom:14px;z-index:2147483600;width:min(340px,calc(100vw - 28px));box-sizing:border-box;padding:12px 14px;border-radius:12px;background:#fffbe6;border:1px solid #d9b84a;box-shadow:0 8px 28px rgba(0,0,0,.3);font:14px/1.4 system-ui,sans-serif;text-align:left}.desk-upd *{color:#2b2410!important;font-family:inherit}.desk-upd p{margin:4px 0 10px}.desk-upd i{display:block;height:4px;width:0;border-radius:2px;background:#a07a00;margin-bottom:8px}.desk-upd button{font:inherit;padding:6px 14px;border-radius:7px;border:1px solid #a07a00;background:#fff;cursor:pointer;margin-right:8px}.desk-upd button.is-go{background:#7d5f00;color:#fff!important;font-weight:700}.desk-upd button[hidden]{display:none}"
+			+ "button.desk-upb.desk-upb.desk-upb{flex:none;margin:0 4px;padding:6px 12px;border-radius:8px;border:1px solid #b98f12!important;background:#ffd54a!important;color:#2b2410!important;font:700 13px/1.3 system-ui,sans-serif;white-space:nowrap;cursor:pointer;width:auto;height:auto}button.desk-upb.desk-upb.desk-upb:hover{background:#ffe07a!important}@media print{.desk-upd,.desk-upb{display:none!important}}";
+		function button() {
+			if (b && b.isConnected) { b.textContent = "\u2B06\uFE0E Update to " + news.v; return; }
+			for (var i = 0; i < BARS.length; i++) {
+				var t = document.querySelector(BARS[i][0]), n = t && t.querySelector(BARS[i][1]); if (!t) continue;
+				b = document.createElement("button"); b.type = "button"; b.className = "desk-upb"; b.textContent = "\u2B06\uFE0E Update to " + news.v; b.title = news.name + " " + news.v + " is ready. You have " + news.now + ".";
+				b.onclick = function () { if (c && !doing) { c.remove(); c = null; } else if (!c) card(); }; t.insertBefore(b, n && n.parentNode === t ? n : null); return;
+			}
+		}
+		function place() {
+			if (!c || !b || !b.isConnected) return; var r = b.getBoundingClientRect(); if (!r.width) return;
+			c.style.bottom = "auto"; c.style.right = "auto"; c.style.top = r.bottom + 8 + "px"; c.style.left = Math.max(14, Math.min(r.left, innerWidth - c.offsetWidth - 14)) + "px";
+		}
+		function card() {
+			var v = news; if (c) c.remove(); c = document.createElement("div"); c.setAttribute("role", "status"); c.className = "desk-upd";
+			c.innerHTML = "<b></b><p></p><i></i><button type='button' class='is-go'>Update</button><button type='button'>Later</button>";
 			c.querySelector("b").textContent = v.name + " " + v.v + " is ready"; txt = c.querySelector("p"); txt.textContent = v.what || "You have version " + v.now + "."; bar = c.querySelector("i"); go = c.querySelectorAll("button")[0]; later = c.querySelectorAll("button")[1];
 			later.onclick = function () { call("update", "later"); c.remove(); c = null; };
 			go.onclick = function () {
-				go.hidden = true; txt.textContent = "Downloading…";
-				call("update", "get").then(function (r) { if (!r) throw new Error("The download did not start."); txt.textContent = r.mac ? "The new version is open in Finder. Close " + v.name + ", drag the new one onto Applications and choose Replace. Your files and settings stay." : "The installer is open. Follow it; your files and settings stay."; later.textContent = "Close"; }).catch(function (e) { go.hidden = false; go.textContent = "Try again"; txt.textContent = e.message || String(e); });
+				go.hidden = true; doing = true; txt.textContent = "Downloading…";
+				call("update", "get").then(function (r) { if (!r) throw new Error("The download did not start."); txt.textContent = r.mac ? "The new version is open in Finder. Close " + v.name + ", drag the new one onto Applications and choose Replace. Your files and settings stay." : "The installer is open. Follow it; your files and settings stay."; later.textContent = "Close"; }).catch(function (e) { go.hidden = false; go.textContent = "Try again"; txt.textContent = e.message || String(e); }).then(function () { doing = false; });
 			};
-			(document.body || document.documentElement).appendChild(c);
-		});
+			(document.body || document.documentElement).appendChild(c); place();
+		}
+		addEventListener("resize", place);
+		function got(v) {
+			if (!v) return; if (v.progress != null) { if (c && doing) { txt.textContent = "Downloading… " + v.progress + "%"; bar.style.width = v.progress + "%"; } return; }
+			news = v; if (!st.isConnected) document.head.appendChild(st); button(); if (v.card && !doing) card();
+		}
+		B.onUpdate(got); addEventListener("load", function () { call("update", "state").then(got, function () { }); });
 	})();
 
 	/* ---------- the app ---------- */
 	var A = null, C = null, busy = Promise.resolve();
 	function linkOf(d) { return d && d.__mcl && d.__mcl.p === "file" ? d.__mcl : null; }
 	function pathOf(d) { var l = linkOf(d); return l && l.ref && l.ref.deskPath || (d && d.deskPath) || ""; }
-	function near() { var d = A && A.doc(); return pathOf(d) || lastPath; }
+	/* the folder a Save window opens in: this document's own. A document that lost its path (read again after another program changed it) is known
+	   by its name; only one that never was a file gets the folder of the file opened last */
+	var byName = {};
+	function nameKey(d) { return String(d && d.name || "").toLowerCase(); }
+	function near() { var d = A && A.doc(); return pathOf(d) || byName[nameKey(d)] || lastPath; }
 	var lastPath = "";
 	function api() { return window.__mesAttach || null; }   // hooks into cloud-files.js (build-www.py)
 
@@ -139,7 +165,7 @@
 			if (there) return A.show(there);
 			if (A.openPath) { lastPath = p; return A.openPath(p, name); }   // big files: never read as a whole
 			return call("read", p).then(function (r) {
-				lastPath = p; var h = new Handle("file", r.path, r.name), T = api();
+				lastPath = p; byName[r.name.toLowerCase()] = p; var h = new Handle("file", r.path, r.name), T = api();
 				return Promise.resolve(A.open(r.bytes, r.name, h)).then(function (d) {
 					if (!d || !T) return;
 					var can = T.cfg.writeName ? T.cfg.writeName(r.name) : r.name;
@@ -179,7 +205,7 @@
 	function saveAs() {
 		var d = A.doc(), T = api(); if (!d || !T) return Promise.resolve(false);
 		var old = T.L(d);
-		return Promise.resolve(A.saveAs ? A.saveAs(d) : T.pickSave()).then(function () { var l = T.L(d = A.doc()), ok = !!l && l !== old; if (ok) { d.deskPath = l.ref.deskPath; call("opened", d.deskPath).catch(function () { }); if (A.linked) A.linked(d, l); } report(); return ok; });
+		return Promise.resolve(A.saveAs ? A.saveAs(d) : T.pickSave()).then(function () { var l = T.L(d = A.doc()), ok = !!l && l !== old; if (ok) { d.deskPath = l.ref.deskPath; byName[nameKey(d)] = d.deskPath; call("opened", d.deskPath).catch(function () { }); if (A.linked) A.linked(d, l); } report(); return ok; });
 	}
 	function dirty(d) { return !!d && (A.dirty ? A.dirty(d) : api() ? !!api().cfg.dirty(d) : false); }
 	function all() { return A.docs ? A.docs() : A.doc() ? [A.doc()] : []; }
@@ -216,7 +242,7 @@
 	var CMD = { "save": save, "save-as": saveAs, "undo": function () { editDo("undo"); }, "redo": function () { editDo("redo"); }, "close-tab": function () { return closeTab(); }, "next-tab": function () { return step(1); }, "prev-tab": function () { return step(-1); }, "print": function () { return ready(true).then(function () { window.print(); }).then(function () { return ready(false); }); }, "pdf": function () { var d = A.doc(), back = function (n) { window.dispatchEvent(new Event("afterprint")); return ready(false).then(function () { return n; }); }; return ready(true).then(function () { window.dispatchEvent(new Event("beforeprint")); return call("pdf", d && (A.nameOf ? A.nameOf(d) : d.name)); }).then(back, function (e) { back(); throw e; }).then(function (n) { if (n && A.toast) A.toast("Saved " + n); }); } };
 
 	window.MESDesk = {
-		samePath: samePath,
+		samePath: samePath, near: near,
 		mac: B.mac, bridge: B, has: function (c) { return !!CMD[c]; }, run: function (c) { return Promise.resolve(CMD[c] && CMD[c]()); }, call: call, Handle: Handle, bigFile: bigFile, pathOf: function (f) { return B.pathOf(f); }, typing: typing, report: report, closeTab: closeTab, saveFile: saveFile, image: function (u) { return call("image", u).then(function (x) { return new Response(new Blob([x.bytes], { type: x.type }), { headers: { "Content-Type": x.type } }); }); }, other: other, save: save, saveAs: saveAs, openDialog: function () { return call("open"); },
 		/* files dropped on the window: opened like a double-click when they are real files of a kind this app opens */
 		drop: function (files) {

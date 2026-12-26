@@ -409,6 +409,18 @@
 		if (!name) return null;
 		return (styles && styles.tableStyles[name]) || builtinTableStyle(name, theme) || null;
 	}
+	// writes the total row of a table part: tot = one {fn | fx | label} per column, [] = no total row
+	function tableTotals(tx, tot) {
+		var on = tot.length > 0, i = 0;
+		tx = tx.replace(/<((?:\w+:)?table)\b([^>]*)>/, function (m, n, a) { return "<" + n + a.replace(/\s+totalsRow(Count|Shown)="[^"]*"/g, "") + (on ? ' totalsRowCount="1"' : ' totalsRowShown="0"') + ">"; });
+		return tx.replace(/<((?:\w+:)?)tableColumn\b([^>]*?)(\/>|>([\s\S]*?)<\/(?:\w+:)?tableColumn>)/g, function (m, p, a, e, inner) {
+			var t = tot[i++] || {};
+			a = a.replace(/\s+totalsRow(Function|Label)="[^"]*"/g, "") + (t.label ? ' totalsRowLabel="' + escX(t.label) + '"' : t.fn || t.fx ? ' totalsRowFunction="' + (t.fn || "custom") + '"' : "");
+			inner = String(inner || "").replace(/<(?:\w+:)?totalsRowFormula\b[^>]*?(?:\/>|>[\s\S]*?<\/(?:\w+:)?totalsRowFormula>)/g, "");
+			if (t.fx) { var fx = "<" + p + "totalsRowFormula>" + escX(t.fx) + "</" + p + "totalsRowFormula>", k = inner.search(/<(?:\w+:)?(xmlColumnPr|extLst)\b/); inner = k < 0 ? inner + fx : inner.slice(0, k) + fx + inner.slice(k); }
+			return "<" + p + "tableColumn" + a + (inner ? ">" + inner + "</" + p + "tableColumn>" : "/>");
+		});
+	}
 	function parseTable(s) {
 		var x = xml(s), g = parseRange(x.a.ref), si = kid(x, "tableStyleInfo");
 		if (!g) return null;
@@ -785,7 +797,7 @@
 		// is still lighter than the dark rows (stripes stay readable); strong colours are left as they are
 		if (fill && dark && !(L.fill.grad && L.fill.grad.length > 1)) {
 			var hl = toHls(fill), rgb = hexRgb(fill), chroma = Math.max.apply(null, rgb) - Math.min.apply(null, rgb);
-			if (hl[1] > 0.6 && chroma < 48) { fill = fromHls(hl[0], 0.22 + (hl[1] - 0.6) * 0.3, Math.min(hl[2], 0.35)); if (fg && luminance(fg) < 0.25) fg = "E6ECE8"; }
+			if (hl[1] > 0.6 && chroma < 48) { fill = fromHls(hl[0], 0.22 + (hl[1] - 0.6) * 0.3, Math.min(hl[2], 0.35)); if (fg && luminance(fg) < 0.25) { var fr = hexRgb(fg); fg = Math.max.apply(null, fr) - Math.min.apply(null, fr) > 60 ? lightFor(fg) : "E6ECE8"; } }   // red stays red (negative amounts in a banded table went white)
 		}
 		if (fill) {
 			if (L.fill.grad && L.fill.grad.length > 1) css += "background:linear-gradient(" + (90 + (L.fill.deg || 0)) + "deg,#" + L.fill.grad.join(",#") + ");";
@@ -1532,6 +1544,7 @@
 										tx = tx.replace(/(<(?:\w+:)?table\b[^>]*?\sref=")[^"]*(")/, "$1" + tr.ref + "$2").replace(/(<(?:\w+:)?autoFilter\b[^>]*?\sref=")[^"]*(")/, "$1" + tr.af + "$2");
 										tx = tx.replace(/<(?:\w+:)?sortState\b[\s\S]*?<\/(?:\w+:)?sortState>|<(?:\w+:)?sortState\b[^>]*\/>/g, "");
 									}
+									if (tr && tr.tot) tx = tableTotals(tx, tr.tot);   // its total row was added, changed or removed here
 									if (info.tableUnfilter && info.tableUnfilter[t.part]) tx = tx.replace(/<(?:\w+:)?filterColumn\b[\s\S]*?<\/(?:\w+:)?filterColumn>|<(?:\w+:)?filterColumn\b[^>]*\/>/g, "").replace(/<(?:\w+:)?sortState\b[\s\S]*?<\/(?:\w+:)?sortState>|<(?:\w+:)?sortState\b[^>]*\/>/g, "");   // its filter was cleared here
 									// a header that still says the same keeps its name as written (Excel codes line breaks as _x000a_; a raw line break
 									// in the attribute reads back as a space and Excel "repairs" the file)
@@ -1649,7 +1662,7 @@
 		parseRange: parseRange, sqref: sqref, parseRefs: parseRefs, shiftFormula: shiftFormula, colName: colName, colIndex: colIndex,
 		parseSheet: parseSheet, parseDrawing: parseDrawing, parseChart: parseChart, readPackage: readPackage,
 		parseDv: parseDv, mapRules: mapRules, listItems: listItems, dvOk: dvOk, putEl: putEl,
-		mergeLook: mergeLook, lookCss: lookCss, ruleStats: ruleStats, cfFor: cfFor, seriesColor: seriesColor, nice: nice, chartSvg: chartSvg, patchChartXml: patchChartXml, chartTree: function (x) { return parseChart(x, null); }, fixChartRefs: fixChartRefs,
+		tableTotals: tableTotals, mergeLook: mergeLook, lookCss: lookCss, ruleStats: ruleStats, cfFor: cfFor, seriesColor: seriesColor, nice: nice, chartSvg: chartSvg, patchChartXml: patchChartXml, chartTree: function (x) { return parseChart(x, null); }, fixChartRefs: fixChartRefs,
 		addStubCells: addStubCells, paneXml: paneXml, sheetViewsXml: sheetViewsXml, stylesWithXfs: stylesWithXfs, stylesAdd: stylesAdd, countOf: countOf, rawList: rawList, rawXfs: rawXfs, escX: escX, maxFmtId: maxFmtId, graft: graft, TS: TS, escName: escName, unescName: unescName
 	};
 	if (typeof module === "object" && module.exports) { module.exports = api; require("./parts.js").install(api); }

@@ -420,7 +420,7 @@ app.whenReady().then(() => {
 		const x = await net.fetch(pathToFileURL(f).href); if (!CFG.isolated) return x;   /* "isolated": the page may use all processor cores (threads share memory only then) */
 		const h = new Headers(x.headers); h.set("Cross-Origin-Opener-Policy", "same-origin"); h.set("Cross-Origin-Embedder-Policy", "require-corp"); h.set("Cross-Origin-Resource-Policy", "same-origin"); return new Response(x.body, { status: x.status, headers: h }); });
 	app.setAboutPanelOptions({ applicationName: NAME, applicationVersion: app.getVersion(), version: "", copyright: "Math Easy Solutions · " + CFG.web.replace("https://", "") + "\n" + (CFG.about || (BUNDLE ? "Works without the internet." : "Your files stay on this computer.")), iconPath: path.join(WWW, "icon.png") });
-	if (UPD) upd = UPD.start({ CFG, NAME, IS_MAC, IS_WIN, HIDDEN, settings: () => S, save: () => saveSettings(), on, send: (c, v) => { const r = front(); if (r && r.ready && !r.win.isDestroyed()) r.win.webContents.send(c, v); } });
+	if (UPD) upd = UPD.start({ CFG, NAME, IS_MAC, IS_WIN, HIDDEN, settings: () => S, save: () => saveSettings(), on, send: (c, v) => { const r = front(); BrowserWindow.getAllWindows().forEach(w => { if (!w.isDestroyed()) w.webContents.send(c, r && r.win === w || !v.card ? v : Object.assign({}, v, { card: false })); }); } });
 	media(); Menu.setApplicationMenu(buildMenu());
 	if (TRAY) TRAY.start();
 	const f = early; early = []; if (f.length) openPaths(f); if (!wins.length) newWindow();

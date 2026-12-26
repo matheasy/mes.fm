@@ -2725,6 +2725,18 @@
 		if (!name) return null;
 		return (styles && styles.tableStyles[name]) || builtinTableStyle(name, theme) || null;
 	}
+	// writes the total row of a table part: tot = one {fn | fx | label} per column, [] = no total row
+	function tableTotals(tx, tot) {
+		var on = tot.length > 0, i = 0;
+		tx = tx.replace(/<((?:\w+:)?table)\b([^>]*)>/, function (m, n, a) { return "<" + n + a.replace(/\s+totalsRow(Count|Shown)="[^"]*"/g, "") + (on ? ' totalsRowCount="1"' : ' totalsRowShown="0"') + ">"; });
+		return tx.replace(/<((?:\w+:)?)tableColumn\b([^>]*?)(\/>|>([\s\S]*?)<\/(?:\w+:)?tableColumn>)/g, function (m, p, a, e, inner) {
+			var t = tot[i++] || {};
+			a = a.replace(/\s+totalsRow(Function|Label)="[^"]*"/g, "") + (t.label ? ' totalsRowLabel="' + escX(t.label) + '"' : t.fn || t.fx ? ' totalsRowFunction="' + (t.fn || "custom") + '"' : "");
+			inner = String(inner || "").replace(/<(?:\w+:)?totalsRowFormula\b[^>]*?(?:\/>|>[\s\S]*?<\/(?:\w+:)?totalsRowFormula>)/g, "");
+			if (t.fx) { var fx = "<" + p + "totalsRowFormula>" + escX(t.fx) + "</" + p + "totalsRowFormula>", k = inner.search(/<(?:\w+:)?(xmlColumnPr|extLst)\b/); inner = k < 0 ? inner + fx : inner.slice(0, k) + fx + inner.slice(k); }
+			return "<" + p + "tableColumn" + a + (inner ? ">" + inner + "</" + p + "tableColumn>" : "/>");
+		});
+	}
 	function parseTable(s) {
 		var x = xml(s), g = parseRange(x.a.ref), si = kid(x, "tableStyleInfo");
 		if (!g) return null;
@@ -3101,7 +3113,7 @@
 		// is still lighter than the dark rows (stripes stay readable); strong colours are left as they are
 		if (fill && dark && !(L.fill.grad && L.fill.grad.length > 1)) {
 			var hl = toHls(fill), rgb = hexRgb(fill), chroma = Math.max.apply(null, rgb) - Math.min.apply(null, rgb);
-			if (hl[1] > 0.6 && chroma < 48) { fill = fromHls(hl[0], 0.22 + (hl[1] - 0.6) * 0.3, Math.min(hl[2], 0.35)); if (fg && luminance(fg) < 0.25) fg = "E6ECE8"; }
+			if (hl[1] > 0.6 && chroma < 48) { fill = fromHls(hl[0], 0.22 + (hl[1] - 0.6) * 0.3, Math.min(hl[2], 0.35)); if (fg && luminance(fg) < 0.25) { var fr = hexRgb(fg); fg = Math.max.apply(null, fr) - Math.min.apply(null, fr) > 60 ? lightFor(fg) : "E6ECE8"; } }   // red stays red (negative amounts in a banded table went white)
 		}
 		if (fill) {
 			if (L.fill.grad && L.fill.grad.length > 1) css += "background:linear-gradient(" + (90 + (L.fill.deg || 0)) + "deg,#" + L.fill.grad.join(",#") + ");";
@@ -3848,6 +3860,7 @@
 										tx = tx.replace(/(<(?:\w+:)?table\b[^>]*?\sref=")[^"]*(")/, "$1" + tr.ref + "$2").replace(/(<(?:\w+:)?autoFilter\b[^>]*?\sref=")[^"]*(")/, "$1" + tr.af + "$2");
 										tx = tx.replace(/<(?:\w+:)?sortState\b[\s\S]*?<\/(?:\w+:)?sortState>|<(?:\w+:)?sortState\b[^>]*\/>/g, "");
 									}
+									if (tr && tr.tot) tx = tableTotals(tx, tr.tot);   // its total row was added, changed or removed here
 									if (info.tableUnfilter && info.tableUnfilter[t.part]) tx = tx.replace(/<(?:\w+:)?filterColumn\b[\s\S]*?<\/(?:\w+:)?filterColumn>|<(?:\w+:)?filterColumn\b[^>]*\/>/g, "").replace(/<(?:\w+:)?sortState\b[\s\S]*?<\/(?:\w+:)?sortState>|<(?:\w+:)?sortState\b[^>]*\/>/g, "");   // its filter was cleared here
 									// a header that still says the same keeps its name as written (Excel codes line breaks as _x000a_; a raw line break
 									// in the attribute reads back as a space and Excel "repairs" the file)
@@ -3965,7 +3978,7 @@
 		parseRange: parseRange, sqref: sqref, parseRefs: parseRefs, shiftFormula: shiftFormula, colName: colName, colIndex: colIndex,
 		parseSheet: parseSheet, parseDrawing: parseDrawing, parseChart: parseChart, readPackage: readPackage,
 		parseDv: parseDv, mapRules: mapRules, listItems: listItems, dvOk: dvOk, putEl: putEl,
-		mergeLook: mergeLook, lookCss: lookCss, ruleStats: ruleStats, cfFor: cfFor, seriesColor: seriesColor, nice: nice, chartSvg: chartSvg, patchChartXml: patchChartXml, chartTree: function (x) { return parseChart(x, null); }, fixChartRefs: fixChartRefs,
+		tableTotals: tableTotals, mergeLook: mergeLook, lookCss: lookCss, ruleStats: ruleStats, cfFor: cfFor, seriesColor: seriesColor, nice: nice, chartSvg: chartSvg, patchChartXml: patchChartXml, chartTree: function (x) { return parseChart(x, null); }, fixChartRefs: fixChartRefs,
 		addStubCells: addStubCells, paneXml: paneXml, sheetViewsXml: sheetViewsXml, stylesWithXfs: stylesWithXfs, stylesAdd: stylesAdd, countOf: countOf, rawList: rawList, rawXfs: rawXfs, escX: escX, maxFmtId: maxFmtId, graft: graft, TS: TS, escName: escName, unescName: unescName
 	};
 	if (typeof module === "object" && module.exports) { module.exports = api; require("./parts.js").install(api); }
@@ -3997,11 +4010,12 @@
 				var fn = t.totals && t.totalFns && t.totalFns[i], lab = t.totals && t.totalLabel && t.totalLabel[i];
 				return '<tableColumn id="' + (i + 1) + '" name="' + (O.escName ? O.escName(n) : esc(n)) + '"' + (lab ? ' totalsRowLabel="' + esc(lab) + '"' : "") + (fn ? ' totalsRowFunction="' + fn + '"' : "") + "/>";
 			});
-			return HDR + '<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" id="' + t.id + '" name="' + esc(t.name) + '" displayName="' + esc(t.name) + '" ref="' + ref + '"' +
+			var xml = HDR + '<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" id="' + t.id + '" name="' + esc(t.name) + '" displayName="' + esc(t.name) + '" ref="' + ref + '"' +
 				(t.header ? "" : ' headerRowCount="0"') + (t.totals ? ' totalsRowCount="1"' : ' totalsRowShown="0"') + ">" +
 				(af ? '<autoFilter ref="' + af + '"/>' : "") +
 				'<tableColumns count="' + cols.length + '">' + cols.join("") + "</tableColumns>" +
 				'<tableStyleInfo name="' + esc(t.style || "TableStyleMedium2") + '" showFirstColumn="' + (t.firstCol ? 1 : 0) + '" showLastColumn="' + (t.lastCol ? 1 : 0) + '" showRowStripes="' + (t.rowStripes === false ? 0 : 1) + '" showColumnStripes="' + (t.colStripes ? 1 : 0) + '"/></table>';
+			return t.totals && t.tot && O.tableTotals ? O.tableTotals(xml, t.tot) : xml;
 		}
 		// unique, non-empty column names (Excel needs them to match the header cells)
 		function tableColNames(texts) {
@@ -5978,8 +5992,8 @@
 		stale = {}; cssCache = {}; cfc = null;
 	}
 	// what ooxml.js read for a sheet and that moves with inserted / deleted rows: tables, conditional formatting, row styles
-	function modelSnap(w) { var x = sx(w); if (!x) return null; return { tables: x.tables.map(function (t) { return [t, t.g, t.ref]; }), cf: x.cf.map(function (r) { return [r, r.ranges, r.formulas]; }), cfRaw: x.cfRaw.slice(), dvRaw: x.dvRaw, extRaw: x.extRaw, rowXf: x.rowXf }; }
-	function modelRestore(w, m) { var x = sx(w); if (!x || !m) return; x.tables = m.tables.map(function (a) { a[0].g = a[1]; a[0].ref = a[2]; return a[0]; }); x.cf = m.cf.map(function (a) { a[0].ranges = a[1]; a[0].formulas = a[2]; a[0].__v = -1; return a[0]; }); x.cfRaw = m.cfRaw.slice(); x.dvRaw = m.dvRaw; x.extRaw = m.extRaw; x.rowXf = m.rowXf; }
+	function modelSnap(w) { var x = sx(w); if (!x) return null; return { tables: x.tables.map(function (t) { return [t, t.g, t.ref, t.totals, t.totCh]; }), cf: x.cf.map(function (r) { return [r, r.ranges, r.formulas]; }), cfRaw: x.cfRaw.slice(), dvRaw: x.dvRaw, extRaw: x.extRaw, rowXf: x.rowXf }; }
+	function modelRestore(w, m) { var x = sx(w); if (!x || !m) return; x.tables = m.tables.map(function (a) { a[0].g = a[1]; a[0].ref = a[2]; a[0].totals = a[3]; a[0].totCh = a[4]; return a[0]; }); x.cf = m.cf.map(function (a) { a[0].ranges = a[1]; a[0].formulas = a[2]; a[0].__v = -1; return a[0]; }); x.cfRaw = m.cfRaw.slice(); x.dvRaw = m.dvRaw; x.extRaw = m.extRaw; x.rowXf = m.rowXf; }
 	// a table whose file filter was changed / cleared here (view.tov) stays that way after rows or columns change: otherwise the
 	// rows Excel saved as hidden came back hidden, which looked like the file had gone back to its saved filter
 	function keepTov(old) {
@@ -6044,7 +6058,9 @@
 	// grow: a table that should take in the new rows even though they go just below its last row (Tab in its last cell)
 	function insertRows(at, n, grow) {
 		var v0 = views[wb.SheetNames[si]], filt = n > 0 && !!((v0 && v0.filters && v0.filters.length) || fileTableFilters().filters.length);
-		struct((n > 0 ? "Insert " : "Delete ") + Math.abs(n) + " row" + (Math.abs(n) > 1 ? "s" : ""), function () {
+		struct((n > 0 ? "Insert " : "Delete ") + Math.abs(n) + " row" + (Math.abs(n) > 1 ? "s" : ""), function () { return shiftRows(at, n, grow, filt); }, "rows");
+	}
+	function shiftRows(at, n, grow, filt) {
 			var d = data(), name = wb.SheetNames[si];
 			if (n > 0) { while (d.length < at) d.push(undefined); var add = []; for (var i = 0; i < n; i++) add.push(undefined); Array.prototype.splice.apply(d, [at, 0].concat(add)); }
 			else d.splice(at, -n);
@@ -6060,7 +6076,6 @@
 			// formulas that use table names (Table1[Goals], [@Date]...) now cover a different range: work them out again
 			wb.SheetNames.forEach(function (nm, s2) { (wb.Sheets[nm]["!data"] || []).forEach(function (row, r) { if (row) row.forEach(function (cell, c) { if (cell && cell.f && cell.f.indexOf("[") >= 0) changed.push({ si: s2, r: r, c: c }); }); }); });
 			return changed;
-		}, "rows");
 	}
 	// new rows look like the row above them (Excel's "format same as above"); in a table they also get its calculated-column formulas.
 	// The row above is skipped when it is a table's header or total row (then the row below is used).
@@ -7179,6 +7194,7 @@
 	function load(book, f, opt) {
 		if (editing) cancelEdit();
 		pvClose(); if (!opt.tab) verClose(); pvTheme = null;
+		if (file && file.key === f.key && file.deskPath && !f.deskPath) f.deskPath = file.deskPath;   // read again (a newer file, an earlier version): it is still that file
 		tabFor(f, opt);
 		wb = book; file = f; si = 0; calc = null; views = {}; stale = {}; undo = []; redo = []; undoBtns();
 		if (opt.fromDraft && opt.orig) file.bytes = opt.orig;
@@ -7884,7 +7900,7 @@
 			if (pkg) {
 				if (sm && sm.tables) sm.tables.forEach(function (t) { if (!t.header) return; var row0 = d[t.g.s.r] || [], names = []; for (var c2 = t.g.s.c; c2 <= t.g.e.c; c2++) names.push(row0[c2] ? disp(row0[c2]) : null); info.tableHeaders[t.part] = names; });
 				if (sm && sm.tables && views[n] && views[n].tov) sm.tables.forEach(function (t) { if (views[n].tov[t.name] && t.part) (info.tableUnfilter || (info.tableUnfilter = {}))[t.part] = 1; });
-				if (sm && sm.tables) sm.tables.forEach(function (t) { var af = { s: t.g.s, e: { r: t.g.e.r - (t.totals ? 1 : 0), c: t.g.e.c } }; info.tableRefs[t.part] = { ref: X.rangeA1(t.g), af: X.rangeA1(af) }; });
+				if (sm && sm.tables) sm.tables.forEach(function (t) { var af = { s: t.g.s, e: { r: t.g.e.r - (t.totals ? 1 : 0), c: t.g.e.c } }; info.tableRefs[t.part] = { ref: X.rangeA1(t.g), af: X.rangeA1(af), tot: t.totCh ? (t.totals ? totalsOf(t, d) : []) : null }; });
 				var rOk = sheetRowsOk(n);
 				if (sm && !rOk) { if (sm.tables && sm.tables.length) lost["table formats"] = 1; if (sm.cfRaw && sm.cfRaw.length) lost["conditional formatting"] = 1; }
 			}
@@ -8815,6 +8831,74 @@
 		}, true);
 		toast("Sorted " + t.name + " by " + (t.columns[c - t.g.s.c] || X.colName(c)) + (dir > 0 ? ", A to Z." : ", Z to A."));
 	}
+	/* ---------- total row of a table (Excel's Table Design > Total Row): SUBTOTAL formulas in one more row, one function per column ---------- */
+	var TOT = [["sum", "Sum", 109], ["average", "Average", 101], ["count", "Count", 103], ["countNums", "Count numbers", 102], ["max", "Largest", 104], ["min", "Smallest", 105]];
+	function totRef(t, c) { return String(t.columns[c - t.g.s.c]).replace(/_x([0-9a-fA-F]{4})_/g, function (m, h) { return String.fromCharCode(parseInt(h, 16)); }).replace(/(['\[\]#@])/g, "'$1"); }
+	function totFx(t, c, fn) { var o = TOT.filter(function (x) { return x[0] === fn; })[0]; return o ? "SUBTOTAL(" + o[2] + "," + t.name + "[" + totRef(t, c) + "])" : null; }
+	// what fits a column: rates and levels (a balance, a limit, a score) are averaged, amounts are added up, texts and dates get nothing
+	function totGuess(t, c) {
+		var d = data(), n = 0, all = 0, pct = 0, date = 0;
+		for (var r = t.g.s.r + (t.header ? 1 : 0); r <= t.g.e.r; r++) {
+			var cl = d[r] && d[r][c], v = X.cellValue(cl); if (v == null || v === "") continue; all++;
+			if (typeof v !== "number") continue; n++;
+			var z = String(cl.z || cl.xz || "").replace(/"[^"]*"|\\.|\[[^\]]*\]/g, ""); if (/%/.test(z)) pct++; else if (/[dmyhs]/i.test(z.replace(/General/i, ""))) date++;
+		}
+		if (!n || n < all / 2 || date > n / 2) return null;
+		return pct > n / 2 || /\b(rate|ratio|average|avg|score|utili[sz]ation|balance|debt|limit|available|cash|che?quing|checking|savings|price|age|weight|height|bmi|temperature|year)\b|%/i.test(totRef(t, c)) ? "average" : "sum";
+	}
+	function totCell(old, f, label) {
+		var nc = {}; ["xs", "xz", "z", "s", "ml"].forEach(function (k) { if (old && old[k] != null) nc[k] = old[k]; });
+		if (f) { nc.t = "n"; nc.v = 0; nc.f = f; } else if (label) { nc.t = "s"; nc.v = label; } else nc.t = "z";
+		return nc;
+	}
+	function totalRow(t) {
+		if (t.totals) {
+			struct("Remove total row", function () {
+				var d = data(), r = t.g.e.r, ch = [];
+				for (var c = t.g.s.c; c <= t.g.e.c; c++) if (d[r] && d[r][c]) { d[r][c] = undefined; ch.push({ si: si, r: r, c: c }); }
+				t.totals = false; t.totCh = true; t.g = { s: Object.assign({}, t.g.s), e: { r: r - 1, c: t.g.e.c } }; t.ref = X.rangeA1(t.g); delete t.__cols;
+				return ch;
+			}, true);
+			toast("Took the total row off " + t.name + "."); return;
+		}
+		var at = t.g.e.r + 1, d0 = data(), used = false, c;
+		for (c = t.g.s.c; c <= t.g.e.c; c++) { var b = d0[at] && d0[at][c]; if (b && b.t !== "z" && (b.f || disp(b) !== "")) used = true; }
+		if (!used) used = (ws()["!merges"] || []).some(function (g) { return g.s.r <= at && g.e.r >= at && g.s.c <= t.g.e.c && g.e.c >= t.g.s.c; }) || tablesHere().some(function (T) { return T.t !== t && T.g.s.r <= at && T.g.e.r >= at && T.g.s.c <= t.g.e.c && T.g.e.c >= t.g.s.c; });
+		struct("Total row", function () {
+			var fns = [], ch = used ? shiftRows(at, 1, null, false) : [], d = data(), has = {};
+			for (var c = t.g.s.c; c <= t.g.e.c; c++) { var g = totGuess(t, c); fns.push(g); if (g) has[g] = 1; }
+			if (!d[at]) d[at] = [];
+			fns.forEach(function (fn, i) {
+				var cc = t.g.s.c + i, up = d[at - 1] && d[at - 1][cc], lab = !i && !fn ? (has.sum && has.average ? "Total / Avg" : has.average ? "Average" : "Total") : null;
+				var nc = totCell(up, fn && totFx(t, cc, fn), lab); nc.ml = Object.assign({}, nc.ml, { b: true });
+				d[at][cc] = nc; ch.push({ si: si, r: at, c: cc });
+			});
+			t.g = { s: Object.assign({}, t.g.s), e: { r: at, c: t.g.e.c } }; t.ref = X.rangeA1(t.g); t.totals = true; t.totCh = true; delete t.__cols;
+			return ch;
+		}, used ? "rows" : true);
+		var dr = displayRow(at); if (dr != null) select(dr, sel.ac);
+		toast("Added a total row. Right-click a total to choose Sum, Average, Count, Largest or Smallest.");
+	}
+	function totalFn(t, c, fn) {
+		struct("Total: " + fn, function () {
+			var d = data(), r = t.g.e.r, up = d[r - 1] && d[r - 1][c], old = d[r] && d[r][c]; if (!d[r]) d[r] = [];
+			var nc = totCell(old && old.t !== "z" ? old : Object.assign({}, up, { ml: Object.assign({}, up && up.ml, { b: true }) }), totFx(t, c, fn));
+			if (/^count/.test(fn)) nc.z = "0";
+			else if (old && old.z === "0") { if (up && up.z) nc.z = up.z; else delete nc.z; }
+			d[r][c] = nc; t.totCh = true; return [{ si: si, r: r, c: c }];
+		}, true);
+	}
+	// what each cell of a total row is for the file: {fn} a function, {fx} another formula, {label} a text
+	function totalsOf(t, d) {
+		var out = [], row = d[t.g.e.r] || [], by = { 107: "stdDev", 110: "var" }; TOT.forEach(function (x) { by[x[2]] = x[0]; });
+		for (var c = t.g.s.c; c <= t.g.e.c; c++) {
+			var cl = row[c], m = cl && cl.f && /^SUBTOTAL\((\d+),/i.exec(cl.f), fn = m && by[m[1]];
+			if (fn && t.columns && cl.f.toLowerCase() === ("SUBTOTAL(" + m[1] + "," + t.name + "[" + totRef(t, c) + "])").toLowerCase()) out.push({ fn: fn });
+			else out.push(cl && cl.f ? { fx: cl.f } : cl && cl.t !== "z" && disp(cl) !== "" ? { label: disp(cl) } : {});
+		}
+		return out;
+	}
+	function totalHere() { var ar = actualRow(sel.ar), T = ar != null ? anyTableAt(ar, sel.ac) : null; if (T) totalRow(T.t); else toast("Select a cell inside a table first (Insert > Table makes one)."); }
 	function closeTf() { if (tfMenuEl) { tfMenuEl.remove(); tfMenuEl = null; } }
 	// header ▾ of a table: sort, then an Excel-style list of the column's values to tick (a view: the file's cells are not hidden or changed)
 	// filtering a table keeps the view where it is: the table's heading row stays at the same place on screen
@@ -9522,7 +9606,7 @@
 		var add = [], tl = w["!mestables"] || [], cl = w["!mescharts"] || [], d = w["!data"] || [];
 		tl.forEach(function (t) {
 			var texts = []; for (var c = t.g.s.c; c <= t.g.e.c; c++) texts.push(disp(d[t.g.s.r] && d[t.g.s.r][c]));
-			t.cols = O.tableColNames(texts);
+			t.cols = t.columns = O.tableColNames(texts); t.tot = t.totals ? totalsOf(t, d) : null;
 			add.push({ tag: "tablePart", relType: O.REL.table, part: "xl/tables/tableMes" + t.id + ".xml", xml: O.tableXml(t), ctType: O.CT.table });
 		});
 		if (cl.length) {
@@ -9539,7 +9623,7 @@
 	if ($("xl-insmenu")) $("xl-insmenu").addEventListener("click", function (e) {
 		var b = e.target.closest("[data-ins]"); if (!b) return; closeMenus();
 		var w = b.getAttribute("data-ins");
-		if (w === "table") insertTable(); else if (w === "pivot") insertPivot(); else if (w.indexOf("chart:") === 0) insertChart(w.slice(6));
+		if (w === "table") insertTable(); else if (w === "total") totalHere(); else if (w === "pivot") insertPivot(); else if (w.indexOf("chart:") === 0) insertChart(w.slice(6));
 		else if (w === "fill-down") fillDown(); else if (w === "fill-right") fillRight();
 	});
 
@@ -9734,6 +9818,8 @@
 			case "fitc": autoFit("cols"); break;
 			case "fitrs": autoFit("rows", true); break;
 			case "fitcs": autoFit("cols", true); break;
+			case "total": totalHere(); break;
+			case "t-sum": case "t-average": case "t-count": case "t-max": case "t-min": { var T3 = anyTableAt(actualRow(sel.ar), sel.ac); if (T3) totalFn(T3.t, sel.ac, a.slice(2)); break; }
 			case "trow": { var ar = actualRow(R.r2), T = anyTableAt(ar, sel.ac); if (T) { insertRows(ar + 1, 1, ar === T.g.e.r ? T.t : null); select(displayRow(ar + 1), sel.ac); } break; }
 			case "tsasc": case "tsdesc": { var T2 = anyTableAt(actualRow(sel.ar), sel.ac); if (T2) sortTable(T2.t, sel.ac, a === "tsasc" ? 1 : -1); break; }
 			default: rowsCols(a);
@@ -9764,7 +9850,9 @@
 		if (where !== "row") add("AutoFit column width" + (where === "col" ? (ncl > 1 ? " (" + ncl + " columns)" : "") : fitOn), "fitc");
 		if (where === "cell") {
 			hr(); add("Fill down", "filld", "Ctrl+D"); add("Fill right", "fillr", "Ctrl+R");
-			if (T) { hr(); head("Table " + esc(T.name)); add("Add a table row below", "trow"); add("Sort table A to Z", "tsasc", null, sf); add("Sort table Z to A", "tsdesc", null, sf); }
+			if (T) {
+				if (T.totals && ar === T.g.e.r) { hr(); head("Total of this column"); add("Sum", "t-sum"); add("Average", "t-average"); add("Count", "t-count"); add("Largest", "t-max"); add("Smallest", "t-min"); }
+				hr(); head("Table " + esc(T.name)); add(T.totals ? "Remove the total row" : "Add a total row", "total"); add("Add a table row below", "trow"); add("Sort table A to Z", "tsasc", null, sf); add("Sort table Z to A", "tsdesc", null, sf); }
 			hr(); head("View (the file is not changed)"); add("Sort sheet A to Z by this column", "sasc"); add("Sort sheet Z to A", "sdesc"); add("Show only rows with this value", "fval");
 			hr(); if (!T) add("Make a table from these cells", "table"); add("Freeze panes here", "frz"); add("Edit the cell", "edit", "F2");
 		}
@@ -10035,7 +10123,7 @@
 	if (window.MESCmd) window.MESCmd.add(app, { btn: $("xl-findtool"), key: "k", busy: function () { return !!editing; }, toast: toast, eg: "freeze, percent, chart, pivot, gridlines, password", before: closeMenus,
 		scan: [[".xl-top", "File"], ["#xl-editmenu", "Edit"], ["#xl-rcmenu", "Rows and columns"], ["#xl-insmenu", "Insert"], ["#xl-frzmenu", "Freeze"], ["#xl-bdmenu", "Borders"], ["#xl-savemenu", "Save"], ["#xl-bar", "Tools"], ["#xl-fbar", "Format"], [".xl-sheets", "Sheets and zoom"]],
 		extra: function () { return [["One line of tools", "toolbar smaller compact ribbon", 1], ["Hide the toolbars", "ribbon collapse more room", 0], ["Show all toolbars", "ribbon expand", 2]].map(function (x) { return { l: x[0], g: "View", hay: (x[0] + " " + x[1]).toLowerCase(), run: function () { toolsSet(x[2]); } }; }).concat(ws() ? [{ l: "Format chart", g: "Chart", hay: "format chart axis labels orientation angle legend colours title gridlines line", run: formatAnyChart }] : []); } });
-	window.MESExcelApp = { S: S, showRecent: showRecent, formatChart: formatAnyChart, toolbar: toolsSet, get file() { return file; }, get wb() { return wb; }, get editing() { return !!editing; }, get tabs() { return tabs; }, tabOf: function (f) { return tabs.find(function (t) { return tabFile(t) === f; }); }, fileOf: tabFile, open: openBytes, show: switchTab, close: closeTab, newBook: newBook, commit: function () { return !editing || commitEdit(); }, undo: doUndo, act: cellAct, rows: rowsCols, fmt: fmtToggle, saveAs: saveAs, keep: linkToFile, sheetText: sheetText, paperHtml: paperHtml, zoom: zoomStep, setZoom: setZoom, find: gotoHit, step: stepSheet, versions: verOpen, password: pwDialog, freeze: setFreeze, table: insertTable, pivot: insertPivot, chart: insertChart, cloud: cloud, toast: toast, status: status };
+	window.MESExcelApp = { S: S, showRecent: showRecent, formatChart: formatAnyChart, toolbar: toolsSet, get file() { return file; }, get wb() { return wb; }, get editing() { return !!editing; }, get tabs() { return tabs; }, tabOf: function (f) { return tabs.find(function (t) { return tabFile(t) === f; }); }, fileOf: tabFile, open: openBytes, show: switchTab, close: closeTab, newBook: newBook, commit: function () { return !editing || commitEdit(); }, undo: doUndo, act: cellAct, rows: rowsCols, fmt: fmtToggle, saveAs: saveAs, keep: linkToFile, sheetText: sheetText, paperHtml: paperHtml, zoom: zoomStep, setZoom: setZoom, find: gotoHit, step: stepSheet, versions: verOpen, password: pwDialog, freeze: setFreeze, table: insertTable, total: totalHere, pivot: insertPivot, chart: insertChart, cloud: cloud, toast: toast, status: status };
 	window.MESExcelDebug = { get wb() { return wb; }, get views() { return views; }, insertRows: insertRows, lockTab: function (i) { lockTab(tabs[i || 0]); }, lockAll: lockAll, xlsxBytes: function (bt) { return xlsxBytes(bt || "xlsx"); }, painterPick: painterPick, stepSheet: stepSheet, get tabs() { return tabs; }, switchTab: switchTab, closeTab: closeTab, sessionSave: sessionSave, flushAutosave: flushAutosave, get sel() { return sel; }, openBytes: openBytes, setCells: setCells, pasteText: pasteText, get stale() { return stale; }, select: select, actualRow: actualRow,
 		xlsxBytes: xlsxBytes, setFreeze: setFreeze, showSheet: showSheet, drawObjects: drawObjects, draw: draw, autoFit: autoFit, cellAct: cellAct, doUndo: doUndo };
 })();
