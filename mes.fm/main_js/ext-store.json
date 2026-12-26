@@ -1,6 +1,6 @@
 {
   "_note": "Chrome Web Store links of the MES extensions (fill in each URL once Google approves it; empty = not listed yet). Read by main_js/ext-store.js.",
-  "videospeed": "",
+  "videospeed": "https://chromewebstore.google.com/detail/mes-video-speed-controlle/gomegpfladobpnknmjejkjlgnnhmhfpi",
   "read-aloud": "https://chromewebstore.google.com/detail/mes-read-aloud/fpdnhbocnnbemelcpkehmggljainbjbh",
   "dark-mode": "",
   "volume-booster": "",
