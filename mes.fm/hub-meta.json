@@ -146,6 +146,11 @@
 "updated":"2026-12-04",
 "type":"Calculator"
 },
+"/bowling":{
+"added":"2026-12-26",
+"updated":"2026-12-26",
+"type":"Game"
+},
 "/brick-builder":{
 "added":"2026-11-10",
 "updated":"2026-12-16",

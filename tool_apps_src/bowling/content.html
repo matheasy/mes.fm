@@ -1,0 +1,135 @@
+	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<script src="/main_js/panel-view.js" defer></script>
+	<div class="tu sp bw" id="bw">
+		<div class="sp-tabs" id="bw-tabs" role="tablist" aria-label="Bowling sections">
+			<button type="button" class="sp-tab" role="tab" data-t="play" aria-selected="true" aria-controls="bw-p-play">Play</button><button type="button" class="sp-tab" role="tab" data-t="calc" aria-selected="false" aria-controls="bw-p-calc" tabindex="-1">Score calculator</button><button type="button" class="sp-tab" role="tab" data-t="learn" aria-selected="false" aria-controls="bw-p-learn" tabindex="-1">How scoring works</button><button type="button" class="sp-tab" role="tab" data-t="stats" aria-selected="false" aria-controls="bw-p-stats" tabindex="-1">Statistics</button>
+		</div>
+		<section id="bw-p-play" role="tabpanel" aria-label="Play">
+			<div class="tu-card">
+				<div class="tu-row">
+					<div class="tu-field sp-fseg"><span class="tu-label" id="bw-type-l">Kind of bowling</span><div class="tu-seg" id="bw-type" role="group" aria-labelledby="bw-type-l"><button type="button" data-v="ten">10-pin</button><button type="button" data-v="five">5-pin</button><button type="button" data-v="candle">Candlepin</button><button type="button" data-v="duck">Duckpin</button></div></div>
+					<div class="tu-field sp-fseg"><span class="tu-label" id="bw-mode-l">Game</span><div class="tu-seg" id="bw-mode" role="group" aria-labelledby="bw-mode-l"><button type="button" data-v="game">Full game</button><button type="button" data-v="spares">Spare challenge</button><button type="button" data-v="practice">Practice</button></div></div>
+					<div class="tu-field sp-fseg bw-m"><span class="tu-label" id="bw-opp-l">Players</span><div class="tu-seg" id="bw-opp" role="group" aria-labelledby="bw-opp-l"><button type="button" data-v="solo">Just me</button><button type="button" data-v="cpu">Computer</button><button type="button" data-v="local">Friends here</button></div></div>
+					<div class="tu-field sp-fseg bw-c"><span class="tu-label" id="bw-lv-l">Computer level</span><div class="tu-seg" id="bw-lv" role="group" aria-labelledby="bw-lv-l"><button type="button" data-v="easy">Easy</button><button type="button" data-v="medium">Medium</button><button type="button" data-v="hard">Hard</button><button type="button" data-v="pro">Pro</button></div></div>
+				</div>
+				<div class="bw-pls" id="bw-names" hidden></div>
+				<div class="sp-opts">
+					<label>Release <select id="bw-rel" class="tu-select sp-mini"><option value="time">Stop the needle</option><option value="auto">Automatic</option></select></label>
+					<label>Guide line <select id="bw-guide" class="tu-select sp-mini"><option value="full">Whole path</option><option value="half">First metres</option><option value="off">Off</option></select></label>
+					<label>Hand <select id="bw-hand" class="tu-select sp-mini"><option value="1">Right</option><option value="-1">Left</option></select></label>
+					<label>Lane <select id="bw-oil" class="tu-select sp-mini"><option value="house">House oil</option><option value="long">Long oil (hooks less)</option><option value="dry">Dry (hooks more)</option></select></label>
+					<label id="bw-scorew">Scoring <select id="bw-score" class="tu-select sp-mini"><option value="std">Traditional</option><option value="now">Current-frame</option></select></label>
+					<label class="sp-chk"><input type="checkbox" id="bw-bump"> Bumpers (no gutter balls)</label>
+				</div>
+			</div>
+			<div class="sp-view" id="bw-view">
+				<div class="sp-vbar">
+					<p class="sp-status" id="bw-status" role="status" aria-live="polite"></p>
+					<span class="sp-vbtns" id="bw-pbar" role="group" aria-label="Game"><button type="button" class="sp-vb sp-vb--main" id="bw-new" title="Start again (N)">↺ New game</button><select id="bw-cam" class="tu-select sp-mini" aria-label="Camera" title="Camera (C). Drag the picture to look around, wheel or pinch to zoom"><option value="auto">Follow the action</option><option value="player">Behind the line</option><option value="ball">On the ball</option><option value="pins">At the pins</option><option value="top">From above</option><option value="side">From the side</option></select><select id="bw-room" class="tu-select sp-mini" aria-label="Alley"><option value="classic">Classic alley</option><option value="cosmic">Cosmic bowling</option><option value="retro">Retro 60s</option></select><select id="bw-speed" class="tu-select sp-mini" aria-label="Speed"><option value="1">1× speed</option><option value="1.5">1.5× speed</option><option value="2.5">2.5× speed</option></select><button type="button" class="sp-vb" id="bw-snd" title="Sound (M)">🔊</button></span>
+				</div>
+				<div class="bw-shw" id="bw-sheet" aria-label="Score"></div>
+				<div class="sp-stage" id="bw-stage">
+					<div class="sp-3d" id="bw-3d"></div>
+					<div class="sp-load" id="bw-load">Loading the 3D alley…</div>
+					<div class="sp-hint" id="bw-hint"></div>
+					<div class="bw-map" id="bw-map" title="Tap where the ball should hit"></div>
+					<button type="button" class="sp-ob bw-maphide" id="bw-maphide" title="Hide the pin picture">✕</button>
+					<button type="button" class="sp-ob bw-mapshow" id="bw-mapshow" hidden>Show the pins</button>
+					<div class="bw-left" id="bw-left" hidden>
+						<label for="bw-t">Hit at <b id="bw-tv"></b></label><input type="range" id="bw-t" min="-50" max="50" step="1">
+						<label for="bw-x">Stand <b id="bw-xv"></b></label><input type="range" id="bw-x" min="-42" max="42" step="1">
+						<label for="bw-h">Hook <b id="bw-hv"></b></label><input type="range" id="bw-h" min="-100" max="100" step="5">
+						<label for="bw-v">Speed <b id="bw-vv"></b></label><input type="range" id="bw-v" min="45" max="120" step="1">
+						<button type="button" class="sp-ob" id="bw-usual">My usual ball</button>
+					</div>
+					<div class="bw-meter" id="bw-meter" hidden aria-hidden="true"><i></i><b id="bw-nd"></b></div>
+					<button type="button" class="sp-go" id="bw-go" hidden>Throw</button>
+					<button type="button" class="sp-ob bw-fast" id="bw-fast" hidden>Skip ⏩</button>
+					<button type="button" class="sp-ob bw-camreset" id="bw-camreset" hidden>🎥 Reset view</button>
+					<div class="sp-banner" id="bw-banner" hidden></div>
+				</div>
+			</div>
+			<div class="tu-card bw-prac" id="bw-pr" hidden><div class="bw-prr" id="bw-prack"></div><div><p><b>Which pins should stand?</b> Tap a pin to take it away or put it back.</p><div class="sp-row"><button type="button" class="sp-vb" id="bw-pall">All pins</button><button type="button" class="sp-vb" id="bw-psplit">Random split</button></div></div></div>
+			<p class="tu-note">Keys: <kbd>←</kbd> <kbd>→</kbd> where to hit (with <kbd>Shift</kbd>: where to stand), <kbd>↑</kbd> <kbd>↓</kbd> speed, <kbd>Q</kbd> <kbd>E</kbd> hook, <kbd>Space</kbd> throw, <kbd>S</kbd> skip, <kbd>C</kbd> camera, <kbd>N</kbd> new game, <kbd>M</kbd> sound. You can also flick the ball up with a finger or the mouse; a curved flick makes it hook.</p>
+		</section>
+
+		<section id="bw-p-calc" role="tabpanel" aria-label="Score calculator" hidden>
+			<div class="tu-card">
+				<div class="tu-row">
+					<div class="tu-field sp-fseg"><span class="tu-label" id="bw-ctype-l">Kind of bowling</span><div class="tu-seg" id="bw-ctype" role="group" aria-labelledby="bw-ctype-l"><button type="button" data-v="ten">10-pin</button><button type="button" data-v="five">5-pin</button><button type="button" data-v="candle">Candlepin</button><button type="button" data-v="duck">Duckpin</button></div></div>
+					<div class="tu-field sp-fseg" id="bw-cmodew"><span class="tu-label" id="bw-cmode-l">Scoring</span><div class="tu-seg" id="bw-cmode" role="group" aria-labelledby="bw-cmode-l"><button type="button" data-v="std">Traditional</button><button type="button" data-v="now">Current-frame</button></div></div>
+				</div>
+				<div class="bw-pls" id="bw-cplayers"></div>
+				<div class="bw-shw" id="bw-csheet"></div>
+				<p class="tu-note">Tap a throw to correct it. Tap a frame to see how it is added up.</p>
+				<div class="bw-exp" id="bw-cexp" hidden><p id="bw-cexpt"></p><div class="sp-eq mes-tex" id="bw-cexpm"></div></div>
+				<div class="bw-enter">
+					<div class="bw-rk"><div id="bw-crack"></div><p class="tu-note" id="bw-crackn" role="status"></p><button type="button" class="sp-big" id="bw-center" hidden>Enter</button></div>
+					<div class="bw-key"><p class="bw-who" id="bw-cwho" role="status" aria-live="polite"></p><div class="bw-nums" id="bw-cnums"></div><div class="sp-row"><button type="button" class="sp-vb" id="bw-cundo">↶ Undo</button><button type="button" class="sp-vb" id="bw-cclear">Clear the sheet</button><button type="button" class="sp-vb" id="bw-clink">🔗 Copy link</button><button type="button" class="sp-vb" id="bw-cshare">📣 Share this score</button></div></div>
+				</div>
+				<div class="bw-stats" id="bw-ctotal"></div>
+				<div class="tu-row bw-more">
+					<div class="tu-field"><label for="bw-ctext">Or type the whole game</label><input class="tu-input" id="bw-ctext" spellcheck="false" autocomplete="off" placeholder="X 7/ 9- X 81 ..."><p class="tu-note" id="bw-ctextm" role="status"></p></div>
+					<div class="tu-field"><label for="bw-cgoal">What do I need for a score of</label><input class="tu-input" id="bw-cgoal" type="number" min="1" max="450" inputmode="numeric" placeholder="for example 150"><p class="bw-need" id="bw-cneed" role="status"></p></div>
+				</div>
+			</div>
+		</section>
+
+		<section id="bw-p-learn" role="tabpanel" aria-label="How scoring works" hidden>
+			<div class="tu-card">
+				<div class="tu-seg" id="bw-ltype" role="group" aria-label="Lesson"><button type="button" data-v="ten">10-pin</button><button type="button" data-v="five">5-pin</button><button type="button" data-v="candle">Candlepin, duckpin</button><button type="button" data-v="now">Current-frame</button></div>
+				<p class="sp-sub" id="bw-lintro"></p>
+				<div class="bw-les"><div class="bw-lp" id="bw-lpins"></div><div class="bw-lx"><h2 id="bw-lt"></h2><p id="bw-lx" aria-live="polite"></p></div></div>
+				<div class="bw-shw" id="bw-lsheet"></div>
+				<div class="bw-arw" id="bw-larw"><svg id="bw-larr" class="bw-arr" height="34" aria-hidden="true"></svg></div>
+				<div class="sp-eq mes-tex" id="bw-leq"></div>
+				<div class="bw-lnav"><button type="button" class="sp-vb" id="bw-lprev">◀ Back</button><span id="bw-lcount"></span><button type="button" class="sp-vb sp-vb--main" id="bw-lnext">Next ▶</button></div>
+			</div>
+			<div class="tu-card bw-gap"><h2>Now you: score this game</h2><p id="bw-qt"></p><div class="bw-shw" id="bw-qsheet"></div><div class="sp-row bw-qrow"><input class="tu-input" id="bw-qin" type="number" inputmode="numeric" aria-label="Your answer" placeholder="Your answer"><button type="button" class="sp-vb sp-vb--main" id="bw-qgo">Check</button><button type="button" class="sp-vb" id="bw-qnext">Another one</button></div><p id="bw-qm" role="status" aria-live="polite"><b></b></p><div class="sp-eq mes-tex" id="bw-qeq" hidden></div></div>
+			<div class="tu-card sp-how bw-gap">
+				<h2>The rules in one formula</h2>
+				<p>Let <span class="mes-tex">\(r_i, r_{i+1}, r_{i+2}\)</span> be the points of a frame's first throw and the throws after it, and <span class="mes-tex">\(P\)</span> all pins (10, or 15 in five-pin). Then the first nine frames are worth</p>
+				<div class="sp-eq mes-tex">\(\displaystyle F = \begin{cases} P + r_{i+1} + r_{i+2} & \text{strike: } r_i = P \\[2pt] P + r_{i+2} & \text{spare: } r_i + r_{i+1} = P \\[2pt] r_i + r_{i+1} \;(+\, r_{i+2}) & \text{open frame (third throw only in 5-pin, candlepin, duckpin)} \end{cases}\)</div>
+				<p>The tenth frame is the sum of its throws, and the game is</p>
+				<div class="sp-eq mes-tex">\(\displaystyle \text{Score} = \sum_{k=1}^{10} F_k, \qquad \text{Score}_{\max} = 10 \times 3P = \begin{cases} 300 & \text{ten pins} \\ 450 & \text{five-pin} \end{cases}\)</div>
+				<h2>The four games</h2>
+				<div class="sp-tblw"><table class="sp-tbl"><tr><th></th><th>Pins</th><th>Throws a frame</th><th>Ball</th><th>Best game</th></tr><tr><th>10-pin</th><td>10, one point each</td><td>2</td><td>up to 7.3 kg, with finger holes</td><td>300</td></tr><tr><th>5-pin</th><td>5, worth 2-3-5-3-2</td><td>3</td><td>small, no holes, about 1.6 kg</td><td>450</td></tr><tr><th>Candlepin</th><td>10 tall thin pins, fallen ones stay on the lane</td><td>3</td><td>about 1.1 kg</td><td>300</td></tr><tr><th>Duckpin</th><td>10 short fat pins</td><td>3</td><td>about 1.6 kg</td><td>300</td></tr></table></div>
+				<h2>The videos</h2>
+				<ul><li><a href="https://youtu.be/EsMocP3Gx-g">Bowling Scoring System: 10 Pin Bowling</a> (<a href="https://peakd.com/hive-128780/@mes/10-pin-bowling-scoring-system">notes</a>)</li><li><a href="https://youtu.be/ezXX5RlHRXk">5 Pin Bowling: Scoring</a> (<a href="https://peakd.com/hive-128780/@mes/5-pin-bowling-scoring-and-free-calculator-to-download">notes and Excel calculator</a>)</li><li><a href="https://youtu.be/hhDXMTwvTu8">10 Pin Bowling Calculator in Excel</a> (<a href="https://peakd.com/hive-128780/@mes/10-pin-bowling-calculator-free-download">notes and download</a>)</li></ul>
+				<p class="tu-note">The equations on this page are written in LaTeX. You can write your own with <a href="/latex">MES LaTeX</a>.</p>
+				<h2>Why the ball hooks</h2>
+				<p>A bowling ball first slides and only later rolls. While it slides, friction pushes against the slip between its speed <span class="mes-tex">\(\vec v\)</span> and the speed its surface would roll at, <span class="mes-tex">\(\vec r\)</span> (spin times radius):</p>
+				<div class="sp-eq mes-tex">\(\displaystyle \frac{d\vec v}{dt} = -\mu g\,\hat u, \qquad \frac{d\vec r}{dt} = +\tfrac52\,\mu g\,\hat u, \qquad \vec u = \vec v - \vec r\)</div>
+				<p>The first 12 m of the lane are oiled, so the friction <span class="mes-tex">\(\mu\)</span> is tiny and the ball goes nearly straight. On the dry boards after that it is about five times bigger: the side spin pushes the ball into the pocket. In the end every ball rolls with</p>
+				<div class="sp-eq mes-tex">\(\displaystyle \vec v_{\text{end}} = \frac{5\,\vec v_0 + 2\,\vec r_0}{7}\)</div>
+			</div>
+		</section>
+
+		<section id="bw-p-stats" role="tabpanel" aria-label="Statistics" hidden>
+			<div class="tu-card"><p class="tu-note">Kept in this browser. You can also save it to your Hive account and load it on another device.</p><div id="bw-statsb"></div></div>
+			<div class="tu-card bw-gap"><h2>Save on Hive (optional)</h2><p class="tu-note">Your statistics and the score sheet of the calculator. Hive is public and permanent: anyone can read what you save.</p><div id="bw-hive"></div></div>
+		</section>
+		<div class="tu-toast" id="bw-toast" role="status" aria-live="polite"></div>
+
+		<div class="tu-seo">
+			<h2>Bowling simulator and score calculator in one</h2>
+			<p>Bowl a full game in 3D with real ball and pin physics, or keep score for a real evening at the alley. Both know four games: ten-pin, Canadian five-pin, candlepin and duckpin. The lessons show step by step where every bonus point comes from.</p>
+			<h3>How to throw a strike</h3>
+			<ol>
+				<li>Aim at the <b>pocket</b>, just beside the head pin: about 7 cm to the right for a right-hander.</li>
+				<li>Give the ball some <b>hook</b> so it comes in at an angle. A straight ball in the middle often leaves a split.</li>
+				<li>Press <b>Throw</b>, and press again when the needle is in the green.</li>
+				<li>For a spare, tap the pin that stands on the small picture.</li>
+			</ol>
+			<h3>Questions</h3>
+			<dl>
+				<dt>How do you score a strike in bowling?</dt><dd>Ten points plus the points of your next two throws. Three strikes in a row make the first one worth 30.</dd>
+				<dt>How do you score a spare?</dt><dd>Ten points plus the points of your next throw.</dd>
+				<dt>How many throws are there in the tenth frame?</dt><dd>In ten-pin two, or three if you throw a strike or a spare. The extra throws only finish that frame.</dd>
+				<dt>How is five-pin bowling scored?</dt><dd>The pins are worth 2, 3, 5, 3 and 2 points, 15 together. You have three throws a frame. A strike is 15 plus the next two throws, a spare 15 plus the next one. Clearing the pins with the third throw gives 15 without a bonus. A perfect game is 450.</dd>
+				<dt>What is a good bowling score?</dt><dd>In ten-pin, beginners often score around 100, and many regular players 150 or more. A game of spares only, with 9 on every first ball, is 190.</dd>
+				<dt>What is current-frame scoring?</dt><dd>A simpler ten-pin system: a strike is always 30, a spare is 10 plus its first throw, and there are no extra throws in the tenth frame.</dd>
+			</dl>
+		</div>
+	</div>
+		<script src="/main_js/mes-math.js" defer></script>

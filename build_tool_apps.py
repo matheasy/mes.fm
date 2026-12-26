@@ -2240,6 +2240,13 @@ APPS = {
                 desc="Take free kicks from any spot, curl them around the wall or dip them over it, hit knuckleballs and win penalty shootouts. Real ball physics (drag, curl, dip, knuckle), a wall that can jump and a keeper that dives. Play the computer, a friend, someone online or a Hive user, as the kicker or the goalkeeper, in 3D or 2D.",
                 meta_desc="Free kicks and penalty shootouts with real ball physics: curl, dip, knuckleballs, a jumping wall and a diving keeper. Play the computer, a friend or online.",
                 js_v="8", js_parts=["view3d.js"], pre_js=["/main_js/hive.js?v=2", "/main_js/score-share.js?v=1"]),
+    # MES Bowling (2026-12-26): tool_apps_src/bowling (lib.js = MESBowl scoring of 10-pin / 5-pin / candlepin / duckpin + ball motion; pins.js = pin deck in
+    # Rapier; view3d.js = BW3D alley; calc.js = score sheet, calculator, lessons, quiz). Notes: claude-notes/bowling.md. Tests: node tool_apps_src/bowling-tests.js.
+    "bowling": dict(title="MES Bowling", page_title="Bowling: 3D Game and Score Calculator for 10-Pin, 5-Pin and More",
+                tag="Strike, spare, and where the points come from.", accent="#b0232f", dark="#7a141d", tint="#f9e4e5",
+                desc="Bowl in 3D with real ball and pin physics, or use the score calculator for a real game: ten-pin, five-pin, candlepin and duckpin. The lessons show step by step how strikes and spares are scored, with pictures and equations.",
+                meta_desc="Free 3D bowling game and bowling score calculator for 10-pin, 5-pin, candlepin and duckpin, with a step-by-step guide to scoring strikes and spares.",
+                js_v="1", css_extra=["_sport.css"], js_parts=["../sport-kit/kit.js", "pins.js", "view3d.js", "calc.js"], pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5", "/main_js/sport3d.js?v=1", "/main_js/score-share.js?v=1"]),
     # MES Curling Simulator (2026-12-26): tool_apps_src/curling (lib.js = MESCurl ice physics + rules + computer; view3d.js = CU3D). Shared by the sports
     # games: main_js/sport3d.js (MESSport3D stage), sport-kit/kit.js (MESSport page kit), _sport.css. Tests: node tool_apps_src/curling-tests.js.
     "curling": dict(title="MES Curling Simulator", page_title="Curling Simulator: Throw, Sweep and Score in 3D",

@@ -68,6 +68,10 @@
 	.sp .sp-how ul, .sp .sp-how ol {margin:0.4em 0 0.8em 1.3em;list-style:revert;}
 	.sp .sp-eq {overflow-x:auto;overflow-y:hidden;margin:0.6em 0;padding:0.5em 0.8em;background:var(--cell);border-radius:8px;font-size:1.05em;}
 	.sp .sp-eq svg, .sp .mes-tex svg {max-width:none;}
+	.sp .sp-fold.sp-ob {position:absolute;right:-1px;top:-32px;min-width:40px;min-height:30px;padding:0 8px;font-size:13px;}
+	.sp .is-folded.is-folded {width:auto;padding:0;border:0;background:transparent;}
+	.sp .is-folded > *:not(.sp-fold) {display:none !important;}
+	.sp .is-folded .sp-fold.sp-ob {position:static;min-height:42px;}
 	/* Fill window / full screen (panel-view.js) */
 	.sp .sp-view.mes-pfill {border-radius:0;overscroll-behavior:contain;}
 	.sp .sp-view.mes-pfill .sp-stage {flex:1 1 auto;height:auto;min-height:min(56vh, 420px);}

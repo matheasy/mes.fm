@@ -21,6 +21,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `black-hole-simulator.md`: Black Hole Simulator
 - `blocks.md`: MES Falling Blocks app + phone fixes; MES Falling Blocks; Share my score on Hive
 - `bmicalculator.md`: BMI Calculator 2.0; BMI Calculator in 11 more languages; BMI chart; BMI Calculator for Kids and Teens; BMI formula page fit
+- `bowling.md`: MES Bowling; `lib.js`; `pins.js`; `calc.js`
 - `brick-builder.md`: MES Brick Builder
 - `browser-extensions.md`: MES browser extensions; Chrome Web Store; Dark Mode 1.1.0 / Read Aloud 1.5.x; Extensions tab on the browser-extension pages; Dark Mode 1.5.0; Text Size 1.1.0; Read Aloud 1.7.0; Read Aloud 1.9.0; Read Aloud 1.9.2; Read Aloud 1.9.5 + comments
 - `building-tool-pages.md`: `build_tool_apps.py`; `build_tool_apps.py --apply` now runs the follow-ups itself; Rebuild follow-ups are now stable

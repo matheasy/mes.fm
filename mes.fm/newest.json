@@ -100,6 +100,14 @@
  ],
  "tools": [
   {
+   "href": "/bowling",
+   "title": "Bowling: Play in 3D, Keep Score, Learn the Rules",
+   "icon": "/img/bowling-logo.png",
+   "desc": "Bowl 10-pin, 5-pin, candlepin or duckpin with real physics, or keep score with the calculator: every strike and spare explained step by step.",
+   "added": "2026-12-26",
+   "kind": "tool"
+  },
+  {
    "href": "/curling",
    "title": "Curling Simulator",
    "icon": "/img/curling-logo.png",
@@ -186,17 +194,17 @@
    "desc": "49 illusions you can take apart: a bird that vanishes when you pause it, the checker shadow, impossible stairs and more. Prove each one, learn why it works, then take the quiz.",
    "added": "2026-12-21",
    "kind": "tool"
-  },
-  {
-   "href": "/paste",
-   "title": "Paste",
-   "icon": "/img/paste-logo.png",
-   "desc": "A free pastebin: share text or code with one short link. Encrypted private pastes, delete after reading, PDF and Word export, Hive and cloud saves.",
-   "added": "2026-12-21",
-   "kind": "tool"
   }
  ],
  "latest": [
+  {
+   "href": "/bowling",
+   "title": "Bowling: Play in 3D, Keep Score, Learn the Rules",
+   "icon": "/img/bowling-logo.png",
+   "desc": "Bowl 10-pin, 5-pin, candlepin or duckpin with real physics, or keep score with the calculator: every strike and spare explained step by step.",
+   "added": "2026-12-26",
+   "kind": "tool"
+  },
   {
    "href": "/curling",
    "title": "Curling Simulator",
@@ -250,14 +258,6 @@
    "title": "Ideal Gas Simulator",
    "icon": "/img/ideal-gas-simulator-logo.png",
    "desc": "Push a piston, heat the gas and watch the molecules and the pressure gauge. Boyle's and Charles's laws and pV = nRT, worked out.",
-   "added": "2026-12-23",
-   "kind": "calculator"
-  },
-  {
-   "href": "/standing-wave-simulator",
-   "title": "Standing Wave Simulator",
-   "icon": "/img/standing-wave-simulator-logo.png",
-   "desc": "Shake a string or the air in a pipe, find the harmonics with their nodes and antinodes, and hear the notes.",
    "added": "2026-12-23",
    "kind": "calculator"
   }

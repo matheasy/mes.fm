@@ -262,7 +262,7 @@
 	K.sel("hand", "hand"); K.sel("rel", "rel", render); K.sel("guide", "guide", function () { gKey = ""; render(); }); K.sel("speed", "speed");
 	K.sel("cam", "cam", function () { if (v3) v3.st.resetView(); render(); }); K.sel("room", "room", function (r) { if (v3) v3.setRoom(r); });
 	$("new").addEventListener("click", newGame); $("dim").addEventListener("click", function () { S.dim = S.dim === "3d" ? "2d" : "3d"; K.save(); sync(); start3d(); render(); });
-	$("camreset").addEventListener("click", function () { v3.st.resetView(); }); K.soundButton("snd");
+	$("camreset").addEventListener("click", function () { v3.st.resetView(); }); K.soundButton("snd"); K.fold("left", "Aim");
 	$("mapsize").addEventListener("click", function () { S.mapBig = !S.mapBig; K.save(); drawMap(); }); $("maphide").addEventListener("click", function () { S.mapHide = true; K.save(); render(); }); $("mapshow").addEventListener("click", function () { S.mapHide = false; K.save(); render(); });
 	$("puz").addEventListener("click", function (e) { var b = e.target.closest("[data-i]"); if (b) { S.pz = +b.getAttribute("data-i"); K.save(); paintPuz(); newGame(); } });
 	function add(t) { if (ph !== "aim" || stones.length >= 16) return; for (var i = 0; i < 60; i++) { var x = (Math.random() - 0.5) * 2.6, y = Math.random() * 3 - 1; if (!stones.some(function (s) { return Math.hypot(s.x - x, s.y - y) < 0.32; })) { stones = stones.concat([mkStone(t, x, y)]); break; } } savePos(); render(); }

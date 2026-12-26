@@ -300,6 +300,12 @@
 			var b = $("banner"); b.innerHTML = '<div class="sp-bin">' + html + (btns && btns.length ? '<div class="sp-bbtns"></div>' : "") + "</div>"; b.hidden = false; b.classList.toggle("is-plain", !(btns && btns.length));
 			(btns || []).forEach(function (x, i) { var q = document.createElement("button"); q.type = "button"; q.className = "sp-big" + (i ? " sp-big--2" : ""); q.textContent = x.t; q.addEventListener("click", x.fn); b.querySelector(".sp-bbtns").appendChild(q); if (!i) setTimeout(function () { try { q.focus({ preventScroll: true }); } catch (e) { /* old */ } }, 40); });
 		};
+		/* a small button on a control panel that folds it away (remembered) */
+		K.fold = function (id, label) {
+			var el = $(id), b = document.createElement("button"), k = "fold_" + id; b.type = "button"; b.className = "sp-ob sp-fold"; el.insertBefore(b, el.firstChild);
+			function sy() { el.classList.toggle("is-folded", !!S[k]); b.textContent = S[k] ? "⚙ " + label : "▾"; b.title = S[k] ? "Show the controls" : "Hide the controls"; b.setAttribute("aria-label", b.title); b.setAttribute("aria-expanded", String(!S[k])); }
+			b.addEventListener("click", function () { S[k] = !S[k]; K.save(); sy(); }); sy();
+		};
 		K.hideBanner = function () { $("banner").hidden = true; };
 		K.canvas = function (c, w, h) { var d = Math.min(2, window.devicePixelRatio || 1); if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); } c.style.width = w + "px"; c.style.height = h + "px"; var x = c.getContext("2d"); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h); return x; };
 		/* save / load the page's settings and statistics on Hive (main_js/hive.js + hive-store.js) */
@@ -791,7 +797,7 @@
 	K.sel("hand", "hand"); K.sel("rel", "rel", render); K.sel("guide", "guide", function () { gKey = ""; render(); }); K.sel("speed", "speed");
 	K.sel("cam", "cam", function () { if (v3) v3.st.resetView(); render(); }); K.sel("room", "room", function (r) { if (v3) v3.setRoom(r); });
 	$("new").addEventListener("click", newGame); $("dim").addEventListener("click", function () { S.dim = S.dim === "3d" ? "2d" : "3d"; K.save(); sync(); start3d(); render(); });
-	$("camreset").addEventListener("click", function () { v3.st.resetView(); }); K.soundButton("snd");
+	$("camreset").addEventListener("click", function () { v3.st.resetView(); }); K.soundButton("snd"); K.fold("left", "Aim");
 	$("mapsize").addEventListener("click", function () { S.mapBig = !S.mapBig; K.save(); drawMap(); }); $("maphide").addEventListener("click", function () { S.mapHide = true; K.save(); render(); }); $("mapshow").addEventListener("click", function () { S.mapHide = false; K.save(); render(); });
 	$("puz").addEventListener("click", function (e) { var b = e.target.closest("[data-i]"); if (b) { S.pz = +b.getAttribute("data-i"); K.save(); paintPuz(); newGame(); } });
 	function add(t) { if (ph !== "aim" || stones.length >= 16) return; for (var i = 0; i < 60; i++) { var x = (Math.random() - 0.5) * 2.6, y = Math.random() * 3 - 1; if (!stones.some(function (s) { return Math.hypot(s.x - x, s.y - y) < 0.32; })) { stones = stones.concat([mkStone(t, x, y)]); break; } } savePos(); render(); }
