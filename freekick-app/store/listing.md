@@ -29,9 +29,11 @@ Made by Math Easy Solutions (mes.fm). No real teams, leagues or players.
 
 soccer,football,free kick,penalty,goalkeeper,shootout,curl,physics,sports,offline,no ads,kids
 
-## What's new
+## What's new in 1.1
 
-First version.
+• A far more realistic goalkeeper: he steps, pushes off, stretches with both hands, lands on his side and holds the ball he caught
+• Goalkeeper gloves
+• Share your score on Hive if you like (optional)
 
 ## URLs
 

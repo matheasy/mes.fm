@@ -3,7 +3,7 @@
 App name (both stores): MES Landsnip: Capture Land
 Subtitle (App Store, max 30): Draw loops, snip rival trails
 Category: Games > Casual (second: Action). Price: free. No ads, no in-app purchases, no tracking. Not a "kids" listing (mixed audience).
-Bundle id / package: fm.mes.landsnip. Version 1.0 (1). Android signing key ~/keystores/landsnip-release.jks (alias landsnip; passwords in ~/keystores/landsnip-keystore.properties.bak, never committed).
+Bundle id / package: fm.mes.landsnip. Version 1.1 (2). Android signing key ~/keystores/landsnip-release.jks (alias landsnip; passwords in ~/keystores/landsnip-keystore.properties.bak, never committed).
 
 ## Short description (Play, max 80)
 
@@ -22,6 +22,8 @@ MES Landsnip is a land-capture game you can play anywhere, against computer play
 • Every skin is bought with coins you earn by playing. After a game or two you can afford your first one
 • Three new goals every day
 • Two players on one screen
+• Four speeds, from slow to turbo
+• Play as your own avatar from MES Avatar
 • Smooth steering: put a finger anywhere and drag
 • Portrait or landscape, sound and movement you can switch off, and an option that makes your own trail safe
 
@@ -36,6 +38,15 @@ territory,capture,land,trail,loop,conquer,arena,offline,no ads,casual,skins,coin
 ## Promotional text
 
 Take the map one loop at a time. Skins are earned by playing, never sold.
+
+## What's new in 1.1
+
+• Your player is now a little cube with a face
+• Choose the speed: slow, normal, fast or turbo
+• Snip somebody and their land is yours
+• Play as your avatar from MES Avatar: paste its code
+• The edge of the map no longer trips you up
+• New players see an arrow home and a countdown while they are protected
 
 ## URLs
 

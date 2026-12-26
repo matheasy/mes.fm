@@ -24,7 +24,7 @@
   "brickbuilder": { "android": 1, "name": "1.0" },
   "dyeburst": { "android": 2, "name": "1.1" },
   "landsnip": { "android": 1, "name": "1.0" },
-  "avatar":  { "android": 1, "name": "1.0" },
+  "avatar":  { "android": 2, "name": "1.1" },
   "gallery": { "android": 2, "name": "1.0.0" },
   "notes": { "android": 1, "name": "1.0" },
   "sheets": { "android": 1, "name": "1.0" },
