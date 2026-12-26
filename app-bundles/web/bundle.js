@@ -100,6 +100,8 @@
 	if (!desk) Array.prototype.forEach.call(D.querySelectorAll('#main-content p[class*="-lead"]'), function (p) { if (p.textContent.length < 110) return; p.classList.add("ba-clamp"); p.title = "Tap to read all"; p.addEventListener("click", function (e) { if (!e.target.closest("a,button")) p.classList.toggle("ba-clamp"); }); });
 	/* equations inside the folded text need a size when they are typeset: MathJax runs on load, the text is opened later */
 	var how = D.querySelector(".ba-how"); if (how) how.addEventListener("toggle", function () { dispatchEvent(new Event("resize")); });
+	/* iOS zooms into a box whose letters are under 16px: lift those, and leave larger ones as the page made them (see bundle.css) */
+	if (R.classList.contains("ba-ios")) { var lift = function (e) { var t = e.target; if (t && t.matches && t.matches("input,select,textarea") && parseFloat(getComputedStyle(t).fontSize) < 16) t.style.fontSize = "16px"; }; ["touchstart", "focusin"].forEach(function (n) { D.addEventListener(n, lift, { capture: true, passive: true }); }); }
 	/* an empty date or time box shows nothing on an iPhone: bundle.css writes "Tap to choose" into it. The pages fill boxes themselves too, so look now and then */
 	if (R.classList.contains("ba-ios")) { var dates = function () { D.querySelectorAll("input[type=date],input[type=time],input[type=month],input[type=datetime-local]").forEach(function (e) { e.classList.toggle("ba-empty", !e.value); }); }; dates(); D.addEventListener("input", dates, true); setInterval(dates, 600); }
 	/* Enter on a phone: the answer stands behind the keyboard, so put it away, unless the page went on to another box or Enter was a new line */

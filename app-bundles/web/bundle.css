@@ -8,7 +8,8 @@ html.ba body.dark-mode :where(#ba-main) :where(code,kbd,samp){background:rgba(25
 /* page width switches of the website mean nothing here */
 #main-content :is([id$="-theatre"],[data-pagewidth]){display:none!important}
 html.ba-touch{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}html.ba-touch :is(input,textarea,[contenteditable=true],.tu-seo){user-select:text;-webkit-user-select:text}
-html.is-ios :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea){font-size:max(16px,1em)}
+/* iOS zooms into boxes under 16px. No weight, so a page's own larger size wins (the Tip Calculator's bill); bundle.js lifts the smaller ones */
+:where(html.is-ios) :where(input:not([type=checkbox],[type=radio],[type=range],[type=color]),select,textarea){font-size:max(16px,1em)}
 html.ba-touch .mes-grip{display:none}
 /* bar */
 #ba-bar{position:sticky;top:0;z-index:900;display:flex;align-items:center;gap:.35rem;height:48px;padding:0 .4rem;background:var(--app-bar);color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25)}

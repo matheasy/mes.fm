@@ -145,7 +145,7 @@
 	function acts(x, o) { H().one.forEach(function (a) { x.append(button("give:" + a[0], a[1])); }); }
 	function choice(it) {
 		var s = el("select", "cv-b"), p = C.plan(it.kind, it.ext, S), names = {}; C.TO[it.kind].forEach(function (t) { names[t[0]] = t[1]; }); s.setAttribute("aria-label", "What to make of " + it.name); var o = function (v, t) { var e = el("option", "", t); e.value = v; if (it.own === v) e.selected = true; s.append(e); };
-		o("", "→ " + (p.small ? "Smaller " + (names[p.ext] || p.ext.toUpperCase()) : names[p.ext])); C.TO[it.kind].forEach(function (t) { if (able(it.kind, t[0], it)) o(t[0], "→ " + t[1]); }); o("small", "→ Smaller"); s.onchange = function () { it.own = s.value; draw(it); sum(); }; return s;
+		o("", "→ " + (p.small ? "Smaller " + (names[p.ext] || p.ext.toUpperCase()) : names[p.ext])); C.TO[it.kind].forEach(function (t) { if (able(it.kind, t[0], it) && (p.small || t[0] !== p.ext || it.own === t[0])) o(t[0], "→ " + t[1]); }); o("small", "→ Smaller"); s.onchange = function () { it.own = s.value; draw(it); sum(); }; return s;
 	}
 	function able(kind, ext, it) { if (kind === "picture") return true; if (it && it.info && !it.info.audio && C.SOUNDS.test(ext)) return false; return !window.MESMedia || can[ext] !== false; }
 	function inside(it) { var d = el("div", "cv-sub"), l = it.status === "done" ? it.outs : it.info.list; l.slice(0, 500).forEach(function (x, i) { var r = el("div"); r.append(el("i", "", x.name), el("span", "", x.size >= 0 ? C.bytes(x.size) : "")); if (it.status === "done") H().one.slice(0, 1).forEach(function (a) { var b = button("sub:" + a[0] + ":" + i, a[1], "cv-q"); r.append(b); }); d.append(r); }); if (l.length > 500) d.append(el("div", "", "and " + many(l.length - 500, "more file") + "…")); return d; }
