@@ -651,6 +651,11 @@
 "updated":"2026-11-23",
 "type":"Tool"
 },
+"/iq-test":{
+"added":"2026-12-26",
+"updated":"2026-12-26",
+"type":"Simulation"
+},
 "/iran-war-tracker":{
 "added":"2026-12-10",
 "updated":"2026-12-22",
@@ -846,6 +851,11 @@
 "updated":"2026-11-06",
 "type":"Game"
 },
+"/nhl-stats":{
+"added":"2026-12-26",
+"updated":"2026-12-26",
+"type":"Game"
+},
 "/notes":{
 "added":"2026-12-07",
 "updated":"2026-12-26",
@@ -1030,6 +1040,11 @@
 "added":"2026-11-03",
 "updated":"2026-12-24",
 "type":"Simulation"
+},
+"/random-generators":{
+"added":"2026-12-26",
+"updated":"2026-12-26",
+"type":"Game"
 },
 "/random-number-generator":{
 "added":"2026-10-23",

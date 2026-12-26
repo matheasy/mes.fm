@@ -1,0 +1,9 @@
+# random-generators
+
+- **MES Random Generators** (2026-12-25, /edits a2520caf7b99, `mes.fm/random-generators`, violet `#6d28d9`; card "Games & Chance"; 12 short-link lines in `vercel.json`: `/random-words`, `/names` style, `/wheel`, `/secret-santa`, `/team-maker`, `/palette` ...). 29 generators on one engine; numbers, dice, coins, cards and the list picker stay on `/random-number-generator` and `/dice-roller` and are only linked (`LINKS`).
+- **Source** `tool_apps_src/random-generators/`: `lib.js` (`MESRG`, the generators and all rules), `data.js` (word lists, own work), `app.js`, `app.css`, `content.html`, `seo.html`. The random numbers come from `tool_apps_src/random/lib.js` (`MESRand`, `lib_from`): after changing that file rebuild this page too. Tests: `node tool_apps_src/random-generators-tests.js` (every generator x every example x 25 seeds, fairness, teams, gift ring, map).
+- **Add a generator** = one entry in `G` (`opts`, `ex` examples, `use` ideas, `make(r, o, i, ctx) -> {k, t, s, ...}`; `k` picks the card in `app.js inner()`), or `one()` for a whole-page result (teams, wheel, gifts). The count of 29 is written in the page text, the card and `build_tool_apps.py`.
+- **Links are the seed**: `?g=<id>&n=&o_<option>=&s=<seed>[.<kept places>]~<seed>...`. Locking cards and drawing again adds a step, so a link replays the whole chain. Changing a word list or the order of random calls in a `make()` changes what old links show. Private lists (`priv`) only go in the `#l=` part and only with "Link with my list"; codes (`secret`) never get a link. `track.js` drops the query.
+- The map shapes are `/maps/data/countries-110m.json`; `readGeo()` unrolls shapes across the date line (Fiji and Russia otherwise fill whole latitudes).
+- Pictures (emoji) get U+FE0F through `emo()`, or ☀ ✂ show as black signs.
+- Debug: `window.__mesRG`.

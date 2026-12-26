@@ -1,0 +1,26 @@
+	<div class="tu rg" id="rg">
+		<section class="tu-card rg-main" id="rg-main" aria-label="Generator">
+			<div class="rg-bar" id="rg-bar"><span class="rg-ico" id="rg-ico" aria-hidden="true"></span><h2 class="rg-title" id="rg-title"></h2><label class="rg-pick"><span class="rg-vh">Choose a generator</span><select id="rg-sel" class="tu-select"></select></label></div>
+			<p class="rg-about" id="rg-about"></p>
+			<div class="rg-stage" id="rg-stage"><div class="rg-out" id="rg-out" aria-live="polite"></div></div>
+			<div class="rg-go"><button type="button" class="tu-btn tu-btn--primary rg-draw" id="rg-draw">🎲 Draw</button><span class="rg-n" id="rg-nbox"><button type="button" class="tu-btn tu-btn--ghost" id="rg-less" aria-label="One less">−</button><input id="rg-n" class="tu-input" type="text" inputmode="numeric" autocomplete="off" aria-label="How many"><button type="button" class="tu-btn tu-btn--ghost" id="rg-more" aria-label="One more">+</button></span><button type="button" class="tu-btn tu-btn--ghost" id="rg-timer" hidden></button></div>
+			<p class="tu-note rg-hint" id="rg-hint"></p>
+			<div class="rg-ex"><h3 class="rg-h">Try an example</h3><div class="tu-chips" id="rg-ex"></div></div>
+			<div class="rg-opts" id="rg-opts"></div>
+			<div class="rg-acts"><button type="button" class="tu-btn" id="rg-copy">📋 Copy all</button><button type="button" class="tu-btn" id="rg-link">🔗 Link to this result</button><button type="button" class="tu-btn" id="rg-linkl" hidden>🔗 Link with my list in it</button><button type="button" class="tu-btn" id="rg-save">💾 Save as file</button></div>
+			<ul class="rg-use" id="rg-use"></ul>
+		</section>
+		<section class="rg-all" aria-label="All generators">
+			<div class="rg-allbar"><h2 class="rg-h2">All generators</h2><input id="rg-find" class="tu-input" type="search" placeholder="Search: names, wheel, colors…" aria-label="Search the generators" autocomplete="off"><button type="button" class="tu-btn tu-btn--ghost" id="rg-mix">🔀 New examples</button></div>
+			<div id="rg-tiles"></div>
+			<p class="tu-note" id="rg-none" hidden>Nothing with that name. Try a shorter word.</p>
+		</section>
+		<section class="tu-card rg-kept">
+			<div class="rg-allbar"><h2 class="rg-h2">⭐ Saved</h2><button type="button" class="tu-btn tu-btn--ghost" id="rg-favcopy">📋 Copy saved</button><button type="button" class="tu-btn tu-btn--ghost" id="rg-favclear">Clear</button></div>
+			<ul class="rg-list" id="rg-favs"></ul>
+			<details class="rg-histbox"><summary>Earlier draws</summary><ol class="rg-list" id="rg-hist"></ol></details>
+			<p class="tu-note">Saved results, earlier draws and your lists stay in this browser.</p>
+		</section>
+		<div class="tu-toast" id="rg-toast" role="status"></div>
+{{SEO}}
+	</div>

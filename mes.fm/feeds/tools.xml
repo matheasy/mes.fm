@@ -22,6 +22,33 @@
     <media:thumbnail url="https://mes.fm/img/crypto-explorer-logo.png"/>
   </item>
   <item>
+    <title>MES Basketball</title>
+    <link>https://mes.fm/basketball</link>
+    <guid isPermaLink="true">https://mes.fm/basketball</guid>
+    <pubDate>Sat, 26 Dec 2026 07:51:31 GMT</pubDate>
+    <category>Tools</category>
+    <description>The arcade hoop machine in 3D: five rounds, two players, live online races and Hive challenges.</description>
+    <media:thumbnail url="https://mes.fm/img/basketball-logo.png"/>
+  </item>
+  <item>
+    <title>Bowling: Play in 3D, Keep Score, Learn the Rules</title>
+    <link>https://mes.fm/bowling</link>
+    <guid isPermaLink="true">https://mes.fm/bowling</guid>
+    <pubDate>Sat, 26 Dec 2026 07:32:16 GMT</pubDate>
+    <category>Tools</category>
+    <description>Bowl 10-pin, 5-pin, candlepin or duckpin with real physics, or keep score with the calculator: every strike and spare explained step by step.</description>
+    <media:thumbnail url="https://mes.fm/img/bowling-logo.png"/>
+  </item>
+  <item>
+    <title>Curling Simulator</title>
+    <link>https://mes.fm/curling</link>
+    <guid isPermaLink="true">https://mes.fm/curling</guid>
+    <pubDate>Sat, 26 Dec 2026 07:12:15 GMT</pubDate>
+    <category>Tools</category>
+    <description>Throw stones, sweep and hit on a real 3D sheet: matches with ends and the hammer vs the computer or a friend, draw contest, shot puzzles.</description>
+    <media:thumbnail url="https://mes.fm/img/curling-logo.png"/>
+  </item>
+  <item>
     <title>Chords &amp; Scales</title>
     <link>https://mes.fm/chords</link>
     <guid isPermaLink="true">https://mes.fm/chords</guid>
@@ -434,33 +461,6 @@
     <category>Tools</category>
     <description>Has my password been leaked? Check it against Have I Been Pwned without sending it, see how long it would take to guess, and make a strong passphrase.</description>
     <media:thumbnail url="https://mes.fm/img/password-check-logo.png"/>
-  </item>
-  <item>
-    <title>Sound Effect Maker</title>
-    <link>https://mes.fm/sfx</link>
-    <guid isPermaLink="true">https://mes.fm/sfx</guid>
-    <pubDate>Sat, 28 Nov 2026 21:52:26 GMT</pubDate>
-    <category>Tools</category>
-    <description>Make retro 8-bit game sounds: coin, laser, explosion, jump, power up. Every setting on a slider, download WAV.</description>
-    <media:thumbnail url="https://mes.fm/img/sfx-logo.png"/>
-  </item>
-  <item>
-    <title>ASCII Art Camera</title>
-    <link>https://mes.fm/ascii</link>
-    <guid isPermaLink="true">https://mes.fm/ascii</guid>
-    <pubDate>Sat, 28 Nov 2026 21:52:26 GMT</pubDate>
-    <category>Tools</category>
-    <description>Turn your webcam, a photo or a video into live ASCII art. Green terminal, colour, CRT look. Copy the text, save a PNG or record a video.</description>
-    <media:thumbnail url="https://mes.fm/img/ascii-logo.png"/>
-  </item>
-  <item>
-    <title>Solitaire</title>
-    <link>https://mes.fm/solitaire</link>
-    <guid isPermaLink="true">https://mes.fm/solitaire</guid>
-    <pubDate>Thu, 26 Nov 2026 05:19:34 GMT</pubDate>
-    <category>Tools</category>
-    <description>Klondike, Spider and FreeCell: winnable deals, undo, hints, a daily deal for everyone and a Hive leaderboard. Works offline.</description>
-    <media:thumbnail url="https://mes.fm/img/solitaire-logo.png"/>
   </item>
 </channel>
 </rss>

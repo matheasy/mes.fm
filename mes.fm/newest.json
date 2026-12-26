@@ -100,6 +100,38 @@
  ],
  "tools": [
   {
+   "href": "/iq-test",
+   "title": "IQ Test",
+   "icon": "/img/iq-test-logo.png",
+   "desc": "36 fresh puzzles with a score, every answer explained and a leaderboard. For fun.",
+   "added": "2026-12-26",
+   "kind": "tool"
+  },
+  {
+   "href": "/nhl-stats",
+   "title": "NHL Stats, Adjusted",
+   "icon": "/img/nhl-stats-logo.png",
+   "desc": "Every NHL season since 1917, real and adjusted to any era, team or rule you choose.",
+   "added": "2026-12-26",
+   "kind": "tool"
+  },
+  {
+   "href": "/random-generators",
+   "title": "Random Generators",
+   "icon": "/img/random-generators-logo.png",
+   "desc": "29 generators on one page: words, names, fair teams, a spinning wheel, gift exchange, prompts, colors, art, countries and more. Lock what you like, draw the rest again.",
+   "added": "2026-12-26",
+   "kind": "tool"
+  },
+  {
+   "href": "/crypto-explorer",
+   "title": "Crypto Explorer",
+   "icon": "/img/crypto-explorer-logo.png",
+   "desc": "Look up any XRP, Hive or Bitcoin account, payment or block in plain words, with a picture of where the money came from and went. Free, no login.",
+   "added": "2026-12-26",
+   "kind": "tool"
+  },
+  {
    "href": "/basketball",
    "title": "MES Basketball",
    "icon": "/img/basketball-logo.png",
@@ -120,14 +152,6 @@
    "title": "Curling Simulator",
    "icon": "/img/curling-logo.png",
    "desc": "Throw stones, sweep and hit on a real 3D sheet: matches with ends and the hammer vs the computer or a friend, draw contest, shot puzzles.",
-   "added": "2026-12-26",
-   "kind": "tool"
-  },
-  {
-   "href": "/crypto-explorer",
-   "title": "Crypto Explorer",
-   "icon": "/img/crypto-explorer-logo.png",
-   "desc": "Look up any XRP, Hive or Bitcoin account, payment or block in plain words, with a picture of where the money came from and went. Free, no login.",
    "added": "2026-12-26",
    "kind": "tool"
   },
@@ -170,33 +194,41 @@
    "desc": "Draw a loop to capture land and snip rival trails. Six modes, eight maps, two players on one screen, and 96 skins for coins you earn.",
    "added": "2026-12-23",
    "kind": "tool"
-  },
-  {
-   "href": "/school-physics",
-   "title": "School Physics",
-   "icon": "/img/school-physics-logo.png",
-   "desc": "Every GCSE, A-Level and high school physics topic with a simulator or calculator to try. Tick off what you know.",
-   "added": "2026-12-23",
-   "kind": "tool"
-  },
-  {
-   "href": "/plants",
-   "title": "Plant Care",
-   "icon": "/img/plants-logo.png",
-   "desc": "See which house plants to check today, look up 64 plants with light, water and pet safety, and find out from pictures what is wrong with a sick one.",
-   "added": "2026-12-23",
-   "kind": "tool"
-  },
-  {
-   "href": "/shaders",
-   "title": "Shader Gallery (animated backgrounds)",
-   "icon": "/img/shaders-logo.png",
-   "desc": "30 moving backgrounds made by code: silk, neon, northern lights, snow, confetti and more. Change the colours and speed, then save a looping video or a picture.",
-   "added": "2026-12-23",
-   "kind": "tool"
   }
  ],
  "latest": [
+  {
+   "href": "/iq-test",
+   "title": "IQ Test",
+   "icon": "/img/iq-test-logo.png",
+   "desc": "36 fresh puzzles with a score, every answer explained and a leaderboard. For fun.",
+   "added": "2026-12-26",
+   "kind": "tool"
+  },
+  {
+   "href": "/nhl-stats",
+   "title": "NHL Stats, Adjusted",
+   "icon": "/img/nhl-stats-logo.png",
+   "desc": "Every NHL season since 1917, real and adjusted to any era, team or rule you choose.",
+   "added": "2026-12-26",
+   "kind": "tool"
+  },
+  {
+   "href": "/random-generators",
+   "title": "Random Generators",
+   "icon": "/img/random-generators-logo.png",
+   "desc": "29 generators on one page: words, names, fair teams, a spinning wheel, gift exchange, prompts, colors, art, countries and more. Lock what you like, draw the rest again.",
+   "added": "2026-12-26",
+   "kind": "tool"
+  },
+  {
+   "href": "/crypto-explorer",
+   "title": "Crypto Explorer",
+   "icon": "/img/crypto-explorer-logo.png",
+   "desc": "Look up any XRP, Hive or Bitcoin account, payment or block in plain words, with a picture of where the money came from and went. Free, no login.",
+   "added": "2026-12-26",
+   "kind": "tool"
+  },
   {
    "href": "/basketball",
    "title": "MES Basketball",
@@ -222,42 +254,10 @@
    "kind": "tool"
   },
   {
-   "href": "/crypto-explorer",
-   "title": "Crypto Explorer",
-   "icon": "/img/crypto-explorer-logo.png",
-   "desc": "Look up any XRP, Hive or Bitcoin account, payment or block in plain words, with a picture of where the money came from and went. Free, no login.",
-   "added": "2026-12-26",
-   "kind": "tool"
-  },
-  {
    "href": "/chords",
    "title": "Chords & Scales",
    "icon": "/img/chords-logo.png",
    "desc": "See and hear any chord or scale on piano, guitar, bass and ukulele. Circle of fifths, a map of chords, and the name of any chord you play.",
-   "added": "2026-12-23",
-   "kind": "tool"
-  },
-  {
-   "href": "/tuner",
-   "title": "Tuner",
-   "icon": "/img/tuner-logo.png",
-   "desc": "Tune a guitar, bass, ukulele, violin or any instrument with your microphone. Exact to a cent, nothing is recorded.",
-   "added": "2026-12-23",
-   "kind": "tool"
-  },
-  {
-   "href": "/metronome",
-   "title": "Metronome",
-   "icon": "/img/metronome-logo.png",
-   "desc": "A steady beat from 20 to 300, tap tempo, any time signature, accents, swing, a speed trainer and silent bars.",
-   "added": "2026-12-23",
-   "kind": "tool"
-  },
-  {
-   "href": "/avatar",
-   "title": "Avatar Maker",
-   "icon": "/img/avatar-logo.png",
-   "desc": "Make a person, dress them up and give them a home: hair, make-up, team shirts, gems, pets, cars, a village and friend codes.",
    "added": "2026-12-23",
    "kind": "tool"
   }
