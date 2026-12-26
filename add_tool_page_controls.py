@@ -181,6 +181,7 @@ TOOLS = [  # (directory, compact-bar title[, home path of the site the page belo
     ("animal-personality", "Birthday Personality", "/birthday-personality"),   # 2026-12-07 sub-page
     ("seo", "SEO Checker"),   # 2026-10-23
     ("random-number-generator", "Random Number Generator"),   # 2026-10-23
+    ("nhl-stats", "NHL Stats"),
     ("iq-test", "IQ Test"),
     ("random-generators", "Random Generators"),
     ("dice-roller", "Dice Roller"),   # 2026-10-23

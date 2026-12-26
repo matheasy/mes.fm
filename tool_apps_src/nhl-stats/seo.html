@@ -1,0 +1,42 @@
+		<div class="tu-seo">
+			<h2>About MES NHL Stats</h2>
+			<p>Every NHL skater, goalie and team from 1917-18 to 2025-26, with real numbers and numbers adjusted by rules that you choose. In 1981-82 teams scored 4 goals a game, in 2003-04 only 2.6, so 50 goals did not mean the same thing. Adjusting puts both seasons on the same scale.</p>
+			<h3>What you can do</h3>
+			<ul>
+				<li><strong>Time machine:</strong> take any season of any player and drag it through history.</li>
+				<li><strong>Leaders:</strong> the best single seasons, careers, goalies and teams, real and adjusted, with how many places each one moves.</li>
+				<li><strong>Players:</strong> a career season by season, and up to four players in one chart.</li>
+				<li><strong>Seasons:</strong> standings, best scorers and best goalies of one year.</li>
+				<li><strong>League history:</strong> goals, assists, shots, saves and penalties for the whole league since 1917.</li>
+			</ul>
+			<h3>The formulas</h3>
+			<p>For a skater: <code>adjusted goals = goals × scoring × games × roster × your multiplier</code>. Assists, shots, power-play goals and penalty minutes work the same way.</p>
+			<ul>
+				<li><strong>League scoring:</strong> goals a team per game in the season you choose ÷ goals a team per game in the player's season. The player's own goals are left out of the player's season, so a star is not measured against themself. Assists have their own factor, because far fewer were given in the early years.</li>
+				<li><strong>Best scorers of the season:</strong> the same, with the average rate of the best scorers (one for each team in the league) instead of the whole league.</li>
+				<li><strong>Same place in the league:</strong> everyone who played at least half of the games is put in order. The player gets the rate of the person at the same share of the list in the other season. Someone above the whole list keeps the same lead.</li>
+				<li><strong>Another team:</strong> goals a game of the team you choose ÷ goals a game of the player's own team.</li>
+				<li><strong>My own league average:</strong> you type the goals, assists and shots a team has per game. The usual method uses 3 goals, 5 assists and 18 skaters.</li>
+				<li><strong>Games:</strong> length of the season you choose ÷ length of the player's season. With "every player plays all games" it is divided by the games the player played instead.</li>
+				<li><strong>Roster:</strong> skaters a team could dress then ÷ skaters in the other season. In a small roster each player gets more of the goals.</li>
+				<li><strong>Strength:</strong> the scoring and roster factor to the power of your percentage. 0% does nothing, 100% is the full correction.</li>
+			</ul>
+			<p>For a goalie: <code>adjusted goals-against average = average × (league average in the other season ÷ league average in the goalie's season)</code>, and the share of shots that go in is scaled the same way. <strong>GSAA</strong> (goals saved above average) is <code>shots against × (1 − league save percentage) − goals against</code>. For teams, goals for and against are scaled to the other season.</p>
+			<h3>Questions</h3>
+			<h4>Is one adjustment the right one?</h4>
+			<p>No. Every method answers a different question, and none of them knows how a player would really have done with other equipment, training or teammates. That is why you can switch between them and build your own.</p>
+			<h4>What is missing?</h4>
+			<ul>
+				<li>There was no season in 2004-05. The 2019-20 and 2020-21 seasons were short.</li>
+				<li>Power-play goals start in 1963-64, plus-minus and shots in 1967-68, shots against goalies in 1982-83.</li>
+				<li>Our source for 2018-19 and later has no shots or power-play goals for skaters. They show as a dash, and career totals of those two stop in 2017-18.</li>
+				<li>A few players of recent seasons can be missing or off by a game, because volunteers keep those tables. Some shots against are worked out from the save percentage.</li>
+				<li>Only the regular season is here, no playoffs.</li>
+			</ul>
+			<h4>Why does a team have more goals than its players?</h4>
+			<p>Since 2005-06 a win in a shootout counts as one more goal for the team, but no player gets it. The scoring factor for players uses the goals of the players.</p>
+			<h3>Where the numbers come from</h3>
+			<p><strong>1917-18 to 2017-18: Hockey Databank.</strong> The information used herein was obtained free of charge from and is copyrighted by the Hockey Databank project. For more information about the Hockey Databank project please visit http://sports.groups.yahoo.com/group/hockey-databank</p>
+			<p><strong>2018-19 to 2025-26: Wikipedia.</strong> Adapted from the <a href="https://en.wikipedia.org/wiki/Category:NHL_seasons_by_team" target="_blank" rel="noopener">NHL team season articles</a>, the standings templates and some player articles of English Wikipedia, by its contributors, under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. The tables were extracted, combined and reformatted. The <a href="/nhl-stats/data/wikipedia.json">adapted data file</a> is available under the same licence.</p>
+			<p>The averages and adjusted numbers are our own calculations. This page is not connected with or endorsed by the NHL, its teams or its players' association.</p>
+		</div>

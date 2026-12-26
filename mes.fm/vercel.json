@@ -214,6 +214,7 @@
     { "source": "/:k(creator-dashboard|creator-stats|inbox)", "destination": "/dashboard", "permanent": true },
     { "source": "/:k(seo-checker|seo-audit|seo-analyzer|seo-test|seo-tool|meta-tag-checker|meta-checker|robots-txt-checker|canonical-checker|serp-preview|og-checker)", "destination": "/seo", "permanent": true },
     { "source": "/seo-report", "destination": "/seo?tab=site", "permanent": true },
+    { "source": "/:k(nhl|nhlstats|nhl-stat|hockey-stats|nhl-adjusted|nhl-adjusted-stats|adjusted-nhl-stats)", "destination": "/nhl-stats", "permanent": true },
     { "source": "/:k(iq|iqtest|iq-tests|intelligence-test|iq-quiz|free-iq-test)", "destination": "/iq-test", "permanent": true },
     { "source": "/:k(random-generator|generators|random-stuff|random-tools|randomizer)", "destination": "/random-generators", "permanent": true },
     { "source": "/:k(random-word|random-words|random-word-generator|word-generator)", "destination": "/random-generators?g=words", "permanent": true },
