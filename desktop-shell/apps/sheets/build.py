@@ -15,6 +15,10 @@ HTML = [
     ("earlier saved versions: look at one or go back to it", "earlier versions saved on this computer: look at one or go back to it"),
 ]
 JS = [
+    # every way to open a file goes through the program, so it knows where the file is (+ > Open used the page's own picker: Save then asked where, in the folder of another tab, and the file was missing in Recent)
+    ("function pick() { input.click(); }", "function pick() { MESDesk.openDialog(); }"),
+    ('function openFiles(list) { var fs = [].slice.call(list || []); input.value = "";', 'function openFiles(list) { if (MESDesk.drop(list)) return; var fs = [].slice.call(list || []); input.value = "";'),
+    ("e.preventDefault(); openFile(fs[0]); return; }", "e.preventDefault(); openFiles([fs[0]]); return; }"),
     ('"/main_js/sheetjs/0.20.3/xlsx.full.min.js"', '"/vendor/xlsx.full.min.js"'),
     ("remember: true, zoom", "remember: false, zoom"),
     ('app.classList.remove("is-over"); openFiles(', 'app.classList.remove("is-over"); if (window.MESDesk && MESDesk.drop(e.dataTransfer.files)) return; openFiles('),

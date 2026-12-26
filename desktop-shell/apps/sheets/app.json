@@ -1,5 +1,5 @@
 {
- "id": "sheets", "appId": "fm.mes.sheets", "name": "MES Sheets", "file": "MES-Sheets", "version": "1.0.4", "web": "https://mes.fm/excel",
+ "id": "sheets", "appId": "fm.mes.sheets", "name": "MES Sheets", "file": "MES-Sheets", "version": "1.0.5", "web": "https://mes.fm/excel",
  "desc": "Open, edit and save Excel, OpenDocument and CSV spreadsheets, offline.",
  "category": "public.app-category.productivity", "msIdentity": "MathEasySolutions.MESSheets",
  "plural": "spreadsheets", "docs": "tabs", "defExt": "xlsx", "writes": ["xlsx", "xlsm", "ods", "csv", "tsv"], "anyFile": false,

@@ -304,7 +304,7 @@ ipcMain.on("desk:prompt", (e, text, value) => {
 
 const openFilters = () => [{ name: CFG.openName || "Files", extensions: C.allExts(CFG) }].concat(CFG.anyFile ? [{ name: "All files", extensions: ["*"] }] : []);
 async function openDialog(r) {
-	r = r || front(); const q = await dialog.showOpenDialog(r && r.win, { properties: ["openFile", "multiSelections"], filters: openFilters(), securityScopedBookmarks: !!process.mas });
+	r = r || front(); const q = HIDDEN ? { filePaths: JSON.parse(fs.readFileSync(path.join(app.getPath("userData"), "pick.json"), "utf8")) } : await dialog.showOpenDialog(r && r.win, { properties: ["openFile", "multiSelections"], filters: openFilters(), securityScopedBookmarks: !!process.mas });
 	if (q.canceled) return; q.filePaths.forEach((p, i) => { if ((q.bookmarks || [])[i]) allow(p, q.bookmarks[i]); }); openPaths(q.filePaths); showMain();
 }
 

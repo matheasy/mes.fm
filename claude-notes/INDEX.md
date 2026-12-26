@@ -52,7 +52,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `days-between-dates-calculator.md`: Days Between Dates
 - `debt-clock.md`: MES Debt Clock
 - `define.md`: MES Dictionary
-- `desktop-shell.md`: MES Sheets 1.0.3; MES Sheets 1.0.4; "A new version is ready"; Notes: "This Page in a New Window"; One shell for all MES desktop apps; Pages; Files; Stores; Traps; Tests; 1.0.1; MES Audio; Microsoft counts submissions; Partner Center; MES Video Editor; Big files into GitHub / Partner Center / Play in...
+- `desktop-shell.md`: MES Sheets 1.0.3; MES Sheets 1.0.5; MES Sheets 1.0.4; "A new version is ready"; Notes: "This Page in a New Window"; One shell for all MES desktop apps; Pages; Files; Stores; Traps; Tests; 1.0.1; MES Audio; Microsoft counts submissions; Partner Center; MES Video Editor; Big files into GitHub / Partne...
 - `djw.md`: Dr. Judy Wood Columbia emails; Dr. Judy Wood hub
 - `docx.md`: Kept edits are asked about again; MES Word Viewer; Fonts; MES Docx phone app
 - `double-pendulum.md`: Double Pendulum
