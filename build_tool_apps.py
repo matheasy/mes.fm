@@ -2133,6 +2133,13 @@ APPS = {
                 brand=dict(slug="birthday-personality", title="MES Birthday Personality", tag="A character sketch for every day of the year."), tab=1,
                 lib_from=["birthday-personality"], nav_extra=BPA_NAV_INFO, menu_extra=BPA_NAV_MENU, js_v="2"),
     # MES Random Generators (2026-12-25, /edits a2520caf7b99): 29 generators on one engine (lib.js MESRG, data.js word lists); the random numbers = random/lib.js (MESRand)
+    "iq-test": dict(title="MES IQ Test", page_title="Free IQ Test: 36 Fresh Puzzles, Instant Score, Every Answer Explained",
+                tag="Fresh puzzles, a score, every answer explained.", accent="#3451b2", dark="#263c86", tint="#e4ebfd",
+                desc="Free online IQ test for fun: 36 fresh puzzles in 30 minutes (or 12 in 10) with patterns, folded paper, turned shapes, number series, words and logic. Check all your questions before you hand in, see your score at once with every answer explained, and join the leaderboard. No sign-up. Not a clinical test.",
+                meta_desc="Free IQ test for fun: 36 fresh puzzles, instant score, every answer explained, leaderboard. No sign-up, no e-mail. Not a clinical test.",
+                js_v="1", js_parts=["bank.js"], vars={"SEO": "@seo.html"}, faq_ld=True, pre_js=["/main_js/panel-view.js", "/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5", "/main_js/score-share.js?v=1"],
+                nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/typing-test'>Typing Test</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/optical-illusions'>Illusions</a></li>",
+                menu_extra="<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/typing-test\">Typing Test</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/optical-illusions\">Optical Illusions</a></li>"),
     "random-generators": dict(title="MES Random Generators", page_title="Random Generators: Words, Names, Teams, Wheel, Colors and More",
                 tag="Words, names, teams, colors and 25 more.", accent="#6d28d9", dark="#5b21b6", tint="#ede7fd",
                 desc="29 free random generators on one page: random words, sentences, letters, people and fantasy names, team names, a fair team maker, a spinning wheel, Secret Santa, conversation questions, writing and drawing prompts, charades, colors, palettes, art, monsters, countries, places on a map, dates, codes and test data. Lock what you like, draw the rest again, share the result.",

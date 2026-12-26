@@ -5,13 +5,22 @@
   <link>https://mes.fm</link>
   <description>New calculators, tools, posts, livestreams and videos from MES.</description>
   <language>en</language>
-  <lastBuildDate>Thu, 24 Dec 2026 06:47:34 GMT</lastBuildDate>
+  <lastBuildDate>Sat, 26 Dec 2026 07:11:49 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/everything.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>Everything new on MES</title><link>https://mes.fm</link></image>
   <podcast:guid>03507b1a-39b2-589d-a981-78282814b3f3</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Random Generators</title>
+    <link>https://mes.fm/random-generators</link>
+    <guid isPermaLink="true">https://mes.fm/random-generators</guid>
+    <pubDate>Sat, 26 Dec 2026 07:11:49 GMT</pubDate>
+    <category>Tools</category>
+    <description>29 generators on one page: words, names, fair teams, a spinning wheel, gift exchange, prompts, colors, art, countries and more. Lock what you like, draw the rest again.</description>
+    <media:thumbnail url="https://mes.fm/img/random-generators-logo.png"/>
+  </item>
   <item>
     <title>Chords &amp; Scales</title>
     <link>https://mes.fm/chords</link>
@@ -722,15 +731,6 @@
     <category>Hutchison Effect</category>
     <description>In this video I have uploaded a very rare April 6, 1993 TV Asahi UFO Special in Japan covering the Hutchison Effect.</description>
     <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23xATtygCai5N7PHru9VAwE1QuA4TwpZEymHPaXWyRAJHoJn19h8jdfj2KxWhpBfNZnHm.jpeg"/>
-  </item>
-  <item>
-    <title>Hutchison Effect featured on Japanese TV News (1994)</title>
-    <link>https://mes.fm/hutchison-japanese-tv-1994</link>
-    <guid isPermaLink="true">https://mes.fm/hutchison-japanese-tv-1994</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>Hutchison Effect</category>
-    <description>In this video I have uploaded rare 1994 Japanese news coverage of the Hutchison Effect, including footage of a seminar that John Hutchison gave in Hiroshima…</description>
-    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23wCJNGynEWvNECQihzX8JX5bUtmJZWter8Mo9LMbf2RusyadPcVPtFnHNAQJxN5KVRFQ.jpeg"/>
   </item>
 </channel>
 </rss>
