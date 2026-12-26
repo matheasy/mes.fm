@@ -69,3 +69,4 @@ ios/: icon-1024.png, iphone-1..5.png (1320 x 2868) and iphone63-1..5.png (1206 x
 
 - App Store: id 6851357290, 1.0 (1) submitted 2026-12-23, automatic release, free, all countries except China mainland.
 - Google Play: app 4974893438371115091, 1.0 (1) in closed testing Alpha (mes-android-testers), 178 countries, sent for review 2026-12-23. Data safety: User IDs and Other actions (optional Hive sharing), collected, not shared, optional. Target age 13+. AI label: "Don't label assets".
+- 2026-12-26: 1.0 live in both; 1.1 (2) with new texts and pictures in review in both.

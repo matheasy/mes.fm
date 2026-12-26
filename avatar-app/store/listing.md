@@ -74,4 +74,6 @@ ios/: icon-1024.png, iphone-1..5.png (1320 x 2868), iphone63-1..5.png (1206 x 26
 ## Store state
 
 2026-12-23: App Store 6851374973, 1.0 build 2 submitted (Waiting for Review, automatic release). Google Play 4976022714044704166, closed testing Alpha, code 1.
-2026-12-23, later: Google Play 1.1 (code 2) with new pictures sent for review in Alpha (1.0 was approved the same day). App Store: 1.1 build 4 uploaded, waits until Apple is done with 1.0, then `node avatar-app/store/asc-submit.mjs --apply`.
+2026-12-23, later: Google Play 1.1 (code 2) with new pictures sent for review in Alpha (1.0 was approved the same day). App Store: 1.1 build 4 uploaded, waits until Apple is done with 1.0, then `node submit_app_update.mjs avatar-app 6851374973 1.2 --apply --pictures`.
+
+2026-12-26: Google Play 1.1 live for testers, 1.2 (code 3) in review. App Store 1.0 live, 1.1 (4) in review, 1.2 (5) uploaded and waiting for 1.1.

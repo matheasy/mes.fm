@@ -3,6 +3,7 @@
 Status 2026-12-23:
 - **App Store:** app 6850784010. 1.0 (1) was held on 2026-12-22 with guideline 2.1 "Information Needed" (the standard questions for a new app). 1.1 (2) with the new name, pictures, notes and recording went back on 2026-12-23: Waiting for Review, automatic release.
 - **Google Play:** app 4972281822871702266, closed testing Alpha (mes-android-testers group, 178 countries). 1.0 (1) live for testers since 2026-12-22; 1.1 (2) and the new listing sent for review 2026-12-23. When it is live: `mes.fm/apps/latest.json` "dyeburst" -> android 2, "1.1". Join link https://play.google.com/apps/testing/fm.mes.dyeburst . Signing key ~/keystores/dyeburst-release.jks (alias dyeburst), passwords in android/keystore.properties (+ ~/keystores/dyeburst-keystore.properties.bak), never committed.
+- **2026-12-26:** 1.1 live in both stores; 1.2 (3) with new texts and pictures in review in both.
 
 App name (both stores): MES Bubble Burst
 Subtitle (App Store, max 30): Bubble pop with paint power

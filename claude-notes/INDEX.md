@@ -54,7 +54,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `double-pendulum.md`: Double Pendulum
 - `draw.md`: MES Draw; Apps
 - `droplet.md`: MES Droplet; Share my score on Hive; Filled window on a phone
-- `dyeburst.md`: MES Bubble Burst; Share my score on Hive; Rename, bubble looks, honest aim, 100 levels; iPhone app live; Ink on paper + short aim line
+- `dyeburst.md`: MES Bubble Burst; Share my score on Hive; Rename, bubble looks, honest aim, 100 levels; iPhone app live; Ink on paper + short aim line; App 1.2 (code 3 / build 3), 2026-12-26
 - `edits.md`: MES Edits; Won't do button; Speak + Move to… list
 - `elections.md`: MES Elections
 - `electromagnetic-fields-simulator.md`: Electromagnetic Fields Simulator; Magnets tab + Magnetic Isopotentials page
@@ -70,7 +70,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `fluid-simulator.md`: Fluid Simulator; 3D Fluid Simulator
 - `font-finder.md`: MES Font Finder
 - `fonts.md`: MES Font Preview and Finder
-- `free-kick.md`: MES Free Kicks & Penalties; Share my score on Hive; Realistic keeper
+- `free-kick.md`: MES Free Kicks & Penalties; Share my score on Hive; Realistic keeper; App 1.1 (Android code 2, iPhone build 3), 2026-12-26
 - `ftl-shadow-simulator.md`: Shadow Simulator
 - `galleries.md`: MES Galleries
 - `gallery.md`: MES Gallery; MES Gallery search + apps
@@ -104,7 +104,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `jump-start.md`: Jump-Start a Car
 - `karo-awc.md`: karo.mes.fm; Karo's dashboard for alpinewestcreative.com
 - `kids.md`: MES Kids; MES Kids Bible Stories; MES Kids Math + crescent fix
-- `landsnip.md`: MES Landsnip; Source; Computer players; State; Avatars; Art; MES Landsnip app; Avatars, tested; Speed, cubes, kept land, safe edge; iPhone app live
+- `landsnip.md`: MES Landsnip; Source; Computer players; State; Avatars; Art; MES Landsnip app; Avatars, tested; Speed, cubes, kept land, safe edge; iPhone app live; "One loop does not kill, the second does"; App 1.1 (code 2 / build 2), 2026-12-26
 - `latex.md`: Picture to LaTeX
 - `lens-mirror-simulator.md`: Lens & Mirror Simulator
 - `light-in-a-medium.md`: Light in a Medium Simulator
