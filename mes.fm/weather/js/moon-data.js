@@ -88,7 +88,15 @@
 	}
 
 	/* ---- steps (what holds from one moment to the next) and local days.  P(ms) = wall-clock parts {y, mo, d, h, m, wd} at the place ---- */
-	function steps(d) {
+	// pop = chance-of-rain blocks from the country's own service, [[start hour, hours, %, 1 = "or more" | -1 = "or less"]], finest first (MET Norway has them for the Nordic countries only)
+	function popAt(pop, h0, hrs) {
+		var best = null; if (!pop) return null;
+		for (var h = h0; h < h0 + Math.max(1, hrs); h++) for (var i = 0; i < pop.length; i++) { var b = pop[i]; if (h >= b[0] && h < b[0] + b[1]) { if (!best || b[2] > best[2]) best = b; break; } }
+		return best;
+	}
+	function popText(v, q) { return v == null ? "" : q > 0 ? Math.round(v) + "%+" : q < 0 ? "≤" + Math.round(v) + "%" : Math.round(v) + "%"; }
+	function r0(t) { return Math.floor(t / HR); }
+	function steps(d, pop) {
 		var o = d.rows.map(function (r) { var x = {}; COLS.forEach(function (k, i) { x[k] = r[i]; }); x.t = r[0] * HR; return x; });
 		o.forEach(function (x, i) {
 			var gap = i + 1 < o.length ? (o[i + 1].t - x.t) / HR : 0;
@@ -96,6 +104,7 @@
 			if (x.r1 != null && x.hrs <= 1) { x.mm = x.r1; x.sym = x.s1; x.pop = x.p1; }
 			else if (x.r6 != null) { x.mm = x.r6 * Math.min(1, x.hrs / 6); x.sym = x.s6 || x.s1; x.pop = x.p6; }
 			else { x.mm = x.r1; x.sym = x.s1 || x.s6; x.pop = x.p1; }
+			if (x.pop == null) { var b = popAt(pop, r0(x.t), x.hrs); if (b) { x.pop = b[2]; x.popq = b[3] || 0; } }
 			x.rate = x.mm == null || !x.hrs ? 0 : x.mm / x.hrs;
 			if (x.feel == null) x.feel = feels(x.temp, x.hum, x.wind);
 		});
@@ -104,13 +113,14 @@
 	function dayKey(p) { return p.y + "-" + (p.mo < 10 ? "0" : "") + p.mo + "-" + (p.d < 10 ? "0" : "") + p.d; }
 	function days(st, P) {
 		var by = {}, out = [];
-		function day(ms) { var p = P(ms), k = dayKey(p); if (!by[k]) { by[k] = { key: k, y: p.y, mo: p.mo, d: p.d, wd: p.wd, t0: ms, t1: ms, hi: null, lo: null, mm: 0, wind: null, dir: null, gust: null, uv: null, syms: [], hrs: 0 }; out.push(by[k]); } return by[k]; }
+		function day(ms) { var p = P(ms), k = dayKey(p); if (!by[k]) { by[k] = { key: k, y: p.y, mo: p.mo, d: p.d, wd: p.wd, t0: ms, t1: ms, hi: null, lo: null, mm: 0, wind: null, dir: null, gust: null, uv: null, pop: null, popq: 0, syms: [], hrs: 0 }; out.push(by[k]); } return by[k]; }
 		function hilo(D, v) { if (v == null) return; if (D.hi == null || v > D.hi) D.hi = v; if (D.lo == null || v < D.lo) D.lo = v; }
 		st.forEach(function (x) {
 			var D = day(x.t); D.t1 = Math.max(D.t1, x.t + x.hrs * HR); hilo(D, x.temp);
 			if (x.wind != null && (D.wind == null || x.wind > D.wind)) { D.wind = x.wind; D.dir = x.dir; }
 			if (x.gust != null && (D.gust == null || x.gust > D.gust)) D.gust = x.gust;
 			if (x.uv != null && (D.uv == null || x.uv > D.uv)) D.uv = x.uv;
+			if (x.pop != null && (D.pop == null || x.pop > D.pop)) { D.pop = x.pop; D.popq = x.popq || 0; }
 			// rain and the picture, hour by hour, so a 6-hour block over midnight is shared between both days
 			for (var h = 0; h < x.hrs; h++) {
 				var ms = x.t + h * HR, E = day(ms), p = P(ms); E.hrs++; if (x.mm != null) E.mm += x.rate; if (x.sym) E.syms.push({ s: x.sym, h: p.h, mm: x.rate });
@@ -253,6 +263,34 @@
 			return { id: String(p.id || f.id), ev: tx(p.event, 90), sev: SEV[p.severity] || 0, on: Date.parse(p.onset || p.effective) || null, off: Date.parse(p.ends || p.expires) || null, area: tx(p.areaDesc, 400), text: tx(p.description, 2500), tip: tx(p.instruction, 1200), src: "US National Weather Service", url: "https://www.weather.gov/alerts" };
 		}).filter(Boolean);
 	}
+	/* ---- chance of rain: US National Weather Service grid (hours), Canada's city page (24 hours, then day and night in words) ---- */
+	function popSource(lat, lon) { var s = sources(lat, lon); return ["nws", "eccc"].filter(function (k) { return s.indexOf(k) >= 0; }); }
+	function parsePopNws(j) {
+		var v = j && j.properties && j.properties.probabilityOfPrecipitation; v = (v && v.values) || [];
+		return v.map(function (x) {
+			var m = /^(.+)\/P(?:(\d+)D)?(?:T(\d+)H)?$/.exec(x.validTime || ""); if (!m || num(x.value) == null) return null;
+			var t = Date.parse(m[1]), h = (+m[2] || 0) * 24 + (+m[3] || 0); return isFinite(t) && h ? [r0(t), h, x.value] : null;
+		}).filter(Boolean);
+	}
+	// off = hours the place is ahead of UTC. Their words: 30 to 70 % is said, definite rain means 80 % or more, nothing said means 20 % or less
+	function parsePopEccc(j, lat, lon, off) {
+		var best = null, bd = 1; ((j && j.features) || []).forEach(function (f) {
+			var c = f.geometry && f.geometry.coordinates; if (!c) return; var dy = c[1] - lat, dx = (c[0] - lon) * Math.cos(lat * Math.PI / 180), d = Math.sqrt(dx * dx + dy * dy); if (d < bd) { bd = d; best = f.properties; }
+		});
+		if (!best) return []; var out = [];
+		((best.hourlyForecastGroup || {}).hourlyForecasts || []).forEach(function (h) { var t = Date.parse(h.timestamp), v = h.lop && h.lop.value && num(h.lop.value.en); if (isFinite(t) && v != null) out.push([r0(t), 1, v]); });
+		if (out.length) { out[0][0] -= 2; out[0][1] += 2; }   // the hour we are in is not in their list
+		var hourly = out.length;
+		var g = best.forecastGroup || {}, at = Date.parse(g.timestamp && g.timestamp.en), DAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"]; if (!isFinite(at)) return out;
+		var day = Math.floor((at / HR + off) / 24), first = true;   // local days since 1970 (day 0 was a Thursday)
+		(g.forecasts || []).forEach(function (x) {
+			var n = String((x.period && x.period.value && x.period.value.en) || "").toLowerCase(), night = /night/.test(n), wd = DAYS.indexOf(n.split(" ")[0]); if (wd < 0) return;
+			var was = first; if (first) { first = false; if ((day + 3) % 7 === wd && wd !== (day + 4) % 7) day--; } while ((day + 4) % 7 !== wd) day++; if (was && hourly) return;   // the hours say it better
+			var t = String((x.textSummary && x.textSummary.en) || ""), m = /(\d+) percent chance/i.exec(t), sure = t.replace(/(risk|chance) of [^.]*/gi, ""), wet = /rain|shower|snow|drizzle|flurr|pellet|thunder/i.test(sure.replace(/(low|high|temperature)[^.]*/gi, ""));
+			out.push([day * 24 - off + (night ? 18 : 6), 12, m ? +m[1] : wet ? 80 : 20, m ? 0 : wet ? 1 : -1]);
+		});
+		return out;
+	}
 	function parseEccc(j, lat, lon) {
 		var L = ((j && j.features) || []).map(function (f) {
 			var p = f.properties || {}; if (/^(ended|cancelled)$/i.test(p.status_en || "") || !inside(f.geometry, lat, lon)) return null;
@@ -305,7 +343,7 @@
 	function link(p) { return "https://mes.fm/weather?lat=" + p.lat + "&lon=" + p.lon + "&n=" + encodeURIComponent(p.n); }
 
 	var api = { HR: HR, COLS: COLS, cell: cell, validCell: validCell, slim: slim, sym: sym, icon: icon, feels: feels, steps: steps, days: days, at: at, lerp: lerp, dayKey: dayKey, UNITS: UNITS, defaults: defaults, cleanUnits: cleanUnits, F: F, bft: bft, BWORD: BWORD, compass: compass, uvWord: uvWord,
-		when: when, summary: summary, inside: inside, sources: sources, parseNws: parseNws, parseEccc: parseEccc, parseMet: parseMet, sortAlerts: sortAlerts, fold: fold, Towns: Towns, parseQuery: parseQuery, cleanName: cleanName, link: link };
+		when: when, summary: summary, inside: inside, sources: sources, popSource: popSource, parsePopNws: parsePopNws, parsePopEccc: parsePopEccc, popText: popText, parseNws: parseNws, parseEccc: parseEccc, parseMet: parseMet, sortAlerts: sortAlerts, fold: fold, Towns: Towns, parseQuery: parseQuery, cleanName: cleanName, link: link };
 	if (typeof module !== "undefined" && module.exports) module.exports = api; else root.MESWx = api;
 })(typeof window !== "undefined" ? window : globalThis);
 
@@ -325,7 +363,7 @@
 	function mph(v) { return v == null ? null : v * 2.236936; }
 	/* b = the API's answer; now = ms; P(ms) = {y, mo, d, h, m, wd} at the place; up(ms) = is the Sun up there */
 	function shape(b, now, P, up) {
-		var past = b.past || [], st = W.steps({ rows: past.concat(b.d.rows) }), key = function (ms) { return W.dayKey(P(ms)); }, today = key(now);
+		var past = b.past || [], st = W.steps({ rows: past.concat(b.d.rows) }, b.pop), key = function (ms) { return W.dayKey(P(ms)); }, today = key(now);
 		var str = function (ms) { var p = P(ms); return W.dayKey(p) + "T" + (p.h < 10 ? "0" : "") + p.h + ":00"; };
 		var cur = W.at(st, now), L = function (k) { return W.lerp(st, now, k); }, h = { time: [], tF: [], code: [], pop: [], mm: [], cloud: [], day: [], wind: [], windDir: [], feelsF: [] };
 		// hour by hour for three days (six-hour steps are drawn straight between, their rain spread evenly)
@@ -357,7 +395,7 @@
 	var rec = null;
 	function sample() {
 		return (rec = rec || fetch("/weather/data/sample.json").then(function (r) { return r.json(); })).then(function (j) {
-			var b = JSON.parse(JSON.stringify(j)), d = Math.floor((Date.now() / HR - b.d.rows[0][0]) / 24) * 24; b.d.rows.forEach(function (r) { r[0] += d; }); b.t = Date.now(); return b;
+			var b = JSON.parse(JSON.stringify(j)), d = Math.floor((Date.now() / HR - b.d.rows[0][0]) / 24) * 24; b.d.rows.forEach(function (r) { r[0] += d; }); (b.pop || []).forEach(function (r) { r[0] += d; }); b.t = Date.now(); return b;
 		});
 	}
 	function get(loc, more, ms) {

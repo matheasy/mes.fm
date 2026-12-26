@@ -14,7 +14,7 @@
 	function mph(v) { return v == null ? null : v * 2.236936; }
 	/* b = the API's answer; now = ms; P(ms) = {y, mo, d, h, m, wd} at the place; up(ms) = is the Sun up there */
 	function shape(b, now, P, up) {
-		var past = b.past || [], st = W.steps({ rows: past.concat(b.d.rows) }), key = function (ms) { return W.dayKey(P(ms)); }, today = key(now);
+		var past = b.past || [], st = W.steps({ rows: past.concat(b.d.rows) }, b.pop), key = function (ms) { return W.dayKey(P(ms)); }, today = key(now);
 		var str = function (ms) { var p = P(ms); return W.dayKey(p) + "T" + (p.h < 10 ? "0" : "") + p.h + ":00"; };
 		var cur = W.at(st, now), L = function (k) { return W.lerp(st, now, k); }, h = { time: [], tF: [], code: [], pop: [], mm: [], cloud: [], day: [], wind: [], windDir: [], feelsF: [] };
 		// hour by hour for three days (six-hour steps are drawn straight between, their rain spread evenly)
@@ -46,7 +46,7 @@
 	var rec = null;
 	function sample() {
 		return (rec = rec || fetch("/weather/data/sample.json").then(function (r) { return r.json(); })).then(function (j) {
-			var b = JSON.parse(JSON.stringify(j)), d = Math.floor((Date.now() / HR - b.d.rows[0][0]) / 24) * 24; b.d.rows.forEach(function (r) { r[0] += d; }); b.t = Date.now(); return b;
+			var b = JSON.parse(JSON.stringify(j)), d = Math.floor((Date.now() / HR - b.d.rows[0][0]) / 24) * 24; b.d.rows.forEach(function (r) { r[0] += d; }); (b.pop || []).forEach(function (r) { r[0] += d; }); b.t = Date.now(); return b;
 		});
 	}
 	function get(loc, more, ms) {

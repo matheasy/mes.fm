@@ -41,7 +41,20 @@
     { k: 'sheets', name: 'Sheets', bundle: 'fm.mes.sheets', ios: '6851542807', android: 'fm.mes.sheets', title: /mes sheets/i, web: '/excel' },
     { k: 'docx', name: 'Docx', bundle: 'fm.mes.docx', ios: '6851543192', android: 'fm.mes.docx', title: /mes docx/i, web: '/docx' },
     { k: 'text', name: 'Text', bundle: 'fm.mes.text', ios: '6851542766', android: 'fm.mes.text', title: /mes text/i, web: '/text' },
-    { k: 'video', name: 'Video Editor', bundle: 'fm.mes.video', ios: '6851840033', android: 'fm.mes.video', title: /mes video editor/i, web: '/video' }
+    { k: 'music', name: 'Music', bundle: 'fm.mes.music', ios: '6851825191', android: 'fm.mes.music', title: /mes music/i, web: '/chords' },
+    { k: 'weather', name: 'Weather', bundle: 'fm.mes.weather', ios: '6851984021', android: 'fm.mes.weather', title: /mes weather/i, web: '/weather' },
+    { k: 'sky', name: 'Sky', bundle: 'fm.mes.sky', ios: '6851990111', android: 'fm.mes.sky', title: /mes sky/i, web: '/moon' },
+    { k: 'calendar', name: 'Calendar', bundle: 'fm.mes.calendar', ios: '6851872045', android: 'fm.mes.calendar', title: /mes calendar/i, web: '/calendar' },
+    { k: 'simulators', name: 'Simulators', bundle: 'fm.mes.simulators', ios: '6851836183', android: 'fm.mes.simulators', title: /mes simulators/i, web: '/all#sim-21' },
+    { k: 'tools', name: 'Tools', bundle: 'fm.mes.tools', ios: '6851988764', android: 'fm.mes.tools', title: /mes tools/i, web: '/tools' },
+    { k: 'games', name: 'Games', bundle: 'fm.mes.games', ios: '6851986903', android: 'fm.mes.games', title: /mes games/i, web: '/games' },
+    { k: 'math', name: 'Math', bundle: 'fm.mes.math', ios: '6851929877', android: 'fm.mes.math', title: /mes math(?! easy)/i, web: '/calculator' },
+    { k: 'typing', name: 'Typing Test', bundle: 'fm.mes.typing', ios: '6851991569', android: 'fm.mes.typing', title: /mes typing test/i, web: '/typing-test' },
+    { k: 'calculators', name: 'Calculators', bundle: 'fm.mes.calculators', ios: '6851895119', android: 'fm.mes.calculators', title: /mes calculators/i, web: '/calculators' },
+    { k: 'photo', name: 'Photo Editor', bundle: 'fm.mes.photo', ios: '6851834817', android: 'fm.mes.photo', title: /mes photo editor/i, web: '/photo' },
+    { k: 'draw', name: 'Draw', bundle: 'fm.mes.draw', ios: '6851835165', android: 'fm.mes.draw', title: /mes draw/i, web: '/draw' },
+    { k: 'video', name: 'Video Editor', bundle: 'fm.mes.video', ios: '6851840033', android: 'fm.mes.video', title: /mes video editor/i, web: '/video' },
+    { k: 'converter', name: 'Converter', bundle: 'fm.mes.converter', ios: '6851990039', android: 'fm.mes.converter', title: /mes converter/i, web: '/image-converter' }
   ];
   I.appByKey = function (k) { for (var i = 0; i < I.APPS.length; i++) if (I.APPS[i].k === k) return I.APPS[i]; return null; };
 
@@ -376,6 +389,9 @@
     return out;
   };
 
+  // running numbers -> what each day added (null where the day or the one before it is not known)
+  I.perDay = function (vals) { return vals.map(function (v, i) { return v == null || !i || vals[i - 1] == null ? null : v - vals[i - 1]; }); };
+
   if (typeof module !== 'undefined' && module.exports) module.exports = I; else root.MESInst = I;
 })(this);
 
@@ -389,7 +405,7 @@
   var esc = function (s) { var d = document.createElement('div'); d.textContent = String(s == null ? '' : s); return d.innerHTML; };
   var int = function (v) { return v == null ? '–' : Math.round(v).toLocaleString(); };
   var MOCK = /^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname) || /[?&]mock=1/.test(location.search);
-  var ST = { r: '30d', app: '', plat: '', split: 'plat', show: 'ins', hide: [], osplit: 'kind', ofiles: false, ohide: [] };
+  var ST = { r: '30d', app: '', plat: '', split: 'plat', show: 'ins', hide: [], osplit: 'kind', omode: 'day', obots: false, ohide: [] };
   try { var sv = JSON.parse(localStorage.getItem('mes-installs:v1') || '{}'); if (sv && typeof sv === 'object') ST = Object.assign(ST, sv); } catch (e) {}
   if (!I.RANGES.hasOwnProperty(ST.r)) ST.r = '30d';
   if (!Array.isArray(ST.hide)) ST.hide = [];
@@ -427,7 +443,8 @@
     // the tiles with a matching kind pick it too (Installs, First downloads, Updates ...)
     $('in-tiles').onclick = function (e) { var t = e.target.closest('[data-show]'); if (t) setShow(t.dataset.show); };
     $('in-tiles').onkeydown = function (e) { var t = e.target.closest('[data-show]'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setShow(t.dataset.show); } };
-    $('in-osplit').onclick = function (e) { var b = e.target.closest('button[data-o]'); if (!b) return; if (b.dataset.o === 'files') ST.ofiles = !ST.ofiles; else ST.osplit = b.dataset.o; save(); overview(); };
+    $('in-omode').onclick = function (e) { var b = e.target.closest('button[data-m]'); if (!b) return; ST.omode = b.dataset.m; save(); overview(); };
+    $('in-osplit').onclick = function (e) { var b = e.target.closest('button[data-o]'); if (!b) return; if (b.dataset.o === 'files') ST.obots = !ST.obots; else ST.osplit = b.dataset.o; save(); overview(); };
     document.addEventListener('in-store', function (e) { STORE[e.detail.k] = e.detail.d; STORE.done[e.detail.k] = 1; if (DATA) overview(); });
     document.addEventListener('in-theme', function () { if (DATA) drawOverview(); });
     ['cc', 'dev', 'os', 'ver'].forEach(function (k) { $('m-' + k).onclick = function () { SHOW[k] = SHOW[k] >= 1e6 ? 15 : 1e6; render(); }; });
@@ -523,7 +540,8 @@
   function overview() {
     var sp = I.span(DATA), today = [STORE.desk, STORE.ext].map(function (x) { return x && x.generated ? x.generated.slice(0, 10) : ''; }).concat(sp.last || '').sort().pop();
     OV = I.overview(DATA, STORE.ext, STORE.desk, { from: DATES[0], to: today, last: sp.last, app: ST.app, plat: ST.plat });
-    chips('in-osplit', 'data-o', ST.osplit); var fb = document.querySelector('#in-osplit [data-o="files"]'); fb.setAttribute('aria-pressed', String(!!ST.ofiles)); fb.hidden = !OV.file.ok;
+    chips('in-omode', 'data-m', ST.omode); $('in-omnote').textContent = ST.omode === 'day' ? 'Each day has one bar per kind: what came in that day. Extension users can also fall, then the bar goes below the line. The store numbers arrive a day or two late. Bots are left out unless you switch them on: GitHub does not say which file fetches are people.' : 'Each line is a running number: how many there were up to that day.';
+    chips('in-osplit', 'data-o', ST.osplit); var fb = document.querySelector('#in-osplit [data-o="files"]'); fb.setAttribute('aria-pressed', String(!!ST.obots)); fb.hidden = !OV.file.ok;
     var card = function (k, title, main, small, how) { return '<div class="in-xc" style="--xc:var(' + KCOL[k] + ')"><div class="in-xc-n">' + title + '</div>' + main + (small || '') + '<div class="in-xc-h">' + how + '</div></div>'; };
     var big = function (n, words) { return '<div class="in-xc-u"><b>' + int(n) + '</b> ' + words + '</div>'; };
     var plus = function (x, zero) { return x.add == null ? '' : '<div class="in-xc-d ' + (x.add > 0 ? 'in-up' : x.add < 0 ? 'in-dn' : 'in-dim') + '">' + (x.add ? (x.add > 0 ? '+' : '−') + int(Math.abs(x.add)) : zero) + ' since ' + esc(day1(x.since && x.since > DATES[0] ? x.since : DATES[0])) + '</div>'; };
@@ -542,7 +560,7 @@
     drawOverview();
   }
   function ovSeries() {
-    var kinds = ['phone', 'ext', 'press'].concat(ST.ofiles ? ['file'] : []), out = [];
+    var kinds = ['phone', 'ext', 'press'].concat(ST.obots ? ['file'] : []), out = [];
     var tag = { phone: 'phone installs', ext: 'extension users', press: 'desktop presses', file: 'desktop files fetched' };
     kinds.forEach(function (k) {
       var x = OV[k]; if (!x.ok) return;
@@ -553,23 +571,31 @@
   }
   function drawOverview() {
     if (!OV) return;
-    var ALL = ovSeries(), D = OV.dates, box = $('in-ochart'), svg = $('in-osvg'), tip = $('in-otip'), lg = $('in-olegend');
+    var DAY = ST.omode === 'day', ALL = ovSeries().map(function (s) { if (!DAY) return s; var v = I.perDay(s.vals).slice(1), t = null; v.forEach(function (x) { if (x != null) t = (t || 0) + x; }); return Object.assign({}, s, { vals: v, now: t }); }), D = DAY ? OV.dates.slice(1) : OV.dates, box = $('in-ochart'), svg = $('in-osvg'), tip = $('in-otip'), lg = $('in-olegend');
     var S = ALL.filter(function (s) { return ST.ohide.indexOf(s.id) < 0; });
     lg.innerHTML = ALL.map(function (s) {
       var off = ST.ohide.indexOf(s.id) >= 0;
-      return '<button type="button" class="in-lg' + (off ? ' is-off' : '') + '" data-k="' + esc(s.id) + '" aria-pressed="' + !off + '"><svg width="22" height="8" aria-hidden="true"><line x1="1" x2="21" y1="4" y2="4" stroke="' + s.col + '" stroke-width="3"' + (s.dash ? ' stroke-dasharray="' + s.dash + '"' : '') + '/></svg>' + esc(s.name) + ' <b>' + int(s.now) + '</b></button>';
+      return '<button type="button" class="in-lg' + (off ? ' is-off' : '') + '" data-k="' + esc(s.id) + '" aria-pressed="' + !off + '"><svg width="22" height="8" aria-hidden="true"><line x1="1" x2="21" y1="4" y2="4" stroke="' + s.col + '" stroke-width="' + (DAY ? 8 : 3) + '"' + (s.dash && !DAY ? ' stroke-dasharray="' + s.dash + '"' : '') + '/></svg>' + esc(s.name) + ' <b>' + int(s.now) + '</b></button>';
     }).join('');
     lg.onclick = function (e) { var b = e.target.closest('button[data-k]'); if (!b) return; var k = b.dataset.k; ST.ohide = ST.ohide.indexOf(k) >= 0 ? ST.ohide.filter(function (y) { return y !== k; }) : ST.ohide.concat([k]); save(); drawOverview(); };
     var W = box.clientWidth || 600, H = box.clientHeight || 240, padL = 40, padR = 12, padT = 10, padB = 22, iw = W - padL - padR, ih = H - padT - padB;
     svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
     var cMuted = css('--in-muted'), cLine = css('--in-line');
-    if (!S.length || !D.length) { svg.innerHTML = '<text x="' + W / 2 + '" y="' + H / 2 + '" text-anchor="middle" font-size="13" fill="' + cMuted + '">' + (ALL.length ? 'Every line is hidden: click a name below' : 'No numbers yet') + '</text>'; box.onmousemove = box.onclick = null; return; }
-    var max = 1; S.forEach(function (s) { s.vals.forEach(function (v) { if (v > max) max = v; }); });
-    var top = Math.max(4, niceTop(max)), xi = function (i) { return padL + (D.length < 2 ? iw / 2 : i / (D.length - 1) * iw); }, y = function (v) { return padT + ih - v / top * ih; }, h = '';
-    for (var g = 0; g <= 4; g++) { var gv = top * g / 4; h += '<line x1="' + padL + '" x2="' + (W - padR) + '" y1="' + y(gv) + '" y2="' + y(gv) + '" stroke="' + cLine + '"/><text x="' + (padL - 6) + '" y="' + (y(gv) + 4) + '" text-anchor="end" font-size="11" fill="' + cMuted + '">' + (gv % 1 ? gv.toFixed(1) : gv.toLocaleString()) + '</text>'; }
+    if (!S.length || !D.length) { svg.innerHTML = '<text x="' + W / 2 + '" y="' + H / 2 + '" text-anchor="middle" font-size="13" fill="' + cMuted + '">' + (ALL.length ? 'Everything is hidden: click a name below' : 'No numbers yet') + '</text>'; box.onmousemove = box.onclick = null; return; }
+    // New each day: one stack of bars per kind, side by side (kinds are never added together); Running total: lines
+    var max = 1, low = 0, KS = ['phone', 'ext', 'press', 'file'].filter(function (k) { return S.some(function (s) { return s.kind === k; }); }), slot = iw / D.length;
+    if (DAY) D.forEach(function (d, i) { KS.forEach(function (k) { var u = 0, n = 0; S.forEach(function (s) { if (s.kind !== k) return; var v = s.vals[i] || 0; if (v > 0) u += v; else n += v; }); max = Math.max(max, u); low = Math.min(low, n); }); });
+    else S.forEach(function (s) { s.vals.forEach(function (v) { if (v > max) max = v; }); });
+    var top = Math.max(4, niceTop(max)), bot = low < 0 ? -Math.ceil(-low / (top / 4)) * top / 4 : 0, xi = function (i) { return DAY ? padL + (i + 0.5) * slot : padL + (D.length < 2 ? iw / 2 : i / (D.length - 1) * iw); }, y = function (v) { return padT + ih - (v - bot) / (top - bot) * ih; }, h = '';
+    for (var gv = bot; gv <= top + 1e-9; gv += top / 4) { h += '<line x1="' + padL + '" x2="' + (W - padR) + '" y1="' + y(gv) + '" y2="' + y(gv) + '" stroke="' + cLine + '"/><text x="' + (padL - 6) + '" y="' + (y(gv) + 4) + '" text-anchor="end" font-size="11" fill="' + cMuted + '">' + (gv % 1 ? gv.toFixed(1) : gv.toLocaleString()) + '</text>'; }
     var every = Math.max(1, Math.ceil(D.length / Math.max(2, Math.floor(iw / 62))));
-    D.forEach(function (d, i) { if (i % every === 0) h += '<text x="' + xi(i).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="' + (i ? 'middle' : 'start') + '" font-size="11" fill="' + cMuted + '">' + d.slice(5) + '</text>'; });
-    S.forEach(function (s) {
+    D.forEach(function (d, i) { if (i % every === 0) h += '<text x="' + xi(i).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="' + (i || DAY ? 'middle' : 'start') + '" font-size="11" fill="' + cMuted + '">' + d.slice(5) + '</text>'; });
+    if (DAY) D.forEach(function (d, i) {
+      var bw = Math.min(26, slot * 0.8 / KS.length), x0 = xi(i) - bw * KS.length / 2;
+      KS.forEach(function (k, j) { var u = 0, n = 0; S.forEach(function (s) { var v = s.kind === k ? s.vals[i] : 0; if (!v) return; var a = v > 0 ? u : n, b = a + v; if (v > 0) u = b; else n = b;
+        h += '<rect x="' + (x0 + j * bw).toFixed(1) + '" y="' + y(Math.max(a, b)).toFixed(1) + '" width="' + Math.max(1, bw - 1).toFixed(1) + '" height="' + Math.max(1, Math.abs(y(a) - y(b)) - 0.6).toFixed(1) + '" fill="' + s.col + '"/>'; }); });
+    });
+    else S.forEach(function (s) {
       var pts = []; s.vals.forEach(function (v, i) { if (v != null) pts.push(xi(i).toFixed(1) + ',' + y(v).toFixed(1)); });
       if (pts.length === 1) h += '<circle cx="' + pts[0].split(',')[0] + '" cy="' + pts[0].split(',')[1] + '" r="4" fill="' + s.col + '"/>';
       else if (pts.length) h += '<polyline fill="none" stroke="' + s.col + '" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"' + (s.dash ? ' stroke-dasharray="' + s.dash + '"' : '') + ' points="' + pts.join(' ') + '"/>';
@@ -579,10 +605,10 @@
     if (phone) { if (tip.nextSibling !== box) box.parentNode.insertBefore(tip, box); tip.classList.add('in-tip--line'); tip.innerHTML = '<span class="in-tip__hint">Tap a day for its numbers</span>'; tip.style.display = 'flex'; tip.style.left = ''; }
     else { if (tip.parentNode !== box) box.appendChild(tip); tip.classList.remove('in-tip--line'); tip.style.display = 'none'; }
     var move = function (e) {
-      var pt = e.touches ? e.touches[0] : e, r = box.getBoundingClientRect(), i = Math.max(0, Math.min(D.length - 1, Math.round(((pt.clientX - r.left) / r.width * W - padL) / iw * (D.length - 1)))) || 0;
-      var rows = S.filter(function (s) { return s.vals[i] != null; }).sort(function (a, b) { return b.vals[i] - a.vals[i]; }), max = phone ? 8 : 14;
+      var pt = e.touches ? e.touches[0] : e, r = box.getBoundingClientRect(), q = ((pt.clientX - r.left) / r.width * W - padL) / iw, i = Math.max(0, Math.min(D.length - 1, DAY ? Math.floor(q * D.length) : Math.round(q * (D.length - 1)))) || 0;
+      var rows = S.filter(function (s) { return DAY ? s.vals[i] : s.vals[i] != null; }).sort(function (a, b) { return b.vals[i] - a.vals[i]; }), max = phone ? 8 : 14;
       var el = phone ? function (t) { return '<span>' + t + '</span>'; } : function (t) { return '<br>' + t; };
-      tip.innerHTML = '<b>' + new Date(D[i] + 'T12:00:00Z').toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) + '</b>' + (rows.length ? rows.slice(0, max).map(function (s) { return el('<i class="in-key" style="background:' + s.col + '"></i>' + esc(s.name) + ': ' + int(s.vals[i])); }).join('') + (rows.length > max ? el('and ' + (rows.length - max) + ' more') : '') : el('No numbers for this day yet'));
+      tip.innerHTML = '<b>' + new Date(D[i] + 'T12:00:00Z').toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) + '</b>' + (rows.length ? rows.slice(0, max).map(function (s) { return el('<i class="in-key" style="background:' + s.col + '"></i>' + esc(s.name) + ': ' + int(s.vals[i])); }).join('') + (rows.length > max ? el('and ' + (rows.length - max) + ' more') : '') : el(DAY && S.some(function (s) { return s.vals[i] != null; }) ? 'Nothing new this day' : 'No numbers for this day yet'));
       tip.style.display = phone ? 'flex' : 'block';
       var cr = $('in-ocross'); cr.setAttribute('x1', xi(i)); cr.setAttribute('x2', xi(i)); cr.setAttribute('visibility', 'visible');
       if (phone) return;

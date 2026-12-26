@@ -23,3 +23,4 @@
     page has no count, the last known one is shown with its day (`usersDay`) while the daily snapshot keeps null.
 - Filled section on a phone held sideways (2026-12-23): `.in-fcarry` (the page filters carried into it) is one line that scrolls sideways; it needs
   `flex:0 0 auto`, or the filled column squeezes it to zero height.
+- **New each day by default, bots off by default** (2026-12-26, /edits aec28cc1d9ed, js_v 16): the overview chart has Show: New each day | Running total (`ST.omode`). Day view = one stack of bars per kind side by side (`I.perDay`), the first day of the range is dropped because its change is not known. The GitHub fetches switch is a new setting (`ST.obots`, off), so an old saved "on" does not carry over. GitHub gives no way to tell bots from people.

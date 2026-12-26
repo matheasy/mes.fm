@@ -8,6 +8,7 @@ function ok(c, m) { if (c) passes++; else { fails++; console.log('FAIL', m); } }
 const L = require('./installs/lib.js');
 ok(fs.readFileSync(path.join(__dirname, 'installs/lib.js'), 'utf8') === fs.readFileSync(path.join(ROOT, 'api/_installs-lib.js'), 'utf8'), 'api/_installs-lib.js is a byte-identical copy of tool_apps_src/installs/lib.js');
 
+ok(JSON.stringify(L.perDay([null, 3, 5, 4, null, 6])) === '[null,null,2,-1,null,null]', 'perDay');
 // ---- overview: three kinds, never added together
 {
   const ds = { apps: [{ k: 'pdf', name: 'PDF' }, { k: 'bmi', name: 'BMI Calculator' }], daily: [

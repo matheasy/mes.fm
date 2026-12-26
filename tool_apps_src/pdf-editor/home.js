@@ -77,8 +77,8 @@
 		if (ib) {
 			window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); ev = e; ib.hidden = false; });
 			ib.onclick = function () { if (!ev) return; ev.prompt(); ev.userChoice.then(function (r) { if (r && r.outcome === "accepted") ib.hidden = true; ev = null; }); };
-			window.addEventListener("appinstalled", function () { ib.hidden = true; note.textContent = "Installed. Now do step 2 below."; });
-			if (window.matchMedia && matchMedia("(display-mode: standalone)").matches) note.textContent = "You are using the installed app: only step 2 is left.";
+			window.addEventListener("appinstalled", function () { ib.hidden = true; note.textContent = "Installed. Now make it the default, as described above."; });
+			if (window.matchMedia && matchMedia("(display-mode: standalone)").matches) note.textContent = "You are using the installed app: only making it the default is left.";
 			fetch("/pdf/desktop.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
 				var list = j ? [["mac", "Mac (Apple chip)"], ["macIntel", "Mac (Intel)"], ["msstore", "Microsoft Store"], ["win", "Windows"]].filter(function (x) { return j[x[0]]; }) : []; if (!list.length) return;
 				PD.$("pd-dlrow").innerHTML = list.map(function (x) { return '<a class="tu-btn tu-btn--primary" href="' + M.esc(j[x[0]]) + '" rel="nofollow">' + x[1] + "</a> "; }).join(""); PD.$("pd-desk").hidden = false;

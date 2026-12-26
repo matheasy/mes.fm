@@ -1,7 +1,7 @@
 // The forecast behind mes.fm/weather (and the MES Weather app) and mes.fm/moon.
 //
 // GET /api/weather?lat=49.25&lon=-123.1   (two decimals at most, about 1 km: the page rounds before it asks, anything finer is refused)
-//   -> { v, lat, lon, tz, t: fetched ms, next: when to ask again ms, d: {up, alt, rows} (see _weather-lib.js COLS), al: [warnings], as: {nws|eccc|met: "ok"|"error"}, stale? }
+//   -> { v, lat, lon, tz, t: fetched ms, next: when to ask again ms, d: {up, alt, rows} (see _weather-lib.js COLS), pop?: [chance-of-rain blocks, see popAt() in _weather-lib.js], popsrc, al: [warnings], as: {nws|eccc|met: "ok"|"error"}, stale? }
 //
 // GET /api/weather?lat=..&lon=..&air=1  -> { v, air: {t, us, eu, pm25, pm10, o3, no2, from}, next } (mes.fm/moon): air quality only, from FMI's SILAM
 //   model (_air-lib.js), kept an hour per 0.2-degree model cell (wx:q:<cell>).
@@ -83,6 +83,35 @@ async function alerts(c, have, now) {
   return out;
 }
 
+// Chance of rain in % (MET Norway gives it for the Nordic countries only): US National Weather Service grid (public domain) or Environment and Climate
+// Change Canada's city page forecast (their open licence). Kept an hour (wx:p:<lat,lon>); the grid address of a US place is kept with it. A failure
+// never holds the forecast back: the percentages are then simply missing.
+const POP_FRESH = 3600e3;
+const offsetOf = (tz, ms) => { const p = {}; new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' }).formatToParts(new Date(ms)).forEach((x) => { p[x.type] = +x.value; }); return (Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - Math.floor(ms / 60e3) * 60e3) / 3600e3; };
+const POP = {
+  nws: async (c, have, tz, now) => {
+    let grid = have && have.grid;
+    if (!grid) { const r = await get(`https://api.weather.gov/points/${c.lat},${c.lon}`, 5000); if (r.status === 404) return { v: [] }; if (!r.j) throw new Error('HTTP ' + r.status); grid = String((r.j.properties || {}).forecastGridData || ''); if (!/^https:\/\/api\.weather\.gov\/gridpoints\//.test(grid)) return { v: [] }; }
+    const g = await get(grid, 6000); if (!g.j) throw new Error('HTTP ' + g.status);
+    return { grid, v: L.parsePopNws(g.j) };
+  },
+  eccc: async (c, have, tz, now) => {
+    const r = await get(`https://api.weather.gc.ca/collections/citypageweather-realtime/items?f=json&limit=60&bbox=${(c.lon - 1).toFixed(2)},${(c.lat - 0.6).toFixed(2)},${(c.lon + 1).toFixed(2)},${(c.lat + 0.6).toFixed(2)}`, 7000);
+    if (!r.j) throw new Error('HTTP ' + r.status);
+    return { v: L.parsePopEccc(r.j, c.lat, c.lon, offsetOf(tz, now)) };
+  },
+};
+async function chance(c, have, tz, now) {
+  const src = L.popSource(c.lat, c.lon); if (!src.length) return null;
+  if (have && now - have.chk < POP_FRESH) return have;
+  let bad = false;
+  for (const s of src) {
+    try { const x = await POP[s](c, have, tz, now), h = now / L.HR; if (x.v.length) return { chk: now, src: s, grid: x.grid || null, v: x.v.filter((b) => b[0] + b[1] > h - 26), save: true }; } catch (e) { bad = true; }
+  }
+  if (bad && have && have.v.length && now - have.chk < 6 * 3600e3) return have;
+  return { chk: bad ? now - POP_FRESH + 300e3 : now, src: null, grid: have && have.grid, v: [], save: true };   // nothing for this place, or ask again in five minutes
+}
+
 const visitor = (ip, now) => 'wx:ip:' + crypto.createHash('sha256').update((process.env.UPSTASH_REDIS_REST_TOKEN || 'x') + '|wx|' + (ip || '')).digest('hex').slice(0, 24) + ':' + new Date(now).toISOString().slice(0, 13);
 
 async function air(c, ip) {
@@ -114,30 +143,34 @@ async function answer(q, ip) {
   const c = L.validCell(q && q.lat, q && q.lon);
   if (!c) return { status: 400, body: { error: 'Send lat and lon with two decimals at most, for example ?lat=49.25&lon=-123.1' } };
   if (q.air) return air(c, ip);
-  const now = Date.now(), fk = 'wx:f:' + c.key, ak = 'wx:a:' + c.key;
-  let f = memo.get(fk), a = memo.get(ak);
+  const now = Date.now(), fk = 'wx:f:' + c.key, ak = 'wx:a:' + c.key, pk = 'wx:p:' + c.key;
+  let tz = 'UTC'; try { tz = tzOf(c.lat, c.lon); } catch (e) { /* poles */ }
+  let f = memo.get(fk), a = memo.get(ak), p = memo.get(pk);
   const old = !f || now >= f.exp, oldA = L.sources(c.lat, c.lon).length && (!a || now - a.t >= ALERT_FRESH);
-  if (old || oldA) {
+  const oldP = L.popSource(c.lat, c.lon).length && (!p || now - p.chk >= POP_FRESH);
+  if (old || oldA || oldP) {
     const who = visitor(ip, now);
-    const got = await redis([['GET', fk], ['GET', ak], ['INCR', who], ['EXPIRE', who, 3700]]);
+    const got = await redis([['GET', fk], ['GET', ak], ['INCR', who], ['EXPIRE', who, 3700], ['GET', pk]]);
     if (got) {
+      try { const x = JSON.parse(got[4]); if (x && (!p || x.chk > p.chk)) p = x; } catch (e) { /* ignore */ }
       try { const x = JSON.parse(got[0]); if (x && (!f || x.chk > f.chk)) f = x; } catch (e) { /* ignore */ }
       try { const x = JSON.parse(got[1]); if (x && (!a || x.t > a.t)) a = x; } catch (e) { /* ignore */ }
       if (+got[2] > PER_HOUR && (!f || now >= f.exp)) return { status: 429, body: { error: 'Too many places asked for in one hour. Try again a little later.' } };
     }
   }
-  let nf, na;
-  try { [nf, na] = await Promise.all([forecast(c, f, now), alerts(c, a, now)]); }
+  let nf, na, np;
+  try { [nf, na, np] = await Promise.all([forecast(c, f, now), alerts(c, a, now), chance(c, p, tz, now)]); }
   catch (e) { return { status: 503, body: { error: 'The forecast service did not answer (' + String(e.message || e).slice(0, 60) + ').' } }; }
   const save = [];
   if (nf.save) { delete nf.save; save.push(['SET', fk, JSON.stringify(nf), 'EX', KEEP]); }
   if (na.save) { delete na.save; save.push(['SET', ak, JSON.stringify(na), 'EX', 3600]); }
+  if (np && np.save) { delete np.save; save.push(['SET', pk, JSON.stringify(np), 'EX', KEEP]); }
   if (save.length) { const d = 'wx:n:' + new Date(now).toISOString().slice(0, 10); save.push(['INCR', d], ['EXPIRE', d, 864000]); await redis(save); }
-  const keep = Object.assign({}, nf); delete keep.stale; memo.set(fk, keep); memo.set(ak, na);
+  const keep = Object.assign({}, nf); delete keep.stale; memo.set(fk, keep); memo.set(ak, na); if (np) memo.set(pk, np);
   while (memo.size > 400) memo.delete(memo.keys().next().value);
-  let tz = 'UTC'; try { tz = tzOf(c.lat, c.lon); } catch (e) { /* poles */ }
   const body = { v: 1, lat: c.lat, lon: c.lon, tz, t: nf.chk || nf.t, next: nf.stale ? now + 120e3 : nf.exp, d: nf.d, al: L.sortAlerts(na.al, now), as: na.as };
   if (nf.past && nf.past.length) body.past = nf.past;
+  if (np && np.v.length) { body.pop = np.v; body.popsrc = np.src; }
   if (nf.stale) body.stale = nf.stale;
   return { status: 200, ttl: nf.stale ? 30 : Math.max(30, Math.min(300, Math.floor((nf.exp - now) / 1000))), body };
 }

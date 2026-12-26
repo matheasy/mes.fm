@@ -677,14 +677,20 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<div class="in-xgrid in-ov" id="in-ov"></div>
 			<p class="tu-note" id="in-ovnote">These are three different counts, so they are <b>not added together</b>: an install, a person who has an extension today and a press of a download button are not the same thing.</p>
 			<div class="in-tabs in-split" id="in-osplit" role="group" aria-label="Split the lines by">
-				<span class="in-lab">Lines:</span>
-				<button type="button" class="tu-chip" data-o="kind" aria-pressed="true">By kind</button>
-				<button type="button" class="tu-chip" data-o="app" aria-pressed="false">By app</button>
-				<button type="button" class="tu-chip" data-o="files" aria-pressed="false" title="GitHub's count of every fetch of a desktop installer, automatic programs included">+ Desktop files fetched (bots included)</button>
+				<span class="in-lab">Split by:</span>
+				<button type="button" class="tu-chip" data-o="kind" aria-pressed="true">Kind</button>
+				<button type="button" class="tu-chip" data-o="app" aria-pressed="false">App</button>
+				<button type="button" class="tu-chip" data-o="files" aria-pressed="false" title="GitHub's count of every fetch of a desktop installer, automatic programs included">+ Desktop file fetches (mostly bots)</button>
+			</div>
+			<div class="in-tabs in-split" id="in-omode" role="group" aria-label="What the chart shows">
+				<span class="in-lab">Show:</span>
+				<button type="button" class="tu-chip" data-m="day" aria-pressed="true">New each day</button>
+				<button type="button" class="tu-chip" data-m="total" aria-pressed="false">Running total</button>
 			</div>
 			<div class="in-chart" id="in-ochart" data-mes-grip="mes-installs:oh" data-mes-grip-min="160"><svg id="in-osvg" preserveAspectRatio="none" role="img" aria-label="Phone installs, extension users and desktop download presses over time"></svg><div class="in-tip" id="in-otip"></div></div>
 			<div class="in-legend" id="in-olegend"></div>
-			<p class="tu-note">Each line is a running number: how many there were up to that day. Use the range and app buttons at the top of the page to change it. Click a name to hide or show its line: hiding the biggest one makes the small ones easier to see.</p>
+			<p class="tu-note" id="in-omnote"></p>
+			<p class="tu-note">Use the range and app buttons at the top of the page to change it. Click a name to hide or show it: hiding the biggest one makes the small ones easier to see.</p>
 		</section>
 
 		<h2 class="in-h" id="in-phoneh">Phone apps in detail</h2>
@@ -823,7 +829,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/installs/js/installs.js?v=15" defer></script>
+	<script src="/installs/js/installs.js?v=16" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

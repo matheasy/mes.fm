@@ -8,6 +8,15 @@ let n = 0; const ok = (c, m) => { n++; assert.ok(c, m || 'failed'); }, eq = (a, 
 const HR = 36e5, VAN = (ms) => CK.partsIn(new Date(ms), 'America/Vancouver');
 const C = W.cleanUnits({ temp: 'c', wind: 'kmh', rain: 'mm', pres: 'hpa', clock: '12' }, 'en-CA'), US = W.defaults('en-US');
 
+// --- chance of rain in %
+eq(W.parsePopNws({ properties: { probabilityOfPrecipitation: { values: [{ validTime: '2026-12-25T13:00:00+00:00/PT2H', value: 75 }, { validTime: '2026-12-26T00:00:00+00:00/P1DT6H', value: 4 }, { validTime: 'x', value: 9 }, { validTime: '2026-12-26T00:00:00+00:00/PT1H', value: null }] } } }), [[Date.UTC(2026, 11, 25, 13) / HR, 2, 75], [Date.UTC(2026, 11, 26) / HR, 30, 4]]);
+{ const F = (n, t) => ({ period: { value: { en: n } }, textSummary: { en: t } }), near = { geometry: { coordinates: [-123.12, 49.24] }, properties: { hourlyForecastGroup: { hourlyForecasts: [{ timestamp: '2026-12-26T07:00:00Z', lop: { value: { en: 20 } } }] }, forecastGroup: { timestamp: { en: '2026-12-26T01:13:00Z' }, forecasts: [F('Friday night', 'Showers ending.'), F('Saturday', 'Cloudy with 70 percent chance of showers. High 8.'), F('Saturday night', 'Rain. Risk of a thunderstorm.'), F('Sunday', 'Cloudy. Low plus 4.')] } } };
+  const far = { geometry: { coordinates: [-122.3, 49.05] }, properties: {} }, v = W.parsePopEccc({ features: [far, near] }, 49.25, -123.1, -8), sat = Date.UTC(2026, 11, 26, 14) / HR;
+  eq(v, [[Date.UTC(2026, 11, 26, 5) / HR, 3, 20], [sat, 12, 70, 0], [sat + 12, 12, 80, 1], [sat + 24, 12, 20, -1]], 'hours first, then days in local time');
+  eq(W.parsePopEccc({ features: [] }, 49, -123, -8), []); eq([W.popText(80, 1), W.popText(20, -1), W.popText(41.6, 0), W.popText(null)], ['80%+', '≤20%', '42%', '']);
+  const st = W.steps({ rows: [[sat, 5, 5, 80, 1, 50, 0, 0, 1, 1, 1, 1000, 'rain', 1, null, null, null, null, null, null], [sat + 1, 5, 5, 80, 1, 50, 0, 0, 1, 1, 1, 1000, 'rain', 1, 33, null, null, null, null, null]] }, v); eq(st[0].pop, 70); eq(st[1].pop, 33, 'the forecast\'s own number wins');
+  eq(W.popSource(40.71, -74.01)[0], 'nws'); eq(W.popSource(48.85, 2.35), []); }
+
 // --- copies, privacy
 eq(fs.readFileSync(path.join(D, 'lib.js'), 'utf8'), fs.readFileSync(path.join(SITE, 'api/_weather-lib.js'), 'utf8'), 'api copy of lib.js is stale: cp tool_apps_src/weather/lib.js mes.fm/api/_weather-lib.js');
 eq(W.cell(49.260812, -123.113952), { lat: 49.26, lon: -123.11, key: '49.26,-123.11' });

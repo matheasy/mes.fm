@@ -148,7 +148,15 @@
 	}
 
 	/* ---- steps (what holds from one moment to the next) and local days.  P(ms) = wall-clock parts {y, mo, d, h, m, wd} at the place ---- */
-	function steps(d) {
+	// pop = chance-of-rain blocks from the country's own service, [[start hour, hours, %, 1 = "or more" | -1 = "or less"]], finest first (MET Norway has them for the Nordic countries only)
+	function popAt(pop, h0, hrs) {
+		var best = null; if (!pop) return null;
+		for (var h = h0; h < h0 + Math.max(1, hrs); h++) for (var i = 0; i < pop.length; i++) { var b = pop[i]; if (h >= b[0] && h < b[0] + b[1]) { if (!best || b[2] > best[2]) best = b; break; } }
+		return best;
+	}
+	function popText(v, q) { return v == null ? "" : q > 0 ? Math.round(v) + "%+" : q < 0 ? "≤" + Math.round(v) + "%" : Math.round(v) + "%"; }
+	function r0(t) { return Math.floor(t / HR); }
+	function steps(d, pop) {
 		var o = d.rows.map(function (r) { var x = {}; COLS.forEach(function (k, i) { x[k] = r[i]; }); x.t = r[0] * HR; return x; });
 		o.forEach(function (x, i) {
 			var gap = i + 1 < o.length ? (o[i + 1].t - x.t) / HR : 0;
@@ -156,6 +164,7 @@
 			if (x.r1 != null && x.hrs <= 1) { x.mm = x.r1; x.sym = x.s1; x.pop = x.p1; }
 			else if (x.r6 != null) { x.mm = x.r6 * Math.min(1, x.hrs / 6); x.sym = x.s6 || x.s1; x.pop = x.p6; }
 			else { x.mm = x.r1; x.sym = x.s1 || x.s6; x.pop = x.p1; }
+			if (x.pop == null) { var b = popAt(pop, r0(x.t), x.hrs); if (b) { x.pop = b[2]; x.popq = b[3] || 0; } }
 			x.rate = x.mm == null || !x.hrs ? 0 : x.mm / x.hrs;
 			if (x.feel == null) x.feel = feels(x.temp, x.hum, x.wind);
 		});
@@ -164,13 +173,14 @@
 	function dayKey(p) { return p.y + "-" + (p.mo < 10 ? "0" : "") + p.mo + "-" + (p.d < 10 ? "0" : "") + p.d; }
 	function days(st, P) {
 		var by = {}, out = [];
-		function day(ms) { var p = P(ms), k = dayKey(p); if (!by[k]) { by[k] = { key: k, y: p.y, mo: p.mo, d: p.d, wd: p.wd, t0: ms, t1: ms, hi: null, lo: null, mm: 0, wind: null, dir: null, gust: null, uv: null, syms: [], hrs: 0 }; out.push(by[k]); } return by[k]; }
+		function day(ms) { var p = P(ms), k = dayKey(p); if (!by[k]) { by[k] = { key: k, y: p.y, mo: p.mo, d: p.d, wd: p.wd, t0: ms, t1: ms, hi: null, lo: null, mm: 0, wind: null, dir: null, gust: null, uv: null, pop: null, popq: 0, syms: [], hrs: 0 }; out.push(by[k]); } return by[k]; }
 		function hilo(D, v) { if (v == null) return; if (D.hi == null || v > D.hi) D.hi = v; if (D.lo == null || v < D.lo) D.lo = v; }
 		st.forEach(function (x) {
 			var D = day(x.t); D.t1 = Math.max(D.t1, x.t + x.hrs * HR); hilo(D, x.temp);
 			if (x.wind != null && (D.wind == null || x.wind > D.wind)) { D.wind = x.wind; D.dir = x.dir; }
 			if (x.gust != null && (D.gust == null || x.gust > D.gust)) D.gust = x.gust;
 			if (x.uv != null && (D.uv == null || x.uv > D.uv)) D.uv = x.uv;
+			if (x.pop != null && (D.pop == null || x.pop > D.pop)) { D.pop = x.pop; D.popq = x.popq || 0; }
 			// rain and the picture, hour by hour, so a 6-hour block over midnight is shared between both days
 			for (var h = 0; h < x.hrs; h++) {
 				var ms = x.t + h * HR, E = day(ms), p = P(ms); E.hrs++; if (x.mm != null) E.mm += x.rate; if (x.sym) E.syms.push({ s: x.sym, h: p.h, mm: x.rate });
@@ -313,6 +323,34 @@
 			return { id: String(p.id || f.id), ev: tx(p.event, 90), sev: SEV[p.severity] || 0, on: Date.parse(p.onset || p.effective) || null, off: Date.parse(p.ends || p.expires) || null, area: tx(p.areaDesc, 400), text: tx(p.description, 2500), tip: tx(p.instruction, 1200), src: "US National Weather Service", url: "https://www.weather.gov/alerts" };
 		}).filter(Boolean);
 	}
+	/* ---- chance of rain: US National Weather Service grid (hours), Canada's city page (24 hours, then day and night in words) ---- */
+	function popSource(lat, lon) { var s = sources(lat, lon); return ["nws", "eccc"].filter(function (k) { return s.indexOf(k) >= 0; }); }
+	function parsePopNws(j) {
+		var v = j && j.properties && j.properties.probabilityOfPrecipitation; v = (v && v.values) || [];
+		return v.map(function (x) {
+			var m = /^(.+)\/P(?:(\d+)D)?(?:T(\d+)H)?$/.exec(x.validTime || ""); if (!m || num(x.value) == null) return null;
+			var t = Date.parse(m[1]), h = (+m[2] || 0) * 24 + (+m[3] || 0); return isFinite(t) && h ? [r0(t), h, x.value] : null;
+		}).filter(Boolean);
+	}
+	// off = hours the place is ahead of UTC. Their words: 30 to 70 % is said, definite rain means 80 % or more, nothing said means 20 % or less
+	function parsePopEccc(j, lat, lon, off) {
+		var best = null, bd = 1; ((j && j.features) || []).forEach(function (f) {
+			var c = f.geometry && f.geometry.coordinates; if (!c) return; var dy = c[1] - lat, dx = (c[0] - lon) * Math.cos(lat * Math.PI / 180), d = Math.sqrt(dx * dx + dy * dy); if (d < bd) { bd = d; best = f.properties; }
+		});
+		if (!best) return []; var out = [];
+		((best.hourlyForecastGroup || {}).hourlyForecasts || []).forEach(function (h) { var t = Date.parse(h.timestamp), v = h.lop && h.lop.value && num(h.lop.value.en); if (isFinite(t) && v != null) out.push([r0(t), 1, v]); });
+		if (out.length) { out[0][0] -= 2; out[0][1] += 2; }   // the hour we are in is not in their list
+		var hourly = out.length;
+		var g = best.forecastGroup || {}, at = Date.parse(g.timestamp && g.timestamp.en), DAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"]; if (!isFinite(at)) return out;
+		var day = Math.floor((at / HR + off) / 24), first = true;   // local days since 1970 (day 0 was a Thursday)
+		(g.forecasts || []).forEach(function (x) {
+			var n = String((x.period && x.period.value && x.period.value.en) || "").toLowerCase(), night = /night/.test(n), wd = DAYS.indexOf(n.split(" ")[0]); if (wd < 0) return;
+			var was = first; if (first) { first = false; if ((day + 3) % 7 === wd && wd !== (day + 4) % 7) day--; } while ((day + 4) % 7 !== wd) day++; if (was && hourly) return;   // the hours say it better
+			var t = String((x.textSummary && x.textSummary.en) || ""), m = /(\d+) percent chance/i.exec(t), sure = t.replace(/(risk|chance) of [^.]*/gi, ""), wet = /rain|shower|snow|drizzle|flurr|pellet|thunder/i.test(sure.replace(/(low|high|temperature)[^.]*/gi, ""));
+			out.push([day * 24 - off + (night ? 18 : 6), 12, m ? +m[1] : wet ? 80 : 20, m ? 0 : wet ? 1 : -1]);
+		});
+		return out;
+	}
 	function parseEccc(j, lat, lon) {
 		var L = ((j && j.features) || []).map(function (f) {
 			var p = f.properties || {}; if (/^(ended|cancelled)$/i.test(p.status_en || "") || !inside(f.geometry, lat, lon)) return null;
@@ -365,7 +403,7 @@
 	function link(p) { return "https://mes.fm/weather?lat=" + p.lat + "&lon=" + p.lon + "&n=" + encodeURIComponent(p.n); }
 
 	var api = { HR: HR, COLS: COLS, cell: cell, validCell: validCell, slim: slim, sym: sym, icon: icon, feels: feels, steps: steps, days: days, at: at, lerp: lerp, dayKey: dayKey, UNITS: UNITS, defaults: defaults, cleanUnits: cleanUnits, F: F, bft: bft, BWORD: BWORD, compass: compass, uvWord: uvWord,
-		when: when, summary: summary, inside: inside, sources: sources, parseNws: parseNws, parseEccc: parseEccc, parseMet: parseMet, sortAlerts: sortAlerts, fold: fold, Towns: Towns, parseQuery: parseQuery, cleanName: cleanName, link: link };
+		when: when, summary: summary, inside: inside, sources: sources, popSource: popSource, parsePopNws: parsePopNws, parsePopEccc: parsePopEccc, popText: popText, parseNws: parseNws, parseEccc: parseEccc, parseMet: parseMet, sortAlerts: sortAlerts, fold: fold, Towns: Towns, parseQuery: parseQuery, cleanName: cleanName, link: link };
 	if (typeof module !== "undefined" && module.exports) module.exports = api; else root.MESWx = api;
 })(typeof window !== "undefined" ? window : globalThis);
 
@@ -549,7 +587,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESGallery
 	function url(c) { return (HOST.api || "") + "/api/weather?lat=" + c.lat + "&lon=" + c.lon; }
 	function sample(p) {   // the local preview has no /api: a recorded forecast, moved to today
 		return fetch(DATA + "sample.json").then(function (r) { return r.json(); }).then(function (b) {
-			var d = Math.floor((Date.now() / HR - b.d.rows[0][0]) / 24) * 24; b.d.rows.forEach(function (r) { r[0] += d; });
+			var d = Math.floor((Date.now() / HR - b.d.rows[0][0]) / 24) * 24; b.d.rows.forEach(function (r) { r[0] += d; }); (b.pop || []).forEach(function (r) { r[0] += d; });
 			b.t = Date.now(); b.next = b.t + 30 * 60e3; b.sample = true; b.lat = p.lat; b.lon = p.lon; b.al.forEach(function (a) { a.on = a.on && a.on + d * HR; a.off = a.off && a.off + d * HR; }); return b;
 		});
 	}
@@ -589,7 +627,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESGallery
 	/* ---- the model ---- */
 	function show(b) {
 		var fresh = !M || M.b !== b; M = { b: b, tz: window.CK.valid(b.tz) ? b.tz : "UTC" };
-		M.st = W.steps(b.d); M.days = W.days(M.st, P); M.end = M.st[M.st.length - 1].t; M.sun = sunTimes();
+		M.st = W.steps(b.d, b.pop); M.hasPop = M.st.some(function (x) { return x.pop != null; }); M.days = W.days(M.st, P); M.end = M.st[M.st.length - 1].t; M.sun = sunTimes();
 		if (day && !M.days.some(function (d) { return d.key === day; })) day = null;
 		if (Date.now() - b.t < 45 * 60e3 && !b.stale && !guess && fresh) say(b.sample ? "Local preview: a recorded forecast, not today's weather." : "");
 		if (b.stale) say("The forecast service is slow to answer right now, so this is the last forecast we have.");
@@ -661,6 +699,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESGallery
 	var MET = {
 		temp: { t: "Temperature", c: "temp", k: "temp", v: function (x) { return U.temp === "f" ? x * 1.8 + 32 : x; }, f: function (x) { return F.deg(x, U); }, k2: "feel", c2: "feel", n2: "feels like" },
 		rain: { t: "Rain", c: "rain", k: "rate", bars: true, v: function (x) { return F.rainN(x, U); }, f: function (x) { return F.rain(x, U); }, unit: function () { return U.rain + " per hour"; }, min: 0, top: function () { return U.rain === "in" ? 0.08 : 2; } },
+		pop: { t: "Chance of rain", c: "rain", k: "pop", bars: true, pct: true, v: function (x) { return x; }, f: function (x) { return Math.round(x) + "%"; }, min: 0, max: 100, unit: function () { return "% chance of rain or snow"; } },
 		wind: { t: "Wind", c: "wind", k: "wind", v: function (x) { return F.windN(x, U); }, f: function (x, s) { return F.wind(x, U) + (s ? " from " + W.compass(s.dir) : ""); }, unit: function () { return W.UNITS.wind[U.wind]; }, min: 0, top: function () { return F.windN(6, U); }, k2: "gust", c2: "feel", n2: "gusts" },
 		pres: { t: "Pressure", c: "pres", k: "pres", v: function (x) { return F.presN(x, U); }, f: function (x) { return F.pres(x, U); }, unit: function () { return W.UNITS.pres[U.pres]; }, span: function () { return U.pres === "inhg" ? 0.3 : 10; } },
 		uv: { t: "UV", c: "uv", k: "uv", v: function (x) { return x; }, f: function (x) { return (Math.round(x * 10) / 10) + " (" + W.uvWord(x) + ", clear sky)"; }, min: 0, top: function () { return 4; }, area: true },
@@ -670,7 +709,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESGallery
 	if (!MET[S.metric]) S.metric = "temp";
 	function paintTabs() {
 		$("wx-chartcard").hidden = false;
-		$("wx-metrics").innerHTML = Object.keys(MET).map(function (k) { return '<button type="button" data-m="' + k + '" aria-pressed="' + (k === S.metric) + '">' + MET[k].t + "</button>"; }).join("");
+		$("wx-metrics").innerHTML = Object.keys(MET).filter(function (k) { return k !== "pop" || M.hasPop; }).map(function (k) { return '<button type="button" data-m="' + k + '" aria-pressed="' + (k === S.metric) + '">' + MET[k].t + "</button>"; }).join("");
 		var D = day && M.days.filter(function (d) { return d.key === day; })[0];
 		$("wx-ranges").innerHTML = [["24", "24 hours"], ["48", "2 days"], ["all", "All days"]].map(function (r) { return '<button type="button" data-r="' + r[0] + '" aria-pressed="' + (!day && S.range === r[0]) + '">' + r[1] + "</button>"; }).join("") + (D ? '<button type="button" data-r="day" aria-pressed="true">' + dayName(D) + " ✕</button>" : "");
 	}
@@ -686,6 +725,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESGallery
 	function draw() {
 		if (!M) return; var box = $("wx-chart"), w = Math.round(box.clientWidth); if (w < 50) return;
 		var fill = $("wx-view").classList.contains("mes-pfill"), big = $("wx-chartcard").classList.contains("mes-pfill"), h = Math.round(big ? Math.max(150, room()) : fill ? Math.max(170, Math.min(window.innerHeight * 0.4, 420)) : w < 460 ? 190 : 230);
+		if (S.metric === "pop" && !M.hasPop) S.metric = "rain";
 		var m = MET[S.metric], R = span(), L = 44, T = 14, B = 34, both = S.metric === "temp" && U.temp === "b", x0 = L, x1 = w - (both ? 40 : 8), y0 = h - B, X = function (t) { return x0 + (t - R[0]) / (R[1] - R[0]) * (x1 - x0); };
 		var pts = M.st.filter(function (s) { return s.t >= R[0] - 6 * HR && s.t <= R[1] + 6 * HR && s[m.k] != null; }), inn = pts.filter(function (s) { return s.t >= R[0] && s.t <= R[1]; });
 		var vals = []; inn.forEach(function (s) { vals.push(m.v(s[m.k])); if (m.k2 && s[m.k2] != null) vals.push(m.v(s[m.k2])); });
@@ -709,7 +749,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESGallery
 		dayX.forEach(function (d, i) { var nx = i + 1 < dayX.length ? dayX[i + 1][0] : x1; if (nx - d[0] > 26) s += '<text class="wx-dn" x="' + ((d[0] + nx) / 2).toFixed(1) + '" y="' + (h - 4) + '" text-anchor="middle">' + d[1] + "</text>"; });
 		var col = "var(--wx-" + m.c + ")", clip = "wxclip"; s += '<clipPath id="' + clip + '"><rect x="' + x0 + '" y="0" width="' + (x1 - x0) + '" height="' + (h - B + 2) + '"/></clipPath><g clip-path="url(#' + clip + ')">';
 		function path(k) { var d = ""; pts.forEach(function (q) { if (q[k] == null) return; d += (d ? "L" : "M") + X(q.t).toFixed(1) + " " + Y(m.v(q[k])).toFixed(1); }); return d; }
-		if (m.bars) pts.forEach(function (q) { if (!q.rate) return; var a = X(q.t) + 1, b = X(q.t + q.hrs * HR) - 1, y = Math.min(Y(m.v(q.rate)), y0 - 2); s += '<path d="M' + a.toFixed(1) + " " + y0 + "V" + (y + 3).toFixed(1) + "q0-3 3-3H" + Math.max(a + 3, b - 3).toFixed(1) + "q3 0 3 3V" + y0 + 'Z" style="fill:' + col + '"/>'; });
+		if (m.bars) pts.forEach(function (q) { var bv = q[m.k]; if (!bv) return; var a = X(q.t) + 1, b = X(q.t + q.hrs * HR) - 1, y = Math.min(Y(m.v(bv)), y0 - 2); s += '<path d="M' + a.toFixed(1) + " " + y0 + "V" + (y + 3).toFixed(1) + "q0-3 3-3H" + Math.max(a + 3, b - 3).toFixed(1) + "q3 0 3 3V" + y0 + 'Z" style="fill:' + col + '"/>'; });
 		else {
 			var d1 = path(m.k); if (m.area) s += '<path d="' + d1 + "L" + X(pts[pts.length - 1].t).toFixed(1) + " " + y0 + "L" + X(pts[0].t).toFixed(1) + " " + y0 + 'Z" style="fill:' + col + '" opacity=".16"/>';
 			if (m.k2) s += '<path d="' + path(m.k2) + '" style="stroke:var(--wx-' + m.c2 + ')" fill="none" stroke-width="1.800" stroke-dasharray="5 4"/>';
@@ -720,9 +760,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESGallery
 		G = { X: X, Y: Y, R: R, x0: x0, x1: x1, y0: y0, T: T, m: m, w: w, col: col }; read();
 	}
 	function read() {
-		if (!G) return; var m = G.m, now = Date.now(), t = cursor == null ? Math.max(G.R[0], Math.min(G.R[1], now)) : Math.max(G.R[0], Math.min(G.R[1], cursor)), q = W.at(M.st, t), v = m.bars ? q.rate : W.lerp(M.st, t, m.k), p = P(t), c = document.getElementById("wx-cur");
+		if (!G) return; var m = G.m, now = Date.now(), t = cursor == null ? Math.max(G.R[0], Math.min(G.R[1], now)) : Math.max(G.R[0], Math.min(G.R[1], cursor)), q = W.at(M.st, t), v = m.bars ? q[m.k] : W.lerp(M.st, t, m.k), p = P(t), c = document.getElementById("wx-cur");
 		var h = "<b>" + (cursor == null && !day ? "Now" : WD[p.wd] + " " + clock(t)) + "</b>";
-		if (m.bars) h += "<i>" + (q.mm ? esc(F.rain(q.mm, U)) + (q.hrs > 1 ? " in " + q.hrs + " hours" : " in the hour") : "no rain") + (q.pop != null ? ", " + Math.round(q.pop) + "% chance" : "") + "</i>";
+		if (m.bars) h += "<i>" + (q.mm ? esc(F.rain(q.mm, U)) + (q.hrs > 1 ? " in " + q.hrs + " hours" : " in the hour") : "no rain") + (q.pop != null ? ", " + W.popText(q.pop, q.popq) + " chance" : "") + "</i>";
 		else { h += '<i><span class="wx-key" style="border-color:' + G.col + '"></span>' + (v == null ? "–" : m.f(v, q)) + "</i>"; if (m.k2) { var v2 = W.lerp(M.st, t, m.k2); if (v2 != null) h += '<i><span class="wx-key wx-key--d" style="border-color:var(--wx-' + m.c2 + ')"></span>' + m.n2 + " " + m.f(v2) + "</i>"; } }
 		h += "<i>" + W.sym(q.sym).text + "</i>"; $("wx-read").innerHTML = h;
 		var x = G.X(t).toFixed(1); c.innerHTML = '<path d="M' + x + " " + G.T + "V" + G.y0 + '" style="stroke:var(--wx-fg)" stroke-width="1"/>' + (v == null || m.bars ? "" : '<circle cx="' + x + '" cy="' + G.Y(m.v(v)).toFixed(1) + '" r="5" style="fill:' + G.col + ';stroke:var(--wx-bg)" stroke-width="2"/>');
@@ -732,7 +772,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESGallery
 		var R = span(), k0 = "", now = Date.now(), L = M.st.filter(function (x) { return x.t + x.hrs * HR > R[0] && x.t < R[1] && x.hrs; });
 		$("wx-hours").innerHTML = L.map(function (x) {
 			var p = P(x.t), k = W.dayKey(p), sep = k !== k0 && k0 ? '<span class="wx-hd">' + WD[p.wd] + "</span>" : ""; k0 = k;
-			return sep + '<button type="button" class="wx-h" data-t="' + x.t + '"><small>' + (x.t <= now && x.t + x.hrs * HR > now ? "Now" : clock(x.t)) + "</small>" + W.icon(x.sym, 34) + "<b>" + dg(x.temp) + "</b><em>" + (x.mm >= 0.05 ? esc(F.rain(x.mm, U)) : "") + "</em><small>" + arrow(x.dir) + " " + (U.wind === "bft" ? W.bft(x.wind) : Math.round(F.windN(x.wind, U))) + "</small></button>";
+			return sep + '<button type="button" class="wx-h" data-t="' + x.t + '"><small>' + (x.t <= now && x.t + x.hrs * HR > now ? "Now" : clock(x.t)) + "</small>" + W.icon(x.sym, 34) + "<b>" + dg(x.temp) + "</b><em>" + (x.mm >= 0.05 ? esc(F.rain(x.mm, U)) : "") + "</em>" + (M.hasPop ? '<em class="wx-pc" title="Chance of rain or snow">' + (x.pop >= 5 ? W.popText(x.pop, x.popq) : "") + "</em>" : "") + "<small>" + arrow(x.dir) + " " + (U.wind === "bft" ? W.bft(x.wind) : Math.round(F.windN(x.wind, U))) + "</small></button>";
 		}).join(""); $("wx-hours").scrollLeft = 0;
 	}
 	function paintDays() {
@@ -741,12 +781,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESGallery
 		if (across) {
 			B.innerHTML = D.map(function (d) {
 				var a = (d.lo - lo) / W_ * 100, b = (d.hi - lo) / W_ * 100;
-				return '<button type="button" class="wx-dc" data-d="' + d.key + '" aria-pressed="' + (day === d.key) + '"><b>' + dayName(d) + "</b><small>" + d.d + " " + MO[d.mo - 1] + "</small>" + W.icon(d.sym, 40) + '<span class="wx-hi">' + dg(d.hi) + '</span><span class="wx-vbar"><i style="bottom:' + a.toFixed(1) + "%;height:max(8px," + (b - a).toFixed(1) + '%)"></i></span><span class="wx-lo">' + dg(d.lo) + '</span><span class="wx-dr">' + (d.mm >= 0.1 ? "<b>" + esc(F.rain(d.mm, U)) + "</b>" : "dry") + "<br>" + F.wind(d.wind, U) + "</span></button>";
+				return '<button type="button" class="wx-dc" data-d="' + d.key + '" aria-pressed="' + (day === d.key) + '"><b>' + dayName(d) + "</b><small>" + d.d + " " + MO[d.mo - 1] + "</small>" + W.icon(d.sym, 40) + '<span class="wx-hi">' + dg(d.hi) + '</span><span class="wx-vbar"><i style="bottom:' + a.toFixed(1) + "%;height:max(8px," + (b - a).toFixed(1) + '%)"></i></span><span class="wx-lo">' + dg(d.lo) + '</span><span class="wx-dr">' + (d.mm >= 0.1 ? "<b>" + esc(F.rain(d.mm, U)) + "</b>" : "dry") + (d.pop != null && (d.mm >= 0.1 || d.pop >= 5) ? ' <b class="wx-pc" title="Chance of rain or snow">' + W.popText(d.pop, d.popq) + "</b>" : "") + "<br>" + F.wind(d.wind, U) + "</span></button>";
 			}).join(""); B.scrollLeft = keepX; return;
 		}
 		B.innerHTML = D.map(function (d) {
 			var a = (d.lo - lo) / W_ * 100, b = (d.hi - lo) / W_ * 100;
-			return '<button type="button" class="wx-d" data-d="' + d.key + '" aria-pressed="' + (day === d.key) + '"><span>' + dayName(d) + "<small>" + d.d + " " + MO[d.mo - 1] + "</small></span>" + W.icon(d.sym, 40) + '<span class="wx-lo">' + dg(d.lo) + '</span><span class="wx-bar"><i style="left:' + a.toFixed(1) + "%;width:max(8px," + (b - a).toFixed(1) + '%)"></i></span><span class="wx-hi">' + dg(d.hi) + '</span><span class="wx-dr">' + (d.mm >= 0.1 ? "<b>" + esc(F.rain(d.mm, U)) + "</b>" : "dry") + "<br>" + F.wind(d.wind, U) + "</span></button>";
+			return '<button type="button" class="wx-d" data-d="' + d.key + '" aria-pressed="' + (day === d.key) + '"><span>' + dayName(d) + "<small>" + d.d + " " + MO[d.mo - 1] + "</small></span>" + W.icon(d.sym, 40) + '<span class="wx-lo">' + dg(d.lo) + '</span><span class="wx-bar"><i style="left:' + a.toFixed(1) + "%;width:max(8px," + (b - a).toFixed(1) + '%)"></i></span><span class="wx-hi">' + dg(d.hi) + '</span><span class="wx-dr">' + (d.mm >= 0.1 ? "<b>" + esc(F.rain(d.mm, U)) + "</b>" : "dry") + (d.pop != null && (d.mm >= 0.1 || d.pop >= 5) ? ' <b class="wx-pc" title="Chance of rain or snow">' + W.popText(d.pop, d.popq) + "</b>" : "") + "<br>" + F.wind(d.wind, U) + "</span></button>";
 		}).join("");
 	}
 	function paintTable() {
@@ -754,13 +794,13 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MESGallery
 		if (lay("tbl") === "across") {
 			var H = M.st.filter(function (x) { return x.t + x.hrs * HR > now; }), k0 = "", rows = [
 				["Weather", function (x) { return W.icon(x.sym, 30) + "<small>" + W.sym(x.sym).text + "</small>"; }], ["Temp.", function (x) { return "<b>" + dg(x.temp) + "</b>"; }], ["Feels", function (x) { return dg(x.feel); }],
-				["Rain", function (x) { return x.mm == null ? "–" : esc(F.rain(x.mm, U)) + (x.hrs > 1 ? "<small>in " + x.hrs + " h</small>" : ""); }], ["Wind", function (x) { return F.wind(x.wind, U) + "<small>" + W.compass(x.dir) + "</small>"; }], ["Humidity", function (x) { return Math.round(x.hum) + "%"; }],
-				["Cloud", function (x) { return Math.round(x.cloud) + "%"; }], ["Pressure", function (x) { return F.pres(x.pres, U); }], ["UV", function (x) { return x.uv == null ? "–" : Math.round(x.uv); }]];
+				["Rain", function (x) { return x.mm == null ? "–" : esc(F.rain(x.mm, U)) + (x.hrs > 1 ? "<small>in " + x.hrs + " h</small>" : ""); }]].concat(M.hasPop ? [["Chance", function (x) { return W.popText(x.pop, x.popq) || "–"; }]] : [], [ ["Wind", function (x) { return F.wind(x.wind, U) + "<small>" + W.compass(x.dir) + "</small>"; }], ["Humidity", function (x) { return Math.round(x.hum) + "%"; }],
+				["Cloud", function (x) { return Math.round(x.cloud) + "%"; }], ["Pressure", function (x) { return F.pres(x.pres, U); }], ["UV", function (x) { return x.uv == null ? "–" : Math.round(x.uv); }]]);
 			$("wx-tblbox").innerHTML = '<table class="tu-table wx-ta"><thead><tr><th scope="col">Time</th>' + H.map(function (x) { var p = P(x.t), k = W.dayKey(p), nw = k !== k0; k0 = k; return '<th scope="col"' + (nw ? ' class="is-new"' : "") + ">" + WD[p.wd] + "<br>" + clock(x.t) + "</th>"; }).join("") + "</tr></thead><tbody>" +
 				rows.map(function (r) { var q = ""; return '<tr><th scope="row">' + r[0] + "</th>" + H.map(function (x) { var k = W.dayKey(P(x.t)), nw = k !== q; q = k; return "<td" + (nw ? ' class="is-new"' : "") + ">" + r[1](x) + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table>"; return;
 		}
-		$("wx-tblbox").innerHTML = '<table class="tu-table"><thead><tr><th scope="col">Time</th><th scope="col">Weather</th><th scope="col">Temp.</th><th scope="col">Feels</th><th scope="col">Rain</th><th scope="col">Wind</th><th scope="col">Humidity</th><th scope="col">Cloud</th><th scope="col">Pressure</th><th scope="col">UV</th></tr></thead><tbody>' +
-			M.st.filter(function (x) { return x.t + x.hrs * HR > now; }).map(function (x) { var p = P(x.t); return "<tr><td>" + WD[p.wd] + " " + clock(x.t) + "</td><td>" + W.sym(x.sym).text + "</td><td>" + F.deg(x.temp, U) + "</td><td>" + F.deg(x.feel, U) + "</td><td>" + (x.mm == null ? "–" : esc(F.rain(x.mm, U))) + (x.hrs > 1 ? " in " + x.hrs + " h" : "") + "</td><td>" + F.wind(x.wind, U) + " " + W.compass(x.dir) + "</td><td>" + Math.round(x.hum) + "%</td><td>" + Math.round(x.cloud) + "%</td><td>" + F.pres(x.pres, U) + "</td><td>" + (x.uv == null ? "–" : Math.round(x.uv)) + "</td></tr>"; }).join("") + "</tbody></table>";
+		$("wx-tblbox").innerHTML = '<table class="tu-table"><thead><tr><th scope="col">Time</th><th scope="col">Weather</th><th scope="col">Temp.</th><th scope="col">Feels</th><th scope="col">Rain</th>' + (M.hasPop ? '<th scope="col">Chance</th>' : "") + '<th scope="col">Wind</th><th scope="col">Humidity</th><th scope="col">Cloud</th><th scope="col">Pressure</th><th scope="col">UV</th></tr></thead><tbody>' +
+			M.st.filter(function (x) { return x.t + x.hrs * HR > now; }).map(function (x) { var p = P(x.t); return "<tr><td>" + WD[p.wd] + " " + clock(x.t) + "</td><td>" + W.sym(x.sym).text + "</td><td>" + F.deg(x.temp, U) + "</td><td>" + F.deg(x.feel, U) + "</td><td>" + (x.mm == null ? "–" : esc(F.rain(x.mm, U))) + (x.hrs > 1 ? " in " + x.hrs + " h" : "") + "</td>" + (M.hasPop ? "<td>" + (W.popText(x.pop, x.popq) || "–") + "</td>" : "") + "<td>" + F.wind(x.wind, U) + " " + W.compass(x.dir) + "</td><td>" + Math.round(x.hum) + "%</td><td>" + Math.round(x.cloud) + "%</td><td>" + F.pres(x.pres, U) + "</td><td>" + (x.uv == null ? "–" : Math.round(x.uv)) + "</td></tr>"; }).join("") + "</tbody></table>";
 	}
 	/* rows or across: the days (until picked: across when there is room) and the hourly table */
 	var LAYS = { down: "☰ Down", across: "▥ Across" };

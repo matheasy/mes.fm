@@ -87,6 +87,8 @@
 	#wx .wx-bar {position:relative;height:8px;border-radius:4px;background:var(--wx-soft);border:1px solid var(--wx-line);}
 	#wx .wx-bar i {position:absolute;top:-1px;bottom:-1px;border-radius:4px;background:var(--wx-temp);}
 	#wx .wx-dr {font-size:0.86em;line-height:1.3;text-align:right;}
+	#wx .wx-h em.wx-pc {font-size:0.86em;font-weight:700;}
+	#wx .wx-dr b.wx-pc {font-weight:400;}
 	#wx .wx-dr b {color:var(--wx-rain);font-weight:700;}
 	#wx .wx-sun {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0.3em 0.8em;margin-top:0.4em;}
 	#wx .wx-sun span {display:block;font-size:0.82em;color:var(--wx-mut);}

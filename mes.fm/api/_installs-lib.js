@@ -389,5 +389,8 @@
     return out;
   };
 
+  // running numbers -> what each day added (null where the day or the one before it is not known)
+  I.perDay = function (vals) { return vals.map(function (v, i) { return v == null || !i || vals[i - 1] == null ? null : v - vals[i - 1]; }); };
+
   if (typeof module !== 'undefined' && module.exports) module.exports = I; else root.MESInst = I;
 })(this);
