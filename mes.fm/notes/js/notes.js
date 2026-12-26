@@ -1153,7 +1153,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MC;
 	};
 
 	/* ---------- two copies of one page (two tabs, two browsers) ---------- */
-	N.cleanHtml = function (h) { return String(h || "").replace(/\u200B/g, "").replace(/<img\b[^>]*>/gi, function (t) { return /\bdata-key=/.test(t) ? t.replace(/\ssrc="blob:[^"]*"/, "") : t; }); };
+	N.cleanHtml = function (h) { return String(h || "").replace(/\u200B/g, "").replace(/<img\b[^>]*>/gi, function (t) { return /\bdata-key=/.test(t) ? t.replace(/\ssrc="blob:[^"]*"/, "") : t; })
+		/* an equation: only its LaTeX is kept, not the drawing */
+		.replace(/<span\b[^>]*\bdata-tex="([^"]*)"[^>]*>[\s\S]*?<\/span>/gi, function (m, t) { return '<span class="nt-eq" contenteditable="false" data-tex="' + t + '">' + t.replace(/&quot;/g, '"') + "</span>"; }); };
 	N.itemSig = function (o) {
 		if (o.p) { var h = hash(2166136261, o.k + o.c + o.s), p = o.p; for (var i = 0; i < p.length; i++) h = Math.imul(h ^ Math.round(p[i] * 100), 16777619); return "s" + p.length + ":" + (h >>> 0); }
 		var k = Object.keys(o).filter(function (x) { return x[0] !== "_"; }).sort(), t = k.map(function (x) { return x + "=" + o[x]; }).join("\u0001"); return "b" + t.length + ":" + hash(2166136261, t) + ":" + hash(5381, t);
@@ -2858,7 +2860,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		function getSync() { return syncU ? Promise.resolve(syncU) : api.kvGet("cloudsync").then(function (x) { return (syncU = x || {}); }, function () { return (syncU = {}); }); }
 		function setSync(us) { syncU = us; clearTimeout(uT); uT = setTimeout(function () { api.kvPut("cloudsync", syncU).catch(function () { }); }, 300); }
 		function mergeIn(u8, label, sync) {
-			var both = [], n = 0, o;
+			var both = [], n = 0, o, had = {}; api.lib().books.forEach(function (b) { had[b.id] = 1; });
 			return api.flushAll().then(getSync).then(function (su) {
 				var here = {}; api.lib().pages.concat(api.lib().trash).forEach(function (p) { here[p.id] = p.u; });
 				o = readBackup(u8, function (id, u) { return !(sync && su[id] === u && here[id] != null); });
@@ -2883,7 +2885,13 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 					if (sync) setSync(o.us);
 					if (o.versions && api.history) api.history.addFile(o.versions, function (k) { return o.verData[k]; });
 					if (ch) { api.touchLibQuiet(); api.repaintLib(); }
-					if (label) api.toast(label);
+					/* a file that was opened: its notebook is shown (the new one; else the one with its latest page) */
+					if (label) {
+						var bs = api.lib().books.filter(function (b) { return N.find(o.lib.books, b.id); }), nw = bs.filter(function (b) { return !had[b.id]; })[0];
+						if (!nw && !bs.some(function (b) { return b.id === api.cur.book; })) { var lp = o.lib.pages.slice().sort(function (a, b) { return b.u - a.u; })[0], ls = lp && N.find(api.lib().secs, lp.sec); nw = ls && N.find(api.lib().books, ls.book) || bs[0]; }
+						if (nw) api.openBook(nw.id);
+						api.toast(label);
+					}
 					else if (both.length) { var m = N.find(api.lib().pages, both[0]); api.toast("“" + N.untitled(m) + "” was changed in two places. The newer one is shown; the other is in 🕘 Versions."); }
 					return o;
 				});
@@ -3518,7 +3526,10 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	$("nt-plist").addEventListener("click", function (e) { var b = e.target.closest(".nt-pg"); if (b) { if (results) { var p = N.find(L.pages, b.dataset.id); if (p && p.sec !== cur.sec) { var s = N.find(L.secs, p.sec); if (s && s.book !== cur.book) { cur.book = s.book; paintBook(); } cur.sec = p.sec; paintSecs(); } } openPage(b.dataset.id, results ? $("nt-q").value : ""); if (narrow()) setPanes(false); } });
 	$("nt-plist").addEventListener("contextmenu", function (e) {
 		var b = e.target.closest(".nt-pg"); if (!b || results) return; e.preventDefault(); var id = b.dataset.id, p = N.find(L.pages, id), s = N.find(L.secs, p.sec);
-		var items = [{ t: "⧉ Duplicate page", f: function () { dupPage(id); } }];
+		var items = [];
+		if (window.MESDesk) items.push({ t: "🗗 Open in a new window", f: function () { openIn(id, "win"); } });
+		else if (!window.MESAPP) items.push({ t: "↗ Open in a new tab", f: function () { openIn(id, "tab"); } }, { t: "🗗 Open in a new window", f: function () { openIn(id, "win"); } });
+		items.push({ t: "⧉ Duplicate page", f: function () { dupPage(id); } });
 		items.push({ t: "🕘 Versions of this page", f: function () { if (api.history) api.history.open("ver", { page: id }); } });
 		if (p.lv < 2) items.push({ t: "→ Make subpage", f: function () { p.lv++; p.u = now(); touchLib(); paintPages(); } });
 		if (p.lv > 0) items.push({ t: "← Promote", f: function () { p.lv--; p.u = now(); touchLib(); paintPages(); } });
@@ -3527,6 +3538,15 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		items.push({ t: "🗑 Delete page", danger: true, f: function () { delPage(id); } });
 		menuAt({ getBoundingClientRect: function () { return { left: e.clientX, bottom: e.clientY, top: e.clientY }; } }, items);
 	});
+	/* a second page next to this one: tabs and windows stay in step (flushPage / pullPage) */
+	function openIn(id, how) {
+		Promise.resolve(flushAll()).then(function () { if (window.MESDesk) MESDesk.call("newPage", id).catch(function (e) { toast(e.message || String(e)); }); });
+		if (window.MESDesk) return;
+		var u = location.pathname + "?page=" + encodeURIComponent(id), w = how === "win" ? window.open(u, "_blank", "popup=yes,width=" + Math.round(Math.min(1100, screen.availWidth * 0.6)) + ",height=" + Math.round(screen.availHeight * 0.85)) : window.open(u, "_blank"); if (!w) toast("The browser blocked the new window. Allow pop-ups for mes.fm and try again.");
+	}
+	/* Ctrl / Cmd + click or a middle click on a page, as on any link */
+	$("nt-plist").addEventListener("auxclick", function (e) { var b = e.target.closest(".nt-pg"); if (b && e.button === 1 && !window.MESAPP) { e.preventDefault(); openIn(b.dataset.id, "tab"); } });
+	$("nt-plist").addEventListener("click", function (e) { var b = e.target.closest(".nt-pg"); if (b && (e.ctrlKey || e.metaKey) && !window.MESAPP) { e.stopImmediatePropagation(); e.preventDefault(); openIn(b.dataset.id, "tab"); } }, true);
 	$("nt-addpage").onclick = function () { newPage(); };
 	function newPage(title, after) {
 		if (!cur.sec) return null;
@@ -3616,7 +3636,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		var corner = b.t === "text" ? '<div class="nt-bw" data-h="w"></div>' : '<div class="nt-bc" data-h="c"></div>';
 		return '<div class="nt-bh"><span class="nt-mv" data-h="m" title="Drag to move">⠿ ' + label + '</span>' + (b.t === "embed" ? '<button type="button" data-a="open" title="Open the link">↗</button>' : "") + (b.t === "math" ? '<button type="button" data-a="edit" title="Edit">✎</button><button type="button" data-a="latex" title="Open in MES LaTeX Render">TeX ↗</button>' : "") + (b.t === "img" ? '<button type="button" data-a="pedit" title="Crop, rotate, straighten, draw or white-out">✎ Edit</button><button type="button" data-a="ocr" title="Copy the words in this picture into a text box">Copy text</button><button type="button" data-a="photo" title="Open in the MES Photo Editor (layers, effects)">Photo Editor ↗</button><button type="button" data-a="more" title="Size, copy, save and more (also: right-click the picture)">⋯</button>' : "") + '<button type="button" data-a="del" title="Delete">✕</button></div>' + inner + corner;
 	}
-	function placeBlock(el, b) { el.style.left = b.x + "px"; el.style.top = b.y + "px"; el.style.width = b.w + "px"; el.style.height = b.t === "text" ? "" : (b.h || Math.round(b.w * 0.5625)) + "px"; }
+	function placeBlock(el, b) { el.style.left = b.x + "px"; el.style.top = b.y + "px"; el.style.width = b.w + "px"; el.style.height = b.t === "text" || (b.t === "math" && !b.h) ? "" : (b.h || Math.round(b.w * 0.5625)) + "px"; }
 	/* a text box's html is kept as the browser writes it back (N.cleanHtml), so only looking at a page never counts as a change */
 	function mountBlock(b) {
 		var el = document.createElement("div"); el.className = "nt-blk nt-t-" + b.t; el.dataset.id = b.id; el.innerHTML = blockHtml(b); placeBlock(el, b);
@@ -3624,7 +3644,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		if (b.t === "img") { var im = el.querySelector("img"); if (b.key) blobUrl(b.key).then(function (u) { if (u) im.src = u; }); else if (b.src) im.src = b.src; }
 		if (b.t === "video" && b.key) blobUrl(b.key).then(function (u) { if (u) el.querySelector("video").src = u + "#t=0.001"; }); /* the time: iPhones show no picture before Play without it */
 		if (b.t === "math") typeset(el.querySelector(".nt-math"), b.tex);
-		if (b.t === "text") { inlinePics(el); var tx0 = el.querySelector(".nt-tx"); if (tx0) { cleanStyles(tx0); b.html = N.cleanHtml(tx0.innerHTML); loadUsedFonts(tx0); } }
+		if (b.t === "text") { inlinePics(el); var tx0 = el.querySelector(".nt-tx"); if (tx0) { cleanStyles(tx0); drawEqs(tx0); b.html = N.cleanHtml(tx0.innerHTML); loadUsedFonts(tx0); } }
 		return el;
 	}
 	/* pictures inside a text box keep their file in the blob store (data-key); blob: links die with the tab */
@@ -3863,7 +3883,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	window.addEventListener("resize", placePenopt); window.addEventListener("scroll", placePenopt, { passive: true });
 	$("nt-bar").addEventListener("scroll", function () { placePenopt(); root.querySelectorAll(".nt-dd > .nt-menu").forEach(function (m) { if (!m.hidden) fitMenu(m, m.parentNode.querySelector("button")); }); }, { passive: true });
 	if (window.ResizeObserver) new ResizeObserver(placePenopt).observe($("nt-bar"));
-	function setTool(t, pen) { autoPen = false; barrelPrev = null; if (pen != null) ui.pen = pen; ui.tool = t; if (t !== "lasso") { sel = null; paintSel(); } saveUi(); paintTools(); if (INK[t] && !(lastDev === "mouse" && devTool("mouse") === "type") && document.activeElement && document.activeElement.isContentEditable) document.activeElement.blur(); }
+	function setTool(t, pen) { if (tapErase && t !== "eraser") { clearTimeout(tapErase.t); tapErase = null; } autoPen = false; barrelPrev = null; if (pen != null) ui.pen = pen; ui.tool = t; if (t !== "lasso") { sel = null; paintSel(); } saveUi(); paintTools(); if (INK[t] && !(lastDev === "mouse" && devTool("mouse") === "type") && document.activeElement && document.activeElement.isContentEditable) document.activeElement.blur(); }
 	root.querySelector(".nt-tools").addEventListener("click", function (e) {
 		var b = e.target.closest("button"); if (!b) return;
 		if (b.dataset.tool === "eraser" && ui.tool === "eraser") { ui.popt = ui.popt === false; $("nt-o-popt").checked = ui.popt; saveUi(); paintTools(); } /* again = show / hide its size */
@@ -3986,7 +4006,8 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		/* the text box being typed in is left to the pen too, so a tap there puts the cursor in the text */
 		if (e.pointerType === "pen" && !barrel && !spaceHand && !INK[tool] && ui.autopen !== false && !e.target.closest(".nt-bh, [data-h], button, a, iframe, video, input, select, textarea, label, [contenteditable]:focus, .nt-tx:focus-within")) { setTool("pen", ui.pens[ui.pen] ? ui.pen : 0); tool = "pen"; autoPen = true; }
 		if (isEraserEnd(e)) tool = "eraser";
-		if (e.pointerType === "pen" && INK[tool] && document.activeElement && document.activeElement.isContentEditable && root.contains(document.activeElement)) document.activeElement.blur();
+		/* a box, the title or a video that still has the keyboard would swallow the pen button's key: let go of it */
+		var ae = document.activeElement; if (e.pointerType === "pen" && INK[tool] && ae && ae !== document.body && root.contains(ae) && (ae.isContentEditable || /^(INPUT|TEXTAREA|SELECT|IFRAME)$/.test(ae.tagName))) { ae.blur(); if (ae.tagName === "IFRAME") window.focus(); }
 		if (holdKey) holdKey.used = true;
 		var touch = e.pointerType === "touch", touchNoDraw = touch && (!ui.finger || now() - penSeen < 3000);
 		/* a finger moves the page: in the pen tools (unless "Draw with a finger"), and in Type mode while the pen is near the screen,
@@ -4020,6 +4041,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		/* a Huion on a Mac sends the pen's side button as a mouse right-click, but the path drawn while it is held comes as pen moves
 		   (another pointer, buttons = 2): those moves belong to the lasso the right-click started */
 		if (!live || (e.pointerId !== live.id && !(live.rb && (e.buttons & 2)))) return;
+		if (isEraserEnd(e) && (live.tool === "pen" || live.tool === "laser")) toErase();   /* the pen reports its eraser button only once it moves */
 		var r = pg.getBoundingClientRect(); /* once per move, before anything is written */
 		var evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e]; if (!evs.length) evs = [e];
 		/* the eraser checks the whole path between two pen samples, so a quick swipe can't jump over a line */
@@ -4054,6 +4076,8 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		f.x += (x - f.x) * a; f.y += (y - f.y) * a; f.pr += (pr - f.pr) * 0.3;
 		l.s.p.push(f.x, f.y, f.pr);
 	}
+	/* the line being written turns into erasing (and is taken away itself) */
+	function toErase() { var id = live.id, pen = live.pen; live = null; drawLive(); snap(); live = { tool: "eraser", id: id, pen: pen, hit: 0 }; if (holdKey) holdKey.used = true; }
 	function endPointer(e) {
 		delete pointers[e.pointerId];
 		if (e.pointerType === "pen") penDown = now();
@@ -4062,7 +4086,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		if (!live || e.pointerId !== live.id) return;
 		if (pinch && e.pointerType === "touch") { live = null; drawLive(); return; }
 		var l = live; live = null;
-		if (l.tool === "eraser") { if (!l.hit) dropSnap(); else touchPage(true); return; }
+		if (l.tool === "eraser") { if (tapErase) tapErase.arm(); if (!l.hit) dropSnap(); else touchPage(true); return; }
 		if (l.tool === "move") { if (!l.moved) dropSnap(); else touchPage(true); placeSelbar(); return; }
 		if (l.tool === "scale") { if (!l.moved) dropSnap(); else { layout(); drawInkNow(); touchPage(true); } placeSelbar(); return; }
 		if (l.tool === "lasso") { drawLive(); var pick = N.lassoPick(page, l.p, heights()); sel = pick.ink.length || pick.blocks.length ? pick : null; paintSel(); return; }
@@ -4233,6 +4257,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 				if (n.nodeType !== 1) return;
 				var tag = n.tagName;
 				if (/^(SCRIPT|STYLE|IFRAME|OBJECT|EMBED|TITLE|META|LINK|SVG|MATH|NOSCRIPT|TEMPLATE|BUTTON|INPUT|SELECT|TEXTAREA|FORM)$/.test(tag)) return;
+				if (tag === "SPAN" && n.getAttribute("data-tex")) { var eq = document.createElement("span"); eq.className = "nt-eq"; eq.setAttribute("contenteditable", "false"); eq.setAttribute("data-tex", n.getAttribute("data-tex").slice(0, 5000)); eq.textContent = eq.getAttribute("data-tex"); dst.appendChild(eq); return; }
 				if (!OK[tag]) { walk(n, dst); return; }
 				var el = document.createElement(tag === "FONT" ? "span" : tag === "STRIKE" ? "s" : tag.toLowerCase());
 				if (tag === "A") { var h = n.getAttribute("href") || ""; if (/^#[\w-]{1,80}$/.test(h)) el.setAttribute("href", h); else if (/^(https?:|mailto:)/i.test(h)) { el.setAttribute("href", h); el.setAttribute("target", "_blank"); el.setAttribute("rel", "noopener"); } }
@@ -4424,7 +4449,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		var tx = e.target.closest(".nt-tx"); if (!tx) return;
 		var cd = e.clipboardData, files = cd && Array.prototype.filter.call(cd.files || [], function (f) { return /^image\//.test(f.type); });
 		if (files && files.length) { e.preventDefault(); picsIn(tx, files); return; }
-		var h = cd && cd.getData("text/html"); if (h) { e.preventDefault(); document.execCommand("insertHTML", false, sanitize(h.replace(/^[\s\S]*<!--StartFragment-->|<!--EndFragment-->[\s\S]*$/g, ""))); fixInline(tx); }
+		var h = cd && cd.getData("text/html"); if (h) { e.preventDefault(); document.execCommand("insertHTML", false, sanitize(h.replace(/^[\s\S]*<!--StartFragment-->|<!--EndFragment-->[\s\S]*$/g, ""))); fixInline(tx); drawEqs(tx); }
 	});
 	/* a picture pasted while typing goes in the text, at the cursor, as wide as the text box at most (it can be taken out again: right-click it) */
 	function picsIn(tx, files, at) {
@@ -4441,7 +4466,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	/* Insert > Picture takes the cursor away (menu, file window): where it was in a text box, until something else on the page is clicked */
 	var txSpot = null;
 	document.addEventListener("selectionchange", function () { var a = editing(), r = a && caretRange(); if (r && a.contains(r.startContainer)) txSpot = { tx: a, r: r.cloneRange() }; });
-	document.addEventListener("pointerdown", function (e) { if (txSpot && !e.target.closest(".nt-tx, #nt-insbtn, #nt-insmenu")) txSpot = null; }, true);
+	document.addEventListener("pointerdown", function (e) { if (txSpot && !e.target.closest(".nt-tx, #nt-insbtn, #nt-insmenu, #nt-mathp, .mcs")) txSpot = null; }, true);
 	function linkify(tx) {
 		var w = document.createTreeWalker(tx, NodeFilter.SHOW_TEXT), list = [], n;
 		while ((n = w.nextNode())) if (!n.parentNode.closest("a") && /https?:\/\/[^\s<]+/.test(n.nodeValue)) list.push(n);
@@ -4548,7 +4573,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 			toast("Copied the words into a text box under " + (t.inline ? "this one" : "the picture") + ". Check them: picture reading can make mistakes.");
 		}).catch(function (e) { toast("Could not read the picture: " + (e.message || e)); });
 	}
-	blocksEl.addEventListener("dblclick", function (e) { var m = e.target.closest(".nt-math"); if (m) editMath(N.find(page.blocks, m.closest(".nt-blk").dataset.id)); });
+	blocksEl.addEventListener("dblclick", function (e) { var m = e.target.closest(".nt-math"); if (m) { editMath(N.find(page.blocks, m.closest(".nt-blk").dataset.id)); return; } var q = e.target.closest(".nt-eq"); if (q) { e.preventDefault(); editMath(null, q); } });
 	/* move / resize boxes */
 	blocksEl.addEventListener("pointerdown", function (e) {
 		/* a picture can be dragged by the picture itself with the mouse (a finger there scrolls, a pen writes) */
@@ -4949,7 +4974,8 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		var cd = e.clipboardData; if (!cd) return;
 		var files = Array.prototype.filter.call(cd.files || [], function (f) { return /^image\//.test(f.type); });
 		if (files.length) { e.preventDefault(); addImages(files); return; }
-		var t = (cd.getData("text/plain") || "").trim();
+		var t = (cd.getData("text/plain") || "").trim(), eqm = /data-tex="([^"]+)"/.exec(cd.getData("text/html") || "");
+		if (eqm && /^\$\$[\s\S]+\$\$$/.test(t)) { e.preventDefault(); var sp = spot(); addBlock({ t: "math", tex: t.slice(2, -2), x: sp.x, y: sp.y, w: 420 }, true); return; }
 		if (/^https?:\/\/\S+$/.test(t)) { e.preventDefault(); addLink(t); return; }
 		if (clip && !t) { e.preventDefault(); pasteClip(30); return; }
 		if (t) { e.preventDefault(); var s = spot(); var el = newTextAt({ x: s.x + 6, y: s.y + 12 }); document.execCommand("insertText", false, t); syncText(el); touchPage(true); }
@@ -4970,19 +4996,80 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		el.textContent = tex || "";
 		mathjax().then(function (MJ) { try { var n = MJ.tex2svg(tex || "", { display: true }); n.querySelectorAll("mjx-assistive-mml").forEach(function (x) { x.remove(); }); n.setAttribute("role", "img"); n.setAttribute("aria-label", tex || ""); el.innerHTML = ""; el.appendChild(n); layout(); } catch (e) { el.textContent = tex; } }).catch(function () { /* keep the TeX text */ });
 	}
-	var mathFor = null;
-	var CHIPS = [["Fraction", "\\frac{a}{b}"], ["Partial", "\\frac{\\partial f}{\\partial x}"], ["Integral", "\\int_a^b f(x)\\,dx"], ["Sum", "\\sum_{n=1}^{\\infty}"], ["Limit", "\\lim_{x \\to 0}"], ["Root", "\\sqrt{x}"], ["Vector", "\\vec{v}"], ["Matrix", "\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}"], ["Gradient", "\\nabla f"], ["Aligned", "\\begin{aligned} a &= b \\\\ &= c \\end{aligned}"]];
-	$("nt-mchips").innerHTML = CHIPS.map(function (c, i) { return '<button type="button" data-i="' + i + '">' + c[0] + "</button>"; }).join("");
-	$("nt-mchips").onclick = function (e) { var b = e.target.closest("button"); if (!b) return; var ta = $("nt-mtex"), t = CHIPS[+b.dataset.i][1], a = ta.selectionStart; ta.value = ta.value.slice(0, a) + t + ta.value.slice(ta.selectionEnd); ta.focus(); ta.selectionStart = ta.selectionEnd = a + t.length; prevMath(); };
-	function prevMath() { clearTimeout(prevMath.t); prevMath.t = setTimeout(function () { typeset($("nt-mprev"), $("nt-mtex").value); }, 200); }
+	/* equations inside a text box: <span class="nt-eq" data-tex="...">. The drawing is made here; only the LaTeX is stored (N.cleanHtml) */
+	function eqHtml(tex) { return '<span class="nt-eq" contenteditable="false" data-tex="' + esc(tex) + '">' + esc(tex) + "</span>"; }
+	function drawEqs(tx) {
+		tx.querySelectorAll(".nt-eq").forEach(function (q) {
+			var t = q.getAttribute("data-tex") || ""; if (q.__tex === t && q.querySelector("svg")) return; q.__tex = t; q.title = "Double-click to change this equation";
+			mathjax().then(function (MJ) { try { var n = MJ.tex2svg(t, { display: /\\(frac|sum|int|prod|lim|begin|oint|iint)/.test(t) }); n.querySelectorAll("mjx-assistive-mml").forEach(function (x) { x.remove(); }); n.removeAttribute("display"); q.innerHTML = ""; q.appendChild(n); layout(); } catch (e) { q.textContent = t; } }).catch(function () { /* the LaTeX stays readable */ });
+		});
+	}
+	function insertEq(tx, r, tex) {
+		if (!tx.isConnected) return false; snap(); tx.focus();
+		if (r && tx.contains(r.startContainer)) { var sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); }
+		capText(tx); document.execCommand("insertHTML", false, eqHtml(tex) + "&nbsp;"); drawEqs(tx); syncText(tx.closest(".nt-blk")); layout(); touchPage(true); return true;
+	}
+	/* the window: plain typing or LaTeX, picture buttons (main_js/math-keys.js), a photo, copy as a picture */
+	var mathFor = null, eqFor = null, MK = window.MESMath, mPlain = ui.mplain !== false;
+	function mTex() { var v = $("nt-mtex").value.trim(); return mPlain && MK ? MK.plain(v) : v; }
+	function paintMode() {
+		$("nt-mmode").querySelectorAll("button").forEach(function (b) { var on = (b.dataset.m === "plain") === mPlain; b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
+		$("nt-mtex").placeholder = mPlain ? "sqrt(x+1)/2   or   int from 0 to 1 x^2 dx   or   theta <= pi/2" : "\\frac{\\partial f}{\\partial x} = 2xy"; $("nt-mout").hidden = !mPlain;
+	}
+	function setMode(pl) { if (pl === mPlain) return; if (!pl) $("nt-mtex").value = mTex(); mPlain = pl; ui.mplain = pl; saveUi(); paintMode(); prevMath(); $("nt-mtex").focus(); }
+	$("nt-mmode").onclick = function (e) { var b = e.target.closest("button"); if (b) setMode(b.dataset.m === "plain"); };
+	function prevMath() { clearTimeout(prevMath.t); prevMath.t = setTimeout(function () { var t = mTex(); $("nt-mout").textContent = t ? "LaTeX: " + t : ""; if (t) typeset($("nt-mprev"), t); else $("nt-mprev").innerHTML = '<span class="nt-mhint">The equation shows here.</span>'; }, 200); }
+	if (MK) { MK.palette($("nt-mchips"), $("nt-mtex"), { plain: function () { return mPlain; }, changed: prevMath }); MK.tabs($("nt-mtex"), function () { return mPlain; }); }
 	$("nt-mtex").addEventListener("input", prevMath);
 	$("nt-mtex").addEventListener("keydown", function (e) { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $("nt-mok").click(); } });
-	function editMath(b) { mathFor = b; openPop("nt-mathp"); $("nt-mtex").value = b ? b.tex || "" : ""; $("nt-mok").textContent = b ? "Save" : "Insert"; $("nt-mtex").focus(); prevMath(); }
+	var mSpot = null;
+	function editMath(b, q) {
+		mathFor = b; eqFor = q || null; mSpot = !b && !q && txSpot && txSpot.tx.isConnected ? txSpot : null; var old = b ? b.tex || "" : q ? q.getAttribute("data-tex") : "";
+		if (old) mPlain = false; else mPlain = ui.mplain !== false;
+		sizeMath(); openPop("nt-mathp"); $("nt-mtex").value = old; paintMode(); $("nt-mok").textContent = old ? "Save" : "Insert"; $("nt-mocrs").textContent = ""; $("nt-mtex").focus(); prevMath();
+	}
 	$("nt-mok").onclick = function () {
-		var t = $("nt-mtex").value.trim(); closePop("nt-mathp"); if (!t) return;
-		if (mathFor) { snap(); mathFor.tex = t; var el = blockEl(mathFor.id); if (el) typeset(el.querySelector(".nt-math"), t); touchPage(true); }
-		else { var s = spot(); var el2 = addBlock({ t: "math", tex: t, x: s.x, y: s.y, w: 420 }, true); el2.style.height = ""; }
+		var t = mTex(); closePop("nt-mathp"); if (!t) return;
+		if (mathFor) { snap(); mathFor.tex = t; var el = blockEl(mathFor.id); if (el) typeset(el.querySelector(".nt-math"), t); touchPage(true); return; }
+		if (eqFor) { var tx = eqFor.closest(".nt-tx"); if (!tx) return; snap(); eqFor.setAttribute("data-tex", t); drawEqs(tx); syncText(tx.closest(".nt-blk")); touchPage(true); return; }
+		if (mSpot && insertEq(mSpot.tx, mSpot.r, t)) return;   /* where the cursor was in the text */
+		var s = spot(), b = { t: "math", tex: t, x: s.x, y: s.y, w: 420 }, el2 = addBlock(b, true);
+		/* the box is as wide as the equation, so there is no empty space around it */
+		mathjax().then(function () { setTimeout(function () { var svg = el2.querySelector("svg"); if (!svg || !el2.isConnected) return; var w = Math.ceil(svg.getBoundingClientRect().width / ui.z) + 24; if (w > 30 && w < 420) { b.w = Math.max(60, w); placeBlock(el2, b); layout(); touchPage(true); } }, 30); }).catch(function () { });
 	};
+	function svgOf(tex) { return mathjax().then(function (MJ) { return MJ.tex2svg(tex, { display: true }).querySelector("svg"); }); }
+	function copyEqPic(t) { if (!t || !MK) return; MK.copyPng(t, { svg: svgOf }).then(function (r) { toast(r === "copied" ? "Picture of the equation copied. Paste it anywhere." : "Saved as equation.png."); }, function (e) { toast(e.message || String(e)); }); }
+	/* pasted in a text box it becomes the equation again; pasted in another program it is the LaTeX */
+	function copyEq(t) {
+		if (!t) return; function put(e) { e.preventDefault(); e.stopImmediatePropagation(); e.clipboardData.setData("text/plain", "$$" + t + "$$"); e.clipboardData.setData("text/html", eqHtml(t)); }
+		document.addEventListener("copy", put, true); var ok = false; try { ok = document.execCommand("copy"); } catch (e) { /* ignore */ } document.removeEventListener("copy", put, true);
+		toast(ok ? "Equation copied. Click where you want it on a page and paste." : "The browser did not allow copying.");
+	}
+	$("nt-mcopy").onclick = function () { copyEq(mTex()); }; $("nt-mpic").onclick = function () { copyEqPic(mTex()); };
+	/* a photo or screenshot of a formula: read in the browser by the reader of /latex */
+	var ocrP = null;
+	function ocr() { return ocrP || (ocrP = new Promise(function (res, rej) { var s = document.createElement("script"); s.src = "/latex/js/latex-ocr.js?v=3"; s.onload = function () { if (window.MESLxOcr && MESLxOcr.reader) res(MESLxOcr.reader()); else rej(new Error("The formula reader did not start.")); }; s.onerror = function () { ocrP = null; rej(new Error("The formula reader did not load.")); }; document.head.appendChild(s); })); }
+	function readPic(f) {
+		if (!f || window.MESDesk || window.MESAPP) return; var st = $("nt-mocrs"); st.textContent = "Starting the formula reader…";
+		ocr().then(function (rd) { return rd(f, function (m) { st.textContent = m; }); }).then(function (tex) { mPlain = false; paintMode(); $("nt-mtex").value = tex; st.textContent = tex ? "Read from the picture. Check it: the reader can make mistakes." : "No formula was found in the picture."; prevMath(); }, function (e) { st.textContent = "Could not read the picture: " + (e && e.message || e); });
+	}
+	/* the programs and phone apps do not carry the reader (120 MB): there it is on the LaTeX page */
+	$("nt-mocr").onclick = function () { if (window.MESDesk || window.MESAPP) { window.open("https://mes.fm/latex", "_blank"); toast("The picture reader is on mes.fm/latex. Copy the LaTeX there and paste it here."); } else $("nt-fmath").click(); }; $("nt-fmath").onchange = function () { var f = this.files[0]; this.value = ""; readPic(f); };
+	$("nt-mathp").addEventListener("paste", function (e) { var f = e.clipboardData && Array.prototype.filter.call(e.clipboardData.files || [], function (x) { return /^image\//.test(x.type); })[0]; if (f) { e.preventDefault(); readPic(f); } });
+	/* drag its edges, like the recording window */
+	function sizeMath() { var p = $("nt-mathp"), R = root.getBoundingClientRect(); p.style.width = ui.mw ? Math.min(ui.mw, R.width - 20) + "px" : ""; p.style.height = ui.mh ? Math.min(ui.mh, R.height - 60) + "px" : ""; }
+	$("nt-mathp").querySelectorAll("[data-rz]").forEach(function (g) {
+		var m = g.dataset.rz, p = $("nt-mathp");
+		function size(w, h) { var R = root.getBoundingClientRect(); if (m !== "b") ui.mw = Math.round(Math.max(300, Math.min(R.width - 20, w))); if (m !== "l") ui.mh = Math.round(Math.max(260, Math.min(R.height - 60, h))); sizeMath(); }
+		g.addEventListener("pointerdown", function (e) {
+			e.preventDefault(); g.setPointerCapture(e.pointerId); var b = p.getBoundingClientRect(), x = e.clientX, y = e.clientY;
+			function mv(ev) { size(b.width + x - ev.clientX, b.height + ev.clientY - y); }
+			function up() { g.removeEventListener("pointermove", mv); g.removeEventListener("pointerup", up); g.removeEventListener("pointercancel", up); saveUi(); }
+			g.addEventListener("pointermove", mv); g.addEventListener("pointerup", up); g.addEventListener("pointercancel", up);
+		});
+		g.addEventListener("dblclick", function () { if (m !== "b") ui.mw = 0; if (m !== "l") ui.mh = 0; sizeMath(); saveUi(); });
+		g.addEventListener("keydown", function (e) { var d = { ArrowLeft: [30, 0], ArrowRight: [-30, 0], ArrowUp: [0, -30], ArrowDown: [0, 30] }[e.key]; if (!d) return; e.preventDefault(); e.stopPropagation(); size(p.offsetWidth + d[0], p.offsetHeight + d[1]); saveUi(); });
+	});
 
 	/* ---------- popups ---------- */
 	function openPop(id) { closeMenus(); root.querySelectorAll(".nt-pop").forEach(function (p) { if (p.id !== id) p.hidden = true; }); $(id).hidden = false; }
@@ -4990,6 +5077,14 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	root.querySelectorAll(".nt-pop [data-close]").forEach(function (b) { b.onclick = function () { b.closest(".nt-pop").hidden = true; }; });
 
 	/* ---------- view options ---------- */
+	function themeTxt() { $("nt-theme").textContent = document.body.classList.contains("dark-mode") ? "☀ Switch to light" : "🌙 Switch to dark"; }
+	$("nt-theme").onclick = function () { var b = document.getElementById("themeToggleBtn"); if (b) b.click(); else { var d = document.body.classList.toggle("dark-mode"); try { localStorage.setItem("theme", d ? "dark" : "light"); } catch (e) { /* ignore */ } } setTimeout(themeTxt, 60); };
+	themeTxt(); new MutationObserver(themeTxt).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+	if (window.MESCmd) window.MESCmd.add(root, {
+		btn: $("nt-findbtn"), before: closeMenus, toast: toast, busy: function () { return !!editing(); }, eg: "“eraser”, “equation”, “dark” or “backup”",
+		scan: [["#nt-tools", "Tool"], ["#nt-insmenu", "Insert"], ["#nt-fmt", "Text"], ["#nt-viewmenu", "View"], ["#nt-filemenu", "Open / Save"], ["#nt-recbtn", "Record"], ["#nt-panes", "View"], ["#nt-tocbtn", "View"], ["#nt-keysbtn", "Help"], ["#nt-helpbtn", "Help"], ["#nt-undo", "Edit"], ["#nt-redo", "Edit"], ["#nt-addsec", "Notebook"], ["#nt-addpage", "Notebook"], ["#nt-trashbtn", "Notebook"], ["#nt-bookbtn", "Notebook"]],
+		extra: function () { return [{ l: "Search the words in all notes", g: "Notebook", hay: "search find words all notes text", run: function () { if (!ui.panes) setPanes(true); $("nt-q").focus(); } }, { l: "Zoom to 100%", g: "View", hay: "zoom actual size reset 100", run: function () { zoomTo(1); } }]; }
+	});
 	function paintBg() { root.querySelectorAll("#nt-bgseg button").forEach(function (b) { b.classList.toggle("is-on", !!page && b.dataset.bg === page.bg); }); }
 	$("nt-bgseg").onclick = function (e) { var b = e.target.closest("button"); if (!b || !page) return; snap(); page.bg = b.dataset.bg; pg.className = "nt-page bg-" + page.bg; paintBg(); touchPage(true); };
 	[["nt-o-press", "press"], ["nt-o-autopen", "autopen"], ["nt-o-mdraw", "mdraw"], ["nt-o-calc", "calc"], ["nt-o-follow", "follow"], ["nt-o-popt", "popt"], ["nt-o-finger", "finger"], ["nt-o-cur", "cur"], ["nt-o-mcur", "mcur"], ["nt-o-light", "light"]].forEach(function (x) {
@@ -5247,7 +5342,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	/* ---------- keys ---------- */
 	document.addEventListener("keydown", function (e) {
 		if (!root.isConnected || !root.offsetParent && !root.classList.contains("mes-pfill")) return;
-		var t = e.target, typing = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)), mod = e.ctrlKey || e.metaKey;
+		var t = e.target, typing = t && (t.isContentEditable || /^(TEXTAREA|SELECT)$/.test(t.tagName) || t.tagName === "INPUT" && !/^(range|checkbox|radio|button|color|file)$/.test(t.type)), mod = e.ctrlKey || e.metaKey;
 		if (e.key === " " && !typing && !spaceHand && INK[ui.tool]) { spaceHand = true; e.preventDefault(); return; }
 		if (e.key === " " && spaceHand) { e.preventDefault(); return; }   /* held Space repeats: don't scroll the window */
 		// in a text box the browser undoes the typing; when it has nothing left, the page's own steps go on from there
@@ -5268,7 +5363,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		if (e.key === "Escape" && t && t.isContentEditable && t.closest(".nt-tx")) { e.preventDefault(); t.blur(); return; }
 		/* Huion / Wacom buttons send plain key presses (E = eraser while held). With a text box focused those used to type an "e"
 		   (or replace the selected words). While the pen is near the screen the eraser key is the pen button, not a letter. */
-		if (typing && !mod && !e.altKey && t.closest && t.closest(".nt-tx") && (root.classList.contains("nt-penhover") || now() - penSeen < 1200) && e.key.length === 1 && keyAction(e.key.toLowerCase()) === "eraser") { t.blur(); typing = false; }
+		if (typing && !mod && !e.altKey && t.closest && root.contains(t) && penNear() && !t.closest("#nt-mathp, .nt-ask") && e.key.length === 1 && keyAction(e.key.toLowerCase()) === "eraser") { t.blur(); typing = false; }
 		if (typing || mod || e.altKey) return;
 		if ((e.key === "Delete" || e.key === "Backspace") && sel) { e.preventDefault(); delSel(); return; }
 		if (e.key === "Escape") {
@@ -5284,19 +5379,30 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		if (keyWait) return;
 		var k = e.key.toLowerCase(), act = keyAction(k);
 		var before = { tool: ui.tool, pen: ui.pen };
-		if (act) { e.preventDefault(); if (e.repeat) return; KEY_RUN[act](); }
+		if (act) { e.preventDefault(); if (e.repeat && !(act === "eraser" && ui.tool !== "eraser" && penNear())) return; if (tapErase) { tapErase.keep(act); if (act === "eraser") { holdKey = { code: e.code || k, at: now(), back: tapErase.back, used: false }; if (live && (live.tool === "pen" || live.tool === "laser")) toErase(); return; } } KEY_RUN[act](); }
 		else if (/^[1-9]$/.test(k) && ui.pens[+k - 1]) { if (e.repeat) return; setTool("pen", +k - 1); }
 		/* a tool key held down is only for as long as it is held (like a pen's side button, which drivers such as Huion's
 		   often send as a key press: the eraser used to stay on after the button was let go). A quick tap still switches. */
 		if (ui.tool !== before.tool || ui.pen !== before.pen) holdKey = { code: e.code || k, at: now(), back: before, used: false };
 		/* a pen button sent as the E key can arrive a moment after the pen touched the glass: the line just started becomes erasing */
-		if (ui.tool === "eraser" && live && live.pen && (live.tool === "pen" || live.tool === "laser")) { var lid = live.id; live = null; drawLive(); snap(); live = { tool: "eraser", id: lid, pen: true, hit: 0 }; if (holdKey) holdKey.used = true; }
+		if (ui.tool === "eraser" && live && (live.tool === "pen" || live.tool === "laser")) toErase();
 	});
 	var holdKey = null;
+	function penNear() { return root.classList.contains("nt-penhover") || now() - penSeen < 1200 || !!(live && live.pen); }
+	/* Some pen drivers (Huion on a Mac) send the button as one instant key press, down and up together, however long it is held. Letting go
+	   that fast can't be a finger, so with the pen near the page the eraser then stays for the next touch and goes back to the pen shortly
+	   after the pen is lifted. */
+	var tapErase = null;
+	function eraseTap(back) {
+		var T = 0; clearTimeout(tapErase && tapErase.t);
+		function end() { if (live && live.tool === "eraser") { tapErase.arm(); return; } tapErase = null; if (ui.tool === "eraser") { if (back.tool === "pen") setTool("pen", back.pen); else setTool(back.tool); } }
+		tapErase = { back: back, t: 0, arm: function (ms) { clearTimeout(T); T = setTimeout(end, ms || 700); tapErase.t = T; }, keep: function (act) { clearTimeout(T); if (act !== "eraser") tapErase = null; } }; tapErase.arm(2500);
+	}
 	document.addEventListener("keyup", function (e) {
 		if (e.key === " ") spaceHand = false;
 		if (!holdKey || (e.code || e.key.toLowerCase()) !== holdKey.code) return;
 		var h = holdKey; holdKey = null;
+		if (ui.tool === "eraser" && now() - h.at < 45 && penNear() && h.back.tool !== "eraser") { eraseTap(h.back); return; }
 		/* the eraser key works only while held: a quick press of a pen button mapped to it (Huion) used to leave the eraser
 		   on. To keep the eraser on, click its button on the toolbar. */
 		if (h.used || now() - h.at > 350 || ui.tool === "eraser") { if (h.back.tool === "pen") setTool("pen", h.back.pen); else setTool(h.back.tool); }
@@ -5382,7 +5488,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		snap: snap, tell: tell, touchLibQuiet: function () { dirtyLib = true; clearTimeout(libTimer); libTimer = setTimeout(flushLib, 50); }, busy: function () { return !!live || now() - inkAt < 2500; }, pullPage: pullPage, repaintLib: repaintLib, now: now, strokeOn: strokeOn, blockHtml: blockHtml, placeBlock: placeBlock, blobUrl: blobUrl, typeset: typeset, menuAt: menuAt, changed: changed, paintPages: paintPages, renderPage: renderPage, localizeAll: localizeAll, onChange: function (f) { changeHooks.push(f); },
 		cloud: null, cloudDoc: function () { return null; }, cloudDirty: function () { return false; }
 	};
-	api.paper = paper; api.printPage = printPage; api.pageHtmlFile = pageHtmlFile; api.undo = undo; api.redo = redoIt; api.zoomTo = zoomTo; api.editing = editing;
+	api.paper = paper; api.openIn = openIn; api.editMath = editMath; api.eqHtml = eqHtml; api.printPage = printPage; api.pageHtmlFile = pageHtmlFile; api.undo = undo; api.redo = redoIt; api.zoomTo = zoomTo; api.editing = editing;
 	api.paintState = paintState;
 	api.keyName = function (k) { return N.keyName(k, keyMode()); }; paintKeyNames();
 	window.MESNotesApp = api;

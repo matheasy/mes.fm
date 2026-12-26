@@ -436,6 +436,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#nt.nt-nobar .nt-fmt :is([data-cmd="strikeThrough"], [data-cmd="superscript"], [data-cmd="subscript"], [data-cmd="removeFormat"]) {order:1;}
 	#nt.nt-nobar #nt-filebtn, #nt.nt-nobar .mcl-asw, #nt.nt-nobar .mcl-btn {order:2;}
 	#nt.nt-nobar :is(#nt-panes, #nt-tocbtn, .nt-zoom), #nt.nt-nobar .nt-bar > .nt-dd:has(#nt-viewbtn) {order:3;}
+	#nt.nt-nobar #nt-findbtn {order:3;}
 	#nt.nt-nobar :is(#nt-keysbtn, #nt-helpbtn, .mes-pbtns) {order:4;}
 	#nt.nt-nobar .mes-pbtns {flex-wrap:nowrap;}
 	#nt.nt-nobar #nt-tocbtn + .nt-sep {display:none;}
@@ -571,6 +572,13 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#nt .nt-card .nt-cico {font-size:1.6em;}
 	#nt .nt-math {font-size:20px; padding:6px 10px; overflow:auto; cursor:pointer; color:var(--nt-ink);}
 	#nt .nt-math svg {max-width:100%;}
+	#nt .nt-math mjx-container {margin:0 !important; display:block;}
+	#nt .nt-eq {display:inline-block; max-width:100%; vertical-align:middle; padding:0 2px; border-radius:3px; cursor:pointer; color:inherit; user-select:all; -webkit-user-select:all;} #nt .nt-eq:hover {outline:1px solid var(--nt-acc);}
+	#nt .nt-eq mjx-container {margin:0 !important; display:inline-block !important; color:inherit;} #nt .nt-eq svg {display:block; max-width:100%;}
+	#nt .nt-mathp {width:min(38em, calc(100% - 1.2em)); padding:0; overflow:hidden; display:flex; flex-direction:column;} #nt .nt-mathp[hidden] {display:none;}
+	#nt .nt-mscroll {overflow:auto; padding:0.8em 1em 1em; min-height:0; flex:1 1 auto;} #nt .nt-mtop {display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.5em; margin-bottom:0.5em;} #nt .nt-mtop .nt-seg {margin:0;}
+	#nt .nt-mathp {--mk-line:var(--nt-line); --mk-bg:var(--nt-side); --mk-ink:var(--nt-ink); --mk-acc:var(--nt-acc);} html body.dark-mode #nt .nt-mathp {--mk-on:#1a1326;} #nt .nt-mathp #nt-mocrs:empty {display:none;}
+	#nt .nt-mout {margin:0.4em 0 0; font:13px ui-monospace, Menlo, Consolas, monospace; color:var(--nt-muted); overflow-wrap:anywhere; user-select:text;} #nt .nt-mout:empty {display:none;} #nt .nt-mhint {color:var(--nt-muted); font-size:0.9em;}
 	#nt mjx-container, #nt mjx-container * {color:inherit;}
 	/* overlays */
 	#nt .nt-cursor {position:absolute; z-index:6; pointer-events:none; border-radius:50%; transform:translate(-50%,-50%); border:2px solid #fff; box-shadow:0 0 0 1px rgba(0,0,0,0.6), 0 0 6px rgba(0,0,0,0.35);}
@@ -661,8 +669,6 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#nt .nt-onbook > b {display:block; margin-bottom:0.2em;}
 	#nt .nt-onsec {display:flex; align-items:center; gap:0.5em; padding:0.2em 0 0.2em 0.6em; font-size:0.92em;}
 	#nt .nt-mtex {width:100%; box-sizing:border-box; font:15px ui-monospace, Menlo, Consolas, monospace; padding:0.5em; border:1px solid var(--nt-line); border-radius:0.4em; background:var(--nt-paper); color:var(--nt-ink);}
-	#nt .nt-mchips {display:flex; flex-wrap:wrap; gap:0.3em; margin:0.4em 0;}
-	#nt .nt-mchips button {border:1px solid var(--nt-line); background:var(--nt-side); color:var(--nt-ink); border-radius:0.35em; padding:0.2em 0.5em; font-size:0.85em; cursor:pointer;}
 	#nt .nt-mprev {min-height:3em; padding:0.6em; border:1px solid var(--nt-line); border-radius:0.4em; overflow:auto; text-align:center; background:var(--nt-paper); color:var(--nt-ink);}
 	#nt .nt-toast {position:absolute; left:50%; bottom:1em; transform:translateX(-50%); z-index:90; background:#222; color:#fff; padding:0.6em 1em; border-radius:0.5em; font-size:0.92em; box-shadow:0 4px 18px rgba(0,0,0,0.3); max-width:90%;}
 	#nt .nt-toast button {margin-left:0.6em; background:none; border:1px solid #fff8; color:#fff; border-radius:0.3em; padding:0.1em 0.5em; cursor:pointer;}
@@ -1178,9 +1184,11 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<input type="text" class="nt-b nt-zv" id="nt-zv" value="100%" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="Zoom (type a size in % and press Enter)" title="Zoom: type a size (25-400) and press Enter. Double-click = 100% (Ctrl 0). Pinch with two fingers or Ctrl + scroll to zoom too.">
 				<button type="button" class="nt-b" id="nt-zin" title="Zoom in (Ctrl +)">+</button>
 			</div>
+			<button type="button" class="nt-b" id="nt-findbtn" title="Find any tool or setting by typing its name (Ctrl+K)" aria-label="Find a tool or setting">🔍 <span class="nt-lbl">Find a tool</span></button>
 			<div class="nt-dd">
 				<button type="button" class="nt-b" id="nt-viewbtn" aria-expanded="false" aria-controls="nt-viewmenu">⚙ <span class="nt-lbl">View</span> ▾</button>
 				<div class="nt-menu nt-menu--r" id="nt-viewmenu" hidden>
+					<button type="button" id="nt-theme">🌙 Switch to dark</button>
 					<div class="nt-mh">Page lines</div>
 					<div class="nt-seg" id="nt-bgseg"><button type="button" data-bg="none">None</button><button type="button" data-bg="lines">Lines</button><button type="button" data-bg="grid">Grid</button><button type="button" data-bg="dots">Dots</button></div>
 					<div class="nt-mh">Typing</div>
@@ -1423,14 +1431,22 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<div class="nt-impstat" id="nt-impstat" aria-live="polite"></div>
 		</div>
 
-		<div class="nt-pop" id="nt-mathp" hidden role="dialog" aria-labelledby="nt-mathh">
-			<div class="nt-pophead"><h2 id="nt-mathh">∑ Equation</h2><button type="button" class="nt-b" data-close aria-label="Close">✕</button></div>
-			<textarea id="nt-mtex" class="nt-mtex" rows="3" spellcheck="false" placeholder="\frac{\partial f}{\partial x} = 2xy"></textarea>
-			<div class="nt-mchips" id="nt-mchips"></div>
-			<div class="nt-mprev" id="nt-mprev"></div>
-			<div class="nt-popacts"><button type="button" class="tu-btn tu-btn--primary" id="nt-mok">Insert</button><span class="tu-note"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> inserts. Uses <a href="/latex" target="_blank" rel="noopener">LaTeX</a>.</span></div>
+		<div class="nt-pop nt-mathp" id="nt-mathp" hidden role="dialog" aria-labelledby="nt-mathh">
+			<div class="nt-rz nt-rz--l" data-rz="l" title="Drag to make this window wider (double-click = normal)"></div><div class="nt-rz nt-rz--b" data-rz="b" title="Drag to make this window taller (double-click = normal)"></div><div class="nt-rz nt-rz--c" data-rz="c" tabindex="0" role="separator" aria-label="Size of this window: arrow keys" title="Drag to resize (double-click = normal)"></div>
+			<div class="nt-mscroll">
+				<div class="nt-pophead"><h2 id="nt-mathh">∑ Equation</h2><button type="button" class="nt-b" data-close aria-label="Close">✕</button></div>
+				<div class="nt-mtop"><div class="nt-seg" id="nt-mmode"><button type="button" data-m="plain" aria-pressed="true">Plain typing</button><button type="button" data-m="tex" aria-pressed="false">LaTeX</button></div><button type="button" class="tu-btn tu-btn--ghost" id="nt-mocr" title="Choose a photo or screenshot of a formula, or paste one here">📷 From a picture</button></div>
+				<textarea id="nt-mtex" class="nt-mtex" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="The equation"></textarea>
+				<p class="tu-note" id="nt-mocrs" aria-live="polite"></p>
+				<div class="nt-mchips" id="nt-mchips"></div>
+				<div class="nt-mprev" id="nt-mprev"></div>
+				<p class="nt-mout" id="nt-mout"></p>
+				<div class="nt-popacts"><button type="button" class="tu-btn tu-btn--primary" id="nt-mok">Insert</button><button type="button" class="tu-btn tu-btn--ghost" id="nt-mcopy" title="Copy it, then paste it where you want on a page">Copy equation</button><button type="button" class="tu-btn tu-btn--ghost" id="nt-mpic" title="Copy it as a picture for other programs">Copy as picture</button></div>
+				<p class="tu-note"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> inserts it where your cursor was. <kbd>Tab</kbd> goes to the next empty place. More room: <a href="/latex" target="_blank" rel="noopener">MES LaTeX Render</a>.</p>
+			</div>
 		</div>
 
+		<input type="file" id="nt-fmath" accept="image/*" hidden>
 		<input type="file" id="nt-fimg" accept="image/*" multiple hidden>
 		<input type="file" id="nt-fvid" accept="video/*" hidden>
 		<input type="file" id="nt-fpdf" accept="application/pdf,.pdf" hidden>
@@ -1519,7 +1535,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/desktop-card.js?v=1" defer></script><script src="/main_js/cloud-files.js?v=4" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/main_js/select-search.js?v=1" defer></script><script src="/main_js/mini-player.js?v=2" defer></script><script src="/main_js/num-step.js" defer></script><script src="/notes/js/notes.js?v=39" defer></script>
+	<script src="/main_js/desktop-card.js?v=1" defer></script><script src="/main_js/cloud-files.js?v=4" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/main_js/select-search.js?v=1" defer></script><script src="/main_js/mini-player.js?v=2" defer></script><script src="/main_js/num-step.js" defer></script><script src="/main_js/math-keys.js?v=1" defer></script><script src="/main_js/cmd-search.js?v=1" defer></script><script src="/notes/js/notes.js?v=40" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

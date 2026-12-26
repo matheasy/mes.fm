@@ -243,7 +243,9 @@
 		aligned: aligned, topLevel: topLevel, lineBands: lineBands, imageLink: imageLink, fmtMB: fmtMB };
 	if (typeof module !== "undefined" && module.exports) module.exports = LIB;
 	root.MESLxOcr = LIB;
-	if (typeof document === "undefined" || !document.getElementById("lxo")) return;
+	if (typeof document === "undefined") return;
+	/* pages without the panel (/notes) get MESLxOcr.reader() -> function (file, onMessage) -> Promise of LaTeX. The panel's parts are made off the page. */
+	var NOUI = !document.getElementById("lxo"), made = {};
 
 	/* ================= the page ================= */
 
@@ -254,7 +256,12 @@
 	var TESS_URL = "https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js";
 	var CACHE = "mes-latex-ocr-models", KEY = "mes-latex-ocr:v1", SIZE = 384, MAX_TOK = 400;
 
-	function $(id) { return document.getElementById(id); }
+	function $(id) {
+		if (!NOUI) return document.getElementById(id);
+		if (made[id]) return made[id];
+		var e = made[id] = document.createElement(id === "lxo" ? "details" : /canvas$/.test(id) ? "canvas" : /-(lines|where|lang)$/.test(id) ? "select" : id === "lxo-out" ? "textarea" : /-(tidy|display|autoedit|file|camfile|url)$/.test(id) ? "input" : "div");
+		if (id === "lxo") e.innerHTML = '<div class="lxo__modes"></div>'; else document.createElement("div").appendChild(e); return e;
+	}
 	function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 	var panel = $("lxo"), canvas = $("lxo-canvas"), status = $("lxo-status"), progWrap = $("lxo-prog"), progBar = $("lxo-progbar");
 	var out = $("lxo-out"), preview = $("lxo-preview"), resNote = $("lxo-resnote");
@@ -294,7 +301,8 @@
 	prepUI();
 	window.addEventListener("load", prepUI);
 
-	function msg(t) { status.textContent = t || ""; }
+	var onMsg = null;
+	function msg(t) { status.textContent = t || ""; if (onMsg && t) onMsg(t); }
 	function prog(f) {
 		if (f == null) { progWrap.hidden = true; return; }
 		progWrap.hidden = false; progBar.style.width = Math.max(2, Math.min(100, f * 100)).toFixed(1) + "%";
@@ -326,6 +334,7 @@
 	});
 	// a pasted picture anywhere on the page opens the panel; a pasted link only outside text boxes (or in the link box)
 	document.addEventListener("paste", function (e) {
+		if (NOUI) return;
 		var items = (e.clipboardData && e.clipboardData.items) || [];
 		for (var i = 0; i < items.length; i++) if (items[i].kind === "file" && /^image\//.test(items[i].type)) {
 			e.preventDefault(); openPanel(); loadFile(items[i].getAsFile(), { edit: false, pasted: true }); return;
@@ -661,6 +670,20 @@
 		if (S.mode === "text" && tess) { tess.terminate().catch(function () {}); tess = null; }
 	});
 	readBtn.addEventListener("click", function () { read(); });
+	/* the reader for pages without the panel */
+	root.MESLxOcr.reader = function () {
+		return function (file, say) {
+			onMsg = say || null; var my = ++gen;
+			return createImageBitmap(file).then(function (bm) {
+				var k = Math.min(1, 3000 / Math.max(bm.width, bm.height)), c = document.createElement("canvas"); c.width = Math.max(1, Math.round(bm.width * k)); c.height = Math.max(1, Math.round(bm.height * k)); var x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(bm, 0, 0, c.width, c.height);
+				return loadModel().then(function () {
+					var a = analyse(c), bands = lineBands(rowInk(a), a.w), boxes = []; if (bands.length > 1 && bands.length <= 12) bands.forEach(function (b) { var bx = inkBox(a, b.y0, b.y1); if (bx) boxes.push(bx); });
+					if (boxes.length < 2) { var all = inkBox(a, 0, a.h); boxes = all ? [all] : []; }
+					var res = []; return boxes.reduce(function (p, b, i) { return p.then(function () { msg(boxes.length > 1 ? "Reading line " + (i + 1) + " of " + boxes.length + "\u2026" : "Reading the formula\u2026"); return recognise(modelInput(c, a, b), my).then(function (t) { res.push(tidy(t)); }); }); }, Promise.resolve()).then(function () { return res.length > 1 ? aligned(res) : res[0] || ""; });
+				});
+			});
+		};
+	};
 	function read() {
 		if (!pic || busy) return;
 		var my = ++gen, src = sel ? cropCanvas(pic.canvas, sel) : pic.canvas, t0 = Date.now();

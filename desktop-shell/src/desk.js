@@ -107,6 +107,24 @@
 	window.addEventListener("beforeprint", function () { document.documentElement.classList.remove("dark"); document.body.classList.remove("dark-mode"); }); window.addEventListener("afterprint", look);   // paper is white
 	document.addEventListener("click", function (e) { if (e.target && e.target.id === "themeToggleBtn") call("look", "toggle"); });
 
+	/* ---------- a new version is ready (update.js): a small card, never in the way of what is being typed ---------- */
+	(function () {
+		var c = null, txt, bar, go, later;
+		if (!B.onUpdate) return;
+		B.onUpdate(function (v) {
+			if (v.progress != null) { if (c) { txt.textContent = "Downloading… " + v.progress + "%"; bar.style.width = v.progress + "%"; } return; }
+			if (c) c.remove(); c = document.createElement("div"); c.setAttribute("role", "status"); c.className = "desk-upd";
+			c.innerHTML = "<style>.desk-upd{position:fixed;right:14px;bottom:14px;z-index:2147483600;width:min(340px,calc(100vw - 28px));box-sizing:border-box;padding:12px 14px;border-radius:12px;background:#fffbe6;border:1px solid #d9b84a;box-shadow:0 8px 28px rgba(0,0,0,.3);font:14px/1.4 system-ui,sans-serif;text-align:left}.desk-upd *{color:#2b2410!important;font-family:inherit}.desk-upd p{margin:4px 0 10px}.desk-upd i{display:block;height:4px;width:0;border-radius:2px;background:#a07a00;margin-bottom:8px}.desk-upd button{font:inherit;padding:6px 14px;border-radius:7px;border:1px solid #a07a00;background:#fff;cursor:pointer;margin-right:8px}.desk-upd button.is-go{background:#a07a00;color:#fff!important;font-weight:700}.desk-upd button[hidden]{display:none}</style><b></b><p></p><i></i><button type='button' class='is-go'>Update</button><button type='button'>Later</button>";
+			c.querySelector("b").textContent = v.name + " " + v.v + " is ready"; txt = c.querySelector("p"); txt.textContent = v.what || "You have version " + v.now + "."; bar = c.querySelector("i"); go = c.querySelectorAll("button")[0]; later = c.querySelectorAll("button")[1];
+			later.onclick = function () { call("update", "later"); c.remove(); c = null; };
+			go.onclick = function () {
+				go.hidden = true; txt.textContent = "Downloading…";
+				call("update", "get").then(function (r) { if (!r) throw new Error("The download did not start."); txt.textContent = r.mac ? "The new version is open in Finder. Close " + v.name + ", drag the new one onto Applications and choose Replace. Your files and settings stay." : "The installer is open. Follow it; your files and settings stay."; later.textContent = "Close"; }).catch(function (e) { go.hidden = false; go.textContent = "Try again"; txt.textContent = e.message || String(e); });
+			};
+			(document.body || document.documentElement).appendChild(c);
+		});
+	})();
+
 	/* ---------- the app ---------- */
 	var A = null, C = null, busy = Promise.resolve();
 	function linkOf(d) { return d && d.__mcl && d.__mcl.p === "file" ? d.__mcl : null; }

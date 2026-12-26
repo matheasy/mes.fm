@@ -393,7 +393,9 @@
 	};
 
 	/* ---------- two copies of one page (two tabs, two browsers) ---------- */
-	N.cleanHtml = function (h) { return String(h || "").replace(/\u200B/g, "").replace(/<img\b[^>]*>/gi, function (t) { return /\bdata-key=/.test(t) ? t.replace(/\ssrc="blob:[^"]*"/, "") : t; }); };
+	N.cleanHtml = function (h) { return String(h || "").replace(/\u200B/g, "").replace(/<img\b[^>]*>/gi, function (t) { return /\bdata-key=/.test(t) ? t.replace(/\ssrc="blob:[^"]*"/, "") : t; })
+		/* an equation: only its LaTeX is kept, not the drawing */
+		.replace(/<span\b[^>]*\bdata-tex="([^"]*)"[^>]*>[\s\S]*?<\/span>/gi, function (m, t) { return '<span class="nt-eq" contenteditable="false" data-tex="' + t + '">' + t.replace(/&quot;/g, '"') + "</span>"; }); };
 	N.itemSig = function (o) {
 		if (o.p) { var h = hash(2166136261, o.k + o.c + o.s), p = o.p; for (var i = 0; i < p.length; i++) h = Math.imul(h ^ Math.round(p[i] * 100), 16777619); return "s" + p.length + ":" + (h >>> 0); }
 		var k = Object.keys(o).filter(function (x) { return x[0] !== "_"; }).sort(), t = k.map(function (x) { return x + "=" + o[x]; }).join("\u0001"); return "b" + t.length + ":" + hash(2166136261, t) + ":" + hash(5381, t);

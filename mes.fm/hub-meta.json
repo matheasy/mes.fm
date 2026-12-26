@@ -663,7 +663,7 @@
 },
 "/latex":{
 "added":"2026-09-06",
-"updated":"2026-12-04",
+"updated":"2026-12-26",
 "type":"Tool"
 },
 "/lens-mirror-simulator":{
@@ -828,7 +828,7 @@
 },
 "/notes":{
 "added":"2026-12-07",
-"updated":"2026-12-24",
+"updated":"2026-12-26",
 "type":"Tool"
 },
 "/one-rep-max-calculator":{

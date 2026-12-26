@@ -127,6 +127,7 @@
 	#nt.nt-nobar .nt-fmt :is([data-cmd="strikeThrough"], [data-cmd="superscript"], [data-cmd="subscript"], [data-cmd="removeFormat"]) {order:1;}
 	#nt.nt-nobar #nt-filebtn, #nt.nt-nobar .mcl-asw, #nt.nt-nobar .mcl-btn {order:2;}
 	#nt.nt-nobar :is(#nt-panes, #nt-tocbtn, .nt-zoom), #nt.nt-nobar .nt-bar > .nt-dd:has(#nt-viewbtn) {order:3;}
+	#nt.nt-nobar #nt-findbtn {order:3;}
 	#nt.nt-nobar :is(#nt-keysbtn, #nt-helpbtn, .mes-pbtns) {order:4;}
 	#nt.nt-nobar .mes-pbtns {flex-wrap:nowrap;}
 	#nt.nt-nobar #nt-tocbtn + .nt-sep {display:none;}
@@ -262,6 +263,13 @@
 	#nt .nt-card .nt-cico {font-size:1.6em;}
 	#nt .nt-math {font-size:20px; padding:6px 10px; overflow:auto; cursor:pointer; color:var(--nt-ink);}
 	#nt .nt-math svg {max-width:100%;}
+	#nt .nt-math mjx-container {margin:0 !important; display:block;}
+	#nt .nt-eq {display:inline-block; max-width:100%; vertical-align:middle; padding:0 2px; border-radius:3px; cursor:pointer; color:inherit; user-select:all; -webkit-user-select:all;} #nt .nt-eq:hover {outline:1px solid var(--nt-acc);}
+	#nt .nt-eq mjx-container {margin:0 !important; display:inline-block !important; color:inherit;} #nt .nt-eq svg {display:block; max-width:100%;}
+	#nt .nt-mathp {width:min(38em, calc(100% - 1.2em)); padding:0; overflow:hidden; display:flex; flex-direction:column;} #nt .nt-mathp[hidden] {display:none;}
+	#nt .nt-mscroll {overflow:auto; padding:0.8em 1em 1em; min-height:0; flex:1 1 auto;} #nt .nt-mtop {display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.5em; margin-bottom:0.5em;} #nt .nt-mtop .nt-seg {margin:0;}
+	#nt .nt-mathp {--mk-line:var(--nt-line); --mk-bg:var(--nt-side); --mk-ink:var(--nt-ink); --mk-acc:var(--nt-acc);} html body.dark-mode #nt .nt-mathp {--mk-on:#1a1326;} #nt .nt-mathp #nt-mocrs:empty {display:none;}
+	#nt .nt-mout {margin:0.4em 0 0; font:13px ui-monospace, Menlo, Consolas, monospace; color:var(--nt-muted); overflow-wrap:anywhere; user-select:text;} #nt .nt-mout:empty {display:none;} #nt .nt-mhint {color:var(--nt-muted); font-size:0.9em;}
 	#nt mjx-container, #nt mjx-container * {color:inherit;}
 	/* overlays */
 	#nt .nt-cursor {position:absolute; z-index:6; pointer-events:none; border-radius:50%; transform:translate(-50%,-50%); border:2px solid #fff; box-shadow:0 0 0 1px rgba(0,0,0,0.6), 0 0 6px rgba(0,0,0,0.35);}
@@ -352,8 +360,6 @@
 	#nt .nt-onbook > b {display:block; margin-bottom:0.2em;}
 	#nt .nt-onsec {display:flex; align-items:center; gap:0.5em; padding:0.2em 0 0.2em 0.6em; font-size:0.92em;}
 	#nt .nt-mtex {width:100%; box-sizing:border-box; font:15px ui-monospace, Menlo, Consolas, monospace; padding:0.5em; border:1px solid var(--nt-line); border-radius:0.4em; background:var(--nt-paper); color:var(--nt-ink);}
-	#nt .nt-mchips {display:flex; flex-wrap:wrap; gap:0.3em; margin:0.4em 0;}
-	#nt .nt-mchips button {border:1px solid var(--nt-line); background:var(--nt-side); color:var(--nt-ink); border-radius:0.35em; padding:0.2em 0.5em; font-size:0.85em; cursor:pointer;}
 	#nt .nt-mprev {min-height:3em; padding:0.6em; border:1px solid var(--nt-line); border-radius:0.4em; overflow:auto; text-align:center; background:var(--nt-paper); color:var(--nt-ink);}
 	#nt .nt-toast {position:absolute; left:50%; bottom:1em; transform:translateX(-50%); z-index:90; background:#222; color:#fff; padding:0.6em 1em; border-radius:0.5em; font-size:0.92em; box-shadow:0 4px 18px rgba(0,0,0,0.3); max-width:90%;}
 	#nt .nt-toast button {margin-left:0.6em; background:none; border:1px solid #fff8; color:#fff; border-radius:0.3em; padding:0.1em 0.5em; cursor:pointer;}

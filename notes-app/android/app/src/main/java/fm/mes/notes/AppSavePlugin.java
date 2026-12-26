@@ -71,6 +71,8 @@ public class AppSavePlugin extends Plugin {
             Uri u = it.getParcelableExtra(Intent.EXTRA_STREAM);
             if (u != null) uris.add(u);
             else if (it.getCharSequenceExtra(Intent.EXTRA_TEXT) != null) text = it.getCharSequenceExtra(Intent.EXTRA_TEXT).toString();
+        } else if (Intent.ACTION_PROCESS_TEXT.equals(act)) {   // chosen in the menu of selected text
+            if (it.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT) != null) text = it.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT).toString();
         } else if (Intent.ACTION_SEND_MULTIPLE.equals(act)) {
             ArrayList<Uri> l = it.getParcelableArrayListExtra(Intent.EXTRA_STREAM);
             if (l != null) uris.addAll(l);

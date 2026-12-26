@@ -130,12 +130,12 @@ def main():
                     "<li>Everything is saved on this device by itself. <b>📂</b> at the end of the toolbar prints, exports and brings in files.</li></ul>", js, count=1, flags=re.S)
     assert n == 1, "welcome page changed"
     (www / "js" / "notes.js").write_text(O.words(js), encoding="utf-8")
-    O.main_js(www, "select-search.js", "mini-player.js", "num-step.js", "photo-prep.js")
+    O.main_js(www, "select-search.js", "mini-player.js", "num-step.js", "photo-prep.js", "math-keys.js", "cmd-search.js")
     O.vendor(www, "mathjax.js", "mammoth.js", "pdf.min.js", "pdf.worker.min.js", "tesseract.min.js", "worker.min.js", "tesseract-core-simd-lstm.wasm.js", "eng.traineddata.gz")
     before = ('window.MESAPP={name:"MES Notes",folder:"MES Notes",open:function(files){window.NTImportFiles(files)},title:function(){var t=document.getElementById("nt-title");return t&&t.value||"Note"}};'
               '(function(){try{var U="mes-notes:ui",u=JSON.parse(localStorage.getItem(U)||"null");if(!u)localStorage.setItem(U,JSON.stringify({finger:true,panes:innerWidth>760,mdraw:true,popt:Math.min(innerWidth,innerHeight)>600}));'
               'var D="mes-notes:daily";if(!localStorage.getItem(D))localStorage.setItem(D,JSON.stringify({mode:"app"}))}catch(e){}})();')
-    O.finish(APP, CFG, O.page(CFG, css, O.words(tool), CSS, before, ["native.js", "select-search.js", "mini-player.js", "num-step.js", "notes.js"], APP_JS))
+    O.finish(APP, CFG, O.page(CFG, css, O.words(tool), CSS, before, ["native.js", "select-search.js", "mini-player.js", "num-step.js", "math-keys.js", "cmd-search.js", "notes.js"], APP_JS))
 
 
 if __name__ == "__main__":

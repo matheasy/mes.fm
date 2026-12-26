@@ -48,7 +48,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `days-between-dates-calculator.md`: Days Between Dates
 - `debt-clock.md`: MES Debt Clock
 - `define.md`: MES Dictionary
-- `desktop-shell.md`: One shell for all MES desktop apps; Pages; Files; Stores; Traps; Tests; 1.0.1; MES Audio; Microsoft counts submissions; Partner Center; MES Video Editor; Big files into GitHub / Partner Center / Play in the browser; Tray part; More store traps; Tray without timers; Big files into a store page; New i...
+- `desktop-shell.md`: "A new version is ready"; Notes: "This Page in a New Window"; One shell for all MES desktop apps; Pages; Files; Stores; Traps; Tests; 1.0.1; MES Audio; Microsoft counts submissions; Partner Center; MES Video Editor; Big files into GitHub / Partner Center / Play in the browser; Tray part; More store ...
 - `djw.md`: Dr. Judy Wood Columbia emails; Dr. Judy Wood hub
 - `docx.md`: Kept edits are asked about again; MES Word Viewer; Fonts; MES Docx phone app
 - `double-pendulum.md`: Double Pendulum
@@ -105,7 +105,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `karo-awc.md`: karo.mes.fm; Karo's dashboard for alpinewestcreative.com
 - `kids.md`: MES Kids; MES Kids Bible Stories; MES Kids Math + crescent fix
 - `landsnip.md`: MES Landsnip; Source; Computer players; State; Avatars; Art; MES Landsnip app; Avatars, tested; Speed, cubes, kept land, safe edge; iPhone app live
-- `latex.md`: Picture to LaTeX
+- `latex.md`: Editor rework; Picture to LaTeX
 - `lens-mirror-simulator.md`: Lens & Mirror Simulator
 - `light-in-a-medium.md`: Light in a Medium Simulator
 - `machine-learning-tools.md`: Machine-learning teaching tools
@@ -128,7 +128,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `nba-picks.md`: MES NBA Picks; MES Picks: NBA, NFL, MLB, NHL, La Liga, Premier League
 - `negative-index.md`: Light & Metamaterials Lab
 - `neuron-simulator.md`: MES Neuron Simulator
-- `notes.md`: Pen strip under the menus, black pen follows the look; Menus on touch screens, pages open at their top; Undo shows its end; Pictures pasted, inserted (Insert > Picture) or dropped into a text bo; Recorder keys from other apps + shared mini player; MES Notes; Recording sections + `mes.fm/notes-record...
+- `notes.md`: Equations inside a sentence, plain typing, eraser, second window, tool; Pen strip under the menus, black pen follows the look; Menus on touch screens, pages open at their top; Undo shows its end; Pictures pasted, inserted (Insert > Picture) or dropped into a text bo; Recorder keys from other apps + ...
 - `office-apps.md`: MES Notes, MES Sheets, MES Docx, MES Text: the phone apps of /notes, /
 - `optical-illusions.md`: MES Optical Illusions
 - `orbit-simulator.md`: Orbit Simulator
@@ -229,7 +229,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `shared-hive-login.md`: Hive login without the extension: HiveAuth; Hive Keychain 4; Share my score on Hive
 - `shared-jump-to.md`: Jump-to scrollspy; Jump-to search; Jump-to sidebar padding + Comments entry; "Show on the page" in the floating panel
 - `shared-mobile-apps.md`: iPhone apps: camera + microphone texts; iPhone apps: "Save to Photos" text; Mobile apps refresh; Android tester notes; Offline copies; Card views + Polls / Timer on the App Store; App hubs: search + chips, "your Mac"; Where every app stands at Apple; Desktop download card; Photos permission text in ...
-- `shared-page-scripts.md`: MES Comments; Site search; Dark-mode contrast pass; Equation boxes typeset with MathJax; Dark-mode fix for FAQ text on tool pages; Share images + short meta descriptions for the classic calculator site; Privacy policy; Progress in the browser tab; Type it in words; Burger menu MES logo; Spoken alert...
+- `shared-page-scripts.md`: `main_js/math-keys.js`; MES Comments; Site search; Dark-mode contrast pass; Equation boxes typeset with MathJax; Dark-mode fix for FAQ text on tool pages; Share images + short meta descriptions for the classic calculator site; Privacy policy; Progress in the browser tab; Type it in words; Burger men...
 - `shared-sidebar.md`: Sidebar rework; Smart recommendations + Jump-to rail; Second sidebar ad (300x600); Cluster + graphing recommendations + "Show sidebar" after an automatic; Livestream recommendations; `add_sidebar.py`; `add_sidebar_math.py`; `add_bottom_ad.py`; Sidebar flip on Jump-to pages, timer mute, clock full-sc...
 - `shared-simulator-stage.md`: Fill window / full screen, reworked; Hide stats; Corner grip resizes both ways; stage-ctl glitches fixed; Controls beside the picture; Simulation box controls; Phone held sideways in Fill window / Full screen
 - `signals.md`: MES Market Signals; Market Signals: News + Geopolitics tabs; Market Signals in 12 more languages; Stock Fear & Greed data; Market Signals

@@ -79,7 +79,7 @@ function newWindow(files, place) {
 	const win = new BrowserWindow(Object.assign(b, { minWidth: 520, minHeight: 420, show: false, title: NAME, backgroundColor: nativeTheme.shouldUseDarkColors ? "#1b1f24" : "#ffffff", icon: path.join(WWW, "icon.png"), tabbingIdentifier: CFG.docs === "windows" ? CFG.id : undefined,
 		webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, sandbox: true, spellcheck: !!CFG.spellcheck, backgroundThrottling: !HIDDEN && !CFG.steady } }));
 	const r = { win, ready: false, closeOk: false, asking: false, queue: files || [], state: { name: "", path: "", dirty: false, empty: true, unsaved: [] } };
-	wins.push(r); guard(win); win.loadURL(ORIGIN + (place && place.slug ? "/" + place.slug : "") + "/index.html");
+	wins.push(r); guard(win); win.loadURL(ORIGIN + (place && place.slug ? "/" + place.slug : "") + "/index.html" + (place && place.page ? "?page=" + encodeURIComponent(place.page) : ""));
 	win.once("ready-to-show", () => {
 		if (HIDDEN || (TRAY && TRAY.quiet())) return;
 		if (IS_MAC && CFG.docs === "windows" && prev && prev.win && !prev.win.isDestroyed() && prev.win.isVisible()) { prev.win.addTabbedWindow(win); win.focus(); } else win.show();
@@ -217,6 +217,8 @@ on("pdf", async (r, name, o) => {   /* what printing would give, as a PDF file *
 	if (q.canceled || !q.filePath) return null; await C.writeSafely(fs.promises, q.filePath, b, SAVING()); return path.basename(q.filePath);
 });
 on("help", r => defaultHelp(r));
+/* MES Notes: a second window that shows this page (the windows keep each other in step, like two tabs of the web page) */
+on("newPage", (r, id) => { if (CFG.docs !== "library" || !/^[\w-]{1,80}$/.test(String(id || ""))) return false; newWindow([], { page: String(id) }); return true; });
 on("beside", (r, slug) => beside(r, String(slug)));
 on("window", (r, fresh) => { newWindow().fresh = !!fresh; });
 /* a picture pasted from a website: the page itself can't fetch it (other sites don't allow that), the program can */
@@ -370,7 +372,7 @@ function bundleMenu() {
 	t.push({ label: "Edit", submenu: ["undo", "redo", "-", "cut", "copy", "paste", "selectAll"].map(x => x === "-" ? SEP : { role: x }) });
 	t.push({ label: "View", submenu: [c("Bigger Text", "bigger", "CmdOrCtrl+="), c("Smaller Text", "smaller", "CmdOrCtrl+-"), SEP, { label: "Appearance", submenu: [["system", "Same as the Computer"], ["light", "Light"], ["dark", "Dark"]].map(x => ({ label: x[1], type: "radio", checked: S.theme === x[0], click: () => setLook(x[0]) })) }, SEP, { role: "togglefullscreen" }].concat(app.isPackaged ? [] : [{ role: "toggleDevTools" }]) });
 	t.push({ role: "windowMenu" });
-	t.push({ role: "help", submenu: [{ label: "More MES Apps", click: () => shell.openExternal("https://mes.fm/all") }].concat(IS_STORE ? [] : [{ label: "Check for a New Version", click: () => shell.openExternal("https://mes.fm/desktop-apps#" + CFG.id) }], [{ label: NAME + " Website", click: () => shell.openExternal(CFG.web) }, { label: "Report a Problem", click: report }], IS_MAC ? [] : [SEP, { label: "About " + NAME, click: () => app.showAboutPanel() }]) });
+	t.push({ role: "help", submenu: [{ label: "More MES Apps", click: () => shell.openExternal("https://mes.fm/all") }].concat(updMenu(), [{ label: NAME + " Website", click: () => shell.openExternal(CFG.web) }, { label: "Report a Problem", click: report }], IS_MAC ? [] : [SEP, { label: "About " + NAME, click: () => app.showAboutPanel() }]) });
 	return Menu.buildFromTemplate(t);
 }
 function buildMenu() {
@@ -396,13 +398,17 @@ function buildMenu() {
 		CFG.look === false ? [] : [{ label: "Appearance", submenu: [["system", "Same as the Computer"], ["light", "Light"], ["dark", "Dark"]].map(x => ({ label: x[1], type: "radio", checked: S.theme === x[0], click: () => setLook(x[0]) })) }, SEP], tabs ? [{ label: "Next Tab", accelerator: "Ctrl+Tab", click: () => send("next-tab") }, { label: "Previous Tab", accelerator: "Ctrl+Shift+Tab", click: () => send("prev-tab") }, SEP] : [], [{ role: "togglefullscreen" }], app.isPackaged ? [] : [{ role: "toggleDevTools" }]) });
 	(extra.more || []).forEach(m => t.push({ label: m.label, submenu: m.items.map(item) }));
 	t.push({ role: "windowMenu" });
-	t.push({ role: "help", submenu: (none ? [] : [{ label: "Make " + NAME + " the Default…", click: () => defaultHelp(front()) }]).concat((extra.help || []).map(x => ({ label: x.label, click: () => shell.openExternal(x.url) })), IS_STORE ? [] : [{ label: "Check for a New Version", click: () => shell.openExternal("https://mes.fm/desktop-apps#" + CFG.id) }], [{ label: NAME + " Website", click: () => shell.openExternal(CFG.web) }, { label: "Report a Problem", click: () => shell.openExternal("https://mes.fm/contact?subject=" + encodeURIComponent(NAME + " desktop app " + app.getVersion())) }], IS_MAC ? [] : [SEP, { label: "About " + NAME, click: () => app.showAboutPanel() }]) });
+	t.push({ role: "help", submenu: (none ? [] : [{ label: "Make " + NAME + " the Default…", click: () => defaultHelp(front()) }]).concat((extra.help || []).map(x => ({ label: x.label, click: () => shell.openExternal(x.url) })), updMenu(), [{ label: NAME + " Website", click: () => shell.openExternal(CFG.web) }, { label: "Report a Problem", click: () => shell.openExternal("https://mes.fm/contact?subject=" + encodeURIComponent(NAME + " desktop app " + app.getVersion())) }], IS_MAC ? [] : [SEP, { label: "About " + NAME, click: () => app.showAboutPanel() }]) });
 	return Menu.buildFromTemplate(t);
 }
 
 if (CFG.recorder) require("./recorder")({ CFG, HIDDEN, IS_MAC, IS_WIN, on, remember, known, outs, showMain });
 if (CFG.disk) require("./disk")({ CFG, WWW, HIDDEN, IS_MAC, IS_WIN, S: () => S, remember, known, forget: p => { const k = key(p); S.grants = S.grants.filter(g => g.k !== k); allowed.delete(k); saveSettings(); }, box, held, on });
 /* programs that go on in the menu bar / tray after their window is closed */
+/* new versions: only for the copies from mes.fm, the stores bring their own */
+const UPD = IS_STORE || !app.isPackaged && !process.env.MES_DESK_UPDATE ? null : require("./update");
+let upd = null;
+const updMenu = () => !upd ? [] : [{ label: "Look for a New Version", click: () => upd.look(true).then(f => { if (!f) box({ message: "You have the newest version.", detail: NAME + " " + app.getVersion() }); }, e => box({ type: "warning", message: "Could not look for a new version", detail: e.message })) }, { label: "Look for New Versions by Itself", type: "checkbox", checked: !upd.off(), click: i => upd.off(!i.checked) }];
 const TRAY = CFG.tray ? require("./tray")({ CFG, NAME, WWW, HIDDEN, IS_MAC, IS_WIN, settings: () => S, save: () => saveSettings(), box, showMain, main: () => wins[0], on }) : null;
 
 app.whenReady().then(() => {
@@ -411,6 +417,7 @@ app.whenReady().then(() => {
 		const x = await net.fetch(pathToFileURL(f).href); if (!CFG.isolated) return x;   /* "isolated": the page may use all processor cores (threads share memory only then) */
 		const h = new Headers(x.headers); h.set("Cross-Origin-Opener-Policy", "same-origin"); h.set("Cross-Origin-Embedder-Policy", "require-corp"); h.set("Cross-Origin-Resource-Policy", "same-origin"); return new Response(x.body, { status: x.status, headers: h }); });
 	app.setAboutPanelOptions({ applicationName: NAME, applicationVersion: app.getVersion(), version: "", copyright: "Math Easy Solutions · " + CFG.web.replace("https://", "") + "\n" + (CFG.about || (BUNDLE ? "Works without the internet." : "Your files stay on this computer.")), iconPath: path.join(WWW, "icon.png") });
+	if (UPD) upd = UPD.start({ CFG, NAME, IS_MAC, IS_WIN, HIDDEN, settings: () => S, save: () => saveSettings(), on, send: (c, v) => { const r = front(); if (r && r.ready && !r.win.isDestroyed()) r.win.webContents.send(c, v); } });
 	media(); Menu.setApplicationMenu(buildMenu());
 	if (TRAY) TRAY.start();
 	const f = early; early = []; if (f.length) openPaths(f); if (!wins.length) newWindow();

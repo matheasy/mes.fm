@@ -62,9 +62,11 @@
 				<input type="text" class="nt-b nt-zv" id="nt-zv" value="100%" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="Zoom (type a size in % and press Enter)" title="Zoom: type a size (25-400) and press Enter. Double-click = 100% (Ctrl 0). Pinch with two fingers or Ctrl + scroll to zoom too.">
 				<button type="button" class="nt-b" id="nt-zin" title="Zoom in (Ctrl +)">+</button>
 			</div>
+			<button type="button" class="nt-b" id="nt-findbtn" title="Find any tool or setting by typing its name (Ctrl+K)" aria-label="Find a tool or setting">🔍 <span class="nt-lbl">Find a tool</span></button>
 			<div class="nt-dd">
 				<button type="button" class="nt-b" id="nt-viewbtn" aria-expanded="false" aria-controls="nt-viewmenu">⚙ <span class="nt-lbl">View</span> ▾</button>
 				<div class="nt-menu nt-menu--r" id="nt-viewmenu" hidden>
+					<button type="button" id="nt-theme">🌙 Switch to dark</button>
 					<div class="nt-mh">Page lines</div>
 					<div class="nt-seg" id="nt-bgseg"><button type="button" data-bg="none">None</button><button type="button" data-bg="lines">Lines</button><button type="button" data-bg="grid">Grid</button><button type="button" data-bg="dots">Dots</button></div>
 					<div class="nt-mh">Typing</div>
@@ -307,14 +309,22 @@
 			<div class="nt-impstat" id="nt-impstat" aria-live="polite"></div>
 		</div>
 
-		<div class="nt-pop" id="nt-mathp" hidden role="dialog" aria-labelledby="nt-mathh">
-			<div class="nt-pophead"><h2 id="nt-mathh">∑ Equation</h2><button type="button" class="nt-b" data-close aria-label="Close">✕</button></div>
-			<textarea id="nt-mtex" class="nt-mtex" rows="3" spellcheck="false" placeholder="\frac{\partial f}{\partial x} = 2xy"></textarea>
-			<div class="nt-mchips" id="nt-mchips"></div>
-			<div class="nt-mprev" id="nt-mprev"></div>
-			<div class="nt-popacts"><button type="button" class="tu-btn tu-btn--primary" id="nt-mok">Insert</button><span class="tu-note"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> inserts. Uses <a href="/latex" target="_blank" rel="noopener">LaTeX</a>.</span></div>
+		<div class="nt-pop nt-mathp" id="nt-mathp" hidden role="dialog" aria-labelledby="nt-mathh">
+			<div class="nt-rz nt-rz--l" data-rz="l" title="Drag to make this window wider (double-click = normal)"></div><div class="nt-rz nt-rz--b" data-rz="b" title="Drag to make this window taller (double-click = normal)"></div><div class="nt-rz nt-rz--c" data-rz="c" tabindex="0" role="separator" aria-label="Size of this window: arrow keys" title="Drag to resize (double-click = normal)"></div>
+			<div class="nt-mscroll">
+				<div class="nt-pophead"><h2 id="nt-mathh">∑ Equation</h2><button type="button" class="nt-b" data-close aria-label="Close">✕</button></div>
+				<div class="nt-mtop"><div class="nt-seg" id="nt-mmode"><button type="button" data-m="plain" aria-pressed="true">Plain typing</button><button type="button" data-m="tex" aria-pressed="false">LaTeX</button></div><button type="button" class="tu-btn tu-btn--ghost" id="nt-mocr" title="Choose a photo or screenshot of a formula, or paste one here">📷 From a picture</button></div>
+				<textarea id="nt-mtex" class="nt-mtex" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="The equation"></textarea>
+				<p class="tu-note" id="nt-mocrs" aria-live="polite"></p>
+				<div class="nt-mchips" id="nt-mchips"></div>
+				<div class="nt-mprev" id="nt-mprev"></div>
+				<p class="nt-mout" id="nt-mout"></p>
+				<div class="nt-popacts"><button type="button" class="tu-btn tu-btn--primary" id="nt-mok">Insert</button><button type="button" class="tu-btn tu-btn--ghost" id="nt-mcopy" title="Copy it, then paste it where you want on a page">Copy equation</button><button type="button" class="tu-btn tu-btn--ghost" id="nt-mpic" title="Copy it as a picture for other programs">Copy as picture</button></div>
+				<p class="tu-note"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> inserts it where your cursor was. <kbd>Tab</kbd> goes to the next empty place. More room: <a href="/latex" target="_blank" rel="noopener">MES LaTeX Render</a>.</p>
+			</div>
 		</div>
 
+		<input type="file" id="nt-fmath" accept="image/*" hidden>
 		<input type="file" id="nt-fimg" accept="image/*" multiple hidden>
 		<input type="file" id="nt-fvid" accept="video/*" hidden>
 		<input type="file" id="nt-fpdf" accept="application/pdf,.pdf" hidden>

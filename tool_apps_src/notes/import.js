@@ -44,7 +44,7 @@
 		function getSync() { return syncU ? Promise.resolve(syncU) : api.kvGet("cloudsync").then(function (x) { return (syncU = x || {}); }, function () { return (syncU = {}); }); }
 		function setSync(us) { syncU = us; clearTimeout(uT); uT = setTimeout(function () { api.kvPut("cloudsync", syncU).catch(function () { }); }, 300); }
 		function mergeIn(u8, label, sync) {
-			var both = [], n = 0, o;
+			var both = [], n = 0, o, had = {}; api.lib().books.forEach(function (b) { had[b.id] = 1; });
 			return api.flushAll().then(getSync).then(function (su) {
 				var here = {}; api.lib().pages.concat(api.lib().trash).forEach(function (p) { here[p.id] = p.u; });
 				o = readBackup(u8, function (id, u) { return !(sync && su[id] === u && here[id] != null); });
@@ -69,7 +69,13 @@
 					if (sync) setSync(o.us);
 					if (o.versions && api.history) api.history.addFile(o.versions, function (k) { return o.verData[k]; });
 					if (ch) { api.touchLibQuiet(); api.repaintLib(); }
-					if (label) api.toast(label);
+					/* a file that was opened: its notebook is shown (the new one; else the one with its latest page) */
+					if (label) {
+						var bs = api.lib().books.filter(function (b) { return N.find(o.lib.books, b.id); }), nw = bs.filter(function (b) { return !had[b.id]; })[0];
+						if (!nw && !bs.some(function (b) { return b.id === api.cur.book; })) { var lp = o.lib.pages.slice().sort(function (a, b) { return b.u - a.u; })[0], ls = lp && N.find(api.lib().secs, lp.sec); nw = ls && N.find(api.lib().books, ls.book) || bs[0]; }
+						if (nw) api.openBook(nw.id);
+						api.toast(label);
+					}
 					else if (both.length) { var m = N.find(api.lib().pages, both[0]); api.toast("“" + N.untitled(m) + "” was changed in two places. The newer one is shown; the other is in 🕘 Versions."); }
 					return o;
 				});

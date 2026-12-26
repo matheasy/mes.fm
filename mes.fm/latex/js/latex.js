@@ -369,18 +369,6 @@
 
 	/* ---- symbol palette ---------------------------------------------------- */
 
-	// [label, LaTeX, caret offset from the end of the inserted LaTeX]
-	var PALETTE = [
-		["α", "\\alpha"], ["β", "\\beta"], ["γ", "\\gamma"], ["θ", "\\theta"], ["λ", "\\lambda"],
-		["μ", "\\mu"], ["π", "\\pi"], ["σ", "\\sigma"], ["φ", "\\phi"], ["ω", "\\omega"],
-		["Δ", "\\Delta"], ["Σ", "\\Sigma"], ["Ω", "\\Omega"],
-		["±", "\\pm"], ["×", "\\times"], ["÷", "\\div"], ["·", "\\cdot"], ["≈", "\\approx"],
-		["≠", "\\neq"], ["≤", "\\leq"], ["≥", "\\geq"], ["∞", "\\infty"], ["°", "^\\circ"],
-		["x²", "^{2}"], ["xₙ", "_{n}"], ["a⁄b", "\\frac{}{}", 3], ["√", "\\sqrt{}", 1],
-		["∫", "\\int_{}^{}", 4], ["∑", "\\sum_{}^{}", 4], ["∂", "\\partial"], ["∇", "\\nabla"],
-		["→", "\\to"], ["⇒", "\\Rightarrow"], ["∈", "\\in"], ["⊂", "\\subset"],
-		["∪", "\\cup"], ["∩", "\\cap"], ["∀", "\\forall"], ["∃", "\\exists"]
-	];
 	var paletteEl = document.getElementById("latex-palette");
 
 	// is position `pos` of `text` inside math ($..$, $$..$$, \(..\), \[..\], math environments)?
@@ -400,47 +388,79 @@
 		return depth > 0;
 	}
 
-	function insertTex(tex, back) {
-		var start = source.selectionStart == null ? source.value.length : source.selectionStart;
-		var end = source.selectionEnd == null ? start : source.selectionEnd;
-		var v = source.value, ins = tex, caretBack = back || 0;
-		// a command followed by a letter needs a space: \alpha x, not \alphax
-		if (/^\\[A-Za-z]+$/.test(tex) && /^[A-Za-z]/.test(v.slice(end))) ins += " ";
-		if (/\\[A-Za-z]+$/.test(v.slice(0, start)) && /^[A-Za-z]/.test(ins)) ins = " " + ins;
-		if (!inMath(v, start)) { ins = "$" + ins + "$"; caretBack += 1; }
-		source.value = v.slice(0, start) + ins + v.slice(end);
-		var caret = start + ins.length - caretBack;
-		source.focus();
-		source.setSelectionRange(caret, caret);
-		scheduleRender();
-	}
+	var MK = window.MESMath;   // main_js/math-keys.js
+	function changed() { scheduleRender(); }
+	// outside math the button adds the $ signs too; a matrix or lines of equations get $$
+	function wrap(v, at, ins) { return inMath(v, at) ? null : /\\begin|\\tag/.test(ins) ? ["$$", "$$"] : /^\\\\/.test(ins) ? null : ["$", "$"]; }
+	if (paletteEl && MK) { MK.palette(paletteEl, source, { wrap: wrap, changed: changed }); MK.tabs(source); }
 
-	if (paletteEl) {
-		paletteEl.insertAdjacentHTML("afterbegin", PALETTE.map(function (p, i) {
-			return '<button type="button" class="latex-pal__key" data-pal="' + i + '" title="' + escapeHtml(p[1]) + '">' + escapeHtml(p[0]) + "</button>";
-		}).join(""));
-		// keep the textarea's caret: don't let the click take focus first
-		paletteEl.addEventListener("mousedown", function (e) { if (e.target.closest("[data-pal]")) e.preventDefault(); });
-		paletteEl.addEventListener("click", function (e) {
-			var k = e.target.closest("[data-pal]");
-			if (!k) return;
-			var p = PALETTE[+k.getAttribute("data-pal")];
-			insertTex(p[1], p[2]);
-		});
+	/* ---- plain typing -> LaTeX --------------------------------------------- */
+	var plainIn = document.getElementById("latex-plain"), plainOut = document.getElementById("latex-plain-out"), plT = 0;
+	function plainShow() {
+		var t = MK ? MK.plain(plainIn.value) : plainIn.value.trim();
+		plainOut.textContent = ""; if (!t) return;
+		var eq = document.createElement("span"), c = document.createElement("code"); eq.textContent = "\\(\\displaystyle " + t + "\\)"; c.textContent = t; plainOut.appendChild(eq); plainOut.appendChild(c);
+		whenMathJax(function () { if (eq.isConnected) MathJax.typesetPromise([eq]).catch(function () {}); });
 	}
+	plainIn.addEventListener("input", function () { clearTimeout(plT); plT = setTimeout(plainShow, 200); });
+	document.getElementById("latex-plainform").addEventListener("submit", function (e) {
+		e.preventDefault(); var t = MK ? MK.plain(plainIn.value) : plainIn.value.trim(); if (!t) return;
+		var v = source.value, a = source.selectionStart == null ? v.length : source.selectionStart, b = source.selectionEnd == null ? a : source.selectionEnd;
+		var ins = inMath(v, a) ? t : (a && v[a - 1] !== "\n" ? "\n\n" : "") + "$$" + t + "$$" + (b < v.length && v[b] !== "\n" ? "\n\n" : "");
+		source.value = v.slice(0, a) + ins + v.slice(b); source.setSelectionRange(a + ins.length, a + ins.length); plainIn.value = ""; plainShow(); render(); plainIn.focus();
+	});
+
+	/* ---- size of the output, width of the two boxes, whole window ----------- */
+	function $(id) { return document.getElementById(id); }
+	function store(k, v) { try { localStorage.setItem("mes-latex:" + k, v); } catch (e) {} }
+	function stored(k) { try { return localStorage.getItem("mes-latex:" + k); } catch (e) { return null; } }
+	// how much wider or narrower the widest formula of `box` has to be to fill it
+	function fitBy(box, room) { var w = 0; box.querySelectorAll("mjx-math").forEach(function (m) { w = Math.max(w, m.getBoundingClientRect().width); }); return w ? room / w : 0; }
+	function setOut(pc) { pc = Math.max(40, Math.min(400, Math.round(pc) || 100)); output.style.fontSize = pc === 100 ? "" : pc / 100 + "em"; $("latex-oz").value = pc; $("latex-ozn").value = pc + "%"; store("size", pc); return pc; }
+	var outPc = setOut(+stored("size") || 100);
+	$("latex-oz").addEventListener("input", function () { outPc = setOut(+this.value); });
+	$("latex-ozn").addEventListener("change", function () { outPc = setOut(parseFloat(this.value)); });
+	$("latex-ozn").addEventListener("keydown", function (e) { if (e.key === "ArrowUp" || e.key === "ArrowDown") { e.preventDefault(); outPc = setOut(outPc + (e.key === "ArrowUp" ? 5 : -5)); } });
+	$("latex-ofit").addEventListener("click", function () { var cs = getComputedStyle(output), k = fitBy(output, output.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 4); if (k) outPc = setOut(Math.floor(outPc * k)); });
+	var grid = $("latex-grid"), split = $("latex-split");
+	function setSplit(p) { if (!p) { grid.style.removeProperty("--lx-l"); store("split", ""); return; } p = Math.max(15, Math.min(85, p)); grid.style.setProperty("--lx-l", p.toFixed(1) + "%"); store("split", p.toFixed(1)); }
+	if (+stored("split")) setSplit(+stored("split"));
+	split.addEventListener("pointerdown", function (e) {
+		e.preventDefault(); split.setPointerCapture(e.pointerId); var g = grid.getBoundingClientRect();
+		function mv(ev) { setSplit((ev.clientX - g.left - 8) / g.width * 100); }
+		function up() { split.removeEventListener("pointermove", mv); split.removeEventListener("pointerup", up); split.removeEventListener("pointercancel", up); }
+		split.addEventListener("pointermove", mv); split.addEventListener("pointerup", up); split.addEventListener("pointercancel", up);
+	});
+	split.addEventListener("dblclick", function () { setSplit(0); });
+	split.addEventListener("keydown", function (e) { var d = e.key === "ArrowLeft" ? -3 : e.key === "ArrowRight" ? 3 : 0; if (d) { e.preventDefault(); setSplit((+stored("split") || 50) + d); } });
+	var work = $("latex-work");
+	function setWork(on) { work.classList.toggle("latex-work--fill", on); document.body.style.overflow = on ? "hidden" : ""; $("latex-expand-src").title = on ? "Back to the page (Esc)" : "Fill the window with the editor"; if (on) source.focus(); }
+	$("latex-expand-src").addEventListener("click", function () { setWork(!work.classList.contains("latex-work--fill")); });
+	$("latex-work-close").addEventListener("click", function () { setWork(false); });
+	document.querySelectorAll("[data-latex-theme]").forEach(function (b) { b.addEventListener("click", function () { var t = document.getElementById("themeToggleBtn"); if (t) t.click(); else document.body.classList.toggle("dark-mode"); }); });
+
+	/* ---- the equations as a picture ----------------------------------------- */
+	$("latex-pic").addEventListener("click", function () {
+		var btn = this, list = [], re = new RegExp("\\\\begin\\{(" + MATH_ENVS + ")(\\*?)\\}[\\s\\S]*?\\\\end\\{\\1\\2\\}|\\$\\$([\\s\\S]+?)\\$\\$|\\\\\\[([\\s\\S]+?)\\\\\\]|\\\\\\(([\\s\\S]+?)\\\\\\)|\\$([^\\n$]+?)\\$", "g"), m, v = source.value;
+		while ((m = re.exec(v))) list.push((m[3] || m[4] || m[5] || m[6] || m[0]).trim().replace(/\{(align|flalign|eqnarray|split)\*?\}/g, "{aligned}").replace(/\{(gather|equation|multline)\*?\}/g, "{gathered}"));
+		if (!list.length && /\\[a-zA-Z]|[\^_=]/.test(v)) list = [v.trim()];
+		if (!list.length || !MK) { showError("There is no equation to copy yet."); return; }
+		var old = btn.textContent; btn.textContent = "Making it\u2026";
+		MK.copyPng(list.length > 1 ? "\\begin{gathered}" + list.join("\\\\[1em]") + "\\end{gathered}" : list[0]).then(function (r) { btn.textContent = r === "copied" ? "Copied \u2713" : "Saved \u2713"; }, function (e) { btn.textContent = old; showError(e.message || String(e)); }).then(function () { setTimeout(function () { btn.textContent = old; }, 1800); });
+	});
 
 	/* ---- expand / zoom ----------------------------------------------------- */
 
 	var zoom = document.getElementById("latex-zoom");
 	var zoomStage = document.getElementById("latex-zoom-stage");
-	var zoomSizes = document.querySelectorAll(".latex-zoom__size");
+	var zoomX = +stored("zoom") || 4;
+	function setZoom(x) { zoomX = Math.max(0.3, Math.min(20, Math.round((x || 4) * 100) / 100)); zoomStage.style.fontSize = zoomX + "em"; $("latex-zoom-r").value = zoomX; $("latex-zoom-n").value = zoomX; store("zoom", zoomX); }
 	var lastFocused = null;
 
 	function openZoom() {
 		if (!output.textContent.trim() || output.querySelector(".latex-tool__placeholder")) return;
 		zoomStage.innerHTML = output.innerHTML;
-		var active = document.querySelector(".latex-zoom__size--active");
-		zoomStage.style.fontSize = (active ? active.getAttribute("data-zoom") : "4") + "em";
+		setZoom(zoomX);
 		zoom.classList.remove("hide");
 		document.body.style.overflow = "hidden";
 		lastFocused = document.activeElement;
@@ -449,7 +469,7 @@
 
 	function closeZoom() {
 		zoom.classList.add("hide");
-		document.body.style.overflow = "";
+		document.body.style.overflow = work.classList.contains("latex-work--fill") ? "hidden" : "";
 		zoomStage.innerHTML = "";
 		if (lastFocused && lastFocused.focus) lastFocused.focus();
 	}
@@ -458,16 +478,15 @@
 	document.getElementById("latex-zoom-close").addEventListener("click", closeZoom);
 	zoom.addEventListener("click", function (e) { if (e.target === zoom) closeZoom(); });
 	document.addEventListener("keydown", function (e) {
-		if (e.key === "Escape" && !zoom.classList.contains("hide")) closeZoom();
+		if (e.key !== "Escape") return;
+		if (!zoom.classList.contains("hide")) closeZoom(); else if (work.classList.contains("latex-work--fill")) setWork(false);
 	});
 
-	for (var zi = 0; zi < zoomSizes.length; zi++) {
-		zoomSizes[zi].addEventListener("click", function () {
-			for (var j = 0; j < zoomSizes.length; j++) zoomSizes[j].classList.remove("latex-zoom__size--active");
-			this.classList.add("latex-zoom__size--active");
-			zoomStage.style.fontSize = this.getAttribute("data-zoom") + "em";
-		});
-	}
+	$("latex-zoom-r").addEventListener("input", function () { setZoom(+this.value); });
+	$("latex-zoom-n").addEventListener("change", function () { setZoom(parseFloat(String(this.value).replace(",", "."))); });
+	$("latex-zoom-n").addEventListener("keydown", function (e) { if (e.key === "ArrowUp" || e.key === "ArrowDown") { e.preventDefault(); setZoom(zoomX + (e.key === "ArrowUp" ? 0.25 : -0.25)); } });
+	$("latex-zoom-fit").addEventListener("click", function () { var sc = zoom.querySelector(".latex-zoom__scroll"), k = fitBy(zoomStage, sc.clientWidth - 80); if (k) setZoom(Math.floor(zoomX * k * 100) / 100); });
+	zoom.addEventListener("wheel", function (e) { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); setZoom(zoomX * Math.exp(-Math.max(-40, Math.min(40, e.deltaY)) * 0.006)); }, { passive: false });
 
 	// restore last session, else seed with a friendly example; ?tex= / ?q= (links
 	// from the Symbol Copier and elsewhere) wins, with a button to get the old text back
@@ -519,7 +538,7 @@
 				var other = el === source ? out : source;
 				if (Math.abs(other.offsetHeight - h) < 2) return;
 				lock = true;
-				other.style.height = h + "px";
+				if (!work.classList.contains("latex-work--fill")) other.style.height = h + "px";
 				last[other.id] = other.offsetHeight;
 				requestAnimationFrame(function () { lock = false; });
 			});

@@ -306,6 +306,26 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 	#latex-output .latex-tool__placeholder {color:#999;font-style:italic;}
 	.latex-tool__error {margin-top:0.75em;padding:0.75em 1em;border-radius:0.35em;background:#fdecea;border:1px solid #f5c6cb;color:#8a1f11;font-size:0.9em;white-space:pre-wrap;font-family:monospace;}
 	mjx-container {max-width:100%;overflow-x:auto;overflow-y:hidden;}
+	/* editor + output as one work area (2026-12-26): plain typing, buttons, a divider to drag, the whole window */
+	.latex-tool__grid.latex-tool__grid {grid-template-columns:minmax(9em,var(--lx-l,50%)) 16px minmax(9em,1fr);gap:0;}
+	.latex-pane {display:flex;align-items:center;gap:0.4em;height:2.5em;margin-bottom:0.35em;} .latex-pane .latex-tool__pane-label {margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto;letter-spacing:0;} .latex-pane > .latex-ico {margin-left:auto;}
+	.latex-ico {font:inherit;font-size:1.15em;line-height:1;width:1.9em;height:1.9em;padding:0;border:1px solid #c3c9d2;border-radius:0.4em;background:#fff;color:#333;cursor:pointer;flex:none;} .latex-ico:hover {border-color:#137752;color:#137752;}
+	.latex-split {cursor:col-resize;touch-action:none;position:relative;border-radius:4px;} .latex-split::before {content:"";position:absolute;left:6px;top:calc(50% - 1.6em);width:4px;height:4.4em;border-radius:3px;background:#b3bac4;} .latex-split:hover::before, .latex-split:focus-visible::before {background:#137752;} .latex-split:focus-visible {outline:2px solid #137752;}
+	.latex-zm {display:inline-flex;align-items:center;gap:0.35em;flex:0 1 auto;min-width:0;} .latex-zm input[type=range] {width:7em;flex:0 1 7em;min-width:3em;accent-color:#137752;} .latex-zm input[type=text], #latex-zoom-n {width:3.6em;font:inherit;font-size:0.85em;padding:0.25em 0.3em;border:1px solid #c3c9d2;border-radius:0.35em;background:#fff;color:#222;text-align:center;box-sizing:border-box;} .latex-zm__fit {font:inherit;font-size:0.82em;padding:0.25em 0.6em;border:1px solid #c3c9d2;border-radius:1em;background:#fff;color:#333;cursor:pointer;}
+	.latex-zoom__sizes {align-items:center;} #latex-zoom-r {width:min(20em,38vw);accent-color:#137752;} .latex-zoom__x {color:#555;} #latex-zoom-n {font-size:1em;}
+	.latex-plain {margin:0 0 0.6em;} .latex-plain label {display:block;font-size:0.92em;color:#333;margin-bottom:0.3em;} .latex-plain__row {display:flex;gap:0.5em;} .latex-plain__row input {flex:1;min-width:0;font:15px ui-monospace,Menlo,Consolas,monospace;padding:0.55em 0.7em;border:1px solid #bbb;border-radius:0.35em;background:#fbfbfb;color:#000;} .latex-plain__out {display:flex;flex-wrap:wrap;align-items:center;gap:0.4em 1.2em;margin-top:0.4em;color:#222;} .latex-plain__out:empty {display:none;} .latex-plain__out code {font-size:0.85em;color:#555;background:none;overflow-wrap:anywhere;} .latex-plain__out mjx-container {margin:0 !important;}
+	#latex-palette.latex-pal {display:block;overflow:visible;} .latex-pal .mk {--mk-acc:#137752;}
+	.latex-work__bar {display:none;}
+	.latex-work--fill {position:fixed;inset:0;z-index:2147482000;background:#fff;padding:0.6em 1em 1em;display:flex;flex-direction:column;overflow:auto;box-sizing:border-box;}
+	.latex-work--fill .latex-work__bar {display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5em;color:#222;} .latex-work__bar b {color:inherit;} .latex-work__bar span {display:flex;gap:0.4em;}
+	.latex-work--fill .latex-tool__grid {flex:1 1 auto;min-height:16em;margin:0;} .latex-work--fill .latex-tool__grid > div > #latex-source, .latex-work--fill .latex-tool__grid > div > #latex-output {flex:1 1 0;height:auto !important;resize:none;}
+	.latex-zoom {z-index:2147482100;}
+	@media (max-width:800px) {.latex-tool__grid.latex-tool__grid {grid-template-columns:1fr;gap:0.6em;} .latex-tool__grid > .latex-split.latex-split {display:none;} .latex-zm input[type=range] {width:5.5em;}}
+	@media print {.latex-plain, .latex-pal, .latex-pane {display:none !important;}}
+	body.dark-mode .page-content .latex-ico, body.dark-mode .latex-zoom .latex-ico, body.dark-mode .page-content .latex-zm__fit {background:#1f2226;border-color:#4a525d;color:#e6e6e6;} body.dark-mode .page-content .latex-zm input[type=text], body.dark-mode .page-content #latex-zoom-n {background:#1a1a1a;border-color:#4a525d;color:#f2f2f2;} body.dark-mode .page-content .latex-zoom__x {color:#ccc;}
+	body.dark-mode .page-content .latex-plain label, body.dark-mode .page-content .latex-plain label b, body.dark-mode .page-content .latex-plain__out {color:#e2e2e2;} body.dark-mode .page-content .latex-plain__out * {color:#e2e2e2;} body.dark-mode .page-content .latex-plain__row input {background:#1a1a1a;border-color:#535353;color:#f2f2f2;}
+	body.dark-mode .page-content .latex-work--fill {background:#17191c;} body.dark-mode .page-content .latex-work__bar, body.dark-mode .page-content .latex-work__bar b {color:#f2f2f2;} body.dark-mode .page-content .latex-split::before {background:#59626e;}
+	body.dark-mode .page-content .latex-pal .mk {--mk-line:#3a424d;--mk-bg:#1f2226;--mk-ink:#e6e6e6;--mk-acc:#1f8a62;} body.dark-mode .page-content .latex-pal .mk-tip {color:#d5d9de;}
 	.latex-tool__copied {color:#137752;font-size:0.85em;font-weight:700;}
 	@media (max-width: 800px) {
 		.latex-tool__grid {grid-template-columns:1fr;}
@@ -746,7 +766,6 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<button type="button" class="latex-tool__example" data-ex="bare">Bare paste (no $ signs)</button>
 		</div>
 
-		<div class="latex-pal" id="latex-palette" role="group" aria-label="Insert a symbol"><a class="latex-pal__more" href="/symbols">Find a symbol &rarr;</a></div>
 
 		<!-- LATEX-OCR: Picture to LaTeX (js/latex-ocr.js) -->
 		<details class="lxo" id="lxo">
@@ -826,14 +845,24 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 		</details>
 		<!-- /LATEX-OCR -->
 
-		<div class="latex-tool__grid">
-			<div>
-				<label class="latex-tool__pane-label" for="latex-source">LaTeX source</label>
-				<textarea id="latex-source" data-mes-tsize="mes-latex:tsize" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Paste LaTeX here, e.g.  $$\int_0^\infty e^{-x^2}\,dx = \frac{\sqrt{\pi}}{2}$$"></textarea>
-			</div>
-			<div>
-				<label class="latex-tool__pane-label" for="latex-output">Rendered output</label>
-				<div id="latex-output"><span class="latex-tool__placeholder">Rendered LaTeX will appear here.</span></div>
+		<div class="latex-work" id="latex-work">
+			<div class="latex-work__bar"><b>MES LaTeX Render</b><span><button type="button" class="latex-ico" data-latex-theme title="Switch light / dark mode" aria-label="Switch light / dark mode">&#9728;</button><button type="button" class="latex-ico" id="latex-work-close" title="Back to the page (Esc)" aria-label="Back to the page">&times;</button></span></div>
+			<form class="latex-plain" id="latex-plainform">
+				<label for="latex-plain"><b>Type it the plain way</b> and it becomes LaTeX:</label>
+				<div class="latex-plain__row"><input id="latex-plain" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="(-b +- sqrt(b^2-4ac))/(2a)   or   int from 0 to 1 x^2 dx"><button type="submit" class="latex-tool__btn latex-tool__btn--primary">Add</button></div>
+				<div class="latex-plain__out" id="latex-plain-out" aria-live="polite"></div>
+			</form>
+			<div class="latex-pal" id="latex-palette" role="group" aria-label="Insert a symbol"><a class="latex-pal__more" href="/symbols">Find a symbol &rarr;</a></div>
+			<div class="latex-tool__grid" id="latex-grid">
+				<div>
+					<div class="latex-pane"><label class="latex-tool__pane-label" for="latex-source">LaTeX source</label><button type="button" class="latex-ico" id="latex-expand-src" title="Fill the window with the editor" aria-label="Fill the window with the editor">&#10530;</button></div>
+					<textarea id="latex-source" data-mes-tsize="mes-latex:tsize" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Paste LaTeX here, e.g.  $$\int_0^\infty e^{-x^2}\,dx = \frac{\sqrt{\pi}}{2}$$"></textarea>
+				</div>
+				<div class="latex-split" id="latex-split" role="separator" aria-orientation="vertical" aria-label="Width of the two boxes" tabindex="0" title="Drag to make one side wider (double-click = same width)"></div>
+				<div>
+					<div class="latex-pane"><label class="latex-tool__pane-label" for="latex-output">Rendered output</label><span class="latex-zm"><button type="button" class="latex-zm__fit" id="latex-ofit" title="Make the widest equation fit">Fit</button><input type="range" id="latex-oz" min="40" max="400" step="5" value="100" aria-label="Size of the output"><input type="text" id="latex-ozn" inputmode="numeric" value="100%" aria-label="Size of the output in percent"></span><button type="button" class="latex-ico" id="latex-expand" title="Show the output big, on the whole window" aria-label="Show the output big">&#10530;</button></div>
+					<div id="latex-output"><span class="latex-tool__placeholder">Rendered LaTeX will appear here.</span></div>
+				</div>
 			</div>
 		</div>
 
@@ -842,7 +871,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<button type="button" id="latex-copy" class="latex-tool__btn">Copy source</button>
 			<button type="button" id="latex-clear" class="latex-tool__btn">Clear</button>
 			<button type="button" id="latex-print" class="latex-tool__btn">Print / Save PDF</button>
-			<button type="button" id="latex-expand" class="latex-tool__btn">Expand</button>
+			<button type="button" id="latex-pic" class="latex-tool__btn" title="Copy the equation as a picture (PNG)">Copy as picture</button>
 			<button type="button" id="latex-restore" class="latex-tool__btn hide" title="Put back the text you had before you opened this link">Bring back my previous text</button>
 			<span class="latex-tool__hint" id="latex-status">Auto-renders as you type</span>
 		</div>
@@ -852,17 +881,17 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 		<div id="latex-zoom" class="latex-zoom hide">
 			<div class="latex-zoom__bar">
 				<div class="latex-zoom__sizes">
-					<button type="button" class="latex-zoom__size" data-zoom="1.5">1.5&times;</button>
-					<button type="button" class="latex-zoom__size" data-zoom="2.5">2.5&times;</button>
-					<button type="button" class="latex-zoom__size latex-zoom__size--active" data-zoom="4">4&times;</button>
-					<button type="button" class="latex-zoom__size" data-zoom="6">6&times;</button>
+					<button type="button" class="latex-zoom__size" id="latex-zoom-fit">Fit</button>
+					<input type="range" id="latex-zoom-r" min="0.5" max="14" step="0.1" value="4" aria-label="Zoom">
+					<input type="text" id="latex-zoom-n" inputmode="decimal" value="4" aria-label="Zoom: how many times bigger"><span class="latex-zoom__x">&times;</span>
+					<button type="button" class="latex-ico" data-latex-theme title="Switch light / dark mode" aria-label="Switch light / dark mode">&#9728;</button>
 				</div>
 				<button type="button" id="latex-zoom-close" class="latex-zoom__close" aria-label="Close">&times;</button>
 			</div>
 			<div class="latex-zoom__scroll">
 				<div id="latex-zoom-stage" class="latex-zoom__stage"></div>
 			</div>
-			<p class="latex-zoom__hint">Screenshot this for thumbnails &mdash; Esc to close</p>
+			<p class="latex-zoom__hint">Screenshot this for thumbnails. Ctrl + scroll zooms, Esc closes</p>
 		</div>
 	</div>
 
@@ -957,9 +986,10 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	};
 	</script>
 	<script id="MathJax-script" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.js"></script>
-	<script src="/latex/js/latex.js?v=4" defer></script>
+	<script src="/main_js/math-keys.js?v=1" defer></script>
+	<script src="/latex/js/latex.js?v=5" defer></script>
 	<script src="/main_js/photo-prep.js" defer></script>
-	<script src="/latex/js/latex-ocr.js?v=2" defer></script>
+	<script src="/latex/js/latex-ocr.js?v=3" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit
