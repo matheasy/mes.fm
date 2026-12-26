@@ -3,7 +3,7 @@
 App name (both stores): MES Avatar: Avatar Maker
 Subtitle (App Store, max 30): Dress up and build a village
 Category: App Store Entertainment (second: Graphics & Design); Play: App > Entertainment. Price: free. No ads, no in-app purchases, no tracking.
-Bundle id / package: fm.mes.avatar. Version 1.1 (Android code 2, iPhone build 4). Android signing key ~/keystores/avatar-release.jks (alias avatar; passwords in ~/keystores/avatar-keystore.properties.bak, never committed).
+Bundle id / package: fm.mes.avatar. Version 1.2 (Android code 3, iPhone build 5). Android signing key ~/keystores/avatar-release.jks (alias avatar; passwords in ~/keystores/avatar-keystore.properties.bak, never committed).
 
 ## Short description (Play, max 80)
 
@@ -13,13 +13,15 @@ Make your own avatar: hair, clothes, jerseys, pets, cars and a village. No ads.
 
 Make an avatar that looks like you, your friends or your grandpa, dress it up, and give it a home.
 
-• Start with a girl or a boy, a kid, a teen, a grown-up or a grandparent
+• Solid, rounded figures you can turn with a finger
+• Start with a girl or a boy: a baby, a kid, a teen, a grown-up or a grandparent
 • Hair of every kind: buns, braids, curls, afros, short cuts, bald, and any colour you like
 • Eyes, brows, lips, lipstick, make-up, freckles, beards and glasses, all for anybody
 • Hundreds of clothes and things: tops, jackets, dresses, trousers, skirts, shoes, hats, bags, bottles, jewellery, bracelets and clicker keychains
 • Team shirts for countries and invented clubs, with your own number
 • Stick-on gems: put rhinestones wherever you want them
 • Pets, from cats and dogs to a unicorn, and a garage of cars and bikes in any colour
+• Make your own fidget clicker and click it, and play five more mini-games with your avatar. Swipe for the next one
 • Build a village: choose houses, plant trees, park the car, bring your people and pets, then go inside and decorate the rooms
 • In a hurry? Say or type "a girl with long red hair, green eyes and a cat" and it is drawn. Or start from a picture: the app picks similar colours and hair
 • Save a profile picture: face, half or whole person, square or round, with or without a background
@@ -37,13 +39,12 @@ dress up,character,creator,profile picture,cartoon,doll,hair,fashion,jersey,pets
 
 Hair, clothes, jerseys, pets, cars and a village of your own. Free, offline, no ads.
 
-## What's new in 1.1
+## What's new in 1.2
 
-• People, pets and cars look rounder, more like 3D figures
-• Walk around the village: tap the ground, drag, or use the arrows
-• A small map you can move, resize or hide
-• Nothing covers the shoes you are trying on
-• Better fit on small phones and phones held sideways
+• People look solid and 3D, and turn when you drag them
+• New age: baby
+• Six mini-games: make your own clicker, catch snacks, jump, pop balloons and more. Swipe for the next one, save a picture of any of them
+• Simpler menus: the main things first, the rest behind More
 
 ## URLs
 
@@ -73,4 +74,6 @@ ios/: icon-1024.png, iphone-1..5.png (1320 x 2868), iphone63-1..5.png (1206 x 26
 ## Store state
 
 2026-12-23: App Store 6851374973, 1.0 build 2 submitted (Waiting for Review, automatic release). Google Play 4976022714044704166, closed testing Alpha, code 1.
-2026-12-23, later: Google Play 1.1 (code 2) with new pictures sent for review in Alpha (1.0 was approved the same day). App Store: 1.1 build 4 uploaded, waits until Apple is done with 1.0, then `node avatar-app/store/asc-submit.mjs --apply`.
+2026-12-23, later: Google Play 1.1 (code 2) with new pictures sent for review in Alpha (1.0 was approved the same day). App Store: 1.1 build 4 uploaded, waits until Apple is done with 1.0, then `node submit_app_update.mjs avatar-app 6851374973 1.2 --apply --pictures`.
+
+2026-12-26: Google Play 1.1 live for testers, 1.2 (code 3) in review. App Store 1.0 live, 1.1 (4) in review, 1.2 (5) uploaded and waiting for 1.1.

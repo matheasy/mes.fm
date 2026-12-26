@@ -7,7 +7,7 @@ function smooth(p, open) {      // round curve through points (closed unless ope
 }
 /* f: hairline · v: extra volume · L: how far the side locks fall · w: wave · back: what hangs behind · over: drawn last, in front of the clothes */
 var HAIR = {
-  buzz: { f: "slick", buzz: 1 }, long: { f: "centre", v: 5, L: 330, back: ["fall", 345, 84, 0] }, wavy: { f: "side", v: 8, L: 325, w: 5, back: ["fall", 345, 92, 6] }, curly: { f: "side", v: 12, L: 290, curl: 1, back: ["cloud", 285, 92] },
+  buzz: { f: "slick", buzz: 1 }, wisp: { f: "slick", buzz: 1, thin: 0, wisp: 1, top: "tuft" }, long: { f: "centre", v: 5, L: 330, back: ["fall", 345, 84, 0] }, wavy: { f: "side", v: 8, L: 325, w: 5, back: ["fall", 345, 92, 6] }, curly: { f: "side", v: 12, L: 290, curl: 1, back: ["cloud", 285, 92] },
   bob: { f: "straight", v: 7, L: 176, bob: 1, back: ["fall", 178, 82, 0] }, wavybob: { f: "side", v: 9, L: 186, w: 4, bob: 1, back: ["fall", 188, 88, 5] }, curlybob: { f: "curlyf", v: 10, L: 168, curl: 1, back: ["cloud", 172, 88] }, shoulder: { f: "centre", v: 6, L: 222, back: ["fall", 226, 82, 2] },
   pixie: { f: "side", v: 6, L: 112, bob: 1, tips: 1 }, pony: { f: "slick", v: 3, back: ["pony", 0] }, lowpony: { f: "centre", v: 4, L: 118, back: ["low", 0] }, sidepony: { f: "side", v: 4, L: 118, over: "sidepony" },
   pigtails: { f: "centre", v: 4, L: 112, back: ["pig", 0] }, curlypig: { f: "slick", v: 3, back: ["puffs", 0] }, bun: { f: "slick", v: 3, back: ["bun", 0] }, messybun: { f: "curtain", v: 5, L: 140, thin: 1, back: ["messy", 0] }, spacebuns: { f: "centre", v: 4, L: 116, back: ["space", 0] }, lowbun: { f: "centre", v: 4, L: 114, back: ["lowbun", 0] },
@@ -28,9 +28,15 @@ var PARTX = { side: -22, emo: -34, sidem: -34, part: -36, straight: 0 };
 function hairOf(a) { var s = HAIR[a.hair]; if (!s) return null; s = Object.assign({}, s); if (a.fringe !== "auto" && s.f !== "thin") s.f = a.fringe === "none" ? (s.L > 100 && !s.m ? "centre" : "slick") : a.fringe; return s; }
 function hatHides(a) { return { hijab: 2, turban: 2, space: 1, dino: 1, beanie: 1, pom: 1, cap: 1, back: 1, bucket: 1, sun: 1, cowboy: 1, top: 1, fedora: 1, santa: 1, witch: 1, pirate: 1, hard: 1, helmet: 1, chef: 1, viking: 1, grad: 1, beret: 1 }[a.hat] || 0; }
 function hgrad(a, y1) { var c = a.hairC, e = a.hairC2 === a.hairC ? dk(c, .16) : a.hairC2, g = C.createLinearGradient(0, -10, 0, y1); g.addColorStop(0, lt(c, .05)); g.addColorStop(a.hairC2 === c ? .5 : .42, c); g.addColorStop(1, e); return g; }
-function strands(c, list, w) { list.forEach(function (d, i) { line(d, al(i % 3 ? dk(c, .42) : lt(c, .4), i % 3 ? .34 : .42), w || 2); }); }
+function SCALE_() { var T = C.getTransform && C.getTransform(); return T ? Math.sqrt(Math.abs(T.a * T.d - T.b * T.c)) : 0; }
+function strands(c, list, w) {
+  // fine hairs between two neighbouring lines, so that it reads as hair and not as a painted lid
+  if (SCALE_() > .7) for (var i = 0; i < list.length - 1; i++) for (var q = 1; q < 3; q++) { var a = parse(list[i]), b = list[i + q] && parse(list[i + q]); if (!b || a.length !== b.length || !a.every(function (z, k) { return z[0] === b[k][0]; })) continue; var far = 0; a.forEach(function (z, k) { for (var n = 1; n < z.length; n++) far = Math.max(far, Math.abs(z[n] - b[k][n])); }); if (far > 46) continue;
+    var m = Math.max(2, Math.round(far / 2.6)); for (var t = 1; t < m; t++) { var f = t / m, seed = (i * 31 + t * 17) % 7; C.beginPath(); a.forEach(function (z, k) { var y = b[k], v = z.map(function (n, h) { return h ? n + (y[h] - n) * f : n; }); if (v[0] === "M") C.moveTo(v[1], v[2]); else if (v[0] === "C") C.bezierCurveTo(v[1], v[2], v[3], v[4], v[5], v[6]); else if (v[0] === "Q") C.quadraticCurveTo(v[1], v[2], v[3], v[4]); else if (v[0] === "L") C.lineTo(v[1], v[2]); }); C.strokeStyle = al(seed % 2 ? shd(c, .4) : lt(c, .4), .16 + seed * .025); C.lineWidth = .8 + (seed % 3) * .35; C.lineCap = "round"; C.stroke(); }
+    break; }
+  if (SOLID) w = 1.2; list.forEach(function (d, i) { line(d, al(i % 3 ? dk(c, .42) : lt(c, .4), i % 3 ? .34 : .42), w || 2); }); }
 function outer(v, y) { return "C" + [-68 - v, y - 40, -70 - v, 40, -52 - v * .7, 14 - v * .5].join(" ") + "C" + [-38 - v * .4, -8 - v, -18, -12 - v, 0, -12 - v].join(" ") + "C" + [18, -12 - v, 38 + v * .4, -8 - v, 52 + v * .7, 14 - v * .5].join(" ") + "C" + [70 + v, 40, 68 + v, y - 40, 63, 98].join(" "); }
-function shine(v, c) {      // gloss: a broad soft light on the upper left and a curved band of light, broken into locks
+function shine(v, c) { if (SOLID) return;      // gloss: a broad soft light on the upper left and a curved band of light, broken into locks
   var l = lt(c, .6), k = .34 + .26 * lum(c), i; glow(-24, 10 - v * .5, 46, 30, l, k); glow(64 + v, 74, 24, 74, shd(c, .5), .45); glow(-74 - v, 96, 16, 60, shd(c, .5), .3);
   for (i = -8; i < 9; i++) { var x = i * 6.4 - 4, y = 16 - v * .5 + i * i * .42, h = 7 + ((i * 7 + 70) % 5) * 1.5; at(x, y, i * .085, 1, function () { glow(0, 0, 3.7, h, l, k * (i < 3 ? 1.05 : .6)); }); }
 }
@@ -70,10 +76,12 @@ function hairBack(a) {
   }
 }
 function both1(p, x, y) { p.push([x, y], [-x, y]); }
-function hairFront(a) {
+function hairFront(a, only) {      // only 1 = just the shaved hair painted on the skin, 2 = everything but that (10-solid.js)
   var s = hairOf(a), c = a.hairC, i, hid = hatHides(a); if (!s || hid > 1) return; var v = hid ? Math.min(2, s.v || 0) : s.v || 0, f = LINE[s.f] || LINE.slick, px = PARTX[s.f] || 0;
-  if (s.buzz || s.fade) { clip(headD(a), function () { P("M63 98" + LINE.slick + "L-90 98L-90 -20L90 -20L90 98Z"); C.fillStyle = al(c, s.fade ? .5 : .72); C.fill(); if (s.wav) for (i = 0; i < 5; i++) line("M-60 " + (12 + i * 11) + "Q-45 " + (4 + i * 11) + " -30 " + (10 + i * 7) + "T".replace("T", "Q") + "-15 " + (14 + i * 5) + " 0 " + (6 + i * 5) + "Q15 " + (14 + i * 5) + " 30 " + (10 + i * 7) + "Q45 " + (4 + i * 11) + " 60 " + (12 + i * 11), al(dk(c, .5), .6), 2); }); line("M63 98" + LINE.slick, al(dk(c, .3), .35), 1.6); if (!s.top || hid) return; }
-  if (s.fade) return tops(a, s, hid);
+  if (only === 1 && !(s.buzz || s.fade)) return;
+  if (only === 2 && s.buzz && !s.wisp) return;
+  if ((s.buzz || s.fade) && only !== 2) { clip(headD(a), function () { P("M63 98" + LINE.slick + "L-90 98L-90 -20L90 -20L90 98Z"); C.fillStyle = al(c, s.wisp ? .3 : s.fade ? .5 : .72); C.fill(); if (s.wav) for (i = 0; i < 5; i++) line("M-60 " + (12 + i * 11) + "Q-45 " + (4 + i * 11) + " -30 " + (10 + i * 7) + "T".replace("T", "Q") + "-15 " + (14 + i * 5) + " 0 " + (6 + i * 5) + "Q15 " + (14 + i * 5) + " 30 " + (10 + i * 7) + "Q45 " + (4 + i * 11) + " 60 " + (12 + i * 11), al(dk(c, .5), .6), 2); }); line("M63 98" + LINE.slick, al(dk(c, .3), .35), 1.6); if (!s.top || hid || only === 1) return; }
+  if (s.fade || s.wisp) return tops(a, s, hid);
   if (s.f === "thin") { both(function () { sh("M61 100C62 82 62 66 57 46C70 44 80 62 77 88C76 98 70 108 66 106Q62 104 61 100Z", c, { w: 2, g: hgrad(a, 110) }); }); for (i = -4; i < 5; i++) line("M" + i * 9 + " " + (3 + i * i * .7) + "Q" + (i * 9 + 6) + " " + (-9 + i * i * .5) + " " + (i * 9 + 13) + " " + (1 + i * i * .8), al(c, .75), 1.8); return; }
   if (s.top && !hid) tops(a, s, 0, 1);
   if (s.f === "cloudf") { var cc = []; for (i = 0; i <= 10; i++) { var g = Math.PI + Math.PI * i / 10; cc.push([Math.cos(g) * 62, 76 + Math.sin(g) * 56]); } for (i = 0; i <= 8; i++) { g = Math.PI + Math.PI * i / 8; cc.unshift([Math.cos(g) * 58, 48 + Math.sin(g) * 52]); } cloud(cc, 16, a, 180); return; }
@@ -110,6 +118,7 @@ function hairFront(a) {
 function tops(a, s, hid, under) {
   var c = a.hairC, i, p; if (hid) return;
   switch (s.top) {
+    case "tuft": [[0, 0], [-9, 3], [8, 3]].forEach(function (q, i) { sh("M" + (-7 + q[0]) + " " + (10 + q[1]) + "C" + (-10 + q[0]) + " -10 " + (2 + q[0]) + " " + (-26 + q[1]) + " " + (15 + q[0]) + " " + (-20 + i * 3) + "C" + (22 + q[0]) + " -14 " + (15 + q[0]) + " -6 " + (9 + q[0]) + " -10C" + (3 + q[0]) + " -10 " + (3 + q[0]) + " 2 " + (6 + q[0]) + " " + (10 + q[1]) + "Z", c, { g: vg(-26, 12, lt(c, .12), c) }); }); break;
     case "quiff": sh("M-50 34C-64 8 -44 -18 -14 -24C16 -36 52 -26 56 4C58 18 54 28 48 34C30 22 -20 20 -50 34Z", c, { g: hgrad(a, 60), in: function () { strands(c, [0, 1, 2, 3, 4, 5].map(function (i) { return "M" + (-42 + i * 15) + " 30C" + (-50 + i * 17) + " 0 " + (-20 + i * 14) + " -20 " + (4 + i * 11) + " -30"; })); } }); break;
     case "sweep": sh("M-56 40C-66 10 -42 -14 -10 -18C30 -24 66 -10 64 30C62 44 58 48 54 52C40 34 0 26 -56 40Z", c, { g: hgrad(a, 60), in: function () { strands(c, [0, 1, 2, 3, 4, 5, 6].map(function (i) { return "M-52 " + (36 - i * 7) + "C-20 " + (6 - i * 5) + " 30 " + (4 - i * 4) + " 62 " + (44 - i * 9); })); shine(0, c); } }); break;
     case "spikes": p = "M-66 60"; [[-84, 22], [-56, 22], [-66, -14], [-38, 0], [-36, -34], [-14, -10], [2, -42], [14, -12], [38, -34], [40, -1], [68, -14], [57, 22], [84, 24], [66, 60]].forEach(function (q) { p += "L" + q[0] + " " + q[1]; }); sh(p + "Q0 10 -66 60Z", c, { g: hgrad(a, 60) }); break;

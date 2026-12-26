@@ -1054,17 +1054,17 @@
 	   Each bone follows one group of the code rig: its world rotation = the group's world rotation x a fixed offset worked out
 	   once with both standing straight (bone direction lined up with the group's "down" = the limb). Hips follow the pelvis
 	   position; the feet (separate IK bones in this model) are put at the end of the shins. */
-	var BMAP = [["Hips", "pelvis"], ["Torso", "torso"], ["Head", "head"], ["UpperArmL", "aL"], ["LowerArmL", "eL"], ["UpperArmR", "aR"], ["LowerArmR", "eR"],
+	var BMAP = [["Body", "pelvis"], ["Hips", "pelvis"], ["Torso", "torso"], ["Head", "head"], ["UpperArmL", "aL"], ["LowerArmL", "eL"], ["UpperArmR", "aR"], ["LowerArmR", "eR"],
 		["UpperLegL", "lL"], ["LowerLegL", "kL"], ["UpperLegR", "lR"], ["LowerLegR", "kR"], ["FootL", "kL"], ["FootR", "kR"]];
 	var CHILD = { UpperArmL: "LowerArmL", LowerArmL: "PalmL", UpperArmR: "LowerArmR", LowerArmR: "PalmR", UpperLegL: "LowerLegL", UpperLegR: "LowerLegR" };
 	function sockMat(base, kit, skinCol) {
 		// the model's legs are bare from the shorts down: paint long socks (shin to ankle) in the kit colour by bind-pose height
 		var m = base.clone(); m.color = new THREE.Color(skinCol); m.roughness = 0.65; m.flatShading = false;
-		var sock = new THREE.Color(kit.socks), lo = m.userData.lo, hi = m.userData.hi;
+		var glove = new THREE.Color(kit.gloves || skinCol), sock = new THREE.Color(kit.socks), lo = m.userData.lo, hi = m.userData.hi;
 		m.onBeforeCompile = function (sh) {
-			sh.uniforms.uSock = { value: sock };
+			sh.uniforms.uSock = { value: sock }; sh.uniforms.uGlove = { value: glove };
 			sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float bindH;\nvarying float vBH;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvBH = bindH;");
-			sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform vec3 uSock;\nvarying float vBH;").replace("#include <color_fragment>", "#include <color_fragment>\nif (vBH < 0.5) diffuseColor.rgb = uSock;");
+			sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform vec3 uSock;\nuniform vec3 uGlove;\nvarying float vBH;").replace("#include <color_fragment>", "#include <color_fragment>\nif (vBH < 0.5) diffuseColor.rgb = uSock; else if (vBH > 1.5) diffuseColor.rgb = uGlove;");
 		};
 		m.customProgramCacheKey = function () { return "sock"; };
 		return m;
@@ -1083,13 +1083,13 @@
 				// long socks: every vertex moved mostly by a shin bone gets the sock colour (the model's legs are bare)
 				var g = o.geometry;
 				if (!g.getAttribute("bindH")) {
-					var shinJ = [], jn = o.skeleton.bones.map(function (b) { return b.name.replace(/[.]/g, ""); });
-					jn.forEach(function (n, i) { if (n === "LowerLegL" || n === "LowerLegR") shinJ.push(i); });
+					var shinJ = [], handJ = [], jn = o.skeleton.bones.map(function (b) { return b.name.replace(/[.]/g, ""); });
+					jn.forEach(function (n, i) { if (n === "LowerLegL" || n === "LowerLegR") shinJ.push(i); if (/^(Palm|MiddleHand|Fingers|Thumb)/.test(n)) handJ.push(i); });
 					var si = g.getAttribute("skinIndex"), sw = g.getAttribute("skinWeight"), arr = new Float32Array(si.count);
 					for (var i = 0; i < si.count; i++) {
 						var best = -1, bw = -1;
 						for (var c = 0; c < 4; c++) { var wv = sw.getComponent(i, c); if (wv > bw) { bw = wv; best = si.getComponent(i, c); } }
-						arr[i] = shinJ.indexOf(best) >= 0 ? 0 : 1;
+						arr[i] = shinJ.indexOf(best) >= 0 ? 0 : handJ.indexOf(best) >= 0 ? 2 : 1;
 					}
 					g.setAttribute("bindH", new THREE.BufferAttribute(arr, 1));
 				}
@@ -1124,13 +1124,16 @@
 			}
 			off[bm[0]] = qg.clone().invert().multiply(align).multiply(qb);
 		});
-		var hipL = P.pelvis.worldToLocal(bones.Hips.getWorldPosition(new THREE.Vector3()));
+		// the thighs (and part of the shorts) hang on the model's "Body" bone, not on its hips: without this they stayed upright when the
+		// pelvis tilted, and a diving keeper was bent in two
+		var thigh = {}; ["Body", "Hips", "UpperLegL", "UpperLegR"].forEach(function (n) { if (bones[n]) thigh[n] = P.pelvis.worldToLocal(bones[n].getWorldPosition(new THREE.Vector3())); });
 		var shin = {};
 		["L", "R"].forEach(function (k) { shin[k] = bones["LowerLeg" + k].getWorldPosition(new THREE.Vector3()).distanceTo(bones["Foot" + k].getWorldPosition(new THREE.Vector3())); });
 		var ankle = Math.min(bones.FootL.getWorldPosition(new THREE.Vector3()).y, bones.FootR.getWorldPosition(new THREE.Vector3()).y);
-		P.skin = { model: model, bones: bones, off: off, hipL: hipL, shin: shin, ankle: ankle, meshes: meshes };
+		P.skin = { model: model, bones: bones, off: off, thigh: thigh, shin: shin, ankle: ankle, meshes: meshes };
 		// gloves / numbers move to the model's bones
-		P.extras.forEach(function (x) { var b = bones[x.bone]; if (!b) return; b.attach(x.o); });
+		P.extras.forEach(function (x) { var b = bones[x.bone]; if (!b) return; b.attach(x.o); if (x.o.userData.glove) x.o.visible = false; });
+		if (kit.gloves) ["PalmL", "PalmR"].forEach(function (n) { if (bones[n]) bones[n].scale.multiplyScalar(1.3); });      // goalkeeper gloves are big
 		// hide the code-built body (its groups still drive the bones)
 		P.parts.forEach(function (o) { o.visible = false; o.userData.rig = 1; });
 		P.root.position.copy(keepPos); P.root.rotation.y = keepRot;
@@ -1143,12 +1146,10 @@
 		if (!_qa) { _qa = new THREE.Quaternion(); _qb = new THREE.Quaternion(); _va = new THREE.Vector3(); _vb = new THREE.Vector3(); _down = new THREE.Vector3(); }
 		P.root.updateMatrixWorld(true);
 		var B = S.bones;
-		// hips position
-		_va.copy(S.hipL); P.pelvis.localToWorld(_va);
-		B.Hips.parent.worldToLocal(_va); B.Hips.position.copy(_va);
 		for (var i = 0; i < BMAP.length; i++) {
 			var bm = BMAP[i], b = B[bm[0]], g = P[bm[1]]; if (!b || !g) continue;
 			b.updateWorldMatrix(true, false);
+			if (S.thigh[bm[0]]) { _va.copy(S.thigh[bm[0]]); P.pelvis.localToWorld(_va); b.parent.worldToLocal(_va); b.position.copy(_va); }
 			g.getWorldQuaternion(_qa).multiply(S.off[bm[0]]);              // wanted world rotation
 			b.parent.getWorldQuaternion(_qb).invert();
 			b.quaternion.copy(_qb.multiply(_qa));
@@ -1214,8 +1215,74 @@
 		if (P.skin) { P.root.updateMatrixWorld(true); P.root.position.y += (base || 0) + 0.004 - skinLow(P); return; }
 		P.root.position.y += (base || 0) + 0.003 - lowY(P, true);
 	}
-	/* never let any part go under the grass (a diving keeper) */
-	function aboveP(P) { var lo = lowY(P, false); if (lo < 0.008) P.root.position.y += 0.008 - lo; }
+	/* the lowest point of the rig itself: every joint with the thickness of the body there. (The boxes of a skinned model are those of
+	   the standing model, which is why a keeper who lay on the grass used to float half a metre above it.) */
+	var THICK = [["pelvis", 0, 0, 0.15], ["torso", 0.12, 0, 0.14], ["torso", 0.42, 0.17, 0.09], ["torso", 0.42, -0.17, 0.09], ["head", 0.1, 0, 0.12], ["eL", 0, 0, 0.05], ["eR", 0, 0, 0.05], ["eL", -0.28, 0, 0.055], ["eR", -0.28, 0, 0.055], ["kL", 0, 0, 0.065], ["kR", 0, 0, 0.065], ["kL", -0.42, 0, 0.07], ["kR", -0.42, 0, 0.07]];
+	function lowRig(P) { if (!VV) VV = new THREE.Vector3(); P.root.updateMatrixWorld(true); var lo = 99; THICK.forEach(function (q) { P[q[0]].localToWorld(VV.set(q[2], q[1], 0)); if (VV.y - q[3] < lo) lo = VV.y - q[3]; }); return lo; }
+	/* two-bone reach: turns a limb (upper group g1, lower group g2, lengths a and b) so that its end is at the world point "to". The joint
+	   between them bends toward the world direction "pole"; knee = 1 for legs, which fold the other way. */
+	var RQ = null;
+	function reach(g1, g2, a, b, to, pole, knee) {
+		if (!RQ) RQ = { d: new THREE.Vector3(), h: new THREE.Vector3(), y: new THREE.Vector3(), z: new THREE.Vector3(), x: new THREE.Vector3(), m: new THREE.Matrix4(), q: new THREE.Quaternion(), s: new THREE.Vector3() };
+		var R = RQ; g1.parent.updateWorldMatrix(true, false); g1.parent.getWorldQuaternion(R.q).invert(); g1.parent.getWorldScale(R.s);
+		R.d.copy(to); g1.parent.worldToLocal(R.d).sub(g1.position); var D = R.d.length(); if (D < 1e-4) return; R.d.multiplyScalar(1 / D); D = Math.max(0.12, Math.min((a + b) * 0.998, D));
+		R.h.copy(pole).applyQuaternion(R.q); R.h.addScaledVector(R.d, -R.h.dot(R.d)); if (R.h.lengthSq() < 1e-6) R.h.set(0, 0, 1).addScaledVector(R.d, -R.d.z); R.h.normalize();
+		var ca = Math.max(-1, Math.min(1, (a * a + D * D - b * b) / (2 * a * D))), sa = Math.sqrt(1 - ca * ca), cb = Math.max(-1, Math.min(1, (a * a + b * b - D * D) / (2 * a * b))), bend = Math.PI - Math.acos(cb);
+		R.y.copy(R.d).multiplyScalar(-ca).addScaledVector(R.h, -sa); R.z.copy(R.d).multiplyScalar(sa).addScaledVector(R.h, -ca).normalize(); if (knee) R.z.negate();
+		R.x.crossVectors(R.y, R.z); R.m.makeBasis(R.x, R.y, R.z); g1.quaternion.setFromRotationMatrix(R.m); g2.rotation.set(knee ? bend : -bend, 0, 0);
+	}
+	/* ---- the goalkeeper's dive ----
+	   The physics (lib.js) only knows where the gloves are and when; this makes a body do it the way a keeper does:
+	   crouch and step (the near foot is planted and pushes off), fly with the body in one straight line and both arms going to the ball,
+	   touch the ball, then gravity: fall, land on the side, slide a little, fold up, and after a save lift the head.
+	   I.dv = {t0: the dive starts, t1: the gloves arrive, tc: the ball gets there, x, z: the target, kx}. If the ball comes later than the
+	   gloves could, the drawn dive starts later or runs slower, so he never hangs in the air waiting for it. */
+	View.prototype.diveBody = function (K, k, I, now, kface) {
+		var d = I.dv; if (!d || !k.dive && !(I.settle && this.dk && this.dk.on)) { this.dk = null; return false; }
+		var DK = this.dk; if (!DK || DK.key !== d.key) DK = this.dk = { key: d.key, tau: I.anim ? I.t : 9, now: now, on: 1, hip: null };
+		var gap = Math.max(0, Math.min(0.1, (now - DK.now) / 1000)); if (I.anim) DK.tau = I.t; else DK.tau += gap; DK.now = now;
+		var tau = DK.tau, late = d.tc > d.t1 + 0.02, dur = d.t1 - d.t0, ts = d.t0, te = d.t1; if (late) { dur = Math.min(d.tc - d.t0, Math.max(0.46, dur * 1.3)); te = d.tc; ts = te - dur; }
+		var u = Math.max(0, Math.min(1, (tau - ts) / dur)), f = late ? u * u * (2 - u) : u * u * (3 - 2 * u), kx = d.kx, sd = d.x >= kx ? 1 : -1, sc = K.body.scale.x, R = 1.12 * sc, adx = Math.abs(d.x - kx);
+		// where the hips and the line of the body are at the moment of the touch
+		var hipZ = Math.max(0.24, Math.min(1.42, 0.2 + 0.52 * d.z)), cosA = Math.max(-0.12, Math.min(0.94, (d.z - hipZ) / R)), aF = Math.acos(cosA); if (Math.sin(aF) * R > adx + 0.15) aF = Math.min(aF, Math.asin(Math.min(1, (adx + 0.15) / R)) + (d.z < 0.6 ? 0.45 : 0)); hipZ = Math.max(0.22, d.z - Math.cos(aF) * R); if (d.z < 0.5) hipZ = Math.min(hipZ, 0.42);
+		var hipX = d.x - sd * Math.sin(aF) * R, load = sm(Math.min(1, (tau - d.t0) / 0.13)), crouch = load * (1 - sm(u / 0.55)), air = Math.max(0, tau - te);
+		var px = kx + (hipX - kx) * f + sd * 0.1 * load * (1 - u), pz = 0.84 * sc - 0.17 * crouch; pz += (hipZ - pz) * sm(Math.min(1, u * 1.08)); if (d.z > 1) pz += 0.1 * Math.sin(Math.PI * u) * (1 - u * 0.5);
+		var ang = aF * sm(Math.min(1, u * 1.12)) + 0.16 * crouch;
+		// after the touch: ballistic, then the grass
+		var LIE = 0.165 * sc, vx = Math.min(3, Math.abs(hipX - kx) / dur * (late ? 0.9 : 0.35)), vz = d.z > 1.1 ? 0.5 : 0, fall = Math.max(0, hipZ - LIE), tl = (vz + Math.sqrt(vz * vz + 19.6 * fall)) / 9.8, g = Math.min(air, tl), down = Math.max(0, air - tl);
+		if (air > 0) {
+			pz = Math.max(LIE, hipZ + vz * g - 4.9 * g * g); if (down > 0) pz = LIE + 0.035 * Math.abs(Math.sin(Math.min(Math.PI, down * 16))) * Math.min(1, fall);
+			var v2 = vx * 0.7, ds = Math.min(down, v2 / 6.5), raw = vx * g + v2 * ds - 3.25 * ds * ds, room = Math.max(0.05, 3.25 - Math.abs(hipX)); px = hipX + sd * room * (1 - Math.exp(-raw / room));
+			ang = aF + (1.53 - aF) * sm(Math.min(1, air / Math.max(0.12, tl * 0.92)));
+		}
+		var land = sm(Math.min(1, air / Math.max(0.1, tl)) * 0.35 + Math.min(1, down / 0.5) * 0.65) * (air > 0 ? 1 : 0), rest = I.res === "goal" ? 0 : sm((down - 0.75) / 0.8), fly = sm((u - 0.3) / 0.5);
+		// the trunk: chest open to the ball, a slight arch in the air, curled after the landing
+		var p = mix(POSE.ready, { tx: -0.1, hx: -0.28, pry: 0 }, sm(u / 0.6)); p.py = 0; p.prz = -sd * ang; p.pry = sd * (0.22 * fly - 0.5 * land); p.tz = sd * (0.12 * crouch - 0.05 * fly + 0.34 * rest); p.tx = p.tx + (0.24 - p.tx) * land; p.hx = p.hx + (0.05 - p.hx) * land; p.hy = -sd * 0.15 * fly; p.ty = sd * 0.1 * fly;
+		var sk = K.skin; K.skin = null; pose(K, p); K.root.position.set(px, 0, k.y); K.root.rotation.y = kface * (1 - sm(u / 0.5)); K.pelvis.position.set(0, pz / sc, 0); K.root.updateMatrixWorld(true);
+		// legs: the near one is planted and pushes until it runs out of length, then trails straight; the far knee swings up and opens again
+		var nr = sd > 0 ? "L" : "R", fr = sd > 0 ? "R" : "L", ca = Math.cos(ang), sa = Math.sin(ang), hipN = new THREE.Vector3(), hipF = new THREE.Vector3(), to = new THREE.Vector3(), pole = new THREE.Vector3(), LL = 0.85 * sc;
+		K["l" + nr].getWorldPosition(hipN); K["l" + fr].getWorldPosition(hipF);
+		function leg(side, hip, foot, blend, along, bend, fwd) {   // blend 0: foot on the ground at "foot"; 1: in line with the body, "along" of its length, swung "fwd" to the front
+			to.set(hip.x - sd * sa * LL * along, hip.y - ca * LL * along, hip.z + fwd * LL); if (foot && blend < 1) to.lerp(foot, 1 - blend); if (to.y < 0.09) to.y = 0.09; pole.set(sd * 0.25, 0.15 + bend, 1); reach(K["l" + side], K["k" + side], 0.43, 0.42, to, pole, 1);
+		}
+		var plantN = new THREE.Vector3(kx + sd * (0.17 + 0.3 * load), 0.075 + 0.1 * Math.sin(Math.PI * Math.min(1, load)) * (load < 1 ? 1 : 0), k.y + 0.04), plantF = new THREE.Vector3(kx - sd * (0.2 - 0.06 * load), 0.075, k.y + 0.02);
+		leg(nr, hipN, plantN, sm((u - 0.42) / 0.38), 0.97 - 0.2 * land, 0, 0.02 + 0.2 * land);
+		var kn = Math.sin(Math.PI * Math.min(1, Math.max(0, (u - 0.12) / 0.88))); leg(fr, hipF, plantF, sm((u - 0.1) / 0.3), 0.95 - 0.42 * kn - 0.32 * land, 0.4, 0.1 + 0.34 * kn + 0.34 * land);
+		// arms: from the ready hands to the ball, the lower one first; after the touch they stay out in front and come down with him
+		var tx, ty = k.y + 0.12, tz, w = sm((late ? u : Math.max(u, f)) * 1.05), shN = new THREE.Vector3(), tgt = new THREE.Vector3(), H = I.caught ? 1 : 0;
+		[nr, fr].forEach(function (side, j) {
+			var s1 = side === "L" ? 1 : -1; K["a" + side].getWorldPosition(shN); var rx = shN.x + s1 * 0.24, rz = shN.y - 0.3 + 0.1 * crouch, ry = shN.z + 0.3;
+			tx = d.x + (late ? 0 : k.hx - d.x) * (air > 0 ? 0 : 1); tz = late || air > 0 ? d.z : k.hz; var gx = tx + (j ? -sd * 0.09 * Math.cos(aF) : sd * 0.07 * Math.cos(aF)), gz = tz + (j ? 0.1 : -0.07);
+			if (air > 0) {      // the arms keep their direction in the body, the top one folds over in front after the landing
+				var l1 = j ? 0.56 - 0.2 * land : 0.56 - 0.05 * land; gx = shN.x + sd * Math.sin(Math.min(1.62, ang + (j ? 0.03 : 0.1))) * l1; gz = shN.y + Math.cos(Math.min(1.62, ang)) * l1 + (j ? 0.07 : -0.05); ty = shN.z + 0.1 + (j ? 0.2 : 0.1) * land;
+				if (H) { var hq = sm(down / 0.4); K.torso.localToWorld(tgt.set(s1 * 0.1, 0.3, 0.34)); gx += (tgt.x - gx) * hq; gz += (tgt.y - gz) * hq; ty += (tgt.z - ty) * hq; }
+			}
+			to.set(rx + (gx - rx) * w, Math.max(0.07, rz + (gz - rz) * w), ry + (ty - ry) * w); pole.set(s1 * 0.6 * (1 - w) - (w > 0.5 ? sd * 0.1 : 0), -0.8 * (1 - w) + (j ? 0.35 : -0.35) * w, 0.45 * w - 0.2); reach(K["a" + side], K["e" + side], 0.29, 0.28, to, pole, 0);
+		});
+		var lo = lowRig(K); if (lo < 0.01) K.root.position.y += (0.01 - lo); K.skin = sk; if (sk) syncSkin(K); else K.root.updateMatrixWorld(true);
+		K.shadow.position.set(px + sd * sa * 0.2, 0.013, k.y); var ks = Math.max(0.7, 1.35 - pz * 0.45); K.shadow.scale.set(ks * (1 + sa * 1.3), ks * 0.72, 1);
+		return true;
+	};
 	View.prototype.place = function (P, x, y, z, face) { P.root.position.set(x, z, y); P.root.rotation.y = face; P.shadow.position.set(x, 0.013, y); };
 
 	View.prototype.ringMesh = function (col, r, cross) {
@@ -1281,45 +1348,12 @@
 		});
 		// ---- keeper (3D body: hands go exactly where the physics puts them; the body keeps its size)
 		var k = I.keeper, K = this.keeperP, kface = Math.atan2(s.bx - k.ax, Math.max(0.5, s.by - k.y)) * 0.85;
-		if (k.dive) {
-			var e = k.s, dx = k.hx - k.ax, dz = k.hz - k.az, ang = Math.atan2(dx, dz);    // body axis, from vertical
-			// the model is longer (hands to feet ~2.1 m) than the physics capsule, so it lies flatter when the hands are low:
-			// otherwise the legs end up under the grass
-			var LEG = 0.95, reach = 1.08 + 0.08 * e, need = (k.hz - 0.06) / (reach + LEG);
-			if (Math.cos(ang) > need) { var aMin = Math.acos(Math.max(-1, Math.min(1, need))); ang = (ang < 0 || (ang === 0 && k.hx < (s.kx || 0)) ? -1 : 1) * aMin; }
-			var sd = ang > 0 || (ang === 0 && k.hx >= (s.kx || 0)) ? 1 : -1;      // +1: diving to his left (world +x)
-			// once the ball is past him (or the kick is over) he falls to the grass on his side, like a real keeper landing
-			var ballPast = I.settle || b[1] < k.y - 0.3;
-			if (e >= 0.999 && ballPast) { if (!this.fallT) this.fallT = now; } else if (!I.settle) this.fallT = 0;
-			var fu = this.fallT ? Math.min(1, (now - this.fallT) / 430) : 0; fu = fu * fu;      // gravity-like: slow, then fast
-			if (fu > 0) ang = ang + (sd * 1.42 - ang) * fu;
-			var hipX = k.hx - Math.sin(ang) * reach, hipZ = k.hz - Math.cos(ang) * reach;
-			var stand = { x: (s.kx || 0), z: 0.84 }, u = sm(Math.min(1, e * 1.6));
-			var px = stand.x + (hipX - stand.x) * u, pz = stand.z + (hipZ - stand.z) * u;
-			pz -= 0.15 * Math.sin(Math.PI * Math.min(1, e / 0.3)) * (1 - u);       // the "load": hips drop before the push-off
-			if (fu > 0) pz = pz + (0.27 - pz) * fu;
-			var floorZ = Math.cos(ang * u) * LEG * 0.97 + 0.04;   // feet never under the grass, at any moment of the dive
-			if (pz < floorZ) pz = floorZ; if (pz < 0.2) pz = 0.2;
-			// poses for a dive to his left (mirrored for the right): load = step out with the near foot, hands low and wide;
-			// fly = pushed off the near leg (straight, trailing), far knee driven up, both arms stretched to the ball; land = curled on his side
-			var LOAD = { lLx: -0.3, lLz: 0.38, kL: 0.55, lRx: -0.35, lRz: -0.1, kR: 0.75, aLx: -0.6, aLz: 0.9, aRx: -0.6, aRz: -0.7, eL: -0.6, eR: -0.6, tx: 0.25, hx: -0.2 };
-			var FLY = { aLz: 2.95, aRz: -2.8, aLx: -0.2, aRx: -0.35, eL: -0.06, eR: -0.2, lLx: 0.12, lLz: 0.12, kL: 0.1, lRx: -0.95, lRz: -0.15, kR: 1.25, tx: 0.06, hx: 0.05 };
-			var LAND = { aLz: 2.7, aRz: -2.2, aLx: -0.4, aRx: -0.9, eL: -0.3, eR: -0.9, lLx: -0.35, lLz: 0.1, kL: 0.7, lRx: -0.9, lRz: -0.2, kR: 1.3, tx: 0.25, hx: 0.25 };
-			var dp = mix(mix(POSE.ready, LOAD, sm(e / 0.18)), FLY, sm((e - 0.08) / 0.6));
-			if (fu > 0) dp = mix(dp, LAND, fu);
-			if (sd < 0) dp = mirrorPose(dp);
-			dp.prz = -ang * u; dp.py = 0; dp.px = 0;
-			pose(K, dp);
-			K.pelvis.position.set(0, 0, 0);
-			// place: root at (px, keeperY) on the ground, pelvis lifted to pz
-			K.root.position.set(px, 0, k.y); K.root.rotation.y = kface * (1 - u);
-			K.pelvis.position.set(0, pz / (K.body.scale.x), 0);
-			aboveP(K);
-			K.shadow.position.set(px, 0.013, k.y); var kss = Math.max(0.6, 1.4 - pz * 0.5); K.shadow.scale.set(kss * (1 + Math.abs(Math.sin(ang)) * 1.2), kss * 0.7, 1);
+		K.pelvis.rotation.order = "ZYX";
+		if (this.diveBody(K, k, I, now, kface)) {
+			// drawn by diveBody
 		} else if (k.mode === "step") {
 			// the moving keeper's side step: shuffle across (feet apart, then together), both hands out to the ball; a small jump
 			// for a high one; once he has it, he pulls it into his chest
-			this.fallT = 0;
 			var se = k.s, bxk = k.bx, kf = kface * 0.6, held = I.caught;
 			var sp2 = Math.sin(Math.PI * Math.min(1, se * 1.05)), lead = k.hx >= bxk ? 1 : -1;
 			var sh = { py: -0.08 + 0.04 * se, tx: 0.12, hx: -0.15, lLx: -0.2, kL: 0.35, lRx: -0.2, kR: 0.35, lLz: 0.12, lRz: -0.12 };
@@ -1341,7 +1375,6 @@
 			this.place(K, bxk, k.y, 0, kf); plantP(K, k.jz);
 			K.shadow.scale.set(1, 1, 1);
 		} else {
-			this.fallT = 0;
 			var kHop = 0, bob = Math.sin(clock * 3.4) * 0.012, sway = Math.sin(clock * 1.3) * 0.05;
 			var kp = I.res === "goal" && I.settle ? mix(POSE.ready, POSE.sad, sm((now - (this.resT || now)) / 400)) : mix(POSE.ready, {}, 0);
 			kp.py = (kp.py || 0) + bob; kp.ty = sway * 0.4; kp.px = 0;
@@ -1440,7 +1473,7 @@
 		}
 		// ---- in the keeper's own view only his gloves show (the camera is where his head is, so his body used to fill the picture)
 		var fp = I.cam === "keeper" && !this.free;
-		if (this.fpOn !== fp) { this.fpOn = fp; this.keeperP.root.traverse(function (o) { if (o.isMesh) o.visible = o.userData.rig ? false : !fp || !!o.userData.glove; }); this.keeperP.shadow.visible = !fp; }
+		if (this.fpOn !== fp) { this.fpOn = fp; this.keeperP.root.traverse(function (o) { if (o.isMesh) o.visible = o.userData.rig ? false : o.userData.glove && self.keeperP.skin ? fp : !fp || !!o.userData.glove; }); this.keeperP.shadow.visible = !fp; }
 		// ---- camera
 		var e3, l3, bk = { x: -ux, y: -uy };
 		if (I.cam === "keeper") { e3 = V((s.kx || 0) * 0.8, I.keeper.y - 0.3, 1.72); l3 = V(b[0] * 0.5 + s.bx * 0.5, b[1] * 0.5 + s.by * 0.5, Math.max(0.6, b[2] * 0.6)); }
@@ -1819,6 +1852,47 @@
 			if (ok) { S.stats.ch = S.stats.ch || {}; S.stats.ch[M.ch.id] = 1; save(); }
 		}
 		banner(h, "Play again ↺", function () { newMatch(M.v); });
+		if (window.MESScoreShare && !(M.kind === "challenge" && M.goals < M.ch.need)) {
+			var b = document.createElement("button"); b.type = "button"; b.className = "fk-shoot fk-bbtn fk-bshare"; b.textContent = MESScoreShare.label();
+			b.addEventListener("click", shareScore); $("fk-banner").firstChild.appendChild(document.createTextNode(" ")); $("fk-banner").firstChild.appendChild(b);
+		}
+	}
+	/* the picture + text for "Share my score" (main_js/score-share.js) */
+	function shareScore() {
+		var o = { game: "free-kick", name: "MES Free Kicks & Penalties", accent: "#1b7a3a", icon: "/free-kick/img/logo.png", tag: "freekick", url: "https://mes.fm/free-kick?mode=" + M.v }, st = M.st;
+		if (M.kind === "match") {
+			var cpu = M.opp === "cpu", me = cpu ? M.me : Math.max(0, st.win.p), a = st.score[me], b = st.score[1 - me], w = st.win.p, lv = cpu ? B.LEVELS[M.lv].name : "", ks = [[], []];
+			st.kicks.forEach(function (k, i) { ks[i % 2].push(k.res === "goal"); });
+			var rows = [ks[me], ks[1 - me]], n = Math.max(5, rows[0].length, rows[1].length), names = cpu ? ["You", lv + " computer"] : ["Player " + (me + 1), "Player " + (2 - me)];
+			o.title = a + "–" + b; o.sub = M.md.name + (cpu ? " against the " + lv + " computer" : " between friends");
+			o.stats = [["Kicks each", st.taken[0]], ["Scored", a], [cpu ? "Let in" : "Other side", b]];
+			o.text = "⚽ " + (cpu ? (w === M.me ? "I beat the " + lv + " computer " : w < 0 ? "I drew with the " + lv + " computer " : "I lost to the " + lv + " computer ") + a + "–" + b : w < 0 ? "We drew " + a + "–" + b : "A " + a + "–" + b + " win") + " in a " + (M.v === "F" ? "free-kick match" : "penalty shootout") + "!";
+			o.board = { w: 20, h: 13, draw: function (c) {   // the shootout as on television: a green dot for a goal, a red cross for a miss
+				c.fillStyle = "#14532d"; c.fillRect(0, 0, 20, 13); c.fillStyle = "rgba(255,255,255,.05)"; for (var s = 0; s < 20; s += 4) c.fillRect(s, 0, 2, 13);
+				rows.forEach(function (r, y) {
+					var cy = 4.4 + y * 5.6, step = Math.min(3.6, 18.4 / n), rad = Math.min(1.25, step * 0.4);
+					c.fillStyle = "#fff"; c.font = "700 1.35px system-ui,sans-serif"; c.textAlign = "left"; c.textBaseline = "alphabetic"; c.fillText(names[y], 0.9, cy - 1.9);
+					for (var i = 0; i < n; i++) {
+						var x = 0.9 + step * (i + 0.5);
+						c.beginPath(); c.arc(x, cy, rad, 0, 7); c.fillStyle = r[i] === undefined ? "rgba(255,255,255,.16)" : r[i] ? "#37d067" : "#d92f2f"; c.fill();
+						if (r[i] === false) { c.strokeStyle = "#fff"; c.lineWidth = rad * 0.28; c.beginPath(); c.moveTo(x - rad * 0.4, cy - rad * 0.4); c.lineTo(x + rad * 0.4, cy + rad * 0.4); c.moveTo(x + rad * 0.4, cy - rad * 0.4); c.lineTo(x - rad * 0.4, cy + rad * 0.4); c.stroke(); }
+					}
+				});
+			} };
+		} else if (M.kind === "target") {
+			o.title = M.pts + " points"; o.sub = "Target practice, 10 balls"; o.stats = [["Your best", S.stats.Tbest || M.pts]];
+			o.text = "🎯 I scored " + M.pts + " points with 10 balls in target practice!";
+			o.board = { w: 8.4, h: 4.2, draw: function (c) {
+				c.fillStyle = "#17633a"; c.fillRect(0, 0, 8.4, 4.2); c.strokeStyle = "rgba(255,255,255,.18)"; c.lineWidth = 0.02; for (var i = 1; i < 21; i++) { c.beginPath(); c.moveTo(0.54 + i * 0.35, 1); c.lineTo(0.54 + i * 0.35, 3.44); if (i < 7) { c.moveTo(0.54, 1 + i * 0.35); c.lineTo(7.86, 1 + i * 0.35); } c.stroke(); }
+				c.strokeStyle = "#fff"; c.lineWidth = 0.12; c.beginPath(); c.moveTo(0.54, 3.44); c.lineTo(0.54, 1); c.lineTo(7.86, 1); c.lineTo(7.86, 3.44); c.stroke();
+				c.textAlign = "center"; c.textBaseline = "middle"; B.TARGETS.forEach(function (t) { c.beginPath(); c.arc(4.2 + t.x, 3.44 - t.z, t.r, 0, 7); c.fillStyle = "#e03131"; c.fill(); c.lineWidth = 0.06; c.stroke(); c.fillStyle = "#fff"; c.font = "800 0.4px system-ui,sans-serif"; c.fillText(t.pts, 4.2 + t.x, 3.46 - t.z); });
+			} };
+		} else {
+			o.title = "Challenge done!"; o.sub = M.ch.name; o.stats = [["Goals", M.goals], ["Balls used", M.n], ["Allowed", M.ch.balls]];
+			o.text = "⭐ I finished the \"" + M.ch.name + "\" challenge with " + M.n + " ball" + (M.n === 1 ? "" : "s") + "!";
+		}
+		o.text = o.text.replace(/!$/, " in MES Free Kicks!");
+		MESScoreShare.open(o);
 	}
 	function statusText() {
 		if (mode === "online") return onStatus();
@@ -2062,6 +2136,8 @@
 	var IMG = {};
 	["keeper-ready", "keeper-dive", "wall-player", "kicker", "crowd"].forEach(function (n) { var im = new Image(); im.onload = function () { IMG[n] = im; if (!A) draw(); }; im.src = "img/" + n + (n === "crowd" ? ".jpg" : ".png") + "?v=1"; });
 	function drawKeeperFace(c, k) {
+		// after the ball has been and gone he drops to the grass instead of hanging in the air
+		var dv = k.dive && diveTimes(); if (dv) { var q = A ? Math.max(0, Math.min(1, (A.t - Math.max(dv.t1, dv.tc)) / 0.42)) : 1; q *= q; k = Object.assign({}, k, { az: k.az + (0.24 - k.az) * q, hz: k.hz + (0.26 - k.hz) * q }); }
 		var A2 = G2S(k.ax, k.az), H2 = G2S(k.hx, k.hz), sc = L.gs;
 		var im = k.dive && k.s > 0.15 ? IMG["keeper-dive"] : IMG["keeper-ready"];
 		if (im) {
@@ -2241,6 +2317,13 @@
 		$("fk-cam").value = S.cam;
 		draw();
 	}
+	/* when the dive starts, when the gloves arrive and when the ball gets to the keeper: the 3D body uses it to time his movements */
+	function diveTimes() {
+		var o = A || (ph === "result" ? last : null), a = o && o.act; if (!a || a.d < 0 || !o.sim) return null; if (o.dv && o.dv.a === a && o.dv.sim === o.sim) return o.dv;
+		var T = B.keeperTarget(o.setup, a), t0 = a.d / 1000, t1 = t0, f = o.sim.frames || [], tc = 0, i; while (t1 < t0 + 1.5 && B.keeperAt(o.setup, a, t1).s < 0.9995) t1 += 0.005;
+		(o.sim.ev || []).some(function (e) { if (e[1] === "keeper" || e[1] === "catch") { tc = e[0]; return true; } return false; }); for (i = 0; i < f.length && !tc; i += 3) if (f[i + 1] <= G.keeperY + 0.15) tc = i / 300;
+		return (o.dv = { a: a, sim: o.sim, key: (diveTimes.n = (diveTimes.n || 0) + 1), t0: t0, t1: t1, tc: tc, x: T.x, z: T.z, kx: o.setup.kx || 0 });
+	}
 	function draw3d(s) {
 		var st = $("fk-stage");
 		v3.size(st.clientWidth, st.clientHeight);
@@ -2249,7 +2332,7 @@
 		v3.frame({
 			setup: s, wall: A ? A.wall : B.wallSpots(s), lift: A ? B.wallLift(s, Math.max(0, A.t)) : 0, ball: bp, keeper: k, kicker: prog, flying: !!(A && A.t > 0),
 			guide: gp ? gp.pts : null, aim: ph === "aim" ? aim : null, dive: ph === "keep" ? dive : (A && A.act && A.act.d >= 0 ? { x: A.act.tx / 100, z: A.act.tz / 100 } : null),
-			targets: M && M.kind === "target" ? B.TARGETS : M && M.ch && M.ch.tgt ? [M.ch.tgt] : null, cam: S.cam, dark: dark(), foot: S.foot,
+			dv: diveTimes(), targets: M && M.kind === "target" ? B.TARGETS : M && M.ch && M.ch.tgt ? [M.ch.tgt] : null, cam: S.cam, dark: dark(), foot: S.foot,
 			t: A ? A.t : ph === "result" && last ? 9 : 0, anim: !!A, run: A ? A.run || RUN : RUN, settle: !A && ph === "result" && !!last, caught: caughtNow(), res: last && ph === "result" ? last.sim.res : null, charge: charge ? charge.v : 0
 		});
 		$("fk-camreset").hidden = !v3.isFree();

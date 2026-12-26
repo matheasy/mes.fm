@@ -68,7 +68,7 @@
 },
 "/avatar":{
 "added":"2026-12-23",
-"updated":"2026-12-25",
+"updated":"2026-12-26",
 "type":"Game"
 },
 "/baby-feeding-log":{
@@ -368,7 +368,7 @@
 },
 "/dyeburst":{
 "added":"2026-12-21",
-"updated":"2026-12-25",
+"updated":"2026-12-26",
 "type":"Game"
 },
 "/earth-curvature-calculator":{
@@ -468,7 +468,7 @@
 },
 "/free-kick":{
 "added":"2026-11-23",
-"updated":"2026-12-23",
+"updated":"2026-12-26",
 "type":"Game"
 },
 "/fuel-cost-calculator":{
@@ -663,7 +663,7 @@
 },
 "/landsnip":{
 "added":"2026-12-23",
-"updated":"2026-12-25",
+"updated":"2026-12-26",
 "type":"Game"
 },
 "/latex":{

@@ -3,7 +3,7 @@
    A player has an id (1..n) and a land (its own id, or the team's id in "teams"). create(opt) -> game, step(g, [angle or null per human]) -> g.ev (events of that step). */
 (function (root, make) { var m = make(); if (typeof module === "object" && module.exports) module.exports = m; else root.MESSnip = m; })(typeof self !== "undefined" ? self : this, function () {
 	"use strict";
-	var HZ = 60, SPEED = 13, TURN = 7.5, HEAD = 0.6, LAY = 0.95, SELF = 34, HOME_R = 4.6, PI = Math.PI, TAU = PI * 2;
+	var HZ = 60, SPEED = 13, TURN = 7.5, HEAD = 0.6, LAY = 0.95, SELF = 34, WALL = 45, HOME_R = 4.6, PI = Math.PI, TAU = PI * 2;
 
 	/* ---------- random numbers from a text seed ---------- */
 	function hash(s) { var h = 2166136261, i; s = String(s); for (i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
@@ -60,11 +60,12 @@
 		for (i = 0; i < solid.length; i++) if (!solid[i]) n++;
 		g.solid = solid; g.free = n; g.rocks = rocks;
 	}
+	var SPEEDS = [{ name: "Slow", k: 0.72 }, { name: "Normal", k: 1 }, { name: "Fast", k: 1.35 }, { name: "Turbo", k: 1.7 }];
 	function create(o) {
 		o = o || {};
 		var md = MODES[o.mode] ? o.mode : "classic", M = MODES[md], mp = MAPS[o.map] ? o.map : "meadow", W = o.size || M.size, humans = o.humans === 2 ? 2 : 1, i;
 		var g = { mode: md, M: M, map: mp, W: W, lv: Math.max(0, Math.min(3, o.level == null ? 1 : o.level | 0)), seed: String(o.seed == null ? 1 : o.seed), rs: hash(o.seed == null ? 1 : o.seed), t: 0, ev: [], over: "", humans: humans, auto: !!o.auto, safeSelf: !!o.safeSelf || !!M.relax };
-		g.L = LEVELS[g.lv]; g.secs = o.secs || M.secs || 0; g.goal = o.goal || M.goal || 0;
+		setSpeed(g, o.speed); g.L = LEVELS[g.lv]; g.secs = o.secs || M.secs || 0; g.goal = o.goal || M.goal || 0;
 		makeMap(g, mp, W);
 		g.own = new Uint8Array(W * W); g.tg = new Uint8Array(W * W); g.ts = new Int32Array(W * W); g.mk = new Uint8Array(W * W); g.st = new Int32Array(W * W);
 		var total = M.teams ? M.teams * M.per : humans + (o.bots == null ? M.bots : o.bots);
@@ -74,7 +75,7 @@
 		for (i = 1; i <= total; i++) {
 			var hum = i <= humans, land = M.teams ? ((i - 1) % M.teams) + 1 : i;
 			if (M.teams && humans === 2 && i === 2) land = 1; else if (M.teams && humans === 2 && i === M.teams + 1) land = 2;   // two people = one team
-			g.p.push({ id: i, land: land, human: hum, ch: order[i % order.length], name: hum ? "" : CHARS[order[i % order.length]].name, x: 0, y: 0, a: 0, ta: 0, alive: false, out: false, tr: [], cells: [], kills: 0, deaths: 0, cap: 0, best: 0, top: 0, coins: 0, born: 0, back: 0, sh: 0, sp: 0, mg: 0, bot: null });
+			g.p.push({ id: i, land: land, human: hum, ch: order[i % order.length], name: hum ? "" : CHARS[order[i % order.length]].name, x: 0, y: 0, a: 0, ta: 0, alive: false, out: false, tr: [], cells: [], kills: 0, deaths: 0, cap: 0, best: 0, top: 0, coins: 0, born: 0, wall: -999, back: 0, sh: 0, sp: 0, mg: 0, bot: null });
 		}
 		g.items = []; g.nid = 1;
 		g.p.forEach(function (p) { spawn(g, p); });
@@ -82,6 +83,8 @@
 		g.ev = [];
 		return g;
 	}
+	/* how fast everybody runs (people and computer players alike): 0 slow, 1 normal, 2 fast, 3 turbo. Turning gets quicker too, so the curves stay the same. */
+	function setSpeed(g, i) { g.pace = SPEEDS[i] ? +i : 1; g.k = SPEEDS[g.pace].k; g.self = Math.round(SELF / g.k); }
 	function at(g, x, y) { return (y | 0) * g.W + (x | 0); }
 	function isSolid(g, x, y) { return x < 0 || y < 0 || x >= g.W || y >= g.W || g.solid[(y | 0) * g.W + (x | 0)] === 1; }
 
@@ -102,7 +105,7 @@
 			s += near - bad * 30;
 			if (s > bs) { bs = s; best = [x, y]; }
 		}
-		p.x = best[0]; p.y = best[1]; p.a = p.ta = Math.atan2(W / 2 - p.y, W / 2 - p.x); p.alive = true; p.out = false; p.tr = []; p.cells = []; p.born = g.t; p.back = 0; p.sh = p.sp = p.mg = 0;
+		p.x = best[0]; p.y = best[1]; p.a = p.ta = Math.atan2(W / 2 - p.y, W / 2 - p.x); p.alive = true; p.out = false; p.tr = []; p.cells = []; p.born = g.t; p.wall = -999; p.back = 0; p.sh = p.sp = p.mg = 0;
 		p.bot = { st: "home", goal: null, next: g.t + 1 + ((rnd(g) * 12) | 0), wait: 0, R: 9, edge: 5, side: rnd(g) < 0.5 ? 1 : -1, hunt: 0, leg: 0 };
 		if (!team) {
 			var y0, x0;
@@ -157,12 +160,16 @@
 		var i, c, tr = p.tr.slice(), n = Math.min(6, 2 + Math.floor(g.cnt[p.land] / g.free * 40)), x = p.x, y = p.y;
 		p.alive = false; p.deaths++; p.top = Math.max(p.top, g.cnt[p.land]); p.last = g.cnt[p.land]; clearTrail(g, p);
 		if (by && by !== p) by.kills++;
-		if (!g.M.teams) for (i = 0; i < g.own.length; i++) if (g.own[i] === p.land) setOwn(g, i, 0);
+		/* whoever cut the trail keeps the land; without a living winner it is free again. Teams keep theirs. */
+		var heir = by && by !== p && by.alive && by.land !== p.land ? by : null, won = 0;
+		if (!g.M.teams) for (i = 0; i < g.own.length; i++) if (g.own[i] === p.land) { setOwn(g, i, heir ? heir.land : 0); if (heir) won++; }
+		if (won) heir.cap += won;
 		for (i = 0; i < n; i++) { c = tr.length ? ((rnd(g) * tr.length / 2) | 0) * 2 : -1; drop(g, c < 0 ? x + rnd(g) * 4 - 2 : tr[c], c < 0 ? y + rnd(g) * 4 - 2 : tr[c + 1]); }
 		if (g.M.respawn === 2 || (g.M.respawn === 1 && !p.human) || g.M.relax) p.back = g.t + (p.human ? 2.2 : 3 + rnd(g) * 4) * HZ;
-		g.ev.push({ k: "kill", p: p.id, by: by ? by.id : 0, why: why, x: x, y: y });
+		g.ev.push({ k: "kill", p: p.id, by: by ? by.id : 0, why: why, x: x, y: y, won: won });
 	}
-	function safe(g, p) { return p.sh > g.t || g.t - p.born < 3 * HZ || (g.M.relax && p.human); }
+	var BORN = 3 * HZ;   // nobody can be cut in the first three seconds
+	function safe(g, p) { return p.sh > g.t || g.t - p.born < BORN || (g.M.relax && p.human); }
 
 	/* ---------- one step ---------- */
 	function step(g, input) {
@@ -172,9 +179,10 @@
 			if (!p.alive) { if (p.back && g.t >= p.back) spawn(g, p); else continue; }
 			if (p.human && !g.auto) { var a = input && input[i]; if (a != null && isFinite(a)) p.ta = wrap(a); }
 			else if (g.t >= p.bot.next) think(g, p);
-			var d = wrap(p.ta - p.a), m = TURN / HZ; p.a = wrap(p.a + Math.max(-m, Math.min(m, d)));
-			var v = SPEED / HZ * (p.human && !g.auto ? 1 : g.L.speed) * (p.sp > g.t ? 1.45 : 1), nx = p.x + Math.cos(p.a) * v, ny = p.y + Math.sin(p.a) * v;
-			if (isSolid(g, nx, ny)) {   // slide along the shore
+			var d = wrap(p.ta - p.a), m = TURN * g.k / HZ; p.a = wrap(p.a + Math.max(-m, Math.min(m, d)));
+			var v = SPEED * g.k / HZ * (p.human && !g.auto ? 1 : g.L.speed) * (p.sp > g.t ? 1.45 : 1), nx = p.x + Math.cos(p.a) * v, ny = p.y + Math.sin(p.a) * v;
+			if (isSolid(g, nx, ny)) {   // slide along the shore; for a moment the own trail cannot hurt (step() used to end every straight run at the edge)
+				p.wall = g.t;
 				if (!isSolid(g, nx, p.y) && Math.abs(nx - p.x) > v * 0.05) ny = p.y; else if (!isSolid(g, p.x, ny) && Math.abs(ny - p.y) > v * 0.05) nx = p.x;
 				else { nx = p.x; ny = p.y; p.a = wrap(p.a + (wrap(p.ta - p.a) >= 0 ? 1 : -1) * m); }
 			}
@@ -189,7 +197,7 @@
 			for (k = 0; k < 5; k++) {
 				var c = at(g, p.x + (k === 1 ? HEAD : k === 2 ? -HEAD : 0), p.y + (k === 3 ? HEAD : k === 4 ? -HEAD : 0)), j = g.tg[c]; if (!j) continue;
 				var e = g.p[j - 1];
-				if (e === p) { if (!g.safeSelf && g.t - g.ts[c] > SELF && !safe(g, p)) hits.push([p, p, "self"]); }
+				if (e === p) { if (!g.safeSelf && g.t - g.ts[c] > g.self && g.t - p.wall > WALL) { if (!safe(g, p)) hits.push([p, p, "self"]); else if (p.human && !(g.t - p.warn < 90)) { p.warn = g.t; g.ev.push({ k: "warn", p: p.id }); } } }   // crossed while protected: the page says why nothing happened
 				else if (e.land !== p.land && e.alive && !safe(g, e) && !(g.M.relax && p.human && !e.human && false)) hits.push([e, p, "cut"]);
 			}
 		}
@@ -253,7 +261,7 @@
 			for (d = 1; d < g.W && d < best.d; d += 1) {
 				x = p.x + dx * d; y = p.y + dy * d; if (isSolid(g, x, y)) break; c = at(g, x, y);
 				if (g.own[c] === p.land) { best = { d: d, x: x + dx * 1.5, y: y + dy * 1.5 }; break; }
-				if (free && d > 2 && g.tg[c] === p.id && g.t - g.ts[c] > SELF) break;
+				if (free && d > 2 && g.tg[c] === p.id && g.t - g.ts[c] > g.self) break;
 			}
 		}
 		return best;
@@ -299,7 +307,7 @@
 		a += (rnd(g) - 0.5) * 2 * (L.noise * 0.6 + (me.wob || 0) * 0.5) * (b.st === "back" ? 0.3 : 1);
 		p.ta = wrap(steer(g, p, a));
 	}
-	function leg(g, p, b, a, R) { var W = g.W, k, x, y; for (k = 0; k < 6; k++) { x = p.x + Math.cos(a) * R; y = p.y + Math.sin(a) * R; if (!isSolid(g, x, y)) break; R *= 0.7; } b.goal = [Math.max(3, Math.min(W - 3, x)), Math.max(3, Math.min(W - 3, y))]; b.wait = g.t + (R / SPEED + 1.2) * HZ; }
+	function leg(g, p, b, a, R) { var W = g.W, k, x, y; for (k = 0; k < 6; k++) { x = p.x + Math.cos(a) * R; y = p.y + Math.sin(a) * R; if (!isSolid(g, x, y)) break; R *= 0.7; } b.goal = [Math.max(3, Math.min(W - 3, x)), Math.max(3, Math.min(W - 3, y))]; b.wait = g.t + (R / SPEED / g.k + 1.2) * HZ; }
 	/* from home: look in 10 directions and go where there is the most to win and the fewest people */
 	function plan(g, p, me) {
 		var b = p.bot, best = -1e9, ba = p.a, k, d, x, y, i, base = (6 + Math.sqrt(g.cnt[p.land]) * 0.3) * me.greed * g.L.greed; base = Math.min(base, 26);
@@ -315,7 +323,7 @@
 	/* bend the wish around rocks, the shore and my own trail */
 	var BEND = [0, 0.3, -0.3, 0.6, -0.6, 0.95, -0.95, 1.35, -1.35, 1.8, -1.8, 2.4, -2.4, PI];
 	function steer(g, p, a) {   // tries the wish first, then ever bigger bends, by driving each one ahead for most of a second
-		var i, k, bestA = a, bd = -1, W = g.W, dt = 4, m = TURN / HZ * dt, v = SPEED / HZ * g.L.speed * (p.sp > g.t ? 1.45 : 1) * dt, N = 13 + (g.lv > 1 ? 5 : 0);
+		var i, k, bestA = a, bd = -1, W = g.W, dt = 4, m = TURN * g.k / HZ * dt, v = SPEED * g.k / HZ * g.L.speed * (p.sp > g.t ? 1.45 : 1) * dt, N = 13 + (g.lv > 1 ? 5 : 0);
 		for (i = 0; i < BEND.length; i++) {
 			var t = a + BEND[i] * p.bot.side, h = p.a, x = p.x, y = p.y, ok = N;
 			for (k = 1; k <= N; k++) {
@@ -329,7 +337,7 @@
 		}
 		return bestA;
 	}
-	function mine(g, p, x, y, later) { if (isSolid(g, x, y)) return false; var c = (y | 0) * g.W + (x | 0); return g.tg[c] === p.id && g.t + later - g.ts[c] > SELF - 3; }
+	function mine(g, p, x, y, later) { if (isSolid(g, x, y)) return false; var c = (y | 0) * g.W + (x | 0); return g.tg[c] === p.id && g.t + later - g.ts[c] > g.self - 3; }
 
 	/* ---------- smooth outlines ----------
 	   outline(test, W, box) = closed loops around the cells where test(cell) is true, as flat [x, y, ...] lists; corners are rounded by averaging
@@ -364,7 +372,7 @@
 	}
 	function box(g, land) { var W = g.W, own = g.own, x0 = W, y0 = W, x1 = -1, y1 = -1, x, y; for (y = 0; y < W; y++) for (x = 0; x < W; x++) if (own[y * W + x] === land) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; y1 = y; } return [x0, y0, x1, y1]; }
 
-	return { HZ: HZ, SPEED: SPEED, MODES: MODES, LEVELS: LEVELS, MAPS: MAPS, CHARS: CHARS, create: create, step: step, ranking: ranking, pay: pay, outline: outline, box: box, safe: safe, isSolid: isSolid, home: home, hash: hash, _: { capture: capture, kill: kill, setOwn: setOwn, spawn: spawn, take: take } };
+	return { HZ: HZ, BORN: BORN, SPEED: SPEED, SPEEDS: SPEEDS, setSpeed: setSpeed, MODES: MODES, LEVELS: LEVELS, MAPS: MAPS, CHARS: CHARS, create: create, step: step, ranking: ranking, pay: pay, outline: outline, box: box, safe: safe, isSolid: isSolid, home: home, hash: hash, _: { capture: capture, kill: kill, setOwn: setOwn, spawn: spawn, take: take } };
 });
 
 /* MES Landsnip shop: 16 colours, 16 patterns, 48 characters, 16 invented teams, 14 trails, 10 capture effects. Coins only come from playing.
@@ -459,16 +467,19 @@ window.MESSnipArt = (function () {
 			else { c.fillStyle = mix(sk.c, "#ffffff", 0.09); c.fillRect(0, 0, N / 2, N / 2); c.fillRect(N / 2, N / 2, N / 2, N / 2); }
 			return (tiles[sk.id] = t);
 		}
-		/* the player: a ball with eyes, a sticker, or an avatar's face. key + px are cached */
+		/* the player: a cube seen from above and a little from the front (with eyes, or an avatar's face on it), or a sticker. key + px are cached. EYE = where the middle of the top is */
+		function box(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
 		function head(sk, px, face) {
 			var id = (face ? "av" + face.__n : sk.id) + ":" + (px = Math.max(16, Math.round(px / 8) * 8)); if (heads[id]) return heads[id];
-			var t = mk(px), c = t.getContext("2d"), m = px / 2, R = px * 0.42, g;
-			if (sk.m === "pic" && !face) { if (!pic(c, sk.s[0], sk.s[1], m, m, px)) { c.fillStyle = "#fff"; c.beginPath(); c.arc(m, m, R, 0, TAU); c.fill(); c.fillStyle = sk.c; c.beginPath(); c.arc(m, m, R * 0.86, 0, TAU); c.fill(); return t; } return (heads[id] = t); }
-			c.fillStyle = "#fff"; c.beginPath(); c.arc(m, m, R * 1.1, 0, TAU); c.fill();
-			c.save(); c.beginPath(); c.arc(m, m, R * 0.95, 0, TAU); c.clip();
-			if (face) { c.fillStyle = mix(sk.c, "#ffffff", 0.55); c.fillRect(0, 0, px, px); c.drawImage(face, m - R, m - R, R * 2, R * 2); }
-			else { c.drawImage(tile(sk), 0, 0, 256, 256, m - R * 1.3, m - R * 1.3, R * 2.6, R * 2.6); g = c.createRadialGradient(m - R * 0.3, m - R * 0.4, R * 0.1, m, m, R * 1.05); g.addColorStop(0, "rgba(255,255,255,0.42)"); g.addColorStop(0.5, "rgba(255,255,255,0)"); g.addColorStop(1, "rgba(0,0,0,0.3)"); c.fillStyle = g; c.fillRect(0, 0, px, px); }
-			c.restore(); return (heads[id] = t);
+			var t = mk(px), c = t.getContext("2d"), pics = sk.m === "pic" && !face, g, X = px * 0.13, Y = px * 0.08, w = px * 0.74, h = px * 0.68;
+			if (pics && pic(c, sk.s[0], sk.s[1], px / 2, px / 2, px)) return (heads[id] = t);
+			c.fillStyle = "#fff"; box(c, px * 0.08, px * 0.03, px * 0.84, px * 0.94, px * 0.17); c.fill();
+			g = c.createLinearGradient(0, Y + h, 0, px * 0.92); g.addColorStop(0, mix(sk.c, "#000000", 0.24)); g.addColorStop(1, mix(sk.c, "#000000", 0.48)); c.fillStyle = g; box(c, X, Y, w, px * 0.84, px * 0.13); c.fill();
+			c.save(); box(c, X, Y, w, h, px * 0.13); c.clip();
+			if (face) { c.fillStyle = mix(sk.c, "#ffffff", 0.55); c.fillRect(0, 0, px, px); c.drawImage(face, px / 2 - h / 2, Y, h, h); }
+			else { c.drawImage(tile(sk), 0, 0, 256, 256, X, Y, w, w); g = c.createLinearGradient(X, Y, X + w * 0.6, Y + h); g.addColorStop(0, "rgba(255,255,255,0.42)"); g.addColorStop(0.55, "rgba(255,255,255,0)"); g.addColorStop(1, "rgba(0,0,0,0.12)"); c.fillStyle = g; c.fillRect(0, 0, px, px); }
+			c.restore(); c.strokeStyle = "rgba(255,255,255,0.55)"; c.lineWidth = px * 0.022; box(c, X, Y, w, h, px * 0.13); c.stroke();
+			return pics ? t : (heads[id] = t);
 		}
 		function eyes(c, x, y, r, a, blink) {
 			var dx = Math.cos(a) * r, dy = Math.sin(a) * r, k; for (k = -1; k < 2; k += 2) {
@@ -521,17 +532,17 @@ window.MESSnipArt = (function () {
 	var toastT; function toast(m) { var t = $("ls-toast"); t.textContent = m; t.classList.add("tu-toast--show"); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove("tu-toast--show"); }, 3000); }
 
 	/* ---------- what is kept ---------- */
-	var S = { coins: SH.START, own: {}, skin: "c-tangerine", skin2: "c-ocean", trail: "plain", fx: "ripple", mode: "classic", map: "random", lv: 0, two: false, snd: true, calm: false, self: false, av: 0, avc: "", games: 0, tips: 0,
+	var S = { coins: SH.START, own: {}, skin: "c-tangerine", skin2: "c-ocean", trail: "plain", fx: "ripple", mode: "classic", map: "random", lv: 0, speed: 1, two: false, snd: true, calm: false, self: false, av: 0, avc: "", games: 0, tips: 0,
 		st: { games: 0, wins: 0, cuts: 0, coins: 0, spent: 0, loop: 0, secs: 0 }, best: {}, day: null };
 	try { var old = JSON.parse(localStorage.getItem(LS) || "null"); if (old) Object.keys(old).forEach(function (k) { if (k === "st") Object.assign(S.st, old.st); else if (k in S) S[k] = old[k]; }); } catch (e) {}
 	function save() { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {} }
 	function owns(kind, o) { return !o.p || !!S.own[kind + ":" + o.id]; }
 	["skin", "skin2"].forEach(function (k) { if (!owns("skin", SH.skin(S[k]))) S[k] = k === "skin" ? "c-tangerine" : "c-ocean"; });
 	if (!SH.TRAILS.some(function (t) { return t.id === S.trail && owns("trail", t); })) S.trail = "plain"; if (!SH.FX.some(function (t) { return t.id === S.fx && owns("fx", t); })) S.fx = "ripple";
-	if (!L.MODES[S.mode]) S.mode = "classic"; if (S.map !== "random" && !L.MAPS[S.map]) S.map = "random"; S.lv = Math.max(0, Math.min(3, S.lv | 0));
+	if (!L.MODES[S.mode]) S.mode = "classic"; if (S.map !== "random" && !L.MAPS[S.map]) S.map = "random"; S.lv = Math.max(0, Math.min(3, S.lv | 0)); if (!L.SPEEDS[S.speed]) S.speed = 1;
 	function today() { var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
 	function day() { if (!S.day || S.day.d !== today()) S.day = { d: today(), n: {}, done: {}, maps: {}, modes: {} }; return S.day; }
-	(function () { var q = new URLSearchParams(location.search); if (L.MODES[q.get("m")]) S.mode = q.get("m"); if (L.MAPS[q.get("map")]) S.map = q.get("map"); if (q.get("avatar") === "1") S.av = 1; })();
+	(function () { var q = new URLSearchParams(location.search); if (L.MODES[q.get("m")]) S.mode = q.get("m"); if (L.MAPS[q.get("map")]) S.map = q.get("map"); if (q.get("avatar") === "1") { S.av = 1; try { if (localStorage.getItem("mes-avatar:v1")) S.avc = ""; } catch (e) {} } })();   // "Play as this avatar" on mes.fm/avatar: the person chosen there beats an older pasted code
 
 	var art = AR.make(IMG, function () { patt = {}; if (menuOn) refreshPics(); });
 
@@ -557,7 +568,7 @@ window.MESSnipArt = (function () {
 	function pickSkin(n, used, r) { var i, s, k; for (i = 0; i < 60; i++) { s = SH.SKINS[Math.floor(r() * SH.SKINS.length)]; for (k = 0; k < used.length; k++) if (AR.far(used[k].c, s.c) < 105 || used[k].id === s.id) break; if (k === used.length || i > 50) return s; } return s; }
 	function begin(o) {
 		o = o || {}; var demo = !!o.demo, keys = Object.keys(L.MAPS), map = o.map || (S.map === "random" ? keys[Math.floor(Math.random() * keys.length)] : S.map), seed = o.seed || Math.floor(Math.random() * 1e9);
-		var g = L.create({ mode: demo ? "party" : S.mode, map: demo ? "island" : map, level: demo ? 2 : S.lv, seed: seed, humans: !demo && S.two ? 2 : 1, auto: demo, safeSelf: S.self && !demo, secs: demo ? 9e4 : 0 });
+		var g = L.create({ mode: demo ? "party" : S.mode, map: demo ? "island" : map, level: demo ? 2 : S.lv, speed: demo ? 1 : S.speed, seed: seed, humans: !demo && S.two ? 2 : 1, auto: demo, safeSelf: S.self && !demo, secs: demo ? 9e4 : 0 });
 		var r = (function (x) { return function () { x = (Math.imul(x, 1664525) + 1013904223) >>> 0; return x / 4294967296; }; })(L.hash(seed)), used = [], sk = {}, lands = {};
 		g.p.forEach(function (p) { if (p.human && !demo) { sk[p.id] = SH.skin(p.id === 1 ? S.skin : S.skin2); if (p.id === 2 && AR.far(sk[2].c, sk[1].c) < 60) sk[2] = pickSkin(2, [sk[1]], r); used.push(sk[p.id]); if (!lands[p.land]) lands[p.land] = sk[p.id]; } });
 		g.p.forEach(function (p) { if (!sk[p.id]) { sk[p.id] = pickSkin(p.id, used, r); used.push(sk[p.id]); if (!lands[p.land]) lands[p.land] = sk[p.id]; } });
@@ -566,7 +577,7 @@ window.MESSnipArt = (function () {
 		parts = []; flashes = []; ghosts = []; texts = []; cams = []; overAt = 0; slow = 0; lastMini = null; joy = [null, null]; mouse = null;
 		g.p.slice(0, g.humans).forEach(function (p, i) { cams[i] = { x: p.x, y: p.y, z: 0 }; });
 		dirtyMini = true; drawMini(); hud(true);
-		if (!demo) { document.documentElement.classList.add("ls-gaming"); say(g.M.name + " on " + L.MAPS[g.map].name + ". Go!"); if (S.tips < 2) tip(COARSE ? "Drag anywhere to steer. Leave your land, draw a loop, come home." : "Move the mouse or use the arrow keys. Leave your land, draw a loop, come home.", 7); else tip("", 0); }
+		if (!demo) { document.documentElement.classList.add("ls-gaming"); say(g.M.name + " on " + L.MAPS[g.map].name + ". Go!"); if (newbie()) tip(COARSE ? "Drag anywhere to steer. Go out of your coloured land..." : "Move the mouse or use the arrow keys. Go out of your coloured land...", 6); else tip("", 0); }
 	}
 	function toPath(loops) { var P = new Path2D(); loops.forEach(function (p) { var n = p.length; if (n < 6) return; P.moveTo((p[n - 2] + p[0]) / 2, (p[n - 1] + p[1]) / 2); for (var i = 0; i < n; i += 2) { var j = (i + 2) % n; P.quadraticCurveTo(p[i], p[i + 1], (p[i] + p[j]) / 2, (p[i + 1] + p[j + 1]) / 2); } P.closePath(); }); return P; }
 	function groundTile(t) {
@@ -594,18 +605,27 @@ window.MESSnipArt = (function () {
 				var set = {}, i, x0 = 1e9, y0 = 1e9, x1 = 0, y1 = 0; e.cells.forEach(function (c) { set[c] = 1; var x = c % g.W, y = (c / g.W) | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; });
 				flashes.push({ P: toPath(L.outline(function (c) { return set[c] === 1; }, g.W, [x0, y0, x1, y1])), t: 0, x: e.x, y: e.y, big: Math.max(x1 - x0, y1 - y0) });
 				var n = S.calm ? 0 : Math.min(mine ? 70 : 18, 6 + e.cells.length / 6); for (i = 0; i < n; i++) { var c = e.cells[Math.floor(Math.random() * e.cells.length)]; spark(mine ? S.fx : "ripple", c % g.W + 0.5, ((c / g.W) | 0) + 0.5, sk); }
-				if (mine) { var k = e.cells.length / g.free * 100; S.st.loop = Math.max(S.st.loop, k); if (k >= 0.4) texts.push({ s: "+" + pc(k), x: p.x, y: p.y - 3, t: 0, big: k > 5 }); goal("loop", k, 1); goal("cap", k); sfx("cap", Math.min(1, k / 8)); buzz(15); if (run.hint === 0) { run.hint = 1; if (S.tips < 2) tip("That land is yours. Bigger loops win more, but watch your trail!", 5); } }
+				if (mine) { var k = e.cells.length / g.free * 100; S.st.loop = Math.max(S.st.loop, k); if (k >= 0.4) texts.push({ s: "+" + pc(k), x: p.x, y: p.y - 3, t: 0, big: k > 5 }); goal("loop", k, 1); goal("cap", k); sfx("cap", Math.min(1, k / 8)); buzz(15); if (run.hint < 2 && e.cells.length > 12) { if (newbie()) tip("Yes! Everything inside your loop is now your land. Do it again, bigger.", 5); run.hint = 2; } }
 			}
 			else if (e.k === "kill") {
 				dirtyMini = true; if (mine) lastMini = snap(); if (seen(e.x, e.y) && !S.calm) for (var j = 0; j < 26; j++) spark("burst", e.x, e.y, sk); if (run.paths[p.land] && !g.M.teams) ghosts.push({ P: run.paths[p.land], sk: run.land[p.land], t: 0 });
-				if (mine) { sfx("dead"); buzz([30, 40, 60]); run.shake = S.calm ? 0 : 1; var by = e.by && g.p[e.by - 1]; run.why = e.why === "self" ? "You ran into your own trail." : e.why === "land" ? who(by) + " took your last piece of land." : who(by) + " snipped your trail."; say(run.why); if (p.back) tip(run.why + " Back in a moment.", 2.4); }
-				else if (e.by && me(e.by)) { S.st.cuts++; goal("cuts", 1); sfx("cut"); buzz(25); texts.push({ s: "✂ " + p.name, x: e.x, y: e.y - 2, t: 0, big: true }); tip("You snipped " + p.name + "! +4 coins", 2.2); }
+				if (mine) { sfx("dead"); buzz([30, 40, 60]); run.shake = S.calm ? 0 : 1; var by = e.by && g.p[e.by - 1]; run.why = e.why === "self" ? "You ran into your own trail." + (run.g.humans === 1 ? " Go around it, or make it safe in the menu." : "") : e.why === "land" ? who(by) + " took your last piece of land." : who(by) + " snipped your trail."; say(run.why); if (p.back) tip(run.why + " Back in a moment.", 2.4); }
+				else if (e.by && me(e.by)) { S.st.cuts++; goal("cuts", 1); sfx("cut"); buzz(25); texts.push({ s: "✂ " + p.name + (e.won / g.free >= 0.004 ? " +" + pc(e.won / g.free * 100) : ""), x: e.x, y: e.y - 2, t: 0, big: true }); if (e.won) goal("cap", e.won / g.free * 100); tip("You snipped " + p.name + "! " + (e.won ? "Their land is yours. " : "") + "+4 coins", 2.2); }
 				else if (seen(e.x, e.y)) sfx("pop");
 			}
 			else if (e.k === "item") { if (mine) { if (e.i === "coin") { goal("found", 1); sfx("coin"); } else { sfx("power"); tip({ speed: "Speed! Five seconds.", shield: "Shield: nobody can cut your trail for seven seconds.", magnet: "Magnet: coins come to you." }[e.i], 2.4); } } if (seen(e.x, e.y) && !S.calm) for (var m = 0; m < 5; m++) spark("sparkle", e.x, e.y, { c: "#ffd34d", d: "#ffffff" }); }
 			else if (e.k === "spawn") { dirtyMini = true; if (mine) cams[p.id - 1].jump = 1; }
+			else if (e.k === "warn") { if (mine) { tip("Careful! You crossed your own trail: that snips you too. This time " + (p.sh > g.t ? "your shield saved you." : "you were still protected (the first 3 seconds)."), 5); sfx("no"); buzz(20); } }
 			else if (e.k === "over") overAt = tm + (e.how === "win" ? 1.1 : 0.9);
 		});
+	}
+	/* the first games: a dashed arrow leads home, because "how do I get land?" was the first question of a new player */
+	function newbie() { return !run.demo && run.g.humans === 1 && (S.tips < 3 || S.st.loop < 1); }
+	function homeOf(g, p) { var x = 0, y = 0, n = 0, W = g.W, i; if (run.hv === g.ver[p.land]) return run.home; for (i = 0; i < g.own.length; i++) if (g.own[i] === p.land) { x += i % W + 0.5; y += ((i / W) | 0) + 0.5; n++; } run.hv = g.ver[p.land]; return (run.home = n ? [x / n, y / n] : null); }
+	function guide(p) {
+		var g = run.g; if (!newbie() || p.id !== 1 || !p.alive || !p.out || run.hint > 1 || p.tr.length < 24) return; var h = homeOf(g, p); if (!h) return; var a = Math.atan2(h[1] - p.y, h[0] - p.x), d = Math.hypot(h[0] - p.x, h[1] - p.y); if (d < 5) return;
+		if (run.hint === 0) { run.hint = 1; tip("...now draw a loop back to your " + run.land[p.land].n.toLowerCase() + " land. All of the loop becomes yours. Do not touch your own trail!", 8); }
+		var k = S.calm ? 0 : tm * 6, e = Math.min(d - 3, 16); cx.save(); cx.translate(p.x, p.y - 0.4); cx.rotate(a); cx.lineCap = cx.lineJoin = "round"; [["rgba(8,24,44,0.75)", 1.25], ["#ffe066", 0.7]].forEach(function (q) { cx.strokeStyle = q[0]; cx.lineWidth = q[1]; cx.setLineDash([1.1, 1.5]); cx.lineDashOffset = -k; cx.beginPath(); cx.moveTo(3, 0); cx.lineTo(e, 0); cx.stroke(); cx.setLineDash([]); cx.beginPath(); cx.moveTo(e - 1.2, -1.5); cx.lineTo(e + 0.6, 0); cx.lineTo(e - 1.2, 1.5); cx.stroke(); }); cx.restore();
 	}
 	function who(p) { return !p ? "Somebody" : me(p.id) ? (p.id === 1 ? "Player 1" : "Player 2") : p.name; }
 	function spark(kind, x, y, sk) { if (parts.length > 420) return; var a = Math.random() * TAU, v = kind === "burst" ? 6 + Math.random() * 12 : kind === "fireworks" ? 5 + Math.random() * 9 : 1 + Math.random() * 4; parts.push({ k: kind, x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - (kind === "bubbles" ? 3 : 0), t: 0, l: 0.5 + Math.random() * 0.7, r: 0.3 + Math.random() * 0.45, a: a, c: kind === "confetti" || kind === "fireworks" ? ["#ff5a5f", "#ffd34d", "#4dd2ff", "#7ce38b", "#c792ff"][Math.floor(Math.random() * 5)] : kind === "leaves" ? ["#5fae45", "#9ccc50", "#e0a030"][Math.floor(Math.random() * 3)] : kind === "snow" ? "#ffffff" : Math.random() < 0.4 ? "#ffffff" : sk.c }); }
@@ -627,7 +647,7 @@ window.MESSnipArt = (function () {
 		var top = r.filter(function (x) { return x.n > 0; }).slice(0, stage.classList.contains("is-low") ? 3 : 5), h = ""; if (top.indexOf(mineR) < 0) top.push(mineR);
 		top.forEach(function (x) { h += '<div class="' + (x.human ? "me" : "") + '"><i style="background:' + run.land[x.land].c + '"></i><span>' + (r.indexOf(x) + 1) + ". " + esc(landName(x)) + "</span><b>" + pc(x.pct) + "</b></div>"; });
 		if (H.rank !== h) { H.rank = h; $("ls-rank").innerHTML = h; }
-		var w = ""; [["shield", p.sh, 2], ["speed", p.sp, 1], ["magnet", p.mg, 3]].forEach(function (x) { if (p.alive && x[1] > g.t) w += "<span>" + prop(x[2]) + Math.ceil((x[1] - g.t) / L.HZ) + "</span>"; }); if (H.pw !== w) { H.pw = w; $("ls-pw").innerHTML = w; paintProps($("ls-pw")); }
+		var w = ""; [["shield", g.M.relax ? 0 : Math.max(p.sh, p.born + L.BORN), 2], ["speed", p.sp, 1], ["magnet", p.mg, 3]].forEach(function (x) { if (p.alive && x[1] > g.t) w += "<span>" + prop(x[2]) + Math.ceil((x[1] - g.t) / L.HZ) + "</span>"; }); if (H.pw !== w) { H.pw = w; $("ls-pw").innerHTML = w; paintProps($("ls-pw")); }
 	}
 	function prop(k) { return '<canvas data-prop="' + k + '" width="40" height="40" style="width:20px;height:20px"></canvas>'; }
 	function paintProps(el) { el.querySelectorAll("canvas[data-prop]").forEach(function (c) { art.pic(c.getContext("2d"), "props", +c.getAttribute("data-prop"), 20, 20, 40); }); }
@@ -679,7 +699,7 @@ window.MESSnipArt = (function () {
 		run.trees.forEach(function (o) { if (Math.abs(o.x - X) > vx + o.s || Math.abs(o.y - Y) > vy + o.s) return; if (o.isle) { cx.fillStyle = "rgba(0,0,0,0.18)"; cx.beginPath(); cx.ellipse(o.x, o.y + o.s * 0.4, o.s * 0.55, o.s * 0.22, 0, 0, TAU); cx.fill(); cx.fillStyle = th.g2; cx.beginPath(); cx.ellipse(o.x, o.y + o.s * 0.34, o.s * 0.5, o.s * 0.19, 0, 0, TAU); cx.fill(); } if (!art.pic(cx, "props", o.k, o.x, o.y - (o.isle ? o.s * 0.08 : o.s * 0.1), o.s)) { cx.fillStyle = th.side; cx.beginPath(); cx.arc(o.x, o.y, o.s * 0.36, 0, TAU); cx.fill(); } });
 		/* players */
 		var lead = L.ranking(g)[0]; g.p.slice().sort(function (m, n) { return m.y - n.y; }).forEach(function (q) { if (q.alive && Math.abs(q.x - X) < vx + 4 && Math.abs(q.y - Y) < vy + 4) player(q, z, lead); });
-		sparks(); cx.restore();
+		guide(p); sparks(); cx.restore();
 		texts.forEach(function (t) { var fs = t.big ? 30 : 22; cx.font = "800 " + fs + "px system-ui, sans-serif"; cx.textAlign = "center"; cx.globalAlpha = Math.min(1, (1.3 - t.t) * 2.5); cx.lineJoin = "round"; cx.strokeStyle = "rgba(8,24,44,0.85)"; cx.lineWidth = 6; var tx = w / 2 + (t.x - X) * z, ty = h / 2 + (t.y - Y) * z - t.t * 40; cx.strokeText(t.s, tx, ty); cx.fillStyle = "#fff"; cx.fillText(t.s, tx, ty); cx.globalAlpha = 1; });
 		if (joy[who] && joy[who].on && !run.demo && !paused) { var J = joy[who], v = views()[who]; cx.globalAlpha = 0.32; cx.fillStyle = "#fff"; cx.beginPath(); cx.arc(J.x - v[0], J.y - v[1], 44, 0, TAU); cx.fill(); cx.globalAlpha = 0.65; cx.beginPath(); cx.arc(J.x - v[0] + Math.cos(J.a) * 26, J.y - v[1] + Math.sin(J.a) * 26, 19, 0, TAU); cx.fill(); cx.globalAlpha = 1; }
 	}
@@ -689,7 +709,7 @@ window.MESSnipArt = (function () {
 		cx.fillStyle = "rgba(0,0,0,0.25)"; cx.beginPath(); cx.ellipse(q.x + 0.2, q.y + R * 0.75, R * 0.95, R * 0.42, 0, 0, TAU); cx.fill();
 		if (L.safe(g, q) && !g.M.relax) { cx.strokeStyle = "rgba(255,255,255,0.9)"; cx.lineWidth = 0.28; cx.setLineDash([1, 0.7]); cx.lineDashOffset = -tm * 3; cx.beginPath(); cx.arc(q.x, y, R * 1.6, 0, TAU); cx.stroke(); cx.setLineDash([]); }
 		if (q.sp > g.t) { cx.strokeStyle = "rgba(255,240,140,0.8)"; cx.lineWidth = 0.35; for (var i = -1; i < 2; i++) { var a = q.a + Math.PI + i * 0.45; cx.beginPath(); cx.moveTo(q.x + Math.cos(a) * R * 1.3, y + Math.sin(a) * R * 1.3); cx.lineTo(q.x + Math.cos(a) * R * 2.2, y + Math.sin(a) * R * 2.2); cx.stroke(); } }
-		var wob = S.calm ? 0 : Math.sin(tm * 11 + q.id) * 0.05; cx.save(); cx.translate(q.x, y); cx.rotate(wob + Math.cos(q.a) * 0.1); cx.drawImage(art.head(sk, s * z * G.dpr, f), -s / 2, -s / 2, s, s); if (sk.m !== "pic" && !f) art.eyes(cx, 0, 0, R * 0.95, q.a, (tm * 1.1 + q.id * 0.7) % 3.4 < 0.1); cx.restore();
+		var wob = S.calm ? 0 : Math.sin(tm * 11 + q.id) * 0.05; cx.save(); cx.translate(q.x, y); cx.rotate(wob + Math.cos(q.a) * 0.1); cx.drawImage(art.head(sk, s * z * G.dpr, f), -s / 2, -s / 2, s, s); if (sk.m !== "pic" && !f) art.eyes(cx, 0, -s * 0.08, R * 0.92, q.a, (tm * 1.1 + q.id * 0.7) % 3.4 < 0.1); cx.restore();
 		if (lead.land === q.land && lead.n > 0 && !g.M.teams) crown(q.x, y - R * 1.32);
 		cx.font = "700 " + Math.max(1.05, 12.5 / z) + "px system-ui, sans-serif"; cx.textAlign = "center"; cx.lineWidth = 0.4; cx.lineJoin = "round"; cx.strokeStyle = "rgba(10,25,45,0.7)"; var nm = hum ? (g.humans === 2 ? "P" + q.id : "") : run.demo ? "" : q.name; if (nm) { cx.strokeText(nm, q.x, y + R * 1.3 + Math.max(1.05, 12.5 / z)); cx.fillStyle = "#fff"; cx.fillText(nm, q.x, y + R * 1.3 + Math.max(1.05, 12.5 / z)); }
 	}
@@ -760,15 +780,16 @@ window.MESSnipArt = (function () {
 	function opt(k, v, on, h) { return '<button type="button" class="ls-opt" data-s="' + k + '" data-v="' + v + '" aria-pressed="' + !!on + '">' + h + "</button>"; }
 	function home() {
 		if (!run || !run.demo) begin({ demo: true });
-		var h = '<div class="ls-top"><canvas data-head="me" width="128" height="128"></canvas><div><h3>Landsnip</h3><span class="ls-purse">' + COIN + " " + plural(S.coins, "coin") + '</span></div></div>' + btn("play", "▶ Play", "ls-b--go ls-b--big");
+		var h = '<div class="ls-top"><canvas data-head="me" width="128" height="128"></canvas><div><h3>MES Landsnip</h3><span class="ls-purse">' + COIN + " " + plural(S.coins, "coin") + '</span></div></div>' + btn("play", "▶ Play", "ls-b--go ls-b--big");
 		h += '<div class="ls-bs">' + btn("shop", "🎨 Skins") + btn("goals", "⭐ Goals" + goalsLeft()) + btn("stats", "📊 Statistics") + btn("how", "How to play") + "</div>";
 		h += '<h4>Mode</h4><div class="ls-opts">'; Object.keys(L.MODES).forEach(function (k) { h += opt("mode", k, S.mode === k, esc(L.MODES[k].name)); }); h += '</div><p class="s">' + esc(L.MODES[S.mode].text) + "</p>";
-		h += '<h4>Level</h4><div class="ls-opts lv">'; L.LEVELS.forEach(function (v, i) { h += opt("lv", i, S.lv === i, v.name); }); h += '</div><h4>Map</h4><div class="ls-opts maps">' + opt("map", "random", S.map === "random", '<canvas data-map="random" width="100" height="100"></canvas>Surprise'); Object.keys(L.MAPS).forEach(function (k) { h += opt("map", k, S.map === k, '<canvas data-map="' + k + '" width="100" height="100"></canvas>' + esc(L.MAPS[k].name)); }); h += "</div>";
+		h += '<h4>Level</h4><div class="ls-opts lv">'; L.LEVELS.forEach(function (v, i) { h += opt("lv", i, S.lv === i, v.name); }); h += '</div><h4>Speed</h4><div class="ls-opts lv">' + speeds(S.speed) + '</div><h4>Map</h4><div class="ls-opts maps">' + opt("map", "random", S.map === "random", '<canvas data-map="random" width="100" height="100"></canvas>Surprise'); Object.keys(L.MAPS).forEach(function (k) { h += opt("map", k, S.map === k, '<canvas data-map="' + k + '" width="100" height="100"></canvas>' + esc(L.MAPS[k].name)); }); h += "</div>";
 		h += '<div class="ls-bs">' + sw("two", "👥 Two players", S.two) + sw("self", "My own trail is safe", S.self) + sw("snd", "🔊 Sound", S.snd) + sw("calm", "Less movement", S.calm) + (APP ? btn("about", "About") : "") + "</div>"; open("home", h);
 	}
 	function sw(k, t, on) { return btn("sw", t + ": " + (on ? "on" : "off"), "", ' data-k="' + k + '" aria-pressed="' + !!on + '"'); }
 	function goalsLeft() { var d = day(), n = SH.goals(d.d).filter(function (q) { return !d.done[q.i]; }).length; return n ? " (" + n + ")" : " ✓"; }
-	function pause() { if (!run || run.demo || run.g.over) return; open("pause", '<h3>Paused</h3><p class="s">' + esc(run.g.M.name) + ", " + esc(L.MAPS[run.g.map].name) + ", " + L.LEVELS[run.g.lv].name + '</p><div class="ls-bs">' + btn("resume", "▶ Go on", "ls-b--go") + btn("again", "↺ Start again") + btn("end", run.g.M.relax ? "Finish and count coins" : "End this game") + "</div><div class=\"ls-bs\">" + sw("snd", "🔊 Sound", S.snd) + sw("calm", "Less movement", S.calm) + "</div>", "resume"); }
+	function pause() { if (!run || run.demo || run.g.over) return; open("pause", '<h3>Paused</h3><p class="s">' + esc(run.g.M.name) + ", " + esc(L.MAPS[run.g.map].name) + ", " + L.LEVELS[run.g.lv].name + '</p><div class="ls-bs">' + btn("resume", "▶ Go on", "ls-b--go") + btn("again", "↺ Start again") + btn("end", run.g.M.relax ? "Finish and count coins" : "End this game") + "</div><h4>Speed</h4><div class=\"ls-opts lv\">" + speeds(run.g.pace) + "</div><div class=\"ls-bs\">" + sw("snd", "🔊 Sound", S.snd) + sw("calm", "Less movement", S.calm) + "</div>", "resume"); }
+	function speeds(on) { return L.SPEEDS.map(function (v, i) { return opt("speed", i, on === i, v.name); }).join(""); }
 	function resume() { close(); say("Go on!"); }
 	function play() { wake(); begin(); close(); draw(); }
 	/* a finished game: coins, goals, best results */
@@ -813,7 +834,7 @@ window.MESSnipArt = (function () {
 	function shopKeep() { var f = document.activeElement && document.activeElement.getAttribute("data-id"), t = ovEl.querySelector(".ls-tabs"), x = t ? t.scrollLeft : 0; shop(); t = ovEl.querySelector(".ls-tabs"); if (t) t.scrollLeft = x; if (f) { var b = ovEl.querySelector('[data-id="' + f + '"]'); if (b) b.focus({ preventScroll: true }); } }
 	function goals() { var d = day(), h = '<h3>Goals for today</h3><p class="s">Three new ones every day.</p>'; SH.goals(d.d).forEach(function (q) { var v = d.n[q.k] || 0, ok = d.done[q.i]; h += '<div class="ls-goal"><span>' + esc(q.t) + "</span><b>" + (ok ? "✓ done" : "+" + q.p + " " + COIN) + '</b><div class="g"><i style="width:' + Math.min(100, v / q.n * 100) + '%"></i></div><small class="s">' + (Math.min(q.n, Math.floor(v * 10) / 10)) + " of " + q.n + "</small></div>"; }); open("goals", h + '<div class="ls-bs">' + btn("play", "▶ Play", "ls-b--go") + "</div>", "home"); }
 	function stats() { var s = S.st, h = '<h3>Statistics</h3><p class="s">Kept on this device only.</p><div class="ls-st">'; [["Games", num(s.games)], ["Wins", num(s.wins)], ["Trails cut", num(s.cuts)], ["Biggest loop", pc(s.loop)], ["Coins earned", num(s.coins)], ["Coins spent", num(s.spent)], ["Time played", Math.floor(s.secs / 60) + " min"], ["Skins owned", num(SH.SKINS.filter(function (x) { return owns("skin", x); }).length) + " / " + SH.SKINS.length]].forEach(function (x) { h += "<div><small>" + x[0] + "</small><b>" + x[1] + "</b></div>"; }); h += '</div><h4>Most land</h4><div class="ls-st">'; Object.keys(L.MODES).forEach(function (k) { h += "<div><small>" + esc(L.MODES[k].name) + "</small><b>" + (S.best[k] ? pc(S.best[k]) : "–") + "</b></div>"; }); open("stats", h + '</div><div class="ls-bs">' + btn("clear", "Clear everything") + "</div>", "home"); }
-	function how() { open("how", '<h3>How to play</h3><p><b>Leave your land</b> and you draw a trail. <b>Come back home</b> and everything inside the loop is yours.</p><p><b>Never let anybody cross your trail</b> while you are out, and do not cross it yourself. Cross a rival\'s trail and they are out.</p><p>On your own land you are safe. Coins on the map count when you touch them, or when your loop goes around them.</p><p>' + (COARSE ? "Put a finger anywhere and drag to steer." : "Steer with the mouse, the arrow keys or W A S D, or a gamepad. Esc pauses.") + '</p><p class="s">Coins only come from playing. Nothing is sold for real money.</p><div class="ls-bs">' + btn("play", "▶ Play", "ls-b--go") + "</div>", "home"); }
+	function how() { open("how", '<h3>How to play</h3><p><b>Leave your land</b> and you draw a trail. <b>Come back home</b> and everything inside the loop is yours.</p><p><b>Never let anybody cross your trail</b> while you are out, and do not cross it yourself. Cross a rival\'s trail and they are out, and you keep their land. The edge of the map never hurts you.</p><p>On your own land you are safe. Coins on the map count when you touch them, or when your loop goes around them.</p><p>' + (COARSE ? "Put a finger anywhere and drag to steer." : "Steer with the mouse, the arrow keys or W A S D, or a gamepad. Esc pauses.") + '</p><p class="s">Coins only come from playing. Nothing is sold for real money.</p><div class="ls-bs">' + btn("play", "▶ Play", "ls-b--go") + "</div>", "home"); }
 	/* small pictures inside the menus */
 	function refreshPics() {
 		if (ovEl.hidden) return; paintProps(ovEl);
@@ -825,13 +846,13 @@ window.MESSnipArt = (function () {
 		var sh = ovEl.querySelector("canvas[data-shot]"); if (sh && lastMini) { var k = sh.getContext("2d"); k.fillStyle = run.th.sea; k.fillRect(0, 0, 300, 300); k.drawImage(lastMini, 0, 0, 300, 300); }
 	}
 	function rr(k, x, y, w, h, r) { k.moveTo(x + r, y); k.arcTo(x + w, y, x + w, y + h, r); k.arcTo(x + w, y + h, x, y + h, r); k.arcTo(x, y + h, x, y, r); k.arcTo(x, y, x + w, y, r); k.closePath(); }
-	function drawHead(k, s, n, f) { k.drawImage(art.head(s, n, f || null), 0, 0, n, n); if (s.m !== "pic" && !f) art.eyes(k, n / 2, n / 2, n * 0.39, 0.6, false); }
+	function drawHead(k, s, n, f) { k.drawImage(art.head(s, n, f || null), 0, 0, n, n); if (s.m !== "pic" && !f) art.eyes(k, n / 2, n * 0.42, n * 0.36, 0.6, false); }
 	function mapPic(c, id) { var k = c.getContext("2d"), n = 100, x, y; if (id === "random") { k.clearRect(0, 0, n, n); k.fillStyle = "#ffd34d"; k.font = "800 74px system-ui, sans-serif"; k.textAlign = "center"; k.fillText("?", 50, 76); return; } var t = art.theme(id), M = L.MAPS[id]; k.fillStyle = t.sea; k.beginPath(); rr(k, 2, 2, 96, 96, 18); k.fill(); [[t.side, 5], [t.g1, 0]].forEach(function (q) { k.fillStyle = q[0]; for (y = 0; y < 42; y++) for (x = 0; x < 42; x++) if (M.shape((x - 20.5) / 21, (y - 20.5) / 21)) k.fillRect(8 + x * 2, 6 + y * 2 + q[1], 2.2, 2.2); }); if (t.rock.length && M.rocks) { art.pic(k, "props", t.rock[0], 34, 40, 24); if (M.rocks > 3) art.pic(k, "props", t.rock[t.rock.length - 1], 66, 62, 24); } }
 
 	ovEl.addEventListener("click", function (e) {
 		var b = e.target.closest("button"); if (!b) return; wake(); var o = b.getAttribute("data-o"), s = b.getAttribute("data-s"), v = b.getAttribute("data-v");
 		if (b.hasAttribute("data-buy")) return buy(b.getAttribute("data-buy"), b.getAttribute("data-id")); if (b.hasAttribute("data-tab")) { tab = b.getAttribute("data-tab"); find = ""; return shopKeep(); }
-		if (s) { if (s === "slot") { slot = v; return shopKeep(); } S[s] = s === "lv" ? +v : v; save(); sfx("coin"); home(); var f = ovEl.querySelector('[data-s="' + s + '"][data-v="' + v + '"]'); if (f) f.focus({ preventScroll: true }); return; }
+		if (s) { if (s === "slot") { slot = v; return shopKeep(); } S[s] = s === "lv" || s === "speed" ? +v : v; save(); sfx("coin"); if (menuOn === "pause") { L.setSpeed(run.g, S.speed); pause(); } else home(); var f = ovEl.querySelector('[data-s="' + s + '"][data-v="' + v + '"]'); if (f) f.focus({ preventScroll: true }); return; }
 		if (o === "sw") { var k = b.getAttribute("data-k"); S[k] = k === "av" ? (S.av ? 0 : 1) : !S[k]; save(); if (k === "snd") sndBtn(); var m = menuOn; if (m === "home") home(); else if (m === "pause") pause(); else shop(); return; }
 		if (o === "play" || o === "again") play(); else if (o === "resume") resume(); else if (o === "home") { back = "home"; home(); } else if (o === "shop") { back = menuOn === "over" ? "over" : "home"; find = ""; shop(); } else if (o === "goals") goals(); else if (o === "stats") stats(); else if (o === "how") how(); else if (o === "share") share(); else if (o === "over") { back = "home"; home(); }
 		else if (o === "about") open("about", APP.about, "home");

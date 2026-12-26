@@ -522,6 +522,47 @@
 	if (typeof module !== "undefined" && module.exports) module.exports = L; else window.MESDyeLevels = L;
 })();
 
+/* MES Bubble Burst: the "Ink on paper" look. Everything here is drawn by code: flat print colours, a wobbly pen line, no gloss.
+   ICON = the power-ups and the special bubbles as small SVG drawings; wobble() = a pen circle; paper() = the page behind the board. */
+(function () {
+	"use strict";
+	var K = "#2b2622", P = "#f6eedd";
+	function svg(body) { return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="128" height="128" fill="none" stroke="' + K + '" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">' + body + "</svg>"; }
+	var ICON = {
+		dye: svg('<path fill="' + P + '" d="M25 8h14v13l13 24c4 7-1 13-8 13H20c-7 0-12-6-8-13l13-24z"/><path stroke="none" fill="#d8493c" d="M20 38c8-4 15 4 25-1l6 11c3 5-2 8-7 8H20c-5 0-9-4-6-9z"/><path d="M25 8h14v13l13 24c4 7-1 13-8 13H20c-7 0-12-6-8-13l13-24zM22 8h20"/><circle cx="28" cy="47" r="2.6" fill="' + P + '" stroke="none"/><circle cx="37" cy="44" r="1.8" fill="' + P + '" stroke="none"/>'),
+		brush: svg('<path fill="#c98a4b" d="M52 7c5 3 5 6 2 10L35 38l-8-7z"/><path fill="#b9b2a4" d="M27 31l8 7-4 5-9-8z"/><path fill="#3f78b8" d="M22 35l9 8c0 9-9 14-22 14 6-4 5-8 6-12 1-6 3-9 7-10z"/><path d="M18 45c0 3-1 5-3 7"/>'),
+		bucket: svg('<path fill="#8a62a8" d="M10 25c-6 4-5 16-5 24 0 5 7 5 7 0 0-6 2-9 8-10z"/><path fill="#cfc7b6" d="M12 24 45 13l9 34c-7 8-19 12-28 9z"/><ellipse cx="28.500" cy="19" rx="17" ry="6.500" transform="rotate(-18 28.500 19)" fill="#8a62a8"/><path d="M15 17C18 3 36 0 43 10"/>'),
+		rainbow: svg('<circle cx="32" cy="32" r="27" fill="' + P + '"/><path stroke="none" fill="#d8493c" d="M32 5a27 27 0 0 1 23.400 13.500L32 32z"/><path stroke="none" fill="#e8b13c" d="M55.400 18.500a27 27 0 0 1 0 27L32 32z"/><path stroke="none" fill="#56a064" d="M55.400 45.500A27 27 0 0 1 32 59V32z"/><path stroke="none" fill="#3f78b8" d="M32 59A27 27 0 0 1 8.600 45.500L32 32z"/><path stroke="none" fill="#8a62a8" d="M8.600 45.500a27 27 0 0 1 0-27L32 32z"/><path stroke="none" fill="#5fb9b4" d="M8.600 18.500A27 27 0 0 1 32 5v27z"/><circle cx="32" cy="32" r="27"/><circle cx="32" cy="32" r="7" fill="' + P + '"/>'),
+		bomb: svg('<circle cx="29" cy="37" r="21" fill="#4a4540"/><path fill="#8d867b" d="M36 14l10 6-4 7-10-6z"/><path d="M42 16c2-8 8-9 12-6"/><path stroke="#d8493c" d="M55 4l1 3M60 10l-3 1M59 17l-3-2M48 5l2 2"/><path stroke="' + P + '" d="M15 36c0-7 4-11 9-12"/>'),
+		fire: svg('<path fill="#d8493c" d="M33 4c2 10 20 16 20 34 0 13-9 21-21 21S11 51 11 39c0-8 4-12 7-17 1 5 3 7 6 8-1-10 3-19 9-26z"/><path fill="#e8b13c" d="M33 29c2 6 9 9 9 17 0 7-4 11-10 11s-10-4-10-10c0-4 2-6 4-9 1 3 2 4 4 4-1-5 0-9 3-13z"/>'),
+		coin: svg('<circle cx="32" cy="32" r="25" fill="#e8b13c"/><circle cx="32" cy="32" r="17" stroke-width="2.200"/><path d="M32 23c-5 6-8 9-8 13a8 8 0 0 0 16 0c0-4-3-7-8-13z" fill="' + P + '" stroke-width="2.600"/>'),
+		purse: svg('<circle cx="32" cy="32" r="29" fill="#f1dfb4"/><path fill="#c9803f" d="M22 24h20c7 6 11 14 9 22-1 6-6 8-19 8s-18-2-19-8c-2-8 2-16 9-22z"/><path fill="#e8b13c" d="M20 18c4 2 6-2 12-2s8 4 12 2l-3 7H23z"/><circle cx="32" cy="40" r="6.500" fill="#e8b13c" stroke-width="2.600"/>'),
+		stone: svg('<path fill="#a59d90" d="M20 6 42 4l15 15 3 19-12 18-22 5L8 48 4 27z"/><path stroke-width="2.400" d="M20 6l6 14-9 9L4 27M26 20l18 2 13-3M44 22l4 16-9 9 9 9M39 47l-13-3-9-15M26 44l0 17"/>'),
+		aim: svg('<circle cx="42" cy="15" r="9.500" fill="' + P + '"/><path stroke="#e8b13c" stroke-width="7" stroke-dasharray=".1 11.500" d="M32 59 12 34l19-17"/><path d="M8 24v20"/>'),
+		undo: svg('<path stroke="currentColor" stroke-width="5" d="M21 12 8 25l13 13M9 25h28a14.500 14.500 0 0 1 0 29H20"/>'),
+		hint: svg('<path fill="#e8b13c" d="M32 6a19 19 0 0 0-11 34.500V47h22v-6.500A19 19 0 0 0 32 6z"/><path fill="#cfc7b6" d="M23 47h18v7c0 3-4 5-9 5s-9-2-9-5z"/><path stroke-width="2.600" d="M27 30l5 5 5-5M32 35v11"/>'),
+		look: svg('<path fill="' + P + '" d="M32 7C16 7 5 18 5 32s11 25 25 25c6 0 6-5 4-8-3-5 0-9 5-9h9c7 0 11-4 11-10C59 16 47 7 32 7z"/><circle cx="19" cy="26" r="4.500" fill="#d8493c" stroke-width="2.400"/><circle cx="31" cy="18" r="4.500" fill="#e8b13c" stroke-width="2.400"/><circle cx="45" cy="23" r="4.500" fill="#3f78b8" stroke-width="2.400"/><circle cx="18" cy="40" r="4.500" fill="#56a064" stroke-width="2.400"/>')
+	};
+	function noise(n) { var x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); }
+	/* a circle as a pen draws it: not quite round, the ends overlap a little */
+	function wobble(c, x, y, r, seed, amount) {
+		var n = 9, i, pts = []; for (i = 0; i < n; i++) { var a = i / n * Math.PI * 2 + noise(seed) * 6, q = r * (1 + (noise(seed * 9 + i) - 0.5) * (amount == null ? 0.05 : amount)); pts.push([x + Math.cos(a) * q, y + Math.sin(a) * q]); }
+		c.beginPath();
+		for (i = 0; i <= n; i++) { var p = pts[i % n], w = pts[(i + 1) % n], mx = (p[0] + w[0]) / 2, my = (p[1] + w[1]) / 2, k = 1.055; mx = x + (mx - x) * k; my = y + (my - y) * k; if (!i) c.moveTo(mx, my); else c.quadraticCurveTo(x + (p[0] - x) * k, y + (p[1] - y) * k, mx, my); }
+	}
+	/* the page: warm paper (or a dark blue one), fibres, and loose pencil bubbles near the edges */
+	function paper(c, w, h, dark) {
+		var i, x, y, s = Math.max(120, Math.min(w, h)); c.save();
+		c.fillStyle = dark ? "#1f2b33" : "#efe5d0"; c.fillRect(0, 0, w, h); c.lineCap = "round";
+		c.strokeStyle = dark ? "rgba(255,255,255,0.05)" : "rgba(110,80,40,0.10)"; c.lineWidth = 1;
+		for (i = 0; i < Math.min(420, w * h / 1600); i++) { x = noise(i + 1) * w; y = noise(i + 700) * h; c.beginPath(); c.moveTo(x, y); c.lineTo(x + (noise(i + 90) - 0.5) * 11, y + (noise(i + 31) - 0.5) * 11); c.stroke(); }
+		c.strokeStyle = dark ? "rgba(246,238,221,0.13)" : "rgba(60,48,38,0.15)";
+		for (i = 0; i < Math.min(46, w * h / 9000); i++) { var r = s * (0.02 + noise(i + 5) * 0.06); x = noise(i + 41) * w; y = noise(i + 77) * h; c.lineWidth = 1.4; wobble(c, x, y, r, i + 3, 0.12); c.stroke(); if (r > s * 0.03) { c.beginPath(); c.arc(x, y, r * 0.68, 3.5, 4.5); c.stroke(); } }
+		c.restore();
+	}
+	window.MESDyeInk = { ICON: ICON, uri: function (n) { return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(ICON[n]); }, wobble: wobble, paper: paper, K: K, P: P };
+})();
+
 /* MES Bubble Burst page (mes.fm/dyeburst; called MES Dyeburst until 2026-12-23, the ids, storage keys and Hive id keep that name). Rules: lib.js (window.MESDye). Levels: levels.js (window.MESDyeLevels, written by make-levels.js).
    State in localStorage "mes-dyeburst:v1" (purse, stars, settings, statistics, the running game of each mode).
    Hive: main_js/hive.js signs one custom_json (id "mes_dyeburst") per saved game, /api/dyeburst replays it. On localhost (no /api) an
@@ -543,11 +584,12 @@
 	function toast(m) { var t = $("db-toast"); t.textContent = m; t.classList.add("tu-toast--show"); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove("tu-toast--show"); }, 3200); }
 
 	/* ---------- what is kept ---------- */
-	var S = { purse: 60, stars: {}, best: {}, lvl: 1, md: "l", snd: true, sym: true, calm: false, any: false, lbk: "d", g: {}, tips: {}, look: { sh: "round", fi: "glossy", bg: "night" }, rules: 1,
+	var S = { purse: 60, stars: {}, best: {}, lvl: 1, md: "l", snd: true, sym: true, calm: false, any: false, lbk: "d", g: {}, tips: {}, look: { sh: "round", fi: "ink", bg: "paper" }, rules: 1, art: 0, full: false,
 		st: { games: 0, shots: 0, pop: 0, drop: 0, coins: 0, spent: 0, big: 0, streak: 0 }, top: [], days: {} };
 	try { var old = JSON.parse(localStorage.getItem(LS) || "{}"); Object.keys(S).forEach(function (k) { if (old[k] !== undefined && typeof old[k] === typeof S[k]) S[k] = old[k]; }); } catch (e) { /* first visit */ }
 	if (!(S.purse >= 0 && S.purse < 1e9)) S.purse = 60;
 	if (S.rules !== 2) { S.rules = 2; S.g = {}; S.best = {}; S.top = []; }      // 2026-12-23: fuller boards and new levels; stars and coins stay
+	if (S.art !== 1) { S.art = 1; if (S.look.sh === "round" && S.look.fi === "glossy" && S.look.bg === "night") S.look = { sh: "round", fi: "ink", bg: "paper" }; }      // 2026-12-26: the drawn look is the new standard; a look somebody chose stays
 	S.lvl = Math.max(1, Math.min(LV.length, S.lvl | 0 || 1));
 	var saveT;
 	function saveNow() { clearTimeout(saveT); saveT = 0; keepGame(); try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) { /* storage full or off */ } }
@@ -690,7 +732,7 @@
 		} else if (run.md === "l") {
 			snd("lose");
 			ov("<h3>" + (g.over === "shots" ? "Out of bubbles" : "The bubbles reached the line") + "</h3><p>" + plural(D.left(g), "coloured bubble") + " left. You have " + plural(g.coins, "coin") + '.</p><div class="db-bs">' +
-				(g.over === "shots" && g.coins >= D.COST.more ? btn("more", "＋5 bubbles (" + D.COST.more + " coins)", 1) : "") + (undo ? btn("undo", "Undo (" + D.COST.undo + " coins)") : "") + btn("retry", "↺ Try again", !(g.over === "shots" && g.coins >= D.COST.more)) + btn("demo", "💡 Show me") + btn("menu", "☰ Levels") + "</div>");
+				(g.over === "shots" && g.coins >= D.COST.more ? btn("more", "＋5 bubbles (" + D.COST.more + " coins)", 1) : "") + (undo ? btn("undo", "Undo (" + D.COST.undo + " coins)") : "") + btn("retry", "↺ Try again", !(g.over === "shots" && g.coins >= D.COST.more)) + btn("demo", "Show me") + btn("menu", "☰ Levels") + "</div>");
 		} else {
 			pay(); snd(g.over === "done" ? "win" : "lose");
 			ov("<h3>" + (run.md === "d" ? "Daily board " + esc(run.date) : "Endless") + (run.paid.rec ? " · new best!" : "") + '</h3><p style="font-size:1.8em;font-weight:700;margin:.1em 0">' + num(g.sc) + ' <small style="font-size:.55em">points</small></p><p class="s">' + plural(g.n, "shot") + ", " + num(g.popped) + " burst, " + num(g.dropped) + " fell, biggest shot " + g.best + "." +
@@ -710,7 +752,7 @@
 			stats: [["Points", num(g.sc)], ["Shots", lv ? g.n + " of " + g.lim : g.n], ["Burst", num(g.popped)], ["Fell", num(g.dropped)], ["Biggest shot", g.best]],
 			text: "🫧 " + (lv ? "I cleared level " + run.level + " with " + plural(g.n, "shot") + " and " + plural(s, "star") : "I scored " + num(g.sc) + " points " + (run.md === "d" ? "on today's daily board" : "in endless mode") + " with " + plural(g.n, "shot")) + " in MES Bubble Burst!",
 			board: { w: D.W, h: H1, draw: function (c) {   // a cleared level is empty, so its starting board is shown
-				c.fillStyle = "#170c33"; c.fillRect(0, 0, D.W, H1);
+				c.fillStyle = S.look.bg === "paper" ? "#f7efdc" : "#170c33"; c.fillRect(0, 0, D.W, H1);
 				for (var i = 0; i < D.N; i++) if (b.b[i]) { var r = (i / D.COLS) | 0; if (r < rows) c.drawImage(sprite(b.b[i], 56), D.cx(b.off, r, i % D.COLS) - 1, D.cy(r) - 1, 2, 2); }
 			} }
 		});
@@ -739,17 +781,17 @@
 	function menu() {
 		var n = 0, i; for (i = 1; i <= LV.length; i++) n += S.stars[i] || 0;
 		var h = "<h3>MES Bubble Burst</h3><div class=\"db-modes\">" +
-			'<button type="button" data-o="d">📅 Daily board<small>' + (S.days[today()] ? "Your best today: " + num(S.days[today()]) : "50 shots, same for everyone") + "</small></button>" +
+			'<button type="button" data-o="d">Daily board<small>' + (S.days[today()] ? "Your best today: " + num(S.days[today()]) : "50 shots, same for everyone") + "</small></button>" +
 			'<button type="button" data-o="e">∞ Endless<small>' + (S.top[0] ? "Best: " + num(S.top[0].sc) : "How long can you last?") + "</small></button>" +
-			'<button type="button" data-o="z">🌙 Relax<small>No limits</small></button><button type="button" data-o="look">🎨 Bubble look<small>Hearts, blocks, glass, neon...</small></button></div>' +
+			'<button type="button" data-o="z">Relax<small>No limits</small></button><button type="button" data-o="look">Bubble look<small>Paper, hearts, blocks, neon...</small></button></div>' +
 			'<p style="display:flex;justify-content:space-between;margin:.2em 0 .5em"><b>Levels</b><span>★ ' + n + " / " + LV.length * 3 + "</span></p><div class=\"db-lvs\">";
 		for (i = 1; i <= LV.length; i++) h += '<button type="button" class="db-lv' + (run.md === "l" && i === run.level ? " now" : "") + '" data-l="' + i + '"' + (open(i) ? "" : ' aria-disabled="true"') + ' aria-label="Level ' + i + (S.stars[i] ? ", " + plural(S.stars[i], "star") : open(i) ? "" : ", locked") + '">' + i + "<i>" + (S.stars[i] ? "★★★".slice(0, S.stars[i]) : open(i) ? "" : "🔒") + "</i></button>";
-		h += '</div><div class="db-bs">' + btn("retry", "↺ Restart") + (run.md === "l" ? btn("demo", "💡 Show me level " + run.level) : "") + btn("snd", S.snd ? "🔊 Sound on" : "🔇 Sound off") + btn("sym", S.sym ? "◆ Signs on" : "◇ Signs off") + btn("look", "🎨 Bubble look") + btn("any", S.any ? "🔓 Any level: on" : "🔒 Any level: off") + btn("calm", S.calm ? "Less movement: on" : "Less movement: off") + btn("lb", "🏆 Leaderboard") + btn("stats", "📊 Statistics") + btn("how", "How to play") + (window.MESDyeAbout ? btn("about", "About") : "") + "</div>";
+		h += '</div><div class="db-bs">' + btn("retry", "↺ Restart") + (run.md === "l" ? btn("demo", "Show me level " + run.level) : "") + btn("snd", S.snd ? "Sound: on" : "Sound: off") + btn("sym", S.sym ? "◆ Signs on" : "◇ Signs off") + btn("look", "Bubble look") + btn("any", S.any ? "Any level: on" : "Any level: off") + btn("full", S.full ? "Whole aim line: on" : "Whole aim line: off") + btn("calm", S.calm ? "Less movement: on" : "Less movement: off") + btn("lb", "Leaderboard") + btn("stats", "Statistics") + btn("how", "How to play") + (window.MESDyeAbout ? btn("about", "About") : "") + "</div>";
 		ov(h, 1);
 		var cur = ovEl.querySelector(".db-lv.now"); if (cur && cur.scrollIntoView && ovEl.scrollHeight > ovEl.clientHeight) ovEl.scrollTop = Math.max(0, cur.offsetTop - ovEl.clientHeight / 2);
 	}
 	function how() {
-		ov("<h3>How to play</h3><p><b>Aim and shoot.</b> " + (COARSE ? "Drag to aim, let go to shoot. The see-through bubble shows where it will stick. Slide back down to the shooter to cancel." : "Move the mouse to aim, click to shoot. Or use ← → and Space. The see-through bubble shows where it will stick.") + " Three or more touching bubbles of one colour burst, and whatever hung on them falls.</p><p><b>Earn coins.</b> 1 for each burst bubble, 2 for each that falls, 10 for a purse, more for a streak.</p><p><b>Spend them.</b> Dye changes the bubble in the shooter. Brush paints one bubble on the board, Bucket a whole group. There are also a rainbow, a bomb, a fireball, a longer aim line, undo and hints.</p><p><b>Swap.</b> " + (COARSE ? "Tap" : "Click") + " the shooter to use the small bubble next to it first.</p><p><b>Ice</b> melts when something bursts beside it. <b>Stones</b> never match: make them fall, or bomb them.</p><div class=\"db-bs\">" + btn("close", "Got it", 1) + "</div>", 1);
+		ov("<h3>How to play</h3><p><b>Aim and shoot.</b> " + (COARSE ? "Drag to aim, let go to shoot. The dotted line shows the start of the path; a wall sends the bubble back at the same angle. Slide back down to the shooter to cancel." : "Move the mouse to aim, click to shoot. Or use ← → and Space. The dotted line shows the start of the path; a wall sends the bubble back at the same angle.") + " Three or more touching bubbles of one colour burst, and whatever hung on them falls.</p><p><b>Earn coins.</b> 1 for each burst bubble, 2 for each that falls, 10 for a purse, more for a streak.</p><p><b>Spend them.</b> Dye changes the bubble in the shooter. Brush paints one bubble on the board, Bucket a whole group. There are also a rainbow, a bomb, a fireball, the whole aim line, undo and hints.</p><p><b>Swap.</b> " + (COARSE ? "Tap" : "Click") + " the shooter to use the small bubble next to it first.</p><p><b>Ice</b> melts when something bursts beside it. <b>Stones</b> never match: make them fall, or bomb them.</p><div class=\"db-bs\">" + btn("close", "Got it", 1) + "</div>", 1);
 	}
 	ovEl.addEventListener("click", function (e) {
 		if (e.target === ovEl && ovEl.querySelector(".db-x")) return closeOv();
@@ -771,6 +813,7 @@
 		else if (o === "snd") { sound(); menu(); }
 		else if (o === "sym") { var lk = !!ovEl.querySelector(".db-lks"); shapes(); if (lk) look("sym"); else menu(); }
 		else if (o === "any") { S.any = !S.any; btns(); save(); menu(); }
+		else if (o === "full") { S.full = !S.full; btns(); save(); menu(); }
 		else if (o === "calm") { S.calm = !S.calm; btns(); save(); menu(); }
 		else if (o === "lb" || o === "stats") { closeOv(); if (window.MESDyeAbout) tab(o); else { var cl = view.classList.contains("mes-pfill") && view.querySelector(".mes-pbtn"); if (cl) cl.click(); tab(o, 1); } }
 		else if (o === "about") ov(window.MESDyeAbout, 1);
@@ -783,15 +826,14 @@
 
 	/* ---------- HUD, power-ups, colour chooser ---------- */
 	var NAMES = ["", "red", "yellow", "green", "blue", "violet", "turquoise", "pink"];
-	var TOOLS = [["dye", "Dye", "dye.png", "Change the colour of the bubble in the shooter"], ["brush", "Brush", "brush.png", "Paint one bubble on the board"], ["bucket", "Bucket", "bucket.png", "Paint a whole group on the board"],
-		["rainbow", "Rainbow", "rainbow.png", "Matches every group it touches"], ["bomb", "Bomb", "bomb.png", "Bursts everything within two bubbles"], ["fire", "Fireball", "fire.png", "Burns a straight path to the top"],
-		["aim", "Long aim", "", "See every bounce, not just the first, for " + D.AIM_SHOTS + " shots"], ["undo", "Undo", "", "Take back your last shot"], ["hint", "Hint", "", "Show a good shot"]];
-	var SVG = '<svg viewBox="0 0 28 28" fill="none" stroke="#f6f2ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
-	var GLYPH = { aim: SVG + '<path stroke="#ffd34d" stroke-dasharray="0.1 5" stroke-width="3.6" d="M14 25 6 14 15 4"/><circle cx="18.5" cy="7" r="4.6"/></svg>', undo: SVG + '<path d="M9 5 4 10.5 9 16"/><path d="M4.5 10.5H17a6.5 6.5 0 0 1 0 13H9"/></svg>',
-		hint: SVG + '<path fill="#ffd34d" stroke="#ffd34d" d="M14 3a8 8 0 0 0-4.6 14.5V20h9.2v-2.500A8 8 0 0 0 14 3z"/><path d="M10.500 24h7"/></svg>' };
+	var TOOLS = [["dye", "Dye", "", "Change the colour of the bubble in the shooter"], ["brush", "Brush", "", "Paint one bubble on the board"], ["bucket", "Bucket", "", "Paint a whole group on the board"],
+		["rainbow", "Rainbow", "", "Matches every group it touches"], ["bomb", "Bomb", "", "Bursts everything within two bubbles"], ["fire", "Fireball", "", "Burns a straight path to the top"],
+		["aim", "Long aim", "", "See the whole path, every bounce and where it sticks, for " + D.AIM_SHOTS + " shots"], ["undo", "Undo", "", "Take back your last shot"], ["hint", "Hint", "", "Show a good shot"]];
+	var INK = window.MESDyeInk;
+	$("db-coin").innerHTML = INK.ICON.coin;
 	$("db-tools").innerHTML = TOOLS.map(function (t, i) {
-		return '<button type="button" class="db-tool" data-tool="' + t[0] + '" title="' + t[3] + " (" + (i + 1) + ')" aria-label="' + t[1] + ", " + D.COST[t[0]] + " coins: " + t[3] + '">' + (t[2] ? '<img src="' + IMG + t[2] + '" alt="" width="28" height="28" draggable="false">' : '<span class="db-ti">' + GLYPH[t[0]] + "</span>") + '<span class="db-tn">' + t[1] + "</span><small>" + D.COST[t[0]] + "</small></button>";
-	}).join("") + '<button type="button" class="db-tool db-tool--look" title="Change the shape, the material and the background (B)" aria-label="Bubble look"><span class="db-ti">🎨</span><span class="db-tn">Look</span><small>free</small></button>';
+		return '<button type="button" class="db-tool" data-tool="' + t[0] + '" title="' + t[3] + " (" + (i + 1) + ')" aria-label="' + t[1] + ", " + D.COST[t[0]] + " coins: " + t[3] + '">' + '<span class="db-ti" aria-hidden="true">' + INK.ICON[t[0]] + "</span>" + '<span class="db-tn">' + t[1] + "</span><small>" + D.COST[t[0]] + "</small></button>";
+	}).join("") + '<button type="button" class="db-tool db-tool--look" title="Change the shape, the material and the background (B)" aria-label="Bubble look"><span class="db-ti" aria-hidden="true">' + INK.ICON.look + '</span><span class="db-tn">Look</span><small>free</small></button>';
 	function say(t) { $("db-status").textContent = t; }
 	function hud() {
 		var g = run.g; if (!g) return;
@@ -883,7 +925,7 @@
 	var tipT = 0;
 	function tip(t, s) { var e = $("db-tip"); e.textContent = t; e.hidden = false; tipT = s || 6; }
 	function hideTip() { $("db-tip").hidden = true; tipT = 0; }
-	var COACH = { 1: COARSE ? "Drag to aim, let go to shoot. Match three of a colour!" : "Move to aim, click to shoot. Match three of a colour!", 2: "Every burst pays coins. Wrong colour? Press the dye bottle and change it.", 3: (COARSE ? "Tap" : "Click") + " the shooter to swap your two bubbles", 5: "Gold purses hold 10 coins: burst something next to one", 6: "The brush paints a bubble on the board. Make your own matches!", 14: "Frozen bubbles melt when something bursts beside them", 19: "Stones never match: make them fall", 21: "The ceiling comes down as you shoot. Watch the counter!" };
+	var COACH = { 1: COARSE ? "Drag to aim, let go to shoot. Match three of a colour!" : "Move to aim, click to shoot. Match three of a colour!", 2: "Every burst pays coins. Wrong colour? Press the dye bottle and change it.", 3: "From here on the line is short: guess the rest. " + (COARSE ? "Tap" : "Click") + " the shooter to swap your two bubbles", 5: "Gold purses hold 10 coins: burst something next to one", 6: "The brush paints a bubble on the board. Make your own matches!", 14: "Frozen bubbles melt when something bursts beside them", 19: "Stones never match: make them fall", 21: "The ceiling comes down as you shoot. Watch the counter!" };
 	function coach() { var k = run.md === "l" ? run.level : run.md, t = run.md === "l" ? COACH[run.level] : run.md === "d" ? "50 shots. Every coin left at the end is worth 5 points" : ""; if (t && !S.tips[k] && !run.g.n) { S.tips[k] = 1; tip(t, 7); } else hideTip(); }
 
 	/* ---------- size ---------- */
@@ -916,10 +958,19 @@
 	window.addEventListener("resize", layout);
 
 	/* ---------- pictures ---------- */
-	var COL = ["#fff", "#f2354a", "#ffc21a", "#2fb84f", "#2e6bf6", "#a04be8", "#1fd0dc", "#ff7fc4"];
-	var DARK = ["#999", "#8e0f22", "#b46a00", "#0f6a2a", "#12328f", "#561c97", "#07707c", "#b72a78"];
+	var VIVID = ["#fff", "#f2354a", "#ffc21a", "#2fb84f", "#2e6bf6", "#a04be8", "#1fd0dc", "#ff7fc4"];
+	var VDARK = ["#999", "#8e0f22", "#b46a00", "#0f6a2a", "#12328f", "#561c97", "#07707c", "#b72a78"];
+	/* the drawn look has print colours of its own */
+	var PRINT = ["#fff", "#d8493c", "#ecb53f", "#5aa566", "#3f78b8", "#8a62a8", "#6cc3bd", "#ee9bb4"], PDARK = ["#999", "#8f2a20", "#a8761a", "#2f6a3b", "#244a78", "#553a6c", "#357a75", "#b05a76"];
+	var COL = VIVID, DARK = VDARK;
+	function inks(fi) { COL = fi === "ink" ? PRINT : VIVID; DARK = fi === "ink" ? PDARK : VDARK; }
+	function isDark() { return document.body.classList.contains("dark-mode"); }
+	/* paper is a light page in the light theme and a dark one in the dark theme; every other background is dark */
+	function pen() { return S.look.bg === "paper" && !isDark() ? "#2b2622" : "#f6eedd"; }
+	function dress() { inks(S.look.fi); stage.classList.toggle("is-paper", S.look.bg === "paper"); cache = {}; dirty = true; }
+	if (window.MutationObserver) new MutationObserver(function () { dirty = true; if (ovEl.querySelector(".db-lks")) drawLooks(); }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
 	var pics = {}, bgs = {};
-	["dye", "brush", "bucket", "rainbow", "bomb", "fire", "coin", "purse", "stone"].forEach(function (n) { var i = new Image(); i.onload = function () { pics[n] = i; cache = {}; dirty = true; if (run.tool) pal(); }; i.src = IMG + n + ".png"; });
+	["dye", "brush", "bucket", "rainbow", "bomb", "fire", "coin", "purse", "stone"].forEach(function (n) { var i = new Image(); i.onload = function () { pics[n] = i; cache = {}; dirty = true; if (run.tool) pal(); }; i.src = INK.uri(n); });
 	var cache = {};
 	function shape(c, x, y, r, k) {                                     // one shape per colour, for people who cannot tell the colours apart
 		var i, a; c.beginPath();
@@ -933,11 +984,12 @@
 		c.closePath();
 	}
 	var SHAPES = { round: "Round", square: "Square", block: "Block", heart: "Heart", star: "Star", tri: "Triangle", diamond: "Diamond", gem: "Gem", hex: "Hexagon", flower: "Flower" };
-	var FINISH = { glossy: "Glossy", clear: "Clear", matte: "Plain", pixel: "Pixels", metal: "Metal", neon: "Neon", candy: "Candy", face: "Faces" };
-	var BACKS = { night: "Workshop", blocks: "Block world", candy: "Candy land", space: "Space", sea: "Under the sea", plain: "Dark" };
+	var FINISH = { ink: "Ink", glossy: "Glossy", clear: "Clear", matte: "Plain", pixel: "Pixels", metal: "Metal", neon: "Neon", candy: "Candy", face: "Faces" };
+	var BACKS = { paper: "Paper", night: "Workshop", blocks: "Block world", candy: "Candy land", space: "Space", sea: "Under the sea", plain: "Dark" };
 	/* name, shape, finish, background */
-	var THEMES = { classic: ["Classic", "round", "glossy", "night"], blocks: ["Block world", "block", "pixel", "blocks"], glass: ["Clear bubbles", "round", "clear", "sea"], hearts: ["Hearts", "heart", "glossy", "candy"], jewels: ["Jewels", "gem", "metal", "space"], neon: ["Neon", "round", "neon", "plain"], sweets: ["Sweets", "round", "candy", "candy"], faces: ["Funny faces", "round", "face", "sea"], stars: ["Stars", "star", "glossy", "space"], toys: ["Toy shapes", "tri", "matte", "candy"] };
-	if (!SHAPES[S.look.sh]) S.look.sh = "round"; if (!FINISH[S.look.fi]) S.look.fi = "glossy"; if (!BACKS[S.look.bg]) S.look.bg = "night";
+	var THEMES = { ink: ["Ink on paper", "round", "ink", "paper"], classic: ["Glossy", "round", "glossy", "night"], blocks: ["Block world", "block", "pixel", "blocks"], glass: ["Clear bubbles", "round", "clear", "sea"], hearts: ["Hearts", "heart", "glossy", "candy"], jewels: ["Jewels", "gem", "metal", "space"], neon: ["Neon", "round", "neon", "plain"], sweets: ["Sweets", "round", "candy", "candy"], faces: ["Funny faces", "round", "face", "sea"], stars: ["Stars", "star", "glossy", "space"], toys: ["Toy shapes", "tri", "matte", "candy"] };
+	if (!SHAPES[S.look.sh]) S.look.sh = "round"; if (!FINISH[S.look.fi]) S.look.fi = "ink"; if (!BACKS[S.look.bg]) S.look.bg = "paper";
+	dress();
 	function poly(c, m, R, n, a0, inner) { var i, a, q, k = inner ? n * 2 : n; for (i = 0; i < k; i++) { a = a0 + i * 2 * Math.PI / k; q = inner && i % 2 ? R * inner : R; c.lineTo(m + Math.cos(a) * q, m + Math.sin(a) * q); } }
 	/* the outline of a bubble, about as big as the round one so that neighbours still touch */
 	function outline(c, m, R, sh) {
@@ -957,13 +1009,27 @@
 	}
 	var FLOOR = { heart: 0.02, tri: 0.2, gem: -0.12, star: 0.05 };      // where the middle of each shape looks to be
 	function sprite(k, px) { px = Math.max(8, Math.round(px)); var id = k + "|" + px; return cache[id] || (cache[id] = paintSprite(k, px, S.look)); }
-	function paintSprite(k, px, L) {
+	function paintSprite(k, px, L) { inks(L.fi); var e = paintOne(k, px, L); inks(S.look.fi); return e; }
+	function paintOne(k, px, L) {
 		var e = document.createElement("canvas"); e.width = e.height = px; var c = e.getContext("2d"), m = px / 2, R = px * 0.485, col = D.colOf(k), g, i, j;
 		var pic = { 8: "stone", 9: "purse", 20: "rainbow", 21: "bomb", 22: "fire" }[k];
 		if (pic && pics[pic]) { c.drawImage(pics[pic], 0, 0, px, px); return e; }
 		if (k === D.STEEL) { g = c.createLinearGradient(0, 0, 0, px); g.addColorStop(0, "#8d86a8"); g.addColorStop(0.5, "#5b5478"); g.addColorStop(1, "#38325a"); c.fillStyle = g; c.fillRect(0, px * 0.06, px, px * 0.88); c.fillStyle = "#c9c3e0"; c.beginPath(); c.arc(m, m, px * 0.1, 0, 7); c.fill(); return e; }
 		var A1 = COL[col] || "#8b93a5", A2 = DARK[col] || "#3a4050", fi = L.fi, round = L.sh === "round", my = m + R * (FLOOR[L.sh] || 0);
 		function edge(w, style) { c.save(); outline(c, m, R, L.sh); c.clip(); outline(c, m, R, L.sh); c.lineWidth = w * 2; c.lineJoin = "round"; c.strokeStyle = style; c.stroke(); c.restore(); }
+		if (fi === "ink") {
+			/* flat colour printed a hair off the pen line, a few shading strokes, one mark of light */
+			var lw = Math.max(1.1, px * 0.05), ro = R - lw * 0.75; R = ro;
+			c.save(); if (round) INK.wobble(c, m, m, R, col + 2); else outline(c, m, R, L.sh); c.fillStyle = A1; c.fill(); c.clip();
+			c.globalAlpha = 0.5; c.strokeStyle = A2; c.lineWidth = px * 0.035; c.lineCap = "round";
+			for (i = 0; i < 4; i++) { c.beginPath(); c.moveTo(m + R * (0.98 - i * 0.02), my + R * (0.08 + i * 0.24)); c.lineTo(m + R * (0.52 - i * 0.18), my + R * (0.5 + i * 0.2)); c.stroke(); }
+			c.globalAlpha = 1; c.restore();
+			c.lineJoin = "round"; c.lineCap = "round"; c.strokeStyle = INK.K; c.lineWidth = lw; if (round) INK.wobble(c, m, m, R, col + 2); else outline(c, m, R, L.sh); c.stroke();
+			if (round) { c.strokeStyle = "rgba(255,252,240,0.9)"; c.lineWidth = px * 0.055; c.beginPath(); c.arc(m, m, R * 0.72, 3.55, 4.35); c.stroke(); }
+			if (S.sym && col) { shape(c, m, my + R * 0.06, R * (round ? 0.42 : 0.36), col); c.fillStyle = "#fdf7ea"; c.fill(); c.strokeStyle = INK.K; c.lineWidth = Math.max(0.8, px * 0.028); c.stroke(); }
+			if (k > D.ICE) { c.save(); outline(c, m, R, L.sh); c.clip(); c.fillStyle = "rgba(226,240,244,0.62)"; c.fillRect(0, 0, px, px); c.strokeStyle = INK.K; c.globalAlpha = 0.75; c.lineWidth = Math.max(1, px * 0.03); [[0.1, 0.35, 0.5, 0.2], [0.5, 0.2, 0.62, 0.55], [0.62, 0.55, 0.95, 0.62], [0.62, 0.55, 0.4, 0.95]].forEach(function (l) { c.beginPath(); c.moveTo(l[0] * px, l[1] * px); c.lineTo(l[2] * px, l[3] * px); c.stroke(); }); c.restore(); }
+			return e;
+		}
 		c.save(); outline(c, m, R, L.sh); c.clip();
 		if (fi === "clear") {
 			c.globalAlpha = 0.3; c.fillStyle = A1; c.fillRect(0, 0, px, px); c.globalAlpha = 1;
@@ -1012,6 +1078,12 @@
 	}
 	/* the picture behind the board, filling w x h */
 	function backdrop(c, id, w, h) {
+		if (id === "paper") {
+			/* drawn once per size and theme */
+			var key = "paper" + Math.round(w) + "x" + Math.round(h) + isDark(), q = G.dpr || 1, sheet = bgs[key];
+			if (!sheet) { if (w > 200) Object.keys(bgs).forEach(function (z) { if (/^paper/.test(z) && !/^paper(72|180)x/.test(z)) delete bgs[z]; }); sheet = bgs[key] = document.createElement("canvas"); sheet.width = Math.round(w * q); sheet.height = Math.round(h * q); var sc = sheet.getContext("2d"); sc.scale(q, q); INK.paper(sc, w, h, isDark()); }
+			c.drawImage(sheet, 0, 0, w, h); return;
+		}
 		var i = bgs[id]; c.fillStyle = "#120c26"; c.fillRect(0, 0, w, h);
 		if (id === "plain") return;
 		if (!i) { i = bgs[id] = new Image(); i.onload = function () { i.ok = 1; dirty = true; if (ovEl.querySelector(".db-lks")) drawLooks(); }; i.src = IMG + (id === "night" ? "bg.jpg" : "bg-" + id + ".jpg"); }
@@ -1027,11 +1099,11 @@
 		backdrop(cx, S.look.bg, G.w, G.h);
 		if (shake > 0) cx.translate((Math.random() - 0.5) * shake * 26, (Math.random() - 0.5) * shake * 26);
 		/* the board */
-		cx.fillStyle = "rgba(14,8,34,0.62)"; cx.fillRect(G.x, G.y, u * D.W, u * UH);
-		cx.strokeStyle = "rgba(190,170,255,0.4)"; cx.lineWidth = 1.5; cx.beginPath(); cx.moveTo(G.x, G.y); cx.lineTo(G.x, G.y + u * UH); cx.moveTo(G.x + u * D.W, G.y); cx.lineTo(G.x + u * D.W, G.y + u * UH); cx.stroke();
+		var ppr = S.look.bg === "paper", ink = pen(); cx.fillStyle = ppr ? (isDark() ? "rgba(12,18,23,0.45)" : "rgba(255,252,243,0.72)") : "rgba(14,8,34,0.62)"; cx.fillRect(G.x, G.y, u * D.W, u * UH);
+		cx.strokeStyle = ppr ? ink : "rgba(190,170,255,0.4)"; cx.lineWidth = ppr ? 2 : 1.5; cx.beginPath(); cx.moveTo(G.x, G.y); cx.lineTo(G.x, G.y + u * UH); cx.moveTo(G.x + u * D.W, G.y); cx.lineTo(G.x + u * D.W, G.y + u * UH); cx.stroke();
 		var low = -1; for (i = D.N - 1; i >= 0; i--) if (V.b[i]) { low = (i / D.COLS) | 0; break; }
 		var ly = G.y + (D.cy(D.DEAD) - 1) * u, near = low >= D.DEAD - 3;
-		cx.setLineDash([u * 0.5, u * 0.5]); cx.strokeStyle = near ? "rgba(255,95,110,0.95)" : "rgba(255,255,255,0.28)"; cx.lineWidth = near ? 2.5 : 1.5; cx.beginPath(); cx.moveTo(G.x, ly); cx.lineTo(G.x + u * D.W, ly); cx.stroke(); cx.setLineDash([]);
+		cx.setLineDash([u * 0.5, u * 0.5]); cx.strokeStyle = near ? (ppr ? "#d8493c" : "rgba(255,95,110,0.95)") : ppr ? ink : "rgba(255,255,255,0.28)"; cx.lineWidth = near ? 2.5 : 1.5; cx.globalAlpha = ppr && !near ? 0.4 : 1; cx.beginPath(); cx.moveTo(G.x, ly); cx.lineTo(G.x + u * D.W, ly); cx.stroke(); cx.setLineDash([]); cx.globalAlpha = 1;
 		cx.save(); cx.beginPath(); cx.rect(G.x, G.y, u * D.W, u * UH); cx.clip();
 		for (i = 0; i < D.N; i++) if (V.b[i]) { var r = (i / D.COLS) | 0; put(V.b[i], D.cx(V.off, r, i % D.COLS), D.cy(r) + slide); }
 		dying.forEach(function (o) { if (o.t < 0) put(o.k, o.x, o.y); else put(o.k, o.x, o.y, 1 + o.t * 3.4, Math.max(0, 1 - o.t * 7)); });
@@ -1049,15 +1121,17 @@
 		cx.textAlign = "center"; cx.lineJoin = "round";
 		texts.forEach(function (t) { var fs = Math.max(16, u * (t.big ? 1.9 : 1.25)); cx.font = "800 " + fs + "px system-ui, sans-serif"; cx.globalAlpha = Math.min(1, (1.2 - t.t) * 3); y = G.y + t.y * u - t.t * u * 2; x = Math.max(G.x + fs * 2.2, Math.min(G.x + u * D.W - fs * 2.2, G.x + t.x * u)); if (t.big) x = G.x + u * 11; cx.strokeStyle = "rgba(10,5,25,0.85)"; cx.lineWidth = fs * 0.22; cx.strokeText(t.s, x, y); cx.fillStyle = "#fff"; cx.fillText(t.s, x, y); cx.globalAlpha = 1; });
 	}
-	/* the dotted aim line: the whole way to where the bubble sticks, over one bounce; every bounce with long aim or a hint */
+	/* the dotted aim line. Normal: a short stretch from the shooter that fades out, so judging the rest is the game (the first two levels, a shown
+	   hint, Relax and the "whole line" switch show more). Whole line: to where the bubble sticks, over one bounce. Long aim: every bounce. */
+	var SHORT = 7.5;
 	function guide(g) {
-		var tr = D.trace(g, run.aim, g.sp === D.FIRE), full = g.aim > 0 || tr.pts.length <= 3, p = tr.pts, max = full ? 1e9 : 0, i, u = G.u, col = g.sp ? "#ffffff" : COL[g.load];
-		var h = run.hint && !run.hint.swap && run.hint.a === run.aim || run.hint && run.hint.swap; if (h) { full = true; col = "#ffd34d"; }
-		if (!full) max = Math.hypot(p[1][0] - p[0][0], p[1][1] - p[0][1]) + Math.hypot(p[2][0] - p[1][0], p[2][1] - p[1][1]) + 3;
-		var len = 0, next = 2.1; cx.fillStyle = col;
+		var h = run.hint && !run.hint.swap && run.hint.a === run.aim || run.hint && run.hint.swap, all = g.aim > 0 || !!h, whole = all || S.full || run.md === "z" || run.md === "l" && run.level <= 2;
+		var tr = D.trace(g, run.aim, g.sp === D.FIRE), p = tr.pts, full = all || whole && p.length <= 3, i, u = G.u, col = h ? (S.look.bg === "paper" && !isDark() ? "#c98a14" : "#ffd34d") : g.sp ? pen() : COL[g.load];
+		var max = full ? 1e9 : whole ? Math.hypot(p[1][0] - p[0][0], p[1][1] - p[0][1]) + Math.hypot(p[2][0] - p[1][0], p[2][1] - p[1][1]) + 3 : SHORT;
+		var len = 0, next = 2.1, rim = S.look.bg === "paper" ? pen() : "rgba(255,255,255,0.7)"; cx.fillStyle = col;
 		for (i = 1; i < p.length; i++) {
 			var dx = p[i][0] - p[i - 1][0], dy = p[i][1] - p[i - 1][1], L = Math.hypot(dx, dy);
-			while (next < len + L && next < max || (full && next < len + L)) { var k = (next - len) / L, X = G.x + (p[i - 1][0] + dx * k) * u, Y = G.y + (p[i - 1][1] + dy * k) * u; cx.globalAlpha = 0.95; cx.beginPath(); cx.arc(X, Y, Math.max(2, u * 0.17), 0, 7); cx.fill(); cx.strokeStyle = "rgba(255,255,255,0.7)"; cx.lineWidth = 0.8; cx.stroke(); next += 1.15; }
+			while (next < len + L && next < max) { var k = (next - len) / L, X = G.x + (p[i - 1][0] + dx * k) * u, Y = G.y + (p[i - 1][1] + dy * k) * u; cx.globalAlpha = whole ? 0.95 : Math.max(0.25, 1.1 - next / SHORT); cx.beginPath(); cx.arc(X, Y, Math.max(2, u * 0.17), 0, 7); cx.fill(); cx.strokeStyle = rim; cx.lineWidth = 0.8; cx.stroke(); next += 1.15; }
 			len += L;
 		}
 		cx.globalAlpha = 1;
@@ -1070,14 +1144,14 @@
 	}
 	function shooter(g) {
 		var u = G.u, x = G.x + D.SX * u, y = G.y + D.SY * u, d = D.dir(run.aim);
-		cx.fillStyle = "rgba(120,90,220,0.35)"; cx.beginPath(); cx.arc(x, y, u * 1.55, 0, 7); cx.fill(); cx.strokeStyle = "rgba(220,205,255,0.7)"; cx.lineWidth = 2; cx.stroke();
-		if (!g.over && !run.tool) { cx.fillStyle = "#fff"; cx.beginPath(); var tx = x + d[0] * u * 2.0, ty = y - d[1] * u * 2.0; cx.moveTo(tx, ty); cx.lineTo(x + d[0] * u * 1.6 - d[1] * u * 0.32, y - d[1] * u * 1.6 - d[0] * u * 0.32); cx.lineTo(x + d[0] * u * 1.6 + d[1] * u * 0.32, y - d[1] * u * 1.6 + d[0] * u * 0.32); cx.fill(); }
+		var ppr = S.look.bg === "paper", ink = pen(); cx.fillStyle = ppr ? (isDark() ? "rgba(246,238,221,0.14)" : "rgba(43,38,34,0.10)") : "rgba(120,90,220,0.35)"; if (ppr) INK.wobble(cx, x, y, u * 1.55, 4); else { cx.beginPath(); cx.arc(x, y, u * 1.55, 0, 7); } cx.fill(); cx.strokeStyle = ppr ? ink : "rgba(220,205,255,0.7)"; cx.lineWidth = 2; cx.stroke();
+		if (!g.over && !run.tool) { cx.fillStyle = ink; cx.beginPath(); var tx = x + d[0] * u * 2.0, ty = y - d[1] * u * 2.0; cx.moveTo(tx, ty); cx.lineTo(x + d[0] * u * 1.6 - d[1] * u * 0.32, y - d[1] * u * 1.6 - d[0] * u * 0.32); cx.lineTo(x + d[0] * u * 1.6 + d[1] * u * 0.32, y - d[1] * u * 1.6 + d[0] * u * 0.32); cx.fill(); }
 		if (g.over && !fly) return;
 		var last = g.lim && g.n >= g.lim, hold = fly ? g.next : 0;
 		if (!last || fly) { if (!fly) put(g.sp || g.load, D.SX, D.SY); }
 		if (!(g.lim && g.lim - g.n < (fly ? 1 : 2)) || g.sp) put(fly ? g.load : g.sp ? g.load : g.next, D.SX - 3.7, D.SY + 0.45, 0.72);
-		cx.fillStyle = "rgba(255,255,255,0.75)"; cx.font = "700 " + Math.max(12, u * 0.95) + "px system-ui, sans-serif"; cx.textAlign = "center"; cx.fillText("⇄", x - u * 2.2, y + u * 0.8);
-		if (g.lim) { cx.font = "800 " + Math.max(13, u * 1.05) + "px system-ui, sans-serif"; cx.fillStyle = g.lim - g.n <= 5 ? "#ff9aa5" : "#fff"; cx.textAlign = "left"; cx.fillText("× " + Math.max(0, g.lim - g.n), x + u * 2.3, y + u * 0.8); }
+		cx.fillStyle = ink; cx.font = "700 " + Math.max(12, u * 0.95) + "px system-ui, sans-serif"; cx.textAlign = "center"; cx.fillText("⇄", x - u * 2.2, y + u * 0.8);
+		if (g.lim) { cx.font = "800 " + Math.max(13, u * 1.05) + "px system-ui, sans-serif"; cx.fillStyle = g.lim - g.n <= 5 ? (ink === "#2b2622" ? "#b3261a" : "#ff9aa5") : ink; cx.textAlign = "left"; cx.fillText("× " + Math.max(0, g.lim - g.n), x + u * 2.3, y + u * 0.8); }
 	}
 
 	/* ---------- the clock ---------- */
@@ -1222,14 +1296,14 @@
 			var k = c.getAttribute("data-k"), id = c.getAttribute("data-i"), x = c.getContext("2d");
 			if (k === "bg") { backdrop(x, id, 72, 72); return; }
 			var l = k === "th" ? { sh: THEMES[id][1], fi: THEMES[id][2], bg: THEMES[id][3] } : { sh: k === "sh" ? id : now.sh, fi: k === "fi" ? id : now.fi, bg: now.bg };
-			if (k === "th") { backdrop(x, l.bg, 180, 72); x.fillStyle = "rgba(14,8,34,0.45)"; x.fillRect(0, 0, 180, 72); }
+			if (k === "th") { backdrop(x, l.bg, 180, 72); if (l.bg !== "paper") { x.fillStyle = "rgba(14,8,34,0.45)"; x.fillRect(0, 0, 180, 72); } }
 			(k === "th" ? [1, 2, 4] : [1]).forEach(function (col, i) { x.drawImage(paintSprite(k === "th" ? col : { round: 4, square: 3, block: 3, heart: 1, star: 2, tri: 3, diamond: 5, gem: 6, hex: 2, flower: 7 }[l.sh] || 4, 112, l), k === "th" ? 5 + i * 58 : 8, 8, 56, 56); });
 		});
 	}
 	function setLook(o) {
 		var k = o.slice(0, 2), id = o.slice(3), t = THEMES[id];
 		if (k === "th" && t) S.look = { sh: t[1], fi: t[2], bg: t[3] }; else if (k !== "th") S.look[k] = id;
-		cache = {}; dirty = true; save(); look(o);
+		dress(); save(); look(o);
 	}
 
 	/* ---------- sound (made in the browser) ---------- */
@@ -1259,10 +1333,10 @@
 	}
 	function sound() { S.snd = !S.snd; if (S.snd) wake(); btns(); save(); }
 	function shapes() { S.sym = !S.sym; cache = {}; btns(); pal(); save(); dirty = true; }
-	function btns() { $("db-snd").setAttribute("aria-pressed", S.snd); $("db-snd").textContent = S.snd ? "🔊 Sound" : "🔇 Sound"; $("db-sym").setAttribute("aria-pressed", S.sym); $("db-any").checked = S.any; $("db-calm").checked = S.calm; }
+	function btns() { $("db-snd").setAttribute("aria-pressed", S.snd); $("db-snd").textContent = S.snd ? "Sound: on" : "Sound: off"; $("db-sym").setAttribute("aria-pressed", S.sym); $("db-any").checked = S.any; $("db-calm").checked = S.calm; $("db-full").checked = S.full; }
 	$("db-look").addEventListener("click", function () { look(); }); $("db-snd").addEventListener("click", sound); $("db-sym").addEventListener("click", shapes);
 	$("db-menu").addEventListener("click", menu); $("db-hmenu").addEventListener("click", menu); $("db-again").addEventListener("click", again);
-	$("db-any").addEventListener("change", function () { S.any = this.checked; save(); }); $("db-calm").addEventListener("change", function () { S.calm = this.checked; save(); });
+	$("db-any").addEventListener("change", function () { S.any = this.checked; save(); }); $("db-full").addEventListener("change", function () { S.full = this.checked; dirty = true; save(); }); $("db-calm").addEventListener("change", function () { S.calm = this.checked; save(); });
 
 	/* ---------- tabs ---------- */
 	var tabs = [].slice.call($("db-tabs").children);

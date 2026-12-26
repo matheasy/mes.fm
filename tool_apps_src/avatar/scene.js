@@ -193,7 +193,7 @@
     var z = size(o, av, inside); ctx.save(); ctx.translate(o.x, o.y); ctx.scale(o.f ? -z.k : z.k, z.k);
     A.scene(ctx, function (K) {
       if (z.d) z.d.d(K, o.c || z.d.c, o.c2 || z.d.c2, o.c3 || z.d.c3, { av: av });
-      else if (av && o.k === "person") { K.fill("E0 0 74 12", "rgba(30,20,50,.2)"); var m = A.metrics(av); ctx.translate(0, -m.toe); K.doll(A.normalize(av), {}); }
+      else if (av && o.k === "person") { K.fill("E0 0 74 12", "rgba(30,20,50,.2)"); var m = A.metrics(av); ctx.translate(0, -m.toe); K.person(A.normalize(av)); }
       else if (av && o.k === "pet") K.pet(A.normalize(av)); else if (av) K.car(A.normalize(av));
     }); ctx.restore();
   }

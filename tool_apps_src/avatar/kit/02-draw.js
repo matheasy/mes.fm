@@ -5,7 +5,9 @@ function dk(c, t) { return mix(c, "#3b1626", t == null ? .22 : t); }
 function lt(c, t) { return mix(c, "#ffffff", t == null ? .25 : t); }
 function al(c, a) { var p = rgb3(c); return "rgba(" + p[0] + "," + p[1] + "," + p[2] + "," + a + ")"; }
 function lum(c) { var p = rgb3(c); return (p[0] * .299 + p[1] * .587 + p[2] * .114) / 255; }
+function small(a) { return a.age === "kid" || a.age === "baby"; }
 function ln(c) { return mix(mix(c, "#5a2a12", .3), "#2a0f1c", .3); }                       // outline colour that suits a fill
+function edge(c) { return al(mix(ln(c), shd(c, .5), .55), SOLID ? .34 : .5); }      // the soft edge of a shape: a hint of shade, not an ink line (ink made people look like paper)
 function rnd(seed) { var s = seed * 9301 + 49297; return function () { s = (s * 9301 + 49297) % 233280; return s / 233280; }; }
 var PARSED = {}, PN = 0;
 function parse(d) {
@@ -53,7 +55,7 @@ var SCR = [], RIMS = [[.5, .56, .8], [-.55, -.5, 1.9], [0, 0, .55]];
 function scratch(i, w, h) { var c = SCR[i]; if (!c) { c = SCR[i] = document.createElement("canvas"); } if (c.width < w || c.height < h) { c.width = Math.max(c.width, w); c.height = Math.max(c.height, h); } var x = c.getContext("2d", { willReadFrequently: true }); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = "source-over"; x.clearRect(0, 0, w + 1, h + 1); return x; }
 // ds = one path, or several that count as one body
 function puff(ds, c, k) {
-  if (!C.getTransform || typeof document === "undefined") return; if (typeof ds === "string") ds = [ds]; var T = C.getTransform(), S = T ? Math.sqrt(Math.abs(T.a * T.d - T.b * T.c)) : 0, b = [1e9, 1e9, -1e9, -1e9], sm = 1e9, L = lum(c), i; k = k || 1;
+  if (!C.getTransform || typeof document === "undefined") return; if (typeof ds === "string") ds = [ds]; k = (k || 1) * (SOLID ? .55 : 1); var T = C.getTransform(), S = T ? Math.sqrt(Math.abs(T.a * T.d - T.b * T.c)) : 0, b = [1e9, 1e9, -1e9, -1e9], sm = 1e9, L = lum(c), i;
   ds.forEach(function (d) { var q = bounds(d); b = [Math.min(b[0], q[0]), Math.min(b[1], q[1]), Math.max(b[2], q[2]), Math.max(b[3], q[3])]; sm = Math.min(sm, Math.max(q[2] - q[0], 0), Math.max(q[3] - q[1], 0)); }); if (ds.length > 1) sm = Math.max(sm, Math.min(b[2] - b[0], b[3] - b[1]) * .4);
   var q = Math.max(2, Math.min(24, sm * .3)) * S; if (!(q >= 1.6)) return;
   // the part of the canvas it covers, in device pixels
@@ -90,12 +92,12 @@ function sh(d, c, o) {
   o = o || {}; if (o.p !== 0) cast([d]); P(d); C.fillStyle = o.g || c; C.fill();
   if (o.in) clip(d, o.in);
   if (o.p !== 0) puff(d, c, o.p);
-  if (o.o !== 0) line(d, o.o || ln(c), o.w || LW);
+  if (o.o !== 0) line(d, o.o || edge(c), (o.w || LW) * (o.o ? 1 : .72));
 }
 // several shapes that become one silhouette (no lines where they overlap)
 function uni(ds, c, o) {
   o = o || {}; var i; if (o.p !== 0) cast(ds);
-  if (o.o !== 0) for (i = 0; i < ds.length; i++) line(ds[i], o.o || ln(c), (o.w || LW) * 2);
+  if (o.o !== 0) for (i = 0; i < ds.length; i++) line(ds[i], o.o || edge(c), (o.w || LW) * 1.7);
   for (i = 0; i < ds.length; i++) { P(ds[i]); C.fillStyle = o.gs && o.gs[i] || o.g || c; C.fill(); if (o.seq) { if (o.in) clip(ds[i], one); puff(ds[i], c, o.p); } }
   if (o.in && !o.seq) for (i = 0; i < ds.length; i++) clip(ds[i], one);
   if (o.p !== 0 && !o.seq) puff(ds, c, o.p);

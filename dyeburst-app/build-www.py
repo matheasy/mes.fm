@@ -26,15 +26,16 @@ APP_CSS = """
 *,*:before,*:after{box-sizing:border-box;}
 html,body{margin:0;padding:0;height:100%;overflow:hidden;overscroll-behavior:none;}
 html,body,button,a,input,label{touch-action:manipulation;}
-body{background:#120c26;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;}
+body{background:#efe5d0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;}
+body.dark-mode{background:#1f2b33;}
 #db{position:fixed;inset:0;margin:0;}
 #db .db-tabs,#db .db-help,#db .db-vbar,#db .db-status{display:none !important;}
 #db #db-p-play{position:absolute;inset:0;}
 #db .db-view.mes-pfill{position:absolute;inset:0;margin:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) !important;}
-#db #db-p-lb,#db #db-p-stats{position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;background:#f6f3fc;padding:calc(env(safe-area-inset-top) + 4.6em) calc(env(safe-area-inset-right) + 1em) calc(env(safe-area-inset-bottom) + 2em) calc(env(safe-area-inset-left) + 1em);}
-body.dark-mode #db #db-p-lb,body.dark-mode #db #db-p-stats{background:#17131f;}
-#app-back{position:fixed;z-index:20;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + .5em) calc(env(safe-area-inset-right) + .8em) .5em calc(env(safe-area-inset-left) + .8em);background:#2a1a5e;display:none;}
-#app-back button{font:inherit;font-weight:700;font-size:1.05em;color:#fff;background:#7a3df0;border:0;border-radius:12px;min-height:46px;padding:0 1.1em;}
+#db #db-p-lb,#db #db-p-stats{position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;background:#f7efdc;padding:calc(env(safe-area-inset-top) + 4.6em) calc(env(safe-area-inset-right) + 1em) calc(env(safe-area-inset-bottom) + 2em) calc(env(safe-area-inset-left) + 1em);}
+body.dark-mode #db #db-p-lb,body.dark-mode #db #db-p-stats{background:#1f2b33;}
+#app-back{position:fixed;z-index:20;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + .5em) calc(env(safe-area-inset-right) + .8em) .5em calc(env(safe-area-inset-left) + .8em);background:#26333b;display:none;}
+#app-back button{font:inherit;font-weight:700;font-size:1.05em;color:#fff;background:#b8392c;border:0;border-radius:12px;min-height:46px;padding:0 1.1em;}
 .tu-toast{z-index:2147483647 !important;bottom:calc(env(safe-area-inset-bottom) + 1.5em) !important;}
 """
 
@@ -54,6 +55,10 @@ AFTER = """
   function back(){D.tab("play");}
   bar.querySelector("button").addEventListener("click",back);
   new MutationObserver(function(){bar.style.display=play.hidden?"block":"none";}).observe(play,{attributes:true,attributeFilter:["hidden"]});
+  /* dark clock and battery on the light paper, white ones on every other background */
+  var stage=document.getElementById("db-stage"), was="";
+  function bars(){ var st=stage.classList.contains("is-paper")&&!document.body.classList.contains("dark-mode")?"LIGHT":"DARK", P=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.SystemBars; if(st===was||!P)return; was=st; try{ P.setStyle({style:st}); }catch(e){} }
+  var mo=new MutationObserver(bars); mo.observe(stage,{attributes:true,attributeFilter:["class"]}); mo.observe(document.body,{attributes:true,attributeFilter:["class"]}); bars();
   /* Android's Back button (MainActivity asks this first) */
   window.MESBack=function(){
     if(play.hidden){back();return true;}
@@ -114,7 +119,7 @@ def main():
     (WWW / "js/dyeburst.js").write_text(js, encoding="utf-8")
     shutil.copy(SITE / "main_js/hive.js", WWW / "js/hive.js")
     shutil.copy(SITE / "main_js/score-share.js", WWW / "js/score-share.js")
-    for f in ("bg.jpg", "bg-blocks.jpg", "bg-candy.jpg", "bg-space.jpg", "bg-sea.jpg", "dye.png", "brush.png", "bucket.png", "rainbow.png", "bomb.png", "fire.png", "coin.png", "purse.png", "stone.png", "logo.png"):
+    for f in ("bg.jpg", "bg-blocks.jpg", "bg-candy.jpg", "bg-space.jpg", "bg-sea.jpg", "logo.png"):
         shutil.copy(SRC / "img" / f, WWW / "img" / f)
     out = (WWW / "index.html").read_text(encoding="utf-8")
     bad = [p for p in ("googletagmanager", "adsbygoogle.js", "fastcomments", 'src="/', 'href="/') if p in out]

@@ -2,7 +2,7 @@
 //            width, jaw, chin half-width, length
 var FACE = { oval: [67, 55, 25, 177], round: [70, 64, 33, 173], heart: [70, 50, 18, 178], square: [67, 63, 36, 176], long: [64, 54, 26, 184], diamond: [68, 52, 20, 179], soft: [68, 60, 29, 176], pointed: [67, 50, 14, 181] };
 function headD(a) {
-  var f = FACE[a.face].slice(), m = a.g === "m"; if (m && a.age !== "kid") { f[1] += 4; f[2] += 5; } if (a.age === "kid") { f[0] += 1; f[1] += 6; f[2] += 5; f[3] -= 5; }
+  var f = FACE[a.face].slice(), m = a.g === "m"; if (m && !small(a)) { f[1] += 4; f[2] += 5; } if (small(a)) { f[0] += 1; f[1] += 6; f[2] += 5; f[3] -= 5; } if (a.age === "baby") { f[0] += 3; f[1] += 6; f[2] += 8; f[3] += 1; }
   return sym(0, 0, [[42, 0, f[0], 32, f[0], 86], [f[0], 116, f[1] + 4, 136, f[2] + 14, 158], [f[2] + 4, 170, f[2] * .6, f[3], 0, f[3]]]);
 }
 var EY = 104, EX = 31;
@@ -11,13 +11,13 @@ var EYE = { almond: [22, 18.5, 12, 3, 13], round: [20, 19, 14, 0, 12.6], big: [2
 function eyeD(e) { var w = e[0], u = e[1], l = e[2], k = e[3]; return "M" + -w + " 4C" + [-w * .72, -u * .78, -w * .05, -u * 1.16, w * .42, -u * .94].join(" ") + "C" + [w * .74, -u * .76, w * .92, -k * .6 - 2, w, 1 - k].join(" ") + "C" + [w * .78, l * .82, w * .3, l * 1.12, -w * .15, l * .98].join(" ") + "C" + [-w * .55, l * .82, -w * .85, 7, -w, 4].join(" ") + "Z"; }
 function lidD(e) { var w = e[0], u = e[1], k = e[3]; return "M" + -w + " 4C" + [-w * .72, -u * .78, -w * .05, -u * 1.16, w * .42, -u * .94].join(" ") + "C" + [w * .74, -u * .76, w * .92, -k * .6 - 2, w, 1 - k].join(" "); }
 function drawEye(a, side) {
-  var st = a.eyes, sk = a.skin, dark = mix(a.browC, "#1c0f14", .72), kid = a.age === "kid";
+  var st = a.eyes, sk = a.skin, dark = mix(a.browC, "#1c0f14", .72), kid = small(a);
   if (st === "wink" && side < 0) st = "happy";
   if (st === "happy") { line("M-20 4C-13 -11 11 -12 20 3", dark, 4.4); lashes(a, EYE.soft, dark, 1); return; }
   if (st === "closed") { line("M-20 -1C-11 9 10 9 20 -2", dark, 4.2); [-10, 0, 10].forEach(function (x) { line("M" + x + " " + (7 - Math.abs(x) * .2) + "L" + x * 1.25 + " " + 12, dark, 2.2); }); return; }
   if (st === "dot") { fill("E0 0 6.5 8.5", dark); fill("E-2 -3 2.2 2.6", "#fff"); return; }
   if (st === "heart" || st === "star") { var hd = st === "heart" ? heartD(0, 0, 17) : starD(0, -1, 20); sh(hd, st === "heart" ? "#f0315f" : "#ffc83d", { w: 2.4 }); fill("E-6 -5 4 3", al("#ffffff", .8)); lashes(a, EYE.round, dark, 1); return; }
-  var e = (EYE[st] || EYE.almond).slice(); if (kid) { e[1] += 1.5; e[2] += 1.5; e[4] += 1; } if (a.g === "m" && !kid) { e[1] *= .9; }
+  var e = (EYE[st] || EYE.almond).slice(); if (kid) { e[1] += 1.5; e[2] += 1.5; e[4] += 1; } if (a.age === "baby") { e[0] -= .5; e[1] += 1; e[2] += 1.5; e[4] += 1.6; } if (a.g === "m" && !kid) { e[1] *= .9; }
   var d = eyeD(e), ix = st === "side" ? side * 7 : 0, iy = st === "up" ? -6 : st === "sleepy" || st === "hooded" ? 0 : -1.5, r = e[4], c = a.eyeC;
   // soft socket shade
   C.fillStyle = rg(0, -2, 34, al(dk(sk, .5), .13), al(sk, 0), 8); C.beginPath(); C.ellipse(0, -2, 34, 26, 0, 0, 6.3); C.fill();
@@ -35,21 +35,21 @@ function drawEye(a, side) {
   });
   line("M" + -e[0] * .8 + " 8C" + [-e[0] * .4, e[2] * .98, e[0] * .4, e[2] * 1.12, e[0] * .92, 2 - e[3] * .7].join(" "), al(dark, .5), 1.5);
   // upper lid: thicker towards the outer corner
-  var w = e[0], u = e[1], k = e[3], th = a.g === "m" ? 2.2 : 3.6; if (st === "narrow") th -= .6;
+  var w = e[0], u = e[1], k = e[3], th = a.g === "m" ? 1.6 : 2.9; if (st === "narrow") th -= .6;
   fill("M" + -w + " 4.6C" + [-w * .74, -u * .8 - 1, -w * .05, -u * 1.16 - th, w * .44, -u * .94 - th].join(" ") + "C" + [w * .8, -u * .74 - th, w * .98, -k - 3, w + 2.5, -k - 1].join(" ") + "C" + [w * .9, -k * .5 + 1, w * .74, -u * .6, w * .42, -u * .78].join(" ") + "C" + [-w * .05, -u * .98, -w * .66, -u * .62, -w, 4.6].join(" ") + "Z", dark);
   if (st !== "mono") line("M" + -w * .8 + " " + -u * .72 + "C" + [-w * .4, -u * 1.42 - 3, w * .4, -u * 1.5 - 3, w * .96, -u * .55 - k * .5 - 3].join(" "), al(ln(sk), st === "hooded" || a.age === "old" ? .7 : .34), 1.5);
   lashes(a, e, dark);
 }
 function lashes(a, e, c, shut) {
-  var t = a.lash, w = e[0], u = e[1], k = e[3], i, n; if (t === "auto") t = a.g === "m" ? "none" : a.age === "kid" ? "short" : "long"; if (t === "none") return;
+  var t = a.lash, w = e[0], u = e[1], k = e[3], i, n; if (t === "auto") t = a.g === "m" ? "none" : small(a) ? "short" : "long"; if (t === "none") return;
   var L = { short: [2, 5], long: [3, 8], wing: [1, 13], full: [6, 7], doll: [5, 9], lower: [3, 7], spiky: [5, 7], glam: [6, 11] }[t] || [3, 8]; n = L[0];
   if (shut) { u *= .55; }
-  for (i = 0; i < n; i++) { var f = n < 4 ? .62 + .38 * (i + 1) / n : -.55 + 1.55 * (i + 1) / n, x = w * Math.min(1, f), y = -u * (1 - Math.pow(Math.abs(f - .15), 2.2)) * .95 - (f > .9 ? k : 0); if (f > .9) y = -k; var len = L[1] * (f < .3 ? .7 : 1), ax = .25 + f * .75; line("M" + (x - 1) + " " + y + "Q" + (x + len * ax * .7) + " " + (y - len * .2) + " " + (x + len * ax) + " " + (y - len * .85), c, t === "spiky" ? 2.6 : 2.1); }
+  for (i = 0; i < n; i++) { var f = n < 4 ? .62 + .38 * (i + 1) / n : -.55 + 1.55 * (i + 1) / n, x = w * Math.min(1, f), y = -u * (1 - Math.pow(Math.abs(f - .15), 2.2)) * .95 - (f > .9 ? k : 0); if (f > .9) y = -k; var len = L[1] * (f < .3 ? .7 : 1), ax = .25 + f * .75; line("M" + (x - 1) + " " + y + "Q" + (x + len * ax * .7) + " " + (y - len * .2) + " " + (x + len * ax) + " " + (y - len * .85), c, t === "spiky" ? 2.4 : 1.7); }
   if (t === "lower" || t === "doll" || t === "glam") for (i = 0; i < 4; i++) { var lx = -w * .1 + i * w * .28; line("M" + lx + " " + (e[2] * .98 - i * 1.2) + "L" + (lx + 1.5 + i) + " " + (e[2] + 4.2 - i * .8), c, 1.5); }
 }
 var BROW = { soft: [24, 5.4, 6, 0], straight: [24, 5.4, 1.5, 0], thick: [25, 7.6, 5, 0], thin: [23, 2.8, 7, 0], arched: [24, 5, 10, 0], round: [23, 5, 9, 0], bushy: [26, 9.4, 4, 0], flat: [23, 6, 0, 0], angled: [25, 6, 8, -3], raised: [24, 5.4, 6, 0], worried: [22, 5.2, 4, 8], angry: [24, 6.6, 4, -9], slit: [24, 5.6, 6, 0], short: [16, 5.6, 4, 0], feather: [25, 6.4, 6, 0], uni: [27, 6.6, 4, 0], bold: [25, 8.6, 4, 0], spark: [24, 5.6, 6, 0], long: [28, 5, 7, 0] };
 function brow(a, side) {
-  var b = BROW[a.brows]; if (!b) return; var w = b[0], t = b[1] * (a.g === "m" ? 1.05 : .84) * (a.age === "kid" ? .82 : 1), h = b[2], k = b[3], c = a.browC, y = a.brows === "raised" && side > 0 ? -8 : 0;
+  var b = BROW[a.brows]; if (!b) return; var w = b[0], t = b[1] * (a.g === "m" ? 1.05 : .84) * (a.age === "baby" ? .5 : small(a) ? .82 : 1), h = b[2], k = b[3], c = a.browC, y = a.brows === "raised" && side > 0 ? -8 : 0;
   // inner end (-w*.85) to tail (w)
   var d = "M" + -w * .86 + " " + (3 - k + y) + "C" + [-w * .8, -t * .7 - k + y, -w * .1, -h - t * .75 + y, w * .36, -h * .9 - t * .55 + y].join(" ") + "C" + [w * .66, -h * .7 - t * .3 + y, w * .92, 0 + y, w + 2, 5 + y - k * .2].join(" ") + "C" + [w * .8, 1.5 + y, w * .6, -h * .5 + t * .28 + y, w * .32, -h * .7 + t * .42 + y].join(" ") + "C" + [-w * .1, -h * .55 + t * .5 + y, -w * .7, t * .62 - k + y, -w * .86, 3 - k + y].join(" ") + "Z";
   fill(d, c);
@@ -59,7 +59,7 @@ function brow(a, side) {
   if (a.brows === "uni") fill("M" + -w * .9 + " " + 3 + "L" + -w * 1.32 + " 5L" + -w * 1.32 + " 1L" + -w * .7 + " -4Z", c);
 }
 function nose(a) {
-  var s = a.skin, l = mix(ln(s), s, .25), n = a.nose, y = 132, w = { small: 8, button: 9.5, soft: 9, long: 9, wide: 14, snub: 9, straight: 9.5, round: 13, bridge: 11 }[n] || 8, m = a.g === "m" && a.age !== "kid"; if (m) w += 1.5; if (n === "long") y = 137; if (a.age === "kid") { y -= 2; w *= .88; }
+  var s = a.skin, l = mix(ln(s), s, .25), n = a.nose, y = 132, w = { small: 8, button: 9.5, soft: 9, long: 9, wide: 14, snub: 9, straight: 9.5, round: 13, bridge: 11 }[n] || 8, m = a.g === "m" && !small(a); if (m) w += 1.5; if (n === "long") y = 137; if (small(a)) { y -= 2; w *= .88; } if (a.age === "baby") { y += 3; w *= .85; }
   if (n === "dot") { fill("E-3.2 " + y + " 1.8 1.6E3.2 " + y + " 1.8 1.6", al(l, .7)); return; }
   var nd = shd(mix(s, "#ff6a4a", .15), .45), nl = mix(lt(s, .85), "#fff0dc", .4), na = .3 + .32 * lum(s);
   glow(w * .55, y - 16, w * .85, 24, nd, .24); glow(1, y + 7, w * 1.55, 7, nd, .5); glow(0, y - 3, w * 1.5, 12, nd, .22);      // side of the bridge, shade under the tip
@@ -71,10 +71,11 @@ function nose(a) {
 /* lips: half-width, corner lift (smile), upper height, lower height, open */
 var LIP = { natural: [17.5, 4, 5.6, 7.6, 0], smile: [22, 7.5, 4.6, 6.6, 0], big: [25, 6.5, 4, 6, 12], full: [18.5, 3.4, 7.6, 10.6, 0], pout: [15, 1.5, 7.5, 10, 0], kiss: [10, 0, 7, 8, 0], smirk: [20, 5, 4.6, 7, 0], open: [23, 6, 4, 5.5, 19], thin: [19, 4, 3, 4, 0], heart: [15.5, 3, 8.5, 9.5, 0], wide: [25, 5, 5.2, 7.5, 0], sad: [18, -5, 5, 7.5, 0], surprise: [10, 0, 4.4, 5.5, 14], tongue: [22, 5.5, 4, 5, 10], braces: [24, 6, 4, 6, 12], gap: [24, 6, 4, 6, 12], neutral: [19, 0, 4.4, 6.5, 0], bite: [20, 3.5, 4.6, 5.5, 5], gum: [10, 0, 6, 7, 0], whistle: [7.5, 0, 5, 6, 5], vamp: [23, 5.5, 4, 6, 9] };
 function mouth(a) {
-  var t = a.lips, y = a.age === "kid" ? 151 : 154, s = a.skin, q = a.lipst, base = mix(mix(s, "#c8404f", a.g === "m" ? .3 : .42), "#7a2430", lum(s) < .5 ? .1 : .04), c = q === "none" ? base : q === "tint" ? mix(base, a.lipC, .45) : q === "stain" ? mix(a.lipC, "#5a1030", .35) : a.lipC;
+  var t = a.lips, y = a.age === "baby" ? 150 : small(a) ? 151 : 154, s = a.skin, q = a.lipst, base = mix(mix(s, "#c8404f", a.g === "m" ? .3 : .42), "#7a2430", lum(s) < .5 ? .1 : .04), c = q === "none" ? base : q === "tint" ? mix(base, a.lipC, .45) : q === "stain" ? mix(a.lipC, "#5a1030", .35) : a.lipC;
   if (FACE[a.face][3] > 180) y += 3;
+  if (t === "dummy") { sh("E0 " + (y + 1) + " 21 14", mix(a.topC, "#ffffff", .35), { w: 1.8 }); sh("E0 " + (y + 2) + " 9 8", "#ffffff", { w: 1.6 }); line("E0 " + (y + 11) + " 8 8", dk(a.topC, .1), 3.4); return; }
   if (t === "cat") { line("M-13 " + (y - 3) + "C-12 " + (y + 5) + " -2 " + (y + 5) + " 0 " + (y - 2) + "C2 " + (y + 5) + " 12 " + (y + 5) + " 13 " + (y - 3), ln(c), 2.8); return; }
-  var L = LIP[t] || LIP.natural, w = L[0], k = L[1], u = L[2], b = L[3], o = L[4]; if (a.g === "m" && q === "none") { u *= .62; b *= .72; w += 1.5; } if (a.age === "kid") { w *= .86; u *= .8; b *= .82; o *= .85; } if (a.age === "old") { u *= .82; b *= .82; }
+  var L = LIP[t] || LIP.natural, w = L[0], k = L[1], u = L[2], b = L[3], o = L[4]; if (a.g === "m" && q === "none") { u *= .62; b *= .72; w += 1.5; } if (small(a)) { w *= .86; u *= .8; b *= .82; o *= .85; } if (a.age === "baby") w *= .82; if (a.age === "old") { u *= .82; b *= .82; }
   var kl = t === "smirk" ? -1 : k, lc = ln(c);
   // outer outline: cupid's bow on top, full lower lip
   var up = "M" + -w + " " + (y - kl) + "C" + [-w * .6, y - u * .9 - kl * .2, -w * .3, y - u * 1.25, -w * .17, y - u * 1.15].join(" ") + "Q0 " + (y - u * .62) + " " + w * .17 + " " + (y - u * 1.15) + "C" + [w * .3, y - u * 1.25, w * .6, y - u * .9 - k * .2, w, y - k].join(" ");
@@ -102,7 +103,7 @@ function mouth(a) {
     });
     line(md, al(lc, .85), 1.5);
     if (t === "tongue") sh("M-7 " + (y + 6) + "C-9 " + (y + 24) + " 9 " + (y + 24) + " 7 " + (y + 6) + "Z", "#f0808c", { w: 1.6 });
-  } else line(inU, al(lc, .92), 2);
+  } else line(inU, al(lc, .8), 1.7);
   if (t !== "kiss" && t !== "gum" && t !== "whistle") { fill("E" + -w * .98 + " " + (y - kl) + " 1.6 1.6E" + w * .98 + " " + (y - k) + " 1.6 1.6", al(lc, .8)); }
   var hi = { gloss: .62, shine: .85, ice: .7, metal: .75, pearl: .55, holo: .7, glitter: .4, none: .22, tint: .3 }[q]; if (hi && b > 4) { fill("E" + -w * .16 + " " + (y + o + b * .42) + " " + w * .3 + " " + Math.max(1, b * .17), al("#ffffff", hi)); if (hi > .5) fill("E" + -w * .2 + " " + (y - u * .55) + " " + w * .12 + " 1.1", al("#ffffff", hi)); }
   if (q === "gem") gem("diamond", 0, y + o + b * .5, 3.4, "#dff6ff");
@@ -137,7 +138,7 @@ function makeup2(a, side) {     // on top of the eye
   if (t === "gems") for (i = 0; i < 4; i++) gem("round", w * .6 + i * 4.5, 12 + (i % 2) * 5 - i * 3.5, 2.5, c);
 }
 function cheeks(a) {
-  var t = a.blush, c = a.blushC, kid = a.age === "kid", y = 131, x = 41, i; if (t === "none") return;
+  var t = a.blush, c = a.blushC, kid = small(a), y = 131, x = 41, i; if (t === "none") return;
   if (t === "auto") { c = mix(a.skin, "#f0566a", .55); C.globalAlpha *= a.g === "m" ? (kid ? .55 : .25) : kid ? .75 : .5; soft(15, 11); C.globalAlpha /= a.g === "m" ? (kid ? .55 : .25) : kid ? .75 : .5; return; }
   function soft(rx, ry, dy, o) { both(function () { C.save(); C.translate(x, y + (dy || 0)); C.scale(1, ry / rx); C.fillStyle = rg(0, 0, rx, al(c, o || .7), al(c, 0)); C.beginPath(); C.arc(0, 0, rx, 0, 6.3); C.fill(); C.restore(); }); }
   if (t === "soft") soft(17, 12); if (t === "round") soft(14, 14, 0, .95); if (t === "high") { x = 47; soft(17, 9, -8, .85); } if (t === "sun") { soft(18, 10); C.fillStyle = rg(0, 126, 20, al(c, .6), al(c, 0)); C.fillRect(-22, 106, 44, 40); } if (t === "bold") soft(20, 15, 0, 1);
@@ -208,16 +209,16 @@ function beard(a) {
 function ears(a) { var s = a.skin; both(function () { sh("M64 92C70 82 83 84 82 102C81 118 74 130 65 126Z", s, { g: rg(66, 104, 22, dk(s, .16), s) }); line("M70 97C76 95 77 106 72 116", al(ln(s), .55), 1.9); }); }
 function face(a) {
   var s = a.skin, H = headD(a);
-  sh(H, s, { g: rg(-16, 70, 122, lt(s, .13), dk(s, .16), 14), in: function () {
+  sh(H, s, { g: SOLID ? rg(0, 96, 118, mix(s, "#ff7a5a", .05), mix(s, "#d2553f", .12), 30) : rg(-16, 70, 122, lt(s, .13), dk(s, .16), 14), in: function () {
     var w = shd(mix(s, "#ff6a4a", .12), .42), l = mix(lt(s, .8), "#fff0dc", .5), b = .14 + .2 * lum(s);
-    glow(62, 118, 40, 74, w, .34); glow(-70, 124, 26, 60, w, .2); glow(4, 184, 62, 32, w, .42); glow(-14, 44, 46, 34, l, b * 1.5); glow(-37, 121, 21, 15, l, b); glow(35, 121, 19, 14, l, b * .8); glow(-2, 168, 15, 8, l, b);
+    if (!SOLID) { glow(62, 118, 40, 74, w, .34); glow(-70, 124, 26, 60, w, .2); glow(4, 184, 62, 32, w, .42); glow(-14, 44, 46, 34, l, b * 1.5); } else b *= .5; glow(-37, 121, 21, 15, l, b); glow(35, 121, 19, 14, l, b * .8); glow(-2, 168, 15, 8, l, b);
     both(function () { glow(EX, EY - 6, 30, 21, w, .2); });                                    // the eyes sit a little deeper
   } });
 }
 function features(a) {
   cheeks(a); if (a.mark !== "cat" && a.mark !== "bunny" && a.mark !== "tiger" && a.mark !== "clown" && a.mark !== "dog") marks(a);
   if (a.mark === "dog") { C.fillStyle = al(mix(a.skin, "#7a4a26", .8), .9); C.beginPath(); C.ellipse(32, 100, 28, 27, 0, 0, 6.3); C.fill(); }
-  [1, -1].forEach(function (d) { C.save(); C.translate(d * EX, EY + (a.age === "kid" ? 3 : 0)); if (d < 0) C.scale(-1, 1); makeup(a, d); drawEye(a, d); makeup2(a, d); C.restore(); C.save(); C.translate(d * (EX + 1), 70 + (a.age === "kid" ? 2 : 0)); if (d < 0) C.scale(-1, 1); brow(a, d); C.restore(); });
+  [1, -1].forEach(function (d) { C.save(); C.translate(d * EX, EY + (a.age === "baby" ? 8 : small(a) ? 3 : 0)); if (d < 0) C.scale(-1, 1); makeup(a, d); drawEye(a, d); makeup2(a, d); C.restore(); C.save(); C.translate(d * (EX + 1), 70 + (a.age === "baby" ? 6 : small(a) ? 2 : 0)); if (d < 0) C.scale(-1, 1); brow(a, d); C.restore(); });
   nose(a); mouth(a); beard(a);
   if (a.mark === "cat" || a.mark === "bunny" || a.mark === "tiger" || a.mark === "clown" || a.mark === "dog") { marks(a); if (a.mark === "bunny") mouth(a); }
 }

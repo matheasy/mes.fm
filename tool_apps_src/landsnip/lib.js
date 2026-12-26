@@ -168,7 +168,8 @@
 		if (g.M.respawn === 2 || (g.M.respawn === 1 && !p.human) || g.M.relax) p.back = g.t + (p.human ? 2.2 : 3 + rnd(g) * 4) * HZ;
 		g.ev.push({ k: "kill", p: p.id, by: by ? by.id : 0, why: why, x: x, y: y, won: won });
 	}
-	function safe(g, p) { return p.sh > g.t || g.t - p.born < 3 * HZ || (g.M.relax && p.human); }
+	var BORN = 3 * HZ;   // nobody can be cut in the first three seconds
+	function safe(g, p) { return p.sh > g.t || g.t - p.born < BORN || (g.M.relax && p.human); }
 
 	/* ---------- one step ---------- */
 	function step(g, input) {
@@ -196,7 +197,7 @@
 			for (k = 0; k < 5; k++) {
 				var c = at(g, p.x + (k === 1 ? HEAD : k === 2 ? -HEAD : 0), p.y + (k === 3 ? HEAD : k === 4 ? -HEAD : 0)), j = g.tg[c]; if (!j) continue;
 				var e = g.p[j - 1];
-				if (e === p) { if (!g.safeSelf && g.t - g.ts[c] > g.self && g.t - p.wall > WALL && !safe(g, p)) hits.push([p, p, "self"]); }
+				if (e === p) { if (!g.safeSelf && g.t - g.ts[c] > g.self && g.t - p.wall > WALL) { if (!safe(g, p)) hits.push([p, p, "self"]); else if (p.human && !(g.t - p.warn < 90)) { p.warn = g.t; g.ev.push({ k: "warn", p: p.id }); } } }   // crossed while protected: the page says why nothing happened
 				else if (e.land !== p.land && e.alive && !safe(g, e) && !(g.M.relax && p.human && !e.human && false)) hits.push([e, p, "cut"]);
 			}
 		}
@@ -371,5 +372,5 @@
 	}
 	function box(g, land) { var W = g.W, own = g.own, x0 = W, y0 = W, x1 = -1, y1 = -1, x, y; for (y = 0; y < W; y++) for (x = 0; x < W; x++) if (own[y * W + x] === land) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; y1 = y; } return [x0, y0, x1, y1]; }
 
-	return { HZ: HZ, SPEED: SPEED, SPEEDS: SPEEDS, setSpeed: setSpeed, MODES: MODES, LEVELS: LEVELS, MAPS: MAPS, CHARS: CHARS, create: create, step: step, ranking: ranking, pay: pay, outline: outline, box: box, safe: safe, isSolid: isSolid, home: home, hash: hash, _: { capture: capture, kill: kill, setOwn: setOwn, spawn: spawn, take: take } };
+	return { HZ: HZ, BORN: BORN, SPEED: SPEED, SPEEDS: SPEEDS, setSpeed: setSpeed, MODES: MODES, LEVELS: LEVELS, MAPS: MAPS, CHARS: CHARS, create: create, step: step, ranking: ranking, pay: pay, outline: outline, box: box, safe: safe, isSolid: isSolid, home: home, hash: hash, _: { capture: capture, kill: kill, setOwn: setOwn, spawn: spawn, take: take } };
 });

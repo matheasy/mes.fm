@@ -29,9 +29,11 @@ Made by Math Easy Solutions (mes.fm). No real teams, leagues or players.
 
 soccer,football,free kick,penalty,goalkeeper,shootout,curl,physics,sports,offline,no ads,kids
 
-## What's new
+## What's new in 1.1
 
-First version.
+• A far more realistic goalkeeper: he steps, pushes off, stretches with both hands, lands on his side and holds the ball he caught
+• Goalkeeper gloves
+• Share your score on Hive if you like (optional)
 
 ## URLs
 
@@ -39,4 +41,8 @@ Support: https://mes.fm/contact  Marketing: https://mes.fm/free-kick  Privacy: h
 
 ## App Review notes
 
-The game plays offline against the computer. "Play online" (guest match) and Hive matches are optional and use https://mes.fm/api/free-kick; no account is needed to play. No ads, no in-app purchases, no personal data collected.
+The game plays offline against the computer. "Play online" (guest match) and Hive matches are optional and use https://mes.fm/api/free-kick; no account is needed to play. Optional: "Share my score on Hive" posts the text and picture shown, from the player's own existing Hive account and only after they approve it in the separate Hive Keychain app. No ads, no in-app purchases, no analytics.
+
+## Store state
+
+- 2026-12-26: 1.1 (Android 2, iPhone 3) in review in both; before it 1.0 on Play (Alpha) and 1.0.1 on the App Store are live. Data safety and Apple label: User ID + game content, optional, app functionality, not shared, no tracking.

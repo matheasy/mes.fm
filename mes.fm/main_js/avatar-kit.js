@@ -13,7 +13,7 @@
 var O = {};
 function L(key, s) { O[key] = s.trim().split(/\s*\n\s*/).map(function (r) { var p = r.split("|"); return { id: p[0].trim(), label: (p[1] || "").trim(), kw: (p[2] || "").trim() }; }); }
 L("g", "f|Girl|girl woman lady female she\nm|Boy|boy man guy male he");
-L("age", "kid|Kid|kid child little toddler young\nteen|Teen|teen teenager\nadult|Adult|adult grown\nold|Old|old elderly grandma grandpa granny grandmother grandfather senior");
+L("age", "kid|Kid|kid child little toddler young\nteen|Teen|teen teenager\nadult|Adult|adult grown\nold|Old|old elderly grandma grandpa granny grandmother grandfather senior\nbaby|Baby|baby newborn infant");
 L("body", "slim|Slim|slim thin skinny\nmid|Medium|\nbroad|Broad|broad strong muscular\ncurvy|Curvy|curvy\nround|Round|round chubby plump\ntall|Tall|tall\npetite|Small|short petite\nathlete|Athletic|athletic sporty fit");
 L("pose", "stand|Standing|standing\nwave|Waving|waving wave hello\nhips|Hands on hips|hips\nhold|One arm up|\nstar|Arms up|cheering hooray\nrelax|Relaxed|relaxed\nwalk|Stepping|walking\nboth|Both arms bent|\nleft|Other hand on hip|\nfan|Wide arms|");
 L("face", "oval|Oval|oval\nround|Round|round face\nheart|Heart|heart shaped\nsquare|Square|square jaw\nlong|Long|long face\ndiamond|Diamond|diamond\nsoft|Soft|soft face\npointed|Pointed|pointed chin");
@@ -24,13 +24,13 @@ L("hair", [
   "boxbraids|Box braids|box braids", "cornrows|Cornrows|cornrows", "locs|Locs|locs dreadlocks dreads", "afro|Afro|afro", "bigafro|Big afro|big afro huge afro", "halfup|Half up|half up half down", "halfbun|Half-up bun|half bun", "crown|Braided crown|braided crown crown braid",
   "short|Short|short hair", "crop|Textured crop|crop textured", "quiff|Quiff|quiff", "slick|Slicked back|slicked back slick", "sidepart|Side part|side part parted", "spiky|Spiky|spiky spikes", "curlytop|Curly top|curly top fade curls", "mohawk|Mohawk|mohawk", "undercut|Undercut|undercut",
   "shaggy|Shaggy|shaggy messy", "bowl|Bowl cut|bowl cut", "manbun|Man bun|man bun", "shoulder|Shoulder length|shoulder length medium", "mullet|Mullet|mullet", "waves|Short waves|short waves 360 waves", "flat|Flat top|flat top", "thinning|Thin on top|balding receding thinning", "ringlets|Ringlets|ringlets",
-  "hime|Long with fringe|fringe bangs long bangs", "bubble|Bubble ponytail|bubble ponytail", "fishtail|Long braid|long braid", "surfer|Surfer|surfer"].join("\n"));
+  "hime|Long with fringe|fringe bangs long bangs", "bubble|Bubble ponytail|bubble ponytail", "fishtail|Long braid|long braid", "surfer|Surfer|surfer", "wisp|Baby tuft|baby hair tuft"].join("\n"));
 L("fringe", "auto|As the style|\nnone|No fringe|\nstraight|Straight fringe|straight bangs straight fringe\ncurtain|Curtain fringe|curtain bangs curtain fringe\nside|Swept to one side|side bangs swept\nwispy|Wispy|wispy bangs\nshortf|Short fringe|baby bangs\ncurlyf|Curly fringe|curly bangs\nemo|Over one eye|emo\nspike|Spiky front|");
 L("eyes", "almond|Almond|almond\nround|Round|round eyes\nbig|Big|big eyes\ncat|Cat|cat eyes\nsleepy|Sleepy|sleepy tired\nmono|Monolid|monolid asian\nsoft|Gentle|gentle kind\ndown|Droopy|droopy\nsparkle|Sparkly|sparkly sparkling\nnarrow|Narrow|narrow small eyes\nwide|Surprised|surprised\nhooded|Hooded|hooded\nhappy|Smiling shut|smiling eyes closed happy\nclosed|Closed|closed asleep\nwink|Wink|wink winking\nheart|Heart eyes|heart eyes love\nstar|Star eyes|star eyes\nanime|Cartoon|anime cartoon\ndot|Dots|dot eyes\nside|Looking aside|looking sideways\nup|Looking up|looking up\nkitten|Cat pupils|cat pupils vampire\nspiral|Dizzy|dizzy\nold|Wise|wise");
 L("lash", "auto|Natural|\nnone|None|\nshort|Short|\nlong|Long|long lashes eyelashes\nwing|Winged|winged\nfull|Full|full lashes mascara\ndoll|Doll|doll lashes\nlower|Top and bottom|\nspiky|Spiky|\nglam|Glam|glam lashes fake lashes");
 L("brows", "soft|Soft arch|\nstraight|Straight|straight brows\nthick|Thick|thick eyebrows bushy\nthin|Thin|thin eyebrows\narched|High arch|arched\nround|Rounded|\nbushy|Bushy|bushy eyebrows\nflat|Flat|\nangled|Angled|angled\nraised|One raised|raised eyebrow\nworried|Worried|worried\nangry|Cross|angry\nslit|With a slit|slit eyebrow\nshort|Short|\nnone|None|no eyebrows\nfeather|Feathered|\nuni|Joined|unibrow monobrow\nbold|Bold block|\nspark|Glitter|\nlong|Long|");
 L("nose", "small|Small|small nose\nbutton|Button|button nose\nsoft|Soft|\nlong|Long|long nose\nwide|Wide|wide nose\nsnub|Snub|\nstraight|Straight|\nround|Round|round nose big nose\ndot|Dot|\nbridge|Strong|");
-L("lips", "natural|Natural|\nsmile|Smile|smile smiling\nbig|Big smile|big smile grin teeth\nfull|Full|full lips\npout|Pout|pout pouting\nkiss|Kiss|kiss kissing\nsmirk|Smirk|smirk\nopen|Laughing|laughing laugh\nthin|Thin|thin lips\nheart|Heart shape|\nwide|Wide|\nsad|Sad|sad\nsurprise|Oh!|surprised\ntongue|Tongue out|tongue out\nbraces|Braces|braces\ngap|Gap in the teeth|gap tooth\nneutral|Neutral|serious neutral\ncat|Cat mouth|cat mouth\nbite|Shy smile|shy\ngum|Bubble gum|bubble gum\nwhistle|Whistle|\nvamp|Little fangs|fangs vampire");
+L("lips", "natural|Natural|\nsmile|Smile|smile smiling\nbig|Big smile|big smile grin teeth\nfull|Full|full lips\npout|Pout|pout pouting\nkiss|Kiss|kiss kissing\nsmirk|Smirk|smirk\nopen|Laughing|laughing laugh\nthin|Thin|thin lips\nheart|Heart shape|\nwide|Wide|\nsad|Sad|sad\nsurprise|Oh!|surprised\ntongue|Tongue out|tongue out\nbraces|Braces|braces\ngap|Gap in the teeth|gap tooth\nneutral|Neutral|serious neutral\ncat|Cat mouth|cat mouth\nbite|Shy smile|shy\ngum|Bubble gum|bubble gum\nwhistle|Whistle|\nvamp|Little fangs|fangs vampire\ndummy|Dummy|dummy pacifier soother");
 L("lipst", "none|Natural|no lipstick\nmatte|Matte|matte lipstick lipstick\ngloss|Gloss|gloss lip gloss\nshine|High shine|shiny\nombre|Ombre|ombre lips\nliner|Lined|lip liner\nglitter|Glitter|glitter lips\ntint|Soft tint|tint lip balm\ntwo|Two colours|two tone lips\nmetal|Metallic|metallic lips\nvelvet|Velvet|velvet\nice|Frosted|frosted\nstain|Berry stain|berry\ncentre|Bright centre|\npearl|Pearl|pearl\nholo|Holographic|holographic\ngalaxy|Galaxy|galaxy lips\nrainbow|Rainbow|rainbow lips\nstripe|Candy stripe|\ngem|With a gem|lip gem\nblack|Dark edge|goth");
 L("beard", "none|None|no beard clean shaven\nstubble|Stubble|stubble\nshort|Short beard|beard short beard\nfull|Full beard|full beard big beard\nlong|Long beard|long beard wizard santa\ngoatee|Goatee|goatee\nvandyke|Goatee + moustache|van dyke\nmous|Moustache|moustache mustache\nhandle|Handlebar|handlebar curly moustache\npencil|Pencil moustache|pencil moustache\nchevron|Chevron|thick moustache\nwalrus|Walrus|walrus\nsoul|Soul patch|soul patch\nstrap|Chin strap|chin strap\nsides|Sideburns|sideburns\nchops|Mutton chops|mutton chops\ncircle|Circle beard|circle beard\nbraided|Braided beard|braided beard viking\nforked|Forked beard|forked\ncurly|Curly beard|curly beard\nchin|Chin only|\nboxed|Boxed beard|boxed beard\nfu|Long moustache|fu manchu\npoint|Pointed|pointed beard");
 L("shadow", "none|None|\nsoft|Soft|eyeshadow eye shadow makeup make-up\nsmoky|Smoky|smoky\ncut|Cut crease|cut crease\nwingc|Coloured wing|\nliner|Eyeliner|eyeliner\nwing|Winged liner|winged eyeliner cat eye\nglitter|Glitter|glitter eyeshadow\ntwo|Two colours|\nrainbow|Rainbow|rainbow makeup\nshimmer|Shimmer|shimmer\nunder|Under the eye|\nsunset|Sunset|sunset eyes\nocean|Ocean|\ngalaxy|Galaxy|galaxy\npastel|Pastel|pastel\nneon|Neon line|neon\ndots|Dots|\nhalo|Halo|\ngraphic|Graphic line|graphic liner\nfairy|Fairy|fairy\ngems|Little gems|face gems\nbutterfly|Butterfly|butterfly makeup\nstars|Stars|");
@@ -67,7 +67,7 @@ L("neck", "none|None|no necklace\nchain|Fine chain|necklace chain\nheart|Heart p
 L("ear", "none|None|\nstud|Studs|earrings studs\nhoop|Hoops|hoops hoop earrings\nbig|Big hoops|big hoops\ndrop|Drops|drop earrings\nheart|Hearts|heart earrings\nstar|Stars|star earrings\npearl|Pearls|pearl earrings\nlong|Long|long earrings\nflower|Flowers|flower earrings\ncuff|Ear cuff|\none|One ear only|one earring\ncherry|Cherries|cherry earrings\nbolt|Lightning|\nmoon|Moons|\nfeather|Feathers|feather earrings\ntassel|Tassels|tassel earrings\nbud|Earbuds|earbuds airpods\nmulti|Many|many earrings\nhear|Hearing aid|hearing aid\ndisco|Disco balls|\nleaf|Leaves|");
 L("wrist", "none|None|\nband|Friendship bracelet|friendship bracelet bracelet\nbeads|Beads|bead bracelet\nbangle|Bangle|bangle\nstack|Stack of bangles|bangles\ncharm|Charm bracelet|charm bracelet\nchain|Chain|chain bracelet\npearl|Pearls|pearl bracelet\nloom|Rubber loom|loom bands\nwatch|Watch|watch\nsmart|Smart watch|smart watch smartwatch\ndigital|Digital watch|digital watch\nsweat|Sweatband|sweatband\nleather|Leather strap|leather bracelet\ngold|Gold cuff|gold cuff\nrainbow|Rainbow beads|rainbow bracelet\nletters|Letter beads|\nshell|Shells|shell bracelet\ncors|Flower corsage|corsage\nboth|Beads on both arms|bracelets\nglow|Glow band|glow\nfit|Fitness band|fitness tracker\nsilver|Silver links|\nknot|Knots|");
 L("click", "none|None|\nkeycap|Keycap clicker|clicker keycap fidget\nduo|Two keycaps|\ntrio|Three keycaps|\nheart|Heart clicker|heart clicker\npaw|Paw clicker|paw clicker\nbear|Bear clicker|bear clicker\npop|Pop bubbles|pop it popper\nspin|Spinner|fidget spinner spinner\ncube|Fidget cube|fidget cube\nduck|Duck|duck keychain\nstar|Star clicker|\npear|Pear keyring|\npom|Pom-pom|pom pom keychain\nletter|Letter tag|\nkey|Keys|keys\nlight|Mini torch|\nmini|Mini plush|plush keychain\ndonut|Doughnut|donut\nfrog|Frog clicker|frog\nboba|Boba keyring|\nball|Mini ball|\ncheese|Cheese clicker|cheese\ncam|Mini camera|\nbun|Bunny clicker|bunny clicker\nflower|Flower clicker|");
-L("extra", "none|None|\nphone|Pear phone|phone iphone pear phone\nballoon|Balloon|balloon\nwings|Fairy wings|fairy wings wings\nangel|Angel wings|angel wings\nbutter|Butterfly wings|butterfly wings\ncape|Hero cape|cape\nwand|Magic wand|wand magic wand\nsword|Toy sword|sword\nshield|Shield|shield\nball|Football|football ball soccer ball\nbasket|Basketball|basketball\nbat|Baseball bat|baseball bat\nracket|Tennis racket|tennis racket\nskate|Skateboard|skateboard\nmic|Microphone|microphone singer\nguitar|Guitar|guitar\nbook|Book|book\nflowers|Flowers|bunch of flowers bouquet\nice|Ice cream|ice cream\nlolly|Lollipop|lollipop\numbrella|Umbrella|umbrella\nteddy|Teddy bear|teddy bear\ntrophy|Trophy|trophy\ncam|Camera|camera\ntablet|Pear tablet|tablet ipad\ngame|Game pad|game controller gamer\npaint|Paint brush|artist paint\nflag|Flag|flag\npizza|Pizza slice|pizza\ncane|Walking stick|walking stick cane\ndevil|Dragon wings|dragon wings\nlaptop|Pear laptop|laptop\nwheel|Wheelchair|wheelchair\ncrutch|Crutches|crutches\npopcorn|Popcorn|popcorn\nkite|Kite|kite");
+L("extra", "none|None|\nphone|Pear phone|phone iphone pear phone\nballoon|Balloon|balloon\nwings|Fairy wings|fairy wings wings\nangel|Angel wings|angel wings\nbutter|Butterfly wings|butterfly wings\ncape|Hero cape|cape\nwand|Magic wand|wand magic wand\nsword|Toy sword|sword\nshield|Shield|shield\nball|Football|football ball soccer ball\nbasket|Basketball|basketball\nbat|Baseball bat|baseball bat\nracket|Tennis racket|tennis racket\nskate|Skateboard|skateboard\nmic|Microphone|microphone singer\nguitar|Guitar|guitar\nbook|Book|book\nflowers|Flowers|bunch of flowers bouquet\nice|Ice cream|ice cream\nlolly|Lollipop|lollipop\numbrella|Umbrella|umbrella\nteddy|Teddy bear|teddy bear\ntrophy|Trophy|trophy\ncam|Camera|camera\ntablet|Pear tablet|tablet ipad\ngame|Game pad|game controller gamer\npaint|Paint brush|artist paint\nflag|Flag|flag\npizza|Pizza slice|pizza\ncane|Walking stick|walking stick cane\ndevil|Dragon wings|dragon wings\nlaptop|Pear laptop|laptop\nwheel|Wheelchair|wheelchair\ncrutch|Crutches|crutches\npopcorn|Popcorn|popcorn\nkite|Kite|kite\nrattle|Rattle|rattle");
 L("pet", "none|None|no pet\ncat|Cat|cat kitten\ndog|Dog|dog puppy\nshep|Shepherd dog|german shepherd shepherd\nsaus|Sausage dog|dachshund sausage dog\npoodle|Poodle|poodle\npug|Pug|pug\nhusky|Husky|husky\nrabbit|Rabbit|rabbit bunny pet\nhamster|Hamster|hamster\nguinea|Guinea pig|guinea pig\nmouse|Mouse|mouse\nparrot|Parrot|parrot\nbudgie|Budgie|budgie bird\nowl|Owl|owl\nchick|Chick|chick chicken\nduck|Duck|duck\npenguin|Penguin|penguin\ntortoise|Tortoise|tortoise turtle\nfrog|Frog|frog\nlizard|Gecko|gecko lizard\nsnake|Snake|snake\nfish|Goldfish|goldfish fish\npony|Pony|pony horse\nunicorn|Unicorn|unicorn pet\nsheep|Lamb|sheep lamb\npig|Piglet|pig piglet\ngoat|Goat|goat\nfox|Fox|fox\npanda|Panda|panda\nbear|Bear cub|bear\nhedge|Hedgehog|hedgehog\ndragon|Dragon|dragon\ndino|Little dinosaur|dinosaur pet\nrobot|Robot dog|robot dog\nslime|Slime|slime\nsiam|Siamese cat|siamese\ntiger|Tiger cub|tiger cub");
 L("car", "none|None|no car\nhatch|Hatchback|hatchback small car\nsedan|Saloon|sedan saloon car\nsuv|SUV|suv\nsport|Sports car|sports car\nsuper|Supercar|supercar\nconv|Open-top|convertible cabriolet\npick|Pick-up|pickup pick-up truck\nvan|Van|van\ncamper|Camper van|camper van campervan\nbeetle|Round classic|beetle classic car\nmini|Mini|mini car\nlimo|Limousine|limo limousine\nmonster|Monster truck|monster truck\nracing|Racing car|race car racing car\nbuggy|Dune buggy|buggy\ntaxi|Taxi|taxi\npolice|Police car|police car\nfire|Fire engine|fire engine fire truck\nambul|Ambulance|ambulance\nschool|School bus|school bus bus\nicecream|Ice cream van|ice cream van\nelec|Electric car|electric car\nhot|Hot rod|hot rod\ntractor|Tractor|tractor\nkart|Go-kart|go-kart kart\nmoto|Scooter|scooter motorbike\nbike|Bicycle|bicycle bike\njeep|Off-roader|jeep off-road");
 L("bg", "none|None|\ncolour|One colour|\nfade|Fade|\nrays|Rays|\ndots|Dots|\nhearts|Hearts|\nstars|Stars|\nstripes|Stripes|\nsky|Sky|\nsunset|Sunset|\nbeach|Beach|\nspace|Space|\npark|Park|\ncity|City|\nroom|Bedroom|\nstage|Stage|\nsnow|Snow|\nrainbow|Rainbow|\nconfetti|Confetti|\nstadium|Stadium|\nbokeh|Lights|\ncheck|Checkerboard|\nbubbles|Bubbles|\nflowers|Flowers|");
@@ -161,7 +161,9 @@ function dk(c, t) { return mix(c, "#3b1626", t == null ? .22 : t); }
 function lt(c, t) { return mix(c, "#ffffff", t == null ? .25 : t); }
 function al(c, a) { var p = rgb3(c); return "rgba(" + p[0] + "," + p[1] + "," + p[2] + "," + a + ")"; }
 function lum(c) { var p = rgb3(c); return (p[0] * .299 + p[1] * .587 + p[2] * .114) / 255; }
+function small(a) { return a.age === "kid" || a.age === "baby"; }
 function ln(c) { return mix(mix(c, "#5a2a12", .3), "#2a0f1c", .3); }                       // outline colour that suits a fill
+function edge(c) { return al(mix(ln(c), shd(c, .5), .55), SOLID ? .34 : .5); }      // the soft edge of a shape: a hint of shade, not an ink line (ink made people look like paper)
 function rnd(seed) { var s = seed * 9301 + 49297; return function () { s = (s * 9301 + 49297) % 233280; return s / 233280; }; }
 var PARSED = {}, PN = 0;
 function parse(d) {
@@ -209,7 +211,7 @@ var SCR = [], RIMS = [[.5, .56, .8], [-.55, -.5, 1.9], [0, 0, .55]];
 function scratch(i, w, h) { var c = SCR[i]; if (!c) { c = SCR[i] = document.createElement("canvas"); } if (c.width < w || c.height < h) { c.width = Math.max(c.width, w); c.height = Math.max(c.height, h); } var x = c.getContext("2d", { willReadFrequently: true }); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = "source-over"; x.clearRect(0, 0, w + 1, h + 1); return x; }
 // ds = one path, or several that count as one body
 function puff(ds, c, k) {
-  if (!C.getTransform || typeof document === "undefined") return; if (typeof ds === "string") ds = [ds]; var T = C.getTransform(), S = T ? Math.sqrt(Math.abs(T.a * T.d - T.b * T.c)) : 0, b = [1e9, 1e9, -1e9, -1e9], sm = 1e9, L = lum(c), i; k = k || 1;
+  if (!C.getTransform || typeof document === "undefined") return; if (typeof ds === "string") ds = [ds]; k = (k || 1) * (SOLID ? .55 : 1); var T = C.getTransform(), S = T ? Math.sqrt(Math.abs(T.a * T.d - T.b * T.c)) : 0, b = [1e9, 1e9, -1e9, -1e9], sm = 1e9, L = lum(c), i;
   ds.forEach(function (d) { var q = bounds(d); b = [Math.min(b[0], q[0]), Math.min(b[1], q[1]), Math.max(b[2], q[2]), Math.max(b[3], q[3])]; sm = Math.min(sm, Math.max(q[2] - q[0], 0), Math.max(q[3] - q[1], 0)); }); if (ds.length > 1) sm = Math.max(sm, Math.min(b[2] - b[0], b[3] - b[1]) * .4);
   var q = Math.max(2, Math.min(24, sm * .3)) * S; if (!(q >= 1.6)) return;
   // the part of the canvas it covers, in device pixels
@@ -246,12 +248,12 @@ function sh(d, c, o) {
   o = o || {}; if (o.p !== 0) cast([d]); P(d); C.fillStyle = o.g || c; C.fill();
   if (o.in) clip(d, o.in);
   if (o.p !== 0) puff(d, c, o.p);
-  if (o.o !== 0) line(d, o.o || ln(c), o.w || LW);
+  if (o.o !== 0) line(d, o.o || edge(c), (o.w || LW) * (o.o ? 1 : .72));
 }
 // several shapes that become one silhouette (no lines where they overlap)
 function uni(ds, c, o) {
   o = o || {}; var i; if (o.p !== 0) cast(ds);
-  if (o.o !== 0) for (i = 0; i < ds.length; i++) line(ds[i], o.o || ln(c), (o.w || LW) * 2);
+  if (o.o !== 0) for (i = 0; i < ds.length; i++) line(ds[i], o.o || edge(c), (o.w || LW) * 1.7);
   for (i = 0; i < ds.length; i++) { P(ds[i]); C.fillStyle = o.gs && o.gs[i] || o.g || c; C.fill(); if (o.seq) { if (o.in) clip(ds[i], one); puff(ds[i], c, o.p); } }
   if (o.in && !o.seq) for (i = 0; i < ds.length; i++) clip(ds[i], one);
   if (o.p !== 0 && !o.seq) puff(ds, c, o.p);
@@ -332,11 +334,12 @@ function bowT(x, y, r, c) { sh("M" + x + " " + y + "C" + [x - r * .5, y - r, x -
 
 /* ---------- body: measurements by build, poses, skin ---------- */
 var BUILD = { slim: [47, 47, 38, 58, .9], mid: [50, 50, 42, 63, 1], broad: [60, 58, 53, 64, 1.12], curvy: [51, 53, 42, 72, 1.08], round: [56, 60, 62, 74, 1.2], tall: [50, 49, 41, 61, .97], petite: [47, 48, 41, 60, .97], athlete: [57, 54, 44, 63, 1.1] };
-var AGE = { kid: [.8, .66, 1.0], teen: [.93, .9, 1], adult: [1, 1, 1], old: [1.02, .95, 1] };
+var AGE = { kid: [.8, .66, 1.0], teen: [.93, .9, 1], adult: [1, 1, 1], old: [1.02, .95, 1], baby: [.64, .35, 1] };
 function metrics(a) {
-  var b = BUILD[a.body], m = a.g === "m", k = AGE[a.age], kid = a.age === "kid", M = {};
+  var b = BUILD[a.body], m = a.g === "m", k = AGE[a.age], kid = small(a), M = {};
   M.sh = b[0] + (m ? 6 : 0); M.ch = b[1] + (m ? 4 : 0); M.wa = b[2] + (m ? 8 : 0); M.hp = b[3] - (m ? 5 : 0); M.lw = b[4] * (m ? 1.03 : 1);
   if (kid) { M.wa = Math.max(M.wa, M.ch - 3); M.hp = M.wa + 5 + (b[3] - 63) * .4; }
+  if (a.age === "baby") { M.wa += 9; M.hp += 7; M.sh -= 2; M.lw *= 1.22; }
   if (a.age === "teen") M.wa += 1.5;
   M.kx = k[0]; M.ky = k[1] * (a.body === "tall" ? 1.06 : a.body === "petite" ? .92 : 1); M.kid = kid; M.m = m;
   M.lx = M.hp * .5; M.toe = 178 + (715 - 178) * M.ky;
@@ -379,7 +382,7 @@ function skinArms(a, M) { if (noArms) return;
     var l = limb(p, M.aw, .02, 1, 0), h = holding(a, M, i), e = l.end, g = C.createLinearGradient(p[1][0] - 14, 0, p[1][0] + 16, 0); g.addColorStop(0, d > 0 ? s : dk(s, .13)); g.addColorStop(.5, lt(s, .05)); g.addColorStop(1, dk(s, .13));
     // hand + arm as one silhouette
     var hd = hand(e, M, h), th = thumb(h), up = p[2][1] < 200;
-    line(l.d, ln(s), LW * 2); at(e.x, e.y, e.a, [1, up ? -1 : 1], function () { line(hd, ln(s), LW * 2); line(th, ln(s), LW * 2); });
+    line(l.d, edge(s), LW * 1.7); at(e.x, e.y, e.a, [1, up ? -1 : 1], function () { line(hd, edge(s), LW * 1.7); line(th, edge(s), LW * 1.7); });
     cast([l.d]); fill(l.d, g); puff(l.d, s, .85); at(e.x, e.y, e.a, [1, up ? -1 : 1], function () { fill(hd, s); puff(hd, s, .7); fill(th, s); puff(th, s, .6); if (!h) { line("M30 -4L50 -3", al(ln(s), .45), 1.4); line("M30 1.5L48 2", al(ln(s), .45), 1.4); } else line("M20 -5Q26 0 21 6", al(ln(s), .45), 1.4); });
   });
 }
@@ -389,7 +392,7 @@ function wristAt(M, i) { return limb(M.arm[i], M.aw, 0, 1, 0).end; }
 //            width, jaw, chin half-width, length
 var FACE = { oval: [67, 55, 25, 177], round: [70, 64, 33, 173], heart: [70, 50, 18, 178], square: [67, 63, 36, 176], long: [64, 54, 26, 184], diamond: [68, 52, 20, 179], soft: [68, 60, 29, 176], pointed: [67, 50, 14, 181] };
 function headD(a) {
-  var f = FACE[a.face].slice(), m = a.g === "m"; if (m && a.age !== "kid") { f[1] += 4; f[2] += 5; } if (a.age === "kid") { f[0] += 1; f[1] += 6; f[2] += 5; f[3] -= 5; }
+  var f = FACE[a.face].slice(), m = a.g === "m"; if (m && !small(a)) { f[1] += 4; f[2] += 5; } if (small(a)) { f[0] += 1; f[1] += 6; f[2] += 5; f[3] -= 5; } if (a.age === "baby") { f[0] += 3; f[1] += 6; f[2] += 8; f[3] += 1; }
   return sym(0, 0, [[42, 0, f[0], 32, f[0], 86], [f[0], 116, f[1] + 4, 136, f[2] + 14, 158], [f[2] + 4, 170, f[2] * .6, f[3], 0, f[3]]]);
 }
 var EY = 104, EX = 31;
@@ -398,13 +401,13 @@ var EYE = { almond: [22, 18.5, 12, 3, 13], round: [20, 19, 14, 0, 12.6], big: [2
 function eyeD(e) { var w = e[0], u = e[1], l = e[2], k = e[3]; return "M" + -w + " 4C" + [-w * .72, -u * .78, -w * .05, -u * 1.16, w * .42, -u * .94].join(" ") + "C" + [w * .74, -u * .76, w * .92, -k * .6 - 2, w, 1 - k].join(" ") + "C" + [w * .78, l * .82, w * .3, l * 1.12, -w * .15, l * .98].join(" ") + "C" + [-w * .55, l * .82, -w * .85, 7, -w, 4].join(" ") + "Z"; }
 function lidD(e) { var w = e[0], u = e[1], k = e[3]; return "M" + -w + " 4C" + [-w * .72, -u * .78, -w * .05, -u * 1.16, w * .42, -u * .94].join(" ") + "C" + [w * .74, -u * .76, w * .92, -k * .6 - 2, w, 1 - k].join(" "); }
 function drawEye(a, side) {
-  var st = a.eyes, sk = a.skin, dark = mix(a.browC, "#1c0f14", .72), kid = a.age === "kid";
+  var st = a.eyes, sk = a.skin, dark = mix(a.browC, "#1c0f14", .72), kid = small(a);
   if (st === "wink" && side < 0) st = "happy";
   if (st === "happy") { line("M-20 4C-13 -11 11 -12 20 3", dark, 4.4); lashes(a, EYE.soft, dark, 1); return; }
   if (st === "closed") { line("M-20 -1C-11 9 10 9 20 -2", dark, 4.2); [-10, 0, 10].forEach(function (x) { line("M" + x + " " + (7 - Math.abs(x) * .2) + "L" + x * 1.25 + " " + 12, dark, 2.2); }); return; }
   if (st === "dot") { fill("E0 0 6.5 8.5", dark); fill("E-2 -3 2.2 2.6", "#fff"); return; }
   if (st === "heart" || st === "star") { var hd = st === "heart" ? heartD(0, 0, 17) : starD(0, -1, 20); sh(hd, st === "heart" ? "#f0315f" : "#ffc83d", { w: 2.4 }); fill("E-6 -5 4 3", al("#ffffff", .8)); lashes(a, EYE.round, dark, 1); return; }
-  var e = (EYE[st] || EYE.almond).slice(); if (kid) { e[1] += 1.5; e[2] += 1.5; e[4] += 1; } if (a.g === "m" && !kid) { e[1] *= .9; }
+  var e = (EYE[st] || EYE.almond).slice(); if (kid) { e[1] += 1.5; e[2] += 1.5; e[4] += 1; } if (a.age === "baby") { e[0] -= .5; e[1] += 1; e[2] += 1.5; e[4] += 1.6; } if (a.g === "m" && !kid) { e[1] *= .9; }
   var d = eyeD(e), ix = st === "side" ? side * 7 : 0, iy = st === "up" ? -6 : st === "sleepy" || st === "hooded" ? 0 : -1.5, r = e[4], c = a.eyeC;
   // soft socket shade
   C.fillStyle = rg(0, -2, 34, al(dk(sk, .5), .13), al(sk, 0), 8); C.beginPath(); C.ellipse(0, -2, 34, 26, 0, 0, 6.3); C.fill();
@@ -422,21 +425,21 @@ function drawEye(a, side) {
   });
   line("M" + -e[0] * .8 + " 8C" + [-e[0] * .4, e[2] * .98, e[0] * .4, e[2] * 1.12, e[0] * .92, 2 - e[3] * .7].join(" "), al(dark, .5), 1.5);
   // upper lid: thicker towards the outer corner
-  var w = e[0], u = e[1], k = e[3], th = a.g === "m" ? 2.2 : 3.6; if (st === "narrow") th -= .6;
+  var w = e[0], u = e[1], k = e[3], th = a.g === "m" ? 1.6 : 2.9; if (st === "narrow") th -= .6;
   fill("M" + -w + " 4.6C" + [-w * .74, -u * .8 - 1, -w * .05, -u * 1.16 - th, w * .44, -u * .94 - th].join(" ") + "C" + [w * .8, -u * .74 - th, w * .98, -k - 3, w + 2.5, -k - 1].join(" ") + "C" + [w * .9, -k * .5 + 1, w * .74, -u * .6, w * .42, -u * .78].join(" ") + "C" + [-w * .05, -u * .98, -w * .66, -u * .62, -w, 4.6].join(" ") + "Z", dark);
   if (st !== "mono") line("M" + -w * .8 + " " + -u * .72 + "C" + [-w * .4, -u * 1.42 - 3, w * .4, -u * 1.5 - 3, w * .96, -u * .55 - k * .5 - 3].join(" "), al(ln(sk), st === "hooded" || a.age === "old" ? .7 : .34), 1.5);
   lashes(a, e, dark);
 }
 function lashes(a, e, c, shut) {
-  var t = a.lash, w = e[0], u = e[1], k = e[3], i, n; if (t === "auto") t = a.g === "m" ? "none" : a.age === "kid" ? "short" : "long"; if (t === "none") return;
+  var t = a.lash, w = e[0], u = e[1], k = e[3], i, n; if (t === "auto") t = a.g === "m" ? "none" : small(a) ? "short" : "long"; if (t === "none") return;
   var L = { short: [2, 5], long: [3, 8], wing: [1, 13], full: [6, 7], doll: [5, 9], lower: [3, 7], spiky: [5, 7], glam: [6, 11] }[t] || [3, 8]; n = L[0];
   if (shut) { u *= .55; }
-  for (i = 0; i < n; i++) { var f = n < 4 ? .62 + .38 * (i + 1) / n : -.55 + 1.55 * (i + 1) / n, x = w * Math.min(1, f), y = -u * (1 - Math.pow(Math.abs(f - .15), 2.2)) * .95 - (f > .9 ? k : 0); if (f > .9) y = -k; var len = L[1] * (f < .3 ? .7 : 1), ax = .25 + f * .75; line("M" + (x - 1) + " " + y + "Q" + (x + len * ax * .7) + " " + (y - len * .2) + " " + (x + len * ax) + " " + (y - len * .85), c, t === "spiky" ? 2.6 : 2.1); }
+  for (i = 0; i < n; i++) { var f = n < 4 ? .62 + .38 * (i + 1) / n : -.55 + 1.55 * (i + 1) / n, x = w * Math.min(1, f), y = -u * (1 - Math.pow(Math.abs(f - .15), 2.2)) * .95 - (f > .9 ? k : 0); if (f > .9) y = -k; var len = L[1] * (f < .3 ? .7 : 1), ax = .25 + f * .75; line("M" + (x - 1) + " " + y + "Q" + (x + len * ax * .7) + " " + (y - len * .2) + " " + (x + len * ax) + " " + (y - len * .85), c, t === "spiky" ? 2.4 : 1.7); }
   if (t === "lower" || t === "doll" || t === "glam") for (i = 0; i < 4; i++) { var lx = -w * .1 + i * w * .28; line("M" + lx + " " + (e[2] * .98 - i * 1.2) + "L" + (lx + 1.5 + i) + " " + (e[2] + 4.2 - i * .8), c, 1.5); }
 }
 var BROW = { soft: [24, 5.4, 6, 0], straight: [24, 5.4, 1.5, 0], thick: [25, 7.6, 5, 0], thin: [23, 2.8, 7, 0], arched: [24, 5, 10, 0], round: [23, 5, 9, 0], bushy: [26, 9.4, 4, 0], flat: [23, 6, 0, 0], angled: [25, 6, 8, -3], raised: [24, 5.4, 6, 0], worried: [22, 5.2, 4, 8], angry: [24, 6.6, 4, -9], slit: [24, 5.6, 6, 0], short: [16, 5.6, 4, 0], feather: [25, 6.4, 6, 0], uni: [27, 6.6, 4, 0], bold: [25, 8.6, 4, 0], spark: [24, 5.6, 6, 0], long: [28, 5, 7, 0] };
 function brow(a, side) {
-  var b = BROW[a.brows]; if (!b) return; var w = b[0], t = b[1] * (a.g === "m" ? 1.05 : .84) * (a.age === "kid" ? .82 : 1), h = b[2], k = b[3], c = a.browC, y = a.brows === "raised" && side > 0 ? -8 : 0;
+  var b = BROW[a.brows]; if (!b) return; var w = b[0], t = b[1] * (a.g === "m" ? 1.05 : .84) * (a.age === "baby" ? .5 : small(a) ? .82 : 1), h = b[2], k = b[3], c = a.browC, y = a.brows === "raised" && side > 0 ? -8 : 0;
   // inner end (-w*.85) to tail (w)
   var d = "M" + -w * .86 + " " + (3 - k + y) + "C" + [-w * .8, -t * .7 - k + y, -w * .1, -h - t * .75 + y, w * .36, -h * .9 - t * .55 + y].join(" ") + "C" + [w * .66, -h * .7 - t * .3 + y, w * .92, 0 + y, w + 2, 5 + y - k * .2].join(" ") + "C" + [w * .8, 1.5 + y, w * .6, -h * .5 + t * .28 + y, w * .32, -h * .7 + t * .42 + y].join(" ") + "C" + [-w * .1, -h * .55 + t * .5 + y, -w * .7, t * .62 - k + y, -w * .86, 3 - k + y].join(" ") + "Z";
   fill(d, c);
@@ -446,7 +449,7 @@ function brow(a, side) {
   if (a.brows === "uni") fill("M" + -w * .9 + " " + 3 + "L" + -w * 1.32 + " 5L" + -w * 1.32 + " 1L" + -w * .7 + " -4Z", c);
 }
 function nose(a) {
-  var s = a.skin, l = mix(ln(s), s, .25), n = a.nose, y = 132, w = { small: 8, button: 9.5, soft: 9, long: 9, wide: 14, snub: 9, straight: 9.5, round: 13, bridge: 11 }[n] || 8, m = a.g === "m" && a.age !== "kid"; if (m) w += 1.5; if (n === "long") y = 137; if (a.age === "kid") { y -= 2; w *= .88; }
+  var s = a.skin, l = mix(ln(s), s, .25), n = a.nose, y = 132, w = { small: 8, button: 9.5, soft: 9, long: 9, wide: 14, snub: 9, straight: 9.5, round: 13, bridge: 11 }[n] || 8, m = a.g === "m" && !small(a); if (m) w += 1.5; if (n === "long") y = 137; if (small(a)) { y -= 2; w *= .88; } if (a.age === "baby") { y += 3; w *= .85; }
   if (n === "dot") { fill("E-3.2 " + y + " 1.8 1.6E3.2 " + y + " 1.8 1.6", al(l, .7)); return; }
   var nd = shd(mix(s, "#ff6a4a", .15), .45), nl = mix(lt(s, .85), "#fff0dc", .4), na = .3 + .32 * lum(s);
   glow(w * .55, y - 16, w * .85, 24, nd, .24); glow(1, y + 7, w * 1.55, 7, nd, .5); glow(0, y - 3, w * 1.5, 12, nd, .22);      // side of the bridge, shade under the tip
@@ -458,10 +461,11 @@ function nose(a) {
 /* lips: half-width, corner lift (smile), upper height, lower height, open */
 var LIP = { natural: [17.5, 4, 5.6, 7.6, 0], smile: [22, 7.5, 4.6, 6.6, 0], big: [25, 6.5, 4, 6, 12], full: [18.5, 3.4, 7.6, 10.6, 0], pout: [15, 1.5, 7.5, 10, 0], kiss: [10, 0, 7, 8, 0], smirk: [20, 5, 4.6, 7, 0], open: [23, 6, 4, 5.5, 19], thin: [19, 4, 3, 4, 0], heart: [15.5, 3, 8.5, 9.5, 0], wide: [25, 5, 5.2, 7.5, 0], sad: [18, -5, 5, 7.5, 0], surprise: [10, 0, 4.4, 5.5, 14], tongue: [22, 5.5, 4, 5, 10], braces: [24, 6, 4, 6, 12], gap: [24, 6, 4, 6, 12], neutral: [19, 0, 4.4, 6.5, 0], bite: [20, 3.5, 4.6, 5.5, 5], gum: [10, 0, 6, 7, 0], whistle: [7.5, 0, 5, 6, 5], vamp: [23, 5.5, 4, 6, 9] };
 function mouth(a) {
-  var t = a.lips, y = a.age === "kid" ? 151 : 154, s = a.skin, q = a.lipst, base = mix(mix(s, "#c8404f", a.g === "m" ? .3 : .42), "#7a2430", lum(s) < .5 ? .1 : .04), c = q === "none" ? base : q === "tint" ? mix(base, a.lipC, .45) : q === "stain" ? mix(a.lipC, "#5a1030", .35) : a.lipC;
+  var t = a.lips, y = a.age === "baby" ? 150 : small(a) ? 151 : 154, s = a.skin, q = a.lipst, base = mix(mix(s, "#c8404f", a.g === "m" ? .3 : .42), "#7a2430", lum(s) < .5 ? .1 : .04), c = q === "none" ? base : q === "tint" ? mix(base, a.lipC, .45) : q === "stain" ? mix(a.lipC, "#5a1030", .35) : a.lipC;
   if (FACE[a.face][3] > 180) y += 3;
+  if (t === "dummy") { sh("E0 " + (y + 1) + " 21 14", mix(a.topC, "#ffffff", .35), { w: 1.8 }); sh("E0 " + (y + 2) + " 9 8", "#ffffff", { w: 1.6 }); line("E0 " + (y + 11) + " 8 8", dk(a.topC, .1), 3.4); return; }
   if (t === "cat") { line("M-13 " + (y - 3) + "C-12 " + (y + 5) + " -2 " + (y + 5) + " 0 " + (y - 2) + "C2 " + (y + 5) + " 12 " + (y + 5) + " 13 " + (y - 3), ln(c), 2.8); return; }
-  var L = LIP[t] || LIP.natural, w = L[0], k = L[1], u = L[2], b = L[3], o = L[4]; if (a.g === "m" && q === "none") { u *= .62; b *= .72; w += 1.5; } if (a.age === "kid") { w *= .86; u *= .8; b *= .82; o *= .85; } if (a.age === "old") { u *= .82; b *= .82; }
+  var L = LIP[t] || LIP.natural, w = L[0], k = L[1], u = L[2], b = L[3], o = L[4]; if (a.g === "m" && q === "none") { u *= .62; b *= .72; w += 1.5; } if (small(a)) { w *= .86; u *= .8; b *= .82; o *= .85; } if (a.age === "baby") w *= .82; if (a.age === "old") { u *= .82; b *= .82; }
   var kl = t === "smirk" ? -1 : k, lc = ln(c);
   // outer outline: cupid's bow on top, full lower lip
   var up = "M" + -w + " " + (y - kl) + "C" + [-w * .6, y - u * .9 - kl * .2, -w * .3, y - u * 1.25, -w * .17, y - u * 1.15].join(" ") + "Q0 " + (y - u * .62) + " " + w * .17 + " " + (y - u * 1.15) + "C" + [w * .3, y - u * 1.25, w * .6, y - u * .9 - k * .2, w, y - k].join(" ");
@@ -489,7 +493,7 @@ function mouth(a) {
     });
     line(md, al(lc, .85), 1.5);
     if (t === "tongue") sh("M-7 " + (y + 6) + "C-9 " + (y + 24) + " 9 " + (y + 24) + " 7 " + (y + 6) + "Z", "#f0808c", { w: 1.6 });
-  } else line(inU, al(lc, .92), 2);
+  } else line(inU, al(lc, .8), 1.7);
   if (t !== "kiss" && t !== "gum" && t !== "whistle") { fill("E" + -w * .98 + " " + (y - kl) + " 1.6 1.6E" + w * .98 + " " + (y - k) + " 1.6 1.6", al(lc, .8)); }
   var hi = { gloss: .62, shine: .85, ice: .7, metal: .75, pearl: .55, holo: .7, glitter: .4, none: .22, tint: .3 }[q]; if (hi && b > 4) { fill("E" + -w * .16 + " " + (y + o + b * .42) + " " + w * .3 + " " + Math.max(1, b * .17), al("#ffffff", hi)); if (hi > .5) fill("E" + -w * .2 + " " + (y - u * .55) + " " + w * .12 + " 1.1", al("#ffffff", hi)); }
   if (q === "gem") gem("diamond", 0, y + o + b * .5, 3.4, "#dff6ff");
@@ -524,7 +528,7 @@ function makeup2(a, side) {     // on top of the eye
   if (t === "gems") for (i = 0; i < 4; i++) gem("round", w * .6 + i * 4.5, 12 + (i % 2) * 5 - i * 3.5, 2.5, c);
 }
 function cheeks(a) {
-  var t = a.blush, c = a.blushC, kid = a.age === "kid", y = 131, x = 41, i; if (t === "none") return;
+  var t = a.blush, c = a.blushC, kid = small(a), y = 131, x = 41, i; if (t === "none") return;
   if (t === "auto") { c = mix(a.skin, "#f0566a", .55); C.globalAlpha *= a.g === "m" ? (kid ? .55 : .25) : kid ? .75 : .5; soft(15, 11); C.globalAlpha /= a.g === "m" ? (kid ? .55 : .25) : kid ? .75 : .5; return; }
   function soft(rx, ry, dy, o) { both(function () { C.save(); C.translate(x, y + (dy || 0)); C.scale(1, ry / rx); C.fillStyle = rg(0, 0, rx, al(c, o || .7), al(c, 0)); C.beginPath(); C.arc(0, 0, rx, 0, 6.3); C.fill(); C.restore(); }); }
   if (t === "soft") soft(17, 12); if (t === "round") soft(14, 14, 0, .95); if (t === "high") { x = 47; soft(17, 9, -8, .85); } if (t === "sun") { soft(18, 10); C.fillStyle = rg(0, 126, 20, al(c, .6), al(c, 0)); C.fillRect(-22, 106, 44, 40); } if (t === "bold") soft(20, 15, 0, 1);
@@ -595,16 +599,16 @@ function beard(a) {
 function ears(a) { var s = a.skin; both(function () { sh("M64 92C70 82 83 84 82 102C81 118 74 130 65 126Z", s, { g: rg(66, 104, 22, dk(s, .16), s) }); line("M70 97C76 95 77 106 72 116", al(ln(s), .55), 1.9); }); }
 function face(a) {
   var s = a.skin, H = headD(a);
-  sh(H, s, { g: rg(-16, 70, 122, lt(s, .13), dk(s, .16), 14), in: function () {
+  sh(H, s, { g: SOLID ? rg(0, 96, 118, mix(s, "#ff7a5a", .05), mix(s, "#d2553f", .12), 30) : rg(-16, 70, 122, lt(s, .13), dk(s, .16), 14), in: function () {
     var w = shd(mix(s, "#ff6a4a", .12), .42), l = mix(lt(s, .8), "#fff0dc", .5), b = .14 + .2 * lum(s);
-    glow(62, 118, 40, 74, w, .34); glow(-70, 124, 26, 60, w, .2); glow(4, 184, 62, 32, w, .42); glow(-14, 44, 46, 34, l, b * 1.5); glow(-37, 121, 21, 15, l, b); glow(35, 121, 19, 14, l, b * .8); glow(-2, 168, 15, 8, l, b);
+    if (!SOLID) { glow(62, 118, 40, 74, w, .34); glow(-70, 124, 26, 60, w, .2); glow(4, 184, 62, 32, w, .42); glow(-14, 44, 46, 34, l, b * 1.5); } else b *= .5; glow(-37, 121, 21, 15, l, b); glow(35, 121, 19, 14, l, b * .8); glow(-2, 168, 15, 8, l, b);
     both(function () { glow(EX, EY - 6, 30, 21, w, .2); });                                    // the eyes sit a little deeper
   } });
 }
 function features(a) {
   cheeks(a); if (a.mark !== "cat" && a.mark !== "bunny" && a.mark !== "tiger" && a.mark !== "clown" && a.mark !== "dog") marks(a);
   if (a.mark === "dog") { C.fillStyle = al(mix(a.skin, "#7a4a26", .8), .9); C.beginPath(); C.ellipse(32, 100, 28, 27, 0, 0, 6.3); C.fill(); }
-  [1, -1].forEach(function (d) { C.save(); C.translate(d * EX, EY + (a.age === "kid" ? 3 : 0)); if (d < 0) C.scale(-1, 1); makeup(a, d); drawEye(a, d); makeup2(a, d); C.restore(); C.save(); C.translate(d * (EX + 1), 70 + (a.age === "kid" ? 2 : 0)); if (d < 0) C.scale(-1, 1); brow(a, d); C.restore(); });
+  [1, -1].forEach(function (d) { C.save(); C.translate(d * EX, EY + (a.age === "baby" ? 8 : small(a) ? 3 : 0)); if (d < 0) C.scale(-1, 1); makeup(a, d); drawEye(a, d); makeup2(a, d); C.restore(); C.save(); C.translate(d * (EX + 1), 70 + (a.age === "baby" ? 6 : small(a) ? 2 : 0)); if (d < 0) C.scale(-1, 1); brow(a, d); C.restore(); });
   nose(a); mouth(a); beard(a);
   if (a.mark === "cat" || a.mark === "bunny" || a.mark === "tiger" || a.mark === "clown" || a.mark === "dog") { marks(a); if (a.mark === "bunny") mouth(a); }
 }
@@ -633,7 +637,7 @@ function smooth(p, open) {      // round curve through points (closed unless ope
 }
 /* f: hairline \u00b7 v: extra volume \u00b7 L: how far the side locks fall \u00b7 w: wave \u00b7 back: what hangs behind \u00b7 over: drawn last, in front of the clothes */
 var HAIR = {
-  buzz: { f: "slick", buzz: 1 }, long: { f: "centre", v: 5, L: 330, back: ["fall", 345, 84, 0] }, wavy: { f: "side", v: 8, L: 325, w: 5, back: ["fall", 345, 92, 6] }, curly: { f: "side", v: 12, L: 290, curl: 1, back: ["cloud", 285, 92] },
+  buzz: { f: "slick", buzz: 1 }, wisp: { f: "slick", buzz: 1, thin: 0, wisp: 1, top: "tuft" }, long: { f: "centre", v: 5, L: 330, back: ["fall", 345, 84, 0] }, wavy: { f: "side", v: 8, L: 325, w: 5, back: ["fall", 345, 92, 6] }, curly: { f: "side", v: 12, L: 290, curl: 1, back: ["cloud", 285, 92] },
   bob: { f: "straight", v: 7, L: 176, bob: 1, back: ["fall", 178, 82, 0] }, wavybob: { f: "side", v: 9, L: 186, w: 4, bob: 1, back: ["fall", 188, 88, 5] }, curlybob: { f: "curlyf", v: 10, L: 168, curl: 1, back: ["cloud", 172, 88] }, shoulder: { f: "centre", v: 6, L: 222, back: ["fall", 226, 82, 2] },
   pixie: { f: "side", v: 6, L: 112, bob: 1, tips: 1 }, pony: { f: "slick", v: 3, back: ["pony", 0] }, lowpony: { f: "centre", v: 4, L: 118, back: ["low", 0] }, sidepony: { f: "side", v: 4, L: 118, over: "sidepony" },
   pigtails: { f: "centre", v: 4, L: 112, back: ["pig", 0] }, curlypig: { f: "slick", v: 3, back: ["puffs", 0] }, bun: { f: "slick", v: 3, back: ["bun", 0] }, messybun: { f: "curtain", v: 5, L: 140, thin: 1, back: ["messy", 0] }, spacebuns: { f: "centre", v: 4, L: 116, back: ["space", 0] }, lowbun: { f: "centre", v: 4, L: 114, back: ["lowbun", 0] },
@@ -654,9 +658,15 @@ var PARTX = { side: -22, emo: -34, sidem: -34, part: -36, straight: 0 };
 function hairOf(a) { var s = HAIR[a.hair]; if (!s) return null; s = Object.assign({}, s); if (a.fringe !== "auto" && s.f !== "thin") s.f = a.fringe === "none" ? (s.L > 100 && !s.m ? "centre" : "slick") : a.fringe; return s; }
 function hatHides(a) { return { hijab: 2, turban: 2, space: 1, dino: 1, beanie: 1, pom: 1, cap: 1, back: 1, bucket: 1, sun: 1, cowboy: 1, top: 1, fedora: 1, santa: 1, witch: 1, pirate: 1, hard: 1, helmet: 1, chef: 1, viking: 1, grad: 1, beret: 1 }[a.hat] || 0; }
 function hgrad(a, y1) { var c = a.hairC, e = a.hairC2 === a.hairC ? dk(c, .16) : a.hairC2, g = C.createLinearGradient(0, -10, 0, y1); g.addColorStop(0, lt(c, .05)); g.addColorStop(a.hairC2 === c ? .5 : .42, c); g.addColorStop(1, e); return g; }
-function strands(c, list, w) { list.forEach(function (d, i) { line(d, al(i % 3 ? dk(c, .42) : lt(c, .4), i % 3 ? .34 : .42), w || 2); }); }
+function SCALE_() { var T = C.getTransform && C.getTransform(); return T ? Math.sqrt(Math.abs(T.a * T.d - T.b * T.c)) : 0; }
+function strands(c, list, w) {
+  // fine hairs between two neighbouring lines, so that it reads as hair and not as a painted lid
+  if (SCALE_() > .7) for (var i = 0; i < list.length - 1; i++) for (var q = 1; q < 3; q++) { var a = parse(list[i]), b = list[i + q] && parse(list[i + q]); if (!b || a.length !== b.length || !a.every(function (z, k) { return z[0] === b[k][0]; })) continue; var far = 0; a.forEach(function (z, k) { for (var n = 1; n < z.length; n++) far = Math.max(far, Math.abs(z[n] - b[k][n])); }); if (far > 46) continue;
+    var m = Math.max(2, Math.round(far / 2.6)); for (var t = 1; t < m; t++) { var f = t / m, seed = (i * 31 + t * 17) % 7; C.beginPath(); a.forEach(function (z, k) { var y = b[k], v = z.map(function (n, h) { return h ? n + (y[h] - n) * f : n; }); if (v[0] === "M") C.moveTo(v[1], v[2]); else if (v[0] === "C") C.bezierCurveTo(v[1], v[2], v[3], v[4], v[5], v[6]); else if (v[0] === "Q") C.quadraticCurveTo(v[1], v[2], v[3], v[4]); else if (v[0] === "L") C.lineTo(v[1], v[2]); }); C.strokeStyle = al(seed % 2 ? shd(c, .4) : lt(c, .4), .16 + seed * .025); C.lineWidth = .8 + (seed % 3) * .35; C.lineCap = "round"; C.stroke(); }
+    break; }
+  if (SOLID) w = 1.2; list.forEach(function (d, i) { line(d, al(i % 3 ? dk(c, .42) : lt(c, .4), i % 3 ? .34 : .42), w || 2); }); }
 function outer(v, y) { return "C" + [-68 - v, y - 40, -70 - v, 40, -52 - v * .7, 14 - v * .5].join(" ") + "C" + [-38 - v * .4, -8 - v, -18, -12 - v, 0, -12 - v].join(" ") + "C" + [18, -12 - v, 38 + v * .4, -8 - v, 52 + v * .7, 14 - v * .5].join(" ") + "C" + [70 + v, 40, 68 + v, y - 40, 63, 98].join(" "); }
-function shine(v, c) {      // gloss: a broad soft light on the upper left and a curved band of light, broken into locks
+function shine(v, c) { if (SOLID) return;      // gloss: a broad soft light on the upper left and a curved band of light, broken into locks
   var l = lt(c, .6), k = .34 + .26 * lum(c), i; glow(-24, 10 - v * .5, 46, 30, l, k); glow(64 + v, 74, 24, 74, shd(c, .5), .45); glow(-74 - v, 96, 16, 60, shd(c, .5), .3);
   for (i = -8; i < 9; i++) { var x = i * 6.4 - 4, y = 16 - v * .5 + i * i * .42, h = 7 + ((i * 7 + 70) % 5) * 1.5; at(x, y, i * .085, 1, function () { glow(0, 0, 3.7, h, l, k * (i < 3 ? 1.05 : .6)); }); }
 }
@@ -696,10 +706,12 @@ function hairBack(a) {
   }
 }
 function both1(p, x, y) { p.push([x, y], [-x, y]); }
-function hairFront(a) {
+function hairFront(a, only) {      // only 1 = just the shaved hair painted on the skin, 2 = everything but that (10-solid.js)
   var s = hairOf(a), c = a.hairC, i, hid = hatHides(a); if (!s || hid > 1) return; var v = hid ? Math.min(2, s.v || 0) : s.v || 0, f = LINE[s.f] || LINE.slick, px = PARTX[s.f] || 0;
-  if (s.buzz || s.fade) { clip(headD(a), function () { P("M63 98" + LINE.slick + "L-90 98L-90 -20L90 -20L90 98Z"); C.fillStyle = al(c, s.fade ? .5 : .72); C.fill(); if (s.wav) for (i = 0; i < 5; i++) line("M-60 " + (12 + i * 11) + "Q-45 " + (4 + i * 11) + " -30 " + (10 + i * 7) + "T".replace("T", "Q") + "-15 " + (14 + i * 5) + " 0 " + (6 + i * 5) + "Q15 " + (14 + i * 5) + " 30 " + (10 + i * 7) + "Q45 " + (4 + i * 11) + " 60 " + (12 + i * 11), al(dk(c, .5), .6), 2); }); line("M63 98" + LINE.slick, al(dk(c, .3), .35), 1.6); if (!s.top || hid) return; }
-  if (s.fade) return tops(a, s, hid);
+  if (only === 1 && !(s.buzz || s.fade)) return;
+  if (only === 2 && s.buzz && !s.wisp) return;
+  if ((s.buzz || s.fade) && only !== 2) { clip(headD(a), function () { P("M63 98" + LINE.slick + "L-90 98L-90 -20L90 -20L90 98Z"); C.fillStyle = al(c, s.wisp ? .3 : s.fade ? .5 : .72); C.fill(); if (s.wav) for (i = 0; i < 5; i++) line("M-60 " + (12 + i * 11) + "Q-45 " + (4 + i * 11) + " -30 " + (10 + i * 7) + "T".replace("T", "Q") + "-15 " + (14 + i * 5) + " 0 " + (6 + i * 5) + "Q15 " + (14 + i * 5) + " 30 " + (10 + i * 7) + "Q45 " + (4 + i * 11) + " 60 " + (12 + i * 11), al(dk(c, .5), .6), 2); }); line("M63 98" + LINE.slick, al(dk(c, .3), .35), 1.6); if (!s.top || hid || only === 1) return; }
+  if (s.fade || s.wisp) return tops(a, s, hid);
   if (s.f === "thin") { both(function () { sh("M61 100C62 82 62 66 57 46C70 44 80 62 77 88C76 98 70 108 66 106Q62 104 61 100Z", c, { w: 2, g: hgrad(a, 110) }); }); for (i = -4; i < 5; i++) line("M" + i * 9 + " " + (3 + i * i * .7) + "Q" + (i * 9 + 6) + " " + (-9 + i * i * .5) + " " + (i * 9 + 13) + " " + (1 + i * i * .8), al(c, .75), 1.8); return; }
   if (s.top && !hid) tops(a, s, 0, 1);
   if (s.f === "cloudf") { var cc = []; for (i = 0; i <= 10; i++) { var g = Math.PI + Math.PI * i / 10; cc.push([Math.cos(g) * 62, 76 + Math.sin(g) * 56]); } for (i = 0; i <= 8; i++) { g = Math.PI + Math.PI * i / 8; cc.unshift([Math.cos(g) * 58, 48 + Math.sin(g) * 52]); } cloud(cc, 16, a, 180); return; }
@@ -736,6 +748,7 @@ function hairFront(a) {
 function tops(a, s, hid, under) {
   var c = a.hairC, i, p; if (hid) return;
   switch (s.top) {
+    case "tuft": [[0, 0], [-9, 3], [8, 3]].forEach(function (q, i) { sh("M" + (-7 + q[0]) + " " + (10 + q[1]) + "C" + (-10 + q[0]) + " -10 " + (2 + q[0]) + " " + (-26 + q[1]) + " " + (15 + q[0]) + " " + (-20 + i * 3) + "C" + (22 + q[0]) + " -14 " + (15 + q[0]) + " -6 " + (9 + q[0]) + " -10C" + (3 + q[0]) + " -10 " + (3 + q[0]) + " 2 " + (6 + q[0]) + " " + (10 + q[1]) + "Z", c, { g: vg(-26, 12, lt(c, .12), c) }); }); break;
     case "quiff": sh("M-50 34C-64 8 -44 -18 -14 -24C16 -36 52 -26 56 4C58 18 54 28 48 34C30 22 -20 20 -50 34Z", c, { g: hgrad(a, 60), in: function () { strands(c, [0, 1, 2, 3, 4, 5].map(function (i) { return "M" + (-42 + i * 15) + " 30C" + (-50 + i * 17) + " 0 " + (-20 + i * 14) + " -20 " + (4 + i * 11) + " -30"; })); } }); break;
     case "sweep": sh("M-56 40C-66 10 -42 -14 -10 -18C30 -24 66 -10 64 30C62 44 58 48 54 52C40 34 0 26 -56 40Z", c, { g: hgrad(a, 60), in: function () { strands(c, [0, 1, 2, 3, 4, 5, 6].map(function (i) { return "M-52 " + (36 - i * 7) + "C-20 " + (6 - i * 5) + " 30 " + (4 - i * 4) + " 62 " + (44 - i * 9); })); shine(0, c); } }); break;
     case "spikes": p = "M-66 60"; [[-84, 22], [-56, 22], [-66, -14], [-38, 0], [-36, -34], [-14, -10], [2, -42], [14, -12], [38, -34], [40, -1], [68, -14], [57, 22], [84, 24], [66, 60]].forEach(function (q) { p += "L" + q[0] + " " + q[1]; }); sh(p + "Q0 10 -66 60Z", c, { g: hgrad(a, 60) }); break;
@@ -781,7 +794,7 @@ function garment(a, M, t, c, c2, p, o) {
   if (arms.length && sc === c) both(function (d) { line("M" + (M.ch + (t.e || 0)) + " 264Q" + (M.ch + (t.e || 0) - 1) + " 246 " + (M.sh + 1) + " 232", al(ln(c), .75), 2); });
   details(a, M, t, c, c2, arms, o); return arms;
 }
-function folds(M, t, c) { var w = M.wa + (t.e || 0) + (t.fit || 0), l = al(dk(c, .5), .3); both(function () { line("M" + (w - 1) + " 318Q" + (w - 14) + " 326 " + (w - 22) + " 324", l, 2.2); line("M" + (w + 1) + " 336Q" + (w - 10) + " 344 " + (w - 24) + " 346", l, 1.8); }); C.fillStyle = al("#ffffff", .1); P("M-26 236C-34 270 -30 330 -20 380L-4 380C-14 330 -14 270 -8 236Z"); C.fill(); }
+function folds(M, t, c) { var w = M.wa + (t.e || 0) + (t.fit || 0), l = al(dk(c, .5), .3); both(function () { line("M" + (w - 1) + " 318Q" + (w - 14) + " 326 " + (w - 22) + " 324", l, 2.2); line("M" + (w + 1) + " 336Q" + (w - 10) + " 344 " + (w - 24) + " 346", l, 1.8); }); if (SOLID) return; C.fillStyle = al("#ffffff", .1); P("M-26 236C-34 270 -30 330 -20 380L-4 380C-14 330 -14 270 -8 236Z"); C.fill(); }
 function details(a, M, t, c, c2, arms, o) {
   var d = " " + (t.d || "") + " ", l = ln(c), h = t.hem, w = M.wa + (t.e || 0) + (t.fit || 0), hp = M.hp + (t.e || 0), i; function has(k) { return d.indexOf(" " + k + " ") >= 0; }
   var neckL = { crew: "M-21 197C-19 206 -11 211 0 211C11 211 19 206 21 197", v: "M-21 198C-18 214 -6 232 0 240C6 232 18 214 21 198", scoop: "M-32 201C-30 218 -19 231 0 231C19 231 30 218 32 201", tank: "M-26 201C-24 218 -15 230 0 230C15 230 24 218 26 201", square: "M-32 201L-29 226L29 226L32 201", wide: "M-42 203C-34 212 -20 216 0 216C20 216 34 212 42 203" }[t.n];
@@ -1238,7 +1251,7 @@ function wrists(a, M) {
   });
 }
 /* ---------- things in the hands ---------- */
-var UPR = { phone: 1, balloon: 1, wand: 1, sword: 1, mic: 1, ice: 1, lolly: 1, umbrella: 1, trophy: 1, cam: 1, tablet: 1, game: 1, paint: 1, flag: 1, pizza: 1, flowers: 1, teddy: 1, popcorn: 1, kite: 1, book: 1, laptop: 1 };
+var UPR = { phone: 1, balloon: 1, wand: 1, sword: 1, mic: 1, ice: 1, lolly: 1, umbrella: 1, trophy: 1, cam: 1, tablet: 1, game: 1, paint: 1, flag: 1, pizza: 1, flowers: 1, teddy: 1, popcorn: 1, kite: 1, book: 1, laptop: 1, rattle: 1 };
 function grips(a) { var g = [false, false], k = BAGK[a.bag]; if (k === "hand") g[0] = true; if (a.bottle !== "none") g[1] = true; if (UPR[a.extra] || /shield|bat|racket|cane|crutch|guitar/.test(a.extra)) { if (g[1]) g[0] = true; else g[1] = true; } return g; }
 function heldThings(a, M) {
   var i, k = BAGK[a.bag], c = a.extraC, t = a.extra, clickAt = null;
@@ -1259,6 +1272,7 @@ function heldThings(a, M) {
       case "wand": line("M0 30L" + sd * 10 + " -48", "#7a4a8a", 8); line("M0 30L" + sd * 10 + " -48", "#e5dbff", 4.6); sh(starD(sd * 12, -62, 20), "#ffd43b", {}); for (i = 0; i < 4; i++) fill(starD(sd * (34 + i * 7), -80 + i * 17, 5, 4, .25), c); break; case "sword": line("M0 4L" + sd * 16 + " -118", "#495057", 14); line("M0 4L" + sd * 16 + " -118", "#e9ecef", 9.6); sh("R-20 -10 40 9 4", c, {}); line("M0 0L-2 22", ln(c), 10); line("M0 0L-2 22", c, 6); break;
       case "mic": at(0, -6, sd * .3, 1, function () { sh("R-6 -8 12 46 4", c, { w: 2 }); sh("E0 -20 12 13", "#868e96", { in: function () { for (i = -14; i < 16; i += 5) line("M" + i + " -36L" + (i + 10) + " -4M" + i + " -4L" + (i + 10) + " -36", al("#343a40", .5), 1.2); } }); }); break; case "ice": cone(0, -26, 1.05, c); break; case "lolly": line("M0 24L0 -28", "#adb5bd", 6); line("M0 24L0 -28", "#ffffff", 3.4); sh("E0 -44 21 21", c, {}); line("M0 -44C8 -50 10 -38 0 -36C-14 -34 -14 -56 2 -58C18 -58 20 -34 6 -28", "#ffffff", 4); break;
       case "umbrella": line("M0 24L" + sd * 6 + " -170", "#495057", 5); at(sd * 6, -166, 0, 1, function () { sh("M-104 6C-96 -76 96 -76 104 6C84 -8 66 -8 52 6C36 -8 16 -8 0 6C-16 -8 -36 -8 -52 6C-66 -8 -84 -8 -104 6Z", c, {}); line("M0 -56C-34 -40 -50 -16 -52 6M0 -56C34 -40 50 -16 52 6M0 -56L0 6", al(ln(c), .6), 2.4); }); break;
+      case "rattle": line("M0 26L0 -20", "#ffffff", 7); sh("E0 24 8 8", c, { w: 1.8 }); sh("E0 -36 20 20", c, { in: function () { C.fillStyle = al("#ffffff", .8); C.fillRect(-30, -40, 60, 8); [-12, 0, 12].forEach(function (x) { fill(starD(x, -26, 4), "#ffe066"); }); } }); break;
       case "teddy": teddy(0, -6, 1.1, c === "#ff5d8f" ? "#c98d52" : c); break; case "trophy": at(0, -14, 0, 1, function () { both(function () { line("M16 -30C36 -34 34 -4 12 -4", "#c98f00", 6); }); sh("M-19 -38L19 -38C19 -8 10 0 0 2C-10 0 -19 -8 -19 -38Z", "#ffd43b", { g: hg(-19, 19, "#ffd43b", .25) }); sh("R-4 0 8 12 1", "#e6a817", { w: 2 }); sh("R-14 11 28 10 3", "#7a4a24", { w: 2 }); fill(starD(0, -20, 9), "#fff"); }); break; case "cam": sh("R-26 -24 52 36 7", c, {}); sh("R-12 -31 24 9 3", dk(c, .2), { w: 2 }); sh("E0 -6 13 13", "#343a40", {}); fill("E0 -6 8 8", "#4dabf7"); fill("E-3 -9 2.6 2.6", "#fff"); break;
       case "game": sh("M-32 -14C-20 -22 20 -22 32 -14C42 4 36 20 26 18C18 14 14 6 0 6C-14 6 -18 14 -26 18C-36 20 -42 4 -32 -14Z", c, {}); line("M-22 -8L-22 2M-27 -3L-17 -3", "#ffffff", 4); fill("E18 -8 3 3E24 -2 3 3E12 -2 3 3", "#ffffff"); break; case "paint": line("M0 26L" + sd * 6 + " -30", "#7a4a24", 6); sh("M" + (sd * 6 - 5) + " -28L" + (sd * 6 + 5) + " -28L" + (sd * 7 + 2) + " -52Z", c, { w: 2 }); break; case "flag": line("M0 40L0 -120", "#868e96", 6); sh("M2 -118C24 -130 40 -106 66 -118L66 -74C40 -62 24 -86 2 -74Z".replace(/(-?\d+) (-?\d+)/g, function (m, x, y) { return sd * x + " " + y; }), c, {}); break;
       case "pizza": slice(0, -16, 1.1); break; case "flowers": sh("M-14 -8L14 -8L5 34L-5 34Z", "#ffe8cc", { w: 2 }); [[-16, -22], [0, -30], [16, -22], [-8, -12], [9, -12]].forEach(function (p, j) { flower(p[0], p[1], 13, j % 2 ? c : lt(c, .5), "#ffd43b"); }); break; case "popcorn": sh("M-20 -20L20 -20L14 26L-14 26Z", "#ffffff", { in: function () { [-14, 0, 14].forEach(function (x) { line("M" + x + " -26L" + x * .7 + " 30", "#e03131", 6); }); } }); [[-14, -24], [-4, -30], [7, -29], [16, -23], [1, -22]].forEach(function (p) { sh("E" + p[0] + " " + p[1] + " 7.4 7", "#fff3bf", { w: 1.8 }); }); break; case "kite": line("M0 0Q" + sd * 40 + " -80 " + sd * 60 + " -190", "#868e96", 2.2); at(sd * 62, -230, sd * .3, 1, function () { sh("M0 -44L32 0L0 50L-32 0Z", c, {}); fill("M0 -44L32 0L0 0ZM0 0L0 50L-32 0Z", lt(c, .45)); line("M0 50Q-14 66 0 82Q14 96 0 112", ln(c), 2.6); [66, 88].forEach(function (y, j) { bowT(j ? 6 : -6, y, 7, RB[j * 3]); }); }); break;
@@ -1358,16 +1372,16 @@ var K = { P: P, fill: fill, line: line, sh: sh, uni: uni, clip: clip, at: at, bo
 /* ---------- the whole doll ---------- */
 var SIT = .66;       // in the wheelchair the legs are drawn shorter from y = 400 down, as seen from the front
 function doll(a, o) { layer([-330, -190, 330, 800], function () { doll1(a, o); }); }
-function doll1(a, o) {
-  var M = metrics(a), sit = a.extra === "wheel"; M.grip = grips(a);
-  C.save(); LW = LW0; if (sit && !o.still) C.translate(0, 316 * (1 - SIT) * M.ky);
-  function lower() { if (!sit) return skinBody(a, M), dress(a, M); var w = M.sh + 1;
+function lowerBody(a, M, sit) { if (!sit) return skinBody(a, M), dress(a, M); var w = M.sh + 1;
     C.save(); C.beginPath(); C.rect(-300, -200, 600, 604); C.clip(); skinBody(a, M); dress(a, M); C.restore();
     C.save(); C.translate(0, 400); C.scale(1, SIT); C.translate(0, -400); C.save(); C.beginPath(); C.rect(-w, 406, 2 * w, 400); C.clip(); skinBody(a, M); C.restore(); C.beginPath(); C.rect(-300, 400, 600, 400); C.clip(); noArms = true; dress(a, M); noArms = false; C.restore();
     C.save(); C.beginPath(); C.rect(-300, 400, 300 - w, 90); C.rect(w, 400, 300 - w, 90); C.clip(); skinArms(a, M); C.restore(); }
+function doll1(a, o) {
+  var M = metrics(a), sit = a.extra === "wheel"; M.grip = grips(a);
+  C.save(); LW = LW0; if (sit && !o.still) C.translate(0, 316 * (1 - SIT) * M.ky);
   function body(fn) { C.save(); C.translate(0, 178); C.scale(M.kx, M.ky); C.translate(0, -178); var k = LW; LW = LW0 / Math.sqrt(M.kx * M.ky); fn(); LW = k; C.restore(); }
   body(function () { behind(a, M); }); hatBack(a); hairBack(a);
-  body(function () { bagBack(a, M); lower(); });
+  body(function () { bagBack(a, M); lowerBody(a, M, sit); });
   ears(a); face(a); features(a); earrings(a); if (!spectacles.under) spectacles(a); hairFront(a); 
   body(function () { neckwear(a, M, 1); }); hairOver(a); hat(a); face3(a);
   body(function () { heldThings(a, M); });
@@ -1382,9 +1396,9 @@ function draw(ctx, av, x, y, size, o) {
   try {
     ctx.translate(x, y); if (o.round) { ctx.beginPath(); ctx.arc(size / 2, size / 2, size / 2, 0, 6.2832); ctx.clip(); } else if (f || o.bg) { ctx.beginPath(); ctx.rect(0, 0, size, size); ctx.clip(); }
     if (o.bg) backdrop(a, size, o.bg === true ? null : o.bg);
-    var V = view(a, o); ctx.scale(size / V.s, size / V.s); ctx.translate(-V.x, -V.y); if (f) o = { still: 1 };
+    var V = view(a, o); ctx.scale(size / V.s, size / V.s); ctx.translate(-V.x, -V.y); if (f) o = { still: 1, crop: o.crop, flat: o.flat, yaw: o.yaw, pitch: o.pitch };
     if (o.pet && !f && a.pet !== "none") C.save(), C.translate(V.px, V.floor), pet3(a), C.restore();
-    doll(a, o);
+    if (o.flat || !solidInto(a, f ? { still: 1, crop: o.crop } : o, f ? V : { x: V.x, y: V.y, s: V.s }, V.s, o.yaw, o.pitch)) doll(a, o);
   } finally { ctx.restore(); C = keep; }
 }
 function view(a, o) {      // the square of doll units that is shown
@@ -1417,7 +1431,139 @@ function part(ctx, av, key, x, y, size) {
 }
 var API = { version: 1, KEY: KEY, options: O, fields: F, jerseys: JER, sports: SPORT, defaults: function () { return norm({}); }, normalize: norm, cleanName: cleanName, encode: encode, decode: decode, current: current, list: list, useCode: useCode, store: store, putStore: put,
   backdrop: function (ctx, av, size) { var k = C; C = ctx; ctx.save(); ctx.beginPath(); ctx.rect(0, 0, size, size); ctx.clip(); try { backdrop(norm(av), size, null); } finally { ctx.restore(); C = k; } },
-  draw: draw, part: part, view: view, metrics: metrics, gem: function (ctx, t, x, y, r, c) { var k = C; C = ctx; gem(t, x, y, r, c); C = k; }, scene: function (ctx, fn) { var k = C; C = ctx; ctx.save(); LW = LW0; try { fn(K); } finally { ctx.restore(); C = k; } }, util: { mix: mix, dk: dk, lt: lt, al: al, lum: lum } };
+  draw: draw, part: part, view: view, metrics: metrics, topOf: function (a) { return topOf(norm(a)); }, gem: function (ctx, t, x, y, r, c) { var k = C; C = ctx; gem(t, x, y, r, c); C = k; }, scene: function (ctx, fn) { var k = C; C = ctx; ctx.save(); LW = LW0; try { fn(K); } finally { ctx.restore(); C = k; } }, util: { mix: mix, dk: dk, lt: lt, al: al, lum: lum } };
+
+/* ---------- the solid person (2026-12-26): the drawing becomes a real rounded shape, lit by real lights, that can turn ----------
+   The doll is drawn in six sheets (behind, body, head, glasses, hair + hat, things in the hands). Every sheet gets a height for each spot: the
+   head is an egg with a nose, everything else is blown up like a balloon from its own outline (Poisson). WebGL then draws the sheets as curved
+   surfaces, one over the other. Without WebGL (or for tiny pictures) the flat drawing of 09-api.js is used, so nothing depends on this file. */
+var SOLID = 0, GLX = null, GLBAD = 0, KEPT3 = [], SHEETS = ["behind", "skull", "body", "head", "spec", "front", "held"];
+function sheetDraw(a, o, M, k) {      // one sheet of the doll, in doll units
+  var sit = a.extra === "wheel"; C.save(); LW = LW0; if (sit && !o.still) C.translate(0, 316 * (1 - SIT) * M.ky);
+  function body(fn) { C.save(); C.translate(0, 178); C.scale(M.kx, M.ky); C.translate(0, -178); var q = LW; LW = LW0 / Math.sqrt(M.kx * M.ky); fn(); LW = q; C.restore(); }
+  if (k === "behind") { body(function () { behind(a, M); }); hatBack(a); hairBack(a); body(function () { bagBack(a, M); }); }
+  if (k === "body") body(function () { lowerBody(a, M, sit); });
+  if (k === "skull") { var hs = hairOf(a), hc = hs && !hs.thin ? a.hairC : a.skin; fill("M-74 84C-74 28 -46 -3 0 -3C46 -3 74 28 74 84C74 112 60 140 38 154C16 162 -16 162 -38 154C-60 140 -74 112 -74 84Z", hc); }
+  if (k === "head") { ears(a); face(a); features(a); hairFront(a, 1); earrings(a); }
+  if (k === "spec") { if (!spectacles.under) spectacles(a); }
+  if (k === "front") { hairFront(a, 2); body(function () { neckwear(a, M, 1); }); hairOver(a); hat(a); }
+  if (k === "held") { body(function () { heldThings(a, M); }); gemsOn(a, M); }
+  C.restore();
+}
+/* blow a shape up: solve "every cell is the mean of its neighbours plus a bit" inside the outline; the root of that is a sphere for a disc and a pipe for a strip */
+function inflate(al8, w, h, cell) {
+  var n = w * h, u = new Float32Array(n), i, x, y, it, f = cell * cell, on = new Uint8Array(n); for (i = 0; i < n; i++) on[i] = al8[i] > 110 ? 1 : 0;
+  for (it = 0; it < 90; it++) for (var c = 0; c < 2; c++) for (y = 1; y < h - 1; y++) for (x = 1 + ((y + c) & 1); x < w - 1; x += 2) { i = y * w + x; if (on[i]) { var v = (u[i - 1] + u[i + 1] + u[i - w] + u[i + w] + 4 * f) * .25; u[i] += 1.86 * (v - u[i]); if (u[i] < 0) u[i] = 0; } }
+  for (i = 0; i < n; i++) u[i] = Math.sqrt(u[i]) * .78; return u;
+}
+function soften(u, w, h, n) { var t = new Float32Array(u.length), x, y, i; while (n--) { for (y = 0; y < h; y++) for (x = 0; x < w; x++) { i = y * w + x; t[i] = (u[y * w + Math.max(0, x - 1)] + 2 * u[i] + u[y * w + Math.min(w - 1, x + 1)]) / 4; } for (y = 0; y < h; y++) for (x = 0; x < w; x++) { i = y * w + x; u[i] = (t[Math.max(0, y - 1) * w + x] + 2 * t[i] + t[Math.min(h - 1, y + 1) * w + x]) / 4; } } return u; }
+/* The surface has to reach height b exactly at the outline: the cells just outside are pulled down (or, for the face, carried on: keep) so that
+   the soft edge of the picture does not fall off a cliff when it turns. */
+function spread(z, b, A, w, h, keep) { var on = new Uint8Array(z.length), i, x, y, t; for (i = 0; i < on.length; i++) on[i] = A[i] > 110 ? 1 : 0; for (t = 0; t < 3; t++) { var add = []; for (y = 1; y < h - 1; y++) for (x = 1; x < w - 1; x++) { i = y * w + x; if (on[i]) continue; var s = 0, n = 0; [i - 1, i + 1, i - w, i + w, i - w - 1, i - w + 1, i + w - 1, i + w + 1].forEach(function (q) { if (!on[q]) return; n++; if (keep || t) { s += z[q]; return; } var f = Math.max(.35, Math.min(1, (A[q] - 100) / Math.max(1, A[q] - A[i]))); s += b[i] + (z[q] - b[i]) * (1 - 1 / f) * .6; }); if (n) add.push([i, s / n]); } add.forEach(function (q) { z[q[0]] = q[1]; on[q[0]] = 1; }); } }
+function eggZ(x, y, g) { var q = 1 - Math.pow(x / (70 + g), 2) - Math.pow((y - 86) / (y < 86 ? 88 + g : 96 + g), 2); return q > 0 ? Math.sqrt(q) * (64 + g) : 0; }
+function bumpZ(x, y, cx, cy, rx, ry, h) { var q = 1 - Math.pow((x - cx) / rx, 2) - Math.pow((y - cy) / ry, 2); return q > 0 ? q * q * (3 - 2 * q) * h : 0; }
+function faceZ(x, y, a) { var s = small(a) ? .75 : 1, ax = Math.abs(x); return eggZ(x, y, a.age === "baby" ? 8 : small(a) ? 4 : 2) + bumpZ(x, y, 0, 126, 13, 34, 11 * s) + bumpZ(x, y, 0, 131, 15, 11, 7 * s) + bumpZ(ax, y, 37, 134, 24, 24, 6) + bumpZ(x, y, 0, 155, 24, 13, 4.5) + bumpZ(x, y, 0, 172, 20, 13, 5) + bumpZ(ax, y, 30, 72, 30, 15, 4) - bumpZ(ax, y, 31, 104, 27, 19, 6); }
+var VS = "attribute vec3 p;attribute vec3 n;attribute vec3 t;uniform vec4 v;uniform vec4 r;uniform float m;varying vec2 u;varying vec3 N;varying float A;varying vec3 T;varying vec2 q;" +
+  "void main(){vec3 a=vec3(p.xy,m>0.?p.z:t.z*2.-p.z+9.);vec3 b=vec3(n.xy,m>0.?n.z:-.12*n.z);q=p.xy;u=t.xy;A=1.;" +
+  "vec3 c=vec3(a.x,a.y-r.w,a.z);c=vec3(c.x*r.x+c.z*r.y,c.y,-c.x*r.y+c.z*r.x);b=vec3(b.x*r.x+b.z*r.y,b.y,-b.x*r.y+b.z*r.x);float s=sin(r.z),o=cos(r.z);c=vec3(c.x,c.y*o+c.z*s,-c.y*s+c.z*o);b=vec3(b.x,b.y*o+b.z*s,-b.y*s+b.z*o);" +
+  "vec3 k=vec3(0.,1.,0.);k=vec3(k.x,k.y*o,-k.y*s);T=k;float w=1.-c.z/2600.;N=b;gl_Position=vec4((c.x-v.x)*v.z,-(c.y+r.w-v.y)*v.w,-c.z/900.*w,w);}";
+var FS = "precision mediump float;uniform sampler2D S;uniform sampler2D O;uniform vec3 g;varying vec2 u;varying vec3 N;varying vec3 T;varying vec2 q;" +
+  "float f(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}" +
+  "void main(){vec4 c=texture2D(S,u);if(c.a<.01)discard;vec3 k=c.rgb/c.a;vec4 e=texture2D(O,u);vec3 n=normalize(N);n.y=-n.y;" +
+  "vec3 L=normalize(vec3(-.40,.42,.95)),F=normalize(vec3(.8,.05,.55)),V=vec3(0.,0.,1.),H=normalize(L+V);" +
+  "float d=dot(n,L),w=clamp((d+.3)/1.3,0.,1.);w=w*w*(3.-2.*w);float l=max(dot(n,F),0.),up=n.y*.5+.5;" +
+  "vec3 I=mix(vec3(.545,.47,.48),vec3(.58,.58,.62),up)+vec3(.50,.485,.45)*w+vec3(.06,.07,.10)*l;I*=mix(vec3(.62,.45,.47),vec3(1.),e.r);" +
+  "vec3 o=k*I;float z=max(dot(n,H),0.);" +
+  "if(g.x>.5){vec3 t=normalize(T-n*dot(T,n));float x=dot(t,H),y=sqrt(max(0.,1.-x*x));float s=.8+.4*f(vec2(floor(q.x*.9),3.)),b=dot(k,vec3(.3,.59,.11));o+=(k*.8+.2)*(pow(y,60.)*.34*s+pow(y,12.)*.08)*(1.-.62*b)*smoothstep(-.1,.6,d)*e.r;}" +
+  "else o+=vec3(1.,.97,.92)*(pow(z,34.)*g.y+pow(z,6.)*g.y*.35)*e.r;" +
+  "float r=pow(1.-clamp(n.z,0.,1.),2.6)*smoothstep(-.05,.3,n.z);o+=(k*.55+vec3(.18,.17,.24))*r*.36*(up*.8+.2);" +
+  "gl_FragColor=vec4(clamp(o,0.,1.)*c.a,c.a);}";
+function glStart() {
+  if (GLX || GLBAD) return GLX; if (typeof document === "undefined") { GLBAD = 1; return null; }
+  try {
+    var c = document.createElement("canvas"), g = c.getContext("webgl", { alpha: true, antialias: true, premultipliedAlpha: true, preserveDrawingBuffer: true, stencil: false }); if (!g) throw 0;
+    function s(t, x) { var q = g.createShader(t); g.shaderSource(q, x); g.compileShader(q); if (!g.getShaderParameter(q, g.COMPILE_STATUS)) throw new Error(g.getShaderInfoLog(q)); return q; }
+    var p = g.createProgram(); g.attachShader(p, s(g.VERTEX_SHADER, VS)); g.attachShader(p, s(g.FRAGMENT_SHADER, FS)); g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS)) throw new Error("link");
+    GLX = { c: c, g: g, p: p, max: Math.min(1536, g.getParameter(g.MAX_TEXTURE_SIZE)) }; ["p", "n", "t"].forEach(function (k) { GLX["a" + k] = g.getAttribLocation(p, k); }); ["v", "r", "m", "S", "O", "g"].forEach(function (k) { GLX["u" + k] = g.getUniformLocation(p, k); });
+    c.addEventListener("webglcontextlost", function (e) { e.preventDefault(); GLX = null; KEPT3 = []; GLBAD = 1; setTimeout(function () { GLBAD = 0; }, 1500); });
+  } catch (e) { GLBAD = 1; GLX = null; } return GLX;
+}
+/* the sheets of one person as surfaces on the graphics chip; kept for the last few people */
+function solidOf(a, o, px) {
+  var G = glStart(); if (!G) return null; var f = o.crop === "face" || o.crop === "bust", M = metrics(a), up = topOf(a), wide = !f && /^(balloon|kite|umbrella|wings|angel|butter|devil|sword|flag|cape|wheel)$/.test(a.extra);
+  var X0 = f ? -190 : wide ? -300 : -215, X1 = -X0, Y0 = Math.min(up, wide && a.extra !== "wheel" ? -170 : up) - 14, Y1 = f ? 345 : Math.max(M.toe, 0) + 22, k = Math.min(px, G.max / Math.max(X1 - X0, Y1 - Y0)), i, j;
+  k = [.3, .5, .8, 1.2, 1.7, 2.3, 3, 4, 5.5].filter(function (q) { return q >= k * .92; })[0] || k; k = Math.min(k, G.max / Math.max(X1 - X0, Y1 - Y0));
+  var key = JSON.stringify(a) + (f ? "f" : "b") + (o.still ? "s" : "") + k.toFixed(2); for (i = 0; i < KEPT3.length; i++) if (KEPT3[i].key === key) { var hit = KEPT3.splice(i, 1)[0]; KEPT3.unshift(hit); return hit; }
+  var g = G.g, w = Math.ceil((X1 - X0) * k), h = Math.ceil((Y1 - Y0) * k), cell = f ? 4 : 4.6, gw = Math.ceil((X1 - X0) / cell) + 1, gh = Math.ceil((Y1 - Y0) / cell) + 1, R = { key: key, s: [], M: M, a: a };
+  var keep = C, mg = M.grip; M.grip = grips(a); var shots = [], small0 = document.createElement("canvas"); small0.width = gw; small0.height = gh; var sx = small0.getContext("2d", { willReadFrequently: true });
+  SOLID = 1; try {
+    SHEETS.forEach(function (n) {
+      if (f && n === "held" && !a.gems.length || n === "spec" && a.glasses === "none") return; var c = document.createElement("canvas"); c.width = w; c.height = h; C = c.getContext("2d", { willReadFrequently: true }); C.setTransform(k, 0, 0, k, -X0 * k, -Y0 * k); LAYER = 1;
+      try { sheetDraw(a, o, M, n); } finally { LAYER = 0; } sx.globalCompositeOperation = "copy"; sx.imageSmoothingQuality = "high"; sx.drawImage(c, 0, 0, gw, gh); var d = sx.getImageData(0, 0, gw, gh).data, A8 = new Uint8Array(gw * gh), any = 0; for (i = 0; i < A8.length; i++) { A8[i] = d[i * 4 + 3]; if (A8[i] > 40) any = 1; } if (any) shots.push({ n: n, c: c, A: A8 });
+    });
+  } finally { SOLID = 0; C = keep; M.grip = mg; }
+  // heights
+  var bz = null, sheet = {}; shots.forEach(function (q) { sheet[q.n] = q; }); if (sheet.body) bz = soften(inflate(sheet.body.A, gw, gh, cell), gw, gh, 2);
+  shots.forEach(function (q) {
+    var z = new Float32Array(gw * gh), b = new Float32Array(gw * gh), u = q.n === "body" ? bz : soften(inflate(q.A, gw, gh, cell), gw, gh, 1), x, y, e; q.z = z; q.b = b;
+    for (j = 0; j < gh; j++) for (i = 0; i < gw; i++) {
+      e = j * gw + i; x = X0 + i * (X1 - X0) / (gw - 1); y = Y0 + j * (Y1 - Y0) / (gh - 1); var B = bz ? bz[e] : 0, foot = bumpZ(Math.abs(x), y, M.fx * M.kx, M.toe - 6, 34, 34, 26);
+      if (q.n === "body") z[e] = u[e] + (u[e] > 0 ? foot : 0);
+      else if (q.n === "behind") { b[e] = -26; z[e] = b[e] + u[e] * .75; }
+      else if (q.n === "skull") { b[e] = 8; z[e] = 8 + eggZ(x, y, a.age === "baby" ? 13 : 9); } else if (q.n === "head") { var E = faceZ(x, y, a); b[e] = 8; z[e] = E > 0 ? 8 + E : u[e] * .4; }
+      else if (q.n === "spec") { b[e] = z[e] = 22 + Math.max(24, eggZ(x * .8, 104, 0)); }
+      else if (q.n === "front") { var H1 = eggZ(x, y, a.age === "baby" ? 13 : 10), base = Math.max(H1 ? 8 + H1 : 0, y > 150 ? B * .8 + 6 : 0); var hd = Math.max(0, Math.min(1, (y - 120) / 50)); b[e] = 8 * (1 - hd) + (base + 2) * hd; z[e] = base + Math.min(20, u[e] * .42); }
+      else { b[e] = B * .6; z[e] = B + 10 + u[e] * .6; }
+    }
+    if (q.n === "front") soften(z, gw, gh, 1); spread(z, b, q.A, gw, gh, q.n === "head" || q.n === "front" || q.n === "spec" || q.n === "held" || q.n === "skull"); if (q.n === "front" || q.n === "body") soften(z, gw, gh, 1); if (q.n === "head") soften(z, gw, gh, 1);
+  });
+  // soft shadows a sheet throws on the ones under it, and the shade in the hollows: one small picture per sheet
+  shots.forEach(function (q, qi) {
+    var c = document.createElement("canvas"), sw = gw * 2, shh = gh * 2; c.width = sw; c.height = shh; var x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, sw, shh);
+    var kk = 2 / cell; for (j = qi + 1; j < shots.length; j++) { if (shots[j].n === "spec" || shots[j].n === "skull") continue; var far = q.n === "behind" ? 16 : q.n === "body" && shots[j].n === "head" ? 13 : 7; x.save(); x.shadowColor = "rgba(0,0,0," + (q.n === "behind" ? .8 : q.n === "head" ? .5 : .62) + ")"; x.shadowBlur = far * 1.5 * kk; x.shadowOffsetX = far * .4 * kk + 4000; x.shadowOffsetY = far * kk; x.drawImage(shots[j].c, -4000, 0, sw, shh); x.restore(); }
+    var bl = soften(Float32Array.from(q.z), gw, gh, 14), im = x.getImageData(0, 0, sw, shh), D = im.data; for (j = 0; j < shh; j++) for (i = 0; i < sw; i++) { var e = (j >> 1) * gw + (i >> 1), v = q.A[e] > 200 ? Math.max(0, Math.min(.5, (bl[e] - q.z[e]) / 26)) : 0, p = (j * sw + i) * 4; D[p] = D[p + 1] = D[p + 2] = D[p] * (1 - v); } x.putImageData(im, 0, 0); q.o = c;
+  });
+  // to the graphics chip
+  if (!G.ix || G.iw !== gw || G.ih !== gh) { var ix = new Uint16Array((gw - 1) * (gh - 1) * 6), t = 0; for (j = 0; j < gh - 1; j++) for (i = 0; i < gw - 1; i++) { var e0 = j * gw + i; ix[t++] = e0; ix[t++] = e0 + 1; ix[t++] = e0 + gw; ix[t++] = e0 + 1; ix[t++] = e0 + gw + 1; ix[t++] = e0 + gw; } R.ix = ix; }
+  R.ib = g.createBuffer(); g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, R.ib); g.bufferData(g.ELEMENT_ARRAY_BUFFER, R.ix, g.STATIC_DRAW); R.n = R.ix.length; R.ix = null;
+  function tex(c, big) { var t = g.createTexture(); g.bindTexture(g.TEXTURE_2D, t); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, c); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, g.LINEAR); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE); return t; }
+  var dx = (X1 - X0) / (gw - 1), dy = (Y1 - Y0) / (gh - 1); shots.forEach(function (q) {
+    var v = new Float32Array(gw * gh * 9), e = 0, z = q.z; for (j = 0; j < gh; j++) for (i = 0; i < gw; i++) {
+      var o0 = j * gw + i, l = i ? o0 - 1 : o0, r = i < gw - 1 ? o0 + 1 : o0, uu = j ? o0 - gw : o0, dd = j < gh - 1 ? o0 + gw : o0;
+      var nx = (z[l] - z[r]) / Math.max(dx, (r - l) * dx), ny = (z[uu] - z[dd]) / Math.max(dy, (dd - uu) / gw * dy), m = Math.hypot(nx, ny, 1.05);
+      v[e++] = X0 + i * dx; v[e++] = Y0 + j * dy; v[e++] = z[o0]; v[e++] = nx / m; v[e++] = ny / m; v[e++] = 1.05 / m; v[e++] = i / (gw - 1); v[e++] = j / (gh - 1); v[e++] = q.b[o0];
+    }
+    var vb = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, vb); g.bufferData(g.ARRAY_BUFFER, v, g.STATIC_DRAW); R.s.push({ n: q.n, vb: vb, t: tex(q.c), o: tex(q.o) }); R.px = (R.px || 0) + q.c.width * q.c.height; q.c.width = q.o.width = 0;
+  });
+  KEPT3.unshift(R); function all() { return KEPT3.reduce(function (n, q) { return n + q.px; }, 0); } while (KEPT3.length > 5 || KEPT3.length > 1 && all() > 26e6) { var old = KEPT3.pop(); g.deleteBuffer(old.ib); old.s.forEach(function (q) { g.deleteBuffer(q.vb); g.deleteTexture(q.t); g.deleteTexture(q.o); }); } return R;
+}
+var SPEC = { behind: 1, skull: 1, body: 0, head: 0, spec: 0, front: 1, held: 0 };
+/* a picture (canvas, use it at once) of the square V = {x, y, s} of doll units, px pixels wide, turned by yaw (and pitch) in radians */
+function solidPic(a, o, V, pw, ph, yaw, pitch) {
+  if (pw < 8 || pw > 4096 || ph > 4096) return null; var R = solidOf(a, o, pw / V.s); if (!R) return null; var G = GLX, g = G.g, c = G.c; if (c.width < pw || c.height < ph) { c.width = Math.max(c.width, pw); c.height = Math.max(c.height, ph); }
+  g.viewport(0, c.height - ph, pw, ph); g.enable(g.SCISSOR_TEST); g.scissor(0, c.height - ph, pw, ph); g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT); g.useProgram(G.p); g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); g.enable(g.DEPTH_TEST); g.depthFunc(g.LEQUAL); g.disable(g.CULL_FACE);
+  var vh = V.s * ph / pw; g.uniform1i(G.uS, 0); g.uniform1i(G.uO, 1); var py = o.crop === "face" || o.crop === "bust" ? 150 : 300; g.uniform4f(G.ur, Math.cos(yaw || 0), Math.sin(yaw || 0), pitch || 0, py);
+  // the square's middle at 0,0; the tall side follows the wide one
+  g.uniform4f(G.uv, V.x + V.s / 2, V.y + vh / 2, 2 / V.s, 2 / vh); g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, R.ib);
+  function sheet(q, m) {
+    g.clear(g.DEPTH_BUFFER_BIT); g.bindBuffer(g.ARRAY_BUFFER, q.vb);[["ap", 0], ["an", 12], ["at", 24]].forEach(function (z) { g.enableVertexAttribArray(G[z[0]]); g.vertexAttribPointer(G[z[0]], 3, g.FLOAT, false, 36, z[1]); });
+    g.activeTexture(g.TEXTURE1); g.bindTexture(g.TEXTURE_2D, q.o); g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, q.t); g.uniform3f(G.ug, SPEC[q.n], q.n === "head" ? .10 : q.n === "body" ? .07 : .3, 0); g.uniform1f(G.um, m); g.drawElements(g.TRIANGLES, R.n, g.UNSIGNED_SHORT, 0);
+  }
+  // turned: the far half of the hair and the body shows past the near half, so the backs are drawn first (each sheet mirrored)
+  if (yaw || pitch) R.s.forEach(function (q) { if (q.n === "behind") sheet(q, -1); }); R.s.forEach(function (q) { if (q.n === "behind") sheet(q, 1); }); if (yaw || pitch) R.s.forEach(function (q) { if (q.n === "skull") { sheet(q, -1); sheet(q, 1); } });
+  if (yaw || pitch) R.s.forEach(function (q) { if (q.n === "front" || q.n === "body") sheet(q, -1); });
+  R.s.forEach(function (q) { if (q.n !== "behind" && q.n !== "skull") sheet(q, 1); });
+  return c;
+}
+/* paint the solid person into C's square of doll units V, V.s units wide and hu units high */
+function solidInto(a, o, V, hu, yaw, pitch) {
+  if (GLBAD || LAYER || !C.getTransform) return false; var T = C.getTransform(), S = T && T.a; if (!S || T.b || T.c || S < 0) return false; var pw = Math.min(2600, Math.round(V.s * S)), ph = Math.round(pw * hu / V.s); if (pw < 40 || ph > 4000) return false;
+  var c = solidPic(a, o, V, pw, ph, yaw || 0, pitch || 0); if (!c) return false; C.drawImage(c, 0, 0, pw, ph, V.x, V.y, V.s, hu); return true;
+}
+/* the person with the floor at their soles, for scenes and games: solid when it can be, flat when not. o = {yaw, pitch} */
+function person(a, o) { o = o || {}; var M = metrics(a), up = topOf(a) - 14, w = /^(balloon|kite|umbrella|wings|angel|butter|devil|sword|flag|cape|wheel)$/.test(a.extra) ? 300 : 215; if (!solidInto(a, {}, { x: -w, y: up, s: 2 * w }, M.toe + 22 - up, o.yaw, o.pitch)) doll(a, {}); }
+K.person = person; K.solid = function (a, o, V, hu, yaw, pitch) { return solidInto(norm(a), o, V, hu, yaw, pitch); };
+API.solid = function () { return !!glStart(); };
 
 root.MESAvatar = API;
 if (typeof module !== "undefined" && module.exports) module.exports = API;

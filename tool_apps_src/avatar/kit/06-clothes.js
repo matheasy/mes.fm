@@ -28,7 +28,7 @@ function garment(a, M, t, c, c2, p, o) {
   if (arms.length && sc === c) both(function (d) { line("M" + (M.ch + (t.e || 0)) + " 264Q" + (M.ch + (t.e || 0) - 1) + " 246 " + (M.sh + 1) + " 232", al(ln(c), .75), 2); });
   details(a, M, t, c, c2, arms, o); return arms;
 }
-function folds(M, t, c) { var w = M.wa + (t.e || 0) + (t.fit || 0), l = al(dk(c, .5), .3); both(function () { line("M" + (w - 1) + " 318Q" + (w - 14) + " 326 " + (w - 22) + " 324", l, 2.2); line("M" + (w + 1) + " 336Q" + (w - 10) + " 344 " + (w - 24) + " 346", l, 1.8); }); C.fillStyle = al("#ffffff", .1); P("M-26 236C-34 270 -30 330 -20 380L-4 380C-14 330 -14 270 -8 236Z"); C.fill(); }
+function folds(M, t, c) { var w = M.wa + (t.e || 0) + (t.fit || 0), l = al(dk(c, .5), .3); both(function () { line("M" + (w - 1) + " 318Q" + (w - 14) + " 326 " + (w - 22) + " 324", l, 2.2); line("M" + (w + 1) + " 336Q" + (w - 10) + " 344 " + (w - 24) + " 346", l, 1.8); }); if (SOLID) return; C.fillStyle = al("#ffffff", .1); P("M-26 236C-34 270 -30 330 -20 380L-4 380C-14 330 -14 270 -8 236Z"); C.fill(); }
 function details(a, M, t, c, c2, arms, o) {
   var d = " " + (t.d || "") + " ", l = ln(c), h = t.hem, w = M.wa + (t.e || 0) + (t.fit || 0), hp = M.hp + (t.e || 0), i; function has(k) { return d.indexOf(" " + k + " ") >= 0; }
   var neckL = { crew: "M-21 197C-19 206 -11 211 0 211C11 211 19 206 21 197", v: "M-21 198C-18 214 -6 232 0 240C6 232 18 214 21 198", scoop: "M-32 201C-30 218 -19 231 0 231C19 231 30 218 32 201", tank: "M-26 201C-24 218 -15 230 0 230C15 230 24 218 26 201", square: "M-32 201L-29 226L29 226L32 201", wide: "M-42 203C-34 212 -20 216 0 216C20 216 34 212 42 203" }[t.n];

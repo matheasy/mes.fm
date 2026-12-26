@@ -3,7 +3,7 @@
 App name (both stores): MES Landsnip: Capture Land
 Subtitle (App Store, max 30): Draw loops, snip rival trails
 Category: Games > Casual (second: Action). Price: free. No ads, no in-app purchases, no tracking. Not a "kids" listing (mixed audience).
-Bundle id / package: fm.mes.landsnip. Version 1.0 (1). Android signing key ~/keystores/landsnip-release.jks (alias landsnip; passwords in ~/keystores/landsnip-keystore.properties.bak, never committed).
+Bundle id / package: fm.mes.landsnip. Version 1.1 (2). Android signing key ~/keystores/landsnip-release.jks (alias landsnip; passwords in ~/keystores/landsnip-keystore.properties.bak, never committed).
 
 ## Short description (Play, max 80)
 
@@ -22,6 +22,8 @@ MES Landsnip is a land-capture game you can play anywhere, against computer play
 • Every skin is bought with coins you earn by playing. After a game or two you can afford your first one
 • Three new goals every day
 • Two players on one screen
+• Four speeds, from slow to turbo
+• Play as your own avatar from MES Avatar
 • Smooth steering: put a finger anywhere and drag
 • Portrait or landscape, sound and movement you can switch off, and an option that makes your own trail safe
 
@@ -36,6 +38,15 @@ territory,capture,land,trail,loop,conquer,arena,offline,no ads,casual,skins,coin
 ## Promotional text
 
 Take the map one loop at a time. Skins are earned by playing, never sold.
+
+## What's new in 1.1
+
+• Your player is now a little cube with a face
+• Choose the speed: slow, normal, fast or turbo
+• Snip somebody and their land is yours
+• Play as your avatar from MES Avatar: paste its code
+• The edge of the map no longer trips you up
+• New players see an arrow home and a countdown while they are protected
 
 ## URLs
 
@@ -58,3 +69,4 @@ ios/: icon-1024.png, iphone-1..5.png (1320 x 2868) and iphone63-1..5.png (1206 x
 
 - App Store: id 6851357290, 1.0 (1) submitted 2026-12-23, automatic release, free, all countries except China mainland.
 - Google Play: app 4974893438371115091, 1.0 (1) in closed testing Alpha (mes-android-testers), 178 countries, sent for review 2026-12-23. Data safety: User IDs and Other actions (optional Hive sharing), collected, not shared, optional. Target age 13+. AI label: "Don't label assets".
+- 2026-12-26: 1.0 live in both; 1.1 (2) with new texts and pictures in review in both.

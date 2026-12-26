@@ -5,7 +5,7 @@
 	"use strict";
 	var L = window.MESSnip, SH = window.MESSnipShop, AR = window.MESSnipArt, root = document.getElementById("ls"); if (!L || !SH || !AR || !root) return;
 	var $ = function (id) { return document.getElementById(id); }, APP = window.MESSnipApp || null;
-	var IMG = "/landsnip/img/", KIT = "/main_js/avatar-kit.js", SITE = "https://mes.fm/landsnip", LS = "mes-landsnip:v1", TAU = Math.PI * 2;
+	var IMG = "/landsnip/img/", KIT = "/main_js/avatar-kit.js?v=3", SITE = "https://mes.fm/landsnip", LS = "mes-landsnip:v1", TAU = Math.PI * 2;
 	var view = $("ls-view"), stage = $("ls-stage"), cv = $("ls-cv"), cx = cv.getContext("2d"), ovEl = $("ls-ov"), mini = $("ls-mini"), COARSE = !!(window.matchMedia && matchMedia("(pointer: coarse)").matches);
 	function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 	function num(n) { return Math.round(n || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
@@ -59,7 +59,7 @@
 		parts = []; flashes = []; ghosts = []; texts = []; cams = []; overAt = 0; slow = 0; lastMini = null; joy = [null, null]; mouse = null;
 		g.p.slice(0, g.humans).forEach(function (p, i) { cams[i] = { x: p.x, y: p.y, z: 0 }; });
 		dirtyMini = true; drawMini(); hud(true);
-		if (!demo) { document.documentElement.classList.add("ls-gaming"); say(g.M.name + " on " + L.MAPS[g.map].name + ". Go!"); if (S.tips < 2) tip(COARSE ? "Drag anywhere to steer. Leave your land, draw a loop, come home." : "Move the mouse or use the arrow keys. Leave your land, draw a loop, come home.", 7); else tip("", 0); }
+		if (!demo) { document.documentElement.classList.add("ls-gaming"); say(g.M.name + " on " + L.MAPS[g.map].name + ". Go!"); if (newbie()) tip(COARSE ? "Drag anywhere to steer. Go out of your coloured land..." : "Move the mouse or use the arrow keys. Go out of your coloured land...", 6); else tip("", 0); }
 	}
 	function toPath(loops) { var P = new Path2D(); loops.forEach(function (p) { var n = p.length; if (n < 6) return; P.moveTo((p[n - 2] + p[0]) / 2, (p[n - 1] + p[1]) / 2); for (var i = 0; i < n; i += 2) { var j = (i + 2) % n; P.quadraticCurveTo(p[i], p[i + 1], (p[i] + p[j]) / 2, (p[i + 1] + p[j + 1]) / 2); } P.closePath(); }); return P; }
 	function groundTile(t) {
@@ -87,18 +87,27 @@
 				var set = {}, i, x0 = 1e9, y0 = 1e9, x1 = 0, y1 = 0; e.cells.forEach(function (c) { set[c] = 1; var x = c % g.W, y = (c / g.W) | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; });
 				flashes.push({ P: toPath(L.outline(function (c) { return set[c] === 1; }, g.W, [x0, y0, x1, y1])), t: 0, x: e.x, y: e.y, big: Math.max(x1 - x0, y1 - y0) });
 				var n = S.calm ? 0 : Math.min(mine ? 70 : 18, 6 + e.cells.length / 6); for (i = 0; i < n; i++) { var c = e.cells[Math.floor(Math.random() * e.cells.length)]; spark(mine ? S.fx : "ripple", c % g.W + 0.5, ((c / g.W) | 0) + 0.5, sk); }
-				if (mine) { var k = e.cells.length / g.free * 100; S.st.loop = Math.max(S.st.loop, k); if (k >= 0.4) texts.push({ s: "+" + pc(k), x: p.x, y: p.y - 3, t: 0, big: k > 5 }); goal("loop", k, 1); goal("cap", k); sfx("cap", Math.min(1, k / 8)); buzz(15); if (run.hint === 0) { run.hint = 1; if (S.tips < 2) tip("That land is yours. Bigger loops win more, but watch your trail!", 5); } }
+				if (mine) { var k = e.cells.length / g.free * 100; S.st.loop = Math.max(S.st.loop, k); if (k >= 0.4) texts.push({ s: "+" + pc(k), x: p.x, y: p.y - 3, t: 0, big: k > 5 }); goal("loop", k, 1); goal("cap", k); sfx("cap", Math.min(1, k / 8)); buzz(15); if (run.hint < 2 && e.cells.length > 12) { if (newbie()) tip("Yes! Everything inside your loop is now your land. Do it again, bigger.", 5); run.hint = 2; } }
 			}
 			else if (e.k === "kill") {
 				dirtyMini = true; if (mine) lastMini = snap(); if (seen(e.x, e.y) && !S.calm) for (var j = 0; j < 26; j++) spark("burst", e.x, e.y, sk); if (run.paths[p.land] && !g.M.teams) ghosts.push({ P: run.paths[p.land], sk: run.land[p.land], t: 0 });
-				if (mine) { sfx("dead"); buzz([30, 40, 60]); run.shake = S.calm ? 0 : 1; var by = e.by && g.p[e.by - 1]; run.why = e.why === "self" ? "You ran into your own trail." + (run.g.humans === 1 ? " (The menu can make it safe.)" : "") : e.why === "land" ? who(by) + " took your last piece of land." : who(by) + " snipped your trail."; say(run.why); if (p.back) tip(run.why + " Back in a moment.", 2.4); }
+				if (mine) { sfx("dead"); buzz([30, 40, 60]); run.shake = S.calm ? 0 : 1; var by = e.by && g.p[e.by - 1]; run.why = e.why === "self" ? "You ran into your own trail." + (run.g.humans === 1 ? " Go around it, or make it safe in the menu." : "") : e.why === "land" ? who(by) + " took your last piece of land." : who(by) + " snipped your trail."; say(run.why); if (p.back) tip(run.why + " Back in a moment.", 2.4); }
 				else if (e.by && me(e.by)) { S.st.cuts++; goal("cuts", 1); sfx("cut"); buzz(25); texts.push({ s: "✂ " + p.name + (e.won / g.free >= 0.004 ? " +" + pc(e.won / g.free * 100) : ""), x: e.x, y: e.y - 2, t: 0, big: true }); if (e.won) goal("cap", e.won / g.free * 100); tip("You snipped " + p.name + "! " + (e.won ? "Their land is yours. " : "") + "+4 coins", 2.2); }
 				else if (seen(e.x, e.y)) sfx("pop");
 			}
 			else if (e.k === "item") { if (mine) { if (e.i === "coin") { goal("found", 1); sfx("coin"); } else { sfx("power"); tip({ speed: "Speed! Five seconds.", shield: "Shield: nobody can cut your trail for seven seconds.", magnet: "Magnet: coins come to you." }[e.i], 2.4); } } if (seen(e.x, e.y) && !S.calm) for (var m = 0; m < 5; m++) spark("sparkle", e.x, e.y, { c: "#ffd34d", d: "#ffffff" }); }
 			else if (e.k === "spawn") { dirtyMini = true; if (mine) cams[p.id - 1].jump = 1; }
+			else if (e.k === "warn") { if (mine) { tip("Careful! You crossed your own trail: that snips you too. This time " + (p.sh > g.t ? "your shield saved you." : "you were still protected (the first 3 seconds)."), 5); sfx("no"); buzz(20); } }
 			else if (e.k === "over") overAt = tm + (e.how === "win" ? 1.1 : 0.9);
 		});
+	}
+	/* the first games: a dashed arrow leads home, because "how do I get land?" was the first question of a new player */
+	function newbie() { return !run.demo && run.g.humans === 1 && (S.tips < 3 || S.st.loop < 1); }
+	function homeOf(g, p) { var x = 0, y = 0, n = 0, W = g.W, i; if (run.hv === g.ver[p.land]) return run.home; for (i = 0; i < g.own.length; i++) if (g.own[i] === p.land) { x += i % W + 0.5; y += ((i / W) | 0) + 0.5; n++; } run.hv = g.ver[p.land]; return (run.home = n ? [x / n, y / n] : null); }
+	function guide(p) {
+		var g = run.g; if (!newbie() || p.id !== 1 || !p.alive || !p.out || run.hint > 1 || p.tr.length < 24) return; var h = homeOf(g, p); if (!h) return; var a = Math.atan2(h[1] - p.y, h[0] - p.x), d = Math.hypot(h[0] - p.x, h[1] - p.y); if (d < 5) return;
+		if (run.hint === 0) { run.hint = 1; tip("...now draw a loop back to your " + run.land[p.land].n.toLowerCase() + " land. All of the loop becomes yours. Do not touch your own trail!", 8); }
+		var k = S.calm ? 0 : tm * 6, e = Math.min(d - 3, 16); cx.save(); cx.translate(p.x, p.y - 0.4); cx.rotate(a); cx.lineCap = cx.lineJoin = "round"; [["rgba(8,24,44,0.75)", 1.25], ["#ffe066", 0.7]].forEach(function (q) { cx.strokeStyle = q[0]; cx.lineWidth = q[1]; cx.setLineDash([1.1, 1.5]); cx.lineDashOffset = -k; cx.beginPath(); cx.moveTo(3, 0); cx.lineTo(e, 0); cx.stroke(); cx.setLineDash([]); cx.beginPath(); cx.moveTo(e - 1.2, -1.5); cx.lineTo(e + 0.6, 0); cx.lineTo(e - 1.2, 1.5); cx.stroke(); }); cx.restore();
 	}
 	function who(p) { return !p ? "Somebody" : me(p.id) ? (p.id === 1 ? "Player 1" : "Player 2") : p.name; }
 	function spark(kind, x, y, sk) { if (parts.length > 420) return; var a = Math.random() * TAU, v = kind === "burst" ? 6 + Math.random() * 12 : kind === "fireworks" ? 5 + Math.random() * 9 : 1 + Math.random() * 4; parts.push({ k: kind, x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - (kind === "bubbles" ? 3 : 0), t: 0, l: 0.5 + Math.random() * 0.7, r: 0.3 + Math.random() * 0.45, a: a, c: kind === "confetti" || kind === "fireworks" ? ["#ff5a5f", "#ffd34d", "#4dd2ff", "#7ce38b", "#c792ff"][Math.floor(Math.random() * 5)] : kind === "leaves" ? ["#5fae45", "#9ccc50", "#e0a030"][Math.floor(Math.random() * 3)] : kind === "snow" ? "#ffffff" : Math.random() < 0.4 ? "#ffffff" : sk.c }); }
@@ -120,7 +129,7 @@
 		var top = r.filter(function (x) { return x.n > 0; }).slice(0, stage.classList.contains("is-low") ? 3 : 5), h = ""; if (top.indexOf(mineR) < 0) top.push(mineR);
 		top.forEach(function (x) { h += '<div class="' + (x.human ? "me" : "") + '"><i style="background:' + run.land[x.land].c + '"></i><span>' + (r.indexOf(x) + 1) + ". " + esc(landName(x)) + "</span><b>" + pc(x.pct) + "</b></div>"; });
 		if (H.rank !== h) { H.rank = h; $("ls-rank").innerHTML = h; }
-		var w = ""; [["shield", p.sh, 2], ["speed", p.sp, 1], ["magnet", p.mg, 3]].forEach(function (x) { if (p.alive && x[1] > g.t) w += "<span>" + prop(x[2]) + Math.ceil((x[1] - g.t) / L.HZ) + "</span>"; }); if (H.pw !== w) { H.pw = w; $("ls-pw").innerHTML = w; paintProps($("ls-pw")); }
+		var w = ""; [["shield", g.M.relax ? 0 : Math.max(p.sh, p.born + L.BORN), 2], ["speed", p.sp, 1], ["magnet", p.mg, 3]].forEach(function (x) { if (p.alive && x[1] > g.t) w += "<span>" + prop(x[2]) + Math.ceil((x[1] - g.t) / L.HZ) + "</span>"; }); if (H.pw !== w) { H.pw = w; $("ls-pw").innerHTML = w; paintProps($("ls-pw")); }
 	}
 	function prop(k) { return '<canvas data-prop="' + k + '" width="40" height="40" style="width:20px;height:20px"></canvas>'; }
 	function paintProps(el) { el.querySelectorAll("canvas[data-prop]").forEach(function (c) { art.pic(c.getContext("2d"), "props", +c.getAttribute("data-prop"), 20, 20, 40); }); }
@@ -172,7 +181,7 @@
 		run.trees.forEach(function (o) { if (Math.abs(o.x - X) > vx + o.s || Math.abs(o.y - Y) > vy + o.s) return; if (o.isle) { cx.fillStyle = "rgba(0,0,0,0.18)"; cx.beginPath(); cx.ellipse(o.x, o.y + o.s * 0.4, o.s * 0.55, o.s * 0.22, 0, 0, TAU); cx.fill(); cx.fillStyle = th.g2; cx.beginPath(); cx.ellipse(o.x, o.y + o.s * 0.34, o.s * 0.5, o.s * 0.19, 0, 0, TAU); cx.fill(); } if (!art.pic(cx, "props", o.k, o.x, o.y - (o.isle ? o.s * 0.08 : o.s * 0.1), o.s)) { cx.fillStyle = th.side; cx.beginPath(); cx.arc(o.x, o.y, o.s * 0.36, 0, TAU); cx.fill(); } });
 		/* players */
 		var lead = L.ranking(g)[0]; g.p.slice().sort(function (m, n) { return m.y - n.y; }).forEach(function (q) { if (q.alive && Math.abs(q.x - X) < vx + 4 && Math.abs(q.y - Y) < vy + 4) player(q, z, lead); });
-		sparks(); cx.restore();
+		guide(p); sparks(); cx.restore();
 		texts.forEach(function (t) { var fs = t.big ? 30 : 22; cx.font = "800 " + fs + "px system-ui, sans-serif"; cx.textAlign = "center"; cx.globalAlpha = Math.min(1, (1.3 - t.t) * 2.5); cx.lineJoin = "round"; cx.strokeStyle = "rgba(8,24,44,0.85)"; cx.lineWidth = 6; var tx = w / 2 + (t.x - X) * z, ty = h / 2 + (t.y - Y) * z - t.t * 40; cx.strokeText(t.s, tx, ty); cx.fillStyle = "#fff"; cx.fillText(t.s, tx, ty); cx.globalAlpha = 1; });
 		if (joy[who] && joy[who].on && !run.demo && !paused) { var J = joy[who], v = views()[who]; cx.globalAlpha = 0.32; cx.fillStyle = "#fff"; cx.beginPath(); cx.arc(J.x - v[0], J.y - v[1], 44, 0, TAU); cx.fill(); cx.globalAlpha = 0.65; cx.beginPath(); cx.arc(J.x - v[0] + Math.cos(J.a) * 26, J.y - v[1] + Math.sin(J.a) * 26, 19, 0, TAU); cx.fill(); cx.globalAlpha = 1; }
 	}

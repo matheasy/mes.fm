@@ -306,6 +306,30 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	/* small screens: a window covers the whole screen, not only the picture */
 	@media (max-width:760px),(max-height:520px) {#av .av-ov {position:fixed;z-index:2147483200;padding:10px;} #av .av-ov:not([hidden]) ~ .av-tip, #av .av-tip.is-top {position:fixed;z-index:2147483300;}}
 	@media (prefers-reduced-motion:reduce) {#av .av-cat {transition:none;} #av .av-mic.is-on {animation:none;}}
+	/* the short list of parts and its More button; five ages; the More window */
+	#av .av-stage:not(.is-all):not(.is-narrow) .av-cats {grid-template-rows:repeat(6, minmax(0,1fr));}
+	#av .av-cat--more b {font-size:30px;line-height:1;color:var(--av-ink);} #av .av-cat--more {border-style:dashed;}
+	#av .av-five {grid-template-columns:repeat(5,1fr);} @media (max-width:760px) {#av .av-four.av-five {grid-template-columns:repeat(3,1fr);} #av .av-five .av-pick canvas {height:19vh;} #av .av-my {display:none;}} @media (max-height:520px) {#av .av-four.av-five {grid-template-columns:repeat(5,1fr);}}
+	#av .av-more {display:grid;gap:8px;} #av .av-mo {cursor:pointer;display:flex;align-items:center;gap:12px;text-align:left;border:1px solid var(--av-line);border-radius:14px;background:var(--av-btn);color:var(--av-ink);padding:10px 14px;min-height:56px;} #av .av-mo:hover {background:var(--av-btnh);} #av .av-mo:disabled {opacity:0.45;} #av .av-mo i {font-style:normal;font-size:26px;} #av .av-mo span b, #av .av-mo span small {display:block;} #av .av-mo small {color:var(--av-sub);font-size:0.86em;}
+	/* games: the picture takes the whole width */
+	#av .av-app.is-games > .av-panel, #av .av-app.is-games > .av-split {display:none !important;} #av .av-app.is-games:not(.mes-pside):not(.mes-pfill) > .av-stage {grid-column:1 / -1;} #av .av-app.is-games.mes-pfill:not(.mes-pside) > .av-stage {grid-column:1 / -1;flex:1 1 100% !important;}
+	@media (max-width:760px) {#av .av-app.is-games:not(.mes-pfill) .av-stage {height:var(--mes-gh, max(420px, calc(100vh - 250px)));}}
+	#av .ag {position:absolute;inset:0;overflow:hidden;touch-action:none;--ag-ink:#2b2140;--ag-card:rgba(255,255,255,0.93);--ag-sub:#5b5072;--ag-btn:#efe6ff;color:var(--ag-ink);} html body.dark-mode #av.av .ag {--ag-ink:#f0eafc;--ag-card:rgba(34,28,48,0.94);--ag-sub:#c9bee2;--ag-btn:#41375a;}
+	#av .ag-cv {position:absolute;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:none;} #av .ag.ag-up .ag-cv, #av .ag.ag-up .ag-card {animation:agup 0.28s ease-out;} #av .ag.ag-down .ag-cv, #av .ag.ag-down .ag-card {animation:agdown 0.28s ease-out;} @keyframes agup {from {transform:translateY(60%);opacity:0.4;}} @keyframes agdown {from {transform:translateY(-60%);opacity:0.4;}}
+	#av .ag-head {position:absolute;left:10px;right:66px;top:8px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;pointer-events:none;} #av .ag-head > * {background:var(--ag-card);color:var(--ag-ink);border-radius:999px;padding:5px 13px;font-weight:800;font-size:15px;line-height:1.35;} #av .ag-head > :empty {display:none;} #av .ag-sc {font-size:19px;}
+	#av .ag-side {position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:8px;z-index:3;} #av .ag-b {width:46px;height:46px;border-radius:50%;border:0;background:var(--ag-card);color:var(--ag-ink);font-size:19px;line-height:1;padding:0;cursor:pointer;box-shadow:0 2px 8px rgba(40,16,80,0.22);} #av .ag-b:hover {filter:brightness(1.06);}
+	#av .ag-dots {position:absolute;right:27px;top:226px;display:flex;flex-direction:column;z-index:2;} #av .ag-dot {width:24px;height:20px;margin-right:-8px;border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center;} #av .ag-dot::before {content:"";width:9px;height:9px;border-radius:50%;background:rgba(70,40,120,0.4);} #av .ag-dot[aria-pressed="true"]::before {background:#7c4dea;height:16px;border-radius:6px;box-shadow:0 0 0 2px #ffffff;}
+	#av .ag-card {position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;background:var(--ag-card);border-radius:22px;padding:14px 20px 12px;text-align:center;width:min(310px, calc(100% - 140px));max-height:calc(100% - 20px);overflow:auto;box-sizing:border-box;box-shadow:0 12px 40px rgba(40,16,80,0.3);touch-action:none;} #av .ag.ag-up .ag-card, #av .ag.ag-down .ag-card {animation:none;}
+	#av .ag-emo {font-size:44px;line-height:1.1;} #av .ag-card h3 {margin:2px 0 4px;font-size:1.25em;font-weight:800;border:0;padding:0;color:var(--ag-ink);} #av .ag-card p {margin:0 0 10px;line-height:1.4;font-size:0.95em;} #av .ag-card small {color:var(--ag-sub);} #av .ag-big {font-size:1.9em;line-height:1;color:var(--ag-ink);} #av .ag-hint {display:block;margin-top:8px;font-size:0.8em;}
+	#av .ag-row {display:flex;flex-wrap:wrap;justify-content:center;gap:7px;} #av .ag-row button {cursor:pointer;border:0;border-radius:999px;font-weight:800;min-height:44px;padding:0 16px;} #av .ag-go {background:var(--av-on);color:var(--av-onink);font-size:1.12em;flex:1 1 100%;} #av .ag-2 {background:var(--ag-btn);color:var(--ag-ink);font-size:0.92em;}
+	#av .ag-opts {position:absolute;left:0;right:0;bottom:0;background:var(--ag-card);border-radius:18px 18px 0 0;padding:6px 10px 8px;z-index:1;display:grid;gap:3px;max-height:56%;overflow-y:auto;box-sizing:border-box;touch-action:pan-y;} #av .ag-r {display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;padding:3px 0;touch-action:pan-x pan-y;} #av .ag-l {flex:0 0 76px;font-size:12.5px;font-weight:800;color:var(--ag-sub);}
+	#av .ag-o {flex:0 0 auto;cursor:pointer;border:0;border-radius:999px;background:var(--ag-btn);color:var(--ag-ink);font-weight:700;font-size:13.5px;min-height:36px;min-width:40px;padding:0 13px;} #av .ag-o[aria-pressed="true"] {background:var(--av-on);color:var(--av-onink);} #av .ag-c {flex:0 0 auto;cursor:pointer;width:34px;height:34px;border-radius:50%;border:2px solid var(--av-line);background:var(--c);padding:0;} #av .ag-c[aria-pressed="true"] {border-color:var(--av-on);box-shadow:inset 0 0 0 3px var(--ag-card);}
+	#av .ag-in {flex:0 0 86px;font:inherit;font-size:16px;font-weight:800;text-transform:uppercase;border:1px solid var(--av-line);border-radius:10px;background:var(--av-card);color:var(--av-ink);min-height:38px;padding:0 10px;box-sizing:border-box;-webkit-user-select:text;user-select:text;} #av .ag button:focus-visible {outline:3px solid var(--av-on);outline-offset:1px;}
+	@media (min-width:900px) {#av .av-app.is-games .ag-opts {left:50%;right:auto;transform:translateX(-50%);width:min(760px, 92%);}}
+	@media (max-height:520px) {#av .ag-opts {right:auto;top:52px;bottom:6px;left:6px;width:44%;max-height:none;border-radius:16px;align-content:start;} #av .ag-b {width:38px;height:38px;font-size:16px;} #av .ag-side {gap:5px;} #av .ag-dots {display:none;} #av .ag-emo {display:none;} #av .ag-l {flex-basis:58px;}}
+	@media (max-width:380px) {#av .av-tab {padding:0.45em 0.5em;}}
+	@media (prefers-reduced-motion:reduce) {#av .ag .ag-cv {animation:none !important;}}
+	#av .av-app.mes-pside .av-my {display:none;} @media (max-height:520px) {#av .av-app.mes-pside .av-tab {padding:0.3em 0.35em;font-size:0.75em;} #av .av-app.mes-pside.is-games:not(.mes-pmini) {--mes-pw:176px !important;} #av .av-app.mes-pside.is-games .av-tabs {flex-wrap:wrap;justify-content:flex-start;}}
 
 
 	@media print {
@@ -430,6 +454,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .tu [data-table="1"] .rw-row{border-bottom:1px solid #27313f}
 	body.dark-mode #av{--av-ink:#775dac}
 	body.dark-mode #av .av-b--bad{color:#ec786f}
+	body.dark-mode #av .ag{--ag-ink:#775dac}
 	/* TOOL-DARK:END */
 </style>
 <style>
@@ -451,7 +476,7 @@ body.dark-mode{background:#221d2e;}
 		<section class="av-app" id="av-app" aria-label="Avatar maker">
 			<div class="av-bar" id="av-bar">
 				<div class="av-tabs" id="av-tabs" role="tablist" aria-label="Avatar maker sections">
-					<button type="button" class="av-tab" role="tab" data-t="make" aria-selected="true">Create</button><button type="button" class="av-tab" role="tab" data-t="people" aria-selected="false" tabindex="-1">My people <span class="av-n" id="av-npeople"></span></button><button type="button" class="av-tab" role="tab" data-t="village" aria-selected="false" tabindex="-1">Village</button><button type="button" class="av-tab" role="tab" data-t="friends" aria-selected="false" tabindex="-1">Friends</button>
+					<button type="button" class="av-tab" role="tab" data-t="make" aria-selected="true">Create</button><button type="button" class="av-tab" role="tab" data-t="games" aria-selected="false" tabindex="-1">Games</button><button type="button" class="av-tab" role="tab" data-t="people" aria-selected="false" tabindex="-1"><span class="av-my">My </span>People <span class="av-n" id="av-npeople"></span></button><button type="button" class="av-tab" role="tab" data-t="village" aria-selected="false" tabindex="-1">Village</button><button type="button" class="av-tab" role="tab" data-t="friends" aria-selected="false" tabindex="-1">Friends</button>
 				</div>
 				<div class="av-acts" id="av-acts" role="group" aria-label="Actions"></div>
 			</div>
@@ -467,6 +492,7 @@ body.dark-mode{background:#221d2e;}
 				<div class="av-fl av-map" id="av-map" role="group" aria-label="Map of the village" hidden><div class="av-maph"><button type="button" class="av-grab" title="Drag to move the map" aria-label="Move the map (drag, or arrow keys)">&#10303; <span>Map</span></button><button type="button" class="av-fold" data-ico="&#128506;" data-what="the map"></button><button type="button" class="av-mapz" id="av-mapz" title="Drag to make the map bigger or smaller" aria-label="Size of the map (drag, or arrow keys)">&#10530;</button></div><canvas id="av-mapc" title="Tap or drag on the map to look somewhere else"></canvas></div>
 				<div class="av-fl av-pad" id="av-pad" role="group" aria-label="Move it" hidden><button type="button" class="av-grab" title="Drag to move these buttons" aria-label="Move these buttons (drag, or arrow keys)">&#10303;</button><button type="button" class="av-go" data-d="-1,0" aria-label="Left">&#9664;&#65038;</button><button type="button" class="av-go" data-d="0,-1" aria-label="Away">&#9650;&#65038;</button><button type="button" class="av-go" data-d="0,1" aria-label="Nearer">&#9660;&#65038;</button><button type="button" class="av-go" data-d="1,0" aria-label="Right">&#9654;&#65038;</button><button type="button" class="av-fold" data-ico="&#10021;" data-what="the arrows"></button></div>
 				<div class="av-grid" id="av-grid" hidden></div>
+				<div class="ag" id="av-games" role="group" aria-label="Mini-games" hidden></div>
 				<div class="av-ov" id="av-ov" role="dialog" aria-modal="true" hidden></div>
 			</div>
 			<div class="av-split" id="av-split" role="separator" aria-orientation="horizontal" tabindex="0" aria-label="Drag to share the height between the picture and the choices" title="Drag: more picture or more choices (double-click: back to normal)"></div>
@@ -491,7 +517,7 @@ body.dark-mode{background:#221d2e;}
     share:function(t){if(P)P.shareText({text:t});},
     speak:function(){return P?P.speak().then(function(r){return r&&r.text;}):Promise.reject(new Error("Only in the app."));},
     speakNote:android?"The words are read on this phone. When you speak, your phone's own speech app writes the words down.":"Your voice and the words stay on this device.",
-    about:"<p>Make people, dress them up and give them a home. Everything works without internet.</p><p><b>For parents:</b> no ads, no accounts, no chat, no tracking and nothing to buy. The people, the village and the friends' avatars stay on this device. A picture used to start an avatar is only looked at on the device and is never stored or sent. Sharing gives out a code with the look and a made-up nickname, nothing else.</p><p><a href='https://mes.fm/avatar' target='_blank' rel='noopener'>On the web</a> &middot; <a href='https://mes.fm/privacy-policy#avatar-app' target='_blank' rel='noopener'>Privacy policy</a> &middot; <a href='https://mes.fm/contact' target='_blank' rel='noopener'>Contact</a> &middot; <a href='https://mes.fm/mobile-apps' target='_blank' rel='noopener'>More MES apps</a></p><p class='av-sub'>Version 1.1 &middot; Math Easy Solutions, mes.fm</p>"
+    about:"<p>Make people, dress them up and give them a home. Everything works without internet.</p><p><b>For parents:</b> no ads, no accounts, no chat, no tracking and nothing to buy. The people, the village and the friends' avatars stay on this device. A picture used to start an avatar is only looked at on the device and is never stored or sent. Sharing gives out a code with the look and a made-up nickname, nothing else.</p><p><a href='https://mes.fm/avatar' target='_blank' rel='noopener'>On the web</a> &middot; <a href='https://mes.fm/privacy-policy#avatar-app' target='_blank' rel='noopener'>Privacy policy</a> &middot; <a href='https://mes.fm/contact' target='_blank' rel='noopener'>Contact</a> &middot; <a href='https://mes.fm/mobile-apps' target='_blank' rel='noopener'>More MES apps</a></p><p class='av-sub'>Version 1.2 &middot; Math Easy Solutions, mes.fm</p>"
   };
   /* Android's Back button (MainActivity asks this first) */
   window.MESBack=function(){return !!(window.MESAvatarPage&&MESAvatarPage.back());};
@@ -500,6 +526,6 @@ body.dark-mode{background:#221d2e;}
 <script src="js/panel-view.js"></script>
 <script src="js/avatar-kit.js"></script>
 <script src="js/avatar.js"></script>
-<script src="js/app-update.js" data-app="avatar" data-ios="6851374973" data-android="fm.mes.avatar" data-v-ios="1.1" data-v-android="1.1" data-code-android="2"></script>
+<script src="js/app-update.js" data-app="avatar" data-ios="6851374973" data-android="fm.mes.avatar" data-v-ios="1.2" data-v-android="1.2" data-code-android="3"></script>
 </body>
 </html>

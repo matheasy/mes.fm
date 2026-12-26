@@ -3,11 +3,12 @@
 Status 2026-12-23:
 - **App Store:** app 6850784010. 1.0 (1) was held on 2026-12-22 with guideline 2.1 "Information Needed" (the standard questions for a new app). 1.1 (2) with the new name, pictures, notes and recording went back on 2026-12-23: Waiting for Review, automatic release.
 - **Google Play:** app 4972281822871702266, closed testing Alpha (mes-android-testers group, 178 countries). 1.0 (1) live for testers since 2026-12-22; 1.1 (2) and the new listing sent for review 2026-12-23. When it is live: `mes.fm/apps/latest.json` "dyeburst" -> android 2, "1.1". Join link https://play.google.com/apps/testing/fm.mes.dyeburst . Signing key ~/keystores/dyeburst-release.jks (alias dyeburst), passwords in android/keystore.properties (+ ~/keystores/dyeburst-keystore.properties.bak), never committed.
+- **2026-12-26:** 1.1 live in both stores; 1.2 (3) with new texts and pictures in review in both.
 
 App name (both stores): MES Bubble Burst
 Subtitle (App Store, max 30): Bubble pop with paint power
 Category: Games > Puzzle (second: Casual). Price: free. No ads, no in-app purchases, no tracking. Not a "kids" listing (mixed audience).
-Bundle id / package: fm.mes.dyeburst. Version 1.1 (2).
+Bundle id / package: fm.mes.dyeburst. Version 1.2 (3).
 
 ## Short description (Play, max 80)
 
@@ -20,9 +21,10 @@ MES Bubble Burst is a bubble puzzle game with a twist: every bubble you burst pa
 Got the wrong colour? Change it. Dye the bubble you are about to shoot, paint one bubble on the board, or tip a bucket of colour over a whole group and make your own match.
 
 • 100 full, wall-to-wall levels, each one checked: it can be won without spending a single coin
-• Pick your bubble look: hearts, stars, squares, triangles, diamonds, jewels, blocks and more, in glossy, clear, metal, neon, candy or funny-face style
+• A hand-inked look on paper, light or dark with your phone
+• Or pick another bubble look: hearts, stars, squares, triangles, diamonds, jewels, blocks and more, in glossy, clear, metal, neon, candy or funny-face style
 • Four painted backgrounds: block world, candy land, space and under the sea
-• The aim line shows the whole path and where the bubble will land
+• A short aim line leaves the judging to you; one switch shows the whole path if you like it easier
 • Frozen bubbles, stones, coin purses and a ceiling that comes down
 • Daily board: the same 50 shots for everyone in the world, new every day
 • Endless mode, and a relaxed mode with no limits
@@ -41,13 +43,11 @@ Made by Math Easy Solutions (mes.fm).
 
 pop,shooter,puzzle,match 3,color,paint,offline,no ads,casual,levels,daily,relax,coins,hearts,blocks
 
-## What's new
+## What's new in 1.2
 
-New name: MES Bubble Burst (it was MES Dyeburst).
-• Choose your bubbles: 10 shapes, 8 styles and 5 backgrounds
-• 100 levels, all of them fuller and harder
-• The aim line now shows exactly where the bubble will land
-• Levels start again because the boards are new; your coins are kept
+• A new hand-drawn look: ink on paper, light or dark with your phone. All the other looks are still there
+• A shorter aim line, so there is more to judge. Long aim shows the whole path, and "Whole aim line" in the menu brings it back for good
+• New drawings for every power-up
 
 ## URLs
 
@@ -63,7 +63,7 @@ Support: https://mes.fm/contact  Marketing: https://mes.fm/dyeburst  Privacy: ht
 6. REGULATED OR PROTECTED MATERIAL: none. Not a regulated industry. The code, drawings and sounds are our own; the painted backgrounds and icon were made for this app with image generators.
 7. IN-APP PURCHASES: none. Coins are only earned by playing; they cannot be bought, sold or cashed out, and there are no loot boxes.
 
-Version 1.1 also renames the app from MES Dyeburst to MES Bubble Burst and adds more levels and bubble looks.
+Version 1.2 changes the standard look (ink on paper) and shortens the aim line; the rules are the same as in 1.1. The recording shows 1.1.
 
 ## Questionnaires
 
