@@ -94,7 +94,7 @@ def main():
 </html>
 """ % (NAME, css, APP_CSS, tool, repr(about), BOOT, AFTER), encoding="utf-8")
     js = patch((SRC / "js/landsnip.js").read_text(encoding="utf-8"), [
-        ('IMG = "/landsnip/img/", KIT = "/main_js/avatar-kit.js"', 'IMG = "img/", KIT = "js/avatar-kit.js"'),
+        ('IMG = "/landsnip/img/", KIT = "/main_js/avatar-kit.js?v=3"', 'IMG = "img/", KIT = "js/avatar-kit.js"'),
     ], "landsnip.js")
     (WWW / "js/landsnip.js").write_text(js, encoding="utf-8")
     shutil.copy(SITE / "main_js/hive.js", WWW / "js/hive.js")

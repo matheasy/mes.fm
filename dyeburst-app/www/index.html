@@ -336,6 +336,13 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#db .db-status {margin:0.5em 0 0;color:var(--db-sub);min-height:1.3em;}
 	#db .db-stage {position:relative;height:var(--mes-gh, min(82vh, 820px));min-height:380px;border-radius:10px;overflow:hidden;overflow:clip;outline:none;touch-action:none;background:var(--dbs-bg);color:var(--dbs-ink);}
 	#db.db .db-stage, html body.dark-mode #db.db .db-stage {--dbs-bg:#120c26;--dbs-ink:#f6f2ff;--dbs-sub:#c9bfe6;--dbs-box:rgba(26,17,54,0.82);--dbs-line:rgba(190,170,255,0.32);--dbs-btn:rgba(58,40,110,0.92);--dbs-btnh:rgba(84,60,150,0.96);--dbs-gold:#ffd34d;--dbs-go:#7a3df0;--dbs-panel:#1c1338;}
+	/* the drawn look: a page and a pen, light or dark with the theme. Squarer corners, solid lines, no see-through boxes */
+	#db.db .db-stage.is-paper {--dbs-bg:#efe5d0;--dbs-ink:#2b2622;--dbs-sub:#5d5348;--dbs-box:#fbf5e6;--dbs-line:#2b2622;--dbs-btn:#fbf5e6;--dbs-btnh:#f3e3b8;--dbs-gold:#8a4b00;--dbs-go:#b8392c;--dbs-panel:#f7efdc;}
+	html body.dark-mode #db.db .db-stage.is-paper {--dbs-bg:#1f2b33;--dbs-ink:#f6eedd;--dbs-sub:#c3bba9;--dbs-box:#2a3841;--dbs-line:#8d9a9c;--dbs-btn:#33434d;--dbs-btnh:#41545f;--dbs-gold:#f0c45a;--dbs-go:#b8392c;--dbs-panel:#26333b;}
+	#db .is-paper .db-hb, #db .is-paper .db-hbox, #db .is-paper .db-tool, #db .is-paper .db-b, #db .is-paper .db-modes button, #db .is-paper .db-lv, #db .is-paper .db-lk, #db .is-paper .db-x, #db .is-paper .db-pal, #db .is-paper .db-hush, #db .is-paper .db-panel {border-width:2px;border-radius:7px 9px 6px 10px;}
+	#db .is-paper .db-b--go {color:#fff;}
+	#db .is-paper .db-panel input.tu-input {background:var(--dbs-box);}
+	html body.dark-mode #db .is-paper .db-ti svg, html body.dark-mode #db .is-paper .db-coin svg {filter:drop-shadow(0 0 1px #f6eedd);}
 	#db .db-stage:focus-visible {box-shadow:0 0 0 3px var(--accent);}
 	#db .db-cv {position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair;}
 	#db .db-stage button {font-family:inherit;touch-action:manipulation;}
@@ -350,13 +357,14 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#db .db-hscore {flex:0 1 auto;text-align:right;}
 	#db .db-hcoin {flex:none;flex-direction:row;align-items:center;gap:6px;}
 	#db .db-hcoin b {color:var(--dbs-gold);font-size:18px;}
-	#db .db-hcoin img {width:24px;height:24px;display:block;}
-	#db .db-hcoin.bump img {animation:dbBump 0.3s;}
+	#db .db-coin {width:24px;height:24px;display:block;} #db .db-coin svg {width:24px;height:24px;display:block;}
+	#db .db-hcoin.bump .db-coin {animation:dbBump 0.3s;}
 	@keyframes dbBump {50% {transform:scale(1.35);}}
 	/* power-ups */
 	#db .db-tools {position:absolute;z-index:2;display:grid;gap:5px;}
 	#db .db-tool {cursor:pointer;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;min-height:44px;padding:3px 1px;border-radius:11px;border:1px solid var(--dbs-line);background:var(--dbs-btn);color:var(--dbs-ink);line-height:1.1;}
 	#db .db-tool img, #db .db-tool .db-ti {width:28px;height:28px;display:block;}
+	#db .db-ti svg [stroke="currentColor"] {stroke:var(--dbs-ink);}
 	#db .db-tool .db-ti svg {width:28px;height:28px;display:block;}
 	#db .db-tool small {font-size:12px;font-weight:700;color:var(--dbs-gold);font-variant-numeric:tabular-nums;}
 	#db .db-tool span.db-tn {display:none;font-size:12px;font-weight:600;}
@@ -432,6 +440,8 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	/* Fill window / full screen: the stage is the window */
 	#db .db-view.mes-pfill .db-stage:focus-visible {box-shadow:none;}
 	#db .db-view.mes-pfill {display:flex;flex-direction:column;border-radius:0;padding:0 !important;border:0;background:#120c26 !important;}
+	#db .db-view.mes-pfill:has(.is-paper) {background:#efe5d0 !important;}
+	html body.dark-mode #db .db-view.mes-pfill:has(.is-paper) {background:#1f2b33 !important;}
 	#db .db-view.mes-pfill .db-vbar {position:absolute;z-index:4;right:6px;top:58px;margin:0;opacity:0.9;}
 	#db .db-view.mes-pfill.db-wide .db-vbar {right:auto;left:6px;top:auto;bottom:6px;}
 	#db .db-view.mes-pfill .db-vbar .db-vbtns {display:none;}
@@ -578,22 +588,25 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .tu [data-table="1"] .rw-head{color:#9a9aa2;border-bottom:2px solid #2b323c}
 	body.dark-mode .tu [data-table="1"] .rw-row{border-bottom:1px solid #27313f}
 	body.dark-mode #db .db-tabs{border-bottom:2px solid #17004a}
-	body.dark-mode #db.db .db-stage{--dbs-bg:#6245c4;--dbs-box:rgba(100,69,196,0.82);--dbs-btn:rgba(105,75,190,0.92);--dbs-btnh:rgba(108,80,185,0.96);--dbs-panel:#6648c1}
+	body.dark-mode #db.db .db-stage{--dbs-box:rgba(100,69,196,0.82);--dbs-btn:rgba(105,75,190,0.92);--dbs-btnh:rgba(108,80,185,0.96)}
+	body.dark-mode #db.db .db-stage.is-paper{--dbs-gold:#ff8f0a;--dbs-go:#d04739}
+	body.dark-mode #db .db-view.mes-pfill:has(.is-paper){background:#393224 !important}
 	/* TOOL-DARK:END */
 </style>
 <style>
 *,*:before,*:after{box-sizing:border-box;}
 html,body{margin:0;padding:0;height:100%;overflow:hidden;overscroll-behavior:none;}
 html,body,button,a,input,label{touch-action:manipulation;}
-body{background:#120c26;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;}
+body{background:#efe5d0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;}
+body.dark-mode{background:#1f2b33;}
 #db{position:fixed;inset:0;margin:0;}
 #db .db-tabs,#db .db-help,#db .db-vbar,#db .db-status{display:none !important;}
 #db #db-p-play{position:absolute;inset:0;}
 #db .db-view.mes-pfill{position:absolute;inset:0;margin:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) !important;}
-#db #db-p-lb,#db #db-p-stats{position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;background:#f6f3fc;padding:calc(env(safe-area-inset-top) + 4.6em) calc(env(safe-area-inset-right) + 1em) calc(env(safe-area-inset-bottom) + 2em) calc(env(safe-area-inset-left) + 1em);}
-body.dark-mode #db #db-p-lb,body.dark-mode #db #db-p-stats{background:#17131f;}
-#app-back{position:fixed;z-index:20;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + .5em) calc(env(safe-area-inset-right) + .8em) .5em calc(env(safe-area-inset-left) + .8em);background:#2a1a5e;display:none;}
-#app-back button{font:inherit;font-weight:700;font-size:1.05em;color:#fff;background:#7a3df0;border:0;border-radius:12px;min-height:46px;padding:0 1.1em;}
+#db #db-p-lb,#db #db-p-stats{position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;background:#f7efdc;padding:calc(env(safe-area-inset-top) + 4.6em) calc(env(safe-area-inset-right) + 1em) calc(env(safe-area-inset-bottom) + 2em) calc(env(safe-area-inset-left) + 1em);}
+body.dark-mode #db #db-p-lb,body.dark-mode #db #db-p-stats{background:#1f2b33;}
+#app-back{position:fixed;z-index:20;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + .5em) calc(env(safe-area-inset-right) + .8em) .5em calc(env(safe-area-inset-left) + .8em);background:#26333b;display:none;}
+#app-back button{font:inherit;font-weight:700;font-size:1.05em;color:#fff;background:#b8392c;border:0;border-radius:12px;min-height:46px;padding:0 1.1em;}
 .tu-toast{z-index:2147483647 !important;bottom:calc(env(safe-area-inset-bottom) + 1.5em) !important;}
 </style>
 </head>
@@ -606,7 +619,7 @@ body.dark-mode #db #db-p-lb,body.dark-mode #db #db-p-stats{background:#17131f;}
 		<section id="db-p-play" role="tabpanel" aria-label="Play">
 			<div class="db-view" id="db-view">
 				<div class="db-vbar" id="db-vbar">
-					<span class="db-vbtns" role="group" aria-label="Game"><button type="button" class="db-vb db-vb--go" id="db-menu" title="Levels and modes (L)">☰ Levels and modes</button><button type="button" class="db-vb" id="db-again" title="Start this board again (R)">↺ Restart</button><button type="button" class="db-vb" id="db-snd" title="Sound on / off (M)" aria-pressed="true">🔊 Sound</button><button type="button" class="db-vb" id="db-sym" title="A sign on every colour, so colours are easy to tell apart (C)" aria-pressed="true">◆ Signs</button><button type="button" class="db-vb" id="db-look" title="Change the shape, the material and the background (B)">🎨 Bubble look</button></span>
+					<span class="db-vbtns" role="group" aria-label="Game"><button type="button" class="db-vb db-vb--go" id="db-menu" title="Levels and modes (L)">☰ Levels and modes</button><button type="button" class="db-vb" id="db-again" title="Start this board again (R)">↺ Restart</button><button type="button" class="db-vb" id="db-snd" title="Sound on / off (M)" aria-pressed="true">Sound: on</button><button type="button" class="db-vb" id="db-sym" title="A sign on every colour, so colours are easy to tell apart (C)" aria-pressed="true">◆ Signs</button><button type="button" class="db-vb" id="db-look" title="Change the shape, the material and the background (B)">Bubble look</button></span>
 				</div>
 				<div class="db-stage" id="db-stage" tabindex="0" aria-label="MES Bubble Burst board. Left and right arrows aim, Space shoots, Down swaps the two bubbles, 1 to 9 buy a power-up, L opens the levels." data-mes-grip="mes-dyeburst:h" data-mes-grip-min="380">
 					<canvas id="db-cv" class="db-cv"></canvas>
@@ -614,7 +627,7 @@ body.dark-mode #db #db-p-lb,body.dark-mode #db #db-p-stats{background:#17131f;}
 						<button type="button" class="db-hb" id="db-hmenu" aria-label="Levels and modes" title="Levels and modes (L)">☰<span> Levels</span></button>
 						<div class="db-hbox db-hname"><b id="db-hname">Level 1</b><small id="db-hsub"></small></div>
 						<div class="db-hbox db-hscore"><b id="db-hscore">0</b><small id="db-hst">points</small></div>
-						<div class="db-hbox db-hcoin" id="db-hcoin" title="Your coins"><img src="img/coin.png" alt="" width="24" height="24"><b id="db-hcoins">0</b></div>
+						<div class="db-hbox db-hcoin" id="db-hcoin" title="Your coins"><span class="db-coin" id="db-coin" aria-hidden="true"></span><b id="db-hcoins">0</b></div>
 					</div>
 					<div class="db-tools" id="db-tools" role="group" aria-label="Power-ups you buy with coins"></div>
 					<div class="db-pal" id="db-pal" hidden></div>
@@ -627,11 +640,12 @@ body.dark-mode #db #db-p-lb,body.dark-mode #db #db-p-stats{background:#17131f;}
 			<div class="tu-card db-help">
 				<div class="db-checks">
 					<label><input type="checkbox" id="db-any"> Let me play any level (not only the next one)</label>
+					<label><input type="checkbox" id="db-full"> Show the whole aim line (easier)</label>
 					<label><input type="checkbox" id="db-calm"> Less movement (no flying bits)</label>
 				</div>
 				<div class="db-keys">
 					<p><b>Mouse</b>: move to aim, click to shoot, click the shooter to swap the two bubbles.</p>
-					<p><b>Touch</b>: drag to aim, let go to shoot. The see-through bubble shows where it will stick. Slide your finger back down to the shooter to cancel. Tap the shooter to swap.</p>
+					<p><b>Touch</b>: drag to aim, let go to shoot. The dotted line shows how the shot starts; judging the rest is up to you. Slide your finger back down to the shooter to cancel. Tap the shooter to swap.</p>
 					<p><b>Keyboard</b>: <kbd>←</kbd> <kbd>→</kbd> aim (hold to speed up, <kbd>Shift</kbd> for tiny steps), <kbd>Space</kbd> or <kbd>↑</kbd> shoot, <kbd>↓</kbd> or <kbd>X</kbd> swap, <kbd>1</kbd> to <kbd>9</kbd> power-ups, <kbd>Z</kbd> undo, <kbd>H</kbd> hint, <kbd>R</kbd> restart, <kbd>L</kbd> levels, <kbd>M</kbd> sound, <kbd>C</kbd> signs, <kbd>B</kbd> bubble look, <kbd>F</kbd> Fill window, <kbd>Esc</kbd> cancel. With the brush: arrows choose a bubble, <kbd>Space</kbd> paints it.</p>
 					<p><b>Gamepad</b>: stick or d-pad aims, A shoots, X swaps, Start opens the levels.</p>
 				</div>
@@ -664,7 +678,7 @@ body.dark-mode #db #db-p-lb,body.dark-mode #db #db-p-stats{background:#17131f;}
 
 		</div>
 <div id="app-back"><button type="button">‹ Back to the game</button></div>
-<script>window.MESDyeAbout="<h3>About MES Bubble Burst</h3><p>Plays offline. No ads, no accounts, no tracking, and nothing to buy: coins are only earned by playing. Your stars, coins and statistics stay on this phone.</p><p>Saving a score to the Hive leaderboard is optional and uses your own Hive account.</p><p><a href='https://mes.fm/dyeburst' target='_blank' rel='noopener'>Play on the web</a> &middot; <a href='https://mes.fm/privacy-policy#dyeburst-app' target='_blank' rel='noopener'>Privacy policy</a> &middot; <a href='https://mes.fm/contact' target='_blank' rel='noopener'>Contact</a> &middot; <a href='https://mes.fm/games' target='_blank' rel='noopener'>More MES games</a></p><p class='s'>Version 1.1 &middot; Math Easy Solutions, mes.fm</p>";
+<script>window.MESDyeAbout="<h3>About MES Bubble Burst</h3><p>Plays offline. No ads, no accounts, no tracking, and nothing to buy: coins are only earned by playing. Your stars, coins and statistics stay on this phone.</p><p>Saving a score to the Hive leaderboard is optional and uses your own Hive account.</p><p><a href='https://mes.fm/dyeburst' target='_blank' rel='noopener'>Play on the web</a> &middot; <a href='https://mes.fm/privacy-policy#dyeburst-app' target='_blank' rel='noopener'>Privacy policy</a> &middot; <a href='https://mes.fm/contact' target='_blank' rel='noopener'>Contact</a> &middot; <a href='https://mes.fm/games' target='_blank' rel='noopener'>More MES games</a></p><p class='s'>Version 1.2 &middot; Math Easy Solutions, mes.fm</p>";
 document.getElementById("db-view").classList.add("mes-pfill");
 (function(){var m=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)");function t(){document.body.classList.toggle("dark-mode",!!(m&&m.matches));}t();if(m&&m.addEventListener)m.addEventListener("change",t);})();
 </script>
@@ -685,6 +699,6 @@ document.getElementById("db-view").classList.add("mes-pfill");
   };
 })();
 </script>
-<script src="js/app-update.js" data-app="dyeburst" data-ios="6850784010" data-android="fm.mes.dyeburst" data-v-ios="1.1" data-v-android="1.1" data-code-android="2"></script>
+<script src="js/app-update.js" data-app="dyeburst" data-ios="6850784010" data-android="fm.mes.dyeburst" data-v-ios="1.1" data-v-android="1.2" data-code-android="3"></script>
 </body>
 </html>

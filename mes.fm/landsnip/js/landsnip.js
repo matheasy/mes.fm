@@ -523,7 +523,7 @@ window.MESSnipArt = (function () {
 	"use strict";
 	var L = window.MESSnip, SH = window.MESSnipShop, AR = window.MESSnipArt, root = document.getElementById("ls"); if (!L || !SH || !AR || !root) return;
 	var $ = function (id) { return document.getElementById(id); }, APP = window.MESSnipApp || null;
-	var IMG = "/landsnip/img/", KIT = "/main_js/avatar-kit.js", SITE = "https://mes.fm/landsnip", LS = "mes-landsnip:v1", TAU = Math.PI * 2;
+	var IMG = "/landsnip/img/", KIT = "/main_js/avatar-kit.js?v=3", SITE = "https://mes.fm/landsnip", LS = "mes-landsnip:v1", TAU = Math.PI * 2;
 	var view = $("ls-view"), stage = $("ls-stage"), cv = $("ls-cv"), cx = cv.getContext("2d"), ovEl = $("ls-ov"), mini = $("ls-mini"), COARSE = !!(window.matchMedia && matchMedia("(pointer: coarse)").matches);
 	function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 	function num(n) { return Math.round(n || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ","); }

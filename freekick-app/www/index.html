@@ -222,6 +222,8 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 	.tu-btn {cursor:pointer;padding:0.5em 0.95em;border-radius:0.35em;border:0.125em solid var(--accent);background:#fff;color:var(--accent);font-size:0.9em;line-height:1.1;}
 	.tu-btn:hover {background:var(--accent);color:#fff;}
 	.tu-btn--primary {background:var(--accent);color:#fff;}
+	.tu a.tu-btn--primary, .tu a.tu-btn--primary:hover {color:#fff;}   /* a link styled as the main button: ".tu a" made it accent on accent */
+	body.dark-mode .tu a.tu-btn--primary, body.dark-mode .tu a.tu-btn--primary:hover {color:#0b1416;}
 	.tu-btn--primary:hover {background:var(--accent-dark);border-color:var(--accent-dark);}
 	.tu-btn--ghost {border-color:#c3c9d2;color:#555;}
 	.tu-btn--ghost:hover {background:#eef1f5;color:#222;border-color:#c3c9d2;}
@@ -314,6 +316,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	html body.dark-mode #fk.fk {--fk-ink:#ececec;--fk-sub:#b6bec9;--fk-card:#222826;--fk-line:#3c4542;--fk-cell:#2a312e;--fk-cellh:#334039;--fk-acc:#23793f;--fk-acch:#2b8a4b;--fk-gold:#fcc419;
 		--fk-goal:#69db7c;--fk-miss:#ff8787;--fk-stage:#1d4d2b;--fk-dot:#4a534f;}
 	:where(#fk) :is(div, span, p, li, ol, ul, section, label, b, kbd, h2, h3, h4, td, th, summary, details, code, dt, dd) {color:inherit;}
+	#fk kbd {background:var(--fk-cell);color:var(--fk-ink);border:1px solid var(--fk-line);border-radius:4px;padding:0 0.35em;font-size:0.9em;font-family:inherit;box-shadow:none;}
 	#fk {color:var(--fk-ink);}
 	#fk [hidden] {display:none !important;}
 	#fk .fk-tabs {display:flex;gap:0.3em;flex-wrap:wrap;margin:0 0 0.9em;border-bottom:2px solid #dff1e4;}
@@ -910,6 +913,7 @@ html body .mes-pfill{padding-top:calc(env(safe-area-inset-top) + 8px) !important
 <script src="js/native.js"></script>
 <script src="js/panel-view.js"></script>
 <script src="js/hive.js"></script>
+<script src="js/score-share.js"></script>
 <script src="js/free-kick.js"></script>
 <script>
 (function(){
@@ -927,6 +931,6 @@ html body .mes-pfill{padding-top:calc(env(safe-area-inset-top) + 8px) !important
   th(); if(mq&&mq.addEventListener) mq.addEventListener("change",th);
 })();
 </script>
-<script src="js/app-update.js" data-app="freekick" data-ios="6847472156" data-android="fm.mes.freekick" data-v-ios="1.0.1" data-v-android="1.0" data-code-android="1"></script>
+<script src="js/app-update.js" data-app="freekick" data-ios="6847472156" data-android="fm.mes.freekick" data-v-ios="1.0.1" data-v-android="1.1" data-code-android="2"></script>
 </body>
 </html>
