@@ -1,0 +1,8 @@
+# shared-sports-games
+
+- **Shared parts of the sports pages** (2026-12-26: curling, bowling, basketball). Three files, reused so the pages look and behave alike:
+  - `mes.fm/main_js/sport3d.js` (`window.MESSport3D`): loads three.js 0.170 from a CDN and gives a stage: renderer, lights, shadows, `view(eye, look, fov, snap)` camera moves, drag / pinch / wheel to look around, `pick` / `ray`, `kick` (camera shake), people (`person`) and a crowd (`crowd`) made of simple shapes, `canvasTex`. The loop stops when the page or the stage is out of sight. Bump `?v=` in the `pre_js` of **all** sports pages when it changes.
+  - `tool_apps_src/sport-kit/kit.js` (`MESSport.kit(prefix, storageKey, defaults)`), put into each page with `js_parts`: settings, element lookup by prefix, segments / selects / tabs, sounds made with WebAudio, banner, toast (moves into the filled window), keys, Fill window through `panel-view.js`, saving to Hive, `K.fold(id, label)` = fold a control panel on the picture away. A change here needs a rebuild and a new `js_v` of all pages that use it.
+  - `tool_apps_src/_sport.css` (`css_extra`): the `.sp ...` classes, colours as `--ink --sub --card --line --cell --cellh --acc --acct --gold`; each page restates them for dark mode with its id. White-on-dark buttons on the stage use `--obon` / `--obt`, because the generated TOOL-DARK block turns a literal `#fff` background dark.
+- Equations: put `<script src="/main_js/mes-math.js" defer></script>` at the end of `content.html` yourself, the build does not add it.
+- The Browser pane is hidden in unattended runs (no `requestAnimationFrame`): these pages were checked with headless Chrome over the DevTools port. Every page has a debug object for that.

@@ -100,6 +100,30 @@
  ],
  "tools": [
   {
+   "href": "/basketball",
+   "title": "MES Basketball",
+   "icon": "/img/basketball-logo.png",
+   "desc": "The arcade hoop machine in 3D: five rounds, two players, live online races and Hive challenges.",
+   "added": "2026-12-26",
+   "kind": "tool"
+  },
+  {
+   "href": "/bowling",
+   "title": "Bowling: Play in 3D, Keep Score, Learn the Rules",
+   "icon": "/img/bowling-logo.png",
+   "desc": "Bowl 10-pin, 5-pin, candlepin or duckpin with real physics, or keep score with the calculator: every strike and spare explained step by step.",
+   "added": "2026-12-26",
+   "kind": "tool"
+  },
+  {
+   "href": "/curling",
+   "title": "Curling Simulator",
+   "icon": "/img/curling-logo.png",
+   "desc": "Throw stones, sweep and hit on a real 3D sheet: matches with ends and the hammer vs the computer or a friend, draw contest, shot puzzles.",
+   "added": "2026-12-26",
+   "kind": "tool"
+  },
+  {
    "href": "/crypto-explorer",
    "title": "Crypto Explorer",
    "icon": "/img/crypto-explorer-logo.png",
@@ -170,33 +194,33 @@
    "desc": "30 moving backgrounds made by code: silk, neon, northern lights, snow, confetti and more. Change the colours and speed, then save a looping video or a picture.",
    "added": "2026-12-23",
    "kind": "tool"
-  },
-  {
-   "href": "/weather",
-   "title": "Weather Forecast in Plain Words",
-   "icon": "/img/weather-logo.png",
-   "desc": "When the rain starts and stops, how cold it gets and what to take with you. Hour by hour and ten days for any town, with charts to slide along, official warnings, sunrise and the Moon.",
-   "added": "2026-12-22",
-   "kind": "tool"
-  },
-  {
-   "href": "/optical-illusions",
-   "title": "Optical Illusions",
-   "icon": "/img/optical-illusions-logo.png",
-   "desc": "49 illusions you can take apart: a bird that vanishes when you pause it, the checker shadow, impossible stairs and more. Prove each one, learn why it works, then take the quiz.",
-   "added": "2026-12-21",
-   "kind": "tool"
-  },
-  {
-   "href": "/paste",
-   "title": "Paste",
-   "icon": "/img/paste-logo.png",
-   "desc": "A free pastebin: share text or code with one short link. Encrypted private pastes, delete after reading, PDF and Word export, Hive and cloud saves.",
-   "added": "2026-12-21",
-   "kind": "tool"
   }
  ],
  "latest": [
+  {
+   "href": "/basketball",
+   "title": "MES Basketball",
+   "icon": "/img/basketball-logo.png",
+   "desc": "The arcade hoop machine in 3D: five rounds, two players, live online races and Hive challenges.",
+   "added": "2026-12-26",
+   "kind": "tool"
+  },
+  {
+   "href": "/bowling",
+   "title": "Bowling: Play in 3D, Keep Score, Learn the Rules",
+   "icon": "/img/bowling-logo.png",
+   "desc": "Bowl 10-pin, 5-pin, candlepin or duckpin with real physics, or keep score with the calculator: every strike and spare explained step by step.",
+   "added": "2026-12-26",
+   "kind": "tool"
+  },
+  {
+   "href": "/curling",
+   "title": "Curling Simulator",
+   "icon": "/img/curling-logo.png",
+   "desc": "Throw stones, sweep and hit on a real 3D sheet: matches with ends and the hammer vs the computer or a friend, draw contest, shot puzzles.",
+   "added": "2026-12-26",
+   "kind": "tool"
+  },
   {
    "href": "/crypto-explorer",
    "title": "Crypto Explorer",
@@ -236,30 +260,6 @@
    "desc": "Make a person, dress them up and give them a home: hair, make-up, team shirts, gems, pets, cars, a village and friend codes.",
    "added": "2026-12-23",
    "kind": "tool"
-  },
-  {
-   "href": "/landsnip",
-   "title": "Landsnip",
-   "icon": "/img/landsnip-logo.png",
-   "desc": "Draw a loop to capture land and snip rival trails. Six modes, eight maps, two players on one screen, and 96 skins for coins you earn.",
-   "added": "2026-12-23",
-   "kind": "tool"
-  },
-  {
-   "href": "/ideal-gas-simulator",
-   "title": "Ideal Gas Simulator",
-   "icon": "/img/ideal-gas-simulator-logo.png",
-   "desc": "Push a piston, heat the gas and watch the molecules and the pressure gauge. Boyle's and Charles's laws and pV = nRT, worked out.",
-   "added": "2026-12-23",
-   "kind": "calculator"
-  },
-  {
-   "href": "/standing-wave-simulator",
-   "title": "Standing Wave Simulator",
-   "icon": "/img/standing-wave-simulator-logo.png",
-   "desc": "Shake a string or the air in a pipe, find the harmonics with their nodes and antinodes, and hear the notes.",
-   "added": "2026-12-23",
-   "kind": "calculator"
   }
  ]
 }

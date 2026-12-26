@@ -1,0 +1,86 @@
+	/* shared look of the sports games (curling, bowling, basketball: root class "sp"; build_tool_apps.py css_extra). Colours come from the
+	   page's own custom properties (--ink --sub --card --line --cell --cellh --acc --acct --gold), restated there for dark mode. */
+	.sp :is(div, span, p, li, ol, ul, section, label, b, h2, h3, h4, td, th, caption, legend, fieldset, dt, dd) {color:inherit;}
+	.sp.sp {color:var(--ink);}
+	html body .sp.sp.sp .tu-toast.tu-toast, html body .sp.sp.sp .tu-toast.tu-toast a {color:#fff;} /* the toast is dark in both themes */
+	.sp.sp.sp {--obon:#ffffff;--obt:#111827;}
+	html body.dark-mode .tu.sp.sp.sp {--obon:#ffffff;--obt:#111827;}
+	.sp [hidden] {display:none !important;}
+	.sp kbd {background:var(--cell);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:0 0.35em;font-size:0.9em;font-family:inherit;box-shadow:none;}
+	.sp .tu-card, .sp .tu-stat {background:var(--card);border-color:var(--line);}
+	.sp .tu-label, .sp .tu-field > label, .sp .tu-note, .sp .sp-sub {color:var(--sub);}
+	.sp .sp-sub {margin:0.3em 0 0.7em;line-height:1.5;}
+	.sp .sp-tabs {display:flex;gap:0.3em;flex-wrap:wrap;margin:0 0 0.9em;border-bottom:2px solid var(--line);}
+	.sp .sp-tab {cursor:pointer;border:0;background:transparent;padding:0.7em 1.05em;font-weight:700;font-size:0.95em;color:var(--sub);border-bottom:3px solid transparent;margin-bottom:-2px;min-height:44px;}
+	.sp .sp-tab:hover {color:var(--ink);}
+	.sp .sp-tab[aria-selected="true"] {color:var(--acct);border-bottom-color:var(--acct);}
+	.sp .sp-opts {display:flex;flex-wrap:wrap;gap:0.4em 1.4em;margin-top:0.8em;font-size:0.93em;}
+	.sp .sp-opts label, .sp .sp-chk {display:flex;gap:0.45em;align-items:center;cursor:pointer;min-height:36px;}
+	.sp .sp-mini {width:auto;min-width:0;padding:0.25em 0.5em;min-height:38px;font-size:0.92em;}
+	.sp .sp-row {display:flex;flex-wrap:wrap;gap:0.5em;align-items:center;margin:0.5em 0;}
+	.sp .sp-row .tu-input {flex:1 1 12em;width:auto;}
+	.sp .sp-fseg {flex:0 1 auto;}
+	.sp .tu-seg {flex-wrap:wrap;background:var(--cell);border-color:var(--line);}
+	.sp .tu-seg button {min-height:40px;color:var(--ink);border-color:var(--line);}
+	.sp .tu-seg button:hover {background:var(--cellh);}
+	.sp .tu-seg button[aria-pressed="true"] {background:var(--acc);color:#fff;}
+	.sp .sp-view {background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0.8em;margin:0.9em 0 0.6em;}
+	.sp .sp-vbar {display:flex;flex-wrap:wrap;gap:0.5em 0.8em;align-items:center;justify-content:space-between;margin-bottom:0.5em;}
+	.sp .sp-status {margin:0;font-weight:700;font-size:1.05em;flex:1 1 14em;min-width:0;line-height:1.45;}
+	.sp .sp-vbtns {display:flex;flex-wrap:wrap;gap:0.35em;align-items:center;}
+	.sp .sp-vb {cursor:pointer;font-size:0.88em;font-weight:600;min-height:38px;padding:0.3em 0.75em;border-radius:8px;border:1px solid var(--line);background:var(--cell);color:var(--ink);}
+	.sp .sp-vb:hover {background:var(--cellh);}
+	.sp .sp-vb--main {background:var(--acc);border-color:var(--acc);color:#fff;}
+	.sp .sp-vb--main:hover {background:var(--acc);filter:brightness(1.12);}
+	.sp .sp-vb[disabled], .sp .sp-big[disabled] {opacity:0.45;cursor:default;}
+	.sp :is(.sp-vb, .sp-big, .sp-go, .sp-tab, .sp-ob):focus-visible {outline:3px solid var(--gold);outline-offset:2px;}
+	.sp .mes-pbtn {min-height:38px;}
+	.sp .sp-stage {position:relative;width:100%;height:min(70vh, 640px);min-height:340px;border-radius:10px;overflow:hidden;background:#10161f;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
+	.sp .sp-3d, .sp .sp-cv {position:absolute;left:0;top:0;width:100%;height:100%;display:block;}
+	.sp .sp-load {position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,0.65);color:#fff;padding:0.5em 1em;border-radius:20px;z-index:2;text-align:center;}
+	.sp .sp-hint {position:absolute;left:50%;top:8px;transform:translateX(-50%);background:rgba(0,0,0,0.62);color:#fff;font-size:0.88em;line-height:1.35;padding:0.35em 0.8em;border-radius:14px;pointer-events:none;max-width:62%;text-align:center;z-index:3;}
+	.sp .sp-hint:empty {display:none;}
+	.sp .sp-banner {position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.4);z-index:6;padding:0.7em;}
+	.sp .sp-banner.is-plain {background:transparent;pointer-events:none;align-items:flex-start;padding-top:12%;}
+	.sp .sp-bin {background:rgba(12,17,26,0.92);color:#fff;border-radius:14px;padding:0.9em 1.3em;text-align:center;max-width:34em;max-height:100%;overflow:auto;line-height:1.5;box-shadow:0 6px 24px rgba(0,0,0,0.4);}
+	.sp .sp-bin small {color:#c9d1dc;font-size:0.85em;display:block;}
+	.sp .sp-bigt {font-size:1.7em;font-weight:800;line-height:1.25;}
+	.sp .sp-bbtns {display:flex;flex-wrap:wrap;gap:0.5em;justify-content:center;margin-top:0.7em;}
+	.sp .sp-big {cursor:pointer;font-weight:800;font-size:1.05em;min-height:46px;padding:0.4em 1.2em;border:0;border-radius:12px;color:#fff;background:var(--acc);box-shadow:0 3px 0 rgba(0,0,0,0.2);}
+	.sp .sp-big:hover {filter:brightness(1.12);}
+	.sp .sp-big--2 {background:#3b4656;}
+	/* buttons on the picture */
+	.sp .sp-ob {cursor:pointer;font-weight:700;font-size:14px;line-height:1.1;min-width:42px;min-height:42px;padding:0 10px;border-radius:11px;border:1px solid rgba(255,255,255,0.6);background:rgba(10,15,24,0.68);color:#fff;touch-action:manipulation;}
+	.sp .sp-ob:hover {background:rgba(10,15,24,0.88);}
+	.sp .sp-ob[aria-pressed="true"] {background:var(--obon);color:var(--obt);border-color:var(--obon);}
+	.sp .sp-go {position:absolute;right:14px;bottom:14px;z-index:4;width:92px;height:92px;border-radius:50%;border:3px solid rgba(255,255,255,0.92);background:var(--acc);color:#fff;font-weight:800;font-size:16px;line-height:1.1;cursor:pointer;touch-action:none;box-shadow:0 4px 14px rgba(0,0,0,0.45);user-select:none;-webkit-user-select:none;}
+	.sp .sp-go:hover {filter:brightness(1.1);}
+	.sp .sp-go.is-on {transform:scale(0.94);background:#d9780a;}
+	.sp input[type="range"] {-webkit-appearance:none;appearance:none;width:100%;height:36px;margin:0;background:transparent;cursor:pointer;}
+	.sp input[type="range"]::-webkit-slider-runnable-track {height:8px;border-radius:4px;background:var(--trk,var(--line));}
+	.sp input[type="range"]::-moz-range-track {height:8px;border-radius:4px;background:var(--trk,var(--line));}
+	.sp input[type="range"]::-webkit-slider-thumb {-webkit-appearance:none;appearance:none;width:26px;height:26px;margin-top:-9px;border-radius:50%;background:var(--acc);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.4);}
+	.sp input[type="range"]::-moz-range-thumb {width:20px;height:20px;border-radius:50%;background:var(--acc);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.4);}
+	.sp input[type="range"]:focus-visible {outline:3px solid var(--gold);outline-offset:2px;border-radius:6px;}
+	.sp .sp-tblw {overflow-x:auto;}
+	.sp .sp-tbl {border-collapse:collapse;width:100%;font-size:0.93em;}
+	.sp .sp-tbl th, .sp .sp-tbl td {padding:0.4em 0.6em;border-bottom:1px solid var(--line);text-align:left;}
+	.sp .sp-how li {line-height:1.6;margin:0.25em 0;}
+	.sp .sp-how ul, .sp .sp-how ol {margin:0.4em 0 0.8em 1.3em;list-style:revert;}
+	.sp .sp-eq {overflow-x:auto;overflow-y:hidden;margin:0.6em 0;padding:0.5em 0.8em;background:var(--cell);border-radius:8px;font-size:1.05em;}
+	.sp .sp-eq svg, .sp .mes-tex svg {max-width:none;}
+	.sp .sp-fold.sp-ob {position:absolute;right:-1px;top:-32px;min-width:40px;min-height:30px;padding:0 8px;font-size:13px;}
+	.sp .is-folded.is-folded {width:auto;padding:0;border:0;background:transparent;}
+	.sp .is-folded > *:not(.sp-fold) {display:none !important;}
+	.sp .is-folded .sp-fold.sp-ob {position:static;min-height:42px;}
+	/* Fill window / full screen (panel-view.js) */
+	.sp .sp-view.mes-pfill {border-radius:0;overscroll-behavior:contain;}
+	.sp .sp-view.mes-pfill .sp-stage {flex:1 1 auto;height:auto;min-height:min(56vh, 420px);}
+	.sp .sp-view.mes-pside .sp-stage {height:var(--mes-sh, 100%);min-height:0;position:sticky;top:0;}
+	.sp .sp-view.mes-pside .sp-status {font-size:0.95em;}
+	@media (max-width: 700px) {
+		.sp .sp-stage {height:min(68vh, 560px);min-height:320px;}
+		.sp .sp-go {width:78px;height:78px;right:10px;bottom:10px;font-size:14px;}
+		.sp .sp-hint {font-size:0.8em;}
+	}
+	@media (max-width: 420px) { .sp .sp-tab {padding:0.6em 0.6em;} }

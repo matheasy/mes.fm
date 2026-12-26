@@ -530,7 +530,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 		<!-- APPS-NAV --><nav class="mes-anav" data-cur="all" aria-label="MES apps"><a href="/calculators">Calculators</a> <a href="/tools">Tools</a> <a href="/games">Games</a> <a href="/simulators">Simulators</a> <a href="/mobile-apps">Mobile Apps</a> <a href="/desktop-apps">Desktop Apps</a> <a href="/browser">Extensions</a> <a href="/all">All apps</a></nav><script src="/main_js/apps-nav.js"></script><!-- /APPS-NAV -->
 		<div class="hub-filter">
 			<input type="search" id="hub-search" placeholder="Search all MES apps&hellip;" aria-label="Search all MES apps" autocomplete="off">
-			<div class="hub-chips" id="hub-chips"><button type="button" data-c="all" aria-pressed="true">All (348)</button><button type="button" data-c="calc" aria-pressed="false">Calculators (72)</button><button type="button" data-c="tools" aria-pressed="false">Tools (121)</button><button type="button" data-c="games" aria-pressed="false">Games (30)</button><button type="button" data-c="sim" aria-pressed="false">Simulators (59)</button><button type="button" data-c="apps" aria-pressed="false">Mobile Apps (46)</button><button type="button" data-c="desk" aria-pressed="false">Desktop Apps (20)</button></div>
+			<div class="hub-chips" id="hub-chips"><button type="button" data-c="all" aria-pressed="true">All (351)</button><button type="button" data-c="calc" aria-pressed="false">Calculators (72)</button><button type="button" data-c="tools" aria-pressed="false">Tools (121)</button><button type="button" data-c="games" aria-pressed="false">Games (33)</button><button type="button" data-c="sim" aria-pressed="false">Simulators (59)</button><button type="button" data-c="apps" aria-pressed="false">Mobile Apps (46)</button><button type="button" data-c="desk" aria-pressed="false">Desktop Apps (20)</button></div>
 		</div>
 		<section class="hub-cat hub-cat--mini hub-cat--newest" data-cat="newest" id="newest">
 			<h2 class="hub-cat__title">Newest</h2>
@@ -2310,6 +2310,22 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 						<span class="calc__text--desc">Pool and snooker with real spin physics, against the computer, a friend or a Hive player, plus trick-shot challenges.</span>
 					</div></a>
 		        </td>
+				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/bowling">
+					<div class="calc__img-container"><img class="calc__img" src="img/bowling-logo.png?v=1" alt="MES Bowling logo" width="88" height="88"></div>
+					<div class="calc__text">
+						<span class="calc__text--title">Bowling: Play in 3D, Keep Score, Learn the Rules</span>
+						<span class="calc__text--desc">Bowl 10-pin, 5-pin, candlepin or duckpin with real physics, or keep score with the calculator: every strike and spare explained step by step.</span>
+					</div></a>
+		        </td>
+			</tr>
+			<tr class="calc-row">
+				<td class="calc-container"><a class="calc-link" href="https://mes.fm/curling">
+					<div class="calc__img-container"><img class="calc__img" src="img/curling-logo.png?v=1" alt="MES Curling Simulator logo" width="88" height="88"></div>
+					<div class="calc__text">
+						<span class="calc__text--title">Curling Simulator</span>
+						<span class="calc__text--desc">Throw stones, sweep and hit on a real 3D sheet: matches with ends and the hammer vs the computer or a friend, draw contest, shot puzzles.</span>
+					</div></a>
+		        </td>
 				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/free-kick">
 					<div class="calc__img-container"><img class="calc__img" src="img/free-kick-logo.png?v=1" alt="MES Free Kicks &amp; Penalties logo" width="88" height="88"></div>
 					<div class="calc__text">
@@ -2335,39 +2351,46 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 		        </td>
 			</tr>
 			<tr class="calc-row">
-				<td class="calc-container"><a class="calc-link" href="https://mes.fm/mlb-picks">
+				<td class="calc-container"><a class="calc-link" href="https://mes.fm/basketball">
+					<div class="calc__img-container"><img class="calc__img" src="img/basketball-logo.png?v=1" alt="MES Basketball logo" width="88" height="88"></div>
+					<div class="calc__text">
+						<span class="calc__text--title">MES Basketball</span>
+						<span class="calc__text--desc">The arcade hoop machine in 3D: five rounds, two players, live online races and Hive challenges.</span>
+					</div></a>
+		        </td>
+				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/mlb-picks">
 					<div class="calc__img-container"><img class="calc__img" src="img/mlb-picks-logo.png?v=2" alt="MES MLB Picks logo" width="88" height="88"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">MLB Picks</span>
 						<span class="calc__text--desc">Your AL, NL, division and World Series picks against the standings and the postseason, with friends and a leaderboard.</span>
 					</div></a>
 		        </td>
-				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/nba-picks">
+			</tr>
+			<tr class="calc-row">
+				<td class="calc-container"><a class="calc-link" href="https://mes.fm/nba-picks">
 					<div class="calc__img-container"><img class="calc__img" src="img/nba-picks-logo.png?v=2" alt="MES NBA Picks logo" width="88" height="88"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">NBA Picks</span>
 						<span class="calc__text--desc">Your predicted NBA standings (East, West, whole league, divisions) and playoff bracket against the live table: a picture of every pick, friends and a leaderboard.</span>
 					</div></a>
 		        </td>
-			</tr>
-			<tr class="calc-row">
-				<td class="calc-container"><a class="calc-link" href="https://mes.fm/nfl-picks">
+				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/nfl-picks">
 					<div class="calc__img-container"><img class="calc__img" src="img/nfl-picks-logo.png?v=2" alt="MES NFL Picks logo" width="88" height="88"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">NFL Picks</span>
 						<span class="calc__text--desc">Your AFC, NFC, division and Super Bowl picks against the live standings: playoff seeds, bracket, friends and a leaderboard.</span>
 					</div></a>
 		        </td>
-				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/nhl-picks">
+			</tr>
+			<tr class="calc-row">
+				<td class="calc-container"><a class="calc-link" href="https://mes.fm/nhl-picks">
 					<div class="calc__img-container"><img class="calc__img" src="img/nhl-picks-logo.png?v=2" alt="MES NHL Picks logo" width="88" height="88"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">NHL Picks</span>
 						<span class="calc__text--desc">Your East, West, division and Stanley Cup picks against the live standings and the playoffs, with a leaderboard.</span>
 					</div></a>
 		        </td>
-			</tr>
-			<tr class="calc-row">
-				<td class="calc-container"><a class="calc-link" href="https://mes.fm/premier-league-picks">
+				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/premier-league-picks">
 					<div class="calc__img-container"><img class="calc__img" src="img/premier-league-picks-logo.png?v=2" alt="MES Premier League Picks logo" width="88" height="88"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">Premier League Picks</span>

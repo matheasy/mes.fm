@@ -1,0 +1,100 @@
+	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<script src="/main_js/panel-view.js" defer></script>
+	<div class="tu sp bk" id="bk">
+		<div class="sp-tabs" id="bk-tabs" role="tablist" aria-label="Basketball sections">
+			<button type="button" class="sp-tab" role="tab" data-t="play" aria-selected="true" aria-controls="bk-p-play">Play</button><button type="button" class="sp-tab" role="tab" data-t="online" aria-selected="false" aria-controls="bk-p-online" tabindex="-1">Play online</button><button type="button" class="sp-tab" role="tab" data-t="how" aria-selected="false" aria-controls="bk-p-how" tabindex="-1">How it works</button><button type="button" class="sp-tab" role="tab" data-t="stats" aria-selected="false" aria-controls="bk-p-stats" tabindex="-1">Statistics</button>
+		</div>
+		<section id="bk-p-play" role="tabpanel" aria-label="Play">
+			<div class="tu-card" id="bk-setup">
+				<div class="tu-row">
+					<div class="tu-field sp-fseg"><span class="tu-label" id="bk-mode-l">Game</span><div class="tu-seg" id="bk-mode" role="group" aria-labelledby="bk-mode-l"><button type="button" data-v="arcade">Five rounds</button><button type="button" data-v="cpu">Against the computer</button><button type="button" data-v="local">Two players here</button><button type="button" data-v="free">Practice</button></div></div>
+					<div class="tu-field sp-fseg" id="bk-lvw"><span class="tu-label" id="bk-lv-l">Computer level</span><div class="tu-seg" id="bk-lv" role="group" aria-labelledby="bk-lv-l"><button type="button" data-v="easy">Easy</button><button type="button" data-v="medium">Medium</button><button type="button" data-v="hard">Hard</button><button type="button" data-v="pro">Pro</button></div></div>
+				</div>
+				<div class="sp-opts">
+					<label>Aiming help <select id="bk-help" class="tu-select sp-mini"><option value="easy">A lot</option><option value="normal">Some</option><option value="pro">None</option></select></label>
+					<label class="sp-chk" id="bk-movew"><input type="checkbox" id="bk-move"> Moving hoop</label>
+					<label class="sp-chk"><input type="checkbox" id="bk-btns"> Show aim and shoot buttons</label>
+				</div>
+			</div>
+			<div class="sp-view" id="bk-view">
+				<div class="bk-obar" id="bk-obar" hidden></div>
+				<div class="sp-vbar">
+					<p class="sp-status" id="bk-status" role="status" aria-live="polite"></p>
+					<span class="sp-vbtns" id="bk-pbar" role="group" aria-label="Game"><button type="button" class="sp-vb sp-vb--main" id="bk-new" title="Start again (N)">↺ New game</button><select id="bk-cam" class="tu-select sp-mini" aria-label="Camera" title="Camera (C)"><option value="auto">Player's view</option><option value="wide">Whole room</option><option value="side">From the side</option><option value="hoop">Above the hoop</option></select><select id="bk-room" class="tu-select sp-mini" aria-label="Place"><option value="arcade">Arcade hall</option><option value="gym">Gym</option><option value="street">Street at night</option></select><button type="button" class="sp-vb" id="bk-snd" aria-label="Sound" title="Sound (M)">🔊</button></span>
+				</div>
+				<div class="sp-stage" id="bk-stage">
+					<div class="sp-3d" id="bk-3d"></div>
+					<div class="sp-load" id="bk-load">Loading the machines…</div>
+					<div class="bk-hud" id="bk-hud"></div>
+					<div class="bk-pops" id="bk-pops" aria-hidden="true"></div>
+					<div class="bk-count" id="bk-count" aria-hidden="true"></div>
+					<div class="bk-mt" id="bk-mt0" hidden aria-hidden="true"><i></i><b></b></div><div class="bk-mt" id="bk-mt1" hidden aria-hidden="true"><i></i><b></b></div>
+					<div class="bk-aimb" id="bk-aimb" hidden><button type="button" class="sp-ob" data-d="-1" aria-label="Aim left">◀</button><button type="button" class="sp-ob" data-d="1" aria-label="Aim right">▶</button></div>
+					<button type="button" class="sp-go" id="bk-go" hidden>Hold and let go</button>
+					<button type="button" class="sp-ob" id="bk-camreset" style="position:absolute;right:10px;top:78px;z-index:4" hidden>🎥 Reset view</button>
+					<div class="sp-banner" id="bk-banner" hidden></div>
+				</div>
+			</div>
+			<p class="tu-note"><b>Swipe or flick up</b> on the picture to throw: faster goes further, sideways goes sideways. With keys: hold <kbd>Space</kbd> and let go in the green, <kbd>←</kbd> <kbd>→</kbd> to aim. Two players here: left <kbd>A</kbd> <kbd>D</kbd> and hold <kbd>W</kbd>, right <kbd>←</kbd> <kbd>→</kbd> and hold <kbd>↑</kbd>, or each swipes on their own half. <kbd>N</kbd> new game, <kbd>C</kbd> camera, <kbd>M</kbd> sound.</p>
+		</section>
+
+		<section id="bk-p-online" role="tabpanel" aria-label="Play online" hidden>
+			<div class="tu-card">
+				<h2>Live race against a person</h2>
+				<p class="sp-sub">No account needed. You both throw at the same time for 45 seconds and see each other's machine. The hoop starts to move after 22 seconds.</p>
+				<div class="sp-row"><input class="tu-input" id="bk-name" maxlength="24" placeholder="Your name" aria-label="Your name" autocomplete="nickname"><button type="button" class="tu-btn tu-btn--primary" id="bk-ocreate">Make a game</button></div>
+				<label class="sp-chk"><input type="checkbox" id="bk-opub"> Show it in the list below, so anybody can join</label>
+				<div class="bk-head bk-gap"><h3>Waiting for a player</h3><button type="button" class="sp-vb" id="bk-orefresh">↻ Refresh</button></div>
+				<div id="bk-lobby"></div>
+			</div>
+			<div class="tu-card bk-gap">
+				<h2>Challenges between Hive accounts</h2>
+				<p class="sp-sub">Play a 45-second run, then save it on the Hive blockchain. Anyone can race against it later: your throws are played again on the machine beside them. Every run is checked by playing it again, so nobody can just write down a score.</p>
+				<div id="bk-hlogin"></div>
+				<div id="bk-hmake" hidden><div class="sp-row"><input class="tu-input" id="bk-hto" placeholder="Challenge a Hive user (or leave empty for everybody)" spellcheck="false" autocomplete="off" aria-label="Hive user to challenge"><button type="button" class="tu-btn tu-btn--primary" id="bk-hplay">Play my run now</button></div></div>
+				<div class="bk-2 bk-gap"><div><div class="bk-head"><h3>Race against a run</h3><button type="button" class="sp-vb" id="bk-hrefresh">↻ Refresh</button></div><div id="bk-hrecent"></div></div><div><h3>Best runs</h3><div id="bk-htop"></div></div></div>
+			</div>
+		</section>
+
+		<section id="bk-p-how" role="tabpanel" aria-label="How it works" hidden>
+			<div class="tu-card sp-how">
+				<h2>Points</h2>
+				<div class="sp-tblw"><table class="sp-tbl"><tr><th>Basket</th><td>2 points</td></tr><tr><th>Thrown in the last 10 seconds</th><td>3 points</td></tr><tr><th>From the third in a row (on fire)</th><td>1 point more each</td></tr></table></div>
+				<h2>Five rounds</h2>
+				<div class="sp-tblw" id="bk-rtab"></div>
+				<h2>The physics of a shot</h2>
+				<p>The ball leaves your hand at <span class="mes-tex">\(1.35\ \text{m}\)</span>, the rim is <span class="mes-tex">\(h = 0.75\ \text{m}\)</span> higher and <span class="mes-tex">\(d = 1.95\ \text{m}\)</span> away. With forward speed <span class="mes-tex">\(v_x\)</span> and upward speed <span class="mes-tex">\(v_y = k\,v_x\)</span> it flies along a parabola:</p>
+				<div class="sp-eq mes-tex">\(\displaystyle y(x) = k\,x - \frac{g\,x^2}{2\,v_x^2}\)</div>
+				<p>It drops through the middle of the rim when <span class="mes-tex">\(y(d) = h\)</span>, so there is exactly one right speed:</p>
+				<div class="sp-eq mes-tex">\(\displaystyle v_x = d\,\sqrt{\frac{g}{2\,(k d - h)}} = 1.95\,\sqrt{\frac{9.81}{2\,(2.1 \cdot 1.95 - 0.75)}} \approx 2.36\ \tfrac{\text{m}}{\text{s}}\)</div>
+				<p>The flight takes <span class="mes-tex">\(t = d / v_x \approx 0.83\ \text{s}\)</span>. When the hoop moves, throw at the place where it <b>will be</b> 0.83 seconds later.</p>
+				<p>A little too hard is better than too soft: the ball can still drop in off the backboard.</p>
+			</div>
+		</section>
+
+		<section id="bk-p-stats" role="tabpanel" aria-label="Statistics" hidden>
+			<div class="tu-card"><p class="tu-note">Kept in this browser. You can also save it to your Hive account and load it on another device.</p><div id="bk-statsb"></div></div>
+			<div class="tu-card bk-gap"><h2>Save on Hive (optional)</h2><p class="tu-note">Your records and settings. Hive is public and permanent: anyone can read what you save.</p><div id="bk-hive"></div></div>
+		</section>
+		<div class="tu-toast" id="bk-toast" role="status" aria-live="polite"></div>
+
+		<div class="tu-seo">
+			<h2>Arcade basketball in the browser</h2>
+			<p>The hoop machine from the arcade, with real ball physics: rims, bank shots, swishes and a hoop that starts to move. Play five rounds alone, race the computer, a friend on the same device, a person online, or a run saved by somebody on Hive.</p>
+			<h3>Tips</h3>
+			<ol>
+				<li>Find one swipe that goes in, and repeat it. Rhythm beats speed.</li>
+				<li>Three in a row sets you on fire: every basket is worth one point more until you miss.</li>
+				<li>Keep balls ready for the last ten seconds, when baskets count three.</li>
+				<li>When the hoop moves, throw where it is going, or wait until it turns around: there it is slowest.</li>
+			</ol>
+			<h3>Questions</h3>
+			<dl>
+				<dt>Can two people play on one phone or computer?</dt><dd>Yes. Choose "Two players here": each swipes on their own half, or use W, A, D and the arrow keys.</dd>
+				<dt>Do I need an account to play online?</dt><dd>No. Make a game and send the link. A Hive account is only needed to save a run on the blockchain.</dd>
+				<dt>How many balls do I have?</dt><dd>Five. Each rolls back to you two seconds after the throw.</dd>
+				<dt>Can people cheat online?</dt><dd>Only the throws are sent, never points. The server plays every throw again with the same physics and adds up the score itself.</dd>
+			</dl>
+		</div>
+	</div>
+	<script src="/main_js/mes-math.js" defer></script>

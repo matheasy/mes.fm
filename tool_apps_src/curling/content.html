@@ -1,0 +1,109 @@
+	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<script src="/main_js/panel-view.js" defer></script>
+	<div class="tu sp cu" id="cu">
+		<div class="sp-tabs" id="cu-tabs" role="tablist" aria-label="Curling sections">
+			<button type="button" class="sp-tab" role="tab" data-t="play" aria-selected="true" aria-controls="cu-p-play">Play</button><button type="button" class="sp-tab" role="tab" data-t="how" aria-selected="false" aria-controls="cu-p-how" tabindex="-1">Rules and physics</button><button type="button" class="sp-tab" role="tab" data-t="stats" aria-selected="false" aria-controls="cu-p-stats" tabindex="-1">Statistics</button>
+		</div>
+		<section id="cu-p-play" role="tabpanel" aria-label="Play">
+			<div class="tu-card">
+				<div class="tu-row">
+					<div class="tu-field sp-fseg"><span class="tu-label" id="cu-mode-l">Game</span><div class="tu-seg" id="cu-mode" role="group" aria-labelledby="cu-mode-l"><button type="button" data-v="match">Match</button><button type="button" data-v="draw">Draw contest</button><button type="button" data-v="puzzle">Shot puzzles</button><button type="button" data-v="practice">Practice</button></div></div>
+					<div class="tu-field sp-fseg cu-m"><span class="tu-label" id="cu-opp-l">Play against</span><div class="tu-seg" id="cu-opp" role="group" aria-labelledby="cu-opp-l"><button type="button" data-v="cpu">Computer</button><button type="button" data-v="local">A friend here</button></div></div>
+					<div class="tu-field sp-fseg cu-m cu-c"><span class="tu-label" id="cu-lv-l">Computer level</span><div class="tu-seg" id="cu-lv" role="group" aria-labelledby="cu-lv-l"><button type="button" data-v="easy">Easy</button><button type="button" data-v="medium">Medium</button><button type="button" data-v="hard">Hard</button><button type="button" data-v="expert">Expert</button></div></div>
+				</div>
+				<div class="sp-opts">
+					<label class="cu-m">Ends <select id="cu-ends" class="tu-select sp-mini"><option>1</option><option>2</option><option>4</option><option>6</option><option>8</option><option>10</option></select></label>
+					<label class="cu-m">Stones each <select id="cu-per" class="tu-select sp-mini"><option>2</option><option>4</option><option>6</option><option value="8">8 (full)</option></select></label>
+					<label class="cu-m">Last stone in end 1 <select id="cu-ham" class="tu-select sp-mini"><option value="me">You (red)</option><option value="them">Other team</option><option value="rnd">Coin toss</option></select></label>
+					<label class="cu-m">Free guard zone <select id="cu-fgz" class="tu-select sp-mini"><option value="5">5-stone rule</option><option value="4">4-stone rule</option><option value="0">Off</option></select></label>
+					<label>Your hand <select id="cu-hand" class="tu-select sp-mini"><option value="steady">Steady (no error)</option><option value="normal">Normal</option><option value="club">Club player</option></select></label>
+					<label>Release <select id="cu-rel" class="tu-select sp-mini"><option value="auto">Automatic</option><option value="time">Time it yourself</option></select></label>
+					<label>Guide line <select id="cu-guide" class="tu-select sp-mini"><option value="full">Path and result</option><option value="path">Path only</option><option value="off">Off</option></select></label>
+					<label>Ice <select id="cu-ice" class="tu-select sp-mini"><option value="fast">Fast</option><option value="normal">Normal</option><option value="slow">Slow</option></select></label>
+				</div>
+				<div class="cu-puz" id="cu-puz" hidden></div>
+				<div class="cu-prac" id="cu-prac" hidden><button type="button" class="sp-vb" id="cu-addr">+ Red stone</button><button type="button" class="sp-vb" id="cu-addy">+ Yellow stone</button><button type="button" class="sp-vb" id="cu-undo">↶ Undo throw</button><button type="button" class="sp-vb" id="cu-clear">Clear the house</button><span class="tu-note">Drag stones on the small map to set up any position.</span></div>
+			</div>
+			<div class="sp-view" id="cu-view">
+				<div class="sp-vbar">
+					<p class="sp-status" id="cu-status" role="status" aria-live="polite"></p>
+					<span class="sp-vbtns" id="cu-pbar" role="group" aria-label="Game"><button type="button" class="sp-vb sp-vb--main" id="cu-new" title="Start again (N)">↺ New game</button><button type="button" class="sp-vb" id="cu-dim" title="3D rink or flat view from above (V)">2D</button><select id="cu-cam" class="tu-select sp-mini" aria-label="Camera" title="Camera (C). Drag the picture to look around, wheel or pinch to zoom."><option value="auto">Follow the action</option><option value="follow">Behind the stone</option><option value="aim">Thrower's view</option><option value="skip">Skip's view</option><option value="house">House from above</option><option value="tv">TV camera</option></select><select id="cu-room" class="tu-select sp-mini" aria-label="Place"><option value="arena">Arena</option><option value="club">Curling club</option><option value="pond">Frozen pond</option></select><select id="cu-speed" class="tu-select sp-mini" aria-label="Speed" title="Speed of the stones"><option value="1">1× speed</option><option value="2">2× speed</option><option value="3">3× speed</option><option value="5">5× speed</option></select><button type="button" class="sp-vb" id="cu-snd" title="Sound (M)">🔊</button></span>
+				</div>
+				<div class="cu-score" id="cu-score" aria-label="Score"></div>
+				<div class="sp-stage" id="cu-stage">
+					<div class="sp-3d" id="cu-3d"></div>
+					<canvas class="sp-cv" id="cu-cv" hidden aria-label="The sheet from above"></canvas>
+					<div class="sp-load" id="cu-load">Loading the 3D rink…</div>
+					<canvas class="cu-map" id="cu-map" aria-label="The house from above. Tap where the stone should stop, or tap a stone to hit it."></canvas>
+					<div class="cu-maptools" id="cu-maptools"><button type="button" class="sp-ob" id="cu-mapsize" title="Bigger or smaller map">⤢</button><button type="button" class="sp-ob" id="cu-maphide" title="Hide the map">✕</button></div>
+					<button type="button" class="sp-ob cu-mapshow" id="cu-mapshow" hidden>Show the house</button>
+					<div class="sp-hint" id="cu-hint"></div>
+					<div class="cu-left" id="cu-left">
+						<div class="cu-turn" role="group" aria-label="Turn of the handle"><button type="button" class="sp-ob" id="cu-tl" title="Counter-clockwise: curls left (T)">↺ Curls left</button><button type="button" class="sp-ob" id="cu-tr" title="Clockwise: curls right (T)">↻ Curls right</button></div>
+						<label for="cu-w">Weight <b id="cu-wv"></b></label><input type="range" id="cu-w" min="0" max="1000" step="1">
+						<label for="cu-a">Broom <b id="cu-av"></b></label><input type="range" id="cu-a" min="-260" max="260" step="1">
+					</div>
+					<div class="cu-energy" id="cu-energy" hidden title="The sweepers' energy"><i id="cu-en"></i></div>
+					<div class="cu-time" id="cu-time" hidden aria-hidden="true"><i></i><b id="cu-tm"></b></div>
+					<button type="button" class="sp-go" id="cu-go">Throw</button>
+					<button type="button" class="sp-ob cu-camreset" id="cu-camreset" hidden>🎥 Reset view</button>
+					<div class="sp-banner" id="cu-banner" hidden></div>
+				</div>
+			</div>
+			<p class="tu-note">Keys: <kbd>←</kbd> <kbd>→</kbd> broom, <kbd>↑</kbd> <kbd>↓</kbd> weight (with <kbd>Shift</kbd> faster), <kbd>T</kbd> turn, <kbd>Space</kbd> throw, then hold <kbd>Space</kbd> to sweep, <kbd>S</kbd> skip to the end, <kbd>C</kbd> camera, <kbd>V</kbd> 2D / 3D, <kbd>N</kbd> new game, <kbd>M</kbd> sound. Drag the ice to look around; wheel (in Fill window) or pinch to zoom.</p>
+		</section>
+
+		<section id="cu-p-how" role="tabpanel" aria-label="Rules and physics" hidden>
+			<div class="tu-card sp-how">
+				<h2>Curling in one minute</h2>
+				<ul>
+					<li>Two teams slide granite stones (about 19 kg) down 28 m of ice toward the <b>house</b>, the big target. The middle is the <b>button</b>.</li>
+					<li>When all stones are thrown, one <b>end</b> is over. Only one team scores: <b>one point for each of its stones closer to the button than the other team's best stone</b>. A stone counts if any part of it is over the house.</li>
+					<li>The team that scored throws first in the next end. Throwing last is a big advantage, called <b>the hammer</b>. If nobody scores (a blank end), the hammer stays where it was.</li>
+					<li>A stone must fully cross the far red <b>hog line</b>, or it is taken off. Stones that touch the side line or go fully past the back line are out too.</li>
+					<li><b>Free guard zone:</b> with 8 stones each, the first five stones of the end may not knock out the other team's guards (stones between the hog line and the tee line, not in the house). If they do, everything goes back and the thrown stone is removed. In short ends this page protects fewer stones, in proportion.</li>
+				</ul>
+				<h2>Try it: who scores?</h2>
+				<p class="sp-sub">Drag the stones. The counting ones get a green ring.</p>
+				<canvas class="cu-fig" id="cu-demo" width="640" height="400" aria-label="Drag stones to see how an end is scored"></canvas>
+				<p id="cu-demot" role="status" style="text-align:center;font-weight:700"></p>
+				<h2>The physics on this page</h2>
+				<p>The ice is sprinkled with tiny frozen drops (<b>pebble</b>). Its friction grows as the stone slows down, which is why a stone "dies" quickly at the end:</p>
+				<div class="sp-eq mes-tex">\(\displaystyle a = -\frac{K}{\sqrt{v}}, \qquad K \approx 0.069\ \mathrm{m^{1.5}/s^{2.5}}\)</div>
+				<p>From that follow the stopping distance and time. A draw to the button is let go at about 1.9 m/s and takes 25 seconds; curlers call that "25-second ice".</p>
+				<div class="sp-eq mes-tex">\(\displaystyle s = \frac{v_0^{2.5}}{2.5\,K}, \qquad t = \frac{v_0^{1.5}}{1.5\,K}\)</div>
+				<p><b>Curl.</b> A slowly turning stone bends toward the side it turns to: clockwise goes right, counter-clockwise goes left. The bend is strongest when the stone is slow, so most of it happens at the end. In this model the path turns by</p>
+				<div class="sp-eq mes-tex">\(\displaystyle \frac{d\theta}{dt} = \frac{C\,K}{v^{1.5}} \quad\Rightarrow\quad \text{curl} \approx 0.4\,C\,s \approx 1.2\ \mathrm{m}\)</div>
+				<p>Why real stones curl this way round is still argued about by physicists; the size and shape of the path here match what is measured on real sheets.</p>
+				<p><b>Sweeping</b> warms the ice a little. Here it takes away 20% of the friction and 40% of the curl while the sweepers are fresh: the stone goes a few metres further and stays straighter. Sweepers get tired, so do not sweep the whole way without a reason.</p>
+				<p><b>Hits.</b> Two stones of the same mass share the speed along the line between their centres (about 7% is lost). Hit a stone full on and yours stops while the other one leaves at nearly the same speed.</p>
+			</div>
+		</section>
+
+		<section id="cu-p-stats" role="tabpanel" aria-label="Statistics" hidden>
+			<div class="tu-card"><p class="tu-note">Kept in this browser. You can also save it to your Hive account and load it on another device.</p><div id="cu-stats"></div></div>
+			<div class="tu-card" style="margin-top:0.9em"><h2>Save on Hive (optional)</h2><p class="tu-note">Settings, match results, draw contest records and solved puzzles. Hive is public and permanent: anyone can read what you save.</p><div id="cu-hive"></div></div>
+		</section>
+		<div class="tu-toast" id="cu-toast" role="status" aria-live="polite"></div>
+
+		<div class="tu-seo">
+			<h2>A curling simulator with real ice physics</h2>
+			<p>Throw real draws, guards and takeouts on a full-size sheet, call the sweepers, and play whole matches with ends, the hammer and the free guard zone. Play the computer at four levels or a friend on the same device, in an arena, a small curling club or on a frozen pond in the mountains. It runs in the browser on computers, tablets and phones, free and without an account.</p>
+			<h3>How to throw a stone</h3>
+			<ol>
+				<li><b>Tap the small house map</b> where the stone should stop. The page works out the weight and where the skip holds the broom. Tap an opponent's stone to hit it instead.</li>
+				<li>Pick the turn: ↻ curls right, ↺ curls left. Use it to go around guards.</li>
+				<li>Fine-tune weight and broom with the sliders, then press <b>Throw</b>.</li>
+				<li>While the stone slides, hold <b>Sweep</b> if it is too light or curls too much. The blue line shows how far full sweeping would carry it.</li>
+			</ol>
+			<h3>Questions</h3>
+			<dl>
+				<dt>How is curling scored?</dt><dd>After all stones are thrown, the team with the stone closest to the button gets one point for every stone that is closer than the other team's best stone. The other team gets nothing in that end.</dd>
+				<dt>What is the hammer?</dt><dd>The last stone of an end. The team that did not score gets it for the next end. Good teams try to score two or more with it, or leave the end blank to keep it.</dd>
+				<dt>What does sweeping do?</dt><dd>It lowers the friction and the curl, so the stone travels further and straighter. It cannot slow a stone down, so it is safer to throw a little too light than too heavy.</dd>
+				<dt>How big is a curling sheet?</dt><dd>About 45.7 m long and 4.75 m wide. From the near hog line, where the stone must be let go, it is 28.35 m to the centre of the far house. The house is 3.66 m (12 feet) across.</dd>
+				<dt>How many ends are there?</dt><dd>Championship games have 10 ends, many club and mixed doubles games 8. This page starts with a quick game of 4 ends with 4 stones each; the full 8 stones are one choice away.</dd>
+			</dl>
+		</div>
+	</div>
+		<script src="/main_js/mes-math.js" defer></script>

@@ -9,9 +9,14 @@
    "group": "site",
    "url": "https://mes.fm/feeds/everything.xml",
    "count": 80,
-   "updated": "2026-12-23T23:47:34-07:00",
-   "newest": "Chords & Scales",
+   "updated": "2026-12-26T01:10:45-07:00",
+   "newest": "Crypto Explorer",
    "latest": [
+    {
+     "t": "Crypto Explorer",
+     "l": "https://mes.fm/crypto-explorer",
+     "d": "2026-12-26"
+    },
     {
      "t": "Chords & Scales",
      "l": "https://mes.fm/chords",
@@ -30,11 +35,6 @@
     {
      "t": "Avatar Maker",
      "l": "https://mes.fm/avatar",
-     "d": "2026-12-23"
-    },
-    {
-     "t": "Landsnip",
-     "l": "https://mes.fm/landsnip",
      "d": "2026-12-23"
     }
    ]
@@ -48,9 +48,14 @@
    "group": "site",
    "url": "https://mes.fm/feeds/tools.xml",
    "count": 50,
-   "updated": "2026-12-23T23:47:34-07:00",
-   "newest": "Chords & Scales",
+   "updated": "2026-12-26T01:10:45-07:00",
+   "newest": "Crypto Explorer",
    "latest": [
+    {
+     "t": "Crypto Explorer",
+     "l": "https://mes.fm/crypto-explorer",
+     "d": "2026-12-26"
+    },
     {
      "t": "Chords & Scales",
      "l": "https://mes.fm/chords",
@@ -69,11 +74,6 @@
     {
      "t": "Avatar Maker",
      "l": "https://mes.fm/avatar",
-     "d": "2026-12-23"
-    },
-    {
-     "t": "Landsnip",
-     "l": "https://mes.fm/landsnip",
      "d": "2026-12-23"
     }
    ]
