@@ -2003,7 +2003,7 @@ APPS = {
                       tag="Build 3D models from shapes and print them. No sign-up.", accent="#2563eb", dark="#1d4ed8", tint="#e0ecff",
                       desc="Free online 3D modeling app for beginners and 3D printing: add boxes, cylinders, spheres, 3D text and more, cut holes, group shapes, revolve and extrude your own drawings, start from templates like a name keychain, phone stand or gear, check that it fits your printer and is watertight, estimate filament and cost, and export STL, 3MF, OBJ or GLB. Runs in your browser: nothing is uploaded.",
                       meta_desc="Free online 3D modeler for beginners: build models from shapes, holes and 3D text, check them for 3D printing and export STL or 3MF. Runs in your browser, nothing uploaded.",
-                      js_v="9", js_parts=["templates.js", "photo3d.js"], lib_from=["image-converter"], pre_js=["/main_js/cloud-files.js?v=3"]),
+                      js_v="10", js_parts=["templates.js", "photo3d.js"], lib_from=["image-converter"], pre_js=["/main_js/cloud-files.js?v=3"]),
     # MES 9/11 3D (2026-12-20, /edits bab03e8c099b): the WTC before / after 3D print models in one viewer (wipe, side by side, ghost, measure, heights),
     # photos of MES's prints and print-ready 3MF / STL downloads (+ "Open in 3D Studio"). Models are made by build_911_3d.py from the owner's
     # OneDrive "3D Model/LiDAR/Trade Files.zip"; lib.js = MES911 (node tool_apps_src/911-3d-tests.js). three.js via the page's import map.

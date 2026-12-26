@@ -2,7 +2,7 @@
 
 Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 
-- `3d-studio.md`: MES 3D Studio
+- `3d-studio.md`: Drawer on an upright phone, toothpaste squeezer; MES 3D Studio
 - `911-3d.md`: MES 9/11 3D
 - `911spooks.md`: 9/11 Spooks hub; 9/11 Spooks Database; 9/11 Truth ↔ Spooks nav
 - `ads.md`: MES Ads money page; MES Premium income on /ads + hbd-no-ads mirror; Views with ads

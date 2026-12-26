@@ -219,6 +219,8 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 	.tu-btn {cursor:pointer;padding:0.5em 0.95em;border-radius:0.35em;border:0.125em solid var(--accent);background:#fff;color:var(--accent);font-size:0.9em;line-height:1.1;}
 	.tu-btn:hover {background:var(--accent);color:#fff;}
 	.tu-btn--primary {background:var(--accent);color:#fff;}
+	.tu a.tu-btn--primary, .tu a.tu-btn--primary:hover {color:#fff;}   /* a link styled as the main button: ".tu a" made it accent on accent */
+	body.dark-mode .tu a.tu-btn--primary, body.dark-mode .tu a.tu-btn--primary:hover {color:#0b1416;}
 	.tu-btn--primary:hover {background:var(--accent-dark);border-color:var(--accent-dark);}
 	.tu-btn--ghost {border-color:#c3c9d2;color:#555;}
 	.tu-btn--ghost:hover {background:#eef1f5;color:#222;border-color:#c3c9d2;}
@@ -447,7 +449,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 #td.td-fill {position:fixed;inset:0;margin:0;width:auto;max-width:none;z-index:99990;border-radius:0;padding:6px;display:flex;flex-direction:column;}
 #td.td-fill .td-main, #td.td-fs .td-main {height:auto;flex:1;min-height:0;}
 #td.td-fs {padding:6px;display:flex;flex-direction:column;height:100vh;}
-#td.td-fill .tu-seo, #td.td-fs .tu-seo {display:none;}
+#td.td-fill .tu-seo, #td.td-fs .tu-seo, #td.td-fill > .mes-sfbar, #td.td-fs > .mes-sfbar {display:none;}
 html body.dark-mode #td.td {--td-bg:#151922;--td-panel:#1d222c;--td-panel2:#252b37;--td-line:#343c4b;--td-text:#e6eaf1;--td-dim:#a7b0c0;--td-acc:#60a5fa;--td-accd:#2563eb;--td-ok:#4ade80;--td-warn:#fbbf24;--td-bad:#f87171;--td-input:#11151c;--td-hover:#2b3443;--td-ink:#0b0d12;--td-viewbg:#1b1f27;--td-glass:rgba(30,36,47,0.9);--td-glass2:rgba(20,25,34,0.92);--td-hi:#ffffff;--td-gbg:#15803d;--td-gbd:#22c55e;--td-rbd:#7f1d1d;--td-rtx:#fecaca;--td-gtx:#bbf7d0;--td-btx:#bfdbfe;--td-ax:#ef4444;--td-ay:#22c55e;--td-az:#3b82f6;--td-wbg:#3a2a0b;--td-wbd:#a16207;}
 html.td-noscroll, html.td-noscroll body {overflow:hidden;}
 #td .tu-seo {background:#ffffff;color:#1e2733;border-radius:8px;padding:1.2em 1.4em;margin-top:12px;}
@@ -464,18 +466,40 @@ body.dark-mode #td .tu-seo h2, body.dark-mode #td .tu-seo h3, body.dark-mode #td
 	#td.td {padding:5px;font-size:14px;border-radius:6px;}
 	#td .td-main {grid-template-columns:minmax(0, 1fr);}
 	#td .td-stage {order:-1;height:62vh;min-height:360px;}
-	#td.td-fill .td-stage, #td.td-fs .td-stage {height:68vh;}
-	#td.td-fill .td-main, #td.td-fs .td-main {overflow:auto;}
+	#td .td-panel, #td .td-tp {flex:none;}
 	#td .td-left {flex-direction:column;}
 	#td .td-shapes {grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:max-content;overflow-x:auto;padding-bottom:4px;}
 	#td .td-outl {max-height:200px;}
-	#td .td-grp--r {margin-left:0;}
+	#td .td-grp--r {margin-left:0;order:-1;}
+	#td .td-grp--r > [data-act=fill] {order:-2;} #td .td-grp--r > [data-act=full] {order:-1;}
 	#td .td-bar {gap:8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding-bottom:6px;-webkit-mask-image:linear-gradient(90deg, #000 88%, transparent);mask-image:linear-gradient(90deg, #000 88%, transparent);}
 	#td .td-grp {flex-wrap:nowrap;}
 	#td .td-skw {grid-template-columns:minmax(0, 1fr);}
 	#td #td-skc {height:44vh;}
 	#td .td-vtools {max-width:100%;left:8px;justify-content:flex-start;}
 }
+
+/* Fill window / full screen on an upright phone (app.js adds .td-low): the 3D view on top, one panel below it as a drawer.
+   Its height is --td-sh (drag the handle; 0 = hidden, only the handle and the tabs stay), one part shows at a time (data-sh on the root). */
+#td .td-sheet {display:none;}
+#td.td-low .td-main {display:flex;flex-direction:column;gap:0;height:auto;min-height:0;overflow:hidden;}
+#td.td-low .td-stage {order:0;flex:1 1 0;height:auto;min-height:120px;}
+#td.td-low .td-sheet {order:1;display:block;flex:none;}
+#td.td-low .td-left, #td.td-low .td-right {order:2;flex:none;height:var(--td-sh, 230px);min-height:0;overflow:hidden;display:none;}
+#td.td-low:is([data-sh=add], [data-sh=parts]) .td-left, #td.td-low:is([data-sh=obj], [data-sh=print], [data-sh=set]) .td-right {display:flex;}
+#td.td-low.td-shut .td-left, #td.td-low.td-shut .td-right {display:none !important;}
+#td.td-low .td-tabs, #td.td-low[data-sh=add] .td-panel--grow, #td.td-low[data-sh=parts] .td-panel:not(.td-panel--grow) {display:none;}
+#td.td-low .td-panel, #td.td-low .td-tp {flex:1 1 0;min-height:0;max-height:none;overflow:auto;overscroll-behavior:contain;}
+#td.td-low .td-shapes {grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:repeat(auto-fill, minmax(7.2em, 1fr));overflow:visible;}
+#td.td-low .td-outl {max-height:none;overflow:visible;flex:none;}
+#td .td-sgrip {height:22px;display:flex;align-items:center;justify-content:center;cursor:ns-resize;touch-action:none;outline:none;}
+#td .td-sgrip i {display:block;width:52px;height:5px;border-radius:3px;background:var(--td-dim);}
+#td .td-sgrip:focus-visible i, #td .td-sgrip.on i {background:var(--td-acc);}
+#td .td-stabs {display:flex;gap:4px;padding-bottom:5px;}
+#td .td-stabs button {flex:1 1 auto;font:inherit;font-size:0.84em;min-height:40px;padding:0 0.3em;background:var(--td-panel);color:var(--td-text);border:1px solid var(--td-line);border-radius:7px;cursor:pointer;}
+#td .td-stabs button[aria-selected="true"] {background:var(--td-panel2);border-color:var(--td-acc);font-weight:700;}
+#td.td-low.td-shut .td-stabs {padding-right:52px;}   /* the page's round light / dark button sits there */
+#td.td-low {padding-bottom:max(5px, env(safe-area-inset-bottom));}
 
 /* Fill window / full screen on a short, wide screen (a phone held sideways): app.js adds .td-short. The 3D view fills the
    window, the toolbar is one row of small icon buttons on top of it, the two side panels float narrow on the left / right,
@@ -500,6 +524,7 @@ body.dark-mode #td .tu-seo h2, body.dark-mode #td .tu-seo h3, body.dark-mode #td
 #td.td-short .td-panel, #td.td-short .td-tp {background:var(--td-glass);padding:6px;}
 #td.td-short .td-shapes {grid-template-columns:minmax(0, 1fr);grid-auto-flow:row;overflow:visible;}
 #td.td-short .td-outl {max-height:none;}
+#td.td-short .td-panel {flex:none;}
 #td.td-short .td-vtools {top:auto;bottom:6px;left:calc(min(10.5em, 23vw) + 12px);right:auto;max-width:none;flex-wrap:nowrap;}
 #td.td-short .td-vb {min-height:30px;font-size:0.75em;padding:0.2em 0.5em;}
 #td.td-short .td-status {position:absolute;left:calc(min(10.5em, 23vw) + 12px);right:calc(min(14em, 29vw) + 12px);bottom:42px;z-index:5;font-size:0.72em;background:var(--td-glass2);border-radius:6px;padding:2px 6px;pointer-events:none;}
@@ -938,6 +963,13 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<div class="td-status" id="td-status" aria-live="polite"></div>
 			</div>
 
+			<div class="td-sheet" id="td-sheet">
+				<div class="td-sgrip" id="td-sgrip" role="slider" tabindex="0" aria-orientation="vertical" aria-label="Height of the panel: drag, tap to hide or show" title="Drag up or down; tap to hide or show"><i></i></div>
+				<div class="td-stabs" role="tablist" aria-label="Panel">
+					<button type="button" data-sh="add" role="tab">Add</button><button type="button" data-sh="parts" role="tab">Parts</button><button type="button" data-sh="obj" role="tab">Shape</button><button type="button" data-sh="print" role="tab">3D print</button><button type="button" data-sh="set" role="tab">Settings</button>
+				</div>
+			</div>
+
 			<aside class="td-right" aria-label="Selected shape and print check">
 				<div class="td-tabs" role="tablist">
 					<button type="button" class="td-tab" data-tab="obj" aria-selected="true" role="tab">Shape</button>
@@ -1050,7 +1082,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/cloud-files.js?v=3" defer></script><script src="/3d-studio/js/3d-studio.js?v=9" defer></script>
+	<script src="/main_js/cloud-files.js?v=3" defer></script><script src="/3d-studio/js/3d-studio.js?v=10" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

@@ -28,6 +28,16 @@
 				g([o('box', { w: 60, d: 40, h: 2 }, [70, 0, 1]), o('box', { w: 55.6, d: 35.6, h: 3 }, [70, 0, 3.5])], { color: '#a78bfa', name: 'Lid' })]; } },
 		{ id: 'coaster', name: 'Coaster', emoji: '☕', tags: 'coaster drink mat table text', desc: 'A round coaster with a shallow dish and raised letters.',
 			make: function () { return [g([g([o('cylinder', { w: 95, d: 95, h: 5, seg: 96 }, [0, 0, 2.5]), hole('cylinder', { w: 85, d: 85, h: 3, seg: 96 }, [0, 0, 5])]), o('text', { text: 'MES', size: 16, depth: 1.5, font: 'helvetiker_bold' }, [0, 0, 4.25])], { color: '#ef4444', name: 'Coaster' })]; } },
+		{ id: 'toothpaste', name: 'Toothpaste squeezer', emoji: '🪥', tags: 'toothpaste tube squeezer key press bathroom cream paint slot last bit clip', desc: 'Slide it on from the flat end of the tube and push it towards the cap to get the last bit out. The slot fits tubes up to 66 mm wide (most big ones): for a wider tube stretch it left to right. Prints flat, no supports, ribs on the sides for grip.',
+			make: function () {
+				var W = 88, D = 16, H = 10, SW = 68, SD = 2.4, r = D / 2, a = [], h = [], i, n = 24, step = (W - D) / n;     // seen from above: a long rounded bar with ribbed sides and a thin slot
+				for (i = 0; i < n; i++) { var x = -(W - D) / 2 + i * step; a.push([x, -r], [x + step * 0.25, -r], [x + step * 0.4, -r + 0.9], [x + step * 0.85, -r + 0.9]); }
+				for (i = 0; i <= 20; i++) { var t = -Math.PI / 2 + i / 20 * Math.PI; a.push([(W - D) / 2 + r * Math.cos(t), r * Math.sin(t)]); }
+				a = a.concat(a.map(function (p) { return [-p[0], -p[1]]; }));     // the other half is the same, turned round
+				for (i = 0; i <= 8; i++) { var u = -Math.PI / 2 + i / 8 * Math.PI; h.push([(SW - SD) / 2 + SD / 2 * Math.cos(u), SD / 2 * Math.sin(u)]); }
+				h = h.concat(h.map(function (p) { return [-p[0], -p[1]]; }));
+				return [g([o('extrude', { depth: H, shapes: [{ o: pts(a), h: [pts(h)] }] }, [0, 0, H / 2]), hole('box', { w: SW - 1, d: 4.6, h: 4.6 }, [0, 0, H], { rot: [45, 0, 0] })], { color: '#7c3aed', name: 'Toothpaste squeezer' })];
+			} },
 		{ id: 'gear', name: 'Gear', emoji: '⚙️', tags: 'gear cog wheel teeth mechanical', desc: 'A spur gear: change the teeth and size in the Shape panel. Two gears with the same module mesh.',
 			make: function () { return [o('gear', { teeth: 20, mod: 2, h: 8, bore: 5 }, [0, 0, 4], { color: '#64748b', name: 'Gear' })]; } },
 		{ id: 'pawn', name: 'Chess pawn', emoji: '♟️', tags: 'chess pawn game piece lathe revolve', desc: 'A chess pawn made with Revolve: edit the profile to make the other pieces.',
