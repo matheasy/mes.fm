@@ -21,23 +21,29 @@
 			<div class="gc-main">
 				<div class="gc-toolbar" role="toolbar" aria-label="Graph controls">
 					<button type="button" id="gc-zin" title="Zoom in" aria-label="Zoom in">+</button>
-					<button type="button" id="gc-zout" title="Zoom out" aria-label="Zoom out">−</button>
-					<button type="button" id="gc-home" title="Reset the view" aria-label="Reset view">⌂</button>
+					<button type="button" id="gc-zout" title="Zoom out" aria-label="Zoom out">&minus;</button>
+					<button type="button" id="gc-home" title="Reset the view" aria-label="Reset view">&#8962;</button>
 					<button type="button" id="gc-sq" title="Make the x and y scales equal (1 : 1)">1:1</button>
 					<button type="button" id="gc-deg" title="Angle unit for sin, cos, tan" aria-pressed="false">Rad</button>
+					<button type="button" id="gc-undo" title="Undo (Ctrl / Cmd + Z)" aria-label="Undo" disabled>&#8630;</button>
+					<button type="button" id="gc-redo" title="Redo" aria-label="Redo" disabled>&#8631;</button>
 					<span class="gc-sp"></span>
-					<button type="button" id="gc-png" title="Download the graph as a PNG image">PNG</button>
-					<button type="button" id="gc-link" title="Copy a link to this graph">Link</button>
+					<button type="button" id="gc-fmt" title="Bold axes, size, colours, title, labels, ready-made looks" aria-expanded="false">Format</button>
+					<button type="button" id="gc-mine" title="Save this graph or open a saved one" aria-expanded="false">My graphs</button>
+					<button type="button" id="gc-png" title="See the picture first, then download, copy or share it" aria-expanded="false">Picture</button>
+					<button type="button" id="gc-link" class="gc-share" title="A short link to this graph" aria-expanded="false">Share link</button>
 					<button type="button" id="gc-sidebtn" class="gc-sidebtn" title="Hide or show the equations list so the graph gets the whole width" aria-pressed="false">Hide equations</button>
 					<button type="button" id="gc-win" class="gc-win" title="Fill the browser window (Esc to leave)" aria-pressed="false">Fill window</button>
-					<button type="button" id="gc-full" title="Full screen" aria-label="Full screen">⛶</button>
+					<button type="button" id="gc-full" title="Full screen" aria-label="Full screen">&#x26F6;</button>
 				</div>
 				<div class="gc-stage" id="gc-stage">
 					<canvas id="gc-canvas" tabindex="0" aria-label="Graph. Drag to move, scroll or pinch to zoom, arrow keys to pan."></canvas>
 					<div class="gc-readout" id="gc-readout" aria-live="off"></div>
 					<div class="gc-tip" id="gc-tip" hidden></div>
+					<input type="text" class="gc-type" id="gc-type" maxlength="120" aria-label="Words of the label" hidden>
 				</div>
-				<p class="tu-note gc-hint">Drag to move &middot; scroll or pinch to zoom (hold Shift for x only, Alt for y only) &middot; click a row to see its key points.</p>
+				<div class="gc-panel" id="gc-panel" role="dialog" hidden></div>
+				<p class="tu-note gc-hint">Drag to move &middot; scroll or pinch to zoom (hold Shift for x only, Alt for y only) &middot; click a row to see its key points &middot; &#8943; beside a row puts its label on the graph.</p>
 			</div>
 		</div>
 
@@ -83,6 +89,8 @@
 				<li><strong>Parametric and polar</strong>: circles, Lissajous figures, roses, spirals.</li>
 				<li><strong>Sliders and your own functions</strong> for exploring how parameters change a graph.</li>
 				<li><strong>Key points</strong> shown on the graph and listed in a table.</li>
+				<li><strong>Presentation look</strong>: bold axes and lines, bigger numbers, axis names, a title, labels on the curves, &pi; on the x axis.</li>
+				<li><strong>Share</strong> a short link to the graph, or a picture you see before you save it (slide, square, document or phone shape).</li>
 				<li>Works on phones and tablets (pinch to zoom), in dark mode, and your graph is remembered in your browser.</li>
 			</ul>
 		</section>

@@ -219,6 +219,8 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 	.tu-btn {cursor:pointer;padding:0.5em 0.95em;border-radius:0.35em;border:0.125em solid var(--accent);background:#fff;color:var(--accent);font-size:0.9em;line-height:1.1;}
 	.tu-btn:hover {background:var(--accent);color:#fff;}
 	.tu-btn--primary {background:var(--accent);color:#fff;}
+	.tu a.tu-btn--primary, .tu a.tu-btn--primary:hover {color:#fff;}   /* a link styled as the main button: ".tu a" made it accent on accent */
+	body.dark-mode .tu a.tu-btn--primary, body.dark-mode .tu a.tu-btn--primary:hover {color:#0b1416;}
 	.tu-btn--primary:hover {background:var(--accent-dark);border-color:var(--accent-dark);}
 	.tu-btn--ghost {border-color:#c3c9d2;color:#555;}
 	.tu-btn--ghost:hover {background:#eef1f5;color:#222;border-color:#c3c9d2;}
@@ -371,7 +373,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 		.gc-rowmain {order:3;flex:1 1 100%;}
 		.gc-in {font-size:max(16px,1.2em);padding:0.55em 0.65em;}
 		.gc-msg {font-size:0.9em;}
-		.gc-opts {order:4;margin-left:0.3em;}
+		.gc-opts {margin-left:auto;} .gc-opts ~ .gc-eye {margin-left:0;}
 		.gc-keys button {min-height:40px;min-width:2.6em;font-size:1em;}
 		.gc-side {padding:0.5em;}
 	}
@@ -380,13 +382,22 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	@media (min-width:860px) {html.page-theatre .gc-layout {grid-template-columns:var(--gc-sw,29em) minmax(0,1fr);--gc-h:min(84vh,1000px);}}
 
 
-	/* Fill window: the whole tool (equations + graph) covers the browser window; Esc or the button leaves it */
+	/* Fill window: the whole tool (equations + graph) covers the browser window; Esc or the button leaves it. The graph takes what is left under the toolbar. */
 	body.gc-win {overflow:hidden !important;}
-	body.gc-win .gc-layout {position:fixed;inset:0;z-index:100000;box-sizing:border-box;margin:0;padding:0.6em;gap:0.6em;overflow:auto;background:#f5f6f9;--gc-h:calc(100vh - 6em);}
-	body.gc-win .gc-side {max-height:none;overflow-y:auto;}
-	body.gc-win .gc-stage {min-height:0;height:var(--gc-h);}
+	body.gc-win .gc-layout {position:fixed;inset:0;z-index:2147483000;box-sizing:border-box;margin:0;padding:0.5em;gap:0.5em;background:#f5f6f9;display:flex;flex-direction:column;}
+	body.gc-win .gc-main {flex:1 1 60%;min-height:0;display:flex;flex-direction:column;}
+	body.gc-win .gc-side {flex:0 1 auto;max-height:42%;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+	body.gc-win .gc-stage {flex:1 1 auto;min-height:0;height:auto;}
 	body.gc-win .gc-hint {display:none;}
-	@media (min-width:860px) {body.gc-win .gc-layout {grid-template-columns:var(--gc-sw,27em) minmax(0,1fr);overflow:hidden;--gc-h:calc(100vh - 5.2em);} body.gc-win .gc-side {max-height:calc(100vh - 1.2em);}}
+	@media (min-width:860px), (orientation:landscape) and (max-height:560px) {
+		body.gc-win .gc-layout {flex-direction:row;}
+		body.gc-win .gc-side {order:1;flex:0 0 var(--gc-sw,27em);max-height:none;}
+		body.gc-win .gc-main {order:2;flex:1 1 0;min-width:0;}
+	}
+	@media (orientation:landscape) and (max-height:560px) {
+		body.gc-win .gc-side {flex-basis:min(17em,38vw);padding:0.4em;} body.gc-win .gc-toolbar {flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;} body.gc-win .gc-toolbar button {flex:0 0 auto;} body.gc-win .gc-sp {flex:0 0 0;}
+	}
+	@media (max-width:640px) {body.gc-win .gc-toolbar {flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;} body.gc-win .gc-toolbar button {flex:0 0 auto;min-height:40px;} body.gc-win .gc-sp {display:none;} body.gc-win #gc-win {order:-1;}}
 	body.dark-mode.gc-win #gc .gc-layout {background:#1a1a1a;}
 	body.gc-win .gc-win {background:var(--accent);color:#fff;border-color:var(--accent);}
 
@@ -411,13 +422,67 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	}
 	.gc-layout.gc-noside .gc-grip, .gc-layout.gc-one .gc-grip {display:none !important;}
 	.gc-layout.gc-one {grid-template-columns:1fr !important;}
-	.gc-layout.gc-one .gc-side {order:2;max-height:none;}
-	.gc-layout.gc-one .gc-main {order:1;}
+	body:not(.gc-win) .gc-layout.gc-one .gc-side {order:2;max-height:none;}
+	body:not(.gc-win) .gc-layout.gc-one .gc-main {order:1;}
 	body.gc-dragw, body.gc-dragw * {cursor:col-resize !important;user-select:none !important;}
 	body.dark-mode #gc .gc-grip::before {background:#5a6474;}
 	body.dark-mode #gc .gc-grip:hover::before, body.dark-mode #gc .gc-grip.is-drag::before {background:var(--accent);}
 	body.dark-mode #gc .gc-griphide {background:#2a2f38;border-color:#4a5363;color:#e6e9ee;}
 	body.dark-mode #gc .gc-griphide:hover {background:var(--accent);color:#fff;}
+
+	/* panels (Format, My graphs, Picture, Share): over the graph, inside what fills the window */
+	#gc {--pb:#fff;--pi:#1f2733;--pm:#5b6472;--pl:#cfd5dd;--ps:#f1f3f7;}
+	html body.dark-mode #gc.tu {--pb:#22252b;--pi:#eceff4;--pm:#aeb6c2;--pl:#454c58;--ps:#2d323b;}
+	.gc-main {position:relative;}
+	#gc .gc-toolbar button[aria-expanded="true"] {box-shadow:0 0 0 2px var(--accent);}
+	#gc .gc-toolbar button:disabled {opacity:0.4;cursor:default;}
+	#gc .gc-toolbar .gc-share {background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;}
+	html body.dark-mode #gc .gc-toolbar .gc-share {color:#0b1416;}
+	#gc .gc-panel {position:absolute;right:0.5em;bottom:0.5em;top:3.4em;height:fit-content;max-height:calc(100% - 4em);width:20.5em;max-width:calc(100% - 1em);box-sizing:border-box;display:flex;flex-direction:column;background:var(--pb);color:var(--pi);border:1px solid var(--pl);border-radius:0.7em;box-shadow:0 10px 34px rgba(0,0,0,0.3);z-index:6;font-size:0.95em;}
+	#gc .gc-panel[hidden] {display:none;}
+	#gc .gc-p-png, #gc .gc-p-link, #gc .gc-p-mine {width:34em;left:0;right:0;margin:0 auto;}
+	#gc .gc-p-png {width:46em;position:fixed;inset:0;margin:auto;max-height:calc(100vh - 1.5em);max-height:calc(100dvh - 1.5em);z-index:2147483100;}
+	#gc .gc-phead {display:flex;align-items:center;justify-content:space-between;padding:0.55em 0.6em 0.45em 0.95em;border-bottom:1px solid var(--pl);flex:0 0 auto;}
+	#gc .gc-phead b, #gc .gc-panel h4, #gc .gc-panel label, #gc .gc-panel output, #gc .gc-item b {color:var(--pi);}
+	#gc .gc-x {border:0;background:none;color:var(--pi);font-size:1.05em;width:2.3em;height:2.1em;border-radius:0.4em;cursor:pointer;}
+	#gc .gc-x:hover {background:var(--ps);}
+	#gc .gc-pbody {padding:0.6em 0.95em 0.9em;overflow-y:auto;overscroll-behavior:contain;}
+	#gc .gc-panel h4 {margin:1em 0 0.35em;font-size:0.95em;}
+	#gc .gc-small {font-size:0.86em;color:var(--pm);margin:0.35em 0;line-height:1.4;}
+	#gc .gc-sl {display:grid;grid-template-columns:5.6em 1fr 2.8em;gap:0.6em;align-items:center;margin:0.35em 0;font-weight:400;font-size:1em;}
+	#gc .gc-sl input {width:100%;min-width:0;accent-color:var(--accent);} #gc .gc-sl output {text-align:right;font-variant-numeric:tabular-nums;}
+	#gc .gc-ck {display:flex;gap:0.5em;align-items:center;margin:0.45em 0;font-weight:400;font-size:1em;cursor:pointer;} #gc .gc-ck input {width:1.1em;height:1.1em;margin:0;accent-color:var(--accent);flex:0 0 auto;}
+	#gc .gc-tx {display:grid;grid-template-columns:5.6em 1fr;gap:0.6em;align-items:center;margin:0.4em 0;font-weight:400;font-size:1em;}
+	#gc .gc-panel input[type=text], #gc .gc-panel input[type=search], #gc .gc-url, #gc .gc-ltext, #gc .gc-type {box-sizing:border-box;width:100%;min-width:0;margin:0;font:inherit;font-size:max(16px,1em);padding:0.4em 0.55em;border:1px solid var(--pl);border-radius:0.4em;background:var(--pb);color:var(--pi);}
+	#gc .gc-seg {display:flex;flex-wrap:wrap;gap:0.3em;margin:0.35em 0;}
+	#gc .gc-seg button, #gc .gc-looks button {font:inherit;font-size:0.92em;padding:0.4em 0.7em;border:1px solid var(--pl);border-radius:0.45em;background:var(--ps);color:var(--pi);cursor:pointer;}
+	#gc .gc-looks {display:grid;grid-template-columns:1fr 1fr;gap:0.4em;} #gc .gc-looks button {font-weight:700;padding:0.6em;}
+	#gc .gc-seg button:hover, #gc .gc-looks button:hover {border-color:var(--accent);}
+	#gc .gc-seg button[aria-pressed="true"], #gc .gc-looks button[aria-pressed="true"] {background:var(--accent);border-color:var(--accent);color:#fff;}
+	html body.dark-mode #gc .gc-seg button[aria-pressed="true"], html body.dark-mode #gc .gc-looks button[aria-pressed="true"] {color:#0b1416;}
+	#gc .gc-acts {display:flex;flex-wrap:wrap;gap:0.5em;margin:0.9em 0 0.3em;} #gc .gc-acts a.tu-btn {text-decoration:none;}
+	#gc .gc-prev {background:var(--ps);border:1px solid var(--pl);border-radius:0.5em;padding:0.5em;text-align:center;} #gc .gc-prev img {max-width:100%;max-height:min(44vh,24em);display:block;margin:0 auto;box-shadow:0 1px 8px rgba(0,0,0,0.25);}
+	#gc .gc-prev.is-clear img {background:repeating-conic-gradient(#d8d8d8 0 25%,#fff 0 50%) 0 0/18px 18px;}
+	#gc .gc-done {margin:0.2em 0 0.5em;font-weight:700;min-height:1.4em;color:var(--pi);} #gc .gc-done.is-ok {color:#177a3c;} html body.dark-mode #gc .gc-done.is-ok {color:#7fe0a0;}
+	#gc .gc-url {font-family:ui-monospace,Menlo,Consolas,monospace;resize:vertical;overflow-wrap:anywhere;}
+	#gc .gc-new {display:flex;gap:0.5em;margin:0.2em 0 0.6em;} #gc .gc-list {margin-top:0.5em;}
+	#gc .gc-item {display:flex;align-items:center;gap:0.3em;border-top:1px solid var(--pl);}
+	#gc .gc-open {flex:1 1 auto;min-width:0;display:flex;gap:0.7em;align-items:center;text-align:left;padding:0.5em 0.2em;border:0;background:none;color:var(--pi);font:inherit;cursor:pointer;} #gc .gc-open:hover {background:var(--ps);}
+	#gc .gc-open img {width:5em;border-radius:0.3em;flex:0 0 auto;} #gc .gc-open span {min-width:0;} #gc .gc-open small {display:block;color:var(--pm);overflow-wrap:anywhere;} #gc .gc-item .gc-ibtn {color:var(--pm);}
+	#gc .gc-undel {border:0;background:none;color:var(--accent);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;}
+	#gc .gc-ropt {flex:1 1 100%;order:5;padding:0.2em 0.2em 0.4em 2.1em;font-size:0.95em;} #gc .gc-ropt .gc-sl {grid-template-columns:5.6em 1fr;} #gc .gc-row {flex-wrap:wrap;} #gc .gc-rowmain {flex:1 1 5.5em;}
+	#gc .gc-ropt label {color:var(--pi);}
+	#gc .gc-type {position:absolute;z-index:4;border:2px solid var(--accent);}
+	#gc .gc-toast, #gc .tu-toast {z-index:2147483200;}
+	@media (max-width:640px) {
+		#gc .gc-rowmain {flex:1 1 100%;} #gc .gc-ropt {padding-left:0.3em;}
+		#gc .gc-panel {left:0.3em;right:0.3em;width:auto;max-width:none;top:auto;bottom:0.3em;max-height:56%;} #gc .gc-p-link, #gc .gc-p-mine {max-height:92%;}
+		#gc .gc-p-png {inset:0.4em;margin:auto;max-height:calc(100dvh - 0.8em);}
+		body:not(.gc-win) #gc .gc-panel:not(.gc-p-png) {position:fixed;z-index:2147483100;max-height:58vh;}
+		#gc .gc-seg button, #gc .gc-looks button {min-height:40px;}
+	}
+	@media (orientation:landscape) and (max-height:560px) {#gc .gc-panel:not(.gc-p-png) {top:3em;max-height:calc(100% - 3.4em);} #gc .gc-p-png {width:min(46em,96vw);} #gc .gc-prev img {max-height:60vh;}}
+	@media (max-width:640px), (orientation:landscape) and (max-height:560px) {body.gc-win #gc .gc-toolbar button {order:2;} body.gc-win #gc .gc-toolbar #gc-win {order:-1;} body.gc-win #gc .gc-toolbar .gc-share {order:0;} body.gc-win #gc .gc-toolbar :is(#gc-fmt,#gc-png,#gc-mine,#gc-sidebtn) {order:1;}}
 
 
 	@media print {
@@ -569,6 +634,8 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .gc-grip::before{background:#383d42}
 	body.dark-mode .gc-grip:hover,body.dark-mode .gc-grip.is-drag{background:rgba(71,78,92,0.12)}
 	body.dark-mode .gc-griphide{border:1px solid #2e3844;background:#1a1a1a;color:#bfbfc8}
+	body.dark-mode #gc .gc-prev.is-clear img{background:repeating-conic-gradient(#363636 0 25%,#1a1a1a 0 50%) 0 0/18px 18px}
+	body.dark-mode #gc .gc-done.is-ok{color:#76e59f}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
@@ -794,23 +861,29 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<div class="gc-main">
 				<div class="gc-toolbar" role="toolbar" aria-label="Graph controls">
 					<button type="button" id="gc-zin" title="Zoom in" aria-label="Zoom in">+</button>
-					<button type="button" id="gc-zout" title="Zoom out" aria-label="Zoom out">−</button>
-					<button type="button" id="gc-home" title="Reset the view" aria-label="Reset view">⌂</button>
+					<button type="button" id="gc-zout" title="Zoom out" aria-label="Zoom out">&minus;</button>
+					<button type="button" id="gc-home" title="Reset the view" aria-label="Reset view">&#8962;</button>
 					<button type="button" id="gc-sq" title="Make the x and y scales equal (1 : 1)">1:1</button>
 					<button type="button" id="gc-deg" title="Angle unit for sin, cos, tan" aria-pressed="false">Rad</button>
+					<button type="button" id="gc-undo" title="Undo (Ctrl / Cmd + Z)" aria-label="Undo" disabled>&#8630;</button>
+					<button type="button" id="gc-redo" title="Redo" aria-label="Redo" disabled>&#8631;</button>
 					<span class="gc-sp"></span>
-					<button type="button" id="gc-png" title="Download the graph as a PNG image">PNG</button>
-					<button type="button" id="gc-link" title="Copy a link to this graph">Link</button>
+					<button type="button" id="gc-fmt" title="Bold axes, size, colours, title, labels, ready-made looks" aria-expanded="false">Format</button>
+					<button type="button" id="gc-mine" title="Save this graph or open a saved one" aria-expanded="false">My graphs</button>
+					<button type="button" id="gc-png" title="See the picture first, then download, copy or share it" aria-expanded="false">Picture</button>
+					<button type="button" id="gc-link" class="gc-share" title="A short link to this graph" aria-expanded="false">Share link</button>
 					<button type="button" id="gc-sidebtn" class="gc-sidebtn" title="Hide or show the equations list so the graph gets the whole width" aria-pressed="false">Hide equations</button>
 					<button type="button" id="gc-win" class="gc-win" title="Fill the browser window (Esc to leave)" aria-pressed="false">Fill window</button>
-					<button type="button" id="gc-full" title="Full screen" aria-label="Full screen">⛶</button>
+					<button type="button" id="gc-full" title="Full screen" aria-label="Full screen">&#x26F6;</button>
 				</div>
 				<div class="gc-stage" id="gc-stage">
 					<canvas id="gc-canvas" tabindex="0" aria-label="Graph. Drag to move, scroll or pinch to zoom, arrow keys to pan."></canvas>
 					<div class="gc-readout" id="gc-readout" aria-live="off"></div>
 					<div class="gc-tip" id="gc-tip" hidden></div>
+					<input type="text" class="gc-type" id="gc-type" maxlength="120" aria-label="Words of the label" hidden>
 				</div>
-				<p class="tu-note gc-hint">Drag to move &middot; scroll or pinch to zoom (hold Shift for x only, Alt for y only) &middot; click a row to see its key points.</p>
+				<div class="gc-panel" id="gc-panel" role="dialog" hidden></div>
+				<p class="tu-note gc-hint">Drag to move &middot; scroll or pinch to zoom (hold Shift for x only, Alt for y only) &middot; click a row to see its key points &middot; &#8943; beside a row puts its label on the graph.</p>
 			</div>
 		</div>
 
@@ -856,6 +929,8 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<li><strong>Parametric and polar</strong>: circles, Lissajous figures, roses, spirals.</li>
 				<li><strong>Sliders and your own functions</strong> for exploring how parameters change a graph.</li>
 				<li><strong>Key points</strong> shown on the graph and listed in a table.</li>
+				<li><strong>Presentation look</strong>: bold axes and lines, bigger numbers, axis names, a title, labels on the curves, &pi; on the x axis.</li>
+				<li><strong>Share</strong> a short link to the graph, or a picture you see before you save it (slide, square, document or phone shape).</li>
 				<li>Works on phones and tablets (pinch to zoom), in dark mode, and your graph is remembered in your browser.</li>
 			</ul>
 		</section>
@@ -927,7 +1002,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/mes-ask.js?v=1" defer></script><script src="/2d-graphing-calculator/js/2d-graphing-calculator.js?v=3" defer></script>
+	<script src="/main_js/mes-ask.js?v=1" defer></script><script src="/2d-graphing-calculator/js/2d-graphing-calculator.js?v=4" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

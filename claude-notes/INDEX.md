@@ -79,7 +79,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `gpacalculator.md`: GPA Calculator 2.0; GPA Calculator round 2; CWA / WAM Calculator
 - `gps-camera.md`: MES GPS Camera
 - `gradecalculator.md`: Grade Calculator 2.0; School calculators SEO pass + Midterm Grade Calculator; Grade Calculator class boards; Weighted Average Calculator 2.0
-- `graphing-calculators.md`: 2D Graphing Calculator; 3D Graphing Calculator; Graphing equation inputs; 3D grapher spherical harmonics
+- `graphing-calculators.md`: 2D: Format, labels, picture preview, short links, My graphs; 2D Graphing Calculator; 3D Graphing Calculator; Graphing equation inputs; 3D grapher spherical harmonics
 - `grounding-rod-simulator.md`: Ground Rod & Earthing Simulator
 - `gta.md`: MES GTA 6 Hub; GTA 6 community map; GTA 6 map: Hive; GTA 6 map: finds, notes, private markers, known places, clusters
 - `gyroscope-simulator.md`: Gyroscope & Spinning Top Simulator

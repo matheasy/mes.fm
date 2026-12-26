@@ -344,6 +344,82 @@ var GC = (function () {
 		return pts;
 	}
 
-	return { makeM: makeM, analyze: analyze, compile: compile, fmtn: fmtn, niceStep: niceStep, keyPoints: keyPoints, zeros: zeros, extrema: extrema };
+	/* ---------- short links: ?g=x+y+1!g0~x=1&v=0,0,5,4 (rows joined by ~, spaces as _, awkward characters as ! codes) ----------
+	   Row options come after a ":": c<palette number or rrggbb>, w<line width>, d<1 dashed 2 dotted>, f<fill %>, h (hidden),
+	   l<x_y> (label on the graph, dragged there) and, always last, t<label text>. Everything read back is checked: a link comes from anyone. */
+	var PALETTE = ['#c74440', '#2d70b3', '#388c46', '#6042a6', '#fa7e19', '#1b1b1b', '#e0409a', '#00968a'];
+	var CODES = { '≥': 'g', '≤': 'l', '>': 'G', '<': 'L', 'π': 'p', 'θ': 't', '|': 'a', '⌊': 'f', '⌋': 'F', '⌈': 'c', '⌉': 'C', '^': 'u', '{': 'o', '}': 'k', '√': 'r', '!': 'i', '~': 'n', ':': 'd', '_': 's', '&': 'A', '#': 'H', '"': 'q', "'": 'Q' }, BACK = {};
+	Object.keys(CODES).forEach(function (k) { BACK[CODES[k]] = k; });
+	function enc(t) { return String(t).replace(/>=/g, '≥').replace(/<=/g, '≤').replace(/\s+/g, ' ').replace(/[\s\S]/gu, function (c) { return c === ' ' ? '_' : CODES[c] ? '!' + CODES[c] : /[A-Za-z0-9.,;=()*+\-\/$@]/.test(c) ? c : encodeURIComponent(c); }); }
+	function dec(t) { return t.replace(/ /g, '+').replace(/_/g, ' ').replace(/!([A-Za-z])/g, function (m, c) { return BACK[c] || ''; }); }
+	function n3(v) { return String(+(+v).toPrecision(4)).replace(/^(-?)0\./, '$1.').replace('e+', 'e'); }
+	// what the style of the graph may hold: [default, lowest, highest] or [default text]
+	var STYLE = { ax: [1.5, 0, 8], fs: [12, 8, 40], b: [0, 0, 1], nu: [1, 0, 1], gr: [2, 0, 2], gw: [1, 0.5, 4], ar: [0, 0, 1], lw: [2.5, 0.5, 12], sh: [27, 0, 100], ls: [15, 8, 48], pi: [0, 0, 1], pa: [0, 0, 2], kp: [1, 0, 1], xn: [''], yn: [''], ti: [''] };
+	function styleOf(o) {
+		var r = {};
+		Object.keys(STYLE).forEach(function (k) { var d = STYLE[k], v = o && o[k]; if (d.length === 1) r[k] = typeof v === 'string' ? v.slice(0, 120) : ''; else { v = v == null || v === '' ? NaN : +v; r[k] = isFinite(v) ? Math.min(d[2], Math.max(d[1], v)) : d[0]; } });
+		return r;
+	}
+	function num(v, d) { v = v === '' || v == null ? NaN : +v; return isFinite(v) ? v : d; }
+	function rowOf(r) {   // a row from a link or from storage, only sane values
+		var c = String(r.color || '');
+		return { text: String(r.text == null ? '' : r.text).slice(0, 600), color: /^#[0-9a-f]{6}$/i.test(c) ? c : '', show: r.show !== false, w: r.w ? Math.min(12, Math.max(0.5, num(r.w, 0))) : 0, d: r.d === 1 || r.d === 2 ? r.d : 0, f: r.f == null ? null : Math.min(100, Math.max(0, num(r.f, 27))),
+			lab: !!r.lab, lt: String(r.lt || '').slice(0, 120), lx: r.lx == null ? null : num(r.lx, null), ly: r.ly == null ? null : num(r.ly, null) };
+	}
+	function encodeLink(s) {
+		var q = 'g=' + s.rows.map(function (r, i) {
+			var o = [], pc = PALETTE.indexOf(r.color);
+			if (r.color && r.color !== PALETTE[i % PALETTE.length]) o.push('c' + (pc >= 0 ? pc : r.color.slice(1)));
+			if (r.w) o.push('w' + n3(r.w)); if (r.d) o.push('d' + r.d); if (r.f != null) o.push('f' + Math.round(r.f)); if (!r.show) o.push('h');
+			if (r.lab) o.push('l' + (r.lx != null && r.ly != null ? n3(r.lx) + ',' + n3(r.ly) : '')); if (r.lt) o.push('t' + enc(r.lt));
+			return enc(r.text) + (o.length ? ':' + o.join(';') : '');
+		}).join('~');
+		if (s.p && s.p.length) q += '&p=' + s.p.map(function (a) { return enc(a[0]) + n3(a[1]) + (a[2] === -10 && a[3] === 10 ? '' : ',' + n3(a[2]) + ',' + n3(a[3])); }).join('~');
+		if (s.deg) q += '&d=1';
+		var st = Object.keys(STYLE).filter(function (k) { return s.st && s.st[k] !== STYLE[k][0]; }).map(function (k) { return k + (STYLE[k].length === 1 ? enc(s.st[k]) : n3(s.st[k])); });
+		if (st.length) q += '&y=' + st.join('~');
+		if (s.v) q += '&v=' + s.v.map(n3).join(',');
+		return /[A-Za-z0-9]$/.test(q) ? q : q + '&e=1';   // chat programs drop a ")" at the end of an address
+	}
+	// takes the raw search part of the address ("+" stays a plus sign), null when it is not one of ours
+	function decodeLink(search) {
+		var q = {}; String(search).replace(/^\?/, '').split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) { var v = kv.slice(i + 1); try { v = decodeURIComponent(v); } catch (e) { /* a lone % */ } q[kv.slice(0, i)] = v; } });
+		if (q.g == null) return null;
+		var out = { rows: [], p: [], deg: q.d === '1', st: null, v: null };
+		q.g.split('~').slice(0, 60).forEach(function (t, i) {
+			var k = t.indexOf(':'), r = { text: dec(k < 0 ? t : t.slice(0, k)), color: PALETTE[i % PALETTE.length], show: true }, m, rest = k < 0 ? '' : t.slice(k + 1);
+			while (rest) {
+				if (rest[0] === 't') { r.lt = dec(rest.slice(1)); break; }
+				var e = rest.indexOf(';'), o = e < 0 ? rest : rest.slice(0, e); rest = e < 0 ? '' : rest.slice(e + 1);
+				if (o[0] === 'c') r.color = /^c\d$/.test(o) ? PALETTE[+o[1]] : '#' + o.slice(1); else if (o[0] === 'w') r.w = +o.slice(1); else if (o[0] === 'd') r.d = +o.slice(1); else if (o[0] === 'f') r.f = +o.slice(1);
+				else if (o === 'h') r.show = false; else if (o[0] === 'l') { r.lab = true; m = o.slice(1).split(','); if (m.length === 2) { r.lx = m[0]; r.ly = m[1]; } }
+			}
+			r = rowOf(r); if (!r.color) r.color = PALETTE[i % PALETTE.length]; out.rows.push(r);
+		});
+		if (q.p) q.p.split('~').forEach(function (t) { var m = /^(!t|[A-Za-z])(.+)$/.exec(t); if (!m) return; var a = m[2].split(',').map(Number); if (isFinite(a[0])) out.p.push([dec(m[1]), a[0], isFinite(a[1]) && a[1] < a[2] ? a[1] : -10, isFinite(a[2]) && a[1] < a[2] ? a[2] : 10]); });
+		if (q.y) { var st = {}; q.y.split('~').forEach(function (t) { var k = t.slice(0, 2), one = t[0] === 'b' && /^b[\d.]/.test(t); if (one) k = 'b'; if (STYLE[k]) st[k] = STYLE[k].length === 1 ? dec(t.slice(2)) : t.slice(k.length); }); out.st = styleOf(st); }
+		if (q.v) { var v = q.v.split(',').map(Number); if (v.length >= 4 && v.every(isFinite) && v[2] > 0 && v[3] > 0) out.v = v.slice(0, 5); }
+		return out;
+	}
+	/* an expression as it is written by hand: [{t: text, up: raised}] ("x^2" -> x, raised 2) */
+	function pretty(src) {
+		var s = String(src).replace(/>=/g, '≥').replace(/<=/g, '≤').replace(/!=/g, '≠').replace(/\bsqrt\b/g, '√').replace(/\bpi\b/g, 'π').replace(/\btheta\b/g, 'θ').replace(/\s*\*\s*/g, '·').replace(/-/g, '−').replace(/\s*([=≥≤<>≠])\s*/g, ' $1 ').trim(), out = [], cur = '';
+		for (var i = 0; i < s.length; i++) {
+			if (s[i] !== '^') { cur += s[i]; continue; }
+			if (cur) out.push({ t: cur }); cur = ''; var j = i + 1, up = '';
+			if (s[j] === '(') { var n = 0, k = j; for (; k < s.length; k++) { if (s[k] === '(') n++; else if (s[k] === ')' && !--n) break; } up = s.slice(j + 1, k); i = k; }
+			else { var m = /^−?(\d+(\.\d+)?|[A-Za-zπθ])/.exec(s.slice(j)); up = m ? m[0] : ''; i = j + up.length - 1; }
+			if (up) out.push({ t: up.replace(/\^/g, ''), up: true });
+		}
+		if (cur) out.push({ t: cur }); return out;
+	}
+	// the step of an axis counted in π: 1/12, 1/6, 1/4, 1/2, 1, 2, 5, 10 ... ; and the name of i steps
+	function piStep(raw) { var L = [1 / 12, 1 / 6, 1 / 4, 1 / 2, 1, 2, 5, 10, 20, 50, 100], r = raw / Math.PI; for (var i = 0; i < L.length; i++) if (L[i] >= r * 0.999) return r < 1 / 60 ? null : L[i]; return null; }
+	function piLabel(i, step) {
+		var d = step < 1 ? Math.round(1 / step) : 1, n = i * (step < 1 ? 1 : step), g = (function f(a, b) { return b ? f(b, a % b) : a; })(Math.abs(n), d); n /= g; d /= g;
+		return (n < 0 ? '−' : '') + (Math.abs(n) === 1 ? '' : Math.abs(n)) + 'π' + (d === 1 ? '' : '/' + d);
+	}
+
+	return { encodeLink: encodeLink, decodeLink: decodeLink, styleOf: styleOf, rowOf: rowOf, STYLE: STYLE, PALETTE: PALETTE, pretty: pretty, piStep: piStep, piLabel: piLabel, makeM: makeM, analyze: analyze, compile: compile, fmtn: fmtn, niceStep: niceStep, keyPoints: keyPoints, zeros: zeros, extrema: extrema };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = GC;
