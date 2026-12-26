@@ -54,7 +54,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `double-pendulum.md`: Double Pendulum
 - `draw.md`: MES Draw; Apps
 - `droplet.md`: MES Droplet; Share my score on Hive; Filled window on a phone
-- `dyeburst.md`: MES Bubble Burst; Share my score on Hive; Rename, bubble looks, honest aim, 100 levels; iPhone app live
+- `dyeburst.md`: MES Bubble Burst; Share my score on Hive; Rename, bubble looks, honest aim, 100 levels; iPhone app live; Ink on paper + short aim line
 - `edits.md`: MES Edits; Won't do button; Speak + Move to… list
 - `elections.md`: MES Elections
 - `electromagnetic-fields-simulator.md`: Electromagnetic Fields Simulator; Magnets tab + Magnetic Isopotentials page
