@@ -1,5 +1,5 @@
 /* Shared glue of the MES document apps (Notes, Sheets, Docs, Text) between the web tool and the phone (Capacitor plugin AppSave).
- * window.MESAPP = {name, folder, input, open} is set by each app's page before this file.
+ * window.MESAPP = {name, folder, input, open, noHold, noBars} is set by each app's page before this file.
  *  - every "download" the tool makes opens a small sheet: Save to Files / Downloads, Share, (pictures) Save to Photos;
  *  - printing goes to the phone's print window (printer or PDF): window.print, and MESAppPrintDoc(document, title) for the tool's own frame;
  *  - files other apps open in or share with the app are given to the tool as if they had been picked;
@@ -10,6 +10,9 @@
 	var A = window.MESAPP || { name: "MES", folder: "MES" }, C = window.Capacitor, P = C && C.Plugins && C.Plugins.AppSave;
 	var android = /Android/i.test(navigator.userAgent), doc = document.documentElement;
 	doc.classList.add(android ? "is-android" : "is-ios");
+
+	// newer Android WebViews offer the computer's file windows but never show them: the tools must take their other way (a download, which lands in the sheet below)
+	if (P) ["showSaveFilePicker", "showOpenFilePicker", "showDirectoryPicker"].forEach(function (k) { if (k in window) { try { delete window[k]; delete Window.prototype[k]; } catch (e) { /* below */ } if (window[k]) try { Object.defineProperty(window, k, { value: undefined, configurable: true }); } catch (e) { /* ignore */ } } });
 
 	// iOS answers fetch() of the app's own files with status 0: report them as 200
 	if (!android && window.fetch) {
@@ -25,10 +28,10 @@
 
 	// ---- size: the page always fills what the keyboard leaves free ----
 	// iOS sometimes shrinks innerHeight together with the visible part, and only for a moment: compare with the page's own height, and look again a little later
-	var vv = window.visualViewport, again = 0;
+	var vv = window.visualViewport, fitT = 0;
 	function fit(e) {
 		var h = vv ? vv.height : innerHeight, kb = Math.max(window.innerHeight, android ? 0 : doc.clientHeight) - h > 90;
-		if (e) { clearTimeout(again); again = setTimeout(fit, 350); }
+		if (e) { clearTimeout(fitT); fitT = setTimeout(fit, 350); }
 		doc.style.setProperty("--app-h", Math.round(h) + "px"); doc.style.setProperty("--app-t", Math.round(vv ? vv.offsetTop : 0) + "px");
 		if (kb !== doc.classList.contains("kb")) { doc.classList.toggle("kb", kb); }
 	}
@@ -41,13 +44,16 @@
 	var mq = window.matchMedia && matchMedia("(prefers-color-scheme: dark)"), LOOK = "mes-app:look";
 	function look() { try { return localStorage.getItem(LOOK) || "auto"; } catch (e) { return "auto"; } }
 	var barsNow = "";
-	function paintLook() { var l = look(), d = l === "dark" || (l === "auto" && !!(mq && mq.matches)); if (document.body.classList.contains("dark-mode") !== d) { document.body.classList.toggle("dark-mode", d); nudge(); } if (P && P.bars && barsNow !== l + d) { barsNow = l + d; P.bars({ look: l, dark: d, bg: getComputedStyle(document.body).getPropertyValue("--app-bar").trim() }).catch(function () { }); } var s = document.getElementById("app-look"); if (s) s.value = l; }
-	if (mq && mq.addEventListener) mq.addEventListener("change", paintLook);
+	function paintLook() { var l = look(), d = l === "dark" || (l === "auto" && !!(mq && mq.matches)); if (document.body.classList.contains("dark-mode") !== d) { document.body.classList.toggle("dark-mode", d); nudge(); } if (P && P.bars && !A.noBars && barsNow !== l + d) { barsNow = l + d; P.bars({ look: l, dark: d || !!A.dark, bg: getComputedStyle(document.body).getPropertyValue("--app-bar").trim() }).catch(function () { }); } var s = document.getElementById("app-look"); if (s) s.value = l; }
+	// the system puts its own colours back when the phone turns or changes between light and dark: say it again afterwards
+	function again() { setTimeout(function () { barsNow = ""; paintLook(); }, 700); }
+	if (mq && mq.addEventListener) mq.addEventListener("change", function () { paintLook(); again(); });
+	if (android) { addEventListener("orientationchange", again); document.addEventListener("visibilitychange", again); }
 
 	// ---- saving ----
 	function toast(msg) { var t = document.createElement("div"); t.className = "app-toast"; t.setAttribute("role", "status"); t.textContent = msg; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 3600); }
 	function b64(u8) { var s = "", i, CH = 0x8000; for (i = 0; i < u8.length; i += CH) s += String.fromCharCode.apply(null, u8.subarray(i, i + CH)); return btoa(s); }
-	var MIME = { docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", xlsm: "application/vnd.ms-excel.sheet.macroEnabled.12", ods: "application/vnd.oasis.opendocument.spreadsheet", csv: "text/csv", tsv: "text/tab-separated-values", txt: "text/plain", md: "text/markdown", rtf: "application/rtf", json: "application/json", html: "text/html", zip: "application/zip", png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp", svg: "image/svg+xml", mp4: "video/mp4", pdf: "application/pdf" };
+	var MIME = { mesdraw: "application/octet-stream", mesproj: "application/octet-stream", psd: "image/vnd.adobe.photoshop", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", xlsm: "application/vnd.ms-excel.sheet.macroEnabled.12", ods: "application/vnd.oasis.opendocument.spreadsheet", csv: "text/csv", tsv: "text/tab-separated-values", txt: "text/plain", md: "text/markdown", rtf: "application/rtf", json: "application/json", html: "text/html", zip: "application/zip", png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp", svg: "image/svg+xml", mp4: "video/mp4", pdf: "application/pdf" };
 	function mimeOf(name, type) { var m = /\.([a-z0-9]+)$/i.exec(name || ""), t = m && MIME[m[1].toLowerCase()]; return t || String(type || "").split(";")[0] || "application/octet-stream"; }
 	var busy = Promise.resolve();
 	function send(blob, name, mode) {
@@ -127,7 +133,7 @@
 	}
 
 	// ---- iPhone / iPad: press and hold = the tools' right-click menus (Android sends "contextmenu" by itself) ----
-	if (!android) {
+	if (!android && !A.noHold) {
 		var hold = 0, hx = 0, hy = 0, held = false;
 		document.addEventListener("touchstart", function (e) {
 			clearTimeout(hold); held = false; if (e.touches.length !== 1) return;

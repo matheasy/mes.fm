@@ -10,12 +10,12 @@
   }
  },
  "sheets": {
-  "v": "1.0.2",
-  "what": "A chart settings panel, several columns of a table at once, recent files, and this notice when a new version is out.",
+  "v": "1.0.3",
+  "what": "Files from Excel keep their drop-down lists, page setup and formats when saved, drop-down lists work, and sheets look closer to Excel.",
   "sha": {
-   "mac": "cf2f43861f370fa02b8454877ad4a51078152e84f09a46017c21598c970562ae",
-   "mac-intel": "13c4eb232a40e2411a72375fe8cf7180382c873ae98e6d1e4f51c265cbfb5e07",
-   "windows": "7ac28c93fa7c8edeb9dd600e278ba59e80dde7b4559959cf699b3e733c9f34cf"
+   "mac": "01a2aca006fca5fce7c6b8fda6639340bef977d7012002545979fea81fcba84c",
+   "mac-intel": "985d69e21cf0c39e41ab8a1da208af002c435f90f78b37b9b77e61f1597f12b0",
+   "windows": "076092dfc75ce22e6ddb88fdc88c173339aa6ec0fe89b97ebc82f413aca70492"
   }
  }
 }

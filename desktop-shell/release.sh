@@ -7,7 +7,7 @@ export APPLE_API_KEY=$K APPLE_API_KEY_ID=PAZX29S7Z3 APPLE_API_ISSUER=$I ELECTRON
 python3 build-www.py $MES_APP
 EB=(node_modules/.bin/electron-builder --config electron-builder.config.js --publish never)
 mac() { $EB --mac --arm64 --x64; for d in $O/dist/*.dmg; do ( xcrun notarytool submit $d --key $K --key-id PAZX29S7Z3 --issuer $I --wait | tail -3; xcrun stapler staple $d ) & done; wait; }
-win() { $EB --win --x64; [[ $(stat -f %z $O/dist/*Setup*.exe) -gt 60000000 ]] || { echo 'the installer is too small'; return 1; }; python3.14 build-msix.py $MES_APP; }
+win() { $EB --win --x64; local V=$(python3 -c "import json;print(json.load(open('apps/$MES_APP/app.json'))['version'])"); [[ $(stat -f %z $O/dist/*Setup-$V.exe) -gt 60000000 ]] || { echo 'the installer is too small'; return 1; }; python3.14 build-msix.py $MES_APP; }
 mas() { $EB --mac mas --universal; }
 names=() pids=()
 for t in $@; do
