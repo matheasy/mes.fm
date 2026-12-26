@@ -1,15 +1,35 @@
 /* "A new version is ready" for the copies from mes.fm (the stores update their own). At every start, and once an hour while it is open, the program reads https://mes.fm/apps/latest-desktop.json
-   (nothing about the person or the files is sent), and the window shows an "Update to 1.2.3" button in its top bar until the new version is installed, and a small card: Update downloads the installer, checks its fingerprint and opens it.
+   (nothing about the person or the files is sent), and the window shows an "Update to 1.2.3" button in its top bar until the new version is installed, and a small card. Update downloads the installer and checks its fingerprint, then:
+   Mac: the new program is taken out of the disk image, its signature is checked (ours, the same program, that version), the windows close (unsaved work is asked about as always), the program is
+        replaced and opens again with the same files. Where it cannot replace itself (run from the disk image, no right to the folder) the disk image opens in Finder as before.
+   Windows: the program closes and the installer opens.
    Later puts the card away for 3 days; the button stays.
    Help > Look for New Versions by Itself switches it off. Raise a number in that file only after the download is live (desktop-shell/latest.py). */
 "use strict";
-const { app, net, shell } = require("electron"), fs = require("fs"), path = require("path"), crypto = require("crypto");
+const { app, net, shell } = require("electron"), fs = require("fs"), path = require("path"), crypto = require("crypto"), { execFile, spawn } = require("child_process");
+const TEAM = "BS5YQPDA5X", run = (c, a) => new Promise((k, no) => execFile(c, a, { timeout: 180000 }, (e, out) => e ? no(e) : k(String(out))));
 const HOUR = 3600000, DAY = 24 * HOUR;
 function newer(a, b) { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; }
 /* only a full, sensible entry counts */
 function pick(j, id, now) { const e = j && j[id]; return e && /^\d+\.\d+\.\d+$/.test(e.v) && newer(e.v, now) ? { v: e.v, what: String(e.what || "").slice(0, 300), sha: e.sha || {} } : null; }
-function start({ CFG, NAME, IS_MAC, IS_WIN, HIDDEN, settings, save, on, send }) {
-	const URL0 = process.env.MES_DESK_UPDATE || "https://mes.fm/apps/latest-desktop.json", DL = process.env.MES_DESK_DL || "https://mes.fm/download/"; let found = null, busy = false, last = 0;
+/* the .app this program runs from, when it may replace itself there */
+function ownBundle() {
+	const p = path.resolve(app.getPath("exe"), "../../.."); if (!app.isPackaged || !p.endsWith(".app") || p.includes("/AppTranslocation/") || p.startsWith("/Volumes/")) return "";
+	try { fs.accessSync(path.dirname(p), fs.constants.W_OK); fs.accessSync(p, fs.constants.W_OK); return fs.statSync(p).dev === fs.statSync(app.getPath("userData")).dev ? p : ""; } catch (e) { return ""; }
+}
+/* disk image -> a checked copy of the new program in dir */
+async function unpack(dmg, dir, id, v) {
+	const mnt = path.join(dir, "disk"), neu = path.join(dir, "new.app"); fs.mkdirSync(mnt, { recursive: true });
+	await run("/usr/bin/hdiutil", ["attach", dmg, "-nobrowse", "-readonly", "-noautoopen", "-mountpoint", mnt]);
+	try { const a = fs.readdirSync(mnt).filter(x => x.endsWith(".app")); if (a.length !== 1) throw new Error("no program in the disk image"); await run("/usr/bin/ditto", [path.join(mnt, a[0]), neu]); }
+	finally { await run("/usr/bin/hdiutil", ["detach", mnt, "-force"]).catch(() => { }); }
+	await run("/usr/bin/codesign", ["--verify", "--deep", "--strict", '-R=identifier "' + id + '" and anchor apple generic and certificate leaf[subject.OU] = "' + TEAM + '"', neu]).catch(() => { throw Object.assign(new Error("The new version is not signed by Math Easy Solutions, so it was not installed. Get it from mes.fm/desktop-apps."), { stop: true }); });
+	const got = (await run("/usr/bin/plutil", ["-extract", "CFBundleShortVersionString", "raw", path.join(neu, "Contents/Info.plist")])).trim(); if (got !== v) throw new Error("the disk image holds version " + got);
+	return neu;
+}
+function start({ paths, CFG, NAME, IS_MAC, IS_WIN, HIDDEN, settings, save, on, send }) {
+	const URL0 = process.env.MES_DESK_UPDATE || "https://mes.fm/apps/latest-desktop.json", DL = process.env.MES_DESK_DL || "https://mes.fm/download/"; let found = null, busy = false, last = 0, next = null;
+	const DIR = path.join(app.getPath("userData"), "update"); try { fs.rmSync(DIR, { recursive: true, force: true }); } catch (e) { }   // the version before, after an update
 	const news = card => ({ v: found.v, what: found.what, name: NAME, now: app.getVersion(), card });
 	const part = () => IS_MAC ? (process.arch === "arm64" || app.runningUnderARM64Translation ? "mac" : "mac-intel") : IS_WIN ? "windows" : "";
 	async function look(asked) {
@@ -26,19 +46,36 @@ function start({ CFG, NAME, IS_MAC, IS_WIN, HIDDEN, settings, save, on, send }) 
 		if (what === "later") { if (found) { S.updLater = found.v; S.updLaterAt = Date.now(); save(); } return true; }
 		if (what === "look") return !!(await look(true));
 		if (what === "state") return found && !S.noUpdate ? news(false) : null;   // a window that opened later
+		if (what === "restart") { if (!next) return false; go(); return true; }
 		if (what !== "get" || !found || busy || !part()) return false; busy = true;
 		try {
 			const res = await net.fetch(DL + CFG.id + "-" + part(), { credentials: "omit" }); if (!res.ok || !res.body) throw new Error("The download did not start (" + res.status + ").");
-			const total = +res.headers.get("content-length") || 0, f = path.join(app.getPath(HIDDEN ? "userData" : "downloads"), NAME.replace(/[^\w -]/g, "") + " " + found.v + (IS_MAC ? ".dmg" : " Setup.exe")), h = crypto.createHash("sha256"), out = fs.createWriteStream(f + ".part"); let got = 0, last = -1;
+			const total = +res.headers.get("content-length") || 0, own = IS_MAC && ownBundle(), f = path.join(own ? DIR : app.getPath(HIDDEN ? "userData" : "downloads"), NAME.replace(/[^\w -]/g, "") + " " + found.v + (IS_MAC ? ".dmg" : " Setup.exe")), h = crypto.createHash("sha256"), out = (fs.mkdirSync(path.dirname(f), { recursive: true }), fs.createWriteStream(f + ".part")); let got = 0, last = -1;
 			for await (const c of res.body) { const b = Buffer.from(c); h.update(b); got += b.length; if (!out.write(b)) await new Promise(k => out.once("drain", k)); const p = total ? Math.floor(got / total * 100) : 0; if (p !== last) { last = p; send("desk:update", { progress: p }); } }
 			await new Promise((k, no) => out.end(e => e ? no(e) : k()));
 			/* a file that is not exactly the one that was published is never opened */
 			if (h.digest("hex") !== found.sha[part()]) { fs.unlinkSync(f + ".part"); throw new Error("The download was not complete. Try again, or get it from mes.fm/desktop-apps."); }
-			fs.renameSync(f + ".part", f); if (!HIDDEN) { const bad = await shell.openPath(f); if (bad) throw new Error(bad); } return { file: f, mac: IS_MAC };
+			fs.renameSync(f + ".part", f); let file = f;
+			if (own) {
+				send("desk:update", { progress: 100, step: "Getting it ready…" });
+				try { next = { own, neu: await unpack(f, DIR, CFG.appId, found.v) }; go(); return { restart: true }; }
+				catch (e) { console.error("update", e); next = null; if (e.stop) throw e; file = path.join(app.getPath("downloads"), path.basename(f)); fs.copyFileSync(f, file); }
+			} else if (IS_WIN && app.isPackaged) { next = { setup: f }; go(); return { restart: true }; }
+			if (!HIDDEN) { const bad = await shell.openPath(file); if (bad) throw new Error(bad); } return { file, mac: IS_MAC };
 		} finally { busy = false; }
+	});
+	/* closes the program the normal way: every window asks about unsaved work, and Cancel keeps it open (held). The update then goes in when the program is closed */
+	function go() { next.again = true; next.files = (paths && paths()) || []; setTimeout(() => app.quit(), 400); }
+	app.on("will-quit", () => {
+		if (!next) return; const n = next; next = null;
+		if (n.setup) { try { spawn(n.setup, [], { detached: true, stdio: "ignore" }).unref(); } catch (e) { console.error("update", e); } return; }
+		const old = path.join(DIR, "old.app");
+		try { fs.renameSync(n.own, old); try { fs.renameSync(n.neu, n.own); } catch (e) { fs.renameSync(old, n.own); throw e; } } catch (e) { console.error("update", e); }
+		if (!n.again) return; const env = HIDDEN ? Object.keys(process.env).filter(k => /^MES_DESK_/.test(k)).flatMap(k => ["--env", k + "=" + process.env[k]]) : [];
+		spawn("/bin/sh", ["-c", 'p=$1; shift; i=0; while kill -0 "$p" 2>/dev/null && [ $i -lt 150 ]; do sleep 0.1; i=$((i+1)); done; exec /usr/bin/open "$@"', "sh", String(process.pid), ...env, "-a", n.own, ...n.files, ...(HIDDEN && process.env.MES_DESK_ARGS ? ["--args", process.env.MES_DESK_ARGS] : [])], { detached: true, stdio: "ignore" }).unref();
 	});
 	setTimeout(() => look(), HIDDEN ? 1500 : 3000); setInterval(() => look(), HOUR).unref();
 	app.on("browser-window-focus", () => { if (last && Date.now() - last > HOUR) look(); });   // a computer that slept
-	return { look, off: v => { const S = settings(); if (v == null) return !!S.noUpdate; S.noUpdate = !!v; save(); } };
+	return { look, held: () => { if (next && next.again) { next.again = false; send("desk:update", { held: true }); } }, off: v => { const S = settings(); if (v == null) return !!S.noUpdate; S.noUpdate = !!v; save(); } };
 }
 module.exports = { start, newer, pick };

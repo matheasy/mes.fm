@@ -135,13 +135,14 @@
 			later.onclick = function () { call("update", "later"); c.remove(); c = null; };
 			go.onclick = function () {
 				go.hidden = true; doing = true; txt.textContent = "Downloading…";
-				call("update", "get").then(function (r) { if (!r) throw new Error("The download did not start."); txt.textContent = r.mac ? "The new version is open in Finder. Close " + v.name + ", drag the new one onto Applications and choose Replace. Your files and settings stay." : "The installer is open. Follow it; your files and settings stay."; later.textContent = "Close"; }).catch(function (e) { go.hidden = false; go.textContent = "Try again"; txt.textContent = e.message || String(e); }).then(function () { doing = false; });
+				call("update", "get").then(function (r) { if (!r) throw new Error("The download did not start."); if (r.restart) { txt.textContent = v.name + " closes now and opens again" + (B.mac ? " with your files." : " when the installer is done."); return; } txt.textContent = r.mac ? "The new version is open in Finder. Close " + v.name + ", drag the new one onto Applications and choose Replace. Your files and settings stay." : "The installer is open. Follow it; your files and settings stay."; later.textContent = "Close"; }).catch(function (e) { go.hidden = false; go.textContent = "Try again"; txt.textContent = e.message || String(e); }).then(function () { doing = false; });
 			};
 			(document.body || document.documentElement).appendChild(c); place();
 		}
 		addEventListener("resize", place);
 		function got(v) {
-			if (!v) return; if (v.progress != null) { if (c && doing) { txt.textContent = "Downloading… " + v.progress + "%"; bar.style.width = v.progress + "%"; } return; }
+			if (!v) return; if (v.held) { if (!c) card(); txt.textContent = "The new version goes in when you close " + news.name + "."; go.hidden = false; go.textContent = "Restart now"; go.onclick = function () { call("update", "restart"); }; return; }
+			if (v.progress != null) { if (c && doing) { txt.textContent = v.step || "Downloading… " + v.progress + "%"; bar.style.width = v.progress + "%"; } return; }
 			news = v; if (!st.isConnected) document.head.appendChild(st); button(); if (v.card && !doing) card();
 		}
 		B.onUpdate(got); addEventListener("load", function () { call("update", "state").then(got, function () { }); });

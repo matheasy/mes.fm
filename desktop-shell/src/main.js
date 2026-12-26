@@ -117,16 +117,17 @@ async function askClose(r) {
 	if (r.asking) return; r.asking = true;
 	try {
 		/* the page may still hold a change it has not told about (typing, a pending auto-save): ask it first */
-		const now = await ask(r, "before-close"); if (now && now.stay) { quitting = false; return; } if (now && now.unsaved) r.state.unsaved = now.unsaved;
+		const now = await ask(r, "before-close"); if (now && now.stay) return stayOpen(); if (now && now.unsaved) r.state.unsaved = now.unsaved;
 		const q = C.closeQuestion(r.state.unsaved, WHAT); if (!q) { r.closeOk = true; return finishClose(r); }
 		if (r.win.isMinimized()) r.win.restore(); if (!HIDDEN) r.win.show();
 		const a = await box(r.win, { type: "warning", message: q.message, detail: q.detail, buttons: q.buttons, defaultId: 0, cancelId: 1, noLink: true });
-		if (a.response === 1) { quitting = false; return; }
-		if (a.response === 0) { const s = await ask(r, "save-all", 600000); if (!s || !s.ok) { quitting = false; return; } }
+		if (a.response === 1) return stayOpen();
+		if (a.response === 0) { const s = await ask(r, "save-all", 600000); if (!s || !s.ok) return stayOpen(); }
 		else await ask(r, "discard");
 		r.closeOk = true; finishClose(r);
 	} finally { r.asking = false; }
 }
+function stayOpen() { quitting = false; if (upd) upd.held(); }
 function finishClose(r) { const q = quitting; if (!r.win.isDestroyed()) r.win.close(); if (q) setImmediate(() => app.quit()); }
 function showMain() {
 	if (!wins.length) { newWindow(); return; } if (HIDDEN) return;
@@ -420,7 +421,7 @@ app.whenReady().then(() => {
 		const x = await net.fetch(pathToFileURL(f).href); if (!CFG.isolated) return x;   /* "isolated": the page may use all processor cores (threads share memory only then) */
 		const h = new Headers(x.headers); h.set("Cross-Origin-Opener-Policy", "same-origin"); h.set("Cross-Origin-Embedder-Policy", "require-corp"); h.set("Cross-Origin-Resource-Policy", "same-origin"); return new Response(x.body, { status: x.status, headers: h }); });
 	app.setAboutPanelOptions({ applicationName: NAME, applicationVersion: app.getVersion(), version: "", copyright: "Math Easy Solutions · " + CFG.web.replace("https://", "") + "\n" + (CFG.about || (BUNDLE ? "Works without the internet." : "Your files stay on this computer.")), iconPath: path.join(WWW, "icon.png") });
-	if (UPD) upd = UPD.start({ CFG, NAME, IS_MAC, IS_WIN, HIDDEN, settings: () => S, save: () => saveSettings(), on, send: (c, v) => { const r = front(); BrowserWindow.getAllWindows().forEach(w => { if (!w.isDestroyed()) w.webContents.send(c, r && r.win === w || !v.card ? v : Object.assign({}, v, { card: false })); }); } });
+	if (UPD) upd = UPD.start({ paths: () => [...new Set(wins.flatMap(r => r.state.paths || []))].filter(p => fs.existsSync(p)), CFG, NAME, IS_MAC, IS_WIN, HIDDEN, settings: () => S, save: () => saveSettings(), on, send: (c, v) => { const r = front(); BrowserWindow.getAllWindows().forEach(w => { if (!w.isDestroyed()) w.webContents.send(c, r && r.win === w || !v.card ? v : Object.assign({}, v, { card: false })); }); } });
 	media(); Menu.setApplicationMenu(buildMenu());
 	if (TRAY) TRAY.start();
 	const f = early; early = []; if (f.length) openPaths(f); if (!wins.length) newWindow();
