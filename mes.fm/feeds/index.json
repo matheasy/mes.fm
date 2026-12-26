@@ -9,9 +9,14 @@
    "group": "site",
    "url": "https://mes.fm/feeds/everything.xml",
    "count": 80,
-   "updated": "2026-12-26T00:12:15-07:00",
-   "newest": "Curling Simulator",
+   "updated": "2026-12-26T00:32:16-07:00",
+   "newest": "Bowling: Play in 3D, Keep Score, Learn the Rules",
    "latest": [
+    {
+     "t": "Bowling: Play in 3D, Keep Score, Learn the Rules",
+     "l": "https://mes.fm/bowling",
+     "d": "2026-12-26"
+    },
     {
      "t": "Curling Simulator",
      "l": "https://mes.fm/curling",
@@ -30,11 +35,6 @@
     {
      "t": "Metronome",
      "l": "https://mes.fm/metronome",
-     "d": "2026-12-23"
-    },
-    {
-     "t": "Avatar Maker",
-     "l": "https://mes.fm/avatar",
      "d": "2026-12-23"
     }
    ]
@@ -48,9 +48,14 @@
    "group": "site",
    "url": "https://mes.fm/feeds/tools.xml",
    "count": 50,
-   "updated": "2026-12-26T00:12:15-07:00",
-   "newest": "Curling Simulator",
+   "updated": "2026-12-26T00:32:16-07:00",
+   "newest": "Bowling: Play in 3D, Keep Score, Learn the Rules",
    "latest": [
+    {
+     "t": "Bowling: Play in 3D, Keep Score, Learn the Rules",
+     "l": "https://mes.fm/bowling",
+     "d": "2026-12-26"
+    },
     {
      "t": "Curling Simulator",
      "l": "https://mes.fm/curling",
@@ -69,11 +74,6 @@
     {
      "t": "Metronome",
      "l": "https://mes.fm/metronome",
-     "d": "2026-12-23"
-    },
-    {
-     "t": "Avatar Maker",
-     "l": "https://mes.fm/avatar",
      "d": "2026-12-23"
     }
    ]

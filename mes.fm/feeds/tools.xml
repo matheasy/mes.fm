@@ -5,13 +5,22 @@
   <link>https://mes.fm/tools</link>
   <description>New free calculators and tools on mes.fm.</description>
   <language>en</language>
-  <lastBuildDate>Sat, 26 Dec 2026 07:12:15 GMT</lastBuildDate>
+  <lastBuildDate>Sat, 26 Dec 2026 07:32:16 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/tools.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>New MES Calculators &amp; Tools</title><link>https://mes.fm/tools</link></image>
   <podcast:guid>d20538e6-7ed6-5439-8d17-06a28a7778f2</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Bowling: Play in 3D, Keep Score, Learn the Rules</title>
+    <link>https://mes.fm/bowling</link>
+    <guid isPermaLink="true">https://mes.fm/bowling</guid>
+    <pubDate>Sat, 26 Dec 2026 07:32:16 GMT</pubDate>
+    <category>Tools</category>
+    <description>Bowl 10-pin, 5-pin, candlepin or duckpin with real physics, or keep score with the calculator: every strike and spare explained step by step.</description>
+    <media:thumbnail url="https://mes.fm/img/bowling-logo.png"/>
+  </item>
   <item>
     <title>Curling Simulator</title>
     <link>https://mes.fm/curling</link>
@@ -452,15 +461,6 @@
     <category>Tools</category>
     <description>Turn your webcam, a photo or a video into live ASCII art. Green terminal, colour, CRT look. Copy the text, save a PNG or record a video.</description>
     <media:thumbnail url="https://mes.fm/img/ascii-logo.png"/>
-  </item>
-  <item>
-    <title>Solitaire</title>
-    <link>https://mes.fm/solitaire</link>
-    <guid isPermaLink="true">https://mes.fm/solitaire</guid>
-    <pubDate>Thu, 26 Nov 2026 05:19:34 GMT</pubDate>
-    <category>Tools</category>
-    <description>Klondike, Spider and FreeCell: winnable deals, undo, hints, a daily deal for everyone and a Hive leaderboard. Works offline.</description>
-    <media:thumbnail url="https://mes.fm/img/solitaire-logo.png"/>
   </item>
 </channel>
 </rss>

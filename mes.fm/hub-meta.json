@@ -86,6 +86,11 @@
 "updated":"2026-12-24",
 "type":"Game"
 },
+"/basketball":{
+"added":"2026-12-26",
+"updated":"2026-12-26",
+"type":"Game"
+},
 "/bending-stress-calculator":{
 "added":"2026-10-29",
 "updated":"2026-12-24",
@@ -433,7 +438,7 @@
 },
 "/feeds":{
 "added":"2026-11-23",
-"updated":"2026-12-23",
+"updated":"2026-12-26",
 "type":"Tool"
 },
 "/file-check":{

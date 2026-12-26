@@ -5,13 +5,22 @@
   <link>https://mes.fm</link>
   <description>New calculators, tools, posts, livestreams and videos from MES.</description>
   <language>en</language>
-  <lastBuildDate>Sat, 26 Dec 2026 07:12:15 GMT</lastBuildDate>
+  <lastBuildDate>Sat, 26 Dec 2026 07:32:16 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/everything.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>Everything new on MES</title><link>https://mes.fm</link></image>
   <podcast:guid>03507b1a-39b2-589d-a981-78282814b3f3</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Bowling: Play in 3D, Keep Score, Learn the Rules</title>
+    <link>https://mes.fm/bowling</link>
+    <guid isPermaLink="true">https://mes.fm/bowling</guid>
+    <pubDate>Sat, 26 Dec 2026 07:32:16 GMT</pubDate>
+    <category>Tools</category>
+    <description>Bowl 10-pin, 5-pin, candlepin or duckpin with real physics, or keep score with the calculator: every strike and spare explained step by step.</description>
+    <media:thumbnail url="https://mes.fm/img/bowling-logo.png"/>
+  </item>
   <item>
     <title>Curling Simulator</title>
     <link>https://mes.fm/curling</link>
@@ -722,15 +731,6 @@
     <category>Hutchison Effect</category>
     <description>Photos of John Hutchison&#x27;s parents and grandparents!! 👫👼: video with notes by Math Easy Solutions (MES).</description>
     <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23wMYNDAw3oQpaPk3gkp4zyd4mwq6hstkAoZCNUmFUBu9Hpj5CG9ojCpfnNdrmToHHKua.png"/>
-  </item>
-  <item>
-    <title>Hutchison Effect featured on Japanese TV Asahi UFO Special (1993)</title>
-    <link>https://mes.fm/hutchison-tv-asahi-1993</link>
-    <guid isPermaLink="true">https://mes.fm/hutchison-tv-asahi-1993</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>Hutchison Effect</category>
-    <description>In this video I have uploaded a very rare April 6, 1993 TV Asahi UFO Special in Japan covering the Hutchison Effect.</description>
-    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23xATtygCai5N7PHru9VAwE1QuA4TwpZEymHPaXWyRAJHoJn19h8jdfj2KxWhpBfNZnHm.jpeg"/>
   </item>
 </channel>
 </rss>
