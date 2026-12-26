@@ -22,6 +22,15 @@
     <media:thumbnail url="https://mes.fm/img/crypto-explorer-logo.png"/>
   </item>
   <item>
+    <title>NHL Stats, Adjusted</title>
+    <link>https://mes.fm/nhl-stats</link>
+    <guid isPermaLink="true">https://mes.fm/nhl-stats</guid>
+    <pubDate>Sat, 26 Dec 2026 08:02:25 GMT</pubDate>
+    <category>Tools</category>
+    <description>Every NHL season since 1917, real and adjusted to any era, team or rule you choose.</description>
+    <media:thumbnail url="https://mes.fm/img/nhl-stats-logo.png"/>
+  </item>
+  <item>
     <title>MES Basketball</title>
     <link>https://mes.fm/basketball</link>
     <guid isPermaLink="true">https://mes.fm/basketball</guid>
@@ -40,6 +49,15 @@
     <media:thumbnail url="https://mes.fm/img/bowling-logo.png"/>
   </item>
   <item>
+    <title>IQ Test</title>
+    <link>https://mes.fm/iq-test</link>
+    <guid isPermaLink="true">https://mes.fm/iq-test</guid>
+    <pubDate>Sat, 26 Dec 2026 07:26:16 GMT</pubDate>
+    <category>Tools</category>
+    <description>36 fresh puzzles with a score, every answer explained and a leaderboard. For fun.</description>
+    <media:thumbnail url="https://mes.fm/img/iq-test-logo.png"/>
+  </item>
+  <item>
     <title>Curling Simulator</title>
     <link>https://mes.fm/curling</link>
     <guid isPermaLink="true">https://mes.fm/curling</guid>
@@ -47,6 +65,15 @@
     <category>Tools</category>
     <description>Throw stones, sweep and hit on a real 3D sheet: matches with ends and the hammer vs the computer or a friend, draw contest, shot puzzles.</description>
     <media:thumbnail url="https://mes.fm/img/curling-logo.png"/>
+  </item>
+  <item>
+    <title>Random Generators</title>
+    <link>https://mes.fm/random-generators</link>
+    <guid isPermaLink="true">https://mes.fm/random-generators</guid>
+    <pubDate>Sat, 26 Dec 2026 07:11:49 GMT</pubDate>
+    <category>Tools</category>
+    <description>29 generators on one page: words, names, fair teams, a spinning wheel, gift exchange, prompts, colors, art, countries and more. Lock what you like, draw the rest again.</description>
+    <media:thumbnail url="https://mes.fm/img/random-generators-logo.png"/>
   </item>
   <item>
     <title>Chords &amp; Scales</title>
@@ -704,33 +731,6 @@
     <category>Hutchison Effect</category>
     <description>In this video I have further sped up the previous 2006 Hutchison Effect experiment with the steel and rubber (Bakelite) composite material melting without…</description>
     <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23x12vcay9VBFqmJcL1ejVrXcUrCXZ5jMbhYsbstFTrYvURRdTb3hV68aGQCuRDtfuWfi.jpeg"/>
-  </item>
-  <item>
-    <title>Hutchison Effect: Steel Rubber Composite Cold Melting</title>
-    <link>https://mes.fm/hutchison-steel-rubber-cold-melting</link>
-    <guid isPermaLink="true">https://mes.fm/hutchison-steel-rubber-cold-melting</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>Hutchison Effect</category>
-    <description>In this video I show a rare 2006 Hutchison Effect experiment involving a steel and rubber composite slowly melting without heat, which I have sped up by up…</description>
-    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23wgFPodnECy1f1zMCY7if4Mbe1BD5FsnzcGk2B3KhNThcFdfJqSAhL46KJbqFGrcfWxf.jpeg"/>
-  </item>
-  <item>
-    <title>Hutchison Effect: Solid Block of Iron Warping and Twisting (Two Experiments)</title>
-    <link>https://mes.fm/hutchison-iron-block-warping</link>
-    <guid isPermaLink="true">https://mes.fm/hutchison-iron-block-warping</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>Hutchison Effect</category>
-    <description>In this video I have made a compilation of all known footage of the famous iron block Hutchison Effect experiment (including a RARE earlier experiment) in…</description>
-    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23u67TyDiLoRNjSSrjgpXuKbYf8ogHYr3kYirR3iLiDU67vECxwLH7bomGGck2ECwaxiy.jpeg"/>
-  </item>
-  <item>
-    <title>1109 by Keor Meteor: Intro: The Hutchison Effect</title>
-    <link>https://mes.fm/1109-intro-hutchison-effect</link>
-    <guid isPermaLink="true">https://mes.fm/1109-intro-hutchison-effect</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>Hutchison Effect</category>
-    <description>In this video I have uploaded, with permission, the first song titled &quot;Intro&quot; of the digital album 1109 by Keor Meteor.</description>
-    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/244AAhPLEBCofvkWTk3e6W2Wui7yqxN4stRB3z1aoPMoGsLhu8d8nhqiM1EqSGzuf3BY9.jpeg"/>
   </item>
 </channel>
 </rss>

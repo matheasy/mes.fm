@@ -130,10 +130,10 @@ APPS = [
          desc="Open PDFs with a double-click and sign, fill in, highlight, comment, edit text, redact, or reorder pages. Every PDF opens in its own tab, and Save writes into the same file. Merge, split, compress and convert too. Works offline.",
          mac="/download/pdf-mac", macIntel="/download/pdf-mac-intel", win="/download/pdf-windows", msstore="https://apps.microsoft.com/detail/9NVN1FD0MVVB",
          release="https://github.com/matheasy/mes.fm/releases/tag/pdf-v1.1.0", cat="docs"),
-    dict(id="gallery", name="MES Gallery", color="#7c3aed", icon="/gallery/img/logo.png", web="/gallery", version="1.0.0", new=True,
+    dict(id="gallery", name="MES Gallery", color="#7c3aed", icon="/gallery/img/logo.png", web="/gallery", version="1.0.1", new=True,
          desc="Look through the photos and videos in your folders: a fast grid, a full-window viewer, stars and tags, and search in plain words (a place, a date, what is in the picture). MES Watch is built in for your videos and playlists. Your files stay on your computer.",
          mac="/download/gallery-mac", macIntel="/download/gallery-mac-intel", win="/download/gallery-windows", msstore="https://apps.microsoft.com/detail/9ND2P06VBHL9",
-         release="https://github.com/matheasy/mes.fm/releases/tag/gallery-v1.0.0", cat="photo"),
+         release="https://github.com/matheasy/mes.fm/releases/tag/gallery-v1.0.1", cat="photo"),
 ]
 
 TITLE = "Desktop Apps"

@@ -100,10 +100,10 @@
  ],
  "tools": [
   {
-   "href": "/iq-test",
-   "title": "IQ Test",
-   "icon": "/img/iq-test-logo.png",
-   "desc": "36 fresh puzzles with a score, every answer explained and a leaderboard. For fun.",
+   "href": "/crypto-explorer",
+   "title": "Crypto Explorer",
+   "icon": "/img/crypto-explorer-logo.png",
+   "desc": "Look up any XRP, Hive or Bitcoin account, payment or block in plain words, with a picture of where the money came from and went. Free, no login.",
    "added": "2026-12-26",
    "kind": "tool"
   },
@@ -112,22 +112,6 @@
    "title": "NHL Stats, Adjusted",
    "icon": "/img/nhl-stats-logo.png",
    "desc": "Every NHL season since 1917, real and adjusted to any era, team or rule you choose.",
-   "added": "2026-12-26",
-   "kind": "tool"
-  },
-  {
-   "href": "/random-generators",
-   "title": "Random Generators",
-   "icon": "/img/random-generators-logo.png",
-   "desc": "29 generators on one page: words, names, fair teams, a spinning wheel, gift exchange, prompts, colors, art, countries and more. Lock what you like, draw the rest again.",
-   "added": "2026-12-26",
-   "kind": "tool"
-  },
-  {
-   "href": "/crypto-explorer",
-   "title": "Crypto Explorer",
-   "icon": "/img/crypto-explorer-logo.png",
-   "desc": "Look up any XRP, Hive or Bitcoin account, payment or block in plain words, with a picture of where the money came from and went. Free, no login.",
    "added": "2026-12-26",
    "kind": "tool"
   },
@@ -148,10 +132,26 @@
    "kind": "tool"
   },
   {
+   "href": "/iq-test",
+   "title": "IQ Test",
+   "icon": "/img/iq-test-logo.png",
+   "desc": "36 fresh puzzles with a score, every answer explained and a leaderboard. For fun.",
+   "added": "2026-12-26",
+   "kind": "tool"
+  },
+  {
    "href": "/curling",
    "title": "Curling Simulator",
    "icon": "/img/curling-logo.png",
    "desc": "Throw stones, sweep and hit on a real 3D sheet: matches with ends and the hammer vs the computer or a friend, draw contest, shot puzzles.",
+   "added": "2026-12-26",
+   "kind": "tool"
+  },
+  {
+   "href": "/random-generators",
+   "title": "Random Generators",
+   "icon": "/img/random-generators-logo.png",
+   "desc": "29 generators on one page: words, names, fair teams, a spinning wheel, gift exchange, prompts, colors, art, countries and more. Lock what you like, draw the rest again.",
    "added": "2026-12-26",
    "kind": "tool"
   },
@@ -198,10 +198,10 @@
  ],
  "latest": [
   {
-   "href": "/iq-test",
-   "title": "IQ Test",
-   "icon": "/img/iq-test-logo.png",
-   "desc": "36 fresh puzzles with a score, every answer explained and a leaderboard. For fun.",
+   "href": "/crypto-explorer",
+   "title": "Crypto Explorer",
+   "icon": "/img/crypto-explorer-logo.png",
+   "desc": "Look up any XRP, Hive or Bitcoin account, payment or block in plain words, with a picture of where the money came from and went. Free, no login.",
    "added": "2026-12-26",
    "kind": "tool"
   },
@@ -210,22 +210,6 @@
    "title": "NHL Stats, Adjusted",
    "icon": "/img/nhl-stats-logo.png",
    "desc": "Every NHL season since 1917, real and adjusted to any era, team or rule you choose.",
-   "added": "2026-12-26",
-   "kind": "tool"
-  },
-  {
-   "href": "/random-generators",
-   "title": "Random Generators",
-   "icon": "/img/random-generators-logo.png",
-   "desc": "29 generators on one page: words, names, fair teams, a spinning wheel, gift exchange, prompts, colors, art, countries and more. Lock what you like, draw the rest again.",
-   "added": "2026-12-26",
-   "kind": "tool"
-  },
-  {
-   "href": "/crypto-explorer",
-   "title": "Crypto Explorer",
-   "icon": "/img/crypto-explorer-logo.png",
-   "desc": "Look up any XRP, Hive or Bitcoin account, payment or block in plain words, with a picture of where the money came from and went. Free, no login.",
    "added": "2026-12-26",
    "kind": "tool"
   },
@@ -246,10 +230,26 @@
    "kind": "tool"
   },
   {
+   "href": "/iq-test",
+   "title": "IQ Test",
+   "icon": "/img/iq-test-logo.png",
+   "desc": "36 fresh puzzles with a score, every answer explained and a leaderboard. For fun.",
+   "added": "2026-12-26",
+   "kind": "tool"
+  },
+  {
    "href": "/curling",
    "title": "Curling Simulator",
    "icon": "/img/curling-logo.png",
    "desc": "Throw stones, sweep and hit on a real 3D sheet: matches with ends and the hammer vs the computer or a friend, draw contest, shot puzzles.",
+   "added": "2026-12-26",
+   "kind": "tool"
+  },
+  {
+   "href": "/random-generators",
+   "title": "Random Generators",
+   "icon": "/img/random-generators-logo.png",
+   "desc": "29 generators on one page: words, names, fair teams, a spinning wheel, gift exchange, prompts, colors, art, countries and more. Lock what you like, draw the rest again.",
    "added": "2026-12-26",
    "kind": "tool"
   },

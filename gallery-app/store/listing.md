@@ -12,7 +12,7 @@
 **Privacy policy URL:** https://mes.fm/privacy-policy#gallery-app
 **Copyright:** 2026 Math Easy Solutions
 
-## Description (both stores)
+## Full description (both stores)
 
 MES Gallery opens your photos and videos fast, and finds them when you type what you remember. No account, no ads, and your pictures are never uploaded.
 
@@ -40,10 +40,13 @@ Private by design: your photos and videos stay on your phone. No account, no ads
 
 Made by Math Easy Solutions (mes.fm). The same gallery works in any browser at mes.fm/gallery.
 
+## What's new in 1.0.1
+The Watch tab works better: the captions button of a video can be pressed again, and the time-left label can be moved out of the way.
+
 ## What's new (1.0)
 First release: browse, search in plain words, tag and play the photos and videos on your phone, with optional AI search that runs on the device.
 
-## Review notes (Apple)
+## App Review notes (Apple)
 No sign-in. The app asks for photo library access to show, search and (only when the person chooses) delete photos and videos; everything is processed on the device.
 AI search is optional: tap "AI", then "Turn on" (one 86 MB model download from huggingface.co; it classifies the person's own pictures on the device and generates nothing).
 The Watch tab plays the person's own videos and links they paste, using the sites' official embedded players; YouTube links open mes.fm/watch in an in-app browser.

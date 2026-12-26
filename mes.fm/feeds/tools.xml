@@ -22,6 +22,15 @@
     <media:thumbnail url="https://mes.fm/img/crypto-explorer-logo.png"/>
   </item>
   <item>
+    <title>NHL Stats, Adjusted</title>
+    <link>https://mes.fm/nhl-stats</link>
+    <guid isPermaLink="true">https://mes.fm/nhl-stats</guid>
+    <pubDate>Sat, 26 Dec 2026 08:02:25 GMT</pubDate>
+    <category>Tools</category>
+    <description>Every NHL season since 1917, real and adjusted to any era, team or rule you choose.</description>
+    <media:thumbnail url="https://mes.fm/img/nhl-stats-logo.png"/>
+  </item>
+  <item>
     <title>MES Basketball</title>
     <link>https://mes.fm/basketball</link>
     <guid isPermaLink="true">https://mes.fm/basketball</guid>
@@ -40,6 +49,15 @@
     <media:thumbnail url="https://mes.fm/img/bowling-logo.png"/>
   </item>
   <item>
+    <title>IQ Test</title>
+    <link>https://mes.fm/iq-test</link>
+    <guid isPermaLink="true">https://mes.fm/iq-test</guid>
+    <pubDate>Sat, 26 Dec 2026 07:26:16 GMT</pubDate>
+    <category>Tools</category>
+    <description>36 fresh puzzles with a score, every answer explained and a leaderboard. For fun.</description>
+    <media:thumbnail url="https://mes.fm/img/iq-test-logo.png"/>
+  </item>
+  <item>
     <title>Curling Simulator</title>
     <link>https://mes.fm/curling</link>
     <guid isPermaLink="true">https://mes.fm/curling</guid>
@@ -47,6 +65,15 @@
     <category>Tools</category>
     <description>Throw stones, sweep and hit on a real 3D sheet: matches with ends and the hammer vs the computer or a friend, draw contest, shot puzzles.</description>
     <media:thumbnail url="https://mes.fm/img/curling-logo.png"/>
+  </item>
+  <item>
+    <title>Random Generators</title>
+    <link>https://mes.fm/random-generators</link>
+    <guid isPermaLink="true">https://mes.fm/random-generators</guid>
+    <pubDate>Sat, 26 Dec 2026 07:11:49 GMT</pubDate>
+    <category>Tools</category>
+    <description>29 generators on one page: words, names, fair teams, a spinning wheel, gift exchange, prompts, colors, art, countries and more. Lock what you like, draw the rest again.</description>
+    <media:thumbnail url="https://mes.fm/img/random-generators-logo.png"/>
   </item>
   <item>
     <title>Chords &amp; Scales</title>
@@ -434,33 +461,6 @@
     <category>Tools</category>
     <description>Sixteen interactive lessons with moving drawings: the four-stroke engine, spark, fuel, cooling, gearbox, differential, brakes and ABS, steering, suspension, tyres and electric cars.</description>
     <media:thumbnail url="https://mes.fm/img/how-a-car-works-logo.png"/>
-  </item>
-  <item>
-    <title>Hover Racer</title>
-    <link>https://mes.fm/hover-racer</link>
-    <guid isPermaLink="true">https://mes.fm/hover-racer</guid>
-    <pubDate>Tue, 01 Dec 2026 05:22:31 GMT</pubDate>
-    <category>Tools</category>
-    <description>Anti-gravity racing in 3D at 500 km/h: loops, corkscrews, boost pads, computer racers and a ghost of your best lap.</description>
-    <media:thumbnail url="https://mes.fm/img/hover-racer-logo.png"/>
-  </item>
-  <item>
-    <title>Home Wiring Simulator</title>
-    <link>https://mes.fm/home-wiring</link>
-    <guid isPermaLink="true">https://mes.fm/home-wiring</guid>
-    <pubDate>Tue, 01 Dec 2026 05:11:19 GMT</pubDate>
-    <category>Tools</category>
-    <description>See how a house is wired: switches, stairway switches, overloads that trip the breaker, short circuits, GFCI / RCD shock protection and solar panels.</description>
-    <media:thumbnail url="https://mes.fm/img/home-wiring-logo.png"/>
-  </item>
-  <item>
-    <title>Password Breach Check</title>
-    <link>https://mes.fm/password-check</link>
-    <guid isPermaLink="true">https://mes.fm/password-check</guid>
-    <pubDate>Tue, 01 Dec 2026 05:07:33 GMT</pubDate>
-    <category>Tools</category>
-    <description>Has my password been leaked? Check it against Have I Been Pwned without sending it, see how long it would take to guess, and make a strong passphrase.</description>
-    <media:thumbnail url="https://mes.fm/img/password-check-logo.png"/>
   </item>
 </channel>
 </rss>
