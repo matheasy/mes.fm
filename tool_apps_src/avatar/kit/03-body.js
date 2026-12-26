@@ -1,10 +1,11 @@
 /* ---------- body: measurements by build, poses, skin ---------- */
 var BUILD = { slim: [47, 47, 38, 58, .9], mid: [50, 50, 42, 63, 1], broad: [60, 58, 53, 64, 1.12], curvy: [51, 53, 42, 72, 1.08], round: [56, 60, 62, 74, 1.2], tall: [50, 49, 41, 61, .97], petite: [47, 48, 41, 60, .97], athlete: [57, 54, 44, 63, 1.1] };
-var AGE = { kid: [.8, .66, 1.0], teen: [.93, .9, 1], adult: [1, 1, 1], old: [1.02, .95, 1] };
+var AGE = { kid: [.8, .66, 1.0], teen: [.93, .9, 1], adult: [1, 1, 1], old: [1.02, .95, 1], baby: [.64, .35, 1] };
 function metrics(a) {
-  var b = BUILD[a.body], m = a.g === "m", k = AGE[a.age], kid = a.age === "kid", M = {};
+  var b = BUILD[a.body], m = a.g === "m", k = AGE[a.age], kid = small(a), M = {};
   M.sh = b[0] + (m ? 6 : 0); M.ch = b[1] + (m ? 4 : 0); M.wa = b[2] + (m ? 8 : 0); M.hp = b[3] - (m ? 5 : 0); M.lw = b[4] * (m ? 1.03 : 1);
   if (kid) { M.wa = Math.max(M.wa, M.ch - 3); M.hp = M.wa + 5 + (b[3] - 63) * .4; }
+  if (a.age === "baby") { M.wa += 9; M.hp += 7; M.sh -= 2; M.lw *= 1.22; }
   if (a.age === "teen") M.wa += 1.5;
   M.kx = k[0]; M.ky = k[1] * (a.body === "tall" ? 1.06 : a.body === "petite" ? .92 : 1); M.kid = kid; M.m = m;
   M.lx = M.hp * .5; M.toe = 178 + (715 - 178) * M.ky;
@@ -47,7 +48,7 @@ function skinArms(a, M) { if (noArms) return;
     var l = limb(p, M.aw, .02, 1, 0), h = holding(a, M, i), e = l.end, g = C.createLinearGradient(p[1][0] - 14, 0, p[1][0] + 16, 0); g.addColorStop(0, d > 0 ? s : dk(s, .13)); g.addColorStop(.5, lt(s, .05)); g.addColorStop(1, dk(s, .13));
     // hand + arm as one silhouette
     var hd = hand(e, M, h), th = thumb(h), up = p[2][1] < 200;
-    line(l.d, ln(s), LW * 2); at(e.x, e.y, e.a, [1, up ? -1 : 1], function () { line(hd, ln(s), LW * 2); line(th, ln(s), LW * 2); });
+    line(l.d, edge(s), LW * 1.7); at(e.x, e.y, e.a, [1, up ? -1 : 1], function () { line(hd, edge(s), LW * 1.7); line(th, edge(s), LW * 1.7); });
     cast([l.d]); fill(l.d, g); puff(l.d, s, .85); at(e.x, e.y, e.a, [1, up ? -1 : 1], function () { fill(hd, s); puff(hd, s, .7); fill(th, s); puff(th, s, .6); if (!h) { line("M30 -4L50 -3", al(ln(s), .45), 1.4); line("M30 1.5L48 2", al(ln(s), .45), 1.4); } else line("M20 -5Q26 0 21 6", al(ln(s), .45), 1.4); });
   });
 }

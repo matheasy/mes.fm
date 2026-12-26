@@ -2198,9 +2198,9 @@ APPS = {
     # with other games; lib.js = words / photo / village model; scene.js = houses and furniture; app.js = the page). Tests: node tool_apps_src/avatar-tests.js.
     "avatar": dict(title="MES Avatar", page_title="Avatar Maker: Create Your Own Avatar, Dress It Up and Build a Village",
                 tag="Make a person, dress them up, give them a home.", accent="#7c4dea", dark="#4f2ba8", tint="#efe7ff",
-                desc="Free avatar maker for kids and grown-ups: choose girl or boy and an age, then hundreds of hair styles, eyes, make-up, clothes, team shirts, shoes, bags, bottles, clickers, pets and cars in any colour, and bedazzle it with gems. Describe a person in words or by voice, or start from a photo that never leaves your device. Save every person, download profile pictures, swap codes with friends, and decorate houses in your own village.",
+                desc="Free avatar maker for kids and grown-ups: choose girl or boy and any age from baby to grandparent, then hundreds of hair styles, eyes, make-up, clothes, team shirts, shoes, bags, bottles, clickers, pets and cars in any colour, and bedazzle it with gems. Describe a person in words or by voice, or start from a photo that never leaves your device. Save every person, download profile pictures, swap codes with friends, decorate houses in your own village, and play swipe-through mini-games with the person you made.",
                 meta_desc="Free avatar maker: 50 hairstyles, clothes, team shirts, make-up, gems, pets and cars in any colour. Profile pictures, friend codes and a village to decorate.",
-                js_v="2", js_parts=["scene.js"], pre_js=["/main_js/avatar-kit.js?v=2", "/main_js/voice-input.js?v=1", "/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5", "/main_js/cloud-files.js?v=5"]),
+                js_v="3", js_parts=["scene.js", "games.js"], pre_js=["/main_js/avatar-kit.js?v=3", "/main_js/voice-input.js?v=1", "/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5", "/main_js/cloud-files.js?v=5"]),
     # MES Bubble Burst (2026-12-21, mes.fm/dyeburst; "MES Dyeburst" until 2026-12-23): bubble shooter whose coins repaint the bubbles. tool_apps_src/dyeburst (lib.js = MESDye rules + replay check,
     # byte-identical copy mes.fm/api/_dyeburst-lib.js for api/dyeburst.js; levels.js written by make-levels.js, every level solved by its bot). Tests: dyeburst-tests.js.
     "dyeburst": dict(title="MES Bubble Burst", page_title="Bubble Burst: Free Bubble Shooter Where Coins Repaint the Bubbles",
@@ -2214,7 +2214,7 @@ APPS = {
                 tag="Draw a loop. Take the land. Mind your trail.", accent="#d9480f", dark="#a63608", tint="#ffeadd",
                 desc="A free land-capture game in your browser: leave your land, draw a loop with your trail and come home to take everything inside, but do not let anybody snip the trail while you are out. Six modes (classic, two minutes, small arena, teams, party and relaxed), eight maps, computer players from easy to expert, two players on one screen, and 120 skins, trails and effects you buy with coins earned by playing. Touch, mouse, keyboard and gamepad. No real money, and it works offline.",
                 meta_desc="Free land-capture game: draw loops to take land and snip rival trails. 6 modes, 8 maps, 2 players, 96 skins for coins you earn. Works offline.",
-                js_v="2", js_parts=["skins.js", "art.js"], pre_js=["/main_js/hive.js?v=2", "/main_js/score-share.js?v=1"]),
+                js_v="3", js_parts=["skins.js", "art.js"], pre_js=["/main_js/hive.js?v=2", "/main_js/score-share.js?v=1"]),
     # MES Droplet (2026-12-14, mes.fm/droplet): tool_apps_src/droplet (lib.js = MESDroplet rules + 18 levels + solver, node tests droplet-tests.js;
     # app.js = the page, canvas drawing, keyboard / touch / gamepad, stars + best times in localStorage). Original game, own art.
     "droplet": dict(title="MES Droplet", page_title="Droplet: Water, Ice and Steam Puzzle Platformer, Free Online",

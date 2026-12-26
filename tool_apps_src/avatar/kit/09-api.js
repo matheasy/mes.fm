@@ -1,16 +1,16 @@
 /* ---------- the whole doll ---------- */
 var SIT = .66;       // in the wheelchair the legs are drawn shorter from y = 400 down, as seen from the front
 function doll(a, o) { layer([-330, -190, 330, 800], function () { doll1(a, o); }); }
-function doll1(a, o) {
-  var M = metrics(a), sit = a.extra === "wheel"; M.grip = grips(a);
-  C.save(); LW = LW0; if (sit && !o.still) C.translate(0, 316 * (1 - SIT) * M.ky);
-  function lower() { if (!sit) return skinBody(a, M), dress(a, M); var w = M.sh + 1;
+function lowerBody(a, M, sit) { if (!sit) return skinBody(a, M), dress(a, M); var w = M.sh + 1;
     C.save(); C.beginPath(); C.rect(-300, -200, 600, 604); C.clip(); skinBody(a, M); dress(a, M); C.restore();
     C.save(); C.translate(0, 400); C.scale(1, SIT); C.translate(0, -400); C.save(); C.beginPath(); C.rect(-w, 406, 2 * w, 400); C.clip(); skinBody(a, M); C.restore(); C.beginPath(); C.rect(-300, 400, 600, 400); C.clip(); noArms = true; dress(a, M); noArms = false; C.restore();
     C.save(); C.beginPath(); C.rect(-300, 400, 300 - w, 90); C.rect(w, 400, 300 - w, 90); C.clip(); skinArms(a, M); C.restore(); }
+function doll1(a, o) {
+  var M = metrics(a), sit = a.extra === "wheel"; M.grip = grips(a);
+  C.save(); LW = LW0; if (sit && !o.still) C.translate(0, 316 * (1 - SIT) * M.ky);
   function body(fn) { C.save(); C.translate(0, 178); C.scale(M.kx, M.ky); C.translate(0, -178); var k = LW; LW = LW0 / Math.sqrt(M.kx * M.ky); fn(); LW = k; C.restore(); }
   body(function () { behind(a, M); }); hatBack(a); hairBack(a);
-  body(function () { bagBack(a, M); lower(); });
+  body(function () { bagBack(a, M); lowerBody(a, M, sit); });
   ears(a); face(a); features(a); earrings(a); if (!spectacles.under) spectacles(a); hairFront(a); 
   body(function () { neckwear(a, M, 1); }); hairOver(a); hat(a); face3(a);
   body(function () { heldThings(a, M); });
@@ -25,9 +25,9 @@ function draw(ctx, av, x, y, size, o) {
   try {
     ctx.translate(x, y); if (o.round) { ctx.beginPath(); ctx.arc(size / 2, size / 2, size / 2, 0, 6.2832); ctx.clip(); } else if (f || o.bg) { ctx.beginPath(); ctx.rect(0, 0, size, size); ctx.clip(); }
     if (o.bg) backdrop(a, size, o.bg === true ? null : o.bg);
-    var V = view(a, o); ctx.scale(size / V.s, size / V.s); ctx.translate(-V.x, -V.y); if (f) o = { still: 1 };
+    var V = view(a, o); ctx.scale(size / V.s, size / V.s); ctx.translate(-V.x, -V.y); if (f) o = { still: 1, crop: o.crop, flat: o.flat, yaw: o.yaw, pitch: o.pitch };
     if (o.pet && !f && a.pet !== "none") C.save(), C.translate(V.px, V.floor), pet3(a), C.restore();
-    doll(a, o);
+    if (o.flat || !solidInto(a, f ? { still: 1, crop: o.crop } : o, f ? V : { x: V.x, y: V.y, s: V.s }, V.s, o.yaw, o.pitch)) doll(a, o);
   } finally { ctx.restore(); C = keep; }
 }
 function view(a, o) {      // the square of doll units that is shown
@@ -60,4 +60,4 @@ function part(ctx, av, key, x, y, size) {
 }
 var API = { version: 1, KEY: KEY, options: O, fields: F, jerseys: JER, sports: SPORT, defaults: function () { return norm({}); }, normalize: norm, cleanName: cleanName, encode: encode, decode: decode, current: current, list: list, useCode: useCode, store: store, putStore: put,
   backdrop: function (ctx, av, size) { var k = C; C = ctx; ctx.save(); ctx.beginPath(); ctx.rect(0, 0, size, size); ctx.clip(); try { backdrop(norm(av), size, null); } finally { ctx.restore(); C = k; } },
-  draw: draw, part: part, view: view, metrics: metrics, gem: function (ctx, t, x, y, r, c) { var k = C; C = ctx; gem(t, x, y, r, c); C = k; }, scene: function (ctx, fn) { var k = C; C = ctx; ctx.save(); LW = LW0; try { fn(K); } finally { ctx.restore(); C = k; } }, util: { mix: mix, dk: dk, lt: lt, al: al, lum: lum } };
+  draw: draw, part: part, view: view, metrics: metrics, topOf: function (a) { return topOf(norm(a)); }, gem: function (ctx, t, x, y, r, c) { var k = C; C = ctx; gem(t, x, y, r, c); C = k; }, scene: function (ctx, fn) { var k = C; C = ctx; ctx.save(); LW = LW0; try { fn(K); } finally { ctx.restore(); C = k; } }, util: { mix: mix, dk: dk, lt: lt, al: al, lum: lum } };
