@@ -240,11 +240,18 @@
 	function typing() { var a = document.activeElement; return !!a && (/^(INPUT|TEXTAREA)$/.test(a.tagName) || a.isContentEditable); }
 	function editDo(c) { document.execCommand(c); }
 	function other(name, app) { (A.toast || alert)(name + " opens in " + app + "."); }
+	/* the picture editor (main_js/photo-prep.js) lies over the page: Undo and Redo are for the picture, and what changes the page behind waits */
+	var BEHIND = /^(new-page|ins-|bold$|italic$|underline$|link$|lists$|find$|search-all$|select-all$|versions$|trash$|contents$)/;
+	function cmdOf(c) {
+		var P = window.MESPhotoPrep, ed = P && P.current && P.current(); if (!ed) return CMD[c];
+		if (c === "undo" || c === "redo") return function () { ed.step(c === "undo"); };
+		return BEHIND.test(c) ? function () { if (A.toast) A.toast("Finish the picture first: Use this picture, or Cancel."); } : CMD[c];
+	}
 	var CMD = { "save": save, "save-as": saveAs, "undo": function () { editDo("undo"); }, "redo": function () { editDo("redo"); }, "close-tab": function () { return closeTab(); }, "next-tab": function () { return step(1); }, "prev-tab": function () { return step(-1); }, "print": function () { return ready(true).then(function () { window.print(); }).then(function () { return ready(false); }); }, "pdf": function () { var d = A.doc(), back = function (n) { window.dispatchEvent(new Event("afterprint")); return ready(false).then(function () { return n; }); }; return ready(true).then(function () { window.dispatchEvent(new Event("beforeprint")); return call("pdf", d && (A.nameOf ? A.nameOf(d) : d.name)); }).then(back, function (e) { back(); throw e; }).then(function (n) { if (n && A.toast) A.toast("Saved " + n); }); } };
 
 	window.MESDesk = {
 		samePath: samePath, near: near,
-		mac: B.mac, bridge: B, has: function (c) { return !!CMD[c]; }, run: function (c) { return Promise.resolve(CMD[c] && CMD[c]()); }, call: call, Handle: Handle, bigFile: bigFile, pathOf: function (f) { return B.pathOf(f); }, typing: typing, report: report, closeTab: closeTab, saveFile: saveFile, image: function (u) { return call("image", u).then(function (x) { return new Response(new Blob([x.bytes], { type: x.type }), { headers: { "Content-Type": x.type } }); }); }, other: other, save: save, saveAs: saveAs, openDialog: function () { return call("open"); },
+		mac: B.mac, bridge: B, has: function (c) { return !!CMD[c]; }, run: function (c) { return Promise.resolve(cmdOf(c) && cmdOf(c)()); }, call: call, Handle: Handle, bigFile: bigFile, pathOf: function (f) { return B.pathOf(f); }, typing: typing, report: report, closeTab: closeTab, saveFile: saveFile, image: function (u) { return call("image", u).then(function (x) { return new Response(new Blob([x.bytes], { type: x.type }), { headers: { "Content-Type": x.type } }); }); }, other: other, save: save, saveAs: saveAs, openDialog: function () { return call("open"); },
 		/* files dropped on the window: opened like a double-click when they are real files of a kind this app opens */
 		drop: function (files) {
 			var l = [].slice.call(files || []).map(function (f) { return B.pathOf(f); }).filter(Boolean); if (!l.length || !C) return false;
@@ -256,7 +263,7 @@
 			A = a; C = window.MESDeskApp || { types: [] }; Object.keys(a.cmd || {}).forEach(function (k) { CMD[k] = a.cmd[k]; });
 			(a.openButtons || []).forEach(function (q) { [].forEach.call(document.querySelectorAll(q), function (b) { b.addEventListener("click", function (e) { e.stopImmediatePropagation(); e.preventDefault(); call("open"); }, true); }); });
 			B.onOpen(function (list) { list.forEach(function (p) { busy = busy.then(function () { return openPath(p); }).then(report, report); }); });
-			B.onCommand(function (c) { if (CMD[c]) Promise.resolve(CMD[c]()).then(function () { setTimeout(report, 50); }, function (e) { if (A.toast) A.toast(String(e && e.message || e)); }); });
+			B.onCommand(function (c) { var f = cmdOf(c); if (f) Promise.resolve(f()).then(function () { setTimeout(report, 50); }, function (e) { if (A.toast) A.toast(String(e && e.message || e)); }); });
 			B.onAsk(function (what, answer) {
 				var p = what === "save-all" ? saveAll().then(function (ok) { return { ok: !!ok }; }) : what === "discard" ? Promise.resolve(A.discard ? A.discard(all().filter(dirty)) : null).then(function () { return {}; }) : what === "before-close" ? Promise.resolve(A.beforeClose ? A.beforeClose() : null).then(function (x) { return x === false ? { stay: true } : report(); }) : Promise.resolve(report());
 				p.then(answer, function () { answer(null); });

@@ -492,6 +492,7 @@
   function sizeOf(s) { return { w: s.naturalWidth || s.videoWidth || s.width, h: s.naturalHeight || s.videoHeight || s.height }; }
 
   var openNow = null;
+  API.current = function () { return openNow; };   // the editor that is open, or null (desktop-shell/src/desk.js)
   function open(source, opts) {
     opts = opts || {};
     if (openNow) openNow.cancel();
@@ -560,6 +561,9 @@
       resolve(result);
     }
     ed.cancel = function () { finish(null); };
+    /* Undo / Redo from a program's own menu (desk.js). A menu shortcut can come on top of the key press handled below: that one counts once */
+    var stepKey = 0;
+    ed.step = function (back) { if (!st || Date.now() - stepKey < 120) return; if (back ? hist.canUndo() : hist.canRedo()) restore(back ? hist.undo() : hist.redo()); };
 
     decode(source).then(function (img) {
       var sz = sizeOf(img); if (!sz.w || !sz.h) throw new Error("This picture is empty.");
@@ -949,6 +953,7 @@
       /* the page behind must not act on keys meant for the picture (its own undo, tools, delete). F keys and other shortcuts go on */
       if (!root.contains(e.target)) behind(e);
       if (ERASE_KEY && k1 === ERASE_KEY && !mod && !e.altKey && st) { e.preventDefault(); if (!(e.repeat && era)) eraseStart(); return; }
+      if (mod && /^[zy]$/.test(k1)) stepKey = Date.now();
       if (mod && (e.key === "z" || e.key === "Z")) { e.preventDefault(); if (e.shiftKey) { if (hist.canRedo()) restore(hist.redo()); } else if (hist.canUndo()) restore(hist.undo()); }
       else if (mod && (e.key === "y" || e.key === "Y")) { e.preventDefault(); if (hist.canRedo()) restore(hist.redo()); }
       else if (!mod && tag !== "INPUT" && (e.key === "+" || e.key === "=")) { zoomAt([sw / 2, sh / 2], clamp(view.z * 1.25, 0.3, 12)); sched(); }
