@@ -267,7 +267,7 @@
 	/* ---------- the bar ---------- */
 	P = window.ABPlay.create({
 		audio: $("audio"), on: function (p) { showPlace(p); keep(); }, note: function (t, bad) { toast(t, bad); }, gpu: function () { return useGpu(); },
-		slow: function () { toast(useGpu() || !gpuOk ? "This device makes the voice slower than it reads. Tip: Save › Make this chapter, then it plays without waiting." : "This voice is slow on the processor. Tip: under Voice, tick “Use the graphics chip”.", false, 9000); }, end: function () { toast("The end."); changed(); },
+		slow: function (v) { toast(/^own:/.test(v) || useGpu() || !gpuOk ? "This device makes the voice slower than it reads. Tip: Save › Make this chapter, then it plays without waiting." : "This voice is slow on the processor. Tip: under Voice, tick “Use the graphics chip”.", false, 9000); }, end: function () { toast("The end."); changed(); },
 		state: function (s, x) { var b = $("play"), w = $("show"), c = s === "stop" ? "▶" : "⏸"; b.textContent = c; w.textContent = c; b.classList.toggle("is-load", s === "load"); b.setAttribute("aria-label", s === "stop" ? "Play" : "Pause"); if (x) toast(x, false, 4000); if ("mediaSession" in navigator) navigator.mediaSession.playbackState = s === "stop" ? "paused" : "playing"; if (s === "stop" && bk) { keep(true); if (cloud && bk.dirty !== undefined && cloud.linked && cloud.linked(bk)) { bk.dirty = true; cloud.changed(bk); } } if (s === "play") wave(); },
 		chapterEnd: function () { if (!sleep || sleep.ch !== true) return false; setSleep(""); toast("Good night. Stopped at the end of the chapter.", false, 6000); return true; }
 	});
