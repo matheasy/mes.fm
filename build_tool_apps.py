@@ -2140,6 +2140,14 @@ APPS = {
                 brand=dict(slug="birthday-personality", title="MES Birthday Personality", tag="A character sketch for every day of the year."), tab=1,
                 lib_from=["birthday-personality"], nav_extra=BPA_NAV_INFO, menu_extra=BPA_NAV_MENU, js_v="2"),
     # MES Random Generators (2026-12-25, /edits a2520caf7b99): 29 generators on one engine (lib.js MESRG, data.js word lists); the random numbers = random/lib.js (MESRand)
+    # Protractor (2026-12-26, /edits e8f38d27ce38): lib.js = MESAngle (angles, side-view correction, edge snapping, tilt), tests tool_apps_src/protractor-tests.js, notes claude-notes/protractor.md
+    "protractor": dict(title="MES Protractor", page_title="Online Protractor: Measure Angles on a Photo, with the Camera or a Level",
+                tag="Measure the angle of anything.", accent="#a8480a", dark="#7d3506", tint="#fdebdc",
+                desc="Free online protractor: open a photo or use the camera and drag three points to read the angle, measure the angle between two lines or the slope of a roof or ramp, correct photos taken from the side, lay small things on the on-screen protractor, use the phone as a level, and find the height of a tree. Private: pictures stay on your device.",
+                meta_desc="Free online protractor: measure angles on a photo or with the camera, on the screen, or with your phone as a level. Private, no sign-up.",
+                js_v="1", vars={"SEO": "@seo.html"}, faq_ld=True, pre_js=["/main_js/panel-view.js"],
+                nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/geometry'>Geometry</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/trigonometry'>Trigonometry</a></li>",
+                menu_extra="<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/geometry\">Geometry &amp; Angle Lab</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/trigonometry\">Trigonometry</a></li>"),
     # Eye test (2026-12-26, /edits 6ef63c133312): lib.js = MESEye (sizes, staircase, contrast, colour plates), tests tool_apps_src/eye-test-tests.js, notes claude-notes/eye-test.md
     "eye-test": dict(title="MES Eye Test", page_title="Free Eye Test at Home: 20/20 Vision, Each Eye, Near and Far",
                 tag="Which eye sees better? Find out.", accent="#0c6b78", dark="#084d57", tint="#dff2f4",

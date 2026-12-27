@@ -1,5 +1,5 @@
 {
-"generated":"2026-12-26",
+"generated":"2026-12-27",
 "pages":{
 "/2d-graphing-calculator":{
 "added":"2026-10-02",
@@ -1015,6 +1015,11 @@
 "added":"2026-10-14",
 "updated":"2026-12-18",
 "type":"Calculator"
+},
+"/protractor":{
+"added":"2026-12-27",
+"updated":"2026-12-27",
+"type":"Simulation"
 },
 "/quantum":{
 "added":"2026-11-10",

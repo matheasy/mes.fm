@@ -154,6 +154,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `primes.md`: MES Prime Numbers
 - `projectile-motion-simulator.md`: Projectile Motion Simulator
 - `pronounce.md`: MES Pronounce
+- `protractor.md`: MES Protractor; Item types; Photo taken from the side; Snap to edges
 - `quantum-computing.md`: MES Quantum Computer Simulator
 - `quantum.md`: MES Quantum Lab
 - `random-and-dice.md`: Dice roller

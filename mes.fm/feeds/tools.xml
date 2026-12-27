@@ -5,13 +5,22 @@
   <link>https://mes.fm/tools</link>
   <description>New free calculators and tools on mes.fm.</description>
   <language>en</language>
-  <lastBuildDate>Sat, 26 Dec 2026 08:10:45 GMT</lastBuildDate>
+  <lastBuildDate>Sun, 27 Dec 2026 06:53:53 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/tools.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>New MES Calculators &amp; Tools</title><link>https://mes.fm/tools</link></image>
   <podcast:guid>d20538e6-7ed6-5439-8d17-06a28a7778f2</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Eye Test</title>
+    <link>https://mes.fm/eye-test</link>
+    <guid isPermaLink="true">https://mes.fm/eye-test</guid>
+    <pubDate>Sun, 27 Dec 2026 06:53:53 GMT</pubDate>
+    <category>Tools</category>
+    <description>Which eye is sharper? 20/20 near and far, astigmatism, contrast, colour and more.</description>
+    <media:thumbnail url="https://mes.fm/img/eye-test-logo.png"/>
+  </item>
   <item>
     <title>Crypto Explorer</title>
     <link>https://mes.fm/crypto-explorer</link>
@@ -452,15 +461,6 @@
     <category>Tools</category>
     <description>A finger cut lengthwise: pull the tendons and watch the joints bend, cut pulleys to see bowstringing, try trigger finger and claw hand, turn a 3D hand or copy your own with the webcam.</description>
     <media:thumbnail url="https://mes.fm/img/hand-anatomy-logo.png"/>
-  </item>
-  <item>
-    <title>How a Car Works</title>
-    <link>https://mes.fm/how-a-car-works</link>
-    <guid isPermaLink="true">https://mes.fm/how-a-car-works</guid>
-    <pubDate>Tue, 01 Dec 2026 05:28:11 GMT</pubDate>
-    <category>Tools</category>
-    <description>Sixteen interactive lessons with moving drawings: the four-stroke engine, spark, fuel, cooling, gearbox, differential, brakes and ABS, steering, suspension, tyres and electric cars.</description>
-    <media:thumbnail url="https://mes.fm/img/how-a-car-works-logo.png"/>
   </item>
 </channel>
 </rss>

@@ -1,0 +1,13 @@
+	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<div class="tu pt" id="pt">
+		<section class="pt-view" id="pt-view" tabindex="-1" aria-label="Angle measuring">
+			<div class="pt-bar" id="pt-bar"><div class="pt-tabs" id="pt-tabs" role="group" aria-label="What to measure with"><button type="button" data-tab="photo">🖼 Photo</button><button type="button" data-tab="camera">📷 Camera</button><button type="button" data-tab="screen">📐 On the screen</button><button type="button" data-tab="level">⚖ Level</button><button type="button" data-tab="height">🌲 Height</button></div></div>
+			<div class="pt-stage" id="pt-stage"><video id="pt-vid" playsinline muted hidden></video><canvas id="pt-c" tabindex="0" role="application" aria-label="Measuring picture. Drag the round points onto the edges. Arrow keys move the chosen point, plus and minus zoom."></canvas>
+				<div class="pt-zoom" id="pt-zoom"><button type="button" data-z="1" aria-label="Zoom in">+</button><button type="button" data-z="-1" aria-label="Zoom out">−</button><button type="button" data-z="0" aria-label="Show the whole picture" title="Show the whole picture">⤢</button></div>
+				<div class="pt-msg" id="pt-msg" hidden></div></div>
+			<div class="pt-panel" id="pt-panel"></div>
+		</section>
+		<input type="file" id="pt-file" accept="image/*" hidden>
+{{SEO}}
+		<div class="tu-toast" id="pt-toast" role="status"></div>
+	</div>
