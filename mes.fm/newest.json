@@ -108,18 +108,18 @@
    "kind": "tool"
   },
   {
-   "href": "/golf",
-   "title": "MES Golf",
-   "icon": "/img/golf-logo.png",
-   "desc": "Full golf and mini-golf in 3D: alone, against the computer, with friends or online, and every golf word explained with pictures.",
-   "added": "2026-12-27",
-   "kind": "tool"
-  },
-  {
    "href": "/files",
    "title": "Files",
    "icon": "/img/files-logo.png",
    "desc": "A file manager like Finder or File Explorer, with two folders side by side, tabs, previews, folder sizes and new names for many files at once. Nothing is uploaded.",
+   "added": "2026-12-27",
+   "kind": "tool"
+  },
+  {
+   "href": "/golf",
+   "title": "MES Golf",
+   "icon": "/img/golf-logo.png",
+   "desc": "Full golf and mini-golf in 3D: alone, against the computer, with friends or online, and every golf word explained with pictures.",
    "added": "2026-12-27",
    "kind": "tool"
   },
@@ -206,18 +206,18 @@
    "kind": "tool"
   },
   {
-   "href": "/golf",
-   "title": "MES Golf",
-   "icon": "/img/golf-logo.png",
-   "desc": "Full golf and mini-golf in 3D: alone, against the computer, with friends or online, and every golf word explained with pictures.",
-   "added": "2026-12-27",
-   "kind": "tool"
-  },
-  {
    "href": "/files",
    "title": "Files",
    "icon": "/img/files-logo.png",
    "desc": "A file manager like Finder or File Explorer, with two folders side by side, tabs, previews, folder sizes and new names for many files at once. Nothing is uploaded.",
+   "added": "2026-12-27",
+   "kind": "tool"
+  },
+  {
+   "href": "/golf",
+   "title": "MES Golf",
+   "icon": "/img/golf-logo.png",
+   "desc": "Full golf and mini-golf in 3D: alone, against the computer, with friends or online, and every golf word explained with pictures.",
    "added": "2026-12-27",
    "kind": "tool"
   },

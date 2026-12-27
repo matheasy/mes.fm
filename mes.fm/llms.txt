@@ -113,6 +113,7 @@ Notes for AI tools:
 - [Countdown to a Date](https://mes.fm/countdown-to-date): Free countdown to a date: the days, hours, minutes and seconds until Christmas, a birthday, wedding, exam or any event, ticking live.
 - [Event Reminder](https://mes.fm/reminder): Free event reminder link: make one link for a livestream, class or meeting and share it.
 - [Free Pastebin: Share Text and Code Privately](https://mes.fm/paste): Free pastebin: share text and code with one short link. Encrypted private pastes, delete after reading, end dates, PDF and Word export. No sign-up.
+- [GTA 6 Hub: Map, Download Time, News & Tools](https://mes.fm/gta): GTA 6 is out: a players' map of Leonida, launch times around the world, download time and storage check, a real-physics stunt jump simulator and GTA news.
 - [Interval Timer](https://mes.fm/interval-timer): Free interval timer for HIIT, Tabata and boxing: set work, rest and rounds, with a big WORK / REST display, beeps and a 3-2-1 countdown.
 - [MES 3D Fluid Simulator](https://mes.fm/3d-fluid-simulator): A free 3D fluid simulator in your browser: a rising hot smoke plume, smoke ring cannon, colliding vortex rings, wind past a sphere and a smoke tank you can stir.
 - [MES 3D Photo & Parallax](https://mes.fm/parallax): Free 3D photo / parallax maker: AI splits a photo into depth layers or use your own cut-outs, move the camera past them and save an MP4. Nothing uploaded.
@@ -124,6 +125,7 @@ Notes for AI tools:
 - [MES ASCII Camera](https://mes.fm/ascii): Free ASCII art camera: turn your webcam, a photo or a video into live text art. Copy the text, download PNG or record a video. Nothing uploaded.
 - [MES Atomic Clock Simulator](https://mes.fm/atomic-clock-simulator): Free atomic clock simulator: see how a caesium clock locks a quartz oscillator to atoms, tune Ramsey fringes in a fountain clock, race quartz against rubidium, caesium...
 - [MES Audio Editor](https://mes.fm/audio): Free online audio editor with AI noise removal. Cut, fade, clean up voice, set LUFS loudness and export WAV, MP3 or M4A. Runs in your browser, nothing uploaded.
+- [MES Audiobook](https://mes.fm/audiobook): Free audiobook maker and player: open an EPUB, PDF, Word or text file and hear it in natural voices or your own. Bookmarks, sleep timer, MP3 export, free audiobooks.
 - [MES Avatar](https://mes.fm/avatar): Free avatar maker: 50 hairstyles, clothes, team shirts, make-up, gems, pets and cars in any colour. Profile pictures, friend codes and a village to decorate.
 - [MES Backgammon](https://mes.fm/backgammon): Play backgammon free in your browser against the computer at three levels, with legal-move hints, the doubling cube, undo, a pip count, the odds of every roll and your...
 - [MES Basketball](https://mes.fm/basketball): Free arcade basketball hoop game with real ball physics: five rounds, two players on one device, live online races and Hive challenges. No account needed.
@@ -150,7 +152,7 @@ Notes for AI tools:
 - [MES Copy Text](https://mes.fm/copy-text): Free copy and paste notepad: save texts you reuse on boards, copy any with one click. Private, in your browser, with encrypted Hive backups.
 - [MES Crash Physics](https://mes.fm/crash-physics): Free impact and crash physics simulator: pick what flies (material, shape, size, speed, angle) and what it hits (material, thickness) to see whether it bounces, sticks,...
 - [MES CRM](https://mes.fm/crm): Free private CRM: contacts, companies, drag-and-drop deals pipeline, follow-up reminders, CSV and vCard import. Sync to your own cloud or encrypted Hive.
-- [MES Crypto Explorer](https://mes.fm/crypto-explorer): Free XRP, Hive and Bitcoin explorer: balances, payments, memos, blocks and a map of where the money went, in plain words. No login, no keys.
+- [MES Crypto Explorer](https://mes.fm/crypto-explorer): Free XRP, Bitcoin, Litecoin, Hive and Pixa explorer: balances, payments, memos, blocks and a map of where the money went, in plain words. No login, no keys.
 - [MES Cryptography Lab](https://mes.fm/cryptography): Encrypt, decrypt and crack Caesar, Vigenère and other ciphers, build RSA keys from primes step by step, try Diffie-Hellman, hashes and real AES password encryption.
 - [MES Curling Simulator](https://mes.fm/curling): Free 3D curling simulator with real ice physics: draws, takeouts, sweeping, ends and the hammer. Play the computer or a friend, and learn the scoring.
 - [MES Dark Mode](https://mes.fm/dark-mode): Free MES Dark Mode browser extension for Chrome, Brave and Edge: dark mode for any website, or light mode for dark ones, with per-site control, a schedule, setups and...
@@ -167,7 +169,9 @@ Notes for AI tools:
 - [MES Emoji Copier](https://mes.fm/emoji): Click any emoji to copy it instantly -- smileys, crying faces, animals, sun, moon, space, satellites, weather and more.
 - [MES Enigma Machine](https://mes.fm/enigma): Free online Enigma machine simulator: Enigma I, M3 and M4 with every rotor, ring setting, reflector and plugboard.
 - [MES EXIF Viewer](https://mes.fm/exif-viewer): Free EXIF viewer: drop a photo to see the camera, date, settings, GPS location, editing software and AI / Content Credentials flags hidden in it, and save a clean copy...
+- [MES Eye Test](https://mes.fm/eye-test): Free eye test at home: 20/20 vision for each eye, near and far, astigmatism, contrast and colour. Real letter sizes. Results stay with you.
 - [MES Falling Blocks](https://mes.fm/blocks): Free falling-block puzzle game: Marathon, Sprint 40, Ultra and Zen, T-spins, hold and ghost, 2D or 3D, live races and a Hive-verified daily leaderboard.
+- [MES Falling Plank Simulator](https://mes.fm/falling-plank-simulator): Free falling plank paradox simulator: a hinged plank against a dropped ball, in slow motion, with graphs and every step worked out.
 - [MES Famous Birthdays](https://mes.fm/birthday): Free famous birthdays finder: see which celebrities, scientists, athletes, musicians and leaders were born today or on your birthday, who shares your exact birth date...
 - [MES Faster-Than-Light Shadow Simulator](https://mes.fm/faster-than-light-shadow-simulator): Free faster-than-light shadow simulator: swing a torch beam or move a finger in front of a lamp and watch the spot or shadow on the Moon or a far screen move faster than...
 - [MES Favourites](https://mes.fm/fav): Make your own start page of favourite mes.fm calculators, tools and tutorials: search to add, drag tiles into groups you name and fold, and take the whole list to...
@@ -182,9 +186,9 @@ Notes for AI tools:
 - [MES Free Kicks & Penalties](https://mes.fm/free-kick): Free kicks and penalty shootouts with real ball physics: curl, dip, knuckleballs, a jumping wall and a diving keeper. Play the computer, a friend or online.
 - [MES Gallery](https://mes.fm/gallery): Free photo and video viewer for your folders with plain-words search: dates, places, tags, stars and on-device AI. Slideshow, zoom, video speed. No uploads.
 - [MES German New Medicine Explorer](https://mes.fm/gnm): An interactive, visual guide to German New Medicine (GNM) by Dr.
+- [MES Golf](https://mes.fm/golf): Free golf and mini-golf game in 3D: two courses, 9 mini-golf lanes, online rounds without an account, a leaderboard on Hive and a visual guide to golf scores, clubs and...
 - [MES GPS Camera](https://mes.fm/gps-camera): Free GPS map camera: stamp address, coordinates, map, date and time on photos. Your logo, notes, UTM / DMS. Stamp old photos too. Nothing uploaded.
 - [MES Grounding Rod Simulator](https://mes.fm/grounding-rod-simulator): Free ground rod calculator and earthing simulator: find a rod's resistance for your soil, how many rods you need, why a rod does not trip a breaker, lightning step and...
-- [MES GTA 6 Hub](https://mes.fm/gta): GTA 6 is out: a players' map of Leonida, launch times around the world, download time and storage check, a real-physics stunt jump simulator and GTA news.
 - [MES Gyroscope & Spinning Top](https://mes.fm/gyroscope-simulator): How fast a spinning top precesses and where its centre of mass goes, worked out step by step: every equation proved with free body diagrams, on ice, Teflon, wood or...
 - [MES Half-Life Simulator](https://mes.fm/half-life-simulator): Free half-life simulator and calculator: watch hundreds of unstable nuclei decay at random, compare the count with the decay curve, drag the half-life, pick from 16 real...
 - [MES Heart Simulator](https://mes.fm/heart-simulator): A free heart and circulation simulator for students and health professionals: an animated heart synced to a Wiggers diagram, pressure-volume loops with preload,...
@@ -250,6 +254,7 @@ Notes for AI tools:
 - [MES Premier League Picks](https://mes.fm/premier-league-picks): Predict the Premier League table and track it against the live standings: top 4, Europe, relegation, exact places and more. Compare with friends.
 - [MES Projectile Motion Simulator](https://mes.fm/projectile-motion-simulator): Free projectile motion simulator and calculator: drag an arrow to throw a ball, turn air resistance on or off, try the Moon, Mars and other planets, hit a target, and...
 - [MES Pronounce](https://mes.fm/pronounce): Hear how to pronounce any word in US, UK, Australian and other accents, with syllables, stress, IPA, an easy respelling and slow playback.
+- [MES Protractor](https://mes.fm/protractor): Free online protractor: measure angles on a photo or with the camera, on the screen, or with your phone as a level. Private, no sign-up.
 - [MES Quantum Computer Simulator](https://mes.fm/quantum-computing): A free quantum computer simulator in your browser: drag gates (H, X, Y, Z, S, T, Rx, Ry, Rz, CNOT, CZ, swap, Toffoli, measure) onto up to 10 qubits, watch the state...
 - [MES Quantum Lab](https://mes.fm/quantum): Free quantum mechanics simulator: tunnelling, energy levels, the double slit, a Bell test on entangled pairs, Stern-Gerlach, hydrogen orbitals and calculators.
 - [MES Quaternion Lab](https://mes.fm/quaternions): A free interactive quaternion lab: multiply i, j and k and watch each one turn a 3D hand half a turn, see why i² = −1 after a full 360° turn, compare SLERP with...
@@ -258,6 +263,7 @@ Notes for AI tools:
 - [MES Read Aloud](https://mes.fm/read-aloud): Free MES Read Aloud browser extension for Chrome, Brave and Edge: reads any web page or selected text aloud and highlights the word and sentence being read, right on the...
 - [MES Redshift & Blueshift Simulator](https://mes.fm/redshift-simulator): Free redshift and blueshift simulator: watch light shift near and far from a heavy mass (gravitational redshift, clocks and refractive-index view), moving sources with...
 - [MES Reverse Image Search](https://mes.fm/reverse-image-search): Free reverse image search on Google Lens, Bing, TinEye, Yandex, Baidu, SauceNAO and more at once: paste an image link or upload, drop or paste a picture, search just...
+- [MES S&P 500 Tracker](https://mes.fm/sp500): All S&P 500 companies in a sortable table, heat map and charts, each compared with the index. Your own lists, CSV export, no account.
 - [MES Scanner](https://mes.fm/scan): Free document scanner: scan pages to PDF with your phone or webcam. Auto edges, flatten, remove shadows, black and white, searchable text. Nothing uploaded.
 - [MES School Physics](https://mes.fm/school-physics): School physics by topic, for GCSE, A-Level and high school: a checklist of forces, energy, electricity, waves, light, matter, radioactivity, fields and space, each with...
 - [MES Screen Recorder](https://mes.fm/record): Free online screen recorder: record screen, window or tab with camera and mic, mix sound, take screenshots, save MP4. No install, no watermark, nothing uploaded.
@@ -320,7 +326,7 @@ Notes for AI tools:
 - [Quantum-Safe Website Checker](https://mes.fm/quantum-safe-check): Is this website quantum-safe? Paste links to check if a site uses post-quantum TLS (X25519MLKEM768 / ML-KEM), plus TLS version, cipher and certificate. Free, A to F.
 - [Speed Reader and Read Aloud](https://mes.fm/speedreader): Free speed reader and read-aloud tool: flash text one word at a time at 60 to 1500 words per minute, or listen with each word highlighted.
 - [Stopwatch](https://mes.fm/stopwatch): Free online stopwatch with lap times to the hundredth of a second, fastest and slowest laps marked, full screen, and it keeps going on reload.
-- [Stunt Jump Simulator](https://mes.fm/gta-stunt-jump-simulator): Free stunt jump simulator with real car physics: ramps, gaps, canyons, airtime, rotation and landing g-force, plus the speed window for a clean landing.
+- [Stunt Jump Simulator: Real Car Physics, Free](https://mes.fm/gta-stunt-jump-simulator): Free stunt jump simulator with real car physics: ramps, gaps, canyons, airtime, rotation and landing g-force, plus the speed window for a clean landing.
 - [Timer by MES](https://mes.fm/timer): Free online timer: countdown timer, stopwatch and alarm clock on one page, plus Pomodoro, interval and date countdowns. No sign-up.
 
 ## Math tutorials

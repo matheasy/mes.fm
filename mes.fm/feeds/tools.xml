@@ -5,13 +5,22 @@
   <link>https://mes.fm/tools</link>
   <description>New free calculators and tools on mes.fm.</description>
   <language>en</language>
-  <lastBuildDate>Sun, 27 Dec 2026 07:18:55 GMT</lastBuildDate>
+  <lastBuildDate>Sun, 27 Dec 2026 07:38:32 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/tools.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>New MES Calculators &amp; Tools</title><link>https://mes.fm/tools</link></image>
   <podcast:guid>d20538e6-7ed6-5439-8d17-06a28a7778f2</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>MES Audiobook</title>
+    <link>https://mes.fm/audiobook</link>
+    <guid isPermaLink="true">https://mes.fm/audiobook</guid>
+    <pubDate>Sun, 27 Dec 2026 07:38:32 GMT</pubDate>
+    <category>Tools</category>
+    <description>Hear any book (EPUB, PDF, Word, text) in a natural voice, your own voice or your recording. Bookmarks, sleep timer, MP3 and free audiobooks.</description>
+    <media:thumbnail url="https://mes.fm/img/audiobook-logo.png"/>
+  </item>
   <item>
     <title>Files</title>
     <link>https://mes.fm/files</link>
@@ -20,6 +29,15 @@
     <category>Tools</category>
     <description>A file manager like Finder or File Explorer, with two folders side by side, tabs, previews, folder sizes and new names for many files at once. Nothing is uploaded.</description>
     <media:thumbnail url="https://mes.fm/img/files-logo.png"/>
+  </item>
+  <item>
+    <title>MES Golf</title>
+    <link>https://mes.fm/golf</link>
+    <guid isPermaLink="true">https://mes.fm/golf</guid>
+    <pubDate>Sun, 27 Dec 2026 07:15:02 GMT</pubDate>
+    <category>Tools</category>
+    <description>Full golf and mini-golf in 3D: alone, against the computer, with friends or online, and every golf word explained with pictures.</description>
+    <media:thumbnail url="https://mes.fm/img/golf-logo.png"/>
   </item>
   <item>
     <title>Falling Plank Simulator</title>
@@ -443,24 +461,6 @@
     <category>Tools</category>
     <description>Paint over a watermark, date stamp or small object on your own picture and AI fills it in; optional 2x / 4x AI upscale. Runs in your browser: nothing is uploaded.</description>
     <media:thumbnail url="https://mes.fm/img/watermark-remover-logo.png"/>
-  </item>
-  <item>
-    <title>Notes</title>
-    <link>https://mes.fm/notes</link>
-    <guid isPermaLink="true">https://mes.fm/notes</guid>
-    <pubDate>Mon, 07 Dec 2026 22:31:20 GMT</pubDate>
-    <category>Tools</category>
-    <description>A OneNote-style notebook: type anywhere, write with a pen, add pictures, videos and equations, and record lessons as video. Import OneNote.</description>
-    <media:thumbnail url="https://mes.fm/img/notes-logo.png"/>
-  </item>
-  <item>
-    <title>Screen Recorder</title>
-    <link>https://mes.fm/record</link>
-    <guid isPermaLink="true">https://mes.fm/record</guid>
-    <pubDate>Mon, 07 Dec 2026 22:03:57 GMT</pubDate>
-    <category>Tools</category>
-    <description>Record your screen, a window or a tab with your camera and microphone, take screenshots, mix the sound and save MP4. No install, nothing uploaded.</description>
-    <media:thumbnail url="https://mes.fm/img/screen-recorder-logo.png"/>
   </item>
 </channel>
 </rss>

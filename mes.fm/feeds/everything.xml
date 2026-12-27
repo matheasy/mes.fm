@@ -5,13 +5,22 @@
   <link>https://mes.fm</link>
   <description>New calculators, tools, posts, livestreams and videos from MES.</description>
   <language>en</language>
-  <lastBuildDate>Sun, 27 Dec 2026 07:18:55 GMT</lastBuildDate>
+  <lastBuildDate>Sun, 27 Dec 2026 07:38:32 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/everything.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>Everything new on MES</title><link>https://mes.fm</link></image>
   <podcast:guid>03507b1a-39b2-589d-a981-78282814b3f3</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>MES Audiobook</title>
+    <link>https://mes.fm/audiobook</link>
+    <guid isPermaLink="true">https://mes.fm/audiobook</guid>
+    <pubDate>Sun, 27 Dec 2026 07:38:32 GMT</pubDate>
+    <category>Tools</category>
+    <description>Hear any book (EPUB, PDF, Word, text) in a natural voice, your own voice or your recording. Bookmarks, sleep timer, MP3 and free audiobooks.</description>
+    <media:thumbnail url="https://mes.fm/img/audiobook-logo.png"/>
+  </item>
   <item>
     <title>Files</title>
     <link>https://mes.fm/files</link>
@@ -20,6 +29,15 @@
     <category>Tools</category>
     <description>A file manager like Finder or File Explorer, with two folders side by side, tabs, previews, folder sizes and new names for many files at once. Nothing is uploaded.</description>
     <media:thumbnail url="https://mes.fm/img/files-logo.png"/>
+  </item>
+  <item>
+    <title>MES Golf</title>
+    <link>https://mes.fm/golf</link>
+    <guid isPermaLink="true">https://mes.fm/golf</guid>
+    <pubDate>Sun, 27 Dec 2026 07:15:02 GMT</pubDate>
+    <category>Tools</category>
+    <description>Full golf and mini-golf in 3D: alone, against the computer, with friends or online, and every golf word explained with pictures.</description>
+    <media:thumbnail url="https://mes.fm/img/golf-logo.png"/>
   </item>
   <item>
     <title>Falling Plank Simulator</title>
@@ -713,24 +731,6 @@
     <category>Hutchison Effect</category>
     <description>In this video I have posted the famous 1988 bending steel rod Hutchison Effect experiment, which Paul Mueller of the @INVENTOR3 channel currently has in his…</description>
     <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23wMaSH2ej21cjpqZJXK79eBg2zdBQQVsRugnAd3MmbLs8CwBJGSmw8NAcJm7sYbGWNkA.jpeg"/>
-  </item>
-  <item>
-    <title>Hutchison Effect: Solid Stainless Steel Cylinder splits apart like Jelly</title>
-    <link>https://mes.fm/hutchison-stainless-cylinder-splits</link>
-    <guid isPermaLink="true">https://mes.fm/hutchison-stainless-cylinder-splits</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>Hutchison Effect</category>
-    <description>In this video I have uploaded a rare 1989 Hutchison Effect experiment of a 3 inch by 8 inch solid stainless steel cylinder literally behaving like jelly as…</description>
-    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23wgHvq5dWdTN6wx7AT2zRXoXAxStMUCPKY5FBira2X4jbPQRzeur5jeGKvX12Asx1JsG.jpeg"/>
-  </item>
-  <item>
-    <title>Hutchison Effect: High Frequency Electrical Discharge Fires on Plastic Boat</title>
-    <link>https://mes.fm/hutchison-plastic-boat-fires</link>
-    <guid isPermaLink="true">https://mes.fm/hutchison-plastic-boat-fires</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>Hutchison Effect</category>
-    <description>In this video I have condensed the 1 hour plastic warship Hutchison Effect footage into 10 minutes of just the electrical discharge sparks that occur all…</description>
-    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23y94QLvgQBm5e6yC4V1zQ1gJLEPPtKy8iGVrUXYNx2TDje6aZXijKxadTwMNoKsyBbWB.jpeg"/>
   </item>
 </channel>
 </rss>
