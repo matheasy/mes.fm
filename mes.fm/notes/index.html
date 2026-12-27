@@ -410,6 +410,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#nt .nt-menu.nt-fixed {position:fixed; right:auto; margin-top:0; max-width:min(24em, calc(100vw - 12px));}
 	#nt .nt-menu > button {text-align:left; background:none; border:0; padding:0.55em 0.7em; border-radius:0.35em; cursor:pointer; font:inherit; font-size:0.93em; color:var(--nt-ink);}
 	#nt .nt-menu > button:hover, #nt .nt-menu > button:focus-visible {background:var(--nt-hov);}
+	#nt .nt-mnote {padding:0.15em 0.7em 0.5em; font-size:0.88em; line-height:1.4; color:var(--nt-ink); overflow-wrap:anywhere; max-height:9em; overflow:auto; user-select:text; -webkit-user-select:text; cursor:text;}
 	#nt .nt-menu .nt-danger {color:#b3261e;}
 	html body.dark-mode #nt .nt-menu .nt-danger {color:#ff8a80;}
 	#nt .nt-mh {font-size:0.76em; text-transform:uppercase; letter-spacing:0.05em; color:var(--nt-muted); padding:0.6em 0.7em 0.2em;}
@@ -479,6 +480,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#nt .nt-scroll {touch-action:pan-x pan-y;}
 	#nt .nt-ask {position:absolute; left:50%; top:4.5em; transform:translateX(-50%); z-index:90; width:min(30em, calc(100% - 1.5em));}
 	#nt .nt-ask .nt-askin {width:100%; box-sizing:border-box; padding:0.45em 0.6em; border:1px solid var(--nt-line); border-radius:0.4em; background:var(--nt-paper); color:var(--nt-ink); font:inherit; margin:0.3em 0 0.6em;}
+	#nt .nt-ask .nt-asklab {display:block; color:var(--nt-ink); font-size:0.92em; margin-top:0.35em;}
 	#nt .nt-ask .nt-asktext {margin:0.2em 0 0.4em; color:var(--nt-ink);}
 	#nt .nt-dangerbtn {background:#c62828; color:#fff; border-color:#c62828;}
 	#nt .nt-keys {margin:0.5em 0; border:1px solid var(--nt-line); border-radius:0.5em; padding:0.3em 0.6em;}
@@ -1553,7 +1555,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/desktop-card.js?v=1" defer></script><script src="/main_js/cloud-files.js?v=4" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/main_js/select-search.js?v=1" defer></script><script src="/main_js/mini-player.js?v=2" defer></script><script src="/main_js/num-step.js" defer></script><script src="/main_js/math-keys.js?v=1" defer></script><script src="/main_js/cmd-search.js?v=1" defer></script><script src="/notes/js/notes.js?v=50" defer></script>
+	<script src="/main_js/desktop-card.js?v=1" defer></script><script src="/main_js/cloud-files.js?v=4" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/main_js/select-search.js?v=1" defer></script><script src="/main_js/mini-player.js?v=2" defer></script><script src="/main_js/num-step.js" defer></script><script src="/main_js/math-keys.js?v=1" defer></script><script src="/main_js/cmd-search.js?v=1" defer></script><script src="/notes/js/notes.js?v=52" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

@@ -3373,18 +3373,20 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 			var prevFocus = document.activeElement, d = document.createElement("div");
 			d.className = "nt-pop nt-ask"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true");
 			d.innerHTML = '<div class="nt-pophead"><h2>' + esc(o.title || "") + '</h2><button type="button" class="nt-b" data-x aria-label="Cancel">✕</button></div>' + (o.text ? '<p class="nt-asktext">' + esc(o.text) + "</p>" : "") +
-				(o.confirm ? "" : '<input type="text" class="nt-askin" autocomplete="off" spellcheck="false">') +
+				(o.words != null ? '<label class="nt-asklab">Words<input type="text" class="nt-askin" data-w autocomplete="off"></label><label class="nt-asklab">Address' : "") +
+				(o.confirm ? "" : '<input type="text" class="nt-askin" data-v autocomplete="off" spellcheck="false">') + (o.words != null ? "</label>" : "") +
 				'<div class="nt-popacts"><button type="button" class="tu-btn ' + (o.danger ? "nt-dangerbtn" : "tu-btn--primary") + '" data-ok>' + esc(o.ok || "OK") + '</button><button type="button" class="tu-btn tu-btn--ghost" data-x>Cancel</button></div>';
 			/* open where the person is looking (not at the top of the notes, which made the page jump up when scrolled down) */
 			var wy = window.scrollY, wx = window.scrollX, st = scroll.scrollTop, sl0 = scroll.scrollLeft, rr = root.getBoundingClientRect();
 			root.appendChild(d);
 			d.style.top = Math.max(60, Math.min(rr.height - d.offsetHeight - 10, window.innerHeight * 0.25 - rr.top)) + "px";
-			var inp = d.querySelector("input");
+			var inp = d.querySelector("[data-v]"), wi = d.querySelector("[data-w]"); if (wi) wi.value = o.words;
+			function val() { return wi ? { url: inp.value, words: wi.value } : inp.value; }
 			function keep() { window.scrollTo(wx, wy); scroll.scrollTop = st; scroll.scrollLeft = sl0; }
 			if (inp) { inp.value = o.value || ""; if (o.placeholder) inp.placeholder = o.placeholder; setTimeout(function () { inp.focus({ preventScroll: true }); inp.select(); }, 0); } else setTimeout(function () { d.querySelector("[data-ok]").focus({ preventScroll: true }); }, 0);
 			function end(v) { d.remove(); if (prevFocus && prevFocus.focus && o.refocus !== false) { try { prevFocus.focus({ preventScroll: true }); } catch (e) { /* ignore */ } } keep(); res(v); setTimeout(keep, 0); }
-			d.addEventListener("click", function (e) { if (e.target.closest("[data-ok]")) end(inp ? inp.value : true); else if (e.target.closest("[data-x]")) end(inp ? null : false); });
-			d.addEventListener("keydown", function (e) { e.stopPropagation(); if (e.key === "Escape") { e.preventDefault(); end(inp ? null : false); } else if (e.key === "Enter" && (inp || e.target.closest("[data-ok]"))) { e.preventDefault(); end(inp ? inp.value : true); } });
+			d.addEventListener("click", function (e) { if (e.target.closest("[data-ok]")) end(inp ? val() : true); else if (e.target.closest("[data-x]")) end(inp ? null : false); });
+			d.addEventListener("keydown", function (e) { e.stopPropagation(); if (e.key === "Escape") { e.preventDefault(); end(inp ? null : false); } else if (e.key === "Enter" && (inp || e.target.closest("[data-ok]"))) { e.preventDefault(); end(inp ? val() : true); } });
 		});
 	}
 
@@ -3399,6 +3401,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		items.forEach(function (it) {
 			if (it === "-") { var h = document.createElement("div"); h.className = "nt-mh"; h.textContent = ""; m.appendChild(h); return; }
 			if (it.head) { var hh = document.createElement("div"); hh.className = "nt-mh"; hh.textContent = it.head; m.appendChild(hh); return; }
+			if (it.note) { var nt = document.createElement("div"); nt.className = "nt-mnote"; nt.textContent = it.note; m.appendChild(nt); return; }
 			var b = document.createElement("button"); b.type = "button"; b.textContent = it.t; if (it.danger) b.className = "nt-danger";
 			if (it.html) b.innerHTML = it.html;
 			b.onclick = function () { closeMenus(); it.f(); }; m.appendChild(b);
@@ -4576,7 +4579,10 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	/* links made from a typed address (data-al, or any link whose text is its address) keep growing while you go on typing the address
 	   right after them (https://mes.fm then /partialderivatives), and an address becomes a link as soon as a space follows it */
 	var URLCH = /^[^\s<>"]+/, TAILP = /[.,;:!?)"'\]]+$/;
-	function isAuto(a) { if (a.hasAttribute("data-al")) return true; var h = a.getAttribute("href") || ""; if (h && h === a.textContent) { a.setAttribute("data-al", "1"); return true; } return false; }
+	/* once its text is no address any more (words typed in its place) it is an ordinary link: typing in it changes the words, never where the link ends */
+	function isAuto(a) {
+		if (a.hasAttribute("data-al")) { if (/^(https?:\/\/\S*|https?(:\/?)?|h|ht|htt)(\s|$)/i.test(a.textContent.replace(/\u200B/g, ""))) return true; a.removeAttribute("data-al"); return false; }
+		 var h = a.getAttribute("href") || ""; if (h && h === a.textContent) { a.setAttribute("data-al", "1"); return true; } return false; }
 	function setCaret(node, off) { var r = document.createRange(); r.setStart(node, off); r.collapse(true); var sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); }
 	function linkHref(a) { var t = a.textContent.replace(/\u200B/g, ""); if (/^https?:\/\/\S+$/.test(t)) a.setAttribute("href", t.replace(TAILP, "") || t); }
 	function trimLink(a) {
@@ -4591,6 +4597,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		if (inA && tx.contains(inA)) {
 			if (!isAuto(inA)) return;
 			var t = inA.textContent, sp = /\s/.exec(t);
+			if (sp && off < n.nodeValue.length && n.parentNode === inA) { inA.removeAttribute("data-al"); return; }   // a space in the middle: it is being made into words
 			if (sp && n.nodeType === 3 && n.parentNode === inA && inA.childNodes.length === 1) {   // a space typed inside the end of the link: the link stops there
 				var tail = n.nodeValue.slice(sp.index); n.deleteData(sp.index, tail.length); var tn = document.createTextNode(tail); inA.parentNode.insertBefore(tn, inA.nextSibling);
 				setCaret(tn, Math.max(0, Math.min(tail.length, off - sp.index))); linkHref(inA); trimLink(inA); return;
@@ -4616,12 +4623,13 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 			var nx = a.nextSibling; if (nx && nx.nodeType === 3) setCaret(nx, m[1].length - url.length + 1);
 		}
 	});
-	var wasFocused = null;
+	var wasFocused = null, linkAt = 0;
+	function openLink(a) { if (now() - linkAt < 700) return; linkAt = now(); window.open(a.href, "_blank", "noopener"); }   // a double-click whose first click opened it already opens it once
 	blocksEl.addEventListener("pointerdown", function (e) { wasFocused = document.activeElement; var el = e.target.closest(".nt-blk"); if (el) { var b = N.find(page.blocks, el.dataset.id); if (b) lastSpot = { x: b.x, y: b.y + el.offsetHeight + 16 }; } }, true);
 	blocksEl.addEventListener("click", function (e) {
 		var pt = picOf(e.target); if (pt) { e.preventDefault(); pickPic(pt); return; }   // a linked picture: its link is in the picture's menu
 		var a = e.target.closest(".nt-tx a"), hr = a && a.getAttribute("href") || ""; if (/^#./.test(hr)) { e.preventDefault(); jumpTo(decodeURIComponent(hr.slice(1))); return; }
-		if (a && (e.ctrlKey || e.metaKey || wasFocused !== a.closest(".nt-tx"))) { e.preventDefault(); window.open(a.href, "_blank", "noopener"); return; }
+		if (a && (e.ctrlKey || e.metaKey || wasFocused !== a.closest(".nt-tx"))) { e.preventDefault(); openLink(a); return; }
 		var btn = e.target.closest(".nt-bh button"); if (!btn) return;
 		var el = btn.closest(".nt-blk"), b = N.find(page.blocks, el.dataset.id);
 		if (btn.dataset.a === "del") removeBlock(b.id);
@@ -4678,7 +4686,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 			toast("Copied the words into a text box under " + (t.inline ? "this one" : "the picture") + ". Check them: picture reading can make mistakes.");
 		}).catch(function (e) { toast("Could not read the picture: " + (e.message || e)); });
 	}
-	blocksEl.addEventListener("dblclick", function (e) { var m = e.target.closest(".nt-math"); if (m) { editMath(N.find(page.blocks, m.closest(".nt-blk").dataset.id)); return; } var q = e.target.closest(".nt-eq"); if (q) { e.preventDefault(); editMath(null, q); } });
+	blocksEl.addEventListener("dblclick", function (e) { var dl = e.target.closest(".nt-tx a[href]"); if (dl && !e.target.closest("img") && !/^#/.test(dl.getAttribute("href"))) { e.preventDefault(); openLink(dl); return; } var m = e.target.closest(".nt-math"); if (m) { editMath(N.find(page.blocks, m.closest(".nt-blk").dataset.id)); return; } var q = e.target.closest(".nt-eq"); if (q) { e.preventDefault(); editMath(null, q); } });
 	/* move / resize boxes */
 	blocksEl.addEventListener("pointerdown", function (e) {
 		/* a picture can be dragged by the picture itself with the mouse (a finger there scrolls, a pen writes) */
@@ -4774,7 +4782,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		pickPic(t); var nw = t.el.naturalWidth, nh = t.el.naturalHeight, a = t.el.closest("a");
 		function size(w) { return function () { picStart(t); picSize(t, w); picDone(t); }; }
 		var it = [{ head: "Picture" }, { t: "✎ Edit (crop, rotate, draw)…", f: function () { editPicture(t); } }, { t: "Copy picture", f: function () { picCopy(t); } }, { t: "Save picture…", f: function () { picSave(t); } }];
-		if (a && /^https?:/.test(a.href)) it.push({ t: "Open its link ↗", f: function () { window.open(a.href, "_blank", "noopener"); } });
+		if (a && /^https?:/.test(a.href)) it.push({ t: "Open its link ↗", f: function () { window.open(a.href, "_blank", "noopener"); } }, { t: "Copy its link", f: function () { copyLink(a.getAttribute("href")); } });
 		it.push({ head: "Size (or drag a corner)" }, { t: "Small", f: size(240) }, { t: "Medium", f: size(480) }, { t: "Large", f: size(800) });
 		if (nw) it.push({ t: "Original (" + nw + " × " + nh + ")", f: size(nw) });
 		it.push({ head: "More" }); if (t.inline) it.push({ t: "Take it out of the text, to move it freely", f: function () { picOut(t); } });
@@ -4782,8 +4790,36 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		it.push({ t: "Copy the words in it into a text box", f: function () { ocrPicture(t); } }, { t: "Open in the Photo Editor ↗", f: function () { picPhoto(t); } }, { t: "Delete picture", danger: true, f: function () { picDel(t); } });
 		menuAt(at, it);
 	}
+	/* right-click on a link: its whole address, to read and to copy (the desktop app has no browser menu). Shift + right-click = the browser's own */
+	function linkUrl(u) { u = (u || "").trim().replace(/^(https?:\/\/)+(?=https?:\/\/)/i, ""); return !u ? "" : /^(https?:\/\/[^\s\/]|mailto:.|#.)/i.test(u) ? u : /^[\w.-]+\.[a-z]{2,}(\/|$)/i.test(u) ? "https://" + u : ""; }
+	function copyLink(u) {
+		u = u.replace(/^mailto:/i, ""); function done() { toast("Link copied."); }
+		function old() { var x = document.createElement("textarea"), f = document.activeElement; x.value = u; x.style.cssText = "position:fixed;opacity:0"; root.appendChild(x); x.select(); var ok = false; try { ok = document.execCommand("copy"); } catch (e) { /* below */ } x.remove(); if (f && f.focus) f.focus({ preventScroll: true }); if (ok) done(); else toast("Not copied: select the address in the menu and copy it."); }
+		if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(done, old); else old();
+	}
+	/* a link that is there already: its words and its address, both can be changed */
+	function editLink(a) {
+		var tx = a.closest(".nt-tx"), u = a.getAttribute("href") || "", w = a.textContent.replace(/\u200B/g, ""), pic = !!a.querySelector("img, .nt-eq");
+		ask({ title: "Change the link", text: pic ? "Address:" : "", words: pic ? null : w, value: u, ok: "Change", refocus: false }).then(function (r) {
+			if (r == null || !a.isConnected) return; var v = linkUrl(pic ? r : r.url), nw = pic ? w : r.words.trim() || w;
+			if (!v) { toast("That is not a web address."); return; }
+			if (nw === w && v !== u && w.trim() === u) nw = v;   // the words are the address itself: they go along
+			if (v === u && nw === w) return;
+			snap(); a.setAttribute("href", v); if (nw !== w) a.textContent = nw; a.removeAttribute("data-al"); syncText(tx.closest(".nt-blk")); ownStep(tx); touchPage(true);
+		});
+	}
+	function linkMenu(a, at) {
+		var u = a.getAttribute("href") || "", tx = a.closest(".nt-tx"), inside = u[0] === "#";
+		function change(f) { return function () { if (!a.isConnected) return; snap(); f(); syncText(tx.closest(".nt-blk")); ownStep(tx); touchPage(true); }; }
+		var it = inside ? [{ head: "Link to a part of this page" }, { t: "Go there", f: function () { jumpTo(decodeURIComponent(u.slice(1))); } }]
+			: [{ head: "Link" }, { note: u.replace(/^mailto:/i, "") }, { t: /^mailto:/i.test(u) ? "Copy address" : "Copy link", f: function () { copyLink(u); } }, { t: "Open link ↗", f: function () { window.open(a.href, "_blank", "noopener"); } }];
+		if (tx && !inside) it.push({ t: "Change the words or address…", f: function () { editLink(a); } });
+		if (tx) it.push({ t: "Remove the link, keep the words", f: change(function () { while (a.firstChild) a.parentNode.insertBefore(a.firstChild, a); a.remove(); }) });
+		menuAt(at, it);
+	}
 	blocksEl.addEventListener("contextmenu", function (e) {
-		if (e.shiftKey || barrelPrev || now() - penSeen < 1500) return; var t = picOf(e.target); if (!t) return;
+		if (e.shiftKey || barrelPrev || now() - penSeen < 1500) return; var t = picOf(e.target);
+		if (!t) { var lk = e.target.closest(".nt-tx a[href], a.nt-card"); if (lk) { e.preventDefault(); e.stopPropagation(); linkMenu(lk, { x: e.clientX, y: e.clientY }); } return; }
 		e.preventDefault(); e.stopPropagation(); picMenu(t, { x: e.clientX, y: e.clientY });
 	});
 	picBox.addEventListener("click", function (e) { var b = e.target.closest("[data-p]"); if (!b || !picSel) return; e.stopPropagation(); if (b.dataset.p === "edit") editPicture(picSel); else picMenu(picSel, b); });
@@ -4817,6 +4853,13 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	}, true);
 
 	/* ---------- text format ---------- */
+	/* the link the cursor is in, or the one the selected words belong to */
+	function linkAtRange(rg, tx) {
+		function up(n) { var a = n && (n.nodeType === 1 ? n : n.parentNode).closest("a[href]"); return a && tx.contains(a) ? a : null; }
+		var a = up(rg.startContainer), b = up(rg.endContainer); if (a && (a === b || rg.collapsed)) return a; if (rg.collapsed) return null;
+		var l = Array.prototype.filter.call(tx.querySelectorAll("a[href]"), function (x) { var r = document.createRange(); r.selectNodeContents(x); return x.textContent && rg.compareBoundaryPoints(Range.END_TO_START, r) < 0 && rg.compareBoundaryPoints(Range.START_TO_END, r) > 0; });
+		return l.length === 1 && rg.toString().trim() === l[0].textContent.trim() ? l[0] : null;
+	}
 	function editing() { var a = document.activeElement; return a && a.classList && a.classList.contains("nt-tx") ? a : null; }
 	$("nt-fmt").addEventListener("mousedown", function (e) { if (e.target.closest("button")) e.preventDefault(); });
 	$("nt-fmt").addEventListener("click", function (e) {
@@ -4825,11 +4868,14 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		var tx = editing(); if (!tx) { toast("Click in a text box first."); return; }
 		if (b.dataset.cmd === "link") {
 			var sl = getSelection(), rg = sl.rangeCount ? sl.getRangeAt(0).cloneRange() : null;
-			ask({ title: "Link", text: rg && !rg.collapsed ? "Address for the selected words:" : "Address (the link's own address is shown as its text):", value: "https://", ok: "Add link", refocus: false }).then(function (u) {
+			var la = rg && linkAtRange(rg, tx); if (la) { editLink(la); return; }
+			var w0 = rg ? rg.toString().replace(/\u200B/g, "") : "", many = /\n/.test(w0) || rg && !rg.collapsed && (!w0.trim() || rg.cloneContents().querySelector("img, div, li, .nt-eq"));   // more than words on one line: only the address
+			ask({ title: "Link", text: many ? "Address for what is selected:" : "", words: many ? null : w0, value: "https://", ok: "Add link", refocus: false }).then(function (r) {
+				var u = many || r == null ? r : r.url, nw = many || r == null ? w0 : r.words.trim();
 				var ky = window.scrollY, kt = scroll.scrollTop; tx.focus({ preventScroll: true }); if (rg) { var s2 = getSelection(); s2.removeAllRanges(); s2.addRange(rg); } window.scrollTo(window.scrollX, ky); scroll.scrollTop = kt;
-				u = (u || "").trim(); if (!u) return; if (!/^(https?:\/\/|mailto:|#)/i.test(u)) u = /^[\w.-]+\.[a-z]{2,}(\/|$)/i.test(u) ? "https://" + u : "";
+				if (!(u || "").trim()) return; u = linkUrl(u);
 				if (!u) { toast("That is not a web address."); return; }
-				if (rg && rg.collapsed) document.execCommand("insertHTML", false, '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(u) + "</a>&nbsp;");
+				if (!many && (rg && rg.collapsed || nw !== w0.trim() && nw)) document.execCommand("insertHTML", false, '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(nw || u) + "</a>" + (rg && rg.collapsed ? "&nbsp;" : ""));
 				else document.execCommand("createLink", false, u);
 				syncText(tx.closest(".nt-blk")); touchPage(true);
 			});

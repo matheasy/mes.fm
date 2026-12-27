@@ -645,6 +645,7 @@
     // stretched by CSS and the crop handles no longer sit where they are drawn
     function fitSize() {
       var r = stage.getBoundingClientRect(), d = Math.min(3, window.devicePixelRatio || 1);
+      if (!r.width || !r.height) return false;   // not on the page any more (closed with a redraw waiting): 0 never equals the 1 px minimum below, an endless loop
       if (Math.abs(r.width - sw) < 0.5 && Math.abs(r.height - sh) < 0.5 && d === dpr) return false;
       resize(); return true;
     }
@@ -658,7 +659,7 @@
     if (ro) ro.observe(stage); else window.addEventListener("resize", sched);
     function stageColor() { return getComputedStyle(stage).backgroundColor || "#ddd"; }
     function render() {
-      if (!st) return;
+      if (!st || finished) return;
       if (fitSize()) return;   // resize() renders
       var g = cv.getContext("2d"), t = xf(), fc = frameCanvas(), g0 = geo(), c = st.crop;
       g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, sw, sh);
