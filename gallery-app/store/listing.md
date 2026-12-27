@@ -40,6 +40,9 @@ Private by design: your photos and videos stay on your phone. No account, no ads
 
 Made by Math Easy Solutions (mes.fm). The same gallery works in any browser at mes.fm/gallery.
 
+## What's new in 1.0.2
+YouTube videos in the Watch tab: the CC, sound, settings and full screen buttons can be pressed again, and our own CC button always turns captions off (or on). The speed buttons move out of the way while you use the video's own buttons, and you can drag them anywhere.
+
 ## What's new in 1.0.1
 The Watch tab works better: the captions button of a video can be pressed again, and the time-left label can be moved out of the way.
 

@@ -228,7 +228,7 @@
 		var j = W.indexOf(S.q, it.key);
 		if (j < 0) { S.q = S.q.slice(); S.q.splice(Math.max(0, S.i + 1), 0, it); j = Math.max(0, S.i + 1); }
 		S.i = j; cur = S.q[j]; save();
-		var g = ++gen; teardown();
+		var g = ++gen; teardown(); ytCcSure = false; ytCcTill = Date.now() + 15000; ytHand(false);
 		var stage = $('wt-stage'), mode = W.mode(cur), start = opts.t != null ? opts.t : W.resumeAt(cur, histRec(cur));
 		noReferrer(mode === 'xvid');
 		showMeta(); renderList(); needMeta(cur);
@@ -258,11 +258,12 @@
 						onStateChange: function (e) {
 							if (g !== gen) return;
 							if (e.data === 0) ended();
+							if (e.data === 1) { [0, 600, 1800].forEach(function (ms) { setTimeout(function () { if (g === gen) ytCcStart(); }, ms); }); ytPeek(1); } else ytPeek(e.data === 2 ? 3200 : 0);
 							// YouTube accepts the speed before playing and reports it, but starts the video at 1x anyway (seen after reopening
 							// the page): once it really plays, nudge it to 1x and back so the speed sticks
 							if (e.data === 1 && !ytSped) { ytSped = true; nudgeAt = Date.now(); var r = W.ytSpeed(S.rate), P = e.target; if (Math.abs(r - 1) > 0.001 && !holdOn) { try { P.setPlaybackRate(1); } catch (x) {} setTimeout(function () { if (g === gen && !holdOn) { try { P.setPlaybackRate(W.ytSpeed(S.rate)); } catch (x) {} if (ytFast()) ytPost({ mesvs: 'rate', r: S.rate }); syncSpeed(); } }, 60); } }
 						},
-						onApiChange: function () { if (g === gen && S.cc) ccPick(false); },
+						onApiChange: function () { if (g === gen) ytCcStart(); },
 						onError: function (e) { if (g === gen) failed(e && (e.data === 100 || e.data === 5) ? 'YouTube says this video is unavailable (removed or private).' : 'YouTube would not play this video here (the owner may have turned off playing on other sites).'); }
 					} });
 				saveT = setInterval(remember, 5000);
@@ -407,7 +408,7 @@
 		['wt-slower', 'wt-faster', 'wt-sv'].forEach(function (id) { $(id).disabled = !ok; });
 		$('wt-speed').title = ok ? 'Speed: S slower, D faster, R normal' : 'This site\'s own player has its own speed setting';
 		var sp = document.querySelector('#wt-stage .wt-spd');
-		if (sp) { sp.hidden = !ok || spdGone; sp.classList.toggle('wt-spdL', spdLeft()); sp.querySelector('.wt-spdv').textContent = shown.toFixed(2) + '×'; }
+		if (sp) { sp.hidden = !ok || spdGone; sp.classList.toggle('wt-spdL', spdLeft()); placeSpd(); sp.querySelector('.wt-spdv').textContent = shown.toFixed(2) + '×'; }
 		paintCC();
 	}
 
@@ -431,11 +432,26 @@
 			if (say) toast('Captions: ' + (t.displayName || t.languageName || t.languageCode));
 		} catch (e) {}
 	}
+	/* YouTube turns captions on by itself (the choice of the last video, a video whose owner asks for them) and never says whether
+	   they are showing: getOption('captions', 'track') names the language even when they are off, and its own CC button sends no
+	   message. So S.cc is made true at the start of every video (ytCcStart, until the person touches YouTube's own buttons), and once
+	   they have touched them our button asks "on or off?" instead of guessing (ytCcSure = false). */
+	var ytCcSure = false, ytCcTill = 0;
+	function ytCcSet() {
+		if (!yt || !yt.setOption) return;
+		try { if (S.cc) ccPick(false); else yt.setOption('captions', 'track', {}); } catch (e) {}
+	}
+	function ytCcStart() {
+		if (Date.now() > ytCcTill) return;
+		if (S.cc === undefined && !ytTouch()) return;   // a computer, and our button never used: YouTube's own CC button keeps its say
+		ytCcSet(); ytCcSure = true;
+	}
 	function applyCC(quiet) {
 		if (yt && yt.loadModule) {
+			ytCcSure = true; ytCcTill = 0;
 			try {
-				if (S.cc) { yt.loadModule('captions'); setTimeout(function () { ccPick(!quiet); }, 700); }
-				else { yt.setOption('captions', 'track', {}); yt.unloadModule('captions'); }
+				if (S.cc) { yt.loadModule('captions'); var g = gen; setTimeout(function () { if (g === gen && S.cc) ccPick(!quiet); }, 700); }
+				else yt.setOption('captions', 'track', {});
 			} catch (e) {}
 			return;
 		}
@@ -710,7 +726,17 @@
 			paintCC();
 		};
 	})();
-	function toggleCC() { if (!ccAble() && canMakeCaps()) { offerMakeCaps(); return; } if (!ccAble()) { toast('This player has no captions the page can switch'); return; } S.cc = !S.cc; save(); applyCC(false); paintCC(); if (!S.cc) toast('Captions off'); }
+	function toggleCC(e) {
+		if (yt && !ytCcSure && e && e.currentTarget) { ccAsk(e.currentTarget); return; }
+		toggleCC1();
+	}
+	function ccAsk(btn) {
+		var m = $('wt-lmenu'); if (!m.hidden) { closeMenu(); return; }
+		m.innerHTML = '<b>YouTube captions</b><button type="button" role="menuitem" data-cc="0">Turn captions off</button><button type="button" role="menuitem" data-cc="1">Turn captions on</button>';
+		[].forEach.call(m.querySelectorAll('[data-cc]'), function (b) { b.onclick = function () { S.cc = b.dataset.cc === '1'; save(); applyCC(false); paintCC(); closeMenu(); if (!S.cc) toast('Captions off'); }; });
+		openMenu(btn);
+	}
+	function toggleCC1() { if (!ccAble() && canMakeCaps()) { offerMakeCaps(); return; } if (!ccAble()) { toast('This player has no captions the page can switch'); return; } S.cc = !S.cc; save(); applyCC(false); paintCC(); if (!S.cc) toast('Captions off'); }
 	$('wt-cc').onclick = toggleCC;
 	$('wt-pip').onclick = function () { if (!vid) return; (document.pictureInPictureElement ? document.exitPictureInPicture() : (function (v) { v.disablePictureInPicture = false; v.addEventListener('leavepictureinpicture', function () { v.disablePictureInPicture = true; }, { once: true }); return v.requestPictureInPicture(); })(vid)).catch(function () { toast('Picture-in-picture is not available for this video'); }); };
 	$('wt-capgo').onclick = makeCaps; $('wt-capsrt').onclick = aiSrt;
@@ -1070,12 +1096,15 @@
 		var m = $('wt-lmenu'); if (!m.hidden) { closeMenu(); return; } if (!cur) return;
 		m.innerHTML = '<b>Add to a playlist</b>' + S.lists.map(function (l) { var has = W.indexOf(l.items, cur.key) >= 0; return '<button type="button" role="menuitem" data-l="' + esc(l.id) + '"' + (has ? ' aria-checked="true"' : '') + '>' + (has ? '✓ ' : '') + esc(l.name) + ' <small>' + l.items.length + '</small></button>'; }).join('') +
 			'<button type="button" role="menuitem" data-l="new">+ New playlist…</button>';
-		var r = this.getBoundingClientRect(), fs = document.fullscreenElement;
-		(fs && fs.contains(this) ? fs : document.body).appendChild(m);
+		openMenu(this);
+	};
+	function openMenu(btn) {
+		var m = $('wt-lmenu'), r = btn.getBoundingClientRect(), fs = document.fullscreenElement;
+		(fs && fs.contains(btn) ? fs : document.body).appendChild(m);
 		m.hidden = false; m.style.left = Math.max(8, Math.min(window.innerWidth - m.offsetWidth - 8, r.left)) + 'px';
 		m.style.top = (r.bottom + m.offsetHeight + 8 < window.innerHeight ? r.bottom + 4 : Math.max(8, r.top - m.offsetHeight - 4)) + 'px';
 		setTimeout(function () { document.addEventListener('pointerdown', menuOut, true); }, 0);
-	};
+	}
 	$('wt-lmenu').addEventListener('click', function (e) {
 		var b = e.target.closest('[data-l]'); if (!b || !cur) return; var id = b.dataset.l, l;
 		if (id === 'new') { var nm = prompt('Name of the new playlist:', 'My playlist ' + (S.lists.length + 1)); if (!nm || !nm.trim()) return; l = W.newList(nm.trim(), []); S.lists.unshift(l); }
@@ -1171,7 +1200,7 @@
 	   On a touch screen its first place is just below YouTube's top row of buttons. */
 	function placeLeft(el) {
 		if (!el.parentNode) return;
-		var p = W.pillPlace(S.leftPos), under = !p && window.matchMedia('(pointer: coarse)').matches;
+		var p = W.pillPlace(S.leftPos), under = !p && (ytTouch() || window.matchMedia('(pointer: coarse)').matches);
 		el.classList.toggle('is-placed', !!p); el.classList.toggle('is-under', under);
 		el.style.left = p ? 'calc((100% - ' + el.offsetWidth + 'px) * ' + (p.x / 100) + ')' : '';
 		el.style.top = p ? 'calc((100% - ' + el.offsetHeight + 'px) * ' + (p.y / 100) + ')' : '';
@@ -1211,7 +1240,7 @@
 	function spdLeft() { var pl = $('wt-player'); return pl && pl.classList.contains('mes-pside') ? pl.classList.contains('mes-pright') : !!S.spdL; }
 	function spdTab(st) {
 		var t = document.createElement('div'); t.className = 'wt-spd'; t.setAttribute('role', 'toolbar'); t.setAttribute('aria-label', 'Speed');
-		t.innerHTML = '<span class="wt-spdv" aria-live="polite">1.00×</span>' +
+		t.innerHTML = '<span class="wt-spdv" aria-live="polite" title="Drag to move these buttons">1.00×</span>' +
 			'<button type="button" data-sp="up" title="Faster (D)" aria-label="Faster">+</button>' +
 			'<button type="button" data-sp="down" title="Slower (S)" aria-label="Slower">−</button>' +
 			'<button type="button" data-sp="2" title="Speed 2×">2×</button>' +
@@ -1231,7 +1260,25 @@
 			if (k === 'up') step(1); else if (k === 'down') step(-1); else setRate(+k);
 		});
 		holdRepeat(t, function (e) { var b = e.target.closest && e.target.closest('[data-sp="up"], [data-sp="down"]'); return b && cur && W.canSpeed(cur) ? b : null; }, function (b) { step(b.dataset.sp === 'up' ? 1 : -1); });
+		// drag the readout: up / down anywhere, across the middle = the other side (S.spdY = % of the free height, S.spdL = side)
+		var v = t.querySelector('.wt-spdv'), d = null;
+		v.addEventListener('pointerdown', function (e) { if (e.button) return; d = { x0: e.clientX, y0: e.clientY, dy: e.clientY - t.getBoundingClientRect().top, id: e.pointerId }; try { v.setPointerCapture(e.pointerId); } catch (x) {} });
+		v.addEventListener('pointermove', function (e) {
+			if (!d || e.pointerId !== d.id || (!d.on && Math.hypot(e.clientX - d.x0, e.clientY - d.y0) < 6)) return;
+			var b = st.getBoundingClientRect(), pl = $('wt-player');
+			d.on = true; t.classList.add('is-grip'); e.preventDefault();
+			S.spdY = W.pillPct(0, e.clientY - b.top - d.dy, 1, st.clientHeight - t.offsetHeight).y;
+			if (!pl.classList.contains('mes-pside')) S.spdL = e.clientX - b.left < b.width / 2;
+			t.classList.toggle('wt-spdL', spdLeft()); placeSpd(); leftTick();
+		});
+		['pointerup', 'pointercancel'].forEach(function (ev) { v.addEventListener(ev, function () { if (d && d.on) save(); d = null; t.classList.remove('is-grip'); }); });
 		st.appendChild(t); syncSpeed();
+	}
+	function placeSpd() {
+		var st = $('wt-stage'), t = st.querySelector('.wt-spd'); if (!t) return;
+		var y = typeof S.spdY === 'number' && isFinite(S.spdY) ? Math.max(0, Math.min(100, S.spdY)) : null;
+		t.classList.toggle('is-placed', y !== null); t.style.top = y === null ? '' : 'calc((100% - ' + t.offsetHeight + 'px) * ' + (y / 100) + ')';
+		st.classList.toggle('wt-spdR', !t.hidden && !t.classList.contains('wt-spdL'));
 	}
 	/* our own control bar while zoomed in: the zoom scales the player's own controls with the picture (YouTube's bar moves off
 	   the screen), and a page can't separate them, so this one sits at the bottom of the box, unscaled */
@@ -1248,7 +1295,7 @@
 		['pointerdown', 'dblclick', 'wheel', 'touchstart'].forEach(function (ev) { c.addEventListener(ev, function (e) { e.stopPropagation(); }, { passive: true }); });
 		c.addEventListener('click', function (e) {
 			var b = e.target.closest('[data-c]'); if (!b) return; var k = b.dataset.c;
-			if (k === 'cc') toggleCC(); else if (k === 'play') togglePlay(); else if (k === 'back') seekBy(-10); else if (k === 'fwd') seekBy(10);
+			if (k === 'cc') toggleCC({ currentTarget: b }); else if (k === 'play') togglePlay(); else if (k === 'back') seekBy(-10); else if (k === 'fwd') seekBy(10);
 			else if (k === 'mute') {
 				try { if (yt && yt.isMuted) { if (yt.isMuted()) yt.unMute(); else yt.mute(); } else if (vid) vid.muted = !vid.muted; } catch (x) {}
 			}
@@ -1317,8 +1364,36 @@
 			ov.style.touchAction = zMode || fill || z.k > 1.001 ? 'none' : 'pan-y';   // a swipe over the video still scrolls the page
 		}
 		st.classList.toggle('wt-ztouch', touch && !zMode);
+		var ytt = ytTouch() && !zMode && z.k <= 1.001;
+		if (st.classList.contains('wt-ytt') !== ytt) { st.classList.toggle('wt-ytt', ytt); placeSpd(); leftTick(); }
 		ctlSync(st, z);
 	}
+	/* YouTube on a touch screen. Its own buttons (sound, CC, settings, full screen) sit along the top right and the right edge of
+	   the picture, inside its frame. So there our tap layer has a gap (.wt-ytt in app.css), the speed column and the time left start
+	   below YouTube's top row, and both step aside while YouTube's buttons can be used:
+	   wt-ytpeek = its controls are showing (paused, or just after a tap on the picture): the speed column hides
+	   wt-ythand = the person is pressing something inside YouTube's frame (it takes the focus: the only sign a page gets):
+	   everything of ours is out of the way for 9 s after the last press, so its menus can be used too */
+	var peekT = 0, handT = 0;
+	function ytTouch() { return !!cur && W.mode(cur) === 'yt' && !(finePtr && finePtr.matches); }
+	function ytPeek(ms) {
+		var st = $('wt-stage'); clearTimeout(peekT); if (!yt) { st.classList.remove('wt-ytpeek'); return; }
+		if (ms > 1) st.classList.add('wt-ytpeek');
+		peekT = setTimeout(function () { var s = -1; try { s = yt ? yt.getPlayerState() : -1; } catch (e) {} st.classList.toggle('wt-ytpeek', s === 2); }, ms > 1 ? ms : 3200);
+	}
+	function ytHand(on) {
+		clearTimeout(handT); $('wt-stage').classList.toggle('wt-ythand', on);
+		if (on) handT = setTimeout(function () { ytHand(false); }, 9000);
+	}
+	function ytFocus() {
+		var f = document.getElementById('wt-yt'); if (!f || document.activeElement !== f || !yt) return;
+		ytCcSure = false; ytCcTill = 0;   // the person may have pressed YouTube's CC
+		if (!ytTouch()) return;
+		ytHand(true);
+		setTimeout(function () { if (document.activeElement === f) { f.blur(); window.focus(); } }, 350);   // so the next press is noticed too
+	}
+	window.addEventListener('blur', function () { setTimeout(ytFocus, 0); });
+	setInterval(function () { if (yt && !document.hidden) ytFocus(); }, 400);   // iPhone: no blur event for a press inside a frame
 	function touchOn() {
 		if (S.pz === false || !cur) return false;
 		var m = W.mode(cur); if (!/^(yt|hls|odysee|file|local|bitchute|xvid)$/.test(m)) return false;
@@ -1399,7 +1474,7 @@
 				return;
 			}
 			lastTap = { t: now, x: e.clientX, y: e.clientY };
-			clearTimeout(tapT); tapT = setTimeout(function () { lastTap = null; if (!zMode) togglePlay(); }, 300);
+			clearTimeout(tapT); tapT = setTimeout(function () { lastTap = null; if (!zMode) { togglePlay(); ytPeek(3200); } }, 300);
 		}
 		ov.addEventListener('wheel', function (e) {
 			// plain wheel scrolls the page, unless the video fills the window or zoom mode is on; Ctrl + wheel / trackpad pinch always zooms
@@ -1449,7 +1524,7 @@
 		else if (k === 's' && cur && W.canSpeed(cur)) step(-1); else if (k === 'd' && cur && W.canSpeed(cur)) step(1); else if (k === 'r' && cur && W.canSpeed(cur)) setRate(1);
 		else if (k === 'n') go(e.shiftKey ? -1 : 1);
 		else if (k === 'z') setZMode(!zMode);
-		else if (k === 'c' && e.shiftKey) toggleCC();
+		else if (k === 'c' && e.shiftKey) toggleCC({ currentTarget: $('wt-cc') });
 		else if (k === 'c') $('wt-cmbtn').click();
 		else if ((e.key === '+' || e.key === '=') && cur) zoomTo(((S.zoom || {}).k || 1) * 1.25);
 		else if ((e.key === '-' || e.key === '_') && cur) zoomTo(((S.zoom || {}).k || 1) / 1.25);
