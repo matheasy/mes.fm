@@ -10,12 +10,21 @@
   }
  },
  "sheets": {
-  "v": "1.0.6",
-  "what": "The Update button now puts new versions in by itself and opens your files again.",
+  "v": "1.0.7",
+  "what": "Readable text over filled cells, borders shown as pictures, and borders of your own.",
   "sha": {
-   "mac": "a93b34b314d46a6c6d7667688c507d74fddf6473985b0d00aa6cc76afe7cd479",
-   "mac-intel": "98209979b4d8fae9590a5c92a71b562073a4d91dcbc43379f2b18053ba7ace07",
-   "windows": "e364bd5dfcac428e5923ed9392d2ba3a6c16ae3a155b5964ea232a0e6ec861b3"
+   "mac": "8fa3d611ea93edc1df852776fc0eaefd7dce805a1836406ebd29b40cce876359",
+   "mac-intel": "ea983725035a265566a42ecf21b2c8f632a6382c8213afd387d5f53016b9de4d",
+   "windows": "4938aa506932dad5b041ad618800f37b0a4274f73352430cf1131c1b674e7d75"
+  }
+ },
+ "timer": {
+  "v": "1.1.0",
+  "what": "The time left stays in sight on the Dock or the taskbar while the window is minimized.",
+  "sha": {
+   "mac": "9529a5222c3e7c3d50fed76f5a526bef79348b2fd101fe1534997858f1b91308",
+   "mac-intel": "ef681c56e7a29ea5800477ed62b506719a93d1a954a6107a797a014cf56d6dfd",
+   "windows": "4d088f9f9cc35ae8423ff9a8dccbbcb96a87c17e5b4b4b7849cfe5bfc85e4e1a"
   }
  }
 }

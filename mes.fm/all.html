@@ -530,7 +530,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 		<!-- APPS-NAV --><nav class="mes-anav" data-cur="all" aria-label="MES apps"><a href="/calculators">Calculators</a> <a href="/tools">Tools</a> <a href="/games">Games</a> <a href="/simulators">Simulators</a> <a href="/mobile-apps">Mobile Apps</a> <a href="/desktop-apps">Desktop Apps</a> <a href="/browser">Extensions</a> <a href="/all">All apps</a></nav><script src="/main_js/apps-nav.js"></script><!-- /APPS-NAV -->
 		<div class="hub-filter">
 			<input type="search" id="hub-search" placeholder="Search all MES apps&hellip;" aria-label="Search all MES apps" autocomplete="off">
-			<div class="hub-chips" id="hub-chips"><button type="button" data-c="all" aria-pressed="true">All (354)</button><button type="button" data-c="calc" aria-pressed="false">Calculators (72)</button><button type="button" data-c="tools" aria-pressed="false">Tools (121)</button><button type="button" data-c="games" aria-pressed="false">Games (35)</button><button type="button" data-c="sim" aria-pressed="false">Simulators (60)</button><button type="button" data-c="apps" aria-pressed="false">Mobile Apps (46)</button><button type="button" data-c="desk" aria-pressed="false">Desktop Apps (20)</button></div>
+			<div class="hub-chips" id="hub-chips"><button type="button" data-c="all" aria-pressed="true">All (355)</button><button type="button" data-c="calc" aria-pressed="false">Calculators (72)</button><button type="button" data-c="tools" aria-pressed="false">Tools (122)</button><button type="button" data-c="games" aria-pressed="false">Games (35)</button><button type="button" data-c="sim" aria-pressed="false">Simulators (60)</button><button type="button" data-c="apps" aria-pressed="false">Mobile Apps (46)</button><button type="button" data-c="desk" aria-pressed="false">Desktop Apps (20)</button></div>
 		</div>
 		<section class="hub-cat hub-cat--mini hub-cat--newest" data-cat="newest" id="newest">
 			<h2 class="hub-cat__title">Newest</h2>
@@ -1640,78 +1640,87 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 		        </td>
 			</tr>
 			<tr class="calc-row">
-				<td class="calc-container"><a class="calc-link" href="https://mes.fm/storage">
+				<td class="calc-container"><a class="calc-link" href="https://mes.fm/files">
+					<div class="calc__img-container"><img class="calc__img" src="img/files-logo.png?v=1" alt="MES Files logo" width="88" height="88"></div>
+					<div class="calc__text">
+						<span class="calc__text--title">Files</span>
+						<span class="calc__text--desc">A file manager like Finder or File Explorer, with two folders side by side, tabs, previews, folder sizes and new names for many files at once. Nothing is uploaded.</span>
+					</div></a>
+		        </td>
+				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/storage">
 					<div class="calc__img-container"><img class="calc__img" src="img/storage-logo.png?v=2" alt="MES Storage Analyzer logo" width="88" height="88"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">Storage Analyzer</span>
 						<span class="calc__text--desc">What is filling up your disk? Pick a folder and see it as a sunburst or treemap, with the largest files, file types, old files and duplicates. Nothing is uploaded.</span>
 					</div></a>
 		        </td>
-				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/stream-chat">
+			</tr>
+			<tr class="calc-row">
+				<td class="calc-container"><a class="calc-link" href="https://mes.fm/stream-chat">
 					<div class="calc__img-container"><img class="calc__img" src="img/stream-chat-logo.png?v=2" alt="MES Stream Chat logo" width="88" height="88"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">Stream Chat</span>
 						<span class="calc__text--desc">Your YouTube, Twitch and Odysee live chats in one window, Super Chats and tips highlighted. Add it to OBS as a chat dock and on-screen overlay.</span>
 					</div></a>
 		        </td>
-			</tr>
-			<tr class="calc-row">
-				<td class="calc-container"><a class="calc-link" href="https://mes.fm/text-size">
+				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/text-size">
 					<div class="calc__img-container"><img class="calc__img" src="img/text-size-logo.png?v=3" alt="text size logo" width="88" height="88"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">Text Size</span>
 						<span class="calc__text--desc">Our own browser extension: A- and A+ for any website, text only, remembered per site. Free and private.</span>
 					</div></a>
 		        </td>
-				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/transcript">
+			</tr>
+			<tr class="calc-row">
+				<td class="calc-container"><a class="calc-link" href="https://mes.fm/transcript">
 					<div class="calc__img-container"><img class="calc__img" src="img/transcript-logo.png?v=2" alt="MES Transcript &amp; Timestamps logo" width="88" height="88"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">Transcript &amp; Timestamps</span>
 						<span class="calc__text--desc">Get a YouTube video's transcript with clickable times, make chapter timestamps for your description, download TXT, SRT or VTT. 3Speak, Odysee and files too.</span>
 					</div></a>
 		        </td>
-			</tr>
-			<tr class="calc-row">
-				<td class="calc-container"><a class="calc-link" href="https://mes.fm/database">
+				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/database">
 					<div class="calc__img-container"><img class="calc__img" src="img/database-logo.png?v=2" alt="MES Video Database logo" width="88" height="88"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">Video Database</span>
 						<span class="calc__text--desc">Every MES video since 2011 with its links on YouTube, Hive, 3Speak, Rumble, Odysee, BitChute and Telegram. Search, filter by series or site, sort and share.</span>
 					</div></a>
 		        </td>
-				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/videospeed">
+			</tr>
+			<tr class="calc-row">
+				<td class="calc-container"><a class="calc-link" href="https://mes.fm/videospeed">
 					<div class="calc__img-container"><img class="calc__img" src="img/videospeed-logo.png" alt="video speed controller logo" width="88" height="88"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">Video Speed Controller</span>
 						<span class="calc__text--desc">Our own browser extension: play any video from 0.1x to 16x with keyboard shortcuts. Free and private.</span>
 					</div></a>
 		        </td>
-			</tr>
-			<tr class="calc-row">
-				<td class="calc-container"><a class="calc-link" href="https://mes.fm/volume-booster">
+				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/volume-booster">
 					<div class="calc__img-container"><img class="calc__img" src="img/volume-booster-logo.png?v=2" alt="volume booster logo" width="88" height="88"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">Volume Booster</span>
 						<span class="calc__text--desc">Our own browser extension: make quiet videos louder, up to 600%, with a soft limiter. Free and private.</span>
 					</div></a>
 		        </td>
-				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/watch">
+			</tr>
+			<tr class="calc-row">
+				<td class="calc-container"><a class="calc-link" href="https://mes.fm/watch">
 					<div class="calc__img-container"><img class="calc__img" src="img/watch-logo.png?v=2" alt="MES Watch logo" width="88" height="88"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">Watch</span>
 						<span class="calc__text--desc">Watch YouTube, 3Speak, Odysee and Rumble videos on a plain page: no recommendations or comments. Up next list, save for later, resume, speed.</span>
 					</div></a>
 		        </td>
-			</tr>
-			<tr class="calc-row">
-				<td class="calc-container"><a class="calc-link" href="https://mes.fm/youtube-audio">
+				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/youtube-audio">
 					<div class="calc__img-container"><img class="calc__img" src="img/youtube-audio-logo.png?v=2" alt="MES YouTube Audio Analyzer logo" width="88" height="88"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">YouTube Audio Analyzer</span>
 						<span class="calc__text--desc">How loud is that video? Loudness in LUFS, true peak, waveform, spectrogram, silences and clipping for YouTube, 3Speak, Rumble, Odysee or your own files.</span>
 					</div></a>
 		        </td>
-				<td class="calc-container calc-container--last"><a class="calc-link" href="https://mes.fm/youtube-thumbnail">
+			</tr>
+			<tr class="calc-row">
+				<td class="calc-container"><a class="calc-link" href="https://mes.fm/youtube-thumbnail">
 					<div class="calc__img-container"><img class="calc__img" src="img/youtube-thumbnail-logo.png?v=2" alt="MES YouTube Thumbnail Grabber logo" width="88" height="88"></div>
 					<div class="calc__text">
 						<span class="calc__text--title">YouTube Thumbnail Grabber</span>

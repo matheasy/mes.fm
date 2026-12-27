@@ -1,0 +1,16 @@
+{
+ "id": "files", "appId": "fm.mes.files", "name": "MES Files", "file": "MES-Files", "version": "1.0.0", "web": "https://mes.fm/files",
+ "desc": "A file manager with two sides, tabs, folder sizes, previews and new names for many files at once. Nothing is written over, and deleting means the Trash.",
+ "category": "public.app-category.utilities", "msIdentity": "MathEasySolutions.MESFiles", "about": "Your files never leave this computer.",
+ "plural": "folders", "docs": "none", "types": [], "anyFile": false, "print": false, "files": true, "steady": true, "defExt": "txt", "writes": [],
+ "window": {"width": 1360, "height": 860},
+ "menu": {
+  "file": [{"label": "New Folder…", "cmd": "new-folder", "key": "CmdOrCtrl+Shift+N", "always": true}, {"label": "New Text File…", "cmd": "new-file", "always": true}, {"label": "New Tab", "cmd": "tab", "key": "CmdOrCtrl+T", "always": true}, {"label": "Close This Tab", "cmd": "close-tab"}, "-", {"label": "Refresh", "cmd": "refresh", "key": "CmdOrCtrl+R", "always": true}],
+  "edit": [{"label": "Undo", "cmd": "undo", "key": "CmdOrCtrl+Z"}, "-", {"label": "Find", "cmd": "find", "key": "CmdOrCtrl+F", "always": true}, {"label": "Choose the Others", "cmd": "invert", "always": true}, "-"],
+  "view": [{"label": "List", "cmd": "list", "key": "CmdOrCtrl+1", "always": true}, {"label": "Pictures", "cmd": "grid", "key": "CmdOrCtrl+2", "always": true}, "-", {"label": "Two Sides", "cmd": "two", "key": "CmdOrCtrl+3", "always": true}, {"label": "Swap the Two Sides", "cmd": "swap"}, {"label": "Preview and Details", "cmd": "info", "key": "CmdOrCtrl+I", "always": true}, {"label": "Hidden Files", "cmd": "hidden", "key": "CmdOrCtrl+Shift+.", "always": true}, {"label": "Count Folder Sizes", "cmd": "sizes", "always": true}, "-", {"label": "Bigger Text", "cmd": "bigger", "key": "CmdOrCtrl+=", "always": true}, {"label": "Smaller Text", "cmd": "smaller", "key": "CmdOrCtrl+-", "always": true}],
+  "more": [
+   {"label": "Go", "items": [{"label": "Back", "cmd": "back", "key": "CmdOrCtrl+[", "always": true}, {"label": "Forward", "cmd": "next", "key": "CmdOrCtrl+]", "always": true}, {"label": "Up One Folder", "cmd": "up", "key": "CmdOrCtrl+Up", "always": true}, "-", {"label": "Type a Path…", "cmd": "path", "key": "CmdOrCtrl+L", "always": true}, {"label": "Pin This Folder", "cmd": "pin", "always": true}, "-", {"label": "Open the Trash", "win": "Open the Recycle Bin", "cmd": "trashcan", "always": true}]},
+   {"label": "Item", "items": [{"label": "Open", "cmd": "open", "key": "CmdOrCtrl+Down"}, {"label": "Look Inside", "cmd": "look"}, {"label": "Show in Finder", "win": "Show in File Explorer", "cmd": "show", "always": true}, {"label": "Open Folder in Terminal", "cmd": "term", "only": "mac", "always": true}, {"label": "Copy the Path", "cmd": "copy-path", "key": "CmdOrCtrl+Shift+C", "always": true}, "-", {"label": "Rename…", "cmd": "rename", "key": "F2"}, {"label": "Make a Copy Here", "cmd": "duplicate", "key": "CmdOrCtrl+D"}, {"label": "Copy to the Other Side", "cmd": "to-other"}, {"label": "Move to the Other Side", "cmd": "move-other"}, "-", {"label": "Move to the Trash", "win": "Move to the Recycle Bin", "cmd": "trash", "key": "CmdOrCtrl+Backspace"}]}],
+  "help": [{"label": "MES Files on mes.fm", "url": "https://mes.fm/files"}, {"label": "More MES Apps", "url": "https://mes.fm/all"}]
+ }
+}

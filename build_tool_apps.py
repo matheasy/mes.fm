@@ -428,6 +428,12 @@ APPS = {
                     tag="Find what fills your disk.", accent="#0d7a5f", dark="#0a5c48", tint="#dff2ec",
                     desc="Free disk usage analyzer in your browser, like WinDirStat or DaisyDisk: look at a folder, your browsers (Brave, Chrome, Edge, Firefox, Safari) or the whole computer and see what takes up the space as a sunburst or treemap, with a folder table, largest files, file types, old and large files, duplicates, empty folders, and which OneDrive / iCloud / Dropbox files are only in the cloud. Nothing is uploaded.",
                     js_v="10", js_parts=["places.js"], pre_js=["/main_js/desktop-card.js?v=1"], nav_extra=ST_NAV_INFO, menu_extra=ST_NAV_MENU),
+    # MES Files (2026-12-27, mes.fm/files, /edits 998e66aba94e): file manager; lib.js = the rules, web.js = folders in a browser. Desktop: desktop-shell/apps/files.
+    "files": dict(title="MES Files", page_title="File Manager Online: Two Sides, Tabs and Batch Rename",
+                  tag="Tidy up your folders.", accent="#1f5fbf", dark="#174a96", tint="#e3edfb",
+                  desc="Free file manager in your browser, and a program for Mac and Windows: two folders side by side, tabs, folder sizes, search by size and kind, previews, and new names for many files at once. An alternative to Finder and File Explorer where nothing is written over and deleting can be undone. Nothing is uploaded.",
+                  meta_desc="Free file manager with two sides, tabs, folder sizes, previews and batch rename. An alternative to Finder and File Explorer. Nothing is uploaded.",
+                  js_v="1", js_parts=["lib.js", "web.js"], pre_js=["/main_js/desktop-card.js?v=1", "/main_js/panel-view.js"]),
     # Browser Storage & Memory (2026-11-07, mes.fm/browser-storage): a sub-page of the Storage Analyzer brand. Measures what mes.fm keeps in this browser
     # (localStorage, sessionStorage, IndexedDB, Cache storage, OPFS, cookies, service workers), names the tool each piece belongs to, deletes per item / tool,
     # asks for persistent storage, backs up / restores saved settings; this tab's JS memory (performance.memory) with a live chart; a per-browser guide

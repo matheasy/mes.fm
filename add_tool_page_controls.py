@@ -109,6 +109,7 @@ TOOLS = [  # (directory, compact-bar title[, home path of the site the page belo
     ("crypto-explorer", "Crypto Explorer"),
     ("hive-security", "Hive Security Check"),
     ("storage", "Storage Analyzer"),
+    ("files", "Files"),
     ("browser-storage", "Storage Analyzer", "/storage"),   # 2026-11-07 sub-page (brand option)
     ("gallery", "Gallery"),
     ("signals", "Market Signals"),

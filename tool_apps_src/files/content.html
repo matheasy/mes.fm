@@ -1,0 +1,47 @@
+	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<div class="tu fx" id="fx">
+		<div class="fx-app" id="fx-app">
+			<div class="fx-bar" id="fx-bar" role="toolbar" aria-label="Files">
+				<button type="button" class="fx-b fx-b--side" data-c="side" title="Places" aria-label="Places">☰</button>
+				<button type="button" class="fx-b" data-c="new-folder" title="New folder">📁<span> New folder</span></button>
+				<button type="button" class="fx-b" data-c="undo" id="fx-undo" title="Undo" disabled>↩<span> Undo</span></button>
+				<span class="fx-seg" role="group" aria-label="View"><button type="button" data-c="list" title="List">☰<span> List</span></button><button type="button" data-c="grid" title="Pictures">▦<span> Pictures</span></button></span>
+				<button type="button" class="fx-b" data-c="two" id="fx-two" title="Two folders side by side">◫<span> Two sides</span></button>
+				<button type="button" class="fx-b" data-c="info" id="fx-infob" title="Preview and details">🔍<span> Preview</span></button>
+				<button type="button" class="fx-b" data-c="more" id="fx-moreb" title="More" aria-haspopup="menu">⋯</button>
+				<span class="fx-fill" id="fx-fill"></span>
+			</div>
+			<div class="fx-tabs" id="fx-tabs" role="tablist"></div>
+			<div class="fx-main">
+				<nav class="fx-side" id="fx-side" aria-label="Places"></nav>
+				<div class="fx-panes" id="fx-panes"></div>
+				<aside class="fx-info" id="fx-info" aria-label="Preview and details"></aside>
+			</div>
+			<div class="fx-acts" id="fx-acts" hidden></div>
+			<div class="fx-stat" id="fx-stat" aria-live="polite"></div>
+			<div class="fx-menu" id="fx-menu" role="menu" hidden></div>
+			<dialog class="fx-dlg" id="fx-dlg"></dialog>
+			<div class="fx-toast" id="fx-toast" role="status"></div>
+		</div>
+
+		<div class="mes-deskcard" data-desktop-app="files" data-name="MES Files" hidden>The program for Mac and Windows reaches your whole computer: every disk, your real Trash or Recycle Bin, pictures of every kind of file, and copies you can paste in other programs.</div>
+
+		<div class="tu-seo">
+			<h2>A file manager with two sides, tabs and a rename tool</h2>
+			<p>MES Files shows what is in a folder and lets you tidy it up: copy, move, rename, sort, search and look inside files without opening them. It is like Finder on a Mac or File Explorer on Windows, with the things those two leave out.</p>
+			<h3>What can it do that Finder and File Explorer don't?</h3>
+			<ul>
+				<li><b>Two folders side by side</b> in one window, with buttons that copy or move from one side to the other.</li>
+				<li><b>Folder sizes in the list.</b> Press “Count folder sizes” and sort by size to see what takes the space.</li>
+				<li><b>Many new names at once</b>, with a list of old and new names before anything changes.</li>
+				<li><b>Search that says what it means:</b> <code>*.jpg</code>, <code>&gt;100mb</code> or <code>kind:video</code>, in this folder and everything below it.</li>
+				<li><b>Nothing is written over.</b> When a name is taken you choose: keep both, replace (the old one goes to the Trash) or skip.</li>
+			</ul>
+			<h3>Is it safe?</h3>
+			<p>Yes. Your files stay on your computer; nothing is uploaded. Deleting never removes a file for good: the desktop program moves it to the Trash or Recycle Bin, this page moves it to a folder called “Deleted (MES Files)” inside the folder you opened. Moves, copies and new names can be undone.</p>
+			<h3>Which browsers work?</h3>
+			<p>Chrome, Edge and Brave on a computer can open a folder and change things in it. Firefox and Safari can show a folder, but browsers there don't let a page change files. Phones don't let a page or an app into other apps' files, so there the example is the way to try it.</p>
+			<h3>What can't a web page do?</h3>
+			<p>A page only sees the folders you open, and browsers refuse a few of them (your whole home folder, the system). A copy made by a browser gets today's date. The desktop program has none of these limits.</p>
+		</div>
+	</div>
