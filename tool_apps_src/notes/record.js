@@ -662,7 +662,11 @@
 			});
 		});
 		/* keys from other apps: MES Recorder Keys (global Ctrl+Shift+8 / 9) and the keyboard's ▶❚❚ media key (a silent sound keeps this tab's media session) */
-		function mark() { document.documentElement.dataset.mesRec = rec ? (rec.mr.state === "paused" ? "paused" : "rec") : ""; mediaKey(); }
+		function mark() {
+			var s = rec ? (rec.mr.state === "paused" ? "paused" : "rec") : ""; document.documentElement.dataset.mesRec = s; mediaKey();
+			/* the whole toolbar shows it, never the page: that is what is being filmed */
+			$("nt").classList.toggle("nt-recpaused", s === "paused"); $("nt-recstate").textContent = s === "paused" ? "PAUSED" : "REC";
+		}
 		window.addEventListener("mes-rec-cmd", function (e) { if (e.detail === "pause") pause(); else if (e.detail === "section") section(); else if (e.detail === "restart") restart(); else if (e.detail === "shot") { if (rec) shot(); } else if (e.detail === "stop") { if (rec) stop(); else if (canReuse()) start(); else api.toast("Press ● Record on the page to start: the browser asks what to share, so the first start needs a click."); } });
 		var mAudio = null;
 		function mediaKey() {

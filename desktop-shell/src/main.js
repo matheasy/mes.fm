@@ -3,7 +3,7 @@
  * the mes.fm page (www/, made by build-www.py). This file is what a web page can't do: opening files by double-click, saving into the
  * same file, native menus and dialogs, several windows, and asking before unsaved changes are lost. Works offline. */
 "use strict";
-const { app, BrowserWindow, Menu, dialog, ipcMain, shell, protocol, net, nativeTheme, screen, session, systemPreferences, desktopCapturer, powerSaveBlocker, globalShortcut } = require("electron");
+const { app, BrowserWindow, Menu, dialog, ipcMain, shell, protocol, net, nativeTheme, screen, session, systemPreferences, desktopCapturer, powerSaveBlocker, globalShortcut, Tray, nativeImage } = require("electron");
 const path = require("path"), fs = require("fs"), { pathToFileURL } = require("url");
 const C = require("./core");
 
@@ -95,7 +95,7 @@ function newWindow(files, place) {
 		e.preventDefault(); askClose(r);
 	});
 	if (TRAY) ["show", "hide", "minimize", "restore"].forEach(x => win.on(x, () => TRAY.away()));
-	win.on("closed", () => { [...outs].forEach(x => { if (x[1].r === r) dropOut(x[0]); }); wins = wins.filter(x => x !== r); if (RK.r === r) { RK.r = null; recKeys(); } rebuildMenu(); });
+	win.on("closed", () => { [...outs].forEach(x => { if (x[1].r === r) dropOut(x[0]); }); wins = wins.filter(x => x !== r); if (RK.r === r) { RK.r = null; recKeys(); } if (RS.r === r) { RS.r = null; RS.s = ""; if (RS.tray) { RS.tray.destroy(); RS.tray = null; } if (IS_MAC && !HIDDEN && app.dock) app.dock.setBadge(""); } rebuildMenu(); });
 	win.webContents.on("render-process-gone", (e, d) => {
 		if (d.reason === "clean-exit" || win.isDestroyed()) return; [...outs].forEach(x => { if (x[1].r === r) dropOut(x[0]); }); r.ready = false; r.state.unsaved = [];
 		box(win, { type: "error", message: NAME + " ran into a problem and has to start again", detail: "Your files on disk are as you last saved them." }).then(() => { if (!win.isDestroyed()) win.reload(); });
@@ -306,6 +306,23 @@ on("recKeys", (r, l) => {
 	l = (Array.isArray(l) ? l : []).filter(x => x && /^(pause|section|stop|restart|shot)$/.test(x.c) && accel(x.k)).slice(0, 5); if (!l.length && RK.r !== r) return [];
 	RK.r = l.length ? r : null; RK.l = l; recKeys(); return l.map(x => accel(x.k));
 });
+/* a recording is seen from every program: menu bar (Mac: red REC or PAUSED with the time, and its menu), Dock badge / Windows taskbar button (red, yellow when paused), window title */
+const RS = { r: null, s: "", t: "", tray: null };
+const setTitle = r => r.win.setTitle((RS.r === r && RS.s ? recMark() + " " + recWord() + " – " : "") + ((TRAY && TRAY.winTitle()) || C.windowTitle(r.state, NAME)));
+const recWord = () => RS.s === "rec" ? "REC" : RS.s === "paused" ? "PAUSED" : "", recMark = () => RS.s === "rec" ? "🔴" : "⏸";
+on("recState", (r, s, t) => {
+	s = s === "rec" || s === "paused" ? s : ""; if (!s && RS.r !== r) return null; const was = RS.s; RS.r = s ? r : null; RS.s = s; RS.t = String(t || "").replace(/[^\d:]/g, "").slice(0, 9);
+	const w = r.win, bar = s ? recMark() + " " + recWord() + " " + RS.t : ""; if (was !== s) setTitle(r);
+	if (!HIDDEN) {
+		if (IS_MAC) {
+			if (s && !RS.tray) { RS.tray = new Tray(nativeImage.createEmpty()); RS.tray.setToolTip(NAME); }
+			if (s) RS.tray.setTitle(bar, { fontType: "monospacedDigit" }); else if (RS.tray) { RS.tray.destroy(); RS.tray = null; }
+			if (was !== s && app.dock) app.dock.setBadge(recWord());
+			if (s && was !== s) { const c = (label, cmd) => ({ label, click: () => { if (RS.r && !RS.r.win.isDestroyed()) RS.r.win.webContents.send("desk:cmd", cmd); } }); RS.tray.setContextMenu(Menu.buildFromTemplate([c(s === "paused" ? "Go On Recording" : "Pause", "rec-pause"), c("New Section", "rec-section"), c("Stop Recording", "rec-stop"), SEP, { label: "Show " + NAME, click: () => { if (RS.r && !RS.r.win.isDestroyed()) { RS.r.win.show(); RS.r.win.focus(); } } }])); }
+		} else if (was !== s) w.setProgressBar(s ? 1 : -1, { mode: s === "paused" ? "paused" : "error" });
+	}
+	return { bar, title: w.getTitle() };
+});
 /* a pen is over the page: its buttons are key presses (Huion: E = erase), which go to the program in front, so this one comes to the front */
 on("penHere", r => {
 	const w = r.win; if (w.isDestroyed() || w.getChildWindows().some(c => c.isModal() && c.isVisible())) return "";
@@ -315,7 +332,7 @@ on("penHere", r => {
 ipcMain.on("desk:state", (e, s) => {
 	const r = wins.find(x => x.win.webContents === e.sender); if (!r || !s) return;
 	r.state = { name: String(s.name || ""), path: String(s.path || ""), dirty: !!s.dirty, empty: !!s.empty && !r.queue.length, blank: !!s.blank && !r.queue.length, unsaved: (s.unsaved || []).map(String), paths: (s.paths || []).map(String), can: s.can || {} };
-	r.win.setTitle((TRAY && TRAY.winTitle()) || C.windowTitle(r.state, NAME)); if (IS_MAC) { r.win.setRepresentedFilename(r.state.path); r.win.setDocumentEdited(r.state.dirty || r.state.unsaved.length > 0); }
+	setTitle(r); if (IS_MAC) { r.win.setRepresentedFilename(r.state.path); r.win.setDocumentEdited(r.state.dirty || r.state.unsaved.length > 0); }
 	if (r === front()) syncMenu(r);
 });
 /* window.prompt() does not exist in Electron: a small window of our own; the page waits for the answer like in a browser */
