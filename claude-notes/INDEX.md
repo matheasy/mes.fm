@@ -64,7 +64,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `electromagnetic-fields-simulator.md`: Electromagnetic Fields Simulator; Magnets tab + Magnetic Isopotentials page
 - `email.md`: MES Mail
 - `enigma.md`: Enigma Machine
-- `excel.md`: Total row, red text on bands; Files from Excel come back whole, and look the same; Chart panel, several table columns, one-line toolbar, zoom at the poin; A tap on a cell also focuses the sheet; Spreadsheet editor: Excel-like entry, clipboard, fill, tables, charts; Spreadsheet editor round 2; Spread...
+- `excel.md`: Borders as pictures, borders of your own; Text that runs over gets its ink per cell; Total row, red text on bands; Files from Excel come back whole, and look the same; Chart panel, several table columns, one-line toolbar, zoom at the poin; A tap on a cell also focuses the sheet; Spreadsheet editor: ...
 - `expense-splitter.md`: MES Expense Splitter
 - `eyes-mes-fm.md`: eyes.mes.fm
 - `fav.md`: MES Favourites
@@ -247,7 +247,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `solitaire.md`: MES Solitaire; Share my score on Hive; Spider on a phone; Corner suits
 - `space-shuttle-columbia.md`: Space Shuttle Columbia exam page
 - `space-shuttle-simulator.md`: MES Space Shuttle Simulator
-- `speedreader.md`: Speed Reader 2.0; Speed Reader saved texts; Voices that don't speak
+- `speedreader.md`: Text size while it reads; Speed Reader 2.0; Speed Reader saved texts; Voices that don't speak
 - `spin-simulator.md`: Spin & Angular Momentum Simulator
 - `standing-wave-simulator.md`: Standing Wave Simulator
 - `stats.md`: Stats: per-page chart lines; Stats icon dark-mode fringe; Stats 24-hour note; Do Google Ads visitors come back?; With ads

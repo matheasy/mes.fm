@@ -9,6 +9,13 @@
 				<button type="button" class="tu-btn tu-btn--ghost sr-focusbtn" id="sr-focus" aria-pressed="false" aria-label="Focus mode (full screen)" title="Focus mode: full-screen reading (F)"><svg class="sr-i-expand" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="sr-i-collapse" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 			</div>
 
+			<div class="sr-tools" role="group" aria-label="Text size and view">
+				<span class="sr-sz"><button type="button" class="sr-szb" id="sr-tminus" aria-label="Smaller text ([)" title="Smaller text ([)">A&minus;</button><button type="button" class="sr-szo" id="sr-tsize" aria-live="polite" title="Text size: click for the normal size">100%</button><button type="button" class="sr-szb" id="sr-tplus" aria-label="Bigger text (])" title="Bigger text (])">A+</button></span>
+				<select id="sr-font2" class="tu-select sr-font2" aria-label="Font" title="Font"><option value="sans">Sans-serif</option><option value="serif">Serif</option><option value="mono">Monospace</option><option value="easy">Easy-read</option></select>
+				<button type="button" class="sr-szb sr-slimb" id="sr-slim" aria-pressed="false" title="More room for the text: hide the voice and speed controls (H)">Hide controls</button>
+				<button type="button" class="sr-szb sr-fillb" id="sr-fill" title="Cover the browser window, without the full screen (W)">Fill window</button>
+			</div>
+
 			<div class="sr-stage" id="sr-stage" data-th="light" aria-hidden="true">
 				<div class="sr-guide sr-guide--top"></div>
 				<div class="sr-word" id="sr-word"><span class="sr-pre" id="sr-pre"></span><span class="sr-orp" id="sr-orp"></span><span class="sr-post" id="sr-post"></span></div>
@@ -195,7 +202,10 @@
 						<tr><td><kbd>&uarr;</kbd> <kbd>&darr;</kbd> or <kbd>+</kbd> <kbd>&minus;</kbd></td><td>Faster / slower (words per minute, or voice speed)</td></tr>
 						<tr><td><kbd>R</kbd></td><td>Restart from the beginning</td></tr>
 						<tr><td><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></td><td>Speed read / Read aloud / Read + listen</td></tr>
+						<tr><td><kbd>[</kbd> <kbd>]</kbd></td><td>Smaller / bigger text, also while it plays</td></tr>
 						<tr><td><kbd>F</kbd></td><td>Focus mode (full screen)</td></tr>
+						<tr><td><kbd>W</kbd></td><td>Fill the browser window</td></tr>
+						<tr><td><kbd>H</kbd></td><td>Hide or show the voice and speed controls (full screen or filled window)</td></tr>
 						<tr><td><kbd>Esc</kbd></td><td>Leave focus mode, otherwise pause</td></tr>
 					</tbody>
 				</table>

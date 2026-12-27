@@ -1,5 +1,6 @@
 # speedreader
 
+- **Text size while it reads** (2026-12-26, js_v 6, /edits 56357ceab3e8): the row `.sr-tools` (A-, size, A+, font, Fill window / Hide controls) stays in full screen and Fill window, in all three modes. `sizeStep()` changes `S.tsize` (percent, the text of Read aloud) or `S.size` (the flashed word); `[` and `]` do the same. The voice is not interrupted; `keepCur()` keeps the spoken word in sight. "Hide controls" (`S.slim`, H) gives the text the room of the voice / speed controls. `setFocus(on, fill)`: fill = without the browser's full screen (W). The Browser pane does not speak (hidden page), so playing was tested with a stand-in for `speechSynthesis`.
 - **Speed Reader 2.0** (2026-10-03, `mes.fm/speedreader`, red `#e52503` + its old Grok logos, kept; `/sr` still 308s to it) -- rewritten from the 2016 jQuery/Bootstrap page (the app code has no jQuery /
   Bootstrap; the shared tool shell still loads them for `main.js`). Built by `build_tool_apps.py` from `tool_apps_src/speedreader/` (`lib.js` + `app.js` -> one `js/speedreader.js`, `content.html`, `app.css`); title
   "Speed Reader and Read Aloud" (search index / `aside-recs.json` / the two `tools.html` cards were refreshed for it). `lib.js` (`SRLib`, pure, node-tested by `node tool_apps_src/speedreader-tests.js`, 21 tests) =
