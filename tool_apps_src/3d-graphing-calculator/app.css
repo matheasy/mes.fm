@@ -88,7 +88,7 @@
 		.g3-msg {font-size:0.9em;}
 		.g3-opts {order:4;margin-left:0.3em;}
 		.g3-keys button {min-height:40px;min-width:2.6em;font-size:1em;}
-		.g3-side {padding:0.5em;}
+		.g3-side {padding:0.5em;--sp:0.5em;}
 	}
 	@media print {.g3-side, .g3-toolbar, .g3-hint {display:none !important;}}
 	/* Theatre: nearly the whole window, a taller stage and a slightly wider side panel */
@@ -108,7 +108,7 @@
 	.g3-layout.g3-noside {grid-template-columns:1fr !important;}
 	.g3-layout.g3-noside .g3-side {display:none;}
 
-	/* Width grip on the right edge of the equations list (drag, arrow keys, double-click = normal) + a hide button on it.
+	/* Width grip on the right edge of the equations list (drag, arrow keys, double-click = normal).
 	   One column (graph, then equations) when the content column is narrow, e.g. Standard width beside the sidebar. */
 	.g3-layout {position:relative;}
 	.g3-grip {display:none;}
@@ -120,8 +120,6 @@
 		.g3-grip:hover::before, .g3-grip:focus-visible::before, .g3-grip.is-drag::before {background:var(--accent);}
 		.g3-grip:hover, .g3-grip.is-drag {background:rgba(120,130,150,0.12);}
 		.g3-grip:focus-visible {outline:2px solid var(--accent);outline-offset:1px;}
-		.g3-griphide {position:absolute;left:-4px;top:4px;width:22px;height:26px;padding:0;border:1px solid #cdd4dd;border-radius:6px;background:#fff;color:#334;font-size:15px;line-height:22px;cursor:pointer;}
-		.g3-griphide:hover {background:var(--accent);border-color:var(--accent);color:#fff;}
 	}
 	.g3-layout.g3-noside .g3-grip, .g3-layout.g3-one .g3-grip {display:none !important;}
 	.g3-layout.g3-one {grid-template-columns:1fr !important;}
@@ -130,5 +128,33 @@
 	body.g3-dragw, body.g3-dragw * {cursor:col-resize !important;user-select:none !important;}
 	body.dark-mode #g3 .g3-grip::before {background:#5a6474;}
 	body.dark-mode #g3 .g3-grip:hover::before, body.dark-mode #g3 .g3-grip.is-drag::before {background:var(--accent);}
-	body.dark-mode #g3 .g3-griphide {background:#2a2f38;border-color:#4a5363;color:#e6e9ee;}
-	body.dark-mode #g3 .g3-griphide:hover {background:var(--accent);color:#fff;}
+
+	/* the list's own head (stays in view while the list scrolls): Hide and Move right / left. Hidden: "Show equations" at the list's side of the bar */
+	#g3 .g3-sidehead {position:sticky;top:calc(-1 * var(--sp,0.7em));z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:0.4em;margin:calc(-1 * var(--sp,0.7em)) 0 0.5em;padding:0.45em 0;background:#fff;border-bottom:1px solid #dfe4ea;}
+	#g3 .g3-sidehead b {flex:1 1 auto;color:#1f2733;font-size:1.05em;}
+	#g3 .g3-sidehead button {cursor:pointer;border:1px solid #cfd5dd;background:#fff;color:#1f2733;border-radius:0.4em;min-height:2.2em;padding:0.3em 0.7em;font:inherit;font-size:0.95em;white-space:nowrap;}
+	#g3 .g3-sidehead button span {color:inherit;}
+	#g3 .g3-sidehead #g3-hide {border-color:var(--accent);color:var(--accent);font-weight:700;}
+	#g3 .g3-sidehead button:hover {background:var(--tint);border-color:var(--accent);}
+	#g3 .g3-toolbar .g3-sidebtn {display:none;order:-2;background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;}
+	#g3 .g3-layout.g3-noside .g3-sidebtn {display:inline-block;}
+	#g3 .g3-layout.g3-one #g3-swap {display:none;}
+	html body.dark-mode #g3 .g3-sidehead {background:#1a1a1a;border-color:#454c58;}
+	html body.dark-mode #g3 .g3-sidehead b, html body.dark-mode #g3 .g3-sidehead button {color:#eceff4;}
+	html body.dark-mode #g3 .g3-sidehead button {background:#2d323b;border-color:#4a5363;}
+	html body.dark-mode #g3 .g3-sidehead #g3-hide {border-color:var(--accent);color:var(--accent);}
+	html body.dark-mode #g3 .g3-toolbar .g3-sidebtn {background:var(--accent);border-color:var(--accent);color:#0b1416;}
+	@media (max-width:859px) {body:not(.g3-win) #g3 #g3-swap {display:none;}}
+	@media (max-width:859px) and (min-height:561px), (max-width:859px) and (orientation:portrait) {#g3 #g3-swap {display:none;}}
+	/* the list on the right */
+	@media (min-width:860px) {
+		#g3 .g3-layout.g3-right:not(.g3-one) {grid-template-columns:minmax(0,1fr) var(--g3-sw,27em);}
+		html.page-theatre body:not(.g3-win) #g3 .g3-layout.g3-right:not(.g3-one) {grid-template-columns:minmax(0,1fr) var(--g3-sw,29em);}
+		#g3 .g3-layout.g3-right .g3-grip {left:auto;right:calc(var(--g3-sw,27em) + 0.5em - 7px);}
+		html.page-theatre body:not(.g3-win) #g3 .g3-layout.g3-right .g3-grip {right:calc(var(--g3-sw,29em) + 0.5em - 7px);}
+		body.g3-win #g3 .g3-layout.g3-right .g3-grip {right:calc(var(--g3-sw,27em) + 0.9em - 7px);}
+		#g3 .g3-layout.g3-right .g3-sidebtn {order:9;}
+	}
+	@media (min-width:860px), (orientation:landscape) and (max-height:560px) {#g3 .g3-layout.g3-right:not(.g3-one) .g3-side {order:3;}}
+	@media (max-width:859px) {#g3 #g3-swap {display:none;}}
+	@media (orientation:landscape) and (max-height:560px) {#g3 #g3-swapt {display:none;}}

@@ -715,17 +715,25 @@
 	var layoutEl = document.querySelector('.g3-layout'), sideBefore = false;
 	function setSide(hide, keep) {
 		if (keep) { try { localStorage.setItem('mes-graph3d:noside', hide ? '1' : '0'); } catch (e) {} }
-		layoutEl.classList.toggle('g3-noside', hide); $('g3-sidebtn').setAttribute('aria-pressed', String(hide));
-		$('g3-sidebtn').textContent = hide ? 'Show equations' : 'Hide equations';
+		layoutEl.classList.toggle('g3-noside', hide);
 		setTimeout(function () { setTimeout(function () { resize(); }, 60); }, 40);
 	}
-	$('g3-sidebtn').addEventListener('click', function () { setSide(!layoutEl.classList.contains('g3-noside'), !document.body.classList.contains('g3-win')); });
-	$('g3-griphide').addEventListener('click', function (e) { e.stopPropagation(); setSide(true, !document.body.classList.contains('g3-win')); });
+	/* Hide sits on top of the list, Show at the same side of the bar over the graph */
+	$('g3-sidebtn').addEventListener('click', function () { setSide(false, !document.body.classList.contains('g3-win')); $('g3-hide').focus({ preventScroll: true }); });
+	$('g3-hide').addEventListener('click', function () { setSide(true, !document.body.classList.contains('g3-win')); $('g3-sidebtn').focus({ preventScroll: true }); });
+	function setRight(on, keep) {
+		if (keep) { try { localStorage.setItem('mes-graph3d:right', on ? '1' : '0'); } catch (e) {} }
+		layoutEl.classList.toggle('g3-right', on); $('g3-swapt').textContent = on ? 'Move left' : 'Move right'; $('g3-hidea').textContent = on ? '\u203a' : '\u2039';
+		setTimeout(function () { setTimeout(function () { resize(); }, 60); }, 40);
+	}
+	$('g3-swap').addEventListener('click', function () { setRight(!layoutEl.classList.contains('g3-right'), true); });
+	try { if (localStorage.getItem('mes-graph3d:right') === '1') setRight(true); } catch (e) {}
 	try { if (localStorage.getItem('mes-graph3d:noside') === '1') setSide(true); } catch (e) {}
 	/* width grip: --g3-sw on the layout, in em of the layout's font size, saved as mes-graph3d:sw */
 	(function () {
 		var grip = $('g3-grip'), KEY = 'mes-graph3d:sw';
 		function em() { return parseFloat(getComputedStyle(layoutEl).fontSize) || 16; }
+		function dir() { return layoutEl.classList.contains('g3-right') ? -1 : 1; }   // on the right the list grows to the left
 		function maxEm() { return Math.max(16, Math.min(48, (layoutEl.clientWidth - 340) / em())); }
 		function apply(v, save) {
 			if (v == null) layoutEl.style.removeProperty('--g3-sw');
@@ -742,13 +750,13 @@
 			e.preventDefault(); grip.setPointerCapture(e.pointerId);
 			drag = { x: e.clientX, w: cur() }; grip.classList.add('is-drag'); document.body.classList.add('g3-dragw');
 		});
-		grip.addEventListener('pointermove', function (e) { if (drag) apply(drag.w + (e.clientX - drag.x) / em()); });
+		grip.addEventListener('pointermove', function (e) { if (drag) apply(drag.w + dir() * (e.clientX - drag.x) / em()); });
 		function end() { if (!drag) return; drag = null; grip.classList.remove('is-drag'); document.body.classList.remove('g3-dragw'); apply(cur(), true); }
 		grip.addEventListener('pointerup', end); grip.addEventListener('pointercancel', end);
 		grip.addEventListener('dblclick', function (e) { if (e.target === grip) apply(null, true); });
 		grip.addEventListener('keydown', function (e) {
 			var st = e.shiftKey ? 4 : 1;
-			if (e.key === 'ArrowLeft') apply(cur() - st, true); else if (e.key === 'ArrowRight') apply(cur() + st, true);
+			if (e.key === 'ArrowLeft') apply(cur() - dir() * st, true); else if (e.key === 'ArrowRight') apply(cur() + dir() * st, true);
 			else if (e.key === 'Home') apply(16, true); else if (e.key === 'End') apply(48, true);
 			else if (e.key === 'Enter') apply(null, true); else return;
 			e.preventDefault();

@@ -2,8 +2,13 @@
 <!-- MT-FAMILY --><style>.mt-fam{display:flex;flex-wrap:wrap;gap:0.4em;align-items:center;margin:0 0 0.9em;font-size:0.95em}.mt-fam b{font-weight:700;margin-right:0.2em}#main-content .mt-fam a{color:var(--accent,#2160d0);display:inline-block;padding:0.3em 0.85em;border:2px solid var(--accent,#2160d0);border-radius:2em;color:var(--accent,#2160d0);text-decoration:none;font-weight:600;line-height:1.2}#main-content .mt-fam a:hover{background:var(--accent,#2160d0);color:#fff}body.dark-mode #main-content .mt-fam a{color:#9dbcff;border-color:#5f86d8}body.dark-mode #main-content .mt-fam a:hover{background:#9dbcff;color:#101a2c}</style><nav class="mt-fam" aria-label="Related math tools"><b>Math tools:</b><a href="/calculator">Calculator</a><a href="/cas-calculator">CAS</a><a href="/derivative-calculator">Derivative</a><a href="/integral-calculator">Integral</a><a href="/3d-graphing-calculator">3D</a></nav><!-- /MT-FAMILY -->
 	<div class="tu gc" id="gc">
 		<div class="gc-layout">
-			<div class="gc-grip" id="gc-grip" role="separator" aria-orientation="vertical" tabindex="0" title="Drag to change the width of the equations list (double-click: normal width)" aria-label="Equations list width"><button type="button" class="gc-griphide" id="gc-griphide" title="Hide the equations list" aria-label="Hide the equations list">‹</button></div>
+			<div class="gc-grip" id="gc-grip" role="separator" aria-orientation="vertical" tabindex="0" title="Drag to change the width of the equations list (double-click: normal width)" aria-label="Equations list width"></div>
 			<div class="gc-side" id="gc-side">
+				<div class="gc-sidehead">
+					<b>Equations</b>
+					<button type="button" id="gc-swap" title="Put the equations on the other side of the graph"><span aria-hidden="true">&#8644;</span> <span id="gc-swapt">Move right</span></button>
+					<button type="button" id="gc-hide" title="Hide the equations: the graph gets the whole width"><span aria-hidden="true" id="gc-hidea">&#8249;</span> Hide</button>
+				</div>
 				<div class="gc-side-top">
 					<button type="button" class="tu-btn tu-btn--primary" id="gc-add">+ Add</button>
 					<select id="gc-examples" class="tu-select" aria-label="Load an example"></select>
@@ -20,6 +25,7 @@
 			</div>
 			<div class="gc-main">
 				<div class="gc-toolbar" role="toolbar" aria-label="Graph controls">
+					<button type="button" id="gc-sidebtn" class="gc-sidebtn" title="Show the equations list again">&#9776; Show equations</button>
 					<button type="button" id="gc-zin" title="Zoom in" aria-label="Zoom in">+</button>
 					<button type="button" id="gc-zout" title="Zoom out" aria-label="Zoom out">&minus;</button>
 					<button type="button" id="gc-home" title="Reset the view" aria-label="Reset view">&#8962;</button>
@@ -32,7 +38,6 @@
 					<button type="button" id="gc-mine" title="Save this graph or open a saved one" aria-expanded="false">My graphs</button>
 					<button type="button" id="gc-png" title="See the picture first, then download, copy or share it" aria-expanded="false">Picture</button>
 					<button type="button" id="gc-link" class="gc-share" title="A short link to this graph" aria-expanded="false">Share link</button>
-					<button type="button" id="gc-sidebtn" class="gc-sidebtn" title="Hide or show the equations list so the graph gets the whole width" aria-pressed="false">Hide equations</button>
 					<button type="button" id="gc-win" class="gc-win" title="Fill the browser window (Esc to leave)" aria-pressed="false">Fill window</button>
 					<button type="button" id="gc-full" title="Full screen" aria-label="Full screen">&#x26F6;</button>
 				</div>

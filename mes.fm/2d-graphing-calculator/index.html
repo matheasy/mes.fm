@@ -314,7 +314,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	@media (min-width:860px) {.gc-side {order:1;max-height:calc(var(--gc-h) + 3.2em);overflow-y:auto;} .gc-main {order:2;}}
 	.gc-side-top {display:flex;gap:0.4em;align-items:center;margin-bottom:0.6em;}
 	.gc-side-top .tu-select {flex:1 1 auto;min-width:0;padding:0.4em 0.5em;font-size:0.9em;}
-	.gc-side-top .tu-btn {padding:0.45em 0.7em;}
+	.gc-side-top .tu-btn {padding:0.45em 0.7em;white-space:nowrap;}
 	.gc-row {display:flex;gap:0.4em;align-items:flex-start;padding:0.35em 0.2em;border-radius:0.4em;border-left:3px solid transparent;}
 	.gc-row.is-active {background:#e3ecfb;border-left-color:var(--accent);}
 	.gc-color {width:1.7em;height:1.7em;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;flex:0 0 auto;margin-top:0.25em;}
@@ -375,7 +375,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 		.gc-msg {font-size:0.9em;}
 		.gc-opts {margin-left:auto;} .gc-opts ~ .gc-eye {margin-left:0;}
 		.gc-keys button {min-height:40px;min-width:2.6em;font-size:1em;}
-		.gc-side {padding:0.5em;}
+		.gc-side {padding:0.5em;--sp:0.5em;}
 	}
 	@media print {.gc-side, .gc-toolbar, .gc-hint {display:none !important;}}
 	/* Theatre: nearly the whole window, a taller stage and a slightly wider side panel */
@@ -395,7 +395,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 		body.gc-win .gc-main {order:2;flex:1 1 0;min-width:0;}
 	}
 	@media (orientation:landscape) and (max-height:560px) {
-		body.gc-win .gc-side {flex-basis:min(17em,38vw);padding:0.4em;} body.gc-win .gc-toolbar {flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;} body.gc-win .gc-toolbar button {flex:0 0 auto;} body.gc-win .gc-sp {flex:0 0 0;}
+		body.gc-win .gc-side {flex-basis:min(17em,38vw);padding:0.4em;--sp:0.4em;} body.gc-win .gc-toolbar {flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;} body.gc-win .gc-toolbar button {flex:0 0 auto;} body.gc-win .gc-sp {flex:0 0 0;}
 	}
 	@media (max-width:640px) {body.gc-win .gc-toolbar {flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;} body.gc-win .gc-toolbar button {flex:0 0 auto;min-height:40px;} body.gc-win .gc-sp {display:none;} body.gc-win #gc-win {order:-1;}}
 	body.dark-mode.gc-win #gc .gc-layout {background:#1a1a1a;}
@@ -405,7 +405,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	.gc-layout.gc-noside {grid-template-columns:1fr !important;}
 	.gc-layout.gc-noside .gc-side {display:none;}
 
-	/* Width grip on the right edge of the equations list (drag, arrow keys, double-click = normal) + a hide button on it.
+	/* Width grip on the right edge of the equations list (drag, arrow keys, double-click = normal).
 	   One column (graph, then equations) when the content column is narrow, e.g. Standard width beside the sidebar. */
 	.gc-layout {position:relative;}
 	.gc-grip {display:none;}
@@ -417,8 +417,6 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 		.gc-grip:hover::before, .gc-grip:focus-visible::before, .gc-grip.is-drag::before {background:var(--accent);}
 		.gc-grip:hover, .gc-grip.is-drag {background:rgba(120,130,150,0.12);}
 		.gc-grip:focus-visible {outline:2px solid var(--accent);outline-offset:1px;}
-		.gc-griphide {position:absolute;left:-4px;top:4px;width:22px;height:26px;padding:0;border:1px solid #cdd4dd;border-radius:6px;background:#fff;color:#334;font-size:15px;line-height:22px;cursor:pointer;}
-		.gc-griphide:hover {background:var(--accent);border-color:var(--accent);color:#fff;}
 	}
 	.gc-layout.gc-noside .gc-grip, .gc-layout.gc-one .gc-grip {display:none !important;}
 	.gc-layout.gc-one {grid-template-columns:1fr !important;}
@@ -427,8 +425,6 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	body.gc-dragw, body.gc-dragw * {cursor:col-resize !important;user-select:none !important;}
 	body.dark-mode #gc .gc-grip::before {background:#5a6474;}
 	body.dark-mode #gc .gc-grip:hover::before, body.dark-mode #gc .gc-grip.is-drag::before {background:var(--accent);}
-	body.dark-mode #gc .gc-griphide {background:#2a2f38;border-color:#4a5363;color:#e6e9ee;}
-	body.dark-mode #gc .gc-griphide:hover {background:var(--accent);color:#fff;}
 
 	/* panels (Format, My graphs, Picture, Share): over the graph, inside what fills the window */
 	#gc {--pb:#fff;--pi:#1f2733;--pm:#5b6472;--pl:#cfd5dd;--ps:#f1f3f7;}
@@ -482,7 +478,37 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 		#gc .gc-seg button, #gc .gc-looks button {min-height:40px;}
 	}
 	@media (orientation:landscape) and (max-height:560px) {#gc .gc-panel:not(.gc-p-png) {top:3em;max-height:calc(100% - 3.4em);} #gc .gc-p-png {width:min(46em,96vw);} #gc .gc-prev img {max-height:60vh;}}
-	@media (max-width:640px), (orientation:landscape) and (max-height:560px) {body.gc-win #gc .gc-toolbar button {order:2;} body.gc-win #gc .gc-toolbar #gc-win {order:-1;} body.gc-win #gc .gc-toolbar .gc-share {order:0;} body.gc-win #gc .gc-toolbar :is(#gc-fmt,#gc-png,#gc-mine,#gc-sidebtn) {order:1;}}
+	@media (max-width:640px), (orientation:landscape) and (max-height:560px) {body.gc-win #gc .gc-toolbar button {order:2;} body.gc-win #gc .gc-toolbar #gc-win {order:-1;} body.gc-win #gc .gc-toolbar .gc-share {order:0;} body.gc-win #gc .gc-toolbar :is(#gc-fmt,#gc-png,#gc-mine) {order:1;}}
+
+	/* the list's own head (stays in view while the list scrolls): Hide and Move right / left. Hidden: "Show equations" at the list's side of the bar */
+	#gc .gc-sidehead {position:sticky;top:calc(-1 * var(--sp,0.7em));z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:0.4em;margin:calc(-1 * var(--sp,0.7em)) 0 0.5em;padding:0.45em 0;background:#fff;border-bottom:1px solid #dfe4ea;}
+	#gc .gc-sidehead b {flex:1 1 auto;color:#1f2733;font-size:1.05em;}
+	#gc .gc-sidehead button {cursor:pointer;border:1px solid #cfd5dd;background:#fff;color:#1f2733;border-radius:0.4em;min-height:2.2em;padding:0.3em 0.7em;font:inherit;font-size:0.95em;white-space:nowrap;}
+	#gc .gc-sidehead button span {color:inherit;}
+	#gc .gc-sidehead #gc-hide {border-color:var(--accent);color:var(--accent);font-weight:700;}
+	#gc .gc-sidehead button:hover {background:#e3ecfb;border-color:var(--accent);}
+	#gc .gc-toolbar .gc-sidebtn {display:none;order:-2;background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;}
+	#gc .gc-layout.gc-noside .gc-sidebtn {display:inline-block;}
+	#gc .gc-layout.gc-one #gc-swap {display:none;}
+	html body.dark-mode #gc .gc-sidehead {background:#1a1a1a;border-color:#454c58;}
+	html body.dark-mode #gc .gc-sidehead b, html body.dark-mode #gc .gc-sidehead button {color:#eceff4;}
+	html body.dark-mode #gc .gc-sidehead button {background:#2d323b;border-color:#4a5363;}
+	html body.dark-mode #gc .gc-sidehead #gc-hide {border-color:var(--accent);color:var(--accent);}
+	html body.dark-mode #gc .gc-toolbar .gc-sidebtn {background:var(--accent);border-color:var(--accent);color:#0b1416;}
+	@media (max-width:859px) {body:not(.gc-win) #gc #gc-swap {display:none;}}
+	@media (max-width:859px) and (min-height:561px), (max-width:859px) and (orientation:portrait) {#gc #gc-swap {display:none;}}
+	/* the list on the right */
+	@media (min-width:860px) {
+		#gc .gc-layout.gc-right:not(.gc-one) {grid-template-columns:minmax(0,1fr) var(--gc-sw,27em);}
+		html.page-theatre body:not(.gc-win) #gc .gc-layout.gc-right:not(.gc-one) {grid-template-columns:minmax(0,1fr) var(--gc-sw,29em);}
+		#gc .gc-layout.gc-right .gc-grip {left:auto;right:calc(var(--gc-sw,27em) + 0.5em - 7px);}
+		html.page-theatre body:not(.gc-win) #gc .gc-layout.gc-right .gc-grip {right:calc(var(--gc-sw,29em) + 0.5em - 7px);}
+		body.gc-win #gc .gc-layout.gc-right .gc-grip {right:calc(var(--gc-sw,27em) + 0.9em - 7px);}
+		#gc .gc-layout.gc-right .gc-sidebtn {order:9;}
+	}
+	@media (min-width:860px), (orientation:landscape) and (max-height:560px) {#gc .gc-layout.gc-right:not(.gc-one) .gc-side {order:3;}}
+	@media (max-width:640px), (orientation:landscape) and (max-height:560px) {body.gc-win #gc .gc-toolbar #gc-sidebtn {order:-2;flex:0 0 auto;}}
+	@media (orientation:landscape) and (max-height:560px) {#gc #gc-swapt {display:none;}}
 
 
 	@media print {
@@ -633,9 +659,12 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .mc-link--soon:hover{border-color:#28323e;background:#17191c}
 	body.dark-mode .gc-grip::before{background:#383d42}
 	body.dark-mode .gc-grip:hover,body.dark-mode .gc-grip.is-drag{background:rgba(71,78,92,0.12)}
-	body.dark-mode .gc-griphide{border:1px solid #2e3844;background:#1a1a1a;color:#bfbfc8}
 	body.dark-mode #gc .gc-prev.is-clear img{background:repeating-conic-gradient(#363636 0 25%,#1a1a1a 0 50%) 0 0/18px 18px}
 	body.dark-mode #gc .gc-done.is-ok{color:#76e59f}
+	body.dark-mode #gc .gc-sidehead{background:#1a1a1a;border-bottom:1px solid #28323e}
+	body.dark-mode #gc .gc-sidehead b{color:#d1d5db}
+	body.dark-mode #gc .gc-sidehead button{border:1px solid #2f3742;background:#1a1a1a;color:#d1d5db}
+	body.dark-mode #gc .gc-sidehead button:hover{background:#151d2a}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
@@ -842,8 +871,13 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 <!-- MT-FAMILY --><style>.mt-fam{display:flex;flex-wrap:wrap;gap:0.4em;align-items:center;margin:0 0 0.9em;font-size:0.95em}.mt-fam b{font-weight:700;margin-right:0.2em}#main-content .mt-fam a{color:var(--accent,#2160d0);display:inline-block;padding:0.3em 0.85em;border:2px solid var(--accent,#2160d0);border-radius:2em;color:var(--accent,#2160d0);text-decoration:none;font-weight:600;line-height:1.2}#main-content .mt-fam a:hover{background:var(--accent,#2160d0);color:#fff}body.dark-mode #main-content .mt-fam a{color:#9dbcff;border-color:#5f86d8}body.dark-mode #main-content .mt-fam a:hover{background:#9dbcff;color:#101a2c}</style><nav class="mt-fam" aria-label="Related math tools"><b>Math tools:</b><a href="/calculator">Calculator</a><a href="/cas-calculator">CAS</a><a href="/derivative-calculator">Derivative</a><a href="/integral-calculator">Integral</a><a href="/3d-graphing-calculator">3D</a></nav><!-- /MT-FAMILY -->
 	<div class="tu gc" id="gc">
 		<div class="gc-layout">
-			<div class="gc-grip" id="gc-grip" role="separator" aria-orientation="vertical" tabindex="0" title="Drag to change the width of the equations list (double-click: normal width)" aria-label="Equations list width"><button type="button" class="gc-griphide" id="gc-griphide" title="Hide the equations list" aria-label="Hide the equations list">‹</button></div>
+			<div class="gc-grip" id="gc-grip" role="separator" aria-orientation="vertical" tabindex="0" title="Drag to change the width of the equations list (double-click: normal width)" aria-label="Equations list width"></div>
 			<div class="gc-side" id="gc-side">
+				<div class="gc-sidehead">
+					<b>Equations</b>
+					<button type="button" id="gc-swap" title="Put the equations on the other side of the graph"><span aria-hidden="true">&#8644;</span> <span id="gc-swapt">Move right</span></button>
+					<button type="button" id="gc-hide" title="Hide the equations: the graph gets the whole width"><span aria-hidden="true" id="gc-hidea">&#8249;</span> Hide</button>
+				</div>
 				<div class="gc-side-top">
 					<button type="button" class="tu-btn tu-btn--primary" id="gc-add">+ Add</button>
 					<select id="gc-examples" class="tu-select" aria-label="Load an example"></select>
@@ -860,6 +894,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			</div>
 			<div class="gc-main">
 				<div class="gc-toolbar" role="toolbar" aria-label="Graph controls">
+					<button type="button" id="gc-sidebtn" class="gc-sidebtn" title="Show the equations list again">&#9776; Show equations</button>
 					<button type="button" id="gc-zin" title="Zoom in" aria-label="Zoom in">+</button>
 					<button type="button" id="gc-zout" title="Zoom out" aria-label="Zoom out">&minus;</button>
 					<button type="button" id="gc-home" title="Reset the view" aria-label="Reset view">&#8962;</button>
@@ -872,7 +907,6 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<button type="button" id="gc-mine" title="Save this graph or open a saved one" aria-expanded="false">My graphs</button>
 					<button type="button" id="gc-png" title="See the picture first, then download, copy or share it" aria-expanded="false">Picture</button>
 					<button type="button" id="gc-link" class="gc-share" title="A short link to this graph" aria-expanded="false">Share link</button>
-					<button type="button" id="gc-sidebtn" class="gc-sidebtn" title="Hide or show the equations list so the graph gets the whole width" aria-pressed="false">Hide equations</button>
 					<button type="button" id="gc-win" class="gc-win" title="Fill the browser window (Esc to leave)" aria-pressed="false">Fill window</button>
 					<button type="button" id="gc-full" title="Full screen" aria-label="Full screen">&#x26F6;</button>
 				</div>
@@ -1002,7 +1036,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/mes-ask.js?v=1" defer></script><script src="/2d-graphing-calculator/js/2d-graphing-calculator.js?v=4" defer></script>
+	<script src="/main_js/mes-ask.js?v=1" defer></script><script src="/2d-graphing-calculator/js/2d-graphing-calculator.js?v=5" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

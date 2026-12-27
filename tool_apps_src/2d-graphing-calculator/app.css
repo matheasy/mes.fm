@@ -5,7 +5,7 @@
 	@media (min-width:860px) {.gc-side {order:1;max-height:calc(var(--gc-h) + 3.2em);overflow-y:auto;} .gc-main {order:2;}}
 	.gc-side-top {display:flex;gap:0.4em;align-items:center;margin-bottom:0.6em;}
 	.gc-side-top .tu-select {flex:1 1 auto;min-width:0;padding:0.4em 0.5em;font-size:0.9em;}
-	.gc-side-top .tu-btn {padding:0.45em 0.7em;}
+	.gc-side-top .tu-btn {padding:0.45em 0.7em;white-space:nowrap;}
 	.gc-row {display:flex;gap:0.4em;align-items:flex-start;padding:0.35em 0.2em;border-radius:0.4em;border-left:3px solid transparent;}
 	.gc-row.is-active {background:var(--tint);border-left-color:var(--accent);}
 	.gc-color {width:1.7em;height:1.7em;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;flex:0 0 auto;margin-top:0.25em;}
@@ -66,7 +66,7 @@
 		.gc-msg {font-size:0.9em;}
 		.gc-opts {margin-left:auto;} .gc-opts ~ .gc-eye {margin-left:0;}
 		.gc-keys button {min-height:40px;min-width:2.6em;font-size:1em;}
-		.gc-side {padding:0.5em;}
+		.gc-side {padding:0.5em;--sp:0.5em;}
 	}
 	@media print {.gc-side, .gc-toolbar, .gc-hint {display:none !important;}}
 	/* Theatre: nearly the whole window, a taller stage and a slightly wider side panel */
@@ -86,7 +86,7 @@
 		body.gc-win .gc-main {order:2;flex:1 1 0;min-width:0;}
 	}
 	@media (orientation:landscape) and (max-height:560px) {
-		body.gc-win .gc-side {flex-basis:min(17em,38vw);padding:0.4em;} body.gc-win .gc-toolbar {flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;} body.gc-win .gc-toolbar button {flex:0 0 auto;} body.gc-win .gc-sp {flex:0 0 0;}
+		body.gc-win .gc-side {flex-basis:min(17em,38vw);padding:0.4em;--sp:0.4em;} body.gc-win .gc-toolbar {flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;} body.gc-win .gc-toolbar button {flex:0 0 auto;} body.gc-win .gc-sp {flex:0 0 0;}
 	}
 	@media (max-width:640px) {body.gc-win .gc-toolbar {flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;} body.gc-win .gc-toolbar button {flex:0 0 auto;min-height:40px;} body.gc-win .gc-sp {display:none;} body.gc-win #gc-win {order:-1;}}
 	body.dark-mode.gc-win #gc .gc-layout {background:#1a1a1a;}
@@ -96,7 +96,7 @@
 	.gc-layout.gc-noside {grid-template-columns:1fr !important;}
 	.gc-layout.gc-noside .gc-side {display:none;}
 
-	/* Width grip on the right edge of the equations list (drag, arrow keys, double-click = normal) + a hide button on it.
+	/* Width grip on the right edge of the equations list (drag, arrow keys, double-click = normal).
 	   One column (graph, then equations) when the content column is narrow, e.g. Standard width beside the sidebar. */
 	.gc-layout {position:relative;}
 	.gc-grip {display:none;}
@@ -108,8 +108,6 @@
 		.gc-grip:hover::before, .gc-grip:focus-visible::before, .gc-grip.is-drag::before {background:var(--accent);}
 		.gc-grip:hover, .gc-grip.is-drag {background:rgba(120,130,150,0.12);}
 		.gc-grip:focus-visible {outline:2px solid var(--accent);outline-offset:1px;}
-		.gc-griphide {position:absolute;left:-4px;top:4px;width:22px;height:26px;padding:0;border:1px solid #cdd4dd;border-radius:6px;background:#fff;color:#334;font-size:15px;line-height:22px;cursor:pointer;}
-		.gc-griphide:hover {background:var(--accent);border-color:var(--accent);color:#fff;}
 	}
 	.gc-layout.gc-noside .gc-grip, .gc-layout.gc-one .gc-grip {display:none !important;}
 	.gc-layout.gc-one {grid-template-columns:1fr !important;}
@@ -118,8 +116,6 @@
 	body.gc-dragw, body.gc-dragw * {cursor:col-resize !important;user-select:none !important;}
 	body.dark-mode #gc .gc-grip::before {background:#5a6474;}
 	body.dark-mode #gc .gc-grip:hover::before, body.dark-mode #gc .gc-grip.is-drag::before {background:var(--accent);}
-	body.dark-mode #gc .gc-griphide {background:#2a2f38;border-color:#4a5363;color:#e6e9ee;}
-	body.dark-mode #gc .gc-griphide:hover {background:var(--accent);color:#fff;}
 
 	/* panels (Format, My graphs, Picture, Share): over the graph, inside what fills the window */
 	#gc {--pb:#fff;--pi:#1f2733;--pm:#5b6472;--pl:#cfd5dd;--ps:#f1f3f7;}
@@ -173,4 +169,34 @@
 		#gc .gc-seg button, #gc .gc-looks button {min-height:40px;}
 	}
 	@media (orientation:landscape) and (max-height:560px) {#gc .gc-panel:not(.gc-p-png) {top:3em;max-height:calc(100% - 3.4em);} #gc .gc-p-png {width:min(46em,96vw);} #gc .gc-prev img {max-height:60vh;}}
-	@media (max-width:640px), (orientation:landscape) and (max-height:560px) {body.gc-win #gc .gc-toolbar button {order:2;} body.gc-win #gc .gc-toolbar #gc-win {order:-1;} body.gc-win #gc .gc-toolbar .gc-share {order:0;} body.gc-win #gc .gc-toolbar :is(#gc-fmt,#gc-png,#gc-mine,#gc-sidebtn) {order:1;}}
+	@media (max-width:640px), (orientation:landscape) and (max-height:560px) {body.gc-win #gc .gc-toolbar button {order:2;} body.gc-win #gc .gc-toolbar #gc-win {order:-1;} body.gc-win #gc .gc-toolbar .gc-share {order:0;} body.gc-win #gc .gc-toolbar :is(#gc-fmt,#gc-png,#gc-mine) {order:1;}}
+
+	/* the list's own head (stays in view while the list scrolls): Hide and Move right / left. Hidden: "Show equations" at the list's side of the bar */
+	#gc .gc-sidehead {position:sticky;top:calc(-1 * var(--sp,0.7em));z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:0.4em;margin:calc(-1 * var(--sp,0.7em)) 0 0.5em;padding:0.45em 0;background:#fff;border-bottom:1px solid #dfe4ea;}
+	#gc .gc-sidehead b {flex:1 1 auto;color:#1f2733;font-size:1.05em;}
+	#gc .gc-sidehead button {cursor:pointer;border:1px solid #cfd5dd;background:#fff;color:#1f2733;border-radius:0.4em;min-height:2.2em;padding:0.3em 0.7em;font:inherit;font-size:0.95em;white-space:nowrap;}
+	#gc .gc-sidehead button span {color:inherit;}
+	#gc .gc-sidehead #gc-hide {border-color:var(--accent);color:var(--accent);font-weight:700;}
+	#gc .gc-sidehead button:hover {background:var(--tint);border-color:var(--accent);}
+	#gc .gc-toolbar .gc-sidebtn {display:none;order:-2;background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;}
+	#gc .gc-layout.gc-noside .gc-sidebtn {display:inline-block;}
+	#gc .gc-layout.gc-one #gc-swap {display:none;}
+	html body.dark-mode #gc .gc-sidehead {background:#1a1a1a;border-color:#454c58;}
+	html body.dark-mode #gc .gc-sidehead b, html body.dark-mode #gc .gc-sidehead button {color:#eceff4;}
+	html body.dark-mode #gc .gc-sidehead button {background:#2d323b;border-color:#4a5363;}
+	html body.dark-mode #gc .gc-sidehead #gc-hide {border-color:var(--accent);color:var(--accent);}
+	html body.dark-mode #gc .gc-toolbar .gc-sidebtn {background:var(--accent);border-color:var(--accent);color:#0b1416;}
+	@media (max-width:859px) {body:not(.gc-win) #gc #gc-swap {display:none;}}
+	@media (max-width:859px) and (min-height:561px), (max-width:859px) and (orientation:portrait) {#gc #gc-swap {display:none;}}
+	/* the list on the right */
+	@media (min-width:860px) {
+		#gc .gc-layout.gc-right:not(.gc-one) {grid-template-columns:minmax(0,1fr) var(--gc-sw,27em);}
+		html.page-theatre body:not(.gc-win) #gc .gc-layout.gc-right:not(.gc-one) {grid-template-columns:minmax(0,1fr) var(--gc-sw,29em);}
+		#gc .gc-layout.gc-right .gc-grip {left:auto;right:calc(var(--gc-sw,27em) + 0.5em - 7px);}
+		html.page-theatre body:not(.gc-win) #gc .gc-layout.gc-right .gc-grip {right:calc(var(--gc-sw,29em) + 0.5em - 7px);}
+		body.gc-win #gc .gc-layout.gc-right .gc-grip {right:calc(var(--gc-sw,27em) + 0.9em - 7px);}
+		#gc .gc-layout.gc-right .gc-sidebtn {order:9;}
+	}
+	@media (min-width:860px), (orientation:landscape) and (max-height:560px) {#gc .gc-layout.gc-right:not(.gc-one) .gc-side {order:3;}}
+	@media (max-width:640px), (orientation:landscape) and (max-height:560px) {body.gc-win #gc .gc-toolbar #gc-sidebtn {order:-2;flex:0 0 auto;}}
+	@media (orientation:landscape) and (max-height:560px) {#gc #gc-swapt {display:none;}}
