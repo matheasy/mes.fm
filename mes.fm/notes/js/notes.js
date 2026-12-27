@@ -4051,11 +4051,13 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		var tool = spaceHand || e.button === 1 ? "hand" : devTool(e.pointerType);
 		/* the pen's side (barrel) button held while the pen touches = lasso; the next plain pen touch outside the selection goes back to
 		   the tool it had. A right-drag with the mouse on the page does the same. */
+		var offSel = false;   // this touch only lets go of what the lasso picked, unless a line follows: a tap leaves no dot and no text box
 		var barrel = !isEraserEnd(e) && ((e.pointerType === "pen" && (e.button === 2 || (e.buttons & 2))) || (e.pointerType === "mouse" && e.button === 2 && !e.target.closest(".nt-blk")));
 		if (barrel) { if (ui.tool !== "lasso") { var bp = { tool: ui.tool === "hand" ? "type" : ui.tool, pen: ui.pen }; setTool("lasso"); barrelPrev = bp; } tool = "lasso"; }
 		else if (barrelPrev && ui.tool === "lasso" && (e.pointerType === "pen" || e.pointerType === "mouse") && e.button === 0) {
 			var p0 = toPage(e);
-			if (!(sel && (selHandle(p0) || inSelBox(p0)))) { var back = barrelPrev; setTool(back.tool, back.pen); tool = back.tool; }
+			if (!(sel && (selHandle(p0) || inSelBox(p0)))) { var back = barrelPrev; offSel = !!sel; setTool(back.tool, back.pen); tool = devTool(e.pointerType);
+				if (offSel && tool === "type" && e.pointerType === "mouse") { e.preventDefault(); return; } }
 		}
 		/* a pen touching the page in Type / Hand mode writes (like OneNote); Esc goes back to Type. Not on a box's bar, handles or buttons. */
 		/* the text box being typed in is left to the pen too, so a tap there puts the cursor in the text; a picture in it is written on */
@@ -4088,7 +4090,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		if (tool === "eraser") { snap(); live = { tool: "eraser", id: e.pointerId, pen: isPen, hit: 0 }; eraseAt(p); return; }
 		if (tool === "lasso") { sel = null; paintSel(); live = { tool: "lasso", id: e.pointerId, pen: isPen || barrel, p: [p.x, p.y], rb: barrel }; return; }
 		var pen = curPen(), pr0 = isPen ? Math.max(0.2, e.pressure || 0.5) : 0.5;
-		live = { tool: tool, id: e.pointerId, pen: isPen, f: { x: p.x, y: p.y, pr: pr0 }, raw: null, s: { id: N.uid(), k: tool === "laser" ? "laser" : pen.k, c: tool === "laser" ? "#ff3030" : pen.c, s: tool === "laser" ? 4 : pen.s, p: [p.x, p.y, pr0] } };
+		live = { tool: tool, id: e.pointerId, pen: isPen, off: offSel, x0: e.clientX, y0: e.clientY, f: { x: p.x, y: p.y, pr: pr0 }, raw: null, s: { id: N.uid(), k: tool === "laser" ? "laser" : pen.k, c: tool === "laser" ? "#ff3030" : pen.c, s: tool === "laser" ? 4 : pen.s, p: [p.x, p.y, pr0] } };
 		sizeCanvases(); drawLive(); showCursor(e, true);
 	});
 	pg.addEventListener("pointermove", function (e) {
@@ -4147,6 +4149,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		if (l.tool === "move") { if (!l.moved) dropSnap(); else touchPage(true); placeSelbar(); return; }
 		if (l.tool === "scale" || l.tool === "turn") { if (l.tool === "turn") drawInkNow(); if (!l.moved) dropSnap(); else { layout(); drawInkNow(); touchPage(true); } placeSelbar(); return; }
 		if (l.tool === "lasso") { drawLive(); var pick = N.lassoPick(page, l.p, heights()); sel = pick.ink.length || pick.blocks.length ? pick : null; paintSel(); return; }
+		if (l.off && Math.hypot(e.clientX - l.x0, e.clientY - l.y0) < 5 && N.strokeBox(l.s).w * ui.z < 14 + l.s.s * ui.z && N.strokeBox(l.s).h * ui.z < 14 + l.s.s * ui.z) { drawLive(); return; }
 		if (l.tool === "laser") { l.s.t = now(); laser.push(l.s); drawLive(); fadeLaser(); return; }
 		snap();
 		var s = l.s;

@@ -1,5 +1,6 @@
 # notes
 
+- **Letting go of a lasso leaves no dot** (2026-12-27, js_v 49): after a lasso with the pen button / right-drag the next touch goes back to the pen (`barrelPrev`); it now asks `devTool` (a mouse that types must not draw) and, when something was picked, a touch that does not move (`live.off`) writes nothing.
 - **Pictures: editing stays editable, pen eraser in the editor, Photo Editor** (2026-12-27, js_v 47, `photo-prep.js?v=3`):
   - "Use this picture" keeps the untouched original (`okey`) and the edits (`ekey`, a JSON blob from `MESPhotoPrep`'s `state`) beside the picture shown (`key`); inside a text `data-okey` / `data-ekey`. A new reference to a stored file must go into `N.normPage`, `N.blobKeys` and `sanitize`, or it is lost on load / in the notes file. Reset + Use gives the original key back. The notes file therefore also holds what a Cover box hides; Save / Copy picture do not.
   - `N.normPage` keeps only listed fields: `b.r` (turned boxes) was missing there until now.
