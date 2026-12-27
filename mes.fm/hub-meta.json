@@ -431,6 +431,11 @@
 "updated":"2026-11-19",
 "type":"Calculator"
 },
+"/eye-test":{
+"added":"2026-12-26",
+"updated":"2026-12-26",
+"type":"Simulation"
+},
 "/faster-than-light-shadow-simulator":{
 "added":"2026-10-10",
 "updated":"2026-12-24",

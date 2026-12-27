@@ -2140,6 +2140,14 @@ APPS = {
                 brand=dict(slug="birthday-personality", title="MES Birthday Personality", tag="A character sketch for every day of the year."), tab=1,
                 lib_from=["birthday-personality"], nav_extra=BPA_NAV_INFO, menu_extra=BPA_NAV_MENU, js_v="2"),
     # MES Random Generators (2026-12-25, /edits a2520caf7b99): 29 generators on one engine (lib.js MESRG, data.js word lists); the random numbers = random/lib.js (MESRand)
+    # Eye test (2026-12-26, /edits 6ef63c133312): lib.js = MESEye (sizes, staircase, contrast, colour plates), tests tool_apps_src/eye-test-tests.js, notes claude-notes/eye-test.md
+    "eye-test": dict(title="MES Eye Test", page_title="Free Eye Test at Home: 20/20 Vision, Each Eye, Near and Far",
+                tag="Which eye sees better? Find out.", accent="#0c6b78", dark="#084d57", tint="#dff2f4",
+                desc="Free eye test for each eye on its own: 20/20 sharpness far and near with letters in their real size (set with a bank card), reading, astigmatism lines, faint gray, colour vision, leading eye, a grid for the centre of your sight and your blind spot. Compare left and right. Private: results stay on your device. A home check, not a diagnosis.",
+                meta_desc="Free eye test at home: 20/20 vision for each eye, near and far, astigmatism, contrast and colour. Real letter sizes. Results stay with you.",
+                js_v="1", vars={"SEO": "@seo.html"}, faq_ld=True, pre_js=["/main_js/panel-view.js"],
+                nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/optical-illusions'>Illusions</a></li>",
+                menu_extra="<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/optical-illusions\">Optical Illusions</a></li>"),
     "iq-test": dict(title="MES IQ Test", page_title="Free IQ Test: 36 Fresh Puzzles, Instant Score, Every Answer Explained",
                 tag="Fresh puzzles, a score, every answer explained.", accent="#3451b2", dark="#263c86", tint="#e4ebfd",
                 desc="Free online IQ test for fun: 36 fresh puzzles in 30 minutes (or 12 in 10) with patterns, folded paper, turned shapes, number series, words and logic. Check all your questions before you hand in, see your score at once with every answer explained, and join the leaderboard. No sign-up. Not a clinical test.",

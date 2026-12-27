@@ -1,0 +1,33 @@
+/* node tool_apps_src/eye-test-tests.js */
+const E = require("./eye-test/lib.js"), fs = require("fs");
+let f = 0, n = 0; function near(a, b, t, m) { n++; if (!(Math.abs(a - b) <= t)) { f++; console.log("FAIL", m, a, "expected", b); } } function is(c, m) { n++; if (!c) { f++; console.log("FAIL", m); } }
+// sizes: the textbook 20/20 letter is 8.73 mm at 6 m (8.86 at 20 ft), 5 times that... 20/200 = 87 mm
+near(E.letterMM(0, 6000), 8.727, 0.002, "20/20 at 6 m"); near(E.letterMM(0, 6096), 8.867, 0.002, "20/20 at 20 ft"); near(E.letterMM(1, 6000), 87.27, 0.02, "20/200 at 6 m"); near(E.letterMM(0, 400), 0.582, 0.001, "20/20 at 40 cm");
+for (const l of [-0.2, 0, 0.3, 1]) near(E.logmarOf(E.letterMM(l, 2345), 2345), l, 1e-9, "back again");
+near(E.dpmm(324, 1), 3.785, 0.001, "card 324 px = 96 per inch"); near(E.dpmm(324, 2), 2 * E.dpmm(324, 1), 1e-9, "device pixels");
+// what a screen can draw: 96 ppi at 1 m: one arc minute = 0.291 mm = 1.1 px -> 20/20 has strokes under 1.5 px
+{ const d = E.dpmm(324, 1), l = E.floorLevel(d, 1000, 1.5); near(l, 0.2, 1e-9, "96 ppi at 1 m"); is(E.sizeAt(Math.pow(10, l), 1000) * d >= 1.5 - 1e-6 && E.sizeAt(Math.pow(10, l - 0.1), 1000) * d < 1.5, "floor is the last good line"); const D = E.distFor(0, d, 1.5); near(E.sizeAt(1, D) * d, 1.5, 1e-9, "distance for 20/20"); is(E.floorLevel(d, D + 1, 1.5) <= 0, "then 20/20 works"); }
+is(E.snellen(0) === "20/20" && E.snellen(1) === "20/200" && E.snellen(0.1) === "20/25" && E.snellen(-0.1) === "20/16" && E.snellen(0.3) === "20/40", "snellen names"); is(E.metric(0) === "6/6" && E.metric(1) === "6/60" && E.metric(0.3) === "6/12", "metric names"); is(E.decimal(0) === "1.00" && E.decimal(0.3) === "0.50", "decimal");
+// the letter test on simulated people: threshold recovered, unbiased, repeatable
+function person(th, slope, ch, R) { return cur => { const p = 1 / ch + (1 - 1 / ch) * 0.98 / (1 + Math.exp(-(cur.level - th) * slope)); return R() < p ? cur.what : (cur.what + 1 + Math.floor(R() * (ch - 1))) % ch; }; }
+function run(o, who) { const s = E.Stair(o); let g = 0; while (!s.done && g++ < 400) { const c = s.next(); s.answer(who(c)); } is(g < 400, "ends"); return s.result; }
+for (const ch of [4, 10]) for (const th of [-0.1, 0.1, 0.4, 0.8]) { const R = E.rng(th * 1000 + ch), v = []; let q = 0; for (let i = 0; i < 400; i++) { const r = run({ top: 1.3, floor: -0.3, choices: ch, rnd: R }, person(th, 40, ch, R)); v.push(r.value); q += r.asked; } const m = v.reduce((a, b) => a + b) / v.length, sd = Math.sqrt(v.reduce((a, b) => a + (b - m) ** 2, 0) / v.length); is(Math.abs(m - th) < 0.06, "unbiased " + ch + " " + th + " got " + m.toFixed(3)); is(sd < 0.09, "repeatable " + sd.toFixed(3)); is(q / 400 < 45, "not too long " + q / 400); if (process.argv[2]) console.log(ch, th, m.toFixed(3), sd.toFixed(3), (q / 400).toFixed(1)); }
+{ const r = run({ top: 1, floor: 0, rnd: E.rng(5) }, c => c.what); near(r.value, 0, 1e-9, "all right = the floor"); is(r.limit === "floor", "says the screen was the limit"); const w = run({ top: 1, floor: 0, rnd: E.rng(5) }, c => (c.what + 1) % 4); is(w.limit === "top" && w.value === 1.1, "all wrong"); }
+{ const r = run({ top: 0.3, floor: 0.3, rnd: E.rng(5) }, c => c.what); near(r.value, 0.3, 1e-9, "one line only"); }
+{ let s = E.Stair({ top: 1, floor: 0, rnd: E.rng(1) }), t = -1; while (!s.done) { s.next(); s.answer(s.cur.level > 0.35 ? s.cur.what : 9); is(s.progress() >= 0 && s.progress() <= 1, "progress"); } near(s.result.value, 0.4, 1e-9, "sharp cut at 0.4"); }
+is(E.compare(0, 0.05, 0.1).better === "", "half a line = same"); is(E.compare(0, 0.1, 0.1).better === "R" && !E.compare(0, 0.1, 0.1).clear, "one line"); is(E.compare(0.3, 0.1, 0.1).better === "L" && E.compare(0.3, 0.1, 0.1).clear, "two lines");
+// contrast: what is reported is what the screen shows
+near(E.enc(E.lin(200)), 200, 1e-9, "gamma back"); { let last = 2; for (let l = 0; l <= E.CS_MAX + 1e-9; l += 0.15) { const c = E.contrastGray(l); is(c.contrast < last, "each step fainter " + l.toFixed(2)); last = c.contrast; if (l < 1.7) near(Math.log10(c.contrast), -l, 0.08, "contrast " + l.toFixed(2)); } is(E.contrastGray(0).gray === 0, "full contrast = black"); is(E.contrastGray(1.95).gray === 254, "one step"); }
+// colour: the plates differ only for the cone in question
+for (const [a, k] of [["protan", 0], ["deutan", 1], ["tritan", 2]]) {
+	const L = E.maxLen(a), lv = E.colourLevels(a); is(L >= 300, a + " room " + L); is(lv.length === 6 && lv[0] <= L && lv[5] < 130, a + " levels " + lv);
+	for (const Y of E.LUM) { const g = E.cones(E.axisColour(a, 0, Y)), c = E.cones(E.axisColour(a, lv[0], Y)); is(E.inGamut(E.axisColour(a, lv[0], Y)), "in gamut");
+		const d = [0, 1, 2].map(i => Math.abs(c[i] / g[i] - 1)), sc = i => c[i] / c[(i + 1) % 3] / (g[i] / g[(i + 1) % 3]);
+		if (k === 0) near(c[1] / c[2] / (g[1] / g[2]), 1, 0.05, "protan: M/S unchanged"); if (k === 1) near(c[0] / c[2] / (g[0] / g[2]), 1, 0.05, "deutan: L/S unchanged"); if (k === 2) near(c[0] / c[1] / (g[0] / g[1]), 1, 0.012, "tritan: L/M unchanged");
+		near(0.2126 * E.axisColour(a, lv[0], Y)[0] + 0.7152 * E.axisColour(a, lv[0], Y)[1] + 0.0722 * E.axisColour(a, lv[0], Y)[2], Y, 0.002, "same light"); } }
+{ const d = E.dots(7); is(d.length > 300, "dots " + d.length); let bad = 0; for (let i = 0; i < d.length; i++) { if (Math.hypot(d[i].x, d[i].y) + d[i].r > 1.0001) bad++; for (let j = i + 1; j < d.length; j++) if (Math.hypot(d[i].x - d[j].x, d[i].y - d[j].y) < d[i].r + d[j].r) bad++; } is(!bad, "dots apart and inside"); for (let k = 0; k < 4; k++) { const c = d.filter(o => E.inRing(o.x, o.y, k)).length; is(c > 90 && c < d.length * 0.55, "ring " + c); is(!E.inRing([0.55, 0, -0.55, 0][k], [0, 0.55, 0, -0.55][k], k), "gap where it should be"); } }
+// near focus, print, blind spot
+is(E.nearPoint(20) === 8 && E.nearPoint(40) === 15 && E.nearPoint(50) === 29 && E.nearPoint(70) === 100, "near point by age " + [20, 40, 50, 70].map(E.nearPoint)); near(E.xHeightMM(1), 1.454, 0.001, "1 M"); near(E.readLogmar(0.4, 400), 0, 1e-9, "0.4 M at 40 cm = 20/20"); near(E.distFromSpot(120), 500, 1, "12 cm apart = 50 cm away"); is(E.blurSigma(0) === 0 && E.blurSigma(0.5) > E.blurSigma(0.2), "blur grows");
+// every glyph draws inside its 5 x 5 box
+{ for (const ch of E.LET.concat("E")) { let c = 0, o = 0; const p = (x, y) => { c++; if (x < -0.01 || y < -0.01 || x > 5.01 || y > 5.01) o++; }; E.glyph({ beginPath() { }, closePath() { }, fill() { c++; }, stroke() { c++; }, moveTo: p, lineTo: p, arc(x, y, r) { p(x, y); if (x + r > 5.01 || x - r < -0.01 || y + r > 5.01 || y - r < -0.01) o++; } }, ch); is(c > 0 && !o, "glyph " + ch); } }
+console.log(n - f + " / " + n + " passed"); process.exit(f ? 1 : 0);

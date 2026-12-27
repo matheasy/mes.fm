@@ -66,6 +66,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `enigma.md`: Enigma Machine
 - `excel.md`: Total row, red text on bands; Files from Excel come back whole, and look the same; Chart panel, several table columns, one-line toolbar, zoom at the poin; A tap on a cell also focuses the sheet; Spreadsheet editor: Excel-like entry, clipboard, fill, tables, charts; Spreadsheet editor round 2; Spread...
 - `expense-splitter.md`: MES Expense Splitter
+- `eye-test.md`: MES Eye Test; Sizes are real; Honest floor; Staircase; Colour plates
 - `eyes-mes-fm.md`: eyes.mes.fm
 - `fav.md`: MES Favourites
 - `feeds.md`: RSS feeds + Podping
