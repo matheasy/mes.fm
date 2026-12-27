@@ -1,12 +1,12 @@
 {
  "_about": "Newest version of each MES desktop program (GitHub downloads), read by desktop-shell/src/update.js. Written by desktop-shell/latest.py after a release is live.",
  "notes": {
-  "v": "1.0.4",
-  "what": "The pen's erase button works right away, a full screen button in the toolbar, and one full screen line in the View menu.",
+  "v": "1.0.5",
+  "what": "Your sections (F3) are saved inside the video, Open in Video Editor, a right-click menu for links, the pen writes on pictures, and rotating with the lasso.",
   "sha": {
-   "mac": "13dec2c7aaecb36742cc99ce470488ed5ad58e396ed6dd5f21cb5ab9e827cd12",
-   "mac-intel": "456188c589126fbdaa202bd61b7fd24088d0d8bff7c5cc7302195760137bedca",
-   "windows": "8bc199f219a648d2016c973aefbc99f3e78f739feca063103840e268f636f52d"
+   "mac": "e2f214b77effd00b175fac4103a5f740caaf747a9cf017c7c53087d3d6762ea6",
+   "mac-intel": "d7ef11f73e4b4568c9fea42bc7ed5d76338662b7881bf699379559717d0d622c",
+   "windows": "fc78dfca2c0e78aa99a43d820a0efc3b425271314ffdda07d0e61aa3dfed5f85"
   }
  },
  "sheets": {
@@ -34,6 +34,15 @@
    "mac": "6b393089a94afef50c47bf351e89834950e27f002a4ae41412bbc5dc8fa6e13e",
    "mac-intel": "7f9ca4f3a53066123b45573dc72a89cabff893e302a36ab242eceb5f0eeeade5",
    "windows": "9489f2d51ae7592c9300f6535ae81e8ec7e797a44eee88530f82ed8fd28f0cab"
+  }
+ },
+ "video": {
+  "v": "1.0.1",
+  "what": "The sections of MES recordings are read from the video file itself.",
+  "sha": {
+   "mac": "2dfca988c8240216bc9a3c4514aae7f000a3b1fb1d95598ae145e565d14cd4a8",
+   "mac-intel": "54aefacaafd5606f28925c6677666a0595fc318880486c1f965752d5177fc161",
+   "windows": "1d3a6f492e3197ffa09c263b0cb55bbf115f8c66abc2eb12f370aabb7245e2f7"
   }
  }
 }
