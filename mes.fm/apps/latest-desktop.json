@@ -1,12 +1,12 @@
 {
  "_about": "Newest version of each MES desktop program (GitHub downloads), read by desktop-shell/src/update.js. Written by desktop-shell/latest.py after a release is live.",
  "notes": {
-  "v": "1.0.3",
-  "what": "Tab moves one line, Undo works again, readable dark mode, and a light / dark button.",
+  "v": "1.0.4",
+  "what": "The pen's erase button works right away, a full screen button in the toolbar, and one full screen line in the View menu.",
   "sha": {
-   "mac": "9bbf15e2d9e399fc58ea2768a76e81571b65fe19dc5dbc9e49d05be4f2685e16",
-   "mac-intel": "a2b0707863308238109fc508331eab89244138fad55cec0cbd3915f89c804140",
-   "windows": "b48e460f090bf3a05ae86a195bdc3409eb4022054c72b7d7fa4749bd7c032fe1"
+   "mac": "13dec2c7aaecb36742cc99ce470488ed5ad58e396ed6dd5f21cb5ab9e827cd12",
+   "mac-intel": "456188c589126fbdaa202bd61b7fd24088d0d8bff7c5cc7302195760137bedca",
+   "windows": "8bc199f219a648d2016c973aefbc99f3e78f739feca063103840e268f636f52d"
   }
  },
  "sheets": {
