@@ -17,7 +17,7 @@
 	var good = function () { tone(660, .1, "triangle", .13, 990); }, bad = function () { tone(220, .25, "sawtooth", .06, 90); }, win = function () { [523, 659, 784, 1047].forEach(function (f, i) { setTimeout(function () { tone(f, .22, "triangle", .11); }, i * 90); }); };
 
 	/* ---------- pictures of people, kept ---------- */
-	var PICS = new Map(); function pic(av, s, o) { o = o || {}; var k = JSON.stringify([av, s, o]), c = PICS.get(k); if (c) return c; c = document.createElement("canvas"); c.width = c.height = Math.ceil(s); A.draw(c.getContext("2d"), av, 0, 0, s, Object.assign({ crop: "full", rel: false }, o)); if (PICS.size > 40) PICS.delete(PICS.keys().next().value); PICS.set(k, c); return c; }
+	var PICS = new Map(); pic.ready = function (av, s, o) { return PICS.has(JSON.stringify([av, s, o || {}])); }; function pic(av, s, o) { o = o || {}; var k = JSON.stringify([av, s, o]), c = PICS.get(k); if (c) return c; c = document.createElement("canvas"); c.width = c.height = Math.ceil(s); A.draw(c.getContext("2d"), av, 0, 0, s, Object.assign({ crop: "full", rel: false }, o)); if (PICS.size > 40) PICS.delete(PICS.keys().next().value); PICS.set(k, c); return c; }
 	function plain(av, o) { return Object.assign({}, av, { bg: "none" }, o || {}); }
 
 	/* ---------- the games. g = {W, H, u (size of things), t (seconds played), score, left, x (canvas), av} ---------- */

@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-26",
+ "generated": "2026-12-27",
  "calculators": [
   {
    "href": "/ideal-gas-simulator",
@@ -183,7 +183,7 @@
    "href": "/avatar",
    "title": "Avatar Maker",
    "icon": "/img/avatar-logo.png",
-   "desc": "Make a person, dress them up and give them a home: hair, make-up, team shirts, gems, pets, cars, a village and friend codes.",
+   "desc": "Make a person, dress them up and give them a home: hair, make-up, team shirts, gems, pets, cars, a village, eleven small games and friend codes.",
    "added": "2026-12-23",
    "kind": "tool"
   },

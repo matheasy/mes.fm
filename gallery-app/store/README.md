@@ -39,3 +39,5 @@ Listing text, review notes and declaration answers: `listing.md`.
 
 ## 1.0.1 (2026-12-26)
 Mac window strip, current Watch page. iPhone build 5 submitted (`node submit_app_update.mjs gallery-app 6850480337 1.0.1`), Play Alpha release 3 (1.0.1) sent for review, GitHub release gallery-v1.0.1 (Mac notarized, Windows installer). Not sent to Microsoft (no new submissions before 2027-01-14). Android builds need ANDROID_HOME. After Play shows it: apps/latest.json gallery -> android 3, name 1.0.1. Tested: Android emulator (YouTube captions button), iPhone simulator (start, library).
+## 1.0.2 (2026-12-27)
+Watch page with the captions fix. iPhone build 6 submitted with `submit_app_update.mjs`, Play Alpha release 4 (1.0.2) sent for review. After Play shows it: apps/latest.json gallery -> android 4, name 1.0.2. Tested: Android emulator (YouTube upright and sideways, dark), iPhone simulator (start, Watch tab, YouTube link opens mes.fm/watch).
