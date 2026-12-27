@@ -1,0 +1,159 @@
+	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<script src="/main_js/panel-view.js" defer></script>
+	<div class="tu sp gf" id="gf">
+		<div class="sp-tabs" id="gf-tabs" role="tablist" aria-label="Golf sections">
+			<button type="button" class="sp-tab" role="tab" data-t="play" aria-selected="true" aria-controls="gf-p-play">Play</button><button type="button" class="sp-tab" role="tab" data-t="online" aria-selected="false" aria-controls="gf-p-online" tabindex="-1">Play online</button><button type="button" class="sp-tab" role="tab" data-t="learn" aria-selected="false" aria-controls="gf-p-learn" tabindex="-1">Learn golf</button><button type="button" class="sp-tab" role="tab" data-t="stats" aria-selected="false" aria-controls="gf-p-stats" tabindex="-1">Statistics</button>
+		</div>
+		<section id="gf-p-play" role="tabpanel" aria-label="Play">
+			<div class="tu-card" id="gf-setup">
+				<div class="tu-row">
+					<div class="tu-field sp-fseg"><span class="tu-label" id="gf-kind-l">Game</span><div class="tu-seg" id="gf-kind" role="group" aria-labelledby="gf-kind-l"><button type="button" data-v="F">⛳ Full golf</button><button type="button" data-v="M">🎡 Mini-golf</button><button type="button" data-v="near">🎯 Closest to the flag</button><button type="button" data-v="drive">💥 Longest drive</button><button type="button" data-v="putt">🕳 Putting</button></div></div>
+					<div class="tu-field sp-fseg gf-r"><span class="tu-label" id="gf-who-l">Players</span><div class="tu-seg" id="gf-who" role="group" aria-labelledby="gf-who-l"><button type="button" data-v="solo">Alone</button><button type="button" data-v="cpu">Computer</button><button type="button" data-v="local">Friends here</button></div></div>
+				</div>
+				<div class="sp-opts">
+					<label class="gf-f">Course <select id="gf-course" class="tu-select sp-mini"><option value="p">Parkland (trees, ponds)</option><option value="l">Seaside links (wind, dunes)</option></select></label>
+					<label class="gf-r">Holes <select id="gf-holes" class="tu-select sp-mini"><option value="3">3 (quick)</option><option value="9">9</option><option value="18">18 (both courses)</option></select></label>
+					<label class="gf-w">Wind <select id="gf-wind" class="tu-select sp-mini"><option value="0">None</option><option value="1">Light</option><option value="2">Strong</option></select></label>
+					<label class="gf-c">Computer <select id="gf-lv" class="tu-select sp-mini"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option><option value="pro">Pro</option></select></label>
+					<label class="gf-l">How many <select id="gf-np" class="tu-select sp-mini"><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label>
+				</div>
+				<div class="sp-opts">
+					<label>Aiming help <select id="gf-help" class="tu-select sp-mini"><option value="2">Whole path of the ball</option><option value="1">Short line only</option><option value="0">None (hidden)</option></select></label>
+					<label>Swing <select id="gf-easy" class="tu-select sp-mini"><option value="1">Easy: one tap</option><option value="0">Real: timing decides</option></select></label>
+					<label class="sp-chk" id="gf-lockw"><input type="checkbox" id="gf-lock"> 🔒 Lock both until the game is over</label>
+				</div>
+				<div class="sp-row gf-l" id="gf-names"></div>
+			</div>
+			<div class="sp-view" id="gf-view">
+				<div class="gf-obar" id="gf-obar" hidden></div>
+				<div class="sp-vbar">
+					<p class="sp-status" id="gf-status" role="status" aria-live="polite"></p>
+					<span class="sp-vbtns" id="gf-pbar" role="group" aria-label="Game"><button type="button" class="sp-vb sp-vb--main" id="gf-new" title="New game (N)">↺ New game</button><button type="button" class="sp-vb" id="gf-cardb" title="Scorecard (T)">📋 Scorecard</button><select id="gf-cam" class="tu-select sp-mini" aria-label="Camera" title="Camera (C)"><option value="auto">Behind the ball</option><option value="above">From above</option><option value="flag">At the flag</option></select><select id="gf-sky" class="tu-select sp-mini" aria-label="Time of day"><option value="day">Day</option><option value="evening">Evening</option></select><select id="gf-unit" class="tu-select sp-mini" aria-label="Units"><option value="m">Metres</option><option value="y">Yards</option></select><button type="button" class="sp-vb" id="gf-snd" aria-label="Sound" title="Sound (M)">🔊</button></span>
+				</div>
+				<div class="sp-stage gf-stage" id="gf-stage">
+					<div class="sp-3d" id="gf-3d"></div>
+					<div class="sp-load" id="gf-load">Mowing the grass…</div>
+					<div class="gf-info" id="gf-info"></div>
+					<div class="gf-pl" id="gf-pl" aria-label="Players"></div>
+					<div class="gf-mapw" id="gf-mapw"><canvas id="gf-map" aria-label="Map of the hole. Tap to aim there."></canvas><button type="button" class="sp-ob gf-mapb" id="gf-mapb" aria-label="Hide the map">✕</button></div>
+					<button type="button" class="sp-ob gf-camr" id="gf-camreset" hidden>🎥 Reset view</button>
+					<div class="gf-msg" id="gf-msg" aria-live="polite"></div>
+					<div class="gf-ctl" id="gf-ctl">
+						<div class="gf-meter" id="gf-meter" hidden><div class="gf-mb"><i class="gf-mz"></i><i class="gf-mt"></i><i class="gf-mf"></i><i class="gf-mn"></i></div><span id="gf-mtxt"></span></div>
+						<div class="gf-row">
+							<div class="gf-g gf-cl"><button type="button" class="sp-ob" id="gf-c0" aria-label="Longer club" title="Longer club (Q)">◀</button><button type="button" class="sp-ob gf-club" id="gf-club" aria-haspopup="true" title="All clubs"></button><button type="button" class="sp-ob" id="gf-c1" aria-label="Shorter club" title="Shorter club (E)">▶</button></div>
+							<div class="gf-g"><button type="button" class="sp-ob" id="gf-a0" aria-label="Aim left" title="Aim left (←, with Shift finer)">↺</button><button type="button" class="sp-ob" id="gf-af" title="Aim at the flag (F)">⚑</button><button type="button" class="sp-ob" id="gf-a1" aria-label="Aim right" title="Aim right (→, with Shift finer)">↻</button></div>
+							<label class="gf-g gf-pw"><span id="gf-pwl">Power</span><input type="range" id="gf-power" min="1" max="100" step="0.5" aria-label="Power"></label>
+							<label class="gf-g gf-shp" id="gf-shw"><span>Curve</span><select id="gf-shape" class="gf-sel" aria-label="Curve of the shot"><option value="-4">⤹ Much left</option><option value="-2">⤹ Left (draw)</option><option value="0">Straight</option><option value="2">⤸ Right (fade)</option><option value="4">⤸ Much right</option></select></label>
+							<button type="button" class="sp-ob gf-cad" id="gf-cad" title="Let the caddie choose club, aim and power (H)">🧢 Caddie</button>
+						</div>
+					</div>
+					<button type="button" class="sp-go" id="gf-go">Swing</button>
+					<button type="button" class="sp-ob gf-skip" id="gf-skip" hidden>⏩ Skip</button>
+					<div class="gf-pop" id="gf-pop" hidden></div>
+					<div class="sp-banner" id="gf-banner" hidden></div>
+				</div>
+			</div>
+			<p class="tu-note"><b>Drag sideways</b> on the picture to aim, <b>pull down and let go</b> to swing: the further you pull, the harder. Or set the power and press <b>Swing</b>. Keys: <kbd>←</kbd> <kbd>→</kbd> aim (<kbd>Shift</kbd> finer), <kbd>↑</kbd> <kbd>↓</kbd> power, <kbd>Q</kbd> <kbd>E</kbd> club, <kbd>Space</kbd> swing, <kbd>H</kbd> caddie, <kbd>F</kbd> aim at the flag, <kbd>C</kbd> camera, <kbd>T</kbd> scorecard, <kbd>N</kbd> new game. New to golf? Open <b>Learn golf</b> above, or just keep pressing Swing: the caddie has set everything for you.</p>
+		</section>
+
+		<section id="gf-p-online" role="tabpanel" aria-label="Play online" hidden>
+			<div class="tu-card">
+				<h2>Play a round against other people</h2>
+				<p class="sp-sub">Two to four players, no account needed. Everybody plays the same holes with the same wind, at their own pace, and you see each other's balls. Fewest strokes wins.</p>
+				<div class="sp-opts">
+					<label>Game <select id="gf-okind" class="tu-select sp-mini"><option value="F">Full golf</option><option value="M">Mini-golf</option></select></label>
+					<label class="gf-of">Course <select id="gf-ocourse" class="tu-select sp-mini"><option value="p">Parkland</option><option value="l">Seaside links</option></select></label>
+					<label>Holes <select id="gf-oholes" class="tu-select sp-mini"><option value="3">3 (quick)</option><option value="9">9</option></select></label>
+					<label class="gf-of">Wind <select id="gf-owind" class="tu-select sp-mini"><option value="0">None</option><option value="1">Light</option><option value="2">Strong</option></select></label>
+					<label>Aiming help <select id="gf-ohelp" class="tu-select sp-mini"><option value="2">Whole path</option><option value="1">Short line</option><option value="0">None (hidden)</option></select></label>
+					<label>Swing <select id="gf-oeasy" class="tu-select sp-mini"><option value="1">Easy</option><option value="0">Real</option></select></label>
+				</div>
+				<p class="tu-note">🔒 The aiming help and the swing you choose here are the same for everybody and stay locked for the whole round.</p>
+				<div class="sp-row"><input class="tu-input" id="gf-name" maxlength="24" placeholder="Your name" aria-label="Your name" autocomplete="nickname"><button type="button" class="tu-btn tu-btn--primary" id="gf-ocreate">Make a game</button></div>
+				<label class="sp-chk"><input type="checkbox" id="gf-opub"> Show it in the list below, so anybody can join</label>
+				<div class="gf-head gf-gap"><h3>Waiting for players</h3><button type="button" class="sp-vb" id="gf-orefresh">↻ Refresh</button></div>
+				<div id="gf-lobby"></div>
+			</div>
+			<div class="tu-card gf-gap">
+				<div class="gf-head"><h2>Leaderboard</h2><select id="gf-hboard" class="tu-select sp-mini" aria-label="Which leaderboard"><option value="F3">Full golf, 3 holes</option><option value="F9">Full golf, 9 holes</option><option value="F18">Full golf, 18 holes</option><option value="M3">Mini-golf, 3 holes</option><option value="M9">Mini-golf, 9 holes</option></select></div>
+				<p class="sp-sub">Finish a round, then press <b>Save on Hive</b>. The whole round is stored on the Hive blockchain and checked by playing every shot again, so nobody can just write down a score. Anyone can play against your round later: same holes, same wind.</p>
+				<div id="gf-hlogin"></div>
+				<div class="gf-2 gf-gap"><div><h3>Best rounds</h3><div id="gf-htop"></div></div><div><div class="gf-head"><h3>Play against a round</h3><button type="button" class="sp-vb" id="gf-hrefresh">↻ Refresh</button></div><div id="gf-hrecent"></div></div></div>
+			</div>
+		</section>
+
+		<section id="gf-p-learn" role="tabpanel" aria-label="Learn golf" hidden>
+			<div class="tu-card sp-how">
+				<h2>Golf in one minute</h2>
+				<p>Get the ball from the <b>tee</b> into the <b>hole</b> with as few strokes as possible. Every hit counts as one stroke, a short putt as much as a huge drive. Add up all holes: the lowest number wins.</p>
+				<p>Each hole has a <b>par</b>: the number of strokes a very good player needs. Everything in golf is counted from there.</p>
+			</div>
+			<div class="tu-card sp-how gf-gap">
+				<h2>What is my score called?</h2>
+				<p class="sp-sub">Pick a par, then tap the number of strokes.</p>
+				<div class="sp-row"><span class="tu-label" id="gf-lpar-l">Par of the hole</span><div class="tu-seg" id="gf-lpar" role="group" aria-labelledby="gf-lpar-l"><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div></div>
+				<div class="gf-ladder" id="gf-ladder"></div>
+				<div class="gf-lout" id="gf-lout" aria-live="polite"></div>
+			</div>
+			<div class="tu-card sp-how gf-gap">
+				<h2>The parts of a hole</h2>
+				<p class="sp-sub">Tap a part of the picture or a word.</p>
+				<div class="gf-2"><div id="gf-hmap"></div><div><div class="gf-chips" id="gf-hwords"></div><div class="gf-lout" id="gf-hout" aria-live="polite"></div></div></div>
+			</div>
+			<div class="tu-card sp-how gf-gap">
+				<h2>The clubs</h2>
+				<p class="sp-sub">A player may carry 14 clubs. The flatter the face, the further and lower the ball flies. These curves come from the same flight physics as the game.</p>
+				<div class="gf-chips" id="gf-clubs"></div>
+				<canvas id="gf-fly" class="gf-fly" role="img" aria-label="Flight of each club"></canvas>
+				<div class="gf-lout" id="gf-cout" aria-live="polite"></div>
+			</div>
+			<div class="tu-card sp-how gf-gap">
+				<h2>Curves: draw, fade, hook, slice</h2>
+				<p class="sp-sub">For a right-handed player, seen from above. Left-handed players have everything mirrored.</p>
+				<div class="gf-chips" id="gf-curves"></div>
+				<div id="gf-csvg"></div>
+				<div class="gf-lout" id="gf-crout" aria-live="polite"></div>
+			</div>
+			<div class="tu-card sp-how gf-gap">
+				<h2>Golf words</h2>
+				<div class="sp-row"><input class="tu-input" id="gf-gq" type="search" placeholder="Search a word, for example bogey" aria-label="Search golf words"></div>
+				<dl class="gf-gl" id="gf-gl"></dl>
+			</div>
+			<div class="tu-card sp-how gf-gap">
+				<h2>The physics in this game</h2>
+				<p>In the air three forces act on the ball: weight, air resistance and lift. The clubs give the ball back spin, and the spinning ball pushes air down, so it is lifted. This is why a golf ball flies much further than a smooth stone.</p>
+				<div class="sp-eq mes-tex">\(\displaystyle m\,\vec a = m\,\vec g - \tfrac12\,\rho A\,C_D\,v^2\,\hat v + \tfrac12\,\rho A\,C_L\,v^2\,\hat n\)</div>
+				<p>When the ball is hit off centre, the spin tilts and part of the lift points sideways: the ball curves. On the green it rolls and slows down evenly by about <span class="mes-tex">\(0.55\ \tfrac{\text{m}}{\text{s}^2}\)</span>, so a putt with speed <span class="mes-tex">\(v\)</span> rolls</p>
+				<div class="sp-eq mes-tex">\(\displaystyle d = \frac{v^2}{2 \cdot 0.55}\)</div>
+				<p>and a ball faster than about <span class="mes-tex">\(1.6\ \tfrac{\text{m}}{\text{s}}\)</span> flies over the hole.</p>
+			</div>
+		</section>
+
+		<section id="gf-p-stats" role="tabpanel" aria-label="Statistics" hidden>
+			<div class="tu-card"><p class="tu-note">Kept in this browser. You can also keep it in your cloud or on Hive and load it on another device.</p><div id="gf-statsb"></div></div>
+			<div class="tu-card gf-gap"><h2>Keep it somewhere safe</h2><div class="sp-row" id="gf-cloud"></div><h3>On Hive</h3><p class="tu-note">Hive is public and permanent: anyone can read what you save.</p><div id="gf-hive"></div></div>
+		</section>
+		<div class="tu-toast" id="gf-toast" role="status" aria-live="polite"></div>
+
+		<div class="tu-seo">
+			<h2>Golf and mini-golf in the browser</h2>
+			<p>Two nine-hole courses and a mini-golf garden in 3D, with a real flight of the ball: lift, air resistance, wind, bounce, slopes, sand and water. Play alone, against the computer, with up to four friends on one device, or online without an account. A caddie picks the club for beginners, and a visual guide explains every golf word.</p>
+			<h3>Tips</h3>
+			<ol>
+				<li>Take one club more than you think: most balls end up short of the flag.</li>
+				<li>Aim for the middle of the green, not for a flag close to sand or water.</li>
+				<li>On the green the arrows show which way the ground falls. Aim a little uphill of the hole.</li>
+				<li>Out of the rough, take a shorter club and get back on the fairway first.</li>
+			</ol>
+			<h3>Questions</h3>
+			<dl>
+				<dt>What do par, birdie and bogey mean?</dt><dd>Par is the expected number of strokes. A birdie is one fewer, an eagle two fewer, a bogey one more, a double bogey two more.</dd>
+				<dt>Can I hide the line that shows where the ball goes?</dt><dd>Yes. Set "Aiming help" to none, and tick the lock so nobody can turn it on again during the game. Online the choice is always locked and the same for everybody.</dd>
+				<dt>Do I need an account to play online?</dt><dd>No. Make a game and send the link. A Hive account is only needed to save a round to the leaderboard.</dd>
+				<dt>Can people cheat online?</dt><dd>They cannot invent a score: only the shots are sent, and the server plays them again with the same physics. A program that aims perfectly cannot be ruled out.</dd>
+				<dt>What happens in the water or out of bounds?</dt><dd>Both cost one penalty stroke. From the water you continue at the edge where the ball went in. Out of bounds you play again from the same place.</dd>
+			</dl>
+		</div>
+	</div>
+	<script src="/main_js/mes-math.js" defer></script>

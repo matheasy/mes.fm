@@ -408,7 +408,7 @@
 		D.view = v; S.views[D.info.kind] = v; save(); render();
 	}
 	$("tx-vread").onclick = function () { setView("read"); }; $("tx-vcode").onclick = function () { setView("code"); };
-	function enable(on) { ["tx-read", "tx-edit", "tx-copy", "tx-dl", "tx-dltxt", "tx-print", "tx-close"].forEach(function (id) { $(id).disabled = !on; }); }
+	function enable(on) { ["tx-read", "tx-edit", "tx-copy", "tx-dl", "tx-dltxt", "tx-book", "tx-print", "tx-close"].forEach(function (id) { $(id).disabled = !on; }); }
 	function stats() { var st = T.stats(D.text); info(D.info.label + " · " + st.lines.toLocaleString() + " lines · " + st.words.toLocaleString() + " words · " + fmtSize(D.size || D.text.length) + " · " + (D.enc || "utf-8").toUpperCase()); }
 	var renderGen = 0;
 	function render() {
@@ -551,6 +551,8 @@
 		if (!asTxt) { D.dirty = false; $("tx-name").textContent = D.name; }
 	}
 	$("tx-dl").onclick = function () { download(false); }; $("tx-dltxt").onclick = function () { download(true); };
+	$("tx-book").onclick = function () { if (!D) return; if (D.editing) finishEdit(); var md = /\.(md|markdown|html?)$/i.test(D.name); LO.sendTo("audiobook", new File([D.info.kind === "rtf" ? T.rtfToHtml(D.text).text : D.text], md ? D.name : D.name.replace(/\.[a-z0-9]+$/i, "") + ".txt", { type: "text/plain" }), { busy: true }); };
+	if (window.Capacitor || /Electron/.test(navigator.userAgent)) $("tx-book").style.display = "none"; // the page is not inside the apps
 	$("tx-copy").onclick = function () { if (!D) return; var t = D.info.kind === "rtf" ? T.rtfToHtml(D.text).text : D.text; navigator.clipboard.writeText(t).then(function () { toast("Copied"); }, function () { toast("The browser did not allow copying"); }); };
 	$("tx-share").onclick = function () { if (!D || !D.src) return; var u = location.origin + "/text?url=" + encodeURIComponent(D.src); navigator.clipboard.writeText(u).then(function () { toast("Link copied: it opens this file here"); }, function () { prompt("Copy this link:", u); }); };
 	$("tx-print").onclick = function () { if (D && D.editing) finishEdit(); window.print(); };

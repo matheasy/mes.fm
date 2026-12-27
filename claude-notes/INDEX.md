@@ -13,6 +13,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `app-screenshots.md`: MES App Store Screenshot Maker
 - `ascii.md`: MES ASCII Camera
 - `audio.md`: Audio Editor in 9 more languages; MES Audio Editor + shared noise removal; Audio Editor round 2; Sessions per tab, desktop app
+- `audiobook.md`: MES Audiobook
 - `avatar.md`: MES Avatar; Source; Kit contract; Children use this; Landsnip; Save; Photo guess is approximate; Traps; Rounded look, floating boxes, map and walking; 3D look; The working sheets are kept in plain memory; It costs 10 to 30 times the old flat drawing; Floating boxes; Village moving; Fill window / Ful...
 - `backgammon.md`: Backgammon
 - `basketball.md`: MES Basketball; `lib.js`
@@ -83,6 +84,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `gallery.md`: MES Gallery; MES Gallery search + apps; Mac window buttons
 - `gnm.md`: German New Medicine Explorer; GNM chart; GNM: Read a report or article
 - `go.md`: Short Links
+- `golf.md`: MES Golf
 - `gpacalculator.md`: GPA Calculator 2.0; GPA Calculator round 2; CWA / WAM Calculator
 - `gps-camera.md`: MES GPS Camera
 - `gradecalculator.md`: Grade Calculator 2.0; School calculators SEO pass + Midterm Grade Calculator; Grade Calculator class boards; Weighted Average Calculator 2.0

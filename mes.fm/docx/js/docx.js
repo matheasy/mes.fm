@@ -1512,12 +1512,14 @@ var MESDocx = (function () {
 	dlBtn.onclick = function (e) { e.stopPropagation(); var open = menu.hidden; menu.hidden = !open; dlBtn.setAttribute("aria-expanded", String(open)); if (open) { $("dx-dl-docx-s").textContent = cur && (cur.everEdited || cur.blank) ? "your edited version" : "the document as opened"; $("dx-dl-orig").hidden = !(cur && cur.bytes && cur.everEdited); var f = menu.querySelector("button:not([hidden])"); if (f) f.focus(); } };
 	document.addEventListener("click", function (e) { if (!menu.hidden && !e.target.closest(".dx-dlwrap")) { menu.hidden = true; dlBtn.setAttribute("aria-expanded", "false"); } });
 	menu.addEventListener("keydown", function (e) { if (e.key === "Escape") { menu.hidden = true; dlBtn.focus(); } });
+	if (window.Capacitor || /Electron/.test(navigator.userAgent)) menu.querySelector('[data-dl="book"]').style.display = "none"; // the page is not inside the apps
 	menu.onclick = function (e) {
 		var b = e.target.closest("[data-dl]"); if (!b) return;
 		menu.hidden = true; dlBtn.setAttribute("aria-expanded", "false");
 		if (!cur) { toast("Open a document first."); return; }
 		var d = cur, kind = b.getAttribute("data-dl"), base = D.baseName(d.name);
 		if (kind === "orig") { download(new Blob([d.bytes], { type: DOCX_MIME }), d.name); return; }
+		if (kind === "book") { (d.everEdited || d.blank ? buildEdited(d) : Promise.resolve(d.bytes)).then(function (u8) { return window.MESLinkOpen.sendTo("audiobook", new File([u8], base + ".docx", { type: DOCX_MIME }), { busy: true }); }).catch(fail); return; }
 		if (kind === "pdf") { printDoc(); return; }
 		if (kind === "docx") {
 			if (!d.everEdited && !d.blank) { download(new Blob([d.bytes], { type: DOCX_MIME }), d.name); return; }

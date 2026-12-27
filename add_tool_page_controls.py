@@ -78,6 +78,7 @@ TOOLS = [  # (directory, compact-bar title[, home path of the site the page belo
     ("ping", "Ping Test"),
     ("feeds", "Feeds"),
     ("narration", "Narration"),
+    ("audiobook", "Audiobook"),   # 2026-12-27
     ("watch", "Watch"),
     ("polls", "Polls"),
     ("paste", "MES Paste"),
@@ -168,6 +169,7 @@ TOOLS = [  # (directory, compact-bar title[, home path of the site the page belo
     ("connect-four", "Connect Four"),   # 2026-11-07
     ("free-kick", "Free Kicks & Penalties"),   # 2026-11-23
     ("basketball", "Basketball"),   # 2026-12-26
+    ("golf", "Golf"),   # 2026-12-26
     ("bowling", "Bowling"),   # 2026-12-26
     ("curling", "Curling Simulator"),   # 2026-12-26
     ("chess", "Chess"),   # 2026-11-12

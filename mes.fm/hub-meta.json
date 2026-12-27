@@ -66,6 +66,11 @@
 "updated":"2026-12-24",
 "type":"Tool"
 },
+"/audiobook":{
+"added":"2026-12-27",
+"updated":"2026-12-27",
+"type":"Tool"
+},
 "/avatar":{
 "added":"2026-12-23",
 "updated":"2026-12-26",
@@ -348,7 +353,7 @@
 },
 "/docx":{
 "added":"2026-10-26",
-"updated":"2026-12-25",
+"updated":"2026-12-27",
 "type":"Tool"
 },
 "/domain-lookup":{
@@ -432,8 +437,8 @@
 "type":"Calculator"
 },
 "/eye-test":{
-"added":"2026-12-27",
-"updated":"2026-12-27",
+"added":"2026-12-26",
+"updated":"2026-12-26",
 "type":"Simulation"
 },
 "/falling-plank-simulator":{
@@ -530,6 +535,11 @@
 "added":"2026-10-06",
 "updated":"2026-12-27",
 "type":"Tool"
+},
+"/golf":{
+"added":"2026-12-27",
+"updated":"2026-12-27",
+"type":"Game"
 },
 "/gpacalculator":{
 "added":"2026-08-31",
@@ -923,7 +933,7 @@
 },
 "/pdf":{
 "added":"2026-10-15",
-"updated":"2026-12-26",
+"updated":"2026-12-27",
 "type":"Tool"
 },
 "/pdf-tools":{
@@ -1288,7 +1298,7 @@
 },
 "/text":{
 "added":"2026-11-12",
-"updated":"2026-12-25",
+"updated":"2026-12-27",
 "type":"Tool"
 },
 "/text-size":{

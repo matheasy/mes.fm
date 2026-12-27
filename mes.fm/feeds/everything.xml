@@ -22,6 +22,15 @@
     <media:thumbnail url="https://mes.fm/img/files-logo.png"/>
   </item>
   <item>
+    <title>Falling Plank Simulator</title>
+    <link>https://mes.fm/falling-plank-simulator</link>
+    <guid isPermaLink="true">https://mes.fm/falling-plank-simulator</guid>
+    <pubDate>Sun, 27 Dec 2026 07:14:15 GMT</pubDate>
+    <category>Tools</category>
+    <description>Let go of a hinged plank and a ball together: which one lands first? With slow motion and graphs.</description>
+    <media:thumbnail url="https://mes.fm/img/falling-plank-simulator-logo.png"/>
+  </item>
+  <item>
     <title>S&amp;P 500 Tracker</title>
     <link>https://mes.fm/sp500</link>
     <guid isPermaLink="true">https://mes.fm/sp500</guid>
@@ -29,6 +38,24 @@
     <category>Tools</category>
     <description>Every company of the index with price, history and key numbers, compared with the index: sortable table, heat map, charts, and your own lists.</description>
     <media:thumbnail url="https://mes.fm/img/sp500-logo.png"/>
+  </item>
+  <item>
+    <title>Protractor</title>
+    <link>https://mes.fm/protractor</link>
+    <guid isPermaLink="true">https://mes.fm/protractor</guid>
+    <pubDate>Sun, 27 Dec 2026 07:03:01 GMT</pubDate>
+    <category>Tools</category>
+    <description>Measure angles on a photo, with the camera, on the screen or with your phone as a level.</description>
+    <media:thumbnail url="https://mes.fm/img/protractor-logo.png"/>
+  </item>
+  <item>
+    <title>Eye Test</title>
+    <link>https://mes.fm/eye-test</link>
+    <guid isPermaLink="true">https://mes.fm/eye-test</guid>
+    <pubDate>Sun, 27 Dec 2026 06:53:53 GMT</pubDate>
+    <category>Tools</category>
+    <description>Which eye is sharper? 20/20 near and far, astigmatism, contrast, colour and more.</description>
+    <media:thumbnail url="https://mes.fm/img/eye-test-logo.png"/>
   </item>
   <item>
     <title>Crypto Explorer</title>
@@ -704,33 +731,6 @@
     <category>Hutchison Effect</category>
     <description>In this video I have condensed the 1 hour plastic warship Hutchison Effect footage into 10 minutes of just the electrical discharge sparks that occur all…</description>
     <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23y94QLvgQBm5e6yC4V1zQ1gJLEPPtKy8iGVrUXYNx2TDje6aZXijKxadTwMNoKsyBbWB.jpeg"/>
-  </item>
-  <item>
-    <title>Hutchison Effect: High Frequency Radio Waves Cause Water to Foam Up</title>
-    <link>https://mes.fm/hutchison-water-foams</link>
-    <guid isPermaLink="true">https://mes.fm/hutchison-water-foams</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>Hutchison Effect</category>
-    <description>In this video I have posted the 2007 Hutchison Effect plastic boat experiment and condensed it in half to highlight the super high frequency 7 GHz radio…</description>
-    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23xAbqQxHtTXL1m1gUwHnAYuzjcqRh555LQSbjez2vJfQ55y3q5cjjVX9RFEY9N49hKu7.JPEG"/>
-  </item>
-  <item>
-    <title>Hutchison Effect: 1 Hour of the Famous Plastic Boat on Water Experiment</title>
-    <link>https://mes.fm/hutchison-plastic-boat-1-hour</link>
-    <guid isPermaLink="true">https://mes.fm/hutchison-plastic-boat-1-hour</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>Hutchison Effect</category>
-    <description>In this video I have uploaded rare 2006 and 2007 footage of the famous plastic warship Hutchison Effect experiment.</description>
-    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23tvgSmo4ftvmvKDHcKhcsCTkxE66kd1WJJ8HvtGpwXWDkZ4egPJs5vsq43g41Qgchmx1.jpeg"/>
-  </item>
-  <item>
-    <title>Hutchison Effect: Solid Metal Rod Splits apart like Jelly</title>
-    <link>https://mes.fm/hutchison-metal-rod-splits</link>
-    <guid isPermaLink="true">https://mes.fm/hutchison-metal-rod-splits</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>Hutchison Effect</category>
-    <description>In this video I have uploaded a rare 1988 clip of the Hutchison Effect in which a solid metal rod loses its rigidity and behaves literally like jelly or Jell…</description>
-    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23tmDmV9k9nW3wyjjJ6xVUJyqmmJC7tZD4v5odbeqLDsa9nyj7JR4oBtvmePb8mPyW1YN.jpeg"/>
   </item>
 </channel>
 </rss>
