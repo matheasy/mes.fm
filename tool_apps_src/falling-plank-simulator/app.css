@@ -1,0 +1,4 @@
+	/* MES Falling Plank Simulator: look = _phys.css, only the small extras are here */
+	#fp .ph-tbl .tu-table {max-width:34em;}
+	#fp .ph-tbl :is(th, td) {text-align:left;}
+	#fp .ph-eq :is(.ph-eq__f, mjx-container) {overflow-y:hidden;}

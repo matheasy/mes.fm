@@ -436,6 +436,11 @@
 "updated":"2026-12-26",
 "type":"Simulation"
 },
+"/falling-plank-simulator":{
+"added":"2026-12-27",
+"updated":"2026-12-27",
+"type":"Simulation"
+},
 "/faster-than-light-shadow-simulator":{
 "added":"2026-10-10",
 "updated":"2026-12-24",
@@ -448,7 +453,7 @@
 },
 "/feeds":{
 "added":"2026-11-23",
-"updated":"2026-12-26",
+"updated":"2026-12-27",
 "type":"Tool"
 },
 "/file-check":{
@@ -1108,7 +1113,7 @@
 },
 "/school-physics":{
 "added":"2026-12-23",
-"updated":"2026-12-23",
+"updated":"2026-12-27",
 "type":"Simulation"
 },
 "/screenshot":{

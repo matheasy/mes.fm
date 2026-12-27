@@ -35,7 +35,7 @@ CAS_JS = ["/main_js/cas/cas-client.js?v=2", "/main_js/cas/cas-ui.js?v=3"]
 EXT_TAB = "<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/browser'>Extensions</a></li>"
 
 # simulator pages whose boxes (.fl-wrap, .lm-wrap, ...) get the shared View bar from main_js/stage-ctl.js
-STAGE_CTL = {"half-life-simulator", "standing-wave-simulator", "ideal-gas-simulator", "projectile-motion-simulator", "circuit-simulator", "hookes-law-simulator", "lens-mirror-simulator", "multibody-simulator", "julia-set-explorer", "fluid-simulator", "light-in-a-medium", "black-hole-simulator", "mandelbrot", "buddhabrot", "time-dilation", "metric-tensor", "orbit-simulator", "double-pendulum", "electromagnetic-fields-simulator", "photoelectric-effect-simulator", "solar-system-today", "atomic-clock-simulator",
+STAGE_CTL = {"half-life-simulator", "falling-plank-simulator", "standing-wave-simulator", "ideal-gas-simulator", "projectile-motion-simulator", "circuit-simulator", "hookes-law-simulator", "lens-mirror-simulator", "multibody-simulator", "julia-set-explorer", "fluid-simulator", "light-in-a-medium", "black-hole-simulator", "mandelbrot", "buddhabrot", "time-dilation", "metric-tensor", "orbit-simulator", "double-pendulum", "electromagnetic-fields-simulator", "photoelectric-effect-simulator", "solar-system-today", "atomic-clock-simulator",
              "michelson-morley-experiment", "faster-than-light-shadow-simulator", "fountain-clock", "magnetic-isopotentials", "hutchison-effect-simulator", "heart-simulator", "hand-anatomy", "neuron-simulator", "negative-index", "spin-simulator", "hologram", "maxwell-vortices","spin-wave-field", "spin-half", "quaternions", "crash-physics", "quantum", "quantum-tunneling", "quantum-double-slit", "quantum-entanglement", "hydrogen-atom", "quantum-calculator"}
 
 # PDF family nav (2026-10-16): Home = the PDF Tools hub, then the editor and the six tools, ahead of Calculators / Tools
@@ -2074,6 +2074,12 @@ APPS = {
                   tag="Throw something. See the physics.", accent="#b4400e", dark="#8a300a", tint="#fdeade", css_extra=["_phys.css"], lib_from=["school-physics-kit"], faq_ld=True,
                   desc="Free projectile motion simulator and calculator: drag an arrow to throw a ball, turn air resistance on or off, try the Moon, Mars and other planets, hit a target, and see range, height and time worked out step by step with your numbers.",
                   js_v="1"),
+    # Falling plank (2026-12-26, /edits 25a1b6be1a1c): lib.js = MESPlank, tests tool_apps_src/falling-plank-simulator-tests.js, notes claude-notes/falling-plank-simulator.md
+    "falling-plank-simulator": dict(title="MES Falling Plank Simulator", page_title="Falling Plank Paradox Simulator: Can a Plank Fall Faster than a Ball?",
+                  tag="Which one lands first?", accent="#4a3aa0", dark="#352a78", tint="#eceafb", css_extra=["_phys.css"], lib_from=["school-physics-kit"], faq_ld=True,
+                  desc="Free falling plank simulator: let go of a hinged plank and a ball at the same moment and see which lands first. Change the angle, length, gravity and an added weight, watch in slow motion, see coins float and a cup catch the ball, with graphs and the torque and moment of inertia worked out step by step.",
+                  meta_desc="Free falling plank paradox simulator: a hinged plank against a dropped ball, in slow motion, with graphs and every step worked out.",
+                  js_v="1"),
     "circuit-simulator": dict(title="MES Circuit Simulator", page_title="Circuit Simulator: Build DC Circuits with Batteries, Bulbs and Meters",
                   tag="Drag, connect, watch the current flow.", accent="#1d4ed8", dark="#173ca8", tint="#e2eafe", css_extra=["_phys.css"], lib_from=["school-physics-kit"], faq_ld=True,
                   desc="Free circuit simulator for school physics: drag batteries, bulbs, resistors, switches, ammeters and voltmeters onto a grid, watch the charges move, and see every voltage, current and power, with series and parallel examples and the total resistance worked out step by step.",
@@ -2117,7 +2123,7 @@ APPS = {
     "school-physics": dict(title="MES School Physics", page_title="School Physics: Free Simulators and Calculators for GCSE, A-Level and High School",
                   tag="Every topic, with something to play with.", accent="#0f5c8c", dark="#0b4569", tint="#e0eff8", css_extra=["_phys.css"], lib_from=["school-physics-kit"], faq_ld=True,
                   desc="School physics by topic, for GCSE, A-Level and high school: a checklist of forces, energy, electricity, waves, light, matter, radioactivity, fields and space, each with free simulators and calculators, what you learn and the level. Tick off what you know.",
-                  js_v="1"),
+                  js_v="2"),
     # Redshift & Blueshift Simulator (2026-10-16): gravity (a pulse between a place near and far from a mass, drawn as a refractive-index gradient with two clocks), Doppler (relativistic
     # wavefronts), spectrum shifter / calculator (motion x gravity x expansion), expanding universe. lib.js = MESRed (node tests tool_apps_src/redshift-simulator-tests.js).
     "redshift-simulator": dict(title="MES Redshift & Blueshift Simulator", page_title="Redshift and Blueshift Simulator: Doppler, Gravitational and Cosmological",

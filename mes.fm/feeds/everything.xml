@@ -5,13 +5,22 @@
   <link>https://mes.fm</link>
   <description>New calculators, tools, posts, livestreams and videos from MES.</description>
   <language>en</language>
-  <lastBuildDate>Sun, 27 Dec 2026 06:53:53 GMT</lastBuildDate>
+  <lastBuildDate>Sun, 27 Dec 2026 07:03:01 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/everything.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>Everything new on MES</title><link>https://mes.fm</link></image>
   <podcast:guid>03507b1a-39b2-589d-a981-78282814b3f3</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Protractor</title>
+    <link>https://mes.fm/protractor</link>
+    <guid isPermaLink="true">https://mes.fm/protractor</guid>
+    <pubDate>Sun, 27 Dec 2026 07:03:01 GMT</pubDate>
+    <category>Tools</category>
+    <description>Measure angles on a photo, with the camera, on the screen or with your phone as a level.</description>
+    <media:thumbnail url="https://mes.fm/img/protractor-logo.png"/>
+  </item>
   <item>
     <title>Eye Test</title>
     <link>https://mes.fm/eye-test</link>
@@ -722,15 +731,6 @@
     <category>Hutchison Effect</category>
     <description>In this video I have uploaded a rare 1988 clip of the Hutchison Effect in which a solid metal rod loses its rigidity and behaves literally like jelly or Jell…</description>
     <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23tmDmV9k9nW3wyjjJ6xVUJyqmmJC7tZD4v5odbeqLDsa9nyj7JR4oBtvmePb8mPyW1YN.jpeg"/>
-  </item>
-  <item>
-    <title>Hutchison Effect: 80-pound Mill Ball Levitating Up and Down for 10 Minutes</title>
-    <link>https://mes.fm/hutchison-80-lb-mill-ball</link>
-    <guid isPermaLink="true">https://mes.fm/hutchison-80-lb-mill-ball</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>Hutchison Effect</category>
-    <description>In this video I have uploaded extended footage of the famous 1988 Hutchison Effect experiment of a heavy 80 lb mill ball literally hovering in mid air for…</description>
-    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23u5tdp4wQogynKFRjke6sZayQuD2NNH3z7ihjXpcpy87zFdzCcZacRmVfQiCcmHpCXEM.jpeg"/>
   </item>
 </channel>
 </rss>

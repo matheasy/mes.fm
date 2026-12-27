@@ -68,6 +68,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `expense-splitter.md`: MES Expense Splitter
 - `eye-test.md`: MES Eye Test; Sizes are real; Honest floor; Staircase; Colour plates
 - `eyes-mes-fm.md`: eyes.mes.fm
+- `falling-plank-simulator.md`: MES Falling Plank Simulator; `plankTime`
 - `fav.md`: MES Favourites
 - `feeds.md`: RSS feeds + Podping
 - `file-check.md`: MES File Safety Check

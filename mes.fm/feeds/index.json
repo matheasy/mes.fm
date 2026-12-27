@@ -9,9 +9,14 @@
    "group": "site",
    "url": "https://mes.fm/feeds/everything.xml",
    "count": 80,
-   "updated": "2026-12-26T23:53:53-07:00",
-   "newest": "Eye Test",
+   "updated": "2026-12-27T00:03:01-07:00",
+   "newest": "Protractor",
    "latest": [
+    {
+     "t": "Protractor",
+     "l": "https://mes.fm/protractor",
+     "d": "2026-12-27"
+    },
     {
      "t": "Eye Test",
      "l": "https://mes.fm/eye-test",
@@ -30,11 +35,6 @@
     {
      "t": "MES Basketball",
      "l": "https://mes.fm/basketball",
-     "d": "2026-12-26"
-    },
-    {
-     "t": "Bowling: Play in 3D, Keep Score, Learn the Rules",
-     "l": "https://mes.fm/bowling",
      "d": "2026-12-26"
     }
    ]
@@ -48,9 +48,14 @@
    "group": "site",
    "url": "https://mes.fm/feeds/tools.xml",
    "count": 50,
-   "updated": "2026-12-26T23:53:53-07:00",
-   "newest": "Eye Test",
+   "updated": "2026-12-27T00:03:01-07:00",
+   "newest": "Protractor",
    "latest": [
+    {
+     "t": "Protractor",
+     "l": "https://mes.fm/protractor",
+     "d": "2026-12-27"
+    },
     {
      "t": "Eye Test",
      "l": "https://mes.fm/eye-test",
@@ -69,11 +74,6 @@
     {
      "t": "MES Basketball",
      "l": "https://mes.fm/basketball",
-     "d": "2026-12-26"
-    },
-    {
-     "t": "Bowling: Play in 3D, Keep Score, Learn the Rules",
-     "l": "https://mes.fm/bowling",
      "d": "2026-12-26"
     }
    ]

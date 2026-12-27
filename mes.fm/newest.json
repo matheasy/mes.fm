@@ -100,6 +100,14 @@
  ],
  "tools": [
   {
+   "href": "/falling-plank-simulator",
+   "title": "Falling Plank Simulator",
+   "icon": "/img/falling-plank-simulator-logo.png",
+   "desc": "Let go of a hinged plank and a ball together: which one lands first? With slow motion and graphs.",
+   "added": "2026-12-27",
+   "kind": "tool"
+  },
+  {
    "href": "/protractor",
    "title": "Protractor",
    "icon": "/img/protractor-logo.png",
@@ -186,17 +194,17 @@
    "desc": "Tune a guitar, bass, ukulele, violin or any instrument with your microphone. Exact to a cent, nothing is recorded.",
    "added": "2026-12-23",
    "kind": "tool"
-  },
-  {
-   "href": "/metronome",
-   "title": "Metronome",
-   "icon": "/img/metronome-logo.png",
-   "desc": "A steady beat from 20 to 300, tap tempo, any time signature, accents, swing, a speed trainer and silent bars.",
-   "added": "2026-12-23",
-   "kind": "tool"
   }
  ],
  "latest": [
+  {
+   "href": "/falling-plank-simulator",
+   "title": "Falling Plank Simulator",
+   "icon": "/img/falling-plank-simulator-logo.png",
+   "desc": "Let go of a hinged plank and a ball together: which one lands first? With slow motion and graphs.",
+   "added": "2026-12-27",
+   "kind": "tool"
+  },
   {
    "href": "/protractor",
    "title": "Protractor",
@@ -250,14 +258,6 @@
    "title": "IQ Test",
    "icon": "/img/iq-test-logo.png",
    "desc": "36 fresh puzzles with a score, every answer explained and a leaderboard. For fun.",
-   "added": "2026-12-26",
-   "kind": "tool"
-  },
-  {
-   "href": "/curling",
-   "title": "Curling Simulator",
-   "icon": "/img/curling-logo.png",
-   "desc": "Throw stones, sweep and hit on a real 3D sheet: matches with ends and the hammer vs the computer or a friend, draw contest, shot puzzles.",
    "added": "2026-12-26",
    "kind": "tool"
   }
