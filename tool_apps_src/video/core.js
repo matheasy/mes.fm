@@ -156,7 +156,7 @@
 	function status(m, s, pct) { m.status = s; if (pct != null) m.pct = pct; VE.emit("binItem", m); }
 	// make a media item usable: decode / analyse / convert. fresh = it came from the user just now (store its file)
 	VE.prepare = async function (m, fresh) {
-		var size0 = m.file && m.file.size;   // before a conversion: the recorder kept the cursor data under the size of the file it made
+		var file0 = m.file, size0 = m.file && m.file.size;   // before a conversion: the recorder kept the cursor data under the size of the file it made
 		try {
 			if (m.kind === "image") {
 				var bmp = await createImageBitmap(m.file); m.bitmap = bmp; m.w = bmp.width; m.h = bmp.height; m.dur = Infinity;
@@ -185,12 +185,13 @@
 			m.url = m.url || URL.createObjectURL(m.file);
 			m.state = "ready"; m.status = ""; delete m.err;
 			VE.emit("binItem", m); VE.emit("mediaReady", m); VE.save();
-			if ((m.kind === "video" || m.kind === "audio") && !m.pz && !m.sc && size0) VE.marksFor(size0).then(function (d) {
-				if (!d || m.pz || m.sc) return; m.pz = d.pz; m.sc = d.sc; m.s1 = d.s1; m.scOv = false; VE.syncSections(); VE.emit("binItem", m); VE.emit("recmarks", m); VE.save(); try { VE.tl.render(); } catch (e) { /* not ready */ }
+			if ((m.kind === "video" || m.kind === "audio") && !m.pz && !m.sc && size0) VE.marksIn(file0).then(function (d) { return d || VE.marksFor(size0); }).then(function (d) {
+				if (!d || m.pz || m.sc) return; var same = d.z ? VE.bin.filter(function (x) { return x !== m && !x.sc && x.size === d.z; }) : [];   // the same recording, brought in before its file carried the sections
+				same.forEach(function (x) { x.pz = x.pz || d.pz; x.sc = d.sc; x.s1 = d.s1; x.scOv = false; }); m.pz = d.pz; m.sc = d.sc; m.s1 = d.s1; m.scOv = false; VE.syncSections(); VE.emit("binItem", m); VE.emit("recmarks", m); VE.save(); try { VE.tl.render(); } catch (e) { /* not ready */ }
 				VE.emit("notice", (m.origName || m.name) + ": " + (m.sc ? (m.sc.length + 1) + " sections. The violet flags on its clips are where they start: ↑ / ↓ jump to them, right-click a clip > Split at the sections." + (m.pz ? " Its pauses are hidden (❚❚ Pauses above the timeline shows them)." : "")
 					: "no sections marked, only " + m.pz.length + (m.pz.length === 1 ? " pause" : " pauses") + ". ❚❚ Pauses above the timeline shows them, and right-click a clip > Split at the pauses still works."));
 			});
-			if (m.kind === "video" && !m.cur && size0) VE.cursorFor(size0).then(function (d) { if (!d || m.cur) return; m.cur = d; VE.emit("binItem", m); VE.emit("cursor", m); VE.save(); try { VE.preview.draw(); } catch (e) { /* not ready */ } });
+			if (m.kind === "video" && !m.cur && size0) VE.marksIn(file0).then(function (d) { return VE.cursorFor(d && d.z || size0); }).then(function (d) { if (!d || m.cur) return; m.cur = d; VE.emit("binItem", m); VE.emit("cursor", m); VE.save(); try { VE.preview.draw(); } catch (e) { /* not ready */ } });
 			if (m.kind === "video" && !m.thumbTimes) VE.makeThumbs(m).catch(function () { /* thumbnails are optional */ });
 			else if (m.kind === "video" && m.thumbTimes) VE.loadThumbs(m);
 			if (m.kind === "video" && m.hasAudio && (!m.peaks || !m.wave || m.wave.r !== V.WAVE_RATE)) VE.makePeaks(m).catch(function () { /* optional */ });
@@ -201,12 +202,15 @@
 	};
 	// cursor data a MES recorder kept for a file of this many bytes (IndexedDB "mes-cursor", written by MES Notes' recorder) -> cleaned data or null
 	// what a MES recorder (/notes, /record) kept for a file of this many bytes (IndexedDB "mes-recinfo"): section marks and pauses, in seconds, or null
+	function marksOf(v) { var pz = V.cleanPauses((v.pz || []).map(function (x) { return x / 1000; })), sc = V.cleanSections((v.sc || []).map(function (x) { return { t: x.t / 1000, n: x.n }; })); return pz || sc ? { pz: pz, sc: sc, s1: String(v.s1 || ""), z: v.z || 0 } : null; }
+	// the same, out of the file itself (recs.js markBox): this works on any computer and in every program
+	VE.marksIn = function (f) { return window.MESNotesRecs && f ? window.MESNotesRecs.readMarks(f).then(function (d) { return d && marksOf(d); }) : Promise.resolve(null); };
 	VE.marksFor = function (size) {
 		return new Promise(function (res) {
 			if (!window.indexedDB) return res(null);
 			var r = indexedDB.open("mes-recinfo", 1); r.onupgradeneeded = function () { r.result.createObjectStore("r"); };
 			r.onerror = function () { res(null); };
-			r.onsuccess = function () { var db = r.result; try { var g = db.transaction("r").objectStore("r").get(String(size)); g.onsuccess = function () { db.close(); var v = g.result || {}, pz = V.cleanPauses((v.pz || []).map(function (x) { return x / 1000; })), sc = V.cleanSections((v.sc || []).map(function (x) { return { t: x.t / 1000, n: x.n }; })); res(pz || sc ? { pz: pz, sc: sc, s1: String(v.s1 || "") } : null); }; g.onerror = function () { db.close(); res(null); }; } catch (e) { db.close(); res(null); } };
+			r.onsuccess = function () { var db = r.result; try { var g = db.transaction("r").objectStore("r").get(String(size)); g.onsuccess = function () { db.close(); res(marksOf(g.result || {})); }; g.onerror = function () { db.close(); res(null); }; } catch (e) { db.close(); res(null); } };
 		});
 	};
 	VE.cursorFor = function (size) {

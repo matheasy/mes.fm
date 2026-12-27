@@ -302,6 +302,13 @@ var MESRec = (function () {
 		};
 	};
 
+	/* a saved key ("p", "Ctrl+p", "Cmd+Shift+F5") as shown: mode "mac" = Mac names, "pc" = a PC keyboard plugged into a Mac (its Windows key is Cmd) */
+	R.keyName = function (k, mode) {
+		k = String(k || "").replace(/(^|\+)([a-z])$/, function (m, a, b) { return a + b.toUpperCase(); });
+		if (mode === "mac") return k.replace(/(^|\+)Alt\+/, "$1Option+");
+		return mode === "pc" && /(^|\+)Cmd\+/.test(k) ? "Windows+" + k.replace(/(^|\+)Cmd\+/, "$1") : k;
+	};
+
 	if (typeof module !== "undefined" && module.exports) module.exports = R;
 	return R;
 })();
@@ -348,6 +355,26 @@ var MESNotesRecs = (function () {
 	P.info = function (r) {
 		var sc = P.secClean(r.sc, r.ms), pz = (r.pz || []).filter(function (x) { return x > 0; }).slice(0, 2000);
 		return sc.length || pz.length ? { pz: pz, sc: sc, s1: r.s1 || "" } : null;
+	};
+
+	/* ---------- the sections inside the video file itself, so they go wherever the file goes ----------
+	 * One last box that players skip: MP4 a "uuid" box, WebM a Void element. It holds MARKID, JSON {v, z: size of the video before it, ms, pz, sc, s1},
+	 * its own whole length (4 bytes) and "MESm", so it is found from the file's end without reading the video. */
+	var MARKID = "MES-recording-v1", MAGIC = "MESm";
+	P.markBox = function (r, size, ext) {
+		var i = P.info(r); if (!i || !/^(mp4|m4v|mov|webm)$/.test(ext)) return null;
+		var enc = new TextEncoder(), web = ext === "webm", js = enc.encode(JSON.stringify({ v: 1, z: size, ms: Math.round(r.ms || 0), pz: i.pz.map(Math.round), sc: i.sc, s1: i.s1 }));
+		var head = web ? 9 : 8, len = head + 16 + js.length + 8, u = new Uint8Array(len), d = new DataView(u.buffer);
+		if (web) { u[0] = 0xEC; u[1] = 1; d.setUint32(5, len - head); } else { d.setUint32(0, len); u.set(enc.encode("uuid"), 4); }
+		u.set(enc.encode(MARKID), head); u.set(js, head + 16); d.setUint32(len - 8, len); u.set(enc.encode(MAGIC), len - 4); return u;
+	};
+	/* the length of that box from the last 8 bytes of a file (0 = none), and what the box says: {z, ms, pz, sc, s1} or null */
+	P.markLen = function (u) { if (!u || u.length < 8) return 0; u = u.slice(u.length - 8); return String.fromCharCode(u[4], u[5], u[6], u[7]) === MAGIC ? new DataView(u.buffer).getUint32(0) : 0; };
+	P.markRead = function (u) {
+		try {
+			var dec = new TextDecoder(), head = [8, 9].filter(function (h) { return dec.decode(u.slice(h, h + 16)) === MARKID; })[0]; if (!head || P.markLen(u) !== u.length) return null;
+			var j = JSON.parse(dec.decode(u.slice(head + 16, u.length - 8))), i = P.info({ sc: j.sc, pz: Array.isArray(j.pz) ? j.pz : [], ms: +j.ms || 0, s1: String(j.s1 || "").slice(0, 80) }); return i ? Object.assign({ z: +j.z || 0, ms: +j.ms || 0 }, i) : null;
+		} catch (e) { return null; }
 	};
 
 	/* ---------- the list ---------- */
@@ -595,6 +622,23 @@ var MESNotesRecs = (function () {
 	/* throw away a take whose pieces are on disk but which never made the list (a full disk) */
 	A.forget = function (id) { return tx(["kv", "blobs"], "readwrite", function (t) { t.objectStore("kv").delete("rectake:" + id); t.objectStore("blobs").delete(pieces(id)); }); };
 	A.readInfo = function (size) { return idb2("readonly", function (s, set) { var g = s.get(String(size)); g.onsuccess = function () { set(g.result || null); }; }).catch(function () { return null; }); };
+	/* the marks a video file carries (see P.markBox), or null; reads only its last bytes */
+	function bytes(b) { return new Response(b).arrayBuffer().then(function (a) { return new Uint8Array(a); }); }
+	A.readMarks = function (f) {
+		if (!f || f.size < 64) return Promise.resolve(null);
+		return bytes(f.slice(f.size - 8)).then(function (u) { var n = P.markLen(u); return n < 32 || n > 4194304 || n > f.size ? null : bytes(f.slice(f.size - n)).then(P.markRead); }).catch(function () { return null; });
+	};
+	/* the video with its sections in it, for a copy that leaves this browser (nothing is read, the box is only put behind it) */
+	A.marked = function (b, r) { var x = P.markBox(r, b.size, P.ext(r)); return x ? new Blob([b, x], { type: b.type || r.type }) : b; };
+	/* put them into a file that is on the disk already: true when done, false when the file is not that very video (its size tells) */
+	A.markFile = function (h, r, size) {
+		var x = P.markBox(r, size, P.ext(r)); if (!x) return Promise.resolve(false);
+		if (window.MESDesk && h.deskPath) return MESDesk.call("append", h.deskPath, size, x);
+		return h.getFile().then(function (f) {
+			if (f.size !== size) return false;
+			return h.createWritable({ keepExistingData: true }).then(function (w) { return w.write({ type: "write", position: size, data: x }).then(function () { return w.close(); }, function (e) { return w.abort().catch(function () { /* ignore */ }).then(function () { throw e; }); }); }).then(function () { return true; });
+		});
+	};
 	/* open recordings in the Video Editor, in this order: only their ids travel, /video takes the videos from here one at a time.
 	 * Call it inside the click. onBlocked(url) when the browser refuses the new tab. */
 	A.openInVideo = function (list, onBlocked) {
@@ -802,7 +846,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		if (list.length === 1) {
 			var r = list[0], name = P.fileName(r);
 			A.blob(r).then(function (b) {
-				A.saveInfo(b.size, r, "notes");
+				b = A.marked(b, r); A.saveInfo(b.size, r, "notes");
 				if (!window.showSaveFilePicker || !window.MESCloud || !window.MESCloud.saveNewFile) return saveAs(b, name);
 				/* the video is ready before the window opens (picking an existing file empties it at once), and the size on disk is checked after */
 				return window.MESCloud.saveNewFile({ make: function () { return b; }, remake: function () { toast("Saving " + name + "…", null, 600000); return b; }, opts: { suggestedName: name, id: "mes-notes-rec", types: [{ description: "Video", accept: P.ext(r) === "mp4" ? { "video/mp4": [".mp4"] } : { "video/webm": [".webm"] } }] } })
@@ -813,7 +857,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		if (window.showDirectoryPicker) window.showDirectoryPicker({ mode: "readwrite", id: "mes-notes-recs" }).then(function (dir) { return intoFolder(dir, list); }).catch(function (e) { if (e && e.name !== "AbortError") toast("Could not use that folder: " + (e.message || e), null, 9000); });
 		else {
 			var names = []; toast("Downloading " + list.length + " videos: allow several downloads if your browser asks.", null, 9000);
-			list.reduce(function (p, r) { return p.then(function () { return A.blob(r); }).then(function (b) { var n = P.freeName(P.fileName(r), names); names.push(n); A.saveInfo(b.size, r, "notes"); saveAs(b, n); return new Promise(function (ok) { setTimeout(ok, 1200); }); }); }, Promise.resolve()).catch(function (e) { toast(e.message || String(e), null, 9000); });
+			list.reduce(function (p, r) { return p.then(function () { return A.blob(r); }).then(function (b) { var n = P.freeName(P.fileName(r), names); names.push(n); b = A.marked(b, r); A.saveInfo(b.size, r, "notes"); saveAs(b, n); return new Promise(function (ok) { setTimeout(ok, 1200); }); }); }, Promise.resolve()).catch(function (e) { toast(e.message || String(e), null, 9000); });
 		}
 	}
 	/* into a folder, one after the other, never over a file that is already there */
@@ -822,7 +866,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		for (var i = 0; i < list.length; i++) {
 			var r = list[i], n = P.freeName(P.fileName(r), names); names.push(n); toast("Saving " + (i + 1) + " of " + list.length + ": " + n + "…", null, 3600000);
 			try {
-				var b = await A.blob(r), h = await dir.getFileHandle(n, { create: true }), w = await h.createWritable();
+				var b = A.marked(await A.blob(r), r), h = await dir.getFileHandle(n, { create: true }), w = await h.createWritable();
 				try { await w.write(b); await w.close(); } catch (e) { try { await w.abort(); } catch (x) { /* ignore */ } throw e; }
 				if ((await h.getFile()).size !== b.size) throw new Error("not all of it was written"); await A.saveInfo(b.size, r, "notes"); ok++;
 			} catch (e) { bad.push(n + " (" + (e.message || e) + ")"); }

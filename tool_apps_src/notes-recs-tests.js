@@ -43,6 +43,14 @@ var G = 1073741824; eq(P.room({ quota: 100 * G, usage: 10 * G }, 8e5).level, "",
 eq([0.4, 45, 200, 2000].map(P.mins), ["under a minute", "45 min", "3 h 20 min", "33 h"], "minutes in words"); eq([0, 500, 2097152, 5 * G].map(P.bytes), ["0 KB", "1 KB", "2.0 MB", "5.0 GB"], "bytes");
 eq(P.rate([{ id: "a", ms: 60000, size: 6e6 }]), 1e5, "rate from earlier recordings");
 
+// the sections inside the file: found from its end, only a whole box counts, players' formats keep their own rules
+var mr = { ms: 90000, sc: [{ t: 30000, n: "Prööf ⚑" }, { t: 60000, n: "" }], pz: [1000.4], s1: "Intro" };
+["mp4", "webm"].forEach(function (x) {
+	var u = P.markBox(mr, 5000, x), d = new DataView(u.buffer); eq(P.markLen(u), u.length, x + ": length at the end"); eq(P.markRead(u), { z: 5000, ms: 90000, pz: [1000], sc: mr.sc, s1: "Intro" }, x + ": read back");
+	eq(x === "mp4" ? d.getUint32(0) : d.getUint32(5) + 9, u.length, x + ": its own size is right"); eq(P.markRead(u.slice(1)), null, x + ": a cut box is none"); var w = u.slice(); w[30] ^= 255; w[26] ^= 255; eq(P.markRead(w), null, x + ": broken JSON is none");
+});
+eq(P.markBox({ ms: 5000, sc: [], pz: [] }, 1, "mp4"), null, "nothing to tell, nothing added"); eq(P.markBox(mr, 1, "avi"), null, "only MP4 and WebM"); eq(P.markLen(new Uint8Array(100)), 0, "an ordinary file");
+
 // the Video Editor's side
 var c = { id: "c1", type: "video", media: "m", track: "v1", start: 10, in: 0, out: 90, speed: 1 }, sc = V.cleanSections([{ t: 60 }, { t: 30, n: "Proof" }, { t: 0 }, { t: "x" }]);
 eq(sc, [{ t: 30, n: "Proof" }, { t: 60, n: "" }], "cleanSections"); eq(V.cleanSections([]), null, "none = null"); eq(V.cleanSections(undefined), null, "older projects");

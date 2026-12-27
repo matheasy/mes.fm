@@ -193,7 +193,7 @@
 		if (list.length === 1) {
 			var r = list[0], name = P.fileName(r);
 			A.blob(r).then(function (b) {
-				A.saveInfo(b.size, r, "notes");
+				b = A.marked(b, r); A.saveInfo(b.size, r, "notes");
 				if (!window.showSaveFilePicker || !window.MESCloud || !window.MESCloud.saveNewFile) return saveAs(b, name);
 				/* the video is ready before the window opens (picking an existing file empties it at once), and the size on disk is checked after */
 				return window.MESCloud.saveNewFile({ make: function () { return b; }, remake: function () { toast("Saving " + name + "…", null, 600000); return b; }, opts: { suggestedName: name, id: "mes-notes-rec", types: [{ description: "Video", accept: P.ext(r) === "mp4" ? { "video/mp4": [".mp4"] } : { "video/webm": [".webm"] } }] } })
@@ -204,7 +204,7 @@
 		if (window.showDirectoryPicker) window.showDirectoryPicker({ mode: "readwrite", id: "mes-notes-recs" }).then(function (dir) { return intoFolder(dir, list); }).catch(function (e) { if (e && e.name !== "AbortError") toast("Could not use that folder: " + (e.message || e), null, 9000); });
 		else {
 			var names = []; toast("Downloading " + list.length + " videos: allow several downloads if your browser asks.", null, 9000);
-			list.reduce(function (p, r) { return p.then(function () { return A.blob(r); }).then(function (b) { var n = P.freeName(P.fileName(r), names); names.push(n); A.saveInfo(b.size, r, "notes"); saveAs(b, n); return new Promise(function (ok) { setTimeout(ok, 1200); }); }); }, Promise.resolve()).catch(function (e) { toast(e.message || String(e), null, 9000); });
+			list.reduce(function (p, r) { return p.then(function () { return A.blob(r); }).then(function (b) { var n = P.freeName(P.fileName(r), names); names.push(n); b = A.marked(b, r); A.saveInfo(b.size, r, "notes"); saveAs(b, n); return new Promise(function (ok) { setTimeout(ok, 1200); }); }); }, Promise.resolve()).catch(function (e) { toast(e.message || String(e), null, 9000); });
 		}
 	}
 	/* into a folder, one after the other, never over a file that is already there */
@@ -213,7 +213,7 @@
 		for (var i = 0; i < list.length; i++) {
 			var r = list[i], n = P.freeName(P.fileName(r), names); names.push(n); toast("Saving " + (i + 1) + " of " + list.length + ": " + n + "…", null, 3600000);
 			try {
-				var b = await A.blob(r), h = await dir.getFileHandle(n, { create: true }), w = await h.createWritable();
+				var b = A.marked(await A.blob(r), r), h = await dir.getFileHandle(n, { create: true }), w = await h.createWritable();
 				try { await w.write(b); await w.close(); } catch (e) { try { await w.abort(); } catch (x) { /* ignore */ } throw e; }
 				if ((await h.getFile()).size !== b.size) throw new Error("not all of it was written"); await A.saveInfo(b.size, r, "notes"); ok++;
 			} catch (e) { bad.push(n + " (" + (e.message || e) + ")"); }

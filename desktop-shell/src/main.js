@@ -177,6 +177,16 @@ on("grant", (r, p) => C.canOpen(CFG, p) && allow(p));
 on("stat", async (r, p) => { const a = known(p); return info(a.file, await fs.promises.stat(a.file)); });
 on("read", async (r, p) => { const a = known(p), st = await fs.promises.stat(a.file), b = await fs.promises.readFile(a.file); return Object.assign(info(a.file, st), { bytes: new Uint8Array(b.buffer, b.byteOffset, b.byteLength) }); });
 on("write", async (r, p, bytes) => { const a = known(p); await C.writeSafely(fs.promises, a.file, bytes, SAVING()); return info(a.file, await fs.promises.stat(a.file)); });
+/* a few bytes behind a video that must still have exactly this size (the sections of a recording): the video itself is never rewritten */
+on("append", async (r, p, size, bytes) => {
+	const f = known(p).file; if (!/\.(mp4|m4v|mov|webm)$/i.test(f) || !(bytes instanceof Uint8Array) || bytes.length > 4194304) throw new Error("not a recording");
+	const h = await fs.promises.open(f, "r+"); try { if ((await h.stat()).size !== size) return false; try { await h.write(bytes, 0, bytes.length, size); await h.sync(); } catch (e) { await h.truncate(size).catch(() => {}); throw e; } return (await h.stat()).size === size + bytes.length; } finally { await h.close(); }
+});
+/* a recording in MES Video Editor ("app"), else that program's page and the file shown in its folder ("web") */
+on("video", async (r, p) => {
+	const O = require("./ours"), f = known(p).file, at = HIDDEN ? "" : await O.find("MES Video Editor"); if (HIDDEN) return fs.existsSync(path.join(app.getPath("userData"), "video-app")) ? "app" : "web";
+	if (at && await O.open(at, "fm.mes.video", f)) return "app"; shell.showItemInFolder(f); outside("https://mes.fm/desktop-apps#video"); return "web";
+});
 on("opened", (r, p) => { known(p); addRecent(p); });
 on("grantDir", (r, p) => { if (typeof p !== "string" || !path.isAbsolute(p)) return null; try { if (!fs.statSync(p).isDirectory()) return null; } catch (e) { return null; } remember(p, "dir"); return { path: p, name: path.basename(p) }; });   /* a folder dropped on the window */
 on("same", (r, a, b) => same(a, b));

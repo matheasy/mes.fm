@@ -1643,6 +1643,26 @@ var MESNotesRecs = (function () {
 		return sc.length || pz.length ? { pz: pz, sc: sc, s1: r.s1 || "" } : null;
 	};
 
+	/* ---------- the sections inside the video file itself, so they go wherever the file goes ----------
+	 * One last box that players skip: MP4 a "uuid" box, WebM a Void element. It holds MARKID, JSON {v, z: size of the video before it, ms, pz, sc, s1},
+	 * its own whole length (4 bytes) and "MESm", so it is found from the file's end without reading the video. */
+	var MARKID = "MES-recording-v1", MAGIC = "MESm";
+	P.markBox = function (r, size, ext) {
+		var i = P.info(r); if (!i || !/^(mp4|m4v|mov|webm)$/.test(ext)) return null;
+		var enc = new TextEncoder(), web = ext === "webm", js = enc.encode(JSON.stringify({ v: 1, z: size, ms: Math.round(r.ms || 0), pz: i.pz.map(Math.round), sc: i.sc, s1: i.s1 }));
+		var head = web ? 9 : 8, len = head + 16 + js.length + 8, u = new Uint8Array(len), d = new DataView(u.buffer);
+		if (web) { u[0] = 0xEC; u[1] = 1; d.setUint32(5, len - head); } else { d.setUint32(0, len); u.set(enc.encode("uuid"), 4); }
+		u.set(enc.encode(MARKID), head); u.set(js, head + 16); d.setUint32(len - 8, len); u.set(enc.encode(MAGIC), len - 4); return u;
+	};
+	/* the length of that box from the last 8 bytes of a file (0 = none), and what the box says: {z, ms, pz, sc, s1} or null */
+	P.markLen = function (u) { if (!u || u.length < 8) return 0; u = u.slice(u.length - 8); return String.fromCharCode(u[4], u[5], u[6], u[7]) === MAGIC ? new DataView(u.buffer).getUint32(0) : 0; };
+	P.markRead = function (u) {
+		try {
+			var dec = new TextDecoder(), head = [8, 9].filter(function (h) { return dec.decode(u.slice(h, h + 16)) === MARKID; })[0]; if (!head || P.markLen(u) !== u.length) return null;
+			var j = JSON.parse(dec.decode(u.slice(head + 16, u.length - 8))), i = P.info({ sc: j.sc, pz: Array.isArray(j.pz) ? j.pz : [], ms: +j.ms || 0, s1: String(j.s1 || "").slice(0, 80) }); return i ? Object.assign({ z: +j.z || 0, ms: +j.ms || 0 }, i) : null;
+		} catch (e) { return null; }
+	};
+
 	/* ---------- the list ---------- */
 	P.alive = function (list) { return (Array.isArray(list) ? list : []).filter(function (r) { return r && r.id && !r.del; }); };
 	/* op -> a new list. add {rec} (top; a known id is replaced in place) · patch {id, set} · order {ids} (these take the places they already hold,
@@ -1888,6 +1908,23 @@ var MESNotesRecs = (function () {
 	/* throw away a take whose pieces are on disk but which never made the list (a full disk) */
 	A.forget = function (id) { return tx(["kv", "blobs"], "readwrite", function (t) { t.objectStore("kv").delete("rectake:" + id); t.objectStore("blobs").delete(pieces(id)); }); };
 	A.readInfo = function (size) { return idb2("readonly", function (s, set) { var g = s.get(String(size)); g.onsuccess = function () { set(g.result || null); }; }).catch(function () { return null; }); };
+	/* the marks a video file carries (see P.markBox), or null; reads only its last bytes */
+	function bytes(b) { return new Response(b).arrayBuffer().then(function (a) { return new Uint8Array(a); }); }
+	A.readMarks = function (f) {
+		if (!f || f.size < 64) return Promise.resolve(null);
+		return bytes(f.slice(f.size - 8)).then(function (u) { var n = P.markLen(u); return n < 32 || n > 4194304 || n > f.size ? null : bytes(f.slice(f.size - n)).then(P.markRead); }).catch(function () { return null; });
+	};
+	/* the video with its sections in it, for a copy that leaves this device (nothing is read, the box is only put behind it) */
+	A.marked = function (b, r) { var x = P.markBox(r, b.size, P.ext(r)); return x ? new Blob([b, x], { type: b.type || r.type }) : b; };
+	/* put them into a file that is on the disk already: true when done, false when the file is not that very video (its size tells) */
+	A.markFile = function (h, r, size) {
+		var x = P.markBox(r, size, P.ext(r)); if (!x) return Promise.resolve(false);
+		if (window.MESDesk && h.deskPath) return MESDesk.call("append", h.deskPath, size, x);
+		return h.getFile().then(function (f) {
+			if (f.size !== size) return false;
+			return h.createWritable({ keepExistingData: true }).then(function (w) { return w.write({ type: "write", position: size, data: x }).then(function () { return w.close(); }, function (e) { return w.abort().catch(function () { /* ignore */ }).then(function () { throw e; }); }); }).then(function () { return true; });
+		});
+	};
 	/* open recordings in the Video Editor, in this order: only their ids travel, /video takes the videos from here one at a time.
 	 * Call it inside the click. onBlocked(url) when the device refuses the new tab. */
 	A.openInVideo = function (list, onBlocked) {
@@ -2403,6 +2440,20 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		$("nt-rdest").onchange = function () { o.dest = this.value; save(); paintDest(); paintRecs(); };
 		$("nt-rfree").onchange = function () { o.free = this.checked; save(); };
 		$("nt-rdestb").onclick = function () { (o.dest === "folder" && dirH && dirOk === "granted" ? pickDir() : ready(o.dest)).then(null, sorry).then(paintDest); };
+		function sizeOf(h) { return window.MESDesk && h.deskPath ? MESDesk.call("info", h.deskPath).then(function (i) { return i.size; }) : h.getFile().then(function (f) { return f.size; }); }
+		/* the copy already in the folder: "" = not there (or changed), else {h, name} with the sections in it. Copies made before 2026-12-27 get them
+		   added at their end, the video itself is not touched */
+		function inFolder(r) {
+			if (!dirH || !r.to || r.to.p !== "folder" || !r.to.name || r.to.dir !== dirH.name) return Promise.resolve(null);
+			return dirState().then(function (s) { return s === "granted" ? dirH.getFileHandle(r.to.name) : null; }).then(function (h) {
+				if (!h) return null; var box = RP.markBox(r, r.size, RP.ext(r));
+				return sizeOf(h).then(function (n) {
+					if (n === r.size + (box ? box.length : 0)) return { h: h, name: r.to.name };
+					return n === r.size && box ? RL.markFile(h, r, r.size).then(function (ok) { return ok ? { h: h, name: r.to.name, added: true } : null; }) : null;
+				});
+			}).catch(function (e) { if (e && e.name === "NotFoundError") return null; throw e; });
+		}
+		function noMarks(r) { return !!(r && r.to && r.to.p === "folder" && !r.to.mk && RP.info(r)); }
 		function toFolder(name, blob) {
 			return dirState().then(function (s) {
 				if (!dirH || s !== "granted") { var e = new Error(dirH ? "the device needs your OK again." : "no folder is chosen."); e.code = "perm"; throw e; }
@@ -2413,7 +2464,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 			}).then(function (nm) {
 				return dirH.getFileHandle(nm, { create: true }).then(function (h) {
 					return h.createWritable().then(function (w) { return w.write(blob).then(function () { return w.close(); }, function (e) { return w.abort().catch(function () { /* ignore */ }).then(function () { throw e; }); }); })
-						.then(function () { return h.getFile(); }).then(function (f) { if (f.size !== blob.size) throw new Error("only part of the video was written."); return { name: nm }; })
+						.then(function () { return sizeOf(h); }).then(function (n) { if (n !== blob.size) throw new Error("only part of the video was written."); return { name: nm, h: h }; })
 						.catch(function (e) { return dirH.removeEntry(nm).catch(function () { /* ignore */ }).then(function () { throw e; }); });   // our own empty file, just made
 				});
 			});
@@ -2430,21 +2481,25 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		function paintSend() {
 			var b = $("nt-rsend"), r = recById(curRec), s = r && sends[r.id]; b.hidden = !o.dest || !r; if (b.hidden) return;
 			b.disabled = !!(s && s.run); b.textContent = s && s.run ? "Copying… " + Math.floor((s.f || 0) * 100) + "%" : (o.dest === "folder" ? "📁 " : "☁ ") + (r.to && r.to.p === o.dest && !(s && s.e) ? "Copy again to " : "Copy to ") + destName(o.dest);
+			if (!b.disabled && o.dest === "folder" && noMarks(r) && dirH && r.to.dir === dirH.name) b.textContent = "⚑ Put the sections into the file in " + destName("folder");
 		}
-		function send(id) {
-			var p = o.dest; if (!p || sends[id] && sends[id].run) return sendQ;
+		/* only = for the Video Editor: a copy that is there already is enough. Gives {name, h} or null */
+		function send(id, only) {
+			var p = only ? "folder" : o.dest, got = null; if (p && only && sends[id] && sends[id].run) return sendQ.then(function () { return send(id, true); }); if (!p || sends[id] && sends[id].run) return sendQ;
 			var s = sends[id] = { p: p, run: true, f: 0 }; paintTo(id);
 			sendQ = sendQ.then(function () {
 				var r = recById(id); if (!r) throw new Error("the recording was deleted.");
-				return blobOf(r).then(function (b) {
+				return (p === "folder" && (noMarks(r) || only) ? inFolder(r) : Promise.resolve(null)).then(function (have) { return have || blobOf(r).then(function (b) { b = RL.marked(b, r);
 					if (p === "folder") return toFolder(fileName(r), b);
 					if (!window.MESCloud.signedIn(p)) { var e = new Error("you are not signed in."); e.code = "auth"; throw e; }
 					return prov(p).writeBlob(CLOUDDIR, fileName(r), b, function (f) { s.f = f; paintTo(id); });
-				}).then(function (x) {
-					var to = { p: p, name: x.name, at: Date.now() }; if (p === "folder") to.dir = dirH.name;
+				}); }).then(function (x) {
+					var to = { p: p, name: x.name, at: Date.now(), mk: 1 }; got = x; if (p === "folder") to.dir = dirH.name;
 					r = recById(id) || r; r.to = to; delete sends[id];
 					return (r.mem ? Promise.resolve() : apply({ k: "patch", id: id, set: { to: to } })).then(function () {
 						var where = p === "folder" ? "“" + dirH.name + "”" : destName(p) + " › " + CLOUDDIR.split("/").join(" › ");
+						if (x.added) { api.toast("The sections are now inside “" + x.name + "”: they stay with the file wherever you move it."); return; }
+						if (only) return;
 						if (o.free && !r.mem) { return RL.trash([id]).then(function () { if (curRec === id) { curRec = ""; $("nt-rvideo").pause(); } api.toast("“" + x.name + "” is in " + where + " and was removed from this device.", function () { RL.restore([id]); }); }); }
 						api.toast("“" + x.name + "” is in " + where + ".");
 					});
@@ -2452,7 +2507,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 			}).catch(function (e) {
 				sends[id] = { p: p, e: e && e.message || String(e), code: e && e.code }; if (!recById(id)) { delete sends[id]; return; }
 				api.toast("Not copied to " + destName(p) + ": " + sends[id].e + " The recording is safe in this device: press “Copy to " + destName(p) + "” to try again.");
-			}).then(function () { paintTo(id); paintDest(); });
+			}).then(function () { paintTo(id); paintDest(); return got; });
 			return sendQ;
 		}
 		$("nt-rsend").onclick = function () {
@@ -2518,7 +2573,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		function current() { var r = recById(curRec); return r ? blobOf(r).then(function (b) { return { blob: b, name: fileName(r), r: r }; }) : Promise.reject(new Error("Pick a recording first.")); }
 		$("nt-rsave").onclick = function () {
 			current().then(function (last) {
-				RL.saveInfo(last.blob.size, last.r, "notes");
+				last.blob = RL.marked(last.blob, last.r); RL.saveInfo(last.blob.size, last.r, "notes");
 				if (window.showSaveFilePicker && window.MESCloud && window.MESCloud.saveNewFile) {
 					var ext = last.name.split(".").pop();
 					/* saveNewFile: the video is there before the window opens, and what was written is checked (picking an existing file empties it at once) */
@@ -2530,6 +2585,11 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		};
 		$("nt-rvideoed").onclick = function () {
 			var r = recById(curRec); if (!r) { api.toast("Pick a recording first."); return; }
+			if (window.MESDesk) {   /* a program of its own can't look into this one's storage: it opens the file in the folder, which carries the sections */
+				(dirH && dirOk === "granted" ? Promise.resolve() : ready("folder")).then(function () { paintDest(); return send(r.id, true); }).then(function (x) {
+					if (!x) return; if (x.h && x.h.deskPath) return MESDesk.call("video", x.h.deskPath).then(function (how) { api.toast(how === "app" ? "Opening “" + x.name + "” in MES Video Editor…" : "MES Video Editor is not on this computer. Its page opened: get it there, then open “" + x.name + "” with it.", null, 8000); });
+				}).catch(sorry); return;
+			}
 			if (!r.mem) { RL.openInVideo([r], function (u) { api.toast("Allow pop-ups, or open " + u); }); return; }
 			var I = window.MESImg; if (!I || !I.handoffSend) { api.download(sess[r.id], fileName(r)); return; }
 			RL.saveInfo(sess[r.id].size, r, "notes"); I.handoffSend("/video", [{ blob: sess[r.id], name: fileName(r), type: sess[r.id].type }], function (u) { api.toast("Allow pop-ups, or open " + u); }).catch(function (e) { api.toast("Could not hand it over: " + (e.message || e)); });

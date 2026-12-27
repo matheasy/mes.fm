@@ -42,6 +42,26 @@ var MESNotesRecs = (function () {
 		return sc.length || pz.length ? { pz: pz, sc: sc, s1: r.s1 || "" } : null;
 	};
 
+	/* ---------- the sections inside the video file itself, so they go wherever the file goes ----------
+	 * One last box that players skip: MP4 a "uuid" box, WebM a Void element. It holds MARKID, JSON {v, z: size of the video before it, ms, pz, sc, s1},
+	 * its own whole length (4 bytes) and "MESm", so it is found from the file's end without reading the video. */
+	var MARKID = "MES-recording-v1", MAGIC = "MESm";
+	P.markBox = function (r, size, ext) {
+		var i = P.info(r); if (!i || !/^(mp4|m4v|mov|webm)$/.test(ext)) return null;
+		var enc = new TextEncoder(), web = ext === "webm", js = enc.encode(JSON.stringify({ v: 1, z: size, ms: Math.round(r.ms || 0), pz: i.pz.map(Math.round), sc: i.sc, s1: i.s1 }));
+		var head = web ? 9 : 8, len = head + 16 + js.length + 8, u = new Uint8Array(len), d = new DataView(u.buffer);
+		if (web) { u[0] = 0xEC; u[1] = 1; d.setUint32(5, len - head); } else { d.setUint32(0, len); u.set(enc.encode("uuid"), 4); }
+		u.set(enc.encode(MARKID), head); u.set(js, head + 16); d.setUint32(len - 8, len); u.set(enc.encode(MAGIC), len - 4); return u;
+	};
+	/* the length of that box from the last 8 bytes of a file (0 = none), and what the box says: {z, ms, pz, sc, s1} or null */
+	P.markLen = function (u) { if (!u || u.length < 8) return 0; u = u.slice(u.length - 8); return String.fromCharCode(u[4], u[5], u[6], u[7]) === MAGIC ? new DataView(u.buffer).getUint32(0) : 0; };
+	P.markRead = function (u) {
+		try {
+			var dec = new TextDecoder(), head = [8, 9].filter(function (h) { return dec.decode(u.slice(h, h + 16)) === MARKID; })[0]; if (!head || P.markLen(u) !== u.length) return null;
+			var j = JSON.parse(dec.decode(u.slice(head + 16, u.length - 8))), i = P.info({ sc: j.sc, pz: Array.isArray(j.pz) ? j.pz : [], ms: +j.ms || 0, s1: String(j.s1 || "").slice(0, 80) }); return i ? Object.assign({ z: +j.z || 0, ms: +j.ms || 0 }, i) : null;
+		} catch (e) { return null; }
+	};
+
 	/* ---------- the list ---------- */
 	P.alive = function (list) { return (Array.isArray(list) ? list : []).filter(function (r) { return r && r.id && !r.del; }); };
 	/* op -> a new list. add {rec} (top; a known id is replaced in place) · patch {id, set} · order {ids} (these take the places they already hold,
@@ -287,6 +307,23 @@ var MESNotesRecs = (function () {
 	/* throw away a take whose pieces are on disk but which never made the list (a full disk) */
 	A.forget = function (id) { return tx(["kv", "blobs"], "readwrite", function (t) { t.objectStore("kv").delete("rectake:" + id); t.objectStore("blobs").delete(pieces(id)); }); };
 	A.readInfo = function (size) { return idb2("readonly", function (s, set) { var g = s.get(String(size)); g.onsuccess = function () { set(g.result || null); }; }).catch(function () { return null; }); };
+	/* the marks a video file carries (see P.markBox), or null; reads only its last bytes */
+	function bytes(b) { return new Response(b).arrayBuffer().then(function (a) { return new Uint8Array(a); }); }
+	A.readMarks = function (f) {
+		if (!f || f.size < 64) return Promise.resolve(null);
+		return bytes(f.slice(f.size - 8)).then(function (u) { var n = P.markLen(u); return n < 32 || n > 4194304 || n > f.size ? null : bytes(f.slice(f.size - n)).then(P.markRead); }).catch(function () { return null; });
+	};
+	/* the video with its sections in it, for a copy that leaves this browser (nothing is read, the box is only put behind it) */
+	A.marked = function (b, r) { var x = P.markBox(r, b.size, P.ext(r)); return x ? new Blob([b, x], { type: b.type || r.type }) : b; };
+	/* put them into a file that is on the disk already: true when done, false when the file is not that very video (its size tells) */
+	A.markFile = function (h, r, size) {
+		var x = P.markBox(r, size, P.ext(r)); if (!x) return Promise.resolve(false);
+		if (window.MESDesk && h.deskPath) return MESDesk.call("append", h.deskPath, size, x);
+		return h.getFile().then(function (f) {
+			if (f.size !== size) return false;
+			return h.createWritable({ keepExistingData: true }).then(function (w) { return w.write({ type: "write", position: size, data: x }).then(function () { return w.close(); }, function (e) { return w.abort().catch(function () { /* ignore */ }).then(function () { throw e; }); }); }).then(function () { return true; });
+		});
+	};
 	/* open recordings in the Video Editor, in this order: only their ids travel, /video takes the videos from here one at a time.
 	 * Call it inside the click. onBlocked(url) when the browser refuses the new tab. */
 	A.openInVideo = function (list, onBlocked) {

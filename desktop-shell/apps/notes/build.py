@@ -21,7 +21,7 @@ HTML = [
     ('<section class="nt-impblk">\n					<h3 class="nt-h3">From OneNote</h3>', '<section class="nt-impblk" hidden>\n					<h3 class="nt-h3">From OneNote</h3>'),
     ("OneNote's own <b>.one</b> files can't be read by a browser. Use the Microsoft sign-in above, or in OneNote use <i>File &gt; Export</i> and pick Word or PDF.",
      "From OneNote: open <a href=\"https://mes.fm/notes\">mes.fm/notes</a>, use <i>Import</i> there to bring your notebooks in with their handwriting, then <i>Download all notes</i> and open that file here. Or in OneNote use <i>File &gt; Export</i> and pick Word or PDF."),
-    ("The <a href=\"/video\">Video Editor</a> splits there.", "The Video Editor on mes.fm splits there."),
+    ("The <a href=\"/video\">Video Editor</a> splits there.", "MES Video Editor splits there: <b>✂ Open in Video Editor</b> under a recording."),
     ('<li><a href="/notes-record">All recordings</a>: a full page to sort, play and send them to the Video Editor.</li>', ""),
 ]
 JS = [
@@ -49,6 +49,6 @@ CSS = """
 #nt{position:fixed!important;inset:0;height:100%!important}
 /* AutoSave to a file: shown once there is a file (the notes themselves are always saved) */
 #nt:has(.nt-needcloud) .mcl-asw,#nt:has(.nt-needcloud) .mcl-chip{display:none!important}#nt .nt-b.nt-needcloud{color:inherit;box-shadow:none;font-weight:inherit}
-#nt-cloudrow,#nt-recpip,#nt-rall,#nt-rvideoed,#nt-rmax,#nt [data-latex-open],#nt .mes-pbtn{display:none!important}
+#nt-cloudrow,#nt-recpip,#nt-rall,#nt-rmax,#nt [data-latex-open],#nt .mes-pbtn{display:none!important}
 #nt .nt-recscroll a[href*="recorder-keys"]{display:none}
 """

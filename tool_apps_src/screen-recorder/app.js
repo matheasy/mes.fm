@@ -537,6 +537,12 @@
 		var p = info.writer ? info.wq.then(function () { return info.writer.close(); }).then(function () { out.dir = info.dir; out.fh = info.fh; return info.fh.getFile(); })
 			: Promise.resolve(new File(info.chunks, info.name, { type: info.type.split(";")[0] }));
 		p = p.then(function (file) { return /mp4/.test(info.type) ? fixMp4(file, info, out) : file; });
+		/* the sections go into the file itself, so they stay with it (recs.js markBox) */
+		if (info.video) p = p.then(function (file) {
+			var m = { file: info.name, type: info.type, pz: info.pz || [], sc: info.sc || [], ms: dur }; if (!RL.pure.info(m)) return file;
+			if (!info.fh) return new File([RL.marked(file, m)], info.name, { type: file.type });
+			return RL.markFile(info.fh, m, file.size).then(function () { return info.fh.getFile(); }).catch(function () { return file; });
+		});
 		p.then(function (file) { out.file = file; out.size = file.size; if (info.video) RL.saveInfo(file.size, { pz: info.pz || [], sc: info.sc || [], ms: dur }, "record"); addResult(out); toast(out.dir ? "Saved “" + info.name + "” in " + out.dir + "." : "Recording ready below: " + fmtB(file.size) + "."); })
 			.catch(function (e) { toast("Could not finish the file: " + (e.message || e.name)); if (info.chunks.length) { out.file = new File(info.chunks, info.name, { type: info.type.split(";")[0] }); out.size = out.file.size; addResult(out); } });
 	}
