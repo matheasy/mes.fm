@@ -2181,7 +2181,9 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		function checkRoom(t) {
 			var r0 = rec; if (o.keep === false) return;
 			RL.estimate().then(function (est) {
-				if (!rec || rec !== r0) return; roomNow = RP.room(est, t > 15000 ? rec.take.bytes() / t * 1000 : rec.bps); paintRoom();
+				if (!rec || rec !== r0) return;
+				/* the first 15 s say little: until then what earlier recordings took, at most what was asked for (rec.bps is BITS a second, room() wants bytes) */
+				roomNow = RP.room(est, t > 15000 ? rec.take.bytes() / t * 1000 : Math.min(rec.bps / 8, RP.rate(recs))); paintRoom();
 				var step = !roomNow || roomNow.min == null ? 0 : roomNow.min < 3 ? 3 : roomNow.min < 10 ? 2 : roomNow.min < 30 ? 1 : 0;
 				if (step > roomTold) { roomTold = step; api.toast("This device has room for about " + RP.mins(roomNow.min) + " more of this recording. Finish the section, stop, and download or delete older recordings."); }
 				if (!step) roomTold = 0;
