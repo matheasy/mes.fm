@@ -6,8 +6,6 @@
 	function click(q) { return function () { var b = document.querySelector(q); if (b) b.click(); }; }
 	function menu(k) { return click('#nt-filemenu [data-file="' + k + '"]'); }
 	function fmt(c) { return function () { if (X.editing()) document.execCommand(c); }; }
-	function inBox() { var a = document.activeElement; return !!a && (/^(INPUT|TEXTAREA)$/.test(a.tagName) || a.isContentEditable); }
-	function back(c, own) { return function () { var on = inBox(); try { on = on && document.queryCommandEnabled(c); } catch (e) { on = false; } if (on) document.execCommand(c); else own(); }; }
 	function rec() { return document.documentElement.dataset.mesRec || ""; }
 	function linked() { return X.cloud && X.cloud.link(X.cloudDoc()); }
 	/* a second place for the notes: asked before two notebooks are joined */
@@ -37,7 +35,7 @@
 		paperDom: X.paper, openButtons: ["#nt-imppick"], menuKeys: "opwn",
 		cmd: {
 			save: function () { return Promise.resolve(X.flushAll()).then(function () { if (linked()) X.cloud.save(X.cloudDoc()); else X.toast("Saved. Your notes are kept in this app and saved as you write."); }); }, "save-as": menu("backup"),
-			"new-page": function () { X.newPage(); }, "new-window": function () { var p = X.page(); if (p) X.openIn(p.id, "win"); }, undo: back("undo", X.undo), redo: back("redo", X.redo), find: function () { $("nt-q").focus(); }, "search-all": function () { if (!X.panesOn()) X.setPanes(true); $("nt-q").focus(); },
+			"new-page": function () { X.newPage(); }, "new-window": function () { var p = X.page(); if (p) X.openIn(p.id, "win"); }, undo: function () { X.stepBack(true); }, redo: function () { X.stepBack(false); }, find: function () { $("nt-q").focus(); }, "search-all": function () { if (!X.panesOn()) X.setPanes(true); $("nt-q").focus(); },
 			"open-linked": function () { return MESDesk.openDialog(); }, keep: menu("keep"), "backup-folder": menu("daily"), versions: menu("versions"), trash: menu("trash"), html: function () { X.pageHtmlFile(); },
 			bold: fmt("bold"), italic: fmt("italic"), underline: fmt("underline"), link: click('#nt-fmt [data-cmd="link"]'), lists: click("#nt-panes"), contents: click("#nt-tocbtn"), less: click("#nt-hidebar"), keys: click("#nt-keysbtn"),
 			"ins-text": click('[data-ins="text"]'), "ins-img": click('[data-ins="img"]'), "ins-link": click('[data-ins="link"]'), "ins-video": click('[data-ins="video"]'), "ins-math": click('[data-ins="math"]'), "ins-pdf": click('[data-ins="pdf"]'), "ins-space": click('[data-ins="space"]'),

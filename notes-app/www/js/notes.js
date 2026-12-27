@@ -3284,8 +3284,8 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		if (hist.length || redo.length) { foreign.push({ b: baseSig, t: theirs }); if (foreign.length > 40) { hist = []; redo = []; foreign = []; histCut = true; histUi(); } }
 		page.blocks = r.blocks; page.ink = r.ink; if (page.bg !== r.bg) { page.bg = r.bg; pg.className = "nt-page bg-" + page.bg; paintBg(); }
 		var took = {}; r.took.forEach(function (id) { took[id] = 1; });
-		r.gone.forEach(function (id) { var el = blockEl(id); if (el) el.remove(); });
-		page.blocks.forEach(function (b) { var el = blockEl(b.id); if (el && took[b.id]) { el.remove(); el = null; } if (!el) mountBlock(b); });
+		r.gone.forEach(function (id) { var el = blockEl(id); if (el) offScreen(function () { el.remove(); }); });
+		page.blocks.forEach(function (b) { var el = blockEl(b.id); if (el && took[b.id]) { offScreen(function () { el.remove(); }); el = null; } if (!el) mountBlock(b); });
 		if (sel) { sel = null; paintSel(); }
 		layout(); if (ui.toc) paintToc();
 		setBase(page, { page: theirs, took: r.took, same: same });
@@ -3686,7 +3686,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 					var p = all[id], ch = false;
 					return Promise.all((p.blocks || []).map(function (b) {
 						if (b.t === "img" && !b.key && b.src) return grabPic(b.src).then(function (k) { if (k) { b.key = k; delete b.src; ch = true; } else fails++; });
-						if (b.t === "text") return fixHtml(b.html).then(function (r) { if (!r) return; fails += r.fail; if (r.changed) { b.html = r.html; ch = true; } });
+						if (b.t === "text") return fixHtml(b.html).then(function (r) { if (!r) return; fails += r.fail; if (r.changed) { b.html = N.cleanHtml(r.html); ch = true; } });
 					})).then(function () { if (!ch) return; return pagePut(p).then(function () { if (page && page.id === id) { page.blocks = p.blocks; var st = scroll.scrollTop, sl = scroll.scrollLeft; renderPage(); scroll.scrollTop = st; scroll.scrollLeft = sl; } }); });
 				});
 			}, Promise.resolve()).then(function () { return fails; });
@@ -3733,9 +3733,13 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		if (e.key === "Enter" || e.key === "Escape") { var m = page && N.find(L.pages, page.id); if (m && e.target.closest(".nt-dted")) { e.preventDefault(); paintDate(m); $("nt-date").querySelector(".nt-dtbtn").focus(); } }
 	});
 	$("nt-date").addEventListener("focusout", function () { setTimeout(function () { var box = $("nt-date"), m = page && N.find(L.pages, page.id); if (m && box.querySelector(".nt-dted") && !box.contains(document.activeElement)) paintDate(m); }, 150); });
+	/* boxes taken off the screen by a redraw: the device reports "focus left" for the one being typed in, and its old text must not be
+	   written over the page that was just put in place (Undo undid itself that way) */
+	var redrawing = false;
+	function offScreen(f) { redrawing = true; try { f(); } finally { redrawing = false; } }
 	function renderPage() {
 		laser = [];   // lines still glowing belong to the page they were drawn on
-		blocksEl.innerHTML = "";
+		offScreen(function () { blocksEl.innerHTML = ""; });
 		var has = !!page;
 		$("nt-head").hidden = !has;
 		if (!has) { if (ui.toc) setTimeout(paintToc, 0); blocksEl.innerHTML = '<div style="position:absolute;left:48px;top:40px;color:var(--nt-muted)">' + (cur.sec ? "This section has no pages yet. Press <b>＋ Page</b>." : "Make a section first.") + "</div>"; layout(); drawInk(); return; }
@@ -3913,7 +3917,31 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		if (!e) {   // every box records its state again on the next click; the one being typed in keeps the step it has
 			var on = editing(); blocksEl.querySelectorAll(".nt-blk").forEach(function (x) { x.__snapped = 0; }); if (on && from === hist) { hist.push(c); on.closest(".nt-blk").__snapped = 1; }
 			histUi(); toast(none); return;
-		} to.push(c); restore(e); histUi();
+		} to.push(c); var at = caretPath(); restore(e); histUi(); caretBack(at);
+	}
+	/* the page is drawn anew by a step back: the cursor goes back to its line, or the next letters typed would be tool keys */
+	function caretPath() {
+		var tx = editing(), r = tx && caretRange(); if (!r || !tx.contains(r.startContainer)) return null;
+		var p = [], n = r.startContainer; for (; n !== tx; n = n.parentNode) p.unshift(Array.prototype.indexOf.call(n.parentNode.childNodes, n));
+		return { id: tx.closest(".nt-blk").dataset.id, p: p, o: r.startOffset };
+	}
+	function caretBack(at) {
+		var el = at && blockEl(at.id), tx = el && el.querySelector(".nt-tx"); if (!tx) return;
+		var n = tx, whole = at.p.every(function (i) { var c = n.childNodes[Math.min(i, n.childNodes.length - 1)]; if (!c || /^(IMG|BR|HR)$/.test(c.nodeName)) return false; n = c; return true; });
+		var st = scroll.scrollTop, sl = scroll.scrollLeft; el.__snapped = 1; tx.focus({ preventScroll: true });
+		setCaret(n, whole ? Math.min(at.o, n.nodeType === 3 ? n.nodeValue.length : n.childNodes.length) : 0); scroll.scrollTop = st; scroll.scrollLeft = sl;
+	}
+	/* changes made to a text box by this script (Tab, picture size...) are unknown to the device's own undo, which would take back older typing
+	   instead. Each one leaves a mark: how the box looked right after it. While the box looks like that, the next step back is the page's */
+	function ownStep(tx) { if (tx) (tx.__own = tx.__own || []).push(tx.innerHTML); }
+	function ownUndo(tx) { var m = tx && tx.__own; if (!m || !m.length || m[m.length - 1] !== tx.innerHTML) return false; m.pop(); undo(); return true; }
+	/* Ctrl+Z / Ctrl+Shift+Z, from the keyboard or a menu: the device's own steps while there are any in this box, then the page's. The device
+	   also says "yes, there is more" for boxes that a redraw has replaced and then does nothing: that is noticed, and the page's step is taken */
+	function stepBack(back) {
+		var tx = editing(), c = back ? "undo" : "redo", a = document.activeElement; if (back && ownUndo(tx)) return;
+		if (!tx && a && /^(INPUT|TEXTAREA)$/.test(a.tagName)) { var on = false; try { on = document.queryCommandEnabled(c); } catch (e) { /* no */ } if (on) { document.execCommand(c); return; } }
+		if (tx && tx.__typed) { var was = tx.innerHTML; try { document.execCommand(c); } catch (e) { /* no */ } if (tx.innerHTML !== was) return; }
+		if (back) undo(); else redoIt();
 	}
 	function undo() { backTo(hist, redo, histCut ? "Nothing more to undo: the last 100 steps are kept. Older copies of this page are in Versions." : "Nothing more to undo. This is how the page was when you opened it here."); }
 	function redoIt() { backTo(redo, hist, "Nothing more to redo. This is your newest version."); }
@@ -4239,11 +4267,17 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	}
 	/* the same clean-up for text already in a note (pasted before this existed) */
 	function cleanStyles(tx) {
-		var changed = false;
+		var changed = false, on = document.activeElement === tx;   // being typed in: only the colours go, the tags stay, so the cursor does not move
+		/* Chrome writes <font color="#333333"> by itself when lines are joined or a blank line is started: an ordinary text colour of one look
+		   that can't be read in the other. A real colour becomes a normal style */
+		tx.querySelectorAll("font[color]").forEach(function (el) {
+			var v = el.getAttribute("color"); el.removeAttribute("color"); changed = true; if (keepStyle("color", v, null)) el.style.color = v;
+			if (!on && !el.attributes.length) { while (el.firstChild) el.parentNode.insertBefore(el.firstChild, el); el.remove(); }
+		});
 		tx.querySelectorAll("[style]").forEach(function (el) {
 			var own = { fs: el.getAttribute("data-fs"), ff: el.getAttribute("data-ff") || (el.style.fontFamily ? 1 : null) };
 			["color", "background-color", "font-size"].forEach(function (k) { var v = el.style.getPropertyValue(k); if (v && !keepStyle(k, v, own)) { el.style.removeProperty(k); changed = true; } });
-			if (!el.getAttribute("style")) { el.removeAttribute("style"); if (el.tagName === "SPAN" && !el.attributes.length) { while (el.firstChild) el.parentNode.insertBefore(el.firstChild, el); el.remove(); } }
+			if (!el.getAttribute("style")) { el.removeAttribute("style"); if (!on && el.tagName === "SPAN" && !el.attributes.length) { while (el.firstChild) el.parentNode.insertBefore(el.firstChild, el); el.remove(); } }
 		});
 		return changed;
 	}
@@ -4297,9 +4331,10 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	}
 	blocksEl.addEventListener("focusin", function (e) { var el = e.target.closest(".nt-blk"); if (el) { el.classList.add("is-focus"); if (el.querySelector(".nt-tx") === e.target && !el.__snapped) { el.__snapped = 1; snap(); } } });
 	blocksEl.addEventListener("focusout", function (e) {
+		if (redrawing) return;
 		var el = e.target.closest(".nt-blk"); if (!el) return; el.classList.remove("is-focus"); el.__snapped = 0;
 		var tx = el.querySelector(".nt-tx"); if (!tx) return;
-		stripZw(tx); linkify(tx); tx.querySelectorAll("a[data-al]").forEach(trimLink);
+		stripZw(tx); cleanStyles(tx); linkify(tx); tx.querySelectorAll("a[data-al]").forEach(trimLink);
 		if (!tx.textContent.trim() && !tx.querySelector("img,hr,table")) { var id = el.dataset.id; setTimeout(function () { if (document.activeElement !== tx && el.isConnected && !tx.textContent.trim() && !tx.querySelector("img,hr,table")) { page.blocks = page.blocks.filter(function (b) { return b.id !== id; }); el.remove(); dropSnap(); touchPage(true); } }, 150); return; }
 		if (syncText(el)) touchPage(true);
 	});
@@ -4430,7 +4465,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	blocksEl.addEventListener("keydown", function (e) { var tx = e.target.closest && e.target.closest(".nt-tx"); if (tx) capText(tx); }, true);
 	root.addEventListener("pointerdown", function (e) { if (e.target.closest("#nt-fmt, .nt-ctx, .nt-menu")) { var r = caretRange(), n = r && r.startContainer, tx = n && (n.nodeType === 1 ? n : n.parentNode).closest(".nt-tx"); if (tx) capText(tx); } }, true);
 	blocksEl.addEventListener("paste", function (e) { var tx = e.target.closest && e.target.closest(".nt-tx"); if (tx) capText(tx); }, true);
-	blocksEl.addEventListener("input", function (e) { var tx = e.target.closest(".nt-tx"); if (tx) followText(tx, e.inputType); });
+	blocksEl.addEventListener("input", function (e) { var tx = e.target.closest(".nt-tx"); if (tx) { if (e.inputType) tx.__typed = 1; followText(tx, e.inputType); } if (e.inputType && redo.length && !/^history/.test(e.inputType)) { redo = []; histUi(); } });
 	/* a box made wider or narrower: its lines wrap anew, so what is written goes with the line it sits on. The lines (the box's paragraphs)
 	   before the change; at the end each group moves by as much as the nearest line above it did */
 	function linesOf(tx) { var out = [], t = pg.getBoundingClientRect().top; tx.querySelectorAll("div,p,li,h1,h2,h3,h4,pre,br,tr").forEach(function (n) { var q = n.getBoundingClientRect(); out.push({ n: n, y: (q.top - t) / ui.z }); }); out.push({ n: tx, y: (tx.getBoundingClientRect().top - t) / ui.z }); return out; }
@@ -4617,7 +4652,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	var picRO = window.ResizeObserver ? new ResizeObserver(function () { placePic(); }) : null;
 	function pickPic(t) { if (picRO) { if (picSel) picRO.disconnect(); if (t) picRO.observe(t.el); } picSel = t || null; placePic(); }
 	function picStart(t) { snap(); t.lines = t.inline ? linesOf(t.blk.querySelector(".nt-tx")) : null; t.h0 = t.blk.offsetHeight; t.bw = t.b.w; }
-	function picDone(t) { if (t.inline) { followWidth(t.blk, t.lines, t.h0); syncText(t.blk); } layout(); touchPage(true); }
+	function picDone(t) { if (t.inline) { followWidth(t.blk, t.lines, t.h0); syncText(t.blk); ownStep(t.blk.querySelector(".nt-tx")); } layout(); touchPage(true); }
 	function picSize(t, w) {
 		w = Math.max(24, Math.min(4000, Math.round(w)));
 		if (!t.inline) { var k = (t.b.h || t.blk.offsetHeight) / t.b.w; t.b.w = w; t.b.h = Math.max(8, Math.round(w * k)); placeBlock(t.blk, t.b); return; }
@@ -4626,6 +4661,13 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	}
 	function picDrop(t) { var p = t.el.parentNode, tx = t.blk.querySelector(".nt-tx"); t.el.remove(); while (p && p !== tx && !p.textContent.trim() && !p.querySelector("img,br,hr,td,th")) { var q = p.parentNode; p.remove(); p = q; } }
 	function picDel(t) { if (!t.inline) { removeBlock(t.b.id); pickPic(null); layout(); return; } picStart(t); picDrop(t); pickPic(null); picDone(t); }
+	/* Tab / Shift+Tab with a picture picked: only the picture moves, and it stays picked */
+	function picIndent(t, out) {
+		if (!t.inline) { var x = Math.max(0, t.b.x + (out ? -30 : 30)); if (x === t.b.x) return; snap(); t.b.x = x; placeBlock(t.blk, t.b); placePic(); layout(); touchPage(true); return; }
+		var tx = t.blk.querySelector(".nt-tx"), r = document.createRange(); r.selectNode(t.el); tx.focus({ preventScroll: true });
+		var li = inList(t.el, tx); if (li) { var sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); }
+		indentText(out, li ? null : t.el); if (t.el.isConnected) pickPic(picOf(t.el));
+	}
 	function picCopy(t) {
 		if (!window.ClipboardItem || !navigator.clipboard) { toast("This device can't copy pictures. Shift + right-click it for the device's own menu."); return Promise.resolve(false); }
 		var png = picBlob(t).then(function (bl) { if (!bl) throw new Error("the picture is not in this device"); return createImageBitmap(bl); }).then(function (im) { var c = document.createElement("canvas"); c.width = im.width; c.height = im.height; c.getContext("2d").drawImage(im, 0, 0); return new Promise(function (ok, no) { c.toBlob(function (x) { if (x) ok(x); else no(new Error("it could not be read")); }, "image/png"); }); });
@@ -4674,7 +4716,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		function up() { g.removeEventListener("pointermove", mv); g.removeEventListener("pointerup", up); g.removeEventListener("pointercancel", up); if (moved) picDone(t); else dropSnap(); placePic(); }
 		g.addEventListener("pointermove", mv); g.addEventListener("pointerup", up); g.addEventListener("pointercancel", up);
 	});
-	document.addEventListener("pointerdown", function (e) { if (picSel && !e.target.closest(".nt-picsel, .nt-ctx, .nt-bh") && e.target !== picSel.el) pickPic(null); }, true);
+	document.addEventListener("pointerdown", function (e) { if (picSel && !e.target.closest('.nt-picsel, .nt-ctx, .nt-bh, [data-cmd="ntIndent"], [data-cmd="ntOutdent"]') && e.target !== picSel.el) pickPic(null); }, true);
 	blocksEl.addEventListener("input", function () { if (picSel) pickPic(null); });
 	document.addEventListener("keydown", function (e) {
 		if (!picSel || !root.isConnected || !$("nt-keysp").hidden || e.target.closest && e.target.closest("input, textarea, select, .nt-ctx, dialog")) return;
@@ -4682,6 +4724,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		if (/^(control|shift|alt|meta|capslock|f\d+)$/.test(k)) return;
 		if (k === "delete" || k === "backspace") picDel(t); else if (k === "escape") pickPic(null);
 		else if (mod && k === "c") { clip = null; picCopy(t); } else if (mod && k === "x") { clip = null; picCopy(t).then(function (ok) { if (ok && t.el.isConnected) picDel(t); }); }
+		else if (k === "tab" && !mod && !e.altKey) picIndent(t, e.shiftKey);
 		else { pickPic(null); return; }
 		e.preventDefault(); e.stopPropagation();
 	}, true);
@@ -4691,6 +4734,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	$("nt-fmt").addEventListener("mousedown", function (e) { if (e.target.closest("button")) e.preventDefault(); });
 	$("nt-fmt").addEventListener("click", function (e) {
 		var b = e.target.closest("[data-cmd]"); if (!b) return;
+		if (picSel && /^nt(In|Out)dent$/.test(b.dataset.cmd)) { picIndent(picSel, b.dataset.cmd === "ntOutdent"); return; }
 		var tx = editing(); if (!tx) { toast("Click in a text box first."); return; }
 		if (b.dataset.cmd === "link") {
 			var sl = getSelection(), rg = sl.rangeCount ? sl.getRangeAt(0).cloneRange() : null;
@@ -4893,20 +4937,76 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	}
 	$("nt-ffbtn").addEventListener("click", function () { if (ffPop && !ffPop.hidden) closeFonts(); else openFonts(); });
 
-	/* indent / outdent like OneNote: list items nest (browser indent), other lines move 30px in or out (margin-left, kept by sanitize) */
-	function topBlocks(tx, r) { return Array.prototype.filter.call(tx.children, function (c) { return !/^(UL|OL)$/.test(c.tagName) && r.intersectsNode(c); }); }
-	function indentText(out) {
-		var tx = editing(), r = caretRange(); if (!tx || !r || !tx.contains(r.startContainer)) return false;
+	/* indent / outdent like OneNote: list items nest (browser indent), other lines move 30px in or out (margin-left, kept by sanitize).
+	   A line is what the person sees as one, not the device's block: pasted pages often have a whole article, pictures and all, inside one
+	   <div>, or lines parted by <br> only. linesAt() finds the lines the selection touches, asLine() gives one a block of its own. */
+	var BLK = /^(DIV|P|H[1-6]|PRE|BLOCKQUOTE|UL|OL|LI|TABLE|TBODY|THEAD|TR|TD|TH|HR|SECTION|ARTICLE|FIGURE|CENTER)$/, BLKQ = "div,p,h1,h2,h3,h4,h5,h6,pre,blockquote,ul,ol,table,hr,section,article,figure,center";
+	function isPic(n) { return n.nodeType === 1 && (n.tagName === "IMG" || !!n.querySelector("img")); }
+	function linesAt(tx, r, pic) {
+		var out = [];
+		function flush(box, run) {
+			if (!run.length) return []; var last = run[run.length - 1], br = last.nodeName === "BR";
+			if (!br && !run.some(function (n) { return isPic(n) || /[^ \t\r\n]/.test(n.textContent) || n.nodeName === "BR"; })) return [];   // only the spaces between two blocks
+			var a = document.createRange(); a.setStartBefore(run[0]); if (br) a.setEndBefore(last); else a.setEndAfter(last);
+			var s = a.compareBoundaryPoints(Range.END_TO_START, r), e = a.compareBoundaryPoints(Range.START_TO_END, r);   // a's start against r's end, a's end against r's start
+			return (r.collapsed ? s <= 0 && e >= 0 : run.length === 1 && br ? s < 0 && e >= 0 : s < 0 && e > 0) ? [{ box: box, run: run }] : [];
+		}
+		(function walk(box) {
+			var run = [], runs = 0, mixed = false, got = [];
+			function end() { if (run.length) { runs++; got = got.concat(flush(box, run)); run = []; } }
+			Array.prototype.slice.call(box.childNodes).forEach(function (n) {
+				var el = n.nodeType === 1, tag = el ? n.tagName : "";
+				if (el && (BLK.test(tag) || n.querySelector(BLKQ))) { end(); mixed = true; if (r.intersectsNode(n) && !/^(UL|OL|TABLE|HR)$/.test(tag)) walk(n); return; }
+				/* a picture that sits on a line by itself, though no line break parts it from the words before or after */
+				if (pic && el && n.contains(pic) && !n.textContent.trim()) {
+					var q = pic.getBoundingClientRect(), c = document.createRange();
+					if (run.length) { c.setStartBefore(run[0]); c.setEndAfter(run[run.length - 1]); if (c.getBoundingClientRect().bottom <= q.top + 6) end(); }
+					run.push(n); var nx = n.nextSibling; if (nx && nx.nodeName !== "BR") { c.selectNode(nx); var z = c.getClientRects()[0]; if (z && z.top >= q.bottom - 6) end(); }
+					return;
+				}
+				run.push(n); if (tag === "BR") end();
+			});
+			end();
+			if (!box.childNodes.length && r.intersectsNode(box)) got.push({ box: box, run: [], all: true });
+			if (box !== tx && BLK.test(box.tagName) && !mixed && runs === 1) got.forEach(function (g) { g.all = true; });
+			out = out.concat(got);
+		})(tx);
+		return out;
+	}
+	function asLine(l) {
+		if (l.all) return l.box;
+		var d, last = l.run[l.run.length - 1], first = l.run[0];
+		if (/^(P|H[1-6]|PRE)$/.test(l.box.tagName)) {   // no block may sit inside these: they are cut in up to three
+			var tail = l.box.cloneNode(false); d = l.box.cloneNode(false); tail.removeAttribute("id"); d.removeAttribute("id");
+			while (last.nextSibling) tail.appendChild(last.nextSibling); l.box.after(d); if (tail.childNodes.length) d.after(tail);
+			l.run.forEach(function (n) { d.appendChild(n); }); if (!l.box.childNodes.length) { if (l.box.id) d.id = l.box.id; l.box.remove(); }
+		} else { d = document.createElement("div"); first.parentNode.insertBefore(d, first); l.run.forEach(function (n) { d.appendChild(n); }); }
+		if (l.run.length > 1 && last.nodeName === "BR") last.remove();   // the block ends the line now
+		return d;
+	}
+	function moveLeft(c, out) {
+		var m = Math.max(0, Math.min(600, (Math.round((parseFloat(c.style.marginLeft) || 0) / 30) + (out ? -1 : 1)) * 30));
+		c.style.marginLeft = m ? m + "px" : ""; if (!c.getAttribute("style")) c.removeAttribute("style");
+	}
+	function indentText(out, pic) {
+		var tx = editing(), r = caretRange(); if (!tx) return false;
+		if (pic) { r = document.createRange(); r.selectNode(pic); }
+		if (!r || !tx.contains(r.startContainer)) return false;
 		if (inList(r.startContainer, tx)) { document.execCommand(out ? "outdent" : "indent"); return true; }
-		var bl = topBlocks(tx, r);
-		if (!bl.length || bl.some(function (c) { return c.nodeType !== 1; })) { document.execCommand("formatBlock", false, "div"); r = caretRange(); bl = r ? topBlocks(tx, r) : []; }
-		if (!bl.length) return false;
-		snap();
-		bl.forEach(function (c) {
-			var m = Math.max(0, Math.min(600, (Math.round((parseFloat(c.style.marginLeft) || 0) / 30) + (out ? -1 : 1)) * 30));
-			c.style.marginLeft = m ? m + "px" : ""; if (!c.getAttribute("style")) c.removeAttribute("style");
-		});
-		tx.dispatchEvent(new Event("input", { bubbles: true }));
+		var ls = linesAt(tx, r, pic); if (!ls.length) return false;
+		function own(l) { return l.all && parseFloat(l.box.style.marginLeft) > 0; }
+		/* back out: a line's own indent first, else that of the box around it (a whole part that was moved in before) */
+		var boxes = []; if (out) { if (!ls.some(own)) ls.forEach(function (l) { for (var p = l.all ? l.box.parentNode : l.box; p && p !== tx; p = p.parentNode) if (parseFloat(p.style.marginLeft) > 0) { if (boxes.indexOf(p) < 0) boxes.push(p); break; } }); ls = ls.filter(own); if (!ls.length && !boxes.length) return true; }
+		capText(tx); snap();
+		/* moving nodes resets the selection: its two ends are remembered as places in the nodes themselves */
+		var sel0 = caretRange(); function keep(n, o) { if (n.nodeType === 3 || !n.childNodes.length) return { n: n, o: o }; var c = n.childNodes[o]; if (c && !(c.nodeName === "BR" && o > 0 && n.childNodes[o - 1].nodeName !== "BR")) return { b: c }; return { a: n.childNodes[o - 1] }; }
+		var k1 = sel0 && tx.contains(sel0.startContainer) && keep(sel0.startContainer, sel0.startOffset), k2 = k1 && keep(sel0.endContainer, sel0.endOffset);
+		ls.map(asLine).concat(boxes).forEach(function (c) { moveLeft(c, out); });
+		if (k1) {
+			var nr = document.createRange(), put = function (k, w) { var x = k.n || k.b || k.a; if (!x || !tx.contains(x)) return; if (k.n) nr[w](k.n, k.o); else nr[w + (k.b ? "Before" : "After")](x); };
+			nr.selectNodeContents(tx); nr.collapse(true); put(k1, "setStart"); if (sel0.collapsed) nr.collapse(true); else put(k2, "setEnd"); var sl = getSelection(); sl.removeAllRanges(); sl.addRange(nr);
+		}
+		tx.dispatchEvent(new Event("input", { bubbles: true })); syncText(tx.closest(".nt-blk")); touchPage(true); ownStep(tx);
 		return true;
 	}
 	$("nt-block").addEventListener("change", function () { var tx = editing(); if (tx) document.execCommand("formatBlock", false, this.value); this.value = "div"; });
@@ -5077,9 +5177,15 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	root.querySelectorAll(".nt-pop [data-close]").forEach(function (b) { b.onclick = function () { b.closest(".nt-pop").hidden = true; }; });
 
 	/* ---------- view options ---------- */
-	function themeTxt() { $("nt-theme").textContent = document.body.classList.contains("dark-mode") ? "☀ Switch to light" : "🌙 Switch to dark"; }
-	$("nt-theme").onclick = function () { var b = document.getElementById("themeToggleBtn"); if (b) b.click(); else { var d = document.body.classList.toggle("dark-mode"); try { localStorage.setItem("theme", d ? "dark" : "light"); } catch (e) { /* ignore */ } } setTimeout(themeTxt, 60); };
-	themeTxt(); new MutationObserver(themeTxt).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+	/* two places: View, and the ☀ / 🌙 button that is always in sight in the toolbar */
+	function themeTxt() { var d = document.body.classList.contains("dark-mode"), w = d ? "Switch to light" : "Switch to dark", i = d ? "☀" : "🌙"; $("nt-theme").textContent = i + " " + w; var b = $("nt-themeb"); b.textContent = i; b.title = w; b.setAttribute("aria-label", w); }
+	$("nt-theme").onclick = $("nt-themeb").onclick = function () {
+		var b = document.getElementById("themeToggleBtn"), ph = document.getElementById("app-look");   // ph: the phone app's own menu, which remembers it and colours the clock bar
+		if (b) b.click(); else if (ph) { ph.value = document.body.classList.contains("dark-mode") ? "light" : "dark"; ph.dispatchEvent(new Event("change")); } else { var d = document.body.classList.toggle("dark-mode"); try { localStorage.setItem("theme", d ? "dark" : "light"); } catch (e) { /* ignore */ } } setTimeout(themeTxt, 60); };
+	$("nt-themeb").addEventListener("mousedown", function (e) { e.preventDefault(); });   // the cursor stays in the text
+	/* a colour the device wrote into the text while the other look was on is taken out at once */
+	var wasDark = document.body.classList.contains("dark-mode");
+	themeTxt(); new MutationObserver(function () { themeTxt(); var d = document.body.classList.contains("dark-mode"); if (d === wasDark) return; wasDark = d; blocksEl.querySelectorAll(".nt-tx").forEach(function (tx) { if (cleanStyles(tx) && syncText(tx.closest(".nt-blk"))) touchPage(true); }); }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
 	if (window.MESCmd) window.MESCmd.add(root, {
 		btn: $("nt-findbtn"), before: closeMenus, toast: toast, busy: function () { return !!editing(); }, eg: "“eraser”, “equation”, “dark” or “backup”",
 		scan: [["#nt-tools", "Tool"], ["#nt-insmenu", "Insert"], ["#nt-fmt", "Text"], ["#nt-viewmenu", "View"], ["#nt-filemenu", "Open / Save"], ["#nt-recbtn", "Record"], ["#nt-panes", "View"], ["#nt-tocbtn", "View"], ["#nt-keysbtn", "Help"], ["#nt-helpbtn", "Help"], ["#nt-undo", "Edit"], ["#nt-redo", "Edit"], ["#nt-addsec", "Notebook"], ["#nt-addpage", "Notebook"], ["#nt-trashbtn", "Notebook"], ["#nt-bookbtn", "Notebook"]],
@@ -5162,9 +5268,10 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	$("nt-showside").onclick = function () { ui.hs = false; saveUi(); paintPanes(); setTimeout(function () { layout(); drawInkNow(); }, 0); };
 	/* one-row toolbar: the saved status, Record and » stay pinned at the right end, side by side */
 	function pinBar() {
-		if (!ui.nobar) return; var b = $("nt-bar"), more = $("nt-barmore"), x = 0, gap = 4;
+		var b = $("nt-bar"), more = $("nt-barmore"), x = 0, gap = 4, pins = [more, $("nt-themeb"), $("nt-recquick"), $("nt-recbtn"), b.querySelector(".mcl-chip")];
+		if (!ui.nobar) { pins.forEach(function (e) { if (e) e.style.right = ""; }); return; }   // left behind, it pushed Record over View in the whole toolbar
 		more.hidden = b.scrollWidth - (more.hidden ? 0 : more.offsetWidth + gap) <= b.clientWidth;
-		[more, $("nt-recquick"), $("nt-recbtn"), b.querySelector(".mcl-chip")].forEach(function (e) { if (!e || !e.offsetWidth) return; e.style.right = x + "px"; x += e.offsetWidth + gap; });
+		pins.forEach(function (e) { if (!e || !e.offsetWidth) return; e.style.right = x + "px"; x += e.offsetWidth + gap; });
 		more.textContent = b.scrollLeft + b.clientWidth >= b.scrollWidth - 2 ? "«" : "»";
 	}
 	$("nt-barmore").onclick = function () { var b = $("nt-bar"), end = b.scrollLeft + b.clientWidth >= b.scrollWidth - 2; b.scrollTo({ left: end ? 0 : b.scrollLeft + b.clientWidth * 0.6, behavior: "smooth" }); };
@@ -5347,8 +5454,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		if (e.key === " " && spaceHand) { e.preventDefault(); return; }   /* held Space repeats: don't scroll the window */
 		// in a text box the device undoes the typing; when it has nothing left, the page's own steps go on from there
 		if (mod && !e.altKey && /^[zy]$/i.test(e.key) && t && t.closest && t.closest(".nt-tx")) {
-			var back = !e.shiftKey && !/y/i.test(e.key), more = true; try { more = document.queryCommandEnabled(back ? "undo" : "redo"); } catch (x) {}
-			if (!more) { e.preventDefault(); if (back) undo(); else redoIt(); } return;
+			e.preventDefault(); stepBack(!e.shiftKey && !/y/i.test(e.key)); return;
 		}
 		if (mod && (e.key === "z" || e.key === "Z") && !typing) { e.preventDefault(); if (e.shiftKey) redoIt(); else undo(); return; }
 		if (mod && (e.key === "y" || e.key === "Y") && !typing) { e.preventDefault(); redoIt(); return; }
@@ -5488,7 +5594,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		snap: snap, tell: tell, touchLibQuiet: function () { dirtyLib = true; clearTimeout(libTimer); libTimer = setTimeout(flushLib, 50); }, busy: function () { return !!live || now() - inkAt < 2500; }, pullPage: pullPage, repaintLib: repaintLib, now: now, strokeOn: strokeOn, blockHtml: blockHtml, placeBlock: placeBlock, blobUrl: blobUrl, typeset: typeset, menuAt: menuAt, changed: changed, paintPages: paintPages, renderPage: renderPage, localizeAll: localizeAll, onChange: function (f) { changeHooks.push(f); },
 		cloud: null, cloudDoc: function () { return null; }, cloudDirty: function () { return false; }
 	};
-	api.paper = paper; api.openIn = openIn; api.editMath = editMath; api.eqHtml = eqHtml; api.printPage = printPage; api.pageHtmlFile = pageHtmlFile; api.undo = undo; api.redo = redoIt; api.zoomTo = zoomTo; api.editing = editing;
+	api.paper = paper; api.openIn = openIn; api.editMath = editMath; api.eqHtml = eqHtml; api.printPage = printPage; api.pageHtmlFile = pageHtmlFile; api.undo = undo; api.redo = redoIt; api.stepBack = stepBack; api.zoomTo = zoomTo; api.editing = editing;
 	api.paintState = paintState;
 	api.keyName = function (k) { return N.keyName(k, keyMode()); }; paintKeyNames();
 	window.MESNotesApp = api;

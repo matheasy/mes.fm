@@ -314,6 +314,8 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 		display:flex; flex-direction:column; height:var(--mes-gh, calc(100vh - 120px)); min-height:520px; border:1px solid var(--nt-line); border-radius:0.6em; overflow:hidden; background:var(--nt-side); color:var(--nt-ink); position:relative;}
 	html body.dark-mode #nt.nt {--nt-bar:#23262b; --nt-line:#3a3f47; --nt-side:#1b1d21; --nt-side2:#25282e; --nt-sel:#323a4d; --nt-ink:#e8eaee; --nt-muted:#a3abb7; --nt-paper:#1e1f22; --nt-rule:#2f3a48; --nt-card:#26292e; --nt-hov:#2e3238; --nt-acc:#b79bff;}
 	html body.dark-mode #nt.nt.nt-lightpage {--nt-paper:#ffffff; --nt-rule:#c9dcef;}
+	/* a white page in dark mode: what is on the page takes the light look, letters too */
+	html body.dark-mode #nt.nt.nt-lightpage #nt-page {--nt-ink:#1d2129; --nt-muted:#5f6876; --nt-line:#d9dde3; --nt-side2:#eef0f3; --nt-card:#ffffff; --nt-hov:#e8ebf0; --nt-acc:#6d3fc4; color:var(--nt-ink);}
 	#nt.mes-pfill {height:100%; border-radius:0; border:0;}
 	/* toolbar */
 	#nt .nt-bar {display:flex; flex-wrap:wrap; align-items:center; gap:0.2em; padding:0.35em 0.5em; background:var(--nt-bar); border-bottom:1px solid var(--nt-line); position:relative; z-index:20;}
@@ -443,9 +445,10 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#nt.nt-nobar .nt-bar > .nt-grow {order:7;}
 	#nt.nt-nobar .mcl-chip {order:8;}
 	#nt.nt-nobar :is(#nt-recbtn, #nt-recquick) {order:9;}
-	#nt.nt-nobar #nt-barmore {order:10; border-color:var(--nt-line); font-weight:700;}
-	#nt.nt-nobar :is(.mcl-chip, #nt-recbtn, #nt-recquick, #nt-barmore) {position:sticky; right:0; z-index:2; box-shadow:0 0 0 0.2em var(--nt-bar);}
-	#nt.nt-nobar :is(#nt-recbtn, #nt-barmore) {background:var(--nt-card);}
+	#nt.nt-nobar #nt-themeb {order:10;}
+	#nt.nt-nobar #nt-barmore {order:11; border-color:var(--nt-line); font-weight:700;}
+	#nt.nt-nobar :is(.mcl-chip, #nt-recbtn, #nt-recquick, #nt-themeb, #nt-barmore) {position:sticky; right:0; z-index:2; box-shadow:0 0 0 0.2em var(--nt-bar);}
+	#nt.nt-nobar :is(#nt-recbtn, #nt-themeb, #nt-barmore) {background:var(--nt-card);}
 	#nt.nt-nobar #nt-recbtn {border-color:var(--nt-line);}
 	#nt:not(.nt-nobar) #nt-barmore {display:none;}
 	#nt.nt-nobar .nt-tools .nt-lbl {display:none;}
@@ -556,13 +559,17 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#nt .nt-tx li {display:list-item; margin:0.05em 0;}
 	#nt .nt-tx li::marker {color:var(--nt-ink);}
 	#nt .nt-tx p {margin:0;}
+	/* the site paints every element, light and dark, by its own rules (u, s ... stayed #333 on a dark page): in a note, letters have the colour of the text around them */
+	html body #nt.nt .nt-tx :is(div, span, p, li, small, b, strong, em, i, u, s, strike, sub, sup, h1, h2, h3, h4, h5, h6, ol, ul, dl, dt, dd, code, pre, blockquote, table, tbody, thead, tr, td, th, center, section) {color:inherit;}
+	html body #nt.nt .nt-tx code {background:var(--nt-side2);}
 	#nt .nt-tx pre {background:var(--nt-side2); padding:0.4em 0.6em; border-radius:0.3em; white-space:pre-wrap; font-size:0.9em;}
 	#nt .nt-tx a {color:#2563eb; text-decoration:underline;}
 	html body.dark-mode #nt:not(.nt-lightpage) .nt-tx a {color:#7fb2ff;}
+	html body.dark-mode #nt.nt.nt-lightpage .nt-tx a {color:#2563eb;}
 	#nt .nt-tx a * {color:inherit !important;}
 	#nt .nt-tx img {max-width:100%; height:auto;}
 	#nt .nt-tx table {border-collapse:collapse;} #nt .nt-tx td, #nt .nt-tx th {border:1px solid var(--nt-line); padding:0.2em 0.5em;}
-	html body.dark-mode #nt:not(.nt-lightpage) .nt-tx [style*="color: rgb(0, 0, 0)"], html body.dark-mode #nt:not(.nt-lightpage) .nt-tx font[color="#000000"] {color:var(--nt-ink) !important;}
+	html body.dark-mode #nt:not(.nt-lightpage) .nt-tx [style*="color: rgb(0, 0, 0)"], html body.dark-mode #nt:not(.nt-lightpage) .nt-tx font:is([color="#000000"], [color="#333333"], [color="#1d2129"]) {color:var(--nt-ink) !important;}
 	/* highlighted words keep dark letters on a dark page: highlighter colours are light, and light letters on them can't be read */
 	html body.dark-mode #nt:not(.nt-lightpage) .nt-tx [style*="background-color"]:not([style*="; color:"]):not([style^="color:"]), html body.dark-mode #nt:not(.nt-lightpage) .nt-tx [style*="background-color"][style*=" color: rgb(0, 0, 0)"] {color:#1d2129 !important;}
 	#nt .nt-blk img.nt-im, #nt .nt-blk video {display:block; width:100%; height:100%; object-fit:contain; border-radius:2px;}
@@ -1208,6 +1215,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<button type="button" class="nt-b nt-rec" id="nt-recbtn" title="Record your notes as a video (R)">● <span class="nt-lbl">Record</span></button>
 			<span class="nt-recquick" id="nt-recquick" hidden><button type="button" class="nt-b" id="nt-recnow" title="Record the same screen again: starts at once, nothing to pick">● <span class="nt-lbl">Record again</span></button><button type="button" class="nt-b" id="nt-recunshare" title="Stop sharing the screen" aria-label="Stop sharing the screen">✕</button></span>
 			<span class="nt-recbar" id="nt-recbar" hidden><span class="nt-recdot"></span><b id="nt-rectime">0:00</b><span class="nt-recsecn" id="nt-recsecn">Section 1</span><button type="button" class="nt-b" id="nt-recpause" title="Pause / resume">❚❚</button><button type="button" class="nt-b nt-recsecb" id="nt-recsec" title="New section: marks where a new part, or a re-recorded one, starts (F3 unless you changed the key)">⚑ <span class="nt-lbl">New section</span></button><button type="button" class="nt-b nt-stop" id="nt-recstop">■ Stop</button><button type="button" class="nt-b" id="nt-recpip" aria-pressed="false" title="Small always-on-top window with the time, section and buttons">⧉</button><span class="nt-recwarn" id="nt-recwarn" role="status" hidden></span></span>
+			<button type="button" class="nt-b" id="nt-themeb" title="Switch to dark" aria-label="Switch to dark">🌙</button>
 			<button type="button" class="nt-b" id="nt-barmore" title="More tools: move this row along (or scroll the mouse wheel over it)" aria-label="More tools">»</button>
 			<button type="button" class="nt-b" id="nt-keysbtn" title="Keyboard shortcuts: see them and change them (/)" aria-label="Keyboard shortcuts">⌨</button>
 			<button type="button" class="nt-b" id="nt-helpbtn" title="How Notes works: equations, headings, pens and more (?)" aria-label="Help">?</button>
@@ -1292,7 +1300,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<section><h3>𝐓 Typing</h3><ul>
 					<li>Click anywhere on the page and type: a text box starts there.</li>
 					<li><b>Headings</b>: pick Heading 1, 2 or 3 in the <b>Normal ▾</b> menu. They show in <b>☷ Contents</b>, which jumps to them.</li>
-					<li><b>Indent</b>: <kbd>Tab</kbd> moves a line right, <kbd>Shift</kbd>+<kbd>Tab</kbd> moves it back (or ⇥ ⇤). In a list it makes a sub-point.</li>
+					<li><b>Indent</b>: <kbd>Tab</kbd> moves a line right, <kbd>Shift</kbd>+<kbd>Tab</kbd> moves it back (or ⇥ ⇤). In a list it makes a sub-point. With a picture clicked, only the picture moves.</li>
 					<li><b>Lists</b>: type <kbd>-</kbd> or <kbd>1.</kbd> then a space.</li>
 					<li><b>Sums</b>: type <code>4*5+sqrt(9) =</code> and a space: the answer is filled in (⚙ View to turn off).</li>
 					<li><b>Handwriting moves with the text</b>: press <kbd>Enter</kbd> above your writing and everything below that line moves down with it (⚙ View to turn off).</li>
@@ -1535,7 +1543,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/desktop-card.js?v=1" defer></script><script src="/main_js/cloud-files.js?v=4" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/main_js/select-search.js?v=1" defer></script><script src="/main_js/mini-player.js?v=2" defer></script><script src="/main_js/num-step.js" defer></script><script src="/main_js/math-keys.js?v=1" defer></script><script src="/main_js/cmd-search.js?v=1" defer></script><script src="/notes/js/notes.js?v=40" defer></script>
+	<script src="/main_js/desktop-card.js?v=1" defer></script><script src="/main_js/cloud-files.js?v=4" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/main_js/select-search.js?v=1" defer></script><script src="/main_js/mini-player.js?v=2" defer></script><script src="/main_js/num-step.js" defer></script><script src="/main_js/math-keys.js?v=1" defer></script><script src="/main_js/cmd-search.js?v=1" defer></script><script src="/notes/js/notes.js?v=41" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

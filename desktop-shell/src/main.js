@@ -416,6 +416,9 @@ let upd = null;
 const updMenu = () => !upd ? [] : [{ label: "Look for a New Version", click: () => upd.look(true).then(f => { if (!f) box({ message: "You have the newest version.", detail: NAME + " " + app.getVersion() }); }, e => box({ type: "warning", message: "Could not look for a new version", detail: e.message })) }, { label: "Look for New Versions by Itself", type: "checkbox", checked: !upd.off(), click: i => upd.off(!i.checked) }];
 const TRAY = CFG.tray ? require("./tray")({ CFG, NAME, WWW, HIDDEN, IS_MAC, IS_WIN, settings: () => S, save: () => saveSettings(), box, showMain, main: () => wins[0], on }) : null;
 
+/* macOS puts a second "Toggle Full Screen" (fn F) under ours (Ctrl Cmd F) in the View menu */
+if (IS_MAC) systemPreferences.registerDefaults({ NSFullScreenMenuItemEverywhere: false });
+
 app.whenReady().then(() => {
 	loadSettings(); nativeTheme.themeSource = S.theme;
 	protocol.handle("mes-app", async req => { if (FILES) { const v = await FILES.serve(req); if (v) return v; } let f = C.assetPath(WWW, req.url); if (BUNDLE && f && fs.existsSync(path.join(f, "index.html"))) f = path.join(f, "index.html"); if (!f || !fs.existsSync(f)) return new Response("Not found", { status: 404 });
