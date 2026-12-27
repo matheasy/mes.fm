@@ -526,9 +526,19 @@
     meta += sp.last ? 'Showing <b>' + I.addDays(from, 0) + '</b> to <b>' + to + '</b>' + (ST.app ? ' · ' + esc(appName(ST.app)) : '') + (ST.plat ? ' · ' + platName(ST.plat) : '') + '.' : 'No install numbers yet.';
     if (DATA.generated) meta += ' <span class="in-dim">Updated ' + new Date(DATA.generated).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) + '.</span>';
     $('in-meta').innerHTML = meta;
+    playNote();
     overview(); showChips(); tiles(); drawChart(); appTable(); ccTable();
     dimTable('dev', SUM.devices, 'Device'); dimTable('os', SUM.os.filter(function (x) { return x.plat === 'a'; }), 'Android version'); dimTable('ver', SUM.versions, 'Version');
     $('in-ossec').hidden = ST.plat === 'i';
+  }
+
+  // what Google has and has not sent: its files come days late, and an app without any file is unknown, not zero
+  function playNote() {
+    var p = (DATA.sources || {}).play || {}, last = '', el = $('in-playnote'), none = (p.noFiles || []).filter(function (k) { return !ST.app || k === ST.app; });
+    (DATA.daily || []).forEach(function (r) { if (r[2] === 'a' && r[0] > last) last = r[0]; });
+    var show = !!p.setup && ST.plat !== 'i' && (none.length || last); el.hidden = !show; if (!show) return;
+    el.innerHTML = '<b>Android:</b> ' + (last ? 'Google\'s newest numbers are from <b>' + last + '</b>; later installs are still missing here. ' : '') +
+      (none.length ? 'Google has not sent an install file yet for ' + (none.length === 1 ? '<b>' + esc(appName(none[0])) + '</b>' : '<b>' + none.length + ' apps</b> (' + none.map(function (k) { return esc(appName(k)); }).join(', ') + ')') + ', so their Android installs are unknown, not zero.' : '');
   }
 
   // ---- Overview (2026-12-23): the three kinds side by side, never summed (I.overview in lib.js does the numbers)

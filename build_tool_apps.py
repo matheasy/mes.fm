@@ -163,9 +163,17 @@ GTA_BRAND = dict(slug="gta", title="MES GTA 6 Hub", tag="Unofficial GTA 6 tools:
 GTA_PAGES = [("gta", "Hub"), ("gta-stunt-jump-simulator", "Stunt Jump Simulator"), ("gta-6-countdown", "Launch Times"), ("gta-6-download-time", "Download Time"), ("gta-6-map", "Map"), ("gta-music", "Music")]
 GTA_NAV_INFO = "".join("<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/%s'>%s</a></li>" % (sl, nm.replace("Stunt Jump Simulator", "Stunt Jump")) for sl, nm in GTA_PAGES[1:])
 GTA_NAV_MENU = "".join('<li class="navbar__item"><a class="navbar__link" href="/%s">GTA 6 %s</a></li>' % (sl, nm) for sl, nm in GTA_PAGES[1:])
+GTA_DOC_TITLES = {   # the <title> Google shows; page queries in Search Console (2026-12-27) ask for a "calculator" and name the console
+    "gta": "GTA 6 Hub: Map, Download Time, News & Tools | MES",
+    "gta-stunt-jump-simulator": "Stunt Jump Simulator: Real Car Physics, Free | MES",
+    "gta-6-countdown": "GTA 6 Release Times: When It Came Out by City | MES",
+    "gta-6-download-time": "GTA 6 Download Time Calculator: PS5 & Xbox (212 GB)",
+    "gta-6-map": "GTA 6 Map: Secrets, Animals & Hidden Gems | MES",
+    "gta-music": "GTA 6 Music & Radio: Songs, Stations, Albums | MES",
+}
 def _gta(slug, page, title, page_title, desc, tab, meta_desc):
     fam = "".join('<a href="/%s"%s>%s</a>' % (sl, ' aria-current="page"' if sl == slug else "", "GTA 6 Hub" if sl == "gta" else nm) for sl, nm in GTA_PAGES)
-    d = dict(title=title, page_title=page_title, tag=GTA_BRAND["tag"], accent="#c2185b", dark="#8e1145", tint="#fce4ec", desc=desc, meta_desc=meta_desc, js_v="24", pre_js=["/main_js/zone-fix.js?v=1"],
+    d = dict(title=title, page_title=page_title, tag=GTA_BRAND["tag"], accent="#c2185b", dark="#8e1145", tint="#fce4ec", desc=desc, meta_desc=meta_desc, js_v="25", pre_js=["/main_js/zone-fix.js?v=1"], doc_title=GTA_DOC_TITLES[slug], faq_ld=True,
              src="gta", lib_from=["clock"], js_parts=["sim3d.js", "sim.js", "map.js"], nav_extra=GTA_NAV_INFO, menu_extra=GTA_NAV_MENU,
              vars={"PAGE": page, "FAM": fam, "BODY": "@%s.html" % page, "SEO": "@seo/%s.html" % page})
     if slug != "gta":
@@ -1808,7 +1816,7 @@ APPS = {
     "installs": dict(title="MES App Installs", page_title="MES App Installs: Phone, Mac and Windows Downloads",
                 tag="How many people install the MES apps.", accent="#1d6fd1", dark="#1557b0", tint="#e8f0fe",
                 desc="Live install numbers for the free MES apps on iPhone and Android by day, app, country, device and version, plus downloads of the Mac and Windows apps and users of the browser extensions.",
-                js_v="16", no_ads=True, head_extra=PAGE3_HEAD),
+                js_v="17", no_ads=True, head_extra=PAGE3_HEAD),
     # How much do YouTubers make?: leaderboard of big channels with ESTIMATED ad revenue (companion of /youtubemoney, ad-free like it). Data = mes.fm/how-much-do-youtubers-make/data/channels.json
     # (update_youtuber_snapshot.py), live refresh = mes.fm/api/youtuber-stats.js; lib.js = maths + a copy of the calculator's RPM tables (node-testable:
     # tool_apps_src/how-much-do-youtubers-make-tests.js), app.js = UI. Wide page, no sidebar.
@@ -1877,9 +1885,9 @@ APPS = {
     "gta-6-countdown": _gta("gta-6-countdown", "countdown", "GTA 6 Is Out", "GTA 6 Is Out: Launch Times Around the World and How Long It Has Been Out",
                 "GTA 6 came out on November 19, 2026: how long it has been out in your time zone, when it unlocked in 18 cities, the official unlock rules for PlayStation and Xbox, and what to know on launch day.", 2,
                 "GTA 6 is out: how long since it unlocked where you are, launch times in 18 cities, PlayStation and Xbox unlock rules and launch-day facts."),
-    "gta-6-download-time": _gta("gta-6-download-time", "download", "GTA 6 Download Time", "GTA 6 Download Time and Storage Calculator (212 GB)",
-                "How long will GTA 6 take to download? Enter your internet speed to see the time for the up-to-212 GB install plus the pre-launch updates, when it finishes, and whether it fits on your PS5 or Xbox Series X|S.", 3,
-                "How long GTA 6 (up to 212 GB) takes to download on your internet, when it finishes, and whether it fits on your PS5 or Xbox."),
+    "gta-6-download-time": _gta("gta-6-download-time", "download", "GTA 6 Download Time", "GTA 6 Download Time Calculator for PS5 and Xbox (212 GB)",
+                "How long will GTA 6 take to download? Enter your internet speed to see the time for the up-to-212 GB install, when it finishes, and whether it fits on your PS5 or Xbox Series X|S.", 3,
+                "How long does GTA 6 take to download? About 5 to 6 hours at 100 Mbps. Enter your speed for PS5, PS5 Slim, Pro, Xbox Series X or S, and check if it fits."),
     "gta-6-map": _gta("gta-6-map", "map", "GTA 6 Map", "GTA 6 Map: Secrets, Animals, Fishing Spots and Hidden Gems (Community Pins)",
                 "A free community GTA 6 map of Leonida, redrawn on launch day from the real geography: click the map to pin a secret, a rare animal, a fishing spot, an Easter egg or a hidden gem, and vote other players' pins real or fake so the best finds rise to the top.", 4,
                 "Community GTA 6 map: pin secrets, rare animals, fishing spots and hidden gems, and vote other players' finds real or fake. Free, no sign-up."),

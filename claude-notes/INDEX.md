@@ -85,7 +85,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `gradecalculator.md`: Grade Calculator 2.0; School calculators SEO pass + Midterm Grade Calculator; Grade Calculator class boards; Weighted Average Calculator 2.0
 - `graphing-calculators.md`: 2D: Format, labels, picture preview, short links, My graphs; 2D Graphing Calculator; 3D Graphing Calculator; Graphing equation inputs; 3D grapher spherical harmonics
 - `grounding-rod-simulator.md`: Ground Rod & Earthing Simulator
-- `gta.md`: MES GTA 6 Hub; GTA 6 community map; GTA 6 map: Hive; GTA 6 map: finds, notes, private markers, known places, clusters
+- `gta.md`: MES GTA 6 Hub; GTA 6 community map; GTA 6 map: Hive; GTA 6 map: finds, notes, private markers, known places, clusters; Search titles + answers for real queries
 - `gyroscope-simulator.md`: Gyroscope & Spinning Top Simulator
 - `half-life-simulator.md`: Half-Life Simulator
 - `hand-anatomy.md`: MES How Your Hand Works
@@ -103,11 +103,11 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `ideal-gas-simulator.md`: Ideal Gas Simulator
 - `image-converter.md`: Bulk Image Converter
 - `inflationcalculator.md`: Inflation Calculator 2.0
-- `installs.md`: MES App Installs; mes.fm/installs credentials (set up 2026-11-01); Desktop downloads on /installs + Instagram on /dashboard; Overview card + honest desktop numbers; New each day by default, bots off by default
+- `installs.md`: MES App Installs; mes.fm/installs credentials (set up 2026-11-01); Desktop downloads on /installs + Instagram on /dashboard; Overview card + honest desktop numbers; New each day by default, bots off by default; Android note under the day chart
 - `iq-test.md`: MES IQ Test; `lib.js` and `bank.js` are copied byte for byte to `mes.fm/api/_iq-lib; Questions; Score; Server data (Upstash)
 - `iran-war-tracker.md`: MES Iran War Tracker
 - `jump-start.md`: Jump-Start a Car
-- `karo-awc.md`: karo.mes.fm; Karo's dashboard for alpinewestcreative.com
+- `karo-awc.md`: karo.mes.fm; Karo's dashboard for alpinewestcreative.com; Skipped builds for alpinewest-redesign, karo.mes.fm, crypto
 - `kids.md`: MES Kids; MES Kids Bible Stories; MES Kids Math + crescent fix
 - `landsnip.md`: MES Landsnip; Source; Computer players; State; Avatars; Art; MES Landsnip app; Avatars, tested; Speed, cubes, kept land, safe edge; iPhone app live; "One loop does not kill, the second does"; App 1.1 (code 2 / build 2), 2026-12-26
 - `latex.md`: Editor rework; Picture to LaTeX

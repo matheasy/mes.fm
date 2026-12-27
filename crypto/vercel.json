@@ -1,4 +1,4 @@
 {
-  "ignoreCommand": "if [ -n \"$VERCEL_GIT_PREVIOUS_SHA\" ] && git cat-file -e \"$VERCEL_GIT_PREVIOUS_SHA^{commit}\" 2>/dev/null && git diff --quiet \"$VERCEL_GIT_PREVIOUS_SHA\" HEAD -- ./; then exit 0; else exit 1; fi",
+  "ignoreCommand": "P=$VERCEL_GIT_PREVIOUS_SHA; [ \"$P\" ] || exit 1; git cat-file -e $P^{tree} 2>/dev/null || git fetch -q --depth=1 --filter=blob:none https://github.com/matheasy/mes.fm $P; git diff --quiet $P HEAD -- . && exit 0; exit 1",
   "crons": [{ "path": "/finance/api/sync?run=1", "schedule": "17 10 * * *" }]
 }

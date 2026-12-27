@@ -707,6 +707,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<div class="in-chart" id="in-chart" data-mes-grip="mes-installs:h" data-mes-grip-min="160"><svg id="in-svg" preserveAspectRatio="none" role="img" aria-label="Installs per day"></svg><div class="in-tip" id="in-tip"></div></div>
 			<div class="in-legend" id="in-legend"></div>
 			<p class="tu-note"><span id="in-shownote"></span> Hover or tap a day for its numbers. Use <b>Show</b> (or click a number tile above) to see updates, re-downloads, uninstalls and more instead of installs. Click a name under the chart to hide or show it (double-click: only that one). Updates are not installs, so they are counted on their own.</p>
+			<p class="tu-note" id="in-playnote" hidden></p>
 		</section>
 
 		<section class="tu-card in-sec" id="in-appsec">
@@ -829,7 +830,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/installs/js/installs.js?v=16" defer></script>
+	<script src="/installs/js/installs.js?v=17" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

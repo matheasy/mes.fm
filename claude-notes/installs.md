@@ -24,3 +24,6 @@
 - Filled section on a phone held sideways (2026-12-23): `.in-fcarry` (the page filters carried into it) is one line that scrolls sideways; it needs
   `flex:0 0 auto`, or the filled column squeezes it to zero height.
 - **New each day by default, bots off by default** (2026-12-26, /edits aec28cc1d9ed, js_v 16): the overview chart has Show: New each day | Running total (`ST.omode`). Day view = one stack of bars per kind side by side (`I.perDay`), the first day of the range is dropped because its change is not known. The GitHub fetches switch is a new setting (`ST.obots`, off), so an old saved "on" does not carry over. GitHub gives no way to tell bots from people.
+- **Android note under the day chart** (2026-12-27, /edits a7b2e6f0fb70, js_v 17): `playNote()` names Google's newest day and the apps in `sources.play.noFiles` (no install file in the bucket yet = unknown, not
+  zero). On 2026-12-26 Play Console's own home page already showed 2 device acquisitions for Gallery (closed testing) while the bucket had no file for it, so testers do count and the files are only late; the
+  owner's account is not filtered out.
