@@ -26,5 +26,14 @@
    "mac-intel": "ef681c56e7a29ea5800477ed62b506719a93d1a954a6107a797a014cf56d6dfd",
    "windows": "4d088f9f9cc35ae8423ff9a8dccbbcb96a87c17e5b4b4b7849cfe5bfc85e4e1a"
   }
+ },
+ "files": {
+  "v": "1.0.0",
+  "what": "The first version.",
+  "sha": {
+   "mac": "6b393089a94afef50c47bf351e89834950e27f002a4ae41412bbc5dc8fa6e13e",
+   "mac-intel": "7f9ca4f3a53066123b45573dc72a89cabff893e302a36ab242eceb5f0eeeade5",
+   "windows": "9489f2d51ae7592c9300f6535ae81e8ec7e797a44eee88530f82ed8fd28f0cab"
+  }
  }
 }
