@@ -100,10 +100,26 @@
  ],
  "tools": [
   {
-   "href": "/sp500",
-   "title": "S&P 500 Tracker",
-   "icon": "/img/sp500-logo.png",
-   "desc": "Every company of the index with price, history and key numbers, compared with the index: sortable table, heat map, charts, and your own lists.",
+   "href": "/eye-test",
+   "title": "Eye Test",
+   "icon": "/img/eye-test-logo.png",
+   "desc": "Which eye is sharper? 20/20 near and far, astigmatism, contrast, colour and more.",
+   "added": "2026-12-27",
+   "kind": "tool"
+  },
+  {
+   "href": "/falling-plank-simulator",
+   "title": "Falling Plank Simulator",
+   "icon": "/img/falling-plank-simulator-logo.png",
+   "desc": "Let go of a hinged plank and a ball together: which one lands first? With slow motion and graphs.",
+   "added": "2026-12-27",
+   "kind": "tool"
+  },
+  {
+   "href": "/protractor",
+   "title": "Protractor",
+   "icon": "/img/protractor-logo.png",
+   "desc": "Measure angles on a photo, with the camera, on the screen or with your phone as a level.",
    "added": "2026-12-27",
    "kind": "tool"
   },
@@ -112,6 +128,14 @@
    "title": "Files",
    "icon": "/img/files-logo.png",
    "desc": "A file manager like Finder or File Explorer, with two folders side by side, tabs, previews, folder sizes and new names for many files at once. Nothing is uploaded.",
+   "added": "2026-12-27",
+   "kind": "tool"
+  },
+  {
+   "href": "/sp500",
+   "title": "S&P 500 Tracker",
+   "icon": "/img/sp500-logo.png",
+   "desc": "Every company of the index with price, history and key numbers, compared with the index: sortable table, heat map, charts, and your own lists.",
    "added": "2026-12-27",
    "kind": "tool"
   },
@@ -170,38 +194,30 @@
    "desc": "29 generators on one page: words, names, fair teams, a spinning wheel, gift exchange, prompts, colors, art, countries and more. Lock what you like, draw the rest again.",
    "added": "2026-12-26",
    "kind": "tool"
-  },
-  {
-   "href": "/chords",
-   "title": "Chords & Scales",
-   "icon": "/img/chords-logo.png",
-   "desc": "See and hear any chord or scale on piano, guitar, bass and ukulele. Circle of fifths, a map of chords, and the name of any chord you play.",
-   "added": "2026-12-23",
-   "kind": "tool"
-  },
-  {
-   "href": "/tuner",
-   "title": "Tuner",
-   "icon": "/img/tuner-logo.png",
-   "desc": "Tune a guitar, bass, ukulele, violin or any instrument with your microphone. Exact to a cent, nothing is recorded.",
-   "added": "2026-12-23",
-   "kind": "tool"
-  },
-  {
-   "href": "/metronome",
-   "title": "Metronome",
-   "icon": "/img/metronome-logo.png",
-   "desc": "A steady beat from 20 to 300, tap tempo, any time signature, accents, swing, a speed trainer and silent bars.",
-   "added": "2026-12-23",
-   "kind": "tool"
   }
  ],
  "latest": [
   {
-   "href": "/sp500",
-   "title": "S&P 500 Tracker",
-   "icon": "/img/sp500-logo.png",
-   "desc": "Every company of the index with price, history and key numbers, compared with the index: sortable table, heat map, charts, and your own lists.",
+   "href": "/eye-test",
+   "title": "Eye Test",
+   "icon": "/img/eye-test-logo.png",
+   "desc": "Which eye is sharper? 20/20 near and far, astigmatism, contrast, colour and more.",
+   "added": "2026-12-27",
+   "kind": "tool"
+  },
+  {
+   "href": "/falling-plank-simulator",
+   "title": "Falling Plank Simulator",
+   "icon": "/img/falling-plank-simulator-logo.png",
+   "desc": "Let go of a hinged plank and a ball together: which one lands first? With slow motion and graphs.",
+   "added": "2026-12-27",
+   "kind": "tool"
+  },
+  {
+   "href": "/protractor",
+   "title": "Protractor",
+   "icon": "/img/protractor-logo.png",
+   "desc": "Measure angles on a photo, with the camera, on the screen or with your phone as a level.",
    "added": "2026-12-27",
    "kind": "tool"
   },
@@ -210,6 +226,14 @@
    "title": "Files",
    "icon": "/img/files-logo.png",
    "desc": "A file manager like Finder or File Explorer, with two folders side by side, tabs, previews, folder sizes and new names for many files at once. Nothing is uploaded.",
+   "added": "2026-12-27",
+   "kind": "tool"
+  },
+  {
+   "href": "/sp500",
+   "title": "S&P 500 Tracker",
+   "icon": "/img/sp500-logo.png",
+   "desc": "Every company of the index with price, history and key numbers, compared with the index: sortable table, heat map, charts, and your own lists.",
    "added": "2026-12-27",
    "kind": "tool"
   },
@@ -234,30 +258,6 @@
    "title": "MES Basketball",
    "icon": "/img/basketball-logo.png",
    "desc": "The arcade hoop machine in 3D: five rounds, two players, live online races and Hive challenges.",
-   "added": "2026-12-26",
-   "kind": "tool"
-  },
-  {
-   "href": "/bowling",
-   "title": "Bowling: Play in 3D, Keep Score, Learn the Rules",
-   "icon": "/img/bowling-logo.png",
-   "desc": "Bowl 10-pin, 5-pin, candlepin or duckpin with real physics, or keep score with the calculator: every strike and spare explained step by step.",
-   "added": "2026-12-26",
-   "kind": "tool"
-  },
-  {
-   "href": "/iq-test",
-   "title": "IQ Test",
-   "icon": "/img/iq-test-logo.png",
-   "desc": "36 fresh puzzles with a score, every answer explained and a leaderboard. For fun.",
-   "added": "2026-12-26",
-   "kind": "tool"
-  },
-  {
-   "href": "/curling",
-   "title": "Curling Simulator",
-   "icon": "/img/curling-logo.png",
-   "desc": "Throw stones, sweep and hit on a real 3D sheet: matches with ends and the hammer vs the computer or a friend, draw contest, shot puzzles.",
    "added": "2026-12-26",
    "kind": "tool"
   }

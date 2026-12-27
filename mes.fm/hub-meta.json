@@ -288,7 +288,7 @@
 },
 "/crypto-explorer":{
 "added":"2026-12-26",
-"updated":"2026-12-27",
+"updated":"2026-12-26",
 "type":"Simulation"
 },
 "/cryptography":{
@@ -430,6 +430,16 @@
 "added":"2026-11-19",
 "updated":"2026-11-19",
 "type":"Calculator"
+},
+"/eye-test":{
+"added":"2026-12-27",
+"updated":"2026-12-27",
+"type":"Simulation"
+},
+"/falling-plank-simulator":{
+"added":"2026-12-27",
+"updated":"2026-12-27",
+"type":"Simulation"
 },
 "/faster-than-light-shadow-simulator":{
 "added":"2026-10-10",
@@ -858,7 +868,7 @@
 },
 "/nhl-stats":{
 "added":"2026-12-26",
-"updated":"2026-12-27",
+"updated":"2026-12-26",
 "type":"Game"
 },
 "/notes":{
@@ -1016,6 +1026,11 @@
 "updated":"2026-12-18",
 "type":"Calculator"
 },
+"/protractor":{
+"added":"2026-12-27",
+"updated":"2026-12-27",
+"type":"Tool"
+},
 "/quantum":{
 "added":"2026-11-10",
 "updated":"2026-12-24",
@@ -1103,7 +1118,7 @@
 },
 "/school-physics":{
 "added":"2026-12-23",
-"updated":"2026-12-23",
+"updated":"2026-12-27",
 "type":"Simulation"
 },
 "/screenshot":{

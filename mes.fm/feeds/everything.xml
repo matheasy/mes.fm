@@ -22,6 +22,15 @@
     <media:thumbnail url="https://mes.fm/img/files-logo.png"/>
   </item>
   <item>
+    <title>S&amp;P 500 Tracker</title>
+    <link>https://mes.fm/sp500</link>
+    <guid isPermaLink="true">https://mes.fm/sp500</guid>
+    <pubDate>Sun, 27 Dec 2026 07:10:45 GMT</pubDate>
+    <category>Tools</category>
+    <description>Every company of the index with price, history and key numbers, compared with the index: sortable table, heat map, charts, and your own lists.</description>
+    <media:thumbnail url="https://mes.fm/img/sp500-logo.png"/>
+  </item>
+  <item>
     <title>Crypto Explorer</title>
     <link>https://mes.fm/crypto-explorer</link>
     <guid isPermaLink="true">https://mes.fm/crypto-explorer</guid>
@@ -722,15 +731,6 @@
     <category>Hutchison Effect</category>
     <description>In this video I have uploaded a rare 1988 clip of the Hutchison Effect in which a solid metal rod loses its rigidity and behaves literally like jelly or Jell…</description>
     <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23tmDmV9k9nW3wyjjJ6xVUJyqmmJC7tZD4v5odbeqLDsa9nyj7JR4oBtvmePb8mPyW1YN.jpeg"/>
-  </item>
-  <item>
-    <title>Hutchison Effect: 80-pound Mill Ball Levitating Up and Down for 10 Minutes</title>
-    <link>https://mes.fm/hutchison-80-lb-mill-ball</link>
-    <guid isPermaLink="true">https://mes.fm/hutchison-80-lb-mill-ball</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>Hutchison Effect</category>
-    <description>In this video I have uploaded extended footage of the famous 1988 Hutchison Effect experiment of a heavy 80 lb mill ball literally hovering in mid air for…</description>
-    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23u5tdp4wQogynKFRjke6sZayQuD2NNH3z7ihjXpcpy87zFdzCcZacRmVfQiCcmHpCXEM.jpeg"/>
   </item>
 </channel>
 </rss>

@@ -66,7 +66,9 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `enigma.md`: Enigma Machine
 - `excel.md`: Borders as pictures, borders of your own; Text that runs over gets its ink per cell; Total row, red text on bands; Files from Excel come back whole, and look the same; Chart panel, several table columns, one-line toolbar, zoom at the poin; A tap on a cell also focuses the sheet; Spreadsheet editor: ...
 - `expense-splitter.md`: MES Expense Splitter
+- `eye-test.md`: MES Eye Test; Sizes are real; Honest floor; Staircase; Colour plates
 - `eyes-mes-fm.md`: eyes.mes.fm
+- `falling-plank-simulator.md`: MES Falling Plank Simulator; `plankTime`
 - `fav.md`: MES Favourites
 - `feeds.md`: RSS feeds + Podping
 - `file-check.md`: MES File Safety Check
@@ -154,6 +156,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `primes.md`: MES Prime Numbers
 - `projectile-motion-simulator.md`: Projectile Motion Simulator
 - `pronounce.md`: MES Pronounce
+- `protractor.md`: MES Protractor; Item types; Photo taken from the side; Snap to edges
 - `quantum-computing.md`: MES Quantum Computer Simulator
 - `quantum.md`: MES Quantum Lab
 - `random-and-dice.md`: Dice roller

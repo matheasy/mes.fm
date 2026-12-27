@@ -1,0 +1,71 @@
+	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<div class="tu ph" id="fp">
+		<p class="ph-lead">A plank is held up at an angle with one end on a hinge. A ball is held beside its free end. Let both go at the same moment: <b>which one hits the floor first?</b> Make a guess, then press Let go.</p>
+		<div class="ph-chips" id="fp-ex" role="group" aria-label="Examples"></div>
+		<div class="ph-wrap" data-mes-free="1" id="fp-wrap">
+			<div class="ph-stage"><canvas id="fp-c" tabindex="0" role="img" aria-label="A hinged plank and a ball beside its free end. Drag the end of the plank to set the angle and the grey weight to move it. Keys: up and down change the angle, space lets go."></canvas>
+				<div class="ph-views"><button type="button" id="fp-go2" aria-label="Let go or pause" title="Let go / pause">▶</button><button type="button" id="fp-vec" aria-pressed="true">Arrows</button><button type="button" id="fp-tr" aria-pressed="true">Trail</button><button type="button" id="fp-coin" aria-pressed="false">Coins</button><button type="button" id="fp-cup" aria-pressed="false">Cup</button><span class="ph-sp"></span><button type="button" id="fp-full" title="Full screen" aria-label="Full screen">⛶</button></div>
+				<div class="ph-hint ph-hint--top" style="right:auto;left:0.6em" id="fp-hint">Drag the end of the plank to tilt it</div></div>
+			<div class="ph-run"><button type="button" class="tu-btn tu-btn--primary" id="fp-go">▶ Let go</button><input type="range" id="fp-t" min="0" max="1000" value="0" aria-label="Time in the fall"><output id="fp-to"></output>
+				<select id="fp-sp" class="tu-select" style="width:auto" aria-label="Playing speed"><option value="1">Real time</option><option value="0.3">Slow</option><option value="0.12" selected>Slow motion (8×)</option><option value="0.04">Very slow (25×)</option></select></div>
+			<div class="ph-cards" id="fp-cards"></div>
+			<div class="ph-warn ph-info" id="fp-say" role="status"></div>
+		</div>
+		<div class="tu-card">
+			<div class="ph-grid" id="fp-f1"></div>
+			<span class="tu-label">Gravity of</span><div class="ph-chips" id="fp-world" role="group" aria-label="Planet"></div>
+			<div class="ph-grid" id="fp-fg"></div>
+			<input type="hidden">
+		</div>
+		<div class="tu-card">
+			<span class="tu-label">Weight fixed to the plank</span>
+			<div class="ph-grid" id="fp-f2"></div>
+			<div class="ph-run" style="padding:0.4em 0 0;border:0"><button type="button" class="tu-btn" id="fp-crit">Start at the turning point</button><button type="button" class="tu-btn" id="fp-tie">Make it a draw</button><button type="button" class="tu-btn" id="fp-link">Copy link</button><button type="button" class="tu-btn" id="fp-reset">Reset</button></div>
+		</div>
+		<h2>Worked out with your numbers</h2>
+		<div class="ph-two" data-masonry>
+			<div class="tu-card" id="fp-work"></div>
+			<div class="tu-card"><h3>Graphs</h3><div class="ph-chips" id="fp-gsel" role="group" aria-label="Graph"></div><div class="ph-plot"><canvas id="fp-g" role="img" aria-label="Graph of the fall. Drag to move through it."></canvas></div><p class="tu-note" id="fp-gn"></p></div>
+		</div>
+		<div class="tu-card" id="fp-quiz"></div>
+		<div class="tu-seo">
+			<h2>Why can a plank fall faster than a ball?</h2>
+			<p>We learn that everything falls at the same rate, <i>g</i>. That is true for things that fall <b>freely</b>. The plank is not free: one end is held by the hinge. Gravity turns it around the hinge, and in a turning plank the far end has to move much more than the middle.</p>
+			<p>Think of the plank as a row of small blocks glued together. If they were loose, every block would drop at <i>g</i>. But glued in a line through the hinge, the blocks near the hinge can move only a little. They have pull to spare, and through the stiffness of the plank they pass it on to the outer blocks. So the outer part is pulled down by its own weight <b>and</b> by the rest of the plank. In the picture, the part that is speeding up faster than <i>g</i> is red.</p>
+			<div class="ph-eq" role="math" aria-label="Key equations">
+				<div><span class="ph-eq__n">turning effect of the weight</span> <span class="ph-eq__f mes-tex">\(\displaystyle \tau = \tfrac{l}{2}\,Mg\cos\theta\)</span></div>
+				<div><span class="ph-eq__n">how hard it is to turn</span> <span class="ph-eq__f mes-tex">\(\displaystyle I = \int_0^l r^2\,\frac{M}{l}\,dr = \tfrac13 M l^2\)</span></div>
+				<div><span class="ph-eq__n">turning acceleration</span> <span class="ph-eq__f mes-tex">\(\displaystyle \alpha = \frac{\tau}{I} = \frac{3g}{2l}\cos\theta\)</span></div>
+				<div><span class="ph-eq__n">the free end</span> <span class="ph-eq__f mes-tex">\(\displaystyle a = l\alpha = \tfrac32\,g\cos\theta\)</span></div>
+				<div><span class="ph-eq__n">its downward part</span> <span class="ph-eq__f mes-tex">\(\displaystyle a_y = \tfrac32\,g\cos^2\theta\)</span></div>
+				<div><span class="ph-eq__n">faster than the ball when</span> <span class="ph-eq__f mes-tex">\(\displaystyle \cos^2\theta > \tfrac23 \;\Rightarrow\; \theta < 35.3^\circ\)</span></div>
+				<div><span class="ph-eq__n">speed on the way (energy)</span> <span class="ph-eq__f mes-tex">\(\displaystyle \omega^2 = \frac{3g}{l}(\sin\theta_0-\sin\theta)\)</span></div>
+			</div>
+			<p>The mass <i>M</i> and the length <i>l</i> drop out of the end's acceleration. A ruler, a plank and a tree trunk all behave the same way; only the time gets longer.</p>
+			<h3>Turning is like moving in a line</h3>
+			<div class="ph-tbl" style="overflow-x:auto"><table class="tu-table"><thead><tr><th>In a line</th><th>Around a hinge</th></tr></thead><tbody>
+				<tr><td>distance x</td><td>angle θ</td></tr><tr><td>speed v</td><td>turning speed ω = v / r</td></tr><tr><td>acceleration a</td><td>turning acceleration α = a / r</td></tr><tr><td>force F</td><td>torque τ = r F sin φ</td></tr><tr><td>mass m</td><td>moment of inertia I = Σ m r²</td></tr><tr><td>F = m a</td><td>τ = I α</td></tr><tr><td>momentum p = m v</td><td>angular momentum L = I ω</td></tr><tr><td>energy ½ m v²</td><td>energy ½ I ω²</td></tr></tbody></table></div>
+			<h3>Things to try</h3>
+			<ul>
+				<li><b>Start at 30°.</b> The plank's end is ahead all the way down.</li>
+				<li><b>Start at 42°.</b> The ball leads at first, because the plank starts more slowly. As the plank gets flatter it speeds up more and more, and it still wins.</li>
+				<li><b>Start at 60°.</b> Now the ball wins. The draw is at about 47.9°, whatever the length, the mass or the planet.</li>
+				<li><b>Turn on Coins.</b> Coins on the inner two thirds ride along. Coins further out are left floating in the air, because the plank drops away under them.</li>
+				<li><b>Turn on Cup.</b> A cup sits where the ball will come down. The plank gets there first, so the ball lands in the cup.</li>
+				<li><b>Add a weight.</b> At the very end it slows the end down. Move it to 2/3 of the length and it changes nothing. Closer to the hinge it makes the end fall even faster.</li>
+			</ul>
+			<h3>Questions</h3>
+			<h4>Does this break the rule that all things fall alike?</h4><p>No. The rule is for free fall, where gravity is the only force. Here the hinge pushes too. The middle of the plank falls more slowly than <i>g</i> and the end faster.</p>
+			<h4>Is the end faster than g the whole time?</h4><p>If it starts flatter than about 35.3° (a bare plank), yes. If it starts steeper, it is slower than <i>g</i> at first. Once it is moving, a second part helps: the end moves in a circle, so it is also pulled toward the hinge, and that is partly downward. So it passes <i>g</i> a little before 35.3°, and as it comes flat it reaches 1.5 <i>g</i>. The Acceleration graph shows it.</p>
+			<h4>Why does a weight at the end make it slower?</h4><p>A small heavy weight wants to fall at <i>g</i>. Put at the end, it is the plank's lead that has to pull it along, so the end moves closer to plain <i>g</i>. However heavy it is, a flat plank's end never drops below <i>g</i>.</p>
+			<h4>Where does this matter?</h4><p>A tall brick chimney that is knocked over often breaks while it falls. Its top would have to fall faster than its own weight can pull it, so the lower part must drag it along, and brickwork is weak when it is bent.</p>
+			<h4>How can I test it at home?</h4><p>Hinge a ruler or a plank to a table with tape. Rest a coin on the free end, prop it up at about 30° and let go. Film it in slow motion: the coin is left behind. Keep fingers and feet out of the way of a heavy plank.</p>
+			<h4>What is left out here?</h4><p>Air, friction in the hinge, bending of the plank and the bounce on the floor. The coins are held against sliding by tiny stops. The page also treats the ball and the cup as small.</p>
+			<h3>How it is calculated</h3>
+			<p>There is no simple formula for the time, so the fall is worked out in 600 small steps (fourth-order Runge-Kutta). It is checked against energy, against a separate brute-force run and against the exact formulas above.</p>
+			<h3>The idea for this page</h3>
+			<p>It was inspired by the video <a href="https://www.youtube.com/watch?v=C_v9dfZB2ek" target="_blank" rel="noopener">The Falling Plank Paradox by Physics Explained</a>, which also builds and films a real test. The words, drawings and program here are our own.</p>
+			<p>More: <a href="/school-physics">School Physics</a> · <a href="/projectile-motion-simulator">Projectile Motion</a> · <a href="/double-pendulum">Double Pendulum</a> · <a href="/multibody-simulator">Multibody Simulator</a> · <a href="/gyroscope-simulator">Gyroscope</a> · <a href="/protractor">Protractor (measure the angle of your plank)</a></p>
+		</div>
+		<script src="/main_js/mes-math.js" defer></script>
+	</div>

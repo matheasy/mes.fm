@@ -1,0 +1,88 @@
+	/* MES Eye Test (tool_apps_src/eye-test). Colours = --ey-* properties, restated for dark mode under body.dark-mode #ey.tu. The test paper is always white: --ey-paper / --ey-pink are the same in both themes on purpose. */
+	#ey {--ey-paper:#ffffff;--ey-pink:#1e2733;--ey-sel:#cdeef2;--ey-ink:#1e2733;--ey-mut:#525c6a;--ey-line:#d5dbe3;--ey-card:#ffffff;--ey-soft:#f2f6f9;--ey-main:#0c6b78;--ey-on:#ffffff;--ey-pick:#dff2f4;--ey-r:#1d63c4;--ey-l:#b4480a;--ey-warnbg:#fff3df;--ey-warnln:#d9861a;--ey-yes:#1b7a3a;--ey-no:#b3261e;--ey-nobg:#fdecea;}
+	html body.dark-mode #ey.tu {--ey-paper:#ffffff;--ey-pink:#1e2733;--ey-sel:#cdeef2;--ey-ink:#eceff4;--ey-mut:#b2bbc7;--ey-line:#434b57;--ey-card:#22262c;--ey-soft:#2a2f37;--ey-main:#63d0de;--ey-on:#0b1416;--ey-pick:#1d4148;--ey-r:#7db6ff;--ey-l:#ffb070;--ey-warnbg:#3b2f1d;--ey-warnln:#e39a3b;--ey-yes:#7ddc9a;--ey-no:#ff9b94;--ey-nobg:#3f2422;}
+	#ey {color:var(--ey-ink);}
+	:where(#ey) :is(div, span, p, li, label, b, strong, em, small, i, td, th, h2, h3, h4, legend) {color:inherit;}
+	#ey [hidden] {display:none !important;}
+	#ey button:focus-visible, #ey input:focus-visible {outline:3px solid var(--ey-main);outline-offset:2px;}
+	#ey .tu-btn {min-height:42px;border-width:1px;border-radius:2em;background:var(--ey-card);color:var(--ey-ink);border-color:var(--ey-line);}
+	#ey .tu-btn:hover {border-color:var(--ey-main);}
+	#ey .tu-btn--primary, #ey .tu-btn--primary:hover {background:var(--ey-main);border-color:var(--ey-main);color:var(--ey-on);font-weight:700;}
+	#ey .tu-btn[disabled] {opacity:0.45;cursor:default;}
+	#ey .tu-card {background:var(--ey-card);border-color:var(--ey-line);}
+	#ey .ey-link {border:0;background:none;padding:0.3em 0;font:inherit;font-weight:700;color:var(--ey-no);text-decoration:underline;cursor:pointer;}
+	#ey .ey-safe {border:1px solid var(--ey-warnln);border-left-width:5px;background:var(--ey-warnbg);border-radius:0.5em;padding:0.5em 0.9em;margin:0 0 0.8em;line-height:1.45;}
+	#ey .ey-view {border:1px solid var(--ey-line);border-radius:0.8em;background:var(--ey-card);padding:0.7em;scroll-margin-top:64px;outline:none;}
+	html body #ey .ey-view.mes-pfill {background:var(--ey-card) !important;}
+	#ey .ey-bar {display:flex;flex-wrap:wrap;align-items:center;gap:0.4em 0.6em;margin-bottom:0.5em;}
+	#ey .ey-title {flex:1 1 7em;margin:0;padding:0;border:0;font-size:1.2em;font-weight:800;line-height:1.25;color:var(--ey-ink);}
+	#ey .ey-eye {font-weight:800;border-radius:2em;padding:0.3em 0.9em;border:2px solid currentColor;}
+	#ey .ey-eye.is-R {color:var(--ey-r);} #ey .ey-eye.is-L {color:var(--ey-l);} #ey .ey-eye.is-B {color:var(--ey-main);}
+	#ey .ey-prog {height:6px;border-radius:3px;background:var(--ey-line);overflow:hidden;margin-bottom:0.5em;} #ey .ey-prog i {display:block;height:100%;width:0;background:var(--ey-main);}
+	#ey .ey-stage {position:relative;border-radius:0.6em;}
+	#ey .is-test .ey-stage {background:var(--ey-paper);height:clamp(250px, 54vh, 560px);overflow:hidden;border:1px solid var(--ey-line);touch-action:manipulation;}
+	#ey .is-test .ey-stage canvas {position:absolute;inset:0;display:block;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
+	#ey .is-test.is-swipe .ey-stage, #ey .is-test.is-paint .ey-stage canvas {touch-action:none;}
+	#ey .mes-pfill .ey-bar {flex:none;}
+	#ey .mes-pfill:not(.mes-pside).is-test .ey-stage {flex:1 1 200px;height:auto;min-height:180px;}
+	#ey .mes-pfill .ey-panel {flex:none;}
+	#ey .ey-panel {margin-top:0.7em;}
+	#ey .ey-panel p, #ey .ey-info p {margin:0.35em 0;line-height:1.45;}
+	#ey .ey-row {display:flex;flex-wrap:wrap;gap:0.5em;align-items:center;margin:0.6em 0;}
+	#ey .ey-mut {color:var(--ey-mut);font-size:0.94em;}
+
+	/* list of tests */
+	#ey .ey-tiles {display:grid;gap:0.6em;grid-template-columns:repeat(auto-fill, minmax(min(100%, 14.5em), 1fr));}
+	#ey .ey-tile {display:grid;grid-template-columns:56px minmax(0, 1fr);grid-template-rows:auto auto 1fr;gap:0.1em 0.8em;align-items:center;text-align:left;font:inherit;color:var(--ey-ink);background:var(--ey-card);border:2px solid var(--ey-line);border-radius:0.8em;padding:0.7em 0.8em;cursor:pointer;min-width:0;}
+	#ey .ey-tile:hover {border-color:var(--ey-main);}
+	#ey .ey-tile svg {grid-row:1 / 4;width:56px;height:56px;border-radius:0.6em;background:var(--ey-paper);border:1px solid var(--ey-line);align-self:start;}
+	#ey .ey-tile b {font-size:1.08em;line-height:1.25;} #ey .ey-tile span {line-height:1.35;font-size:0.94em;color:var(--ey-mut);} #ey .ey-tile em {font-style:normal;font-weight:700;font-size:0.92em;color:var(--ey-yes);line-height:1.35;}
+	#ey .ey-start {display:flex;flex-wrap:wrap;gap:0.6em 1em;align-items:center;margin:0 0 0.8em;}
+	#ey .ey-big {font-size:1.15em;padding:0.65em 1.5em;min-height:52px;}
+	#ey .ey-set {display:grid;gap:0.6em 1.4em;grid-template-columns:repeat(auto-fit, minmax(min(100%, 16em), 1fr));border-top:1px solid var(--ey-line);padding-top:0.7em;}
+	#ey .ey-set > div {min-width:0;} #ey .ey-set .ey-lab {font-weight:700;display:block;margin-bottom:0.25em;}
+	#ey input[type=range] {width:100%;min-height:38px;accent-color:var(--ey-main);margin:0;}
+	#ey .ey-seg {display:flex;flex-wrap:wrap;gap:0.35em;}
+	#ey .ey-seg button {font:inherit;font-size:0.95em;min-height:40px;padding:0.35em 0.9em;border-radius:2em;border:1px solid var(--ey-line);background:var(--ey-card);color:var(--ey-ink);cursor:pointer;}
+	#ey .ey-seg button[aria-pressed="true"] {background:var(--ey-main);border-color:var(--ey-main);color:var(--ey-on);font-weight:700;}
+	#ey .ey-alert {border:1px solid var(--ey-warnln);border-left-width:5px;background:var(--ey-warnbg);border-radius:0.5em;padding:0.5em 0.8em;margin:0.6em 0;line-height:1.45;}
+	#ey .ey-alert.is-red {border-color:var(--ey-no);background:var(--ey-nobg);}
+
+	/* before a test */
+	#ey .ey-intro {display:grid;grid-template-columns:minmax(0, 230px) minmax(0, 1fr);gap:0.6em 1.4em;align-items:center;}
+	#ey .ey-intro > svg {width:100%;height:auto;max-height:46vh;display:block;}
+	#ey .ey-intro h3 {font-size:1.35em;font-weight:800;margin:0 0 0.4em;color:var(--ey-ink);line-height:1.25;} #ey .ey-intro ol {margin:0 0 0 1.3em;padding:0;list-style:decimal;line-height:1.5;} #ey .ey-intro li {margin:0.3em 0;}
+	#ey svg .f-skin {fill:#f0c9a6;} #ey svg .f-ink {stroke:#5b4230;} #ey svg text {font-family:system-ui,Helvetica,Arial,sans-serif;}
+
+	/* answer buttons */
+	#ey .ey-pad {display:grid;grid-template-columns:repeat(3, minmax(64px, 92px));grid-auto-rows:minmax(52px, auto);gap:6px;justify-content:center;}
+	#ey .ey-pad button, #ey .ey-keys button {font:inherit;font-size:1.6em;font-weight:800;line-height:1;border-radius:0.5em;border:2px solid var(--ey-line);background:var(--ey-soft);color:var(--ey-ink);cursor:pointer;min-height:52px;touch-action:manipulation;padding:0;}
+	#ey .ey-pad button:hover, #ey .ey-keys button:hover {border-color:var(--ey-main);} #ey .ey-pad button:active, #ey .ey-keys button:active {background:var(--ey-pick);}
+	#ey .ey-pad [data-a="3"] {grid-area:1 / 2;} #ey .ey-pad [data-a="2"] {grid-area:2 / 1;} #ey .ey-pad [data-a="0"] {grid-area:2 / 3;} #ey .ey-pad [data-a="1"] {grid-area:3 / 2;} #ey .ey-pad [data-a="-1"] {grid-area:2 / 2;font-size:0.85em;font-weight:600;line-height:1.15;}
+	#ey .ey-keys {display:grid;grid-template-columns:repeat(5, minmax(44px, 84px));gap:6px;justify-content:center;} #ey .ey-keys [data-a="-1"] {grid-column:1 / -1;font-size:0.95em;font-weight:600;min-height:44px;}
+	#ey .ey-hint {text-align:center;margin:0.5em 0 0 !important;color:var(--ey-mut);font-size:0.94em;}
+	#ey .mes-pside .ey-pad {grid-template-columns:repeat(3, minmax(48px, 1fr));} #ey .mes-pside .ey-keys {grid-template-columns:repeat(auto-fit, minmax(44px, 1fr));}
+
+	/* results */
+	#ey .ey-two {display:grid;grid-template-columns:1fr 1fr;gap:0.7em;} #ey .ey-two > div {border:2px solid var(--ey-line);border-radius:0.8em;padding:0.7em;text-align:center;min-width:0;} #ey .ey-two > .is-best {border-color:var(--ey-yes);}
+	#ey .ey-two h4 {margin:0;font-weight:800;} #ey .is-R h4 {color:var(--ey-r);} #ey .is-L h4 {color:var(--ey-l);}
+	#ey .ey-val {display:block;font-size:2em;font-weight:800;line-height:1.2;} #ey .ey-two small {display:block;color:var(--ey-mut);font-size:0.92em;line-height:1.35;}
+	#ey .ey-sayit {font-size:1.12em;font-weight:700;line-height:1.4;margin:0.8em 0 0.4em !important;}
+	#ey .ey-sim {overflow:hidden;border-radius:0.5em;background:var(--ey-paper);margin-top:0.5em;line-height:0;border:1px solid var(--ey-line);} #ey .ey-sim svg {width:100%;height:auto;display:block;}
+	#ey .ey-rep {margin-top:1em;} #ey .ey-rep h2 {margin:0 0 0.5em;border:0;padding:0;font-size:1.25em;font-weight:800;color:var(--ey-ink);} #ey .ey-rep h3 {margin:1em 0 0.4em;color:var(--ey-ink);font-weight:800;}
+	#ey .ey-rows {display:grid;gap:0.5em;} #ey .ey-r1 {display:grid;grid-template-columns:minmax(8em, 13em) minmax(0, 1fr);gap:0.2em 1em;border-top:1px solid var(--ey-line);padding:0.55em 0;} #ey .ey-r1 > div:first-child {line-height:1.35;} #ey .ey-r1 small {color:var(--ey-mut);display:block;font-weight:400;font-size:0.9em;}
+	#ey .ey-bars {display:grid;grid-template-columns:auto minmax(0, 1fr) minmax(5.5em, auto);gap:0.3em 0.6em;align-items:center;} #ey .ey-bars i {display:block;height:14px;border-radius:7px;background:var(--ey-line);overflow:hidden;} #ey .ey-bars i > i {height:100%;border-radius:7px;} #ey .ey-bars .is-R {color:var(--ey-r);font-weight:700;} #ey .ey-bars .is-L {color:var(--ey-l);font-weight:700;} #ey .ey-bars i > .is-R {background:var(--ey-r);} #ey .ey-bars i > .is-L {background:var(--ey-l);}
+	#ey .ey-find {list-style:none;margin:0.5em 0;padding:0;display:grid;gap:0.45em;} #ey .ey-find li {border:1px solid var(--ey-line);border-left:6px solid var(--ey-yes);border-radius:0.5em;padding:0.5em 0.8em;line-height:1.45;background:var(--ey-card);} #ey .ey-find li.is-warn {border-left-color:var(--ey-warnln);background:var(--ey-warnbg);} #ey .ey-find li.is-red {border-left-color:var(--ey-no);background:var(--ey-nobg);}
+	#ey .ey-tw {overflow-x:auto;} #ey .ey-hist {width:100%;border-collapse:collapse;font-size:0.95em;} #ey .ey-hist :is(th, td) {text-align:left;padding:0.4em 0.6em;border-bottom:1px solid var(--ey-line);background:transparent;color:var(--ey-ink);} #ey .ey-hist th {color:var(--ey-mut);}
+
+	/* reading card (on the white paper) */
+	#ey .is-read .ey-stage {overflow:auto;padding:0.8em;height:clamp(260px, 60vh, 640px);}
+	#ey .ey-line {display:block;width:100%;text-align:left;border:0;border-radius:0.3em;background:transparent;color:var(--ey-pink);padding:0.3em 8px;line-height:1.35;cursor:pointer;font-family:Georgia,'Times New Roman',serif;overflow-wrap:break-word;}
+	#ey .ey-line:hover {background:rgba(12,107,120,0.12);} #ey .ey-line[aria-pressed="true"] {background:var(--ey-sel);outline:3px solid #0c6b78;}
+	#ey .ey-line {color:var(--ey-pink) !important;}
+
+	#ey .tu-seo :is(p, li) {color:var(--ey-ink);} #ey .tu-seo a {color:var(--ey-main);}
+	@media (max-width:560px) {#ey .ey-intro {grid-template-columns:minmax(0, 1fr);} #ey .ey-intro > svg {max-width:190px;margin:0 auto;} #ey .ey-r1 {grid-template-columns:minmax(0, 1fr);} #ey .ey-val {font-size:1.55em;} #ey .ey-view {padding:0.5em;} #ey .ey-pad {grid-auto-rows:52px;}}
+	@media (max-height:500px) {#ey .ey-view:not(.mes-pfill).is-test .ey-stage {height:64vh;}}
+	@media (max-height:500px) {#ey .mes-pside.is-test .mes-pbtns {display:none;} #ey .mes-pside.is-test .ey-title {font-size:1em;flex-basis:100%;} #ey .mes-pside .ey-pad {grid-auto-rows:48px;} #ey .mes-pside .ey-pad button, #ey .mes-pside .ey-keys button {min-height:44px;font-size:1.35em;} #ey .mes-pside .ey-pad [data-a="-1"] {font-size:0.8em;} #ey .mes-pside .ey-panel {margin-top:0.3em;} #ey .ey-intro > svg {max-height:40vh;}}
+	@media print {#ey > :not(.ey-rep) {display:none !important;} #ey .ey-rep .ey-row {display:none !important;}}
