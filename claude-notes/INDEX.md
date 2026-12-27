@@ -44,7 +44,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `copy-text.md`: Copy Text; Copy Text ☁ Sync; Copy Text "Show big"
 - `crash-physics.md`: Crash Physics Simulator
 - `crm.md`: MES CRM
-- `crypto-explorer.md`: MES Crypto Explorer
+- `crypto-explorer.md`: MES Crypto Explorer; Pixa, Litecoin, Steem and Blurt
 - `cryptography.md`: MES Cryptography Lab; Quantum Cryptography + Quantum-Safe Website Checker
 - `curling.md`: MES Curling Simulator; `lib.js`; `app.js`
 - `darkroom.md`: MES Darkroom
