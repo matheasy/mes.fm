@@ -1,0 +1,103 @@
+	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<div class="tu ab" id="ab">
+		<section class="ab-lib" id="ab-lib" aria-label="My books">
+			<div class="ab-drop" id="ab-drop">
+				<div class="ab-dropt"><b>Open a book and press play</b><span>EPUB, PDF, Word (.docx), text or web page. Or your own audiobook files: MP3, M4B, M4A.</span></div>
+				<div class="ab-row">
+					<label class="ab-b ab-b--go">📖 Open a book<input type="file" id="ab-file" multiple hidden accept=".epub,.pdf,.docx,.txt,.md,.markdown,.html,.htm,.mesbook,.mp3,.m4a,.m4b,.aac,.ogg,.opus,.wav,.flac,audio/*"></label>
+					<button type="button" class="ab-b" id="ab-paste">📋 Paste text or a link</button>
+					<button type="button" class="ab-b" id="ab-free">🎧 Free audiobooks</button>
+				</div>
+				<div class="ab-status" id="ab-status" role="status" aria-live="polite"></div>
+			</div>
+			<div class="ab-pastebox" id="ab-pastebox" hidden>
+				<label for="ab-ptext" class="ab-l">Text, or the link of a book file</label>
+				<textarea id="ab-ptext" class="ab-in" rows="6" data-mes-tsize="mes-audiobook:tsize" placeholder="Paste a story, an article or https://…"></textarea>
+				<div class="ab-row"><input class="ab-in ab-ptitle" id="ab-ptitle" maxlength="120" placeholder="Title (if you like)" aria-label="Title"><button type="button" class="ab-b ab-b--go" id="ab-pgo">Make it a book</button><button type="button" class="ab-b" id="ab-pno">Cancel</button></div>
+			</div>
+			<div class="ab-freebox" id="ab-freebox" hidden>
+				<form class="ab-row" id="ab-fform"><input class="ab-in ab-fq" id="ab-fq" type="search" placeholder="Search a title or a writer, for example Dickens" aria-label="Search free audiobooks"><button class="ab-b ab-b--go">Search</button><button type="button" class="ab-b" id="ab-fno">Close</button></form>
+				<p class="ab-note">Books read aloud by the volunteers of <a href="https://librivox.org" target="_blank" rel="noopener">LibriVox</a>, free of copyright, played from the <a href="https://archive.org/details/librivoxaudio" target="_blank" rel="noopener">Internet Archive</a>.</p>
+				<div class="ab-found" id="ab-found"></div>
+			</div>
+			<h2 class="ab-h" id="ab-myh" hidden>My books</h2>
+			<div class="ab-shelf" id="ab-shelf"></div>
+			<h2 class="ab-h">Try one of these</h2>
+			<div class="ab-shelf" id="ab-samples"></div>
+		</section>
+
+		<section class="ab-view" id="ab-view" hidden aria-label="Reader">
+			<div class="ab-top" id="ab-top">
+				<button type="button" class="ab-b" id="ab-back">‹ Books</button>
+				<div class="ab-tt"><b id="ab-title"></b><span id="ab-sub"></span></div>
+				<div class="ab-row ab-topr"><span id="ab-cloud" class="ab-cloudw"></span><button type="button" class="ab-b" id="ab-hide" title="Only the text (H)">Hide<span class="ab-lg"> controls</span></button><span id="ab-pbar"></span></div>
+			</div>
+			<div class="ab-spine" id="ab-spine" role="slider" tabindex="0" aria-label="Place in the whole book" aria-valuemin="0" aria-valuemax="100"></div>
+			<div class="ab-body" id="ab-body">
+				<div class="ab-side" id="ab-side">
+					<div class="ab-tabs" id="ab-tabs" role="tablist" aria-label="Panel">
+						<button type="button" role="tab" data-t="ch">☰<span>Chapters</span></button><button type="button" role="tab" data-t="vo">🗣<span>Voice</span></button><button type="button" role="tab" data-t="bm">🔖<span>Bookmarks</span></button><button type="button" role="tab" data-t="re">🎙<span>Record</span></button><button type="button" role="tab" data-t="sa">💾<span>Save</span></button>
+					</div>
+					<div class="ab-pane" id="ab-p-ch"></div>
+					<div class="ab-pane" id="ab-p-vo" hidden>
+						<input type="search" class="ab-in" id="ab-vq" placeholder="Search voices" aria-label="Search voices">
+						<div id="ab-vlist"></div>
+					</div>
+					<div class="ab-pane" id="ab-p-bm" hidden>
+						<div class="ab-row"><button type="button" class="ab-b ab-b--go" id="ab-bmadd">🔖 Bookmark this place</button></div>
+						<div class="ab-smart" id="ab-smart">
+							<b>Smart bookmarks for this chapter</b>
+							<div class="ab-row"><button type="button" class="ab-b" id="ab-key">✨ Key moments</button><button type="button" class="ab-b" id="ab-ai">🤖 With AI</button><button type="button" class="ab-b" id="ab-recap">What happened so far?</button></div>
+							<p class="ab-note" id="ab-aitxt">Key moments are found on your device. The AI ones use your free daily MES AI messages and send this chapter's text to the AI.</p>
+							<div id="ab-ailog"></div><div class="ab-recap" id="ab-recapt" hidden></div>
+						</div>
+						<div id="ab-bml"></div>
+					</div>
+					<div class="ab-pane" id="ab-p-re" hidden></div>
+					<div class="ab-pane" id="ab-p-sa" hidden></div>
+				</div>
+				<div class="ab-text" id="ab-text" tabindex="0"></div>
+				<div class="ab-tele" id="ab-tele" hidden></div>
+			</div>
+			<div class="ab-bar" id="ab-bar">
+				<div class="ab-time"><span id="ab-now">0:00</span><input type="range" id="ab-seek" min="0" max="1000" value="0" aria-label="Place in the chapter"><span id="ab-left"></span></div>
+				<div class="ab-ctl">
+					<button type="button" class="ab-i" id="ab-pc" title="Chapter before (Shift + ←)" aria-label="Chapter before">⏮</button>
+					<button type="button" class="ab-i" id="ab-ps" title="Back (←)" aria-label="Back">⏪</button>
+					<button type="button" class="ab-i ab-play" id="ab-play" title="Play / pause (Space)" aria-label="Play">▶</button>
+					<button type="button" class="ab-i" id="ab-ns" title="Forward (→)" aria-label="Forward">⏩</button>
+					<button type="button" class="ab-i" id="ab-nc" title="Next chapter (Shift + →)" aria-label="Next chapter">⏭</button>
+					<label class="ab-ck">Speed <select id="ab-rate" class="ab-in" data-native></select></label>
+					<label class="ab-ck">Sleep <select id="ab-sleep" class="ab-in" data-native><option value="">off</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60">1 hour</option><option value="ch">end of chapter</option></select></label>
+					<button type="button" class="ab-i" id="ab-bm" title="Bookmark this place (B)" aria-label="Bookmark this place">🔖</button>
+					<span class="ab-sz"><button type="button" class="ab-i" id="ab-sm" aria-label="Smaller text">A−</button><button type="button" class="ab-i" id="ab-bg" aria-label="Bigger text">A+</button></span>
+					<button type="button" class="ab-b ab-vchip" id="ab-vchip" title="Choose a voice"></button>
+				</div>
+			</div>
+			<button type="button" class="ab-show" id="ab-show" hidden>▶</button>
+			<div class="ab-toast" id="ab-toast" role="status" aria-live="polite"></div>
+		</section>
+		<audio id="ab-audio" preload="auto"></audio>
+
+		<div class="tu-seo">
+			<h2>Turn any book into an audiobook</h2>
+			<p>Open a book you have as a file and listen to it. The words light up while they are read, so you can read along. Your books stay in this browser: nothing is uploaded unless you save it to your own cloud drive.</p>
+			<h3>Four kinds of voices</h3>
+			<ul>
+				<li><b>This device's voices:</b> start at once, in many languages.</li>
+				<li><b>Natural voices:</b> 28 English voices that sound like people. The first time, 92 MB are downloaded, or 330 MB for the much faster kind that uses the graphics chip. After that they work without a connection, and there is no limit.</li>
+				<li><b>Your own voice, copied:</b> record 10 to 20 seconds and the computer reads the whole book in a voice like yours. It needs a one-time download of about 1.5 GB and a computer with a good graphics chip. Only your own voice, please.</li>
+				<li><b>You, for real:</b> record yourself chapter by chapter. The text runs along like on a teleprompter, and later the words light up while you listen to yourself.</li>
+			</ul>
+			<h3>Questions</h3>
+			<dl>
+				<dt>Can I play my Audible or Apple books?</dt><dd>Not the protected files. Books from Audible (.aax) and most from Apple are locked to the shop's own app, and going around that lock is not allowed. Audiobooks without a lock work: MP3, M4B and M4A from LibriVox, Libro.fm, Downpour, Humble Bundle or your own CDs.</dd>
+				<dt>Can I pick a famous person's voice?</dt><dd>No. A voice belongs to the person. You can copy your own.</dd>
+				<dt>How do I get MP3 files?</dt><dd>Open <b>Save</b> and press “Make this chapter” or “Make the whole book”. Then download one file per chapter, or one long file with chapters. The voices of your device can't be saved: browsers don't allow it.</dd>
+				<dt>How do I go on listening on my phone?</dt><dd>Open <b>Save</b> and keep the book in Dropbox, OneDrive, Google Drive or a file. Open the same file on the other device: your place, your bookmarks and your recordings come along.</dd>
+				<dt>What are smart bookmarks?</dt><dd>“Key moments” finds one important sentence in every part of a chapter, on your device. “With AI” asks an AI for the turning points and writes a short note at each one. It uses the free daily messages of <a href="/ai">MES AI</a> (a Hive login is needed).</dd>
+			</dl>
+			<p>More for reading: <a href="/pdf">PDF Editor</a>, <a href="/docx">Word Viewer</a>, <a href="/text">Text Viewer</a>, <a href="/speedreader">Speed Reader</a>, <a href="/narration">Narration</a>, <a href="/image-to-text">Image to Text</a>, <a href="/audio">Audio Editor</a>.</p>
+			<p class="ab-note">The sample books are free of copyright in Canada and the United States. Natural voices: Kokoro (Apache-2.0). Voice copy: Chatterbox (MIT).</p>
+		</div>
+	</div>

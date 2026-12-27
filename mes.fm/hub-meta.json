@@ -66,6 +66,11 @@
 "updated":"2026-12-24",
 "type":"Tool"
 },
+"/audiobook":{
+"added":"2026-12-27",
+"updated":"2026-12-27",
+"type":"Tool"
+},
 "/avatar":{
 "added":"2026-12-23",
 "updated":"2026-12-26",
@@ -348,7 +353,7 @@
 },
 "/docx":{
 "added":"2026-10-26",
-"updated":"2026-12-25",
+"updated":"2026-12-27",
 "type":"Tool"
 },
 "/domain-lookup":{
@@ -513,7 +518,7 @@
 },
 "/go":{
 "added":"2026-10-06",
-"updated":"2026-12-26",
+"updated":"2026-12-27",
 "type":"Tool"
 },
 "/golf":{
@@ -913,7 +918,7 @@
 },
 "/pdf":{
 "added":"2026-10-15",
-"updated":"2026-12-26",
+"updated":"2026-12-27",
 "type":"Tool"
 },
 "/pdf-tools":{
@@ -1113,7 +1118,7 @@
 },
 "/search":{
 "added":"2026-09-28",
-"updated":"2026-12-26",
+"updated":"2026-12-27",
 "type":"Tool"
 },
 "/search-engines":{
@@ -1158,7 +1163,7 @@
 },
 "/site-index":{
 "added":"2026-10-03",
-"updated":"2026-12-26",
+"updated":"2026-12-27",
 "type":"Tool"
 },
 "/site-traffic":{
@@ -1268,7 +1273,7 @@
 },
 "/text":{
 "added":"2026-11-12",
-"updated":"2026-12-25",
+"updated":"2026-12-27",
 "type":"Tool"
 },
 "/text-size":{

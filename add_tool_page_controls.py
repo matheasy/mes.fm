@@ -78,6 +78,7 @@ TOOLS = [  # (directory, compact-bar title[, home path of the site the page belo
     ("ping", "Ping Test"),
     ("feeds", "Feeds"),
     ("narration", "Narration"),
+    ("audiobook", "Audiobook"),   # 2026-12-27
     ("watch", "Watch"),
     ("polls", "Polls"),
     ("paste", "MES Paste"),

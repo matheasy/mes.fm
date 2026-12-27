@@ -100,6 +100,14 @@
  ],
  "tools": [
   {
+   "href": "/audiobook",
+   "title": "MES Audiobook",
+   "icon": "/img/audiobook-logo.png",
+   "desc": "Hear any book (EPUB, PDF, Word, text) in a natural voice, your own voice or your recording. Bookmarks, sleep timer, MP3 and free audiobooks.",
+   "added": "2026-12-27",
+   "kind": "tool"
+  },
+  {
    "href": "/golf",
    "title": "MES Golf",
    "icon": "/img/golf-logo.png",
@@ -186,17 +194,17 @@
    "desc": "A steady beat from 20 to 300, tap tempo, any time signature, accents, swing, a speed trainer and silent bars.",
    "added": "2026-12-23",
    "kind": "tool"
-  },
-  {
-   "href": "/avatar",
-   "title": "Avatar Maker",
-   "icon": "/img/avatar-logo.png",
-   "desc": "Make a person, dress them up and give them a home: hair, make-up, team shirts, gems, pets, cars, a village and friend codes.",
-   "added": "2026-12-23",
-   "kind": "tool"
   }
  ],
  "latest": [
+  {
+   "href": "/audiobook",
+   "title": "MES Audiobook",
+   "icon": "/img/audiobook-logo.png",
+   "desc": "Hear any book (EPUB, PDF, Word, text) in a natural voice, your own voice or your recording. Bookmarks, sleep timer, MP3 and free audiobooks.",
+   "added": "2026-12-27",
+   "kind": "tool"
+  },
   {
    "href": "/golf",
    "title": "MES Golf",
@@ -250,14 +258,6 @@
    "title": "Curling Simulator",
    "icon": "/img/curling-logo.png",
    "desc": "Throw stones, sweep and hit on a real 3D sheet: matches with ends and the hammer vs the computer or a friend, draw contest, shot puzzles.",
-   "added": "2026-12-26",
-   "kind": "tool"
-  },
-  {
-   "href": "/random-generators",
-   "title": "Random Generators",
-   "icon": "/img/random-generators-logo.png",
-   "desc": "29 generators on one page: words, names, fair teams, a spinning wheel, gift exchange, prompts, colors, art, countries and more. Lock what you like, draw the rest again.",
    "added": "2026-12-26",
    "kind": "tool"
   }

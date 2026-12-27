@@ -109,6 +109,8 @@
 	/* Dark pages (saved with the other settings) */
 	function darkPages(on, save) { root.classList.toggle("pd-darkpg", on); var b = $("pd-darkbtn"); b.setAttribute("aria-pressed", String(on)); b.innerHTML = on ? "&#9680; Light pages" : "&#9680; Dark pages"; if (save) { PD.S.dark = on; PD.saveS(); } if (PD.doc) PD.doc.pages.forEach(function (p) { PD.repaint(p); }); }
 	$("pd-darkbtn").onclick = function () { darkPages(!root.classList.contains("pd-darkpg"), true); }; darkPages(!!PD.S.dark);
+	$("pd-book").onclick = async function () { if (!PD.doc) return PD.toast("Open a PDF first"); try { var r = await PD.exportBytes({ flatten: PD.hasBlack(), dpi: 150 }); await window.MESLinkOpen.sendTo("audiobook", new File([r.bytes], PD.doc.name || "document.pdf", { type: "application/pdf" }), { busy: true }); } catch (e) { PD.toast("Could not hand the PDF over: " + ((e && e.message) || e)); } };
+	if (window.Capacitor || /Electron/.test(navigator.userAgent)) $("pd-book").style.display = "none"; // the page is not inside the apps
 	$("pd-print").onclick = function () { PD.printPdf(); }; $("pd-export").onclick = function () { PD.exportDialog(); };
 	PD.fitMode = true; var oz = PD.setZoom; PD.setZoom = function (z) { PD.fitMode = false; oz.apply(PD, arguments); };
 	// a refit (window mode, width mode, sidebar, resize) keeps the zoom in 'fit width' mode; only the person's own zoom choice turns it off

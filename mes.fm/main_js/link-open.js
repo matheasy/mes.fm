@@ -108,7 +108,7 @@
   function looksLikeLink(s) { return /^\s*(https?:\/\/|www\.)\S+\s*$/i.test(String(s || "")); }
 
   // ---- hand a file to another MES page in this browser (same IndexedDB format as MESImg.handoffPut, so pages can share it) ----
-  var PAGE = { pdf: "/pdf", docx: "/docx", text: "/text" }, NAME = { pdf: "the PDF Editor", docx: "the Word Viewer", text: "the Text Viewer" };
+  var PAGE = { pdf: "/pdf", docx: "/docx", text: "/text", audiobook: "/audiobook" }, NAME = { pdf: "the PDF Editor", docx: "the Word Viewer", text: "the Text Viewer", audiobook: "the Audiobook page" };
   function hdb() { return new Promise(function (res, rej) { if (typeof indexedDB === "undefined") return rej(new Error("no IndexedDB")); var r = indexedDB.open("mes-handoff", 1); r.onupgradeneeded = function () { r.result.createObjectStore("h"); }; r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); }; }); }
   function htx(mode, fn) { return hdb().then(function (db) { return new Promise(function (res, rej) { var t = db.transaction("h", mode), out = fn(t.objectStore("h")); t.oncomplete = function () { db.close(); res(out); }; t.onerror = function () { db.close(); rej(t.error); }; }); }); }
   function put(file) {
