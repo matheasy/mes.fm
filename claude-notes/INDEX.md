@@ -53,7 +53,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `days-between-dates-calculator.md`: Days Between Dates
 - `debt-clock.md`: MES Debt Clock
 - `define.md`: MES Dictionary
-- `desktop-shell.md`: "Toggle Full Screen" twice in View on a Mac; MES Notes 1.0.3; MES Files 1.0.0, MES Sheets 1.0.7, MES Timer 1.1.0; MES Sheets 1.0.3; Updates put themselves in; MES Sheets 1.0.5; MES Sheets 1.0.4; "A new version is ready"; Notes: "This Page in a New Window"; One shell for all MES desktop apps; Pages; ...
+- `desktop-shell.md`: "Toggle Full Screen" twice in View on a Mac; A new `on("...")` in `main.js` must also be in the list of names in `s; MES Notes 1.0.3; MES Files 1.0.0, MES Sheets 1.0.7, MES Timer 1.1.0; MES Sheets 1.0.3; Updates put themselves in; MES Sheets 1.0.5; MES Sheets 1.0.4; "A new version is ready"; Notes: ...
 - `djw.md`: Dr. Judy Wood Columbia emails; Dr. Judy Wood hub
 - `docx.md`: Kept edits are asked about again; MES Word Viewer; Fonts; MES Docx phone app
 - `double-pendulum.md`: Double Pendulum
@@ -139,7 +139,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `negative-index.md`: Light & Metamaterials Lab
 - `neuron-simulator.md`: MES Neuron Simulator
 - `nhl-stats.md`: MES NHL Stats; Data; New season; Adjusting; `select.ss-native`; Overview, sorting, goals first; Sorting; First / second assists are not in either source
-- `notes.md`: "Room for 11 min" with 17 GB free; Tab moves one line, Undo that undoes, text colours, light / dark butto; Equations inside a sentence, plain typing, eraser, second window, tool; Pen strip under the menus, black pen follows the look; Menus on touch screens, pages open at their top; Undo shows its en...
+- `notes.md`: Pen writes instead of erasing after typing in another program; Full screen button in the desktop toolbar; "Room for 11 min" with 17 GB free; Tab moves one line, Undo that undoes, text colours, light / dark butto; Equations inside a sentence, plain typing, eraser, second window, tool; Pen strip under...
 - `office-apps.md`: MES Notes, MES Sheets, MES Docx, MES Text: the phone apps of /notes, /
 - `optical-illusions.md`: MES Optical Illusions
 - `orbit-simulator.md`: Orbit Simulator

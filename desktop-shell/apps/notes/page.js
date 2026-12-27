@@ -17,6 +17,21 @@
 			return null;
 		});
 	}
+	/* full screen for the whole window, beside the light / dark button (the website has its own Fill window and Full screen buttons) */
+	(function () {
+		var b = document.createElement("button"), t = "Full screen on / off (" + (/Mac/.test(navigator.platform) ? "Ctrl+Cmd+F" : "F11") + ")"; b.type = "button"; b.className = "nt-b"; b.id = "nt-fullb"; b.title = t; b.setAttribute("aria-label", t);
+		b.innerHTML = '<svg viewBox="0 0 16 16" width="1.05em" height="1.05em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg>';
+		b.addEventListener("mousedown", function (e) { e.preventDefault(); }); b.onclick = function () { MESDesk.call("full"); }; $("nt-themeb").after(b);
+	})();
+	/* after typing in another program the pen still wrote here, but its eraser button (the E key) went to that program. Asked when the pen comes near the page and when it touches */
+	(function () {
+		var last = 0, n = 0;
+		function pen(e) {
+			if (e.pointerType !== "pen") return; var t = Date.now(), away = t - last > 600, lost = !document.hasFocus(); last = t; if (away) n = 0; n++;
+			if (e.type === "pointerdown" ? lost || away || n < 4 : n === 3 || lost && n % 20 === 0) MESDesk.call("penHere");   // the third move, so a pen that only brushes past takes nothing
+		}
+		$("nt-stage").addEventListener("pointermove", pen, true); $("nt-stage").addEventListener("pointerdown", pen, true);
+	})();
 	MESDesk.app({
 		start: function () { return new Promise(function (res) { (function look() { if (window.NTImportFiles && X.cloud) res(); else setTimeout(look, 40); })(); }); },
 		doc: function () { return X.cloudDoc() || {}; }, docs: function () { return []; }, empty: function () { return false; }, show: function () { },

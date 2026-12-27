@@ -2088,7 +2088,7 @@
 	$("nt-showside").onclick = function () { ui.hs = false; saveUi(); paintPanes(); setTimeout(function () { layout(); drawInkNow(); }, 0); };
 	/* one-row toolbar: the saved status, Record and » stay pinned at the right end, side by side */
 	function pinBar() {
-		var b = $("nt-bar"), more = $("nt-barmore"), x = 0, gap = 4, pins = [more, $("nt-themeb"), $("nt-recquick"), $("nt-recbtn"), b.querySelector(".mcl-chip")];
+		var b = $("nt-bar"), more = $("nt-barmore"), x = 0, gap = 4, pins = [more, $("nt-fullb"), $("nt-themeb"), $("nt-recquick"), $("nt-recbtn"), b.querySelector(".mcl-chip")];
 		if (!ui.nobar) { pins.forEach(function (e) { if (e) e.style.right = ""; }); return; }   // left behind, it pushed Record over View in the whole toolbar
 		more.hidden = b.scrollWidth - (more.hidden ? 0 : more.offsetWidth + gap) <= b.clientWidth;
 		pins.forEach(function (e) { if (!e || !e.offsetWidth) return; e.style.right = x + "px"; x += e.offsetWidth + gap; });

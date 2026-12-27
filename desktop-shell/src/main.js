@@ -286,6 +286,13 @@ on("progress", (r, f) => {
 });
 on("close", r => { setImmediate(() => { if (!r.win.isDestroyed()) r.win.close(); }); });   /* window.close() itself would skip the question about unsaved work */
 on("look", (r, v) => setLook(v));
+on("full", r => fullScreen(r));
+/* a pen is over the page: its buttons are key presses (Huion: E = erase), which go to the program in front, so this one comes to the front */
+on("penHere", r => {
+	const w = r.win; if (w.isDestroyed() || w.getChildWindows().some(c => c.isModal() && c.isVisible())) return "";
+	if (w.isFocused() && w.webContents.isFocused()) return "had it"; if (HIDDEN && !process.env.MES_DESK_FULL) return "takes it";
+	if (IS_MAC) app.focus({ steal: true }); w.focus(); w.webContents.focus(); return "takes it";
+});
 ipcMain.on("desk:state", (e, s) => {
 	const r = wins.find(x => x.win.webContents === e.sender); if (!r || !s) return;
 	r.state = { name: String(s.name || ""), path: String(s.path || ""), dirty: !!s.dirty, empty: !!s.empty && !r.queue.length, blank: !!s.blank && !r.queue.length, unsaved: (s.unsaved || []).map(String), paths: (s.paths || []).map(String), can: s.can || {} };
@@ -363,6 +370,9 @@ function syncMenu(r) {
 	(function walk(items) { items.forEach(it => { if (it.submenu) walk(it.submenu.items); if (/^doc:/.test(it.id || "")) it.enabled = !!r && !st.empty && (!st.can || st.can[it.id.slice(4)] !== false); if (it.id === "reveal") it.enabled = !!st.path; }); })(m.items);
 }
 const SEP = { type: "separator" }, acc = a => a && (typeof a === "string" ? a : IS_MAC ? a.mac : a.win);
+/* full screen on and off. On a Mac not role: "togglefullscreen": macOS copies such a line (fn F) and hides the first one, and Electron shows that again, so there were two */
+const fullScreen = r => { if (!r || r.win.isDestroyed()) return ""; const to = !r.win.isFullScreen(); if (!HIDDEN || process.env.MES_DESK_FULL) r.win.setFullScreen(to); return to ? "on" : "off"; };   /* a hidden test only gets the answer */
+const FULL = IS_MAC ? { label: "Toggle Full Screen", accelerator: "Ctrl+Cmd+F", click: () => fullScreen(front()) } : { role: "togglefullscreen" };
 const item = x => x === "-" ? SEP : x.only && x.only !== (IS_MAC ? "mac" : "win") ? { label: x.label, visible: false } : IS_WIN && x.win ? item(Object.assign({}, x, { label: x.win, win: undefined })) : x.role ? { role: x.role, label: x.label } : x.menu ? { label: x.label, submenu: x.menu.map(item) } : { id: x.always ? undefined : "doc:" + x.cmd, label: x.label, accelerator: acc(x.key), click: () => send(x.cmd) };
 const report = () => shell.openExternal("https://mes.fm/contact?subject=" + encodeURIComponent(NAME + " desktop app " + app.getVersion()));
 /* a bundle: go to the list, find, favourites, one at random; the text size instead of a zoom */
@@ -374,7 +384,7 @@ function bundleMenu() {
 	if (CFG.few) t.push({ label: one, submenu: M.map((m, i) => ({ label: m[1], accelerator: "CmdOrCtrl+" + (i + 1), click: () => go(m[0]) })).concat([SEP, c("Open on mes.fm", "web"), SEP, { label: "New Window", accelerator: "CmdOrCtrl+N", click: () => newWindow() }, { role: "close" }], IS_MAC ? [] : [SEP, { label: "Exit", accelerator: "Ctrl+Q", click: () => app.quit() }]) });
 	else t.push({ label: one, submenu: M.map((m, i) => ({ label: m[1], accelerator: i < 9 ? "CmdOrCtrl+" + (i + 1) : undefined, click: () => go(m[0]) })).concat(M.length ? [SEP, { label: "Open Beside This Window", submenu: M.map((m, i) => ({ label: m[1], accelerator: i < 9 ? "CmdOrCtrl+Alt+" + (i + 1) : undefined, click: () => { showMain(); beside(front(), m[0]); } })) }, { label: "Arrange Windows Side by Side", accelerator: "CmdOrCtrl+Alt+0", click: () => { const l = wins.filter(x => !x.win.isMinimized()); if (l.length) tile(l); } }, c("History", "history", "CmdOrCtrl+Y"), SEP] : [], [c("All " + many, "home", "CmdOrCtrl+L"), c("Find…", "find", "CmdOrCtrl+F"), c("Any One", "random", "CmdOrCtrl+R"), SEP, c("Favourite On / Off", "fav", "CmdOrCtrl+D"), c("Open on mes.fm", "web"), SEP, { label: "New Window", accelerator: "CmdOrCtrl+N", click: () => newWindow() }, { role: "close" }], IS_MAC ? [] : [SEP, { label: "Exit", accelerator: "Ctrl+Q", click: () => app.quit() }]) });
 	t.push({ label: "Edit", submenu: ["undo", "redo", "-", "cut", "copy", "paste", "selectAll"].map(x => x === "-" ? SEP : { role: x }) });
-	t.push({ label: "View", submenu: [c("Bigger Text", "bigger", "CmdOrCtrl+="), c("Smaller Text", "smaller", "CmdOrCtrl+-"), SEP, { label: "Appearance", submenu: [["system", "Same as the Computer"], ["light", "Light"], ["dark", "Dark"]].map(x => ({ label: x[1], type: "radio", checked: S.theme === x[0], click: () => setLook(x[0]) })) }, SEP, { role: "togglefullscreen" }].concat(app.isPackaged ? [] : [{ role: "toggleDevTools" }]) });
+	t.push({ label: "View", submenu: [c("Bigger Text", "bigger", "CmdOrCtrl+="), c("Smaller Text", "smaller", "CmdOrCtrl+-"), SEP, { label: "Appearance", submenu: [["system", "Same as the Computer"], ["light", "Light"], ["dark", "Dark"]].map(x => ({ label: x[1], type: "radio", checked: S.theme === x[0], click: () => setLook(x[0]) })) }, SEP, FULL].concat(app.isPackaged ? [] : [{ role: "toggleDevTools" }]) });
 	t.push({ role: "windowMenu" });
 	t.push({ role: "help", submenu: [{ label: "More MES Apps", click: () => shell.openExternal("https://mes.fm/all") }].concat(updMenu(), [{ label: NAME + " Website", click: () => shell.openExternal(CFG.web) }, { label: "Report a Problem", click: report }], IS_MAC ? [] : [SEP, { label: "About " + NAME, click: () => app.showAboutPanel() }]) });
 	return Menu.buildFromTemplate(t);
@@ -399,7 +409,7 @@ function buildMenu() {
 	if (none) t.push({ label: "Edit", submenu: [...(extra.edit || []).map(item), { role: "cut" }, { role: "copy" }, { role: "paste" }, { role: "selectAll" }] });
 	else t.push({ label: "Edit", submenu: [{ id: "doc:undo", label: "Undo", accelerator: "CmdOrCtrl+Z", click: () => send("undo") }, { id: "doc:redo", label: "Redo", accelerator: IS_MAC ? "Cmd+Shift+Z" : "Ctrl+Y", click: () => send("redo") }, SEP, { role: "cut" }, { role: "copy" }, { role: "paste" }, extra.selectAll ? { id: "doc:select-all", label: "Select All", accelerator: "CmdOrCtrl+A", click: () => send("select-all") } : { role: "selectAll" }, SEP, { id: extra.findAlways ? undefined : "doc:find", label: extra.find || "Find…", accelerator: "CmdOrCtrl+F", click: () => send("find") }].concat((extra.edit || []).map(item)) });
 	t.push({ label: "View", submenu: (none ? [] : [{ id: "doc:zoom-in", label: "Zoom In", accelerator: "CmdOrCtrl+=", click: () => send("zoom-in") }, { id: "doc:zoom-out", label: "Zoom Out", accelerator: "CmdOrCtrl+-", click: () => send("zoom-out") }, { id: "doc:zoom-reset", label: extra.fit || "Actual Size", accelerator: "CmdOrCtrl+0", click: () => send("zoom-reset") }, SEP]).concat((extra.view || []).map(item), extra.view ? [SEP] : [],
-		CFG.look === false ? [] : [{ label: "Appearance", submenu: [["system", "Same as the Computer"], ["light", "Light"], ["dark", "Dark"]].map(x => ({ label: x[1], type: "radio", checked: S.theme === x[0], click: () => setLook(x[0]) })) }, SEP], tabs ? [{ label: "Next Tab", accelerator: "Ctrl+Tab", click: () => send("next-tab") }, { label: "Previous Tab", accelerator: "Ctrl+Shift+Tab", click: () => send("prev-tab") }, SEP] : [], [{ role: "togglefullscreen" }], app.isPackaged ? [] : [{ role: "toggleDevTools" }]) });
+		CFG.look === false ? [] : [{ label: "Appearance", submenu: [["system", "Same as the Computer"], ["light", "Light"], ["dark", "Dark"]].map(x => ({ label: x[1], type: "radio", checked: S.theme === x[0], click: () => setLook(x[0]) })) }, SEP], tabs ? [{ label: "Next Tab", accelerator: "Ctrl+Tab", click: () => send("next-tab") }, { label: "Previous Tab", accelerator: "Ctrl+Shift+Tab", click: () => send("prev-tab") }, SEP] : [], [FULL], app.isPackaged ? [] : [{ role: "toggleDevTools" }]) });
 	(extra.more || []).forEach(m => t.push({ label: m.label, submenu: m.items.map(item) }));
 	t.push({ role: "windowMenu" });
 	t.push({ role: "help", submenu: (none ? [] : [{ label: "Make " + NAME + " the Default…", click: () => defaultHelp(front()) }]).concat((extra.help || []).map(x => ({ label: x.label, click: () => shell.openExternal(x.url) })), updMenu(), [{ label: NAME + " Website", click: () => shell.openExternal(CFG.web) }, { label: "Report a Problem", click: () => shell.openExternal("https://mes.fm/contact?subject=" + encodeURIComponent(NAME + " desktop app " + app.getVersion())) }], IS_MAC ? [] : [SEP, { label: "About " + NAME, click: () => app.showAboutPanel() }]) });
@@ -416,7 +426,7 @@ let upd = null;
 const updMenu = () => !upd ? [] : [{ label: "Look for a New Version", click: () => upd.look(true).then(f => { if (!f) box({ message: "You have the newest version.", detail: NAME + " " + app.getVersion() }); }, e => box({ type: "warning", message: "Could not look for a new version", detail: e.message })) }, { label: "Look for New Versions by Itself", type: "checkbox", checked: !upd.off(), click: i => upd.off(!i.checked) }];
 const TRAY = CFG.tray ? require("./tray")({ CFG, NAME, WWW, HIDDEN, IS_MAC, IS_WIN, settings: () => S, save: () => saveSettings(), box, showMain, main: () => wins[0], on }) : null;
 
-/* macOS puts a second "Toggle Full Screen" (fn F) under ours (Ctrl Cmd F) in the View menu */
+/* without this macOS adds a full screen line of its own to View, as ours (FULL) is no system one */
 if (IS_MAC) systemPreferences.registerDefaults({ NSFullScreenMenuItemEverywhere: false });
 
 app.whenReady().then(() => {
