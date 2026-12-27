@@ -23,6 +23,16 @@
 		b.innerHTML = '<svg viewBox="0 0 16 16" width="1.05em" height="1.05em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg>';
 		b.addEventListener("mousedown", function (e) { e.preventDefault(); }); b.onclick = function () { MESDesk.call("full"); }; $("nt-themeb").after(b);
 	})();
+	/* the recording keys also work while another program is in front (main.js, recKeys): it is told the keys while a recording runs. A press there comes back as if made here */
+	function recList() { try { return JSON.parse(document.documentElement.dataset.mesRecKeys || "[]"); } catch (e) { return []; } }
+	function recPress(c) { return function () {
+		var x = rec() && recList().filter(function (y) { return y.c === c; })[0]; if (!x) return; var m = /^((?:(?:Ctrl|Alt|Shift|Cmd)\+)*)(.+)$/.exec(x.k);
+		window.dispatchEvent(new KeyboardEvent("keydown", { key: m[2] === "Space" ? " " : m[2], ctrlKey: /Ctrl/.test(m[1]), altKey: /Alt/.test(m[1]), shiftKey: /Shift/.test(m[1]), metaKey: /Cmd/.test(m[1]), cancelable: true }));
+	}; }
+	(function () {
+		var was = "[]"; function tell() { var l = JSON.stringify(rec() ? recList() : []); if (l !== was) { was = l; MESDesk.call("recKeys", JSON.parse(l)); } }
+		new MutationObserver(tell).observe(document.documentElement, { attributes: true, attributeFilter: ["data-mes-rec", "data-mes-rec-keys"] }); tell();
+	})();
 	/* after typing in another program the pen still wrote here, but its eraser button (the E key) went to that program. Asked when the pen comes near the page and when it touches */
 	(function () {
 		var last = 0, n = 0;
@@ -55,6 +65,7 @@
 			bold: fmt("bold"), italic: fmt("italic"), underline: fmt("underline"), link: click('#nt-fmt [data-cmd="link"]'), lists: click("#nt-panes"), contents: click("#nt-tocbtn"), less: click("#nt-hidebar"), keys: click("#nt-keysbtn"),
 			"ins-text": click('[data-ins="text"]'), "ins-img": click('[data-ins="img"]'), "ins-link": click('[data-ins="link"]'), "ins-video": click('[data-ins="video"]'), "ins-math": click('[data-ins="math"]'), "ins-pdf": click('[data-ins="pdf"]'), "ins-space": click('[data-ins="space"]'),
 			record: function () { if (!rec()) $("nt-recbtn").click(); }, "rec-pause": function () { if (rec()) $("nt-recpause").click(); }, "rec-section": function () { if (rec()) $("nt-recsec").click(); },
+			"reckey-pause": recPress("pause"), "reckey-section": recPress("section"), "reckey-stop": recPress("stop"), "reckey-restart": recPress("restart"), "reckey-shot": recPress("shot"),
 			"zoom-in": function () { X.zoomTo(X.ui.z * 1.2); }, "zoom-out": function () { X.zoomTo(X.ui.z / 1.2); }, "zoom-reset": function () { X.zoomTo(1); }
 		}
 	});

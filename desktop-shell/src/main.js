@@ -3,7 +3,7 @@
  * the mes.fm page (www/, made by build-www.py). This file is what a web page can't do: opening files by double-click, saving into the
  * same file, native menus and dialogs, several windows, and asking before unsaved changes are lost. Works offline. */
 "use strict";
-const { app, BrowserWindow, Menu, dialog, ipcMain, shell, protocol, net, nativeTheme, screen, session, systemPreferences, desktopCapturer, powerSaveBlocker } = require("electron");
+const { app, BrowserWindow, Menu, dialog, ipcMain, shell, protocol, net, nativeTheme, screen, session, systemPreferences, desktopCapturer, powerSaveBlocker, globalShortcut } = require("electron");
 const path = require("path"), fs = require("fs"), { pathToFileURL } = require("url");
 const C = require("./core");
 
@@ -95,7 +95,7 @@ function newWindow(files, place) {
 		e.preventDefault(); askClose(r);
 	});
 	if (TRAY) ["show", "hide", "minimize", "restore"].forEach(x => win.on(x, () => TRAY.away()));
-	win.on("closed", () => { [...outs].forEach(x => { if (x[1].r === r) dropOut(x[0]); }); wins = wins.filter(x => x !== r); rebuildMenu(); });
+	win.on("closed", () => { [...outs].forEach(x => { if (x[1].r === r) dropOut(x[0]); }); wins = wins.filter(x => x !== r); if (RK.r === r) { RK.r = null; recKeys(); } rebuildMenu(); });
 	win.webContents.on("render-process-gone", (e, d) => {
 		if (d.reason === "clean-exit" || win.isDestroyed()) return; [...outs].forEach(x => { if (x[1].r === r) dropOut(x[0]); }); r.ready = false; r.state.unsaved = [];
 		box(win, { type: "error", message: NAME + " ran into a problem and has to start again", detail: "Your files on disk are as you last saved them." }).then(() => { if (!win.isDestroyed()) win.reload(); });
@@ -287,6 +287,25 @@ on("progress", (r, f) => {
 on("close", r => { setImmediate(() => { if (!r.win.isDestroyed()) r.win.close(); }); });   /* window.close() itself would skip the question about unsaved work */
 on("look", (r, v) => setLook(v));
 on("full", r => fullScreen(r));
+/* recording keys (F4 = pause ...) while another program is in front: the page says which keys while a recording runs, [{k: "F4", c: "pause"}], and [] when it ends.
+   They are taken from the computer only while no window of ours is in front (there the page hears them itself). Plain letters are never taken: they would stop working for typing */
+const RK = { r: null, l: [], on: [], t: null };
+function accel(k) {
+	const m = /^((?:(?:Ctrl|Alt|Shift|Cmd)\+)*)(.+)$/.exec(String(k || "")); if (!m || !/^F\d{1,2}$/.test(m[2]) && !/Ctrl|Alt|Cmd/.test(m[1])) return "";
+	const key = { "+": "Plus", ArrowUp: "Up", ArrowDown: "Down", ArrowLeft: "Left", ArrowRight: "Right", Enter: "Return" }[m[2]] || m[2]; if (!/^[\x20-\x7e]+$/.test(key)) return "";
+	return m[1].replace("Ctrl", "Control").replace("Cmd", IS_MAC ? "Command" : "Super") + key;
+}
+function recKeys() {
+	clearTimeout(RK.t); RK.t = setTimeout(() => {
+		RK.on.splice(0).forEach(a => globalShortcut.unregister(a)); if (!RK.r || RK.r.win.isDestroyed() || BrowserWindow.getFocusedWindow() || HIDDEN && !process.env.MES_DESK_FULL) return;
+		RK.l.forEach(x => { const a = accel(x.k); try { if (a && globalShortcut.register(a, () => { if (RK.r && !RK.r.win.isDestroyed()) RK.r.win.webContents.send("desk:cmd", "reckey-" + x.c); })) RK.on.push(a); } catch (e) { /* a key the system does not know */ } });
+	}, 60);
+}
+app.on("browser-window-focus", recKeys); app.on("browser-window-blur", recKeys);
+on("recKeys", (r, l) => {
+	l = (Array.isArray(l) ? l : []).filter(x => x && /^(pause|section|stop|restart|shot)$/.test(x.c) && accel(x.k)).slice(0, 5); if (!l.length && RK.r !== r) return [];
+	RK.r = l.length ? r : null; RK.l = l; recKeys(); return l.map(x => accel(x.k));
+});
 /* a pen is over the page: its buttons are key presses (Huion: E = erase), which go to the program in front, so this one comes to the front */
 on("penHere", r => {
 	const w = r.win; if (w.isDestroyed() || w.getChildWindows().some(c => c.isModal() && c.isVisible())) return "";
