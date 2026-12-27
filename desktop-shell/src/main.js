@@ -289,7 +289,7 @@ on("look", (r, v) => setLook(v));
 ipcMain.on("desk:state", (e, s) => {
 	const r = wins.find(x => x.win.webContents === e.sender); if (!r || !s) return;
 	r.state = { name: String(s.name || ""), path: String(s.path || ""), dirty: !!s.dirty, empty: !!s.empty && !r.queue.length, blank: !!s.blank && !r.queue.length, unsaved: (s.unsaved || []).map(String), paths: (s.paths || []).map(String), can: s.can || {} };
-	r.win.setTitle(C.windowTitle(r.state, NAME)); if (IS_MAC) { r.win.setRepresentedFilename(r.state.path); r.win.setDocumentEdited(r.state.dirty || r.state.unsaved.length > 0); }
+	r.win.setTitle((TRAY && TRAY.winTitle()) || C.windowTitle(r.state, NAME)); if (IS_MAC) { r.win.setRepresentedFilename(r.state.path); r.win.setDocumentEdited(r.state.dirty || r.state.unsaved.length > 0); }
 	if (r === front()) syncMenu(r);
 });
 /* window.prompt() does not exist in Electron: a small window of our own; the page waits for the answer like in a browser */
@@ -396,7 +396,7 @@ function buildMenu() {
 	file.push({ label: tabs ? "Close Tab" : "Close", accelerator: "CmdOrCtrl+W", click: () => { const w = BrowserWindow.getFocusedWindow(), r = recOf(w); if (!r) { if (w) w.close(); } else if (tabs && !r.state.empty) r.win.webContents.send("desk:cmd", "close-tab"); else r.win.close(); } });
 	if (!IS_MAC) file.push(SEP, { label: "Exit", accelerator: "Ctrl+Q", click: () => app.quit() });
 	t.push({ label: "File", submenu: file });
-	if (none) t.push({ label: "Edit", submenu: [{ role: "cut" }, { role: "copy" }, { role: "paste" }, { role: "selectAll" }] });
+	if (none) t.push({ label: "Edit", submenu: [...(extra.edit || []).map(item), { role: "cut" }, { role: "copy" }, { role: "paste" }, { role: "selectAll" }] });
 	else t.push({ label: "Edit", submenu: [{ id: "doc:undo", label: "Undo", accelerator: "CmdOrCtrl+Z", click: () => send("undo") }, { id: "doc:redo", label: "Redo", accelerator: IS_MAC ? "Cmd+Shift+Z" : "Ctrl+Y", click: () => send("redo") }, SEP, { role: "cut" }, { role: "copy" }, { role: "paste" }, extra.selectAll ? { id: "doc:select-all", label: "Select All", accelerator: "CmdOrCtrl+A", click: () => send("select-all") } : { role: "selectAll" }, SEP, { id: extra.findAlways ? undefined : "doc:find", label: extra.find || "Find…", accelerator: "CmdOrCtrl+F", click: () => send("find") }].concat((extra.edit || []).map(item)) });
 	t.push({ label: "View", submenu: (none ? [] : [{ id: "doc:zoom-in", label: "Zoom In", accelerator: "CmdOrCtrl+=", click: () => send("zoom-in") }, { id: "doc:zoom-out", label: "Zoom Out", accelerator: "CmdOrCtrl+-", click: () => send("zoom-out") }, { id: "doc:zoom-reset", label: extra.fit || "Actual Size", accelerator: "CmdOrCtrl+0", click: () => send("zoom-reset") }, SEP]).concat((extra.view || []).map(item), extra.view ? [SEP] : [],
 		CFG.look === false ? [] : [{ label: "Appearance", submenu: [["system", "Same as the Computer"], ["light", "Light"], ["dark", "Dark"]].map(x => ({ label: x[1], type: "radio", checked: S.theme === x[0], click: () => setLook(x[0]) })) }, SEP], tabs ? [{ label: "Next Tab", accelerator: "Ctrl+Tab", click: () => send("next-tab") }, { label: "Previous Tab", accelerator: "Ctrl+Shift+Tab", click: () => send("prev-tab") }, SEP] : [], [{ role: "togglefullscreen" }], app.isPackaged ? [] : [{ role: "toggleDevTools" }]) });
@@ -407,6 +407,7 @@ function buildMenu() {
 }
 
 if (CFG.recorder) require("./recorder")({ CFG, HIDDEN, IS_MAC, IS_WIN, on, remember, known, outs, showMain });
+const FILES = CFG.files ? require("./files")({ WWW, HIDDEN, IS_MAC, IS_WIN, on }) : null;
 if (CFG.disk) require("./disk")({ CFG, WWW, HIDDEN, IS_MAC, IS_WIN, S: () => S, remember, known, forget: p => { const k = key(p); S.grants = S.grants.filter(g => g.k !== k); allowed.delete(k); saveSettings(); }, box, held, on });
 /* programs that go on in the menu bar / tray after their window is closed */
 /* new versions: only for the copies from mes.fm, the stores bring their own */
@@ -417,7 +418,7 @@ const TRAY = CFG.tray ? require("./tray")({ CFG, NAME, WWW, HIDDEN, IS_MAC, IS_W
 
 app.whenReady().then(() => {
 	loadSettings(); nativeTheme.themeSource = S.theme;
-	protocol.handle("mes-app", async req => { let f = C.assetPath(WWW, req.url); if (BUNDLE && f && fs.existsSync(path.join(f, "index.html"))) f = path.join(f, "index.html"); if (!f || !fs.existsSync(f)) return new Response("Not found", { status: 404 });
+	protocol.handle("mes-app", async req => { if (FILES) { const v = await FILES.serve(req); if (v) return v; } let f = C.assetPath(WWW, req.url); if (BUNDLE && f && fs.existsSync(path.join(f, "index.html"))) f = path.join(f, "index.html"); if (!f || !fs.existsSync(f)) return new Response("Not found", { status: 404 });
 		const x = await net.fetch(pathToFileURL(f).href); if (!CFG.isolated) return x;   /* "isolated": the page may use all processor cores (threads share memory only then) */
 		const h = new Headers(x.headers); h.set("Cross-Origin-Opener-Policy", "same-origin"); h.set("Cross-Origin-Embedder-Policy", "require-corp"); h.set("Cross-Origin-Resource-Policy", "same-origin"); return new Response(x.body, { status: x.status, headers: h }); });
 	app.setAboutPanelOptions({ applicationName: NAME, applicationVersion: app.getVersion(), version: "", copyright: "Math Easy Solutions · " + CFG.web.replace("https://", "") + "\n" + (CFG.about || (BUNDLE ? "Works without the internet." : "Your files stay on this computer.")), iconPath: path.join(WWW, "icon.png") });

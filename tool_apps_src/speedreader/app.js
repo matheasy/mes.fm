@@ -28,7 +28,7 @@
 	};
 
 	/* ---------- settings ---------- */
-	var DEF = { wpm: 300, chunk: 1, mode: "speed", smart: true, ramp: false, rewind: false, font: "sans", size: 56, theme: "auto", orp: true, guide: true, ctx: false, prog: true, tv: false, voice: "auto", rate: 1, pitch: 1, vol: 1 };
+	var DEF = { wpm: 300, chunk: 1, mode: "speed", smart: true, ramp: false, rewind: false, font: "sans", size: 56, theme: "auto", orp: true, guide: true, ctx: false, prog: true, tv: false, tsize: 100, slim: false, voice: "auto", rate: 1, pitch: 1, vol: 1 };
 	var S = {}, k;
 	for (k in DEF) S[k] = DEF[k];
 	function sanitize(o) {
@@ -37,9 +37,10 @@
 		if (typeof o.wpm === "number") r.wpm = L.clampWpm(o.wpm);
 		if (o.chunk >= 1 && o.chunk <= 5) r.chunk = Math.round(o.chunk);
 		if (L.MODES.indexOf(o.mode) >= 0) r.mode = o.mode;
-		["smart", "ramp", "rewind", "orp", "guide", "ctx", "prog", "tv"].forEach(function (b) { if (typeof o[b] === "boolean") r[b] = o[b]; });
+		["smart", "ramp", "rewind", "orp", "guide", "ctx", "prog", "tv", "slim"].forEach(function (b) { if (typeof o[b] === "boolean") r[b] = o[b]; });
 		if (["sans", "serif", "mono", "easy"].indexOf(o.font) >= 0) r.font = o.font;
 		if (typeof o.size === "number") r.size = L.clamp(Math.round(o.size), 24, 120);
+		if (typeof o.tsize === "number") r.tsize = L.clamp(Math.round(o.tsize), 60, 400);
 		if (["auto", "light", "dark", "sepia", "night"].indexOf(o.theme) >= 0) r.theme = o.theme;
 		if (typeof o.voice === "string") r.voice = o.voice.slice(0, 300);
 		if (typeof o.rate === "number") r.rate = L.clamp(o.rate, 0.5, 3);
@@ -58,7 +59,7 @@
 	var el = {};
 	["reader", "stage", "word", "pre", "orp", "post", "ctx", "ctxl", "ctxr", "msg", "progress", "seek", "pos", "eta", "play", "restart", "prevs", "prevw", "nextw", "nexts",
 	 "speedrow", "wpm", "wpmr", "wpmminus", "wpmplus", "presets", "voicerow", "voice", "rate", "rateo", "pitch", "pitcho", "vol", "volo", "note", "settings", "chunk", "smart", "ramp", "rewind",
-	 "font", "size", "sizeo", "th", "orpon", "guideon", "ctxon", "progon", "link", "reset", "tv", "tvtoggle", "tvbody", "tvnav", "tvprev", "tvnext", "tvpage", "pane", "grip", "live", "modes", "focus",
+	 "font", "size", "sizeo", "th", "orpon", "guideon", "ctxon", "progon", "link", "reset", "tv", "tvtoggle", "tvbody", "tvnav", "tvprev", "tvnext", "tvpage", "pane", "grip", "live", "modes", "focus", "tminus", "tsize", "tplus", "font2", "slim", "fill",
 	 "input", "text", "count", "libsave", "liblist", "drop", "paste", "open", "here", "measurebtn", "clear", "file", "warn", "stw", "stc", "stl1", "stt1", "sts1", "stt2", "stt3", "measure", "mtext", "mstart", "mdone", "mclose", "mtime", "mresult", "toast"].forEach(function (id) {
 		var map = { wpmr: "wpm-r", wpmminus: "wpm-minus", wpmplus: "wpm-plus", rateo: "rate-o", pitcho: "pitch-o", volo: "vol-o", sizeo: "size-o", orpon: "orpon", measurebtn: "measure-btn",
 			stw: "st-w", stc: "st-c", stl1: "st-l1", stt1: "st-t1", sts1: "st-s1", stt2: "st-t2", stt3: "st-t3", mstart: "m-start", mdone: "m-done", mclose: "m-close", mtime: "m-time", mresult: "m-result", mtext: "mtext",
@@ -153,6 +154,11 @@
 		st.setAttribute("data-guide", S.guide ? "1" : "0");
 		st.setAttribute("data-ctx", S.ctx ? "1" : "0");
 		st.style.setProperty("--sr-fs", (P.focus ? Math.min(170, Math.round(S.size * 1.5)) : S.size) + "px");
+		el.pane.style.setProperty("--sr-ts", S.tsize / 100);
+		el.pane.setAttribute("data-font", S.font); el.font2.value = S.font;
+		el.tsize.textContent = S.mode === "aloud" ? S.tsize + "%" : S.size;
+		el.reader.classList.toggle("is-slim", P.focus && S.slim);
+		el.slim.textContent = S.slim ? "Show controls" : "Hide controls"; el.slim.setAttribute("aria-pressed", S.slim ? "true" : "false");
 		el.progress.hidden = !S.prog;
 		stageW = st.clientWidth;
 	}
@@ -284,7 +290,12 @@
 			sentA = a; sentB = b;
 			if (b - a <= 150) for (s = Math.max(a, paneStart); s < Math.min(b, paneStart + PAGE); s++) if (paneEls[s - paneStart]) paneEls[s - paneStart].classList.add("is-sent");
 		}
-		var p = el.pane, top = e.offsetTop, h = e.offsetHeight;
+		keepCur();
+	}
+	// scrolls the text so the word being read stays in sight 
+	function keepCur() {
+		var e = curEl, p = el.pane; if (!e || !p.clientHeight) return;
+		var top = e.getBoundingClientRect().top - p.getBoundingClientRect().top + p.scrollTop, h = e.offsetHeight;
 		if (top < p.scrollTop + 10 || top + h > p.scrollTop + p.clientHeight * 0.78) p.scrollTop = Math.max(0, top - p.clientHeight * 0.3);
 	}
 	function setTv(open) {
@@ -634,7 +645,7 @@
 		if (m === "speed") { if (SP.warned) { SP.warned = false; note(""); } }
 		syncTv();
 		P.shown = P.shown || false;
-		stageW = el.stage.clientWidth;
+		applyDisplay();
 		renderStats();
 		show();
 		persist();
@@ -697,9 +708,24 @@
 		applyDisplay();
 	}
 
-	/* focus mode */
+	/* A- / A+: the text in Read aloud, the flashed word in the other two. d = 0: back to normal. The spoken word stays in sight */
+	var TSTEPS = [60, 70, 80, 90, 100, 115, 130, 150, 175, 200, 230, 265, 300, 350, 400];
+	function sizeStep(d) {
+		if (S.mode === "aloud") {
+			var n = S.tsize, i;
+			if (!d) n = 100;
+			else if (d > 0) { for (i = 0; i < TSTEPS.length; i++) if (TSTEPS[i] > n) { n = TSTEPS[i]; break; } }
+			else for (i = TSTEPS.length - 1; i >= 0; i--) if (TSTEPS[i] < n) { n = TSTEPS[i]; break; }
+			S.tsize = n;
+		} else { S.size = d ? L.clamp(S.size + d * (S.size + d > 72 ? 8 : 4), 24, 120) : DEF.size; el.size.value = S.size; el.sizeo.textContent = S.size; }
+		reflow();
+	}
+	function reflow() { applyDisplay(); if (P.shown) drawStage(P.idx); keepCur(); persist(); }
+	function setSlim(on) { S.slim = on; reflow(); }
+
+	/* focus mode: over the whole window, and in the browser's own full screen unless fill is asked for */
 	function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
-	function setFocus(on) {
+	function setFocus(on, fill) {
 		if (on === P.focus) return;
 		P.focus = on;
 		el.reader.classList.toggle("is-focus", on);
@@ -708,18 +734,18 @@
 		el.focus.setAttribute("aria-label", on ? "Exit focus mode" : "Focus mode (full screen)");
 		document.documentElement.classList.toggle("sr-lock", on);
 		try {
-			if (on) {
+			if (on && !fill) {
 				var f = el.reader.requestFullscreen || el.reader.webkitRequestFullscreen;
 				var pr = f && f.call(el.reader);
 				if (pr && pr.catch) pr.catch(function () {});
-			} else if (fsElement()) {
+			} else if (!on && fsElement()) {
 				var x = document.exitFullscreen || document.webkitExitFullscreen;
 				var pr2 = x && x.call(document);
 				if (pr2 && pr2.catch) pr2.catch(function () {});
 			}
 		} catch (e) {}
 		applyDisplay();
-		requestAnimationFrame(function () { stageW = el.stage.clientWidth; if (P.shown) drawStage(P.idx); });
+		requestAnimationFrame(function () { stageW = el.stage.clientWidth; if (P.shown) drawStage(P.idx); keepCur(); });
 		if (on) el.reader.scrollTop = 0;
 	}
 
@@ -807,6 +833,10 @@
 	function bind() {
 		el.modes.addEventListener("click", function (e) { var b = e.target.closest("button[data-m]"); if (b && !b.disabled) setMode(b.getAttribute("data-m")); });
 		el.focus.addEventListener("click", function () { setFocus(!P.focus); });
+		el.fill.addEventListener("click", function () { setFocus(true, true); });
+		el.tminus.addEventListener("click", function () { sizeStep(-1); }); el.tplus.addEventListener("click", function () { sizeStep(1); }); el.tsize.addEventListener("click", function () { sizeStep(0); });
+		el.font2.addEventListener("change", function () { S.font = el.font.value = el.font2.value; reflow(); });
+		el.slim.addEventListener("click", function () { setSlim(!S.slim); });
 		el.play.addEventListener("click", toggle);
 		el.restart.addEventListener("click", restart);
 		el.prevw.addEventListener("click", function () { stepWord(-1); });
@@ -928,6 +958,9 @@
 			}
 			else if (key === "r" || key === "R") restart();
 			else if (key === "f" || key === "F") setFocus(!P.focus);
+			else if (key === "w" || key === "W") setFocus(!P.focus, true);
+			else if (key === "[" || key === "]") sizeStep(key === "]" ? 1 : -1);
+			else if ((key === "h" || key === "H") && P.focus) setSlim(!S.slim);
 			else if (key === "1" || key === "2" || key === "3") setMode(L.MODES[+key - 1]);
 			else if (key === "Escape") { if (P.focus) setFocus(false); else if (P.playing) pause(); else handled = false; }
 			else handled = false;

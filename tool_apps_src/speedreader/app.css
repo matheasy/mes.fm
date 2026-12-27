@@ -9,6 +9,22 @@
 	.tu .sr-focusbtn[aria-pressed="true"] .sr-i-expand {display:none;}
 	.tu .sr-focusbtn[aria-pressed="true"] {background:var(--accent);color:#fff;}
 
+	/* text size, font and room for the text: also there in full screen and while it reads */
+	.tu .sr-tools {order:0;display:flex;flex-wrap:wrap;gap:0.45em;align-items:center;margin-bottom:0.7em;}
+	.tu .sr-sz {display:inline-flex;border:1px solid #c3c9d2;border-radius:0.45em;overflow:hidden;}
+	.tu .sr-szb, .tu .sr-szo {font:inherit;font-size:0.95em;font-weight:700;line-height:1.2;min-height:2.5em;padding:0.3em 0.8em;border:1px solid #c3c9d2;border-radius:0.45em;background:#fff;color:#44505e;cursor:pointer;white-space:nowrap;}
+	.tu .sr-sz .sr-szb, .tu .sr-sz .sr-szo {border:0;border-radius:0;} .tu .sr-szo {min-width:3.9em;padding:0.3em 0.2em;border-left:1px solid #c3c9d2 !important;border-right:1px solid #c3c9d2 !important;font-weight:400;font-variant-numeric:tabular-nums;}
+	.tu .sr-szb:hover, .tu .sr-szo:hover {background:#eef1f5;}
+	.tu .sr-font2 {width:auto;flex:0 1 auto;min-width:0;min-height:2.4em;padding:0.3em 0.5em;font-size:0.95em;}
+	.tu .sr-slimb, .tu .sr-reader.is-focus .sr-fillb {display:none;}
+	.tu .sr-reader.is-focus .sr-slimb {display:inline-block;}
+	.tu .sr-reader.is-focus .sr-tools {max-width:48em;width:100%;margin-left:auto;margin-right:auto;flex:0 0 auto;}
+	.tu .sr-reader.is-slim .sr-voicerow, .tu .sr-reader.is-slim .sr-speedrow, .tu .sr-reader.is-slim .sr-settings, .tu .sr-reader.is-focus.is-slim[data-mode] .sr-grip {display:none !important;}
+	.tu .sr-pane[data-font="serif"], .tu .sr-pane[data-font="serif"] .sr-w {font-family:Georgia,"Iowan Old Style","Palatino Linotype",Palatino,"Times New Roman",serif;}
+	.tu .sr-pane[data-font="mono"], .tu .sr-pane[data-font="mono"] .sr-w {font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;}
+	.tu .sr-pane[data-font="easy"], .tu .sr-pane[data-font="easy"] .sr-w {font-family:Verdana,Tahoma,"Trebuchet MS",Geneva,sans-serif;letter-spacing:0.03em;}
+	.tu .sr-pane .sr-w {font-size:inherit;}
+
 	/* stage */
 	.tu .sr-stage {order:1;position:relative;height:calc(var(--sr-fs,56px) * 1.7 + 4em);min-height:9.5em;border-radius:0.6em;overflow:hidden;background:var(--sr-bg);color:var(--sr-fg);user-select:none;-webkit-user-select:none;}
 	.tu .sr-stage[data-th="light"] {--sr-bg:#f6f7fb;--sr-fg:#1b2430;--sr-dim:#7b8594;--sr-orp:#e52503;--sr-guide:#b7bfcb;}
@@ -98,7 +114,7 @@
 	.tu .sr-tvbody {margin-top:0.6em;}
 	.tu .sr-tvbody[hidden], .tu .sr-tvnav[hidden] {display:none;}
 	.tu .sr-tvnav {display:flex;align-items:center;justify-content:space-between;gap:0.6em;margin-bottom:0.5em;font-size:0.85em;color:#6a7280;}
-	.tu .sr-pane {max-height:16em;overflow:auto;padding:0.8em 1em;border:1px solid #dfe4ea;border-radius:0.5em;background:#fff;color:#243040;line-height:1.75;font-size:1.05em;overscroll-behavior:contain;}
+	.tu .sr-pane {max-height:16em;overflow:auto;padding:0.8em 1em;border:1px solid #dfe4ea;border-radius:0.5em;background:#fff;color:#243040;line-height:1.75;font-size:calc(1.05em * var(--sr-ts,1));overscroll-behavior:contain;}
 	.tu .sr-w {cursor:pointer;border-radius:0.25em;padding:0.02em 0.03em;color:#243040;}
 	.tu .sr-w:hover {background:#e9edf3;}
 	.tu .sr-w.is-sent {background:#fff2c4;}
@@ -109,7 +125,7 @@
 	.tu .sr-reader[data-mode="aloud"] .sr-tv {order:2;margin-top:0;}
 	.tu .sr-reader[data-mode="aloud"] .sr-tvtoggle {display:none;}
 	.tu .sr-reader[data-mode="aloud"] .sr-tvbody {margin-top:0;}
-	.tu .sr-reader[data-mode="aloud"] .sr-pane {height:var(--sr-ph,22em);max-height:none;min-height:6em;font-size:1.15em;}
+	.tu .sr-reader[data-mode="aloud"] .sr-pane {height:var(--sr-ph,22em);max-height:none;min-height:6em;font-size:calc(1.15em * var(--sr-ts,1));}
 	@media (max-width:700px) {.tu .sr-reader[data-mode="aloud"] .sr-pane {height:var(--sr-ph,12.5em);}}
 	.tu .sr-grip {display:none;touch-action:none;cursor:ns-resize;height:1.6em;margin-top:0.2em;align-items:center;justify-content:center;color:#8a93a0;font-size:0.8em;user-select:none;-webkit-user-select:none;}
 	.tu .sr-grip::before {content:"";width:3.2em;height:0.35em;border-radius:1em;background:currentColor;opacity:0.6;margin-right:0.6em;}
@@ -175,6 +191,9 @@
 	body.dark-mode #sr .sr-tb:hover, body.dark-mode #sr .sr-nudge:hover, body.dark-mode #sr .sr-tvtoggle:hover, body.dark-mode #sr .sr-settings summary:hover {background:rgba(255,255,255,0.09);}
 	body.dark-mode #sr .sr-settings summary, body.dark-mode #sr .sr-tvtoggle {background:transparent;}
 	body.dark-mode #sr .sr-focusbtn[aria-pressed="true"] {background:var(--accent);color:#0b1416;border-color:var(--accent);}
+	body.dark-mode #sr .sr-szb, body.dark-mode #sr .sr-szo {background:#24272c;color:#dfe3ea;border-color:#4a515d;}
+	body.dark-mode #sr .sr-szo {border-color:#4a515d !important;} body.dark-mode #sr .sr-sz {border-color:#4a515d;}
+	body.dark-mode #sr .sr-szb:hover, body.dark-mode #sr .sr-szo:hover {background:#33373e;}
 	body.dark-mode #sr .sr-note {background:#3a3220;color:#f0d9a0;}
 	body.dark-mode #sr .sr-pane, body.dark-mode #sr .sr-mtext {background:#202226;color:#dfe3ea;}
 	body.dark-mode #sr .sr-w {color:#dfe3ea;}
@@ -190,6 +209,8 @@
 
 	@media (max-width:600px) {
 		.tu .sr-reader {padding:0.7em;}
+		.tu .sr-tools {gap:0.35em;flex-wrap:nowrap;} .tu .sr-szb, .tu .sr-szo, .tu .sr-font2 {font-size:0.84em;} .tu .sr-szb {padding:0.3em 0.65em;} .tu .sr-szo {min-width:3.4em;} .tu .sr-font2 {flex:1 1 0;min-width:4.6em;padding:0.3em;}
+		.tu .sr-reader.is-slim .sr-transport {padding-right:3.4em;}
 		.tu .sr-modes button {font-size:0.84em;padding:0.65em 0.2em;}
 		.tu .sr-tb {width:2.6em;height:2.6em;}
 		.tu .sr-play {width:3.8em;height:3.8em;}
@@ -224,3 +245,13 @@
 	body.dark-mode #sr .sr-lib, body.dark-mode #sr .sr-libitem {border-color:#3a4048;}
 	body.dark-mode #sr .sr-libopen small, body.dark-mode #sr .sr-librn, body.dark-mode #sr .sr-libdel, body.dark-mode #sr .sr-libempty {color:#a8b0bb;}
 	body.dark-mode #sr .sr-libitem button:hover {background:rgba(255,255,255,0.07);}
+	/* phone held sideways: everything fits without scrolling when the controls are hidden */
+	@media (max-height:520px) {
+		.tu .sr-reader.is-focus {padding-top:0.5em;padding-bottom:0.4em;}
+		.tu .sr-reader.is-focus .sr-top, .tu .sr-reader.is-focus .sr-tools {margin-bottom:0.35em;}
+		.tu .sr-reader.is-focus .sr-modes button {padding-top:0.35em;padding-bottom:0.35em;} .tu .sr-reader.is-focus .sr-focusbtn {width:2.2em;height:2.2em;}
+		.tu .sr-reader.is-focus .sr-szb, .tu .sr-reader.is-focus .sr-szo {min-height:2em;} .tu .sr-reader.is-focus .sr-font2 {min-height:2em;}
+		.tu .sr-reader.is-focus[data-mode] .sr-tv {min-height:7em;} .tu .sr-reader.is-focus .sr-stage {min-height:7em;}
+		.tu .sr-reader.is-focus .sr-progress, .tu .sr-reader.is-focus .sr-transport {margin-top:0.3em;margin-bottom:0;}
+		.tu .sr-reader.is-focus .sr-tb {width:2.3em;height:2.3em;} .tu .sr-reader.is-focus .sr-play {width:2.9em;height:2.9em;}
+	}

@@ -436,6 +436,12 @@ APPS = {
                     tag="Find what fills your disk.", accent="#0d7a5f", dark="#0a5c48", tint="#dff2ec",
                     desc="Free disk usage analyzer in your browser, like WinDirStat or DaisyDisk: look at a folder, your browsers (Brave, Chrome, Edge, Firefox, Safari) or the whole computer and see what takes up the space as a sunburst or treemap, with a folder table, largest files, file types, old and large files, duplicates, empty folders, and which OneDrive / iCloud / Dropbox files are only in the cloud. Nothing is uploaded.",
                     js_v="10", js_parts=["places.js"], pre_js=["/main_js/desktop-card.js?v=1"], nav_extra=ST_NAV_INFO, menu_extra=ST_NAV_MENU),
+    # MES Files (2026-12-27, mes.fm/files, /edits 998e66aba94e): file manager; lib.js = the rules, web.js = folders in a browser. Desktop: desktop-shell/apps/files.
+    "files": dict(title="MES Files", page_title="File Manager Online: Two Sides, Tabs and Batch Rename",
+                  tag="Tidy up your folders.", accent="#1f5fbf", dark="#174a96", tint="#e3edfb",
+                  desc="Free file manager in your browser, and a program for Mac and Windows: two folders side by side, tabs, folder sizes, search by size and kind, previews, and new names for many files at once. An alternative to Finder and File Explorer where nothing is written over and deleting can be undone. Nothing is uploaded.",
+                  meta_desc="Free file manager with two sides, tabs, folder sizes, previews and batch rename. An alternative to Finder and File Explorer. Nothing is uploaded.",
+                  js_v="1", js_parts=["lib.js", "web.js"], pre_js=["/main_js/desktop-card.js?v=1", "/main_js/panel-view.js"]),
     # Browser Storage & Memory (2026-11-07, mes.fm/browser-storage): a sub-page of the Storage Analyzer brand. Measures what mes.fm keeps in this browser
     # (localStorage, sessionStorage, IndexedDB, Cache storage, OPFS, cookies, service workers), names the tool each piece belongs to, deletes per item / tool,
     # asks for persistent storage, backs up / restores saved settings; this tab's JS memory (performance.memory) with a live chart; a per-browser guide
@@ -748,7 +754,7 @@ APPS = {
                   title="Speed Reader and Read Aloud", page_title="Speed Reader",
                         tag="Read faster, or have any text read aloud.", accent="#e52503", dark="#bf190d", tint="#fdeceb",
                         desc="Free online speed reader and read-aloud tool: flash text one word at a time with a red focus letter at 60 to 1500 words per minute, or listen with the spoken word highlighted. Paste text or drop a file; nothing leaves your browser.",
-                        js_v="5", pre_js=["/main_js/voice-picker.js?v=1"]),
+                        js_v="6", pre_js=["/main_js/voice-picker.js?v=1"]),
     # Copy Text: a clipboard shelf (notes on boards, click to copy, localStorage only). Normal-width tool with the "More like this" sidebar.
     # MES CRM (2026-12-07): contacts, companies, deals pipeline board (drag), activity log + follow-ups, CSV (Google / Outlook) + vCard import / export.
     # localStorage "mes-crm:v1"; cloud file (MESCloud, MES Apps/CRM), Hive backup (MESHiveStore app "mes-crm", passphrase lock = quantum-safe), JSON backup. lib.js = MESCRM (tests: node tool_apps_src/crm-tests.js).
@@ -1989,7 +1995,7 @@ APPS = {
                   tag="Open, view and edit spreadsheets in your browser.", accent="#1e7145", dark="#155a36", tint="#e1f1e7",
                   desc="Free online spreadsheet viewer and editor: open Excel files (.xlsx, .xlsm, .xls), LibreOffice .ods and CSV in your browser, with every sheet, number formats and formulas. Edit cells and simple formulas, find, sort and filter, add rows and columns, then save as .xlsx, .ods or CSV, or print to PDF. Fast with big files. Private: nothing is uploaded.",
                   meta_desc="Free spreadsheet viewer and editor: open Excel .xlsx / .xls, .ods and CSV files, edit cells and formulas, sort, filter, save as .xlsx or CSV. No upload.",
-                  js_v="58", js_parts=["formulas.js", "edit.js", "ooxml.js", "parts.js", "pivot.js", "crypt.js"], pre_js=["/main_js/desktop-card.js?v=1", "/main_js/height-grip.js?v=2", "/main_js/cloud-files.js?v=3", "/main_js/cmd-search.js?v=1"]),
+                  js_v="59", js_parts=["formulas.js", "edit.js", "ooxml.js", "parts.js", "pivot.js", "crypt.js"], pre_js=["/main_js/desktop-card.js?v=1", "/main_js/height-grip.js?v=2", "/main_js/cloud-files.js?v=3", "/main_js/cmd-search.js?v=1"]),
     "compress": dict(title="MES Compressor", page_title="Compressor: Compress Images, PDFs and Audio Online",
                        tag="Make pictures, PDFs and audio smaller.", accent="#4338ca", dark="#3730a3", tint="#e8e9fb",
                        desc="Free online compressor for pictures, PDFs and audio: shrink JPG, PNG and WebP to a quality or file size you choose, make PDFs smaller while keeping text selectable, and save audio as smaller MP3s. Before and after preview, ZIP download. Private: nothing is uploaded.",

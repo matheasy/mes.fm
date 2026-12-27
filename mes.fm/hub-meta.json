@@ -1,5 +1,5 @@
 {
-"generated":"2026-12-26",
+"generated":"2026-12-27",
 "pages":{
 "/2d-graphing-calculator":{
 "added":"2026-10-02",
@@ -418,7 +418,7 @@
 },
 "/excel":{
 "added":"2026-10-30",
-"updated":"2026-12-26",
+"updated":"2026-12-27",
 "type":"Tool"
 },
 "/exif-viewer":{
@@ -443,12 +443,17 @@
 },
 "/feeds":{
 "added":"2026-11-23",
-"updated":"2026-12-26",
+"updated":"2026-12-27",
 "type":"Tool"
 },
 "/file-check":{
 "added":"2026-10-29",
 "updated":"2026-10-29",
+"type":"Tool"
+},
+"/files":{
+"added":"2026-12-27",
+"updated":"2026-12-27",
 "type":"Tool"
 },
 "/flight-simulator":{
@@ -513,7 +518,7 @@
 },
 "/go":{
 "added":"2026-10-06",
-"updated":"2026-12-26",
+"updated":"2026-12-27",
 "type":"Tool"
 },
 "/gpacalculator":{
@@ -1108,7 +1113,7 @@
 },
 "/search":{
 "added":"2026-09-28",
-"updated":"2026-12-26",
+"updated":"2026-12-27",
 "type":"Tool"
 },
 "/search-engines":{
@@ -1153,7 +1158,7 @@
 },
 "/site-index":{
 "added":"2026-10-03",
-"updated":"2026-12-26",
+"updated":"2026-12-27",
 "type":"Tool"
 },
 "/site-traffic":{
@@ -1188,7 +1193,7 @@
 },
 "/speedreader":{
 "added":"2026-08-31",
-"updated":"2026-12-23",
+"updated":"2026-12-27",
 "type":"Tool"
 },
 "/spin-half":{
@@ -1288,7 +1293,7 @@
 },
 "/timer":{
 "added":"2026-08-31",
-"updated":"2026-12-24",
+"updated":"2026-12-27",
 "type":"Tool"
 },
 "/timezone":{

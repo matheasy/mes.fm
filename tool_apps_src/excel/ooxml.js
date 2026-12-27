@@ -218,6 +218,7 @@
 	/* ---------- styles ---------- */
 	var BUILTIN_FMT = { 0: "General", 1: "0", 2: "0.00", 3: "#,##0", 4: "#,##0.00", 9: "0%", 10: "0.00%", 11: "0.00E+00", 12: "# ?/?", 13: "# ??/??", 14: "m/d/yy", 15: "d-mmm-yy", 16: "d-mmm", 17: "mmm-yy",
 		18: "h:mm AM/PM", 19: "h:mm:ss AM/PM", 20: "h:mm", 21: "h:mm:ss", 22: "m/d/yy h:mm", 37: "#,##0 ;(#,##0)", 38: "#,##0 ;[Red](#,##0)", 39: "#,##0.00;(#,##0.00)", 40: "#,##0.00;[Red](#,##0.00)", 45: "mm:ss", 46: "[h]:mm:ss", 47: "mmss.0", 48: "##0.0E+0", 49: "@" };
+	var LINE = { hair: "dotted", dotted: "dotted", dashed: "dashed", dashDot: "dashed", dashDotDot: "dashed", mediumDashed: "dashed", mediumDashDot: "dashed", mediumDashDotDot: "dashed", slantDashDot: "dashed", double: "double" };   // the others are solid
 	var BW = { hair: 1, thin: 1, dotted: 1, dashed: 1, dashDot: 1, dashDotDot: 1, medium: 2, mediumDashed: 2, mediumDashDot: 2, mediumDashDotDot: 2, slantDashDot: 2, thick: 3, double: 3 };
 	function parseFont(n, theme, indexed) {
 		if (!n) return null;
@@ -789,6 +790,16 @@
 	/* ---------- looks -> CSS ---------- */
 	function mergeLook(base, top) { if (!top) return base; if (!base) return top; var o = Object.assign({}, base); for (var k in top) { if (k === "bd") o.bd = Object.assign({}, base.bd || {}, top.bd); else if (top[k] != null) o[k] = top[k]; } return o; }
 	function lightFor(h) { var x = toHls(h); return fromHls(x[0], Math.max(0.72, 1 - x[1]), x[2]); }
+	// the ink for text that runs over from its own cell onto another one: ink = its colour at home (null = the page's own), bg = the fill it
+	// lies on there (null = no fill). It stays as it is where it can be read, else it changes: null = the page's own ink
+	function overInk(ink, bg, dark) {
+		var on = bg || (dark ? "1C211E" : "FFFFFF"), a = luminance(on);
+		var ok = function (h, min) { var b = luminance(h); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) >= min; };
+		if (ink ? ok(ink, 3) : !bg) return ink;
+		if (ink) { var r = hexRgb(ink); if (Math.max.apply(null, r) - Math.min.apply(null, r) > 60) { var x = toHls(ink), up = a < 0.22; for (var l = x[1], i = 0; i < 12; i++) { l = Math.max(0, Math.min(1, l + (up ? 0.06 : -0.06))); var h = fromHls(x[0], l, x[2]); if (ok(h, 4)) return h; } } }   // red stays a red, blue a blue
+		if (!bg) return null;
+		return a < 0.22 ? (dark ? "E6ECE8" : "FFFFFF") : "111111";
+	}
 	// look -> {css, fill: bool}. dark: page in dark mode (dark text with no fill under it is lightened so it stays readable)
 	function lookCss(L, dark) {
 		if (!L) return { css: "", fill: false, ha: null };
@@ -813,7 +824,9 @@
 		if (L.ha) { var ha = { center: "center", centerContinuous: "center", right: "right", left: "left", justify: "justify", distributed: "center", fill: "left" }[L.ha]; if (ha) css += "text-align:" + ha + ";"; }
 		if (L.indent) css += "padding-left:" + (4 + L.indent * 9) + "px;";
 		if (L.bd) {
-			var sh = [], b = L.bd, col = function (e) { var c = e.c || "000000"; if (dark && !fill && luminance(c) < 0.05) c = "9AA59E"; return "#" + c; };
+			var sh = [], b = {}, ln = null, col = function (e) { var c = e.c || "000000"; if (dark && !fill && luminance(c) < 0.05) c = "9AA59E"; return "#" + c; };
+			// dashed, dotted and double lines cannot be a shadow: ln = {l, r, t, b} as CSS borders, drawn over the cell by the grid
+			["l", "r", "t", "b"].forEach(function (k) { var e = L.bd[k]; if (!e) return; if (LINE[e.st]) (ln = ln || {})[k] = e.w + "px " + LINE[e.st] + " " + col(e); else b[k] = e; });
 			// the left / top line lies on the neighbour's last pixel, where its own right / bottom line is: two touching cells show one line
 			if (b.l) sh.push("-" + b.l.w + "px 0 0 0 " + col(b.l));
 			if (b.r) sh.push("inset -" + b.r.w + "px 0 0 0 " + col(b.r));
@@ -821,7 +834,7 @@
 			if (b.b) sh.push("inset 0 -" + b.b.w + "px 0 0 " + col(b.b));
 			if (sh.length) css += "box-shadow:" + sh.join(",") + ";" + (b.l || b.t ? "z-index:1;" : "");
 		}
-		return { css: css, sz: L.sz || 11, b: !!L.b, fill: !!fill, ha: L.ha || null, wrap: !!L.wrap, va: L.vaAlign || null, shadow: !!(L.bd && (L.bd.l || L.bd.r || L.bd.t || L.bd.b)) };
+		return { css: css, ln: ln || null, ink: fg || null, bg: fill ? (L.fill.grad && L.fill.grad.length > 1 ? L.fill.grad[0] : fill) : null, sz: L.sz || 11, b: !!L.b, fill: !!fill, ha: L.ha || null, wrap: !!L.wrap, va: L.vaAlign || null, shadow: !!(L.bd && (L.bd.l || L.bd.r || L.bd.t || L.bd.b)) };
 	}
 
 	/* ---------- conditional formatting ---------- */
@@ -1662,7 +1675,7 @@
 		parseRange: parseRange, sqref: sqref, parseRefs: parseRefs, shiftFormula: shiftFormula, colName: colName, colIndex: colIndex,
 		parseSheet: parseSheet, parseDrawing: parseDrawing, parseChart: parseChart, readPackage: readPackage,
 		parseDv: parseDv, mapRules: mapRules, listItems: listItems, dvOk: dvOk, putEl: putEl,
-		tableTotals: tableTotals, mergeLook: mergeLook, lookCss: lookCss, ruleStats: ruleStats, cfFor: cfFor, seriesColor: seriesColor, nice: nice, chartSvg: chartSvg, patchChartXml: patchChartXml, chartTree: function (x) { return parseChart(x, null); }, fixChartRefs: fixChartRefs,
+		tableTotals: tableTotals, mergeLook: mergeLook, lookCss: lookCss, overInk: overInk, ruleStats: ruleStats, cfFor: cfFor, seriesColor: seriesColor, nice: nice, chartSvg: chartSvg, patchChartXml: patchChartXml, chartTree: function (x) { return parseChart(x, null); }, fixChartRefs: fixChartRefs,
 		addStubCells: addStubCells, paneXml: paneXml, sheetViewsXml: sheetViewsXml, stylesWithXfs: stylesWithXfs, stylesAdd: stylesAdd, countOf: countOf, rawList: rawList, rawXfs: rawXfs, escX: escX, maxFmtId: maxFmtId, graft: graft, TS: TS, escName: escName, unescName: unescName
 	};
 	if (typeof module === "object" && module.exports) { module.exports = api; require("./parts.js").install(api); }

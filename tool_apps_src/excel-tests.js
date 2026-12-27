@@ -416,6 +416,14 @@ var tt = O.tableTotals('<table id="1" ref="A1:C3" totalsRowShown="0"><tableColum
 eq(tt, '<table id="1" ref="A1:C3" totalsRowCount="1"><tableColumns count="3"><tableColumn id="1" name="M" totalsRowLabel="Total"/><tableColumn id="2" name="A" totalsRowFunction="sum"><calculatedColumnFormula>1+1</calculatedColumnFormula></tableColumn><tableColumn id="3" name="B" totalsRowFunction="custom"><totalsRowFormula>A3&lt;1</totalsRowFormula></tableColumn></tableColumns></table>', "total row written into a table part");
 eq(O.tableTotals(tt, []).replace(' totalsRowShown="0"', ""), '<table id="1" ref="A1:C3"><tableColumns count="3"><tableColumn id="1" name="M"/><tableColumn id="2" name="A"><calculatedColumnFormula>1+1</calculatedColumnFormula></tableColumn><tableColumn id="3" name="B"/></tableColumns></table>', "total row taken out again");
 eq(O.lookCss({ fill: { c: "FFFF00" } }, true).css, "background:#FFFF00;color:#111111;", "dark mode: strong colours kept");
+{ const L = O.lookCss({ bd: { t: { w: 1, st: "dashed", c: "FF0000" }, b: { w: 3, st: "double", c: "000000" }, l: { w: 1, st: "thin", c: "0000FF" } } }, true); eq(JSON.stringify(L.ln), '{"t":"1px dashed #FF0000","b":"3px double #9AA59E"}', "dashed and double borders are drawn as such"); eq(/box-shadow:-1px 0 0 0 #0000FF;/.test(L.css), true, "a solid border stays a shadow"); }
+eq(O.overInk("111111", null, true), null, "text run over from a bright cell onto the dark page takes the page's own ink");
+eq(O.overInk("111111", null, false), "111111", "and stays dark on a white page");
+eq(O.overInk("FFFFFF", null, false), null, "white text of a dark cell does not vanish on a white page");
+eq(O.overInk(null, "FFFF00", true), "111111", "light page text turns dark where it runs over a yellow cell");
+eq(O.overInk(null, null, true), null, "no fill anywhere: nothing changes");
+eq(/^[C-F]/.test(O.overInk("9C0006", null, true)), true, "dark red text becomes a light red, not white");
+eq(O.lookCss({ fill: { c: "FF80DF" } }, true).bg + O.lookCss({ fill: { c: "FF80DF" } }, true).ink, "FF80DF111111", "a look knows its fill and ink");
 eq(O.lookCss({ fill: { c: "C8D3CC" } }, false).css, "background:#C8D3CC;color:#111111;", "light mode unchanged");
 
 }).then(function () {
