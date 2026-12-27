@@ -96,10 +96,26 @@
 		for (var i = 0; i < p.length; i += 3) { if (p[i] < x0) x0 = p[i]; if (p[i] > x1) x1 = p[i]; if (p[i + 1] < y0) y0 = p[i + 1]; if (p[i + 1] > y1) y1 = p[i + 1]; }
 		var h = s.s / 2 + 1; return { x: x0 - h, y: y0 - h, w: x1 - x0 + 2 * h, h: y1 - y0 + 2 * h };
 	};
+	/* the space a box takes on the page; b.r = turned by that many degrees about its middle */
+	N.blockBox = function (b, h) {
+		var a = (b.r || 0) * Math.PI / 180, c = Math.abs(Math.cos(a)), s = Math.abs(Math.sin(a)), f = function (v) { return Math.round(v * 1000) / 1000; }, w = b.r ? f(b.w * c + h * s) : b.w, t = b.r ? f(b.w * s + h * c) : h;
+		return { x: b.x + (b.w - w) / 2, y: b.y + (h - t) / 2, w: w, h: t };
+	};
+	/* points [x, y, pressure, ...] turned about (cx, cy); clockwise, as the page's y goes down. Quarter turns are exact */
+	N.turnPts = function (p, cx, cy, deg) {
+		var q = ((deg % 360) + 360) % 360, a = q * Math.PI / 180, c = q % 90 ? Math.cos(a) : [1, 0, -1, 0][q / 90], s = q % 90 ? Math.sin(a) : [0, 1, 0, -1][q / 90], out = p.slice();
+		for (var i = 0; i < p.length; i += 3) { var x = p[i] - cx, y = p[i + 1] - cy; out[i] = cx + x * c - y * s; out[i + 1] = cy + x * s + y * c; }
+		return out;
+	};
+	/* the angle a drag means: whole degrees in -179..180, held at every 45; step = only multiples of it (Shift) */
+	N.turnSnap = function (deg, step) {
+		deg = ((deg % 360) + 540) % 360 - 180; if (step) deg = Math.round(deg / step) * step; else { var n = Math.round(deg / 45) * 45; deg = Math.abs(deg - n) < 2.5 ? n : Math.round(deg); }
+		return deg === -180 ? 180 : deg || 0;
+	};
 	/* the size the page has to be: its content plus room to keep writing */
 	N.bounds = function (page, heights) {
 		var w = 0, h = 0;
-		page.blocks.forEach(function (b) { var bh = (heights && heights[b.id]) || b.h || 40; w = Math.max(w, b.x + b.w); h = Math.max(h, b.y + bh); });
+		page.blocks.forEach(function (b) { var r = N.blockBox(b, (heights && heights[b.id]) || b.h || 40); w = Math.max(w, r.x + r.w); h = Math.max(h, r.y + r.h); });
 		page.ink.forEach(function (s) { var r = N.strokeBox(s); w = Math.max(w, r.x + r.w); h = Math.max(h, r.y + r.h); });
 		return { w: w, h: h };
 	};

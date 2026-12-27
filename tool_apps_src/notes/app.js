@@ -456,7 +456,7 @@
 		var corner = b.t === "text" ? '<div class="nt-bw" data-h="w"></div>' : '<div class="nt-bc" data-h="c"></div>';
 		return '<div class="nt-bh"><span class="nt-mv" data-h="m" title="Drag to move">⠿ ' + label + '</span>' + (b.t === "embed" ? '<button type="button" data-a="open" title="Open the link">↗</button>' : "") + (b.t === "math" ? '<button type="button" data-a="edit" title="Edit">✎</button><button type="button" data-a="latex" title="Open in MES LaTeX Render">TeX ↗</button>' : "") + (b.t === "img" ? '<button type="button" data-a="pedit" title="Crop, rotate, straighten, draw or white-out">✎ Edit</button><button type="button" data-a="ocr" title="Copy the words in this picture into a text box">Copy text</button><button type="button" data-a="photo" title="Open in the MES Photo Editor (layers, effects)">Photo Editor ↗</button><button type="button" data-a="more" title="Size, copy, save and more (also: right-click the picture)">⋯</button>' : "") + '<button type="button" data-a="del" title="Delete">✕</button></div>' + inner + corner;
 	}
-	function placeBlock(el, b) { el.style.left = b.x + "px"; el.style.top = b.y + "px"; el.style.width = b.w + "px"; el.style.height = b.t === "text" || (b.t === "math" && !b.h) ? "" : (b.h || Math.round(b.w * 0.5625)) + "px"; }
+	function placeBlock(el, b) { el.style.left = b.x + "px"; el.style.top = b.y + "px"; el.style.width = b.w + "px"; el.style.height = b.t === "text" || (b.t === "math" && !b.h) ? "" : (b.h || Math.round(b.w * 0.5625)) + "px"; el.style.transform = b.r ? "rotate(" + b.r + "deg)" : ""; }
 	/* a text box's html is kept as the browser writes it back (N.cleanHtml), so only looking at a page never counts as a change */
 	function mountBlock(b) {
 		var el = document.createElement("div"); el.className = "nt-blk nt-t-" + b.t; el.dataset.id = b.id; el.innerHTML = blockHtml(b); placeBlock(el, b);
@@ -875,7 +875,7 @@
 		e.preventDefault();
 		try { pg.setPointerCapture(e.pointerId); } catch (x) { /* ignore */ }
 		var p = toPage(e), isPen = e.pointerType === "pen";
-		if (tool === "lasso" && sel) { var hk = selHandle(p); if (hk) { snap(); live = { tool: "scale", id: e.pointerId, pen: isPen, h: hk, o: selOrig(), moved: false, rb: barrel }; return; } }
+		if (tool === "lasso" && sel) { var hk = selHandle(p); if (hk) { snap(); if (hk.turn) $("nt-selbar").hidden = true; live = { tool: hk.turn ? "turn" : "scale", id: e.pointerId, pen: isPen, h: hk, o: selOrig(), moved: false, rb: barrel }; return; } }
 		if (tool === "lasso" && sel && inSelBox(p)) { snap(); live = { tool: "move", id: e.pointerId, pen: isPen, x: p.x, y: p.y, moved: false, rb: barrel }; return; }
 		if (tool === "eraser") { snap(); live = { tool: "eraser", id: e.pointerId, pen: isPen, hit: 0 }; eraseAt(p); return; }
 		if (tool === "lasso") { sel = null; paintSel(); live = { tool: "lasso", id: e.pointerId, pen: isPen || barrel, p: [p.x, p.y], rb: barrel }; return; }
@@ -895,6 +895,7 @@
 		/* the eraser checks the whole path between two pen samples, so a quick swipe can't jump over a line */
 		if (live.tool === "eraser") { evs.forEach(function (ev) { var q = toPage(ev, r), lp = live.lp || q, d = Math.hypot(q.x - lp.x, q.y - lp.y), st = Math.max(1.5, Math.min(40, ui.es * 0.375)) / ui.z, n = Math.min(ui.es < 16 ? 120 : 40, Math.ceil(d / st)); for (var k = 1; k <= n; k++) eraseAt({ x: lp.x + (q.x - lp.x) * k / n, y: lp.y + (q.y - lp.y) * k / n }); if (!n) eraseAt(q); live.lp = q; }); showCursor(e, true); return; }
 		if (live.tool === "scale") { scaleSel(live, toPage(e, r)); return; }
+		if (live.tool === "turn") { turnDrag(live, toPage(e, r), e.shiftKey); return; }
 		if (live.tool === "move") { var q = toPage(e, r), dx = q.x - live.x, dy = q.y - live.y; if (dx || dy) { N.moveItems(page, sel, dx, dy); page.ink.forEach(function (s) { if (sel.ink.indexOf(s.id) >= 0) s._b = null; }); sel.blocks.forEach(function (id) { var b = N.find(page.blocks, id), el = blockEl(id); if (b && el) placeBlock(el, b); }); live.x = q.x; live.y = q.y; live.moved = true; drawInkNow(); } return; }
 		if (live.tool === "lasso") { evs.forEach(function (ev) { var q = toPage(ev, r); live.p.push(q.x, q.y); }); drawLive(); return; }
 		evs.forEach(function (ev) { var q = toPage(ev, r); addPt(live, q.x, q.y, ev.pointerType === "pen" ? (ev.pressure || 0.5) : 0.5); });
@@ -936,7 +937,7 @@
 		var l = live; live = null;
 		if (l.tool === "eraser") { if (tapErase) tapErase.arm(); if (!l.hit) dropSnap(); else touchPage(true); return; }
 		if (l.tool === "move") { if (!l.moved) dropSnap(); else touchPage(true); placeSelbar(); return; }
-		if (l.tool === "scale") { if (!l.moved) dropSnap(); else { layout(); drawInkNow(); touchPage(true); } placeSelbar(); return; }
+		if (l.tool === "scale" || l.tool === "turn") { if (l.tool === "turn") drawInkNow(); if (!l.moved) dropSnap(); else { layout(); drawInkNow(); touchPage(true); } placeSelbar(); return; }
 		if (l.tool === "lasso") { drawLive(); var pick = N.lassoPick(page, l.p, heights()); sel = pick.ink.length || pick.blocks.length ? pick : null; paintSel(); return; }
 		if (l.tool === "laser") { l.s.t = now(); laser.push(l.s); drawLive(); fadeLaser(); return; }
 		snap();
@@ -997,7 +998,7 @@
 	function selBox() {
 		if (!sel) return null; var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, h = heights();
 		page.ink.forEach(function (s) { if (sel.ink.indexOf(s.id) >= 0) { var b = N.strokeBox(s); x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y); x1 = Math.max(x1, b.x + b.w); y1 = Math.max(y1, b.y + b.h); } });
-		page.blocks.forEach(function (b) { if (sel.blocks.indexOf(b.id) >= 0) { x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y); x1 = Math.max(x1, b.x + b.w); y1 = Math.max(y1, b.y + (h[b.id] || 40)); } });
+		page.blocks.forEach(function (b) { if (sel.blocks.indexOf(b.id) >= 0) { var r = N.blockBox(b, h[b.id] || 40); x0 = Math.min(x0, r.x); y0 = Math.min(y0, r.y); x1 = Math.max(x1, r.x + r.w); y1 = Math.max(y1, r.y + r.h); } });
 		return isFinite(x0) ? { x: x0 - 6, y: y0 - 6, w: x1 - x0 + 12, h: y1 - y0 + 12 } : null;
 	}
 	function inSelBox(p) { var b = selBox(); return b && p.x >= b.x && p.y >= b.y && p.x <= b.x + b.w && p.y <= b.y + b.h; }
@@ -1007,12 +1008,28 @@
 	function selHandle(p) {
 		var b = selBox(); if (!b) return null; var r = 14 / ui.z, best = null, bd = Infinity;
 		selCorners(b).forEach(function (c) { var d = Math.hypot(p.x - c[0], p.y - c[1]); if (d <= r && d < bd) { bd = d; best = { cx: c[0], cy: c[1], ax: c[2], ay: c[3], cur: c[4] }; } });
+		var t = turnAt(b); if (!best && Math.hypot(p.x - t.x, p.y - t.y) <= 18 / ui.z) best = { turn: true, cx: b.x + b.w / 2, cy: b.y + b.h / 2, box: b, cur: "grab" };
 		return best;
 	}
+	/* turning: the round handle under the box, or the quarter-turn buttons. Everything selected goes about the middle of the box */
+	function turnAt(b) { return { x: b.x + b.w / 2, y: b.y + b.h + 26 / ui.z }; }
+	function turnSel(o, cx, cy, deg) {
+		page.ink.forEach(function (s) { var q = o.ink[s.id]; if (q) { s.p = N.turnPts(q.p, cx, cy, deg); s._b = null; } });
+		page.blocks.forEach(function (b) {
+			var q = o.blocks[b.id]; if (!q) return; var m = N.turnPts([q.x + q.w / 2, q.y + q.bh / 2, 0], cx, cy, deg); b.x = Math.round(m[0] - q.w / 2); b.y = Math.round(m[1] - q.bh / 2);
+			b.r = N.turnSnap((q.r || 0) + deg, 1); if (!b.r) delete b.r; var el = blockEl(b.id); if (el) placeBlock(el, b);
+		});
+	}
+	function turnDrag(l, q, shift) {
+		var h = l.h, d = N.turnSnap((Math.atan2(q.y - h.cy, q.x - h.cx) - Math.PI / 2) * 180 / Math.PI, shift ? 15 : 0); if (d === (l.deg || 0)) return;
+		l.deg = d; l.moved = d !== 0; turnSel(l.o, h.cx, h.cy, d); drawInkNow();
+	}
+	function turnBy(deg) { var b = sel && selBox(); if (!b) return; snap(); turnSel(selOrig(), b.x + b.w / 2, b.y + b.h / 2, deg); layout(); drawInkNow(); placeSelbar(); touchPage(true); }
 	function selOrig() {
+		var hs = heights();
 		var o = { ink: {}, blocks: {} };
 		page.ink.forEach(function (s) { if (sel.ink.indexOf(s.id) >= 0) o.ink[s.id] = { p: s.p.slice(), s: s.s }; });
-		page.blocks.forEach(function (b) { if (sel.blocks.indexOf(b.id) >= 0) o.blocks[b.id] = { x: b.x, y: b.y, w: b.w, h: b.h, fs: b.fs }; });
+		page.blocks.forEach(function (b) { if (sel.blocks.indexOf(b.id) >= 0) o.blocks[b.id] = { x: b.x, y: b.y, w: b.w, h: b.h, fs: b.fs, r: b.r, bh: hs[b.id] || 40 }; });
 		return o;
 	}
 	function scaleSel(l, q) {
@@ -1035,7 +1052,16 @@
 		drawInkNow(); placeSelbar();
 	}
 	function paintSelBox() {
-		var b = selBox(); if (!b) return; ictx.save(); ictx.setLineDash([5 / ui.z, 4 / ui.z]); ictx.strokeStyle = "#6d3fc4"; ictx.lineWidth = 1.5 / ui.z; ictx.strokeRect(b.x, b.y, b.w, b.h);
+		var tl = live && live.tool === "turn" ? live : null, b = tl ? tl.h.box : selBox(); if (!b) return; ictx.save(); ictx.strokeStyle = "#6d3fc4"; ictx.lineWidth = 1.5 / ui.z;
+		if (tl) { ictx.translate(tl.h.cx, tl.h.cy); ictx.rotate((tl.deg || 0) * Math.PI / 180); ictx.translate(-tl.h.cx, -tl.h.cy); }
+		var t = turnAt(b), tr = 9 / ui.z; ictx.beginPath(); ictx.moveTo(t.x, b.y + b.h); ictx.lineTo(t.x, t.y - tr); ictx.stroke();
+		ictx.beginPath(); ictx.arc(t.x, t.y, tr, 0, 7); ictx.fillStyle = "#6d3fc4"; ictx.fill();
+		ictx.save(); ictx.strokeStyle = ictx.fillStyle = "#ffffff"; ictx.beginPath(); ictx.arc(t.x, t.y, tr * 0.5, -0.6, 4.1); ictx.stroke(); ictx.translate(t.x + tr * 0.5 * Math.cos(-0.6), t.y + tr * 0.5 * Math.sin(-0.6)); ictx.beginPath(); ictx.moveTo(-tr * 0.42, 0); ictx.lineTo(tr * 0.3, -tr * 0.42); ictx.lineTo(tr * 0.3, tr * 0.3); ictx.fill(); ictx.restore();
+		ictx.setLineDash([5 / ui.z, 4 / ui.z]); ictx.strokeRect(b.x, b.y, b.w, b.h);
+		if (tl) {   /* the angle, upright, in the middle */
+			ictx.restore(); ictx.save(); var w = (tl.deg || 0) + "°"; ictx.font = "700 " + 15 / ui.z + "px system-ui, sans-serif"; ictx.textAlign = "center"; ictx.textBaseline = "middle"; var tw = ictx.measureText(w).width + 14 / ui.z, th = 24 / ui.z;
+			ictx.fillStyle = "#6d3fc4"; ictx.fillRect(tl.h.cx - tw / 2, tl.h.cy - th / 2, tw, th); ictx.fillStyle = "#ffffff"; ictx.fillText(w, tl.h.cx, tl.h.cy); ictx.restore(); return;
+		}
 		var hs = 11 / ui.z; ictx.setLineDash([]); ictx.fillStyle = "#ffffff";
 		selCorners(b).forEach(function (c) { ictx.fillRect(c[0] - hs / 2, c[1] - hs / 2, hs, hs); ictx.strokeRect(c[0] - hs / 2, c[1] - hs / 2, hs, hs); });
 		ictx.restore();
@@ -1055,7 +1081,7 @@
 		c.blocks.forEach(function (b) { b.id = N.uid(); b.x += dx; b.y += dx; page.blocks.push(b); mountBlock(b); ns.blocks.push(b.id); });
 		sel = ns; setTool("lasso"); sel = ns; paintSel(); drawInkNow(); layout(); touchPage(true); return true;
 	}
-	$("nt-selbar").addEventListener("click", function (e) { var b = e.target.closest("[data-sel]"); if (!b) return; if (b.dataset.sel === "del") delSel(); else if (b.dataset.sel === "copy") copySel(); else if (b.dataset.sel === "dup") { copySel(); pasteClip(30); } });
+	$("nt-selbar").addEventListener("click", function (e) { var b = e.target.closest("[data-sel]"); if (!b) return; if (b.dataset.sel === "del") delSel(); else if (b.dataset.sel === "left" || b.dataset.sel === "right") turnBy(b.dataset.sel === "left" ? -90 : 90); else if (b.dataset.sel === "copy") copySel(); else if (b.dataset.sel === "dup") { copySel(); pasteClip(30); } });
 
 	/* ---------- blocks ---------- */
 	/* pasted text keeps only formatting that means something: the source page's ordinary text colour (GitHub's #1f2328, Word's black),
@@ -1259,7 +1285,7 @@
 	}
 	function capText(tx) {
 		if (ui.follow === false || !tx) { cap = null; return; }
-		var r = caretRange(), el = tx.closest(".nt-blk"); if (!el || !r || !tx.contains(r.startContainer) || !tx.contains(r.endContainer)) { cap = null; return; }
+		var r = caretRange(), el = tx.closest(".nt-blk"), tb = el && N.find(page.blocks, el.dataset.id); if (!el || tb && tb.r || !r || !tx.contains(r.startContainer) || !tx.contains(r.endContainer)) { cap = null; return; }
 		try { var a = edgeOf(tx, r, false), b = r.collapsed ? a : edgeOf(tx, r, true); cap = { tx: tx, id: el.dataset.id, h: el.offsetHeight, a: a, b: b }; } catch (e) { cap = null; }
 	}
 	function shiftBy(mv) {
