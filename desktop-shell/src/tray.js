@@ -34,10 +34,20 @@ module.exports = function (X) {   /* X = { CFG, NAME, WWW, HIDDEN, IS_MAC, IS_WI
 			if (IS_MAC && t !== lastTitle) tray.setTitle(t ? " " + t : "", { fontType: "monospacedDigit" }); if (!IS_MAC && tip !== lastTip) tray.setToolTip(tip);
 			if (!IS_MAC && st && st.badge !== undefined && st.badge !== badge) { badge = st.badge; tray.setImage(badge ? picture(badge) : plain); }
 		}
-		lastTitle = t; lastTip = tip;
+		lastTitle = t; lastTip = tip; onWindow();
 		const want = T.awake(st, o()); test.awake = want;
 		if (want && blocker === null) blocker = powerSaveBlocker.start("prevent-app-suspension"); else if (!want && blocker !== null) { powerSaveBlocker.stop(blocker); blocker = null; }
 		if (mini && !mini.isDestroyed()) { fit(); mini.webContents.send("mini:state", { items: T.near(st).slice(0, 6), ring: (st && st.ring) || [] }); }
+	}
+	/* the time on the window itself: its title (= the text over a minimized window in the Dock, the Windows taskbar and Alt+Tab), and on the Dock icon / taskbar button */
+	let winT = null, dockT = "", bar = -1;
+	function onWindow() {
+		if (CFG.tray.timers === false) return; const r = X.main(); if (!r || r.win.isDestroyed()) return; const w = r.win, want = o().dock, t = T.winTitle(st, NAME);
+		if (t !== winT) { winT = t; w.setTitle(t); }
+		const d = want === "off" || (want === "away" && seen()) ? "" : T.dock(st); test.win = t; test.dock = d;
+		if (d !== dockT) { dockT = d; if (IS_MAC && app.dock && !HIDDEN) app.dock.setBadge(d); }
+		if (IS_WIN) { const on = !!d && !!badge; if (on !== !!onWindow.b || (on && onWindow.b !== badge)) { onWindow.b = on ? badge : ""; w.setOverlayIcon(on ? picture(badge) : null, on ? t : ""); }
+			const first = T.live(st).find(i => i.pct >= 0 && i.state !== "done" && st.title && st.title.startsWith(i.time)), p = d && first ? Math.round(first.pct) / 100 : -1; if (p !== bar) { bar = p; w.setProgressBar(p, { mode: first && first.state === "pause" ? "paused" : "normal" }); } }
 	}
 	/* the number of minutes left, drawn by the page: Windows has no room for text beside a tray icon */
 	function picture(url) { const big = nativeImage.createFromDataURL(url), im = nativeImage.createEmpty(); [[1, 16], [1.5, 24], [2, 32]].forEach(([k, n]) => im.addRepresentation({ scaleFactor: k, width: n, height: n, buffer: big.resize({ width: n, height: n, quality: "best" }).toPNG() })); return im; }
@@ -115,7 +125,7 @@ module.exports = function (X) {   /* X = { CFG, NAME, WWW, HIDDEN, IS_MAC, IS_WI
 			X.box(seen() ? X.main().win : undefined, Object.assign({ type: "warning", noLink: true }, q)).then(a => { asking = false; if (a.response === 1) { sure = true; shut(); app.quit(); } else if (!HIDDEN && seen()) X.main().win.hide(); });
 			return true;
 		},
-		away: () => send("away", !seen())
+		away: () => { send("away", !seen()); onWindow(); }, winTitle: () => CFG.tray.timers === false ? null : T.winTitle(st, NAME)
 	};
 	function shut() { const r = X.main(); if (r && !r.win.isDestroyed()) r.win.webContents.session.flushStorageData(); if (mini && !mini.isDestroyed()) mini.destroy(); mini = null; }
 };

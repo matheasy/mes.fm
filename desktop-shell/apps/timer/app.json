@@ -1,5 +1,5 @@
 {
- "id": "timer", "appId": "fm.mes.timer", "name": "MES Timer", "file": "MES-Timer", "version": "1.0.0", "web": "https://mes.fm/timer",
+ "id": "timer", "appId": "fm.mes.timer", "name": "MES Timer", "file": "MES-Timer", "version": "1.1.0", "web": "https://mes.fm/timer",
  "desc": "Countdowns, stopwatches, alarms, Pomodoro, intervals and date countdowns that ring from the menu bar or tray.",
  "category": "public.app-category.utilities", "msIdentity": "MathEasySolutions.MESTimer", "about": "Your timers stay on this computer.",
  "docs": "none", "types": [], "anyFile": false, "print": false, "steady": true, "permissions": ["screen-wake-lock"],

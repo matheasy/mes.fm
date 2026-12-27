@@ -257,7 +257,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `telegram.md`: MES Telegram Archive
 - `text.md`: MES Text Viewer + file hand-offs; Line numbers; Preview switch on narrow windows; MES Text phone app
 - `time-dilation.md`: Time Dilation Explained; Time Dilation Simulator; Spacetime tab
-- `timer.md`: Timer family; MES Timer for Mac and Windows
+- `timer.md`: Timer family; MES Timer for Mac and Windows; Time in the Dock and on the taskbar
 - `translate.md`: MES Translate + Image to Text; Translate / Image to Text round 2 + shared photo editor; Translate round 3
 - `tuner.md`: Tuner
 - `typing-app.md`: MES Typing Test; Decisions; Progress instead of a list; No leaderboard in the app; Speak per device; Android recognition lost words; iPhone; Digits; On-screen keyboard; Light mode fix on the website too; `few`; Tests; `node app-bundles/typing/test-typing.mjs`; State

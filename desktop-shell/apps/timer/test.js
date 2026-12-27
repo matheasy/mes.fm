@@ -32,6 +32,8 @@ async function ring() {
 	let D = await begin(); try {
 		/* menu bar */
 		ok((await D.t()).title === "" && !(await D.t()).awake, "nothing runs: only the icon"); await D.t("new:5"); await sleep(500); let t = await D.t(); ok(/^0[45]:\d\d$/.test(t.title) && t.awake, "a timer from the menu shows its time in the menu bar and keeps the computer awake", t.title);
+		ok(/^0[45]:\d\d.* – MES Timer$/.test(t.win) && /^[45]:\d\d$/.test(t.dock), "the window title has the time (Dock and taskbar show it), and the Dock icon while the window is not on screen", [t.win, t.dock]);
+		await D.ev("await MESDesk.call('tray',{opts:{dock:'off'}}); return 1"); ok((await D.t()).dock === "", "no time on the Dock icon, if not wanted"); await D.ev("await MESDesk.call('tray',{opts:{dock:'away'}}); return 1");
 		await D.t(t.menu[0].items[0].act); await sleep(400); t = await D.t(); ok(/paused/.test(t.menu[0].label) && !t.awake, "Pause in the menu", t.menu[0]); await D.t(t.menu[0].items[0].act); await D.t("stopwatch"); await D.t("pomodoro"); await sleep(500); t = await D.t(); ok(flat(t.menu).filter(x => /\d:\d\d/.test(x)).length === 3, "timer, stopwatch and Pomodoro are listed", flat(t.menu));
 		await D.ev("await MESDesk.call('tray',{opts:{bar:'all'}}); return 1"); await sleep(300); ok((await D.t()).title.split("·").length === 3, "all running times in the menu bar", (await D.t()).title);
 		/* small window */

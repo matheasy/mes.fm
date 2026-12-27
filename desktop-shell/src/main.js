@@ -289,7 +289,7 @@ on("look", (r, v) => setLook(v));
 ipcMain.on("desk:state", (e, s) => {
 	const r = wins.find(x => x.win.webContents === e.sender); if (!r || !s) return;
 	r.state = { name: String(s.name || ""), path: String(s.path || ""), dirty: !!s.dirty, empty: !!s.empty && !r.queue.length, blank: !!s.blank && !r.queue.length, unsaved: (s.unsaved || []).map(String), paths: (s.paths || []).map(String), can: s.can || {} };
-	r.win.setTitle(C.windowTitle(r.state, NAME)); if (IS_MAC) { r.win.setRepresentedFilename(r.state.path); r.win.setDocumentEdited(r.state.dirty || r.state.unsaved.length > 0); }
+	r.win.setTitle((TRAY && TRAY.winTitle()) || C.windowTitle(r.state, NAME)); if (IS_MAC) { r.win.setRepresentedFilename(r.state.path); r.win.setDocumentEdited(r.state.dirty || r.state.unsaved.length > 0); }
 	if (r === front()) syncMenu(r);
 });
 /* window.prompt() does not exist in Electron: a small window of our own; the page waits for the answer like in a browser */
