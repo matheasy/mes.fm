@@ -53,7 +53,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `days-between-dates-calculator.md`: Days Between Dates
 - `debt-clock.md`: MES Debt Clock
 - `define.md`: MES Dictionary
-- `desktop-shell.md`: "Toggle Full Screen" twice in View on a Mac; MES Files 1.0.0, MES Sheets 1.0.7, MES Timer 1.1.0; MES Sheets 1.0.3; Updates put themselves in; MES Sheets 1.0.5; MES Sheets 1.0.4; "A new version is ready"; Notes: "This Page in a New Window"; One shell for all MES desktop apps; Pages; Files; Stores; Tr...
+- `desktop-shell.md`: "Toggle Full Screen" twice in View on a Mac; MES Notes 1.0.3; MES Files 1.0.0, MES Sheets 1.0.7, MES Timer 1.1.0; MES Sheets 1.0.3; Updates put themselves in; MES Sheets 1.0.5; MES Sheets 1.0.4; "A new version is ready"; Notes: "This Page in a New Window"; One shell for all MES desktop apps; Pages; ...
 - `djw.md`: Dr. Judy Wood Columbia emails; Dr. Judy Wood hub
 - `docx.md`: Kept edits are asked about again; MES Word Viewer; Fonts; MES Docx phone app
 - `double-pendulum.md`: Double Pendulum

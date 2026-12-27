@@ -1,12 +1,12 @@
 {
  "_about": "Newest version of each MES desktop program (GitHub downloads), read by desktop-shell/src/update.js. Written by desktop-shell/latest.py after a release is live.",
  "notes": {
-  "v": "1.0.2",
-  "what": "Equations inside a sentence, a better eraser, and this notice when a new version is out.",
+  "v": "1.0.3",
+  "what": "Tab moves one line, Undo works again, readable dark mode, and a light / dark button.",
   "sha": {
-   "mac": "e7d4d38838c3ff718f9ad64e84d0181579fcd570abdb7d0e643418e9379aed7f",
-   "mac-intel": "1674e993d78e88df21a5c8105aa2614aba1f93d63b91d2d9b11e22fcdc148758",
-   "windows": "12236864728b941d0abb3d5ef4cd7188948b028f63e5b7f94d610b7b84cd26fe"
+   "mac": "9bbf15e2d9e399fc58ea2768a76e81571b65fe19dc5dbc9e49d05be4f2685e16",
+   "mac-intel": "a2b0707863308238109fc508331eab89244138fad55cec0cbd3915f89c804140",
+   "windows": "b48e460f090bf3a05ae86a195bdc3409eb4022054c72b7d7fa4749bd7c032fe1"
   }
  },
  "sheets": {
