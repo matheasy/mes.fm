@@ -80,6 +80,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `gallery.md`: MES Gallery; MES Gallery search + apps; Mac window buttons
 - `gnm.md`: German New Medicine Explorer; GNM chart; GNM: Read a report or article
 - `go.md`: Short Links
+- `golf.md`: MES Golf
 - `gpacalculator.md`: GPA Calculator 2.0; GPA Calculator round 2; CWA / WAM Calculator
 - `gps-camera.md`: MES GPS Camera
 - `gradecalculator.md`: Grade Calculator 2.0; School calculators SEO pass + Midterm Grade Calculator; Grade Calculator class boards; Weighted Average Calculator 2.0

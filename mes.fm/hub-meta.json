@@ -1,5 +1,5 @@
 {
-"generated":"2026-12-26",
+"generated":"2026-12-27",
 "pages":{
 "/2d-graphing-calculator":{
 "added":"2026-10-02",
@@ -515,6 +515,11 @@
 "added":"2026-10-06",
 "updated":"2026-12-26",
 "type":"Tool"
+},
+"/golf":{
+"added":"2026-12-27",
+"updated":"2026-12-27",
+"type":"Game"
 },
 "/gpacalculator":{
 "added":"2026-08-31",

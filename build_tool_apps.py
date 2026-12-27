@@ -2271,6 +2271,11 @@ APPS = {
                 js_v="9", js_parts=["view3d.js"], pre_js=["/main_js/hive.js?v=2", "/main_js/score-share.js?v=1"]),
     # MES Bowling (2026-12-26): tool_apps_src/bowling (lib.js = MESBowl scoring of 10-pin / 5-pin / candlepin / duckpin + ball motion; pins.js = pin deck in
     # Rapier; view3d.js = BW3D alley; calc.js = score sheet, calculator, lessons, quiz). Notes: claude-notes/bowling.md. Tests: node tool_apps_src/bowling-tests.js.
+    "golf": dict(title="MES Golf", page_title="Golf and Mini-Golf in 3D: Play Alone, With Friends or Online",
+                tag="Two courses, a mini-golf garden and every golf word explained.", accent="#1b7a43", dark="#0d4a26", tint="#e2f4e8",
+                desc="Full golf and mini-golf in 3D with a real ball flight: wind, spin, slopes, sand and water. Play alone, against the computer, with friends on one device or online. A caddie helps beginners, and a visual guide explains par, birdie, bogey, driver, putter and the rest.",
+                meta_desc="Free golf and mini-golf game in 3D: two courses, 9 mini-golf lanes, online rounds without an account, a leaderboard on Hive and a visual guide to golf scores, clubs and words.",
+                js_v="1", css_extra=["_sport.css"], js_parts=["../sport-kit/kit.js", "net.js", "school.js", "view3d.js"], pre_js=["/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5", "/main_js/sport3d.js?v=1", "/main_js/score-share.js?v=1", "/main_js/cloud-files.js?v=5"]),
     "basketball": dict(title="MES Basketball", page_title="Arcade Basketball: Shoot Hoops Alone or Against Someone Online",
                 tag="45 seconds, five balls, one hoop.", accent="#b8480b", dark="#7e3006", tint="#fdeadd",
                 desc="The hoop machine from the arcade, with real ball physics. Play five rounds with a moving hoop, race the computer or a friend on the same device, play live against someone online, or race a run that somebody saved on Hive.",
