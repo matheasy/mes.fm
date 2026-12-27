@@ -58,6 +58,14 @@ const PNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwA
 		await D.ev("const a=document.createElement('a');a.href='https://mes.fm/notes';a.target='_blank';document.body.appendChild(a);a.click();return 1"); await sleep(300); ok(D.outside().includes("https://mes.fm/notes"), "links open in the normal browser");
 		await D.first.size(1320, 860, true); await sleep(300); ok(await D.ev("return document.body.classList.contains('dark-mode')"), "dark mode");
 		let faint = await D.ev(FAINT); for (const x of ["nt-filebtn", "nt-insbtn", "nt-viewbtn", "nt-helpbtn", "nt-keysbtn", "nt-recbtn"]) { await D.ev("const b=document.getElementById('" + x + "');b&&b.click();return 1"); await sleep(150); faint = faint.concat(await D.ev(FAINT)); } for (const x of ["nt-impp", "nt-mathp"]) { await D.ev(N + ".openPop('" + x + "');return 1"); await sleep(120); faint = faint.concat(await D.ev(FAINT)); } ok(!faint.length, "every word can be read in dark mode", [...new Set(faint)]);
+		/* the pen writes on a picture in the text box that is being typed in (the browser used to drag the picture instead) */
+		{
+			await D.ev("return MESDesk.run('new-page')"); await sleep(400); const n0 = await D.ev("return " + N + ".page().ink.length");
+			await D.ev(N + ".addBlock({t:'text',x:60,y:140,w:400,html:'<div>above<br><img src=\"data:image/png;base64," + PNG + "\" style=\"width:300px;height:200px\"><br>below</div>'});document.querySelector('#nt [data-tool=type]').click();const t=[...document.querySelectorAll('#nt .nt-tx')].pop();t.focus();getSelection().collapse(t,0);return 1"); await sleep(250);
+			const im = await D.ev("const r=document.querySelector('#nt .nt-tx img').getBoundingClientRect();return [r.left,r.top]"), pen = (type, i, buttons) => D.first.cdp("Input.dispatchMouseEvent", { type, x: im[0] + 60 + i * 8, y: im[1] + 60 + i * 4, button: "left", buttons, clickCount: 1, pointerType: "pen", force: 0.5 });
+			await Promise.race([(async () => { await pen("mousePressed", 0, 1); for (let i = 1; i < 9; i++) await pen("mouseMoved", i, 1); await pen("mouseReleased", 8, 0); })(), sleep(4000)]); await sleep(150);
+			ok(await D.ev("return " + N + ".page().ink.length") === n0 + 1, "the pen writes on a picture in the box being typed in"); await D.ev("document.querySelector('#nt [data-tool=type]').click();return 1");
+		}
 		/* the lasso's selection can be turned: drag the round handle, or a quarter with the buttons; writing and boxes go together */
 		{
 			await D.ev("return MESDesk.run('new-page')"); await sleep(400); const V = process.env.RECSHOTS;

@@ -550,6 +550,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#nt .nt-blk.is-pic {border-color:var(--nt-acc);} #nt .nt-blk.is-pic > .nt-bh {display:flex;} #nt .nt-blk.is-pic > .nt-bc {display:none;}
 	#nt #nt-undo:disabled, #nt #nt-redo:disabled {opacity:0.35;cursor:default;}
 	#nt .nt-tx img {cursor:pointer;} #nt img.nt-im {cursor:move;}
+	#nt.nt-penhover .nt-tx img, #nt.nt-penhover img.nt-im {cursor:crosshair;}   /* the pen writes on pictures */
 	#nt .nt-picsel {position:absolute; z-index:2; pointer-events:none; outline:2px solid var(--nt-acc);}
 	#nt .nt-picsel[hidden], #nt .nt-picbar[hidden] {display:none;}
 	#nt.nt-inking:not(.nt-mtype) .nt-picsel, #nt.nt-hand .nt-picsel {display:none;}
@@ -1552,7 +1553,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/desktop-card.js?v=1" defer></script><script src="/main_js/cloud-files.js?v=4" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/main_js/select-search.js?v=1" defer></script><script src="/main_js/mini-player.js?v=2" defer></script><script src="/main_js/num-step.js" defer></script><script src="/main_js/math-keys.js?v=1" defer></script><script src="/main_js/cmd-search.js?v=1" defer></script><script src="/notes/js/notes.js?v=45" defer></script>
+	<script src="/main_js/desktop-card.js?v=1" defer></script><script src="/main_js/cloud-files.js?v=4" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/main_js/select-search.js?v=1" defer></script><script src="/main_js/mini-player.js?v=2" defer></script><script src="/main_js/num-step.js" defer></script><script src="/main_js/math-keys.js?v=1" defer></script><script src="/main_js/cmd-search.js?v=1" defer></script><script src="/notes/js/notes.js?v=46" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

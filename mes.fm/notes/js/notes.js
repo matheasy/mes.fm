@@ -4036,6 +4036,8 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	function palm(e) { return (live && live.pen) || now() - penDown < 450 || !!(e && e.pointerType === "touch" && now() - penSeen < 600 && Math.max(e.width || 0, e.height || 0) >= 40); }
 	/* right-click (the pen's side / barrel button, or the mouse's right button) dragged over the page = lasso, so the page's own menu is not wanted there */
 	stage.addEventListener("contextmenu", function (e) { if (e.target.closest(".nt-blk, input, textarea, select, a, iframe, video, [contenteditable]")) return; if (barrelPrev || now() - penSeen < 1500 || e.target === pg || e.target === blocksEl || e.target.closest("#nt-page")) e.preventDefault(); });
+	/* the pen writes: it never picks up a picture or selected words (the browser would drag them and cancel the stroke) */
+	pg.addEventListener("dragstart", function (e) { if ((live && live.pen) || now() - penDown < 1500 && lastDev === "pen") e.preventDefault(); });
 	pg.addEventListener("pointerdown", function (e) {
 		if (!page) return;
 		if (e.pointerType === "touch" && palm(e)) { e.preventDefault(); return; }
@@ -4053,8 +4055,9 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 			if (!(sel && (selHandle(p0) || inSelBox(p0)))) { var back = barrelPrev; setTool(back.tool, back.pen); tool = back.tool; }
 		}
 		/* a pen touching the page in Type / Hand mode writes (like OneNote); Esc goes back to Type. Not on a box's bar, handles or buttons. */
-		/* the text box being typed in is left to the pen too, so a tap there puts the cursor in the text */
-		if (e.pointerType === "pen" && !barrel && !spaceHand && !INK[tool] && ui.autopen !== false && !e.target.closest(".nt-bh, [data-h], button, a, iframe, video, input, select, textarea, label, [contenteditable]:focus, .nt-tx:focus-within")) { setTool("pen", ui.pens[ui.pen] ? ui.pen : 0); tool = "pen"; autoPen = true; }
+		/* the text box being typed in is left to the pen too, so a tap there puts the cursor in the text; a picture in it is written on */
+		var onPic = !!e.target.closest(".nt-tx img, img.nt-im");
+		if (e.pointerType === "pen" && !barrel && !spaceHand && !INK[tool] && ui.autopen !== false && (onPic || !e.target.closest(".nt-bh, [data-h], button, a, iframe, video, input, select, textarea, label, [contenteditable]:focus, .nt-tx:focus-within"))) { setTool("pen", ui.pens[ui.pen] ? ui.pen : 0); tool = "pen"; autoPen = true; }
 		if (isEraserEnd(e)) tool = "eraser";
 		/* a box, the title or a video that still has the keyboard would swallow the pen button's key: let go of it */
 		var ae = document.activeElement; if (e.pointerType === "pen" && INK[tool] && ae && ae !== document.body && root.contains(ae) && (ae.isContentEditable || /^(INPUT|TEXTAREA|SELECT|IFRAME)$/.test(ae.tagName))) { ae.blur(); if (ae.tagName === "IFRAME") window.focus(); }
