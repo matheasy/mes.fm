@@ -308,8 +308,8 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 .tu [class$="-eq__n"] {vertical-align:middle;}
 
 	/* MES NHL Stats (tool_apps_src/nhl-stats). Colours are --nh-* properties, restated for dark mode under body.dark-mode #nh.tu */
-	#nh {--nh-ink:#1c2733;--nh-mut:#55616f;--nh-line:#d5dce4;--nh-card:#ffffff;--nh-soft:#f2f6fa;--nh-pick:#dcebfa;--nh-main:#0b5c9e;--nh-adj:#0b6fb8;--nh-raw:#8a97a6;--nh-up:#1b7a3a;--nh-dn:#b3261e;--nh-c1:#0b6fb8;--nh-c2:#c2410c;--nh-c3:#15803d;--nh-c4:#9333ea;--nh-grid:#e4e9ef;}
-	html body.dark-mode #nh.tu {--nh-ink:#eceff4;--nh-mut:#b0bac6;--nh-line:#434c58;--nh-card:#22262c;--nh-soft:#2a2f37;--nh-pick:#1f3b55;--nh-main:#8ec8f8;--nh-adj:#62b3f3;--nh-raw:#8d99a8;--nh-up:#7ddc9a;--nh-dn:#ff9b94;--nh-c1:#62b3f3;--nh-c2:#fb923c;--nh-c3:#4ade80;--nh-c4:#c79bff;--nh-grid:#363e48;}
+	#nh {--nh-ink:#1c2733;--nh-mut:#55616f;--nh-line:#d5dce4;--nh-card:#ffffff;--nh-soft:#f2f6fa;--nh-pick:#dcebfa;--nh-main:#0b5c9e;--nh-adj:#0b6fb8;--nh-raw:#8a97a6;--nh-up:#1b7a3a;--nh-dn:#b3261e;--nh-c1:#0b6fb8;--nh-c2:#c2410c;--nh-c3:#15803d;--nh-c4:#9333ea;--nh-c5:#a16207;--nh-c6:#be185d;--nh-grid:#e4e9ef;}
+	html body.dark-mode #nh.tu {--nh-ink:#eceff4;--nh-mut:#b0bac6;--nh-line:#434c58;--nh-card:#22262c;--nh-soft:#2a2f37;--nh-pick:#1f3b55;--nh-main:#8ec8f8;--nh-adj:#62b3f3;--nh-raw:#8d99a8;--nh-up:#7ddc9a;--nh-dn:#ff9b94;--nh-c1:#62b3f3;--nh-c2:#fb923c;--nh-c3:#4ade80;--nh-c4:#c79bff;--nh-c5:#facc15;--nh-c6:#f9a8d4;--nh-grid:#363e48;}
 	#nh {color:var(--nh-ink);}
 	:where(#nh) :is(div, span, p, li, label, b, strong, em, small, code, output, td, th, h2, h3, h4, summary, legend) {color:inherit;}
 	#nh [hidden] {display:none !important;}
@@ -378,12 +378,29 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#nh .nh-leg {display:flex;flex-wrap:wrap;gap:0.3em 1.2em;margin:0.3em 0;}
 	#nh .nh-leg i {display:inline-block;width:1.3em;height:0.65em;border-radius:0.2em;margin-right:0.4em;}
 
+	/* real / adjusted bars */
+	#nh .nh-trio {display:grid;gap:0.8em;grid-template-columns:repeat(auto-fit, minmax(min(100%, 19em), 1fr));margin:0.7em 0;}
+	#nh .nh-bars {margin:0;border:1px solid var(--nh-line);border-radius:0.8em;padding:0.7em 0.9em;background:var(--nh-card);min-width:0;}
+	@container (min-width: 40em) and (max-width: 62em) {#nh .nh-trio > :last-child:nth-child(odd) {grid-column:1 / -1;}}
+	#nh .nh-bars.is-wide {margin:0.7em 0;}
+	#nh .nh-bars figcaption {font-weight:800;color:var(--nh-ink);font-size:1.05em;margin:0;text-align:left;}
+	#nh .nh-br {display:grid;grid-template-columns:minmax(6.5em, 34%) minmax(0, 1fr);gap:0.6em;align-items:center;padding:0.22em 0;line-height:1.2;}
+	#nh .is-wide .nh-br {grid-template-columns:minmax(6.5em, 26%) minmax(0, 1fr);}
+	#nh .nh-bn {font-weight:700;overflow-wrap:anywhere;}
+	#nh .nh-bl {display:flex;align-items:center;gap:0.4em;height:1.25em;}
+	#nh .nh-bl i {display:block;height:0.8em;border-radius:0 0.25em 0.25em 0;flex:none;}
+	#nh .nh-bl .is-r {background:var(--nh-raw);} #nh .nh-bl .is-a {background:var(--nh-adj);}
+	#nh .nh-bl b {font-size:0.86em;font-variant-numeric:tabular-nums;white-space:nowrap;} #nh .nh-bl .is-r + b {font-weight:400;color:var(--nh-mut);}
+	#nh .tu-chips .nh-rl {align-self:center;}
+
 	/* tables */
 	#nh .nh-scroll {overflow-x:auto;margin:0.6em 0;}
 	#nh .nh-tab {width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;}
 	#nh .nh-tab th, #nh .nh-tab td {padding:0.4em 0.45em;border-bottom:1px solid var(--nh-line);text-align:right;background:transparent;color:var(--nh-ink);line-height:1.25;white-space:nowrap;}
 	#nh .nh-tab th {font-size:0.86em;color:var(--nh-mut);vertical-align:bottom;}
 	#nh .nh-tab th button {font:inherit;font-weight:700;color:inherit;background:transparent;border:0;padding:0.5em 0.2em;cursor:pointer;min-height:36px;}
+	#nh .nh-tab th.l button {text-align:left;}
+	#nh .nh-tab th[aria-sort="ascending"] button::after {content:" ▲";font-size:0.75em;} #nh .nh-tab th[aria-sort="descending"] button::after {content:" ▼";font-size:0.75em;}
 	#nh .nh-tab th[aria-sort] button {color:var(--nh-main);text-decoration:underline;}
 	#nh .nh-tab .l {text-align:left;white-space:normal;}
 	#nh .nh-tab td b {display:block;}
@@ -397,6 +414,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#nh .nh-card b {display:block;font-size:1.4em;font-variant-numeric:tabular-nums;}
 	#nh .nh-card small {color:var(--nh-mut);display:block;}
 	#nh .nh-two {display:grid;gap:0 1.5em;grid-template-columns:repeat(2, minmax(0, 1fr));}
+	#nh .nh-two.is-three {grid-template-columns:repeat(auto-fit, minmax(min(100%, 21em), 1fr));}
 	#nh .nh-picked {display:flex;flex-wrap:wrap;gap:0.5em;margin:0.6em 0;}
 	#nh .nh-picked span {display:inline-flex;align-items:center;gap:0.45em;border:2px solid;border-radius:2em;padding:0.15em 0.3em 0.15em 0.9em;font-weight:700;}
 	#nh .nh-picked button {font:inherit;width:34px;height:34px;border-radius:50%;border:0;background:var(--nh-soft);color:var(--nh-ink);cursor:pointer;}
@@ -537,7 +555,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .tu [data-names="0"] .rw-num,body.dark-mode .tu [data-table="1"] .rw-num{color:#999da3}
 	body.dark-mode .tu [data-table="1"] .rw-head{color:#9a9aa2;border-bottom:2px solid #2b323c}
 	body.dark-mode .tu [data-table="1"] .rw-row{border-bottom:1px solid #27313f}
-	body.dark-mode #nh{--nh-main:#1a8fef;--nh-adj:#1896f1;--nh-up:#37d369;--nh-dn:#dc372d;--nh-c1:#1896f1;--nh-c2:#f15718;--nh-c3:#2ddc6e}
+	body.dark-mode #nh{--nh-main:#1a8fef;--nh-adj:#1896f1;--nh-up:#37d369;--nh-dn:#dc372d;--nh-c1:#1896f1;--nh-c2:#f15718;--nh-c3:#2ddc6e;--nh-c5:#f59914;--nh-c6:#e42675}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
@@ -555,7 +573,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
         {"@context": "https://schema.org", "@type": "WebApplication", "name": "MES NHL Stats", "url": "https://mes.fm/nhl-stats", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Every NHL skater, goalie and team since 1917-18, with real and adjusted stats. Drag Gretzky's 1981-82 into today's NHL, rank the best seasons and careers by league scoring, best scorers, team or your own formula, compare players in one chart, and see how scoring changed over 108 seasons."}
     </script>
     <script type="application/ld+json">
-        {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is one adjustment the right one?", "acceptedAnswer": {"@type": "Answer", "text": "No. Every method answers a different question, and none of them knows how a player would really have done with other equipment, training or teammates. That is why you can switch between them and build your own."}}, {"@type": "Question", "name": "What is missing? There was no season in 2004-05. The 2019-20 and 2020-21 seasons were short. Power-play goals start in 1963-64, plus-minus and shots in 1967-68, shots against goalies in 1982-83. Our source for 2018-19 and later has no shots or power-play goals for skaters. They show as a dash, and career totals of those two stop in 2017-18. A few players of recent seasons can be missing or off by a game, because volunteers keep those tables. Some shots against are worked out from the save percentage. Only the regular season is here, no playoffs. Why does a team have more goals than its players?", "acceptedAnswer": {"@type": "Answer", "text": "Since 2005-06 a win in a shootout counts as one more goal for the team, but no player gets it. The scoring factor for players uses the goals of the players."}}]}
+        {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is one adjustment the right one?", "acceptedAnswer": {"@type": "Answer", "text": "No. Every method answers a different question, and none of them knows how a player would really have done with other equipment, training or teammates. That is why you can switch between them and build your own."}}, {"@type": "Question", "name": "What is missing? There was no season in 2004-05. The 2019-20 and 2020-21 seasons were short. Power-play goals start in 1963-64, plus-minus and shots in 1967-68, shots against goalies in 1982-83. First and second assists (the last pass before a goal and the pass before that) are not here. The oldest complete list of them we could find starts in 2009-10, and it comes from the NHL's own feed, whose terms do not allow us to copy it. Neither of our two sources separates them for any season, so Gretzky, Howe or Orr could not be compared anyway. When a free source appears, they can be added. Our source for 2018-19 and later has no shots or power-play goals for skaters. They show as a dash, and career totals of those two stop in 2017-18. A few players of recent seasons can be missing or off by a game, because volunteers keep those tables. Some shots against are worked out from the save percentage. Only the regular season is here, no playoffs. Why does a team have more goals than its players?", "acceptedAnswer": {"@type": "Answer", "text": "Since 2005-06 a win in a shootout counts as one more goal for the team, but no player gets it. The scoring factor for players uses the goals of the players."}}]}
         </script><!-- Legacy Universal Analytics removed: every UA property stopped processing data in 2023; pageviews are tracked via main_js/track.js -->
     <!-- ADSENSE-DEFERRED: load adsbygoogle.js (auto ads + consent) on the first
      real interaction (scroll / pointer / key), or after a 15s idle fallback,
@@ -761,9 +779,10 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<p>Every NHL skater, goalie and team from 1917-18 to 2025-26, with real numbers and numbers adjusted by rules that you choose. In 1981-82 teams scored 4 goals a game, in 2003-04 only 2.6, so 50 goals did not mean the same thing. Adjusting puts both seasons on the same scale.</p>
 			<h3>What you can do</h3>
 			<ul>
+				<li><strong>Overview:</strong> career goals, assists and points of up to six players, real next to adjusted, and the top ten of all time.</li>
 				<li><strong>Time machine:</strong> take any season of any player and drag it through history.</li>
 				<li><strong>Leaders:</strong> the best single seasons, careers, goalies and teams, real and adjusted, with how many places each one moves.</li>
-				<li><strong>Players:</strong> a career season by season, and up to four players in one chart.</li>
+				<li><strong>Players:</strong> a career season by season, and up to six players in one chart. Every table sorts by any column.</li>
 				<li><strong>Seasons:</strong> standings, best scorers and best goalies of one year.</li>
 				<li><strong>League history:</strong> goals, assists, shots, saves and penalties for the whole league since 1917.</li>
 			</ul>
@@ -787,6 +806,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<ul>
 				<li>There was no season in 2004-05. The 2019-20 and 2020-21 seasons were short.</li>
 				<li>Power-play goals start in 1963-64, plus-minus and shots in 1967-68, shots against goalies in 1982-83.</li>
+				<li><strong>First and second assists</strong> (the last pass before a goal and the pass before that) are not here. The oldest complete list of them we could find starts in 2009-10, and it comes from the NHL's own feed, whose terms do not allow us to copy it. Neither of our two sources separates them for any season, so Gretzky, Howe or Orr could not be compared anyway. When a free source appears, they can be added.</li>
 				<li>Our source for 2018-19 and later has no shots or power-play goals for skaters. They show as a dash, and career totals of those two stop in 2017-18.</li>
 				<li>A few players of recent seasons can be missing or off by a game, because volunteers keep those tables. Some shots against are worked out from the save percentage.</li>
 				<li>Only the regular season is here, no playoffs.</li>
@@ -866,7 +886,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/select-search.js?v=2" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/nhl-stats/js/nhl-stats.js?v=1" defer></script>
+	<script src="/main_js/select-search.js?v=2" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/nhl-stats/js/nhl-stats.js?v=2" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

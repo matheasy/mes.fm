@@ -133,7 +133,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `nba-picks.md`: MES NBA Picks; MES Picks: NBA, NFL, MLB, NHL, La Liga, Premier League
 - `negative-index.md`: Light & Metamaterials Lab
 - `neuron-simulator.md`: MES Neuron Simulator
-- `nhl-stats.md`: MES NHL Stats; Data; New season; Adjusting; `select.ss-native`
+- `nhl-stats.md`: MES NHL Stats; Data; New season; Adjusting; `select.ss-native`; Overview, sorting, goals first; Sorting; First / second assists are not in either source
 - `notes.md`: Equations inside a sentence, plain typing, eraser, second window, tool; Pen strip under the menus, black pen follows the look; Menus on touch screens, pages open at their top; Undo shows its end; Pictures pasted, inserted (Insert > Picture) or dropped into a text bo; Recorder keys from other apps + ...
 - `office-apps.md`: MES Notes, MES Sheets, MES Docx, MES Text: the phone apps of /notes, /
 - `optical-illusions.md`: MES Optical Illusions

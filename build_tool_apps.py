@@ -2151,7 +2151,7 @@ APPS = {
                 tag="Real and adjusted stats, by your rules.", accent="#0b5c9e", dark="#083f6d", tint="#dcebfa",
                 desc="Every NHL skater, goalie and team since 1917-18, with real and adjusted stats. Drag Gretzky's 1981-82 into today's NHL, rank the best seasons and careers by league scoring, best scorers, team or your own formula, compare players in one chart, and see how scoring changed over 108 seasons.",
                 meta_desc="NHL stats since 1917, real and adjusted: move any season to any era, rank seasons and careers, compare players, set your own rules and formula.",
-                js_v="1", vars={"SEO": "@seo.html"}, faq_ld=True, pre_js=["/main_js/select-search.js?v=2", "/main_js/panel-view.js"],
+                js_v="2", vars={"SEO": "@seo.html"}, faq_ld=True, pre_js=["/main_js/select-search.js?v=2", "/main_js/panel-view.js"],
                 nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/statistics-calculator'>Statistics</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/percentagecalculator'>Percentage</a></li>",
                 menu_extra="<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/statistics-calculator\">Statistics Calculator</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/percentagecalculator\">Percentage Calculator</a></li>"),
     "random-generators": dict(title="MES Random Generators", page_title="Random Generators: Words, Names, Teams, Wheel, Colors and More",
