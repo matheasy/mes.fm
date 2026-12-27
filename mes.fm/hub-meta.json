@@ -1,5 +1,5 @@
 {
-"generated":"2026-12-26",
+"generated":"2026-12-27",
 "pages":{
 "/2d-graphing-calculator":{
 "added":"2026-10-02",
@@ -513,7 +513,7 @@
 },
 "/go":{
 "added":"2026-10-06",
-"updated":"2026-12-26",
+"updated":"2026-12-27",
 "type":"Tool"
 },
 "/gpacalculator":{
@@ -648,7 +648,7 @@
 },
 "/investment-tracker":{
 "added":"2026-11-23",
-"updated":"2026-11-23",
+"updated":"2026-12-27",
 "type":"Tool"
 },
 "/iq-test":{
@@ -748,7 +748,7 @@
 },
 "/market-cap":{
 "added":"2026-12-09",
-"updated":"2026-12-09",
+"updated":"2026-12-27",
 "type":"Tool"
 },
 "/materials":{
@@ -1108,7 +1108,7 @@
 },
 "/search":{
 "added":"2026-09-28",
-"updated":"2026-12-26",
+"updated":"2026-12-27",
 "type":"Tool"
 },
 "/search-engines":{
@@ -1148,12 +1148,12 @@
 },
 "/signals":{
 "added":"2026-10-24",
-"updated":"2026-12-11",
+"updated":"2026-12-27",
 "type":"Tool"
 },
 "/site-index":{
 "added":"2026-10-03",
-"updated":"2026-12-26",
+"updated":"2026-12-27",
 "type":"Tool"
 },
 "/site-traffic":{
@@ -1179,6 +1179,11 @@
 "/solstice":{
 "added":"2026-12-12",
 "updated":"2026-12-25",
+"type":"Tool"
+},
+"/sp500":{
+"added":"2026-12-27",
+"updated":"2026-12-27",
 "type":"Tool"
 },
 "/space-shuttle-simulator":{
@@ -1413,7 +1418,7 @@
 },
 "/world-war-odds":{
 "added":"2026-12-11",
-"updated":"2026-12-12",
+"updated":"2026-12-27",
 "type":"Tool"
 },
 "/youngs-modulus-calculator":{

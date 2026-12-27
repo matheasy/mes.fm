@@ -96,6 +96,15 @@ const PAGES = [
     tileOnly: true,
   },
   {
+    // Tile only: no page is written. MES S&P 500 Tracker (mes.fm/sp500, a build_tool_apps.py tool page); icon = img/sp500-icon.jpg.
+    slug: "sp500",
+    href: "/sp500",
+    icon: "sp500",
+    tileLabel: "S&P 500 Tracker",
+    iconVersion: 1,
+    tileOnly: true,
+  },
+  {
     // Tile only: no page is written. Links to the Blockchain chip of mes.fm/livestreams (MES Livestream 72); icon = its thumbnail, img/crypto-livestreams-icon.jpg.
     slug: "livestreams",
     href: "/livestreams#blockchain",

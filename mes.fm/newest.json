@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-26",
+ "generated": "2026-12-27",
  "calculators": [
   {
    "href": "/ideal-gas-simulator",
@@ -100,6 +100,14 @@
  ],
  "tools": [
   {
+   "href": "/sp500",
+   "title": "S&P 500 Tracker",
+   "icon": "/img/sp500-logo.png",
+   "desc": "Every company of the index with price, history and key numbers, compared with the index: sortable table, heat map, charts, and your own lists.",
+   "added": "2026-12-27",
+   "kind": "tool"
+  },
+  {
    "href": "/crypto-explorer",
    "title": "Crypto Explorer",
    "icon": "/img/crypto-explorer-logo.png",
@@ -186,17 +194,17 @@
    "desc": "Make a person, dress them up and give them a home: hair, make-up, team shirts, gems, pets, cars, a village and friend codes.",
    "added": "2026-12-23",
    "kind": "tool"
-  },
-  {
-   "href": "/landsnip",
-   "title": "Landsnip",
-   "icon": "/img/landsnip-logo.png",
-   "desc": "Draw a loop to capture land and snip rival trails. Six modes, eight maps, two players on one screen, and 96 skins for coins you earn.",
-   "added": "2026-12-23",
-   "kind": "tool"
   }
  ],
  "latest": [
+  {
+   "href": "/sp500",
+   "title": "S&P 500 Tracker",
+   "icon": "/img/sp500-logo.png",
+   "desc": "Every company of the index with price, history and key numbers, compared with the index: sortable table, heat map, charts, and your own lists.",
+   "added": "2026-12-27",
+   "kind": "tool"
+  },
   {
    "href": "/crypto-explorer",
    "title": "Crypto Explorer",
@@ -251,14 +259,6 @@
    "icon": "/img/random-generators-logo.png",
    "desc": "29 generators on one page: words, names, fair teams, a spinning wheel, gift exchange, prompts, colors, art, countries and more. Lock what you like, draw the rest again.",
    "added": "2026-12-26",
-   "kind": "tool"
-  },
-  {
-   "href": "/chords",
-   "title": "Chords & Scales",
-   "icon": "/img/chords-logo.png",
-   "desc": "See and hear any chord or scale on piano, guitar, bass and ukulele. Circle of fifths, a map of chords, and the name of any chord you play.",
-   "added": "2026-12-23",
    "kind": "tool"
   }
  ]

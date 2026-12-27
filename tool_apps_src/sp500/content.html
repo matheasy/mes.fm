@@ -1,0 +1,100 @@
+<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<div class="tu sp" id="sp">
+		<p class="sp-disc"><b>Information, not advice.</b> <span id="sp-asof">Loading prices&hellip;</span></p>
+		<div class="sp-status" id="sp-status" role="status" aria-live="polite" hidden></div>
+		<div class="sp-shared" id="sp-shared" hidden></div>
+		<div class="sp-kpis" id="sp-kpis"></div>
+
+		<div class="tu-card sp-view" id="sp-view">
+			<div class="sp-bar" id="sp-top">
+				<div class="sp-tabs" id="sp-tabs" role="group" aria-label="View">
+					<button type="button" data-v="table">&#x2630; Table</button><button type="button" data-v="map">&#x25A6; Heat map</button><button type="button" data-v="tiles">&#x25A3; Tiles</button><button type="button" data-v="sectors">&#x2501; Sectors</button><button type="button" data-v="chart">&#x1F4C8; Compare</button><button type="button" data-v="lists">&#x2605; My lists</button>
+				</div>
+			</div>
+			<div class="sp-bar sp-filters" id="sp-filters">
+				<label class="sp-find"><span class="sp-sr">Search</span><input type="search" id="sp-q" placeholder="Search: Apple, NVDA, banks, Texas&hellip;" autocomplete="off" spellcheck="false"></label>
+				<label class="sp-lab"><span>List</span> <select id="sp-list" data-native></select></label>
+				<label class="sp-lab"><span>Sector</span> <select id="sp-sec"></select></label>
+				<label class="sp-lab"><span>Period</span> <select id="sp-per"></select></label>
+				<label class="sp-lab sp-tick"><input type="checkbox" id="sp-rel"> Compared with the S&amp;P 500</label>
+			</div>
+			<div class="sp-stage" id="sp-stage">
+				<div id="sp-p-table">
+					<div class="sp-bar sp-sub">
+						<div class="sp-chips" id="sp-sets" role="group" aria-label="Columns"></div>
+						<span class="sp-right"><span class="tu-note" id="sp-count"></span><button type="button" class="sp-btn" id="sp-csv">&#x2B07; CSV</button></span>
+					</div>
+					<div class="sp-pick" id="sp-pick" hidden></div>
+					<div class="sp-twrap" id="sp-twrap"><table class="sp-table" id="sp-table"><thead></thead><tbody></tbody></table></div>
+				</div>
+				<div id="sp-p-map" hidden>
+					<div class="sp-bar sp-sub"><div class="sp-legend" id="sp-legend"></div><span class="sp-right"><label class="sp-lab">Size <select id="sp-size" data-native><option value="mc">market cap</option><option value="eq">all the same</option></select></label><label class="sp-lab">Colours <select id="sp-cb" data-native><option value="rg">green and red</option><option value="bo">blue and orange</option></select></label></span></div>
+					<div class="sp-map" id="sp-map"></div>
+					<p class="tu-note" id="sp-mapnote"></p>
+				</div>
+				<div id="sp-p-tiles" hidden>
+					<div class="sp-bar sp-sub"><label class="sp-lab">Sort by <select id="sp-tsort" data-native></select></label><span class="tu-note"><i class="sp-key"></i> company <i class="sp-key sp-key--i"></i> S&amp;P 500, last 52 weeks</span></div>
+					<div class="sp-tiles" id="sp-tiles"></div>
+					<button type="button" class="tu-btn tu-btn--ghost sp-more" id="sp-more" hidden>Show more</button>
+				</div>
+				<div id="sp-p-sectors" hidden><p class="tu-note" id="sp-secnote"></p><div class="sp-secs" id="sp-secs"></div></div>
+				<div id="sp-p-chart" hidden>
+					<div class="sp-bar sp-sub"><span class="sp-add"><select id="sp-add" aria-label="Add a company"></select></span><span class="tu-seg" id="sp-crng" role="group" aria-label="Period"></span><span class="tu-seg" id="sp-cmode" role="group" aria-label="Show"><button type="button" data-m="pct">Change in %</button><button type="button" data-m="rel">Against the S&amp;P 500</button></span></div>
+					<div class="sp-legendrow" id="sp-cleg"></div>
+					<div class="sp-chart" id="sp-cchart"></div>
+					<p class="tu-note" id="sp-cnote"></p>
+					<div class="sp-twrap sp-twrap--free"><table class="sp-table sp-table--cmp" id="sp-ctable"></table></div>
+				</div>
+				<div id="sp-p-lists" hidden>
+					<div class="sp-lists" id="sp-lists"></div>
+					<div class="sp-box">
+						<h3>New list</h3>
+						<div class="sp-row"><input class="tu-input" type="text" id="sp-nn" maxlength="40" placeholder="Name, e.g. Banks" aria-label="Name of the new list"><input class="tu-input sp-grow" type="text" id="sp-ns" placeholder="Symbols (optional): JPM, BAC, WFC" aria-label="Symbols" autocapitalize="characters" spellcheck="false"><button type="button" class="tu-btn tu-btn--primary" id="sp-nadd">Create</button></div>
+						<p class="tu-note">Or press the star next to any company in the table, or open a company and tick the lists it belongs in.</p>
+					</div>
+					<div class="sp-box">
+						<h3>Backup file</h3>
+						<p class="tu-note">Your lists are kept in this browser only. A file takes them to another device.</p>
+						<div class="sp-row"><button type="button" class="tu-btn tu-btn--ghost" id="sp-bak">&#x2B07; Save my lists</button><button type="button" class="tu-btn tu-btn--ghost" id="sp-rst">Open a file</button><input type="file" id="sp-file" accept=".json,application/json" hidden></div>
+					</div>
+					<div class="sp-box" id="sp-hive">
+						<h3>Save to Hive</h3>
+						<div id="sp-hv-user"></div>
+						<div id="sp-hv-main" hidden>
+							<label class="sp-check"><input type="checkbox" id="sp-hv-enc" checked> Encrypt (recommended)</label>
+							<p class="sp-warn" id="sp-hv-warn"></p>
+							<div class="sp-row"><button type="button" class="tu-btn tu-btn--primary" id="sp-hv-save">Save my lists to Hive</button><button type="button" class="tu-btn tu-btn--ghost" id="sp-hv-load">Find my saves</button></div>
+						</div>
+						<p class="sp-msg" id="sp-hv-msg" role="status"></p><div id="sp-hv-list"></div><div id="sp-hv-help"></div>
+					</div>
+				</div>
+			</div>
+			<div class="sp-dlg" id="sp-dlg" role="dialog" aria-modal="true" aria-labelledby="sp-dt" hidden><div class="sp-dbox" id="sp-dbox"></div></div>
+			<div class="sp-tip" id="sp-tip" hidden></div>
+			<div class="sp-toast" id="sp-toast" role="status" hidden></div>
+		</div>
+
+		<div class="tu-card sp-foot">
+			<div class="sp-bar"><span id="sp-updated" class="tu-note"></span><button type="button" class="tu-btn tu-btn--ghost" id="sp-refresh">Refresh</button></div>
+			<p class="tu-note">Related: <a href="/signals">Market Signals</a> (fear and greed, rates) &middot; <a href="/market-cap">Market Cap</a> (world ranking) &middot; <a href="/investment-tracker">Investment Tracker</a> (your own holdings) &middot; <a href="/debt-clock">Debt Clock</a> &middot; <a href="/crypto">Crypto</a></p>
+		</div>
+
+		<div class="tu-seo">
+			<h2>Every company of the S&amp;P 500 on one page</h2>
+			<p>MES S&amp;P 500 Tracker shows the price, the price history and the key numbers of every company in the index, and how each one did compared with the index itself. Sort the table by any column, look at the whole market as a heat map, compare up to six companies in one chart, and keep your own lists.</p>
+			<h3>Where the numbers come from</h3>
+			<p>Prices, market cap, price / earnings, dividends and report dates: Yahoo Finance (may be delayed). The members of the index, their sector, headquarters and founding year: the article <a href="https://en.wikipedia.org/wiki/List_of_S%26P_500_companies" rel="noopener" target="_blank">List of S&amp;P 500 companies</a> on Wikipedia, used under <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener" target="_blank">CC BY-SA 4.0</a>. The changes over a week to ten years, volatility, beta, averages and worst fall are worked out by this page from the closing prices. A dash means the number is missing at the source; nothing is filled in.</p>
+			<h3>Questions</h3>
+			<h4>Why are there more than 500 lines?</h4>
+			<p>Alphabet, Fox and News Corp each have two kinds of shares in the index, so they take two lines.</p>
+			<h4>What does &ldquo;compared with the S&amp;P 500&rdquo; mean?</h4>
+			<p>The change of the company minus the change of the index over the same time, in percentage points. A share that rose 12% while the index rose 8% shows +4. In the chart, &ldquo;Against the S&amp;P 500&rdquo; divides the price by the index: a rising line means it is doing better than the index.</p>
+			<h4>Are dividends included?</h4>
+			<p>No. All changes are price only, for the companies and for the index. A company that pays a high dividend gave its owners more than the price shows.</p>
+			<h4>Do today&rsquo;s members tell me how the index did in the past?</h4>
+			<p>Not quite. The list holds the companies that are in the index now. Companies that did badly were often removed, and many winners were added after they had already risen, so today&rsquo;s members look better over ten years than the index really was.</p>
+			<h4>Where are my lists kept?</h4>
+			<p>In this browser. A shared link carries the list inside the address, after the # sign, which browsers do not send to the server. Saving to the Hive blockchain is optional, needs a Hive account, and can be encrypted with your memo key or with a passphrase (the passphrase lock is the one built to hold up against quantum computers). Hive saves are permanent.</p>
+			<p>This page is not connected with or endorsed by S&amp;P Dow Jones Indices, which owns the S&amp;P 500 name and index. It is for information and learning only.</p>
+		</div>
+	</div>
