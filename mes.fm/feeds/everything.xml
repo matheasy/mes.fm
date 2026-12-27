@@ -5,13 +5,22 @@
   <link>https://mes.fm</link>
   <description>New calculators, tools, posts, livestreams and videos from MES.</description>
   <language>en</language>
-  <lastBuildDate>Sat, 26 Dec 2026 08:10:45 GMT</lastBuildDate>
+  <lastBuildDate>Sun, 27 Dec 2026 07:18:55 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/everything.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>Everything new on MES</title><link>https://mes.fm</link></image>
   <podcast:guid>03507b1a-39b2-589d-a981-78282814b3f3</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Files</title>
+    <link>https://mes.fm/files</link>
+    <guid isPermaLink="true">https://mes.fm/files</guid>
+    <pubDate>Sun, 27 Dec 2026 07:18:55 GMT</pubDate>
+    <category>Tools</category>
+    <description>A file manager like Finder or File Explorer, with two folders side by side, tabs, previews, folder sizes and new names for many files at once. Nothing is uploaded.</description>
+    <media:thumbnail url="https://mes.fm/img/files-logo.png"/>
+  </item>
   <item>
     <title>Crypto Explorer</title>
     <link>https://mes.fm/crypto-explorer</link>
@@ -722,15 +731,6 @@
     <category>Hutchison Effect</category>
     <description>In this video I have uploaded extended footage of the famous 1988 Hutchison Effect experiment of a heavy 80 lb mill ball literally hovering in mid air for…</description>
     <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23u5tdp4wQogynKFRjke6sZayQuD2NNH3z7ihjXpcpy87zFdzCcZacRmVfQiCcmHpCXEM.jpeg"/>
-  </item>
-  <item>
-    <title>Hutchison Effect: Steel Rubber Composite Cold Melting (180X Speed)</title>
-    <link>https://mes.fm/hutchison-steel-rubber-melting-180x</link>
-    <guid isPermaLink="true">https://mes.fm/hutchison-steel-rubber-melting-180x</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>Hutchison Effect</category>
-    <description>In this video I have further sped up the previous 2006 Hutchison Effect experiment with the steel and rubber (Bakelite) composite material melting without…</description>
-    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23x12vcay9VBFqmJcL1ejVrXcUrCXZ5jMbhYsbstFTrYvURRdTb3hV68aGQCuRDtfuWfi.jpeg"/>
   </item>
 </channel>
 </rss>

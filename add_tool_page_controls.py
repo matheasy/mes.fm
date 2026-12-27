@@ -143,6 +143,7 @@ TOOLS = [  # (directory, compact-bar title[, home path of the site the page belo
     ("elections", "Elections"),
     ("debt-clock", "Debt Clock"),
     ("market-cap", "Market Cap"),   # 2026-12-09
+    ("sp500", "S&amp;P 500"),   # 2026-12-26
     ("expense-splitter", "Expense Splitter"),   # 2026-11-19
     ("compound-interest-calculator", "Compound Interest Calculator"),   # 2026-10-23
     ("compound-interest-explained", "Compound Interest Calculator", "/compound-interest-calculator"),   # 2026-10-24 tutorial sub-page (brand option)

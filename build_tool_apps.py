@@ -64,8 +64,8 @@ def _picks_vars(lg, intro, long):
 PICKS_NAV_INFO = "".join("<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/%s'>%s</a></li>" % (sl, nm.replace("Premier League", "EPL")) for l, sl, nm in PICKS)
 PICKS_NAV_MENU = "".join('<li class="navbar__item"><a class="navbar__link" href="/%s">%s Picks</a></li>' % (sl, nm) for l, sl, nm in PICKS)
 MAT_BRAND = dict(slug="materials", title="MES Mechanics of Materials", tag="Stress, strain, shear, torsion and bending, with the pictures.")
-SIG_NAV_INFO = "<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/world-war-odds'>War Odds</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/crypto'>Crypto</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/market-cap'>Market Cap</a></li>"
-SIG_NAV_MENU = "<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/world-war-odds\">MES World War Odds</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/crypto\">MES Crypto</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/market-cap\">MES Market Cap</a></li>"
+SIG_NAV_INFO = "<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/world-war-odds'>War Odds</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/crypto'>Crypto</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/market-cap'>Market Cap</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/sp500'>S&amp;P 500</a></li>"
+SIG_NAV_MENU = "<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/world-war-odds\">MES World War Odds</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/crypto\">MES Crypto</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/market-cap\">MES Market Cap</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/sp500\">MES S&amp;P 500 Tracker</a></li>"
 CI_NAV_INFO = "<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/compound-interest-explained'>Explained</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/loan-calculator'>Loan</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/mortgagecalculator'>Mortgage</a></li>"
 CI_NAV_MENU = "<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/compound-interest-explained\">Compound Interest Explained</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/loan-calculator\">Loan Calculator</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/mortgagecalculator\">Mortgage Calculator</a></li>"
 BIB_NAV_INFO = "<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/tetragrammaton'>The Name YHWH</a></li>"
@@ -471,11 +471,11 @@ APPS = {
                            js_v="1"),
     # MES Crypto Explorer (2026-12-26, mes.fm/crypto-explorer, /edits 2eca58d63978): XRP, Hive and Bitcoin accounts / transactions / blocks from the chains' own
     # public servers (no key, no backend); lib.js = MESCX, tests node tool_apps_src/crypto-explorer-tests.js. What is looked up stays after the # of the address.
-    "crypto-explorer": dict(title="MES Crypto Explorer", page_title="XRP, Hive and Bitcoin Explorer: Look Up Any Address or Transaction",
-                          tag="Look up any XRP, Hive or Bitcoin account and follow the money.", accent="#0f6e84", dark="#0a5163", tint="#e0f1f5",
-                          desc="Free XRP, Hive and Bitcoin explorer in plain words: type an address, a Hive name, a transaction or a block number and see the balance, the history and a picture of where the money came from and went. Live blocks, destination tags, memos, tokens, rewards and fees, CSV download. No login, no keys, and your browser asks the public blockchain servers directly.",
-                          meta_desc="Free XRP, Hive and Bitcoin explorer: balances, payments, memos, blocks and a map of where the money went, in plain words. No login, no keys.",
-                          js_v="1"),
+    "crypto-explorer": dict(title="MES Crypto Explorer", page_title="Crypto Explorer: XRP, Bitcoin, Litecoin, Hive and Pixa Look Up",
+                          tag="Look up any XRP, Bitcoin, Litecoin, Hive or Pixa account and follow the money.", accent="#0f6e84", dark="#0a5163", tint="#e0f1f5",
+                          desc="Free explorer for XRP, Bitcoin, Litecoin, Hive, Pixa (Pixagram), Steem and Blurt in plain words: type an address, an account name, a transaction or a block number and see the balance, the history and a picture of where the money came from and went. Live blocks, destination tags, memos, tokens, rewards and fees, CSV download. No login, no keys, and your browser asks the public blockchain servers directly.",
+                          meta_desc="Free XRP, Bitcoin, Litecoin, Hive and Pixa explorer: balances, payments, memos, blocks and a map of where the money went, in plain words. No login, no keys.",
+                          js_v="2"),
     # MES Hive Security Check (2026-12-13, mes.fm/hive-security, /edits e8da8936a178): who can sign for a Hive account (owner / active / posting
     # account_auths + keys), known closed services (@helios.trader ...), recovery, power-down routes, security history; Remove = account_update
     # signed in Keychain / HiveAuth (Active). lib.js = MESHiveSec, tests node tool_apps_src/hive-security-tests.js.
@@ -615,8 +615,16 @@ APPS = {
                        desc="Free live ranking of the world's biggest assets by market value: the largest companies, Bitcoin and the top cryptocurrencies, gold and silver, as a sortable list, a treemap or bars, plus an animated bar chart race of the leaders year by year since 2010. Every number shows where it comes from; gold, silver and the race are labelled estimates. Not financial advice.",
                        meta_desc="Live ranking of the biggest companies, cryptocurrencies, gold and silver by market cap: list, treemap and an animated race chart since 2010.",
                        js_v="1", pre_js=["/main_js/panel-view.js"],
-                       nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/signals'>Signals</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/crypto'>Crypto</a></li>",
-                       menu_extra="<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/signals\">MES Market Signals</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/crypto\">MES Crypto</a></li>"),
+                       nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/signals'>Signals</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/sp500'>S&amp;P 500</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/crypto'>Crypto</a></li>",
+                       menu_extra="<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/signals\">MES Market Signals</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/sp500\">MES S&amp;P 500 Tracker</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/crypto\">MES Crypto</a></li>"),
+    # MES S&P 500 Tracker (2026-12-26, mes.fm/sp500): mes.fm/api/sp500.js (Yahoo Finance + Wikipedia, keyless); lib.js = mes.fm/api/_sp500-lib.js (byte-identical). Notes: claude-notes/sp500.md.
+    "sp500": dict(title="MES S&amp;P 500 Tracker", page_title="S&amp;P 500 Tracker: All Companies, Price History, Heat Map and Comparison with the Index",
+                  tag="Every company in the index: price, history, and how it did against the S&amp;P 500.", accent="#1b4f8f", dark="#123763", tint="#e1ecf9",
+                  desc="Free S&amp;P 500 tracker: every company of the index with price, price history, market cap, P/E, dividend, risk and changes from 1 day to 10 years, each compared with the index. Sortable table with your own columns, heat map, tiles, sectors, comparison chart, favourites and lists you can share, export or save encrypted to Hive. Information only, not advice.",
+                  meta_desc="All S&amp;P 500 companies in a sortable table, heat map and charts, each compared with the index. Your own lists, CSV export, no account.",
+                  js_v="1", pre_js=["/main_js/panel-view.js", "/main_js/select-search.js?v=2", "/main_js/hive.js?v=2", "/main_js/hive-store.js?v=5"],
+                  nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/signals'>Signals</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/market-cap'>Market Cap</a></li>",
+                  menu_extra="<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/signals\">MES Market Signals</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/market-cap\">MES Market Cap</a></li>"),
     # MES Elections (2026-10-27, mes.fm/elections): US 2026 midterms (Polymarket race-by-race + Kalshi control prices, build-your-own outcome), Canada 2025 + House of
     # Commons today, BC 2024 / 2026 (Elections BC live), election calendar. Data = mes.fm/api/elections.js (keyless); lib.js is shared with it as mes.fm/api/_elections-lib.js
     # (byte-identical copy). Snapshot mes.fm/elections/data/sample.json (`node mes.fm/api/elections.js --write`). Tests: node tool_apps_src/elections-tests.js.
@@ -2165,7 +2173,7 @@ APPS = {
                 tag="Real and adjusted stats, by your rules.", accent="#0b5c9e", dark="#083f6d", tint="#dcebfa",
                 desc="Every NHL skater, goalie and team since 1917-18, with real and adjusted stats. Drag Gretzky's 1981-82 into today's NHL, rank the best seasons and careers by league scoring, best scorers, team or your own formula, compare players in one chart, and see how scoring changed over 108 seasons.",
                 meta_desc="NHL stats since 1917, real and adjusted: move any season to any era, rank seasons and careers, compare players, set your own rules and formula.",
-                js_v="1", vars={"SEO": "@seo.html"}, faq_ld=True, pre_js=["/main_js/select-search.js?v=2", "/main_js/panel-view.js"],
+                js_v="2", vars={"SEO": "@seo.html"}, faq_ld=True, pre_js=["/main_js/select-search.js?v=2", "/main_js/panel-view.js"],
                 nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/statistics-calculator'>Statistics</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/percentagecalculator'>Percentage</a></li>",
                 menu_extra="<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/statistics-calculator\">Statistics Calculator</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/percentagecalculator\">Percentage Calculator</a></li>"),
     "random-generators": dict(title="MES Random Generators", page_title="Random Generators: Words, Names, Teams, Wheel, Colors and More",

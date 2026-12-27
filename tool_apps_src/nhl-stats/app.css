@@ -1,6 +1,6 @@
 	/* MES NHL Stats (tool_apps_src/nhl-stats). Colours are --nh-* properties, restated for dark mode under body.dark-mode #nh.tu */
-	#nh {--nh-ink:#1c2733;--nh-mut:#55616f;--nh-line:#d5dce4;--nh-card:#ffffff;--nh-soft:#f2f6fa;--nh-pick:#dcebfa;--nh-main:#0b5c9e;--nh-adj:#0b6fb8;--nh-raw:#8a97a6;--nh-up:#1b7a3a;--nh-dn:#b3261e;--nh-c1:#0b6fb8;--nh-c2:#c2410c;--nh-c3:#15803d;--nh-c4:#9333ea;--nh-grid:#e4e9ef;}
-	html body.dark-mode #nh.tu {--nh-ink:#eceff4;--nh-mut:#b0bac6;--nh-line:#434c58;--nh-card:#22262c;--nh-soft:#2a2f37;--nh-pick:#1f3b55;--nh-main:#8ec8f8;--nh-adj:#62b3f3;--nh-raw:#8d99a8;--nh-up:#7ddc9a;--nh-dn:#ff9b94;--nh-c1:#62b3f3;--nh-c2:#fb923c;--nh-c3:#4ade80;--nh-c4:#c79bff;--nh-grid:#363e48;}
+	#nh {--nh-ink:#1c2733;--nh-mut:#55616f;--nh-line:#d5dce4;--nh-card:#ffffff;--nh-soft:#f2f6fa;--nh-pick:#dcebfa;--nh-main:#0b5c9e;--nh-adj:#0b6fb8;--nh-raw:#8a97a6;--nh-up:#1b7a3a;--nh-dn:#b3261e;--nh-c1:#0b6fb8;--nh-c2:#c2410c;--nh-c3:#15803d;--nh-c4:#9333ea;--nh-c5:#a16207;--nh-c6:#be185d;--nh-grid:#e4e9ef;}
+	html body.dark-mode #nh.tu {--nh-ink:#eceff4;--nh-mut:#b0bac6;--nh-line:#434c58;--nh-card:#22262c;--nh-soft:#2a2f37;--nh-pick:#1f3b55;--nh-main:#8ec8f8;--nh-adj:#62b3f3;--nh-raw:#8d99a8;--nh-up:#7ddc9a;--nh-dn:#ff9b94;--nh-c1:#62b3f3;--nh-c2:#fb923c;--nh-c3:#4ade80;--nh-c4:#c79bff;--nh-c5:#facc15;--nh-c6:#f9a8d4;--nh-grid:#363e48;}
 	#nh {color:var(--nh-ink);}
 	:where(#nh) :is(div, span, p, li, label, b, strong, em, small, code, output, td, th, h2, h3, h4, summary, legend) {color:inherit;}
 	#nh [hidden] {display:none !important;}
@@ -69,12 +69,29 @@
 	#nh .nh-leg {display:flex;flex-wrap:wrap;gap:0.3em 1.2em;margin:0.3em 0;}
 	#nh .nh-leg i {display:inline-block;width:1.3em;height:0.65em;border-radius:0.2em;margin-right:0.4em;}
 
+	/* real / adjusted bars */
+	#nh .nh-trio {display:grid;gap:0.8em;grid-template-columns:repeat(auto-fit, minmax(min(100%, 19em), 1fr));margin:0.7em 0;}
+	#nh .nh-bars {margin:0;border:1px solid var(--nh-line);border-radius:0.8em;padding:0.7em 0.9em;background:var(--nh-card);min-width:0;}
+	@container (min-width: 40em) and (max-width: 62em) {#nh .nh-trio > :last-child:nth-child(odd) {grid-column:1 / -1;}}
+	#nh .nh-bars.is-wide {margin:0.7em 0;}
+	#nh .nh-bars figcaption {font-weight:800;color:var(--nh-ink);font-size:1.05em;margin:0;text-align:left;}
+	#nh .nh-br {display:grid;grid-template-columns:minmax(6.5em, 34%) minmax(0, 1fr);gap:0.6em;align-items:center;padding:0.22em 0;line-height:1.2;}
+	#nh .is-wide .nh-br {grid-template-columns:minmax(6.5em, 26%) minmax(0, 1fr);}
+	#nh .nh-bn {font-weight:700;overflow-wrap:anywhere;}
+	#nh .nh-bl {display:flex;align-items:center;gap:0.4em;height:1.25em;}
+	#nh .nh-bl i {display:block;height:0.8em;border-radius:0 0.25em 0.25em 0;flex:none;}
+	#nh .nh-bl .is-r {background:var(--nh-raw);} #nh .nh-bl .is-a {background:var(--nh-adj);}
+	#nh .nh-bl b {font-size:0.86em;font-variant-numeric:tabular-nums;white-space:nowrap;} #nh .nh-bl .is-r + b {font-weight:400;color:var(--nh-mut);}
+	#nh .tu-chips .nh-rl {align-self:center;}
+
 	/* tables */
 	#nh .nh-scroll {overflow-x:auto;margin:0.6em 0;}
 	#nh .nh-tab {width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;}
 	#nh .nh-tab th, #nh .nh-tab td {padding:0.4em 0.45em;border-bottom:1px solid var(--nh-line);text-align:right;background:transparent;color:var(--nh-ink);line-height:1.25;white-space:nowrap;}
 	#nh .nh-tab th {font-size:0.86em;color:var(--nh-mut);vertical-align:bottom;}
 	#nh .nh-tab th button {font:inherit;font-weight:700;color:inherit;background:transparent;border:0;padding:0.5em 0.2em;cursor:pointer;min-height:36px;}
+	#nh .nh-tab th.l button {text-align:left;}
+	#nh .nh-tab th[aria-sort="ascending"] button::after {content:" ▲";font-size:0.75em;} #nh .nh-tab th[aria-sort="descending"] button::after {content:" ▼";font-size:0.75em;}
 	#nh .nh-tab th[aria-sort] button {color:var(--nh-main);text-decoration:underline;}
 	#nh .nh-tab .l {text-align:left;white-space:normal;}
 	#nh .nh-tab td b {display:block;}
@@ -88,6 +105,7 @@
 	#nh .nh-card b {display:block;font-size:1.4em;font-variant-numeric:tabular-nums;}
 	#nh .nh-card small {color:var(--nh-mut);display:block;}
 	#nh .nh-two {display:grid;gap:0 1.5em;grid-template-columns:repeat(2, minmax(0, 1fr));}
+	#nh .nh-two.is-three {grid-template-columns:repeat(auto-fit, minmax(min(100%, 21em), 1fr));}
 	#nh .nh-picked {display:flex;flex-wrap:wrap;gap:0.5em;margin:0.6em 0;}
 	#nh .nh-picked span {display:inline-flex;align-items:center;gap:0.45em;border:2px solid;border-radius:2em;padding:0.15em 0.3em 0.15em 0.9em;font-weight:700;}
 	#nh .nh-picked button {font:inherit;width:34px;height:34px;border-radius:50%;border:0;background:var(--nh-soft);color:var(--nh-ink);cursor:pointer;}

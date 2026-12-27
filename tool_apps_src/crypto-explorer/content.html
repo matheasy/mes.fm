@@ -4,7 +4,7 @@
 		<div class="cx-bar" id="cx-bar"></div>
 		<div class="tu-card cx-ask">
 			<form class="cx-row" id="cx-form" autocomplete="off">
-				<input class="tu-input tu-input--big cx-in" id="cx-in" placeholder="Address, @hivename, transaction or block number" aria-label="What to look up" autocapitalize="off" autocorrect="off" spellcheck="false">
+				<input class="tu-input tu-input--big cx-in" id="cx-in" placeholder="Address, @name, transaction or block number" aria-label="What to look up" autocapitalize="off" autocorrect="off" spellcheck="false">
 				<button type="submit" class="tu-btn tu-btn--primary cx-go">Look up</button>
 			</form>
 			<div class="cx-pick" id="cx-pick" role="group" aria-label="Which blockchain"></div>
@@ -24,20 +24,24 @@
 		</section>
 
 		<div class="tu-seo">
-			<h2>XRP, Hive and Bitcoin explorer in plain words</h2>
-			<p>A blockchain explorer shows what is written in a public blockchain: how much an address holds, who paid whom, and what is in each block. This one reads three chains with one search box, says what happened in a normal sentence, and draws <strong>where the money came from and went to</strong>, so you can follow it from account to account with a tap.</p>
+			<h2>XRP, Bitcoin, Litecoin, Hive and Pixa explorer in plain words</h2>
+			<p>A blockchain explorer shows what is written in a public blockchain: how much an address holds, who paid whom, and what is in each block. This one reads seven chains (XRP, Bitcoin, Litecoin, Hive, Pixa, Steem and Blurt) with one search box, says what happened in a normal sentence, and draws <strong>where the money came from and went to</strong>, so you can follow it from account to account with a tap.</p>
 			<h3>What you can look up</h3>
 			<dl>
 				<dt>An XRP address (starts with r)</dt><dd>Balance and the reserve that is locked, tokens such as RLUSD, payments with their destination tags, trades, escrows and failed payments. A payment always shows the amount that really arrived, not only the amount that was asked for: a known trick against careless shops.</dd>
 				<dt>A Hive name (like @mes)</dt><dd>HIVE, HBD, savings and Hive Power, transfers with their memos, rewards, power ups and power downs, votes and posts. For who can sign for the account, use our <a href="/hive-security">Hive Security Check</a>.</dd>
+				<dt>A Pixa name (the Pixagram blockchain)</dt><dd>Pixa is the chain behind <a href="https://pixagram.com/" target="_blank" rel="noopener">Pixagram</a>, a pixel art network that grew out of Hive's program and started in September 2026. You see PIXA, PXS (its second coin, which promises no fixed price), Pixa Power, transfers, rewards, NFT actions and payments from its community fund. No price site we use lists PIXA yet, so there are no dollar amounts.</dd>
+				<dt>A Steem or Blurt name</dt><dd>The two older relatives of Hive, with the same kind of page. The same name on two chains can belong to two different people.</dd>
+				<dt>A Litecoin address (starts with L, M or ltc1)</dt><dd>Works like Bitcoin. For an old Litecoin address that starts with 3, pick Litecoin first, because Bitcoin uses the same letter.</dd>
 				<dt>A Bitcoin address (starts with 1, 3 or bc1)</dt><dd>Balance, total received and sent, and each payment with the change taken out, so you see what was really paid.</dd>
 				<dt>A transaction or a block number</dt><dd>Paste the long code of a transaction or type a number. When the same number exists on several chains you can switch between them.</dd>
 			</dl>
 			<h3>Questions</h3>
 			<dl>
 				<dt>Is it free? Do I need an account?</dt><dd>It is free and there is nothing to sign up for.</dd>
-				<dt>Does MES see what I look up?</dt><dd>No. Your browser asks public servers of each chain directly (xrplcluster.com and Ripple for XRP, api.hive.blog and other Hive nodes, mempool.space and blockstream.info for Bitcoin; prices from CoinGecko). Those servers see your internet address and the question, as with every explorer. The part of the link after # stays in your browser. Your starred accounts are saved on this device only.</dd>
-				<dt>Who owns an address?</dt><dd>XRP and Bitcoin addresses have no names in the chain. Some XRP accounts write a website into their settings, which is shown here, but anybody can write anything there. Only trust it when that website also names the address.</dd>
+				<dt>Does MES see what I look up?</dt><dd>No. Your browser asks public servers of each chain directly (xrplcluster.com and Ripple for XRP, api.hive.blog and other Hive nodes, api.pixagram.com and other Pixa nodes, api.steemit.com and other Steem nodes, two Blurt nodes, mempool.space and blockstream.info for Bitcoin, litecoinspace.org for Litecoin; prices from CoinGecko). Those servers see your internet address and the question, as with every explorer. The part of the link after # stays in your browser. Your starred accounts are saved on this device only.</dd>
+				<dt>Who owns an address?</dt><dd>XRP, Bitcoin and Litecoin addresses have no names in the chain. Some XRP accounts write a website into their settings, which is shown here, but anybody can write anything there. Only trust it when that website also names the address.</dd>
+				<dt>Why is Ethereum or Solana missing?</dt><dd>They have no free public server with full account histories that a web page may ask without a key. A chain is added here only when it has one.</dd>
 				<dt>Can a wrong payment be taken back?</dt><dd>No. Nobody can reverse a confirmed payment on these chains, and people who say they can are scammers. If you forgot a destination tag or memo for an exchange, contact the exchange with the transaction code.</dd>
 				<dt>Why do the dollar amounts differ from what I paid?</dt><dd>They use today's price, not the price on the day of the payment.</dd>
 			</dl>

@@ -92,6 +92,7 @@ CALC = {   # path -> (kind, tags)
     "/expense-splitter": ("Calculator", ["money", "finance", "everyday"]),
     "/debt-clock": ("Tool", ["money", "finance"]),
     "/market-cap": ("Tool", ["money", "finance", "crypto"]),
+    "/sp500": ("Tool", ["money", "finance"]),
     "/investment-tracker": ("Tool", ["money", "finance", "crypto"]),
     "/fuel-cost-calculator": ("Calculator", ["everyday", "health"]),
     "/time-calculator": ("Calculator", ["everyday", "health"]),

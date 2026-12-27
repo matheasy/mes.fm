@@ -44,7 +44,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `copy-text.md`: Copy Text; Copy Text ☁ Sync; Copy Text "Show big"
 - `crash-physics.md`: Crash Physics Simulator
 - `crm.md`: MES CRM
-- `crypto-explorer.md`: MES Crypto Explorer
+- `crypto-explorer.md`: MES Crypto Explorer; Pixa, Litecoin, Steem and Blurt
 - `cryptography.md`: MES Cryptography Lab; Quantum Cryptography + Quantum-Safe Website Checker
 - `curling.md`: MES Curling Simulator; `lib.js`; `app.js`
 - `darkroom.md`: MES Darkroom
@@ -134,7 +134,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `nba-picks.md`: MES NBA Picks; MES Picks: NBA, NFL, MLB, NHL, La Liga, Premier League
 - `negative-index.md`: Light & Metamaterials Lab
 - `neuron-simulator.md`: MES Neuron Simulator
-- `nhl-stats.md`: MES NHL Stats; Data; New season; Adjusting; `select.ss-native`
+- `nhl-stats.md`: MES NHL Stats; Data; New season; Adjusting; `select.ss-native`; Overview, sorting, goals first; Sorting; First / second assists are not in either source
 - `notes.md`: Equations inside a sentence, plain typing, eraser, second window, tool; Pen strip under the menus, black pen follows the look; Menus on touch screens, pages open at their top; Undo shows its end; Pictures pasted, inserted (Insert > Picture) or dropped into a text bo; Recorder keys from other apps + ...
 - `office-apps.md`: MES Notes, MES Sheets, MES Docx, MES Text: the phone apps of /notes, /
 - `optical-illusions.md`: MES Optical Illusions
@@ -246,6 +246,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `sky-app.md`: MES Sky; How it works; `tonight-lib.js`; `/moon`; Which data an app may use (checked 2026-12-24); moon; flights; maps; solar-system-today, solstice, zodiac; Store facts; Google Play: not created yet; Microsoft: nothing created; State 2026-12-25; Computer version 1.0.1
 - `solar-system-today.md`: Solar System Today
 - `solitaire.md`: MES Solitaire; Share my score on Hive; Spider on a phone; Corner suits
+- `sp500.md`: MES S&P 500 Tracker
 - `space-shuttle-columbia.md`: Space Shuttle Columbia exam page
 - `space-shuttle-simulator.md`: MES Space Shuttle Simulator
 - `speedreader.md`: Text size while it reads; Speed Reader 2.0; Speed Reader saved texts; Voices that don't speak

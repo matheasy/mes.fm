@@ -22,3 +22,10 @@
 - Links: Databank players by number, newer ones by name and birth year (`toUrl` / `fromUrl`), because their numbers change with every data build.
 - `select.ss-native` needs `width:1px !important` here, or the hidden lists make Fill window scroll sideways.
 - Charts use 400 units of width on a phone and 760 elsewhere (`chartW`), so the letters stay readable.
+- **Overview, sorting, goals first** (2026-12-26, /edits 589bba2671c8, js_v 2). New first tab `over`: `bars()` = real above adjusted for goals, assists and points of up to 6 players (`MAXP`,
+  colours `CC`), totals / per 82 games / best season (`S.om`), goals-against-assists map, top ten careers. Ovechkin is first of the five default players. Goals come first everywhere and
+  Leaders starts ranked by goals; Players shows goals, assists and points together (`S.st = "all"`).
+- **Sorting:** Leaders sorts the whole list (`S.sort` = the ranking stat, `S.by` = name / real place, `S.dir` -1 = turned round; `o.at` = place in the ranking). Every other table is made
+  sortable after each draw by `sortable()` (reads the bold number of a cell, dashes stay last, the `is-sum` row stays at the bottom, the choice is kept in `SORT`). A new `table.nh-tab` gets it for free.
+- **First / second assists are not in either source.** Full lists start in 2009-10 (sportsdataverse/fastRhockey-nhl-data, labelled CC BY 4.0, but it is scraped from the NHL's feed, whose terms
+  forbid scraping), so they were left out and the page says so. Do not add them without the owner's decision.
