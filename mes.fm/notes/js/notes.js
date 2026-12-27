@@ -3214,7 +3214,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 	var UKEY = "mes-notes:ui";
 	var ui = { tool: "type", pen: 0, pens: N.PENS.map(function (p) { return Object.assign({ k: "pen" }, p); }), press: true, finger: false, cur: true, mcur: false, light: false, panes: true, sw: 0, pw: 0, z: 1, right: false, toc: false, tocm: "", tw: 0, hs: false, hp: false, nobar: false, popt: true, autopen: true, es: 16, lz: 2.5 };
-	try { var u0 = JSON.parse(localStorage.getItem(UKEY) || "null"); if (u0) { ui = Object.assign(ui, u0); if (!Array.isArray(ui.pens) || !ui.pens.length) ui.pens = N.PENS.slice(); } } catch (e) { /* ignore */ }
+	try { var u0 = JSON.parse(localStorage.getItem(UKEY) || "null"); if (u0) { ui = Object.assign(ui, u0); if (!Array.isArray(ui.pens) || !ui.pens.length) ui.pens = N.PENS.slice(); if (ui.tool === "lasso") ui.tool = ui.haspen ? "pen" : "type"; } } catch (e) { /* ignore */ }
 	function saveUi() { try { localStorage.setItem(UKEY, JSON.stringify(ui)); } catch (e) { /* ignore */ } }
 
 	/* ---------- IndexedDB ---------- */
@@ -3912,7 +3912,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	window.addEventListener("resize", placePenopt); window.addEventListener("scroll", placePenopt, { passive: true });
 	$("nt-bar").addEventListener("scroll", function () { placePenopt(); root.querySelectorAll(".nt-dd > .nt-menu").forEach(function (m) { if (!m.hidden) fitMenu(m, m.parentNode.querySelector("button")); }); }, { passive: true });
 	if (window.ResizeObserver) new ResizeObserver(placePenopt).observe($("nt-bar"));
-	function setTool(t, pen) { if (tapErase && t !== "eraser") { clearTimeout(tapErase.t); tapErase = null; } autoPen = false; barrelPrev = null; if (pen != null) ui.pen = pen; ui.tool = t; if (t !== "lasso") { sel = null; paintSel(); } saveUi(); paintTools(); if (INK[t] && !(lastDev === "mouse" && devTool("mouse") === "type") && document.activeElement && document.activeElement.isContentEditable) document.activeElement.blur(); }
+	function setTool(t, pen) { if (tapErase && t !== "eraser") { clearTimeout(tapErase.t); tapErase = null; } autoPen = false; barrelPrev = null; if (t === "lasso" && ui.tool !== "lasso") lassoPrev = { tool: /^(hand|eraser)$/.test(ui.tool) ? "pen" : ui.tool, pen: ui.pen }; if (pen != null) ui.pen = pen; ui.tool = t; if (t !== "lasso") { sel = null; paintSel(); } saveUi(); paintTools(); if (INK[t] && !(lastDev === "mouse" && devTool("mouse") === "type") && document.activeElement && document.activeElement.isContentEditable) document.activeElement.blur(); }
 	root.querySelector(".nt-tools").addEventListener("click", function (e) {
 		var b = e.target.closest("button"); if (!b) return;
 		if (b.dataset.tool === "eraser" && ui.tool === "eraser") { ui.popt = ui.popt === false; $("nt-o-popt").checked = ui.popt; saveUi(); paintTools(); } /* again = show / hide its size */
@@ -4022,6 +4022,10 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	   browser decides between "scroll" and "draw" when the pen comes down, using the page's touch-action at that moment, so
 	   in Type mode the first stroke used to scroll the page or be cut off after a few millimetres (pointercancel).
 	   Moving the mouse or touchpad again after the pen switched itself on goes back to Type, so clicks reach the text. */
+	/* the tool before the lasso, however the lasso was picked. Once a selection was moved, resized, turned, duplicated or pasted, the next touch
+	   beside it goes back to that tool (the same way as after the pen's button, barrelPrev) */
+	var lassoPrev = null;
+	function lassoUsed() { if (ui.tool === "lasso" && !barrelPrev) barrelPrev = lassoPrev || { tool: "pen", pen: ui.pen }; }
 	var autoPen = false, penHoverT = 0;
 	stage.addEventListener("pointermove", function (e) {
 		if (e.pointerType !== lastDev && (e.pointerType === "pen" || e.pointerType === "mouse")) setDev(e.pointerType);
@@ -4045,6 +4049,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		if (!page) return;
 		if (e.pointerType === "touch" && palm(e)) { e.preventDefault(); return; }
 		if (e.target.closest(".nt-dt")) return;   /* the page's date / time editor */
+		if (live && live.rb && live.id !== e.pointerId) endPointer({ pointerId: live.id, type: "pointercancel", pointerType: "mouse", clientX: 0, clientY: 0 });   // the pen button was let go over another window: that never arrived here
 		pointers[e.pointerId] = e;
 		if (e.pointerType === "pen") { penSeen = penDown = now(); if (panning && panning.touch) panning = null; }
 		if ((e.pointerType === "pen" || e.pointerType === "mouse") && e.pointerType !== lastDev) setDev(e.pointerType);
@@ -4053,7 +4058,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		   the tool it had. A right-drag with the mouse on the page does the same. */
 		var offSel = false;   // this touch only lets go of what the lasso picked, unless a line follows: a tap leaves no dot and no text box
 		var barrel = !isEraserEnd(e) && ((e.pointerType === "pen" && (e.button === 2 || (e.buttons & 2))) || (e.pointerType === "mouse" && e.button === 2 && !e.target.closest(".nt-blk")));
-		if (barrel) { if (ui.tool !== "lasso") { var bp = { tool: ui.tool === "hand" ? "type" : ui.tool, pen: ui.pen }; setTool("lasso"); barrelPrev = bp; } tool = "lasso"; }
+		if (barrel) { if (ui.tool !== "lasso") { var bp = { tool: ui.tool === "hand" ? "type" : ui.tool, pen: ui.pen }; setTool("lasso"); barrelPrev = bp; } else lassoUsed(); tool = "lasso"; }
 		else if (barrelPrev && ui.tool === "lasso" && (e.pointerType === "pen" || e.pointerType === "mouse") && e.button === 0) {
 			var p0 = toPage(e);
 			if (!(sel && (selHandle(p0) || inSelBox(p0)))) { var back = barrelPrev; offSel = !!sel; setTool(back.tool, back.pen); tool = devTool(e.pointerType);
@@ -4146,8 +4151,8 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		if (pinch && e.pointerType === "touch") { live = null; drawLive(); return; }
 		var l = live; live = null;
 		if (l.tool === "eraser") { if (tapErase) tapErase.arm(); if (!l.hit) dropSnap(); else touchPage(true); return; }
-		if (l.tool === "move") { if (!l.moved) dropSnap(); else touchPage(true); placeSelbar(); return; }
-		if (l.tool === "scale" || l.tool === "turn") { if (l.tool === "turn") drawInkNow(); if (!l.moved) dropSnap(); else { layout(); drawInkNow(); touchPage(true); } placeSelbar(); return; }
+		if (l.tool === "move") { if (!l.moved) dropSnap(); else { lassoUsed(); touchPage(true); } placeSelbar(); return; }
+		if (l.tool === "scale" || l.tool === "turn") { if (l.tool === "turn") drawInkNow(); if (!l.moved) dropSnap(); else { lassoUsed(); layout(); drawInkNow(); touchPage(true); } placeSelbar(); return; }
 		if (l.tool === "lasso") { drawLive(); var pick = N.lassoPick(page, l.p, heights()); sel = pick.ink.length || pick.blocks.length ? pick : null; paintSel(); return; }
 		if (l.off && Math.hypot(e.clientX - l.x0, e.clientY - l.y0) < 5 && N.strokeBox(l.s).w * ui.z < 14 + l.s.s * ui.z && N.strokeBox(l.s).h * ui.z < 14 + l.s.s * ui.z) { drawLive(); return; }
 		if (l.tool === "laser") { l.s.t = now(); laser.push(l.s); drawLive(); fadeLaser(); return; }
@@ -4235,7 +4240,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		var h = l.h, d = N.turnSnap((Math.atan2(q.y - h.cy, q.x - h.cx) - Math.PI / 2) * 180 / Math.PI, shift ? 15 : 0); if (d === (l.deg || 0)) return;
 		l.deg = d; l.moved = d !== 0; turnSel(l.o, h.cx, h.cy, d); drawInkNow();
 	}
-	function turnBy(deg) { var b = sel && selBox(); if (!b) return; snap(); turnSel(selOrig(), b.x + b.w / 2, b.y + b.h / 2, deg); layout(); drawInkNow(); placeSelbar(); touchPage(true); }
+	function turnBy(deg) { var b = sel && selBox(); if (!b) return; lassoUsed(); snap(); turnSel(selOrig(), b.x + b.w / 2, b.y + b.h / 2, deg); layout(); drawInkNow(); placeSelbar(); touchPage(true); }
 	function selOrig() {
 		var hs = heights();
 		var o = { ink: {}, blocks: {} };
@@ -4290,7 +4295,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		if (!clip || !page) return false; snap(); var c = JSON.parse(JSON.stringify(clip)), ns = { ink: [], blocks: [] };
 		c.ink.forEach(function (s) { s.id = N.uid(); for (var i = 0; i < s.p.length; i += 3) { s.p[i] += dx; s.p[i + 1] += dx; } page.ink.push(s); ns.ink.push(s.id); });
 		c.blocks.forEach(function (b) { b.id = N.uid(); b.x += dx; b.y += dx; page.blocks.push(b); mountBlock(b); ns.blocks.push(b.id); });
-		sel = ns; setTool("lasso"); sel = ns; paintSel(); drawInkNow(); layout(); touchPage(true); return true;
+		var bp = barrelPrev; setTool("lasso"); if (bp) barrelPrev = bp; else lassoUsed(); sel = ns; paintSel(); drawInkNow(); layout(); touchPage(true); return true;
 	}
 	$("nt-selbar").addEventListener("click", function (e) { var b = e.target.closest("[data-sel]"); if (!b) return; if (b.dataset.sel === "del") delSel(); else if (b.dataset.sel === "left" || b.dataset.sel === "right") turnBy(b.dataset.sel === "left" ? -90 : 90); else if (b.dataset.sel === "copy") copySel(); else if (b.dataset.sel === "dup") { copySel(); pasteClip(30); } });
 
@@ -5590,6 +5595,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		if (e.key === " ") spaceHand = false;
 		if (!holdKey || (e.code || e.key.toLowerCase()) !== holdKey.code) return;
 		var h = holdKey; holdKey = null;
+		if (ui.tool === "lasso" && sel) { barrelPrev = h.back; return; }   // what was picked while the key was held stays picked; the next touch beside it goes back
 		if (ui.tool === "eraser" && now() - h.at < 45 && penNear() && h.back.tool !== "eraser") { eraseTap(h.back); return; }
 		/* the eraser key works only while held: a quick press of a pen button mapped to it (Huion) used to leave the eraser
 		   on. To keep the eraser on, click its button on the toolbar. */

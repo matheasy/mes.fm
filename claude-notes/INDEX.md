@@ -139,7 +139,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `negative-index.md`: Light & Metamaterials Lab
 - `neuron-simulator.md`: MES Neuron Simulator
 - `nhl-stats.md`: MES NHL Stats; Data; New season; Adjusting; `select.ss-native`; Overview, sorting, goals first; Sorting; First / second assists are not in either source
-- `notes.md`: Letting go of a lasso leaves no dot; Pictures: editing stays editable, pen eraser in the editor, Photo Edit; The pen writes on pictures; Turn what the lasso picked; Recording / paused stand out; Recording keys from other programs, desktop; Pen writes instead of erasing after typing in another progra...
+- `notes.md`: After a lasso the pen writes again; Letting go of a lasso leaves no dot; Pictures: editing stays editable, pen eraser in the editor, Photo Edit; The pen writes on pictures; Turn what the lasso picked; Recording / paused stand out; Recording keys from other programs, desktop; Pen writes instead of er...
 - `office-apps.md`: MES Notes, MES Sheets, MES Docx, MES Text: the phone apps of /notes, /
 - `optical-illusions.md`: MES Optical Illusions
 - `orbit-simulator.md`: Orbit Simulator

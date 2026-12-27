@@ -133,6 +133,18 @@ const PNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwA
 				await D.ev("document.querySelector('#nt [data-pen=\"0\"]').click();return 1"); const c = () => D.ev("return [" + N + ".page().ink.length," + N + ".page().blocks.length,document.getElementById('nt-selbar').hidden," + N + ".ui.tool]"); await go2(loop, how); const a = await c(); await go2(l, end); const b = await c(); off.push([a[2], b[0] - a[0], b[1] - a[1], b[2], b[3]].join());
 			}
 			ok(off.join(" ") === "false,0,0,true,pen false,0,0,true,pen false,0,0,true,pen false,1,0,true,pen", "letting go of a lasso with a click or tap leaves no dot; a line is still written", off);
+			/* a selection that was moved, turned or duplicated: the next line beside it is written, however the lasso was picked, also when the pen button's release went to another window */
+			const P = { pointerType: "pen" }, B = { button: "right", pointerType: "pen" }, wrote = [], ln = [[600, 480], [620, 490], [660, 500]], ink = () => D.ev("return " + N + ".page().ink.length"), kl = type => D.first.cdp("Input.dispatchKeyEvent", { type, key: "l", code: "KeyL", windowsVirtualKeyCode: 76 });
+			for (const how of ["toolbar", "button", "key", "lost", "turn", "dup"]) {
+				await D.ev("return MESDesk.run('new-page')"); await sleep(150); await D.ev("document.querySelector('#nt [data-pen=\"0\"]').click();" + N + ".page().ink.push({id:'q'+Math.random(),k:'pen',c:'auto',s:3,p:[200,250,.5,300,250,.5]});return 1");
+				if (how === "toolbar" || how === "turn") await D.ev("document.querySelector('#nt [data-tool=lasso]').click();return 1"); if (how === "key") await kl("keyDown");
+				await go2(loop, how === "button" || how === "dup" || how === "lost" ? B : P); if (how === "key") await kl("keyUp");
+				if (how === "turn" || how === "dup") await D.ev("document.querySelector('#nt-selbar [data-sel=" + (how === "turn" ? "right" : "dup") + "]').click();return 1");
+				else if (how === "lost") { const f = (t, x, y, bs, id, pt) => D.ev("const c=document.getElementById('nt-page'),r=c.getBoundingClientRect(),z=" + N + ".ui.z;c.dispatchEvent(new PointerEvent('" + t + "',{pointerType:'" + pt + "',pointerId:" + id + ",bubbles:true,cancelable:true,button:" + (t === "pointerdown" ? 2 : -1) + ",buttons:" + bs + ",clientX:r.left+" + x + "*z,clientY:r.top+" + y + "*z}));return 1"); await f("pointerdown", 250, 250, 2, 1, "mouse"); await f("pointermove", 270, 280, 2, 9, "pen"); await f("pointermove", 290, 300, 2, 9, "pen"); }
+				else await go2([[250, 250], [270, 280], [290, 300]], P);
+				const n = await ink(); await go2(ln, P); wrote.push(how + " " + (await ink() - n) + " " + await D.ev("return " + N + ".ui.tool"));
+			}
+			ok(wrote.every(x => / 1 pen$/.test(x)), "after moving, turning or duplicating what the lasso picked, the pen writes again", wrote);
 			await D.ev("document.querySelector('#nt [data-tool=type]').click();return 1");
 		}
 		/* recording this page needs no question: the page's own picture, stopped, and kept */
