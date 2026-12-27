@@ -5,13 +5,22 @@
   <link>https://mes.fm/tools</link>
   <description>New free calculators and tools on mes.fm.</description>
   <language>en</language>
-  <lastBuildDate>Sun, 27 Dec 2026 07:03:01 GMT</lastBuildDate>
+  <lastBuildDate>Sun, 27 Dec 2026 07:14:15 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/tools.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>New MES Calculators &amp; Tools</title><link>https://mes.fm/tools</link></image>
   <podcast:guid>d20538e6-7ed6-5439-8d17-06a28a7778f2</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Falling Plank Simulator</title>
+    <link>https://mes.fm/falling-plank-simulator</link>
+    <guid isPermaLink="true">https://mes.fm/falling-plank-simulator</guid>
+    <pubDate>Sun, 27 Dec 2026 07:14:15 GMT</pubDate>
+    <category>Tools</category>
+    <description>Let go of a hinged plank and a ball together: which one lands first? With slow motion and graphs.</description>
+    <media:thumbnail url="https://mes.fm/img/falling-plank-simulator-logo.png"/>
+  </item>
   <item>
     <title>Protractor</title>
     <link>https://mes.fm/protractor</link>
@@ -452,15 +461,6 @@
     <category>Calculators</category>
     <description>What you need on your midterm, your grade after it, and high school semester grades.</description>
     <media:thumbnail url="https://mes.fm/img/midterm-grade-calculator-logo.png"/>
-  </item>
-  <item>
-    <title>CWA / WAM Calculator</title>
-    <link>https://mes.fm/cwa-calculator</link>
-    <guid isPermaLink="true">https://mes.fm/cwa-calculator</guid>
-    <pubDate>Fri, 04 Dec 2026 03:34:52 GMT</pubDate>
-    <category>Calculators</category>
-    <description>Credit weighted average (WAM) of your marks and credit points, grade bands and the marks you need next.</description>
-    <media:thumbnail url="https://mes.fm/img/cwa-calculator-logo.png"/>
   </item>
 </channel>
 </rss>

@@ -5,13 +5,22 @@
   <link>https://mes.fm</link>
   <description>New calculators, tools, posts, livestreams and videos from MES.</description>
   <language>en</language>
-  <lastBuildDate>Sun, 27 Dec 2026 07:03:01 GMT</lastBuildDate>
+  <lastBuildDate>Sun, 27 Dec 2026 07:14:15 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/everything.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>Everything new on MES</title><link>https://mes.fm</link></image>
   <podcast:guid>03507b1a-39b2-589d-a981-78282814b3f3</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Falling Plank Simulator</title>
+    <link>https://mes.fm/falling-plank-simulator</link>
+    <guid isPermaLink="true">https://mes.fm/falling-plank-simulator</guid>
+    <pubDate>Sun, 27 Dec 2026 07:14:15 GMT</pubDate>
+    <category>Tools</category>
+    <description>Let go of a hinged plank and a ball together: which one lands first? With slow motion and graphs.</description>
+    <media:thumbnail url="https://mes.fm/img/falling-plank-simulator-logo.png"/>
+  </item>
   <item>
     <title>Protractor</title>
     <link>https://mes.fm/protractor</link>
@@ -722,15 +731,6 @@
     <category>Hutchison Effect</category>
     <description>In this video I have uploaded rare 2006 and 2007 footage of the famous plastic warship Hutchison Effect experiment.</description>
     <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23tvgSmo4ftvmvKDHcKhcsCTkxE66kd1WJJ8HvtGpwXWDkZ4egPJs5vsq43g41Qgchmx1.jpeg"/>
-  </item>
-  <item>
-    <title>Hutchison Effect: Solid Metal Rod Splits apart like Jelly</title>
-    <link>https://mes.fm/hutchison-metal-rod-splits</link>
-    <guid isPermaLink="true">https://mes.fm/hutchison-metal-rod-splits</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>Hutchison Effect</category>
-    <description>In this video I have uploaded a rare 1988 clip of the Hutchison Effect in which a solid metal rod loses its rigidity and behaves literally like jelly or Jell…</description>
-    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23tmDmV9k9nW3wyjjJ6xVUJyqmmJC7tZD4v5odbeqLDsa9nyj7JR4oBtvmePb8mPyW1YN.jpeg"/>
   </item>
 </channel>
 </rss>
