@@ -150,5 +150,16 @@ const vb = M.visibleBox({ width: 206, height: 430, offsetLeft: 100, offsetTop: 5
 ok(vb && vb.x === 100 && vb.y === 50 && vb.w === 206 && vb.h === 430, "visibleBox follows a pinch-zoomed page");
 ok(M.visibleBox({ width: 412, height: 500, offsetLeft: 0, offsetTop: 0 }, 412, 860).h === 500, "visibleBox follows an open keyboard");
 
+// edits kept as data and opened again
+{
+  const st = M.initial(800, 600), init = M.clone(st); st.rot = 1; st.str = 5; st.adj.b = 20; st.crop = { x: 10, y: 20, w: 300, h: 400 };
+  st.strokes = [{ k: "pen", c: "#e11d48", s: 6, p: [1.234, 2, 30, 40] }, { k: "er", c: undefined, s: 30, p: [5, 6, 7, 8] }, { k: "box", c: "#ffffff", p: [0, 0, 9, 0, 9, 9, 0, 9] }];
+  const back = M.load(JSON.parse(JSON.stringify(M.save(st, 800, 600))), 800, 600), again = M.save(back, 800, 600);
+  ok(JSON.stringify(again.strokes.map(s => [s.k, s.p])) === JSON.stringify(M.save(st, 800, 600).strokes.map(s => [s.k, s.p])) && back.rot === 1 && back.str === 5 && back.adj.b === 20 && back.crop.h === 400, "edits come back as they were");
+  const big = M.load(M.save(st, 800, 600), 1600, 1200); ok(big.strokes[0].p[2] === 60 && big.strokes[0].s === 12 && big.crop.w === 600, "edits fit the original read at another size");
+  ok([null, {}, { bw: 1, bh: 1 }, { bw: 800, bh: 100, crop: {}, adj: {}, strokes: [] }].every(o => M.load(o, 800, 600) === null), "edits that can't be read are left out");
+  const sp = M.steps(init, back); ok(sp.length === 5 && M.same(sp[0], init) && sp[1].strokes.length === 0 && sp[1].rot === 1 && M.same(sp[4], back), "Undo goes back stroke by stroke to the original"); ok(M.steps(init, M.clone(init)).length === 1, "nothing edited: nothing to undo");
+}
+
 console.log((bad ? bad + " of " : "all ") + n + " checks " + (bad ? "FAILED" : "passed"));
 process.exit(bad ? 1 : 0);

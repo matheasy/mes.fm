@@ -149,7 +149,7 @@ def main():
     (WWW / "img").mkdir()
     css, tool = extract((SRC / "index.html").read_text(encoding="utf-8"))
     js = (SRC / "js" / "screenshot.js").read_text(encoding="utf-8")
-    js = patch(js, [('"/main_js/photo-prep.js?v=2"', '"js/photo-prep.js"')], "screenshot.js")
+    js = patch(js, [('"/main_js/photo-prep.js?v=3"', '"js/photo-prep.js"')], "screenshot.js")
     (WWW / "js" / "screenshot.js").write_text(js, encoding="utf-8")
     shutil.copy(SITE / "main_js" / "panel-view.js", WWW / "js" / "panel-view.js")
     shutil.copy(SITE / "main_js" / "photo-prep.js", WWW / "js" / "photo-prep.js")

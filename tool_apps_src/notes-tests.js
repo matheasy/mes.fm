@@ -64,6 +64,8 @@ eq(M.lib.pages.map(function (p) { return p.id + ":" + p.title; }).sort(), ["p:ne
 eq(M.pages.p.blocks, [1], "newer page content wins");
 var M2 = N.merge(a, N.normalize({ books: a.books, secs: a.secs, pages: [], tomb: { p: 9 } }), {}, {}); ok(!N.find(M2.lib.pages, "p"), "tomb wins over older edit");
 var bk = N.readBackup(JSON.stringify(N.backup(a, { p: { u: 1, blocks: [{ t: "img", key: "k1" }] } }))); eq(N.blobKeys(bk.pages), ["k1"], "backup + blob keys");
+eq(N.blobKeys({ p: { blocks: [{ t: "img", key: "k1", okey: "o1", ekey: "e1" }, { t: "text", html: '<img data-key="k2" data-okey="o2" data-ekey="e2">' }] } }), ["k1", "o1", "e1", "k2", "o2", "e2"], "the original and the edits of a picture go with the notes");
+{ const q = N.normPage({ id: "p", blocks: [{ id: "a", t: "img", x: 1, y: 2, w: 30, h: 20, key: "k", okey: "o", ekey: "e", r: -30 }] }).blocks[0]; eq([q.r, q.okey, q.ekey], [-30, "o", "e"], "a turned box stays turned, an edited picture keeps its original"); }
 // table of contents
 var TP = { blocks: [
 	{ id: "c", t: "text", x: 50, y: 400, html: "<div>plain words here</div>" },

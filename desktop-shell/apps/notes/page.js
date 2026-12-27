@@ -45,7 +45,7 @@
 			if (e.pointerType !== "pen") return; var t = Date.now(), away = t - last > 600, lost = !document.hasFocus(); last = t; if (away) n = 0; n++;
 			if (e.type === "pointerdown" ? lost || away || n < 4 : n === 3 || lost && n % 20 === 0) MESDesk.call("penHere");   // the third move, so a pen that only brushes past takes nothing
 		}
-		$("nt-stage").addEventListener("pointermove", pen, true); $("nt-stage").addEventListener("pointerdown", pen, true);
+		["pointermove", "pointerdown"].forEach(function (t) { document.addEventListener(t, function (e) { if (e.target.closest && e.target.closest("#nt-stage, #mes-pp")) pen(e); }, true); });   // #mes-pp = the picture editor
 	})();
 	MESDesk.app({
 		start: function () { return new Promise(function (res) { (function look() { if (window.NTImportFiles && X.cloud) res(); else setTimeout(look, 40); })(); }); },

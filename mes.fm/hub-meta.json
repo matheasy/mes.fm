@@ -1133,7 +1133,7 @@
 },
 "/screenshot":{
 "added":"2026-12-13",
-"updated":"2026-12-23",
+"updated":"2026-12-27",
 "type":"Tool"
 },
 "/search":{
@@ -1348,7 +1348,7 @@
 },
 "/translate":{
 "added":"2026-10-24",
-"updated":"2026-12-23",
+"updated":"2026-12-27",
 "type":"Tool"
 },
 "/trigonometry":{

@@ -426,7 +426,7 @@
     function prep() {
         if (window.MESPhotoPrep) return Promise.resolve(window.MESPhotoPrep);
         if (!prepP) prepP = new Promise(function (res, rej) {
-            var sc = document.createElement("script"); sc.src = "/main_js/photo-prep.js?v=2"; sc.async = true;
+            var sc = document.createElement("script"); sc.src = "/main_js/photo-prep.js?v=3"; sc.async = true;
             sc.onload = function () { window.MESPhotoPrep ? res(window.MESPhotoPrep) : rej(new Error("editor missing")); };
             sc.onerror = function () { prepP = null; rej(new Error("Could not load the picture editor.")); };
             document.head.appendChild(sc);

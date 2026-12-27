@@ -323,6 +323,19 @@ on("recState", (r, s, t) => {
 	}
 	return { bar, title: w.getTitle() };
 });
+/* a picture out of this program to MES Photo Editor when it is on this computer ("app"), else mes.fm/photo in the browser with the picture on the
+   clipboard ("web"): the browser can't read this program's storage. r = {name, jpg, data}. The file is kept in Pictures, so Save in the editor has a place */
+on("photo", async (r, q) => {
+	const O = require("./ours"), bytes = Buffer.from(q.data), at = HIDDEN ? (fs.existsSync(path.join(app.getPath("userData"), "photo-app")) ? "test" : "") : await O.find("MES Photo Editor");
+	if (at) {
+		const name = (String(q.name || "").replace(/\.(png|jpe?g|gif|webp|avif|bmp|svg)$/i, "").replace(/[\\/:*?"<>|\x00-\x1f]+/g, "-").replace(/^[. ]+|[. ]+$/g, "").slice(0, 80) || "picture"), ext = q.jpg ? ".jpg" : ".png";
+		for (const base of [HIDDEN ? app.getPath("userData") : app.getPath("pictures"), app.getPath("temp")]) {
+			let f = ""; try { const d = path.join(base, NAME); fs.mkdirSync(d, { recursive: true }); for (let i = 1; !f || fs.existsSync(f); i++) f = path.join(d, name + (i > 1 ? " " + i : "") + ext); fs.writeFileSync(f, bytes, { flag: "wx" }); } catch (e) { continue; }
+			if (HIDDEN || await O.open(at, "fm.mes.photo", f)) return { how: "app", file: f }; break;
+		}
+	}
+	const im = nativeImage.createFromBuffer(bytes); if (im.isEmpty()) throw new Error("The picture could not be read."); if (!HIDDEN) require("electron").clipboard.writeImage(im); outside("https://mes.fm/photo"); return { how: "web", size: im.getSize() };
+});
 /* a pen is over the page: its buttons are key presses (Huion: E = erase), which go to the program in front, so this one comes to the front */
 on("penHere", r => {
 	const w = r.win; if (w.isDestroyed() || w.getChildWindows().some(c => c.isModal() && c.isVisible())) return "";

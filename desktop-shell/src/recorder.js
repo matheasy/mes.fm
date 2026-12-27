@@ -3,7 +3,7 @@
  * The page calls it with call("rec", what, ...). */
 "use strict";
 const { app, globalShortcut, powerSaveBlocker, shell, systemPreferences } = require("electron");
-const path = require("path"), fs = require("fs"), { execFile } = require("child_process"), fsp = fs.promises;
+const path = require("path"), fs = require("fs"), fsp = fs.promises, OURS_APPS = require("./ours");
 const OURS = /^(Screen|Camera|Voice) recording \d{4}-\d\d-\d\d at .+\.(mp4|m4a|webm|ogg)$/;
 
 module.exports = function (X) {   /* X = { CFG, HIDDEN, IS_MAC, IS_WIN, on, remember, known, outs, showMain } from main.js */
@@ -25,11 +25,7 @@ module.exports = function (X) {   /* X = { CFG, HIDDEN, IS_MAC, IS_WIN, on, reme
 		}
 		return back;
 	}
-	/* where MES Video Editor is, or "" */
-	function editor() {
-		if (IS_MAC) return Promise.resolve([path.join("/Applications", "MES Video Editor.app"), path.join(app.getPath("home"), "Applications", "MES Video Editor.app")].find(p => fs.existsSync(p)) || "");
-		if (!IS_WIN) return Promise.resolve(""); return new Promise(res => execFile("reg", ["query", "HKCU\\Software\\Classes\\Applications\\MES Video Editor.exe\\shell\\open\\command", "/ve"], { windowsHide: true }, (e, out) => { const m = /"([^"]+\.exe)"/i.exec(String(out || "")); res(m && fs.existsSync(m[1]) ? m[1] : ""); }));
-	}
+	const editor = () => OURS_APPS.find("MES Video Editor");
 	const DO = {
 		info: async () => ({ mac: IS_MAC, store: !!(process.mas || process.windowsStore), screen: screenOk(), folder: home(), editor: !!(await editor()) }),
 		screen: () => screenOk(),
@@ -47,7 +43,7 @@ module.exports = function (X) {   /* X = { CFG, HIDDEN, IS_MAC, IS_WIN, on, reme
 		hide: want => { if (want) { if (!page.win.isDestroyed()) { hid = true; if (page.win.isFullScreen()) page.win.setFullScreen(false); page.win.hide(); } } else if (hid) { hid = false; X.showMain(); } return hid; },
 		edit: async file => {
 			const f = X.known(file).file, e = await editor(); if (HIDDEN) { log.push(["edit", f, e]); return !!e; } if (!e) { shell.openExternal("https://mes.fm/desktop-apps#video"); return false; }
-			return new Promise(res => IS_MAC ? execFile("/usr/bin/open", ["-b", "fm.mes.video", f], er => { if (er) shell.showItemInFolder(f); res(!er); }) : execFile(e, [f], { detached: true }).once("spawn", () => res(true)).once("error", () => { shell.showItemInFolder(f); res(false); }));
+			const ok = await OURS_APPS.open(e, "fm.mes.video", f); if (!ok) shell.showItemInFolder(f); return ok;
 		},
 		settings: which => { if (!IS_MAC) return; const u = "x-apple.systempreferences:com.apple.preference.security?Privacy_" + (which === "mic" ? "Microphone" : which === "cam" ? "Camera" : "ScreenCapture"); if (HIDDEN) log.push(["settings", u]); else shell.openExternal(u); },
 		restart: () => { if (HIDDEN) { log.push(["restart"]); return; } app.relaunch(); app.quit(); },

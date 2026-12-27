@@ -32,7 +32,7 @@ JS = [
     ("Use <b>📂 Open / Save</b> to open or keep them in OneDrive, Dropbox or Google Drive, or bring in your OneNote notebooks.", "Use <b>📂 Notes</b> to keep them in a file too (for example in your OneDrive, Dropbox or iCloud folder), and to bring in Word, PDF and picture files."),
     ("https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js", "/vendor/tess/tesseract.min.js"),
     ('window.Tesseract.recognize(r[1], "eng")', 'window.Tesseract.recognize(r[1], "eng", { workerPath: "/vendor/tess/worker.min.js", corePath: "/vendor/tess/tesseract-core-simd-lstm.wasm.js", langPath: "/vendor/tess", workerBlobURL: false })'),
-    ('"/main_js/photo-prep.js?v=2"', '"/js/photo-prep.js"'),
+    ('"/main_js/photo-prep.js?v=3"', '"/js/photo-prep.js"'),
     ('"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/"', '"/vendor/pdfjs/"'),
     ('fetch("/api/image-fetch?url=" + encodeURIComponent(src))', "MESDesk.image(src)"),
     ('window.open("/latex?tex="', 'window.open("https://mes.fm/latex?tex="'),

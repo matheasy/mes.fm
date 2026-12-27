@@ -927,7 +927,7 @@ var MESShot = (function () {
 	$("ss-more").onclick = function () {
 		if (!cur) return; textCommit(); var s = cur;
 		var go = function () { outBlob(s, "image/png").then(function (b) { return window.MESPhotoPrep.open(b, { title: "Turn, straighten or brighten", done: "Use this picture", mime: "image/png", maxSide: 8192 }); }).then(function (r) { if (!r || !r.canvas || !r.edited) return; s.img = r.canvas; s.anns = []; s.crop = null; s.dirty = true; commit(s); layout(); toast("Done. The marks are now part of the picture (Undo brings them back)."); }); };
-		if (window.MESPhotoPrep) go(); else { var sc = document.createElement("script"); sc.src = "/main_js/photo-prep.js?v=2"; sc.onload = go; sc.onerror = function () { toast("Could not load the editor"); }; document.head.appendChild(sc); }
+		if (window.MESPhotoPrep) go(); else { var sc = document.createElement("script"); sc.src = "/main_js/photo-prep.js?v=3"; sc.onload = go; sc.onerror = function () { toast("Could not load the editor"); }; document.head.appendChild(sc); }
 	};
 	$("ss-reset").onclick = function () { if (!cur || (!cur.anns.length && !cur.crop)) return; cur.anns = []; cur.crop = null; commit(); layout(); toast("Marks removed (Undo brings them back)"); };
 

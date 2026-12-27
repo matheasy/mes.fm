@@ -840,8 +840,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MC;
 			if (!b || !/^(text|img|video|embed|math)$/.test(b.t)) return;
 			var o = { id: str(b.id, 40) || N.uid(), t: b.t, x: num(b.x, 40), y: num(b.y, 80), w: Math.max(20, num(b.w, b.t === "text" ? 600 : 320)) };
 			if (b.h != null) o.h = Math.max(10, num(b.h, 200));
-			["html", "src", "key", "url", "tex", "name", "type"].forEach(function (k) { if (b[k] != null) o[k] = String(b[k]); });
+			["html", "src", "key", "okey", "ekey", "url", "tex", "name", "type"].forEach(function (k) { if (b[k] != null) o[k] = String(b[k]); });
 			if (b.fs) o.fs = num(b.fs, 16);
+			if (num(b.r, 0)) o.r = num(b.r, 0);
 			out.blocks.push(o);
 		});
 		(p.ink || []).forEach(function (s) {
@@ -1153,10 +1154,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = MC;
 		return { lib: L, pages: pages };
 	};
 	N.wanted = function (L) { var o = {}; L.pages.forEach(function (p) { o[p.id] = 1; }); L.trash.forEach(function (t) { if (!t.x) o[t.id] = 1; }); return o; };
+	/* key = the picture shown; okey / ekey = the untouched original and the edits made to it (data-okey / data-ekey inside a text) */
 	N.blobKeys = function (pages) {
 		var out = {};
 		Object.keys(pages).forEach(function (k) {
-			(pages[k].blocks || []).forEach(function (b) { if (b.key) out[b.key] = 1; var re = /data-key="([\w-]+)"/g, m; while ((m = re.exec(b.html || ""))) out[m[1]] = 1; });
+			(pages[k].blocks || []).forEach(function (b) { [b.key, b.okey, b.ekey].forEach(function (x) { if (x) out[x] = 1; }); var re = /data-[oe]?key="([\w-]+)"/g, m; while ((m = re.exec(b.html || ""))) out[m[1]] = 1; });
 		});
 		return Object.keys(out);
 	};
@@ -3356,12 +3358,13 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	function saveCur() { var j = JSON.stringify(cur); try { localStorage.setItem("mes-notes:cur", j); sessionStorage.setItem("mes-notes:cur", j); } catch (e) { /* ignore */ } }   // each tab comes back to its own page
 
 	/* ---------- toast ---------- */
-	function toast(msg, undo) {
+	/* o = {ms, url, label}: how long it stays, a link in it */
+	function toast(msg, undo, o) {
 		var t = $("nt-toast");
 		if (!t) { t = document.createElement("div"); t.id = "nt-toast"; t.className = "nt-toast"; t.setAttribute("role", "status"); root.appendChild(t); }
-		t.innerHTML = esc(msg) + (undo ? ' <button type="button">Undo</button>' : ""); t.hidden = false;
+		t.innerHTML = esc(msg) + (undo ? ' <button type="button">Undo</button>' : "") + (o && o.url ? ' <a href="' + esc(o.url) + '" target="_blank" rel="noopener" style="color:#fff;text-decoration:underline;margin-left:.5em;white-space:nowrap">' + esc(o.label) + "</a>" : ""); t.hidden = false;
 		if (undo) t.querySelector("button").onclick = function () { undo(); t.hidden = true; };
-		clearTimeout(toast._t); toast._t = setTimeout(function () { t.hidden = true; }, undo ? 7000 : 2600);
+		clearTimeout(toast._t); toast._t = setTimeout(function () { t.hidden = true; }, o && o.ms || (undo ? 7000 : 2600));
 	}
 
 	/* ---------- in-page questions (window.prompt / confirm leave full screen and Fill window, so the page asks itself) ---------- */
@@ -4346,7 +4349,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 				if (!OK[tag]) { walk(n, dst); return; }
 				var el = document.createElement(tag === "FONT" ? "span" : tag === "STRIKE" ? "s" : tag.toLowerCase());
 				if (tag === "A") { var h = n.getAttribute("href") || ""; if (/^#[\w-]{1,80}$/.test(h)) el.setAttribute("href", h); else if (/^(https?:|mailto:)/i.test(h)) { el.setAttribute("href", h); el.setAttribute("target", "_blank"); el.setAttribute("rel", "noopener"); } }
-				if (tag === "IMG") { var s = n.getAttribute("src") || ""; if (!/^(data:image\/|blob:|https:)/i.test(s)) return; el.setAttribute("src", s); var k = n.getAttribute("data-key"); if (k) el.setAttribute("data-key", k); if (n.getAttribute("width")) el.setAttribute("width", n.getAttribute("width")); }
+				if (tag === "IMG") { var s = n.getAttribute("src") || ""; if (!/^(data:image\/|blob:|https:)/i.test(s)) return; el.setAttribute("src", s); ["data-key", "data-okey", "data-ekey"].forEach(function (a) { var k = n.getAttribute(a); if (k) el.setAttribute(a, k); }); if (n.getAttribute("width")) el.setAttribute("width", n.getAttribute("width")); }
 				var nid = n.getAttribute("id"); if (nid && /^t-[\w-]{1,80}$/.test(nid)) el.setAttribute("id", nid);
 				if (tag === "FONT" && n.getAttribute("color")) el.style.color = n.getAttribute("color");
 				if ((tag === "TD" || tag === "TH") && n.getAttribute("colspan")) el.setAttribute("colspan", n.getAttribute("colspan"));
@@ -4625,22 +4628,30 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	/* pictures: the shared editor box (crop / rotate / straighten / draw / white-out) and reading the words in them */
 	function loadJs(src) { return new Promise(function (res, rej) { var x = document.createElement("script"); x.src = src; x.onload = res; x.onerror = function () { rej(new Error("Could not load " + src)); }; document.head.appendChild(x); }); }
 	function picBlob(b) { if (b.key) return blobGet(b.key); if (b.src) return fetch(b.src).then(function (r) { return r.blob(); }).catch(function () { return null; }); return Promise.resolve(null); }
-	/* t = picOf(): a picture in its own box, or one inside a text */
+	/* t = picOf(): a picture in its own box, or one inside a text. The original stays (okey) with the edits (ekey, JSON), so editing it again
+	   goes on from there and Reset is the original; if either is missing (an older version saved the notes), the picture as it is is edited */
+	function picEdits(t) {
+		if (!t.okey || !t.ekey) return Promise.resolve(null);
+		return Promise.all([blobGet(t.okey), blobGet(t.ekey).then(function (x) { return x && x.text(); })]).then(function (r) { return r[0] && r[1] ? { blob: r[0], state: JSON.parse(r[1]) } : null; }).catch(function () { return null; });
+	}
 	function editPicture(t) {
-		var b = t.b;
-		Promise.all([window.MESPhotoPrep ? null : loadJs("/main_js/photo-prep.js?v=2"), picBlob(t)]).then(function (r) {
-			if (!r[1]) throw new Error("The picture is not in this browser.");
-			return window.MESPhotoPrep.open(r[1], { title: "Edit picture", done: "Use this picture", mime: "image/png" });
+		var b = t.b, from = null, had = null;
+		Promise.all([window.MESPhotoPrep ? null : loadJs("/main_js/photo-prep.js?v=3"), picBlob(t), picEdits(t)]).then(function (r) {
+			had = r[2]; from = had ? had.blob : r[1];
+			if (!from) throw new Error("The picture is not in this browser.");
+			return window.MESPhotoPrep.open(from, { state: had && had.state, title: "Edit picture", done: "Use this picture", mime: "image/png", eraseKey: keyOf("eraser") });
 		}).then(function (res) {
 			if (!res || !res.edited) return;
-			return Promise.all([addBlob(res.blob), imgSize(res.blob)]).then(function (x) {
+			var orig = had ? t.okey : t.key || "", plain = res.plain && orig;   // everything taken back: the original itself again
+			return Promise.all([plain ? blobUrl(orig).then(function () { return orig; }) : addBlob(res.blob), imgSize(plain ? from : res.blob), plain ? "" : orig || addBlob(from), plain ? "" : addBlob(new Blob([JSON.stringify(res.state)], { type: "application/json" }))]).then(function (x) {
 				if (t.inline) {
 					if (!t.el.isConnected) throw new Error("The page changed while you edited the picture, so it was not put back.");
 					picStart(t); t.el.setAttribute("data-key", x[0]); t.el.src = urls[x[0]];
+					[["data-okey", x[2]], ["data-ekey", x[3]]].forEach(function (a) { if (a[1]) t.el.setAttribute(a[0], a[1]); else t.el.removeAttribute(a[0]); });
 					return (t.el.decode ? t.el.decode().catch(function () { /* shown anyway */ }) : Promise.resolve()).then(function () { picDone(t); placePic(); });
 				}
 				snap();
-				b.key = x[0]; delete b.src; b.h = Math.round(b.w * x[1].h / x[1].w);
+				b.key = x[0]; delete b.src; delete b.okey; delete b.ekey; if (x[3]) { b.okey = x[2]; b.ekey = x[3]; } b.h = Math.round(b.w * x[1].h / x[1].w);
 				var el = blockEl(b.id); if (el) { placeBlock(el, b); el.querySelector("img").src = urls[b.key]; }
 				layout(); touchPage(true);
 			});
@@ -4688,8 +4699,8 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	pg.appendChild(picBox);
 	function picOf(el) {
 		if (!el || el.tagName !== "IMG" || !page) return null; var blk = el.closest(".nt-blk"), b = blk && N.find(page.blocks, blk.dataset.id); if (!b) return null;
-		if (b.t === "img") return { el: el, blk: blk, b: b, key: b.key, src: b.src, name: b.name || "picture" };
-		return el.closest(".nt-tx") ? { el: el, blk: blk, b: b, inline: true, key: el.getAttribute("data-key"), src: el.getAttribute("src"), name: el.getAttribute("alt") || "picture" } : null;
+		if (b.t === "img") return { el: el, blk: blk, b: b, key: b.key, okey: b.okey, ekey: b.ekey, src: b.src, name: b.name || "picture" };
+		return el.closest(".nt-tx") ? { el: el, blk: blk, b: b, inline: true, key: el.getAttribute("data-key"), okey: el.getAttribute("data-okey"), ekey: el.getAttribute("data-ekey"), src: el.getAttribute("src"), name: el.getAttribute("alt") || "picture" } : null;
 	}
 	function placePic() {
 		var on = picSel && picSel.el.isConnected && picSel.blk.isConnected; if (picSel && !on) { picSel = null; }
@@ -4728,12 +4739,29 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	function picOut(t) {
 		var w = Math.round(t.el.offsetWidth), h = Math.round(t.el.offsetHeight), y = Math.max(0, Math.round((t.el.getBoundingClientRect().top - pg.getBoundingClientRect().top) / ui.z));
 		picStart(t); picDrop(t); picDone(t);
-		var b = { id: N.uid(), t: "img", name: t.name, x: t.b.x + t.b.w + 24, y: y, w: w, h: h }; if (t.key) b.key = t.key; else b.src = t.src;
+		var b = { id: N.uid(), t: "img", name: t.name, x: t.b.x + t.b.w + 24, y: y, w: w, h: h }; ["key", "okey", "ekey"].forEach(function (k) { if (t[k]) b[k] = t[k]; }); if (!t.key) b.src = t.src;
 		page.blocks.push(b); var el = mountBlock(b); layout(); touchPage(true); pickPic(picOf(el.querySelector("img"))); el.scrollIntoView({ block: "nearest", inline: "nearest" });
 		toast("The picture is beside the text now. Drag it anywhere.");
 	}
 	function picSave(t) { picBlob(t).then(function (bl) { if (!bl) { toast("The picture is not in this browser."); return; } var x = ((bl.type || "").split("/")[1] || "png").replace("jpeg", "jpg").replace(/\+.*/, ""); download(bl, t.name.replace(/\.(png|jpe?g|gif|webp|avif|bmp|svg)$/i, "").replace(/[\\/:*?"<>|]+/g, "-").slice(0, 80) + "." + x); }); }
-	function picPhoto(t) { picBlob(t).then(function (bl) { var I = window.MESImg; if (!bl || !I || !I.handoffSend) { toast("Could not hand the picture over."); return; } I.handoffSend("/photo", [{ blob: bl, name: t.name + ".png", type: bl.type || "image/png" }], function (u) { toast("Allow pop-ups, or open " + u); }); }); }
+	/* the picture as PNG or JPEG, for programs that read nothing else */
+	function picPlain(bl, el) {
+		if (/^image\/(png|jpeg)$/.test(bl.type)) return Promise.resolve(bl);
+		var c = document.createElement("canvas"); c.width = el.naturalWidth || 600; c.height = el.naturalHeight || 400; c.getContext("2d").drawImage(el, 0, 0, c.width, c.height);
+		return new Promise(function (ok, no) { c.toBlob(function (x) { if (x) ok(x); else no(new Error("The picture could not be read.")); }, "image/png"); });
+	}
+	/* the desktop program: MES Photo Editor if it is installed, else the website with the picture copied (its browser can't see what is stored
+	   here; the phone app likewise). On the website the picture is handed over to a new tab */
+	function picPhoto(t) {
+		var paste = "Picture copied. In the Photo Editor press " + N.keyText("Ctrl+V", keyMode()) + " to paste it.";
+		if (window.MESAPP) { picCopy(t).then(function (ok) { window.open("https://mes.fm/photo", "_blank"); if (ok) toast("Picture copied: paste it in the Photo Editor.", null, { ms: 9000 }); }); return; }
+		picBlob(t).then(function (bl) {
+			if (!bl) throw new Error("The picture is not in this browser.");
+			if (window.MESDesk) return picPlain(bl, t.el).then(function (p) { return p.arrayBuffer().then(function (ab) { return MESDesk.call("photo", { name: t.name, jpg: p.type === "image/jpeg", data: new Uint8Array(ab) }); }); }).then(function (r) { toast(r.how === "app" ? "Opened in MES Photo Editor." : paste, null, { ms: r.how === "app" ? 3000 : 12000 }); });
+			var I = window.MESImg; if (!I || !I.handoffSend) throw new Error("Could not hand the picture over.");
+			return I.handoffSend("/photo", [{ blob: bl, name: t.name + ".png", type: bl.type || "image/png" }], function (u) { toast("Your browser blocked the new tab.", null, { url: u, label: "Open the Photo Editor ↗", ms: 15000 }); });
+		}).catch(function (e) { toast(e.message || String(e)); });
+	}
 	function picMenu(t, at) {
 		pickPic(t); var nw = t.el.naturalWidth, nh = t.el.naturalHeight, a = t.el.closest("a");
 		function size(w) { return function () { picStart(t); picSize(t, w); picDone(t); }; }

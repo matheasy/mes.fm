@@ -329,6 +329,26 @@
     return st;
   };
   M.clone = function (s) { return { rot: s.rot, fx: s.fx, fy: s.fy, str: s.str, crop: { x: s.crop.x, y: s.crop.y, w: s.crop.w, h: s.crop.h }, adj: { b: s.adj.b, c: s.adj.c, g: s.adj.g, t: s.adj.t }, strokes: s.strokes.slice() }; };
+  /* the edits as plain data, to go on editing later from the same original (opts.state; open()'s result has it as `state`) */
+  M.save = function (st, bw, bh) { var s = M.clone(st); s.v = 1; s.bw = bw; s.bh = bh; s.strokes = s.strokes.map(function (k) { return { k: k.k, c: k.c, s: k.s, p: k.p.map(function (v) { return Math.round(v * 100) / 100; }) }; }); return s; };
+  M.load = function (o, bw, bh) {   // null = not usable
+    if (!o || typeof o !== "object" || !(o.bw > 0) || !(o.bh > 0) || !o.crop || !o.adj || !Array.isArray(o.strokes)) return null;
+    function n(v, d) { v = +v; return isFinite(v) ? v : d; }
+    var kx = bw / o.bw, ky = bh / o.bh, st = M.initial(bw, bh); if (Math.abs(kx - ky) > 0.02 * kx) return null;
+    st.rot = ((Math.round(n(o.rot, 0)) % 4) + 4) % 4; st.fx = !!o.fx; st.fy = !!o.fy; st.str = Math.max(-45, Math.min(45, n(o.str, 0)));
+    st.adj = { b: n(o.adj.b, 0), c: n(o.adj.c, 0), g: !!o.adj.g, t: !!o.adj.t };
+    var c = o.crop; if (n(c.w, 0) > 0 && n(c.h, 0) > 0) st.crop = { x: n(c.x, 0) * kx, y: n(c.y, 0) * kx, w: c.w * kx, h: c.h * kx };
+    st.strokes = o.strokes.filter(function (s) { return s && /^(pen|hl|er|box)$/.test(s.k) && Array.isArray(s.p) && s.p.length >= 2; }).map(function (s) {
+      return { k: s.k, c: /^#[0-9a-f]{3,8}$/i.test(s.c) ? s.c : s.k === "er" ? undefined : "#000000", s: n(s.s, 6) * kx, p: s.p.map(function (v) { return n(v, 0) * kx; }) };
+    });
+    return st;
+  };
+  /* the steps Undo goes back through in edits opened again: the original, its crop / turn / light, then one stroke after another */
+  M.steps = function (init, st) {
+    var out = [M.clone(init)], s = M.clone(st), i; s.strokes = []; if (!M.same(init, s)) out.push(M.clone(s));
+    for (i = 1; i <= st.strokes.length; i++) { s.strokes = st.strokes.slice(0, i); out.push(M.clone(s)); }
+    return out;
+  };
   M.same = function (a, b) {
     var near = function (p, q) { return Math.abs(p - q) < 0.5; };
     return a.rot % 4 === b.rot % 4 && !a.fx === !b.fx && !a.fy === !b.fy && a.str === b.str && a.strokes.length === b.strokes.length &&
@@ -522,7 +542,7 @@
     if (vv) { vv.addEventListener("resize", fitVV); vv.addEventListener("scroll", fitVV); fitVV(); }
 
     // ---- state ----
-    var base = null, bw = 0, bh = 0, vs = 1, viewBase = null, st = null, init = null, hist = new M.History(80);
+    var base = null, bw = 0, bh = 0, vs = 1, viewBase = null, st = null, init = null, from = null, hist = new M.History(80);
     var tool = "move", view = { z: 1, px: 0, py: 0 }, aspect = 0, portrait = false;
     var pen = { pen: { c: PEN_COLORS[2], s: 6 }, hl: { c: HL_COLORS[0], s: 26 }, er: { s: 30 }, box: { c: "#ffffff" } };
     var cache = { adjKey: null, adj: null, inkN: -1, ink: null, frameKey: null, frame: null, fs: 1 }, live = null;
@@ -550,7 +570,8 @@
       vs = Math.min(1, 1600 / Math.max(bw, bh));
       viewBase = vs < 1 ? canvas(bw * vs, bh * vs) : base;
       if (vs < 1) { var vg = viewBase.getContext("2d"); vg.imageSmoothingQuality = "high"; vg.drawImage(base, 0, 0, viewBase.width, viewBase.height); }
-      st = M.initial(bw, bh); init = M.clone(st); hist.push(M.clone(st));
+      init = M.initial(bw, bh); st = M.load(opts.state, bw, bh) || M.clone(init); from = M.clone(st);
+      M.steps(init, st).forEach(function (s) { hist.push(s); });
       q(".mpp-wait").remove();
       setTool(opts.tool || "move"); resize(); updButtons();
       var first = q('[data-a="done"]'); if (first) first.focus({ preventScroll: true });
@@ -694,12 +715,27 @@
     function curAspect() { return aspect ? (portrait ? 1 / aspect : aspect) : 0; }
 
     // ---- tools + options ----
-    function setTool(tn) {
+    function setTool(tn, keepView) {
+      if (!keepView) eraseEnd(true);
       tool = tn; stage.setAttribute("data-tool", tn);
       Array.prototype.forEach.call(toolsEl.querySelectorAll("[data-tool]"), function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-tool") === tn ? "true" : "false"); });
-      view = { z: 1, px: 0, py: 0 };
+      if (!keepView) view = { z: 1, px: 0, py: 0 };
       buildOpts(); render();
     }
+    /* erasing with a pen's button. Pen drivers send that button as a key (Huion: E; opts.eraseKey) or as the pen's eraser end. The eraser is
+       on while the key is held, then the tool before it comes back and the zoom stays. Some drivers press and let go at once however long
+       the button is held: with the pen near, the eraser then waits for the next touch and goes a moment after the pen is lifted. */
+    var ERASE_KEY = opts.eraseKey == null ? "e" : String(opts.eraseKey).toLowerCase(), era = null, penSeen = 0;
+    function penNear() { return Date.now() - penSeen < 2500 || !!(drag && drag.pen); }
+    function eraseStart(end) {
+      if (era) { clearTimeout(era.t); era.at = Date.now(); era.tap = false; }
+      else { if (tool === "er") return; era = { back: tool, at: Date.now(), t: 0, tap: false, end: !!end }; setTool("er", true); }
+      if (live && (live.k === "pen" || live.k === "hl")) live = newStroke("er", live.p.slice(-2));   // the key can come just after the pen touched: that line becomes erasing
+    }
+    function eraseEnd(quiet) { if (!era) return; var b = era.back; clearTimeout(era.t); era = null; if (!quiet) setTool(b, true); }
+    function eraseLater(ms) { clearTimeout(era.t); era.t = setTimeout(function () { if (finished || !era) return; if (drag) eraseLater(700); else eraseEnd(); }, ms); }
+    function newStroke(k, b) { return { k: k, c: pen[k].c, s: pen[k].s / xf().k, p: b }; }
+    function eraserTip(e) { return e.pointerType === "pen" && (e.button === 5 || !!(e.buttons & 32)); }
     function chips(name, list, cur) {
       return '<span class="mpp-grp" role="group">' + list.map(function (l) { return '<button type="button" data-' + name + '="' + l[0] + '" aria-pressed="' + (l[0] === cur) + '">' + l[1] + "</button>"; }).join("") + "</span>";
     }
@@ -735,7 +771,7 @@
         '<button type="button" data-a="adj0">Normal</button>';
       else if (tool === "pen") h = swatches("pen", PEN_COLORS) + sizeRange();
       else if (tool === "hl") h = swatches("hl", HL_COLORS) + sizeRange();
-      else if (tool === "er") h = sizeRange() + '<span class="mpp-hint">Rubs out only what you drew, never the photo.</span>';
+      else if (tool === "er") h = sizeRange() + '<span class="mpp-hint">Rubs out only what you drew, never the photo. With a pen: hold its eraser button.</span>';
       else if (tool === "box") h = chips("boxc", [["#ffffff", "White"], ["#000000", "Black"]], pen.box.c) + '<span class="mpp-hint">Drag a box over anything you want hidden (it won&rsquo;t be read).</span>';
       optsEl.innerHTML = h; sizeCtl(tool);
     }
@@ -796,6 +832,8 @@
       if (!st) return;
       try { cv.setPointerCapture(e.pointerId); } catch (x) {}
       var p = rel(e); pts[e.pointerId] = p; e.preventDefault();
+      if (e.pointerType === "pen") penSeen = Date.now();
+      var tip = eraserTip(e); if (tip) eraseStart(true);
       if (npts() === 2) {   // two fingers: pinch-zoom and pan, drop whatever one finger started
         if (drag && drag.kind === "draw") live = null;
         if (drag && drag.kind === "crop" && drag.st0) st.crop = drag.st0;
@@ -805,22 +843,22 @@
         sched(); return;
       }
       if (npts() > 2) return;
-      var panBtn = e.button === 1 || e.button === 2 || spaceDown || tool === "move" || tool === "adjust";
+      var panBtn = !tip && (e.button === 1 || e.button === 2 || spaceDown || tool === "move" || tool === "adjust");
       if (!panBtn && tool === "crop") {
         var hd = hitHandle(p, e.pointerType === "touch" || coarse ? 30 : 16);
         if (hd) { drag = { kind: "crop", h: hd, f0: toFrame(p[0], p[1]), c0: { x: st.crop.x, y: st.crop.y, w: st.crop.w, h: st.crop.h }, st0: st.crop }; return; }
       }
       if (!panBtn && tool === "rotate") panBtn = true;
       if (!panBtn && (tool === "pen" || tool === "hl" || tool === "er")) {
-        var b = toBase(p[0], p[1]), t = xf();
-        live = { k: tool, c: pen[tool].c, s: pen[tool].s / t.k, p: [b[0], b[1]] };
-        drag = { kind: "draw" }; sched(); return;
+        var b = toBase(p[0], p[1]);
+        live = newStroke(tool, [b[0], b[1]]);
+        drag = { kind: "draw", pen: e.pointerType === "pen" }; sched(); return;
       }
       if (!panBtn && tool === "box") { boxDrag = { a: p, b: p }; drag = { kind: "box" }; return; }
       drag = { kind: "pan", s: p, px: view.px, py: view.py };
     });
     cv.addEventListener("pointermove", function (e) {
-      var p = rel(e);
+      var p = rel(e); if (e.pointerType === "pen") penSeen = Date.now();
       if (!(e.pointerId in pts)) { brushAt = p; if (tool === "pen" || tool === "hl" || tool === "er") sched(); return; }
       pts[e.pointerId] = p;
       if (pinch && npts() >= 2) {
@@ -844,6 +882,7 @@
     function up(e) {
       if (!(e.pointerId in pts)) return;
       delete pts[e.pointerId];
+      if (era && era.end) setTimeout(function () { if (!finished && era && era.end && !drag) eraseEnd(); }, 0); else if (era && era.tap) eraseLater(700);
       if (pinch) { if (npts() < 2) pinch = null; drag = null; return; }
       if (!drag) return;
       var d = drag; drag = null;
@@ -906,7 +945,10 @@
       var tag = (e.target && e.target.tagName) || "";
       if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); finish(null); return; }
       if (e.key === " " && tag !== "BUTTON" && tag !== "INPUT") { spaceDown = e.type === "keydown"; e.preventDefault(); return; }
-      var mod = e.ctrlKey || e.metaKey;
+      var mod = e.ctrlKey || e.metaKey, k1 = String(e.key || "").toLowerCase();
+      /* the page behind must not act on keys meant for the picture (its own undo, tools, delete). F keys and other shortcuts go on */
+      if (!root.contains(e.target)) behind(e);
+      if (ERASE_KEY && k1 === ERASE_KEY && !mod && !e.altKey && st) { e.preventDefault(); if (!(e.repeat && era)) eraseStart(); return; }
       if (mod && (e.key === "z" || e.key === "Z")) { e.preventDefault(); if (e.shiftKey) { if (hist.canRedo()) restore(hist.redo()); } else if (hist.canUndo()) restore(hist.undo()); }
       else if (mod && (e.key === "y" || e.key === "Y")) { e.preventDefault(); if (hist.canRedo()) restore(hist.redo()); }
       else if (!mod && tag !== "INPUT" && (e.key === "+" || e.key === "=")) { zoomAt([sw / 2, sh / 2], clamp(view.z * 1.25, 0.3, 12)); sched(); }
@@ -919,8 +961,13 @@
         else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
       }
     }
+    function behind(e) { if (e.ctrlKey || e.metaKey ? /^[zy]$/i.test(e.key) : !/^F\d+$/.test(e.key)) e.stopPropagation(); }
+    root.addEventListener("keydown", behind);
     document.addEventListener("keydown", onKey, true);
-    function onKeyUp(e) { if (e.key === " ") spaceDown = false; }
+    function onKeyUp(e) {
+      if (e.key === " ") spaceDown = false;
+      if (era && !era.end && String(e.key || "").toLowerCase() === ERASE_KEY) { if (Date.now() - era.at < 45 && penNear()) { era.tap = true; eraseLater(2500); } else eraseEnd(); }
+    }
     document.addEventListener("keyup", onKeyUp, true);
 
     // ---- export at full size ----
@@ -939,9 +986,9 @@
       g.setTransform(T[0], T[1], T[2], T[3], T[4], T[5]); g.imageSmoothingQuality = "high";
       g.drawImage(img, 0, 0); if (ink) g.drawImage(ink, 0, 0);
       g.setTransform(1, 0, 0, 1, 0, 0);
-      var edited = !M.same(st, init);
+      var edited = !M.same(st, from), plain = M.same(st, init), state = M.save(st, bw, bh);   // plain = nothing is changed any more
       var btn = q('[data-a="done"]'); btn.disabled = true; btn.textContent = "Saving…";
-      out.toBlob(function (blob) { finish({ blob: blob, canvas: out, edited: edited }); }, mime, opts.quality || 0.92);
+      out.toBlob(function (blob) { finish({ blob: blob, canvas: out, edited: edited, plain: plain, state: state }); }, mime, opts.quality || 0.92);
     }
   }
 })(typeof window !== "undefined" ? window : null);

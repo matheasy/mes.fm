@@ -80,8 +80,9 @@
 			if (!b || !/^(text|img|video|embed|math)$/.test(b.t)) return;
 			var o = { id: str(b.id, 40) || N.uid(), t: b.t, x: num(b.x, 40), y: num(b.y, 80), w: Math.max(20, num(b.w, b.t === "text" ? 600 : 320)) };
 			if (b.h != null) o.h = Math.max(10, num(b.h, 200));
-			["html", "src", "key", "url", "tex", "name", "type"].forEach(function (k) { if (b[k] != null) o[k] = String(b[k]); });
+			["html", "src", "key", "okey", "ekey", "url", "tex", "name", "type"].forEach(function (k) { if (b[k] != null) o[k] = String(b[k]); });
 			if (b.fs) o.fs = num(b.fs, 16);
+			if (num(b.r, 0)) o.r = num(b.r, 0);
 			out.blocks.push(o);
 		});
 		(p.ink || []).forEach(function (s) {
@@ -393,10 +394,11 @@
 		return { lib: L, pages: pages };
 	};
 	N.wanted = function (L) { var o = {}; L.pages.forEach(function (p) { o[p.id] = 1; }); L.trash.forEach(function (t) { if (!t.x) o[t.id] = 1; }); return o; };
+	/* key = the picture shown; okey / ekey = the untouched original and the edits made to it (data-okey / data-ekey inside a text) */
 	N.blobKeys = function (pages) {
 		var out = {};
 		Object.keys(pages).forEach(function (k) {
-			(pages[k].blocks || []).forEach(function (b) { if (b.key) out[b.key] = 1; var re = /data-key="([\w-]+)"/g, m; while ((m = re.exec(b.html || ""))) out[m[1]] = 1; });
+			(pages[k].blocks || []).forEach(function (b) { [b.key, b.okey, b.ekey].forEach(function (x) { if (x) out[x] = 1; }); var re = /data-[oe]?key="([\w-]+)"/g, m; while ((m = re.exec(b.html || ""))) out[m[1]] = 1; });
 		});
 		return Object.keys(out);
 	};

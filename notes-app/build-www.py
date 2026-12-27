@@ -102,7 +102,7 @@ def main():
         (O.LIBS["mathjax.js"], "vendor/mathjax.js"), (O.LIBS["mammoth.js"], "vendor/mammoth.js"), ("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/", "vendor/"),
         ('"' + O.LIBS["tesseract.min.js"] + '"', '"vendor/tesseract.min.js"'),
         ('return window.Tesseract.recognize(r[1], "eng");', 'return window.Tesseract.createWorker("eng", 1, { workerPath: location.origin + "/vendor/worker.min.js", corePath: location.origin + "/vendor/tesseract-core-simd-lstm.wasm.js", langPath: location.origin + "/vendor", workerBlobURL: false, cacheMethod: "none" }).then(function (w) { return w.recognize(r[1]).then(function (x) { w.terminate(); return x; }, function (e) { w.terminate(); throw e; }); });'),
-        ('"/main_js/photo-prep.js?v=2"', '"js/photo-prep.js"'),
+        ('"/main_js/photo-prep.js?v=3"', '"js/photo-prep.js"'),
         ('"/api/image-fetch?url="', '"https://mes.fm/api/image-fetch?url="'),
         ('"/latex?tex="', '"https://mes.fm/latex?tex="'),
         ('if (window.NTRecord) window.NTRecord(api);', '/* no screen recording in the app */'),
