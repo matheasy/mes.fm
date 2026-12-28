@@ -82,4 +82,8 @@ function near0(x) { return Math.abs(x) < 1e-9; }
 ok(W.fmtT(Infinity) === "never" && W.fmtT(0.01).indexOf("instantly") === 0 && W.fmtT(90) === "1.5 min", "fmtT");
 ok(W.fmtW(1500) === "1.5 kW" && W.fmtW(60) === "60 W" && W.fmtMA(0.3) === "0.30 mA", "fmt");
 
+const tl = W.takeLink({ br: null, sw: false, h: 12, plug: [], skin: "dry" }, JSON.parse('{"br":20,"sw":true,"h":"<img>","plug":["kettle","<b>x",3],"skin":"wet","__proto__":{"x":1},"extra":1}'));
+ok(tl.br === 20 && tl.sw === true && tl.h === 12 && tl.plug.join() === "kettle,3" && tl.skin === "wet" && !("extra" in tl), "link settings: known names and kinds only");
+ok(W.takeLink({ a: 1 }, null).a === 1 && W.takeLink({ a: true }, { a: "yes" }).a === true, "a broken link changes nothing");
+
 console.log(bad ? bad + " of " + n + " FAILED" : "all " + n + " passed"); process.exit(bad ? 1 : 0);

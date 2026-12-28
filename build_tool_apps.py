@@ -1002,7 +1002,7 @@ APPS = {
                             tag="Design it, price it, drive over it, shake it.", accent="#c2410c", dark="#9a3412", tint="#ffedd5",
                             desc="Free bridge simulator and truss calculator: draw a bridge from steel, timber, cables and concrete or start from Warren, Pratt, Howe, K, arch, cable-stayed and suspension designs, see every member's force and buckling check, auto-size it to the cheapest safe design, then drive cars, buses and trucks over it, blow wind across it and shake it with an earthquake.",
                             meta_desc="Free bridge simulator: build truss, arch and cable bridges, check every member, auto-size for the lowest cost, then test with traffic, wind and earthquakes.",
-                            js_v="1", vars={"SEO": "@seo.html"}),
+                            js_v="2", vars={"SEO": "@seo.html"}),
     # MES Car Sandbox (2026-11-12): free-roam 3D driving with Rapier rigid-body physics (raycast-vehicle cars, grip limited by wheel load, heightfield terrain, ramps, loop,
     # half pipe, loose objects, computer cars, dents) on Earth / Moon / Mars / Ceres / Jupiter-g worlds with a gravity slider. lib.js = MESCar (tests tool_apps_src/car-sandbox-tests.js).
     "car-sandbox": dict(title="MES Car Sandbox", page_title="3D Car Sandbox: Drive on the Moon, Mars and a Test Track with Real Physics",
@@ -1238,7 +1238,7 @@ APPS = {
                         tag="Switch it, overload it, break it, and see what happens.", accent="#0b5ea8", dark="#084a85", tint="#e3eefa",
                         desc="Free interactive home wiring simulator: see current flow through a light and switch, wire stairway (3-way / two-way) switches, overload a kitchen circuit until the breaker trips, cause a short circuit and a ground fault, see how a GFCI or RCD saves you from a shock, and watch solar panels, a battery and the grid share a day. North American and European wiring.",
                         meta_desc="Interactive home wiring simulator: light switches, stairway switches, overloads and breakers, short circuits, GFCI / RCD shock protection and solar panels.",
-                        js_v="2"),
+                        js_v="3"),
     "reynolds-number-calculator": dict(title="MES Reynolds Number Calculator", page_title="Reynolds Number Calculator",
                             tag="Laminar or turbulent? Find out.", accent="#0e7490", dark="#155e75", tint="#e0f4f8",
                             desc="Free Reynolds number calculator: enter the fluid, speed and size in any units to get Re, whether the flow is laminar or turbulent, pipe friction and pressure drop, drag and vortex-shedding frequency. Or solve for the speed or size that gives a target Re.",

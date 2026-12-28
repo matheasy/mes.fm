@@ -41,6 +41,9 @@
 		if (TABS.indexOf(Q.get("tab")) >= 0) S.tab = Q.get("tab");
 		if (TABS.indexOf(S.tab) < 0) S.tab = "light";
 		if (!Array.isArray(S.outlets.plug)) S.outlets.plug = [];
+		// a shared link: ?tab=outlets&s=<base64 of that tab's settings>; only known settings of the right kind are taken over
+		var code = Q.get("s"); if (!code) return;
+		try { W.takeLink(S[S.tab], JSON.parse(atob(code.replace(/-/g, "+").replace(/_/g, "/")))); } catch (e) {}
 	})();
 	function R() { return W.region(S.r); }
 	function fixRegion() {
@@ -498,6 +501,12 @@
 	function centre() { if (zwrap.scrollWidth > zwrap.clientWidth + 2) zwrap.scrollLeft = (zwrap.scrollWidth - zwrap.clientWidth) * ({ light: 0.75, stairs: 0.5, outlets: 0.3, faults: 0.75, shock: 0.45, solar: 0.35 }[S.tab] || 0.5); }
 	zbtn.addEventListener("click", function () { S.big = S.big === false; applyZoom(); save(); setTimeout(centre, 0); });
 	applyZoom();
+	$("hw-link").addEventListener("click", function () {
+		var o = {}; for (var k in S[S.tab]) if (k !== "touch") o[k] = S[S.tab][k];
+		var url = location.origin + "/home-wiring?r=" + S.r + "&tab=" + S.tab + "&s=" + btoa(JSON.stringify(o)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""), b = this;
+		function done(ok) { b.textContent = ok ? "\u2713 Link copied" : "Copy failed"; clearTimeout(b._t); b._t = setTimeout(function () { b.textContent = "\uD83D\uDD17 Link"; }, 1800); }
+		if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function () { done(true); }, function () { prompt("Copy this link:", url); }); else prompt("Copy this link:", url);
+	});
 	// Fill window / Full screen on the simulator card
 	var simCard = $("hw-sim");
 	(function panel() { if (window.MESPanel) window.MESPanel.add(simCard, { bar: simCard.querySelector(".hw-chead") }); else setTimeout(panel, 80); })();

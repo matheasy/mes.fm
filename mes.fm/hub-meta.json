@@ -168,7 +168,7 @@
 },
 "/bridge-builder":{
 "added":"2026-11-11",
-"updated":"2026-12-24",
+"updated":"2026-12-27",
 "type":"Simulation"
 },
 "/browser":{
@@ -613,7 +613,7 @@
 },
 "/home-wiring":{
 "added":"2026-11-30",
-"updated":"2026-11-30",
+"updated":"2026-12-27",
 "type":"Tool"
 },
 "/hookes-law-simulator":{

@@ -25,6 +25,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `bmicalculator.md`: BMI Calculator 2.0; BMI Calculator in 11 more languages; BMI chart; BMI Calculator for Kids and Teens; BMI formula page fit
 - `bowling.md`: MES Bowling; `lib.js`; `pins.js`; `calc.js`
 - `brick-builder.md`: MES Brick Builder
+- `bridge-builder.md`: My bridges, phone buttons
 - `browser-extensions.md`: MES browser extensions; Chrome Web Store; Dark Mode 1.1.0 / Read Aloud 1.5.x; Extensions tab on the browser-extension pages; Dark Mode 1.5.0; Text Size 1.1.0; Read Aloud 1.7.0; Read Aloud 1.9.0; Read Aloud 1.9.2; Read Aloud 1.9.5 + comments; Chrome Web Store slots
 - `building-tool-pages.md`: `build_tool_apps.py`; `build_tool_apps.py --apply` now runs the follow-ups itself; Rebuild follow-ups are now stable
 - `calculator.md`: Calculator; Calculator SI prefixes
@@ -98,7 +99,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `health-calculators.md`: BMR Calculator; Body Fat Calculator; Macro Calculator; Ideal Weight / Water Intake / TDEE; Heart Rate Zones / Waist-to-Hip / Running Pace / Protein Intake; Calories Burned / Sleep; Protein Intake: eating style; One-Rep Max / Body Surface Area / Pregnancy Calories; Health & everyday tools, 2026-10-14
 - `heart-simulator.md`: MES Heart Simulator
 - `hologram.md`: Hologram Simulator
-- `home-wiring.md`: Home Wiring Simulator
+- `home-wiring.md`: Home Wiring Simulator; Link to a setup, phone tabs
 - `hookes-law-simulator.md`: Hooke's Law & Springs Simulator
 - `hover-racer.md`: MES Hover Racer; Share my score on Hive
 - `how-a-car-works.md`: MES How a Car Works
