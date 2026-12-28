@@ -1,0 +1,1077 @@
+<!DOCTYPE html>    <html lang="en">
+<!-- MES Alternating Series Calculator -- mes.fm/alternating-series-calculator -->
+<!-- Added by HTTrack --><meta http-equiv="content-type" content="text/html;charset=UTF-8" /><!-- /Added by HTTrack -->
+<head>                    <link rel="icon" href="/alternating-series-calculator/img/logo.png?v=2" type="image/png" /><link rel="canonical" href="https://mes.fm/alternating-series-calculator" />                    <title>MES Alternating Series Calculator | Math Easy Solutions</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1">	<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" integrity="sha384-BVYiiSIFeK1dGmJRAkycuHAHRg32OmUcww7on3RYdg4Va+PmSTsz/K68vbdEjh4u" crossorigin="anonymous">
+        <style>html, body, div, span, applet, object, iframe, h1, h2, h3, h4, h5, h6, p, blockquote, pre, a, abbr, acronym, address, big, cite, code,del, dfn, em, img,
+ins, kbd, q, s, samp, small, strike, strong, sub, tt, var, u, i, center, dl, dt, dd, ol, ul, li, fieldset, form, label, legend, table, caption, tbody,
+tfoot, thead, tr, th, td, article, aside, canvas, details, embed, figure, figcaption, footer, header, hgroup, menu, nav, output, ruby, section, summary,
+time, mark, audio, video {margin:0;padding:0;border:0;font-size:100%;font-family:Helvetica,Arial,Optima,Sans Pro;vertical-align:baseline;color:#333333;}
+sup {margin:0;padding:0;border:0;font-size:100%;font-family:Helvetica,Arial,Optima,Sans Pro;vertical-align:super;color:black;}
+b {margin:0;padding:0;border:0;font-size:100%;font-family:Helvetica,Arial,Optima,Sans Pro;vertical-align:baseline;}
+/* HTML5 display-role reset for older browsers */
+article, aside, details, figcaption, figure, footer, header, hgroup, menu, nav, section {display:block;}
+body {background-color:#e2e2e2;line-height:1;}
+ol, ul {list-style:none;}
+blockquote, q {quotes:none;}
+blockquote:before, blockquote:after,
+q:before, q:after {content:'';content:none;}
+table {border-collapse:collapse;border-spacing:0;}
+a {text-decoration:none;}
+sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:center;padding:0.5em;background-color:#4338ca;color:white;}
+        .button {color:#4338ca;border:0.125em solid#4338ca;margin:0.7em 0;padding:0.5em 0.2em;text-align:center;-moz-user-select:none; -webkit-user-select:none; -ms-user-select:none; user-select:none; cursor:pointer;}
+        .button--subscribe {line-height:1.2;}
+        .button--share-calc {display: inline-block;padding-left: 1em;padding-right: 1em;margin-top: 0.5em;margin-bottom: 0.5em;}
+        .italic {font-style:italic;}
+        .bold {font-weight:700;}
+        .list {list-style-type:disc;}
+        .list__indent {line-height:1.2;margin-left:2em;margin-top:0.4em;margin-bottom:0.2em;font-size: 0.95em;}
+        .time {font-style:italic;font-weight:100;color:#939393;}
+        .small-text {font-size:0.9em;}
+        .big-text {font-size:1.1em;}
+        .link {color:#4338ca; font-weight:700;}
+        .link--dark {color: blue; font-weight: 700;}
+        .link--dark:hover {text-decoration: underline;}
+        .basic-table {margin:1em auto;}
+        .basic-table td, .basic-table th {border: 1px solid black; padding:0.5em 1em; text-align: center;}
+        .basic-table th {background-color: #ededed}
+        .basic-table--full {width:100%;}
+        .sponsored-ad {text-align:right;display:block;font-size:0.7em;margin-bottom:0.3em;font-style:italic;}
+        .box-border {border:0.1em solid#4338ca; padding:1em;margin-bottom: 1.2em;}
+        .selected {background-color:#4338ca;color:white;}
+        .right-arrow {font-size:2em;vertical-align:middle;margin:0 0.2em;display:inline-block;color:#4338ca;}
+        .share-calc-url {border: 2px solid black;font-size:0.9em;display:inline-block;width:15.5em;padding:0.45em 0.8em;font-weight:700;vertical-align:middle;color:#4338ca;background-color:#fdc010;}
+        .share-calc-url-container {margin-bottom: 0.5em;display: inline-block;}
+        .scissors-icon {vertical-align:middle;cursor: pointer;}
+        .hide {display:none;}
+        .crypto-container {background-color: #257bb6; padding: 10px; border-radius: 5px;}
+        .crypto-text {color: white; line-height: 1.4; padding: 5px;}.header2 {font-size:1.1em; margin-top:1.3em;margin-bottom:0.5em;}
+.header3 {font-size:1.0em; margin-top:1.0em;margin-bottom:0.3em;}
+.sentence {margin-top:0.5em; margin-bottom:0.5em;line-height:1.5}
+.sentence--indent {margin-left:1.5em;}
+
+.shadow {box-shadow:0.2em 0.2em 0.5em #999999;}
+.link:hover {color:#3730a3;text-decoration:underline; cursor:pointer;}
+
+.outer-container {width:68.25em;margin:0 auto;}
+.inner-container {padding:1em 2em 1em 2em;overflow:hidden;background-color:white;box-shadow:0 0 1em #BBBBBB;}
+.header {position:relative;margin-bottom: 0.7em;}
+.logo-image-container {display:table-cell;}
+.logo {display:block;}
+.logo-text-container {display:table-cell;vertical-align:middle;padding-left:1.5em;}
+.calculator-title-link {display: block;}
+.calculator-title {margin-bottom:0.3em;font-size:1.8em;}
+.tag-line {font-size:1.2em;}
+
+.social-container {position:absolute;right:0;top:0;}
+.social-container--bottom {position:absolute;right:0;bottom:0;}
+.social {display: table-cell;}
+.social__text {display:table-cell;font-size:1.2em;vertical-align:middle;padding-right:0.6em;font-style:italic;color:#4338ca;}.social__logo {float:left;}
+.social__logo:not(:last-child) {margin-right:0.5em;}
+.social__link {height:2em;width:2em;display:block;}
+.social__fb {background: url(https://mes.fm/main_img/social-sprites.png) 0 0;}
+.social__gplus {background: url(https://mes.fm/main_img/social-sprites.png) -2em 0;}
+.social__insta {background: url(https://mes.fm/main_img/social-sprites.png) -4em 0;}
+.social__pin {background: url(https://mes.fm/main_img/social-sprites.png) -6em 0;}
+.social__twitter {background: url(https://mes.fm/main_img/social-sprites.png) -8em 0;}
+.social__yt {background: url(https://mes.fm/main_img/social-sprites.png) -10em 0;}
+.social__patreon {background: url(https://mes.fm/main_img/social-sprites.png) -12em 0;}
+.social__steemit {background: url(https://mes.fm/main_img/social-sprites.png) -14em 0;}
+.social__hive {background: url(https://mes.fm/main_img/social-sprites.png) -16em 0;}
+.social__telegram {background: url(https://mes.fm/main_img/social-sprites.png) -18em 0;}
+
+.info-bar-container {display: table-cell;}
+.info-bar {display:inline-block;margin-left:-2em;padding-left:1.1em;overflow:hidden;}
+.info-bar__item {float:left;}
+.info-bar__item__text {display:block;text-align:center;padding:0.7em 1em 0.7em 1em;font-size:0.9em;color:white}
+.info-bar__logo-container {display: table-cell;vertical-align: middle;}
+.info-bar__logo {display: block; margin-left: 0.8em;}
+
+.outer-page-content {width:45.5em;display:inline-block;}
+.page-content {padding:1.2em 2.25em 0 0;}
+.color-box {width:1.2em;height:1.2em;display:inline-block;margin-right:0.5em;}
+.page-title {display:inline-block;font-size:1.5em;font-weight:400;margin-bottom:0.3em;}
+.page-description {line-height:1.3;}
+#main-content {margin:1.5em 0;position:relative;}
+
+.side-bar {width:18.75em;float:right;}
+.navbar-container {margin:2.1em 0.8em;}
+.navbar {margin-bottom:-1em;}
+.button--navbar {padding:0.7em 0.2em;font-size:1.2em;margin-bottom:0;color:#4338ca;border:0.125em solid#4338ca;}
+
+.navbar__item:hover {cursor:pointer;}
+.navbar__link  {display:block;color:white;padding:0.7em 1em 0.7em 1.4em;}
+.navbar__link--first {padding-top:0.8em;}
+.navbar__dropdown-item {color:#222222;}
+.navbar__dropdown-item:hover {text-decoration:underline;}
+.dropdown-symbol {margin-left:1em;color:white;}
+
+.latest-article {margin-top:1em;padding:0.5em;text-align:center;box-shadow:0 0 1em #BBBBBB;}
+.latest-article__tag:first-child {margin-bottom:0.5em;line-height:normal;}
+.latest-article__title:last-child {text-align:left;font-weight:700;}
+.latest-article__logo {vertical-align:bottom;margin-bottom:0.5em;}
+
+.footer {padding:2em;}
+.footer__item-container {display:table;width:100%;margin-bottom:1.6em;}
+.footer__item {display:table-cell;}
+.footer__item--extra-padding {padding-left:2.5em;}
+.footer__text {color:white;line-height:1.5;}
+.footer__text--title {display:inline-block;margin-bottom:1.6em;font-size:1.3em;font-style:italic;}
+.footer__text--extra-info {float:right;}
+.footer__text:not(.footer__text--copyright):hover {text-decoration:underline; cursor:pointer;}
+.footer__text--black {color:#000;}
+.footer__separator {color:white;}
+#copyright-year {color:white;}
+
+.active-tab {background-color:#fdc010;color: #222222;}
+.navbar__link:hover:not(.navbar__dropdown-item):not(.active-tab),.info-bar__item__text:hover:not(.active-tab) {background-color:#3730a3;}
+        .info-bar,.color-box,.navbar,.footer {background-color:#4338ca;}
+        .dropdown-symbol--dark {color:#4338ca;}
+        .button--active {background-color:#4338ca;color:white;}
+        .navbar__dropdown-container {color: #222222;background-color:#fdc010;}
+        .header2--top {margin-top: 0.5em;}
+        .basic-table td, .basic-table th {border: 1px solid black; padding:0.3em 0.5em; text-align: center;}
+        /* RESPONSIVE-FIX-INSERTED */
+@media (max-width: 768px) {
+  .outer-container { width: 100% !important; margin: 0 !important; }
+  .outer-page-content { width: 100% !important; display: block !important; }
+  .side-bar { width: 100% !important; float: none !important; }
+  .page-box { width: auto !important; display: block !important; margin: 0 auto 0.5em auto !important; }
+  img { max-width: 100% !important; height: auto !important; }
+  table { max-width: 100% !important; }
+
+  #info-bar > .info-bar__item:has(a[href$="index.html"]),
+  #info-bar > .info-bar__item:has(a[href*="donate"]),
+  #info-bar > .info-bar__item:has(a[href*="substack.com"]),
+  #info-bar > .info-bar__item:has(a[href*="mes.fm/links"]) { display: none !important; }
+}
+
+.inner-container { position: relative !important; }
+.header .social-container { display: none !important; }
+.side-bar { width: auto !important; float: none !important; }
+.navbar-container { margin: 0 !important; box-shadow: none !important; }
+.navbar__item--social { display: list-item; padding: 1em 1.6em 1em 1.4em; border-bottom: 1px solid rgba(255,255,255,0.25); }
+.navbar__item--social .social-container--navbar { position: static !important; display: flex; flex-wrap: wrap; align-items: center; gap: 0.6em; }
+.navbar__item--social .social__text { color: white; margin: 0; }
+.navbar__item--social .social { display: flex; flex-wrap: wrap; gap: 0.5em; margin: 0; padding: 0; }
+.navbar__item--social .info-bar__logo-container { display: block; margin-top: 0.4em; }
+#navbar-button {
+  position: absolute !important; top: 16px !important; right: 16px !important; z-index: 20;
+  width: 44px; height: 44px; padding: 0; margin: 0 !important;
+  background: transparent !important; border: none !important;
+  font-size: 0;
+}
+
+@media (max-width: 768px) {
+  .header { padding-right: 4em !important; box-sizing: border-box; }
+}
+#navbar-button::before {
+  content: ""; display: block; margin: 0 auto;
+  width: 26px; height: 4px; background: currentColor; border-radius: 1px;
+  box-shadow: 0 7px 0 currentColor, 0 -7px 0 currentColor;
+}
+#navbar { display: none; }
+#navbar.hide {
+  display: block !important; box-sizing: border-box;
+  position: absolute; top: 76px; right: 16px; z-index: 19;
+  width: 16em; max-width: 90vw; max-height: 75vh; overflow-y: auto;
+  scrollbar-gutter: stable;
+  box-shadow: 0 0.25em 1em rgba(0,0,0,0.3);
+  border-radius: 0.25em;
+}
+
+#navbar.hide { display: flex !important; flex-direction: column; }
+.navbar__item--social { order: 999; }
+.navbar__item--social .info-bar__logo-container { display: block !important; }
+
+.outer-container { width: auto !important; max-width: 50em; margin: 0 auto !important; }
+.outer-page-content { width: 100% !important; display: block !important; }
+.page-content { padding-right: 0 !important; }
+
+</style>	<style>
+	.hide {display:none;}
+	a,a:hover {text-decoration: none !important;color:white;}
+	a.active-tab:hover {color:#222222;}
+	.navbar {border:none;}
+
+	/* the tool itself (scoped to #main-content) */
+	/* shared widget kit for the calculator tool pages (build_tool_apps.py prepends this to each app's own CSS) */
+	.tu {margin:1em 0;--accent:#4338ca;--accent-dark:#3730a3;--tint:#eef0fe;}
+	.tu *, .tu *::before, .tu *::after {box-sizing:border-box;}
+	.tu a {color:var(--accent);text-decoration:underline !important;}
+	.tu a:hover {color:var(--accent-dark);}
+	.tu button, .tu input, .tu select {font:inherit;}
+	.tu h2 {font-size:1.05em;color:#1e2733;margin:1.4em 0 0.6em;padding-bottom:0.3em;border-bottom:2px solid #eef0fe;}
+	.tu h3 {font-size:0.98em;color:#1e2733;margin:1em 0 0.4em;}
+	.tu p {line-height:1.5;margin:0.5em 0;}
+	.tu-card {background:#fff;border:1px solid #dfe4ea;border-radius:0.55em;padding:1em 1.1em;}
+	.tu-card--tint {background:#eef0fe;border-color:#eef0fe;}
+	.tu-row {display:flex;flex-wrap:wrap;gap:0.9em 1.1em;align-items:flex-end;}
+	.tu-field {display:flex;flex-direction:column;gap:0.3em;flex:1 1 11em;min-width:0;}
+	.tu-field--sm {flex:0 1 8em;}
+	.tu-field > label, .tu-label {font-size:0.75em;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:#667;}
+	.tu-input, .tu-select {width:100%;font-size:1.05em;padding:0.55em 0.65em;border:1px solid #b9c1cc;border-radius:0.4em;background:#fff;color:#222;}
+	.tu-input:focus, .tu-select:focus {outline:none;border-color:var(--accent);box-shadow:0 0 0 2px #eef0fe;}
+	.tu-input--big {font-size:1.35em;padding:0.55em 0.7em;}
+	.tu-suffix {position:relative;}
+	.tu-suffix .tu-input {padding-right:3.2em;}
+	.tu-suffix span {position:absolute;right:0.7em;top:50%;transform:translateY(-50%);font-size:0.85em;color:#667085;pointer-events:none;}
+	.tu-btn {cursor:pointer;padding:0.5em 0.95em;border-radius:0.35em;border:0.125em solid var(--accent);background:#fff;color:var(--accent);font-size:0.9em;line-height:1.1;}
+	.tu-btn:hover {background:var(--accent);color:#fff;}
+	.tu-btn--primary {background:var(--accent);color:#fff;}
+	.tu a.tu-btn--primary, .tu a.tu-btn--primary:hover {color:#fff;}   /* a link styled as the main button: ".tu a" made it accent on accent */
+	body.dark-mode .tu a.tu-btn--primary, body.dark-mode .tu a.tu-btn--primary:hover {color:#0b1416;}
+	.tu-btn--primary:hover {background:var(--accent-dark);border-color:var(--accent-dark);}
+	.tu-btn--ghost {border-color:#c3c9d2;color:#555;}
+	.tu-btn--ghost:hover {background:#eef1f5;color:#222;border-color:#c3c9d2;}
+	.tu-seg {display:inline-flex;border:1px solid #b9c1cc;border-radius:0.4em;overflow:hidden;background:#fff;}
+	.tu-seg button {cursor:pointer;border:0;background:transparent;padding:0.55em 0.9em;color:#555;font-size:0.95em;border-right:1px solid #dfe4ea;}
+	.tu-seg button:last-child {border-right:0;}
+	.tu-seg button:hover {background:#f4f6f9;}
+	.tu-seg button[aria-pressed="true"] {background:var(--accent);color:#fff;}
+	.tu-chips {display:flex;flex-wrap:wrap;gap:0.4em;margin:0.6em 0 0;}
+	.tu-chip {cursor:pointer;font-size:0.82em;padding:0.35em 0.8em;border-radius:1.2em;border:1px solid #c3c9d2;background:#fff;color:#555;}
+	.tu-chip:hover {border-color:var(--accent);color:var(--accent);}
+	.tu-chip[aria-pressed="true"] {background:var(--accent);border-color:var(--accent);color:#fff;}
+	.tu-stats {display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:0.8em;margin:1em 0;}
+	.tu-stat {background:#fff;border:1px solid #dfe4ea;border-radius:0.55em;padding:0.8em 1em;}
+	.tu-stat--hero {background:#eef0fe;border-color:#eef0fe;}
+	.tu-stat__label {font-size:0.72em;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#667;}
+	.tu-stat__value {font-size:1.7em;font-weight:700;color:#1e2733;line-height:1.2;margin:0.15em 0;word-break:break-word;}
+	.tu-stat__sub {font-size:0.85em;color:#555d6b;line-height:1.35;}
+	.tu-pos {color:#1f7a3d !important;}
+	.tu-neg {color:#b3261e !important;}
+	.tu-table-wrap {overflow-x:auto;}
+	.tu-table {width:100%;border-collapse:collapse;font-size:0.95em;}
+	.tu-table th, .tu-table td {text-align:right;padding:0.5em 0.7em;border-bottom:1px solid #e3e7ec;color:#333;white-space:nowrap;}
+	.tu-table th:first-child, .tu-table td:first-child {text-align:left;}
+	.tu-table th {font-size:0.75em;text-transform:uppercase;letter-spacing:0.03em;color:#6a7280;background:#fff;}
+	.tu-table tr.is-active td {background:#eef0fe;font-weight:700;}
+	.tu-note {font-size:0.85em;color:#6a7280;line-height:1.45;}
+	.tu-toast {position:fixed;left:50%;bottom:2em;transform:translateX(-50%) translateY(0.5em);background:#1e2733;color:#fff;padding:0.6em 1.1em;border-radius:2em;font-size:0.9em;box-shadow:0 0.4em 1.2em rgba(0,0,0,0.25);opacity:0;pointer-events:none;transition:opacity 0.15s, transform 0.15s;z-index:60;}
+	.tu-toast--show {opacity:1;transform:translateX(-50%) translateY(0);}
+	.tu-seo {margin-top:2em;border-top:1px solid #e3e3e3;padding-top:1.2em;}
+	/* SEO-HEADINGS: headlines and questions stand out from the body text (also added to built pages by add_seo_heading_style.py) */
+	body .tu-seo {font-size:1.04em;line-height:1.65;}
+	body .tu-seo h2 {font-size:1.45em;font-weight:800;line-height:1.25;margin:0 0 0.6em;color:#1e2733;border-bottom:0;padding-bottom:0;}
+	body .tu-seo h3 {font-size:1.2em;font-weight:800;line-height:1.3;margin:1.6em 0 0.5em;padding:0.15em 0 0.15em 0.65em;border-left:5px solid var(--accent,#4a6fa5);color:#1e2733;}
+	body .tu-seo h4, body .tu-seo dt {font-size:1.08em;font-weight:700;font-style:normal;line-height:1.35;margin:1.3em 0 0.3em;color:#1e2733;}
+	body .tu-seo dd {margin:0 0 0.6em;} body .tu-seo p, body .tu-seo li, body .tu-seo dd {line-height:1.65;}
+	body.dark-mode .tu-seo h2, body.dark-mode .tu-seo h3, body.dark-mode .tu-seo h4, body.dark-mode .tu-seo dt {color:#f2f2f2;}
+	.tu sup, .tu sub {font-size:0.72em !important;line-height:0;vertical-align:baseline;position:relative;} .tu sup {top:-0.5em;} .tu sub {top:0.3em;}
+	.tu div[class$="-eq"] {overflow-y:hidden;}
+	.tu-seo ul {list-style:disc;margin:0.5em 0 0.5em 1.5em;line-height:1.5;}
+	.tu-svg-line {fill:none;stroke:#1e2733;stroke-width:2;}
+	.tu-svg-accent {fill:none;stroke:var(--accent);stroke-width:3;}
+	.tu-svg-fill {fill:var(--accent);}
+	.tu-svg-tint {fill:#eef0fe;}
+	.tu-svg-text {font-size:13px;fill:#333;}
+	.tu-svg-grid {stroke:#dfe4ea;stroke-width:1;fill:none;}
+	/* selected states: the derived dark theme would darken these, so restate them for dark mode */
+	/* the dark theme lightens --accent so it reads on dark; text on filled accent surfaces then has to be dark */
+	body.dark-mode .tu .tu-seg button[aria-pressed="true"], body.dark-mode .tu .tu-chip[aria-pressed="true"], body.dark-mode .tu .uc-cat[aria-selected="true"],
+	body.dark-mode .tu .tu-btn:hover, body.dark-mode .tu .tu-btn--primary, body.dark-mode .tu .tu-btn--primary:hover {background:var(--accent);border-color:var(--accent);color:#0b1416;}
+	body.dark-mode .tu .tu-btn--ghost:hover {background:#2e2e2e;border-color:#666;color:#eee;}
+	body.dark-mode .tu .uc-cat[aria-selected="true"] span {color:#0b1416;}
+	body.dark-mode .tu .tu-svg-tint {fill:rgba(255,255,255,0.09);}
+	body.dark-mode .tu .gm-card[aria-pressed="true"] {border-color:var(--accent);background:rgba(255,255,255,0.08);}
+	/* dark mode: the tool's accent lightened (same hue) so links, outlines and the text on filled buttons keep their contrast on the dark page */
+	body.dark-mode .tu {--accent:#9791e2 !important;--accent-dark:#9791e2 !important;}
+	@media (max-width:600px) {
+		.tu-stat__value {font-size:1.45em;}
+		.tu-field--sm {flex:1 1 7em;}
+	}
+	@media print {
+		.tu-btn, .tu-chips, .tu-seg {display:none !important;}
+	}
+
+/* row layout options on the grade / GPA / weighted-average calculators (names on-off, table layout) */
+.tu .rw-bar {display:flex;gap:0.4em;flex-wrap:wrap;margin:0.5em 0 0.1em;}
+.tu .gc-n {display:none;}
+.tu [data-names="0"] .rw-name {display:none !important;}
+.tu [data-names="0"] .rw-num, .tu [data-table="1"] .rw-num {display:block !important;flex:0 0 1.7em;text-align:right;color:#8a93a0;font-size:0.85em;padding-bottom:0.7em;}
+.tu [data-table="1"] .rw-head, .tu [data-table="1"] .rw-row {display:grid !important;grid-template-columns:var(--rw-cols);gap:0.3em;align-items:center;}
+.tu [data-table="1"] .rw-head {font-size:0.68em;font-weight:700;text-transform:uppercase;letter-spacing:0.03em;color:#667;padding:0.4em 0 0.2em;border-bottom:2px solid #d5dae1;} .tu [data-table="1"] .rw-head span {text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .tu [data-table="1"] .rw-head span:first-child {text-align:right;}
+.tu [data-table="1"] .rw-row {padding:0.22em 0;border-bottom:1px solid #eceff3;}
+.tu [data-table="1"] .rw-row > * {order:0 !important;flex:none !important;margin:0 !important;min-width:0 !important;width:auto !important;}
+.tu [data-table="1"] .rw-row .rw-num {padding:0;}
+.tu [data-table="1"] .rw-f label {display:none;}
+.tu [data-table="1"] .rw-row .tu-input, .tu [data-table="1"] .rw-row .tu-select {padding:0.35em 0.2em;width:100%;min-width:0;text-align:center;}
+.tu [data-table="1"] .rw-row .rw-name .tu-input {text-align:left;padding-left:0.4em;}
+.tu [data-table="1"] .rw-del {padding:0.25em 0 !important;font-size:0.95em !important;}
+.tu [data-table="1"] .rw-pts {padding:0 !important;font-size:0.78em;text-align:center;}
+body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-mode .tu [data-table="1"] .rw-row {border-bottom-color:#333;}
+/* equation boxes typeset by main_js/mes-math.js (MathJax) */
+.tu [class$="-eq__f"].mes-tex {font-family:inherit;white-space:normal;display:inline-block;vertical-align:middle;max-width:100%;overflow-x:auto;overflow-y:hidden;}
+.tu [class$="-eq"] mjx-container {margin:0.15em 0 !important;}
+.tu [class$="-eq"] > div {margin:0.25em 0;}
+.tu [class$="-eq__n"] {vertical-align:middle;}
+
+	/* shared by the three CAS pages (cas-calculator, derivative-calculator, integral-calculator); inlined by build_tool_apps.py (css_extra) so
+	   add_tool_page_controls.py can derive its dark theme from it like the rest of the tool CSS */
+	.cs-expr {font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:0.01em;}
+	textarea.cs-expr {resize:vertical;min-height:3.2em;line-height:1.4;}
+	.cs-inrow {display:flex;align-items:center;gap:0.5em;}
+	.cs-inrow .tu-input {flex:1 1 auto;min-width:0;}
+	.cs-op {font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:1.25em;color:#1e2733;white-space:nowrap;}
+	.cs-chips {display:flex;flex-wrap:wrap;gap:0.35em;margin:0.55em 0 0.2em;}
+	.cs-chips button {cursor:pointer;min-width:2.4em;padding:0.35em 0.6em;border:1px solid #cfd5dd;border-radius:0.4em;background:#f5f6f9;color:#222;font-size:0.95em;line-height:1.1;}
+	.cs-chips button:hover {border-color:var(--accent);color:var(--accent);background:#fff;}
+	.cs-preview {min-height:2.6em;margin:0.5em 0 0.2em;padding:0.4em 0.7em;border-radius:0.4em;background:#f7f8fa;border:1px dashed #d5dae1;color:#1e2733;overflow-x:auto;}
+	.cs-preview .cs-math {margin:0.1em 0;}
+	.cs-preview.is-dim, .cs-preview.is-echo {color:#6a7280;font-size:0.92em;display:flex;align-items:center;gap:0.5em;flex-wrap:wrap;}
+	.cs-preview.is-err {color:#b3261e;font-size:0.92em;border-color:#f0c4c0;background:#fdf3f2;}
+	.cs-preview__lbl {font-size:0.72em;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#8a93a0;display:block;}
+	.cs-preview code {background:transparent;padding:0;font-size:1em;color:#333;word-break:break-all;}
+	.cs-opts {margin-top:0.8em;}
+	.cs-actions {margin-top:0.9em;align-items:center;gap:0.6em;}
+	.cs-actions .tu-btn--primary {font-size:1.02em;padding:0.6em 1.4em;font-weight:700;}
+	.cs-actions .tu-btn[disabled] {opacity:0.55;cursor:progress;}
+	.cs-status {margin-top:0.8em;padding:0.6em 0.8em;border-radius:0.45em;background:#eef0fe;color:#1e2733;font-size:0.92em;}
+	.cs-status[hidden] {display:none;}
+	.cs-status__row {display:flex;align-items:center;gap:0.6em;flex-wrap:wrap;}
+	.cs-status__msg {flex:1 1 12em;}
+	.cs-status .cs-cancel {padding:0.3em 0.8em;font-size:0.85em;background:#fff;}
+	.cs-status .cs-cancel[hidden] {display:none;}
+	.cs-bar {display:none;height:5px;border-radius:3px;background:rgba(0,0,0,0.08);margin-top:0.5em;overflow:hidden;}
+	.cs-status.has-bar .cs-bar {display:block;}
+	.cs-bar span {display:block;height:100%;width:0;background:var(--accent);transition:width 0.4s;}
+	.cs-spin {width:1em;height:1em;border-radius:50%;border:2px solid rgba(0,0,0,0.15);border-top-color:var(--accent);animation:cs-spin 0.8s linear infinite;flex:0 0 auto;}
+	@keyframes cs-spin {to {transform:rotate(360deg);}}
+	.cs-out {margin-top:1em;}
+	.cs-out[hidden] {display:none;}
+	.cs-error {padding:0.8em 1em;border-radius:0.5em;background:#fdf3f2;border:1px solid #f0c4c0;color:#8c1d16;line-height:1.45;}
+	.cs-result {background:#eef0fe;border:1px solid #eef0fe;border-radius:0.55em;padding:0.9em 1.1em;}
+	.cs-result .cs-math {font-size:1.12em;}
+	.cs-result__label, .cs-sec__label {font-size:0.72em;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#667;margin-bottom:0.2em;}
+	.cs-math {overflow-x:auto;overflow-y:hidden;padding:0.1em 0;max-width:100%;}
+	.cs-math--l {padding:0.25em 0;font-size:1.08em;}
+	.cs-sols li .cs-math--l {padding:0.1em 0;}
+	.cs-nomj .cs-math {font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.9em;white-space:pre-wrap;word-break:break-all;}
+	.cs-btns {display:flex;flex-wrap:wrap;gap:0.45em;margin-top:0.6em;}
+	.cs-btns .tu-btn {padding:0.35em 0.8em;font-size:0.85em;background:#fff;}
+	.cs-badge {display:inline-block;font-size:0.78em;font-weight:700;padding:0.15em 0.6em;border-radius:1em;background:#e3f3e6;color:#1f6b33;margin:0.4em 0.4em 0 0;}
+	.cs-badge--warn {background:#fff4dd;color:#8a5300;}
+	.cs-badge--info {background:#e8ecf1;color:#334155;}
+	.cs-sec {margin-top:1em;}
+	.cs-kv {display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:0.6em;margin-top:0.8em;}
+	.cs-kv > div {background:#fff;border:1px solid #dfe4ea;border-radius:0.5em;padding:0.6em 0.8em;min-width:0;}
+	.cs-steps-card {margin-top:1em;}
+	.cs-steps-card > summary {cursor:pointer;font-weight:700;color:var(--accent);padding:0.2em 0;font-size:1.02em;}
+	.cs-steps {list-style:none;counter-reset:cs;margin:0.6em 0 0;padding:0;}
+	.cs-steps > .cs-step {counter-increment:cs;position:relative;padding:0.55em 0 0.55em 2.3em;border-top:1px solid #e8ebef;}
+	.cs-steps > .cs-step::before {content:counter(cs);position:absolute;left:0.1em;top:0.6em;width:1.6em;height:1.6em;border-radius:50%;background:#eef0fe;color:var(--accent-dark);font-weight:700;font-size:0.82em;display:flex;align-items:center;justify-content:center;}
+	.cs-steps--sub {margin:0.4em 0 0 0.2em;border-left:3px solid #eef0fe;padding-left:0.4em;}
+	.cs-steps--sub > .cs-step {padding-left:2em;border-top:0;}
+	.cs-steps--sub > .cs-step::before {content:counter(cs, lower-alpha);background:transparent;border:1px solid #cfd5dd;color:#667;}
+	.cs-step__h {font-weight:700;color:#1e2733;}
+	.cs-step__t {margin:0.2em 0 0.1em;color:#444;font-size:0.95em;}
+	.cs-step .cs-math {font-size:0.97em;}
+	.cs-sols {list-style:none;margin:0.4em 0 0;padding:0;display:grid;gap:0.45em;}
+	.cs-sols li {background:#fff;border:1px solid #dfe4ea;border-radius:0.5em;padding:0.45em 0.8em;display:flex;flex-wrap:wrap;align-items:center;gap:0.2em 1.2em;}
+	.cs-sols li .cs-math {flex:0 1 auto;}
+	.cs-sols .cs-dec {color:#444;font-variant-numeric:tabular-nums;font-size:0.95em;}
+	.cs-sols .cs-deg {color:#6a7280;font-size:0.9em;}
+	.cs-pending {font-size:0.88em;color:#6a7280;margin-top:0.6em;display:flex;align-items:center;gap:0.5em;}
+	.cs-plotwrap {margin-top:1em;background:#fff;border:1px solid #dfe4ea;border-radius:0.55em;padding:0.5em;}
+	.cs-plot {display:block;width:100%;height:260px;}
+	.cs-legend {display:flex;flex-wrap:wrap;gap:0.4em 1.2em;font-size:0.85em;color:#555;padding:0.3em 0.3em 0;align-items:center;}
+	.cs-legend i {display:inline-block;width:1.4em;height:3px;border-radius:2px;vertical-align:middle;margin-right:0.35em;background:#1e2733;}
+	.cs-legend i.cs-l2 {background:var(--accent);}
+	.cs-legend i.cs-l3 {height:0.8em;width:0.8em;border-radius:50%;background:var(--accent);}
+	.cs-legend i.cs-l4 {height:0.8em;background:#eef0fe;border:1px solid var(--accent);}
+	.cs-legend a {margin-left:auto;}
+	.cs-hist {list-style:none;margin:0.5em 0 0;padding:0;max-height:16em;overflow-y:auto;}
+	.cs-hist li {display:flex;gap:1em;justify-content:space-between;padding:0.45em 0.2em;border-bottom:1px solid #e8ebef;cursor:pointer;font-size:0.93em;}
+	.cs-hist li:hover {background:#eef0fe;}
+	.cs-hist .cs-h-q {color:#334;font-family:ui-monospace,Menlo,Consolas,monospace;word-break:break-all;}
+	.cs-hist .cs-h-r {color:#6a7280;text-align:right;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+	.cs-tabs {display:flex;flex-wrap:wrap;margin-bottom:0.8em;}
+	.cs-tabs button {flex:1 1 auto;}
+	.cs-mode[hidden], .cs-only[hidden] {display:none !important;}
+	.cs-links {display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:0.6em;margin:0.6em 0 1em;}
+	.cs-link {display:block;padding:0.7em 0.9em;border:1px solid #dfe4ea;border-radius:0.5em;background:#fff;font-weight:700;text-decoration:none !important;}
+	.cs-link span {display:block;font-weight:400;font-size:0.85em;color:#6a7280;margin-top:0.15em;}
+	.cs-link:hover {border-color:var(--accent);background:#eef0fe;}
+	.tu code {background:#eef1f5;padding:0.05em 0.35em;border-radius:0.25em;font-size:0.92em;}
+	.tu-seo dl {margin:0.5em 0;}
+	.tu-seo dt {font-weight:700;margin-top:0.7em;color:#1e2733;}
+	.tu-seo dd {margin:0.2em 0 0 0;line-height:1.5;color:#333;}
+	.tu-seo dt {color:#1e2733;}
+	body.dark-mode .tu .tu-seo dd {color:#d6d6d6;}
+	body.dark-mode .tu .tu-seo dt {color:#ececec;}
+	/* dark: selected / filled states and the canvas card */
+	body.dark-mode .tu .cs-result {background:rgba(255,255,255,0.06);border-color:rgba(255,255,255,0.12);}
+	body.dark-mode .tu .cs-status {background:rgba(255,255,255,0.07);color:#e6e6e6;}
+	body.dark-mode .tu .cs-steps > .cs-step::before {background:rgba(255,255,255,0.1);color:var(--accent);}
+	body.dark-mode .tu .cs-steps--sub {border-left-color:rgba(255,255,255,0.14);}
+	body.dark-mode .tu .cs-plotwrap {background:#1b1d21;border-color:#3a3f47;}
+	body.dark-mode .tu .cs-badge {background:rgba(80,190,110,0.18);color:#8fdca4;}
+	body.dark-mode .tu .cs-badge--warn {background:rgba(255,180,60,0.16);color:#ffc977;}
+	body.dark-mode .tu .cs-badge--info {background:rgba(255,255,255,0.1);color:#cbd5e1;}
+	body.dark-mode .tu .cs-error {background:rgba(220,60,50,0.14);border-color:rgba(220,60,50,0.4);color:#ffb4ab;}
+	body.dark-mode .tu .cs-preview.is-err {background:rgba(220,60,50,0.12);border-color:rgba(220,60,50,0.35);color:#ffb4ab;}
+	body.dark-mode .tu .cs-spin {border-color:rgba(255,255,255,0.18);border-top-color:var(--accent);}
+	body.dark-mode .tu .cs-legend i {background:#e8ecf1;}
+	body.dark-mode .tu .cs-legend i.cs-l2, body.dark-mode .tu .cs-legend i.cs-l3 {background:var(--accent);}
+	body.dark-mode .tu .cs-legend i.cs-l4 {background:rgba(255,255,255,0.12);}
+	@media (max-width:600px) {
+		.cs-op {font-size:1.05em;}
+		.cs-chips button {min-width:2.2em;padding:0.4em 0.5em;}
+		.cs-tabs button {padding:0.5em 0.6em;font-size:0.85em;}
+		.cs-steps > .cs-step {padding-left:2em;}
+		.cs-steps--sub {margin-left:0;}
+		.cs-steps--sub > .cs-step {padding-left:1.7em;}
+		.cs-result {padding:0.7em 0.75em;}
+		.cs-hist .cs-h-r {display:none;}
+	}
+
+	#sr {--sr-grid:#e6e9ee;--sr-axis:#6b7683;--sr-text:#4b5563;--sr-line:#4338ca;--sr-up:#0f766e;--sr-down:#c2410c;--sr-sum:#b4236a;--sr-band:rgba(67,56,202,0.13);--sr-bg:#ffffff;--sr-ink:#1e2733;--sr-muted:#5b6472;--sr-edge:#dfe4ea;}
+	html body.dark-mode #sr.tu {--sr-grid:#33383f;--sr-axis:#98a2ae;--sr-text:#c3cbd4;--sr-line:#a5b4fc;--sr-up:#5eead4;--sr-down:#fdba74;--sr-sum:#f9a8d4;--sr-band:rgba(165,180,252,0.17);--sr-bg:#1b1d21;--sr-ink:#ececec;--sr-muted:#b5bdc8;--sr-edge:#3a3f47;}
+	#sr .sr-hint {margin:0.6em 0 0;padding:0.55em 0.8em;border-radius:0.45em;background:#fff4dd;color:#6b4200;font-size:0.92em;line-height:1.5;}
+	#sr .sr-hint[hidden], #sr .tu-card[hidden], #sr [hidden] {display:none !important;}
+	#sr .sr-hint div {color:inherit;}
+	#sr .sr-hint .tu-chip {margin:0.2em 0;}
+	#sr .sr-hint--err {background:#fdf3f2;color:#8c1d16;}
+	#sr .sr-row {margin-top:0.8em;}
+	#sr .sr-acts {display:flex;flex-wrap:wrap;gap:0.45em;margin-top:0.9em;}
+	#sr .tu-card {margin-top:1em;}
+	#sr .sr-h {margin:0;border:0;padding:0;font-size:1.12em;font-weight:800;color:var(--sr-ink);}
+	#sr.sr-stale .sr-hero, #sr.sr-stale .sr-res {opacity:0.45;}
+	#sr .sr-hero {display:grid;grid-template-columns:auto minmax(0,1fr);gap:0.2em 1em;align-items:center;border-width:2px;}
+	#sr .sr-icon {width:2.1em;height:2.1em;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.35em;font-weight:800;color:#fff;background:#6b7683;}
+	#sr .sr-verdict {font-size:1.6em;font-weight:800;line-height:1.2;color:var(--sr-ink);}
+	#sr .sr-eq {grid-column:1 / -1;overflow-x:auto;overflow-y:hidden;color:var(--sr-ink);font-size:1.12em;min-height:4.6em;}
+	#sr .sr-sum {grid-column:1 / -1;font-size:1.12em;color:var(--sr-ink);overflow-wrap:anywhere;} #sr .sr-sum b {color:var(--sr-ink);}
+	#sr .sr-short, #sr .sr-note {grid-column:1 / -1;margin:0.15em 0;color:var(--sr-ink);}
+	#sr .sr-note {font-size:0.92em;color:var(--sr-muted);}
+	#sr .sr-abs {background:#e9f7ee;border-color:#7cc596;} #sr .sr-abs .sr-icon {background:#1f7a3d;}
+	#sr .sr-cond {background:#fff6e0;border-color:#e6b450;} #sr .sr-cond .sr-icon {background:#9a5b00;}
+	#sr .sr-div {background:#fdeeec;border-color:#e59a92;} #sr .sr-div .sr-icon {background:#b3261e;}
+	#sr .sr-none {background:#eef1f5;border-color:#b9c1cc;}
+	html body.dark-mode #sr .sr-abs {background:#16301f;border-color:#2f7a4b;} html body.dark-mode #sr .sr-cond {background:#352a12;border-color:#8f6a1e;} html body.dark-mode #sr .sr-div {background:#3a1d1a;border-color:#9a4339;} html body.dark-mode #sr .sr-none {background:#262a30;border-color:#4a525d;}
+	html body.dark-mode #sr .sr-icon {color:#fff;}
+	html body.dark-mode #sr .sr-hint {background:#352a12;color:#ffd48a;} html body.dark-mode #sr .sr-hint--err {background:#3a1d1a;color:#ffb4ab;}
+	#sr .sr-chead {display:flex;flex-wrap:wrap;gap:0.5em 0.8em;align-items:center;justify-content:space-between;margin-bottom:0.7em;}
+	#sr .sr-cv {display:block;width:100%;height:300px;touch-action:pan-y;cursor:ew-resize;background:var(--sr-bg);border:1px solid var(--sr-edge);border-radius:0.5em;}
+	#sr .mes-pfill .sr-cv {flex:1 1 auto;height:auto;min-height:150px;}
+	#sr .sr-cv:focus-visible {outline:3px solid var(--accent);outline-offset:2px;}
+	#sr .sr-ctl {display:flex;flex-wrap:wrap;gap:0.5em;align-items:center;margin-top:0.7em;}
+	#sr .sr-ctl input[type=range] {flex:1 1 9em;min-width:0;accent-color:var(--accent);height:2em;}
+	#sr .sr-ctl .tu-btn {min-height:2.6em;} #sr .sr-ctl .tu-select {width:auto;flex:0 0 auto;font-size:0.92em;}
+	#sr .sr-read {display:grid;grid-template-columns:repeat(auto-fit,minmax(7.4em,1fr));gap:0.5em;margin-top:0.7em;}
+	#sr .sr-read div {border:1px solid var(--sr-edge);border-radius:0.45em;padding:0.4em 0.65em;min-width:0;} #sr .sr-read span {display:block;line-height:1.5;font-size:0.76em;color:var(--sr-muted);} #sr .sr-read b {font-variant-numeric:tabular-nums;color:var(--sr-ink);overflow-wrap:anywhere;}
+	#sr .sr-key {display:flex;flex-wrap:wrap;gap:0.3em 1.1em;margin-top:0.55em;font-size:0.85em;} #sr .sr-key span {color:var(--sr-muted);display:inline-flex;align-items:center;gap:0.4em;}
+	#sr .sr-key i {width:1.3em;height:0.5em;border-radius:0.2em;display:inline-block;} #sr .sr-k-line {background:var(--sr-line);} #sr .sr-k-up {background:var(--sr-up);} #sr .sr-k-dn {background:var(--sr-down);} #sr .sr-k-sum {background:var(--sr-sum);} #sr .sr-k-band {background:var(--sr-band);border:1px solid var(--sr-line);height:0.8em !important;}
+	#sr .sr-cap {margin:0.5em 0 0;font-size:0.93em;color:var(--sr-ink);}
+	#sr .sr-tests {list-style:none;margin:0.6em 0 0;padding:0;} #sr .sr-t {display:grid;grid-template-columns:6.6em minmax(0,1fr) auto;gap:0.7em;align-items:center;padding:0.6em 0.3em;border-top:1px solid var(--sr-edge);line-height:1.4;}
+	#sr .sr-t__m, #sr .sr-t__m span, #sr .sr-t__m b {color:var(--sr-ink);} #sr .sr-t__m span:not(.sr-t__u) {color:var(--sr-muted);font-size:0.93em;}
+	#sr .sr-t__s {font-size:0.76em;font-weight:700;text-align:center;border-radius:1em;padding:0.3em 0.4em;background:#eceff3;color:#4b5563;}
+	#sr .sr-t--yes .sr-t__s {background:#1f7a3d;color:#fff;} #sr .sr-t--used {background:#f3f4fd;border-radius:0.4em;} #sr .sr-t__u {font-size:0.74em;font-weight:700;padding:0.1em 0.55em;border-radius:1em;background:#4338ca;color:#fff !important;white-space:nowrap;}
+	html body.dark-mode #sr .sr-t__s {background:#33383f;color:#c9d0d8;} html body.dark-mode #sr .sr-t--yes .sr-t__s {background:#2c8a50;color:#fff;} html body.dark-mode #sr .sr-t--used {background:#25283a;} html body.dark-mode #sr .sr-t__u {background:#a5b4fc;color:#14162a !important;}
+	#sr .sr-eps {display:flex;flex-wrap:wrap;gap:0.45em;align-items:center;margin:0.6em 0;} #sr .sr-eps .tu-input {width:8em;} #sr .sr-eps .tu-chip {min-height:2.6em;} #sr .sr-acc-out p, #sr .sr-acc-out b {color:var(--sr-ink);}
+	#sr .tu-table small {color:var(--sr-muted);font-size:0.85em;}
+	#sr .sr-lessons {display:grid;grid-template-columns:repeat(auto-fill,minmax(14em,1fr));gap:0.6em;margin:0.8em 0;}
+	#sr .cs-link {color:var(--accent-dark);}
+	#sr .cs-steps .cs-math {color:var(--sr-ink);} #sr mjx-container {color:inherit;}
+	#sr .sr-tw {overflow-x:auto;} #sr .sr-guide td, #sr .sr-guide th {white-space:normal;text-align:left;vertical-align:top;}
+	@media (max-width:600px) {
+		#sr .sr-verdict {font-size:1.3em;} #sr .sr-icon {font-size:1.1em;} #sr .sr-cv {height:250px;} #sr .sr-t {grid-template-columns:5.6em minmax(0,1fr);} #sr .sr-t a {grid-column:2;padding:0.3em 0;}
+		#sr .sr-ctl input[type=range] {order:9;flex:1 1 100%;height:2.6em;} #sr .sr-ctl .tu-select {flex:1 1 6em;min-height:2.8em;}
+		#sr .cs-chips button {min-height:2.7em;min-width:2.7em;} #sr .sr-chead .tu-seg {width:100%;} #sr .sr-chead .tu-seg button {flex:1 1 auto;padding:0.7em 0.4em;} #sr .sr-acts .tu-btn {flex:1 1 auto;min-height:2.8em;} #sr .tu-chip {min-height:2.6em;}
+	}
+	#sr sub {font-size:0.75em;line-height:0;vertical-align:-0.25em;color:inherit;background:none;}
+
+
+	@media print {
+		.header, .info-bar-container, .side-bar, #footer, #comments-button, #comments-box, .color-box { display:none !important; }
+		.outer-container, .inner-container, .outer-page-content, .page-content { width:auto !important; box-shadow:none !important; padding:0 !important; margin:0 !important; }
+	}
+	/* Mobile layout: stack header/nav/footer, full-width calculator inputs */
+	@media (max-width: 600px) {
+		.inner-container { padding: 1em 0.75em; }
+
+		.header { display: flex; flex-wrap: wrap; align-items: center; }
+		.logo-image-container { flex: 0 0 auto; }
+		.logo-text-container { display: block; flex: 1 1 0; min-width: 0; padding-left: 0.75em; vertical-align: initial; }
+		.calculator-title { font-size: 1.3em; }
+		.tag-line { font-size: 1em; }
+		.social-container, .social-container--bottom { position: static; flex: 0 0 100%; margin-top: 0.5em; }
+		.social-container { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5em; }
+		.social-container .social__text { margin: 0; font-size: 0.9em; }
+		.social { display: flex; gap: 0.4em; }
+		.social-container .info-bar__logo-container { margin-left: auto; }
+		#mes-logo { width: 110px; height: auto; }
+
+		.info-bar-container { display: block; width: 100%; }
+		.info-bar { display: flex; flex-wrap: wrap; margin-left: 0; padding-left: 0; width: 100%; }
+		.info-bar__item { float: none; flex: 1 1 33%; min-width: 0; }
+		.info-bar__item__text { padding: 0.5em 0.2em; font-size: 0.75em; text-align: center; white-space: normal; line-height: 1.2; }
+		.navbar-container { margin: 1em 0; width: 100%; box-sizing: border-box; }
+		.button--navbar { box-sizing: border-box; width: 100%; }
+		.navbar { width: 100%; }
+		.navbar__link { box-sizing: border-box; }
+
+		.page-content { padding: 1.2em 0 0 0; }
+
+		.footer { padding: 1.25em 0.75em; }
+		.footer__item-container { display: block; }
+		.footer__item { display: block; margin-bottom: 0.75em; }
+		.footer__item--extra-padding { padding-left: 0; }
+		.footer__text--extra-info { float: none; display: block; margin-top: 0.5em; }
+	}
+/* Floating compact header bar: once the full header + nav scroll out of
+   view, a slim fixed bar (small logo, title, as many nav links as fit)
+   slides in, and the hamburger is pinned into its right end. Toggled by
+   the compact-nav script below. Ported from mes.fm/math's version (see
+   its build.mjs) -- display-controls.js pins the A-/A+/moon buttons into its right end.
+
+   Hidden by default via the inline style="display:none" on the element
+   itself (not just this stylesheet's "display: none" below) -- some
+   browser extensions strip or neutralize cosmetic-looking CSS for
+   elements named "sticky-*"/"*-bar" (a common ad/cookie-bar filter
+   pattern), which left an earlier version's raw unstyled markup visible
+   above the real header on mes.fm/math. The inline attribute is a
+   fallback the JS clears itself, independent of this stylesheet
+   surviving intact. */
+#compact-nav {
+  position: fixed; top: 0; left: 0; right: 0; height: 52px; z-index: 15;
+  display: none; align-items: center; gap: 12px;
+  padding: 0 80px 0 12px; box-sizing: border-box;
+  background: #ffffff; border-bottom: 3px solid #4338ca;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+  transform: translateY(-110%); transition: transform 0.2s ease;
+}
+#compact-nav.is-visible { display: flex; }
+body.is-stuck #compact-nav { transform: none; }
+#compact-nav .compact-nav-logo { display: block; width: 32px; height: 32px; border-radius: 6px; flex: 0 0 auto; }
+#compact-nav .compact-nav-title {
+  flex: 0 1 auto; min-width: 0; font-weight: 700; font-size: 1.05em; color: #1a1a1a;
+  text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#compact-nav .compact-nav-links { display: flex; flex: 1 1 0; min-width: 0; overflow: hidden; margin: 0 0 0 8px; padding: 0; list-style: none; }
+#compact-nav .compact-nav-links li { flex: 0 0 auto; }
+#compact-nav .compact-nav-links a { display: block; padding: 0 10px; line-height: 52px; font-size: 0.9em; color: #4338ca; text-decoration: none; white-space: nowrap; }
+#compact-nav .compact-nav-links a:hover { background: rgba(67,56,202,0.12); }
+body.is-stuck #navbar-button { position: fixed !important; top: 4px !important; right: 8px !important; display: flex; align-items: center; }
+body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
+@media (max-width: 700px) {
+  #compact-nav .compact-nav-title { display: none; }
+  #compact-nav .compact-nav-logo { width: 36px; height: 36px; }
+}
+@media (max-width: 480px) {
+  #compact-nav { padding-right: 70px; gap: 8px; }
+}
+
+	/* TOOL-DARK:START -- generated by add_tool_page_controls.py, do not edit */
+	body.dark-mode .page-content :where(div,span,p,li,ul,ol,h1,h2,h3,h4,h5,h6,td,th,label,summary,small,strong,b,em,i,code,pre,legend,figcaption,dl,dt,dd,blockquote,caption,cite,button,input,select,textarea){color:#d8d8d8}
+	body.dark-mode .page-content :where(sub,sup){color:inherit}
+	body.dark-mode .page-content :where([aria-pressed="true"],[aria-selected="true"],.tu-btn--primary) :where(small,span,b,strong){color:inherit}
+	body.dark-mode .page-content code{background-color:#33363d;color:#f0a8bd}
+	body.dark-mode .page-content .btn-default{background-color:#2e2e2e;background-image:none;color:#ddd;border-color:#555}
+	body.dark-mode .tu{--accent:#483ecc;--accent-dark:#4a42c7}
+	body.dark-mode .tu h2{color:#d1d6dc;border-bottom:2px solid #040b41}
+	body.dark-mode .tu h3{color:#d1d6dc}
+	body.dark-mode .tu-card{background:#1a1a1a;border:1px solid #28323e}
+	body.dark-mode .tu-card--tint{background:#0f1224;border-color:#040b41}
+	body.dark-mode .tu-field > label,body.dark-mode .tu-label{color:#9a9aa2}
+	body.dark-mode .tu-input,body.dark-mode .tu-select{border:1px solid #404a58;background:#1a1a1a;color:#dddddd}
+	body.dark-mode .tu-suffix span{color:#989ca4}
+	body.dark-mode .tu-btn{background:#1a1a1a}
+	body.dark-mode .tu-btn--ghost{border-color:#3a424d;color:#aaaaaa}
+	body.dark-mode .tu-btn--ghost:hover{background:#191c20;color:#dddddd;border-color:#3a424d}
+	body.dark-mode .tu-seg{border:1px solid #404a58;background:#1a1a1a}
+	body.dark-mode .tu-seg button{color:#aaaaaa;border-right:1px solid #28323e}
+	body.dark-mode .tu-seg button:hover{background:#16191d}
+	body.dark-mode .tu-chip{border:1px solid #3a424d;background:#1a1a1a;color:#aaaaaa}
+	body.dark-mode .tu-stat{background:#1a1a1a;border:1px solid #28323e}
+	body.dark-mode .tu-stat--hero{background:#0f1224;border-color:#040b41}
+	body.dark-mode .tu-stat__label{color:#9a9aa2}
+	body.dark-mode .tu-stat__value{color:#d1d6dc}
+	body.dark-mode .tu-stat__sub{color:#9a9ea4}
+	body.dark-mode .tu-pos{color:#7dde9d !important}
+	body.dark-mode .tu-neg{color:#e87973 !important}
+	body.dark-mode .tu-table th,body.dark-mode .tu-table td{border-bottom:1px solid #29323d;color:#cccccc}
+	body.dark-mode .tu-table th{color:#9a9da3;background:#1a1a1a}
+	body.dark-mode .tu-table tr.is-active td{background:#0f1224}
+	body.dark-mode .tu-note{color:#9a9da3}
+	body.dark-mode .tu-toast{background:#3c4f67}
+	body.dark-mode .tu-seo{border-top:1px solid #333333}
+	body.dark-mode .tu-svg-line{stroke:#394a60}
+	body.dark-mode .tu-svg-text{fill:#cccccc}
+	body.dark-mode .tu-svg-grid{stroke:#28323e}
+	body.dark-mode .tu [data-names="0"] .rw-num,body.dark-mode .tu [data-table="1"] .rw-num{color:#999da3}
+	body.dark-mode .tu [data-table="1"] .rw-head{color:#9a9aa2;border-bottom:2px solid #2b323c}
+	body.dark-mode .tu [data-table="1"] .rw-row{border-bottom:1px solid #27313f}
+	body.dark-mode .cs-op{color:#d1d6dc}
+	body.dark-mode .cs-chips button{border:1px solid #2f3742;background:#17181c;color:#dddddd}
+	body.dark-mode .cs-chips button:hover{background:#1a1a1a}
+	body.dark-mode .cs-preview{background:#17191c;border:1px dashed #2b323c;color:#d1d6dc}
+	body.dark-mode .cs-preview.is-dim,body.dark-mode .cs-preview.is-echo{color:#9a9da3}
+	body.dark-mode .cs-preview.is-err{color:#e87973;border-color:#681f19;background:#221311}
+	body.dark-mode .cs-preview__lbl{color:#999da3}
+	body.dark-mode .cs-preview code{color:#cccccc}
+	body.dark-mode .cs-status{background:#0f1224;color:#d1d6dc}
+	body.dark-mode .cs-status .cs-cancel{background:#1a1a1a}
+	body.dark-mode .cs-bar{background:rgba(82,82,82,0.08)}
+	body.dark-mode .cs-spin{border:2px solid rgba(76,76,76,0.15)}
+	body.dark-mode .cs-error{background:#221311;border:1px solid #681f19;color:#e97972}
+	body.dark-mode .cs-result{background:#0f1224;border:1px solid #040b41}
+	body.dark-mode .cs-result__label,body.dark-mode .cs-sec__label{color:#9a9aa2}
+	body.dark-mode .cs-btns .tu-btn{background:#1a1a1a}
+	body.dark-mode .cs-badge{background:#1d2a1f;color:#80da98}
+	body.dark-mode .cs-badge--warn{background:#2f2512;color:#ffbe5c}
+	body.dark-mode .cs-badge--info{background:#1e2125;color:#b3bac4}
+	body.dark-mode .cs-kv > div{background:#1a1a1a;border:1px solid #28323e}
+	body.dark-mode .cs-steps > .cs-step{border-top:1px solid #2a323c}
+	body.dark-mode .cs-steps > .cs-step::before{background:#0f1224}
+	body.dark-mode .cs-steps--sub{border-left:3px solid #040b41}
+	body.dark-mode .cs-steps--sub > .cs-step::before{border:1px solid #2f3742;color:#9a9aa2}
+	body.dark-mode .cs-step__h{color:#d1d6dc}
+	body.dark-mode .cs-step__t{color:#bbbbbb}
+	body.dark-mode .cs-sols li{background:#1a1a1a;border:1px solid #28323e}
+	body.dark-mode .cs-sols .cs-dec{color:#bbbbbb}
+	body.dark-mode .cs-sols .cs-deg{color:#9a9da3}
+	body.dark-mode .cs-pending{color:#9a9da3}
+	body.dark-mode .cs-plotwrap{background:#1a1a1a;border:1px solid #28323e}
+	body.dark-mode .cs-legend{color:#aaaaaa}
+	body.dark-mode .cs-legend i{background:#3c4f67}
+	body.dark-mode .cs-legend i.cs-l4{background:#0f1224}
+	body.dark-mode .cs-hist li{border-bottom:1px solid #2a323c}
+	body.dark-mode .cs-hist li:hover{background:#0f1224}
+	body.dark-mode .cs-hist .cs-h-q{color:#bfbfc8}
+	body.dark-mode .cs-hist .cs-h-r{color:#9a9da3}
+	body.dark-mode .cs-link{border:1px solid #28323e;background:#1a1a1a}
+	body.dark-mode .cs-link span{color:#9a9da3}
+	body.dark-mode .cs-link:hover{background:#0f1224}
+	body.dark-mode .tu code{background:#191c20}
+	body.dark-mode .tu-seo dt{color:#d1d6dc}
+	body.dark-mode .tu-seo dd{color:#cccccc}
+	body.dark-mode #sr{--sr-line:#483ecc;--sr-up:#26e3d5;--sr-down:#f15718;--sr-sum:#d73283;--sr-band:rgba(72,62,204,0.13)}
+	body.dark-mode #sr .sr-hint{background:#2f2512;color:#ffc05c}
+	body.dark-mode #sr .sr-hint--err{background:#221311;color:#e97972}
+	body.dark-mode #sr .sr-icon{background:#49515a}
+	body.dark-mode #sr .sr-abs{background:#18251c;border-color:#3f8d5b}
+	body.dark-mode #sr .sr-cond{background:#2d2511;border-color:#b38019}
+	body.dark-mode #sr .sr-div{background:#231310;border-color:#962f24}
+	body.dark-mode #sr .sr-none{background:#191c20;border-color:#404a58}
+	body.dark-mode #sr .sr-t__s{background:#1c1e22;color:#a2a7ae}
+	body.dark-mode #sr .sr-t--used{background:#111322}
+	/* TOOL-DARK:END */
+</style>
+        <meta property="fb:app_id" content="" />
+        <meta name="author" content="Math Easy Solutions Staff">
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://mes.fm/alternating-series-calculator" />            <meta property="og:title" content="MES Alternating Series Calculator | Math Easy Solutions" />        <meta property="og:image" content="https://mes.fm/alternating-series-calculator/img/logo-big.png" />
+        <meta property="og:description" content="Alternating series test with steps: absolute or conditional convergence, the sum, the error bound and how many terms you need, with a picture you can drag." />
+
+        <meta name="description" content="Alternating series test with steps: absolute or conditional convergence, the sum, the error bound and how many terms you need, with a picture you can drag.">            <meta name="twitter:card" content="summary">        <meta name="twitter:site" content="@MathEasySolns">
+        <meta name="twitter:title" content="MES Alternating Series Calculator">
+        <meta name="twitter:description" content="Alternating series test with steps: absolute or conditional convergence, the sum, the error bound and how many terms you need, with a picture you can drag.">
+        <meta name="twitter:image" content="https://mes.fm/alternating-series-calculator/img/logo-big.png">
+        <meta name="twitter:image:alt" content="MES Alternating Series Calculator">
+        <script type="application/ld+json">
+        {"@context": "https://schema.org", "@type": "WebApplication", "name": "MES Alternating Series Calculator", "url": "https://mes.fm/alternating-series-calculator", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Free alternating series calculator: runs the alternating series test step by step, tells absolute from conditional convergence, finds the sum, shows the error bound and how many terms you need, with a picture of the sum closing in hop by hop."}
+    </script>
+    <script type="application/ld+json">
+        {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is an alternating series?", "acceptedAnswer": {"@type": "Answer", "text": "A series whose terms take turns being positive and negative, usually written with (−1)ⁿ or (−1)ⁿ⁺¹ in front of a positive bₙ. cos(nπ) does the same job, because it is −1, +1, −1, +1 for n = 1, 2, 3, 4."}}, {"@type": "Question", "name": "What if the sizes rise at first?", "acceptedAnswer": {"@type": "Answer", "text": "That is fine. Only the long run counts. For n²/(n³+4) the second size is larger than the first, and from n = 2 on they fall. The calculator tells you where the falling starts. The error bound holds from there."}}, {"@type": "Question", "name": "Can the alternating series test show that a series diverges?", "acceptedAnswer": {"@type": "Answer", "text": "No. When one of its conditions fails it simply does not apply. Divergence is shown another way, most often because the terms do not go to 0."}}, {"@type": "Question", "name": "Is the alternating harmonic series convergent?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, conditionally. 1 − 1/2 + 1/3 − 1/4 + … = ln 2, about 0.6931, while 1 + 1/2 + 1/3 + 1/4 + … grows without end. More tools: Infinite Series Calculator for every kind of series · Σ calculator for a fixed number of terms · CAS Calculator · Integral Calculator · LaTeX Render"}}]}
+        </script><!-- Legacy Universal Analytics removed: every UA property stopped processing data in 2023; pageviews are tracked via main_js/track.js -->
+    <!-- ADSENSE-DEFERRED: load adsbygoogle.js (auto ads + consent) on the first
+     real interaction (scroll / pointer / key), or after a 15s idle fallback,
+     so its ad + consent JS (doubleclick ads ~100KB, Funding Choices ~70KB,
+     sodar, osd) never runs during the page-load / Lighthouse trace window. -->
+    <script>
+    (function () {
+      /* MES-ADFREE: paid ad-free on mes.fm/premium (localStorage mes-adfree = {user, until}): never load AdSense */
+      try { var af = JSON.parse(localStorage.getItem('mes-adfree') || 'null'); if (af && !af.off && +af.until > Date.now()) { document.documentElement.classList.add('mes-adfree'); return; } } catch (e) {}
+      var EVT = ['scroll', 'pointerdown', 'keydown', 'touchstart'];
+      var done = false;
+      function go() {
+        if (done) return;
+        done = true;
+        EVT.forEach(function (e) { removeEventListener(e, go); });
+        var s = document.createElement('script');
+        s.async = true;
+        s.crossOrigin = 'anonymous';
+        s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1461238060884369';
+        document.head.appendChild(s);
+      }
+      EVT.forEach(function (e) { addEventListener(e, go, { passive: true }); });
+      setTimeout(go, 15000);
+    })();
+    </script>
+    <script>
+/* autoads-header-gap-guard: guards two gaps against Google Auto ads (in-page ad blocks,
+   class `google-auto-placed`), plus Google's separate "annotation" text-ad
+   formats, which are a different Auto ads mechanism than the in-page blocks
+   above. 1) Logo header <-> nav bar: on desktop, any in-page ad caught here
+   is relocated to just below the whole header+nav+logo-badge complex
+   (before .outer-page-content) and allowed to show if it fills; on mobile
+   (max-width: 768px, this repo's existing responsive breakpoint) it is
+   hidden outright instead -- no ad shows below the nav bar on mobile at
+   all. 2) Comments toggle (#comments-button) <-> comments widget
+   (#comments-box): on every device, any in-page ad caught here is relocated
+   to just after the comments box and allowed to show if it fills.
+   3) Annotation/related-entry chips -- any element carrying the
+   `google-anno-skip` class, which covers every chip variant Google serves
+   (`google-anno-sc` pill/badge tooltips, `goog-rentry` related-entry
+   tooltips, `google-anno-sa-qtx` tooltip text) -- and 4) in-text link ads
+   (`<a class="google-anno">` wrapping a `<span class="google-anno-t">`
+   around an ordinary word, e.g. turning "Calculate" into a
+   double-underlined, clickable ad): both are only guarded inside #header,
+   #footer, the top .info-bar-container nav, or the .side-bar "Site
+   Navigation" widget -- chips are hidden outright there, and in-text links
+   are unwrapped back to plain text there, so the word stays readable
+   without the ad behavior. Elsewhere in the actual page content both are
+   left alone on purpose. Unlike the in-page ad blocks, Google serves many
+   of these chips/links per page load, so removing the guarded-zone ones
+   doesn't cost the page its one shot at an ad the way deleting the in-page
+   block did -- no relocate/poll needed, just hide/unwrap on sight.
+   In the first two cases Google's own placeholder-collapse doesn't reliably
+   fire once we've moved the node, so we poll it: if no real ad iframe shows
+   up within ~2s, we force the reserved space to 0 ourselves, so an unfilled
+   slot never leaves a blank gap. */
+(function () {
+    function isMobile() {
+        return window.matchMedia('(max-width: 768px)').matches;
+    }
+    function isBetween(before, after, el) {
+        if (!before || !after) return false;
+        return !!(before.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) &&
+               !!(after.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_PRECEDING);
+    }
+    function collapseIfUnfilled(node) {
+        var attempts = 0;
+        var poll = setInterval(function () {
+            attempts++;
+            if (!node.isConnected) {
+                clearInterval(poll);
+                return;
+            }
+            if (node.querySelector('iframe')) {
+                clearInterval(poll);
+                return;
+            }
+            if (attempts >= 10) {
+                node.style.setProperty('display', 'none', 'important');
+                clearInterval(poll);
+            }
+        }, 200);
+    }
+    function handleHeaderNavZone(node) {
+        var header = document.getElementById('header');
+        var nav = document.querySelector('.info-bar-container');
+        if (!isBetween(header, nav, node)) return false;
+        if (isMobile()) {
+            node.style.setProperty('display', 'none', 'important');
+            return true;
+        }
+        var target = document.querySelector('.outer-page-content');
+        if (target) {
+            target.before(node);
+        } else if (nav) {
+            nav.after(node);
+        }
+        collapseIfUnfilled(node);
+        return true;
+    }
+    function handleCommentsZone(node) {
+        var button = document.getElementById('comments-button');
+        var box = document.getElementById('comments-box');
+        if (!isBetween(button, box, node)) return false;
+        box.after(node);
+        collapseIfUnfilled(node);
+        return true;
+    }
+    function inAnnotationGuardedZone(el) {
+        return !!(el.closest('#header') || el.closest('#footer') || el.closest('.side-bar') || el.closest('.info-bar-container'));
+    }
+    function handleAnnotationChip(node) {
+        if (node.classList && node.classList.contains('google-anno-skip') && inAnnotationGuardedZone(node)) {
+            node.style.setProperty('display', 'none', 'important');
+            return true;
+        }
+        return false;
+    }
+    function handleInTextLinkAd(node) {
+        if (node.classList && node.classList.contains('google-anno') && node.parentNode && inAnnotationGuardedZone(node)) {
+            node.replaceWith(document.createTextNode(node.textContent));
+            return true;
+        }
+        return false;
+    }
+    function handle(node) {
+        if (node.nodeType !== 1) return;
+        if (node.classList && node.classList.contains('google-auto-placed')) {
+            if (handleHeaderNavZone(node)) return;
+            handleCommentsZone(node);
+            return;
+        }
+        if (handleAnnotationChip(node)) return;
+        if (handleInTextLinkAd(node)) return;
+        if (node.querySelectorAll) {
+            node.querySelectorAll('.google-auto-placed').forEach(function (n) {
+                if (handleHeaderNavZone(n)) return;
+                handleCommentsZone(n);
+            });
+            node.querySelectorAll('.google-anno-skip').forEach(function (n) {
+                handleAnnotationChip(n);
+            });
+            node.querySelectorAll('.google-anno').forEach(function (n) {
+                handleInTextLinkAd(n);
+            });
+        }
+    }
+    new MutationObserver(function (mutations) {
+        mutations.forEach(function (m) {
+            m.addedNodes.forEach(handle);
+        });
+    }).observe(document.documentElement, {childList: true, subtree: true});
+})();
+</script>
+    <!-- MES-ASIDE-HEAD --><link rel="stylesheet" href="/main_js/aside.css?v=2"><script>try{if(localStorage.getItem('asideSide')==='left')document.documentElement.classList.add('aside-left')}catch(e){}try{if(localStorage.getItem('pageWide')==='1')document.documentElement.classList.add('page-wide')}catch(e){}try{if(localStorage.getItem('pageMode')==='theatre')document.documentElement.classList.add('page-theatre')}catch(e){}try{if(localStorage.getItem('asideHidden')==='1')document.documentElement.classList.add('aside-hidden')}catch(e){}</script><!-- /MES-ASIDE-HEAD --></head>
+    <body><div id="compact-nav" aria-hidden="true" style="display:none">
+  <a href="/alternating-series-calculator" tabindex="-1"><img class="compact-nav-logo" alt="" width="32" height="32" src="/alternating-series-calculator/img/logo.png?v=2"></a>
+  <a class="compact-nav-title" href="/alternating-series-calculator" tabindex="-1">Alternating Series Calculator</a>
+  <ul class="compact-nav-links">
+    <li><a href="/math" tabindex="-1">Math Tutorials</a></li>
+    <li><a href="/calculators" tabindex="-1">Calculators</a></li>
+    <li><a href="/tools" tabindex="-1">Tools</a></li>
+    <li><a href="/mobile-apps" tabindex="-1">Mobile Apps</a></li>
+    <li><a href="/puzzles" tabindex="-1">Puzzles</a></li>
+    <li><a href="/memes" tabindex="-1">Memes</a></li>
+    <li><a href="/" tabindex="-1"><b>MES.fm</b></a></li>
+  </ul>
+</div>
+<div id="outer-container" class="outer-container has-aside">                <div class = "inner-container">                        <div id="header" class="header" role="banner">                                <a class="logo-image-container" href='/alternating-series-calculator'><img height="88" width="88" id="logo" class="logo" alt="MES Alternating Series Calculator logo" src="/alternating-series-calculator/img/logo.png?v=2"></a>
+                            <div class="logo-text-container">
+                                <a class="calculator-title-link" href='/alternating-series-calculator'>
+                                    <p class="calculator-title">MES Alternating Series Calculator</p>
+                                </a>
+                                <p class="tag-line">Plus, minus, plus: where does it land?</p>                            </div>
+
+                            <div class="social-container"><ul class="social">	<li class="social__logo social__hive"><a class="social__link" href="https://peakd.com/@mes" target="_blank"></a></li></a></li>
+    <li class="social__logo social__telegram"><a class="social__link" href="https://t.me/meslinks" target="_blank"></a></li></a></li></ul><a class="info-bar__logo-container" href="https://mes.fm/" title="Math Easy Solutions"><img id="mes-logo" class="info-bar__logo lazyload" alt="math easy solutions logo" height="29" width="126" data-src="https://mes.fm/main_img/mes-logo-small.png"></a>                            </div>                                                        </div>
+                        <div class="info-bar-container" role="navigation" aria-label="Primary">
+                            <ul id="info-bar" class="info-bar shadow">
+                                <li class="info-bar__item"><a class="info-bar__item__text" href='/alternating-series-calculator'>Home</a></li>                                    <li class="info-bar__item"><a class="info-bar__item__text" href='https://mes.fm/calculators'>Calculators</a></li><li class="info-bar__item"><a class="info-bar__item__text" href='https://mes.fm/tools'>Tools</a></li>                                    <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" href='/contact'>Contact Us</a></li>
+                                    <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target='_blank' href='https://mes.fm/donate.html'>Donate</a></li><li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target='_blank' rel="nofollow" href='https://matheasy.substack.com/'>Subscribe</a></li>
+                                    <li class="info-bar__item info-bar__item--mes"><a class="info-bar__item__text" href="/" style="font-weight:bold;">MES.fm</a></li></ul>
+                        </div>
+                                                        <!-- (Responsive) Horizontal -->
+                                                        <div class="outer-page-content">
+                            <div class="page-content" role="main">                                    <div class="color-box"></div>
+                                    <h1 class="page-title">Alternating Series Calculator with Steps & Error Bound</h1>                                        <p class="page-description">Free alternating series calculator: runs the alternating series test step by step, tells absolute from conditional convergence, finds the sum, shows the error bound and how many terms you need, with a picture of the sum closing in hop by hop.</p>                                    	<div id="main-content" data-tool data-text-scale>
+	<div class="tu sr" id="sr" data-calc-dash data-page="alt" data-slug="alternating-series-calculator">
+		<div class="tu-card" data-dash="in" style="margin-top:0;">
+			<label class="tu-label" for="sr-in">Term of the series, aₙ =</label>
+			<textarea id="sr-in" class="tu-input tu-input--big cs-expr" rows="1" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="sr-hint">(-1)^(n+1)/n</textarea>
+			<div class="cs-chips" id="sr-chips" aria-label="Insert a symbol">
+				<button type="button" data-ins="(-1)^(n+1) " data-wrap="1" title="Make the signs alternate, plus first">± (−1)ⁿ⁺¹</button><button type="button" data-ins="n">n</button><button type="button" data-ins="^" title="Power">xʸ</button><button type="button" data-ins="/" title="Divide">/</button><button type="button" data-ins="(">(</button><button type="button" data-ins=")">)</button><button type="button" data-ins="sqrt(">√</button><button type="button" data-ins="!" title="Factorial">n!</button><button type="button" data-ins="ln(">ln</button><button type="button" data-ins="e^(">eˣ</button><button type="button" data-ins="sin(">sin</button><button type="button" data-ins="cos(">cos</button><button type="button" data-ins="pi">π</button>
+			</div>
+			<div class="sr-hint" id="sr-hint" role="status" hidden></div>
+			<div class="tu-row sr-row">
+				<div class="tu-field tu-field--sm"><label for="sr-start">Start at n =</label><input id="sr-start" class="tu-input" type="text" inputmode="numeric" data-step="1" value="1" autocomplete="off"></div>
+				<div class="tu-field"><label for="sr-ex">Examples</label><select id="sr-ex" class="tu-select" data-search="Search the examples"></select></div>
+			</div>
+			<div class="sr-acts"><button type="button" class="tu-btn" id="sr-rand">🎲 Surprise me</button><button type="button" class="tu-btn tu-btn--ghost" id="sr-copy">🔗 Copy link</button></div>
+			<p class="tu-note">Type it as you would write it: <code>1/n^2</code>, <code>(-1)^n/sqrt(n)</code>, <code>2^n/n!</code>, <code>ln n/n</code>. LaTeX such as <code>\frac{1}{n^2}</code> works too. The answer updates as you type.</p>
+		</div>
+
+		<div class="tu-card sr-hero" id="sr-hero" aria-live="polite">
+			<span class="sr-icon" id="sr-icon" aria-hidden="true">…</span><div class="sr-verdict" id="sr-verdict">Working…</div>
+			<div class="sr-eq" id="sr-eq"></div><div class="sr-sum" id="sr-sum"></div><p class="sr-short" id="sr-short"></p><p class="sr-note" id="sr-note" hidden></p>
+		</div>
+
+		<div class="tu-card sr-res" id="sr-chart-card">
+			<div class="sr-chead"><h2 class="sr-h">Watch it add up</h2><span id="sr-chart-btns"></span>
+				<div class="tu-seg" id="sr-view" role="group" aria-label="What the picture shows"><button type="button" data-v="sums" aria-pressed="true">Partial sums</button><button type="button" data-v="terms" aria-pressed="false">Terms</button><button type="button" data-v="hops" aria-pressed="false">Hops</button></div></div>
+			<canvas class="sr-cv" id="sr-cv" tabindex="0" role="slider" aria-label="Number of terms: drag, or use the arrow keys"></canvas>
+			<div class="sr-ctl"><button type="button" class="tu-btn tu-btn--primary" id="sr-play">▶ Play</button><button type="button" class="tu-btn" id="sr-prev" aria-label="One term fewer">−1</button><input type="range" id="sr-n" min="1" max="20" value="10" aria-label="Number of terms"><button type="button" class="tu-btn" id="sr-next" aria-label="One term more">+1</button>
+				<select class="tu-select" id="sr-range" aria-label="How many terms to show"><option value="10">10 terms</option><option value="20" selected>20 terms</option><option value="50">50 terms</option><option value="100">100 terms</option><option value="500">500 terms</option><option value="2000">2,000 terms</option></select></div>
+			<div class="sr-read" id="sr-read"></div><div class="sr-key" id="sr-key"></div><p class="sr-cap" id="sr-cap"></p>
+		</div>
+
+		<div class="tu-card sr-res" id="sr-acc-card" hidden>
+			<h2 class="sr-h">How many terms do I need?</h2>
+			<div id="sr-acc-in"><div class="sr-eps"><label for="sr-eps">Error at most</label><input id="sr-eps" class="tu-input" type="text" inputmode="decimal" value="0.001" autocomplete="off" data-no-step><button type="button" class="tu-chip" data-eps="0.1">0.1</button><button type="button" class="tu-chip" data-eps="0.01">0.01</button><button type="button" class="tu-chip" data-eps="0.0001">0.0001</button><button type="button" class="tu-chip" data-eps="0.000001">0.000001</button></div></div>
+			<div class="sr-acc-out" id="sr-acc-out" aria-live="polite"></div>
+		</div>
+
+		<div class="tu-card sr-res" id="sr-steps-card">
+			<h2 class="sr-h">Step by step</h2><div id="sr-steps"></div>
+			<div class="sr-acts"><button type="button" class="tu-btn tu-btn--ghost" id="sr-copys">Copy the solution</button><button type="button" class="tu-btn tu-btn--ghost" id="sr-latex">Open in the LaTeX tool</button></div>
+		</div>
+
+		<div class="tu-card sr-res" id="sr-tests-card"><h2 class="sr-h">What each test says</h2><ul class="sr-tests" id="sr-tests"></ul></div>
+
+		<div class="tu-card sr-res" id="sr-table-card"><h2 class="sr-h">Partial sums in numbers</h2><div class="tu-table-wrap"><table class="tu-table"><thead><tr><th>n</th><th>Term</th><th>Sum so far</th><th id="sr-tab-d">Distance to the sum</th></tr></thead><tbody id="sr-tab"></tbody></table></div></div>
+
+		<div class="tu-seo">
+			<h2>The alternating series test in plain words</h2>
+			<p>An <strong>alternating series</strong> switches between plus and minus: b₁ − b₂ + b₃ − b₄ + … Picture a walk along a number line. You hop right by b₁, back left by b₂, right again by b₃. If every hop is shorter than the last one and the hops shrink to nothing, you are squeezed onto a single point. That point is the sum.</p>
+			<p>So the series converges when two things are true of the sizes bₙ:</p>
+			<ul>
+				<li><strong>They shrink:</strong> bₙ₊₁ ≤ bₙ, at least from some point on.</li>
+				<li><strong>They go to 0:</strong> the limit of bₙ is 0.</li>
+			</ul>
+			<p>If the sizes do not go to 0, the series diverges. If they go to 0 but <em>do not shrink steadily</em>, the test gives no answer, and the series can still diverge. Try <a href="?a=(-1)%5En/(sqrt(n)%2B(-1)%5En)&amp;n=2" data-ex="(-1)^n/(sqrt(n)+(-1)^n)@2">(−1)ⁿ/(√n + (−1)ⁿ)</a>: it alternates, its terms go to 0, and it diverges. The proof is in the lesson on <a href="/alternating-series">alternating series</a>.</p>
+			<h3>The error bound: how close is a partial sum?</h3>
+			<p>Alternating series come with a promise that few other series have. Stop after n terms, and your error is <strong>never larger than the first term you left out</strong>: |S − Sₙ| ≤ bₙ₊₁. The true sum always lies between two neighbouring partial sums. This is the alternating series estimation theorem, also called the remainder theorem.</p>
+			<p><strong>Example.</strong> For 1 − 1/2 + 1/3 − 1/4 + …, an error of at most 0.001 needs 1/(n+1) ≤ 0.001, so n = 999 terms. For 1 − 1/3! + 1/5! − …, which is sin 1, three terms are enough. Set your own error above and the calculator counts the terms.</p>
+			<h3>Absolute or conditional?</h3>
+			<div class="sr-tw"><table class="tu-table sr-guide"><thead><tr><th>Series</th><th>Without the signs</th><th>So it converges</th></tr></thead><tbody>
+				<tr><td><a href="?a=(-1)%5E(n%2B1)/n&amp;n=1" data-ex="(-1)^(n+1)/n@1">(−1)ⁿ⁺¹/n</a> = ln 2</td><td>1/n diverges</td><td>conditionally</td></tr>
+				<tr><td><a href="?a=(-1)%5En/(2n%2B1)&amp;n=0" data-ex="(-1)^n/(2n+1)@0">(−1)ⁿ/(2n+1)</a> = π/4</td><td>1/(2n+1) diverges</td><td>conditionally</td></tr>
+				<tr><td><a href="?a=(-1)%5E(n%2B1)/n%5E2&amp;n=1" data-ex="(-1)^(n+1)/n^2@1">(−1)ⁿ⁺¹/n²</a> = π²/12</td><td>1/n² converges</td><td>absolutely</td></tr>
+				<tr><td><a href="?a=(-1)%5En/n!&amp;n=0" data-ex="(-1)^n/n!@0">(−1)ⁿ/n!</a> = 1/e</td><td>1/n! converges</td><td>absolutely</td></tr>
+			</tbody></table></div>
+			<h3>Lessons with videos and notes</h3>
+			<div class="sr-lessons">
+				<a class="cs-link" href="/alternating-series">Alternating series<span>the test, its proof and the error bound</span></a>
+				<a class="cs-link" href="/review-6-absolute-conditional">Absolute or conditional?<span>the two kinds of convergence</span></a>
+				<a class="cs-link" href="/review-7-estimating-sums">Estimating sums<span>how far off is a partial sum?</span></a>
+				<a class="cs-link" href="/quiz-17-absolutely-convergent">True or false quiz<span>absolutely convergent series</span></a>
+				<a class="cs-link" href="/problems-plus-20-series-equals-ln-2">A series equal to ln 2<span>worked problem</span></a>
+				<a class="cs-link" href="/problems-plus-19-inverse-tan-series">Inverse tangent series<span>worked problem</span></a>
+				<a class="cs-link" href="/testing-series">Which test to use<span>a strategy for any series</span></a>
+				<a class="cs-link" href="/sequences-series">All lessons<span>sequences and series</span></a>
+			</div>
+			<h3>Questions people ask</h3>
+			<h4>What is an alternating series?</h4>
+			<p>A series whose terms take turns being positive and negative, usually written with (−1)ⁿ or (−1)ⁿ⁺¹ in front of a positive bₙ. cos(nπ) does the same job, because it is −1, +1, −1, +1 for n = 1, 2, 3, 4.</p>
+			<h4>What if the sizes rise at first?</h4>
+			<p>That is fine. Only the long run counts. For <a href="?a=(-1)%5E(n%2B1)%20n%5E2/(n%5E3%2B4)&amp;n=1" data-ex="(-1)^(n+1) n^2/(n^3+4)@1">n²/(n³+4)</a> the second size is larger than the first, and from n = 2 on they fall. The calculator tells you where the falling starts. The error bound holds from there.</p>
+			<h4>Can the alternating series test show that a series diverges?</h4>
+			<p>No. When one of its conditions fails it simply does not apply. Divergence is shown another way, most often because the terms do not go to 0.</p>
+			<h4>Is the alternating harmonic series convergent?</h4>
+			<p>Yes, conditionally. 1 − 1/2 + 1/3 − 1/4 + … = ln 2, about 0.6931, while 1 + 1/2 + 1/3 + 1/4 + … grows without end.</p>
+			<p>More tools: <a href="/infinite-series-calculator">Infinite Series Calculator</a> for every kind of series · <a href="/sum-of-integers-calculator?m=sigma">Σ calculator for a fixed number of terms</a> · <a href="/cas-calculator">CAS Calculator</a> · <a href="/integral-calculator">Integral Calculator</a> · <a href="/latex">LaTeX Render</a></p>
+		</div>
+	</div>
+<script src="/main_js/calc-dash.js" defer></script>
+	</div>                                    <!-- PC (Responsive/Rectangle) Matched Content -->
+                                                                        <div id="comments-button" class="hide-div-button button">Comments</div>
+                                    <div id="comments-box" class="hide">
+                                        <div id="fastcomments-widget"></div>                                    </div>
+<!-- MES-BOTTOM-AD -->
+<div class="mes-bottom-ad" data-ad-slot="1532113018" data-ad-mode="rect" style="clear:both;text-align:center;margin:1.5em auto 1.75em;min-height:330px;"><span style="display:block;font-size:11px;line-height:16px;color:#595959;margin-bottom:4px;">Advertisement</span><div class="mes-bottom-ad__slot" style="width:100%;min-height:310px;margin:0 auto;"></div></div>
+<!-- /MES-BOTTOM-AD -->
+                            </div>
+                        <!-- MES-ASIDE -->
+<aside id="mes-aside" class="mes-aside" data-aside-family="tools" aria-label="More from MES Tools"><div class="mes-aside__sticky"><div class="mes-aside__ad" data-ad-slot="8429975111"></div><div class="mes-aside__head"><h2 class="mes-aside__title-h">More like this</h2><button type="button" class="mes-aside__flip" aria-label="Move this sidebar to the other side" title="Move sidebar to the other side">&#8644;</button></div><ul class="mes-aside__list"><li><a class="mes-aside__card" href="/gematria"><img class="mes-aside__img mes-aside__img--logo" src="/gematria/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">Gematria Calculator</span><span class="mes-aside__tag">Calculator</span></span></a></li><li><a class="mes-aside__card" href="/jpg-to-pdf"><img class="mes-aside__img mes-aside__img--logo" src="/pdf/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">JPG to PDF: Convert Images to a PDF Online</span><span class="mes-aside__tag">Tool</span></span></a></li><li><a class="mes-aside__card" href="/tools"><img class="mes-aside__img" src="/img/tools-icon.jpg" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">All MES Tools</span><span class="mes-aside__tag">Gallery</span></span></a></li><li><a class="mes-aside__card" href="/bmicalculator"><img class="mes-aside__img mes-aside__img--logo" src="/bmicalculator/img/logo.png" width="56" height="56" loading="lazy" alt=""><span class="mes-aside__text"><span class="mes-aside__name">BMI Calculator</span><span class="mes-aside__tag">Calculator</span></span></a></li></ul></div></aside>
+<!-- /MES-ASIDE -->
+</div>
+
+                        <!-- side bar -->                            <div class="side-bar">                                    <div class="navbar-container shadow" role="navigation" aria-label="Site menu">
+                                        <div class="button button--navbar" id="navbar-button" style="position:relative;">Site Navigation<span class="dropdown-symbol dropdown-symbol--dark" style="position:absolute;right:0.75em;top:50%;transform:translateY(-50%);margin-left:0;">&#9660;</span></div>    <ul id="navbar" class="navbar">
+    <li class="navbar__item navbar__item--social"><div class="social-container social-container--navbar"><ul class="social">	<li class="social__logo social__hive"><a class="social__link" href="https://peakd.com/@mes" target="_blank"></a></li>
+    <li class="social__logo social__telegram"><a class="social__link" href="https://t.me/meslinks" target="_blank"></a></li></ul><a class="info-bar__logo-container" href="https://mes.fm/" title="Math Easy Solutions"><img id="mes-logo" class="info-bar__logo lazyload" alt="math easy solutions logo" height="29" width="126" data-src="https://mes.fm/main_img/mes-logo-small.png"></a></div></li>
+        <li class="navbar__item"><a class="navbar__link navbar__link--first" href="/alternating-series-calculator">Home</a></li>    <li class="navbar__item"><a class="navbar__link" href="/calculators">Calculators</a></li>
+    <li class="navbar__item"><a class="navbar__link" href="/tools">Tools</a></li>
+    <li class="navbar__item"><a class="navbar__link" href="/browser">Browser Extensions</a></li>
+    <!-- MOBILE-APPS-DROPDOWN-REMOVED: every linked app was a dead App Store / Play Store listing (lapsed developer account) -- add an entry back here for each app once it is relaunched -->
+    <li class="navbar__item"><a target="_blank" class="navbar__link" target='_blank' href="https://mes.fm/shop">Store</a></li><li class="navbar__item"><a class="navbar__link" target="_blank" rel="nofollow" href="https://matheasy.substack.com/">Subscribe</a></li></ul>
+                                    </div>                                        <!-- (Responsive) Vertical -->
+
+                            </div>                            <!-- (Responsive) Horizontal -->
+                                            </div><div id="footer" class="footer" role="contentinfo">
+            <div class="footer__item-container">
+            <div class="footer__item">
+                <a class="footer__text footer__text--title" href="https://mes.fm/calculators.html">Calculators</a>
+            </div>
+
+            <div class="footer__item">
+                <a class="footer__text footer__text--title" href="https://mes.fm/tools">Tools</a>
+            </div>
+
+            <div class="footer__item footer__item--extra-padding">
+                <a class="footer__text footer__text--title" href="https://mes.fm/mobile-apps">Mobile Apps</a>
+            </div>
+
+            <div class="footer__item">
+                <a class="footer__text footer__text--title" href="https://mes.fm/browser">Extensions</a>
+            </div>
+
+            <div class="footer__item">
+                <a class="footer__text footer__text--title" href="https://mes.fm/all">All Apps</a>
+            </div>
+
+            <div class="footer__item">
+                <a class="footer__text footer__text--title" href="https://mes.fm">MES.fm</a>
+            </div>
+        </div>
+        <a class="footer__text" href="/contact">Contact Us</a><span class="footer__separator"> | </span>
+        <a class="footer__text" href="/privacy-policy">Privacy Policy</a><span class="footer__separator"> | </span>
+        <a class="footer__text" target='_blank' href="https://mes.fm/donate.html">Donate</a><span class="footer__separator"> | </span><a class="footer__text" target='_blank' rel="nofollow" href="https://matheasy.substack.com/">Subscribe</a>
+        <div class="footer__text--extra-info"><span class="footer__text footer__text--copyright">Copyright &copy; <span id="copyright-year">2013</span>&nbsp;Math Easy Solutions</span></div>
+    </div>
+
+
+        </div>
+
+        <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.3/jquery.min.js"></script>
+        <script>
+        var MES_Vars = {
+            mobile:false,
+            hide_search:false,
+            current_tab:0
+        }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
+	<script src="/main_js/cas/cas-ui.js?v=3" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/main_js/select-search.js?v=2" defer></script><script src="/infinite-series-calculator/js/infinite-series-calculator.js?v=1" defer></script>
+            <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
+  // Floating compact header bar (see #compact-nav CSS): appears once the
+  // header + nav bar have scrolled off the top; nav links that don't fit
+  // are dropped from the right, least important first, rather than
+  // wrapping. The last link is kept longest, so drop from the one before
+  // it first. Visibility is driven from here via the inline style
+  // attribute (not just a CSS class) so the bar stays hidden even if the
+  // stylesheet rules for it get stripped -- see the CSS comment above
+  // #compact-nav. Identical across every page that has this bar.
+  (function () {
+    var bar = document.getElementById('compact-nav');
+    var nav = document.querySelector('.info-bar-container');
+    var links = bar && bar.querySelector('.compact-nav-links');
+    if (!bar || !nav || !links) return;
+    var items = Array.prototype.slice.call(links.children);
+    var stuck = false, ticking = false, hideTimer;
+
+    function fit() {
+      items.forEach(function (li) { li.style.display = ''; });
+      var order = items.slice(0, -1).reverse();
+      for (var i = 0; i < order.length && links.scrollWidth > links.clientWidth; i++) {
+        order[i].style.display = 'none';
+      }
+      if (links.scrollWidth > links.clientWidth) items[items.length - 1].style.display = 'none';
+    }
+
+    function update() {
+      ticking = false;
+      var now = nav.getBoundingClientRect().bottom < 0;
+      if (now === stuck) return;
+      stuck = now;
+      bar.setAttribute('aria-hidden', stuck ? 'false' : 'true');
+      Array.prototype.forEach.call(bar.querySelectorAll('a'), function (a) {
+        a.tabIndex = stuck ? 0 : -1;
+      });
+      if (stuck) {
+        clearTimeout(hideTimer);
+        bar.style.display = 'flex';
+        fit();
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () { document.body.classList.add('is-stuck'); });
+        });
+      } else {
+        document.body.classList.remove('is-stuck');
+        hideTimer = setTimeout(function () { bar.style.display = 'none'; }, 220);
+      }
+    }
+
+    window.addEventListener('scroll', function () {
+      if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    }, { passive: true });
+    window.addEventListener('resize', function () { if (stuck) fit(); });
+    update();
+  })();
+</script><script src="/main_js/display-controls.js?v=1.7" defer></script><!-- MES-ASIDE-JS --><script src="/main_js/aside.js?v=2" defer></script><!-- /MES-ASIDE-JS --><!-- MES-BOTTOM-AD-JS --><script src="/main_js/bottom-ad.js?v=1" defer></script><!-- /MES-BOTTOM-AD-JS --></body>
+
+</html>

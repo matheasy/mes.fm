@@ -1,0 +1,91 @@
+	<div class="tu sr" id="sr" data-calc-dash data-page="all" data-slug="infinite-series-calculator">
+		<div class="tu-card" data-dash="in" style="margin-top:0;">
+			<label class="tu-label" for="sr-in">Term of the series, aₙ =</label>
+			<textarea id="sr-in" class="tu-input tu-input--big cs-expr" rows="1" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="sr-hint">1/n^2</textarea>
+			<div class="cs-chips" id="sr-chips" aria-label="Insert a symbol">
+				<button type="button" data-ins="(-1)^(n+1) " data-wrap="1" title="Make the signs alternate, plus first">± (−1)ⁿ⁺¹</button><button type="button" data-ins="n">n</button><button type="button" data-ins="^" title="Power">xʸ</button><button type="button" data-ins="/" title="Divide">/</button><button type="button" data-ins="(">(</button><button type="button" data-ins=")">)</button><button type="button" data-ins="sqrt(">√</button><button type="button" data-ins="!" title="Factorial">n!</button><button type="button" data-ins="ln(">ln</button><button type="button" data-ins="e^(">eˣ</button><button type="button" data-ins="sin(">sin</button><button type="button" data-ins="cos(">cos</button><button type="button" data-ins="pi">π</button>
+			</div>
+			<div class="sr-hint" id="sr-hint" role="status" hidden></div>
+			<div class="tu-row sr-row">
+				<div class="tu-field tu-field--sm"><label for="sr-start">Start at n =</label><input id="sr-start" class="tu-input" type="text" inputmode="numeric" data-step="1" value="1" autocomplete="off"></div>
+				<div class="tu-field"><label for="sr-ex">Examples</label><select id="sr-ex" class="tu-select" data-search="Search the examples"></select></div>
+			</div>
+			<div class="sr-acts"><button type="button" class="tu-btn" id="sr-rand">🎲 Surprise me</button><button type="button" class="tu-btn tu-btn--ghost" id="sr-copy">🔗 Copy link</button></div>
+			<p class="tu-note">Type it as you would write it: <code>1/n^2</code>, <code>(-1)^n/sqrt(n)</code>, <code>2^n/n!</code>, <code>ln n/n</code>. LaTeX such as <code>\frac{1}{n^2}</code> works too. The answer updates as you type.</p>
+		</div>
+
+		<div class="tu-card sr-hero" id="sr-hero" aria-live="polite">
+			<span class="sr-icon" id="sr-icon" aria-hidden="true">…</span><div class="sr-verdict" id="sr-verdict">Working…</div>
+			<div class="sr-eq" id="sr-eq"></div><div class="sr-sum" id="sr-sum"></div><p class="sr-short" id="sr-short"></p><p class="sr-note" id="sr-note" hidden></p>
+		</div>
+
+		<div class="tu-card sr-res" id="sr-chart-card">
+			<div class="sr-chead"><h2 class="sr-h">Watch it add up</h2><span id="sr-chart-btns"></span>
+				<div class="tu-seg" id="sr-view" role="group" aria-label="What the picture shows"><button type="button" data-v="sums" aria-pressed="true">Partial sums</button><button type="button" data-v="terms" aria-pressed="false">Terms</button><button type="button" data-v="hops" aria-pressed="false">Hops</button></div></div>
+			<canvas class="sr-cv" id="sr-cv" tabindex="0" role="slider" aria-label="Number of terms: drag, or use the arrow keys"></canvas>
+			<div class="sr-ctl"><button type="button" class="tu-btn tu-btn--primary" id="sr-play">▶ Play</button><button type="button" class="tu-btn" id="sr-prev" aria-label="One term fewer">−1</button><input type="range" id="sr-n" min="1" max="20" value="10" aria-label="Number of terms"><button type="button" class="tu-btn" id="sr-next" aria-label="One term more">+1</button>
+				<select class="tu-select" id="sr-range" aria-label="How many terms to show"><option value="10">10 terms</option><option value="20" selected>20 terms</option><option value="50">50 terms</option><option value="100">100 terms</option><option value="500">500 terms</option><option value="2000">2,000 terms</option></select></div>
+			<div class="sr-read" id="sr-read"></div><div class="sr-key" id="sr-key"></div><p class="sr-cap" id="sr-cap"></p>
+		</div>
+
+		<div class="tu-card sr-res" id="sr-steps-card">
+			<h2 class="sr-h">Step by step</h2><div id="sr-steps"></div>
+			<div class="sr-acts"><button type="button" class="tu-btn tu-btn--ghost" id="sr-copys">Copy the solution</button><button type="button" class="tu-btn tu-btn--ghost" id="sr-latex">Open in the LaTeX tool</button></div>
+		</div>
+
+		<div class="tu-card sr-res" id="sr-tests-card"><h2 class="sr-h">What each test says</h2><ul class="sr-tests" id="sr-tests"></ul></div>
+
+		<div class="tu-card sr-res" id="sr-acc-card" hidden>
+			<h2 class="sr-h">How many terms do I need?</h2>
+			<div id="sr-acc-in"><div class="sr-eps"><label for="sr-eps">Error at most</label><input id="sr-eps" class="tu-input" type="text" inputmode="decimal" value="0.001" autocomplete="off" data-no-step><button type="button" class="tu-chip" data-eps="0.1">0.1</button><button type="button" class="tu-chip" data-eps="0.01">0.01</button><button type="button" class="tu-chip" data-eps="0.0001">0.0001</button><button type="button" class="tu-chip" data-eps="0.000001">0.000001</button></div></div>
+			<div class="sr-acc-out" id="sr-acc-out" aria-live="polite"></div>
+		</div>
+
+		<div class="tu-card sr-res" id="sr-table-card"><h2 class="sr-h">Partial sums in numbers</h2><div class="tu-table-wrap"><table class="tu-table"><thead><tr><th>n</th><th>Term</th><th>Sum so far</th><th id="sr-tab-d">Distance to the sum</th></tr></thead><tbody id="sr-tab"></tbody></table></div></div>
+
+		<div class="tu-seo">
+			<h2>Does this infinite series converge or diverge?</h2>
+			<p>An infinite series adds up endlessly many numbers. If the running total settles on one number, the series <strong>converges</strong> and that number is its sum. If not, it <strong>diverges</strong>. This calculator finds out which it is for the formula you type, names the convergence test that proves it, and walks you through the steps. When the sum is known exactly, such as π²/6 or ln 2, it shows that too.</p>
+			<h3>Which convergence test should I use?</h3>
+			<p>Work down this list and stop at the first one that fits. The calculator does the same.</p>
+			<div class="sr-tw"><table class="tu-table sr-guide"><thead><tr><th>What the terms look like</th><th>Test</th><th>Try it</th></tr></thead><tbody>
+				<tr><td>They do not go to 0</td><td><a href="/infinite-series-divergence-test">Divergence test</a>: diverges</td><td><a href="?a=n/(n%2B1)&amp;n=1" data-ex="n/(n+1)@1">n/(n+1)</a></td></tr>
+				<tr><td>Each term is the one before times r</td><td><a href="/infinite-series-geometric-series-sum">Geometric series</a>: converges if |r| &lt; 1, sum = first term ÷ (1 − r)</td><td><a href="?a=3(2/3)%5En&amp;n=0" data-ex="3(2/3)^n@0">3(2/3)ⁿ</a></td></tr>
+				<tr><td>1/nᵖ</td><td><a href="/integral-test-p-series">p-series</a>: converges if p &gt; 1</td><td><a href="?a=1/n%5E2&amp;n=1" data-ex="1/n^2@1">1/n²</a></td></tr>
+				<tr><td>Signs switch + − + −</td><td><a href="/alternating-series">Alternating series test</a>: converges if the sizes shrink steadily to 0</td><td><a href="?a=(-1)%5E(n%2B1)/n&amp;n=1" data-ex="(-1)^(n+1)/n@1">(−1)ⁿ⁺¹/n</a></td></tr>
+				<tr><td>Factorials or powers such as 2ⁿ</td><td><a href="/ratio-root-tests">Ratio test</a>: converges if the limit is below 1</td><td><a href="?a=2%5En/n!&amp;n=0" data-ex="2^n/n!@0">2ⁿ/n!</a></td></tr>
+				<tr><td>The whole term is something to the power n</td><td><a href="/ratio-root-tests">Root test</a></td><td><a href="?a=(2n/(3n%2B1))%5En&amp;n=1" data-ex="(2n/(3n+1))^n@1">(2n/(3n+1))ⁿ</a></td></tr>
+				<tr><td>A fraction of powers of n</td><td><a href="/comparison-tests">Comparison tests</a>: keep the strongest powers</td><td><a href="?a=(n%5E2%2B1)/(n%5E4-n%2B5)&amp;n=1" data-ex="(n^2+1)/(n^4-n+5)@1">(n²+1)/(n⁴−n+5)</a></td></tr>
+				<tr><td>n and ln n together</td><td><a href="/integral-test">Integral test</a></td><td><a href="?a=1/(n%20ln(n))&amp;n=2" data-ex="1/(n ln(n))@2">1/(n ln n)</a></td></tr>
+				<tr><td>A difference that cancels its neighbour</td><td><a href="/infinite-series-telescoping-sum">Telescoping sum</a></td><td><a href="?a=1/(n(n%2B1))&amp;n=1" data-ex="1/(n(n+1))@1">1/(n(n+1))</a></td></tr>
+			</tbody></table></div>
+			<h3>Why the picture alone is not enough</h3>
+			<p>The harmonic series 1 + 1/2 + 1/3 + … passes 10 only after 12,367 terms. On a chart it looks as if it flattens out, yet it grows without end. That is why the verdict here never comes from adding up terms: it comes from how the terms behave as n goes to infinity. When no rule here settles a series, the calculator says so and shows only the numbers. For <a href="?a=1/(n%5E3%20sin(n)%5E2)&amp;n=1" data-ex="1/(n^3 sin(n)^2)@1">one innocent-looking series</a>, nobody in the world knows the answer.</p>
+			<h3>Lessons with videos and notes</h3>
+			<div class="sr-lessons">
+				<a class="cs-link" href="/infinite-series">Infinite series<span>what a sum with no end means</span></a>
+				<a class="cs-link" href="/infinite-series-geometric-series-examples">Geometric series<span>does it converge or diverge? Worked examples</span></a>
+				<a class="cs-link" href="/infinite-series-harmonic-series">Harmonic series<span>why it diverges</span></a>
+				<a class="cs-link" href="/integral-test">Integral test<span>the area under the curve decides</span></a>
+				<a class="cs-link" href="/comparison-tests">Comparison tests<span>bigger or smaller than a known series</span></a>
+				<a class="cs-link" href="/alternating-series">Alternating series<span>the test and its proof</span></a>
+				<a class="cs-link" href="/ratio-root-tests">Ratio and root tests<span>for factorials and powers</span></a>
+				<a class="cs-link" href="/testing-series">Which test to use<span>a strategy for any series</span></a>
+				<a class="cs-link" href="/power-series">Power series<span>for which x does it converge?</span></a>
+				<a class="cs-link" href="/sequences-series-review">Review<span>all of sequences and series</span></a>
+			</div>
+			<h3>Questions people ask</h3>
+			<h4>How do I know if an infinite series converges?</h4>
+			<p>First check that the terms go to 0. If they do not, the series diverges. If they do, pick a test by the shape of the terms: geometric, p-series, alternating, ratio, root, comparison or integral test.</p>
+			<h4>What is the sum of an infinite series?</h4>
+			<p>It is the number the partial sums get as close to as you like. For a geometric series with first term a and ratio r between −1 and 1 it is a ÷ (1 − r). For most other series there is no short formula, so the calculator gives the value to about 12 digits.</p>
+			<h4>What is the difference between absolute and conditional convergence?</h4>
+			<p>A series converges absolutely if it still converges with every minus sign removed. If it only converges because plus and minus terms cancel, it converges conditionally. 1 − 1/2 + 1/3 − 1/4 + … is the standard example: its sum is ln 2, but without the minus signs it is the harmonic series, which diverges.</p>
+			<h4>Does the ratio test always work?</h4>
+			<p>No. If the limit is exactly 1 it gives no answer. That happens for every p-series, whether it converges or not, so use a comparison there.</p>
+			<h4>Can it test a power series?</h4>
+			<p>Yes, for one value of x at a time: put the number in place of x. For xⁿ/n at x = 1/2, type <code>(1/2)^n/n</code>.</p>
+			<p>More tools: <a href="/alternating-series-calculator">Alternating Series Calculator</a> with the error bound · <a href="/sum-of-integers-calculator?m=sigma">Σ calculator for a fixed number of terms</a> · <a href="/cas-calculator">CAS Calculator</a> · <a href="/integral-calculator">Integral Calculator</a> · <a href="/2d-graphing-calculator">2D Graphing Calculator</a> · <a href="/latex">LaTeX Render</a></p>
+		</div>
+	</div>
+<script src="/main_js/calc-dash.js" defer></script>

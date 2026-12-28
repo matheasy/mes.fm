@@ -1,6 +1,22 @@
 {
- "generated": "2026-12-27",
+ "generated": "2026-12-28",
  "calculators": [
+  {
+   "href": "/infinite-series-calculator",
+   "title": "Infinite Series Calculator",
+   "icon": "/img/infinite-series-calculator-logo.png",
+   "desc": "Does a series converge or diverge? The test that proves it, step by step, with the sum and a chart you can drag.",
+   "added": "2026-12-28",
+   "kind": "calculator"
+  },
+  {
+   "href": "/alternating-series-calculator",
+   "title": "Alternating Series Calculator",
+   "icon": "/img/alternating-series-calculator-logo.png",
+   "desc": "The alternating series test with steps, the error bound and how many terms you need, shown as shrinking hops.",
+   "added": "2026-12-28",
+   "kind": "calculator"
+  },
   {
    "href": "/ideal-gas-simulator",
    "title": "Ideal Gas Simulator",
@@ -79,22 +95,6 @@
    "icon": "/img/expense-splitter-logo.png",
    "desc": "Split a group trip fairly: by nights stayed, shares or exact amounts, non-drinkers left out, fewest payments to settle up.",
    "added": "2026-11-19",
-   "kind": "calculator"
-  },
-  {
-   "href": "/ductile-fracture-simulator",
-   "title": "Voids & Ductile Fracture Simulator",
-   "icon": "/img/ductile-fracture-simulator-logo.png",
-   "desc": "Watch microscopic voids grow and link inside a necking bar until it cracks from the middle: cup and cone, dimples, triaxiality.",
-   "added": "2026-11-18",
-   "kind": "calculator"
-  },
-  {
-   "href": "/luders-bands",
-   "title": "Lüders Band Simulator",
-   "icon": "/img/luders-bands-logo.png",
-   "desc": "Pull a mild steel bar and watch the yield band run along it at 55° while the force stays flat. Notches, machine stiffness, strain ageing.",
-   "added": "2026-11-10",
    "kind": "calculator"
   }
  ],
@@ -198,6 +198,22 @@
  ],
  "latest": [
   {
+   "href": "/infinite-series-calculator",
+   "title": "Infinite Series Calculator",
+   "icon": "/img/infinite-series-calculator-logo.png",
+   "desc": "Does a series converge or diverge? The test that proves it, step by step, with the sum and a chart you can drag.",
+   "added": "2026-12-28",
+   "kind": "calculator"
+  },
+  {
+   "href": "/alternating-series-calculator",
+   "title": "Alternating Series Calculator",
+   "icon": "/img/alternating-series-calculator-logo.png",
+   "desc": "The alternating series test with steps, the error bound and how many terms you need, shown as shrinking hops.",
+   "added": "2026-12-28",
+   "kind": "calculator"
+  },
+  {
    "href": "/audiobook",
    "title": "MES Audiobook",
    "icon": "/img/audiobook-logo.png",
@@ -243,22 +259,6 @@
    "icon": "/img/protractor-logo.png",
    "desc": "Measure angles on a photo, with the camera, on the screen or with your phone as a level.",
    "added": "2026-12-27",
-   "kind": "tool"
-  },
-  {
-   "href": "/eye-test",
-   "title": "Eye Test",
-   "icon": "/img/eye-test-logo.png",
-   "desc": "Which eye is sharper? 20/20 near and far, astigmatism, contrast, colour and more.",
-   "added": "2026-12-26",
-   "kind": "tool"
-  },
-  {
-   "href": "/crypto-explorer",
-   "title": "Crypto Explorer",
-   "icon": "/img/crypto-explorer-logo.png",
-   "desc": "Look up any XRP, Hive or Bitcoin account, payment or block in plain words, with a picture of where the money came from and went. Free, no login.",
-   "added": "2026-12-26",
    "kind": "tool"
   }
  ]

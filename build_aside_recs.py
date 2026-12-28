@@ -37,6 +37,8 @@ CALC = {   # path -> (kind, tags)
     "/calculator": ("Calculator", ["everyday", "algebra", "school"]),
     "/derivative-calculator": ("Calculator", ["calculus", "school", "algebra"]),
     "/integral-calculator": ("Calculator", ["calculus", "school"]),
+    "/infinite-series-calculator": ("Calculator", ["calculus", "math", "school"]),
+    "/alternating-series-calculator": ("Calculator", ["calculus", "math", "school"]),
     "/cas-calculator": ("Calculator", ["algebra", "calculus", "equations", "school"]),
     "/2d-graphing-calculator": ("Calculator", ["graphing", "algebra", "calculus", "school"]),
     "/3d-graphing-calculator": ("Calculator", ["graphing", "calculus", "vectors", "physics"]),

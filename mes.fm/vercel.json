@@ -613,6 +613,8 @@
     { "source": "/:k(refraction|snells-law|snell|refractive-index|light-simulator|light-in-a-medium-simulator|slow-light|speed-of-light-simulator|wave-refraction)", "destination": "/light-in-a-medium", "permanent": true },
     { "source": "/:k(navier-stokes|fluid|fluids|fluid-simulation|cfd|vortex-street)", "destination": "/fluid-simulator", "permanent": true },
     { "source": "/:k(photoelectric|photoelectric-effect|photoelectric-simulator)", "destination": "/photoelectric-effect-simulator", "permanent": true },
+    { "source": "/:k(infinite-series-calc|convergence-calculator|series-convergence-calculator|convergence-test-calculator|sum-of-series-calculator)", "destination": "/infinite-series-calculator", "permanent": true },
+    { "source": "/:k(alternating-series-test-calculator|alternating-series-calc)", "destination": "/alternating-series-calculator", "permanent": true },
     { "source": "/sum-of-integers", "destination": "/sum-of-integers-calculator", "permanent": true },
     { "source": "/sum-of-squares-calculator", "destination": "/sum-of-integers-calculator?m=pow&k=2&a=1&b=10", "permanent": true },
     { "source": "/sum-of-cubes-calculator", "destination": "/sum-of-integers-calculator?m=pow&k=3&a=1&b=10", "permanent": true },

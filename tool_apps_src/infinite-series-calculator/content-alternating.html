@@ -1,0 +1,88 @@
+	<div class="tu sr" id="sr" data-calc-dash data-page="alt" data-slug="alternating-series-calculator">
+		<div class="tu-card" data-dash="in" style="margin-top:0;">
+			<label class="tu-label" for="sr-in">Term of the series, aₙ =</label>
+			<textarea id="sr-in" class="tu-input tu-input--big cs-expr" rows="1" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="sr-hint">(-1)^(n+1)/n</textarea>
+			<div class="cs-chips" id="sr-chips" aria-label="Insert a symbol">
+				<button type="button" data-ins="(-1)^(n+1) " data-wrap="1" title="Make the signs alternate, plus first">± (−1)ⁿ⁺¹</button><button type="button" data-ins="n">n</button><button type="button" data-ins="^" title="Power">xʸ</button><button type="button" data-ins="/" title="Divide">/</button><button type="button" data-ins="(">(</button><button type="button" data-ins=")">)</button><button type="button" data-ins="sqrt(">√</button><button type="button" data-ins="!" title="Factorial">n!</button><button type="button" data-ins="ln(">ln</button><button type="button" data-ins="e^(">eˣ</button><button type="button" data-ins="sin(">sin</button><button type="button" data-ins="cos(">cos</button><button type="button" data-ins="pi">π</button>
+			</div>
+			<div class="sr-hint" id="sr-hint" role="status" hidden></div>
+			<div class="tu-row sr-row">
+				<div class="tu-field tu-field--sm"><label for="sr-start">Start at n =</label><input id="sr-start" class="tu-input" type="text" inputmode="numeric" data-step="1" value="1" autocomplete="off"></div>
+				<div class="tu-field"><label for="sr-ex">Examples</label><select id="sr-ex" class="tu-select" data-search="Search the examples"></select></div>
+			</div>
+			<div class="sr-acts"><button type="button" class="tu-btn" id="sr-rand">🎲 Surprise me</button><button type="button" class="tu-btn tu-btn--ghost" id="sr-copy">🔗 Copy link</button></div>
+			<p class="tu-note">Type it as you would write it: <code>1/n^2</code>, <code>(-1)^n/sqrt(n)</code>, <code>2^n/n!</code>, <code>ln n/n</code>. LaTeX such as <code>\frac{1}{n^2}</code> works too. The answer updates as you type.</p>
+		</div>
+
+		<div class="tu-card sr-hero" id="sr-hero" aria-live="polite">
+			<span class="sr-icon" id="sr-icon" aria-hidden="true">…</span><div class="sr-verdict" id="sr-verdict">Working…</div>
+			<div class="sr-eq" id="sr-eq"></div><div class="sr-sum" id="sr-sum"></div><p class="sr-short" id="sr-short"></p><p class="sr-note" id="sr-note" hidden></p>
+		</div>
+
+		<div class="tu-card sr-res" id="sr-chart-card">
+			<div class="sr-chead"><h2 class="sr-h">Watch it add up</h2><span id="sr-chart-btns"></span>
+				<div class="tu-seg" id="sr-view" role="group" aria-label="What the picture shows"><button type="button" data-v="sums" aria-pressed="true">Partial sums</button><button type="button" data-v="terms" aria-pressed="false">Terms</button><button type="button" data-v="hops" aria-pressed="false">Hops</button></div></div>
+			<canvas class="sr-cv" id="sr-cv" tabindex="0" role="slider" aria-label="Number of terms: drag, or use the arrow keys"></canvas>
+			<div class="sr-ctl"><button type="button" class="tu-btn tu-btn--primary" id="sr-play">▶ Play</button><button type="button" class="tu-btn" id="sr-prev" aria-label="One term fewer">−1</button><input type="range" id="sr-n" min="1" max="20" value="10" aria-label="Number of terms"><button type="button" class="tu-btn" id="sr-next" aria-label="One term more">+1</button>
+				<select class="tu-select" id="sr-range" aria-label="How many terms to show"><option value="10">10 terms</option><option value="20" selected>20 terms</option><option value="50">50 terms</option><option value="100">100 terms</option><option value="500">500 terms</option><option value="2000">2,000 terms</option></select></div>
+			<div class="sr-read" id="sr-read"></div><div class="sr-key" id="sr-key"></div><p class="sr-cap" id="sr-cap"></p>
+		</div>
+
+		<div class="tu-card sr-res" id="sr-acc-card" hidden>
+			<h2 class="sr-h">How many terms do I need?</h2>
+			<div id="sr-acc-in"><div class="sr-eps"><label for="sr-eps">Error at most</label><input id="sr-eps" class="tu-input" type="text" inputmode="decimal" value="0.001" autocomplete="off" data-no-step><button type="button" class="tu-chip" data-eps="0.1">0.1</button><button type="button" class="tu-chip" data-eps="0.01">0.01</button><button type="button" class="tu-chip" data-eps="0.0001">0.0001</button><button type="button" class="tu-chip" data-eps="0.000001">0.000001</button></div></div>
+			<div class="sr-acc-out" id="sr-acc-out" aria-live="polite"></div>
+		</div>
+
+		<div class="tu-card sr-res" id="sr-steps-card">
+			<h2 class="sr-h">Step by step</h2><div id="sr-steps"></div>
+			<div class="sr-acts"><button type="button" class="tu-btn tu-btn--ghost" id="sr-copys">Copy the solution</button><button type="button" class="tu-btn tu-btn--ghost" id="sr-latex">Open in the LaTeX tool</button></div>
+		</div>
+
+		<div class="tu-card sr-res" id="sr-tests-card"><h2 class="sr-h">What each test says</h2><ul class="sr-tests" id="sr-tests"></ul></div>
+
+		<div class="tu-card sr-res" id="sr-table-card"><h2 class="sr-h">Partial sums in numbers</h2><div class="tu-table-wrap"><table class="tu-table"><thead><tr><th>n</th><th>Term</th><th>Sum so far</th><th id="sr-tab-d">Distance to the sum</th></tr></thead><tbody id="sr-tab"></tbody></table></div></div>
+
+		<div class="tu-seo">
+			<h2>The alternating series test in plain words</h2>
+			<p>An <strong>alternating series</strong> switches between plus and minus: b₁ − b₂ + b₃ − b₄ + … Picture a walk along a number line. You hop right by b₁, back left by b₂, right again by b₃. If every hop is shorter than the last one and the hops shrink to nothing, you are squeezed onto a single point. That point is the sum.</p>
+			<p>So the series converges when two things are true of the sizes bₙ:</p>
+			<ul>
+				<li><strong>They shrink:</strong> bₙ₊₁ ≤ bₙ, at least from some point on.</li>
+				<li><strong>They go to 0:</strong> the limit of bₙ is 0.</li>
+			</ul>
+			<p>If the sizes do not go to 0, the series diverges. If they go to 0 but <em>do not shrink steadily</em>, the test gives no answer, and the series can still diverge. Try <a href="?a=(-1)%5En/(sqrt(n)%2B(-1)%5En)&amp;n=2" data-ex="(-1)^n/(sqrt(n)+(-1)^n)@2">(−1)ⁿ/(√n + (−1)ⁿ)</a>: it alternates, its terms go to 0, and it diverges. The proof is in the lesson on <a href="/alternating-series">alternating series</a>.</p>
+			<h3>The error bound: how close is a partial sum?</h3>
+			<p>Alternating series come with a promise that few other series have. Stop after n terms, and your error is <strong>never larger than the first term you left out</strong>: |S − Sₙ| ≤ bₙ₊₁. The true sum always lies between two neighbouring partial sums. This is the alternating series estimation theorem, also called the remainder theorem.</p>
+			<p><strong>Example.</strong> For 1 − 1/2 + 1/3 − 1/4 + …, an error of at most 0.001 needs 1/(n+1) ≤ 0.001, so n = 999 terms. For 1 − 1/3! + 1/5! − …, which is sin 1, three terms are enough. Set your own error above and the calculator counts the terms.</p>
+			<h3>Absolute or conditional?</h3>
+			<div class="sr-tw"><table class="tu-table sr-guide"><thead><tr><th>Series</th><th>Without the signs</th><th>So it converges</th></tr></thead><tbody>
+				<tr><td><a href="?a=(-1)%5E(n%2B1)/n&amp;n=1" data-ex="(-1)^(n+1)/n@1">(−1)ⁿ⁺¹/n</a> = ln 2</td><td>1/n diverges</td><td>conditionally</td></tr>
+				<tr><td><a href="?a=(-1)%5En/(2n%2B1)&amp;n=0" data-ex="(-1)^n/(2n+1)@0">(−1)ⁿ/(2n+1)</a> = π/4</td><td>1/(2n+1) diverges</td><td>conditionally</td></tr>
+				<tr><td><a href="?a=(-1)%5E(n%2B1)/n%5E2&amp;n=1" data-ex="(-1)^(n+1)/n^2@1">(−1)ⁿ⁺¹/n²</a> = π²/12</td><td>1/n² converges</td><td>absolutely</td></tr>
+				<tr><td><a href="?a=(-1)%5En/n!&amp;n=0" data-ex="(-1)^n/n!@0">(−1)ⁿ/n!</a> = 1/e</td><td>1/n! converges</td><td>absolutely</td></tr>
+			</tbody></table></div>
+			<h3>Lessons with videos and notes</h3>
+			<div class="sr-lessons">
+				<a class="cs-link" href="/alternating-series">Alternating series<span>the test, its proof and the error bound</span></a>
+				<a class="cs-link" href="/review-6-absolute-conditional">Absolute or conditional?<span>the two kinds of convergence</span></a>
+				<a class="cs-link" href="/review-7-estimating-sums">Estimating sums<span>how far off is a partial sum?</span></a>
+				<a class="cs-link" href="/quiz-17-absolutely-convergent">True or false quiz<span>absolutely convergent series</span></a>
+				<a class="cs-link" href="/problems-plus-20-series-equals-ln-2">A series equal to ln 2<span>worked problem</span></a>
+				<a class="cs-link" href="/problems-plus-19-inverse-tan-series">Inverse tangent series<span>worked problem</span></a>
+				<a class="cs-link" href="/testing-series">Which test to use<span>a strategy for any series</span></a>
+				<a class="cs-link" href="/sequences-series">All lessons<span>sequences and series</span></a>
+			</div>
+			<h3>Questions people ask</h3>
+			<h4>What is an alternating series?</h4>
+			<p>A series whose terms take turns being positive and negative, usually written with (−1)ⁿ or (−1)ⁿ⁺¹ in front of a positive bₙ. cos(nπ) does the same job, because it is −1, +1, −1, +1 for n = 1, 2, 3, 4.</p>
+			<h4>What if the sizes rise at first?</h4>
+			<p>That is fine. Only the long run counts. For <a href="?a=(-1)%5E(n%2B1)%20n%5E2/(n%5E3%2B4)&amp;n=1" data-ex="(-1)^(n+1) n^2/(n^3+4)@1">n²/(n³+4)</a> the second size is larger than the first, and from n = 2 on they fall. The calculator tells you where the falling starts. The error bound holds from there.</p>
+			<h4>Can the alternating series test show that a series diverges?</h4>
+			<p>No. When one of its conditions fails it simply does not apply. Divergence is shown another way, most often because the terms do not go to 0.</p>
+			<h4>Is the alternating harmonic series convergent?</h4>
+			<p>Yes, conditionally. 1 − 1/2 + 1/3 − 1/4 + … = ln 2, about 0.6931, while 1 + 1/2 + 1/3 + 1/4 + … grows without end.</p>
+			<p>More tools: <a href="/infinite-series-calculator">Infinite Series Calculator</a> for every kind of series · <a href="/sum-of-integers-calculator?m=sigma">Σ calculator for a fixed number of terms</a> · <a href="/cas-calculator">CAS Calculator</a> · <a href="/integral-calculator">Integral Calculator</a> · <a href="/latex">LaTeX Render</a></p>
+		</div>
+	</div>
+<script src="/main_js/calc-dash.js" defer></script>
