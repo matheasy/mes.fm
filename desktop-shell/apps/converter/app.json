@@ -1,5 +1,5 @@
 {
- "id": "converter", "appId": "fm.mes.converter", "name": "MES Converter", "file": "MES-Converter", "version": "1.0.0", "web": "https://mes.fm/all",
+ "id": "converter", "appId": "fm.mes.converter", "name": "MES Converter", "file": "MES-Converter", "version": "1.0.1", "web": "https://mes.fm/all",
  "desc": "Convert and shrink pictures, videos, sound and files, many at once, on your own computer. Nothing is uploaded.",
  "category": "public.app-category.utilities", "msIdentity": "MathEasySolutions.MESConverter",
  "plural": "files", "docs": "library", "defExt": "zip", "writes": [], "exactSave": true, "anyFile": true, "bigFiles": true, "steady": true, "print": false,

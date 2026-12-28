@@ -1,5 +1,5 @@
 {
- "id": "ai", "appId": "fm.mes.ai", "name": "MES AI", "file": "MES-AI", "version": "1.0.0", "web": "https://mes.fm/desktop-apps#ai",
+ "id": "ai", "appId": "fm.mes.ai", "name": "MES AI", "file": "MES-AI", "version": "1.0.1", "web": "https://mes.fm/desktop-apps#ai",
  "desc": "Chat with an AI that runs on your own computer, and ask it about your PDF, Word and text files. Private, free, works offline.",
  "category": "public.app-category.productivity", "msIdentity": "MathEasySolutions.MESAI",
  "plural": "files", "docs": "library", "defExt": "md", "writes": ["md", "json", "pdf", "docx", "png", "webp", "jpg", "svg", "csv"], "exactSave": true, "anyFile": false, "network": true, "steady": true, "fastGpu": true, "print": false,

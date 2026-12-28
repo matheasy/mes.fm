@@ -595,7 +595,7 @@ html body.dark-mode #wt .wt-hwarn.is-open {color:#fdba74;}
 #wt .wt-spd button, #wt .wt-spd .wt-spdv {font:inherit;font-size:15px;line-height:1;width:40px;min-height:34px;padding:0;box-sizing:border-box;border:1px solid #b9c2cc;border-right:0;border-radius:9px 0 0 9px;background:rgba(255,255,255,.92);color:#1f2430;cursor:pointer;display:flex;align-items:center;justify-content:center;}
 #wt .wt-spd.wt-spdL button {border-radius:0 9px 9px 0;border-right:1px solid #b9c2cc;border-left:0;}
 html body.dark-mode #wt .wt-spd button {background:rgba(30,32,36,.92);color:#e3e7ec;border-color:#555;}
-#wt .wt-spd .wt-spdv, html body.dark-mode #wt .wt-spd .wt-spdv {font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;cursor:default;min-height:24px;background:rgba(0,0,0,.55);color:#fff;border:0;border-radius:6px 0 0 6px;}
+#wt .wt-spd .wt-spdv, html body.dark-mode #wt .wt-spd .wt-spdv {font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;cursor:move;min-height:24px;background:rgba(0,0,0,.55);color:#fff;border:0;border-radius:6px 0 0 6px;}
 #wt .wt-spd.wt-spdL .wt-spdv {border-radius:0 6px 6px 0;}
 #wt .wt-spd .wt-spdx, #wt .wt-spd .wt-spdf {font-size:13px;min-height:26px;}
 /* the normal page's box is short (a phone held upright: ~210 px), so the tab is smaller there */
@@ -633,6 +633,20 @@ html body.dark-mode #wt .wt-spd button {background:rgba(30,32,36,.92);color:#e3e
 #wt .wt-left {touch-action:none;-webkit-touch-callout:none;}
 #wt .wt-player .wt-left.is-placed {right:auto;}
 #wt .wt-player .wt-left.is-under {top:52px;}
+/* YouTube on a touch screen (.wt-ytt, set by applyZoom): its own buttons sit top right and on the right edge, so the tap layer is cut
+   out there, and our own boxes start below its top row and step aside while its buttons are in use (ytPeek / ytHand in app.js) */
+.wt-ytt .wt-zov {-webkit-clip-path:polygon(0 0, calc(100% - min(176px, 46%)) 0, calc(100% - min(176px, 46%)) 52px, calc(100% - min(76px, 19%)) 52px, calc(100% - min(76px, 19%)) 100%, 0 100%);clip-path:polygon(0 0, calc(100% - min(176px, 46%)) 0, calc(100% - min(176px, 46%)) 52px, calc(100% - min(76px, 19%)) 52px, calc(100% - min(76px, 19%)) 100%, 0 100%);}
+#wt .wt-ytt .wt-spd:not(.is-placed) {top:50px;transform:none;}
+#wt .wt-spd.is-placed {transform:none;}
+#wt .wt-player:not(.mes-pfill) .wt-ytt .wt-spd button {min-height:19px;height:21px;}
+#wt .wt-player:not(.mes-pfill) .wt-ytt .wt-spd .wt-spdf {display:none;}   /* short picture: drag the readout to the other side instead */
+#wt .wt-ytt.wt-spdR .wt-left.is-under {right:46px;}
+#wt .wt-player:not(.mes-pfill) .wt-ytt.wt-spdR .wt-left.is-under {right:40px;}
+#wt .wt-ytt .wt-spd, #wt .wt-ytt .wt-left {transition:opacity .2s;}
+#wt .wt-ytt.wt-ytpeek .wt-spd, #wt .wt-ytt.wt-ythand .wt-spd, #wt .wt-ytt.wt-ythand .wt-left {opacity:0;pointer-events:none;}
+.wt-ytt.wt-ythand .wt-zov {pointer-events:none;}
+#wt .wt-spd .wt-spdv {touch-action:none;cursor:move;}
+#wt .wt-spd.is-grip {opacity:1;outline:2px solid rgba(255,255,255,.85);outline-offset:1px;border-radius:8px;}
 #wt .wt-left.is-grip {opacity:1;cursor:move;outline:2px solid rgba(255,255,255,.85);outline-offset:1px;}
 #wt .wt-left.is-grip::before {content:"\2725\FE0E  drag to move";font-size:11px;font-weight:600;padding-bottom:2px;}
 html body.dark-mode #wt .wt-ytcover {background:rgba(10,10,12,.55);}
@@ -676,6 +690,9 @@ html body.dark-mode #wt .wt-ytcover .wt-ytcx {background:rgba(0,0,0,.6);color:#f
 	@keyframes wtQf {0% {transform:scale(1.35);} 100% {transform:scale(1);}}
 	#wt-toast {bottom:max(5.5em, calc(env(safe-area-inset-bottom) + 5.5em));z-index:2147483000;border:2px solid var(--wt-acc, #e64980);font-size:1em;max-width:90vw;text-align:center;}
 
+/* the site's reset paints p / label / b #333: keep these readable in the dark */
+html body.dark-mode #wt .wt-local {color:var(--wt-muted);}
+html body.dark-mode #wt .wt-check, html body.dark-mode #wt .wt-opts b, html body.dark-mode #wt #wt-opts b, html body.dark-mode #wt #wt-opts label {color:var(--wt-fg);}
 
 
 	@media print {
@@ -842,6 +859,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode #wt .wt-left{background:rgba(82,82,82,0.60)}
 	body.dark-mode .wt-ytcover{background:rgba(74,74,89,0.55)}
 	body.dark-mode #wt .wt-ytcover .wt-ytcx{background:rgba(82,82,82,0.55)}
+	body.dark-mode #wt .wt-spd.is-grip{outline:2px solid rgba(51,51,51,0.85)}
 	body.dark-mode #wt .wt-left.is-grip{outline:2px solid rgba(51,51,51,0.85)}
 	body.dark-mode #wt .wt-drop span{background:#1a1a1a;color:#d3d6dc;border:3px dashed #d62966}
 	body.dark-mode #wt .wt-cap.wt-capdrag{outline:2px dashed rgba(51,51,51,0.70)}

@@ -1,5 +1,5 @@
 {
- "id": "storage", "appId": "fm.mes.storage", "name": "MES Storage", "file": "MES-Storage", "version": "1.0.0", "web": "https://mes.fm/storage",
+ "id": "storage", "appId": "fm.mes.storage", "name": "MES Storage", "file": "MES-Storage", "version": "1.0.1", "web": "https://mes.fm/storage",
  "desc": "See what fills your disk: big files and folders, old files and exact copies. Unwanted ones go to the bin after you say yes.",
  "category": "public.app-category.utilities", "msIdentity": "MathEasySolutions.MESStorage", "about": "Names and sizes never leave this computer.",
  "plural": "folders", "docs": "none", "types": [], "anyFile": false, "print": false, "disk": true, "steady": true, "defExt": "csv", "writes": ["csv", "json"],

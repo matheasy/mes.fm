@@ -1,5 +1,5 @@
 {
- "id": "upscale", "appId": "fm.mes.upscale", "name": "MES Upscale", "file": "MES-Upscale", "version": "1.0.0", "web": "https://mes.fm/upscale",
+ "id": "upscale", "appId": "fm.mes.upscale", "name": "MES Upscale", "file": "MES-Upscale", "version": "1.0.1", "web": "https://mes.fm/upscale",
  "desc": "Make photos, drawings and scans bigger and sharper with AI, on your own graphics card. Many pictures at once, up to 1,000 megapixels. Works offline.",
  "category": "public.app-category.photography", "msIdentity": "MathEasySolutions.MESUpscale",
  "plural": "pictures", "docs": "library", "defExt": "png", "writes": ["png", "jpg", "webp"], "exactSave": true, "anyFile": false, "bigFiles": true, "steady": true, "isolated": true, "fastGpu": true, "print": false,

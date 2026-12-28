@@ -1,5 +1,5 @@
 {
- "id": "calendar", "appId": "fm.mes.calendar", "name": "MES Calendar", "file": "MES-Calendar", "version": "1.0.0", "web": "https://mes.fm/calendar",
+ "id": "calendar", "appId": "fm.mes.calendar", "name": "MES Calendar", "file": "MES-Calendar", "version": "1.0.1", "web": "https://mes.fm/calendar",
  "desc": "A calendar with holidays, moon phases and eclipses, and reminders that alert you.",
  "category": "public.app-category.productivity", "msIdentity": "MathEasySolutions.MESCalendar", "about": "Your reminders stay on this computer.",
  "docs": "none", "types": [], "anyFile": false, "print": false, "steady": true, "permissions": [],

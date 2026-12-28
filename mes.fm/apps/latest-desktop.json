@@ -44,5 +44,149 @@
    "mac-intel": "ad5d3c9243d210ad1db1daffd6ddc30cc5a0dc20268d60e09d79998f087e1c42",
    "windows": "d8b1024d39313afa03471c37924d7c837f1f3dff2fa5a138d112fc8b2a7b5482"
   }
+ },
+ "converter": {
+  "v": "1.0.1",
+  "what": "The program now says when a new version is ready.",
+  "sha": {
+   "mac-intel": "e7ac05f09162352b60972e872d801530600169f49afb58d03daef16e203764a6",
+   "windows": "fc0e21d8bb3d39641c664fca9ca094aecb7df5589f16cfe72b46a707d4b5e85f",
+   "mac": "8710d69d8ff3654f0ea0fa374afa34afa2e5bd019b65ccca838bcdae36a5fee4"
+  }
+ },
+ "docx": {
+  "v": "1.0.2",
+  "what": "The program now says when a new version is ready.",
+  "sha": {
+   "mac-intel": "b8a914df40bb73297cfb08ec4338ff37339d184d80f146452004466d3671dd02",
+   "windows": "11fe3498c40e96622a42e9736f8f5394f8b309c720279ee9df5fcbd1efa6f6c2",
+   "mac": "e7388b823d299cb324d9a3f540fffefe51b6f6e95ce64ad80d218c8807ad1518"
+  }
+ },
+ "games": {
+  "v": "1.0.3",
+  "what": "The program now says when a new version is ready.",
+  "sha": {
+   "mac": "9b853eebcad495bc662e6ff5ef9497b9caf84236d2abd2eb9885b3d3d418ea9f",
+   "mac-intel": "89bd4acf41bbce48a92a570fe09031eacd40e115a931f0fcc737ceef2a20c372",
+   "windows": "b76225d0c1f34304e38b4c535a97e82dfe56578552dc24ca8e2efe26f6028042"
+  }
+ },
+ "simulators": {
+  "v": "1.0.2",
+  "what": "The program now says when a new version is ready.",
+  "sha": {
+   "mac-intel": "6eca17efcc11284664964034f21dedd3b417df9657eede6ca4e99f73948f4d22",
+   "mac": "2f52a3215714336250dfb45fe90cc6e7c86445410d0810c85d517e206f54538f",
+   "windows": "426bcf37b5ebb55767d8c68e25c3c503050e0be3df2eb8a8ff05f081586b4456"
+  }
+ },
+ "text": {
+  "v": "1.0.2",
+  "what": "The program now says when a new version is ready.",
+  "sha": {
+   "mac": "60f0c908311befef5da2dd9117f8cbba08e0ab1c62097f82ed7233842db3b066",
+   "mac-intel": "719e411278f77447bb3ec50507767803c54aeebb888db89b9147dcdfa4a5cf6d",
+   "windows": "f90c0eaa6bdb9245816351de3c7298243c012ebf3fa4fcb51c95fc0d63d12f70"
+  }
+ },
+ "tools": {
+  "v": "1.0.2",
+  "what": "The program now says when a new version is ready.",
+  "sha": {
+   "windows": "51b4a33100e8f142963cabfcf0836cc2e551dee522ed2de546312b757fc805b5",
+   "mac": "b76b897a7ee6be02e9f74dda8e885c80fc2effe09dcbaf76d13ec81524f66f50",
+   "mac-intel": "3e88ac755b1df4f01257e8570258d507169b29a74314d0a4fd7c7b0d1dd97753"
+  }
+ },
+ "pdf": {
+  "v": "1.1.1",
+  "what": "The program now says when a new version is ready.",
+  "sha": {
+   "mac": "85fe47ac0ace91eb4d1fb2c1b47e5fb69eefdfcbc6669c877e957f9a6710fe53",
+   "mac-intel": "7b36d15e111ef1eb6437abb885038e9ed117fc5a20d7b3291732ac70db9aa416",
+   "windows": "d7db5f525cfa2796489ca24f3c12d52879a8992f5fbafab52dd70a47912de48f"
+  }
+ },
+ "calculators": {
+  "v": "1.0.1",
+  "what": "The program now says when a new version is ready.",
+  "sha": {
+   "windows": "105031722cda7634778521954b5ab53cc9bbf462a7e121ea8d7898736b8f3b21",
+   "mac-intel": "e284e797479b80dca903bfd3f078512e20c434c9459ecee7e103461fdd21d668",
+   "mac": "724f067d01e74827bbd8074cd6f8803cd08794fceb89fa39ffcd06340606f9e8"
+  }
+ },
+ "draw": {
+  "v": "1.0.1",
+  "what": "The program now says when a new version is ready.",
+  "sha": {
+   "mac": "7a83cea938a635172afecd898340713fcbda88bc5e6824b0df6ef01525df9d98",
+   "windows": "4a503f1b91bd80f5edced2e92fbd109809035285f7f6529f960b6881b7a0b0a3",
+   "mac-intel": "d49b7149946fbc7d9b262d3e4904b32daa5160efcfc41442d2845ed280fdae24"
+  }
+ },
+ "math": {
+  "v": "1.0.1",
+  "what": "The program now says when a new version is ready.",
+  "sha": {
+   "mac": "fa3c37fd6f4ce41177741e6e137137fb0dcda02fca54899daeaacc439d65a94b",
+   "mac-intel": "73b0ba6f4582c6fb4efdd1cfacbec48185a12b614035d8b47ff1c440f715a69f",
+   "windows": "e6a8d791b5d6430f82f870b26cb9334eab6fc8f6d8898005f9288c8a64924c56"
+  }
+ },
+ "screenshot": {
+  "v": "1.1.1",
+  "what": "The program now says when a new version is ready.",
+  "sha": {
+   "windows": "b33d44b6c7d2f8bbffd5ab8798492382fa1de8d236bc02c63379d9f42509180e",
+   "mac-intel": "714a8fef3f273ea454637e99078dd416cb1e0c193a606c77f973018624ef81be",
+   "mac": "c1d519b68abeb7d26b3cef58ed6b1d39a66bd141f70ed52118f2bde679bfcbf3"
+  }
+ },
+ "ai": {
+  "v": "1.0.1",
+  "what": "The program now says when a new version is ready.",
+  "sha": {
+   "mac-intel": "fccddc6b0d854ee5743f0e2176927de2acb2d33a4951e2a4a1e23fa9582489f2",
+   "windows": "d6d14d7f03d9160d32f78bf69695c173f5c28f195d856b196846c458353845da",
+   "mac": "25aafbe0871b4b4e68ada720bc2793db8189f0d00a20d1237c7c3bb9366a7563"
+  }
+ },
+ "music": {
+  "v": "1.0.2",
+  "what": "The program now says when a new version is ready.",
+  "sha": {
+   "mac-intel": "916eeb7faa2a00061a5f6c346fc858b50640ecaf8b6dff2395180f865ec2a6ab",
+   "mac": "e511710332666a34a8b0fb264070274478572e0098334c816227e24cad7f1f5f",
+   "windows": "a17666ff730b1b3e4255569e993fdb98b910722d6d2b5d7d7d4fffa2c284d18f"
+  }
+ },
+ "audio": {
+  "v": "1.0.1",
+  "what": "The program now says when a new version is ready.",
+  "sha": {
+   "mac": "e12bc955e379596ae3e3911273906fa1520445c15eb52340613f57d449541792",
+   "windows": "a3bdf53897e28d6fa25b37b9fd46b99ce4fc17ca0559bb96d5368086ad4c1c00",
+   "mac-intel": "a21e99ba32599de8bffbb0917dee801fbcdec9f2fbba736f15e524edf7983a08"
+  }
+ },
+ "loudness": {
+  "v": "1.0.1",
+  "what": "The program now says when a new version is ready.",
+  "sha": {
+   "windows": "ee696724764b24e1ee4c818bb8d4b2d80e6c33bf1dfb1b461dca4d10d871af9e",
+   "mac": "1a63393ce42a8761188cb7ac663ce5fd181ab6a2e319261c4e40b3dbd21c91f6",
+   "mac-intel": "65b62fbc319a74ec1e56bb1f22d2d8bd2a04d7558e9770531ad7751f691dc10c"
+  }
+ },
+ "gallery": {
+  "v": "1.0.2",
+  "what": "The program now says when a new version is ready.",
+  "sha": {
+   "mac": "15f5f987c3cee38025f0a851807ddb87072c1951df52e2edccfb88ebbdeef9df",
+   "mac-intel": "1505cf5b0c9904638f97383dd463c8ecbbd243cf0b3ddb76ca976bbfa305bf1d",
+   "windows": "61fd7760cc93876e1d820f3a34b8c55ea7d12b2c992cbaf325df3861c7a2c584"
+  }
  }
 }
