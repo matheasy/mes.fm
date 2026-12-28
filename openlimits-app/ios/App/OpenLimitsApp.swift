@@ -252,6 +252,7 @@ struct ContentView: View {
                     Link("Want a feature? Tell us at mes.fm/contact", destination: URL(string: "https://mes.fm/contact?subject=Open%20Limits%20app%20idea")!)
                 }
             }
+            .safeAreaInset(edge: .top, spacing: 0) { UpdateCard().padding(.horizontal) }
             .navigationTitle("Open Limits")
             .sheet(isPresented: $adding) { EditView(model: m, item: LimitItem(), isNew: true) }
             .sheet(item: $editing) { l in EditView(model: m, item: l, isNew: false) }

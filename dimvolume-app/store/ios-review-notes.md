@@ -11,7 +11,7 @@ MES Dim & Volume is a small utility for adults and teens who find the iPhone's v
 - Darker tab: step-by-step guide to the built-in iPhone settings that make the screen darker than the lowest brightness; "Open the Settings app" button; each step can be ticked as done.
 
 3. External services
-None. The app has no network code, no analytics, no ads, no payments, no AI services and no account. Settings are stored on the device only (UserDefaults). Privacy policy: https://mes.fm/privacy-policy#dim-volume
+None. The only network use is one question to the App Store (itunes.apple.com lookup) for the number of the app's newest version, so it can show a button that opens its App Store page; nothing about the person is sent. No analytics, no ads, no payments, no AI services and no account. Settings are stored on the device only (UserDefaults). Privacy policy: https://mes.fm/privacy-policy#dim-volume
 
 4. Regional differences
 None. The app works the same in every region.

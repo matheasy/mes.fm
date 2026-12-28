@@ -64,6 +64,8 @@ private fun Screen() {
         Text("Darker than the phone's lowest brightness, and volume in smaller steps.",
             color = MaterialTheme.colorScheme.onSurfaceVariant)
 
+        UpdateCard()
+
         if (!canOverlay) Note("Allow \"Display over other apps\" so the dimmer can cover every app. Taps go straight through it.",
             "Allow") {
             c.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${c.packageName}")))
