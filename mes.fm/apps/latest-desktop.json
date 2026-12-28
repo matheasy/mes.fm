@@ -1,12 +1,12 @@
 {
  "_about": "Newest version of each MES desktop program (GitHub downloads), read by desktop-shell/src/update.js. Written by desktop-shell/latest.py after a release is live.",
  "notes": {
-  "v": "1.0.6",
-  "what": "Older recordings get their sections (F3) inside the video file by themselves.",
+  "v": "1.0.7",
+  "what": "The last words of a recording are no longer cut off when you pause or stop.",
   "sha": {
-   "mac": "6f871f66c366ed48f17d3f3a2197c489adc8243b55cc35d95517408caa94e850",
-   "mac-intel": "777c6b320080a44cf768cc07f4aa0f71aac399f7845b70ace69ce2c24872edbc",
-   "windows": "53c99badbf73ede0a910d752d7cdf47e8ef42f57da39c59b5ea142e980df8395"
+   "mac": "e968a8d9056fa78a9a414e08f58711c6a0448ce03b3e1f96f3cc36f0d2d32a57",
+   "mac-intel": "bdc0499d5b9c0759e94b949c255c953d273cb229cde415ac9dde99cea53de798",
+   "windows": "fd83ae999db1f67bcfd7d2a11e2b10c4d3ef365b06fdce256f5563134aa2b16d"
   }
  },
  "sheets": {
@@ -37,12 +37,30 @@
   }
  },
  "video": {
-  "v": "1.0.2",
-  "what": "Play only a part, and the sections of a recording you add again.",
+  "v": "1.0.3",
+  "what": "Split is a large button now, with Split all layers beside it, and screen recordings keep their last words.",
   "sha": {
-   "mac": "9c2f3391fa09efcb09aa2d8e75d5031a8961f5be27ae35a49d5d0a89a990616c",
-   "mac-intel": "ad5d3c9243d210ad1db1daffd6ddc30cc5a0dc20268d60e09d79998f087e1c42",
-   "windows": "d8b1024d39313afa03471c37924d7c837f1f3dff2fa5a138d112fc8b2a7b5482"
+   "mac": "f0665fe45b42768eff92f49f872eb1f0fe15c4db763b4e8c44c6be89a3cb1a58",
+   "mac-intel": "4879c4020380d93d4ff060899913b470a679dc821e700164527fc47384dcc4b2",
+   "windows": "4596b684e46fdf09f42d9613da8f9c9f51dc853bcb2b690835a77a39b6a8506a"
+  }
+ },
+ "recorder": {
+  "v": "1.0.1",
+  "what": "The last words of a recording are no longer cut off when you pause or stop.",
+  "sha": {
+   "mac": "425f114c3dec39a6c37234b31cb9e2df215a01ac8bc4aa03ff1ec3dabce2d21f",
+   "mac-intel": "dc2fe7390f1431752f1ad5518304f8010ed49ccb5a67686c568e7e835bd7d188",
+   "windows": "dae11d79e8da164fde64c9bb53893bd525e93cb6e491b122f02b86db63ad769c"
+  }
+ },
+ "photo": {
+  "v": "1.0.1",
+  "what": "The results of the command search are wider, and you can drag their edge.",
+  "sha": {
+   "mac": "b5b5b1de4901414cbc9d26286293de92aa420ac5b42873bfedac408aa784f6d7",
+   "mac-intel": "ea280fcc2eb8c2b8bc0dd84d1884d386f4434ab2f4163fe27a96ca8c380cc862",
+   "windows": "7de54ef3d386f9caae5795c054b4d772463cb5a12d95ba790b2880b88eace8cf"
   }
  }
 }

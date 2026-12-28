@@ -39,7 +39,7 @@ Made by Math Easy Solutions (mes.fm). The same editor works in a browser at mes.
 
 ## News
 
-First release: cut and join videos on a timeline, add titles, captions, music and your voice, and export an MP4 without a watermark.
+Split is a large button now, with Split all layers beside it. Screen recordings keep their last words, and picture and voice stay together.
 
 ## Review notes
 
