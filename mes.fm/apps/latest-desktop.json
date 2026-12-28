@@ -1,12 +1,12 @@
 {
  "_about": "Newest version of each MES desktop program (GitHub downloads), read by desktop-shell/src/update.js. Written by desktop-shell/latest.py after a release is live.",
  "notes": {
-  "v": "1.0.5",
-  "what": "Your sections (F3) are saved inside the video, Open in Video Editor, a right-click menu for links, the pen writes on pictures, and rotating with the lasso.",
+  "v": "1.0.6",
+  "what": "Older recordings get their sections (F3) inside the video file by themselves.",
   "sha": {
-   "mac": "e2f214b77effd00b175fac4103a5f740caaf747a9cf017c7c53087d3d6762ea6",
-   "mac-intel": "d7ef11f73e4b4568c9fea42bc7ed5d76338662b7881bf699379559717d0d622c",
-   "windows": "fc78dfca2c0e78aa99a43d820a0efc3b425271314ffdda07d0e61aa3dfed5f85"
+   "mac": "6f871f66c366ed48f17d3f3a2197c489adc8243b55cc35d95517408caa94e850",
+   "mac-intel": "777c6b320080a44cf768cc07f4aa0f71aac399f7845b70ace69ce2c24872edbc",
+   "windows": "53c99badbf73ede0a910d752d7cdf47e8ef42f57da39c59b5ea142e980df8395"
   }
  },
  "sheets": {
@@ -37,12 +37,12 @@
   }
  },
  "video": {
-  "v": "1.0.1",
-  "what": "The sections of MES recordings are read from the video file itself.",
+  "v": "1.0.2",
+  "what": "Play only a part, and the sections of a recording you add again.",
   "sha": {
-   "mac": "2dfca988c8240216bc9a3c4514aae7f000a3b1fb1d95598ae145e565d14cd4a8",
-   "mac-intel": "54aefacaafd5606f28925c6677666a0595fc318880486c1f965752d5177fc161",
-   "windows": "1d3a6f492e3197ffa09c263b0cb55bbf115f8c66abc2eb12f370aabb7245e2f7"
+   "mac": "9c2f3391fa09efcb09aa2d8e75d5031a8961f5be27ae35a49d5d0a89a990616c",
+   "mac-intel": "ad5d3c9243d210ad1db1daffd6ddc30cc5a0dc20268d60e09d79998f087e1c42",
+   "windows": "d8b1024d39313afa03471c37924d7c837f1f3dff2fa5a138d112fc8b2a7b5482"
   }
  }
 }
