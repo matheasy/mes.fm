@@ -11,10 +11,12 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         window?.rootViewController = ShellViewController()
         window?.makeKeyAndVisible()
         SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: connectionOptions)
+        OpenedFiles.add(connectionOptions.urlContexts.map { $0.url })   // only apps that name file types get any
     }
 
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
         SceneDelegateProxy.shared.scene(scene, openURLContexts: URLContexts)
+        OpenedFiles.add(URLContexts.map { $0.url })
     }
 
     func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {

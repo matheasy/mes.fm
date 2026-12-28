@@ -1,9 +1,9 @@
 {
- "id": "upscale", "appId": "fm.mes.upscale", "name": "MES Upscale", "file": "MES-Upscale", "version": "1.0.1", "web": "https://mes.fm/upscale",
+ "id": "upscale", "appId": "fm.mes.upscale", "name": "MES Upscale", "file": "MES-Upscale", "version": "1.0.2", "build": "1.0.3", "web": "https://mes.fm/upscale",
  "desc": "Make photos, drawings and scans bigger and sharper with AI, on your own graphics card. Many pictures at once, up to 1,000 megapixels. Works offline.",
  "category": "public.app-category.photography", "msIdentity": "MathEasySolutions.MESUpscale",
- "plural": "pictures", "docs": "library", "defExt": "png", "writes": ["png", "jpg", "webp"], "exactSave": true, "anyFile": false, "bigFiles": true, "steady": true, "isolated": true, "fastGpu": true, "print": false,
- "about": "Your pictures stay on this computer.\nAI: Real-ESRGAN (BSD-3-Clause), ONNX Runtime (MIT), Tesseract (Apache-2.0)",
+ "plural": "pictures", "docs": "library", "defExt": "png", "writes": ["png", "jpg", "webp"], "exactSave": true, "anyFile": false, "bigFiles": true, "steady": true, "isolated": true, "fastGpu": true, "report": "upscale-app", "print": false,
+ "about": "Your pictures stay on this computer.\nOnly use pictures you may edit, and never to harm or harass anyone. Report a bad result with the Report button.\nAI: Real-ESRGAN (BSD-3-Clause), ONNX Runtime (MIT), Tesseract (Apache-2.0)",
  "types": [{"name": "Picture", "exts": ["png", "jpg", "jpeg", "webp", "gif", "bmp", "avif", "jfif"], "uti": ["public.png", "public.jpeg", "org.webmproject.webp", "com.compuserve.gif", "com.microsoft.bmp", "public.avif"], "mime": "image/png", "role": "Viewer"}],
  "window": {"width": 1240, "height": 820},
  "openLabel": "Add Pictures…", "openName": "Pictures", "saveLabel": "Save Result…", "saveAsLabel": "Save All Results Into a Folder…",

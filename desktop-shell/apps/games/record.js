@@ -13,7 +13,7 @@ const { start, sleep } = require("../../test/drive.js"), fs = require("fs"), pat
 	await sleep(2500);
 	await open("chess"); await sq(4, 1); await sq(4, 3); await sleep(3000); await sq(6, 0); await sq(5, 2); await sleep(3000); await home();
 	await open("solitaire"); for (let i = 0; i < 2; i++) { const p = await D.ev("const r=document.querySelector('.sl-card').getBoundingClientRect(),g=document.querySelector('#sl-stage').getBoundingClientRect();return [g.left+r.width/2+8,g.top+r.height/2+6]"); await click(p[0], p[1]); await sleep(700); } await sleep(700); await home();
-	await open("poker"); await at(btn("/^Deal me in/")); for (let i = 0; i < 4; i++) { await sleep(1400); if (await D.ev("return !!" + btn("/^(Check|Call)/"))) await at(btn("/^(Check|Call)/")); } await home();
+	await open("spider-solitaire"); await sleep(3000); await home();
 	await open("billiards"); await at('document.querySelector("[data-ov=helpok]")'); await sleep(600);
 	{ const p = await D.ev(`const e=[...document.querySelectorAll("#main-content button,#main-content [role=button]")].find(b=>/^HIT/.test(b.textContent.trim())&&b.getBoundingClientRect().width>20);if(!e)return null;const r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]`); if (p) { await D.cdp("Input.dispatchMouseEvent", { type: "mousePressed", x: p[0], y: p[1], button: "left", clickCount: 1 }); await sleep(900); await D.cdp("Input.dispatchMouseEvent", { type: "mouseReleased", x: p[0], y: p[1], button: "left", clickCount: 1 }); } }
 	await sleep(5000); await home();

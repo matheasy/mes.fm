@@ -3,7 +3,7 @@
  "name": "MES Games",
  "id": "fm.mes.games",
  "version": "1.0",
- "build": 3,
+ "build": 5,
  "ios_id": "6851986903",
  "noun": "game",
  "nouns": "games",
@@ -29,7 +29,6 @@
    "tools": [
     "solitaire",
     "spider-solitaire",
-    "poker",
     "dice-roller"
    ]
   },
@@ -86,7 +85,6 @@
   "connect-four": "Line up 3, 4, 5 or 6 on any board, against the computer or a friend beside you.",
   "tic-tac-toe": "Classic, ultimate, 3D, gomoku and more: fifteen ways to play noughts and crosses.",
   "solitaire": "Klondike and FreeCell with winnable deals, undo, hints and a new deal every day.",
-  "poker": "Texas Hold'em with play chips against computer players, and an odds calculator.",
   "billiards": "8-ball, 9-ball and trick shots with real spin, against the computer or a friend beside you.",
   "minesweeper": "Three classic sizes, boards you can solve without guessing, and a new one every day.",
   "droplet": "You are a drop of water: freeze, boil and flow through 18 puzzle levels.",
@@ -102,7 +100,6 @@
   "tic-tac-toe": "board noughts crosses xo gomoku ultimate",
   "solitaire": "cards patience klondike freecell",
   "spider-solitaire": "cards patience",
-  "poker": "cards holdem texas odds",
   "billiards": "pool 8-ball 9-ball cue table",
   "snooker": "pool cue table billiards",
   "minesweeper": "mines bombs logic puzzle",
@@ -148,13 +145,6 @@
    20,
    660,
    495
-  ],
-  "poker": [
-   "mes.fm/poker/img/logo-big.png",
-   0,
-   200,
-   570,
-   428
   ],
   "billiards": [
    "mes.fm/billiards/img/logo-big.png",
@@ -281,6 +271,7 @@
   }
  ],
  "left_out": {
+  "poker": "Play chips are simulated gambling for Apple, which takes that only from organizations (rejected 2026-12-28); stays on mes.fm/poker",
   "gta": "Another company's game",
   "march-madness": "Another organization's brand, needs live results",
   "nba-picks": "Leagues' brands, needs live results (also NFL, NHL, MLB, La Liga, Premier League picks)",

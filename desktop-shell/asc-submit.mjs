@@ -1,8 +1,8 @@
-// asc-submit.mjs <app> [--apply] [--news "text"]  -- the Mac App Store part of a release, safe to run again.
+// asc-submit.mjs <app> [--apply] [--fill = everything but sending] [--news "text"]  -- the Mac App Store part of a release, safe to run again.
 //   Before: ./release.sh <app> mas && xcrun altool --upload-app -t macos -f out/<app>/dist/mas-universal/*.pkg (README.md). Without --apply it only says where things stand.
 //   Fills the macOS version from apps/<app>/store/listing.json, uploads mac-N.png, attaches the build and submits; Apple releases it by itself after approval.
 //   Name, subtitle, category, price and countries belong to the app record that the iPhone app shares: set there, not here.
-import {api} from './asc.mjs';import {video} from './review-video.mjs';import fs from 'fs';import crypto from 'crypto';
+import {api} from './asc.mjs';import {resend} from './asc-resend.mjs';import {video} from './review-video.mjs';import fs from 'fs';import crypto from 'crypto';
 const id=process.argv[2],APPLY=process.argv.includes('--apply'),cfg=JSON.parse(fs.readFileSync(`apps/${id}/app.json`)),L=JSON.parse(fs.readFileSync(`apps/${id}/store/listing.json`)),APP=L.asc,VER=cfg.version;
 const ni=process.argv.indexOf('--news'),NEWS=ni>0?process.argv[ni+1]:'',st=v=>v.attributes.appStoreState,DONE=['READY_FOR_SALE','WAITING_FOR_REVIEW','IN_REVIEW','PENDING_APPLE_RELEASE','PROCESSING_FOR_APP_STORE'];
 const all=await api('GET',`apps/${APP}/appStoreVersions?filter[platform]=MAC_OS&limit=10`);console.log(cfg.name,all.map(v=>v.attributes.versionString+' '+st(v)).join(', '));
@@ -36,6 +36,9 @@ if(!film&&!all.some(x=>st(x)==='READY_FOR_SALE')){console.log('a first version i
 if(build.attributes.usesNonExemptEncryption===null)await api('PATCH','builds/'+build.id,{type:'builds',id:build.id,attributes:{usesNonExemptEncryption:false}});
 await api('PATCH',`appStoreVersions/${v.id}/relationships/build`,{type:'builds',id:build.id});
 for(let i=0;i<20;i++){const x=await api('GET',`appScreenshotSets/${set.id}/appScreenshots`);if(x.every(s=>s.attributes.assetDeliveryState.state==='COMPLETE'))break;await new Promise(r=>setTimeout(r,3000))}
+if(process.argv.includes('--fill')){console.log('filled in, build attached; not sent');process.exit(0)}
+/* Apple refused it before: the same submission goes back (answer Apple first, if it asked something) */
+const back=(await api('GET',`reviewSubmissions?filter[app]=${APP}&filter[platform]=MAC_OS&filter[state]=UNRESOLVED_ISSUES`))[0];if(back)await resend(back);
 let s=(await api('GET',`reviewSubmissions?filter[app]=${APP}&filter[platform]=MAC_OS&filter[state]=READY_FOR_REVIEW`))[0];
 if(!s)s=await api('POST','reviewSubmissions',{type:'reviewSubmissions',attributes:{platform:'MAC_OS'},relationships:{app:{data:{type:'apps',id:APP}}}});
 if(!(await api('GET',`reviewSubmissions/${s.id}/items`)).length)await api('POST','reviewSubmissionItems',{type:'reviewSubmissionItems',relationships:{reviewSubmission:{data:{type:'reviewSubmissions',id:s.id}},appStoreVersion:{data:{type:'appStoreVersions',id:v.id}}}});

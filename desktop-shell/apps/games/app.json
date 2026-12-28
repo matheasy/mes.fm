@@ -5,7 +5,7 @@
  "file": "MES-Games",
  "version": "1.0.3",
  "web": "https://mes.fm/games",
- "desc": "15 games in one program: chess, backgammon, cards, pool, puzzles, a racer and a flight simulator. Works offline.",
+ "desc": "14 games in one program: chess, backgammon, cards, pool, puzzles, a racer and a flight simulator. Works offline.",
  "category": "public.app-category.games",
  "msIdentity": "MathEasySolutions.MESGames",
  "bundle": "games",
