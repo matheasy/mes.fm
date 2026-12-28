@@ -4527,7 +4527,8 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		if (redrawing) return;
 		var el = e.target.closest(".nt-blk"); if (!el) return; el.classList.remove("is-focus"); el.__snapped = 0;
 		var tx = el.querySelector(".nt-tx"); if (!tx) return;
-		stripZw(tx); cleanStyles(tx); linkify(tx); tx.querySelectorAll("a[data-al]").forEach(trimLink);
+		var spot = txSpot && txSpot.tx === tx ? rangeSpot(txSpot.r, tx) : null;
+		stripZw(tx); cleanStyles(tx); linkify(tx); tx.querySelectorAll("a[data-al]").forEach(trimLink); if (spot) spotRange(spot);
 		if (!tx.textContent.trim() && !tx.querySelector("img,hr,table")) { var id = el.dataset.id; setTimeout(function gone() { if (SY && SY.busy()) { setTimeout(gone, 400); return; }   /* searching a symbol for this box */
 			if (document.activeElement !== tx && el.isConnected && !tx.textContent.trim() && !tx.querySelector("img,hr,table")) { page.blocks = page.blocks.filter(function (b) { return b.id !== id; }); el.remove(); dropSnap(); touchPage(true); } }, 150); return; }
 		if (syncText(el)) touchPage(true);
@@ -4535,6 +4536,27 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	/* typing "- ", "* " or "1. " at the start of a line makes a bulleted / numbered list (also "- words" + Enter);
 	   Tab / Shift+Tab move a list item in / out; Enter on an empty item ends the list (the browser does that). */
 	var SY = null;
+	/* leaving a box tidies it (typed addresses become links, empty spans go), and a range kept for a window that is open meanwhile then jumps to the
+	   start of the line. So its two ends are kept as "this line, after so many letters"; spotRange puts the range right again, if it moved */
+	function rangeSpot(rg, tx) {
+		function at(n, o) {
+			var b = n.nodeType === 1 ? n : n.parentNode; while (b !== tx && !BLOCKS.test(b.nodeName)) b = b.parentNode;
+			var r = document.createRange(); r.selectNodeContents(b); r.setEnd(n, o); return { b: b, n: r.toString().replace(/\u200B/g, "").length };
+		}
+		return { r: rg, tx: tx, at: at, a: at(rg.startContainer, rg.startOffset), z: at(rg.endContainer, rg.endOffset) };
+	}
+	function spotRange(k) {
+		var rg = k.r; if (!k.tx.isConnected) return rg;
+		function find(p, first) {
+			var w = document.createTreeWalker(p.b, NodeFilter.SHOW_TEXT), n, left = p.n, last = null;
+			while ((n = w.nextNode())) { last = n; if (left < n.nodeValue.length || !first && left === n.nodeValue.length) return [n, left]; left -= n.nodeValue.length; }
+			return last ? [last, last.nodeValue.length] : [p.b, 0];
+		}
+		function moved(n, o, p) { if (!k.tx.contains(n)) return true; var q = k.at(n, o); return q.b !== p.b || q.n !== p.n; }
+		var one = rg.collapsed && k.a.b === k.z.b && k.a.n === k.z.n, ms = moved(rg.startContainer, rg.startOffset, k.a), me = moved(rg.endContainer, rg.endOffset, k.z);
+		if (!ms && !me || !k.tx.contains(k.a.b) || !k.tx.contains(k.z.b)) return rg;
+		var e = find(k.z, false), b = one ? e : find(k.a, true); rg.setStart(b[0], b[1]); rg.setEnd(e[0], e[1]); return rg;
+	}
 	function caretRange() { var sl = getSelection(); return sl.rangeCount ? sl.getRangeAt(0) : null; }
 	function inList(node, tx) { for (var n = node; n && n !== tx; n = n.parentNode) if (n.nodeName === "LI") return n; return null; }
 	var BLOCKS = /^(DIV|P|LI|H1|H2|H3|H4|PRE|BLOCKQUOTE|UL|OL|TD|TH)$/;
@@ -5000,12 +5022,14 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 			var sl = getSelection(), rg = sl.rangeCount ? sl.getRangeAt(0).cloneRange() : null;
 			var la = rg && linkAtRange(rg, tx); if (la) { editLink(la); return; }
 			var w0 = rg ? rg.toString().replace(/\u200B/g, "") : "", many = /\n/.test(w0) || rg && !rg.collapsed && (!w0.trim() || rg.cloneContents().querySelector("img, div, li, .nt-eq"));   // more than words on one line: only the address
+			var spot = rg && rangeSpot(rg, tx);
 			ask({ title: "Link", text: many ? "Address for what is selected:" : "", words: many ? null : w0, value: "https://", ok: "Add link", refocus: false }).then(function (r) {
 				var u = many || r == null ? r : r.url, nw = many || r == null ? w0 : r.words.trim();
-				var ky = window.scrollY, kt = scroll.scrollTop; tx.focus({ preventScroll: true }); if (rg) { var s2 = getSelection(); s2.removeAllRanges(); s2.addRange(rg); } window.scrollTo(window.scrollX, ky); scroll.scrollTop = kt;
+				var ky = window.scrollY, kt = scroll.scrollTop; tx.focus({ preventScroll: true }); if (rg) { spotRange(spot); var s2 = getSelection(); s2.removeAllRanges(); s2.addRange(rg); } window.scrollTo(window.scrollX, ky); scroll.scrollTop = kt;
 				if (!(u || "").trim()) return; u = linkUrl(u);
 				if (!u) { toast("That is not a web address."); return; }
-				if (!many && (rg && rg.collapsed || nw !== w0.trim() && nw)) document.execCommand("insertHTML", false, '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(nw || u) + "</a>" + (rg && rg.collapsed ? "&nbsp;" : ""));
+				/* words with an address in them, which has become a link of its own meanwhile: one link takes the place of all of it */
+				if (!many && (rg && rg.collapsed || nw !== w0.trim() && nw || rg.cloneContents().querySelector("a") || linkAtRange(rg, tx))) document.execCommand("insertHTML", false, '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(nw || u) + "</a>" + (rg && rg.collapsed ? "&nbsp;" : ""));
 				else document.execCommand("createLink", false, u);
 				syncText(tx.closest(".nt-blk")); touchPage(true);
 			});
