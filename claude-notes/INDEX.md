@@ -250,7 +250,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `shared-header-and-width.md`: Header buttons on phones; Hide the floating top bar on phones; Wide / Theatre keep the sidebar + ad on any widescreen; Width switch floats; Header buttons on phones: always ONE row + a More panel; Titles; hub-theatre float; Mobile Apps in every burger menu; Long page titles start beside their colour...
 - `shared-hive-login.md`: Hive login without the extension: HiveAuth; Hive Keychain 4; Share my score on Hive
 - `shared-jump-to.md`: Jump-to scrollspy; Jump-to search; Jump-to sidebar padding + Comments entry; "Show on the page" in the floating panel
-- `shared-mobile-apps.md`: Update notice in the phone apps; Uploading Dim & Volume / Open Limits; `node app-bundles/asc-phone.mjs <key> --submit` does not copy the old ; iPhone apps: camera + microphone texts; iPhone apps: "Save to Photos" text; Mobile apps refresh; Android tester notes; Offline copies; Card views + Polls / T...
+- `shared-mobile-apps.md`: A page's CSS in the app builds; Update notice in the phone apps; Uploading Dim & Volume / Open Limits; `node app-bundles/asc-phone.mjs <key> --submit` does not copy the old ; iPhone apps: camera + microphone texts; iPhone apps: "Save to Photos" text; Mobile apps refresh; Android tester notes; Offlin...
 - `shared-page-scripts.md`: `main_js/math-keys.js`; MES Comments; Site search; Dark-mode contrast pass; Equation boxes typeset with MathJax; Dark-mode fix for FAQ text on tool pages; Share images + short meta descriptions for the classic calculator site; Privacy policy; Progress in the browser tab; Type it in words; Burger men...
 - `shared-ride-kit.md`: `tool_apps_src/ride-kit/scene.js`
 - `shared-sidebar.md`: Sidebar rework; Smart recommendations + Jump-to rail; Second sidebar ad (300x600); Cluster + graphing recommendations + "Show sidebar" after an automatic; Livestream recommendations; `add_sidebar.py`; `add_sidebar_math.py`; `add_bottom_ad.py`; Sidebar flip on Jump-to pages, timer mute, clock full-sc...
@@ -281,7 +281,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `tuner.md`: Tuner
 - `typing-app.md`: MES Typing Test; Decisions; Progress instead of a list; No leaderboard in the app; Speak per device; Android recognition lost words; iPhone; Digits; On-screen keyboard; Light mode fix on the website too; `few`; Tests; `node app-bundles/typing/test-typing.mjs`; State
 - `typing-test.md`: Voice Typing Test; Transcription Typing Test
-- `upscale.md`: MES Upscale; MES Upscale for Mac and Windows; "mes upscale" pass
+- `upscale.md`: MES Upscale; MES Upscale for Mac and Windows; "mes upscale" pass; Phone app without its page's CSS, fixed; Mac 1.0.0 rejected
 - `vancouver-train-ride.md`: MES Vancouver Train Ride; Not a TransLink product, keep it that way; Licences; Files; Tests; Data; Ride; View; Checks
 - `vatcalculator.md`: VAT Calculator 2.0
 - `video-app.md`: MES Video Editor as an app; Commands (phones); Commands (computers); Store texts; How the export works; Licences; Traps, Android; Traps, layout; Traps, iPhone / Safari; Traps, computers; Projects; Tested 2026-12-24; Ids and state; Signing; 1.1 for phones, 1.0.3 for computers; For the next version

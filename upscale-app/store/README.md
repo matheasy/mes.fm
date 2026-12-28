@@ -28,3 +28,6 @@ Bump versionCode / versionName (android/app/build.gradle) and MARKETING_VERSION 
   178 countries) release 1.0 (code 1) sent for review 2026-11-24. Join link https://play.google.com/apps/testing/fm.mes.upscale
 - Left: after approval add the links (mobile-apps.html card, android-testers.js, APP_STORE in build_tool_apps.py, installs lib I.APPS,
   mes.fm/apps/latest.json after Play releases).
+
+## Update 2026-12-28
+iPhone 1.0 build 3 replaced build 2 in review; Android 1.0.2 (3) sent for review in closed testing. Upload: `app-bundles/ios-release.sh upscale`. See claude-notes/upscale.md.
