@@ -2173,6 +2173,21 @@ APPS = {
                 brand=dict(slug="birthday-personality", title="MES Birthday Personality", tag="A character sketch for every day of the year."), tab=1,
                 lib_from=["birthday-personality"], nav_extra=BPA_NAV_INFO, menu_extra=BPA_NAV_MENU, js_v="2"),
     # MES Random Generators (2026-12-25, /edits a2520caf7b99): 29 generators on one engine (lib.js MESRG, data.js word lists); the random numbers = random/lib.js (MESRand)
+    # New Year pair (2026-12-27, /edits 804dfbc32acd): countdown lib.js = NY (on the Clock's CK and the Calendar's MESCal), resolutions lib.js = NR; tests tool_apps_src/new-year-countdown-tests.js, new-years-resolutions-tests.js; notes claude-notes/new-year-countdown.md, new-years-resolutions.md
+    "new-year-countdown": dict(title="MES New Year Countdown", page_title="New Year Countdown: Time Until Midnight in Your City",
+                tag="How long until midnight?", accent="#4338a8", dark="#2f2780", tint="#e8e6fa",
+                desc="Free New Year countdown: the days, hours, minutes and seconds until midnight in your time zone or any city, full screen with fireworks at zero. See which place gets the new year next on a world map, share it with your own message, or count down to the Lunar New Year, Nowruz and other New Years.",
+                meta_desc="Live New Year countdown for your time zone or any city: full screen with fireworks, a world map of who gets midnight next, and a link to share.",
+                js_v="1", vars={"SEO": "@seo.html"}, faq_ld=True, lib_from=["clock", "calendar"], pre_js=["/main_js/zone-fix.js?v=1", "/main_js/panel-view.js", "/main_js/select-search.js?v=2"],
+                nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/new-years-resolutions'>Resolutions</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/countdown-to-date'>Date Countdown</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/calendar'>Calendar</a></li>",
+                menu_extra="<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/new-years-resolutions\">Resolutions</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/countdown-to-date\">Date Countdown</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/calendar\">Calendar</a></li>"),
+    "new-years-resolutions": dict(title="MES New Year's Resolutions", page_title="New Year's Resolutions Tracker: Ideas, Streaks and a Printable Card",
+                tag="Small steps, all year.", accent="#1c7a50", dark="#125538", tint="#e0f4ea",
+                desc="Free New Year's resolutions tracker: choose from 60 ideas or write your own, tick them off each day, see your streak and whether you are on track for the year, and print a card for the wall. No sign-up: your goals stay on your device.",
+                meta_desc="Free New Year's resolutions tracker: 60 ideas, daily ticks, streaks, progress for the whole year and a card to print. Private, no sign-up.",
+                js_v="1", vars={"SEO": "@seo.html"}, faq_ld=True, pre_js=["/main_js/panel-view.js", "/main_js/select-search.js?v=2"],
+                nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/new-year-countdown'>New Year Countdown</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/workout-planner'>Workout Planner</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/calendar'>Calendar</a></li>",
+                menu_extra="<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/new-year-countdown\">New Year Countdown</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/workout-planner\">Workout Planner</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/calendar\">Calendar</a></li>"),
     # Protractor (2026-12-26, /edits e8f38d27ce38): lib.js = MESAngle (angles, side-view correction, edge snapping, tilt), tests tool_apps_src/protractor-tests.js, notes claude-notes/protractor.md
     "protractor": dict(title="MES Protractor", page_title="Online Protractor: Measure Angles on a Photo, with the Camera or a Level",
                 tag="Measure the angle of anything.", accent="#a8480a", dark="#7d3506", tint="#fdebdc",

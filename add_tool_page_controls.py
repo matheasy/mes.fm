@@ -55,6 +55,8 @@ TOOLS = [  # (directory, compact-bar title[, home path of the site the page belo
     ("alarm-clock", "Timer", "/timer"),   # Timer family page (brand option in build_tool_apps.py)
     ("pomodoro-timer", "Timer", "/timer"),   # Timer family page (brand option in build_tool_apps.py)
     ("interval-timer", "Timer", "/timer"),   # Timer family page (brand option in build_tool_apps.py)
+    ("new-year-countdown", "New Year Countdown"),
+    ("new-years-resolutions", "New Year's Resolutions"),
     ("countdown-to-date", "Timer", "/timer"),   # Timer family page (brand option in build_tool_apps.py)   # also built by build_tool_apps.py (new 2026-10-06)
     ("youtube-thumbnail", "YouTube Thumbnail"),
     ("stats", "Stats"),

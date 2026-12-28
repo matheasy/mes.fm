@@ -138,6 +138,8 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `nba-picks.md`: MES NBA Picks; MES Picks: NBA, NFL, MLB, NHL, La Liga, Premier League
 - `negative-index.md`: Light & Metamaterials Lab
 - `neuron-simulator.md`: MES Neuron Simulator
+- `new-year-countdown.md`: MES New Year Countdown; Nothing to update each year; `CITIES`
+- `new-years-resolutions.md`: MES New Year's Resolutions
 - `nhl-stats.md`: MES NHL Stats; Data; New season; Adjusting; `select.ss-native`; Overview, sorting, goals first; Sorting; First / second assists are not in either source
 - `notes.md`: Sections are inside the video file; Right-click on a link; Links whose words were changed; After a lasso the pen writes again; Letting go of a lasso leaves no dot; Pictures: editing stays editable, pen eraser in the editor, Photo Edit; The pen writes on pictures; Turn what the lasso picked; Recordin...
 - `office-apps.md`: MES Notes, MES Sheets, MES Docx, MES Text: the phone apps of /notes, /

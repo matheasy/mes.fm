@@ -188,7 +188,7 @@
 },
 "/calendar":{
 "added":"2026-09-30",
-"updated":"2026-12-25",
+"updated":"2026-12-27",
 "type":"Tool"
 },
 "/calories-burned-calculator":{
@@ -278,7 +278,7 @@
 },
 "/countdown-to-date":{
 "added":"2026-10-06",
-"updated":"2026-12-24",
+"updated":"2026-12-27",
 "type":"Tool"
 },
 "/crash-physics":{
@@ -866,6 +866,16 @@
 "updated":"2026-12-24",
 "type":"Simulation"
 },
+"/new-year-countdown":{
+"added":"2026-12-27",
+"updated":"2026-12-27",
+"type":"Tool"
+},
+"/new-years-resolutions":{
+"added":"2026-12-27",
+"updated":"2026-12-27",
+"type":"Tool"
+},
 "/nfl-picks":{
 "added":"2026-10-27",
 "updated":"2026-11-06",
@@ -1108,7 +1118,7 @@
 },
 "/reminder":{
 "added":"2026-10-21",
-"updated":"2026-12-24",
+"updated":"2026-12-27",
 "type":"Tool"
 },
 "/reverse-image-search":{
@@ -1328,7 +1338,7 @@
 },
 "/timezone":{
 "added":"2026-09-07",
-"updated":"2026-12-23",
+"updated":"2026-12-27",
 "type":"Tool"
 },
 "/tip-calculator":{
@@ -1413,7 +1423,7 @@
 },
 "/watch":{
 "added":"2026-11-07",
-"updated":"2026-12-27",
+"updated":"2026-12-26",
 "type":"Tool"
 },
 "/water-intake-calculator":{

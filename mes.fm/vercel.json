@@ -832,6 +832,8 @@
     { "source": "/:k(enigma-machine|enigma-simulator|enigma-decoder|enigma-cipher)", "destination": "/enigma", "permanent": true },
     { "source": "/:k(redirects|short-links|shortlinks|urls)", "destination": "/go", "permanent": true },
     { "source": "/timers", "destination": "/timer", "permanent": true },
+    { "source": "/:k(new-year|newyear|new-years|new-years-eve|new-year-timer|new-years-countdown|new-year-clock|countdown-to-new-year|time-until-new-year|days-until-new-year|chinese-new-year-countdown|lunar-new-year-countdown)", "destination": "/new-year-countdown", "permanent": true },
+    { "source": "/:k(resolutions|resolution|new-year-resolutions|new-year-resolution|new-years-resolution|resolution-tracker|habit-tracker|habits|goal-tracker|yearly-goals)", "destination": "/new-years-resolutions", "permanent": true },
     { "source": "/countdown", "destination": "/countdown-timer", "permanent": true },
     { "source": "/alarm", "destination": "/alarm-clock", "permanent": true },
     { "source": "/sw", "destination": "/stopwatch", "permanent": true },
