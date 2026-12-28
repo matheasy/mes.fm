@@ -29,7 +29,7 @@
 	#ny .ny-sim {position:absolute;top:.6em;left:50%;transform:translateX(-50%);background:var(--ny-glass);border:1px solid var(--ny-line);border-radius:2em;padding:.3em .4em .3em 1em;white-space:nowrap;font-size:.9rem;}
 	#ny .ny-sim span {color:var(--ny-ink);} #ny .ny-sim button {cursor:pointer;border:0;border-radius:2em;padding:.45em .9em;background:var(--ny-gold);color:#23190a;font-weight:700;}
 	#ny .ny-view.mes-pfill .ny-stage {flex:1 1 auto;height:auto;max-height:none;min-height:0;}
-	#ny .ny-view.mes-pside .ny-stage {height:100% !important;}
+	#ny .ny-view.mes-pside .ny-stage {height:calc(100vh - .8em) !important;height:calc(100dvh - .8em) !important;position:sticky;top:.4em;}
 	#ny .ny-wh {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5em;} #ny .ny-wh h2 {margin:0;border:0;flex:1 1 auto;font-size:1.35em;}
 	#ny .ny-wp {font-size:1.05em;min-height:3em;}
 	#ny .ny-map {position:relative;border-radius:.6em;overflow:hidden;background:#0c1230;} #ny .ny-map canvas {display:block;width:100%;}
