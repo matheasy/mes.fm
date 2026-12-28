@@ -10,6 +10,7 @@ module.exports = {
 	extraMetadata: { name: "mes-" + A.id + "-desktop", productName: A.name, version: A.version, description: A.desc, homepage: A.web, dependencies: {} },
 	directories: { output: rel(path.join(A.out, "dist")), buildResources: rel(gen) },
 	files: ["src/**", { from: rel(path.join(A.out, "www")), to: "www", filter: ["**/*"] }, "package.json", "!node_modules/**"],
+	asarUnpack: ["src/*.node"],   /* a real file, so it gets signed */
 	mac: { category: A.category, target: [{ target: "dmg" }], icon, hardenedRuntime: true, entitlements: rel(path.join(gen, "entitlements.mac.plist")), entitlementsInherit: rel(path.join(gen, "entitlements.mac.plist")), extendInfo: info, identity: WHO, gatekeeperAssess: false, notarize: true },
 	dmg: { artifactName: A.file + "-${version}-mac-${arch}.dmg", sign: true },
 	win: { target: [{ target: "nsis", arch: ["x64"] }], icon, signAndEditExecutable: false, artifactName: A.file + "-Setup-${version}.${ext}" },

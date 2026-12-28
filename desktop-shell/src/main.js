@@ -358,11 +358,18 @@ on("photo", async (r, q) => {
 	const im = nativeImage.createFromBuffer(bytes); if (im.isEmpty()) throw new Error("The picture could not be read."); if (!HIDDEN) require("electron").clipboard.writeImage(im); outside("https://mes.fm/photo"); return { how: "web", size: im.getSize() };
 });
 /* a pen is over the page: its buttons are key presses (Huion: E = erase), which go to the program in front, so this one comes to the front */
-on("penHere", r => {
+function penHere(r) {
 	const w = r.win; if (w.isDestroyed() || w.getChildWindows().some(c => c.isModal() && c.isVisible())) return "";
 	if (w.isFocused() && w.webContents.isFocused()) return "had it"; if (HIDDEN && !process.env.MES_DESK_FULL) return "takes it";
 	if (IS_MAC) app.focus({ steal: true }); w.focus(); w.webContents.focus(); return "takes it";
-});
+}
+on("penHere", penHere);
+/* Chromium tells a page nothing about a pen that hovers over a window without the keyboard, only that it touched: too late for a button pressed before.
+   On a Mac native/pen.m sees the pen coming ("pen" in app.json) */
+function penWatch() {
+	if (!IS_MAC || !CFG.pen || HIDDEN && !process.env.MES_DESK_FULL) return;
+	try { require("./pen.node").watch(n => { const r = wins.find(x => !x.win.isDestroyed() && x.win.getMediaSourceId().split(":")[1] === String(n)); if (r && r.ready) penHere(r); }); } catch (e) { console.error("pen: " + e.message); }
+}
 ipcMain.on("desk:state", (e, s) => {
 	const r = wins.find(x => x.win.webContents === e.sender); if (!r || !s) return;
 	r.state = { name: String(s.name || ""), path: String(s.path || ""), dirty: !!s.dirty, empty: !!s.empty && !r.queue.length, blank: !!s.blank && !r.queue.length, unsaved: (s.unsaved || []).map(String), paths: (s.paths || []).map(String), can: s.can || {} };
@@ -509,6 +516,7 @@ app.whenReady().then(() => {
 	if (UPD) upd = UPD.start({ paths: () => [...new Set(wins.flatMap(r => r.state.paths || []))].filter(p => fs.existsSync(p)), CFG, NAME, IS_MAC, IS_WIN, HIDDEN, settings: () => S, save: () => saveSettings(), on, open: u => { if (HIDDEN) fs.appendFileSync(path.join(app.getPath("userData"), "outside.log"), u + "\n"); else return shell.openExternal(u); }, send: (c, v) => { if (v.v) rebuildMenu(); const r = front(); BrowserWindow.getAllWindows().forEach(w => { if (!w.isDestroyed()) w.webContents.send(c, r && r.win === w || !v.card ? v : Object.assign({}, v, { card: false })); }); } });
 	media(); Menu.setApplicationMenu(buildMenu());
 	if (TRAY) TRAY.start();
+	penWatch();
 	const f = early; early = []; if (f.length) openPaths(f); if (!wins.length) newWindow();
 	app.on("activate", () => { if (!wins.length) newWindow(); else showMain(); });
 });
