@@ -362,7 +362,7 @@ APPS = {
                  tag="Open a book. Choose a voice. Listen.", accent="#8a3b12", dark="#6b2c0b", tint="#fbeadf",
                  desc="Turn a book (EPUB, PDF, Word, text) into an audiobook: natural voices, your device's voices, a copy of your own voice, or you reading it yourself. Bookmarks, sleep timer, MP3 with chapters, cloud saving, and thousands of free audiobooks.",
                  meta_desc="Free audiobook maker and player: open an EPUB, PDF, Word or text file and hear it in natural voices or your own. Bookmarks, sleep timer, MP3 export, free audiobooks.",
-                 js_v="1", js_parts=["store.js", "voice.js"], pre_js=["/main_js/panel-view.js?v=2", "/main_js/link-open.js?v=3", "/main_js/hive.js?v=2", "/main_js/cloud-files.js?v=5", "/main_js/narrate.js?v=1", "/main_js/mic-pick.js?v=1"]),
+                 js_v="1", js_parts=["store.js", "voice.js"], pre_js=["/main_js/panel-view.js?v=2", "/main_js/link-open.js?v=3", "/main_js/hive.js?v=2", "/main_js/cloud-files.js?v=6", "/main_js/narrate.js?v=1", "/main_js/mic-pick.js?v=1"]),
     "narration": dict(title="MES Narration", page_title="Text to Speech in Your Own Voice: Free Narration Tool (MP3, M4A, WAV)",
                  tag="Type it. Hear it. In your own voice.", accent="#6d28d9", dark="#4c1d95", tint="#ede9fe",
                  desc="Free text to speech narration tool: type a script and get a voice-over in 28 natural English voices or in your own voice from a 15-second sample. Runs in your browser, nothing uploaded. Download MP3, M4A or WAV, or add it to the MES Video Editor.",
