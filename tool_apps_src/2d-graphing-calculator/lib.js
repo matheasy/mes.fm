@@ -292,6 +292,15 @@ var GC = (function () {
 		var p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
 		return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p;
 	}
+	/** x values of a table: from, from + step, ... up to `to`; at most 501, a bad step falls back to a round one */
+	function tableXs(from, to, step) {
+		if (!isFinite(from) || !isFinite(to)) return [];
+		if (to < from) { var q = from; from = to; to = q; }
+		if (!(step > 0) || (to - from) / step > 500) step = niceStep((to - from) / 20 || 1);
+		var out = [], n = Math.floor((to - from) / step + 1e-9);
+		for (var i = 0; i <= n; i++) out.push(+(from + i * step).toPrecision(12));
+		return out;
+	}
 	function bisect(f, a, b, fa, fb) {
 		for (var i = 0; i < 60; i++) { var m = (a + b) / 2, fm = f(m); if (fm === 0 || fm !== fm) return m; if ((fa < 0) === (fm < 0)) { a = m; fa = fm; } else { b = m; fb = fm; } }
 		return (a + b) / 2;
@@ -420,6 +429,6 @@ var GC = (function () {
 		return (n < 0 ? '−' : '') + (Math.abs(n) === 1 ? '' : Math.abs(n)) + 'π' + (d === 1 ? '' : '/' + d);
 	}
 
-	return { encodeLink: encodeLink, decodeLink: decodeLink, styleOf: styleOf, rowOf: rowOf, STYLE: STYLE, PALETTE: PALETTE, pretty: pretty, piStep: piStep, piLabel: piLabel, makeM: makeM, analyze: analyze, compile: compile, fmtn: fmtn, niceStep: niceStep, keyPoints: keyPoints, zeros: zeros, extrema: extrema };
+	return { encodeLink: encodeLink, decodeLink: decodeLink, styleOf: styleOf, rowOf: rowOf, STYLE: STYLE, PALETTE: PALETTE, pretty: pretty, piStep: piStep, piLabel: piLabel, makeM: makeM, analyze: analyze, compile: compile, fmtn: fmtn, niceStep: niceStep, tableXs: tableXs, keyPoints: keyPoints, zeros: zeros, extrema: extrema };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = GC;

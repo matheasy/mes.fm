@@ -468,6 +468,24 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	@media (max-width:859px) {#g3 #g3-swap {display:none;}}
 	@media (orientation:landscape) and (max-height:560px) {#g3 #g3-swapt {display:none;}}
 
+	/* phones: things to press and drag are 40px or more */
+	@media (max-width:640px), (pointer:coarse) and (max-width:960px) {
+		#g3 .g3-toolbar button {min-height:40px;min-width:40px;}
+		#g3 .g3-param {grid-template-columns:1.6em 1fr 5em auto;padding:0.55em 0;}
+		#g3 .g3-param input[type=range] {height:40px;margin:0;}
+		#g3 .g3-param .g3-num {min-height:40px;font-size:16px;}
+		#g3 .g3-param .g3-lim {font-size:0.9em;} #g3 .g3-param .g3-lim input {min-height:36px;font-size:16px;width:4.4em;}
+		#g3 .g3-play {min-width:44px;min-height:44px;order:0;margin:0;}
+		#g3 .g3-side-top .tu-btn, #g3 .g3-side-top .tu-select {min-height:42px;font-size:16px;}
+	}
+
+	/* value at a point */
+	#g3 .g3-probe {margin:0.8em 0;border-top:1px solid #dfe4ea;padding-top:0.5em;} #g3 .g3-probe summary {cursor:pointer;font-weight:700;padding:0.3em 0;color:#1f2733;}
+	#g3 .g3-pr {display:grid;grid-template-columns:1.6em 1fr 5em;gap:0.4em;align-items:center;margin:0.3em 0;font-weight:400;} #g3 .g3-pr input[type=range] {width:100%;min-width:0;accent-color:var(--accent);} #g3 .g3-pr .g3-num {width:100%;box-sizing:border-box;padding:0.25em 0.3em;border:1px solid #b9c1cc;border-radius:0.3em;background:#fff;color:#222;}
+	#g3 .g3-pout p {margin:0.45em 0;line-height:1.45;color:#1f2733;} #g3 .g3-pout i {display:inline-block;width:0.75em;height:0.75em;border-radius:50%;margin-right:0.45em;} #g3 .g3-pout span {font-size:0.9em;color:#5b6472;margin-left:1.35em;}
+	html body.dark-mode #g3.tu .g3-probe {border-color:#454c58;} html body.dark-mode #g3.tu .g3-probe summary, html body.dark-mode #g3.tu .g3-pout p, html body.dark-mode #g3.tu .g3-pout b, html body.dark-mode #g3.tu .g3-pr b {color:#eceff4;} html body.dark-mode #g3.tu .g3-pout span {color:#aeb6c2;} html body.dark-mode #g3.tu .g3-pr .g3-num {background:#22252b;color:#eceff4;border-color:#4a5363;}
+	@media (max-width:640px), (pointer:coarse) and (max-width:960px) {#g3 .g3-pr input[type=range] {height:40px;margin:0;} #g3 .g3-pr .g3-num {min-height:40px;font-size:16px;} #g3 .g3-probe summary {padding:0.7em 0;}}
+
 
 	@media print {
 		.header, .info-bar-container, .side-bar, #footer, #comments-button, #comments-box, .color-box { display:none !important; }
@@ -629,6 +647,11 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode #g3 .g3-sidehead b{color:#d1d5db}
 	body.dark-mode #g3 .g3-sidehead button{border:1px solid #2f3742;background:#1a1a1a;color:#d1d5db}
 	body.dark-mode #g3 .g3-sidehead button:hover{background:#1b1527}
+	body.dark-mode #g3 .g3-probe{border-top:1px solid #28323e}
+	body.dark-mode #g3 .g3-probe summary{color:#d1d5db}
+	body.dark-mode #g3 .g3-pr .g3-num{border:1px solid #404a58;background:#1a1a1a;color:#dddddd}
+	body.dark-mode #g3 .g3-pout p{color:#d1d5db}
+	body.dark-mode #g3 .g3-pout span{color:#999da4}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
@@ -855,6 +878,12 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<button type="button" data-ins="(§, , )">( , , )</button><button type="button" data-ins="{0≤u≤2π, 0≤v≤π}">{u, v}</button><button type="button" data-ins="≤">≤</button><button type="button" data-ins="{§}">{ }</button>
 				</div>
 				<div id="g3-params" class="g3-params"></div>
+				<details class="g3-probe" id="g3-probe">
+					<summary>Value at a point</summary>
+					<label class="g3-pr"><b>x</b><input type="range" id="g3-px" min="0" max="1000" step="1" value="650" aria-label="x of the point"><input type="text" inputmode="text" class="g3-num" id="g3-pxn" aria-label="x value"></label>
+					<label class="g3-pr"><b>y</b><input type="range" id="g3-py" min="0" max="1000" step="1" value="650" aria-label="y of the point"><input type="text" inputmode="text" class="g3-num" id="g3-pyn" aria-label="y value"></label>
+					<div id="g3-pout" class="g3-pout"></div>
+				</details>
 				<div class="g3-domain" id="g3-domain">
 					<h3>Box</h3>
 					<div class="g3-dom-row"><b>x</b><input type="text" inputmode="decimal" data-ax="x" data-i="0" aria-label="x from"><span>to</span><input type="text" inputmode="decimal" data-ax="x" data-i="1" aria-label="x to"></div>
@@ -888,7 +917,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<div class="g3-readout" id="g3-readout" aria-live="off"></div>
 					<div class="g3-overlay" id="g3-overlay">Loading the 3D engine&hellip;</div>
 				</div>
-				<p class="tu-note g3-hint">Drag to rotate &middot; right-drag or Shift-drag to move &middot; scroll or pinch to zoom &middot; hover a surface to read its (x, y, z).</p>
+				<p class="tu-note g3-hint">Drag to rotate &middot; right-drag or Shift-drag to move &middot; scroll or pinch to zoom &middot; point at a surface (on a phone: tap it) to read its (x, y, z).</p>
 			</div>
 		</div>
 
@@ -1001,7 +1030,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/mes-ask.js?v=1" defer></script><script src="/3d-graphing-calculator/js/3d-graphing-calculator.js?v=4" defer></script>
+	<script src="/main_js/mes-ask.js?v=1" defer></script><script src="/3d-graphing-calculator/js/3d-graphing-calculator.js?v=5" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

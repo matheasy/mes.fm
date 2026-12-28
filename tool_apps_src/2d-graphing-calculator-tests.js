@@ -21,4 +21,6 @@ eq([1, 2, 3, 6, -1, 4].map(i => GC.piLabel(i, 1 / 6)), ["π/6", "π/3", "π/2", 
 const env = { P: { a: 2, b: 1 }, F: {}, M: GC.makeM(), userFns: {} };
 eq(["y=x^2-3", "x=2", "x^2+y^2=9", "y>x^2", "(cos(t),sin(t))", "r=1+cos(θ)", "a=2", "(2,3)"].map(t => GC.analyze(t, env).kind), ["func", "xfunc", "implicit", "ineq", "parametric", "polar", "param", "point"], "kinds of rows");
 eq(+GC.analyze("y = a x^2 + sin(0)", env).f(3).toFixed(6), 18, "a value");
+eq([GC.tableXs(-2, 2, 1), GC.tableXs(2, 0, 0.5), GC.tableXs(0, 0.3, 0.1)], [[-2, -1, 0, 1, 2], [0, 0.5, 1, 1.5, 2], [0, 0.1, 0.2, 0.3]], "table steps, no rounding dust");
+eq([GC.tableXs(0, 1e6, 1).length <= 501, GC.tableXs(0, 10, 0).length > 5, GC.tableXs(NaN, 2, 1), GC.tableXs(3, 3, 1)], [true, true, [], [3]], "table: huge range, bad step, nothing, one line");
 console.log(n + " passed, " + bad + " failed"); process.exit(bad ? 1 : 0);

@@ -489,7 +489,15 @@ var G3 = (function () {
 		return { pos: pos, idx: idx };
 	}
 
-	return { makeM: makeM, analyze: analyze, compile: compile, tokenize: tokenize, fmtn: fmtn, niceStep: niceStep, ticks: ticks,
+	/** z and the two slopes of a surface z = f(x, y) at a point (central differences); null when it has no value there */
+	function probe(d, x, y) {
+		if (!d || d.kind !== 'surface' || d.axis !== 'z') return null;
+		var at = function (a, b) { var v; try { v = d.f(a, b, 0, 0, 0, 0); } catch (e) { return NaN; } return d.cond && !d.cond(a, b, v) ? NaN : v; };
+		var z = at(x, y), h = 1e-4 * Math.max(1, Math.abs(x), Math.abs(y)); if (!isFinite(z)) return null;
+		var k = function (a, b) { var s = (a - b) / (2 * h), r = Math.round(s * 1e5) / 1e5; return Math.abs(r - s) < 2e-6 ? r : s; };
+		return { z: z, dx: k(at(x + h, y), at(x - h, y)), dy: k(at(x, y + h), at(x, y - h)) };
+	}
+	return { probe: probe, makeM: makeM, analyze: analyze, compile: compile, tokenize: tokenize, fmtn: fmtn, niceStep: niceStep, ticks: ticks,
 		surfaceMesh: surfaceMesh, psurfaceMesh: psurfaceMesh, curvePieces: curvePieces, implicitMesh: implicitMesh, gridMesh: gridMesh };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = G3;
@@ -841,6 +849,30 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 	}
 	var headLight = null;
 
+	/* ----- Value at a point: a pin on every surface z = f(x, y), with its slopes ----- */
+	var pin = { x: null, y: null }, pinGroup = null;
+	function pinFix() { ['x', 'y'].forEach(function (a) { var d = dom[a]; if (pin[a] == null) pin[a] = +(d[0] + (d[1] - d[0]) * 0.65).toPrecision(3); pin[a] = Math.max(d[0], Math.min(d[1], pin[a])); }); }
+	function pinPaint() {
+		if (pinGroup) { pinGroup.children.slice().forEach(function (c) { c.geometry.dispose(); c.material.dispose(); }); scene.remove(pinGroup); pinGroup = null; }
+		var on = $('g3-probe').open; if (!on) { requestRender(); return; } pinFix();
+		['x', 'y'].forEach(function (a) { var d = dom[a], r = $('g3-p' + a), n = $('g3-p' + a + 'n'); if (document.activeElement !== r) r.value = Math.round((pin[a] - d[0]) / (d[1] - d[0]) * 1000); if (document.activeElement !== n) n.value = G3.fmtn(pin[a]); });
+		var L2 = rows.filter(function (r) { return r.show && !r.err && r.desc && r.desc.kind === 'surface' && r.desc.axis === 'z'; }), html = '';
+		if (T && renderer) { pinGroup = new T.Group(); scene.add(pinGroup); }
+		L2.forEach(function (r) {
+			var p = G3.probe(r.desc, pin.x, pin.y); html += '<p><i style="background:' + inkColor(r.color) + '"></i>' + (p ? 'z = <b>' + G3.fmtn(+p.z.toPrecision(6)) + '</b><br><span>slope along x ' + (isFinite(p.dx) ? G3.fmtn(+p.dx.toPrecision(5)) : '&ndash;') + ', along y ' + (isFinite(p.dy) ? G3.fmtn(+p.dy.toPrecision(5)) : '&ndash;') + '</span>' : 'no value here') + '</p>';
+			if (!p || !pinGroup || p.z < dom.z[0] || p.z > dom.z[1]) return;
+			var s = new T.Mesh(new T.SphereGeometry(0.14, 18, 12), new T.MeshBasicMaterial({ color: isDark() ? 0xffffff : 0x111111, depthTest: false })); s.renderOrder = 11; s.position.copy(V(pin.x, pin.y, p.z)); pinGroup.add(s);
+		});
+		if (pinGroup && L2.length) { var a = V(pin.x, pin.y, dom.z[0]), b = V(pin.x, pin.y, dom.z[1]), g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array([a.x, a.y, a.z, b.x, b.y, b.z]), 3)); var ln = new T.Line(g, new T.LineBasicMaterial({ color: isDark() ? 0xffffff : 0x111111, transparent: true, opacity: 0.55, depthTest: false })); ln.renderOrder = 10; pinGroup.add(ln); }
+		$('g3-pout').innerHTML = html || '<p>Type a surface such as z = x^2 - y^2 first.</p>'; requestRender();
+	}
+	$('g3-probe').addEventListener('toggle', pinPaint);
+	$('g3-probe').addEventListener('input', function (e) {
+		var a = /^g3-px/.test(e.target.id) ? 'x' : 'y', d = dom[a], v;
+		if (e.target.type === 'range') v = d[0] + (d[1] - d[0]) * e.target.value / 1000; else { v = evalConst(e.target.value); if (v == null || !isFinite(v)) return; }
+		pin[a] = +(+v).toPrecision(4); pinPaint();
+	});
+
 	/* ----- meshes ----- */
 	var VIRIDIS = ['#440154', '#3b528b', '#21918c', '#5ec962', '#fde725'];
 	var vir = null;
@@ -966,7 +998,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 		var live = {};
 		rows.forEach(function (r) { live[r.id] = 1; buildRow(r, busy); });
 		plotGroup.children.slice().forEach(function (g) { var keep = rows.some(function (r) { return r.obj === g; }); if (!keep) disposeObj(g); });
-		syncLabels(); requestRender();
+		syncLabels(); if ($('g3-probe').open) pinPaint(); requestRender();
 	}
 
 	/* ----- box, grid, axes, labels ----- */

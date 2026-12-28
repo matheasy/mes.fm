@@ -22,6 +22,12 @@
 					<button type="button" data-ins="(§, , )">( , , )</button><button type="button" data-ins="{0≤u≤2π, 0≤v≤π}">{u, v}</button><button type="button" data-ins="≤">≤</button><button type="button" data-ins="{§}">{ }</button>
 				</div>
 				<div id="g3-params" class="g3-params"></div>
+				<details class="g3-probe" id="g3-probe">
+					<summary>Value at a point</summary>
+					<label class="g3-pr"><b>x</b><input type="range" id="g3-px" min="0" max="1000" step="1" value="650" aria-label="x of the point"><input type="text" inputmode="text" class="g3-num" id="g3-pxn" aria-label="x value"></label>
+					<label class="g3-pr"><b>y</b><input type="range" id="g3-py" min="0" max="1000" step="1" value="650" aria-label="y of the point"><input type="text" inputmode="text" class="g3-num" id="g3-pyn" aria-label="y value"></label>
+					<div id="g3-pout" class="g3-pout"></div>
+				</details>
 				<div class="g3-domain" id="g3-domain">
 					<h3>Box</h3>
 					<div class="g3-dom-row"><b>x</b><input type="text" inputmode="decimal" data-ax="x" data-i="0" aria-label="x from"><span>to</span><input type="text" inputmode="decimal" data-ax="x" data-i="1" aria-label="x to"></div>
@@ -55,7 +61,7 @@
 					<div class="g3-readout" id="g3-readout" aria-live="off"></div>
 					<div class="g3-overlay" id="g3-overlay">Loading the 3D engine&hellip;</div>
 				</div>
-				<p class="tu-note g3-hint">Drag to rotate &middot; right-drag or Shift-drag to move &middot; scroll or pinch to zoom &middot; hover a surface to read its (x, y, z).</p>
+				<p class="tu-note g3-hint">Drag to rotate &middot; right-drag or Shift-drag to move &middot; scroll or pinch to zoom &middot; point at a surface (on a phone: tap it) to read its (x, y, z).</p>
 			</div>
 		</div>
 
