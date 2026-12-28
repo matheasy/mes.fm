@@ -383,7 +383,7 @@ var MESImg = (function () {
 	var KEY = "mes-upscale:v1", S = { mode: "photo", scale: "2", w: 3840, det: 100, fmt: "png", q: 92, txt: "off", font: "sans", bold: false, tlv: "grid" };
 	try { var sv = JSON.parse(localStorage.getItem(KEY) || "{}"); for (var k in sv) if (k in S) S[k] = sv[k]; } catch (e) {}
 	function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
-	var items = [], seq = 0, running = false, stopReq = false, ortP = null, sessions = {}, provider = null;
+	var items = [], seq = 0, running = false, stopReq = false, ortP = null, sessions = {}, provider = null, planProv = null;
 	function mk(w, h) { var c = document.createElement("canvas"); c.width = w; c.height = h; return c; }
 	function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 	function fmtB(n) { return I && I.formatBytes ? I.formatBytes(n) : Math.round(n / 1024) + " KB"; }
@@ -439,7 +439,7 @@ var MESImg = (function () {
 	/* one x4 pass of the network over a canvas -> canvas 4x */
 	function aiPass(src, key, prog) {
 		return session(key, function (g, t) { status("Downloading the AI model… " + (g / 1e6).toFixed(1) + " of " + (t / 1e6).toFixed(1) + " MB"); setBar(g / t); }).then(function (x) {
-			var w = src.width, h = src.height, tiles = U.tilePlan(w, h, tileOpt(key, x.provider)), out = mk(w * 4, h * 4), ox = out.getContext("2d"), sx = src.getContext("2d", { willReadFrequently: true }), i = 0;
+			var w = src.width, h = src.height, tiles = U.tilePlan(w, h, tileOpt(key, planProv = x.provider)), out = mk(w * 4, h * 4), ox = out.getContext("2d"), sx = src.getContext("2d", { willReadFrequently: true }), i = 0;
 			var tc = null, tctx = null;
 			function next() {
 				if (stopReq) return Promise.reject(new Error("stopped"));
@@ -599,8 +599,13 @@ var MESImg = (function () {
 		if (!list.length) return;
 		running = true; stopReq = false; summary();
 		var tp = window.MESTabProgress ? MESTabProgress.task("Upscaling") : null, total = 0, done = 0, t0 = performance.now();
-		list.forEach(function (it) { var t = target(it); total += U.MODES[S.mode].ai ? U.countTiles(it.w, it.h, t.W, t.H, tileOpt(U.MODES[S.mode].model, provider)) : 1; });
+		/* the tiles are smaller on the processor, and which of the two it is shows only when the model has started: count again then */
+		var counted = planProv = planProv || provider;
+		function count(it) { var t = target(it); return U.MODES[S.mode].ai ? U.countTiles(it.w, it.h, t.W, t.H, tileOpt(U.MODES[S.mode].model, planProv)) : 1; }
+		list.forEach(function (it) { total += count(it); });
+		function recount() { counted = planProv; var i = list.findIndex(function (x) { return x.status === "busy"; }); if (i < 0) return; list[i]._tiles = count(list[i]); total = list[i]._start; list.slice(i).forEach(function (it) { total += count(it); }); }
 		function prog(n) {
+			if (planProv !== counted) recount();
 			done += n; var f = done / total, el = (performance.now() - t0) / 1000, left = done ? el / done * (total - done) : 0; setBar(f);
 			status("Upscaling… " + Math.round(f * 100) + "%" + (left > 3 ? " · about " + U.fmtSec(left) + " left" : "") + (provider === "wasm" ? " · on the processor (no WebGPU)" : ""));
 			if (tp) tp.set(f); var cur = list.filter(function (x) { return x.status === "busy"; })[0]; if (cur && cur.li) cur.li.querySelector(".up-ibar i").style.width = Math.round(100 * (done - cur._start) / cur._tiles) + "%";
@@ -608,7 +613,7 @@ var MESImg = (function () {
 		var chain = Promise.resolve();
 		list.forEach(function (it) {
 			chain = chain.then(function () {
-				if (stopReq) return; var t = target(it); it._start = done; it._tiles = U.MODES[S.mode].ai ? U.countTiles(it.w, it.h, t.W, t.H, tileOpt(U.MODES[S.mode].model, provider)) : 1;
+				if (stopReq) return; it._start = done; it._tiles = count(it);
 				it.status = "busy"; drawItem(it); status("Starting…");
 				return upscaleOne(it, prog).then(function () { dropPic(it); if (!U.MODES[S.mode].ai) prog(1); drawItem(it); summary(); }, function (e) {
 					if (e && e.message === "stopped") { it.status = it.out ? "done" : "wait"; drawItem(it); dropPic(it); return; }
