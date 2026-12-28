@@ -49,9 +49,12 @@
 					<button type="button" id="g3-box" title="Show a box or axes through the origin">Box</button>
 					<button type="button" id="g3-grid" title="Show the grid" aria-pressed="true">Grid</button>
 					<button type="button" id="g3-deg" title="Angle unit for sin, cos, tan" aria-pressed="false">Rad</button>
+					<button type="button" id="g3-undo" title="Undo (Ctrl / Cmd + Z)" aria-label="Undo" disabled>&#8630;</button>
+					<button type="button" id="g3-redo" title="Redo" aria-label="Redo" disabled>&#8631;</button>
 					<span class="g3-sp"></span>
-					<button type="button" id="g3-png" title="Download the graph as a PNG image">PNG</button>
-					<button type="button" id="g3-link" title="Copy a link to this graph">Link</button>
+					<button type="button" id="g3-mine" title="Save this graph or open a saved one" aria-expanded="false">My graphs</button>
+					<button type="button" id="g3-png" title="See the picture first, then download, copy or share it" aria-expanded="false">Picture</button>
+					<button type="button" id="g3-link" class="g3-share" title="A short link to this graph" aria-expanded="false">Share link</button>
 					<button type="button" id="g3-win" class="g3-win" title="Fill the browser window (Esc to leave)" aria-pressed="false">Fill window</button>
 					<button type="button" id="g3-full" title="Full screen" aria-label="Full screen">⛶</button>
 				</div>
@@ -61,6 +64,7 @@
 					<div class="g3-readout" id="g3-readout" aria-live="off"></div>
 					<div class="g3-overlay" id="g3-overlay">Loading the 3D engine&hellip;</div>
 				</div>
+				<div class="g3-panel" id="g3-panel" role="dialog" hidden></div>
 				<p class="tu-note g3-hint">Drag to rotate &middot; right-drag or Shift-drag to move &middot; scroll or pinch to zoom &middot; point at a surface (on a phone: tap it) to read its (x, y, z).</p>
 			</div>
 		</div>
@@ -81,7 +85,8 @@
 					<tr><td><code>sqrt</code> <code>abs</code> <code>|x|</code> <code>⌊x⌋</code> <code>⌈x⌉</code> <code>ln</code> <code>log</code> <code>exp</code> <code>sin</code> <code>cos</code> <code>tan</code> <code>atan2</code> <code>sinh</code> <code>mod</code> <code>root</code> <code>min</code> <code>max</code> <code>ylm(l, m, θ, φ)</code> <code>legendre(l, m, x)</code> <code>pi</code> <code>e</code></td><td>functions and constants (<code>ylm</code> = real spherical harmonic, θ from the z axis, φ around it: see the Examples) (<code>⌊ ⌋</code> and <code>⌈ ⌉</code> are on the <a href="/symbols">Symbol Copier</a>)</td></tr>
 				</tbody>
 			</table>
-			<p class="tu-note">The ⚙ button on a row sets its colouring (solid or by height), grid lines and opacity.</p>
+			<p class="tu-note">The ⚙ button on a row sets its colouring (solid or by height), grid lines and opacity, and gives you the equation as LaTeX.</p>
+			<p class="tu-note">Equations are shown the way you would write them by hand. Click one to change it.</p>
 		</div>
 
 		<div class="tu-toast" id="g3-toast" role="status"></div>

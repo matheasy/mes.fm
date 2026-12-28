@@ -571,11 +571,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = GC;
 			'<input type="text" class="gc-ltext" data-o="lt" maxlength="120" aria-label="Text of the label" placeholder="the equation itself">' +
 			(pt ? '' : '<div class="gc-seg" role="group" aria-label="Kind of line">' + ['Solid', 'Dashed', 'Dotted'].map(function (n, i) { return '<button type="button" data-od="' + i + '" aria-pressed="' + (r.d === i) + '">' + n + '</button>'; }).join('') + '</div>') +
 			'<label class="gc-sl">' + (pt ? 'Size' : 'Thickness') + '<input type="range" data-o="w" min="0.5" max="12" step="0.5" value="' + (r.w || St.lw) + '"></label>' +
+			(window.MESEq && !r.err && MESEq.tex(r.text, { fns: env.userFns }) ? '<p class="gc-lx">LaTeX: <button type="button" data-lx="1">Copy</button> <a target="_blank" rel="noopener" href="/latex?tex=' + encodeURIComponent(MESEq.tex(r.text, { fns: env.userFns }).one) + '">Open in LaTeX Render</a></p>' : '') +
 			(reg ? '<label class="gc-sl">Shading<input type="range" data-o="f" min="0" max="100" step="1" value="' + (r.f == null ? St.sh : r.f) + '"></label>' : '');
 		d.querySelector('.gc-ltext').value = r.lt; return d;
 	}
 	function rowEl(r) { return $('gc-rows').querySelector('[data-id="' + r.id + '"]'); }
-	function updateMsg(r) { var el = rowEl(r); if (!el) return; var m = el.querySelector('.gc-msg'), w = r.err && askRow(r); m.textContent = w ? 'Press Enter to graph: ' + w.said + ' (' + w.rows[w.rows.length - 1] + ')' : describe(r); m.className = 'gc-msg' + (r.err && !w ? ' is-err' : ''); }
+	function updateMsg(r) { var el = rowEl(r); if (!el) return; var m = el.querySelector('.gc-msg'), w = r.err && askRow(r); m.textContent = w ? 'Press Enter to graph: ' + w.said + ' (' + w.rows[w.rows.length - 1] + ')' : describe(r); m.className = 'gc-msg' + (r.err && !w ? ' is-err' : ''); if (window.MESEq) MESEq.show(el.querySelector('.gc-in'), r.text, { fns: env.userFns, err: !!r.err }); }
 	function rowById(id) { for (var i = 0; i < rows.length; i++) if (rows[i].id === +id) return rows[i]; return null; }
 	function setActive(id) { activeId = id; Array.prototype.forEach.call($('gc-rows').children, function (el) { el.classList.toggle('is-active', +el.dataset.id === id); }); scheduleKeys(); }
 	function askRow(r) { try { return window.MESAsk && /[a-z]{3,}/i.test(r.text) ? MESAsk.graph(/^(graph|plot|draw|sketch|show)\b/i.test(r.text) ? r.text : 'graph ' + r.text, 2) : null; } catch (e) { return null; } }
@@ -592,6 +593,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = GC;
 	boxRows.addEventListener('focusin', function (e) { var el = e.target.closest('.gc-row'); if (!el) return; if (e.target.classList.contains('gc-in')) lastInput = e.target; setActive(+el.dataset.id); });
 	boxRows.addEventListener('click', function (e) {
 		var el = e.target.closest('.gc-row'); if (!el) return; var r = rowById(el.dataset.id);
+		if (e.target.dataset.lx) { var lx = MESEq.tex(r.text, { fns: env.userFns }); if (lx) copyText(lx.one).then(function () { toast('LaTeX copied'); }, function () { toast('Copy failed'); }); return; }
 		if (e.target.closest('.gc-opts')) { optOpen = optOpen === r.id ? 0 : r.id; renderRows(); var ob = rowEl(r).querySelector('.gc-opts'); ob.focus({ preventScroll: true }); if (optOpen) rowEl(r).scrollIntoView({ block: 'nearest' }); return; }
 		if (e.target.dataset.od) { r.d = +e.target.dataset.od; Array.prototype.forEach.call(el.querySelectorAll('[data-od]'), function (b) { b.setAttribute('aria-pressed', String(b === e.target)); }); draw(); saveSoon(); return; }
 		if (e.target.closest('.gc-eye')) { r.show = !r.show; e.target.closest('.gc-eye').setAttribute('aria-pressed', String(r.show)); draw(); scheduleKeys(); saveSoon(); }
@@ -798,6 +800,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = GC;
 	var overLabel = null, lineW = 2.5, lineD = 0;
 	function pen(color, dashed) { ctx.strokeStyle = color; ctx.lineWidth = lineW; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; var k = Math.max(1, lineW / 2.5); ctx.setLineDash(lineD === 2 ? [0.1, lineW * 2.4] : lineD === 1 || dashed ? [9 * k, 8 * k] : []); }
 
+	/* the last place that is there between a (there) and b (not): sqrt(9 - x^2) comes down to the axis, instead of stopping a pixel before */
+	function edge(there, a, b) { for (var k = 0; k < 40; k++) { var m = (a + b) / 2; if (there(m)) a = m; else b = m; } return a; }
 	// y = f(x) with refinement so steep parts stay connected but real jumps (floor, tan) are broken
 	function plotFunc(d, color) {
 		pen(color); ctx.beginPath();
@@ -812,10 +816,13 @@ if (typeof module !== 'undefined' && module.exports) module.exports = GC;
 			if (pm !== pm) return false;
 			return seg(x0, p0, xm, pm, depth - 1) && seg(xm, pm, x1, p1, depth - 1);
 		}
-		var step = moving ? 2 : 1;
+		function fine(x) { var q = pyOf(val(x)); return q === q; }
+		var step = moving ? 2 : 1, gone = null;
 		for (var p = 0; p <= W + step; p += step) {
 			var x = wx(p), pp = pyOf(val(x));
-			if (pp !== pp) { on = false; lastY = NaN; continue; }
+			if (pp !== pp) { if (on) { var xe = edge(fine, lastX, x), pe = pyOf(val(xe)); if (pe < 0 || pe > H || seg(lastX, lastY, xe, pe, moving ? 0 : 14)) ctx.lineTo(px(xe), pe); } on = false; lastY = NaN; gone = x; continue; }
+			if (!on && gone != null) { var xs = edge(fine, x, gone), ps = pyOf(val(xs)); if (ps < 0 || ps > H || seg(xs, ps, x, pp, moving ? 0 : 14)) { ctx.moveTo(px(xs), ps); ctx.lineTo(p, pp); on = true; lastX = x; lastY = pp; gone = null; continue; } }
+			gone = null;
 			if (on && lastY === lastY) {
 				if (seg(lastX, lastY, x, pp, moving ? 0 : 7)) ctx.lineTo(p, pp);
 				else { ctx.moveTo(p, pp); }
@@ -825,10 +832,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = GC;
 		ctx.stroke();
 	}
 	function plotXFunc(d, color) {
-		pen(color); ctx.beginPath(); var on = false;
+		pen(color); ctx.beginPath(); var on = false, gone = null;
+		function at(y) { var x = d.f(y); if (d.cond && !d.cond(x, y, 0)) return NaN; var q = px(x); return isFinite(q) && Math.abs(q) <= 1e5 ? q : NaN; }
+		function fine(y) { var q = at(y); return q === q; }
 		for (var p = 0; p <= H + 1; p += 1) {
-			var y = wy(p), x = d.f(y); if (d.cond && !d.cond(x, y, 0)) x = NaN;
-			var q = px(x); if (!isFinite(q) || Math.abs(q) > 1e5) { on = false; continue; }
+			var y = wy(p), q = at(y); if (q !== q) { if (on) { var ye = edge(fine, wy(p - 1), y); ctx.lineTo(at(ye), py(ye)); } on = false; gone = y; continue; }
+			if (!on && gone != null) { var ys = edge(fine, y, gone); ctx.moveTo(at(ys), py(ys)); on = true; } gone = null;
 			if (on) ctx.lineTo(q, p); else ctx.moveTo(q, p); on = true; if (p % 6 === 0) note(q, p);
 		}
 		ctx.stroke();
@@ -836,13 +845,16 @@ if (typeof module !== 'undefined' && module.exports) module.exports = GC;
 	function plotParam(d, color, polar) {
 		var lo = d.tRange && d.tRange.lo != null ? d.tRange.lo : 0, hi = d.tRange && d.tRange.hi != null ? d.tRange.hi : 2 * Math.PI;
 		if (!(hi > lo)) return;
-		var n = moving ? 800 : 4000; pen(color); ctx.beginPath(); var on = false;
+		var n = moving ? 800 : 4000, on = false, gone = null; pen(color); ctx.beginPath();
+		function at(t) {
+			var X, Y; if (polar) { var r = d.r(t); X = r * Math.cos(t); Y = r * Math.sin(t); } else { X = d.fx(0, 0, t); Y = d.fy(0, 0, t); }
+			if (d.cond && !d.cond(X, Y, t)) return null; var a = px(X), b = py(Y); return isFinite(a) && isFinite(b) && Math.abs(a) <= 1e5 && Math.abs(b) <= 1e5 ? [a, b] : null;
+		}
 		for (var i = 0; i <= n; i++) {
-			var t = lo + (hi - lo) * i / n, X, Y;
-			if (polar) { var r = d.r(t); X = r * Math.cos(t); Y = r * Math.sin(t); } else { X = d.fx(0, 0, t); Y = d.fy(0, 0, t); }
-			if (d.cond && !d.cond(X, Y, t)) { on = false; continue; }
-			var a = px(X), b = py(Y); if (!isFinite(a) || !isFinite(b) || Math.abs(a) > 1e5 || Math.abs(b) > 1e5) { on = false; continue; }
-			if (on) ctx.lineTo(a, b); else ctx.moveTo(a, b); on = true; if (i % 12 === 0) note(a, b);
+			var t = lo + (hi - lo) * i / n, q = at(t), e;
+			if (!q) { if (on) { e = at(edge(at, t - (hi - lo) / n, t)); if (e) ctx.lineTo(e[0], e[1]); } on = false; gone = t; continue; }
+			if (!on && gone != null) { e = at(edge(at, t, gone)); if (e) { ctx.moveTo(e[0], e[1]); on = true; } } gone = null;
+			if (on) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); on = true; if (i % 12 === 0) note(q[0], q[1]);
 		}
 		ctx.stroke();
 	}
@@ -1074,18 +1086,28 @@ if (typeof module !== 'undefined' && module.exports) module.exports = GC;
 		return cv;
 		function list(measure) {   // the equations in a corner, each with its colour
 			var L = rows.filter(function (r) { return r.show && !r.err && r.desc && !/^(empty|error|param)$/.test(r.desc.kind); }), c = colors(), sz = Math.max(13, St.fs * 1.05), lh = sz * 1.6; if (!L.length) return null;
-			var T = L.map(function (r) { return GC.pretty(r.lt || r.text); }), bw = Math.max.apply(0, T.map(function (t) { return rich(t, sz, St.b); })) + sz * 3, bh = lh * L.length + sz * 0.7, x = 10, y = 10 + (St.ti ? titleH() : 0); if (measure) return { x: x, y: y, w: bw, h: bh };
+			var T = L.map(function (r) { var im = !r.lt && window.MESEq && MESEq.imageOf(r.text, { color: c.ink }), t = GC.pretty(r.lt || r.text); return { t: t, im: im, w: im ? im.w * sz * 1.12 : rich(t, sz, St.b), h: Math.max(lh, im ? im.h * sz * 1.12 + sz * 0.6 : 0) }; }), at = 0;
+			var bw = Math.max.apply(0, T.map(function (t) { return t.w; })) + sz * 3, bh = T.reduce(function (a, t) { return a + t.h; }, sz * 0.7), x = 10, y = 10 + (St.ti ? titleH() : 0); if (measure) return { x: x, y: y, w: bw, h: bh };
 			ctx.globalAlpha = 0.92; ctx.fillStyle = c.bg; ctx.fillRect(x, y, bw, bh); ctx.globalAlpha = 1; ctx.strokeStyle = c.major; ctx.lineWidth = 1; ctx.strokeRect(x, y, bw, bh);
-			L.forEach(function (r, i) { var yy = y + sz * 0.35 + lh * (i + 0.68); lineW = Math.min(6, r.w || St.lw); lineD = r.d; pen(inkColor(r.color)); ctx.beginPath(); ctx.moveTo(x + sz * 0.6, yy - sz * 0.35); ctx.lineTo(x + sz * 1.9, yy - sz * 0.35); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = c.ink; rich(T[i], sz, St.b, x + sz * 2.3, yy); });
+			L.forEach(function (r, i) { var q = T[i], mid = y + sz * 0.35 + at + q.h / 2, yy = mid + sz * 0.35; at += q.h; lineW = Math.min(6, r.w || St.lw); lineD = r.d; pen(inkColor(r.color)); ctx.beginPath(); ctx.moveTo(x + sz * 0.6, yy - sz * 0.35); ctx.lineTo(x + sz * 1.9, yy - sz * 0.35); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = c.ink; if (q.im) ctx.drawImage(q.im.img, x + sz * 2.3, mid - q.im.h * sz * 0.56, q.w, q.im.h * sz * 1.12); else rich(q.t, sz, St.b, x + sz * 2.3, yy); });
 		}
 	}
 	function fileName(ext) { var r = rows.filter(function (q) { return q.text.trim(); })[0], n = (St.ti || (r && r.text) || 'graph').replace(/[^\p{L}\p{N}=+.\-]+/gu, ' ').trim().slice(0, 50); return 'Graph ' + (n || 'picture') + '.' + ext; }
 	function save(b, name) { var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); }
+	/* the typeset equations have to be made before the picture, which is drawn in one go */
+	var picNo = 0;
+	function eqReady() {
+		if (!pic.eq || !window.MESEq) return Promise.resolve(); var keep = St, ink; if (pic.bg !== 'page') St = Object.assign({}, St, { pa: pic.bg === 'dark' ? 2 : 1 }); ink = colors().ink; St = keep;
+		return Promise.all(rows.filter(function (r) { return r.show && !r.err && !r.lt && r.text.trim(); }).map(function (r) { return MESEq.image(r.text, { fns: env.userFns, color: ink }); }));
+	}
 	function picPaint() {
 		Array.prototype.forEach.call(panel.querySelectorAll('.gc-seg'), function (g) { Array.prototype.forEach.call(g.children, function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === String(pic[g.dataset.k]))); }); }); panel.querySelector('[data-eq]').checked = pic.eq;
-		var cv = picture(pic), im = panel.querySelector('img'); try { localStorage.setItem('mes-graph2d:pic', JSON.stringify(pic)); } catch (e) {}
-		panel.querySelector('.gc-dim').textContent = cv.width + ' × ' + cv.height + ' pixels'; picBlob = null; panel.querySelector('.gc-prev').classList.toggle('is-clear', pic.bg === 'none');
-		cv.toBlob(function (b) { if (openP !== 'png' || !b) return; picBlob = b; if (picUrl) URL.revokeObjectURL(picUrl); im.src = picUrl = URL.createObjectURL(b); panel.querySelector('.gc-dim').textContent = cv.width + ' × ' + cv.height + ' pixels, ' + (b.size > 1e6 ? (b.size / 1048576).toFixed(1) + ' MB' : Math.round(b.size / 1024) + ' KB'); }, 'image/png');
+		var im = panel.querySelector('img'), my = ++picNo; try { localStorage.setItem('mes-graph2d:pic', JSON.stringify(pic)); } catch (e) {}
+		picBlob = null; eqReady().then(function () {
+		if (openP !== 'png' || my !== picNo) return; var cv = picture(pic);
+		panel.querySelector('.gc-dim').textContent = cv.width + ' × ' + cv.height + ' pixels'; panel.querySelector('.gc-prev').classList.toggle('is-clear', pic.bg === 'none');
+		cv.toBlob(function (b) { if (openP !== 'png' || my !== picNo || !b) return; picBlob = b; if (picUrl) URL.revokeObjectURL(picUrl); im.src = picUrl = URL.createObjectURL(b); panel.querySelector('.gc-dim').textContent = cv.width + ' × ' + cv.height + ' pixels, ' + (b.size > 1e6 ? (b.size / 1048576).toFixed(1) + ' MB' : Math.round(b.size / 1024) + ' KB'); }, 'image/png');
+		});
 	}
 	function canShareFile() { try { return !!(navigator.canShare && navigator.canShare({ files: [new File(['a'], 'a.png', { type: 'image/png' })] })); } catch (e) { return false; } }
 	function shareFile() { var f = new File([picBlob], fileName('png'), { type: 'image/png' }); navigator.share({ files: [f] }).catch(function (e) { if (e && e.name !== 'AbortError') toast('Could not open the share menu'); }); }

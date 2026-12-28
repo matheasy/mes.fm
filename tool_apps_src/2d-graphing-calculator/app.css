@@ -221,3 +221,5 @@
 	#gc .gc-tabt th {position:sticky;top:0;background:var(--ps);font-weight:700;max-width:11em;overflow:hidden;text-overflow:ellipsis;} #gc .gc-tabt th i {display:inline-block;width:0.7em;height:0.7em;border-radius:50%;margin-right:0.35em;}
 	#gc .gc-tabt td:first-child, #gc .gc-tabt th:first-child {text-align:left;font-weight:700;} #gc .gc-tabt tbody tr {cursor:pointer;} #gc .gc-tabt tbody tr:hover {background:var(--ps);} #gc .gc-tabt tbody tr.is-on {background:var(--accent);} #gc .gc-tabt tbody tr.is-on td {color:#fff;} html body.dark-mode #gc .gc-tabt tbody tr.is-on td {color:#0b1416;}
 	@media (max-width:640px), (orientation:landscape) and (max-height:560px) {body.gc-win #gc .gc-toolbar #gc-tab {order:1;}}
+	#gc .gc-lx {margin:0.4em 0;color:var(--pi);} #gc .gc-lx button {font:inherit;padding:0.15em 0.6em;border:1px solid var(--pl);border-radius:0.35em;background:var(--ps);color:var(--pi);cursor:pointer;}
+	@media (max-width:640px) {#gc .gc-lx button, #gc .gc-lx a {min-height:40px;display:inline-flex;align-items:center;}}

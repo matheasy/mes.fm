@@ -6,7 +6,8 @@
 	var $ = function (id) { return document.getElementById(id); };
 	var KEY = 'mes-graph3d:v1';
 	var THREE_URLS = ['https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js', 'https://unpkg.com/three@0.170.0/build/three.module.min.js'];
-	var PALETTE = ['#c74440', '#2d70b3', '#388c46', '#6042a6', '#fa7e19', '#1b1b1b', '#e0409a', '#00968a'];
+	var PALETTE = G3.PALETTE, layoutEl = document.querySelector('.g3-layout');
+	layoutEl.appendChild($('g3-toast'));   // inside what fills the window, or nobody sees it
 	var DEF_DOM = { x: [-5, 5], y: [-5, 5], z: [-5, 5] };
 	// [name, rows (text or [text, style]), optional box [x0,x1,y0,y1,z0,z1]]
 	var EXAMPLES = [
@@ -14,6 +15,7 @@
 		['Saddle', ['z = (x^2 - y^2)/5']],
 		['Ripple (sinc)', [['z = 4 sin(2sqrt(x^2 + y^2))/(2sqrt(x^2 + y^2))', 'h']]],
 		['Wave with sliders', ['a = 1', 'b = 0', 'z = 2sin(a x + b) cos(a y)']],
+		['Hemisphere', ['z = sqrt(9 - x^2 - y^2)']],
 		['Sphere (equation)', ['x^2 + y^2 + z^2 = 9']],
 		['Sphere (parametric)', ['(3cos(u)sin(v), 3sin(u)sin(v), 3cos(v)) {0<=u<=2π, 0<=v<=π}']],
 		['Torus', ['(sqrt(x^2 + y^2) - 3)^2 + z^2 = 1']],
@@ -39,13 +41,9 @@
 	var P = {}, pmeta = {}, F = {}, M = G3.makeM(), env = { P: P, F: F, M: M, userFns: {} };
 	var toastTimer;
 	function cloneDom(d) { return { x: d.x.slice(), y: d.y.slice(), z: d.z.slice() }; }
-	function toast(msg) { var t = $('g3-toast'); t.textContent = msg; t.classList.add('tu-toast--show'); clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove('tu-toast--show'); }, 1500); }
-	function copy(text, msg) {
-		function done() { toast(msg || 'Copied'); }
-		if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
-		function fallback() { var ta = document.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) { toast('Copy failed'); } document.body.removeChild(ta); }
-	}
-	function isDark() { return document.body.classList.contains('dark-mode'); }
+	function toast(msg) { var t = $('g3-toast'); t.textContent = msg; t.classList.add('tu-toast--show'); clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove('tu-toast--show'); }, 2200); }
+	var asDark = null;   // a picture may be light or dark whatever the page is
+	function isDark() { return asDark == null ? document.body.classList.contains('dark-mode') : asDark; }
 	function fmt4(v) { return Math.abs(v) < 1e-9 ? '0' : parseFloat(v.toPrecision(4)).toString(); }
 
 	/* ---------- state: rows, URL, localStorage ---------- */
@@ -63,16 +61,41 @@
 	function setDomArr(b) { if (b && b.length === 6 && b.every(isFinite) && b[0] < b[1] && b[2] < b[3] && b[4] < b[5]) { dom = { x: [b[0], b[1]], y: [b[2], b[3]], z: [b[4], b[5]] }; return true; } return false; }
 	function restore(s) {
 		rows = []; (s.r || []).forEach(function (a) { if (typeof a === 'string') a = [a]; addRow(String(a[0] || '').slice(0, 500), /^#[0-9a-f]{6}$/i.test(a[1]) ? a[1] : null, a[2] !== 0, a[3], a[4], +a[5]); });
-		deg = !!s.d; M.deg = deg;
+		deg = !!s.d; M.deg = deg; Object.keys(P).forEach(function (k) { delete P[k]; }); pmeta = {};
 		Object.keys(s.p || {}).forEach(function (k) { if (/^[A-Za-z]$/.test(k) && Array.isArray(s.p[k]) && s.p[k].every(isFinite)) { P[k] = s.p[k][0]; pmeta[k] = { min: s.p[k][1], max: s.p[k][2], step: s.p[k][3] > 0 ? s.p[k][3] : undefined, play: false }; } });
 		setDomArr(s.b);
 		if (s.c && s.c.length === 6 && s.c.every(isFinite)) cam = { theta: s.c[0], phi: s.c[1], dist: s.c[2], tx: s.c[3], ty: s.c[4], tz: s.c[5] };
 		if (s.o) { opts.box = s.o[0] !== 0; opts.grid = s.o[1] !== 0; }
 	}
-	function encode(s) { try { return btoa(unescape(encodeURIComponent(JSON.stringify(s)))); } catch (e) { return ''; } }
+	/* the short link: what is typed, the sliders, the box and the way it is looked at */
+	function link() {
+		var p = paramOrder.filter(function (n) { var m = pmeta[n]; return !m.row && P[n] !== 1 || m.min !== -10 || m.max !== 10 || m.step; }).map(function (n) { return [n, P[n], pmeta[n].min, pmeta[n].max, pmeta[n].step || 0]; });
+		var b = ['x', 'y', 'z'].reduce(function (l, a) { return l.concat(dom[a]); }, []), t = tween ? tween.to : [cam.theta, cam.phi, cam.dist, cam.tx, cam.ty, cam.tz], th = ((t[0] % 360) + 360) % 360, far = t[2] && T ? t[2] / fitDist() : 1;
+		var home = Math.abs(th - 30) < 0.05 && Math.abs(t[1] - 24) < 0.05 && Math.abs(far - 1) < 0.005 && !t[3] && !t[4] && !t[5], v = [+th.toFixed(1), +t[1].toFixed(1), far], list = rows.filter(function (q) { return q.text.trim(); });
+		return 'https://mes.fm/3d?' + G3.encodeLink({ rows: list.length ? list : rows, p: p, deg: deg, b: b.join() === '-5,5,-5,5,-5,5' ? null : b, o: (opts.box ? '' : 'a') + (opts.grid ? '' : 'n'), v: home ? null : t[3] || t[4] || t[5] ? v.concat(t[3], t[4], t[5]) : v });
+	}
+	var farOf = 0;   // the camera's distance in a link counts in "all in view", which is known when the graph has its size
+	function openLink(q) {
+		rows = []; q.rows.forEach(function (a) { addRow(a.text, a.color, a.show, a.style, a.wire, a.op); }); deg = q.deg; M.deg = deg;
+		q.p.forEach(function (a) { P[a[0]] = a[1]; pmeta[a[0]] = { min: a[2], max: a[3], step: a[4] || undefined, play: false }; });
+		if (q.b) setDomArr(q.b); opts.box = q.o.indexOf('a') < 0; opts.grid = q.o.indexOf('n') < 0;
+		if (q.v) { cam = { theta: q.v[0], phi: q.v[1], dist: 0, tx: q.v[3], ty: q.v[4], tz: q.v[5] }; if (Math.abs(q.v[2] - 1) > 0.001) farOf = q.v[2]; }
+	}
 	function decode(t) { try { return JSON.parse(decodeURIComponent(escape(atob(t)))); } catch (e) { return null; } }
-	var saveTimer;
-	function saveSoon() { clearTimeout(saveTimer); saveTimer = setTimeout(function () { try { localStorage.setItem(KEY, JSON.stringify(snapshot())); } catch (e) {} }, 400); }
+	/* saved as you go, and every pause is a step for Undo */
+	var CAM = /"c":\[[^\]]*\]/, saveTimer, hist = [], histAt = -1;
+	function saveNow() {
+		clearTimeout(saveTimer); saveTimer = 0; var t = JSON.stringify(snapshot()); try { localStorage.setItem(KEY, t); } catch (e) {}
+		if (histAt >= 0 && hist[histAt] === t) return; var key = t.replace(CAM, ''), was = histAt >= 0 ? hist[histAt].replace(CAM, '') : null;
+		if (key === was) hist[histAt] = t; else { hist = hist.slice(Math.max(0, histAt - 80), histAt + 1); hist.push(t); histAt = hist.length - 1; } undoBtns();   // moving the view alone is no step
+	}
+	function saveSoon() { clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 400); }
+	function undoBtns() { $('g3-undo').disabled = histAt < 1; $('g3-redo').disabled = histAt >= hist.length - 1; }
+	function undo(d) { if (saveTimer) saveNow(); if (histAt + d < 0 || histAt + d >= hist.length) return; histAt += d; var c = cam; show(JSON.parse(hist[histAt])); cam = c; undoBtns(); requestRender(); }
+	/* put a whole graph on the page */
+	function show(s) { restore(s); if (!rows.length) addRow(''); activeId = rows[0].id; tween = null; setDeg(); paintToggles(); renderDom(); renderRows(); compileAll(); rows.forEach(updateMsg); renderParams(true); layout(); if (T) { buildHelpers(); rebuildAll(false); } }
+	$('g3-undo').onclick = function () { undo(-1); }; $('g3-redo').onclick = function () { undo(1); };
+	layoutEl.addEventListener('keydown', function (e) { if ((e.ctrlKey || e.metaKey) && !e.altKey && /^[zy]$/i.test(e.key) && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) { e.preventDefault(); undo(e.key.toLowerCase() === 'y' || e.shiftKey ? 1 : -1); } });
 
 	/* ---------- compile every row ---------- */
 	var paramOrder = [];
@@ -142,7 +165,7 @@
 				'<div class="g3-opts"' + (r.open ? '' : ' hidden') + '>' +
 				'<label>Colour <select class="g3-style"><option value="s">Solid</option><option value="h">By height</option></select></label>' +
 				'<label><input type="checkbox" class="g3-wire"> Grid lines</label>' +
-				'<label>Opacity <input type="range" class="g3-op" min="0.1" max="1" step="0.05" aria-label="Opacity"></label></div>';
+				'<label>Opacity <input type="range" class="g3-op" min="0.1" max="1" step="0.05" aria-label="Opacity"></label><span class="g3-lx">LaTeX: <button type="button" class="g3-lxc">Copy</button> <a target="_blank" rel="noopener" href="/latex">Open in LaTeX Render</a></span></div>';
 			el.querySelector('.g3-in').value = r.text;
 			el.querySelector('.g3-style').value = r.style;
 			el.querySelector('.g3-op').value = r.op;
@@ -153,6 +176,8 @@
 	function updateMsg(r) {
 		var el = rowEl(r); if (!el) return; var m = el.querySelector('.g3-msg'), w = r.err && askRow(r); m.textContent = w ? 'Press Enter to graph: ' + w.said + ' (' + w.rows[w.rows.length - 1] + ')' : describe(r); m.className = 'g3-msg' + (r.err && !w ? ' is-err' : '');
 		el.querySelector('.g3-wire').checked = wireOn(r);
+		if (window.MESEq) MESEq.show(el.querySelector('.g3-in'), r.text, { fns: env.userFns, err: !!r.err });
+		var x = window.MESEq && !r.err && MESEq.tex(r.text, { fns: env.userFns }), a = el.querySelector('.g3-lx'); a.hidden = !x; if (x) a.querySelector('a').href = '/latex?tex=' + encodeURIComponent(x.one);
 	}
 	function rowById(id) { for (var i = 0; i < rows.length; i++) if (rows[i].id === +id) return rows[i]; return null; }
 	function setActive(id) { activeId = id; Array.prototype.forEach.call($('g3-rows').children, function (el) { el.classList.toggle('is-active', +el.dataset.id === id); }); }
@@ -174,6 +199,7 @@
 		var el = e.target.closest('.g3-row'); if (!el) return; var r = rowById(el.dataset.id), b;
 		if ((b = e.target.closest('.g3-eye'))) { r.show = !r.show; b.setAttribute('aria-pressed', String(r.show)); restyle(r); saveSoon(); }
 		else if ((b = e.target.closest('.g3-gear'))) { r.open = !r.open; b.setAttribute('aria-expanded', String(r.open)); el.querySelector('.g3-opts').hidden = !r.open; }
+		else if (e.target.closest('.g3-lxc')) { var lx = MESEq.tex(r.text, { fns: env.userFns }); if (lx) copyText(lx.one).then(function () { toast('LaTeX copied'); }, function () { toast('Copy failed'); }); }
 		else if (e.target.closest('.g3-del')) {
 			rows = rows.filter(function (x) { return x !== r; }); if (!rows.length) addRow('');
 			if (activeId === r.id) activeId = rows[rows.length - 1].id;
@@ -329,7 +355,7 @@
 	}
 	function initEngine(mod) {
 		T = mod;
-		renderer = new T.WebGLRenderer({ canvas: canvas, antialias: true, alpha: false });
+		renderer = new T.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });   // alpha: pictures without a background
 		renderer.localClippingEnabled = true;
 		scene = new T.Scene();
 		camera = new T.PerspectiveCamera(32, 1, 0.1, 2000); camera.up.set(0, 0, 1);
@@ -341,7 +367,7 @@
 		hoverDot.renderOrder = 10; hoverDot.visible = false; scene.add(hoverDot);
 		raycaster = new T.Raycaster();
 		overlay.hidden = true;
-		layout(); resize(true); buildHelpers(); rebuildAll(false); requestRender();
+		layout(); resize(true); if (farOf) { cam.dist = fitDist() * farOf; farOf = 0; } buildHelpers(); rebuildAll(false); requestRender();
 	}
 	var headLight = null;
 
@@ -399,8 +425,9 @@
 		var nu = m.nu, nv = m.nv, su = Math.max(1, Math.round(nu / 20)), sv = Math.max(1, Math.round(nv / 20)), seg = [];
 		function push(p, r) { seg.push(pos[p * 3], pos[p * 3 + 1], pos[p * 3 + 2], pos[r * 3], pos[r * 3 + 1], pos[r * 3 + 2]); }
 		function stops(n, st) { var out = []; for (var k = 0; k < n; k += st) out.push(k); out.push(n); return out; }
-		stops(nv, sv).forEach(function (j) { for (var i = 0; i < nu; i++) { var a = j * (nu + 1) + i; if (m.ok[a] && m.ok[a + 1] && !m.hb[a]) push(a, a + 1); } });
-		stops(nu, su).forEach(function (i) { for (var j = 0; j < nv; j++) { var a = j * (nu + 1) + i; if (m.ok[a] && m.ok[a + nu + 1] && !m.vb[a]) push(a, a + nu + 1); } });
+		stops(nv, sv).forEach(function (j) { for (var i = 0; i < nu; i++) { var a = j * (nu + 1) + i; if (m.ok[a] && m.ok[a + 1]) { if (!m.hb[a]) push(a, a + 1); } else if (m.hr[a] >= 0) push(m.ok[a] ? a : a + 1, m.hr[a]); } });
+		stops(nu, su).forEach(function (i) { for (var j = 0; j < nv; j++) { var a = j * (nu + 1) + i; if (m.ok[a] && m.ok[a + nu + 1]) { if (!m.vb[a]) push(a, a + nu + 1); } else if (m.vr[a] >= 0) push(m.ok[a] ? a : a + nu + 1, m.vr[a]); } });
+		for (var e = 0; e < m.rim.length; e += 2) push(m.rim[e], m.rim[e + 1]);
 		var lg = new T.BufferGeometry(); lg.setAttribute('position', new T.BufferAttribute(new Float32Array(seg), 3));
 		return { mesh: g, lines: lg };
 	}
@@ -506,8 +533,8 @@
 		if (!T) return;
 		helperGroup.children.slice().forEach(disposeObj);
 		var c = colors(), hx = L.hx, hy = L.hy, hz = L.hz, tx = G3.ticks(dom.x[0], dom.x[1], 6), ty = G3.ticks(dom.y[0], dom.y[1], 6), tz = G3.ticks(dom.z[0], dom.z[1], 6);
-		renderer.setClearColor(new T.Color(c.bg), 1);
-		var floor = opts.box ? -hz : Math.max(-hz, Math.min(hz, sz(0)));
+		renderer.setClearColor(new T.Color(c.bg), clear ? 0 : 1);
+		var floor = Math.max(-hz, Math.min(hz, sz(0)));
 		if (opts.grid) {
 			var gp = [], gm = [];
 			// minor lines at a fifth of the tick step (when not too dense), major lines at the ticks
@@ -530,6 +557,7 @@
 				e.push(p[0] * hx, p[1] * hy, -hz, q[0] * hx, q[1] * hy, -hz, p[0] * hx, p[1] * hy, hz, q[0] * hx, q[1] * hy, hz, p[0] * hx, p[1] * hy, -hz, p[0] * hx, p[1] * hy, hz);
 			});
 			helperGroup.add(lineSeg(e, c.box, 1));
+			if (opts.grid) { var ax0 = sx(0), ay0 = sy(0), inx = Math.abs(ax0) <= hx, iny = Math.abs(ay0) <= hy, al = []; if (iny) al.push(-hx, ay0, floor, hx, ay0, floor); if (inx) al.push(ax0, -hy, floor, ax0, hy, floor); if (inx && iny) al.push(ax0, ay0, -hz, ax0, ay0, hz); helperGroup.add(lineSeg(al, c.box, 0.8)); }
 		} else {
 			var ox = Math.max(-hx, Math.min(hx, sx(0))), oy = Math.max(-hy, Math.min(hy, sy(0))), oz = Math.max(-hz, Math.min(hz, sz(0)));
 			helperGroup.add(lineSeg([-hx, oy, oz, hx, oy, oz, ox, -hy, oz, ox, hy, oz, ox, oy, -hz, ox, oy, hz], c.axis, 1));
@@ -721,22 +749,124 @@
 	$('g3-grid').addEventListener('click', function () { opts.grid = !opts.grid; paintToggles(); buildHelpers(); saveSoon(); });
 	function setDeg() { M.deg = deg; $('g3-deg').textContent = deg ? 'Deg' : 'Rad'; $('g3-deg').setAttribute('aria-pressed', String(deg)); }
 	$('g3-deg').addEventListener('click', function () { deg = !deg; setDeg(); changed(); });
-	$('g3-png').addEventListener('click', function () {
-		if (!T) { toast('The 3D graph is not ready yet'); return; }
-		draw();   // render and copy in the same task, so the WebGL buffer is still there
-		var out = document.createElement('canvas'), pr = renderer.getPixelRatio(); out.width = canvas.width; out.height = canvas.height;
-		var ctx = out.getContext('2d'); ctx.drawImage(canvas, 0, 0);
-		ctx.scale(pr, pr); ctx.textBaseline = 'middle';
-		labels.concat(pointLabels).forEach(function (l) {
-			if (l.el.style.visibility === 'hidden' || l.sx == null) return;
-			var cs = getComputedStyle(l.el); ctx.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily; ctx.fillStyle = cs.color;
-			ctx.textAlign = l.left ? 'left' : 'center'; ctx.fillText(l.el.textContent, l.sx + (l.left ? l.dx : 0), l.sy + (l.left ? l.dy : 0));
+	/* ---------- panels over the graph: Picture, Share, My graphs (one at a time, inside what fills the window) ---------- */
+	var panel = $('g3-panel'), openP = '';
+	function closePanel() { if (!openP) return false; var b = $('g3-' + openP); openP = ''; panel.hidden = true; ['png', 'link', 'mine'].forEach(function (k) { $('g3-' + k).setAttribute('aria-expanded', 'false'); }); if (panel.contains(document.activeElement) && b) b.focus({ preventScroll: true }); return true; }
+	function closeTop() { return closePanel(); }
+	function openPanel(k, title, html) {
+		if (openP === k) { closePanel(); return false; } closePanel(); openP = k; $('g3-' + k).setAttribute('aria-expanded', 'true');
+		panel.className = 'g3-panel g3-p-' + k; panel.setAttribute('aria-label', title); panel.innerHTML = '<div class="g3-phead"><b>' + title + '</b><button type="button" class="g3-x" aria-label="Close" title="Close (Esc)">&#10005;</button></div><div class="g3-pbody">' + html + '</div>'; panel.hidden = false;
+		panel.querySelector('.g3-x').onclick = closePanel; return true;
+	}
+	function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+	function seg(k, L) { return '<div class="g3-seg" role="group" data-k="' + k + '">' + L.map(function (a) { return '<button type="button" data-v="' + a[0] + '">' + a[1] + '</button>'; }).join('') + '</div>'; }
+	/* Picture: what it will look like, before it is saved. The scene is drawn anew at the size asked for (never a stretched copy). */
+	var pic = { size: 'as', bg: 'page', eq: false, x: 1 }, picUrl = '', picBlob = null, clear = false; try { pic = Object.assign(pic, JSON.parse(localStorage.getItem('mes-graph3d:pic') || '{}')); } catch (e) {}
+	var SIZES = { as: ['As on the screen', 0, 0], wide: ['Slide 16:9', 1920, 1080], square: ['Square', 1080, 1080], page: ['Document 4:3', 1600, 1200], tall: ['Phone 9:16', 1080, 1920] };
+	function eqRows() { return rows.filter(function (r) { return r.show && !r.err && r.desc && !/^(empty|error|param|def)$/.test(r.desc.kind); }); }
+	function inkOf(o) { return o.bg === 'dark' || o.bg === 'page' && document.body.classList.contains('dark-mode') ? '#e8e8ea' : '#1b1b1b'; }
+	/* the typeset equations have to be made before the picture, which is drawn in one go */
+	function eqReady(o) { return o.eq && window.MESEq ? Promise.all(eqRows().map(function (r) { return MESEq.image(r.text, { fns: env.userFns, color: inkOf(o) }); })) : Promise.resolve(); }
+	function picture(o) {
+		var z = SIZES[o.size] || SIZES.as, w = z[1] || W * 2, h = z[2] || H * 2, k = z[1] ? Math.min(w, h) / 620 : 2, gl = renderer.getContext(), most = Math.min(8000, gl.getParameter(gl.MAX_RENDERBUFFER_SIZE), gl.getParameter(gl.MAX_TEXTURE_SIZE)), m = Math.min(o.x || 1, most / Math.max(w, h));
+		var cv = document.createElement('canvas'), keep = { W: W, H: H, pr: renderer.getPixelRatio(), dist: cam.dist, dot: hoverDot.visible }, ctx = cv.getContext('2d'); cv.width = Math.round(w * m); cv.height = Math.round(h * m);
+		var share = cam.dist ? cam.dist / fitDist() : 0;
+		function look() { buildHelpers(); rows.forEach(function (r) { restyle(r, true); }); }
+		rebuildAll(false);   // what was typed a moment ago is in it
+		try {
+			asDark = o.bg === 'page' ? null : o.bg === 'dark'; clear = o.bg === 'none'; hoverDot.visible = false; W = w / k; H = h / k;
+			renderer.setPixelRatio(1); renderer.setSize(cv.width, cv.height, false); camera.aspect = W / H; camera.updateProjectionMatrix(); if (share) cam.dist = fitDist() * share;
+			look(); draw(); ctx.drawImage(canvas, 0, 0, cv.width, cv.height);   // in the same task, so the WebGL buffer is still there
+			ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0); ctx.textBaseline = 'middle'; var dk = isDark();
+			labels.concat(pointLabels).forEach(function (l) {
+				if (l.el.style.visibility === 'hidden' || l.sx == null) return; var ax = /--axis/.test(l.el.className);
+				ctx.font = ax ? 'italic 700 14px system-ui, -apple-system, sans-serif' : l.left ? '12px ui-monospace, Menlo, Consolas, monospace' : '11px system-ui, -apple-system, sans-serif'; ctx.fillStyle = ax || l.left ? (dk ? '#e8e8ea' : '#2a3140') : dk ? '#b8b8c0' : '#4a5160';
+				ctx.textAlign = l.left ? 'left' : 'center'; ctx.fillText(l.el.textContent, l.sx + (l.left ? l.dx : 0), l.sy + (l.left ? l.dy : 0));
+			});
+			if (o.eq) list(dk);
+		} finally {
+			asDark = null; clear = false; W = keep.W; H = keep.H; cam.dist = keep.dist; hoverDot.visible = keep.dot; renderer.setPixelRatio(keep.pr); renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix(); look(); draw();
+		}
+		return cv;
+		function list(dk) {   // the equations in a corner, each with its colour
+			var sz = 15, y = 10, L2 = eqRows().map(function (r) { var im = window.MESEq && MESEq.imageOf(r.text, { color: inkOf(o) }); ctx.font = sz + 'px ui-monospace, Menlo, Consolas, monospace'; var s = im ? Math.min(sz * 1.15, (W - 70) / im.w) : sz; return { r: r, im: im, s: s, w: im ? im.w * s : ctx.measureText(r.text).width, h: Math.max(sz * 1.75, im ? im.h * s + 10 : 0) }; }); if (!L2.length) return;
+			var bw = Math.max.apply(0, L2.map(function (l) { return l.w; })) + 42, bh = L2.reduce(function (a, l) { return a + l.h; }, 8);
+			ctx.globalAlpha = 0.9; ctx.fillStyle = dk ? '#161618' : '#ffffff'; ctx.fillRect(10, y, bw, bh); ctx.globalAlpha = 1; ctx.strokeStyle = dk ? '#4a4a54' : '#cdd2d9'; ctx.lineWidth = 1; ctx.strokeRect(10, y, bw, bh); y += 4; ctx.textAlign = 'left';
+			L2.forEach(function (l) { var mid = y + l.h / 2; ctx.fillStyle = inkColor(l.r.color); ctx.beginPath(); ctx.arc(25, mid, 5.5, 0, 7); ctx.fill(); ctx.fillStyle = dk ? '#e8e8ea' : '#1b1b1b'; if (l.im) ctx.drawImage(l.im.img, 40, mid - l.im.h * l.s / 2, l.w, l.im.h * l.s); else ctx.fillText(l.r.text, 40, mid); y += l.h; });
+		}
+	}
+	function fileName(ext) { var r = rows.filter(function (q) { return q.text.trim(); })[0], n = ((r && r.text) || 'graph').replace(/[^\p{L}\p{N}=+.\-]+/gu, ' ').trim().slice(0, 50); return 'Graph ' + (n || 'picture') + '.' + ext; }
+	function save(b, name) { var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); }
+	var picNo = 0;
+	function picPaint() {
+		Array.prototype.forEach.call(panel.querySelectorAll('.g3-seg'), function (g) { Array.prototype.forEach.call(g.children, function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === String(pic[g.dataset.k]))); }); }); panel.querySelector('[data-eq]').checked = pic.eq;
+		var im = panel.querySelector('img'), my = ++picNo; try { localStorage.setItem('mes-graph3d:pic', JSON.stringify(pic)); } catch (e) {}
+		picBlob = null; eqReady(pic).then(function () {
+		if (openP !== 'png' || my !== picNo) return; var cv = picture(pic);
+		panel.querySelector('.g3-dim').textContent = cv.width + ' × ' + cv.height + ' pixels'; panel.querySelector('.g3-prev').classList.toggle('is-clear', pic.bg === 'none');
+		cv.toBlob(function (b) { if (openP !== 'png' || my !== picNo || !b) return; picBlob = b; if (picUrl) URL.revokeObjectURL(picUrl); im.src = picUrl = URL.createObjectURL(b); panel.querySelector('.g3-dim').textContent = cv.width + ' × ' + cv.height + ' pixels, ' + (b.size > 1e6 ? (b.size / 1048576).toFixed(1) + ' MB' : Math.round(b.size / 1024) + ' KB'); }, 'image/png');
 		});
-		out.toBlob(function (b) { if (!b) return; var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'mes-graph-3d.png'; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000); });
-	});
-	$('g3-link').addEventListener('click', function () { copy(location.origin + location.pathname + '?s=' + encodeURIComponent(encode(snapshot())), 'Link copied'); });
+	}
+	function canShareFile() { try { return !!(navigator.canShare && navigator.canShare({ files: [new File(['a'], 'a.png', { type: 'image/png' })] })); } catch (e) { return false; } }
+	function shareFile() { var f = new File([picBlob], fileName('png'), { type: 'image/png' }); navigator.share({ files: [f] }).catch(function (e) { if (e && e.name !== 'AbortError') toast('Could not open the share menu'); }); }
+	$('g3-png').onclick = function () {
+		if (!T || !renderer) { toast('The 3D graph is not ready yet'); return; }
+		if (!openPanel('png', 'Picture of the graph', '<div class="g3-prev"><img alt="Preview of the picture"></div><p class="g3-small g3-dim"></p>' +
+			'<div class="g3-pset"><h4>Shape</h4>' + seg('size', Object.keys(SIZES).map(function (k) { return [k, SIZES[k][0]]; })) + '<h4>Background</h4>' + seg('bg', [['page', 'As shown'], ['white', 'White'], ['dark', 'Dark'], ['none', 'None']]) + '<h4>Sharpness</h4>' + seg('x', [[1, 'Normal'], [2, 'High'], [4, 'For print']]) +
+			'<label class="g3-ck"><input type="checkbox" data-eq="1"> List the equations in the corner</label></div>' +
+			'<div class="g3-acts"><button type="button" class="tu-btn tu-btn--primary" data-a="save">Download PNG</button><button type="button" class="tu-btn" data-a="copy">Copy picture</button>' + (canShareFile() ? '<button type="button" class="tu-btn" data-a="share">Share&hellip;</button>' : '') + '</div>')) return;
+		picPaint();
+		panel.querySelector('.g3-pset').onclick = function (e) { var b = e.target.closest('[data-v]'); if (!b) return; var k = b.parentNode.dataset.k; pic[k] = k === 'x' ? +b.dataset.v : b.dataset.v; picPaint(); };
+		panel.querySelector('[data-eq]').onchange = function () { pic.eq = this.checked; picPaint(); };
+		panel.querySelector('.g3-acts').onclick = function (e) {
+			var a = e.target.dataset.a; if (!a) return; if (!picBlob) { toast('One moment'); return; }
+			if (a === 'save') { save(picBlob, fileName('png')); toast('Picture saved'); } else if (a === 'share') shareFile();
+			else if (navigator.clipboard && window.ClipboardItem) navigator.clipboard.write([new ClipboardItem({ 'image/png': picBlob })]).then(function () { toast('Picture copied'); }, function () { toast('This browser does not allow it. Use Download.'); }); else toast('This browser cannot copy pictures. Use Download.');
+		};
+	};
+
+	/* Share: the address is there to see, and already copied */
+	$('g3-link').onclick = function () {
+		var u = link();
+		if (!openPanel('link', 'Share this graph', '<p class="g3-done" role="status"></p><textarea class="g3-url" rows="3" readonly aria-label="Link to this graph" spellcheck="false"></textarea>' +
+			'<div class="g3-acts"><button type="button" class="tu-btn tu-btn--primary" data-a="copy">Copy link</button>' + (navigator.share ? '<button type="button" class="tu-btn" data-a="share">Share&hellip;</button>' : '') + '<a class="tu-btn" target="_blank" rel="noopener" href="' + esc(u) + '">Open it</a><button type="button" class="tu-btn" data-a="png">Picture instead&hellip;</button></div>' +
+			'<p class="g3-small">The link holds the whole graph: equations, colours, sliders, the box and the way you look at it. Nothing is stored on a server, and whoever opens it can change their own copy.</p>')) return;
+		var t = panel.querySelector('.g3-url'), d = panel.querySelector('.g3-done'); t.value = u; t.onclick = function () { t.select(); };
+		function cp() { copyText(u).then(function () { d.textContent = '✓ Link copied. Paste it anywhere.'; d.className = 'g3-done is-ok'; }, function () { d.textContent = 'Here is the link. Select it and copy.'; d.className = 'g3-done'; t.focus(); t.select(); }); }
+		cp(); panel.querySelector('.g3-acts').onclick = function (e) { var a = e.target.dataset.a; if (a === 'copy') cp(); else if (a === 'png') $('g3-png').onclick(); else if (a === 'share') navigator.share({ title: '3D graph', url: u }).catch(function () {}); };
+	};
+	function copyText(text) {
+		function old() { return new Promise(function (ok, no) { var ta = document.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;opacity:0'; layoutEl.appendChild(ta); ta.select(); var y = false; try { y = document.execCommand('copy'); } catch (e) {} layoutEl.removeChild(ta); if (y) ok(); else no(); }); }
+		return navigator.clipboard && window.isSecureContext ? navigator.clipboard.writeText(text).catch(old) : old();
+	}
+
+	/* My graphs: kept in this browser under a name */
+	var MINE = 'mes-graph3d:saved';
+	function mine() { try { var l = JSON.parse(localStorage.getItem(MINE) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
+	function setMine(l) { try { localStorage.setItem(MINE, JSON.stringify(l)); return true; } catch (e) { toast('The browser has no room left'); return false; } }
+	$('g3-mine').onclick = function () {
+		if (!openPanel('mine', 'My graphs', '<form class="g3-new"><input type="text" maxlength="80" aria-label="Name" placeholder="Name of this graph"><button class="tu-btn tu-btn--primary">Save</button></form><input type="search" class="g3-find" placeholder="Search" aria-label="Search my graphs" hidden><div class="g3-list"></div><p class="g3-small">Saved in this browser on this device. To have a graph somewhere else, use Share.</p>')) return;
+		var inp = panel.querySelector('.g3-new input'), find = panel.querySelector('.g3-find'), box = panel.querySelector('.g3-list'), first = rows.filter(function (r) { return r.text.trim(); })[0];
+		inp.value = first ? first.text : ''; find.oninput = list; list();
+		function list() {
+			var l = mine(), q = find.value.trim().toLowerCase(); find.hidden = l.length < 10;
+			box.innerHTML = l.map(function (g, i) { return q && (g.n + ' ' + g.s.r.map(function (r) { return r[0]; }).join(' ')).toLowerCase().indexOf(q) < 0 ? '' : '<div class="g3-item"><button type="button" class="g3-open" data-i="' + i + '">' + (/^data:image\/(webp|png|jpeg);base64,[\w+\/=]+$/.test(g.t || '') ? '<img alt="" src="' + g.t + '">' : '') + '<span><b>' + esc(g.n) + '</b><small>' + esc(g.s.r.map(function (r) { return r[0]; }).filter(Boolean).join(', ').slice(0, 90)) + '</small></span></button><button type="button" class="g3-ibtn" data-rm="' + i + '" aria-label="Delete ' + esc(g.n) + '" title="Delete">&#10005;</button></div>'; }).join('') || '<p class="g3-small">' + (l.length ? 'Nothing found.' : 'Nothing saved yet.') + '</p>';
+		}
+		panel.querySelector('.g3-new').onsubmit = function (e) {
+			e.preventDefault(); var n = inp.value.trim() || 'Graph', l = mine().filter(function (g) { return g.n !== n; }), big = T && renderer ? picture({ size: 'as', bg: 'page', x: 0.5 }) : null, th = document.createElement('canvas'); if (big) { th.width = 160; th.height = Math.round(160 * big.height / big.width); th.getContext('2d').drawImage(big, 0, 0, th.width, th.height); }
+			l.unshift({ n: n, t: big ? th.toDataURL('image/jpeg', 0.7) : '', s: snapshot(), d: Date.now() }); if (setMine(l)) { toast('Saved: ' + n); list(); }
+		};
+		var gone = null;
+		box.onclick = function (e) {
+			var b = e.target.closest('button'); if (!b) return; var l = mine();
+			if (b.dataset.rm) { var g = l.splice(+b.dataset.rm, 1)[0]; gone = [+b.dataset.rm, g]; setMine(l); list(); box.insertAdjacentHTML('afterbegin', '<p class="g3-small">Deleted "' + esc(g.n) + '". <button type="button" class="g3-undel">Undo</button></p>'); }
+			else if (b.className === 'g3-undel') { if (gone) { l.splice(gone[0], 0, gone[1]); gone = null; setMine(l); } list(); }
+			else if (l[+b.dataset.i]) { show(l[+b.dataset.i].s); saveNow(); closePanel(); }
+		};
+	};
 	/* Fill window: cover the whole browser window (not the Fullscreen API), Esc leaves */
-	var layoutEl = document.querySelector('.g3-layout'), sideBefore = false;
+	var sideBefore = false;
 	function setSide(hide, keep) {
 		if (keep) { try { localStorage.setItem('mes-graph3d:noside', hide ? '1' : '0'); } catch (e) {} }
 		layoutEl.classList.toggle('g3-noside', hide);
@@ -797,8 +927,8 @@
 		setTimeout(function () { setTimeout(function () { resize(); }, 60); }, 40);
 	}
 	$('g3-win').addEventListener('click', function () { setWin(!document.body.classList.contains('g3-win')); });
-	document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.body.classList.contains('g3-win') && !document.fullscreenElement) setWin(false); });
-	$('g3-full').addEventListener('click', function () { if (document.fullscreenElement) document.exitFullscreen(); else if (stage.requestFullscreen) stage.requestFullscreen(); });
+	document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && closePanel()) return; if (e.key === 'Escape' && document.body.classList.contains('g3-win') && !document.fullscreenElement) setWin(false); });
+	$('g3-full').addEventListener('click', function () { if (document.fullscreenElement) document.exitFullscreen(); else if (stage.requestFullscreen) { closePanel(); stage.requestFullscreen(); } });
 	document.addEventListener('fullscreenchange', function () { setTimeout(function () { resize(); }, 50); });
 	if (window.ResizeObserver) new ResizeObserver(function () { resize(); }).observe(stage); else window.addEventListener('resize', function () { resize(); });
 	// the site's moon button toggles body.dark-mode: recolour the background, grid and labels
@@ -810,15 +940,17 @@
 	function domChanged() { layout(); if (T) { buildHelpers(); rows.forEach(function (r) { r.key = null; }); scheduleBuild(false); } }
 
 	/* ---------- start-up ---------- */
-	var q = new URLSearchParams(location.search), s = null;
+	var q = new URLSearchParams(location.search), s = null, own = G3.decodeLink(location.search);
 	if (q.get('s')) s = decode(q.get('s'));
 	else if (q.getAll('f').length) s = { r: q.getAll('f').map(function (t) { return [t.slice(0, 500)]; }) };
 	else { try { s = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { s = null; } }
-	if (s && s.r && s.r.length) restore(s); else DEFAULT_ROWS.forEach(function (t) { addRow(t); });
+	if (own) openLink(own); else if (s && s.r && s.r.length) restore(s); else DEFAULT_ROWS.forEach(function (t) { addRow(t); });
 	activeId = rows[0].id; setDeg(); paintToggles(); layout(); renderDom();
 	renderRows(); compileAll(); rows.forEach(updateMsg); renderParams(true);
 	// ?ex=spherical-harmonic opens a built-in example by (part of) its name
 	if (q.get('ex')) { var exk = q.get('ex').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(), exm = EXAMPLES.filter(function (e) { return e[0].toLowerCase().replace(/[^a-z0-9]+/g, ' ').indexOf(exk) >= 0; })[0]; if (exm) loadExample(exm); }
+	saveNow();
+	window.MESGraph3 = { get rows() { return rows; }, get cam() { return cam; }, get dom() { return dom; }, link: link, picture: picture, eqReady: eqReady, draw: function () { rebuildAll(false); draw(); }, ready: function () { return !!renderer; } };   // tests: requestAnimationFrame sleeps in a hidden pane
 	// three.js is only fetched once the page is interactive
 	(window.requestIdleCallback || function (f) { return setTimeout(f, 1); })(boot, { timeout: 700 });
 })();

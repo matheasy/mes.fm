@@ -287,6 +287,7 @@ var G3 = (function () {
 		if (rel.length === 1 && rel[0].op === '=') {
 			var L = src.slice(0, rel[0].pos).trim(), R = src.slice(rel[0].pos + 1).trim();
 			if (!L || !R) throw new Error('Finish the equation');
+			if (/^[xyz]$/.test(R) && !/^[xyz]$/.test(L) && !/^[A-Za-z]\s*\(\s*[A-Za-z]\s*(,\s*[A-Za-z]\s*){0,2}\)$/.test(L)) { var turn = L; L = R; R = turn; }   // sqrt(9 - x^2) = z
 			var fd = /^([A-Za-z])\(\s*([A-Za-z])\s*(?:,\s*([A-Za-z])\s*)?(?:,\s*([A-Za-z])\s*)?\)$/.exec(L);
 			if (fd && !VARS[fd[1]] && fd[1] !== 'e') {
 				var names = [fd[2], fd[3], fd[4]].filter(Boolean), alias = {}, slots = ['x', 'y', 'z'];
@@ -351,14 +352,16 @@ var G3 = (function () {
 		return true;
 	}
 	// at(s, t) -> [x, y, z] (or null) for s, t in [0, 1]. Returns positions (data coords), per-vertex ok flags and triangle indices,
-	// with quads dropped where a corner is missing or an edge crosses a jump (1/x, tan x).
+	// with quads dropped where an edge crosses a jump (1/x, tan x). Where a surface ends inside a quad (the rim of sqrt(9 - x^2 - y^2), a
+	// { } restriction) the end is looked for along the quad's edges, so the quad is cut there and the rim is smooth, not steps of the grid:
+	// hr / vr = the extra vertex on the edge i -> i+1 / j -> j+1 (or -1), rim = pairs of vertices along the end of the surface.
 	function gridMesh(at, nu, nv, dom, cond) {
 		var gap = gapFn(dom), N = (nu + 1) * (nv + 1), pos = new Float64Array(N * 3), ok = new Uint8Array(N), i, j, k;
 		var span = Math.max(dom.x[1] - dom.x[0], dom.y[1] - dom.y[0], dom.z[1] - dom.z[0]) * 1e4;
-		function good(p) { return finite3(p) && Math.abs(p[0]) < span && Math.abs(p[1]) < span && Math.abs(p[2]) < span && (!cond || cond(p)); }
+		function good(p, s, t) { return finite3(p) && Math.abs(p[0]) < span && Math.abs(p[1]) < span && Math.abs(p[2]) < span && (!cond || cond(p, s, t)); }
 		function sample(s, t) {
 			var p = at(s, t);
-			if (!good(p)) { p = at(s + 1e-7, t + 1e-7); if (!good(p)) return null; }   // removable holes like sin(r)/r at r = 0
+			if (!good(p, s, t)) { p = at(s + 1e-7, t + 1e-7); if (!good(p, s + 1e-7, t + 1e-7)) return null; }   // removable holes like sin(r)/r at r = 0
 			return p;
 		}
 		for (j = 0; j <= nv; j++) for (i = 0; i <= nu; i++) {
@@ -375,14 +378,42 @@ var G3 = (function () {
 			if (i < nu && ok[q0 + 1]) { var A = P(q0), B = P(q0 + 1); if (gap(A, B) > THR) { var tj = j / nv; hb[q0] = jumps(function (s) { return at(s, tj); }, i / nu, (i + 1) / nu, A, B, gap, THR) ? 1 : 0; } }
 			if (j < nv && ok[q0 + nu + 1]) { var C = P(q0), D = P(q0 + nu + 1); if (gap(C, D) > THR) { var si = i / nu; vb[q0] = jumps(function (t) { return at(si, t); }, j / nv, (j + 1) / nv, C, D, gap, THR) ? 1 : 0; } }
 		}
+		// where the surface ends between a sample that is there and its neighbour that is not
+		var extra = [], hr = new Int32Array(N).fill(-1), vr = new Int32Array(N).fill(-1), rim = [];
+		function near(p) { for (var k = 0, ax; k < 3; k++) { ax = dom['xyz'[k]]; var w = ax[1] - ax[0]; if (p[k] < ax[0] - w || p[k] > ax[1] + w) return false; } return true; }
+		function end(q, s0, t0, s1, t1) {
+			var from = P(q), best = from, lo = 0, hi = 1, tight = near(from), k;   // an asymptote is followed to a little outside the box, no further
+			var on = function (k) { return at(s0 + (s1 - s0) * k, t0 + (t1 - t0) * k); };
+			for (k = 0; k < 44; k++) { var m = (lo + hi) / 2, p = on(m); if (good(p, s0 + (s1 - s0) * m, t0 + (t1 - t0) * m) && (!tight || near(p))) { lo = m; best = p; } else hi = m; }
+			if (gap(from, best) > THR && jumps(on, 0, lo, from, best, gap, THR)) return -1;
+			extra.push(best[0], best[1], best[2]); return N + extra.length / 3 - 1;
+		}
+		for (j = 0; j <= nv; j++) for (i = 0; i <= nu; i++) {
+			var e0 = j * (nu + 1) + i, e1 = e0 + 1, e2 = e0 + nu + 1;
+			if (i < nu && ok[e0] !== ok[e1]) hr[e0] = ok[e0] ? end(e0, i / nu, j / nv, (i + 1) / nu, j / nv) : end(e1, (i + 1) / nu, j / nv, i / nu, j / nv);
+			if (j < nv && ok[e0] !== ok[e2]) vr[e0] = ok[e0] ? end(e0, i / nu, j / nv, i / nu, (j + 1) / nv) : end(e2, i / nu, (j + 1) / nv, i / nu, j / nv);
+		}
 		var idx = [];
 		for (j = 0; j < nv; j++) for (i = 0; i < nu; i++) {
-			var a = j * (nu + 1) + i, b = a + 1, c = a + nu + 1, d = c + 1;
-			if (!ok[a] || !ok[b] || !ok[c] || !ok[d]) continue;
-			if (hb[a] || hb[c] || vb[a] || vb[b]) continue;
-			idx.push(a, b, d, a, d, c);
+			var a = j * (nu + 1) + i, b = a + 1, c = a + nu + 1, d = c + 1, there = ok[a] + ok[b] + ok[c] + ok[d];
+			if (!there || hb[a] || hb[c] || vb[a] || vb[b]) continue;
+			if (there === 4) { idx.push(a, b, d, a, d, c); continue; }
+			// round the quad: its corners that are there and the ends found on its edges
+			var ring = [a, b, d, c], cut = [hr[a], vr[b], hr[c], vr[a]], poly = [], whole = true;
+			for (k = 0; k < 4; k++) { if (ok[ring[k]]) poly.push(ring[k]); if (ok[ring[k]] !== ok[ring[(k + 1) % 4]]) { if (cut[k] < 0) whole = false; else poly.push(cut[k]); } }
+			if (!whole) continue;
+			var parts = [poly];
+			if (poly.length === 6 && !sample((i + 0.5) / nu, (j + 0.5) / nv)) {   // two opposite corners, nothing between them
+				var h = ok[poly[0]] ? 0 : 5; parts = [0, 3].map(function (o) { return [poly[(h + o + 5) % 6], poly[(h + o) % 6], poly[(h + o + 1) % 6]]; });
+			}
+			parts.forEach(function (g) {
+				var f0 = 0; while (g[f0] >= N) f0++;   // fan from a corner that is there
+				for (var u = 1; u < g.length - 1; u++) idx.push(g[f0], g[(f0 + u) % g.length], g[(f0 + u + 1) % g.length]);
+				for (u = 0; u < g.length; u++) { var w = g[(u + 1) % g.length]; if (g[u] >= N && w >= N) rim.push(g[u], w); }
+			});
 		}
-		return { pos: pos, ok: ok, idx: idx, nu: nu, nv: nv, hb: hb, vb: vb };
+		var all = new Float64Array(N * 3 + extra.length), okAll = new Uint8Array(N + extra.length / 3).fill(1); all.set(pos); all.set(extra, N * 3); okAll.set(ok);
+		return { pos: all, ok: okAll, idx: idx, nu: nu, nv: nv, hb: hb, vb: vb, hr: hr, vr: vr, rim: rim };
 	}
 	// z = f(x, y) (or x = f(y, z), y = f(x, z)) over the box
 	function surfaceMesh(d, dom, n) {
@@ -398,28 +429,39 @@ var G3 = (function () {
 	function psurfaceMesh(d, dom, n) {
 		var u0 = d.u.lo, u1 = d.u.hi, v0 = d.v.lo, v1 = d.v.hi, cond = d.cond;
 		var at = function (s, t) { var u = u0 + (u1 - u0) * s, v = v0 + (v1 - v0) * t; return [d.fx(0, 0, 0, u, v, 0), d.fy(0, 0, 0, u, v, 0), d.fz(0, 0, 0, u, v, 0)]; };
-		var g = gridMesh(at, n, n, dom, null);
-		if (cond) {   // a restriction on a parametric surface can use x, y, z, u and v
-			for (var j = 0; j <= n; j++) for (var i = 0; i <= n; i++) {
-				var q = j * (n + 1) + i; if (!g.ok[q]) continue;
-				if (!cond(g.pos[q * 3], g.pos[q * 3 + 1], g.pos[q * 3 + 2], u0 + (u1 - u0) * i / n, v0 + (v1 - v0) * j / n, 0)) g.ok[q] = 0;
-			}
-			var keep = [];
-			for (var k = 0; k < g.idx.length; k += 3) if (g.ok[g.idx[k]] && g.ok[g.idx[k + 1]] && g.ok[g.idx[k + 2]]) keep.push(g.idx[k], g.idx[k + 1], g.idx[k + 2]);
-			g.idx = keep;
+		// a restriction on a parametric surface can use x, y, z, u and v
+		return gridMesh(at, n, n, dom, cond ? function (p, s, t) { return cond(p[0], p[1], p[2], u0 + (u1 - u0) * s, v0 + (v1 - v0) * t, 0); } : null);
+	}
+	// cuts a triangle mesh where test(x, y, z) stops being true, so the end is a smooth line
+	function clipMesh(m, test) {
+		var pos = m.pos, idx = [], n = pos.length / 3, ok = new Uint8Array(n), seen = {}, q;
+		for (q = 0; q < n; q++) ok[q] = test(pos[q * 3], pos[q * 3 + 1], pos[q * 3 + 2]) ? 1 : 0;
+		function cut(a, b) {   // a is there, b is not
+			var key = a + ',' + b; if (seen[key] != null) return seen[key];
+			var lo = 0, hi = 1, p = function (k, c) { return pos[a * 3 + c] + (pos[b * 3 + c] - pos[a * 3 + c]) * k; };
+			for (var k = 0; k < 30; k++) { var mid = (lo + hi) / 2; if (test(p(mid, 0), p(mid, 1), p(mid, 2))) lo = mid; else hi = mid; }
+			pos.push(p(lo, 0), p(lo, 1), p(lo, 2)); return (seen[key] = pos.length / 3 - 1);
 		}
-		return g;
+		for (q = 0; q < m.idx.length; q += 3) {
+			var t = [m.idx[q], m.idx[q + 1], m.idx[q + 2]], g = [];
+			t.forEach(function (a, k) { var b = t[(k + 1) % 3]; if (ok[a]) g.push(a); if (ok[a] !== ok[b]) g.push(ok[a] ? cut(a, b) : cut(b, a)); });
+			if (g.length > 2) idx.push(g[0], g[1], g[2]); if (g.length > 3) idx.push(g[0], g[2], g[3]);
+		}
+		return { pos: pos, idx: idx };
 	}
 	// parametric curve -> list of continuous pieces (arrays of [x,y,z])
 	function curvePieces(d, dom, n) {
 		var t0 = d.t.lo, t1 = d.t.hi, gap = gapFn(dom), out = [], cur = [], prev = null, ps = 0;
 		if (!(t1 > t0)) return out;
+		var pb = null, edge = function (a, b) { for (var k = 0; k < 40; k++) { var m = (a + b) / 2; if (fine(at(m), t0 + (t1 - t0) * m)) a = m; else b = m; } return at(a); };   // the last place that is there between a (there) and b (not)
 		var at = function (s) { var t = t0 + (t1 - t0) * s; return [d.fx(0, 0, 0, 0, 0, t), d.fy(0, 0, 0, 0, 0, t), d.fz(0, 0, 0, 0, 0, t)]; };
 		var span = Math.max(dom.x[1] - dom.x[0], dom.y[1] - dom.y[0], dom.z[1] - dom.z[0]) * 1e4;
+		function fine(p, t) { return finite3(p) && Math.abs(p[0]) < span && Math.abs(p[1]) < span && Math.abs(p[2]) < span && (!d.cond || d.cond(p[0], p[1], p[2], 0, 0, t)); }
 		for (var i = 0; i <= n; i++) {
 			var s = i / n, p = at(s), t = t0 + (t1 - t0) * s;
-			var good = finite3(p) && Math.abs(p[0]) < span && Math.abs(p[1]) < span && Math.abs(p[2]) < span && (!d.cond || d.cond(p[0], p[1], p[2], 0, 0, t));
-			if (!good) { if (cur.length > 1) out.push(cur); cur = []; prev = null; continue; }
+			var good = fine(p, t);
+			if (!good) { if (prev) cur.push(edge(ps, s)); if (cur.length > 1) out.push(cur); cur = []; prev = null; pb = s; continue; }
+			if (!prev && pb != null) cur.push(edge(s, pb));
 			if (prev && gap(prev, p) > 0.08 && jumps(at, ps, s, prev, p, gap, 0.08)) { if (cur.length > 1) out.push(cur); cur = []; }
 			cur.push(p); prev = p; ps = s;
 		}
@@ -439,7 +481,6 @@ var G3 = (function () {
 		var sx = nx + 1, sxy = (nx + 1) * (ny + 1), val = new Float64Array(sxy * (nz + 1)), i, j, k;
 		for (k = 0; k <= nz; k++) { var z = z0 + k * hz; for (j = 0; j <= ny; j++) { var y = y0 + j * hy; for (i = 0; i <= nx; i++) {
 			var x = x0 + i * hx, w = f(x, y, z);
-			if (cond && !cond(x, y, z, 0, 0, 0)) w = NaN;
 			val[k * sxy + j * sx + i] = w;
 		} } }
 		var cellV = new Int32Array(nx * ny * nz).fill(-1), pos = [], c = new Float64Array(8);
@@ -486,7 +527,51 @@ var G3 = (function () {
 			if ((l0 > 0) === (l1 > 0) || l0 !== l0 || l1 !== l1) continue;
 			quad(cv(i - 1, j - 1, k), cv(i, j - 1, k), cv(i, j, k), cv(i - 1, j, k), l0 > 0);
 		}
-		return { pos: pos, idx: idx };
+		var out = { pos: pos, idx: idx };
+		return cond ? clipMesh(out, function (x, y, z) { return cond(x, y, z, 0, 0, 0); }) : out;
+	}
+
+	/* ---------- short links: ?g=z=x!u2+y!u2&b=...&v=... , the same way of writing as /2d (rows joined by ~, spaces as _, awkward characters as
+	   ! codes; chat programs and Vercel's redirect leave these alone). Row options after a ":": c<palette number or rrggbb>, h (hidden),
+	   z (coloured by height), g<0|1> (grid lines), o<opacity %>. p = sliders (value, from, to, step), b = the box, v = the camera
+	   (turn, tilt, distance as a share of "all in view", target), o = a (axes instead of the box) n (no grid). A link comes from anyone: all is checked. */
+	var PALETTE = ['#c74440', '#2d70b3', '#388c46', '#6042a6', '#fa7e19', '#1b1b1b', '#e0409a', '#00968a'];
+	var CODES = { '≥': 'g', '≤': 'l', '>': 'G', '<': 'L', 'π': 'p', 'θ': 't', '|': 'a', '⌊': 'f', '⌋': 'F', '⌈': 'c', '⌉': 'C', '^': 'u', '{': 'o', '}': 'k', '√': 'r', '!': 'i', '~': 'n', ':': 'd', '_': 's', '&': 'A', '#': 'H', '"': 'q', "'": 'Q' }, BACK = {};
+	Object.keys(CODES).forEach(function (k) { BACK[CODES[k]] = k; });
+	function enc(t) { return String(t).replace(/>=/g, '≥').replace(/<=/g, '≤').replace(/\s+/g, ' ').replace(/[\s\S]/gu, function (c) { return c === ' ' ? '_' : CODES[c] ? '!' + CODES[c] : /[A-Za-z0-9.,;=()*+\-\/$@]/.test(c) ? c : encodeURIComponent(c); }); }
+	function dec(t) { return t.replace(/ /g, '+').replace(/_/g, ' ').replace(/!([A-Za-z])/g, function (m, c) { return BACK[c] || ''; }); }
+	function nn(v, d) { return String(+(+v).toPrecision(d || 6)).replace(/^(-?)0\./, '$1.').replace('e+', 'e'); }
+	function encodeLink(s) {
+		var q = 'g=' + s.rows.map(function (r, i) {
+			var o = [], pc = PALETTE.indexOf(r.color);
+			if (r.color && r.color !== PALETTE[i % PALETTE.length]) o.push('c' + (pc >= 0 ? pc : r.color.slice(1)));
+			if (r.show === false) o.push('h'); if (r.style === 'h') o.push('z'); if (r.wire === 0 || r.wire === 1) o.push('g' + r.wire); if (r.op < 1) o.push('o' + Math.round(r.op * 100));
+			return enc(r.text) + (o.length ? ':' + o.join(';') : '');
+		}).join('~');
+		if (s.p && s.p.length) q += '&p=' + s.p.map(function (a) { return enc(a[0]) + nn(a[1]) + (a[2] === -10 && a[3] === 10 && !a[4] ? '' : ',' + nn(a[2]) + ',' + nn(a[3]) + (a[4] ? ',' + nn(a[4]) : '')); }).join('~');
+		if (s.deg) q += '&d=1';
+		if (s.b) q += '&b=' + s.b.map(function (v) { return nn(v, 8); }).join(',');
+		if (s.o) q += '&o=' + s.o;
+		if (s.v) q += '&v=' + s.v.map(function (v) { return nn(v, 4); }).join(',');
+		return /[A-Za-z0-9]$/.test(q) ? q : q + '&e=1';   // chat programs drop a ")" at the end of an address
+	}
+	// takes the raw search part of the address ("+" stays a plus sign), null when it is not one of ours
+	function decodeLink(search) {
+		var q = {}; String(search).replace(/^\?/, '').split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) { var v = kv.slice(i + 1); try { v = decodeURIComponent(v); } catch (e) { /* a lone % */ } q[kv.slice(0, i)] = v; } });
+		if (q.g == null) return null;
+		var out = { rows: [], p: [], deg: q.d === '1', b: null, v: null, o: String(q.o || '') }, nums = function (t) { return t.split(',').map(function (x) { return x === '' ? NaN : +x; }); };
+		q.g.split('~').slice(0, 60).forEach(function (t, i) {
+			var k = t.indexOf(':'), r = { text: dec(k < 0 ? t : t.slice(0, k)).slice(0, 600), color: PALETTE[i % PALETTE.length], show: true, style: 's', wire: -1, op: 1 };
+			(k < 0 ? '' : t.slice(k + 1)).split(';').forEach(function (o) {
+				if (/^c\d$/.test(o)) r.color = PALETTE[+o[1]] || r.color; else if (/^c[0-9a-f]{6}$/i.test(o)) r.color = '#' + o.slice(1).toLowerCase(); else if (o === 'h') r.show = false; else if (o === 'z') r.style = 'h';
+				else if (/^g[01]$/.test(o)) r.wire = +o[1]; else if (/^o\d+$/.test(o)) r.op = Math.min(100, Math.max(10, +o.slice(1))) / 100;
+			});
+			out.rows.push(r);
+		});
+		if (q.p) q.p.split('~').forEach(function (t) { var m = /^([A-Za-z])(.+)$/.exec(t); if (!m) return; var a = nums(m[2]), own = isFinite(a[1]) && a[1] < a[2]; if (isFinite(a[0])) out.p.push([m[1], a[0], own ? a[1] : -10, own ? a[2] : 10, own && a[3] > 0 ? a[3] : 0]); });
+		if (q.b) { var b = nums(q.b); if (b.length === 6 && b.every(isFinite) && b[0] < b[1] && b[2] < b[3] && b[4] < b[5]) out.b = b; }
+		if (q.v) { var v = nums(q.v); if ((v.length === 3 || v.length === 6) && v.every(isFinite) && v[2] > 0) out.v = [v[0], Math.max(-89.9, Math.min(89.9, v[1])), Math.max(0.02, Math.min(40, v[2])), v[3] || 0, v[4] || 0, v[5] || 0]; }
+		return out;
 	}
 
 	/** z and the two slopes of a surface z = f(x, y) at a point (central differences); null when it has no value there */
@@ -497,7 +582,7 @@ var G3 = (function () {
 		var k = function (a, b) { var s = (a - b) / (2 * h), r = Math.round(s * 1e5) / 1e5; return Math.abs(r - s) < 2e-6 ? r : s; };
 		return { z: z, dx: k(at(x + h, y), at(x - h, y)), dy: k(at(x, y + h), at(x, y - h)) };
 	}
-	return { probe: probe, makeM: makeM, analyze: analyze, compile: compile, tokenize: tokenize, fmtn: fmtn, niceStep: niceStep, ticks: ticks,
+	return { PALETTE: PALETTE, encodeLink: encodeLink, decodeLink: decodeLink, clipMesh: clipMesh, probe: probe, makeM: makeM, analyze: analyze, compile: compile, tokenize: tokenize, fmtn: fmtn, niceStep: niceStep, ticks: ticks,
 		surfaceMesh: surfaceMesh, psurfaceMesh: psurfaceMesh, curvePieces: curvePieces, implicitMesh: implicitMesh, gridMesh: gridMesh };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = G3;

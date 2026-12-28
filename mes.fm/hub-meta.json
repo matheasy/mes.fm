@@ -3,7 +3,7 @@
 "pages":{
 "/2d-graphing-calculator":{
 "added":"2026-10-02",
-"updated":"2026-12-27",
+"updated":"2026-12-28",
 "type":"Calculator"
 },
 "/3d-fluid-simulator":{
@@ -13,7 +13,7 @@
 },
 "/3d-graphing-calculator":{
 "added":"2026-10-02",
-"updated":"2026-12-27",
+"updated":"2026-12-28",
 "type":"Calculator"
 },
 "/3d-studio":{

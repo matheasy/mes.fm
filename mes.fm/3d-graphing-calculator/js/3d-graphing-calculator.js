@@ -287,6 +287,7 @@ var G3 = (function () {
 		if (rel.length === 1 && rel[0].op === '=') {
 			var L = src.slice(0, rel[0].pos).trim(), R = src.slice(rel[0].pos + 1).trim();
 			if (!L || !R) throw new Error('Finish the equation');
+			if (/^[xyz]$/.test(R) && !/^[xyz]$/.test(L) && !/^[A-Za-z]\s*\(\s*[A-Za-z]\s*(,\s*[A-Za-z]\s*){0,2}\)$/.test(L)) { var turn = L; L = R; R = turn; }   // sqrt(9 - x^2) = z
 			var fd = /^([A-Za-z])\(\s*([A-Za-z])\s*(?:,\s*([A-Za-z])\s*)?(?:,\s*([A-Za-z])\s*)?\)$/.exec(L);
 			if (fd && !VARS[fd[1]] && fd[1] !== 'e') {
 				var names = [fd[2], fd[3], fd[4]].filter(Boolean), alias = {}, slots = ['x', 'y', 'z'];
@@ -351,14 +352,16 @@ var G3 = (function () {
 		return true;
 	}
 	// at(s, t) -> [x, y, z] (or null) for s, t in [0, 1]. Returns positions (data coords), per-vertex ok flags and triangle indices,
-	// with quads dropped where a corner is missing or an edge crosses a jump (1/x, tan x).
+	// with quads dropped where an edge crosses a jump (1/x, tan x). Where a surface ends inside a quad (the rim of sqrt(9 - x^2 - y^2), a
+	// { } restriction) the end is looked for along the quad's edges, so the quad is cut there and the rim is smooth, not steps of the grid:
+	// hr / vr = the extra vertex on the edge i -> i+1 / j -> j+1 (or -1), rim = pairs of vertices along the end of the surface.
 	function gridMesh(at, nu, nv, dom, cond) {
 		var gap = gapFn(dom), N = (nu + 1) * (nv + 1), pos = new Float64Array(N * 3), ok = new Uint8Array(N), i, j, k;
 		var span = Math.max(dom.x[1] - dom.x[0], dom.y[1] - dom.y[0], dom.z[1] - dom.z[0]) * 1e4;
-		function good(p) { return finite3(p) && Math.abs(p[0]) < span && Math.abs(p[1]) < span && Math.abs(p[2]) < span && (!cond || cond(p)); }
+		function good(p, s, t) { return finite3(p) && Math.abs(p[0]) < span && Math.abs(p[1]) < span && Math.abs(p[2]) < span && (!cond || cond(p, s, t)); }
 		function sample(s, t) {
 			var p = at(s, t);
-			if (!good(p)) { p = at(s + 1e-7, t + 1e-7); if (!good(p)) return null; }   // removable holes like sin(r)/r at r = 0
+			if (!good(p, s, t)) { p = at(s + 1e-7, t + 1e-7); if (!good(p, s + 1e-7, t + 1e-7)) return null; }   // removable holes like sin(r)/r at r = 0
 			return p;
 		}
 		for (j = 0; j <= nv; j++) for (i = 0; i <= nu; i++) {
@@ -375,14 +378,42 @@ var G3 = (function () {
 			if (i < nu && ok[q0 + 1]) { var A = P(q0), B = P(q0 + 1); if (gap(A, B) > THR) { var tj = j / nv; hb[q0] = jumps(function (s) { return at(s, tj); }, i / nu, (i + 1) / nu, A, B, gap, THR) ? 1 : 0; } }
 			if (j < nv && ok[q0 + nu + 1]) { var C = P(q0), D = P(q0 + nu + 1); if (gap(C, D) > THR) { var si = i / nu; vb[q0] = jumps(function (t) { return at(si, t); }, j / nv, (j + 1) / nv, C, D, gap, THR) ? 1 : 0; } }
 		}
+		// where the surface ends between a sample that is there and its neighbour that is not
+		var extra = [], hr = new Int32Array(N).fill(-1), vr = new Int32Array(N).fill(-1), rim = [];
+		function near(p) { for (var k = 0, ax; k < 3; k++) { ax = dom['xyz'[k]]; var w = ax[1] - ax[0]; if (p[k] < ax[0] - w || p[k] > ax[1] + w) return false; } return true; }
+		function end(q, s0, t0, s1, t1) {
+			var from = P(q), best = from, lo = 0, hi = 1, tight = near(from), k;   // an asymptote is followed to a little outside the box, no further
+			var on = function (k) { return at(s0 + (s1 - s0) * k, t0 + (t1 - t0) * k); };
+			for (k = 0; k < 44; k++) { var m = (lo + hi) / 2, p = on(m); if (good(p, s0 + (s1 - s0) * m, t0 + (t1 - t0) * m) && (!tight || near(p))) { lo = m; best = p; } else hi = m; }
+			if (gap(from, best) > THR && jumps(on, 0, lo, from, best, gap, THR)) return -1;
+			extra.push(best[0], best[1], best[2]); return N + extra.length / 3 - 1;
+		}
+		for (j = 0; j <= nv; j++) for (i = 0; i <= nu; i++) {
+			var e0 = j * (nu + 1) + i, e1 = e0 + 1, e2 = e0 + nu + 1;
+			if (i < nu && ok[e0] !== ok[e1]) hr[e0] = ok[e0] ? end(e0, i / nu, j / nv, (i + 1) / nu, j / nv) : end(e1, (i + 1) / nu, j / nv, i / nu, j / nv);
+			if (j < nv && ok[e0] !== ok[e2]) vr[e0] = ok[e0] ? end(e0, i / nu, j / nv, i / nu, (j + 1) / nv) : end(e2, i / nu, (j + 1) / nv, i / nu, j / nv);
+		}
 		var idx = [];
 		for (j = 0; j < nv; j++) for (i = 0; i < nu; i++) {
-			var a = j * (nu + 1) + i, b = a + 1, c = a + nu + 1, d = c + 1;
-			if (!ok[a] || !ok[b] || !ok[c] || !ok[d]) continue;
-			if (hb[a] || hb[c] || vb[a] || vb[b]) continue;
-			idx.push(a, b, d, a, d, c);
+			var a = j * (nu + 1) + i, b = a + 1, c = a + nu + 1, d = c + 1, there = ok[a] + ok[b] + ok[c] + ok[d];
+			if (!there || hb[a] || hb[c] || vb[a] || vb[b]) continue;
+			if (there === 4) { idx.push(a, b, d, a, d, c); continue; }
+			// round the quad: its corners that are there and the ends found on its edges
+			var ring = [a, b, d, c], cut = [hr[a], vr[b], hr[c], vr[a]], poly = [], whole = true;
+			for (k = 0; k < 4; k++) { if (ok[ring[k]]) poly.push(ring[k]); if (ok[ring[k]] !== ok[ring[(k + 1) % 4]]) { if (cut[k] < 0) whole = false; else poly.push(cut[k]); } }
+			if (!whole) continue;
+			var parts = [poly];
+			if (poly.length === 6 && !sample((i + 0.5) / nu, (j + 0.5) / nv)) {   // two opposite corners, nothing between them
+				var h = ok[poly[0]] ? 0 : 5; parts = [0, 3].map(function (o) { return [poly[(h + o + 5) % 6], poly[(h + o) % 6], poly[(h + o + 1) % 6]]; });
+			}
+			parts.forEach(function (g) {
+				var f0 = 0; while (g[f0] >= N) f0++;   // fan from a corner that is there
+				for (var u = 1; u < g.length - 1; u++) idx.push(g[f0], g[(f0 + u) % g.length], g[(f0 + u + 1) % g.length]);
+				for (u = 0; u < g.length; u++) { var w = g[(u + 1) % g.length]; if (g[u] >= N && w >= N) rim.push(g[u], w); }
+			});
 		}
-		return { pos: pos, ok: ok, idx: idx, nu: nu, nv: nv, hb: hb, vb: vb };
+		var all = new Float64Array(N * 3 + extra.length), okAll = new Uint8Array(N + extra.length / 3).fill(1); all.set(pos); all.set(extra, N * 3); okAll.set(ok);
+		return { pos: all, ok: okAll, idx: idx, nu: nu, nv: nv, hb: hb, vb: vb, hr: hr, vr: vr, rim: rim };
 	}
 	// z = f(x, y) (or x = f(y, z), y = f(x, z)) over the box
 	function surfaceMesh(d, dom, n) {
@@ -398,28 +429,39 @@ var G3 = (function () {
 	function psurfaceMesh(d, dom, n) {
 		var u0 = d.u.lo, u1 = d.u.hi, v0 = d.v.lo, v1 = d.v.hi, cond = d.cond;
 		var at = function (s, t) { var u = u0 + (u1 - u0) * s, v = v0 + (v1 - v0) * t; return [d.fx(0, 0, 0, u, v, 0), d.fy(0, 0, 0, u, v, 0), d.fz(0, 0, 0, u, v, 0)]; };
-		var g = gridMesh(at, n, n, dom, null);
-		if (cond) {   // a restriction on a parametric surface can use x, y, z, u and v
-			for (var j = 0; j <= n; j++) for (var i = 0; i <= n; i++) {
-				var q = j * (n + 1) + i; if (!g.ok[q]) continue;
-				if (!cond(g.pos[q * 3], g.pos[q * 3 + 1], g.pos[q * 3 + 2], u0 + (u1 - u0) * i / n, v0 + (v1 - v0) * j / n, 0)) g.ok[q] = 0;
-			}
-			var keep = [];
-			for (var k = 0; k < g.idx.length; k += 3) if (g.ok[g.idx[k]] && g.ok[g.idx[k + 1]] && g.ok[g.idx[k + 2]]) keep.push(g.idx[k], g.idx[k + 1], g.idx[k + 2]);
-			g.idx = keep;
+		// a restriction on a parametric surface can use x, y, z, u and v
+		return gridMesh(at, n, n, dom, cond ? function (p, s, t) { return cond(p[0], p[1], p[2], u0 + (u1 - u0) * s, v0 + (v1 - v0) * t, 0); } : null);
+	}
+	// cuts a triangle mesh where test(x, y, z) stops being true, so the end is a smooth line
+	function clipMesh(m, test) {
+		var pos = m.pos, idx = [], n = pos.length / 3, ok = new Uint8Array(n), seen = {}, q;
+		for (q = 0; q < n; q++) ok[q] = test(pos[q * 3], pos[q * 3 + 1], pos[q * 3 + 2]) ? 1 : 0;
+		function cut(a, b) {   // a is there, b is not
+			var key = a + ',' + b; if (seen[key] != null) return seen[key];
+			var lo = 0, hi = 1, p = function (k, c) { return pos[a * 3 + c] + (pos[b * 3 + c] - pos[a * 3 + c]) * k; };
+			for (var k = 0; k < 30; k++) { var mid = (lo + hi) / 2; if (test(p(mid, 0), p(mid, 1), p(mid, 2))) lo = mid; else hi = mid; }
+			pos.push(p(lo, 0), p(lo, 1), p(lo, 2)); return (seen[key] = pos.length / 3 - 1);
 		}
-		return g;
+		for (q = 0; q < m.idx.length; q += 3) {
+			var t = [m.idx[q], m.idx[q + 1], m.idx[q + 2]], g = [];
+			t.forEach(function (a, k) { var b = t[(k + 1) % 3]; if (ok[a]) g.push(a); if (ok[a] !== ok[b]) g.push(ok[a] ? cut(a, b) : cut(b, a)); });
+			if (g.length > 2) idx.push(g[0], g[1], g[2]); if (g.length > 3) idx.push(g[0], g[2], g[3]);
+		}
+		return { pos: pos, idx: idx };
 	}
 	// parametric curve -> list of continuous pieces (arrays of [x,y,z])
 	function curvePieces(d, dom, n) {
 		var t0 = d.t.lo, t1 = d.t.hi, gap = gapFn(dom), out = [], cur = [], prev = null, ps = 0;
 		if (!(t1 > t0)) return out;
+		var pb = null, edge = function (a, b) { for (var k = 0; k < 40; k++) { var m = (a + b) / 2; if (fine(at(m), t0 + (t1 - t0) * m)) a = m; else b = m; } return at(a); };   // the last place that is there between a (there) and b (not)
 		var at = function (s) { var t = t0 + (t1 - t0) * s; return [d.fx(0, 0, 0, 0, 0, t), d.fy(0, 0, 0, 0, 0, t), d.fz(0, 0, 0, 0, 0, t)]; };
 		var span = Math.max(dom.x[1] - dom.x[0], dom.y[1] - dom.y[0], dom.z[1] - dom.z[0]) * 1e4;
+		function fine(p, t) { return finite3(p) && Math.abs(p[0]) < span && Math.abs(p[1]) < span && Math.abs(p[2]) < span && (!d.cond || d.cond(p[0], p[1], p[2], 0, 0, t)); }
 		for (var i = 0; i <= n; i++) {
 			var s = i / n, p = at(s), t = t0 + (t1 - t0) * s;
-			var good = finite3(p) && Math.abs(p[0]) < span && Math.abs(p[1]) < span && Math.abs(p[2]) < span && (!d.cond || d.cond(p[0], p[1], p[2], 0, 0, t));
-			if (!good) { if (cur.length > 1) out.push(cur); cur = []; prev = null; continue; }
+			var good = fine(p, t);
+			if (!good) { if (prev) cur.push(edge(ps, s)); if (cur.length > 1) out.push(cur); cur = []; prev = null; pb = s; continue; }
+			if (!prev && pb != null) cur.push(edge(s, pb));
 			if (prev && gap(prev, p) > 0.08 && jumps(at, ps, s, prev, p, gap, 0.08)) { if (cur.length > 1) out.push(cur); cur = []; }
 			cur.push(p); prev = p; ps = s;
 		}
@@ -439,7 +481,6 @@ var G3 = (function () {
 		var sx = nx + 1, sxy = (nx + 1) * (ny + 1), val = new Float64Array(sxy * (nz + 1)), i, j, k;
 		for (k = 0; k <= nz; k++) { var z = z0 + k * hz; for (j = 0; j <= ny; j++) { var y = y0 + j * hy; for (i = 0; i <= nx; i++) {
 			var x = x0 + i * hx, w = f(x, y, z);
-			if (cond && !cond(x, y, z, 0, 0, 0)) w = NaN;
 			val[k * sxy + j * sx + i] = w;
 		} } }
 		var cellV = new Int32Array(nx * ny * nz).fill(-1), pos = [], c = new Float64Array(8);
@@ -486,7 +527,51 @@ var G3 = (function () {
 			if ((l0 > 0) === (l1 > 0) || l0 !== l0 || l1 !== l1) continue;
 			quad(cv(i - 1, j - 1, k), cv(i, j - 1, k), cv(i, j, k), cv(i - 1, j, k), l0 > 0);
 		}
-		return { pos: pos, idx: idx };
+		var out = { pos: pos, idx: idx };
+		return cond ? clipMesh(out, function (x, y, z) { return cond(x, y, z, 0, 0, 0); }) : out;
+	}
+
+	/* ---------- short links: ?g=z=x!u2+y!u2&b=...&v=... , the same way of writing as /2d (rows joined by ~, spaces as _, awkward characters as
+	   ! codes; chat programs and Vercel's redirect leave these alone). Row options after a ":": c<palette number or rrggbb>, h (hidden),
+	   z (coloured by height), g<0|1> (grid lines), o<opacity %>. p = sliders (value, from, to, step), b = the box, v = the camera
+	   (turn, tilt, distance as a share of "all in view", target), o = a (axes instead of the box) n (no grid). A link comes from anyone: all is checked. */
+	var PALETTE = ['#c74440', '#2d70b3', '#388c46', '#6042a6', '#fa7e19', '#1b1b1b', '#e0409a', '#00968a'];
+	var CODES = { '≥': 'g', '≤': 'l', '>': 'G', '<': 'L', 'π': 'p', 'θ': 't', '|': 'a', '⌊': 'f', '⌋': 'F', '⌈': 'c', '⌉': 'C', '^': 'u', '{': 'o', '}': 'k', '√': 'r', '!': 'i', '~': 'n', ':': 'd', '_': 's', '&': 'A', '#': 'H', '"': 'q', "'": 'Q' }, BACK = {};
+	Object.keys(CODES).forEach(function (k) { BACK[CODES[k]] = k; });
+	function enc(t) { return String(t).replace(/>=/g, '≥').replace(/<=/g, '≤').replace(/\s+/g, ' ').replace(/[\s\S]/gu, function (c) { return c === ' ' ? '_' : CODES[c] ? '!' + CODES[c] : /[A-Za-z0-9.,;=()*+\-\/$@]/.test(c) ? c : encodeURIComponent(c); }); }
+	function dec(t) { return t.replace(/ /g, '+').replace(/_/g, ' ').replace(/!([A-Za-z])/g, function (m, c) { return BACK[c] || ''; }); }
+	function nn(v, d) { return String(+(+v).toPrecision(d || 6)).replace(/^(-?)0\./, '$1.').replace('e+', 'e'); }
+	function encodeLink(s) {
+		var q = 'g=' + s.rows.map(function (r, i) {
+			var o = [], pc = PALETTE.indexOf(r.color);
+			if (r.color && r.color !== PALETTE[i % PALETTE.length]) o.push('c' + (pc >= 0 ? pc : r.color.slice(1)));
+			if (r.show === false) o.push('h'); if (r.style === 'h') o.push('z'); if (r.wire === 0 || r.wire === 1) o.push('g' + r.wire); if (r.op < 1) o.push('o' + Math.round(r.op * 100));
+			return enc(r.text) + (o.length ? ':' + o.join(';') : '');
+		}).join('~');
+		if (s.p && s.p.length) q += '&p=' + s.p.map(function (a) { return enc(a[0]) + nn(a[1]) + (a[2] === -10 && a[3] === 10 && !a[4] ? '' : ',' + nn(a[2]) + ',' + nn(a[3]) + (a[4] ? ',' + nn(a[4]) : '')); }).join('~');
+		if (s.deg) q += '&d=1';
+		if (s.b) q += '&b=' + s.b.map(function (v) { return nn(v, 8); }).join(',');
+		if (s.o) q += '&o=' + s.o;
+		if (s.v) q += '&v=' + s.v.map(function (v) { return nn(v, 4); }).join(',');
+		return /[A-Za-z0-9]$/.test(q) ? q : q + '&e=1';   // chat programs drop a ")" at the end of an address
+	}
+	// takes the raw search part of the address ("+" stays a plus sign), null when it is not one of ours
+	function decodeLink(search) {
+		var q = {}; String(search).replace(/^\?/, '').split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) { var v = kv.slice(i + 1); try { v = decodeURIComponent(v); } catch (e) { /* a lone % */ } q[kv.slice(0, i)] = v; } });
+		if (q.g == null) return null;
+		var out = { rows: [], p: [], deg: q.d === '1', b: null, v: null, o: String(q.o || '') }, nums = function (t) { return t.split(',').map(function (x) { return x === '' ? NaN : +x; }); };
+		q.g.split('~').slice(0, 60).forEach(function (t, i) {
+			var k = t.indexOf(':'), r = { text: dec(k < 0 ? t : t.slice(0, k)).slice(0, 600), color: PALETTE[i % PALETTE.length], show: true, style: 's', wire: -1, op: 1 };
+			(k < 0 ? '' : t.slice(k + 1)).split(';').forEach(function (o) {
+				if (/^c\d$/.test(o)) r.color = PALETTE[+o[1]] || r.color; else if (/^c[0-9a-f]{6}$/i.test(o)) r.color = '#' + o.slice(1).toLowerCase(); else if (o === 'h') r.show = false; else if (o === 'z') r.style = 'h';
+				else if (/^g[01]$/.test(o)) r.wire = +o[1]; else if (/^o\d+$/.test(o)) r.op = Math.min(100, Math.max(10, +o.slice(1))) / 100;
+			});
+			out.rows.push(r);
+		});
+		if (q.p) q.p.split('~').forEach(function (t) { var m = /^([A-Za-z])(.+)$/.exec(t); if (!m) return; var a = nums(m[2]), own = isFinite(a[1]) && a[1] < a[2]; if (isFinite(a[0])) out.p.push([m[1], a[0], own ? a[1] : -10, own ? a[2] : 10, own && a[3] > 0 ? a[3] : 0]); });
+		if (q.b) { var b = nums(q.b); if (b.length === 6 && b.every(isFinite) && b[0] < b[1] && b[2] < b[3] && b[4] < b[5]) out.b = b; }
+		if (q.v) { var v = nums(q.v); if ((v.length === 3 || v.length === 6) && v.every(isFinite) && v[2] > 0) out.v = [v[0], Math.max(-89.9, Math.min(89.9, v[1])), Math.max(0.02, Math.min(40, v[2])), v[3] || 0, v[4] || 0, v[5] || 0]; }
+		return out;
 	}
 
 	/** z and the two slopes of a surface z = f(x, y) at a point (central differences); null when it has no value there */
@@ -497,7 +582,7 @@ var G3 = (function () {
 		var k = function (a, b) { var s = (a - b) / (2 * h), r = Math.round(s * 1e5) / 1e5; return Math.abs(r - s) < 2e-6 ? r : s; };
 		return { z: z, dx: k(at(x + h, y), at(x - h, y)), dy: k(at(x, y + h), at(x, y - h)) };
 	}
-	return { probe: probe, makeM: makeM, analyze: analyze, compile: compile, tokenize: tokenize, fmtn: fmtn, niceStep: niceStep, ticks: ticks,
+	return { PALETTE: PALETTE, encodeLink: encodeLink, decodeLink: decodeLink, clipMesh: clipMesh, probe: probe, makeM: makeM, analyze: analyze, compile: compile, tokenize: tokenize, fmtn: fmtn, niceStep: niceStep, ticks: ticks,
 		surfaceMesh: surfaceMesh, psurfaceMesh: psurfaceMesh, curvePieces: curvePieces, implicitMesh: implicitMesh, gridMesh: gridMesh };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = G3;
@@ -510,7 +595,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 	var $ = function (id) { return document.getElementById(id); };
 	var KEY = 'mes-graph3d:v1';
 	var THREE_URLS = ['https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js', 'https://unpkg.com/three@0.170.0/build/three.module.min.js'];
-	var PALETTE = ['#c74440', '#2d70b3', '#388c46', '#6042a6', '#fa7e19', '#1b1b1b', '#e0409a', '#00968a'];
+	var PALETTE = G3.PALETTE, layoutEl = document.querySelector('.g3-layout');
+	layoutEl.appendChild($('g3-toast'));   // inside what fills the window, or nobody sees it
 	var DEF_DOM = { x: [-5, 5], y: [-5, 5], z: [-5, 5] };
 	// [name, rows (text or [text, style]), optional box [x0,x1,y0,y1,z0,z1]]
 	var EXAMPLES = [
@@ -518,6 +604,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 		['Saddle', ['z = (x^2 - y^2)/5']],
 		['Ripple (sinc)', [['z = 4 sin(2sqrt(x^2 + y^2))/(2sqrt(x^2 + y^2))', 'h']]],
 		['Wave with sliders', ['a = 1', 'b = 0', 'z = 2sin(a x + b) cos(a y)']],
+		['Hemisphere', ['z = sqrt(9 - x^2 - y^2)']],
 		['Sphere (equation)', ['x^2 + y^2 + z^2 = 9']],
 		['Sphere (parametric)', ['(3cos(u)sin(v), 3sin(u)sin(v), 3cos(v)) {0<=u<=2π, 0<=v<=π}']],
 		['Torus', ['(sqrt(x^2 + y^2) - 3)^2 + z^2 = 1']],
@@ -543,13 +630,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 	var P = {}, pmeta = {}, F = {}, M = G3.makeM(), env = { P: P, F: F, M: M, userFns: {} };
 	var toastTimer;
 	function cloneDom(d) { return { x: d.x.slice(), y: d.y.slice(), z: d.z.slice() }; }
-	function toast(msg) { var t = $('g3-toast'); t.textContent = msg; t.classList.add('tu-toast--show'); clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove('tu-toast--show'); }, 1500); }
-	function copy(text, msg) {
-		function done() { toast(msg || 'Copied'); }
-		if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
-		function fallback() { var ta = document.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) { toast('Copy failed'); } document.body.removeChild(ta); }
-	}
-	function isDark() { return document.body.classList.contains('dark-mode'); }
+	function toast(msg) { var t = $('g3-toast'); t.textContent = msg; t.classList.add('tu-toast--show'); clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove('tu-toast--show'); }, 2200); }
+	var asDark = null;   // a picture may be light or dark whatever the page is
+	function isDark() { return asDark == null ? document.body.classList.contains('dark-mode') : asDark; }
 	function fmt4(v) { return Math.abs(v) < 1e-9 ? '0' : parseFloat(v.toPrecision(4)).toString(); }
 
 	/* ---------- state: rows, URL, localStorage ---------- */
@@ -567,16 +650,41 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 	function setDomArr(b) { if (b && b.length === 6 && b.every(isFinite) && b[0] < b[1] && b[2] < b[3] && b[4] < b[5]) { dom = { x: [b[0], b[1]], y: [b[2], b[3]], z: [b[4], b[5]] }; return true; } return false; }
 	function restore(s) {
 		rows = []; (s.r || []).forEach(function (a) { if (typeof a === 'string') a = [a]; addRow(String(a[0] || '').slice(0, 500), /^#[0-9a-f]{6}$/i.test(a[1]) ? a[1] : null, a[2] !== 0, a[3], a[4], +a[5]); });
-		deg = !!s.d; M.deg = deg;
+		deg = !!s.d; M.deg = deg; Object.keys(P).forEach(function (k) { delete P[k]; }); pmeta = {};
 		Object.keys(s.p || {}).forEach(function (k) { if (/^[A-Za-z]$/.test(k) && Array.isArray(s.p[k]) && s.p[k].every(isFinite)) { P[k] = s.p[k][0]; pmeta[k] = { min: s.p[k][1], max: s.p[k][2], step: s.p[k][3] > 0 ? s.p[k][3] : undefined, play: false }; } });
 		setDomArr(s.b);
 		if (s.c && s.c.length === 6 && s.c.every(isFinite)) cam = { theta: s.c[0], phi: s.c[1], dist: s.c[2], tx: s.c[3], ty: s.c[4], tz: s.c[5] };
 		if (s.o) { opts.box = s.o[0] !== 0; opts.grid = s.o[1] !== 0; }
 	}
-	function encode(s) { try { return btoa(unescape(encodeURIComponent(JSON.stringify(s)))); } catch (e) { return ''; } }
+	/* the short link: what is typed, the sliders, the box and the way it is looked at */
+	function link() {
+		var p = paramOrder.filter(function (n) { var m = pmeta[n]; return !m.row && P[n] !== 1 || m.min !== -10 || m.max !== 10 || m.step; }).map(function (n) { return [n, P[n], pmeta[n].min, pmeta[n].max, pmeta[n].step || 0]; });
+		var b = ['x', 'y', 'z'].reduce(function (l, a) { return l.concat(dom[a]); }, []), t = tween ? tween.to : [cam.theta, cam.phi, cam.dist, cam.tx, cam.ty, cam.tz], th = ((t[0] % 360) + 360) % 360, far = t[2] && T ? t[2] / fitDist() : 1;
+		var home = Math.abs(th - 30) < 0.05 && Math.abs(t[1] - 24) < 0.05 && Math.abs(far - 1) < 0.005 && !t[3] && !t[4] && !t[5], v = [+th.toFixed(1), +t[1].toFixed(1), far], list = rows.filter(function (q) { return q.text.trim(); });
+		return 'https://mes.fm/3d?' + G3.encodeLink({ rows: list.length ? list : rows, p: p, deg: deg, b: b.join() === '-5,5,-5,5,-5,5' ? null : b, o: (opts.box ? '' : 'a') + (opts.grid ? '' : 'n'), v: home ? null : t[3] || t[4] || t[5] ? v.concat(t[3], t[4], t[5]) : v });
+	}
+	var farOf = 0;   // the camera's distance in a link counts in "all in view", which is known when the graph has its size
+	function openLink(q) {
+		rows = []; q.rows.forEach(function (a) { addRow(a.text, a.color, a.show, a.style, a.wire, a.op); }); deg = q.deg; M.deg = deg;
+		q.p.forEach(function (a) { P[a[0]] = a[1]; pmeta[a[0]] = { min: a[2], max: a[3], step: a[4] || undefined, play: false }; });
+		if (q.b) setDomArr(q.b); opts.box = q.o.indexOf('a') < 0; opts.grid = q.o.indexOf('n') < 0;
+		if (q.v) { cam = { theta: q.v[0], phi: q.v[1], dist: 0, tx: q.v[3], ty: q.v[4], tz: q.v[5] }; if (Math.abs(q.v[2] - 1) > 0.001) farOf = q.v[2]; }
+	}
 	function decode(t) { try { return JSON.parse(decodeURIComponent(escape(atob(t)))); } catch (e) { return null; } }
-	var saveTimer;
-	function saveSoon() { clearTimeout(saveTimer); saveTimer = setTimeout(function () { try { localStorage.setItem(KEY, JSON.stringify(snapshot())); } catch (e) {} }, 400); }
+	/* saved as you go, and every pause is a step for Undo */
+	var CAM = /"c":\[[^\]]*\]/, saveTimer, hist = [], histAt = -1;
+	function saveNow() {
+		clearTimeout(saveTimer); saveTimer = 0; var t = JSON.stringify(snapshot()); try { localStorage.setItem(KEY, t); } catch (e) {}
+		if (histAt >= 0 && hist[histAt] === t) return; var key = t.replace(CAM, ''), was = histAt >= 0 ? hist[histAt].replace(CAM, '') : null;
+		if (key === was) hist[histAt] = t; else { hist = hist.slice(Math.max(0, histAt - 80), histAt + 1); hist.push(t); histAt = hist.length - 1; } undoBtns();   // moving the view alone is no step
+	}
+	function saveSoon() { clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 400); }
+	function undoBtns() { $('g3-undo').disabled = histAt < 1; $('g3-redo').disabled = histAt >= hist.length - 1; }
+	function undo(d) { if (saveTimer) saveNow(); if (histAt + d < 0 || histAt + d >= hist.length) return; histAt += d; var c = cam; show(JSON.parse(hist[histAt])); cam = c; undoBtns(); requestRender(); }
+	/* put a whole graph on the page */
+	function show(s) { restore(s); if (!rows.length) addRow(''); activeId = rows[0].id; tween = null; setDeg(); paintToggles(); renderDom(); renderRows(); compileAll(); rows.forEach(updateMsg); renderParams(true); layout(); if (T) { buildHelpers(); rebuildAll(false); } }
+	$('g3-undo').onclick = function () { undo(-1); }; $('g3-redo').onclick = function () { undo(1); };
+	layoutEl.addEventListener('keydown', function (e) { if ((e.ctrlKey || e.metaKey) && !e.altKey && /^[zy]$/i.test(e.key) && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) { e.preventDefault(); undo(e.key.toLowerCase() === 'y' || e.shiftKey ? 1 : -1); } });
 
 	/* ---------- compile every row ---------- */
 	var paramOrder = [];
@@ -646,7 +754,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 				'<div class="g3-opts"' + (r.open ? '' : ' hidden') + '>' +
 				'<label>Colour <select class="g3-style"><option value="s">Solid</option><option value="h">By height</option></select></label>' +
 				'<label><input type="checkbox" class="g3-wire"> Grid lines</label>' +
-				'<label>Opacity <input type="range" class="g3-op" min="0.1" max="1" step="0.05" aria-label="Opacity"></label></div>';
+				'<label>Opacity <input type="range" class="g3-op" min="0.1" max="1" step="0.05" aria-label="Opacity"></label><span class="g3-lx">LaTeX: <button type="button" class="g3-lxc">Copy</button> <a target="_blank" rel="noopener" href="/latex">Open in LaTeX Render</a></span></div>';
 			el.querySelector('.g3-in').value = r.text;
 			el.querySelector('.g3-style').value = r.style;
 			el.querySelector('.g3-op').value = r.op;
@@ -657,6 +765,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 	function updateMsg(r) {
 		var el = rowEl(r); if (!el) return; var m = el.querySelector('.g3-msg'), w = r.err && askRow(r); m.textContent = w ? 'Press Enter to graph: ' + w.said + ' (' + w.rows[w.rows.length - 1] + ')' : describe(r); m.className = 'g3-msg' + (r.err && !w ? ' is-err' : '');
 		el.querySelector('.g3-wire').checked = wireOn(r);
+		if (window.MESEq) MESEq.show(el.querySelector('.g3-in'), r.text, { fns: env.userFns, err: !!r.err });
+		var x = window.MESEq && !r.err && MESEq.tex(r.text, { fns: env.userFns }), a = el.querySelector('.g3-lx'); a.hidden = !x; if (x) a.querySelector('a').href = '/latex?tex=' + encodeURIComponent(x.one);
 	}
 	function rowById(id) { for (var i = 0; i < rows.length; i++) if (rows[i].id === +id) return rows[i]; return null; }
 	function setActive(id) { activeId = id; Array.prototype.forEach.call($('g3-rows').children, function (el) { el.classList.toggle('is-active', +el.dataset.id === id); }); }
@@ -678,6 +788,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 		var el = e.target.closest('.g3-row'); if (!el) return; var r = rowById(el.dataset.id), b;
 		if ((b = e.target.closest('.g3-eye'))) { r.show = !r.show; b.setAttribute('aria-pressed', String(r.show)); restyle(r); saveSoon(); }
 		else if ((b = e.target.closest('.g3-gear'))) { r.open = !r.open; b.setAttribute('aria-expanded', String(r.open)); el.querySelector('.g3-opts').hidden = !r.open; }
+		else if (e.target.closest('.g3-lxc')) { var lx = MESEq.tex(r.text, { fns: env.userFns }); if (lx) copyText(lx.one).then(function () { toast('LaTeX copied'); }, function () { toast('Copy failed'); }); }
 		else if (e.target.closest('.g3-del')) {
 			rows = rows.filter(function (x) { return x !== r; }); if (!rows.length) addRow('');
 			if (activeId === r.id) activeId = rows[rows.length - 1].id;
@@ -833,7 +944,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 	}
 	function initEngine(mod) {
 		T = mod;
-		renderer = new T.WebGLRenderer({ canvas: canvas, antialias: true, alpha: false });
+		renderer = new T.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });   // alpha: pictures without a background
 		renderer.localClippingEnabled = true;
 		scene = new T.Scene();
 		camera = new T.PerspectiveCamera(32, 1, 0.1, 2000); camera.up.set(0, 0, 1);
@@ -845,7 +956,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 		hoverDot.renderOrder = 10; hoverDot.visible = false; scene.add(hoverDot);
 		raycaster = new T.Raycaster();
 		overlay.hidden = true;
-		layout(); resize(true); buildHelpers(); rebuildAll(false); requestRender();
+		layout(); resize(true); if (farOf) { cam.dist = fitDist() * farOf; farOf = 0; } buildHelpers(); rebuildAll(false); requestRender();
 	}
 	var headLight = null;
 
@@ -903,8 +1014,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 		var nu = m.nu, nv = m.nv, su = Math.max(1, Math.round(nu / 20)), sv = Math.max(1, Math.round(nv / 20)), seg = [];
 		function push(p, r) { seg.push(pos[p * 3], pos[p * 3 + 1], pos[p * 3 + 2], pos[r * 3], pos[r * 3 + 1], pos[r * 3 + 2]); }
 		function stops(n, st) { var out = []; for (var k = 0; k < n; k += st) out.push(k); out.push(n); return out; }
-		stops(nv, sv).forEach(function (j) { for (var i = 0; i < nu; i++) { var a = j * (nu + 1) + i; if (m.ok[a] && m.ok[a + 1] && !m.hb[a]) push(a, a + 1); } });
-		stops(nu, su).forEach(function (i) { for (var j = 0; j < nv; j++) { var a = j * (nu + 1) + i; if (m.ok[a] && m.ok[a + nu + 1] && !m.vb[a]) push(a, a + nu + 1); } });
+		stops(nv, sv).forEach(function (j) { for (var i = 0; i < nu; i++) { var a = j * (nu + 1) + i; if (m.ok[a] && m.ok[a + 1]) { if (!m.hb[a]) push(a, a + 1); } else if (m.hr[a] >= 0) push(m.ok[a] ? a : a + 1, m.hr[a]); } });
+		stops(nu, su).forEach(function (i) { for (var j = 0; j < nv; j++) { var a = j * (nu + 1) + i; if (m.ok[a] && m.ok[a + nu + 1]) { if (!m.vb[a]) push(a, a + nu + 1); } else if (m.vr[a] >= 0) push(m.ok[a] ? a : a + nu + 1, m.vr[a]); } });
+		for (var e = 0; e < m.rim.length; e += 2) push(m.rim[e], m.rim[e + 1]);
 		var lg = new T.BufferGeometry(); lg.setAttribute('position', new T.BufferAttribute(new Float32Array(seg), 3));
 		return { mesh: g, lines: lg };
 	}
@@ -1010,8 +1122,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 		if (!T) return;
 		helperGroup.children.slice().forEach(disposeObj);
 		var c = colors(), hx = L.hx, hy = L.hy, hz = L.hz, tx = G3.ticks(dom.x[0], dom.x[1], 6), ty = G3.ticks(dom.y[0], dom.y[1], 6), tz = G3.ticks(dom.z[0], dom.z[1], 6);
-		renderer.setClearColor(new T.Color(c.bg), 1);
-		var floor = opts.box ? -hz : Math.max(-hz, Math.min(hz, sz(0)));
+		renderer.setClearColor(new T.Color(c.bg), clear ? 0 : 1);
+		var floor = Math.max(-hz, Math.min(hz, sz(0)));
 		if (opts.grid) {
 			var gp = [], gm = [];
 			// minor lines at a fifth of the tick step (when not too dense), major lines at the ticks
@@ -1034,6 +1146,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 				e.push(p[0] * hx, p[1] * hy, -hz, q[0] * hx, q[1] * hy, -hz, p[0] * hx, p[1] * hy, hz, q[0] * hx, q[1] * hy, hz, p[0] * hx, p[1] * hy, -hz, p[0] * hx, p[1] * hy, hz);
 			});
 			helperGroup.add(lineSeg(e, c.box, 1));
+			if (opts.grid) { var ax0 = sx(0), ay0 = sy(0), inx = Math.abs(ax0) <= hx, iny = Math.abs(ay0) <= hy, al = []; if (iny) al.push(-hx, ay0, floor, hx, ay0, floor); if (inx) al.push(ax0, -hy, floor, ax0, hy, floor); if (inx && iny) al.push(ax0, ay0, -hz, ax0, ay0, hz); helperGroup.add(lineSeg(al, c.box, 0.8)); }
 		} else {
 			var ox = Math.max(-hx, Math.min(hx, sx(0))), oy = Math.max(-hy, Math.min(hy, sy(0))), oz = Math.max(-hz, Math.min(hz, sz(0)));
 			helperGroup.add(lineSeg([-hx, oy, oz, hx, oy, oz, ox, -hy, oz, ox, hy, oz, ox, oy, -hz, ox, oy, hz], c.axis, 1));
@@ -1225,22 +1338,124 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 	$('g3-grid').addEventListener('click', function () { opts.grid = !opts.grid; paintToggles(); buildHelpers(); saveSoon(); });
 	function setDeg() { M.deg = deg; $('g3-deg').textContent = deg ? 'Deg' : 'Rad'; $('g3-deg').setAttribute('aria-pressed', String(deg)); }
 	$('g3-deg').addEventListener('click', function () { deg = !deg; setDeg(); changed(); });
-	$('g3-png').addEventListener('click', function () {
-		if (!T) { toast('The 3D graph is not ready yet'); return; }
-		draw();   // render and copy in the same task, so the WebGL buffer is still there
-		var out = document.createElement('canvas'), pr = renderer.getPixelRatio(); out.width = canvas.width; out.height = canvas.height;
-		var ctx = out.getContext('2d'); ctx.drawImage(canvas, 0, 0);
-		ctx.scale(pr, pr); ctx.textBaseline = 'middle';
-		labels.concat(pointLabels).forEach(function (l) {
-			if (l.el.style.visibility === 'hidden' || l.sx == null) return;
-			var cs = getComputedStyle(l.el); ctx.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily; ctx.fillStyle = cs.color;
-			ctx.textAlign = l.left ? 'left' : 'center'; ctx.fillText(l.el.textContent, l.sx + (l.left ? l.dx : 0), l.sy + (l.left ? l.dy : 0));
+	/* ---------- panels over the graph: Picture, Share, My graphs (one at a time, inside what fills the window) ---------- */
+	var panel = $('g3-panel'), openP = '';
+	function closePanel() { if (!openP) return false; var b = $('g3-' + openP); openP = ''; panel.hidden = true; ['png', 'link', 'mine'].forEach(function (k) { $('g3-' + k).setAttribute('aria-expanded', 'false'); }); if (panel.contains(document.activeElement) && b) b.focus({ preventScroll: true }); return true; }
+	function closeTop() { return closePanel(); }
+	function openPanel(k, title, html) {
+		if (openP === k) { closePanel(); return false; } closePanel(); openP = k; $('g3-' + k).setAttribute('aria-expanded', 'true');
+		panel.className = 'g3-panel g3-p-' + k; panel.setAttribute('aria-label', title); panel.innerHTML = '<div class="g3-phead"><b>' + title + '</b><button type="button" class="g3-x" aria-label="Close" title="Close (Esc)">&#10005;</button></div><div class="g3-pbody">' + html + '</div>'; panel.hidden = false;
+		panel.querySelector('.g3-x').onclick = closePanel; return true;
+	}
+	function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+	function seg(k, L) { return '<div class="g3-seg" role="group" data-k="' + k + '">' + L.map(function (a) { return '<button type="button" data-v="' + a[0] + '">' + a[1] + '</button>'; }).join('') + '</div>'; }
+	/* Picture: what it will look like, before it is saved. The scene is drawn anew at the size asked for (never a stretched copy). */
+	var pic = { size: 'as', bg: 'page', eq: false, x: 1 }, picUrl = '', picBlob = null, clear = false; try { pic = Object.assign(pic, JSON.parse(localStorage.getItem('mes-graph3d:pic') || '{}')); } catch (e) {}
+	var SIZES = { as: ['As on the screen', 0, 0], wide: ['Slide 16:9', 1920, 1080], square: ['Square', 1080, 1080], page: ['Document 4:3', 1600, 1200], tall: ['Phone 9:16', 1080, 1920] };
+	function eqRows() { return rows.filter(function (r) { return r.show && !r.err && r.desc && !/^(empty|error|param|def)$/.test(r.desc.kind); }); }
+	function inkOf(o) { return o.bg === 'dark' || o.bg === 'page' && document.body.classList.contains('dark-mode') ? '#e8e8ea' : '#1b1b1b'; }
+	/* the typeset equations have to be made before the picture, which is drawn in one go */
+	function eqReady(o) { return o.eq && window.MESEq ? Promise.all(eqRows().map(function (r) { return MESEq.image(r.text, { fns: env.userFns, color: inkOf(o) }); })) : Promise.resolve(); }
+	function picture(o) {
+		var z = SIZES[o.size] || SIZES.as, w = z[1] || W * 2, h = z[2] || H * 2, k = z[1] ? Math.min(w, h) / 620 : 2, gl = renderer.getContext(), most = Math.min(8000, gl.getParameter(gl.MAX_RENDERBUFFER_SIZE), gl.getParameter(gl.MAX_TEXTURE_SIZE)), m = Math.min(o.x || 1, most / Math.max(w, h));
+		var cv = document.createElement('canvas'), keep = { W: W, H: H, pr: renderer.getPixelRatio(), dist: cam.dist, dot: hoverDot.visible }, ctx = cv.getContext('2d'); cv.width = Math.round(w * m); cv.height = Math.round(h * m);
+		var share = cam.dist ? cam.dist / fitDist() : 0;
+		function look() { buildHelpers(); rows.forEach(function (r) { restyle(r, true); }); }
+		rebuildAll(false);   // what was typed a moment ago is in it
+		try {
+			asDark = o.bg === 'page' ? null : o.bg === 'dark'; clear = o.bg === 'none'; hoverDot.visible = false; W = w / k; H = h / k;
+			renderer.setPixelRatio(1); renderer.setSize(cv.width, cv.height, false); camera.aspect = W / H; camera.updateProjectionMatrix(); if (share) cam.dist = fitDist() * share;
+			look(); draw(); ctx.drawImage(canvas, 0, 0, cv.width, cv.height);   // in the same task, so the WebGL buffer is still there
+			ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0); ctx.textBaseline = 'middle'; var dk = isDark();
+			labels.concat(pointLabels).forEach(function (l) {
+				if (l.el.style.visibility === 'hidden' || l.sx == null) return; var ax = /--axis/.test(l.el.className);
+				ctx.font = ax ? 'italic 700 14px system-ui, -apple-system, sans-serif' : l.left ? '12px ui-monospace, Menlo, Consolas, monospace' : '11px system-ui, -apple-system, sans-serif'; ctx.fillStyle = ax || l.left ? (dk ? '#e8e8ea' : '#2a3140') : dk ? '#b8b8c0' : '#4a5160';
+				ctx.textAlign = l.left ? 'left' : 'center'; ctx.fillText(l.el.textContent, l.sx + (l.left ? l.dx : 0), l.sy + (l.left ? l.dy : 0));
+			});
+			if (o.eq) list(dk);
+		} finally {
+			asDark = null; clear = false; W = keep.W; H = keep.H; cam.dist = keep.dist; hoverDot.visible = keep.dot; renderer.setPixelRatio(keep.pr); renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix(); look(); draw();
+		}
+		return cv;
+		function list(dk) {   // the equations in a corner, each with its colour
+			var sz = 15, y = 10, L2 = eqRows().map(function (r) { var im = window.MESEq && MESEq.imageOf(r.text, { color: inkOf(o) }); ctx.font = sz + 'px ui-monospace, Menlo, Consolas, monospace'; var s = im ? Math.min(sz * 1.15, (W - 70) / im.w) : sz; return { r: r, im: im, s: s, w: im ? im.w * s : ctx.measureText(r.text).width, h: Math.max(sz * 1.75, im ? im.h * s + 10 : 0) }; }); if (!L2.length) return;
+			var bw = Math.max.apply(0, L2.map(function (l) { return l.w; })) + 42, bh = L2.reduce(function (a, l) { return a + l.h; }, 8);
+			ctx.globalAlpha = 0.9; ctx.fillStyle = dk ? '#161618' : '#ffffff'; ctx.fillRect(10, y, bw, bh); ctx.globalAlpha = 1; ctx.strokeStyle = dk ? '#4a4a54' : '#cdd2d9'; ctx.lineWidth = 1; ctx.strokeRect(10, y, bw, bh); y += 4; ctx.textAlign = 'left';
+			L2.forEach(function (l) { var mid = y + l.h / 2; ctx.fillStyle = inkColor(l.r.color); ctx.beginPath(); ctx.arc(25, mid, 5.5, 0, 7); ctx.fill(); ctx.fillStyle = dk ? '#e8e8ea' : '#1b1b1b'; if (l.im) ctx.drawImage(l.im.img, 40, mid - l.im.h * l.s / 2, l.w, l.im.h * l.s); else ctx.fillText(l.r.text, 40, mid); y += l.h; });
+		}
+	}
+	function fileName(ext) { var r = rows.filter(function (q) { return q.text.trim(); })[0], n = ((r && r.text) || 'graph').replace(/[^\p{L}\p{N}=+.\-]+/gu, ' ').trim().slice(0, 50); return 'Graph ' + (n || 'picture') + '.' + ext; }
+	function save(b, name) { var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); }
+	var picNo = 0;
+	function picPaint() {
+		Array.prototype.forEach.call(panel.querySelectorAll('.g3-seg'), function (g) { Array.prototype.forEach.call(g.children, function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === String(pic[g.dataset.k]))); }); }); panel.querySelector('[data-eq]').checked = pic.eq;
+		var im = panel.querySelector('img'), my = ++picNo; try { localStorage.setItem('mes-graph3d:pic', JSON.stringify(pic)); } catch (e) {}
+		picBlob = null; eqReady(pic).then(function () {
+		if (openP !== 'png' || my !== picNo) return; var cv = picture(pic);
+		panel.querySelector('.g3-dim').textContent = cv.width + ' × ' + cv.height + ' pixels'; panel.querySelector('.g3-prev').classList.toggle('is-clear', pic.bg === 'none');
+		cv.toBlob(function (b) { if (openP !== 'png' || my !== picNo || !b) return; picBlob = b; if (picUrl) URL.revokeObjectURL(picUrl); im.src = picUrl = URL.createObjectURL(b); panel.querySelector('.g3-dim').textContent = cv.width + ' × ' + cv.height + ' pixels, ' + (b.size > 1e6 ? (b.size / 1048576).toFixed(1) + ' MB' : Math.round(b.size / 1024) + ' KB'); }, 'image/png');
 		});
-		out.toBlob(function (b) { if (!b) return; var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'mes-graph-3d.png'; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000); });
-	});
-	$('g3-link').addEventListener('click', function () { copy(location.origin + location.pathname + '?s=' + encodeURIComponent(encode(snapshot())), 'Link copied'); });
+	}
+	function canShareFile() { try { return !!(navigator.canShare && navigator.canShare({ files: [new File(['a'], 'a.png', { type: 'image/png' })] })); } catch (e) { return false; } }
+	function shareFile() { var f = new File([picBlob], fileName('png'), { type: 'image/png' }); navigator.share({ files: [f] }).catch(function (e) { if (e && e.name !== 'AbortError') toast('Could not open the share menu'); }); }
+	$('g3-png').onclick = function () {
+		if (!T || !renderer) { toast('The 3D graph is not ready yet'); return; }
+		if (!openPanel('png', 'Picture of the graph', '<div class="g3-prev"><img alt="Preview of the picture"></div><p class="g3-small g3-dim"></p>' +
+			'<div class="g3-pset"><h4>Shape</h4>' + seg('size', Object.keys(SIZES).map(function (k) { return [k, SIZES[k][0]]; })) + '<h4>Background</h4>' + seg('bg', [['page', 'As shown'], ['white', 'White'], ['dark', 'Dark'], ['none', 'None']]) + '<h4>Sharpness</h4>' + seg('x', [[1, 'Normal'], [2, 'High'], [4, 'For print']]) +
+			'<label class="g3-ck"><input type="checkbox" data-eq="1"> List the equations in the corner</label></div>' +
+			'<div class="g3-acts"><button type="button" class="tu-btn tu-btn--primary" data-a="save">Download PNG</button><button type="button" class="tu-btn" data-a="copy">Copy picture</button>' + (canShareFile() ? '<button type="button" class="tu-btn" data-a="share">Share&hellip;</button>' : '') + '</div>')) return;
+		picPaint();
+		panel.querySelector('.g3-pset').onclick = function (e) { var b = e.target.closest('[data-v]'); if (!b) return; var k = b.parentNode.dataset.k; pic[k] = k === 'x' ? +b.dataset.v : b.dataset.v; picPaint(); };
+		panel.querySelector('[data-eq]').onchange = function () { pic.eq = this.checked; picPaint(); };
+		panel.querySelector('.g3-acts').onclick = function (e) {
+			var a = e.target.dataset.a; if (!a) return; if (!picBlob) { toast('One moment'); return; }
+			if (a === 'save') { save(picBlob, fileName('png')); toast('Picture saved'); } else if (a === 'share') shareFile();
+			else if (navigator.clipboard && window.ClipboardItem) navigator.clipboard.write([new ClipboardItem({ 'image/png': picBlob })]).then(function () { toast('Picture copied'); }, function () { toast('This browser does not allow it. Use Download.'); }); else toast('This browser cannot copy pictures. Use Download.');
+		};
+	};
+
+	/* Share: the address is there to see, and already copied */
+	$('g3-link').onclick = function () {
+		var u = link();
+		if (!openPanel('link', 'Share this graph', '<p class="g3-done" role="status"></p><textarea class="g3-url" rows="3" readonly aria-label="Link to this graph" spellcheck="false"></textarea>' +
+			'<div class="g3-acts"><button type="button" class="tu-btn tu-btn--primary" data-a="copy">Copy link</button>' + (navigator.share ? '<button type="button" class="tu-btn" data-a="share">Share&hellip;</button>' : '') + '<a class="tu-btn" target="_blank" rel="noopener" href="' + esc(u) + '">Open it</a><button type="button" class="tu-btn" data-a="png">Picture instead&hellip;</button></div>' +
+			'<p class="g3-small">The link holds the whole graph: equations, colours, sliders, the box and the way you look at it. Nothing is stored on a server, and whoever opens it can change their own copy.</p>')) return;
+		var t = panel.querySelector('.g3-url'), d = panel.querySelector('.g3-done'); t.value = u; t.onclick = function () { t.select(); };
+		function cp() { copyText(u).then(function () { d.textContent = '✓ Link copied. Paste it anywhere.'; d.className = 'g3-done is-ok'; }, function () { d.textContent = 'Here is the link. Select it and copy.'; d.className = 'g3-done'; t.focus(); t.select(); }); }
+		cp(); panel.querySelector('.g3-acts').onclick = function (e) { var a = e.target.dataset.a; if (a === 'copy') cp(); else if (a === 'png') $('g3-png').onclick(); else if (a === 'share') navigator.share({ title: '3D graph', url: u }).catch(function () {}); };
+	};
+	function copyText(text) {
+		function old() { return new Promise(function (ok, no) { var ta = document.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;opacity:0'; layoutEl.appendChild(ta); ta.select(); var y = false; try { y = document.execCommand('copy'); } catch (e) {} layoutEl.removeChild(ta); if (y) ok(); else no(); }); }
+		return navigator.clipboard && window.isSecureContext ? navigator.clipboard.writeText(text).catch(old) : old();
+	}
+
+	/* My graphs: kept in this browser under a name */
+	var MINE = 'mes-graph3d:saved';
+	function mine() { try { var l = JSON.parse(localStorage.getItem(MINE) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
+	function setMine(l) { try { localStorage.setItem(MINE, JSON.stringify(l)); return true; } catch (e) { toast('The browser has no room left'); return false; } }
+	$('g3-mine').onclick = function () {
+		if (!openPanel('mine', 'My graphs', '<form class="g3-new"><input type="text" maxlength="80" aria-label="Name" placeholder="Name of this graph"><button class="tu-btn tu-btn--primary">Save</button></form><input type="search" class="g3-find" placeholder="Search" aria-label="Search my graphs" hidden><div class="g3-list"></div><p class="g3-small">Saved in this browser on this device. To have a graph somewhere else, use Share.</p>')) return;
+		var inp = panel.querySelector('.g3-new input'), find = panel.querySelector('.g3-find'), box = panel.querySelector('.g3-list'), first = rows.filter(function (r) { return r.text.trim(); })[0];
+		inp.value = first ? first.text : ''; find.oninput = list; list();
+		function list() {
+			var l = mine(), q = find.value.trim().toLowerCase(); find.hidden = l.length < 10;
+			box.innerHTML = l.map(function (g, i) { return q && (g.n + ' ' + g.s.r.map(function (r) { return r[0]; }).join(' ')).toLowerCase().indexOf(q) < 0 ? '' : '<div class="g3-item"><button type="button" class="g3-open" data-i="' + i + '">' + (/^data:image\/(webp|png|jpeg);base64,[\w+\/=]+$/.test(g.t || '') ? '<img alt="" src="' + g.t + '">' : '') + '<span><b>' + esc(g.n) + '</b><small>' + esc(g.s.r.map(function (r) { return r[0]; }).filter(Boolean).join(', ').slice(0, 90)) + '</small></span></button><button type="button" class="g3-ibtn" data-rm="' + i + '" aria-label="Delete ' + esc(g.n) + '" title="Delete">&#10005;</button></div>'; }).join('') || '<p class="g3-small">' + (l.length ? 'Nothing found.' : 'Nothing saved yet.') + '</p>';
+		}
+		panel.querySelector('.g3-new').onsubmit = function (e) {
+			e.preventDefault(); var n = inp.value.trim() || 'Graph', l = mine().filter(function (g) { return g.n !== n; }), big = T && renderer ? picture({ size: 'as', bg: 'page', x: 0.5 }) : null, th = document.createElement('canvas'); if (big) { th.width = 160; th.height = Math.round(160 * big.height / big.width); th.getContext('2d').drawImage(big, 0, 0, th.width, th.height); }
+			l.unshift({ n: n, t: big ? th.toDataURL('image/jpeg', 0.7) : '', s: snapshot(), d: Date.now() }); if (setMine(l)) { toast('Saved: ' + n); list(); }
+		};
+		var gone = null;
+		box.onclick = function (e) {
+			var b = e.target.closest('button'); if (!b) return; var l = mine();
+			if (b.dataset.rm) { var g = l.splice(+b.dataset.rm, 1)[0]; gone = [+b.dataset.rm, g]; setMine(l); list(); box.insertAdjacentHTML('afterbegin', '<p class="g3-small">Deleted "' + esc(g.n) + '". <button type="button" class="g3-undel">Undo</button></p>'); }
+			else if (b.className === 'g3-undel') { if (gone) { l.splice(gone[0], 0, gone[1]); gone = null; setMine(l); } list(); }
+			else if (l[+b.dataset.i]) { show(l[+b.dataset.i].s); saveNow(); closePanel(); }
+		};
+	};
 	/* Fill window: cover the whole browser window (not the Fullscreen API), Esc leaves */
-	var layoutEl = document.querySelector('.g3-layout'), sideBefore = false;
+	var sideBefore = false;
 	function setSide(hide, keep) {
 		if (keep) { try { localStorage.setItem('mes-graph3d:noside', hide ? '1' : '0'); } catch (e) {} }
 		layoutEl.classList.toggle('g3-noside', hide);
@@ -1301,8 +1516,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 		setTimeout(function () { setTimeout(function () { resize(); }, 60); }, 40);
 	}
 	$('g3-win').addEventListener('click', function () { setWin(!document.body.classList.contains('g3-win')); });
-	document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.body.classList.contains('g3-win') && !document.fullscreenElement) setWin(false); });
-	$('g3-full').addEventListener('click', function () { if (document.fullscreenElement) document.exitFullscreen(); else if (stage.requestFullscreen) stage.requestFullscreen(); });
+	document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && closePanel()) return; if (e.key === 'Escape' && document.body.classList.contains('g3-win') && !document.fullscreenElement) setWin(false); });
+	$('g3-full').addEventListener('click', function () { if (document.fullscreenElement) document.exitFullscreen(); else if (stage.requestFullscreen) { closePanel(); stage.requestFullscreen(); } });
 	document.addEventListener('fullscreenchange', function () { setTimeout(function () { resize(); }, 50); });
 	if (window.ResizeObserver) new ResizeObserver(function () { resize(); }).observe(stage); else window.addEventListener('resize', function () { resize(); });
 	// the site's moon button toggles body.dark-mode: recolour the background, grid and labels
@@ -1314,15 +1529,17 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 	function domChanged() { layout(); if (T) { buildHelpers(); rows.forEach(function (r) { r.key = null; }); scheduleBuild(false); } }
 
 	/* ---------- start-up ---------- */
-	var q = new URLSearchParams(location.search), s = null;
+	var q = new URLSearchParams(location.search), s = null, own = G3.decodeLink(location.search);
 	if (q.get('s')) s = decode(q.get('s'));
 	else if (q.getAll('f').length) s = { r: q.getAll('f').map(function (t) { return [t.slice(0, 500)]; }) };
 	else { try { s = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { s = null; } }
-	if (s && s.r && s.r.length) restore(s); else DEFAULT_ROWS.forEach(function (t) { addRow(t); });
+	if (own) openLink(own); else if (s && s.r && s.r.length) restore(s); else DEFAULT_ROWS.forEach(function (t) { addRow(t); });
 	activeId = rows[0].id; setDeg(); paintToggles(); layout(); renderDom();
 	renderRows(); compileAll(); rows.forEach(updateMsg); renderParams(true);
 	// ?ex=spherical-harmonic opens a built-in example by (part of) its name
 	if (q.get('ex')) { var exk = q.get('ex').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(), exm = EXAMPLES.filter(function (e) { return e[0].toLowerCase().replace(/[^a-z0-9]+/g, ' ').indexOf(exk) >= 0; })[0]; if (exm) loadExample(exm); }
+	saveNow();
+	window.MESGraph3 = { get rows() { return rows; }, get cam() { return cam; }, get dom() { return dom; }, link: link, picture: picture, eqReady: eqReady, draw: function () { rebuildAll(false); draw(); }, ready: function () { return !!renderer; } };   // tests: requestAnimationFrame sleeps in a hidden pane
 	// three.js is only fetched once the page is interactive
 	(window.requestIdleCallback || function (f) { return setTimeout(f, 1); })(boot, { timeout: 700 });
 })();
