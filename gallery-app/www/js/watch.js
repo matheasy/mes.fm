@@ -831,6 +831,10 @@
 		if (!p || typeof p !== 'object' || !isFinite(p.x) || !isFinite(p.y) || p.x === null || p.y === null) return null;
 		return { x: Math.max(0, Math.min(100, +p.x)), y: Math.max(0, Math.min(100, +p.y)) };
 	};
+	/* may our buttons on the picture go away now? on = there is a picture a tap can wake them on, still = ms since the last touch,
+	   busy = dragging, zooming, or the mouse on the bar. A menu that is open counts as a touch */
+	W.CALM = 3000;
+	W.calm = function (o) { return !!(o.on && o.playing && !o.busy && o.still >= W.CALM); };
 	W.pillPct = function (left, top, roomW, roomH) {
 		var f = function (v, r) { return r > 0 ? Math.round(Math.max(0, Math.min(100, v / r * 100)) * 10) / 10 : 0; };
 		return { x: f(left, roomW), y: f(top, roomH) };
@@ -1694,7 +1698,7 @@
 		['wt-slower', 'wt-faster', 'wt-sv'].forEach(function (id) { $(id).disabled = !ok; });
 		$('wt-speed').title = ok ? 'Speed: S slower, D faster, R normal' : 'This site\'s own player has its own speed setting';
 		var sp = document.querySelector('#wt-stage .wt-spd');
-		if (sp) { sp.hidden = !ok || spdGone; sp.classList.toggle('wt-spdL', spdLeft()); placeSpd(); sp.querySelector('.wt-spdv').textContent = shown.toFixed(2) + '×'; }
+		if (sp) { sp.hidden = !ok || spdGone || !!(WHOST && WHOST.outside && WHOST.outside(W.mode(cur))); sp.classList.toggle('wt-spdL', spdLeft()); placeSpd(); sp.querySelector('.wt-spdv').textContent = shown.toFixed(2) + '×'; }
 		paintCC();
 	}
 
@@ -2568,7 +2572,30 @@
 	}
 	/* our own control bar while zoomed in: the zoom scales the player's own controls with the picture (YouTube's bar moves off
 	   the screen), and a page can't separate them, so this one sits at the bottom of the box, unscaled */
-	var ctlT = 0, ctlHide = 0;
+	var ctlT = 0;
+	/* What lies on the picture goes away while the video plays: our bottom bar, and on a touch screen also the time left, the speed column
+	   and the panel's small tab. A rule that is looked at again and again (W.calm), not one timer: on a phone the button pressed last keeps
+	   :hover and the focus, and one short stop to load used to bring the bar back for the rest of the video. */
+	var wokeAt = Date.now(), wokeIdle = false, wakeT = 0, menuT = 0;
+	function mouseNow() { return !!(finePtr && finePtr.matches); }
+	function wake(e) {
+		var pl = $('wt-player'), was = pl.classList.contains('wt-idle'); wokeAt = Date.now();
+		if (e && e.type === 'pointerdown') wokeIdle = was;
+		if (!was) return;
+		pl.classList.remove('wt-idle'); pl.classList.add('wt-waking');   // the tap that brings the buttons back must not press one of them
+		clearTimeout(wakeT); wakeT = setTimeout(function () { pl.classList.remove('wt-waking'); }, 380);
+	}
+	function calm() {   // only while a tap can bring it all back: with our tap layer over the picture, or our bar
+		var pl = $('wt-player'), st = $('wt-stage'), c = st.querySelector('.wt-zbar'), bar = !!c && !c.hidden, mouse = mouseNow(), m = $('wt-lmenu'), ov = st.querySelector('.wt-zov');
+		if (m && !m.hidden) menuT = Date.now();
+		var idle = W.calm({ on: !!cur && !document.hidden && (bar || (!mouse && !!ov && !ov.hidden)), playing: rolling(), still: Date.now() - Math.max(wokeAt, menuT),
+			busy: zMode || (bar && c.__drag()) || !!st.querySelector('.is-grip, .wt-capdrag') || (mouse && bar && c.matches(':hover')) });
+		if (idle && !pl.classList.contains('wt-idle')) { var a = document.activeElement; if (a && a.closest && a.closest('.wt-zbar, .wt-spd, .wt-left')) a.blur(); }
+		pl.classList.toggle('wt-idle', idle);
+	}
+	setInterval(calm, 300);
+	['pointerdown', 'pointermove', 'pointerup'].forEach(function (ev) { $('wt-player').addEventListener(ev, wake, true); });
+	document.addEventListener('keydown', function () { wake(); }, true);
 	function ctlBar(st) {
 		var c = document.createElement('div'); c.className = 'wt-zbar'; c.hidden = true; c.setAttribute('role', 'toolbar'); c.setAttribute('aria-label', 'Player');
 		c.innerHTML = '<button type="button" data-c="play" class="wt-cplay" aria-label="Play or pause (K)">▶&#xFE0E;</button>' +
@@ -2585,31 +2612,31 @@
 			else if (k === 'mute') {
 				try { if (yt && yt.isMuted) { if (yt.isMuted()) yt.unMute(); else yt.mute(); } else if (vid) vid.muted = !vid.muted; } catch (x) {}
 			}
-			setTimeout(ctlTick, 60); ctlWake();
+			setTimeout(ctlTick, 60); wake();
 		});
 		var sk = c.querySelector('.wt-cseek'), dragging = false;
 		sk.addEventListener('input', function () {
 			dragging = true; var p = position(); if (!p || !p.dur) return; var t = p.dur * sk.value / 1000;
-			c.querySelector('.wt-ctime').textContent = W.fmt(t) + ' / ' + W.fmt(p.dur); ctlWake();
+			c.querySelector('.wt-ctime').textContent = W.fmt(t) + ' / ' + W.fmt(p.dur); wake();
 		});
 		sk.addEventListener('change', function () {
-			dragging = false; var p = position(); if (!p || !p.dur) return; var t = p.dur * sk.value / 1000;
+			dragging = false; wake(); var p = position(); if (!p || !p.dur) return; var t = p.dur * sk.value / 1000;
 			try { if (yt && yt.seekTo) yt.seekTo(t, true); else if (vm) vm.p.setCurrentTime(t).catch(function () {}); else if (vid) vid.currentTime = t; } catch (x) {}
 			setTimeout(ctlTick, 120);
 		});
+		['pointerup', 'pointercancel', 'blur'].forEach(function (ev) { sk.addEventListener(ev, function () { setTimeout(function () { dragging = false; }, 60); }); });   // a drag back to where it began sends no change
 		c.__drag = function () { return dragging; };
 		st.appendChild(c); paintCC();
-		st.addEventListener('pointermove', ctlWake); st.addEventListener('pointerdown', ctlWake, true);
 	}
 	function playing() {
 		try { if (yt && yt.getPlayerState) return yt.getPlayerState() === 1; } catch (e) {}
 		if (vm) return !vm.paused;
 		return !!(vid && !vid.paused && !vid.ended);
 	}
-	function ctlWake() {
-		var c = document.querySelector('#wt-stage .wt-zbar'); if (!c || c.hidden) return;
-		c.classList.remove('wt-cidle'); clearTimeout(ctlHide);
-		ctlHide = setTimeout(function () { if (playing() && !c.matches(':hover, :focus-within')) c.classList.add('wt-cidle'); }, 2600);
+	/* playing, or only loading the next bit */
+	function rolling() {
+		try { if (yt && yt.getPlayerState) { var q = yt.getPlayerState(); return q === 1 || q === 3; } } catch (e) {}
+		return playing();
 	}
 	function ctlTick() {
 		var c = document.querySelector('#wt-stage .wt-zbar'); if (!c || c.hidden) return;
@@ -2622,7 +2649,6 @@
 		}
 		var m = false; try { m = yt && yt.isMuted ? yt.isMuted() : !!(vid && vid.muted); } catch (e) {}
 		c.querySelector('.wt-cmute').innerHTML = m ? '🔇&#xFE0E;' : '🔊&#xFE0E;';
-		if (!on) c.classList.remove('wt-cidle');
 	}
 	function ctlSync(st, z) {
 		var c = st.querySelector('.wt-zbar'); if (!c) return;
@@ -2630,7 +2656,7 @@
 		if (c.hidden === !want) { if (want) ctlTick(); return; }
 		c.hidden = !want; st.classList.toggle('wt-hasctl', want); clearInterval(ctlT);
 		if (vid) vid.controls = !want;   // the video's own bar would show, scaled and moved, under ours
-		if (want) { ctlTick(); ctlWake(); ctlT = setInterval(ctlTick, 300); }
+		if (want) { ctlTick(); wake(); ctlT = setInterval(ctlTick, 300); }
 	}
 	var finePtr = window.matchMedia ? window.matchMedia('(hover: hover) and (pointer: fine)') : null;
 	if (finePtr && finePtr.addEventListener) finePtr.addEventListener('change', function () { applyZoom(); });
@@ -2712,7 +2738,7 @@
 			if (z === 'in') zoomTo(k * 1.25); else if (z === 'out') zoomTo(k / 1.25); else if (z === 'reset') zoomTo(1); else if (z === 'fill') zoomTo(fillK()); else if (z === 'done') setZMode(false);
 		});
 		function rel(e) { var r = ov.getBoundingClientRect(); return { x: e.clientX - r.left - r.width / 2, y: e.clientY - r.top - r.height / 2 }; }
-		var lastTap = null, tapT = 0, g = null;   // g = this gesture: start time / place, moved, more than one finger
+		var st0 = $('wt-stage'), lastTap = null, tapT = 0, g = null;   // g = this gesture: start time / place, moved, more than one finger
 		ov.addEventListener('pointerdown', function (e) {
 			try { ov.setPointerCapture(e.pointerId); } catch (x) {} zPtr[e.pointerId] = rel(e);
 			var ids = Object.keys(zPtr), z = S.zoom || { k: 1, x: 0, y: 0 };
@@ -2720,7 +2746,7 @@
 				// the layer takes the taps, so a menu the player opened itself (its ⋮ button) would never see a tap outside it and stay
 				// open: switching the controls off and on closes it
 				if (vid && vid.controls && e.pointerType !== 'mouse') { vid.controls = false; vid.controls = true; }
-				g = { t: Date.now(), x: e.clientX, y: e.clientY, moved: false, multi: false, held: false };
+				g = { idle: wokeIdle && st0.classList.contains('wt-hasctl'), t: Date.now(), x: e.clientX, y: e.clientY, moved: false, multi: false, held: false };
 				zStart = { p: zPtr[ids[0]], z: z };
 				var gg = g; clearTimeout(g.ht);
 				if (!zMode && e.pointerType !== 'mouse') g.ht = setTimeout(function () { if (g === gg && !gg.moved && !gg.multi && Object.keys(zPtr).length === 1 && holdStart()) gg.held = true; }, 450);
@@ -2760,6 +2786,7 @@
 				return;
 			}
 			lastTap = { t: now, x: e.clientX, y: e.clientY };
+			if (g && (g.idle || g.t - menuT < 450)) { clearTimeout(tapT); return; }   // our bar was hidden, or a menu open: this tap only shows the one / closes the other
 			clearTimeout(tapT); tapT = setTimeout(function () { lastTap = null; if (!zMode) { togglePlay(); ytPeek(3200); } }, 300);
 		}
 		ov.addEventListener('wheel', function (e) {

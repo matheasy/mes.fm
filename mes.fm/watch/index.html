@@ -533,7 +533,17 @@ html body.dark-mode #wt .wt-hwarn.is-open {color:#fdba74;}
 .wt-zbar {position:absolute;left:0;right:0;bottom:0;z-index:6;display:flex;flex-wrap:nowrap;box-sizing:border-box;align-items:center;gap:0.35em;padding:0.35em 0.6em;
 	background:linear-gradient(to top, rgba(0,0,0,0.85), rgba(0,0,0,0.55));color:#fff;font-size:0.9rem;transition:opacity 0.25s;}
 .wt-zbar[hidden] {display:none !important;}
-.wt-zbar.wt-cidle {opacity:0;}
+/* nothing of ours stays on a playing picture: calm() in app.js. wt-waking = just back, not pressable for a moment */
+.wt-player.wt-idle .wt-zbar {opacity:0;pointer-events:none;}
+#wt .wt-player.wt-idle .wt-hasctl .wt-zov {bottom:0 !important;}
+#wt .wt-player.wt-waking .wt-zbar, #wt .wt-player.wt-waking .wt-spd, #wt .wt-player.wt-waking .wt-left, #wt .wt-player.wt-waking > .mes-ptools {pointer-events:none;}
+@media not all and (hover: hover) and (pointer: fine) {
+	#wt .wt-player.wt-idle .wt-spd, #wt .wt-player.wt-idle .wt-left, #wt .wt-player.mes-pmini.wt-idle > .mes-ptools {opacity:0;pointer-events:none;}
+	#wt .wt-spd {transition:opacity .25s;}
+}
+#wt .wt-player.mes-pfill:not(.mes-pside) .wt-zbar, #wt .wt-player.mes-pmini .wt-zbar {padding-left:max(0.6em, env(safe-area-inset-left, 0px));padding-right:max(0.6em, env(safe-area-inset-right, 0px));padding-bottom:max(0.35em, env(safe-area-inset-bottom, 0px));}
+/* iPhone sideways, panel hidden: the picture goes under the cut-out, the speed column and the time pill keep clear of it */
+@supports (-webkit-touch-callout:none) {#wt .wt-player.mes-pmini .wt-spd:not(.wt-spdL), #wt .wt-player.mes-pmini .wt-left {margin-right:env(safe-area-inset-right, 0px);} #wt .wt-player.mes-pmini .wt-spd.wt-spdL {margin-left:env(safe-area-inset-left, 0px);}}
 #wt .wt-zbar button {font:inherit;min-width:2.4em;height:2.2em;padding:0 0.5em;border:0;border-radius:999px;background:rgba(255,255,255,0.14);color:#fff;cursor:pointer;line-height:1;white-space:nowrap;}
 #wt .wt-zbar button:hover, #wt .wt-zbar button:focus-visible {background:rgba(255,255,255,0.28);}
 #wt .wt-zbar .wt-cplay {min-width:2.6em;font-weight:700;}
@@ -1335,7 +1345,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/hive-store.js?v=5" defer></script><script src="/main_js/cloud-files.js?v=3" defer></script><script src="/main_js/desktop-card.js?v=1" defer></script><script src="/watch/js/watch.js?v=49" defer></script>
+	<script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/hive-store.js?v=5" defer></script><script src="/main_js/cloud-files.js?v=3" defer></script><script src="/main_js/desktop-card.js?v=1" defer></script><script src="/watch/js/watch.js?v=50" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit
