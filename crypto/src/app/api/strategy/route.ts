@@ -4,6 +4,7 @@ import { normalize, type LogEntry, type Settings } from '@/lib/strategy/model';
 import { normalize3, type Settings3 } from '@/lib/strategy/bands';
 import { normalizeChores, type Chores } from '@/lib/strategy/chores';
 import { normalizeBots, normalizeSky, type BotChecks, type SkySnap } from '@/lib/strategy/extras';
+import { normalizePaper, type PaperIdea } from '@/lib/strategy/paper';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,7 +14,7 @@ export const dynamic = 'force-dynamic';
  * as the other finance pages (mes.fm/middleware.js gates /finance/...). With no Redis (local dev) it
  * answers `{ data: null }` and the page keeps everything in the browser instead.
  *
- * POST bodies: { settings3 } (the band strategy, 2026-11-27) | { settings } (old v2) | { add: LogEntry } | { remove: id } | { chores } | { bots } | { sky }
+ * POST bodies: { settings3 } (the band strategy, 2026-11-27) | { settings } (old v2) | { add: LogEntry } | { remove: id } | { chores } | { bots } | { sky } | { paper }
  */
 const SKEY = 'strategy:v1:settings';
 const LKEY = 'strategy:v1:log';
@@ -21,6 +22,7 @@ const S3KEY = 'strategy:v3:settings';
 const CKEY = 'strategy:v1:chores';
 const BKEY = 'strategy:v1:bots';
 const SKYKEY = 'strategy:v1:sky';
+const PKEY = 'strategy:v1:paper';
 const MAX_LOG = 2000;
 
 export interface StrategyStore {
@@ -33,6 +35,8 @@ export interface StrategyStore {
   bots?: BotChecks | null;
   /** quarterly sky snapshots, newest first */
   sky?: SkySnap[] | null;
+  /** pretend-money tests, newest first */
+  paper?: PaperIdea[] | null;
 }
 
 function cleanEntry(e: unknown): LogEntry | null {
@@ -62,8 +66,8 @@ function cleanEntry(e: unknown): LogEntry | null {
 export async function GET() {
   const r = redisClient();
   if (!r) return NextResponse.json({ data: null }, { headers: { 'Cache-Control': 'no-store' } });
-  const [s, s3, l, c, bo, sk] = await Promise.all([r.get<Settings>(SKEY), r.get<Settings3>(S3KEY), r.get<LogEntry[]>(LKEY), r.get<Chores>(CKEY), r.get<BotChecks>(BKEY), r.get<SkySnap[]>(SKYKEY)]);
-  const data: StrategyStore = { settings: s ? normalize(s) : null, settings3: s3 ? normalize3(s3) : null, log: Array.isArray(l) ? l : [], chores: c ? normalizeChores(c) : null, bots: bo ? normalizeBots(bo) : null, sky: sk ? normalizeSky(sk) : null };
+  const [s, s3, l, c, bo, sk, pa] = await Promise.all([r.get<Settings>(SKEY), r.get<Settings3>(S3KEY), r.get<LogEntry[]>(LKEY), r.get<Chores>(CKEY), r.get<BotChecks>(BKEY), r.get<SkySnap[]>(SKYKEY), r.get<PaperIdea[]>(PKEY)]);
+  const data: StrategyStore = { settings: s ? normalize(s) : null, settings3: s3 ? normalize3(s3) : null, log: Array.isArray(l) ? l : [], chores: c ? normalizeChores(c) : null, bots: bo ? normalizeBots(bo) : null, sky: sk ? normalizeSky(sk) : null, paper: pa ? normalizePaper(pa) : null };
   return NextResponse.json({ data }, { headers: { 'Cache-Control': 'no-store' } });
 }
 
@@ -71,7 +75,7 @@ export async function POST(request: Request) {
   const r = redisClient();
   if (!r) return NextResponse.json({ error: 'No database here (local preview): saved in this browser only' }, { status: 503 });
   const text = await request.text();
-  if (text.length > 60_000) return NextResponse.json({ error: 'Too big' }, { status: 413 });
+  if (text.length > 400_000) return NextResponse.json({ error: 'Too big' }, { status: 413 });
   let body: Record<string, unknown>;
   try {
     body = JSON.parse(text);
@@ -92,6 +96,11 @@ export async function POST(request: Request) {
     const k = normalizeSky(body.sky);
     await r.set(SKYKEY, k);
     return NextResponse.json({ data: { sky: k } });
+  }
+  if (body.paper) {
+    const p = normalizePaper(body.paper);
+    await r.set(PKEY, p);
+    return NextResponse.json({ data: { paper: p } });
   }
   if (body.settings3) {
     const s = normalize3(body.settings3);

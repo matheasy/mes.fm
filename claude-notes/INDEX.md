@@ -3,6 +3,7 @@
 Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 
 - `3d-studio.md`: Drawer on an upright phone, toothpaste squeezer; MES 3D Studio
+- `404.md`: Page not found
 - `911-3d.md`: MES 9/11 3D
 - `911spooks.md`: 9/11 Spooks hub; 9/11 Spooks Database; 9/11 Truth ↔ Spooks nav
 - `ads.md`: MES Ads money page; MES Premium income on /ads + hbd-no-ads mirror; Views with ads
@@ -259,6 +260,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `standing-wave-simulator.md`: Standing Wave Simulator
 - `stats.md`: Stats: per-page chart lines; Stats icon dark-mode fringe; Stats 24-hour note; Do Google Ads visitors come back?; With ads
 - `storage.md`: MES Storage for Mac and Windows; MES Storage Analyzer; Storage Analyzer: whole computer + browsers; Browser Storage & Memory
+- `strategy.md`: Pretend-money tests
 - `stream-chat.md`: MES Stream Chat
 - `stream-prep.md`: MES Stream Prep; Simpler, with a Math Q/A tab
 - `telegram.md`: MES Telegram Archive

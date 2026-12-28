@@ -6,6 +6,7 @@ import FreshNote from '@/components/FreshNote';
 import ChoresPanel, { choreMonth } from '@/components/strategy/Chores';
 import BotsPanel from '@/components/strategy/Bots';
 import SkyPanel from '@/components/strategy/Sky';
+import PaperPanel from '@/components/strategy/Paper';
 import WeekStrip from '@/components/strategy/Week';
 import { useStoredThenLive } from '@/hooks/useStoredThenLive';
 import { fetchApiResult } from '@/lib/apiFetcher';
@@ -409,6 +410,7 @@ export default function StrategyPage() {
       <ChoresPanel server={store.data?.chores} loaded={store.data !== undefined || !!store.error} due={isMoveDay || overdue} />
       <BotsPanel server={store.data?.bots} loaded={store.data !== undefined || !!store.error} month={now ? choreMonth(now) : ''} due={isMoveDay || overdue} />
       <SkyPanel server={store.data?.sky} loaded={store.data !== undefined || !!store.error} due={sch?.kind === 'quarter'} totalUsd={holdings?.all ?? null} mood={Number.isFinite(risk.score) ? risk.score : null} />
+      <PaperPanel server={store.data?.paper} loaded={store.data !== undefined || !!store.error} days={market.data?.days} prices={market.data?.prices} />
 
       {/* mix */}
       {plan && tNow && (
