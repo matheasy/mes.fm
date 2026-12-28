@@ -1,0 +1,35 @@
+	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<div class="tu tx" id="tx">
+		<section class="tx-card" id="tx-main">
+			<div class="tx-h" id="tx-mh"><h2>What does the ride cost?</h2></div>
+			<div class="tx-cols">
+				<div class="tx-in">
+					<label class="tx-f"><span>City</span><select class="tu-select" id="tx-city" aria-label="City"></select></label>
+					<div class="tx-f" id="tx-tw"><span>When</span><div class="tx-tar" id="tx-tar" role="group" aria-label="Tariff"></div></div>
+					<div class="tx-f" id="tx-flatw"><span>Fixed fares in this city</span><div class="tu-chips" id="tx-flat"></div></div>
+					<div class="tx-f" id="tx-kmw"><span class="tx-fl"><label for="tx-km">Distance</label><span class="tx-num"><input class="tu-input" id="tx-kmn" inputmode="decimal" autocomplete="off" aria-label="Distance"><span class="tu-seg" id="tx-unit" role="group" aria-label="Unit"><button type="button" data-u="km">km</button><button type="button" data-u="mi">miles</button></span></span></span><input type="range" id="tx-km" min="0" max="1000"></div>
+					<div class="tx-f" id="tx-wtw"><span class="tx-fl"><label for="tx-wt">Waiting and slow traffic</label><b id="tx-wtv"></b></span><input type="range" id="tx-wt" min="0" max="90"><small id="tx-wn"></small></div>
+					<div class="tx-f" id="tx-mvw"><span class="tx-fl"><label for="tx-mv">Time on the move</label><b id="tx-mvv"></b></span><input type="range" id="tx-mv" min="0" max="120"><small>This city charges every minute of the ride. We assume 30 km/h until you move the slider.</small></div>
+					<div class="tx-f" id="tx-xw"><span>Extras</span><div id="tx-x"></div></div>
+					<div class="tx-f"><span>Tip</span><div class="tu-seg" id="tx-tip" role="group" aria-label="Tip"><button type="button" data-t="0">None</button><button type="button" data-t="10">10%</button><button type="button" data-t="15">15%</button><button type="button" data-t="20">20%</button></div></div>
+					<div id="tx-own" class="tx-own" hidden><p class="tu-note">Type the rates from the sticker in the taxi or the company's website.</p><div class="tx-og">
+						<label>Start fare<input class="tu-input" data-o="flag" inputmode="decimal"></label><label><span id="tx-okl">Per km</span><input class="tu-input" data-o="km" inputmode="decimal"></label><label>Per minute of waiting<input class="tu-input" data-o="min" inputmode="decimal"></label><label>Smallest fare<input class="tu-input" data-o="least" inputmode="decimal"></label>
+						<label>Money<select class="tu-select" data-o="cur" data-nosearch><option>CAD</option><option>USD</option><option>EUR</option><option>GBP</option><option>AUD</option><option>JPY</option><option>INR</option><option>PHP</option><option>MXN</option></select></label></div></div>
+				</div>
+				<div class="tx-out">
+					<div class="tx-meter"><div class="tx-roof">TAXI</div><div class="tx-led" id="tx-total" aria-live="polite"></div><div class="tx-sub" id="tx-sub"></div></div>
+					<div class="tx-bar" id="tx-bar" role="img"></div>
+					<div class="tx-parts" id="tx-parts"></div>
+					<svg id="tx-svg" viewBox="0 0 640 270" role="img" aria-label="Fare against distance. Drag the taxi."></svg>
+					<p class="tu-note tx-c">Drag the taxi along the road.</p>
+				</div>
+			</div>
+			<button type="button" class="tx-pill" id="tx-pill" title="Show the parts of the fare" hidden></button>
+			<div class="tx-src" id="tx-src"></div>
+			<div class="tx-btns"><button type="button" class="tu-btn" id="tx-link">🔗 Copy link</button><button type="button" class="tu-btn tu-btn--ghost" id="tx-copy">Copy the fare</button><button type="button" class="tu-btn tu-btn--ghost" id="tx-mine">✏️ Use my own rates</button></div>
+		</section>
+		<section class="tx-card" id="tx-cmp"><div class="tx-h"><h2 id="tx-ct"></h2></div><p class="tu-note">The first tariff of each city with the charges every trip pays, no tip. Click a city to open it.</p><div class="tx-cl" id="tx-cl"></div></section>
+		<section class="tx-card"><div class="tx-h"><h2>Other ways to get there</h2></div><p>App-based services set their own prices, which change by the minute, so this page does not show them. Look in their own app or on their site.</p><div class="tx-btns"><a class="tu-btn tu-btn--ghost" href="https://www.uber.com/" rel="noopener" target="_blank">Open uber.com</a><a class="tu-btn tu-btn--ghost" href="https://www.lyft.com/" rel="noopener" target="_blank">Open lyft.com</a><a class="tu-btn tu-btn--ghost" href="/fuel-cost-calculator">Cost of driving yourself</a></div></section>
+{{SEO}}
+		<div class="tu-toast" id="tx-toast" role="status"></div>
+	</div>

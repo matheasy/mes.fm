@@ -2,18 +2,18 @@
  "generated": "2026-12-28",
  "calculators": [
   {
-   "href": "/shared-dna-calculator",
-   "title": "Shared DNA Calculator",
-   "icon": "/img/shared-dna-calculator-logo.png",
-   "desc": "How much DNA you share with a cousin or any relative, on a family tree, and from centimorgans back to the relationship.",
-   "added": "2026-12-28",
-   "kind": "calculator"
-  },
-  {
    "href": "/taxi-fare-calculator",
    "title": "Taxi Fare Calculator",
    "icon": "/img/taxi-fare-calculator-logo.png",
    "desc": "What a taxi ride costs, from each city's official meter rates, with every part of the fare shown.",
+   "added": "2026-12-28",
+   "kind": "calculator"
+  },
+  {
+   "href": "/shared-dna-calculator",
+   "title": "Shared DNA Calculator",
+   "icon": "/img/shared-dna-calculator-logo.png",
+   "desc": "How much DNA you share with a cousin or any relative, on a family tree, and from centimorgans back to the relationship.",
    "added": "2026-12-28",
    "kind": "calculator"
   },
@@ -198,18 +198,18 @@
  ],
  "latest": [
   {
-   "href": "/shared-dna-calculator",
-   "title": "Shared DNA Calculator",
-   "icon": "/img/shared-dna-calculator-logo.png",
-   "desc": "How much DNA you share with a cousin or any relative, on a family tree, and from centimorgans back to the relationship.",
-   "added": "2026-12-28",
-   "kind": "calculator"
-  },
-  {
    "href": "/taxi-fare-calculator",
    "title": "Taxi Fare Calculator",
    "icon": "/img/taxi-fare-calculator-logo.png",
    "desc": "What a taxi ride costs, from each city's official meter rates, with every part of the fare shown.",
+   "added": "2026-12-28",
+   "kind": "calculator"
+  },
+  {
+   "href": "/shared-dna-calculator",
+   "title": "Shared DNA Calculator",
+   "icon": "/img/shared-dna-calculator-logo.png",
+   "desc": "How much DNA you share with a cousin or any relative, on a family tree, and from centimorgans back to the relationship.",
    "added": "2026-12-28",
    "kind": "calculator"
   },

@@ -9,9 +9,14 @@
    "group": "site",
    "url": "https://mes.fm/feeds/everything.xml",
    "count": 80,
-   "updated": "2026-12-27T23:55:54-07:00",
-   "newest": "New Year Countdown",
+   "updated": "2026-12-28T00:11:28-07:00",
+   "newest": "Shared DNA Calculator",
    "latest": [
+    {
+     "t": "Shared DNA Calculator",
+     "l": "https://mes.fm/shared-dna-calculator",
+     "d": "2026-12-28"
+    },
     {
      "t": "New Year Countdown",
      "l": "https://mes.fm/new-year-countdown",
@@ -30,11 +35,6 @@
     {
      "t": "Files",
      "l": "https://mes.fm/files",
-     "d": "2026-12-27"
-    },
-    {
-     "t": "MES Golf",
-     "l": "https://mes.fm/golf",
      "d": "2026-12-27"
     }
    ]
@@ -48,9 +48,14 @@
    "group": "site",
    "url": "https://mes.fm/feeds/tools.xml",
    "count": 50,
-   "updated": "2026-12-27T23:55:54-07:00",
-   "newest": "New Year Countdown",
+   "updated": "2026-12-28T00:11:28-07:00",
+   "newest": "Shared DNA Calculator",
    "latest": [
+    {
+     "t": "Shared DNA Calculator",
+     "l": "https://mes.fm/shared-dna-calculator",
+     "d": "2026-12-28"
+    },
     {
      "t": "New Year Countdown",
      "l": "https://mes.fm/new-year-countdown",
@@ -69,11 +74,6 @@
     {
      "t": "Files",
      "l": "https://mes.fm/files",
-     "d": "2026-12-27"
-    },
-    {
-     "t": "MES Golf",
-     "l": "https://mes.fm/golf",
      "d": "2026-12-27"
     }
    ]

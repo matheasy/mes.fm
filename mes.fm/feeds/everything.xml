@@ -5,13 +5,22 @@
   <link>https://mes.fm</link>
   <description>New calculators, tools, posts, livestreams and videos from MES.</description>
   <language>en</language>
-  <lastBuildDate>Mon, 28 Dec 2026 06:55:54 GMT</lastBuildDate>
+  <lastBuildDate>Mon, 28 Dec 2026 07:11:28 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/everything.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>Everything new on MES</title><link>https://mes.fm</link></image>
   <podcast:guid>03507b1a-39b2-589d-a981-78282814b3f3</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Shared DNA Calculator</title>
+    <link>https://mes.fm/shared-dna-calculator</link>
+    <guid isPermaLink="true">https://mes.fm/shared-dna-calculator</guid>
+    <pubDate>Mon, 28 Dec 2026 07:11:28 GMT</pubDate>
+    <category>Calculators</category>
+    <description>How much DNA you share with a cousin or any relative, on a family tree, and from centimorgans back to the relationship.</description>
+    <media:thumbnail url="https://mes.fm/img/shared-dna-calculator-logo.png"/>
+  </item>
   <item>
     <title>New Year Countdown</title>
     <link>https://mes.fm/new-year-countdown</link>
@@ -722,15 +731,6 @@
     <category>Hutchison Effect</category>
     <description>In this video I have compacted the 6 hours of 1988 to 1989 Hutchison Effect footage into a 24 minute highlight reel.</description>
     <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23tmFRQJwjwVwhFCsH1aBV5igGtMKokxPw4yNokw66Zz4KKuttWGYqCMiP7T9cZPbfMPP.jpeg"/>
-  </item>
-  <item>
-    <title>Hutchison Effect: Timelapse of 5 Hours of Footage into 5 Minutes Reveals RARE Effects</title>
-    <link>https://mes.fm/hutchison-5-hour-timelapse</link>
-    <guid isPermaLink="true">https://mes.fm/hutchison-5-hour-timelapse</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>Hutchison Effect</category>
-    <description>In this video I have condensed the earlier 1985 Jack Houck footage of the Hutchison Effect into a brief 5 minute video.</description>
-    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23wgKzP3nSVbCHkzPbgkpbHx3DY3gaVAjzNMEvY9vXL8JqVz2eTtH5XPkjfiDwDCZSSqy.jpeg"/>
   </item>
 </channel>
 </rss>
