@@ -568,12 +568,12 @@
 },
 "/gta":{
 "added":"2026-11-07",
-"updated":"2026-12-26",
+"updated":"2026-12-27",
 "type":"Game"
 },
 "/gta-stunt-jump-simulator":{
 "added":"2026-11-07",
-"updated":"2026-12-26",
+"updated":"2026-12-27",
 "type":"Simulation"
 },
 "/gyroscope-simulator":{
@@ -1463,7 +1463,7 @@
 },
 "/youtube-thumbnail":{
 "added":"2026-09-17",
-"updated":"2026-12-05",
+"updated":"2026-12-27",
 "type":"Tool"
 },
 "/youtubemoney":{
