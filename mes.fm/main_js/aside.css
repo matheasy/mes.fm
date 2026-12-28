@@ -202,9 +202,7 @@ html.aside-debug .mes-aside__ad:empty::before { content: "Ad slot 300\00d7 250 (
 .mes-aside--inline .mes-aside__hide, .mes-aside--inline .mes-aside__flip { display: none !important; }
 
 
-/* Phones: a long title starts beside the coloured square and wraps under it (2026-12-27); as an inline-block it dropped to the
-   next line as a whole and left the square alone above it. */
-@media (max-width: 767px) {
-  .page-content > .color-box + .page-title { display: inline; }
-  .page-content > .color-box + .page-title + .page-description { margin-top: 0.4em; }
-}
+/* A long title starts beside the coloured square and wraps under it (2026-12-27); as an inline-block it dropped to the next line
+   as a whole (phones; Standard width beside the width switch) and left the square alone above it. */
+.page-content > .color-box + .page-title { display: inline; }
+.page-content > .color-box + .page-title + .page-description { margin-top: 0.45em; }
