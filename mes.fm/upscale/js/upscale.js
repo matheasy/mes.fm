@@ -387,7 +387,8 @@ var MESImg = (function () {
 	function mk(w, h) { var c = document.createElement("canvas"); c.width = w; c.height = h; return c; }
 	function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 	function fmtB(n) { return I && I.formatBytes ? I.formatBytes(n) : Math.round(n / 1024) + " KB"; }
-	function toast(msg) { var t = document.createElement("div"); t.className = "tu-toast"; t.textContent = msg; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 3200); }
+	function toast(msg) { var t = document.createElement("div"); t.className = "tu-toast"; t.textContent = msg; host().appendChild(t); setTimeout(function () { t.remove(); }, 3200); }
+	function host() { return document.fullscreenElement || document.webkitFullscreenElement || document.body; }     // full screen shows only what is inside that element
 
 	/* ---------- engine ---------- */
 	function ort() {
@@ -528,7 +529,7 @@ var MESImg = (function () {
 			'</div><label class="up-rep-n">Anything to add? (optional)<textarea maxlength="1000" rows="3"></textarea></label><label class="up-rep-k"><input type="checkbox" checked> Remove this result from my list</label>' +
 			'<input type="text" name="hp" tabindex="-1" autocomplete="off" class="up-rep-hp" aria-hidden="true"><p class="up-rep-p">Only your reason and note are sent to Math Easy Solutions. The picture stays on your device.</p>' +
 			'<div class="up-rep-b"><button type="button" class="up-rep-c">Cancel</button><button type="submit" class="up-rep-go">Send report</button></div><p class="up-rep-st" aria-live="polite"></p></form>';
-		document.body.appendChild(d);
+		host().appendChild(d);
 		var f = d.querySelector("form"), st = d.querySelector(".up-rep-st"), go = d.querySelector(".up-rep-go");
 		function close() { d.remove(); document.removeEventListener("keydown", key, true); }
 		function key(e) { if (e.key === "Escape") { e.stopPropagation(); close(); } }
@@ -549,7 +550,7 @@ var MESImg = (function () {
 	function download(blob, name) { var a = document.createElement("a"), u = URL.createObjectURL(blob); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000); }
 	function summary() {
 		var n = items.length, done = items.filter(function (x) { return x.status === "done" && x.out; }).length;
-		$("up-bar").hidden = !n;
+		$("up-bar").hidden = !n; if ($("up-demo")) $("up-demo").hidden = !!n;
 		$("up-sum").innerHTML = n ? "<b>" + n + "</b> picture" + (n > 1 ? "s" : "") + (done ? " · <b>" + done + "</b> upscaled" : "") : "";
 		$("up-zip").disabled = !done || running;
 		$("up-go").disabled = running || !items.some(function (x) { return x.status === "wait" || (x.status === "done" && x.out && x.out.key !== settingsKey()); });
@@ -757,7 +758,7 @@ var MESImg = (function () {
 			[after ? "Copy the original instead" : "Copy the upscaled one instead", function () { copyPic(it, !after); }],
 			[after ? "⬇ Download the upscaled picture" : "⬇ Download the upscaled picture", function () { ensureBlob(it).then(function (b) { download(b, it.out.name); }); }]];
 		rows.forEach(function (r) { var b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "menuitem"); b.textContent = r[0]; b.onclick = function () { m.remove(); r[1](); }; m.appendChild(b); });
-		document.body.appendChild(m);
+		host().appendChild(m);
 		m.style.left = Math.min(x, innerWidth - m.offsetWidth - 6) + "px"; m.style.top = Math.min(y, innerHeight - m.offsetHeight - 6) + "px"; m.firstChild.focus();
 		function off(e) { if (e.type === "keydown" ? e.key === "Escape" : !m.contains(e.target)) { if (e.type === "keydown") e.stopPropagation(); m.remove(); document.removeEventListener("pointerdown", off, true); document.removeEventListener("keydown", off, true); } }
 		setTimeout(function () { document.addEventListener("pointerdown", off, true); document.addEventListener("keydown", off, true); }, 0);
@@ -867,7 +868,7 @@ var MESImg = (function () {
 		$("up-txp-box").onchange = function () { drawCmp(); };
 		$("up-txp-lv").onclick = function () { S.tlv = S.tlv === "list" ? "grid" : "list"; save(); $("up-txp-list").innerHTML = ""; paintTxp(); };
 		$("up-cmp-x").onclick = closeCmp; $("up-cmp-rep").onclick = function () { if (C.it) openReport(C.it); }; $("up-cmp-dl").onclick = function () { var it = C.it; if (it) ensureBlob(it).then(function (b) { download(b, it.out.name); }); };
-		document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("up-cmp").hidden) closeCmp(); });
+		document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("up-cmp").hidden) { e.stopImmediatePropagation(); closeCmp(); } }, true);
 		window.addEventListener("resize", function () { if (!$("up-cmp").hidden) { layoutCmp(); drawCmp(); } });
 	})();
 
@@ -916,5 +917,8 @@ var MESImg = (function () {
 	};
 	window.addEventListener("beforeunload", function (e) { if (running) { e.preventDefault(); e.returnValue = ""; } });
 	if (I && I.handoffReceive) I.handoffReceive().then(function (fs) { if (fs.length) add(fs); });
+	/* web page only (the apps' build leaves these parts out): before / after example, Fill window / Full screen */
+	if ($("up-demo-x")) $("up-demo-x").addEventListener("input", function () { $("up-demo-p").style.setProperty("--x", this.value + "%"); });
+	if (window.MESPanel && $("up-viewbar")) MESPanel.add($("up-all"), { bar: $("up-viewbar"), step: false });
 	window.MESUpscaleDebug = { items: function () { return items; }, run: runQueue, add: add, S: S, provider: function () { return provider; } };
 })();

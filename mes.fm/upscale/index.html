@@ -1,7 +1,7 @@
 <!DOCTYPE html>    <html lang="en">
 <!-- MES Upscale -- mes.fm/upscale -->
 <!-- Added by HTTrack --><meta http-equiv="content-type" content="text/html;charset=UTF-8" /><!-- /Added by HTTrack -->
-<head>                    <link rel="icon" href="/upscale/img/logo.png?v=2" type="image/png" /><link rel="canonical" href="https://mes.fm/upscale" />                    <title>MES Upscale | Math Easy Solutions</title>
+<head>                    <link rel="icon" href="/upscale/img/logo.png?v=2" type="image/png" /><link rel="canonical" href="https://mes.fm/upscale" />                    <title>MES Upscale: Free AI Image Upscaler, No Upload | MES</title>
         <meta name="viewport" content="width=device-width, initial-scale=1">	<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" integrity="sha384-BVYiiSIFeK1dGmJRAkycuHAHRg32OmUcww7on3RYdg4Va+PmSTsz/K68vbdEjh4u" crossorigin="anonymous">
         <style>html, body, div, span, applet, object, iframe, h1, h2, h3, h4, h5, h6, p, blockquote, pre, a, abbr, acronym, address, big, cite, code,del, dfn, em, img,
 ins, kbd, q, s, samp, small, strike, strong, sub, tt, var, u, i, center, dl, dt, dd, ol, ul, li, fieldset, form, label, legend, table, caption, tbody,
@@ -454,6 +454,24 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	html body.dark-mode .up-txp-list.is-grid li {background:#232326;border-color:#333;}
 	@media (max-width:700px) { .up-txp-list.is-grid {grid-template-columns:repeat(auto-fill,minmax(7.6em,1fr));} }
 
+	/* 2026-12-28: before / after example, Fill window, phone buttons */
+	.up-viewbar {display:flex;justify-content:flex-end;margin:0 0 0.5em;}
+	.up-all.mes-pfill {overflow:auto;} .up-all.mes-pfill .tu-seo {display:none;}
+	#up .up-demo {display:grid;grid-template-columns:minmax(0,26em) minmax(0,1fr);gap:1em;align-items:center;margin:0.8em 0 0;padding:0.8em;}
+	#up .up-demo figcaption {color:#333a44;font-size:0.95em;line-height:1.5;} html body.dark-mode #up .up-demo figcaption, html body.dark-mode #up .up-demo figcaption b {color:#e6e6e6;}
+	.up-demo-p {--x:50%;position:relative;aspect-ratio:16/9;border-radius:0.5em;overflow:hidden;background:#ddd;}
+	.up-demo-p img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;} .up-demo-p .up-demo-b {clip-path:inset(0 calc(100% - var(--x)) 0 0);}
+	.up-demo-p i {position:absolute;top:0;bottom:0;left:var(--x);width:3px;margin-left:-1.5px;background:#fff;box-shadow:0 0 4px rgba(0,0,0,0.6);pointer-events:none;} .up-demo-p i::after {content:"◂ ▸";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;color:#222;font:700 13px/2.3 sans-serif;width:2.7em;text-align:center;border-radius:50%;box-shadow:0 1px 5px rgba(0,0,0,0.5);}
+	#up .up-demo-p span {position:absolute;top:0.5em;background:rgba(0,0,0,0.7);color:#fff;font-size:0.8em;padding:0.15em 0.6em;border-radius:1em;pointer-events:none;} .up-demo-l {left:0.5em;} .up-demo-r {right:0.5em;}
+	#up .up-demo-p input {position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y;} .up-demo-p:focus-within {outline:3px solid var(--accent);outline-offset:2px;}
+	@media (max-width:640px) {
+		#up .up-demo {grid-template-columns:1fr;gap:0.6em;} .up-all .up-drop {padding:1em 0.7em;}
+		.up-all .up-seg {display:grid;grid-template-columns:1fr 1fr;} .up-all #up-scale {grid-template-columns:repeat(5,1fr);} .up-all #up-fmt {grid-template-columns:repeat(3,1fr);} .up-all #up-txt {grid-template-columns:1fr;} .up-all .up-seg button {min-height:44px;padding:0.4em 0.3em;text-align:center;}
+		.up-all .up-chips button, .up-all .up-btns button {min-height:40px;padding-left:0.9em;padding-right:0.9em;}
+	}
+	.up-all {--accent:#6d28d9;} html body.dark-mode .up-all {--accent:#a78bfa;}
+	html body.dark-mode #up .up-demo-p i {background:#fff;} html body.dark-mode #up .up-demo-p i::after {background:#fff;color:#222;}
+
 
 	@media print {
 		.header, .info-bar-container, .side-bar, #footer, #comments-button, #comments-box, .color-box { display:none !important; }
@@ -623,21 +641,30 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode .up-txp{border-top:1px solid #4c4c4c}
 	body.dark-mode .up-cmenu{background:#4f4f54;border:1px solid #555555}
 	body.dark-mode .up-txp-list.is-grid li{border-color:#4c4c4c;background:#4e4e55}
+	body.dark-mode #up .up-demo figcaption{color:#bfc3c8}
+	body.dark-mode .up-demo-p{background:#313131}
+	body.dark-mode .up-demo-p i{background:#1a1a1a}
+	body.dark-mode .up-demo-p i::after{background:#1a1a1a;color:#dddddd}
+	body.dark-mode #up .up-demo-p span{background:rgba(82,82,82,0.70)}
+	body.dark-mode .up-all{--accent:#722fda}
 	/* TOOL-DARK:END */
 </style>
         <meta property="fb:app_id" content="" />
         <meta name="author" content="Math Easy Solutions Staff">
         <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://mes.fm/upscale" />            <meta property="og:title" content="MES Upscale | Math Easy Solutions" />        <meta property="og:image" content="https://mes.fm/upscale/img/share.jpg" />        <meta property="og:image:width" content="1200" />        <meta property="og:image:height" content="630" />
-        <meta property="og:description" content="Free AI image upscaler: make photos, anime and drawings 2x, 4x or 8x bigger or 4K wide with sharp detail. Runs in your browser, nothing uploaded, no watermark." />
+        <meta property="og:url" content="https://mes.fm/upscale" />            <meta property="og:title" content="MES Upscale: Free AI Image Upscaler, No Upload | MES" />        <meta property="og:image" content="https://mes.fm/upscale/img/share.jpg" />        <meta property="og:image:width" content="1200" />        <meta property="og:image:height" content="630" />
+        <meta property="og:description" content="MES Upscale makes photos, anime and drawings 2x, 4x or 8x bigger, or 4K wide, with sharp detail. Free AI upscaler in your browser: no upload, no watermark." />
 
-        <meta name="description" content="Free AI image upscaler: make photos, anime and drawings 2x, 4x or 8x bigger or 4K wide with sharp detail. Runs in your browser, nothing uploaded, no watermark.">            <meta name="twitter:card" content="summary_large_image">        <meta name="twitter:site" content="@MathEasySolns">
-        <meta name="twitter:title" content="MES Upscale">
-        <meta name="twitter:description" content="Free AI image upscaler: make photos, anime and drawings 2x, 4x or 8x bigger or 4K wide with sharp detail. Runs in your browser, nothing uploaded, no watermark.">
+        <meta name="description" content="MES Upscale makes photos, anime and drawings 2x, 4x or 8x bigger, or 4K wide, with sharp detail. Free AI upscaler in your browser: no upload, no watermark.">            <meta name="twitter:card" content="summary_large_image">        <meta name="twitter:site" content="@MathEasySolns">
+        <meta name="twitter:title" content="MES Upscale: Free AI Image Upscaler, No Upload | MES">
+        <meta name="twitter:description" content="MES Upscale makes photos, anime and drawings 2x, 4x or 8x bigger, or 4K wide, with sharp detail. Free AI upscaler in your browser: no upload, no watermark.">
         <meta name="twitter:image" content="https://mes.fm/upscale/img/share.jpg">
         <meta name="twitter:image:alt" content="MES Upscale">
         <script type="application/ld+json">
-        {"@context": "https://schema.org", "@type": "WebApplication", "name": "MES Upscale", "url": "https://mes.fm/upscale", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Free AI image upscaler: make photos, screenshots, logos, anime and drawings 2x, 3x, 4x or 8x bigger, or exactly 1080p, 4K or 8K wide, with sharp edges and real-looking detail. Real-ESRGAN runs in your browser on your own device: nothing is uploaded, no account, no watermark."}
+        {"@context": "https://schema.org", "@type": "WebApplication", "name": "MES Upscale", "url": "https://mes.fm/upscale", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Make photos, screenshots, logos, anime and drawings 2x, 3x, 4x or 8x bigger, or exactly 4K wide, with sharp edges. The AI runs on your own device: nothing is uploaded, no account, no watermark."}
+    </script>
+    <script type="application/ld+json">
+        {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I make a picture bigger without losing quality?", "acceptedAnswer": {"@type": "Answer", "text": "Drop the picture on this page, choose what it shows and how much bigger it should be, and press Upscale all. When it is ready, compare before and after with the slider and save it as PNG, JPEG or WebP."}}, {"@type": "Question", "name": "Are my pictures uploaded?", "acceptedAnswer": {"@type": "Answer", "text": "No. The AI model is downloaded to your browser once (5 MB or less) and works there. Your pictures never leave your device."}}, {"@type": "Question", "name": "Is it really free with no limits?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. There is no account, watermark or daily limit, because the work is done by your own device, not a server."}}, {"@type": "Question", "name": "How long does it take?", "acceptedAnswer": {"@type": "Answer", "text": "On a computer whose browser can use the graphics chip (WebGPU: Chrome, Edge, Brave and recent Safari), a 1000 × 700 photo takes a few seconds. Without it the AI runs on the processor and the same picture takes a minute or two. The page shows an estimate before you start."}}, {"@type": "Question", "name": "How big can the result be?", "acceptedAnswer": {"@type": "Answer", "text": "Up to 16,384 pixels on a side and 80 megapixels, which is a browser limit. For bigger prints upscale in parts in the Photo Editor."}}, {"@type": "Question", "name": "Can AI recover details that were never in the picture?", "acceptedAnswer": {"@type": "Answer", "text": "No. It makes believable detail, not the true detail: a face too small to recognise will not become that person, and tiny text may become other letters. For evidence or documents keep the original."}}, {"@type": "Question", "name": "How does 8× work?", "acceptedAnswer": {"@type": "Answer", "text": "The models make a picture 4× bigger. For 8× the page upscales 4×, shrinks the result to a quarter of the final size, and upscales 4× again, so the second pass works on the cleaned picture."}}, {"@type": "Question", "name": "Does it keep transparency?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, when you save as PNG or WebP. The see-through parts are resized smoothly and the AI works on the colours."}}, {"@type": "Question", "name": "Which AI models are used?", "acceptedAnswer": {"@type": "Answer", "text": "Real-ESRGAN by Xintao Wang and others (BSD 3-Clause licence), run by ONNX Runtime Web. The model files are served from mes.fm and kept in your browser after the first use."}}]}
         </script><!-- Legacy Universal Analytics removed: every UA property stopped processing data in 2023; pageviews are tracked via main_js/track.js -->
     <!-- ADSENSE-DEFERRED: load adsbygoogle.js (auto ads + consent) on the first
      real interaction (scroll / pointer / key), or after a 15s idle fallback,
@@ -824,8 +851,10 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
                                                         <!-- (Responsive) Horizontal -->
                                                         <div class="outer-page-content">
                             <div class="page-content" role="main">                                    <div class="color-box"></div>
-                                    <h1 class="page-title">AI Image Upscaler: Make Pictures Bigger and Sharper</h1>                                        <p class="page-description">Free AI image upscaler: make photos, screenshots, logos, anime and drawings 2x, 3x, 4x or 8x bigger, or exactly 1080p, 4K or 8K wide, with sharp edges and real-looking detail. Real-ESRGAN runs in your browser on your own device: nothing is uploaded, no account, no watermark.</p>                                    	<div id="main-content" data-tool data-text-scale>
+                                    <h1 class="page-title">MES Upscale: Free AI Image Upscaler</h1>                                        <p class="page-description">Make photos, screenshots, logos, anime and drawings 2x, 3x, 4x or 8x bigger, or exactly 4K wide, with sharp edges. The AI runs on your own device: nothing is uploaded, no account, no watermark.</p>                                    	<div id="main-content" data-tool data-text-scale>
 	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<div class="up-all" id="up-all">
+	<div class="up-viewbar" id="up-viewbar"></div>
 	<div class="tu up" id="up">
 		<div class="tu-card up-drop" id="up-drop" tabindex="0" role="button" aria-label="Add pictures: click, drop files here or paste">
 			<div class="up-drop-ico" aria-hidden="true">🔍</div>
@@ -879,17 +908,26 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 		<div class="tu-card tu-card--tint up-priv"><b>Private by design.</b> Your pictures are upscaled inside your browser with an AI model that runs on your own computer or phone (on the graphics chip when the browser allows it). Nothing is uploaded. See an offensive or harmful result? Press <b>⚑ Report</b> on it and tell us. Want to touch it up afterwards? Every result has an <b>Edit</b> button that opens it in the <a href="/photo">MES Photo Editor</a>.</div>
 
 		<div class="tu-seo">
+			<figure class="tu-card up-demo" id="up-demo">
+				<div class="up-demo-p" id="up-demo-p"><img src="/upscale/img/demo-after.webp" width="800" height="450" alt="The same picture after AI upscaling: sharp trees and shore" decoding="async"><img class="up-demo-b" src="/upscale/img/demo-before.webp" width="800" height="450" alt="Before: a small picture stretched 4 times, blurry" decoding="async"><i aria-hidden="true"></i><span class="up-demo-l" aria-hidden="true">Before</span><span class="up-demo-r" aria-hidden="true">After</span><input type="range" min="0" max="100" value="50" id="up-demo-x" aria-label="Move the line between before and after"></div>
+				<figcaption><b>Drag the line: a real result of this page.</b> Part of a 240 × 240 picture made 4 times bigger. Before is a plain resize, after is the AI.</figcaption>
+			</figure>
+			<script>(function(){var d=document.getElementById("up-demo"),a=document.getElementById("up-drop");if(d&&a)a.insertAdjacentElement("afterend",d)})()</script>
+			<h2>What is MES Upscale?</h2>
+			<p>MES Upscale is a free AI image upscaler by Math Easy Solutions (mes.fm). It works on this page in any modern browser, and also comes as an app that needs no internet: <a href="/desktop-apps#upscale">for Mac and Windows</a> and, as a test version, <a href="/mobile-apps#upscale">for Android</a>. It is free on all of them, with no account, no ads in the apps and no watermark.</p>
 			<h2>Upscale pictures with AI, free and private</h2>
 			<p>Make a small or blurry picture 2, 3, 4 or 8 times bigger, or exactly 1080p, 4K or 8K wide. A plain resize just stretches the pixels, so edges get soft and blocky. An AI upscaler has learned what real edges, textures and lines look like, so it fills in the new pixels with believable detail: text and outlines stay sharp, JPEG blocks and noise are cleaned up.</p>
 			<h3>Which picture type should I choose?</h3>
-			<dl>
-				<dt>Photo &amp; everyday</dt><dd>Photos, screenshots, scans, logos and thumbnails. Uses Real-ESRGAN “general x4v3”, which also removes JPEG blocks and mild noise.</dd>
-				<dt>Drawing, anime &amp; cartoon</dt><dd>Clean lines and flat colours: anime, cartoons, comics, line art, illustrations and game art. Uses Real-ESRGAN “anime video v3”, which keeps lines crisp without adding photo-like texture.</dd>
-				<dt>Pixel art</dt><dd>Every pixel becomes a sharp square (nearest neighbour). Use this for retro game sprites and tiny icons, where any smoothing would ruin the look.</dd>
-				<dt>No AI</dt><dd>A normal high-quality resize, so you can compare and see what the AI adds.</dd>
-			</dl>
+			<ul>
+				<li><b>Photo &amp; everyday</b>: Photos, screenshots, scans, logos and thumbnails. Uses Real-ESRGAN “general x4v3”, which also removes JPEG blocks and mild noise.</li>
+				<li><b>Drawing, anime &amp; cartoon</b>: Clean lines and flat colours: anime, cartoons, comics, line art, illustrations and game art. Uses Real-ESRGAN “anime video v3”, which keeps lines crisp without adding photo-like texture.</li>
+				<li><b>Pixel art</b>: Every pixel becomes a sharp square (nearest neighbour). Use this for retro game sprites and tiny icons, where any smoothing would ruin the look.</li>
+				<li><b>No AI</b>: A normal high-quality resize, so you can compare and see what the AI adds.</li>
+			</ul>
 			<h3>Questions</h3>
 			<dl>
+				<dt>How do I make a picture bigger without losing quality?</dt><dd>Drop the picture on this page, choose what it shows and how much bigger it should be, and press Upscale all. When it is ready, compare before and after with the slider and save it as PNG, JPEG or WebP.</dd>
+				<dt>Are my pictures uploaded?</dt><dd>No. The AI model is downloaded to your browser once (5 MB or less) and works there. Your pictures never leave your device.</dd>
 				<dt>Is it really free with no limits?</dt><dd>Yes. There is no account, watermark or daily limit, because the work is done by your own device, not a server.</dd>
 				<dt>How long does it take?</dt><dd>On a computer whose browser can use the graphics chip (WebGPU: Chrome, Edge, Brave and recent Safari), a 1000 × 700 photo takes a few seconds. Without it the AI runs on the processor and the same picture takes a minute or two. The page shows an estimate before you start.</dd>
 				<dt>How big can the result be?</dt><dd>Up to 16,384 pixels on a side and 80 megapixels, which is a browser limit. For bigger prints upscale in parts in the Photo Editor.</dd>
@@ -923,6 +961,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 		</aside>
 		</div>
 		<div class="up-cmp-tip">Drag the line to compare · wheel or pinch to zoom · drag to move · right-click to copy the picture you clicked · Esc closes</div>
+	</div>
 	</div>
 	</div>                                    <!-- PC (Responsive/Rectangle) Matched Content -->
                                                                         <div id="comments-button" class="hide-div-button button">Comments</div>
@@ -991,7 +1030,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/desktop-card.js?v=1" defer></script><script src="/main_js/tab-progress.js?v=1" defer></script><script src="/upscale/js/upscale.js?v=4" defer></script>
+	<script src="/main_js/panel-view.js" defer></script><script src="/main_js/desktop-card.js?v=1" defer></script><script src="/main_js/tab-progress.js?v=1" defer></script><script src="/upscale/js/upscale.js?v=5" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

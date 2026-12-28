@@ -270,7 +270,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `tuner.md`: Tuner
 - `typing-app.md`: MES Typing Test; Decisions; Progress instead of a list; No leaderboard in the app; Speak per device; Android recognition lost words; iPhone; Digits; On-screen keyboard; Light mode fix on the website too; `few`; Tests; `node app-bundles/typing/test-typing.mjs`; State
 - `typing-test.md`: Voice Typing Test; Transcription Typing Test
-- `upscale.md`: MES Upscale; MES Upscale for Mac and Windows
+- `upscale.md`: MES Upscale; MES Upscale for Mac and Windows; "mes upscale" pass
 - `vatcalculator.md`: VAT Calculator 2.0
 - `video-app.md`: MES Video Editor as an app; Commands (phones); Commands (computers); Store texts; How the export works; Licences; Traps, Android; Traps, layout; Traps, iPhone / Safari; Traps, computers; Projects; Tested 2026-12-24; Ids and state; Signing; For the next version
 - `video.md`: Play only a part; The same file added again; Apps; Free old footage; No floating light / dark button; Zoom buttons in the bar under the preview; Playhead line; Your own sections; Corner resize keeps the opposite corner; Video Editor: source times, project file, cloud + media folder; Video Editor: cu...

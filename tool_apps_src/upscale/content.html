@@ -1,4 +1,6 @@
 	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<div class="up-all" id="up-all">
+	<div class="up-viewbar" id="up-viewbar"></div>
 	<div class="tu up" id="up">
 		<div class="tu-card up-drop" id="up-drop" tabindex="0" role="button" aria-label="Add pictures: click, drop files here or paste">
 			<div class="up-drop-ico" aria-hidden="true">🔍</div>
@@ -52,17 +54,26 @@
 		<div class="tu-card tu-card--tint up-priv"><b>Private by design.</b> Your pictures are upscaled inside your browser with an AI model that runs on your own computer or phone (on the graphics chip when the browser allows it). Nothing is uploaded. See an offensive or harmful result? Press <b>⚑ Report</b> on it and tell us. Want to touch it up afterwards? Every result has an <b>Edit</b> button that opens it in the <a href="/photo">MES Photo Editor</a>.</div>
 
 		<div class="tu-seo">
+			<figure class="tu-card up-demo" id="up-demo">
+				<div class="up-demo-p" id="up-demo-p"><img src="/upscale/img/demo-after.webp" width="800" height="450" alt="The same picture after AI upscaling: sharp trees and shore" decoding="async"><img class="up-demo-b" src="/upscale/img/demo-before.webp" width="800" height="450" alt="Before: a small picture stretched 4 times, blurry" decoding="async"><i aria-hidden="true"></i><span class="up-demo-l" aria-hidden="true">Before</span><span class="up-demo-r" aria-hidden="true">After</span><input type="range" min="0" max="100" value="50" id="up-demo-x" aria-label="Move the line between before and after"></div>
+				<figcaption><b>Drag the line: a real result of this page.</b> Part of a 240 × 240 picture made 4 times bigger. Before is a plain resize, after is the AI.</figcaption>
+			</figure>
+			<script>(function(){var d=document.getElementById("up-demo"),a=document.getElementById("up-drop");if(d&&a)a.insertAdjacentElement("afterend",d)})()</script>
+			<h2>What is MES Upscale?</h2>
+			<p>MES Upscale is a free AI image upscaler by Math Easy Solutions (mes.fm). It works on this page in any modern browser, and also comes as an app that needs no internet: <a href="/desktop-apps#upscale">for Mac and Windows</a> and, as a test version, <a href="/mobile-apps#upscale">for Android</a>. It is free on all of them, with no account, no ads in the apps and no watermark.</p>
 			<h2>Upscale pictures with AI, free and private</h2>
 			<p>Make a small or blurry picture 2, 3, 4 or 8 times bigger, or exactly 1080p, 4K or 8K wide. A plain resize just stretches the pixels, so edges get soft and blocky. An AI upscaler has learned what real edges, textures and lines look like, so it fills in the new pixels with believable detail: text and outlines stay sharp, JPEG blocks and noise are cleaned up.</p>
 			<h3>Which picture type should I choose?</h3>
-			<dl>
-				<dt>Photo &amp; everyday</dt><dd>Photos, screenshots, scans, logos and thumbnails. Uses Real-ESRGAN “general x4v3”, which also removes JPEG blocks and mild noise.</dd>
-				<dt>Drawing, anime &amp; cartoon</dt><dd>Clean lines and flat colours: anime, cartoons, comics, line art, illustrations and game art. Uses Real-ESRGAN “anime video v3”, which keeps lines crisp without adding photo-like texture.</dd>
-				<dt>Pixel art</dt><dd>Every pixel becomes a sharp square (nearest neighbour). Use this for retro game sprites and tiny icons, where any smoothing would ruin the look.</dd>
-				<dt>No AI</dt><dd>A normal high-quality resize, so you can compare and see what the AI adds.</dd>
-			</dl>
+			<ul>
+				<li><b>Photo &amp; everyday</b>: Photos, screenshots, scans, logos and thumbnails. Uses Real-ESRGAN “general x4v3”, which also removes JPEG blocks and mild noise.</li>
+				<li><b>Drawing, anime &amp; cartoon</b>: Clean lines and flat colours: anime, cartoons, comics, line art, illustrations and game art. Uses Real-ESRGAN “anime video v3”, which keeps lines crisp without adding photo-like texture.</li>
+				<li><b>Pixel art</b>: Every pixel becomes a sharp square (nearest neighbour). Use this for retro game sprites and tiny icons, where any smoothing would ruin the look.</li>
+				<li><b>No AI</b>: A normal high-quality resize, so you can compare and see what the AI adds.</li>
+			</ul>
 			<h3>Questions</h3>
 			<dl>
+				<dt>How do I make a picture bigger without losing quality?</dt><dd>Drop the picture on this page, choose what it shows and how much bigger it should be, and press Upscale all. When it is ready, compare before and after with the slider and save it as PNG, JPEG or WebP.</dd>
+				<dt>Are my pictures uploaded?</dt><dd>No. The AI model is downloaded to your browser once (5 MB or less) and works there. Your pictures never leave your device.</dd>
 				<dt>Is it really free with no limits?</dt><dd>Yes. There is no account, watermark or daily limit, because the work is done by your own device, not a server.</dd>
 				<dt>How long does it take?</dt><dd>On a computer whose browser can use the graphics chip (WebGPU: Chrome, Edge, Brave and recent Safari), a 1000 × 700 photo takes a few seconds. Without it the AI runs on the processor and the same picture takes a minute or two. The page shows an estimate before you start.</dd>
 				<dt>How big can the result be?</dt><dd>Up to 16,384 pixels on a side and 80 megapixels, which is a browser limit. For bigger prints upscale in parts in the Photo Editor.</dd>
@@ -96,4 +107,5 @@
 		</aside>
 		</div>
 		<div class="up-cmp-tip">Drag the line to compare · wheel or pinch to zoom · drag to move · right-click to copy the picture you clicked · Esc closes</div>
+	</div>
 	</div>
