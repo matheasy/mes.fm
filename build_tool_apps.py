@@ -1291,12 +1291,12 @@ APPS = {
                             js_v="2"),
     # Infinite + Alternating Series Calculators (2026-12-27): one engine and one script for two pages (data-page on #sr picks the default view). lib.js = MESSeries (the verdict, from the
     # expansion of a_n for large n), steps.js = the worked solution in words. Tests: node tool_apps_src/infinite-series-calculator-tests.js. Bump js_v on both.
-    "infinite-series-calculator": dict(title="MES Infinite Series Calculator", page_title="Infinite Series Calculator: Converge or Diverge?",
+    "infinite-series-calculator": dict(title="MES Infinite Series Calculator", page_title="Infinite Series Calculator: Converge or Diverge?", doc_title="Infinite Series Calculator: Converge or Diverge? | MES",
                             tag="Does it converge? See why, step by step.", accent="#4338ca", dark="#3730a3", tint="#eef0fe",
                             desc="Free infinite series calculator: type the nth term and see whether the series converges absolutely, conditionally or diverges, which convergence test proves it, every step worked out, the sum when it is known and an interactive chart of the partial sums.",
                             meta_desc="Type a series and see if it converges or diverges, which test proves it, the steps, the sum and a chart of its partial sums. Free, with examples and lessons.",
                             js_v="1", js_parts=["steps.js"], faq_ld=True, pre_js=[CAS_JS[1], "/main_js/panel-view.js", "/main_js/select-search.js?v=2"], css_extra=["_cas.css"]),
-    "alternating-series-calculator": dict(title="MES Alternating Series Calculator", page_title="Alternating Series Calculator with Steps & Error Bound",
+    "alternating-series-calculator": dict(title="MES Alternating Series Calculator", page_title="Alternating Series Calculator with Steps & Error Bound", doc_title="Alternating Series Test Calculator with Steps | MES",
                             tag="Plus, minus, plus: where does it land?", accent="#4338ca", dark="#3730a3", tint="#eef0fe",
                             desc="Free alternating series calculator: runs the alternating series test step by step, tells absolute from conditional convergence, finds the sum, shows the error bound and how many terms you need, with a picture of the sum closing in hop by hop.",
                             meta_desc="Alternating series test with steps: absolute or conditional convergence, the sum, the error bound and how many terms you need, with a picture you can drag.",

@@ -24,3 +24,4 @@
   0 clicks in 90 days). Run it again after rebuilding a lesson page.
 - `/series-calculator`, `/sigma-calculator` and similar still go to `/sum-of-integers-calculator` on purpose.
 - Pictures: Gemini (Brave), 2026-12-28.
+- **Artwork** (2026-12-28): both icons and the alternating share banner are from Gemini; the infinite series share picture `img/logo-big.png` is put together from the icon and text (Gemini could not make the banner that night).

@@ -107,7 +107,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `hutchison-effect-simulator.md`: Hutchison Effect Simulator; Hutchison Effect Simulator round 2
 - `ideal-gas-simulator.md`: Ideal Gas Simulator
 - `image-converter.md`: Bulk Image Converter
-- `infinite-series-calculator.md`: MES Infinite Series Calculator and MES Alternating Series Calculator; Files; How it decides; Traps; Tests; Links from the lessons; `/series-calculator`
+- `infinite-series-calculator.md`: MES Infinite Series Calculator and MES Alternating Series Calculator; Files; How it decides; Traps; Tests; Links from the lessons; `/series-calculator`; Artwork
 - `inflationcalculator.md`: Inflation Calculator 2.0
 - `installs.md`: MES App Installs; mes.fm/installs credentials (set up 2026-11-01); Desktop downloads on /installs + Instagram on /dashboard; Overview card + honest desktop numbers; New each day by default, bots off by default; Android note under the day chart
 - `iq-test.md`: MES IQ Test; `lib.js` and `bank.js` are copied byte for byte to `mes.fm/api/_iq-lib; Questions; Score; Server data (Upstash)
