@@ -2325,7 +2325,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		RL.recover().then(function (rs) {
 			if (rs.length) { o.show = "all"; api.toast((rs.length > 1 ? rs.length + " recordings were" : "A recording was") + " cut short last time. What was filmed is saved: press ● Record to see it."); }
 			return RL.empty(false);
-		}).catch(function () { /* ignore */ }).then(load);
+		}).catch(function () { /* ignore */ }).then(load).then(function () { return RL.get("recdir").then(function (h) { dirH = dirH || h || null; }).then(mendOld); }).catch(function () { /* the button is still there */ });
 		function apply(op) { return RL.apply(op).catch(function (e) { api.toast("Could not save the list of recordings: " + (e.message || e)); load(); }); }
 		function where() {
 			var L = api.lib(), pg = api.page(), m = pg && L && api.N.find(L.pages, pg.id), sec = m ? m.sec : api.cur.sec, sm = L && api.N.find(L.secs, sec);
@@ -2454,6 +2454,17 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 			}).catch(function (e) { if (e && e.name === "NotFoundError") return null; throw e; });
 		}
 		function noMarks(r) { return !!(r && r.to && r.to.p === "folder" && !r.to.mk && RP.info(r)); }
+		/* the program for the computer does that by itself when it starts (a few bytes at the end of each file); in a browser it would write the whole video again, so there it is the button */
+		function mendOld() {
+			if (!window.MESDesk || !dirH) return; var done = 0;
+			recs.filter(function (r) { return !r.mem && noMarks(r) && r.to.dir === dirH.name; }).forEach(function (r) {
+				sendQ = sendQ.then(function () { return inFolder(r); }).then(function (x) {
+					if (!x) return; var c = recById(r.id); if (!c || !c.to || c.to.name !== x.name) return;
+					c.to = Object.assign({}, c.to, { mk: 1 }); if (x.added) done++; return apply({ k: "patch", id: c.id, set: { to: c.to } });
+				}).catch(function () { /* moved, or the disk is not there: the button is still there */ });
+			});
+			sendQ = sendQ.then(function () { if (done) { paintRecs(); api.toast("The sections of " + (done > 1 ? done + " older recordings are" : "an older recording are") + " now inside the video file" + (done > 1 ? "s" : "") + " in “" + dirH.name + "”."); } });
+		}
 		function toFolder(name, blob) {
 			return dirState().then(function (s) {
 				if (!dirH || s !== "granted") { var e = new Error(dirH ? "the device needs your OK again." : "no folder is chosen."); e.code = "perm"; throw e; }

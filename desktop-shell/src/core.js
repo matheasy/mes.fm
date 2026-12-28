@@ -37,6 +37,8 @@ function safeName(n, defExt) {
 	let s = String(n || "").replace(/[\/\\:*?"<>|\u0000-\u001f]+/g, "-").replace(/\s+/g, " ").trim().replace(/^[.\s]+|[.\s]+$/g, "").slice(0, 200);
 	if (!s) s = "Untitled"; return extOf(s) || !defExt ? s : s + "." + defExt;
 }
+/* a name in a folder and not a way out of it */
+const plainName = n => typeof n === "string" && !!n && n !== "." && n !== ".." && !/[\/\\\u0000]/.test(n);
 /* Windows reserves these names whatever the ending is */
 const reserved = n => /^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i.test(String(n || ""));
 function windowTitle(st, app) { return st && st.name ? (st.dirty ? "● " : "") + st.name + " – " + app : app; }
@@ -95,4 +97,4 @@ function saveFilters(cfg, name, only) {
 	if (cfg.anyFile) f.push({ name: "All files", extensions: ["*"] });
 	return f;
 }
-module.exports = { extOf, allExts, canOpen, filesFromArgv, pathKey, assetPath, safeName, reserved, windowTitle, closeQuestion, friendly, domName, writeSafely, fitBounds, pushRecent, saveFilters };
+module.exports = { extOf, allExts, canOpen, filesFromArgv, pathKey, assetPath, safeName, plainName, reserved, windowTitle, closeQuestion, friendly, domName, writeSafely, fitBounds, pushRecent, saveFilters };

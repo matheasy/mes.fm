@@ -1,5 +1,5 @@
 /* node apps/video/test.js : the real MES Video Editor in a hidden window (needs ffmpeg for the test videos and to look into the exports).
-   Parts that can run side by side: node apps/video/test.js edit | formats | project  (no part = all, one after another) */
+   Parts that can run side by side: node apps/video/test.js edit | formats | marks | twice | range | project  (no part = all, one after another) */
 "use strict";
 const { FAINT, start, ok, sleep, done, tmp } = require("../../test/drive.js"), fs = require("fs"), path = require("path"), { execFileSync, spawnSync } = require("child_process");
 const FF = (args, f) => { execFileSync("ffmpeg", ["-v", "error", "-y", ...args, f]); return f; };
@@ -72,6 +72,31 @@ const PARTS = {
 		const want = JSON.stringify(["ready", [{ t: 2, n: "Proof" }, { t: 4, n: "" }], "Intro", [1]]), l = [await sc(0), await sc(1), await sc(2)]; ok(!a[1] && l.every(x => JSON.stringify(x) === want), "sections come out of MP4 and WebM files, and reach the copy that was there already", [a, l]);
 		ok(await D.ev("const b=document.getElementById('vd-secwrap');return /Sections \\(3\\)/.test(b.textContent)"), "the Sections list shows them", await D.ev("return document.getElementById('vd-secwrap').textContent.slice(0,80)"));
 		if (process.env.REALREC) { pick(D, [process.env.REALREC]); await run(D, "import"); await D.until(ready(4), "the real recording", 60000); await sleep(500); console.log("     real:", JSON.stringify(await sc(3)).slice(0, 200), await D.ev(`return ${E}.bin[3].dur`)); }
+	},
+	/* the same file added again gets the sections the project has for it (the file has none, nothing is kept on this computer); a linked folder with hidden files in it can be read */
+	async twice(f, go) {
+		fs.mkdirSync(f("rec")); FF(vid("red", 440, 6), f("rec/one.mp4")); fs.writeFileSync(f("rec/.DS_Store"), "x"); fs.writeFileSync(f("rec/two  spaces.txt"), "x");
+		const D = await go([f("rec/one.mp4")], { MES_DESK_DIR: f("rec") }); await D.until(ready(1) + ` && ${E}.root.clips.length===1`, "the first copy"); await sleep(400); await D.ev(`const m=${E}.bin[0]; m.sc=[{t:2,n:'Kept'}]; m.pz=[1]; m.s1='A'; return 1`);
+		await D.ev(`await ${E}.addFiles([${E}.bin[0].file]); return 1`); await D.until(ready(2), "the second copy"); await sleep(600); const q = await D.ev(`return ${E}.bin.map(m=>[m.state,m.sc,m.s1,m.pz])`);
+		ok(q[1][1] && JSON.stringify(q[0]) === JSON.stringify(q[1]), "the same file added again has the same sections", q);
+		const l = await D.ev("const h=await showDirectoryPicker(), n=[]; for await (const x of h.values()) n.push(x.name); let bad=''; for (const x of ['../rec','..','a/b']) try { await h.getFileHandle(x); bad+=x; } catch(e) {} try { await h.getFileHandle('.new',{create:true}); bad+='new'; } catch(e) {} return [n.sort().join('|'),bad]");
+		ok(l[0] === ".DS_Store|one.mp4|two  spaces.txt" && l[1] === "" && !fs.existsSync(f("rec/.new")), "a folder with hidden files can be read, nothing outside it", l);
+	},
+	/* Play only a part */
+	async range(f, go) {
+		FF(vid("red", 440, 12), f("one.mp4")); const D = await go([f("one.mp4")]), P = E + ".preview", at = () => D.ev(`return [${P}.playing,${E}.t,${P}.range]`), key = (k, c) => D.ev(`(document.activeElement||document.body).blur(); document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'${k}',bubbles:true,cancelable:true})); return 1`), click = id => D.ev(`document.getElementById('${id}').click(); return 1`);
+		await D.until(ready(1) + ` && ${E}.root.clips.length===1`, "a clip"); const h0 = await D.ev(`return JSON.stringify(${E}.root)`), stop = () => D.until(`!${P}.playing`, "the stop", 6000);
+		await D.ev(`${E}.sel=[]; ${E}.emit('select'); ${P}.setRange({a:3,b:4.2}); ${P}.seek(9); return 1`); await click("vd-play"); await sleep(250); const a = await at(); await stop(); const b = await at(); ok(a[0] && a[1] >= 3 && a[1] < 3.9 && Math.abs(b[1] - 4.2) < 0.05, "Play starts at its beginning and stops at its end", [a, b]);
+		await click("vd-play"); await sleep(500); await click("vd-play"); const c = await at(); await click("vd-play"); await sleep(80); const d = await at(); ok(!c[0] && c[1] > 3.2 && d[0] && d[1] < 3.3, "after a pause Play starts at the beginning again", [c, d]); await stop();
+		const vis = await D.ev("const g=i=>document.getElementById(i),r=x=>x.getBoundingClientRect();return [g('vd-prange').hidden,g('vd-przone').hidden,g('vd-seek-pr').style.display,g('vd-only').textContent,g('vd-play').classList.contains('is-part')]"); ok(!vis[0] && !vis[1] && vis[2] === "block" && /Only/.test(vis[3]) && vis[4], "it can be seen on the ruler, the timeline, the bar and the buttons", vis);
+		if (process.env.SHOTS) await D.shot(process.env.SHOTS + "/range.png");
+		/* its edges, Shift + drag, and every way out */
+		const drag = (sel, t1, shift, t0) => D.ev(`const w=document.getElementById('vd-rulerwrap'),el=document.querySelector('${sel}'),i=document.getElementById('vd-tlinner'),R=i.getBoundingClientRect(),z=document.getElementById('vd-prange'),off=(parseFloat(z.style.left)-${P}.range?.a*${E}.pps)||${"parseFloat(document.getElementById('vd-playhead').style.left)-" + E + ".t*" + E + ".pps"},x=t=>R.left+off+t*${E}.pps,y=w.getBoundingClientRect().top+5,ev=(n,t,g)=>g.dispatchEvent(new PointerEvent(n,{bubbles:true,cancelable:true,pointerId:1,button:0,buttons:1,clientX:x(t),clientY:y,shiftKey:${!!shift},altKey:true})); const cap=i.setPointerCapture; i.setPointerCapture=()=>{}; ev('pointerdown',${t0},el); ev('pointermove',(${t0}+${t1})/2,i); ev('pointermove',${t1},i); ev('pointerup',${t1},i); i.setPointerCapture=cap; return ${P}.range`);
+		const e1 = await drag("[data-pr=b]", 6, false, 4.2); ok(e1 && Math.abs(e1.a - 3) < 0.05 && Math.abs(e1.b - 6) < 0.05, "an edge can be dragged", e1);
+		await click("vd-prx"); const x1 = await at(); ok(!x1[2], "the x on it ends it"); const e2 = await drag("#vd-ruler", 8, true, 10); ok(e2 && Math.abs(e2.a - 8) < 0.05 && Math.abs(e2.b - 10) < 0.05, "Shift + drag on the ruler highlights a part", e2);
+		await key("Escape"); const x2 = await at(); await click("vd-only"); const n1 = await at(); await click("vd-only"); const x3 = await at(); await key("q"); const n2 = await at(); await key("q"); const x4 = await at(); ok(!x2[2] && n1[2] && !x3[2] && n2[2] && !x4[2], "Esc, the button and Q end it, the button and Q start it", [x2, n1, x3, n2, x4]);
+		await D.ev(`${P}.seek(11.3); return 1`); await click("vd-play"); await stop(); const z = await at(); ok(Math.abs(z[1] - 12) < 0.1, "without it Play goes to the end", z); ok(await D.ev(`return JSON.stringify(${E}.root)`) === h0, "the project itself did not change");
+		for (const [w, h] of [[1440, 900], [1000, 700]]) { await D.first.size(w, h, true); await D.ev(`${P}.setRange({a:3,b:5}); return 1`); const x = await D.ev(FAINT); ok(!x.length, "every word can be read at " + w, x); }
 	},
 	async project(f, go, out) {
 		fs.mkdirSync(f("clips")); FF(vid("red", 440, 3), f("clips/one.mp4")); FF(vid("blue", 880, 2, ["-c:v", "libvpx", "-b:v", "1M", "-c:a", "libopus"]), f("clips/two.webm")); let D = await go([f("clips/one.mp4")]); await D.until(ready(1) + ` && ${E}.root.clips.length===1`, "a clip"); pick(D, [f("clips/two.webm")]); await run(D, "import"); await D.until(ready(2), "webm"); await D.ev(`${E}.tl.appendAll([${E}.bin[1]]); return 1`);

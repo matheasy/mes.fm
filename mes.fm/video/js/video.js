@@ -1829,6 +1829,16 @@
 	V.sectionAt = function (sc, s1, s) { var k = 0; (sc || []).forEach(function (x, i) { if (s >= x.t - 1e-3) k = i + 1; }); return { k: k + 1, n: (k ? sc[k - 1].n : s1) || "Section " + (k + 1) }; };
 	/* every section on the shown layers in time order, for the "Sections" list: [{t, k, n, m (media id), clip}]. A clip gives the section it opens
 	 * in and the ones that start inside it; the same section carrying on in the next piece of the same recording is listed once. media(id) -> bin item */
+	// what "Play only this part" highlights: the marked part (I to O), else the section at t, else the selected clips, else 10 s from t
+	V.pickRange = function (p, media, sel, t) {
+		var d = V.duration(p), m = p.marks || {}; if (d < 0.1) return null;
+		if (m.in != null && m.out != null && Math.min(m.out, d) - m.in > 0.05) return { a: m.in, b: Math.min(m.out, d), why: "marks" };
+		var s = V.sectionList(p, media).filter(function (x) { return x.t < d - 0.05; });
+		if (s.length) { var i = -1; s.forEach(function (x, k) { if (x.t <= t + 1e-3) i = k; }); var a = i < 0 ? 0 : s[i].t, b = i + 1 < s.length ? s[i + 1].t : d; if (b - a > 0.05) return { a: a, b: b, why: "section" }; }
+		var c = p.clips.filter(function (x) { return (sel || []).indexOf(x.id) >= 0; });
+		if (c.length) { var lo = Math.min.apply(null, c.map(function (x) { return x.start; })), hi = Math.max.apply(null, c.map(V.end)); if (hi - lo > 0.05) return { a: lo, b: Math.min(hi, d), why: "clips" }; }
+		var st = Math.max(0, Math.min(t, d - 10)); if (d - t > 1) st = t; return { a: st, b: Math.min(d, st + 10), why: "near" };
+	};
 	V.sectionList = function (p, media) {
 		var out = [];
 		p.clips.forEach(function (c) {
@@ -3273,6 +3283,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 			m.state = "ready"; m.status = ""; delete m.err;
 			VE.emit("binItem", m); VE.emit("mediaReady", m); VE.save();
 			if ((m.kind === "video" || m.kind === "audio") && !m.pz && !m.sc && size0) VE.marksIn(file0).then(function (d) { return d || VE.marksFor(size0); }).then(function (d) {
+				if (!d) { var tw = VE.bin.filter(function (x) { return x !== m && x.size === size0 && x.kind === m.kind && x.name === m.name && (x.sc || x.pz); })[0]; if (tw) d = { pz: tw.pz, sc: tw.sc, s1: tw.s1 || "" }; }   // the same file added again: what the project knows about it
 				if (!d || m.pz || m.sc) return; var same = d.z ? VE.bin.filter(function (x) { return x !== m && !x.sc && x.size === d.z; }) : [];   // the same recording, brought in before its file carried the sections
 				same.forEach(function (x) { x.pz = x.pz || d.pz; x.sc = d.sc; x.s1 = d.s1; x.scOv = false; }); m.pz = d.pz; m.sc = d.sc; m.s1 = d.s1; m.scOv = false; VE.syncSections(); VE.emit("binItem", m); VE.emit("recmarks", m); VE.save(); try { VE.tl.render(); } catch (e) { /* not ready */ }
 				VE.emit("notice", (m.origName || m.name) + ": " + (m.sc ? (m.sc.length + 1) + " sections. The violet flags on its clips are where they start: ↑ / ↓ jump to them, right-click a clip > Split at the sections." + (m.pz ? " Its pauses are hidden (❚❚ Pauses above the timeline shows them)." : "")
@@ -4038,11 +4049,12 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 
 	/* ---------- clock ---------- */
 	P.time = function () { return P.playing ? P.t0 + (performance.now() - P.p0) / 1000 * P.rate * (P.rev ? -1 : 1) : VE.t; };
-	P.play = function (rate) {
+	/* P.range = {a, b} (only for looking, never saved or exported): Play starts at a and stops at b. free = play on whatever is highlighted (narration) */
+	P.play = function (rate, free) {
 		if (ed) P.endEdit();
 		var d = V.duration(VE.P); if (!d) return;
 		if (VE.t >= d - 1e-3) VE.t = 0;
-		audio(); P.rate = rate || 1; P.rev = false; P.t0 = VE.t; P.p0 = performance.now(); P.playing = true;
+		audio(); P.rate = rate || 1; P.rev = false; P.t0 = VE.t; P.p0 = performance.now(); P.playing = true; P.free = !!free; P.stopAt = P.range && !free && VE.t < P.range.b - 1e-3 ? P.range.b : null;
 		scheduleClean(); VE.emit("play"); loop();
 	};
 	P.reverse = function (rate) { P.pause(); P.rate = rate || 1; P.rev = true; P.t0 = VE.t; P.p0 = performance.now(); P.playing = true; muteAll(); VE.emit("play"); loop(); };
@@ -4052,7 +4064,15 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		Object.keys(els).forEach(function (k) { var e = els[k]; e.el.pause(); if (e.gain && ac) e.gain.gain.setTargetAtTime(0, ac.currentTime, 0.01); });
 		stopClean(); VE.emit("pause"); sync(); draw();
 	};
-	P.toggle = function () { if (P.playing && !P.rev) P.pause(); else P.play(P.speed); };
+	P.toggle = function () {
+		if (P.playing && !P.rev) return P.pause();
+		if (P.range) { P.pause(); if (ed) P.endEdit(); VE.t = Math.min(P.range.a, Math.max(0, V.duration(VE.P) - 1e-3)); VE.emit("time", VE.t); if (VE.tl) VE.tl.reveal(VE.t); }
+		P.play(P.speed);
+	};
+	P.setRange = function (r) {
+		var d = V.duration(VE.P); if (r) { r = { a: Math.max(0, Math.min(r.a, r.b)), b: Math.min(d, Math.max(r.a, r.b)) }; if (r.b - r.a < 0.05) r = null; }
+		P.range = r; P.stopAt = r && P.playing && !P.rev && !P.free && P.time() < r.b - 1e-3 ? r.b : null; VE.emit("range", r); return r;
+	};
 	// preview playback speed (1 frame / s up to 45x): the edit and the export are not changed; video / audio elements keep their pitch at this
 	// speed. Browsers only play media at 1/16x-16x, so outside that the clips are shown by seeking frame after frame, without sound ("jump" mode).
 	P.setSpeed = function (s) {
@@ -4065,7 +4085,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 				if (cleanNodes.length && oldEl && newEl) cleanNodes.forEach(function (n) { var r = Math.max(0.0625, Math.min(16, (n.cs || 1) * s)); if (n.el) n.el.playbackRate = r; if (n.setRate) n.setRate(r); });
 				else if (cleanNodes.length || V.allClips(VE.P).some(function (c) { return c.clean && c.clean.key; })) scheduleClean();
 				sync();
-			} else { P.pause(); P.play(s); }
+			} else { P.pause(); P.play(s, P.free); }
 		}
 		VE.emit("speed", s);
 	};
@@ -4086,15 +4106,15 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		var was = P.playing && !P.rev; if (P.playing) P.pause();
 		VE.t = Math.max(0, Math.min(t, Math.max(V.duration(VE.P), 0)));
 		VE.emit("time", VE.t); sync(); draw();
-		if (was) P.play(P.rate);
+		if (was) P.play(P.rate, P.free);
 	};
-	P.restart = function () { if (P.playing && !P.rev) { var r = P.rate; P.pause(); P.play(r); } else { sync(); draw(); } };
+	P.restart = function () { if (P.playing && !P.rev) { var r = P.rate; P.pause(); P.play(r, P.free); } else { sync(); draw(); } };
 	function muteAll() { Object.keys(els).forEach(function (k) { var e = els[k]; e.el.pause(); if (e.gain && ac) e.gain.gain.setTargetAtTime(0, ac.currentTime, 0.01); }); stopClean(); }
 	function loop() {
 		cancelAnimationFrame(raf);
 		raf = requestAnimationFrame(function step() {
 			if (!P.playing) return;
-			var t = P.time(), d = V.duration(VE.P);
+			var t = P.time(), d = V.duration(VE.P); if (!P.rev && P.stopAt != null && P.stopAt < d) d = P.stopAt;
 			if ((!P.rev && t >= d) || (P.rev && t <= 0)) { P.t0 = P.rev ? 0 : d; P.p0 = performance.now(); P.pause(); VE.emit("time", VE.t); return; }
 			VE.t = t; sync(); draw(); VE.emit("time", t);
 			raf = requestAnimationFrame(step);
@@ -4682,8 +4702,14 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		var mk = p.marks || {};
 		if (mk.in != null && mk.out != null && mk.out > mk.in) { markEl.hidden = false; markEl.style.left = t2x(mk.in) + "px"; markEl.style.width = (mk.out - mk.in) * VE.pps + "px"; }
 		else markEl.hidden = true;
-		drawRuler(); T.playhead();
+		drawRuler(); T.playhead(); T.range();
 	};
+	var prEl = $("vd-prange"), prZ = $("vd-przone");
+	T.range = function () {
+		var r = VE.preview && VE.preview.range; prEl.hidden = prZ.hidden = !r; if (!r) return;
+		[prEl, prZ].forEach(function (x) { x.style.left = t2x(r.a) + "px"; x.style.width = (r.b - r.a) * VE.pps + "px"; });
+	};
+	VE.on("range", T.range);
 	// a clip whose sound is being cleaned right now: striped overlay + how far it is (VE.cleanBusy[id] = 0..1, kept up to date by app.js)
 	function busyMark(c) { var f = VE.cleanBusy && VE.cleanBusy[c.id]; if (f == null) return ""; var pc = Math.round(f * 100); return '<i class="vd-busy" style="--p:' + pc + '%" title="Removing background noise from this clip"><s></s><b>Removing noise ' + pc + '%</b></i>'; }
 	// each animation is an arrow across the middle of its clip: a dot at its start, an arrowhead at its end
@@ -4894,6 +4920,12 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 			}
 		}
 		var clipEl = e.target.closest(".vd-clip"), t = x2t(e.clientX);
+		if (e.target.closest("#vd-prx")) { e.preventDefault(); return; }
+		var prh = e.target.closest("[data-pr]");
+		if (prh || (e.shiftKey && e.target.closest("#vd-rulerwrap"))) {   // highlight the part Play plays: an edge, or Shift + drag for a new one
+			var r0 = VE.preview.range; t = V.clamp(t, 0, V.duration(VE.P)); drag = { mode: "range", from: prh ? (prh.getAttribute("data-pr") === "a" ? r0.b : r0.a) : t, x0: e.clientX, old: r0 };
+			inner.setPointerCapture(e.pointerId); e.preventDefault(); return;
+		}
 		if (e.target.closest("#vd-rulerwrap")) { drag = { mode: "scrub" }; VE.preview.seek(t); inner.setPointerCapture(e.pointerId); e.preventDefault(); return; }
 		if (!clipEl) {   // empty space: a click moves the playhead there, a drag draws a box that selects every clip it touches (Camtasia); Shift / Ctrl adds to the selection
 			var ir0 = inner.getBoundingClientRect(), add = e.shiftKey || e.ctrlKey || e.metaKey;
@@ -4957,6 +4989,11 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	inner.addEventListener("pointermove", function (e) {
 		if (!drag) { var ce = e.target.closest && e.target.closest(".vd-clip"); if (ce) { var r = ce.getBoundingClientRect(); ce.style.cursor = (r.width >= 22 && (e.clientX - r.left < 7 || r.right - e.clientX < 7)) ? "ew-resize" : "grab"; } return; }
 		if (drag.mode === "scrub") { VE.preview.seek(x2t(e.clientX)); return; }
+		if (drag.mode === "range") {
+			if (Math.abs(e.clientX - drag.x0) < 3) return; var rt = V.clamp(x2t(e.clientX), 0, V.duration(VE.P));
+			if (!e.altKey) snapPts([]).forEach(function (q) { if (Math.abs(q - x2t(e.clientX)) * VE.pps < 7) rt = q; });
+			if (Math.abs(rt - drag.from) >= 0.05) VE.preview.setRange({ a: drag.from, b: rt }); return;
+		}
 		if (drag.mode === "pick") {
 			drag.lx = e.clientX; drag.ly = e.clientY;
 			if (!drag.moved && Math.abs(e.clientX - drag.x0 - inner.getBoundingClientRect().left) < 4 && Math.abs(e.clientY - drag.y0 - inner.getBoundingClientRect().top) < 4) return;
@@ -5092,7 +5129,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 			else VE.preview.seek(Math.min(V.end(d.c) - 1e-3, d.c.start + d.a.t + d.a.d));   // a click jumps to its end, ready to drag the clip there in the preview
 			return;
 		}
-		if (d.mode === "scrub" || !d.moved) { T.render(); return; }
+		if (d.mode === "scrub" || d.mode === "range" || !d.moved) { T.render(); return; }
 		if (d.bad) { VE.P = JSON.parse(d.snap); T.render(); VE.emit("live"); VE.emit("notice", "There is no room there: clips on one layer cannot overlap (turn on the magnet of a layer to have clips close up instead)."); return; }
 		VE.commit(d.mode === "trim" ? "Trim" : "Move");
 	}
@@ -6387,6 +6424,24 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	$("vd-split").onclick = VE.split; $("vd-split2").onclick = VE.split; $("vd-del").onclick = function () { VE.del(false); }; $("vd-ripple").onclick = function () { VE.del(true); };
 	$("vd-in").onclick = function () { mark("in"); }; $("vd-out").onclick = function () { mark("out"); };
 	$("vd-clearmarks").onclick = function () { VE.P.marks = { in: null, out: null }; VE.commit("Clear marks"); };
+	/* "Play only a part": a highlight for looking at one part again and again. Not in the project, not in the undo steps, not in the export */
+	var prScope = "";
+	VE.playOnly = function (off) {
+		if (P.range || off === true) { if (P.range) { P.setRange(null); toast("Playing everything again."); } return; }
+		var r = V.pickRange(VE.P, VE.media, VE.sel, VE.t); if (!r) return toast("Add a clip to the timeline first.");
+		prScope = VE.path().join(); P.setRange(r); VE.tl.reveal(r.a);
+		toast({ marks: "The marked part (In to Out)", section: "This section", clips: VE.sel.length > 1 ? "The selected clips" : "The selected clip", near: "10 seconds from here" }[r.why] + ": Play now always starts at its beginning and stops at its end. Drag its blue edges to change it, or Shift + drag on the time ruler for another part. Q or Esc ends it.", 8000);
+	};
+	$("vd-only").onclick = function () { VE.playOnly(); }; $("vd-prx").onclick = function () { VE.playOnly(true); };
+	var ONLYT = "Highlight a part, so Play always starts at its beginning and stops at its end (Q): the part marked with In and Out, else this section, else the selected clips. Or Shift + drag on the time ruler. The export stays the whole video.";
+	function paintOnly() {
+		var r = VE.preview.range, b = $("vd-only"); b.classList.toggle("is-on", !!r); b.setAttribute("aria-pressed", r ? "true" : "false"); $("vd-play").classList.toggle("is-part", !!r);
+		b.innerHTML = r ? "&#9654; Only " + V.short(r.a) + " &ndash; " + V.short(r.b) + " &nbsp;&times;" : "&#9654; Play only a part";
+		b.title = r ? "Play everything again (Q or Esc)" : ONLYT;
+	}
+	VE.on("range", function (r) { if (r) prScope = VE.path().join(); paintOnly(); });
+	$("vd-only").title = ONLYT;
+	VE.on("change", function () { var r = P.range; if (!r) return; var d = V.duration(VE.P); if (prScope !== VE.path().join() || r.a > d - 0.05) P.setRange(null); else if (r.b > d) P.setRange(r); });
 	$("vd-cutrange").onclick = function () { if (!marksOk()) return; var m = VE.P.marks; V.removeRange(VE.P, m.in, m.out, function () { return V.uid("c"); }); VE.P.marks = { in: null, out: null }; VE.preview.seek(m.in); VE.commit("Cut out marked part"); };
 	$("vd-addv").onclick = function () { VE.addTrack("v"); VE.commit("Add layer"); };
 	$("vd-addtitle").onclick = function () { VE.addTitle(); };
@@ -6544,8 +6599,9 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 			var p = pct(VE.t) + "%"; fill.style.width = p; th.style.left = p;
 			bar.setAttribute("aria-valuemax", String(Math.round(dur() * 100) / 100)); bar.setAttribute("aria-valuenow", String(Math.round(VE.t * 100) / 100)); bar.setAttribute("aria-valuetext", V.tc(VE.t, VE.P.fps));
 		}
+		var prb = $("vd-seek-pr"); VE.on("range", marks);
 		function marks() {
-			var m = VE.P.marks || {};
+			var m = VE.P.marks || {}, pr = P.range; prb.style.display = pr ? "block" : "none"; if (pr) { prb.style.left = pct(pr.a) + "%"; prb.style.width = (pct(pr.b) - pct(pr.a)) + "%"; }
 			if (m.in != null && m.out != null && m.out > m.in) { mk.style.display = "block"; mk.style.left = pct(m.in) + "%"; mk.style.width = (pct(m.out) - pct(m.in)) + "%"; } else mk.style.display = "none";
 			// thin ticks at clip edges, so you can see where the cuts are
 			var d = dur(), ts = {}; VE.P.clips.forEach(function (c) { var a = c.start, b = c.start + V.dur(c); if (a > 0.01 && a < d - 0.01) ts[a.toFixed(3)] = 1; if (b > 0.01 && b < d - 0.01) ts[b.toFixed(3)] = 1; });
@@ -6560,7 +6616,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 			P.seek(tAt(e.clientX)); tipAt(e.clientX);
 		});
 		bar.addEventListener("pointermove", function (e) { if (!dur()) return; tipAt(e.clientX); if (drag) P.seek(tAt(e.clientX)); });
-		function end(e) { if (!drag) return; drag = false; bar.classList.remove("is-drag"); VE.tl.reveal(VE.t); if (wasPlay) P.play(P.rate); if (e.pointerType !== "mouse") tip.hidden = true; }
+		function end(e) { if (!drag) return; drag = false; bar.classList.remove("is-drag"); VE.tl.reveal(VE.t); if (wasPlay) P.play(P.rate, P.free); if (e.pointerType !== "mouse") tip.hidden = true; }
 		bar.addEventListener("pointerup", end); bar.addEventListener("pointercancel", end);
 		bar.addEventListener("pointerleave", function () { if (!drag) tip.hidden = true; });
 		bar.addEventListener("keydown", function (e) {
@@ -6642,7 +6698,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 			["del", "Delete", "Del", !has], ["ripple", "Ripple delete (close the gap)", "Shift+Del", !has], ["split", "Split at the playhead", "S", !inClip], ["cutrange", "Cut out the marked part (I to O)", "", !marksOk()], "-",
 			["all", "Select all", MK + "A", !VE.P.clips.length], ["track", "Select everything on " + (tr0 ? tr0.name : "this layer"), "", !tr0], ["after", "Select everything after the playhead", "", !VE.P.clips.length], ["none", "Select nothing", "Esc", !has], "-",
 			["up", "Move up a layer", "Alt+↑", !has], ["down", "Move down a layer", "Alt+↓", !has], ["addlayer", "Add a layer", "", false], ["noempty", "Delete empty layers", "", !V.emptyTracks(VE.P).length], ["sep", c0 && VE.canCombine(sel.length > 1 ? sel : [c0]) ? "Combine video and sound into one clip" : "Separate video and audio", MK + "⇧A", !(c0 && (VE.canCombine(sel.length > 1 ? sel : [c0]) || (c0.type === "video" && VE.hasSound(c0))))], ["link", "Link video and sound", "", !V.linkCandidate(VE.P, sel.length > 1 ? sel : [c0])], "-",
-			["narrate", "Narration (type or record)…", "N", false], ["title", "Add a title", "T", false], ["markin", "Mark in here", "I", false], ["markout", "Mark out here", "O", false], ["secadd", "Start a section here", "M", false], ["secedit", "Name or delete sections…", "", !V.sectionList(VE.P, VE.media).length], ["goto", "Go to a time…", MK + "G", false],
+			["narrate", "Narration (type or record)…", "N", false], ["title", "Add a title", "T", false], ["markin", "Mark in here", "I", false], ["markout", "Mark out here", "O", false], ["playonly", P.range ? "Play everything again" : "Play only a part", "Q", false], ["secadd", "Start a section here", "M", false], ["secedit", "Name or delete sections…", "", !V.sectionList(VE.P, VE.media).length], ["goto", "Go to a time…", MK + "G", false],
 		];
 	}
 	function renderEdit() {
@@ -6664,7 +6720,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 			up: function () { VE.moveRow(-1); }, down: function () { VE.moveRow(1); }, addlayer: function () { VE.addTrack("v", c0 ? V.track(VE.P, c0.track) : null, "above"); VE.commit("Add layer"); }, noempty: VE.deleteEmptyTracks,
 			link: function () { VE.linkBack(V.linkCandidate(VE.P, sel.length > 1 ? sel : [c0])); },
 			sep: function () { var cs = sel.length > 1 ? sel : [c0]; if (VE.canCombine(cs)) VE.combine(cs); else VE.separate(sel); },
-			narrate: function () { openNarrate(); }, title: function () { VE.addTitle(); }, markin: function () { mark("in"); }, markout: function () { mark("out"); }, secadd: VE.addSectionHere, secedit: VE.editSections, goto: function () { tin.focus(); },
+			narrate: function () { openNarrate(); }, title: function () { VE.addTitle(); }, markin: function () { mark("in"); }, markout: function () { mark("out"); }, playonly: function () { VE.playOnly(); }, secadd: VE.addSectionHere, secedit: VE.editSections, goto: function () { tin.focus(); },
 		})[a]();
 	});
 	/* ---------- project file: like the Photo Editor, a project opened from or saved to a file stays linked to it, so Ctrl+S writes
@@ -8092,7 +8148,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		["secPrev", "Previous section", "Playback", ["{"]], ["secNext", "Next section", "Playback", ["}"]],
 		["prevSpeed", "Back to the previous speed", "Preview speed", []], ["captions", "Show / hide the captions (like YouTube)", "View", ["C"]], ["keys", "Show / hide this list of keys", "View", ["?"]],
 		["presetDown", "Previous speed in the list", "Preview speed", ["<"]], ["presetUp", "Next speed in the list", "Preview speed", [">"]],
-		["split", "Split at the playhead", "Editing", ["S"]], ["markIn", "Mark in", "Editing", ["I"]], ["markOut", "Mark out", "Editing", ["O"]], ["secAdd", "Start a section at the playhead", "Editing", ["M"]],
+		["split", "Split at the playhead", "Editing", ["S"]], ["markIn", "Mark in", "Editing", ["I"]], ["markOut", "Mark out", "Editing", ["O"]], ["secAdd", "Start a section at the playhead", "Editing", ["M"]], ["playOnly", "Play only a part (again: everything)", "Playback", ["Q"]],
 		["title", "Add a title", "Editing", ["T"]], ["narrate", "Narration pane", "Editing", ["N"]], ["record", "Record narration (again: stop)", "Editing", ["R"]],
 		["fill", "Preview fills the window", "View", ["F"]], ["fullscreen", "Preview full screen", "View", ["Shift+F"]], ["win", "Whole editor fills the window", "View", ["W"]],
 		["guides", "Safe-area guides", "View", ["G"]], ["hand", "Hand tool (move the preview)", "View", ["H"]], ["bar", "Size of the bars", "View", ["B"]],
@@ -8108,7 +8164,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 		slower: function () { P.nudgeSpeed(-1); }, faster: function () { P.nudgeSpeed(1); },
 		speed1: function () { VE.speedKey(1); }, speed2: function () { VE.speedKey(2); }, prevSpeed: function () { VE.prevSpeed(); }, captions: function () { VE.toggleCaps(); }, keys: function () { VE.toggleKeys(); },
 		presetDown: function () { P.stepSpeed(-1); }, presetUp: function () { P.stepSpeed(1); },
-		split: function () { VE.split(); }, markIn: function () { mark("in"); }, markOut: function () { mark("out"); }, secAdd: function (e) { if (!e.repeat) VE.addSectionHere(); }, secPrev: function () { VE.goSection(-1); }, secNext: function () { VE.goSection(1); },
+		split: function () { VE.split(); }, markIn: function () { mark("in"); }, markOut: function () { mark("out"); }, secAdd: function (e) { if (!e.repeat) VE.addSectionHere(); }, playOnly: function (e) { if (!e.repeat) VE.playOnly(); }, secPrev: function () { VE.goSection(-1); }, secNext: function () { VE.goSection(1); },
 		title: function () { VE.addTitle(); }, narrate: function () { openNarrate(); }, record: function () { VE.recToggle(); },
 		fill: function () { setPv(!app.classList.contains("vd-pvfill")); }, fullscreen: function () { $("vd-fs").click(); }, win: function () { setWin(!UI.win); },
 		guides: function () { $("vd-vzguide").click(); }, hand: function () { P.setHand(!P.hand); }, bar: function () { VE.cycleBar(); },
@@ -8254,7 +8310,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 			case "f": case "F": if (e.shiftKey) $("vd-fs").click(); else setPv(!app.classList.contains("vd-pvfill")); break;
 			case "+": case "=": VE.tl.zoom(VE.pps * 1.5); break; case "-": case "_": VE.tl.zoom(VE.pps / 1.5); break;
 			case "w": case "W": setWin(!UI.win); break;
-			case "Escape": if (P.picking()) P.cancelPick(); else if (P.marking) P.setMarking(null); else if (app.classList.contains("vd-pvfill")) setPv(false); else if (UI.win) setWin(false); else if (VE.sel.length || !VE.path().length) { VE.sel = []; VE.emit("select"); } else VE.leaveGroup(); break;
+			case "Escape": if (P.picking()) P.cancelPick(); else if (P.marking) P.setMarking(null); else if (app.classList.contains("vd-pvfill")) setPv(false); else if (P.range) VE.playOnly(true); else if (UI.win) setWin(false); else if (VE.sel.length || !VE.path().length) { VE.sel = []; VE.emit("select"); } else VE.leaveGroup(); break;
 			default: h = false;
 		}
 		if (h) e.preventDefault();
@@ -9365,7 +9421,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 	function paintNvid() { var m = nvidMode(); [].forEach.call($("vd-nvid").children, function (b) { b.setAttribute("aria-checked", b.dataset.v === m ? "true" : "false"); b.setAttribute("aria-selected", b.dataset.v === m ? "true" : "false"); }); }
 	[].forEach.call($("vd-nvid").children, function (b) { b.onclick = function () {
 		var v = b.dataset.v; NS.play = v !== "still"; NS.mute = v === "mute"; nkeep(); paintNvid();
-		if (REC.mr) { P.muted = !!NS.mute; if (!NS.play) { if (P.playing) P.pause(); } else if (!(P.playing && !P.rev)) P.play(1); P.sync && P.sync(); }
+		if (REC.mr) { P.muted = !!NS.mute; if (!NS.play) { if (P.playing) P.pause(); } else if (!(P.playing && !P.rev)) P.play(1, true); P.sync && P.sync(); }
 	}; });
 	paintNvid();
 	var nbo = $("vd-nboost");
@@ -9427,7 +9483,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 				mr.ondataavailable = function (e) { if (e.data && e.data.size) REC.chunks.push(e.data); };
 				mr.onstart = function () {
 					REC.t0 = performance.now(); REC.at = VE.t; P.muted = !!NS.mute;
-					if (NS.play && !(P.playing && !P.rev)) { P.play(1); REC.wasPlay = true; } else REC.wasPlay = false;
+					if (NS.play && !(P.playing && !P.rev)) { P.play(1, true); REC.wasPlay = true; } else REC.wasPlay = false;
 					REC.timer = setInterval(recTime, 250); recTime();
 				};
 				mr.onstop = function () { recDone(); };

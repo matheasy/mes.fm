@@ -60,8 +60,14 @@
 		var mk = p.marks || {};
 		if (mk.in != null && mk.out != null && mk.out > mk.in) { markEl.hidden = false; markEl.style.left = t2x(mk.in) + "px"; markEl.style.width = (mk.out - mk.in) * VE.pps + "px"; }
 		else markEl.hidden = true;
-		drawRuler(); T.playhead();
+		drawRuler(); T.playhead(); T.range();
 	};
+	var prEl = $("vd-prange"), prZ = $("vd-przone");
+	T.range = function () {
+		var r = VE.preview && VE.preview.range; prEl.hidden = prZ.hidden = !r; if (!r) return;
+		[prEl, prZ].forEach(function (x) { x.style.left = t2x(r.a) + "px"; x.style.width = (r.b - r.a) * VE.pps + "px"; });
+	};
+	VE.on("range", T.range);
 	// a clip whose sound is being cleaned right now: striped overlay + how far it is (VE.cleanBusy[id] = 0..1, kept up to date by app.js)
 	function busyMark(c) { var f = VE.cleanBusy && VE.cleanBusy[c.id]; if (f == null) return ""; var pc = Math.round(f * 100); return '<i class="vd-busy" style="--p:' + pc + '%" title="Removing background noise from this clip"><s></s><b>Removing noise ' + pc + '%</b></i>'; }
 	// each animation is an arrow across the middle of its clip: a dot at its start, an arrowhead at its end
@@ -272,6 +278,12 @@
 			}
 		}
 		var clipEl = e.target.closest(".vd-clip"), t = x2t(e.clientX);
+		if (e.target.closest("#vd-prx")) { e.preventDefault(); return; }
+		var prh = e.target.closest("[data-pr]");
+		if (prh || (e.shiftKey && e.target.closest("#vd-rulerwrap"))) {   // highlight the part Play plays: an edge, or Shift + drag for a new one
+			var r0 = VE.preview.range; t = V.clamp(t, 0, V.duration(VE.P)); drag = { mode: "range", from: prh ? (prh.getAttribute("data-pr") === "a" ? r0.b : r0.a) : t, x0: e.clientX, old: r0 };
+			inner.setPointerCapture(e.pointerId); e.preventDefault(); return;
+		}
 		if (e.target.closest("#vd-rulerwrap")) { drag = { mode: "scrub" }; VE.preview.seek(t); inner.setPointerCapture(e.pointerId); e.preventDefault(); return; }
 		if (!clipEl) {   // empty space: a click moves the playhead there, a drag draws a box that selects every clip it touches (Camtasia); Shift / Ctrl adds to the selection
 			var ir0 = inner.getBoundingClientRect(), add = e.shiftKey || e.ctrlKey || e.metaKey;
@@ -335,6 +347,11 @@
 	inner.addEventListener("pointermove", function (e) {
 		if (!drag) { var ce = e.target.closest && e.target.closest(".vd-clip"); if (ce) { var r = ce.getBoundingClientRect(); ce.style.cursor = (r.width >= 22 && (e.clientX - r.left < 7 || r.right - e.clientX < 7)) ? "ew-resize" : "grab"; } return; }
 		if (drag.mode === "scrub") { VE.preview.seek(x2t(e.clientX)); return; }
+		if (drag.mode === "range") {
+			if (Math.abs(e.clientX - drag.x0) < 3) return; var rt = V.clamp(x2t(e.clientX), 0, V.duration(VE.P));
+			if (!e.altKey) snapPts([]).forEach(function (q) { if (Math.abs(q - x2t(e.clientX)) * VE.pps < 7) rt = q; });
+			if (Math.abs(rt - drag.from) >= 0.05) VE.preview.setRange({ a: drag.from, b: rt }); return;
+		}
 		if (drag.mode === "pick") {
 			drag.lx = e.clientX; drag.ly = e.clientY;
 			if (!drag.moved && Math.abs(e.clientX - drag.x0 - inner.getBoundingClientRect().left) < 4 && Math.abs(e.clientY - drag.y0 - inner.getBoundingClientRect().top) < 4) return;
@@ -470,7 +487,7 @@
 			else VE.preview.seek(Math.min(V.end(d.c) - 1e-3, d.c.start + d.a.t + d.a.d));   // a click jumps to its end, ready to drag the clip there in the preview
 			return;
 		}
-		if (d.mode === "scrub" || !d.moved) { T.render(); return; }
+		if (d.mode === "scrub" || d.mode === "range" || !d.moved) { T.render(); return; }
 		if (d.bad) { VE.P = JSON.parse(d.snap); T.render(); VE.emit("live"); VE.emit("notice", "There is no room there: clips on one layer cannot overlap (turn on the magnet of a layer to have clips close up instead)."); return; }
 		VE.commit(d.mode === "trim" ? "Trim" : "Move");
 	}

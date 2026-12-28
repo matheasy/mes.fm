@@ -53,7 +53,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `days-between-dates-calculator.md`: Days Between Dates
 - `debt-clock.md`: MES Debt Clock
 - `define.md`: MES Dictionary
-- `desktop-shell.md`: "Toggle Full Screen" twice in View on a Mac; A new `on("...")` in `main.js` must also be in the list of names in `s; MES Notes 1.0.5, MES Video Editor 1.0.1; MES Notes 1.0.4; MES Notes 1.0.3; MES Files 1.0.0, MES Sheets 1.0.7, MES Timer 1.1.0; MES Sheets 1.0.3; Updates put themselves in; MES Sheets ...
+- `desktop-shell.md`: "Toggle Full Screen" twice in View on a Mac; A new `on("...")` in `main.js` must also be in the list of names in `s; Names in a folder; MES Notes 1.0.5, MES Video Editor 1.0.1; MES Notes 1.0.4; MES Notes 1.0.3; MES Files 1.0.0, MES Sheets 1.0.7, MES Timer 1.1.0; MES Sheets 1.0.3; Updates put themsel...
 - `djw.md`: Dr. Judy Wood Columbia emails; Dr. Judy Wood hub
 - `docx.md`: Kept edits are asked about again; MES Word Viewer; Fonts; MES Docx phone app
 - `double-pendulum.md`: Double Pendulum
@@ -272,7 +272,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `upscale.md`: MES Upscale; MES Upscale for Mac and Windows
 - `vatcalculator.md`: VAT Calculator 2.0
 - `video-app.md`: MES Video Editor as an app; Commands (phones); Commands (computers); Store texts; How the export works; Licences; Traps, Android; Traps, layout; Traps, iPhone / Safari; Traps, computers; Projects; Tested 2026-12-24; Ids and state; Signing; For the next version
-- `video.md`: Apps; Free old footage; No floating light / dark button; Zoom buttons in the bar under the preview; Playhead line; Your own sections; Corner resize keeps the opposite corner; Video Editor: source times, project file, cloud + media folder; Video Editor: cursor effects + auto zoom on clicks; Video Edi...
+- `video.md`: Play only a part; The same file added again; Apps; Free old footage; No floating light / dark button; Zoom buttons in the bar under the preview; Playhead line; Your own sections; Corner resize keeps the opposite corner; Video Editor: source times, project file, cloud + media folder; Video Editor: cu...
 - `watch.md`: MES Watch: Your YouTube playlists; Watch: 3Speak titles + captions; Watch: X videos in the own player; Time-left pill can be moved; Hidden-panel tab at the very edge
 - `weather-and-moon.md`: mes.fm/moon alignment pass; Moon Weather + Tonight's Moon; Moon page tables + interactive "Reading the Sky"; MES Weather; Sky pages strip, weather layout, seasons on /moon; /moon weather from MET Norway, air quality from FMI SILAM; One Earth, not two, on the orbit pictures; Chance of rain in %
 - `weather-app.md`: MES Weather; How it works; `build-www.py [--test]`; `glance.js`; `ios-release.sh [--check]`; Store facts; Google Play: not created yet; Microsoft: nothing created; `tests/look.mjs`; State 2026-12-25; Computer version 1.0.1

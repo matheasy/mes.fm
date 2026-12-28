@@ -68,11 +68,12 @@
 
 	/* ---------- clock ---------- */
 	P.time = function () { return P.playing ? P.t0 + (performance.now() - P.p0) / 1000 * P.rate * (P.rev ? -1 : 1) : VE.t; };
-	P.play = function (rate) {
+	/* P.range = {a, b} (only for looking, never saved or exported): Play starts at a and stops at b. free = play on whatever is highlighted (narration) */
+	P.play = function (rate, free) {
 		if (ed) P.endEdit();
 		var d = V.duration(VE.P); if (!d) return;
 		if (VE.t >= d - 1e-3) VE.t = 0;
-		audio(); P.rate = rate || 1; P.rev = false; P.t0 = VE.t; P.p0 = performance.now(); P.playing = true;
+		audio(); P.rate = rate || 1; P.rev = false; P.t0 = VE.t; P.p0 = performance.now(); P.playing = true; P.free = !!free; P.stopAt = P.range && !free && VE.t < P.range.b - 1e-3 ? P.range.b : null;
 		scheduleClean(); VE.emit("play"); loop();
 	};
 	P.reverse = function (rate) { P.pause(); P.rate = rate || 1; P.rev = true; P.t0 = VE.t; P.p0 = performance.now(); P.playing = true; muteAll(); VE.emit("play"); loop(); };
@@ -82,7 +83,15 @@
 		Object.keys(els).forEach(function (k) { var e = els[k]; e.el.pause(); if (e.gain && ac) e.gain.gain.setTargetAtTime(0, ac.currentTime, 0.01); });
 		stopClean(); VE.emit("pause"); sync(); draw();
 	};
-	P.toggle = function () { if (P.playing && !P.rev) P.pause(); else P.play(P.speed); };
+	P.toggle = function () {
+		if (P.playing && !P.rev) return P.pause();
+		if (P.range) { P.pause(); if (ed) P.endEdit(); VE.t = Math.min(P.range.a, Math.max(0, V.duration(VE.P) - 1e-3)); VE.emit("time", VE.t); if (VE.tl) VE.tl.reveal(VE.t); }
+		P.play(P.speed);
+	};
+	P.setRange = function (r) {
+		var d = V.duration(VE.P); if (r) { r = { a: Math.max(0, Math.min(r.a, r.b)), b: Math.min(d, Math.max(r.a, r.b)) }; if (r.b - r.a < 0.05) r = null; }
+		P.range = r; P.stopAt = r && P.playing && !P.rev && !P.free && P.time() < r.b - 1e-3 ? r.b : null; VE.emit("range", r); return r;
+	};
 	// preview playback speed (1 frame / s up to 45x): the edit and the export are not changed; video / audio elements keep their pitch at this
 	// speed. Browsers only play media at 1/16x-16x, so outside that the clips are shown by seeking frame after frame, without sound ("jump" mode).
 	P.setSpeed = function (s) {
@@ -95,7 +104,7 @@
 				if (cleanNodes.length && oldEl && newEl) cleanNodes.forEach(function (n) { var r = Math.max(0.0625, Math.min(16, (n.cs || 1) * s)); if (n.el) n.el.playbackRate = r; if (n.setRate) n.setRate(r); });
 				else if (cleanNodes.length || V.allClips(VE.P).some(function (c) { return c.clean && c.clean.key; })) scheduleClean();
 				sync();
-			} else { P.pause(); P.play(s); }
+			} else { P.pause(); P.play(s, P.free); }
 		}
 		VE.emit("speed", s);
 	};
@@ -116,15 +125,15 @@
 		var was = P.playing && !P.rev; if (P.playing) P.pause();
 		VE.t = Math.max(0, Math.min(t, Math.max(V.duration(VE.P), 0)));
 		VE.emit("time", VE.t); sync(); draw();
-		if (was) P.play(P.rate);
+		if (was) P.play(P.rate, P.free);
 	};
-	P.restart = function () { if (P.playing && !P.rev) { var r = P.rate; P.pause(); P.play(r); } else { sync(); draw(); } };
+	P.restart = function () { if (P.playing && !P.rev) { var r = P.rate; P.pause(); P.play(r, P.free); } else { sync(); draw(); } };
 	function muteAll() { Object.keys(els).forEach(function (k) { var e = els[k]; e.el.pause(); if (e.gain && ac) e.gain.gain.setTargetAtTime(0, ac.currentTime, 0.01); }); stopClean(); }
 	function loop() {
 		cancelAnimationFrame(raf);
 		raf = requestAnimationFrame(function step() {
 			if (!P.playing) return;
-			var t = P.time(), d = V.duration(VE.P);
+			var t = P.time(), d = V.duration(VE.P); if (!P.rev && P.stopAt != null && P.stopAt < d) d = P.stopAt;
 			if ((!P.rev && t >= d) || (P.rev && t <= 0)) { P.t0 = P.rev ? 0 : d; P.p0 = performance.now(); P.pause(); VE.emit("time", VE.t); return; }
 			VE.t = t; sync(); draw(); VE.emit("time", t);
 			raf = requestAnimationFrame(step);

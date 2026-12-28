@@ -10,6 +10,7 @@ eq(C.filesFromArgv(["app", "file:///tmp/a%20b.txt"], "/", cfg, path.posix), ["/t
 ok(C.pathKey("/A/É.txt", "darwin") === C.pathKey("/a/e\u0301.TXT".replace("e", "É".normalize("NFD")[0]), "darwin") && C.pathKey("C:/A/b", "win32") === "c:\\a\\b" && C.pathKey("/A", "linux") === "/A", "one key per file");
 const R = "/x/www", pp = path.posix; eq(["mes-app://t/", "mes-app://t/js/a.js?v=1", "mes-app://t/../../etc/passwd", "mes-app://t/%2e%2e%2f%2e%2e%2fetc", "mes-app://t/a%00b", "mes-app://t/a%5cb", "nonsense"].map(u => C.assetPath(R, u, pp)), ["/x/www/index.html", "/x/www/js/a.js", "/x/www/etc/passwd", null, null, null, null], "only files of the app are served");
 eq([C.safeName('a/b:c*?"<>|.txt'), C.safeName("", "txt"), C.safeName("  .x. ", "md"), C.safeName("note", "txt"), C.safeName("a.md", "txt")], ["a-b-c-.txt", "Untitled.txt", "x.md", "note.txt", "a.md"], "file names");
+ok([".DS_Store", "a  b.mp4", " x.", "..a"].every(C.plainName) && !["", ".", "..", "a/b", "a\\b", "a\0", null].some(C.plainName), "any file that is there may be read, never one outside the folder");
 ok(C.reserved("con.txt") && C.reserved("LPT1") && !C.reserved("console.txt"), "names Windows keeps for itself");
 eq([C.windowTitle({ name: "a", dirty: true }, "App"), C.windowTitle({ name: "a" }, "App"), C.windowTitle(null, "App")], ["● a – App", "a – App", "App"], "window title");
 ok(C.closeQuestion([], "x") === null && C.closeQuestion(["a"]).buttons.join() === "Save,Cancel,Don't Save" && /and 2 more/.test(C.closeQuestion("abcdefghij".split("")).detail), "the question about unsaved work");

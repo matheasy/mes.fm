@@ -215,14 +215,15 @@ on("pickDir", async r => {
 	if (q.canceled || !q.filePaths.length) return null; remember(q.filePaths[0], "dir", (q.bookmarks || [])[0]); return { path: q.filePaths[0], name: path.basename(q.filePaths[0]) };
 });
 on("child", async (r, dir, name, kind, create) => {   /* a file or folder inside a picked folder */
-	const d = known(dir, true).file, n = C.safeName(name); if (n !== name) throw Object.assign(new Error("That name can't be used."), { deskName: "TypeError" });
+	/* a new name must be a good one; a file that is there already may be called anything (.DS_Store, two spaces) as long as it is in this folder */
+	const d = known(dir, true).file, n = String(name); if (create ? C.safeName(n) !== n : !C.plainName(n)) throw Object.assign(new Error("That name can't be used."), { deskName: "TypeError" });
 	const p = path.join(d, n); let st = null; try { st = fs.statSync(p); } catch (e) { if (e.code !== "ENOENT" || !create) throw e; }
 	if (!st) { if (kind === "dir") await fs.promises.mkdir(p); else await (await fs.promises.open(p, "a")).close(); }
 	else if (st.isDirectory() !== (kind === "dir")) throw Object.assign(new Error(name + " is not a " + (kind === "dir" ? "folder" : "file") + "."), { deskName: "TypeMismatchError" });
 	return { path: p, name: n };
 });
 on("list", async (r, dir) => (await fs.promises.readdir(known(dir, true).file, { withFileTypes: true })).filter(x => x.isFile() || x.isDirectory()).map(x => ({ name: x.name, dir: x.isDirectory() })));
-on("remove", async (r, dir, name) => { const d = known(dir, true).file, p = path.join(d, C.safeName(name)); if (path.dirname(p) !== d) throw new Error("not allowed"); await shell.trashItem(p); });
+on("remove", async (r, dir, name) => { const d = known(dir, true).file, p = path.join(d, String(name)); if (!C.plainName(name) || path.dirname(p) !== d) throw new Error("not allowed"); await shell.trashItem(p); });
 on("ask", (r, o) => held(r, async () => (await box(r.win, { type: o.type || "question", message: String(o.message || ""), detail: String(o.detail || ""), buttons: (o.buttons || ["OK"]).map(String), defaultId: o.def || 0, cancelId: o.cancel === undefined ? (o.buttons || ["OK"]).length - 1 : o.cancel, noLink: true })).response));
 on("pdf", async (r, name, o) => {   /* what printing would give, as a PDF file */
 	r.win.setBackgroundColor("#ffffff");   /* else the paper's margins get the window's dark colour */

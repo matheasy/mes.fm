@@ -1436,6 +1436,16 @@
 	V.sectionAt = function (sc, s1, s) { var k = 0; (sc || []).forEach(function (x, i) { if (s >= x.t - 1e-3) k = i + 1; }); return { k: k + 1, n: (k ? sc[k - 1].n : s1) || "Section " + (k + 1) }; };
 	/* every section on the shown layers in time order, for the "Sections" list: [{t, k, n, m (media id), clip}]. A clip gives the section it opens
 	 * in and the ones that start inside it; the same section carrying on in the next piece of the same recording is listed once. media(id) -> bin item */
+	// what "Play only this part" highlights: the marked part (I to O), else the section at t, else the selected clips, else 10 s from t
+	V.pickRange = function (p, media, sel, t) {
+		var d = V.duration(p), m = p.marks || {}; if (d < 0.1) return null;
+		if (m.in != null && m.out != null && Math.min(m.out, d) - m.in > 0.05) return { a: m.in, b: Math.min(m.out, d), why: "marks" };
+		var s = V.sectionList(p, media).filter(function (x) { return x.t < d - 0.05; });
+		if (s.length) { var i = -1; s.forEach(function (x, k) { if (x.t <= t + 1e-3) i = k; }); var a = i < 0 ? 0 : s[i].t, b = i + 1 < s.length ? s[i + 1].t : d; if (b - a > 0.05) return { a: a, b: b, why: "section" }; }
+		var c = p.clips.filter(function (x) { return (sel || []).indexOf(x.id) >= 0; });
+		if (c.length) { var lo = Math.min.apply(null, c.map(function (x) { return x.start; })), hi = Math.max.apply(null, c.map(V.end)); if (hi - lo > 0.05) return { a: lo, b: Math.min(hi, d), why: "clips" }; }
+		var st = Math.max(0, Math.min(t, d - 10)); if (d - t > 1) st = t; return { a: st, b: Math.min(d, st + 10), why: "near" };
+	};
 	V.sectionList = function (p, media) {
 		var out = [];
 		p.clips.forEach(function (c) {

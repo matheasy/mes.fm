@@ -148,6 +148,16 @@
 	/* red with a white edge and a dark one outside it, so it shows on white slides, dark video, the green waveform and red / orange clips alike */
 	#vd .vd-playhead, html body.dark-mode #vd .vd-playhead {position:absolute;top:0;bottom:0;width:3px;margin-left:-1.5px;background:#ff1744;box-shadow:0 0 0 1px #fff,0 0 0 2px rgba(0,0,0,0.75),0 0 7px 2px rgba(255,23,68,0.55);z-index:8;pointer-events:none;}
 	#vd .vd-playhead i, html body.dark-mode #vd .vd-playhead i {position:absolute;top:0;left:50%;width:18px;height:17px;margin-left:-9px;border:0;background:#ff1744;clip-path:polygon(0 0,100% 0,100% 55%,50% 100%,0 55%);}
+	#vd .vd-prange {position:absolute;top:0;height:26px;background:rgba(6,182,212,0.38);box-shadow:inset 0 -3px 0 #06b6d4;pointer-events:none;z-index:2;}
+	#vd .vd-prange i {position:absolute;top:0;bottom:0;width:18px;pointer-events:auto;cursor:ew-resize;touch-action:none;}
+	#vd .vd-prange i::after {content:"";position:absolute;top:2px;bottom:0;width:6px;border-radius:3px;background:#06b6d4;border:1px solid #083344;}
+	#vd .vd-prange i[data-pr="a"] {left:-14px;} #vd .vd-prange i[data-pr="a"]::after {right:4px;} #vd .vd-prange i[data-pr="b"] {right:-14px;} #vd .vd-prange i[data-pr="b"]::after {left:4px;}
+	#vd .vd-prange button {position:absolute;left:calc(100% + 16px);top:2px;width:26px;height:22px;padding:0;border:0;border-radius:5px;background:#0e7490;color:#fff;font:700 15px/22px Arial,sans-serif;cursor:pointer;pointer-events:auto;}
+	#vd .vd-prange button:hover {background:#155e75;} #vd .vd-prange[hidden], #vd .vd-przone[hidden] {display:none;}
+	#vd .vd-przone {position:absolute;top:26px;bottom:0;background:rgba(6,182,212,0.13);border-left:1px solid #06b6d4;border-right:1px solid #06b6d4;pointer-events:none;z-index:3;}
+	#vd .vd-seek-pr {position:absolute;top:-4px;bottom:-4px;background:rgba(6,182,212,0.5);border-radius:2px;display:none;}
+	#vd #vd-only.is-on, html body.dark-mode #vd #vd-only.is-on {background:#0e7490;color:#fff;border-color:#06b6d4;}
+	#vd #vd-play.is-part {box-shadow:0 0 0 2px #06b6d4;}
 	#vd .vd-markzone {position:absolute;top:26px;bottom:0;background:rgba(250,204,21,0.12);border-left:1px solid #facc15;border-right:1px solid #facc15;pointer-events:none;z-index:3;}
 	#vd .vd-dropline {position:absolute;top:0;bottom:0;width:2px;background:var(--vd-sel);z-index:9;pointer-events:none;}
 	#vd .vd-status {font-size:0.78em;color:var(--vd-dim);padding:0.25em 0.6em;background:var(--vd-panel);border-top:1px solid var(--vd-line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
