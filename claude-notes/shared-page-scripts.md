@@ -63,3 +63,5 @@
   `data-sort-key` or class `sortable`, or holds just a button. `build_awc_dashboard.py` reads the same constant out of that file
   (keep it as `var TOUCH_TH = "..." + "...";`); pages without display-controls.js (911spooks-database) carry their own copy.
   A heading button styled with `all:unset` under an id rule needs the `!important` that is there: do not remove it.
+
+- **mes-ask.js, more phrasings** (2026-12-27, /edits af92a214f792, `?v=6` on /percentagecalculator and /bmicalculator): "from 80 to 100 (what percent change)", "20% more / less than 50", "18% tip on 45"; "80 to 100" alone stays unread on purpose. BMI: after decimal metres a bare number is the weight ("1.75 m 70"), after whole metres it is centimetres ("1 m 75").

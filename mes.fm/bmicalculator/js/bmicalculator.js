@@ -929,7 +929,7 @@
 				}
 			});
 		}
-		if (window.MESAsk && MESAsk.text) go(); else { var sc = document.createElement("script"); sc.src = "/main_js/mes-ask.js?v=4"; sc.onload = go; document.head.appendChild(sc); }
+		if (window.MESAsk && MESAsk.text) go(); else { var sc = document.createElement("script"); sc.src = "/main_js/mes-ask.js?v=6"; sc.onload = go; document.head.appendChild(sc); }
 	})();
 	// the reference table
 	(function () { var ref = $("bm-ref"); if (!ref) return;

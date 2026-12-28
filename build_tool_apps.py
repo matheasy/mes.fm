@@ -848,7 +848,7 @@ APPS = {
     "maps": dict(title="MES Maps", page_title="World Map Projections, Globe, Countries and Capitals: Interactive Maps",
                  tag="Every way to flatten the Earth.", accent="#1c7ed6", dark="#1864ab", tint="#d0ebff",
                  desc="Free interactive world maps: morph between 28 map projections (Mercator, Equal Earth, Robinson, Winkel tripel, the azimuthal 'flat earth' map...) and see what each one stretches with Tissot circles, spin a globe with day and night, explore every country with its capital, population and states or provinces, drag countries to compare their true size, measure great-circle routes, play a geography quiz, and fly over or walk through any place on Earth as a 3D city.",
-                 js_parts=["buildings.js", "stories.js", "story.js", "city-lib.js", "city.js"], js_v="33", pre_js=["/main_js/select-search.js?v=2"]),
+                 js_parts=["buildings.js", "stories.js", "story.js", "city-lib.js", "city.js"], js_v="34", pre_js=["/main_js/select-search.js?v=2"]),
     "hologram": dict(title="MES Hologram Simulator", page_title="Hologram Simulator: How Holograms Are Recorded and Played Back",
                      tag="Record light. Play it back in 3D.", accent="#0d9488", dark="#0f766e", tint="#ccfbf1",
                      desc="A free hologram simulator: record the interference fringes of a reference beam and object points live, play the hologram back with real wave optics to see the virtual image, the twin and parallax, explore coherence, compare transmission, reflection, rainbow and embossed holograms and Pepper's ghost, and compute a phase hologram of your own drawing.",
@@ -1418,7 +1418,7 @@ APPS = {
                   title="BMI Calculator", page_title="BMI Calculator",
                           tag="Body mass index, healthy weight range and progress.", accent="#b3529d", dark="#8a3d79", tint="#f8e2ed",
                           desc="Free BMI calculator: enter your weight and height in kg/cm or lb/ft/in to get your body mass index, your category, your healthy weight range and how much to gain or lose. WHO or Asian cut-offs, a gauge, and saved measurements with a BMI-over-time chart.",
-                          js_v="16", js_parts=["i18n.js"],
+                          js_v="17", js_parts=["i18n.js"],
                           nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/bmi-calculator-kids'>Kids &amp; Teens</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/bmicalculator/health-tips'>Health Tips</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/bmicalculator/memes'>Memes</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/bmicalculator/body-mass-index'>What is BMI?</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/bmicalculator/bmi-chart'>BMI Chart</a></li>",
                           menu_extra="<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/bmi-calculator-kids\">BMI for Kids &amp; Teens</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/bmicalculator/health-tips\">Health Tips</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/bmicalculator/memes\">Memes</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/bmicalculator/body-mass-index\">What is BMI?</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/bmicalculator/bmi-chart\">BMI Chart</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/bmicalculator/bmi-formula\">BMI Formula</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/bmicalculator/sports\">Sports Articles</a></li>"),
     # BMI Calculator for Kids and Teens (2026-10-27): BMI-for-age percentiles from the CDC 2000 growth charts (LMS, data.js from build_cdc_bmi_data.py) + the CDC 2022 extended
@@ -1780,7 +1780,7 @@ APPS = {
     "search-console": dict(title="MES Search Console", page_title="Search Console: Google and Bing Search Performance",
                 tag="Google and Bing search clicks, impressions and positions.", accent="#1a73e8", dark="#1557b0", tint="#e8f0fe",
                 desc="Private dashboard: Google Search Console and Bing Webmaster clicks, impressions, CTR and average position for mes.fm, by day, query, page, country and device.",
-                js_v="12", no_ads=True,
+                js_v="13", no_ads=True,
                 head_extra='<meta name="robots" content="noindex, nofollow">' + PAGE3_HEAD),
     # MES Dashboard (private, mes.fm/dashboard, behind the middleware.js password like /ads): stats, comments and notifications of @mes and
     # @mestruth on YouTube, Rumble, Odysee, BitChute, 3Speak and Hive, read by api/dashboard.js (one adapter per platform; optional env

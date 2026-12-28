@@ -121,6 +121,10 @@
 		if ((m = new RegExp('^' + NUM + ' is ' + NUM + P + ' of what$').exec(s)) || (m = new RegExp('^' + NUM + P + ' of what (?:number )?is ' + NUM + '$').exec(s)))
 			return /of what/.test(s) && /^\S+ percent/.test(s) ? r(3, m[2], m[1]) : r(3, m[1], m[2]);
 		if ((m = new RegExp('^(?:the )?percent (?:change|increase|decrease) from ' + NUM + ' to ' + NUM + '$').exec(s)) || (m = new RegExp('^(?:increase|decrease|change) from ' + NUM + ' to ' + NUM + '$').exec(s))) return r(4, m[1], m[2]);
+		if ((m = new RegExp('^(?:going |went |go )?(?:from )?' + NUM + ' to ' + NUM + '(?: (?:is|as|in))?(?: (?:what|a|the))?(?: percent)?(?: (?:change|increase|decrease|difference|growth|drop))?$').exec(s)) && (/^(?:going |went |go )?from /.test(s) || /percent|change|increase|decrease|growth|drop/.test(s))) return r(4, m[1], m[2]);
+		if ((m = new RegExp('^' + NUM + P + ' (?:more|higher|bigger|greater) than ' + NUM + '$').exec(s))) return r(9, m[2], m[1]);
+		if ((m = new RegExp('^' + NUM + P + ' (?:less|lower|smaller|fewer) than ' + NUM + '$').exec(s))) return r(10, m[2], m[1]);
+		if ((m = new RegExp('^(?:a |an )?' + NUM + P + ' (?:tip|tax|discount|commission|fee) (?:on|of|for) ' + NUM + '$').exec(s))) return r(2, m[1], m[2]);
 		// 11: where C sits between A (0%) and B (100%)
 		if ((m = new RegExp('^(?:if |when )?' + NUM + ' (?:is|=|equals) 0' + P + ',? (?:and )?' + NUM + ' (?:is|=|equals) 100' + P + ',? (?:then )?(?:what percent (?:is|of the way is) ' + NUM + '|' + NUM + ' is what percent)$').exec(s))) {
 			var r11 = r(11, m[1], m[2]); r11.c = n(m[3] != null ? m[3] : m[4]); return r11;
@@ -784,7 +788,8 @@
 		if ((m = /(\d)\s?(?:'|ft\b|foot\b|feet\b)\s?(?:(\d{1,2}(?:\.\d+)?)\s?(?:"|''|in\b|inch(?:es)?\b)?)?/.exec(s))) { cm = (n(m[1]) * 12 + (m[2] ? n(m[2]) : 0)) * 2.54; imp = true; s = s.replace(m[0], ' '); }
 		else if ((m = /(\d{2,3}(?:\.\d+)?)\s?(?:in\b|inch(?:es)?\b|")/.exec(s))) { cm = n(m[1]) * 2.54; imp = true; s = s.replace(m[0], ' '); }
 		else if ((m = /(\d{3}(?:\.\d+)?|\d{2}\.\d+)\s?(?:cm\b|centimet(?:er|re)s?\b)/.exec(s))) { cm = n(m[1]); s = s.replace(m[0], ' '); }
-		else if ((m = /\b([12](?:\.\d+)?)\s?(?:m\b|met(?:er|re)s?\b)(?:\s?(\d{1,2})\b(?!\s?(?:kg|kilo|lb|pound|st)))?/.exec(s))) { cm = n(m[1]) * 100 + (m[2] ? n(m[2]) : 0); s = s.replace(m[0], ' '); }
+		else if ((m = /\b([12](?:\.\d+)?)\s?(?:m\b|met(?:er|re)s?\b)(?:\s?(\d{1,2})\b(?!\s?(?:kg|kilo|lb|pound|st)))?/.exec(s))) {   // "1 m 75" = 175 cm, but in "1.75 m 70" the 70 is the weight
+			var dec = /\./.test(m[1]); cm = n(m[1]) * 100 + (m[2] && !dec ? n(m[2]) : 0); s = s.replace(m[0], dec && m[2] ? ' ' + m[2] + ' ' : ' '); }
 		if (cm == null && other && (m = /(?:^|\s)(1\.\d{1,2}|2\.[0-2]\d?)(?=\s|$)/.exec(s))) { cm = n(m[1]) * 100; s = s.replace(m[0], ' '); }       // "mido 1.75 y peso 70"
 		if (cm == null && other && (m = /(?:^|\s)(1[2-9]\d|2[0-2]\d)(?=\s|$)/.exec(s))) { cm = n(m[1]); s = s.replace(m[0], ' '); }
 		if ((m = /(\d{1,2})\s?(?:st\b|stone\b)\s?(?:(\d{1,2}(?:\.\d+)?)\s?(?:lbs?\b|pounds?\b)?)?/.exec(s))) { kg = (n(m[1]) * 14 + (m[2] ? n(m[2]) : 0)) * 0.45359237; imp = true; }
