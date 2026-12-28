@@ -24,5 +24,5 @@
   "Print or save as PDF",
   "Works offline, no account"
  ],
- "review": "Free, by Math Easy Solutions (mes.fm). No account, no ads, no purchases, no sign-in.\n\nHow to try it:\n1. File > New File, type a few words, press Save (Cmd+S) and pick a place. Type more and press Save again: it goes into the same file.\n2. File > Open (or right-click a text file in Finder > Open With > MES Text). Each file has its own window.\n3. Switch between Reading and Code at the top. Edit > Find searches.\n\nNothing is sent anywhere: the app has no network permission."
+ "review": "Free, by Math Easy Solutions (mes.fm). No account, no ads, no purchases, no sign-in.\n\nHow to try it:\n1. File > New File, type a few words, press Save (Cmd+S) and pick a place. Type more and press Save again: it goes into the same file.\n2. File > Open (or right-click a text file in Finder > Open With > MES Text). Each file has its own window.\n3. Switch between Reading and Code at the top. Edit > Find searches.\n\nNothing is sent anywhere. The app also asks the App Store (itunes.apple.com) for the number of its newest version, sends nothing about the person or the files, and then shows a button that opens its App Store page; it never updates itself."
 }

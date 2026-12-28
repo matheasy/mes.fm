@@ -102,6 +102,7 @@ function createMain() {
 }
 function showMain() { if (!win) createMain(); if (process.env.MES_GALLERY_PROFILE) return; if (win.isMinimized()) win.restore(); win.show(); win.focus(); }
 function external(u) { if (/^mesapp:\/\/app\//.test(u)) u = "https://mes.fm/" + u.slice(13); if (/^https?:/.test(u)) shell.openExternal(u); }
+let upd = null;   /* the "new version" notice (update-host.js, copied from desktop-shell) */
 function menu() {
 	const cmd = c => () => { showMain(); win.webContents.send("cmd", c); }, tpl = [];
 	if (IS_MAC) tpl.push({ label: NAME, submenu: [{ role: "about" }, { type: "separator" }, { label: "Settings…", accelerator: "Cmd+,", click: cmd("settings") }, { type: "separator" }, { role: "hide" }, { role: "hideOthers" }, { type: "separator" }, { role: "quit" }] });
@@ -109,7 +110,7 @@ function menu() {
 	tpl.push({ label: "Edit", submenu: [{ role: "undo" }, { role: "redo" }, { type: "separator" }, { role: "cut" }, { role: "copy" }, { role: "paste" }, { role: "selectAll" }] });
 	tpl.push({ label: "View", submenu: [{ label: "Gallery", accelerator: "CmdOrCtrl+1", click: cmd("gallery") }, { label: "Watch", accelerator: "CmdOrCtrl+2", click: cmd("watch") }, { label: "My library", accelerator: "CmdOrCtrl+L", click: cmd("library") }, { type: "separator" }, { role: "resetZoom" }, { role: "zoomIn" }, { role: "zoomOut" }, { type: "separator" }, { role: "togglefullscreen" }, { role: "toggleDevTools" }] });
 	if (IS_MAC) tpl.push({ role: "windowMenu" });
-	tpl.push({ label: "Help", submenu: [{ label: "MES Gallery website", click: () => shell.openExternal("https://mes.fm/gallery") }, { label: "Report a problem", click: () => shell.openExternal("https://mes.fm/contact?subject=" + encodeURIComponent("MES Gallery desktop app")) }] });
+	tpl.push({ label: "Help", submenu: [...(upd ? upd.menu() : []), { label: "MES Gallery website", click: () => shell.openExternal("https://mes.fm/gallery") }, { label: "Report a problem", click: () => shell.openExternal("https://mes.fm/contact?subject=" + encodeURIComponent("MES Gallery desktop app")) }] });
 	return Menu.buildFromTemplate(tpl);
 }
 async function openDialog() { showMain(); const r = await dialog.showOpenDialog(win, { properties: ["openFile", "multiSelections"], filters: [{ name: "Photos, videos and sounds", extensions: C.IMAGE.concat(C.VIDEO, C.AUDIO) }] }); if (!r.canceled) opened(r.filePaths); }
@@ -148,6 +149,7 @@ app.whenReady().then(() => {
 	session.defaultSession.webRequest.onBeforeSendHeaders({ urls: ["https://www.youtube.com/*", "https://www.youtube-nocookie.com/*"] }, (d, cb) => { const h = d.requestHeaders; if (!h.Referer && !h.referer) h.Referer = "https://mes.fm/"; cb({ requestHeaders: h }); });
 	session.defaultSession.webRequest.onHeadersReceived({ urls: ["https://mes.fm/api/*"] }, (d, cb) => { const h = d.responseHeaders; Object.keys(h).forEach(k => { if (k.toLowerCase() === "access-control-allow-origin") delete h[k]; }); h["Access-Control-Allow-Origin"] = ["*"]; cb({ responseHeaders: h }); });
 	session.defaultSession.setPermissionRequestHandler((wc, perm, cb) => cb(["fullscreen", "clipboard-sanitized-write", "clipboard-read"].includes(perm)));
+	upd = require("./update-host")({ id: "gallery", appId: "fm.mes.gallery", name: NAME, hidden: !!process.env.MES_GALLERY_PROFILE, win: () => win, menu: () => Menu.setApplicationMenu(menu()) });
 	Menu.setApplicationMenu(menu()); opened(C.filesFromArgv(process.argv, f => fs.existsSync(f)).map(f => path.resolve(f))); createMain();
 	app.on("activate", showMain);
 });

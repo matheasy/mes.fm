@@ -107,47 +107,6 @@
 	window.addEventListener("beforeprint", function () { document.documentElement.classList.remove("dark"); document.body.classList.remove("dark-mode"); }); window.addEventListener("afterprint", look);   // paper is white
 	document.addEventListener("click", function (e) { if (e.target && e.target.id === "themeToggleBtn") call("look", "toggle"); });
 
-	/* ---------- a new version is ready (update.js): a button in the top bar until it is installed, and a small card, never in the way of what is being typed ---------- */
-	(function () {
-		var c = null, txt, bar, go, later, b = null, news = null, doing = false;
-		/* where the button goes, and what it stands in front of; an app without a bar here shows the card alone */
-		var BARS = [["#xl .xl-top", ".xl-grow"], ["#nt-bar", "#nt-tools"], ["#dx .dx-top", ".dx-tabs"]];
-		if (!B.onUpdate) return;
-		var st = document.createElement("style");
-		st.textContent = ".desk-upd{position:fixed;right:14px;bottom:14px;z-index:2147483600;width:min(340px,calc(100vw - 28px));box-sizing:border-box;padding:12px 14px;border-radius:12px;background:#fffbe6;border:1px solid #d9b84a;box-shadow:0 8px 28px rgba(0,0,0,.3);font:14px/1.4 system-ui,sans-serif;text-align:left}.desk-upd *{color:#2b2410!important;font-family:inherit}.desk-upd p{margin:4px 0 10px}.desk-upd i{display:block;height:4px;width:0;border-radius:2px;background:#a07a00;margin-bottom:8px}.desk-upd button{font:inherit;padding:6px 14px;border-radius:7px;border:1px solid #a07a00;background:#fff;cursor:pointer;margin-right:8px}.desk-upd button.is-go{background:#7d5f00;color:#fff!important;font-weight:700}.desk-upd button[hidden]{display:none}"
-			+ "button.desk-upb.desk-upb.desk-upb{flex:none;margin:0 4px;padding:6px 12px;border-radius:8px;border:1px solid #b98f12!important;background:#ffd54a!important;color:#2b2410!important;font:700 13px/1.3 system-ui,sans-serif;white-space:nowrap;cursor:pointer;width:auto;height:auto}button.desk-upb.desk-upb.desk-upb:hover{background:#ffe07a!important}@media print{.desk-upd,.desk-upb{display:none!important}}";
-		function button() {
-			if (b && b.isConnected) { b.textContent = "\u2B06\uFE0E Update to " + news.v; return; }
-			for (var i = 0; i < BARS.length; i++) {
-				var t = document.querySelector(BARS[i][0]), n = t && t.querySelector(BARS[i][1]); if (!t) continue;
-				b = document.createElement("button"); b.type = "button"; b.className = "desk-upb"; b.textContent = "\u2B06\uFE0E Update to " + news.v; b.title = news.name + " " + news.v + " is ready. You have " + news.now + ".";
-				b.onclick = function () { if (c && !doing) { c.remove(); c = null; } else if (!c) card(); }; t.insertBefore(b, n && n.parentNode === t ? n : null); return;
-			}
-		}
-		function place() {
-			if (!c || !b || !b.isConnected) return; var r = b.getBoundingClientRect(); if (!r.width) return;
-			c.style.bottom = "auto"; c.style.right = "auto"; c.style.top = r.bottom + 8 + "px"; c.style.left = Math.max(14, Math.min(r.left, innerWidth - c.offsetWidth - 14)) + "px";
-		}
-		function card() {
-			var v = news; if (c) c.remove(); c = document.createElement("div"); c.setAttribute("role", "status"); c.className = "desk-upd";
-			c.innerHTML = "<b></b><p></p><i></i><button type='button' class='is-go'>Update</button><button type='button'>Later</button>";
-			c.querySelector("b").textContent = v.name + " " + v.v + " is ready"; txt = c.querySelector("p"); txt.textContent = v.what || "You have version " + v.now + "."; bar = c.querySelector("i"); go = c.querySelectorAll("button")[0]; later = c.querySelectorAll("button")[1];
-			later.onclick = function () { call("update", "later"); c.remove(); c = null; };
-			go.onclick = function () {
-				go.hidden = true; doing = true; txt.textContent = "Downloading…";
-				call("update", "get").then(function (r) { if (!r) throw new Error("The download did not start."); if (r.restart) { txt.textContent = v.name + " closes now and opens again" + (B.mac ? " with your files." : " when the installer is done."); return; } txt.textContent = r.mac ? "The new version is open in Finder. Close " + v.name + ", drag the new one onto Applications and choose Replace. Your files and settings stay." : "The installer is open. Follow it; your files and settings stay."; later.textContent = "Close"; }).catch(function (e) { go.hidden = false; go.textContent = "Try again"; txt.textContent = e.message || String(e); }).then(function () { doing = false; });
-			};
-			(document.body || document.documentElement).appendChild(c); place();
-		}
-		addEventListener("resize", place);
-		function got(v) {
-			if (!v) return; if (v.held) { if (!c) card(); txt.textContent = "The new version goes in when you close " + news.name + "."; go.hidden = false; go.textContent = "Restart now"; go.onclick = function () { call("update", "restart"); }; return; }
-			if (v.progress != null) { if (c && doing) { txt.textContent = v.step || "Downloading… " + v.progress + "%"; bar.style.width = v.progress + "%"; } return; }
-			news = v; if (!st.isConnected) document.head.appendChild(st); button(); if (v.card && !doing) card();
-		}
-		B.onUpdate(got); addEventListener("load", function () { call("update", "state").then(got, function () { }); });
-	})();
-
 	/* ---------- the app ---------- */
 	var A = null, C = null, busy = Promise.resolve();
 	function linkOf(d) { return d && d.__mcl && d.__mcl.p === "file" ? d.__mcl : null; }

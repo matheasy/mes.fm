@@ -313,6 +313,7 @@ function trayMenu() {
 	]);
 }
 function updateTray() { if (tray) tray.setContextMenu(trayMenu()); }
+let upd = null;   /* the "new version" notice (update-host.js, copied from desktop-shell) */
 function appMenu() {
 	const send = c => () => sendMain("cmd", c);
 	const tpl = [];
@@ -327,7 +328,7 @@ function appMenu() {
 	].concat(IS_MAC ? [] : [{ type: "separator" }, { label: "Settings…", accelerator: "Ctrl+,", click: openSettings }, { label: "Quit", accelerator: "Ctrl+Q", click: () => { quitting = true; app.quit(); } }]) });
 	tpl.push({ label: "Edit", submenu: [{ role: "undo" }, { role: "redo" }, { type: "separator" }, { role: "cut" }, { role: "copy" }, { role: "paste" }, { role: "selectAll" }] });
 	tpl.push({ label: "View", submenu: [{ label: "Next tab", accelerator: "Ctrl+Tab", click: send("next-tab") }, { label: "Previous tab", accelerator: "Ctrl+Shift+Tab", click: send("prev-tab") }, { type: "separator" }, { role: "resetZoom" }, { role: "zoomIn" }, { role: "zoomOut" }, { type: "separator" }, { role: "togglefullscreen" }, { role: "toggleDevTools" }] });
-	tpl.push({ label: "Help", submenu: [{ label: "MES Screenshot website", click: () => shell.openExternal("https://mes.fm/screenshot") }, { label: "Report a problem", click: () => shell.openExternal("https://mes.fm/contact?subject=" + encodeURIComponent("MES Screenshot desktop app")) }] });
+	tpl.push({ label: "Help", submenu: [...(upd ? upd.menu() : []), { label: "MES Screenshot website", click: () => shell.openExternal("https://mes.fm/screenshot") }, { label: "Report a problem", click: () => shell.openExternal("https://mes.fm/contact?subject=" + encodeURIComponent("MES Screenshot desktop app")) }] });
 	return Menu.buildFromTemplate(tpl);
 }
 function note(title, body) { try { if (Notification.isSupported()) new Notification({ title, body: body || "", silent: true }).show(); } catch (e) {} }
@@ -335,6 +336,7 @@ function note(title, body) { try { if (Notification.isSupported()) new Notificat
 app.whenReady().then(() => {
 	loadSettings();
 	if (IS_MAC && process.argv.includes("--hidden")) { try { app.dock.hide(); } catch (e) {} }
+	upd = require("./update-host")({ id: "screenshot", appId: "fm.mes.screenshot", name: "MES Screenshot", hidden: !!process.env.MES_TEST_DIR, win: () => win, menu: () => Menu.setApplicationMenu(appMenu()) });
 	Menu.setApplicationMenu(appMenu());
 	createMain();
 	tray = new Tray(trayIcon()); tray.setToolTip("MES Screenshot (" + C.accelLabel(S.hotkeys.area) + ")"); updateTray();

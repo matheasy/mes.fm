@@ -32,7 +32,7 @@ _high = lambda k: ("html.ba-touch .%s-hint{display:none}@media (max-width:639.9p
 ).replace("K-", k + "-"))
 PATCH["2d-graphing-calculator"] = {"css": _high("gc"), "js": [
     # a curve that is nowhere on the screen (y = x^2 + 100): the view goes to it
-    ("	firstHome = false; renderRows(); compileAll(); rows.forEach(updateMsg); renderParams(true); draw(); scheduleKeys();\n", "	firstHome = false; renderRows(); compileAll(); rows.forEach(updateMsg); renderParams(true); draw(); scheduleKeys();\n" + _graph("changed(true);",
+    ("	firstHome = false; compileAll(); renderRows(); renderParams(true); draw(); scheduleKeys(); saveNow();\n", "	firstHome = false; compileAll(); renderRows(); renderParams(true); draw(); scheduleKeys(); saveNow();\n" + _graph("changed(true);",
      "var d = last.desc, ys = [], seen = 0; if (d && d.kind === 'func') { for (var i = 0; i <= 200; i++) { var x = wx(W * i / 200), y = d.f(x); if (isFinite(y)) { ys.push(y); if (Math.abs(y - view.cy) < H / 2 / view.sy) seen++; } } if (ys.length && !seen) { ys.sort(function (a, b) { return a - b; }); var lo = ys[Math.floor(ys.length * 0.02)], hi = ys[Math.floor(ys.length * 0.7)]; view.cy = (lo + hi) / 2; view.sy = Math.min(view.sy, H / Math.max(1e-6, (hi - lo) * 1.3)); draw(); saveSoon(); scheduleKeys(); } }")),
 ]}
 PATCH["3d-graphing-calculator"]["css"] = _high("g3")
