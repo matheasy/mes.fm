@@ -219,6 +219,8 @@ sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:cent
 	.tu-btn {cursor:pointer;padding:0.5em 0.95em;border-radius:0.35em;border:0.125em solid var(--accent);background:#fff;color:var(--accent);font-size:0.9em;line-height:1.1;}
 	.tu-btn:hover {background:var(--accent);color:#fff;}
 	.tu-btn--primary {background:var(--accent);color:#fff;}
+	.tu a.tu-btn--primary, .tu a.tu-btn--primary:hover {color:#fff;}   /* a link styled as the main button: ".tu a" made it accent on accent */
+	body.dark-mode .tu a.tu-btn--primary, body.dark-mode .tu a.tu-btn--primary:hover {color:#0b1416;}
 	.tu-btn--primary:hover {background:var(--accent-dark);border-color:var(--accent-dark);}
 	.tu-btn--ghost {border-color:#c3c9d2;color:#555;}
 	.tu-btn--ghost:hover {background:#eef1f5;color:#222;border-color:#c3c9d2;}
@@ -442,7 +444,7 @@ html body.dark-mode #w3.w3 .w3-card.mes-pfill .w3-menus { background: #1a1a1a; }
 .w3-lbc { position: absolute; bottom: 12px; left: 0; right: 0; text-align: center; color: #ddd; font-size: .9em; }
 html.w3-lbon, html.w3-lbon body { overflow: hidden; }
 @media (max-width: 600px) {
-	#w3 .w3-f { width: 100%; } #w3 .w3-f select { flex: 1; max-width: none; }
+	#w3 .w3-f { width: 100%; } #w3 .w3-f select { flex: 1 1 0; min-width: 0; max-width: none; }
 	#w3 .w3-vbtns { margin-left: 0; }
 	#w3 .w3-photos { grid-template-columns: repeat(auto-fill, minmax(7em, 1fr)); }
 	#w3 .w3-stage { height: var(--mes-gh, min(62vh, 520px)); }
