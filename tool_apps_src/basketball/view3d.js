@@ -13,7 +13,7 @@
 	function create(el, o) { S3 = window.MESSport3D; B = window.MESBball; return S3.load().then(function (m) { T = m; return new View(el, o); }); }
 	function View(el, o) {
 		var self = this; this.o = o; this.list = []; this.cam = "auto";
-		this.st = S3.stage(el, { bg: "#0d0a18", fov: 52, ease: 4, canOrbit: o.canOrbit, onFree: o.onFree, onFrame: function (dt, now) { o.onFrame(dt, now); self.leds(now); } });
+		this.st = S3.stage(el, { bg: "#0d0a18", fov: 52, ease: 4, canOrbit: o.canOrbit, canPinch: o.canPinch, onFree: o.onFree, onFrame: function (dt, now) { o.onFrame(dt, now); self.leds(now); } });
 		var sc = this.st.scene; this.hemi = new T.HemisphereLight("#fff", "#888", 1); sc.add(this.hemi);
 		var s = this.sun = new T.DirectionalLight("#fff", 1.6); s.position.set(1.6, 5.2, 3.6); s.target.position.set(0, 1.2, -1.2); s.castShadow = true; s.shadow.mapSize.set(1536, 1536); s.shadow.bias = -0.0005; s.shadow.normalBias = 0.02;
 		var c = s.shadow.camera; c.left = -2.4; c.right = 2.4; c.top = 2.4; c.bottom = -2.4; c.near = 0.5; c.far = 12; sc.add(s); sc.add(s.target);

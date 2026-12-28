@@ -164,6 +164,7 @@
      K.sound.tone / noise     synthesised sounds, silent when S.snd is false;  K.soundButton(name)
      K.keys(fn(e, key))       key presses while the game is on screen and nobody is typing
      K.panel(onChange)        Fill window + Full screen (panel-view.js) on cu-view / cu-pbar / cu-stage
+     K.zoom(fn() -> stage)    + and - buttons on the picture (.sp-zoom; each page says where in its app.css) and the keys + -
      K.banner(html, [{t, fn, main}]) / K.hideBanner()
      K.share(o)               main_js/score-share.js;  K.hiveBackup(el, app, get, put) = save / load settings on Hive */
 (function () {
@@ -229,6 +230,12 @@
 		K.panel = function (onChange) {
 			function add() { window.MESPanel.add($("view"), { bar: $("pbar"), stage: $("stage"), onChange: function () { setTimeout(onChange, 30); } }); }
 			if (window.MESPanel) add(); else window.addEventListener("load", function () { if (window.MESPanel) add(); });
+		};
+		K.zoom = function (get) {
+			var w = document.createElement("div"); w.className = "sp-zoom"; w.id = p + "-zoom"; w.setAttribute("role", "group"); w.setAttribute("aria-label", "Zoom");
+			function go(k) { var s = get(); if (s) s.zoom(k); }
+			[["−", "Zoom out (-)", 1.25], ["+", "Zoom in (+)", 0.8]].forEach(function (x) { var b = document.createElement("button"); b.type = "button"; b.className = "sp-ob"; b.textContent = x[0]; b.title = x[1]; b.setAttribute("aria-label", x[1].slice(0, -4)); b.addEventListener("click", function () { go(x[2]); }); w.appendChild(b); });
+			$("stage").appendChild(w); K.keys(function (e, k) { if (k === "+" || k === "=") go(0.8); else if (k === "-" || k === "_") go(1.25); }); return w;
 		};
 		K.banner = function (html, btns) {
 			var b = $("banner"); b.innerHTML = '<div class="sp-bin">' + html + (btns && btns.length ? '<div class="sp-bbtns"></div>' : "") + "</div>"; b.hidden = false; b.classList.toggle("is-plain", !(btns && btns.length));
@@ -578,9 +585,9 @@
 	};
 	/* keep the frame that is played in sight (phones: the sheet scrolls sideways) */
 	C.follow = function (box) { var t = box.querySelector(".is-turn .is-on") || null; if (t && box.scrollWidth > box.clientWidth + 4) box.scrollLeft = Math.max(0, t.offsetLeft - box.clientWidth / 2); };
-	C.share = function (t, name, rolls, mode, url) {
+	C.share = function (t, name, rolls, mode, nl) {
 		var a = B.analyse(t, rolls, mode), x = a.frames.filter(function (q) { return q.strike; }).length, s = a.frames.filter(function (q) { return q.spare; }).length, T = B.TYPES[t]; if (!window.MESScoreShare) { K.copy(a.total + " in " + T.name + " bowling: https://mes.fm/bowling", "Score copied."); return; }
-		MESScoreShare.open({ game: "bowling", name: "MES Bowling", accent: "#b0232f", icon: "/bowling/img/logo.png", tag: "bowling", url: "https://mes.fm/bowling", title: String(a.total), sub: T.name + (a.over ? ", full game" : ", so far"), stats: [["Strikes", x], ["Spares", s], ["Best possible", T.max]], text: "🎳 " + a.total + " in " + T.name + " bowling with " + x + (x === 1 ? " strike" : " strikes") + " and " + s + (s === 1 ? " spare!" : " spares!"),
+		MESScoreShare.open({ game: "bowling", name: "MES Bowling", accent: "#b0232f", icon: "/bowling/img/logo.png", tag: "bowling", url: "https://mes.fm/bowling", title: String(a.total), sub: T.name + (a.over ? ", full game" : ", so far") + (nl ? ", no path line" : ""), stats: [["Strikes", x], ["Spares", s], ["Best possible", T.max]], text: "🎳 " + a.total + " in " + T.name + " bowling with " + x + (x === 1 ? " strike" : " strikes") + " and " + s + (s === 1 ? " spare" : " spares") + (nl ? ", without the path line!" : "!"),
 			board: { w: 5, h: 5, draw: function (g) { g.fillStyle = "#d8a765"; g.fillRect(0, 0, 5, 5); for (var i = 0; i < 13; i++) { g.fillStyle = i % 2 ? "#c9924e" : "#e2b87c"; g.fillRect(i * 0.385, 0, 0.385, 5); } T.at.forEach(function (p) { var X = 2.5 + p[0] * 3.6, Y = 2.7 - p[1] * 2.6; g.fillStyle = "rgba(0,0,0,.25)"; g.beginPath(); g.ellipse(X + 0.07, Y + 0.05, 0.3, 0.3, 0, 0, 7); g.fill(); g.fillStyle = "#fffdf6"; g.beginPath(); g.arc(X, Y, 0.29, 0, 7); g.fill(); g.strokeStyle = "#c9202b"; g.lineWidth = 0.07; g.beginPath(); g.arc(X, Y, 0.17, 0, 7); g.stroke(); }); g.fillStyle = "#b0232f"; g.beginPath(); g.arc(2.95, 4.05, 0.52, 0, 7); g.fill(); g.fillStyle = "#111"; [[2.85, 3.85], [3.05, 3.85], [2.95, 4.07]].forEach(function (p) { g.beginPath(); g.arc(p[0], p[1], 0.06, 0, 7); g.fill(); }); } } });
 	};
 
@@ -659,7 +666,7 @@
 	"use strict";
 	if (typeof document === "undefined" || !document.getElementById("bw") || !window.MESSport) return;
 	var B = window.MESBowl, P3 = window.MESBowlPins, HEAD = B.LANE.len, clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; };
-	var K = window.MESSport.kit("bw", "mes-bowling:v1", { type: "ten", mode: "game", opp: "cpu", lv: "medium", score: "std", hand: 1, rel: "time", guide: "full", oil: "house", bump: false, room: "classic", cam: "auto", speed: 1, friends: ["Player 1", "Player 2"], stats: {}, thr: {} }), S = K.S, $ = K.$, esc = K.esc;
+	var K = window.MESSport.kit("bw", "mes-bowling:v1", { type: "ten", mode: "game", opp: "cpu", lv: "medium", score: "std", hand: 1, rel: "time", guide: "full", noline: false, oil: "house", bump: false, room: "classic", cam: "auto", speed: 1, friends: ["Player 1", "Player 2"], stats: {}, thr: {} }), S = K.S, $ = K.$, esc = K.esc;
 	var COL = ["#c4232b", "#1f6fd6", "#1f9d55", "#8b3fd1"], R = null, deck = null, brain = null, v3 = null, ph = "load", tm = 0;
 	var G = null, cur = 0, up = 0, thr = null, tx = 0, path = null, trail = null, ball = null, q = [0, 0, 0, 1], acc = 0, swing = 0, off = 0, before = 0, spots = null, bar = null, drop = 0, msg = null, leave = 0, spare = null, prac = null, rollS = null, hitN = 0;
 
@@ -667,7 +674,7 @@
 	function newGame() {
 		clearTimeout(tm); K.hideBanner(); msg = null; bar = null; trail = null; ball = null;
 		if (S.mode === "game") {
-			var n = S.opp === "solo" ? ["You"] : S.opp === "cpu" ? ["You", "Computer"] : S.friends.slice(0, 4); G = { t: S.type, mode: S.type === "ten" ? S.score : "std", pl: n.map(function (x, i) { return { name: x, rolls: [], cpu: S.opp === "cpu" && i === 1, color: COL[i] }; }), over: false }; cur = 0; spare = null;
+			var n = S.opp === "solo" ? ["You"] : S.opp === "cpu" ? ["You", "Computer"] : S.friends.slice(0, 4); G = { t: S.type, mode: S.type === "ten" ? S.score : "std", pl: n.map(function (x, i) { return { name: x, rolls: [], cpu: S.opp === "cpu" && i === 1, color: COL[i] }; }), over: false, nl: !!S.noline }; cur = 0; spare = null;
 		} else if (S.mode === "spares") { spare = { n: 0, ok: 0, list: leaves(S.type), res: [] }; G = null; } else { G = null; prac = prac && prac.t === S.type ? prac : { t: S.type, mask: B.full(S.type), last: "" }; }
 		sync(); if (!deck || deck.t !== S.type) { if (!R) return render(); if (deck) deck.free(); if (brain) brain.free(); deck = P3.create(R, S.type); brain = P3.create(R, S.type); if (v3) v3.setType(S.type); }
 		turn(true);
@@ -675,6 +682,10 @@
 	/* the ten leaves of the spare challenge, easy to hard */
 	function leaves(t) { var m = function (l) { return l.reduce(function (a, i) { return a | 1 << (i - 1); }, 0); }; return (t === "five" ? [[3], [2], [4], [1], [5], [4, 5], [1, 2], [2, 3], [1, 5], [2, 4]] : [[5], [3], [10], [7], [2, 4, 5], [3, 6, 10], [1, 2, 4], [2, 8], [3, 10], t === "ten" ? [5, 7] : [2, 7]]).map(m); }
 	function an(i) { return B.analyse(G.t, G.pl[i].rolls, G.mode); }
+	/* the path line (before the throw) and the trail (behind the ball); a game can be played without them (G.nl) */
+	function locked() { return !!(G && G.nl); }
+	function lineOn() { return !locked() && S.guide !== "off"; }
+	function toggleLine() { if (locked()) { K.toast("This game is played without the path line."); return; } if (S.guide === "off") S.guide = S.guide0 || "full"; else { S.guide0 = S.guide; S.guide = "off"; } K.save(); $("guide").value = S.guide; render(); }
 	function finished(i) { return an(i).over; }
 	/* get ready for the next throw; fresh = new rack */
 	function turn(fresh) {
@@ -749,10 +760,10 @@
 	function stat(k) { var s = S.stats[S.type] = S.stats[S.type] || { n: 0, best: 0, sum: 0, x: 0, s: 0, last: [] }; s[k]++; K.save(); }
 	function over() {
 		ph = "over"; G.over = true; var tot = G.pl.map(function (p, i) { return an(i).total; }), mx = Math.max.apply(null, tot), w = G.pl.filter(function (p, i) { return tot[i] === mx; }), me = !G.pl[0].cpu && S.opp !== "local", txt; before = 0;
-		if (me) { var s = S.stats[S.type] = S.stats[S.type] || { n: 0, best: 0, sum: 0, x: 0, s: 0, last: [] }, rec = tot[0] > s.best; s.n++; s.sum += tot[0]; s.best = Math.max(s.best, tot[0]); s.last = s.last.concat([tot[0]]).slice(-30); if (S.opp === "cpu") { s.w = s.w || {}; var z = s.w[S.lv] = s.w[S.lv] || [0, 0]; if (tot[0] !== tot[1]) z[tot[0] > tot[1] ? 0 : 1]++; } K.save(); }
+		if (me) { var s = S.stats[S.type] = S.stats[S.type] || { n: 0, best: 0, sum: 0, x: 0, s: 0, last: [] }, rec = tot[0] > s.best; s.n++; s.sum += tot[0]; s.best = Math.max(s.best, tot[0]); s.last = s.last.concat([tot[0]]).slice(-30); if (G.nl) { s.hn = (s.hn || 0) + 1; s.hb = Math.max(s.hb || 0, tot[0]); } if (S.opp === "cpu") { s.w = s.w || {}; var z = s.w[S.lv] = s.w[S.lv] || [0, 0]; if (tot[0] !== tot[1]) z[tot[0] > tot[1] ? 0 : 1]++; } K.save(); }
 		txt = S.opp === "solo" ? tot[0] : w.length > 1 ? "A draw: " + mx : (w[0].name === "You" ? "You win " : w[0].name + (w[0].cpu ? " wins " : " wins ")) + tot.slice().sort(function (a, b) { return b - a; }).join(" – ");
-		msg = { big: String(S.opp === "solo" ? mx : txt), sub: "" }; if (S.opp !== "cpu" || w[0] === G.pl[0]) K.sound.cheer(1.2); render();
-		K.banner('<span class="sp-bigt">' + esc(txt) + "</span>" + (rec && s.n > 1 ? "<br><b>Your best " + B.TYPES[S.type].name.toLowerCase() + " game!</b>" : ""), [{ t: "Play again ↺", fn: newGame }, { t: "Look at the sheet", fn: toCalc }].concat(window.MESScoreShare ? [{ t: window.MESScoreShare.label(), fn: function () { BWCalc.share(G.t, G.pl[0].name, G.pl[0].rolls, G.mode); } }] : []));
+		msg = { big: String(S.opp === "solo" ? mx : txt), sub: G.nl ? "without the path line" : "" }; if (S.opp !== "cpu" || w[0] === G.pl[0]) K.sound.cheer(1.2); render();
+		K.banner('<span class="sp-bigt">' + esc(txt) + "</span>" + (rec && s.n > 1 ? "<br><b>Your best " + B.TYPES[S.type].name.toLowerCase() + " game!</b>" : "") + (G.nl ? "<br>Played without the path line (harder)" : ""), [{ t: "Play again ↺", fn: newGame }, { t: "Look at the sheet", fn: toCalc }].concat(window.MESScoreShare ? [{ t: window.MESScoreShare.label(), fn: function () { BWCalc.share(G.t, G.pl[0].name, G.pl[0].rolls, G.mode, G.nl); } }] : []));
 	}
 	function toCalc() { S.calc = { type: G.t, mode: G.mode, cur: 0, pl: G.pl.map(function (p) { return { name: p.name, rolls: p.rolls.slice() }; }) }; K.save(); K.show("calc"); }
 	function overSpares() { ph = "over"; var k = S.type, b = S.stats["sp" + k], rec = b === undefined || spare.ok > b; if (rec) { S.stats["sp" + k] = spare.ok; K.save(); } msg = { big: spare.ok + " of " + spare.list.length, sub: "spares" }; if (spare.ok > 4) K.sound.cheer(1); render(); K.banner('<span class="sp-bigt">' + spare.ok + " of " + spare.list.length + " spares</span>" + (rec ? "<br><b>A new best!</b>" : "<br>Your best: " + b), [{ t: "Play again ↺", fn: newGame }]); }
@@ -763,7 +774,7 @@
 		if (!deck) return; var sp = isCpu() ? Math.max(S.speed, 1.5) : S.speed; if (ph === "swing") { swing += dt; $("nd").style.left = 50 + needle() * 48 + "%"; } if (drop > 0) drop = Math.max(0, drop - dt * 2.4); if (ph === "after" && bar !== null) bar = Math.min(1, bar + dt / 1.5 * Math.max(1, S.speed));
 		if (ph === "roll" || ph === "hit" || ph === "after") advance(dt * (ph === "roll" ? sp : Math.min(sp, 1.5)));
 		if (!v3) return; var aiming = ph === "aim" || ph === "swing" || ph === "think" || ph === "wind", r = B.TYPES[S.type].ball.r, a = aiming ? { x: thr.x, y: r, z: -0.02, q: [0, 0, 0, 1] } : ball, col = G ? G.pl[cur].color : COL[0];
-		v3.show({ deck: deck, ball: a, color: col, path: aiming && !isCpu() && S.guide !== "off" ? (S.guide === "half" ? path && path.filter(function (p) { return p[1] < 5; }) : path) : null, trail: ph === "roll" || ph === "hit" ? trail : null, ph: aiming ? "aim" : ph === "over" ? "over" : ph, cam: S.cam, bar: ph === "after" && deck.time > 1.7 && bar > 0.25 ? (bar - 0.25) / 0.75 : null, drop: drop, board: board() });
+		v3.show({ deck: deck, ball: a, color: col, path: aiming && !isCpu() && lineOn() ? (S.guide === "half" ? path && path.filter(function (p) { return p[1] < 5; }) : path) : null, trail: lineOn() && (ph === "roll" || ph === "hit") ? trail : null, ph: aiming ? "aim" : ph === "over" ? "over" : ph, cam: S.cam, bar: ph === "after" && deck.time > 1.7 && bar > 0.25 ? (bar - 0.25) / 0.75 : null, drop: drop, board: board() });
 	}
 	function board() {
 		if (msg) return { key: "m" + msg.big + msg.sub, big: msg.big, sub: msg.sub }; if (spare) return { key: "s" + spare.n + spare.ok, rows: [["Spares made", spare.ok], ["Spare", Math.min(spare.list.length, spare.n + 1) + " / " + spare.list.length]], foot: "SPARE CHALLENGE" }; if (!G) return { key: "p", big: "Practice", sub: B.TYPES[S.type].name };
@@ -772,13 +783,13 @@
 
 	/* ---------- the page around it ---------- */
 	function render() {
-		var can = ph === "aim" || ph === "swing", mine = can && !isCpu(), T = B.TYPES[S.type], st; $("left").hidden = !mine || ph === "swing"; $("go").hidden = !mine; $("meter").hidden = ph !== "swing"; $("go").textContent = ph === "swing" ? "Let go!" : "Throw"; $("go").classList.toggle("is-on", ph === "swing"); $("fast").hidden = !(ph === "roll" || ph === "hit");
+		var can = ph === "aim" || ph === "swing", mine = can && !isCpu(), T = B.TYPES[S.type], st; $("left").hidden = !mine || ph === "swing"; $("go").hidden = !mine; $("meter").hidden = ph !== "swing"; $("go").textContent = ph === "swing" ? "Let go!" : "Throw"; $("go").classList.toggle("is-on", ph === "swing"); $("line").setAttribute("aria-pressed", String(lineOn())); $("line").classList.toggle("is-off", !lineOn()); $("line").disabled = $("guide").disabled = locked(); $("zoom").classList.toggle("is-up", !!S.mapHide); $("camreset").classList.toggle("is-up", !!S.mapHide); $("fast").hidden = !(ph === "roll" || ph === "hit");
 		if (G) { $("sheet").innerHTML = BWCalc.sheet(G.pl, { type: G.t, mode: G.mode, turn: G.over ? -1 : cur }); BWCalc.follow($("sheet")); } $("sheet").hidden = !G; $("pr").hidden = S.mode !== "practice";
-		if (!R) st = "Loading the pins…"; else if (spare) st = ph === "over" ? "Spare challenge finished" : "Spare " + (Math.min(spare.n, 9) + 1) + " of 10: pick up " + leaveName(spare.list[Math.min(spare.n, 9)]) + " · " + spare.ok + " made"; else if (!G) st = "Practice: " + (prac && prac.last ? "last throw: " + prac.last : "tap the pins below the picture to choose which stand"); else if (G.over) st = "Game over"; else { var a = an(cur); st = "Frame " + (a.cur ? a.cur.f + 1 : 10) + ", " + (G.pl[cur].name === "You" ? "your" : G.pl[cur].name + "'s") + " throw " + (a.cur ? a.cur.b + 1 : ""); }
+		if (!R) st = "Loading the pins…"; else if (spare) st = ph === "over" ? "Spare challenge finished" : "Spare " + (Math.min(spare.n, 9) + 1) + " of 10: pick up " + leaveName(spare.list[Math.min(spare.n, 9)]) + " · " + spare.ok + " made"; else if (!G) st = "Practice: " + (prac && prac.last ? "last throw: " + prac.last : "tap the pins below the picture to choose which stand"); else if (G.over) st = "Game over" + (G.nl ? " · played without the path line" : ""); else { var a = an(cur); st = "Frame " + (a.cur ? a.cur.f + 1 : 10) + ", " + (G.pl[cur].name === "You" ? "your" : G.pl[cur].name + "'s") + " throw " + (a.cur ? a.cur.b + 1 : ""); if (G.nl) st += " · no path line"; }
 		$("status").textContent = st; if (mine || !R) { $("x").value = Math.round(thr ? thr.x * 100 : 0); if (thr) { $("xv").textContent = side(thr.x); $("t").value = Math.round(tx * 100); $("tv").textContent = side(tx); $("v").value = Math.round(thr.v * 10); $("vv").textContent = (thr.v * 3.6).toFixed(0) + " km/h · " + (thr.v * 2.237).toFixed(0) + " mph"; var hk = hookOf(); $("h").value = hk; $("hv").textContent = hk === 0 ? "straight" : Math.abs(hk) + "% " + (hk < 0 ? "left" : "right"); } }
 		$("hint").textContent = mine ? (ph === "swing" ? "Press again when the needle is in the green" : S.type === "ten" && up === B.full(S.type) ? "Aim just beside the head pin: the pocket" : "Tap a pin on the small picture to aim at it") : ph === "think" || ph === "wind" ? "The computer is aiming…" : "";
 		$("map").innerHTML = deck ? BWCalc.rack(S.type, 0, { gone: B.full(S.type) & ~up }) + '<i class="bw-aim" style="left:' + aimPos() + '%"></i>' : ""; $("map").hidden = !!S.mapHide; $("mapshow").hidden = !S.mapHide; if (S.mode === "practice" && prac) $("prack").innerHTML = BWCalc.rack(S.type, B.full(S.type) & ~prac.mask, { tap: true });
-		if (v3) v3.setBumpers(S.bump); $("camreset").hidden = !(v3 && v3.st.free);
+		if (v3) v3.setBumpers(S.bump); $("camreset").hidden = !(v3 && v3.st.moved());
 	}
 	function mapK() { return S.type === "five" ? 92 : 102; } function aimPos() { return clamp((60 + tx * mapK()) / 120 * 100, 2, 98); }
 	function leaveName(m) { var l = B.list(m); return S.type === "five" ? "the " + l.map(function (i) { return ["left 2", "left 3", "head pin (5)", "right 3", "right 2"][i - 1]; }).join(" and the ") : l.length === 1 ? "the " + l[0] + "-pin" : "the " + l.join("-"); }
@@ -803,7 +814,8 @@
 	/* a flick on the ball: direction, speed and the bend of the finger's way */
 	var fl = null;
 	function onBall(e) { if (!canAim() || !v3) return false; var r = B.TYPES[S.type].ball.r, p = v3.st.toScreen(thr.x, r, 0), b = $("3d").getBoundingClientRect(); return Math.hypot(e.clientX - b.left - p.x, e.clientY - b.top - p.y) < 74; }
-	$("3d").addEventListener("pointerdown", function (e) { if (onBall(e)) fl = { p: [[e.clientX, e.clientY, performance.now()]] }; });
+	$("3d").addEventListener("pointerdown", function (e) { if (fl) { fl = null; return; } /* a second finger = zoom, not a throw */ if (onBall(e)) fl = { p: [[e.clientX, e.clientY, performance.now()]] }; });
+	window.addEventListener("pointercancel", function () { fl = null; });
 	window.addEventListener("pointermove", function (e) { if (fl) fl.p.push([e.clientX, e.clientY, performance.now()]); });
 	window.addEventListener("pointerup", function (e) {
 		if (!fl) return; var p = fl.p, a = p[0], z = [e.clientX, e.clientY, performance.now()], dy = a[1] - z[1], dx = z[0] - a[0]; fl = null; if (!canAim()) return; if (Math.abs(dx) + Math.abs(dy) < 12) return; if (dy < 45) { change(function () { thr.x = clamp(thr.x + dx / 260, -0.42, 0.42); }); return; }
@@ -813,16 +825,17 @@
 		var st = e.shiftKey;
 		if (k === " " || k === "Enter") { if (e.target.closest && e.target.closest("button, a") && !$("stage").contains(e.target)) return; if (e.target.closest && e.target.closest(".sp-banner")) return; e.preventDefault(); if (!e.repeat) { if (ph === "roll" || ph === "hit") skip(); else press(); } return; }
 		if (/^Arrow/.test(k)) { if (e.target.type === "range" || !canAim()) return; e.preventDefault(); change(function () { if (k === "ArrowLeft") { if (st) thr.x = clamp(thr.x - 0.02, -0.42, 0.42); else tx = clamp(tx - 0.01, -0.5, 0.5); } if (k === "ArrowRight") { if (st) thr.x = clamp(thr.x + 0.02, -0.42, 0.42); else tx = clamp(tx + 0.01, -0.5, 0.5); } if (k === "ArrowUp") thr.v = clamp(thr.v + 0.1, 4.5, 12); if (k === "ArrowDown") thr.v = clamp(thr.v - 0.1, 4.5, 12); }); return; }
-		if (k === "q" || k === "e") change(function () { setHook(clamp(hookOf() + (k === "q" ? -5 : 5), -100, 100)); }); else if (k === "s") skip(); else if (k === "n") newGame(); else if (k === "m") $("snd").click(); else if (k === "0" && v3) v3.st.resetView(); else if (k === "c") { var o = [].map.call($("cam").options, function (x) { return x.value; }); $("cam").value = o[(o.indexOf(S.cam) + 1) % o.length]; $("cam").dispatchEvent(new Event("change")); }
+		if (k === "q" || k === "e") change(function () { setHook(clamp(hookOf() + (k === "q" ? -5 : 5), -100, 100)); }); else if (k === "l") toggleLine(); else if (k === "s") skip(); else if (k === "n") newGame(); else if (k === "m") $("snd").click(); else if (k === "0" && v3) v3.st.resetView(); else if (k === "c") { var o = [].map.call($("cam").options, function (x) { return x.value; }); $("cam").value = o[(o.indexOf(S.cam) + 1) % o.length]; $("cam").dispatchEvent(new Event("change")); }
 	});
-	["type", "mode", "opp", "lv"].forEach(function (k) { K.seg(k, k, newGame); }); K.sel("score", "score", newGame); K.sel("hand", "hand", function () { S.thr = {}; K.save(); if (ph === "aim") turn(false); }); K.sel("rel", "rel"); K.sel("guide", "guide", render); K.sel("oil", "oil", function () { if (canAim()) { solve(); render(); } }); K.chk("bump", "bump", render); K.sel("speed", "speed");
-	K.sel("cam", "cam", function () { if (v3) v3.st.resetView(); }); K.sel("room", "room", function (r) { if (v3) { v3.setRoom(r); v3.setBumpers(S.bump); v3.boardKey = ""; } }); $("new").addEventListener("click", newGame); $("camreset").addEventListener("click", function () { v3.st.resetView(); }); K.soundButton("snd"); K.fold("left", "Ball");
+	["type", "mode", "opp", "lv"].forEach(function (k) { K.seg(k, k, newGame); }); K.sel("score", "score", newGame); K.sel("hand", "hand", function () { S.thr = {}; K.save(); if (ph === "aim") turn(false); }); K.sel("rel", "rel"); K.sel("guide", "guide", render); $("line").addEventListener("click", toggleLine);
+	K.chk("noline", "noline", function (on) { if (!G || G.over || G.pl.every(function (p) { return !p.rolls.length; }) && ph !== "roll" && ph !== "hit") newGame(); else if (on !== G.nl) K.toast("This counts from the next game."); }); K.sel("oil", "oil", function () { if (canAim()) { solve(); render(); } }); K.chk("bump", "bump", render); K.sel("speed", "speed");
+	K.sel("cam", "cam", function () { if (v3) v3.st.resetView(); }); K.sel("room", "room", function (r) { if (v3) { v3.setRoom(r); v3.setBumpers(S.bump); v3.boardKey = ""; } }); $("new").addEventListener("click", newGame); $("camreset").addEventListener("click", function () { v3.st.resetView(); }); K.soundButton("snd"); K.fold("left", "Ball"); K.zoom(function () { return v3 && v3.st; });
 	window.addEventListener("resize", function () { if (v3) v3.st.size(); });
 
 	/* ---------- tabs ---------- */
 	K.tabs(function (t) { if (t === "calc") BWCalc.reload(); if (t === "learn") BWCalc.lesson(); if (t === "stats") stats(); if (t === "play" && v3) { v3.st.size(); v3.st.kick(); } });
 	function stats() {
-		var h = Object.keys(B.TYPES).map(function (t) { var s = S.stats[t], sp = S.stats["sp" + t]; if (!s && sp === undefined) return ""; s = s || { n: 0, last: [], x: 0, s: 0 }; var l = s.last || [], mx = B.TYPES[t].max, w = s.w || {}, r = Object.keys(w).map(function (k) { return B.LEVELS[k].name + " " + w[k][0] + "–" + w[k][1]; }).join(", "); return "<h3>" + B.TYPES[t].name + '</h3><div class="bw-stats"><div class="tu-stat"><b>' + s.n + '</b><span>full games</span></div><div class="tu-stat"><b>' + (s.n ? s.best : "–") + '</b><span>best</span></div><div class="tu-stat"><b>' + (s.n ? Math.round(s.sum / s.n) : "–") + '</b><span>average</span></div><div class="tu-stat"><b>' + s.x + '</b><span>strikes</span></div><div class="tu-stat"><b>' + s.s + '</b><span>spares</span></div><div class="tu-stat"><b>' + (sp === undefined ? "–" : sp + "/10") + "</b><span>spare challenge</span></div></div>" + (l.length > 1 ? '<svg class="bw-hist" viewBox="0 0 300 70" role="img" aria-label="Last games: ' + l.join(", ") + '">' + l.map(function (v, i) { var bw = 300 / Math.max(12, l.length), hh = v / mx * 58; return '<rect x="' + (i * bw + 1).toFixed(1) + '" y="' + (64 - hh).toFixed(1) + '" width="' + (bw - 2).toFixed(1) + '" height="' + hh.toFixed(1) + '" rx="1.5"><title>' + v + "</title></rect>"; }).join("") + "</svg>" : "") + (r ? "<p>Against the computer: " + r + "</p>" : ""); }).join("");
+		var h = Object.keys(B.TYPES).map(function (t) { var s = S.stats[t], sp = S.stats["sp" + t]; if (!s && sp === undefined) return ""; s = s || { n: 0, last: [], x: 0, s: 0 }; var l = s.last || [], mx = B.TYPES[t].max, w = s.w || {}, r = Object.keys(w).map(function (k) { return B.LEVELS[k].name + " " + w[k][0] + "–" + w[k][1]; }).join(", "); return "<h3>" + B.TYPES[t].name + '</h3><div class="bw-stats"><div class="tu-stat"><b>' + s.n + '</b><span>full games</span></div><div class="tu-stat"><b>' + (s.n ? s.best : "–") + '</b><span>best</span></div><div class="tu-stat"><b>' + (s.n ? Math.round(s.sum / s.n) : "–") + '</b><span>average</span></div><div class="tu-stat"><b>' + s.x + '</b><span>strikes</span></div><div class="tu-stat"><b>' + s.s + '</b><span>spares</span></div><div class="tu-stat"><b>' + (sp === undefined ? "–" : sp + "/10") + "</b><span>spare challenge</span></div>" + (s.hn ? '<div class="tu-stat"><b>' + s.hb + "</b><span>best without the line (" + s.hn + (s.hn === 1 ? " game" : " games") + ")</span></div>" : "") + "</div>" + (l.length > 1 ? '<svg class="bw-hist" viewBox="0 0 300 70" role="img" aria-label="Last games: ' + l.join(", ") + '">' + l.map(function (v, i) { var bw = 300 / Math.max(12, l.length), hh = v / mx * 58; return '<rect x="' + (i * bw + 1).toFixed(1) + '" y="' + (64 - hh).toFixed(1) + '" width="' + (bw - 2).toFixed(1) + '" height="' + hh.toFixed(1) + '" rx="1.5"><title>' + v + "</title></rect>"; }).join("") + "</svg>" : "") + (r ? "<p>Against the computer: " + r + "</p>" : ""); }).join("");
 		$("statsb").innerHTML = (h || "<p>No games finished yet.</p>") + '<p style="margin-top:0.8em"><button type="button" class="tu-btn" id="bw-sreset">Reset statistics</button></p>'; $("sreset").addEventListener("click", function () { if (confirm("Reset all bowling statistics?")) { S.stats = {}; K.save(); stats(); } });
 	}
 	K.hiveBackup($("hive"), "bowling", "score sheet and statistics", function () { return { stats: S.stats, calc: S.calc }; }, function (d) { if (d && d.stats && confirm("Replace the statistics and the score sheet on this device with the ones from Hive?")) { S.stats = d.stats; if (d.calc) S.calc = d.calc; K.save(); BWCalc.reload(); stats(); } });

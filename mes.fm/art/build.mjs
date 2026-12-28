@@ -43,6 +43,13 @@ const CATEGORIES = [
   { id: "power", label: "Politics, Power & Control", test: (t) => /nwo|new world order|elite|politic|government|tyran|control|freedom|free speech|censor|propaganda|war|trump|biden|globalis|davos|surveil|digital id|cbdc|slave|democra|vote|media|news|truth|lies|paranoi|conspir|dissident/i.test(t), tags: ["politics", "conspiracy", "nwo"] },
   { id: "film", label: "Film, Music & Video", test: (t) => /film|movie|cinema|music|song|album|video|youtube|animation|actor|hollywood/i.test(t), tags: ["film", "music"] },
 ];
+// Chips that go by what the pictures show: picture-tags.json lists the posts (somebody looked at every picture). Their regex only serves posts the
+// page adds by itself after the build. Shared as mes.fm/art#phones and mes.fm/art#masks like every other chip.
+const PICTURE_CATEGORIES = [
+  { id: "phones", label: "Cell Phones", test: (t) => /cell ?phone|smart ?phone|\bphones?\b|cell ?toons/i.test(t) },
+  { id: "masks", label: "Masks", test: (t) => /\bmask|muzzle/i.test(t) },
+];
+const PICTURE_TAGS = JSON.parse(readFileSync(join(__dirname, "picture-tags.json"), "utf8"));
 const OTHER_CATEGORY = { id: "other", label: "Everything else" };
 function withCats(items, cats) {
   items.forEach((i) => {
@@ -72,12 +79,26 @@ const articleItems = ARTICLES.map((a, i) => ({
   meta: a.words >= 40 ? `${fmtDate(a.date)} · ${a.words.toLocaleString("en-US")} words` : fmtDate(a.date),
   sortKeys: { i, v: a.words, d: a.words },
 }));
-withCats(articleItems, CATEGORIES);
+withCats(articleItems, [...CATEGORIES, ...PICTURE_CATEGORIES]);
 // Runtime top-up (main_js/list-topup.js): after load the page asks the Hive API for the newest posts of @artgrafiken and puts any article newer than
 // this snapshot at the top (same markup, chips from CATEGORIES, a "New" badge, a "Check for new articles" button). checkCats() fails the build if the
 // browser would classify an article differently from withCats() above. The snapshot itself: `npm run update` (update-articles.mjs).
-const TOPUP_CATS = catSpec(CATEGORIES);
+const TOPUP_CATS = catSpec([...CATEGORIES, ...PICTURE_CATEGORIES]);
 checkCats(articleItems, TOPUP_CATS);
+for (const { id } of PICTURE_CATEGORIES) {
+  const listed = new Set(PICTURE_TAGS[id]);
+  ARTICLES.forEach((a, i) => {
+    const it = articleItems[i];
+    // up to lookedUntil the list decides, also against the title; newer posts keep what their title says
+    const on = listed.delete(a.permlink) || (a.date > PICTURE_TAGS.lookedUntil && it.cats.split(" ").includes(id));
+    const cats = it.cats.split(" ").filter((c) => c !== id && c !== "other");
+    if (on) cats.push(id);
+    it.cats = cats.join(" ") || "other";
+  });
+  if (listed.size) throw new Error(`picture-tags.json: ${id} names posts that are not in sections.mjs: ${[...listed].join(", ")}`);
+}
+const unseen = ARTICLES.filter((a) => a.date > PICTURE_TAGS.lookedUntil).length;
+if (unseen) console.log(`${unseen} posts are newer than picture-tags.json (lookedUntil ${PICTURE_TAGS.lookedUntil}): look at their pictures and add them.`);
 const TOPUP_HTML = topupScripts({
   section: "art", source: "hive", author: "artgrafiken", noun: "post", nouns: "posts", count: ARTICLES.length,
   known: ARTICLES.slice(0, 40).map((a) => a.permlink), cats: TOPUP_CATS,
@@ -94,7 +115,7 @@ const SECTIONS = [
       { href: "https://peakd.com/@artgrafiken/posts", title: "All posts on PeakD", icon: "&#128221;" },
       { href: "https://www.minds.com/artgrafiken/", title: "Allen Forrest on Minds", icon: "&#128279;" },
     ],
-    filter: [...CATEGORIES, OTHER_CATEGORY],
+    filter: [...CATEGORIES.slice(0, 4), ...PICTURE_CATEGORIES, ...CATEGORIES.slice(4), OTHER_CATEGORY],
     filterPlaceholder: `Search all ${ARTICLES.length} Allen Forrest posts (titles and text)…`,
     items: articleItems,
   },

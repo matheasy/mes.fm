@@ -16,6 +16,7 @@
 				<div class="sp-opts">
 					<label>Release <select id="bw-rel" class="tu-select sp-mini"><option value="time">Stop the needle</option><option value="auto">Automatic</option></select></label>
 					<label>Guide line <select id="bw-guide" class="tu-select sp-mini"><option value="full">Whole path</option><option value="half">First metres</option><option value="off">Off</option></select></label>
+					<label class="sp-chk bw-m" title="Fixed for the whole game, for every player"><input type="checkbox" id="bw-noline"> No path line all game (harder)</label>
 					<label>Hand <select id="bw-hand" class="tu-select sp-mini"><option value="1">Right</option><option value="-1">Left</option></select></label>
 					<label>Lane <select id="bw-oil" class="tu-select sp-mini"><option value="house">House oil</option><option value="long">Long oil (hooks less)</option><option value="dry">Dry (hooks more)</option></select></label>
 					<label id="bw-scorew">Scoring <select id="bw-score" class="tu-select sp-mini"><option value="std">Traditional</option><option value="now">Current-frame</option></select></label>
@@ -25,7 +26,7 @@
 			<div class="sp-view" id="bw-view">
 				<div class="sp-vbar">
 					<p class="sp-status" id="bw-status" role="status" aria-live="polite"></p>
-					<span class="sp-vbtns" id="bw-pbar" role="group" aria-label="Game"><button type="button" class="sp-vb sp-vb--main" id="bw-new" title="Start again (N)">↺ New game</button><select id="bw-cam" class="tu-select sp-mini" aria-label="Camera" title="Camera (C). Drag the picture to look around, wheel or pinch to zoom"><option value="auto">Follow the action</option><option value="player">Behind the line</option><option value="ball">On the ball</option><option value="pins">At the pins</option><option value="top">From above</option><option value="side">From the side</option></select><select id="bw-room" class="tu-select sp-mini" aria-label="Alley"><option value="classic">Classic alley</option><option value="cosmic">Cosmic bowling</option><option value="retro">Retro 60s</option></select><select id="bw-speed" class="tu-select sp-mini" aria-label="Speed"><option value="1">1× speed</option><option value="1.5">1.5× speed</option><option value="2.5">2.5× speed</option></select><button type="button" class="sp-vb" id="bw-snd" title="Sound (M)">🔊</button></span>
+					<span class="sp-vbtns" id="bw-pbar" role="group" aria-label="Game"><button type="button" class="sp-vb sp-vb--main" id="bw-new" title="Start again (N)">↺ New game</button><select id="bw-cam" class="tu-select sp-mini" aria-label="Camera" title="Camera (C). Drag the picture to look around, + and − or pinch to zoom"><option value="auto">Follow the action</option><option value="player">Behind the line</option><option value="ball">On the ball</option><option value="pins">At the pins</option><option value="top">From above</option><option value="side">From the side</option></select><select id="bw-room" class="tu-select sp-mini" aria-label="Alley"><option value="classic">Classic alley</option><option value="cosmic">Cosmic bowling</option><option value="retro">Retro 60s</option></select><select id="bw-speed" class="tu-select sp-mini" aria-label="Speed"><option value="1">1× speed</option><option value="1.5">1.5× speed</option><option value="2.5">2.5× speed</option></select><button type="button" class="sp-vb" id="bw-line" title="Show or hide the ball's path line (L)">〰 Path line</button><button type="button" class="sp-vb" id="bw-snd" title="Sound (M)">🔊</button></span>
 				</div>
 				<div class="bw-shw" id="bw-sheet" aria-label="Score"></div>
 				<div class="sp-stage" id="bw-stage">
@@ -50,7 +51,7 @@
 				</div>
 			</div>
 			<div class="tu-card bw-prac" id="bw-pr" hidden><div class="bw-prr" id="bw-prack"></div><div><p><b>Which pins should stand?</b> Tap a pin to take it away or put it back.</p><div class="sp-row"><button type="button" class="sp-vb" id="bw-pall">All pins</button><button type="button" class="sp-vb" id="bw-psplit">Random split</button></div></div></div>
-			<p class="tu-note">Keys: <kbd>←</kbd> <kbd>→</kbd> where to hit (with <kbd>Shift</kbd>: where to stand), <kbd>↑</kbd> <kbd>↓</kbd> speed, <kbd>Q</kbd> <kbd>E</kbd> hook, <kbd>Space</kbd> throw, <kbd>S</kbd> skip, <kbd>C</kbd> camera, <kbd>N</kbd> new game, <kbd>M</kbd> sound. You can also flick the ball up with a finger or the mouse; a curved flick makes it hook.</p>
+			<p class="tu-note">Keys: <kbd>←</kbd> <kbd>→</kbd> where to hit (with <kbd>Shift</kbd>: where to stand), <kbd>↑</kbd> <kbd>↓</kbd> speed, <kbd>Q</kbd> <kbd>E</kbd> hook, <kbd>Space</kbd> throw, <kbd>S</kbd> skip, <kbd>C</kbd> camera, <kbd>+</kbd> <kbd>-</kbd> zoom, <kbd>0</kbd> reset the view, <kbd>L</kbd> path line, <kbd>N</kbd> new game, <kbd>M</kbd> sound. You can also flick the ball up with a finger or the mouse; a curved flick makes it hook. Drag the picture to look around, pinch to zoom, or click the picture and turn the wheel.</p>
 		</section>
 
 		<section id="bw-p-calc" role="tabpanel" aria-label="Score calculator" hidden>

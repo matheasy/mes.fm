@@ -106,7 +106,7 @@ if (APPLY && todo) {
   }
   out = out.replace(/^(\/\/ Content for mes\.fm\/art .*?), fetched \d{4}-\d{2}-\d{2} from/m, `$1, fetched ${today} from`);
   writeFileSync(FILE, out, "utf8");
-  console.log(`Wrote ${FILE} (+${todo}). Now run: npm run build (and diff index.html).`);
+  console.log(`Wrote ${FILE} (+${todo}). Now look at the new pictures, add phones / masks to picture-tags.json (and raise lookedUntil), then: npm run build (and diff index.html).`);
 } else if (todo) {
   console.log("Dry run: pass --apply to write sections.mjs.");
 }

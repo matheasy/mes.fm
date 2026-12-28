@@ -362,6 +362,8 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	.sp .sp-ob {cursor:pointer;font-weight:700;font-size:14px;line-height:1.1;min-width:42px;min-height:42px;padding:0 10px;border-radius:11px;border:1px solid rgba(255,255,255,0.6);background:rgba(10,15,24,0.68);color:#fff;touch-action:manipulation;}
 	.sp .sp-ob:hover {background:rgba(10,15,24,0.88);}
 	.sp .sp-ob[aria-pressed="true"] {background:var(--obon);color:var(--obt);border-color:var(--obon);}
+	.sp .sp-zoom {position:absolute;right:10px;top:60px;z-index:4;display:flex;gap:4px;}
+	.sp .sp-zoom .sp-ob {min-width:40px;min-height:40px;padding:0;font-size:20px;}
 	.sp .sp-go {position:absolute;right:14px;bottom:14px;z-index:4;width:92px;height:92px;border-radius:50%;border:3px solid rgba(255,255,255,0.92);background:var(--acc);color:#fff;font-weight:800;font-size:16px;line-height:1.1;cursor:pointer;touch-action:none;box-shadow:0 4px 14px rgba(0,0,0,0.45);user-select:none;-webkit-user-select:none;}
 	.sp .sp-go:hover {filter:brightness(1.1);}
 	.sp .sp-go.is-on {transform:scale(0.94);background:#d9780a;}
@@ -467,6 +469,8 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#bw .bw-map .bw-pin circle {fill:#fffdf7;stroke:#e0343f;} #bw .bw-map .bw-pin text {fill:#3a1414;} #bw .bw-map .bw-pin.is-gone {opacity:0.2;}
 	#bw .bw-aim {position:absolute;bottom:0;top:2px;width:0;border-left:2px dashed #38d9a9;margin-left:0;pointer-events:none;}
 	#bw .bw-maphide {position:absolute;right:10px;top:142px;z-index:4;min-width:36px;min-height:32px;font-size:13px;} #bw .bw-mapshow {position:absolute;right:10px;top:10px;z-index:4;}
+	#bw #bw-line[aria-pressed="true"] {border-color:var(--acct);color:var(--acct);} #bw #bw-line[aria-pressed="false"] {text-decoration:line-through;}
+	#bw .sp-zoom {top:138px;right:52px;} #bw .sp-zoom.is-up {top:60px;right:10px;}
 	#bw .bw-left {position:absolute;left:10px;bottom:10px;z-index:4;display:flex;flex-direction:column;gap:3px;width:min(270px, 54%);background:rgba(10,12,18,0.66);border:1px solid rgba(255,255,255,0.35);border-radius:13px;padding:8px 10px;color:#fff;}
 	#bw .bw-left label {font-size:12.5px;font-weight:600;color:#fff;display:flex;justify-content:space-between;gap:6px;line-height:1.25;} #bw .bw-left label b {color:#ffe08a;font-weight:700;text-align:right;}
 	#bw .bw-left input[type="range"] {height:26px;--trk:rgba(255,255,255,0.4);} #bw .bw-left .sp-ob {min-height:36px;font-size:12.5px;margin-top:2px;}
@@ -478,10 +482,13 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#bw .sp-view.mes-pside .bw-sh {font-size:0.8em;}
 	@media (max-width: 700px) {
 		#bw .bw-enter {grid-template-columns:1fr;} #bw .bw-rk {max-width:230px;margin:0 auto;} #bw .bw-left {width:min(215px, 58%);padding:6px 8px;} #bw .bw-left input[type="range"] {height:24px;}
-		#bw .bw-les {grid-template-columns:104px 1fr;gap:0.4em 0.9em;} #bw .bw-map {width:104px;} #bw .bw-maphide {top:116px;} #bw .sp-hint {max-width:60%;} #bw .bw-prac {grid-template-columns:104px 1fr;}
+		#bw .bw-les {grid-template-columns:104px 1fr;gap:0.4em 0.9em;} #bw .bw-map {width:104px;} #bw .bw-maphide {top:116px;} #bw .sp-zoom {top:112px;} #bw .sp-hint {max-width:60%;} #bw .bw-prac {grid-template-columns:104px 1fr;}
 	}
-	@media (max-height: 480px) { #bw .bw-left {width:205px;gap:1px;padding:5px 8px;} #bw .bw-left input[type="range"] {height:21px;} #bw .bw-map {width:104px;} #bw .bw-maphide {top:116px;} #bw .bw-left .sp-ob {min-height:30px;} }
+	@media (max-height: 480px) { #bw .bw-left {width:205px;gap:1px;padding:5px 8px;} #bw .bw-left input[type="range"] {height:21px;} #bw .bw-map {width:104px;} #bw .bw-maphide {top:116px;} #bw .sp-zoom {top:112px;} #bw .bw-left .sp-ob {min-height:30px;} }
 	#bw .sp-view.mes-pmini .bw-left {left:38px;}
+	/* phones: "Reset view" keeps clear of the ball panel */
+	@media (max-width: 700px) and (min-height: 481px) { #bw .bw-camreset {left:auto;right:10px;top:158px;bottom:auto;transform:none;} #bw .bw-camreset.is-up {top:106px;} }
+	@media (max-height: 480px) { #bw .bw-camreset {left:auto;right:122px;transform:none;} }
 
 
 	@media print {
@@ -843,6 +850,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<div class="sp-opts">
 					<label>Release <select id="bw-rel" class="tu-select sp-mini"><option value="time">Stop the needle</option><option value="auto">Automatic</option></select></label>
 					<label>Guide line <select id="bw-guide" class="tu-select sp-mini"><option value="full">Whole path</option><option value="half">First metres</option><option value="off">Off</option></select></label>
+					<label class="sp-chk bw-m" title="Fixed for the whole game, for every player"><input type="checkbox" id="bw-noline"> No path line all game (harder)</label>
 					<label>Hand <select id="bw-hand" class="tu-select sp-mini"><option value="1">Right</option><option value="-1">Left</option></select></label>
 					<label>Lane <select id="bw-oil" class="tu-select sp-mini"><option value="house">House oil</option><option value="long">Long oil (hooks less)</option><option value="dry">Dry (hooks more)</option></select></label>
 					<label id="bw-scorew">Scoring <select id="bw-score" class="tu-select sp-mini"><option value="std">Traditional</option><option value="now">Current-frame</option></select></label>
@@ -852,7 +860,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<div class="sp-view" id="bw-view">
 				<div class="sp-vbar">
 					<p class="sp-status" id="bw-status" role="status" aria-live="polite"></p>
-					<span class="sp-vbtns" id="bw-pbar" role="group" aria-label="Game"><button type="button" class="sp-vb sp-vb--main" id="bw-new" title="Start again (N)">↺ New game</button><select id="bw-cam" class="tu-select sp-mini" aria-label="Camera" title="Camera (C). Drag the picture to look around, wheel or pinch to zoom"><option value="auto">Follow the action</option><option value="player">Behind the line</option><option value="ball">On the ball</option><option value="pins">At the pins</option><option value="top">From above</option><option value="side">From the side</option></select><select id="bw-room" class="tu-select sp-mini" aria-label="Alley"><option value="classic">Classic alley</option><option value="cosmic">Cosmic bowling</option><option value="retro">Retro 60s</option></select><select id="bw-speed" class="tu-select sp-mini" aria-label="Speed"><option value="1">1× speed</option><option value="1.5">1.5× speed</option><option value="2.5">2.5× speed</option></select><button type="button" class="sp-vb" id="bw-snd" title="Sound (M)">🔊</button></span>
+					<span class="sp-vbtns" id="bw-pbar" role="group" aria-label="Game"><button type="button" class="sp-vb sp-vb--main" id="bw-new" title="Start again (N)">↺ New game</button><select id="bw-cam" class="tu-select sp-mini" aria-label="Camera" title="Camera (C). Drag the picture to look around, + and − or pinch to zoom"><option value="auto">Follow the action</option><option value="player">Behind the line</option><option value="ball">On the ball</option><option value="pins">At the pins</option><option value="top">From above</option><option value="side">From the side</option></select><select id="bw-room" class="tu-select sp-mini" aria-label="Alley"><option value="classic">Classic alley</option><option value="cosmic">Cosmic bowling</option><option value="retro">Retro 60s</option></select><select id="bw-speed" class="tu-select sp-mini" aria-label="Speed"><option value="1">1× speed</option><option value="1.5">1.5× speed</option><option value="2.5">2.5× speed</option></select><button type="button" class="sp-vb" id="bw-line" title="Show or hide the ball's path line (L)">〰 Path line</button><button type="button" class="sp-vb" id="bw-snd" title="Sound (M)">🔊</button></span>
 				</div>
 				<div class="bw-shw" id="bw-sheet" aria-label="Score"></div>
 				<div class="sp-stage" id="bw-stage">
@@ -877,7 +885,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				</div>
 			</div>
 			<div class="tu-card bw-prac" id="bw-pr" hidden><div class="bw-prr" id="bw-prack"></div><div><p><b>Which pins should stand?</b> Tap a pin to take it away or put it back.</p><div class="sp-row"><button type="button" class="sp-vb" id="bw-pall">All pins</button><button type="button" class="sp-vb" id="bw-psplit">Random split</button></div></div></div>
-			<p class="tu-note">Keys: <kbd>←</kbd> <kbd>→</kbd> where to hit (with <kbd>Shift</kbd>: where to stand), <kbd>↑</kbd> <kbd>↓</kbd> speed, <kbd>Q</kbd> <kbd>E</kbd> hook, <kbd>Space</kbd> throw, <kbd>S</kbd> skip, <kbd>C</kbd> camera, <kbd>N</kbd> new game, <kbd>M</kbd> sound. You can also flick the ball up with a finger or the mouse; a curved flick makes it hook.</p>
+			<p class="tu-note">Keys: <kbd>←</kbd> <kbd>→</kbd> where to hit (with <kbd>Shift</kbd>: where to stand), <kbd>↑</kbd> <kbd>↓</kbd> speed, <kbd>Q</kbd> <kbd>E</kbd> hook, <kbd>Space</kbd> throw, <kbd>S</kbd> skip, <kbd>C</kbd> camera, <kbd>+</kbd> <kbd>-</kbd> zoom, <kbd>0</kbd> reset the view, <kbd>L</kbd> path line, <kbd>N</kbd> new game, <kbd>M</kbd> sound. You can also flick the ball up with a finger or the mouse; a curved flick makes it hook. Drag the picture to look around, pinch to zoom, or click the picture and turn the wheel.</p>
 		</section>
 
 		<section id="bw-p-calc" role="tabpanel" aria-label="Score calculator" hidden>
@@ -1027,7 +1035,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/hive-store.js?v=5" defer></script><script src="/main_js/sport3d.js?v=1" defer></script><script src="/main_js/score-share.js?v=1" defer></script><script src="/bowling/js/bowling.js?v=1" defer></script>
+	<script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/hive-store.js?v=5" defer></script><script src="/main_js/sport3d.js?v=2" defer></script><script src="/main_js/score-share.js?v=1" defer></script><script src="/bowling/js/bowling.js?v=2" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

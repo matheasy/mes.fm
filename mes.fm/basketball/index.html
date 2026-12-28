@@ -362,6 +362,8 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	.sp .sp-ob {cursor:pointer;font-weight:700;font-size:14px;line-height:1.1;min-width:42px;min-height:42px;padding:0 10px;border-radius:11px;border:1px solid rgba(255,255,255,0.6);background:rgba(10,15,24,0.68);color:#fff;touch-action:manipulation;}
 	.sp .sp-ob:hover {background:rgba(10,15,24,0.88);}
 	.sp .sp-ob[aria-pressed="true"] {background:var(--obon);color:var(--obt);border-color:var(--obon);}
+	.sp .sp-zoom {position:absolute;right:10px;top:60px;z-index:4;display:flex;gap:4px;}
+	.sp .sp-zoom .sp-ob {min-width:40px;min-height:40px;padding:0;font-size:20px;}
 	.sp .sp-go {position:absolute;right:14px;bottom:14px;z-index:4;width:92px;height:92px;border-radius:50%;border:3px solid rgba(255,255,255,0.92);background:var(--acc);color:#fff;font-weight:800;font-size:16px;line-height:1.1;cursor:pointer;touch-action:none;box-shadow:0 4px 14px rgba(0,0,0,0.45);user-select:none;-webkit-user-select:none;}
 	.sp .sp-go:hover {filter:brightness(1.1);}
 	.sp .sp-go.is-on {transform:scale(0.94);background:#d9780a;}
@@ -418,6 +420,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#bk #bk-mt0 {left:calc(50% - 130px);}
 	#bk .is-two #bk-mt0 {left:14px;}
 	#bk #bk-mt1 {right:14px;}
+	#bk .sp-zoom {top:78px;}
 	#bk .bk-aimb {position:absolute;left:14px;bottom:14px;display:flex;gap:8px;z-index:4;}
 	#bk .bk-aimb .sp-ob {min-width:54px;min-height:54px;font-size:20px;}
 	#bk .bk-lob {list-style:none;margin:0;padding:0;}
@@ -816,11 +819,11 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<div class="bk-mt" id="bk-mt0" hidden aria-hidden="true"><i></i><b></b></div><div class="bk-mt" id="bk-mt1" hidden aria-hidden="true"><i></i><b></b></div>
 					<div class="bk-aimb" id="bk-aimb" hidden><button type="button" class="sp-ob" data-d="-1" aria-label="Aim left">◀</button><button type="button" class="sp-ob" data-d="1" aria-label="Aim right">▶</button></div>
 					<button type="button" class="sp-go" id="bk-go" hidden>Hold and let go</button>
-					<button type="button" class="sp-ob" id="bk-camreset" style="position:absolute;right:10px;top:78px;z-index:4" hidden>🎥 Reset view</button>
+					<button type="button" class="sp-ob" id="bk-camreset" style="position:absolute;right:10px;top:124px;z-index:4" hidden>🎥 Reset view</button>
 					<div class="sp-banner" id="bk-banner" hidden></div>
 				</div>
 			</div>
-			<p class="tu-note"><b>Swipe or flick up</b> on the picture to throw: faster goes further, sideways goes sideways. With keys: hold <kbd>Space</kbd> and let go in the green, <kbd>←</kbd> <kbd>→</kbd> to aim. Two players here: left <kbd>A</kbd> <kbd>D</kbd> and hold <kbd>W</kbd>, right <kbd>←</kbd> <kbd>→</kbd> and hold <kbd>↑</kbd>, or each swipes on their own half. <kbd>N</kbd> new game, <kbd>C</kbd> camera, <kbd>M</kbd> sound.</p>
+			<p class="tu-note"><b>Swipe or flick up</b> on the picture to throw: faster goes further, sideways goes sideways. With keys: hold <kbd>Space</kbd> and let go in the green, <kbd>←</kbd> <kbd>→</kbd> to aim. Two players here: left <kbd>A</kbd> <kbd>D</kbd> and hold <kbd>W</kbd>, right <kbd>←</kbd> <kbd>→</kbd> and hold <kbd>↑</kbd>, or each swipes on their own half. <kbd>N</kbd> new game, <kbd>C</kbd> camera, <kbd>+</kbd> <kbd>-</kbd> zoom, <kbd>M</kbd> sound.</p>
 		</section>
 
 		<section id="bk-p-online" role="tabpanel" aria-label="Play online" hidden>
@@ -950,7 +953,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/hive-store.js?v=5" defer></script><script src="/main_js/sport3d.js?v=1" defer></script><script src="/main_js/score-share.js?v=1" defer></script><script src="/basketball/js/basketball.js?v=1" defer></script>
+	<script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/hive-store.js?v=5" defer></script><script src="/main_js/sport3d.js?v=2" defer></script><script src="/main_js/score-share.js?v=1" defer></script><script src="/basketball/js/basketball.js?v=2" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

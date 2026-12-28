@@ -22,6 +22,7 @@
 	#bk #bk-mt0 {left:calc(50% - 130px);}
 	#bk .is-two #bk-mt0 {left:14px;}
 	#bk #bk-mt1 {right:14px;}
+	#bk .sp-zoom {top:78px;}
 	#bk .bk-aimb {position:absolute;left:14px;bottom:14px;display:flex;gap:8px;z-index:4;}
 	#bk .bk-aimb .sp-ob {min-width:54px;min-height:54px;font-size:20px;}
 	#bk .bk-lob {list-style:none;margin:0;padding:0;}

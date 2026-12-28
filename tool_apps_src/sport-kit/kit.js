@@ -6,6 +6,7 @@
      K.sound.tone / noise     synthesised sounds, silent when S.snd is false;  K.soundButton(name)
      K.keys(fn(e, key))       key presses while the game is on screen and nobody is typing
      K.panel(onChange)        Fill window + Full screen (panel-view.js) on cu-view / cu-pbar / cu-stage
+     K.zoom(fn() -> stage)    + and - buttons on the picture (.sp-zoom; each page says where in its app.css) and the keys + -
      K.banner(html, [{t, fn, main}]) / K.hideBanner()
      K.share(o)               main_js/score-share.js;  K.hiveBackup(el, app, get, put) = save / load settings on Hive */
 (function () {
@@ -71,6 +72,12 @@
 		K.panel = function (onChange) {
 			function add() { window.MESPanel.add($("view"), { bar: $("pbar"), stage: $("stage"), onChange: function () { setTimeout(onChange, 30); } }); }
 			if (window.MESPanel) add(); else window.addEventListener("load", function () { if (window.MESPanel) add(); });
+		};
+		K.zoom = function (get) {
+			var w = document.createElement("div"); w.className = "sp-zoom"; w.id = p + "-zoom"; w.setAttribute("role", "group"); w.setAttribute("aria-label", "Zoom");
+			function go(k) { var s = get(); if (s) s.zoom(k); }
+			[["−", "Zoom out (-)", 1.25], ["+", "Zoom in (+)", 0.8]].forEach(function (x) { var b = document.createElement("button"); b.type = "button"; b.className = "sp-ob"; b.textContent = x[0]; b.title = x[1]; b.setAttribute("aria-label", x[1].slice(0, -4)); b.addEventListener("click", function () { go(x[2]); }); w.appendChild(b); });
+			$("stage").appendChild(w); K.keys(function (e, k) { if (k === "+" || k === "=") go(0.8); else if (k === "-" || k === "_") go(1.25); }); return w;
 		};
 		K.banner = function (html, btns) {
 			var b = $("banner"); b.innerHTML = '<div class="sp-bin">' + html + (btns && btns.length ? '<div class="sp-bbtns"></div>' : "") + "</div>"; b.hidden = false; b.classList.toggle("is-plain", !(btns && btns.length));

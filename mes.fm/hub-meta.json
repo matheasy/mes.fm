@@ -93,7 +93,7 @@
 },
 "/basketball":{
 "added":"2026-12-26",
-"updated":"2026-12-26",
+"updated":"2026-12-27",
 "type":"Game"
 },
 "/bending-stress-calculator":{
@@ -158,7 +158,7 @@
 },
 "/bowling":{
 "added":"2026-12-26",
-"updated":"2026-12-26",
+"updated":"2026-12-27",
 "type":"Game"
 },
 "/brick-builder":{
@@ -303,7 +303,7 @@
 },
 "/curling":{
 "added":"2026-12-26",
-"updated":"2026-12-26",
+"updated":"2026-12-27",
 "type":"Game"
 },
 "/cwa-calculator":{
