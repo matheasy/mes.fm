@@ -1,0 +1,758 @@
+<!DOCTYPE html>    <html lang="en">
+<!-- MES HF32 Simulator -- mes.fm/hf32-simulator -->
+<!-- Added by HTTrack --><meta http-equiv="content-type" content="text/html;charset=UTF-8" /><!-- /Added by HTTrack -->
+<head>                    <link rel="icon" href="/crypto-explorer/img/logo.png?v=2" type="image/png" /><link rel="canonical" href="https://mes.fm/hf32-simulator" />                    <title>MES HF32 Simulator | Math Easy Solutions</title><meta name="robots" content="noindex, nofollow"><script>document.documentElement.setAttribute("data-no-rating","")</script><!-- HUB-THEATRE-HEAD --><link rel="stylesheet" href="/main_js/hub-theatre.css?v=1"><script>try{var m=localStorage.getItem("pageMode")||"wide",c=document.documentElement.classList;if(m==="theatre")c.add("page-theatre");if(m!=="std")c.add("page-wide")}catch(e){}</script><!-- /HUB-THEATRE-HEAD -->
+        <meta name="viewport" content="width=device-width, initial-scale=1">	<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" integrity="sha384-BVYiiSIFeK1dGmJRAkycuHAHRg32OmUcww7on3RYdg4Va+PmSTsz/K68vbdEjh4u" crossorigin="anonymous">
+        <style>html, body, div, span, applet, object, iframe, h1, h2, h3, h4, h5, h6, p, blockquote, pre, a, abbr, acronym, address, big, cite, code,del, dfn, em, img,
+ins, kbd, q, s, samp, small, strike, strong, sub, tt, var, u, i, center, dl, dt, dd, ol, ul, li, fieldset, form, label, legend, table, caption, tbody,
+tfoot, thead, tr, th, td, article, aside, canvas, details, embed, figure, figcaption, footer, header, hgroup, menu, nav, output, ruby, section, summary,
+time, mark, audio, video {margin:0;padding:0;border:0;font-size:100%;font-family:Helvetica,Arial,Optima,Sans Pro;vertical-align:baseline;color:#333333;}
+sup {margin:0;padding:0;border:0;font-size:100%;font-family:Helvetica,Arial,Optima,Sans Pro;vertical-align:super;color:black;}
+b {margin:0;padding:0;border:0;font-size:100%;font-family:Helvetica,Arial,Optima,Sans Pro;vertical-align:baseline;}
+/* HTML5 display-role reset for older browsers */
+article, aside, details, figcaption, figure, footer, header, hgroup, menu, nav, section {display:block;}
+body {background-color:#e2e2e2;line-height:1;}
+ol, ul {list-style:none;}
+blockquote, q {quotes:none;}
+blockquote:before, blockquote:after,
+q:before, q:after {content:'';content:none;}
+table {border-collapse:collapse;border-spacing:0;}
+a {text-decoration:none;}
+sub {vertical-align:sub;}        .warning-message {font-size:1em;text-align:center;padding:0.5em;background-color:#1f6fc4;color:white;}
+        .button {color:#1f6fc4;border:0.125em solid#1f6fc4;margin:0.7em 0;padding:0.5em 0.2em;text-align:center;-moz-user-select:none; -webkit-user-select:none; -ms-user-select:none; user-select:none; cursor:pointer;}
+        .button--subscribe {line-height:1.2;}
+        .button--share-calc {display: inline-block;padding-left: 1em;padding-right: 1em;margin-top: 0.5em;margin-bottom: 0.5em;}
+        .italic {font-style:italic;}
+        .bold {font-weight:700;}
+        .list {list-style-type:disc;}
+        .list__indent {line-height:1.2;margin-left:2em;margin-top:0.4em;margin-bottom:0.2em;font-size: 0.95em;}
+        .time {font-style:italic;font-weight:100;color:#939393;}
+        .small-text {font-size:0.9em;}
+        .big-text {font-size:1.1em;}
+        .link {color:#1f6fc4; font-weight:700;}
+        .link--dark {color: blue; font-weight: 700;}
+        .link--dark:hover {text-decoration: underline;}
+        .basic-table {margin:1em auto;}
+        .basic-table td, .basic-table th {border: 1px solid black; padding:0.5em 1em; text-align: center;}
+        .basic-table th {background-color: #ededed}
+        .basic-table--full {width:100%;}
+        .sponsored-ad {text-align:right;display:block;font-size:0.7em;margin-bottom:0.3em;font-style:italic;}
+        .box-border {border:0.1em solid#1f6fc4; padding:1em;margin-bottom: 1.2em;}
+        .selected {background-color:#1f6fc4;color:white;}
+        .right-arrow {font-size:2em;vertical-align:middle;margin:0 0.2em;display:inline-block;color:#1f6fc4;}
+        .share-calc-url {border: 2px solid black;font-size:0.9em;display:inline-block;width:15.5em;padding:0.45em 0.8em;font-weight:700;vertical-align:middle;color:#1f6fc4;background-color:#fdc010;}
+        .share-calc-url-container {margin-bottom: 0.5em;display: inline-block;}
+        .scissors-icon {vertical-align:middle;cursor: pointer;}
+        .hide {display:none;}
+        .crypto-container {background-color: #257bb6; padding: 10px; border-radius: 5px;}
+        .crypto-text {color: white; line-height: 1.4; padding: 5px;}.header2 {font-size:1.1em; margin-top:1.3em;margin-bottom:0.5em;}
+.header3 {font-size:1.0em; margin-top:1.0em;margin-bottom:0.3em;}
+.sentence {margin-top:0.5em; margin-bottom:0.5em;line-height:1.5}
+.sentence--indent {margin-left:1.5em;}
+
+.shadow {box-shadow:0.2em 0.2em 0.5em #999999;}
+.link:hover {color:#17559a;text-decoration:underline; cursor:pointer;}
+
+.outer-container {width:68.25em;margin:0 auto;}
+.inner-container {padding:1em 2em 1em 2em;overflow:hidden;background-color:white;box-shadow:0 0 1em #BBBBBB;}
+.header {position:relative;margin-bottom: 0.7em;}
+.logo-image-container {display:table-cell;}
+.logo {display:block;}
+.logo-text-container {display:table-cell;vertical-align:middle;padding-left:1.5em;}
+.calculator-title-link {display: block;}
+.calculator-title {margin-bottom:0.3em;font-size:1.8em;}
+.tag-line {font-size:1.2em;}
+
+.social-container {position:absolute;right:0;top:0;}
+.social-container--bottom {position:absolute;right:0;bottom:0;}
+.social {display: table-cell;}
+.social__text {display:table-cell;font-size:1.2em;vertical-align:middle;padding-right:0.6em;font-style:italic;color:#1f6fc4;}.social__logo {float:left;}
+.social__logo:not(:last-child) {margin-right:0.5em;}
+.social__link {height:2em;width:2em;display:block;}
+.social__fb {background: url(https://mes.fm/main_img/social-sprites.png) 0 0;}
+.social__gplus {background: url(https://mes.fm/main_img/social-sprites.png) -2em 0;}
+.social__insta {background: url(https://mes.fm/main_img/social-sprites.png) -4em 0;}
+.social__pin {background: url(https://mes.fm/main_img/social-sprites.png) -6em 0;}
+.social__twitter {background: url(https://mes.fm/main_img/social-sprites.png) -8em 0;}
+.social__yt {background: url(https://mes.fm/main_img/social-sprites.png) -10em 0;}
+.social__patreon {background: url(https://mes.fm/main_img/social-sprites.png) -12em 0;}
+.social__steemit {background: url(https://mes.fm/main_img/social-sprites.png) -14em 0;}
+.social__hive {background: url(https://mes.fm/main_img/social-sprites.png) -16em 0;}
+.social__telegram {background: url(https://mes.fm/main_img/social-sprites.png) -18em 0;}
+
+.info-bar-container {display: table-cell;}
+.info-bar {display:inline-block;margin-left:-2em;padding-left:1.1em;overflow:hidden;}
+.info-bar__item {float:left;}
+.info-bar__item__text {display:block;text-align:center;padding:0.7em 1em 0.7em 1em;font-size:0.9em;color:white}
+.info-bar__logo-container {display: table-cell;vertical-align: middle;}
+.info-bar__logo {display: block; margin-left: 0.8em;}
+
+.outer-page-content {width:45.5em;display:inline-block;}
+.page-content {padding:1.2em 2.25em 0 0;}
+.color-box {width:1.2em;height:1.2em;display:inline-block;margin-right:0.5em;}
+.page-title {display:inline-block;font-size:1.5em;font-weight:400;margin-bottom:0.3em;}
+.page-description {line-height:1.3;}
+#main-content {margin:1.5em 0;position:relative;}
+
+.side-bar {width:18.75em;float:right;}
+.navbar-container {margin:2.1em 0.8em;}
+.navbar {margin-bottom:-1em;}
+.button--navbar {padding:0.7em 0.2em;font-size:1.2em;margin-bottom:0;color:#1f6fc4;border:0.125em solid#1f6fc4;}
+
+.navbar__item:hover {cursor:pointer;}
+.navbar__link  {display:block;color:white;padding:0.7em 1em 0.7em 1.4em;}
+.navbar__link--first {padding-top:0.8em;}
+.navbar__dropdown-item {color:#222222;}
+.navbar__dropdown-item:hover {text-decoration:underline;}
+.dropdown-symbol {margin-left:1em;color:white;}
+
+.latest-article {margin-top:1em;padding:0.5em;text-align:center;box-shadow:0 0 1em #BBBBBB;}
+.latest-article__tag:first-child {margin-bottom:0.5em;line-height:normal;}
+.latest-article__title:last-child {text-align:left;font-weight:700;}
+.latest-article__logo {vertical-align:bottom;margin-bottom:0.5em;}
+
+.footer {padding:2em;}
+.footer__item-container {display:table;width:100%;margin-bottom:1.6em;}
+.footer__item {display:table-cell;}
+.footer__item--extra-padding {padding-left:2.5em;}
+.footer__text {color:white;line-height:1.5;}
+.footer__text--title {display:inline-block;margin-bottom:1.6em;font-size:1.3em;font-style:italic;}
+.footer__text--extra-info {float:right;}
+.footer__text:not(.footer__text--copyright):hover {text-decoration:underline; cursor:pointer;}
+.footer__text--black {color:#000;}
+.footer__separator {color:white;}
+#copyright-year {color:white;}
+
+.active-tab {background-color:#fdc010;color: #222222;}
+.navbar__link:hover:not(.navbar__dropdown-item):not(.active-tab),.info-bar__item__text:hover:not(.active-tab) {background-color:#17559a;}
+        .info-bar,.color-box,.navbar,.footer {background-color:#1f6fc4;}
+        .dropdown-symbol--dark {color:#1f6fc4;}
+        .button--active {background-color:#1f6fc4;color:white;}
+        .navbar__dropdown-container {color: #222222;background-color:#fdc010;}
+        .header2--top {margin-top: 0.5em;}
+        .basic-table td, .basic-table th {border: 1px solid black; padding:0.3em 0.5em; text-align: center;}
+        /* RESPONSIVE-FIX-INSERTED */
+@media (max-width: 768px) {
+  .outer-container { width: 100% !important; margin: 0 !important; }
+  .outer-page-content { width: 100% !important; display: block !important; }
+  .side-bar { width: 100% !important; float: none !important; }
+  .page-box { width: auto !important; display: block !important; margin: 0 auto 0.5em auto !important; }
+  img { max-width: 100% !important; height: auto !important; }
+  table { max-width: 100% !important; }
+
+  #info-bar > .info-bar__item:has(a[href$="index.html"]),
+  #info-bar > .info-bar__item:has(a[href*="donate"]),
+  #info-bar > .info-bar__item:has(a[href*="substack.com"]),
+  #info-bar > .info-bar__item:has(a[href*="mes.fm/links"]) { display: none !important; }
+}
+
+.inner-container { position: relative !important; }
+.header .social-container { display: none !important; }
+.side-bar { width: auto !important; float: none !important; }
+.navbar-container { margin: 0 !important; box-shadow: none !important; }
+.navbar__item--social { display: list-item; padding: 1em 1.6em 1em 1.4em; border-bottom: 1px solid rgba(255,255,255,0.25); }
+.navbar__item--social .social-container--navbar { position: static !important; display: flex; flex-wrap: wrap; align-items: center; gap: 0.6em; }
+.navbar__item--social .social__text { color: white; margin: 0; }
+.navbar__item--social .social { display: flex; flex-wrap: wrap; gap: 0.5em; margin: 0; padding: 0; }
+.navbar__item--social .info-bar__logo-container { display: block; margin-top: 0.4em; }
+#navbar-button {
+  position: absolute !important; top: 16px !important; right: 16px !important; z-index: 20;
+  width: 44px; height: 44px; padding: 0; margin: 0 !important;
+  background: transparent !important; border: none !important;
+  font-size: 0;
+}
+
+@media (max-width: 768px) {
+  .header { padding-right: 4em !important; box-sizing: border-box; }
+}
+#navbar-button::before {
+  content: ""; display: block; margin: 0 auto;
+  width: 26px; height: 4px; background: currentColor; border-radius: 1px;
+  box-shadow: 0 7px 0 currentColor, 0 -7px 0 currentColor;
+}
+#navbar { display: none; }
+#navbar.hide {
+  display: block !important; box-sizing: border-box;
+  position: absolute; top: 76px; right: 16px; z-index: 19;
+  width: 16em; max-width: 90vw; max-height: 75vh; overflow-y: auto;
+  scrollbar-gutter: stable;
+  box-shadow: 0 0.25em 1em rgba(0,0,0,0.3);
+  border-radius: 0.25em;
+}
+
+#navbar.hide { display: flex !important; flex-direction: column; }
+.navbar__item--social { order: 999; }
+.navbar__item--social .info-bar__logo-container { display: block !important; }
+
+.outer-container { width: auto !important; max-width: 50em; margin: 0 auto !important; }
+.outer-page-content { width: 100% !important; display: block !important; }
+.page-content { padding-right: 0 !important; }
+
+</style>	<style>
+	.hide {display:none;}
+	a,a:hover {text-decoration: none !important;color:white;}
+	a.active-tab:hover {color:#222222;}
+	.navbar {border:none;}
+
+	/* the tool itself (scoped to #main-content) */
+	/* shared widget kit for the calculator tool pages (build_tool_apps.py prepends this to each app's own CSS) */
+	.tu {margin:1em 0;--accent:#1f6fc4;--accent-dark:#17559a;--tint:#e6f1fc;}
+	.tu *, .tu *::before, .tu *::after {box-sizing:border-box;}
+	.tu a {color:var(--accent);text-decoration:underline !important;}
+	.tu a:hover {color:var(--accent-dark);}
+	.tu button, .tu input, .tu select {font:inherit;}
+	.tu h2 {font-size:1.05em;color:#1e2733;margin:1.4em 0 0.6em;padding-bottom:0.3em;border-bottom:2px solid #e6f1fc;}
+	.tu h3 {font-size:0.98em;color:#1e2733;margin:1em 0 0.4em;}
+	.tu p {line-height:1.5;margin:0.5em 0;}
+	.tu-card {background:#fff;border:1px solid #dfe4ea;border-radius:0.55em;padding:1em 1.1em;}
+	.tu-card--tint {background:#e6f1fc;border-color:#e6f1fc;}
+	.tu-row {display:flex;flex-wrap:wrap;gap:0.9em 1.1em;align-items:flex-end;}
+	.tu-field {display:flex;flex-direction:column;gap:0.3em;flex:1 1 11em;min-width:0;}
+	.tu-field--sm {flex:0 1 8em;}
+	.tu-field > label, .tu-label {font-size:0.75em;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:#667;}
+	.tu-input, .tu-select {width:100%;font-size:1.05em;padding:0.55em 0.65em;border:1px solid #b9c1cc;border-radius:0.4em;background:#fff;color:#222;}
+	.tu-input:focus, .tu-select:focus {outline:none;border-color:var(--accent);box-shadow:0 0 0 2px #e6f1fc;}
+	.tu-input--big {font-size:1.35em;padding:0.55em 0.7em;}
+	.tu-suffix {position:relative;}
+	.tu-suffix .tu-input {padding-right:3.2em;}
+	.tu-suffix span {position:absolute;right:0.7em;top:50%;transform:translateY(-50%);font-size:0.85em;color:#667085;pointer-events:none;}
+	.tu-btn {cursor:pointer;padding:0.5em 0.95em;border-radius:0.35em;border:0.125em solid var(--accent);background:#fff;color:var(--accent);font-size:0.9em;line-height:1.1;}
+	.tu-btn:hover {background:var(--accent);color:#fff;}
+	.tu-btn--primary {background:var(--accent);color:#fff;}
+	.tu a.tu-btn--primary, .tu a.tu-btn--primary:hover {color:#fff;}   /* a link styled as the main button: ".tu a" made it accent on accent */
+	body.dark-mode .tu a.tu-btn--primary, body.dark-mode .tu a.tu-btn--primary:hover {color:#0b1416;}
+	.tu-btn--primary:hover {background:var(--accent-dark);border-color:var(--accent-dark);}
+	.tu-btn--ghost {border-color:#c3c9d2;color:#555;}
+	.tu-btn--ghost:hover {background:#eef1f5;color:#222;border-color:#c3c9d2;}
+	.tu-seg {display:inline-flex;border:1px solid #b9c1cc;border-radius:0.4em;overflow:hidden;background:#fff;}
+	.tu-seg button {cursor:pointer;border:0;background:transparent;padding:0.55em 0.9em;color:#555;font-size:0.95em;border-right:1px solid #dfe4ea;}
+	.tu-seg button:last-child {border-right:0;}
+	.tu-seg button:hover {background:#f4f6f9;}
+	.tu-seg button[aria-pressed="true"] {background:var(--accent);color:#fff;}
+	.tu-chips {display:flex;flex-wrap:wrap;gap:0.4em;margin:0.6em 0 0;}
+	.tu-chip {cursor:pointer;font-size:0.82em;padding:0.35em 0.8em;border-radius:1.2em;border:1px solid #c3c9d2;background:#fff;color:#555;}
+	.tu-chip:hover {border-color:var(--accent);color:var(--accent);}
+	.tu-chip[aria-pressed="true"] {background:var(--accent);border-color:var(--accent);color:#fff;}
+	.tu-stats {display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:0.8em;margin:1em 0;}
+	.tu-stat {background:#fff;border:1px solid #dfe4ea;border-radius:0.55em;padding:0.8em 1em;}
+	.tu-stat--hero {background:#e6f1fc;border-color:#e6f1fc;}
+	.tu-stat__label {font-size:0.72em;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#667;}
+	.tu-stat__value {font-size:1.7em;font-weight:700;color:#1e2733;line-height:1.2;margin:0.15em 0;word-break:break-word;}
+	.tu-stat__sub {font-size:0.85em;color:#555d6b;line-height:1.35;}
+	.tu-pos {color:#1f7a3d !important;}
+	.tu-neg {color:#b3261e !important;}
+	.tu-table-wrap {overflow-x:auto;}
+	.tu-table {width:100%;border-collapse:collapse;font-size:0.95em;}
+	.tu-table th, .tu-table td {text-align:right;padding:0.5em 0.7em;border-bottom:1px solid #e3e7ec;color:#333;white-space:nowrap;}
+	.tu-table th:first-child, .tu-table td:first-child {text-align:left;}
+	.tu-table th {font-size:0.75em;text-transform:uppercase;letter-spacing:0.03em;color:#6a7280;background:#fff;}
+	.tu-table tr.is-active td {background:#e6f1fc;font-weight:700;}
+	.tu-note {font-size:0.85em;color:#6a7280;line-height:1.45;}
+	.tu-toast {position:fixed;left:50%;bottom:2em;transform:translateX(-50%) translateY(0.5em);background:#1e2733;color:#fff;padding:0.6em 1.1em;border-radius:2em;font-size:0.9em;box-shadow:0 0.4em 1.2em rgba(0,0,0,0.25);opacity:0;pointer-events:none;transition:opacity 0.15s, transform 0.15s;z-index:60;}
+	.tu-toast--show {opacity:1;transform:translateX(-50%) translateY(0);}
+	.tu-seo {margin-top:2em;border-top:1px solid #e3e3e3;padding-top:1.2em;}
+	/* SEO-HEADINGS: headlines and questions stand out from the body text (also added to built pages by add_seo_heading_style.py) */
+	body .tu-seo {font-size:1.04em;line-height:1.65;}
+	body .tu-seo h2 {font-size:1.45em;font-weight:800;line-height:1.25;margin:0 0 0.6em;color:#1e2733;border-bottom:0;padding-bottom:0;}
+	body .tu-seo h3 {font-size:1.2em;font-weight:800;line-height:1.3;margin:1.6em 0 0.5em;padding:0.15em 0 0.15em 0.65em;border-left:5px solid var(--accent,#4a6fa5);color:#1e2733;}
+	body .tu-seo h4, body .tu-seo dt {font-size:1.08em;font-weight:700;font-style:normal;line-height:1.35;margin:1.3em 0 0.3em;color:#1e2733;}
+	body .tu-seo dd {margin:0 0 0.6em;} body .tu-seo p, body .tu-seo li, body .tu-seo dd {line-height:1.65;}
+	body.dark-mode .tu-seo h2, body.dark-mode .tu-seo h3, body.dark-mode .tu-seo h4, body.dark-mode .tu-seo dt {color:#f2f2f2;}
+	.tu sup, .tu sub {font-size:0.72em !important;line-height:0;vertical-align:baseline;position:relative;} .tu sup {top:-0.5em;} .tu sub {top:0.3em;}
+	.tu div[class$="-eq"] {overflow-y:hidden;}
+	.tu-seo ul {list-style:disc;margin:0.5em 0 0.5em 1.5em;line-height:1.5;}
+	.tu-svg-line {fill:none;stroke:#1e2733;stroke-width:2;}
+	.tu-svg-accent {fill:none;stroke:var(--accent);stroke-width:3;}
+	.tu-svg-fill {fill:var(--accent);}
+	.tu-svg-tint {fill:#e6f1fc;}
+	.tu-svg-text {font-size:13px;fill:#333;}
+	.tu-svg-grid {stroke:#dfe4ea;stroke-width:1;fill:none;}
+	/* selected states: the derived dark theme would darken these, so restate them for dark mode */
+	/* the dark theme lightens --accent so it reads on dark; text on filled accent surfaces then has to be dark */
+	body.dark-mode .tu .tu-seg button[aria-pressed="true"], body.dark-mode .tu .tu-chip[aria-pressed="true"], body.dark-mode .tu .uc-cat[aria-selected="true"],
+	body.dark-mode .tu .tu-btn:hover, body.dark-mode .tu .tu-btn--primary, body.dark-mode .tu .tu-btn--primary:hover {background:var(--accent);border-color:var(--accent);color:#0b1416;}
+	body.dark-mode .tu .tu-btn--ghost:hover {background:#2e2e2e;border-color:#666;color:#eee;}
+	body.dark-mode .tu .uc-cat[aria-selected="true"] span {color:#0b1416;}
+	body.dark-mode .tu .tu-svg-tint {fill:rgba(255,255,255,0.09);}
+	body.dark-mode .tu .gm-card[aria-pressed="true"] {border-color:var(--accent);background:rgba(255,255,255,0.08);}
+	/* dark mode: the tool's accent lightened (same hue) so links, outlines and the text on filled buttons keep their contrast on the dark page */
+	body.dark-mode .tu {--accent:#5a9de5 !important;--accent-dark:#5a9de5 !important;}
+	@media (max-width:600px) {
+		.tu-stat__value {font-size:1.45em;}
+		.tu-field--sm {flex:1 1 7em;}
+	}
+	@media print {
+		.tu-btn, .tu-chips, .tu-seg {display:none !important;}
+	}
+
+/* row layout options on the grade / GPA / weighted-average calculators (names on-off, table layout) */
+.tu .rw-bar {display:flex;gap:0.4em;flex-wrap:wrap;margin:0.5em 0 0.1em;}
+.tu .gc-n {display:none;}
+.tu [data-names="0"] .rw-name {display:none !important;}
+.tu [data-names="0"] .rw-num, .tu [data-table="1"] .rw-num {display:block !important;flex:0 0 1.7em;text-align:right;color:#8a93a0;font-size:0.85em;padding-bottom:0.7em;}
+.tu [data-table="1"] .rw-head, .tu [data-table="1"] .rw-row {display:grid !important;grid-template-columns:var(--rw-cols);gap:0.3em;align-items:center;}
+.tu [data-table="1"] .rw-head {font-size:0.68em;font-weight:700;text-transform:uppercase;letter-spacing:0.03em;color:#667;padding:0.4em 0 0.2em;border-bottom:2px solid #d5dae1;} .tu [data-table="1"] .rw-head span {text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .tu [data-table="1"] .rw-head span:first-child {text-align:right;}
+.tu [data-table="1"] .rw-row {padding:0.22em 0;border-bottom:1px solid #eceff3;}
+.tu [data-table="1"] .rw-row > * {order:0 !important;flex:none !important;margin:0 !important;min-width:0 !important;width:auto !important;}
+.tu [data-table="1"] .rw-row .rw-num {padding:0;}
+.tu [data-table="1"] .rw-f label {display:none;}
+.tu [data-table="1"] .rw-row .tu-input, .tu [data-table="1"] .rw-row .tu-select {padding:0.35em 0.2em;width:100%;min-width:0;text-align:center;}
+.tu [data-table="1"] .rw-row .rw-name .tu-input {text-align:left;padding-left:0.4em;}
+.tu [data-table="1"] .rw-del {padding:0.25em 0 !important;font-size:0.95em !important;}
+.tu [data-table="1"] .rw-pts {padding:0 !important;font-size:0.78em;text-align:center;}
+body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-mode .tu [data-table="1"] .rw-row {border-bottom-color:#333;}
+/* equation boxes typeset by main_js/mes-math.js (MathJax) */
+.tu [class$="-eq__f"].mes-tex {font-family:inherit;white-space:normal;display:inline-block;vertical-align:middle;max-width:100%;overflow-x:auto;overflow-y:hidden;}
+.tu [class$="-eq"] mjx-container {margin:0.15em 0 !important;}
+.tu [class$="-eq"] > div {margin:0.25em 0;}
+.tu [class$="-eq__n"] {vertical-align:middle;}
+
+.hf {--c1:#257de0;--c2:#f47230;--c3:#00b894;--grid:#e7e7e7;--axis:#c2c2c2;--ink:#191919;--ink2:#5c6470;--card:#ffffff;--line:#dfe4ea;--track:#e9edf2;--good:#0a8a1c;--warn:#b26a00;--bad:#c62f30;--z0:#d8f0dc;--z1:#fdeec8;--z2:#fbdcc8;--z3:#f8cccc;color:var(--ink);}
+html body.dark-mode #hf.hf {--c1:#338ced;--c2:#e76624;--c3:#00a888;--grid:#303030;--axis:#474747;--ink:#efefef;--ink2:#a9b0ba;--card:#191919;--line:#383838;--track:#333333;--good:#53c556;--warn:#fbb315;--bad:#ff7b7c;--z0:#173a1d;--z1:#453710;--z2:#4d2a17;--z3:#521f20;color:var(--ink);}
+#hf.hf .tu-card, #hf.hf .tu-stat {background:var(--card);border-color:var(--line);}
+#hf.hf p, #hf.hf span, #hf.hf div, #hf.hf label, #hf.hf li, #hf.hf dd, #hf.hf dt, #hf.hf td, #hf.hf th, #hf.hf h2, #hf.hf h3, #hf.hf b, #hf.hf summary {color:var(--ink);}
+#hf.hf .tu-note, #hf.hf .hf-sub, #hf.hf .tu-stat__label, #hf.hf .tu-stat__sub, #hf.hf .tu-table th {color:var(--ink2);}
+#hf.hf .tu-table th {background:var(--card);} #hf.hf .tu-table td, #hf.hf .tu-table th {border-color:var(--line);}
+#hf.hf h2 {margin:0;border:0;padding:0;font-size:1.15em;} #hf.hf h3 {margin:1.2em 0 0.4em;}
+.hf-lead {margin:0 0 1em !important;}
+.hf-lay {display:grid;grid-template-columns:minmax(0,1fr);gap:1em;}
+.hf-main {min-width:0;display:grid;gap:1em;align-content:start;} .hf-main > [role=tabpanel] {display:grid;gap:1em;min-width:0;} .hf-main > [hidden] {display:none;}
+.hf-sec {min-width:0;} .hf-sec.mes-pfill {overflow:auto;}
+.hf-h {display:flex;flex-wrap:wrap;gap:0.5em 1em;justify-content:space-between;align-items:center;margin-bottom:0.5em;}
+#hf.hf .hf-sm {font-size:0.82em;padding:0.4em 0.8em;} .hf-link {margin-top:1em;width:100%;}
+.hf-det {margin:1em 0 0;} .hf-det summary::before {content:'▸ ';} .hf-det[open] > summary::before {content:'▾ ';}
+.hf-det summary {cursor:pointer;font-weight:700;padding:0.4em 0;}
+.hf-two {display:grid;grid-template-columns:minmax(0,1fr);gap:0 2em;} .hf-dir {margin:1em 0 0.4em;}
+.hf-sl {margin:0.75em 0;} .hf-sl__t {display:flex;justify-content:space-between;align-items:center;gap:0.6em;} .hf-sl label {font-size:0.92em;font-weight:600;line-height:1.3;}
+#hf.hf .hf-sl input[type=text] {width:7.6em;flex:none;text-align:right;padding:0.3em 0.5em;border:1px solid var(--axis);border-radius:0.35em;background:var(--card);color:var(--ink);font-size:0.95em;font-variant-numeric:tabular-nums;}
+.hf-sl input[type=range] {width:100%;height:1.9em;margin:0;accent-color:var(--c1);cursor:pointer;touch-action:pan-y;} .hf-sl__u {font-size:0.8em;line-height:1.35;} #hf.hf .hf-sl__u {color:var(--ink2);}
+.hf-chk {display:flex;gap:0.5em;align-items:center;margin:0.8em 0;cursor:pointer;} .hf-chk input {width:1.15em;height:1.15em;accent-color:var(--c1);flex:none;}
+.hf-toprow {display:grid;grid-template-columns:minmax(0,1fr);gap:1em;align-items:center;}
+.hf-big {font-size:2.6em;font-weight:750;line-height:1.1;} .hf-gauge svg, .hf-chart svg, .hf-donut svg {display:block;width:100%;overflow:visible;}
+.hf-lights {display:grid;grid-template-columns:repeat(auto-fit,minmax(12.5em,1fr));gap:0.5em;margin-top:0.7em;}
+.hf-light {border:1px solid var(--line);border-left:4px solid var(--axis);border-radius:0.4em;padding:0.45em 0.7em;font-size:0.9em;line-height:1.35;} .hf-light b {display:block;} .hf-light--g {border-left-color:var(--good);} .hf-light--w {border-left-color:var(--warn);} .hf-light--b {border-left-color:var(--bad);}
+.hf-donut {display:flex;align-items:center;gap:1em;flex-wrap:wrap;} .hf-donut svg {width:9em;flex:none;} .hf-leg {display:grid;gap:0.35em;font-size:0.9em;} .hf-leg i, .hf-key i {display:inline-block;width:0.8em;height:0.8em;border-radius:0.2em;margin-right:0.45em;vertical-align:-0.05em;}
+.hf-key {display:flex;flex-wrap:wrap;gap:0.3em 1.2em;font-size:0.86em;margin:0 0 0.3em;}
+.hf-tabs {display:flex;flex-wrap:wrap;gap:0.4em;} #hf.hf .hf-tabs button {cursor:pointer;border:1px solid var(--axis);background:var(--card);color:var(--ink);border-radius:0.5em;padding:0.55em 0.9em;font-size:0.95em;line-height:1.2;}
+#hf.hf .hf-tabs button:hover {border-color:var(--c1);} #hf.hf .hf-tabs button[aria-selected=true] {background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;} html body.dark-mode #hf.hf .hf-tabs button[aria-selected=true] {color:#0b1416;}
+.hf-chart {position:relative;min-width:0;} .hf-chart text, .hf-gauge text, .hf-donut text {fill:var(--ink2);font-size:12px;font-family:inherit;} .hf-chart text.k, .hf-gauge text.k, .hf-donut text.k {fill:var(--ink);font-weight:700;}
+.hf-tip {position:absolute;z-index:3;pointer-events:none;background:var(--card);border:1px solid var(--axis);border-radius:0.4em;padding:0.4em 0.65em;font-size:0.84em;line-height:1.45;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,0.22);}
+.hf-bar {display:grid;grid-template-columns:minmax(7em,12em) minmax(0,1fr) auto;gap:0.7em;align-items:center;margin:0.5em 0;font-size:0.93em;} .hf-bar__t {background:var(--track);border-radius:0 4px 4px 0;height:1.15em;overflow:hidden;} .hf-bar__f {height:100%;border-radius:0 4px 4px 0;background:var(--c1);} .hf-bar__v {font-weight:700;font-variant-numeric:tabular-nums;text-align:right;}
+.hf-res {font-size:1.02em;line-height:1.5 !important;} #hf.hf .hf-hero {font-size:1.55em;font-weight:750;line-height:1.25;margin:0.4em 0;} .hf-list {list-style:none;margin:0.5em 0;padding:0;} .hf-list li {display:flex;justify-content:space-between;gap:1em;padding:0.4em 0;border-bottom:1px solid var(--line);} .hf-list li b {text-align:right;}
+.hf-why {border-left:4px solid var(--warn);padding:0.4em 0.8em;margin:0.6em 0;background:var(--track);border-radius:0 0.4em 0.4em 0;line-height:1.45;}
+.hf-story {border:1px solid var(--c1);border-radius:0.5em;padding:0.8em 1em;margin:0.9em 0;} .hf-story p {margin:0.3em 0 0.7em !important;} .hf-story button {margin-right:0.5em;}
+.hf-form {display:flex;flex-wrap:wrap;gap:0.6em;align-items:flex-end;margin:1em 0 0.4em;} .hf-form label {display:grid;gap:0.2em;font-size:0.82em;flex:1 1 8.5em;min-width:0;} .hf-form label.w {flex:2 1 15em;} .hf-form label[hidden] {display:none;}
+#hf.hf .hf-form select, #hf.hf .hf-form input {width:100%;font-size:1.1em;padding:0.5em;border:1px solid var(--axis);border-radius:0.4em;background:var(--card);color:var(--ink);}
+#hf.hf .hf-msg {min-height:1.6em;font-weight:600;} #hf.hf .hf-msg.is-bad {color:var(--bad);} #hf.hf .hf-msg.is-ok {color:var(--good);}
+.hf-accs {display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:0.7em;margin:0.6em 0;} .hf-acc {border:1px solid var(--line);border-radius:0.5em;padding:0.7em 0.8em;font-size:0.92em;} .hf-acc.is-on {border-color:var(--c1);box-shadow:0 0 0 1px var(--c1);} .hf-acc h4 {margin:0 0 0.3em;font-size:1.05em;color:var(--ink);} .hf-acc h4 span {font-weight:400;font-size:0.85em;} .hf-acc div.r {display:flex;justify-content:space-between;} .hf-acc .hf-bar__t {height:0.6em;margin:0.35em 0 0.2em;border-radius:4px;}
+.hf-log {list-style:none;margin:0;padding:0;max-height:19em;overflow:auto;font-size:0.92em;line-height:1.45;} .hf-log li {padding:0.4em 0;border-bottom:1px solid var(--line);} #hf.hf .hf-log li.no {color:var(--bad);}
+#hf.hf .hf-wrap td {white-space:normal;text-align:left;vertical-align:top;} #hf.hf .hf-wrap th {text-align:left;}
+.hf-dl dt {font-weight:700;margin-top:0.7em;} .hf-dl dd {margin:0.1em 0 0;line-height:1.5;} .hf-ul {margin:0.5em 0 0 1.2em;list-style:disc;line-height:1.5;} .hf-ul li {margin:0.4em 0;}
+.hf-dot {cursor:pointer;} .hf-dot:focus {outline:2px solid var(--c1);outline-offset:2px;}
+#hf .tu-stats {grid-template-columns:repeat(auto-fit,minmax(11em,1fr));}
+@media (min-width:700px) {.hf-two {grid-template-columns:repeat(2,minmax(0,1fr));} .hf-toprow {grid-template-columns:minmax(0,1fr) 17em;}}
+@media (min-width:1000px) {.hf-lay {grid-template-columns:20em minmax(0,1fr);align-items:start;} .hf-side {position:sticky;top:3.6em;max-height:calc(100vh - 4.4em);overflow:auto;}}
+@media (max-width:600px) {.hf-tabs {flex-wrap:nowrap;overflow-x:auto;padding-bottom:0.3em;} .hf-tabs button {flex:none;} .hf-bar {grid-template-columns:minmax(0,1fr) auto;} .hf-bar__t {grid-column:1 / -1;grid-row:2;} #hf .tu-card {padding:0.8em;}}
+@media (max-width:999px) {.hf-main {display:contents;} .hf-top {order:-1;}}
+
+
+	@media print {
+		.header, .info-bar-container, .side-bar, #footer, #comments-button, #comments-box, .color-box { display:none !important; }
+		.outer-container, .inner-container, .outer-page-content, .page-content { width:auto !important; box-shadow:none !important; padding:0 !important; margin:0 !important; }
+	}
+	/* Mobile layout: stack header/nav/footer, full-width calculator inputs */
+	@media (max-width: 600px) {
+		.inner-container { padding: 1em 0.75em; }
+
+		.header { display: flex; flex-wrap: wrap; align-items: center; }
+		.logo-image-container { flex: 0 0 auto; }
+		.logo-text-container { display: block; flex: 1 1 0; min-width: 0; padding-left: 0.75em; vertical-align: initial; }
+		.calculator-title { font-size: 1.3em; }
+		.tag-line { font-size: 1em; }
+		.social-container, .social-container--bottom { position: static; flex: 0 0 100%; margin-top: 0.5em; }
+		.social-container { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5em; }
+		.social-container .social__text { margin: 0; font-size: 0.9em; }
+		.social { display: flex; gap: 0.4em; }
+		.social-container .info-bar__logo-container { margin-left: auto; }
+		#mes-logo { width: 110px; height: auto; }
+
+		.info-bar-container { display: block; width: 100%; }
+		.info-bar { display: flex; flex-wrap: wrap; margin-left: 0; padding-left: 0; width: 100%; }
+		.info-bar__item { float: none; flex: 1 1 33%; min-width: 0; }
+		.info-bar__item__text { padding: 0.5em 0.2em; font-size: 0.75em; text-align: center; white-space: normal; line-height: 1.2; }
+		.navbar-container { margin: 1em 0; width: 100%; box-sizing: border-box; }
+		.button--navbar { box-sizing: border-box; width: 100%; }
+		.navbar { width: 100%; }
+		.navbar__link { box-sizing: border-box; }
+
+		.page-content { padding: 1.2em 0 0 0; }
+
+		.footer { padding: 1.25em 0.75em; }
+		.footer__item-container { display: block; }
+		.footer__item { display: block; margin-bottom: 0.75em; }
+		.footer__item--extra-padding { padding-left: 0; }
+		.footer__text--extra-info { float: none; display: block; margin-top: 0.5em; }
+	}
+/* Floating compact header bar: once the full header + nav scroll out of
+   view, a slim fixed bar (small logo, title, as many nav links as fit)
+   slides in, and the hamburger is pinned into its right end. Toggled by
+   the compact-nav script below. Ported from mes.fm/math's version (see
+   its build.mjs) -- display-controls.js pins the A-/A+/moon buttons into its right end.
+
+   Hidden by default via the inline style="display:none" on the element
+   itself (not just this stylesheet's "display: none" below) -- some
+   browser extensions strip or neutralize cosmetic-looking CSS for
+   elements named "sticky-*"/"*-bar" (a common ad/cookie-bar filter
+   pattern), which left an earlier version's raw unstyled markup visible
+   above the real header on mes.fm/math. The inline attribute is a
+   fallback the JS clears itself, independent of this stylesheet
+   surviving intact. */
+#compact-nav {
+  position: fixed; top: 0; left: 0; right: 0; height: 52px; z-index: 15;
+  display: none; align-items: center; gap: 12px;
+  padding: 0 80px 0 12px; box-sizing: border-box;
+  background: #ffffff; border-bottom: 3px solid #1f6fc4;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+  transform: translateY(-110%); transition: transform 0.2s ease;
+}
+#compact-nav.is-visible { display: flex; }
+body.is-stuck #compact-nav { transform: none; }
+#compact-nav .compact-nav-logo { display: block; width: 32px; height: 32px; border-radius: 6px; flex: 0 0 auto; }
+#compact-nav .compact-nav-title {
+  flex: 0 1 auto; min-width: 0; font-weight: 700; font-size: 1.05em; color: #1a1a1a;
+  text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#compact-nav .compact-nav-links { display: flex; flex: 1 1 0; min-width: 0; overflow: hidden; margin: 0 0 0 8px; padding: 0; list-style: none; }
+#compact-nav .compact-nav-links li { flex: 0 0 auto; }
+#compact-nav .compact-nav-links a { display: block; padding: 0 10px; line-height: 52px; font-size: 0.9em; color: #1f6fc4; text-decoration: none; white-space: nowrap; }
+#compact-nav .compact-nav-links a:hover { background: rgba(31,111,196,0.12); }
+body.is-stuck #navbar-button { position: fixed !important; top: 4px !important; right: 8px !important; display: flex; align-items: center; }
+body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
+@media (max-width: 700px) {
+  #compact-nav .compact-nav-title { display: none; }
+  #compact-nav .compact-nav-logo { width: 36px; height: 36px; }
+}
+@media (max-width: 480px) {
+  #compact-nav { padding-right: 70px; gap: 8px; }
+}
+
+	/* TOOL-DARK:START -- generated by add_tool_page_controls.py, do not edit */
+	body.dark-mode .page-content :where(div,span,p,li,ul,ol,h1,h2,h3,h4,h5,h6,td,th,label,summary,small,strong,b,em,i,code,pre,legend,figcaption,dl,dt,dd,blockquote,caption,cite,button,input,select,textarea){color:#d8d8d8}
+	body.dark-mode .page-content :where(sub,sup){color:inherit}
+	body.dark-mode .page-content :where([aria-pressed="true"],[aria-selected="true"],.tu-btn--primary) :where(small,span,b,strong){color:inherit}
+	body.dark-mode .page-content code{background-color:#33363d;color:#f0a8bd}
+	body.dark-mode .page-content .btn-default{background-color:#2e2e2e;background-image:none;color:#ddd;border-color:#555}
+	body.dark-mode .tu{--accent:#2c82de;--accent-dark:#2a80df}
+	body.dark-mode .tu h2{color:#d1d6dc;border-bottom:2px solid #082747}
+	body.dark-mode .tu h3{color:#d1d6dc}
+	body.dark-mode .tu-card{background:#1a1a1a;border:1px solid #28323e}
+	body.dark-mode .tu-card--tint{background:#131d28;border-color:#082747}
+	body.dark-mode .tu-field > label,body.dark-mode .tu-label{color:#9a9aa2}
+	body.dark-mode .tu-input,body.dark-mode .tu-select{border:1px solid #404a58;background:#1a1a1a;color:#dddddd}
+	body.dark-mode .tu-suffix span{color:#989ca4}
+	body.dark-mode .tu-btn{background:#1a1a1a}
+	body.dark-mode .tu-btn--ghost{border-color:#3a424d;color:#aaaaaa}
+	body.dark-mode .tu-btn--ghost:hover{background:#191c20;color:#dddddd;border-color:#3a424d}
+	body.dark-mode .tu-seg{border:1px solid #404a58;background:#1a1a1a}
+	body.dark-mode .tu-seg button{color:#aaaaaa;border-right:1px solid #28323e}
+	body.dark-mode .tu-seg button:hover{background:#16191d}
+	body.dark-mode .tu-chip{border:1px solid #3a424d;background:#1a1a1a;color:#aaaaaa}
+	body.dark-mode .tu-stat{background:#1a1a1a;border:1px solid #28323e}
+	body.dark-mode .tu-stat--hero{background:#131d28;border-color:#082747}
+	body.dark-mode .tu-stat__label{color:#9a9aa2}
+	body.dark-mode .tu-stat__value{color:#d1d6dc}
+	body.dark-mode .tu-stat__sub{color:#9a9ea4}
+	body.dark-mode .tu-pos{color:#7dde9d !important}
+	body.dark-mode .tu-neg{color:#e87973 !important}
+	body.dark-mode .tu-table th,body.dark-mode .tu-table td{border-bottom:1px solid #29323d;color:#cccccc}
+	body.dark-mode .tu-table th{color:#9a9da3;background:#1a1a1a}
+	body.dark-mode .tu-table tr.is-active td{background:#131d28}
+	body.dark-mode .tu-note{color:#9a9da3}
+	body.dark-mode .tu-toast{background:#3c4f67}
+	body.dark-mode .tu-seo{border-top:1px solid #333333}
+	body.dark-mode .tu-svg-line{stroke:#394a60}
+	body.dark-mode .tu-svg-text{fill:#cccccc}
+	body.dark-mode .tu-svg-grid{stroke:#28323e}
+	body.dark-mode .tu [data-names="0"] .rw-num,body.dark-mode .tu [data-table="1"] .rw-num{color:#999da3}
+	body.dark-mode .tu [data-table="1"] .rw-head{color:#9a9aa2;border-bottom:2px solid #2b323c}
+	body.dark-mode .tu [data-table="1"] .rw-row{border-bottom:1px solid #27313f}
+	body.dark-mode .hf{--c1:#297fe1;--c3:#0affcf;--good:#1bee39;--warn:#ff9c0a;--bad:#d0393a}
+	/* TOOL-DARK:END */
+</style>
+        <meta property="fb:app_id" content="" />
+        <meta name="author" content="Math Easy Solutions Staff">
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://mes.fm/hf32-simulator" />            <meta property="og:title" content="MES HF32 Simulator | Math Easy Solutions" />        <meta property="og:image" content="https://mes.fm/crypto-explorer/img/logo-big.png" />
+        <meta property="og:description" content="Private simulator of Pixa hardfork 32: weekly power, debt ratio, leasing, conversions and payouts." />
+
+        <meta name="description" content="Private simulator of Pixa hardfork 32: weekly power, debt ratio, leasing, conversions and payouts.">            <meta name="twitter:card" content="summary">        <meta name="twitter:site" content="@MathEasySolns">
+        <meta name="twitter:title" content="MES HF32 Simulator">
+        <meta name="twitter:description" content="Private simulator of Pixa hardfork 32: weekly power, debt ratio, leasing, conversions and payouts.">
+        <meta name="twitter:image" content="https://mes.fm/crypto-explorer/img/logo-big.png">
+        <meta name="twitter:image:alt" content="MES HF32 Simulator">
+        <script type="application/ld+json">
+        {"@context": "https://schema.org", "@type": "WebApplication", "name": "MES HF32 Simulator", "url": "https://mes.fm/hf32-simulator", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Private simulator of Pixa hardfork 32: weekly power, debt ratio, leasing, conversions and payouts."}
+        </script><!-- Legacy Universal Analytics removed: every UA property stopped processing data in 2023; pageviews are tracked via main_js/track.js -->
+    </head>
+    <body><div id="compact-nav" aria-hidden="true" style="display:none">
+  <a href="/hf32-simulator" tabindex="-1"><img class="compact-nav-logo" alt="" width="32" height="32" src="/crypto-explorer/img/logo.png?v=2"></a>
+  <a class="compact-nav-title" href="/hf32-simulator" tabindex="-1">MES HF32 Simulator</a>
+  <ul class="compact-nav-links">
+    <li><a href="/math" tabindex="-1">Math Tutorials</a></li>
+    <li><a href="/calculators" tabindex="-1">Calculators</a></li>
+    <li><a href="/tools" tabindex="-1">Tools</a></li>
+    <li><a href="/mobile-apps" tabindex="-1">Mobile Apps</a></li>
+    <li><a href="/puzzles" tabindex="-1">Puzzles</a></li>
+    <li><a href="/memes" tabindex="-1">Memes</a></li>
+    <li><a href="/" tabindex="-1"><b>MES.fm</b></a></li>
+  </ul>
+</div>
+<div id="outer-container" class="outer-container">                <div class = "inner-container">                        <div id="header" class="header" role="banner">                                <a class="logo-image-container" href='/hf32-simulator'><img height="88" width="88" id="logo" class="logo" alt="MES HF32 Simulator logo" src="/crypto-explorer/img/logo.png?v=2"></a>
+                            <div class="logo-text-container">
+                                <a class="calculator-title-link" href='/hf32-simulator'>
+                                    <p class="calculator-title">MES HF32 Simulator</p>
+                                </a>
+                                <p class="tag-line">PXS conversions with PXP, in and out.</p>                            </div>
+
+                            <div class="social-container"><ul class="social">	<li class="social__logo social__hive"><a class="social__link" href="https://peakd.com/@mes" target="_blank"></a></li></a></li>
+    <li class="social__logo social__telegram"><a class="social__link" href="https://t.me/meslinks" target="_blank"></a></li></a></li></ul><a class="info-bar__logo-container" href="https://mes.fm/" title="Math Easy Solutions"><img id="mes-logo" class="info-bar__logo lazyload" alt="math easy solutions logo" height="29" width="126" data-src="https://mes.fm/main_img/mes-logo-small.png"></a>                            </div>                                                        </div>
+                        <div class="info-bar-container" role="navigation" aria-label="Primary">
+                            <ul id="info-bar" class="info-bar shadow">
+                                <li class="info-bar__item"><a class="info-bar__item__text" href='/hf32-simulator'>Home</a></li>                                    <li class="info-bar__item"><a class="info-bar__item__text" href='https://mes.fm/calculators'>Calculators</a></li><li class="info-bar__item"><a class="info-bar__item__text" href='https://mes.fm/tools'>Tools</a></li>                                    <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" href='/contact'>Contact Us</a></li>
+                                    <li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target='_blank' href='https://mes.fm/donate.html'>Donate</a></li><li class="info-bar__item info-bar__item--utility" style="display:none !important;"><a class="info-bar__item__text" target='_blank' rel="nofollow" href='https://matheasy.substack.com/'>Subscribe</a></li>
+                                    <li class="info-bar__item info-bar__item--mes"><a class="info-bar__item__text" href="/" style="font-weight:bold;">MES.fm</a></li></ul>
+                        </div>
+                                                        <!-- (Responsive) Horizontal -->
+                                                        <div class="outer-page-content">
+                            <div class="page-content" role="main">                                    <div class="color-box"></div>
+                                    <h1 class="page-title">Pixa Hardfork 32 Simulator</h1>                                        <p class="page-description">Private simulator of Pixa hardfork 32: weekly power, debt ratio, leasing, conversions and payouts.</p>                                    	<div id="main-content" data-tool data-text-scale>
+	<div class="tu hf" id="hf" data-page-modes="3">
+		<p class="hf-lead">Hardfork 32 of the Pixa blockchain (pixagram.com) would make conversions between PIXA and PXS need PXP, in and out. Move any slider and everything below follows. It starts at the chain figures of the review of 28 December 2026. <b>The design is not coded or voted yet.</b></p>
+		<noscript><p class="tu-note">This page needs JavaScript.</p></noscript>
+		<div class="hf-lay">
+			<aside class="tu-card hf-side" id="hf-side" aria-label="The chain">
+				<div class="hf-h"><h2>The chain</h2><button type="button" class="tu-btn tu-btn--ghost hf-sm" id="hf-reset">↺ Reset all</button></div>
+				<div class="tu-chips" id="hf-presets" role="group" aria-label="Start from"></div>
+				<p class="tu-note" id="hf-pnote" role="status" aria-live="polite"></p>
+				<div id="hf-chain"></div>
+				<details class="hf-det" id="hf-more" open><summary>More numbers of the chain</summary><div id="hf-chain2"></div></details>
+				<details class="hf-det" id="hf-rules"><summary>Change the rules themselves</summary><div id="hf-rulesl"></div><button type="button" class="tu-btn tu-btn--ghost hf-sm" id="hf-rreset">Back to the HF32 rules</button></details>
+				<button type="button" class="tu-btn hf-sm hf-link" id="hf-link">🔗 Copy a link to this setup</button>
+			</aside>
+			<div class="hf-main">
+				<section class="tu-card hf-sec hf-top" id="hf-top">
+					<div class="hf-h"><h2>Debt ratio</h2></div>
+					<div class="hf-toprow"><div class="hf-topl"><div class="hf-gauge" id="hf-gauge"></div><div class="hf-lights" id="hf-lights"></div></div><div class="hf-donut" id="hf-donut"></div></div>
+				</section>
+				<div class="hf-tabs" id="hf-tabs" role="tablist" aria-label="Simulators">
+					<button type="button" role="tab" data-t="me">🧮 One account</button><button type="button" role="tab" data-t="play">🎮 Try it: examples</button><button type="button" role="tab" data-t="exit">🏃 Everyone leaves</button><button type="button" role="tab" data-t="week">⏪ Replay November</button><button type="button" role="tab" data-t="feed">📡 The price feed</button><button type="button" role="tab" data-t="post">✍️ Author payouts</button><button type="button" role="tab" data-t="rules">📋 Rules and words</button>
+				</div>
+
+				<div role="tabpanel" data-p="me">
+					<section class="tu-card hf-sec" id="hf-me">
+						<div class="hf-h"><h2>What can one account convert?</h2></div>
+						<div class="tu-chips" id="hf-who" role="group" aria-label="Example accounts"></div>
+						<div class="tu-seg hf-dir" id="hf-dir" role="group" aria-label="Direction"><button type="button" data-d="out">PXS → PIXA (out)</button><button type="button" data-d="in">PIXA → PXS (in)</button></div>
+						<div class="hf-two"><div id="hf-mesl"></div><div><div id="hf-meres" aria-live="polite"></div></div></div>
+						<h3 id="hf-meth"></h3>
+						<div class="hf-chart" id="hf-mech"></div>
+					</section>
+					<section class="tu-card hf-sec" id="hf-cmp"><div class="hf-h"><h2>Same account, five ways out of PXS</h2></div><div id="hf-cmpsl"></div><div id="hf-cmpb"></div><p class="tu-note">The market needs a buyer. On 28 December the offers to buy PXS on the chain's own market totalled 0.2 PIXA, so its price is a slider here.</p></section>
+				</div>
+
+				<div role="tabpanel" data-p="play" hidden>
+					<section class="tu-card hf-sec" id="hf-play">
+						<div class="hf-h"><h2>Five accounts on a small copy of the chain</h2></div>
+						<p class="tu-note">Pick an example and press Next step, or do anything you like with the form. All five accounts are made up.</p>
+						<div class="tu-chips" id="hf-sc" role="group" aria-label="Examples"></div>
+						<div class="hf-story" id="hf-story" hidden></div>
+						<form class="hf-form" id="hf-form"></form>
+						<p class="hf-msg" id="hf-msg" role="status" aria-live="polite"></p>
+						<div class="hf-accs" id="hf-accs"></div>
+						<div class="hf-two"><div><h3>What happened</h3><ol class="hf-log" id="hf-log"></ol></div><div><h3>This copy of the chain</h3><div id="hf-wchain"></div></div></div>
+					</section>
+				</div>
+
+				<div role="tabpanel" data-p="exit" hidden>
+					<section class="tu-card hf-sec" id="hf-exit">
+						<div class="hf-h"><h2>What if every PXS holder leaves as fast as allowed?</h2></div>
+						<div class="tu-chips" id="hf-exp" role="group" aria-label="Exit examples"></div>
+						<div class="hf-two" id="hf-exsl"></div>
+						<div class="tu-stats" id="hf-exst" aria-live="polite"></div>
+						<h3>Debt ratio, week by week</h3><div class="hf-chart" id="hf-exr"></div>
+						<h3>New PIXA created each week</h3><div class="hf-chart" id="hf-exn"></div>
+						<h3>Dollar price of PIXA (official)</h3><div class="hf-chart" id="hf-exf"></div>
+						<h3>PXS still held, by kind of holder</h3><div id="hf-exh"></div>
+						<details class="hf-det"><summary>Show the numbers as a table</summary><div class="tu-table-wrap" id="hf-ext"></div></details>
+						<p class="tu-note">A worst case, not a forecast. The PDF gives totals, not each account, so the holders are an illustrative split tuned to its exit table: 0.81M in the first week, 64 weeks without leasing, 8 with all PXP leased, and 410 / 63 / 19 weeks for the largest holder. With payouts staked the model gives 30 weeks where the PDF says 32.</p>
+					</section>
+				</div>
+
+				<div role="tabpanel" data-p="week" hidden>
+					<section class="tu-card hf-sec" id="hf-week">
+						<div class="hf-h"><h2>Would HF32 have stopped the week of 26 November?</h2></div>
+						<div class="hf-two" id="hf-wksl"></div>
+						<div id="hf-wkb" aria-live="polite"></div>
+						<h3>Official price against traded prices, US dollars per PIXA (log scale)</h3><div class="hf-chart" id="hf-wkp"></div>
+						<h3>PXS created per day</h3><div class="hf-chart" id="hf-wkd"></div>
+						<p class="tu-note">The PDF gives two exact points: 10% a week lets 6,154 PXS through, and 7.8M leased PXP lets the whole week through. Between them this page draws a straight line. Prices are read off the PDF's chart, so they are approximate.</p>
+					</section>
+				</div>
+
+				<div role="tabpanel" data-p="feed" hidden>
+					<section class="tu-card hf-sec" id="hf-feed">
+						<div class="hf-h"><h2>17 witnesses, one number</h2></div>
+						<p class="tu-note">Each dot is the debt ratio that one witness's feed implies. Click a dot to leave that witness out and watch the median move.</p>
+						<div id="hf-fsl"></div><div class="hf-chart" id="hf-dots"></div><p id="hf-dotres" class="hf-res" aria-live="polite"></p>
+						<button type="button" class="tu-btn tu-btn--ghost hf-sm" id="hf-dotall">All 17 back in</button>
+					</section>
+					<section class="tu-card hf-sec" id="hf-lagc">
+						<div class="hf-h"><h2>The official price lags behind</h2></div>
+						<div class="hf-two" id="hf-lagsl"></div><p id="hf-lagres" class="hf-res" aria-live="polite"></p><div class="hf-chart" id="hf-lag"></div>
+						<p class="tu-note">The official price is the median of the last 84 hourly feeds (3.5 days), so half of them must change before it moves.</p>
+					</section>
+				</div>
+
+				<div role="tabpanel" data-p="post" hidden>
+					<section class="tu-card hf-sec" id="hf-post">
+						<div class="hf-h"><h2>How a post's reward is paid</h2></div>
+						<div id="hf-posl"></div><div class="hf-two"><div class="hf-donut" id="hf-pod"></div><div id="hf-por" aria-live="polite"></div></div>
+						<h3>Share of the PXS part that is paid in PXS, by debt ratio</h3><div class="hf-chart" id="hf-poc"></div>
+						<p class="tu-note">Assumes the usual split of a Hive-type chain: half PXP, half PXS. Today's node stops paying PXS at a 20% ratio in one step; HF32 fades it from 10% to 15%.</p>
+					</section>
+				</div>
+
+				<div role="tabpanel" data-p="rules" hidden>
+					<section class="tu-card hf-sec"><h2>Today and hardfork 32</h2><div class="tu-table-wrap"><table class="tu-table hf-wrap"><thead><tr><th>Part</th><th>Today</th><th>Hardfork 32</th></tr></thead><tbody>
+						<tr><td>PXS → PIXA</td><td>Any amount, paid after 3.5 days</td><td>Up to 5% of the PXP value a week, paid after 3.5 days</td></tr>
+						<tr><td>PIXA → PXS</td><td>At once, locks 200%, 5% fee, closed from a 20% ratio</td><td>Also needs PXP: up to 10% of its value a week. In total never more than the account's own PXP. Closed from 15%</td></tr>
+						<tr><td>PXP that counts</td><td>None needed</td><td>Own PXP, minus leased out, plus leased in. Called back = blocked for 7 days</td></tr>
+						<tr><td>Weekly power</td><td>None</td><td>Refills over seven days, does not add up</td></tr>
+						<tr><td>Old PXS</td><td>-</td><td>The same rule, without exception. Conversions still waiting on the day of the fork come back as PXS</td></tr>
+						<tr><td>Author PXS and DPF payouts</td><td>In full below a 20% ratio, nothing from there</td><td>In full up to 10%, then less, zero from 15%. Authors get that share in PIXA</td></tr>
+						<tr><td>Haircut</td><td>From a 30% ratio</td><td>Unchanged</td></tr>
+						<tr><td>Market, transfers, NFTs</td><td>Open</td><td>Open, without a limit</td></tr></tbody></table></div></section>
+					<section class="tu-card hf-sec"><h2>Words</h2><dl class="hf-dl"><dt>PIXA</dt><dd>The coin of the chain.</dd><dt>PXS (Pixa Supra)</dt><dd>The Big Mac referenced supracoin that pays for NFTs.</dd><dt>PXP (Pixa Power)</dt><dd>Staked PIXA.</dd><dt>DPF</dt><dd>The Decentralized Pixa Fund. Its PXS does not count in the debt ratio.</dd><dt>Feed</dt><dd>PIXA per PXS, published by the witnesses. The official price is the median of 3.5 days.</dd><dt>Debt ratio</dt><dd>Value of the PXS outside the DPF, as a share of all PIXA plus that PXS.</dd><dt>Haircut</dt><dd>From a 30% ratio, PXS converts for less than its reference value: the chain never values all PXS at more than 30% of the total.</dd></dl></section>
+					<section class="tu-card hf-sec"><h2>What would prove the design wrong</h2><ul class="hf-ul"><li>A week in which the PXS outside the DPF falls but the debt ratio still rises: conversions feed the price fall, and the weekly power should be lower. Try it in “Everyone leaves” with the price reaction slider.</li><li>A week in which the cheapest PXS on the market stays more than 10% above the official price: NFT buyers are short of PXS, and the weekly power should be higher.</li></ul></section>
+					<section class="tu-card hf-sec"><h2>What this page assumes</h2><ul class="hf-ul"><li>The figures and HF32 rules come from the review PDF. The rules that exist today (200% lock, 5% fee, 3.5 days, haircut formula) follow the pixacore source code.</li><li>In and out share one weekly power: using half of it one way leaves half for the other way.</li><li>Into PXS, the power counts the PIXA cost with its 5% fee. This matches the PDF's 7.8M leased PXP.</li><li>Leased PXP adds weekly power but does not raise the ceiling on creation, which is the account's own PXP.</li><li>New PIXA from post rewards and witnesses is left out.</li></ul></section>
+				</div>
+			</div>
+		</div>
+	</div>
+	<script src="/main_js/hub-theatre.js?v=2" defer></script>
+	</div>                                    <!-- PC (Responsive/Rectangle) Matched Content -->
+                                                                                                    </div>
+                        </div>
+
+                        <!-- side bar -->                            <div class="side-bar">                                    <div class="navbar-container shadow" role="navigation" aria-label="Site menu">
+                                        <div class="button button--navbar" id="navbar-button" style="position:relative;">Site Navigation<span class="dropdown-symbol dropdown-symbol--dark" style="position:absolute;right:0.75em;top:50%;transform:translateY(-50%);margin-left:0;">&#9660;</span></div>    <ul id="navbar" class="navbar">
+    <li class="navbar__item navbar__item--social"><div class="social-container social-container--navbar"><ul class="social">	<li class="social__logo social__hive"><a class="social__link" href="https://peakd.com/@mes" target="_blank"></a></li>
+    <li class="social__logo social__telegram"><a class="social__link" href="https://t.me/meslinks" target="_blank"></a></li></ul><a class="info-bar__logo-container" href="https://mes.fm/" title="Math Easy Solutions"><img id="mes-logo" class="info-bar__logo lazyload" alt="math easy solutions logo" height="29" width="126" data-src="https://mes.fm/main_img/mes-logo-small.png"></a></div></li>
+        <li class="navbar__item"><a class="navbar__link navbar__link--first" href="/hf32-simulator">Home</a></li>    <li class="navbar__item"><a class="navbar__link" href="/calculators">Calculators</a></li>
+    <li class="navbar__item"><a class="navbar__link" href="/tools">Tools</a></li>
+    <li class="navbar__item"><a class="navbar__link" href="/browser">Browser Extensions</a></li>
+    <!-- MOBILE-APPS-DROPDOWN-REMOVED: every linked app was a dead App Store / Play Store listing (lapsed developer account) -- add an entry back here for each app once it is relaunched -->
+    <li class="navbar__item"><a target="_blank" class="navbar__link" target='_blank' href="https://mes.fm/shop">Store</a></li><li class="navbar__item"><a class="navbar__link" target="_blank" rel="nofollow" href="https://matheasy.substack.com/">Subscribe</a></li></ul>
+                                    </div>                                        <!-- (Responsive) Vertical -->
+
+                            </div>                            <!-- (Responsive) Horizontal -->
+                                            </div><div id="footer" class="footer" role="contentinfo">
+            <div class="footer__item-container">
+            <div class="footer__item">
+                <a class="footer__text footer__text--title" href="https://mes.fm/calculators.html">Calculators</a>
+            </div>
+
+            <div class="footer__item">
+                <a class="footer__text footer__text--title" href="https://mes.fm/tools">Tools</a>
+            </div>
+
+            <div class="footer__item footer__item--extra-padding">
+                <a class="footer__text footer__text--title" href="https://mes.fm/mobile-apps">Mobile Apps</a>
+            </div>
+
+            <div class="footer__item">
+                <a class="footer__text footer__text--title" href="https://mes.fm/browser">Extensions</a>
+            </div>
+
+            <div class="footer__item">
+                <a class="footer__text footer__text--title" href="https://mes.fm/all">All Apps</a>
+            </div>
+
+            <div class="footer__item">
+                <a class="footer__text footer__text--title" href="https://mes.fm">MES.fm</a>
+            </div>
+        </div>
+        <a class="footer__text" href="/contact">Contact Us</a><span class="footer__separator"> | </span>
+        <a class="footer__text" href="/privacy-policy">Privacy Policy</a><span class="footer__separator"> | </span>
+        <a class="footer__text" target='_blank' href="https://mes.fm/donate.html">Donate</a><span class="footer__separator"> | </span><a class="footer__text" target='_blank' rel="nofollow" href="https://matheasy.substack.com/">Subscribe</a>
+        <div class="footer__text--extra-info"><span class="footer__text footer__text--copyright">Copyright &copy; <span id="copyright-year">2013</span>&nbsp;Math Easy Solutions</span></div>
+    </div>
+
+
+        </div>
+
+        <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.3/jquery.min.js"></script>
+        <script>
+        var MES_Vars = {
+            mobile:false,
+            hide_search:false,
+            current_tab:0
+        }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
+	<script src="/main_js/panel-view.js" defer></script><script src="/hf32-simulator/js/hf32-simulator.js?v=4" defer></script>
+            <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
+  // Floating compact header bar (see #compact-nav CSS): appears once the
+  // header + nav bar have scrolled off the top; nav links that don't fit
+  // are dropped from the right, least important first, rather than
+  // wrapping. The last link is kept longest, so drop from the one before
+  // it first. Visibility is driven from here via the inline style
+  // attribute (not just a CSS class) so the bar stays hidden even if the
+  // stylesheet rules for it get stripped -- see the CSS comment above
+  // #compact-nav. Identical across every page that has this bar.
+  (function () {
+    var bar = document.getElementById('compact-nav');
+    var nav = document.querySelector('.info-bar-container');
+    var links = bar && bar.querySelector('.compact-nav-links');
+    if (!bar || !nav || !links) return;
+    var items = Array.prototype.slice.call(links.children);
+    var stuck = false, ticking = false, hideTimer;
+
+    function fit() {
+      items.forEach(function (li) { li.style.display = ''; });
+      var order = items.slice(0, -1).reverse();
+      for (var i = 0; i < order.length && links.scrollWidth > links.clientWidth; i++) {
+        order[i].style.display = 'none';
+      }
+      if (links.scrollWidth > links.clientWidth) items[items.length - 1].style.display = 'none';
+    }
+
+    function update() {
+      ticking = false;
+      var now = nav.getBoundingClientRect().bottom < 0;
+      if (now === stuck) return;
+      stuck = now;
+      bar.setAttribute('aria-hidden', stuck ? 'false' : 'true');
+      Array.prototype.forEach.call(bar.querySelectorAll('a'), function (a) {
+        a.tabIndex = stuck ? 0 : -1;
+      });
+      if (stuck) {
+        clearTimeout(hideTimer);
+        bar.style.display = 'flex';
+        fit();
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () { document.body.classList.add('is-stuck'); });
+        });
+      } else {
+        document.body.classList.remove('is-stuck');
+        hideTimer = setTimeout(function () { bar.style.display = 'none'; }, 220);
+      }
+    }
+
+    window.addEventListener('scroll', function () {
+      if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    }, { passive: true });
+    window.addEventListener('resize', function () { if (stuck) fit(); });
+    update();
+  })();
+</script><script src="/main_js/display-controls.js?v=1.7" defer></script></body>
+
+</html>

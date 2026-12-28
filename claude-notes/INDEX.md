@@ -101,6 +101,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `hands.md`: Illuminati Hand Signs Database
 - `health-calculators.md`: BMR Calculator; Body Fat Calculator; Macro Calculator; Ideal Weight / Water Intake / TDEE; Heart Rate Zones / Waist-to-Hip / Running Pace / Protein Intake; Calories Burned / Sleep; Protein Intake: eating style; One-Rep Max / Body Surface Area / Pregnancy Calories; Health & everyday tools, 2026-10-14
 - `heart-simulator.md`: MES Heart Simulator
+- `hf32-simulator.md`: MES HF32 Simulator; `lib.js`; Not in the PDF, so estimated; Assumed about HF32 (not coded yet)
 - `hologram.md`: Hologram Simulator
 - `home-wiring.md`: Home Wiring Simulator; Link to a setup, phone tabs
 - `hookes-law-simulator.md`: Hooke's Law & Springs Simulator

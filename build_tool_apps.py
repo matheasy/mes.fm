@@ -1828,6 +1828,13 @@ APPS = {
                 desc="Private page: polls made over time, votes, kinds of question, reported polls and every poll on MES Polls.",
                 js_v="2", no_ads=True, no_comments=True, logo_from="polls",
                 head_extra='<meta name="robots" content="noindex, nofollow">' + PAGE3_HEAD),
+    # MES HF32 Simulator (private, mes.fm/hf32-simulator, own login in middleware.js): Pixa hardfork 32 (PXS conversions need PXP) from the review PDF:
+    # chain sliders, one account, five-account sandbox, exit run, November replay, feed, payouts. lib.js = MESHF32. Tests: node tool_apps_src/hf32-simulator-tests.js.
+    "hf32-simulator": dict(title="MES HF32 Simulator", page_title="Pixa Hardfork 32 Simulator",
+                tag="PXS conversions with PXP, in and out.", accent="#1f6fc4", dark="#17559a", tint="#e6f1fc",
+                desc="Private simulator of Pixa hardfork 32: weekly power, debt ratio, leasing, conversions and payouts.",
+                js_v="4", no_ads=True, no_comments=True, logo_from="crypto-explorer", pre_js=["/main_js/panel-view.js"],
+                head_extra='<meta name="robots" content="noindex, nofollow"><script>document.documentElement.setAttribute("data-no-rating","")</script>' + PAGE3_HEAD),
     # MES Comments moderation (private, mes.fm/comments, behind the middleware.js password like /ads): mes.fm's own comments (api/comments.js,
     # site widget main_js/mes-comments.js) that replace FastComments, plus the earlier FastComments comments (main_js/comments-archive/, read-only;
     # build_comments_archive.py). Show / spam / remove / delete / reply as MES; hide or show an earlier comment. lib.js = MESCmt, byte-identical copy at

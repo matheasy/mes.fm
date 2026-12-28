@@ -77,6 +77,9 @@ export const config = {
     '/awc',
     '/awc/:path*',
     '/api/awc/:path*',
+    // the simulator of Pixa's hardfork 32 review (own login, see HF32 below; mes / 911 works too)
+    '/hf32-simulator',
+    '/hf32-simulator/:path*',
   ],
 };
 
@@ -99,10 +102,19 @@ const AWC = /^\/(awc|api\/awc|galleries-studio|api\/galleries-admin)(\/|$)/;
 const AWC_OPEN = /^\/api\/awc\/(search-console-ingest|p)\/?$/;  // the Apps Script ingest (has its key) and her page-view beacon
 const AWC_USERS = [['karo', 'rome'], [USERNAME, PASSWORD]];
 
-export default function middleware(request) {
+// mes.fm/hf32-simulator: its own login, kept as the SHA-256 of "user:password" because this repository is public.
+const HF32 = /^\/hf32-simulator(\/|$)/;
+const HF32_HASH = '38b9dc77e7dfbb94280f90ccb3b2a84da822a0e2311c7d317dcf36447722f7b9';
+async function sha256(text) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+export default async function middleware(request) {
   const url = new URL(request.url);
   if (isPublic(url)) return;
   const awc = AWC.test(url.pathname);
+  const hf32 = HF32.test(url.pathname);
   if (awc && AWC_OPEN.test(url.pathname)) return;
 
   const header = request.headers.get('authorization') || '';
@@ -116,6 +128,7 @@ export default function middleware(request) {
       if (awc ? AWC_USERS.some(([u, p]) => u === username && p === password) : (username === USERNAME && password === PASSWORD)) {
         return; // authorized — continue to the rewrite
       }
+      if (hf32 && await sha256(decoded) === HF32_HASH) return;
     } catch {
       // malformed header — fall through to the challenge
     }
@@ -124,7 +137,7 @@ export default function middleware(request) {
   return new Response('Authentication required.', {
     status: 401,
     headers: {
-      'WWW-Authenticate': `Basic realm="${awc ? 'Alpine West Creative' : REALM}", charset="UTF-8"`,
+      'WWW-Authenticate': `Basic realm="${awc ? 'Alpine West Creative' : hf32 ? 'Pixa HF32 simulator' : REALM}", charset="UTF-8"`,
     },
   });
 }

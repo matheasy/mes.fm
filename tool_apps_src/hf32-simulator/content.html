@@ -1,0 +1,113 @@
+	<div class="tu hf" id="hf" data-page-modes="3">
+		<p class="hf-lead">Hardfork 32 of the Pixa blockchain (pixagram.com) would make conversions between PIXA and PXS need PXP, in and out. Move any slider and everything below follows. It starts at the chain figures of the review of 28 December 2026. <b>The design is not coded or voted yet.</b></p>
+		<noscript><p class="tu-note">This page needs JavaScript.</p></noscript>
+		<div class="hf-lay">
+			<aside class="tu-card hf-side" id="hf-side" aria-label="The chain">
+				<div class="hf-h"><h2>The chain</h2><button type="button" class="tu-btn tu-btn--ghost hf-sm" id="hf-reset">↺ Reset all</button></div>
+				<div class="tu-chips" id="hf-presets" role="group" aria-label="Start from"></div>
+				<p class="tu-note" id="hf-pnote" role="status" aria-live="polite"></p>
+				<div id="hf-chain"></div>
+				<details class="hf-det" id="hf-more" open><summary>More numbers of the chain</summary><div id="hf-chain2"></div></details>
+				<details class="hf-det" id="hf-rules"><summary>Change the rules themselves</summary><div id="hf-rulesl"></div><button type="button" class="tu-btn tu-btn--ghost hf-sm" id="hf-rreset">Back to the HF32 rules</button></details>
+				<button type="button" class="tu-btn hf-sm hf-link" id="hf-link">🔗 Copy a link to this setup</button>
+			</aside>
+			<div class="hf-main">
+				<section class="tu-card hf-sec hf-top" id="hf-top">
+					<div class="hf-h"><h2>Debt ratio</h2></div>
+					<div class="hf-toprow"><div class="hf-topl"><div class="hf-gauge" id="hf-gauge"></div><div class="hf-lights" id="hf-lights"></div></div><div class="hf-donut" id="hf-donut"></div></div>
+				</section>
+				<div class="hf-tabs" id="hf-tabs" role="tablist" aria-label="Simulators">
+					<button type="button" role="tab" data-t="me">🧮 One account</button><button type="button" role="tab" data-t="play">🎮 Try it: examples</button><button type="button" role="tab" data-t="exit">🏃 Everyone leaves</button><button type="button" role="tab" data-t="week">⏪ Replay November</button><button type="button" role="tab" data-t="feed">📡 The price feed</button><button type="button" role="tab" data-t="post">✍️ Author payouts</button><button type="button" role="tab" data-t="rules">📋 Rules and words</button>
+				</div>
+
+				<div role="tabpanel" data-p="me">
+					<section class="tu-card hf-sec" id="hf-me">
+						<div class="hf-h"><h2>What can one account convert?</h2></div>
+						<div class="tu-chips" id="hf-who" role="group" aria-label="Example accounts"></div>
+						<div class="tu-seg hf-dir" id="hf-dir" role="group" aria-label="Direction"><button type="button" data-d="out">PXS → PIXA (out)</button><button type="button" data-d="in">PIXA → PXS (in)</button></div>
+						<div class="hf-two"><div id="hf-mesl"></div><div><div id="hf-meres" aria-live="polite"></div></div></div>
+						<h3 id="hf-meth"></h3>
+						<div class="hf-chart" id="hf-mech"></div>
+					</section>
+					<section class="tu-card hf-sec" id="hf-cmp"><div class="hf-h"><h2>Same account, five ways out of PXS</h2></div><div id="hf-cmpsl"></div><div id="hf-cmpb"></div><p class="tu-note">The market needs a buyer. On 28 December the offers to buy PXS on the chain's own market totalled 0.2 PIXA, so its price is a slider here.</p></section>
+				</div>
+
+				<div role="tabpanel" data-p="play" hidden>
+					<section class="tu-card hf-sec" id="hf-play">
+						<div class="hf-h"><h2>Five accounts on a small copy of the chain</h2></div>
+						<p class="tu-note">Pick an example and press Next step, or do anything you like with the form. All five accounts are made up.</p>
+						<div class="tu-chips" id="hf-sc" role="group" aria-label="Examples"></div>
+						<div class="hf-story" id="hf-story" hidden></div>
+						<form class="hf-form" id="hf-form"></form>
+						<p class="hf-msg" id="hf-msg" role="status" aria-live="polite"></p>
+						<div class="hf-accs" id="hf-accs"></div>
+						<div class="hf-two"><div><h3>What happened</h3><ol class="hf-log" id="hf-log"></ol></div><div><h3>This copy of the chain</h3><div id="hf-wchain"></div></div></div>
+					</section>
+				</div>
+
+				<div role="tabpanel" data-p="exit" hidden>
+					<section class="tu-card hf-sec" id="hf-exit">
+						<div class="hf-h"><h2>What if every PXS holder leaves as fast as allowed?</h2></div>
+						<div class="tu-chips" id="hf-exp" role="group" aria-label="Exit examples"></div>
+						<div class="hf-two" id="hf-exsl"></div>
+						<div class="tu-stats" id="hf-exst" aria-live="polite"></div>
+						<h3>Debt ratio, week by week</h3><div class="hf-chart" id="hf-exr"></div>
+						<h3>New PIXA created each week</h3><div class="hf-chart" id="hf-exn"></div>
+						<h3>Dollar price of PIXA (official)</h3><div class="hf-chart" id="hf-exf"></div>
+						<h3>PXS still held, by kind of holder</h3><div id="hf-exh"></div>
+						<details class="hf-det"><summary>Show the numbers as a table</summary><div class="tu-table-wrap" id="hf-ext"></div></details>
+						<p class="tu-note">A worst case, not a forecast. The PDF gives totals, not each account, so the holders are an illustrative split tuned to its exit table: 0.81M in the first week, 64 weeks without leasing, 8 with all PXP leased, and 410 / 63 / 19 weeks for the largest holder. With payouts staked the model gives 30 weeks where the PDF says 32.</p>
+					</section>
+				</div>
+
+				<div role="tabpanel" data-p="week" hidden>
+					<section class="tu-card hf-sec" id="hf-week">
+						<div class="hf-h"><h2>Would HF32 have stopped the week of 26 November?</h2></div>
+						<div class="hf-two" id="hf-wksl"></div>
+						<div id="hf-wkb" aria-live="polite"></div>
+						<h3>Official price against traded prices, US dollars per PIXA (log scale)</h3><div class="hf-chart" id="hf-wkp"></div>
+						<h3>PXS created per day</h3><div class="hf-chart" id="hf-wkd"></div>
+						<p class="tu-note">The PDF gives two exact points: 10% a week lets 6,154 PXS through, and 7.8M leased PXP lets the whole week through. Between them this page draws a straight line. Prices are read off the PDF's chart, so they are approximate.</p>
+					</section>
+				</div>
+
+				<div role="tabpanel" data-p="feed" hidden>
+					<section class="tu-card hf-sec" id="hf-feed">
+						<div class="hf-h"><h2>17 witnesses, one number</h2></div>
+						<p class="tu-note">Each dot is the debt ratio that one witness's feed implies. Click a dot to leave that witness out and watch the median move.</p>
+						<div id="hf-fsl"></div><div class="hf-chart" id="hf-dots"></div><p id="hf-dotres" class="hf-res" aria-live="polite"></p>
+						<button type="button" class="tu-btn tu-btn--ghost hf-sm" id="hf-dotall">All 17 back in</button>
+					</section>
+					<section class="tu-card hf-sec" id="hf-lagc">
+						<div class="hf-h"><h2>The official price lags behind</h2></div>
+						<div class="hf-two" id="hf-lagsl"></div><p id="hf-lagres" class="hf-res" aria-live="polite"></p><div class="hf-chart" id="hf-lag"></div>
+						<p class="tu-note">The official price is the median of the last 84 hourly feeds (3.5 days), so half of them must change before it moves.</p>
+					</section>
+				</div>
+
+				<div role="tabpanel" data-p="post" hidden>
+					<section class="tu-card hf-sec" id="hf-post">
+						<div class="hf-h"><h2>How a post's reward is paid</h2></div>
+						<div id="hf-posl"></div><div class="hf-two"><div class="hf-donut" id="hf-pod"></div><div id="hf-por" aria-live="polite"></div></div>
+						<h3>Share of the PXS part that is paid in PXS, by debt ratio</h3><div class="hf-chart" id="hf-poc"></div>
+						<p class="tu-note">Assumes the usual split of a Hive-type chain: half PXP, half PXS. Today's node stops paying PXS at a 20% ratio in one step; HF32 fades it from 10% to 15%.</p>
+					</section>
+				</div>
+
+				<div role="tabpanel" data-p="rules" hidden>
+					<section class="tu-card hf-sec"><h2>Today and hardfork 32</h2><div class="tu-table-wrap"><table class="tu-table hf-wrap"><thead><tr><th>Part</th><th>Today</th><th>Hardfork 32</th></tr></thead><tbody>
+						<tr><td>PXS → PIXA</td><td>Any amount, paid after 3.5 days</td><td>Up to 5% of the PXP value a week, paid after 3.5 days</td></tr>
+						<tr><td>PIXA → PXS</td><td>At once, locks 200%, 5% fee, closed from a 20% ratio</td><td>Also needs PXP: up to 10% of its value a week. In total never more than the account's own PXP. Closed from 15%</td></tr>
+						<tr><td>PXP that counts</td><td>None needed</td><td>Own PXP, minus leased out, plus leased in. Called back = blocked for 7 days</td></tr>
+						<tr><td>Weekly power</td><td>None</td><td>Refills over seven days, does not add up</td></tr>
+						<tr><td>Old PXS</td><td>-</td><td>The same rule, without exception. Conversions still waiting on the day of the fork come back as PXS</td></tr>
+						<tr><td>Author PXS and DPF payouts</td><td>In full below a 20% ratio, nothing from there</td><td>In full up to 10%, then less, zero from 15%. Authors get that share in PIXA</td></tr>
+						<tr><td>Haircut</td><td>From a 30% ratio</td><td>Unchanged</td></tr>
+						<tr><td>Market, transfers, NFTs</td><td>Open</td><td>Open, without a limit</td></tr></tbody></table></div></section>
+					<section class="tu-card hf-sec"><h2>Words</h2><dl class="hf-dl"><dt>PIXA</dt><dd>The coin of the chain.</dd><dt>PXS (Pixa Supra)</dt><dd>The Big Mac referenced supracoin that pays for NFTs.</dd><dt>PXP (Pixa Power)</dt><dd>Staked PIXA.</dd><dt>DPF</dt><dd>The Decentralized Pixa Fund. Its PXS does not count in the debt ratio.</dd><dt>Feed</dt><dd>PIXA per PXS, published by the witnesses. The official price is the median of 3.5 days.</dd><dt>Debt ratio</dt><dd>Value of the PXS outside the DPF, as a share of all PIXA plus that PXS.</dd><dt>Haircut</dt><dd>From a 30% ratio, PXS converts for less than its reference value: the chain never values all PXS at more than 30% of the total.</dd></dl></section>
+					<section class="tu-card hf-sec"><h2>What would prove the design wrong</h2><ul class="hf-ul"><li>A week in which the PXS outside the DPF falls but the debt ratio still rises: conversions feed the price fall, and the weekly power should be lower. Try it in “Everyone leaves” with the price reaction slider.</li><li>A week in which the cheapest PXS on the market stays more than 10% above the official price: NFT buyers are short of PXS, and the weekly power should be higher.</li></ul></section>
+					<section class="tu-card hf-sec"><h2>What this page assumes</h2><ul class="hf-ul"><li>The figures and HF32 rules come from the review PDF. The rules that exist today (200% lock, 5% fee, 3.5 days, haircut formula) follow the pixacore source code.</li><li>In and out share one weekly power: using half of it one way leaves half for the other way.</li><li>Into PXS, the power counts the PIXA cost with its 5% fee. This matches the PDF's 7.8M leased PXP.</li><li>Leased PXP adds weekly power but does not raise the ceiling on creation, which is the account's own PXP.</li><li>New PIXA from post rewards and witnesses is left out.</li></ul></section>
+				</div>
+			</div>
+		</div>
+	</div>
