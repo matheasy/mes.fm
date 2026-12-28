@@ -240,7 +240,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `shapes-geometry-trigonometry.md`: Shapes / Geometry / Trigonometry
 - `shared-calculator-layout.md`: "Hide options" toggle; Dashboard view for the tool-shell calculators; Dashboard round 2; Dashboard round 3
 - `shared-cloud-files.md`: The button and window know the page's own project file; ☁ Cloud on /excel, /docx, /pdf, /text, /photo, /draw, /3d-studio; AutoSave switch on every ☁ Cloud page; Save As never empties a file
-- `shared-header-and-width.md`: Header buttons on phones; Hide the floating top bar on phones; Wide / Theatre keep the sidebar + ad on any widescreen; Width switch floats; Header buttons on phones: always ONE row + a More panel; Titles; hub-theatre float; Mobile Apps in every burger menu
+- `shared-header-and-width.md`: Header buttons on phones; Hide the floating top bar on phones; Wide / Theatre keep the sidebar + ad on any widescreen; Width switch floats; Header buttons on phones: always ONE row + a More panel; Titles; hub-theatre float; Mobile Apps in every burger menu; Long page titles start beside their colour...
 - `shared-hive-login.md`: Hive login without the extension: HiveAuth; Hive Keychain 4; Share my score on Hive
 - `shared-jump-to.md`: Jump-to scrollspy; Jump-to search; Jump-to sidebar padding + Comments entry; "Show on the page" in the floating panel
 - `shared-mobile-apps.md`: iPhone apps: camera + microphone texts; iPhone apps: "Save to Photos" text; Mobile apps refresh; Android tester notes; Offline copies; Card views + Polls / Timer on the App Store; App hubs: search + chips, "your Mac"; Where every app stands at Apple; Desktop download card; Photos permission text in ...
