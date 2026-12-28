@@ -1,12 +1,12 @@
 {
  "_about": "Newest version of each MES desktop program (GitHub downloads), read by desktop-shell/src/update.js. Written by desktop-shell/latest.py after a release is live.",
  "notes": {
-  "v": "1.0.7",
-  "what": "The last words of a recording are no longer cut off when you pause or stop.",
+  "v": "1.0.8",
+  "what": "The pen's eraser button no longer types \"e\" in another program, a symbol window, and fixes for the lasso, erasing and links.",
   "sha": {
-   "mac": "e968a8d9056fa78a9a414e08f58711c6a0448ce03b3e1f96f3cc36f0d2d32a57",
-   "mac-intel": "bdc0499d5b9c0759e94b949c255c953d273cb229cde415ac9dde99cea53de798",
-   "windows": "fd83ae999db1f67bcfd7d2a11e2b10c4d3ef365b06fdce256f5563134aa2b16d"
+   "mac": "d76d364285c0b733b6dfd45102a4aee1c6d96ab46b9f93e888d77c2ccc3e1c33",
+   "mac-intel": "67a9fadb2012f77363cd3e98fcdd67d10e20c0af3342c41e9ca35f209a3583ee",
+   "windows": "a84d055c8b5faa181818f3100599f421493056397a6a4c9eaa41bd14949aa624"
   }
  },
  "sheets": {
