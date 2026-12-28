@@ -29,6 +29,23 @@
 	function vCodec(c) { return /^(avc1|avc3)/.test(c) ? "avc" : /^(hev1|hvc1)/.test(c) ? "hevc" : /^vp09/.test(c) ? "vp9" : /^av01/.test(c) ? "av1" : null; }
 	function aCodec(c) { return /^mp4a/.test(c) ? "aac" : /^opus/i.test(c) ? "opus" : null; }
 
+	/* mp4box adds up the lengths of the pictures and reads only the first piece's own start time. Chrome gives the last picture of each piece a
+	   length of 1/30 s, however long it stayed on the screen, so on a still screen the picture ran ahead of the sound, more with every piece. Put
+	   every piece where the file says it starts (tfdt). */
+	var pieceTimes = function (mp4, trak) {
+		var ss = trak.samples || [], ts = (ss[0] && ss[0].timescale) || 1, id = trak.tkhd && trak.tkhd.track_id, off = 0;
+		var at = [], all = 0;   // [first sample, start time] of every piece (mp4box's own first_sample_index is really the last one)
+		(mp4.moofs || []).forEach(function (m) { (m.trafs || []).forEach(function (t) { if (!t.tfhd || t.tfhd.track_id !== id || !t.sample_number) return; if (t.tfdt) at.push([all, t.tfdt.baseMediaDecodeTime]); all += t.sample_number; }); });
+		at.forEach(function (x) { x[0] += ss.length - all; });
+		at.forEach(function (x, n) {
+			var i = x[0], s0 = ss[i]; if (!s0) return;
+			var add = x[1] - s0.dts; if (Math.abs(add - off) > ts / 200) off = add;   // less than 5 ms = rounding: leave it
+			var end = n + 1 < at.length ? at[n + 1][0] : ss.length;
+			if (off) for (var k = i; k < end; k++) { ss[k].dts += off; ss[k].cts += off; }
+			if (i > 0 && ss[i].dts > ss[i - 1].dts) ss[i - 1].duration = ss[i].dts - ss[i - 1].dts;
+		});
+	};
+
 	// every sample of the first video + audio track (reads the whole file; mdat data is not kept)
 	function readTables(file, onProgress) {
 		return new Promise(function (resolve, reject) {
@@ -45,6 +62,7 @@
 					mp4.flush();
 					if (!info) throw new Error("No MP4 header found.");
 					var vt = info.videoTracks[0], at = info.audioTracks[0];
+					[vt, at].forEach(function (t) { if (t) pieceTimes(mp4, mp4.getTrackById(t.id)); });
 					resolve({ info: info, v: vt && { t: vt, trak: mp4.getTrackById(vt.id) }, a: at && { t: at, trak: mp4.getTrackById(at.id) } });
 				} catch (e) { reject(e); }
 			})();
@@ -95,5 +113,5 @@
 		if (opts.onProgress) opts.onProgress(1);
 		return opts.writable ? null : new Blob([target.buffer], { type: "video/mp4" });
 	}
-	window.MESMp4Fix = { isFragmented: isFragmented, fix: fix };
+	window.MESMp4Fix = { isFragmented: isFragmented, fix: fix, pieceTimes: pieceTimes };
 })();

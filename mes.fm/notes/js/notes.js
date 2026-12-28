@@ -376,7 +376,7 @@ var MESRec = (function () {
 	 * the copy, not the capture. R.canSteady() false (no frame API) = the track itself comes back. */
 	R.canSteady = function () { return typeof window !== "undefined" && !!(window.MediaStreamTrackProcessor && window.MediaStreamTrackGenerator && window.VideoFrame && window.OffscreenCanvas); };
 	R.steady = function (track, bg) {
-		if (!R.canSteady()) return { track: track, hold: function () { /* nothing to hold */ }, ready: function () { return Promise.resolve(null); }, stop: function () { /* the capture's own track */ } };
+		if (!R.canSteady()) return { track: track, hold: function () { /* nothing to hold */ }, ready: function () { return Promise.resolve(null); }, flush: function () { /* no copy to send */ }, stop: function () { /* the capture's own track */ } };
 		var W = 0, H = 0, lw = 0, lh = 0, cv = null, cx = null, last = null, sent = -1, at = 0, over = false, wait = null, out = new window.MediaStreamTrackGenerator({ kind: "video" });
 		var rd = new window.MediaStreamTrackProcessor({ track: track }).readable.getReader(), wr = out.writable.getWriter(), timer1 = 0;
 		function fit(f, ts) {
@@ -404,9 +404,20 @@ var MESRec = (function () {
 		return {
 			track: out, hold: function () { W = lw; H = lh; },
 			ready: function (ms) { return new Promise(function (res) { var f = function () { clearTimeout(t); res(lw ? { w: lw, h: lh } : null); }, t = setTimeout(f, ms); if (lw) f(); else wait = f; }); },
+			/* the picture that is showing now, sent once more: without it the file's last picture can be a second older than its last sound */
+			flush: function () { if (last && !over) put(last.clone(), sent + (performance.now() - at) * 1000).catch(function () { /* ending */ }); },
 			stop: function () { end(); rd.cancel().catch(function () { /* ignore */ }); }
 		};
 	};
+
+	/* Right after MediaRecorder.start(): the browser counts the first picture as time 0, and on a still screen the next one came up to a second
+	 * later, so the picture ran that much ahead of the voice in the whole file. Twice, in case the first is too early for the recorder. */
+	R.head = function (pic) { if (!pic || !pic.flush) return; pic.flush(); setTimeout(pic.flush, 33); };
+
+	/* Before a pause or a stop: sound reaches the recorder about 0.1 to 0.2 s after it was made, so what was said up to the click is still on
+	 * its way, and on a still screen the last picture can be up to a second old. Wait for the sound, send the picture of now, then call fn. */
+	R.TAIL = 250;
+	R.tail = function (pic, fn) { setTimeout(function () { if (pic && pic.flush) pic.flush(); setTimeout(fn, 50); }, R.TAIL); };
 
 	/* ---------- what can this browser do ---------- */
 	R.caps = function (nav, win) {
@@ -2167,7 +2178,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 						/* "start again": same screen, microphone and sound, a fresh recorder; the old take is thrown away */
 						again = false; take.drop(); newTake();
 						try { var m2 = new MediaRecorder(stream, mopt); } catch (x) { api.toast("Could not start again: " + x.message); finish(); return; }
-						hook(m2); if (rec) rec.mr = m2; m2.start(1000); timer.start(performance.now()); $("nt-recbar").classList.remove("is-paused"); $("nt-recpause").textContent = "❚❚"; mark(); paintBar(); api.toast("Started again: the last take was thrown away.");
+						hook(m2); if (rec) rec.mr = m2; m2.start(1000); R.head(pic); timer.start(performance.now()); $("nt-recbar").classList.remove("is-paused"); $("nt-recpause").textContent = "❚❚"; mark(); paintBar(); api.toast("Started again: the last take was thrown away.");
 						return;
 					}
 					finish();
@@ -2187,8 +2198,8 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 					done(x.rec, x.blob);
 				}).catch(function (e) { api.toast("Could not finish the recording: " + (e && e.message || e) + ". What was saved comes back when you reload this page."); }).then(function () { saving--; });
 			}
-			rec = self = { mr: mr, disp: disp, mic: mic, pz: [], sc: [], take: take, bps: bps, again: function () { again = true; self.pz = []; self.sc = []; curLog = curBox ? { p: [], k: [] } : null; try { rec.mr.stop(); } catch (x) { again = false; } } };
-			mr.start(1000); timer.start(performance.now()); curStart();
+			rec = self = { mr: mr, pic: pic, disp: disp, mic: mic, pz: [], sc: [], take: take, bps: bps, again: function () { again = true; self.pz = []; self.sc = []; curLog = curBox ? { p: [], k: [] } : null; try { rec.mr.stop(); } catch (x) { again = false; } } };
+			mr.start(1000); R.head(pic); timer.start(performance.now()); curStart();
 			clearInterval(tick); tick = setInterval(paintBar, 250); roomAt = 0; roomNow = null;
 			paintBar(); mark();
 			if (pick && pick.fallback) api.toast("Recording as WebM (this browser can't make MP4).");
@@ -2286,7 +2297,7 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 				tx.oncomplete = function () { db.close(); }; tx.onerror = function () { db.close(); };
 			};
 		}
-		function restart() { if (!rec || !rec.again) return; if (rec.mr.state === "paused") { try { rec.mr.resume(); } catch (e) { /* ignore */ } } rec.again(); }
+		function restart() { if (!rec || !rec.again || tailing) return; if (rec.mr.state === "paused") { try { rec.mr.resume(); } catch (e) { /* ignore */ } } rec.again(); }
 		/* a picture of what is being recorded (the cropped page, or the shared screen), saved as a PNG */
 		function shot() {
 			if (!rec) return; var vt = rec.disp.getVideoTracks()[0]; if (!vt) return;
@@ -2296,10 +2307,14 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 				c.toBlob(function (b) { if (!b) return; var d = new Date(), p = function (x) { return (x < 10 ? "0" : "") + x; }; api.download(b, "Notes screenshot " + d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + "." + p(d.getMinutes()) + "." + p(d.getSeconds()) + ".png"); api.toast("Screenshot saved."); }, "image/png");
 			}).catch(function (e) { api.toast("Could not take the screenshot: " + (e.message || e)); });
 		}
-		function pause() {
-			if (!rec) return;
+		/* the last words and the last picture get in before a pause or a stop (R.tail); a Stop pressed meanwhile follows at once */
+		var tailing = false, thenStop = false;
+		function ending(fn) { var r = rec; tailing = true; thenStop = false; R.tail(r.pic, function () { tailing = false; if (rec !== r) return; fn(); if (thenStop) { thenStop = false; stop(); } }); }
+		function pause(now) {
+			if (!rec || tailing) return;
+			if (rec.mr.state === "recording" && now !== true) return ending(function () { pause(true); });
 			if (rec.mr.state === "recording") { (rec.pz = rec.pz || []).push(Math.round(timer.elapsed(performance.now()))); rec.mr.pause(); timer.pause(performance.now()); $("nt-recbar").classList.add("is-paused"); $("nt-recpause").textContent = "▶"; }
-			else if (rec.mr.state === "paused") { rec.mr.resume(); timer.resume(performance.now()); $("nt-recbar").classList.remove("is-paused"); $("nt-recpause").textContent = "❚❚"; }
+			else if (rec.mr.state === "paused") { rec.mr.resume(); R.head(rec.pic); timer.resume(performance.now()); $("nt-recbar").classList.remove("is-paused"); $("nt-recpause").textContent = "❚❚"; }
 			rec.take.note({ ms: Math.round(timer.elapsed(performance.now())), pz: rec.pz, sc: rec.sc });
 			mark(); paintBar();
 		}
@@ -2310,6 +2325,10 @@ if (typeof window !== "undefined") window.MESNotesRecs = MESNotesRecs;
 			mark();
 		}
 		function stop() {
+			if (!rec) return; if (tailing) { thenStop = true; return; }
+			if (rec.mr.state === "recording") ending(stopNow); else stopNow();
+		}
+		function stopNow() {
 			if (!rec) return; var r = rec; rec = null;
 			timer.stop(performance.now()); clearInterval(tick); if (pip) pip.close(); roomNow = null; $("nt-recwarn").hidden = true;
 			try { if (r.mr.state !== "inactive") r.mr.stop(); } catch (e) { /* ignore */ }

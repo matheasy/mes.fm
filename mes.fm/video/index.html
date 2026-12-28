@@ -626,7 +626,15 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#vd .vd.vd-bar1 .vd-time {font-size:0.82em;} #vd .vd.vd-bar1 #vd-tin {padding:0.05em 0.25em;min-height:0;}
 	#vd .vd.vd-bar1 .vd-tools .vd-xt {display:none;} #vd .vd.vd-bar1 .vd-div {height:16px;} #vd .vd.vd-bar1 .vd-chk {font-size:0.82em;}
 	#vd .vd.vd-bar1 #vd-zoom {width:6em;}
-	#vd #vd-split2 {display:none;} #vd .vd.vd-bar2 #vd-split2 {display:inline-flex;} /* Minimal hides the tools row: keep Split one click away */
+	/* Split is the button used most: solid colour, scissors and its key; "all layers" beside it in outline */
+	#vd .vd-split {display:inline-flex;align-items:center;gap:0.35em;font-weight:700;white-space:nowrap;background:var(--vd-acc);border-color:var(--vd-acc);color:#fff;padding-left:0.7em;padding-right:0.6em;}
+	#vd .vd-split:hover:not(:disabled) {background:#be123c;border-color:#be123c;color:#fff;}
+	#vd .vd-split.vd-splitall {background:transparent;color:var(--vd-fg);} #vd .vd-split.vd-splitall:hover:not(:disabled) {background:var(--vd-acc);color:#fff;}
+	#vd .vd-scis {width:1.25em;height:1.25em;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;}
+	#vd .vd-split kbd {font:inherit;font-size:0.82em;line-height:1.35;padding:0 0.4em;border-radius:0.3em;background:rgba(0,0,0,0.28);color:inherit;border:0;} #vd .vd-split kbd:empty {display:none;}
+	#vd .vd.vd-bar1 .vd-tools .vd-split {padding:0.1em 0.65em;font-size:0.86em;}
+	@media (pointer:coarse) {#vd .vd-split kbd {display:none;}}
+	#vd #vd-split2, #vd #vd-splitall2 {display:none;} #vd .vd.vd-bar2 #vd-split2, #vd .vd.vd-bar2 #vd-splitall2 {display:inline-flex;} /* Minimal hides the tools row: keep Split one click away */
 	#vd .vd.vd-bar2 .vd-tools {height:0;min-height:0;padding:0;border:0;overflow:hidden;visibility:hidden;} /* kept in the grid so the rows below don't shift */
 	#vd .vd.vd-pvfill .vd-seek {order:-1;flex:1 0 100%;} #vd .vd.vd-pvfill .vd-transport {flex-wrap:wrap;}
 	/* Compact with room to spare: words back, still one row (fitBars in app.js decides) */
@@ -1096,6 +1104,8 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 	body.dark-mode #vd .vd-msync.is-in{color:#75e69e}
 	body.dark-mode #vd .vd-msync.is-warn{color:#fcd05f}
 	body.dark-mode #vd .vd-monly{border:1px solid #c89104}
+	body.dark-mode #vd .vd-split:hover:not(:disabled){border-color:#e9164a}
+	body.dark-mode #vd .vd-split kbd{background:rgba(82,82,82,0.28)}
 	body.dark-mode #vd .vd-dlg .vd-cmp-dn{border:1px solid #3e495b}
 	body.dark-mode #vd .vd-dlg .vd-cmp-rbtn.vd-primary{border-color:#f88807}
 	body.dark-mode #vd .vd-dlg .vd-q{background:#3d4b66}
@@ -1538,7 +1548,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 						<span class="vd-time" id="vd-time"><input type="text" id="vd-tin" value="0:00;00" spellcheck="false" autocomplete="off" inputmode="text" aria-label="Playhead time: type a time and press Enter to go there" title="Type a time and press Enter to go there: 4:23;13, 1:02:03, 263, 2m30s, +10 or -5 (from here). Ctrl+G jumps here."> / <span id="vd-tdur">0:00;00</span><span id="vd-tleft" title="How long it takes to watch the rest, from the playhead to the end, at this preview speed"></span></span>
 						<span class="vd-sp"></span>
 						<button type="button" class="vd-btn vd-sm vd-ico" id="vd-undo2" title="Undo (Ctrl+Z)" aria-label="Undo">&#8630;</button><button type="button" class="vd-btn vd-sm vd-ico" id="vd-redo2" title="Redo (Ctrl+Shift+Z)" aria-label="Redo">&#8631;</button>
-						<button type="button" class="vd-btn vd-sm" id="vd-split2" title="Split at the playhead (S)">&#9986; <span class="vd-lbl">Split</span></button>
+						<button type="button" class="vd-btn vd-sm vd-split" id="vd-split2"><svg class="vd-scis" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 7.8 20 18M8.5 16.2 20 6"/></svg>Split <kbd>S</kbd></button><button type="button" class="vd-btn vd-sm vd-split vd-splitall" id="vd-splitall2"><svg class="vd-scis" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 7.8 20 18M8.5 16.2 20 6"/></svg>All <kbd>&#8679;S</kbd></button>
 						<span class="vd-bz" role="group" aria-label="Preview zoom"><button type="button" class="vd-btn vd-sm" id="vd-bzfit" title="Fit the whole frame in the preview">Fit</button><button type="button" class="vd-btn vd-sm vd-ico" id="vd-bzout" title="Zoom the preview out 1% (hold to keep going)" aria-label="Zoom the preview out 1%">&minus;</button><span class="vd-vzbox"><input type="text" id="vd-bzpct" class="vd-vzpct" value="100%" spellcheck="false" autocomplete="off" inputmode="decimal" aria-label="Preview zoom in percent: type a number and press Enter"><select id="vd-bzsel" aria-label="Preview zoom presets" title="Preview zoom presets"></select></span><button type="button" class="vd-btn vd-sm vd-ico" id="vd-bzin" title="Zoom the preview in 1% (hold to keep going)" aria-label="Zoom the preview in 1%">+</button></span>
 						<span class="vd-menu vd-snapwrap"><button type="button" class="vd-btn vd-sm" id="vd-snap" title="Save this frame as a picture (PNG, JPEG or WebP: choose with the arrow)"><span class="vd-ic1" aria-hidden="true">&#128247;</span><span class="vd-lbl" id="vd-snaplbl">PNG</span></button><button type="button" class="vd-btn vd-sm vd-snapdd" id="vd-snapdd" aria-haspopup="true" aria-expanded="false" title="Picture type for saved frames" aria-label="Picture type for saved frames">&#9662;</button><div class="vd-pop vd-snappop" id="vd-snappop" hidden><div class="vd-snaphd">Save frames as</div><label class="vd-snapopt"><input type="radio" name="vd-snapfmt" value="png"> <b>PNG</b> <small>exact, biggest files</small></label><label class="vd-snapopt"><input type="radio" name="vd-snapfmt" value="jpg"> <b>JPEG</b> <small>about 5-10&times; smaller</small></label><label class="vd-snapopt"><input type="radio" name="vd-snapfmt" value="webp"> <b>WebP</b> <small>smallest, newer apps</small></label><label class="vd-snapq" id="vd-snapqrow">Quality <input type="range" id="vd-snapq" min="50" max="100" step="1"> <span id="vd-snapqv">90</span></label><div class="vd-snapnote" id="vd-snapnote"></div></div></span>
 						<button type="button" class="vd-btn vd-sm" id="vd-pvwin" aria-pressed="false" title="Play the preview filling the browser window (F; Esc leaves)">&#10530; <span class="vd-lbl">Fill window</span></button>
@@ -1552,7 +1562,8 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			</div>
 			<div class="vd-hgrip" id="vd-tlgrip" role="separator" aria-orientation="horizontal" aria-label="Timeline height" tabindex="0" title="Drag to make the preview or the timeline bigger (double-click: normal)"><i></i></div>
 			<div class="vd-tools" role="toolbar" aria-label="Timeline tools">
-				<button type="button" class="vd-btn vd-sm" id="vd-split" title="Split at the playhead (S)">&#9986; Split</button>
+				<button type="button" class="vd-btn vd-sm vd-split" id="vd-split"><svg class="vd-scis" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 7.8 20 18M8.5 16.2 20 6"/></svg>Split <kbd>S</kbd></button>
+				<button type="button" class="vd-btn vd-sm vd-split vd-splitall" id="vd-splitall"><svg class="vd-scis" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 7.8 20 18M8.5 16.2 20 6"/></svg>Split all layers <kbd>&#8679;S</kbd></button>
 				<button type="button" class="vd-btn vd-sm" id="vd-del" title="Delete (Delete)">Delete</button>
 				<button type="button" class="vd-btn vd-sm" id="vd-ripple" title="Delete and close the gap (Shift+Delete)">Ripple delete</button>
 				<span class="vd-div"></span>
@@ -1694,7 +1705,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/desktop-card.js?v=1" defer></script><script src="/main_js/key-names.js?v=1" defer></script><script src="/main_js/tab-progress.js?v=1" defer></script><script src="/main_js/cloud-files.js?v=5" defer></script><script src="/main_js/select-search.js?v=1" defer></script><script src="/main_js/mic-pick.js?v=1" defer></script><script src="/main_js/vfx.js?v=1" defer></script><script src="/main_js/shader-art.js?v=1" defer></script><script src="/video/js/video.js?v=127" defer></script>
+	<script src="/main_js/desktop-card.js?v=1" defer></script><script src="/main_js/key-names.js?v=1" defer></script><script src="/main_js/tab-progress.js?v=1" defer></script><script src="/main_js/cloud-files.js?v=5" defer></script><script src="/main_js/select-search.js?v=1" defer></script><script src="/main_js/mic-pick.js?v=1" defer></script><script src="/main_js/vfx.js?v=1" defer></script><script src="/main_js/shader-art.js?v=1" defer></script><script src="/video/js/video.js?v=128" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

@@ -958,7 +958,7 @@
 },
 "/photo":{
 "added":"2026-10-16",
-"updated":"2026-12-24",
+"updated":"2026-12-27",
 "type":"Tool"
 },
 "/photoelectric-effect-simulator":{
@@ -1413,7 +1413,7 @@
 },
 "/watch":{
 "added":"2026-11-07",
-"updated":"2026-12-27",
+"updated":"2026-12-26",
 "type":"Tool"
 },
 "/water-intake-calculator":{

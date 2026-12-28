@@ -689,7 +689,7 @@ console.log(pass + " passed, " + fail + " failed");
 	eq([V.sectionStep(L, 20.5, -1, 1).t, V.sectionStep(L, 25, -1, 1).t], [0, 20], "while playing: previous goes on past the one just started");
 	eq(V.normalize({ v: 1, tracks: [], clips: [], sc: { m1: { sc: [{ t: 5, n: "x" }, { t: "bad" }], s1: "Start" }, m2: 3 } }).sc, { m1: { sc: [{ t: 5, n: "x" }], s1: "Start" } }, "sections kept in the project"); eq(V.normalize({ v: 1, tracks: [], clips: [] }).sc === undefined, true, "none = nothing stored");
 	(function () {
-		var p = V.newProject(); p.clips = V.normClips([{ id: "a", type: "video", media: "m", track: p.tracks[0].id, start: 0, in: 0, out: 30 }, { id: "b", type: "video", media: "n", track: p.tracks[0].id, start: 30, in: 0, out: 10 }], p.tracks, 0);
+		var p = V.newProject(); p = V.normalize({ v: 1, tracks: p.tracks, clips: [{ id: "a", type: "video", media: "m", track: p.tracks[0].id, start: 0, in: 0, out: 30 }, { id: "b", type: "video", media: "n", track: p.tracks[0].id, start: 30, in: 0, out: 10 }] });
 		var none = function (id) { return { id: id, kind: "video", dur: 60 }; }, secs = function (id) { return { id: id, kind: "video", dur: 60, sc: id === "m" ? [{ t: 12, n: "" }, { t: 20, n: "" }] : null, s1: "" }; }, r = function (m, sel, t) { var x = V.pickRange(p, m, sel, t); return x && [x.a, x.b, x.why]; };
 		eq(r(none, [], 5), [5, 15, "near"], "play only: 10 s from here"); eq(r(none, [], 39.8), [30, 40, "near"], "play only: near the end"); eq(r(none, ["b"], 5), [30, 40, "clips"], "play only: the selected clip");
 		eq(r(secs, ["b"], 13), [12, 20, "section"], "play only: the section at the playhead"); eq(r(secs, [], 25), [20, 40, "section"], "play only: the last section");
