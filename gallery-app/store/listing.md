@@ -40,6 +40,9 @@ Private by design: your photos and videos stay on your phone. No account, no ads
 
 Made by Math Easy Solutions (mes.fm). The same gallery works in any browser at mes.fm/gallery.
 
+## What's new in 1.0.3
+The Watch tab gives you the whole picture: while a video plays, the buttons and the speed column fade away after three seconds and come back with a tap. Sideways, the buttons keep clear of the camera cut-out.
+
 ## What's new in 1.0.2
 The Watch tab works better: the CC button now always turns captions off (or on), the speed buttons can be dragged out of the way of a video's own buttons, and the text is easier to read in dark mode.
 
