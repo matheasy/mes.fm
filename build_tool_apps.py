@@ -2784,6 +2784,15 @@ APP_STORE = {
     "landsnip": ("MES Landsnip", "https://apps.apple.com/us/app/id6851357290"),
     "avatar": ("MES Avatar", "https://apps.apple.com/us/app/id6851374973"),
     "dyeburst": ("MES Bubble Burst", "https://apps.apple.com/us/app/id6850784010"),
+    "notes": ("MES Notes", "https://apps.apple.com/us/app/id6851542052"),
+    "docx": ("MES Docx", "https://apps.apple.com/us/app/id6851543192"),
+    "text": ("MES Text", "https://apps.apple.com/us/app/id6851542766"),
+    "video": ("MES Video Editor", "https://apps.apple.com/us/app/id6851840033"),
+    "photo": ("MES Photo Editor", "https://apps.apple.com/us/app/id6851834817"),
+    "draw": ("MES Draw", "https://apps.apple.com/us/app/id6851835165"),
+    **{s: ("MES Calendar", "https://apps.apple.com/us/app/id6851872045") for s in ("calendar", "reminder")},
+    **{s: ("MES Music", "https://apps.apple.com/us/app/id6851825191") for s in ("chords", "metronome", "tuner")},
+    # MES Weather, MES Converter and the bundles (Simulators, Calculators, Math, Tools, Typing Test, Sky) are not here: main_js/app-links.js shows those from apps.json
     **{s: ("MES Gallery", "https://apps.apple.com/us/app/id6850480337") for s in ("gallery", "watch")},
     **{s: ("MES Kids", "https://apps.apple.com/us/app/id6841188586") for s in ("kids", "kids-flashcards", "kids-animal-sounds", "kids-abc", "kids-shapes",
                                                                            "kids-numbers", "kids-math", "kids-bible")},
@@ -2804,7 +2813,9 @@ APP_ANDROID = {"MES BMI Calculator": "bmi", "MES Grade Calculator": "grade", "ME
                "MES Polls": "polls", "MES Copy Text": "copytext", "MES Audio Editor & Recorder": "audio", "MES Car Sandbox": "car",
                "MES PDF": "pdf", "MES Timer": "timer", "MES Falling Blocks": "blocks", "MES Storage": "storage",
                "MES GPS Map Camera": "gpscamera", "MES Bible": "bible", "MES Kids": "kids", "MES Scanner": "scan", "MES Free Kicks": "freekick",
-               "MES Gallery": "gallery", "MES Landsnip": "landsnip", "MES Avatar": "avatar", "MES Bubble Burst": "dyeburst"}
+               "MES Gallery": "gallery", "MES Landsnip": "landsnip", "MES Avatar": "avatar", "MES Bubble Burst": "dyeburst",
+               "MES Notes": "notes", "MES Docx": "docx", "MES Text": "text", "MES Video Editor": "video", "MES Photo Editor": "photo", "MES Draw": "draw",
+               "MES Calendar": "calendar", "MES Music": "music"}
 # every app in APP_STORE is on Android too: a missing one silently lost its "Get on Android" link (GPS Camera and Bible, 2026-12-21)
 assert not {n for n, _ in APP_STORE.values()} - set(APP_ANDROID), "add these to APP_ANDROID: %s" % sorted({n for n, _ in APP_STORE.values()} - set(APP_ANDROID))
 

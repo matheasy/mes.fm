@@ -74,19 +74,40 @@
     dyeburst: { name: "MES Bubble Burst", pkg: "fm.mes.dyeburst", key: "dyeburstAppBannerHidden",
       ios: "https://apps.apple.com/us/app/id6850784010", extra: " (a bubble game where your coins repaint the bubbles)" },
     notes: { name: "MES Notes", pkg: "fm.mes.notes", key: "notesAppBannerHidden",
-      ios: "", extra: " (handwriting, typing, PDFs and pictures on one page)" },
+      ios: "https://apps.apple.com/us/app/id6851542052", extra: " (handwriting, typing, PDFs and pictures on one page)" },
     sheets: { name: "MES Sheets", pkg: "fm.mes.sheets", key: "sheetsAppBannerHidden",
       ios: "", extra: " (open, edit and save .xlsx, .xls, .ods and .csv files)" },
     docx: { name: "MES Docx", pkg: "fm.mes.docx", key: "docxAppBannerHidden",
-      ios: "", extra: " (read, edit and print .docx documents)" },
+      ios: "https://apps.apple.com/us/app/id6851543192", extra: " (read, edit and print .docx documents)" },
     text: { name: "MES Text", pkg: "fm.mes.text", key: "textAppBannerHidden",
-      ios: "", extra: " (text files, Markdown, logs and code)" },
+      ios: "https://apps.apple.com/us/app/id6851542766", extra: " (text files, Markdown, logs and code)" },
     calendar: { name: "MES Calendar", pkg: "fm.mes.calendar", key: "calendarAppBannerHidden",
-      ios: "", extra: " (calendar, moon phases, holidays and reminders)" },
+      ios: "https://apps.apple.com/us/app/id6851872045", extra: " (calendar, moon phases, holidays and reminders)" },
     music: { name: "MES Music", pkg: "fm.mes.music", key: "musicAppBannerHidden",
-      ios: "", extra: " (chords and scales, metronome and tuner)" },
+      ios: "https://apps.apple.com/us/app/id6851825191", extra: " (chords and scales, metronome and tuner)" },
     video: { name: "MES Video Editor", pkg: "fm.mes.video", key: "videoAppBannerHidden",
-      ios: "", extra: " (cut and join videos, titles, captions, music, MP4 export)" }
+      ios: "https://apps.apple.com/us/app/id6851840033", extra: " (cut and join videos, titles, captions, music, MP4 export)" },
+    photo: { name: "MES Photo Editor", pkg: "fm.mes.photo", key: "photoAppBannerHidden",
+      ios: "https://apps.apple.com/us/app/id6851834817", extra: " (edit photos with layers, text, filters and masks)" },
+    draw: { name: "MES Draw", pkg: "fm.mes.draw", key: "drawAppBannerHidden",
+      ios: "https://apps.apple.com/us/app/id6851835165", extra: " (draw, sketch and doodle with brushes, shapes and text)" },
+    simulators: { name: "MES Simulators", pkg: "fm.mes.simulators", key: "simulatorsAppBannerHidden",
+      ios: "https://apps.apple.com/us/app/id6851836183", extra: " (55 science simulators in one app, offline)" },
+    calculators: { name: "MES Calculators", pkg: "fm.mes.calculators", key: "calculatorsAppBannerHidden",
+      ios: "https://apps.apple.com/us/app/id6851895119", extra: " (68 calculators in one app, offline)" },
+    /* "new" = live in the App Store, not in Google Play yet: no Android steps anywhere (build_app_registry.py reads it) */
+    converter: { name: "MES Converter", pkg: "fm.mes.converter", key: "converterAppBannerHidden", "new": true,
+      ios: "https://apps.apple.com/us/app/id6851990039", extra: " (convert and shrink pictures, videos, sound and files)" },
+    math: { name: "MES Math", pkg: "fm.mes.math", key: "mathAppBannerHidden", "new": true,
+      ios: "https://apps.apple.com/us/app/id6851929877", extra: " (calculator, algebra, graphs, derivatives and integrals)" },
+    sky: { name: "MES Sky", pkg: "fm.mes.sky", key: "skyAppBannerHidden", "new": true,
+      ios: "https://apps.apple.com/us/app/id6851990111", extra: " (tonight's sky, the Moon, planets and live flights)" },
+    tools: { name: "MES Tools", pkg: "fm.mes.tools", key: "toolsAppBannerHidden", "new": true,
+      ios: "https://apps.apple.com/us/app/id6851988764", extra: " (32 everyday tools in one app)" },
+    typing: { name: "MES Typing Test", pkg: "fm.mes.typing", key: "typingAppBannerHidden", "new": true,
+      ios: "https://apps.apple.com/us/app/id6851991569", extra: " (typing speed, listening test and progress)" },
+    weather: { name: "MES Weather", pkg: "fm.mes.weather", key: "weatherAppBannerHidden", "new": true,
+      ios: "https://apps.apple.com/us/app/id6851984021", extra: " (the forecast in plain words)" }
   };
   function joinUrl(a) { return "https://play.google.com/apps/testing/" + a.pkg; }   // "Join on the web" (Play Console)
   function storeUrl(a) { return "https://play.google.com/store/apps/details?id=" + a.pkg; }   // "Join on Android" (Play Console)
@@ -184,7 +205,7 @@
     }
     Array.prototype.forEach.call(nodes, function (el) {
       var a = APPS[el.getAttribute("data-mes-tester")];
-      if (!a || el.getAttribute("data-mes-tester-done")) return;
+      if (!a || a["new"] || el.getAttribute("data-mes-tester-done")) return;
       el.setAttribute("data-mes-tester-done", "1");
       if (el.tagName === "DETAILS") {          // mobile-apps.html signup
         var sum = el.querySelector("summary");
