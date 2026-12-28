@@ -358,7 +358,7 @@ var GC = (function () {
 	   l<x_y> (label on the graph, dragged there) and, always last, t<label text>. Everything read back is checked: a link comes from anyone. */
 	var PALETTE = ['#c74440', '#2d70b3', '#388c46', '#6042a6', '#fa7e19', '#1b1b1b', '#e0409a', '#00968a'];
 	var CODES = { '≥': 'g', '≤': 'l', '>': 'G', '<': 'L', 'π': 'p', 'θ': 't', '|': 'a', '⌊': 'f', '⌋': 'F', '⌈': 'c', '⌉': 'C', '^': 'u', '{': 'o', '}': 'k', '√': 'r', '!': 'i', '~': 'n', ':': 'd', '_': 's', '&': 'A', '#': 'H', '"': 'q', "'": 'Q' }, BACK = {};
-	Object.keys(CODES).forEach(function (k) { BACK[CODES[k]] = k; });
+	Object.keys(CODES).forEach(function (k) { BACK[CODES[k]] = k; }); BACK.j = ';';   // only in labels: a plain ; parts the options of a row
 	function enc(t) { return String(t).replace(/>=/g, '≥').replace(/<=/g, '≤').replace(/\s+/g, ' ').replace(/[\s\S]/gu, function (c) { return c === ' ' ? '_' : CODES[c] ? '!' + CODES[c] : /[A-Za-z0-9.,;=()*+\-\/$@]/.test(c) ? c : encodeURIComponent(c); }); }
 	function dec(t) { return t.replace(/ /g, '+').replace(/_/g, ' ').replace(/!([A-Za-z])/g, function (m, c) { return BACK[c] || ''; }); }
 	function n3(v) { return String(+(+v).toPrecision(4)).replace(/^(-?)0\./, '$1.').replace('e+', 'e'); }
@@ -380,7 +380,7 @@ var GC = (function () {
 			var o = [], pc = PALETTE.indexOf(r.color);
 			if (r.color && r.color !== PALETTE[i % PALETTE.length]) o.push('c' + (pc >= 0 ? pc : r.color.slice(1)));
 			if (r.w) o.push('w' + n3(r.w)); if (r.d) o.push('d' + r.d); if (r.f != null) o.push('f' + Math.round(r.f)); if (!r.show) o.push('h');
-			if (r.lab) o.push('l' + (r.lx != null && r.ly != null ? n3(r.lx) + ',' + n3(r.ly) : '')); if (r.lt) o.push('t' + enc(r.lt));
+			if (r.lab) o.push('l' + (r.lx != null && r.ly != null ? n3(r.lx) + ',' + n3(r.ly) : '')); if (r.lt) o.push('t' + enc(r.lt).replace(/;/g, '!j'));
 			return enc(r.text) + (o.length ? ':' + o.join(';') : '');
 		}).join('~');
 		if (s.p && s.p.length) q += '&p=' + s.p.map(function (a) { return enc(a[0]) + n3(a[1]) + (a[2] === -10 && a[3] === 10 ? '' : ',' + n3(a[2]) + ',' + n3(a[3])); }).join('~');

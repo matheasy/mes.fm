@@ -534,7 +534,20 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 		#g3 .g3-seg button, #g3 .g3-looks button {min-height:40px;}
 	}
 	@media (orientation:landscape) and (max-height:560px) {#g3 .g3-panel:not(.g3-p-png) {top:3em;max-height:calc(100% - 3.4em);} #g3 .g3-p-png {width:min(46em,96vw);} #g3 .g3-prev img {max-height:60vh;}}
-	@media (max-width:640px), (orientation:landscape) and (max-height:560px) {body.g3-win #g3 .g3-toolbar button {order:2;} body.g3-win #g3 .g3-toolbar #g3-win {order:-1;} body.g3-win #g3 .g3-toolbar .g3-share {order:0;} body.g3-win #g3 .g3-toolbar :is(#g3-png,#g3-mine) {order:1;}}
+	@media (max-width:640px), (orientation:landscape) and (max-height:560px) {body.g3-win #g3 .g3-toolbar button {order:2;} body.g3-win #g3 .g3-toolbar #g3-win {order:-1;} body.g3-win #g3 .g3-toolbar .g3-share {order:0;} body.g3-win #g3 .g3-toolbar :is(#g3-fmt,#g3-png,#g3-mine) {order:1;}}
+	/* transparency: on the graph, because it is wanted often */
+	#g3 .g3-trbar {position:absolute;left:0.6em;bottom:0.5em;display:flex;align-items:center;gap:0.5em;padding:0.2em 0.3em 0.2em 0.8em;border:1px solid var(--pl);border-radius:2em;background:var(--pb);color:var(--pi);font-size:0.88em;opacity:0.93;max-width:calc(100% - 1em);box-sizing:border-box;z-index:2;}
+	#g3 .g3-trbar[hidden], #g3 .g3-type[hidden] {display:none;}
+	#g3 .g3-trbar label {display:flex;align-items:center;gap:0.5em;margin:0;font-weight:400;color:var(--pi);min-width:0;} #g3 .g3-trbar input {width:8.5em;min-width:0;margin:0;accent-color:var(--accent);} #g3 .g3-trbar output {min-width:2.7em;text-align:right;color:var(--pi);font-variant-numeric:tabular-nums;}
+	#g3 .g3-trbar button {border:0;background:none;color:var(--pm);font-size:1em;width:2em;height:2em;border-radius:1em;cursor:pointer;} #g3 .g3-trbar button:hover {background:var(--ps);}
+	@media (max-width:640px), (pointer:coarse) and (max-width:960px) {#g3 .g3-trbar input {height:36px;} #g3 .g3-trbar button {width:40px;height:40px;}}
+	#g3 .g3-stage:has(.g3-trbar:not([hidden])) .g3-readout {bottom:3.9em;}
+	/* labels of the equations: drag to move, click to change */
+	#g3 .g3-label--eq {pointer-events:auto;cursor:move;touch-action:none;padding:0.15em 0.4em;border-radius:0.4em;font-weight:700;user-select:none;-webkit-user-select:none;} #g3 .g3-label--eq img {display:block;pointer-events:none;max-width:none;}
+	#g3 .g3-label--eq:hover {box-shadow:0 0 0 1.5px currentColor;}
+	#g3 .g3-type {position:absolute;z-index:4;border:2px solid var(--accent);}
+	#g3 .g3-opts .g3-lbl {flex:1 1 100%;flex-wrap:wrap;} #g3 .g3-opts .g3-ltext {flex:1 1 9em;width:auto;}
+	#g3 .g3-opts output {min-width:2.6em;font-variant-numeric:tabular-nums;color:inherit;} #g3 .g3-same {font:inherit;padding:0.15em 0.6em;border:1px solid var(--pl);border-radius:0.35em;background:var(--ps);color:var(--pi);cursor:pointer;} #g3 .g3-same[hidden] {display:none;}
 	#g3 .g3-lx {color:inherit;} #g3 .g3-lx[hidden] {display:none;} #g3 .g3-lxc {font:inherit;padding:0.15em 0.6em;border:1px solid var(--pl);border-radius:0.35em;background:var(--ps);color:var(--pi);cursor:pointer;}
 	html body.dark-mode #g3.tu .g3-opts, html body.dark-mode #g3.tu .g3-opts label, html body.dark-mode #g3.tu .g3-lx {color:#d5dae2;}
 	@media (max-width:640px) {#g3 .g3-lxc, #g3 .g3-lx a {min-height:40px;display:inline-flex;align-items:center;}}
@@ -963,6 +976,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<button type="button" id="g3-undo" title="Undo (Ctrl / Cmd + Z)" aria-label="Undo" disabled>&#8630;</button>
 					<button type="button" id="g3-redo" title="Redo" aria-label="Redo" disabled>&#8631;</button>
 					<span class="g3-sp"></span>
+					<button type="button" id="g3-fmt" title="Transparency, labels, axes, numbers, background" aria-expanded="false">Format</button>
 					<button type="button" id="g3-mine" title="Save this graph or open a saved one" aria-expanded="false">My graphs</button>
 					<button type="button" id="g3-png" title="See the picture first, then download, copy or share it" aria-expanded="false">Picture</button>
 					<button type="button" id="g3-link" class="g3-share" title="A short link to this graph" aria-expanded="false">Share link</button>
@@ -972,6 +986,8 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<div class="g3-stage" id="g3-stage">
 					<canvas id="g3-canvas" tabindex="0" aria-label="3D graph. Drag to rotate, right-drag or Shift-drag to move, scroll or pinch to zoom, arrow keys to rotate."></canvas>
 					<div class="g3-labels" id="g3-labels" aria-hidden="true"></div>
+					<input type="text" class="g3-type" id="g3-type" maxlength="120" aria-label="Words of the label" hidden>
+					<div class="g3-trbar" id="g3-trbar" hidden><label>Transparency <input type="range" id="g3-tr" min="0" max="90" step="5"></label><output id="g3-trv"></output><button type="button" id="g3-trx" title="Hide this slider (Format shows it again)" aria-label="Hide the transparency slider">&#10005;</button></div>
 					<div class="g3-readout" id="g3-readout" aria-live="off"></div>
 					<div class="g3-overlay" id="g3-overlay">Loading the 3D engine&hellip;</div>
 				</div>
@@ -996,7 +1012,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<tr><td><code>sqrt</code> <code>abs</code> <code>|x|</code> <code>⌊x⌋</code> <code>⌈x⌉</code> <code>ln</code> <code>log</code> <code>exp</code> <code>sin</code> <code>cos</code> <code>tan</code> <code>atan2</code> <code>sinh</code> <code>mod</code> <code>root</code> <code>min</code> <code>max</code> <code>ylm(l, m, θ, φ)</code> <code>legendre(l, m, x)</code> <code>pi</code> <code>e</code></td><td>functions and constants (<code>ylm</code> = real spherical harmonic, θ from the z axis, φ around it: see the Examples) (<code>⌊ ⌋</code> and <code>⌈ ⌉</code> are on the <a href="/symbols">Symbol Copier</a>)</td></tr>
 				</tbody>
 			</table>
-			<p class="tu-note">The ⚙ button on a row sets its colouring (solid or by height), grid lines and opacity, and gives you the equation as LaTeX.</p>
+			<p class="tu-note">The ⚙ button on a row sets its colouring (solid or by height), grid lines, own transparency and a label, and gives you the equation as LaTeX.</p>
 			<p class="tu-note">Equations are shown the way you would write them by hand. Click one to change it.</p>
 		</div>
 
@@ -1090,7 +1106,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/mes-ask.js?v=1" defer></script><script src="/main_js/eq-view.js?v=1" defer></script><script src="/3d-graphing-calculator/js/3d-graphing-calculator.js?v=6" defer></script>
+	<script src="/main_js/mes-ask.js?v=1" defer></script><script src="/main_js/eq-view.js?v=1" defer></script><script src="/3d-graphing-calculator/js/3d-graphing-calculator.js?v=7" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

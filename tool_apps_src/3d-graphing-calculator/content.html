@@ -52,6 +52,7 @@
 					<button type="button" id="g3-undo" title="Undo (Ctrl / Cmd + Z)" aria-label="Undo" disabled>&#8630;</button>
 					<button type="button" id="g3-redo" title="Redo" aria-label="Redo" disabled>&#8631;</button>
 					<span class="g3-sp"></span>
+					<button type="button" id="g3-fmt" title="Transparency, labels, axes, numbers, background" aria-expanded="false">Format</button>
 					<button type="button" id="g3-mine" title="Save this graph or open a saved one" aria-expanded="false">My graphs</button>
 					<button type="button" id="g3-png" title="See the picture first, then download, copy or share it" aria-expanded="false">Picture</button>
 					<button type="button" id="g3-link" class="g3-share" title="A short link to this graph" aria-expanded="false">Share link</button>
@@ -61,6 +62,8 @@
 				<div class="g3-stage" id="g3-stage">
 					<canvas id="g3-canvas" tabindex="0" aria-label="3D graph. Drag to rotate, right-drag or Shift-drag to move, scroll or pinch to zoom, arrow keys to rotate."></canvas>
 					<div class="g3-labels" id="g3-labels" aria-hidden="true"></div>
+					<input type="text" class="g3-type" id="g3-type" maxlength="120" aria-label="Words of the label" hidden>
+					<div class="g3-trbar" id="g3-trbar" hidden><label>Transparency <input type="range" id="g3-tr" min="0" max="90" step="5"></label><output id="g3-trv"></output><button type="button" id="g3-trx" title="Hide this slider (Format shows it again)" aria-label="Hide the transparency slider">&#10005;</button></div>
 					<div class="g3-readout" id="g3-readout" aria-live="off"></div>
 					<div class="g3-overlay" id="g3-overlay">Loading the 3D engine&hellip;</div>
 				</div>
@@ -85,7 +88,7 @@
 					<tr><td><code>sqrt</code> <code>abs</code> <code>|x|</code> <code>⌊x⌋</code> <code>⌈x⌉</code> <code>ln</code> <code>log</code> <code>exp</code> <code>sin</code> <code>cos</code> <code>tan</code> <code>atan2</code> <code>sinh</code> <code>mod</code> <code>root</code> <code>min</code> <code>max</code> <code>ylm(l, m, θ, φ)</code> <code>legendre(l, m, x)</code> <code>pi</code> <code>e</code></td><td>functions and constants (<code>ylm</code> = real spherical harmonic, θ from the z axis, φ around it: see the Examples) (<code>⌊ ⌋</code> and <code>⌈ ⌉</code> are on the <a href="/symbols">Symbol Copier</a>)</td></tr>
 				</tbody>
 			</table>
-			<p class="tu-note">The ⚙ button on a row sets its colouring (solid or by height), grid lines and opacity, and gives you the equation as LaTeX.</p>
+			<p class="tu-note">The ⚙ button on a row sets its colouring (solid or by height), grid lines, own transparency and a label, and gives you the equation as LaTeX.</p>
 			<p class="tu-note">Equations are shown the way you would write them by hand. Click one to change it.</p>
 		</div>
 

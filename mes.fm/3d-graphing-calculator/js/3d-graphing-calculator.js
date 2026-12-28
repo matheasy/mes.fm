@@ -537,21 +537,30 @@ var G3 = (function () {
 	   (turn, tilt, distance as a share of "all in view", target), o = a (axes instead of the box) n (no grid). A link comes from anyone: all is checked. */
 	var PALETTE = ['#c74440', '#2d70b3', '#388c46', '#6042a6', '#fa7e19', '#1b1b1b', '#e0409a', '#00968a'];
 	var CODES = { '≥': 'g', '≤': 'l', '>': 'G', '<': 'L', 'π': 'p', 'θ': 't', '|': 'a', '⌊': 'f', '⌋': 'F', '⌈': 'c', '⌉': 'C', '^': 'u', '{': 'o', '}': 'k', '√': 'r', '!': 'i', '~': 'n', ':': 'd', '_': 's', '&': 'A', '#': 'H', '"': 'q', "'": 'Q' }, BACK = {};
-	Object.keys(CODES).forEach(function (k) { BACK[CODES[k]] = k; });
+	Object.keys(CODES).forEach(function (k) { BACK[CODES[k]] = k; }); BACK.j = ';';   // only in labels: a plain ; parts the options of a row
 	function enc(t) { return String(t).replace(/>=/g, '≥').replace(/<=/g, '≤').replace(/\s+/g, ' ').replace(/[\s\S]/gu, function (c) { return c === ' ' ? '_' : CODES[c] ? '!' + CODES[c] : /[A-Za-z0-9.,;=()*+\-\/$@]/.test(c) ? c : encodeURIComponent(c); }); }
 	function dec(t) { return t.replace(/ /g, '+').replace(/_/g, ' ').replace(/!([A-Za-z])/g, function (m, c) { return BACK[c] || ''; }); }
 	function nn(v, d) { return String(+(+v).toPrecision(d || 6)).replace(/^(-?)0\./, '$1.').replace('e+', 'e'); }
+	/* how the whole graph looks: [normal, least, most] or [text] */
+	var STYLE = { tr: [35, 0, 90], gl: [50, 0, 100], cw: [1, 0.5, 4], ls: [15, 8, 48], ax: [2, 1, 6], ac: [0, 0, 1], ar: [1, 0, 1], nu: [1, 0, 1], fs: [11, 8, 30], b: [0, 0, 1], fl: [0, 0, 1], pa: [0, 0, 2], xn: [''], yn: [''], zn: [''], ti: [''] };
+	function styleOf(o) {   // links come from strangers: only sane values
+		var r = {};
+		Object.keys(STYLE).forEach(function (k) { var d = STYLE[k], v = o && o[k]; if (d.length === 1) r[k] = typeof v === 'string' ? v.slice(0, 120) : ''; else { v = v == null || v === '' ? NaN : +v; r[k] = isFinite(v) ? Math.min(d[2], Math.max(d[1], v)) : d[0]; } });
+		return r;
+	}
 	function encodeLink(s) {
 		var q = 'g=' + s.rows.map(function (r, i) {
 			var o = [], pc = PALETTE.indexOf(r.color);
 			if (r.color && r.color !== PALETTE[i % PALETTE.length]) o.push('c' + (pc >= 0 ? pc : r.color.slice(1)));
-			if (r.show === false) o.push('h'); if (r.style === 'h') o.push('z'); if (r.wire === 0 || r.wire === 1) o.push('g' + r.wire); if (r.op < 1) o.push('o' + Math.round(r.op * 100));
+			if (r.show === false) o.push('h'); if (r.style === 'h') o.push('z'); if (r.wire === 0 || r.wire === 1) o.push('g' + r.wire); if (r.op != null) o.push('o' + Math.round(r.op * 100));
+			if (r.lab === 0) o.push('l0'); else if (r.lab === 1) o.push('l' + (r.lx != null && r.ly != null ? nn(r.lx, 4) + ',' + nn(r.ly, 4) : '')); if (r.lt) o.push('t' + enc(r.lt).replace(/;/g, '!j'));
 			return enc(r.text) + (o.length ? ':' + o.join(';') : '');
 		}).join('~');
 		if (s.p && s.p.length) q += '&p=' + s.p.map(function (a) { return enc(a[0]) + nn(a[1]) + (a[2] === -10 && a[3] === 10 && !a[4] ? '' : ',' + nn(a[2]) + ',' + nn(a[3]) + (a[4] ? ',' + nn(a[4]) : '')); }).join('~');
 		if (s.deg) q += '&d=1';
 		if (s.b) q += '&b=' + s.b.map(function (v) { return nn(v, 8); }).join(',');
 		if (s.o) q += '&o=' + s.o;
+		var st = Object.keys(STYLE).filter(function (k) { return s.st && s.st[k] !== STYLE[k][0]; }).map(function (k) { return k + (STYLE[k].length === 1 ? enc(s.st[k]) : nn(s.st[k])); }); if (st.length) q += '&y=' + st.join('~');
 		if (s.v) q += '&v=' + s.v.map(function (v) { return nn(v, 4); }).join(',');
 		return /[A-Za-z0-9]$/.test(q) ? q : q + '&e=1';   // chat programs drop a ")" at the end of an address
 	}
@@ -559,16 +568,18 @@ var G3 = (function () {
 	function decodeLink(search) {
 		var q = {}; String(search).replace(/^\?/, '').split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) { var v = kv.slice(i + 1); try { v = decodeURIComponent(v); } catch (e) { /* a lone % */ } q[kv.slice(0, i)] = v; } });
 		if (q.g == null) return null;
-		var out = { rows: [], p: [], deg: q.d === '1', b: null, v: null, o: String(q.o || '') }, nums = function (t) { return t.split(',').map(function (x) { return x === '' ? NaN : +x; }); };
+		var out = { rows: [], p: [], deg: q.d === '1', b: null, v: null, o: String(q.o || ''), st: null }, nums = function (t) { return t.split(',').map(function (x) { return x === '' ? NaN : +x; }); };
 		q.g.split('~').slice(0, 60).forEach(function (t, i) {
-			var k = t.indexOf(':'), r = { text: dec(k < 0 ? t : t.slice(0, k)).slice(0, 600), color: PALETTE[i % PALETTE.length], show: true, style: 's', wire: -1, op: 1 };
+			var k = t.indexOf(':'), r = { text: dec(k < 0 ? t : t.slice(0, k)).slice(0, 600), color: PALETTE[i % PALETTE.length], show: true, style: 's', wire: -1, op: null, lab: -1, lt: '', lx: null, ly: null };
 			(k < 0 ? '' : t.slice(k + 1)).split(';').forEach(function (o) {
 				if (/^c\d$/.test(o)) r.color = PALETTE[+o[1]] || r.color; else if (/^c[0-9a-f]{6}$/i.test(o)) r.color = '#' + o.slice(1).toLowerCase(); else if (o === 'h') r.show = false; else if (o === 'z') r.style = 'h';
 				else if (/^g[01]$/.test(o)) r.wire = +o[1]; else if (/^o\d+$/.test(o)) r.op = Math.min(100, Math.max(10, +o.slice(1))) / 100;
+				else if (o === 'l0') r.lab = 0; else if (/^l(-?[\d.]+,-?[\d.]+)?$/.test(o)) { r.lab = 1; var a = nums(o.slice(1)); if (a.length === 2 && isFinite(a[0]) && isFinite(a[1])) { r.lx = a[0]; r.ly = a[1]; } } else if (o[0] === 't') r.lt = dec(o.slice(1)).slice(0, 120);
 			});
 			out.rows.push(r);
 		});
 		if (q.p) q.p.split('~').forEach(function (t) { var m = /^([A-Za-z])(.+)$/.exec(t); if (!m) return; var a = nums(m[2]), own = isFinite(a[1]) && a[1] < a[2]; if (isFinite(a[0])) out.p.push([m[1], a[0], own ? a[1] : -10, own ? a[2] : 10, own && a[3] > 0 ? a[3] : 0]); });
+		if (q.y) { var st = {}; q.y.split('~').forEach(function (t) { var k = /^b[\d.]/.test(t) ? 'b' : t.slice(0, 2); if (STYLE[k]) st[k] = STYLE[k].length === 1 ? dec(t.slice(2)) : t.slice(k.length); }); out.st = styleOf(st); }
 		if (q.b) { var b = nums(q.b); if (b.length === 6 && b.every(isFinite) && b[0] < b[1] && b[2] < b[3] && b[4] < b[5]) out.b = b; }
 		if (q.v) { var v = nums(q.v); if ((v.length === 3 || v.length === 6) && v.every(isFinite) && v[2] > 0) out.v = [v[0], Math.max(-89.9, Math.min(89.9, v[1])), Math.max(0.02, Math.min(40, v[2])), v[3] || 0, v[4] || 0, v[5] || 0]; }
 		return out;
@@ -582,7 +593,7 @@ var G3 = (function () {
 		var k = function (a, b) { var s = (a - b) / (2 * h), r = Math.round(s * 1e5) / 1e5; return Math.abs(r - s) < 2e-6 ? r : s; };
 		return { z: z, dx: k(at(x + h, y), at(x - h, y)), dy: k(at(x, y + h), at(x, y - h)) };
 	}
-	return { PALETTE: PALETTE, encodeLink: encodeLink, decodeLink: decodeLink, clipMesh: clipMesh, probe: probe, makeM: makeM, analyze: analyze, compile: compile, tokenize: tokenize, fmtn: fmtn, niceStep: niceStep, ticks: ticks,
+	return { STYLE: STYLE, styleOf: styleOf, PALETTE: PALETTE, encodeLink: encodeLink, decodeLink: decodeLink, clipMesh: clipMesh, probe: probe, makeM: makeM, analyze: analyze, compile: compile, tokenize: tokenize, fmtn: fmtn, niceStep: niceStep, ticks: ticks,
 		surfaceMesh: surfaceMesh, psurfaceMesh: psurfaceMesh, curvePieces: curvePieces, implicitMesh: implicitMesh, gridMesh: gridMesh };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = G3;
@@ -625,31 +636,31 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 	var DEFAULT_ROWS = ['a = 1', 'z = a sin(x) cos(y)'];
 
 	var rows = [], nextId = 1, activeId = null, deg = false, dom = cloneDom(DEF_DOM);
-	var opts = { box: true, grid: true, spin: false };
+	var opts = { box: true, grid: true, spin: false }, St = G3.styleOf();   // St = the look (Format)
 	var cam = { theta: 30, phi: 24, dist: 0, tx: 0, ty: 0, tz: 0 };   // degrees; dist 0 = fit
 	var P = {}, pmeta = {}, F = {}, M = G3.makeM(), env = { P: P, F: F, M: M, userFns: {} };
 	var toastTimer;
 	function cloneDom(d) { return { x: d.x.slice(), y: d.y.slice(), z: d.z.slice() }; }
 	function toast(msg) { var t = $('g3-toast'); t.textContent = msg; t.classList.add('tu-toast--show'); clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove('tu-toast--show'); }, 2200); }
 	var asDark = null;   // a picture may be light or dark whatever the page is
-	function isDark() { return asDark == null ? document.body.classList.contains('dark-mode') : asDark; }
+	function isDark() { return asDark != null ? asDark : St.pa ? St.pa === 2 : document.body.classList.contains('dark-mode'); }
 	function fmt4(v) { return Math.abs(v) < 1e-9 ? '0' : parseFloat(v.toPrecision(4)).toString(); }
 
 	/* ---------- state: rows, URL, localStorage ---------- */
 	function pickColor() { var used = rows.map(function (r) { return r.color; }); for (var i = 0; i < PALETTE.length; i++) if (used.indexOf(PALETTE[i]) < 0) return PALETTE[i]; return PALETTE[rows.length % PALETTE.length]; }
-	function addRow(text, color, show, style, wire, op) {
-		var r = { id: nextId++, text: text || '', color: color || pickColor(), show: show !== false, style: style === 'h' ? 'h' : 's', wire: wire === 0 || wire === 1 ? wire : -1, op: isFinite(op) && op > 0 ? Math.min(1, op) : 1, desc: null, err: '', open: false };
+	function addRow(text, color, show, style, wire, op, lab, lt, lx, ly) {   // op null = as transparent as the slider says; lab -1 = only points have a label
+		var r = { id: nextId++, text: text || '', color: color || pickColor(), show: show !== false, style: style === 'h' ? 'h' : 's', wire: wire === 0 || wire === 1 ? wire : -1, op: op != null && isFinite(op) && op > 0 ? Math.max(0.1, Math.min(1, op)) : null, lab: lab === 0 || lab === 1 ? lab : -1, lt: String(lt || '').slice(0, 120), lx: lx != null && isFinite(lx) ? +lx : null, ly: ly != null && isFinite(ly) ? +ly : null, desc: null, err: '', open: false };
 		rows.push(r); return r;
 	}
 	function snapshot() {
 		var pm = {}; Object.keys(pmeta).forEach(function (k) { pm[k] = pmeta[k].step ? [P[k], pmeta[k].min, pmeta[k].max, pmeta[k].step] : [P[k], pmeta[k].min, pmeta[k].max]; });
-		return { r: rows.map(function (r) { return [r.text, r.color, r.show ? 1 : 0, r.style, r.wire, r.op]; }), d: deg ? 1 : 0, p: pm,
+		return { r: rows.map(function (r) { return [r.text, r.color, r.show ? 1 : 0, r.style, r.wire, r.op, r.lab, r.lt, r.lx, r.ly]; }), st: St, d: deg ? 1 : 0, p: pm,
 			b: [dom.x[0], dom.x[1], dom.y[0], dom.y[1], dom.z[0], dom.z[1]], c: [cam.theta, cam.phi, cam.dist, cam.tx, cam.ty, cam.tz].map(function (v) { return +(+v).toFixed(4); }),
 			o: [opts.box ? 1 : 0, opts.grid ? 1 : 0] };
 	}
 	function setDomArr(b) { if (b && b.length === 6 && b.every(isFinite) && b[0] < b[1] && b[2] < b[3] && b[4] < b[5]) { dom = { x: [b[0], b[1]], y: [b[2], b[3]], z: [b[4], b[5]] }; return true; } return false; }
 	function restore(s) {
-		rows = []; (s.r || []).forEach(function (a) { if (typeof a === 'string') a = [a]; addRow(String(a[0] || '').slice(0, 500), /^#[0-9a-f]{6}$/i.test(a[1]) ? a[1] : null, a[2] !== 0, a[3], a[4], +a[5]); });
+		rows = []; (s.r || []).forEach(function (a) { if (typeof a === 'string') a = [a]; addRow(String(a[0] || '').slice(0, 500), /^#[0-9a-f]{6}$/i.test(a[1]) ? a[1] : null, a[2] !== 0, a[3], a[4], !s.st && a[5] === 1 ? null : a[5], a[6], a[7], a[8], a[9]); }); St = G3.styleOf(s.st);   // before the look was kept, 1 only meant nobody had touched it
 		deg = !!s.d; M.deg = deg; Object.keys(P).forEach(function (k) { delete P[k]; }); pmeta = {};
 		Object.keys(s.p || {}).forEach(function (k) { if (/^[A-Za-z]$/.test(k) && Array.isArray(s.p[k]) && s.p[k].every(isFinite)) { P[k] = s.p[k][0]; pmeta[k] = { min: s.p[k][1], max: s.p[k][2], step: s.p[k][3] > 0 ? s.p[k][3] : undefined, play: false }; } });
 		setDomArr(s.b);
@@ -661,11 +672,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 		var p = paramOrder.filter(function (n) { var m = pmeta[n]; return !m.row && P[n] !== 1 || m.min !== -10 || m.max !== 10 || m.step; }).map(function (n) { return [n, P[n], pmeta[n].min, pmeta[n].max, pmeta[n].step || 0]; });
 		var b = ['x', 'y', 'z'].reduce(function (l, a) { return l.concat(dom[a]); }, []), t = tween ? tween.to : [cam.theta, cam.phi, cam.dist, cam.tx, cam.ty, cam.tz], th = ((t[0] % 360) + 360) % 360, far = t[2] && T ? t[2] / fitDist() : 1;
 		var home = Math.abs(th - 30) < 0.05 && Math.abs(t[1] - 24) < 0.05 && Math.abs(far - 1) < 0.005 && !t[3] && !t[4] && !t[5], v = [+th.toFixed(1), +t[1].toFixed(1), far], list = rows.filter(function (q) { return q.text.trim(); });
-		return 'https://mes.fm/3d?' + G3.encodeLink({ rows: list.length ? list : rows, p: p, deg: deg, b: b.join() === '-5,5,-5,5,-5,5' ? null : b, o: (opts.box ? '' : 'a') + (opts.grid ? '' : 'n'), v: home ? null : t[3] || t[4] || t[5] ? v.concat(t[3], t[4], t[5]) : v });
+		return 'https://mes.fm/3d?' + G3.encodeLink({ rows: list.length ? list : rows, p: p, deg: deg, b: b.join() === '-5,5,-5,5,-5,5' ? null : b, o: (opts.box ? '' : 'a') + (opts.grid ? '' : 'n'), st: St, v: home ? null : t[3] || t[4] || t[5] ? v.concat(t[3], t[4], t[5]) : v });
 	}
 	var farOf = 0;   // the camera's distance in a link counts in "all in view", which is known when the graph has its size
 	function openLink(q) {
-		rows = []; q.rows.forEach(function (a) { addRow(a.text, a.color, a.show, a.style, a.wire, a.op); }); deg = q.deg; M.deg = deg;
+		rows = []; q.rows.forEach(function (a) { addRow(a.text, a.color, a.show, a.style, a.wire, a.op, a.lab, a.lt, a.lx, a.ly); }); St = G3.styleOf(q.st); deg = q.deg; M.deg = deg;
 		q.p.forEach(function (a) { P[a[0]] = a[1]; pmeta[a[0]] = { min: a[2], max: a[3], step: a[4] || undefined, play: false }; });
 		if (q.b) setDomArr(q.b); opts.box = q.o.indexOf('a') < 0; opts.grid = q.o.indexOf('n') < 0;
 		if (q.v) { cam = { theta: q.v[0], phi: q.v[1], dist: 0, tx: q.v[3], ty: q.v[4], tz: q.v[5] }; if (Math.abs(q.v[2] - 1) > 0.001) farOf = q.v[2]; }
@@ -682,7 +693,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 	function undoBtns() { $('g3-undo').disabled = histAt < 1; $('g3-redo').disabled = histAt >= hist.length - 1; }
 	function undo(d) { if (saveTimer) saveNow(); if (histAt + d < 0 || histAt + d >= hist.length) return; histAt += d; var c = cam; show(JSON.parse(hist[histAt])); cam = c; undoBtns(); requestRender(); }
 	/* put a whole graph on the page */
-	function show(s) { restore(s); if (!rows.length) addRow(''); activeId = rows[0].id; tween = null; setDeg(); paintToggles(); renderDom(); renderRows(); compileAll(); rows.forEach(updateMsg); renderParams(true); layout(); if (T) { buildHelpers(); rebuildAll(false); } }
+	function show(s) { restore(s); if (!rows.length) addRow(''); activeId = rows[0].id; tween = null; setDeg(); paintToggles(); renderDom(); renderRows(); compileAll(); rows.forEach(updateMsg); renderParams(true); fmtPaint(); layout(); if (T) { buildHelpers(); rebuildAll(false); } }
 	$('g3-undo').onclick = function () { undo(-1); }; $('g3-redo').onclick = function () { undo(1); };
 	layoutEl.addEventListener('keydown', function (e) { if ((e.ctrlKey || e.metaKey) && !e.altKey && /^[zy]$/i.test(e.key) && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) { e.preventDefault(); undo(e.key.toLowerCase() === 'y' || e.shiftKey ? 1 : -1); } });
 
@@ -749,22 +760,27 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 			el.innerHTML = '<input type="color" class="g3-color" aria-label="Colour" value="' + r.color + '">' +
 				'<div class="g3-rowmain"><textarea class="g3-in" rows="1" wrap="soft" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" placeholder="z = x^2 - y^2  or: graph a sphere with radius 7" aria-label="Expression"></textarea><div class="g3-msg"></div></div>' +
 				'<button type="button" class="g3-ibtn g3-eye" aria-label="Show or hide" aria-pressed="' + r.show + '" title="Show / hide">◉</button>' +
-				'<button type="button" class="g3-ibtn g3-gear" aria-label="Style options" aria-expanded="' + r.open + '" title="Colour, grid lines, opacity">⚙</button>' +
+				'<button type="button" class="g3-ibtn g3-gear" aria-label="Style options" aria-expanded="' + r.open + '" title="Colour, grid lines, transparency, label">⚙</button>' +
 				'<button type="button" class="g3-ibtn g3-del" aria-label="Delete" title="Delete">✕</button>' +
 				'<div class="g3-opts"' + (r.open ? '' : ' hidden') + '>' +
 				'<label>Colour <select class="g3-style"><option value="s">Solid</option><option value="h">By height</option></select></label>' +
 				'<label><input type="checkbox" class="g3-wire"> Grid lines</label>' +
-				'<label>Opacity <input type="range" class="g3-op" min="0.1" max="1" step="0.05" aria-label="Opacity"></label><span class="g3-lx">LaTeX: <button type="button" class="g3-lxc">Copy</button> <a target="_blank" rel="noopener" href="/latex">Open in LaTeX Render</a></span></div>';
+				'<label>Transparency <input type="range" class="g3-op" min="0" max="90" step="5" aria-label="Transparency of this one"><output class="g3-opv"></output></label><button type="button" class="g3-same" title="Follow the slider on the graph again">Same as the others</button>' +
+				'<label class="g3-lbl"><input type="checkbox" class="g3-lab"> Label <input type="text" class="g3-ltext" maxlength="120" placeholder="the equation itself" aria-label="Words of the label"></label><span class="g3-lx">LaTeX: <button type="button" class="g3-lxc">Copy</button> <a target="_blank" rel="noopener" href="/latex">Open in LaTeX Render</a></span></div>';
 			el.querySelector('.g3-in').value = r.text;
 			el.querySelector('.g3-style').value = r.style;
-			el.querySelector('.g3-op').value = r.op;
+			el.querySelector('.g3-ltext').value = r.lt;
 			box.appendChild(el); autosize(el.querySelector('.g3-in')); updateMsg(r);
 		});
 	}
+	/* how see-through a row is: its own value, or the slider's for surfaces (curves and points stay solid) */
+	function opOf(r) { return r.op != null ? r.op : isSurf(r) ? 1 - St.tr / 100 : 1; }
+	function labOn(r) { return r.lab === -1 ? !!r.desc && r.desc.kind === 'point' : !!r.lab; }
+	function paintOpts(r) { var el = rowEl(r); if (!el) return; var t = Math.round((1 - opOf(r)) * 100); el.querySelector('.g3-op').value = t; el.querySelector('.g3-opv').textContent = t + '%'; el.querySelector('.g3-same').hidden = r.op == null; el.querySelector('.g3-lab').checked = labOn(r); }
 	function rowEl(r) { return $('g3-rows').querySelector('[data-id="' + r.id + '"]'); }
 	function updateMsg(r) {
 		var el = rowEl(r); if (!el) return; var m = el.querySelector('.g3-msg'), w = r.err && askRow(r); m.textContent = w ? 'Press Enter to graph: ' + w.said + ' (' + w.rows[w.rows.length - 1] + ')' : describe(r); m.className = 'g3-msg' + (r.err && !w ? ' is-err' : '');
-		el.querySelector('.g3-wire').checked = wireOn(r);
+		el.querySelector('.g3-wire').checked = wireOn(r); paintOpts(r);
 		if (window.MESEq) MESEq.show(el.querySelector('.g3-in'), r.text, { fns: env.userFns, err: !!r.err });
 		var x = window.MESEq && !r.err && MESEq.tex(r.text, { fns: env.userFns }), a = el.querySelector('.g3-lx'); a.hidden = !x; if (x) a.querySelector('a').href = '/latex?tex=' + encodeURIComponent(x.one);
 	}
@@ -776,11 +792,13 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 		var el = e.target.closest('.g3-row'); if (!el) return; var r = rowById(el.dataset.id), c = e.target.classList;
 		if (c.contains('g3-in')) { if (/[\r\n]/.test(e.target.value)) e.target.value = e.target.value.replace(/[\r\n]+/g, ' '); autosize(e.target); r.text = e.target.value; changed(); }
 		else if (c.contains('g3-color')) { r.color = e.target.value; restyle(r); saveSoon(); }
-		else if (c.contains('g3-op')) { r.op = parseFloat(e.target.value); restyle(r); saveSoon(); }
+		else if (c.contains('g3-op')) { r.op = 1 - e.target.value / 100; paintOpts(r); restyle(r); saveSoon(); }
+		else if (c.contains('g3-ltext')) { r.lt = e.target.value.trim(); if (r.lt && !labOn(r)) r.lab = 1; paintOpts(r); fmtPaint(); syncLabels(); requestRender(); saveSoon(); }
 	});
 	boxRows.addEventListener('change', function (e) {
 		var el = e.target.closest('.g3-row'); if (!el) return; var r = rowById(el.dataset.id), c = e.target.classList;
 		if (c.contains('g3-style')) { r.style = e.target.value; restyle(r); saveSoon(); }
+		else if (c.contains('g3-lab')) { r.lab = e.target.checked ? 1 : 0; r.lx = r.ly = null; fmtPaint(); syncLabels(); requestRender(); saveSoon(); }
 		else if (c.contains('g3-wire')) { r.wire = e.target.checked ? 1 : 0; restyle(r); saveSoon(); }
 	});
 	boxRows.addEventListener('focusin', function (e) { var el = e.target.closest('.g3-row'); if (!el) return; if (e.target.classList.contains('g3-in')) lastInput = e.target; setActive(+el.dataset.id); });
@@ -788,6 +806,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 		var el = e.target.closest('.g3-row'); if (!el) return; var r = rowById(el.dataset.id), b;
 		if ((b = e.target.closest('.g3-eye'))) { r.show = !r.show; b.setAttribute('aria-pressed', String(r.show)); restyle(r); saveSoon(); }
 		else if ((b = e.target.closest('.g3-gear'))) { r.open = !r.open; b.setAttribute('aria-expanded', String(r.open)); el.querySelector('.g3-opts').hidden = !r.open; }
+		else if (e.target.closest('.g3-same')) { r.op = null; paintOpts(r); restyle(r); saveSoon(); }
 		else if (e.target.closest('.g3-lxc')) { var lx = MESEq.tex(r.text, { fns: env.userFns }); if (lx) copyText(lx.one).then(function () { toast('LaTeX copied'); }, function () { toast('Copy failed'); }); }
 		else if (e.target.closest('.g3-del')) {
 			rows = rows.filter(function (x) { return x !== r; }); if (!rows.length) addRow('');
@@ -907,8 +926,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 	var canvas = $('g3-canvas'), stage = $('g3-stage'), overlay = $('g3-overlay'), labelBox = $('g3-labels');
 	var W = 0, H = 0, S = 10, L = { cx: 0, cy: 0, cz: 0, kx: 1, ky: 1, kz: 1, hx: 5, hy: 5, hz: 5 }, labels = [];
 	function colors() {
-		return isDark() ? { bg: '#161618', box: '#6a6a74', axis: '#a6a6ae', grid: '#2c2c32', gridMajor: '#3a3a42', ink: '#e8e8ea' }
-			: { bg: '#ffffff', box: '#8a919c', axis: '#4a5160', grid: '#e4e7eb', gridMajor: '#cdd2d9', ink: '#1b1b1b' };
+		return isDark() ? { bg: '#161618', box: '#6a6a74', axis: '#a6a6ae', grid: '#2c2c32', gridMajor: '#3a3a42', ink: '#e8e8ea', num: '#b8b8c0', floor: '#c8c8d4', xyz: ['#ff7b72', '#6fd08c', '#79a8ff'] }
+			: { bg: '#ffffff', box: '#8a919c', axis: '#4a5160', grid: '#e4e7eb', gridMajor: '#cdd2d9', ink: '#1b1b1b', num: '#4a5160', floor: '#303848', xyz: ['#c62828', '#1f7a34', '#1f45c4'] };
 	}
 	function inkColor(c) { return isDark() && (c === '#1b1b1b' || c === '#000000') ? '#e8e8ea' : c; }
 	function layout() {
@@ -1033,7 +1052,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 		if (o.parent) o.parent.remove(o);
 	}
 	function surfMaterial(r) {
-		var op = r.op, height = r.style === 'h';
+		var op = opOf(r), height = r.style === 'h';
 		return new T.MeshPhongMaterial({ color: height ? 0xffffff : new T.Color(r.color), vertexColors: height, side: T.DoubleSide, clippingPlanes: clips,
 			transparent: op < 0.99, opacity: op, depthWrite: op >= 0.99, shininess: 35, specular: 0x262626,
 			polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
@@ -1043,14 +1062,14 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 	function geoKey(r, busy) {
 		var d = r.desc, vals = d.params.map(function (n) { return n + '=' + P[n]; }).join(',');
 		var defs = Object.keys(env.userFns).length ? JSON.stringify(P) + rows.map(function (o) { return o.text; }).join('\n') : '';
-		return [r.text, vals, defs, JSON.stringify(dom), deg, quality(d.kind, busy)].join('|');
+		return [r.text, vals, defs, JSON.stringify(dom), deg, quality(d.kind, busy), d.kind === 'curve' ? St.cw : ''].join('|');
 	}
 	function buildRow(r, busy) {
 		var d = r.desc;
 		if (!T || !d || r.err || !r.show || ['surface', 'psurface', 'implicit', 'curve', 'point'].indexOf(d.kind) < 0) { disposeObj(r.obj); r.obj = null; r.key = null; return; }
 		var key = geoKey(r, busy);
 		if (r.obj && r.key === key) { restyle(r); return; }
-		disposeObj(r.obj); r.obj = null; r.key = key; r.lbl = null;
+		disposeObj(r.obj); r.obj = null; r.key = key; r.top = null;
 		var grp = new T.Group(), n = quality(d.kind, busy), geo;
 		try {
 			if (d.kind === 'surface' || d.kind === 'psurface' || d.kind === 'implicit') {
@@ -1059,11 +1078,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 				var lines;
 				if (geo.lines) lines = new T.LineSegments(geo.lines, new T.LineBasicMaterial({ color: lineColor(r), transparent: true, opacity: 0.5, clippingPlanes: clips }));
 				else lines = new T.Mesh(geo.mesh, new T.MeshBasicMaterial({ color: lineColor(r), wireframe: true, transparent: true, opacity: 0.22, clippingPlanes: clips }));
-				lines.userData.wire = true; grp.add(lines);
+				lines.userData.wire = true; lines.renderOrder = 1; grp.add(lines); r.top = topOf(geo.mesh);
 			} else if (d.kind === 'curve') {
-				var rad = 0.045 * S / 10;
+				r.top = null; var rad = 0.045 * S / 10 * St.cw;
 				G3.curvePieces(d, dom, n).forEach(function (pc) {
 					var pts = pc.map(function (p) { return V(p[0], p[1], p[2]); });
+					pts.forEach(function (p) { if (!r.top || p.z > r.top.z + 1e-6) r.top = p; });
 					var curve = new T.CatmullRomCurve3(pts, false, 'centripetal'); curve.arcLengthDivisions = Math.max(200, pts.length * 2);
 					grp.add(new T.Mesh(new T.TubeGeometry(curve, Math.min(4000, pts.length * 2), rad, 8, false),
 						new T.MeshPhongMaterial({ color: new T.Color(inkColor(r.color)), clippingPlanes: clips, shininess: 40 })));
@@ -1072,28 +1092,62 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 				if ([d.x, d.y, d.z].every(isFinite) && inBox(d.x, d.y, d.z)) {
 					var sp = new T.Mesh(new T.SphereGeometry(0.16, 20, 14), new T.MeshPhongMaterial({ color: new T.Color(inkColor(r.color)) }));
 					sp.position.copy(V(d.x, d.y, d.z)); grp.add(sp);
-					r.lbl = { p: sp.position.clone(), text: '(' + G3.fmtn(d.x) + ', ' + G3.fmtn(d.y) + ', ' + G3.fmtn(d.z) + ')' };
+					r.top = sp.position.clone();
 				}
 			}
 		} catch (e) { disposeObj(grp); r.obj = null; r.key = null; return; }   // a row that throws while meshing just does not draw
 		r.obj = grp; plotGroup.add(grp); restyle(r, true);
 	}
+	/* See-through surfaces have to be painted from the back to the front, also where they cross or fold. So their triangles go into one
+	 * mesh, put in order again whenever the camera moves (a counting sort: about 5 ms for 100,000). The rows' own meshes stay for pointing. */
+	var blend = null, blendOld = true, sortedAt = '';
+	function buildBlend() {
+		blendOld = false; sortedAt = ''; if (blend) { disposeObj(blend.mesh); blend = null; }
+		var parts = [], nv = 0, ni = 0; rows.forEach(function (r) { if (r.show && r.obj && isSurf(r) && opOf(r) < 0.99) r.obj.children.forEach(function (c) { if (c.userData.pick && c.geometry.index && c.geometry.index.count) { parts.push([r, c.geometry]); nv += c.geometry.attributes.position.count; ni += c.geometry.index.count; } }); });
+		if (!ni) return;
+		var pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), col = new Float32Array(nv * 4), src = new Uint32Array(ni), mid = new Float32Array(ni), v = 0, k = 0, c = new T.Color();
+		parts.forEach(function (a) {
+			var r = a[0], g = a[1], n = g.attributes.position.count, h = r.style === 'h' ? g.attributes.color.array : null, ix = g.index.array, op = opOf(r); c.set(r.color);
+			pos.set(g.attributes.position.array, v * 3); nor.set(g.attributes.normal.array, v * 3);
+			for (var i = 0; i < n; i++) { var q = (v + i) * 4; col[q] = h ? h[i * 3] : c.r; col[q + 1] = h ? h[i * 3 + 1] : c.g; col[q + 2] = h ? h[i * 3 + 2] : c.b; col[q + 3] = op; }
+			for (i = 0; i < ix.length; i++) src[k++] = ix[i] + v; v += n;
+		});
+		for (var t = 0; t < ni; t += 3) for (var x = 0; x < 3; x++) mid[t + x] = (pos[src[t] * 3 + x] + pos[src[t + 1] * 3 + x] + pos[src[t + 2] * 3 + x]) / 3;
+		var geo = new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(pos, 3)); geo.setAttribute('normal', new T.BufferAttribute(nor, 3)); geo.setAttribute('color', new T.BufferAttribute(col, 4)); geo.setIndex(new T.BufferAttribute(new Uint32Array(src), 1));
+		var m = new T.Mesh(geo, new T.MeshPhongMaterial({ vertexColors: true, side: T.DoubleSide, forceSinglePass: true, transparent: true, depthWrite: false, clippingPlanes: clips, shininess: 35, specular: 0x262626 })); m.frustumCulled = false; scene.add(m);
+		blend = { mesh: m, src: src, mid: mid, d: new Float32Array(ni / 3), at: new Uint32Array(65537) };
+	}
+	function sortBlend() {
+		if (blendOld) buildBlend(); if (!blend) return; var p = camera.position, key = p.x.toFixed(3) + p.y.toFixed(3) + p.z.toFixed(3); if (key === sortedAt) return; sortedAt = key;
+		var mid = blend.mid, d = blend.d, n = d.length, at = blend.at, lo = Infinity, hi = -Infinity, i, src = blend.src, attr = blend.mesh.geometry.index, out = attr.array;
+		for (i = 0; i < n; i++) { var x = mid[i * 3] - p.x, y = mid[i * 3 + 1] - p.y, z = mid[i * 3 + 2] - p.z, q = Math.sqrt(x * x + y * y + z * z); d[i] = q; if (q < lo) lo = q; if (q > hi) hi = q; }
+		var f = 65535 / (hi - lo || 1); at.fill(0); for (i = 0; i < n; i++) { d[i] = (hi - d[i]) * f | 0; at[d[i] + 1]++; }
+		for (i = 1; i < 65537; i++) at[i] += at[i - 1];
+		for (i = 0; i < n; i++) { var o = at[d[i]]++ * 3, s = i * 3; out[o] = src[s]; out[o + 1] = src[s + 1]; out[o + 2] = src[s + 2]; }
+		attr.needsUpdate = true;
+	}
+	/* where the label of a surface hangs: its highest point inside the box, the one nearest the middle when there are more */
+	function topOf(g) {
+		var p = g.attributes.position.array, ix = g.index ? g.index.array : [], e = 1e-3 * S, best = null, bd = 0;
+		for (var i = 0; i < ix.length; i++) { var a = ix[i] * 3, x = p[a], y = p[a + 1], z = p[a + 2]; if (Math.abs(x) > L.hx + e || Math.abs(y) > L.hy + e || Math.abs(z) > L.hz + e) continue; var d = x * x + y * y; if (!best || z > best.z + 0.02 || z > best.z - 0.02 && d < bd) { best = { x: x, y: y, z: z }; bd = d; } }
+		return best && new T.Vector3(best.x, best.y, best.z);
+	}
 	function inBox(x, y, z) { return x >= dom.x[0] && x <= dom.x[1] && y >= dom.y[0] && y <= dom.y[1] && z >= dom.z[0] && z <= dom.z[1]; }
 	function restyle(r, quiet) {
 		if (!T) return;
 		if (!r.obj) { if (r.show && r.desc && !r.err && !quiet) scheduleBuild(false); return; }
-		r.obj.visible = r.show;
+		r.obj.visible = r.show; var op = opOf(r);
 		r.obj.children.forEach(function (c) {
-			if (c.userData.wire) { c.visible = wireOn(r); c.material.color.copy(lineColor(r)); c.material.opacity = (c.isLineSegments ? 0.5 : 0.22) * Math.max(0.35, r.op); return; }
+			if (c.userData.wire) { c.visible = wireOn(r); c.material.color.copy(lineColor(r)); c.material.opacity = (c.isLineSegments ? 1 : 0.44) * St.gl / 100 * Math.max(0.35, op); return; }
 			if (c.userData.pick) {
 				var height = r.style === 'h';
 				if (c.material.vertexColors !== height) { c.material.vertexColors = height; c.material.needsUpdate = true; }
 				c.material.color.set(height ? 0xffffff : r.color);
-				var tr = r.op < 0.99; if (c.material.transparent !== tr) { c.material.transparent = tr; c.material.depthWrite = !tr; c.material.needsUpdate = true; }
-				c.material.opacity = r.op;
-			} else if (c.material) { c.material.color.set(inkColor(r.color)); c.material.transparent = r.op < 0.99; c.material.opacity = r.op; }
+				var tr = op < 0.99; if (c.material.transparent !== tr) { c.material.transparent = tr; c.material.depthWrite = !tr; c.material.needsUpdate = true; }
+				c.material.opacity = op; c.visible = !tr;   // see-through ones are drawn by buildBlend
+			} else if (c.material) { c.material.color.set(inkColor(r.color)); c.material.transparent = op < 0.99; c.material.opacity = op; }
 		});
-		if (!quiet) { syncLabels(); requestRender(); }
+		blendOld = true; if (!quiet) { syncLabels(); requestRender(); }
 	}
 
 	/* ----- rebuild scheduling: coarse while sliders move / animate, fine shortly after ----- */
@@ -1110,7 +1164,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 		var live = {};
 		rows.forEach(function (r) { live[r.id] = 1; buildRow(r, busy); });
 		plotGroup.children.slice().forEach(function (g) { var keep = rows.some(function (r) { return r.obj === g; }); if (!keep) disposeObj(g); });
-		syncLabels(); if ($('g3-probe').open) pinPaint(); requestRender();
+		blendOld = true; syncLabels(); trPaint(); if ($('g3-probe').open) pinPaint(); requestRender();
 	}
 
 	/* ----- box, grid, axes, labels ----- */
@@ -1118,12 +1172,21 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 		var g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(pts), 3));
 		return new T.LineSegments(g, new T.LineBasicMaterial({ color: new T.Color(color), transparent: opacity < 1, opacity: opacity == null ? 1 : opacity }));
 	}
+	/* an axis: a plain line, or a thin rod when it should be thicker (WebGL lines are always one pixel) */
+	function axis(a, b, color, opacity) {
+		if (St.ax <= 1) { helperGroup.add(lineSeg(a.concat(b), color, opacity)); return; }
+		var A = new T.Vector3(a[0], a[1], a[2]), B = new T.Vector3(b[0], b[1], b[2]), len = A.distanceTo(B), rad = 0.0125 * St.ax;
+		var m = new T.Mesh(new T.CylinderGeometry(rad, rad, len, 10), new T.MeshBasicMaterial({ color: new T.Color(color), transparent: opacity < 1, opacity: opacity }));
+		m.position.copy(A).add(B).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), B.sub(A).normalize()); helperGroup.add(m);
+	}
 	function buildHelpers() {
 		if (!T) return;
 		helperGroup.children.slice().forEach(disposeObj);
 		var c = colors(), hx = L.hx, hy = L.hy, hz = L.hz, tx = G3.ticks(dom.x[0], dom.x[1], 6), ty = G3.ticks(dom.y[0], dom.y[1], 6), tz = G3.ticks(dom.z[0], dom.z[1], 6);
 		renderer.setClearColor(new T.Color(c.bg), clear ? 0 : 1);
 		var floor = Math.max(-hz, Math.min(hz, sz(0)));
+		var ca = St.ac ? c.xyz : null;
+		if (St.fl) { var fm = new T.Mesh(new T.PlaneGeometry(2 * hx, 2 * hy), new T.MeshBasicMaterial({ color: new T.Color(c.floor), transparent: true, opacity: 0.16, side: T.DoubleSide, depthWrite: false })); fm.position.z = floor; helperGroup.add(fm); }
 		if (opts.grid) {
 			var gp = [], gm = [];
 			// minor lines at a fifth of the tick step (when not too dense), major lines at the ticks
@@ -1146,45 +1209,58 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 				e.push(p[0] * hx, p[1] * hy, -hz, q[0] * hx, q[1] * hy, -hz, p[0] * hx, p[1] * hy, hz, q[0] * hx, q[1] * hy, hz, p[0] * hx, p[1] * hy, -hz, p[0] * hx, p[1] * hy, hz);
 			});
 			helperGroup.add(lineSeg(e, c.box, 1));
-			if (opts.grid) { var ax0 = sx(0), ay0 = sy(0), inx = Math.abs(ax0) <= hx, iny = Math.abs(ay0) <= hy, al = []; if (iny) al.push(-hx, ay0, floor, hx, ay0, floor); if (inx) al.push(ax0, -hy, floor, ax0, hy, floor); if (inx && iny) al.push(ax0, ay0, -hz, ax0, ay0, hz); helperGroup.add(lineSeg(al, c.box, 0.8)); }
+			if (opts.grid) { var ax0 = sx(0), ay0 = sy(0), inx = Math.abs(ax0) <= hx, iny = Math.abs(ay0) <= hy, cb = ca || [c.box, c.box, c.box]; if (iny) axis([-hx, ay0, floor], [hx, ay0, floor], cb[0], 1); if (inx) axis([ax0, -hy, floor], [ax0, hy, floor], cb[1], 1); if (inx && iny) axis([ax0, ay0, -hz], [ax0, ay0, hz], cb[2], 1); }
 		} else {
 			var ox = Math.max(-hx, Math.min(hx, sx(0))), oy = Math.max(-hy, Math.min(hy, sy(0))), oz = Math.max(-hz, Math.min(hz, sz(0)));
-			helperGroup.add(lineSeg([-hx, oy, oz, hx, oy, oz, ox, -hy, oz, ox, hy, oz, ox, oy, -hz, ox, oy, hz], c.axis, 1));
-			var cone = new T.ConeGeometry(0.12, 0.42, 14), cm = new T.MeshBasicMaterial({ color: new T.Color(c.axis) });
-			[[hx, oy, oz, 0, 0, -Math.PI / 2], [ox, hy, oz, 0, 0, 0], [ox, oy, hz, Math.PI / 2, 0, 0]].forEach(function (a, i) {
-				var m = new T.Mesh(i ? cone.clone() : cone, cm.clone()); m.position.set(a[0], a[1], a[2]); m.rotation.set(a[3], a[4], a[5]); helperGroup.add(m);
+			var cx = ca || [c.axis, c.axis, c.axis], fat = 0.8 + St.ax * 0.12, cone = new T.ConeGeometry(0.12 * fat, 0.42 * fat, 14);
+			axis([-hx, oy, oz], [hx, oy, oz], cx[0], 1); axis([ox, -hy, oz], [ox, hy, oz], cx[1], 1); axis([ox, oy, -hz], [ox, oy, hz], cx[2], 1);
+			if (St.ar) [[hx, oy, oz, 0, 0, -Math.PI / 2], [ox, hy, oz, 0, 0, 0], [ox, oy, hz, Math.PI / 2, 0, 0]].forEach(function (a, i) {
+				var m = new T.Mesh(cone.clone(), new T.MeshBasicMaterial({ color: new T.Color(cx[i]) })); m.position.set(a[0], a[1], a[2]); m.rotation.set(a[3], a[4], a[5]); helperGroup.add(m);
 			});
 		}
+		helperGroup.children.forEach(function (o) { o.renderOrder = o.geometry.type === 'PlaneGeometry' ? -3 : -2; });   // before the see-through surfaces, so these cover them
 		// labels
 		labels.forEach(function (l) { l.el.remove(); }); labels = [];
-		function addLabel(text, cls, fn) { var el = document.createElement('span'); el.className = 'g3-label' + (cls ? ' ' + cls : ''); el.textContent = text; labelBox.appendChild(el); labels.push({ el: el, fn: fn }); }
-		var off = 0.55;
+		function addLabel(text, cls, fn, k) {
+			if (!cls && !St.nu) return; var el = document.createElement('span'), col = ca ? ca[k] : cls ? c.ink : c.num; el.className = 'g3-label' + (cls ? ' ' + cls : ''); el.textContent = text;
+			var l = { el: el, fn: fn, color: col, font: cls ? 'italic 700 ' + Math.max(14, St.fs + 3) + 'px ' + SANS : (St.b ? '700 ' : '') + St.fs + 'px ' + SANS }; dress(l); labelBox.appendChild(el); labels.push(l);
+		}
+		var off = 0.55 * (1 + (St.fs - 11) * 0.03);
 		if (opts.box) {
 			// x ticks along the bottom edge on the camera's side of y, y ticks along the camera's side of x, z ticks up the leftmost vertical edge
-			tx.values.forEach(function (v) { addLabel(G3.fmtn(v), '', function (s) { return [sx(v), s.ys * (hy + off), -hz]; }); });
-			ty.values.forEach(function (v) { addLabel(G3.fmtn(v), '', function (s) { return [s.xs * (hx + off), sy(v), -hz]; }); });
-			tz.values.forEach(function (v) { addLabel(G3.fmtn(v), '', function (s) { return [s.zc[0] * (hx + off * 0.7), s.zc[1] * (hy + off * 0.7), sz(v)]; }); });
-			addLabel('x', 'g3-label--axis', function (s) { return [0, s.ys * (hy + off * 2.6), -hz]; });
-			addLabel('y', 'g3-label--axis', function (s) { return [s.xs * (hx + off * 2.6), 0, -hz]; });
-			addLabel('z', 'g3-label--axis', function (s) { return [s.zc[0] * (hx + off * 1.6), s.zc[1] * (hy + off * 1.6), 0]; });
+			tx.values.forEach(function (v) { addLabel(G3.fmtn(v), '', function (s) { return [sx(v), s.ys * (hy + off), -hz]; }, 0); });
+			ty.values.forEach(function (v) { addLabel(G3.fmtn(v), '', function (s) { return [s.xs * (hx + off), sy(v), -hz]; }, 1); });
+			tz.values.forEach(function (v) { addLabel(G3.fmtn(v), '', function (s) { return [s.zc[0] * (hx + off * 0.7), s.zc[1] * (hy + off * 0.7), sz(v)]; }, 2); });
+			addLabel(St.xn || 'x', 'g3-label--axis', function (s) { return [0, s.ys * (hy + off * 2.6), -hz]; }, 0);
+			addLabel(St.yn || 'y', 'g3-label--axis', function (s) { return [s.xs * (hx + off * 2.6), 0, -hz]; }, 1);
+			addLabel(St.zn || 'z', 'g3-label--axis', function (s) { return [s.zc[0] * (hx + off * 1.6), s.zc[1] * (hy + off * 1.6), 0]; }, 2);
 		} else {
 			var ox2 = Math.max(-hx, Math.min(hx, sx(0))), oy2 = Math.max(-hy, Math.min(hy, sy(0))), oz2 = Math.max(-hz, Math.min(hz, sz(0)));
-			tx.values.forEach(function (v) { if (v !== 0) addLabel(G3.fmtn(v), '', function () { return [sx(v), oy2 - off * 0.8, oz2]; }); });
-			ty.values.forEach(function (v) { if (v !== 0) addLabel(G3.fmtn(v), '', function () { return [ox2 - off * 0.8, sy(v), oz2]; }); });
-			tz.values.forEach(function (v) { if (v !== 0) addLabel(G3.fmtn(v), '', function () { return [ox2 - off * 0.6, oy2 - off * 0.6, sz(v)]; }); });
-			addLabel('x', 'g3-label--axis', function () { return [hx + off * 1.4, oy2, oz2]; });
-			addLabel('y', 'g3-label--axis', function () { return [ox2, hy + off * 1.4, oz2]; });
-			addLabel('z', 'g3-label--axis', function () { return [ox2, oy2, hz + off * 1.4]; });
+			tx.values.forEach(function (v) { if (v !== 0) addLabel(G3.fmtn(v), '', function () { return [sx(v), oy2 - off * 0.8, oz2]; }, 0); });
+			ty.values.forEach(function (v) { if (v !== 0) addLabel(G3.fmtn(v), '', function () { return [ox2 - off * 0.8, sy(v), oz2]; }, 1); });
+			tz.values.forEach(function (v) { if (v !== 0) addLabel(G3.fmtn(v), '', function () { return [ox2 - off * 0.6, oy2 - off * 0.6, sz(v)]; }, 2); });
+			addLabel(St.xn || 'x', 'g3-label--axis', function () { return [hx + off * 1.4, oy2, oz2]; }, 0);
+			addLabel(St.yn || 'y', 'g3-label--axis', function () { return [ox2, hy + off * 1.4, oz2]; }, 1);
+			addLabel(St.zn || 'z', 'g3-label--axis', function () { return [ox2, oy2, hz + off * 1.4]; }, 2);
 		}
+		if (St.ti) { var tl = document.createElement('span'), tf = Math.max(17, St.fs + 7); tl.className = 'g3-label'; tl.textContent = St.ti; var t0 = { el: tl, at: function () { return [W / 2, tf * 0.95]; }, color: c.ink, font: '700 ' + tf + 'px ' + SANS }; dress(t0); labelBox.appendChild(tl); labels.push(t0); }
 		syncLabels(); requestRender();
 	}
 	var pointLabels = [];
+	var SANS = 'system-ui, -apple-system, sans-serif', asked = {};
+	function dress(l) { l.el.style.setProperty('color', l.color, 'important'); l.el.style.font = l.font; }   // the look decides, not the page's dark mode
+	/* the words of a label: the equation without its {limits}, or your own; both typeset when they are math */
+	function labText(r) { if (!r.lt && r.desc.kind === 'point') return { t: '(' + G3.fmtn(r.desc.x) + ', ' + G3.fmtn(r.desc.y) + ', ' + G3.fmtn(r.desc.z) + ')', m: false }; var t = r.lt || r.text.replace(/\{[^{}]*\}\s*$/, '').trim(); return { t: t, m: !!window.MESEq && (!r.lt || /[\^=√]/.test(t) && !/[A-Za-z]{3,}/.test(t.replace(/\b(sqrt|sin|cos|tan|exp|abs|log|sec|csc|cot|sinh|cosh|tanh|asin|acos|atan|floor|ceil)\b/g, ''))) }; }
+	function labRows() { return rows.filter(function (r) { return r.show && !r.err && r.obj && r.top && labOn(r); }); }
 	function syncLabels() {
 		pointLabels.forEach(function (l) { l.el.remove(); }); pointLabels = [];
-		rows.forEach(function (r) {
-			if (!r.show || !r.lbl || !r.obj) return;
-			var el = document.createElement('span'); el.className = 'g3-label g3-label--pt'; el.textContent = r.lbl.text; labelBox.appendChild(el);
-			var p = r.lbl.p; pointLabels.push({ el: el, fn: function () { return [p.x, p.y, p.z]; }, dx: 10, dy: -12, left: true });
+		if (!T) return; var c = colors();
+		labRows().forEach(function (r) {
+			var el = document.createElement('span'), col = inkColor(r.color), w = labText(r), o = { fns: env.userFns, color: col }, im = w.m ? MESEq.imageOf(w.t, o) : null, key = w.t + col; el.className = 'g3-label g3-label--eq'; el.dataset.id = r.id;
+			var l = { el: el, r: r, eq: true, color: col, text: w.t, im: im, font: '700 ' + St.ls + 'px ' + SANS };
+			if (im) { var g = new Image(); g.alt = ''; g.src = im.img.src; g.width = im.w * St.ls * 1.12; g.height = im.h * St.ls * 1.12; g.style.width = im.w * St.ls * 1.12 + 'px'; g.style.height = im.h * St.ls * 1.12 + 'px'; el.appendChild(g); } else el.textContent = w.t;
+			if (w.m && !im && !asked[key]) { asked[key] = 1; Promise.resolve(MESEq.image(w.t, o)).then(function (q) { if (q) { syncLabels(); requestRender(); } }, function () {}); }
+			dress(l); el.style.background = clear ? 'none' : c.bg + 'd9'; labelBox.appendChild(el); l.w = el.offsetWidth; l.h = el.offsetHeight; pointLabels.push(l);
 		});
 	}
 	var tmpV = null;
@@ -1193,12 +1269,23 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 		var cp = camera.position, side = { xs: cp.x < 0 ? -1 : 1, ys: cp.y < 0 ? -1 : 1, zc: [1, 1] }, best = Infinity;
 		// z labels: the vertical box edge that is furthest left on screen
 		[[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (c) { tmpV.set(c[0] * L.hx, c[1] * L.hy, 0).project(camera); if (tmpV.x < best) { best = tmpV.x; side.zc = c; } });
-		labels.concat(pointLabels).forEach(function (l) {
+		var put = [];
+		pointLabels.forEach(function (l) {
+			var r = l.r; tmpV.copy(r.top).project(camera); if (tmpV.z > 1 || tmpV.z < -1) { l.el.style.visibility = 'hidden'; return; } l.el.style.visibility = '';
+			var x = (tmpV.x + 1) / 2 * W, y = (1 - tmpV.y) / 2 * H, own = r.lx != null, u = Math.min(W, H) / 100; l.ax = x; l.ay = y;
+			if (own) { x += r.lx * u; y += r.ly * u; } else { x += l.w / 2 + 10; y -= l.h / 2 + 2; }   // beside it: the z axis often goes straight up from there
+			x = Math.max(l.w / 2 + 3, Math.min(W - l.w / 2 - 3, x)); y = Math.max(l.h / 2 + 3, Math.min(H - l.h / 2 - 3, y));
+			if (!own) for (var k = 0; k < 12; k++) { var hit = put.filter(function (q) { return Math.abs(q.sx - x) < (q.w + l.w) / 2 && Math.abs(q.sy - y) < (q.h + l.h) / 2; })[0]; if (!hit) break; y = hit.sy + (hit.h + l.h) / 2 + 3; }
+			l.sx = x; l.sy = y; put.push(l); l.el.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(-50%,-50%)';
+		});
+		if (typing) placeType();
+		labels.forEach(function (l) {
+			if (l.at) { var q = l.at(); l.sx = q[0]; l.sy = q[1]; l.el.style.transform = 'translate(' + q[0].toFixed(1) + 'px,' + q[1].toFixed(1) + 'px) translate(-50%,-50%)'; return; }
 			var p = l.fn(side); tmpV.set(p[0], p[1], p[2]).project(camera);
 			if (tmpV.z > 1 || tmpV.z < -1) { l.el.style.visibility = 'hidden'; return; }
 			var x = (tmpV.x + 1) / 2 * W, y = (1 - tmpV.y) / 2 * H;
 			l.el.style.visibility = '';
-			l.el.style.transform = l.left ? 'translate(' + (x + l.dx).toFixed(1) + 'px,' + (y + l.dy).toFixed(1) + 'px) translateY(-50%)' : 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(-50%,-50%)';
+			l.el.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(-50%,-50%)';
 			l.sx = x; l.sy = y;
 		});
 	}
@@ -1244,7 +1331,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 		draw();
 		if (tween || opts.spin) requestRender(); else lastFrame = 0;
 	}
-	function draw() { updateCamera(); renderer.render(scene, camera); placeLabels(); }
+	function draw() { updateCamera(); sortBlend(); renderer.render(scene, camera); placeLabels(); }
 
 	function resize(force) {
 		var r = stage.getBoundingClientRect(), nw = Math.max(50, Math.round(r.width)), nh = Math.max(50, Math.round(r.height));
@@ -1340,8 +1427,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 	$('g3-deg').addEventListener('click', function () { deg = !deg; setDeg(); changed(); });
 	/* ---------- panels over the graph: Picture, Share, My graphs (one at a time, inside what fills the window) ---------- */
 	var panel = $('g3-panel'), openP = '';
-	function closePanel() { if (!openP) return false; var b = $('g3-' + openP); openP = ''; panel.hidden = true; ['png', 'link', 'mine'].forEach(function (k) { $('g3-' + k).setAttribute('aria-expanded', 'false'); }); if (panel.contains(document.activeElement) && b) b.focus({ preventScroll: true }); return true; }
-	function closeTop() { return closePanel(); }
+	function closePanel() { if (!openP) return false; var b = $('g3-' + openP); openP = ''; panel.hidden = true; ['fmt', 'png', 'link', 'mine'].forEach(function (k) { $('g3-' + k).setAttribute('aria-expanded', 'false'); }); if (panel.contains(document.activeElement) && b) b.focus({ preventScroll: true }); return true; }
+	function closeTop() { if (typing) { typeEnd(false); return true; } return closePanel(); }
 	function openPanel(k, title, html) {
 		if (openP === k) { closePanel(); return false; } closePanel(); openP = k; $('g3-' + k).setAttribute('aria-expanded', 'true');
 		panel.className = 'g3-panel g3-p-' + k; panel.setAttribute('aria-label', title); panel.innerHTML = '<div class="g3-phead"><b>' + title + '</b><button type="button" class="g3-x" aria-label="Close" title="Close (Esc)">&#10005;</button></div><div class="g3-pbody">' + html + '</div>'; panel.hidden = false;
@@ -1350,13 +1437,87 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 	function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
 	function seg(k, L) { return '<div class="g3-seg" role="group" data-k="' + k + '">' + L.map(function (a) { return '<button type="button" data-v="' + a[0] + '">' + a[1] + '</button>'; }).join('') + '</div>'; }
+	/* the transparency slider on the graph: kept hidden in this browser once closed, Format brings it back */
+	var trShown = true; try { trShown = localStorage.getItem('mes-graph3d:trbar') !== '0'; } catch (e) {}
+	function trPaint() { $('g3-trbar').hidden = !trShown || !rows.some(function (r) { return r.show && !r.err && isSurf(r); }); $('g3-tr').value = St.tr; $('g3-trv').textContent = St.tr + '%'; }
+	function setTrBar(on) { trShown = on; try { localStorage.setItem('mes-graph3d:trbar', on ? '1' : '0'); } catch (e) {} trPaint(); }
+	/* rows with a transparency of their own keep it, unless that would leave the slider without anything to do */
+	function setTr(v) {
+		St = G3.styleOf(Object.assign({}, St, { tr: v })); var L2 = rows.filter(function (r) { return r.show && !r.err && isSurf(r); }); if (L2.length && L2.every(function (r) { return r.op != null; })) L2.forEach(function (r) { r.op = null; });
+		rows.forEach(function (r) { paintOpts(r); restyle(r, true); }); trPaint(); fmtPaint(); requestRender(); saveSoon();
+	}
+	$('g3-tr').addEventListener('input', function () { setTr(+this.value); });
+	$('g3-trx').addEventListener('click', function () { setTrBar(false); fmtPaint(); toast('Slider hidden. Format shows it again.'); });
+
+	/* labels on the graph: drag to move, click to change the words */
+	var typing = null, labDrag = null;
+	labelBox.addEventListener('pointerdown', function (e) {
+		var el = e.target.closest('.g3-label--eq'), l = el && pointLabels.filter(function (q) { return q.el === el; })[0]; if (!l || e.button > 0) return; e.preventDefault(); try { labelBox.setPointerCapture(e.pointerId); } catch (x) {}
+		labDrag = { r: l.r, x: e.clientX, y: e.clientY, dx: l.sx - l.ax, dy: l.sy - l.ay, moved: false }; hideHover();
+	});
+	labelBox.addEventListener('pointermove', function (e) {
+		var d = labDrag; if (!d) return; var mx = e.clientX - d.x, my = e.clientY - d.y, u = Math.min(W, H) / 100; if (!d.moved && Math.hypot(mx, my) < 4) return; d.moved = true;
+		d.r.lab = 1; d.r.lx = +((d.dx + mx) / u).toFixed(2); d.r.ly = +((d.dy + my) / u).toFixed(2); requestRender();
+	});
+	function labUp(e) { var d = labDrag; if (!d) return; labDrag = null; if (d.moved) saveSoon(); else if (e.type === 'pointerup') typeLabel(d.r); }
+	labelBox.addEventListener('pointerup', labUp); labelBox.addEventListener('pointercancel', labUp);
+	function placeType() { var l = pointLabels.filter(function (q) { return q.r === typing; })[0], t = $('g3-type'); if (!l) return; var w = Math.min(W - 8, 260); t.style.width = w + 'px'; t.style.left = Math.max(4, Math.min(W - w - 4, l.sx - w / 2)) + 'px'; t.style.top = Math.max(4, Math.min(H - 44, l.sy - 20)) + 'px'; }
+	function typeLabel(r) { typing = r; var t = $('g3-type'); t.value = r.lt || labText(r).t; t.hidden = false; placeType(); setTimeout(function () { t.focus({ preventScroll: true }); t.select(); }, 0); }
+	function typeEnd(keep) {
+		var r = typing, t = $('g3-type'); if (!r) return; typing = null; t.hidden = true;
+		if (keep) { var v = t.value.trim(), was = r.lt; r.lt = ''; if (!v) r.lab = 0; else if (v !== labText(r).t) r.lt = v; if (r.lt !== was || !v) { var el = rowEl(r); if (el) el.querySelector('.g3-ltext').value = r.lt; paintOpts(r); fmtPaint(); saveSoon(); } }
+		syncLabels(); requestRender();
+	}
+	$('g3-type').addEventListener('keydown', function (e) { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); typeEnd(true); } else if (e.key === 'Escape') { e.preventDefault(); typeEnd(false); } });
+	$('g3-type').addEventListener('blur', function () { typeEnd(true); });
+
+	/* Format: how the whole graph looks */
+	var LOOKS = [['Normal', {}], ['Presentation', { ax: 4, fs: 18, b: 1, cw: 2, ls: 24, ac: 1, fl: 1 }], ['Textbook', { tr: 20, ax: 2, fs: 13, gl: 35 }], ['Colourful', { tr: 45, ax: 3, fs: 13, b: 1, ac: 1, fl: 1, gl: 70 }]], WORDS = ['ti', 'xn', 'yn', 'zn', 'pa'];
+	function sl(k, name, st) { var d = G3.STYLE[k]; return '<label class="g3-sl">' + name + '<input type="range" data-k="' + k + '" min="' + d[1] + '" max="' + d[2] + '" step="' + st + '"><output></output></label>'; }
+	function ck(k, name) { return '<label class="g3-ck"><input type="checkbox" data-k="' + k + '"> ' + name + '</label>'; }
+	function tx(k, name, ph) { return '<label class="g3-tx">' + name + '<input type="text" data-k="' + k + '" maxlength="120" placeholder="' + ph + '"></label>'; }
+	$('g3-fmt').onclick = function () {
+		if (!openPanel('fmt', 'Format', '<div class="g3-looks">' + LOOKS.map(function (l, i) { return '<button type="button" data-look="' + i + '">' + l[0] + '</button>'; }).join('') + '</div>' +
+			'<h4>Surfaces</h4>' + sl('tr', 'Transparency', 5) + '<label class="g3-ck"><input type="checkbox" data-bar="1"> Keep this slider on the graph</label>' + sl('gl', 'Grid lines', 5) + sl('cw', 'Curves', 0.25) + '<p class="g3-small">&#9881; beside an equation changes only that one.</p>' +
+			'<h4>Labels</h4><label class="g3-ck"><input type="checkbox" data-all="1"> Label every equation</label>' + sl('ls', 'Label size', 1) + '<p class="g3-small">Drag a label to move it, click it to change the words.</p>' +
+			'<h4>Axes</h4>' + sl('ax', 'Thickness', 0.5) + ck('ac', 'Colours: x red, y green, z blue') + ck('ar', 'Arrows at the ends (Axes view)') + tx('xn', 'Name of x', 'x') + tx('yn', 'Name of y', 'y') + tx('zn', 'Name of z', 'z') +
+			'<h4>Numbers</h4>' + ck('nu', 'Show') + sl('fs', 'Size', 1) + ck('b', 'Bold') +
+			'<h4>Background</h4>' + seg('pa', [[0, 'Like the page'], [1, 'White'], [2, 'Dark']]) + ck('fl', 'Shade the floor (z = 0)') +
+			'<h4>More</h4>' + tx('ti', 'Title', 'over the graph'))) return;
+		fmtPaint();
+	};
+	function labelable() { return rows.filter(function (r) { return r.text.trim() && r.desc && /^(surface|psurface|implicit|curve|point)$/.test(r.desc.kind); }); }
+	function fmtPaint() {
+		trPaint(); if (openP !== 'fmt') return;
+		Array.prototype.forEach.call(panel.querySelectorAll('input[data-k]'), function (i) { var v = St[i.dataset.k]; if (i.type === 'checkbox') i.checked = !!v; else if (document.activeElement !== i || i.type === 'range') i.value = v; if (i.type === 'range') i.nextElementSibling.textContent = v + (/^(tr|gl)$/.test(i.dataset.k) ? '%' : i.dataset.k === 'cw' ? '×' : ''); });
+		Array.prototype.forEach.call(panel.querySelectorAll('.g3-seg'), function (g) { Array.prototype.forEach.call(g.children, function (b) { b.setAttribute('aria-pressed', String(+b.dataset.v === St[g.dataset.k])); }); });
+		panel.querySelector('[data-bar]').checked = trShown; var l = labelable(), a = panel.querySelector('[data-all]'), n = l.filter(labOn).length; a.checked = n > 0 && n === l.length; a.indeterminate = n > 0 && n < l.length;
+		Array.prototype.forEach.call(panel.querySelectorAll('[data-look]'), function (b) { var s = G3.styleOf(LOOKS[+b.dataset.look][1]); b.setAttribute('aria-pressed', String(Object.keys(s).every(function (k) { return WORDS.indexOf(k) >= 0 || s[k] === St[k]; }))); });
+	}
+	function styled(o) { var cw = St.cw; St = G3.styleOf(o); rows.forEach(paintOpts); fmtPaint(); if (T) { buildHelpers(); rows.forEach(function (r) { restyle(r, true); }); if (cw !== St.cw) scheduleBuild(false); } requestRender(); saveSoon(); }
+	function withK(k, v) { var o = Object.assign({}, St); o[k] = v; return o; }
+	panel.addEventListener('input', function (e) {
+		var i = e.target; if (openP !== 'fmt') return;
+		if (i.dataset.bar) { setTrBar(i.checked); return; }
+		if (i.dataset.all) { labelable().forEach(function (r) { r.lab = i.checked ? 1 : 0; if (!r.lab) r.lx = r.ly = null; }); rows.forEach(paintOpts); fmtPaint(); syncLabels(); requestRender(); saveSoon(); return; }
+		if (i.dataset.k === 'tr') setTr(+i.value); else if (i.dataset.k) styled(withK(i.dataset.k, i.type === 'checkbox' ? +i.checked : i.value));
+	});
+	panel.addEventListener('click', function (e) {
+		var b = e.target.closest('button'); if (!b || openP !== 'fmt') return;
+		if (b.dataset.look) { var o = Object.assign({}, LOOKS[+b.dataset.look][1]); WORDS.forEach(function (k) { if (St[k]) o[k] = St[k]; }); styled(o); }
+		else if (b.dataset.v) styled(withK(b.parentNode.dataset.k, +b.dataset.v));
+	});
+
 	/* Picture: what it will look like, before it is saved. The scene is drawn anew at the size asked for (never a stretched copy). */
 	var pic = { size: 'as', bg: 'page', eq: false, x: 1 }, picUrl = '', picBlob = null, clear = false; try { pic = Object.assign(pic, JSON.parse(localStorage.getItem('mes-graph3d:pic') || '{}')); } catch (e) {}
 	var SIZES = { as: ['As on the screen', 0, 0], wide: ['Slide 16:9', 1920, 1080], square: ['Square', 1080, 1080], page: ['Document 4:3', 1600, 1200], tall: ['Phone 9:16', 1080, 1920] };
 	function eqRows() { return rows.filter(function (r) { return r.show && !r.err && r.desc && !/^(empty|error|param|def)$/.test(r.desc.kind); }); }
-	function inkOf(o) { return o.bg === 'dark' || o.bg === 'page' && document.body.classList.contains('dark-mode') ? '#e8e8ea' : '#1b1b1b'; }
+	function inkOf(o) { return o.bg === 'dark' || o.bg === 'page' && isDark() ? '#e8e8ea' : '#1b1b1b'; }
 	/* the typeset equations have to be made before the picture, which is drawn in one go */
-	function eqReady(o) { return o.eq && window.MESEq ? Promise.all(eqRows().map(function (r) { return MESEq.image(r.text, { fns: env.userFns, color: inkOf(o) }); })) : Promise.resolve(); }
+	function eqReady(o) {
+		if (!window.MESEq) return Promise.resolve(); var ink = inkOf(o), dk = ink === '#e8e8ea', L2 = o.eq ? eqRows().map(function (r) { return MESEq.image(r.text, { fns: env.userFns, color: ink }); }) : [];
+		labRows().forEach(function (r) { var w = labText(r); if (w.m) L2.push(MESEq.image(w.t, { fns: env.userFns, color: dk && (r.color === '#1b1b1b' || r.color === '#000000') ? '#e8e8ea' : r.color })); }); return Promise.all(L2);
+	}
 	function picture(o) {
 		var z = SIZES[o.size] || SIZES.as, w = z[1] || W * 2, h = z[2] || H * 2, k = z[1] ? Math.min(w, h) / 620 : 2, gl = renderer.getContext(), most = Math.min(8000, gl.getParameter(gl.MAX_RENDERBUFFER_SIZE), gl.getParameter(gl.MAX_TEXTURE_SIZE)), m = Math.min(o.x || 1, most / Math.max(w, h));
 		var cv = document.createElement('canvas'), keep = { W: W, H: H, pr: renderer.getPixelRatio(), dist: cam.dist, dot: hoverDot.visible }, ctx = cv.getContext('2d'); cv.width = Math.round(w * m); cv.height = Math.round(h * m);
@@ -1368,10 +1529,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 			renderer.setPixelRatio(1); renderer.setSize(cv.width, cv.height, false); camera.aspect = W / H; camera.updateProjectionMatrix(); if (share) cam.dist = fitDist() * share;
 			look(); draw(); ctx.drawImage(canvas, 0, 0, cv.width, cv.height);   // in the same task, so the WebGL buffer is still there
 			ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0); ctx.textBaseline = 'middle'; var dk = isDark();
+			ctx.textAlign = 'center';
 			labels.concat(pointLabels).forEach(function (l) {
-				if (l.el.style.visibility === 'hidden' || l.sx == null) return; var ax = /--axis/.test(l.el.className);
-				ctx.font = ax ? 'italic 700 14px system-ui, -apple-system, sans-serif' : l.left ? '12px ui-monospace, Menlo, Consolas, monospace' : '11px system-ui, -apple-system, sans-serif'; ctx.fillStyle = ax || l.left ? (dk ? '#e8e8ea' : '#2a3140') : dk ? '#b8b8c0' : '#4a5160';
-				ctx.textAlign = l.left ? 'left' : 'center'; ctx.fillText(l.el.textContent, l.sx + (l.left ? l.dx : 0), l.sy + (l.left ? l.dy : 0));
+				if (l.el.style.visibility === 'hidden' || l.sx == null) return;
+				if (l.eq && !clear) { ctx.globalAlpha = 0.85; ctx.fillStyle = colors().bg; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(l.sx - l.w / 2, l.sy - l.h / 2, l.w, l.h, 6); else ctx.rect(l.sx - l.w / 2, l.sy - l.h / 2, l.w, l.h); ctx.fill(); ctx.globalAlpha = 1; }
+				if (l.im) { var iw = l.im.w * St.ls * 1.12, ih = l.im.h * St.ls * 1.12; ctx.drawImage(l.im.img, l.sx - iw / 2, l.sy - ih / 2, iw, ih); return; }
+				ctx.font = l.font; ctx.fillStyle = l.color; ctx.fillText(l.el.textContent, l.sx, l.sy);
 			});
 			if (o.eq) list(dk);
 		} finally {
@@ -1379,13 +1542,13 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 		}
 		return cv;
 		function list(dk) {   // the equations in a corner, each with its colour
-			var sz = 15, y = 10, L2 = eqRows().map(function (r) { var im = window.MESEq && MESEq.imageOf(r.text, { color: inkOf(o) }); ctx.font = sz + 'px ui-monospace, Menlo, Consolas, monospace'; var s = im ? Math.min(sz * 1.15, (W - 70) / im.w) : sz; return { r: r, im: im, s: s, w: im ? im.w * s : ctx.measureText(r.text).width, h: Math.max(sz * 1.75, im ? im.h * s + 10 : 0) }; }); if (!L2.length) return;
+			var sz = 15, y = St.ti ? Math.max(17, St.fs + 7) * 1.7 : 10, L2 = eqRows().map(function (r) { var im = window.MESEq && MESEq.imageOf(r.text, { color: inkOf(o) }); ctx.font = sz + 'px ui-monospace, Menlo, Consolas, monospace'; var s = im ? Math.min(sz * 1.15, (W - 70) / im.w) : sz; return { r: r, im: im, s: s, w: im ? im.w * s : ctx.measureText(r.text).width, h: Math.max(sz * 1.75, im ? im.h * s + 10 : 0) }; }); if (!L2.length) return;
 			var bw = Math.max.apply(0, L2.map(function (l) { return l.w; })) + 42, bh = L2.reduce(function (a, l) { return a + l.h; }, 8);
 			ctx.globalAlpha = 0.9; ctx.fillStyle = dk ? '#161618' : '#ffffff'; ctx.fillRect(10, y, bw, bh); ctx.globalAlpha = 1; ctx.strokeStyle = dk ? '#4a4a54' : '#cdd2d9'; ctx.lineWidth = 1; ctx.strokeRect(10, y, bw, bh); y += 4; ctx.textAlign = 'left';
 			L2.forEach(function (l) { var mid = y + l.h / 2; ctx.fillStyle = inkColor(l.r.color); ctx.beginPath(); ctx.arc(25, mid, 5.5, 0, 7); ctx.fill(); ctx.fillStyle = dk ? '#e8e8ea' : '#1b1b1b'; if (l.im) ctx.drawImage(l.im.img, 40, mid - l.im.h * l.s / 2, l.w, l.im.h * l.s); else ctx.fillText(l.r.text, 40, mid); y += l.h; });
 		}
 	}
-	function fileName(ext) { var r = rows.filter(function (q) { return q.text.trim(); })[0], n = ((r && r.text) || 'graph').replace(/[^\p{L}\p{N}=+.\-]+/gu, ' ').trim().slice(0, 50); return 'Graph ' + (n || 'picture') + '.' + ext; }
+	function fileName(ext) { var r = rows.filter(function (q) { return q.text.trim(); })[0], n = (St.ti || (r && r.text) || 'graph').replace(/[^\p{L}\p{N}=+.\-]+/gu, ' ').trim().slice(0, 50); return 'Graph ' + (n || 'picture') + '.' + ext; }
 	function save(b, name) { var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); }
 	var picNo = 0;
 	function picPaint() {
@@ -1404,12 +1567,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 		if (!openPanel('png', 'Picture of the graph', '<div class="g3-prev"><img alt="Preview of the picture"></div><p class="g3-small g3-dim"></p>' +
 			'<div class="g3-pset"><h4>Shape</h4>' + seg('size', Object.keys(SIZES).map(function (k) { return [k, SIZES[k][0]]; })) + '<h4>Background</h4>' + seg('bg', [['page', 'As shown'], ['white', 'White'], ['dark', 'Dark'], ['none', 'None']]) + '<h4>Sharpness</h4>' + seg('x', [[1, 'Normal'], [2, 'High'], [4, 'For print']]) +
 			'<label class="g3-ck"><input type="checkbox" data-eq="1"> List the equations in the corner</label></div>' +
-			'<div class="g3-acts"><button type="button" class="tu-btn tu-btn--primary" data-a="save">Download PNG</button><button type="button" class="tu-btn" data-a="copy">Copy picture</button>' + (canShareFile() ? '<button type="button" class="tu-btn" data-a="share">Share&hellip;</button>' : '') + '</div>')) return;
+			'<div class="g3-acts"><button type="button" class="tu-btn tu-btn--primary" data-a="save">Download PNG</button><button type="button" class="tu-btn" data-a="copy">Copy picture</button>' + (canShareFile() ? '<button type="button" class="tu-btn" data-a="share">Share&hellip;</button>' : '') + '<button type="button" class="tu-btn" data-a="fmt">Change the look&hellip;</button></div>')) return;
 		picPaint();
 		panel.querySelector('.g3-pset').onclick = function (e) { var b = e.target.closest('[data-v]'); if (!b) return; var k = b.parentNode.dataset.k; pic[k] = k === 'x' ? +b.dataset.v : b.dataset.v; picPaint(); };
 		panel.querySelector('[data-eq]').onchange = function () { pic.eq = this.checked; picPaint(); };
 		panel.querySelector('.g3-acts').onclick = function (e) {
-			var a = e.target.dataset.a; if (!a) return; if (!picBlob) { toast('One moment'); return; }
+			var a = e.target.dataset.a; if (!a) return; if (a === 'fmt') { $('g3-fmt').onclick(); return; } if (!picBlob) { toast('One moment'); return; }
 			if (a === 'save') { save(picBlob, fileName('png')); toast('Picture saved'); } else if (a === 'share') shareFile();
 			else if (navigator.clipboard && window.ClipboardItem) navigator.clipboard.write([new ClipboardItem({ 'image/png': picBlob })]).then(function () { toast('Picture copied'); }, function () { toast('This browser does not allow it. Use Download.'); }); else toast('This browser cannot copy pictures. Use Download.');
 		};
@@ -1420,10 +1583,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 		var u = link();
 		if (!openPanel('link', 'Share this graph', '<p class="g3-done" role="status"></p><textarea class="g3-url" rows="3" readonly aria-label="Link to this graph" spellcheck="false"></textarea>' +
 			'<div class="g3-acts"><button type="button" class="tu-btn tu-btn--primary" data-a="copy">Copy link</button>' + (navigator.share ? '<button type="button" class="tu-btn" data-a="share">Share&hellip;</button>' : '') + '<a class="tu-btn" target="_blank" rel="noopener" href="' + esc(u) + '">Open it</a><button type="button" class="tu-btn" data-a="png">Picture instead&hellip;</button></div>' +
-			'<p class="g3-small">The link holds the whole graph: equations, colours, sliders, the box and the way you look at it. Nothing is stored on a server, and whoever opens it can change their own copy.</p>')) return;
+			'<p class="g3-small">The link holds the whole graph: equations, colours, labels, sliders, the box, the look and the way you turned it. Nothing is stored on a server, and whoever opens it can change their own copy.</p>')) return;
 		var t = panel.querySelector('.g3-url'), d = panel.querySelector('.g3-done'); t.value = u; t.onclick = function () { t.select(); };
 		function cp() { copyText(u).then(function () { d.textContent = '✓ Link copied. Paste it anywhere.'; d.className = 'g3-done is-ok'; }, function () { d.textContent = 'Here is the link. Select it and copy.'; d.className = 'g3-done'; t.focus(); t.select(); }); }
-		cp(); panel.querySelector('.g3-acts').onclick = function (e) { var a = e.target.dataset.a; if (a === 'copy') cp(); else if (a === 'png') $('g3-png').onclick(); else if (a === 'share') navigator.share({ title: '3D graph', url: u }).catch(function () {}); };
+		cp(); panel.querySelector('.g3-acts').onclick = function (e) { var a = e.target.dataset.a; if (a === 'copy') cp(); else if (a === 'png') $('g3-png').onclick(); else if (a === 'share') navigator.share({ title: St.ti || '3D graph', url: u }).catch(function () {}); };
 	};
 	function copyText(text) {
 		function old() { return new Promise(function (ok, no) { var ta = document.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;opacity:0'; layoutEl.appendChild(ta); ta.select(); var y = false; try { y = document.execCommand('copy'); } catch (e) {} layoutEl.removeChild(ta); if (y) ok(); else no(); }); }
@@ -1437,7 +1600,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 	$('g3-mine').onclick = function () {
 		if (!openPanel('mine', 'My graphs', '<form class="g3-new"><input type="text" maxlength="80" aria-label="Name" placeholder="Name of this graph"><button class="tu-btn tu-btn--primary">Save</button></form><input type="search" class="g3-find" placeholder="Search" aria-label="Search my graphs" hidden><div class="g3-list"></div><p class="g3-small">Saved in this browser on this device. To have a graph somewhere else, use Share.</p>')) return;
 		var inp = panel.querySelector('.g3-new input'), find = panel.querySelector('.g3-find'), box = panel.querySelector('.g3-list'), first = rows.filter(function (r) { return r.text.trim(); })[0];
-		inp.value = first ? first.text : ''; find.oninput = list; list();
+		inp.value = St.ti || (first ? first.text : ''); find.oninput = list; list();
 		function list() {
 			var l = mine(), q = find.value.trim().toLowerCase(); find.hidden = l.length < 10;
 			box.innerHTML = l.map(function (g, i) { return q && (g.n + ' ' + g.s.r.map(function (r) { return r[0]; }).join(' ')).toLowerCase().indexOf(q) < 0 ? '' : '<div class="g3-item"><button type="button" class="g3-open" data-i="' + i + '">' + (/^data:image\/(webp|png|jpeg);base64,[\w+\/=]+$/.test(g.t || '') ? '<img alt="" src="' + g.t + '">' : '') + '<span><b>' + esc(g.n) + '</b><small>' + esc(g.s.r.map(function (r) { return r[0]; }).filter(Boolean).join(', ').slice(0, 90)) + '</small></span></button><button type="button" class="g3-ibtn" data-rm="' + i + '" aria-label="Delete ' + esc(g.n) + '" title="Delete">&#10005;</button></div>'; }).join('') || '<p class="g3-small">' + (l.length ? 'Nothing found.' : 'Nothing saved yet.') + '</p>';
@@ -1516,7 +1679,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 		setTimeout(function () { setTimeout(function () { resize(); }, 60); }, 40);
 	}
 	$('g3-win').addEventListener('click', function () { setWin(!document.body.classList.contains('g3-win')); });
-	document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && closePanel()) return; if (e.key === 'Escape' && document.body.classList.contains('g3-win') && !document.fullscreenElement) setWin(false); });
+	document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && closeTop()) return; if (e.key === 'Escape' && document.body.classList.contains('g3-win') && !document.fullscreenElement) setWin(false); });
 	$('g3-full').addEventListener('click', function () { if (document.fullscreenElement) document.exitFullscreen(); else if (stage.requestFullscreen) { closePanel(); stage.requestFullscreen(); } });
 	document.addEventListener('fullscreenchange', function () { setTimeout(function () { resize(); }, 50); });
 	if (window.ResizeObserver) new ResizeObserver(function () { resize(); }).observe(stage); else window.addEventListener('resize', function () { resize(); });
@@ -1538,8 +1701,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = G3;
 	renderRows(); compileAll(); rows.forEach(updateMsg); renderParams(true);
 	// ?ex=spherical-harmonic opens a built-in example by (part of) its name
 	if (q.get('ex')) { var exk = q.get('ex').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(), exm = EXAMPLES.filter(function (e) { return e[0].toLowerCase().replace(/[^a-z0-9]+/g, ' ').indexOf(exk) >= 0; })[0]; if (exm) loadExample(exm); }
-	saveNow();
-	window.MESGraph3 = { get rows() { return rows; }, get cam() { return cam; }, get dom() { return dom; }, link: link, picture: picture, eqReady: eqReady, draw: function () { rebuildAll(false); draw(); }, ready: function () { return !!renderer; } };   // tests: requestAnimationFrame sleeps in a hidden pane
+	trPaint(); saveNow();
+	window.MESGraph3 = { get rows() { return rows; }, get cam() { return cam; }, get dom() { return dom; }, get style() { return St; }, get labels() { return pointLabels; }, get blend() { return blend; }, sort: function () { sortedAt = ''; sortBlend(); }, link: link, picture: picture, eqReady: eqReady, draw: function () { rebuildAll(false); draw(); }, ready: function () { return !!renderer; } };   // tests: requestAnimationFrame sleeps in a hidden pane
 	// three.js is only fetched once the page is interactive
 	(window.requestIdleCallback || function (f) { return setTimeout(f, 1); })(boot, { timeout: 700 });
 })();

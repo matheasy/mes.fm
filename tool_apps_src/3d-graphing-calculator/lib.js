@@ -537,21 +537,30 @@ var G3 = (function () {
 	   (turn, tilt, distance as a share of "all in view", target), o = a (axes instead of the box) n (no grid). A link comes from anyone: all is checked. */
 	var PALETTE = ['#c74440', '#2d70b3', '#388c46', '#6042a6', '#fa7e19', '#1b1b1b', '#e0409a', '#00968a'];
 	var CODES = { '≥': 'g', '≤': 'l', '>': 'G', '<': 'L', 'π': 'p', 'θ': 't', '|': 'a', '⌊': 'f', '⌋': 'F', '⌈': 'c', '⌉': 'C', '^': 'u', '{': 'o', '}': 'k', '√': 'r', '!': 'i', '~': 'n', ':': 'd', '_': 's', '&': 'A', '#': 'H', '"': 'q', "'": 'Q' }, BACK = {};
-	Object.keys(CODES).forEach(function (k) { BACK[CODES[k]] = k; });
+	Object.keys(CODES).forEach(function (k) { BACK[CODES[k]] = k; }); BACK.j = ';';   // only in labels: a plain ; parts the options of a row
 	function enc(t) { return String(t).replace(/>=/g, '≥').replace(/<=/g, '≤').replace(/\s+/g, ' ').replace(/[\s\S]/gu, function (c) { return c === ' ' ? '_' : CODES[c] ? '!' + CODES[c] : /[A-Za-z0-9.,;=()*+\-\/$@]/.test(c) ? c : encodeURIComponent(c); }); }
 	function dec(t) { return t.replace(/ /g, '+').replace(/_/g, ' ').replace(/!([A-Za-z])/g, function (m, c) { return BACK[c] || ''; }); }
 	function nn(v, d) { return String(+(+v).toPrecision(d || 6)).replace(/^(-?)0\./, '$1.').replace('e+', 'e'); }
+	/* how the whole graph looks: [normal, least, most] or [text] */
+	var STYLE = { tr: [35, 0, 90], gl: [50, 0, 100], cw: [1, 0.5, 4], ls: [15, 8, 48], ax: [2, 1, 6], ac: [0, 0, 1], ar: [1, 0, 1], nu: [1, 0, 1], fs: [11, 8, 30], b: [0, 0, 1], fl: [0, 0, 1], pa: [0, 0, 2], xn: [''], yn: [''], zn: [''], ti: [''] };
+	function styleOf(o) {   // links come from strangers: only sane values
+		var r = {};
+		Object.keys(STYLE).forEach(function (k) { var d = STYLE[k], v = o && o[k]; if (d.length === 1) r[k] = typeof v === 'string' ? v.slice(0, 120) : ''; else { v = v == null || v === '' ? NaN : +v; r[k] = isFinite(v) ? Math.min(d[2], Math.max(d[1], v)) : d[0]; } });
+		return r;
+	}
 	function encodeLink(s) {
 		var q = 'g=' + s.rows.map(function (r, i) {
 			var o = [], pc = PALETTE.indexOf(r.color);
 			if (r.color && r.color !== PALETTE[i % PALETTE.length]) o.push('c' + (pc >= 0 ? pc : r.color.slice(1)));
-			if (r.show === false) o.push('h'); if (r.style === 'h') o.push('z'); if (r.wire === 0 || r.wire === 1) o.push('g' + r.wire); if (r.op < 1) o.push('o' + Math.round(r.op * 100));
+			if (r.show === false) o.push('h'); if (r.style === 'h') o.push('z'); if (r.wire === 0 || r.wire === 1) o.push('g' + r.wire); if (r.op != null) o.push('o' + Math.round(r.op * 100));
+			if (r.lab === 0) o.push('l0'); else if (r.lab === 1) o.push('l' + (r.lx != null && r.ly != null ? nn(r.lx, 4) + ',' + nn(r.ly, 4) : '')); if (r.lt) o.push('t' + enc(r.lt).replace(/;/g, '!j'));
 			return enc(r.text) + (o.length ? ':' + o.join(';') : '');
 		}).join('~');
 		if (s.p && s.p.length) q += '&p=' + s.p.map(function (a) { return enc(a[0]) + nn(a[1]) + (a[2] === -10 && a[3] === 10 && !a[4] ? '' : ',' + nn(a[2]) + ',' + nn(a[3]) + (a[4] ? ',' + nn(a[4]) : '')); }).join('~');
 		if (s.deg) q += '&d=1';
 		if (s.b) q += '&b=' + s.b.map(function (v) { return nn(v, 8); }).join(',');
 		if (s.o) q += '&o=' + s.o;
+		var st = Object.keys(STYLE).filter(function (k) { return s.st && s.st[k] !== STYLE[k][0]; }).map(function (k) { return k + (STYLE[k].length === 1 ? enc(s.st[k]) : nn(s.st[k])); }); if (st.length) q += '&y=' + st.join('~');
 		if (s.v) q += '&v=' + s.v.map(function (v) { return nn(v, 4); }).join(',');
 		return /[A-Za-z0-9]$/.test(q) ? q : q + '&e=1';   // chat programs drop a ")" at the end of an address
 	}
@@ -559,16 +568,18 @@ var G3 = (function () {
 	function decodeLink(search) {
 		var q = {}; String(search).replace(/^\?/, '').split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) { var v = kv.slice(i + 1); try { v = decodeURIComponent(v); } catch (e) { /* a lone % */ } q[kv.slice(0, i)] = v; } });
 		if (q.g == null) return null;
-		var out = { rows: [], p: [], deg: q.d === '1', b: null, v: null, o: String(q.o || '') }, nums = function (t) { return t.split(',').map(function (x) { return x === '' ? NaN : +x; }); };
+		var out = { rows: [], p: [], deg: q.d === '1', b: null, v: null, o: String(q.o || ''), st: null }, nums = function (t) { return t.split(',').map(function (x) { return x === '' ? NaN : +x; }); };
 		q.g.split('~').slice(0, 60).forEach(function (t, i) {
-			var k = t.indexOf(':'), r = { text: dec(k < 0 ? t : t.slice(0, k)).slice(0, 600), color: PALETTE[i % PALETTE.length], show: true, style: 's', wire: -1, op: 1 };
+			var k = t.indexOf(':'), r = { text: dec(k < 0 ? t : t.slice(0, k)).slice(0, 600), color: PALETTE[i % PALETTE.length], show: true, style: 's', wire: -1, op: null, lab: -1, lt: '', lx: null, ly: null };
 			(k < 0 ? '' : t.slice(k + 1)).split(';').forEach(function (o) {
 				if (/^c\d$/.test(o)) r.color = PALETTE[+o[1]] || r.color; else if (/^c[0-9a-f]{6}$/i.test(o)) r.color = '#' + o.slice(1).toLowerCase(); else if (o === 'h') r.show = false; else if (o === 'z') r.style = 'h';
 				else if (/^g[01]$/.test(o)) r.wire = +o[1]; else if (/^o\d+$/.test(o)) r.op = Math.min(100, Math.max(10, +o.slice(1))) / 100;
+				else if (o === 'l0') r.lab = 0; else if (/^l(-?[\d.]+,-?[\d.]+)?$/.test(o)) { r.lab = 1; var a = nums(o.slice(1)); if (a.length === 2 && isFinite(a[0]) && isFinite(a[1])) { r.lx = a[0]; r.ly = a[1]; } } else if (o[0] === 't') r.lt = dec(o.slice(1)).slice(0, 120);
 			});
 			out.rows.push(r);
 		});
 		if (q.p) q.p.split('~').forEach(function (t) { var m = /^([A-Za-z])(.+)$/.exec(t); if (!m) return; var a = nums(m[2]), own = isFinite(a[1]) && a[1] < a[2]; if (isFinite(a[0])) out.p.push([m[1], a[0], own ? a[1] : -10, own ? a[2] : 10, own && a[3] > 0 ? a[3] : 0]); });
+		if (q.y) { var st = {}; q.y.split('~').forEach(function (t) { var k = /^b[\d.]/.test(t) ? 'b' : t.slice(0, 2); if (STYLE[k]) st[k] = STYLE[k].length === 1 ? dec(t.slice(2)) : t.slice(k.length); }); out.st = styleOf(st); }
 		if (q.b) { var b = nums(q.b); if (b.length === 6 && b.every(isFinite) && b[0] < b[1] && b[2] < b[3] && b[4] < b[5]) out.b = b; }
 		if (q.v) { var v = nums(q.v); if ((v.length === 3 || v.length === 6) && v.every(isFinite) && v[2] > 0) out.v = [v[0], Math.max(-89.9, Math.min(89.9, v[1])), Math.max(0.02, Math.min(40, v[2])), v[3] || 0, v[4] || 0, v[5] || 0]; }
 		return out;
@@ -582,7 +593,7 @@ var G3 = (function () {
 		var k = function (a, b) { var s = (a - b) / (2 * h), r = Math.round(s * 1e5) / 1e5; return Math.abs(r - s) < 2e-6 ? r : s; };
 		return { z: z, dx: k(at(x + h, y), at(x - h, y)), dy: k(at(x, y + h), at(x, y - h)) };
 	}
-	return { PALETTE: PALETTE, encodeLink: encodeLink, decodeLink: decodeLink, clipMesh: clipMesh, probe: probe, makeM: makeM, analyze: analyze, compile: compile, tokenize: tokenize, fmtn: fmtn, niceStep: niceStep, ticks: ticks,
+	return { STYLE: STYLE, styleOf: styleOf, PALETTE: PALETTE, encodeLink: encodeLink, decodeLink: decodeLink, clipMesh: clipMesh, probe: probe, makeM: makeM, analyze: analyze, compile: compile, tokenize: tokenize, fmtn: fmtn, niceStep: niceStep, ticks: ticks,
 		surfaceMesh: surfaceMesh, psurfaceMesh: psurfaceMesh, curvePieces: curvePieces, implicitMesh: implicitMesh, gridMesh: gridMesh };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = G3;
