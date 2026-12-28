@@ -387,6 +387,7 @@ TOOLS = [  # (directory, compact-bar title[, home path of the site the page belo
     ("bridge-builder", "Bridge Builder"),
     ("car-sandbox", "Car Sandbox"),   # 2026-11-12
     ("bike-ride", "Bike Ride"),   # 2026-12-28
+    ("vancouver-train-ride", "Vancouver Train Ride"),   # 2026-12-28
     ("flight-simulator", "Flight Simulator"),   # 2026-12-11: Car Sandbox started in the plane
     ("gta", "MES GTA 6 Hub"),   # MES GTA 6 Hub + three pages (build_tool_apps.py, src tool_apps_src/gta)
     ("gta-stunt-jump-simulator", "MES GTA 6 Hub", "/gta"),

@@ -2319,12 +2319,19 @@ APPS = {
                 meta_desc="Free kicks and penalty shootouts with real ball physics: curl, dip, knuckleballs, a jumping wall and a diving keeper. Play the computer, a friend or online.",
                 js_v="9", js_parts=["view3d.js"], pre_js=["/main_js/hive.js?v=2", "/main_js/score-share.js?v=1"]),
     # MES Bike Ride (2026-12-28): tool_apps_src/bike-ride (lib.js = MESRide landscapes + bike physics; view3d.js = BikeView) on ride-kit/scene.js = MESRideKit
-    # (sky, sea, ground tiles, grass, plants, sounds; shared with skytrain). Notes: claude-notes/bike-ride.md. Tests: node tool_apps_src/bike-ride-tests.js.
+    # (sky, sea, ground tiles, grass, plants, sounds; shared with vancouver-train-ride). Notes: claude-notes/bike-ride.md. Tests: node tool_apps_src/bike-ride-tests.js.
     "bike-ride": dict(title="MES Bike Ride", page_title="Bike Ride: A Calm 3D Ride to the Sea That Steers Itself",
                 tag="No score, no clock. Just roll.", accent="#1f7a5c", dark="#12503b", tint="#e1f3ec",
                 desc="A calm mountain bike ride in first person: roll down long trails through grass, flowers and autumn woods to the sea. The bike can steer itself, or you take the handlebar. Five places, any time of day, real rolling physics, wind and tyre sound, and an optional breathing guide.",
                 meta_desc="A calm first-person bike ride in your browser: endless 3D trails to the sea, sunrise to northern lights, a ride that steers itself and a breathing guide. Free.",
                 share_img="bike-ride/img/share.jpg", faq_ld=True, js_v="1", css_extra=["_sport.css"], js_parts=["../ride-kit/scene.js", "../sport-kit/kit.js", "view3d.js"], pre_js=["/main_js/sport3d.js?v=1"]),
+    # MES Vancouver Train Ride (2026-12-28): tool_apps_src/vancouver-train-ride (lib.js = MESTrain route + train physics; view3d.js = TrainView) on ride-kit/scene.js.
+    # Map data: build_train_ride_data.py -> mes.fm/vancouver-train-ride/data/route.json. Notes: claude-notes/vancouver-train-ride.md. Tests: node tool_apps_src/vancouver-train-ride-tests.js.
+    "vancouver-train-ride": dict(title="MES Vancouver Train Ride", page_title="Vancouver Train Ride: 3D Simulator from Surrey to Downtown",
+                tag="Front seat from Surrey to downtown.", accent="#17767c", dark="#0f4c51", tint="#dff1f2",
+                desc="Ride the train from Surrey Central to Stadium–Chinatown in 3D: the real curves, bridges and stations of Vancouver's Expo Line from open map data, the cable-stayed bridge over the Fraser, mountains and city. Look out of the front or side windows, or drive it yourself and stop on the mark. Independent, not an official TransLink product.",
+                meta_desc="Ride or drive a train from Surrey to downtown Vancouver in 3D, on the real Expo Line track: Fraser River bridge, Metrotown, mountains. Free, unofficial.",
+                share_img="vancouver-train-ride/img/share.jpg", faq_ld=True, js_v="1", css_extra=["_sport.css"], js_parts=["../ride-kit/scene.js", "../sport-kit/kit.js", "view3d.js"], pre_js=["/main_js/sport3d.js?v=1", "/main_js/select-search.js?v=2"]),
     # MES Bowling (2026-12-26): tool_apps_src/bowling (lib.js = MESBowl scoring of 10-pin / 5-pin / candlepin / duckpin + ball motion; pins.js = pin deck in
     # Rapier; view3d.js = BW3D alley; calc.js = score sheet, calculator, lessons, quiz). Notes: claude-notes/bowling.md. Tests: node tool_apps_src/bowling-tests.js.
     "golf": dict(title="MES Golf", page_title="Golf and Mini-Golf in 3D: Play Alone, With Friends or Online",

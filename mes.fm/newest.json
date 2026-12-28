@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-27",
+ "generated": "2026-12-28",
  "calculators": [
   {
    "href": "/ideal-gas-simulator",
@@ -100,6 +100,14 @@
  ],
  "tools": [
   {
+   "href": "/vancouver-train-ride",
+   "title": "Vancouver Train Ride",
+   "icon": "/img/vancouver-train-ride-logo.png",
+   "desc": "Ride or drive a train from Surrey to downtown Vancouver on the real track: the Fraser River bridge, stations, city and mountains. Unofficial.",
+   "added": "2026-12-28",
+   "kind": "tool"
+  },
+  {
    "href": "/bike-ride",
    "title": "Bike Ride",
    "icon": "/img/bike-ride-logo.png",
@@ -186,17 +194,17 @@
    "desc": "The arcade hoop machine in 3D: five rounds, two players, live online races and Hive challenges.",
    "added": "2026-12-26",
    "kind": "tool"
-  },
-  {
-   "href": "/bowling",
-   "title": "Bowling: Play in 3D, Keep Score, Learn the Rules",
-   "icon": "/img/bowling-logo.png",
-   "desc": "Bowl 10-pin, 5-pin, candlepin or duckpin with real physics, or keep score with the calculator: every strike and spare explained step by step.",
-   "added": "2026-12-26",
-   "kind": "tool"
   }
  ],
  "latest": [
+  {
+   "href": "/vancouver-train-ride",
+   "title": "Vancouver Train Ride",
+   "icon": "/img/vancouver-train-ride-logo.png",
+   "desc": "Ride or drive a train from Surrey to downtown Vancouver on the real track: the Fraser River bridge, stations, city and mountains. Unofficial.",
+   "added": "2026-12-28",
+   "kind": "tool"
+  },
   {
    "href": "/bike-ride",
    "title": "Bike Ride",
@@ -251,14 +259,6 @@
    "icon": "/img/protractor-logo.png",
    "desc": "Measure angles on a photo, with the camera, on the screen or with your phone as a level.",
    "added": "2026-12-27",
-   "kind": "tool"
-  },
-  {
-   "href": "/eye-test",
-   "title": "Eye Test",
-   "icon": "/img/eye-test-logo.png",
-   "desc": "Which eye is sharper? 20/20 near and far, astigmatism, contrast, colour and more.",
-   "added": "2026-12-26",
    "kind": "tool"
   }
  ]

@@ -1,4 +1,4 @@
-/* MESRideKit: the shared outdoor scenery of the calm ride pages (bike-ride, skytrain): sky with a day cycle, clouds, sea, ground tiles with
+/* MESRideKit: the shared outdoor scenery of the calm ride pages (bike-ride, vancouver-train-ride): sky with a day cycle, clouds, sea, ground tiles with
    levels of detail, grass, plants, and the building blocks for ride sounds. Needs three.js (MESSport3D.load()). Put into a page with js_parts.
    Everything is drawn with its own shaders that share the uniforms K.U, so the haze, the sun and the clouds' shadows always agree. */
 (function () {
@@ -226,6 +226,18 @@
 				"float sh=cloudShade(vW.xz);float l=dot(n,uSun);l=mix(max(l,0.),max(l*.6+.4,0.),tr);vec3 c=a*(uSunCol*l*sh+mix(uAmbG,uAmbS,n.y*.5+.5));if(tr>.5){vec3 v=normalize(vW-uEye);c+=a*uSunCol*pow(max(dot(v,uSun),0.),6.)*.5*sh;}",
 				"if(vU.x<0.&&vU.y>0.)c+=vec3(1.,.72,.36)*vU.y*(uNight*1.3+uMist*.1);gl_FragColor=vec4(haze(c,vW),1.);" + K.END + "}"].join("\n") });
 	};
+
+	/* ---- trees and rain, for every page ---- */
+	var M = K.M = function (x, y, z, sx, sy, sz, rx, ry, rz) { return new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx || 0, ry || 0, rz || 0)), new T.Vector3(sx, sy === undefined ? sx : sy, sz === undefined ? sx : sz)); };
+	var tree = K.tree = function (o) {   // o = {h, trunk colour, balls: [[x, y, z, r]], colours, cards, size}
+			var b = new K.Bag(), r = K.cellRng(o.h * 10 | 0, o.cards, 3); b.add(new T.CylinderGeometry(o.tr * 0.6, o.tr, o.h, 6, 1, true), { m: M(0, o.h / 2, 0, 1), color: o.trunk, color2: o.trunk2 || o.trunk });
+			var tot = 0; o.balls.forEach(function (q) { tot += q[3] * q[3]; });
+			o.balls.forEach(function (q) { var n = Math.max(3, Math.round(o.cards * q[3] * q[3] / tot)); for (var i = 0; i < n; i++) { var y = 1 - 2 * (i + 0.5) / n, a = i * 2.39996 + q[0] * 9, s = Math.sqrt(1 - y * y), k = q[3] * (0.72 + 0.28 * r()), Y = q[4] || 1; b.leaf(q[0] + Math.cos(a) * s * k, q[1] + y * k * Y, q[2] + Math.sin(a) * s * k, o.size * (0.85 + 0.4 * r()), q[0], q[1] - q[3] * 0.25, q[2], o.colors[Math.floor(r() * o.colors.length)], r, 0.5 + 0.55 * (y * 0.5 + 0.5) + 0.15 * r(), o.sway || 0.12); } });
+			return b.done();
+		};
+	K.both = function (o, few) { var f = {}; for (var k in o) f[k] = o[k]; f.cards = few || 13; f.size = o.size * (o.balls.length > 2 ? 2.0 : 2.1); f.balls = o.balls.length > 3 ? o.balls.slice(0, 3) : o.balls; return { near: tree(o), far: tree(f) }; };
+	K.pine = function (near) { var b = new K.Bag(), r = K.cellRng(7, near ? 1 : 2, 3), H = 9.5; b.add(new T.CylinderGeometry(0.06, 0.2, H * 0.95, 6, 1, true), { m: M(0, H * 0.47, 0, 1), color: "#4a3a2a", color2: "#3c3026" }); var lv = near ? 11 : 5; for (var i = 0; i < lv; i++) { var f = i / (lv - 1), y = 1.3 + f * (H - 1.5), rad = 1.9 * (1 - f * 0.93) + 0.1, n = near ? Math.max(3, Math.round(9 - 6 * f)) : 3; for (var j = 0; j < n; j++) { var a = j / n * 6.283 + i * 1.3 + r() * 0.5, k = rad * (0.55 + 0.1 * r()); b.leaf(Math.cos(a) * k, y - rad * 0.18, Math.sin(a) * k, rad * (near ? 0.56 : 0.95) + 0.12, 0, y - 0.6, 0, ["#2f5230", "#294a2e", "#3b5f36"][j % 3], r, 0.55 + 0.6 * f * 0.8 + 0.2 * r(), 0.07, 1); } } return b.done(); };
+	K.rain = function (nearest) { var n = 1500, p = new Float32Array(n * 6), i; for (i = 0; i < n; i++) { var a = K.hash(i * 5), b = K.hash(i * 5 + 1), c = K.hash(i * 5 + 2); p.set([a, b, c, a, b + 10, c], i * 6); } var g = new T.BufferGeometry(); g.setAttribute("position", new T.BufferAttribute(p, 3)); var m = new T.LineSegments(g, K.mat({ transparent: true, depthWrite: false, uniforms: { uNr: { value: nearest || 0.3 } }, vs: "uniform float uNr;varying float vA;void main(){float e=step(5.,position.y);vec3 B=vec3(18.,12.,18.);vec3 q=vec3(position.x,position.y-e*10.,position.z)*B;q.y-=uTime*8.5;q.xz+=uWind*uTime*1.2;q=mod(q-uEye+B*.5,B)-B*.5+uEye;q.y+=e*.42;q.xz-=uWind*e*.06;vec4 v=viewMatrix*vec4(q,1.);vA=smoothstep(uNr,uNr+1.2,-v.z)*(1.-e*.6);gl_Position=projectionMatrix*v;}", fs: "varying float vA;void main(){gl_FragColor=vec4(uAmbS*1.2+uSunCol*.1,vA*.32);" + K.END + "}" })); m.frustumCulled = false; m.visible = false; m.renderOrder = 21; return m; };
 
 	/* ---- sound: loops of noise and soft tones, all made here ---- */
 	K.Sound = function () {
