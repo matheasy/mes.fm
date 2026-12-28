@@ -100,6 +100,14 @@
  ],
  "tools": [
   {
+   "href": "/bike-ride",
+   "title": "Bike Ride",
+   "icon": "/img/bike-ride-logo.png",
+   "desc": "A calm first-person ride down to the sea through grass, autumn woods and lavender. The bike steers itself, or you do. No score.",
+   "added": "2026-12-27",
+   "kind": "tool"
+  },
+  {
    "href": "/audiobook",
    "title": "MES Audiobook",
    "icon": "/img/audiobook-logo.png",
@@ -186,17 +194,17 @@
    "desc": "Bowl 10-pin, 5-pin, candlepin or duckpin with real physics, or keep score with the calculator: every strike and spare explained step by step.",
    "added": "2026-12-26",
    "kind": "tool"
-  },
-  {
-   "href": "/iq-test",
-   "title": "IQ Test",
-   "icon": "/img/iq-test-logo.png",
-   "desc": "36 fresh puzzles with a score, every answer explained and a leaderboard. For fun.",
-   "added": "2026-12-26",
-   "kind": "tool"
   }
  ],
  "latest": [
+  {
+   "href": "/bike-ride",
+   "title": "Bike Ride",
+   "icon": "/img/bike-ride-logo.png",
+   "desc": "A calm first-person ride down to the sea through grass, autumn woods and lavender. The bike steers itself, or you do. No score.",
+   "added": "2026-12-27",
+   "kind": "tool"
+  },
   {
    "href": "/audiobook",
    "title": "MES Audiobook",
@@ -250,14 +258,6 @@
    "title": "Eye Test",
    "icon": "/img/eye-test-logo.png",
    "desc": "Which eye is sharper? 20/20 near and far, astigmatism, contrast, colour and more.",
-   "added": "2026-12-26",
-   "kind": "tool"
-  },
-  {
-   "href": "/crypto-explorer",
-   "title": "Crypto Explorer",
-   "icon": "/img/crypto-explorer-logo.png",
-   "desc": "Look up any XRP, Hive or Bitcoin account, payment or block in plain words, with a picture of where the money came from and went. Free, no login.",
    "added": "2026-12-26",
    "kind": "tool"
   }

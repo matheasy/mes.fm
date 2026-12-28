@@ -2318,6 +2318,13 @@ APPS = {
                 desc="Take free kicks from any spot, curl them around the wall or dip them over it, hit knuckleballs and win penalty shootouts. Real ball physics (drag, curl, dip, knuckle), a wall that can jump and a keeper that dives. Play the computer, a friend, someone online or a Hive user, as the kicker or the goalkeeper, in 3D or 2D.",
                 meta_desc="Free kicks and penalty shootouts with real ball physics: curl, dip, knuckleballs, a jumping wall and a diving keeper. Play the computer, a friend or online.",
                 js_v="9", js_parts=["view3d.js"], pre_js=["/main_js/hive.js?v=2", "/main_js/score-share.js?v=1"]),
+    # MES Bike Ride (2026-12-28): tool_apps_src/bike-ride (lib.js = MESRide landscapes + bike physics; view3d.js = BikeView) on ride-kit/scene.js = MESRideKit
+    # (sky, sea, ground tiles, grass, plants, sounds; shared with skytrain). Notes: claude-notes/bike-ride.md. Tests: node tool_apps_src/bike-ride-tests.js.
+    "bike-ride": dict(title="MES Bike Ride", page_title="Bike Ride: A Calm 3D Ride to the Sea That Steers Itself",
+                tag="No score, no clock. Just roll.", accent="#1f7a5c", dark="#12503b", tint="#e1f3ec",
+                desc="A calm mountain bike ride in first person: roll down long trails through grass, flowers and autumn woods to the sea. The bike can steer itself, or you take the handlebar. Five places, any time of day, real rolling physics, wind and tyre sound, and an optional breathing guide.",
+                meta_desc="A calm first-person bike ride in your browser: endless 3D trails to the sea, sunrise to northern lights, a ride that steers itself and a breathing guide. Free.",
+                share_img="bike-ride/img/share.jpg", faq_ld=True, js_v="1", css_extra=["_sport.css"], js_parts=["../ride-kit/scene.js", "../sport-kit/kit.js", "view3d.js"], pre_js=["/main_js/sport3d.js?v=1"]),
     # MES Bowling (2026-12-26): tool_apps_src/bowling (lib.js = MESBowl scoring of 10-pin / 5-pin / candlepin / duckpin + ball motion; pins.js = pin deck in
     # Rapier; view3d.js = BW3D alley; calc.js = score sheet, calculator, lessons, quiz). Notes: claude-notes/bowling.md. Tests: node tool_apps_src/bowling-tests.js.
     "golf": dict(title="MES Golf", page_title="Golf and Mini-Golf in 3D: Play Alone, With Friends or Online",

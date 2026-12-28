@@ -1,0 +1,75 @@
+	<script>try{if(!localStorage.getItem('pageMode')){document.documentElement.classList.add('page-wide')}}catch(e){}</script>
+	<script src="/main_js/panel-view.js" defer></script>
+	<div class="tu sp br" id="br">
+		<div class="sp-view" id="br-view">
+			<div class="sp-vbar">
+				<p class="sp-status" id="br-status" role="status" aria-live="off"></p>
+				<span class="sp-vbtns" id="br-pbar" role="group" aria-label="Ride"><button type="button" class="sp-vb sp-vb--main" id="br-new" title="Another place, another trail (N)">↻ New ride</button><button type="button" class="sp-vb" id="br-photo" title="Save a picture of the view (P)">📷 Photo</button><button type="button" class="sp-vb" id="br-link" title="Copy a link to exactly this ride">🔗 Link</button><button type="button" class="sp-vb" id="br-snd" title="Sound (M)">🔊</button></span>
+			</div>
+			<div class="sp-stage" id="br-stage">
+				<div class="sp-3d" id="br-3d" role="img" aria-label="The view from the saddle of a mountain bike"></div>
+				<div class="br-fade" id="br-fade"></div>
+				<div class="sp-load" id="br-load">Growing the grass…</div>
+				<div class="br-breath" id="br-breath" hidden aria-hidden="true"><i id="br-ring"></i><span><b id="br-bw"></b><small id="br-bn"></small></span></div>
+				<div class="br-top" id="br-top">
+					<button type="button" class="sp-ob" id="br-gear" aria-expanded="false" aria-controls="br-opt" title="Options (O)">⚙ Options</button>
+					<button type="button" class="sp-ob" id="br-modeb" title="The bike steers itself, or you do (R)"></button>
+					<button type="button" class="sp-ob" id="br-stop" title="Stop and look around, then ride on (Space)">⏸ Stop and look</button>
+				</div>
+				<div class="br-hud" id="br-hud" hidden aria-label="Speed and distance"><b id="br-sp">0</b><small id="br-un">km/h</small><span id="br-more"></span></div>
+				<div class="sp-hint" id="br-hint" role="status"></div>
+				<button type="button" class="sp-ob br-pad br-pad--l" id="br-brake" hidden>Brake</button>
+				<button type="button" class="sp-ob br-pad br-pad--r" id="br-pedal" hidden>Pedal</button>
+				<div class="br-opt" id="br-opt" hidden role="group" aria-label="Options">
+					<div class="br-oh"><b>Options</b><button type="button" class="sp-ob" id="br-optx" aria-label="Close the options" title="Close (Esc)">✕</button></div>
+					<div class="br-f"><span id="br-place-l">Place</span><div class="br-places" id="br-place" role="group" aria-labelledby="br-place-l"></div></div>
+					<div class="br-f"><label for="br-hour">Time of day <b id="br-hourv"></b></label><input type="range" id="br-hour" min="0" max="23.9" step="0.1"><div class="br-sw" id="br-hq"><button type="button" class="sp-ob" data-h="6.3">Sunrise</button><button type="button" class="sp-ob" data-h="10">Morning</button><button type="button" class="sp-ob" data-h="17.8">Evening sun</button><button type="button" class="sp-ob" data-h="19">Sunset</button><button type="button" class="sp-ob" data-h="23">Night</button></div><label class="br-c"><input type="checkbox" id="br-flow"> Time passes while I ride</label></div>
+					<div class="br-f"><span id="br-wx-l">Weather</span><div class="br-sw" id="br-wx" role="group" aria-labelledby="br-wx-l"><button type="button" class="sp-ob" data-v="clear">Clear</button><button type="button" class="sp-ob" data-v="clouds">Clouds</button><button type="button" class="sp-ob" data-v="mist">Mist</button><button type="button" class="sp-ob" data-v="rain">Soft rain</button></div></div>
+					<div class="br-f"><span id="br-pace-l">Pace of "Just ride"</span><div class="br-sw" id="br-pace" role="group" aria-labelledby="br-pace-l"><button type="button" class="sp-ob" data-v="4.6">Slow</button><button type="button" class="sp-ob" data-v="6.6">Easy</button><button type="button" class="sp-ob" data-v="9.4">Flowing</button></div></div>
+					<div class="br-f br-2"><label>Length <select id="br-km" class="tu-select sp-mini"></select></label><label>Breathing guide <select id="br-bre" class="tu-select sp-mini"><option value="off">Off</option></select></label></div>
+					<div class="br-f"><label for="br-vol">Sounds of the ride</label><input type="range" id="br-vol" min="0" max="1" step="0.02"><label for="br-mus">Soft music</label><input type="range" id="br-mus" min="0" max="1" step="0.02"></div>
+					<div class="br-f br-cs"><label class="br-c"><input type="checkbox" id="br-on"> Ride on to the next place at the end</label><label class="br-c"><input type="checkbox" id="br-comp"> Little computer on the handlebar</label><label class="br-c"><input type="checkbox" id="br-shud"> Speed, slope and distance on the picture</label><label class="br-c"><input type="checkbox" id="br-mph"> Miles instead of kilometres</label><label class="br-c"><input type="checkbox" id="br-hands"> Show hands and handlebar</label><label class="br-c"><input type="checkbox" id="br-high"> Glide view, a little above the trail (C)</label><label class="br-c"><input type="checkbox" id="br-steady"> Steady picture (no shaking, less leaning)</label><label class="br-c" id="br-tiltl"><input type="checkbox" id="br-tilt"> Steer by tilting the phone</label></div>
+					<div class="br-f br-2"><label>Picture quality <select id="br-q" class="tu-select sp-mini"><option value="auto">Automatic</option><option value="0">Lowest</option><option value="1">Low</option><option value="2">Medium</option><option value="3">High</option><option value="4">Highest</option></select></label><small id="br-qn"></small></div>
+				</div>
+				<div class="sp-banner" id="br-banner" hidden></div>
+			</div>
+		</div>
+		<p class="tu-note">Keys: <kbd>←</kbd> <kbd>→</kbd> lean, <kbd>↑</kbd> pedal, <kbd>↓</kbd> brake, <kbd>Space</kbd> stop and look, <kbd>R</kbd> let the bike steer, <kbd>B</kbd> bell, <kbd>C</kbd> view, <kbd>O</kbd> options, <kbd>P</kbd> photo, <kbd>N</kbd> new ride, <kbd>M</kbd> sound. Drag the picture to look around. On a phone, slide a finger left or right on the picture to lean when you steer yourself. A game controller works too.</p>
+		<div class="tu-toast" id="br-toast" role="status" aria-live="polite"></div>
+
+		<div class="tu-card sp-how" style="margin-top:0.9em">
+			<h2>What makes the bike roll</h2>
+			<p>There is no engine and no rail. The ground pulls the bike downhill, and three things hold it back: the tyres, the air and your brakes.</p>
+			<div class="sp-eq mes-tex">\(\displaystyle m\,\frac{dv}{dt} = m g \sin\theta \;-\; C_{rr}\, m g \cos\theta \;-\; \tfrac12\,\rho\, C_d A\, v^2 \;-\; F_{\text{brake}} \;+\; \frac{P}{v}\)</div>
+			<p>Here <i>m</i> = 86 kg (you and the bike), <i>θ</i> = the slope, <i>C</i><sub>rr</sub> = 0.016 on the trail and 0.045 in the grass, <i>C</i><sub>d</sub><i>A</i> = 0.5 m², and <i>P</i> = the power of your legs, up to 170 watts. On a steady slope the bike settles where the pull and the drag are equal. Move the slider:</p>
+			<div class="br-calc"><label for="br-g">Slope <b id="br-gv"></b></label><input type="range" id="br-g" min="0" max="20" step="0.5" value="5"><canvas id="br-fig" width="640" height="190" aria-label="A bike on a slope with the forces as arrows"></canvas><p id="br-gt" role="status"></p></div>
+			<h2>Why it leans</h2>
+			<p>A bicycle turns by leaning. The lean <i>ϕ</i> and the speed decide how tight the curve is:</p>
+			<div class="sp-eq mes-tex">\(\displaystyle r = \frac{v^2}{g \tan\phi}\)</div>
+			<p>At 24 km/h a lean of 15° makes a curve with a radius of 17 m. Twice the speed needs four times the room, so the bike brakes before a bend. Look closely at the handlebar: to lean right it first turns a tiny bit left. Real riders do this too, mostly without knowing it. It is called countersteering.</p>
+		</div>
+
+		<div class="tu-seo">
+			<h2>A quiet bike ride in your browser</h2>
+			<p>Roll down a long trail toward the sea. There are no points, no clock and no way to crash. Let the bike steer itself and just look, or take the handlebar yourself. Every ride is a new landscape, made while you ride, and it ends at the water. Then the next one begins.</p>
+			<h3>Five places</h3>
+			<ul>
+				<li><b>Green Ridge:</b> grass, wildflowers, sheep, and the sea on both sides.</li>
+				<li><b>Autumn Woods:</b> golden birches and maples above a quiet bay.</li>
+				<li><b>Alpine Meadows:</b> pines and snowy peaks. Ride at night for the northern lights.</li>
+				<li><b>Lavender Hills:</b> purple rows, cypress trees and stone cottages.</li>
+				<li><b>Red Mesa:</b> red rock, dry grass and a turquoise gulf.</li>
+			</ul>
+			<h3>Questions</h3>
+			<dl>
+				<dt>Is this a game?</dt><dd>Only if you want it to be. Nothing is counted unless you switch on the speed display. Most people use it for a short break: press "Just ride", make the picture full screen and put headphones on.</dd>
+				<dt>How does the breathing guide work?</dt><dd>Choose a pattern in the options. A soft ring grows while you breathe in and shrinks while you breathe out. "Calm" is 4 seconds in and 6 seconds out, a slow pace that many people find relaxing. Stop if you feel dizzy, and breathe the way that is comfortable for you.</dd>
+				<dt>How long is a ride?</dt><dd>About 5, 12 or 25 minutes at an easy pace. With "Ride on to the next place" the rides follow each other without an end.</dd>
+				<dt>Can I ride the same trail again?</dt><dd>Yes. Press Link and keep the address. The same link always gives the same hills, flowers and light.</dd>
+				<dt>It is not smooth on my device. What can I do?</dt><dd>The page measures how long each picture takes and changes the quality by itself in the first seconds. You can also choose a lower quality in the options.</dd>
+				<dt>The movement makes me feel unwell.</dt><dd>Switch on "Steady picture" and the glide view, and choose the slow pace. If your device is set to reduce motion, the steady picture is on from the start.</dd>
+				<dt>Where does the sound come from?</dt><dd>The wind, the tyres, the sea, the birds and the music are all made by the page while you ride. Nothing is recorded, and nothing has to be downloaded.</dd>
+			</dl>
+		</div>
+	</div>
+		<script src="/main_js/mes-math.js" defer></script>

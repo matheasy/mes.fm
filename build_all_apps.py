@@ -51,7 +51,7 @@ SIM_GROUPS = [
         "negative-index", "lens-mirror-simulator", "half-life-simulator", "standing-wave-simulator", "circuit-simulator", "hologram", "light-in-a-medium", "photoelectric-effect-simulator", "maxwell-vortices", "spin-wave-field",
         "quaternions", "electromagnetic-fields-simulator", "magnetic-isopotentials", "hutchison-effect-simulator", "grounding-rod-simulator", "home-wiring"}),
     ("motion", "Motion, materials &amp; building", {"fluid-simulator", "3d-fluid-simulator", "double-pendulum", "gyroscope-simulator",
-        "crash-physics", "projectile-motion-simulator", "hookes-law-simulator", "ideal-gas-simulator", "bridge-builder", "car-sandbox", "flight-simulator", "brick-builder", "gta-stunt-jump-simulator", "tensile-test-simulator",
+        "crash-physics", "projectile-motion-simulator", "hookes-law-simulator", "ideal-gas-simulator", "bridge-builder", "car-sandbox", "bike-ride", "flight-simulator", "brick-builder", "gta-stunt-jump-simulator", "tensile-test-simulator",
         "ductile-fracture-simulator", "luders-bands"}),
     ("life", "Body, brain &amp; AI", {"optical-illusions", "heart-simulator", "hand-anatomy", "neuron-simulator", "gnm", "neural-network-playground", "letter-recognition",
         "llm-simulator"}),
