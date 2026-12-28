@@ -30,16 +30,33 @@ TD = re.compile(r'<td class="[^"]*calc-container[^"]*"[^>]*>\s*<a class="calc-li
 RENAMED = {"record": "screen-recorder"}
 
 
+_ADDED = None
+
+
+def add_dates():
+    """Path -> date of its first commit, from one pass over the history (one `git log` per card took 40 s)"""
+    global _ADDED
+    if _ADDED is None:
+        out = subprocess.run(["git", "log", "--no-renames", "--diff-filter=A", "--name-only", "--format=%x01%aI", "--", "mes.fm"],
+                             cwd=ROOT, capture_output=True, text=True).stdout
+        _ADDED, when = {}, None
+        for line in out.splitlines():
+            if line.startswith("\x01"):
+                when = line[1:]
+            elif line:
+                _ADDED[line] = when       # newest first: the last one seen is the oldest
+    return _ADDED
+
+
 def first_added(rel):
     if rel in RENAMED:
         old = first_added(RENAMED[rel])
         if old:
             return old
     for cand in (rel + "/index.html", rel + ".html"):
-        out = subprocess.run(["git", "log", "--diff-filter=A", "--format=%aI", "--", "mes.fm/" + cand],
-                             cwd=ROOT, capture_output=True, text=True).stdout.split()
-        if out:
-            return out[-1]
+        when = add_dates().get("mes.fm/" + cand)
+        if when:
+            return when
     # Not in git history yet (page just built, uncommitted or only staged): it is brand new, so "now" puts it on top.
     # (This used to skip such pages, which is why a new tool only showed up after a second run post-commit.)
     for cand in (rel + "/index.html", rel + ".html"):
