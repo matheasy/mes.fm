@@ -188,7 +188,7 @@
 },
 "/calendar":{
 "added":"2026-09-30",
-"updated":"2026-12-27",
+"updated":"2026-12-28",
 "type":"Tool"
 },
 "/calories-burned-calculator":{
@@ -1268,7 +1268,7 @@
 },
 "/storage":{
 "added":"2026-10-29",
-"updated":"2026-12-24",
+"updated":"2026-12-28",
 "type":"Tool"
 },
 "/stream-chat":{
@@ -1383,7 +1383,7 @@
 },
 "/upscale":{
 "added":"2026-11-16",
-"updated":"2026-12-24",
+"updated":"2026-12-28",
 "type":"Tool"
 },
 "/vatcalculator":{
@@ -1428,7 +1428,7 @@
 },
 "/weather":{
 "added":"2026-12-22",
-"updated":"2026-12-26",
+"updated":"2026-12-28",
 "type":"Tool"
 },
 "/weeks-pregnant-calculator":{

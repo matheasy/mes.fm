@@ -188,5 +188,59 @@
    "mac-intel": "1505cf5b0c9904638f97383dd463c8ecbbd243cf0b3ddb76ca976bbfa305bf1d",
    "windows": "61fd7760cc93876e1d820f3a34b8c55ea7d12b2c992cbaf325df3861c7a2c584"
   }
+ },
+ "storage": {
+  "v": "1.0.1",
+  "what": "The program now says when a new version is ready.",
+  "sha": {
+   "windows": "d6be47d81c53af3c48e802ef96a4db0402e33eac361912ee74bf757458d8bfcb",
+   "mac-intel": "89036fa68200acac24e7694c6a2bc0bcdbc36aad4870d524a2cfad10c9a2d0d0",
+   "mac": "6dabd735f24887f487e3819a04091de10ddcda0c223f3c177bf519e9e1509913"
+  }
+ },
+ "typing": {
+  "v": "1.0.1",
+  "what": "The program now says when a new version is ready.",
+  "sha": {
+   "mac-intel": "29970e4a68e4fa224f19698553265a0bd616eac06d4d9ed13f1b7eb3e5036ad8",
+   "windows": "814dd1625226b8cb10238d88f0e7452910d3c5f698aa3861f9aea01cd8573f83",
+   "mac": "763e0170fdbae00f48a7f500798eddb52deca78540ea5d148a6a10e2c97beb13"
+  }
+ },
+ "weather": {
+  "v": "1.0.2",
+  "what": "The program now says when a new version is ready.",
+  "sha": {
+   "windows": "b60d96d99db6cdd56c8b6fd9ad8c9d46a52a429fd900e9da50a2cff8f8370a87",
+   "mac-intel": "94a053c43873e3d7808fc4d38b65ea7c93d8666f1dd1677cc9058a21c8ebc577",
+   "mac": "02b6fd2e13fcdb4e9c987dfd6b0db55bf7a9f2f9e2d5dc4cf776a28eb0454b43"
+  }
+ },
+ "calendar": {
+  "v": "1.0.1",
+  "what": "The program now says when a new version is ready.",
+  "sha": {
+   "mac": "e2a1ca7aab090a971678461d0b1215bcd73dec77648bf5b6acf1fe9c4b784fd7",
+   "mac-intel": "f70ec1da72f39a1fbc9b83197d236a8c125b152280370aee11d031fd2270824b",
+   "windows": "989cdcf30b9e7d00df04596b91383c73d4788bedeb651c73bf89c45fc7ad8356"
+  }
+ },
+ "sky": {
+  "v": "1.0.2",
+  "what": "The program now says when a new version is ready.",
+  "sha": {
+   "mac-intel": "faf09a4d8183958c2b4713d787a54147469e826bc52182591975f3fabf66d69b",
+   "windows": "2228571b4e8c4643c2b950b066fb96518de6ba88e4fe56a1e6e4429229e5645b",
+   "mac": "3753f0469b9700cb483aad74174c11c5b54b8afa8d5a677e589485f2573b9ad6"
+  }
+ },
+ "upscale": {
+  "v": "1.0.1",
+  "what": "The program now says when a new version is ready.",
+  "sha": {
+   "mac": "6a264740e30975674ce288500cc1d756ebeeb61e8f1d71fc8c7af6e0687c9403",
+   "windows": "0b9d0123a9315fde30b33edd595cc2ab207489a876e78dca26b2e260c067a030",
+   "mac-intel": "ac38fbf1fa982b6a2b28e352d407c6556885d8e3d37251e69c5beafa0b493178"
+  }
  }
 }
