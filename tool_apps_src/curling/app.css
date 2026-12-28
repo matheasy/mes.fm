@@ -45,3 +45,6 @@
 	/* the hint keeps clear of the house map */
 	#cu .sp-hint {left:10px;transform:none;max-width:min(24em, 60%);text-align:left;}
 	@media (max-width: 700px) { #cu .sp-hint {max-width:58%;} }
+	/* phones: "Reset view" keeps clear of the aim panel (--rt = below the zoom buttons, set by drawMap) */
+	@media (max-width: 700px) and (min-height: 481px) { #cu .cu-camreset {left:auto;right:10px;top:var(--rt, 106px);bottom:auto;transform:none;} }
+	@media (max-height: 480px) { #cu .cu-camreset {left:auto;right:122px;transform:none;} }

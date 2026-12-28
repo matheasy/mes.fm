@@ -2,10 +2,14 @@
    three.js 0.170.0 from jsDelivr (unpkg fallback), loaded on the first MESSport3D.load().
 
    MESSport3D.load() -> Promise<THREE>
-   var st = MESSport3D.stage(el, {bg, fog: [near, far], fov, canOrbit: fn(e) -> bool, onFrame: fn(dt, now, stage), onFree: fn(isFree)})   (after load)
+   var st = MESSport3D.stage(el, {bg, fog: [near, far], fov, canOrbit: fn(e) -> bool, onFrame: fn(dt, now, stage), onFree: fn(moved), canPinch: fn() -> bool})   (after load)
      st.scene, st.cam, st.renderer, st.THREE
      st.view(eye, look, fov, snap)   where the camera should be (three coordinates [x, y, z]); it glides there. A drag / wheel by the
                                      person takes over (st.free) until st.resetView()
+     st.zoom(k)                      closer (k < 1) or wider (k > 1); false = already at the limit. While the camera follows the game this is a
+                                     lens (st.lens), so it keeps following; after a drag it moves the camera. st.moved() = turned or zoomed,
+                                     st.resetView(true) stops a drag but keeps the lens
+     Wheel: always in Fill window; in the page with Ctrl / Cmd, or for 5 s after a press on the picture, so the page itself still scrolls
      st.size()                       fit to the element (call on resize)
      st.pick(clientX, clientY, planeY) -> {x, z} | null    point on a level plane;  st.ray(x, y, objects) -> first hit
      st.kick()                       draw soon (starts the loop when the stage is on screen);  st.draw(now) draws one picture now
@@ -47,7 +51,7 @@
 		if (o.fog) this.scene.fog = new THREE.Fog(o.bg, o.fog[0], o.fog[1]);
 		this.cam = new THREE.PerspectiveCamera(o.fov || 45, 16 / 9, 0.05, 400);
 		this.eye = new THREE.Vector3(0, 2, 6); this.look = new THREE.Vector3(); this.want = { eye: this.eye.clone(), look: this.look.clone(), fov: o.fov || 45 };
-		this.free = null; this.raycaster = new THREE.Raycaster();
+		this.free = null; this.lens = this.lensNow = 1; this.armed = 0; this.raycaster = new THREE.Raycaster();
 		this.size(); this._bind();
 		if (window.IntersectionObserver) new IntersectionObserver(function (es) { self.vis = es[0].isIntersecting; if (self.vis) self.kick(); }).observe(el);
 		if (window.ResizeObserver) new ResizeObserver(function () { self.size(); self.kick(); }).observe(el);
@@ -78,16 +82,33 @@
 		var f = this._ensureFree(), k = f.dist * 0.0016, s = Math.sin(f.yaw), c = Math.cos(f.yaw);
 		f.target.x += (-dx * c - dy * s) * k; f.target.z += (dx * s - dy * c) * k; this.kick();
 	};
-	Stage.prototype.zoom = function (k) { var f = this._ensureFree(); f.dist = clamp(f.dist * k, 0.6, 90); this.kick(); };
-	Stage.prototype.resetView = function () { if (!this.free) return; this.free = null; if (this.o.onFree) this.o.onFree(false); this.kick(); };
+	Stage.prototype.moved = function () { return !!this.free || this.lens !== 1; };
+	Stage.prototype.zoom = function (k) {
+		var f = this.free, was = f ? f.dist : this.lens, m = this.moved(), v = was * k;
+		if (f) f.dist = v = clamp(v, 0.6, 90); else { v = clamp(v, 0.2, 1.7); if (Math.abs(v - 1) < 0.02) v = 1; this.lens = v; }
+		if (this.moved() !== m && this.o.onFree) this.o.onFree(!m);
+		this.kick(); return Math.abs(v - was) > 1e-6;
+	};
+	Stage.prototype.resetView = function (keepZoom) {
+		if (!this.moved() || (keepZoom && !this.free)) return;
+		this.free = null; if (!keepZoom) this.lens = 1; if (this.o.onFree) this.o.onFree(this.moved()); this.kick();
+	};
+	/* a short line on the picture, once per page: how the wheel zooms */
+	Stage.prototype._wheelHint = function () {
+		if (this.hinted) return; this.hinted = true;
+		var d = document.createElement("div"); d.textContent = "To zoom with the wheel, click the picture first (or hold Ctrl)";
+		d.style.cssText = "position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;pointer-events:none;background:rgba(8,12,20,.82);color:#fff;font-weight:600;font-size:15px;line-height:1.35;padding:.55em 1em;border-radius:12px;text-align:center;max-width:80%";
+		(this.el.parentNode || this.el).appendChild(d); setTimeout(function () { d.remove(); }, 2200);
+	};
 	Stage.prototype._bind = function () {
 		var self = this, el = this.renderer.domElement, pts = {}, last = null, pinch = 0;
 		function n() { return Object.keys(pts).length; }
 		el.addEventListener("contextmenu", function (e) { e.preventDefault(); });
 		el.addEventListener("pointerdown", function (e) {
-			pts[e.pointerId] = [e.clientX, e.clientY];
+			pts[e.pointerId] = [e.clientX, e.clientY]; self.armed = performance.now();
 			var alt = e.button === 2 || e.button === 1 || e.shiftKey;
-			if (n() === 2) { var k = Object.keys(pts), a = pts[k[0]], b = pts[k[1]]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); last = { x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, two: true }; return; }
+			if (n() === 2 && self.o.canPinch && !self.o.canPinch(e)) { last = null; return; }
+			if (n() === 2) { var k = Object.keys(pts), a = pts[k[0]], b = pts[k[1]]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); last = { x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, two: true, moved: 0 }; return; }
 			if (alt || !self.o.canOrbit || self.o.canOrbit(e)) { last = { x: e.clientX, y: e.clientY, pan: alt, id: e.pointerId, moved: 0 }; try { el.setPointerCapture(e.pointerId); } catch (x) { /* gone */ } }
 		});
 		el.addEventListener("pointermove", function (e) {
@@ -98,6 +119,7 @@
 				if (n() < 2) return;
 				var k = Object.keys(pts), a = pts[k[0]], b = pts[k[1]], d = Math.hypot(a[0] - b[0], a[1] - b[1]), x = (a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2;
 				if (pinch && d) self.zoom(clamp(pinch / d, 0.8, 1.25)); pinch = d;
+				if (!self.free && Math.hypot(x - last.x, y - last.y) < 30) return;   // a plain pinch keeps following the game
 				self.pan(x - last.x, y - last.y); last.x = x; last.y = y; return;
 			}
 			var dx = e.clientX - last.x, dy = e.clientY - last.y; last.moved += Math.abs(dx) + Math.abs(dy);
@@ -107,9 +129,14 @@
 		});
 		function up(e) { delete pts[e.pointerId]; if (!n() || (last && last.two)) last = null; }
 		el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
+		el.addEventListener("pointerleave", function (e) { if (!e.buttons) self.armed = 0; });
 		el.addEventListener("wheel", function (e) {
-			if (!e.ctrlKey && !self.el.closest(".mes-pfill")) return;   // in the page a plain wheel scrolls the page
-			e.preventDefault(); self.zoom(e.deltaY > 0 ? 1.1 : 0.91);
+			var key = e.ctrlKey || e.metaKey, full = !!self.el.closest(".mes-pfill"), now = performance.now(), armed = self.armed && now - self.armed < 5000;
+			if (!key && !full && !armed) { self._wheelHint(); return; }   // in the page a plain wheel scrolls the page
+			if (!e.deltaY) return;
+			var d = e.deltaMode === 1 ? e.deltaY * 30 : e.deltaY, did = self.zoom(Math.exp(clamp(d * (e.ctrlKey && Math.abs(d) < 40 ? 0.01 : 0.0015), -0.25, 0.25)));
+			if (key || full || did) e.preventDefault();   // at the end of the zoom the page scrolls on
+			if (armed && did) self.armed = now;
 		}, { passive: false });
 	};
 	Stage.prototype.pick = function (cx, cy, planeY) {
@@ -138,6 +165,8 @@
 		// a tall narrow picture (phone) needs a wider angle to keep the same width in view
 		var a = this.w / this.h, fov = this.cam.fov, keep = fov;
 		if (a < 1.25 && this.o.fitWidth !== false) fov = 2 * Math.atan(Math.tan(fov * Math.PI / 360) * Math.min(1.9, 1.25 / a)) * 180 / Math.PI;
+		this.lensNow += (this.lens - this.lensNow) * (1 - Math.exp(-dt * 12)); if (Math.abs(this.lens - this.lensNow) < 0.002) this.lensNow = this.lens;
+		if (this.lensNow !== 1) fov = Math.min(115, 2 * Math.atan(Math.tan(fov * Math.PI / 360) * this.lensNow) * 180 / Math.PI);
 		this.cam.fov = fov; this.cam.position.copy(this.eye); this.cam.lookAt(this.look); this.cam.updateProjectionMatrix(); this.cam.updateMatrixWorld();
 		this.renderer.render(this.scene, this.cam);
 		this.cam.fov = keep;

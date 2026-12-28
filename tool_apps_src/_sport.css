@@ -53,6 +53,8 @@
 	.sp .sp-ob {cursor:pointer;font-weight:700;font-size:14px;line-height:1.1;min-width:42px;min-height:42px;padding:0 10px;border-radius:11px;border:1px solid rgba(255,255,255,0.6);background:rgba(10,15,24,0.68);color:#fff;touch-action:manipulation;}
 	.sp .sp-ob:hover {background:rgba(10,15,24,0.88);}
 	.sp .sp-ob[aria-pressed="true"] {background:var(--obon);color:var(--obt);border-color:var(--obon);}
+	.sp .sp-zoom {position:absolute;right:10px;top:60px;z-index:4;display:flex;gap:4px;}
+	.sp .sp-zoom .sp-ob {min-width:40px;min-height:40px;padding:0;font-size:20px;}
 	.sp .sp-go {position:absolute;right:14px;bottom:14px;z-index:4;width:92px;height:92px;border-radius:50%;border:3px solid rgba(255,255,255,0.92);background:var(--acc);color:#fff;font-weight:800;font-size:16px;line-height:1.1;cursor:pointer;touch-action:none;box-shadow:0 4px 14px rgba(0,0,0,0.45);user-select:none;-webkit-user-select:none;}
 	.sp .sp-go:hover {filter:brightness(1.1);}
 	.sp .sp-go.is-on {transform:scale(0.94);background:#d9780a;}

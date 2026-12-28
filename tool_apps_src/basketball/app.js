@@ -30,7 +30,7 @@
 		else if (M.mode === "free") { M.ph = "play"; M.t0 = performance.now(); K.hideBanner(); }
 		else if (M.mode === "net") K.banner('<span class="sp-bigt">Waiting for a player…</span><small>Send the link to a friend. The game starts by itself when somebody joins.</small>', [{ t: "🔗 Copy the link", fn: copyLink }, { t: "Cancel", fn: netLeave }]);
 	}
-	function begin() { if (M.ph !== "ready" || M.mode === "net") return; K.hideBanner(); M.ph = "play"; M.t0 = performance.now() + 3000; if (v3) { v3.st.resetView(); v3.st.kick(); } render(); }
+	function begin() { if (M.ph !== "ready" || M.mode === "net") return; K.hideBanner(); M.ph = "play"; M.t0 = performance.now() + 3000; if (v3) { v3.st.resetView(true); v3.st.kick(); } render(); }
 	function T() { return M.t0 === null ? -1 : (performance.now() - M.t0) / 1000; }
 	function help() { return (M.mode === "net" || M.mode === "ghost" || (M.mode === "cpu" && chal !== "")) && S.help === "easy" ? "normal" : S.help; }
 
@@ -184,10 +184,10 @@
 		$("setup").hidden = net || M.mode === "ghost"; $("lvw").hidden = S.mode !== "cpu"; $("movew").hidden = S.mode !== "free"; $("stage").classList.toggle("is-two", M.mode === "local");
 		$("obar").hidden = !net && M.mode !== "ghost" && !chal; $("obar").innerHTML = net ? "<span>Online: " + esc(on.g.names.map(function (x) { return x || "…"; }).join(" against ")) + '</span><span class="sp-vbtns">' + (on.g.status === "wait" ? '<button type="button" class="sp-vb" data-o="copy">🔗 Copy the link</button>' : "") + '<button type="button" class="sp-vb" data-o="leave">Leave</button></span>' : "<span>" + (M.mode === "ghost" ? "Race against a run of @" + esc(M.ghost.acct) : "Challenge for @" + esc(chal)) + '</span><button type="button" class="sp-vb" data-o="quit">Leave</button>';
 		if (M.mode === "arcade") s = c.name + " of 5: " + c.goal + " points to go on" + (M.total ? " · total so far " + M.total : ""); else if (M.mode === "free") s = "Practice: no clock, throw as often as you like"; else if (M.mode === "local") s = "Two players, 45 seconds"; else if (net) s = on.g.status === "wait" ? "Waiting for a player" : "Live race, 45 seconds"; else s = "You against " + M.P[1].name + ", 45 seconds";
-		$("status").textContent = s; $("new").hidden = net; var b = S.btns && M.ph === "play" && M.mode !== "local"; $("go").hidden = !b; $("aimb").hidden = !b; $("camreset").hidden = !(v3 && v3.st.free);
+		$("status").textContent = s; $("new").hidden = net; var b = S.btns && M.ph === "play" && M.mode !== "local"; $("go").hidden = !b; $("aimb").hidden = !b; $("camreset").hidden = !(v3 && v3.st.moved());
 	}
 	["mode", "lv"].forEach(function (k) { K.seg(k, k, function () { chal = ""; newMatch(); }); }); K.sel("help", "help"); K.chk("move", "move", function () { newMatch(); }); K.chk("btns", "btns", render);
-	K.sel("cam", "cam", function () { if (v3) { v3.st.resetView(); v3.camera(S.cam, M.me); } }); K.sel("room", "room", function (r) { if (v3) v3.setRoom(r); }); $("new").addEventListener("click", function () { newMatch(); }); $("camreset").addEventListener("click", function () { v3.st.resetView(); render(); }); K.soundButton("snd");
+	K.sel("cam", "cam", function () { if (v3) { v3.st.resetView(); v3.camera(S.cam, M.me); } }); K.sel("room", "room", function (r) { if (v3) v3.setRoom(r); }); $("new").addEventListener("click", function () { newMatch(); }); $("camreset").addEventListener("click", function () { v3.st.resetView(); render(); }); K.soundButton("snd"); K.zoom(function () { return v3 && v3.st; });
 	/* swipes: every finger on its own, so two people can throw at the same time */
 	var sw = {};
 	function half(e) { if (M.mode !== "local") return M.me; var r = $("3d").getBoundingClientRect(); return e.clientX - r.left < r.width / 2 ? 0 : 1; }
@@ -226,7 +226,7 @@
 	window.addEventListener("resize", function () { if (v3 && M) { v3.st.size(); v3.camera(S.cam, M.me); } });
 	var qs = new URLSearchParams(location.search), tab = qs.get("tab"), run = /^([a-z][a-z0-9.-]{2,15})\/([a-z0-9]{8})$/.exec(qs.get("run") || ""), go = keepSeat();
 	newMatch();
-	window.BK3D.create($("3d"), { room: S.room, canOrbit: function () { return !M || M.ph !== "play"; }, onFrame: frame, onFree: render }).then(function (v) { v3 = v; $("load").hidden = true; v3.setMachines(M.P.length); v3.camera(S.cam, M.me, true); v3.st.kick(); render(); }, function (e) { $("load").innerHTML = "The 3D machines could not load (" + esc((e && e.message) || "no connection") + ")."; });
+	window.BK3D.create($("3d"), { room: S.room, canOrbit: function () { return !M || M.ph !== "play"; }, canPinch: function () { return !M || M.ph !== "play"; }, onFrame: frame, onFree: render }).then(function (v) { v3 = v; $("load").hidden = true; v3.setMachines(M.P.length); v3.camera(S.cam, M.me, true); v3.st.kick(); render(); }, function (e) { $("load").innerHTML = "The 3D machines could not load (" + esc((e && e.message) || "no connection") + ")."; });
 	if (/^(online|how|stats)$/.test(tab || "")) K.show(tab); if (/^[a-z0-9]{8}$/.test(qs.get("g") || "") && !(go && go.id === qs.get("g"))) join(qs.get("g")); else if (run) race(run[1], run[2]);
 	else if (go && go.id) N.api("GET", null, "?id=" + go.id).then(function (r) { if (r.g && r.g.status !== "over") enter({ g: r.g, now: r.now, key: go.key, seat: go.seat }); else keepSeat(null); });
 	window.MESBasketballDebug = { B: B, S: S, m: function () { return M; }, on: function () { return on; }, begin: begin, toss: toss, now: T, start: function (o) { newMatch(o); begin(); }, view: function () { return v3; }, jump: function (s) { M.t0 -= s * 1000; }, saveRun: saveRun, join: join };

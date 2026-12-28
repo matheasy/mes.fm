@@ -71,6 +71,8 @@
 	#bw .bw-map .bw-pin circle {fill:#fffdf7;stroke:#e0343f;} #bw .bw-map .bw-pin text {fill:#3a1414;} #bw .bw-map .bw-pin.is-gone {opacity:0.2;}
 	#bw .bw-aim {position:absolute;bottom:0;top:2px;width:0;border-left:2px dashed #38d9a9;margin-left:0;pointer-events:none;}
 	#bw .bw-maphide {position:absolute;right:10px;top:142px;z-index:4;min-width:36px;min-height:32px;font-size:13px;} #bw .bw-mapshow {position:absolute;right:10px;top:10px;z-index:4;}
+	#bw #bw-line[aria-pressed="true"] {border-color:var(--acct);color:var(--acct);} #bw #bw-line[aria-pressed="false"] {text-decoration:line-through;}
+	#bw .sp-zoom {top:138px;right:52px;} #bw .sp-zoom.is-up {top:60px;right:10px;}
 	#bw .bw-left {position:absolute;left:10px;bottom:10px;z-index:4;display:flex;flex-direction:column;gap:3px;width:min(270px, 54%);background:rgba(10,12,18,0.66);border:1px solid rgba(255,255,255,0.35);border-radius:13px;padding:8px 10px;color:#fff;}
 	#bw .bw-left label {font-size:12.5px;font-weight:600;color:#fff;display:flex;justify-content:space-between;gap:6px;line-height:1.25;} #bw .bw-left label b {color:#ffe08a;font-weight:700;text-align:right;}
 	#bw .bw-left input[type="range"] {height:26px;--trk:rgba(255,255,255,0.4);} #bw .bw-left .sp-ob {min-height:36px;font-size:12.5px;margin-top:2px;}
@@ -82,7 +84,10 @@
 	#bw .sp-view.mes-pside .bw-sh {font-size:0.8em;}
 	@media (max-width: 700px) {
 		#bw .bw-enter {grid-template-columns:1fr;} #bw .bw-rk {max-width:230px;margin:0 auto;} #bw .bw-left {width:min(215px, 58%);padding:6px 8px;} #bw .bw-left input[type="range"] {height:24px;}
-		#bw .bw-les {grid-template-columns:104px 1fr;gap:0.4em 0.9em;} #bw .bw-map {width:104px;} #bw .bw-maphide {top:116px;} #bw .sp-hint {max-width:60%;} #bw .bw-prac {grid-template-columns:104px 1fr;}
+		#bw .bw-les {grid-template-columns:104px 1fr;gap:0.4em 0.9em;} #bw .bw-map {width:104px;} #bw .bw-maphide {top:116px;} #bw .sp-zoom {top:112px;} #bw .sp-hint {max-width:60%;} #bw .bw-prac {grid-template-columns:104px 1fr;}
 	}
-	@media (max-height: 480px) { #bw .bw-left {width:205px;gap:1px;padding:5px 8px;} #bw .bw-left input[type="range"] {height:21px;} #bw .bw-map {width:104px;} #bw .bw-maphide {top:116px;} #bw .bw-left .sp-ob {min-height:30px;} }
+	@media (max-height: 480px) { #bw .bw-left {width:205px;gap:1px;padding:5px 8px;} #bw .bw-left input[type="range"] {height:21px;} #bw .bw-map {width:104px;} #bw .bw-maphide {top:116px;} #bw .sp-zoom {top:112px;} #bw .bw-left .sp-ob {min-height:30px;} }
 	#bw .sp-view.mes-pmini .bw-left {left:38px;}
+	/* phones: "Reset view" keeps clear of the ball panel */
+	@media (max-width: 700px) and (min-height: 481px) { #bw .bw-camreset {left:auto;right:10px;top:158px;bottom:auto;transform:none;} #bw .bw-camreset.is-up {top:106px;} }
+	@media (max-height: 480px) { #bw .bw-camreset {left:auto;right:122px;transform:none;} }

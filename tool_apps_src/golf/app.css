@@ -23,7 +23,8 @@
 	#gf .gf-mapb {position:absolute;right:4px;top:4px;min-width:30px;min-height:30px;padding:0 6px;font-size:12px;}
 	#gf .gf-mapw.is-off canvas {display:none;}
 	#gf .gf-mapw.is-off .gf-mapb {position:static;min-width:44px;min-height:42px;font-size:14px;}
-	#gf .gf-camr {position:absolute;left:8px;top:128px;z-index:4;}
+	#gf .sp-zoom {left:8px;right:auto;top:128px;}
+	#gf .gf-camr {position:absolute;left:98px;top:128px;z-index:4;}
 	#gf .gf-msg {position:absolute;left:50%;top:27%;transform:translate(-50%,-50%);z-index:4;color:#fff;text-align:center;font-weight:800;font-size:25px;line-height:1.25;text-shadow:0 0 8px #000,0 2px 5px #000;pointer-events:none;max-width:78%;opacity:0;transition:opacity 0.25s;}
 	#gf .gf-msg.is-on {opacity:1;}
 	#gf .gf-msg small {display:block;font-size:15px;font-weight:600;}
@@ -136,6 +137,6 @@
 		#gf .gf-g > span {min-width:0;}
 		#gf .sp-go {width:74px;height:74px;right:10px;bottom:10px;}
 		#gf .gf-msg {top:30%;font-size:18px;}
-		#gf .gf-camr {top:92px;bottom:auto;}
+		#gf .gf-camr {top:128px;bottom:auto;}
 	}
 /* end of app css */

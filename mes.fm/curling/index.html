@@ -362,6 +362,8 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	.sp .sp-ob {cursor:pointer;font-weight:700;font-size:14px;line-height:1.1;min-width:42px;min-height:42px;padding:0 10px;border-radius:11px;border:1px solid rgba(255,255,255,0.6);background:rgba(10,15,24,0.68);color:#fff;touch-action:manipulation;}
 	.sp .sp-ob:hover {background:rgba(10,15,24,0.88);}
 	.sp .sp-ob[aria-pressed="true"] {background:var(--obon);color:var(--obt);border-color:var(--obon);}
+	.sp .sp-zoom {position:absolute;right:10px;top:60px;z-index:4;display:flex;gap:4px;}
+	.sp .sp-zoom .sp-ob {min-width:40px;min-height:40px;padding:0;font-size:20px;}
 	.sp .sp-go {position:absolute;right:14px;bottom:14px;z-index:4;width:92px;height:92px;border-radius:50%;border:3px solid rgba(255,255,255,0.92);background:var(--acc);color:#fff;font-weight:800;font-size:16px;line-height:1.1;cursor:pointer;touch-action:none;box-shadow:0 4px 14px rgba(0,0,0,0.45);user-select:none;-webkit-user-select:none;}
 	.sp .sp-go:hover {filter:brightness(1.1);}
 	.sp .sp-go.is-on {transform:scale(0.94);background:#d9780a;}
@@ -441,6 +443,9 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	/* the hint keeps clear of the house map */
 	#cu .sp-hint {left:10px;transform:none;max-width:min(24em, 60%);text-align:left;}
 	@media (max-width: 700px) { #cu .sp-hint {max-width:58%;} }
+	/* phones: "Reset view" keeps clear of the aim panel (--rt = below the zoom buttons, set by drawMap) */
+	@media (max-width: 700px) and (min-height: 481px) { #cu .cu-camreset {left:auto;right:10px;top:var(--rt, 106px);bottom:auto;transform:none;} }
+	@media (max-height: 480px) { #cu .cu-camreset {left:auto;right:122px;transform:none;} }
 
 
 	@media print {
@@ -835,7 +840,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<div class="sp-banner" id="cu-banner" hidden></div>
 				</div>
 			</div>
-			<p class="tu-note">Keys: <kbd>←</kbd> <kbd>→</kbd> broom, <kbd>↑</kbd> <kbd>↓</kbd> weight (with <kbd>Shift</kbd> faster), <kbd>T</kbd> turn, <kbd>Space</kbd> throw, then hold <kbd>Space</kbd> to sweep, <kbd>S</kbd> skip to the end, <kbd>C</kbd> camera, <kbd>V</kbd> 2D / 3D, <kbd>N</kbd> new game, <kbd>M</kbd> sound. Drag the ice to look around; wheel (in Fill window) or pinch to zoom.</p>
+			<p class="tu-note">Keys: <kbd>←</kbd> <kbd>→</kbd> broom, <kbd>↑</kbd> <kbd>↓</kbd> weight (with <kbd>Shift</kbd> faster), <kbd>T</kbd> turn, <kbd>Space</kbd> throw, then hold <kbd>Space</kbd> to sweep, <kbd>S</kbd> skip to the end, <kbd>C</kbd> camera, <kbd>V</kbd> 2D / 3D, <kbd>N</kbd> new game, <kbd>M</kbd> sound. Drag the ice to look around; zoom with + and −, a pinch, or the wheel after a click on the picture.</p>
 		</section>
 
 		<section id="cu-p-how" role="tabpanel" aria-label="Rules and physics" hidden>
@@ -959,7 +964,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/hive-store.js?v=5" defer></script><script src="/main_js/sport3d.js?v=1" defer></script><script src="/main_js/score-share.js?v=1" defer></script><script src="/curling/js/curling.js?v=1" defer></script>
+	<script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/hive-store.js?v=5" defer></script><script src="/main_js/sport3d.js?v=2" defer></script><script src="/main_js/score-share.js?v=1" defer></script><script src="/curling/js/curling.js?v=2" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

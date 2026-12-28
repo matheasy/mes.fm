@@ -178,10 +178,10 @@
 	function drawStone(c, x, y, r, t, ang, mark) { if (mark) { c.strokeStyle = "#2f9e44"; c.lineWidth = Math.max(3, r * 0.35); c.beginPath(); c.arc(x, y, r * 1.35, 0, 7); c.stroke(); } c.fillStyle = "#70757c"; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.strokeStyle = "rgba(0,0,0,.55)"; c.lineWidth = 1; c.stroke(); c.fillStyle = COL[t]; c.beginPath(); c.arc(x, y, r * 0.68, 0, 7); c.fill(); if (r > 5) { c.strokeStyle = "rgba(0,0,0,.6)"; c.lineWidth = Math.max(1.5, r * 0.18); c.lineCap = "round"; c.beginPath(); c.moveTo(x - Math.cos(ang) * r * 0.4, y - Math.sin(ang) * r * 0.4); c.lineTo(x + Math.cos(ang) * r * 0.5, y + Math.sin(ang) * r * 0.5); c.stroke(); } }
 	var MP = null;
 	function drawMap() {
-		var cv = $("map"), st = $("stage"), hide = S.mapHide || S.dim === "2d"; cv.hidden = $("maptools").hidden = hide; $("mapshow").hidden = !S.mapHide || S.dim === "2d"; if (hide) return;
+		var cv = $("map"), st = $("stage"), hide = S.mapHide || S.dim === "2d"; cv.hidden = $("maptools").hidden = hide; $("mapshow").hidden = !S.mapHide || S.dim === "2d"; if (hide) { $("zoom").style.top = "60px"; $("zoom").style.right = "10px"; $("camreset").style.setProperty("--rt", "106px"); return; }
 		var short = st.clientHeight, w = Math.round(Math.min(st.clientWidth * (S.mapBig ? 0.44 : 0.29), (short - 150) * (S.mapBig ? 0.62 : 0.5), S.mapBig ? 330 : 210)); w = Math.max(86, w); var k = w / (G.halfW * 2), h = Math.round(k * 8.9);
 		var c = K.canvas(cv, w, h), X = function (x) { return w / 2 + x * k; }, Y = function (y) { return (y + 2.2) * k; }; MP = { k: k, w: w };
-		sheet2D(c, X, Y, k, -2.2, 6.7); $("maptools").style.top = h + 18 + "px";
+		sheet2D(c, X, Y, k, -2.2, 6.7); $("maptools").style.top = $("zoom").style.top = h + 18 + "px"; $("zoom").style.right = "96px"; $("camreset").style.setProperty("--rt", h + 64 + "px");
 	}
 	var FP = null;
 	function draw2D() {
@@ -224,7 +224,7 @@
 		$("wv").textContent = B.weightName(yy) + " · " + thr.v.toFixed(2) + " m/s"; $("av").textContent = Math.abs(thr.a) < 0.02 ? "centre" : Math.round(Math.abs(thr.a) * 100) + " cm " + (thr.a > 0 ? "right" : "left");
 		$("tl").setAttribute("aria-pressed", String(thr.turn < 0)); $("tr").setAttribute("aria-pressed", String(thr.turn > 0));
 		if (mine) hint(S.mode === "puzzle" ? PUZ[S.pz].name : S.dim === "2d" || !S.mapHide ? (K.TOUCH ? "Tap" : "Click") + " the house where the stone should stop" : ""); else if (run) hint("Hold Sweep: further and straighter"); else if (tim) hint("Tap when the line is in the green"); else hint(ph === "think" ? "The computer is thinking…" : "");
-		$("camreset").hidden = !(v3 && v3.st.free && S.dim === "3d");
+		$("camreset").hidden = !(v3 && v3.st.moved() && S.dim === "3d"); $("zoom").hidden = S.dim !== "3d";
 		if (S.dim === "2d" || !v3) frame(0); kick();
 	}
 	function sync() { $("dim").textContent = S.dim === "3d" ? "2D" : "3D"; $("3d").hidden = S.dim !== "3d"; $("cv").hidden = S.dim !== "2d"; $("cam").hidden = $("room").hidden = S.dim !== "3d"; if (S.dim === "2d") $("load").hidden = true; }
@@ -262,7 +262,7 @@
 	K.sel("hand", "hand"); K.sel("rel", "rel", render); K.sel("guide", "guide", function () { gKey = ""; render(); }); K.sel("speed", "speed");
 	K.sel("cam", "cam", function () { if (v3) v3.st.resetView(); render(); }); K.sel("room", "room", function (r) { if (v3) v3.setRoom(r); });
 	$("new").addEventListener("click", newGame); $("dim").addEventListener("click", function () { S.dim = S.dim === "3d" ? "2d" : "3d"; K.save(); sync(); start3d(); render(); });
-	$("camreset").addEventListener("click", function () { v3.st.resetView(); }); K.soundButton("snd"); K.fold("left", "Aim");
+	$("camreset").addEventListener("click", function () { v3.st.resetView(); }); K.soundButton("snd"); K.fold("left", "Aim"); K.zoom(function () { return S.dim === "3d" && v3 && v3.st; });
 	$("mapsize").addEventListener("click", function () { S.mapBig = !S.mapBig; K.save(); drawMap(); }); $("maphide").addEventListener("click", function () { S.mapHide = true; K.save(); render(); }); $("mapshow").addEventListener("click", function () { S.mapHide = false; K.save(); render(); });
 	$("puz").addEventListener("click", function (e) { var b = e.target.closest("[data-i]"); if (b) { S.pz = +b.getAttribute("data-i"); K.save(); paintPuz(); newGame(); } });
 	function add(t) { if (ph !== "aim" || stones.length >= 16) return; for (var i = 0; i < 60; i++) { var x = (Math.random() - 0.5) * 2.6, y = Math.random() * 3 - 1; if (!stones.some(function (s) { return Math.hypot(s.x - x, s.y - y) < 0.32; })) { stones = stones.concat([mkStone(t, x, y)]); break; } } savePos(); render(); }

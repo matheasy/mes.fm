@@ -362,6 +362,8 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	.sp .sp-ob {cursor:pointer;font-weight:700;font-size:14px;line-height:1.1;min-width:42px;min-height:42px;padding:0 10px;border-radius:11px;border:1px solid rgba(255,255,255,0.6);background:rgba(10,15,24,0.68);color:#fff;touch-action:manipulation;}
 	.sp .sp-ob:hover {background:rgba(10,15,24,0.88);}
 	.sp .sp-ob[aria-pressed="true"] {background:var(--obon);color:var(--obt);border-color:var(--obon);}
+	.sp .sp-zoom {position:absolute;right:10px;top:60px;z-index:4;display:flex;gap:4px;}
+	.sp .sp-zoom .sp-ob {min-width:40px;min-height:40px;padding:0;font-size:20px;}
 	.sp .sp-go {position:absolute;right:14px;bottom:14px;z-index:4;width:92px;height:92px;border-radius:50%;border:3px solid rgba(255,255,255,0.92);background:var(--acc);color:#fff;font-weight:800;font-size:16px;line-height:1.1;cursor:pointer;touch-action:none;box-shadow:0 4px 14px rgba(0,0,0,0.45);user-select:none;-webkit-user-select:none;}
 	.sp .sp-go:hover {filter:brightness(1.1);}
 	.sp .sp-go.is-on {transform:scale(0.94);background:#d9780a;}
@@ -419,7 +421,8 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	#gf .gf-mapb {position:absolute;right:4px;top:4px;min-width:30px;min-height:30px;padding:0 6px;font-size:12px;}
 	#gf .gf-mapw.is-off canvas {display:none;}
 	#gf .gf-mapw.is-off .gf-mapb {position:static;min-width:44px;min-height:42px;font-size:14px;}
-	#gf .gf-camr {position:absolute;left:8px;top:128px;z-index:4;}
+	#gf .sp-zoom {left:8px;right:auto;top:128px;}
+	#gf .gf-camr {position:absolute;left:98px;top:128px;z-index:4;}
 	#gf .gf-msg {position:absolute;left:50%;top:27%;transform:translate(-50%,-50%);z-index:4;color:#fff;text-align:center;font-weight:800;font-size:25px;line-height:1.25;text-shadow:0 0 8px #000,0 2px 5px #000;pointer-events:none;max-width:78%;opacity:0;transition:opacity 0.25s;}
 	#gf .gf-msg.is-on {opacity:1;}
 	#gf .gf-msg small {display:block;font-size:15px;font-weight:600;}
@@ -532,7 +535,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 		#gf .gf-g > span {min-width:0;}
 		#gf .sp-go {width:74px;height:74px;right:10px;bottom:10px;}
 		#gf .gf-msg {top:30%;font-size:18px;}
-		#gf .gf-camr {top:92px;bottom:auto;}
+		#gf .gf-camr {top:128px;bottom:auto;}
 	}
 /* end of app css */
 
@@ -937,7 +940,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 					<div class="sp-banner" id="gf-banner" hidden></div>
 				</div>
 			</div>
-			<p class="tu-note"><b>Drag sideways</b> on the picture to aim, <b>pull down and let go</b> to swing: the further you pull, the harder. Or set the power and press <b>Swing</b>. Keys: <kbd>←</kbd> <kbd>→</kbd> aim (<kbd>Shift</kbd> finer), <kbd>↑</kbd> <kbd>↓</kbd> power, <kbd>Q</kbd> <kbd>E</kbd> club, <kbd>Space</kbd> swing, <kbd>H</kbd> caddie, <kbd>F</kbd> aim at the flag, <kbd>C</kbd> camera, <kbd>T</kbd> scorecard, <kbd>N</kbd> new game. New to golf? Open <b>Learn golf</b> above, or just keep pressing Swing: the caddie has set everything for you.</p>
+			<p class="tu-note"><b>Drag sideways</b> on the picture to aim, <b>pull down and let go</b> to swing: the further you pull, the harder. Or set the power and press <b>Swing</b>. Keys: <kbd>←</kbd> <kbd>→</kbd> aim (<kbd>Shift</kbd> finer), <kbd>↑</kbd> <kbd>↓</kbd> power, <kbd>Q</kbd> <kbd>E</kbd> club, <kbd>Space</kbd> swing, <kbd>H</kbd> caddie, <kbd>F</kbd> aim at the flag, <kbd>C</kbd> camera, <kbd>+</kbd> <kbd>-</kbd> zoom, <kbd>T</kbd> scorecard, <kbd>N</kbd> new game. New to golf? Open <b>Learn golf</b> above, or just keep pressing Swing: the caddie has set everything for you.</p>
 		</section>
 
 		<section id="gf-p-online" role="tabpanel" aria-label="Play online" hidden>
@@ -1107,7 +1110,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/hive-store.js?v=5" defer></script><script src="/main_js/sport3d.js?v=1" defer></script><script src="/main_js/score-share.js?v=1" defer></script><script src="/main_js/cloud-files.js?v=5" defer></script><script src="/golf/js/golf.js?v=1" defer></script>
+	<script src="/main_js/hive.js?v=2" defer></script><script src="/main_js/hive-store.js?v=5" defer></script><script src="/main_js/sport3d.js?v=2" defer></script><script src="/main_js/score-share.js?v=1" defer></script><script src="/main_js/cloud-files.js?v=5" defer></script><script src="/golf/js/golf.js?v=2" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit
