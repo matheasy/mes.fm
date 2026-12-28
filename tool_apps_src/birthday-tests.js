@@ -80,4 +80,23 @@ const tw2 = B.closestTwin(index, 1947, 10, 26, [tw.id]); ok(tw2.gap >= 0 && tw2.
 const otd = B.slimOnThisDay({ events: [{ year: 1881, text: "Gunfight at the O.K. Corral.", pages: [{ titles: { normalized: "Gunfight at the O.K. Corral" }, content_urls: { desktop: { page: "https://en.wikipedia.org/wiki/Gunfight_at_the_O.K._Corral" } } }] }, { text: "" }], holidays: [{ text: "Flag Day", pages: [] }] }, "events");
 ok(otd.length === 1 && otd[0].y === 1881 && otd[0].a === "Gunfight at the O.K. Corral" && otd[0].u.startsWith("https://en.wikipedia.org/"), "on this day slim");
 ok(B.slimOnThisDay({ holidays: [{ text: "Flag Day", pages: [] }] }, "holidays")[0].y === null && B.slimOnThisDay({}, "deaths").length === 0, "holidays have no year");
+// The texts written by build_birthday_pages.py (list for every day, 12 month pages) match the data files
+{
+  const fs = require("fs"), P = require("path"), src = P.join(__dirname, "birthday"), mo = P.join(__dirname, "birthday-months"), DIM = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#x27;");
+  const year = fs.readFileSync(P.join(src, "year.html"), "utf8"), metas = JSON.parse(fs.readFileSync(P.join(mo, "months.json"), "utf8"));
+  const ver = /var DATA_V = "([^"]*)"/.exec(fs.readFileSync(P.join(src, "lib.js"), "utf8"))[1];
+  ok(fs.readFileSync(P.join(src, "preload.html"), "utf8").includes('.json?v=' + ver), "preload asks for the same data version as the page: run build_birthday_pages.py --apply");
+  ok((year.match(/<li data-d=/g) || []).length === 366, "366 days in the year list");
+  for (let m = 1; m <= 12; m++) {
+    const mm = String(m).padStart(2, "0"), j = JSON.parse(fs.readFileSync(P.join(__dirname, "../mes.fm/birthday/data", mm + ".json"), "utf8")), c = {}; j.cols.forEach((k, i) => { c[k] = i; });
+    const page = fs.readFileSync(P.join(mo, mm + ".html"), "utf8"), days = page.split('<section class="bm-day"').slice(1), ld = metas[m - 1].ld[0].itemListElement;
+    ok(days.length === DIM[m - 1] && ld.length === DIM[m - 1], mm + ": every day has its box");
+    days.forEach((h, i) => {
+      const rows = j.rows.filter((r) => +r[c.dob].slice(8, 10) === i + 1).sort((a, b) => a[c.rank] - b[c.rank]);
+      ok(rows.slice(0, 8).every((r) => h.includes(">" + esc(r[c.name]) + "</a>")), mm + "-" + (i + 1) + ": its best-known people");
+      ok(ld[i].item.name === rows[0][c.name] && ld[i].item.birthDate === rows[0][c.dob] && year.includes(esc(rows[0][c.name])), mm + "-" + (i + 1) + ": structured data");
+    });
+  }
+}
 console.log("birthday tests: " + n + " checks passed");

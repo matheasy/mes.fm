@@ -1,7 +1,7 @@
 <!DOCTYPE html>    <html lang="en">
 <!-- MES Famous Birthdays -- mes.fm/birthday -->
 <!-- Added by HTTrack --><meta http-equiv="content-type" content="text/html;charset=UTF-8" /><!-- /Added by HTTrack -->
-<head>                    <link rel="icon" href="/birthday/img/logo.png?v=2" type="image/png" /><link rel="canonical" href="https://mes.fm/birthday" />                    <title>MES Famous Birthdays | Math Easy Solutions</title>
+<head>                    <link rel="icon" href="/birthday/img/logo.png?v=2" type="image/png" /><link rel="canonical" href="https://mes.fm/birthday" />                    <title>Famous Birthdays Today & Who Shares Yours | MES</title>
         <meta name="viewport" content="width=device-width, initial-scale=1">	<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" integrity="sha384-BVYiiSIFeK1dGmJRAkycuHAHRg32OmUcww7on3RYdg4Va+PmSTsz/K68vbdEjh4u" crossorigin="anonymous">
         <style>html, body, div, span, applet, object, iframe, h1, h2, h3, h4, h5, h6, p, blockquote, pre, a, abbr, acronym, address, big, cite, code,del, dfn, em, img,
 ins, kbd, q, s, samp, small, strike, strong, sub, tt, var, u, i, center, dl, dt, dd, ol, ul, li, fieldset, form, label, legend, table, caption, tbody,
@@ -311,7 +311,7 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	body.dark-mode #bd.tu {--bd-muted:#b3bbc6;--bd-line:#3a434f;--bd-card:#22272e;--bd-hl:#3d3517;--bd-chipbg:#2c333c;--bd-ink:#e8e8e8;}
 	.tu .bd-inrow {align-items:flex-end;}
 	.tu .bd-btns {display:flex;gap:0.4em;flex:0 0 auto;}
-	.tu .bd-hint {margin:0.5em 0 0.8em;}
+	.tu .bd-hint {margin:0.5em 0 0;}
 	.tu .bd-searchf {margin-top:0.2em;}
 	.tu .bd-results {display:flex;flex-wrap:wrap;gap:0.4em;margin-top:0.6em;}
 	.tu .bd-dayhead {display:flex;align-items:center;gap:0.6em;margin:1.2em 0 0.6em;}
@@ -422,6 +422,29 @@ body.dark-mode .tu .rw-head {color:#a0a8b3;border-bottom-color:#555;} body.dark-
 	body.dark-mode #bd.tu .bp-mini {border-left-color:#f7a8c9;}
 	body.dark-mode #bd.tu .bp-mini-k, body.dark-mode #bd.tu .bp-mini-t, body.dark-mode #bd.tu a.bp-mini-a {color:#f7a8c9;}
 	body.dark-mode #bd.tu .bp-mini-k span {color:#b3bbc6;}
+
+	/* 2026-12-28: people first, options beside them when there is room */
+	#bd .bd-viewbar {display:flex;justify-content:flex-end;margin:0 0 0.5em;}
+	#bd .bd-pick .tu-field {margin-bottom:0.6em;} #bd .bd-inrow .tu-btn {min-height:2.75em;margin-bottom:0.6em;} #bd .bd-in2 {display:flex;gap:0.4em;} #bd .bd-in2 .tu-input {flex:1 1 auto;min-width:0;}
+	#bd .bd-filters > summary {cursor:pointer;font-weight:700;color:var(--bd-ink);min-height:2em;display:flex;align-items:center;gap:0.4em;flex-wrap:wrap;} #bd .bd-filters > summary::before {content:"▸";} #bd .bd-filters[open] > summary::before {content:"▾";} #bd .bd-filters > summary::-webkit-details-marker {display:none;} #bd .bd-filters > summary span {font-weight:400;color:var(--bd-muted);}
+	#bd .bd-filters[open] > summary {margin-bottom:0.6em;}
+	#bd .bd-side > .tu-card {margin:0 0 0.8em;} #bd .bd-dayhead {margin-top:0.2em;} #bd .bd-list {min-height:22em;}
+	#bd .bd-sharebar {margin:0.9em 0;} #bd .bd-two > .tu-card {margin:0 0 0.8em;}
+	#bd.bd-wideui .bd-layout {display:grid;grid-template-columns:19em minmax(0,1fr);gap:1.1em;align-items:start;}
+	#bd.bd-wideui .bd-side {position:sticky;top:64px;max-height:calc(100vh - 74px);overflow:auto;} #bd.mes-pfill.bd-wideui .bd-side {top:0;max-height:calc(100vh - 20px);}
+	#bd.bd-wideui .bd-two {display:grid;grid-template-columns:repeat(auto-fit,minmax(20em,1fr));gap:0.8em;}
+	#bd.mes-pfill {overflow:auto;} #bd.mes-pfill .tu-seo {display:none;}
+	#bd .bd-year {margin-top:1.4em;} #bd .bd-year h2 {font-size:1.35em;margin:0 0 0.3em;color:var(--bd-ink);} #bd .bd-year p, #bd .bd-year li {color:var(--bd-ink);}
+	#bd .bd-mnav a {flex:1 0 auto;text-align:center;padding:0.65em 0.8em;border:1px solid var(--bd-line);border-radius:0.5em;background:var(--bd-card);color:var(--accent-dark) !important;text-decoration:none !important;font-weight:600;font-size:0.92em;}
+	#bd .bd-mnav {display:flex;flex-wrap:wrap;gap:0.4em;margin:0.6em 0 0.9em;}
+	#bd .bd-ym {border:1px solid var(--bd-line);border-radius:0.5em;margin:0 0 0.4em;background:var(--bd-card);} #bd .bd-ym summary {cursor:pointer;padding:0.65em 0.9em;font-weight:700;color:var(--bd-ink);} #bd .bd-ym summary span {font-weight:400;color:var(--bd-muted);font-size:0.9em;}
+	#bd .bd-ym ul {list-style:none;margin:0;padding:0 0.9em 0.8em;columns:21em auto;column-gap:1.6em;} #bd .bd-ym li {break-inside:avoid;padding:0.4em 0.4em;line-height:1.4;border-top:1px solid var(--bd-line);} #bd .bd-ym li a {font-weight:700;color:var(--accent-dark);} #bd .bd-ym li.bd-yon {background:var(--bd-hl);border-radius:0.3em;}
+	html body.dark-mode #bd.tu .bd-ym li a, html body.dark-mode #bd.tu .bd-mnav a {color:#f2c879 !important;}
+	@media (max-width:700px) {#bd .bd-mnav {display:grid;grid-template-columns:repeat(3,1fr);} #bd .bd-mnav a {padding:0.75em 0.2em;} #bd .tu-chip {min-height:2.7em;} #bd .bd-sharebar .bd-sh {min-height:2.9em;display:inline-flex;align-items:center;} #bd .bd-hint {display:none;} #bd .bd-dayhead {position:relative;} #bd .tu-input {min-height:44px;} #bd .bd-check {min-height:44px;padding:0;}}
+	#bd .bd-find > summary {display:none;} #bd .bd-findin {display:grid;grid-template-columns:1fr 1fr;gap:0 1em;} #bd .bd-findin .tu-field {min-width:0;margin-top:0;}
+	#bd.bd-wideui .bd-findin {grid-template-columns:1fr;} #bd.bd-wideui .bd-inrow {display:grid;grid-template-columns:1.5fr 1fr;gap:0 0.5em;} #bd.bd-wideui .bd-inrow .tu-btn {grid-column:1 / -1;}
+	#bd .bd-pick .tu-field {margin-bottom:0;} #bd .bd-pick .bd-inrow {margin-bottom:0.6em;} #bd .bd-inrow .tu-btn {margin-bottom:0;}
+	@media (max-width:600px) {#bd .bd-find > summary {display:flex;align-items:center;min-height:44px;cursor:pointer;font-weight:700;color:var(--bd-ink);} #bd .bd-findin {grid-template-columns:1fr;gap:0.6em;} #bd .bd-side > .tu-card {padding-top:0.7em;padding-bottom:0.5em;} #bd .bd-find > summary::before, #bd .bd-filters > summary::before {margin-right:0.4em;} #bd .bd-find > summary::before {content:"▸";} #bd .bd-find[open] > summary::before {content:"▾";} #bd .bd-find > summary::-webkit-details-marker {display:none;}}
 
 
 	@media print {
@@ -557,16 +580,19 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
         <meta property="fb:app_id" content="" />
         <meta name="author" content="Math Easy Solutions Staff">
         <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://mes.fm/birthday" />            <meta property="og:title" content="MES Famous Birthdays | Math Easy Solutions" />        <meta property="og:image" content="https://mes.fm/birthday/img/logo-big.png" />
-        <meta property="og:description" content="Free famous birthdays finder: see which celebrities, scientists, athletes, musicians and leaders were born today or on your birthday, who shares your exact birth date and year, with their zodiac signs. Search 10,000 famous people by name." />
+        <meta property="og:url" content="https://mes.fm/birthday" />            <meta property="og:title" content="Famous Birthdays Today & Who Shares Yours | MES" />        <meta property="og:image" content="https://mes.fm/birthday/img/logo-big.png" />
+        <meta property="og:description" content="Famous birthdays today: actors, musicians, athletes, scientists and leaders born on this day, with photos and ages. Pick any date to see who shares your birthday." />
 
-        <meta name="description" content="Free famous birthdays finder: see which celebrities, scientists, athletes, musicians and leaders were born today or on your birthday, who shares your exact birth date and year, with their zodiac signs. Search 10,000 famous people by name.">            <meta name="twitter:card" content="summary">        <meta name="twitter:site" content="@MathEasySolns">
-        <meta name="twitter:title" content="MES Famous Birthdays">
-        <meta name="twitter:description" content="Free famous birthdays finder: see which celebrities, scientists, athletes, musicians and leaders were born today or on your birthday, who shares your exact birth date and year, with their zodiac signs. Search 10,000 famous people by name.">
+        <meta name="description" content="Famous birthdays today: actors, musicians, athletes, scientists and leaders born on this day, with photos and ages. Pick any date to see who shares your birthday.">            <meta name="twitter:card" content="summary">        <meta name="twitter:site" content="@MathEasySolns">
+        <meta name="twitter:title" content="Famous Birthdays Today & Who Shares Yours | MES">
+        <meta name="twitter:description" content="Famous birthdays today: actors, musicians, athletes, scientists and leaders born on this day, with photos and ages. Pick any date to see who shares your birthday.">
         <meta name="twitter:image" content="https://mes.fm/birthday/img/logo-big.png">
         <meta name="twitter:image:alt" content="MES Famous Birthdays">
         <script type="application/ld+json">
-        {"@context": "https://schema.org", "@type": "WebApplication", "name": "MES Famous Birthdays", "url": "https://mes.fm/birthday", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Free famous birthdays finder: see which celebrities, scientists, athletes, musicians and leaders were born today or on your birthday, who shares your exact birth date and year, with their zodiac signs. Search 10,000 famous people by name."}
+        {"@context": "https://schema.org", "@type": "WebApplication", "name": "MES Famous Birthdays", "url": "https://mes.fm/birthday", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "See which famous people were born today, or on your birthday: actors, musicians, athletes, scientists and leaders, with photos, ages and zodiac signs. Pick any day, or search 12,000 people by name."}
+    </script>
+    <script type="application/ld+json">
+        {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Which famous people have a birthday today?", "acceptedAnswer": {"@type": "Answer", "text": "The list at the top of this page always opens on today’s date, with everyone in the collection who was born on this day, most famous first. Use the arrows for yesterday and tomorrow, or open the day in the list for every day of the year."}}, {"@type": "Question", "name": "What did they achieve?", "acceptedAnswer": {"@type": "Answer", "text": "Each card says in a few words what the person is known for and links to their full article. To see only one field, such as music, sports or science, open Filter and sort."}}, {"@type": "Question", "name": "Why is someone famous missing?", "acceptedAnswer": {"@type": "Answer", "text": "Either their exact birth date is not on Wikidata, Wikidata records two different dates (they are left out rather than guessed), or they are just outside the list of about 12,000. Search by name to check."}}, {"@type": "Question", "name": "Is anything I type sent anywhere?", "acceptedAnswer": {"@type": "Answer", "text": "No. The list of people is downloaded from mes.fm and every search and filter runs in your browser; your birthday and the people you line up are never sent (the line-up is kept in this browser only). Two things load from Wikimedia’s servers, like any embedded picture: the portraits (switch Pictures off to stop them) and the “On this day” box (only the date is asked for)."}}]}
         </script><!-- Legacy Universal Analytics removed: every UA property stopped processing data in 2023; pageviews are tracked via main_js/track.js -->
     <!-- ADSENSE-DEFERRED: load adsbygoogle.js (auto ads + consent) on the first
      real interaction (scroll / pointer / key), or after a 15s idle fallback,
@@ -753,31 +779,26 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
                                                         <!-- (Responsive) Horizontal -->
                                                         <div class="outer-page-content">
                             <div class="page-content" role="main">                                    <div class="color-box"></div>
-                                    <h1 class="page-title">Famous Birthdays: Who Shares Your Birthday?</h1>                                        <p class="page-description">Free famous birthdays finder: see which celebrities, scientists, athletes, musicians and leaders were born today or on your birthday, who shares your exact birth date and year, with their zodiac signs. Search 10,000 famous people by name.</p>                                    	<div id="main-content" data-tool data-text-scale>
+                                    <h1 class="page-title">Famous Birthdays Today and on Any Day</h1>                                        <p class="page-description">See which famous people were born today, or on your birthday: actors, musicians, athletes, scientists and leaders, with photos, ages and zodiac signs. Pick any day, or search 12,000 people by name.</p>                                    	<div id="main-content" data-tool data-text-scale>
 	<div class="tu" id="bd">
+<script>(function(){var q=/[?&]d=(?:\d{4}-)?(\d\d)-\d\d/.exec(location.search),m=q?q[1]:("0"+(new Date().getMonth()+1)).slice(-2),l=document.createElement("link");l.rel="preload";l.as="fetch";l.crossOrigin="anonymous";l.href="/birthday/data/"+m+".json?v=2026-12-20";document.head.appendChild(l)})()</script>
+		<div class="bd-viewbar" id="bd-viewbar"></div>
+		<div class="bd-layout">
+		<div class="bd-side" id="bd-side">
 		<div class="tu-card bd-pick">
 			<div class="tu-row bd-inrow">
-				<div class="tu-field" style="flex:2 1 14em;"><label for="bd-date">Your birthday</label><input id="bd-date" class="tu-input" type="text" autocomplete="off" inputmode="text" placeholder="e.g. Oct 26, 1980 or 10-26"></div>
-				<div class="tu-field" style="flex:1 1 8em;"><label for="bd-month">Month</label><select id="bd-month" class="tu-input"></select></div>
-				<div class="tu-field" style="flex:0 1 5.5em;"><label for="bd-day">Day</label><select id="bd-day" class="tu-input"></select></div>
-				<div class="bd-btns"><button type="button" class="tu-btn tu-btn--primary" id="bd-go">Show</button><button type="button" class="tu-btn" id="bd-today">Today</button></div>
+				<div class="tu-field" style="flex:2 1 7.5em;"><label for="bd-month">Month</label><select id="bd-month" class="tu-input"></select></div>
+				<div class="tu-field" style="flex:1 1 4.5em;"><label for="bd-day">Day</label><select id="bd-day" class="tu-input"></select></div>
+				<button type="button" class="tu-btn" id="bd-today">Today</button>
 			</div>
-			<p class="tu-note bd-hint">Type a date with the year to also see who was born the very same day and the same year. Nothing you type leaves this browser.</p>
-			<div class="tu-field bd-searchf"><label for="bd-q">Or find a famous person</label><input id="bd-q" class="tu-input" type="search" autocomplete="off" placeholder="Name, e.g. Tesla, Hillary Clinton, Judge Judy"></div>
+			<details class="bd-find" id="bd-find" open><summary>My birthday, or find a person</summary>
+			<div class="bd-findin"><div class="tu-field"><label for="bd-date">Or your birthday with the year</label><div class="bd-in2"><input id="bd-date" class="tu-input" type="text" autocomplete="off" placeholder="e.g. Oct 26, 1980"><button type="button" class="tu-btn tu-btn--primary" id="bd-go">Show</button></div></div>
+			<div class="tu-field bd-searchf"><label for="bd-q">Or find a famous person</label><input id="bd-q" class="tu-input" type="search" autocomplete="off" placeholder="e.g. Tesla, Judge Judy"></div></div></details>
 			<div class="bd-results" id="bd-results" hidden></div>
+			<p class="tu-note bd-hint">With the year you also see who was born the very same day. Nothing you type leaves this browser.</p>
 		</div>
 
-		<div class="bd-dayhead">
-			<button type="button" class="tu-btn bd-arrow" id="bd-prev" aria-label="Previous day"><span class="bd-arr">‹</span><span class="bd-nb"><span class="bd-nbd" id="bd-prevd"></span><span class="bd-nbn" id="bd-prevn"></span></span></button>
-			<div class="bd-daytitle"><h2 id="bd-title">Born today</h2><p id="bd-sub" class="bd-sub"></p><div class="bd-sharebar" id="bd-sharebar"><button type="button" class="tu-btn tu-btn--primary bd-sh" id="bd-share">Share this day</button><button type="button" class="tu-btn bd-sh" id="bd-shcopy">Copy link</button><a class="tu-btn bd-sh" id="bd-shx" target="_blank" rel="noopener">X</a><a class="tu-btn bd-sh" id="bd-shfb" target="_blank" rel="noopener">Facebook</a><a class="tu-btn bd-sh" id="bd-shtg" target="_blank" rel="noopener">Telegram</a><a class="tu-btn bd-sh" id="bd-shwa" target="_blank" rel="noopener">WhatsApp</a></div></div>
-			<button type="button" class="tu-btn bd-arrow bd-arrow--next" id="bd-next" aria-label="Next day"><span class="bd-nb"><span class="bd-nbd" id="bd-nextd"></span><span class="bd-nbn" id="bd-nextn2"></span></span><span class="bd-arr">›</span></button>
-		</div>
-
-		<div class="bd-you" id="bd-you" hidden></div>
-		<div class="tu-card bd-next" id="bd-nextc" hidden></div>
-		<div class="tu-card bp-mini" id="bd-bp" hidden></div>
-
-		<div class="tu-card bd-filters">
+		<details class="tu-card bd-filters" id="bd-filters"><summary>Filter and sort <span id="bd-fsum"></span></summary>
 			<div class="tu-chips" id="bd-fields" role="group" aria-label="Field"></div>
 			<div class="tu-row bd-frow">
 				<div class="tu-field" style="flex:1 1 11em;"><label for="bd-country">Country</label><select id="bd-country" class="tu-input"></select></div>
@@ -786,10 +807,24 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 				<label class="bd-check"><input type="checkbox" id="bd-alive"> Living only</label>
 				<label class="bd-check" title="Portraits load from Wikimedia Commons (upload.wikimedia.org) in your browser"><input type="checkbox" id="bd-pics" checked> Pictures</label>
 			</div>
+		</details>
+
+		</div>
+		<div class="bd-body" id="bd-body">
+		<div class="bd-dayhead">
+			<button type="button" class="tu-btn bd-arrow" id="bd-prev" aria-label="Previous day"><span class="bd-arr">‹</span><span class="bd-nb"><span class="bd-nbd" id="bd-prevd"></span><span class="bd-nbn" id="bd-prevn"></span></span></button>
+			<div class="bd-daytitle"><h2 id="bd-title">Born today</h2><p id="bd-sub" class="bd-sub"></p></div>
+			<button type="button" class="tu-btn bd-arrow bd-arrow--next" id="bd-next" aria-label="Next day"><span class="bd-nb"><span class="bd-nbd" id="bd-nextd"></span><span class="bd-nbn" id="bd-nextn2"></span></span><span class="bd-arr">›</span></button>
 		</div>
 
+		<div class="bd-you" id="bd-you" hidden></div>
 		<div id="bd-list" class="bd-list" aria-live="polite"></div>
 		<div class="bd-more"><button type="button" class="tu-btn" id="bd-moreb" hidden>Show more</button></div>
+
+		<div class="bd-sharebar" id="bd-sharebar"><button type="button" class="tu-btn tu-btn--primary bd-sh" id="bd-share">Share this day</button><button type="button" class="tu-btn bd-sh" id="bd-shcopy">Copy link</button><a class="tu-btn bd-sh" id="bd-shx" target="_blank" rel="noopener">X</a><a class="tu-btn bd-sh" id="bd-shfb" target="_blank" rel="noopener">Facebook</a><a class="tu-btn bd-sh" id="bd-shtg" target="_blank" rel="noopener">Telegram</a><a class="tu-btn bd-sh" id="bd-shwa" target="_blank" rel="noopener">WhatsApp</a></div>
+
+		<div class="bd-two"><div class="tu-card bd-next" id="bd-nextc" hidden></div>
+		<div class="tu-card bp-mini" id="bd-bp" hidden></div></div>
 
 		<div id="bd-extra"></div>
 
@@ -815,23 +850,424 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
 			<button type="button" class="tu-btn" id="bd-copy">Copy link (with my filters)</button>
 			<a class="tu-btn" id="bd-zlink" href="/zodiac">Birth chart for this date</a>
 		</div>
-		<p class="tu-note bd-src">People: the ~10,000 best-known people with an exact birth date on <a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a> (CC0), ranked by how many Wikipedia language editions have an article about them, plus a few hand-picked ones. Data updated <span id="bd-gen">recently</span>. A wrong date? Wikidata can be corrected by anyone.<br>Portraits: <a href="https://commons.wikimedia.org/" target="_blank" rel="noopener">Wikimedia Commons</a> (various licences; click a picture for its author and licence). They load from upload.wikimedia.org in your browser: untick <em>Pictures</em> to avoid that.</p>
+		</div>
+		</div>
+		<div class="bd-year" id="bd-year">
+<h2>Famous birthdays for every day of the year</h2>
+<p>The best-known people born on each day. Open a month for the full list with dates and what they are known for.</p>
+<nav class="bd-mnav" aria-label="Famous birthdays by month"><a href="/famous-birthdays-january">January</a><a href="/famous-birthdays-february">February</a><a href="/famous-birthdays-march">March</a><a href="/famous-birthdays-april">April</a><a href="/famous-birthdays-may">May</a><a href="/famous-birthdays-june">June</a><a href="/famous-birthdays-july">July</a><a href="/famous-birthdays-august">August</a><a href="/famous-birthdays-september">September</a><a href="/famous-birthdays-october">October</a><a href="/famous-birthdays-november">November</a><a href="/famous-birthdays-december">December</a></nav>
+<details class="bd-ym" data-m="1"><summary>January <span>1099 people</span></summary><ul>
+<li data-d="1"><a href="/famous-birthdays-january#d1">January 1</a> J. D. Salinger · Pierre de Coubertin · Sándor Petőfi</li>
+<li data-d="2"><a href="/famous-birthdays-january#d2">January 2</a> Isaac Asimov · Frederick II, Holy Roman Emperor · Thérèse of Lisieux</li>
+<li data-d="3"><a href="/famous-birthdays-january#d3">January 3</a> J. R. R. Tolkien · Michael Schumacher · Greta Thunberg</li>
+<li data-d="4"><a href="/famous-birthdays-january#d4">January 4</a> Isaac Newton · Gao Xingjian · Louis Braille</li>
+<li data-d="5"><a href="/famous-birthdays-january#d5">January 5</a> Umberto Eco · Konrad Adenauer · Bradley Cooper</li>
+<li data-d="6"><a href="/famous-birthdays-january#d6">January 6</a> Johannes Kepler · Kahlil Gibran · Rowan Atkinson</li>
+<li data-d="7"><a href="/famous-birthdays-january#d7">January 7</a> Jeremy Renner · Nicolas Cage · Lewis Hamilton</li>
+<li data-d="8"><a href="/famous-birthdays-january#d8">January 8</a> Elvis Presley · Stephen Hawking · Kim Jong-un</li>
+<li data-d="9"><a href="/famous-birthdays-january#d9">January 9</a> Richard Nixon · Simone de Beauvoir · Jacques Cartier</li>
+<li data-d="10"><a href="/famous-birthdays-january#d10">January 10</a> Alexander VI · Huldrych Zwingli · Donald Knuth</li>
+<li data-d="11"><a href="/famous-birthdays-january#d11">January 11</a> William James · Alexander Hamilton · Matteo Renzi</li>
+<li data-d="12"><a href="/famous-birthdays-january#d12">January 12</a> Jack London · Swami Vivekananda · Haruki Murakami</li>
+<li data-d="13"><a href="/famous-birthdays-january#d13">January 13</a> Orlando Bloom · Wilhelm Wien · Sydney Brenner</li>
+<li data-d="14"><a href="/famous-birthdays-january#d14">January 14</a> Albert Schweitzer · Yukio Mishima · Jason Bateman</li>
+<li data-d="15"><a href="/famous-birthdays-january#d15">January 15</a> Martin Luther King Jr. · Molière · Gamal Abdel Nasser</li>
+<li data-d="16"><a href="/famous-birthdays-january#d16">January 16</a> Susan Sontag · Fulgencio Batista · Callixtus III</li>
+<li data-d="17"><a href="/famous-birthdays-january#d17">January 17</a> Benjamin Franklin · Muhammad Ali · Michelle Obama</li>
+<li data-d="18"><a href="/famous-birthdays-january#d18">January 18</a> Montesquieu · Kevin Costner · Cary Grant</li>
+<li data-d="19"><a href="/famous-birthdays-january#d19">January 19</a> Edgar Allan Poe · James Watt · Paul Cézanne</li>
+<li data-d="20"><a href="/famous-birthdays-january#d20">January 20</a> Federico Fellini · Buzz Aldrin · David Lynch</li>
+<li data-d="21"><a href="/famous-birthdays-january#d21">January 21</a> Grigori Rasputin · IShowSpeed · Paul Allen</li>
+<li data-d="22"><a href="/famous-birthdays-january#d22">January 22</a> Lord Byron · Sergei Eisenstein · Antonio Gramsci</li>
+<li data-d="23"><a href="/famous-birthdays-january#d23">January 23</a> David Hilbert · Stendhal · Édouard Manet</li>
+<li data-d="24"><a href="/famous-birthdays-january#d24">January 24</a> Frederick II of Prussia · Luis Suárez · Moon Jae-in</li>
+<li data-d="25"><a href="/famous-birthdays-january#d25">January 25</a> Volodymyr Zelenskyy · Virginia Woolf · Robert Burns</li>
+<li data-d="26"><a href="/famous-birthdays-january#d26">January 26</a> Nicolae Ceaușescu · Douglas MacArthur · José Mourinho</li>
+<li data-d="27"><a href="/famous-birthdays-january#d27">January 27</a> Wolfgang Amadeus Mozart · Lewis Carroll · Wilhelm II</li>
+<li data-d="28"><a href="/famous-birthdays-january#d28">January 28</a> Nicolas Sarkozy · Jackson Pollock · José Martí</li>
+<li data-d="29"><a href="/famous-birthdays-january#d29">January 29</a> Anton Chekhov · William McKinley · Romain Rolland</li>
+<li data-d="30"><a href="/famous-birthdays-january#d30">January 30</a> Franklin Delano Roosevelt · Felipe VI of Spain · Dick Cheney</li>
+<li data-d="31"><a href="/famous-birthdays-january#d31">January 31</a> Franz Schubert · Justin Timberlake · Kenzaburō Ōe</li>
+</ul></details>
+<details class="bd-ym" data-m="2"><summary>February <span>1056 people</span></summary><ul>
+<li data-d="1"><a href="/famous-birthdays-february#d1">February 1</a> Francis Bacon · Boris Yeltsin · Clark Gable</li>
+<li data-d="2"><a href="/famous-birthdays-february#d2">February 2</a> Shakira · James Joyce · Ayn Rand</li>
+<li data-d="3"><a href="/famous-birthdays-february#d3">February 3</a> Felix Mendelssohn · Simone Weil · Alvar Aalto</li>
+<li data-d="4"><a href="/famous-birthdays-february#d4">February 4</a> Rosa Parks · Dan Quayle · Ludwig Erhard</li>
+<li data-d="5"><a href="/famous-birthdays-february#d5">February 5</a> Cristiano Ronaldo · Neymar · Charlotte Rampling</li>
+<li data-d="6"><a href="/famous-birthdays-february#d6">February 6</a> Ronald Reagan · Bob Marley · François Truffaut</li>
+<li data-d="7"><a href="/famous-birthdays-february#d7">February 7</a> Charles Dickens · Sinclair Lewis · Alfred Adler</li>
+<li data-d="8"><a href="/famous-birthdays-february#d8">February 8</a> Jules Verne · Dmitri Mendeleev · John Ruskin</li>
+<li data-d="9"><a href="/famous-birthdays-february#d9">February 9</a> William Henry Harrison · Thomas Paine · J. M. Coetzee</li>
+<li data-d="10"><a href="/famous-birthdays-february#d10">February 10</a> Bertolt Brecht · Boris Pasternak · Harold Macmillan</li>
+<li data-d="11"><a href="/famous-birthdays-february#d11">February 11</a> Thomas Edison · Jennifer Aniston · Taylor Lautner</li>
+<li data-d="12"><a href="/famous-birthdays-february#d12">February 12</a> Abraham Lincoln · Charles Darwin · Pran</li>
+<li data-d="13"><a href="/famous-birthdays-february#d13">February 13</a> William Shockley · Robbie Williams · Ivan Krylov</li>
+<li data-d="14"><a href="/famous-birthdays-february#d14">February 14</a> Mark Rutte · Simon Pegg · Frederick Douglass</li>
+<li data-d="15"><a href="/famous-birthdays-february#d15">February 15</a> Jeremy Bentham · Louis XV of France · Alfred North Whitehead</li>
+<li data-d="16"><a href="/famous-birthdays-february#d16">February 16</a> Octave Mirbeau · Kim Jong-il · Thomas More</li>
+<li data-d="17"><a href="/famous-birthdays-february#d17">February 17</a> Michael Jordan · Paris Hilton · Mo Yan</li>
+<li data-d="18"><a href="/famous-birthdays-february#d18">February 18</a> Toni Morrison · Alessandro Volta · John Travolta</li>
+<li data-d="19"><a href="/famous-birthdays-february#d19">February 19</a> Cristina Fernández de Kirchner · Saparmurat Niyazov · André Breton</li>
+<li data-d="20"><a href="/famous-birthdays-february#d20">February 20</a> Rihanna · Gordon Brown · Kurt Cobain</li>
+<li data-d="21"><a href="/famous-birthdays-february#d21">February 21</a> Corbin Bleu · Robert Mugabe · Harald V of Norway</li>
+<li data-d="22"><a href="/famous-birthdays-february#d22">February 22</a> George Washington · Arthur Schopenhauer · Heinrich Hertz</li>
+<li data-d="23"><a href="/famous-birthdays-february#d23">February 23</a> Naruhito · Babur · Viktor Yushchenko</li>
+<li data-d="24"><a href="/famous-birthdays-february#d24">February 24</a> Steve Jobs · Judith Butler · Yuval Noah Harari</li>
+<li data-d="25"><a href="/famous-birthdays-february#d25">February 25</a> Galileo Galilei · George Harrison · Pierre-Auguste Renoir</li>
+<li data-d="26"><a href="/famous-birthdays-february#d26">February 26</a> Victor Hugo · Recep Tayyip Erdoğan · Johnny Cash</li>
+<li data-d="27"><a href="/famous-birthdays-february#d27">February 27</a> John Steinbeck · Elizabeth Taylor · Henry Wadsworth Longfellow</li>
+<li data-d="28"><a href="/famous-birthdays-february#d28">February 28</a> Nicolaus Copernicus · Linus Pauling · Mary I</li>
+<li data-d="29"><a href="/famous-birthdays-february#d29">February 29</a> Gioachino Rossini · Pedro Sánchez · Bartholomew I of Constantinople</li>
+</ul></details>
+<details class="bd-ym" data-m="3"><summary>March <span>1080 people</span></summary><ul>
+<li data-d="1"><a href="/famous-birthdays-march#d1">March 1</a> Frédéric Chopin · Justin Bieber · Yitzhak Rabin</li>
+<li data-d="2"><a href="/famous-birthdays-march#d2">March 2</a> Mikhail Gorbachev · Pius XII · Leo XIII</li>
+<li data-d="3"><a href="/famous-birthdays-march#d3">March 3</a> Ibn Battuta · Alexander Graham Bell · Georg Cantor</li>
+<li data-d="4"><a href="/famous-birthdays-march#d4">March 4</a> Antonio Vivaldi · Christopher Marlowe · Miriam Makeba</li>
+<li data-d="5"><a href="/famous-birthdays-march#d5">March 5</a> Rosa Luxemburg · George Frideric Handel · Charles V, Holy Roman Emperor</li>
+<li data-d="6"><a href="/famous-birthdays-march#d6">March 6</a> Gabriel García Márquez · Valentina Tereshkova · Elizabeth Barrett Browning</li>
+<li data-d="7"><a href="/famous-birthdays-march#d7">March 7</a> Alessandro Manzoni · Maurice Ravel · Sanae Takaichi</li>
+<li data-d="8"><a href="/famous-birthdays-march#d8">March 8</a> Hebe Camargo · Marjorie Estiano · Otto Hahn</li>
+<li data-d="9"><a href="/famous-birthdays-march#d9">March 9</a> Yuri Gagarin · Taras Shevchenko · Bobby Fischer</li>
+<li data-d="10"><a href="/famous-birthdays-march#d10">March 10</a> Osama bin Laden · Michel de Montaigne · Chuck Norris</li>
+<li data-d="11"><a href="/famous-birthdays-march#d11">March 11</a> Douglas Adams · Harold Wilson · Didier Drogba</li>
+<li data-d="12"><a href="/famous-birthdays-march#d12">March 12</a> George Berkeley · Gabriele D&#x27;Annunzio · Mitt Romney</li>
+<li data-d="13"><a href="/famous-birthdays-march#d13">March 13</a> Giorgos Seferis · Joseph II, Holy Roman Emperor · Innocent XII</li>
+<li data-d="14"><a href="/famous-birthdays-march#d14">March 14</a> Albert Einstein · Michael Caine · Aamir Khan</li>
+<li data-d="15"><a href="/famous-birthdays-march#d15">March 15</a> Michelangelo · Andrew Jackson · Paul Heyse</li>
+<li data-d="16"><a href="/famous-birthdays-march#d16">March 16</a> James Madison · Richard Stallman · Sully Prudhomme</li>
+<li data-d="17"><a href="/famous-birthdays-march#d17">March 17</a> Sheikh Mujibur Rahman · Nat King Cole · Gottlieb Daimler</li>
+<li data-d="18"><a href="/famous-birthdays-march#d18">March 18</a> Grover Cleveland · Neville Chamberlain · Amerigo Vespucci</li>
+<li data-d="19"><a href="/famous-birthdays-march#d19">March 19</a> Valery Leontiev · Bruce Willis · Adolf Eichmann</li>
+<li data-d="20"><a href="/famous-birthdays-march#d20">March 20</a> Henrik Ibsen · Chester Bennington · Friedrich Hölderlin</li>
+<li data-d="21"><a href="/famous-birthdays-march#d21">March 21</a> Jair Bolsonaro · Joseph Fourier · Ronaldinho</li>
+<li data-d="22"><a href="/famous-birthdays-march#d22">March 22</a> Robert Andrews Millikan · Reese Witherspoon · Wilhelm I</li>
+<li data-d="23"><a href="/famous-birthdays-march#d23">March 23</a> Akira Kurosawa · Pierre-Simon Laplace · Erick Fromm</li>
+<li data-d="24"><a href="/famous-birthdays-march#d24">March 24</a> Rafael Orozco Maestre · Dario Fo · Harry Houdini</li>
+<li data-d="25"><a href="/famous-birthdays-march#d25">March 25</a> Elton John · Aretha Franklin · Béla Bartók</li>
+<li data-d="26"><a href="/famous-birthdays-march#d26">March 26</a> Richard Dawkins · Robert Frost · Keira Knightley</li>
+<li data-d="27"><a href="/famous-birthdays-march#d27">March 27</a> Wilhelm Röntgen · Quentin Tarantino · Mariano Rajoy</li>
+<li data-d="28"><a href="/famous-birthdays-march#d28">March 28</a> Lady Gaga · Maxim Gorky · Mario Vargas Llosa</li>
+<li data-d="29"><a href="/famous-birthdays-march#d29">March 29</a> John Tyler · John Major · Lavrentiy Beria</li>
+<li data-d="30"><a href="/famous-birthdays-march#d30">March 30</a> Vincent van Gogh · Francisco Goya · Céline Dion</li>
+<li data-d="31"><a href="/famous-birthdays-march#d31">March 31</a> Johann Sebastian Bach · René Descartes · Joseph Haydn</li>
+</ul></details>
+<details class="bd-ym" data-m="4"><summary>April <span>1056 people</span></summary><ul>
+<li data-d="1"><a href="/famous-birthdays-april#d1">April 1</a> Otto von Bismarck · Wangari Muta Maathai · Toshirō Mifune</li>
+<li data-d="2"><a href="/famous-birthdays-april#d2">April 2</a> Hans Christian Andersen · Émile Zola · Giacomo Casanova</li>
+<li data-d="3"><a href="/famous-birthdays-april#d3">April 3</a> Marlon Brando · Helmut Kohl · Jane Goodall</li>
+<li data-d="4"><a href="/famous-birthdays-april#d4">April 4</a> Maya Angelou · Robert Downey Jr. · Heath Ledger</li>
+<li data-d="5"><a href="/famous-birthdays-april#d5">April 5</a> Thomas Hobbes · Bette Davis · Gregory Peck</li>
+<li data-d="6"><a href="/famous-birthdays-april#d6">April 6</a> Rafael Correa · James Watson · Alexander Herzen</li>
+<li data-d="7"><a href="/famous-birthdays-april#d7">April 7</a> Jackie Chan · William Wordsworth · Gabriela Mistral</li>
+<li data-d="8"><a href="/famous-birthdays-april#d8">April 8</a> Kofi Annan · Mehmed II · Edmund Husserl</li>
+<li data-d="9"><a href="/famous-birthdays-april#d9">April 9</a> Charles Baudelaire · Jean-Paul Belmondo · Kristen Stewart</li>
+<li data-d="10"><a href="/famous-birthdays-april#d10">April 10</a> Steven Seagal · Hugo Grotius · Sadio Mané</li>
+<li data-d="11"><a href="/famous-birthdays-april#d11">April 11</a> William Harvey · Alessandra Ambrosio · Andrew Wiles</li>
+<li data-d="12"><a href="/famous-birthdays-april#d12">April 12</a> Jacob Zuma · Montserrat Caballé · Lisa Gerrard</li>
+<li data-d="13"><a href="/famous-birthdays-april#d13">April 13</a> Thomas Jefferson · Samuel Beckett · Garry Kasparov</li>
+<li data-d="14"><a href="/famous-birthdays-april#d14">April 14</a> B. R. Ambedkar · Christiaan Huygens · King Faisal bin Abdulaziz Al Saud</li>
+<li data-d="15"><a href="/famous-birthdays-april#d15">April 15</a> Leonhard Euler · Kim Il-sung · Emma Watson</li>
+<li data-d="16"><a href="/famous-birthdays-april#d16">April 16</a> Charlie Chaplin · Benedict XVI · Anatole France</li>
+<li data-d="17"><a href="/famous-birthdays-april#d17">April 17</a> Victoria Beckham · Karen Blixen · Francis Xavier</li>
+<li data-d="18"><a href="/famous-birthdays-april#d18">April 18</a> David Ricardo · Michael D. Higgins · Samuel P. Huntington</li>
+<li data-d="19"><a href="/famous-birthdays-april#d19">April 19</a> Ali Khamenei · Maria Sharapova · José Echegaray</li>
+<li data-d="20"><a href="/famous-birthdays-april#d20">April 20</a> Adolf Hitler · Napoleon III · Joan Miró</li>
+<li data-d="21"><a href="/famous-birthdays-april#d21">April 21</a> Elizabeth II · Max Weber · Charlotte Brontë</li>
+<li data-d="22"><a href="/famous-birthdays-april#d22">April 22</a> Vladimir Lenin · Immanuel Kant · Vladimir Nabokov</li>
+<li data-d="23"><a href="/famous-birthdays-april#d23">April 23</a> Max Planck · James Buchanan · Halldór Laxness</li>
+<li data-d="24"><a href="/famous-birthdays-april#d24">April 24</a> Leonardo da Vinci · Barbra Streisand · Guru Nanak</li>
+<li data-d="25"><a href="/famous-birthdays-april#d25">April 25</a> Al Pacino · Guglielmo Marconi · Johan Cruyff</li>
+<li data-d="26"><a href="/famous-birthdays-april#d26">April 26</a> Ludwig Wittgenstein · Eugène Delacroix · Melania Trump</li>
+<li data-d="27"><a href="/famous-birthdays-april#d27">April 27</a> Ulysses S. Grant · Mary Wollstonecraft · William Alexander of the Netherlands</li>
+<li data-d="28"><a href="/famous-birthdays-april#d28">April 28</a> Saddam Hussein · James Monroe · Penélope Cruz</li>
+<li data-d="29"><a href="/famous-birthdays-april#d29">April 29</a> Hirohito · Anggun · Henri Poincaré</li>
+<li data-d="30"><a href="/famous-birthdays-april#d30">April 30</a> Carl Friedrich Gauss · António Guterres · Stephen Harper</li>
+</ul></details>
+<details class="bd-ym" data-m="5"><summary>May <span>1055 people</span></summary><ul>
+<li data-d="1"><a href="/famous-birthdays-may#d1">May 1</a> Isabella I of Castile · Arthur Wellesley, 1st Duke of Wellington · Santiago Ramón y Cajal</li>
+<li data-d="2"><a href="/famous-birthdays-may#d2">May 2</a> Catherine II of Russia · Satyajit Ray · David Beckham</li>
+<li data-d="3"><a href="/famous-birthdays-may#d3">May 3</a> Golda Meir · Bing Crosby · James Brown</li>
+<li data-d="4"><a href="/famous-birthdays-may#d4">May 4</a> Audrey Hepburn · Hosni Mubarak · Thomas Henry Huxley</li>
+<li data-d="5"><a href="/famous-birthdays-may#d5">May 5</a> Karl Marx · Søren Kierkegaard · Henryk Sienkiewicz</li>
+<li data-d="6"><a href="/famous-birthdays-may#d6">May 6</a> Sigmund Freud · Tony Blair · Maximilien Robespierre</li>
+<li data-d="7"><a href="/famous-birthdays-may#d7">May 7</a> Rabindranath Tagore · Pyotr Ilyich Tchaikovsky · Johannes Brahms</li>
+<li data-d="8"><a href="/famous-birthdays-may#d8">May 8</a> Harry S. Truman · Friedrich Hayek · Henry Dunant</li>
+<li data-d="9"><a href="/famous-birthdays-may#d9">May 9</a> J. M. Barrie · Glenda Jackson · Howard Carter</li>
+<li data-d="10"><a href="/famous-birthdays-may#d10">May 10</a> Fred Astaire · Bono · Heydar Aliyev</li>
+<li data-d="11"><a href="/famous-birthdays-may#d11">May 11</a> Salvador Dalí · Richard Feynman · Andrés Iniesta</li>
+<li data-d="12"><a href="/famous-birthdays-may#d12">May 12</a> Niccolò Machiavelli · Florence Nightingale · Rishi Sunak</li>
+<li data-d="13"><a href="/famous-birthdays-may#d13">May 13</a> Pius IX · Alphonse Daudet · Maria Theresa of Austria</li>
+<li data-d="14"><a href="/famous-birthdays-may#d14">May 14</a> Mark Zuckerberg · George Lucas · Cate Blanchett</li>
+<li data-d="15"><a href="/famous-birthdays-may#d15">May 15</a> Pierre Curie · Mikhail Bulgakov · Madeleine Albright</li>
+<li data-d="16"><a href="/famous-birthdays-may#d16">May 16</a> Megan Fox · Andrzej Duda · Janet Jackson</li>
+<li data-d="17"><a href="/famous-birthdays-may#d17">May 17</a> Edward Jenner · Enya · Henri Barbusse</li>
+<li data-d="18"><a href="/famous-birthdays-may#d18">May 18</a> John Paul II · Bertrand Russell · Nicholas II of Russia</li>
+<li data-d="19"><a href="/famous-birthdays-may#d19">May 19</a> Ho Chi Minh · Malcolm X · Pol Pot</li>
+<li data-d="20"><a href="/famous-birthdays-may#d20">May 20</a> Honoré de Balzac · John Stuart Mill · Cher</li>
+<li data-d="21"><a href="/famous-birthdays-may#d21">May 21</a> Andrei Sakharov · Sergei Shoigu · Mary Robinson</li>
+<li data-d="22"><a href="/famous-birthdays-may#d22">May 22</a> Richard Wagner · Arthur Conan Doyle · Novak Djokovic</li>
+<li data-d="23"><a href="/famous-birthdays-may#d23">May 23</a> Carl Linnaeus · Pär Lagerkvist · Anatoly Karpov</li>
+<li data-d="24"><a href="/famous-birthdays-may#d24">May 24</a> Bob Dylan · Victoria · Omar Khayyám</li>
+<li data-d="25"><a href="/famous-birthdays-may#d25">May 25</a> Ralph Waldo Emerson · Pieter Zeeman · Ian McKellen</li>
+<li data-d="26"><a href="/famous-birthdays-may#d26">May 26</a> John Wayne · Isadora Duncana · Miles Davis</li>
+<li data-d="27"><a href="/famous-birthdays-may#d27">May 27</a> Henry Kissinger · Rachel Carson · Christopher Lee</li>
+<li data-d="28"><a href="/famous-birthdays-may#d28">May 28</a> Kylie Minogue · Ian Fleming · Patrick White</li>
+<li data-d="29"><a href="/famous-birthdays-may#d29">May 29</a> John F. Kennedy · G. K. Chesterton · Peter Higgs</li>
+<li data-d="30"><a href="/famous-birthdays-may#d30">May 30</a> Albrecht Dürer · Mikhail Bakunin · Steven Gerrard</li>
+<li data-d="31"><a href="/famous-birthdays-may#d31">May 31</a> Walt Whitman · Clint Eastwood · Alexander Pope</li>
+</ul></details>
+<details class="bd-ym" data-m="6"><summary>June <span>969 people</span></summary><ul>
+<li data-d="1"><a href="/famous-birthdays-june#d1">June 1</a> Marilyn Monroe · Morgan Freeman · Tom Holland</li>
+<li data-d="2"><a href="/famous-birthdays-june#d2">June 2</a> Thomas Hardy · Pius X · Marquis de Sade</li>
+<li data-d="3"><a href="/famous-birthdays-june#d3">June 3</a> Rafael Nadal · Raúl Castro · George V</li>
+<li data-d="4"><a href="/famous-birthdays-june#d4">June 4</a> Angelina Jolie · Ibn Khaldun · George III of Great Britain</li>
+<li data-d="5"><a href="/famous-birthdays-june#d5">June 5</a> John Maynard Keynes · Federico García Lorca · Mark Wahlberg</li>
+<li data-d="6"><a href="/famous-birthdays-june#d6">June 6</a> Alexander Pushkin · Thomas Mann · Sukarno</li>
+<li data-d="7"><a href="/famous-birthdays-june#d7">June 7</a> Genghis Khan · Orhan Pamuk · Paul Gauguin</li>
+<li data-d="8"><a href="/famous-birthdays-june#d8">June 8</a> Frank Lloyd Wright · Tim Berners-Lee · Robert Schumann</li>
+<li data-d="9"><a href="/famous-birthdays-june#d9">June 9</a> Peter the Great · Johnny Depp · Natalie Portman</li>
+<li data-d="10"><a href="/famous-birthdays-june#d10">June 10</a> Judy Garland · Prince Philip, Duke of Edinburgh · Saul Bellow</li>
+<li data-d="11"><a href="/famous-birthdays-june#d11">June 11</a> Yasunari Kawabata · Gene Wilder · Jacques Cousteau</li>
+<li data-d="12"><a href="/famous-birthdays-june#d12">June 12</a> George H. W. Bush · Anne Frank · Anthony Eden</li>
+<li data-d="13"><a href="/famous-birthdays-june#d13">June 13</a> James Clerk Maxwell · William Butler Yeats · Ban Ki-moon</li>
+<li data-d="14"><a href="/famous-birthdays-june#d14">June 14</a> Donald Trump · Che Guevara · Olaf Scholz</li>
+<li data-d="15"><a href="/famous-birthdays-june#d15">June 15</a> Xi Jinping · Yuri Andropov · Edvard Grieg</li>
+<li data-d="16"><a href="/famous-birthdays-june#d16">June 16</a> Tupac Shakur · Barbara McClintock · Jürgen Klopp</li>
+<li data-d="17"><a href="/famous-birthdays-june#d17">June 17</a> Igor Stravinsky · Venus Williams · M. C. Escher</li>
+<li data-d="18"><a href="/famous-birthdays-june#d18">June 18</a> Paul McCartney · Lech Kaczyński · Thabo Mbeki</li>
+<li data-d="19"><a href="/famous-birthdays-june#d19">June 19</a> Blaise Pascal · Aung San Suu Kyi · Boris Johnson</li>
+<li data-d="20"><a href="/famous-birthdays-june#d20">June 20</a> Nicole Kidman · Jacques Offenbach · Frank Lampard</li>
+<li data-d="21"><a href="/famous-birthdays-june#d21">June 21</a> Jean-Paul Sartre · Chris Pratt · Joko Widodo</li>
+<li data-d="22"><a href="/famous-birthdays-june#d22">June 22</a> Meryl Streep · Erich Maria Remarque · Dan Brown</li>
+<li data-d="23"><a href="/famous-birthdays-june#d23">June 23</a> Alan Turing · Zinedine Zidane · Anna Akhmatova</li>
+<li data-d="24"><a href="/famous-birthdays-june#d24">June 24</a> Lionel Messi · Ambrose Bierce · Claudia Sheinbaum</li>
+<li data-d="25"><a href="/famous-birthdays-june#d25">June 25</a> George Orwell · Antoni Gaudí · George Michael</li>
+<li data-d="26"><a href="/famous-birthdays-june#d26">June 26</a> Ariana Grande · Pearl S. Buck · Paolo Maldini</li>
+<li data-d="27"><a href="/famous-birthdays-june#d27">June 27</a> Helen Keller · Emma Goldman · Isabelle Adjani</li>
+<li data-d="28"><a href="/famous-birthdays-june#d28">June 28</a> Jean-Jacques Rousseau · Elon Musk · Luigi Pirandello</li>
+<li data-d="29"><a href="/famous-birthdays-june#d29">June 29</a> Antoine de Saint-Exupéry · Giacomo Leopardi · Giorgio Napolitano</li>
+<li data-d="30"><a href="/famous-birthdays-june#d30">June 30</a> Mike Tyson · Michael Phelps · Serzh Sargsyan</li>
+</ul></details>
+<details class="bd-ym" data-m="7"><summary>July <span>1025 people</span></summary><ul>
+<li data-d="1"><a href="/famous-birthdays-july#d1">July 1</a> Gottfried Wilhelm Leibniz · Diana, Princess of Wales · Agnez Mo</li>
+<li data-d="2"><a href="/famous-birthdays-july#d2">July 2</a> Hermann Hesse · Wisława Szymborska · Patrice Lumumba</li>
+<li data-d="3"><a href="/famous-birthdays-july#d3">July 3</a> Franz Kafka · Julian Assange · Tom Cruise</li>
+<li data-d="4"><a href="/famous-birthdays-july#d4">July 4</a> Calvin Coolidge · Giuseppe Garibaldi · Nathaniel Hawthorne</li>
+<li data-d="5"><a href="/famous-birthdays-july#d5">July 5</a> Georges Pompidou · Jean Cocteau · Clara Zetkin</li>
+<li data-d="6"><a href="/famous-birthdays-july#d6">July 6</a> George W. Bush · Frida Kahlo · Tenzin Gyatso</li>
+<li data-d="7"><a href="/famous-birthdays-july#d7">July 7</a> Gustav Mahler · Henry VIII of England · Ringo Starr</li>
+<li data-d="8"><a href="/famous-birthdays-july#d8">July 8</a> Peter Paul Rubens · Jean de La Fontaine · John D. Rockefeller</li>
+<li data-d="9"><a href="/famous-birthdays-july#d9">July 9</a> Tom Hanks · Viktor Yanukovych · Donald Rumsfeld</li>
+<li data-d="10"><a href="/famous-birthdays-july#d10">July 10</a> Nikola Tesla · Marcel Proust · Mahathir Mohamad</li>
+<li data-d="11"><a href="/famous-birthdays-july#d11">July 11</a> John Quincy Adams · Alexander Prokhorov · Giorgio Armani</li>
+<li data-d="12"><a href="/famous-birthdays-july#d12">July 12</a> Pablo Neruda · Malala Yousafzai · Henry David Thoreau</li>
+<li data-d="13"><a href="/famous-birthdays-july#d13">July 13</a> Harrison Ford · Wole Soyinka · Lamine Yamal</li>
+<li data-d="14"><a href="/famous-birthdays-july#d14">July 14</a> Gerald Ford · Ingmar Bergman · Isaac Bashevis Singer</li>
+<li data-d="15"><a href="/famous-birthdays-july#d15">July 15</a> Rembrandt · Jacques Derrida · Walter Benjamin</li>
+<li data-d="16"><a href="/famous-birthdays-july#d16">July 16</a> Roald Amundsen · Larry Sanger · Gareth Bale</li>
+<li data-d="17"><a href="/famous-birthdays-july#d17">July 17</a> Angela Merkel · Donald Sutherland · James Cagney</li>
+<li data-d="18"><a href="/famous-birthdays-july#d18">July 18</a> Nelson Mandela · Hendrik Lorentz · Priyanka Chopra</li>
+<li data-d="19"><a href="/famous-birthdays-july#d19">July 19</a> Vladimir Mayakovsky · Edgar Degas · Benedict Cumberbatch</li>
+<li data-d="20"><a href="/famous-birthdays-july#d20">July 20</a> Gregor Mendel · John Calvin · Edmund Hillary</li>
+<li data-d="21"><a href="/famous-birthdays-july#d21">July 21</a> Ernest Hemingway · Robin Williams · Erling Haaland</li>
+<li data-d="22"><a href="/famous-birthdays-july#d22">July 22</a> Selena Gomez · Gustav Ludwig Hertz · Willem Dafoe</li>
+<li data-d="23"><a href="/famous-birthdays-july#d23">July 23</a> Sergio Mattarella · Haile Selassie I · Daniel Radcliffe</li>
+<li data-d="24"><a href="/famous-birthdays-july#d24">July 24</a> Simón Bolívar · Alexandre Dumas · Jennifer Lopez</li>
+<li data-d="25"><a href="/famous-birthdays-july#d25">July 25</a> Rosalind Franklin · Elias Canetti · Gavrilo Princip</li>
+<li data-d="26"><a href="/famous-birthdays-july#d26">July 26</a> George Bernard Shaw · Stanley Kubrick · Carl Jung</li>
+<li data-d="27"><a href="/famous-birthdays-july#d27">July 27</a> Giosuè Carducci · Alexandre Dumas fils · Jean Baudrillard</li>
+<li data-d="28"><a href="/famous-birthdays-july#d28">July 28</a> Hugo Chávez · Petrarch · Karl Popper</li>
+<li data-d="29"><a href="/famous-birthdays-july#d29">July 29</a> Benito Mussolini · Dag Hammarskjöld · Fernando Alonso</li>
+<li data-d="30"><a href="/famous-birthdays-july#d30">July 30</a> Henry Ford · Arnold Schwarzenegger · Emily Brontë</li>
+<li data-d="31"><a href="/famous-birthdays-july#d31">July 31</a> J. K. Rowling · Louis de Funès · Primo Levi</li>
+</ul></details>
+<details class="bd-ym" data-m="8"><summary>August <span>1033 people</span></summary><ul>
+<li data-d="1"><a href="/famous-birthdays-august#d1">August 1</a> Herman Melville · Jean-Baptiste de Lamarck · Abdullah of Saudi Arabia</li>
+<li data-d="2"><a href="/famous-birthdays-august#d2">August 2</a> Shimon Peres · JD Vance · Peter O&#x27;Toole</li>
+<li data-d="3"><a href="/famous-birthdays-august#d3">August 3</a> James Hetfield · Evangeline Lilly · Habib Bourguiba</li>
+<li data-d="4"><a href="/famous-birthdays-august#d4">August 4</a> Barack Obama · Louis Armstrong · Yasser Arafat</li>
+<li data-d="5"><a href="/famous-birthdays-august#d5">August 5</a> Neil Armstrong · Guy de Maupassant · Marine Le Pen</li>
+<li data-d="6"><a href="/famous-birthdays-august#d6">August 6</a> Andy Warhol · Alexander Fleming · Alfred Tennyson</li>
+<li data-d="7"><a href="/famous-birthdays-august#d7">August 7</a> Jimmy Wales · Charlize Theron · Mata Hari</li>
+<li data-d="8"><a href="/famous-birthdays-august#d8">August 8</a> Roger Federer · Paul Dirac · Dustin Hoffman</li>
+<li data-d="9"><a href="/famous-birthdays-august#d9">August 9</a> Whitney Houston · Jean Piaget · Gillian Anderson</li>
+<li data-d="10"><a href="/famous-birthdays-august#d10">August 10</a> Herbert Hoover · Juan Manuel Santos · Antonio Banderas</li>
+<li data-d="11"><a href="/famous-birthdays-august#d11">August 11</a> Pervez Musharraf · Edgar de Wahl · Steve Wozniak</li>
+<li data-d="12"><a href="/famous-birthdays-august#d12">August 12</a> François Hollande · Erwin Schrödinger · George Soros</li>
+<li data-d="13"><a href="/famous-birthdays-august#d13">August 13</a> Fidel Castro · Alfred Hitchcock · Frederick Sanger</li>
+<li data-d="14"><a href="/famous-birthdays-august#d14">August 14</a> Halle Berry · John Galsworthy · Mila Kunis</li>
+<li data-d="15"><a href="/famous-birthdays-august#d15">August 15</a> Napoleon · Walter Scott · Jennifer Lawrence</li>
+<li data-d="16"><a href="/famous-birthdays-august#d16">August 16</a> Madonna · James Cameron · Charles Bukowski</li>
+<li data-d="17"><a href="/famous-birthdays-august#d17">August 17</a> Robert De Niro · Herta Müller · Mae West</li>
+<li data-d="18"><a href="/famous-birthdays-august#d18">August 18</a> Roman Polanski · Robert Redford · Edward Norton</li>
+<li data-d="19"><a href="/famous-birthdays-august#d19">August 19</a> Bill Clinton · Coco Chanel · John Dryden</li>
+<li data-d="20"><a href="/famous-birthdays-august#d20">August 20</a> Benjamin Harrison · Demi Lovato · Andrew Garfield</li>
+<li data-d="21"><a href="/famous-birthdays-august#d21">August 21</a> Usain Bolt · Robert Lewandowski · Mohammed VI of Morocco</li>
+<li data-d="22"><a href="/famous-birthdays-august#d22">August 22</a> Deng Xiaoping · Claude Debussy · Ray Bradbury</li>
+<li data-d="23"><a href="/famous-birthdays-august#d23">August 23</a> Louis XVI of France · Kobe Bryant · Gene Kelly</li>
+<li data-d="24"><a href="/famous-birthdays-august#d24">August 24</a> Jorge Luis Borges · Paulo Coelho · Sauli Niinistö</li>
+<li data-d="25"><a href="/famous-birthdays-august#d25">August 25</a> Sean Connery · Johann Gottfried Herder · Erich Honecker</li>
+<li data-d="26"><a href="/famous-birthdays-august#d26">August 26</a> Mother Teresa · Antoine Lavoisier · Chris Pine</li>
+<li data-d="27"><a href="/famous-birthdays-august#d27">August 27</a> Georg Wilhelm Friedrich Hegel · Lyndon B. Johnson · Sebastian Kurz</li>
+<li data-d="28"><a href="/famous-birthdays-august#d28">August 28</a> Johann Wolfgang von Goethe · José Eduardo dos Santos · Jack Black</li>
+<li data-d="29"><a href="/famous-birthdays-august#d29">August 29</a> Michael Jackson · Jean-Auguste-Dominique Ingres · John McCain</li>
+<li data-d="30"><a href="/famous-birthdays-august#d30">August 30</a> Ernest Rutherford · Alexander Lukashenka · Warren Buffett</li>
+<li data-d="31"><a href="/famous-birthdays-august#d31">August 31</a> Tsai Ing-wen · Maria Montessori · Hasan Nasrallah</li>
+</ul></details>
+<details class="bd-ym" data-m="9"><summary>September <span>1091 people</span></summary><ul>
+<li data-d="1"><a href="/famous-birthdays-september#d1">September 1</a> Zendaya · Annie Ernaux · Roh Moo-hyun</li>
+<li data-d="2"><a href="/famous-birthdays-september#d2">September 2</a> Keir Starmer · Keanu Reeves · Salma Hayek</li>
+<li data-d="3"><a href="/famous-birthdays-september#d3">September 3</a> Mario Draghi · Zine El Abidine Ben Ali · Carl David Anderson</li>
+<li data-d="4"><a href="/famous-birthdays-september#d4">September 4</a> Beyoncé · Ivan the Terrible · François-Auguste-René de Chateaubriand</li>
+<li data-d="5"><a href="/famous-birthdays-september#d5">September 5</a> Louis XIV of France · Freddie Mercury · Caspar David Friedrich</li>
+<li data-d="6"><a href="/famous-birthdays-september#d6">September 6</a> John Dalton · Jane Addams · Idris Elba</li>
+<li data-d="7"><a href="/famous-birthdays-september#d7">September 7</a> Georges-Louis Leclerc, Comte de Buffon · Elia Kazan · Khalifa bin Zayed Al Nahyan</li>
+<li data-d="8"><a href="/famous-birthdays-september#d8">September 8</a> John Locke · Antonín Dvořák · Bernie Sanders</li>
+<li data-d="9"><a href="/famous-birthdays-september#d9">September 9</a> Leo Tolstoy · Lila Downs · Luka Modrić</li>
+<li data-d="10"><a href="/famous-birthdays-september#d10">September 10</a> Jack Ma · Arthur Holly Compton · Colin Firth</li>
+<li data-d="11"><a href="/famous-birthdays-september#d11">September 11</a> Sung Jae-gi · Bashar al-Assad · Ferdinand Marcos</li>
+<li data-d="12"><a href="/famous-birthdays-september#d12">September 12</a> Irène Joliot-Curie · Stanisław Lem · Paul Walker</li>
+<li data-d="13"><a href="/famous-birthdays-september#d13">September 13</a> Roald Dahl · Thomas Müller · Claudette Colbert</li>
+<li data-d="14"><a href="/famous-birthdays-september#d14">September 14</a> Leo XIV · Dmitry Medvedev · Alexander von Humboldt</li>
+<li data-d="15"><a href="/famous-birthdays-september#d15">September 15</a> Agatha Christie · William Howard Taft · Richard I of England</li>
+<li data-d="16"><a href="/famous-birthdays-september#d16">September 16</a> Kuan Yew Lee · Lauren Bacall · B. B. King</li>
+<li data-d="17"><a href="/famous-birthdays-september#d17">September 17</a> Elizabeth I of England · Narendra Modi · Bernhard Riemann</li>
+<li data-d="18"><a href="/famous-birthdays-september#d18">September 18</a> Anna Netrebko · Samuel Johnson · Ronaldo</li>
+<li data-d="19"><a href="/famous-birthdays-september#d19">September 19</a> William Golding · Jeremy Irons · Julius III</li>
+<li data-d="20"><a href="/famous-birthdays-september#d20">September 20</a> Sophia Loren · George R. R. Martin · Tarō Asō</li>
+<li data-d="21"><a href="/famous-birthdays-september#d21">September 21</a> H. G. Wells · Shinzō Abe · Kwame Nkrumah</li>
+<li data-d="22"><a href="/famous-birthdays-september#d22">September 22</a> Marco Polo · Michael Faraday · Andrea Bocelli</li>
+<li data-d="23"><a href="/famous-birthdays-september#d23">September 23</a> Bruce Springsteen · Ray Charles · Jaroslav Seifert</li>
+<li data-d="24"><a href="/famous-birthdays-september#d24">September 24</a> F. Scott Fitzgerald · Henry V of England · İsmet İnönü</li>
+<li data-d="25"><a href="/famous-birthdays-september#d25">September 25</a> William Faulkner · Will Smith · Lu Xun</li>
+<li data-d="26"><a href="/famous-birthdays-september#d26">September 26</a> T. S. Eliot · Martin Heidegger · Serena Williams</li>
+<li data-d="27"><a href="/famous-birthdays-september#d27">September 27</a> Avril Lavigne · Gwyneth Paltrow · Francesco Totti</li>
+<li data-d="28"><a href="/famous-birthdays-september#d28">September 28</a> Brigitte Bardot · Sheikh Hasina · Georges Clemenceau</li>
+<li data-d="29"><a href="/famous-birthdays-september#d29">September 29</a> Lech Wałęsa · Enrico Fermi · Silvio Berlusconi</li>
+<li data-d="30"><a href="/famous-birthdays-september#d30">September 30</a> Rumi · Kublai Khan · Monica Bellucci</li>
+</ul></details>
+<details class="bd-ym" data-m="10"><summary>October <span>1068 people</span></summary><ul>
+<li data-d="1"><a href="/famous-birthdays-october#d1">October 1</a> Jimmy Carter · Theresa May · El Greco</li>
+<li data-d="2"><a href="/famous-birthdays-october#d2">October 2</a> Mahatma Gandhi · Graham Greene · Paul von Hindenburg</li>
+<li data-d="3"><a href="/famous-birthdays-october#d3">October 3</a> Zlatan Ibrahimović · Sergei Yesenin · Louis Aragon</li>
+<li data-d="4"><a href="/famous-birthdays-october#d4">October 4</a> Rutherford B. Hayes · Susan Sarandon · Buster Keaton</li>
+<li data-d="5"><a href="/famous-birthdays-october#d5">October 5</a> Denis Diderot · Václav Havel · Kate Winslet</li>
+<li data-d="6"><a href="/famous-birthdays-october#d6">October 6</a> Le Corbusier · Hafez al-Assad · Thor Heyerdahl</li>
+<li data-d="7"><a href="/famous-birthdays-october#d7">October 7</a> Vladimir Putin · Niels Bohr · Desmond Tutu</li>
+<li data-d="8"><a href="/famous-birthdays-october#d8">October 8</a> Sigourney Weaver · Ursula von der Leyen · Matt Damon</li>
+<li data-d="9"><a href="/famous-birthdays-october#d9">October 9</a> Miguel de Cervantes · John Lennon · David Cameron</li>
+<li data-d="10"><a href="/famous-birthdays-october#d10">October 10</a> Giuseppe Verdi · Ivo Andrić · Harold Pinter</li>
+<li data-d="11"><a href="/famous-birthdays-october#d11">October 11</a> Eleanor Roosevelt · Amitabh Bachchan · François Mauriac</li>
+<li data-d="12"><a href="/famous-birthdays-october#d12">October 12</a> Luciano Pavarotti · Hugh Jackman · Eugenio Montale</li>
+<li data-d="13"><a href="/famous-birthdays-october#d13">October 13</a> Margaret Thatcher · Alexandria Ocasio-Cortez · Jamal Khashoggi</li>
+<li data-d="14"><a href="/famous-birthdays-october#d14">October 14</a> Dwight D. Eisenhower · Hannah Arendt · Mohammad Khatami</li>
+<li data-d="15"><a href="/famous-birthdays-october#d15">October 15</a> Friedrich Nietzsche · Michel Foucault · Mikhail Lermontov</li>
+<li data-d="16"><a href="/famous-birthdays-october#d16">October 16</a> Oscar Wilde · Günter Grass · David Ben-Gurion</li>
+<li data-d="17"><a href="/famous-birthdays-october#d17">October 17</a> Eminem · John Paul I · Arthur Miller</li>
+<li data-d="18"><a href="/famous-birthdays-october#d18">October 18</a> Henri Bergson · Chuck Berry · Martina Navratilova</li>
+<li data-d="19"><a href="/famous-birthdays-october#d19">October 19</a> Miguel Ángel Asturias · Subrahmanyan Chandrasekhar · Selim I</li>
+<li data-d="20"><a href="/famous-birthdays-october#d20">October 20</a> Kamala Harris · Arthur Rimbaud · Elfriede Jelinek</li>
+<li data-d="21"><a href="/famous-birthdays-october#d21">October 21</a> Alfred Nobel · Benjamin Netanyahu · Samuel Taylor Coleridge</li>
+<li data-d="22"><a href="/famous-birthdays-october#d22">October 22</a> Doris Lessing · Franz Liszt · Ivan Bunin</li>
+<li data-d="23"><a href="/famous-birthdays-october#d23">October 23</a> Sarah Bernhardt · Pelé · Emilia Clarke</li>
+<li data-d="24"><a href="/famous-birthdays-october#d24">October 24</a> Antonie van Leeuwenhoek · Wayne Rooney · Drake</li>
+<li data-d="25"><a href="/famous-birthdays-october#d25">October 25</a> Pablo Picasso · Akbar · Katy Perry</li>
+<li data-d="26"><a href="/famous-birthdays-october#d26">October 26</a> Hillary Clinton · François Mitterrand · Evo Morales</li>
+<li data-d="27"><a href="/famous-birthdays-october#d27">October 27</a> Theodore Roosevelt · James Cook · Luiz Inácio Lula da Silva</li>
+<li data-d="28"><a href="/famous-birthdays-october#d28">October 28</a> Bill Gates · Mahmoud Ahmadinejad · Julia Roberts</li>
+<li data-d="29"><a href="/famous-birthdays-october#d29">October 29</a> Joseph Goebbels · Ellen Johnson Sirleaf · Abdullah Gül</li>
+<li data-d="30"><a href="/famous-birthdays-october#d30">October 30</a> John Adams · Diego Maradona · Ezra Pound</li>
+<li data-d="31"><a href="/famous-birthdays-october#d31">October 31</a> Katsushika Hokusai · John Keats · Chiang Kai-shek</li>
+</ul></details>
+<details class="bd-ym" data-m="11"><summary>November <span>1025 people</span></summary><ul>
+<li data-d="1"><a href="/famous-birthdays-november#d1">November 1</a> Aishwarya Rai · Edward Said · Süleyman Demirel</li>
+<li data-d="2"><a href="/famous-birthdays-november#d2">November 2</a> James K. Polk · Warren G. Harding · Shah Rukh Khan</li>
+<li data-d="3"><a href="/famous-birthdays-november#d3">November 3</a> Kendall Jenner · Amartya Sen · André Malraux</li>
+<li data-d="4"><a href="/famous-birthdays-november#d4">November 4</a> Laura Bush · Matthew McConaughey · Tony Abbott</li>
+<li data-d="5"><a href="/famous-birthdays-november#d5">November 5</a> Vivien Leigh · Bryan Adams · Vandana Shiva</li>
+<li data-d="6"><a href="/famous-birthdays-november#d6">November 6</a> Erasmus · Emma Stone · Sally Field</li>
+<li data-d="7"><a href="/famous-birthdays-november#d7">November 7</a> Marie Curie · Albert Camus · Leon Trotsky</li>
+<li data-d="8"><a href="/famous-birthdays-november#d8">November 8</a> Alain Delon · Kazuo Ishiguro · Bram Stoker</li>
+<li data-d="9"><a href="/famous-birthdays-november#d9">November 9</a> Ivan Turgenev · Carl Sagan · Muhammad Iqbal</li>
+<li data-d="10"><a href="/famous-birthdays-november#d10">November 10</a> Friedrich Schiller · Mikhail Kalashnikov · Ennio Morricone</li>
+<li data-d="11"><a href="/famous-birthdays-november#d11">November 11</a> Fyodor Dostoyevsky · Leonardo DiCaprio · Kurt Vonnegut</li>
+<li data-d="12"><a href="/famous-birthdays-november#d12">November 12</a> Sun Yat-sen · Auguste Rodin · Hassan Rouhani</li>
+<li data-d="13"><a href="/famous-birthdays-november#d13">November 13</a> Huang Xianfan · Robert Louis Stevenson · Whoopi Goldberg</li>
+<li data-d="14"><a href="/famous-birthdays-november#d14">November 14</a> Jawaharlal Nehru · Charles III · Claude Monet</li>
+<li data-d="15"><a href="/famous-birthdays-november#d15">November 15</a> Suleiman the Magnificent · Gerhart Hauptmann · William Herschel</li>
+<li data-d="16"><a href="/famous-birthdays-november#d16">November 16</a> Guillermo Lasso · José Saramago · Jean Le Rond d&#x27;Alembert</li>
+<li data-d="17"><a href="/famous-birthdays-november#d17">November 17</a> Martin Scorsese · Cyril Ramaphosa · Eugene Paul Wigner</li>
+<li data-d="18"><a href="/famous-birthdays-november#d18">November 18</a> Margaret Atwood · Qaboos bin Said Al Said · Louis Daguerre</li>
+<li data-d="19"><a href="/famous-birthdays-november#d19">November 19</a> Martin Luther · Indira Gandhi · James A. Garfield</li>
+<li data-d="20"><a href="/famous-birthdays-november#d20">November 20</a> Joe Biden · Selma Lagerlöf · Nadine Gordimer</li>
+<li data-d="21"><a href="/famous-birthdays-november#d21">November 21</a> Voltaire · Benedict XV · Björk</li>
+<li data-d="22"><a href="/famous-birthdays-november#d22">November 22</a> Charles de Gaulle · Scarlett Johansson · André Gide</li>
+<li data-d="23"><a href="/famous-birthdays-november#d23">November 23</a> Miley · Nicolás Maduro · Franklin Pierce</li>
+<li data-d="24"><a href="/famous-birthdays-november#d24">November 24</a> Benedictus de Spinoza · Zachary Taylor · Dale Carnegie</li>
+<li data-d="25"><a href="/famous-birthdays-november#d25">November 25</a> John XXIII · Augusto Pinochet · Andrew Carnegie</li>
+<li data-d="26"><a href="/famous-birthdays-november#d26">November 26</a> Tina Turner · Ferdinand de Saussure · Eugène Ionesco</li>
+<li data-d="27"><a href="/famous-birthdays-november#d27">November 27</a> Bruce Lee · Jimi Hendrix · Yulia Tymoshenko</li>
+<li data-d="28"><a href="/famous-birthdays-november#d28">November 28</a> Friedrich Engels · William Blake · Stefan Zweig</li>
+<li data-d="29"><a href="/famous-birthdays-november#d29">November 29</a> Jacques Chirac · C. S. Lewis · Charles I of England</li>
+<li data-d="30"><a href="/famous-birthdays-november#d30">November 30</a> Winston Churchill · Mark Twain · Jonathan Swift</li>
+</ul></details>
+<details class="bd-ym" data-m="12"><summary>December <span>1016 people</span></summary><ul>
+<li data-d="1"><a href="/famous-birthdays-december#d1">December 1</a> Pablo Escobar · Nikolai Ivanovich Lobachevsky · Sebastián Piñera</li>
+<li data-d="2"><a href="/famous-birthdays-december#d2">December 2</a> Britney Spears · Georgy Zhukov · Maria Callas</li>
+<li data-d="3"><a href="/famous-birthdays-december#d3">December 3</a> Joseph Conrad · Julianne Moore · Ozzy Osbourne</li>
+<li data-d="4"><a href="/famous-birthdays-december#d4">December 4</a> Rainer Maria Rilke · Francisco Franco · Thomas Carlyle</li>
+<li data-d="5"><a href="/famous-birthdays-december#d5">December 5</a> Walt Disney · Martin Van Buren · Bhumibol Adulyadej</li>
+<li data-d="6"><a href="/famous-birthdays-december#d6">December 6</a> Yoshihide Suga · Peter Handke · Joseph Louis Gay-Lussac</li>
+<li data-d="7"><a href="/famous-birthdays-december#d7">December 7</a> Noam Chomsky · Larry Bird · John Terry</li>
+<li data-d="8"><a href="/famous-birthdays-december#d8">December 8</a> Jim Morrison · Bjørnstjerne Bjørnson · Nicki Minaj</li>
+<li data-d="9"><a href="/famous-birthdays-december#d9">December 9</a> John Milton · Peter Kropotkin · Kirk Douglas</li>
+<li data-d="10"><a href="/famous-birthdays-december#d10">December 10</a> Emily Dickinson · Ada Lovelace · Nelly Sachs</li>
+<li data-d="11"><a href="/famous-birthdays-december#d11">December 11</a> Naguib Mahfouz · Aleksandr Solzhenitsyn · Hector Berlioz</li>
+<li data-d="12"><a href="/famous-birthdays-december#d12">December 12</a> Gustave Flaubert · Frank Sinatra · Edvard Munch</li>
+<li data-d="13"><a href="/famous-birthdays-december#d13">December 13</a> Taylor Swift · Heinrich Heine · Christopher Plummer</li>
+<li data-d="14"><a href="/famous-birthdays-december#d14">December 14</a> Dilma Rousseff · George VI · Ebrahim Raisi</li>
+<li data-d="15"><a href="/famous-birthdays-december#d15">December 15</a> L. L. Zamenhof · Antoine Henri Becquerel · Gustave Eiffel</li>
+<li data-d="16"><a href="/famous-birthdays-december#d16">December 16</a> Ludwig van Beethoven · Jane Austen · Arthur C. Clarke</li>
+<li data-d="17"><a href="/famous-birthdays-december#d17">December 17</a> Pope Francis · Humphry Davy · Milla Jovovich</li>
+<li data-d="18"><a href="/famous-birthdays-december#d18">December 18</a> Joseph Stalin · Steven Spielberg · Brad Pitt</li>
+<li data-d="19"><a href="/famous-birthdays-december#d19">December 19</a> Édith Piaf · Leonid Brezhnev · Karim Benzema</li>
+<li data-d="20"><a href="/famous-birthdays-december#d20">December 20</a> Kylian Mbappé · Leo X · Abdulrazak Gurnah</li>
+<li data-d="21"><a href="/famous-birthdays-december#d21">December 21</a> Emmanuel Macron · Benjamin Disraeli · Hu Jintao</li>
+<li data-d="22"><a href="/famous-birthdays-december#d22">December 22</a> Basshunter · Giacomo Puccini · Jean Racine</li>
+<li data-d="23"><a href="/famous-birthdays-december#d23">December 23</a> Akihito · Alexander I of Russia · Helmut Schmidt</li>
+<li data-d="24"><a href="/famous-birthdays-december#d24">December 24</a> James Prescott Joule · Adam Mickiewicz · Ilham Aliyev</li>
+<li data-d="25"><a href="/famous-birthdays-december#d25">December 25</a> Justin Trudeau · Anwar Sadat · Humphrey Bogart</li>
+<li data-d="26"><a href="/famous-birthdays-december#d26">December 26</a> Mao Zedong · Charles Babbage · Henry Miller</li>
+<li data-d="27"><a href="/famous-birthdays-december#d27">December 27</a> Louis Pasteur · Marlene Dietrich · Salman Khan</li>
+<li data-d="28"><a href="/famous-birthdays-december#d28">December 28</a> Woodrow Wilson · Linus Torvalds · John von Neumann</li>
+<li data-d="29"><a href="/famous-birthdays-december#d29">December 29</a> Andrew Johnson · Jon Voight · William Ewart Gladstone</li>
+<li data-d="30"><a href="/famous-birthdays-december#d30">December 30</a> Rudyard Kipling · LeBron James · Tiger Woods</li>
+<li data-d="31"><a href="/famous-birthdays-december#d31">December 31</a> Henri Matisse · Anthony Hopkins · Alex Ferguson</li>
+</ul></details>
+		</div>
+		<p class="tu-note bd-src">People: the ~12,000 best-known people with an exact birth date on <a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a> (CC0), ranked by how many Wikipedia language editions have an article about them, plus a few hand-picked ones. Data updated <span id="bd-gen">recently</span>. A wrong date? Wikidata can be corrected by anyone.<br>Portraits: <a href="https://commons.wikimedia.org/" target="_blank" rel="noopener">Wikimedia Commons</a> (various licences; click a picture for its author and licence). They load from upload.wikimedia.org in your browser: untick <em>Pictures</em> to avoid that.</p>
 
 		<div class="tu-seo">
-			<h2>Famous birthdays: who shares your birthday?</h2>
+			<h2>Who shares your birthday?</h2>
 			<p>Type your birthday and see which famous people were born on the same day: actors, musicians, athletes, scientists, writers, presidents and royalty, most famous first. Add the year to find people born on exactly the same date, people born the same year, and the stars whose birthdays are a day or two from yours. Every person shows their Sun sign and Chinese zodiac animal, with a link to compare birth charts.</p>
 			<h3>How it works</h3>
 			<ul>
-				<li><strong>Who is included.</strong> About 10,000 people whose exact day of birth is recorded on Wikidata, the free database behind Wikipedia, ranked by how many Wikipedias and sister projects have a page about them. People with only a birth year are left out.</li>
+				<li><strong>Who is included.</strong> About 12,000 people whose exact day of birth is recorded on Wikidata, the free database behind Wikipedia, ranked by how many Wikipedias and sister projects have a page about them. People with only a birth year are left out.</li>
 				<li><strong>Dates.</strong> Dates before the calendar change (1582, later in some countries) are shown in the modern (Gregorian) calendar, as Wikidata stores them, so they can differ from the date printed in old books by 10 to 13 days.</li>
 				<li><strong>Signs.</strong> The Sun sign is worked out for that exact date and year (the Sun changes sign on slightly different days each year); on a change day both signs are shown, since the birth time is not known.</li>
 			</ul>
 			<h3>Questions</h3>
+			<h4>Which famous people have a birthday today?</h4>
+			<p>The list at the top of this page always opens on today&rsquo;s date, with everyone in the collection who was born on this day, most famous first. Use the arrows for yesterday and tomorrow, or open the day in the list for every day of the year.</p>
+			<h4>What did they achieve?</h4>
+			<p>Each card says in a few words what the person is known for and links to their full article. To see only one field, such as music, sports or science, open <em>Filter and sort</em>.</p>
 			<h4>Why is someone famous missing?</h4>
-			<p>Either their exact birth date is not on Wikidata, Wikidata records two different dates (they are left out rather than guessed), or they are just outside the 10,000 most-linked people. Search by name to check.</p>
+			<p>Either their exact birth date is not on Wikidata, Wikidata records two different dates (they are left out rather than guessed), or they are just outside the list of about 12,000. Search by name to check.</p>
 			<h4>Is anything I type sent anywhere?</h4>
 			<p>No. The list of people is downloaded from mes.fm and every search and filter runs in your browser; your birthday and the people you line up are never sent (the line-up is kept in this browser only). Two things load from Wikimedia&rsquo;s servers, like any embedded picture: the portraits (switch <em>Pictures</em> off to stop them) and the &ldquo;On this day&rdquo; box (only the date is asked for).</p>
-			<h4>Related</h4>
+			<h3>Related</h3>
 			<p>Get your full birth chart with the <a href="/zodiac">Zodiac &amp; Birth Chart</a>, count the days with <a href="/days-between-dates-calculator">Days Between Dates</a>, and see the sky on any date in <a href="/solar-system-today">Solar System Today</a>.</p>
 		</div>
 	</div>
@@ -902,7 +1338,7 @@ body.is-stuck #navbar.hide { position: fixed; top: 56px; right: 8px; }
             hide_search:false,
             current_tab:0
         }        </script><!-- FASTCOMMENTS-LAZY: widget init moved to main_js/main.js -- it pulls embed.min.js only when #fastcomments-widget nears the viewport or on the first Comments-toggle click, so it no longer blocks first render -->                <script src="https://mes.fm/main_js/lazysizes.min.js?v=1.0.3" async></script>
-	<script src="/main_js/zone-fix.js?v=1" defer></script><script src="/moon/js/astronomy.browser.min.js" defer></script><script src="/birthday/js/birthday.js?v=6" defer></script>
+	<script src="/main_js/zone-fix.js?v=1" defer></script><script src="/moon/js/astronomy.browser.min.js" defer></script><script src="/main_js/panel-view.js" defer></script><script src="/birthday/js/birthday.js?v=7" defer></script>
             <script src="https://mes.fm/main_js/main.js?v=1.0.5"></script>    <!-- PAGEVIEW-TRACKING-INSERTED --><script src="https://mes.fm/main_js/track.js" defer></script><script>document.getElementById('copyright-year').textContent = new Date().getFullYear();</script><script src="/main_js/info-bar-fit.js" defer></script><script>
   // Floating compact header bar (see #compact-nav CSS): appears once the
   // header + nav bar have scrolled off the top; nav links that don't fit

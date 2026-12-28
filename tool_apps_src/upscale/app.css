@@ -144,3 +144,21 @@
 	.up-txp-list.is-grid input[type=checkbox] {margin:0 0.1em;}
 	html body.dark-mode .up-txp-list.is-grid li {background:#232326;border-color:#333;}
 	@media (max-width:700px) { .up-txp-list.is-grid {grid-template-columns:repeat(auto-fill,minmax(7.6em,1fr));} }
+
+	/* 2026-12-28: before / after example, Fill window, phone buttons */
+	.up-viewbar {display:flex;justify-content:flex-end;margin:0 0 0.5em;}
+	.up-all.mes-pfill {overflow:auto;} .up-all.mes-pfill .tu-seo {display:none;}
+	#up .up-demo {display:grid;grid-template-columns:minmax(0,26em) minmax(0,1fr);gap:1em;align-items:center;margin:0.8em 0 0;padding:0.8em;}
+	#up .up-demo figcaption {color:#333a44;font-size:0.95em;line-height:1.5;} html body.dark-mode #up .up-demo figcaption, html body.dark-mode #up .up-demo figcaption b {color:#e6e6e6;}
+	.up-demo-p {--x:50%;position:relative;aspect-ratio:16/9;border-radius:0.5em;overflow:hidden;background:#ddd;}
+	.up-demo-p img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;} .up-demo-p .up-demo-b {clip-path:inset(0 calc(100% - var(--x)) 0 0);}
+	.up-demo-p i {position:absolute;top:0;bottom:0;left:var(--x);width:3px;margin-left:-1.5px;background:#fff;box-shadow:0 0 4px rgba(0,0,0,0.6);pointer-events:none;} .up-demo-p i::after {content:"◂ ▸";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;color:#222;font:700 13px/2.3 sans-serif;width:2.7em;text-align:center;border-radius:50%;box-shadow:0 1px 5px rgba(0,0,0,0.5);}
+	#up .up-demo-p span {position:absolute;top:0.5em;background:rgba(0,0,0,0.7);color:#fff;font-size:0.8em;padding:0.15em 0.6em;border-radius:1em;pointer-events:none;} .up-demo-l {left:0.5em;} .up-demo-r {right:0.5em;}
+	#up .up-demo-p input {position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y;} .up-demo-p:focus-within {outline:3px solid var(--accent);outline-offset:2px;}
+	@media (max-width:640px) {
+		#up .up-demo {grid-template-columns:1fr;gap:0.6em;} .up-all .up-drop {padding:1em 0.7em;}
+		.up-all .up-seg {display:grid;grid-template-columns:1fr 1fr;} .up-all #up-scale {grid-template-columns:repeat(5,1fr);} .up-all #up-fmt {grid-template-columns:repeat(3,1fr);} .up-all #up-txt {grid-template-columns:1fr;} .up-all .up-seg button {min-height:44px;padding:0.4em 0.3em;text-align:center;}
+		.up-all .up-chips button, .up-all .up-btns button {min-height:40px;padding-left:0.9em;padding-right:0.9em;}
+	}
+	.up-all {--accent:#6d28d9;} html body.dark-mode .up-all {--accent:#a78bfa;}
+	html body.dark-mode #up .up-demo-p i {background:#fff;} html body.dark-mode #up .up-demo-p i::after {background:#fff;color:#222;}

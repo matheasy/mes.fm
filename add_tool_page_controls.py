@@ -48,6 +48,18 @@ TOOLS = [  # (directory, compact-bar title[, home path of the site the page belo
     ("translate", "Translate"),   # also built by build_tool_apps.py (one source, two pages)
     ("image-to-text", "Translate", "/translate"),
     ("birthday", "Famous Birthdays"),   # also built by build_tool_apps.py
+    ("famous-birthdays-january", "Famous Birthdays", "/birthday"),
+    ("famous-birthdays-february", "Famous Birthdays", "/birthday"),
+    ("famous-birthdays-march", "Famous Birthdays", "/birthday"),
+    ("famous-birthdays-april", "Famous Birthdays", "/birthday"),
+    ("famous-birthdays-may", "Famous Birthdays", "/birthday"),
+    ("famous-birthdays-june", "Famous Birthdays", "/birthday"),
+    ("famous-birthdays-july", "Famous Birthdays", "/birthday"),
+    ("famous-birthdays-august", "Famous Birthdays", "/birthday"),
+    ("famous-birthdays-september", "Famous Birthdays", "/birthday"),
+    ("famous-birthdays-october", "Famous Birthdays", "/birthday"),
+    ("famous-birthdays-november", "Famous Birthdays", "/birthday"),
+    ("famous-birthdays-december", "Famous Birthdays", "/birthday"),
     ("zodiac", "Zodiac & Birth Chart"),
     ("enigma", "Enigma Machine"),   # also built by build_tool_apps.py
     ("countdown-timer", "Timer", "/timer"),   # Timer family page (brand option in build_tool_apps.py)
@@ -333,6 +345,8 @@ TOOLS = [  # (directory, compact-bar title[, home path of the site the page belo
     ("bible", "Bible"),
     ("tetragrammaton", "MES Bible", "/bible"),   # article: a sub-page of the Bible brand
     ("sum-of-integers-calculator", "Sum of Integers Calculator"),   # also built by build_tool_apps.py
+    ("infinite-series-calculator", "Infinite Series Calculator"),   # also built by build_tool_apps.py
+    ("alternating-series-calculator", "Alternating Series Calculator"),   # also built by build_tool_apps.py
     ("reynolds-number-calculator", "Reynolds Number Calculator"),   # also built by build_tool_apps.py
     ("photoelectric-effect-simulator", "Photoelectric Effect"),   # also built by build_tool_apps.py (wide page, dark apparatus stage)
     ("atomic-clock-simulator", "Atomic Clock Simulator"),   # also built by build_tool_apps.py (wide page, dark stages)

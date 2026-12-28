@@ -21,7 +21,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `basketball.md`: MES Basketball; `lib.js`
 - `bible.md`: MES Bible
 - `billiards.md`: MES Billiards; Share my score on Hive; Filled window on a phone
-- `birthday.md`: Famous Birthdays + Zodiac & Birth Chart
+- `birthday.md`: Famous Birthdays + Zodiac & Birth Chart; "Famous birthdays today" pass
 - `black-hole-simulator.md`: Black Hole Simulator
 - `blocks.md`: MES Falling Blocks app + phone fixes; MES Falling Blocks; Share my score on Hive
 - `bmicalculator.md`: BMI Calculator 2.0; BMI Calculator in 11 more languages; BMI chart; BMI Calculator for Kids and Teens; BMI formula page fit
@@ -110,6 +110,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `hutchison-effect-simulator.md`: Hutchison Effect Simulator; Hutchison Effect Simulator round 2
 - `ideal-gas-simulator.md`: Ideal Gas Simulator
 - `image-converter.md`: Bulk Image Converter
+- `infinite-series-calculator.md`: MES Infinite Series Calculator and MES Alternating Series Calculator; Files; How it decides; Traps; Tests; Links from the lessons; `/series-calculator`; Artwork
 - `inflationcalculator.md`: Inflation Calculator 2.0
 - `installs.md`: MES App Installs; mes.fm/installs credentials (set up 2026-11-01); Desktop downloads on /installs + Instagram on /dashboard; Overview card + honest desktop numbers; New each day by default, bots off by default; Android note under the day chart
 - `iq-test.md`: MES IQ Test; `lib.js` and `bank.js` are copied byte for byte to `mes.fm/api/_iq-lib; Questions; Score; Server data (Upstash)
@@ -274,7 +275,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `tuner.md`: Tuner
 - `typing-app.md`: MES Typing Test; Decisions; Progress instead of a list; No leaderboard in the app; Speak per device; Android recognition lost words; iPhone; Digits; On-screen keyboard; Light mode fix on the website too; `few`; Tests; `node app-bundles/typing/test-typing.mjs`; State
 - `typing-test.md`: Voice Typing Test; Transcription Typing Test
-- `upscale.md`: MES Upscale; MES Upscale for Mac and Windows
+- `upscale.md`: MES Upscale; MES Upscale for Mac and Windows; "mes upscale" pass
 - `vatcalculator.md`: VAT Calculator 2.0
 - `video-app.md`: MES Video Editor as an app; Commands (phones); Commands (computers); Store texts; How the export works; Licences; Traps, Android; Traps, layout; Traps, iPhone / Safari; Traps, computers; Projects; Tested 2026-12-24; Ids and state; Signing; 1.1 for phones, 1.0.3 for computers; For the next version
 - `video.md`: The end of a recording was cut off; Split buttons and keys; Play only a part; The same file added again; Apps; Free old footage; No floating light / dark button; Zoom buttons in the bar under the preview; Playhead line; Your own sections; Corner resize keeps the opposite corner; Video Editor: source...

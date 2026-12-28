@@ -7,3 +7,10 @@
   - Tests: `node apps/upscale/big-test.js` (pure), `node apps/upscale/test.js` (4 parts at once; in `test/sandbox.sh` one after the other, because `open -a` can't tell four copies apart).
   - The web page since `js_v 4` decodes a picture only while it is worked on or compared, so long lists need far less memory.
   - Stores: Microsoft 9NMKRJQRDSMS, Mac App Store on the phone app's record 6838918132, GitHub release `upscale-v1.0.0`. Not run on a real Windows computer. Microsoft's "generative AI" box was left empty: the app only enlarges the person's own pictures.
+- **"mes upscale" pass** (2026-12-28, /edits 721a2c30af78, `js_v 5`): the page is already first for its own name (66 clicks of 163 impressions in 90 days), but Google showed only "MES Upscale | Math Easy Solutions". New title / H1 / description with name and purpose, "What is MES Upscale?" with the app links, FAQPage data (the picture types are a `<ul>` now, so only real questions are in it).
+  - Before / after example `#up-demo` (`img/demo-before.webp`, `demo-after.webp`: crop of the sample, 240 px made 4x by this page). It sits in `.tu-seo` in the source and a small inline script moves it under the drop box, so the phone and desktop builds, which cut `.tu-seo`, never get it. Hidden once a picture is added.
+  - Fill window / Full screen on the wrapper `#up-all` (holds `#up` and the compare view `#up-cmp`); menu, report form and toasts go into `host()` = the full-screen element. Esc in the compare view closes only that view (capture listener).
+  - Both app builds patch this page by exact strings: after a change check them (`upscale-app/build-www.py`, `desktop-shell/apps/upscale/build.py`). They were checked against js_v 5, not rebuilt.
+  - Store state looked up that day: not on the App Store, Google Play or Microsoft Store for the public yet, so the page links only the downloads and the Android test.
+  - `img/logo.png` went from 339 KB to 48 KB (256 colours).
+
