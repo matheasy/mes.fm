@@ -19,7 +19,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `basketball.md`: MES Basketball; `lib.js`
 - `bible.md`: MES Bible
 - `billiards.md`: MES Billiards; Share my score on Hive; Filled window on a phone
-- `birthday.md`: Famous Birthdays + Zodiac & Birth Chart
+- `birthday.md`: Famous Birthdays + Zodiac & Birth Chart; "Famous birthdays today" pass
 - `black-hole-simulator.md`: Black Hole Simulator
 - `blocks.md`: MES Falling Blocks app + phone fixes; MES Falling Blocks; Share my score on Hive
 - `bmicalculator.md`: BMI Calculator 2.0; BMI Calculator in 11 more languages; BMI chart; BMI Calculator for Kids and Teens; BMI formula page fit

@@ -340,7 +340,7 @@ def main():
         ls2 = re.sub(r'var DATA_V = "[^"]*"', 'var DATA_V = "%s"' % ver, ls, count=1)
         if ls2 != ls:
             lib.write_text(ls2, encoding="utf-8")
-            print("DATA_V updated in tool_apps_src/birthday/lib.js: rebuild with build_tool_apps.py --only=birthday,zodiac --apply")
+            print("DATA_V updated in tool_apps_src/birthday/lib.js: run build_birthday_pages.py --apply (it prints the build command for /birthday, /zodiac and the 12 month pages)")
     fc = {}
     for p in order:
         fc[p["field"]] = fc.get(p["field"], 0) + 1

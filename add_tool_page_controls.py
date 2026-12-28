@@ -48,6 +48,18 @@ TOOLS = [  # (directory, compact-bar title[, home path of the site the page belo
     ("translate", "Translate"),   # also built by build_tool_apps.py (one source, two pages)
     ("image-to-text", "Translate", "/translate"),
     ("birthday", "Famous Birthdays"),   # also built by build_tool_apps.py
+    ("famous-birthdays-january", "Famous Birthdays", "/birthday"),
+    ("famous-birthdays-february", "Famous Birthdays", "/birthday"),
+    ("famous-birthdays-march", "Famous Birthdays", "/birthday"),
+    ("famous-birthdays-april", "Famous Birthdays", "/birthday"),
+    ("famous-birthdays-may", "Famous Birthdays", "/birthday"),
+    ("famous-birthdays-june", "Famous Birthdays", "/birthday"),
+    ("famous-birthdays-july", "Famous Birthdays", "/birthday"),
+    ("famous-birthdays-august", "Famous Birthdays", "/birthday"),
+    ("famous-birthdays-september", "Famous Birthdays", "/birthday"),
+    ("famous-birthdays-october", "Famous Birthdays", "/birthday"),
+    ("famous-birthdays-november", "Famous Birthdays", "/birthday"),
+    ("famous-birthdays-december", "Famous Birthdays", "/birthday"),
     ("zodiac", "Zodiac & Birth Chart"),
     ("enigma", "Enigma Machine"),   # also built by build_tool_apps.py
     ("countdown-timer", "Timer", "/timer"),   # Timer family page (brand option in build_tool_apps.py)

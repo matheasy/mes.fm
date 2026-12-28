@@ -1074,7 +1074,7 @@
 	var $ = function (id) { return document.getElementById(id); };
 	var root = $("bd");
 	if (!root || !window.BD) return;
-	var L = BD.loader("/birthday/data/"), PAGE = 30;
+	var L = BD.loader("/birthday/data/"), PAGE = window.innerWidth < 700 ? 15 : 30;
 	var now = new Date(), TODAY = { y: now.getFullYear(), mo: now.getMonth() + 1, d: now.getDate() };
 	var S = { mo: TODAY.mo, d: TODAY.d, y: null, me: null, field: "", country: "", era: "", alive: false, sort: "fame", shown: PAGE, hl: "" };
 	// per-browser preferences (never sent): pictures on / off, and the "Line them up" list
@@ -1083,7 +1083,7 @@
 	function savePrefs() { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} }
 	var DAY = [];          // people of the current day
 	function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-	function toast(msg) { var t = $("bd-toast"); if (!t) { t = document.createElement("div"); t.id = "bd-toast"; t.className = "tu-toast"; document.body.appendChild(t); } t.textContent = msg; t.classList.add("tu-toast--show"); clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove("tu-toast--show"); }, 2200); }
+	function toast(msg) { var t = $("bd-toast"); if (!t) { t = document.createElement("div"); t.id = "bd-toast"; t.className = "tu-toast"; root.appendChild(t); } t.textContent = msg; t.classList.add("tu-toast--show"); clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove("tu-toast--show"); }, 2200); }
 	var hasAstro = function () { return !!(window.ZD && window.Astronomy); };
 	// Sun sign for a known date (noon UTC; both signs on a change day) + Chinese animal
 	var SIGNC = {};
@@ -1191,6 +1191,9 @@
 		$("bd-moreb").textContent = "Show more (" + (list.length - S.shown) + " left)";
 		$("bd-zlink").href = "/zodiac?d=" + (S.y ? S.y + "-" : "") + BD.pad(S.mo) + "-" + BD.pad(S.d);
 		$("bd-zlink").textContent = S.y ? "Your birth chart" : "Zodiac sign for this date";
+		var on = [S.field && BD.FIELDS[S.field], S.country, S.era && (BD.ERAS.filter(function (e) { return e[0] === S.era; })[0] || [])[1], S.alive && "living only"].filter(Boolean);
+		$("bd-fsum").textContent = on.length ? "(" + on.join(", ") + ")" : "";
+		yearMark();
 		renderShare(list);
 		renderYou(); renderNext(); renderBP(); renderExtra(); renderLine(); otdReset();
 		history.replaceState(null, "", location.pathname + (function () { var q = BD.toQuery({ mo: S.mo, d: S.d, y: S.y, field: S.field, country: S.country, era: S.era, alive: S.alive, sort: S.sort }); return q && !(isToday && !S.y && q === BD.toQuery({ mo: S.mo, d: S.d })) ? "?" + q : ""; })());
@@ -1382,6 +1385,21 @@
 		var io = new IntersectionObserver(function (en) { if (en.some(function (x) { return x.isIntersecting; })) { io.disconnect(); if (!OTD.open) otdLoad(); } }, { rootMargin: "200px" });
 		io.observe($("bd-otdc"));
 	} else otdLoad();
+
+	/* ---------- layout: options beside the list when there is room (Wide, Theatre, Fill window), above it otherwise ---------- */
+	var side = null;
+	function layout() { var w = root.clientWidth >= 860; if (w === side) return; side = w; root.classList.toggle("bd-wideui", w); $("bd-filters").open = w; }
+	if (root.clientWidth < 560) $("bd-find").open = false;     // phones: people sooner, these two boxes one tap away
+	layout();
+	if ("ResizeObserver" in window) new ResizeObserver(layout).observe(root); else window.addEventListener("resize", layout);
+	if (window.MESPanel) MESPanel.add(root, { bar: $("bd-viewbar"), remember: "birthday", onChange: layout });
+	// the list for every day of the year (in the page's HTML): open the month on show and mark its day
+	function yearMark() {
+		var box = $("bd-year"); if (!box) return;
+		[].forEach.call(box.querySelectorAll("li.bd-yon"), function (e) { e.classList.remove("bd-yon"); });
+		[].forEach.call(box.querySelectorAll("details"), function (e) { e.open = +e.getAttribute("data-m") === S.mo; });
+		var li = box.querySelector('details[data-m="' + S.mo + '"] li[data-d="' + S.d + '"]'); if (li) li.classList.add("bd-yon");
+	}
 
 	/* ---------- start ---------- */
 	var q = BD.fromQuery(location.search);

@@ -1707,10 +1707,11 @@ APPS = {
     # name search, filters (field / country / era / living), same date + same year + nearest. Data = mes.fm/birthday/data/MM.json + index.json from Wikidata (CC0),
     # written by build_birthdays.py (+ birthday_extras.json). lib.js = BD (helpers + loader; tests tool_apps_src/birthday-tests.js); Sun sign / Chinese animal from the
     # zodiac page's ZD (lib_from) on Astronomy Engine (pre_js). Bump nothing by hand: build_birthdays.py --apply updates BD's DATA_V cache-buster.
-    "birthday": dict(title="MES Famous Birthdays", page_title="Famous Birthdays: Who Shares Your Birthday?",
+    "birthday": dict(title="MES Famous Birthdays", page_title="Famous Birthdays Today and on Any Day", doc_title="Famous Birthdays Today & Who Shares Yours | MES",
                      tag="Who was born on your day?", accent="#b45309", dark="#8a3f06", tint="#fdf0e1",
-                     desc="Free famous birthdays finder: see which celebrities, scientists, athletes, musicians and leaders were born today or on your birthday, who shares your exact birth date and year, with their zodiac signs. Search 10,000 famous people by name.",
-                     js_v="6", pre_js=["/main_js/zone-fix.js?v=1", "/moon/js/astronomy.browser.min.js"], lib_from=["clock", "zodiac", "birthday-personality"],
+                     desc="See which famous people were born today, or on your birthday: actors, musicians, athletes, scientists and leaders, with photos, ages and zodiac signs. Pick any day, or search 12,000 people by name.",
+                     meta_desc="Famous birthdays today: actors, musicians, athletes, scientists and leaders born on this day, with photos and ages. Pick any date to see who shares your birthday.",
+                     js_v="7", faq_ld=True, vars={"YEAR": "@year.html", "PRELOAD": "@preload.html"}, pre_js=["/main_js/zone-fix.js?v=1", "/moon/js/astronomy.browser.min.js", "/main_js/panel-view.js"], lib_from=["clock", "zodiac", "birthday-personality"],
                      nav_extra="<li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/zodiac'>Zodiac</a></li><li class=\"info-bar__item\"><a class=\"info-bar__item__text\" href='/calendar'>Calendar</a></li>",
                      menu_extra="<li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/zodiac\">Zodiac &amp; Birth Chart</a></li><li class=\"navbar__item\"><a class=\"navbar__link\" href=\"/calendar\">Calendar</a></li>"),
     # Zodiac & Birth Chart (new 2026-10-21, mes.fm/zodiac; aliases /birth-chart /natal-chart /horoscope /star-sign ...): Sun / Moon / rising sign, planets in signs + retrograde,
@@ -2455,6 +2456,23 @@ def _bmi_pages():
 _bmi_pages()
 
 
+# ---------- Famous birthdays by month (2026-12-28): mes.fm/famous-birthdays-january ... -december ----------
+# Bodies, titles and JSON-LD are written by build_birthday_pages.py from the birthday data (tool_apps_src/birthday-months/); logo and share picture of /birthday.
+def _birthday_months():
+    f = SRC / "birthday-months" / "months.json"
+    if not f.exists():
+        return
+    b = APPS["birthday"]
+    for i, x in enumerate(json.loads(f.read_text(encoding="utf-8")), 1):
+        ld = "".join('<script type="application/ld+json">%s</script>' % json.dumps(y, ensure_ascii=False).replace("</", "<\\/") for y in x["ld"])
+        APPS[x["slug"]] = dict(title="MES " + x["h1"], page_title=x["h1"], doc_title=x["title"], tag=b["tag"], accent=b["accent"], dark=b["dark"], tint=b["tint"], desc=x["desc"], js_v="1",
+                               src="birthday-months", content="%02d.html" % i, js_path="birthday/js/months.js", brand=dict(slug="birthday", title=b["title"], tag=b["tag"]), head_extra=ld + PAGE3_HEAD, no_sidebar=True,
+                               ld_type="CollectionPage", nav_extra=b["nav_extra"], menu_extra=b["menu_extra"], pre_js=["/main_js/panel-view.js"])
+
+
+_birthday_months()
+
+
 # ---------- MES Market Signals in other languages (2026-11-17) ----------
 # One page script (signals/js/signals.js) for every language. All UI text goes through MESSig.T(english) in app.js / lib.js; each language's
 # translations are tool_apps_src/signals/i18n/<code>.json ({meta, s: {English: translation}, g: glossary}, list of keys = i18n/en.json from
@@ -2904,6 +2922,8 @@ def build_from_source(slug, cfg, tpl):
     ldd = {"@context": "https://schema.org", "@type": "WebApplication", "name": cfg["title"],
            "url": "https://mes.fm/" + slug, "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any",
            "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": desc}
+    if cfg.get("ld_type"):            # a page that is not a tool (the birthday month lists): only what is true of it
+        ldd = {"@context": "https://schema.org", "@type": cfg["ld_type"], "name": cfg["page_title"], "url": "https://mes.fm/" + slug, "description": desc}
     if cfg.get("lang"):
         ldd["inLanguage"] = cfg["lang"]
     ld = json.dumps(ldd, ensure_ascii=False)

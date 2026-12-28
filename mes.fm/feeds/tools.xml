@@ -5,13 +5,31 @@
   <link>https://mes.fm/tools</link>
   <description>New free calculators and tools on mes.fm.</description>
   <language>en</language>
-  <lastBuildDate>Sun, 27 Dec 2026 07:38:32 GMT</lastBuildDate>
+  <lastBuildDate>Mon, 28 Dec 2026 07:11:22 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/tools.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>New MES Calculators &amp; Tools</title><link>https://mes.fm/tools</link></image>
   <podcast:guid>d20538e6-7ed6-5439-8d17-06a28a7778f2</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Infinite Series Calculator</title>
+    <link>https://mes.fm/infinite-series-calculator</link>
+    <guid isPermaLink="true">https://mes.fm/infinite-series-calculator</guid>
+    <pubDate>Mon, 28 Dec 2026 07:11:22 GMT</pubDate>
+    <category>Calculators</category>
+    <description>Does a series converge or diverge? The test that proves it, step by step, with the sum and a chart you can drag.</description>
+    <media:thumbnail url="https://mes.fm/img/infinite-series-calculator-logo.png"/>
+  </item>
+  <item>
+    <title>Alternating Series Calculator</title>
+    <link>https://mes.fm/alternating-series-calculator</link>
+    <guid isPermaLink="true">https://mes.fm/alternating-series-calculator</guid>
+    <pubDate>Mon, 28 Dec 2026 07:11:22 GMT</pubDate>
+    <category>Calculators</category>
+    <description>The alternating series test with steps, the error bound and how many terms you need, shown as shrinking hops.</description>
+    <media:thumbnail url="https://mes.fm/img/alternating-series-calculator-logo.png"/>
+  </item>
   <item>
     <title>MES Audiobook</title>
     <link>https://mes.fm/audiobook</link>
@@ -443,24 +461,6 @@
     <category>Tools</category>
     <description>A map of reported strikes both ways, each with its source, ships through the Strait of Hormuz each day, energy damage, oil prices, war costs, odds and news. In 13 languages.</description>
     <media:thumbnail url="https://mes.fm/img/iran-war-tracker-logo.png"/>
-  </item>
-  <item>
-    <title>Market Cap</title>
-    <link>https://mes.fm/market-cap</link>
-    <guid isPermaLink="true">https://mes.fm/market-cap</guid>
-    <pubDate>Thu, 10 Dec 2026 03:03:56 GMT</pubDate>
-    <category>Tools</category>
-    <description>The biggest companies, cryptocurrencies, gold and silver ranked live by market value: list, treemap, and an animated race of the leaders since 2010.</description>
-    <media:thumbnail url="https://mes.fm/img/market-cap-logo.png"/>
-  </item>
-  <item>
-    <title>Watermark Remover &amp; Magic Eraser</title>
-    <link>https://mes.fm/watermark-remover</link>
-    <guid isPermaLink="true">https://mes.fm/watermark-remover</guid>
-    <pubDate>Thu, 10 Dec 2026 03:00:52 GMT</pubDate>
-    <category>Tools</category>
-    <description>Paint over a watermark, date stamp or small object on your own picture and AI fills it in; optional 2x / 4x AI upscale. Runs in your browser: nothing is uploaded.</description>
-    <media:thumbnail url="https://mes.fm/img/watermark-remover-logo.png"/>
   </item>
 </channel>
 </rss>

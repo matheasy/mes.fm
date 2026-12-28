@@ -9,9 +9,19 @@
    "group": "site",
    "url": "https://mes.fm/feeds/everything.xml",
    "count": 80,
-   "updated": "2026-12-27T00:38:32-07:00",
-   "newest": "MES Audiobook",
+   "updated": "2026-12-28T00:11:22-07:00",
+   "newest": "Infinite Series Calculator",
    "latest": [
+    {
+     "t": "Infinite Series Calculator",
+     "l": "https://mes.fm/infinite-series-calculator",
+     "d": "2026-12-28"
+    },
+    {
+     "t": "Alternating Series Calculator",
+     "l": "https://mes.fm/alternating-series-calculator",
+     "d": "2026-12-28"
+    },
     {
      "t": "MES Audiobook",
      "l": "https://mes.fm/audiobook",
@@ -25,16 +35,6 @@
     {
      "t": "MES Golf",
      "l": "https://mes.fm/golf",
-     "d": "2026-12-27"
-    },
-    {
-     "t": "Falling Plank Simulator",
-     "l": "https://mes.fm/falling-plank-simulator",
-     "d": "2026-12-27"
-    },
-    {
-     "t": "S&P 500 Tracker",
-     "l": "https://mes.fm/sp500",
      "d": "2026-12-27"
     }
    ]
@@ -48,9 +48,19 @@
    "group": "site",
    "url": "https://mes.fm/feeds/tools.xml",
    "count": 50,
-   "updated": "2026-12-27T00:38:32-07:00",
-   "newest": "MES Audiobook",
+   "updated": "2026-12-28T00:11:22-07:00",
+   "newest": "Infinite Series Calculator",
    "latest": [
+    {
+     "t": "Infinite Series Calculator",
+     "l": "https://mes.fm/infinite-series-calculator",
+     "d": "2026-12-28"
+    },
+    {
+     "t": "Alternating Series Calculator",
+     "l": "https://mes.fm/alternating-series-calculator",
+     "d": "2026-12-28"
+    },
     {
      "t": "MES Audiobook",
      "l": "https://mes.fm/audiobook",
@@ -64,16 +74,6 @@
     {
      "t": "MES Golf",
      "l": "https://mes.fm/golf",
-     "d": "2026-12-27"
-    },
-    {
-     "t": "Falling Plank Simulator",
-     "l": "https://mes.fm/falling-plank-simulator",
-     "d": "2026-12-27"
-    },
-    {
-     "t": "S&P 500 Tracker",
-     "l": "https://mes.fm/sp500",
      "d": "2026-12-27"
     }
    ]

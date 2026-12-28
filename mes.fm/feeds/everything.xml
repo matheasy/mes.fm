@@ -5,13 +5,31 @@
   <link>https://mes.fm</link>
   <description>New calculators, tools, posts, livestreams and videos from MES.</description>
   <language>en</language>
-  <lastBuildDate>Sun, 27 Dec 2026 07:38:32 GMT</lastBuildDate>
+  <lastBuildDate>Mon, 28 Dec 2026 07:11:22 GMT</lastBuildDate>
   <atom:link href="https://mes.fm/feeds/everything.xml" rel="self" type="application/rss+xml"/>
   <image><url>https://mes.fm/img/logo-mark.png</url><title>Everything new on MES</title><link>https://mes.fm</link></image>
   <podcast:guid>03507b1a-39b2-589d-a981-78282814b3f3</podcast:guid>
   <podcast:medium>blog</podcast:medium>
   <podcast:funding url="https://mes.fm/donate">Support MES</podcast:funding>
   <generator>mes.fm build_feeds.py</generator>
+  <item>
+    <title>Infinite Series Calculator</title>
+    <link>https://mes.fm/infinite-series-calculator</link>
+    <guid isPermaLink="true">https://mes.fm/infinite-series-calculator</guid>
+    <pubDate>Mon, 28 Dec 2026 07:11:22 GMT</pubDate>
+    <category>Calculators</category>
+    <description>Does a series converge or diverge? The test that proves it, step by step, with the sum and a chart you can drag.</description>
+    <media:thumbnail url="https://mes.fm/img/infinite-series-calculator-logo.png"/>
+  </item>
+  <item>
+    <title>Alternating Series Calculator</title>
+    <link>https://mes.fm/alternating-series-calculator</link>
+    <guid isPermaLink="true">https://mes.fm/alternating-series-calculator</guid>
+    <pubDate>Mon, 28 Dec 2026 07:11:22 GMT</pubDate>
+    <category>Calculators</category>
+    <description>The alternating series test with steps, the error bound and how many terms you need, shown as shrinking hops.</description>
+    <media:thumbnail url="https://mes.fm/img/alternating-series-calculator-logo.png"/>
+  </item>
   <item>
     <title>MES Audiobook</title>
     <link>https://mes.fm/audiobook</link>
@@ -713,24 +731,6 @@
     <category>Hutchison Effect</category>
     <description>In this video I have condensed the earlier 1985 Jack Houck footage of the Hutchison Effect into a brief 5 minute video.</description>
     <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23wgKzP3nSVbCHkzPbgkpbHx3DY3gaVAjzNMEvY9vXL8JqVz2eTtH5XPkjfiDwDCZSSqy.jpeg"/>
-  </item>
-  <item>
-    <title>Hutchison Effect: Clorox Bottle Compresses and Decompresses</title>
-    <link>https://mes.fm/hutchison-clorox-bottle</link>
-    <guid isPermaLink="true">https://mes.fm/hutchison-clorox-bottle</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>Hutchison Effect</category>
-    <description>In this video I have uploaded the famous 1988 Hutchison Effect footage of the Clorox Javex bleach bottle literally &quot;breathing&quot; as it gets squished then…</description>
-    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23uFPdq8y2bqcMTiDiwZ6FpHeRZZWtPz3DKtwHmJRBXruGq94WeCP2TYpGWKk58hHb5Rb.jpeg"/>
-  </item>
-  <item>
-    <title>Hutchison Effect: Steel Rod Bends, Levitates, and Flies Upwards</title>
-    <link>https://mes.fm/hutchison-steel-rod-levitates</link>
-    <guid isPermaLink="true">https://mes.fm/hutchison-steel-rod-levitates</guid>
-    <pubDate>Mon, 14 Dec 2026 07:19:20 GMT</pubDate>
-    <category>Hutchison Effect</category>
-    <description>In this video I have posted the famous 1988 bending steel rod Hutchison Effect experiment, which Paul Mueller of the @INVENTOR3 channel currently has in his…</description>
-    <media:thumbnail url="https://files.peakd.com/file/peakd-hive/mes/23wMaSH2ej21cjpqZJXK79eBg2zdBQQVsRugnAd3MmbLs8CwBJGSmw8NAcJm7sYbGWNkA.jpeg"/>
   </item>
 </channel>
 </rss>
