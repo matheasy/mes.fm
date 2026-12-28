@@ -54,13 +54,13 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `days-between-dates-calculator.md`: Days Between Dates
 - `debt-clock.md`: MES Debt Clock
 - `define.md`: MES Dictionary
-- `desktop-shell.md`: "Toggle Full Screen" twice in View on a Mac; A new `on("...")` in `main.js` must also be in the list of names in `s; Names in a folder; MES Notes 1.0.6, MES Video Editor 1.0.2; MES Notes 1.0.5, MES Video Editor 1.0.1; MES Notes 1.0.4; MES Notes 1.0.3; MES Files 1.0.0, MES Sheets 1.0.7, MES Timer 1.1...
+- `desktop-shell.md`: Update notice in every program and every kind of copy; Versions released only for the update notice; GitHub releases for many programs in one go; "Toggle Full Screen" twice in View on a Mac; A new `on("...")` in `main.js` must also be in the list of names in `s; Names in a folder; MES Notes 1.0.6, M...
 - `djw.md`: Dr. Judy Wood Columbia emails; Dr. Judy Wood hub
 - `docx.md`: Kept edits are asked about again; MES Word Viewer; Fonts; MES Docx phone app
 - `double-pendulum.md`: Double Pendulum
 - `draw.md`: MES Draw; Apps
 - `droplet.md`: MES Droplet; Share my score on Hive; Filled window on a phone
-- `dyeburst.md`: MES Bubble Burst; Share my score on Hive; Rename, bubble looks, honest aim, 100 levels; iPhone app live; Ink on paper + short aim line; App 1.2 (code 3 / build 3), 2026-12-26
+- `dyeburst.md`: 1.2.1; MES Bubble Burst; Share my score on Hive; Rename, bubble looks, honest aim, 100 levels; iPhone app live; Ink on paper + short aim line; App 1.2 (code 3 / build 3), 2026-12-26
 - `edits.md`: MES Edits; Won't do button; Speak + Move to… list
 - `elections.md`: MES Elections
 - `electromagnetic-fields-simulator.md`: Electromagnetic Fields Simulator; Magnets tab + Magnetic Isopotentials page
@@ -114,8 +114,8 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `iran-war-tracker.md`: MES Iran War Tracker
 - `jump-start.md`: Jump-Start a Car
 - `karo-awc.md`: karo.mes.fm; Karo's dashboard for alpinewestcreative.com; Skipped builds for alpinewest-redesign, karo.mes.fm, crypto
-- `kids.md`: MES Kids; MES Kids Bible Stories; MES Kids Math + crescent fix
-- `landsnip.md`: MES Landsnip; Source; Computer players; State; Avatars; Art; MES Landsnip app; Avatars, tested; Speed, cubes, kept land, safe edge; iPhone app live; "One loop does not kill, the second does"; App 1.1 (code 2 / build 2), 2026-12-26
+- `kids.md`: No update notice on purpose; MES Kids; MES Kids Bible Stories; MES Kids Math + crescent fix
+- `landsnip.md`: 1.1.1; MES Landsnip; Source; Computer players; State; Avatars; Art; MES Landsnip app; Avatars, tested; Speed, cubes, kept land, safe edge; iPhone app live; "One loop does not kill, the second does"; App 1.1 (code 2 / build 2), 2026-12-26
 - `latex.md`: Editor rework; Picture to LaTeX
 - `lens-mirror-simulator.md`: Lens & Mirror Simulator
 - `light-in-a-medium.md`: Light in a Medium Simulator
@@ -242,7 +242,7 @@ Not sure which file? `grep -il "<page slug or script name>" claude-notes/*.md`
 - `shared-header-and-width.md`: Header buttons on phones; Hide the floating top bar on phones; Wide / Theatre keep the sidebar + ad on any widescreen; Width switch floats; Header buttons on phones: always ONE row + a More panel; Titles; hub-theatre float; Mobile Apps in every burger menu
 - `shared-hive-login.md`: Hive login without the extension: HiveAuth; Hive Keychain 4; Share my score on Hive
 - `shared-jump-to.md`: Jump-to scrollspy; Jump-to search; Jump-to sidebar padding + Comments entry; "Show on the page" in the floating panel
-- `shared-mobile-apps.md`: iPhone apps: camera + microphone texts; iPhone apps: "Save to Photos" text; Mobile apps refresh; Android tester notes; Offline copies; Card views + Polls / Timer on the App Store; App hubs: search + chips, "your Mac"; Where every app stands at Apple; Desktop download card; Photos permission text in ...
+- `shared-mobile-apps.md`: Update notice in the phone apps; Uploading Dim & Volume / Open Limits; `node app-bundles/asc-phone.mjs <key> --submit` does not copy the old ; iPhone apps: camera + microphone texts; iPhone apps: "Save to Photos" text; Mobile apps refresh; Android tester notes; Offline copies; Card views + Polls / T...
 - `shared-page-scripts.md`: `main_js/math-keys.js`; MES Comments; Site search; Dark-mode contrast pass; Equation boxes typeset with MathJax; Dark-mode fix for FAQ text on tool pages; Share images + short meta descriptions for the classic calculator site; Privacy policy; Progress in the browser tab; Type it in words; Burger men...
 - `shared-sidebar.md`: Sidebar rework; Smart recommendations + Jump-to rail; Second sidebar ad (300x600); Cluster + graphing recommendations + "Show sidebar" after an automatic; Livestream recommendations; `add_sidebar.py`; `add_sidebar_math.py`; `add_bottom_ad.py`; Sidebar flip on Jump-to pages, timer mute, clock full-sc...
 - `shared-simulator-stage.md`: Fill window / full screen, reworked; Hide stats; Corner grip resizes both ways; stage-ctl glitches fixed; Controls beside the picture; Simulation box controls; Phone held sideways in Fill window / Full screen

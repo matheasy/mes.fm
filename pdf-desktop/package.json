@@ -1,7 +1,7 @@
 {
   "name": "mes-pdf-desktop",
   "productName": "MES PDF",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "MES PDF for Mac and Windows: open, sign, fill in, annotate and edit PDFs in tabs, and save into the same file.",
   "main": "src/main.js",
   "author": "Math Easy Solutions",

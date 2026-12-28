@@ -43,6 +43,10 @@ Made by Math Easy Solutions (mes.fm).
 
 pop,shooter,puzzle,match 3,color,paint,offline,no ads,casual,levels,daily,relax,coins,hearts,blocks
 
+## What's new in 1.2.1
+
+The app now tells you when a new version is ready, with a button that opens its store page. You can put it off with Later.
+
 ## What's new in 1.2
 
 • A new hand-drawn look: ink on paper, light or dark with your phone. All the other looks are still there
@@ -55,7 +59,7 @@ Support: https://mes.fm/contact  Marketing: https://mes.fm/dyeburst  Privacy: ht
 
 ## App Review notes
 
-1. SCREEN RECORDING: attached (bubble-burst-recording.mp4). It starts with opening the app and shows aiming and shooting, the look menu, the endless, daily and relax modes, and the dye tool. It was recorded in the iOS Simulator (iPhone 17), not on a physical device. It does not show the optional Hive sign-in described in 4. The app has no account registration of its own (so nothing to delete), no purchases or subscriptions, no user-written content, and no permission prompts (no location, contacts, camera, photos or tracking).
+1. SCREEN RECORDING: attached to an earlier version of the app (bubble-burst-recording.mp4), not to this one: only the update notice is new since then. It starts with opening the app and shows aiming and shooting, the look menu, the endless, daily and relax modes, and the dye tool. It was recorded in the iOS Simulator (iPhone 17), not on a physical device. It does not show the optional Hive sign-in described in 4. The app has no account registration of its own (so nothing to delete), no purchases or subscriptions, no user-written content, and no permission prompts (no location, contacts, camera, photos or tracking).
 2. PURPOSE AND AUDIENCE: a casual bubble puzzle game for anyone aged 13 and up. Its idea is that every burst bubble pays an in-game coin and coins repaint bubbles, so a bad colour is something the player can fix. It gives short, calm puzzle breaks that also work without internet.
 3. HOW TO USE: open the app, tap Levels and choose a level. Drag to aim and let go to shoot; three or more touching bubbles of one colour burst. Dye, Brush, Bucket, Rainbow, Bomb and the other tools cost earned coins. Look changes the shapes and background. No login or test file is needed to play. Levels open one after another; to open all of them at once, tap Levels and then "Any level". Endless, Daily and Relax are open from the start.
 4. EXTERNAL SERVICES: the game itself runs on the device. Our site mes.fm provides the leaderboard (https://mes.fm/api/dyeburst); mes.fm and Apple's public iTunes lookup tell the app whether a newer version exists. Optional: "Save to Hive leaderboard" after a daily or endless game. For that the player types their existing username on Hive (a public blockchain-based social network) and approves with the separate Hive Keychain app; public Hive servers carry the request and images.hive.blog shows profile pictures. The app never sees a password or key. The saved score is public. A score can also be shared as a post, only when the player chooses to. No AI services, no payment processors, no ads, no analytics.
@@ -63,7 +67,8 @@ Support: https://mes.fm/contact  Marketing: https://mes.fm/dyeburst  Privacy: ht
 6. REGULATED OR PROTECTED MATERIAL: none. Not a regulated industry. The code, drawings and sounds are our own; the painted backgrounds and icon were made for this app with image generators.
 7. IN-APP PURCHASES: none. Coins are only earned by playing; they cannot be bought, sold or cashed out, and there are no loot boxes.
 
-Version 1.2 changes the standard look (ink on paper) and shortens the aim line; the rules are the same as in 1.1. The recording shows 1.1.
+Version 1.2.1 only adds a small notice, with a button to the App Store page and a Later button, when a newer version is on the App Store.
+Version 1.2 changed the standard look (ink on paper) and shortened the aim line; the recording shows 1.1.
 
 ## Questionnaires
 

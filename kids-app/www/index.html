@@ -797,6 +797,7 @@ html.kd-lock #app-bar,html.kd-lock #app-foot{display:none !important;}
   <a href="index.html">All games</a><a href="flashcards.html">Flashcards</a><a href="animal-sounds.html">Animal Sounds</a><a href="abc.html">ABC</a>
   <a href="shapes.html">Shapes &amp; Colours</a><a href="numbers.html">Numbers</a><a href="math.html">Math</a><a href="bible.html">Bible Stories</a>
   <div class="sec">For grown-ups (opens the browser)</div>
+  <a href="https://apps.apple.com/app/id6841188586" id="kd-store" target="_blank" rel="noopener">See if there is an update</a>
   <a href="https://mes.fm/kids" target="_blank" rel="noopener">MES Kids website</a>
   <a href="https://mes.fm/privacy-policy#kids-app" target="_blank" rel="noopener">Privacy Policy</a>
   <a href="https://mes.fm/contact" target="_blank" rel="noopener">Contact us</a>
@@ -833,6 +834,7 @@ html.kd-lock #app-bar,html.kd-lock #app-foot{display:none !important;}
 <script src="js/kids.js"></script>
 <script>
 (function(){
+  if(window.Capacitor&&Capacitor.getPlatform&&Capacitor.getPlatform()==="android") document.getElementById("kd-store").href="https://play.google.com/store/apps/details?id=fm.mes.kids";
   var menu=document.getElementById("menu"), scrim=document.getElementById("menu-scrim"), btn=document.getElementById("menu-btn"), tip=document.getElementById("hold-tip");
   function toggle(open){ menu.classList.toggle("open",open); scrim.classList.toggle("open",open); }
   /* grown-ups only: the menu has links that leave the app, so it opens after a 2-second hold (a tap just shows how) */

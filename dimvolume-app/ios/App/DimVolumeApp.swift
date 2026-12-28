@@ -76,13 +76,16 @@ struct ContentView: View {
     @StateObject var br = BrightModel()
     @AppStorage("tab") var tab = 0
     var body: some View {
-        TabView(selection: $tab) {
-            NavigationView { VolumeView(vol: vol) }.navigationViewStyle(.stack)
-                .tabItem { Label("Volume", systemImage: "speaker.wave.2") }.tag(0)
-            NavigationView { BrightnessView(br: br) }.navigationViewStyle(.stack)
-                .tabItem { Label("Brightness", systemImage: "sun.max") }.tag(1)
-            NavigationView { DarkerView() }.navigationViewStyle(.stack)
-                .tabItem { Label("Darker", systemImage: "moon.stars") }.tag(2)
+        VStack(spacing: 0) {
+            UpdateCard().padding(.horizontal)
+            TabView(selection: $tab) {
+                NavigationView { VolumeView(vol: vol) }.navigationViewStyle(.stack)
+                    .tabItem { Label("Volume", systemImage: "speaker.wave.2") }.tag(0)
+                NavigationView { BrightnessView(br: br) }.navigationViewStyle(.stack)
+                    .tabItem { Label("Brightness", systemImage: "sun.max") }.tag(1)
+                NavigationView { DarkerView() }.navigationViewStyle(.stack)
+                    .tabItem { Label("Darker", systemImage: "moon.stars") }.tag(2)
+            }
         }
     }
 }
@@ -215,7 +218,7 @@ struct DarkerView: View {
             }
             Section("Darker than the lowest brightness") { ForEach(white) { row($0) } }
             Section("Darker still") { ForEach(zoom) { row($0) } }
-            Section(footer: Text("Privacy: the app keeps your settings on this iPhone only. No ads, no account, nothing is sent anywhere.")) {
+            Section(footer: Text("Privacy: the app keeps your settings on this iPhone only. No ads, no account, and nothing about you is sent anywhere. The app only asks the App Store whether there is a newer version.")) {
                 Link("mes.fm/mobile-apps", destination: URL(string: "https://mes.fm/mobile-apps#dim-volume")!)
             }
         }.navigationTitle("Darker than dark")

@@ -39,6 +39,10 @@ territory,capture,land,trail,loop,conquer,arena,offline,no ads,casual,skins,coin
 
 Take the map one loop at a time. Skins are earned by playing, never sold.
 
+## What's new in 1.1.1
+
+The app now tells you when a new version is ready, with a button that opens its store page. You can put it off with Later.
+
 ## What's new in 1.1
 
 • Your player is now a little cube with a face
@@ -54,12 +58,14 @@ Support: https://mes.fm/contact  Marketing: https://mes.fm/landsnip  Privacy: ht
 
 ## App Review notes
 
-1. SCREEN RECORDING: attached (landsnip-recording.mp4). It shows opening the app, playing a classic game (leaving the land, closing a loop, being cut), the result, and buying a skin with earned coins. It was recorded in the iOS Simulator (iPhone 18 Pro Max), not on a physical device. The app has no account registration (so nothing to delete), no purchases or subscriptions, and no permission prompts.
+1. SCREEN RECORDING: attached to an earlier version of the app (landsnip-recording.mp4), not to this one: only the update notice is new since then. It shows opening the app, playing a classic game (leaving the land, closing a loop, being cut), the result, and buying a skin with earned coins. It was recorded in the iOS Simulator (iPhone 18 Pro Max), not on a physical device. The app has no account registration (so nothing to delete), no purchases or subscriptions, and no permission prompts.
 2. PURPOSE AND AUDIENCE: a casual land-capture game for anyone aged 13 and up, played in short rounds against computer players.
 3. HOW TO USE: tap Play, put a finger anywhere and drag to steer. Leave your land, draw a loop and come back: everything inside is yours. Cross a rival's trail to snip it. No login or test file is needed; every mode, map and level is open from the start.
 4. COINS: an in-game reward only. They cannot be bought, sold or cashed out, and there are no loot boxes or in-app purchases.
 5. EXTERNAL SERVICES: the game runs on the device and plays offline; there is no online play. mes.fm and Apple's public iTunes lookup tell the app whether a newer version exists. Optional, after a game: "Share my score on Hive" shows a short text and a picture of the result; the player types their existing username on Hive (a public blockchain-based social network) and approves the post with the separate Hive Keychain app. Nothing is sent without that approval. No ads, no analytics.
 6. REGIONS: the app works the same in every region.
+
+Version 1.1.1 only adds a small notice, with a button to the App Store page and a Later button, when a newer version is on the App Store.
 
 ## Pictures
 

@@ -1,5 +1,5 @@
 {
- "id": "loudness", "appId": "fm.mes.loudness", "name": "MES Loudness", "file": "MES-Loudness", "version": "1.0.0", "web": "https://mes.fm/youtube-audio",
+ "id": "loudness", "appId": "fm.mes.loudness", "name": "MES Loudness", "file": "MES-Loudness", "version": "1.0.1", "web": "https://mes.fm/youtube-audio",
  "desc": "Measure how loud songs, podcasts and videos really are (LUFS, true peak) and make copies at the right loudness. Whole folders at once.",
  "category": "public.app-category.music", "msIdentity": "MathEasySolutions.MESLoudness",
  "plural": "files", "docs": "library", "defExt": "wav", "writes": ["wav", "mp3", "m4a", "ogg", "mp4", "mov", "mkv", "webm", "csv", "png"], "exactSave": true, "anyFile": false, "bigFiles": true, "network": true, "steady": true, "print": false,

@@ -79,6 +79,7 @@ function newWindow(files, place) {
 	const win = new BrowserWindow(Object.assign(b, { minWidth: 520, minHeight: 420, show: false, title: NAME, backgroundColor: nativeTheme.shouldUseDarkColors ? "#1b1f24" : "#ffffff", icon: path.join(WWW, "icon.png"), tabbingIdentifier: CFG.docs === "windows" ? CFG.id : undefined,
 		webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, sandbox: true, spellcheck: !!CFG.spellcheck, backgroundThrottling: !HIDDEN && !CFG.steady } }));
 	const r = { win, ready: false, closeOk: false, asking: false, queue: files || [], state: { name: "", path: "", dirty: false, empty: true, unsaved: [] } };
+	if (UPD_UI) win.webContents.on("dom-ready", () => win.webContents.executeJavaScript(UPD_UI).catch(() => { }));
 	wins.push(r); guard(win); win.loadURL(ORIGIN + (place && place.slug ? "/" + place.slug : "") + "/index.html" + (place && place.page ? "?page=" + encodeURIComponent(place.page) : ""));
 	win.once("ready-to-show", () => {
 		if (HIDDEN || (TRAY && TRAY.quiet())) return;
@@ -480,10 +481,11 @@ if (CFG.recorder) require("./recorder")({ CFG, HIDDEN, IS_MAC, IS_WIN, on, remem
 const FILES = CFG.files ? require("./files")({ WWW, HIDDEN, IS_MAC, IS_WIN, on }) : null;
 if (CFG.disk) require("./disk")({ CFG, WWW, HIDDEN, IS_MAC, IS_WIN, S: () => S, remember, known, forget: p => { const k = key(p); S.grants = S.grants.filter(g => g.k !== k); allowed.delete(k); saveSettings(); }, box, held, on });
 /* programs that go on in the menu bar / tray after their window is closed */
-/* new versions: only for the copies from mes.fm, the stores bring their own */
-const UPD = IS_STORE || !app.isPackaged && !process.env.MES_DESK_UPDATE ? null : require("./update");
+/* new versions: copies from mes.fm install them, store copies open their store (update.js) */
+const UPD = !app.isPackaged && !process.env.MES_DESK_UPDATE ? null : require("./update");
 let upd = null;
-const updMenu = () => !upd ? [] : [{ label: "Look for a New Version", click: () => upd.look(true).then(f => { if (!f) box({ message: "You have the newest version.", detail: NAME + " " + app.getVersion() }); }, e => box({ type: "warning", message: "Could not look for a new version", detail: e.message })) }, { label: "Look for New Versions by Itself", type: "checkbox", checked: !upd.off(), click: i => upd.off(!i.checked) }];
+const UPD_UI = !UPD ? "" : fs.readFileSync(path.join(__dirname, "update-ui.js"), "utf8") + ';if(window.MESDeskBridge&&!window.__mesUpd){window.__mesUpd=1;MESUpdateUI({on:MESDeskBridge.onUpdate,call:(c,w)=>MESDeskBridge[c](w).then(r=>{if(r&&r.error)throw new Error(r.error);return r&&"value"in r?r.value:r}),mac:MESDeskBridge.mac,bars:[["#xl .xl-top",".xl-grow"],["#nt-bar","#nt-tools"],["#dx .dx-top",".dx-tabs"]]})}0';
+const updMenu = () => !upd ? [] : require("./update-host").lines(upd, NAME, box, () => rebuildMenu());
 const TRAY = CFG.tray ? require("./tray")({ CFG, NAME, WWW, HIDDEN, IS_MAC, IS_WIN, settings: () => S, save: () => saveSettings(), box, showMain, main: () => wins[0], on }) : null;
 
 /* without this macOS adds a full screen line of its own to View, as ours (FULL) is no system one */
@@ -495,7 +497,7 @@ app.whenReady().then(() => {
 		const x = await net.fetch(pathToFileURL(f).href); if (!CFG.isolated) return x;   /* "isolated": the page may use all processor cores (threads share memory only then) */
 		const h = new Headers(x.headers); h.set("Cross-Origin-Opener-Policy", "same-origin"); h.set("Cross-Origin-Embedder-Policy", "require-corp"); h.set("Cross-Origin-Resource-Policy", "same-origin"); return new Response(x.body, { status: x.status, headers: h }); });
 	app.setAboutPanelOptions({ applicationName: NAME, applicationVersion: app.getVersion(), version: "", copyright: "Math Easy Solutions · " + CFG.web.replace("https://", "") + "\n" + (CFG.about || (BUNDLE ? "Works without the internet." : "Your files stay on this computer.")), iconPath: path.join(WWW, "icon.png") });
-	if (UPD) upd = UPD.start({ paths: () => [...new Set(wins.flatMap(r => r.state.paths || []))].filter(p => fs.existsSync(p)), CFG, NAME, IS_MAC, IS_WIN, HIDDEN, settings: () => S, save: () => saveSettings(), on, send: (c, v) => { const r = front(); BrowserWindow.getAllWindows().forEach(w => { if (!w.isDestroyed()) w.webContents.send(c, r && r.win === w || !v.card ? v : Object.assign({}, v, { card: false })); }); } });
+	if (UPD) upd = UPD.start({ paths: () => [...new Set(wins.flatMap(r => r.state.paths || []))].filter(p => fs.existsSync(p)), CFG, NAME, IS_MAC, IS_WIN, HIDDEN, settings: () => S, save: () => saveSettings(), on, open: u => { if (HIDDEN) fs.appendFileSync(path.join(app.getPath("userData"), "outside.log"), u + "\n"); else return shell.openExternal(u); }, send: (c, v) => { if (v.v) rebuildMenu(); const r = front(); BrowserWindow.getAllWindows().forEach(w => { if (!w.isDestroyed()) w.webContents.send(c, r && r.win === w || !v.card ? v : Object.assign({}, v, { card: false })); }); } });
 	media(); Menu.setApplicationMenu(buildMenu());
 	if (TRAY) TRAY.start();
 	const f = early; early = []; if (f.length) openPaths(f); if (!wins.length) newWindow();

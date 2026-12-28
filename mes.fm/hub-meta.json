@@ -1,5 +1,5 @@
 {
-"generated":"2026-12-27",
+"generated":"2026-12-28",
 "pages":{
 "/2d-graphing-calculator":{
 "added":"2026-10-02",
@@ -28,7 +28,7 @@
 },
 "/ai":{
 "added":"2026-11-18",
-"updated":"2026-12-26",
+"updated":"2026-12-28",
 "type":"Tool"
 },
 "/ai-detector":{
@@ -63,7 +63,7 @@
 },
 "/audio":{
 "added":"2026-10-28",
-"updated":"2026-12-24",
+"updated":"2026-12-28",
 "type":"Tool"
 },
 "/audiobook":{
@@ -188,7 +188,7 @@
 },
 "/calendar":{
 "added":"2026-09-30",
-"updated":"2026-12-25",
+"updated":"2026-12-28",
 "type":"Tool"
 },
 "/calories-burned-calculator":{
@@ -213,7 +213,7 @@
 },
 "/chords":{
 "added":"2026-12-23",
-"updated":"2026-12-24",
+"updated":"2026-12-27",
 "type":"Tool"
 },
 "/circuit-simulator":{
@@ -353,7 +353,7 @@
 },
 "/docx":{
 "added":"2026-10-26",
-"updated":"2026-12-27",
+"updated":"2026-12-28",
 "type":"Tool"
 },
 "/domain-lookup":{
@@ -368,7 +368,7 @@
 },
 "/draw":{
 "added":"2026-11-10",
-"updated":"2026-12-24",
+"updated":"2026-12-28",
 "type":"Tool"
 },
 "/droplet":{
@@ -513,7 +513,7 @@
 },
 "/gallery":{
 "added":"2026-11-02",
-"updated":"2026-12-24",
+"updated":"2026-12-28",
 "type":"Tool"
 },
 "/gematria":{
@@ -798,7 +798,7 @@
 },
 "/metronome":{
 "added":"2026-12-23",
-"updated":"2026-12-24",
+"updated":"2026-12-27",
 "type":"Tool"
 },
 "/mic-test":{
@@ -933,7 +933,7 @@
 },
 "/pdf":{
 "added":"2026-10-15",
-"updated":"2026-12-27",
+"updated":"2026-12-28",
 "type":"Tool"
 },
 "/pdf-tools":{
@@ -1108,7 +1108,7 @@
 },
 "/reminder":{
 "added":"2026-10-21",
-"updated":"2026-12-24",
+"updated":"2026-12-27",
 "type":"Tool"
 },
 "/reverse-image-search":{
@@ -1133,7 +1133,7 @@
 },
 "/screenshot":{
 "added":"2026-12-13",
-"updated":"2026-12-27",
+"updated":"2026-12-28",
 "type":"Tool"
 },
 "/search":{
@@ -1268,7 +1268,7 @@
 },
 "/storage":{
 "added":"2026-10-29",
-"updated":"2026-12-24",
+"updated":"2026-12-28",
 "type":"Tool"
 },
 "/stream-chat":{
@@ -1298,7 +1298,7 @@
 },
 "/text":{
 "added":"2026-11-12",
-"updated":"2026-12-27",
+"updated":"2026-12-28",
 "type":"Tool"
 },
 "/text-size":{
@@ -1358,7 +1358,7 @@
 },
 "/tuner":{
 "added":"2026-12-23",
-"updated":"2026-12-24",
+"updated":"2026-12-27",
 "type":"Tool"
 },
 "/typing-test":{
@@ -1383,7 +1383,7 @@
 },
 "/upscale":{
 "added":"2026-11-16",
-"updated":"2026-12-24",
+"updated":"2026-12-28",
 "type":"Tool"
 },
 "/vatcalculator":{
@@ -1428,7 +1428,7 @@
 },
 "/weather":{
 "added":"2026-12-22",
-"updated":"2026-12-26",
+"updated":"2026-12-28",
 "type":"Tool"
 },
 "/weeks-pregnant-calculator":{
@@ -1458,7 +1458,7 @@
 },
 "/youtube-audio":{
 "added":"2026-11-04",
-"updated":"2026-12-24",
+"updated":"2026-12-28",
 "type":"Tool"
 },
 "/youtube-thumbnail":{

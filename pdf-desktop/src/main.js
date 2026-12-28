@@ -78,15 +78,16 @@ function createMain() {
 	win.on("closed", () => { win = null; pageReady = false; allowed.clear(); });
 	win.webContents.on("render-process-gone", (e, d) => { if (d.reason === "clean-exit") return; pageReady = false; state.unsaved = []; dialog.showMessageBox(win, { type: "error", message: "MES PDF ran into a problem and has to start again", detail: "Your PDFs on disk are as you last saved them." }).then(() => { if (win) win.reload(); }); });
 }
-let asking = false;
+let asking = false, upd = null;   /* upd: the "new version" notice (update-host.js, copied from desktop-shell) */
 async function askClose() {
 	if (asking) return; asking = true;
 	try {
 		const q = C.closeQuestion(state.unsaved), r = await dialog.showMessageBox(win, { type: "warning", message: q.message, detail: q.detail, buttons: q.buttons, defaultId: 0, cancelId: 1, noLink: true });
 		if (r.response === 0) { win.webContents.send("cmd", "save-all"); return; }   /* pdf:savedAll goes on from here */
-		if (r.response === 2) { closeOk = true; finishClose(); } else quitting = false;
+		if (r.response === 2) { closeOk = true; finishClose(); } else stayOpen();
 	} finally { asking = false; }
 }
+function stayOpen() { quitting = false; if (upd) upd.held(); }
 function finishClose() { const q = quitting; if (win) win.close(); if (q) app.quit(); }
 function showMain() { if (!win) createMain(); if (process.env.MES_PDF_HIDDEN) return; if (win.isMinimized()) win.restore(); win.show(); win.focus(); }
 function send(c) { if (win && pageReady) win.webContents.send("cmd", c); }
@@ -136,7 +137,7 @@ ipcMain.on("pdf:state", (e, s) => {
 	win.setTitle(C.windowTitle(state)); if (IS_MAC) { win.setRepresentedFilename(state.path); win.setDocumentEdited(state.dirty); }
 	const m = Menu.getApplicationMenu(); ["save", "saveas", "copyas", "print", "reveal", "close"].forEach(id => { const it = m && m.getMenuItemById(id); if (it) it.enabled = id === "reveal" ? !!state.path : id === "close" || !!state.name; });
 });
-ipcMain.on("pdf:savedAll", (e, ok) => { if (!win || e.sender !== win.webContents) return; if (ok) { closeOk = true; finishClose(); } else quitting = false; });
+ipcMain.on("pdf:savedAll", (e, ok) => { if (!win || e.sender !== win.webContents) return; if (ok) { closeOk = true; finishClose(); } else stayOpen(); });
 
 async function openDialog() {
 	const r = await dialog.showOpenDialog(win, { properties: ["openFile", "multiSelections"], filters: [{ name: "PDF", extensions: ["pdf"] }] });
@@ -185,14 +186,20 @@ function buildMenu() {
 		{ label: "Next PDF", accelerator: "Ctrl+Tab", click: c("next-tab") }, { label: "Previous PDF", accelerator: "Ctrl+Shift+Tab", click: c("prev-tab") }, sep, { role: "togglefullscreen" }, { role: "toggleDevTools" }] });
 	t.push({ label: "Tools", submenu: TOOLS.map(x => ({ label: x[1] + "…", click: () => openTool(ORIGIN + "/" + x[0] + ".html") })) });
 	if (IS_MAC) t.push({ role: "windowMenu" });
-	t.push({ role: "help", submenu: [{ label: "Make MES PDF the Default…", click: defaultHelp }, { label: "Check for a New Version", click: () => shell.openExternal("https://mes.fm/desktop-apps#pdf") }, { label: "MES PDF Website", click: () => shell.openExternal("https://mes.fm/pdf") }, { label: "Report a Problem", click: () => shell.openExternal("https://mes.fm/contact?subject=" + encodeURIComponent("MES PDF desktop app " + app.getVersion())) }] });
+	t.push({ role: "help", submenu: [{ label: "Make MES PDF the Default…", click: defaultHelp }, ...(upd ? upd.menu() : []), { label: "MES PDF Website", click: () => shell.openExternal("https://mes.fm/pdf") }, { label: "Report a Problem", click: () => shell.openExternal("https://mes.fm/contact?subject=" + encodeURIComponent("MES PDF desktop app " + app.getVersion())) }] });
 	return Menu.buildFromTemplate(t);
+}
+
+/* the menu made anew (a new version was found) keeps which lines can be pressed */
+function remenu() {
+	const a = Menu.getApplicationMenu(), m = buildMenu(); ["save", "saveas", "copyas", "print", "reveal", "close"].forEach(id => { const x = a && a.getMenuItemById(id), y = m.getMenuItemById(id); if (x && y) y.enabled = x.enabled; }); Menu.setApplicationMenu(m);
 }
 
 app.whenReady().then(() => {
 	nativeTheme.themeSource = "dark";
 	protocol.handle("mes-app", req => { const f = C.assetPath(WWW, req.url); return f && fs.existsSync(f) ? net.fetch(pathToFileURL(f).href) : new Response("Not found", { status: 404 }); });
 	app.setAboutPanelOptions({ applicationName: "MES PDF", applicationVersion: app.getVersion(), version: "", copyright: "Math Easy Solutions · mes.fm/pdf\nYour PDFs stay on this computer." });
+	upd = require("./update-host")({ id: "pdf", appId: "fm.mes.pdfdesktop", name: "MES PDF", hidden: !!process.env.MES_PDF_HIDDEN, win: () => win, paths: () => [...allowed.values()].map(a => a.file).filter(f => fs.existsSync(f)), menu: remenu });
 	Menu.setApplicationMenu(buildMenu()); createMain(); if (firstLink) openLink(firstLink);
 	app.on("activate", showMain);
 });

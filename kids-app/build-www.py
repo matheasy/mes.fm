@@ -12,6 +12,7 @@ Made for children, so:
 - the live AI voice download (narrate.js, 92 MB from Hugging Face) is switched off: sentences without a clip use the device voice;
 - no outbound link a child can reach: the menu (website, privacy policy, contact) opens only after a 2-second hold, like the
   pages' own grown-ups button, the recording credits are plain text, and the 'Update available' store link is not added.
+  Instead that menu has "See if there is an update", which opens the app's page in the store: the app itself asks nothing over the internet.
 
 Idempotent: wipes and regenerates www/ each run. Re-run after build_tool_apps.py --only=kids,kids-flashcards,..., then `npx cap sync`.
 """
@@ -116,6 +117,7 @@ BACK = '<svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="
 
 CONTROLS_JS = """
 (function(){
+  if(window.Capacitor&&Capacitor.getPlatform&&Capacitor.getPlatform()==="android") document.getElementById("kd-store").href="https://play.google.com/store/apps/details?id=fm.mes.kids";
   var menu=document.getElementById("menu"), scrim=document.getElementById("menu-scrim"), btn=document.getElementById("menu-btn"), tip=document.getElementById("hold-tip");
   function toggle(open){ menu.classList.toggle("open",open); scrim.classList.toggle("open",open); }
   /* grown-ups only: the menu has links that leave the app, so it opens after a 2-second hold (a tap just shows how) */
@@ -159,6 +161,7 @@ def page(fname: str, title: str, css: str, tool: str, scripts: str) -> str:
   <a href="index.html">All games</a><a href="flashcards.html">Flashcards</a><a href="animal-sounds.html">Animal Sounds</a><a href="abc.html">ABC</a>
   <a href="shapes.html">Shapes &amp; Colours</a><a href="numbers.html">Numbers</a><a href="math.html">Math</a><a href="bible.html">Bible Stories</a>
   <div class="sec">For grown-ups (opens the browser)</div>
+  <a href="https://apps.apple.com/app/id6841188586" id="kd-store" target="_blank" rel="noopener">See if there is an update</a>
   <a href="%(ext)s/kids" target="_blank" rel="noopener">MES Kids website</a>
   <a href="%(ext)s/privacy-policy#kids-app" target="_blank" rel="noopener">Privacy Policy</a>
   <a href="%(ext)s/contact" target="_blank" rel="noopener">Contact us</a>

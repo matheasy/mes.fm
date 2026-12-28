@@ -8,12 +8,12 @@ setTimeout(() => { console.log("FAIL the test took too long"); for (const p of s
 function ok(c, m, x) { T.n++; if (!c) T.bad++; console.log((c ? "ok   " : "FAIL ") + m + (c || x === undefined ? "" : "  " + JSON.stringify(x))); return c; }
 let runN = 0;
 async function start(id, o) {
-	o = o || {}; const bin = process.env.MES_BIN || require("electron"), pre = process.env.MES_BIN ? [] : [APP], port = 9200 + (process.pid * 7 + 31 * runN++) % 700;
+	o = o || {}; const bin = process.env.MES_BIN || require("electron"), pre = process.env.MES_BIN ? [] : [].concat(o.app || APP)   /* o.app, o.url: a program with a shell of its own */, port = 9200 + (process.pid * 7 + 31 * runN++) % 700;
 	const dir = o.dir || fs.mkdtempSync(path.join(os.tmpdir(), "mesdesk-" + id + "-")), env = Object.assign({}, process.env, { MES_APP: id, MES_DESK_DATA: path.join(dir, "data"), MES_DESK_HIDDEN: "1" }, o.env);
 	delete env.ELECTRON_RUN_AS_NODE;
 	const args = f => [...pre, "--remote-debugging-port=" + port, ...(f || [])], p = spawn(bin, args(o.files), { env, cwd: dir, stdio: ["ignore", "ignore", "pipe"] }); started.add(p); let err = ""; p.stderr.on("data", d => { err += d; }); const gone = new Promise(r => p.on("exit", r));
 	const logs = [], pages = new Map();
-	async function targets() { try { return (await (await fetch("http://127.0.0.1:" + port + "/json")).json()).filter(x => x.type === "page" && /^mes-app:/.test(x.url)); } catch (e) { return []; } }
+	async function targets() { try { return (await (await fetch("http://127.0.0.1:" + port + "/json")).json()).filter(x => x.type === "page" && (o.url || /^mes-app:/).test(x.url)); } catch (e) { return []; } }
 	async function attach(t) {
 		const ws = new WebSocket(t.webSocketDebuggerUrl), wait = {}; let i = 0; await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });
 		ws.onmessage = m => { m = JSON.parse(m.data); if (wait[m.id]) { wait[m.id](m); delete wait[m.id]; } else if (m.method === "Runtime.exceptionThrown") logs.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text); else if (m.method === "Log.entryAdded" && m.params.entry.level === "error") logs.push(m.params.entry.text + " " + (m.params.entry.url || "")); };

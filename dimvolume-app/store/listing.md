@@ -34,3 +34,9 @@ The service keeps the user-enabled screen dimming overlay and fine volume effect
 
 ## Release notes 1.0
 First version: screen dimmer below minimum brightness with night colours, and fine volume steps.
+
+## What's new in 1.1 (iPhone; send with submit_app_update.mjs --news-only, the App Store has its own description)
+The app now tells you when a new version is ready, with a button that opens its App Store page. You can put it off with Later.
+
+## Google Play release notes 1.1 (code 2)
+The app now tells you when a new version is ready, with a button that opens its Play Store page. You can put it off with Later.

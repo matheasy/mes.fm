@@ -102,6 +102,7 @@ private fun HomeScreen(onAdd: () -> Unit) {
         Text("Open Limits", fontSize = 30.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground)
         Text("Open your apps on purpose, not on autopilot.", fontSize = 15.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(16.dp))
+        UpdateCard(Modifier.padding(bottom = 14.dp))
 
         if (!on) {
             Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
